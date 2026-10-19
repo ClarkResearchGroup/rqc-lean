@@ -1,0 +1,415 @@
+import ExactEntropy.Od.StepM2
+
+/-!
+# Od/StepM3: one step and iteration for `m̃₃` (od plan, row `StepM3`; `od_note.tex` Lemma M3, Thm mom (b))
+
+Conventions as in `Od/StepM2` (`C′ = cp C u`, `k = re tr C²/(d²−1)`, `κ = d k`, frame `Γ = Gam F`).
+
+* `cubic_pathwise`: `|tr(ΓMΓMΓM)| ≤ c tr(Γ²MΓM)` for `Γ = KᴴK`, `−c ⪯ M ⪯ c`
+  (`ΓMΓMΓ = PPᴴ`, `P = ΓMKᴴ`); with `M = C′ − a`, `c = 2ε` this is the note's `|tr N³| ≤ 2ε tr(ρN²)`;
+* `m3_scalar`, `m3n_path_le`: the pathwise bound (only degree-2 twirl integrands remain);
+* **`P1_m3n_le`**: `P1 B m3n Y ≤ m3n Y (1 + b₁(ε,d) κ/d) + c_q κ m2n Y`;
+* `iter_quad`, **`Em3n_le_prod`**: `E m̃₃(X_t) ≤ λ₃^t (1 + c_q τ + b₃ τ²)`, `λ₃ = 1 + b₁κ/d`;
+* **`Em3n_le`**: `E m̃₃(X_t) ≤ 1.732 (1+τ)² e^{6.65 τ/d}`.
+-/
+
+open Matrix MeasureTheory HaarTwirl
+open scoped ComplexOrder
+
+noncomputable section
+
+namespace Od
+
+variable {d : ℕ}
+
+local notation "Mat" => Matrix (Fin d) (Fin d) ℂ
+
+open Route2
+
+/-! ## Pathwise facts -/
+
+section pathwise
+
+/-- **pathwise cubic bound**: for `Γ = KᴴK` and Hermitian `M` with `−c ⪯ M ⪯ c`,
+`|re tr(ΓMΓMΓM)| ≤ c re tr(Γ²MΓM)` -/
+theorem cubic_pathwise (K : Mat) {M : Mat} (hM : M.IsHermitian) {c : ℝ}
+    (hlo : (M + c • (1 : Mat)).PosSemidef) (hhi : (c • (1 : Mat) - M).PosSemidef) :
+    |(Kᴴ * K * M * (Kᴴ * K) * M * (Kᴴ * K) * M).trace.re|
+      ≤ c * (Kᴴ * K * (Kᴴ * K) * M * (Kᴴ * K) * M).trace.re := by
+  set P := Kᴴ * K * M * Kᴴ with hP
+  have hPP : P * Pᴴ = Kᴴ * K * M * (Kᴴ * K) * M * (Kᴴ * K) := by
+    simp only [hP, conjTranspose_mul, conjTranspose_conjTranspose, hM.eq, Matrix.mul_assoc]
+  have e1 : Kᴴ * K * M * (Kᴴ * K) * M * (Kᴴ * K) * M = P * Pᴴ * M := by rw [hPP]
+  have e2 : (Kᴴ * K * (Kᴴ * K) * M * (Kᴴ * K) * M).trace = (P * Pᴴ).trace := by
+    rw [hPP, show Kᴴ * K * (Kᴴ * K) * M * (Kᴴ * K) * M = (Kᴴ * K) * ((Kᴴ * K) * M * (Kᴴ * K) * M) by
+      simp only [Matrix.mul_assoc], Matrix.trace_mul_comm]
+  rw [e1, e2]
+  exact abs_re_trace_le (posSemidef_self_mul_conjTranspose P) hlo hhi
+
+theorem re_trace_quad3 (Γ X : Mat) (a : ℝ) :
+    (Γ * Γ * (X - a • (1 : Mat)) * Γ * (X - a • (1 : Mat))).trace.re
+      = (Γ * Γ * X * Γ * X).trace.re - 2 * a * (Γ * Γ * Γ * X).trace.re
+        + a ^ 2 * (Γ * Γ * Γ).trace.re := by
+  have e : Γ * Γ * (X - a • (1 : Mat)) * Γ * (X - a • (1 : Mat))
+      = Γ * Γ * X * Γ * X - a • (Γ * Γ * X * Γ) - a • (Γ * Γ * Γ * X) + (a ^ 2) • (Γ * Γ * Γ) := by
+    simp only [Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_one]
+    module
+  have e2 : (Γ * Γ * X * Γ).trace = (Γ * Γ * Γ * X).trace := by
+    rw [Matrix.trace_mul_comm (Γ * Γ * X) Γ]; simp only [Matrix.mul_assoc]
+  rw [e, trace_add, trace_sub, trace_sub, Complex.add_re, Complex.sub_re, Complex.sub_re]
+  simp only [trace_smul, Complex.real_smul, Complex.re_ofReal_mul, e2]
+  ring
+
+/-- the scalar core of Lemma M3 (pathwise) -/
+theorem m3_scalar {c3 a l Q T ε : ℝ} (ha : |a| ≤ ε) (hε0 : 0 ≤ ε) (hε1 : ε < 1)
+    (hl : |l| ≤ 2 * ε * c3) (hQ : 0 ≤ Q) (hT : |T| ≤ 2 * ε * Q) :
+    c3 + 3 * (1 + a)⁻¹ * l + 3 * ((1 + a)⁻¹) ^ 2 * Q + ((1 + a)⁻¹) ^ 3 * T
+      ≤ c3 + 3 * l - 3 * a * l + 6 * ε * c3 * a ^ 2 / (1 - ε) + cq ε * Q := by
+  have ha' := abs_le.mp ha
+  have h1e : 0 < 1 - ε := by linarith
+  have h1a : 0 < 1 + a := by linarith
+  set s := (1 + a)⁻¹ with hs
+  have hs0 : 0 < s := inv_pos.mpr h1a
+  have hs1 : s ≤ 1 / (1 - ε) := by
+    rw [hs, ← one_div]; exact one_div_le_one_div_of_le h1e (by linarith)
+  have hsa : s = 1 - a + a ^ 2 * s := by
+    rw [hs]; field_simp; ring
+  have hsq : s ^ 2 ≤ (1 / (1 - ε)) ^ 2 := pow_le_pow_left₀ hs0.le hs1 2
+  have hcu : s ^ 3 ≤ (1 / (1 - ε)) ^ 3 := pow_le_pow_left₀ hs0.le hs1 3
+  have hl' : s * l ≤ 2 * ε * c3 / (1 - ε) := by
+    calc s * l ≤ s * |l| := mul_le_mul_of_nonneg_left (le_abs_self l) hs0.le
+      _ ≤ (1 / (1 - ε)) * (2 * ε * c3) := mul_le_mul hs1 hl (abs_nonneg l) (by positivity)
+      _ = 2 * ε * c3 / (1 - ε) := by ring
+  have hlin : 3 * s * l = 3 * l - 3 * a * l + 3 * a ^ 2 * (s * l) := by
+    conv_lhs => rw [hsa]
+    ring
+  have h3 : 3 * a ^ 2 * (s * l) ≤ 3 * a ^ 2 * (2 * ε * c3 / (1 - ε)) :=
+    mul_le_mul_of_nonneg_left hl' (by positivity)
+  have hTs : s ^ 3 * T ≤ (1 / (1 - ε)) ^ 3 * (2 * ε * Q) :=
+    calc s ^ 3 * T ≤ s ^ 3 * |T| := mul_le_mul_of_nonneg_left (le_abs_self T) (by positivity)
+      _ ≤ (1 / (1 - ε)) ^ 3 * (2 * ε * Q) :=
+          mul_le_mul hcu hT (abs_nonneg T) (by positivity)
+  have hQs : 3 * s ^ 2 * Q ≤ 3 * (1 / (1 - ε)) ^ 2 * Q := by
+    have := mul_le_mul_of_nonneg_right hsq hQ; linarith
+  have hcq : cq ε * Q = 3 * (1 / (1 - ε)) ^ 2 * Q + (1 / (1 - ε)) ^ 3 * (2 * ε * Q) := by
+    unfold cq; field_simp
+  have e : 3 * a ^ 2 * (2 * ε * c3 / (1 - ε)) = 6 * ε * c3 * a ^ 2 / (1 - ε) := by ring
+  have e3 : 3 * s * l = 3 * (1 + a)⁻¹ * l := rfl
+  linarith
+
+variable {F : Matrix (Fin d) (Fin d) ℂ}
+
+theorem Gam_cube_psd (F : Mat) : (Gam F * Gam F * Gam F).PosSemidef := by
+  have h := (Gam_psd F).conjTranspose_mul_mul_same (Gam F)
+  rwa [Gam_herm F] at h
+
+/-- pathwise bound of Lemma M3 in the frame -/
+theorem m3n_path_le (hT : 0 < Tr F) {C' : Mat} (hC' : C'.IsHermitian) {ε : ℝ} (hε0 : 0 ≤ ε)
+    (hε1 : ε < 1) (hlo : (C' + ε • (1 : Mat)).PosSemidef) (hhi : (ε • (1 : Mat) - C').PosSemidef) :
+    m3n (Fᴴ * (1 + C') * F)
+      ≤ (d : ℝ) ^ 2 * ((Gam F * Gam F * Gam F).trace.re + 3 * (Gam F * Gam F * Gam F * C').trace.re
+          - 3 * (Gam F * C').trace.re * (Gam F * Gam F * Gam F).trace.re
+          - 3 * ((Gam F * C').trace.re * (Gam F * Gam F * Gam F * C').trace.re)
+          + 3 * (Gam F * C').trace.re ^ 2 * (Gam F * Gam F * Gam F).trace.re
+          + 6 * ε * (Gam F * Gam F * Gam F).trace.re * (Gam F * C').trace.re ^ 2 / (1 - ε)
+          + cq ε * ((Gam F * Gam F * C' * Gam F * C').trace.re
+              - 2 * ((Gam F * C').trace.re * (Gam F * Gam F * Gam F * C').trace.re)
+              + (Gam F * C').trace.re ^ 2 * (Gam F * Gam F * Gam F).trace.re)) := by
+  have ha : |(Gam F * C').trace.re| ≤ ε := abs_a_le hT hlo hhi
+  have ha' := abs_le.mp ha
+  have h1a : 1 + (Gam F * C').trace.re ≠ 0 := by intro h; linarith
+  rw [m3n_step_centred hT C' h1a]
+  set a := (Gam F * C').trace.re with hadef
+  set c3 := (Gam F * Gam F * Gam F).trace.re with hc3
+  have hc30 : 0 ≤ c3 := (Complex.nonneg_iff.mp (Gam_cube_psd F).trace_nonneg).1
+  have hL : |(Gam F * Gam F * Gam F * C').trace.re| ≤ ε * c3 :=
+    abs_re_trace_le (Gam_cube_psd F) hlo hhi
+  have hl : |(Gam F * Gam F * Gam F * (C' - a • (1 : Mat))).trace.re| ≤ 2 * ε * c3 := by
+    rw [re_trace_lin]
+    have := abs_sub (Gam F * Gam F * Gam F * C').trace.re (a * c3)
+    rw [abs_mul, abs_of_nonneg hc30] at this
+    have := mul_le_mul_of_nonneg_right ha hc30
+    linarith
+  have hMc : (C' - a • (1 : Mat)).IsHermitian := by
+    have := herm_shift C' hC' a
+    simpa [Complex.coe_smul] using this
+  have hQ : 0 ≤ (Gam F * Gam F * (C' - a • (1 : Mat)) * Gam F * (C' - a • (1 : Mat))).trace.re :=
+    re_trace_GGMGM_nonneg (Mfr F) hMc
+  have hMlo : ((C' - a • (1 : Mat)) + (2 * ε) • (1 : Mat)).PosSemidef := by
+    have e : (C' - a • (1 : Mat)) + (2 * ε) • (1 : Mat) = (C' + ε • (1 : Mat)) + (ε - a) • (1 : Mat) := by
+      module
+    rw [e]; exact hlo.add (PosSemidef.one.smul (by linarith))
+  have hMhi : ((2 * ε) • (1 : Mat) - (C' - a • (1 : Mat))).PosSemidef := by
+    have e : (2 * ε) • (1 : Mat) - (C' - a • (1 : Mat)) = (ε • (1 : Mat) - C') + (ε + a) • (1 : Mat) := by
+      module
+    rw [e]; exact hhi.add (PosSemidef.one.smul (by linarith))
+  have hT3 := cubic_pathwise (Mfr F) hMc hMlo hMhi
+  have hsc := m3_scalar ha hε0 hε1 hl hQ hT3
+  rw [re_trace_lin, re_trace_quad3] at hsc
+  rw [re_trace_lin, re_trace_quad3]
+  rw [← hc3] at hsc ⊢
+  exact mul_le_mul_of_nonneg_left (by linear_combination hsc) (by positivity)
+
+end pathwise
+
+/-! ## Lemma M3 (one step) -/
+
+section onestep
+
+/-- the final real inequality of Lemma M3 -/
+theorem m3_final {d q c3 c4 k v cq b1 : ℝ} (hd : 0 < d) (hq1 : q ≤ 1) (hc3 : 0 ≤ c3)
+    (hc4 : 0 ≤ c4) (hk : 0 ≤ k) (hv : 0 ≤ v) (hcq : 0 ≤ cq) (hb : 3 + v + cq ≤ b1) :
+    d ^ 2 * c3 + 3 * d ^ 2 * 0 + (-3 * d ^ 2 * c3) * 0
+      + (-3 * d ^ 2 - 2 * d ^ 2 * cq) * (k * (c4 - 1 * c3 / d))
+      + (3 * d ^ 2 * c3 + d ^ 2 * c3 * v + d ^ 2 * cq * c3) * (k * (q - 1 / d))
+      + (d ^ 2 * cq) * (k * (q * 1 - c3 / d))
+      ≤ d ^ 2 * c3 * (1 + b1 * (d * k) / d) + cq * (d * k) * (d * q) := by
+  have e : d ^ 2 * c3 + 3 * d ^ 2 * 0 + (-3 * d ^ 2 * c3) * 0
+      + (-3 * d ^ 2 - 2 * d ^ 2 * cq) * (k * (c4 - 1 * c3 / d))
+      + (3 * d ^ 2 * c3 + d ^ 2 * c3 * v + d ^ 2 * cq * c3) * (k * (q - 1 / d))
+      + (d ^ 2 * cq) * (k * (q * 1 - c3 / d))
+      - (d ^ 2 * c3 * (1 + b1 * (d * k) / d) + cq * (d * k) * (d * q))
+      = -(d ^ 2 * k) * ((3 + 2 * cq) * c4) + (d ^ 2 * k * c3) * ((3 + cq) * (q - 1))
+        + (d ^ 2 * k * c3 * v) * (q - 1 / d - 1) + (d ^ 2 * k * c3) * (3 + v + cq - b1) := by
+    field_simp; ring
+  have hdi : 0 < 1 / d := by positivity
+  have t1 : -(d ^ 2 * k) * ((3 + 2 * cq) * c4) ≤ 0 := by
+    have : 0 ≤ (d ^ 2 * k) * ((3 + 2 * cq) * c4) := by positivity
+    linarith
+  have t2 : (d ^ 2 * k * c3) * ((3 + cq) * (q - 1)) ≤ 0 :=
+    mul_nonpos_of_nonneg_of_nonpos (by positivity)
+      (mul_nonpos_of_nonneg_of_nonpos (by positivity) (by linarith))
+  have t3 : (d ^ 2 * k * c3 * v) * (q - 1 / d - 1) ≤ 0 :=
+    mul_nonpos_of_nonneg_of_nonpos (by positivity) (by linarith)
+  have t4 : (d ^ 2 * k * c3) * (3 + v + cq - b1) ≤ 0 :=
+    mul_nonpos_of_nonneg_of_nonpos (by positivity) (by linarith)
+  linarith
+
+theorem cq_nonneg {ε : ℝ} (hε1 : ε < 1) (hε0 : 0 ≤ ε) : 0 ≤ cq ε := by
+  unfold cq; have : 0 < 1 - ε := by linarith
+  positivity
+
+theorem b1_ge {ε d : ℝ} (hε0 : 0 ≤ ε) (hε1 : ε < 1) (hd : 0 < d) :
+    3 + 6 * ε / (1 - ε) + cq ε ≤ b1fn ε d := by
+  unfold b1fn
+  have hcq := cq_nonneg hε1 hε0
+  have e : 3 * (1 + 2 * ε / (1 - ε)) = 3 + 6 * ε / (1 - ε) := by ring
+  rw [e]
+  have : 0 ≤ cq ε * (1 / d) := mul_nonneg hcq (by positivity)
+  nlinarith
+
+theorem b1_nonneg {ε d : ℝ} (hε0 : 0 ≤ ε) (hε1 : ε < 1) (hd : 0 < d) : 0 ≤ b1fn ε d := by
+  have h := b1_ge hε0 hε1 hd
+  have : 0 ≤ 6 * ε / (1 - ε) := div_nonneg (by linarith) (by linarith)
+  have := cq_nonneg hε1 hε0
+  linarith
+
+variable {B C : Matrix (Fin d) (Fin d) ℂ} {ε : ℝ}
+
+/-- **Lemma M3**: `P m̃₃ (Y) ≤ m̃₃(Y)(1 + b₁(ε,d) κ/d) + c_q κ m̃₂(Y)`, `κ = d tr C²/(d²−1)` -/
+theorem P1_m3n_le (hd : 2 ≤ d) (hBB : B * Bᴴ = 1 + C) (hC : C.IsHermitian) (hC0 : C.trace = 0)
+    (hε0 : 0 ≤ ε) (hε1 : ε < 1) (hlo : (ε • (1 : Mat) + C).PosSemidef)
+    (hhi : (ε • (1 : Mat) - C).PosSemidef) {Y : Mat} (hY : Y.PosDef) :
+    Variance.P1 B m3n Y
+      ≤ m3n Y * (1 + b1fn ε d * ((d : ℝ) * (C * C).trace.re / ((d : ℝ) ^ 2 - 1)) / d)
+        + cq ε * ((d : ℝ) * (C * C).trace.re / ((d : ℝ) ^ 2 - 1)) * m2n Y := by
+  have hd0 : 0 < d := by omega
+  have hdR : (0 : ℝ) < d := by exact_mod_cast hd0
+  have hB : IsUnit B.det := Variance.isUnit_det_of_BB hε1 hBB hlo
+  obtain ⟨F, hF, rfl⟩ := exists_frame hY
+  have hT : 0 < Tr F := Tr_pos hd0 hF
+  obtain ⟨-, hq1, -⟩ := frame_facts hd0 hF hY
+  have hint := integrable_frame WinReg_m3n m3n_spectral hBB hB (C := C) hY
+  rw [P1_frame m3n_spectral hBB F, m3n_swap F, m3n_frame hT, m2n_swap F, m2n_frame hT]
+  have hΓ := Gam_isHermitian F
+  have hΓ2 : (Gam F * Gam F).IsHermitian := (Gam_sq_psd F).1
+  have hΓ3 : (Gam F * Gam F * Gam F).IsHermitian := (Gam_cube_psd F).1
+  have hc30 : 0 ≤ (Gam F * Gam F * Gam F).trace.re :=
+    (Complex.nonneg_iff.mp (Gam_cube_psd F).trace_nonneg).1
+  have htr := re_trace_Gam hT
+  set Γ := Gam F with hΓdef
+  set q := (Γ * Γ).trace.re with hqdef
+  set c3 := (Γ * Γ * Γ).trace.re with hc3def
+  set k := (C * C).trace.re / ((d : ℝ) ^ 2 - 1) with hkdef
+  have hc4 : 0 ≤ (Γ * (Γ * Γ * Γ)).trace.re := by
+    have e : Γ * (Γ * Γ * Γ) = (Γ * Γ) * (Γ * Γ) := by simp only [Matrix.mul_assoc]
+    rw [e]; exact trace_herm_sq_re_nonneg _ hΓ2
+  have hk : 0 ≤ k := by
+    have h := Variance.trace_conjTranspose_mul_self_eq C
+    rw [hC.eq] at h
+    have hd1 : (0 : ℝ) ≤ (d : ℝ) ^ 2 - 1 := by
+      have : (2 : ℝ) ≤ d := by exact_mod_cast hd
+      nlinarith
+    rw [hkdef, h, Complex.ofReal_re]; exact div_nonneg (Walk.frobSq_nonneg _) hd1
+  have h1e : 0 < 1 - ε := by linarith
+  set v := 6 * ε / (1 - ε) with hv
+  have hv0 : 0 ≤ v := by positivity
+  have hcq := cq_nonneg hε1 hε0
+  -- the pathwise bound as a combination of five twirl integrands
+  have hpt : ∀ u, m3n (Fᴴ * (1 + cp C u) * F)
+      ≤ (d ^ 2 * c3) + (3 * d ^ 2) * t2 (Γ * Γ * Γ) C u + (-3 * d ^ 2 * c3) * t2 Γ C u
+        + (-3 * d ^ 2 - 2 * d ^ 2 * cq ε) * (t2 Γ C u * t2 (Γ * Γ * Γ) C u)
+        + (3 * d ^ 2 * c3 + d ^ 2 * c3 * v + d ^ 2 * cq ε * c3) * (t2 Γ C u ^ 2)
+        + (d ^ 2 * cq ε) * t1m (Γ * Γ) Γ C u := by
+    intro u
+    refine (m3n_path_le hT (cp_herm hC u) hε0 hε1 (cp_lo hlo u) (cp_hi hhi u)).trans
+      (le_of_eq ?_)
+    unfold t1m t2
+    rw [hv]
+    field_simp
+    ring
+  have i1 : Integrable (fun u => t2 (Γ * Γ * Γ) C u) haarU :=
+    integrable_of_continuous_real _ (continuous_t2 _ _)
+  have i2 : Integrable (fun u => t2 Γ C u) haarU := integrable_of_continuous_real _ (continuous_t2 _ _)
+  have i3 : Integrable (fun u => t2 Γ C u * t2 (Γ * Γ * Γ) C u) haarU :=
+    integrable_of_continuous_real _ ((continuous_t2 _ _).mul (continuous_t2 _ _))
+  have i4 : Integrable (fun u => t2 Γ C u ^ 2) haarU :=
+    integrable_of_continuous_real _ ((continuous_t2 _ _).pow 2)
+  have i5 : Integrable (fun u => t1m (Γ * Γ) Γ C u) haarU :=
+    integrable_of_continuous_real _ (continuous_t1m _ _ _)
+  have hmono := integral_mono hint (integrable_comb5 i1 i2 i3 i4 i5 _ _ _ _ _ _) hpt
+  rw [int_comb5 i1 i2 i3 i4 i5] at hmono
+  rw [int_t2_zero _ _ hd0 hC0, int_t2_zero _ _ hd0 hC0, int_t2_mul _ _ _ hd hΓ hΓ3 hC hC0,
+    int_t2_sq_gen _ _ hd hΓ hC hC0, int_t1_mul _ _ _ hd hΓ2 hΓ hC hC0, htr] at hmono
+  rw [← hkdef, ← hqdef, ← hc3def] at hmono
+  have hfin := m3_final (b1 := b1fn ε d) hdR hq1 hc30 hc4 hk hv0 hcq (b1_ge hε0 hε1 hdR)
+  have e1 : (d : ℝ) * (C * C).trace.re / ((d : ℝ) ^ 2 - 1) = d * k := by rw [hkdef]; ring
+  rw [e1]
+  have e3 : (1 : ℝ) ^ 2 = 1 := one_pow 2
+  rw [e3] at hmono
+  linarith
+
+end onestep
+
+/-! ## The walk -/
+
+section walk
+
+/-- `u (k+1) ≤ λ u k + c w k` with `w k ≤ λ^k (1 + k κ')`, `c κ' ≤ 2b` -/
+theorem iter_quad {u w : ℕ → ℝ} {lam c κ' b : ℝ} (hlam : 1 ≤ lam) (hc : 0 ≤ c) (hκ' : 0 ≤ κ')
+    (hb0 : 0 ≤ b) (hb : c * κ' ≤ 2 * b) (h0 : u 0 ≤ 1)
+    (hw : ∀ k, w k ≤ lam ^ k * (1 + k * κ')) (hs : ∀ k, u (k + 1) ≤ lam * u k + c * w k) (t : ℕ) :
+    u t ≤ lam ^ t * (1 + c * t + b * t ^ 2) := by
+  induction t with
+  | zero => simpa using h0
+  | succ t ih =>
+    have hp : lam ^ t ≤ lam ^ (t + 1) := pow_le_pow_right₀ hlam (Nat.le_succ t)
+    have hp0 : 0 ≤ lam ^ t := by positivity
+    have ht : (0 : ℝ) ≤ t := Nat.cast_nonneg t
+    have h1 : c * w t ≤ c * (lam ^ t * (1 + t * κ')) := mul_le_mul_of_nonneg_left (hw t) hc
+    have h2 : c * (lam ^ t * (1 + t * κ')) ≤ lam ^ (t + 1) * (c * (1 + t * κ')) := by
+      rw [mul_left_comm]
+      exact mul_le_mul_of_nonneg_right hp (by positivity)
+    have h3 : c * (1 + t * κ') ≤ c + b * (2 * t + 1) := by nlinarith
+    have hpt1 : 0 ≤ lam ^ (t + 1) := by positivity
+    calc u (t + 1) ≤ lam * u t + c * w t := hs t
+      _ ≤ lam * (lam ^ t * (1 + c * t + b * t ^ 2)) + lam ^ (t + 1) * (c * (1 + t * κ')) :=
+          add_le_add (mul_le_mul_of_nonneg_left ih (by linarith)) (h1.trans h2)
+      _ ≤ lam * (lam ^ t * (1 + c * t + b * t ^ 2)) + lam ^ (t + 1) * (c + b * (2 * t + 1)) :=
+          add_le_add le_rfl (mul_le_mul_of_nonneg_left h3 hpt1)
+      _ = lam ^ (t + 1) * (1 + c * ((t + 1 : ℕ) : ℝ) + b * ((t + 1 : ℕ) : ℝ) ^ 2) := by
+          push_cast; ring
+
+theorem m3n_one (hd : 0 < d) : m3n (1 : Mat) = 1 := by
+  unfold m3n
+  rw [Matrix.mul_one, Matrix.mul_one, trace_one, Fintype.card_fin]
+  have : (d : ℝ) ≠ 0 := by exact_mod_cast hd.ne'
+  simp only [Complex.natCast_re]
+  field_simp
+
+/-- **Theorem mom (b), product form**: `E m̃₃(X_t) ≤ λ₃^t (1 + c_q τ + b₃ τ²)`,
+`λ₃ = 1 + b₁(ε,d) κ/d`, `τ = κ t` -/
+theorem Em3n_le_prod (B : Mat) (hd : 2 ≤ d) (htr : (Bᴴ * B).trace.re = d)
+    (hε1 : CChannel.ε (Setting.stepC B) < 1) (t : ℕ) :
+    ∫ V, m3n (Walk.X B t V) ∂Walk.P t
+      ≤ (1 + b1fn (CChannel.ε (Setting.stepC B)) d * CChannel.κ d (Setting.stepC B) / d) ^ t
+        * (1 + cq (CChannel.ε (Setting.stepC B)) * (CChannel.κ d (Setting.stepC B) * t)
+          + b3fn (CChannel.ε (Setting.stepC B)) * (CChannel.κ d (Setting.stepC B) * t) ^ 2) := by
+  set ε := CChannel.ε (Setting.stepC B) with hεdef
+  set κ := CChannel.κ d (Setting.stepC B) with hκdef
+  have hε0 : 0 ≤ ε := norm_nonneg _
+  have hd0 : 0 < d := by omega
+  have hdR : (0 : ℝ) < d := by exact_mod_cast hd0
+  obtain ⟨C, hBB, hC, hC0, hlo, hhi, hκ⟩ := setupC B htr
+  have hB : IsUnit B.det := Variance.isUnit_det_of_BB hε1 hBB hlo
+  have hκ0 : 0 ≤ κ := kappa_nonneg B hd
+  have h1e : 0 < 1 - ε := by linarith
+  have hcq := cq_nonneg hε1 hε0
+  have hb1 := b1_ge hε0 hε1 hdR (ε := ε)
+  have hlam2 : 1 + 4 * ε / (1 - ε) * κ / d ≤ 1 + b1fn ε d * κ / d := by
+    have : 4 * ε / (1 - ε) ≤ b1fn ε d := by
+      have : 4 * ε / (1 - ε) ≤ 3 + 6 * ε / (1 - ε) := by
+        have : 0 ≤ ε / (1 - ε) := by positivity
+        have e1 : 4 * ε / (1 - ε) = 4 * (ε / (1 - ε)) := by ring
+        have e2 : 6 * ε / (1 - ε) = 6 * (ε / (1 - ε)) := by ring
+        rw [e1, e2]; linarith
+      linarith
+    have := mul_le_mul_of_nonneg_right this hκ0
+    have := div_le_div_of_nonneg_right this hdR.le
+    linarith
+  have hlamt : 0 ≤ 1 + 4 * ε / (1 - ε) * κ / d := by positivity
+  have hmain := iter_quad (u := fun t => ∫ V, m3n (Walk.X B t V) ∂Walk.P t)
+    (w := fun t => ∫ V, m2n (Walk.X B t V) ∂Walk.P t)
+    (lam := 1 + b1fn ε d * κ / d) (c := cq ε * κ) (κ' := κ / (1 - ε) ^ 2) (b := b3fn ε * κ ^ 2)
+    (by have : 0 ≤ b1fn ε d * κ / d := by
+          have := b1_nonneg hε0 hε1 hdR (ε := ε)
+          positivity
+        linarith)
+    (by positivity) (by positivity) (by unfold b3fn; positivity)
+    (by unfold b3fn; apply le_of_eq; field_simp)
+    (by show ∫ V, m3n (Walk.X B 0 V) ∂Walk.P 0 ≤ 1
+        rw [int_X_zero, m3n_one hd0])
+    (fun k => (Em2n_le_prod B hd htr hε1 k).trans
+      (mul_le_mul_of_nonneg_right (pow_le_pow_left₀ hlamt hlam2 k) (by positivity)))
+    (fun k => int_step_le WinReg_m3n hB WinReg_m2n (cq ε * κ)
+      (fun Y hY => by
+        have := P1_m3n_le hd hBB hC hC0 hε0 hε1 hlo hhi hY
+        rw [hκ] at this
+        exact this.trans (le_of_eq (by ring))) k) t
+  refine hmain.trans (le_of_eq ?_)
+  ring
+
+/-- **Theorem mom (b)**: `E m̃₃(X_t) ≤ 1.732 (1+τ)² e^{6.65 τ/d}`, `τ = κ t` -/
+theorem Em3n_le (B : Mat) (hd : 16 ≤ d) (htr : (Bᴴ * B).trace.re = d)
+    (hε : CChannel.ε (Setting.stepC B) ≤ 1 / 33) (t : ℕ) :
+    ∫ V, m3n (Walk.X B t V) ∂Walk.P t
+      ≤ 1.732 * (1 + CChannel.κ d (Setting.stepC B) * t) ^ 2
+        * Real.exp (6.65 * (CChannel.κ d (Setting.stepC B) * t) / d) := by
+  set ε := CChannel.ε (Setting.stepC B) with hεdef
+  set κ := CChannel.κ d (Setting.stepC B) with hκdef
+  have hε0 : 0 ≤ ε := norm_nonneg _
+  have hdR : (0 : ℝ) < d := by exact_mod_cast (by omega : 0 < d)
+  have hdR16 : (16 : ℝ) ≤ d := by exact_mod_cast hd
+  have hκ0 : 0 ≤ κ := kappa_nonneg B (by omega)
+  have h := Em3n_le_prod B (by omega) htr (by linarith) t
+  rw [← hεdef, ← hκdef] at h
+  refine h.trans ?_
+  have hb1 := b1_le ε d hε0 hε hdR16
+  have hb10 : 0 ≤ b1fn ε d := b1_nonneg hε0 (by linarith) hdR
+  have hp := pow_le_exp hb10 hb1 hκ0 hdR t
+  have hτ : 0 ≤ κ * t := mul_nonneg hκ0 (Nat.cast_nonneg t)
+  have hpoly := m3_poly_le ε (κ * t) hε0 hε hτ
+  have hb3 := b3_le ε hε0 hε
+  have hpoly0 : 0 ≤ 1 + cq ε * (κ * t) + b3fn ε * (κ * t) ^ 2 := by
+    have := cq_nonneg (ε := ε) (by linarith) hε0
+    have : 0 ≤ b3fn ε := by unfold b3fn; have := cq_nonneg (ε := ε) (by linarith) hε0; positivity
+    positivity
+  have hexp0 : 0 ≤ Real.exp (6.65 * (κ * t) / d) := (Real.exp_pos _).le
+  calc (1 + b1fn ε d * κ / d) ^ t * (1 + cq ε * (κ * t) + b3fn ε * (κ * t) ^ 2)
+      ≤ Real.exp (6.65 * (κ * t) / d) * (1 + cq ε * (κ * t) + b3fn ε * (κ * t) ^ 2) :=
+        mul_le_mul_of_nonneg_right hp hpoly0
+    _ ≤ Real.exp (6.65 * (κ * t) / d) * (b3fn ε * (1 + κ * t) ^ 2) :=
+        mul_le_mul_of_nonneg_left hpoly hexp0
+    _ ≤ Real.exp (6.65 * (κ * t) / d) * (1.732 * (1 + κ * t) ^ 2) :=
+        mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right hb3 (sq_nonneg _)) hexp0
+    _ = 1.732 * (1 + κ * t) ^ 2 * Real.exp (6.65 * (κ * t) / d) := by ring
+
+end walk
+
+end Od
+
+#print axioms Od.cubic_pathwise
+#print axioms Od.m3n_path_le
+#print axioms Od.P1_m3n_le
+#print axioms Od.Em3n_le_prod
+#print axioms Od.Em3n_le
