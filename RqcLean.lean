@@ -5,12 +5,14 @@ import RqcLean.Analysis.Gronwall
 import RqcLean.Analysis.LogTaylor
 import RqcLean.Analysis.Moments
 import RqcLean.Analysis.Sums
+import RqcLean.Circuit.Chain
 import RqcLean.Haar.Basic
 import RqcLean.Haar.Commutant
 import RqcLean.Haar.Conj
 import RqcLean.Haar.MatrixIntegral
 import RqcLean.Haar.Twirl1
 import RqcLean.Haar.Twirl2
+import RqcLean.Haar.Twirl2Operator
 import RqcLean.Matrix.Basic
 import RqcLean.Matrix.Frobenius
 import RqcLean.Matrix.SpecSum

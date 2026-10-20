@@ -50,3 +50,12 @@ import RqcLean
 #print axioms Rqc.integral_conjV_apply
 #print axioms Rqc.integral_pi_cons
 #print axioms Rqc.measurePreserving_splitPath
+#print axioms Rqc.twirl2_operator
+#print axioms Rqc.twirl2g_eq_of_operator
+#print axioms Rqc.twirl2_traceless
+#print axioms Rqc.Chain.integral_chain
+#print axioms Rqc.Chain.tower
+#print axioms Rqc.Chain.var_telescope
+#print axioms Rqc.Chain.variance_telescope
+#print axioms Rqc.Chain.var_telescope_of_continuous
+#print axioms Rqc.Chain.integral_chain_of_continuous
