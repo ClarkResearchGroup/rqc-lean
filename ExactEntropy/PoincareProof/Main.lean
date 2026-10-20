@@ -10,7 +10,7 @@ import ExactEntropy.VarianceStatement
 -/
 
 open MeasureTheory Matrix Filter
-open HaarTwirl
+open Rqc
 
 namespace PoincareProof
 

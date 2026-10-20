@@ -1,4 +1,4 @@
-import ExactEntropy.NoisyA.Twirl2
+import RqcLean.Haar.Twirl2
 import RqcLean.Analysis.Moments
 import ExactEntropy.NoisyA.Peierls
 import ExactEntropy.NoisyA.Statement
@@ -31,7 +31,7 @@ Convention (that of `Twirl2`, `V = U†PU`): `ρ` a density matrix (`tr ρ = 1`)
   `|E[T(1+ξ)^{-n}] − E T| ≤ n(2n|tr CA| m̃_n/(d²−1) + δB) + K C_n m̃_n tr C²/(d²−1)`.
 -/
 
-open Matrix MeasureTheory HaarTwirl
+open Matrix MeasureTheory Rqc
 open scoped ComplexOrder
 
 noncomputable section
@@ -187,7 +187,7 @@ theorem continuous_lmon (n : ℕ) (ρ A : Mat d) : Continuous (lmon n ρ A) := b
 
 theorem integral_re_complex {f : UG d → ℂ} (hf : Continuous f) :
     ∫ U, (f U).re ∂haarU = (∫ U, f U ∂haarU).re := by
-  simpa using integral_re (integrable_of_continuous f hf)
+  simpa using integral_re (integrable_haarU_of_continuous f hf)
 
 
 /-! ## Haar identities for `ξ` -/
@@ -236,7 +236,7 @@ theorem integral_xi_sq (hd : 2 ≤ d) (hρ : ρ.IsHermitian) (htr : ρ.trace = 1
   have hr2' : (ρ * ρ).trace.re = r2 := by rw [hr2]; simp
   have hc2' : (C * C).trace.re = c2 := by rw [hc2]; simp
   rw [hr2', hc2', hCt, htr, hr2, hc2]
-  have hd0 : (d : ℂ) ≠ 0 := natCast_ne_zero hd
+  have hd0 : (d : ℂ) ≠ 0 := natCast_ne_zero_of_two_le hd
   have hd1 : (d : ℂ) ^ 2 - 1 ≠ 0 := natCast_sq_sub_one_ne_zero hd
   rw [← Complex.ofReal_re (c2 * ((d : ℝ) * r2 - 1) / ((d : ℝ) * ((d : ℝ) ^ 2 - 1)))]
   congr 1
@@ -286,7 +286,7 @@ theorem integral_xi_mul_trace (hd : 2 ≤ d) (n : ℕ) (hρ : ρ.IsHermitian) (h
   have hr0' : (ρ ^ n).trace.re = r0 := by rw [hr0]; simp
   have hc1' : (C * A).trace.re = c1 := by rw [hc1]; simp
   rw [hr1', hr0', hc1', hCt, htr, hr1, hr0, hc1]
-  have hd0 : (d : ℂ) ≠ 0 := natCast_ne_zero hd
+  have hd0 : (d : ℂ) ≠ 0 := natCast_ne_zero_of_two_le hd
   have hd1 : (d : ℂ) ^ 2 - 1 ≠ 0 := natCast_sq_sub_one_ne_zero hd
   rw [← Complex.ofReal_re (((d : ℝ) * r1 - r0) * c1 / ((d : ℝ) * ((d : ℝ) ^ 2 - 1)))]
   congr 1

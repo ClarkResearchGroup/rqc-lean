@@ -11,7 +11,7 @@ Proof of `NoisyStatement.CorollaryN`. Fix `x, δ > 0`, put `u = eˣ − 1` (so `
 and `F_n → 4c/u ≤ δ/2 < δ`.
 -/
 
-open Matrix MeasureTheory HaarTwirl Filter Topology
+open Matrix MeasureTheory Rqc Filter Topology
 open scoped ComplexOrder
 
 noncomputable section

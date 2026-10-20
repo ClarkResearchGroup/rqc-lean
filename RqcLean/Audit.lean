@@ -34,3 +34,19 @@ import RqcLean
 #print axioms Rqc.continuousOn_specSum
 #print axioms Rqc.continuous_specSum_comp
 #print axioms Rqc.measurable_specSum_comp
+
+-- wave 2 (Haar): headline results, expected `[propext, Classical.choice, Quot.sound]`
+#print axioms Rqc.haarU_map_mul_right
+#print axioms Rqc.eq_of_invariant
+#print axioms Rqc.integral_trace_conj
+#print axioms Rqc.integral_trace_XPYQ
+#print axioms Rqc.integral_trace_mul_trace
+#print axioms Rqc.twirl2g_eq
+#print axioms Rqc.twirl2_eq
+#print axioms Rqc.integral_trace_conj_sq
+#print axioms Rqc.integral_trace_conj_AVAV
+#print axioms Rqc.integral_trace_conj_sq_real
+#print axioms Rqc.integral_conjV
+#print axioms Rqc.integral_conjV_apply
+#print axioms Rqc.integral_pi_cons
+#print axioms Rqc.measurePreserving_splitPath

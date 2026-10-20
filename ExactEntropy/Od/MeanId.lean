@@ -163,7 +163,7 @@ theorem continuous_S (hB : IsUnit B.det) (hd : 0 < d) (t : ℕ) : Continuous (Fl
   funext V
   rw [Variance.S_eq_Sm]
 
-theorem Z_pos (hd : 0 < d) (hB : IsUnit B.det) (t : ℕ) (U : Fin t → HaarTwirl.UG d) :
+theorem Z_pos (hd : 0 < d) (hB : IsUnit B.det) (t : ℕ) (U : Fin t → Rqc.UG d) :
     0 < Walk.Z B t U :=
   lt_of_lt_of_le (Real.exp_pos _) (Fluct.det_floor B hd hB t U)
 
@@ -173,7 +173,7 @@ theorem continuous_Zlog (hd : 0 < d) (hB : IsUnit B.det) (t : ℕ) :
     ((Walk.continuous_Z B hB t).log fun U => (Z_pos B hd hB t U).ne')
 
 /-- pointwise: `D̂ = Z (log d − S + log Z)` -/
-theorem Dhat_eq_Z (hd : 0 < d) (hB : IsUnit B.det) (t : ℕ) (U : Fin t → HaarTwirl.UG d) :
+theorem Dhat_eq_Z (hd : 0 < d) (hB : IsUnit B.det) (t : ℕ) (U : Fin t → Rqc.UG d) :
     Walk.Dhat B t U
       = Walk.Z B t U * (Real.log d - Fluct.S B t U + Real.log (Walk.Z B t U)) := by
   have h := Fluct.entropy_identity B hd hB t U

@@ -554,7 +554,7 @@ theorem integral_simplexSet_eq_box {E : Type*} [NormedAddCommGroup E] [NormedSpa
 `w = (|V₀ᵢ|²)ᵢ` have the law of `phiW z ν` with `ν` of density `k! Δ⁺(ν)/Δ⁺(z)` on the box. -/
 theorem lintegral_rowNormSq_haar_box (hz : StrictAnti z) (g : (Fin (k + 1) → ℝ) → ℝ≥0∞)
     (hg : Measurable g) :
-    ∫⁻ V, g (rowNormSq V) ∂HaarTwirl.haarU
+    ∫⁻ V, g (rowNormSq V) ∂Rqc.haarU
       = (k.factorial : ℝ≥0∞) * ∫⁻ ν in box z, g (phiW z ν) * ENNReal.ofReal (vdmP ν / vdmP z) := by
   rw [lintegral_rowNormSq_haar k g hg, lintegral_simplexSet_eq_box hz]
   congr 1

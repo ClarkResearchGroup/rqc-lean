@@ -10,7 +10,7 @@ the basis `(σ, N) = ((tr X)², d tr X² − (tr X)²)` (`SN_succ`), `p ≤ 1` (
 Gram matrix `tr Kᵢ†Kⱼ`), and the real algebra of the one-sided bound.
 -/
 
-open Matrix MeasureTheory HaarTwirl
+open Matrix MeasureTheory Rqc
 open scoped ComplexOrder
 
 noncomputable section
@@ -90,7 +90,7 @@ theorem Ek_nonneg (K : ι → Matrix (Fin d) (Fin d) ℂ) (f : Matrix (Fin d) (F
 theorem integrable_sq_combo (K : ι → Matrix (Fin d) (Fin d) ℂ) (X : Matrix (Fin d) (Fin d) ℂ) (a b : ℂ) :
     Integrable (fun u : UG d => a * (effStep K u X).trace ^ 2 + b * (effStep K u X * effStep K u X).trace)
       haarU :=
-  integrable_of_continuous _ ((continuous_const.mul ((continuous_effStep K X).matrix_trace.pow 2)).add
+  integrable_haarU_of_continuous _ ((continuous_const.mul ((continuous_effStep K X).matrix_trace.pow 2)).add
     (continuous_const.mul ((continuous_effStep K X).matrix_mul (continuous_effStep K X)).matrix_trace))
 
 theorem Ek_lin2 (K : ι → Matrix (Fin d) (Fin d) ℂ) (hd : 2 ≤ d) (c1 c2 : ℂ) :
@@ -198,19 +198,19 @@ theorem wK_eq (K : ι → Matrix (Fin d) (Fin d) ℂ) (hd : 2 ≤ d) (hL : (Lst 
   unfold wK vS
   rw [trace_sq_sub_one (Lst_isHermitian K) (trace_Lst_eq K hL)]
   push_cast
-  field_simp [natCast_ne_zero' hd]
+  field_simp [natCast_ne_zero_of_two_le hd]
 
 theorem w'K_eq (K : ι → Matrix (Fin d) (Fin d) ℂ) (hd : 2 ≤ d) (hL : (Lst K).trace.re = d) :
     w'K K = d + d * (vF K : ℂ) := by
   unfold w'K vF
   rw [trace_sq_sub_one (Lfw_isHermitian K) (by rw [trace_Lfw]; exact trace_Lst_eq K hL)]
   push_cast
-  field_simp [natCast_ne_zero' hd]
+  field_simp [natCast_ne_zero_of_two_le hd]
 
 theorem rK_eq (K : ι → Matrix (Fin d) (Fin d) ℂ) (hd : 2 ≤ d) : rK K = (d : ℂ) ^ 2 * (purity K : ℂ) := by
   unfold rK purity
   push_cast
-  field_simp [natCast_ne_zero' hd]
+  field_simp [natCast_ne_zero_of_two_le hd]
 
 /-! ## The recursion in the basis `(σ, N)` -/
 
@@ -229,8 +229,8 @@ theorem SN_succ (K : ι → Matrix (Fin d) (Fin d) ℂ) (hd : 2 ≤ d) (hL : (Ls
   rw [pow_succ'] at a1 a2
   simp only [Matrix.mul_apply, Fin.sum_univ_two] at a1 a2
   rw [a1, a2, b1, b2, h00, h01, h10, h11, uK_eq K hL, wK_eq K hd hL, w'K_eq K hd hL, rK_eq K hd]
-  have hd0 := natCast_ne_zero' hd
-  have hd1 := sq_sub_one_ne_zero hd
+  have hd0 := natCast_ne_zero_of_two_le hd
+  have hd1 := natCast_sq_sub_one_ne_zero hd
   unfold epsK phat
   push_cast
   constructor <;> (field_simp; ring)

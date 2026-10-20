@@ -34,12 +34,12 @@ section main
 
 open scoped Matrix.Norms.Operator
 
-variable {g Γ : HaarTwirl.UG d → ℝ}
+variable {g Γ : Rqc.UG d → ℝ}
 
 /-- Right Dini bound: `liminf_{z↓x} slope ≤ hs K · Γ(path x)` for `|φ(·) − φ 0|`. -/
-theorem ug_path_slope (hug : ∀ u : HaarTwirl.UG d, ∀ δ > 0, ∀ᶠ v in 𝓝 u,
+theorem ug_path_slope (hug : ∀ u : Rqc.UG d, ∀ δ > 0, ∀ᶠ v in 𝓝 u,
       |g v - g u| ≤ (Γ u + δ) * Rqc.hs ((v : 𝕄) - (u : 𝕄)))
-    (U : HaarTwirl.UG d) {K : 𝕄} (hK : K.IsHermitian) (x r : ℝ)
+    (U : Rqc.UG d) {K : 𝕄} (hK : K.IsHermitian) (x r : ℝ)
     (hr : Rqc.hs K * Γ (pathUG U hK x) < r) :
     ∀ᶠ z in 𝓝[>] x, slope (fun θ => |g (pathUG U hK θ) - g U|) x z < r := by
   set k := Rqc.hs K with hk
@@ -88,9 +88,9 @@ theorem ug_path_slope (hug : ∀ u : HaarTwirl.UG d, ∀ δ > 0, ∀ᶠ v in �
     _ = r * (z - x) := mul_comm _ _
 
 theorem ug_path (hg : Continuous g) (hΓ : Continuous Γ)
-    (hug : ∀ u : HaarTwirl.UG d, ∀ δ > 0, ∀ᶠ v in 𝓝 u,
+    (hug : ∀ u : Rqc.UG d, ∀ δ > 0, ∀ᶠ v in 𝓝 u,
       |g v - g u| ≤ (Γ u + δ) * Rqc.hs ((v : 𝕄) - (u : 𝕄)))
-    (U : HaarTwirl.UG d) (K : 𝕄) (hK : K.IsHermitian) (s : ℝ) (hs : 0 ≤ s) :
+    (U : Rqc.UG d) (K : 𝕄) (hK : K.IsHermitian) (s : ℝ) (hs : 0 ≤ s) :
     |g (pathUG U hK s) - g U| ≤
       Rqc.hs K * ∫ r in (0 : ℝ)..s, Γ (pathUG U hK r) := by
   have hcont : Continuous fun θ : ℝ => pathUG U hK θ :=

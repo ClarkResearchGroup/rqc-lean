@@ -25,7 +25,7 @@ real numbers, so it is trivially symmetric under any reordering of `i,j,k,l`; on
 on the *values* of the indices needs Haar invariance (`dm4_perm`).
 -/
 
-open MeasureTheory HaarTwirl
+open MeasureTheory Rqc
 
 noncomputable section
 

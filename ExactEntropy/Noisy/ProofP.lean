@@ -1,4 +1,4 @@
-import ExactEntropy.HaarTwirl
+import ExactEntropy.HaarStep
 import ExactEntropy.Noisy.Statement
 
 /-!
@@ -7,7 +7,7 @@ import ExactEntropy.Noisy.Statement
 Proof of `NoisyStatement.TheoremP` (`ExactEntropy/Noisy/Statement.lean`), following the section "What Lean needs"
 of `exact_purity.tex`:
 
-* L1 `integral_trace_AVBV` (polarisation of `HaarTwirl.integral_trace_conj_AVAV`):
+* L1 `integral_trace_AVBV` (the case `(A,B,X,X)` of `Rqc.integral_trace_XPYQ`):
   `E tr(A V B V) = x(X) tr(AB) + y(X) tr A tr B`, `V = U† X U`;
 * L2 Kraus algebra `trace_effStep`, `trace_effStep_sq`, `sum_trace_KK`, `sum_trace_mul_trace`;
 * one-step integrals `integral_trace_effStep_sq`, `integral_trace_effStep_sq'`;
@@ -16,7 +16,7 @@ of `exact_purity.tex`:
   rederived from Theorem P).
 -/
 
-open Matrix MeasureTheory HaarTwirl
+open Matrix MeasureTheory Rqc
 
 noncomputable section
 
@@ -26,21 +26,13 @@ open ExactEntropyStatement (U haar pathMeasure)
 
 variable {d : ℕ} {ι : Type*} [Fintype ι]
 
-theorem haar_eq' : (haar : Measure (U d)) = HaarTwirl.haarU (d := d) := rfl
+theorem haar_eq' : (haar : Measure (U d)) = Rqc.haarU (d := d) := rfl
 
 /-- Weingarten coefficients `x(X) = (d (tr X)² − tr X²)/(d(d²−1))` -/
 def xW (X : Matrix (Fin d) (Fin d) ℂ) : ℂ := (d * X.trace ^ 2 - (X * X).trace) / (d * (d ^ 2 - 1))
 
 /-- `y(X) = (d tr X² − (tr X)²)/(d(d²−1))` -/
 def yW (X : Matrix (Fin d) (Fin d) ℂ) : ℂ := (d * (X * X).trace - X.trace ^ 2) / (d * (d ^ 2 - 1))
-
-theorem natCast_ne_zero' (hd : 2 ≤ d) : (d : ℂ) ≠ 0 := by exact_mod_cast (by omega : d ≠ 0)
-
-theorem sq_sub_one_ne_zero (hd : 2 ≤ d) : (d : ℂ) ^ 2 - 1 ≠ 0 := by
-  intro h0
-  have : ((d : ℝ) ^ 2 - 1 : ℝ) = 0 := by exact_mod_cast h0
-  have : (2 : ℝ) ≤ d := by exact_mod_cast hd
-  nlinarith
 
 /-! ## L1: polarisation -/
 
@@ -50,43 +42,17 @@ theorem continuous_trace_AVBV (A B X : Matrix (Fin d) (Fin d) ℂ) :
   (((continuous_const.matrix_mul (continuous_V X)).matrix_mul continuous_const).matrix_mul
     (continuous_V X)).matrix_trace
 
-/-- the polarisation identity, for an arbitrary matrix `V` -/
-theorem trace_AVBV_polar (A B V : Matrix (Fin d) (Fin d) ℂ) :
-    (A * V * B * V).trace
-      = ((A + B) * V * (A + B) * V).trace / 2 - (A * V * A * V).trace / 2 - (B * V * B * V).trace / 2 := by
-  have hsym : (B * V * A * V).trace = (A * V * B * V).trace := by
-    rw [show B * V * A * V = (B * V) * (A * V) by simp only [Matrix.mul_assoc],
-      Matrix.trace_mul_comm]
-    simp only [Matrix.mul_assoc]
-  have hexp : ((A + B) * V * (A + B) * V).trace
-      = (A * V * A * V).trace + (B * V * A * V).trace + (A * V * B * V).trace + (B * V * B * V).trace := by
-    simp only [Matrix.add_mul, Matrix.mul_add, Matrix.trace_add]
-    ring
-  rw [hexp, hsym]
-  ring
-
-/-- **L1.** `E tr(A V B V) = x(X) tr(AB) + y(X) tr A tr B`, `V = U† X U`. -/
+/-- **L1.** `E tr(A V B V) = x(X) tr(AB) + y(X) tr A tr B`, `V = U† X U`: the case
+`(X, Y, P, Q) = (A, B, X, X)` of `Rqc.integral_trace_XPYQ`. -/
 theorem integral_trace_AVBV (A B X : Matrix (Fin d) (Fin d) ℂ) (hd : 2 ≤ d) :
     ∫ U : UG d, (A * (star (U : Matrix (Fin d) (Fin d) ℂ) * X * (U : Matrix (Fin d) (Fin d) ℂ))
       * B * (star (U : Matrix (Fin d) (Fin d) ℂ) * X * (U : Matrix (Fin d) (Fin d) ℂ))).trace ∂haarU
       = xW X * (A * B).trace + yW X * (A.trace * B.trace) := by
-  have hAB := integrable_of_continuous _ (continuous_trace_AVBV (A + B) (A + B) X)
-  have hA := integrable_of_continuous _ (continuous_trace_AVBV A A X)
-  have hB := integrable_of_continuous _ (continuous_trace_AVBV B B X)
-  simp_rw [trace_AVBV_polar A B]
-  rw [integral_sub, integral_sub, integral_div, integral_div, integral_div,
-    integral_trace_conj_AVAV _ _ hd, integral_trace_conj_AVAV _ _ hd, integral_trace_conj_AVAV _ _ hd]
-  rotate_left
-  · exact hAB.div_const 2
-  · exact hA.div_const 2
-  · exact (hAB.div_const 2).sub (hA.div_const 2)
-  · exact hB.div_const 2
-  have htr : (B * A).trace = (A * B).trace := Matrix.trace_mul_comm _ _
-  have hsq : ((A + B) * (A + B)).trace = (A * A).trace + 2 * (A * B).trace + (B * B).trace := by
-    simp only [Matrix.add_mul, Matrix.mul_add, Matrix.trace_add, htr]
-    ring
-  rw [hsq, Matrix.trace_add]
+  rw [integral_trace_XPYQ A B X X hd]
+  have h1 := natCast_ne_zero_of_two_le hd
+  have h2 := natCast_sq_sub_one_ne_zero hd
   unfold xW yW
+  field_simp
   ring
 
 /-! ## L2: Kraus algebra -/
@@ -175,8 +141,8 @@ theorem integral_trace_effStep_sq' (K : ι → Matrix (Fin d) (Fin d) ℂ) (X : 
     ∫ u : UG d, (effStep K u X * effStep K u X).trace ∂haarU = xW X * wK K + yW X * rK K := by
   simp_rw [trace_effStep_sq]
   rw [integral_finsetSum _ fun i _ => integrable_finsetSum _ fun j _ =>
-    integrable_of_continuous _ (continuous_trace_AVBV _ _ X)]
-  simp_rw [integral_finsetSum _ fun j _ => integrable_of_continuous _ (continuous_trace_AVBV _ _ X)]
+    integrable_haarU_of_continuous _ (continuous_trace_AVBV _ _ X)]
+  simp_rw [integral_finsetSum _ fun j _ => integrable_haarU_of_continuous _ (continuous_trace_AVBV _ _ X)]
   simp_rw [integral_trace_AVBV _ _ X hd]
   rw [← sum_trace_KK K, ← sum_trace_mul_trace K, Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib]
   refine Finset.sum_congr rfl fun i _ => ?_
@@ -213,8 +179,8 @@ theorem onestep_M (K : ι → Matrix (Fin d) (Fin d) ℂ) (X : Matrix (Fin d) (F
     xW X * uK K + yW X * w'K K = transferM K 0 0 * X.trace ^ 2 + transferM K 0 1 * (X * X).trace
       ∧ xW X * wK K + yW X * rK K = transferM K 1 0 * X.trace ^ 2 + transferM K 1 1 * (X * X).trace := by
   obtain ⟨h00, h01, h10, h11⟩ := transferM_apply K
-  have hd0 := natCast_ne_zero' hd
-  have hd1 := sq_sub_one_ne_zero hd
+  have hd0 := natCast_ne_zero_of_two_le hd
+  have hd1 := natCast_sq_sub_one_ne_zero hd
   rw [h00, h01, h10, h11]
   unfold xW yW
   constructor <;> (field_simp; ring)
@@ -236,9 +202,9 @@ theorem Ek_moments (K : ι → Matrix (Fin d) (Fin d) ℂ) (hd : 2 ≤ d) :
     have ih1 : ∀ Y, Ek K t (fun Y => Y.trace ^ 2) Y = _ := fun Y => (ih Y).1
     have ih2 : ∀ Y, Ek K t (fun Y => (Y * Y).trace) Y = _ := fun Y => (ih Y).2
     have hint1 : Integrable (fun u : UG d => (effStep K u X).trace ^ 2) haarU :=
-      integrable_of_continuous _ ((continuous_effStep K X).matrix_trace.pow 2)
+      integrable_haarU_of_continuous _ ((continuous_effStep K X).matrix_trace.pow 2)
     have hint2 : Integrable (fun u : UG d => (effStep K u X * effStep K u X).trace) haarU :=
-      integrable_of_continuous _ ((continuous_effStep K X).matrix_mul (continuous_effStep K X)).matrix_trace
+      integrable_haarU_of_continuous _ ((continuous_effStep K X).matrix_mul (continuous_effStep K X)).matrix_trace
     obtain ⟨o1, o2⟩ := onestep_M K X hd
     have hpow : transferM K ^ (t + 1) = transferM K ^ t * transferM K := pow_succ _ _
     constructor

@@ -5,6 +5,7 @@ import ExactEntropy.Variance.Telescope
 import ExactEntropy.Walk.Moments
 import RqcLean.Matrix.SpecSum
 import RqcLean.Probability.Integrable
+import ExactEntropy.HaarStep
 
 /-!
 # Tier 1 variance bound: `Var S_t ≤ 138 t ε² log² d / d`
@@ -27,7 +28,7 @@ Setting: `A = Bᴴ B` with eigenvalues in `[1 − ε, 1 + ε]`, `0 ≤ ε ≤ 1/
   characteristic polynomial, hence the same eigenvalues (`eig_mul_conj_eq`).
 -/
 
-open MeasureTheory Matrix HaarTwirl
+open MeasureTheory Matrix Rqc
 open scoped ComplexOrder
 
 noncomputable section
@@ -210,7 +211,7 @@ theorem WinCont.comp_X {f : Mat → ℝ} (hf : WinCont f) (B : Mat) (hB : IsUnit
   exact h1.comp_continuous (Walk.continuous_X B t) (Walk.X_mem_specIn B hB t)
 
 theorem continuous_step_Y (B Y : Mat) : Continuous fun u : UG d => HaarTwirl.step B u Y := by
-  have hu : Continuous fun u : UG d => (u : Mat) := HaarTwirl.continuous_coe
+  have hu : Continuous fun u : UG d => (u : Mat) := Rqc.continuous_coe
   simp only [step_eq]
   exact (((continuous_const.matrix_mul hu.star).matrix_mul continuous_const).matrix_mul
     hu).matrix_mul continuous_const
@@ -243,7 +244,7 @@ theorem WinCont.P1 {f : Mat → ℝ} (hf : WinCont f) {B : Mat} {lo hi : ℝ}
     have hmap : Continuous fun p : Rqc.specIn (d := d) a b' × UG d =>
         HaarTwirl.step B p.2 (p.1 : Mat) := by
       have hu : Continuous fun p : Rqc.specIn (d := d) a b' × UG d => ((p.2 : UG d) : Mat) :=
-        HaarTwirl.continuous_coe.comp continuous_snd
+        Rqc.continuous_coe.comp continuous_snd
       have hY : Continuous fun p : Rqc.specIn (d := d) a b' × UG d => ((p.1 : _) : Mat) :=
         continuous_subtype_val.comp continuous_fst
       simp only [step_eq]

@@ -25,7 +25,7 @@ Plan `thmA_formal_plan.md`, §0, §4 row `OneStep`. Convention of `NoisyA/Statem
 * Step 4: `v_B → v` (`abs_vRate_sub_vB_le`), `γ_eff → γ` (`abs_gEff_sub_gRate_le'`), `v_* ≤ v + 50(ε³+εη+η²)`.
 -/
 
-open Matrix MeasureTheory HaarTwirl Finset
+open Matrix MeasureTheory Rqc Finset
 open scoped ComplexOrder
 
 noncomputable section

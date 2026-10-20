@@ -208,7 +208,7 @@ theorem covComp_split (hB : IsUnit B.det) (htr : (Setting.stepMat B).trace.re = 
   rw [mul_sub (((k + 2 : ℕ) : ℝ) ^ 2) _ _]
   simp only [mul_sub, sum_sub_distrib]
   have hg : (∫ U, (1 + CChannel.pm1u (Setting.stepC B) U)
-      * Real.log (1 + CChannel.pm1u (Setting.stepC B) U) ∂HaarTwirl.haarU) = g1 B := rfl
+      * Real.log (1 + CChannel.pm1u (Setting.stepC B) U) ∂Rqc.haarU) = g1 B := rfl
   rw [hg]
   ring
 

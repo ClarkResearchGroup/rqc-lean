@@ -1,4 +1,4 @@
-import ExactEntropy.NoisyA.Twirl2
+import RqcLean.Haar.Twirl2
 import ExactEntropy.NoisyA.Rates
 import RqcLean.Analysis.Moments
 import ExactEntropy.NoisyA.Peierls
@@ -41,7 +41,7 @@ Note: `E[c1 + c2] = −nη₁ m̃_n + v_B 𝖠_n + O(…)` (plan Decision 4), an
 `n ≤ 6`, with and without NF2) before formalisation.
 -/
 
-open Matrix MeasureTheory HaarTwirl Finset
+open Matrix MeasureTheory Rqc Finset
 open scoped ComplexOrder
 
 noncomputable section
@@ -114,7 +114,7 @@ theorem trace_noise_word (U : UG d) (ρ : Mat d) (K : ι → Mat d) (k : ℕ) :
 theorem integrable_trace_XPYQ (X Y P Q : Mat d) :
     Integrable (fun U : UG d => (X * (star (U : Mat d) * P * (U : Mat d)) * Y
       * (star (U : Mat d) * Q * (U : Mat d))).trace) haarU :=
-  integrable_of_continuous _
+  integrable_haarU_of_continuous _
     ((((continuous_const.matrix_mul (continuous_V P)).matrix_mul continuous_const).matrix_mul
       (continuous_V Q)).matrix_trace)
 
@@ -232,7 +232,7 @@ theorem integral_c2 (C : Mat d) (hρ : ρ.IsHermitian) (hC : C.IsHermitian) (hd 
   have hc' : (C * C).trace = (c' : ℂ) := (coe_re_trace hCC).symm
   unfold c2
   rw [integral_const_mul, integral_const_mul,
-    integral_finsetSum _ (fun a _ => integrable_of_continuous _ (continuous_word ρ C _ _))]
+    integral_finsetSum _ (fun a _ => integrable_haarU_of_continuous _ (continuous_word ρ C _ _))]
   set P : ℕ → ℝ := fun a => mtr ρ (a + 1) * mtr ρ (n - 1 - a)
   have hterm : ∀ a ∈ range (n - 1), (d : ℂ) ^ (n - 1) *
       ∫ U, (sg U ρ ^ (a + 1) * C * sg U ρ ^ (n - 1 - a) * C).trace ∂haarU
@@ -355,9 +355,9 @@ theorem integral_step2 {B : Mat d} {K : ι → Mat d} (hBh : B.IsHermitian)
   have hd2 : (d : ℝ) ^ 2 - 1 ≠ 0 := by
     have : (2 : ℝ) ≤ d := by exact_mod_cast hd
     nlinarith
-  have i1 := integrable_of_continuous _ (continuous_c1 ρ (B * B - 1) n)
-  have i2 := integrable_of_continuous _ (continuous_c2 ρ (B * B - 1) n)
-  have i3 := integrable_of_continuous _ (continuous_cN ρ K n)
+  have i1 := integrable_haarU_of_continuous _ (continuous_c1 ρ (B * B - 1) n)
+  have i2 := integrable_haarU_of_continuous _ (continuous_c2 ρ (B * B - 1) n)
+  have i3 := integrable_haarU_of_continuous _ (continuous_cN ρ K n)
   have j12 : Integrable (fun U => (d : ℂ) ^ (n - 1) * c1 n (sg U ρ) (B * B - 1)
       + (d : ℂ) ^ (n - 1) * c2 n (sg U ρ) (B * B - 1)) haarU := (i1.const_mul _).add (i2.const_mul _)
   simp_rw [mul_add]
@@ -373,7 +373,7 @@ theorem integral_step2 {B : Mat d} {K : ι → Mat d} (hBh : B.IsHermitian)
 theorem integrable_step2 (B ρ : Mat d) (K : ι → Mat d) (n : ℕ) :
     Integrable (fun U : UG d => (d : ℂ) ^ (n - 1)
       * (c1 n (sg U ρ) (B * B - 1) + c2 n (sg U ρ) (B * B - 1) + cN n (sg U ρ) K)) haarU :=
-  integrable_of_continuous _ (continuous_const.mul
+  integrable_haarU_of_continuous _ (continuous_const.mul
     (((continuous_c1 ρ _ n).add (continuous_c2 ρ _ n)).add (continuous_cN ρ K n)))
 
 /-- real-part form of `integral_step2` -/

@@ -14,7 +14,7 @@ Conventions as in `Od/StepM2` (`C′ = cp C u`, `k = re tr C²/(d²−1)`, `κ =
 * **`Em3n_le`**: `E m̃₃(X_t) ≤ 1.732 (1+τ)² e^{6.65 τ/d}`.
 -/
 
-open Matrix MeasureTheory HaarTwirl
+open Matrix MeasureTheory Rqc
 open scoped ComplexOrder
 
 noncomputable section
@@ -260,14 +260,14 @@ theorem P1_m3n_le (hd : 2 ≤ d) (hBB : B * Bᴴ = 1 + C) (hC : C.IsHermitian) (
     field_simp
     ring
   have i1 : Integrable (fun u => t2 (Γ * Γ * Γ) C u) haarU :=
-    integrable_of_continuous_real _ (continuous_t2 _ _)
-  have i2 : Integrable (fun u => t2 Γ C u) haarU := integrable_of_continuous_real _ (continuous_t2 _ _)
+    integrable_haarU_of_continuous _ (continuous_t2 _ _)
+  have i2 : Integrable (fun u => t2 Γ C u) haarU := integrable_haarU_of_continuous _ (continuous_t2 _ _)
   have i3 : Integrable (fun u => t2 Γ C u * t2 (Γ * Γ * Γ) C u) haarU :=
-    integrable_of_continuous_real _ ((continuous_t2 _ _).mul (continuous_t2 _ _))
+    integrable_haarU_of_continuous _ ((continuous_t2 _ _).mul (continuous_t2 _ _))
   have i4 : Integrable (fun u => t2 Γ C u ^ 2) haarU :=
-    integrable_of_continuous_real _ ((continuous_t2 _ _).pow 2)
+    integrable_haarU_of_continuous _ ((continuous_t2 _ _).pow 2)
   have i5 : Integrable (fun u => t1m (Γ * Γ) Γ C u) haarU :=
-    integrable_of_continuous_real _ (continuous_t1m _ _ _)
+    integrable_haarU_of_continuous _ (continuous_t1m _ _ _)
   have hmono := integral_mono hint (integrable_comb5 i1 i2 i3 i4 i5 _ _ _ _ _ _) hpt
   rw [int_comb5 i1 i2 i3 i4 i5] at hmono
   rw [int_t2_zero _ _ hd0 hC0, int_t2_zero _ _ hd0 hC0, int_t2_mul _ _ _ hd hΓ hΓ3 hC hC0,

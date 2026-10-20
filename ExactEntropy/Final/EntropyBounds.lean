@@ -18,7 +18,7 @@ namespace Final
 variable {d : ℕ} (B : Matrix (Fin d) (Fin d) ℂ)
 
 /-- `X_t` is positive semidefinite (hence its eigenvalues are nonnegative). -/
-private theorem EB_eig_nonneg (t : ℕ) (U : Fin t → HaarTwirl.UG d) (i : Fin d) :
+private theorem EB_eig_nonneg (t : ℕ) (U : Fin t → Rqc.UG d) (i : Fin d) :
     0 ≤ Fluct.eig B t U i := by
   have hPSD : (Walk.X B t U).PosSemidef := by
     unfold Walk.X
@@ -27,7 +27,7 @@ private theorem EB_eig_nonneg (t : ℕ) (U : Fin t → HaarTwirl.UG d) (i : Fin 
   exact hPSD.eigenvalues_nonneg i
 
 /-- `S = Σᵢ negMulLog (pᵢ)` with `pᵢ = eigᵢ / Σ eig`. -/
-private theorem EB_S_eq_sum_negMulLog (t : ℕ) (U : Fin t → HaarTwirl.UG d) :
+private theorem EB_S_eq_sum_negMulLog (t : ℕ) (U : Fin t → Rqc.UG d) :
     Fluct.S B t U = ∑ i, Real.negMulLog (Fluct.eig B t U i / ∑ j, Fluct.eig B t U j) := by
   unfold Fluct.S
   simp_rw [Real.negMulLog, neg_mul]
@@ -68,7 +68,7 @@ private theorem EB_entropy_le_log {d : ℕ} (hd : 0 < d) (p : Fin d → ℝ)
   rw [hlogd] at hjensen
   linarith
 
-theorem S_nonneg (t : ℕ) (U : Fin t → HaarTwirl.UG d) : 0 ≤ Fluct.S B t U := by
+theorem S_nonneg (t : ℕ) (U : Fin t → Rqc.UG d) : 0 ≤ Fluct.S B t U := by
   rw [EB_S_eq_sum_negMulLog]
   apply Finset.sum_nonneg
   intro i _
@@ -85,7 +85,7 @@ theorem S_nonneg (t : ℕ) (U : Fin t → HaarTwirl.UG d) : 0 ≤ Fluct.S B t U 
     have hge : 0 ≤ Fluct.eig B t U i / s := div_nonneg (EB_eig_nonneg B t U i) hs0
     exact Real.negMulLog_nonneg hge hle
 
-theorem S_le_log (t : ℕ) (U : Fin t → HaarTwirl.UG d) : Fluct.S B t U ≤ Real.log d := by
+theorem S_le_log (t : ℕ) (U : Fin t → Rqc.UG d) : Fluct.S B t U ≤ Real.log d := by
   rcases Nat.eq_zero_or_pos d with hd0 | hdpos
   · subst hd0
     simp [Fluct.S]

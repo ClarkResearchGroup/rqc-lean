@@ -17,7 +17,7 @@ Z_t(V)(1 + ξ(u, X_t V))` (`Rate.Z_cons`), `ξ(u, M) = tr((BB† − 1)u†Mu)/t
 * `xi_sq_int_le`: `E_u ξ(u, X_t V)² ≤ κ(d−1)/d² ≤ κ/d` (from `Rate.Zstep` and `mu2_le_purity`).
 -/
 
-open MeasureTheory Matrix HaarTwirl
+open MeasureTheory Matrix Rqc
 open scoped ComplexOrder
 
 noncomputable section

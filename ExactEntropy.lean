@@ -14,7 +14,7 @@ import ExactEntropy.CChannel.PivotFacts
 import ExactEntropy.CChannel.PivotAlgebra
 import ExactEntropy.CChannel.PivotRel
 import ExactEntropy.CChannel.PivotM1
-import ExactEntropy.HaarTwirl
+import ExactEntropy.HaarStep
 import ExactEntropy.HaarCubic
 import ExactEntropy.CleanFromExplicit
 import ExactEntropy.FluctSimple
@@ -129,7 +129,6 @@ import ExactEntropy.VarianceProof
 import ExactEntropy.PoincareProof.Log
 import ExactEntropy.PoincareProof.Path
 import ExactEntropy.PoincareProof.UGPath
-import ExactEntropy.PoincareProof.TwirlReal
 import ExactEntropy.PoincareProof.Kernel
 import ExactEntropy.PoincareProof.Coupling
 import ExactEntropy.PoincareProof.Smooth

@@ -1,4 +1,4 @@
-import ExactEntropy.HaarTwirl
+import RqcLean.Haar.Twirl2
 import ExactEntropy.CChannel.PivotFacts
 import ExactEntropy.CChannel.Basic
 
@@ -7,13 +7,13 @@ import ExactEntropy.CChannel.Basic
 
 `C = diag(c)` with `Σ c_i = 0`, `C̃ = U C U†` under Haar measure on `U(d)`. By invariance only
 (no Weingarten calculus): diagonal phases (`m3_phase`), permutations (`m3_perm`), the polarised
-degree-two twirl (`polar`, from `HaarTwirl.twirl2_eq`), `tr C̃ = 0`, and one rational rotation
+degree-two twirl (`polar`, from `Rqc.twirl2_eq`), `tr C̃ = 0`, and one rational rotation
 (`rel_R`, via `rotU`), the five pattern moments `h₃, k₃, g₃, l₃, f₃` are determined (`solve`).
 Main results: `E_diag`, `E_offdiag_sq`, `E_diag_sq`, `E_diag_cube`, `E_colAbove_normSq`, `E_bCb`
 (`E b†C'b = E₃(k+1)`).
 -/
 
-open MeasureTheory Matrix HaarTwirl
+open MeasureTheory Matrix Rqc
 
 noncomputable section
 
@@ -41,7 +41,7 @@ theorem continuous_Ct_apply (i j : Fin d) : Continuous fun U : UG d => Ct c U i 
   (continuous_conj (Dm c)).matrix_elem i j
 
 theorem intg {f : UG d → ℂ} (hf : Continuous f) : Integrable f (haarU (d := d)) :=
-  integrable_of_continuous f hf
+  integrable_haarU_of_continuous f hf
 
 theorem Ct_star (U : UG d) (i j : Fin d) : star (Ct c U i j) = Ct c U j i := by
   have h : (Ct c U)ᴴ = Ct c U := by

@@ -3,6 +3,7 @@ import Mathlib.Analysis.InnerProductSpace.GramSchmidtOrtho
 import Mathlib.LinearAlgebra.Matrix.SchurComplement
 import Mathlib.MeasureTheory.Integral.Prod
 import RqcLean.Probability.Integrable
+import RqcLean.Haar.Basic
 
 /-!
 # Theorem mult via the Gram–Schmidt walk
@@ -31,18 +32,12 @@ namespace Walk
 
 variable {d : ℕ}
 
-instance gsMatrixSecondCountable : SecondCountableTopology (Matrix (Fin d) (Fin d) ℂ) :=
-  inferInstanceAs (SecondCountableTopology (Fin d → Fin d → ℂ))
-
-instance gsUGSecondCountable : SecondCountableTopology (HaarTwirl.UG d) :=
-  TopologicalSpace.Subtype.secondCountableTopology _
-
 /-- vector of pivots, 0-indexed: `pivots M i = π_{i}(M) = M_ii − b†(M_[i])⁻¹ b` -/
 def pivots (M : Matrix (Fin d) (Fin d) ℂ) (i : Fin d) : ℝ := schurPivot i i.isLt M
 
 /-- pivot Mellin transform: `E_V ∏ᵢ πᵢ(V M V†)^{sᵢ}` -/
 def pivotTransform (s : Fin d → ℝ) (M : Matrix (Fin d) (Fin d) ℂ) : ℝ :=
-  ∫ V, ∏ i, pivots (HaarTwirl.cj V M) i ^ s i ∂HaarTwirl.haarU
+  ∫ V, ∏ i, pivots (Rqc.cj V M) i ^ s i ∂Rqc.haarU
 
 /-! ## Leading minors and the Schur-complement formula -/
 
@@ -210,7 +205,7 @@ theorem pivots_one (i : Fin d) : pivots (1 : Matrix (Fin d) (Fin d) ℂ) i = 1 :
 
 /-- **QR decomposition** (Gram–Schmidt): `M = Q R`, `Q` unitary, `R` upper triangular. -/
 theorem exists_QR_upper (M : Matrix (Fin d) (Fin d) ℂ) :
-    ∃ Q : HaarTwirl.UG d, ∃ R : Matrix (Fin d) (Fin d) ℂ,
+    ∃ Q : Rqc.UG d, ∃ R : Matrix (Fin d) (Fin d) ℂ,
       R.IsUpperTriangular ∧ M = (Q : Matrix (Fin d) (Fin d) ℂ) * R := by
   classical
   let v : Fin d → EuclideanSpace ℂ (Fin d) := fun j => WithLp.toLp 2 (fun i => M i j)
@@ -245,7 +240,7 @@ theorem gs_diag_ne_zero {R : Matrix (Fin d) (Fin d) ℂ} (hR : R.IsUpperTriangul
 /-- **QR decomposition** of an invertible matrix: `M = Q R`, `Q` unitary, `R` upper triangular with
 positive real diagonal (`0 < R i i` in the `ComplexOrder`). -/
 theorem exists_QR (M : Matrix (Fin d) (Fin d) ℂ) (hM : IsUnit M.det) :
-    ∃ Q : HaarTwirl.UG d, ∃ R : Matrix (Fin d) (Fin d) ℂ,
+    ∃ Q : Rqc.UG d, ∃ R : Matrix (Fin d) (Fin d) ℂ,
       R.IsUpperTriangular ∧ (∀ i, 0 < R i i) ∧ M = (Q : Matrix (Fin d) (Fin d) ℂ) * R := by
   obtain ⟨Q, R, hR, hQR⟩ := exists_QR_upper M
   have hRu : IsUnit R.det := by
@@ -270,7 +265,7 @@ theorem exists_QR (M : Matrix (Fin d) (Fin d) ℂ) (hM : IsUnit M.det) :
     congr 1
     funext i
     exact hφ i
-  let D : HaarTwirl.UG d := ⟨diagonal φ, hD⟩
+  let D : Rqc.UG d := ⟨diagonal φ, hD⟩
   have hsD : star (D : Matrix (Fin d) (Fin d) ℂ) = diagonal (star φ) := by
     rw [Matrix.star_eq_conjTranspose, diagonal_conjTranspose]
   refine ⟨Q * D, star (D : Matrix (Fin d) (Fin d) ℂ) * R, ?_, ?_, ?_⟩
@@ -282,59 +277,6 @@ theorem exists_QR (M : Matrix (Fin d) (Fin d) ℂ) (hM : IsUnit M.det) :
   · rw [UnitaryGroup.mul_apply, Matrix.mul_assoc, ← Matrix.mul_assoc (D : Matrix (Fin d) (Fin d) ℂ),
       pivA_U_mul_star D, Matrix.one_mul, hQR]
 
-/-! ## Invariance of Haar measure on `U(d)` -/
-
-theorem haarU_map_mul_right (g₀ : HaarTwirl.UG d) :
-    Measure.map (· * g₀) (HaarTwirl.haarU (d := d)) = HaarTwirl.haarU (d := d) := by
-  set μ := HaarTwirl.haarU (d := d)
-  set ν := Measure.map (· * g₀) μ with hν
-  have hcont : Continuous (· * g₀ : HaarTwirl.UG d → HaarTwirl.UG d) := by fun_prop
-  have hmeas : Measurable (· * g₀ : HaarTwirl.UG d → HaarTwirl.UG d) := hcont.measurable
-  have hleft : Measure.IsMulLeftInvariant ν := by
-    constructor
-    intro h
-    have hcomm : (fun x : HaarTwirl.UG d => h * (x * g₀)) = (· * g₀) ∘ (h * ·) := by
-      funext x; simp [mul_assoc]
-    calc Measure.map (h * ·) ν
-        = Measure.map (h * ·) (Measure.map (· * g₀) μ) := by rw [hν]
-      _ = Measure.map ((h * ·) ∘ (· * g₀)) μ := by
-          rw [Measure.map_map (by fun_prop) hmeas]
-      _ = Measure.map (fun x => h * (x * g₀)) μ := rfl
-      _ = Measure.map ((· * g₀) ∘ (h * ·)) μ := by rw [hcomm]
-      _ = Measure.map (· * g₀) (Measure.map (h * ·) μ) := by
-          rw [Measure.map_map hmeas (by fun_prop)]
-      _ = Measure.map (· * g₀) μ := by
-          rw [Measure.IsMulLeftInvariant.map_mul_left_eq_self h]
-      _ = ν := hν.symm
-  have := hleft
-  have hprob : IsProbabilityMeasure ν := by
-    constructor
-    rw [hν, Measure.map_apply hmeas MeasurableSet.univ]
-    simp
-  have hsmul := Measure.isMulInvariant_eq_smul_of_compactSpace ν μ
-  have h1 : ν Set.univ = 1 := hprob.measure_univ
-  have h2 : μ Set.univ = 1 := (inferInstance : IsProbabilityMeasure μ).measure_univ
-  rw [hsmul] at h1
-  simp only [Measure.smul_apply, ENNReal.smul_def, smul_eq_mul, h2, mul_one] at h1
-  rw [hsmul, ENNReal.coe_eq_one.mp h1, one_smul]
-
-instance gsHaarRight : Measure.IsMulRightInvariant (HaarTwirl.haarU (d := d)) :=
-  ⟨fun g => haarU_map_mul_right g⟩
-
-instance gsHaarInv : Measure.IsInvInvariant (HaarTwirl.haarU (d := d)) := by
-  constructor
-  set μ := HaarTwirl.haarU (d := d)
-  have hprob : μ.inv Set.univ = 1 := by
-    rw [Measure.inv_apply, Set.inv_univ]
-    exact (inferInstance : IsProbabilityMeasure μ).measure_univ
-  have : IsFiniteMeasure μ.inv := ⟨by rw [hprob]; exact ENNReal.one_lt_top⟩
-  have hsmul := Measure.isMulInvariant_eq_smul_of_compactSpace μ.inv μ
-  have h1 := hprob
-  have h2 : μ Set.univ = 1 := (inferInstance : IsProbabilityMeasure μ).measure_univ
-  rw [hsmul] at h1
-  simp only [Measure.smul_apply, ENNReal.smul_def, smul_eq_mul, h2, mul_one] at h1
-  rw [hsmul, ENNReal.coe_eq_one.mp h1, one_smul]
-
 /-! ## The one-step functional `Φ(G) = ∏ᵢ πᵢ(G†G)^{sᵢ}` -/
 
 /-- `Φ_s(G) = ∏ᵢ πᵢ(G†G)^{sᵢ}` -/
@@ -342,14 +284,6 @@ def gsPhi (s : Fin d → ℝ) (G : Matrix (Fin d) (Fin d) ℂ) : ℝ := ∏ i, p
 
 theorem gs_posDef_of_isUnit {G : Matrix (Fin d) (Fin d) ℂ} (hG : IsUnit G.det) : (Gᴴ * G).PosDef :=
   PosDef.conjTranspose_mul_self _ (mulVec_injective_of_isUnit ((isUnit_iff_isUnit_det G).2 hG))
-
-theorem gs_isUnit_det_unitary (u : HaarTwirl.UG d) : IsUnit (u : Matrix (Fin d) (Fin d) ℂ).det :=
-  IsUnit.of_mul_eq_one_right _ (Process_det_unitary_normSq u)
-
-theorem gs_isUnit_det_star_unitary (u : HaarTwirl.UG d) :
-    IsUnit (star (u : Matrix (Fin d) (Fin d) ℂ)).det := by
-  rw [Matrix.star_eq_conjTranspose, Matrix.det_conjTranspose]
-  exact IsUnit.of_mul_eq_one _ (Process_det_unitary_normSq u)
 
 theorem gsPhi_mul_upper (s : Fin d → ℝ) (G R : Matrix (Fin d) (Fin d) ℂ) (hG : IsUnit G.det)
     (hR : R.IsUpperTriangular) (hRu : IsUnit R.det) :
@@ -362,7 +296,7 @@ theorem gsPhi_mul_upper (s : Fin d → ℝ) (G R : Matrix (Fin d) (Fin d) ℂ) (
   rw [pivots_upperTriangular_conj R _ hR hRu (gs_posDef_of_isUnit hG),
     Real.mul_rpow (sq_nonneg _) (pivots_pos (gs_posDef_of_isUnit hG) i).le, mul_comm]
 
-theorem gsPhi_unitary_mul (s : Fin d → ℝ) (Q : HaarTwirl.UG d) (G : Matrix (Fin d) (Fin d) ℂ) :
+theorem gsPhi_unitary_mul (s : Fin d → ℝ) (Q : Rqc.UG d) (G : Matrix (Fin d) (Fin d) ℂ) :
     gsPhi s ((Q : Matrix (Fin d) (Fin d) ℂ) * G) = gsPhi s G := by
   unfold gsPhi
   have : ((Q : Matrix (Fin d) (Fin d) ℂ) * G)ᴴ * ((Q : Matrix (Fin d) (Fin d) ℂ) * G) = Gᴴ * G := by
@@ -374,7 +308,7 @@ theorem gsPhi_one (s : Fin d → ℝ) : gsPhi s (1 : Matrix (Fin d) (Fin d) ℂ)
   unfold gsPhi
   simp [pivots_one]
 
-theorem gsPhi_unitary (s : Fin d → ℝ) (Q : HaarTwirl.UG d) :
+theorem gsPhi_unitary (s : Fin d → ℝ) (Q : Rqc.UG d) :
     gsPhi s (Q : Matrix (Fin d) (Fin d) ℂ) = 1 := by
   have := gsPhi_unitary_mul s Q 1
   rw [Matrix.mul_one, gsPhi_one] at this
@@ -383,15 +317,15 @@ theorem gsPhi_unitary (s : Fin d → ℝ) (Q : HaarTwirl.UG d) :
 /-- `pivotTransform s (G†G) = E_V Φ(G V†)` -/
 theorem pivotTransform_eq (s : Fin d → ℝ) (G : Matrix (Fin d) (Fin d) ℂ) :
     pivotTransform s (Gᴴ * G) =
-      ∫ V : HaarTwirl.UG d, gsPhi s (G * star (V : Matrix (Fin d) (Fin d) ℂ)) ∂HaarTwirl.haarU := by
+      ∫ V : Rqc.UG d, gsPhi s (G * star (V : Matrix (Fin d) (Fin d) ℂ)) ∂Rqc.haarU := by
   unfold pivotTransform gsPhi
   congr 1
   funext V
-  have : HaarTwirl.cj V (Gᴴ * G) =
+  have : Rqc.cj V (Gᴴ * G) =
       (G * star (V : Matrix (Fin d) (Fin d) ℂ))ᴴ * (G * star (V : Matrix (Fin d) (Fin d) ℂ)) := by
     rw [conjTranspose_mul, Matrix.star_eq_conjTranspose (V : Matrix (Fin d) (Fin d) ℂ),
       conjTranspose_conjTranspose]
-    simp only [HaarTwirl.cj, Matrix.mul_assoc, Matrix.star_eq_conjTranspose]
+    simp only [Rqc.cj, Matrix.mul_assoc, Matrix.star_eq_conjTranspose]
   rw [this]
 
 theorem pivotTransform_one (s : Fin d → ℝ) : pivotTransform s (1 : Matrix (Fin d) (Fin d) ℂ) = 1 := by
@@ -399,16 +333,16 @@ theorem pivotTransform_one (s : Fin d → ℝ) : pivotTransform s (1 : Matrix (F
   rw [Matrix.conjTranspose_one, Matrix.mul_one] at h
   rw [h]
   simp_rw [Matrix.one_mul]
-  have : ∀ V : HaarTwirl.UG d, gsPhi s (star (V : Matrix (Fin d) (Fin d) ℂ)) = 1 := fun V => by
+  have : ∀ V : Rqc.UG d, gsPhi s (star (V : Matrix (Fin d) (Fin d) ℂ)) = 1 := fun V => by
     rw [← UnitaryGroup.inv_apply]; exact gsPhi_unitary s V⁻¹
   simp [this]
 
 /-- `E_u Φ(N u) = pivotTransform s (N†N)` (inversion invariance) -/
 theorem gs_integral_phi_mul (s : Fin d → ℝ) (N : Matrix (Fin d) (Fin d) ℂ) :
-    ∫ u : HaarTwirl.UG d, gsPhi s (N * (u : Matrix (Fin d) (Fin d) ℂ)) ∂HaarTwirl.haarU =
+    ∫ u : Rqc.UG d, gsPhi s (N * (u : Matrix (Fin d) (Fin d) ℂ)) ∂Rqc.haarU =
       pivotTransform s (Nᴴ * N) := by
   rw [pivotTransform_eq,
-    ← integral_inv_eq_self (fun u : HaarTwirl.UG d => gsPhi s (N * (u : Matrix (Fin d) (Fin d) ℂ)))]
+    ← integral_inv_eq_self (fun u : Rqc.UG d => gsPhi s (N * (u : Matrix (Fin d) (Fin d) ℂ)))]
   simp only [UnitaryGroup.inv_apply]
 
 /-! ## Continuity and integrability -/
@@ -438,14 +372,14 @@ theorem gs_continuous_T {Y : Type*} [TopologicalSpace Y] [FirstCountableTopology
     (hu : ∀ y, IsUnit (F y).det) :
     Continuous fun y => pivotTransform s ((F y)ᴴ * F y) := by
   simp_rw [pivotTransform_eq]
-  have h := continuous_parametric_integral_of_continuous (μ := HaarTwirl.haarU (d := d))
-    (f := fun y (V : HaarTwirl.UG d) => gsPhi s (F y * star (V : Matrix (Fin d) (Fin d) ℂ)))
+  have h := continuous_parametric_integral_of_continuous (μ := Rqc.haarU (d := d))
+    (f := fun y (V : Rqc.UG d) => gsPhi s (F y * star (V : Matrix (Fin d) (Fin d) ℂ)))
     ?_ isCompact_univ
   · simpa only [Measure.restrict_univ] using h
   · refine gs_continuous_phi s ((hF.comp continuous_fst).matrix_mul
-      (HaarTwirl.continuous_coe.comp continuous_snd).star) fun p => ?_
+      (Rqc.continuous_coe.comp continuous_snd).star) fun p => ?_
     simp only [Matrix.det_mul]
-    exact (hu p.1).mul (gs_isUnit_det_star_unitary p.2)
+    exact (hu p.1).mul (Rqc.isUnit_det_star_unitary p.2)
 
 /-! ## The peeling step -/
 
@@ -454,62 +388,62 @@ variable (B : Matrix (Fin d) (Fin d) ℂ)
 /-- **peeling**: `E_u T(N u B) = T(N) T(B)` with `T(G) = pivotTransform s (G†G)` -/
 theorem gs_peel (hB : IsUnit B.det) (s : Fin d → ℝ) (N : Matrix (Fin d) (Fin d) ℂ)
     (hN : IsUnit N.det) :
-    ∫ u : HaarTwirl.UG d, pivotTransform s ((N * ((u : Matrix (Fin d) (Fin d) ℂ) * B))ᴴ *
-        (N * ((u : Matrix (Fin d) (Fin d) ℂ) * B))) ∂HaarTwirl.haarU =
+    ∫ u : Rqc.UG d, pivotTransform s ((N * ((u : Matrix (Fin d) (Fin d) ℂ) * B))ᴴ *
+        (N * ((u : Matrix (Fin d) (Fin d) ℂ) * B))) ∂Rqc.haarU =
       pivotTransform s (Nᴴ * N) * pivotTransform s (Bᴴ * B) := by
-  have inner : ∀ V : HaarTwirl.UG d,
-      ∫ u : HaarTwirl.UG d, gsPhi s (N * ((u : Matrix (Fin d) (Fin d) ℂ) * B) *
-        star (V : Matrix (Fin d) (Fin d) ℂ)) ∂HaarTwirl.haarU =
+  have inner : ∀ V : Rqc.UG d,
+      ∫ u : Rqc.UG d, gsPhi s (N * ((u : Matrix (Fin d) (Fin d) ℂ) * B) *
+        star (V : Matrix (Fin d) (Fin d) ℂ)) ∂Rqc.haarU =
       gsPhi s (B * star (V : Matrix (Fin d) (Fin d) ℂ)) * pivotTransform s (Nᴴ * N) := by
     intro V
     obtain ⟨Q, R, hR, hQR⟩ := exists_QR_upper (B * star (V : Matrix (Fin d) (Fin d) ℂ))
     have hBV : IsUnit (B * star (V : Matrix (Fin d) (Fin d) ℂ)).det := by
-      rw [Matrix.det_mul]; exact hB.mul (gs_isUnit_det_star_unitary V)
+      rw [Matrix.det_mul]; exact hB.mul (Rqc.isUnit_det_star_unitary V)
     have hRu : IsUnit R.det := by
       rw [hQR, Matrix.det_mul] at hBV
       exact isUnit_of_mul_isUnit_right hBV
-    have h1 : ∀ u : HaarTwirl.UG d, gsPhi s (N * ((u : Matrix (Fin d) (Fin d) ℂ) * B) *
+    have h1 : ∀ u : Rqc.UG d, gsPhi s (N * ((u : Matrix (Fin d) (Fin d) ℂ) * B) *
         star (V : Matrix (Fin d) (Fin d) ℂ)) =
-        gsPhi s (N * ((u * Q : HaarTwirl.UG d) : Matrix (Fin d) (Fin d) ℂ)) *
+        gsPhi s (N * ((u * Q : Rqc.UG d) : Matrix (Fin d) (Fin d) ℂ)) *
           ∏ i, (‖R i i‖ ^ 2) ^ s i := by
       intro u
       have : N * ((u : Matrix (Fin d) (Fin d) ℂ) * B) * star (V : Matrix (Fin d) (Fin d) ℂ) =
-          N * ((u * Q : HaarTwirl.UG d) : Matrix (Fin d) (Fin d) ℂ) * R := by
+          N * ((u * Q : Rqc.UG d) : Matrix (Fin d) (Fin d) ℂ) * R := by
         rw [Matrix.mul_assoc, Matrix.mul_assoc, hQR, UnitaryGroup.mul_apply, Matrix.mul_assoc,
           Matrix.mul_assoc]
       rw [this, gsPhi_mul_upper s _ R _ hR hRu]
       rw [Matrix.det_mul]
-      exact hN.mul (gs_isUnit_det_unitary _)
+      exact hN.mul (Rqc.isUnit_det_unitary _)
     have h2 : gsPhi s (B * star (V : Matrix (Fin d) (Fin d) ℂ)) = ∏ i, (‖R i i‖ ^ 2) ^ s i := by
-      rw [hQR, gsPhi_mul_upper s _ R (gs_isUnit_det_unitary Q) hR hRu, gsPhi_unitary, one_mul]
+      rw [hQR, gsPhi_mul_upper s _ R (Rqc.isUnit_det_unitary Q) hR hRu, gsPhi_unitary, one_mul]
     simp_rw [h1]
     rw [integral_mul_const,
-      integral_mul_right_eq_self (fun u : HaarTwirl.UG d => gsPhi s (N * (u : Matrix (Fin d) (Fin d) ℂ))) Q,
+      integral_mul_right_eq_self (fun u : Rqc.UG d => gsPhi s (N * (u : Matrix (Fin d) (Fin d) ℂ))) Q,
       gs_integral_phi_mul, h2, mul_comm]
-  have hint : Integrable (Function.uncurry fun (u V : HaarTwirl.UG d) =>
+  have hint : Integrable (Function.uncurry fun (u V : Rqc.UG d) =>
       gsPhi s (N * ((u : Matrix (Fin d) (Fin d) ℂ) * B) * star (V : Matrix (Fin d) (Fin d) ℂ)))
-      (HaarTwirl.haarU.prod HaarTwirl.haarU) := by
+      (Rqc.haarU.prod Rqc.haarU) := by
     refine Rqc.integrable_of_continuous _ (gs_continuous_phi s ?_ fun p => ?_)
-    · exact (continuous_const.matrix_mul ((HaarTwirl.continuous_coe.comp continuous_fst).matrix_mul
-        continuous_const)).matrix_mul (HaarTwirl.continuous_coe.comp continuous_snd).star
+    · exact (continuous_const.matrix_mul ((Rqc.continuous_coe.comp continuous_fst).matrix_mul
+        continuous_const)).matrix_mul (Rqc.continuous_coe.comp continuous_snd).star
     · simp only [Matrix.det_mul]
-      exact ((hN.mul ((gs_isUnit_det_unitary p.1).mul hB))).mul (gs_isUnit_det_star_unitary p.2)
-  calc ∫ u : HaarTwirl.UG d, pivotTransform s ((N * ((u : Matrix (Fin d) (Fin d) ℂ) * B))ᴴ *
-        (N * ((u : Matrix (Fin d) (Fin d) ℂ) * B))) ∂HaarTwirl.haarU
-      = ∫ u : HaarTwirl.UG d, ∫ V : HaarTwirl.UG d, gsPhi s (N * ((u : Matrix (Fin d) (Fin d) ℂ) * B) *
-          star (V : Matrix (Fin d) (Fin d) ℂ)) ∂HaarTwirl.haarU ∂HaarTwirl.haarU := by
+      exact ((hN.mul ((Rqc.isUnit_det_unitary p.1).mul hB))).mul (Rqc.isUnit_det_star_unitary p.2)
+  calc ∫ u : Rqc.UG d, pivotTransform s ((N * ((u : Matrix (Fin d) (Fin d) ℂ) * B))ᴴ *
+        (N * ((u : Matrix (Fin d) (Fin d) ℂ) * B))) ∂Rqc.haarU
+      = ∫ u : Rqc.UG d, ∫ V : Rqc.UG d, gsPhi s (N * ((u : Matrix (Fin d) (Fin d) ℂ) * B) *
+          star (V : Matrix (Fin d) (Fin d) ℂ)) ∂Rqc.haarU ∂Rqc.haarU := by
         simp_rw [pivotTransform_eq]
-    _ = ∫ V : HaarTwirl.UG d, ∫ u : HaarTwirl.UG d, gsPhi s (N * ((u : Matrix (Fin d) (Fin d) ℂ) * B) *
-          star (V : Matrix (Fin d) (Fin d) ℂ)) ∂HaarTwirl.haarU ∂HaarTwirl.haarU :=
+    _ = ∫ V : Rqc.UG d, ∫ u : Rqc.UG d, gsPhi s (N * ((u : Matrix (Fin d) (Fin d) ℂ) * B) *
+          star (V : Matrix (Fin d) (Fin d) ℂ)) ∂Rqc.haarU ∂Rqc.haarU :=
         integral_integral_swap hint
-    _ = ∫ V : HaarTwirl.UG d, gsPhi s (B * star (V : Matrix (Fin d) (Fin d) ℂ)) *
-          pivotTransform s (Nᴴ * N) ∂HaarTwirl.haarU := by
+    _ = ∫ V : Rqc.UG d, gsPhi s (B * star (V : Matrix (Fin d) (Fin d) ℂ)) *
+          pivotTransform s (Nᴴ * N) ∂Rqc.haarU := by
         simp_rw [inner]
     _ = _ := by rw [integral_mul_const, ← pivotTransform_eq, mul_comm]
 
 /-! ## Theorem mult -/
 
-theorem gs_X_eq (t : ℕ) (U : Fin t → HaarTwirl.UG d) : X B t U = (W B t U)ᴴ * W B t U := rfl
+theorem gs_X_eq (t : ℕ) (U : Fin t → Rqc.UG d) : X B t U = (W B t U)ᴴ * W B t U := rfl
 
 /-- **Theorem mult** via the Gram–Schmidt walk:
 `E_U pivotTransform s (X_t) = pivotTransform s (B†B)^t` for all real exponent vectors `s`. -/
@@ -520,10 +454,10 @@ theorem mult (hB : IsUnit B.det) (s : Fin d → ℝ) (t : ℕ) :
     simp only [X_zero, pow_zero, pivotTransform_one, integral_const, smul_eq_mul, mul_one]
     simp
   | succ t ih =>
-    let e := MeasurableEquiv.piFinSuccAbove (fun _ : Fin (t + 1) => HaarTwirl.UG d) 0
-    have hmp : MeasurePreserving e (P (t + 1)) (HaarTwirl.haarU.prod (P t)) :=
-      measurePreserving_piFinSuccAbove (fun _ => HaarTwirl.haarU) 0
-    let F : HaarTwirl.UG d × (Fin t → HaarTwirl.UG d) → ℝ := fun p =>
+    let e := MeasurableEquiv.piFinSuccAbove (fun _ : Fin (t + 1) => Rqc.UG d) 0
+    have hmp : MeasurePreserving e (P (t + 1)) (Rqc.haarU.prod (P t)) :=
+      measurePreserving_piFinSuccAbove (fun _ => Rqc.haarU) 0
+    let F : Rqc.UG d × (Fin t → Rqc.UG d) → ℝ := fun p =>
       pivotTransform s ((W B t p.2 * ((p.1 : Matrix (Fin d) (Fin d) ℂ) * B))ᴴ *
         (W B t p.2 * ((p.1 : Matrix (Fin d) (Fin d) ℂ) * B)))
     have hF : ∀ U, pivotTransform s (X B (t + 1) U) = F (e U) := by
@@ -535,13 +469,13 @@ theorem mult (hB : IsUnit B.det) (s : Fin d → ℝ) (t : ℕ) :
       rw [Fin.insertNth_zero', W_cons]
     have hFc : Continuous F := by
       refine gs_continuous_T s (((continuous_W B t).comp continuous_snd).matrix_mul
-        ((HaarTwirl.continuous_coe.comp continuous_fst).matrix_mul continuous_const)) fun p => ?_
+        ((Rqc.continuous_coe.comp continuous_fst).matrix_mul continuous_const)) fun p => ?_
       rw [Matrix.det_mul, Matrix.det_mul]
-      exact (isUnit_det_W B hB t p.2).mul ((gs_isUnit_det_unitary p.1).mul hB)
+      exact (isUnit_det_W B hB t p.2).mul ((Rqc.isUnit_det_unitary p.1).mul hB)
     calc ∫ U, pivotTransform s (X B (t + 1) U) ∂P (t + 1) = ∫ U, F (e U) ∂P (t + 1) := by
           simp_rw [hF]
-      _ = ∫ p, F p ∂(HaarTwirl.haarU.prod (P t)) := hmp.integral_comp e.measurableEmbedding F
-      _ = ∫ U', ∫ u, F (u, U') ∂HaarTwirl.haarU ∂P t :=
+      _ = ∫ p, F p ∂(Rqc.haarU.prod (P t)) := hmp.integral_comp e.measurableEmbedding F
+      _ = ∫ U', ∫ u, F (u, U') ∂Rqc.haarU ∂P t :=
           integral_prod_symm F (Rqc.integrable_of_continuous _ hFc)
       _ = ∫ U', pivotTransform s (X B t U') * pivotTransform s (Bᴴ * B) ∂P t := by
           congr 1
@@ -554,6 +488,5 @@ end Walk
 #print axioms Walk.mult
 #print axioms Walk.pivots_upperTriangular_conj
 #print axioms Walk.exists_QR
-#print axioms Walk.haarU_map_mul_right
 #print axioms Walk.X_quad_bounds
 #print axioms Walk.det_X

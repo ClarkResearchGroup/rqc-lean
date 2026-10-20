@@ -15,7 +15,7 @@ import RqcLean.Probability.Integrable
 * continuity/integrability in `u` and in the path (for `Rate.integral_cons`).
 -/
 
-open MeasureTheory Matrix HaarTwirl
+open MeasureTheory Matrix Rqc
 
 noncomputable section
 
@@ -50,7 +50,7 @@ theorem lzs_Z_pos (hd : 0 < d) (hB : IsUnit B.det) (t : ℕ) (V : Fin t → UG d
 theorem lzs_continuous_xi_X (hd : 0 < d) (hB : IsUnit B.det) (t : ℕ) :
     Continuous fun p : UG d × (Fin t → UG d) => Rate.xi B p.1 (Walk.X B t p.2) := by
   have hcoe1 : Continuous (fun p : UG d × (Fin t → UG d) =>
-      (p.1 : Matrix (Fin d) (Fin d) ℂ)) := HaarTwirl.continuous_coe.comp continuous_fst
+      (p.1 : Matrix (Fin d) (Fin d) ℂ)) := Rqc.continuous_coe.comp continuous_fst
   have hX2 : Continuous (fun p : UG d × (Fin t → UG d) => Walk.X B t p.2) :=
     (Walk.continuous_X B t).comp continuous_snd
   have hnum : Continuous (fun p : UG d × (Fin t → UG d) =>

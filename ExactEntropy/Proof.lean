@@ -18,7 +18,7 @@ closed form of `EulerMaclaurin.D` (`DClosedForm.D_eq`, `ExactEntropy/Analysis/DC
 Every object of `Statement.lean` is a literal (mostly `rfl`-equal) re-statement of a library
 object; the bridging lemmas below record the correspondence:
 
-* `U d ↔ HaarTwirl.UG d`, `haar ↔ HaarTwirl.haarU`, `pathMeasure ↔ Walk.P`;
+* `U d ↔ Rqc.UG d`, `haar ↔ Rqc.haarU`, `pathMeasure ↔ Walk.P`;
 * `W, X ↔ Walk.W, Walk.X`, `S ↔ Fluct.S` (via the eigenvalues of `X`);
 * `c, p, ε, κ ↔ Setting.stepC, CChannel.p, CChannel.ε, CChannel.κ`;
 * `D ↔ EulerMaclaurin.D` via `DClosedForm.D_eq` (at `τ > 0`);
@@ -36,10 +36,10 @@ variable {d : ℕ}
 
 /-! ## The random walk: `U`, `haar`, `pathMeasure`, `W`, `X`, `S` -/
 
-/-- `Statement.haar` and `HaarTwirl.haarU` are both `Measure.haarMeasure ⊤` on the same underlying
+/-- `Statement.haar` and `Rqc.haarU` are both `Measure.haarMeasure ⊤` on the same underlying
 type `Matrix.unitaryGroup (Fin d) ℂ`; the `CompactSpace` instances used to build `⊤` differ only by
 proof (`CompactSpace` is a `Prop`-class), hence are defeq, and everything else matches on the nose. -/
-theorem haar_eq : (haar : Measure (U d)) = HaarTwirl.haarU (d := d) := rfl
+theorem haar_eq : (haar : Measure (U d)) = Rqc.haarU (d := d) := rfl
 
 theorem pathMeasure_eq (t : ℕ) : pathMeasure (d := d) t = Walk.P (d := d) t := by
   unfold pathMeasure Walk.P

@@ -34,7 +34,7 @@ constant of Lemma 6, so `|D_k| ≤ C_p m̃_k(X)`):
 Constant: `C_W = W C_o + W² C_s (1 + C_p)^W` (sums of the per-index constants of Lemmas 5, 6 over `k ≤ W`).
 -/
 
-open Matrix MeasureTheory HaarTwirl Finset
+open Matrix MeasureTheory Rqc Finset
 open scoped ComplexOrder
 
 noncomputable section

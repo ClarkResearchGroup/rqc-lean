@@ -43,45 +43,45 @@ variable {d : ℕ} (B : Matrix (Fin d) (Fin d) ℂ)
 
 /-! ## Eigenvalues of `X_t` and the entropy -/
 
-theorem isHermitian_X (t : ℕ) (U : Fin t → HaarTwirl.UG d) : (Walk.X B t U).IsHermitian := by
+theorem isHermitian_X (t : ℕ) (U : Fin t → Rqc.UG d) : (Walk.X B t U).IsHermitian := by
   unfold Walk.X
   rw [Matrix.star_eq_conjTranspose]
   exact Matrix.isHermitian_conjTranspose_mul_self _
 
 /-- the eigenvalues of `X_t` -/
-def eig (t : ℕ) (U : Fin t → HaarTwirl.UG d) : Fin d → ℝ := (isHermitian_X B t U).eigenvalues
+def eig (t : ℕ) (U : Fin t → Rqc.UG d) : Fin d → ℝ := (isHermitian_X B t U).eigenvalues
 
 /-- the von Neumann entropy `S_t = −tr ρ log ρ` of `ρ = X_t / tr X_t` -/
-def S (t : ℕ) (U : Fin t → HaarTwirl.UG d) : ℝ :=
+def S (t : ℕ) (U : Fin t → Rqc.UG d) : ℝ :=
   -∑ i, (eig B t U i / ∑ j, eig B t U j) * Real.log (eig B t U i / ∑ j, eig B t U j)
 
-theorem eig_pos (hB : IsUnit B.det) (t : ℕ) (U : Fin t → HaarTwirl.UG d) (i : Fin d) :
+theorem eig_pos (hB : IsUnit B.det) (t : ℕ) (U : Fin t → Rqc.UG d) (i : Fin d) :
     0 < eig B t U i :=
   (Walk.X_posDef B hB t U).eigenvalues_pos i
 
-theorem specSum_X (f : ℝ → ℝ) (t : ℕ) (U : Fin t → HaarTwirl.UG d) :
+theorem specSum_X (f : ℝ → ℝ) (t : ℕ) (U : Fin t → Rqc.UG d) :
     Rqc.specSum f (Walk.X B t U) = ∑ i, f (eig B t U i) :=
   Rqc.specSum_of_isHermitian (isHermitian_X B t U)
 
-theorem Z_eq (t : ℕ) (U : Fin t → HaarTwirl.UG d) :
+theorem Z_eq (t : ℕ) (U : Fin t → Rqc.UG d) :
     Walk.Z B t U = (∑ i, eig B t U i) / d := by
   rw [Walk.Z, specSum_X]; rfl
 
-theorem Dhat_eq (t : ℕ) (U : Fin t → HaarTwirl.UG d) :
+theorem Dhat_eq (t : ℕ) (U : Fin t → Rqc.UG d) :
     Walk.Dhat B t U = (∑ i, eig B t U i * Real.log (eig B t U i)) / d := by
   rw [Walk.Dhat, specSum_X]
 
-theorem m2_eq (t : ℕ) (U : Fin t → HaarTwirl.UG d) :
+theorem m2_eq (t : ℕ) (U : Fin t → Rqc.UG d) :
     Walk.m2 B t U = (∑ i, eig B t U i ^ 2) / d := by
   rw [Walk.m2, specSum_X]
 
 /-- `Σ log λᵢ(X_t) = t log det A` (`lem:det`) -/
-theorem sum_log_eig (hB : IsUnit B.det) (t : ℕ) (U : Fin t → HaarTwirl.UG d) :
+theorem sum_log_eig (hB : IsUnit B.det) (t : ℕ) (U : Fin t → Rqc.UG d) :
     ∑ i, Real.log (eig B t U i) = t * Real.log (stepMat B).det.re := by
   rw [← specSum_X, Walk.log_det_X B hB t U]
 
 /-- **Entropy identity** (`thm:entropy`): `S = log d + log Z − D̂/Z`. -/
-theorem entropy_identity (hd : 0 < d) (hB : IsUnit B.det) (t : ℕ) (U : Fin t → HaarTwirl.UG d) :
+theorem entropy_identity (hd : 0 < d) (hB : IsUnit B.det) (t : ℕ) (U : Fin t → Rqc.UG d) :
     S B t U = Real.log d + Real.log (Walk.Z B t U) - Walk.Dhat B t U / Walk.Z B t U := by
   rw [Z_eq, Dhat_eq, S]
   exact EntropyIdentity.entropy_identity hd _ (eig_pos B hB t U)
@@ -90,7 +90,7 @@ theorem entropy_identity (hd : 0 < d) (hB : IsUnit B.det) (t : ℕ) (U : Fin t �
 
 /-- **Determinant floor** (`lem:det-floor`): `Z ≥ z₀ = (det A)^{t/d} = exp((t/d) log det A)`
 surely (AM–GM on the eigenvalues of `X_t`). -/
-theorem det_floor (hd : 0 < d) (hB : IsUnit B.det) (t : ℕ) (U : Fin t → HaarTwirl.UG d) :
+theorem det_floor (hd : 0 < d) (hB : IsUnit B.det) (t : ℕ) (U : Fin t → Rqc.UG d) :
     Real.exp ((t : ℝ) / d * Real.log (stepMat B).det.re) ≤ Walk.Z B t U := by
   have hpos := eig_pos B hB t U
   have hprod : 0 < ∏ i, eig B t U i := Finset.prod_pos fun i _ => hpos i
@@ -113,7 +113,7 @@ theorem Λ0_nonneg (hd : 0 < d) (hB : IsUnit B.det) (htr : (stepMat B).trace.re 
   linarith
 
 /-- `|D̂| ≤ m̂₂ + e⁻¹` pointwise -/
-theorem abs_Dhat_le (hd : 0 < d) (hB : IsUnit B.det) (t : ℕ) (U : Fin t → HaarTwirl.UG d) :
+theorem abs_Dhat_le (hd : 0 < d) (hB : IsUnit B.det) (t : ℕ) (U : Fin t → Rqc.UG d) :
     |Walk.Dhat B t U| ≤ Walk.m2 B t U + Real.exp (-1) := by
   rw [Dhat_eq, m2_eq]
   exact EntropyIdentity.abs_D_le hd _ (eig_pos B hB t U)
@@ -121,7 +121,7 @@ theorem abs_Dhat_le (hd : 0 < d) (hB : IsUnit B.det) (t : ℕ) (U : Fin t → Ha
 /-- **Log-ratio bound on `𝒜`** (`lem:LA`): on `{Z < 1/2}`, `|D̂| ≤ L_𝒜 Z` with
 `L_𝒜 = dΛ₀ + (d−1) log(d/2)`, `Λ₀ = −(t/d) log det A`. -/
 theorem abs_Dhat_le_LA (hd : 2 ≤ d) (hB : IsUnit B.det) (htr : (stepMat B).trace.re = d)
-    (t : ℕ) (U : Fin t → HaarTwirl.UG d) (hZ : Walk.Z B t U < 1 / 2) :
+    (t : ℕ) (U : Fin t → Rqc.UG d) (hZ : Walk.Z B t U < 1 / 2) :
     |Walk.Dhat B t U|
       ≤ ((d : ℝ) * -((t : ℝ) / d * Real.log (stepMat B).det.re) + ((d : ℝ) - 1) * Real.log (d / 2))
         * Walk.Z B t U := by

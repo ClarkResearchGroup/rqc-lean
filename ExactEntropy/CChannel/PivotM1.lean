@@ -23,7 +23,7 @@ For `m = 1` the pivot is `π₀(M) = M₀₀` (empty block). With `PivotFacts` (
 No use of `SchurFacts`, `ZetaLimit`, `CrudeAndTail`, `SmoothRegime`, `Sigma6`.
 -/
 
-open Matrix MeasureTheory Spherical HaarTwirl Filter Topology
+open Matrix MeasureTheory Spherical Rqc Filter Topology
 
 namespace CChannel
 

@@ -31,7 +31,7 @@ namespace Rate
 /-- the Haar law of row `0` is the law of normalised i.i.d. `Exp(1)` variables (lintegral form;
 the first two rewrites of the proof of `HC.lintegral_rowNormSq_haar`) -/
 theorem lintegral_rowNormSq_eq_expLaw (k : ℕ) (g : (Fin (k + 1) → ℝ) → ℝ≥0∞) (hg : Measurable g) :
-    ∫⁻ V, g (HC.rowNormSq V) ∂HaarTwirl.haarU
+    ∫⁻ V, g (HC.rowNormSq V) ∂Rqc.haarU
       = ∫⁻ e, g (HC.nrm e) ∂(Measure.pi fun _ : Fin (k + 1) => HC.expLaw) := by
   rw [HC.lintegral_rowNormSq_haar k g hg, HC.lintegral_nrm_expLaw k g hg]
 
@@ -158,7 +158,7 @@ theorem lintegral_prod_pow_expLaw (k : ℕ) (a : Fin (k + 1) → ℕ) :
 /-- **Dirichlet moments**: for `V` Haar on `U(k+1)` and `w = (|V₀ᵢ|²)ᵢ`,
 `E ∏ w_i^{a_i} = k! ∏ a_i! / (k + Σ a_i)!` -/
 theorem dirichlet_moment (k : ℕ) (a : Fin (k + 1) → ℕ) :
-    ∫ V, ∏ i, HC.rowNormSq V i ^ a i ∂HaarTwirl.haarU
+    ∫ V, ∏ i, HC.rowNormSq V i ^ a i ∂Rqc.haarU
       = (k.factorial : ℝ) * (∏ i, ((a i).factorial : ℝ)) / ((k + ∑ i, a i).factorial : ℝ) := by
   set K := ∑ i, a i with hK
   set g : (Fin (k + 1) → ℝ) → ℝ≥0∞ := fun x => ENNReal.ofReal (∏ i, x i ^ a i) with hg
@@ -166,7 +166,7 @@ theorem dirichlet_moment (k : ℕ) (a : Fin (k + 1) → ℕ) :
     (Finset.measurable_prod _ fun i _ => (measurable_pi_apply i).pow_const _).ennreal_ofReal
   set I := ∫⁻ x in HC.simplexSet k, g (HC.snocS x) with hI
   -- the Haar side
-  have hA : ∫⁻ V, g (HC.rowNormSq V) ∂HaarTwirl.haarU = (k.factorial : ℝ≥0∞) * I :=
+  have hA : ∫⁻ V, g (HC.rowNormSq V) ∂Rqc.haarU = (k.factorial : ℝ≥0∞) * I :=
     HC.lintegral_rowNormSq_haar k g hgm
   -- the exponential side
   have hB := lintegral_radial_nrm_expLaw k (fun s => ENNReal.ofReal (s ^ K))
@@ -216,21 +216,21 @@ theorem dirichlet_moment (k : ℕ) (a : Fin (k + 1) → ℕ) :
   have hIeq : I = (∏ i, ((a i).factorial : ℝ≥0∞)) / ((k + K).factorial : ℝ≥0∞) :=
     (ENNReal.eq_div_iff (by exact_mod_cast (Nat.factorial_pos _).ne') (ENNReal.natCast_ne_top _)).2
       hB.symm
-  have hnn : 0 ≤ᵐ[HaarTwirl.haarU] fun V : HaarTwirl.UG (k + 1) => ∏ i, HC.rowNormSq V i ^ a i :=
+  have hnn : 0 ≤ᵐ[Rqc.haarU] fun V : Rqc.UG (k + 1) => ∏ i, HC.rowNormSq V i ^ a i :=
     Filter.Eventually.of_forall fun V => Finset.prod_nonneg fun i _ =>
       pow_nonneg (Complex.normSq_nonneg _) _
   rw [integral_eq_lintegral_of_nonneg_ae hnn
       ((Finset.measurable_prod _ fun i _ =>
         ((measurable_pi_apply i).comp HC.measurable_rowNormSq).pow_const _).aestronglyMeasurable)]
-  change (∫⁻ V, g (HC.rowNormSq V) ∂HaarTwirl.haarU).toReal = _
+  change (∫⁻ V, g (HC.rowNormSq V) ∂Rqc.haarU).toReal = _
   rw [hA, hIeq, ENNReal.toReal_mul, ENNReal.toReal_div, ENNReal.toReal_prod]
   simp only [ENNReal.toReal_natCast]
   ring
 
 /-- `C̃₁₁ = (U diag(c) U†)₀₀ = Σ_j c_j |U₀ⱼ|²` -/
-theorem Ct_zero_zero (k : ℕ) (c : Fin (k + 1) → ℝ) (U : HaarTwirl.UG (k + 1)) :
+theorem Ct_zero_zero (k : ℕ) (c : Fin (k + 1) → ℝ) (U : Rqc.UG (k + 1)) :
     (HaarCubic.Ct c U 0 0).re = ∑ j, c j * HC.rowNormSq U j := by
-  simp only [HaarCubic.Ct, HaarTwirl.cj, HaarCubic.Dm, Matrix.mul_apply,
+  simp only [HaarCubic.Ct, Rqc.cj, HaarCubic.Dm, Matrix.mul_apply,
     Matrix.star_apply, Complex.re_sum]
   refine Finset.sum_congr rfl fun j _ => ?_
   simp only [Matrix.diagonal_apply, mul_ite, mul_zero, Finset.sum_ite_eq', Finset.mem_univ, ite_true,
@@ -320,8 +320,8 @@ private lemma s4H_vals {ι : Type*} [DecidableEq ι] (c : ι → ℝ) (s : Finse
 /-- **Degree-four sphere moment** (`Σ c = 0`): `E(Σ_j c_j w_j)⁴ = (3p₂² + 6p₄)/(d(d+1)(d+2)(d+3))`,
 `d = k + 1` (general `c`: `(p₁⁴ + 6p₁²p₂ + 3p₂² + 8p₁p₃ + 6p₄)/(d(d+1)(d+2)(d+3))`) -/
 theorem sphere_moment4 (k : ℕ) (c : Fin (k + 1) → ℝ) (hc0 : ∑ i, c i = 0) :
-    ∫ V, (∑ j, c j * HC.rowNormSq V j) ^ 4 ∂HaarTwirl.haarU = h4 (k + 1) c := by
-  have hexp : ∀ V : HaarTwirl.UG (k + 1), (∑ j, c j * HC.rowNormSq V j) ^ 4
+    ∫ V, (∑ j, c j * HC.rowNormSq V j) ^ 4 ∂Rqc.haarU = h4 (k + 1) c := by
+  have hexp : ∀ V : Rqc.UG (k + 1), (∑ j, c j * HC.rowNormSq V j) ^ 4
       = ∑ a ∈ Finset.univ.piAntidiag 4,
           24 * ∏ j, (c j * HC.rowNormSq V j) ^ a j / ((a j).factorial : ℝ) := by
     intro V
@@ -335,11 +335,11 @@ theorem sphere_moment4 (k : ℕ) (c : Fin (k + 1) → ℝ) (hc0 : ∑ i, c i = 0
       ((continuous_const.mul ((continuous_apply j).comp HC.continuous_rowNormSq)).pow _).div_const _)
       ).integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
   have hterm : ∀ a ∈ Finset.univ.piAntidiag 4,
-      ∫ V, 24 * ∏ j, (c j * HC.rowNormSq V j) ^ a j / ((a j).factorial : ℝ) ∂HaarTwirl.haarU
+      ∫ V, 24 * ∏ j, (c j * HC.rowNormSq V j) ^ a j / ((a j).factorial : ℝ) ∂Rqc.haarU
         = 24 * (k.factorial : ℝ) / ((k + 4).factorial : ℝ) * ∏ j, c j ^ a j := by
     intro a ha
     have hs : ∑ i, a i = 4 := (Finset.mem_piAntidiag.1 ha).1
-    have hpt : ∀ V : HaarTwirl.UG (k + 1),
+    have hpt : ∀ V : Rqc.UG (k + 1),
         ∏ j, (c j * HC.rowNormSq V j) ^ a j / ((a j).factorial : ℝ)
           = (∏ j, c j ^ a j / ((a j).factorial : ℝ)) * ∏ j, HC.rowNormSq V j ^ a j := by
       intro V
@@ -372,7 +372,7 @@ theorem sphere_moment4 (k : ℕ) (c : Fin (k + 1) → ℝ) (hc0 : ∑ i, c i = 0
 
 /-- **The value `h₄`** (Lemma diag4): `E C̃₁₁⁴ = (3p₂² + 6p₄)/(d(d+1)(d+2)(d+3))` -/
 theorem m4diag_eq (k : ℕ) (c : Fin (k + 1) → ℝ) (hc0 : ∑ i, c i = 0) :
-    ∫ U, (HaarCubic.Ct c U 0 0).re ^ 4 ∂HaarTwirl.haarU = h4 (k + 1) c := by
+    ∫ U, (HaarCubic.Ct c U 0 0).re ^ 4 ∂Rqc.haarU = h4 (k + 1) c := by
   simp_rw [Ct_zero_zero]
   exact sphere_moment4 k c hc0
 

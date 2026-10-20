@@ -29,7 +29,7 @@ Blueprint: `claude/born_forced_transfer.md`, Lemmas 1–2 (project docs).
 Proofs follow the statements.
 -/
 
-open Matrix MeasureTheory HaarTwirl
+open Matrix MeasureTheory Rqc
 open scoped ComplexOrder
 
 noncomputable section
@@ -117,7 +117,7 @@ theorem integrable_of_continuous_path {t : ℕ} {g : (Fin t → U d) → ℝ} (h
 /-- `E_P Z_t = 1`, from the first-moment part of Theorem P -/
 theorem integral_bornDensity (K : ι → Matrix (Fin d) (Fin d) ℂ) (hd : 2 ≤ d)
     (hL : (Lst K).trace.re = d) (t : ℕ) : ∫ V, bornDensity K t V ∂(pathMeasure t) = 1 := by
-  have hdC := natCast_ne_zero' hd
+  have hdC := natCast_ne_zero_of_two_le hd
   have hherm : ∀ V, (chain K t 1 V).IsHermitian := fun V =>
     (chain_posSemidef K t 1 V Matrix.PosSemidef.one).1
   have h := integral_chain_real K (fun Y => Y.trace.re / d) (fun Y => (1 / (d : ℂ)) * Y.trace)

@@ -12,7 +12,7 @@ It is the second row of Theorem P's one-step identity (`NoisyStatement.integral_
 in these variables; only `tr Φ*(1) = d` is used.
 -/
 
-open Matrix MeasureTheory HaarTwirl
+open Matrix MeasureTheory Rqc
 
 noncomputable section
 
@@ -47,8 +47,8 @@ theorem lemma4 (K : ι → Matrix (Fin d) (Fin d) ℂ) (hd : 2 ≤ d) (htr : (Ls
   rw [integral_const_mul, integral_trace_effStep_sq' K X hd]
   unfold vRate gammaP xW yW
   rw [trace_C_sq K htr, hX]
-  have hd0 := natCast_ne_zero' hd
-  have hd1 := sq_sub_one_ne_zero hd
+  have hd0 := natCast_ne_zero_of_two_le hd
+  have hd1 := natCast_sq_sub_one_ne_zero hd
   field_simp
   ring
 
@@ -60,7 +60,7 @@ theorem lemma4_re (K : ι → Matrix (Fin d) (Fin d) ℂ) (hd : 2 ≤ d) (htr : 
         + vRate K * (1 - d * (X * X).trace / (d : ℂ) ^ 2)).re := by
   rw [← lemma4 K hd htr X hX]
   have hint : Integrable (fun u : UG d => (d : ℂ) * (effStep K u X * effStep K u X).trace) haarU :=
-    integrable_of_continuous _ (continuous_const.mul
+    integrable_haarU_of_continuous _ (continuous_const.mul
       ((continuous_effStep K X).matrix_mul (continuous_effStep K X)).matrix_trace)
   have h := integral_re hint
   simp only [RCLike.re_to_complex] at h

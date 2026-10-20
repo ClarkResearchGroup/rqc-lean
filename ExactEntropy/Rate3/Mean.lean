@@ -103,7 +103,7 @@ theorem mean3_raw (hB : IsUnit B.det) (htr : (Setting.stepMat B).trace.re = d) (
   have hg := MeanVsD.gap B (HC.harishChandra (k + 1)) hB htr t (OneStep.g1_hasDerivAt B hB)
   rw [Brownian.ED_brownian (by omega)] at hg
   have hg1r : (∫ U, (1 + CChannel.pm1u (Setting.stepC B) U)
-      * Real.log (1 + CChannel.pm1u (Setting.stepC B) U) ∂HaarTwirl.haarU) = Rate.g1 B := rfl
+      * Real.log (1 + CChannel.pm1u (Setting.stepC B) U) ∂Rqc.haarU) = Rate.g1 B := rfl
   rw [hg1r] at hg
   obtain ⟨ϱ, hϱ0, hϱ1, hg1⟩ := g1_exact B htr hd3 hε hp2
   set c : Fin (k + 1) → ℝ := Setting.stepC B with hc

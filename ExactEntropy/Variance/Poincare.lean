@@ -5,7 +5,7 @@ import RqcLean.Matrix.Frobenius
 # The Poincaré hypothesis `PoincareU d`
 
 This is the only external (unproved) input of the variance bound.  It is a *hypothesis Prop*, never
-an axiom.  The measure is `HaarTwirl.haarU` on `HaarTwirl.UG d = unitaryGroup (Fin d) ℂ`, the one used
+an axiom.  The measure is `Rqc.haarU` on `Rqc.UG d = unitaryGroup (Fin d) ℂ`, the one used
 by the walk (`Statement.U d`/`Statement.haar` are definitionally the same: `Proof.haar_eq` is `rfl`).
 
 `PoincareU d`: for continuous `g Γ : UG d → ℝ` with `g` invariant under multiplication by scalars
@@ -36,22 +36,22 @@ namespace Variance
 /-- Poincaré inequality on `U(d)` (Haar measure of the walk), upper-gradient form, chordal HS
 distance, phase-invariant `g`. -/
 def PoincareU (d : ℕ) : Prop :=
-  ∀ (g Γ : HaarTwirl.UG d → ℝ), Continuous g → Continuous Γ →
-    (∀ (u v : HaarTwirl.UG d) (z : ℂ),
+  ∀ (g Γ : Rqc.UG d → ℝ), Continuous g → Continuous Γ →
+    (∀ (u v : Rqc.UG d) (z : ℂ),
       (v : Matrix (Fin d) (Fin d) ℂ) = z • (u : Matrix (Fin d) (Fin d) ℂ) → g v = g u) →
-    (∀ u : HaarTwirl.UG d, ∀ δ > 0, ∀ᶠ v in nhds u,
+    (∀ u : Rqc.UG d, ∀ δ > 0, ∀ᶠ v in nhds u,
       |g v - g u| ≤ (Γ u + δ) * hs ((v : Matrix (Fin d) (Fin d) ℂ) - (u : Matrix (Fin d) (Fin d) ℂ))) →
-    ∫ u, (g u - ∫ w, g w ∂HaarTwirl.haarU) ^ 2 ∂HaarTwirl.haarU
-      ≤ 2 / (d : ℝ) * ∫ u, Γ u ^ 2 ∂HaarTwirl.haarU
+    ∫ u, (g u - ∫ w, g w ∂Rqc.haarU) ^ 2 ∂Rqc.haarU
+      ≤ 2 / (d : ℝ) * ∫ u, Γ u ^ 2 ∂Rqc.haarU
 
 /-- Globally `L`-Lipschitz (in `hs`), phase-invariant, continuous `g` has `Var ≤ (2/d) L²`. -/
-theorem PoincareU_lip {d : ℕ} (hP : PoincareU d) (g : HaarTwirl.UG d → ℝ) (L : ℝ)
+theorem PoincareU_lip {d : ℕ} (hP : PoincareU d) (g : Rqc.UG d → ℝ) (L : ℝ)
     (hg : Continuous g)
-    (hph : ∀ (u v : HaarTwirl.UG d) (z : ℂ),
+    (hph : ∀ (u v : Rqc.UG d) (z : ℂ),
       (v : Matrix (Fin d) (Fin d) ℂ) = z • (u : Matrix (Fin d) (Fin d) ℂ) → g v = g u)
-    (hL : ∀ u v : HaarTwirl.UG d,
+    (hL : ∀ u v : Rqc.UG d,
       |g u - g v| ≤ L * hs ((u : Matrix (Fin d) (Fin d) ℂ) - (v : Matrix (Fin d) (Fin d) ℂ))) :
-    ∫ u, (g u - ∫ w, g w ∂HaarTwirl.haarU) ^ 2 ∂HaarTwirl.haarU ≤ 2 / (d : ℝ) * L ^ 2 := by
+    ∫ u, (g u - ∫ w, g w ∂Rqc.haarU) ^ 2 ∂Rqc.haarU ≤ 2 / (d : ℝ) * L ^ 2 := by
   have h := hP g (fun _ => L) hg continuous_const hph (by
     intro u δ hδ
     refine Filter.Eventually.of_forall fun v => ?_

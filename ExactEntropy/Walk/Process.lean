@@ -2,6 +2,7 @@ import ExactEntropy.CChannel.PivotAlgebra
 import Mathlib.MeasureTheory.Constructions.Pi
 import Mathlib.LinearAlgebra.Matrix.PosDef
 import RqcLean.Matrix.Frobenius
+import RqcLean.Haar.Basic
 
 /-!
 # The monitored walk `W_t = U_{t-1} B ⋯ U_0 B`
@@ -28,41 +29,41 @@ variable {d : ℕ} (B : Matrix (Fin d) (Fin d) ℂ)
 
 /-- `W_t = U_{t-1} B ⋯ U_0 B` (`U : Fin t → U(d)`), `W_0 = 1`; recursion
 `W_{t+1}(U) = W_t(U_1, …, U_t) · U_0 B`. -/
-def W : (t : ℕ) → (Fin t → HaarTwirl.UG d) → Matrix (Fin d) (Fin d) ℂ
+def W : (t : ℕ) → (Fin t → Rqc.UG d) → Matrix (Fin d) (Fin d) ℂ
   | 0, _ => 1
   | t + 1, U => W t (Fin.tail U) * ((U 0 : Matrix (Fin d) (Fin d) ℂ) * B)
 
 /-- the process `X_t = W_t† W_t` -/
-def X (t : ℕ) (U : Fin t → HaarTwirl.UG d) : Matrix (Fin d) (Fin d) ℂ :=
+def X (t : ℕ) (U : Fin t → Rqc.UG d) : Matrix (Fin d) (Fin d) ℂ :=
   star (W B t U) * W B t U
 
 /-- the path measure: product Haar measure on `U(d)^t` -/
-def P (t : ℕ) : Measure (Fin t → HaarTwirl.UG d) := Measure.pi fun _ => HaarTwirl.haarU
+def P (t : ℕ) : Measure (Fin t → Rqc.UG d) := Measure.pi fun _ => Rqc.haarU
 
 instance (t : ℕ) : IsProbabilityMeasure (P (d := d) t) := by
   unfold P; infer_instance
 
-@[simp] theorem W_zero (U : Fin 0 → HaarTwirl.UG d) : W B 0 U = 1 := rfl
+@[simp] theorem W_zero (U : Fin 0 → Rqc.UG d) : W B 0 U = 1 := rfl
 
-theorem W_succ (t : ℕ) (U : Fin (t + 1) → HaarTwirl.UG d) :
+theorem W_succ (t : ℕ) (U : Fin (t + 1) → Rqc.UG d) :
     W B (t + 1) U = W B t (Fin.tail U) * ((U 0 : Matrix (Fin d) (Fin d) ℂ) * B) := rfl
 
-theorem W_cons (t : ℕ) (u : HaarTwirl.UG d) (U : Fin t → HaarTwirl.UG d) :
+theorem W_cons (t : ℕ) (u : Rqc.UG d) (U : Fin t → Rqc.UG d) :
     W B (t + 1) (Fin.cons u U) = W B t U * ((u : Matrix (Fin d) (Fin d) ℂ) * B) := by
   rw [W_succ, Fin.tail_cons, Fin.cons_zero]
 
-@[simp] theorem X_zero (U : Fin 0 → HaarTwirl.UG d) : X B 0 U = 1 := by
+@[simp] theorem X_zero (U : Fin 0 → Rqc.UG d) : X B 0 U = 1 := by
   simp [X]
 
 theorem continuous_W (t : ℕ) : Continuous (W B t) := by
   induction t with
   | zero => exact continuous_const
   | succ t ih =>
-    have h1 : Continuous fun U : Fin (t + 1) → HaarTwirl.UG d => W B t (Fin.tail U) :=
+    have h1 : Continuous fun U : Fin (t + 1) → Rqc.UG d => W B t (Fin.tail U) :=
       ih.comp (continuous_pi fun i => continuous_apply _)
-    have h2 : Continuous fun U : Fin (t + 1) → HaarTwirl.UG d =>
-        ((U 0 : HaarTwirl.UG d) : Matrix (Fin d) (Fin d) ℂ) :=
-      HaarTwirl.continuous_coe.comp (continuous_apply 0)
+    have h2 : Continuous fun U : Fin (t + 1) → Rqc.UG d =>
+        ((U 0 : Rqc.UG d) : Matrix (Fin d) (Fin d) ℂ) :=
+      Rqc.continuous_coe.comp (continuous_apply 0)
     exact h1.matrix_mul (h2.matrix_mul continuous_const)
 
 theorem continuous_X (t : ℕ) : Continuous (X B t) := by
@@ -71,28 +72,23 @@ theorem continuous_X (t : ℕ) : Continuous (X B t) := by
 
 /-! ## Determinants -/
 
-theorem Process_det_unitary_normSq (u : HaarTwirl.UG d) :
-    star (u : Matrix (Fin d) (Fin d) ℂ).det * (u : Matrix (Fin d) (Fin d) ℂ).det = 1 := by
-  rw [← Matrix.det_conjTranspose, ← Matrix.det_mul, ← Matrix.star_eq_conjTranspose,
-    Unitary.coe_star_mul_self, Matrix.det_one]
-
-theorem isUnit_det_W (hB : IsUnit B.det) (t : ℕ) (U : Fin t → HaarTwirl.UG d) :
+theorem isUnit_det_W (hB : IsUnit B.det) (t : ℕ) (U : Fin t → Rqc.UG d) :
     IsUnit (W B t U).det := by
   induction t with
   | zero => simp
   | succ t ih =>
     rw [W_succ, Matrix.det_mul, Matrix.det_mul]
-    refine (ih _).mul ((IsUnit.of_mul_eq_one_right _ (Process_det_unitary_normSq (U 0))).mul hB)
+    refine (ih _).mul ((IsUnit.of_mul_eq_one_right _ (Rqc.star_det_mul_det_eq_one (U 0))).mul hB)
 
-theorem isUnit_W (hB : IsUnit B.det) (t : ℕ) (U : Fin t → HaarTwirl.UG d) : IsUnit (W B t U) :=
+theorem isUnit_W (hB : IsUnit B.det) (t : ℕ) (U : Fin t → Rqc.UG d) : IsUnit (W B t U) :=
   (Matrix.isUnit_iff_isUnit_det _).2 (isUnit_det_W B hB t U)
 
-theorem X_posDef (hB : IsUnit B.det) (t : ℕ) (U : Fin t → HaarTwirl.UG d) : (X B t U).PosDef := by
+theorem X_posDef (hB : IsUnit B.det) (t : ℕ) (U : Fin t → Rqc.UG d) : (X B t U).PosDef := by
   unfold X
   rw [Matrix.star_eq_conjTranspose]
   exact Matrix.PosDef.conjTranspose_mul_self _ (mulVec_injective_of_isUnit (isUnit_W B hB t U))
 
-theorem det_X (t : ℕ) (U : Fin t → HaarTwirl.UG d) : (X B t U).det = (Bᴴ * B).det ^ t := by
+theorem det_X (t : ℕ) (U : Fin t → Rqc.UG d) : (X B t U).det = (Bᴴ * B).det ^ t := by
   induction t with
   | zero => simp
   | succ t ih =>
@@ -102,12 +98,12 @@ theorem det_X (t : ℕ) (U : Fin t → HaarTwirl.UG d) : (X B t U).det = (Bᴴ *
     rw [hX, Matrix.det_mul, Matrix.det_mul, ih, pow_succ]
     simp only [Matrix.star_eq_conjTranspose, Matrix.det_conjTranspose, Matrix.det_mul,
       Matrix.conjTranspose_mul] at *
-    have hu := Process_det_unitary_normSq (U 0)
+    have hu := Rqc.star_det_mul_det_eq_one (U 0)
     linear_combination (star B.det * B.det * (star B.det * B.det) ^ t) * hu
 
 /-! ## Quadratic-form bounds -/
 
-theorem normSq_W_le (t : ℕ) (U : Fin t → HaarTwirl.UG d) (x : Fin d → ℂ) :
+theorem normSq_W_le (t : ℕ) (U : Fin t → Rqc.UG d) (x : Fin d → ℂ) :
     ∑ i, ‖(W B t U *ᵥ x) i‖ ^ 2 ≤ frobSq B ^ t * ∑ i, ‖x i‖ ^ 2 := by
   induction t generalizing x with
   | zero => simp
@@ -117,7 +113,7 @@ theorem normSq_W_le (t : ℕ) (U : Fin t → HaarTwirl.UG d) (x : Fin d → ℂ)
     rw [pivA_normSq_U, pow_succ, mul_assoc]
     exact mul_le_mul_of_nonneg_left (normSq_mulVec_le B x) (pow_nonneg (frobSq_nonneg B) _)
 
-theorem normSq_le_W (hB : IsUnit B.det) (t : ℕ) (U : Fin t → HaarTwirl.UG d) (x : Fin d → ℂ) :
+theorem normSq_le_W (hB : IsUnit B.det) (t : ℕ) (U : Fin t → Rqc.UG d) (x : Fin d → ℂ) :
     ∑ i, ‖x i‖ ^ 2 ≤ frobSq B⁻¹ ^ t * ∑ i, ‖(W B t U *ᵥ x) i‖ ^ 2 := by
   induction t generalizing x with
   | zero => simp
@@ -135,13 +131,13 @@ theorem normSq_le_W (hB : IsUnit B.det) (t : ℕ) (U : Fin t → HaarTwirl.UG d)
       _ = _ := by rw [pow_succ]; ring
 
 /-- the quadratic form of `X_t` is `|W_t x|²` -/
-theorem X_quad (t : ℕ) (U : Fin t → HaarTwirl.UG d) (x : Fin d → ℂ) :
+theorem X_quad (t : ℕ) (U : Fin t → Rqc.UG d) (x : Fin d → ℂ) :
     (star x ⬝ᵥ (X B t U *ᵥ x)).re = ∑ i, ‖(W B t U *ᵥ x) i‖ ^ 2 := by
   rw [X, ← Matrix.mulVec_mulVec, Matrix.star_eq_conjTranspose, Matrix.dotProduct_mulVec,
     ← Matrix.star_mulVec, ← pivA_re_dot_self]
 
 /-- **Spectral bounds**: `a |x|² ≤ x† X_t x ≤ b |x|²` with `a = ‖B⁻¹‖_F^{-2t}`, `b = ‖B‖_F^{2t}`. -/
-theorem X_quad_bounds (hB : IsUnit B.det) (t : ℕ) (U : Fin t → HaarTwirl.UG d) (x : Fin d → ℂ) :
+theorem X_quad_bounds (hB : IsUnit B.det) (t : ℕ) (U : Fin t → Rqc.UG d) (x : Fin d → ℂ) :
     (frobSq B⁻¹)⁻¹ ^ t * ∑ i, ‖x i‖ ^ 2 ≤ (star x ⬝ᵥ (X B t U *ᵥ x)).re ∧
       (star x ⬝ᵥ (X B t U *ᵥ x)).re ≤ frobSq B ^ t * ∑ i, ‖x i‖ ^ 2 := by
   rw [X_quad]

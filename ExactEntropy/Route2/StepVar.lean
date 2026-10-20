@@ -27,7 +27,7 @@ Proof: `h = hR = RR + ℓ + const` (`RUpperGrad`), Minkowski in `L²(U)` (`IncrT
 -/
 
 open Rqc
-open MeasureTheory Matrix
+open MeasureTheory Matrix Rqc
 open scoped ComplexOrder
 
 noncomputable section
@@ -209,11 +209,11 @@ theorem trace_herm_sq (C : Mat) (hC : Cᴴ = C) : (C * C).trace = (((C * C).trac
 /-- the linear part: `∫ ℓ² = P · re tr(Z̄²)` -/
 theorem int_ellR_sq (hd : 2 ≤ d) (hB : IsUnit B.det) (hG : IsUnit G.det) (hC : Cᴴ = C)
     (hC0 : C.trace = 0) (s : ℕ) :
-    ∫ u, ellR B G C s u ^ 2 ∂HaarTwirl.haarU
+    ∫ u, ellR B G C s u ^ 2 ∂Rqc.haarU
       = (C * C).trace.re / ((d : ℝ) ^ 2 - 1) * (Zbar B G s * Zbar B G s).trace.re := by
-  have h := PoincareProof.integral_trace_conj_sq_real (Zbar B G s) C (Zbar_herm B G s) hC
+  have h := Rqc.integral_trace_conj_sq_real (Zbar B G s) C (Zbar_herm B G s) hC
     (trace_Zbar hB hG s) hd
-  have e : ∀ u : HaarTwirl.UG d, ellR B G C s u
+  have e : ∀ u : Rqc.UG d, ellR B G C s u
       = (Zbar B G s * ((u : Mat) * C * star (u : Mat))).trace.re := fun u => by
     unfold ellR Cu; rw [Matrix.star_eq_conjTranspose]
   simp_rw [e]
@@ -222,46 +222,46 @@ theorem int_ellR_sq (hd : 2 ≤ d) (hB : IsUnit B.det) (hG : IsUnit G.det) (hC :
 
 /-! ## The remainder: frame along a future path -/
 
-theorem unitary_one_add (C : Mat) (u : HaarTwirl.UG d) :
+theorem unitary_one_add (C : Mat) (u : Rqc.UG d) :
     (u : Mat) * (1 + C) * (u : Mat)ᴴ = 1 + Cu C u := by
   have hu : (u : Mat) * (u : Mat)ᴴ = 1 := mem_unitaryGroup_iff.mp u.2
   unfold Cu; rw [Matrix.mul_add, Matrix.add_mul, Matrix.mul_one, hu]
 
-theorem cp_eq_Cu (C : Mat) (u : HaarTwirl.UG d) : cp C u = Cu C u := by
+theorem cp_eq_Cu (C : Mat) (u : Rqc.UG d) : cp C u = Cu C u := by
   unfold cp Cu; rw [Matrix.star_eq_conjTranspose]
 
-theorem conj_add_smul (C : Mat) (ε : ℝ) (u : HaarTwirl.UG d) :
+theorem conj_add_smul (C : Mat) (ε : ℝ) (u : Rqc.UG d) :
     (u : Mat) * (ε • (1 : Mat) + C) * (u : Mat)ᴴ = cp C u + ε • (1 : Mat) := by
   have hu : (u : Mat) * (u : Mat)ᴴ = 1 := mem_unitaryGroup_iff.mp u.2
   rw [cp_eq_Cu]; unfold Cu
   rw [Matrix.mul_add, Matrix.add_mul, Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_one, hu]
   abel
 
-theorem conj_sub_smul (C : Mat) (ε : ℝ) (u : HaarTwirl.UG d) :
+theorem conj_sub_smul (C : Mat) (ε : ℝ) (u : Rqc.UG d) :
     (u : Mat) * (ε • (1 : Mat) - C) * (u : Mat)ᴴ = ε • (1 : Mat) - cp C u := by
   have hu : (u : Mat) * (u : Mat)ᴴ = 1 := mem_unitaryGroup_iff.mp u.2
   rw [cp_eq_Cu]; unfold Cu
   rw [Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_one, hu]
 
-theorem push_N0 (B G : Mat) (s : ℕ) (V : Fin s → HaarTwirl.UG d) :
+theorem push_N0 (B G : Mat) (s : ℕ) (V : Fin s → Rqc.UG d) :
     push B s V (Gᴴ * G) = (G * Walk.W B s V)ᴴ * (G * Walk.W B s V) := by
   unfold push; rw [conjTranspose_mul]; simp only [Matrix.mul_assoc]
 
-theorem push_Nst (B G C : Mat) (s : ℕ) (V : Fin s → HaarTwirl.UG d) (u : HaarTwirl.UG d) :
+theorem push_Nst (B G C : Mat) (s : ℕ) (V : Fin s → Rqc.UG d) (u : Rqc.UG d) :
     push B s V (Nst G C u) = (G * Walk.W B s V)ᴴ * (1 + Cu C u) * (G * Walk.W B s V) := by
   unfold push Nst; rw [unitary_one_add, conjTranspose_mul]; simp only [Matrix.mul_assoc]
 
 /-- `Φ(u, V) = ‖D_K(u)‖₂²` along the future path `V` -/
-def Phi (B G C : Mat) (s : ℕ) (u : HaarTwirl.UG d) (V : Fin s → HaarTwirl.UG d) : ℝ :=
+def Phi (B G C : Mat) (s : ℕ) (u : Rqc.UG d) (V : Fin s → Rqc.UG d) : ℝ :=
   Nw (push B s V (Gᴴ * G)) (DK B G C s V u)
 
-theorem Phi_eq (B G C : Mat) (s : ℕ) (u : HaarTwirl.UG d) (V : Fin s → HaarTwirl.UG d) :
+theorem Phi_eq (B G C : Mat) (s : ℕ) (u : Rqc.UG d) (V : Fin s → Rqc.UG d) :
     Phi B G C s u V = Nw ((G * Walk.W B s V)ᴴ * (G * Walk.W B s V))
       (gradS ((G * Walk.W B s V)ᴴ * (1 + Cu C u) * (G * Walk.W B s V))
         - gradS ((G * Walk.W B s V)ᴴ * (G * Walk.W B s V))) := by
   unfold Phi DK; rw [push_N0, push_Nst]
 
-theorem Phi_nonneg (B G C : Mat) (s : ℕ) (u : HaarTwirl.UG d) (V : Fin s → HaarTwirl.UG d) :
+theorem Phi_nonneg (B G C : Mat) (s : ℕ) (u : Rqc.UG d) (V : Fin s → Rqc.UG d) :
     0 ≤ Phi B G C s u V := by
   rw [Phi_eq, Nw_eq_frobSq_Dinc]; exact Rqc.frobSq_nonneg _
 
@@ -279,12 +279,12 @@ theorem q_eq_qf {F : Mat} (hT : 0 < Tr F) :
   rw [← hT']
   field_simp
 
-theorem hsp_sq (B G C : Mat) (s : ℕ) (u : HaarTwirl.UG d) (V : Fin s → HaarTwirl.UG d) :
+theorem hsp_sq (B G C : Mat) (s : ℕ) (u : Rqc.UG d) (V : Fin s → Rqc.UG d) :
     hs (pb B G s V (DK B G C s V u)) ^ 2 = Phi B G C s u V := by
   rw [hs_pb]; exact Real.sq_sqrt (Phi_nonneg B G C s u V)
 
 theorem continuous_LamSq_push (hB : IsUnit B.det) (hG : IsUnit G.det) (s : ℕ) :
-    Continuous fun V : Fin s → HaarTwirl.UG d => LamSq ε (push B s V (Gᴴ * G)) := by
+    Continuous fun V : Fin s → Rqc.UG d => LamSq ε (push B s V (Gᴴ * G)) := by
   obtain ⟨a, b, ha, hab⟩ := posDef_mem_specIn (N0_posDef hG)
   obtain ⟨a', b', ha', hm⟩ := push_mem_specIn hB s ha (b := b)
   exact ((WinReg_LamSq ε) a' b' ha').1.comp_continuous (continuous_push_left B s _)
@@ -299,8 +299,8 @@ include hε0 hε1 hC hup hlo
 
 /-- per future path: `∫_U Φ(U, V) ≤ P (1-ε)⁻⁴ LamSq(push V N₀)` -/
 theorem int_Phi_le (hd : 2 ≤ d) (hB : IsUnit B.det) (hG : IsUnit G.det) (hC0 : C.trace = 0)
-    (s : ℕ) (V : Fin s → HaarTwirl.UG d) :
-    ∫ u, Phi B G C s u V ∂HaarTwirl.haarU
+    (s : ℕ) (V : Fin s → Rqc.UG d) :
+    ∫ u, Phi B G C s u V ∂Rqc.haarU
       ≤ (C * C).trace.re / ((d : ℝ) ^ 2 - 1) * (1 - ε)⁻¹ ^ 4
         * LamSq ε (push B s V (Gᴴ * G)) := by
   set F := G * Walk.W B s V with hFdef
@@ -345,12 +345,12 @@ theorem int_Phi_le (hd : 2 ≤ d) (hB : IsUnit B.det) (hG : IsUnit G.det) (hC0 :
     rw [← hp0]; simp
 
 theorem continuous_hsp (hB : IsUnit B.det) (hG : IsUnit G.det) (s : ℕ) :
-    Continuous fun p : HaarTwirl.UG d × (Fin s → HaarTwirl.UG d) =>
+    Continuous fun p : Rqc.UG d × (Fin s → Rqc.UG d) =>
       hs (pb B G s p.2 (DK B G C s p.2 p.1)) := by
   have hX' := continuous_push_gen B G C s
-    (w := fun p : HaarTwirl.UG d × (Fin s → HaarTwirl.UG d) => p.1) (V := fun p => p.2)
+    (w := fun p : Rqc.UG d × (Fin s → Rqc.UG d) => p.1) (V := fun p => p.2)
     continuous_fst continuous_snd
-  have hX0 : Continuous fun p : HaarTwirl.UG d × (Fin s → HaarTwirl.UG d) =>
+  have hX0 : Continuous fun p : Rqc.UG d × (Fin s → Rqc.UG d) =>
       push B s p.2 (Gᴴ * G) := (continuous_push_left B s _).comp continuous_snd
   have hg' := continuousOn_gradS.comp_continuous hX'
     fun p => push_posDef hB s p.2 (Nst_posDef hG hε1 hlo p.1)
@@ -362,7 +362,7 @@ theorem continuous_hsp (hB : IsUnit B.det) (hG : IsUnit G.det) (s : ℕ) :
 `Var_U R ≤ 8ε²/d · P (1-ε)⁻⁴ · P^s LamSq (G Gᴴ)`. -/
 theorem var_RR_le (hd : 2 ≤ d) (hB : IsUnit B.det) (hG : IsUnit G.det) (hC0 : C.trace = 0)
     (s : ℕ) :
-    ∫ u, (RR B G C s u - ∫ w, RR B G C s w ∂HaarTwirl.haarU) ^ 2 ∂HaarTwirl.haarU
+    ∫ u, (RR B G C s u - ∫ w, RR B G C s w ∂Rqc.haarU) ^ 2 ∂Rqc.haarU
       ≤ 8 * ε ^ 2 / d * ((C * C).trace.re / ((d : ℝ) ^ 2 - 1)) * (1 - ε)⁻¹ ^ 4
         * Pk B (LamSq ε) s (G * Gᴴ) := by
   set K := (C * C).trace.re / ((d : ℝ) ^ 2 - 1) * (1 - ε)⁻¹ ^ 4 with hK
@@ -370,7 +370,7 @@ theorem var_RR_le (hd : 2 ≤ d) (hB : IsUnit B.det) (hG : IsUnit G.det) (hC0 : 
     (continuous_RR hB hG hε1 hlo s) (continuous_GammaR hB hG hε1 hlo s)
     (fun u v z h => RR_phase s u v z h) (RR_upperGrad hB hG hε0 hε1 hC hup hlo s)
   refine hPo.trans ?_
-  set hsp : HaarTwirl.UG d → (Fin s → HaarTwirl.UG d) → ℝ :=
+  set hsp : Rqc.UG d → (Fin s → Rqc.UG d) → ℝ :=
     fun u V => hs (pb B G s V (DK B G C s V u)) with hhsp
   have hc : Continuous (Function.uncurry hsp) := continuous_hsp hε0 hε1 hC hup hlo hB hG s
   have hc2 : Continuous (Function.uncurry fun u V => hsp u V ^ 2) := hc.pow 2
@@ -384,13 +384,13 @@ theorem var_RR_le (hd : 2 ≤ d) (hB : IsUnit B.det) (hG : IsUnit G.det) (hC0 : 
     have e : (2 * ε) ^ 2 = 4 * ε ^ 2 := by ring
     rw [e]
     exact mul_le_mul_of_nonneg_left this (by positivity)
-  have h2 : ∫ u, GammaR B G C ε s u ^ 2 ∂HaarTwirl.haarU
-      ≤ ∫ u, 4 * ε ^ 2 * ∫ V, hsp u V ^ 2 ∂Walk.P s ∂HaarTwirl.haarU :=
+  have h2 : ∫ u, GammaR B G C ε s u ^ 2 ∂Rqc.haarU
+      ≤ ∫ u, 4 * ε ^ 2 * ∫ V, hsp u V ^ 2 ∂Walk.P s ∂Rqc.haarU :=
     integral_mono_of_nonneg (Filter.Eventually.of_forall fun u => sq_nonneg _)
-      (integrable_of_continuous_real _ ((continuous_pint hc2).const_mul _))
+      (integrable_haarU_of_continuous _ ((continuous_pint hc2).const_mul _))
       (Filter.Eventually.of_forall h1)
   rw [integral_const_mul, EU_swap s hc2] at h2
-  have h4 : ∫ V, ∫ u, hsp u V ^ 2 ∂HaarTwirl.haarU ∂Walk.P s
+  have h4 : ∫ V, ∫ u, hsp u V ^ 2 ∂Rqc.haarU ∂Walk.P s
       ≤ ∫ V, K * LamSq ε (push B s V (Gᴴ * G)) ∂Walk.P s := by
     refine integral_mono_of_nonneg (Filter.Eventually.of_forall fun V =>
       integral_nonneg fun u => sq_nonneg _)
@@ -402,7 +402,7 @@ theorem var_RR_le (hd : 2 ≤ d) (hB : IsUnit B.det) (hG : IsUnit G.det) (hC0 : 
     rw [integral_const_mul, ← Pk_eq_integral (WinReg_LamSq ε) hB s (N0_posDef hG),
       (IsSpectral.Pk (LamSq_spectral ε) B s).swap G]
   have h2d : (0 : ℝ) ≤ 2 / d := by positivity
-  calc 2 / (d : ℝ) * ∫ u, GammaR B G C ε s u ^ 2 ∂HaarTwirl.haarU
+  calc 2 / (d : ℝ) * ∫ u, GammaR B G C ε s u ^ 2 ∂Rqc.haarU
       ≤ 2 / (d : ℝ) * (4 * ε ^ 2 * (K * Pk B (LamSq ε) s (G * Gᴴ))) := by
         refine mul_le_mul_of_nonneg_left (h2.trans ?_) h2d
         exact mul_le_mul_of_nonneg_left (h4.trans h5.le) (by positivity)
@@ -421,32 +421,32 @@ theorem cvar_step_le_G (hd : 2 ≤ d) (hBB : B * Bᴴ = 1 + C) (hG : IsUnit G.de
     * Pk B (LamSq ε) s (G * Gᴴ) with hBv
   set c := Pk B Sm s (Gᴴ * G) with hc
   have hRc := continuous_RR hB hG hε1 hlo s
-  have hlc : Continuous fun u : HaarTwirl.UG d => ellR B G C s u := by
+  have hlc : Continuous fun u : Rqc.UG d => ellR B G C s u := by
     unfold ellR
     exact Complex.continuous_re.comp ((continuous_const.matrix_mul (continuous_Cu C)).matrix_trace)
   have hsplit : ∀ u, hR B G C s u = RR B G C s u + c + ellR B G C s u := fun u => by
     unfold RR; ring
-  have hhc : Continuous fun u : HaarTwirl.UG d => hR B G C s u := by
+  have hhc : Continuous fun u : Rqc.UG d => hR B G C s u := by
     simp_rw [hsplit]; exact (hRc.add continuous_const).add hlc
-  have iR := integrable_of_continuous_real _ hRc
-  have il := integrable_of_continuous_real _ hlc
-  have ih := integrable_of_continuous_real _ hhc
+  have iR := integrable_haarU_of_continuous _ hRc
+  have il := integrable_haarU_of_continuous _ hlc
+  have ih := integrable_haarU_of_continuous _ hhc
   -- cvar as a variance of `hR`
   have hcv : cvar B (Pk B Sm s) (G * Gᴴ)
-      = ∫ u, (hR B G C s u - ∫ w, hR B G C s w ∂HaarTwirl.haarU) ^ 2 ∂HaarTwirl.haarU := by
-    rw [Rqc.sq_integral_sub _ ih (integrable_of_continuous_real _ (hhc.pow 2))]
+      = ∫ u, (hR B G C s u - ∫ w, hR B G C s w ∂Rqc.haarU) ^ 2 ∂Rqc.haarU := by
+    rw [Rqc.sq_integral_sub _ ih (integrable_haarU_of_continuous _ (hhc.pow 2))]
     unfold cvar P1
     simp_rw [hR_eq_step hBB]
-  have hint : ∫ w, hR B G C s w ∂HaarTwirl.haarU
-      = (∫ w, RR B G C s w ∂HaarTwirl.haarU) + c + ∫ w, ellR B G C s w ∂HaarTwirl.haarU := by
+  have hint : ∫ w, hR B G C s w ∂Rqc.haarU
+      = (∫ w, RR B G C s w ∂Rqc.haarU) + c + ∫ w, ellR B G C s w ∂Rqc.haarU := by
     simp_rw [hsplit]
-    have i2 : Integrable (fun w => RR B G C s w + c) HaarTwirl.haarU := iR.add (integrable_const c)
+    have i2 : Integrable (fun w => RR B G C s w + c) Rqc.haarU := iR.add (integrable_const c)
     rw [integral_add i2 il, integral_add iR (integrable_const c), integral_const]
     simp
   -- the two variances
-  have hVl : ∫ u, (ellR B G C s u - ∫ w, ellR B G C s w ∂HaarTwirl.haarU) ^ 2 ∂HaarTwirl.haarU
+  have hVl : ∫ u, (ellR B G C s u - ∫ w, ellR B G C s w ∂Rqc.haarU) ^ 2 ∂Rqc.haarU
       ≤ A := by
-    rw [Rqc.sq_integral_sub _ il (integrable_of_continuous_real _ (hlc.pow 2)),
+    rw [Rqc.sq_integral_sub _ il (integrable_haarU_of_continuous _ (hlc.pow 2)),
       int_ellR_sq hd hB hG hC hC0 s]
     have hP : 0 ≤ (C * C).trace.re / ((d : ℝ) ^ 2 - 1) := by
       have h := Rqc.trace_conjTranspose_mul_self_eq C
@@ -456,25 +456,25 @@ theorem cvar_step_le_G (hd : 2 ≤ d) (hBB : B * Bᴴ = 1 + C) (hG : IsUnit G.de
         nlinarith
       rw [h, Complex.ofReal_re]; exact div_nonneg (Rqc.frobSq_nonneg _) hd1
     have := mul_le_mul_of_nonneg_left (trace_Zbar_sq_le hB hG s) hP
-    nlinarith [sq_nonneg (∫ w, ellR B G C s w ∂HaarTwirl.haarU)]
+    nlinarith [sq_nonneg (∫ w, ellR B G C s w ∂Rqc.haarU)]
   have hVR := var_RR_le hε0 hε1 hC hup hlo hd hB hG hC0 s
   have hA0 : 0 ≤ A := le_trans (integral_nonneg fun _ => sq_nonneg _) hVl
   have hB0 : 0 ≤ Bv := le_trans (integral_nonneg fun _ => sq_nonneg _) hVR
   rw [hcv]
   have key := mink (Finset.univ : Finset (Fin 2))
-    (fun i u => if i = 0 then ellR B G C s u - ∫ w, ellR B G C s w ∂HaarTwirl.haarU
-      else RR B G C s u - ∫ w, RR B G C s w ∂HaarTwirl.haarU)
+    (fun i u => if i = 0 then ellR B G C s u - ∫ w, ellR B G C s w ∂Rqc.haarU
+      else RR B G C s u - ∫ w, RR B G C s w ∂Rqc.haarU)
     (fun i => if i = 0 then Real.sqrt A else Real.sqrt Bv)
     (fun i _ => by split_ifs <;> exact Real.sqrt_nonneg _)
     (fun i _ => by
       split_ifs
-      · exact integrable_of_continuous_real _ ((hlc.sub continuous_const).pow 2)
-      · exact integrable_of_continuous_real _ ((hRc.sub continuous_const).pow 2))
+      · exact integrable_haarU_of_continuous _ ((hlc.sub continuous_const).pow 2)
+      · exact integrable_haarU_of_continuous _ ((hRc.sub continuous_const).pow 2))
     (fun i _ => by
       split_ifs
       · rw [Real.sq_sqrt hA0]; exact hVl
       · rw [Real.sq_sqrt hB0]; exact hVR)
-    (fun u => (hR B G C s u - ∫ w, hR B G C s w ∂HaarTwirl.haarU) ^ 2)
+    (fun u => (hR B G C s u - ∫ w, hR B G C s w ∂Rqc.haarU) ^ 2)
     (fun u => sq_nonneg _)
     (fun u => by
       simp only [Fin.sum_univ_two, Fin.isValue, if_true, one_ne_zero, if_false]

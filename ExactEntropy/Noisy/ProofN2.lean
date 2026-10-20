@@ -14,7 +14,7 @@ Proof of `NoisyStatement.TheoremN1start` and `NoisyStatement.TheoremN1startExpli
 * `WyFrom_bounds`: the real recursion bounds `ŷ_t ≤ (ȳ + p^t y₀) e^Γ`, `W_t ≤ e^Γ`, `Γ = ε (t ȳ + y₀/(1−p))`.
 -/
 
-open Matrix MeasureTheory HaarTwirl
+open Matrix MeasureTheory Rqc
 open scoped ComplexOrder
 
 noncomputable section
@@ -72,7 +72,7 @@ theorem integrals_start (K : ι → Matrix (Fin d) (Fin d) ℂ) (hd : 2 ≤ d) (
     ∧ ∫ V, (chain K t Y V).trace.re ^ 2 ∂(pathMeasure t) = Y.trace.re ^ 2 * (WyFrom K (yInit Y) t).1
     ∧ ∫ V, (d * (chain K t Y V * chain K t Y V).trace.re - (chain K t Y V).trace.re ^ 2) ∂(pathMeasure t)
         = Y.trace.re ^ 2 * (WyFrom K (yInit Y) t).2 := by
-  have hdC := natCast_ne_zero' hd
+  have hdC := natCast_ne_zero_of_two_le hd
   have hherm : ∀ V : Fin t → UG d, (chain K t Y V).IsHermitian := fun V => chain_isHermitian K t Y V hY
   obtain ⟨hW, hyh⟩ := WyFrom_eq K hd hL hY hτ t
   refine ⟨?_, ?_, ?_⟩

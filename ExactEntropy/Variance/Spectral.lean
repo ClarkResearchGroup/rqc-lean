@@ -1,6 +1,7 @@
 import ExactEntropy.Fluct.Process
 import ExactEntropy.Rate.ZStep
 import RqcLean.Matrix.SpecSum
+import ExactEntropy.HaarStep
 
 /-!
 # Spectral infrastructure for the variance bound
@@ -66,36 +67,36 @@ theorem IsSpectral.swap {f : Mat → ℝ} (hf : IsSpectral f) (M : Mat) :
     (charpoly_mul_comm _ _)
 
 /-- the one-step map `K u Y = Bᴴ uᴴ Y u B` (the convention of `Rate.X_cons`) -/
-theorem step_eq (B : Mat) (u : HaarTwirl.UG d) (Y : Mat) :
+theorem step_eq (B : Mat) (u : Rqc.UG d) (Y : Mat) :
     HaarTwirl.step B u Y = Bᴴ * star (u : Mat) * Y * (u : Mat) * B := by
   unfold HaarTwirl.step; rw [Matrix.star_eq_conjTranspose]; simp only [Matrix.mul_assoc]
 
 /-- Haar averaging over one step produces a spectral function (for *any* `f`: left invariance of
 Haar measure absorbs the conjugation). -/
 theorem isSpectral_P1 (f : Mat → ℝ) (B : Mat) :
-    IsSpectral (fun Y => ∫ u : HaarTwirl.UG d, f (Bᴴ * star (u : Mat) * Y * (u : Mat) * B) ∂HaarTwirl.haarU) := by
+    IsSpectral (fun Y => ∫ u : Rqc.UG d, f (Bᴴ * star (u : Mat) * Y * (u : Mat) * B) ∂Rqc.haarU) := by
   intro Q hQ X
-  let q : HaarTwirl.UG d := ⟨Q, hQ⟩
+  let q : Rqc.UG d := ⟨Q, hQ⟩
   have hq : star (q : Mat) = Qᴴ := rfl
-  have key : ∀ u : HaarTwirl.UG d,
+  have key : ∀ u : Rqc.UG d,
       Bᴴ * star (u : Mat) * (Q * X * Qᴴ) * (u : Mat) * B
-        = Bᴴ * star ((star q * u : HaarTwirl.UG d) : Mat) * X
-            * ((star q * u : HaarTwirl.UG d) : Mat) * B := by
+        = Bᴴ * star ((star q * u : Rqc.UG d) : Mat) * X
+            * ((star q * u : Rqc.UG d) : Mat) * B := by
     intro u
     simp only [Submonoid.coe_mul, Unitary.coe_star, star_mul, star_star, hq,
       ← Matrix.star_eq_conjTranspose, Matrix.mul_assoc]
   simp_rw [key]
   exact integral_mul_left_eq_self
-    (fun u : HaarTwirl.UG d => f (Bᴴ * star (u : Mat) * X * (u : Mat) * B)) (star q)
+    (fun u : Rqc.UG d => f (Bᴴ * star (u : Mat) * X * (u : Mat) * B)) (star q)
 
 theorem IsSpectral.P1 {f : Mat → ℝ} (_hf : IsSpectral f) (B : Mat) :
-    IsSpectral (fun Y => ∫ u : HaarTwirl.UG d, f (Bᴴ * star (u : Mat) * Y * (u : Mat) * B)
-      ∂HaarTwirl.haarU) :=
+    IsSpectral (fun Y => ∫ u : Rqc.UG d, f (Bᴴ * star (u : Mat) * Y * (u : Mat) * B)
+      ∂Rqc.haarU) :=
   isSpectral_P1 f B
 
 /-- `isSpectral_P1` with the one-step map written as `HaarTwirl.step` -/
 theorem isSpectral_P1_step (f : Mat → ℝ) (B : Mat) :
-    IsSpectral (fun Y => ∫ u : HaarTwirl.UG d, f (HaarTwirl.step B u Y) ∂HaarTwirl.haarU) := by
+    IsSpectral (fun Y => ∫ u : Rqc.UG d, f (HaarTwirl.step B u Y) ∂Rqc.haarU) := by
   simp_rw [step_eq]; exact isSpectral_P1 f B
 
 /-! ## The entropy of a matrix -/
@@ -150,7 +151,7 @@ theorem Sm_spectral : IsSpectral (Sm (d := d)) := by
     simp [Sm, hX, hY]
 
 /-- bridge to the process entropy used by the `Fluct`/`Rate` lemmas -/
-theorem S_eq_Sm (B : Mat) (t : ℕ) (U : Fin t → HaarTwirl.UG d) :
+theorem S_eq_Sm (B : Mat) (t : ℕ) (U : Fin t → Rqc.UG d) :
     Fluct.S B t U = Sm (Walk.X B t U) := by
   rw [Sm_of_isHermitian (Fluct.isHermitian_X B t U)]
   rfl

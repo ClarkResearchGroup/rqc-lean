@@ -13,7 +13,7 @@ For `c : Fin (k+3) → ℝ` with `Σ c = 0`, `ε ≤ 1/33`, `C̃ = HaarCubic.Ct 
   (`Δ₂x₂ = Δ₃ − Δ₂`).
 -/
 
-open MeasureTheory Matrix HaarTwirl Real
+open MeasureTheory Matrix Rqc Real
 
 noncomputable section
 

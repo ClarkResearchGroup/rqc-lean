@@ -336,11 +336,11 @@ theorem g1_exact {k : ℕ} (B : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ)
   have hAeq : A = CChannel.p c 2 / (2 * d * ((d : ℝ) + 1)) := CChannel.pm1_kappa_form (by omega) c
   have hApos : 0 < A := by rw [hAeq]; positivity
   have hc1 : Continuous (CChannel.pm1u c) := CChannel.pm1u_continuous c
-  have hE1 : ∫ U, CChannel.pm1u c U ∂HaarTwirl.haarU = 0 := HaarCubic.E_diag hc0 0
-  have hE2 : ∫ U, CChannel.pm1u c U ^ 2 ∂HaarTwirl.haarU = 2 * A := by
+  have hE1 : ∫ U, CChannel.pm1u c U ∂Rqc.haarU = 0 := HaarCubic.E_diag hc0 0
+  have hE2 : ∫ U, CChannel.pm1u c U ^ 2 ∂Rqc.haarU = 2 * A := by
     rw [HaarCubic.E_diag_sq hc0 (by omega) 0, hAeq, hdd]
     field_simp
-  have hE3 : ∫ U, CChannel.pm1u c U ^ 3 ∂HaarTwirl.haarU
+  have hE3 : ∫ U, CChannel.pm1u c U ^ 3 ∂Rqc.haarU
       = 2 * CChannel.p c 3 / ((d : ℝ) * (d + 1) * (d + 2)) :=
     HaarCubic.E_diag_cube hc0 hd 0
   set K : ℝ := CChannel.ε c ^ 2 / (12 * (1 - CChannel.ε c) ^ 3) with hK
@@ -354,30 +354,30 @@ theorem g1_exact {k : ℕ} (B : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ)
       have := abs_le.1 ((CChannel.pm1u_abs_le c U).trans hε); linarith [this.1]
     exact (((hw.mul (hw.log hwpos)).sub hc1).sub ((hc1.pow 2).div_const 2)).add
       ((hc1.pow 3).div_const 6)
-  set Bi : ℝ := ∫ U, CChannel.pm1F (CChannel.pm1u c U) ∂HaarTwirl.haarU with hB
+  set Bi : ℝ := ∫ U, CChannel.pm1F (CChannel.pm1u c U) ∂Rqc.haarU with hB
   have hB0 : 0 ≤ Bi := integral_nonneg fun U => (hFb U).1
   have hB1 : Bi ≤ K * (2 * A) := by
     rw [← hE2, ← integral_const_mul]
     exact integral_mono (CChannel.pm1_integrable_of_continuous hFc)
       (CChannel.pm1_integrable_of_continuous (continuous_const.mul (hc1.pow 2))) fun U => (hFb U).2
   have hg : Rate.g1 B = A - CChannel.p c 3 / (3 * d * (d + 1) * (d + 2)) + Bi := by
-    show ∫ U, (1 + CChannel.pm1u c U) * Real.log (1 + CChannel.pm1u c U) ∂HaarTwirl.haarU = _
+    show ∫ U, (1 + CChannel.pm1u c U) * Real.log (1 + CChannel.pm1u c U) ∂Rqc.haarU = _
     have hpt : ∀ U, (1 + CChannel.pm1u c U) * Real.log (1 + CChannel.pm1u c U)
         = CChannel.pm1u c U + (1 / 2) * CChannel.pm1u c U ^ 2 - (1 / 6) * CChannel.pm1u c U ^ 3
           + CChannel.pm1F (CChannel.pm1u c U) := by
       intro U; simp only [CChannel.pm1F]; ring
     simp_rw [hpt]
-    have i1 : Integrable (fun U => CChannel.pm1u c U) HaarTwirl.haarU :=
+    have i1 : Integrable (fun U => CChannel.pm1u c U) Rqc.haarU :=
       CChannel.pm1_integrable_of_continuous hc1
-    have i2 : Integrable (fun U => (1 / 2 : ℝ) * CChannel.pm1u c U ^ 2) HaarTwirl.haarU :=
+    have i2 : Integrable (fun U => (1 / 2 : ℝ) * CChannel.pm1u c U ^ 2) Rqc.haarU :=
       CChannel.pm1_integrable_of_continuous (continuous_const.mul (hc1.pow 2))
-    have i3 : Integrable (fun U => (1 / 6 : ℝ) * CChannel.pm1u c U ^ 3) HaarTwirl.haarU :=
+    have i3 : Integrable (fun U => (1 / 6 : ℝ) * CChannel.pm1u c U ^ 3) Rqc.haarU :=
       CChannel.pm1_integrable_of_continuous (continuous_const.mul (hc1.pow 3))
     have i4 := CChannel.pm1_integrable_of_continuous hFc
     have i12 : Integrable (fun U => CChannel.pm1u c U + (1 / 2 : ℝ) * CChannel.pm1u c U ^ 2)
-      HaarTwirl.haarU := i1.add i2
+      Rqc.haarU := i1.add i2
     have i123 : Integrable (fun U => CChannel.pm1u c U + (1 / 2 : ℝ) * CChannel.pm1u c U ^ 2
-        - (1 / 6 : ℝ) * CChannel.pm1u c U ^ 3) HaarTwirl.haarU := i12.sub i3
+        - (1 / 6 : ℝ) * CChannel.pm1u c U ^ 3) Rqc.haarU := i12.sub i3
     rw [integral_add i123 i4, integral_sub i12 i3, integral_add i1 i2,
       integral_const_mul, integral_const_mul, hE1, hE2, hE3, ← hB]
     have hd0 : (d : ℝ) ≠ 0 := by positivity

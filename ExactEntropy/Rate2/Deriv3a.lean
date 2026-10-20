@@ -11,7 +11,7 @@ import ExactEntropy.Rate2.OneStep3
   `|uw − a| ≤ e²` from the column norms). The Haar integration is in `Rate2/Deriv3b.lean`.
 -/
 
-open MeasureTheory Matrix HaarTwirl Real
+open MeasureTheory Matrix Rqc Real
 noncomputable section
 namespace Rate2
 

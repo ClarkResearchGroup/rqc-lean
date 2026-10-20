@@ -2,6 +2,7 @@ import ExactEntropy.Walk.GramSchmidt
 import RqcLean.Matrix.SpecSum
 import ExactEntropy.CChannel.CharFormula22
 import RqcLean.Probability.Integrable
+import RqcLean.Haar.Conj
 
 /-!
 # The spherical function as a pivot transform (blueprint §1, dictionary layer)
@@ -44,8 +45,8 @@ def psi (α : Fin d → ℝ) (X : Matrix (Fin d) (Fin d) ℂ) : ℝ :=
   Walk.pivotTransform (fun i => α i - staircase d i) X
 
 theorem psi_def (α : Fin d → ℝ) (X : Matrix (Fin d) (Fin d) ℂ) :
-    psi α X = ∫ V, ∏ i, Walk.pivots (HaarTwirl.cj V X) i ^ (α i - staircase d i)
-      ∂HaarTwirl.haarU := rfl
+    psi α X = ∫ V, ∏ i, Walk.pivots (Rqc.cj V X) i ^ (α i - staircase d i)
+      ∂Rqc.haarU := rfl
 
 /-! ## Basic properties -/
 
@@ -53,50 +54,40 @@ theorem psi_def (α : Fin d → ℝ) (X : Matrix (Fin d) (Fin d) ℂ) :
 theorem psi_staircase (X : Matrix (Fin d) (Fin d) ℂ) : psi (staircase d) X = 1 := by
   simp [psi_def]
 
-theorem psi_cj_cj (V W : HaarTwirl.UG d) (X : Matrix (Fin d) (Fin d) ℂ) :
-    HaarTwirl.cj V (HaarTwirl.cj W X) = HaarTwirl.cj (V * W) X := by
-  simp only [HaarTwirl.cj, UnitaryGroup.mul_apply, star_mul, Matrix.mul_assoc]
-
 /-- **Unitary invariance** `ψ_α(W X W†) = ψ_α(X)` (right invariance of Haar measure). -/
-theorem psi_conj (α : Fin d → ℝ) (W : HaarTwirl.UG d) (X : Matrix (Fin d) (Fin d) ℂ) :
-    psi α (HaarTwirl.cj W X) = psi α X := by
+theorem psi_conj (α : Fin d → ℝ) (W : Rqc.UG d) (X : Matrix (Fin d) (Fin d) ℂ) :
+    psi α (Rqc.cj W X) = psi α X := by
   rw [psi_def, psi_def]
-  simp_rw [psi_cj_cj]
+  simp_rw [Rqc.cj_cj]
   exact integral_mul_right_eq_self
-    (fun V : HaarTwirl.UG d => ∏ i, Walk.pivots (HaarTwirl.cj V X) i ^ (α i - staircase d i)) W
-
-theorem psi_cj_posDef {X : Matrix (Fin d) (Fin d) ℂ} (hX : X.PosDef) (V : HaarTwirl.UG d) :
-    (HaarTwirl.cj V X).PosDef := by
-  have h := hX.conjTranspose_mul_mul_same (B := star (V : Matrix (Fin d) (Fin d) ℂ))
-    (mulVec_injective_of_isUnit ((isUnit_iff_isUnit_det _).2 (Walk.gs_isUnit_det_star_unitary V)))
-  simpa [HaarTwirl.cj, Matrix.star_eq_conjTranspose] using h
+    (fun V : Rqc.UG d => ∏ i, Walk.pivots (Rqc.cj V X) i ^ (α i - staircase d i)) W
 
 /-! ## Continuity in `X` -/
 
 /-- the leading minors of `V X V†`, as a function of `(X, V)` -/
-def psiDelta (k : ℕ) (hk : k ≤ d) (p : Matrix (Fin d) (Fin d) ℂ × HaarTwirl.UG d) : ℝ :=
-  Walk.gsDelta k hk (HaarTwirl.cj p.2 p.1)
+def psiDelta (k : ℕ) (hk : k ≤ d) (p : Matrix (Fin d) (Fin d) ℂ × Rqc.UG d) : ℝ :=
+  Walk.gsDelta k hk (Rqc.cj p.2 p.1)
 
 /-- the integrand of `ψ` through leading minors (defined for every matrix) -/
-def psiInt (s : Fin d → ℝ) (p : Matrix (Fin d) (Fin d) ℂ × HaarTwirl.UG d) : ℝ :=
+def psiInt (s : Fin d → ℝ) (p : Matrix (Fin d) (Fin d) ℂ × Rqc.UG d) : ℝ :=
   ∏ i : Fin d, (psiDelta (i + 1) i.isLt p / psiDelta i i.isLt.le p) ^ s i
 
 theorem psi_continuous_delta (k : ℕ) (hk : k ≤ d) : Continuous (psiDelta (d := d) k hk) :=
-  Walk.gs_continuous_delta (F := fun p : Matrix (Fin d) (Fin d) ℂ × HaarTwirl.UG d =>
-    HaarTwirl.cj p.2 p.1)
-    (((HaarTwirl.continuous_coe.comp continuous_snd).matrix_mul continuous_fst).matrix_mul
-      (HaarTwirl.continuous_coe.comp continuous_snd).star) k hk
+  Walk.gs_continuous_delta (F := fun p : Matrix (Fin d) (Fin d) ℂ × Rqc.UG d =>
+    Rqc.cj p.2 p.1)
+    (((Rqc.continuous_coe.comp continuous_snd).matrix_mul continuous_fst).matrix_mul
+      (Rqc.continuous_coe.comp continuous_snd).star) k hk
 
 /-- "all leading minors positive" -/
-def psiGood (p : Matrix (Fin d) (Fin d) ℂ × HaarTwirl.UG d) : Prop :=
+def psiGood (p : Matrix (Fin d) (Fin d) ℂ × Rqc.UG d) : Prop :=
   ∀ i : Fin d, 0 < psiDelta (i + 1) i.isLt p ∧ 0 < psiDelta i i.isLt.le p
 
-theorem psiGood_of_posDef {X : Matrix (Fin d) (Fin d) ℂ} (hX : X.PosDef) (V : HaarTwirl.UG d) :
+theorem psiGood_of_posDef {X : Matrix (Fin d) (Fin d) ℂ} (hX : X.PosDef) (V : Rqc.UG d) :
     psiGood (X, V) := fun _ =>
-  ⟨(Walk.gs_det_topLeft_pos (psi_cj_posDef hX V) _ _).2,
-    (Walk.gs_det_topLeft_pos (psi_cj_posDef hX V) _ _).2⟩
+  ⟨(Walk.gs_det_topLeft_pos (Rqc.cj_posDef hX V) _ _).2,
+    (Walk.gs_det_topLeft_pos (Rqc.cj_posDef hX V) _ _).2⟩
 
-theorem psiInt_continuousAt (s : Fin d → ℝ) {p : Matrix (Fin d) (Fin d) ℂ × HaarTwirl.UG d}
+theorem psiInt_continuousAt (s : Fin d → ℝ) {p : Matrix (Fin d) (Fin d) ℂ × Rqc.UG d}
     (hp : psiGood p) : ContinuousAt (psiInt s) p := by
   unfold psiInt
   refine tendsto_finsetProd _ fun i _ => ?_
@@ -104,7 +95,7 @@ theorem psiInt_continuousAt (s : Fin d → ℝ) {p : Matrix (Fin d) (Fin d) ℂ 
     (((psi_continuous_delta _ _).continuousAt).div (psi_continuous_delta _ _).continuousAt
       (hp i).2.ne') (Or.inl (div_pos (hp i).1 (hp i).2).ne')
 
-theorem psiGood_eventually {p : Matrix (Fin d) (Fin d) ℂ × HaarTwirl.UG d} (hp : psiGood p) :
+theorem psiGood_eventually {p : Matrix (Fin d) (Fin d) ℂ × Rqc.UG d} (hp : psiGood p) :
     ∀ᶠ q in 𝓝 p, psiGood q := by
   unfold psiGood
   rw [eventually_all]
@@ -114,12 +105,12 @@ theorem psiGood_eventually {p : Matrix (Fin d) (Fin d) ℂ × HaarTwirl.UG d} (h
     ((psi_continuous_delta _ _).continuousAt.preimage_mem_nhds (Ioi_mem_nhds (hp i).2))
 
 theorem psi_eq_integral_psiInt (α : Fin d → ℝ) {X : Matrix (Fin d) (Fin d) ℂ} (hX : X.PosDef) :
-    psi α X = ∫ V, psiInt (fun i => α i - staircase d i) (X, V) ∂HaarTwirl.haarU := by
+    psi α X = ∫ V, psiInt (fun i => α i - staircase d i) (X, V) ∂Rqc.haarU := by
   rw [psi_def]
   congr 1
   funext V
   unfold psiInt psiDelta
-  exact Finset.prod_congr rfl fun i _ => by rw [Walk.pivots_eq (psi_cj_posDef hX V)]
+  exact Finset.prod_congr rfl fun i _ => by rw [Walk.pivots_eq (Rqc.cj_posDef hX V)]
 
 theorem psiInt_continuous_V (s : Fin d → ℝ) {X : Matrix (Fin d) (Fin d) ℂ}
     (hX : ∀ V, psiGood (X, V)) : Continuous fun V => psiInt s (X, V) :=
@@ -131,14 +122,14 @@ theorem psiInt_continuous_V (s : Fin d → ℝ) {X : Matrix (Fin d) (Fin d) ℂ}
 uniform bound from the tube lemma on the compact group) -/
 theorem continuousAt_integral_psiInt (s : Fin d → ℝ) {X₀ : Matrix (Fin d) (Fin d) ℂ}
     (hX₀ : X₀.PosDef) :
-    ContinuousAt (fun X => ∫ V, psiInt s (X, V) ∂HaarTwirl.haarU) X₀ := by
+    ContinuousAt (fun X => ∫ V, psiInt s (X, V) ∂Rqc.haarU) X₀ := by
   have hc0 : Continuous fun V => psiInt s (X₀, V) :=
     psiInt_continuous_V s (psiGood_of_posDef hX₀)
   obtain ⟨V₀, -, hV₀⟩ := isCompact_univ.exists_isMaxOn Set.univ_nonempty
     (continuous_abs.comp hc0).continuousOn
   set M := |psiInt s (X₀, V₀)|
   have hM : ∀ V, |psiInt s (X₀, V)| ≤ M := fun V => hV₀ (Set.mem_univ V)
-  have htube : ∀ᶠ X in 𝓝 X₀, ∀ V ∈ (Set.univ : Set (HaarTwirl.UG d)),
+  have htube : ∀ᶠ X in 𝓝 X₀, ∀ V ∈ (Set.univ : Set (Rqc.UG d)),
       psiGood (X, V) ∧ |psiInt s (X, V)| < M + 1 := by
     refine isCompact_univ.eventually_forall_of_forall_eventually fun V _ => ?_
     have hg := psiGood_of_posDef hX₀ V
@@ -189,13 +180,13 @@ theorem psi_pos (α : Fin d → ℝ) {X : Matrix (Fin d) (Fin d) ℂ} (hX : X.Po
   exact one_pos
 
 /-- `ψ_{δ+e₁}(X) = tr X / d` (blueprint `lem:psi-basic`(e)); here `πₘ` for `m = 1` is the corner entry
-`(V X V†)₁₁`, and `E_V V X V† = (tr X / d) I` (`HaarTwirl.twirl_eq`). -/
+`(V X V†)₁₁`, and `E_V V X V† = (tr X / d) I` (`Rqc.twirl_eq`). -/
 theorem psi_emLabel_one (hd : 0 < d) (X : Matrix (Fin d) (Fin d) ℂ) :
     psi (CChannel.emLabel d 1 1) X = X.trace.re / d := by
   rw [psi_def]
-  have hprod : ∀ V : HaarTwirl.UG d,
-      ∏ i, Walk.pivots (HaarTwirl.cj V X) i ^ (CChannel.emLabel d 1 1 i - staircase d i)
-        = (HaarTwirl.cj V X ⟨0, hd⟩ ⟨0, hd⟩).re := by
+  have hprod : ∀ V : Rqc.UG d,
+      ∏ i, Walk.pivots (Rqc.cj V X) i ^ (CChannel.emLabel d 1 1 i - staircase d i)
+        = (Rqc.cj V X ⟨0, hd⟩ ⟨0, hd⟩).re := by
     intro V
     rw [Finset.prod_eq_single (⟨0, hd⟩ : Fin d)]
     · simp [CChannel.emLabel_apply, Walk.pivots, CChannel.schurPivot, dotProduct]
@@ -204,15 +195,15 @@ theorem psi_emLabel_one (hd : 0 < d) (X : Matrix (Fin d) (Fin d) ℂ) :
       simp [CChannel.emLabel_apply, this]
     · simp
   simp_rw [hprod]
-  have hint := HaarTwirl.integrable_entry (fun U : HaarTwirl.UG d => HaarTwirl.cj U X)
-    (HaarTwirl.continuous_conj X) ⟨0, hd⟩ ⟨0, hd⟩
-  have h1 : ∫ V : HaarTwirl.UG d, (HaarTwirl.cj V X ⟨0, hd⟩ ⟨0, hd⟩).re ∂HaarTwirl.haarU
-      = (∫ V : HaarTwirl.UG d, HaarTwirl.cj V X ⟨0, hd⟩ ⟨0, hd⟩ ∂HaarTwirl.haarU).re :=
+  have hint := Rqc.integrable_entry (fun U : Rqc.UG d => Rqc.cj U X)
+    (Rqc.continuous_conj X) ⟨0, hd⟩ ⟨0, hd⟩
+  have h1 : ∫ V : Rqc.UG d, (Rqc.cj V X ⟨0, hd⟩ ⟨0, hd⟩).re ∂Rqc.haarU
+      = (∫ V : Rqc.UG d, Rqc.cj V X ⟨0, hd⟩ ⟨0, hd⟩ ∂Rqc.haarU).re :=
     integral_re hint
-  have h2 : ∫ V : HaarTwirl.UG d, HaarTwirl.cj V X ⟨0, hd⟩ ⟨0, hd⟩ ∂HaarTwirl.haarU
+  have h2 : ∫ V : Rqc.UG d, Rqc.cj V X ⟨0, hd⟩ ⟨0, hd⟩ ∂Rqc.haarU
       = X.trace / d := by
-    have := congrFun (congrFun (HaarTwirl.twirl_eq X hd) ⟨0, hd⟩) ⟨0, hd⟩
-    simpa [HaarTwirl.twirl] using this
+    have := congrFun (congrFun (Rqc.twirl_eq X hd) ⟨0, hd⟩) ⟨0, hd⟩
+    simpa [Rqc.twirl] using this
   rw [h1, h2]
   simp [Complex.div_natCast_re]
 

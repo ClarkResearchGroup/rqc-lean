@@ -20,7 +20,7 @@ bounds of `Deriv3a` integrated against the Haar moments); `Ψ_e = E[(1+u)π₁²
 `κℓ_•` are the Brownian values `CChannel.κ * ellA D` etc. (`κℓ_a = 5y/2`).
 -/
 
-open MeasureTheory Matrix HaarTwirl Real
+open MeasureTheory Matrix Rqc Real
 open Spherical (staircase shift)
 
 noncomputable section

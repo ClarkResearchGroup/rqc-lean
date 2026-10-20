@@ -19,7 +19,7 @@ Consequence: `var_le_of_upperGrad`: `Var g ≤ (2/d) ∫ Γ²` for `2 ≤ d`.
 -/
 
 open MeasureTheory Matrix Set Filter Topology
-open HaarTwirl
+open Rqc
 
 noncomputable section
 

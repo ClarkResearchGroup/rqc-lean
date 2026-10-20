@@ -1,4 +1,5 @@
 import ExactEntropy.Noisy.ProofP
+import ExactEntropy.HaarStep
 
 /-!
 # Theorem P for a single Kraus operator recovers `HaarTwirl.Ex_trace_sq`
@@ -8,7 +9,7 @@ For `ι = Unit`, `K = fun _ => B`: `Ek K = HaarTwirl.Ex B` (`Ek_unit`), the tran
 form of `HaarTwirl.Ex_trace_sq` (`Ex_trace_sq_of_P`, proved here from `Ek_moments` alone).
 -/
 
-open Matrix MeasureTheory HaarTwirl
+open Matrix MeasureTheory Rqc HaarTwirl
 
 noncomputable section
 
@@ -61,8 +62,8 @@ theorem Ex_trace_sq_of_P (B : Matrix (Fin d) (Fin d) ℂ) (hd : 2 ≤ d) :
   intro t X
   set K : Unit → Matrix (Fin d) (Fin d) ℂ := fun _ => B
   set A := B * star B with hA
-  have hd0 := natCast_ne_zero' hd
-  have hd1 := sq_sub_one_ne_zero hd
+  have hd0 := natCast_ne_zero_of_two_le hd
+  have hd1 := natCast_sq_sub_one_ne_zero hd
   have hdp : (d : ℂ) + 1 ≠ 0 := by
     intro h; have : ((d : ℝ) + 1 : ℝ) = 0 := by exact_mod_cast h
     have : (0 : ℝ) ≤ d := Nat.cast_nonneg _

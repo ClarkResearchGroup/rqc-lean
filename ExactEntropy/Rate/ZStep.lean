@@ -6,6 +6,8 @@ import ExactEntropy.Rate.Sphere4
 import RqcLean.Matrix.SpecSum
 import RqcLean.Matrix.Basic
 import RqcLean.Probability.Integrable
+import RqcLean.Probability.Path
+import ExactEntropy.HaarStep
 
 /-!
 # Rate note §7: one step of `Z` (`lem:Zstep`)
@@ -24,14 +26,14 @@ The step matrix appearing here is `BB† − 1` (spectrum `Setting.stepC Bᴴ`),
 (`Setting.stepC B`); the two have the same power sums (`p_stepC_conjTranspose`, trace cyclicity).
 
 * `xi_mean`: `E_u ξ = 0`;
-* `xi_sq`: `Z² E_u ξ² = (κ/d²) μ₂`, `μ₂ = m̂₂ − Z²` (`HaarTwirl.integral_trace_conj_sq`);
+* `xi_sq`: `Z² E_u ξ² = (κ/d²) μ₂`, `μ₂ = m̂₂ − Z²` (`Rqc.integral_trace_conj_sq`);
 * `xi_four`: `Z⁴ E_u ξ⁴ ≤ c_b h₄ μ₂²/d²` (diagonalise `M` and `BB† − 1`, Haar invariance on both sides,
   `Rate.diag4` with `K = λ − λ̄`, `Rate.m4diag_eq`, `p_stepC_conjTranspose`);
 * process forms `Z_zero`, `Z_cons`, `mu2`, `mu2_nonneg`, `mu2_le_m2`.
 Not formalised (not used): the note's `|ξ_s| ≤ ε`.
 -/
 
-open MeasureTheory Matrix HaarTwirl
+open MeasureTheory Matrix Rqc
 open scoped ComplexOrder
 
 noncomputable section
@@ -91,26 +93,13 @@ theorem Z_cons (hd : 0 < d) (hB : IsUnit B.det) (t : ℕ) (u : UG d) (V : Fin t 
   ring
 
 omit B in
-/-- Fubini on the path measure, peeling the coordinate `0` (`MeasurableEquiv.piFinSuccAbove`,
-`measurePreserving_piFinSuccAbove`, `integral_prod_symm`; template: `Walk.mult`) -/
+/-- Fubini on the path measure, peeling the coordinate `0`: `Rqc.integral_pi_cons`
+(`RqcLean/Probability/Path.lean`) for `Walk.P`. -/
 theorem integral_cons (t : ℕ) (f : (Fin (t + 1) → UG d) → ℝ) (hf : Continuous f) :
     ∫ U, f U ∂Walk.P (t + 1) = ∫ V, ∫ u, f (Fin.cons u V) ∂haarU ∂Walk.P t := by
-  let e := MeasurableEquiv.piFinSuccAbove (fun _ : Fin (t + 1) => UG d) 0
-  have hmp : MeasurePreserving e (Walk.P (t + 1)) (haarU.prod (Walk.P t)) :=
-    measurePreserving_piFinSuccAbove (fun _ => haarU) 0
-  let F : UG d × (Fin t → UG d) → ℝ := fun p => f (Fin.cons p.1 p.2)
-  have hF : ∀ U, f U = F (e U) := by
-    intro U
-    have hU : U = e.symm (e U) := (e.symm_apply_apply U).symm
-    conv_lhs => rw [hU]
-    rw [MeasurableEquiv.piFinSuccAbove_symm_apply]
-    simp only [F, Fin.insertNthEquiv, Equiv.coe_fn_mk]
-    rw [Fin.insertNth_zero']
-  have hFc : Continuous F := hf.comp (Continuous.finCons continuous_fst continuous_snd)
-  calc ∫ U, f U ∂Walk.P (t + 1) = ∫ U, F (e U) ∂Walk.P (t + 1) := by simp_rw [hF]
-    _ = ∫ p, F p ∂(haarU.prod (Walk.P t)) := hmp.integral_comp e.measurableEmbedding F
-    _ = ∫ V, ∫ u, F (u, V) ∂haarU ∂Walk.P t :=
-        integral_prod_symm F (Rqc.integrable_of_continuous _ hFc)
+  unfold Walk.P
+  exact integral_pi_cons haarU t
+    (hf.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _))
 
 /-! ## One-step moments of `ξ` for a frozen matrix -/
 
@@ -185,7 +174,7 @@ theorem p_stepC_conjTranspose (j : ℕ) :
       exact sub_eq_zero.mp h
   exact (congrArg Complex.re (main j)).symm
 
-/-- `E_u ξ(u, M) = 0` (`HaarTwirl.integral_trace_conj`, `tr(BB†) = tr(B†B) = d`) -/
+/-- `E_u ξ(u, M) = 0` (`Rqc.integral_trace_conj`, `tr(BB†) = tr(B†B) = d`) -/
 theorem xi_mean (hd : 0 < d) (htr : (Setting.stepMat B).trace.re = d)
     (M : Matrix (Fin d) (Fin d) ℂ) :
     ∫ u, xi B u M ∂haarU = 0 := by
@@ -201,15 +190,15 @@ theorem xi_mean (hd : 0 < d) (htr : (Setting.stepMat B).trace.re = d)
   set F : UG d → ℂ := fun u => ((B * Bᴴ - 1) *
       (star (u : Matrix (Fin d) (Fin d) ℂ) * M * (u : Matrix (Fin d) (Fin d) ℂ))).trace with hF
   have hcont : Continuous F :=
-    (continuous_const.matrix_mul (HaarTwirl.continuous_V M)).matrix_trace
-  have hint : Integrable F haarU := HaarTwirl.integrable_of_continuous _ hcont
+    (continuous_const.matrix_mul (Rqc.continuous_V M)).matrix_trace
+  have hint : Integrable F haarU := Rqc.integrable_haarU_of_continuous _ hcont
   have hre : ∫ u, (F u).re ∂haarU = (∫ u, F u ∂haarU).re := integral_re hint
   have hFeq : ∫ u, F u ∂haarU = (B * Bᴴ - 1).trace * M.trace / d :=
-    HaarTwirl.integral_trace_conj (B * Bᴴ - 1) M hd
+    Rqc.integral_trace_conj (B * Bᴴ - 1) M hd
   rw [hre, hFeq, htrace0]
   simp
 
-/-- `Z² E_u ξ² = (κ/d²) μ₂` with `Z = tr M/d`, `μ₂ = tr M²/d − Z²` (`HaarTwirl.integral_trace_conj_sq`
+/-- `Z² E_u ξ² = (κ/d²) μ₂` with `Z = tr M/d`, `μ₂ = tr M²/d − Z²` (`Rqc.integral_trace_conj_sq`
 with `A = BB† − 1`: `tr A = 0`, `tr A² = p₂`) -/
 theorem xi_sq (hd : 2 ≤ d) (htr : (Setting.stepMat B).trace.re = d)
     {M : Matrix (Fin d) (Fin d) ℂ} (hM : M.IsHermitian) (hM0 : 0 < M.trace.re) :
@@ -253,13 +242,13 @@ theorem xi_sq (hd : 2 ≤ d) (htr : (Setting.stepMat B).trace.re = d)
     Rqc.trace_mul_eq_ofReal hAHerm (hconjHerm u)
   have hxival : ∀ u, xi B u M = (F u).re / M.trace.re := fun _ => rfl
   have hFcont : Continuous F :=
-    (continuous_const.matrix_mul (HaarTwirl.continuous_V M)).matrix_trace
+    (continuous_const.matrix_mul (Rqc.continuous_V M)).matrix_trace
   have hFintsq : Integrable (fun u => F u ^ 2) haarU :=
-    HaarTwirl.integrable_of_continuous _ (hFcont.pow 2)
+    Rqc.integrable_haarU_of_continuous _ (hFcont.pow 2)
   have hFsqeq : ∫ u, F u ^ 2 ∂haarU
       = ((d * A.trace ^ 2 - (A * A).trace) / (d * (d ^ 2 - 1))) * M.trace ^ 2
         + ((d * (A * A).trace - A.trace ^ 2) / (d * (d ^ 2 - 1))) * (M * M).trace :=
-    HaarTwirl.integral_trace_conj_sq A M hd
+    Rqc.integral_trace_conj_sq A M hd
   have hreeq : ∀ u, (F u ^ 2).re = (F u).re ^ 2 := by
     intro u
     conv_lhs => rw [hFreal u]
@@ -370,13 +359,13 @@ theorem xi_four (hd : 4 ≤ d) (htr : (Setting.stepMat B).trace.re = d)
   -- diagonalise `M` (unitary `Q`) and `B B† − 1` (unitary `P`)
   set Q := hM.eigenvectorUnitary with hQdef
   set P := hAHerm.eigenvectorUnitary with hPdef
-  have hMspec : M = HaarTwirl.cj Q (HaarCubic.Dm hM.eigenvalues) := by
+  have hMspec : M = Rqc.cj Q (HaarCubic.Dm hM.eigenvalues) := by
     rw [hQdef]
     have h := hM.spectral_theorem
     rw [Unitary.conjStarAlgAut_apply] at h
     exact h
   have hAspec : (B * Bᴴ - 1 : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ)
-      = HaarTwirl.cj P (HaarCubic.Dm hAHerm.eigenvalues) := by
+      = Rqc.cj P (HaarCubic.Dm hAHerm.eigenvalues) := by
     rw [hPdef]
     have h := hAHerm.spectral_theorem
     rw [Unitary.conjStarAlgAut_apply] at h
@@ -390,19 +379,19 @@ theorem xi_four (hd : 4 ≤ d) (htr : (Setting.stepMat B).trace.re = d)
     intro u
     conv_lhs => rw [hAspec, hMspec]
     have hchunk :
-        HaarTwirl.cj P (HaarCubic.Dm hAHerm.eigenvalues)
+        Rqc.cj P (HaarCubic.Dm hAHerm.eigenvalues)
             * (star (u : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ)
-                * HaarTwirl.cj Q (HaarCubic.Dm hM.eigenvalues)
+                * Rqc.cj Q (HaarCubic.Dm hM.eigenvalues)
                 * (u : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ))
-          = (HaarTwirl.cj P (HaarCubic.Dm hAHerm.eigenvalues)
+          = (Rqc.cj P (HaarCubic.Dm hAHerm.eigenvalues)
                 * star (u : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ)
                 * (Q : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ) * HaarCubic.Dm hM.eigenvalues)
               * (star (Q : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ)
                   * (u : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ)) := by
-      simp only [HaarTwirl.cj]; noncomm_ring
+      simp only [Rqc.cj]; noncomm_ring
     rw [hchunk, Matrix.trace_mul_comm]
     congr 1
-    simp only [HaarCubic.Ct, HaarTwirl.cj, Submonoid.coe_mul, star_mul, Unitary.coe_star,
+    simp only [HaarCubic.Ct, Rqc.cj, Submonoid.coe_mul, star_mul, Unitary.coe_star,
       star_star, mul_assoc]
   -- pointwise: `ξ(u,M)·tr M = Σⱼ Kⱼ (Ct c v)_jj` with `v = Q† u P`, `c = spec(BB†−1)`
   have hxi_eq : ∀ u : UG (k + 1), xi B u M * M.trace.re

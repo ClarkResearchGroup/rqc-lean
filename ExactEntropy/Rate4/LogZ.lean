@@ -21,7 +21,7 @@ so `log Z_t = drift_t + mart_t` (`logZ_eq`), `|drift_t| ≤ c₀ t κ/d` (`abs_d
   (`notes/rate4_formal_checks/constants.py`). **Deviation**: a constant in place of `L(τ)⁴` (`L ≤ 0.595`).
 -/
 
-open MeasureTheory Matrix HaarTwirl
+open MeasureTheory Matrix Rqc
 
 noncomputable section
 

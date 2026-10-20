@@ -1,6 +1,6 @@
 import ExactEntropy.PoincareProof.Log
 import ExactEntropy.PoincareProof.Path
-import ExactEntropy.PoincareProof.TwirlReal
+import RqcLean.Haar.Twirl2
 import ExactEntropy.PoincareProof.Kernel
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
@@ -12,7 +12,7 @@ the path `θ ↦ U exp(iθ QHQ†)` runs from `U` to `U Q W Q†`.
 -/
 
 open MeasureTheory Matrix Set Filter Topology
-open HaarTwirl
+open Rqc
 open scoped ComplexOrder
 
 namespace PoincareProof

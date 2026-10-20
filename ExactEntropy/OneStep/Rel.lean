@@ -84,8 +84,8 @@ section m1
 variable {k : ℕ} (B : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ)
 
 /-- `(U diag(y_A) U†)₀₀ = 1 + u`, `u = (U diag(c) U†)₀₀` -/
-theorem entry_eq_one_add_u (U : HaarTwirl.UG (k + 1)) :
-    (HaarTwirl.cj U (diagonal fun i => (Setting.stepEig B i : ℂ)) ⟨0, Nat.succ_pos k⟩
+theorem entry_eq_one_add_u (U : Rqc.UG (k + 1)) :
+    (Rqc.cj U (diagonal fun i => (Setting.stepEig B i : ℂ)) ⟨0, Nat.succ_pos k⟩
         ⟨0, Nat.succ_pos k⟩).re = 1 + CChannel.pm1u (Setting.stepC B) U := by
   have hdiag : (diagonal fun i => (Setting.stepEig B i : ℂ))
       = diagonal fun i => ((1 + Setting.stepC B i : ℝ) : ℂ) := by
@@ -98,7 +98,7 @@ theorem entry_eq_one_add_u (U : HaarTwirl.UG (k + 1)) :
 theorem g1_hasDerivAt (hB : IsUnit B.det) :
     HasDerivAt (fun n => Spectral.psi (shift (staircase (k + 1)) n 0) (Setting.stepMat B))
       (∫ U, (1 + CChannel.pm1u (Setting.stepC B) U)
-          * Real.log (1 + CChannel.pm1u (Setting.stepC B) U) ∂HaarTwirl.haarU) 1 := by
+          * Real.log (1 + CChannel.pm1u (Setting.stepC B) U) ∂Rqc.haarU) 1 := by
   have h := Walk.hasDerivAt_psi_first (Nat.succ_pos k)
     (Spectral.diagonal_posDef (Setting.stepEig_pos B hB))
   have e : (fun n => Spectral.psi (shift (staircase (k + 1)) n 0) (Setting.stepMat B))

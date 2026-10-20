@@ -25,7 +25,7 @@ Statements are in the Haar/pivot form of the `CChannel` files; bridges connect t
   `Δ_IV` and in the mean channel of Theorem A (the existing `ρ₁P_term` has `τε/d²` instead of `τq/(3d²)`).
 -/
 
-open MeasureTheory Matrix HaarTwirl
+open MeasureTheory Matrix Rqc
 open Spherical (staircase shift)
 
 noncomputable section

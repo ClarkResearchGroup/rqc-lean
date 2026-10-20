@@ -10,7 +10,7 @@ import Mathlib.Analysis.Normed.Algebra.MatrixExponential
 import Mathlib.Analysis.Matrix.Spectrum
 import Mathlib.LinearAlgebra.UnitaryGroup
 import Mathlib.Analysis.Real.Pi.Bounds
-import ExactEntropy.HaarTwirl
+import RqcLean.Haar.Basic
 
 open Real MeasureTheory Matrix
 
@@ -181,7 +181,7 @@ theorem Bd_le (hd : 2 ≤ d) : Bd d / (2 * ((d : ℝ) ^ 2 - 1)) ≤ 2 / d := by
     have hdd : (9 : ℝ) ≤ (d : ℝ) ^ 2 := by nlinarith
     nlinarith [mul_nonneg (sub_nonneg.2 hq.le) (sub_nonneg.2 hdd)]
 
-theorem exists_short_log (W : HaarTwirl.UG d) (hd : 2 ≤ d) :
+theorem exists_short_log (W : Rqc.UG d) (hd : 2 ≤ d) :
     ∃ H : Matrix (Fin d) (Fin d) ℂ, H.IsHermitian ∧
       NormedSpace.exp (Complex.I • H) = (W : Matrix (Fin d) (Fin d) ℂ) ∧
       ((H * H).trace.re - (H.trace.re) ^ 2 / d) ≤ Bd d := by

@@ -207,9 +207,9 @@ end Data
 section Pointwise
 variable {k : ℕ}
 
-theorem cj_diag_zero_zero (V : HaarTwirl.UG (k + 1)) (y : Fin (k + 1) → ℝ) :
-    (HaarTwirl.cj V (diagonal fun i => (y i : ℂ)) 0 0).re = ∑ i, rowNormSq V i * y i := by
-  have h : HaarTwirl.cj V (diagonal fun i => (y i : ℂ)) 0 0
+theorem cj_diag_zero_zero (V : Rqc.UG (k + 1)) (y : Fin (k + 1) → ℝ) :
+    (Rqc.cj V (diagonal fun i => (y i : ℂ)) 0 0).re = ∑ i, rowNormSq V i * y i := by
+  have h : Rqc.cj V (diagonal fun i => (y i : ℂ)) 0 0
       = ((∑ i, rowNormSq V i * y i : ℝ) : ℂ) := by
     show ((V : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ) * diagonal (fun i => (y i : ℂ)) * star V) 0 0 = _
     rw [Matrix.mul_apply]
@@ -257,8 +257,8 @@ theorem inv_unitary_diag {k : ℕ} {U : Matrix (Fin k) (Fin k) ℂ} (hU : U ∈ 
         Unitary.mul_star_self_of_mem hU]
 
 /-- the inverse of `V diag(y) V†` -/
-theorem inv_cj_diag (V : HaarTwirl.UG (k + 1)) {y : Fin (k + 1) → ℝ} (hy : ∀ i, 0 < y i) :
-    (HaarTwirl.cj V (diagonal fun i => (y i : ℂ)))⁻¹
+theorem inv_cj_diag (V : Rqc.UG (k + 1)) {y : Fin (k + 1) → ℝ} (hy : ∀ i, 0 < y i) :
+    (Rqc.cj V (diagonal fun i => (y i : ℂ)))⁻¹
       = (V : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ) * diagonal (fun i => (((y i)⁻¹ : ℝ) : ℂ))
           * star (V : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ) :=
   inv_unitary_diag V.2 fun i => (hy i).ne'
@@ -267,17 +267,17 @@ theorem inv_cj_diag (V : HaarTwirl.UG (k + 1)) {y : Fin (k + 1) → ℝ} (hy : �
 `h(ν)` (induction hypothesis used for the inner `ψ`). -/
 theorem integrand_eq (IH : Spectral.HarishChandra k) {y : Fin (k + 1) → ℝ} (hy : ∀ i, 0 < y i)
     (hmono : StrictMono y) {α : Fin (k + 1) → ℝ} (hα : Function.Injective α)
-    (V : HaarTwirl.UG (k + 1)) {ν : Fin k → ℝ} (hν : ν ∈ box (fun i => (y i)⁻¹))
+    (V : Rqc.UG (k + 1)) {ν : Fin k → ℝ} (hν : ν ∈ box (fun i => (y i)⁻¹))
     (hw : rowNormSq V = phiW (fun i => (y i)⁻¹) ν) :
-    Walk.pivots (HaarTwirl.cj V (diagonal fun i => (y i : ℂ))) 0 ^ (α 0 - staircase (k + 1) 0)
-        * Spectral.psi (fun j => α j.succ) (schurC (HaarTwirl.cj V (diagonal fun i => (y i : ℂ))))
+    Walk.pivots (Rqc.cj V (diagonal fun i => (y i : ℂ))) 0 ^ (α 0 - staircase (k + 1) 0)
+        * Spectral.psi (fun j => α j.succ) (schurC (Rqc.cj V (diagonal fun i => (y i : ℂ))))
       = hfun (fun i => (y i)⁻¹) α ν := by
   set z : Fin (k + 1) → ℝ := fun i => (y i)⁻¹ with hzdef
   have hz : StrictAnti z := fun a b hab => inv_strictAntiOn (hy a) (hy b) (hmono hab)
   have hzpos : ∀ i, 0 < z i := fun i => inv_pos.2 (hy i)
   have hνpos : ∀ j, 0 < ν j := fun j => (hzpos _).trans (mem_box.1 hν j).1
-  set M := HaarTwirl.cj V (diagonal fun i => (y i : ℂ)) with hMdef
-  have hM : M.PosDef := Spectral.psi_cj_posDef (Spectral.diagonal_posDef hy) V
+  set M := Rqc.cj V (diagonal fun i => (y i : ℂ)) with hMdef
+  have hM : M.PosDef := Rqc.cj_posDef (Spectral.diagonal_posDef hy) V
   -- the first pivot
   have hpiv : Walk.pivots M 0 = (∏ j, ν j) / ∏ i, z i := by
     rw [pivots_zero, hMdef, cj_diag_zero_zero, hw, ← sum_phiW_div hz.injective
@@ -290,7 +290,7 @@ theorem integrand_eq (IH : Spectral.HarishChandra k) {y : Fin (k + 1) → ℝ} (
   obtain ⟨U, hU, hUeq⟩ := exists_unitary_compression hz hν (V : Matrix _ _ ℂ) V.2 hw'
   have hinv : (schurC M)⁻¹ = U * diagonal (fun j => (ν j : ℂ)) * star U := by
     rw [schurC_inv hM, hMdef, inv_cj_diag V hy, ← hUeq]
-  have hS : schurC M = HaarTwirl.cj ⟨U, hU⟩ (diagonal fun j => (((ν j)⁻¹ : ℝ) : ℂ)) := by
+  have hS : schurC M = Rqc.cj ⟨U, hU⟩ (diagonal fun j => (((ν j)⁻¹ : ℝ) : ℂ)) := by
     rw [← Matrix.nonsing_inv_nonsing_inv (schurC M)
       ((isUnit_iff_isUnit_det _).1 (posDef_schurC hM).isUnit), hinv,
       inv_unitary_diag hU fun j => (hνpos j).ne']
@@ -379,12 +379,12 @@ theorem psi_diag_eq (IH : Spectral.HarishChandra k) {y : Fin (k + 1) → ℝ} (h
   have hz : StrictAnti z := fun a b hab => inv_strictAntiOn (hy a) (hy b) (hmono hab)
   have hzpos : ∀ i, 0 < z i := fun i => inv_pos.2 (hy i)
   have hX := Spectral.diagonal_posDef hy
-  set F : HaarTwirl.UG (k + 1) → ℝ := fun V =>
-    Walk.pivots (HaarTwirl.cj V (diagonal fun i => (y i : ℂ))) 0 ^ (α 0 - staircase (k + 1) 0)
-      * Spectral.psi (fun j => α j.succ) (schurC (HaarTwirl.cj V (diagonal fun i => (y i : ℂ))))
+  set F : Rqc.UG (k + 1) → ℝ := fun V =>
+    Walk.pivots (Rqc.cj V (diagonal fun i => (y i : ℂ))) 0 ^ (α 0 - staircase (k + 1) 0)
+      * Spectral.psi (fun j => α j.succ) (schurC (Rqc.cj V (diagonal fun i => (y i : ℂ))))
     with hFdef
   rw [psi_peel α hX]
-  change ∫ V, F V ∂HaarTwirl.haarU = _
+  change ∫ V, F V ∂Rqc.haarU = _
   -- the measurable embedding of the box
   set e : box z → (Fin (k + 1) → ℝ) := (box z).domRestrict (phiW z) with hedef
   have hE : MeasurableEmbedding e :=
@@ -405,11 +405,11 @@ theorem psi_diag_eq (IH : Spectral.HarishChandra k) {y : Fin (k + 1) → ℝ} (h
     · exact ENNReal.zero_lt_top
   -- almost every row lies in the image of the box
   have hrange : MeasurableSet (Set.range e)ᶜ := hE.measurableSet_range.compl
-  have hae : ∀ᵐ V ∂HaarTwirl.haarU, rowNormSq V ∈ Set.range e := by
+  have hae : ∀ᵐ V ∂Rqc.haarU, rowNormSq V ∈ Set.range e := by
     rw [ae_iff]
-    have h1 : HaarTwirl.haarU {V : HaarTwirl.UG (k + 1) | ¬rowNormSq V ∈ Set.range e}
-        = ∫⁻ V, (Set.range e)ᶜ.indicator 1 (rowNormSq V) ∂HaarTwirl.haarU := by
-      show HaarTwirl.haarU (rowNormSq ⁻¹' (Set.range e)ᶜ) = _
+    have h1 : Rqc.haarU {V : Rqc.UG (k + 1) | ¬rowNormSq V ∈ Set.range e}
+        = ∫⁻ V, (Set.range e)ᶜ.indicator 1 (rowNormSq V) ∂Rqc.haarU := by
+      show Rqc.haarU (rowNormSq ⁻¹' (Set.range e)ᶜ) = _
       rw [← lintegral_indicator_one (measurable_rowNormSq hrange)]
       rfl
     rw [h1, lintegral_rowNormSq_haar_box hz _ (measurable_one.indicator hrange)]
@@ -420,7 +420,7 @@ theorem psi_diag_eq (IH : Spectral.HarishChandra k) {y : Fin (k + 1) → ℝ} (h
         zero_mul]
     rw [h2, lintegral_zero, mul_zero]
   -- `F` is `G ∘ rowNormSq` almost everywhere
-  have hFae : F =ᵐ[HaarTwirl.haarU] fun V => (G (rowNormSq V)).toReal := by
+  have hFae : F =ᵐ[Rqc.haarU] fun V => (G (rowNormSq V)).toReal := by
     filter_upwards [hae] with V hV
     obtain ⟨⟨ν, hν⟩, hνe⟩ := hV
     have hνe' : rowNormSq V = phiW z ν := hνe.symm
@@ -489,12 +489,12 @@ theorem hc_strictMono {k : ℕ} (IH : Spectral.HarishChandra k) {y : Fin (k + 1)
   field_simp
 
 theorem cj_permU_diagonal {d : ℕ} (σ : Equiv.Perm (Fin d)) (y : Fin d → ℝ) :
-    HaarTwirl.cj (HaarTwirl.permU σ) (diagonal fun i => (y i : ℂ))
+    Rqc.cj (Rqc.permU σ) (diagonal fun i => (y i : ℂ))
       = diagonal fun i => ((y ∘ σ) i : ℂ) := by
   ext i j
-  have h : HaarTwirl.cj (HaarTwirl.permU σ) (diagonal fun i => (y i : ℂ)) i j
+  have h : Rqc.cj (Rqc.permU σ) (diagonal fun i => (y i : ℂ)) i j
       = (diagonal fun i => (y i : ℂ)) (σ i) (σ j) := by
-    simp only [HaarTwirl.cj, HaarTwirl.permU, Matrix.star_eq_conjTranspose,
+    simp only [Rqc.cj, Rqc.permU, Matrix.star_eq_conjTranspose,
       Matrix.conjTranspose_permMatrix]
     simp only [Equiv.Perm.permMatrix, PEquiv.mul_toMatrix_toPEquiv, PEquiv.toMatrix_toPEquiv_mul,
       Matrix.submatrix_apply, id, Equiv.Perm.inv_def, Equiv.symm_symm]

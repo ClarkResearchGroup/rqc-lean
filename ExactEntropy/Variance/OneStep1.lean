@@ -2,6 +2,7 @@ import ExactEntropy.Variance.Spectral
 import ExactEntropy.Variance.AffSq
 import ExactEntropy.Variance.Telescope
 import RqcLean.Matrix.Frobenius
+import ExactEntropy.HaarStep
 
 /-!
 # One-step Loewner comparison and the Lipschitz bound (Tier 1, step 3)
@@ -262,7 +263,7 @@ theorem step_loewner {C u v : Mat} {ε : ℝ} (hε0 : 0 ≤ ε) (hε1 : ε < 1) 
 /-! ## The swap trick -/
 
 /-- `F (step B u Y) = F (Gᴴ (u A uᴴ) G)` for spectral `F`, `Y = G Gᴴ`, `A = B Bᴴ`. -/
-theorem step_swap {F : Mat → ℝ} (hF : IsSpectral F) (B G : Mat) (u : HaarTwirl.UG d) :
+theorem step_swap {F : Mat → ℝ} (hF : IsSpectral F) (B G : Mat) (u : Rqc.UG d) :
     F (HaarTwirl.step B u (G * Gᴴ)) = F (Gᴴ * ((u : Mat) * (B * Bᴴ) * (u : Mat)ᴴ) * G) := by
   have h := hF.swap (Bᴴ * star (u : Mat) * G)
   have e1 : HaarTwirl.step B u (G * Gᴴ) = (Bᴴ * star (u : Mat) * G) * (Bᴴ * star (u : Mat) * G)ᴴ := by
@@ -343,7 +344,7 @@ theorem g_lipschitz {F : Mat → ℝ} (hF : IsSpectral F) {M : ℝ} (hM : 0 ≤ 
       (Y - a • X).PosSemidef → (b • X - Y).PosSemidef → |F X - F Y| ≤ (b / a - a / b) * M)
     {B C : Mat} {ε : ℝ} (hε0 : 0 ≤ ε) (hε3 : 3 * ε < 1) (hC : Cᴴ = C) (hBB : B * Bᴴ = 1 + C)
     (hup : (ε • (1 : Mat) - C).PosSemidef) (hlo : (ε • (1 : Mat) + C).PosSemidef)
-    {Y : Mat} (hY : Y.PosDef) (u v : HaarTwirl.UG d) :
+    {Y : Mat} (hY : Y.PosDef) (u v : Rqc.UG d) :
     |F (HaarTwirl.step B u Y) - F (HaarTwirl.step B v Y)| ≤
       8 * ε * M / ((1 - ε) * (1 - (2 * ε / (1 - ε)) ^ 2)) * hs ((u : Mat) - (v : Mat)) := by
   have hε1 : ε < 1 := by linarith
@@ -395,19 +396,19 @@ theorem g_lipschitz {F : Mat → ℝ} (hF : IsSpectral F) {M : ℝ} (hM : 0 ≤ 
 /-! ## Phase invariance and continuity -/
 
 /-- **`g_phase`**: `step B (z u) Y = step B u Y` for `|z| = 1`, hence `g (z u) = g u`. -/
-theorem step_phase (B Y : Mat) {z : ℂ} (hz : star z * z = 1) (u w : HaarTwirl.UG d)
+theorem step_phase (B Y : Mat) {z : ℂ} (hz : star z * z = 1) (u w : Rqc.UG d)
     (hw : (w : Mat) = z • (u : Mat)) : HaarTwirl.step B w Y = HaarTwirl.step B u Y := by
   rw [step_eq, step_eq, hw, star_smul]
   simp only [Matrix.smul_mul, Matrix.mul_smul, smul_smul, mul_comm z, hz, one_smul]
 
-theorem g_phase (F : Mat → ℝ) (B Y : Mat) {z : ℂ} (hz : star z * z = 1) (u w : HaarTwirl.UG d)
+theorem g_phase (F : Mat → ℝ) (B Y : Mat) {z : ℂ} (hz : star z * z = 1) (u w : Rqc.UG d)
     (hw : (w : Mat) = z • (u : Mat)) : F (HaarTwirl.step B w Y) = F (HaarTwirl.step B u Y) := by
   rw [step_phase B Y hz u w hw]
 
 theorem g_continuous {F : Mat → ℝ} (hF : Continuous F) (B Y : Mat) :
-    Continuous fun u : HaarTwirl.UG d => F (HaarTwirl.step B u Y) := by
-  have hu : Continuous fun u : HaarTwirl.UG d => (u : Mat) := HaarTwirl.continuous_coe
-  have h2 : Continuous fun u : HaarTwirl.UG d => HaarTwirl.step B u Y := by
+    Continuous fun u : Rqc.UG d => F (HaarTwirl.step B u Y) := by
+  have hu : Continuous fun u : Rqc.UG d => (u : Mat) := Rqc.continuous_coe
+  have h2 : Continuous fun u : Rqc.UG d => HaarTwirl.step B u Y := by
     simp only [step_eq]
     exact (((continuous_const.matrix_mul hu.star).matrix_mul continuous_const).matrix_mul
       hu).matrix_mul continuous_const

@@ -14,7 +14,7 @@ Helper file for `Rate2/OneStep3.lean` (`bulk2`, `bulk11`). Everything is stated 
 * `bulk11_core`: `|E[((1+u)(1+w) − |C̃₀₁|²)π] − Eπ + κ(d+3)/d²| ≤ 2|g₃| + |k₁₁₁| + |l₃| + 3ε'ωk`.
 -/
 
-open MeasureTheory Matrix HaarTwirl Real
+open MeasureTheory Matrix Rqc Real
 
 noncomputable section
 

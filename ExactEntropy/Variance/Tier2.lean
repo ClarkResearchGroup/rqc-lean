@@ -153,7 +153,7 @@ theorem dint_Gm_le (B : Mat) (hd : 2 ≤ d) (hB : IsUnit B.det)
       = (1065 / 1000 : ℝ) * a + (2148 / 1000 : ℝ) * 8 / a * (∫ V, m3 B t V ∂Walk.P t)
       + 8 * Real.log a ^ 2 * (∫ V, Walk.m2 B t V ∂Walk.P t)
       + 4 * d * Pointwise.Gbar d * ∫ V, (Walk.Z B t V - 1) ^ 2 ∂Walk.P t := by
-    have i1 : Integrable (fun _ : Fin t → HaarTwirl.UG d => (1065 / 1000 : ℝ) * a) (Walk.P t) :=
+    have i1 : Integrable (fun _ : Fin t → Rqc.UG d => (1065 / 1000 : ℝ) * a) (Walk.P t) :=
       integrable_const _
     have i2 : Integrable (fun V => (2148 / 1000 : ℝ) * 8 / a * m3 B t V) (Walk.P t) :=
       hm3i.const_mul _

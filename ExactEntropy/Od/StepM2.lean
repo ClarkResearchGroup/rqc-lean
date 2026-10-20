@@ -17,7 +17,7 @@ Throughout, `C` is Hermitian and traceless with `−ε ⪯ C ⪯ ε`, `C′ = cp
 * **`Em2n_le`**: `E m̃₂(X_t) ≤ e^{0.125 τ/d} (1 + τ/(1−ε)²)`, `τ = κ t`.
 -/
 
-open Matrix MeasureTheory HaarTwirl
+open Matrix MeasureTheory Rqc
 open scoped ComplexOrder
 
 noncomputable section
@@ -54,7 +54,7 @@ theorem int_t2_zero (A C : Mat) (hd : 0 < d) (hC0 : C.trace = 0) :
   have hc : Continuous fun U : UG d => (A * cp C U).trace :=
     (continuous_const.matrix_mul (continuous_cp C)).matrix_trace
   unfold t2
-  rw [int_re hc, int_cp_lin A C hd, hC0]; simp
+  rw [integral_re_haarU hc, int_cp_lin A C hd, hC0]; simp
 
 theorem t2_add (P Q C : Mat) (U : UG d) : t2 (P + Q) C U = t2 P C U + t2 Q C U := by
   unfold t2; rw [Matrix.add_mul, trace_add, Complex.add_re]
@@ -108,11 +108,11 @@ theorem int_t2_mul (P Q C : Mat) (hd : 2 ≤ d) (hP : P.IsHermitian) (hQ : Q.IsH
     rw [t2_add]; ring
   simp_rw [hpt]
   have i1 : Integrable (fun U => t2 (P + Q) C U ^ 2) haarU :=
-    integrable_of_continuous_real _ ((continuous_t2 (P + Q) C).pow 2)
+    integrable_haarU_of_continuous _ ((continuous_t2 (P + Q) C).pow 2)
   have i2 : Integrable (fun U => t2 P C U ^ 2) haarU :=
-    integrable_of_continuous_real _ ((continuous_t2 P C).pow 2)
+    integrable_haarU_of_continuous _ ((continuous_t2 P C).pow 2)
   have i3 : Integrable (fun U => t2 Q C U ^ 2) haarU :=
-    integrable_of_continuous_real _ ((continuous_t2 Q C).pow 2)
+    integrable_haarU_of_continuous _ ((continuous_t2 Q C).pow 2)
   rw [integral_div, int_sub3 i1 i2 i3, hPQ, hPP, hQQ]
   have e1 : ((P + Q) * (P + Q)).trace.re
       = (P * P).trace.re + 2 * (P * Q).trace.re + (Q * Q).trace.re := by
@@ -131,10 +131,10 @@ theorem int_t1_gen (A C : Mat) (hd : 2 ≤ d) (hA : A.IsHermitian) (hC : C.IsHer
     (((continuous_const.matrix_mul (continuous_cp C)).matrix_mul
       continuous_const).matrix_mul (continuous_cp C)).matrix_trace
   unfold t1
-  rw [int_re hc, int_cp_AVAV A C hd, hC0, ← trace_coe_re_of_herm hA, ← trace_mul_coe_re hA hA,
+  rw [integral_re_haarU hc, int_cp_AVAV A C hd, hC0, ← trace_coe_re_of_herm hA, ← trace_mul_coe_re hA hA,
     trace_herm_sq C hC.eq]
   have hdr : (d : ℝ) ≠ 0 := by exact_mod_cast (by omega : d ≠ 0)
-  have hd2 : ((d : ℝ) ^ 2 - 1) ≠ 0 := d2_ne hd
+  have hd2 : ((d : ℝ) ^ 2 - 1) ≠ 0 := sq_sub_one_ne_zero_real hd
   set x := A.trace.re
   set y := (A * A).trace.re
   set p := (C * C).trace.re
@@ -153,7 +153,7 @@ theorem int_t1_gen (A C : Mat) (hd : 2 ≤ d) (hA : A.IsHermitian) (hC : C.IsHer
 def t1m (P Q C : Mat) (U : UG d) : ℝ := (P * cp C U * Q * cp C U).trace.re
 
 theorem continuous_t1m (P Q C : Mat) : Continuous (t1m (d := d) P Q C) :=
-  Route2.continuous_trace_re' _ (((continuous_const.matrix_mul (continuous_cp C)).matrix_mul
+  Rqc.continuous_re_trace_of_continuous _ (((continuous_const.matrix_mul (continuous_cp C)).matrix_mul
     continuous_const).matrix_mul (continuous_cp C))
 
 /-- polarised twirl: `∫ tr(P C′ Q C′) = k (tr P tr Q − tr PQ/d)` -/
@@ -175,11 +175,11 @@ theorem int_t1_mul (P Q C : Mat) (hd : 2 ≤ d) (hP : P.IsHermitian) (hQ : Q.IsH
     simp only [Complex.add_re]; ring
   simp_rw [hpt]
   have i1 : Integrable (fun U => t1 (P + Q) C U) haarU :=
-    integrable_of_continuous_real _ (continuous_t1 (P + Q) C)
+    integrable_haarU_of_continuous _ (continuous_t1 (P + Q) C)
   have i2 : Integrable (fun U => t1 P C U) haarU :=
-    integrable_of_continuous_real _ (continuous_t1 P C)
+    integrable_haarU_of_continuous _ (continuous_t1 P C)
   have i3 : Integrable (fun U => t1 Q C U) haarU :=
-    integrable_of_continuous_real _ (continuous_t1 Q C)
+    integrable_haarU_of_continuous _ (continuous_t1 Q C)
   rw [integral_div, int_sub3 i1 i2 i3, hPQ, hPP, hQQ]
   have e1 : ((P + Q) * (P + Q)).trace.re
       = (P * P).trace.re + 2 * (P * Q).trace.re + (Q * Q).trace.re := by
@@ -445,13 +445,13 @@ theorem P1_m2n_le (hd : 2 ≤ d) (hBB : B * Bᴴ = 1 + C) (hC : C.IsHermitian) (
     field_simp
     ring
   have i1 : Integrable (fun u => t2 (Γ * Γ) C u) haarU :=
-    integrable_of_continuous_real _ (continuous_t2 _ _)
-  have i2 : Integrable (fun u => t2 Γ C u) haarU := integrable_of_continuous_real _ (continuous_t2 _ _)
+    integrable_haarU_of_continuous _ (continuous_t2 _ _)
+  have i2 : Integrable (fun u => t2 Γ C u) haarU := integrable_haarU_of_continuous _ (continuous_t2 _ _)
   have i3 : Integrable (fun u => t2 Γ C u * t2 (Γ * Γ) C u) haarU :=
-    integrable_of_continuous_real _ ((continuous_t2 _ _).mul (continuous_t2 _ _))
+    integrable_haarU_of_continuous _ ((continuous_t2 _ _).mul (continuous_t2 _ _))
   have i4 : Integrable (fun u => t2 Γ C u ^ 2) haarU :=
-    integrable_of_continuous_real _ ((continuous_t2 _ _).pow 2)
-  have i5 : Integrable (fun u => t1 Γ C u) haarU := integrable_of_continuous_real _ (continuous_t1 _ _)
+    integrable_haarU_of_continuous _ ((continuous_t2 _ _).pow 2)
+  have i5 : Integrable (fun u => t1 Γ C u) haarU := integrable_haarU_of_continuous _ (continuous_t1 _ _)
   have hmono := integral_mono hint (integrable_comb5 i1 i2 i3 i4 i5 _ _ _ _ _ _) hpt
   rw [int_comb5 i1 i2 i3 i4 i5] at hmono
   rw [int_t2_zero _ _ hd0 hC0, int_t2_zero _ _ hd0 hC0, int_t2_mul _ _ _ hd hΓ hΓ2 hC hC0,

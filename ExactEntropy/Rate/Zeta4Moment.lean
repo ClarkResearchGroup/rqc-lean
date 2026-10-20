@@ -19,7 +19,7 @@ Deviation: the recursion starts at `s = 0` (`Z₀ = 1`, `Rate.Z_zero`) with `k =
 note starts at `s = 1` (`Z₁ = 1`) with `k = t − 1` and then bounds `t − 1 ≤ t`. Same final bound.
 -/
 
-open MeasureTheory Matrix HaarTwirl Real
+open MeasureTheory Matrix Rqc Real
 
 noncomputable section
 
@@ -126,7 +126,7 @@ variable {d : ℕ} (B : Matrix (Fin d) (Fin d) ℂ)
 
 /-- the pointwise majorant of `(ζ + Zξ)^4` used in `zeta4_step`: `ζ^4 + 4ζ³Zξ + 6.5ζ²Z²ξ² + 9Z⁴ξ⁴`,
 with `ζ = Z_s(V) - 1`, `Z = Z_s(V)`, `ξ = ξ(u, X_s(V))` -/
-private def rateG (s : ℕ) (p : HaarTwirl.UG d × (Fin s → HaarTwirl.UG d)) : ℝ :=
+private def rateG (s : ℕ) (p : Rqc.UG d × (Fin s → Rqc.UG d)) : ℝ :=
   (Walk.Z B s p.2 - 1) ^ 4
     + 4 * (Walk.Z B s p.2 - 1) ^ 3 * Walk.Z B s p.2 * xi B p.1 (Walk.X B s p.2)
     + 6.5 * (Walk.Z B s p.2 - 1) ^ 2 * (Walk.Z B s p.2) ^ 2 * xi B p.1 (Walk.X B s p.2) ^ 2
@@ -134,13 +134,13 @@ private def rateG (s : ℕ) (p : HaarTwirl.UG d × (Fin s → HaarTwirl.UG d)) :
 
 /-- `ξ(·, M)` is continuous, for a fixed matrix `M` with nonzero trace -/
 private theorem xi_continuous_fixed {M : Matrix (Fin d) (Fin d) ℂ} (hM0 : M.trace.re ≠ 0) :
-    Continuous (fun u : HaarTwirl.UG d => xi B u M) := by
-  have hnum : Continuous (fun u : HaarTwirl.UG d =>
+    Continuous (fun u : Rqc.UG d => xi B u M) := by
+  have hnum : Continuous (fun u : Rqc.UG d =>
       ((B * Bᴴ - 1) * (star (u : Matrix (Fin d) (Fin d) ℂ) * M *
         (u : Matrix (Fin d) (Fin d) ℂ))).trace.re) :=
     Complex.continuous_re.comp
-      ((continuous_const.matrix_mul ((HaarTwirl.continuous_coe.matrix_conjTranspose.matrix_mul
-        continuous_const).matrix_mul HaarTwirl.continuous_coe)).matrix_trace)
+      ((continuous_const.matrix_mul ((Rqc.continuous_coe.matrix_conjTranspose.matrix_mul
+        continuous_const).matrix_mul Rqc.continuous_coe)).matrix_trace)
   exact hnum.div continuous_const (fun _ => hM0)
 
 set_option maxHeartbeats 4000000 in
@@ -156,44 +156,44 @@ theorem zeta4_step (hd : 4 ≤ d) (hB : IsUnit B.det) (htr : (Setting.stepMat B)
   have hne : Nonempty (Fin d) := ⟨⟨0, hd0⟩⟩
   set κ := CChannel.κ d (Setting.stepC B) with hκdef
   -- positivity of `tr X_s(V)`, for every `V`
-  have hMpos : ∀ V : Fin s → HaarTwirl.UG d, 0 < (Walk.X B s V).trace.re := by
+  have hMpos : ∀ V : Fin s → Rqc.UG d, 0 < (Walk.X B s V).trace.re := by
     intro V
     have hPD := Walk.X_posDef B hB s V
     rw [hPD.1.trace_eq_sum_eigenvalues, Complex.re_sum]
     exact Finset.sum_pos (fun i _ => by simpa using hPD.eigenvalues_pos i) Finset.univ_nonempty
   -- joint continuity of `ξ`, `Z`
-  have hcoe1 : Continuous (fun p : HaarTwirl.UG d × (Fin s → HaarTwirl.UG d) =>
-      (p.1 : Matrix (Fin d) (Fin d) ℂ)) := HaarTwirl.continuous_coe.comp continuous_fst
-  have hX2 : Continuous (fun p : HaarTwirl.UG d × (Fin s → HaarTwirl.UG d) => Walk.X B s p.2) :=
+  have hcoe1 : Continuous (fun p : Rqc.UG d × (Fin s → Rqc.UG d) =>
+      (p.1 : Matrix (Fin d) (Fin d) ℂ)) := Rqc.continuous_coe.comp continuous_fst
+  have hX2 : Continuous (fun p : Rqc.UG d × (Fin s → Rqc.UG d) => Walk.X B s p.2) :=
     (Walk.continuous_X B s).comp continuous_snd
-  have hxi_cont : Continuous (fun p : HaarTwirl.UG d × (Fin s → HaarTwirl.UG d) =>
+  have hxi_cont : Continuous (fun p : Rqc.UG d × (Fin s → Rqc.UG d) =>
       xi B p.1 (Walk.X B s p.2)) := by
-    have hnum : Continuous (fun p : HaarTwirl.UG d × (Fin s → HaarTwirl.UG d) =>
+    have hnum : Continuous (fun p : Rqc.UG d × (Fin s → Rqc.UG d) =>
         ((B * Bᴴ - 1) * (star (p.1 : Matrix (Fin d) (Fin d) ℂ) * Walk.X B s p.2 *
           (p.1 : Matrix (Fin d) (Fin d) ℂ))).trace.re) :=
       Complex.continuous_re.comp
         ((continuous_const.matrix_mul ((hcoe1.matrix_conjTranspose.matrix_mul hX2).matrix_mul
           hcoe1)).matrix_trace)
-    have hden : Continuous (fun p : HaarTwirl.UG d × (Fin s → HaarTwirl.UG d) =>
+    have hden : Continuous (fun p : Rqc.UG d × (Fin s → Rqc.UG d) =>
         (Walk.X B s p.2).trace.re) := Complex.continuous_re.comp hX2.matrix_trace
     exact hnum.div hden (fun p => (hMpos p.2).ne')
-  have hZ2 : Continuous (fun p : HaarTwirl.UG d × (Fin s → HaarTwirl.UG d) => Walk.Z B s p.2) :=
+  have hZ2 : Continuous (fun p : Rqc.UG d × (Fin s → Rqc.UG d) => Walk.Z B s p.2) :=
     (Walk.continuous_Z B hB s).comp continuous_snd
   -- `f`, its continuity
-  set f : (Fin (s + 1) → HaarTwirl.UG d) → ℝ := fun U => (Walk.Z B (s + 1) U - 1) ^ 4 with hfdef
+  set f : (Fin (s + 1) → Rqc.UG d) → ℝ := fun U => (Walk.Z B (s + 1) U - 1) ^ 4 with hfdef
   have hfcont : Continuous f := ((Walk.continuous_Z B hB (s + 1)).sub continuous_const).pow 4
-  have hFcont : Continuous (fun p : HaarTwirl.UG d × (Fin s → HaarTwirl.UG d) =>
+  have hFcont : Continuous (fun p : Rqc.UG d × (Fin s → Rqc.UG d) =>
       f (Fin.cons p.1 p.2)) := hfcont.comp (Continuous.finCons continuous_fst continuous_snd)
   -- continuity of `rateG`
   have hGcont : Continuous (rateG B s) := by
-    have h1 : Continuous (fun p : HaarTwirl.UG d × (Fin s → HaarTwirl.UG d) =>
+    have h1 : Continuous (fun p : Rqc.UG d × (Fin s → Rqc.UG d) =>
         Walk.Z B s p.2 - 1) := hZ2.sub continuous_const
     unfold rateG
     exact (((h1.pow 4).add (((continuous_const.mul (h1.pow 3)).mul hZ2).mul hxi_cont)).add
       (((continuous_const.mul (h1.pow 2)).mul (hZ2.pow 2)).mul (hxi_cont.pow 2))).add
       ((continuous_const.mul (hZ2.pow 4)).mul (hxi_cont.pow 4))
   -- pointwise: `f (cons u V) ≤ rateG B s (u, V)`
-  have hFG : ∀ p : HaarTwirl.UG d × (Fin s → HaarTwirl.UG d),
+  have hFG : ∀ p : Rqc.UG d × (Fin s → Rqc.UG d),
       f (Fin.cons p.1 p.2) ≤ rateG B s p := by
     intro p
     have hfe : f (Fin.cons p.1 p.2)
@@ -212,7 +212,7 @@ theorem zeta4_step (hd : 4 ≤ d) (hB : IsUnit B.det) (htr : (Setting.stepMat B)
     nlinarith [sq_nonneg ((Walk.Z B s p.2 - 1) * Walk.Z B s p.2 * xi B p.1 (Walk.X B s p.2)
       - 4 * (Walk.Z B s p.2) ^ 2 * xi B p.1 (Walk.X B s p.2) ^ 2), hid]
   -- integrability on the product
-  have hFint : Integrable (fun p : HaarTwirl.UG d × (Fin s → HaarTwirl.UG d) =>
+  have hFint : Integrable (fun p : Rqc.UG d × (Fin s → Rqc.UG d) =>
       f (Fin.cons p.1 p.2)) (haarU.prod (Walk.P s)) := Rqc.integrable_of_continuous _ hFcont
   have hGint : Integrable (rateG B s) (haarU.prod (Walk.P s)) :=
     Rqc.integrable_of_continuous _ hGcont
@@ -221,15 +221,15 @@ theorem zeta4_step (hd : 4 ≤ d) (hB : IsUnit B.det) (htr : (Setting.stepMat B)
   have hGVint : Integrable (fun V => ∫ u, rateG B s (u, V) ∂haarU) (Walk.P s) :=
     hGint.integral_prod_right
   -- inner (`u`) integral monotonicity, for each `V`
-  have hUVineq : ∀ V : Fin s → HaarTwirl.UG d,
+  have hUVineq : ∀ V : Fin s → Rqc.UG d,
       (∫ u, f (Fin.cons u V) ∂haarU) ≤ ∫ u, rateG B s (u, V) ∂haarU := by
     intro V
-    have hFcontV : Continuous (fun u : HaarTwirl.UG d => f (Fin.cons u V)) :=
+    have hFcontV : Continuous (fun u : Rqc.UG d => f (Fin.cons u V)) :=
       hfcont.comp (Continuous.finCons continuous_id continuous_const)
-    have hxiV : Continuous (fun u : HaarTwirl.UG d => xi B u (Walk.X B s V)) :=
+    have hxiV : Continuous (fun u : Rqc.UG d => xi B u (Walk.X B s V)) :=
       xi_continuous_fixed B (hMpos V).ne'
-    have hGcontV : Continuous (fun u : HaarTwirl.UG d => rateG B s (u, V)) := by
-      show Continuous (fun u : HaarTwirl.UG d =>
+    have hGcontV : Continuous (fun u : Rqc.UG d => rateG B s (u, V)) := by
+      show Continuous (fun u : Rqc.UG d =>
           (Walk.Z B s V - 1) ^ 4
             + 4 * (Walk.Z B s V - 1) ^ 3 * Walk.Z B s V * xi B u (Walk.X B s V)
             + 6.5 * (Walk.Z B s V - 1) ^ 2 * (Walk.Z B s V) ^ 2 * xi B u (Walk.X B s V) ^ 2
@@ -241,7 +241,7 @@ theorem zeta4_step (hd : 4 ≤ d) (hB : IsUnit B.det) (htr : (Setting.stepMat B)
   have houter : (∫ V, ∫ u, f (Fin.cons u V) ∂haarU ∂Walk.P s)
       ≤ ∫ V, ∫ u, rateG B s (u, V) ∂haarU ∂Walk.P s := integral_mono hFVint hGVint hUVineq
   -- the per-`V` closed-form / bound on `∫u rateG`
-  have hstepV : ∀ V : Fin s → HaarTwirl.UG d,
+  have hstepV : ∀ V : Fin s → Rqc.UG d,
       (∫ u, rateG B s (u, V) ∂haarU)
         ≤ (Walk.Z B s V - 1) ^ 4 + 6.5 * (Walk.Z B s V - 1) ^ 2 * (κ / (d : ℝ) ^ 2 * mu2 B s V)
           + 9 * (cb d * h4 d (Setting.stepC B) * mu2 B s V ^ 2 / (d : ℝ) ^ 2) := by
@@ -255,7 +255,7 @@ theorem zeta4_step (hd : 4 ≤ d) (hB : IsUnit B.det) (htr : (Setting.stepMat B)
       Rqc.integrable_of_continuous _ (hxicontV.pow 2)
     have hint4 : Integrable (fun u => xi B u (Walk.X B s V) ^ 4) haarU :=
       Rqc.integrable_of_continuous _ (hxicontV.pow 4)
-    have hc1 : Integrable (fun _ : HaarTwirl.UG d => (Walk.Z B s V - 1) ^ 4) haarU :=
+    have hc1 : Integrable (fun _ : Rqc.UG d => (Walk.Z B s V - 1) ^ 4) haarU :=
       integrable_const _
     have hc2 : Integrable (fun u => 4 * (Walk.Z B s V - 1) ^ 3 * Walk.Z B s V
         * xi B u (Walk.X B s V)) haarU := hint1.const_mul _
@@ -274,7 +274,7 @@ theorem zeta4_step (hd : 4 ≤ d) (hB : IsUnit B.det) (htr : (Setting.stepMat B)
         + 6.5 * (Walk.Z B s V - 1) ^ 2 * (Walk.Z B s V) ^ 2 * xi B u (Walk.X B s V) ^ 2) haarU :=
       hi12.add hc3
     rw [hrateGeq, integral_add hi123 hc4, integral_add hi12 hc3, integral_add hc1 hc2]
-    have heq1 : (∫ _u : HaarTwirl.UG d, (Walk.Z B s V - 1) ^ 4 ∂haarU) = (Walk.Z B s V - 1) ^ 4 := by
+    have heq1 : (∫ _u : Rqc.UG d, (Walk.Z B s V - 1) ^ 4 ∂haarU) = (Walk.Z B s V - 1) ^ 4 := by
       simp [integral_const]
     have heq2 : (∫ u, 4 * (Walk.Z B s V - 1) ^ 3 * Walk.Z B s V * xi B u (Walk.X B s V) ∂haarU)
         = 0 := by rw [integral_const_mul, hmean, mul_zero]
@@ -289,20 +289,20 @@ theorem zeta4_step (hd : 4 ≤ d) (hB : IsUnit B.det) (htr : (Setting.stepMat B)
       rw [integral_const_mul]; ring
     rw [heq1, heq2, heq3, heq4]
     linarith [hfour]
-  have hbound_int : Integrable (fun V : Fin s → HaarTwirl.UG d =>
+  have hbound_int : Integrable (fun V : Fin s → Rqc.UG d =>
       (Walk.Z B s V - 1) ^ 4 + 6.5 * (Walk.Z B s V - 1) ^ 2 * (κ / (d : ℝ) ^ 2 * mu2 B s V)
         + 9 * (cb d * h4 d (Setting.stepC B) * mu2 B s V ^ 2 / (d : ℝ) ^ 2)) (Walk.P s) := by
-    have h1 : Continuous (fun V : Fin s → HaarTwirl.UG d => (Walk.Z B s V - 1) ^ 4) :=
+    have h1 : Continuous (fun V : Fin s → Rqc.UG d => (Walk.Z B s V - 1) ^ 4) :=
       ((Walk.continuous_Z B hB s).sub continuous_const).pow 4
-    have h2 : Continuous (fun V : Fin s → HaarTwirl.UG d =>
+    have h2 : Continuous (fun V : Fin s → Rqc.UG d =>
         6.5 * (Walk.Z B s V - 1) ^ 2 * (κ / (d : ℝ) ^ 2 * mu2 B s V)) :=
       (continuous_const.mul (((Walk.continuous_Z B hB s).sub continuous_const).pow 2)).mul
         (continuous_const.mul (continuous_mu2 B hB s))
-    have h3 : Continuous (fun V : Fin s → HaarTwirl.UG d =>
+    have h3 : Continuous (fun V : Fin s → Rqc.UG d =>
         9 * (cb d * h4 d (Setting.stepC B) * mu2 B s V ^ 2 / (d : ℝ) ^ 2)) :=
       continuous_const.mul ((continuous_const.mul ((continuous_mu2 B hB s).pow 2)).div_const _)
     exact Rqc.integrable_of_continuous _ ((h1.add h2).add h3)
-  have hVeq : ∀ V : Fin s → HaarTwirl.UG d,
+  have hVeq : ∀ V : Fin s → Rqc.UG d,
       (Walk.Z B s V - 1) ^ 4 + 6.5 * (Walk.Z B s V - 1) ^ 2 * (κ / (d : ℝ) ^ 2 * mu2 B s V)
         + 9 * (cb d * h4 d (Setting.stepC B) * mu2 B s V ^ 2 / (d : ℝ) ^ 2)
       = (Walk.Z B s V - 1) ^ 4
@@ -314,25 +314,25 @@ theorem zeta4_step (hd : 4 ≤ d) (hB : IsUnit B.det) (htr : (Setting.stepMat B)
       = (∫ U, (Walk.Z B s U - 1) ^ 4 ∂Walk.P s)
         + 6.5 * κ / (d : ℝ) ^ 2 * ∫ U, (Walk.Z B s U - 1) ^ 2 * mu2 B s U ∂Walk.P s
         + 9 * cb d * h4 d (Setting.stepC B) / (d : ℝ) ^ 2 * ∫ U, mu2 B s U ^ 2 ∂Walk.P s := by
-    have hcongr : (fun V : Fin s → HaarTwirl.UG d => (Walk.Z B s V - 1) ^ 4
+    have hcongr : (fun V : Fin s → Rqc.UG d => (Walk.Z B s V - 1) ^ 4
         + 6.5 * (Walk.Z B s V - 1) ^ 2 * (κ / (d : ℝ) ^ 2 * mu2 B s V)
         + 9 * (cb d * h4 d (Setting.stepC B) * mu2 B s V ^ 2 / (d : ℝ) ^ 2))
         = fun V => (Walk.Z B s V - 1) ^ 4
           + 6.5 * κ / (d : ℝ) ^ 2 * ((Walk.Z B s V - 1) ^ 2 * mu2 B s V)
           + 9 * cb d * h4 d (Setting.stepC B) / (d : ℝ) ^ 2 * (mu2 B s V ^ 2) := funext hVeq
     rw [hcongr]
-    have hZ4int : Integrable (fun V : Fin s → HaarTwirl.UG d => (Walk.Z B s V - 1) ^ 4)
+    have hZ4int : Integrable (fun V : Fin s → Rqc.UG d => (Walk.Z B s V - 1) ^ 4)
         (Walk.P s) :=
       Rqc.integrable_of_continuous _ (((Walk.continuous_Z B hB s).sub continuous_const).pow 4)
-    have hZmuint : Integrable (fun V : Fin s → HaarTwirl.UG d =>
+    have hZmuint : Integrable (fun V : Fin s → Rqc.UG d =>
         6.5 * κ / (d : ℝ) ^ 2 * ((Walk.Z B s V - 1) ^ 2 * mu2 B s V)) (Walk.P s) :=
       Rqc.integrable_of_continuous _
         (continuous_const.mul ((((Walk.continuous_Z B hB s).sub continuous_const).pow 2).mul
           (continuous_mu2 B hB s)))
-    have hmu2int : Integrable (fun V : Fin s → HaarTwirl.UG d =>
+    have hmu2int : Integrable (fun V : Fin s → Rqc.UG d =>
         9 * cb d * h4 d (Setting.stepC B) / (d : ℝ) ^ 2 * (mu2 B s V ^ 2)) (Walk.P s) :=
       Rqc.integrable_of_continuous _ (continuous_const.mul ((continuous_mu2 B hB s).pow 2))
-    have hZZmuint : Integrable (fun V : Fin s → HaarTwirl.UG d => (Walk.Z B s V - 1) ^ 4
+    have hZZmuint : Integrable (fun V : Fin s → Rqc.UG d => (Walk.Z B s V - 1) ^ 4
         + 6.5 * κ / (d : ℝ) ^ 2 * ((Walk.Z B s V - 1) ^ 2 * mu2 B s V)) (Walk.P s) :=
       hZ4int.add hZmuint
     rw [integral_add hZZmuint hmu2int, integral_add hZ4int hZmuint,
@@ -528,7 +528,7 @@ theorem zeta4 (hd : 16 ≤ d) (hB : IsUnit B.det) (htr : (Setting.stepMat B).tra
   have hw0 : w 0 = 0 := by
     show ∫ U, (Walk.Z B (min 0 t) U - 1) ^ 4 ∂Walk.P (min 0 t) = 0
     rw [Nat.zero_min]
-    have hZ01 : ∀ U : Fin 0 → HaarTwirl.UG d, (Walk.Z B 0 U - 1) ^ 4 = 0 := by
+    have hZ01 : ∀ U : Fin 0 → Rqc.UG d, (Walk.Z B 0 U - 1) ^ 4 = 0 := by
       intro U; rw [Z_zero B hd0 U]; ring
     simp [hZ01]
   have hwnonneg : ∀ k, 0 ≤ w k := by

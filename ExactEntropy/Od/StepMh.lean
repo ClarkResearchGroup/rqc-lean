@@ -19,7 +19,7 @@ import RqcLean.Matrix.Basic
   `E mhn(X_t) ≤ exp(0.4268 τ/d)/√(1 + 0.05602 τ)`, `τ = κ t`.
 -/
 
-open MeasureTheory Matrix HaarTwirl
+open MeasureTheory Matrix Rqc
 open scoped ComplexOrder
 
 noncomputable section
@@ -61,15 +61,15 @@ theorem int_cp_prod (P Q C : Mat) (hd : 2 ≤ d) (hC0 : C.trace = 0) :
     ring
   simp_rw [hpt]
   have i1 : Integrable (fun U : UG d => ((P + Q) * cp C U).trace ^ 2) haarU :=
-    integrable_of_continuous _ ((continuous_trace_cp _ C).pow 2)
+    integrable_haarU_of_continuous _ ((continuous_trace_cp _ C).pow 2)
   have i2 : Integrable (fun U : UG d => ((P - Q) * cp C U).trace ^ 2) haarU :=
-    integrable_of_continuous _ ((continuous_trace_cp _ C).pow 2)
+    integrable_haarU_of_continuous _ ((continuous_trace_cp _ C).pow 2)
   rw [integral_sub (i1.const_mul _) (i2.const_mul _), integral_const_mul, integral_const_mul, int_cp_sq _ _ hd, int_cp_sq _ _ hd, hC0]
   have hQP : (Q * P).trace = (P * Q).trace := Matrix.trace_mul_comm Q P
   simp only [Matrix.add_mul, Matrix.mul_add, Matrix.sub_mul, Matrix.mul_sub, Matrix.trace_add,
     Matrix.trace_sub, hQP]
   have hd0 : (d : ℂ) ≠ 0 := by exact_mod_cast (by omega : d ≠ 0)
-  have hd1 : ((d : ℂ) ^ 2 - 1) ≠ 0 := by exact_mod_cast d2_ne hd
+  have hd1 : ((d : ℂ) ^ 2 - 1) ≠ 0 := by exact_mod_cast sq_sub_one_ne_zero_real hd
   field_simp
   ring
 
@@ -90,15 +90,15 @@ theorem int_cp_PCQC (P Q C : Mat) (hd : 2 ≤ d) (hC0 : C.trace = 0) :
     ring
   simp_rw [hpt]
   have i1 : Integrable (fun U : UG d => ((P + Q) * cp C U * (P + Q) * cp C U).trace) haarU :=
-    integrable_of_continuous _ (continuous_trace_PCQC _ _ C)
+    integrable_haarU_of_continuous _ (continuous_trace_PCQC _ _ C)
   have i2 : Integrable (fun U : UG d => ((P - Q) * cp C U * (P - Q) * cp C U).trace) haarU :=
-    integrable_of_continuous _ (continuous_trace_PCQC _ _ C)
+    integrable_haarU_of_continuous _ (continuous_trace_PCQC _ _ C)
   rw [integral_sub (i1.const_mul _) (i2.const_mul _), integral_const_mul, integral_const_mul, int_cp_AVAV _ _ hd, int_cp_AVAV _ _ hd, hC0]
   have hQP : (Q * P).trace = (P * Q).trace := Matrix.trace_mul_comm Q P
   simp only [Matrix.add_mul, Matrix.mul_add, Matrix.sub_mul, Matrix.mul_sub, Matrix.trace_add,
     Matrix.trace_sub, hQP]
   have hd0 : (d : ℂ) ≠ 0 := by exact_mod_cast (by omega : d ≠ 0)
-  have hd1 : ((d : ℂ) ^ 2 - 1) ≠ 0 := by exact_mod_cast d2_ne hd
+  have hd1 : ((d : ℂ) ^ 2 - 1) ≠ 0 := by exact_mod_cast sq_sub_one_ne_zero_real hd
   field_simp
   ring
 
@@ -293,7 +293,7 @@ theorem int_normK_sq_ge {M C : Mat} (hρ : (M * Mᴴ).PosDef) (hC : C.IsHermitia
       = (Pmr hρ i * cp C u * Pmr hρ j * cp C u).trace.re := fun u =>
     norm_K_sq hρ (cp_herm hC u) i j
   simp_rw [hpt]
-  rw [int_re (continuous_trace_PCQC _ _ C), int_cp_PCQC _ _ C hd hC0, trace_Pmr, trace_Pmr,
+  rw [integral_re_haarU (continuous_trace_PCQC _ _ C), int_cp_PCQC _ _ C hd hC0, trace_Pmr, trace_Pmr,
     trace_Pmr_mul, trace_mul_herm_eq hC hC]
   set p₂ := (C * C).trace.re
   have hp : 0 ≤ p₂ := trace_herm_sq_re_nonneg C hC
@@ -436,11 +436,11 @@ theorem int_mhn_frame_le {M C : Mat} (hρ : (M * Mᴴ).PosDef) (hN : (Mᴴ * M).
     refine continuous_finsetSum _ fun i _ => continuous_finsetSum _ fun j _ => ?_
     exact continuous_const.mul ((((continuous_const.matrix_mul (continuous_cp C)).matrix_mul
       continuous_const).matrix_elem i j).norm.pow 2)
-  have iL := integrable_of_continuous_real _ cL
-  have ia := integrable_of_continuous_real _ ca
-  have iLa := integrable_of_continuous_real _ (cL.mul ca)
-  have ia2 : Integrable (fun u => af u ^ 2) haarU := integrable_of_continuous_real _ (ca.pow 2)
-  have iQ := integrable_of_continuous_real _ cQ
+  have iL := integrable_haarU_of_continuous _ cL
+  have ia := integrable_haarU_of_continuous _ ca
+  have iLa := integrable_haarU_of_continuous _ (cL.mul ca)
+  have ia2 : Integrable (fun u => af u ^ 2) haarU := integrable_haarU_of_continuous _ (ca.pow 2)
+  have iQ := integrable_haarU_of_continuous _ cQ
   -- pointwise bound
   have hpw : ∀ u, mhn (M * (1 + cp C u) * Mᴴ) ≤ S / s + k1 * Lf u + k2 * af u
       + k3 * (Lf u * af u) + k4 * af u ^ 2 - k5 * Qf u := by
@@ -506,10 +506,10 @@ theorem int_mhn_frame_le {M C : Mat} (hρ : (M * Mᴴ).PosDef) (hN : (Mᴴ * M).
   -- the five integrals
   have IL : ∫ u, Lf u ∂haarU = 0 := by
     rw [hLf]
-    rw [int_re (continuous_trace_cp _ C), int_cp_lin _ _ hd0, hC0]; simp
+    rw [integral_re_haarU (continuous_trace_cp _ C), int_cp_lin _ _ hd0, hC0]; simp
   have Ia : ∫ u, af u ∂haarU = 0 := by
     rw [haf]
-    rw [int_re (continuous_trace_cp _ C), int_cp_lin _ _ hd0, hC0]; simp
+    rw [integral_re_haarU (continuous_trace_cp _ C), int_cp_lin _ _ hd0, hC0]; simp
   have ILa : -(p₂ * S * T) / ((d : ℝ) * ((d : ℝ) ^ 2 - 1)) ≤ ∫ u, Lf u * af u ∂haarU := by
     have hpt : ∀ u, Lf u * af u = ((Ph * cp C u).trace * (N * cp C u).trace).re := by
       intro u
@@ -517,7 +517,7 @@ theorem int_mhn_frame_le {M C : Mat} (hρ : (M * Mᴴ).PosDef) (hN : (Mᴴ * M).
     simp_rw [hpt]
     have hc : Continuous fun u : UG d => (Ph * cp C u).trace * (N * cp C u).trace :=
       (continuous_trace_cp _ C).mul (continuous_trace_cp _ C)
-    rw [int_re hc, int_cp_prod _ _ _ hd hC0,
+    rw [integral_re_haarU hc, int_cp_prod _ _ _ hd hC0,
       trace_mul_herm_eq hC hC, trace_mul_herm_eq hPhh hNh, trace_herm_eq hPhh, trace_herm_eq hNh,
       hPhtr, hNtr, ← hp₂def]
     have hX := Rqc.re_trace_mul_nonneg hPhpsd hNpsd
@@ -535,7 +535,7 @@ theorem int_mhn_frame_le {M C : Mat} (hρ : (M * Mᴴ).PosDef) (hN : (Mᴴ * M).
     simp_rw [hpt]
     have hc : Continuous fun u : UG d => (N * cp C u).trace * (N * cp C u).trace :=
       (continuous_trace_cp _ C).mul (continuous_trace_cp _ C)
-    rw [int_re hc, int_cp_prod _ _ _ hd hC0,
+    rw [integral_re_haarU hc, int_cp_prod _ _ _ hd hC0,
       trace_mul_herm_eq hC hC, trace_mul_herm_eq hNh hNh, trace_herm_eq hNh, hNtr, ← hp₂def]
     have hY : (N * N).trace.re ≤ T ^ 2 := by
       have h := qf_le_one hN hd0
@@ -556,7 +556,7 @@ theorem int_mhn_frame_le {M C : Mat} (hρ : (M * Mᴴ).PosDef) (hN : (Mᴴ * M).
   have IQ : p₂ * ((d : ℝ) - 1) / ((d : ℝ) * ((d : ℝ) ^ 2 - 1)) *
       ((∑ i, ∑ j, √(min (l i) (l j))) / 8) ≤ ∫ u, Qf u ∂haarU := by
     have iij : ∀ i j, Integrable (fun u => whalf (l i) (l j) * ‖(Wᴴ * cp C u * W) i j‖ ^ 2) haarU :=
-      fun i j => (integrable_of_continuous_real _ (((((continuous_const.matrix_mul
+      fun i j => (integrable_haarU_of_continuous _ (((((continuous_const.matrix_mul
         (continuous_cp C)).matrix_mul continuous_const).matrix_elem i j).norm.pow 2))).const_mul _
     rw [hQf]
     show _ ≤ ∫ u, ∑ i, ∑ j, whalf (l i) (l j) * ‖(Wᴴ * cp C u * W) i j‖ ^ 2 ∂haarU

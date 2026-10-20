@@ -3,6 +3,7 @@ import ExactEntropy.Variance.PropA
 import RqcLean.Matrix.SpecSum
 import RqcLean.Matrix.Frobenius
 import RqcLean.Matrix.Basic
+import ExactEntropy.HaarStep
 
 /-!
 # Normalised moments (od plan, row `Normalised`; `od_note.tex` §1)
@@ -112,7 +113,7 @@ theorem mhn_eq_normEig (hd : 0 < d) {X : Mat} (hX : X.PosDef) :
   rw [Real.sq_sqrt hdr.le]
 
 /-- `m̃₂(X_t) = m̂₂ / Z²` along the walk -/
-theorem m2n_walk (B : Mat) (hB : IsUnit B.det) (t : ℕ) (U : Fin t → HaarTwirl.UG d) :
+theorem m2n_walk (B : Mat) (hB : IsUnit B.det) (t : ℕ) (U : Fin t → Rqc.UG d) :
     m2n (Walk.X B t U) = Walk.m2 B t U / Walk.Z B t U ^ 2 := by
   have hX := (Walk.X_posDef B hB t U).1
   rw [m2n_def]
@@ -520,21 +521,21 @@ theorem exists_frame {Y : Mat} (hY : Y.PosDef) : ∃ F : Mat, IsUnit F.det ∧ Y
 /-- for spectral `f` and `B Bᴴ = 1 + C`: `f (step B u (F Fᴴ)) = f (Fᴴ (1 + C′) F)`,
 `C′ = cp C u = u C uᴴ` -/
 theorem spectral_step_frame {f : Mat → ℝ} (hf : Variance.IsSpectral f) {B C : Mat}
-    (hBB : B * Bᴴ = 1 + C) (F : Mat) (u : HaarTwirl.UG d) :
-    f (HaarTwirl.step B u (F * Fᴴ)) = f (Fᴴ * (1 + Route2.cp C u) * F) := by
+    (hBB : B * Bᴴ = 1 + C) (F : Mat) (u : Rqc.UG d) :
+    f (HaarTwirl.step B u (F * Fᴴ)) = f (Fᴴ * (1 + Rqc.cp C u) * F) := by
   set J := Fᴴ * (u : Mat) * B
   have h1 : HaarTwirl.step B u (F * Fᴴ) = Jᴴ * J := by
     rw [Variance.step_eq]
     simp only [J, conjTranspose_mul, conjTranspose_conjTranspose, Matrix.star_eq_conjTranspose,
       Matrix.mul_assoc]
-  have h2 : J * Jᴴ = Fᴴ * (1 + Route2.cp C u) * F := by
+  have h2 : J * Jᴴ = Fᴴ * (1 + Rqc.cp C u) * F := by
     rw [Route2.cp_eq_Cu, ← Route2.unitary_one_add, ← hBB]
     simp only [J, conjTranspose_mul, conjTranspose_conjTranspose, Matrix.mul_assoc]
   rw [h1, ← hf.swap, h2]
 
 theorem P1_frame {f : Mat → ℝ} (hf : Variance.IsSpectral f) {B C : Mat}
     (hBB : B * Bᴴ = 1 + C) (F : Mat) :
-    Variance.P1 B f (F * Fᴴ) = ∫ u, f (Fᴴ * (1 + Route2.cp C u) * F) ∂HaarTwirl.haarU := by
+    Variance.P1 B f (F * Fᴴ) = ∫ u, f (Fᴴ * (1 + Rqc.cp C u) * F) ∂Rqc.haarU := by
   unfold Variance.P1
   exact integral_congr_ae (Filter.Eventually.of_forall fun u => spectral_step_frame hf hBB F u)
 

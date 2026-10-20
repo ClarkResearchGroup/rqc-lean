@@ -28,7 +28,7 @@ Under (H) and `d → ∞`, `Δ/(v + γ) = (ε³ + εη + η²)/(v + γ) + 1/d �
 `v + γ ≤ (1 + 2/θ₀) γ`, so `Δ/γ → 0`; and `η → 0`. Hence the hypotheses on `Δ`, `η` hold eventually.
 -/
 
-open Matrix MeasureTheory HaarTwirl Finset
+open Matrix MeasureTheory Rqc Finset
 open scoped ComplexOrder
 
 noncomputable section

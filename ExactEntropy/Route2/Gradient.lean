@@ -6,6 +6,8 @@ import Mathlib.Analysis.Matrix.Order
 import RqcLean.Matrix.Frobenius
 import RqcLean.Matrix.SpecSum
 import RqcLean.Probability.Integrable
+import RqcLean.Haar.MatrixIntegral
+import ExactEntropy.HaarStep
 
 /-!
 # The entropy gradient, its pulled-back average, and Jensen (route2 plan, row `Gradient`)
@@ -30,7 +32,7 @@ Conventions (checked numerically, `route2_note.tex` §3 with the factor form of 
 -/
 
 open Rqc
-open MeasureTheory Matrix
+open MeasureTheory Matrix Rqc
 open scoped ComplexOrder
 
 noncomputable section
@@ -292,42 +294,7 @@ section mint
 variable {Ω : Type*} [TopologicalSpace Ω] [CompactSpace Ω] [MeasurableSpace Ω]
   [OpensMeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasure μ]
 
-/-- entrywise integral of a matrix-valued function -/
-def mint (F : Ω → Mat) : Mat := Matrix.of fun i j => ∫ x, F x i j ∂μ
-
 variable {μ}
-
-theorem integrable_of_cont {f : Ω → ℂ} (hf : Continuous f) : Integrable f μ :=
-  hf.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
-
-theorem integrable_of_cont_re {f : Ω → ℝ} (hf : Continuous f) : Integrable f μ :=
-  hf.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
-
-theorem mint_mul_left (A : Mat) {F : Ω → Mat} (hF : Continuous F) :
-    A * mint μ F = mint μ (fun x => A * F x) := by
-  ext i j
-  simp only [mint, mul_apply, of_apply]
-  rw [integral_finsetSum _ fun k _ => (integrable_of_cont (hF.matrix_elem k j)).const_mul _]
-  exact Finset.sum_congr rfl fun k _ => (integral_const_mul _ _).symm
-
-theorem mint_mul_right (A : Mat) {F : Ω → Mat} (hF : Continuous F) :
-    mint μ F * A = mint μ (fun x => F x * A) := by
-  ext i j
-  simp only [mint, mul_apply, of_apply]
-  rw [integral_finsetSum _ fun k _ => (integrable_of_cont (hF.matrix_elem i k)).mul_const _]
-  exact Finset.sum_congr rfl fun k _ => (integral_mul_const _ _).symm
-
-theorem mint_sub {F F' : Ω → Mat} (hF : Continuous F) (hF' : Continuous F') :
-    mint μ F - mint μ F' = mint μ (fun x => F x - F' x) := by
-  ext i j
-  simp only [mint, Matrix.sub_apply, of_apply]
-  exact (integral_sub (integrable_of_cont (hF.matrix_elem i j))
-    (integrable_of_cont (hF'.matrix_elem i j))).symm
-
-theorem trace_mint {F : Ω → Mat} (hF : Continuous F) :
-    (mint μ F).trace = ∫ x, (F x).trace ∂μ := by
-  simp only [trace, diag, mint, of_apply]
-  rw [integral_finsetSum _ fun i _ => integrable_of_cont (hF.matrix_elem i i)]
 
 theorem continuous_frobSq : Continuous (Rqc.frobSq (d := d)) := by
   unfold Rqc.frobSq
@@ -379,37 +346,37 @@ end mint
 /-! ## The path push-forward `push` and the averaged gradient `gradPk` -/
 
 /-- the state after the steps `V` (the walk's increments), started at `Y`: `W_Vᴴ Y W_V` -/
-def push (B : Mat) (k : ℕ) (V : Fin k → HaarTwirl.UG d) (Y : Mat) : Mat :=
+def push (B : Mat) (k : ℕ) (V : Fin k → Rqc.UG d) (Y : Mat) : Mat :=
   (Walk.W B k V)ᴴ * Y * Walk.W B k V
 
-theorem push_zero (B : Mat) (V : Fin 0 → HaarTwirl.UG d) (Y : Mat) : push B 0 V Y = Y := by
+theorem push_zero (B : Mat) (V : Fin 0 → Rqc.UG d) (Y : Mat) : push B 0 V Y = Y := by
   simp [push, Walk.W]
 
-theorem push_cons (B : Mat) (k : ℕ) (u : HaarTwirl.UG d) (V : Fin k → HaarTwirl.UG d) (Y : Mat) :
+theorem push_cons (B : Mat) (k : ℕ) (u : Rqc.UG d) (V : Fin k → Rqc.UG d) (Y : Mat) :
     push B (k + 1) (Fin.cons u V) Y = HaarTwirl.step B u (push B k V Y) := by
   unfold push
   rw [Walk.W_cons, step_eq]
   simp only [conjTranspose_mul, Matrix.star_eq_conjTranspose, Matrix.mul_assoc]
 
-theorem push_posDef {B : Mat} (hB : IsUnit B.det) (k : ℕ) (V : Fin k → HaarTwirl.UG d) {Y : Mat}
+theorem push_posDef {B : Mat} (hB : IsUnit B.det) (k : ℕ) (V : Fin k → Rqc.UG d) {Y : Mat}
     (hY : Y.PosDef) : (push B k V Y).PosDef :=
   hY.conjTranspose_mul_mul_same (mulVec_injective_of_isUnit (Walk.isUnit_W B hB k V))
 
 theorem continuous_push (B : Mat) (k : ℕ) :
-    Continuous fun p : Mat × (Fin k → HaarTwirl.UG d) => push B k p.2 p.1 := by
+    Continuous fun p : Mat × (Fin k → Rqc.UG d) => push B k p.2 p.1 := by
   unfold push
-  have hW : Continuous fun p : Mat × (Fin k → HaarTwirl.UG d) => Walk.W B k p.2 :=
+  have hW : Continuous fun p : Mat × (Fin k → Rqc.UG d) => Walk.W B k p.2 :=
     (Walk.continuous_W B k).comp continuous_snd
   exact (hW.matrix_conjTranspose.matrix_mul continuous_fst).matrix_mul hW
 
 theorem continuous_push_left (B : Mat) (k : ℕ) (Y : Mat) :
-    Continuous fun V : Fin k → HaarTwirl.UG d => push B k V Y := by
+    Continuous fun V : Fin k → Rqc.UG d => push B k V Y := by
   unfold push
   have hW := Walk.continuous_W B k
   exact (hW.matrix_conjTranspose.matrix_mul continuous_const).matrix_mul hW
 
 theorem push_mem_specIn {B : Mat} (hB : IsUnit B.det) (k : ℕ) {a b : ℝ} (ha : 0 < a) :
-    ∃ a' b' : ℝ, 0 < a' ∧ ∀ Y ∈ Rqc.specIn (d := d) a b, ∀ V : Fin k → HaarTwirl.UG d,
+    ∃ a' b' : ℝ, 0 < a' ∧ ∀ Y ∈ Rqc.specIn (d := d) a b, ∀ V : Fin k → Rqc.UG d,
       push B k V Y ∈ Rqc.specIn a' b' := by
   induction k with
   | zero => exact ⟨a, b, ha, fun Y hY V => by rwa [push_zero]⟩
@@ -431,7 +398,7 @@ theorem Pk_eq_integral {f : Mat → ℝ} (hf : WinReg f) {B : Mat} (hB : IsUnit 
     rw [Pk_succ, ih (hf.P1step hB)]
     obtain ⟨a, b, ha, hab⟩ := posDef_mem_specIn hY
     obtain ⟨a', b', ha', hm⟩ := push_mem_specIn hB (k + 1) ha
-    have hc : Continuous fun U : Fin (k + 1) → HaarTwirl.UG d => f (push B (k + 1) U Y) :=
+    have hc : Continuous fun U : Fin (k + 1) → Rqc.UG d => f (push B (k + 1) U Y) :=
       (hf a' b' ha').1.comp_continuous (continuous_push_left B (k + 1) Y) fun U => hm Y hab U
     rw [Rate.integral_cons k _ hc]
     simp only [P1, push_cons]
@@ -446,10 +413,10 @@ theorem gradPk_zero (B Y : Mat) : gradPk B 0 Y = gradS Y := by
 
 theorem continuous_gradPk_integrand {B : Mat} (hB : IsUnit B.det) (k : ℕ) {Y : Mat}
     (hY : Y.PosDef) :
-    Continuous fun V : Fin k → HaarTwirl.UG d =>
+    Continuous fun V : Fin k → Rqc.UG d =>
       Walk.W B k V * gradS (push B k V Y) * (Walk.W B k V)ᴴ := by
   have hW := Walk.continuous_W B k
-  have hg : Continuous fun V : Fin k → HaarTwirl.UG d => gradS (push B k V Y) :=
+  have hg : Continuous fun V : Fin k → Rqc.UG d => gradS (push B k V Y) :=
     continuousOn_gradS.comp_continuous (continuous_push_left B k Y) fun V => push_posDef hB k V hY
   exact (hW.matrix_mul hg).matrix_mul hW.matrix_conjTranspose
 
@@ -461,20 +428,20 @@ theorem continuousOn_gradPk {B : Mat} (hB : IsUnit B.det) (k : ℕ) {a b : ℝ} 
   have hPD : ∀ Y ∈ S, Y.PosDef := fun Y hY => specIn_posDef ha hY
   refine continuousOn_pi.mpr fun i => continuousOn_pi.mpr fun j => ?_
   rw [continuousOn_iff_continuous_domRestrict]
-  have hW' : Continuous fun p : S × (Fin k → HaarTwirl.UG d) => Walk.W B k p.2 :=
+  have hW' : Continuous fun p : S × (Fin k → Rqc.UG d) => Walk.W B k p.2 :=
     (Walk.continuous_W B k).comp continuous_snd
-  have hY' : Continuous fun p : S × (Fin k → HaarTwirl.UG d) => (p.1 : Mat) :=
+  have hY' : Continuous fun p : S × (Fin k → Rqc.UG d) => (p.1 : Mat) :=
     continuous_subtype_val.comp continuous_fst
-  have hg : Continuous fun p : S × (Fin k → HaarTwirl.UG d) =>
+  have hg : Continuous fun p : S × (Fin k → Rqc.UG d) =>
       (Walk.W B k p.2 * gradS (push B k p.2 p.1) * (Walk.W B k p.2)ᴴ) i j := by
-    have hp : Continuous fun p : S × (Fin k → HaarTwirl.UG d) => push B k p.2 (p.1 : Mat) := by
+    have hp : Continuous fun p : S × (Fin k → Rqc.UG d) => push B k p.2 (p.1 : Mat) := by
       unfold push
       exact (hW'.matrix_conjTranspose.matrix_mul hY').matrix_mul hW'
-    have hgr : Continuous fun p : S × (Fin k → HaarTwirl.UG d) => gradS (push B k p.2 p.1) :=
+    have hgr : Continuous fun p : S × (Fin k → Rqc.UG d) => gradS (push B k p.2 p.1) :=
       continuousOn_gradS.comp_continuous hp fun p => push_posDef hB k p.2 (hPD _ p.1.2)
     exact (((hW'.matrix_mul hgr).matrix_mul hW'.matrix_conjTranspose).matrix_elem i j)
   have h := continuous_parametric_integral_of_continuous (μ := Walk.P (d := d) k)
-    (f := fun (Y : S) (V : Fin k → HaarTwirl.UG d) =>
+    (f := fun (Y : S) (V : Fin k → Rqc.UG d) =>
       (Walk.W B k V * gradS (push B k V Y) * (Walk.W B k V)ᴴ) i j) hg isCompact_univ
   simp only [Measure.restrict_univ] at h
   exact h
@@ -485,7 +452,7 @@ theorem trace_mul_gradPk {B : Mat} (hB : IsUnit B.det) (k : ℕ) {Y : Mat} (hY :
   have hc := continuous_gradPk_integrand hB k hY
   unfold gradPk
   rw [mint_mul_left _ hc, trace_mint (continuous_const.matrix_mul hc)]
-  have h0 : ∀ V : Fin k → HaarTwirl.UG d,
+  have h0 : ∀ V : Fin k → Rqc.UG d,
       (Y * (Walk.W B k V * gradS (push B k V Y) * (Walk.W B k V)ᴴ)).trace = 0 := by
     intro V
     have e : (Y * (Walk.W B k V * gradS (push B k V Y) * (Walk.W B k V)ᴴ)).trace
@@ -500,7 +467,7 @@ theorem trace_mul_gradPk {B : Mat} (hB : IsUnit B.det) (k : ℕ) {Y : Mat} (hY :
 theorem Nw_gradPk_le {B : Mat} (hB : IsUnit B.det) (k : ℕ) {Y : Mat} (hY : Y.PosDef) :
     Nw Y (gradPk B k Y) ≤ Pk B Gm k Y := by
   have hW := Walk.continuous_W B k
-  have hg : Continuous fun V : Fin k → HaarTwirl.UG d => gradS (push B k V Y) :=
+  have hg : Continuous fun V : Fin k → Rqc.UG d => gradS (push B k V Y) :=
     continuousOn_gradS.comp_continuous (continuous_push_left B k Y) fun V => push_posDef hB k V hY
   refine (Nw_mint_le hY hW hg).trans (le_of_eq ?_)
   rw [Pk_eq_integral WinReg_Gm hB k hY]
@@ -515,11 +482,11 @@ theorem jensen_N {B : Mat} (hB : IsUnit B.det) (k : ℕ) {Y Y' : Mat} (hY : Y.Po
       ∫ V, Nw (push B k V Y) (gradS (push B k V Y') - gradS (push B k V Y)) ∂Walk.P k := by
   have hW := Walk.continuous_W B k
   have hg : ∀ {Z : Mat}, Z.PosDef →
-      Continuous fun V : Fin k → HaarTwirl.UG d => gradS (push B k V Z) := fun hZ =>
+      Continuous fun V : Fin k → Rqc.UG d => gradS (push B k V Z) := fun hZ =>
     continuousOn_gradS.comp_continuous (continuous_push_left B k _) fun V => push_posDef hB k V hZ
   unfold gradPk
   rw [mint_sub (continuous_gradPk_integrand hB k hY') (continuous_gradPk_integrand hB k hY)]
-  have e : (fun V : Fin k → HaarTwirl.UG d =>
+  have e : (fun V : Fin k → Rqc.UG d =>
       Walk.W B k V * gradS (push B k V Y') * (Walk.W B k V)ᴴ
         - Walk.W B k V * gradS (push B k V Y) * (Walk.W B k V)ᴴ)
       = fun V => Walk.W B k V * (gradS (push B k V Y') - gradS (push B k V Y)) * (Walk.W B k V)ᴴ := by
@@ -528,9 +495,9 @@ theorem jensen_N {B : Mat} (hB : IsUnit B.det) (k : ℕ) {Y Y' : Mat} (hY : Y.Po
   exact Nw_mint_le hY hW ((hg hY').sub (hg hY))
 
 /-- **Fubini** between a Haar `U`-integral and the `k`-step path integral -/
-theorem EU_swap (k : ℕ) {Φ : HaarTwirl.UG d → (Fin k → HaarTwirl.UG d) → ℝ}
+theorem EU_swap (k : ℕ) {Φ : Rqc.UG d → (Fin k → Rqc.UG d) → ℝ}
     (hΦ : Continuous (Function.uncurry Φ)) :
-    ∫ u, ∫ V, Φ u V ∂Walk.P k ∂HaarTwirl.haarU = ∫ V, ∫ u, Φ u V ∂HaarTwirl.haarU ∂Walk.P k :=
+    ∫ u, ∫ V, Φ u V ∂Walk.P k ∂Rqc.haarU = ∫ V, ∫ u, Φ u V ∂Rqc.haarU ∂Walk.P k :=
   integral_integral_swap (hΦ.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _))
 
 end Route2

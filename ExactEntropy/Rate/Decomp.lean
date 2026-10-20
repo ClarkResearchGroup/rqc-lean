@@ -20,7 +20,7 @@ variable {d : ℕ} (B : Matrix (Fin d) (Fin d) ℂ)
 /-! ## Lemma LA2 -/
 
 /-- **Lemma LA2**: `|log λ_i(X_t)| ≤ 2dZ + dΛ₀` surely (`Σ log λ = −dΛ₀`, `(log λ)₊ ≤ λ`) -/
-theorem abs_log_eig_le (hd : 0 < d) (hB : IsUnit B.det) (t : ℕ) (U : Fin t → HaarTwirl.UG d)
+theorem abs_log_eig_le (hd : 0 < d) (hB : IsUnit B.det) (t : ℕ) (U : Fin t → Rqc.UG d)
     (i : Fin d) :
     |Real.log (Fluct.eig B t U i)|
       ≤ 2 * d * Walk.Z B t U + d * -((t : ℝ) / d * Real.log (Setting.stepMat B).det.re) := by
@@ -53,7 +53,7 @@ theorem abs_log_eig_le (hd : 0 < d) (hB : IsUnit B.det) (t : ℕ) (U : Fin t →
   exact hsum_le
 
 /-- `|G| = |D̂/Z| ≤ 2dZ + dΛ₀` (`G` is a `ρ_t`-weighted mean of the `log λ_i`) -/
-theorem abs_G_le (hd : 0 < d) (hB : IsUnit B.det) (t : ℕ) (U : Fin t → HaarTwirl.UG d) :
+theorem abs_G_le (hd : 0 < d) (hB : IsUnit B.det) (t : ℕ) (U : Fin t → Rqc.UG d) :
     |Walk.Dhat B t U / Walk.Z B t U|
       ≤ 2 * d * Walk.Z B t U + d * -((t : ℝ) / d * Real.log (Setting.stepMat B).det.re) := by
   set M : ℝ := 2 * d * Walk.Z B t U + d * -((t : ℝ) / d * Real.log (Setting.stepMat B).det.re)
@@ -83,7 +83,7 @@ theorem abs_G_le (hd : 0 < d) (hB : IsUnit B.det) (t : ℕ) (U : Fin t → HaarT
     _ = M * ∑ j, Fluct.eig B t U j := by rw [← Finset.sum_mul, mul_comm]
 
 /-- **Lemma LA2**: on `𝒜 = {Z < 1/2}`, `|G| ≤ d(1 + Λ₀)` -/
-theorem abs_G_le_of_small (hd : 0 < d) (hB : IsUnit B.det) (t : ℕ) (U : Fin t → HaarTwirl.UG d)
+theorem abs_G_le_of_small (hd : 0 < d) (hB : IsUnit B.det) (t : ℕ) (U : Fin t → Rqc.UG d)
     (hZ : Walk.Z B t U < 1 / 2) :
     |Walk.Dhat B t U / Walk.Z B t U|
       ≤ d * (1 + -((t : ℝ) / d * Real.log (Setting.stepMat B).det.re)) := by

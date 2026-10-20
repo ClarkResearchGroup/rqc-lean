@@ -16,7 +16,7 @@ import Mathlib.Algebra.Polynomial.Roots
 * induction on `t` with `piFinSuccAbove` (Fubini) as in `integral_chain`.
 -/
 
-open Matrix MeasureTheory HaarTwirl Filter Topology Polynomial
+open Matrix MeasureTheory Rqc Filter Topology Polynomial
 open scoped ComplexOrder
 
 noncomputable section

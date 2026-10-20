@@ -1,4 +1,4 @@
-import ExactEntropy.HaarTwirl
+import RqcLean.Haar.Basic
 import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
@@ -296,7 +296,7 @@ theorem sum_normSq_eq_norm_sq {n : ℕ} (u : Fin n → ℂ) :
 
 /-- **A unit vector is the first row of some unitary matrix.** -/
 theorem exists_unitary_row0 {k : ℕ} (u : Fin (k + 1) → ℂ) (hu : ∑ i, Complex.normSq (u i) = 1) :
-    ∃ W : HaarTwirl.UG (k + 1), (W : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ) 0 = u := by
+    ∃ W : Rqc.UG (k + 1), (W : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ) 0 = u := by
   set v : Fin (k + 1) → EuclideanSpace ℂ (Fin (k + 1)) := fun _ => WithLp.toLp 2 (star u)
   have hv : Orthonormal ℂ (({0} : Set (Fin (k + 1))).domRestrict v) := by
     refine ⟨fun i => ?_, fun i j hij => absurd (Subsingleton.elim i j) hij⟩
@@ -316,10 +316,10 @@ theorem exists_unitary_row0 {k : ℕ} (u : Fin (k + 1) → ℂ) (hu : ∑ i, Com
   simp [Matrix.star_apply, Module.Basis.toMatrix_apply, hb0, v]
 
 /-- squared moduli of row 0 -/
-def rowNormSq {k : ℕ} (V : HaarTwirl.UG (k + 1)) : Fin (k + 1) → ℝ :=
+def rowNormSq {k : ℕ} (V : Rqc.UG (k + 1)) : Fin (k + 1) → ℝ :=
   fun i => Complex.normSq ((V : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ) 0 i)
 
-theorem sum_rowNormSq {k : ℕ} (V : HaarTwirl.UG (k + 1)) : ∑ i, rowNormSq V i = 1 := by
+theorem sum_rowNormSq {k : ℕ} (V : Rqc.UG (k + 1)) : ∑ i, rowNormSq V i = 1 := by
   have h := Matrix.mem_unitaryGroup_iff.mp V.2
   have h00 : ((V : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ) * star (V : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ)) 0 0 = 1 := by rw [h]; simp
   rw [Matrix.mul_apply] at h00
@@ -333,7 +333,7 @@ theorem sum_rowNormSq {k : ℕ} (V : HaarTwirl.UG (k + 1)) : ∑ i, rowNormSq V 
 
 theorem continuous_rowNormSq {k : ℕ} : Continuous (rowNormSq (k := k)) :=
   continuous_pi fun i => Complex.continuous_normSq.comp
-    ((continuous_apply i).comp ((continuous_apply 0).comp HaarTwirl.continuous_coe))
+    ((continuous_apply i).comp ((continuous_apply 0).comp Rqc.continuous_coe))
 
 theorem measurable_rowNormSq {k : ℕ} : Measurable (rowNormSq (k := k)) :=
   continuous_rowNormSq.measurable
@@ -350,14 +350,14 @@ theorem wt_smul {n : ℕ} {c : ℂ} (hc : c ≠ 0) (z : Fin n → ℂ) : wt (c �
     ext i; simp
   rw [wt, this, nrm_smul (Complex.normSq_pos.2 hc).ne', wt]
 
-theorem wt_row {k : ℕ} (V : HaarTwirl.UG (k + 1)) :
+theorem wt_row {k : ℕ} (V : Rqc.UG (k + 1)) :
     wt ((V : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ) 0) = rowNormSq V :=
   nrm_of_sum_eq_one _ (sum_rowNormSq V)
 
 /-- the inner (Haar) integral of the orbit argument is constant off the origin -/
 theorem lintegral_orbit {k : ℕ} (g : (Fin (k + 1) → ℝ) → ℝ≥0∞) (z : Fin (k + 1) → ℂ) (hz : z ≠ 0) :
-    ∫⁻ V : HaarTwirl.UG (k + 1), g (wt (z ᵥ* (V : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ))) ∂HaarTwirl.haarU =
-      ∫⁻ V : HaarTwirl.UG (k + 1), g (rowNormSq V) ∂HaarTwirl.haarU := by
+    ∫⁻ V : Rqc.UG (k + 1), g (wt (z ᵥ* (V : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ))) ∂Rqc.haarU =
+      ∫⁻ V : Rqc.UG (k + 1), g (rowNormSq V) ∂Rqc.haarU := by
   set S := ∑ i, Complex.normSq (z i)
   have hS : 0 < S := by
     obtain ⟨i, hi⟩ : ∃ i, z i ≠ 0 := by
@@ -376,7 +376,7 @@ theorem lintegral_orbit {k : ℕ} (g : (Fin (k + 1) → ℝ) → ℝ≥0∞) (z 
   obtain ⟨W, hW⟩ := exists_unitary_row0 u hu
   have hz' : z = (c : ℂ) • (W : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ) 0 := by
     rw [hW]; simp only [u, smul_smul, mul_inv_cancel₀ hcC, one_smul]
-  have hrow : ∀ V : HaarTwirl.UG (k + 1),
+  have hrow : ∀ V : Rqc.UG (k + 1),
       z ᵥ* (V : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ) = (c : ℂ) • (W * V).1 0 := by
     intro V
     rw [hz', Matrix.smul_vecMul]
@@ -388,41 +388,41 @@ theorem lintegral_orbit {k : ℕ} (g : (Fin (k + 1) → ℝ) → ℝ≥0∞) (z 
 `z ↦ z V` (`V` unitary) and has no atom at `0` gives the weights `|z_i|²/Σ|z_j|²` the law of
 `rowNormSq` under Haar measure. -/
 theorem lintegral_wt_eq_haar {k : ℕ} (μ : Measure (Fin (k + 1) → ℂ)) [IsProbabilityMeasure μ]
-    (hinv : ∀ V : HaarTwirl.UG (k + 1),
+    (hinv : ∀ V : Rqc.UG (k + 1),
       Measure.map (fun z => z ᵥ* (V : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ)) μ = μ)
     (h0 : μ {0} = 0) (g : (Fin (k + 1) → ℝ) → ℝ≥0∞) (hg : Measurable g) :
-    ∫⁻ z, g (wt z) ∂μ = ∫⁻ V : HaarTwirl.UG (k + 1), g (rowNormSq V) ∂HaarTwirl.haarU := by
+    ∫⁻ z, g (wt z) ∂μ = ∫⁻ V : Rqc.UG (k + 1), g (rowNormSq V) ∂Rqc.haarU := by
   have hF : Measurable fun z : Fin (k + 1) → ℂ => g (wt z) := hg.comp measurable_wt
-  have hact : Continuous fun p : HaarTwirl.UG (k + 1) × (Fin (k + 1) → ℂ) =>
+  have hact : Continuous fun p : Rqc.UG (k + 1) × (Fin (k + 1) → ℂ) =>
       p.2 ᵥ* (p.1 : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ) :=
-    continuous_snd.matrix_vecMul (HaarTwirl.continuous_coe.comp continuous_fst)
-  have hactm : ∀ V : HaarTwirl.UG (k + 1),
+    continuous_snd.matrix_vecMul (Rqc.continuous_coe.comp continuous_fst)
+  have hactm : ∀ V : Rqc.UG (k + 1),
       Measurable fun z : Fin (k + 1) → ℂ => z ᵥ* (V : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ) :=
     fun V => (continuous_id.matrix_vecMul continuous_const).measurable
-  have hactmeas : Measurable fun p : HaarTwirl.UG (k + 1) × (Fin (k + 1) → ℂ) =>
+  have hactmeas : Measurable fun p : Rqc.UG (k + 1) × (Fin (k + 1) → ℂ) =>
       p.2 ᵥ* (p.1 : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ) := hact.measurable
   calc ∫⁻ z, g (wt z) ∂μ
-      = ∫⁻ V : HaarTwirl.UG (k + 1), ∫⁻ z, g (wt (z ᵥ* (V : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ))) ∂μ
-          ∂HaarTwirl.haarU := by
-        have : ∀ V : HaarTwirl.UG (k + 1),
+      = ∫⁻ V : Rqc.UG (k + 1), ∫⁻ z, g (wt (z ᵥ* (V : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ))) ∂μ
+          ∂Rqc.haarU := by
+        have : ∀ V : Rqc.UG (k + 1),
             ∫⁻ z, g (wt (z ᵥ* (V : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ))) ∂μ =
               ∫⁻ z, g (wt z) ∂μ := by
           intro V
           rw [← lintegral_map hF (hactm V), hinv V]
         simp_rw [this]
         rw [lintegral_const, measure_univ, mul_one]
-    _ = ∫⁻ z, ∫⁻ V : HaarTwirl.UG (k + 1), g (wt (z ᵥ* (V : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ))) ∂HaarTwirl.haarU
+    _ = ∫⁻ z, ∫⁻ V : Rqc.UG (k + 1), g (wt (z ᵥ* (V : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ))) ∂Rqc.haarU
           ∂μ := lintegral_lintegral_swap
-            (f := fun (V : HaarTwirl.UG (k + 1)) z =>
+            (f := fun (V : Rqc.UG (k + 1)) z =>
               g (wt (z ᵥ* (V : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ))))
             (hF.comp hactmeas).aemeasurable
-    _ = ∫⁻ z, ∫⁻ V : HaarTwirl.UG (k + 1), g (rowNormSq V) ∂HaarTwirl.haarU ∂μ := by
+    _ = ∫⁻ z, ∫⁻ V : Rqc.UG (k + 1), g (rowNormSq V) ∂Rqc.haarU ∂μ := by
         refine lintegral_congr_ae ?_
         have : ∀ᵐ z ∂μ, z ≠ 0 := by
           rw [ae_iff]; simpa using h0
         filter_upwards [this] with z hz
         exact lintegral_orbit g z hz
-    _ = ∫⁻ V : HaarTwirl.UG (k + 1), g (rowNormSq V) ∂HaarTwirl.haarU := by
+    _ = ∫⁻ V : Rqc.UG (k + 1), g (rowNormSq V) ∂Rqc.haarU := by
         rw [lintegral_const, measure_univ, mul_one]
 
 /-! ## Two independent standard Gaussians: `(a² + b²)/2 ~ Exp(1)` -/
@@ -523,7 +523,7 @@ theorem map_gauss2 : Measure.map (fun y : Fin 2 → ℝ => (y 0 ^ 2 + y 1 ^ 2) /
 /-- `ℂ^n` as a Euclidean space -/
 abbrev CE (n : ℕ) := EuclideanSpace ℂ (Fin n)
 
-theorem sum_normSq_vecMul {k : ℕ} (x : Fin (k + 1) → ℂ) (V : HaarTwirl.UG (k + 1)) :
+theorem sum_normSq_vecMul {k : ℕ} (x : Fin (k + 1) → ℂ) (V : Rqc.UG (k + 1)) :
     ∑ i, Complex.normSq ((x ᵥ* V.1) i) = ∑ i, Complex.normSq (x i) := by
   have key : ∀ y : Fin (k + 1) → ℂ, ((∑ i, Complex.normSq (y i) : ℝ) : ℂ) = y ⬝ᵥ star y := by
     intro y; push_cast; simp [dotProduct, Complex.mul_conj]
@@ -532,7 +532,7 @@ theorem sum_normSq_vecMul {k : ℕ} (x : Fin (k + 1) → ℂ) (V : HaarTwirl.UG 
     ← Matrix.star_eq_conjTranspose, Matrix.mem_unitaryGroup_iff.mp V.2, Matrix.vecMul_one]
 
 /-- right multiplication by a unitary, as a real linear isometry of `ℂ^{k+1}` -/
-def rowAct {k : ℕ} (V : HaarTwirl.UG (k + 1)) : CE (k + 1) ≃ₗᵢ[ℝ] CE (k + 1) where
+def rowAct {k : ℕ} (V : Rqc.UG (k + 1)) : CE (k + 1) ≃ₗᵢ[ℝ] CE (k + 1) where
   toFun x := WithLp.toLp 2 (WithLp.ofLp x ᵥ* V.1)
   invFun x := WithLp.toLp 2 (WithLp.ofLp x ᵥ* star V.1)
   map_add' x y := by ext i; simp [Matrix.add_vecMul]
@@ -556,11 +556,11 @@ def cGauss (k : ℕ) : Measure (Fin (k + 1) → ℂ) :=
 instance (k : ℕ) : IsProbabilityMeasure (cGauss k) :=
   by unfold cGauss; infer_instance
 
-theorem measurable_vecMul {k : ℕ} (V : HaarTwirl.UG (k + 1)) :
+theorem measurable_vecMul {k : ℕ} (V : Rqc.UG (k + 1)) :
     Measurable fun z : Fin (k + 1) → ℂ => z ᵥ* V.1 :=
   (continuous_id.matrix_vecMul continuous_const).measurable
 
-theorem cGauss_invariant {k : ℕ} (V : HaarTwirl.UG (k + 1)) :
+theorem cGauss_invariant {k : ℕ} (V : Rqc.UG (k + 1)) :
     Measure.map (fun z => z ᵥ* (V : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ)) (cGauss k) = cGauss k := by
   rw [cGauss, Measure.map_map (measurable_vecMul V) measurable_ofLpC]
   have : (fun z : Fin (k + 1) → ℂ => z ᵥ* (V : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ)) ∘
@@ -625,7 +625,7 @@ theorem cGauss_zero (k : ℕ) : cGauss k {0} = 0 := by
 
 /-- **S5, lintegral form.** -/
 theorem lintegral_rowNormSq_haar (k : ℕ) (g : (Fin (k + 1) → ℝ) → ℝ≥0∞) (hg : Measurable g) :
-    ∫⁻ V, g (rowNormSq V) ∂HaarTwirl.haarU =
+    ∫⁻ V, g (rowNormSq V) ∂Rqc.haarU =
       (k.factorial : ℝ≥0∞) * ∫⁻ x in simplexSet k, g (snocS x) := by
   rw [← lintegral_wt_eq_haar (cGauss k) cGauss_invariant (cGauss_zero k) g hg,
     ← lintegral_nrm_expLaw k g hg, ← map_cGauss k,
@@ -636,11 +636,11 @@ theorem lintegral_rowNormSq_haar (k : ℕ) (g : (Fin (k + 1) → ℝ) → ℝ≥
 (Dirichlet(1,…,1)): its law is the image of `k! · Lebesgue` on the projected simplex
 `{x ∈ ℝ^k : x ≥ 0, Σ x ≤ 1}` under `x ↦ (x, 1 - Σ x)`. -/
 theorem map_rowNormSq_haar (k : ℕ) :
-    Measure.map (fun V : HaarTwirl.UG (k + 1) =>
-        fun i => Complex.normSq ((V : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ) 0 i)) HaarTwirl.haarU
+    Measure.map (fun V : Rqc.UG (k + 1) =>
+        fun i => Complex.normSq ((V : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ) 0 i)) Rqc.haarU
       = Measure.map (fun x : Fin k → ℝ => (Fin.snoc x (1 - ∑ i, x i) : Fin (k + 1) → ℝ))
           ((k.factorial : ENNReal) • volume.restrict (simplexSet k)) := by
-  change Measure.map rowNormSq HaarTwirl.haarU = Measure.map snocS _
+  change Measure.map rowNormSq Rqc.haarU = Measure.map snocS _
   ext s hs
   rw [Measure.map_apply measurable_rowNormSq hs, Measure.map_apply measurable_snocS hs,
     Measure.smul_apply, smul_eq_mul, ← lintegral_indicator_one (measurable_rowNormSq hs),
@@ -649,11 +649,11 @@ theorem map_rowNormSq_haar (k : ℕ) :
 
 /-- **S5, integral form.** -/
 theorem integral_rowNormSq_haar (k : ℕ) (f : (Fin (k + 1) → ℝ) → ℝ) (hf : Measurable f) :
-    ∫ V : HaarTwirl.UG (k + 1),
+    ∫ V : Rqc.UG (k + 1),
         f (fun i => Complex.normSq ((V : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ) 0 i))
-          ∂HaarTwirl.haarU
+          ∂Rqc.haarU
       = (k.factorial : ℝ) * ∫ x in simplexSet k, f (Fin.snoc x (1 - ∑ i, x i)) := by
-  have h : ∫ y, f y ∂(Measure.map rowNormSq HaarTwirl.haarU) =
+  have h : ∫ y, f y ∂(Measure.map rowNormSq Rqc.haarU) =
       ∫ y, f y ∂(Measure.map snocS ((k.factorial : ENNReal) • volume.restrict (simplexSet k))) :=
     congrArg (fun μ => ∫ y, f y ∂μ) (map_rowNormSq_haar k)
   rw [integral_map measurable_rowNormSq.aemeasurable hf.aestronglyMeasurable,

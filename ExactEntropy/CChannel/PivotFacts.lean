@@ -1,4 +1,4 @@
-import ExactEntropy.HaarTwirl
+import RqcLean.Haar.Twirl2
 import ExactEntropy.CChannel.Basic
 
 /-!
@@ -43,6 +43,6 @@ structure PivotFacts (d : ℕ) : Prop where
       Function.Injective (emLabel d n m) →
       psi (emLabel d n m) y
         = ∫ U, schurPivot (m - 1) (by omega)
-            (HaarTwirl.cj U (Matrix.diagonal fun i => (y i : ℂ))) ^ n ∂HaarTwirl.haarU
+            (Rqc.cj U (Matrix.diagonal fun i => (y i : ℂ))) ^ n ∂Rqc.haarU
 
 end CChannel

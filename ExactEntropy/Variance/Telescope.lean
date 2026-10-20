@@ -1,5 +1,6 @@
 import ExactEntropy.Rate.ZStep
 import RqcLean.Probability.Integrable
+import ExactEntropy.HaarStep
 
 /-!
 # Variance telescoping (law of total variance) over the walk
@@ -16,7 +17,7 @@ Sanity check of indices (t = 2): `Var f(X_2) = E cvar f (X_1) + Var (P1 f)(X_1)`
 `j = 1` (power `t-1-j = 0`) and `j = 0` (power `1`), matching the formula.
 -/
 
-open MeasureTheory Matrix HaarTwirl
+open MeasureTheory Matrix Rqc
 
 noncomputable section
 
@@ -50,7 +51,7 @@ theorem Pk_succ (f : Matrix (Fin d) (Fin d) ℂ → ℝ) (k : ℕ) : Pk B f (k +
 theorem continuous_step : Continuous fun p : UG d × Matrix (Fin d) (Fin d) ℂ =>
     HaarTwirl.step B p.1 p.2 := by
   have hu : Continuous fun p : UG d × Matrix (Fin d) (Fin d) ℂ =>
-      (p.1 : Matrix (Fin d) (Fin d) ℂ) := HaarTwirl.continuous_coe.comp continuous_fst
+      (p.1 : Matrix (Fin d) (Fin d) ℂ) := Rqc.continuous_coe.comp continuous_fst
   have hY : Continuous fun p : UG d × Matrix (Fin d) (Fin d) ℂ => p.2 := continuous_snd
   have h1 : Continuous fun p : UG d × Matrix (Fin d) (Fin d) ℂ =>
       star (p.1 : Matrix (Fin d) (Fin d) ℂ) * p.2 * (p.1 : Matrix (Fin d) (Fin d) ℂ) :=

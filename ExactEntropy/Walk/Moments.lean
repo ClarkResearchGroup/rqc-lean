@@ -53,7 +53,7 @@ theorem winLo_pos (t : ℕ) : 0 < winLo B t := by
   positivity
 
 /-- **Spectral window** (`lem:det`): `X_t ∈ specIn winLo winHi` surely. -/
-theorem X_mem_specIn (hB : IsUnit B.det) (t : ℕ) (U : Fin t → HaarTwirl.UG d) :
+theorem X_mem_specIn (hB : IsUnit B.det) (t : ℕ) (U : Fin t → Rqc.UG d) :
     X B t U ∈ Rqc.specIn (winLo B t) (winHi B t) := by
   refine ⟨(X_posDef B hB t U).1, fun x => ?_⟩
   rw [CChannel.pivA_re_dot_self]
@@ -79,7 +79,7 @@ theorem continuous_specSum_X (hB : IsUnit B.det) (t : ℕ) {f : ℝ → ℝ}
   Rqc.continuous_specSum_comp f (hf.mono (Moments_Icc_sub B t)) (continuous_X B t)
     (X_mem_specIn B hB t)
 
-theorem integrable_of_continuous_path {t : ℕ} {g : (Fin t → HaarTwirl.UG d) → ℝ}
+theorem integrable_of_continuous_path {t : ℕ} {g : (Fin t → Rqc.UG d) → ℝ}
     (hg : Continuous g) : Integrable g (P t) :=
   Rqc.integrable_of_continuous _ hg
 
@@ -101,14 +101,14 @@ theorem Moments_cont_rpow_log (n : ℝ) :
 /-! ## The spectral statistics -/
 
 /-- `Z = tr X_t / d` -/
-def Z (t : ℕ) (U : Fin t → HaarTwirl.UG d) : ℝ := Rqc.specSum id (X B t U) / d
+def Z (t : ℕ) (U : Fin t → Rqc.UG d) : ℝ := Rqc.specSum id (X B t U) / d
 
 /-- `m̂₂ = tr X_t² / d` -/
-def m2 (t : ℕ) (U : Fin t → HaarTwirl.UG d) : ℝ :=
+def m2 (t : ℕ) (U : Fin t → Rqc.UG d) : ℝ :=
   Rqc.specSum (fun x => x ^ 2) (X B t U) / d
 
 /-- `D̂ = tr (X_t log X_t) / d` -/
-def Dhat (t : ℕ) (U : Fin t → HaarTwirl.UG d) : ℝ :=
+def Dhat (t : ℕ) (U : Fin t → Rqc.UG d) : ℝ :=
   Rqc.specSum (fun x => x * Real.log x) (X B t U) / d
 
 theorem continuous_Z (hB : IsUnit B.det) (t : ℕ) : Continuous (Z B t) :=
@@ -178,7 +178,7 @@ theorem E_trace_rpow (H : Spectral.HarishChandra d) (hB : IsUnit B.det) (t : ℕ
 /-! ## `cor:moments`(ii): `E Z = 1` -/
 
 /-- `Z = ψ_{δ+e₁}(X_t)` -/
-theorem Z_eq_psi (hd : 0 < d) (hB : IsUnit B.det) (t : ℕ) (U : Fin t → HaarTwirl.UG d) :
+theorem Z_eq_psi (hd : 0 < d) (hB : IsUnit B.det) (t : ℕ) (U : Fin t → Rqc.UG d) :
     Z B t U = Spectral.psi (CChannel.emLabel d 1 1) (X B t U) := by
   rw [Spectral.psi_emLabel_one hd, Z, Rqc.specSum_id (X_posDef B hB t U).1]
 
@@ -204,7 +204,7 @@ abbrev zeta11 : ℝ := Spectral.psi (CChannel.partLabel (k + 2) [1, 1]) (Bᴴ * 
 theorem Moments_cast2 : ((k + 2 : ℕ) : ℝ) = (k : ℝ) + 2 := by push_cast; ring
 
 theorem Z_sq_eq (H : Spectral.HarishChandra (k + 2)) (hB : IsUnit B.det) (t : ℕ)
-    (U : Fin t → HaarTwirl.UG (k + 2)) :
+    (U : Fin t → Rqc.UG (k + 2)) :
     Z B t U ^ 2 = ∑ i : Fin 2, ![((k : ℝ) + 3) / (2 * ((k : ℝ) + 2)),
         ((k : ℝ) + 1) / (2 * ((k : ℝ) + 2))] i
       * Spectral.psi (![CChannel.partLabel (k + 2) [2], CChannel.partLabel (k + 2) [1, 1]] i)
@@ -280,7 +280,7 @@ variable {k : ℕ} (B : Matrix (Fin (k + 4)) (Fin (k + 4)) ℂ)
 abbrev zetaμ (μ : List ℕ) : ℝ := Spectral.psi (CChannel.partLabel (k + 4) μ) (Bᴴ * B)
 
 theorem m2_sq_eq (H : Spectral.HarishChandra (k + 4)) (hB : IsUnit B.det) (t : ℕ)
-    (U : Fin t → HaarTwirl.UG (k + 4)) :
+    (U : Fin t → Rqc.UG (k + 4)) :
     m2 B t U ^ 2 = ∑ i : Fin 5,
       ![1 / ((k : ℝ) + 4) ^ 2 * CChannel.n4 k, -(1 / ((k : ℝ) + 4) ^ 2 * CChannel.n31 k),
         1 / ((k : ℝ) + 4) ^ 2 * (2 * CChannel.n22 k), -(1 / ((k : ℝ) + 4) ^ 2 * CChannel.n211 k),
@@ -316,7 +316,7 @@ end Deg4
 
 theorem Moments_psi_shift (m : Fin d) (n : ℝ) (X : Matrix (Fin d) (Fin d) ℂ) :
     Spectral.psi (shift (staircase d) n m) X
-      = ∫ V, pivots (HaarTwirl.cj V X) m ^ n ∂HaarTwirl.haarU := by
+      = ∫ V, pivots (Rqc.cj V X) m ^ n ∂Rqc.haarU := by
   rw [Spectral.psi_def]
   congr 1
   funext V
@@ -327,24 +327,24 @@ theorem Moments_psi_shift (m : Fin d) (n : ℝ) (X : Matrix (Fin d) (Fin d) ℂ)
   · simp
 
 theorem Moments_continuous_pivot {X : Matrix (Fin d) (Fin d) ℂ} (hX : X.PosDef) (m : Fin d) :
-    Continuous fun V : HaarTwirl.UG d => pivots (HaarTwirl.cj V X) m := by
-  have hc : Continuous fun V : HaarTwirl.UG d => HaarTwirl.cj V X := HaarTwirl.continuous_conj X
-  have e : (fun V : HaarTwirl.UG d => pivots (HaarTwirl.cj V X) m) = fun V =>
-      gsDelta (m + 1) m.isLt (HaarTwirl.cj V X) / gsDelta m m.isLt.le (HaarTwirl.cj V X) :=
-    funext fun V => pivots_eq (Spectral.psi_cj_posDef hX V) m
+    Continuous fun V : Rqc.UG d => pivots (Rqc.cj V X) m := by
+  have hc : Continuous fun V : Rqc.UG d => Rqc.cj V X := Rqc.continuous_conj X
+  have e : (fun V : Rqc.UG d => pivots (Rqc.cj V X) m) = fun V =>
+      gsDelta (m + 1) m.isLt (Rqc.cj V X) / gsDelta m m.isLt.le (Rqc.cj V X) :=
+    funext fun V => pivots_eq (Rqc.cj_posDef hX V) m
   rw [e]
   exact (gs_continuous_delta hc _ _).div (gs_continuous_delta hc _ _) fun V =>
-    (gs_det_topLeft_pos (Spectral.psi_cj_posDef hX V) _ _).2.ne'
+    (gs_det_topLeft_pos (Rqc.cj_posDef hX V) _ _).2.ne'
 
 /-- **Label derivative**: for `X ≻ 0`, `n ↦ ψ_{δ+neₘ}(X) = E_V πₘ(V X V†)ⁿ` has derivative
 `E_V πₘ log πₘ` at `n = 1` (dominated convergence; `πₘ` is continuous and positive on `U(d)`). -/
 theorem hasDerivAt_psi_shift {X : Matrix (Fin d) (Fin d) ℂ} (hX : X.PosDef) (m : Fin d) :
     HasDerivAt (fun n => Spectral.psi (shift (staircase d) n m) X)
-      (∫ V, pivots (HaarTwirl.cj V X) m * Real.log (pivots (HaarTwirl.cj V X) m)
-        ∂HaarTwirl.haarU) 1 := by
-  set p : HaarTwirl.UG d → ℝ := fun V => pivots (HaarTwirl.cj V X) m with hp
+      (∫ V, pivots (Rqc.cj V X) m * Real.log (pivots (Rqc.cj V X) m)
+        ∂Rqc.haarU) 1 := by
+  set p : Rqc.UG d → ℝ := fun V => pivots (Rqc.cj V X) m with hp
   have hpc : Continuous p := Moments_continuous_pivot hX m
-  have hpos : ∀ V, 0 < p V := fun V => pivots_pos (Spectral.psi_cj_posDef hX V) m
+  have hpos : ∀ V, 0 < p V := fun V => pivots_pos (Rqc.cj_posDef hX V) m
   obtain ⟨V₀, -, hV₀⟩ := isCompact_univ.exists_isMaxOn Set.univ_nonempty hpc.continuousOn
   have hle : ∀ V, p V ≤ p V₀ := fun V => hV₀ (Set.mem_univ V)
   set R := p V₀
@@ -354,7 +354,7 @@ theorem hasDerivAt_psi_shift {X : Matrix (Fin d) (Fin d) ℂ} (hX : X.PosDef) (m
     hpc.rpow_const fun V => Or.inl (hpos V).ne'
   have hF'c : ∀ n : ℝ, Continuous fun V => p V ^ n * Real.log (p V) := fun n =>
     (hFc n).mul (hpc.log fun V => (hpos V).ne')
-  have hmain := hasDerivAt_integral_of_dominated_loc_of_deriv_le (μ := HaarTwirl.haarU)
+  have hmain := hasDerivAt_integral_of_dominated_loc_of_deriv_le (μ := Rqc.haarU)
     (F := fun n V => p V ^ n) (x₀ := 1) (bound := fun _ => 2 + R ^ (2 : ℝ) * R) hs
     (Eventually.of_forall fun n => (hFc n).aestronglyMeasurable)
     (Rqc.integrable_of_continuous _ (hFc 1))
@@ -366,7 +366,7 @@ theorem hasDerivAt_psi_shift {X : Matrix (Fin d) (Fin d) ℂ} (hX : X.PosDef) (m
     (Eventually.of_forall fun V x _ => (Real.hasStrictDerivAt_const_rpow (hpos V) x).hasDerivAt)
   obtain ⟨-, hderiv⟩ := hmain
   have e : (fun n => Spectral.psi (shift (staircase d) n m) X) = fun n => ∫ V, p V ^ n
-      ∂HaarTwirl.haarU := funext fun n => Moments_psi_shift m n X
+      ∂Rqc.haarU := funext fun n => Moments_psi_shift m n X
   rw [e]
   simpa only [Real.rpow_one] using hderiv
 
@@ -378,8 +378,8 @@ theorem pivots_zero (hd : 0 < d) (M : Matrix (Fin d) (Fin d) ℂ) :
 /-- **`g₁`**: `∂_n ψ_{δ+ne₁}(X)|_{n=1} = E_V (V X V†)₁₁ log (V X V†)₁₁`. -/
 theorem hasDerivAt_psi_first (hd : 0 < d) {X : Matrix (Fin d) (Fin d) ℂ} (hX : X.PosDef) :
     HasDerivAt (fun n => Spectral.psi (shift (staircase d) n ⟨0, hd⟩) X)
-      (∫ V, (HaarTwirl.cj V X ⟨0, hd⟩ ⟨0, hd⟩).re * Real.log (HaarTwirl.cj V X ⟨0, hd⟩ ⟨0, hd⟩).re
-        ∂HaarTwirl.haarU) 1 := by
+      (∫ V, (Rqc.cj V X ⟨0, hd⟩ ⟨0, hd⟩).re * Real.log (Rqc.cj V X ⟨0, hd⟩ ⟨0, hd⟩).re
+        ∂Rqc.haarU) 1 := by
   have h := hasDerivAt_psi_shift hX ⟨0, hd⟩
   simp_rw [pivots_zero hd] at h
   exact h
@@ -395,7 +395,7 @@ theorem hasDerivAt_E_trace_rpow (hB : IsUnit B.det) (t : ℕ) :
   set s : Set ℝ := Set.Ioo (1/2 : ℝ) (3/2) with hs_def
   have hs : s ∈ 𝓝 (1 : ℝ) := Ioo_mem_nhds (by norm_num) (by norm_num)
   have hW := X_mem_specIn B hB t
-  have hsum : ∀ (U : Fin t → HaarTwirl.UG d) (f : ℝ → ℝ),
+  have hsum : ∀ (U : Fin t → Rqc.UG d) (f : ℝ → ℝ),
       Rqc.specSum f (X B t U) = ∑ i, f ((hW U).1.eigenvalues i) :=
     fun U f => Rqc.specSum_of_isHermitian (hW U).1
   have hpos : ∀ U i, 0 < (hW U).1.eigenvalues i := fun U i =>
@@ -519,7 +519,7 @@ end ED
 /-! ## `lem:det`: the log-determinant is deterministic -/
 
 /-- **`Σᵢ log λᵢ(X_t) = t log det A`** surely. -/
-theorem log_det_X (hB : IsUnit B.det) (t : ℕ) (U : Fin t → HaarTwirl.UG d) :
+theorem log_det_X (hB : IsUnit B.det) (t : ℕ) (U : Fin t → Rqc.UG d) :
     Rqc.specSum Real.log (X B t U) = t * Real.log (Bᴴ * B).det.re := by
   rw [Rqc.specSum_log (X_posDef B hB t U), det_X]
   obtain ⟨-, him⟩ := Complex.pos_iff.1 (gs_posDef_of_isUnit hB).det_pos

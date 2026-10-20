@@ -1,5 +1,6 @@
 import ExactEntropy.Variance.UpperGrad
 import RqcLean.Probability.Integrable
+import ExactEntropy.HaarStep
 
 /-!
 # Proposition A for `f = S`: `Var S_t ≤ 8tε²/((1−ε)²d) · E G(X_t)`
@@ -59,7 +60,7 @@ theorem WinReg_Gm : WinReg (Gm (d := d)) := by
 
 theorem integral_X_succ_W {g : Mat → ℝ} (hg : WinReg g) {B : Mat} (hB : IsUnit B.det) (t : ℕ) :
     ∫ V, g (Walk.X B (t + 1) V) ∂Walk.P (t + 1)
-      = ∫ V, ∫ u, g (HaarTwirl.step B u (Walk.X B t V)) ∂HaarTwirl.haarU ∂Walk.P t := by
+      = ∫ V, ∫ u, g (HaarTwirl.step B u (Walk.X B t V)) ∂Rqc.haarU ∂Walk.P t := by
   rw [Rate.integral_cons (d := d) t (fun V => g (Walk.X B (t + 1) V)) (hg.continuous_X hB (t + 1))]
   simp_rw [Rate.X_cons]
 
@@ -78,12 +79,12 @@ theorem var_succ_W {f : Mat → ℝ} (hf : WinReg f) {B : Mat} (hB : IsUnit B.de
   unfold pvar
   simp only [Function.comp]
   rw [integral_X_succ_W hf.sq hB, integral_X_succ_W hf hB]
-  have hin : Integrable (fun V => ∫ u, f (HaarTwirl.step B u (Walk.X B t V)) ^ 2 ∂HaarTwirl.haarU)
+  have hin : Integrable (fun V => ∫ u, f (HaarTwirl.step B u (Walk.X B t V)) ^ 2 ∂Rqc.haarU)
       (Walk.P t) := Rqc.integrable_of_continuous _ ((hf.sq.P1step hB).continuous_X hB t)
   have hP2 : Integrable (fun V => P1 B f (Walk.X B t V) ^ 2) (Walk.P t) :=
     Rqc.integrable_of_continuous _ (hP.sq.continuous_X hB t)
   have hc : ∫ V, cvar B f (Walk.X B t V) ∂Walk.P t
-      = ∫ V, ∫ u, f (HaarTwirl.step B u (Walk.X B t V)) ^ 2 ∂HaarTwirl.haarU ∂Walk.P t
+      = ∫ V, ∫ u, f (HaarTwirl.step B u (Walk.X B t V)) ^ 2 ∂Rqc.haarU ∂Walk.P t
         - ∫ V, P1 B f (Walk.X B t V) ^ 2 ∂Walk.P t := by
     unfold cvar
     exact integral_sub hin hP2
@@ -128,10 +129,10 @@ theorem Pk_mono {f g : Mat → ℝ} (hf : WinReg f) (hg : WinReg g) {B : Mat} (h
 
 theorem P1_sq_le {f : Mat → ℝ} (hf : WinReg f) {B : Mat} (hB : IsUnit B.det) {X : Mat}
     (hX : X.PosDef) : P1 B f X ^ 2 ≤ P1 B (fun Y => f Y ^ 2) X := by
-  have h := Rqc.sq_integral_sub (HaarTwirl.haarU (d := d)) (integrable_comp_step hf hB hX)
+  have h := Rqc.sq_integral_sub (Rqc.haarU (d := d)) (integrable_comp_step hf hB hX)
     (integrable_comp_step hf.sq hB hX)
-  have h0 : 0 ≤ ∫ u, (f (HaarTwirl.step B u X) - ∫ w, f (HaarTwirl.step B w X) ∂HaarTwirl.haarU) ^ 2
-      ∂HaarTwirl.haarU := integral_nonneg fun _ => sq_nonneg _
+  have h0 : 0 ≤ ∫ u, (f (HaarTwirl.step B u X) - ∫ w, f (HaarTwirl.step B w X) ∂Rqc.haarU) ^ 2
+      ∂Rqc.haarU := integral_nonneg fun _ => sq_nonneg _
   unfold P1
   linarith
 
@@ -152,7 +153,7 @@ theorem GammaF_sq_le {B : Mat} (hB : IsUnit B.det) (s : ℕ) {X : Mat} (hX : X.P
 
 /-! ## Phase invariance from unitarity -/
 
-theorem star_mul_self_of_smul {u v : HaarTwirl.UG d} {z : ℂ} (hd : 0 < d)
+theorem star_mul_self_of_smul {u v : Rqc.UG d} {z : ℂ} (hd : 0 < d)
     (h : (v : Mat) = z • (u : Mat)) : star z * z = 1 := by
   have hv : star (v : Mat) * (v : Mat) = 1 := mem_unitaryGroup_iff'.mp v.2
   have hu : star (u : Mat) * (u : Mat) = 1 := mem_unitaryGroup_iff'.mp u.2
@@ -178,19 +179,19 @@ theorem cvar_le (hd : 0 < d) (hP : PoincareU d) {Y : Mat} (hY : Y.PosDef) (s : �
   set κ := 2 * ε / (1 - ε)
   have hg := continuous_g hB hY s
   have hΓ := continuous_Gamma_g hB hY s κ
-  have hph : ∀ (u v : HaarTwirl.UG d) (z : ℂ), (v : Mat) = z • (u : Mat) →
+  have hph : ∀ (u v : Rqc.UG d) (z : ℂ), (v : Mat) = z • (u : Mat) →
       Pk B Sm s (HaarTwirl.step B v Y) = Pk B Sm s (HaarTwirl.step B u Y) :=
     fun u v z h => g_phase _ B Y (star_mul_self_of_smul hd h) u v h
   have hPo := hP _ _ hg hΓ hph (g_upperGrad hε0 hε3 hC hBB hup hlo hY s)
   have hcv : cvar B (Pk B Sm s) Y = ∫ u, (Pk B Sm s (HaarTwirl.step B u Y)
-      - ∫ w, Pk B Sm s (HaarTwirl.step B w Y) ∂HaarTwirl.haarU) ^ 2 ∂HaarTwirl.haarU := by
+      - ∫ w, Pk B Sm s (HaarTwirl.step B w Y) ∂Rqc.haarU) ^ 2 ∂Rqc.haarU := by
     unfold cvar P1
     rw [Rqc.sq_integral_sub _ (Rqc.integrable_of_continuous _ hg)
       (Rqc.integrable_of_continuous _ (hg.pow 2))]
   rw [hcv]
   refine hPo.trans ?_
   have hGm := (WinReg_Gm (d := d)).Pkstep hB s
-  have hint : ∫ u, (κ * GammaF B s (HaarTwirl.step B u Y)) ^ 2 ∂HaarTwirl.haarU
+  have hint : ∫ u, (κ * GammaF B s (HaarTwirl.step B u Y)) ^ 2 ∂Rqc.haarU
       ≤ κ ^ 2 * Pk B Gm (s + 1) Y := by
     rw [Pk_succ', P1, ← integral_const_mul]
     refine integral_mono (Rqc.integrable_of_continuous _ (hΓ.pow 2))
@@ -199,7 +200,7 @@ theorem cvar_le (hd : 0 < d) (hP : PoincareU d) {Y : Mat} (hY : Y.PosDef) (s : �
     rw [mul_pow]
     exact mul_le_mul_of_nonneg_left (GammaF_sq_le hB s (step_posDef hB hY u)) (sq_nonneg _)
   have h2d : 0 ≤ 2 / (d : ℝ) := by positivity
-  calc 2 / (d : ℝ) * ∫ u, (κ * GammaF B s (HaarTwirl.step B u Y)) ^ 2 ∂HaarTwirl.haarU
+  calc 2 / (d : ℝ) * ∫ u, (κ * GammaF B s (HaarTwirl.step B u Y)) ^ 2 ∂Rqc.haarU
       ≤ 2 / (d : ℝ) * (κ ^ 2 * Pk B Gm (s + 1) Y) := mul_le_mul_of_nonneg_left hint h2d
     _ = _ := by ring
 

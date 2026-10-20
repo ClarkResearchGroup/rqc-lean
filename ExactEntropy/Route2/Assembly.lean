@@ -348,7 +348,7 @@ theorem dint_Gm_le_23 (B : Mat) (hd : 16 ≤ d) (hB : IsUnit B.det)
     rw [m3, Walk.m2, Walk.Z]
     calc _ ≤ _ := h
       _ = _ := by ring
-  have i1 : Integrable (fun _ : Fin t → HaarTwirl.UG d => (1065 / 1000 : ℝ) * a) (Walk.P t) :=
+  have i1 : Integrable (fun _ : Fin t → Rqc.UG d => (1065 / 1000 : ℝ) * a) (Walk.P t) :=
     integrable_const _
   have i2 : Integrable (fun V => k3 * m3 B t V) (Walk.P t) := hm3i.const_mul _
   have i3 : Integrable (fun V => k2 * Walk.m2 B t V) (Walk.P t) := hm2i.const_mul _
@@ -493,8 +493,8 @@ theorem int_LamSq_le (B : Mat) (hB : IsUnit B.det) (hd : 0 < d) {ε : ℝ} (hε0
           ^ 2 := by
   set δ := Real.log ((1 + ε) / (1 - ε)) with hδdef
   have hδ : 0 ≤ δ := (r_facts hε0 hε1).2.2
-  set g : (Fin t → HaarTwirl.UG d) → ℝ := fun V => Gm (Walk.X B t V)
-  set q : (Fin t → HaarTwirl.UG d) → ℝ := fun V => qf (Walk.X B t V)
+  set g : (Fin t → Rqc.UG d) → ℝ := fun V => Gm (Walk.X B t V)
+  set q : (Fin t → Rqc.UG d) → ℝ := fun V => qf (Walk.X B t V)
   have hgc : Continuous g := (WinReg_Gm (d := d)).continuous_X hB t
   have hqc : Continuous q := (WinReg_qf (d := d)).continuous_X hB t
   have hg0 : ∀ V, 0 ≤ g V := fun V => Gm_nonneg _
@@ -507,7 +507,7 @@ theorem int_LamSq_le (B : Mat) (hB : IsUnit B.det) (hd : 0 < d) {ε : ℝ} (hε0
   have Iq0 : 0 ≤ ∫ V, q V ∂Walk.P t := integral_nonneg hq0
   have Idq0 : 0 ≤ ∫ V, (d : ℝ) * q V ∂Walk.P t := integral_nonneg fun V => by
     have := hq0 V; positivity
-  let y : Fin 4 → (Fin t → HaarTwirl.UG d) → ℝ := fun i V =>
+  let y : Fin 4 → (Fin t → Rqc.UG d) → ℝ := fun i V =>
     ![1, 2 * (Real.sqrt (g V) * Real.sqrt (q V)), Real.sqrt (q V),
       δ * Real.sqrt ((d : ℝ) * q V)] i
   let τ : Fin 4 → ℝ := ![1, 2 * Real.sqrt (∫ V, g V ∂Walk.P t),

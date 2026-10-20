@@ -35,7 +35,7 @@ and `(a + b + c + r)² ≤ 4(a² + b² + c² + r²)`, `T₀² ≤ m̃_{2n}`, `v_
 The noise term `L_N` is bounded pathwise (as in the tex), so `η²` (not `η γ/d²`) appears in `Δ₂`.
 -/
 
-open Matrix MeasureTheory HaarTwirl
+open Matrix MeasureTheory Rqc
 open scoped ComplexOrder
 
 noncomputable section

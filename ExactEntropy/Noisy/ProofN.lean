@@ -17,7 +17,7 @@ Proof of `NoisyStatement.TheoremN1` and `NoisyStatement.TheoremN1explicit`:
 * Markov for `N(X_t)` and for `(Z_t − 1)²` (Chebyshev), and the inclusion of events.
 -/
 
-open Matrix MeasureTheory HaarTwirl
+open Matrix MeasureTheory Rqc
 open scoped ComplexOrder
 
 noncomputable section
@@ -27,12 +27,6 @@ namespace NoisyStatement
 open ExactEntropyStatement (U haar pathMeasure)
 
 variable {d : ℕ} {ι : Type*} [Fintype ι]
-
-instance noisyMatrixSecondCountable : SecondCountableTopology (Matrix (Fin d) (Fin d) ℂ) :=
-  inferInstanceAs (SecondCountableTopology (Fin d → Fin d → ℂ))
-
-instance noisyUGSecondCountable : SecondCountableTopology (UG d) :=
-  TopologicalSpace.Subtype.secondCountableTopology _
 
 theorem pathMeasure_eq' (t : ℕ) : pathMeasure (d := d) t = Measure.pi fun _ => haarU := rfl
 
@@ -239,7 +233,7 @@ theorem theoremN1 : TheoremN1 := by
   intro d hd ι _ K hL t
   have hd0 : 0 < d := by omega
   have hdR : (0 : ℝ) < d := Nat.cast_pos.mpr hd0
-  have hdC := natCast_ne_zero' hd
+  have hdC := natCast_ne_zero_of_two_le hd
   set P := pathMeasure (d := d) t with hP
   set X : (Fin t → UG d) → Matrix (Fin d) (Fin d) ℂ := fun V => chain K t 1 V with hX
   have hpsd : ∀ V, (X V).PosSemidef := fun V => chain_posSemidef K t 1 V Matrix.PosSemidef.one

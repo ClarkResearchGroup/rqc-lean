@@ -1,5 +1,5 @@
 import ExactEntropy.Variance.AffSq
-import ExactEntropy.HaarTwirl
+import RqcLean.Haar.Basic
 import Mathlib.Analysis.Normed.Algebra.MatrixExponential
 import Mathlib.Analysis.SpecialFunctions.Exponential
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
@@ -43,12 +43,12 @@ theorem exp_smul_I_mem_unitary {K : 𝕄} (hK : K.IsHermitian) (θ : ℝ) :
   exact h1
 
 /-- `pathU` with a Hermitian generator, as an element of `UG d`. -/
-noncomputable def pathUG (U : HaarTwirl.UG d) {K : 𝕄} (hK : K.IsHermitian) (θ : ℝ) :
-    HaarTwirl.UG d :=
+noncomputable def pathUG (U : Rqc.UG d) {K : 𝕄} (hK : K.IsHermitian) (θ : ℝ) :
+    Rqc.UG d :=
   ⟨pathU (U : 𝕄) K θ, Submonoid.mul_mem _ U.2 (exp_smul_I_mem_unitary hK θ)⟩
 
-theorem coe_pathUG (U : HaarTwirl.UG d) {K : 𝕄} (hK : K.IsHermitian) (θ : ℝ) :
-    ((pathUG U hK θ : HaarTwirl.UG d) : 𝕄) = pathU (U : 𝕄) K θ := rfl
+theorem coe_pathUG (U : Rqc.UG d) {K : 𝕄} (hK : K.IsHermitian) (θ : ℝ) :
+    ((pathUG U hK θ : Rqc.UG d) : 𝕄) = pathU (U : 𝕄) K θ := rfl
 
 theorem pathU_add (U K : 𝕄) (s t : ℝ) :
     pathU (pathU U K s) K t = pathU U K (s + t) := by
@@ -99,9 +99,9 @@ theorem continuous_pathU (K : 𝕄) : Continuous fun p : ℝ × 𝕄 => pathU p.
   fun_prop
 
 theorem continuous_pathUG {K : 𝕄} (hK : K.IsHermitian) :
-    Continuous fun p : ℝ × HaarTwirl.UG d => pathUG p.2 hK p.1 := by
+    Continuous fun p : ℝ × Rqc.UG d => pathUG p.2 hK p.1 := by
   refine Continuous.subtype_mk ?_ _
-  exact (continuous_pathU K).comp (continuous_fst.prodMk (HaarTwirl.continuous_coe.comp continuous_snd))
+  exact (continuous_pathU K).comp (continuous_fst.prodMk (Rqc.continuous_coe.comp continuous_snd))
 
 end deriv
 
@@ -183,7 +183,7 @@ theorem hs_pathU_sub_le {U K : 𝕄} (hU : U ∈ unitaryGroup (Fin d) ℂ) (hK :
   rw [e, Rqc.frobSq_mul_left hQ]
   exact this
 
-theorem hs_pathU_sub_le' {U : HaarTwirl.UG d} {K : 𝕄} (hK : K.IsHermitian) (θ h : ℝ) :
+theorem hs_pathU_sub_le' {U : Rqc.UG d} {K : 𝕄} (hK : K.IsHermitian) (θ h : ℝ) :
     Rqc.hs (pathU (U : 𝕄) K (θ + h) - pathU (U : 𝕄) K θ) ≤ |h| * Rqc.hs K :=
   hs_pathU_sub_le U.2 hK θ h
 

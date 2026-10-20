@@ -19,7 +19,7 @@ in real form, together with `E[u w]`:
 * `abs_g3_h3_le`: `|g₃| ≤ qκ/(d(d+2))`, `|h₃| ≤ 2qκ/(d(d+2))`.
 -/
 
-open MeasureTheory Matrix HaarTwirl
+open MeasureTheory Matrix Rqc
 
 noncomputable section
 
@@ -52,7 +52,7 @@ theorem E_diag_mul_diag (hc0 : ∑ i, c i = 0) (hd : 2 ≤ d) {a b : Fin d} (hab
     ∫ U, (HaarCubic.Ct c U a a).re * (HaarCubic.Ct c U b b).re ∂haarU
       = -(CChannel.p c 2 / ((d : ℝ) * ((d : ℝ) ^ 2 - 1))) := by
   have h : ∫ U, HaarCubic.Ct c U a a * HaarCubic.Ct c U b b ∂haarU
-      = HaarTwirl.twirl2 (HaarCubic.Dm c) (a, b) (a, b) :=
+      = Rqc.twirl2 (HaarCubic.Dm c) (a, b) (a, b) :=
     (HaarCubic.twirl2_apply (HaarCubic.Dm c) (a, b) (a, b)).symm
   rw [twirl2_eq (HaarCubic.Dm c) hd] at h
   simp only [Matrix.add_apply, Matrix.smul_apply, smul_eq_mul, Matrix.one_apply_eq, swapOp,

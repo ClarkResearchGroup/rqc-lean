@@ -122,12 +122,12 @@ theorem pivR_emLabel_injective (d : ℕ) (n : ℝ) (m : ℕ) (hn0 : 0 < n) (hn2 
 /-- `ζ_m = E_U π_{m−1}(U diag(y) U†)` (paper's `m` 1-indexed; `0` when `m − 1 ≥ d`) -/
 def zetaP {d : ℕ} (y : Fin d → ℝ) (m : ℕ) : ℝ :=
   if h : m - 1 < d then
-    ∫ U, schurPivot (m - 1) h (HaarTwirl.cj U (diagonal fun i => (y i : ℂ))) ∂HaarTwirl.haarU
+    ∫ U, schurPivot (m - 1) h (Rqc.cj U (diagonal fun i => (y i : ℂ))) ∂Rqc.haarU
   else 0
 
 theorem zetaP_eq {d : ℕ} (y : Fin d → ℝ) (m : ℕ) (h : m - 1 < d) :
     zetaP y m =
-      ∫ U, schurPivot (m - 1) h (HaarTwirl.cj U (diagonal fun i => (y i : ℂ))) ∂HaarTwirl.haarU :=
+      ∫ U, schurPivot (m - 1) h (Rqc.cj U (diagonal fun i => (y i : ℂ))) ∂Rqc.haarU :=
   by simp only [zetaP, h, dite_true]
 
 theorem pivR_diag_y {d : ℕ} (y : Fin d → ℝ) :
@@ -139,14 +139,14 @@ theorem pivR_diag_y {d : ℕ} (y : Fin d → ℝ) :
 
 /-- `zetaP` in the `1 + C̃` form -/
 theorem zetaP_eq_one_add {d : ℕ} (y : Fin d → ℝ) (m : ℕ) (h : m - 1 < d) :
-    zetaP y m = ∫ U, schurPivot (m - 1) h (1 + pivCt U (fun i => y i - 1)) ∂HaarTwirl.haarU := by
+    zetaP y m = ∫ U, schurPivot (m - 1) h (1 + pivCt U (fun i => y i - 1)) ∂Rqc.haarU := by
   rw [zetaP_eq y m h, pivR_diag_y]
   refine integral_congr_ae (ae_of_all _ fun U => ?_)
   simp only
   rw [pivA_cj_one_add]
 
-theorem pivR_integrable_of_continuous {d : ℕ} {f : HaarTwirl.UG d → ℝ} (hf : Continuous f) :
-    Integrable f HaarTwirl.haarU :=
+theorem pivR_integrable_of_continuous {d : ℕ} {f : Rqc.UG d → ℝ} (hf : Continuous f) :
+    Integrable f Rqc.haarU :=
   hf.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
 
 /-! ## Target 1: the confluent limit -/
@@ -161,8 +161,8 @@ theorem pivot_tendsto (P : PivotFacts d) (y : Fin d → ℝ) (hinj : Function.In
   have hεc := pivR_abs_le_eps (fun i => y i - 1)
   have hε0 := pivR_eps_nonneg (fun i => y i - 1)
   have hy3 : ∀ i, |y i - 1| ≤ 1 / 3 := fun i => (hεc i).trans (by linarith)
-  set π : HaarTwirl.UG d → ℝ :=
-    fun U => schurPivot (m - 1) hk (HaarTwirl.cj U (diagonal fun i => (y i : ℂ))) with hπ
+  set π : Rqc.UG d → ℝ :=
+    fun U => schurPivot (m - 1) hk (Rqc.cj U (diagonal fun i => (y i : ℂ))) with hπ
   have hbd : ∀ U, 1 / 2 ≤ π U ∧ π U ≤ 2 := by
     intro U
     have := pivA_schurPivot_mem_y U (fun i => y i - 1) hεc (by linarith) (m - 1) hk
@@ -174,8 +174,8 @@ theorem pivot_tendsto (P : PivotFacts d) (y : Fin d → ℝ) (hinj : Function.In
     exact this
   have hmem : Set.Ioo (0 : ℝ) 2 ∈ 𝓝[≠] (1 : ℝ) :=
     mem_nhdsWithin_of_mem_nhds (Ioo_mem_nhds (by norm_num) (by norm_num))
-  have hT : Tendsto (fun n : ℝ => ∫ U, π U ^ n ∂HaarTwirl.haarU) (𝓝[≠] 1)
-      (𝓝 (∫ U, π U ∂HaarTwirl.haarU)) := by
+  have hT : Tendsto (fun n : ℝ => ∫ U, π U ^ n ∂Rqc.haarU) (𝓝[≠] 1)
+      (𝓝 (∫ U, π U ∂Rqc.haarU)) := by
     refine tendsto_integral_filter_of_dominated_convergence (fun _ => 4) ?_ ?_
       (integrable_const _) ?_
     · exact Eventually.of_forall fun n =>
@@ -224,7 +224,7 @@ def ρmP (d m : ℕ) (c : Fin d → ℝ) : ℝ :=
 theorem pivR_integrated (c : Fin d → ℝ) (hc0 : ∑ i, c i = 0) (hd : 3 ≤ d) (hε : ε c ≤ 1 / 33)
     (k : ℕ) (hk : k < d) :
     ∃ G : ℝ, -(ε c ^ 2 / (1 - ε c)) * (k * p c 2 / ((d : ℝ) ^ 2 - 1)) ≤ G ∧ G ≤ 0 ∧
-      (∫ U, schurPivot k hk (1 + pivCt U c) ∂HaarTwirl.haarU) - 1 =
+      (∫ U, schurPivot k hk (1 + pivCt U c) ∂Rqc.haarU) - 1 =
         -(k * p c 2 / ((d : ℝ) ^ 2 - 1))
           + k * (d * k - 2) * p c 3 / (((d : ℝ) - 2) * (d - 1) * (d + 1) * (d + 2)) + G := by
   have hεc := pivR_abs_le_eps c
@@ -233,40 +233,40 @@ theorem pivR_integrated (c : Fin d → ℝ) (hc0 : ∑ i, c i = 0) (hd : 3 ≤ d
   set K := ε c ^ 2 / (1 - ε c) with hK
   have hK0 : 0 ≤ K := div_nonneg (sq_nonneg _) (by linarith)
   -- the pieces
-  set π : HaarTwirl.UG d → ℝ := fun U => schurPivot k hk (1 + pivCt U c) with hπ
-  set a : HaarTwirl.UG d → ℝ := fun U => (pivCt U c ⟨k, hk⟩ ⟨k, hk⟩).re with ha
-  set B : HaarTwirl.UG d → ℝ := fun U => ∑ i, ‖colAbove k hk (pivCt U c) i‖ ^ 2 with hB
-  set Q : HaarTwirl.UG d → ℝ := fun U => (star (colAbove k hk (pivCt U c)) ⬝ᵥ
+  set π : Rqc.UG d → ℝ := fun U => schurPivot k hk (1 + pivCt U c) with hπ
+  set a : Rqc.UG d → ℝ := fun U => (pivCt U c ⟨k, hk⟩ ⟨k, hk⟩).re with ha
+  set B : Rqc.UG d → ℝ := fun U => ∑ i, ‖colAbove k hk (pivCt U c) i‖ ^ 2 with hB
+  set Q : Rqc.UG d → ℝ := fun U => (star (colAbove k hk (pivCt U c)) ⬝ᵥ
       topLeft k hk.le (pivCt U c) *ᵥ colAbove k hk (pivCt U c)).re with hQ
   -- integrability
-  have hM : Continuous fun U : HaarTwirl.UG d => pivCt U c :=
-    HaarTwirl.continuous_conj _
-  have hπi : Integrable π HaarTwirl.haarU := by
+  have hM : Continuous fun U : Rqc.UG d => pivCt U c :=
+    Rqc.continuous_conj _
+  have hπi : Integrable π Rqc.haarU := by
     have := pivA_integrable_schurPivot c hεc hε1 k hk
     simp only [pivA_cj_one_add] at this
     exact this
-  have hai : Integrable a HaarTwirl.haarU :=
+  have hai : Integrable a Rqc.haarU :=
     pivR_integrable_of_continuous (Complex.continuous_re.comp (hM.matrix_elem _ _))
-  have hb : Continuous fun U : HaarTwirl.UG d => colAbove k hk (pivCt U c) :=
+  have hb : Continuous fun U : Rqc.UG d => colAbove k hk (pivCt U c) :=
     continuous_pi fun i => hM.matrix_elem _ _
-  have hBi : Integrable B HaarTwirl.haarU :=
+  have hBi : Integrable B Rqc.haarU :=
     pivR_integrable_of_continuous (continuous_finsetSum _ fun i _ =>
       ((continuous_apply i).comp hb).norm.pow 2)
-  have hT : Continuous fun U : HaarTwirl.UG d => topLeft k hk.le (pivCt U c) :=
+  have hT : Continuous fun U : Rqc.UG d => topLeft k hk.le (pivCt U c) :=
     continuous_matrix fun i j => hM.matrix_elem _ _
-  have hQi : Integrable Q HaarTwirl.haarU :=
+  have hQi : Integrable Q Rqc.haarU :=
     pivR_integrable_of_continuous
       (Complex.continuous_re.comp (hb.star.dotProduct (hT.matrix_mulVec hb)))
   -- the integrals
-  have Ea : ∫ U, a U ∂HaarTwirl.haarU = 0 := HaarCubic.E_diag hc0 ⟨k, hk⟩
-  have EB : ∫ U, B U ∂HaarTwirl.haarU = k * p c 2 / ((d : ℝ) ^ 2 - 1) :=
+  have Ea : ∫ U, a U ∂Rqc.haarU = 0 := HaarCubic.E_diag hc0 ⟨k, hk⟩
+  have EB : ∫ U, B U ∂Rqc.haarU = k * p c 2 / ((d : ℝ) ^ 2 - 1) :=
     HaarCubic.E_colAbove_normSq hc0 k hk
-  have EQ : ∫ U, Q U ∂HaarTwirl.haarU
+  have EQ : ∫ U, Q U ∂Rqc.haarU
       = k * (d * k - 2) * p c 3 / (((d : ℝ) - 2) * (d - 1) * (d + 1) * (d + 2)) :=
     HaarCubic.E_bCb hc0 hd k hk
   -- the pointwise remainder
-  set g : HaarTwirl.UG d → ℝ := fun U => π U - 1 - (a U - B U + Q U) with hg
-  have hgi : Integrable g HaarTwirl.haarU :=
+  set g : Rqc.UG d → ℝ := fun U => π U - 1 - (a U - B U + Q U) with hg
+  have hgi : Integrable g Rqc.haarU :=
     (hπi.sub (integrable_const 1)).sub ((hai.sub hBi).add hQi)
   have hgb : ∀ U, -K * B U ≤ g U ∧ g U ≤ 0 := by
     intro U
@@ -274,17 +274,17 @@ theorem pivR_integrated (c : Fin d → ℝ) (hc0 : ∑ i, c i = 0) (hd : 3 ≤ d
     obtain ⟨hR0, hR1⟩ := pivA_R_bounds U c hεc hε1 k hk
     simp only [hg, hπ, ha, hB, hQ]
     constructor <;> linarith
-  have hint : ∫ U, g U ∂HaarTwirl.haarU
-      = (∫ U, π U ∂HaarTwirl.haarU) - 1 - ((∫ U, a U ∂HaarTwirl.haarU) - ∫ U, B U ∂HaarTwirl.haarU
-          + ∫ U, Q U ∂HaarTwirl.haarU) := by
-    have h1 : Integrable (fun U => π U - 1) HaarTwirl.haarU := hπi.sub (integrable_const 1)
-    have h2 : Integrable (fun U => a U - B U) HaarTwirl.haarU := hai.sub hBi
-    have h3 : Integrable (fun U => a U - B U + Q U) HaarTwirl.haarU := h2.add hQi
+  have hint : ∫ U, g U ∂Rqc.haarU
+      = (∫ U, π U ∂Rqc.haarU) - 1 - ((∫ U, a U ∂Rqc.haarU) - ∫ U, B U ∂Rqc.haarU
+          + ∫ U, Q U ∂Rqc.haarU) := by
+    have h1 : Integrable (fun U => π U - 1) Rqc.haarU := hπi.sub (integrable_const 1)
+    have h2 : Integrable (fun U => a U - B U) Rqc.haarU := hai.sub hBi
+    have h3 : Integrable (fun U => a U - B U + Q U) Rqc.haarU := h2.add hQi
     simp only [hg]
     rw [integral_sub h1 h3, integral_sub hπi (integrable_const 1), integral_add h2 hQi,
       integral_sub hai hBi, integral_const]
     simp
-  refine ⟨∫ U, g U ∂HaarTwirl.haarU, ?_, ?_, ?_⟩
+  refine ⟨∫ U, g U ∂Rqc.haarU, ?_, ?_, ?_⟩
   · have := integral_mono (hBi.const_mul (-K)) hgi (fun U => (hgb U).1)
     rw [integral_const_mul, EB] at this
     exact this

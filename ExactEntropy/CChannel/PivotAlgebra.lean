@@ -31,8 +31,8 @@ noncomputable section
 set_option linter.unusedSectionVars false
 
 /-- `Ct = U diag(c) U†` -/
-abbrev pivCt {d : ℕ} (U : HaarTwirl.UG d) (c : Fin d → ℝ) : Matrix (Fin d) (Fin d) ℂ :=
-  HaarTwirl.cj U (diagonal fun i => (c i : ℂ))
+abbrev pivCt {d : ℕ} (U : Rqc.UG d) (c : Fin d → ℝ) : Matrix (Fin d) (Fin d) ℂ :=
+  Rqc.cj U (diagonal fun i => (c i : ℂ))
 
 /-! ## Generic vector facts -/
 
@@ -222,7 +222,7 @@ end compression
 
 section Ct
 
-variable {d : ℕ} (U : HaarTwirl.UG d) (c : Fin d → ℝ)
+variable {d : ℕ} (U : Rqc.UG d) (c : Fin d → ℝ)
 
 lemma pivA_star_U_mul : star (U : Matrix (Fin d) (Fin d) ℂ) * U = 1 := Unitary.coe_star_mul_self U
 
@@ -240,7 +240,7 @@ lemma pivA_normSq_starU (x : Fin d → ℂ) :
 lemma pivA_Ct_mulVec (x : Fin d → ℂ) :
     pivCt U c *ᵥ x = (U : Matrix (Fin d) (Fin d) ℂ) *ᵥ
       (fun i => (c i : ℂ) * (star (U : Matrix (Fin d) (Fin d) ℂ) *ᵥ x) i) := by
-  simp only [pivCt, HaarTwirl.cj, ← mulVec_mulVec]
+  simp only [pivCt, Rqc.cj, ← mulVec_mulVec]
   congr 1
   ext i
   rw [mulVec_diagonal]
@@ -330,13 +330,13 @@ theorem pivA_diag_re_le (hε : ∀ i, |c i| ≤ ε) (j : Fin d) : |(pivCt U c j 
 
 /-- the `y`-form: `U diag(1 + c) U† = 1 + Ct` -/
 theorem pivA_cj_one_add :
-    HaarTwirl.cj U (diagonal fun i => ((1 + c i : ℝ) : ℂ)) = 1 + pivCt U c := by
+    Rqc.cj U (diagonal fun i => ((1 + c i : ℝ) : ℂ)) = 1 + pivCt U c := by
   have : (diagonal fun i => ((1 + c i : ℝ) : ℂ)) = 1 + diagonal fun i => (c i : ℂ) := by
     rw [← diagonal_one, diagonal_add]
     congr 1
     ext i
     simp
-  rw [this, pivCt, HaarTwirl.cj, HaarTwirl.cj, Matrix.mul_add, Matrix.add_mul, Matrix.mul_one,
+  rw [this, pivCt, Rqc.cj, Rqc.cj, Matrix.mul_add, Matrix.add_mul, Matrix.mul_one,
     pivA_U_mul_star]
 
 end Ct
@@ -372,7 +372,7 @@ theorem pivA_pivot_identity_gen (k : ℕ) (hk : k < d) (Ct : Matrix (Fin d) (Fin
     pivA_re_dot_self]
   ring
 
-variable (U : HaarTwirl.UG d) (c : Fin d → ℝ) {ε : ℝ}
+variable (U : Rqc.UG d) (c : Fin d → ℝ) {ε : ℝ}
 
 /-- `1 + C'` is invertible -/
 theorem pivA_det_topLeft_ne_zero (hε : ∀ i, |c i| ≤ ε) (hε1 : ε < 1) (k : ℕ) (hk : k ≤ d) :
@@ -436,13 +436,13 @@ theorem pivA_schurPivot_mem (hε : ∀ i, |c i| ≤ ε) (hε4 : ε ≤ 1 / 4) (k
 
 /-- the same in the `y`-form used by `PivotFacts.psi_emLabel` -/
 theorem pivA_schurPivot_mem_y (hε : ∀ i, |c i| ≤ ε) (hε4 : ε ≤ 1 / 4) (k : ℕ) (hk : k < d) :
-    1 - 2 * ε ≤ schurPivot k hk (HaarTwirl.cj U (diagonal fun i => ((1 + c i : ℝ) : ℂ))) ∧
-      schurPivot k hk (HaarTwirl.cj U (diagonal fun i => ((1 + c i : ℝ) : ℂ))) ≤ 1 + 2 * ε := by
+    1 - 2 * ε ≤ schurPivot k hk (Rqc.cj U (diagonal fun i => ((1 + c i : ℝ) : ℂ))) ∧
+      schurPivot k hk (Rqc.cj U (diagonal fun i => ((1 + c i : ℝ) : ℂ))) ≤ 1 + 2 * ε := by
   rw [pivA_cj_one_add]
   exact pivA_schurPivot_mem U c hε hε4 k hk
 
 theorem pivA_schurPivot_pos (hε : ∀ i, |c i| ≤ ε) (hε4 : ε ≤ 1 / 4) (k : ℕ) (hk : k < d) :
-    1 / 2 ≤ schurPivot k hk (HaarTwirl.cj U (diagonal fun i => ((1 + c i : ℝ) : ℂ))) := by
+    1 / 2 ≤ schurPivot k hk (Rqc.cj U (diagonal fun i => ((1 + c i : ℝ) : ℂ))) := by
   have := (pivA_schurPivot_mem_y U c hε hε4 k hk).1
   linarith
 
@@ -456,18 +456,18 @@ variable {d : ℕ}
 
 /-- continuity of `U ↦ π_k(U D U†)` whenever the top-left `k × k` block stays invertible -/
 theorem pivA_continuous_schurPivot_of_det (D : Matrix (Fin d) (Fin d) ℂ) (k : ℕ) (hk : k < d)
-    (hdet : ∀ U : HaarTwirl.UG d, (topLeft k hk.le (HaarTwirl.cj U D)).det ≠ 0) :
-    Continuous fun U : HaarTwirl.UG d => schurPivot k hk (HaarTwirl.cj U D) := by
-  have hM : Continuous fun U : HaarTwirl.UG d => HaarTwirl.cj U D := HaarTwirl.continuous_conj D
-  have hT : Continuous fun U : HaarTwirl.UG d => topLeft k hk.le (HaarTwirl.cj U D) :=
+    (hdet : ∀ U : Rqc.UG d, (topLeft k hk.le (Rqc.cj U D)).det ≠ 0) :
+    Continuous fun U : Rqc.UG d => schurPivot k hk (Rqc.cj U D) := by
+  have hM : Continuous fun U : Rqc.UG d => Rqc.cj U D := Rqc.continuous_conj D
+  have hT : Continuous fun U : Rqc.UG d => topLeft k hk.le (Rqc.cj U D) :=
     continuous_matrix fun i j => hM.matrix_elem _ _
-  have hb : Continuous fun U : HaarTwirl.UG d => colAbove k hk (HaarTwirl.cj U D) :=
+  have hb : Continuous fun U : Rqc.UG d => colAbove k hk (Rqc.cj U D) :=
     continuous_pi fun i => hM.matrix_elem _ _
-  have hI : Continuous fun U : HaarTwirl.UG d => (topLeft k hk.le (HaarTwirl.cj U D))⁻¹ := by
+  have hI : Continuous fun U : Rqc.UG d => (topLeft k hk.le (Rqc.cj U D))⁻¹ := by
     rw [continuous_iff_continuousAt]
     intro U
     exact ContinuousAt.comp (g := Inv.inv)
-      (f := fun U : HaarTwirl.UG d => topLeft k hk.le (HaarTwirl.cj U D))
+      (f := fun U : Rqc.UG d => topLeft k hk.le (Rqc.cj U D))
       (continuousAt_matrix_inv _ (NormedRing.inverse_continuousAt (Units.mk0 _ (hdet U))))
       hT.continuousAt
   unfold schurPivot
@@ -477,32 +477,32 @@ variable (c : Fin d → ℝ) {ε : ℝ}
 
 /-- `U ↦ π_k(U diag(1 + c) U†)` is continuous on `U(d)` -/
 theorem pivA_continuous_schurPivot (hε : ∀ i, |c i| ≤ ε) (hε1 : ε < 1) (k : ℕ) (hk : k < d) :
-    Continuous fun U : HaarTwirl.UG d =>
-      schurPivot k hk (HaarTwirl.cj U (diagonal fun i => ((1 + c i : ℝ) : ℂ))) := by
+    Continuous fun U : Rqc.UG d =>
+      schurPivot k hk (Rqc.cj U (diagonal fun i => ((1 + c i : ℝ) : ℂ))) := by
   refine pivA_continuous_schurPivot_of_det _ k hk fun U => ?_
   rw [pivA_cj_one_add, pivA_topLeft_one_add]
   exact pivA_det_topLeft_ne_zero U c hε hε1 k hk.le
 
 theorem pivA_integrable_schurPivot (hε : ∀ i, |c i| ≤ ε) (hε1 : ε < 1) (k : ℕ) (hk : k < d) :
-    Integrable (fun U : HaarTwirl.UG d =>
-      schurPivot k hk (HaarTwirl.cj U (diagonal fun i => ((1 + c i : ℝ) : ℂ)))) HaarTwirl.haarU :=
+    Integrable (fun U : Rqc.UG d =>
+      schurPivot k hk (Rqc.cj U (diagonal fun i => ((1 + c i : ℝ) : ℂ)))) Rqc.haarU :=
   (pivA_continuous_schurPivot c hε hε1 k hk).integrable_of_hasCompactSupport
     (HasCompactSupport.of_compactSpace _)
 
 /-- integrability of every real power `π_k^n` (`n : ℝ` arbitrary; the pivot is `≥ 1/2`) -/
 theorem pivA_integrable_rpow (hε : ∀ i, |c i| ≤ ε) (hε4 : ε ≤ 1 / 4) (k : ℕ) (hk : k < d) (n : ℝ) :
-    Integrable (fun U : HaarTwirl.UG d =>
-      schurPivot k hk (HaarTwirl.cj U (diagonal fun i => ((1 + c i : ℝ) : ℂ))) ^ n)
-      HaarTwirl.haarU :=
+    Integrable (fun U : Rqc.UG d =>
+      schurPivot k hk (Rqc.cj U (diagonal fun i => ((1 + c i : ℝ) : ℂ))) ^ n)
+      Rqc.haarU :=
   ((pivA_continuous_schurPivot c hε (by linarith) k hk).rpow_const fun U =>
     Or.inl (by have := pivA_schurPivot_pos U c hε hε4 k hk; positivity)).integrable_of_hasCompactSupport
     (HasCompactSupport.of_compactSpace _)
 
 /-- integrability of `log π_k` -/
 theorem pivA_integrable_log (hε : ∀ i, |c i| ≤ ε) (hε4 : ε ≤ 1 / 4) (k : ℕ) (hk : k < d) :
-    Integrable (fun U : HaarTwirl.UG d =>
-      Real.log (schurPivot k hk (HaarTwirl.cj U (diagonal fun i => ((1 + c i : ℝ) : ℂ)))))
-      HaarTwirl.haarU :=
+    Integrable (fun U : Rqc.UG d =>
+      Real.log (schurPivot k hk (Rqc.cj U (diagonal fun i => ((1 + c i : ℝ) : ℂ)))))
+      Rqc.haarU :=
   ((pivA_continuous_schurPivot c hε (by linarith) k hk).log fun U =>
     (by have := pivA_schurPivot_pos U c hε hε4 k hk; positivity)).integrable_of_hasCompactSupport
     (HasCompactSupport.of_compactSpace _)

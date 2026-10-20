@@ -44,7 +44,7 @@ general finite Kraus family `K : ι → Mat d` (apply with `K := kraus B K'`, `�
   and the bounds `0 ≤ Pstep K (mtProd κ) Y ≤ d^{∑ (k−1)}` (`Pstep_mtProd_nonneg`, `Pstep_mtProd_le`) for `Y ⪰ 0`.
 -/
 
-open Matrix MeasureTheory HaarTwirl
+open Matrix MeasureTheory Rqc
 open scoped ComplexOrder
 
 noncomputable section

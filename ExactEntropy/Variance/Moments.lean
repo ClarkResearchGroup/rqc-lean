@@ -211,7 +211,7 @@ section Process
 variable {d : ℕ} (B : Matrix (Fin d) (Fin d) ℂ)
 
 /-- `m̂₃ = tr X_t³ / d` -/
-def m3 (t : ℕ) (U : Fin t → HaarTwirl.UG d) : ℝ :=
+def m3 (t : ℕ) (U : Fin t → Rqc.UG d) : ℝ :=
   Rqc.specSum (fun x => x ^ 3) (Walk.X B t U) / d
 
 /-- **Exact `E m̂₂`**: `E m̂₂ = ((d+1)/2) ζ₍₂₎^t − ((d−1)/2) ζ₍₁,₁₎^t`. -/

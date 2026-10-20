@@ -26,14 +26,14 @@ section process
 
 variable {d : ℕ} (B : Matrix (Fin d) (Fin d) ℂ)
 
-private theorem rn_Z_pos (hd : 0 < d) (hB : IsUnit B.det) (t : ℕ) (U : Fin t → HaarTwirl.UG d) :
+private theorem rn_Z_pos (hd : 0 < d) (hB : IsUnit B.det) (t : ℕ) (U : Fin t → Rqc.UG d) :
     0 < Walk.Z B t U := by
   have : Nonempty (Fin d) := ⟨⟨0, hd⟩⟩
   rw [Fluct.Z_eq]
   exact div_pos (Finset.sum_pos (fun i _ => Fluct.eig_pos B hB t U i) Finset.univ_nonempty)
     (by exact_mod_cast hd)
 
-private theorem rn_m2_pos (hd : 0 < d) (hB : IsUnit B.det) (t : ℕ) (U : Fin t → HaarTwirl.UG d) :
+private theorem rn_m2_pos (hd : 0 < d) (hB : IsUnit B.det) (t : ℕ) (U : Fin t → Rqc.UG d) :
     0 < Walk.m2 B t U := by
   have : Nonempty (Fin d) := ⟨⟨0, hd⟩⟩
   rw [Fluct.m2_eq]
@@ -42,7 +42,7 @@ private theorem rn_m2_pos (hd : 0 < d) (hB : IsUnit B.det) (t : ℕ) (U : Fin t 
     (by exact_mod_cast hd)
 
 /-- **Lemma 3.4(a)**: `log d − S_t ≤ log(m̂₂/Z²)` -/
-theorem logd_sub_S_le (hd : 0 < d) (hB : IsUnit B.det) (t : ℕ) (U : Fin t → HaarTwirl.UG d) :
+theorem logd_sub_S_le (hd : 0 < d) (hB : IsUnit B.det) (t : ℕ) (U : Fin t → Rqc.UG d) :
     Real.log d - Fluct.S B t U ≤ Real.log (Walk.m2 B t U / Walk.Z B t U ^ 2) := by
   have hZpos := rn_Z_pos B hd hB t U
   have hm2pos := rn_m2_pos B hd hB t U
@@ -60,7 +60,7 @@ theorem logd_sub_S_le (hd : 0 < d) (hB : IsUnit B.det) (t : ℕ) (U : Fin t → 
   linarith [hei, hGupper]
 
 /-- `log Z ≤ G ≤ log m̂₂ − log Z` with `G = D̂/Z` (Lemma 3.4(a) via the entropy identity) -/
-theorem G_sandwich (hd : 0 < d) (hB : IsUnit B.det) (t : ℕ) (U : Fin t → HaarTwirl.UG d) :
+theorem G_sandwich (hd : 0 < d) (hB : IsUnit B.det) (t : ℕ) (U : Fin t → Rqc.UG d) :
     Real.log (Walk.Z B t U) ≤ Walk.Dhat B t U / Walk.Z B t U
       ∧ Walk.Dhat B t U / Walk.Z B t U ≤ Real.log (Walk.m2 B t U) - Real.log (Walk.Z B t U) := by
   have hZpos := rn_Z_pos B hd hB t U

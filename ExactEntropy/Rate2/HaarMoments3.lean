@@ -17,7 +17,7 @@ import ExactEntropy.Rate2.Defs
   `|k₁₁₁|, |l₃|, |k₃| = O(qκ/d²)` (scalar).
 -/
 
-open MeasureTheory Matrix HaarTwirl
+open MeasureTheory Matrix Rqc
 
 noncomputable section
 

@@ -91,7 +91,7 @@ theorem decomp2 (hd : 0 < d) (hB : IsUnit B.det) (t : ℕ) :
 /-! ## Lemma 2.2 -/
 
 /-- Jensen: `G = Σρᵢ log λᵢ ≤ log Σρᵢλᵢ = log(m̂₂/Z)` (`ρᵢ = λᵢ/Σλⱼ`) -/
-theorem G_upper (hd : 0 < d) (hB : IsUnit B.det) (t : ℕ) (U : Fin t → HaarTwirl.UG d) :
+theorem G_upper (hd : 0 < d) (hB : IsUnit B.det) (t : ℕ) (U : Fin t → Rqc.UG d) :
     Walk.Dhat B t U / Walk.Z B t U ≤ Real.log (Walk.m2 B t U / Walk.Z B t U) := by
   have hpos := fun j => Fluct.eig_pos B hB t U j
   have : Nonempty (Fin d) := ⟨⟨0, hd⟩⟩
@@ -115,7 +115,7 @@ theorem G_upper (hd : 0 < d) (hB : IsUnit B.det) (t : ℕ) (U : Fin t → HaarTw
 
 /-- **Lemma 2.2** on `{Z ≥ 1/2}`: `−2/e ≤ G ≤ 2√2 √m̂₂` (`log(2m̂₂) ≤ 2(√(2m̂₂) − 1)`;
 `λ log λ ≥ −1/e`) -/
-theorem G_good (hd : 0 < d) (hB : IsUnit B.det) (t : ℕ) (U : Fin t → HaarTwirl.UG d)
+theorem G_good (hd : 0 < d) (hB : IsUnit B.det) (t : ℕ) (U : Fin t → Rqc.UG d)
     (hZ : 1 / 2 ≤ Walk.Z B t U) :
     -(2 / exp 1) ≤ Walk.Dhat B t U / Walk.Z B t U
       ∧ Walk.Dhat B t U / Walk.Z B t U ≤ 2 * √2 * √(Walk.m2 B t U) := by

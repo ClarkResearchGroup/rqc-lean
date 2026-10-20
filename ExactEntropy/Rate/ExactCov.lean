@@ -65,7 +65,7 @@ theorem covDZ_eq (hd : 0 < d) (hB : IsUnit B.det) (htr : (Bᴴ * B).trace.re = d
   ring
 
 /-- `d² D̂ Z = tr X · tr X log X` (pointwise) -/
-theorem Dhat_mul_Z (t : ℕ) (U : Fin t → HaarTwirl.UG d) :
+theorem Dhat_mul_Z (t : ℕ) (U : Fin t → Rqc.UG d) :
     (d : ℝ) ^ 2 * (Walk.Dhat B t U * Walk.Z B t U)
       = Rqc.specSum id (Walk.X B t U)
         * Rqc.specSum (fun x => x * Real.log x) (Walk.X B t U) := by

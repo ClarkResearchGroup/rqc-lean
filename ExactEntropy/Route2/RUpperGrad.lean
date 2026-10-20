@@ -2,6 +2,7 @@ import ExactEntropy.Route2.Gradient
 import ExactEntropy.Route2.KleinM
 import ExactEntropy.Variance.UpperGrad
 import RqcLean.Matrix.Frobenius
+import ExactEntropy.HaarStep
 
 /-!
 # The upper gradient of the remainder `R = h − h₀ − ℓ` (route2 plan, row `RUpperGrad`, §0.6)
@@ -28,7 +29,7 @@ exact identity `vCvᴴ − uCuᴴ = u((uᴴv − 1)C − C(uᴴv − 1))vᴴ` an
 -/
 
 open Rqc
-open MeasureTheory Matrix
+open MeasureTheory Matrix Rqc
 open scoped ComplexOrder
 
 noncomputable section
@@ -44,34 +45,34 @@ local notation "Mat" => Matrix (Fin d) (Fin d) ℂ
 /-! ## Definitions -/
 
 /-- `C′ = u C uᴴ` -/
-def Cu (C : Mat) (u : HaarTwirl.UG d) : Mat := (u : Mat) * C * (u : Mat)ᴴ
+def Cu (C : Mat) (u : Rqc.UG d) : Mat := (u : Mat) * C * (u : Mat)ᴴ
 
 /-- the new state in swap form, `Gᴴ u(1+C)uᴴ G` -/
-def Nst (G C : Mat) (u : HaarTwirl.UG d) : Mat := Gᴴ * ((u : Mat) * (1 + C) * (u : Mat)ᴴ) * G
+def Nst (G C : Mat) (u : Rqc.UG d) : Mat := Gᴴ * ((u : Mat) * (1 + C) * (u : Mat)ᴴ) * G
 
 /-- the step function `h(u) = P^s S (Nst u)` -/
-def hR (B G C : Mat) (s : ℕ) (u : HaarTwirl.UG d) : ℝ := Pk B Sm s (Nst G C u)
+def hR (B G C : Mat) (s : ℕ) (u : Rqc.UG d) : ℝ := Pk B Sm s (Nst G C u)
 
 /-- `Z̄ = G (gradPk B s N₀) Gᴴ` -/
 def Zbar (B G : Mat) (s : ℕ) : Mat := G * gradPk B s (Gᴴ * G) * Gᴴ
 
 /-- the linear part `ℓ(u) = re tr(Z̄ C′)` -/
-def ellR (B G C : Mat) (s : ℕ) (u : HaarTwirl.UG d) : ℝ := (Zbar B G s * Cu C u).trace.re
+def ellR (B G C : Mat) (s : ℕ) (u : Rqc.UG d) : ℝ := (Zbar B G s * Cu C u).trace.re
 
 /-- the remainder `R = h − h₀ − ℓ`, `h₀ = P^s S (N₀)` -/
-def RR (B G C : Mat) (s : ℕ) (u : HaarTwirl.UG d) : ℝ :=
+def RR (B G C : Mat) (s : ℕ) (u : Rqc.UG d) : ℝ :=
   hR B G C s u - Pk B Sm s (Gᴴ * G) - ellR B G C s u
 
 /-- the gradient increment along the future path `V` (pushed frame) -/
-def DK (B G C : Mat) (s : ℕ) (V : Fin s → HaarTwirl.UG d) (u : HaarTwirl.UG d) : Mat :=
+def DK (B G C : Mat) (s : ℕ) (V : Fin s → Rqc.UG d) (u : Rqc.UG d) : Mat :=
   gradS (push B s V (Nst G C u)) - gradS (push B s V (Gᴴ * G))
 
 /-- pull-back to the `C′`-frame: `G W_V M W_Vᴴ Gᴴ` -/
-def pb (B G : Mat) (s : ℕ) (V : Fin s → HaarTwirl.UG d) (M : Mat) : Mat :=
+def pb (B G : Mat) (s : ℕ) (V : Fin s → Rqc.UG d) (M : Mat) : Mat :=
   G * (Walk.W B s V * M * (Walk.W B s V)ᴴ) * Gᴴ
 
 /-- `Γ_R(u) = 2ε · E_V √N(D_K(u))` -/
-def GammaR (B G C : Mat) (ε : ℝ) (s : ℕ) (u : HaarTwirl.UG d) : ℝ :=
+def GammaR (B G C : Mat) (ε : ℝ) (s : ℕ) (u : Rqc.UG d) : ℝ :=
   2 * ε * ∫ V, Real.sqrt (Nw (push B s V (Gᴴ * G)) (DK B G C s V u)) ∂Walk.P s
 
 /-! ## Linear algebra -/
@@ -124,7 +125,7 @@ theorem hs_comm_C {C : Mat} {ε : ℝ} (hε0 : 0 ≤ ε) (hC : Cᴴ = C)
         rw [Real.sqrt_mul (sq_nonneg _), Real.sqrt_sq (by linarith)]
 
 /-- exact identity `vCvᴴ − uCuᴴ = u((uᴴv − 1)C − C(uᴴv − 1))vᴴ` -/
-theorem Cu_sub (C : Mat) (u v : HaarTwirl.UG d) :
+theorem Cu_sub (C : Mat) (u v : Rqc.UG d) :
     Cu C v - Cu C u =
       (u : Mat) * (((u : Mat)ᴴ * v - 1) * C - C * ((u : Mat)ᴴ * v - 1)) * (v : Mat)ᴴ := by
   have hu : (u : Mat) * (u : Mat)ᴴ = 1 := mem_unitaryGroup_iff.mp u.2
@@ -141,7 +142,7 @@ theorem Cu_sub (C : Mat) (u v : HaarTwirl.UG d) :
 /-- the pairing bound `|re tr(A (vCvᴴ − uCuᴴ))| ≤ 2ε hs A hs(v − u)` -/
 theorem abs_pair_le {C : Mat} {ε : ℝ} (hε0 : 0 ≤ ε) (hC : Cᴴ = C)
     (hup : (ε • (1 : Mat) - C).PosSemidef) (hlo : (ε • (1 : Mat) + C).PosSemidef)
-    (A : Mat) (u v : HaarTwirl.UG d) :
+    (A : Mat) (u v : Rqc.UG d) :
     |(A * (Cu C v - Cu C u)).trace.re| ≤ 2 * ε * hs A * hs ((v : Mat) - (u : Mat)) := by
   rw [Cu_sub]
   set P := (u : Mat)ᴴ * v - 1
@@ -170,7 +171,7 @@ theorem one_add_posDef (hε1 : ε < 1) (hlo : (ε • (1 : Mat) + C).PosSemidef)
   exact (PosDef.one.smul (by linarith)).add_posSemidef hlo
 
 theorem Nst_posDef (hG : IsUnit G.det) (hε1 : ε < 1) (hlo : (ε • (1 : Mat) + C).PosSemidef)
-    (u : HaarTwirl.UG d) : (Nst G C u).PosDef := by
+    (u : Rqc.UG d) : (Nst G C u).PosDef := by
   have hA := one_add_posDef hε1 hlo
   have hud : IsUnit ((u : Mat)ᴴ).det :=
     isUnit_det_of_right_inverse (mem_unitaryGroup_iff'.mp u.2)
@@ -182,7 +183,7 @@ theorem N0_posDef (hG : IsUnit G.det) : (Gᴴ * G).PosDef := by
   have h := PosDef.one.conjTranspose_mul_mul_same (n := Fin d) (mulVec_injective_of_isUnit ((Matrix.isUnit_iff_isUnit_det _).mpr hG))
   rwa [Matrix.mul_one] at h
 
-theorem Nst_sub (u v : HaarTwirl.UG d) :
+theorem Nst_sub (u v : Rqc.UG d) :
     Nst G C v - Nst G C u = Gᴴ * (Cu C v - Cu C u) * G := by
   have hu : (u : Mat) * (u : Mat)ᴴ = 1 := mem_unitaryGroup_iff.mp u.2
   have hv : (v : Mat) * (v : Mat)ᴴ = 1 := mem_unitaryGroup_iff.mp v.2
@@ -191,21 +192,21 @@ theorem Nst_sub (u v : HaarTwirl.UG d) :
     Matrix.sub_mul]
   abel
 
-theorem continuous_Cu (C : Mat) : Continuous fun u : HaarTwirl.UG d => Cu C u := by
+theorem continuous_Cu (C : Mat) : Continuous fun u : Rqc.UG d => Cu C u := by
   unfold Cu
-  exact (HaarTwirl.continuous_coe.matrix_mul continuous_const).matrix_mul
-    HaarTwirl.continuous_coe.matrix_conjTranspose
+  exact (Rqc.continuous_coe.matrix_mul continuous_const).matrix_mul
+    Rqc.continuous_coe.matrix_conjTranspose
 
-theorem continuous_Nst (G C : Mat) : Continuous fun u : HaarTwirl.UG d => Nst G C u := by
+theorem continuous_Nst (G C : Mat) : Continuous fun u : Rqc.UG d => Nst G C u := by
   unfold Nst
-  exact (continuous_const.matrix_mul ((HaarTwirl.continuous_coe.matrix_mul continuous_const).matrix_mul
-    HaarTwirl.continuous_coe.matrix_conjTranspose)).matrix_mul continuous_const
+  exact (continuous_const.matrix_mul ((Rqc.continuous_coe.matrix_mul continuous_const).matrix_mul
+    Rqc.continuous_coe.matrix_conjTranspose)).matrix_mul continuous_const
 
 theorem continuous_push_Nst (B G C : Mat) (s : ℕ) :
-    Continuous fun p : HaarTwirl.UG d × (Fin s → HaarTwirl.UG d) => push B s p.2 (Nst G C p.1) := by
-  have hW : Continuous fun p : HaarTwirl.UG d × (Fin s → HaarTwirl.UG d) => Walk.W B s p.2 :=
+    Continuous fun p : Rqc.UG d × (Fin s → Rqc.UG d) => push B s p.2 (Nst G C p.1) := by
+  have hW : Continuous fun p : Rqc.UG d × (Fin s → Rqc.UG d) => Walk.W B s p.2 :=
     (Walk.continuous_W B s).comp continuous_snd
-  have hN : Continuous fun p : HaarTwirl.UG d × (Fin s → HaarTwirl.UG d) => Nst G C p.1 :=
+  have hN : Continuous fun p : Rqc.UG d × (Fin s → Rqc.UG d) => Nst G C p.1 :=
     (continuous_Nst G C).comp continuous_fst
   unfold push
   exact (hW.matrix_conjTranspose.matrix_mul hN).matrix_mul hW
@@ -284,7 +285,7 @@ theorem two_sided_err (hd : 0 < d) {X X' : Mat} (hX : X.PosDef) (hX' : X'.PosDef
 
 /-! ## Pairings, pull-backs and integral representations -/
 
-theorem trace_pair (B G C : Mat) (s : ℕ) (V : Fin s → HaarTwirl.UG d) (u v : HaarTwirl.UG d)
+theorem trace_pair (B G C : Mat) (s : ℕ) (V : Fin s → Rqc.UG d) (u v : Rqc.UG d)
     (M : Mat) :
     (M * (push B s V (Nst G C v) - push B s V (Nst G C u))).trace
       = (pb B G s V M * (Cu C v - Cu C u)).trace := by
@@ -301,7 +302,7 @@ theorem trace_pair (B G C : Mat) (s : ℕ) (V : Fin s → HaarTwirl.UG d) (u v :
   simp only [Matrix.mul_assoc]
 
 /-- `‖pb V M‖₂ = √(Nw (push V N₀) M)` -/
-theorem hs_pb (B G : Mat) (s : ℕ) (V : Fin s → HaarTwirl.UG d) (M : Mat) :
+theorem hs_pb (B G : Mat) (s : ℕ) (V : Fin s → Rqc.UG d) (M : Mat) :
     hs (pb B G s V M) = Real.sqrt (Nw (push B s V (Gᴴ * G)) M) := by
   have key : Nw (Gᴴ * G) (Walk.W B s V * M * (Walk.W B s V)ᴴ) = Nw (push B s V (Gᴴ * G)) M := by
     set W := Walk.W B s V
@@ -315,7 +316,7 @@ theorem hs_pb (B G : Mat) (s : ℕ) (V : Fin s → HaarTwirl.UG d) (M : Mat) :
   rw [hs, pb, frobSq_conj_eq_Nw, key]
 
 theorem continuous_pb (B G : Mat) (s : ℕ) {α : Type*} [TopologicalSpace α]
-    {V : α → Fin s → HaarTwirl.UG d} {M : α → Mat} (hV : Continuous V) (hM : Continuous M) :
+    {V : α → Fin s → Rqc.UG d} {M : α → Mat} (hV : Continuous V) (hM : Continuous M) :
     Continuous fun a => pb B G s (V a) (M a) := by
   unfold pb
   have hW : Continuous fun a => Walk.W B s (V a) := (Walk.continuous_W B s).comp hV
@@ -329,14 +330,14 @@ section main
 variable {B G C : Matrix (Fin d) (Fin d) ℂ} {ε : ℝ}
 
 /-- the error integrand (continuous in `(v, V)`, zero at `v = u`) -/
-def errV (B G C : Mat) (s : ℕ) (u v : HaarTwirl.UG d) (V : Fin s → HaarTwirl.UG d) : ℝ :=
+def errV (B G C : Mat) (s : ℕ) (u v : Rqc.UG d) (V : Fin s → Rqc.UG d) : ℝ :=
   |(push B s V (Nst G C u)).trace.re / (push B s V (Nst G C v)).trace.re - 1|
       * hs (pb B G s V (gradS (push B s V (Nst G C u))))
     + hs (pb B G s V (gradS (push B s V (Nst G C v)) - gradS (push B s V (Nst G C u))))
     + |(push B s V (Nst G C v)).trace.re / (push B s V (Nst G C u)).trace.re - 1|
       * hs (pb B G s V (gradS (push B s V (Nst G C v))))
 
-theorem errV_nonneg (B G C : Mat) (s : ℕ) (u v : HaarTwirl.UG d) (V : Fin s → HaarTwirl.UG d) :
+theorem errV_nonneg (B G C : Mat) (s : ℕ) (u v : Rqc.UG d) (V : Fin s → Rqc.UG d) :
     0 ≤ errV B G C s u v V := by
   unfold errV
   have := hs_nonneg (d := d)
@@ -348,8 +349,8 @@ theorem errV_nonneg (B G C : Mat) (s : ℕ) (u v : HaarTwirl.UG d) (V : Fin s �
   linarith
 
 theorem errV_self (hB : IsUnit B.det) (hG : IsUnit G.det) (hε1 : ε < 1)
-    (hlo : (ε • (1 : Mat) + C).PosSemidef) (s : ℕ) (u : HaarTwirl.UG d)
-    (V : Fin s → HaarTwirl.UG d) : errV B G C s u u V = 0 := by
+    (hlo : (ε • (1 : Mat) + C).PosSemidef) (s : ℕ) (u : Rqc.UG d)
+    (V : Fin s → Rqc.UG d) : errV B G C s u u V = 0 := by
   unfold errV
   rcases Nat.eq_zero_or_pos d with hd | hd
   · subst hd
@@ -362,7 +363,7 @@ theorem errV_self (hB : IsUnit B.det) (hG : IsUnit G.det) (hε1 : ε < 1)
   simp [hs, Rqc.frobSq]
 
 theorem continuous_push_gen (B G C : Mat) (s : ℕ) {α : Type*} [TopologicalSpace α]
-    {w : α → HaarTwirl.UG d} {V : α → Fin s → HaarTwirl.UG d} (hw : Continuous w)
+    {w : α → Rqc.UG d} {V : α → Fin s → Rqc.UG d} (hw : Continuous w)
     (hV : Continuous V) : Continuous fun a => push B s (V a) (Nst G C (w a)) := by
   have hW : Continuous fun a => Walk.W B s (V a) := (Walk.continuous_W B s).comp hV
   have hN : Continuous fun a => Nst G C (w a) := (continuous_Nst G C).comp hw
@@ -370,8 +371,8 @@ theorem continuous_push_gen (B G C : Mat) (s : ℕ) {α : Type*} [TopologicalSpa
   exact (hW.matrix_conjTranspose.matrix_mul hN).matrix_mul hW
 
 theorem continuous_errV (hB : IsUnit B.det) (hG : IsUnit G.det) (hε1 : ε < 1)
-    (hlo : (ε • (1 : Mat) + C).PosSemidef) (s : ℕ) (u : HaarTwirl.UG d) {α : Type*}
-    [TopologicalSpace α] {w : α → HaarTwirl.UG d} {V : α → Fin s → HaarTwirl.UG d}
+    (hlo : (ε • (1 : Mat) + C).PosSemidef) (s : ℕ) (u : Rqc.UG d) {α : Type*}
+    [TopologicalSpace α] {w : α → Rqc.UG d} {V : α → Fin s → Rqc.UG d}
     (hw : Continuous w) (hV : Continuous V) :
     Continuous fun a => errV B G C s u (w a) (V a) := by
   rcases Nat.eq_zero_or_pos d with hd | hd
@@ -401,7 +402,7 @@ theorem continuous_errV (hB : IsUnit B.det) (hG : IsUnit G.det) (hε1 : ε < 1)
     (continuous_hs.comp (continuous_pb B G s hV hg'))))
 
 /-- continuity of a parameter integral over the path measure -/
-theorem continuous_pint {s : ℕ} {f : HaarTwirl.UG d → (Fin s → HaarTwirl.UG d) → ℝ}
+theorem continuous_pint {s : ℕ} {f : Rqc.UG d → (Fin s → Rqc.UG d) → ℝ}
     (hf : Continuous (Function.uncurry f)) :
     Continuous fun u => ∫ V, f u V ∂Walk.P s := by
   have h := continuous_parametric_integral_of_continuous (μ := Walk.P (d := d) s) hf isCompact_univ
@@ -411,7 +412,7 @@ theorem continuous_pint {s : ℕ} {f : HaarTwirl.UG d → (Fin s → HaarTwirl.U
 /-- **Pointwise bound** along a future path `V` -/
 theorem pointwise_le (hB : IsUnit B.det) (hG : IsUnit G.det) (hε0 : 0 ≤ ε) (hε1 : ε < 1)
     (hC : Cᴴ = C) (hup : (ε • (1 : Mat) - C).PosSemidef) (hlo : (ε • (1 : Mat) + C).PosSemidef)
-    (s : ℕ) (u v : HaarTwirl.UG d) (V : Fin s → HaarTwirl.UG d) :
+    (s : ℕ) (u v : Rqc.UG d) (V : Fin s → Rqc.UG d) :
     |Sm (push B s V (Nst G C v)) - Sm (push B s V (Nst G C u))
         - (pb B G s V (gradS (push B s V (Gᴴ * G))) * (Cu C v - Cu C u)).trace.re|
       ≤ 2 * ε * hs ((v : Mat) - (u : Mat)) * (hs (pb B G s V (DK B G C s V u)) + errV B G C s u v V) := by
@@ -451,24 +452,24 @@ theorem pointwise_le (hB : IsUnit B.det) (hG : IsUnit G.det) (hε0 : 0 ≤ ε) (
   linarith
 
 theorem hR_eq_int (hB : IsUnit B.det) (hG : IsUnit G.det) (hε1 : ε < 1)
-    (hlo : (ε • (1 : Mat) + C).PosSemidef) (s : ℕ) (u : HaarTwirl.UG d) :
+    (hlo : (ε • (1 : Mat) + C).PosSemidef) (s : ℕ) (u : Rqc.UG d) :
     hR B G C s u = ∫ V, Sm (push B s V (Nst G C u)) ∂Walk.P s :=
   Pk_eq_integral WinReg_Sm hB s (Nst_posDef hG hε1 hlo u)
 
 theorem continuous_Sm_push (hB : IsUnit B.det) (hG : IsUnit G.det) (hε1 : ε < 1)
     (hlo : (ε • (1 : Mat) + C).PosSemidef) (s : ℕ) :
-    Continuous fun p : HaarTwirl.UG d × (Fin s → HaarTwirl.UG d) => Sm (push B s p.2 (Nst G C p.1)) :=
+    Continuous fun p : Rqc.UG d × (Fin s → Rqc.UG d) => Sm (push B s p.2 (Nst G C p.1)) :=
   continuousOn_Sm_posDef.comp_continuous (continuous_push_Nst B G C s)
     fun p => push_posDef hB s p.2 (Nst_posDef hG hε1 hlo p.1)
 
 theorem continuous_pb_grad0 (hB : IsUnit B.det) (hG : IsUnit G.det) (s : ℕ) :
-    Continuous fun V : Fin s → HaarTwirl.UG d => pb B G s V (gradS (push B s V (Gᴴ * G))) :=
+    Continuous fun V : Fin s → Rqc.UG d => pb B G s V (gradS (push B s V (Gᴴ * G))) :=
   continuous_pb B G s continuous_id
     (continuousOn_gradS.comp_continuous (continuous_push_left B s _)
       fun V => push_posDef hB s V (N0_posDef hG))
 
 /-- the linear part as a path average -/
-theorem ellR_sub (hB : IsUnit B.det) (hG : IsUnit G.det) (s : ℕ) (u v : HaarTwirl.UG d) :
+theorem ellR_sub (hB : IsUnit B.det) (hG : IsUnit G.det) (s : ℕ) (u v : Rqc.UG d) :
     ellR B G C s v - ellR B G C s u
       = ∫ V, (pb B G s V (gradS (push B s V (Gᴴ * G))) * (Cu C v - Cu C u)).trace.re ∂Walk.P s := by
   have hF := continuous_gradPk_integrand hB s (N0_posDef hG)
@@ -480,7 +481,7 @@ theorem ellR_sub (hB : IsUnit B.det) (hG : IsUnit G.det) (s : ℕ) (u v : HaarTw
     mint_mul_right _ ((continuous_const.matrix_mul hF).matrix_mul continuous_const),
     trace_mint (((continuous_const.matrix_mul hF).matrix_mul continuous_const).matrix_mul
       continuous_const)]
-  have hi : Integrable (fun V : Fin s → HaarTwirl.UG d =>
+  have hi : Integrable (fun V : Fin s → Rqc.UG d =>
       (G * (Walk.W B s V * gradS (push B s V (Gᴴ * G)) * (Walk.W B s V)ᴴ) * Gᴴ
         * (Cu C v - Cu C u)).trace) (Walk.P s) :=
     integrable_of_cont ((((continuous_const.matrix_mul hF).matrix_mul continuous_const).matrix_mul
@@ -492,12 +493,12 @@ theorem ellR_sub (hB : IsUnit B.det) (hG : IsUnit G.det) (s : ℕ) (u v : HaarTw
 theorem RR_upperGrad (hB : IsUnit B.det) (hG : IsUnit G.det) (hε0 : 0 ≤ ε) (hε1 : ε < 1)
     (hC : Cᴴ = C) (hup : (ε • (1 : Mat) - C).PosSemidef) (hlo : (ε • (1 : Mat) + C).PosSemidef)
     (s : ℕ) :
-    ∀ u : HaarTwirl.UG d, ∀ δ > 0, ∀ᶠ v in nhds u,
+    ∀ u : Rqc.UG d, ∀ δ > 0, ∀ᶠ v in nhds u,
       |RR B G C s v - RR B G C s u| ≤ (GammaR B G C ε s u + δ) * hs ((v : Mat) - (u : Mat)) := by
   intro u δ hδ
-  set c : HaarTwirl.UG d → ℝ := fun v => ∫ V, errV B G C s u v V ∂Walk.P s with hc
+  set c : Rqc.UG d → ℝ := fun v => ∫ V, errV B G C s u v V ∂Walk.P s with hc
   have hcc : Continuous c := continuous_pint (continuous_errV hB hG hε1 hlo s u
-    (w := fun p : HaarTwirl.UG d × (Fin s → HaarTwirl.UG d) => p.1) (V := fun p => p.2)
+    (w := fun p : Rqc.UG d × (Fin s → Rqc.UG d) => p.1) (V := fun p => p.2)
     continuous_fst continuous_snd)
   have hc0 : c u = 0 := by
     simp only [hc, errV_self hB hG hε1 hlo s u, integral_zero]
@@ -506,10 +507,10 @@ theorem RR_upperGrad (hB : IsUnit B.det) (hG : IsUnit G.det) (hε0 : 0 ≤ ε) (
     hcm.continuousAt.eventually (Iio_mem_nhds (by simp only [hc0, mul_zero]; exact hδ))
   filter_upwards [hev] with v hv
   -- integrands
-  have iS : ∀ w : HaarTwirl.UG d, Integrable (fun V => Sm (push B s V (Nst G C w))) (Walk.P s) :=
+  have iS : ∀ w : Rqc.UG d, Integrable (fun V => Sm (push B s V (Nst G C w))) (Walk.P s) :=
     fun w => integrable_of_cont_re (continuousOn_Sm_posDef.comp_continuous
       (continuous_push_left B s _) fun V => push_posDef hB s V (Nst_posDef hG hε1 hlo w))
-  have iL : Integrable (fun V : Fin s → HaarTwirl.UG d =>
+  have iL : Integrable (fun V : Fin s → Rqc.UG d =>
       (pb B G s V (gradS (push B s V (Gᴴ * G))) * (Cu C v - Cu C u)).trace.re) (Walk.P s) :=
     integrable_of_cont_re (Complex.continuous_re.comp
       (((continuous_pb_grad0 hB hG s).matrix_mul continuous_const).matrix_trace))
@@ -520,28 +521,28 @@ theorem RR_upperGrad (hB : IsUnit B.det) (hG : IsUnit G.det) (hε0 : 0 ≤ ε) (
       ← hR_eq_int hB hG hε1 hlo, ← hR_eq_int hB hG hε1 hlo]
     unfold RR; ring
   -- the bound integrand
-  have hDc : Continuous fun V : Fin s → HaarTwirl.UG d => hs (pb B G s V (DK B G C s V u)) := by
+  have hDc : Continuous fun V : Fin s → Rqc.UG d => hs (pb B G s V (DK B G C s V u)) := by
     refine continuous_hs.comp (continuous_pb B G s continuous_id ?_)
     unfold DK
     exact (continuousOn_gradS.comp_continuous (continuous_push_left B s _)
         fun V => push_posDef hB s V (Nst_posDef hG hε1 hlo u)).sub
       (continuousOn_gradS.comp_continuous (continuous_push_left B s _)
         fun V => push_posDef hB s V (N0_posDef hG))
-  have hEc : Continuous fun V : Fin s → HaarTwirl.UG d => errV B G C s u v V :=
-    continuous_errV hB hG hε1 hlo s u (w := fun _ : Fin s → HaarTwirl.UG d => v) (V := id)
+  have hEc : Continuous fun V : Fin s → Rqc.UG d => errV B G C s u v V :=
+    continuous_errV hB hG hε1 hlo s u (w := fun _ : Fin s → Rqc.UG d => v) (V := id)
       continuous_const continuous_id
   have iD := integrable_of_cont_re (μ := Walk.P (d := d) s) hDc
   have iE := integrable_of_cont_re (μ := Walk.P (d := d) s) hEc
   rw [eR]
   set K := 2 * ε * hs ((v : Mat) - (u : Mat))
-  have iA : Integrable (fun V : Fin s → HaarTwirl.UG d => |Sm (push B s V (Nst G C v))
+  have iA : Integrable (fun V : Fin s → Rqc.UG d => |Sm (push B s V (Nst G C v))
       - Sm (push B s V (Nst G C u))
       - (pb B G s V (gradS (push B s V (Gᴴ * G))) * (Cu C v - Cu C u)).trace.re|) (Walk.P s) := by
     exact (((iS v).sub (iS u)).sub iL).abs
-  have iB : Integrable (fun V : Fin s → HaarTwirl.UG d =>
+  have iB : Integrable (fun V : Fin s → Rqc.UG d =>
       K * (hs (pb B G s V (DK B G C s V u)) + errV B G C s u v V)) (Walk.P s) := by
     exact (iD.add iE).const_mul K
-  have hpt : ∀ V : Fin s → HaarTwirl.UG d, |Sm (push B s V (Nst G C v))
+  have hpt : ∀ V : Fin s → Rqc.UG d, |Sm (push B s V (Nst G C v))
       - Sm (push B s V (Nst G C u))
       - (pb B G s V (gradS (push B s V (Gᴴ * G))) * (Cu C v - Cu C u)).trace.re|
       ≤ K * (hs (pb B G s V (DK B G C s V u)) + errV B G C s u v V) :=
@@ -563,14 +564,14 @@ theorem RR_upperGrad (hB : IsUnit B.det) (hG : IsUnit G.det) (hε0 : 0 ≤ ε) (
 
 theorem continuous_RR (hB : IsUnit B.det) (hG : IsUnit G.det) (hε1 : ε < 1)
     (hlo : (ε • (1 : Mat) + C).PosSemidef) (s : ℕ) :
-    Continuous fun u : HaarTwirl.UG d => RR B G C s u := by
-  have h1 : Continuous fun u : HaarTwirl.UG d => hR B G C s u := by
-    have e : (fun u : HaarTwirl.UG d => hR B G C s u)
+    Continuous fun u : Rqc.UG d => RR B G C s u := by
+  have h1 : Continuous fun u : Rqc.UG d => hR B G C s u := by
+    have e : (fun u : Rqc.UG d => hR B G C s u)
         = fun u => ∫ V, Sm (push B s V (Nst G C u)) ∂Walk.P s :=
       funext fun u => hR_eq_int hB hG hε1 hlo s u
     rw [e]
     exact continuous_pint (continuous_Sm_push hB hG hε1 hlo s)
-  have h2 : Continuous fun u : HaarTwirl.UG d => ellR B G C s u := by
+  have h2 : Continuous fun u : Rqc.UG d => ellR B G C s u := by
     unfold ellR
     exact Complex.continuous_re.comp ((continuous_const.matrix_mul (continuous_Cu C)).matrix_trace)
   unfold RR
@@ -578,16 +579,16 @@ theorem continuous_RR (hB : IsUnit B.det) (hG : IsUnit G.det) (hε1 : ε < 1)
 
 theorem continuous_GammaR (hB : IsUnit B.det) (hG : IsUnit G.det) (hε1 : ε < 1)
     (hlo : (ε • (1 : Mat) + C).PosSemidef) (s : ℕ) :
-    Continuous fun u : HaarTwirl.UG d => GammaR B G C ε s u := by
-  have e : (fun u : HaarTwirl.UG d => GammaR B G C ε s u)
+    Continuous fun u : Rqc.UG d => GammaR B G C ε s u := by
+  have e : (fun u : Rqc.UG d => GammaR B G C ε s u)
       = fun u => 2 * ε * ∫ V, hs (pb B G s V (DK B G C s V u)) ∂Walk.P s := by
     funext u; unfold GammaR; simp only [hs_pb]
   rw [e]
   refine continuous_const.mul (continuous_pint ?_)
   have hX' := continuous_push_gen B G C s
-    (w := fun p : HaarTwirl.UG d × (Fin s → HaarTwirl.UG d) => p.1) (V := fun p => p.2)
+    (w := fun p : Rqc.UG d × (Fin s → Rqc.UG d) => p.1) (V := fun p => p.2)
     continuous_fst continuous_snd
-  have hX0 : Continuous fun p : HaarTwirl.UG d × (Fin s → HaarTwirl.UG d) =>
+  have hX0 : Continuous fun p : Rqc.UG d × (Fin s → Rqc.UG d) =>
       push B s p.2 (Gᴴ * G) := (continuous_push_left B s _).comp continuous_snd
   have hg' := continuousOn_gradS.comp_continuous hX'
     fun p => push_posDef hB s p.2 (Nst_posDef hG hε1 hlo p.1)
@@ -595,11 +596,11 @@ theorem continuous_GammaR (hB : IsUnit B.det) (hG : IsUnit G.det) (hε1 : ε < 1
   unfold DK
   exact continuous_hs.comp (continuous_pb B G s continuous_snd (hg'.sub hg0))
 
-theorem GammaR_nonneg (hε0 : 0 ≤ ε) (s : ℕ) (u : HaarTwirl.UG d) : 0 ≤ GammaR B G C ε s u :=
+theorem GammaR_nonneg (hε0 : 0 ≤ ε) (s : ℕ) (u : Rqc.UG d) : 0 ≤ GammaR B G C ε s u :=
   mul_nonneg (by linarith) (integral_nonneg fun _ => Real.sqrt_nonneg _)
 
 /-- `v = z u` (unitaries) ⇒ `v M vᴴ = u M uᴴ` -/
-theorem conj_phase {u v : HaarTwirl.UG d} {z : ℂ} (h : (v : Mat) = z • (u : Mat)) (M : Mat) :
+theorem conj_phase {u v : Rqc.UG d} {z : ℂ} (h : (v : Mat) = z • (u : Mat)) (M : Mat) :
     (v : Mat) * M * (v : Mat)ᴴ = (u : Mat) * M * (u : Mat)ᴴ := by
   have hv : (v : Mat) * (v : Mat)ᴴ = 1 := mem_unitaryGroup_iff.mp v.2
   have hu : (u : Mat) * (u : Mat)ᴴ = 1 := mem_unitaryGroup_iff.mp u.2
@@ -615,7 +616,7 @@ theorem conj_phase {u v : HaarTwirl.UG d} {z : ℂ} (h : (v : Mat) = z • (u : 
   rw [key M, ← Matrix.mul_one ((u : Mat) * M * (u : Mat)ᴴ), ← Matrix.mul_smul, hz]
 
 /-- **phase invariance** of `R` -/
-theorem RR_phase (s : ℕ) (u v : HaarTwirl.UG d) (z : ℂ) (h : (v : Mat) = z • (u : Mat)) :
+theorem RR_phase (s : ℕ) (u v : Rqc.UG d) (z : ℂ) (h : (v : Mat) = z • (u : Mat)) :
     RR B G C s v = RR B G C s u := by
   have e1 : Nst G C v = Nst G C u := by unfold Nst; rw [conj_phase h]
   have e2 : Cu C v = Cu C u := by unfold Cu; rw [conj_phase h]
@@ -623,7 +624,7 @@ theorem RR_phase (s : ℕ) (u v : HaarTwirl.UG d) (z : ℂ) (h : (v : Mat) = z �
   rw [e1, e2]
 
 /-- bridge: with `Y = G Gᴴ` and `B Bᴴ = 1 + C`, `h(u) = P^s S (step B u Y)` -/
-theorem hR_eq_step (hBB : B * Bᴴ = 1 + C) (s : ℕ) (u : HaarTwirl.UG d) :
+theorem hR_eq_step (hBB : B * Bᴴ = 1 + C) (s : ℕ) (u : Rqc.UG d) :
     hR B G C s u = Pk B Sm s (HaarTwirl.step B u (G * Gᴴ)) := by
   rw [step_swap (IsSpectral.Pk Sm_spectral B s), hBB]; rfl
 

@@ -1,4 +1,4 @@
-import ExactEntropy.HaarTwirl
+import RqcLean.Haar.Basic
 import ExactEntropy.Variance.AffSq
 import ExactEntropy.Walk.GramSchmidt
 import Mathlib.MeasureTheory.Integral.Prod
@@ -17,7 +17,7 @@ import RqcLean.Matrix.Frobenius
 -/
 
 open MeasureTheory Matrix Set Filter Topology
-open HaarTwirl
+open Rqc
 
 noncomputable section
 
@@ -53,7 +53,7 @@ theorem abs_re_trace_le (W : UG d) : |(Matrix.trace (W : 𝕄)).re| ≤ d := by
   rw [this]
   calc |∑ i, ((W : 𝕄) i i).re| ≤ ∑ i, |((W : 𝕄) i i).re| := Finset.abs_sum_le_sum_abs _ _
     _ ≤ ∑ _i : Fin d, (1 : ℝ) := Finset.sum_le_sum fun i _ =>
-        (Complex.abs_re_le_norm _).trans (entry_norm_le_one _ W.2 i i)
+        (Complex.abs_re_le_norm _).trans (entry_norm_bound_of_unitary W.2 i i)
     _ = d := by simp
 
 theorem abs_div_le_one [NeZero d] (W : UG d) : |(Matrix.trace (W : 𝕄)).re / d| ≤ 1 := by

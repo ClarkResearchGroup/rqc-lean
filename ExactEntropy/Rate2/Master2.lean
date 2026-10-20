@@ -219,13 +219,13 @@ theorem hasDerivAt_E_master2 (hB : IsUnit B.det) (t : ℕ) :
   set s : Set ℝ := Set.Ioo (1 / 2 : ℝ) (3 / 2) with hs_def
   have hs : s ∈ 𝓝 (1 : ℝ) := Ioo_mem_nhds (by norm_num) (by norm_num)
   have hW := Walk.X_mem_specIn B hB t
-  have hsum : ∀ (U : Fin t → HaarTwirl.UG d) (f : ℝ → ℝ),
+  have hsum : ∀ (U : Fin t → Rqc.UG d) (f : ℝ → ℝ),
       Rqc.specSum f (Walk.X B t U) = ∑ i, f ((hW U).1.eigenvalues i) :=
     fun U f => Rqc.specSum_of_isHermitian (hW U).1
   have hpos : ∀ U i, 0 < (hW U).1.eigenvalues i := fun U i =>
     (Walk.X_posDef B hB t U).eigenvalues_pos i
   have hle : ∀ U i, (hW U).1.eigenvalues i ≤ R := fun U i => (Rqc.eigenvalues_mem (hW U) i).2
-  have hidsum : ∀ U : Fin t → HaarTwirl.UG d,
+  have hidsum : ∀ U : Fin t → Rqc.UG d,
       Rqc.specSum id (Walk.X B t U) = ∑ i, (hW U).1.eigenvalues i := fun U =>
     (hsum U id).trans (by simp)
   have hidbound : ∀ U, |Rqc.specSum id (Walk.X B t U)| ≤ (d : ℝ) * R := by
@@ -269,7 +269,7 @@ theorem hasDerivAt_E_master2 (hB : IsUnit B.det) (t : ℕ) :
   simpa only [Real.rpow_one] using hderiv
 
 /-- `d³ D̂ Z² = (tr X)² · tr X log X` (definitions of `Walk.Dhat`, `Walk.Z`; template `Rate.Dhat_mul_Z`) -/
-theorem Dhat_mul_Zsq (t : ℕ) (U : Fin t → HaarTwirl.UG d) :
+theorem Dhat_mul_Zsq (t : ℕ) (U : Fin t → Rqc.UG d) :
     (d : ℝ) ^ 3 * (Walk.Dhat B t U * Walk.Z B t U ^ 2)
       = Rqc.specSum id (Walk.X B t U) ^ 2
         * Rqc.specSum (fun x => x * Real.log x) (Walk.X B t U) := by
@@ -337,12 +337,12 @@ end labels
 theorem hasDerivAt_psi_shift_gen {X : Matrix (Fin d) (Fin d) ℂ} (hX : X.PosDef) (α : Fin d → ℝ)
     (m : Fin d) (n₀ : ℝ) :
     HasDerivAt (fun n => Spectral.psi (shift α n m) X)
-      (∫ V, (∏ i, Walk.pivots (HaarTwirl.cj V X) i ^ (shift α n₀ m i - staircase d i))
-          * Real.log (Walk.pivots (HaarTwirl.cj V X) m) ∂HaarTwirl.haarU) n₀ := by
-  set pp : Fin d → HaarTwirl.UG d → ℝ := fun i V => Walk.pivots (HaarTwirl.cj V X) i with hpp
+      (∫ V, (∏ i, Walk.pivots (Rqc.cj V X) i ^ (shift α n₀ m i - staircase d i))
+          * Real.log (Walk.pivots (Rqc.cj V X) m) ∂Rqc.haarU) n₀ := by
+  set pp : Fin d → Rqc.UG d → ℝ := fun i V => Walk.pivots (Rqc.cj V X) i with hpp
   have hpc : ∀ i, Continuous (pp i) := fun i => Walk.Moments_continuous_pivot hX i
-  have hpos : ∀ i V, 0 < pp i V := fun i V => Walk.pivots_pos (Spectral.psi_cj_posDef hX V) i
-  set G : HaarTwirl.UG d → ℝ := fun V => ∏ i, pp i V ^ (α i - staircase d i) with hG
+  have hpos : ∀ i V, 0 < pp i V := fun i V => Walk.pivots_pos (Rqc.cj_posDef hX V) i
+  set G : Rqc.UG d → ℝ := fun V => ∏ i, pp i V ^ (α i - staircase d i) with hG
   have hGc : Continuous G := continuous_finsetProd _ fun i _ =>
     (hpc i).rpow_const fun V => Or.inl (hpos i V).ne'
   have hsplit : ∀ (n : ℝ) V,
@@ -394,7 +394,7 @@ theorem hasDerivAt_psi_shift_gen {X : Matrix (Fin d) (Fin d) ℂ} (hX : X.PosDef
   have hF'c : ∀ n : ℝ, Continuous fun V => G V * (pp m V ^ n * Real.log (pp m V)) := fun n =>
     hGc.mul (((hpc m).rpow_const fun V => Or.inl (hpos m V).ne').mul
       ((hpc m).log fun V => (hpos m V).ne'))
-  have hmain := hasDerivAt_integral_of_dominated_loc_of_deriv_le (μ := HaarTwirl.haarU)
+  have hmain := hasDerivAt_integral_of_dominated_loc_of_deriv_le (μ := Rqc.haarU)
     (F := fun n V => G V * pp m V ^ n) (x₀ := n₀)
     (bound := fun _ => CG * (Real.exp (L * (|n₀| + 1)) * L)) hs
     (Eventually.of_forall fun n => (hFc n).aestronglyMeasurable)
@@ -410,7 +410,7 @@ theorem hasDerivAt_psi_shift_gen {X : Matrix (Fin d) (Fin d) ℂ} (hX : X.PosDef
       (Real.hasStrictDerivAt_const_rpow (hpos m V) x).hasDerivAt.const_mul (G V))
   obtain ⟨-, hderiv⟩ := hmain
   have e : (fun n => Spectral.psi (shift α n m) X)
-      = fun n => ∫ V, G V * pp m V ^ n ∂HaarTwirl.haarU := by
+      = fun n => ∫ V, G V * pp m V ^ n ∂Rqc.haarU := by
     funext n
     rw [Spectral.psi_def]
     exact integral_congr_ae (Eventually.of_forall fun V => hsplit n V)
@@ -429,12 +429,12 @@ variable {k : ℕ}
 theorem psi_labM2_eq (X : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ) (m : Fin (k + 1)) (hm : m ≠ 0)
     (n : ℝ) :
     Spectral.psi (labM2 (k + 1) m n) X
-      = ∫ V, Walk.pivots (HaarTwirl.cj V X) 0 ^ 2 * Walk.pivots (HaarTwirl.cj V X) m ^ n
-          ∂HaarTwirl.haarU := by
+      = ∫ V, Walk.pivots (Rqc.cj V X) 0 ^ 2 * Walk.pivots (Rqc.cj V X) m ^ n
+          ∂Rqc.haarU := by
   rw [Spectral.psi_def]
   congr 1
   funext V
-  set p : Fin (k + 1) → ℝ := fun i => Walk.pivots (HaarTwirl.cj V X) i with hpdef
+  set p : Fin (k + 1) → ℝ := fun i => Walk.pivots (Rqc.cj V X) i with hpdef
   have he : ∀ i, labM2 (k + 1) m n i - staircase (k + 1) i
       = (if (i : ℕ) = 0 then 2 else 0) + (if i = m then n else 0) := by
     intro i
@@ -451,7 +451,7 @@ theorem psi_labM2_eq (X : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ) (m : Fin (k + 
 /-- `ψ_{δ+(n+2)e₁}(X) = E_V π₀^{n+2}` -/
 theorem psi_labM2_zero_eq (X : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ) (n : ℝ) :
     Spectral.psi (labM2 (k + 1) 0 n) X
-      = ∫ V, Walk.pivots (HaarTwirl.cj V X) 0 ^ (n + 2) ∂HaarTwirl.haarU := by
+      = ∫ V, Walk.pivots (Rqc.cj V X) 0 ^ (n + 2) ∂Rqc.haarU := by
   rw [Spectral.psi_def]
   congr 1
   funext V
@@ -472,12 +472,12 @@ theorem psi_labM2_zero_eq (X : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ) (n : ℝ)
 theorem psi_labM11_eq (X : Matrix (Fin (k + 2)) (Fin (k + 2)) ℂ) (m : Fin (k + 2))
     (hm : 2 ≤ (m : ℕ)) (n : ℝ) :
     Spectral.psi (labM11 (k + 2) m n) X
-      = ∫ V, Walk.pivots (HaarTwirl.cj V X) 0 * Walk.pivots (HaarTwirl.cj V X) 1
-          * Walk.pivots (HaarTwirl.cj V X) m ^ n ∂HaarTwirl.haarU := by
+      = ∫ V, Walk.pivots (Rqc.cj V X) 0 * Walk.pivots (Rqc.cj V X) 1
+          * Walk.pivots (Rqc.cj V X) m ^ n ∂Rqc.haarU := by
   rw [Spectral.psi_def]
   congr 1
   funext V
-  set p : Fin (k + 2) → ℝ := fun i => Walk.pivots (HaarTwirl.cj V X) i with hpdef
+  set p : Fin (k + 2) → ℝ := fun i => Walk.pivots (Rqc.cj V X) i with hpdef
   have hm0 : m ≠ 0 := fun h => by rw [h] at hm; simp at hm
   have hm1 : m ≠ 1 := fun h => by rw [h] at hm; simp at hm
   have h01 : (0 : Fin (k + 2)) ≠ 1 := by simp
@@ -503,12 +503,12 @@ theorem psi_labM11_eq (X : Matrix (Fin (k + 2)) (Fin (k + 2)) ℂ) (m : Fin (k +
 /-- `ψ_{δ+(n+1)e₁+e₂}(X) = E_V π₀^{n+1} π₁` -/
 theorem psi_labM11_zero_eq (X : Matrix (Fin (k + 2)) (Fin (k + 2)) ℂ) (n : ℝ) :
     Spectral.psi (labM11 (k + 2) 0 n) X
-      = ∫ V, Walk.pivots (HaarTwirl.cj V X) 0 ^ (n + 1) * Walk.pivots (HaarTwirl.cj V X) 1
-          ∂HaarTwirl.haarU := by
+      = ∫ V, Walk.pivots (Rqc.cj V X) 0 ^ (n + 1) * Walk.pivots (Rqc.cj V X) 1
+          ∂Rqc.haarU := by
   rw [Spectral.psi_def]
   congr 1
   funext V
-  set p : Fin (k + 2) → ℝ := fun i => Walk.pivots (HaarTwirl.cj V X) i with hpdef
+  set p : Fin (k + 2) → ℝ := fun i => Walk.pivots (Rqc.cj V X) i with hpdef
   have h01 : (0 : Fin (k + 2)) ≠ 1 := by simp
   have he : ∀ i, labM11 (k + 2) 0 n i - staircase (k + 2) i
       = (if (i : ℕ) = 0 ∨ (i : ℕ) = 1 then 1 else 0) + (if i = 0 then n else 0) := by
@@ -530,12 +530,12 @@ theorem psi_labM11_zero_eq (X : Matrix (Fin (k + 2)) (Fin (k + 2)) ℂ) (n : ℝ
 /-- `ψ_{δ+e₁+(n+1)e₂}(X) = E_V π₀ π₁^{n+1}` -/
 theorem psi_labM11_one_eq (X : Matrix (Fin (k + 2)) (Fin (k + 2)) ℂ) (n : ℝ) :
     Spectral.psi (labM11 (k + 2) 1 n) X
-      = ∫ V, Walk.pivots (HaarTwirl.cj V X) 0 * Walk.pivots (HaarTwirl.cj V X) 1 ^ (n + 1)
-          ∂HaarTwirl.haarU := by
+      = ∫ V, Walk.pivots (Rqc.cj V X) 0 * Walk.pivots (Rqc.cj V X) 1 ^ (n + 1)
+          ∂Rqc.haarU := by
   rw [Spectral.psi_def]
   congr 1
   funext V
-  set p : Fin (k + 2) → ℝ := fun i => Walk.pivots (HaarTwirl.cj V X) i with hpdef
+  set p : Fin (k + 2) → ℝ := fun i => Walk.pivots (Rqc.cj V X) i with hpdef
   have h01 : (0 : Fin (k + 2)) ≠ 1 := by simp
   have he : ∀ i, labM11 (k + 2) 1 n i - staircase (k + 2) i
       = (if (i : ℕ) = 0 ∨ (i : ℕ) = 1 then 1 else 0) + (if i = 1 then n else 0) := by

@@ -4,6 +4,7 @@ import ExactEntropy.Variance.Poincare
 import RqcLean.Matrix.Frobenius
 import RqcLean.Matrix.SpecSum
 import RqcLean.Probability.Integrable
+import ExactEntropy.HaarStep
 
 /-!
 # The upper gradient of `g u = P^s S (step B u Y)` (Tier 2, plan §0(c))
@@ -38,13 +39,13 @@ local notation "Mat" => Matrix (Fin d) (Fin d) ℂ
 
 /-! ## Congruence form of the step and spectral windows -/
 
-theorem step_eq_K (B : Mat) (u : HaarTwirl.UG d) (N : Mat) :
+theorem step_eq_K (B : Mat) (u : Rqc.UG d) (N : Mat) :
     HaarTwirl.step B u N = (Bᴴ * star (u : Mat)) * N * (Bᴴ * star (u : Mat))ᴴ := by
   rw [step_eq]
   simp only [conjTranspose_mul, conjTranspose_conjTranspose, Matrix.star_eq_conjTranspose,
     Matrix.mul_assoc]
 
-theorem isUnit_K {B : Mat} (hB : IsUnit B.det) (u : HaarTwirl.UG d) :
+theorem isUnit_K {B : Mat} (hB : IsUnit B.det) (u : Rqc.UG d) :
     IsUnit (Bᴴ * star (u : Mat)).det := by
   rw [det_mul, det_conjTranspose]
   exact hB.star.mul (isUnit_det_of_right_inverse (mem_unitaryGroup_iff'.mp u.2))
@@ -53,7 +54,7 @@ theorem re_dot_self (x : Fin d → ℂ) : (star x ⬝ᵥ x).re = nsq x := by
   rw [← re_quad_one, one_mulVec]
 
 theorem step_mem_specIn {B : Mat} (hB : IsUnit B.det) {a b : ℝ} (ha : 0 < a) {N : Mat}
-    (hN : N ∈ Rqc.specIn a b) (u : HaarTwirl.UG d) :
+    (hN : N ∈ Rqc.specIn a b) (u : Rqc.UG d) :
     HaarTwirl.step B u N ∈
       Rqc.specIn (a / (Rqc.frobSq B⁻¹ + 1)) (max b 0 * Rqc.frobSq B) := by
   have hK : HaarTwirl.step B u N = ((u : Mat) * B)ᴴ * N * ((u : Mat) * B) := by
@@ -145,13 +146,13 @@ theorem posDef_mem_specIn {X : Mat} (hX : X.PosDef) :
   constructor <;> linarith
 
 theorem continuous_step_left (B N : Mat) :
-    Continuous fun u : HaarTwirl.UG d => HaarTwirl.step B u N := by
-  have hu : Continuous fun u : HaarTwirl.UG d => (u : Mat) := HaarTwirl.continuous_coe
+    Continuous fun u : Rqc.UG d => HaarTwirl.step B u N := by
+  have hu : Continuous fun u : Rqc.UG d => (u : Mat) := Rqc.continuous_coe
   simp only [step_eq]
   exact (((continuous_const.matrix_mul hu.star).matrix_mul continuous_const).matrix_mul
     hu).matrix_mul continuous_const
 
-theorem continuous_step_right (B : Mat) (u : HaarTwirl.UG d) :
+theorem continuous_step_right (B : Mat) (u : Rqc.UG d) :
     Continuous fun N : Mat => HaarTwirl.step B u N := by
   simp only [step_eq]
   exact ((continuous_const.matrix_mul continuous_id).matrix_mul continuous_const).matrix_mul
@@ -166,13 +167,13 @@ def WinReg (F : Mat → ℝ) : Prop :=
 
 theorem WinReg.continuous_comp {F : Mat → ℝ} (hF : WinReg F) {B : Mat} (hB : IsUnit B.det)
     {a b : ℝ} (ha : 0 < a) {N : Mat} (hN : N ∈ Rqc.specIn a b) :
-    Continuous fun u : HaarTwirl.UG d => F (HaarTwirl.step B u N) :=
+    Continuous fun u : Rqc.UG d => F (HaarTwirl.step B u N) :=
   (hF _ (max b 0 * Rqc.frobSq B) (div_pos ha (by linarith [Rqc.frobSq_nonneg B⁻¹]))).1.comp_continuous
     (continuous_step_left B N) (fun u => step_mem_specIn hB ha hN u)
 
 theorem WinReg.continuous_comp_posDef {F : Mat → ℝ} (hF : WinReg F) {B : Mat}
     (hB : IsUnit B.det) {N : Mat} (hN : N.PosDef) :
-    Continuous fun u : HaarTwirl.UG d => F (HaarTwirl.step B u N) := by
+    Continuous fun u : Rqc.UG d => F (HaarTwirl.step B u N) := by
   obtain ⟨a, b, ha, hab⟩ := posDef_mem_specIn hN
   exact hF.continuous_comp hB ha hab
 
@@ -181,7 +182,7 @@ theorem WinReg.P1step {F : Mat → ℝ} (hF : WinReg F) {B : Mat} (hB : IsUnit B
   intro a b ha
   have ha' : 0 < a / (Rqc.frobSq B⁻¹ + 1) := div_pos ha (by linarith [Rqc.frobSq_nonneg B⁻¹])
   obtain ⟨hc, M, hM⟩ := hF _ (max b 0 * Rqc.frobSq B) ha'
-  have hmem := fun {N : Mat} (hN : N ∈ Rqc.specIn a b) (u : HaarTwirl.UG d) =>
+  have hmem := fun {N : Mat} (hN : N ∈ Rqc.specIn a b) (u : Rqc.UG d) =>
     step_mem_specIn hB ha hN u
   refine ⟨?_, M, fun X hX => ?_⟩
   · refine continuousOn_of_dominated (bound := fun _ => M) (fun X hX => ?_) (fun X hX => ?_)
@@ -190,7 +191,7 @@ theorem WinReg.P1step {F : Mat → ℝ} (hF : WinReg F) {B : Mat} (hB : IsUnit B
     · exact Filter.Eventually.of_forall fun u => by
         rw [Real.norm_eq_abs]; exact hM _ (hmem hX u)
     · exact hc.comp (continuous_step_right B u).continuousOn fun N hN => hmem hN u
-  · have h := norm_integral_le_of_norm_le_const (μ := HaarTwirl.haarU (d := d))
+  · have h := norm_integral_le_of_norm_le_const (μ := Rqc.haarU (d := d))
       (f := fun u => F (HaarTwirl.step B u X)) (C := M)
       (Filter.Eventually.of_forall fun u => by rw [Real.norm_eq_abs]; exact hM _ (hmem hX u))
     simpa [Variance.P1, probReal_univ] using h
@@ -303,7 +304,7 @@ theorem KG_Sm : KG (Sm (d := d)) (fun X => Real.sqrt (Gm X)) := by
   nlinarith [mul_le_mul_of_nonneg_left htr hP]
 
 theorem step_posDef {B : Mat} (hB : IsUnit B.det) {N : Mat} (hN : N.PosDef)
-    (u : HaarTwirl.UG d) : (HaarTwirl.step B u N).PosDef := by
+    (u : Rqc.UG d) : (HaarTwirl.step B u N).PosDef := by
   obtain ⟨a, b, ha, hab⟩ := posDef_mem_specIn hN
   exact specIn_posDef (div_pos ha (by linarith [Rqc.frobSq_nonneg B⁻¹])) (step_mem_specIn hB ha hab u)
 
@@ -316,7 +317,7 @@ theorem congr_sub' (K N N' : Mat) : K * N' * Kᴴ - K * N * Kᴴ = K * (N' - N) 
 
 theorem integrable_comp_step {F : Mat → ℝ} (hF : WinReg F) {B : Mat} (hB : IsUnit B.det)
     {N : Mat} (hN : N.PosDef) :
-    Integrable (fun u : HaarTwirl.UG d => F (HaarTwirl.step B u N)) HaarTwirl.haarU :=
+    Integrable (fun u : Rqc.UG d => F (HaarTwirl.step B u N)) Rqc.haarU :=
   Rqc.integrable_of_continuous _ (hF.continuous_comp_posDef hB hN)
 
 theorem KG.P1step {F H : Mat → ℝ} (hKG : KG F H) (hF : WinReg F) (hH : WinReg H) {B : Mat}
@@ -402,7 +403,7 @@ include hε0 hε3 hC hBB hup hlo
 
 /-- **Two-sided one-step bound**: with `N_w = step B w Y`, `Γ_F = GammaF B s`,
 `|F N_v − F N_u| ≤ max(Γ_F N_u, Γ_F N_v) · (2ε/(1−ε)) hs(u−v) / (1 − η)`. -/
-theorem two_sided {Y : Mat} (hY : Y.PosDef) (s : ℕ) (u v : HaarTwirl.UG d) :
+theorem two_sided {Y : Mat} (hY : Y.PosDef) (s : ℕ) (u v : Rqc.UG d) :
     |Pk B Sm s (HaarTwirl.step B v Y) - Pk B Sm s (HaarTwirl.step B u Y)| ≤
       max (GammaF B s (HaarTwirl.step B u Y)) (GammaF B s (HaarTwirl.step B v Y)) *
         (2 * ε / (1 - ε) * hs ((u : Mat) - (v : Mat))) /
@@ -423,7 +424,7 @@ theorem two_sided {Y : Mat} (hY : Y.PosDef) (s : ℕ) (u v : HaarTwirl.UG d) :
     have : η < 1 := lt_of_le_of_lt hηm (by rw [div_lt_one h1ε]; linarith)
     linarith
   -- positive definiteness
-  have hMpd : ∀ w : HaarTwirl.UG d,
+  have hMpd : ∀ w : Rqc.UG d,
       (Gᴴ * ((w : Mat) * (1 + C) * (w : Mat)ᴴ) * G).PosDef := by
     intro w
     have e : Gᴴ * ((w : Mat) * (1 + C) * (w : Mat)ᴴ) * G =
@@ -442,7 +443,7 @@ theorem two_sided {Y : Mat} (hY : Y.PosDef) (s : ℕ) (u v : HaarTwirl.UG d) :
   rw [conjTranspose_conjTranspose, hs_sub_comm (v : Mat)] at hL'
   -- affSq bounds
   have hGdet : IsUnit Gᴴ.det := by rw [det_conjTranspose]; exact hG.star
-  have haff : ∀ w w' : HaarTwirl.UG d,
+  have haff : ∀ w w' : Rqc.UG d,
       Real.sqrt (affSq (Gᴴ * ((w : Mat) * (1 + C) * (w : Mat)ᴴ) * G)
         (Gᴴ * ((w' : Mat) * (1 + C) * (w' : Mat)ᴴ) * G - Gᴴ * ((w : Mat) * (1 + C) * (w : Mat)ᴴ) * G))
         ≤ 2 * ε * hs ((w : Mat) - (w' : Mat)) / (1 - ε) := by
@@ -496,7 +497,7 @@ theorem two_sided {Y : Mat} (hY : Y.PosDef) (s : ℕ) (u v : HaarTwirl.UG d) :
 /-- **Upper gradient** (the `∀ᶠ` clause of `PoincareU`) for `g u = P^s S (step B u Y)` with
 `Γ_g u = (2ε/(1−ε)) · Γ_F (step B u Y)`. -/
 theorem g_upperGrad {Y : Mat} (hY : Y.PosDef) (s : ℕ) :
-    ∀ u : HaarTwirl.UG d, ∀ δ > 0, ∀ᶠ v in nhds u,
+    ∀ u : Rqc.UG d, ∀ δ > 0, ∀ᶠ v in nhds u,
       |Pk B Sm s (HaarTwirl.step B v Y) - Pk B Sm s (HaarTwirl.step B u Y)| ≤
         (2 * ε / (1 - ε) * GammaF B s (HaarTwirl.step B u Y) + δ) *
           hs ((v : Mat) - (u : Mat)) := by
@@ -505,13 +506,13 @@ theorem g_upperGrad {Y : Mat} (hY : Y.PosDef) (s : ℕ) :
   have h1ε : 0 < 1 - ε := by linarith
   have hB := isUnit_det_of_BB hε1 hBB hlo
   set H := GammaF B s
-  have hHc : Continuous fun v : HaarTwirl.UG d => H (HaarTwirl.step B v Y) :=
+  have hHc : Continuous fun v : Rqc.UG d => H (HaarTwirl.step B v Y) :=
     (WinReg_GammaF hB s).continuous_comp_posDef hB hY
-  have hsc : Continuous fun v : HaarTwirl.UG d => hs ((u : Mat) - (v : Mat)) :=
-    continuous_hs.comp (continuous_const.sub HaarTwirl.continuous_coe)
-  set φ : HaarTwirl.UG d → ℝ := fun v => max (H (HaarTwirl.step B u Y)) (H (HaarTwirl.step B v Y))
+  have hsc : Continuous fun v : Rqc.UG d => hs ((u : Mat) - (v : Mat)) :=
+    continuous_hs.comp (continuous_const.sub Rqc.continuous_coe)
+  set φ : Rqc.UG d → ℝ := fun v => max (H (HaarTwirl.step B u Y)) (H (HaarTwirl.step B v Y))
       * (2 * ε / (1 - ε)) / (1 - min (2 * ε * hs ((u : Mat) - (v : Mat))) (2 * ε) / (1 - ε)) with hφ
-  have hden : ∀ v : HaarTwirl.UG d,
+  have hden : ∀ v : Rqc.UG d,
       0 < 1 - min (2 * ε * hs ((u : Mat) - (v : Mat))) (2 * ε) / (1 - ε) := by
     intro v
     have : min (2 * ε * hs ((u : Mat) - (v : Mat))) (2 * ε) / (1 - ε) ≤ 2 * ε / (1 - ε) :=
@@ -541,12 +542,12 @@ end main
 
 /-- continuity of `Γ_g u = (2ε/(1−ε)) · Γ_F (step B u Y)` -/
 theorem continuous_Gamma_g {B : Mat} (hB : IsUnit B.det) {Y : Mat} (hY : Y.PosDef) (s : ℕ)
-    (κ : ℝ) : Continuous fun u : HaarTwirl.UG d => κ * GammaF B s (HaarTwirl.step B u Y) :=
+    (κ : ℝ) : Continuous fun u : Rqc.UG d => κ * GammaF B s (HaarTwirl.step B u Y) :=
   continuous_const.mul ((WinReg_GammaF hB s).continuous_comp_posDef hB hY)
 
 /-- continuity of `g u = P^s S (step B u Y)` -/
 theorem continuous_g {B : Mat} (hB : IsUnit B.det) {Y : Mat} (hY : Y.PosDef) (s : ℕ) :
-    Continuous fun u : HaarTwirl.UG d => Pk B Sm s (HaarTwirl.step B u Y) :=
+    Continuous fun u : Rqc.UG d => Pk B Sm s (HaarTwirl.step B u Y) :=
   (WinReg_Sm.Pkstep hB s).continuous_comp_posDef hB hY
 
 end Variance

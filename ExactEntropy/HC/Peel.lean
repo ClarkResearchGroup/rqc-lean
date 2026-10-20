@@ -237,7 +237,7 @@ theorem schurC_inv {M : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ} (hM : M.PosDef) 
 /-! ## The block-diagonal unitary `diag(1, U′)` -/
 
 /-- the block-diagonal unitary `diag(1, U′)` -/
-def embedU (U' : HaarTwirl.UG k) : HaarTwirl.UG (k + 1) :=
+def embedU (U' : Rqc.UG k) : Rqc.UG (k + 1) :=
   ⟨(Matrix.fromBlocks (1 : Matrix (Fin 1) (Fin 1) ℂ) 0 0 (U' : Matrix (Fin k) (Fin k) ℂ)).submatrix
       (splitZero k) (splitZero k), by
     rw [Matrix.mem_unitaryGroup_iff, Matrix.star_eq_conjTranspose, conjTranspose_submatrix,
@@ -246,9 +246,9 @@ def embedU (U' : HaarTwirl.UG k) : HaarTwirl.UG (k + 1) :=
       rw [← Matrix.star_eq_conjTranspose]; exact Matrix.mem_unitaryGroup_iff.mp U'.2
     simp [hU']⟩
 
-theorem cj_embedU_eq (U' : HaarTwirl.UG k) (M : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ)
+theorem cj_embedU_eq (U' : Rqc.UG k) (M : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ)
     (hM : M.IsHermitian) :
-    HaarTwirl.cj (embedU U') M =
+    Rqc.cj (embedU U') M =
       (Matrix.fromBlocks (blockA M) (blockB M * star (U' : Matrix (Fin k) (Fin k) ℂ))
           ((U' : Matrix (Fin k) (Fin k) ℂ) * (blockB M)ᴴ)
           ((U' : Matrix (Fin k) (Fin k) ℂ) * blockD M * star (U' : Matrix (Fin k) (Fin k) ℂ))
@@ -276,29 +276,29 @@ theorem cj_embedU_eq (U' : HaarTwirl.UG k) (M : Matrix (Fin (k + 1)) (Fin (k + 1
   simp [Matrix.fromBlocks_multiply]
 
 /-- conjugation by `embedU U′` fixes the `(0,0)` entry. -/
-theorem cj_embedU_zero_zero (U' : HaarTwirl.UG k) {M : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ}
-    (hM : M.IsHermitian) : HaarTwirl.cj (embedU U') M 0 0 = M 0 0 := by
+theorem cj_embedU_zero_zero (U' : Rqc.UG k) {M : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ}
+    (hM : M.IsHermitian) : Rqc.cj (embedU U') M 0 0 = M 0 0 := by
   rw [cj_embedU_eq U' M hM]
   simp [Matrix.submatrix_apply, blockA]
 
 /-- conjugation by `embedU U′` conjugates the Schur complement by `U′`. -/
 theorem schurC_cj_embedU {M : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ} (hM : M.PosDef)
-    (U' : HaarTwirl.UG k) :
-    schurC (HaarTwirl.cj (embedU U') M) = HaarTwirl.cj U' (schurC M) := by
+    (U' : Rqc.UG k) :
+    schurC (Rqc.cj (embedU U') M) = Rqc.cj U' (schurC M) := by
   have h00 := posDef_diag_ne_zero hM
-  have hcj00 : HaarTwirl.cj (embedU U') M 0 0 = M 0 0 := cj_embedU_zero_zero U' hM.1
-  have hcjHerm : (HaarTwirl.cj (embedU U') M).IsHermitian :=
-    (Spectral.psi_cj_posDef hM (embedU U')).1
-  have hblockA : blockA (HaarTwirl.cj (embedU U') M) = blockA M := by
+  have hcj00 : Rqc.cj (embedU U') M 0 0 = M 0 0 := cj_embedU_zero_zero U' hM.1
+  have hcjHerm : (Rqc.cj (embedU U') M).IsHermitian :=
+    (Rqc.cj_posDef hM (embedU U')).1
+  have hblockA : blockA (Rqc.cj (embedU U') M) = blockA M := by
     ext i j; simp [blockA, hcj00]
-  have hblockB : blockB (HaarTwirl.cj (embedU U') M) =
+  have hblockB : blockB (Rqc.cj (embedU U') M) =
       blockB M * star (U' : Matrix (Fin k) (Fin k) ℂ) := by
     ext i j
     have hij : i = 0 := Subsingleton.elim i 0
     subst hij
     rw [cj_embedU_eq U' M hM.1]
     simp [blockB, Matrix.submatrix_apply]
-  have hblockD : blockD (HaarTwirl.cj (embedU U') M) =
+  have hblockD : blockD (Rqc.cj (embedU U') M) =
       (U' : Matrix (Fin k) (Fin k) ℂ) * blockD M * star (U' : Matrix (Fin k) (Fin k) ℂ) := by
     ext i j
     rw [cj_embedU_eq U' M hM.1]
@@ -311,7 +311,7 @@ theorem schurC_cj_embedU {M : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ} (hM : M.Po
     congr 1
     rw [← Matrix.star_eq_conjTranspose, star_star]
   rw [hBH]
-  unfold HaarTwirl.cj
+  unfold Rqc.cj
   simp only [Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_assoc]
 
 /-! ## S3: Haar peeling -/
@@ -326,63 +326,63 @@ theorem staircase_succ (j : Fin k) :
 
 /-- `embedU` is continuous, as a map into matrices. -/
 theorem continuous_embedU_coe :
-    Continuous fun U' : HaarTwirl.UG k => (embedU U' : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ) :=
+    Continuous fun U' : Rqc.UG k => (embedU U' : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ) :=
   (Continuous.matrix_fromBlocks continuous_const continuous_const continuous_const
-    HaarTwirl.continuous_coe).matrix_submatrix _ _
+    Rqc.continuous_coe).matrix_submatrix _ _
 
 /-- `embedU` is continuous. -/
-theorem continuous_embedU : Continuous (embedU : HaarTwirl.UG k → HaarTwirl.UG (k + 1)) :=
+theorem continuous_embedU : Continuous (embedU : Rqc.UG k → Rqc.UG (k + 1)) :=
   continuous_embedU_coe.subtype_mk (fun U' => (embedU U').2)
 
 /-- **S3**: peeling the first pivot off `ψ_α` by Haar invariance. -/
 theorem psi_peel {k : ℕ} (α : Fin (k + 1) → ℝ) {X : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ}
     (hX : X.PosDef) :
-    Spectral.psi α X = ∫ V, (Walk.pivots (HaarTwirl.cj V X) 0) ^ (α 0 - Spherical.staircase (k + 1) 0)
-        * Spectral.psi (fun j => α j.succ) (schurC (HaarTwirl.cj V X)) ∂HaarTwirl.haarU := by
+    Spectral.psi α X = ∫ V, (Walk.pivots (Rqc.cj V X) 0) ^ (α 0 - Spherical.staircase (k + 1) 0)
+        * Spectral.psi (fun j => α j.succ) (schurC (Rqc.cj V X)) ∂Rqc.haarU := by
   set s : Fin (k + 1) → ℝ := fun i => α i - Spherical.staircase (k + 1) i with hsdef
-  set K : HaarTwirl.UG (k + 1) → ℝ :=
-    fun V => ∏ i, Walk.pivots (HaarTwirl.cj V X) i ^ s i with hKdef
+  set K : Rqc.UG (k + 1) → ℝ :=
+    fun V => ∏ i, Walk.pivots (Rqc.cj V X) i ^ s i with hKdef
   -- `K` agrees with `psiInt`, hence is continuous and integrable
   have hKeq : ∀ V, K V = Spectral.psiInt s (X, V) := by
     intro V
-    show (∏ i, Walk.pivots (HaarTwirl.cj V X) i ^ s i) = Spectral.psiInt s (X, V)
+    show (∏ i, Walk.pivots (Rqc.cj V X) i ^ s i) = Spectral.psiInt s (X, V)
     unfold Spectral.psiInt Spectral.psiDelta
-    exact Finset.prod_congr rfl fun i _ => by rw [Walk.pivots_eq (Spectral.psi_cj_posDef hX V)]
+    exact Finset.prod_congr rfl fun i _ => by rw [Walk.pivots_eq (Rqc.cj_posDef hX V)]
   have hKcont : Continuous K := by
     have hKfun : K = fun V => Spectral.psiInt s (X, V) := funext hKeq
     rw [hKfun]
     exact Spectral.psiInt_continuous_V s (Spectral.psiGood_of_posDef hX)
-  have hKint : Integrable K HaarTwirl.haarU := Rqc.integrable_of_continuous _ hKcont
+  have hKint : Integrable K Rqc.haarU := Rqc.integrable_of_continuous _ hKcont
   -- the pointwise peeling identity
-  have hpt : ∀ (U' : HaarTwirl.UG k) (V : HaarTwirl.UG (k + 1)),
+  have hpt : ∀ (U' : Rqc.UG k) (V : Rqc.UG (k + 1)),
       K (embedU U' * V) =
-        (Walk.pivots (HaarTwirl.cj V X) 0) ^ s 0 *
-          ∏ j : Fin k, Walk.pivots (HaarTwirl.cj U' (schurC (HaarTwirl.cj V X))) j ^ s j.succ := by
+        (Walk.pivots (Rqc.cj V X) 0) ^ s 0 *
+          ∏ j : Fin k, Walk.pivots (Rqc.cj U' (schurC (Rqc.cj V X))) j ^ s j.succ := by
     intro U' V
-    have hcocycle : HaarTwirl.cj (embedU U' * V) X = HaarTwirl.cj (embedU U') (HaarTwirl.cj V X) :=
-      (Spectral.psi_cj_cj (embedU U') V X).symm
-    have hVXpd : (HaarTwirl.cj V X).PosDef := Spectral.psi_cj_posDef hX V
-    have hMpd : (HaarTwirl.cj (embedU U') (HaarTwirl.cj V X)).PosDef :=
-      Spectral.psi_cj_posDef hVXpd (embedU U')
-    have h0 : Walk.pivots (HaarTwirl.cj (embedU U') (HaarTwirl.cj V X)) 0 =
-        Walk.pivots (HaarTwirl.cj V X) 0 := by
+    have hcocycle : Rqc.cj (embedU U' * V) X = Rqc.cj (embedU U') (Rqc.cj V X) :=
+      (Rqc.cj_cj (embedU U') V X).symm
+    have hVXpd : (Rqc.cj V X).PosDef := Rqc.cj_posDef hX V
+    have hMpd : (Rqc.cj (embedU U') (Rqc.cj V X)).PosDef :=
+      Rqc.cj_posDef hVXpd (embedU U')
+    have h0 : Walk.pivots (Rqc.cj (embedU U') (Rqc.cj V X)) 0 =
+        Walk.pivots (Rqc.cj V X) 0 := by
       rw [pivots_zero, pivots_zero, cj_embedU_zero_zero U' hVXpd.1]
-    have hS : schurC (HaarTwirl.cj (embedU U') (HaarTwirl.cj V X)) =
-        HaarTwirl.cj U' (schurC (HaarTwirl.cj V X)) := schurC_cj_embedU hVXpd U'
-    show (∏ i : Fin (k + 1), Walk.pivots (HaarTwirl.cj (embedU U' * V) X) i ^ s i) = _
+    have hS : schurC (Rqc.cj (embedU U') (Rqc.cj V X)) =
+        Rqc.cj U' (schurC (Rqc.cj V X)) := schurC_cj_embedU hVXpd U'
+    show (∏ i : Fin (k + 1), Walk.pivots (Rqc.cj (embedU U' * V) X) i ^ s i) = _
     rw [hcocycle, Fin.prod_univ_succ, h0]
     congr 1
     refine Finset.prod_congr rfl fun j _ => ?_
     rw [pivots_succ hMpd, hS]
   -- integrating out `U'` produces `ψ` of the Schur complement
-  have hU'int : ∀ V : HaarTwirl.UG (k + 1),
-      ∫ U', K (embedU U' * V) ∂HaarTwirl.haarU =
-        (Walk.pivots (HaarTwirl.cj V X) 0) ^ s 0 *
-          Spectral.psi (fun j => α j.succ) (schurC (HaarTwirl.cj V X)) := by
+  have hU'int : ∀ V : Rqc.UG (k + 1),
+      ∫ U', K (embedU U' * V) ∂Rqc.haarU =
+        (Walk.pivots (Rqc.cj V X) 0) ^ s 0 *
+          Spectral.psi (fun j => α j.succ) (schurC (Rqc.cj V X)) := by
     intro V
     have hpt' : ∀ U', K (embedU U' * V) =
-        (Walk.pivots (HaarTwirl.cj V X) 0) ^ s 0 *
-          ∏ j : Fin k, Walk.pivots (HaarTwirl.cj U' (schurC (HaarTwirl.cj V X))) j ^
+        (Walk.pivots (Rqc.cj V X) 0) ^ s 0 *
+          ∏ j : Fin k, Walk.pivots (Rqc.cj U' (schurC (Rqc.cj V X))) j ^
             ((fun j => α j.succ) j - Spherical.staircase k j) := by
       intro U'
       rw [hpt U' V]
@@ -395,28 +395,28 @@ theorem psi_peel {k : ℕ} (α : Fin (k + 1) → ℝ) {X : Matrix (Fin (k + 1)) 
     simp_rw [hpt']
     rw [integral_const_mul, ← Spectral.psi_def]
   -- Fubini + left-invariance to integrate out `V` on the other side
-  have hjoint_cont : Continuous fun p : HaarTwirl.UG (k + 1) × HaarTwirl.UG k =>
+  have hjoint_cont : Continuous fun p : Rqc.UG (k + 1) × Rqc.UG k =>
       K (embedU p.2 * p.1) :=
     hKcont.comp ((continuous_embedU.comp continuous_snd).mul continuous_fst)
   have hjoint_int : Integrable
-      (Function.uncurry fun (V : HaarTwirl.UG (k + 1)) (U' : HaarTwirl.UG k) =>
-        K (embedU U' * V)) (HaarTwirl.haarU.prod HaarTwirl.haarU) :=
+      (Function.uncurry fun (V : Rqc.UG (k + 1)) (U' : Rqc.UG k) =>
+        K (embedU U' * V)) (Rqc.haarU.prod Rqc.haarU) :=
     Rqc.integrable_of_continuous _ hjoint_cont
-  have hstep : ∫ V, K V ∂HaarTwirl.haarU =
-      ∫ V, ∫ U', K (embedU U' * V) ∂HaarTwirl.haarU ∂HaarTwirl.haarU := by
+  have hstep : ∫ V, K V ∂Rqc.haarU =
+      ∫ V, ∫ U', K (embedU U' * V) ∂Rqc.haarU ∂Rqc.haarU := by
     rw [integral_integral_swap hjoint_int]
-    have hinv : ∀ U' : HaarTwirl.UG k,
-        ∫ V, K (embedU U' * V) ∂HaarTwirl.haarU = ∫ V, K V ∂HaarTwirl.haarU :=
+    have hinv : ∀ U' : Rqc.UG k,
+        ∫ V, K (embedU U' * V) ∂Rqc.haarU = ∫ V, K V ∂Rqc.haarU :=
       fun U' => integral_mul_left_eq_self K (embedU U')
     simp_rw [hinv]
     simp
-  have hpsi_eq : Spectral.psi α X = ∫ V, K V ∂HaarTwirl.haarU := by
+  have hpsi_eq : Spectral.psi α X = ∫ V, K V ∂Rqc.haarU := by
     rw [Spectral.psi_def]
   calc Spectral.psi α X
-      = ∫ V, K V ∂HaarTwirl.haarU := hpsi_eq
-    _ = ∫ V, ∫ U', K (embedU U' * V) ∂HaarTwirl.haarU ∂HaarTwirl.haarU := hstep
-    _ = ∫ V, (Walk.pivots (HaarTwirl.cj V X) 0) ^ (α 0 - Spherical.staircase (k + 1) 0) *
-          Spectral.psi (fun j => α j.succ) (schurC (HaarTwirl.cj V X)) ∂HaarTwirl.haarU := by
+      = ∫ V, K V ∂Rqc.haarU := hpsi_eq
+    _ = ∫ V, ∫ U', K (embedU U' * V) ∂Rqc.haarU ∂Rqc.haarU := hstep
+    _ = ∫ V, (Walk.pivots (Rqc.cj V X) 0) ^ (α 0 - Spherical.staircase (k + 1) 0) *
+          Spectral.psi (fun j => α j.succ) (schurC (Rqc.cj V X)) ∂Rqc.haarU := by
         congr 1
         funext V
         exact hU'int V

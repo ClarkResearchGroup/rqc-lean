@@ -1,4 +1,5 @@
 import ExactEntropy.Noisy.ProofN2
+import RqcLean.Probability.Path
 
 /-!
 # Theorem N(2): uniformity in `t` by restart
@@ -16,7 +17,7 @@ Proof of `NoisyStatement.TheoremN2`:
 * `t < k`: Theorem N(1) explicit, by monotonicity.
 -/
 
-open Matrix MeasureTheory HaarTwirl
+open Matrix MeasureTheory Rqc
 open scoped ComplexOrder
 
 noncomputable section
@@ -65,18 +66,8 @@ def splitPath (m k : ℕ) (V : Fin (m + k) → UG d) : (Fin m → UG d) × (Fin 
   (fun i => V (Fin.castAdd k i), fun j => V (Fin.natAdd m j))
 
 theorem measurePreserving_split (m k : ℕ) :
-    MeasurePreserving (splitPath (d := d) m k) (pathMeasure (m + k)) ((pathMeasure m).prod (pathMeasure k)) := by
-  have h1 := (measurePreserving_piCongrLeft (fun _ : Fin (m + k) => (haarU : Measure (UG d)))
-    finSumFinEquiv).symm
-  have h2 := measurePreserving_sumPiEquivProdPi (fun _ : Fin m ⊕ Fin k => (haarU : Measure (UG d)))
-  have h3 := h2.comp h1
-  have e : (⇑(MeasurableEquiv.sumPiEquivProdPi fun _ : Fin m ⊕ Fin k => U d)
-      ∘ ⇑(MeasurableEquiv.piCongrLeft (fun _ : Fin (m + k) => U d) finSumFinEquiv).symm)
-      = splitPath m k := by
-    funext V
-    rfl
-  rw [e] at h3
-  exact h3
+    MeasurePreserving (splitPath (d := d) m k) (pathMeasure (m + k)) ((pathMeasure m).prod (pathMeasure k)) :=
+  measurePreserving_splitPath (haarU (d := d)) m k
 
 /-! ## Theorem N(2) -/
 

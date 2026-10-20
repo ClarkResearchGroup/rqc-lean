@@ -25,7 +25,7 @@ The Haar/pivot-form cores of `bulk2`, `bulk11` (`bulk2_core`, `bulk11_core`: col
 replaced by `Rate3.theta2_sharp`/`theta11_sharp`) were left sorried and have been removed.
 -/
 
-open MeasureTheory Matrix HaarTwirl Real
+open MeasureTheory Matrix Rqc Real
 
 noncomputable section
 
