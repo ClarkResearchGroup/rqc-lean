@@ -1,5 +1,6 @@
 import ExactEntropy.Rate3.Regroup
 import ExactEntropy.Rate2.OneStep3
+import RqcLean.Analysis.LogTaylor
 
 /-!
 # Rate note 3, eq. (6.1): the ratio lemmas with the sharp constants of the table (l. 252–266)
@@ -105,7 +106,7 @@ private theorem th_core {a N κ e q D L ζ lam z C1 C2 C3 : ℝ}
     rw [hy]; linear_combination lam * hizζ
   rw [hsplit]
   -- quadratic part
-  have hr := ChebSplit.abs_r_le_sq y (by linarith [(abs_le.1 hys).1])
+  have hr := Rqc.abs_r_le_sq y (by linarith [(abs_le.1 hys).1])
   have hy2 : y ^ 2 ≤ 1.002001 * (X + R) ^ 2 := by
     rw [hy, mul_pow]
     have h1 : (lam + z) ^ 2 ≤ (X + R) ^ 2 := by

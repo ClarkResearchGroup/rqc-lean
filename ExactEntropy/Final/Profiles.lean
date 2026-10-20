@@ -2,6 +2,7 @@ import ExactEntropy.Rate2.Defs
 import ExactEntropy.Rate3.Defs
 import ExactEntropy.EulerMaclaurin
 import Mathlib.Analysis.Complex.ExponentialBounds
+import RqcLean.Analysis.EulerMaclaurin
 
 /-!
 # The first-order profile `φ(τ)` and the `d⁻²` coefficient `g(τ)`
@@ -22,7 +23,7 @@ noncomputable def phiC (τ : ℝ) : ℝ := (τ * (1 + exp (-τ)) - 2 * (1 - exp 
 private lemma phiC_hasDerivAt_num (x : ℝ) :
     HasDerivAt (fun τ : ℝ => τ * (1 + exp (-τ)) - 2 * (1 - exp (-τ)))
       (1 - exp (-x) - x * exp (-x)) x := by
-  have hexp : HasDerivAt (fun τ : ℝ => exp (-τ)) (-exp (-x)) x := EulerMaclaurin.hasDerivAt_expneg x
+  have hexp : HasDerivAt (fun τ : ℝ => exp (-τ)) (-exp (-x)) x := Rqc.EulerMaclaurin.hasDerivAt_expneg x
   have hA : HasDerivAt (fun τ : ℝ => τ * (1 + exp (-τ)))
       (1 * (1 + exp (-x)) + x * (-exp (-x))) x :=
     (hasDerivAt_id x).mul (hexp.const_add 1)
@@ -34,7 +35,7 @@ private lemma phiC_hasDerivAt_num (x : ℝ) :
 
 private lemma phiC_num_nonneg {τ : ℝ} (hτ : 0 ≤ τ) :
     0 ≤ τ * (1 + exp (-τ)) - 2 * (1 - exp (-τ)) := by
-  refine EulerMaclaurin.nonneg_of_deriv_nonneg phiC_hasDerivAt_num (by norm_num) ?_ hτ
+  refine Rqc.EulerMaclaurin.nonneg_of_deriv_nonneg phiC_hasDerivAt_num (by norm_num) ?_ hτ
   intro x hx
   have h1 : x + 1 ≤ exp x := Real.add_one_le_exp x
   have h2 : (x + 1) * exp (-x) ≤ exp x * exp (-x) :=
@@ -53,7 +54,7 @@ theorem phiC_nonneg (τ : ℝ) (hτ : 0 < τ) : 0 ≤ phiC τ := by
 private lemma phiC_hasDerivAt_f (x : ℝ) :
     HasDerivAt (fun τ : ℝ => 1 - (1 + τ) * exp (-τ) - 2 * τ / 5)
       (x * exp (-x) - 2 / 5) x := by
-  have hexp : HasDerivAt (fun τ : ℝ => exp (-τ)) (-exp (-x)) x := EulerMaclaurin.hasDerivAt_expneg x
+  have hexp : HasDerivAt (fun τ : ℝ => exp (-τ)) (-exp (-x)) x := Rqc.EulerMaclaurin.hasDerivAt_expneg x
   have hone : HasDerivAt (fun τ : ℝ => 1 + τ) 1 x := (hasDerivAt_id x).const_add 1
   have hprod : HasDerivAt (fun τ : ℝ => (1 + τ) * exp (-τ))
       (1 * exp (-x) + (1 + x) * (-exp (-x))) x :=
@@ -69,7 +70,7 @@ private lemma phiC_f_nonpos {τ : ℝ} (hτ : 0 ≤ τ) :
   have hnn : 0 ≤ -(1 - (1 + τ) * exp (-τ) - 2 * τ / 5) := by
     have hderiv : ∀ x : ℝ, HasDerivAt (fun τ : ℝ => -(1 - (1 + τ) * exp (-τ) - 2 * τ / 5))
         (-(x * exp (-x) - 2 / 5)) x := fun x => (phiC_hasDerivAt_f x).neg
-    refine EulerMaclaurin.nonneg_of_deriv_nonneg hderiv (by norm_num) ?_ hτ
+    refine Rqc.EulerMaclaurin.nonneg_of_deriv_nonneg hderiv (by norm_num) ?_ hτ
     intro x hx
     have hxe : x * exp (-x) ≤ exp (-1 : ℝ) := by
       have h1 : (x - 1) + 1 ≤ exp (x - 1) := Real.add_one_le_exp (x - 1)
@@ -106,7 +107,7 @@ private lemma phiC_hasDerivAt_g (x : ℝ) :
 
 private lemma phiC_g_nonneg {τ : ℝ} (hτ : 0 ≤ τ) :
     0 ≤ τ ^ 2 / 5 - (τ * (1 + exp (-τ)) - 2 * (1 - exp (-τ))) := by
-  refine EulerMaclaurin.nonneg_of_deriv_nonneg phiC_hasDerivAt_g (by norm_num) ?_ hτ
+  refine Rqc.EulerMaclaurin.nonneg_of_deriv_nonneg phiC_hasDerivAt_g (by norm_num) ?_ hτ
   intro x hx
   linarith [phiC_f_nonpos' hx]
 

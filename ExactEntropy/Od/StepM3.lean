@@ -1,4 +1,5 @@
 import ExactEntropy.Od.StepM2
+import RqcLean.Matrix.Frobenius
 
 /-!
 # Od/StepM3: one step and iteration for `m̃₃` (od plan, row `StepM3`; `od_note.tex` Lemma M3, Thm mom (b))
@@ -235,12 +236,12 @@ theorem P1_m3n_le (hd : 2 ≤ d) (hBB : B * Bᴴ = 1 + C) (hC : C.IsHermitian) (
     have e : Γ * (Γ * Γ * Γ) = (Γ * Γ) * (Γ * Γ) := by simp only [Matrix.mul_assoc]
     rw [e]; exact trace_herm_sq_re_nonneg _ hΓ2
   have hk : 0 ≤ k := by
-    have h := Variance.trace_conjTranspose_mul_self_eq C
+    have h := Rqc.trace_conjTranspose_mul_self_eq C
     rw [hC.eq] at h
     have hd1 : (0 : ℝ) ≤ (d : ℝ) ^ 2 - 1 := by
       have : (2 : ℝ) ≤ d := by exact_mod_cast hd
       nlinarith
-    rw [hkdef, h, Complex.ofReal_re]; exact div_nonneg (Walk.frobSq_nonneg _) hd1
+    rw [hkdef, h, Complex.ofReal_re]; exact div_nonneg (Rqc.frobSq_nonneg _) hd1
   have h1e : 0 < 1 - ε := by linarith
   set v := 6 * ε / (1 - ε) with hv
   have hv0 : 0 ≤ v := by positivity

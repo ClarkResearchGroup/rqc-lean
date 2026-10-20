@@ -1,5 +1,6 @@
 import ExactEntropy.EulerMaclaurin
 import ExactEntropy.Spectral.Alternant
+import RqcLean.Analysis.EulerMaclaurin
 
 /-!
 # The Brownian model (`§4` of `exact_entropy_brownian.tex`)
@@ -129,14 +130,14 @@ noncomputable def EDhatB (d : ℕ) (τ : ℝ) : ℝ :=
   (1 / (d : ℝ)) * deriv (fun n => ∑ m : Fin d, Spherical.cm d m n * zetaB d τ n m) 1
 
 /-- `H_{k+1} − 1 = Σ_{j<k} 1/(j+2)`, the `m = 0` weight of `Spherical.cOne_hasDerivAt` matched to
-`EulerMaclaurin.H`. -/
+`Rqc.EulerMaclaurin.H`. -/
 theorem H_succ_sub_one (k : ℕ) :
-    EulerMaclaurin.H (k + 1) - 1 = ∑ j : Fin k, 1 / ((j : ℝ) + 2) := by
+    Rqc.EulerMaclaurin.H (k + 1) - 1 = ∑ j : Fin k, 1 / ((j : ℝ) + 2) := by
   induction k with
-  | zero => simp [EulerMaclaurin.H]
+  | zero => simp [Rqc.EulerMaclaurin.H]
   | succ k ih =>
-    have hH : EulerMaclaurin.H (k + 1 + 1) = EulerMaclaurin.H (k + 1) + 1 / ((k : ℝ) + 2) := by
-      unfold EulerMaclaurin.H
+    have hH : Rqc.EulerMaclaurin.H (k + 1 + 1) = Rqc.EulerMaclaurin.H (k + 1) + 1 / ((k : ℝ) + 2) := by
+      unfold Rqc.EulerMaclaurin.H
       rw [Finset.sum_Icc_succ_top (by omega)]
       push_cast
       ring

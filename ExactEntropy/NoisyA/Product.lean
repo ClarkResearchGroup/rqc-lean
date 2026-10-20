@@ -1,5 +1,5 @@
 import ExactEntropy.NoisyA.Hierarchy
-import ExactEntropy.NoisyA.Gronwall
+import RqcLean.Analysis.Gronwall
 import Mathlib.Data.Finset.Sym
 
 /-!
@@ -20,7 +20,7 @@ product hierarchy"; Lemma 9(4); the Euler defect in the proof of Proposition 11)
   every sequence with `m 1 = 1` (`m 0` never enters, since all parts are `≥ 2`).
 * **Triangularity** with `rk W κ = (W+1)|κ| − ℓ(κ)`: `Lmat_diag` (`= −γ|κ|`), `Lmat_tri`, `Lmat_offrow_le`
   (off-diagonal row sums `≤ W²(v+γ)`), `abs_Lmat_le` (all entries `≤ W²(v+γ)`).
-* **Gronwall interface** `prod_gronwall_b`, `prod_gronwall_a`: `lemma10b`/`lemma10a` for
+* **Gronwall interface** `prod_gronwall_b`, `prod_gronwall_a`: `Rqc.tri_gronwall_linear_unif`/`Rqc.tri_gronwall_linear_fin` for
   `X(t+1) = X(t) + 𝓛X(t) + r(t)` on `PWp W` with `X_∅ = 0`.
 * **Euler scheme of the product system** `eul_prod_step`, `abs_eulErr_le`: `q(t) = π(eul v γ t)` satisfies
   `q(t+1) = (I + 𝓛) q(t) + e′(t)`, `|e′_κ(t)| ≤ (v+γ)² · eulErrC W M` whenever `eul v γ t W ≤ M`
@@ -675,7 +675,7 @@ theorem prod_gronwall_b {v γ : ℝ} (hv : 0 ≤ v) (hγ : 0 < γ) {W : ℕ} (hW
     have h2 := (mem_PW.mp (PWp_subset W hκ)).2
     exact_mod_cast h1.trans h2
   have ha1 : 2 * γ ≤ 1 := by nlinarith
-  have key := lemma10b (ι := ↥(PWp W)) (fun κ => rk W κ.1) (fun κ l => Lmat v γ κ.1 l.1)
+  have key := Rqc.tri_gronwall_linear_unif (ι := ↥(PWp W)) (fun κ => rk W κ.1) (fun κ l => Lmat v γ κ.1 l.1)
     (fun κ => γ * κ.1.sum) (fun t κ => X t κ.1) (fun t κ => r t κ.1) (a := 2 * γ) (b := W ^ 2 * (v + γ))
     (by positivity) ha1 (by positivity) hr0
     (fun t κ => by
@@ -697,7 +697,7 @@ theorem prod_gronwall_a {v γ : ℝ} (hv : 0 ≤ v) (hγ : 0 ≤ γ) {W : ℕ}
     (hr : ∀ t, ∀ κ ∈ PWp W, |r t κ| ≤ rbar) (hinit : ∀ κ ∈ PWp W, X 0 κ = 0) :
     ∀ t, ∀ κ ∈ PWp W, |X t κ| ≤ t * rbar * Real.exp (W ^ 2 * (v + γ) * (PWp W).card * t) := by
   intro t κ hκ
-  have key := lemma10a (ι := ↥(PWp W)) (fun κ l => Lmat v γ κ.1 l.1) (fun t κ => X t κ.1) (fun t κ => r t κ.1)
+  have key := Rqc.tri_gronwall_linear_fin (ι := ↥(PWp W)) (fun κ l => Lmat v γ κ.1 l.1) (fun t κ => X t κ.1) (fun t κ => r t κ.1)
     (c := W ^ 2 * (v + γ)) (by positivity) hr0
     (fun t κ => by
       rw [hX t κ.1 κ.2, Lop_eq_sum_PWp v γ (X t) (PWp_subset W κ.2) (hX0 t)])

@@ -1,4 +1,5 @@
 import ExactEntropy.Variance.Tier2
+import RqcLean.Matrix.SpecSum
 
 /-!
 # Route 2: scalar (pure real arithmetic) parts of the final assembly
@@ -83,26 +84,26 @@ open Matrix in
 theorem dGm_split_z23 {d : ℕ} {X : Matrix (Fin d) (Fin d) ℂ} (hX : X.PosDef) (hd : 2 ≤ d)
     (a : ℝ) (ha : 0 < a) :
     (d : ℝ) * Variance.Gm X ≤ (1065 / 1000 : ℝ) * a
-        + (29 / 4 : ℝ) * (Spectral.specSum (fun x => x ^ 3) X / d) / a
-        + (9 / 2 : ℝ) * (Spectral.specSum (fun x => x ^ 2) X / d) * Real.log a ^ 2
-        + 9 * d * Variance.Pointwise.Gbar d * (Spectral.specSum id X / d - 1) ^ 2 := by
+        + (29 / 4 : ℝ) * (Rqc.specSum (fun x => x ^ 3) X / d) / a
+        + (9 / 2 : ℝ) * (Rqc.specSum (fun x => x ^ 2) X / d) * Real.log a ^ 2
+        + 9 * d * Variance.Pointwise.Gbar d * (Rqc.specSum id X / d - 1) ^ 2 := by
   have hd0 : 0 < d := by omega
   have hdR : (0 : ℝ) < d := by exact_mod_cast hd0
   set l := Variance.normEig hX.1
   have hpos : ∀ i, 0 < l i := Variance.normEig_pos hX
   have hsum : ∑ i, l i = 1 := Variance.normEig_sum hX hd0
   have hp := hX.eigenvalues_pos
-  set Z := Spectral.specSum id X / d with hZ
-  set m2 := Spectral.specSum (fun x => x ^ 2) X / d with hm2
-  set m3 := Spectral.specSum (fun x => x ^ 3) X / d with hm3
+  set Z := Rqc.specSum id X / d with hZ
+  set m2 := Rqc.specSum (fun x => x ^ 2) X / d with hm2
+  set m3 := Rqc.specSum (fun x => x ^ 3) X / d with hm3
   have hZ0 : 0 < Z := by
-    rw [hZ, Spectral.specSum_of_isHermitian hX.1]
+    rw [hZ, Rqc.specSum_of_isHermitian hX.1]
     exact div_pos (Finset.sum_pos (fun j _ => hp j) ⟨⟨0, hd0⟩, Finset.mem_univ _⟩) hdR
   have hm20 : 0 ≤ m2 := by
-    rw [hm2, Spectral.specSum_of_isHermitian hX.1]
+    rw [hm2, Rqc.specSum_of_isHermitian hX.1]
     exact div_nonneg (Finset.sum_nonneg fun j _ => by have := hp j; positivity) hdR.le
   have hm30 : 0 ≤ m3 := by
-    rw [hm3, Spectral.specSum_of_isHermitian hX.1]
+    rw [hm3, Rqc.specSum_of_isHermitian hX.1]
     exact div_nonneg (Finset.sum_nonneg fun j _ => by have := hp j; positivity) hdR.le
   have hGb := Variance.Gbar_nonneg hd
   rw [Variance.Gm_of_isHermitian hX.1]

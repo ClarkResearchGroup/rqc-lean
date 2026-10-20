@@ -3,6 +3,7 @@ import ExactEntropy.Fluct.Process
 import ExactEntropy.HC.Assembly
 import ExactEntropy.CChannel.Zeta4Proof
 import ExactEntropy.CChannel.PivotRel
+import RqcLean.Probability.Integrable
 
 /-!
 # Rate note §7: the fourth moment of `ζ = Z − 1` (`lem:bihari`, `prop:zeta4`)
@@ -212,9 +213,9 @@ theorem zeta4_step (hd : 4 ≤ d) (hB : IsUnit B.det) (htr : (Setting.stepMat B)
       - 4 * (Walk.Z B s p.2) ^ 2 * xi B p.1 (Walk.X B s p.2) ^ 2), hid]
   -- integrability on the product
   have hFint : Integrable (fun p : HaarTwirl.UG d × (Fin s → HaarTwirl.UG d) =>
-      f (Fin.cons p.1 p.2)) (haarU.prod (Walk.P s)) := Walk.gs_integrable_of_continuous _ hFcont
+      f (Fin.cons p.1 p.2)) (haarU.prod (Walk.P s)) := Rqc.integrable_of_continuous _ hFcont
   have hGint : Integrable (rateG B s) (haarU.prod (Walk.P s)) :=
-    Walk.gs_integrable_of_continuous _ hGcont
+    Rqc.integrable_of_continuous _ hGcont
   have hFVint : Integrable (fun V => ∫ u, f (Fin.cons u V) ∂haarU) (Walk.P s) :=
     hFint.integral_prod_right
   have hGVint : Integrable (fun V => ∫ u, rateG B s (u, V) ∂haarU) (Walk.P s) :=
@@ -235,8 +236,8 @@ theorem zeta4_step (hd : 4 ≤ d) (hB : IsUnit B.det) (htr : (Setting.stepMat B)
             + 9 * (Walk.Z B s V) ^ 4 * xi B u (Walk.X B s V) ^ 4)
       exact ((continuous_const.add (continuous_const.mul hxiV)).add
         (continuous_const.mul (hxiV.pow 2))).add (continuous_const.mul (hxiV.pow 4))
-    exact integral_mono (Walk.gs_integrable_of_continuous _ hFcontV)
-      (Walk.gs_integrable_of_continuous _ hGcontV) (fun u => hFG (u, V))
+    exact integral_mono (Rqc.integrable_of_continuous _ hFcontV)
+      (Rqc.integrable_of_continuous _ hGcontV) (fun u => hFG (u, V))
   have houter : (∫ V, ∫ u, f (Fin.cons u V) ∂haarU ∂Walk.P s)
       ≤ ∫ V, ∫ u, rateG B s (u, V) ∂haarU ∂Walk.P s := integral_mono hFVint hGVint hUVineq
   -- the per-`V` closed-form / bound on `∫u rateG`
@@ -249,11 +250,11 @@ theorem zeta4_step (hd : 4 ≤ d) (hB : IsUnit B.det) (htr : (Setting.stepMat B)
     have hxicontV : Continuous (fun u => xi B u (Walk.X B s V)) :=
       xi_continuous_fixed B (hMpos V).ne'
     have hint1 : Integrable (fun u => xi B u (Walk.X B s V)) haarU :=
-      Walk.gs_integrable_of_continuous _ hxicontV
+      Rqc.integrable_of_continuous _ hxicontV
     have hint2 : Integrable (fun u => xi B u (Walk.X B s V) ^ 2) haarU :=
-      Walk.gs_integrable_of_continuous _ (hxicontV.pow 2)
+      Rqc.integrable_of_continuous _ (hxicontV.pow 2)
     have hint4 : Integrable (fun u => xi B u (Walk.X B s V) ^ 4) haarU :=
-      Walk.gs_integrable_of_continuous _ (hxicontV.pow 4)
+      Rqc.integrable_of_continuous _ (hxicontV.pow 4)
     have hc1 : Integrable (fun _ : HaarTwirl.UG d => (Walk.Z B s V - 1) ^ 4) haarU :=
       integrable_const _
     have hc2 : Integrable (fun u => 4 * (Walk.Z B s V - 1) ^ 3 * Walk.Z B s V
@@ -300,7 +301,7 @@ theorem zeta4_step (hd : 4 ≤ d) (hB : IsUnit B.det) (htr : (Setting.stepMat B)
     have h3 : Continuous (fun V : Fin s → HaarTwirl.UG d =>
         9 * (cb d * h4 d (Setting.stepC B) * mu2 B s V ^ 2 / (d : ℝ) ^ 2)) :=
       continuous_const.mul ((continuous_const.mul ((continuous_mu2 B hB s).pow 2)).div_const _)
-    exact Walk.gs_integrable_of_continuous _ ((h1.add h2).add h3)
+    exact Rqc.integrable_of_continuous _ ((h1.add h2).add h3)
   have hVeq : ∀ V : Fin s → HaarTwirl.UG d,
       (Walk.Z B s V - 1) ^ 4 + 6.5 * (Walk.Z B s V - 1) ^ 2 * (κ / (d : ℝ) ^ 2 * mu2 B s V)
         + 9 * (cb d * h4 d (Setting.stepC B) * mu2 B s V ^ 2 / (d : ℝ) ^ 2)
@@ -322,15 +323,15 @@ theorem zeta4_step (hd : 4 ≤ d) (hB : IsUnit B.det) (htr : (Setting.stepMat B)
     rw [hcongr]
     have hZ4int : Integrable (fun V : Fin s → HaarTwirl.UG d => (Walk.Z B s V - 1) ^ 4)
         (Walk.P s) :=
-      Walk.gs_integrable_of_continuous _ (((Walk.continuous_Z B hB s).sub continuous_const).pow 4)
+      Rqc.integrable_of_continuous _ (((Walk.continuous_Z B hB s).sub continuous_const).pow 4)
     have hZmuint : Integrable (fun V : Fin s → HaarTwirl.UG d =>
         6.5 * κ / (d : ℝ) ^ 2 * ((Walk.Z B s V - 1) ^ 2 * mu2 B s V)) (Walk.P s) :=
-      Walk.gs_integrable_of_continuous _
+      Rqc.integrable_of_continuous _
         (continuous_const.mul ((((Walk.continuous_Z B hB s).sub continuous_const).pow 2).mul
           (continuous_mu2 B hB s)))
     have hmu2int : Integrable (fun V : Fin s → HaarTwirl.UG d =>
         9 * cb d * h4 d (Setting.stepC B) / (d : ℝ) ^ 2 * (mu2 B s V ^ 2)) (Walk.P s) :=
-      Walk.gs_integrable_of_continuous _ (continuous_const.mul ((continuous_mu2 B hB s).pow 2))
+      Rqc.integrable_of_continuous _ (continuous_const.mul ((continuous_mu2 B hB s).pow 2))
     have hZZmuint : Integrable (fun V : Fin s → HaarTwirl.UG d => (Walk.Z B s V - 1) ^ 4
         + 6.5 * κ / (d : ℝ) ^ 2 * ((Walk.Z B s V - 1) ^ 2 * mu2 B s V)) (Walk.P s) :=
       hZ4int.add hZmuint
@@ -361,9 +362,9 @@ theorem Emu2sq_le (hd : 9 ≤ d) (hB : IsUnit B.det) (htr : (Setting.stepMat B).
     obtain ⟨h0, hle⟩ := mu2_nonneg_le B hd0 hB s U
     exact pow_le_pow_left₀ h0 hle 2
   have hintmu2 : Integrable (fun U => mu2 B s U ^ 2) (Walk.P s) :=
-    Walk.gs_integrable_of_continuous _ ((continuous_mu2 B hB s).pow 2)
+    Rqc.integrable_of_continuous _ ((continuous_mu2 B hB s).pow 2)
   have hintm2 : Integrable (fun U => Walk.m2 B s U ^ 2) (Walk.P s) :=
-    Walk.gs_integrable_of_continuous _ ((Walk.continuous_m2 B hB s).pow 2)
+    Rqc.integrable_of_continuous _ ((Walk.continuous_m2 B hB s).pow 2)
   have h1 : (∫ U, mu2 B s U ^ 2 ∂Walk.P s) ≤ ∫ U, Walk.m2 B s U ^ 2 ∂Walk.P s :=
     integral_mono hintmu2 hintm2 hstep
   have h2 : (∫ U, Walk.m2 B s U ^ 2 ∂Walk.P s)
@@ -407,9 +408,9 @@ theorem zeta4_rec (hd : 9 ≤ d) (hB : IsUnit B.det) (htr : (Setting.stepMat B).
   -- Cauchy-Schwarz: `∫ (Z_s-1)^2 * mu2(s) ≤ √(∫(Z_s-1)^4) * √(∫mu2(s)^2)`
   have hmu2nonneg : ∀ U, 0 ≤ mu2 B s U := fun U => (mu2_nonneg_le B hd0 hB s U).1
   have hZ4int : Integrable (fun U => (Walk.Z B s U - 1) ^ 4) (Walk.P s) :=
-    Walk.gs_integrable_of_continuous _ (((Walk.continuous_Z B hB s).sub continuous_const).pow 4)
+    Rqc.integrable_of_continuous _ (((Walk.continuous_Z B hB s).sub continuous_const).pow 4)
   have hmu2sqint : Integrable (fun U => mu2 B s U ^ 2) (Walk.P s) :=
-    Walk.gs_integrable_of_continuous _ ((continuous_mu2 B hB s).pow 2)
+    Rqc.integrable_of_continuous _ ((continuous_mu2 B hB s).pow 2)
   have hZcont2 : Continuous (fun U => (Walk.Z B s U - 1) ^ 2) :=
     ((Walk.continuous_Z B hB s).sub continuous_const).pow 2
   have hmu2cont : Continuous (mu2 B s) := continuous_mu2 B hB s

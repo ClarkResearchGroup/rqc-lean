@@ -5,6 +5,7 @@ import ExactEntropy.Proof
 import ExactEntropy.VarianceProof
 import ExactEntropy.Final.Profiles
 import ExactEntropy.CChannel.Basic
+import RqcLean.Probability.Integrable
 
 /-!
 # Proof of the θ-free concentration bound `TheoremConc2`
@@ -66,7 +67,7 @@ theorem theoremConc2 : TheoremConc2 := by
   have hc := continuous_S B hB (by omega) t
   have hint : Integrable (fun V => (S B t V - m) ^ 2) (pathMeasure t) := by
     rw [pathMeasure_eq]
-    exact Walk.gs_integrable_of_continuous _ ((hc.sub continuous_const).pow 2)
+    exact Rqc.integrable_of_continuous _ ((hc.sub continuous_const).pow 2)
   have hmk := mul_meas_ge_le_integral_of_nonneg
     (Filter.Eventually.of_forall fun V => sq_nonneg (S B t V - m)) hint ((x - β) ^ 2)
   have hsub : {V | x ≤ |S B t V - L|} ⊆ {V | (x - β) ^ 2 ≤ (S B t V - m) ^ 2} := by

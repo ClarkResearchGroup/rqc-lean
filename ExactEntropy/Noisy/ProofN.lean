@@ -1,6 +1,7 @@
 import ExactEntropy.Noisy.ProofIneq
 import Mathlib.MeasureTheory.Constructions.Pi
 import Mathlib.MeasureTheory.Integral.Prod
+import RqcLean.Matrix.SpecSum
 
 /-!
 # Theorem N(1): the noise-floor bound for the effect chain started at `1`
@@ -195,9 +196,9 @@ theorem sum_mul_log_le_log_sum_sq (μ : Fin d → ℝ) (h0 : ∀ i, 0 ≤ μ i) 
 theorem log_d_sub_vNE_le {Y : Matrix (Fin d) (Fin d) ℂ} (hY : Y.PosSemidef) (hT : 0 < Y.trace.re)
     (hd : 0 < d) :
     Real.log d - vNE Y ≤ Real.log (d * (Y * Y).trace.re / Y.trace.re ^ 2) := by
-  have h1 := Spectral.specSum_pow hY.1 1
-  have h2 := Spectral.specSum_pow hY.1 2
-  rw [Spectral.specSum_of_isHermitian hY.1] at h1 h2
+  have h1 := Rqc.specSum_pow hY.1 1
+  have h2 := Rqc.specSum_pow hY.1 2
+  rw [Rqc.specSum_of_isHermitian hY.1] at h1 h2
   simp only [pow_one] at h1
   rw [sq Y] at h2
   set T := Y.trace.re with hTdef

@@ -1,5 +1,6 @@
 import ExactEntropy.Rate2.Comp2
 import ExactEntropy.Rate2.Deriv3
+import RqcLean.Analysis.EulerMaclaurin
 
 /-!
 # Helpers for `Rate3/BoundaryG.lean` (rate note 3, §7, groups `G_A, G_B, G_C`)
@@ -266,12 +267,12 @@ theorem bg_group {ζ κ L q D aq aκ : ℝ} (t : ℕ) (hD : 16 ≤ D) (hκ0 : 0 
     norm_num at this ⊢; linarith
 
 /-- `H D ≤ 1 + log D` (copy of the private `Rate3.rate3_H_le` of `Sums.lean`) -/
-theorem bg_H_le_log (D : ℕ) : EulerMaclaurin.H D ≤ 1 + Real.log D := by
+theorem bg_H_le_log (D : ℕ) : Rqc.EulerMaclaurin.H D ≤ 1 + Real.log D := by
   induction D with
-  | zero => simp [EulerMaclaurin.H]
+  | zero => simp [Rqc.EulerMaclaurin.H]
   | succ n ih =>
     rcases Nat.eq_zero_or_pos n with hn0 | hnpos
-    · subst hn0; norm_num [EulerMaclaurin.H, Finset.sum_Icc_succ_top]
+    · subst hn0; norm_num [Rqc.EulerMaclaurin.H, Finset.sum_Icc_succ_top]
     · have hn1 : (1:ℝ) ≤ (n:ℝ) := by exact_mod_cast hnpos
       have hnpos' : (0:ℝ) < (n:ℝ) := by linarith
       have hx : (0:ℝ) < ((n:ℝ) + 1) / n := by positivity
@@ -288,17 +289,17 @@ theorem bg_H_le_log (D : ℕ) : EulerMaclaurin.H D ≤ 1 + Real.log D := by
 /-- the harmonic weights of `G_A` for `d = k + 3 ≥ 16`: nonnegative, `≤ H_{d+2} ≤ 1.125 + log d`
 (`q`-parts) and `≤ H_{d+2} − 4/3 ≤ 0.1354 d` (`ε²`-parts) -/
 theorem bg_H (k : ℕ) (hk : 16 ≤ k + 3) :
-    0 ≤ EulerMaclaurin.H (k + 3 + 2) - 11 / 6
-      ∧ EulerMaclaurin.H (k + 3 + 2) - 11 / 6 ≤ 1.125 + Real.log ((k + 3 : ℕ) : ℝ)
-      ∧ EulerMaclaurin.H (k + 3 + 2) - 11 / 6 ≤ 0.1354 * ((k + 3 : ℕ) : ℝ)
-      ∧ 0 ≤ (EulerMaclaurin.H (k + 3 - 1) - 3 / 2) + (EulerMaclaurin.H (k + 3 + 1) - 4 / 3)
-      ∧ (EulerMaclaurin.H (k + 3 - 1) - 3 / 2) + (EulerMaclaurin.H (k + 3 + 1) - 4 / 3)
+    0 ≤ Rqc.EulerMaclaurin.H (k + 3 + 2) - 11 / 6
+      ∧ Rqc.EulerMaclaurin.H (k + 3 + 2) - 11 / 6 ≤ 1.125 + Real.log ((k + 3 : ℕ) : ℝ)
+      ∧ Rqc.EulerMaclaurin.H (k + 3 + 2) - 11 / 6 ≤ 0.1354 * ((k + 3 : ℕ) : ℝ)
+      ∧ 0 ≤ (Rqc.EulerMaclaurin.H (k + 3 - 1) - 3 / 2) + (Rqc.EulerMaclaurin.H (k + 3 + 1) - 4 / 3)
+      ∧ (Rqc.EulerMaclaurin.H (k + 3 - 1) - 3 / 2) + (Rqc.EulerMaclaurin.H (k + 3 + 1) - 4 / 3)
           ≤ 2 * (1.125 + Real.log ((k + 3 : ℕ) : ℝ))
-      ∧ (EulerMaclaurin.H (k + 3 - 1) - 3 / 2) + (EulerMaclaurin.H (k + 3 + 1) - 4 / 3)
+      ∧ (Rqc.EulerMaclaurin.H (k + 3 - 1) - 3 / 2) + (Rqc.EulerMaclaurin.H (k + 3 + 1) - 4 / 3)
           ≤ 0.2708 * ((k + 3 : ℕ) : ℝ)
-      ∧ 0 ≤ EulerMaclaurin.H (k + 3 - 2) - 5 / 2
-      ∧ EulerMaclaurin.H (k + 3 - 2) - 5 / 2 ≤ 1.125 + Real.log ((k + 3 : ℕ) : ℝ)
-      ∧ EulerMaclaurin.H (k + 3 - 2) - 5 / 2 ≤ 0.1354 * ((k + 3 : ℕ) : ℝ) := by
+      ∧ 0 ≤ Rqc.EulerMaclaurin.H (k + 3 - 2) - 5 / 2
+      ∧ Rqc.EulerMaclaurin.H (k + 3 - 2) - 5 / 2 ≤ 1.125 + Real.log ((k + 3 : ℕ) : ℝ)
+      ∧ Rqc.EulerMaclaurin.H (k + 3 - 2) - 5 / 2 ≤ 0.1354 * ((k + 3 : ℕ) : ℝ) := by
   obtain ⟨hlo, hhi⟩ := Rate.cc_H_bounds (k + 3) (by omega)
   rw [show k + 3 - 1 = k + 2 by omega, show k + 3 - 2 = k + 1 by omega,
     show k + 3 + 1 = k + 4 by omega]

@@ -3,6 +3,9 @@ import ExactEntropy.Route2.IncrTwirl
 import ExactEntropy.Route2.Increment
 import ExactEntropy.Route2.Scalar
 import ExactEntropy.PoincareProof.Main
+import RqcLean.Matrix.Frobenius
+import RqcLean.Matrix.SpecSum
+import RqcLean.Probability.Integrable
 
 /-!
 # One martingale step (route2 plan, row `StepVar`)
@@ -23,6 +26,7 @@ Proof: `h = hR = RR + ℓ + const` (`RUpperGrad`), Minkowski in `L²(U)` (`IncrT
   (frame `F = G W_V`), then `Pk_eq_integral` and the spectral swap.
 -/
 
+open Rqc
 open MeasureTheory Matrix
 open scoped ComplexOrder
 
@@ -68,14 +72,14 @@ theorem LamSq_spectral (ε : ℝ) : IsSpectral (LamSq (d := d) ε) := by
 
 theorem trace_sq_eq_specSum {X : Mat} (hX : X.IsHermitian) :
     (X * X).trace.re = ∑ i, hX.eigenvalues i ^ 2 := by
-  have h := Spectral.specSum_pow hX 2
-  rw [Spectral.specSum_of_isHermitian hX, pow_two] at h
+  have h := Rqc.specSum_pow hX 2
+  rw [Rqc.specSum_of_isHermitian hX, pow_two] at h
   exact h.symm
 
 theorem trace_eq_specSum {X : Mat} (hX : X.IsHermitian) :
     X.trace.re = ∑ i, hX.eigenvalues i := by
-  have h := Spectral.specSum_id hX
-  rw [Spectral.specSum_of_isHermitian hX] at h
+  have h := Rqc.specSum_id hX
+  rw [Rqc.specSum_of_isHermitian hX] at h
   exact h.symm
 
 theorem qf_nonneg {X : Mat} (hX : X.IsHermitian) : 0 ≤ qf X := by
@@ -96,7 +100,7 @@ theorem continuous_trace_sq_re : Continuous fun X : Mat => (X * X).trace.re :=
   Complex.continuous_re.comp ((continuous_id.matrix_mul continuous_id).matrix_trace)
 
 theorem continuousOn_qf {a b : ℝ} (ha : 0 < a) :
-    ContinuousOn (qf (d := d)) (Spectral.specIn a b) := by
+    ContinuousOn (qf (d := d)) (Rqc.specIn a b) := by
   rcases Nat.eq_zero_or_pos d with hd | hd
   · subst hd
     exact (continuous_const (y := qf (0 : Matrix (Fin 0) (Fin 0) ℂ))).continuousOn.congr
@@ -198,7 +202,7 @@ theorem trace_Zbar_sq_le (hB : IsUnit B.det) (hG : IsUnit G.det) (s : ℕ) :
   exact Nw_gradPk_le hB s (N0_posDef hG)
 
 theorem trace_herm_sq (C : Mat) (hC : Cᴴ = C) : (C * C).trace = (((C * C).trace.re : ℝ) : ℂ) := by
-  have h := Variance.trace_conjTranspose_mul_self_eq C
+  have h := Rqc.trace_conjTranspose_mul_self_eq C
   rw [hC] at h
   rw [h, Complex.ofReal_re]
 
@@ -259,7 +263,7 @@ theorem Phi_eq (B G C : Mat) (s : ℕ) (u : HaarTwirl.UG d) (V : Fin s → HaarT
 
 theorem Phi_nonneg (B G C : Mat) (s : ℕ) (u : HaarTwirl.UG d) (V : Fin s → HaarTwirl.UG d) :
     0 ≤ Phi B G C s u V := by
-  rw [Phi_eq, Nw_eq_frobSq_Dinc]; exact Walk.frobSq_nonneg _
+  rw [Phi_eq, Nw_eq_frobSq_Dinc]; exact Rqc.frobSq_nonneg _
 
 theorem q_eq_qf {F : Mat} (hT : 0 < Tr F) :
     ((Mfr F)ᴴ * Mfr F * ((Mfr F)ᴴ * Mfr F)).trace.re = qf (Fᴴ * F) := by
@@ -304,8 +308,8 @@ theorem int_Phi_le (hd : 2 ≤ d) (hB : IsUnit B.det) (hG : IsUnit G.det) (hC0 :
     rw [hFdef, det_mul]; exact hG.mul (Walk.isUnit_det_W B hB s V)
   have hT : 0 < Tr F := Tr_pos (by omega) hF
   have hp0' : 0 ≤ (C * C).trace.re := by
-    have h := Variance.trace_conjTranspose_mul_self_eq C
-    rw [hC] at h; rw [h, Complex.ofReal_re]; exact Walk.frobSq_nonneg _
+    have h := Rqc.trace_conjTranspose_mul_self_eq C
+    rw [hC] at h; rw [h, Complex.ofReal_re]; exact Rqc.frobSq_nonneg _
   rcases hp0'.lt_or_eq with hp0 | hp0
   · have hδ := (r_facts hε0 hε1).2.2
     have key := EU_D_sq_le hd (Mfr F) (Y0 F) C (Y0_isHermitian F) hC (trace_Gam hT) (trace_Y0 hF)
@@ -327,7 +331,7 @@ theorem int_Phi_le (hd : 2 ≤ d) (hB : IsUnit B.det) (hG : IsUnit G.det) (hC0 :
     rw [push_N0, LamSq, q_eq_qf hT]
   · -- `p₂ = 0` forces `C = 0`, and then `Φ ≡ 0`
     have hC0' : C = 0 := by
-      have h := Variance.trace_conjTranspose_mul_self_eq C
+      have h := Rqc.trace_conjTranspose_mul_self_eq C
       rw [hC] at h
       have h2 : (Cᴴ * C).trace = 0 := by
         rw [hC, trace_herm_sq C hC, ← hp0, Complex.ofReal_zero]
@@ -430,7 +434,7 @@ theorem cvar_step_le_G (hd : 2 ≤ d) (hBB : B * Bᴴ = 1 + C) (hG : IsUnit G.de
   -- cvar as a variance of `hR`
   have hcv : cvar B (Pk B Sm s) (G * Gᴴ)
       = ∫ u, (hR B G C s u - ∫ w, hR B G C s w ∂HaarTwirl.haarU) ^ 2 ∂HaarTwirl.haarU := by
-    rw [sq_integral_sub _ ih (integrable_of_continuous_real _ (hhc.pow 2))]
+    rw [Rqc.sq_integral_sub _ ih (integrable_of_continuous_real _ (hhc.pow 2))]
     unfold cvar P1
     simp_rw [hR_eq_step hBB]
   have hint : ∫ w, hR B G C s w ∂HaarTwirl.haarU
@@ -442,15 +446,15 @@ theorem cvar_step_le_G (hd : 2 ≤ d) (hBB : B * Bᴴ = 1 + C) (hG : IsUnit G.de
   -- the two variances
   have hVl : ∫ u, (ellR B G C s u - ∫ w, ellR B G C s w ∂HaarTwirl.haarU) ^ 2 ∂HaarTwirl.haarU
       ≤ A := by
-    rw [sq_integral_sub _ il (integrable_of_continuous_real _ (hlc.pow 2)),
+    rw [Rqc.sq_integral_sub _ il (integrable_of_continuous_real _ (hlc.pow 2)),
       int_ellR_sq hd hB hG hC hC0 s]
     have hP : 0 ≤ (C * C).trace.re / ((d : ℝ) ^ 2 - 1) := by
-      have h := Variance.trace_conjTranspose_mul_self_eq C
+      have h := Rqc.trace_conjTranspose_mul_self_eq C
       rw [hC] at h
       have hd1 : (0 : ℝ) ≤ (d : ℝ) ^ 2 - 1 := by
         have : (2 : ℝ) ≤ d := by exact_mod_cast hd
         nlinarith
-      rw [h, Complex.ofReal_re]; exact div_nonneg (Walk.frobSq_nonneg _) hd1
+      rw [h, Complex.ofReal_re]; exact div_nonneg (Rqc.frobSq_nonneg _) hd1
     have := mul_le_mul_of_nonneg_left (trace_Zbar_sq_le hB hG s) hP
     nlinarith [sq_nonneg (∫ w, ellR B G C s w ∂HaarTwirl.haarU)]
   have hVR := var_RR_le hε0 hε1 hC hup hlo hd hB hG hC0 s

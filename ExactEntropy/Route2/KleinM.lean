@@ -1,6 +1,7 @@
 import ExactEntropy.Route2.MatLog
 import ExactEntropy.Route2.Gradient
 import ExactEntropy.Variance.Klein
+import RqcLean.Matrix.Basic
 
 /-!
 # Klein's inequality for `mlog`, relative entropy, and the exact entropy split (Route 2)
@@ -23,18 +24,6 @@ namespace Route2
 variable {d : ℕ}
 
 local notation "Mat" => Matrix (Fin d) (Fin d) ℂ
-
-/-- `re tr(Y P) ≥ 0` for `Y, P ⪰ 0` -/
-theorem re_trace_mul_nonneg {Y P : Mat} (hY : Y.PosSemidef) (hP : P.PosSemidef) :
-    0 ≤ (Y * P).trace.re := by
-  have h : (Y * P).trace.re = ∑ j, (((hP.1.eigenvectorUnitary : Mat)ᴴ * Y *
-      (hP.1.eigenvectorUnitary : Mat)) j j).re * hP.1.eigenvalues j := by
-    conv_lhs => rw [eig_self hP.1]
-    exact re_trace_mul_conj_diagonal _ _ _
-  rw [h]
-  refine Finset.sum_nonneg fun j _ => mul_nonneg ?_ (hP.eigenvalues_nonneg j)
-  exact (Complex.nonneg_iff.mp
-    ((hY.conjTranspose_mul_mul_same _).diag_nonneg (i := j))).1
 
 /-- **Klein's inequality** for `mlog`. -/
 theorem klein_mlog {ρ' ρ : Mat} (hρ' : ρ'.PosSemidef) (hρ : ρ.PosDef)
@@ -67,7 +56,7 @@ theorem Drel_le_log {ρ' ρ : Mat} (hρ' : ρ'.PosDef) (hρ : ρ.PosDef)
     Drel ρ' ρ ≤ Real.log r := by
   have hm := mlog_mono hρ' hle
   rw [mlog_smul hρ hr] at hm
-  have h := re_trace_mul_nonneg hρ'.posSemidef hm
+  have h := Rqc.re_trace_mul_nonneg hρ'.posSemidef hm
   unfold Drel
   simp only [Matrix.mul_sub, Matrix.mul_add, Matrix.mul_smul, Matrix.mul_one, trace_sub,
     trace_add, trace_smul, Complex.sub_re, Complex.add_re, Complex.real_smul,

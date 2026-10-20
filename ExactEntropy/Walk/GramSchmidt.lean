@@ -2,6 +2,7 @@ import ExactEntropy.Walk.Process
 import Mathlib.Analysis.InnerProductSpace.GramSchmidtOrtho
 import Mathlib.LinearAlgebra.Matrix.SchurComplement
 import Mathlib.MeasureTheory.Integral.Prod
+import RqcLean.Probability.Integrable
 
 /-!
 # Theorem mult via the Gram–Schmidt walk
@@ -446,11 +447,6 @@ theorem gs_continuous_T {Y : Type*} [TopologicalSpace Y] [FirstCountableTopology
     simp only [Matrix.det_mul]
     exact (hu p.1).mul (gs_isUnit_det_star_unitary p.2)
 
-theorem gs_integrable_of_continuous {Y : Type*} [TopologicalSpace Y] [CompactSpace Y]
-    [MeasurableSpace Y] [OpensMeasurableSpace Y] (μ : Measure Y) [IsFiniteMeasure μ] {f : Y → ℝ}
-    (hf : Continuous f) : Integrable f μ :=
-  hf.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
-
 /-! ## The peeling step -/
 
 variable (B : Matrix (Fin d) (Fin d) ℂ)
@@ -493,7 +489,7 @@ theorem gs_peel (hB : IsUnit B.det) (s : Fin d → ℝ) (N : Matrix (Fin d) (Fin
   have hint : Integrable (Function.uncurry fun (u V : HaarTwirl.UG d) =>
       gsPhi s (N * ((u : Matrix (Fin d) (Fin d) ℂ) * B) * star (V : Matrix (Fin d) (Fin d) ℂ)))
       (HaarTwirl.haarU.prod HaarTwirl.haarU) := by
-    refine gs_integrable_of_continuous _ (gs_continuous_phi s ?_ fun p => ?_)
+    refine Rqc.integrable_of_continuous _ (gs_continuous_phi s ?_ fun p => ?_)
     · exact (continuous_const.matrix_mul ((HaarTwirl.continuous_coe.comp continuous_fst).matrix_mul
         continuous_const)).matrix_mul (HaarTwirl.continuous_coe.comp continuous_snd).star
     · simp only [Matrix.det_mul]
@@ -546,7 +542,7 @@ theorem mult (hB : IsUnit B.det) (s : Fin d → ℝ) (t : ℕ) :
           simp_rw [hF]
       _ = ∫ p, F p ∂(HaarTwirl.haarU.prod (P t)) := hmp.integral_comp e.measurableEmbedding F
       _ = ∫ U', ∫ u, F (u, U') ∂HaarTwirl.haarU ∂P t :=
-          integral_prod_symm F (gs_integrable_of_continuous _ hFc)
+          integral_prod_symm F (Rqc.integrable_of_continuous _ hFc)
       _ = ∫ U', pivotTransform s (X B t U') * pivotTransform s (Bᴴ * B) ∂P t := by
           congr 1
           funext U'

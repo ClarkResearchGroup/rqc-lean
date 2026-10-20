@@ -2,6 +2,7 @@ import ExactEntropy.Rate.Defs
 import ExactEntropy.Rate.Master1
 import ExactEntropy.Rate.HaarMoments
 import ExactEntropy.OneStep.Rel
+import RqcLean.Analysis.LogTaylor
 
 /-!
 # Rate note §5: one step, the values `E[π₁ π_mⁿ]` (Lemmas P1, P2, P3)
@@ -833,7 +834,7 @@ private theorem os2_theta_core {a N P R e q ζ z : ℝ} (he2 : e ^ 2 ≤ 1 / 108
   have hθ : (ζ + z) / ζ = 1 + y := by
     rw [hy_def, hiz]; field_simp
   rw [hθ]
-  have hr := ChebSplit.abs_r_le_sq y (by linarith [(abs_le.1 hys).1])
+  have hr := Rqc.abs_r_le_sq y (by linarith [(abs_le.1 hys).1])
   -- the linear part
   have hlin : y + a = E * iz - a * (1 - ζ) * iz := by
     rw [hy_def, hE_def]

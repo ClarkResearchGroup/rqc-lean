@@ -1,6 +1,9 @@
 import ExactEntropy.Variance.Klein2
 import ExactEntropy.Variance.OneStep1
 import ExactEntropy.Variance.Poincare
+import RqcLean.Matrix.Frobenius
+import RqcLean.Matrix.SpecSum
+import RqcLean.Probability.Integrable
 
 /-!
 # The upper gradient of `g u = P^s S (step B u Y)` (Tier 2, plan §0(c))
@@ -21,6 +24,7 @@ With `F = Pk B Sm s` (`F N = E Sm(N_s)`, the entropy after `s` further steps sta
   `continuous_Gamma_g`, `continuous_g`.
 -/
 
+open Rqc
 open MeasureTheory Matrix
 open scoped ComplexOrder
 
@@ -49,9 +53,9 @@ theorem re_dot_self (x : Fin d → ℂ) : (star x ⬝ᵥ x).re = nsq x := by
   rw [← re_quad_one, one_mulVec]
 
 theorem step_mem_specIn {B : Mat} (hB : IsUnit B.det) {a b : ℝ} (ha : 0 < a) {N : Mat}
-    (hN : N ∈ Spectral.specIn a b) (u : HaarTwirl.UG d) :
+    (hN : N ∈ Rqc.specIn a b) (u : HaarTwirl.UG d) :
     HaarTwirl.step B u N ∈
-      Spectral.specIn (a / (Walk.frobSq B⁻¹ + 1)) (max b 0 * Walk.frobSq B) := by
+      Rqc.specIn (a / (Rqc.frobSq B⁻¹ + 1)) (max b 0 * Rqc.frobSq B) := by
   have hK : HaarTwirl.step B u N = ((u : Mat) * B)ᴴ * N * ((u : Mat) * B) := by
     rw [step_eq]
     simp only [conjTranspose_mul, Matrix.star_eq_conjTranspose, Matrix.mul_assoc]
@@ -65,18 +69,18 @@ theorem step_mem_specIn {B : Mat} (hB : IsUnit B.det) {a b : ℝ} (ha : 0 < a) {
     rw [← Matrix.star_eq_conjTranspose]; exact mem_unitaryGroup_iff'.mp u.2
   have hy : nsq y = nsq (B *ᵥ x) := by
     simp only [y, ← mulVec_mulVec]; exact nsq_unitary hu _
-  have hup : nsq (B *ᵥ x) ≤ Walk.frobSq B * nsq x := Walk.normSq_mulVec_le B x
-  have hlo : nsq x ≤ Walk.frobSq B⁻¹ * nsq (B *ᵥ x) := by
-    have h := Walk.normSq_mulVec_le B⁻¹ (B *ᵥ x)
+  have hup : nsq (B *ᵥ x) ≤ Rqc.frobSq B * nsq x := Rqc.normSq_mulVec_le B x
+  have hlo : nsq x ≤ Rqc.frobSq B⁻¹ * nsq (B *ᵥ x) := by
+    have h := Rqc.normSq_mulVec_le B⁻¹ (B *ᵥ x)
     rwa [mulVec_mulVec, nonsing_inv_mul _ hB, one_mulVec] at h
-  have hf := Walk.frobSq_nonneg B⁻¹
-  have hfB := Walk.frobSq_nonneg B
+  have hf := Rqc.frobSq_nonneg B⁻¹
+  have hfB := Rqc.frobSq_nonneg B
   have hx0 := nsq_nonneg x
   have hBx0 := nsq_nonneg (B *ᵥ x)
   rw [hy] at h1 h2
   constructor
   · rw [div_mul_eq_mul_div, div_le_iff₀ (by linarith)]
-    have : nsq x ≤ (Walk.frobSq B⁻¹ + 1) * nsq (B *ᵥ x) := by nlinarith
+    have : nsq x ≤ (Rqc.frobSq B⁻¹ + 1) * nsq (B *ᵥ x) := by nlinarith
     nlinarith
   · have hb : b * nsq (B *ᵥ x) ≤ max b 0 * nsq (B *ᵥ x) :=
       mul_le_mul_of_nonneg_right (le_max_left _ _) hBx0
@@ -84,7 +88,7 @@ theorem step_mem_specIn {B : Mat} (hB : IsUnit B.det) {a b : ℝ} (ha : 0 < a) {
     nlinarith
 
 theorem posDef_mem_specIn {X : Mat} (hX : X.PosDef) :
-    ∃ a b : ℝ, 0 < a ∧ X ∈ Spectral.specIn a b := by
+    ∃ a b : ℝ, 0 < a ∧ X ∈ Rqc.specIn a b := by
   obtain ⟨V, hV, x, hx, rfl⟩ := exists_diag_pd hX
   set a : ℝ := (1 + ∑ i, (x i)⁻¹)⁻¹
   set b : ℝ := ∑ i, x i
@@ -158,12 +162,12 @@ theorem continuous_step_right (B : Mat) (u : HaarTwirl.UG d) :
 /-- continuity and boundedness on every spectral window `specIn a b`, `0 < a` -/
 def WinReg (F : Mat → ℝ) : Prop :=
   ∀ a b : ℝ, 0 < a →
-    ContinuousOn F (Spectral.specIn a b) ∧ ∃ M : ℝ, ∀ X ∈ Spectral.specIn a b, |F X| ≤ M
+    ContinuousOn F (Rqc.specIn a b) ∧ ∃ M : ℝ, ∀ X ∈ Rqc.specIn a b, |F X| ≤ M
 
 theorem WinReg.continuous_comp {F : Mat → ℝ} (hF : WinReg F) {B : Mat} (hB : IsUnit B.det)
-    {a b : ℝ} (ha : 0 < a) {N : Mat} (hN : N ∈ Spectral.specIn a b) :
+    {a b : ℝ} (ha : 0 < a) {N : Mat} (hN : N ∈ Rqc.specIn a b) :
     Continuous fun u : HaarTwirl.UG d => F (HaarTwirl.step B u N) :=
-  (hF _ (max b 0 * Walk.frobSq B) (div_pos ha (by linarith [Walk.frobSq_nonneg B⁻¹]))).1.comp_continuous
+  (hF _ (max b 0 * Rqc.frobSq B) (div_pos ha (by linarith [Rqc.frobSq_nonneg B⁻¹]))).1.comp_continuous
     (continuous_step_left B N) (fun u => step_mem_specIn hB ha hN u)
 
 theorem WinReg.continuous_comp_posDef {F : Mat → ℝ} (hF : WinReg F) {B : Mat}
@@ -175,9 +179,9 @@ theorem WinReg.continuous_comp_posDef {F : Mat → ℝ} (hF : WinReg F) {B : Mat
 theorem WinReg.P1step {F : Mat → ℝ} (hF : WinReg F) {B : Mat} (hB : IsUnit B.det) :
     WinReg (P1 B F) := by
   intro a b ha
-  have ha' : 0 < a / (Walk.frobSq B⁻¹ + 1) := div_pos ha (by linarith [Walk.frobSq_nonneg B⁻¹])
-  obtain ⟨hc, M, hM⟩ := hF _ (max b 0 * Walk.frobSq B) ha'
-  have hmem := fun {N : Mat} (hN : N ∈ Spectral.specIn a b) (u : HaarTwirl.UG d) =>
+  have ha' : 0 < a / (Rqc.frobSq B⁻¹ + 1) := div_pos ha (by linarith [Rqc.frobSq_nonneg B⁻¹])
+  obtain ⟨hc, M, hM⟩ := hF _ (max b 0 * Rqc.frobSq B) ha'
+  have hmem := fun {N : Mat} (hN : N ∈ Rqc.specIn a b) (u : HaarTwirl.UG d) =>
     step_mem_specIn hB ha hN u
   refine ⟨?_, M, fun X hX => ?_⟩
   · refine continuousOn_of_dominated (bound := fun _ => M) (fun X hX => ?_) (fun X hX => ?_)
@@ -199,10 +203,10 @@ theorem WinReg.Pkstep {F : Mat → ℝ} (hF : WinReg F) {B : Mat} (hB : IsUnit B
 
 /-- `Sm` through unnormalised spectral sums, for `X ≻ 0`, `d > 0` -/
 theorem Sm_eq_log {X : Mat} (hX : X.PosDef) (hd : 0 < d) :
-    Sm X = Real.log (Spectral.specSum id X)
-      - Spectral.specSum (fun x => x * Real.log x) X / Spectral.specSum id X := by
+    Sm X = Real.log (Rqc.specSum id X)
+      - Rqc.specSum (fun x => x * Real.log x) X / Rqc.specSum id X := by
   rw [Sm_of_isHermitian hX.1]
-  simp only [Spectral.specSum_of_isHermitian hX.1, id, entVec]
+  simp only [Rqc.specSum_of_isHermitian hX.1, id, entVec]
   have hp := hX.eigenvalues_pos
   set c := ∑ j, hX.1.eigenvalues j
   have hc : 0 < c := Finset.sum_pos (fun j _ => hp j) ⟨⟨0, hd⟩, Finset.mem_univ _⟩
@@ -232,13 +236,13 @@ theorem WinReg_Sm : WinReg (Sm (d := d)) := by
   have hsub : Set.Icc a b ⊆ Set.Ioi 0 := fun _ hx => lt_of_lt_of_le ha hx.1
   have clog : ContinuousOn Real.log (Set.Icc a b) :=
     Real.continuousOn_log.mono fun x hx => (hsub hx).ne'
-  have c2 := Spectral.continuousOn_specSum (d := d) (fun x => x * Real.log x)
+  have c2 := Rqc.continuousOn_specSum (d := d) (fun x => x * Real.log x)
     (continuousOn_id.mul clog)
-  have c5 := Spectral.continuousOn_specSum (d := d) (a := a) (b := b) id continuousOn_id
-  have hpos : ∀ X ∈ (Spectral.specIn a b : Set Mat), 0 < Spectral.specSum id X := by
+  have c5 := Rqc.continuousOn_specSum (d := d) (a := a) (b := b) id continuousOn_id
+  have hpos : ∀ X ∈ (Rqc.specIn a b : Set Mat), 0 < Rqc.specSum id X := by
     intro X hX
     have hP := specIn_posDef ha hX
-    rw [Spectral.specSum_of_isHermitian hP.1]
+    rw [Rqc.specSum_of_isHermitian hP.1]
     exact Finset.sum_pos (fun j _ => hP.eigenvalues_pos j) ⟨⟨0, hd⟩, Finset.mem_univ _⟩
   refine ⟨?_, Real.log d, fun X hX => ?_⟩
   · refine ((c5.log fun X hX => (hpos X hX).ne').sub (c2.div c5 fun X hX => (hpos X hX).ne'))
@@ -301,7 +305,7 @@ theorem KG_Sm : KG (Sm (d := d)) (fun X => Real.sqrt (Gm X)) := by
 theorem step_posDef {B : Mat} (hB : IsUnit B.det) {N : Mat} (hN : N.PosDef)
     (u : HaarTwirl.UG d) : (HaarTwirl.step B u N).PosDef := by
   obtain ⟨a, b, ha, hab⟩ := posDef_mem_specIn hN
-  exact specIn_posDef (div_pos ha (by linarith [Walk.frobSq_nonneg B⁻¹])) (step_mem_specIn hB ha hab u)
+  exact specIn_posDef (div_pos ha (by linarith [Rqc.frobSq_nonneg B⁻¹])) (step_mem_specIn hB ha hab u)
 
 theorem congr_sub (K N N' : Mat) (c : ℝ) :
     K * N' * Kᴴ - c • (K * N * Kᴴ) = K * (N' - c • N) * Kᴴ := by
@@ -313,7 +317,7 @@ theorem congr_sub' (K N N' : Mat) : K * N' * Kᴴ - K * N * Kᴴ = K * (N' - N) 
 theorem integrable_comp_step {F : Mat → ℝ} (hF : WinReg F) {B : Mat} (hB : IsUnit B.det)
     {N : Mat} (hN : N.PosDef) :
     Integrable (fun u : HaarTwirl.UG d => F (HaarTwirl.step B u N)) HaarTwirl.haarU :=
-  Walk.gs_integrable_of_continuous _ (hF.continuous_comp_posDef hB hN)
+  Rqc.integrable_of_continuous _ (hF.continuous_comp_posDef hB hN)
 
 theorem KG.P1step {F H : Mat → ℝ} (hKG : KG F H) (hF : WinReg F) (hH : WinReg H) {B : Mat}
     (hB : IsUnit B.det) : KG (Variance.P1 B F) (Variance.P1 B H) := by
@@ -370,13 +374,7 @@ theorem WinReg_GammaF {B : Mat} (hB : IsUnit B.det) (s : ℕ) : WinReg (GammaF B
 theorem KG_Pk_Sm {B : Mat} (hB : IsUnit B.det) (s : ℕ) : KG (Pk B Sm s) (GammaF B s) :=
   KG_Sm.Pkstep WinReg_Sm WinReg_sqrtGm hB s
 
-theorem continuous_hs : Continuous (hs (d := d)) := by
-  unfold hs Walk.frobSq
-  refine Real.continuous_sqrt.comp ?_
-  exact continuous_finsetSum _ fun i _ => continuous_finsetSum _ fun j _ =>
-    (continuous_norm.comp ((continuous_apply j).comp (continuous_apply i))).pow 2
-
-theorem hs_zero : hs (0 : Mat) = 0 := by simp [hs, Walk.frobSq]
+theorem hs_zero : hs (0 : Mat) = 0 := by simp [hs, Rqc.frobSq]
 
 section main
 

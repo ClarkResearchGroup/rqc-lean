@@ -3,6 +3,8 @@ import ExactEntropy.Variance.EntropyLoewner
 import ExactEntropy.Variance.Poincare
 import ExactEntropy.Variance.Telescope
 import ExactEntropy.Walk.Moments
+import RqcLean.Matrix.SpecSum
+import RqcLean.Probability.Integrable
 
 /-!
 # Tier 1 variance bound: `Var S_t ≤ 138 t ε² log² d / d`
@@ -88,7 +90,7 @@ theorem t1_re_dot_self (x : Fin d → ℂ) : (star x ⬝ᵥ x).re = nsq x := by
   rw [← re_quad_one, one_mulVec]
 
 theorem mem_specIn_of_eig {H : Mat} (hH : H.IsHermitian) {lo hi : ℝ}
-    (h : ∀ i, lo ≤ hH.eigenvalues i ∧ hH.eigenvalues i ≤ hi) : H ∈ Spectral.specIn lo hi := by
+    (h : ∀ i, lo ≤ hH.eigenvalues i ∧ hH.eigenvalues i ≤ hi) : H ∈ Rqc.specIn lo hi := by
   refine ⟨hH, fun x => ?_⟩
   have h1 := re_quad_nonneg (psd_sub_of_eig_ge hH fun i => (h i).1) x
   have h2 := re_quad_nonneg (psd_sub_of_eig_le hH fun i => (h i).2) x
@@ -98,21 +100,21 @@ theorem mem_specIn_of_eig {H : Mat} (hH : H.IsHermitian) {lo hi : ℝ}
   constructor <;> linarith
 
 theorem specIn_mono {a b b' : ℝ} (hb : b ≤ b') :
-    Spectral.specIn (d := d) a b ⊆ Spectral.specIn a b' := by
+    Rqc.specIn (d := d) a b ⊆ Rqc.specIn a b' := by
   intro X hX
   refine ⟨hX.1, fun x => ⟨(hX.2 x).1, ?_⟩⟩
   have h0 : 0 ≤ (star x ⬝ᵥ x).re := by rw [t1_re_dot_self]; exact nsq_nonneg x
   have := (hX.2 x).2
   nlinarith
 
-theorem isClosed_specIn (a b : ℝ) : IsClosed (Spectral.specIn (d := d) a b) := by
+theorem isClosed_specIn (a b : ℝ) : IsClosed (Rqc.specIn (d := d) a b) := by
   have hq : ∀ x : Fin d → ℂ, Continuous fun X : Mat => (star x ⬝ᵥ X *ᵥ x).re := fun x =>
     Complex.continuous_re.comp (continuous_const.dotProduct (continuous_id.matrix_mulVec continuous_const))
-  have e : Spectral.specIn (d := d) a b = {X : Mat | Xᴴ = X} ∩ ⋂ x : Fin d → ℂ,
+  have e : Rqc.specIn (d := d) a b = {X : Mat | Xᴴ = X} ∩ ⋂ x : Fin d → ℂ,
       ({X : Mat | a * (star x ⬝ᵥ x).re ≤ (star x ⬝ᵥ X *ᵥ x).re} ∩
         {X : Mat | (star x ⬝ᵥ X *ᵥ x).re ≤ b * (star x ⬝ᵥ x).re}) := by
     ext X
-    simp only [Spectral.specIn, Set.mem_ofPred_eq, Set.mem_inter_iff, Set.mem_iInter]
+    simp only [Rqc.specIn, Set.mem_ofPred_eq, Set.mem_inter_iff, Set.mem_iInter]
     rfl
   rw [e]
   refine (isClosed_eq continuous_id.matrix_conjTranspose continuous_id).inter
@@ -121,7 +123,7 @@ theorem isClosed_specIn (a b : ℝ) : IsClosed (Spectral.specIn (d := d) a b) :=
 
 /-- a positive definite matrix lies in some window `specIn a b` with `a > 0` -/
 theorem t1_posDef_mem_specIn {X : Mat} (hX : X.PosDef) :
-    ∃ a b : ℝ, 0 < a ∧ 0 ≤ b ∧ X ∈ Spectral.specIn a b := by
+    ∃ a b : ℝ, 0 < a ∧ 0 ≤ b ∧ X ∈ Rqc.specIn a b := by
   have hp := hX.eigenvalues_pos
   set lam := hX.1.eigenvalues
   have hS : 0 ≤ ∑ i, (lam i)⁻¹ := Finset.sum_nonneg fun i _ => (inv_pos.2 (hp i)).le
@@ -150,9 +152,9 @@ theorem step_conj (B : Mat) (u : UG d) (Z : Mat) :
   rw [step_eq]
   simp only [conjTranspose_mul, Matrix.star_eq_conjTranspose, Matrix.mul_assoc]
 
-theorem step_specIn {B : Mat} {lo hi a b : ℝ} (hA : Bᴴ * B ∈ Spectral.specIn lo hi)
-    {Y : Mat} (hY : Y ∈ Spectral.specIn a b) (ha : 0 ≤ a) (hb : 0 ≤ b) (u : UG d) :
-    HaarTwirl.step B u Y ∈ Spectral.specIn (a * lo) (b * hi) := by
+theorem step_specIn {B : Mat} {lo hi a b : ℝ} (hA : Bᴴ * B ∈ Rqc.specIn lo hi)
+    {Y : Mat} (hY : Y ∈ Rqc.specIn a b) (ha : 0 ≤ a) (hb : 0 ≤ b) (u : UG d) :
+    HaarTwirl.step B u Y ∈ Rqc.specIn (a * lo) (b * hi) := by
   rw [step_conj]
   set K : Mat := (u : Mat) * B
   have hKK : Kᴴ * K = Bᴴ * B := by
@@ -196,14 +198,14 @@ theorem step_smul_sub (B Y X : Mat) (u : UG d) (b : ℝ) :
 /-! ## Window continuity -/
 
 /-- continuity on every Rayleigh window `specIn a b` with `a > 0` -/
-def WinCont (f : Mat → ℝ) : Prop := ∀ a b : ℝ, 0 < a → ContinuousOn f (Spectral.specIn a b)
+def WinCont (f : Mat → ℝ) : Prop := ∀ a b : ℝ, 0 < a → ContinuousOn f (Rqc.specIn a b)
 
 theorem WinCont.pow {f : Mat → ℝ} (hf : WinCont f) : WinCont fun Y => f Y ^ 2 :=
   fun a b ha => (hf a b ha).pow 2
 
 theorem WinCont.comp_X {f : Mat → ℝ} (hf : WinCont f) (B : Mat) (hB : IsUnit B.det) (t : ℕ) :
     Continuous fun V => f (Walk.X B t V) := by
-  have h1 : ContinuousOn f (Spectral.specIn (Walk.winLo B t) (Walk.winHi B t)) :=
+  have h1 : ContinuousOn f (Rqc.specIn (Walk.winLo B t) (Walk.winHi B t)) :=
     hf _ _ (Walk.winLo_pos B t)
   exact h1.comp_continuous (Walk.continuous_X B t) (Walk.X_mem_specIn B hB t)
 
@@ -214,42 +216,42 @@ theorem continuous_step_Y (B Y : Mat) : Continuous fun u : UG d => HaarTwirl.ste
     hu).matrix_mul continuous_const
 
 theorem WinCont.cont_step {f : Mat → ℝ} (hf : WinCont f) {B : Mat} {lo hi : ℝ}
-    (hA : Bᴴ * B ∈ Spectral.specIn lo hi) (hlo : 0 < lo) {Y : Mat} {a b : ℝ}
-    (hY : Y ∈ Spectral.specIn a b) (ha : 0 < a) (hb : 0 ≤ b) :
+    (hA : Bᴴ * B ∈ Rqc.specIn lo hi) (hlo : 0 < lo) {Y : Mat} {a b : ℝ}
+    (hY : Y ∈ Rqc.specIn a b) (ha : 0 < a) (hb : 0 ≤ b) :
     Continuous fun u : UG d => f (HaarTwirl.step B u Y) := by
-  have h1 : ContinuousOn f (Spectral.specIn (a * lo) (b * hi)) := hf _ _ (mul_pos ha hlo)
-  have h2 : ∀ u : UG d, HaarTwirl.step B u Y ∈ Spectral.specIn (a * lo) (b * hi) :=
+  have h1 : ContinuousOn f (Rqc.specIn (a * lo) (b * hi)) := hf _ _ (mul_pos ha hlo)
+  have h2 : ∀ u : UG d, HaarTwirl.step B u Y ∈ Rqc.specIn (a * lo) (b * hi) :=
     fun u => step_specIn hA hY ha.le hb u
   exact h1.comp_continuous (continuous_step_Y B Y) h2
 
 theorem WinCont.cont_step_pd {f : Mat → ℝ} (hf : WinCont f) {B : Mat} {lo hi : ℝ}
-    (hA : Bᴴ * B ∈ Spectral.specIn lo hi) (hlo : 0 < lo) {Y : Mat} (hY : Y.PosDef) :
+    (hA : Bᴴ * B ∈ Rqc.specIn lo hi) (hlo : 0 < lo) {Y : Mat} (hY : Y.PosDef) :
     Continuous fun u : UG d => f (HaarTwirl.step B u Y) := by
   obtain ⟨a, b, ha, hb, hYab⟩ := t1_posDef_mem_specIn hY
   exact hf.cont_step hA hlo hYab ha hb
 
 theorem WinCont.P1 {f : Mat → ℝ} (hf : WinCont f) {B : Mat} {lo hi : ℝ}
-    (hA : Bᴴ * B ∈ Spectral.specIn lo hi) (hlo : 0 < lo) : WinCont (P1 B f) := by
+    (hA : Bᴴ * B ∈ Rqc.specIn lo hi) (hlo : 0 < lo) : WinCont (P1 B f) := by
   intro a b ha
   refine ContinuousOn.mono ?_ (specIn_mono (a := a) (le_max_left b 0))
   set b' := max b 0
-  have : LocallyCompactSpace (Spectral.specIn (d := d) a b') :=
+  have : LocallyCompactSpace (Rqc.specIn (d := d) a b') :=
     (isClosed_specIn a b').locallyCompactSpace
   rw [continuousOn_iff_continuous_domRestrict]
-  have hc : Continuous (Function.uncurry fun (Y : Spectral.specIn (d := d) a b') (u : UG d) =>
+  have hc : Continuous (Function.uncurry fun (Y : Rqc.specIn (d := d) a b') (u : UG d) =>
       f (HaarTwirl.step B u (Y : Mat))) := by
-    have hmap : Continuous fun p : Spectral.specIn (d := d) a b' × UG d =>
+    have hmap : Continuous fun p : Rqc.specIn (d := d) a b' × UG d =>
         HaarTwirl.step B p.2 (p.1 : Mat) := by
-      have hu : Continuous fun p : Spectral.specIn (d := d) a b' × UG d => ((p.2 : UG d) : Mat) :=
+      have hu : Continuous fun p : Rqc.specIn (d := d) a b' × UG d => ((p.2 : UG d) : Mat) :=
         HaarTwirl.continuous_coe.comp continuous_snd
-      have hY : Continuous fun p : Spectral.specIn (d := d) a b' × UG d => ((p.1 : _) : Mat) :=
+      have hY : Continuous fun p : Rqc.specIn (d := d) a b' × UG d => ((p.1 : _) : Mat) :=
         continuous_subtype_val.comp continuous_fst
       simp only [step_eq]
       exact (((continuous_const.matrix_mul hu.star).matrix_mul hY).matrix_mul hu).matrix_mul
         continuous_const
-    have h1 : ContinuousOn f (Spectral.specIn (a * lo) (b' * hi)) := hf _ _ (mul_pos ha hlo)
-    have h2 : ∀ p : Spectral.specIn (d := d) a b' × UG d,
-        HaarTwirl.step B p.2 (p.1 : Mat) ∈ Spectral.specIn (a * lo) (b' * hi) :=
+    have h1 : ContinuousOn f (Rqc.specIn (a * lo) (b' * hi)) := hf _ _ (mul_pos ha hlo)
+    have h2 : ∀ p : Rqc.specIn (d := d) a b' × UG d,
+        HaarTwirl.step B p.2 (p.1 : Mat) ∈ Rqc.specIn (a * lo) (b' * hi) :=
       fun p => step_specIn hA p.1.2 ha.le (le_max_right b 0) p.2
     exact h1.comp_continuous hmap h2
   have h := continuous_parametric_integral_of_continuous (μ := haarU (d := d)) hc isCompact_univ
@@ -271,28 +273,28 @@ theorem entVec_eq {lam : Fin d → ℝ} (hl : ∀ i, 0 < lam i) (hs : 0 < ∑ j,
 
 theorem winCont_Sm (hd : 0 < d) : WinCont (Sm (d := d)) := by
   intro a b ha
-  have hsum := Spectral.continuousOn_specSum (d := d) (a := a) (b := b) id continuousOn_id
-  have hxl := Spectral.continuousOn_specSum (d := d) (a := a) (b := b) (fun x => x * Real.log x)
+  have hsum := Rqc.continuousOn_specSum (d := d) (a := a) (b := b) id continuousOn_id
+  have hxl := Rqc.continuousOn_specSum (d := d) (a := a) (b := b) (fun x => x * Real.log x)
     Real.continuous_mul_log.continuousOn
-  have hpos : ∀ X ∈ Spectral.specIn (d := d) a b, 0 < Spectral.specSum id X := by
+  have hpos : ∀ X ∈ Rqc.specIn (d := d) a b, 0 < Rqc.specSum id X := by
     intro X hX
-    rw [Spectral.specSum_of_isHermitian hX.1]
-    exact Finset.sum_pos (fun i _ => lt_of_lt_of_le ha (Spectral.eigenvalues_mem hX i).1)
+    rw [Rqc.specSum_of_isHermitian hX.1]
+    exact Finset.sum_pos (fun i _ => lt_of_lt_of_le ha (Rqc.eigenvalues_mem hX i).1)
       ⟨⟨0, hd⟩, Finset.mem_univ _⟩
   refine ((hsum.log fun X hX => (hpos X hX).ne').sub
     (hxl.div hsum fun X hX => (hpos X hX).ne')).congr fun X hX => ?_
   have hl : ∀ i, 0 < hX.1.eigenvalues i := fun i =>
-    lt_of_lt_of_le ha (Spectral.eigenvalues_mem hX i).1
+    lt_of_lt_of_le ha (Rqc.eigenvalues_mem hX i).1
   have hs := hpos X hX
-  rw [Spectral.specSum_of_isHermitian hX.1] at hs
+  rw [Rqc.specSum_of_isHermitian hX.1] at hs
   rw [Sm_of_isHermitian hX.1, entVec_eq hl hs]
-  simp only [Pi.sub_apply, Pi.div_apply, Spectral.specSum_of_isHermitian hX.1, id]
+  simp only [Pi.sub_apply, Pi.div_apply, Rqc.specSum_of_isHermitian hX.1, id]
 
 /-! ## Telescope for window-continuous observables -/
 
 section Telescope
 
-variable {B : Matrix (Fin d) (Fin d) ℂ} (hB : IsUnit B.det) {lo hi : ℝ} (hA : Bᴴ * B ∈ Spectral.specIn lo hi)
+variable {B : Matrix (Fin d) (Fin d) ℂ} (hB : IsUnit B.det) {lo hi : ℝ} (hA : Bᴴ * B ∈ Rqc.specIn lo hi)
   (hlo : 0 < lo)
 include hB hA hlo
 
@@ -313,9 +315,9 @@ theorem wvar_succ {f : Mat → ℝ} (hf : WinCont f) (t : ℕ) :
   simp only [Function.comp]
   rw [wintegral_X_succ hB hf2, wintegral_X_succ hB hf]
   have hin : Integrable (fun V => ∫ u, f (HaarTwirl.step B u (Walk.X B t V)) ^ 2 ∂haarU)
-      (Walk.P t) := Walk.gs_integrable_of_continuous _ (hP2.comp_X B hB t)
+      (Walk.P t) := Rqc.integrable_of_continuous _ (hP2.comp_X B hB t)
   have hPi : Integrable (fun V => P1 B f (Walk.X B t V) ^ 2) (Walk.P t) :=
-    Walk.gs_integrable_of_continuous _ (hP.pow.comp_X B hB t)
+    Rqc.integrable_of_continuous _ (hP.pow.comp_X B hB t)
   have hc : ∫ V, cvar B f (Walk.X B t V) ∂Walk.P t
       = ∫ V, ∫ u, f (HaarTwirl.step B u (Walk.X B t V)) ^ 2 ∂haarU ∂Walk.P t
         - ∫ V, P1 B f (Walk.X B t V) ^ 2 ∂Walk.P t := by
@@ -357,7 +359,7 @@ theorem t1_Pk_succ' (B : Mat) (f : Mat → ℝ) (k : ℕ) : Pk B f (k + 1) = P1 
     rw [ih]; rfl
 
 theorem modulus_P1 {F : Mat → ℝ} {M : ℝ} (hmod : Modulus F M) (hFc : WinCont F) {B : Mat}
-    (hB : IsUnit B.det) {lo hi : ℝ} (hA : Bᴴ * B ∈ Spectral.specIn lo hi) (hlo : 0 < lo) :
+    (hB : IsUnit B.det) {lo hi : ℝ} (hA : Bᴴ * B ∈ Rqc.specIn lo hi) (hlo : 0 < lo) :
     Modulus (P1 B F) M := by
   intro X Y a b hX ha hab h1 h2
   have hY : Y.PosDef := by
@@ -370,9 +372,9 @@ theorem modulus_P1 {F : Mat → ℝ} {M : ℝ} (hmod : Modulus F M) (hFc : WinCo
     · rw [← step_sub_smul]; exact step_psd h1 u
     · rw [← step_smul_sub]; exact step_psd h2 u
   have iX : Integrable (fun u : UG d => F (HaarTwirl.step B u X)) haarU :=
-    Walk.gs_integrable_of_continuous _ (hFc.cont_step_pd hA hlo hX)
+    Rqc.integrable_of_continuous _ (hFc.cont_step_pd hA hlo hX)
   have iY : Integrable (fun u : UG d => F (HaarTwirl.step B u Y)) haarU :=
-    Walk.gs_integrable_of_continuous _ (hFc.cont_step_pd hA hlo hY)
+    Rqc.integrable_of_continuous _ (hFc.cont_step_pd hA hlo hY)
   unfold P1
   rw [abs_le]
   constructor
@@ -391,7 +393,7 @@ theorem modulus_P1 {F : Mat → ℝ} {M : ℝ} (hmod : Modulus F M) (hFc : WinCo
 
 /-- `Pk B Sm k` is window-continuous, spectral, and has the Loewner modulus with `M = log d`. -/
 theorem Pk_Sm_props (hd : 0 < d) {B : Mat} (hB : IsUnit B.det) {lo hi : ℝ}
-    (hA : Bᴴ * B ∈ Spectral.specIn lo hi) (hlo : 0 < lo) (k : ℕ) :
+    (hA : Bᴴ * B ∈ Rqc.specIn lo hi) (hlo : 0 < lo) (k : ℕ) :
     WinCont (Pk B Sm k) ∧ IsSpectral (Pk B Sm k) ∧ Modulus (Pk B Sm k) (Real.log d) := by
   induction k with
   | zero =>
@@ -408,7 +410,7 @@ theorem Pk_Sm_props (hd : 0 < d) {B : Mat} (hB : IsUnit B.det) {lo hi : ℝ}
 
 /-- **`modulus_Pk`** -/
 theorem modulus_Pk (hd : 0 < d) {B : Mat} (hB : IsUnit B.det) {lo hi : ℝ}
-    (hA : Bᴴ * B ∈ Spectral.specIn lo hi) (hlo : 0 < lo) (k : ℕ) :
+    (hA : Bᴴ * B ∈ Rqc.specIn lo hi) (hlo : 0 < lo) (k : ℕ) :
     Modulus (Pk B Sm k) (Real.log d) :=
   (Pk_Sm_props hd hB hA hlo k).2.2
 
@@ -449,7 +451,7 @@ theorem var_S_tier1 (hd : 2 ≤ d) (hP : PoincareU d) (B : Mat) {ε : ℝ} (hε0
   have heig' : ∀ i, 1 - ε ≤ (isHermitian_conjTranspose_mul_self B).eigenvalues i ∧
       (isHermitian_conjTranspose_mul_self B).eigenvalues i ≤ 1 + ε := fun i => by
     have := abs_le.mp (heig i); constructor <;> linarith
-  have hA : Bᴴ * B ∈ Spectral.specIn (1 - ε) (1 + ε) :=
+  have hA : Bᴴ * B ∈ Rqc.specIn (1 - ε) (1 + ε) :=
     mem_specIn_of_eig (isHermitian_conjTranspose_mul_self B) heig'
   have hlo : 0 < 1 - ε := by linarith
   -- invertibility of `B`
@@ -491,8 +493,8 @@ theorem var_S_tier1 (hd : 2 ≤ d) (hP : PoincareU d) (B : Mat) {ε : ℝ} (hε0
     have hg : Continuous g := hc.cont_step_pd hA hlo hY
     have he : cvar B (Pk B Sm s) Y = ∫ u, (g u - ∫ w, g w ∂haarU) ^ 2 ∂haarU := by
       unfold cvar P1
-      rw [sq_integral_sub _ (Walk.gs_integrable_of_continuous _ hg)
-        (Walk.gs_integrable_of_continuous _ (hg.pow 2))]
+      rw [Rqc.sq_integral_sub _ (Rqc.integrable_of_continuous _ hg)
+        (Rqc.integrable_of_continuous _ (hg.pow 2))]
     rw [he]
     refine ⟨integral_nonneg fun _ => sq_nonneg _, ?_⟩
     refine PoincareU_lip hP g L hg (fun u v z hv => ?_) (fun u v => ?_)

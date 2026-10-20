@@ -1,4 +1,5 @@
 import ExactEntropy.Variance.AffSq
+import RqcLean.Matrix.Frobenius
 
 /-!
 # The Poincaré hypothesis `PoincareU d`
@@ -27,6 +28,7 @@ For `d = 0, 1` it is trivial.
 `PoincareU_lip` is the special case `Γ ≡ L` (global Lipschitz constant in `hs`).
 -/
 
+open Rqc
 open MeasureTheory Matrix
 
 namespace Variance

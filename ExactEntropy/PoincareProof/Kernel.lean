@@ -3,6 +3,7 @@ import ExactEntropy.Variance.AffSq
 import ExactEntropy.Walk.GramSchmidt
 import Mathlib.MeasureTheory.Integral.Prod
 import Mathlib.MeasureTheory.Integral.Bochner.Set
+import RqcLean.Matrix.Frobenius
 
 /-!
 # The approximate identity on `U(d)` and uniform convergence of mollifications (P5a)
@@ -78,9 +79,9 @@ theorem continuous_phi : Continuous (phi : UG d → ℝ) := by
   fun_prop
 
 theorem hs_sub_one_sq (W : UG d) :
-    Variance.hs ((W : 𝕄) - 1) ^ 2 = 2 * d - 2 * (Matrix.trace (W : 𝕄)).re := by
-  rw [Variance.hs_sq]
-  have h := Variance.trace_conjTranspose_mul_self_eq ((W : 𝕄) - 1)
+    Rqc.hs ((W : 𝕄) - 1) ^ 2 = 2 * d - 2 * (Matrix.trace (W : 𝕄)).re := by
+  rw [Rqc.hs_sq]
+  have h := Rqc.trace_conjTranspose_mul_self_eq ((W : 𝕄) - 1)
   have hW : (W : 𝕄)ᴴ * (W : 𝕄) = 1 := Matrix.mem_unitaryGroup_iff'.mp W.2
   have e : ((W : 𝕄) - 1)ᴴ * ((W : 𝕄) - 1) = (1 + 1) - (W : 𝕄)ᴴ - (W : 𝕄) := by
     simp only [conjTranspose_sub, conjTranspose_one, sub_mul, mul_sub, Matrix.mul_one,
@@ -91,12 +92,12 @@ theorem hs_sub_one_sq (W : UG d) :
   simp [Matrix.trace_sub, Matrix.trace_add, Matrix.trace_conjTranspose] at h2
   linarith
 
-theorem hs_sub_one_eq_zero_iff (W : UG d) : Variance.hs ((W : 𝕄) - 1) = 0 ↔ W = 1 := by
+theorem hs_sub_one_eq_zero_iff (W : UG d) : Rqc.hs ((W : 𝕄) - 1) = 0 ↔ W = 1 := by
   constructor
   · intro h
-    have h0 : Walk.frobSq ((W : 𝕄) - 1) = 0 := by
-      rw [← Variance.hs_sq, h]; norm_num
-    unfold Walk.frobSq at h0
+    have h0 : Rqc.frobSq ((W : 𝕄) - 1) = 0 := by
+      rw [← Rqc.hs_sq, h]; norm_num
+    unfold Rqc.frobSq at h0
     have h1 := (Finset.sum_eq_zero_iff_of_nonneg fun i _ =>
       Finset.sum_nonneg fun j _ => sq_nonneg ‖((W : 𝕄) - 1) i j‖).mp h0
     apply Subtype.ext
@@ -107,10 +108,10 @@ theorem hs_sub_one_eq_zero_iff (W : UG d) : Variance.hs ((W : 𝕄) - 1) = 0 ↔
     have := sub_eq_zero.mp (by simpa using h3 : (W : 𝕄) i j - (1 : 𝕄) i j = 0)
     simpa using this
   · rintro rfl
-    simp [Variance.hs, Walk.frobSq]
+    simp [Rqc.hs, Rqc.frobSq]
 
 theorem hs_sub_one_sq_eq [NeZero d] (W : UG d) :
-    Variance.hs ((W : 𝕄) - 1) ^ 2 = 4 * d * (1 - phi W) := by
+    Rqc.hs ((W : 𝕄) - 1) ^ 2 = 4 * d * (1 - phi W) := by
   have hd : (d : ℝ) ≠ 0 := by exact_mod_cast NeZero.ne d
   rw [hs_sub_one_sq]; unfold phi; field_simp; ring
 
@@ -126,19 +127,19 @@ theorem phi_eq_one_iff [NeZero d] (W : UG d) : phi W = 1 ↔ W = 1 := by
     · linarith
     · linarith
 
-theorem continuous_hs_sub_one : Continuous fun W : UG d => Variance.hs ((W : 𝕄) - 1) := by
-  unfold Variance.hs Walk.frobSq
+theorem continuous_hs_sub_one : Continuous fun W : UG d => Rqc.hs ((W : 𝕄) - 1) := by
+  unfold Rqc.hs Rqc.frobSq
   refine Continuous.sqrt (continuous_finsetSum _ fun i _ => continuous_finsetSum _ fun j _ => ?_)
   have : Continuous fun W : UG d => ((W : 𝕄) - 1) i j :=
     (continuous_coe.sub continuous_const).matrix_elem i j
   exact this.norm.pow 2
 
 theorem hs_mul_sub (W U : UG d) :
-    Variance.hs (((W * U : UG d) : 𝕄) - (U : 𝕄)) = Variance.hs ((W : 𝕄) - 1) := by
+    Rqc.hs (((W * U : UG d) : 𝕄) - (U : 𝕄)) = Rqc.hs ((W : 𝕄) - 1) := by
   have : ((W * U : UG d) : 𝕄) - (U : 𝕄) = ((W : 𝕄) - 1) * (U : 𝕄) := by
     simp [sub_mul]
-  unfold Variance.hs
-  rw [this, Variance.frobSq_mul_right U.2]
+  unfold Rqc.hs
+  rw [this, Rqc.frobSq_mul_right U.2]
 
 /-! ## The kernel -/
 
@@ -171,10 +172,10 @@ theorem integral_κn [NeZero d] (n : ℕ) : ∫ W : UG d, κn n W ∂haarU = 1 :
 /-! ## Concentration -/
 
 theorem concentration [NeZero d] {δ : ℝ} (hδ : 0 < δ) :
-    Tendsto (fun n : ℕ => ∫ W in {W : UG d | δ ≤ Variance.hs ((W : 𝕄) - 1)}, κn n W ∂haarU)
+    Tendsto (fun n : ℕ => ∫ W in {W : UG d | δ ≤ Rqc.hs ((W : 𝕄) - 1)}, κn n W ∂haarU)
       atTop (𝓝 0) := by
   have hd : (0 : ℝ) < d := by exact_mod_cast Nat.pos_of_ne_zero (NeZero.ne d)
-  set S : Set (UG d) := {W | δ ≤ Variance.hs ((W : 𝕄) - 1)} with hS
+  set S : Set (UG d) := {W | δ ≤ Rqc.hs ((W : 𝕄) - 1)} with hS
   have hSm : MeasurableSet S := (isClosed_le continuous_const continuous_hs_sub_one).measurableSet
   set η : ℝ := min (δ ^ 2 / (4 * d)) 1 with hη
   have hη0 : 0 < η := lt_min (by positivity) one_pos
@@ -184,7 +185,7 @@ theorem concentration [NeZero d] {δ : ℝ} (hδ : 0 < δ) :
   have hphiS : ∀ W ∈ S, phi W ≤ 1 - η := by
     intro W hW
     have h1 := hs_sub_one_sq_eq W
-    have h2 : δ ^ 2 ≤ Variance.hs ((W : 𝕄) - 1) ^ 2 := pow_le_pow_left₀ hδ.le hW 2
+    have h2 : δ ^ 2 ≤ Rqc.hs ((W : 𝕄) - 1) ^ 2 := pow_le_pow_left₀ hδ.le hW 2
     have h3 : δ ^ 2 / (4 * d) ≤ 1 - phi W := by
       rw [div_le_iff₀ (by positivity)]; nlinarith
     linarith
@@ -282,12 +283,12 @@ theorem gSm_phase {g : UG d → ℝ}
 
 /-- neighbourhoods of `1` contain `hs`-balls -/
 theorem exists_hs_ball [NeZero d] {u : Set (UG d)} (hu : IsOpen u) (h1 : (1 : UG d) ∈ u) :
-    ∃ δ > 0, ∀ W : UG d, Variance.hs ((W : 𝕄) - 1) < δ → W ∈ u := by
+    ∃ δ > 0, ∀ W : UG d, Rqc.hs ((W : 𝕄) - 1) < δ → W ∈ u := by
   by_cases hne : (uᶜ).Nonempty
   · obtain ⟨W0, hW0, hmin⟩ := (hu.isClosed_compl.isCompact).exists_isMinOn hne
       continuous_hs_sub_one.continuousOn
-    have hpos : 0 < Variance.hs ((W0 : 𝕄) - 1) := by
-      rcases (Variance.hs_nonneg _).lt_or_eq with h | h
+    have hpos : 0 < Rqc.hs ((W0 : 𝕄) - 1) := by
+      rcases (Rqc.hs_nonneg _).lt_or_eq with h | h
       · exact h
       · exfalso
         have := (hs_sub_one_eq_zero_iff W0).mp h.symm
@@ -302,7 +303,7 @@ theorem exists_hs_ball [NeZero d] {u : Set (UG d)} (hu : IsOpen u) (h1 : (1 : UG
     exact hne ⟨W, hWu⟩
 
 theorem exists_delta [NeZero d] {g : UG d → ℝ} (hg : Continuous g) {ε : ℝ} (hε : 0 < ε) :
-    ∃ δ > 0, ∀ W U : UG d, Variance.hs ((W : 𝕄) - 1) < δ → |g (W * U) - g U| < ε := by
+    ∃ δ > 0, ∀ W U : UG d, Rqc.hs ((W : 𝕄) - 1) < δ → |g (W * U) - g U| < ε := by
   set N : Set (UG d × UG d) := {p | |g (p.1 * p.2) - g p.2| < ε} with hN
   have hNo : IsOpen N := isOpen_lt
     (by fun_prop : Continuous fun p : UG d × UG d => |g (p.1 * p.2) - g p.2|) continuous_const
@@ -329,7 +330,7 @@ theorem gSm_uniform [NeZero d] {g : UG d → ℝ} (hg : Continuous g) {ε : ℝ}
     ∀ᶠ n : ℕ in atTop, ∀ U, |gSm g n U - g U| ≤ ε := by
   obtain ⟨M, hM0, hM⟩ := exists_bound hg
   obtain ⟨δ, hδ, hball⟩ := exists_delta hg (half_pos hε)
-  set S : Set (UG d) := {W | δ ≤ Variance.hs ((W : 𝕄) - 1)} with hS
+  set S : Set (UG d) := {W | δ ≤ Rqc.hs ((W : 𝕄) - 1)} with hS
   have hSm : MeasurableSet S := (isClosed_le continuous_const continuous_hs_sub_one).measurableSet
   have hθ : 0 < ε / (4 * (M + 1)) := by positivity
   filter_upwards [(concentration (d := d) hδ).eventually (gt_mem_nhds hθ)] with n hn U

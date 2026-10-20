@@ -1,5 +1,6 @@
 import ExactEntropy.NoisyA.OneStep
 import ExactEntropy.NoisyA.ChainMarkov
+import RqcLean.Analysis.Moments
 
 /-!
 # NoisyA/Apriori: Lemma 8 of `moment_theorem.tex` (a priori moment bounds)
@@ -58,7 +59,7 @@ theorem hA_mt_le {X : Mat d} (hX : X.PosSemidef) (hT : 0 < X.trace.re) {k : ℕ}
   have key : ∀ i ∈ range (k - 1), mt (i + 1) X * mt (k - 1 - i) X ≤ mt (k - 1) X := by
     intro i hi
     rw [mem_range] at hi
-    have h := LogConvex.mt_mul_le hd (eigNorm_nonneg hX) (eigNorm_sum hX hT)
+    have h := Rqc.LogConvex.mt_mul_le hd (eigNorm_nonneg hX) (eigNorm_sum hX hT)
       (by omega : 1 ≤ i + 1) (by omega : 1 ≤ k - 1 - i)
     have e : i + 1 + (k - 1 - i) - 1 = k - 1 := by omega
     rw [e] at h

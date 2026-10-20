@@ -1,0 +1,36 @@
+import RqcLean
+
+/-! `#print axioms` of the core results (every line must print `[propext, Classical.choice, Quot.sound]`). -/
+
+#print axioms Rqc.ChebSplit.fluct
+#print axioms Rqc.ChebSplit.abs_integral_log_le'
+#print axioms Rqc.ChebSplit.abs_integral_DZ_le
+#print axioms Rqc.DetFloor.log_one_add_ge
+#print axioms Rqc.DetFloor.neg_log_det_le
+#print axioms Rqc.DetFloor.det_floor
+#print axioms Rqc.LogRatioBound.logratio_bound
+#print axioms Rqc.abs_exp_neg_sub_one_le
+#print axioms Rqc.sum_exp_neg_le
+#print axioms Rqc.abs_mul_log_le
+#print axioms Rqc.tri_gronwall_linear_fin
+#print axioms Rqc.tri_gronwall_linear_unif
+#print axioms Rqc.LogConvex.cheb_weighted
+#print axioms Rqc.LogConvex.mt_mono
+#print axioms Rqc.LogConvex.one_le_mt
+#print axioms Rqc.LogConvex.mt_mul_le
+#print axioms Rqc.LogConvex.prod_mt_le
+#print axioms Rqc.LogConvex.multiset_prod_mt_le
+#print axioms Rqc.LogConvex.mt_succ_le
+#print axioms Rqc.LogConvex.mt_le_pow
+#print axioms Rqc.EulerMaclaurin.iteratedDeriv_four_g_bound
+#print axioms Rqc.EulerMaclaurin.phi_tail
+#print axioms Rqc.EulerMaclaurin.euler_maclaurin_eq
+#print axioms Rqc.EulerMaclaurin.euler_maclaurin_bound
+#print axioms Rqc.eigenvalues_mem
+#print axioms Rqc.specSum_pow
+#print axioms Rqc.specSum_polynomial
+#print axioms Rqc.specSum_id
+#print axioms Rqc.specSum_log
+#print axioms Rqc.continuousOn_specSum
+#print axioms Rqc.continuous_specSum_comp
+#print axioms Rqc.measurable_specSum_comp

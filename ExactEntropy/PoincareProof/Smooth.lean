@@ -1,6 +1,7 @@
 import ExactEntropy.PoincareProof.Coupling
 import ExactEntropy.PoincareProof.UGPath
 import Mathlib.Analysis.Calculus.ParametricIntegral
+import RqcLean.Matrix.Frobenius
 
 /-!
 # Path gradients of the mollifications (P5b)
@@ -378,14 +379,14 @@ theorem uniform_path {Γ : UG d → ℝ} (hΓ : Continuous Γ) {K : 𝕄} (hK : 
 
 theorem gSm_path_le {g Γ : UG d → ℝ} (hg : Continuous g) (hΓ : Continuous Γ)
     (hug : ∀ u : UG d, ∀ δ > 0, ∀ᶠ v in 𝓝 u,
-      |g v - g u| ≤ (Γ u + δ) * Variance.hs ((v : 𝕄) - (u : 𝕄)))
+      |g v - g u| ≤ (Γ u + δ) * Rqc.hs ((v : 𝕄) - (u : 𝕄)))
     [NeZero d] (n : ℕ) (U : UG d) {K : 𝕄} (hK : K.IsHermitian) {ε : ℝ} (hε : 0 < ε) :
     ∃ s0 > 0, ∀ s ∈ Ioc (0 : ℝ) s0,
-      |gSm g n (pathUG U hK s) - gSm g n U| ≤ s * (Variance.hs K * (ΓSm Γ n U + ε)) := by
+      |gSm g n (pathUG U hK s) - gSm g n U| ≤ s * (Rqc.hs K * (ΓSm Γ n U + ε)) := by
   obtain ⟨s0, hs0, hunif⟩ := uniform_path hΓ hK hε
   refine ⟨s0, hs0, fun s hs => ?_⟩
-  set k := Variance.hs K with hk
-  have hk0 : 0 ≤ k := Variance.hs_nonneg _
+  set k := Rqc.hs K with hk
+  have hk0 : 0 ≤ k := Rqc.hs_nonneg _
   have hpt : ∀ X : UG d, |g (pathUG X hK s) - g X| ≤ k * (s * (Γ X + ε)) := by
     intro X
     have h1 := ug_path hg hΓ hug X K hK s hs.1.le
@@ -440,12 +441,12 @@ theorem abs_deriv_le_of_slope {F : ℝ → ℝ} {D B : ℝ} (hF : HasDerivAt F D
 /-- `|Re tr (Φ_n U · K)| ≤ hs K · Γ_n U` -/
 theorem abs_re_trace_ΦSm_le {g Γ : UG d → ℝ} (hg : Continuous g) (hΓ : Continuous Γ)
     (hug : ∀ u : UG d, ∀ δ > 0, ∀ᶠ v in 𝓝 u,
-      |g v - g u| ≤ (Γ u + δ) * Variance.hs ((v : 𝕄) - (u : 𝕄)))
+      |g v - g u| ≤ (Γ u + δ) * Rqc.hs ((v : 𝕄) - (u : 𝕄)))
     [NeZero d] (n : ℕ) (U : UG d) {K : 𝕄} (hK : K.IsHermitian) :
-    |(ΦSm g n U * K).trace.re| ≤ Variance.hs K * ΓSm Γ n U := by
-  have hk0 : 0 ≤ Variance.hs K := Variance.hs_nonneg _
+    |(ΦSm g n U * K).trace.re| ≤ Rqc.hs K * ΓSm Γ n U := by
+  have hk0 : 0 ≤ Rqc.hs K := Rqc.hs_nonneg _
   refine le_of_forall_pos_le_add fun ε hε => ?_
-  have hε' : 0 < ε / (Variance.hs K + 1) := div_pos hε (by linarith)
+  have hε' : 0 < ε / (Rqc.hs K + 1) := div_pos hε (by linarith)
   have h := abs_deriv_le_of_slope (hasDerivAt_gSm hg n U hK) (by
     obtain ⟨s0, hs0, hb⟩ := gSm_path_le hg hΓ hug n U hK hε'
     refine ⟨s0, hs0, fun s hs => ?_⟩
@@ -453,7 +454,7 @@ theorem abs_re_trace_ΦSm_le {g Γ : UG d → ℝ} (hg : Continuous g) (hΓ : Co
     simp only [h0]
     exact hb s hs)
   refine h.trans ?_
-  have : Variance.hs K * (ε / (Variance.hs K + 1)) ≤ ε := by
+  have : Rqc.hs K * (ε / (Rqc.hs K + 1)) ≤ ε := by
     rw [mul_div_assoc', div_le_iff₀ (by linarith)]
     nlinarith
   nlinarith
@@ -461,18 +462,18 @@ theorem abs_re_trace_ΦSm_le {g Γ : UG d → ℝ} (hg : Continuous g) (hΓ : Co
 /-- `tr (Φ_n U)² ≤ (Γ_n U)²` -/
 theorem trace_ΦSm_sq_le {g Γ : UG d → ℝ} (hg : Continuous g) (hΓ : Continuous Γ)
     (hug : ∀ u : UG d, ∀ δ > 0, ∀ᶠ v in 𝓝 u,
-      |g v - g u| ≤ (Γ u + δ) * Variance.hs ((v : 𝕄) - (u : 𝕄)))
+      |g v - g u| ≤ (Γ u + δ) * Rqc.hs ((v : 𝕄) - (u : 𝕄)))
     [NeZero d] (n : ℕ) (U : UG d) :
     (ΦSm g n U * ΦSm g n U).trace.re ≤ ΓSm Γ n U ^ 2 := by
   set Φ := ΦSm g n U
   have hΦ : Φ.IsHermitian := ΦSm_herm g n U
   have h := abs_re_trace_ΦSm_le hg hΓ hug n U hΦ
-  set x := Variance.hs Φ
-  have hx0 : 0 ≤ x := Variance.hs_nonneg _
+  set x := Rqc.hs Φ
+  have hx0 : 0 ≤ x := Rqc.hs_nonneg _
   have hsq : (Φ * Φ).trace.re = x ^ 2 := by
-    have := Variance.trace_conjTranspose_mul_self_eq Φ
+    have := Rqc.trace_conjTranspose_mul_self_eq Φ
     rw [hΦ.eq] at this
-    rw [this, Complex.ofReal_re, Variance.hs_sq]
+    rw [this, Complex.ofReal_re, Rqc.hs_sq]
   rw [hsq] at h ⊢
   rw [abs_of_nonneg (sq_nonneg x)] at h
   rcases hx0.lt_or_eq with hx | hx
@@ -496,7 +497,7 @@ theorem var_le_of_upperGrad (hd : 2 ≤ d) {g Γ : UG d → ℝ} (hg : Continuou
     (hΓ : Continuous Γ)
     (hph : ∀ (u v : UG d) (z : ℂ), (v : 𝕄) = z • (u : 𝕄) → g v = g u)
     (hug : ∀ u : UG d, ∀ δ > 0, ∀ᶠ v in 𝓝 u,
-      |g v - g u| ≤ (Γ u + δ) * Variance.hs ((v : 𝕄) - (u : 𝕄))) :
+      |g v - g u| ≤ (Γ u + δ) * Rqc.hs ((v : 𝕄) - (u : 𝕄))) :
     varU g ≤ 2 / (d : ℝ) * ∫ U, Γ U ^ 2 ∂haarU := by
   have : NeZero d := ⟨by omega⟩
   have hd2 : (1 : ℝ) < (d : ℝ) ^ 2 := by

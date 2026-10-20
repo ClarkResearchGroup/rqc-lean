@@ -1,6 +1,7 @@
 import ExactEntropy.NoisyA.Statement
 import ExactEntropy.Noisy.ProofIneq
 import Mathlib.Analysis.Matrix.Order
+import RqcLean.Matrix.Basic
 
 /-!
 # NoisyA/Rates: Lemma 0(a), comparison of rates (`moment_theorem.tex` §1.2, (eq:Cnorm), (eq:facts))
@@ -28,7 +29,7 @@ and `ε ≤ 1` (resp. `ε ≤ 2/5`, `η ≤ 1` where stated). All constants are 
   (`v_eff ≤ 2v + 16εη₁ + (8/3)ηη₁`), `trace_Cstar_sq_div_le` (`tr C_*²/d ≤ v + 50(ε³ + εη + η²)`),
   `eps_eta_mul_le` (`(ε + η)(v + γ) ≤ 25(ε³ + εη + η²)`).
 
-Method: PSD trace inequalities only (`re_trace_mul_nonneg`, `abs_re_trace_mul_le`, `sq_le_of_bounds` via
+Method: PSD trace inequalities only (`Rqc.re_trace_mul_nonneg`, `abs_re_trace_mul_le`, `sq_le_of_bounds` via
 `Commute.mul_nonneg`), no eigenvalues; Cauchy–Schwarz for the Frobenius product from `NoisyStatement.norm_trace_mul_sq_le`.
 Not formalised: Lemma 0(b) (only sketched in the tex).
 -/
@@ -45,16 +46,6 @@ open NoisyStatement (Lst Lfw purity)
 variable {d : ℕ} {ι : Type*} [Fintype ι]
 
 /-! ## Trace inequalities for positive semidefinite matrices -/
-
-/-- `re tr(P Q) ≥ 0` for `P, Q ⪰ 0` -/
-theorem re_trace_mul_nonneg {P Q : Mat d} (hP : P.PosSemidef) (hQ : Q.PosSemidef) :
-    0 ≤ (P * Q).trace.re := by
-  obtain ⟨y, rfl⟩ := CStarAlgebra.nonneg_iff_eq_star_mul_self.mp (Matrix.nonneg_iff_posSemidef.2 hQ)
-  have h := (hP.mul_mul_conjTranspose_same y).trace_nonneg
-  have e : (P * (star y * y)).trace = (y * P * yᴴ).trace := by
-    rw [Matrix.trace_mul_cycle, Matrix.star_eq_conjTranspose, Matrix.trace_mul_comm]
-  rw [e]
-  exact (Complex.nonneg_iff.mp h).1
 
 /-- `-c ⪯ H ⪯ c` implies `H² ⪯ c²` -/
 theorem sq_le_of_bounds {H : Mat d} {c : ℝ} (hlo : (H + c • (1 : Mat d)).PosSemidef)
@@ -82,8 +73,8 @@ theorem re_trace_smul_one (c : ℝ) : (c • (1 : Mat d)).trace.re = c * d := by
 theorem abs_re_trace_mul_le {H Q : Mat d} {c : ℝ} (hlo : (H + c • (1 : Mat d)).PosSemidef)
     (hhi : (c • (1 : Mat d) - H).PosSemidef) (hQ : Q.PosSemidef) :
     |(H * Q).trace.re| ≤ c * Q.trace.re := by
-  have h1 := re_trace_mul_nonneg hhi hQ
-  have h2 := re_trace_mul_nonneg hlo hQ
+  have h1 := Rqc.re_trace_mul_nonneg hhi hQ
+  have h2 := Rqc.re_trace_mul_nonneg hlo hQ
   simp only [Matrix.sub_mul, Matrix.add_mul, Matrix.trace_sub, Matrix.trace_add, smul_mul_assoc,
     Matrix.one_mul, Matrix.trace_smul, Complex.sub_re, Complex.add_re, Complex.smul_re,
     smul_eq_mul] at h1 h2
@@ -131,8 +122,8 @@ theorem abs_trace_mul_sub_le {CB N1 N2 : Mat d} {ε η : ℝ}
     |((CB + N1) * (CB + N2)).trace.re - (CB * CB).trace.re| ≤ (6 * ε + η) * N1.trace.re := by
   have a1 := abs_re_trace_mul_le hlo hhi hN2
   have a2 := abs_re_trace_mul_le hlo hhi hN1
-  have b := re_trace_mul_nonneg h2 hN1
-  have b0 := re_trace_mul_nonneg hN1 hN2
+  have b := Rqc.re_trace_mul_nonneg h2 hN1
+  have b0 := Rqc.re_trace_mul_nonneg hN1 hN2
   have e : ((CB + N1) * (CB + N2)).trace.re
       = (CB * CB).trace.re + (CB * N2).trace.re + (CB * N1).trace.re + (N1 * N2).trace.re := by
     simp only [Matrix.add_mul, Matrix.mul_add, Matrix.trace_add, Complex.add_re]

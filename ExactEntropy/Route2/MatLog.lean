@@ -4,6 +4,7 @@ import Mathlib.Analysis.Matrix.Order
 import Mathlib.Analysis.CStarAlgebra.Matrix
 import Mathlib.Analysis.Matrix.HermitianFunctionalCalculus
 import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Continuity
+import RqcLean.Matrix.SpecSum
 
 /-!
 # The matrix logarithm (Route 2)
@@ -120,7 +121,7 @@ theorem mlog_mono {X Y : Mat} (hX : X.PosDef) (hXY : (Y - X).PosSemidef) :
   exact CFC.log_le_log (Matrix.le_iff.mpr hXY) hX.isStrictlyPositive
 
 theorem continuousOn_mlog_specIn_aux {a b : ℝ} (ha : 0 < a) :
-    ContinuousOn (mlog (d := d)) (Spectral.specIn a b) := by
+    ContinuousOn (mlog (d := d)) (Rqc.specIn a b) := by
   have hc : ContinuousOn Real.log (Set.Icc a b) :=
     Real.continuousOn_log.mono fun x hx => (ha.trans_le hx.1).ne'
   have h := continuousOn_cfc (A := Mat) (p := IsSelfAdjoint) isCompact_Icc Real.log hc
@@ -129,13 +130,13 @@ theorem continuousOn_mlog_specIn_aux {a b : ℝ} (ha : 0 < a) :
   refine h.mono fun X hX => ⟨hX.1, ?_⟩
   rw [hX.1.spectrum_real_eq_range_eigenvalues]
   rintro _ ⟨i, rfl⟩
-  exact Spectral.eigenvalues_mem hX i
+  exact Rqc.eigenvalues_mem hX i
 
 end CFCBridge
 
 /-- continuity of `mlog` on spectral windows `[a, b]`, `a > 0` (Pi topology) -/
 theorem continuousOn_mlog_specIn {a b : ℝ} (ha : 0 < a) :
-    ContinuousOn (mlog (d := d)) (Spectral.specIn a b) :=
+    ContinuousOn (mlog (d := d)) (Rqc.specIn a b) :=
   continuousOn_mlog_specIn_aux ha
 
 /-! ## The entropy gradient `L` and the entropy -/

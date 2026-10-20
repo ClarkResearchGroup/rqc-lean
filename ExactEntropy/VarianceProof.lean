@@ -2,6 +2,7 @@ import ExactEntropy.VarianceStatement
 import ExactEntropy.Proof
 import ExactEntropy.Variance.Tier1
 import ExactEntropy.Variance.Tier2
+import RqcLean.Matrix.Frobenius
 
 /-!
 # Proof of the variance bounds (Tier 1 and Tier 2)
@@ -9,7 +10,7 @@ import ExactEntropy.Variance.Tier2
 `ExactEntropyStatement.theoremVar1 : ExactEntropyStatement.TheoremVar1`
 (`ExactEntropy/VarianceStatement.lean`), from the library theorem `Variance.var_S_tier1`
 (`ExactEntropy/Variance/Tier1.lean`).  Bridges:
-* `hs ↔ Variance.hs`, `PoincareU' ↔ Variance.PoincareU` (both definitional);
+* `hs ↔ Rqc.hs`, `PoincareU' ↔ Variance.PoincareU` (both definitional);
 * `VarS B t = Variance.pvar t (Sm ∘ Walk.X B t)` (`Proof.pathMeasure_eq`, `Proof.S_eq`,
   `Variance.S_eq_Sm`, `Variance.pvar_eq`);
 * `ε B ≤ 1/33` gives the eigenvalue bounds `|λᵢ(Bᴴ B) − 1| ≤ ε B` used by `var_S_tier1`.
@@ -23,7 +24,7 @@ namespace ExactEntropyStatement
 
 variable {d : ℕ}
 
-theorem hs_eq (M : Matrix (Fin d) (Fin d) ℂ) : hs M = Variance.hs M := rfl
+theorem hs_eq (M : Matrix (Fin d) (Fin d) ℂ) : hs M = Rqc.hs M := rfl
 
 /-- the self-contained Poincaré hypothesis is literally `Variance.PoincareU` -/
 theorem PoincareU'_iff (d : ℕ) : PoincareU' d ↔ Variance.PoincareU d := Iff.rfl

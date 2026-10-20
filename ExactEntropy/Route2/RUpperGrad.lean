@@ -1,6 +1,7 @@
 import ExactEntropy.Route2.Gradient
 import ExactEntropy.Route2.KleinM
 import ExactEntropy.Variance.UpperGrad
+import RqcLean.Matrix.Frobenius
 
 /-!
 # The upper gradient of the remainder `R = h − h₀ − ℓ` (route2 plan, row `RUpperGrad`, §0.6)
@@ -26,6 +27,7 @@ Derivative-free proof: the two-sided Klein inequality in gradient form (`klein_g
 exact identity `vCvᴴ − uCuᴴ = u((uᴴv − 1)C − C(uᴴv − 1))vᴴ` and the commutator bound.
 -/
 
+open Rqc
 open MeasureTheory Matrix
 open scoped ComplexOrder
 
@@ -87,15 +89,15 @@ theorem abs_re_trace_mul_le (A M : Mat) : |(A * M).trace.re| ≤ hs A * hs M := 
       ← Fintype.sum_prod_type' (fun i j => ‖A i j‖ ^ 2),
       ← Fintype.sum_prod_type' (fun i j => ‖M j i‖ ^ 2)]
     exact Real.sum_mul_le_sqrt_mul_sqrt _ _ _
-  have h3 : ∑ i, ∑ j, ‖M j i‖ ^ 2 = Walk.frobSq M := by
-    unfold Walk.frobSq; exact Finset.sum_comm
+  have h3 : ∑ i, ∑ j, ‖M j i‖ ^ 2 = Rqc.frobSq M := by
+    unfold Rqc.frobSq; exact Finset.sum_comm
   rw [h3] at h2
   exact h1.trans h2
 
 /-- commutator bound `‖P C − C P‖₂² ≤ (2ε)² ‖P‖₂²` for `−ε ⪯ C ⪯ ε` -/
 theorem frobSq_comm_C {C : Mat} {ε : ℝ} (hC : Cᴴ = C)
     (hup : (ε • (1 : Mat) - C).PosSemidef) (hlo : (ε • (1 : Mat) + C).PosSemidef) (P : Mat) :
-    Walk.frobSq (P * C - C * P) ≤ (2 * ε) ^ 2 * Walk.frobSq P := by
+    Rqc.frobSq (P * C - C * P) ≤ (2 * ε) ^ 2 * Rqc.frobSq P := by
   have hCe := spec_eq (show C.IsHermitian from hC)
   have hVu := (Matrix.IsHermitian.eigenvectorUnitary (show C.IsHermitian from hC)).2
   have hγ : ∀ i, |Matrix.IsHermitian.eigenvalues (show C.IsHermitian from hC) i| ≤ ε := by
@@ -116,9 +118,9 @@ theorem hs_comm_C {C : Mat} {ε : ℝ} (hε0 : 0 ≤ ε) (hC : Cᴴ = C)
     (hup : (ε • (1 : Mat) - C).PosSemidef) (hlo : (ε • (1 : Mat) + C).PosSemidef) (P : Mat) :
     hs (P * C - C * P) ≤ 2 * ε * hs P := by
   unfold hs
-  calc Real.sqrt (Walk.frobSq (P * C - C * P)) ≤ Real.sqrt ((2 * ε) ^ 2 * Walk.frobSq P) :=
+  calc Real.sqrt (Rqc.frobSq (P * C - C * P)) ≤ Real.sqrt ((2 * ε) ^ 2 * Rqc.frobSq P) :=
         Real.sqrt_le_sqrt (frobSq_comm_C hC hup hlo P)
-    _ = 2 * ε * Real.sqrt (Walk.frobSq P) := by
+    _ = 2 * ε * Real.sqrt (Rqc.frobSq P) := by
         rw [Real.sqrt_mul (sq_nonneg _), Real.sqrt_sq (by linarith)]
 
 /-- exact identity `vCvᴴ − uCuᴴ = u((uᴴv − 1)C − C(uᴴv − 1))vᴴ` -/
@@ -351,13 +353,13 @@ theorem errV_self (hB : IsUnit B.det) (hG : IsUnit G.det) (hε1 : ε < 1)
   unfold errV
   rcases Nat.eq_zero_or_pos d with hd | hd
   · subst hd
-    have h0 : ∀ M : Matrix (Fin 0) (Fin 0) ℂ, hs M = 0 := fun M => by simp [hs, Walk.frobSq]
+    have h0 : ∀ M : Matrix (Fin 0) (Fin 0) ℂ, hs M = 0 := fun M => by simp [hs, Rqc.frobSq]
     simp only [h0, mul_zero, add_zero]
   have hT := trace_re_pos (push_posDef hB s V (Nst_posDef hG hε1 hlo u)) hd
   rw [div_self hT.ne', sub_self, sub_self, abs_zero, zero_mul]
   simp only [add_zero, zero_add]
   unfold pb
-  simp [hs, Walk.frobSq]
+  simp [hs, Rqc.frobSq]
 
 theorem continuous_push_gen (B G C : Mat) (s : ℕ) {α : Type*} [TopologicalSpace α]
     {w : α → HaarTwirl.UG d} {V : α → Fin s → HaarTwirl.UG d} (hw : Continuous w)
@@ -374,7 +376,7 @@ theorem continuous_errV (hB : IsUnit B.det) (hG : IsUnit G.det) (hε1 : ε < 1)
     Continuous fun a => errV B G C s u (w a) (V a) := by
   rcases Nat.eq_zero_or_pos d with hd | hd
   · subst hd
-    have h0 : ∀ M : Matrix (Fin 0) (Fin 0) ℂ, hs M = 0 := fun M => by simp [hs, Walk.frobSq]
+    have h0 : ∀ M : Matrix (Fin 0) (Fin 0) ℂ, hs M = 0 := fun M => by simp [hs, Rqc.frobSq]
     simp only [errV, h0, mul_zero, add_zero]
     exact continuous_const
   have hX' := continuous_push_gen B G C s hw hV

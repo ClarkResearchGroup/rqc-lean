@@ -1,5 +1,5 @@
 name = "rqc_lean"
-defaultTargets = ["ExactEntropy", "PcgLean"]
+defaultTargets = ["RqcLean", "ExactEntropy", "PcgLean"]
 
 # NOTE: ExactEntropy was developed against Lean 4.34.0-rc2 / Mathlib 403547f,
 # PcgLean against Mathlib v4.34.0. Unified here on the ExactEntropy pin; unvalidated.
@@ -8,6 +8,10 @@ defaultTargets = ["ExactEntropy", "PcgLean"]
 name = "mathlib"
 git = "https://github.com/leanprover-community/mathlib4"
 rev = "403547f"
+
+[[lean_lib]]
+name = "RqcLean"
+globs = ["RqcLean.*"]
 
 [[lean_lib]]
 name = "ExactEntropy"

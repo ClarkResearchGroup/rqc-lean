@@ -1,4 +1,5 @@
 import ExactEntropy.Rate3.Defs
+import RqcLean.Analysis.LogTaylor
 
 /-!
 # Rate note 3, §3: the exact first-order drift (`lem:drift`, l. 146–161)
@@ -225,7 +226,7 @@ theorem zeta_log_drift (htr : (Setting.stepMat B).trace.re = d) (hd : 3 ≤ d)
   have hpos : 0 < 1 + y := by linarith
   rw [hzy]
   refine ⟨hpos, ?_⟩
-  have hR := ChebSplit.abs_r_le_sq y hy1
+  have hR := Rqc.abs_r_le_sq y hy1
   set R := Real.log (1 + y) - y with hR_def
   have hsplit : Real.log (1 + y) + a * (1 - qs c * sig d m) = R - a * r := by
     have : y = -a * (1 - qs c * sig d m + r) := hz

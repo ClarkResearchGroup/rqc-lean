@@ -1,19 +1,12 @@
 import ExactEntropy.Walk.GramSchmidt
 import Mathlib.LinearAlgebra.Matrix.Hermitian
+import RqcLean.Matrix.Basic
 
 open MeasureTheory Matrix
 
 namespace PoincareProof
 
 open HaarTwirl
-
-/-- the trace of a product of two Hermitian matrices is real -/
-theorem trace_mul_herm_real {d : ℕ} (A B : Matrix (Fin d) (Fin d) ℂ)
-    (hA : A.IsHermitian) (hB : B.IsHermitian) :
-    (((A * B).trace.re : ℝ) : ℂ) = (A * B).trace := by
-  have h : star (A * B).trace = (A * B).trace := by
-    rw [← Matrix.trace_conjTranspose, Matrix.conjTranspose_mul, hA.eq, hB.eq, Matrix.trace_mul_comm]
-  exact (Complex.conj_eq_iff_re.mp h)
 
 theorem integral_trace_conj_sq_real {d : ℕ} (Φ H : Matrix (Fin d) (Fin d) ℂ)
     (hΦ : Φ.IsHermitian) (hH : H.IsHermitian)
@@ -39,7 +32,7 @@ theorem integral_trace_conj_sq_real {d : ℕ} (Φ H : Matrix (Fin d) (Fin d) ℂ
       unfold Matrix.IsHermitian
       simp only [Matrix.star_eq_conjTranspose, Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose,
         hH.eq, Matrix.mul_assoc]
-    rw [Complex.ofReal_pow, trace_mul_herm_real _ _ hΦ hM]
+    rw [Complex.ofReal_pow, Rqc.trace_mul_herm_real _ _ hΦ hM]
   have hre : (((∫ Q : UG d, ((Φ * ((Q : Matrix (Fin d) (Fin d) ℂ) * H *
       star (Q : Matrix (Fin d) (Fin d) ℂ))).trace.re) ^ 2 ∂haarU : ℝ)) : ℂ)
       = ∫ Q : UG d, (Φ * ((Q : Matrix (Fin d) (Fin d) ℂ) * H *
@@ -47,10 +40,10 @@ theorem integral_trace_conj_sq_real {d : ℕ} (Φ H : Matrix (Fin d) (Fin d) ℂ
     rw [← integral_complex_ofReal]
     simp_rw [hpt]
   rw [h] at hre
-  have hΦr := trace_mul_herm_real Φ Φ hΦ hΦ
-  have hHr := trace_mul_herm_real H H hH hH
+  have hΦr := Rqc.trace_mul_herm_real Φ Φ hΦ hΦ
+  have hHr := Rqc.trace_mul_herm_real H H hH hH
   have hHt : (((H.trace.re : ℝ)) : ℂ) = H.trace := by
-    have := trace_mul_herm_real H 1 hH Matrix.isHermitian_one
+    have := Rqc.trace_mul_herm_real H 1 hH Matrix.isHermitian_one
     simpa using this
   apply Complex.ofReal_injective
   rw [hre, h0]

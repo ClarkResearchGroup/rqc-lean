@@ -1,4 +1,5 @@
 import ExactEntropy.NoisyA.PeierlsExt
+import RqcLean.Matrix.Basic
 
 /-!
 # NoisyA/Frame: the frame `F = V diag(√λ)` and the monitoring letters in `C_B = B² − 1` form
@@ -16,7 +17,7 @@ Loewner bounds (real scalars, `ε • 1` as in `NF`):
 * `sq_le_four`: `−2 ⪯ H ⪯ 2` ⇒ `H² ⪯ 4` (used for `B_s = 1 + s(B − 1)` in `Pathwise`);
 * `frame_monitor_bounds`: `−c ⪯ C ⪯ c` ⇒ `−cΓ ⪯ F† C F ⪯ cΓ`.
 
-`trace_pow_mul_comm` (`tr (PQ)ⁿ = tr (QP)ⁿ`) is a local copy of `Od.trace_pow_mul_comm` (avoids importing `Od`).
+`tr (PQ)ⁿ = tr (QP)ⁿ` is `Rqc.trace_pow_mul_comm` (`RqcLean/Matrix/Basic.lean`).
 -/
 
 open Matrix
@@ -29,21 +30,6 @@ namespace NoisyA
 variable {d : ℕ}
 
 local notation "Mat" => Matrix (Fin d) (Fin d) ℂ
-
-/-! ## Trace algebra -/
-
-theorem mul_pow_succ_eq' (P Q : Mat) (n : ℕ) : (P * Q) ^ (n + 1) = P * (Q * P) ^ n * Q := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    rw [pow_succ, ih, pow_succ]; simp only [Matrix.mul_assoc]
-
-/-- `tr (PQ)ⁿ = tr (QP)ⁿ` -/
-theorem trace_pow_mul_comm (P Q : Mat) (n : ℕ) : ((P * Q) ^ n).trace = ((Q * P) ^ n).trace := by
-  cases n with
-  | zero => simp
-  | succ n =>
-    rw [mul_pow_succ_eq', Matrix.mul_assoc, Matrix.trace_mul_comm, Matrix.mul_assoc, ← pow_succ]
 
 /-! ## The frame -/
 
@@ -118,7 +104,7 @@ theorem trace_gram_mul {F σ : Mat} (h : F * Fᴴ = σ) (P : Mat) (a : ℕ) :
 /-- `tr Γⁿ = tr σⁿ` -/
 theorem trace_gram_pow {F σ : Mat} (h : F * Fᴴ = σ) (n : ℕ) :
     ((Fᴴ * F) ^ n).trace = (σ ^ n).trace := by
-  rw [trace_pow_mul_comm, h]
+  rw [Rqc.trace_pow_mul_comm, h]
 
 /-- **Monitoring part in frame form**: `tr (BσB)ⁿ = tr (Γ + M)ⁿ`, `Γ = F†F`, `M = F†(B·B − 1)F`. -/
 theorem trace_conj_pow_eq_gram {F σ : Mat} (h : F * Fᴴ = σ) {B : Mat} (hB : B.IsHermitian) (n : ℕ) :
@@ -128,7 +114,7 @@ theorem trace_conj_pow_eq_gram {F σ : Mat} (h : F * Fᴴ = σ) {B : Mat} (hB : 
   have e2 : Fᴴ * F + Fᴴ * (B * B - 1) * F = (B * F)ᴴ * (B * F) := by
     rw [conjTranspose_mul, hB.eq, Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_one]
     simp only [Matrix.mul_assoc]; abel
-  rw [e1, e2, trace_pow_mul_comm]
+  rw [e1, e2, Rqc.trace_pow_mul_comm]
 
 /-! ## Loewner bounds -/
 

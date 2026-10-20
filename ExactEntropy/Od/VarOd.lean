@@ -1,5 +1,6 @@
 import ExactEntropy.Od.Moments
 import ExactEntropy.Route2.Assembly
+import RqcLean.Matrix.Frobenius
 
 /-!
 # Od/VarOd: the log-free variance bound (`od_note.tex`, Theorem var)
@@ -100,10 +101,10 @@ theorem var_S_od (hd : 16 ≤ d) (B : Mat)
   set IL := ∫ V, LamSq ε (Walk.X B (t - 1) V) ∂Walk.P (t - 1) with hIL
   set Iq := ∫ V, qf (Walk.X B (t - 1) V) ∂Walk.P (t - 1) with hIq
   have hP0 : 0 ≤ P := by
-    have h := Variance.trace_conjTranspose_mul_self_eq C
+    have h := Rqc.trace_conjTranspose_mul_self_eq C
     rw [hC] at h
     have hd1 : (0 : ℝ) ≤ (d : ℝ) ^ 2 - 1 := by nlinarith
-    rw [hPdef, h, Complex.ofReal_re]; exact div_nonneg (Walk.frobSq_nonneg _) hd1
+    rw [hPdef, h, Complex.ofReal_re]; exact div_nonneg (Rqc.frobSq_nonneg _) hd1
   have hIG0 : 0 ≤ IG := integral_nonneg fun V => Gm_nonneg _
   have hIq0 : 0 ≤ Iq := integral_nonneg fun V => qf_nonneg (Walk.X_posDef B hB _ V).1
   have hIL0 : 0 ≤ IL := integral_nonneg fun V => sq_nonneg _

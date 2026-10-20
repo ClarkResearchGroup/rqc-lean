@@ -1,4 +1,5 @@
 import ExactEntropy.Noisy.ProofN
+import RqcLean.Matrix.SpecSum
 
 /-!
 # Theorem N(1) for an arbitrary deterministic start
@@ -304,9 +305,9 @@ theorem WyFrom_bounds (K : ι → Matrix (Fin d) (Fin d) ℂ) (hd : 2 ≤ d) (hp
 /-- `tr Y² ≤ (tr Y)²` for `Y ⪰ 0` -/
 theorem trace_mul_self_le_sq {Y : Matrix (Fin d) (Fin d) ℂ} (hY : Y.PosSemidef) :
     (Y * Y).trace.re ≤ Y.trace.re ^ 2 := by
-  have h1 := Spectral.specSum_pow hY.1 1
-  have h2 := Spectral.specSum_pow hY.1 2
-  rw [Spectral.specSum_of_isHermitian hY.1] at h1 h2
+  have h1 := Rqc.specSum_pow hY.1 1
+  have h2 := Rqc.specSum_pow hY.1 2
+  rw [Rqc.specSum_of_isHermitian hY.1] at h1 h2
   simp only [pow_one] at h1
   rw [sq Y] at h2
   rw [← h1, ← h2]

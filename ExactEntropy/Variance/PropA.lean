@@ -1,4 +1,5 @@
 import ExactEntropy.Variance.UpperGrad
+import RqcLean.Probability.Integrable
 
 /-!
 # Proposition A for `f = S`: `Var S_t ≤ 8tε²/((1−ε)²d) · E G(X_t)`
@@ -78,9 +79,9 @@ theorem var_succ_W {f : Mat → ℝ} (hf : WinReg f) {B : Mat} (hB : IsUnit B.de
   simp only [Function.comp]
   rw [integral_X_succ_W hf.sq hB, integral_X_succ_W hf hB]
   have hin : Integrable (fun V => ∫ u, f (HaarTwirl.step B u (Walk.X B t V)) ^ 2 ∂HaarTwirl.haarU)
-      (Walk.P t) := Walk.gs_integrable_of_continuous _ ((hf.sq.P1step hB).continuous_X hB t)
+      (Walk.P t) := Rqc.integrable_of_continuous _ ((hf.sq.P1step hB).continuous_X hB t)
   have hP2 : Integrable (fun V => P1 B f (Walk.X B t V) ^ 2) (Walk.P t) :=
-    Walk.gs_integrable_of_continuous _ (hP.sq.continuous_X hB t)
+    Rqc.integrable_of_continuous _ (hP.sq.continuous_X hB t)
   have hc : ∫ V, cvar B f (Walk.X B t V) ∂Walk.P t
       = ∫ V, ∫ u, f (HaarTwirl.step B u (Walk.X B t V)) ^ 2 ∂HaarTwirl.haarU ∂Walk.P t
         - ∫ V, P1 B f (Walk.X B t V) ^ 2 ∂Walk.P t := by
@@ -127,7 +128,7 @@ theorem Pk_mono {f g : Mat → ℝ} (hf : WinReg f) (hg : WinReg g) {B : Mat} (h
 
 theorem P1_sq_le {f : Mat → ℝ} (hf : WinReg f) {B : Mat} (hB : IsUnit B.det) {X : Mat}
     (hX : X.PosDef) : P1 B f X ^ 2 ≤ P1 B (fun Y => f Y ^ 2) X := by
-  have h := sq_integral_sub (HaarTwirl.haarU (d := d)) (integrable_comp_step hf hB hX)
+  have h := Rqc.sq_integral_sub (HaarTwirl.haarU (d := d)) (integrable_comp_step hf hB hX)
     (integrable_comp_step hf.sq hB hX)
   have h0 : 0 ≤ ∫ u, (f (HaarTwirl.step B u X) - ∫ w, f (HaarTwirl.step B w X) ∂HaarTwirl.haarU) ^ 2
       ∂HaarTwirl.haarU := integral_nonneg fun _ => sq_nonneg _
@@ -184,15 +185,15 @@ theorem cvar_le (hd : 0 < d) (hP : PoincareU d) {Y : Mat} (hY : Y.PosDef) (s : �
   have hcv : cvar B (Pk B Sm s) Y = ∫ u, (Pk B Sm s (HaarTwirl.step B u Y)
       - ∫ w, Pk B Sm s (HaarTwirl.step B w Y) ∂HaarTwirl.haarU) ^ 2 ∂HaarTwirl.haarU := by
     unfold cvar P1
-    rw [sq_integral_sub _ (Walk.gs_integrable_of_continuous _ hg)
-      (Walk.gs_integrable_of_continuous _ (hg.pow 2))]
+    rw [Rqc.sq_integral_sub _ (Rqc.integrable_of_continuous _ hg)
+      (Rqc.integrable_of_continuous _ (hg.pow 2))]
   rw [hcv]
   refine hPo.trans ?_
   have hGm := (WinReg_Gm (d := d)).Pkstep hB s
   have hint : ∫ u, (κ * GammaF B s (HaarTwirl.step B u Y)) ^ 2 ∂HaarTwirl.haarU
       ≤ κ ^ 2 * Pk B Gm (s + 1) Y := by
     rw [Pk_succ', P1, ← integral_const_mul]
-    refine integral_mono (Walk.gs_integrable_of_continuous _ (hΓ.pow 2))
+    refine integral_mono (Rqc.integrable_of_continuous _ (hΓ.pow 2))
       ((integrable_comp_step hGm hB hY).const_mul _) fun u => ?_
     simp only
     rw [mul_pow]
@@ -225,8 +226,8 @@ theorem propA_S (hd : 0 < d) (hP : PoincareU d) (t : ℕ) :
       ((WinReg_Gm.Pkstep hB _).const_mul c).continuous_X hB j
     calc ∫ V, cvar B (Pk B Sm (t - 1 - j)) (Walk.X B j V) ∂Walk.P j
         ≤ ∫ V, c * Pk B Gm (t - 1 - j + 1) (Walk.X B j V) ∂Walk.P j :=
-          integral_mono (Walk.gs_integrable_of_continuous _ hcont1)
-            (Walk.gs_integrable_of_continuous _ hcont2) fun V =>
+          integral_mono (Rqc.integrable_of_continuous _ hcont1)
+            (Rqc.integrable_of_continuous _ hcont2) fun V =>
             cvar_le hε0 hε3 hC hBB hup hlo hd hP (Walk.X_posDef B hB j V) (t - 1 - j)
       _ = c * ∫ V, Gm (Walk.X B t V) ∂Walk.P t := by
           rw [integral_const_mul, ← tower_W WinReg_Gm hB]

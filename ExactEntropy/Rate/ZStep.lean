@@ -3,6 +3,9 @@ import ExactEntropy.Walk.Moments
 import ExactEntropy.Setting
 import ExactEntropy.Rate.Diag4
 import ExactEntropy.Rate.Sphere4
+import RqcLean.Matrix.SpecSum
+import RqcLean.Matrix.Basic
+import RqcLean.Probability.Integrable
 
 /-!
 # Rate note §7: one step of `Z` (`lem:Zstep`)
@@ -50,7 +53,7 @@ def mu2 (t : ℕ) (U : Fin t → UG d) : ℝ := Walk.m2 B t U - Walk.Z B t U ^ 2
 /-- `Z₀ = 1` -/
 theorem Z_zero (hd : 0 < d) (U : Fin 0 → UG d) : Walk.Z B 0 U = 1 := by
   unfold Walk.Z
-  rw [Walk.X_zero, Spectral.specSum_id Matrix.isHermitian_one, Matrix.trace_one]
+  rw [Walk.X_zero, Rqc.specSum_id Matrix.isHermitian_one, Matrix.trace_one]
   have hd' : (d : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hd.ne'
   simp only [Fintype.card_fin, Complex.natCast_re]
   field_simp
@@ -73,7 +76,7 @@ theorem Z_cons (hd : 0 < d) (hB : IsUnit B.det) (t : ℕ) (u : UG d) (V : Fin t 
     refine Finset.sum_pos (fun i _ => ?_) Finset.univ_nonempty
     simpa using hPD.eigenvalues_pos i
   unfold Walk.Z
-  rw [Spectral.specSum_id hPD1.1, Spectral.specSum_id hPD.1, X_cons B t u V, HaarTwirl.trace_step]
+  rw [Rqc.specSum_id hPD1.1, Rqc.specSum_id hPD.1, X_cons B t u V, HaarTwirl.trace_step]
   set N : Matrix (Fin d) (Fin d) ℂ :=
     star (u : Matrix (Fin d) (Fin d) ℂ) * Walk.X B t V * (u : Matrix (Fin d) (Fin d) ℂ) with hNdef
   have htrN : N.trace = (Walk.X B t V).trace := by
@@ -107,30 +110,16 @@ theorem integral_cons (t : ℕ) (f : (Fin (t + 1) → UG d) → ℝ) (hf : Conti
   calc ∫ U, f U ∂Walk.P (t + 1) = ∫ U, F (e U) ∂Walk.P (t + 1) := by simp_rw [hF]
     _ = ∫ p, F p ∂(haarU.prod (Walk.P t)) := hmp.integral_comp e.measurableEmbedding F
     _ = ∫ V, ∫ u, F (u, V) ∂haarU ∂Walk.P t :=
-        integral_prod_symm F (Walk.gs_integrable_of_continuous _ hFc)
+        integral_prod_symm F (Rqc.integrable_of_continuous _ hFc)
 
 /-! ## One-step moments of `ξ` for a frozen matrix -/
 
 /-- `Σᵢ (λᵢ − 1)ʲ = tr((X − 1)ʲ).re` for `X` Hermitian with eigenvalues `λ` -/
 theorem specSum_sub_one_pow {Y : Matrix (Fin d) (Fin d) ℂ} (hY : Y.IsHermitian) (j : ℕ) :
-    Spectral.specSum (fun x => (x - 1) ^ j) Y = ((Y - 1) ^ j).trace.re := by
-  have h := Spectral.specSum_polynomial hY ((Polynomial.X - 1 : Polynomial ℝ) ^ j)
+    Rqc.specSum (fun x => (x - 1) ^ j) Y = ((Y - 1) ^ j).trace.re := by
+  have h := Rqc.specSum_polynomial hY ((Polynomial.X - 1 : Polynomial ℝ) ^ j)
   simpa only [Polynomial.eval_pow, Polynomial.eval_sub, Polynomial.eval_X, Polynomial.eval_one,
     map_pow, map_sub, Polynomial.aeval_X, map_one] using h
-
-/-- the trace of a Hermitian matrix is (the coercion of) its real part -/
-theorem trace_eq_ofReal_re {Y : Matrix (Fin d) (Fin d) ℂ} (hY : Y.IsHermitian) :
-    Y.trace = (Y.trace.re : ℂ) := by
-  rw [hY.trace_eq_sum_eigenvalues]
-  simp [Complex.re_sum]
-
-/-- the trace of a product of two Hermitian matrices is (the coercion of) its real part -/
-theorem trace_mul_isHermitian_real {X Y : Matrix (Fin d) (Fin d) ℂ}
-    (hX : X.IsHermitian) (hY : Y.IsHermitian) : (X * Y).trace = ((X * Y).trace.re : ℂ) := by
-  have h : star (X * Y).trace = (X * Y).trace := by
-    rw [← Matrix.trace_conjTranspose, Matrix.conjTranspose_mul, hX, hY, Matrix.trace_mul_comm]
-  have h' : (starRingEnd ℂ) (X * Y).trace = (X * Y).trace := h
-  exact (RCLike.conj_eq_iff_re.mp h').symm
 
 /-- `tr(X · diag(d)) = Σⱼ Xⱼⱼ dⱼ` -/
 theorem trace_mul_diagonal (X : Matrix (Fin d) (Fin d) ℂ) (v : Fin d → ℂ) :
@@ -146,11 +135,11 @@ theorem p_stepC_conjTranspose (j : ℕ) :
   -- rewrite both power sums as real parts of traces of shifted powers
   have hL : CChannel.p (Setting.stepC Bᴴ) j = ((Setting.stepMat Bᴴ - 1) ^ j).trace.re := by
     rw [← specSum_sub_one_pow (Setting.stepMat_isHermitian Bᴴ) j,
-      Spectral.specSum_of_isHermitian (Setting.stepMat_isHermitian Bᴴ)]
+      Rqc.specSum_of_isHermitian (Setting.stepMat_isHermitian Bᴴ)]
     simp only [CChannel.p, Setting.stepC, Setting.stepEig]
   have hR : CChannel.p (Setting.stepC B) j = ((Bᴴ * B - 1) ^ j).trace.re := by
     rw [← specSum_sub_one_pow (Setting.stepMat_isHermitian B) j,
-      Spectral.specSum_of_isHermitian (Setting.stepMat_isHermitian B)]
+      Rqc.specSum_of_isHermitian (Setting.stepMat_isHermitian B)]
     simp only [CChannel.p, Setting.stepC, Setting.stepEig]
   rw [hL, hR, hA']
   -- the intertwining relation `Bᴴ * (B Bᴴ − 1)^k = (Bᴴ B − 1)^k * Bᴴ`
@@ -202,7 +191,7 @@ theorem xi_mean (hd : 0 < d) (htr : (Setting.stepMat B).trace.re = d)
     ∫ u, xi B u M ∂haarU = 0 := by
   have h1 : (B * Bᴴ).trace = (Bᴴ * B).trace := Matrix.trace_mul_comm B Bᴴ
   have h2 : (Setting.stepMat B).trace = ((d : ℕ) : ℂ) := by
-    rw [trace_eq_ofReal_re (Setting.stepMat_isHermitian B), htr]
+    rw [Rqc.trace_eq_ofReal (Setting.stepMat_isHermitian B), htr]
     norm_cast
   have htrace0 : (B * Bᴴ - 1 : Matrix (Fin d) (Fin d) ℂ).trace = 0 := by
     rw [Matrix.trace_sub, Matrix.trace_one, h1, h2]
@@ -229,7 +218,7 @@ theorem xi_sq (hd : 2 ≤ d) (htr : (Setting.stepMat B).trace.re = d)
         * ((M * M).trace.re / d - (M.trace.re / d) ^ 2) := by
   have h1 : (B * Bᴴ).trace = (Bᴴ * B).trace := Matrix.trace_mul_comm B Bᴴ
   have h2 : (Setting.stepMat B).trace = ((d : ℕ) : ℂ) := by
-    rw [trace_eq_ofReal_re (Setting.stepMat_isHermitian B), htr]; norm_cast
+    rw [Rqc.trace_eq_ofReal (Setting.stepMat_isHermitian B), htr]; norm_cast
   have hAtr0 : (B * Bᴴ - 1 : Matrix (Fin d) (Fin d) ℂ).trace = 0 := by
     rw [Matrix.trace_sub, Matrix.trace_one, h1, h2]; simp
   have hA' : Setting.stepMat Bᴴ = B * Bᴴ := by
@@ -237,7 +226,7 @@ theorem xi_sq (hd : 2 ≤ d) (htr : (Setting.stepMat B).trace.re = d)
   have hAsq : CChannel.p (Setting.stepC B) 2 = ((B * Bᴴ - 1) ^ 2).trace.re := by
     have e1 : CChannel.p (Setting.stepC Bᴴ) 2 = ((B * Bᴴ - 1) ^ 2).trace.re := by
       rw [← hA', ← specSum_sub_one_pow (Setting.stepMat_isHermitian Bᴴ) 2,
-        Spectral.specSum_of_isHermitian (Setting.stepMat_isHermitian Bᴴ)]
+        Rqc.specSum_of_isHermitian (Setting.stepMat_isHermitian Bᴴ)]
       simp only [CChannel.p, Setting.stepC, Setting.stepEig]
     rw [← p_stepC_conjTranspose B 2, e1]
   have hAHerm : (B * Bᴴ - 1 : Matrix (Fin d) (Fin d) ℂ).IsHermitian := by
@@ -246,9 +235,9 @@ theorem xi_sq (hd : 2 ≤ d) (htr : (Setting.stepMat B).trace.re = d)
     exact hHB.sub Matrix.isHermitian_one
   have hAAtrace : ((B * Bᴴ - 1) * (B * Bᴴ - 1) : Matrix (Fin d) (Fin d) ℂ).trace
       = (CChannel.p (Setting.stepC B) 2 : ℂ) := by
-    rw [← pow_two, trace_eq_ofReal_re (hAHerm.pow 2), ← hAsq]
-  have hMMtrace : (M * M).trace = ((M * M).trace.re : ℂ) := trace_mul_isHermitian_real hM hM
-  have hMtrace : M.trace = (M.trace.re : ℂ) := trace_eq_ofReal_re hM
+    rw [← pow_two, Rqc.trace_eq_ofReal (hAHerm.pow 2), ← hAsq]
+  have hMMtrace : (M * M).trace = ((M * M).trace.re : ℂ) := Rqc.trace_mul_eq_ofReal hM hM
+  have hMtrace : M.trace = (M.trace.re : ℂ) := Rqc.trace_eq_ofReal hM
   have hconjHerm : ∀ u : UG d,
       (star (u : Matrix (Fin d) (Fin d) ℂ) * M * (u : Matrix (Fin d) (Fin d) ℂ)).IsHermitian := by
     intro u
@@ -261,7 +250,7 @@ theorem xi_sq (hd : 2 ≤ d) (htr : (Setting.stepMat B).trace.re = d)
   set F : UG d → ℂ := fun u =>
       (A * (star (u : Matrix (Fin d) (Fin d) ℂ) * M * (u : Matrix (Fin d) (Fin d) ℂ))).trace with hF
   have hFreal : ∀ u, F u = ((F u).re : ℂ) := fun u =>
-    trace_mul_isHermitian_real hAHerm (hconjHerm u)
+    Rqc.trace_mul_eq_ofReal hAHerm (hconjHerm u)
   have hxival : ∀ u, xi B u M = (F u).re / M.trace.re := fun _ => rfl
   have hFcont : Continuous F :=
     (continuous_const.matrix_mul (HaarTwirl.continuous_V M)).matrix_trace
@@ -315,7 +304,7 @@ theorem xi_four (hd : 4 ≤ d) (htr : (Setting.stepMat B).trace.re = d)
   obtain ⟨k, rfl⟩ : ∃ k, d = k + 1 := ⟨d - 1, by omega⟩
   have h1 : (B * Bᴴ).trace = (Bᴴ * B).trace := Matrix.trace_mul_comm B Bᴴ
   have h2 : (Setting.stepMat B).trace = ((k + 1 : ℕ) : ℂ) := by
-    rw [trace_eq_ofReal_re (Setting.stepMat_isHermitian B), htr]; norm_cast
+    rw [Rqc.trace_eq_ofReal (Setting.stepMat_isHermitian B), htr]; norm_cast
   have hAtr0 : (B * Bᴴ - 1 : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ).trace = 0 := by
     rw [Matrix.trace_sub, Matrix.trace_one, h1, h2]; simp
   have hA' : Setting.stepMat Bᴴ = B * Bᴴ := by
@@ -328,19 +317,19 @@ theorem xi_four (hd : 4 ≤ d) (htr : (Setting.stepMat B).trace.re = d)
     intro j
     have e1 : CChannel.p (Setting.stepC Bᴴ) j = ((B * Bᴴ - 1) ^ j).trace.re := by
       rw [← hA', ← specSum_sub_one_pow (Setting.stepMat_isHermitian Bᴴ) j,
-        Spectral.specSum_of_isHermitian (Setting.stepMat_isHermitian Bᴴ)]
+        Rqc.specSum_of_isHermitian (Setting.stepMat_isHermitian Bᴴ)]
       simp only [CChannel.p, Setting.stepC, Setting.stepEig]
     rw [← p_stepC_conjTranspose B j, e1]
   have hp2A : CChannel.p hAHerm.eigenvalues 2 = CChannel.p (Setting.stepC B) 2 := by
     rw [hpj 2]
-    have e := Spectral.specSum_pow hAHerm 2
-    rw [Spectral.specSum_of_isHermitian hAHerm] at e
+    have e := Rqc.specSum_pow hAHerm 2
+    rw [Rqc.specSum_of_isHermitian hAHerm] at e
     unfold CChannel.p
     exact e
   have hp4A : CChannel.p hAHerm.eigenvalues 4 = CChannel.p (Setting.stepC B) 4 := by
     rw [hpj 4]
-    have e := Spectral.specSum_pow hAHerm 4
-    rw [Spectral.specSum_of_isHermitian hAHerm] at e
+    have e := Rqc.specSum_pow hAHerm 4
+    rw [Rqc.specSum_of_isHermitian hAHerm] at e
     unfold CChannel.p
     exact e
   have hSumA0 : ∑ i, hAHerm.eigenvalues i = 0 := by
@@ -354,8 +343,8 @@ theorem xi_four (hd : 4 ≤ d) (htr : (Setting.stepMat B).trace.re = d)
   have hSumM : M.trace.re = ∑ i, hM.eigenvalues i := by
     rw [hM.trace_eq_sum_eigenvalues, Complex.re_sum]; simp
   have hSumM2 : (M * M).trace.re = ∑ i, hM.eigenvalues i ^ 2 := by
-    have e := Spectral.specSum_pow hM 2
-    rw [Spectral.specSum_of_isHermitian hM] at e
+    have e := Rqc.specSum_pow hM 2
+    rw [Rqc.specSum_of_isHermitian hM] at e
     rw [← pow_two]; exact e.symm
   set Zbar : ℝ := M.trace.re / ((k : ℝ) + 1) with hZbar
   set K : Fin (k + 1) → ℝ := fun i => hM.eigenvalues i - Zbar with hKdef
@@ -503,10 +492,10 @@ theorem Zstep (hd : 4 ≤ d) (hB : IsUnit B.det) (htr : (Setting.stepMat B).trac
     exact Finset.sum_pos (fun i _ => by simpa using hPD.eigenvalues_pos i) Finset.univ_nonempty
   have hZeq : Walk.Z B t V = (Walk.X B t V).trace.re / d := by
     unfold Walk.Z
-    rw [Spectral.specSum_id hPD.1]
+    rw [Rqc.specSum_id hPD.1]
   have hm2eq : Walk.m2 B t V = (Walk.X B t V * Walk.X B t V).trace.re / d := by
     unfold Walk.m2
-    rw [Spectral.specSum_pow hPD.1 2, pow_two]
+    rw [Rqc.specSum_pow hPD.1 2, pow_two]
   have hmu2eq : mu2 B t V
       = (Walk.X B t V * Walk.X B t V).trace.re / d - ((Walk.X B t V).trace.re / d) ^ 2 := by
     unfold mu2
@@ -523,11 +512,11 @@ theorem mu2_nonneg_le (hd : 0 < d) (hB : IsUnit B.det) (t : ℕ) (U : Fin t → 
   have hPD := Walk.X_posDef B hB t U
   have hZ : Walk.Z B t U = (∑ i, hPD.1.eigenvalues i) / d := by
     unfold Walk.Z
-    rw [Spectral.specSum_of_isHermitian hPD.1]
+    rw [Rqc.specSum_of_isHermitian hPD.1]
     rfl
   have hm2 : Walk.m2 B t U = (∑ i, hPD.1.eigenvalues i ^ 2) / d := by
     unfold Walk.m2
-    rw [Spectral.specSum_of_isHermitian hPD.1]
+    rw [Rqc.specSum_of_isHermitian hPD.1]
   unfold mu2
   rw [hZ, hm2]
   have hcs := Finset.sum_mul_sq_le_sq_mul_sq (Finset.univ : Finset (Fin d))

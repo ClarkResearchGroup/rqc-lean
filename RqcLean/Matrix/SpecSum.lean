@@ -15,22 +15,22 @@ For `f : ℝ → ℝ` and a Hermitian `X : Matrix (Fin d) (Fin d) ℂ` we set
 `specSum f X = Σᵢ f (λᵢ(X))` (and `0` if `X` is not Hermitian).
 
 Main results:
-* `Spectral.specSum_pow`, `Spectral.specSum_polynomial`: for polynomial `f` the spectral sum is
+* `Rqc.specSum_pow`, `Rqc.specSum_polynomial`: for polynomial `f` the spectral sum is
   the real part of a trace of a polynomial in `X` (hence continuous in the entries of `X`);
-* `Spectral.eigenvalues_mem`: matrices in `specIn a b` (Rayleigh-quotient bounds) have their
+* `Rqc.eigenvalues_mem`: matrices in `specIn a b` (Rayleigh-quotient bounds) have their
   eigenvalues in `[a, b]`;
-* `Spectral.continuousOn_specSum`: if `f` is continuous on `[a, b]`, `specSum f` is continuous
+* `Rqc.continuousOn_specSum`: if `f` is continuous on `[a, b]`, `specSum f` is continuous
   on `specIn a b` (Weierstrass approximation + uniform limits);
-* `Spectral.continuous_specSum_comp`, `Spectral.measurable_specSum_comp`: composition with a
+* `Rqc.continuous_specSum_comp`, `Rqc.measurable_specSum_comp`: composition with a
   continuous matrix-valued map landing in `specIn a b`;
-* `Spectral.specSum_id`, `Spectral.specSum_log`: `Σ λᵢ = Re tr X`, `Σ log λᵢ = log Re det X`
+* `Rqc.specSum_id`, `Rqc.specSum_log`: `Σ λᵢ = Re tr X`, `Σ log λᵢ = log Re det X`
   for `X ≻ 0`.
 -/
 
 open Matrix Polynomial
 open scoped ComplexOrder
 
-namespace Spectral
+namespace Rqc
 
 variable {d : ℕ}
 
@@ -167,13 +167,4 @@ theorem measurable_specSum_comp {Ω : Type*} [TopologicalSpace Ω] [MeasurableSp
     Measurable fun ω => specSum f (F ω) :=
   (continuous_specSum_comp f hf hF hFs).measurable
 
-end Spectral
-
-#print axioms Spectral.eigenvalues_mem
-#print axioms Spectral.specSum_pow
-#print axioms Spectral.specSum_polynomial
-#print axioms Spectral.specSum_id
-#print axioms Spectral.specSum_log
-#print axioms Spectral.continuousOn_specSum
-#print axioms Spectral.continuous_specSum_comp
-#print axioms Spectral.measurable_specSum_comp
+end Rqc

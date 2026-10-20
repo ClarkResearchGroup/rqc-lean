@@ -1,6 +1,7 @@
 import ExactEntropy.Walk.GramSchmidt
 import ExactEntropy.Spectral.Psi
 import Mathlib.LinearAlgebra.Matrix.SchurComplement
+import RqcLean.Probability.Integrable
 
 /-!
 # HC stages S2+S3: Schur-complement peeling
@@ -351,7 +352,7 @@ theorem psi_peel {k : ℕ} (α : Fin (k + 1) → ℝ) {X : Matrix (Fin (k + 1)) 
     have hKfun : K = fun V => Spectral.psiInt s (X, V) := funext hKeq
     rw [hKfun]
     exact Spectral.psiInt_continuous_V s (Spectral.psiGood_of_posDef hX)
-  have hKint : Integrable K HaarTwirl.haarU := Walk.gs_integrable_of_continuous _ hKcont
+  have hKint : Integrable K HaarTwirl.haarU := Rqc.integrable_of_continuous _ hKcont
   -- the pointwise peeling identity
   have hpt : ∀ (U' : HaarTwirl.UG k) (V : HaarTwirl.UG (k + 1)),
       K (embedU U' * V) =
@@ -400,7 +401,7 @@ theorem psi_peel {k : ℕ} (α : Fin (k + 1) → ℝ) {X : Matrix (Fin (k + 1)) 
   have hjoint_int : Integrable
       (Function.uncurry fun (V : HaarTwirl.UG (k + 1)) (U' : HaarTwirl.UG k) =>
         K (embedU U' * V)) (HaarTwirl.haarU.prod HaarTwirl.haarU) :=
-    Walk.gs_integrable_of_continuous _ hjoint_cont
+    Rqc.integrable_of_continuous _ hjoint_cont
   have hstep : ∫ V, K V ∂HaarTwirl.haarU =
       ∫ V, ∫ U', K (embedU U' * V) ∂HaarTwirl.haarU ∂HaarTwirl.haarU := by
     rw [integral_integral_swap hjoint_int]

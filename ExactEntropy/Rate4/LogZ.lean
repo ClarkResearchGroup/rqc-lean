@@ -1,5 +1,6 @@
 import ExactEntropy.Rate4.LogZStep
 import ExactEntropy.Rate.Zeta4Moment
+import RqcLean.Probability.Integrable
 
 /-!
 # Rate note 4, Lemma 3.2 (l. 197–227): the fourth moment of `log Z`
@@ -156,7 +157,7 @@ theorem pow4_add_le (a m : ℝ) : (a + m) ^ 4 ≤ 2 * m ^ 4 + 125 * a ^ 4 := by
 /-- a centred increment has mean zero -/
 theorem logz_int_centred {g : UG d → ℝ} (hg : Continuous g) {a : ℝ} (ha : ∫ u, g u ∂haarU = a) :
     ∫ u, (g u - a) ∂haarU = 0 := by
-  rw [integral_sub (Walk.gs_integrable_of_continuous haarU hg) (integrable_const a), integral_const, ha]
+  rw [integral_sub (Rqc.integrable_of_continuous haarU hg) (integrable_const a), integral_const, ha]
   simp
 
 /-- `∫ (m + Δ)² = m² + ∫ Δ²` for a centred `Δ` -/
@@ -164,9 +165,9 @@ theorem logz_int_sq {g : UG d → ℝ} (hg : Continuous g) {a : ℝ} (ha : ∫ u
     ∫ u, (m + (g u - a)) ^ 2 ∂haarU = m ^ 2 + ∫ u, (g u - a) ^ 2 ∂haarU := by
   have hD : Continuous fun u => g u - a := hg.sub continuous_const
   have h1 : Integrable (fun u => 2 * m * (g u - a)) haarU :=
-    (Walk.gs_integrable_of_continuous haarU hD).const_mul _
+    (Rqc.integrable_of_continuous haarU hD).const_mul _
   have h2 : Integrable (fun u => (g u - a) ^ 2) haarU :=
-    Walk.gs_integrable_of_continuous haarU (hD.pow 2)
+    Rqc.integrable_of_continuous haarU (hD.pow 2)
   have h01 : Integrable (fun u => m ^ 2 + 2 * m * (g u - a)) haarU := (integrable_const _).add h1
   have hexp : (fun u => (m + (g u - a)) ^ 2)
       = fun u => (m ^ 2 + 2 * m * (g u - a)) + (g u - a) ^ 2 := by
@@ -181,11 +182,11 @@ theorem logz_int_four {g : UG d → ℝ} (hg : Continuous g) {a : ℝ} (ha : ∫
     ∫ u, (m + (g u - a)) ^ 4 ∂haarU ≤ m ^ 4 + (8 * m ^ 2 + 3 * b ^ 2) * ∫ u, (g u - a) ^ 2 ∂haarU := by
   have hD : Continuous fun u => g u - a := hg.sub continuous_const
   have h0 : Integrable (fun u => (m + (g u - a)) ^ 4) haarU :=
-    Walk.gs_integrable_of_continuous haarU ((continuous_const.add hD).pow 4)
+    Rqc.integrable_of_continuous haarU ((continuous_const.add hD).pow 4)
   have h1 : Integrable (fun u => 4 * m ^ 3 * (g u - a)) haarU :=
-    (Walk.gs_integrable_of_continuous haarU hD).const_mul _
+    (Rqc.integrable_of_continuous haarU hD).const_mul _
   have h2 : Integrable (fun u => (8 * m ^ 2 + 3 * b ^ 2) * (g u - a) ^ 2) haarU :=
-    (Walk.gs_integrable_of_continuous haarU (hD.pow 2)).const_mul _
+    (Rqc.integrable_of_continuous haarU (hD.pow 2)).const_mul _
   have h01 : Integrable (fun u => m ^ 4 + 4 * m ^ 3 * (g u - a)) haarU := (integrable_const _).add h1
   have h012 : Integrable (fun u => m ^ 4 + 4 * m ^ 3 * (g u - a)
       + (8 * m ^ 2 + 3 * b ^ 2) * (g u - a) ^ 2) haarU := h01.add h2
@@ -222,7 +223,7 @@ theorem mart_sq_step (hd : 4 ≤ d) (hB : IsUnit B.det) (htr : (Setting.stepMat 
     linarith
   have hm := continuous_mart B hd0 hB t
   have hm2 : Integrable (fun V => mart B t V ^ 2) (Walk.P t) :=
-    Walk.gs_integrable_of_continuous _ (hm.pow 2)
+    Rqc.integrable_of_continuous _ (hm.pow 2)
   have hG : Integrable (fun V => mart B t V ^ 2
       + CChannel.κ d (Setting.stepC B) / d / (1 - CChannel.ε (Setting.stepC B)) ^ 2) (Walk.P t) :=
     hm2.add (integrable_const _)
@@ -285,9 +286,9 @@ theorem mart_four_step (hd : 4 ≤ d) (hB : IsUnit B.det) (htr : (Setting.stepMa
     linarith
   have hm := continuous_mart B hd0 hB t
   have hm2 : Integrable (fun V => mart B t V ^ 2) (Walk.P t) :=
-    Walk.gs_integrable_of_continuous _ (hm.pow 2)
+    Rqc.integrable_of_continuous _ (hm.pow 2)
   have hm4 : Integrable (fun V => mart B t V ^ 4) (Walk.P t) :=
-    Walk.gs_integrable_of_continuous _ (hm.pow 4)
+    Rqc.integrable_of_continuous _ (hm.pow 4)
   set v := CChannel.κ d (Setting.stepC B) / d / (1 - CChannel.ε (Setting.stepC B)) ^ 2 with hv
   set β := 3 * (2 * CChannel.ε (Setting.stepC B) / (1 - CChannel.ε (Setting.stepC B))) ^ 2 with hβ
   have hA : Integrable (fun V => 8 * v * mart B t V ^ 2 + β * v) (Walk.P t) :=
@@ -352,11 +353,11 @@ theorem logZ_four_le (hd : 16 ≤ d) (hB : IsUnit B.det) (htr : (Setting.stepMat
     funext fun U => by rw [logZ_eq B hd0 hB t U]
   rw [hlog]
   have hI : Integrable (fun U => (drift B t U + mart B t U) ^ 4) (Walk.P t) :=
-    Walk.gs_integrable_of_continuous _ ((hdr.add hm).pow 4)
+    Rqc.integrable_of_continuous _ ((hdr.add hm).pow 4)
   have hm4 : Integrable (fun U => mart B t U ^ 4) (Walk.P t) :=
-    Walk.gs_integrable_of_continuous _ (hm.pow 4)
+    Rqc.integrable_of_continuous _ (hm.pow 4)
   have hA4 : Integrable (fun U => drift B t U ^ 4) (Walk.P t) :=
-    Walk.gs_integrable_of_continuous _ (hdr.pow 4)
+    Rqc.integrable_of_continuous _ (hdr.pow 4)
   have hG : Integrable (fun U => 2 * mart B t U ^ 4 + 125 * drift B t U ^ 4) (Walk.P t) :=
     (hm4.const_mul 2).add (hA4.const_mul 125)
   have hstep1 := integral_mono hI hG (fun U => pow4_add_le (drift B t U) (mart B t U))

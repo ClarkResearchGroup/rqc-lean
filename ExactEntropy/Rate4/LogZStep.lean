@@ -1,4 +1,6 @@
 import ExactEntropy.Rate4.XiBound
+import RqcLean.Matrix.SpecSum
+import RqcLean.Probability.Integrable
 
 /-!
 # Rate note 4, Lemma 3.2 (l. 197–227): one step of `log Z`
@@ -40,7 +42,7 @@ theorem lzs_Z_pos (hd : 0 < d) (hB : IsUnit B.det) (t : ℕ) (V : Fin t → UG d
     0 < Walk.Z B t V := by
   have hPD := Walk.X_posDef B hB t V
   unfold Walk.Z
-  rw [Spectral.specSum_id hPD.1]
+  rw [Rqc.specSum_id hPD.1]
   have hd' : (0 : ℝ) < d := by exact_mod_cast hd
   exact div_pos (lzs_trace_pos B hd hB t V) hd'
 
@@ -148,7 +150,7 @@ theorem abs_aell_le (hd : 0 < d) (hB : IsUnit B.det) (hε : CChannel.ε (Setting
       ≤ CChannel.ε (Setting.stepC B) / (1 - CChannel.ε (Setting.stepC B)) := by
   unfold aell
   refine (abs_integral_le_integral_abs).trans ?_
-  have h := integral_mono (Walk.gs_integrable_of_continuous haarU (lzs_continuous_ell_u B hd hB t V).abs)
+  have h := integral_mono (Rqc.integrable_of_continuous haarU (lzs_continuous_ell_u B hd hB t V).abs)
     (integrable_const (CChannel.ε (Setting.stepC B) / (1 - CChannel.ε (Setting.stepC B))))
     (fun u => ell_abs_le B hd hB hε t V u)
   simpa using h
@@ -159,8 +161,8 @@ theorem aell_nonpos (hd : 0 < d) (hB : IsUnit B.det) (htr : (Setting.stepMat B).
     aell B (Walk.X B t V) ≤ 0 := by
   unfold aell
   rw [← Rate.xi_mean B hd htr (Walk.X B t V)]
-  refine integral_mono (Walk.gs_integrable_of_continuous haarU (lzs_continuous_ell_u B hd hB t V))
-    (Walk.gs_integrable_of_continuous haarU (lzs_continuous_xi_u B hd hB t V)) (fun u => ?_)
+  refine integral_mono (Rqc.integrable_of_continuous haarU (lzs_continuous_ell_u B hd hB t V))
+    (Rqc.integrable_of_continuous haarU (lzs_continuous_xi_u B hd hB t V)) (fun u => ?_)
   have hpos := one_add_xi_pos B hd hB t V u
   have := Real.log_le_sub_one_of_pos hpos
   simp only [ell]
@@ -177,14 +179,14 @@ theorem aell_ge (hd : 4 ≤ d) (hB : IsUnit B.det) (htr : (Setting.stepMat B).tr
   have he1 : 0 < 1 - e := by linarith
   have hc0 : 0 < c := by rw [hc]; positivity
   have hI1 : Integrable (fun u => Rate.xi B u (Walk.X B t V)) haarU :=
-    Walk.gs_integrable_of_continuous haarU (lzs_continuous_xi_u B hd0 hB t V)
+    Rqc.integrable_of_continuous haarU (lzs_continuous_xi_u B hd0 hB t V)
   have hI2 : Integrable (fun u => Rate.xi B u (Walk.X B t V) ^ 2) haarU :=
-    Walk.gs_integrable_of_continuous haarU ((lzs_continuous_xi_u B hd0 hB t V).pow 2)
+    Rqc.integrable_of_continuous haarU ((lzs_continuous_xi_u B hd0 hB t V).pow 2)
   have hlow : ∫ u, (Rate.xi B u (Walk.X B t V) - Rate.xi B u (Walk.X B t V) ^ 2 / c) ∂haarU
       ≤ aell B (Walk.X B t V) := by
     unfold aell
     have hL : Integrable (fun u => ell B u (Walk.X B t V)) haarU :=
-      Walk.gs_integrable_of_continuous haarU (lzs_continuous_ell_u B hd0 hB t V)
+      Rqc.integrable_of_continuous haarU (lzs_continuous_ell_u B hd0 hB t V)
     refine integral_mono (hI1.sub (hI2.div_const c)) hL (fun u => ?_)
     simp only [ell]
     exact lzs_log_ge (xi_abs_le_X B hd0 hB t V u) hε
@@ -206,11 +208,11 @@ theorem integral_Delta_sq_le (hd : 4 ≤ d) (hB : IsUnit B.det)
   have hc0 : 0 < (1 - e) ^ 2 := by positivity
   set a := aell B (Walk.X B t V) with ha
   have hL1 : Integrable (fun u => ell B u (Walk.X B t V)) haarU :=
-    Walk.gs_integrable_of_continuous haarU (lzs_continuous_ell_u B hd0 hB t V)
+    Rqc.integrable_of_continuous haarU (lzs_continuous_ell_u B hd0 hB t V)
   have hL2 : Integrable (fun u => ell B u (Walk.X B t V) ^ 2) haarU :=
-    Walk.gs_integrable_of_continuous haarU ((lzs_continuous_ell_u B hd0 hB t V).pow 2)
+    Rqc.integrable_of_continuous haarU ((lzs_continuous_ell_u B hd0 hB t V).pow 2)
   have hX2 : Integrable (fun u => Rate.xi B u (Walk.X B t V) ^ 2) haarU :=
-    Walk.gs_integrable_of_continuous haarU ((lzs_continuous_xi_u B hd0 hB t V).pow 2)
+    Rqc.integrable_of_continuous haarU ((lzs_continuous_xi_u B hd0 hB t V).pow 2)
   have hA : Integrable (fun u => ell B u (Walk.X B t V) ^ 2 - 2 * a * ell B u (Walk.X B t V))
       haarU := hL2.sub (hL1.const_mul (2 * a))
   -- `∫(ℓ − a)² = ∫ℓ² − a²`

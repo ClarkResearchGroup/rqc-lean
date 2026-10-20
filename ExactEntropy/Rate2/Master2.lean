@@ -1,5 +1,8 @@
 import ExactEntropy.Rate.Master1
 import ExactEntropy.Rate2.Defs
+import RqcLean.Matrix.SpecSum
+import RqcLean.Matrix.Frobenius
+import RqcLean.Probability.Integrable
 
 /-!
 # Rate note 2, §3: the master formula with base `p₁²` (`lem:master2`, l. 204–216)
@@ -160,12 +163,12 @@ theorem master2_simple (H : Spectral.HarishChandra d) (hd : 2 ≤ d) {y : Fin d 
 (density + continuity, `Spectral.eq_of_simple`, as `Rate.master1`) -/
 theorem master2 (H : Spectral.HarishChandra d) (hd : 2 ≤ d) {X : Matrix (Fin d) (Fin d) ℂ}
     (hX : X.PosDef) (n : ℝ) :
-    Spectral.specSum id X ^ 2 * Spectral.specSum (fun x => x ^ n) X
+    Rqc.specSum id X ^ 2 * Rqc.specSum (fun x => x ^ n) X
       = ∑ m, c2 d m n * Spectral.psi (labM2 d m n) X
         + ∑ m, c11 d m n * Spectral.psi (labM11 d m n) X := by
   obtain ⟨y, hy, hspec, hpsi⟩ := Spectral.exists_diag hX
-  have e1 : Spectral.specSum id X = ∑ i, y i := by rw [hspec]; simp
-  have e2 : Spectral.specSum (fun x => x ^ n) X = ∑ i, y i ^ n := hspec _
+  have e1 : Rqc.specSum id X = ∑ i, y i := by rw [hspec]; simp
+  have e2 : Rqc.specSum (fun x => x ^ n) X = ∑ i, y i ^ n := hspec _
   rw [e1, e2]
   simp_rw [hpsi]
   refine Spectral.eq_of_simple
@@ -187,12 +190,12 @@ variable (B : Matrix (Fin d) (Fin d) ℂ)
 
 /-- `E[(tr X_t)² tr X_tⁿ] = Σ_{μ,m} c^μ_m(n) ψ_{δ+μ+ne_m}(A)^t` (`Walk.E_sum_psi`) -/
 theorem E_master2 (H : Spectral.HarishChandra d) (hd : 2 ≤ d) (hB : IsUnit B.det) (t : ℕ) (n : ℝ) :
-    ∫ U, Spectral.specSum id (Walk.X B t U) ^ 2 * Spectral.specSum (fun x => x ^ n) (Walk.X B t U)
+    ∫ U, Rqc.specSum id (Walk.X B t U) ^ 2 * Rqc.specSum (fun x => x ^ n) (Walk.X B t U)
         ∂Walk.P t
       = ∑ m, c2 d m n * Spectral.psi (labM2 d m n) (Bᴴ * B) ^ t
         + ∑ m, c11 d m n * Spectral.psi (labM11 d m n) (Bᴴ * B) ^ t := by
-  have h : (fun U => Spectral.specSum id (Walk.X B t U) ^ 2
-        * Spectral.specSum (fun x => x ^ n) (Walk.X B t U))
+  have h : (fun U => Rqc.specSum id (Walk.X B t U) ^ 2
+        * Rqc.specSum (fun x => x ^ n) (Walk.X B t U))
       = fun U => ∑ i : Fin d ⊕ Fin d,
           Sum.elim (fun m => c2 d m n) (fun m => c11 d m n) i
             * Spectral.psi (Sum.elim (fun m => labM2 d m n) (fun m => labM11 d m n) i)
@@ -207,46 +210,46 @@ theorem E_master2 (H : Spectral.HarishChandra d) (hd : 2 ≤ d) (hB : IsUnit B.d
 `Rate.hasDerivAt_E_master1`; the factor `(tr X)² ≤ (d·winHi)²` is bounded) -/
 theorem hasDerivAt_E_master2 (hB : IsUnit B.det) (t : ℕ) :
     HasDerivAt
-      (fun n : ℝ => ∫ U, Spectral.specSum id (Walk.X B t U) ^ 2
-          * Spectral.specSum (fun x => x ^ n) (Walk.X B t U) ∂Walk.P t)
-      (∫ U, Spectral.specSum id (Walk.X B t U) ^ 2
-          * Spectral.specSum (fun x => x * Real.log x) (Walk.X B t U) ∂Walk.P t) 1 := by
+      (fun n : ℝ => ∫ U, Rqc.specSum id (Walk.X B t U) ^ 2
+          * Rqc.specSum (fun x => x ^ n) (Walk.X B t U) ∂Walk.P t)
+      (∫ U, Rqc.specSum id (Walk.X B t U) ^ 2
+          * Rqc.specSum (fun x => x * Real.log x) (Walk.X B t U) ∂Walk.P t) 1 := by
   set R := Walk.winHi B t with hR_def
-  have hR0 : 0 ≤ R := by rw [hR_def]; exact pow_nonneg (Walk.frobSq_nonneg B) t
+  have hR0 : 0 ≤ R := by rw [hR_def]; exact pow_nonneg (Rqc.frobSq_nonneg B) t
   set s : Set ℝ := Set.Ioo (1 / 2 : ℝ) (3 / 2) with hs_def
   have hs : s ∈ 𝓝 (1 : ℝ) := Ioo_mem_nhds (by norm_num) (by norm_num)
   have hW := Walk.X_mem_specIn B hB t
   have hsum : ∀ (U : Fin t → HaarTwirl.UG d) (f : ℝ → ℝ),
-      Spectral.specSum f (Walk.X B t U) = ∑ i, f ((hW U).1.eigenvalues i) :=
-    fun U f => Spectral.specSum_of_isHermitian (hW U).1
+      Rqc.specSum f (Walk.X B t U) = ∑ i, f ((hW U).1.eigenvalues i) :=
+    fun U f => Rqc.specSum_of_isHermitian (hW U).1
   have hpos : ∀ U i, 0 < (hW U).1.eigenvalues i := fun U i =>
     (Walk.X_posDef B hB t U).eigenvalues_pos i
-  have hle : ∀ U i, (hW U).1.eigenvalues i ≤ R := fun U i => (Spectral.eigenvalues_mem (hW U) i).2
+  have hle : ∀ U i, (hW U).1.eigenvalues i ≤ R := fun U i => (Rqc.eigenvalues_mem (hW U) i).2
   have hidsum : ∀ U : Fin t → HaarTwirl.UG d,
-      Spectral.specSum id (Walk.X B t U) = ∑ i, (hW U).1.eigenvalues i := fun U =>
+      Rqc.specSum id (Walk.X B t U) = ∑ i, (hW U).1.eigenvalues i := fun U =>
     (hsum U id).trans (by simp)
-  have hidbound : ∀ U, |Spectral.specSum id (Walk.X B t U)| ≤ (d : ℝ) * R := by
+  have hidbound : ∀ U, |Rqc.specSum id (Walk.X B t U)| ≤ (d : ℝ) * R := by
     intro U
     rw [hidsum U, abs_of_nonneg (Finset.sum_nonneg fun i _ => (hpos U i).le)]
     calc ∑ i, (hW U).1.eigenvalues i ≤ ∑ _i : Fin d, R := Finset.sum_le_sum fun i _ => hle U i
       _ = (d : ℝ) * R := by rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin]; ring
-  have hidsq : ∀ U, |Spectral.specSum id (Walk.X B t U) ^ 2| ≤ ((d : ℝ) * R) ^ 2 := by
+  have hidsq : ∀ U, |Rqc.specSum id (Walk.X B t U) ^ 2| ≤ ((d : ℝ) * R) ^ 2 := by
     intro U
     rw [abs_pow]
     exact pow_le_pow_left₀ (abs_nonneg _) (hidbound U) 2
-  have hid2c : Continuous fun U => Spectral.specSum id (Walk.X B t U) ^ 2 :=
+  have hid2c : Continuous fun U => Rqc.specSum id (Walk.X B t U) ^ 2 :=
     (Walk.continuous_specSum_X B hB t continuousOn_id).pow 2
   have hmain := hasDerivAt_integral_of_dominated_loc_of_deriv_le (μ := Walk.P t)
-    (F := fun n U => Spectral.specSum id (Walk.X B t U) ^ 2
-        * Spectral.specSum (fun x => x ^ n) (Walk.X B t U))
+    (F := fun n U => Rqc.specSum id (Walk.X B t U) ^ 2
+        * Rqc.specSum (fun x => x ^ n) (Walk.X B t U))
     (x₀ := 1)
     (bound := fun _ => ((d : ℝ) * R) ^ 2 * (∑ _i : Fin d, (2 + R ^ (2 : ℝ) * R))) hs
     (Eventually.of_forall fun n =>
       (hid2c.mul (Walk.continuous_specSum_X B hB t (Walk.Moments_cont_rpow n))).aestronglyMeasurable)
     (Walk.integrable_of_continuous_path
       (hid2c.mul (Walk.continuous_specSum_X B hB t (Walk.Moments_cont_rpow 1))))
-    (F' := fun n U => Spectral.specSum id (Walk.X B t U) ^ 2
-        * Spectral.specSum (fun x => x ^ n * Real.log x) (Walk.X B t U))
+    (F' := fun n U => Rqc.specSum id (Walk.X B t U) ^ 2
+        * Rqc.specSum (fun x => x ^ n * Real.log x) (Walk.X B t U))
     (hid2c.mul (Walk.continuous_specSum_X B hB t (Walk.Moments_cont_rpow_log 1))).aestronglyMeasurable
     (Eventually.of_forall fun U x hx => by
       rw [Real.norm_eq_abs, abs_mul]
@@ -256,23 +259,23 @@ theorem hasDerivAt_E_master2 (hB : IsUnit B.det) (t : ℕ) :
         (Finset.sum_le_sum fun i _ => HFDischarge.hfd_bound_deriv (hpos U i) (hle U i) hx))
     (integrable_const _)
     (Eventually.of_forall fun U x _ => by
-      have hderiv : HasDerivAt (fun n => Spectral.specSum (fun y => y ^ n) (Walk.X B t U))
-          (Spectral.specSum (fun y => y ^ x * Real.log y) (Walk.X B t U)) x := by
+      have hderiv : HasDerivAt (fun n => Rqc.specSum (fun y => y ^ n) (Walk.X B t U))
+          (Rqc.specSum (fun y => y ^ x * Real.log y) (Walk.X B t U)) x := by
         simp only [hsum]
         exact HasDerivAt.fun_sum fun i _ =>
           (Real.hasStrictDerivAt_const_rpow (hpos U i) x).hasDerivAt
-      simpa using hderiv.const_mul (Spectral.specSum id (Walk.X B t U) ^ 2))
+      simpa using hderiv.const_mul (Rqc.specSum id (Walk.X B t U) ^ 2))
   obtain ⟨-, hderiv⟩ := hmain
   simpa only [Real.rpow_one] using hderiv
 
 /-- `d³ D̂ Z² = (tr X)² · tr X log X` (definitions of `Walk.Dhat`, `Walk.Z`; template `Rate.Dhat_mul_Z`) -/
 theorem Dhat_mul_Zsq (t : ℕ) (U : Fin t → HaarTwirl.UG d) :
     (d : ℝ) ^ 3 * (Walk.Dhat B t U * Walk.Z B t U ^ 2)
-      = Spectral.specSum id (Walk.X B t U) ^ 2
-        * Spectral.specSum (fun x => x * Real.log x) (Walk.X B t U) := by
+      = Rqc.specSum id (Walk.X B t U) ^ 2
+        * Rqc.specSum (fun x => x * Real.log x) (Walk.X B t U) := by
   rcases Nat.eq_zero_or_pos d with hd0 | hd
   · subst hd0
-    simp [Walk.Dhat, Walk.Z, Spectral.specSum]
+    simp [Walk.Dhat, Walk.Z, Rqc.specSum]
   · have hdne : (d : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hd.ne'
     unfold Walk.Dhat Walk.Z
     field_simp
@@ -395,7 +398,7 @@ theorem hasDerivAt_psi_shift_gen {X : Matrix (Fin d) (Fin d) ℂ} (hX : X.PosDef
     (F := fun n V => G V * pp m V ^ n) (x₀ := n₀)
     (bound := fun _ => CG * (Real.exp (L * (|n₀| + 1)) * L)) hs
     (Eventually.of_forall fun n => (hFc n).aestronglyMeasurable)
-    (Walk.gs_integrable_of_continuous _ (hFc n₀))
+    (Rqc.integrable_of_continuous _ (hFc n₀))
     (F' := fun n V => G V * (pp m V ^ n * Real.log (pp m V))) (hF'c n₀).aestronglyMeasurable
     (Eventually.of_forall fun V x hx => by
       rw [Real.norm_eq_abs, abs_mul, abs_mul, abs_of_pos (Real.rpow_pos_of_pos (hpos m V) x)]

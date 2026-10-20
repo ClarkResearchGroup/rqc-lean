@@ -2,15 +2,17 @@ import ExactEntropy.Walk.Process
 import Mathlib.Analysis.Matrix.Spectrum
 import Mathlib.Analysis.Matrix.PosDef
 import Mathlib.Analysis.Matrix.Order
+import RqcLean.Matrix.Frobenius
 
 /-!
 # The affine-invariant quadratic form `affSq X E = re tr(X⁻¹ E X⁻¹ E)`
 
 Matrix-algebraic only.  Every estimate goes through the diagonal formula
 `affSq X E = Σᵢⱼ |Fᵢⱼ|² /(xᵢ xⱼ)` for `X = V diag(x) Vᴴ`, `F = Vᴴ E V`.
-The Hilbert–Schmidt norm is `Walk.frobSq` (`hs = √frobSq`).
+The Hilbert–Schmidt norm is `Rqc.frobSq` (`hs = √frobSq`).
 -/
 
+open Rqc
 open Matrix
 open scoped ComplexOrder
 
@@ -22,50 +24,6 @@ local notation "𝕄" => Matrix (Fin d) (Fin d) ℂ
 
 /-- `re tr(X⁻¹ E X⁻¹ E)` -/
 noncomputable def affSq (X E : 𝕄) : ℝ := (trace (X⁻¹ * E * X⁻¹ * E)).re
-
-/-- Hilbert–Schmidt norm -/
-noncomputable def hs (E : 𝕄) : ℝ := Real.sqrt (Walk.frobSq E)
-
-theorem hs_sq (E : 𝕄) : hs E ^ 2 = Walk.frobSq E :=
-  Real.sq_sqrt (Walk.frobSq_nonneg E)
-
-theorem hs_nonneg (E : 𝕄) : 0 ≤ hs E := Real.sqrt_nonneg _
-
-/-! ## Frobenius norm facts -/
-
-theorem trace_conjTranspose_mul_self_eq (M : 𝕄) :
-    trace (Mᴴ * M) = ((Walk.frobSq M : ℝ) : ℂ) := by
-  unfold Walk.frobSq
-  simp only [trace, diag_apply, mul_apply, conjTranspose_apply, RCLike.star_def]
-  push_cast
-  rw [Finset.sum_comm]
-  refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
-  rw [Complex.conj_mul']
-
-theorem frobSq_mul_left {U : 𝕄} (hU : U ∈ unitaryGroup (Fin d) ℂ) (M : 𝕄) :
-    Walk.frobSq (U * M) = Walk.frobSq M := by
-  have h1 : star U * U = 1 := mem_unitaryGroup_iff'.mp hU
-  have h := trace_conjTranspose_mul_self_eq (U * M)
-  rw [conjTranspose_mul, Matrix.mul_assoc, ← Matrix.mul_assoc Uᴴ U M] at h
-  rw [show Uᴴ * U = 1 from h1, Matrix.one_mul, trace_conjTranspose_mul_self_eq] at h
-  exact_mod_cast h.symm
-
-theorem frobSq_mul_right {U : 𝕄} (hU : U ∈ unitaryGroup (Fin d) ℂ) (M : 𝕄) :
-    Walk.frobSq (M * U) = Walk.frobSq M := by
-  have h1 : U * star U = 1 := mem_unitaryGroup_iff.mp hU
-  have h := trace_conjTranspose_mul_self_eq (M * U)
-  rw [conjTranspose_mul, trace_mul_comm, Matrix.mul_assoc M U (Uᴴ * Mᴴ),
-    ← Matrix.mul_assoc U Uᴴ Mᴴ, show U * Uᴴ = 1 from h1, Matrix.one_mul,
-    trace_mul_comm, trace_conjTranspose_mul_self_eq] at h
-  exact_mod_cast h.symm
-
-theorem frobSq_neg (M : 𝕄) : Walk.frobSq (-M) = Walk.frobSq M := by
-  simp [Walk.frobSq]
-
-theorem hs_neg (M : 𝕄) : hs (-M) = hs M := by simp [hs, frobSq_neg]
-
-theorem hs_sub_comm (M N : 𝕄) : hs (M - N) = hs (N - M) := by
-  rw [← neg_sub, hs_neg]
 
 /-! ## Diagonalisation -/
 
@@ -223,16 +181,16 @@ theorem diag_le_affSq {V : 𝕄} (hV : V ∈ unitaryGroup (Fin d) ℂ) {x : Fin 
 /-- `X ⪰ c` (Hermitian `X`, `c > 0`) gives `affSq X E ≤ c⁻² ‖E‖_HS²`. -/
 theorem affSq_le_of_ge {X E : 𝕄} (hX : X.IsHermitian) {c : ℝ} (hc : 0 < c)
     (hXc : (X - c • (1 : 𝕄)).PosSemidef) (hE : Eᴴ = E) :
-    affSq X E ≤ (c⁻¹) ^ 2 * Walk.frobSq E := by
+    affSq X E ≤ (c⁻¹) ^ 2 * Rqc.frobSq E := by
   obtain ⟨V, hV, x, rfl⟩ : ∃ V : 𝕄, V ∈ unitaryGroup (Fin d) ℂ ∧ ∃ x : Fin d → ℝ,
       X = V * diagonal (fun i => ((x i : ℝ) : ℂ)) * star V :=
     ⟨_, (Matrix.IsHermitian.eigenvectorUnitary hX).2, _, spec_eq hX⟩
   have hxc : ∀ i, c ≤ x i := diag_ge_of_psd hV x c hXc
   have hx : ∀ i, 0 < x i := fun i => hc.trans_le (hxc i)
   rw [affSq_diag_form hV hx hE]
-  have hF : Walk.frobSq (star V * E * V) = Walk.frobSq E := by
+  have hF : Rqc.frobSq (star V * E * V) = Rqc.frobSq E := by
     rw [frobSq_mul_right hV, frobSq_mul_left (star_mem hV)]
-  rw [← hF, Walk.frobSq, Finset.mul_sum]
+  rw [← hF, Rqc.frobSq, Finset.mul_sum]
   refine Finset.sum_le_sum fun i _ => ?_
   rw [Finset.mul_sum]
   refine Finset.sum_le_sum fun j _ => ?_
@@ -262,8 +220,8 @@ theorem affSq_congr {K : 𝕄} (hK : IsUnit K.det) (X E : 𝕄) :
 /-- commutator estimate: `‖[Q, C]‖_HS ≤ 2 ε ‖Q‖_HS` when `C = V diag(γ) Vᴴ`, `|γ| ≤ ε`. -/
 theorem frobSq_comm_le {V : 𝕄} (hV : V ∈ unitaryGroup (Fin d) ℂ) {γ : Fin d → ℝ} {ε : ℝ}
     (hγ : ∀ i, |γ i| ≤ ε) (Q : 𝕄) :
-    Walk.frobSq (Q * (V * diagonal (fun i => ((γ i : ℝ) : ℂ)) * star V) -
-        (V * diagonal (fun i => ((γ i : ℝ) : ℂ)) * star V) * Q) ≤ (2 * ε) ^ 2 * Walk.frobSq Q := by
+    Rqc.frobSq (Q * (V * diagonal (fun i => ((γ i : ℝ) : ℂ)) * star V) -
+        (V * diagonal (fun i => ((γ i : ℝ) : ℂ)) * star V) * Q) ≤ (2 * ε) ^ 2 * Rqc.frobSq Q := by
   have h1 : star V * V = 1 := mem_unitaryGroup_iff'.mp hV
   have h2 : V * star V = 1 := mem_unitaryGroup_iff.mp hV
   set Γ : 𝕄 := diagonal (fun i => ((γ i : ℝ) : ℂ)) with hΓ
@@ -275,9 +233,9 @@ theorem frobSq_comm_le {V : 𝕄} (hV : V ∈ unitaryGroup (Fin d) ℂ) {γ : Fi
     simp only [Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_assoc, c1]
     simp only [h2, Matrix.mul_one]
   rw [key, frobSq_mul_right (star_mem hV), frobSq_mul_left hV]
-  have hNf : Walk.frobSq N = Walk.frobSq Q := by
+  have hNf : Rqc.frobSq N = Rqc.frobSq Q := by
     rw [hN, frobSq_mul_right hV, frobSq_mul_left (star_mem hV)]
-  rw [← hNf, Walk.frobSq, Walk.frobSq, Finset.mul_sum]
+  rw [← hNf, Rqc.frobSq, Rqc.frobSq, Finset.mul_sum]
   refine Finset.sum_le_sum fun i _ => ?_
   rw [Finset.mul_sum]
   refine Finset.sum_le_sum fun j _ => ?_
@@ -314,7 +272,7 @@ theorem affSq_step {C R : 𝕄} {ε : ℝ} (hε0 : 0 ≤ ε) (hε1 : ε < 1) (hC
     simp only [Matrix.mul_add, Matrix.add_mul, Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_one,
       Matrix.one_mul, Matrix.mul_assoc, hR1]
     abel
-  have hfE : Walk.frobSq (R * (1 + C) * Rᴴ - (1 + C)) ≤ (2 * ε) ^ 2 * Walk.frobSq (R - 1) := by
+  have hfE : Rqc.frobSq (R * (1 + C) * Rᴴ - (1 + C)) ≤ (2 * ε) ^ 2 * Rqc.frobSq (R - 1) := by
     rw [hEeq, frobSq_mul_right (star_mem hR)]
     have hCe := spec_eq (show C.IsHermitian from hC)
     have hVu := (Matrix.IsHermitian.eigenvectorUnitary (show C.IsHermitian from hC)).2
@@ -331,8 +289,8 @@ theorem affSq_step {C R : 𝕄} {ε : ℝ} (hε0 : 0 ≤ ε) (hε1 : ε < 1) (hC
     have := frobSq_comm_le hVu hγ (R - 1)
     rw [← hCe] at this
     exact this
-  calc affSq (1 + C) _ ≤ ((1 - ε)⁻¹) ^ 2 * Walk.frobSq _ := h
-    _ ≤ ((1 - ε)⁻¹) ^ 2 * ((2 * ε) ^ 2 * Walk.frobSq (R - 1)) :=
+  calc affSq (1 + C) _ ≤ ((1 - ε)⁻¹) ^ 2 * Rqc.frobSq _ := h
+    _ ≤ ((1 - ε)⁻¹) ^ 2 * ((2 * ε) ^ 2 * Rqc.frobSq (R - 1)) :=
         mul_le_mul_of_nonneg_left hfE (sq_nonneg _)
     _ = (2 * ε * hs (R - 1) / (1 - ε)) ^ 2 := by
         rw [div_pow, mul_pow (2 * ε), hs_sq]; field_simp

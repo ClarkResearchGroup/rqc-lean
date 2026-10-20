@@ -1,5 +1,7 @@
 import ExactEntropy.Route2.Schur
 import ExactEntropy.Route2.KleinM
+import RqcLean.Matrix.Frobenius
+import RqcLean.Matrix.Basic
 
 
 /-!
@@ -51,24 +53,21 @@ local notation "Mat" => Matrix (Fin d) (Fin d) ℂ
 section frob
 open scoped Matrix.Norms.Frobenius
 
-theorem hs_eq_norm (A : Mat) : Variance.hs A = ‖A‖ := by
-  rw [Matrix.frobenius_norm_def, Variance.hs, Walk.frobSq, Real.sqrt_eq_rpow]
+theorem hs_eq_norm (A : Mat) : Rqc.hs A = ‖A‖ := by
+  rw [Matrix.frobenius_norm_def, Rqc.hs, Rqc.frobSq, Real.sqrt_eq_rpow]
   congr 1
   refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
   exact (Real.rpow_two _).symm
 
-theorem hs_add_le (A B : Mat) : Variance.hs (A + B) ≤ Variance.hs A + Variance.hs B := by
+theorem hs_add_le (A B : Mat) : Rqc.hs (A + B) ≤ Rqc.hs A + Rqc.hs B := by
   simp only [hs_eq_norm]; exact norm_add_le _ _
-
-theorem hs_real_smul' (r : ℝ) (A : Mat) : Variance.hs (r • A) = |r| * Variance.hs A := by
-  simp only [hs_eq_norm]; rw [norm_smul, Real.norm_eq_abs]
 
 end frob
 
-theorem hs_neg' (A : Mat) : Variance.hs (-A) = Variance.hs A := Variance.hs_neg A
+theorem hs_neg' (A : Mat) : Rqc.hs (-A) = Rqc.hs A := Rqc.hs_neg A
 
 /-- `hs X = √(re tr X²)` for Hermitian `X` -/
-theorem hs_herm {X : Mat} (hX : Xᴴ = X) : Variance.hs X = Real.sqrt ((X * X).trace.re) := by
+theorem hs_herm {X : Mat} (hX : Xᴴ = X) : Rqc.hs X = Real.sqrt ((X * X).trace.re) := by
   rw [frobSq_herm hX]; rfl
 
 /-! ## Definitions -/
@@ -86,16 +85,16 @@ def Y0 (F : Mat) : Mat := -(F * gradS (Fᴴ * F) * Fᴴ)
 def Dinc (F C' : Mat) : Mat := F * (gradS (Fᴴ * (1 + C') * F) - gradS (Fᴴ * F)) * Fᴴ
 
 theorem Nw_eq_frobSq_Dinc (F C' : Mat) :
-    Nw (Fᴴ * F) (gradS (Fᴴ * (1 + C') * F) - gradS (Fᴴ * F)) = Walk.frobSq (Dinc F C') :=
+    Nw (Fᴴ * F) (gradS (Fᴴ * (1 + C') * F) - gradS (Fᴴ * F)) = Rqc.frobSq (Dinc F C') :=
   (frobSq_conj_eq_Nw F _).symm
 
 /-! ## Frame facts -/
 
-theorem Tr_eq_frobSq (F : Mat) : Tr F = Walk.frobSq F := by
-  unfold Tr; rw [Variance.trace_conjTranspose_mul_self_eq, Complex.ofReal_re]
+theorem Tr_eq_frobSq (F : Mat) : Tr F = Rqc.frobSq F := by
+  unfold Tr; rw [Rqc.trace_conjTranspose_mul_self_eq, Complex.ofReal_re]
 
 theorem trace_cmul (F : Mat) : (Fᴴ * F).trace = ((Tr F : ℝ) : ℂ) := by
-  rw [Variance.trace_conjTranspose_mul_self_eq, Tr_eq_frobSq]
+  rw [Rqc.trace_conjTranspose_mul_self_eq, Tr_eq_frobSq]
 
 theorem trace_mulc (F : Mat) : (F * Fᴴ).trace = ((Tr F : ℝ) : ℂ) := by
   rw [Matrix.trace_mul_comm, trace_cmul]
@@ -156,9 +155,9 @@ theorem trace_Y0 {F : Mat} (hF : IsUnit F.det) : (Y0 F).trace = 0 := by
 theorem trace_Y0_sq {F : Mat} (hF : IsUnit F.det) :
     (Y0 F * Y0 F).trace = ((Variance.Gm (Fᴴ * F) : ℝ) : ℂ) := by
   have hFu : IsUnit F := (Matrix.isUnit_iff_isUnit_det F).mpr hF
-  have h := Variance.trace_conjTranspose_mul_self_eq (Y0 F)
+  have h := Rqc.trace_conjTranspose_mul_self_eq (Y0 F)
   rw [Y0_herm] at h
-  rw [h, ← Nw_gradS (posDef_cmul hFu), ← frobSq_conj_eq_Nw, Y0, Variance.frobSq_neg]
+  rw [h, ← Nw_gradS (posDef_cmul hFu), ← frobSq_conj_eq_Nw, Y0, Rqc.frobSq_neg]
 
 /-- `q = tr Γ² ≤ 1` -/
 theorem q_le_one {F : Mat} (hT : 0 < Tr F) :
@@ -189,7 +188,7 @@ theorem trace_Gam_sq (F : Mat) :
       = ((((Mfr F)ᴴ * Mfr F * ((Mfr F)ᴴ * Mfr F)).trace.re : ℝ) : ℂ) := by
   have := frobSq_herm (Gam_herm F)
   rw [this]
-  have h := Variance.trace_conjTranspose_mul_self_eq ((Mfr F)ᴴ * Mfr F)
+  have h := Rqc.trace_conjTranspose_mul_self_eq ((Mfr F)ᴴ * Mfr F)
   rw [Gam_herm F] at h
   exact h
 
@@ -213,8 +212,8 @@ theorem Tr_step (hT : 0 < Tr F) :
 theorem abs_a_le (hT : 0 < Tr F) {ε : ℝ} (hlo : (C' + ε • (1 : Mat)).PosSemidef)
     (hhi : (ε • (1 : Mat) - C').PosSemidef) :
     |((Mfr F)ᴴ * Mfr F * C').trace.re| ≤ ε := by
-  have h1 := re_trace_mul_nonneg (Gam_psd F) hhi
-  have h2 := re_trace_mul_nonneg (Gam_psd F) hlo
+  have h1 := Rqc.re_trace_mul_nonneg (Gam_psd F) hhi
+  have h2 := Rqc.re_trace_mul_nonneg (Gam_psd F) hlo
   have htr : ((Mfr F)ᴴ * Mfr F).trace.re = 1 := by rw [trace_Gam hT]; simp
   simp only [Matrix.mul_sub, Matrix.mul_add, Matrix.mul_smul, Matrix.mul_one, trace_sub, trace_add,
     trace_smul, Complex.sub_re, Complex.add_re, Complex.real_smul, Complex.re_ofReal_mul, htr] at h1 h2
@@ -323,16 +322,16 @@ theorem S_diff_frame (hd : 0 < d) (hF : IsUnit F.det) (hY' : (Fᴴ * (1 + C') * 
 
 /-! ## The relative-entropy bound (Klein + Loewner sandwich + Cauchy–Schwarz) -/
 
-theorem frobSq_eq_re (A : Mat) : Walk.frobSq A = (Aᴴ * A).trace.re := by
-  rw [Variance.trace_conjTranspose_mul_self_eq, Complex.ofReal_re]
+theorem frobSq_eq_re (A : Mat) : Rqc.frobSq A = (Aᴴ * A).trace.re := by
+  rw [Rqc.trace_conjTranspose_mul_self_eq, Complex.ofReal_re]
 
 /-- Cauchy–Schwarz in Hilbert–Schmidt: `re tr(Aᴴ B) ≤ ‖A‖₂ ‖B‖₂` -/
 theorem re_trace_cmul_le (A B : Mat) :
-    (Aᴴ * B).trace.re ≤ Real.sqrt (Walk.frobSq A) * Real.sqrt (Walk.frobSq B) := by
+    (Aᴴ * B).trace.re ≤ Real.sqrt (Rqc.frobSq A) * Real.sqrt (Rqc.frobSq B) := by
   have e : (Aᴴ * B).trace.re = ∑ i, ∑ j, (star (A j i) * B j i).re := by
     simp only [Matrix.trace, Matrix.diag, Matrix.mul_apply, conjTranspose_apply, Complex.re_sum]
-  have hA : Walk.frobSq A = ∑ i, ∑ j, ‖A j i‖ ^ 2 := by unfold Walk.frobSq; exact Finset.sum_comm
-  have hB : Walk.frobSq B = ∑ i, ∑ j, ‖B j i‖ ^ 2 := by unfold Walk.frobSq; exact Finset.sum_comm
+  have hA : Rqc.frobSq A = ∑ i, ∑ j, ‖A j i‖ ^ 2 := by unfold Rqc.frobSq; exact Finset.sum_comm
+  have hB : Rqc.frobSq B = ∑ i, ∑ j, ‖B j i‖ ^ 2 := by unfold Rqc.frobSq; exact Finset.sum_comm
   rw [e, hA, hB]
   refine le_trans ?_ (sum2_le (fun i j => ‖A j i‖) (fun i j => ‖B j i‖))
   refine Finset.sum_le_sum fun i _ => Finset.sum_le_sum fun j _ => ?_
@@ -458,13 +457,13 @@ theorem Drel_frame_le (hd : 0 < d) (hF : IsUnit F.det) (hC : C'.IsHermitian) {ε
   rw [hdiff, Matrix.smul_mul, trace_smul, Complex.real_smul, Complex.re_ofReal_mul]
   -- Cauchy–Schwarz
   have hcs : (Fᴴ * X * F * Ξ).trace.re
-      ≤ Real.sqrt (Walk.frobSq (Fᴴ * X)) * Real.sqrt (Walk.frobSq (Ξ * Fᴴ)) := by
+      ≤ Real.sqrt (Rqc.frobSq (Fᴴ * X)) * Real.sqrt (Rqc.frobSq (Ξ * Fᴴ)) := by
     have e : (Fᴴ * X * F * Ξ).trace = ((Fᴴ * X)ᴴ * (Ξ * Fᴴ)).trace := by
       rw [conjTranspose_mul, conjTranspose_conjTranspose, hXh,
         show Fᴴ * X * F * Ξ = Fᴴ * (X * F * Ξ) by simp only [Matrix.mul_assoc], Matrix.trace_mul_comm]
       simp only [Matrix.mul_assoc]
     rw [e]; exact re_trace_cmul_le _ _
-  have hP : Walk.frobSq (Fᴴ * X) = T * ((Γ * C' * C').trace.re - a ^ 2) := by
+  have hP : Rqc.frobSq (Fᴴ * X) = T * ((Γ * C' * C').trace.re - a ^ 2) := by
     have htrΓ : Γ.trace.re = 1 := by rw [hΓ, trace_Gam hT]; simp
     rw [frobSq_eq_re, conjTranspose_mul, conjTranspose_conjTranspose, hXh,
       show X * F * (Fᴴ * X) = X * ((F * Fᴴ) * X) by simp only [Matrix.mul_assoc], Matrix.trace_mul_comm,
@@ -477,7 +476,7 @@ theorem Drel_frame_le (hd : 0 < d) (hF : IsUnit F.det) (hC : C'.IsHermitian) {ε
       Complex.re_ofReal_mul, htrΓ]
     rw [← Matrix.mul_assoc, ← hadef]
     ring
-  have hQ : Walk.frobSq (Ξ * Fᴴ) ≤ T * δ ^ 2 := by
+  have hQ : Rqc.frobSq (Ξ * Fᴴ) ≤ T * δ ^ 2 := by
     rw [frobSq_eq_re, conjTranspose_mul, conjTranspose_conjTranspose, hΞh,
       show F * Ξ * (Ξ * Fᴴ) = F * (Ξ * Ξ * Fᴴ) by simp only [Matrix.mul_assoc], Matrix.trace_mul_comm,
       show Ξ * Ξ * Fᴴ * F = Ξ * Ξ * (Fᴴ * F) by simp only [Matrix.mul_assoc], Matrix.trace_mul_comm]
@@ -485,10 +484,10 @@ theorem Drel_frame_le (hd : 0 < d) (hF : IsUnit F.det) (hC : C'.IsHermitian) {ε
     rw [hYρ, Matrix.smul_mul, trace_smul, Complex.real_smul, Complex.re_ofReal_mul]
     exact mul_le_mul_of_nonneg_left hΞsq hT.le
   have ht3a : 0 ≤ (Γ * C' * C').trace.re - a ^ 2 := by
-    have := Walk.frobSq_nonneg (Fᴴ * X)
+    have := Rqc.frobSq_nonneg (Fᴴ * X)
     rw [hP] at this
     exact nonneg_of_mul_nonneg_right (by linarith) hT
-  have hbd : Real.sqrt (Walk.frobSq (Fᴴ * X)) * Real.sqrt (Walk.frobSq (Ξ * Fᴴ))
+  have hbd : Real.sqrt (Rqc.frobSq (Fᴴ * X)) * Real.sqrt (Rqc.frobSq (Ξ * Fᴴ))
       ≤ T * (δ * Real.sqrt ((Γ * C' * C').trace.re)) := by
     rw [hP]
     exact scalar_cs hT.le hδ (sq_nonneg a) hQ
@@ -544,7 +543,7 @@ theorem isUnit_det_Mfr (hd : 0 < d) {F : Mat} (hF : IsUnit F.det) : IsUnit (Mfr 
 theorem hs_Dinc_le (hd : 0 < d) {F C' : Mat} (hF : IsUnit F.det) (hC : C'.IsHermitian) {ε : ℝ}
     (hε0 : 0 ≤ ε) (hε1 : ε < 1) (hlo : (C' + ε • (1 : Mat)).PosSemidef)
     (hhi : (ε • (1 : Mat) - C').PosSemidef) :
-    Variance.hs (Dinc F C') ≤ ((1 - ε)⁻¹ ^ 2) *
+    Rqc.hs (Dinc F C') ≤ ((1 - ε)⁻¹ ^ 2) *
       (Real.sqrt (((Mfr F)ᴴ * Mfr F * C' * ((Mfr F)ᴴ * Mfr F) * C').trace.re)
         + Real.sqrt (((Mfr F)ᴴ * Mfr F * ((Mfr F)ᴴ * Mfr F)).trace.re) * |(Y0 F * C').trace.re|
         + Real.log ((1 + ε) / (1 - ε)) * Real.sqrt (((Mfr F)ᴴ * Mfr F * ((Mfr F)ᴴ * Mfr F)).trace.re)
@@ -609,22 +608,22 @@ theorem hs_Dinc_le (hd : 0 < d) {F C' : Mat} (hF : IsUnit F.det) (hC : C'.IsHerm
     have : |Real.log (1 + a)| ≤ K * |a| := by rw [hK, ← div_eq_inv_mul]; exact hlog
     linarith
   -- triangle inequality on the split
-  have hq : Variance.hs Γ = Real.sqrt q := hs_herm (Gam_herm F)
-  have hG : Variance.hs (Y0 F) = Real.sqrt G := hs_herm (Y0_herm F)
-  have htri : Variance.hs (Dinc F C') ≤ κ * Variance.hs (Wlog F C') + |κ * c| * Real.sqrt q
+  have hq : Rqc.hs Γ = Real.sqrt q := hs_herm (Gam_herm F)
+  have hG : Rqc.hs (Y0 F) = Real.sqrt G := hs_herm (Y0_herm F)
+  have htri : Rqc.hs (Dinc F C') ≤ κ * Rqc.hs (Wlog F C') + |κ * c| * Real.sqrt q
       + κ * |a| * Real.sqrt G := by
     rw [← hs_neg', hsplit]
     refine (hs_add_le _ _).trans ?_
     refine add_le_add ((hs_add_le _ _).trans (le_of_eq ?_)) (le_of_eq ?_)
-    · rw [hs_real_smul', hs_real_smul', abs_of_nonneg hκ0, hq]
-    · rw [hs_real_smul', hκ1, hG]
-  have hWb : Variance.hs (Wlog F C') ≤ K * Real.sqrt t1 := hW
+    · rw [Rqc.hs_real_smul, Rqc.hs_real_smul, abs_of_nonneg hκ0, hq]
+    · rw [Rqc.hs_real_smul, hκ1, hG]
+  have hWb : Rqc.hs (Wlog F C') ≤ K * Real.sqrt t1 := hW
   have hsq : 0 ≤ Real.sqrt q := Real.sqrt_nonneg _
   have hsG : 0 ≤ Real.sqrt G := Real.sqrt_nonneg _
   have hs1 : 0 ≤ Real.sqrt t1 := Real.sqrt_nonneg _
   have hs3 : 0 ≤ Real.sqrt t3 := Real.sqrt_nonneg _
-  have e1 : κ * Variance.hs (Wlog F C') ≤ K * (K * Real.sqrt t1) :=
-    mul_le_mul hκK hWb (Variance.hs_nonneg _) hK0
+  have e1 : κ * Rqc.hs (Wlog F C') ≤ K * (K * Real.sqrt t1) :=
+    mul_le_mul hκK hWb (Rqc.hs_nonneg _) hK0
   have e2 : |κ * c| * Real.sqrt q ≤ K * (K * |t2| + K * (δ * Real.sqrt t3) + K * |a|) * Real.sqrt q := by
     rw [abs_mul, abs_of_nonneg hκ0]
     refine mul_le_mul_of_nonneg_right (mul_le_mul hκK (hcb.trans ?_) (abs_nonneg _) hK0) hsq
@@ -633,7 +632,7 @@ theorem hs_Dinc_le (hd : 0 < d) {F C' : Mat} (hF : IsUnit F.det) (hC : C'.IsHerm
   have e3 : κ * |a| * Real.sqrt G ≤ K * K * |a| * Real.sqrt G := by
     have : κ ≤ K * K := hκK.trans (le_mul_of_one_le_left hK0 hK1)
     exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right this (abs_nonneg _)) hsG
-  calc Variance.hs (Dinc F C') ≤ _ := htri
+  calc Rqc.hs (Dinc F C') ≤ _ := htri
     _ ≤ K * (K * Real.sqrt t1) + K * (K * |t2| + K * (δ * Real.sqrt t3) + K * |a|) * Real.sqrt q
         + K * K * |a| * Real.sqrt G := by linarith
     _ = _ := by ring
@@ -651,8 +650,8 @@ theorem D_hs_le (hd : 0 < d) {F C' : Mat} (hF : IsUnit F.det) (hC : C'.IsHermiti
             * Real.sqrt (((Mfr F)ᴴ * Mfr F * C' * C').trace.re)
         + Real.sqrt (((Mfr F)ᴴ * Mfr F * ((Mfr F)ᴴ * Mfr F)).trace.re) * |((Mfr F)ᴴ * Mfr F * C').trace.re|
         + |((Mfr F)ᴴ * Mfr F * C').trace.re| * Real.sqrt ((Y0 F * Y0 F).trace.re))) ^ 2 := by
-  rw [Nw_eq_frobSq_Dinc, ← Variance.hs_sq]
-  exact pow_le_pow_left₀ (Variance.hs_nonneg _) (hs_Dinc_le hd hF hC hε0 hε1 hlo hhi) 2
+  rw [Nw_eq_frobSq_Dinc, ← Rqc.hs_sq]
+  exact pow_le_pow_left₀ (Rqc.hs_nonneg _) (hs_Dinc_le hd hF hC hε0 hε1 hlo hhi) 2
 
 end Route2
 

@@ -43,7 +43,7 @@ Induction on d through the first pivot (Gelfand–Tsetlin / Dixon–Anderson). P
 
 ## §1 Spectral functions and pivots (`sec:spectral`)
 - `Spectral/Alternant.lean` — alternants, `vand`, `staircase`, `shift`, alternant form of `psi`, `node_shift`, `master_pointwise`, Lagrange form, `cm`/`cOne`/`Rfac` (namespace `Spherical`).
-- `Spectral/Continuity.lean` — continuity of spectral sums `Σ f(λ_i(X))`.
+- `Spectral/Continuity.lean` — moved to `RqcLean/Matrix/SpecSum.lean` (`Rqc.specSum`, `Rqc.specIn`, continuity of spectral sums `Σ f(λ_i(X))`).
 - `Spectral/Psi.lean` — `ψ` as a pivot transform, `Spectral.HarishChandra`, `psi` bounds/derivatives, `Spectral.master`.
 - `CChannel/PivotFacts.lean` — `schurPivot`, `topLeft`, `colAbove`, the `PivotFacts` structure.
 - `CChannel/CharFormula22.lean` — `p₂² = Σ_μ χ_μ s_μ` (`charformula22`), Weyl dimensions `n_μ`.
@@ -63,20 +63,17 @@ Induction on d through the first pivot (Gelfand–Tsetlin / Dixon–Anderson). P
 - `OneStep/Rel.lean` — `prop:rel` and `lem:m1` on the concrete process.
 
 ## §4 The Brownian model (`sec:brownian`)
-- `EulerMaclaurin.lean` — `D(τ)`, `δD`, `K(τ)`: Euler–Maclaurin expansion of `EDEM(τ, d)`.
+- `EulerMaclaurin.lean` — `EDEM`, `D(τ)`, `δD`, `K(τ)`, `EDbound`: Euler–Maclaurin expansion of `EDEM(τ, d)` (the tools are in `RqcLean/Analysis/EulerMaclaurin.lean`).
 - `Brownian/Model.lean` — the exactly solvable Brownian comparison (`ED_brownian`, `EDhatB`).
 
 ## §5 Mean channel = distance to the Brownian model (`sec:mean`)
-- `MeanChannel.lean` — Lemma mean (multiplicative form), analytic core.
+- `MeanChannel.lean` — Lemma mean (multiplicative form), analytic core (scalar lemmas in `RqcLean/Analysis/{ExpLog,Sums}.lean`).
 - `MeanVsD/Process.lean` — `prop:mean-vs-D`, `cor:meansimple` on the process (`MeanVsD.mean_vs_D`).
 
 ## §6 Fluctuation channel (`sec:fluct`)
-- `EntropyIdentity.lean` — `S = log d + log Z − D̂/Z` (`thm:entropy`), `|D̂|` bounds.
-- `DetFloor.lean` — determinant floor `log(1+x) ≥ x − x²/2 − |x|³/(3(1−|x|))` (`lem:det-floor`).
-- `LogRatioBound.lean` — log-ratio bound on the small-trace event (input to Lemma logZ (iii)).
-- `ChebSplit.lean` — Lemma logZ (Chebyshev split at `Z = 1/2`), abstract probability space.
-- `FluctAssembly.lean` — `ChebSplit.fluct`: the fluctuation bound assembled on an abstract space.
-- `VarZBound.lean` — `Var Z ≤ τ²/(2d²) e^{τ/d}` (Corollary VarZ).
+- `EntropyIdentity.lean` — `S = log d + log Z − D̂/Z` (`thm:entropy`), `|D̂|` bounds (generic pieces in `RqcLean/Analysis/Entropy.lean`).
+- `DetFloor.lean`, `LogRatioBound.lean`, `ChebSplit.lean`, `FluctAssembly.lean` — moved to `RqcLean/Analysis/LogTaylor.lean` (determinant floor `Rqc.DetFloor.*`, log-ratio bound `Rqc.LogRatioBound.*`, `Rqc.abs_r_le_sq`) and `RqcLean/Probability/ChebSplit.lean` (`Rqc.ChebSplit.*`, including `fluct`).
+- `VarZBound.lean` — `Var Z ≤ τ²/(2d²) e^{τ/d}` (Corollary VarZ; the exponential inequalities it uses are in `RqcLean/Analysis/ExpLog.lean`).
 - `CChannel/Em2SqAlg.lean` — Lemma m2 Steps 1–3 (real algebra for `E m̂₂² ≤ ℳ`).
 - `CChannel/Zeta4.lean` — `Zeta4Facts` (AX5: the five `ζ_μ`, `μ ⊢ 4`).
 - `FluctSimple.lean` — `Vb`, `Mb`, `LA`, `Phifl_simple` (Corollary Phiflsimple).

@@ -2,6 +2,10 @@ import ExactEntropy.Spectral.Psi
 import ExactEntropy.Analysis.DiffUnderIntegral
 import ExactEntropy.EulerMaclaurin
 import Mathlib.Analysis.Calculus.ParametricIntegral
+import RqcLean.Matrix.Frobenius
+import RqcLean.Analysis.EulerMaclaurin
+import RqcLean.Matrix.SpecSum
+import RqcLean.Probability.Integrable
 
 /-!
 # Exact moments of the concrete process (blueprint §2: `cor:moments`, `cor:ED`, `lem:det`)
@@ -24,6 +28,7 @@ we prove:
 * `log_det_X` (`lem:det`): `Σ log λᵢ(X_t) = t log det A`.
 -/
 
+open Rqc
 open MeasureTheory Matrix Filter Topology
 open scoped ComplexOrder
 open Spherical (staircase shift)
@@ -49,7 +54,7 @@ theorem winLo_pos (t : ℕ) : 0 < winLo B t := by
 
 /-- **Spectral window** (`lem:det`): `X_t ∈ specIn winLo winHi` surely. -/
 theorem X_mem_specIn (hB : IsUnit B.det) (t : ℕ) (U : Fin t → HaarTwirl.UG d) :
-    X B t U ∈ Spectral.specIn (winLo B t) (winHi B t) := by
+    X B t U ∈ Rqc.specIn (winLo B t) (winHi B t) := by
   refine ⟨(X_posDef B hB t U).1, fun x => ?_⟩
   rw [CChannel.pivA_re_dot_self]
   obtain ⟨-, h2⟩ := X_quad_bounds B hB t U x
@@ -70,17 +75,17 @@ theorem Moments_Icc_sub (t : ℕ) : Set.Icc (winLo B t) (winHi B t) ⊆ Set.Ioi 
 /-- spectral sums of `X_t` are continuous in the path for `f` continuous on `(0, ∞)` -/
 theorem continuous_specSum_X (hB : IsUnit B.det) (t : ℕ) {f : ℝ → ℝ}
     (hf : ContinuousOn f (Set.Ioi 0)) :
-    Continuous fun U => Spectral.specSum f (X B t U) :=
-  Spectral.continuous_specSum_comp f (hf.mono (Moments_Icc_sub B t)) (continuous_X B t)
+    Continuous fun U => Rqc.specSum f (X B t U) :=
+  Rqc.continuous_specSum_comp f (hf.mono (Moments_Icc_sub B t)) (continuous_X B t)
     (X_mem_specIn B hB t)
 
 theorem integrable_of_continuous_path {t : ℕ} {g : (Fin t → HaarTwirl.UG d) → ℝ}
     (hg : Continuous g) : Integrable g (P t) :=
-  gs_integrable_of_continuous _ hg
+  Rqc.integrable_of_continuous _ hg
 
 theorem integrable_specSum_X (hB : IsUnit B.det) (t : ℕ) {f : ℝ → ℝ}
     (hf : ContinuousOn f (Set.Ioi 0)) :
-    Integrable (fun U => Spectral.specSum f (X B t U)) (P t) :=
+    Integrable (fun U => Rqc.specSum f (X B t U)) (P t) :=
   integrable_of_continuous_path (continuous_specSum_X B hB t hf)
 
 theorem Moments_cont_rpow (n : ℝ) : ContinuousOn (fun x : ℝ => x ^ n) (Set.Ioi 0) :=
@@ -96,15 +101,15 @@ theorem Moments_cont_rpow_log (n : ℝ) :
 /-! ## The spectral statistics -/
 
 /-- `Z = tr X_t / d` -/
-def Z (t : ℕ) (U : Fin t → HaarTwirl.UG d) : ℝ := Spectral.specSum id (X B t U) / d
+def Z (t : ℕ) (U : Fin t → HaarTwirl.UG d) : ℝ := Rqc.specSum id (X B t U) / d
 
 /-- `m̂₂ = tr X_t² / d` -/
 def m2 (t : ℕ) (U : Fin t → HaarTwirl.UG d) : ℝ :=
-  Spectral.specSum (fun x => x ^ 2) (X B t U) / d
+  Rqc.specSum (fun x => x ^ 2) (X B t U) / d
 
 /-- `D̂ = tr (X_t log X_t) / d` -/
 def Dhat (t : ℕ) (U : Fin t → HaarTwirl.UG d) : ℝ :=
-  Spectral.specSum (fun x => x * Real.log x) (X B t U) / d
+  Rqc.specSum (fun x => x * Real.log x) (X B t U) / d
 
 theorem continuous_Z (hB : IsUnit B.det) (t : ℕ) : Continuous (Z B t) :=
   (continuous_specSum_X B hB t continuousOn_id).div_const _
@@ -134,7 +139,7 @@ theorem integrable_Dhat (hB : IsUnit B.det) (t : ℕ) : Integrable (Dhat B t) (P
   integrable_of_continuous_path (continuous_Dhat B hB t)
 
 theorem integrable_specSum_rpow (hB : IsUnit B.det) (t : ℕ) (n : ℝ) :
-    Integrable (fun U => Spectral.specSum (fun x => x ^ n) (X B t U)) (P t) :=
+    Integrable (fun U => Rqc.specSum (fun x => x ^ n) (X B t U)) (P t) :=
   integrable_specSum_X B hB t (Moments_cont_rpow n)
 
 /-! ## `E ψ_α(X_t) = ψ_α(A)^t` -/
@@ -163,9 +168,9 @@ theorem E_sum_psi (hB : IsUnit B.det) (t : ℕ) {ι : Type*} (s : Finset ι) (c 
 
 /-- **`cor:moments`(i)**: `E tr X_tⁿ = Σₘ cₘ(n) ψ_{δ+neₘ}(A)^t` for every real `n`. -/
 theorem E_trace_rpow (H : Spectral.HarishChandra d) (hB : IsUnit B.det) (t : ℕ) (n : ℝ) :
-    ∫ U, Spectral.specSum (fun x => x ^ n) (X B t U) ∂P t
+    ∫ U, Rqc.specSum (fun x => x ^ n) (X B t U) ∂P t
       = ∑ m, Spherical.cm d m n * Spectral.psi (shift (staircase d) n m) (Bᴴ * B) ^ t := by
-  have h : (fun U => Spectral.specSum (fun x => x ^ n) (X B t U))
+  have h : (fun U => Rqc.specSum (fun x => x ^ n) (X B t U))
       = fun U => ∑ m, Spherical.cm d m n * Spectral.psi (shift (staircase d) n m) (X B t U) :=
     funext fun U => Spectral.master H (X_posDef B hB t U) n
   rw [h, E_sum_psi B hB t]
@@ -175,7 +180,7 @@ theorem E_trace_rpow (H : Spectral.HarishChandra d) (hB : IsUnit B.det) (t : ℕ
 /-- `Z = ψ_{δ+e₁}(X_t)` -/
 theorem Z_eq_psi (hd : 0 < d) (hB : IsUnit B.det) (t : ℕ) (U : Fin t → HaarTwirl.UG d) :
     Z B t U = Spectral.psi (CChannel.emLabel d 1 1) (X B t U) := by
-  rw [Spectral.psi_emLabel_one hd, Z, Spectral.specSum_id (X_posDef B hB t U).1]
+  rw [Spectral.psi_emLabel_one hd, Z, Rqc.specSum_id (X_posDef B hB t U).1]
 
 /-- **`E Z = 1`** (`cor:moments`(ii)) -/
 theorem EZ (hd : 0 < d) (hB : IsUnit B.det) (htr : (Bᴴ * B).trace.re = d) (t : ℕ) :
@@ -206,7 +211,7 @@ theorem Z_sq_eq (H : Spectral.HarishChandra (k + 2)) (hB : IsUnit B.det) (t : �
           (X B t U) := by
   have hX := X_posDef B hB t U
   have h := Spectral.trace_sq_eq_psi H hX
-  rw [Z, Spectral.specSum_id hX.1, Moments_cast2, div_pow, h]
+  rw [Z, Rqc.specSum_id hX.1, Moments_cast2, div_pow, h]
   simp only [Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one]
   have : (k : ℝ) + 2 ≠ 0 := by positivity
   field_simp
@@ -244,7 +249,7 @@ theorem zeta2_eq (H : Spectral.HarishChandra (k + 2)) (hB : IsUnit B.det) :
   have hA := gs_posDef_of_isUnit hB
   have h1 := Spectral.trace_sq_eq_psi H hA
   have h2 := Spectral.specSum_sq_eq_psi H hA
-  rw [Spectral.specSum_pow hA.1] at h2
+  rw [Rqc.specSum_pow hA.1] at h2
   rw [h1, h2]
   have : ((k : ℝ) + 2) * ((k : ℝ) + 3) ≠ 0 := by positivity
   field_simp
@@ -257,7 +262,7 @@ theorem zeta11_eq (H : Spectral.HarishChandra (k + 2)) (hB : IsUnit B.det) :
   have hA := gs_posDef_of_isUnit hB
   have h1 := Spectral.trace_sq_eq_psi H hA
   have h2 := Spectral.specSum_sq_eq_psi H hA
-  rw [Spectral.specSum_pow hA.1] at h2
+  rw [Rqc.specSum_pow hA.1] at h2
   rw [h1, h2]
   have : ((k : ℝ) + 2) * ((k : ℝ) + 1) ≠ 0 := by positivity
   field_simp
@@ -352,7 +357,7 @@ theorem hasDerivAt_psi_shift {X : Matrix (Fin d) (Fin d) ℂ} (hX : X.PosDef) (m
   have hmain := hasDerivAt_integral_of_dominated_loc_of_deriv_le (μ := HaarTwirl.haarU)
     (F := fun n V => p V ^ n) (x₀ := 1) (bound := fun _ => 2 + R ^ (2 : ℝ) * R) hs
     (Eventually.of_forall fun n => (hFc n).aestronglyMeasurable)
-    (gs_integrable_of_continuous _ (hFc 1))
+    (Rqc.integrable_of_continuous _ (hFc 1))
     (F' := fun n V => p V ^ n * Real.log (p V)) (hF'c 1).aestronglyMeasurable
     (Eventually.of_forall fun V x hx => by
       rw [Real.norm_eq_abs]
@@ -384,24 +389,24 @@ theorem hasDerivAt_psi_first (hd : 0 < d) {X : Matrix (Fin d) (Fin d) ℂ} (hX :
 /-- **`∂_n E tr X_tⁿ |_{n=1} = E tr X_t log X_t`** (dominated differentiation; the spectrum of `X_t`
 lies surely in `(0, winHi]`). -/
 theorem hasDerivAt_E_trace_rpow (hB : IsUnit B.det) (t : ℕ) :
-    HasDerivAt (fun n : ℝ => ∫ U, Spectral.specSum (fun x => x ^ n) (X B t U) ∂P t)
-      (∫ U, Spectral.specSum (fun x => x * Real.log x) (X B t U) ∂P t) 1 := by
+    HasDerivAt (fun n : ℝ => ∫ U, Rqc.specSum (fun x => x ^ n) (X B t U) ∂P t)
+      (∫ U, Rqc.specSum (fun x => x * Real.log x) (X B t U) ∂P t) 1 := by
   set R := winHi B t
   set s : Set ℝ := Set.Ioo (1/2 : ℝ) (3/2) with hs_def
   have hs : s ∈ 𝓝 (1 : ℝ) := Ioo_mem_nhds (by norm_num) (by norm_num)
   have hW := X_mem_specIn B hB t
   have hsum : ∀ (U : Fin t → HaarTwirl.UG d) (f : ℝ → ℝ),
-      Spectral.specSum f (X B t U) = ∑ i, f ((hW U).1.eigenvalues i) :=
-    fun U f => Spectral.specSum_of_isHermitian (hW U).1
+      Rqc.specSum f (X B t U) = ∑ i, f ((hW U).1.eigenvalues i) :=
+    fun U f => Rqc.specSum_of_isHermitian (hW U).1
   have hpos : ∀ U i, 0 < (hW U).1.eigenvalues i := fun U i =>
     (X_posDef B hB t U).eigenvalues_pos i
-  have hle : ∀ U i, (hW U).1.eigenvalues i ≤ R := fun U i => (Spectral.eigenvalues_mem (hW U) i).2
+  have hle : ∀ U i, (hW U).1.eigenvalues i ≤ R := fun U i => (Rqc.eigenvalues_mem (hW U) i).2
   have hmain := hasDerivAt_integral_of_dominated_loc_of_deriv_le (μ := P t)
-    (F := fun n U => Spectral.specSum (fun x => x ^ n) (X B t U)) (x₀ := 1)
+    (F := fun n U => Rqc.specSum (fun x => x ^ n) (X B t U)) (x₀ := 1)
     (bound := fun _ => ∑ _i : Fin d, (2 + R ^ (2 : ℝ) * R)) hs
     (Eventually.of_forall fun n => (continuous_specSum_X B hB t (Moments_cont_rpow n)).aestronglyMeasurable)
     (integrable_specSum_rpow B hB t 1)
-    (F' := fun n U => Spectral.specSum (fun x => x ^ n * Real.log x) (X B t U))
+    (F' := fun n U => Rqc.specSum (fun x => x ^ n * Real.log x) (X B t U))
     (continuous_specSum_X B hB t (Moments_cont_rpow_log 1)).aestronglyMeasurable
     (Eventually.of_forall fun U x hx => by
       rw [Real.norm_eq_abs, hsum]
@@ -418,16 +423,16 @@ theorem hasDerivAt_E_trace_rpow (hB : IsUnit B.det) (t : ℕ) :
 /-! ## `cor:ED`: `E D̂` exactly (`d = k + 1`) -/
 
 theorem Moments_H_succ (n : ℕ) :
-    EulerMaclaurin.H (n + 1) = EulerMaclaurin.H n + 1 / ((n : ℝ) + 1) := by
-  unfold EulerMaclaurin.H
+    Rqc.EulerMaclaurin.H (n + 1) = Rqc.EulerMaclaurin.H n + 1 / ((n : ℝ) + 1) := by
+  unfold Rqc.EulerMaclaurin.H
   rw [Finset.sum_Icc_succ_top (by omega)]
   push_cast; ring
 
 /-- `Σ_{j<k} 1/(j+2) = H_{k+1} − 1` -/
 theorem Moments_harm (k : ℕ) :
-    ∑ j : Fin k, 1 / ((j : ℝ) + 2) = EulerMaclaurin.H (k + 1) - 1 := by
+    ∑ j : Fin k, 1 / ((j : ℝ) + 2) = Rqc.EulerMaclaurin.H (k + 1) - 1 := by
   induction k with
-  | zero => simp [EulerMaclaurin.H]
+  | zero => simp [Rqc.EulerMaclaurin.H]
   | succ n ih =>
     rw [Fin.sum_univ_castSucc, Moments_H_succ (n + 1)]
     simp only [Fin.val_castSucc, Fin.val_last]
@@ -450,7 +455,7 @@ theorem E_Dhat (H : Spectral.HarishChandra (k + 1)) (hB : IsUnit B.det)
     (htr : (Bᴴ * B).trace.re = (k + 1 : ℕ)) (t : ℕ) {g₁ : ℝ}
     (hg : HasDerivAt (fun n => Spectral.psi (shift (staircase (k + 1)) n 0) (Bᴴ * B)) g₁ 1) :
     ∫ U, Dhat B t U ∂P t
-      = EulerMaclaurin.H (k + 1) - 1 + t * g₁
+      = Rqc.EulerMaclaurin.H (k + 1) - 1 + t * g₁
         - 1 / ((k : ℝ) + 1) * ∑ i : Fin k, (((k : ℝ) - i) / ((i : ℝ) + 1))
             * Spectral.psi (shift (staircase (k + 1)) 1 i.succ) (Bᴴ * B) ^ t := by
   have hA := gs_posDef_of_isUnit hB
@@ -490,14 +495,14 @@ theorem E_Dhat (H : Spectral.HarishChandra (k + 1)) (hB : IsUnit B.det)
     exact hterm0.add (HasDerivAt.fun_sum fun i _ => htermS i)
   -- the left side
   have hLHS := hasDerivAt_E_trace_rpow B hB t
-  have hfun : (fun n : ℝ => ∫ U, Spectral.specSum (fun x => x ^ n) (X B t U) ∂P t)
+  have hfun : (fun n : ℝ => ∫ U, Rqc.specSum (fun x => x ^ n) (X B t U) ∂P t)
       = fun n => ∑ m, Spherical.cm (k + 1) m n * ψ m n ^ t :=
     funext fun n => E_trace_rpow B H hB t n
   rw [hfun] at hLHS
   have hE := hLHS.unique hRHS
   -- assemble
   have hD : ∫ U, Dhat B t U ∂P t
-      = (∫ U, Spectral.specSum (fun x => x * Real.log x) (X B t U) ∂P t) / ((k : ℝ) + 1) := by
+      = (∫ U, Rqc.specSum (fun x => x * Real.log x) (X B t U) ∂P t) / ((k : ℝ) + 1) := by
     unfold Dhat
     rw [integral_div]
     push_cast; ring_nf
@@ -515,8 +520,8 @@ end ED
 
 /-- **`Σᵢ log λᵢ(X_t) = t log det A`** surely. -/
 theorem log_det_X (hB : IsUnit B.det) (t : ℕ) (U : Fin t → HaarTwirl.UG d) :
-    Spectral.specSum Real.log (X B t U) = t * Real.log (Bᴴ * B).det.re := by
-  rw [Spectral.specSum_log (X_posDef B hB t U), det_X]
+    Rqc.specSum Real.log (X B t U) = t * Real.log (Bᴴ * B).det.re := by
+  rw [Rqc.specSum_log (X_posDef B hB t U), det_X]
   obtain ⟨-, him⟩ := Complex.pos_iff.1 (gs_posDef_of_isUnit hB).det_pos
   have e : (Bᴴ * B).det = (((Bᴴ * B).det.re : ℝ) : ℂ) := Complex.ext (by rw [Complex.ofReal_re])
     (by rw [Complex.ofReal_im]; exact him.symm)

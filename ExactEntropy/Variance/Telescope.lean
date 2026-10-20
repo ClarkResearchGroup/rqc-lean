@@ -1,4 +1,5 @@
 import ExactEntropy.Rate.ZStep
+import RqcLean.Probability.Integrable
 
 /-!
 # Variance telescoping (law of total variance) over the walk
@@ -102,27 +103,14 @@ theorem tower {f : Matrix (Fin d) (Fin d) ℂ → ℝ} (hf : Continuous f) (s j 
 
 theorem integrable_comp {t : ℕ} {g : Matrix (Fin d) (Fin d) ℂ → ℝ} (hg : Continuous g) :
     Integrable (fun V => g (Walk.X B t V)) (Walk.P t) :=
-  Walk.gs_integrable_of_continuous _ (hg.comp (Walk.continuous_X B t))
-
-/-- `E g² − (E g)² = E (g − E g)²` on a probability space -/
-theorem sq_integral_sub {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasure μ]
-    {g : Ω → ℝ} (h1 : Integrable g μ) (h2 : Integrable (fun x => g x ^ 2) μ) :
-    ∫ x, (g x - ∫ y, g y ∂μ) ^ 2 ∂μ = ∫ x, g x ^ 2 ∂μ - (∫ x, g x ∂μ) ^ 2 := by
-  set m := ∫ y, g y ∂μ
-  have : ∀ x, (g x - m) ^ 2 = g x ^ 2 - (2 * m) * g x + m ^ 2 := fun x => by ring
-  simp_rw [this]
-  have h3 : Integrable (fun x => g x ^ 2 - (2 * m) * g x) μ := h2.sub (h1.const_mul _)
-  rw [integral_add h3 (integrable_const _), integral_sub h2 (h1.const_mul _),
-    integral_const_mul, integral_const]
-  simp only [probReal_univ, one_smul]
-  ring
+  Rqc.integrable_of_continuous _ (hg.comp (Walk.continuous_X B t))
 
 /-- `pvar` is the variance `∫ (h − ∫h)²` -/
 theorem pvar_eq {t : ℕ} {h : (Fin t → UG d) → ℝ} (hh : Continuous h) :
     pvar t h = ∫ V, (h V - ∫ W, h W ∂Walk.P t) ^ 2 ∂Walk.P t := by
   unfold pvar
-  rw [sq_integral_sub _ (Walk.gs_integrable_of_continuous _ hh)
-    (Walk.gs_integrable_of_continuous _ (hh.pow 2))]
+  rw [Rqc.sq_integral_sub _ (Rqc.integrable_of_continuous _ hh)
+    (Rqc.integrable_of_continuous _ (hh.pow 2))]
 
 theorem cvar_nonneg {f : Matrix (Fin d) (Fin d) ℂ → ℝ} (hf : Continuous f)
     (Y : Matrix (Fin d) (Fin d) ℂ) : 0 ≤ cvar B f Y := by
@@ -131,8 +119,8 @@ theorem cvar_nonneg {f : Matrix (Fin d) (Fin d) ℂ → ℝ} (hf : Continuous f)
       (continuous_id.prodMk (continuous_const (y := Y))))
     exact h1
   unfold cvar P1
-  rw [← sq_integral_sub _ (Walk.gs_integrable_of_continuous _ hc)
-    (Walk.gs_integrable_of_continuous _ (hc.pow 2))]
+  rw [← Rqc.sq_integral_sub _ (Rqc.integrable_of_continuous _ hc)
+    (Rqc.integrable_of_continuous _ (hc.pow 2))]
   exact integral_nonneg fun _ => sq_nonneg _
 
 theorem pvar_nonneg {t : ℕ} {h : (Fin t → UG d) → ℝ} (hh : Continuous h) : 0 ≤ pvar t h := by

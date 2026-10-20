@@ -6,17 +6,80 @@ import Mathlib.Algebra.BigOperators.Field
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.Ring
 
 /-!
-# Determinant floor (Lemma z0)
+# Taylor-type bounds for the logarithm
 
-Pointwise bound `log(1+x) ≥ x − x²/2 − |x|³/(3(1−|x|))` for `|x| < 1`, with the paper's
-constant `3`, proved by a monotonicity argument, then summed over eigenvalue deviations.
+Pointwise and summed bounds for `log(1+x)` used by the determinant floor and the fluctuation
+estimates.
+
+* `Rqc.abs_r_le_sq`: `|log(1+u) − u| ≤ u²` for `u ≥ −1/2` (with the halves `abs_r_le_sq_of_nonneg`,
+  `abs_r_le_sq_of_nonpos`);
+* `Rqc.DetFloor.log_one_add_ge`: `log(1+x) ≥ x − x²/2 − |x|³/(3(1−|x|))` for `|x| < 1`;
+  `Rqc.DetFloor.neg_log_det_le`: the summed form `−Σ log(1+cᵢ) ≤ …` (determinant floor);
+* `Rqc.LogRatioBound.logratio_bound`: `|Σ yᵢ log yᵢ| ≤ (dΛ₀ + (d−1) log(d/2)) Σ yᵢ` on the small-trace
+  event.
 -/
+
+section AbsRLeSq
+
+open Real
+
+namespace Rqc
+
+/-- `|log(1+u) − u| ≤ u²` for `u ≥ 0`. -/
+theorem abs_r_le_sq_of_nonneg (u : ℝ) (hu : 0 ≤ u) : |log (1 + u) - u| ≤ u ^ 2 := by
+  have h1 : log (1 + u) ≤ u := by
+    have := log_le_sub_one_of_pos (x := 1 + u) (by linarith)
+    linarith
+  have h2 : u - u ^ 2 ≤ log (1 + u) := by
+    have h := one_sub_inv_le_log_of_pos (x := 1 + u) (by linarith)
+    -- 1 - 1/(1+u) = u/(1+u) ≥ u - u²
+    have hpos : 0 < 1 + u := by linarith
+    have : u - u ^ 2 ≤ 1 - (1 + u)⁻¹ := by
+      rw [inv_eq_one_div, show (1:ℝ) - 1 / (1 + u) = u / (1 + u) by field_simp; ring, le_div_iff₀ hpos]
+      nlinarith
+    linarith
+  rw [abs_le]; constructor <;> nlinarith
+
+/-- `|log(1+u) − u| ≤ u²` for `−1/2 ≤ u ≤ 0`, from the five-term Taylor estimate. -/
+theorem abs_r_le_sq_of_nonpos (u : ℝ) (hu : -1/2 ≤ u) (hu0 : u ≤ 0) : |log (1 + u) - u| ≤ u ^ 2 := by
+  -- Mathlib: |Σ_{i<n} x^{i+1}/(i+1) + log(1-x)| ≤ |x|^{n+1}/(1-|x|) for |x| < 1; take x = -u, n = 4
+  have hx : |(-u)| < 1 := abs_lt.mpr ⟨by linarith, by linarith⟩
+  have h := abs_log_sub_add_sum_range_le hx 4
+  have hx' : |(-u)| = -u := abs_of_nonneg (by linarith)
+  rw [hx'] at h
+  simp only [Finset.sum_range_succ, Finset.sum_range_zero] at h
+  norm_num at h
+  -- h : |(-u + u^2/2 - u^3/3 + u^4/4 - u^5/5) + log (1 + u)| ≤ (-u)^5/(1 + u)   (up to normalisation)
+  have hpos : 0 < 1 + u := by linarith
+  have htail : (-u) ^ 5 / (1 + u) ≤ 2 * (-u) ^ 5 := by
+    rw [div_le_iff₀ hpos]
+    have : 0 ≤ (-u) ^ 5 := pow_nonneg (by linarith) 5
+    nlinarith
+  have hu2 : 0 ≤ u ^ 2 := by positivity
+  have hcube : -u ^ 3 ≤ u ^ 2 / 2 := by nlinarith
+  have hfour : u ^ 4 ≤ u ^ 2 / 4 := by nlinarith
+  have hfive : -u ^ 5 ≤ u ^ 2 / 8 := by nlinarith [sq_nonneg u, sq_nonneg (u ^ 2)]
+  rw [abs_le] at h ⊢
+  constructor <;> nlinarith [h.1, h.2]
+
+/-- Combined: `|log(1+u) − u| ≤ u²` for `u ≥ −1/2`. -/
+theorem abs_r_le_sq (u : ℝ) (hu : -1/2 ≤ u) : |log (1 + u) - u| ≤ u ^ 2 := by
+  rcases le_or_gt 0 u with h | h
+  · exact abs_r_le_sq_of_nonneg u h
+  · exact abs_r_le_sq_of_nonpos u hu h.le
+
+end Rqc
+
+end AbsRLeSq
+
+section DetFloorPart
 
 open Real Finset BigOperators Set
 
-namespace DetFloor
+namespace Rqc.DetFloor
 
 /-- Auxiliary function `F s x = log(1+x) − x + x²/2 + s·x³/(3(1 − s x))`.
 `s = 1` is used on `[0,1)`, `s = -1` on `(-1,0]`. -/
@@ -98,11 +161,11 @@ lemma F_neg_one_nonneg (x : ℝ) (hx0 : x ≤ 0) (hx1 : -1 < x) : 0 ≤ F (-1) x
   have := hanti ⟨hx1, hx0⟩ (right_mem_Ioc.2 (by norm_num)) hx0
   rwa [F_zero] at this
 
-end DetFloor
+end Rqc.DetFloor
 
-open DetFloor
+open Rqc.DetFloor
 
-namespace DetFloor
+namespace Rqc.DetFloor
 
 /-- pointwise: `log(1+x) ≥ x − x²/2 − |x|³/(3(1−|x|))` for `|x| < 1` -/
 theorem log_one_add_ge (x : ℝ) (hx : |x| < 1) :
@@ -178,8 +241,62 @@ theorem det_floor {d : ℕ} (hd : 0 < d) (c : Fin d → ℝ) (ε : ℝ) (hε : �
     _ ≤ (t : ℝ) / d * ((∑ i, c i ^ 2) / 2 + ε * (∑ i, c i ^ 2) / (3 * (1 - ε))) :=
         mul_le_mul_of_nonneg_left h htd
 
-end DetFloor
+end Rqc.DetFloor
 
-#print axioms DetFloor.log_one_add_ge
-#print axioms DetFloor.neg_log_det_le
-#print axioms DetFloor.det_floor
+end DetFloorPart
+
+section LogRatioBoundPart
+
+open Real Finset BigOperators
+
+namespace Rqc.LogRatioBound
+
+/-- **Target.** `|Σ y_i log y_i| ≤ (d Λ₀ + (d−1) log(d/2)) · Σ y_i` when `Σ y_i < d/2` and
+`Σ log y_i ≥ −d Λ₀`. -/
+theorem logratio_bound {d : ℕ} (hd : 2 ≤ d) (y : Fin d → ℝ) (hy : ∀ i, 0 < y i)
+    (Λ0 : ℝ) (hΛ0 : 0 ≤ Λ0) (hdet : -((d : ℝ) * Λ0) ≤ ∑ i, log (y i)) (hZ : ∑ i, y i < d / 2) :
+    |∑ i, y i * log (y i)| ≤ ((d : ℝ) * Λ0 + ((d : ℝ) - 1) * log (d / 2)) * ∑ i, y i := by
+  set L : ℝ := (d : ℝ) * Λ0 + ((d : ℝ) - 1) * log (d / 2) with hL
+  have hd' : (2 : ℝ) ≤ d := by exact_mod_cast hd
+  have hlogd : 0 ≤ log ((d : ℝ) / 2) := log_nonneg (by linarith)
+  have hdΛ : 0 ≤ (d : ℝ) * Λ0 := by positivity
+  -- each eigenvalue is at most the whole sum
+  have hle : ∀ i, y i ≤ ∑ j, y j := fun i =>
+    single_le_sum (fun j _ => (hy j).le) (mem_univ i)
+  -- upper bound on each log
+  have hup : ∀ i, log (y i) < log ((d : ℝ) / 2) := fun i =>
+    log_lt_log (hy i) (lt_of_le_of_lt (hle i) hZ)
+  -- lower bound on each log from the determinant floor
+  have hlow : ∀ i, -L ≤ log (y i) := by
+    intro i
+    have hsplit : ∑ j, log (y j) = log (y i) + ∑ j ∈ univ.erase i, log (y j) :=
+      (add_sum_erase univ _ (mem_univ i)).symm
+    have hcard : ((#(univ.erase i) : ℕ) : ℝ) = (d : ℝ) - 1 := by
+      rw [card_erase_of_mem (mem_univ i), card_fin, Nat.cast_sub (by omega)]
+      simp
+    have hrest : ∑ j ∈ univ.erase i, log (y j) ≤ ((d : ℝ) - 1) * log ((d : ℝ) / 2) := by
+      calc ∑ j ∈ univ.erase i, log (y j)
+          ≤ ∑ j ∈ univ.erase i, log ((d : ℝ) / 2) := sum_le_sum (fun j _ => (hup j).le)
+        _ = (#(univ.erase i) : ℕ) • log ((d : ℝ) / 2) := by rw [sum_const]
+        _ = ((d : ℝ) - 1) * log ((d : ℝ) / 2) := by rw [nsmul_eq_mul, hcard]
+    linarith
+  -- `|log y_i| ≤ L`
+  have habs : ∀ i, |log (y i)| ≤ L := by
+    intro i
+    rw [abs_le]
+    refine ⟨hlow i, ?_⟩
+    have h1 := hup i
+    have h2 : 0 ≤ ((d : ℝ) - 2) * log ((d : ℝ) / 2) :=
+      mul_nonneg (by linarith) hlogd
+    linarith
+  calc |∑ i, y i * log (y i)|
+      ≤ ∑ i, |y i * log (y i)| := abs_sum_le_sum_abs _ _
+    _ = ∑ i, y i * |log (y i)| := by
+        refine sum_congr rfl fun i _ => ?_
+        rw [abs_mul, abs_of_pos (hy i)]
+    _ ≤ ∑ i, y i * L := sum_le_sum fun i _ => mul_le_mul_of_nonneg_left (habs i) (hy i).le
+    _ = L * ∑ i, y i := by rw [← sum_mul, mul_comm]
+
+end Rqc.LogRatioBound
+
+end LogRatioBoundPart

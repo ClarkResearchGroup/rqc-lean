@@ -1,5 +1,5 @@
 import ExactEntropy.CChannel.Basic
-import ExactEntropy.DetFloor
+import RqcLean.Analysis.LogTaylor
 import ExactEntropy.VarZBound
 import ExactEntropy.FluctSimple
 import Mathlib.Analysis.MeanInequalities
@@ -46,7 +46,7 @@ theorem Λ0_le {d : ℕ} (hd2 : 2 ≤ d) (c : Fin d → ℝ) (hc0 : ∑ i, c i =
       ≤ 0.511 * ((d:ℝ) * (∑ i, c i ^ 2) / ((d:ℝ)^2 - 1) * (t:ℝ)) := by
   have hεlt1 : ε c < 1 := lt_of_le_of_lt hεle (by norm_num)
   have hcabs : ∀ i, |c i| ≤ ε c := fun i => abs_le_eps c i
-  have hbound := DetFloor.neg_log_det_le c (ε c) hεlt1 hcabs hc0
+  have hbound := Rqc.DetFloor.neg_log_det_le c (ε c) hεlt1 hcabs hc0
   have hε0nn : 0 ≤ ε c := norm_nonneg _
   have hp2nn : 0 ≤ ∑ i, c i ^ 2 := Finset.sum_nonneg fun _ _ => sq_nonneg _
   have h1meps : 0 < 1 - ε c := by linarith

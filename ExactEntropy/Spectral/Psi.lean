@@ -1,6 +1,7 @@
 import ExactEntropy.Walk.GramSchmidt
-import ExactEntropy.Spectral.Continuity
+import RqcLean.Matrix.SpecSum
 import ExactEntropy.CChannel.CharFormula22
+import RqcLean.Probability.Integrable
 
 /-!
 # The spherical function as a pivot transform (blueprint §1, dictionary layer)
@@ -26,6 +27,7 @@ positive `y` by continuity (`psi` is continuous, simple spectra are dense: `dens
 all `X ≻ 0` by the spectral theorem and unitary invariance (`exists_diag`).
 -/
 
+open Rqc
 open MeasureTheory Matrix Filter Topology
 open scoped ComplexOrder
 open Spherical (staircase shift vand alternant powerSum)
@@ -180,7 +182,7 @@ theorem psi_pos (α : Fin d → ℝ) {X : Matrix (Fin d) (Fin d) ℂ} (hX : X.Po
     Finset.prod_pos fun i _ => Real.rpow_pos_of_pos
       (div_pos (psiGood_of_posDef hX V i).1 (psiGood_of_posDef hX V i).2) _
   rw [integral_pos_iff_support_of_nonneg (fun V => (hpos V).le)
-    (Walk.gs_integrable_of_continuous _ hc)]
+    (Rqc.integrable_of_continuous _ hc)]
   have : Function.support (fun V => psiInt (fun i => α i - staircase d i) (X, V)) = Set.univ :=
     Set.eq_univ_of_forall fun V => (hpos V).ne'
   rw [this, measure_univ]

@@ -1,6 +1,8 @@
 import ExactEntropy.NoisyA.Pathwise
 import ExactEntropy.NoisyA.Normalise
 import ExactEntropy.NoisyA.Rates
+import RqcLean.Analysis.Moments
+import RqcLean.Matrix.Basic
 
 /-!
 # NoisyA/Fluct: Lemma 6 of `moment_theorem.tex` (one-step fluctuations)
@@ -229,9 +231,6 @@ theorem trace_sig (ρ : Mat d) (U : UG d) : (sig ρ U).trace = ρ.trace := by
   rw [Matrix.trace_mul_comm (star (U : Matrix (Fin d) (Fin d) ℂ) * ρ), ← Matrix.mul_assoc, hUU,
     Matrix.one_mul]
 
-theorem trace_eq_ofReal {P : Mat d} (hP : P.IsHermitian) : P.trace = ((P.trace.re : ℝ) : ℂ) := by
-  simpa using trace_mul_eq_ofReal hP Matrix.isHermitian_one
-
 /-- `Y_U = B σ_U B + 𝒩(σ_U)`, one effect-chain step from `ρ` -/
 def Yf (B : Mat d) (K : ι → Mat d) (ρ : Mat d) (U : UG d) : Mat d :=
   B * sig ρ U * B + noiseMap K (sig ρ U)
@@ -359,10 +358,10 @@ theorem integral_xi_sq_gen (hd : 2 ≤ d) {P C : Mat d} (hP : P.IsHermitian) (hC
     rw [trace_xi hP hC U, ← Complex.ofReal_mul, Complex.ofReal_re, sq]
   simp_rw [hpt]
   rw [h2]
-  obtain ⟨p, hp⟩ : ∃ p : ℝ, P.trace = (p : ℂ) := ⟨_, trace_eq_ofReal hP⟩
-  obtain ⟨c, hc'⟩ : ∃ c : ℝ, C.trace = (c : ℂ) := ⟨_, trace_eq_ofReal hC⟩
-  obtain ⟨q, hq⟩ : ∃ q : ℝ, (P * P).trace = (q : ℂ) := ⟨_, trace_mul_eq_ofReal hP hP⟩
-  obtain ⟨s, hs⟩ : ∃ s : ℝ, (C * C).trace = (s : ℂ) := ⟨_, trace_mul_eq_ofReal hC hC⟩
+  obtain ⟨p, hp⟩ : ∃ p : ℝ, P.trace = (p : ℂ) := ⟨_, Rqc.trace_eq_ofReal hP⟩
+  obtain ⟨c, hc'⟩ : ∃ c : ℝ, C.trace = (c : ℂ) := ⟨_, Rqc.trace_eq_ofReal hC⟩
+  obtain ⟨q, hq⟩ : ∃ q : ℝ, (P * P).trace = (q : ℂ) := ⟨_, Rqc.trace_mul_eq_ofReal hP hP⟩
+  obtain ⟨s, hs⟩ : ∃ s : ℝ, (C * C).trace = (s : ℂ) := ⟨_, Rqc.trace_mul_eq_ofReal hC hC⟩
   rw [hp, hc', hq, hs]
   simp only [Complex.ofReal_re]
   rw [← Complex.ofReal_re ((((d : ℝ) * p ^ 2 - q) * c ^ 2 + ((d : ℝ) * q - p ^ 2) * s)
@@ -395,7 +394,7 @@ theorem integral_xi_sq_le_gen (hd : 2 ≤ d) {P C : Mat d} (hP : P.IsHermitian) 
 theorem mt_mul_le' {ρ : Mat d} (hρ : ρ.PosSemidef) (htr : ρ.trace = 1) (hd : 0 < d) {a b : ℕ}
     (ha : 1 ≤ a) (hb : 1 ≤ b) : mt a ρ * mt b ρ ≤ mt (a + b - 1) ρ := by
   rw [mt_eq_lc hρ.1 htr hd ha, mt_eq_lc hρ.1 htr hd hb, mt_eq_lc hρ.1 htr hd (by omega)]
-  exact LogConvex.mt_mul_le hd (lc_nonneg hρ) (lc_sum hρ htr) ha hb
+  exact Rqc.LogConvex.mt_mul_le hd (lc_nonneg hρ) (lc_sum hρ htr) ha hb
 
 theorem mt_sq_le {ρ : Mat d} (hρ : ρ.PosSemidef) (htr : ρ.trace = 1) (hd : 0 < d) {n : ℕ}
     (hn : 1 ≤ n) : mt n ρ ^ 2 ≤ mt (2 * n) ρ := by
@@ -430,7 +429,7 @@ theorem mt_smul {c : ℝ} (hc : 0 < c) (k : ℕ) (X : Mat d) : mt k (c • X) = 
 theorem normalise_facts {X : Mat d} (hX : X.PosSemidef) (hT : 0 < X.trace.re) :
     ((X.trace.re)⁻¹ • X).PosSemidef ∧ ((X.trace.re)⁻¹ • X).trace = 1 := by
   refine ⟨hX.smul (inv_nonneg.2 hT.le), ?_⟩
-  have hXr : X.trace = ((X.trace.re : ℝ) : ℂ) := trace_eq_ofReal hX.1
+  have hXr : X.trace = ((X.trace.re : ℝ) : ℂ) := Rqc.trace_eq_ofReal hX.1
   set r := X.trace.re with hr
   rw [Matrix.trace_smul, hXr, Complex.real_smul, ← Complex.ofReal_mul, inv_mul_cancel₀ hT.ne',
     Complex.ofReal_one]
@@ -527,7 +526,7 @@ theorem core_sq (n : ℕ) (hn : 1 ≤ n) : ∃ C : ℝ, 0 ≤ C ∧
     (Rates.Lfw_psd (kraus B K)).1.sub Matrix.isHermitian_one
   have hCst : (Lfw (kraus B K) - 1).trace = 0 := by
     have h1 : (Lfw (kraus B K)).trace = (d : ℂ) := by
-      rw [← Rates.trace_Lst_eq_Lfw, trace_eq_ofReal (Rates.Lst_psd _).1, h.norm]
+      rw [← Rates.trace_Lst_eq_Lfw, Rqc.trace_eq_ofReal (Rates.Lst_psd _).1, h.norm]
       simp
     rw [Matrix.trace_sub, h1, Matrix.trace_one, Fintype.card_fin, sub_self]
   have P := fun U => hpt B K h hd hεη ρ hρ htr U

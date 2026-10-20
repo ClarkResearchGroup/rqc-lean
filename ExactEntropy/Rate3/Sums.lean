@@ -6,6 +6,8 @@ import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
+import RqcLean.Analysis.Sums
+import RqcLean.Analysis.EulerMaclaurin
 
 /-!
 # Rate note 3, §3: the elementary sums (l. 163–173) and the `q`-part identity of §4 (l. 185–186)
@@ -16,7 +18,7 @@ For `0 < ξ ≤ 1/8`, `0 < λ ≤ 1`, `N ∈ ℕ`:
 `(0, 1/8]`: derivative `ξ(2log(1/(1−e^{−b})) − b/(e^b−1)) > 0`, `b = λξ ≤ 1/8`; `Σ_j yʲ/j = −log(1−y)`).
 Weights: `W_m ≤ 1/(m−1)`, `W_m x_m ≤ ξ`, `W_m(m−1) ≤ 1`, `Σ_{m=3}^d W_m ≤ log d`.
 `Phi_q_identity`: `Σ_{m=2}^d W_m z_m x_m σ_m = (τ/d²)Σ_{j=1}^{d−1}(d−j)(dj−2)/(d²−4)e^{−τj/d}`.
-Templates: `Rate.cc_sum_mul_exp_le`, `MeanChannel.sum_exp_neg_le`, `Rate.cc_reindex`, `Rate.cc_sum_inv_sub_one`.
+Templates: `Rate.cc_sum_mul_exp_le`, `Rqc.sum_exp_neg_le`, `Rate.cc_reindex`, `Rate.cc_sum_inv_sub_one`.
 -/
 
 open Real Finset
@@ -41,12 +43,12 @@ private theorem rate3_shift_sum {p q b : ℕ} (hpq : p = q + 1) (hb : 1 ≤ b) (
   · intro m _; rfl
 
 /-- `H D ≤ 1 + log D` (telescoping `log(n+1) − log n ≥ 1/(n+1)` via `one_sub_inv_le_log_of_pos`). -/
-private theorem rate3_H_le (D : ℕ) : EulerMaclaurin.H D ≤ 1 + Real.log D := by
+private theorem rate3_H_le (D : ℕ) : Rqc.EulerMaclaurin.H D ≤ 1 + Real.log D := by
   induction D with
-  | zero => simp [EulerMaclaurin.H]
+  | zero => simp [Rqc.EulerMaclaurin.H]
   | succ n ih =>
     rcases Nat.eq_zero_or_pos n with hn0 | hnpos
-    · subst hn0; norm_num [EulerMaclaurin.H, Finset.sum_Icc_succ_top]
+    · subst hn0; norm_num [Rqc.EulerMaclaurin.H, Finset.sum_Icc_succ_top]
     · have hn1 : (1:ℝ) ≤ (n:ℝ) := by exact_mod_cast hnpos
       have hnpos' : (0:ℝ) < (n:ℝ) := by linarith
       have hx : (0:ℝ) < ((n:ℝ) + 1) / n := by positivity
@@ -62,12 +64,12 @@ private theorem rate3_H_le (D : ℕ) : EulerMaclaurin.H D ≤ 1 + Real.log D := 
 
 /-- `H D = 1 + Σ_{j=2}^D 1/j` for `D ≥ 1`. -/
 private theorem rate3_H_split (D : ℕ) (hD : 1 ≤ D) :
-    EulerMaclaurin.H D = 1 + ∑ j ∈ Icc 2 D, (1:ℝ) / j := by
+    Rqc.EulerMaclaurin.H D = 1 + ∑ j ∈ Icc 2 D, (1:ℝ) / j := by
   induction D with
   | zero => omega
   | succ n ih =>
     rcases Nat.eq_zero_or_pos n with hn0 | hnpos
-    · subst hn0; norm_num [EulerMaclaurin.H]
+    · subst hn0; norm_num [Rqc.EulerMaclaurin.H]
     · rw [Rate.cc_H_succ n, ih hnpos, Finset.sum_Icc_succ_top (by omega : 2 ≤ n + 1)]
       push_cast
       ring
@@ -140,7 +142,7 @@ private theorem rate3_sum_j_pow_le (x : ℝ) (hx0 : 0 < x) (hx1 : x < 1) (N : �
 theorem sum_S1 {ξ l : ℝ} (hξ : 0 < ξ) (hξ8 : ξ ≤ 1 / 8) (hl : 0 < l) (hl1 : l ≤ 1) (N : ℕ) :
     ξ * ∑ j ∈ Icc 1 N, exp (-(l * ξ * j)) ≤ 1 / l := by
   have hb : 0 < l * ξ := mul_pos hl hξ
-  have h := MeanChannel.sum_exp_neg_le (l * ξ) hb N
+  have h := Rqc.sum_exp_neg_le (l * ξ) hb N
   calc ξ * ∑ j ∈ Icc 1 N, exp (-(l * ξ * (j:ℝ)))
       ≤ ξ * (1 / (l * ξ)) := mul_le_mul_of_nonneg_left h hξ.le
     _ = 1 / l := by field_simp

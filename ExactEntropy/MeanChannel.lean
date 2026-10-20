@@ -7,6 +7,8 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Ring
+import RqcLean.Analysis.ExpLog
+import RqcLean.Analysis.Sums
 
 /-!
 # Lemma mean (mean channel, multiplicative form): the analytic core
@@ -20,64 +22,9 @@ The proof follows the paper: `|e^{−u} − 1| ≤ |u| e^{|u|}`, the termwise bo
 -/
 
 open Real Finset BigOperators
+open Rqc
 
 namespace MeanChannel
-
-/-- `|e^{−u} − 1| ≤ |u| e^{|u|}` -/
-theorem abs_exp_neg_sub_one_le (u : ℝ) : |exp (-u) - 1| ≤ |u| * exp |u| := by
-  rcases le_or_gt 0 u with hu | hu
-  · -- `u ≥ 0`: `0 ≤ 1 − e^{−u} ≤ u ≤ u e^{u}`
-    rw [abs_of_nonneg hu]
-    have h1 : -u + 1 ≤ exp (-u) := Real.add_one_le_exp (-u)
-    have h2 : exp (-u) ≤ 1 := Real.exp_le_one_iff.2 (by linarith)
-    have h3 : 1 ≤ exp u := Real.one_le_exp hu
-    rw [abs_le]
-    constructor
-    · nlinarith [mul_nonneg hu (sub_nonneg.2 h3)]
-    · nlinarith [mul_nonneg hu (Real.exp_pos u).le]
-  · -- `u < 0`: `e^{−u} − 1 ≥ 0`, and `(u+1) e^{−u} ≤ e^{u} e^{−u} = 1`
-    rw [abs_of_neg hu]
-    have h1 : u + 1 ≤ exp u := Real.add_one_le_exp u
-    have h2 : 1 ≤ exp (-u) := Real.one_le_exp (by linarith)
-    have hprod : exp u * exp (-u) = 1 := by rw [← Real.exp_add]; simp
-    have h4 : (u + 1) * exp (-u) ≤ exp u * exp (-u) :=
-      mul_le_mul_of_nonneg_right h1 (Real.exp_pos _).le
-    rw [abs_of_nonneg (by linarith)]
-    nlinarith
-
-/-- Closed form of the finite geometric sum with ratio `e^{−a}`:
-`(1 − e^{−a}) Σ_{j=1}^{N} e^{−a j} = e^{−a} − e^{−a (N+1)}`. -/
-theorem one_sub_exp_mul_sum_exp_neg (a : ℝ) (N : ℕ) :
-    (1 - exp (-a)) * ∑ j ∈ Finset.Icc 1 N, exp (-(a * j)) = exp (-a) - exp (-(a * (N + 1))) := by
-  induction N with
-  | zero => simp
-  | succ n ih =>
-    rw [Finset.sum_Icc_succ_top (by omega), mul_add, ih]
-    have h : exp (-(a * ((n + 1 : ℕ) : ℝ))) = exp (-(a * (n + 1))) := by push_cast; ring_nf
-    have h' : exp (-(a * (((n + 1 : ℕ) : ℝ) + 1))) = exp (-(a * (n + 1))) * exp (-a) := by
-      rw [← Real.exp_add]; congr 1; push_cast; ring
-    rw [h, h']
-    ring
-
-/-- `Σ_{j=1}^{N} e^{−a j} ≤ 1/a` for `a > 0` (geometric series, `e^a − 1 ≥ a`) -/
-theorem sum_exp_neg_le (a : ℝ) (ha : 0 < a) (N : ℕ) :
-    ∑ j ∈ Finset.Icc 1 N, exp (-(a * j)) ≤ 1 / a := by
-  have hr0 : 0 < exp (-a) := Real.exp_pos _
-  have hr1 : exp (-a) < 1 := Real.exp_lt_one_iff.2 (by linarith)
-  have h1r : 0 < 1 - exp (-a) := sub_pos.2 hr1
-  have hsum : (1 - exp (-a)) * ∑ j ∈ Finset.Icc 1 N, exp (-(a * j)) ≤ exp (-a) := by
-    rw [one_sub_exp_mul_sum_exp_neg]
-    linarith [Real.exp_pos (-(a * (N + 1)))]
-  have hS : ∑ j ∈ Finset.Icc 1 N, exp (-(a * j)) ≤ exp (-a) / (1 - exp (-a)) := by
-    rw [le_div_iff₀ h1r, mul_comm]; exact hsum
-  -- `e^{−a}/(1 − e^{−a}) ≤ 1/a ⟺ a e^{−a} ≤ 1 − e^{−a} ⟺ (a + 1) e^{−a} ≤ e^{a} e^{−a} = 1`
-  have hprod : exp a * exp (-a) = 1 := by rw [← Real.exp_add]; simp
-  have hae : (a + 1) * exp (-a) ≤ exp a * exp (-a) :=
-    mul_le_mul_of_nonneg_right (Real.add_one_le_exp a) hr0.le
-  have hfrac : exp (-a) / (1 - exp (-a)) ≤ 1 / a := by
-    rw [div_le_div_iff₀ h1r ha]
-    nlinarith
-  exact hS.trans hfrac
 
 /-- **Target (Lemma mean, analytic core).** -/
 theorem mean_channel (d : ℕ) (hd : 2 ≤ d) (τ : ℝ) (hτ : 0 < τ) (ηb : ℝ) (hηb0 : 0 ≤ ηb) (hηb : ηb < 1)
@@ -158,6 +105,4 @@ theorem mean_channel (d : ℕ) (hd : 2 ≤ d) (τ : ℝ) (hτ : 0 < τ) (ηb : �
 
 end MeanChannel
 
-#print axioms MeanChannel.abs_exp_neg_sub_one_le
-#print axioms MeanChannel.sum_exp_neg_le
 #print axioms MeanChannel.mean_channel

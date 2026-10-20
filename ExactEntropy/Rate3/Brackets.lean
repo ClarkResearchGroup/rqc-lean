@@ -1,5 +1,6 @@
 import ExactEntropy.Rate3.Defs
 import ExactEntropy.Rate2.Brown2
+import RqcLean.Analysis.ExpLog
 
 /-!
 # Rate note 3, Lemma 5.2: the Brownian brackets (l. 226–247)
@@ -40,18 +41,6 @@ theorem B0_eq (_hd : 1 ≤ d) :
   rw [← key1, ← key2]
   ring
 
-/-- `e^{-x} ≤ 1 - x + x²/2` for `x ≥ 0` (exact, unconditional; via `e^x ≥ 1+x+x²/2` and
-`(1-x+x²/2)(1+x+x²/2) = 1 + x⁴/4 ≥ 1`). -/
-private lemma exp_neg_le_quad (x : ℝ) (hx : 0 ≤ x) : Real.exp (-x) ≤ 1 - x + x ^ 2 / 2 := by
-  have h1 : (1:ℝ) + x + x ^ 2 / 2 ≤ Real.exp x := by
-    have h := Real.sum_le_exp_of_nonneg hx 3
-    simp [Finset.sum_range_succ] at h
-    linarith
-  have he : Real.exp (-x) * Real.exp x = 1 := by rw [← Real.exp_add]; simp
-  have hp : (0:ℝ) < 1 + x + x ^ 2 / 2 := by positivity
-  nlinarith [mul_le_mul_of_nonneg_left h1 (Real.exp_pos (-x)).le, he, hp,
-             mul_pos (Real.exp_pos (-x)) hp, sq_nonneg (x ^ 2)]
-
 /-- `e^a ≤ 1 + a + a²/2 + (2/9)a³` for `0 ≤ a ≤ 1` (`Real.exp_bound'` at `n = 3`). -/
 private lemma exp_le_cubic (a : ℝ) (ha0 : 0 ≤ a) (ha1 : a ≤ 1) :
     Real.exp a ≤ 1 + a + a ^ 2 / 2 + (2 / 9) * a ^ 3 := by
@@ -72,7 +61,7 @@ private lemma VBf_le (D x : ℝ) (hD : 16 ≤ D) (hx0 : 0 ≤ x) (hx1 : x ≤ 1 
       1 + x * (D - 1) / D + (x * (D - 1) / D) ^ 2 / 2 + (2 / 9) * (x * (D - 1) / D) ^ 3 :=
     exp_le_cubic _ ha0 ha1
   have hexpb : Real.exp (-(x * (D + 1) / D)) ≤ 1 - x * (D + 1) / D + (x * (D + 1) / D) ^ 2 / 2 :=
-    exp_neg_le_quad _ hb0
+    Rqc.exp_neg_le_one_sub_add_sq_half hb0
   have hP2_0 : 0 ≤ (D + 1) / (2 * D) := by positivity
   have hP11_0 : 0 ≤ (D - 1) / (2 * D) := by apply div_nonneg (by linarith) (by positivity)
   have hP2_1 : (D + 1) / (2 * D) ≤ 1 := by rw [div_le_one (by positivity)]; linarith

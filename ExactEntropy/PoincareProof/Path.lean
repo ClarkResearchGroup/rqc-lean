@@ -3,6 +3,7 @@ import ExactEntropy.HaarTwirl
 import Mathlib.Analysis.Normed.Algebra.MatrixExponential
 import Mathlib.Analysis.SpecialFunctions.Exponential
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
+import RqcLean.Matrix.Frobenius
 
 /-!
 # One-parameter unitary paths `θ ↦ U exp(iθK)`
@@ -105,13 +106,13 @@ theorem continuous_pathUG {K : 𝕄} (hK : K.IsHermitian) :
 end deriv
 
 theorem frobSq_diagonal (a : Fin d → ℂ) :
-    Walk.frobSq (diagonal a) = ∑ i, ‖a i‖ ^ 2 := by
-  unfold Walk.frobSq
+    Rqc.frobSq (diagonal a) = ∑ i, ‖a i‖ ^ 2 := by
+  unfold Rqc.frobSq
   refine Finset.sum_congr rfl fun i _ => ?_
   simp [diagonal_apply, apply_ite, Finset.sum_ite_eq]
 
 theorem hs_exp_sub_one_le {K : 𝕄} (hK : K.IsHermitian) (h : ℝ) :
-    Variance.hs (exp ((h : ℂ) • (Complex.I • K)) - 1) ≤ |h| * Variance.hs K := by
+    Rqc.hs (exp ((h : ℂ) • (Complex.I • K)) - 1) ≤ |h| * Rqc.hs K := by
   set V : 𝕄 := (Matrix.IsHermitian.eigenvectorUnitary hK : 𝕄) with hVdef
   have hV : V ∈ unitaryGroup (Fin d) ℂ := (Matrix.IsHermitian.eigenvectorUnitary hK).2
   set k : Fin d → ℝ := Matrix.IsHermitian.eigenvalues hK
@@ -141,13 +142,13 @@ theorem hs_exp_sub_one_le {K : 𝕄} (hK : K.IsHermitian) (h : ℝ) :
       rw [← diagonal_one, ← diagonal_sub]
     rw [hX, ← h1, h2, h4, Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_one,
       mem_unitaryGroup_iff.mp hV]
-  have hF1 : Walk.frobSq (exp ((h : ℂ) • (Complex.I • K)) - 1) =
+  have hF1 : Rqc.frobSq (exp ((h : ℂ) • (Complex.I • K)) - 1) =
       ∑ i, ‖Complex.exp (w i) - 1‖ ^ 2 := by
-    rw [hM, Variance.frobSq_mul_right (Variance.star_mem hV), Variance.frobSq_mul_left hV,
+    rw [hM, Rqc.frobSq_mul_right (Variance.star_mem hV), Rqc.frobSq_mul_left hV,
       frobSq_diagonal]
-  have hF2 : Walk.frobSq K = ∑ i, ‖((k i : ℝ) : ℂ)‖ ^ 2 := by
+  have hF2 : Rqc.frobSq K = ∑ i, ‖((k i : ℝ) : ℂ)‖ ^ 2 := by
     conv_lhs => rw [hKe]
-    rw [Variance.frobSq_mul_right (Variance.star_mem hV), Variance.frobSq_mul_left hV,
+    rw [Rqc.frobSq_mul_right (Variance.star_mem hV), Rqc.frobSq_mul_left hV,
       frobSq_diagonal]
   have hle : ∑ i, ‖Complex.exp (w i) - 1‖ ^ 2 ≤ h ^ 2 * ∑ i, ‖((k i : ℝ) : ℂ)‖ ^ 2 := by
     rw [Finset.mul_sum]
@@ -161,7 +162,7 @@ theorem hs_exp_sub_one_le {K : 𝕄} (hK : K.IsHermitian) (h : ℝ) :
           pow_le_pow_left₀ (norm_nonneg _) h0 2
       _ = h ^ 2 * ‖((k i : ℝ) : ℂ)‖ ^ 2 := by
           rw [mul_pow, sq_abs, Complex.norm_real, Real.norm_eq_abs, sq_abs]
-  unfold Variance.hs
+  unfold Rqc.hs
   rw [hF1, hF2]
   calc Real.sqrt (∑ i, ‖Complex.exp (w i) - 1‖ ^ 2)
       ≤ Real.sqrt (h ^ 2 * ∑ i, ‖((k i : ℝ) : ℂ)‖ ^ 2) := Real.sqrt_le_sqrt hle
@@ -170,7 +171,7 @@ theorem hs_exp_sub_one_le {K : 𝕄} (hK : K.IsHermitian) (h : ℝ) :
 
 theorem hs_pathU_sub_le {U K : 𝕄} (hU : U ∈ unitaryGroup (Fin d) ℂ) (hK : K.IsHermitian)
     (θ h : ℝ) :
-    Variance.hs (pathU U K (θ + h) - pathU U K θ) ≤ |h| * Variance.hs K := by
+    Rqc.hs (pathU U K (θ + h) - pathU U K θ) ≤ |h| * Rqc.hs K := by
   have hQ : U * exp ((θ : ℂ) • (Complex.I • K)) ∈ unitaryGroup (Fin d) ℂ :=
     Submonoid.mul_mem _ hU (exp_smul_I_mem_unitary hK θ)
   have e : pathU U K (θ + h) - pathU U K θ =
@@ -178,12 +179,12 @@ theorem hs_pathU_sub_le {U K : 𝕄} (hU : U ∈ unitaryGroup (Fin d) ℂ) (hK :
     rw [← pathU_add U K θ h, Matrix.mul_sub, Matrix.mul_one]
     rfl
   have := hs_exp_sub_one_le hK h
-  unfold Variance.hs at this ⊢
-  rw [e, Variance.frobSq_mul_left hQ]
+  unfold Rqc.hs at this ⊢
+  rw [e, Rqc.frobSq_mul_left hQ]
   exact this
 
 theorem hs_pathU_sub_le' {U : HaarTwirl.UG d} {K : 𝕄} (hK : K.IsHermitian) (θ h : ℝ) :
-    Variance.hs (pathU (U : 𝕄) K (θ + h) - pathU (U : 𝕄) K θ) ≤ |h| * Variance.hs K :=
+    Rqc.hs (pathU (U : 𝕄) K (θ + h) - pathU (U : 𝕄) K θ) ≤ |h| * Rqc.hs K :=
   hs_pathU_sub_le U.2 hK θ h
 
 end PoincareProof

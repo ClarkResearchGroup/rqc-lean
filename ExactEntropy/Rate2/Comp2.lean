@@ -1,6 +1,8 @@
 import ExactEntropy.Rate2.Comp2Bulk
 import ExactEntropy.Rate2.Brown2
 import ExactEntropy.HC.Assembly
+import RqcLean.Analysis.LogTaylor
+import RqcLean.Analysis.EulerMaclaurin
 
 /-!
 # Rate note 2, §6: comparison with the Brownian values (`lem:powers`, `prop:comp`, l. 585–634)
@@ -27,7 +29,7 @@ namespace Rate2
 
 /-- **Lemma 6.1** (powers): if `v = 1 + κL + e` with `|κL| + |e| ≤ 1/2`, then
 `|v^t − e^{τL}| ≤ e^{τL} δ e^δ`, `τ = κt`, `δ = t(|e| + (|κL| + |e|)²)` (l. 587–593:
-`|log v − (v−1)| ≤ (v−1)²` for `|v − 1| ≤ 1/2` (`ChebSplit.abs_r_le_sq`), `|e^a − e^b| ≤ e^b|a−b|e^{|a−b|}`
+`|log v − (v−1)| ≤ (v−1)²` for `|v − 1| ≤ 1/2` (`Rqc.abs_r_le_sq`), `|e^a − e^b| ≤ e^b|a−b|e^{|a−b|}`
 (`Rate.cc_exp_sub_one`)) -/
 theorem pow_sub_exp_le {κ L e : ℝ} (t : ℕ) (h : |κ * L| + |e| ≤ 1 / 2) :
     |(1 + κ * L + e) ^ t - exp (κ * t * L)|
@@ -38,7 +40,7 @@ theorem pow_sub_exp_le {κ L e : ℝ} (t : ℕ) (h : |κ * L| + |e| ≤ 1 / 2) :
   have hu2 : |κ * L + e| ≤ 1 / 2 := hu_abs.trans h
   have hu1 : (-1 / 2 : ℝ) ≤ κ * L + e := by linarith [(abs_le.mp hu2).1]
   have hvpos : (0 : ℝ) < 1 + (κ * L + e) := by linarith [(abs_le.mp hu2).1]
-  have hlog := ChebSplit.abs_r_le_sq (κ * L + e) hu1
+  have hlog := Rqc.abs_r_le_sq (κ * L + e) hu1
   set δ : ℝ := (t : ℝ) * (|e| + (|κ * L| + |e|) ^ 2) with hδ_def
   have ht0 : (0 : ℝ) ≤ (t : ℝ) := Nat.cast_nonneg t
   have hδ0 : 0 ≤ δ := by rw [hδ_def]; positivity
@@ -100,12 +102,12 @@ variable {k : ℕ} (B : Matrix (Fin (k + 3)) (Fin (k + 3)) ℂ)
 
 /-- group (A): partition values -/
 def GA (t : ℕ) : ℝ :=
-  nW3 ((k + 3 : ℕ) : ℝ) * (EulerMaclaurin.H (k + 3 + 2) - 11 / 6)
+  nW3 ((k + 3 : ℕ) : ℝ) * (Rqc.EulerMaclaurin.H (k + 3 + 2) - 11 / 6)
       * (zeta3 B ^ t - exp (tau3 B t * Lam3 ((k + 3 : ℕ) : ℝ)))
-    + (nW21 ((k + 3 : ℕ) : ℝ) * (EulerMaclaurin.H (k + 3 - 1) - 3 / 2)
-        + nW21 ((k + 3 : ℕ) : ℝ) * (EulerMaclaurin.H (k + 3 + 1) - 4 / 3))
+    + (nW21 ((k + 3 : ℕ) : ℝ) * (Rqc.EulerMaclaurin.H (k + 3 - 1) - 3 / 2)
+        + nW21 ((k + 3 : ℕ) : ℝ) * (Rqc.EulerMaclaurin.H (k + 3 + 1) - 4 / 3))
       * (zeta21 B ^ t - exp (tau3 B t * Lam21 ((k + 3 : ℕ) : ℝ)))
-    + nW111 ((k + 3 : ℕ) : ℝ) * (EulerMaclaurin.H (k + 3 - 2) - 5 / 2)
+    + nW111 ((k + 3 : ℕ) : ℝ) * (Rqc.EulerMaclaurin.H (k + 3 - 2) - 5 / 2)
       * (zeta111 B ^ t - exp (tau3 B t * Lam111 ((k + 3 : ℕ) : ℝ)))
 
 /-- group (B): derivative terms -/
@@ -141,16 +143,16 @@ theorem T2_split (hB : IsUnit B.det) (t : ℕ) :
     unfold GD11; rw [← Finset.sum_sub_distrib]
     exact Finset.sum_congr rfl fun m _ => by ring
   have hTB : ((k + 3 : ℕ) : ℝ) ^ 3 * T2B (k + 3) (tau3 B t)
-      = nW3 ((k + 3 : ℕ) : ℝ) * (EulerMaclaurin.H (k + 3 + 2) - 11 / 6)
+      = nW3 ((k + 3 : ℕ) : ℝ) * (Rqc.EulerMaclaurin.H (k + 3 + 2) - 11 / 6)
           * exp (tau3 B t * Lam3 ((k + 3 : ℕ) : ℝ))
-        + nW21 ((k + 3 : ℕ) : ℝ) * (EulerMaclaurin.H (k + 3 - 1) - 3 / 2)
+        + nW21 ((k + 3 : ℕ) : ℝ) * (Rqc.EulerMaclaurin.H (k + 3 - 1) - 3 / 2)
           * exp (tau3 B t * Lam21 ((k + 3 : ℕ) : ℝ))
         + ∑ m ∈ Icc 3 (k + 3), w2 (k + 3) m
           * (Rate.zB (k + 3) (tau3 B t) m * Theta2B (k + 3) (tau3 B t))
-        + nW21 ((k + 3 : ℕ) : ℝ) * (EulerMaclaurin.H (k + 3 + 1) - 4 / 3)
+        + nW21 ((k + 3 : ℕ) : ℝ) * (Rqc.EulerMaclaurin.H (k + 3 + 1) - 4 / 3)
           * exp (tau3 B t * Lam21 ((k + 3 : ℕ) : ℝ))
         - nW11 ((k + 3 : ℕ) : ℝ) * (((k + 3 : ℕ) : ℝ) / 2) * exp (tau3 B t * LamE ((k + 3 : ℕ) : ℝ))
-        + nW111 ((k + 3 : ℕ) : ℝ) * (EulerMaclaurin.H (k + 3 - 2) - 5 / 2)
+        + nW111 ((k + 3 : ℕ) : ℝ) * (Rqc.EulerMaclaurin.H (k + 3 - 2) - 5 / 2)
           * exp (tau3 B t * Lam111 ((k + 3 : ℕ) : ℝ))
         + ∑ m ∈ Icc 4 (k + 3), w11 (k + 3) m
           * (Rate.zB (k + 3) (tau3 B t) m * Theta11B (k + 3) (tau3 B t))

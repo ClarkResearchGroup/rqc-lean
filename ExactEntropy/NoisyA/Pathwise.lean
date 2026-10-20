@@ -2,6 +2,7 @@ import ExactEntropy.NoisyA.Frame
 import ExactEntropy.NoisyA.PolyMat
 import ExactEntropy.NoisyA.Statement
 import Mathlib.Tactic.Module
+import RqcLean.Matrix.Basic
 
 /-!
 # NoisyA/Pathwise: pathwise expansion of `tr Yⁿ` (Lemma 5 Step 1, Lemma 6 pathwise part)
@@ -91,7 +92,7 @@ theorem effStep_kraus_herm {B : 𝕄} (hB : B.IsHermitian) (K : ι → 𝕄) (u 
 theorem trace_pow_unitary_conj (u : ExactEntropyStatement.U d) (X : 𝕄) (n : ℕ) :
     (((u : 𝕄)ᴴ * X * u) ^ n).trace = (X ^ n).trace := by
   have h : (u : 𝕄) * (u : 𝕄)ᴴ = 1 := mem_unitaryGroup_iff.mp u.2
-  rw [Matrix.mul_assoc, trace_pow_mul_comm, Matrix.mul_assoc, h, Matrix.mul_one]
+  rw [Matrix.mul_assoc, Rqc.trace_pow_mul_comm, Matrix.mul_assoc, h, Matrix.mul_one]
 
 /-! ## Scalar helpers -/
 

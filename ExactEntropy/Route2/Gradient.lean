@@ -3,6 +3,9 @@ import Mathlib.Analysis.CStarAlgebra.Matrix
 import Mathlib.Analysis.Matrix.HermitianFunctionalCalculus
 import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Continuity
 import Mathlib.Analysis.Matrix.Order
+import RqcLean.Matrix.Frobenius
+import RqcLean.Matrix.SpecSum
+import RqcLean.Probability.Integrable
 
 /-!
 # The entropy gradient, its pulled-back average, and Jensen (route2 plan, row `Gradient`)
@@ -26,6 +29,7 @@ Conventions (checked numerically, `route2_note.tex` §3 with the factor form of 
 * `EU_swap`: Fubini between a Haar `U`-integral and the `k`-step path integral.
 -/
 
+open Rqc
 open MeasureTheory Matrix
 open scoped ComplexOrder
 
@@ -41,11 +45,11 @@ local notation "Mat" => Matrix (Fin d) (Fin d) ℂ
 
 /-! ## Topological preliminaries -/
 
-theorem isClosed_specIn (a b : ℝ) : IsClosed (Spectral.specIn (d := d) a b) := by
-  have e : Spectral.specIn (d := d) a b = {X : Mat | Xᴴ = X} ∩ ⋂ x : Fin d → ℂ,
+theorem isClosed_specIn (a b : ℝ) : IsClosed (Rqc.specIn (d := d) a b) := by
+  have e : Rqc.specIn (d := d) a b = {X : Mat | Xᴴ = X} ∩ ⋂ x : Fin d → ℂ,
       ({X : Mat | a * (star x ⬝ᵥ x).re ≤ (star x ⬝ᵥ X *ᵥ x).re} ∩
         {X : Mat | (star x ⬝ᵥ X *ᵥ x).re ≤ b * (star x ⬝ᵥ x).re}) := by
-    ext X; simp [Spectral.specIn, Matrix.IsHermitian, forall_and]
+    ext X; simp [Rqc.specIn, Matrix.IsHermitian, forall_and]
   rw [e]
   have hq : ∀ x : Fin d → ℂ, Continuous fun X : Mat => (star x ⬝ᵥ X *ᵥ x).re := fun x =>
     Complex.continuous_re.comp
@@ -172,7 +176,7 @@ theorem trace_mul_gradS {Y : Mat} (hY : Y.PosDef) : (Y * gradS Y).trace = 0 := b
     rw [trace_re_eq_sum hH]
     exact Finset.sum_pos (fun j _ => hp j) ⟨⟨0, hd⟩, Finset.mem_univ _⟩
   have hS := Sm_eq_log hY hd
-  simp only [Spectral.specSum_of_isHermitian hH, id] at hS
+  simp only [Rqc.specSum_of_isHermitian hH, id] at hS
   rw [← trace_re_eq_sum hH] at hS
   norm_cast
   unfold gw
@@ -191,11 +195,11 @@ theorem trace_mul_gradS {Y : Mat} (hY : Y.PosDef) : (Y * gradS Y).trace = 0 := b
 def Nw (Y W : Mat) : ℝ := (Y * W * Y * Wᴴ).trace.re
 
 /-- `Nw (G Gᴴ) W = ‖Gᴴ W G‖₂²` -/
-theorem Nw_factor (G W : Mat) : Nw (G * Gᴴ) W = Walk.frobSq (Gᴴ * W * G) := by
+theorem Nw_factor (G W : Mat) : Nw (G * Gᴴ) W = Rqc.frobSq (Gᴴ * W * G) := by
   have h := trace_conjTranspose_mul_self_eq ((Gᴴ * W * G)ᴴ)
   rw [conjTranspose_conjTranspose] at h
-  have h2 : Walk.frobSq ((Gᴴ * W * G)ᴴ) = Walk.frobSq (Gᴴ * W * G) := by
-    unfold Walk.frobSq
+  have h2 : Rqc.frobSq ((Gᴴ * W * G)ᴴ) = Rqc.frobSq (Gᴴ * W * G) := by
+    unfold Rqc.frobSq
     simp only [conjTranspose_apply, norm_star]
     exact Finset.sum_comm
   rw [h2] at h
@@ -210,7 +214,7 @@ theorem Nw_factor (G W : Mat) : Nw (G * Gᴴ) W = Walk.frobSq (Gᴴ * W * G) := 
   rw [← e, h, Complex.ofReal_re]
 
 /-- the note's `‖Z̄‖₂²`: `‖G W Gᴴ‖₂² = Nw (GᴴG) W` -/
-theorem frobSq_conj_eq_Nw (G W : Mat) : Walk.frobSq (G * W * Gᴴ) = Nw (Gᴴ * G) W := by
+theorem frobSq_conj_eq_Nw (G W : Mat) : Rqc.frobSq (G * W * Gᴴ) = Nw (Gᴴ * G) W := by
   have h := Nw_factor Gᴴ W
   rw [conjTranspose_conjTranspose] at h
   exact h.symm
@@ -246,7 +250,7 @@ theorem Sm_eq_trace {Y : Mat} (hY : Y.PosDef) (hd : 0 < d) :
   have hH := hY.1
   rw [Sm_eq_log hY hd, cfc_log_eq_fr hH, trace_mul_fr hH.eigenvectorUnitary.2 (spectral_fr hH),
     Complex.ofReal_re, trace_re_eq_sum hH]
-  simp only [Spectral.specSum_of_isHermitian hH, id]
+  simp only [Rqc.specSum_of_isHermitian hH, id]
 
 theorem continuous_trace_re : Continuous fun Y : Mat => Y.trace.re :=
   Complex.continuous_re.comp (continuous_id.matrix_trace)
@@ -325,24 +329,24 @@ theorem trace_mint {F : Ω → Mat} (hF : Continuous F) :
   simp only [trace, diag, mint, of_apply]
   rw [integral_finsetSum _ fun i _ => integrable_of_cont (hF.matrix_elem i i)]
 
-theorem continuous_frobSq : Continuous (Walk.frobSq (d := d)) := by
-  unfold Walk.frobSq
+theorem continuous_frobSq : Continuous (Rqc.frobSq (d := d)) := by
+  unfold Rqc.frobSq
   exact continuous_finsetSum _ fun i _ => continuous_finsetSum _ fun j _ =>
     (continuous_norm.comp ((continuous_apply j).comp (continuous_apply i))).pow 2
 
 /-- Jensen for the Frobenius norm: `‖∫F‖₂² ≤ ∫‖F‖₂²` -/
 theorem frobSq_mint_le {F : Ω → Mat} (hF : Continuous F) :
-    Walk.frobSq (mint μ F) ≤ ∫ x, Walk.frobSq (F x) ∂μ := by
+    Rqc.frobSq (mint μ F) ≤ ∫ x, Rqc.frobSq (F x) ∂μ := by
   have hent : ∀ i j, ‖∫ x, F x i j ∂μ‖ ^ 2 ≤ ∫ x, ‖F x i j‖ ^ 2 ∂μ := by
     intro i j
     have hc : Continuous fun x => ‖F x i j‖ := continuous_norm.comp (hF.matrix_elem i j)
     have h1 : ‖∫ x, F x i j ∂μ‖ ≤ ∫ x, ‖F x i j‖ ∂μ := norm_integral_le_integral_norm _
-    have h2 := Variance.sq_integral_sub μ (integrable_of_cont_re hc) (integrable_of_cont_re (hc.pow 2))
+    have h2 := Rqc.sq_integral_sub μ (integrable_of_cont_re hc) (integrable_of_cont_re (hc.pow 2))
     have h3 : 0 ≤ ∫ x, (‖F x i j‖ - ∫ y, ‖F y i j‖ ∂μ) ^ 2 ∂μ := integral_nonneg fun _ => sq_nonneg _
     have h4 : ‖∫ x, F x i j ∂μ‖ ^ 2 ≤ (∫ x, ‖F x i j‖ ∂μ) ^ 2 :=
       pow_le_pow_left₀ (norm_nonneg _) h1 2
     linarith
-  unfold Walk.frobSq
+  unfold Rqc.frobSq
   simp only [mint, of_apply]
   rw [integral_finsetSum (s := Finset.univ) (f := fun i x => ∑ j, ‖F x i j‖ ^ 2)
     fun i _ => integrable_of_cont_re
@@ -405,14 +409,14 @@ theorem continuous_push_left (B : Mat) (k : ℕ) (Y : Mat) :
   exact (hW.matrix_conjTranspose.matrix_mul continuous_const).matrix_mul hW
 
 theorem push_mem_specIn {B : Mat} (hB : IsUnit B.det) (k : ℕ) {a b : ℝ} (ha : 0 < a) :
-    ∃ a' b' : ℝ, 0 < a' ∧ ∀ Y ∈ Spectral.specIn (d := d) a b, ∀ V : Fin k → HaarTwirl.UG d,
-      push B k V Y ∈ Spectral.specIn a' b' := by
+    ∃ a' b' : ℝ, 0 < a' ∧ ∀ Y ∈ Rqc.specIn (d := d) a b, ∀ V : Fin k → HaarTwirl.UG d,
+      push B k V Y ∈ Rqc.specIn a' b' := by
   induction k with
   | zero => exact ⟨a, b, ha, fun Y hY V => by rwa [push_zero]⟩
   | succ k ih =>
     obtain ⟨a', b', ha', h⟩ := ih
-    refine ⟨a' / (Walk.frobSq B⁻¹ + 1), max b' 0 * Walk.frobSq B,
-      div_pos ha' (by linarith [Walk.frobSq_nonneg B⁻¹]), fun Y hY V => ?_⟩
+    refine ⟨a' / (Rqc.frobSq B⁻¹ + 1), max b' 0 * Rqc.frobSq B,
+      div_pos ha' (by linarith [Rqc.frobSq_nonneg B⁻¹]), fun Y hY V => ?_⟩
     rw [← Fin.cons_self_tail V, push_cons]
     exact step_mem_specIn hB ha' (h Y hY _) _
 
@@ -451,8 +455,8 @@ theorem continuous_gradPk_integrand {B : Mat} (hB : IsUnit B.det) (k : ℕ) {Y :
 
 /-- continuity of `gradPk` on every spectral window -/
 theorem continuousOn_gradPk {B : Mat} (hB : IsUnit B.det) (k : ℕ) {a b : ℝ} (ha : 0 < a) :
-    ContinuousOn (gradPk B k) (Spectral.specIn (d := d) a b) := by
-  set S := Spectral.specIn (d := d) a b
+    ContinuousOn (gradPk B k) (Rqc.specIn (d := d) a b) := by
+  set S := Rqc.specIn (d := d) a b
   have : LocallyCompactSpace S := (isClosed_specIn a b).isClosedEmbedding_subtypeVal.locallyCompactSpace
   have hPD : ∀ Y ∈ S, Y.PosDef := fun Y hY => specIn_posDef ha hY
   refine continuousOn_pi.mpr fun i => continuousOn_pi.mpr fun j => ?_

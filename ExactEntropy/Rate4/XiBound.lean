@@ -1,6 +1,7 @@
 import Mathlib.LinearAlgebra.Matrix.Charpoly.Basic
 import Mathlib.Analysis.Matrix.Spectrum
 import ExactEntropy.Rate.ZStep
+import RqcLean.Matrix.SpecSum
 
 /-!
 # Rate note 4, Lemma 3.1 (one step of `Z`, l. 183–195): `|ξ| ≤ ε` and `E_u ξ² ≤ κ/d`
@@ -117,7 +118,7 @@ theorem xib_Z_pos (hd : 0 < d) (hB : IsUnit B.det) (t : ℕ) (V : Fin t → UG d
     0 < Walk.Z B t V := by
   have hPD := Walk.X_posDef B hB t V
   unfold Walk.Z
-  rw [Spectral.specSum_id hPD.1]
+  rw [Rqc.specSum_id hPD.1]
   have hd' : (0 : ℝ) < d := by exact_mod_cast hd
   exact div_pos (xib_trace_pos B hd hB t V) hd'
 
@@ -132,11 +133,11 @@ theorem mu2_le_purity (hd : 0 < d) (hB : IsUnit B.det) (t : ℕ) (U : Fin t → 
   have hPD := Walk.X_posDef B hB t U
   have hZ : Walk.Z B t U = (∑ i, hPD.1.eigenvalues i) / d := by
     unfold Walk.Z
-    rw [Spectral.specSum_of_isHermitian hPD.1]
+    rw [Rqc.specSum_of_isHermitian hPD.1]
     rfl
   have hm2 : Walk.m2 B t U = (∑ i, hPD.1.eigenvalues i ^ 2) / d := by
     unfold Walk.m2
-    rw [Spectral.specSum_of_isHermitian hPD.1]
+    rw [Rqc.specSum_of_isHermitian hPD.1]
   have hsq : ∑ i, hPD.1.eigenvalues i ^ 2 ≤ (∑ i, hPD.1.eigenvalues i) ^ 2 :=
     Finset.sum_sq_le_sq_sum_of_nonneg (fun i _ => (hPD.eigenvalues_pos i).le)
   have hd' : (0 : ℝ) < d := by exact_mod_cast hd

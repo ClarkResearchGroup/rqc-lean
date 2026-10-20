@@ -1,4 +1,6 @@
 import ExactEntropy.Route2.StepVar
+import RqcLean.Matrix.SpecSum
+import RqcLean.Matrix.Frobenius
 
 /-!
 # Assembly of the θ-free variance bound (route2 plan, row `Assembly`)
@@ -280,26 +282,26 @@ local notation "Mat" => Matrix (Fin d) (Fin d) ℂ
 /-- `dGm_split` at `z = 2/3` with the exact constant `2.148·(3/2)³` -/
 theorem dGm_split_23 {X : Mat} (hX : X.PosDef) (hd : 2 ≤ d) (a : ℝ) (ha : 0 < a) :
     (d : ℝ) * Gm X ≤ (1065 / 1000 : ℝ) * a
-        + (2148 / 1000 : ℝ) * ((Spectral.specSum (fun x => x ^ 3) X / d) / (2 / 3) ^ 3) / a
-        + 2 * ((Spectral.specSum (fun x => x ^ 2) X / d) / (2 / 3) ^ 2) * Real.log a ^ 2
-        + d * Pointwise.Gbar d / (1 - 2 / 3) ^ 2 * (Spectral.specSum id X / d - 1) ^ 2 := by
+        + (2148 / 1000 : ℝ) * ((Rqc.specSum (fun x => x ^ 3) X / d) / (2 / 3) ^ 3) / a
+        + 2 * ((Rqc.specSum (fun x => x ^ 2) X / d) / (2 / 3) ^ 2) * Real.log a ^ 2
+        + d * Pointwise.Gbar d / (1 - 2 / 3) ^ 2 * (Rqc.specSum id X / d - 1) ^ 2 := by
   have hd0 : 0 < d := by omega
   have hdR : (0 : ℝ) < d := by exact_mod_cast hd0
   set l := Variance.normEig hX.1
   have hpos : ∀ i, 0 < l i := Variance.normEig_pos hX
   have hsum : ∑ i, l i = 1 := Variance.normEig_sum hX hd0
   have hp := hX.eigenvalues_pos
-  set Z := Spectral.specSum id X / d with hZ
-  set m2 := Spectral.specSum (fun x => x ^ 2) X / d with hm2
-  set m3 := Spectral.specSum (fun x => x ^ 3) X / d with hm3
+  set Z := Rqc.specSum id X / d with hZ
+  set m2 := Rqc.specSum (fun x => x ^ 2) X / d with hm2
+  set m3 := Rqc.specSum (fun x => x ^ 3) X / d with hm3
   have hZ0 : 0 < Z := by
-    rw [hZ, Spectral.specSum_of_isHermitian hX.1]
+    rw [hZ, Rqc.specSum_of_isHermitian hX.1]
     exact div_pos (Finset.sum_pos (fun j _ => hp j) ⟨⟨0, hd0⟩, Finset.mem_univ _⟩) hdR
   have hm20 : 0 ≤ m2 := by
-    rw [hm2, Spectral.specSum_of_isHermitian hX.1]
+    rw [hm2, Rqc.specSum_of_isHermitian hX.1]
     exact div_nonneg (Finset.sum_nonneg fun j _ => by have := hp j; positivity) hdR.le
   have hm30 : 0 ≤ m3 := by
-    rw [hm3, Spectral.specSum_of_isHermitian hX.1]
+    rw [hm3, Rqc.specSum_of_isHermitian hX.1]
     exact div_nonneg (Finset.sum_nonneg fun j _ => by have := hp j; positivity) hdR.le
   have hGb := Variance.Gbar_nonneg hd
   rw [Variance.Gm_of_isHermitian hX.1]
@@ -410,11 +412,11 @@ theorem WinReg_qf : WinReg (qf (d := d)) := by
 
 /-- `d·qf X = m̂₂ / Z²` -/
 theorem dqf_eq {X : Mat} (hX : X.IsHermitian) :
-    (d : ℝ) * qf X = (Spectral.specSum (fun x => x ^ 2) X / d) / (Spectral.specSum id X / d) ^ 2 := by
+    (d : ℝ) * qf X = (Rqc.specSum (fun x => x ^ 2) X / d) / (Rqc.specSum id X / d) ^ 2 := by
   rcases Nat.eq_zero_or_pos d with hd | hd
   · subst hd; simp [qf, Matrix.trace]
   have hdR : (0 : ℝ) < d := by exact_mod_cast hd
-  rw [Spectral.specSum_pow hX 2, Spectral.specSum_id hX, pow_two X]
+  rw [Rqc.specSum_pow hX 2, Rqc.specSum_id hX, pow_two X]
   unfold qf
   by_cases h0 : X.trace.re = 0
   · rw [h0]; simp
@@ -444,15 +446,15 @@ theorem int_dqf_le (B : Mat) (hd : 16 ≤ d) (hB : IsUnit B.det)
       ≤ 2.25 * Walk.m2 B t V + (9 * d) * (Walk.Z B t V - 1) ^ 2 := fun V => by
     have hP := Walk.X_posDef B hB t V
     rw [dqf_eq hP.1, Walk.m2, Walk.Z]
-    have hZ0 : 0 < Spectral.specSum id (Walk.X B t V) / d := by
-      rw [Spectral.specSum_of_isHermitian hP.1]
+    have hZ0 : 0 < Rqc.specSum id (Walk.X B t V) / d := by
+      rw [Rqc.specSum_of_isHermitian hP.1]
       exact div_pos (Finset.sum_pos (fun j _ => hP.eigenvalues_pos j)
         ⟨⟨0, by omega⟩, Finset.mem_univ _⟩) hd0
-    have hm0 : 0 ≤ Spectral.specSum (fun x => x ^ 2) (Walk.X B t V) / d := by
-      rw [Spectral.specSum_of_isHermitian hP.1]
+    have hm0 : 0 ≤ Rqc.specSum (fun x => x ^ 2) (Walk.X B t V) / d := by
+      rw [Rqc.specSum_of_isHermitian hP.1]
       exact div_nonneg (Finset.sum_nonneg fun j _ => sq_nonneg _) hd0.le
-    have hD : (Spectral.specSum (fun x => x ^ 2) (Walk.X B t V) / d)
-        / (Spectral.specSum id (Walk.X B t V) / d) ^ 2 ≤ d := by
+    have hD : (Rqc.specSum (fun x => x ^ 2) (Walk.X B t V) / d)
+        / (Rqc.specSum id (Walk.X B t V) / d) ^ 2 ≤ d := by
       rw [← dqf_eq hP.1]
       have := qf_le_one hP (by omega)
       nlinarith
@@ -606,12 +608,12 @@ theorem pvar_le_steps (hd : 2 ≤ d) (hBB : B * Bᴴ = 1 + C) (hC0 : C.trace = 0
   set P := (C * C).trace.re / ((d : ℝ) ^ 2 - 1) with hPdef
   set K := 8 * ε ^ 2 / d * P * (1 - ε)⁻¹ ^ 4 with hKdef
   have hP0 : 0 ≤ P := by
-    have h := Variance.trace_conjTranspose_mul_self_eq C
+    have h := Rqc.trace_conjTranspose_mul_self_eq C
     rw [hC] at h
     have hd1 : (0 : ℝ) ≤ (d : ℝ) ^ 2 - 1 := by
       have : (2 : ℝ) ≤ d := by exact_mod_cast hd
       nlinarith
-    rw [hPdef, h, Complex.ofReal_re]; exact div_nonneg (Walk.frobSq_nonneg _) hd1
+    rw [hPdef, h, Complex.ofReal_re]; exact div_nonneg (Rqc.frobSq_nonneg _) hd1
   have hK0 : 0 ≤ K := by
     have : 0 < 1 - ε := by linarith
     rw [hKdef]; positivity
@@ -687,7 +689,7 @@ theorem p2_eq_trace (B : Mat) :
   simp
 
 theorem trace_C_zero (B : Mat) (htr : (Bᴴ * B).trace.re = d) : (B * Bᴴ - 1).trace = 0 := by
-  have h := Variance.trace_conjTranspose_mul_self_eq B
+  have h := Rqc.trace_conjTranspose_mul_self_eq B
   rw [trace_sub, trace_mul_comm, h, trace_one, Fintype.card_fin]
   rw [h, Complex.ofReal_re] at htr
   rw [htr]; push_cast; ring
@@ -804,10 +806,10 @@ theorem var_S_route2 (hd : 16 ≤ d) (B : Mat)
   set IL := ∫ V, LamSq ε (Walk.X B (t - 1) V) ∂Walk.P (t - 1) with hIL
   set Iq := ∫ V, qf (Walk.X B (t - 1) V) ∂Walk.P (t - 1) with hIq
   have hP0 : 0 ≤ P := by
-    have h := Variance.trace_conjTranspose_mul_self_eq C
+    have h := Rqc.trace_conjTranspose_mul_self_eq C
     rw [hC] at h
     have hd1 : (0 : ℝ) ≤ (d : ℝ) ^ 2 - 1 := by nlinarith
-    rw [hPdef, h, Complex.ofReal_re]; exact div_nonneg (Walk.frobSq_nonneg _) hd1
+    rw [hPdef, h, Complex.ofReal_re]; exact div_nonneg (Rqc.frobSq_nonneg _) hd1
   have hIG0 : 0 ≤ IG := integral_nonneg fun V => Gm_nonneg _
   have hIq0 : 0 ≤ Iq := integral_nonneg fun V => qf_nonneg (Walk.X_posDef B hB _ V).1
   have hIL0 : 0 ≤ IL := integral_nonneg fun V => sq_nonneg _

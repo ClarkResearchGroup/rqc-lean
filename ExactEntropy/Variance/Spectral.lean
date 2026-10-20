@@ -1,5 +1,6 @@
 import ExactEntropy.Fluct.Process
 import ExactEntropy.Rate.ZStep
+import RqcLean.Matrix.SpecSum
 
 /-!
 # Spectral infrastructure for the variance bound
@@ -110,13 +111,13 @@ def Sm (X : Mat) : ℝ :=
 theorem Sm_of_isHermitian {X : Mat} (hX : X.IsHermitian) : Sm X = entVec hX.eigenvalues := by
   simp [Sm, hX]
 
-/-- `Sm` through `Spectral.specSum` (useful for continuity) -/
+/-- `Sm` through `Rqc.specSum` (useful for continuity) -/
 theorem Sm_eq_specSum (X : Mat) :
-    Sm X = -Spectral.specSum
-      (fun x => x / Spectral.specSum id X * Real.log (x / Spectral.specSum id X)) X := by
+    Sm X = -Rqc.specSum
+      (fun x => x / Rqc.specSum id X * Real.log (x / Rqc.specSum id X)) X := by
   by_cases hX : X.IsHermitian
-  · simp [Sm, Spectral.specSum, hX, entVec]
-  · simp [Sm, Spectral.specSum, hX]
+  · simp [Sm, Rqc.specSum, hX, entVec]
+  · simp [Sm, Rqc.specSum, hX]
 
 theorem isHermitian_conj_iff {Q : Mat} (hQ : Q ∈ Matrix.unitaryGroup (Fin d) ℂ) (X : Mat) :
     (Q * X * Qᴴ).IsHermitian ↔ X.IsHermitian := by

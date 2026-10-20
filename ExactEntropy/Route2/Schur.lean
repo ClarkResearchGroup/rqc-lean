@@ -2,6 +2,7 @@ import ExactEntropy.Route2.ResolventPath
 import ExactEntropy.Route2.Gradient
 import ExactEntropy.Variance.AffSq
 import ExactEntropy.Variance.OneStep1
+import RqcLean.Matrix.Frobenius
 
 /-!
 # Push-through and the Schur bound for the logarithm term (route2 plan, row `Schur`)
@@ -163,18 +164,18 @@ theorem trace_sandwich (W C P V D : Mat) :
 /-- `frobSq (V diag(g) Vᴴ · W · V diag(g) Vᴴ) ≤ κ² frobSq W` when `gᵢ² ≤ κ` -/
 theorem frobSq_sandwich_le {V : Mat} (hV : V ∈ unitaryGroup (Fin d) ℂ) (g : Fin d → ℝ) {κ : ℝ}
     (hκ0 : 0 ≤ κ) (hκ : ∀ i, g i ^ 2 ≤ κ) (W : Mat) :
-    Walk.frobSq (fr V g * W * fr V g) ≤ κ ^ 2 * Walk.frobSq W := by
+    Rqc.frobSq (fr V g * W * fr V g) ≤ κ ^ 2 * Rqc.frobSq W := by
   have h1 : star V * V = 1 := mem_unitaryGroup_iff'.mp hV
   set B : Mat := star V * W * V with hB
   have e : fr V g * W * fr V g
       = V * (diagonal (fun i => ((g i : ℝ) : ℂ)) * B * diagonal (fun i => ((g i : ℝ) : ℂ))) * star V := by
     unfold fr
     simp only [hB, Matrix.mul_assoc]
-  have hWB : Walk.frobSq B = Walk.frobSq W := by
-    rw [hB, Matrix.mul_assoc, Variance.frobSq_mul_left (Variance.star_mem hV),
-      Variance.frobSq_mul_right hV]
-  rw [e, Variance.frobSq_mul_right (Variance.star_mem hV), Variance.frobSq_mul_left hV, ← hWB]
-  unfold Walk.frobSq
+  have hWB : Rqc.frobSq B = Rqc.frobSq W := by
+    rw [hB, Matrix.mul_assoc, Rqc.frobSq_mul_left (Variance.star_mem hV),
+      Rqc.frobSq_mul_right hV]
+  rw [e, Rqc.frobSq_mul_right (Variance.star_mem hV), Rqc.frobSq_mul_left hV, ← hWB]
+  unfold Rqc.frobSq
   rw [Finset.mul_sum]
   refine Finset.sum_le_sum fun i _ => ?_
   rw [Finset.mul_sum]
@@ -238,7 +239,7 @@ theorem schur_bound {M W C : Mat} (hM : IsUnit M.det) (hC : C.IsHermitian) {ε :
     (hε0 : 0 ≤ ε) (hε1 : ε < 1) (hlo : (C + ε • (1 : Mat)).PosSemidef)
     (hhi : (ε • (1 : Mat) - C).PosSemidef) {s : ℝ} (hs : s ∈ Icc (0:ℝ) 1) :
     |∫ u in Ioi (0:ℝ), phi (M * W * Mᴴ) (M * Mᴴ) (M * C * Mᴴ) s u|
-      ≤ (1 - ε)⁻¹ * Variance.hs W * Real.sqrt ((Mᴴ * M * C * (Mᴴ * M) * C).trace.re) := by
+      ≤ (1 - ε)⁻¹ * Rqc.hs W * Real.sqrt ((Mᴴ * M * C * (Mᴴ * M) * C).trace.re) := by
   obtain ⟨hs0, hs1⟩ := hs
   have hε1' : 0 < 1 - ε := by linarith
   have hp : ∀ i, 1 - ε ≤ 1 + s * hC.eigenvalues i := by
@@ -363,12 +364,12 @@ theorem schur_bound {M W C : Mat} (hM : IsUnit M.det) (hC : C.IsHermitian) {ε :
       _ = _ := by ring
   have hb2 := sum2_le (fun i j => ‖A i j‖) (fun i j => ‖E j i‖ * Real.sqrt (lam i * lam j))
   -- the A-factor
-  have hAf : ∑ i, ∑ j, ‖A i j‖ ^ 2 ≤ (1 - ε)⁻¹ ^ 2 * Walk.frobSq W := by
-    have e : ∑ i, ∑ j, ‖A i j‖ ^ 2 = Walk.frobSq (Q * W * Q) := by
-      change Walk.frobSq A = _
+  have hAf : ∑ i, ∑ j, ‖A i j‖ ^ 2 ≤ (1 - ε)⁻¹ ^ 2 * Rqc.frobSq W := by
+    have e : ∑ i, ∑ j, ‖A i j‖ ^ 2 = Rqc.frobSq (Q * W * Q) := by
+      change Rqc.frobSq A = _
       rw [hA, show V₂ᴴ * Q * W * Q * V₂ = V₂ᴴ * (Q * W * Q) * V₂ by simp only [Matrix.mul_assoc],
-        Variance.frobSq_mul_right hV₂u]
-      exact Variance.frobSq_mul_left (Variance.star_mem hV₂u) _
+        Rqc.frobSq_mul_right hV₂u]
+      exact Rqc.frobSq_mul_left (Variance.star_mem hV₂u) _
     rw [e, hQdef, isqP]
     refine frobSq_sandwich_le hC.eigenvectorUnitary.2 _ (inv_nonneg.2 hε1'.le) (fun i => ?_) W
     rw [inv_pow, Real.sq_sqrt (hpp i).le]
@@ -416,9 +417,9 @@ theorem schur_bound {M W C : Mat} (hM : IsUnit M.det) (hC : C.IsHermitian) {ε :
   refine hb1.trans (hb2.trans ?_)
   rw [hEf]
   refine mul_le_mul_of_nonneg_right ?_ (Real.sqrt_nonneg _)
-  calc Real.sqrt (∑ i, ∑ j, ‖A i j‖ ^ 2) ≤ Real.sqrt ((1 - ε)⁻¹ ^ 2 * Walk.frobSq W) :=
+  calc Real.sqrt (∑ i, ∑ j, ‖A i j‖ ^ 2) ≤ Real.sqrt ((1 - ε)⁻¹ ^ 2 * Rqc.frobSq W) :=
         Real.sqrt_le_sqrt hAf
-    _ = (1 - ε)⁻¹ * Variance.hs W := by
+    _ = (1 - ε)⁻¹ * Rqc.hs W := by
         rw [Real.sqrt_mul (sq_nonneg _), Real.sqrt_sq (inv_nonneg.2 hε1'.le)]; rfl
 
 
@@ -429,8 +430,8 @@ theorem mlog_conjTranspose (X : Mat) : (mlog X)ᴴ = mlog X := by
   · rw [mlog_eq_eig hX]; exact fr_conjTranspose _ _
   · simp [mlog, hX]
 
-theorem frobSq_herm {W : Mat} (hW : Wᴴ = W) : (W * W).trace.re = Walk.frobSq W := by
-  have h := Variance.trace_conjTranspose_mul_self_eq W
+theorem frobSq_herm {W : Mat} (hW : Wᴴ = W) : (W * W).trace.re = Rqc.frobSq W := by
+  have h := Rqc.trace_conjTranspose_mul_self_eq W
   rw [hW] at h
   rw [h, Complex.ofReal_re]
 
@@ -439,7 +440,7 @@ theorem frobSq_herm {W : Mat} (hW : Wᴴ = W) : (W * W).trace.re = Walk.frobSq W
 theorem logterm_hs_le {M C : Mat} (hM : IsUnit M.det) (hC : C.IsHermitian) {ε : ℝ}
     (hε0 : 0 ≤ ε) (hε1 : ε < 1) (hlo : (C + ε • (1 : Mat)).PosSemidef)
     (hhi : (ε • (1 : Mat) - C).PosSemidef) :
-    Variance.hs (Mᴴ * (mlog (M * (1 + C) * Mᴴ) - mlog (M * Mᴴ)) * M)
+    Rqc.hs (Mᴴ * (mlog (M * (1 + C) * Mᴴ) - mlog (M * Mᴴ)) * M)
       ≤ (1 - ε)⁻¹ * Real.sqrt ((Mᴴ * M * C * (Mᴴ * M) * C).trace.re) := by
   have hε1' : 0 < 1 - ε := by linarith
   have hMu : IsUnit M := (Matrix.isUnit_iff_isUnit_det M).mpr hM
@@ -468,20 +469,20 @@ theorem logterm_hs_le {M C : Mat} (hM : IsUnit M.det) (hC : C.IsHermitian) {ε :
   have key := log_diff_eq_iint_conj W M hc hΩ
   rw [← hsum, ← hWdef, frobSq_herm hWh] at key
   have hbd : ∀ s ∈ Set.uIoc (0:ℝ) 1, ‖∫ u in Ioi (0:ℝ), phi (M * W * Mᴴ) (M * Mᴴ) (M * C * Mᴴ) s u‖
-      ≤ (1 - ε)⁻¹ * Variance.hs W * Real.sqrt ((Mᴴ * M * C * (Mᴴ * M) * C).trace.re) := by
+      ≤ (1 - ε)⁻¹ * Rqc.hs W * Real.sqrt ((Mᴴ * M * C * (Mᴴ * M) * C).trace.re) := by
     intro s hs
     rw [uIoc_of_le zero_le_one] at hs
     rw [Real.norm_eq_abs]
     exact schur_bound hM hC hε0 hε1 hlo hhi (Ioc_subset_Icc_self hs)
   have h2 := intervalIntegral.norm_integral_le_of_norm_le_const hbd
-  rw [← key, Real.norm_eq_abs, sub_zero, abs_one, mul_one, ← Variance.hs_sq] at h2
-  have h0 := Variance.hs_nonneg W
+  rw [← key, Real.norm_eq_abs, sub_zero, abs_one, mul_one, ← Rqc.hs_sq] at h2
+  have h0 := Rqc.hs_nonneg W
   set K := (1 - ε)⁻¹ * Real.sqrt ((Mᴴ * M * C * (Mᴴ * M) * C).trace.re)
   have hK : 0 ≤ K := by positivity
-  have h3 : Variance.hs W ^ 2 ≤ K * Variance.hs W := by
-    calc Variance.hs W ^ 2 ≤ |Variance.hs W ^ 2| := le_abs_self _
+  have h3 : Rqc.hs W ^ 2 ≤ K * Rqc.hs W := by
+    calc Rqc.hs W ^ 2 ≤ |Rqc.hs W ^ 2| := le_abs_self _
       _ ≤ _ := h2
-      _ = K * Variance.hs W := by ring
+      _ = K * Rqc.hs W := by ring
   nlinarith
 
 end Route2

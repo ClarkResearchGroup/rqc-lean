@@ -1,6 +1,7 @@
 import ExactEntropy.CChannel.PivotAlgebra
 import Mathlib.MeasureTheory.Constructions.Pi
 import Mathlib.LinearAlgebra.Matrix.PosDef
+import RqcLean.Matrix.Frobenius
 
 /-!
 # The monitored walk `W_t = U_{t-1} B ⋯ U_0 B`
@@ -15,6 +16,7 @@ Main facts: `X_t` is continuous in `U`, positive definite when `B` is invertible
 two-sided quadratic-form bounds (Frobenius constants), and `det X_t = det (B† B)^t`.
 -/
 
+open Rqc
 open MeasureTheory Matrix CChannel
 open scoped ComplexOrder
 
@@ -104,26 +106,6 @@ theorem det_X (t : ℕ) (U : Fin t → HaarTwirl.UG d) : (X B t U).det = (Bᴴ *
     linear_combination (star B.det * B.det * (star B.det * B.det) ^ t) * hu
 
 /-! ## Quadratic-form bounds -/
-
-/-- squared Frobenius norm `Σ_{ij} |M_ij|²` -/
-def frobSq (M : Matrix (Fin d) (Fin d) ℂ) : ℝ := ∑ i, ∑ j, ‖M i j‖ ^ 2
-
-theorem frobSq_nonneg (M : Matrix (Fin d) (Fin d) ℂ) : 0 ≤ frobSq M :=
-  Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ => sq_nonneg _
-
-/-- `|M x|² ≤ ‖M‖_F² |x|²` -/
-theorem normSq_mulVec_le (M : Matrix (Fin d) (Fin d) ℂ) (x : Fin d → ℂ) :
-    ∑ i, ‖(M *ᵥ x) i‖ ^ 2 ≤ frobSq M * ∑ i, ‖x i‖ ^ 2 := by
-  unfold frobSq
-  rw [Finset.sum_mul]
-  refine Finset.sum_le_sum fun i _ => ?_
-  have h1 : ‖(M *ᵥ x) i‖ ≤ ∑ j, ‖M i j‖ * ‖x j‖ := by
-    simp only [mulVec, dotProduct]
-    exact (norm_sum_le _ _).trans (le_of_eq (Finset.sum_congr rfl fun j _ => norm_mul _ _))
-  have h2 := Finset.sum_mul_sq_le_sq_mul_sq Finset.univ (fun j => ‖M i j‖) (fun j => ‖x j‖)
-  calc ‖(M *ᵥ x) i‖ ^ 2 ≤ (∑ j, ‖M i j‖ * ‖x j‖) ^ 2 := by
-        exact pow_le_pow_left₀ (norm_nonneg _) h1 2
-    _ ≤ _ := h2
 
 theorem normSq_W_le (t : ℕ) (U : Fin t → HaarTwirl.UG d) (x : Fin d → ℂ) :
     ∑ i, ‖(W B t U *ᵥ x) i‖ ^ 2 ≤ frobSq B ^ t * ∑ i, ‖x i‖ ^ 2 := by

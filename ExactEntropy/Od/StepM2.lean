@@ -1,5 +1,7 @@
 import ExactEntropy.Od.Normalised
 import ExactEntropy.Od.Scalar
+import RqcLean.Matrix.Frobenius
+import RqcLean.Matrix.Basic
 
 /-!
 # Od/StepM2: one step and iteration for `m̃₂` (od plan, row `StepM2`; `od_note.tex` Lemma M2, Thm mom (a))
@@ -33,12 +35,12 @@ open Route2
 section twirl
 
 theorem trace_coe_re_of_herm {P : Mat} (hP : P.IsHermitian) : ((P.trace.re : ℝ) : ℂ) = P.trace := by
-  have h := PoincareProof.trace_mul_herm_real P 1 hP isHermitian_one
+  have h := Rqc.trace_mul_herm_real P 1 hP isHermitian_one
   rwa [Matrix.mul_one] at h
 
 theorem trace_mul_coe_re {P Q : Mat} (hP : P.IsHermitian) (hQ : Q.IsHermitian) :
     (((P * Q).trace.re : ℝ) : ℂ) = (P * Q).trace :=
-  PoincareProof.trace_mul_herm_real P Q hP hQ
+  Rqc.trace_mul_herm_real P Q hP hQ
 
 theorem int_sub3 {f g h : UG d → ℝ} (hf : Integrable f haarU) (hg : Integrable g haarU)
     (hh : Integrable h haarU) :
@@ -197,8 +199,8 @@ section pathwise
 theorem abs_re_trace_le {P X : Mat} (hP : P.PosSemidef) {c : ℝ}
     (hlo : (X + c • (1 : Mat)).PosSemidef) (hhi : (c • (1 : Mat) - X).PosSemidef) :
     |(P * X).trace.re| ≤ c * P.trace.re := by
-  have h1 := re_trace_mul_nonneg hP hhi
-  have h2 := re_trace_mul_nonneg hP hlo
+  have h1 := Rqc.re_trace_mul_nonneg hP hhi
+  have h2 := Rqc.re_trace_mul_nonneg hP hlo
   simp only [Matrix.mul_sub, Matrix.mul_add, Matrix.mul_smul, Matrix.mul_one, trace_sub, trace_add,
     trace_smul, Complex.sub_re, Complex.add_re, Complex.real_smul, Complex.re_ofReal_mul] at h1 h2
   rw [abs_le]; constructor <;> linarith
@@ -420,12 +422,12 @@ theorem P1_m2n_le (hd : 2 ≤ d) (hBB : B * Bᴴ = 1 + C) (hC : C.IsHermitian) (
   set c3 := (Γ * Γ * Γ).trace.re with hc3def
   set k := (C * C).trace.re / ((d : ℝ) ^ 2 - 1) with hkdef
   have hk : 0 ≤ k := by
-    have h := Variance.trace_conjTranspose_mul_self_eq C
+    have h := Rqc.trace_conjTranspose_mul_self_eq C
     rw [hC.eq] at h
     have hd1 : (0 : ℝ) ≤ (d : ℝ) ^ 2 - 1 := by
       have : (2 : ℝ) ≤ d := by exact_mod_cast hd
       nlinarith
-    rw [hkdef, h, Complex.ofReal_re]; exact div_nonneg (Walk.frobSq_nonneg _) hd1
+    rw [hkdef, h, Complex.ofReal_re]; exact div_nonneg (Rqc.frobSq_nonneg _) hd1
   have h1e : 0 < 1 - ε := by linarith
   set v := 4 * ε / (1 - ε) with hv
   set w := 1 / (1 - ε) ^ 2 with hw

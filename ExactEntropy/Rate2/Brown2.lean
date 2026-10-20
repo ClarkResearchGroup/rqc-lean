@@ -1,5 +1,6 @@
 import ExactEntropy.Rate2.ExactT2
 import ExactEntropy.Rate.CovB
+import RqcLean.Analysis.EulerMaclaurin
 
 /-!
 # Rate note 2, §4: the Brownian closed forms (`prop:closed`, l. 296–341; appendix A, l. 770–789)
@@ -136,19 +137,19 @@ theorem Kcov_div_sq (d : ℕ) (hd : 1 ≤ d) (τ : ℝ) :
 /-! ### Summation rules for Prop. 4.1 (`checks/brown_T2_reduce.py`: `S(a, m₀)`, `G(m₀)`) -/
 
 private lemma b2_Φ_succ (r : ℝ) (N : ℕ) :
-    EulerMaclaurin.Φ r (N + 1) = EulerMaclaurin.Φ r N + r ^ (N + 1) / ((N : ℝ) + 1) := by
-  unfold EulerMaclaurin.Φ; rw [sum_Icc_succ_top (by omega)]; push_cast; ring
+    Rqc.EulerMaclaurin.Φ r (N + 1) = Rqc.EulerMaclaurin.Φ r N + r ^ (N + 1) / ((N : ℝ) + 1) := by
+  unfold Rqc.EulerMaclaurin.Φ; rw [sum_Icc_succ_top (by omega)]; push_cast; ring
 
 private lemma b2_H_succ (N : ℕ) :
-    EulerMaclaurin.H (N + 1) = EulerMaclaurin.H N + 1 / ((N : ℝ) + 1) := by
-  unfold EulerMaclaurin.H; rw [sum_Icc_succ_top (by omega)]; push_cast; ring
+    Rqc.EulerMaclaurin.H (N + 1) = Rqc.EulerMaclaurin.H N + 1 / ((N : ℝ) + 1) := by
+  unfold Rqc.EulerMaclaurin.H; rw [sum_Icc_succ_top (by omega)]; push_cast; ring
 
 private lemma b2_sumA (r : ℝ) (k : ℕ) :
     r ^ 2 * ∑ m ∈ Icc 3 (k + 2), r ^ (m - 1) / ((m : ℝ) + 1)
-      = EulerMaclaurin.Φ r (k + 3) - r - r ^ 2 / 2 - r ^ 3 / 3 := by
+      = Rqc.EulerMaclaurin.Φ r (k + 3) - r - r ^ 2 / 2 - r ^ 3 / 3 := by
   induction k with
   | zero =>
-    simp only [EulerMaclaurin.Φ]
+    simp only [Rqc.EulerMaclaurin.Φ]
     rw [show Icc 3 (0 + 2) = ∅ by rfl, sum_empty]
     simp [sum_Icc_succ_top]; ring
   | succ n ih =>
@@ -159,9 +160,9 @@ private lemma b2_sumA (r : ℝ) (k : ℕ) :
     ring
 
 private lemma b2_sumB (r : ℝ) (k : ℕ) :
-    ∑ m ∈ Icc 3 (k + 2), r ^ (m - 1) / ((m : ℝ) - 2) = r * EulerMaclaurin.Φ r k := by
+    ∑ m ∈ Icc 3 (k + 2), r ^ (m - 1) / ((m : ℝ) - 2) = r * Rqc.EulerMaclaurin.Φ r k := by
   induction k with
-  | zero => simp [EulerMaclaurin.Φ]
+  | zero => simp [Rqc.EulerMaclaurin.Φ]
   | succ n ih =>
     rw [show n + 1 + 2 = (n + 2) + 1 by ring, sum_Icc_succ_top (by omega), ih, b2_Φ_succ]
     rw [show n + 2 + 1 - 1 = n + 1 + 1 by omega]
@@ -179,10 +180,10 @@ private lemma b2_geomA (r : ℝ) (k : ℕ) :
 
 private lemma b2_sumA' (r : ℝ) (k : ℕ) :
     r * ∑ m ∈ Icc 4 (k + 3), r ^ (m - 1) / (m : ℝ)
-      = EulerMaclaurin.Φ r (k + 3) - r - r ^ 2 / 2 - r ^ 3 / 3 := by
+      = Rqc.EulerMaclaurin.Φ r (k + 3) - r - r ^ 2 / 2 - r ^ 3 / 3 := by
   induction k with
   | zero =>
-    simp only [EulerMaclaurin.Φ]
+    simp only [Rqc.EulerMaclaurin.Φ]
     rw [show Icc 4 (0 + 3) = ∅ by rfl, sum_empty]
     simp [sum_Icc_succ_top]; ring
   | succ n ih =>
@@ -192,9 +193,9 @@ private lemma b2_sumA' (r : ℝ) (k : ℕ) :
     ring
 
 private lemma b2_sumB' (r : ℝ) (k : ℕ) :
-    ∑ m ∈ Icc 4 (k + 3), r ^ (m - 1) / ((m : ℝ) - 3) = r ^ 2 * EulerMaclaurin.Φ r k := by
+    ∑ m ∈ Icc 4 (k + 3), r ^ (m - 1) / ((m : ℝ) - 3) = r ^ 2 * Rqc.EulerMaclaurin.Φ r k := by
   induction k with
-  | zero => simp [EulerMaclaurin.Φ]
+  | zero => simp [Rqc.EulerMaclaurin.Φ]
   | succ n ih =>
     rw [show n + 1 + 3 = (n + 3) + 1 by ring, sum_Icc_succ_top (by omega), ih, b2_Φ_succ]
     rw [show n + 3 + 1 - 1 = n + 1 + 2 by omega]
@@ -211,7 +212,7 @@ private lemma b2_geomB (r : ℝ) (k : ℕ) :
     ring
 
 private lemma b2_Φ_down (r : ℝ) (N : ℕ) :
-    EulerMaclaurin.Φ r N = EulerMaclaurin.Φ r (N + 1) - r ^ (N + 1) / ((N : ℝ) + 1) := by
+    Rqc.EulerMaclaurin.Φ r N = Rqc.EulerMaclaurin.Φ r (N + 1) - r ^ (N + 1) / ((N : ℝ) + 1) := by
   rw [b2_Φ_succ]; ring
 
 /-- **Proposition 4.1** (closed form; the note's computer-algebra step): for `d ≥ 4`, `τ > 0`,
@@ -333,19 +334,19 @@ theorem dz2B_closed (d : ℕ) (hd : 4 ≤ d) (τ : ℝ) (hτ : 0 < τ) :
   -- the values of the six sums (`S(a, m₀)`, `G(m₀)`)
   have hr1 : r ≠ 1 := by rw [hra]; intro h; rw [inv_eq_one] at h; linarith
   have hr1' : (1 : ℝ) - r ≠ 0 := sub_ne_zero.mpr (Ne.symm hr1)
-  have hΦ3 : EulerMaclaurin.Φ r (k + 3) = EulerMaclaurin.Φ r (k + 4) - R / D := by
+  have hΦ3 : Rqc.EulerMaclaurin.Φ r (k + 3) = Rqc.EulerMaclaurin.Φ r (k + 4) - R / D := by
     rw [b2_Φ_down r (k + 3), show k + 3 + 1 = k + 4 from rfl, hrR, hD]; push_cast; ring
-  have hΦ2 : EulerMaclaurin.Φ r (k + 2) = EulerMaclaurin.Φ r (k + 4) - R / D - R * a / (D - 1) := by
+  have hΦ2 : Rqc.EulerMaclaurin.Φ r (k + 2) = Rqc.EulerMaclaurin.Φ r (k + 4) - R / D - R * a / (D - 1) := by
     rw [b2_Φ_down r (k + 2), show k + 2 + 1 = k + 3 from rfl, hΦ3, hr3, hD]; push_cast; ring
-  have hΦ1 : EulerMaclaurin.Φ r (k + 1)
-      = EulerMaclaurin.Φ r (k + 4) - R / D - R * a / (D - 1) - R * a ^ 2 / (D - 2) := by
+  have hΦ1 : Rqc.EulerMaclaurin.Φ r (k + 1)
+      = Rqc.EulerMaclaurin.Φ r (k + 4) - R / D - R * a / (D - 1) - R * a ^ 2 / (D - 2) := by
     rw [b2_Φ_down r (k + 1), show k + 1 + 1 = k + 2 from rfl, hΦ2, hr2, hD]; push_cast; ring
-  have hSAv : SA = a ^ 2 * (EulerMaclaurin.Φ r (k + 4) + R * r / (D + 1) - r - r ^ 2 / 2 - r ^ 3 / 3) := by
+  have hSAv : SA = a ^ 2 * (Rqc.EulerMaclaurin.Φ r (k + 4) + R * r / (D + 1) - r - r ^ 2 / 2 - r ^ 3 / 3) := by
     have h := b2_sumA r (k + 2)
     rw [show k + 2 + 2 = k + 4 from rfl, show k + 2 + 3 = k + 4 + 1 from rfl, b2_Φ_succ r (k + 4),
       hr5, ← hSA, ← hD] at h
     rw [← h, ← mul_assoc, ← mul_pow, mul_comm a r, har, one_pow, one_mul]
-  have hSBv : SB = r * (EulerMaclaurin.Φ r (k + 4) - R / D - R * a / (D - 1)) := by
+  have hSBv : SB = r * (Rqc.EulerMaclaurin.Φ r (k + 4) - R / D - R * a / (D - 1)) := by
     have h := b2_sumB r (k + 2)
     rw [show k + 2 + 2 = k + 4 from rfl, ← hSB, hΦ2] at h
     exact h
@@ -353,11 +354,11 @@ theorem dz2B_closed (d : ℕ) (hd : 4 ≤ d) (τ : ℝ) (hτ : 0 < τ) :
     have h := b2_geomA r (k + 2)
     rw [show k + 2 + 2 = k + 4 from rfl, ← hSC, hrR] at h
     rw [← h]; field_simp
-  have hSA'v : SA' = a * (EulerMaclaurin.Φ r (k + 4) - r - r ^ 2 / 2 - r ^ 3 / 3) := by
+  have hSA'v : SA' = a * (Rqc.EulerMaclaurin.Φ r (k + 4) - r - r ^ 2 / 2 - r ^ 3 / 3) := by
     have h := b2_sumA' r (k + 1)
     rw [show k + 1 + 3 = k + 4 from rfl, ← hSA'] at h
     rw [← h, ← mul_assoc, mul_comm a r, har, one_mul]
-  have hSB'v : SB' = r ^ 2 * (EulerMaclaurin.Φ r (k + 4) - R / D - R * a / (D - 1) - R * a ^ 2 / (D - 2)) := by
+  have hSB'v : SB' = r ^ 2 * (Rqc.EulerMaclaurin.Φ r (k + 4) - R / D - R * a / (D - 1) - R * a ^ 2 / (D - 2)) := by
     have h := b2_sumB' r (k + 1)
     rw [show k + 1 + 3 = k + 4 from rfl, ← hSB', hΦ1] at h
     exact h
@@ -366,35 +367,35 @@ theorem dz2B_closed (d : ℕ) (hd : 4 ≤ d) (τ : ℝ) (hτ : 0 < τ) :
     rw [show k + 1 + 3 = k + 4 from rfl, ← hSC', hrR] at h
     rw [← h]; field_simp
   -- harmonic numbers
-  have hH2 : EulerMaclaurin.H (k + 4 + 2) = EulerMaclaurin.H (k + 4) + 1 / (D + 1) + 1 / (D + 2) := by
+  have hH2 : Rqc.EulerMaclaurin.H (k + 4 + 2) = Rqc.EulerMaclaurin.H (k + 4) + 1 / (D + 1) + 1 / (D + 2) := by
     rw [show k + 4 + 2 = k + 4 + 1 + 1 from rfl, b2_H_succ, b2_H_succ, hD]; push_cast; ring
-  have hH1 : EulerMaclaurin.H (k + 4 + 1) = EulerMaclaurin.H (k + 4) + 1 / (D + 1) := by
+  have hH1 : Rqc.EulerMaclaurin.H (k + 4 + 1) = Rqc.EulerMaclaurin.H (k + 4) + 1 / (D + 1) := by
     rw [b2_H_succ, hD]
-  have hH1m : EulerMaclaurin.H (k + 4 - 1) = EulerMaclaurin.H (k + 4) - 1 / D := by
-    rw [show k + 4 - 1 = k + 3 by omega, show EulerMaclaurin.H (k + 4) = EulerMaclaurin.H (k + 3 + 1)
+  have hH1m : Rqc.EulerMaclaurin.H (k + 4 - 1) = Rqc.EulerMaclaurin.H (k + 4) - 1 / D := by
+    rw [show k + 4 - 1 = k + 3 by omega, show Rqc.EulerMaclaurin.H (k + 4) = Rqc.EulerMaclaurin.H (k + 3 + 1)
       from rfl, b2_H_succ (k + 3), hD]; push_cast; ring
-  have hH2m : EulerMaclaurin.H (k + 4 - 2) = EulerMaclaurin.H (k + 4) - 1 / D - 1 / (D - 1) := by
-    rw [show k + 4 - 2 = k + 2 by omega, show EulerMaclaurin.H (k + 4) = EulerMaclaurin.H (k + 2 + 1 + 1)
+  have hH2m : Rqc.EulerMaclaurin.H (k + 4 - 2) = Rqc.EulerMaclaurin.H (k + 4) - 1 / D - 1 / (D - 1) := by
+    rw [show k + 4 - 2 = k + 2 by omega, show Rqc.EulerMaclaurin.H (k + 4) = Rqc.EulerMaclaurin.H (k + 2 + 1 + 1)
       from rfl, b2_H_succ (k + 2 + 1), b2_H_succ (k + 2), hD]; push_cast; ring
   -- EDEM (as in `Rate.covB_closed`)
-  have hΓ : EulerMaclaurin.Γ r (k + 4 - 1) = (r - R) / (1 - r) := by
-    have h1 := EulerMaclaurin.Γ_add_one r (k + 4 - 1)
+  have hΓ : Rqc.EulerMaclaurin.Γ r (k + 4 - 1) = (r - R) / (1 - r) := by
+    have h1 := Rqc.EulerMaclaurin.Γ_add_one r (k + 4 - 1)
     rw [show k + 4 - 1 + 1 = k + 4 by omega, geom_sum_eq hr1, hrR] at h1
     have : r - 1 ≠ 0 := sub_ne_zero.mpr hr1
     field_simp
     field_simp at h1
     linarith
-  have hED : EulerMaclaurin.EDEM τ (k + 4) = EulerMaclaurin.H (k + 4) - 1 + τ * (D - 1) / (2 * D ^ 2)
-      - (1 / D) * (D * (EulerMaclaurin.Φ r (k + 4) - R / D) - EulerMaclaurin.Γ r (k + 4 - 1)) := by
+  have hED : EulerMaclaurin.EDEM τ (k + 4) = Rqc.EulerMaclaurin.H (k + 4) - 1 + τ * (D - 1) / (2 * D ^ 2)
+      - (1 / D) * (D * (Rqc.EulerMaclaurin.Φ r (k + 4) - R / D) - Rqc.EulerMaclaurin.Γ r (k + 4 - 1)) := by
     have hexp : ∀ j : ℕ, exp (-τ * j / D) = r ^ j := fun j => by
       rw [hr, ← exp_nat_mul]; congr 1; ring
     unfold EulerMaclaurin.EDEM
-    rw [sum_congr rfl (fun j _ => by rw [hexp j]), EulerMaclaurin.sum_weights,
-      EulerMaclaurin.Φ_pred _ _ (by omega), hrR]
-  have hΦ : EulerMaclaurin.Φ r (k + 4) = EulerMaclaurin.H (k + 4) + Rate.sigmaCov (k + 4) τ :=
-    EulerMaclaurin.Φ_eq τ (k + 4) (by omega)
+    rw [sum_congr rfl (fun j _ => by rw [hexp j]), Rqc.EulerMaclaurin.sum_weights,
+      Rqc.EulerMaclaurin.Φ_pred _ _ (by omega), hrR]
+  have hΦ : Rqc.EulerMaclaurin.Φ r (k + 4) = Rqc.EulerMaclaurin.H (k + 4) + Rate.sigmaCov (k + 4) τ :=
+    Rqc.EulerMaclaurin.Φ_eq τ (k + 4) (by omega)
   rw [hSAv, hSBv, hSCv, hSA'v, hSB'v, hSC'v, hH2, hH1, hH1m, hH2m, hED, hΓ, hΦ, hra]
-  generalize EulerMaclaurin.H (k + 4) = h
+  generalize Rqc.EulerMaclaurin.H (k + 4) = h
   generalize Rate.sigmaCov (k + 4) τ = s
   clear_value SA SB SC SA' SB' SC' r R a b x D
   subst hτx

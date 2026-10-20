@@ -1,6 +1,7 @@
 import ExactEntropy.Variance.Spectral
 import ExactEntropy.Variance.AffSq
 import ExactEntropy.Variance.Telescope
+import RqcLean.Matrix.Frobenius
 
 /-!
 # One-step Loewner comparison and the Lipschitz bound (Tier 1, step 3)
@@ -22,6 +23,7 @@ as in `AffSq`), and `g u = F (HaarTwirl.step B u Y) = F (Bᴴ uᴴ Y u B)` for a
 Quadratic forms are `star x ⬝ᵥ (M *ᵥ x)` and Loewner order is explicit `PosSemidef` of differences.
 -/
 
+open Rqc
 open Matrix
 open scoped ComplexOrder
 
@@ -94,7 +96,7 @@ theorem abs_re_quad_le (E : Mat) (x : Fin d → ℂ) :
           Real.sum_mul_le_sqrt_mul_sqrt _ _ _
       _ = hs E * nsq x := by
           congr 1
-          · rw [hs, Walk.frobSq, Finset.sum_product]
+          · rw [hs, Rqc.frobSq, Finset.sum_product]
           · have : ∑ p ∈ Finset.univ ×ˢ Finset.univ,
                 (fun p : Fin d × Fin d => ‖x p.1‖ * ‖x p.2‖) p ^ 2 = nsq x ^ 2 := by
               rw [Finset.sum_product, nsq, sq (∑ i, ‖x i‖ ^ 2), Finset.sum_mul_sum]
@@ -115,7 +117,7 @@ theorem hs_conj_sub_le {C R : Mat} {ε : ℝ} (hε0 : 0 ≤ ε) (hC : Cᴴ = C)
     rw [this]
     simp only [Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_one, Matrix.one_mul, Matrix.mul_assoc, hR1]
     abel
-  have hfE : Walk.frobSq (R * C * Rᴴ - C) ≤ (2 * ε) ^ 2 * Walk.frobSq (R - 1) := by
+  have hfE : Rqc.frobSq (R * C * Rᴴ - C) ≤ (2 * ε) ^ 2 * Rqc.frobSq (R - 1) := by
     rw [hEeq, frobSq_mul_right (star_mem hR)]
     have hCe := spec_eq (show C.IsHermitian from hC)
     have hVu := (Matrix.IsHermitian.eigenvectorUnitary (show C.IsHermitian from hC)).2
@@ -134,9 +136,9 @@ theorem hs_conj_sub_le {C R : Mat} {ε : ℝ} (hε0 : 0 ≤ ε) (hC : Cᴴ = C)
     rw [← hCe] at this
     exact this
   rw [hs, hs]
-  calc Real.sqrt (Walk.frobSq (R * C * Rᴴ - C))
-      ≤ Real.sqrt ((2 * ε) ^ 2 * Walk.frobSq (R - 1)) := Real.sqrt_le_sqrt hfE
-    _ = 2 * ε * Real.sqrt (Walk.frobSq (R - 1)) := by
+  calc Real.sqrt (Rqc.frobSq (R * C * Rᴴ - C))
+      ≤ Real.sqrt ((2 * ε) ^ 2 * Rqc.frobSq (R - 1)) := Real.sqrt_le_sqrt hfE
+    _ = 2 * ε * Real.sqrt (Rqc.frobSq (R - 1)) := by
         rw [Real.sqrt_mul (sq_nonneg _), Real.sqrt_sq (by linarith)]
 
 /-- `|re ⟨y, C y⟩| ≤ ε ‖y‖²` -/

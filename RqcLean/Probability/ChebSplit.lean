@@ -3,6 +3,7 @@ import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.MeasureTheory.Integral.Bochner.Set
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Linarith
+import RqcLean.Analysis.LogTaylor
 
 /-!
 # Lemma logZ (Chebyshev split at `Z = 1/2`) of `exact_entropy_critical.tex`, parts (i)–(ii)
@@ -23,52 +24,9 @@ Mathlib in that form).
 
 open MeasureTheory ProbabilityTheory Real
 
-namespace ChebSplit
+namespace Rqc.ChebSplit
 
 /-! ## The pointwise inequalities -/
-
-/-- `|log(1+u) − u| ≤ u²` for `u ≥ 0`. -/
-theorem abs_r_le_sq_of_nonneg (u : ℝ) (hu : 0 ≤ u) : |log (1 + u) - u| ≤ u ^ 2 := by
-  have h1 : log (1 + u) ≤ u := by
-    have := log_le_sub_one_of_pos (x := 1 + u) (by linarith)
-    linarith
-  have h2 : u - u ^ 2 ≤ log (1 + u) := by
-    have h := one_sub_inv_le_log_of_pos (x := 1 + u) (by linarith)
-    -- 1 - 1/(1+u) = u/(1+u) ≥ u - u²
-    have hpos : 0 < 1 + u := by linarith
-    have : u - u ^ 2 ≤ 1 - (1 + u)⁻¹ := by
-      rw [inv_eq_one_div, show (1:ℝ) - 1 / (1 + u) = u / (1 + u) by field_simp; ring, le_div_iff₀ hpos]
-      nlinarith
-    linarith
-  rw [abs_le]; constructor <;> nlinarith
-
-/-- `|log(1+u) − u| ≤ u²` for `−1/2 ≤ u ≤ 0`, from the five-term Taylor estimate. -/
-theorem abs_r_le_sq_of_nonpos (u : ℝ) (hu : -1/2 ≤ u) (hu0 : u ≤ 0) : |log (1 + u) - u| ≤ u ^ 2 := by
-  -- Mathlib: |Σ_{i<n} x^{i+1}/(i+1) + log(1-x)| ≤ |x|^{n+1}/(1-|x|) for |x| < 1; take x = -u, n = 4
-  have hx : |(-u)| < 1 := abs_lt.mpr ⟨by linarith, by linarith⟩
-  have h := abs_log_sub_add_sum_range_le hx 4
-  have hx' : |(-u)| = -u := abs_of_nonneg (by linarith)
-  rw [hx'] at h
-  simp only [Finset.sum_range_succ, Finset.sum_range_zero] at h
-  norm_num at h
-  -- h : |(-u + u^2/2 - u^3/3 + u^4/4 - u^5/5) + log (1 + u)| ≤ (-u)^5/(1 + u)   (up to normalisation)
-  have hpos : 0 < 1 + u := by linarith
-  have htail : (-u) ^ 5 / (1 + u) ≤ 2 * (-u) ^ 5 := by
-    rw [div_le_iff₀ hpos]
-    have : 0 ≤ (-u) ^ 5 := pow_nonneg (by linarith) 5
-    nlinarith
-  have hu2 : 0 ≤ u ^ 2 := by positivity
-  have hcube : -u ^ 3 ≤ u ^ 2 / 2 := by nlinarith
-  have hfour : u ^ 4 ≤ u ^ 2 / 4 := by nlinarith
-  have hfive : -u ^ 5 ≤ u ^ 2 / 8 := by nlinarith [sq_nonneg u, sq_nonneg (u ^ 2)]
-  rw [abs_le] at h ⊢
-  constructor <;> nlinarith [h.1, h.2]
-
-/-- Combined: `|log(1+u) − u| ≤ u²` for `u ≥ −1/2`. -/
-theorem abs_r_le_sq (u : ℝ) (hu : -1/2 ≤ u) : |log (1 + u) - u| ≤ u ^ 2 := by
-  rcases le_or_gt 0 u with h | h
-  · exact abs_r_le_sq_of_nonneg u h
-  · exact abs_r_le_sq_of_nonpos u hu h.le
 
 /-- On `𝒜`: if `0 < z₀ ≤ z < 1/2` then `|log z − (z − 1)| ≤ −log z₀ + 1`. -/
 theorem abs_r_le_of_small (z z0 : ℝ) (hz0 : 0 < z0) (hz : z0 ≤ z) (hz1 : z < 1/2) :
@@ -438,6 +396,4 @@ theorem fluct (Z D m2 S : Ω → ℝ) (hZm : Measurable Z) (hDm : Measurable D) 
     _ ≤ 2 * √(variance Z μ) * (√ℳ + exp (-1)) + (5 + 4 * (-log z0) + 4 * L) * variance Z μ := by
       nlinarith [h1, h2, h7, h8]
 
-end ChebSplit
-
-#print axioms ChebSplit.fluct
+end Rqc.ChebSplit

@@ -3,6 +3,7 @@ import ExactEntropy.Variance.Tier1
 import ExactEntropy.Variance.Moments
 import ExactEntropy.Rate2.Cubic
 import ExactEntropy.HC.Assembly
+import RqcLean.Matrix.SpecSum
 
 /-!
 # Tier 2: Theorem B of `variance_note.tex` (eq. (Bsimple))
@@ -32,12 +33,12 @@ local notation "Mat" => Matrix (Fin d) (Fin d) ℂ
 
 theorem mt_normEig {X : Mat} (hX : X.PosDef) (hd : 0 < d) (n : ℕ) :
     Pointwise.mt (normEig hX.1) n
-      = (Spectral.specSum (fun x => x ^ n) X / d) / (Spectral.specSum id X / d) ^ n := by
+      = (Rqc.specSum (fun x => x ^ n) X / d) / (Rqc.specSum id X / d) ^ n := by
   have hp := hX.eigenvalues_pos
   have hc : 0 < ∑ j, hX.1.eigenvalues j :=
     Finset.sum_pos (fun j _ => hp j) ⟨⟨0, hd⟩, Finset.mem_univ _⟩
   have hdR : (0 : ℝ) < d := by exact_mod_cast hd
-  rw [Spectral.specSum_of_isHermitian hX.1, Spectral.specSum_of_isHermitian hX.1]
+  rw [Rqc.specSum_of_isHermitian hX.1, Rqc.specSum_of_isHermitian hX.1]
   unfold Pointwise.mt normEig
   simp only [id]
   rw [Finset.sum_div, Finset.sum_div, one_div, Finset.mul_sum]
@@ -60,26 +61,26 @@ theorem Gbar_nonneg (hd : 2 ≤ d) : 0 ≤ Pointwise.Gbar d := by
 /-- the threshold split at `Z = 1/2`, pointwise -/
 theorem dGm_split {X : Mat} (hX : X.PosDef) (hd : 2 ≤ d) (a : ℝ) (ha : 0 < a) :
     (d : ℝ) * Gm X ≤ (1065 / 1000 : ℝ) * a
-        + (2148 / 1000 : ℝ) * 8 * (Spectral.specSum (fun x => x ^ 3) X / d) / a
-        + 8 * (Spectral.specSum (fun x => x ^ 2) X / d) * Real.log a ^ 2
-        + 4 * d * Pointwise.Gbar d * (Spectral.specSum id X / d - 1) ^ 2 := by
+        + (2148 / 1000 : ℝ) * 8 * (Rqc.specSum (fun x => x ^ 3) X / d) / a
+        + 8 * (Rqc.specSum (fun x => x ^ 2) X / d) * Real.log a ^ 2
+        + 4 * d * Pointwise.Gbar d * (Rqc.specSum id X / d - 1) ^ 2 := by
   have hd0 : 0 < d := by omega
   have hdR : (0 : ℝ) < d := by exact_mod_cast hd0
   set l := normEig hX.1
   have hpos : ∀ i, 0 < l i := normEig_pos hX
   have hsum : ∑ i, l i = 1 := normEig_sum hX hd0
   have hp := hX.eigenvalues_pos
-  set Z := Spectral.specSum id X / d with hZ
-  set m2 := Spectral.specSum (fun x => x ^ 2) X / d with hm2
-  set m3 := Spectral.specSum (fun x => x ^ 3) X / d with hm3
+  set Z := Rqc.specSum id X / d with hZ
+  set m2 := Rqc.specSum (fun x => x ^ 2) X / d with hm2
+  set m3 := Rqc.specSum (fun x => x ^ 3) X / d with hm3
   have hZ0 : 0 < Z := by
-    rw [hZ, Spectral.specSum_of_isHermitian hX.1]
+    rw [hZ, Rqc.specSum_of_isHermitian hX.1]
     exact div_pos (Finset.sum_pos (fun j _ => hp j) ⟨⟨0, hd0⟩, Finset.mem_univ _⟩) hdR
   have hm20 : 0 ≤ m2 := by
-    rw [hm2, Spectral.specSum_of_isHermitian hX.1]
+    rw [hm2, Rqc.specSum_of_isHermitian hX.1]
     exact div_nonneg (Finset.sum_nonneg fun j _ => by have := hp j; positivity) hdR.le
   have hm30 : 0 ≤ m3 := by
-    rw [hm3, Spectral.specSum_of_isHermitian hX.1]
+    rw [hm3, Rqc.specSum_of_isHermitian hX.1]
     exact div_nonneg (Finset.sum_nonneg fun j _ => by have := hp j; positivity) hdR.le
   have hGb := Gbar_nonneg hd
   have hlog2 : 0 ≤ Real.log a ^ 2 := sq_nonneg _

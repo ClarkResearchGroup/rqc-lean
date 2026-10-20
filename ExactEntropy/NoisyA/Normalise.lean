@@ -1,7 +1,8 @@
 import ExactEntropy.NoisyA.Twirl2
-import ExactEntropy.NoisyA.LogConvex
+import RqcLean.Analysis.Moments
 import ExactEntropy.NoisyA.Peierls
 import ExactEntropy.NoisyA.Statement
+import RqcLean.Matrix.Basic
 
 /-!
 # NoisyA/Normalise: Lemma 5, Step 3 of `moment_theorem.tex` (the normalisation `(1+ξ)^{-n}`)
@@ -14,8 +15,8 @@ Convention (that of `Twirl2`, `V = U†PU`): `ρ` a density matrix (`tr ρ = 1`)
 * **Real analysis** (`Normalise`): `R2 n ξ = (1+ξ)^{-n} − (1 − nξ)`; exact identity
   `R2 n ξ = ξ² Q_n(ξ)`, `Q_n = ∑_{k=1}^n ∑_{j=1}^k (1+ξ)^{-j}` (`R2_eq`, no calculus), hence for `|ξ| ≤ 1/2`:
   `0 ≤ R2 n ξ ≤ C_n ξ²`, `C_n = CR n = n² 2ⁿ` (`R2_nonneg`, `R2_le`; `n² 2ⁿ ≤ n(n+1)2^{n+2}`).
-* **Moments**: `mt_eq_lc` (`m̃_k(ρ) = LogConvex.mt (dλ) k`, `λ` = eigenvalues of `ρ ⪰ 0`), `mt_succ_le_d`
-  (`m̃_{k+1} ≤ d m̃_k`, via `LogConvex.mt_succ_le`), `mt_le_succ`, `mt_nonneg'`, `one_le_mt'`, `mt_two_le` (`m̃_2 ≤ d`).
+* **Moments**: `mt_eq_lc` (`m̃_k(ρ) = Rqc.LogConvex.mt (dλ) k`, `λ` = eigenvalues of `ρ ⪰ 0`), `mt_succ_le_d`
+  (`m̃_{k+1} ≤ d m̃_k`, via `Rqc.LogConvex.mt_succ_le`), `mt_le_succ`, `mt_nonneg'`, `one_le_mt'`, `mt_two_le` (`m̃_2 ≤ d`).
 * **Haar identities** (`Twirl2.integral_trace_conj`, `integral_trace_mul_trace`):
   - `integral_xi`: `E ξ = 0` (`tr C = 0`);
   - `integral_xi_sq`, `integral_xi_sq_mt`: `E ξ² = tr C² (d tr ρ² − 1)/(d(d²−1)) = tr C² (m̃_2 − 1)/(d(d²−1))`;
@@ -173,14 +174,6 @@ theorem herm_conjV {ρ : Mat d} (hρ : ρ.IsHermitian) (U : UG d) :
   simpa [Matrix.star_eq_conjTranspose] using
     Matrix.isHermitian_conjTranspose_mul_mul (U : Matrix (Fin d) (Fin d) ℂ) hρ
 
-/-- the trace of a product of two Hermitian matrices is real -/
-theorem trace_mul_eq_ofReal {P Q : Mat d} (hP : P.IsHermitian) (hQ : Q.IsHermitian) :
-    (P * Q).trace = (((P * Q).trace.re : ℝ) : ℂ) := by
-  have h : (starRingEnd ℂ) (P * Q).trace = (P * Q).trace := by
-    rw [← Complex.star_def, ← Matrix.trace_conjTranspose, Matrix.conjTranspose_mul, hP.eq, hQ.eq,
-      Matrix.trace_mul_comm]
-  exact (Complex.conj_eq_iff_re.1 h).symm
-
 theorem continuous_xi (ρ C : Mat d) : Continuous (xi ρ C) :=
   Complex.continuous_re.comp (Continuous.matrix_trace (continuous_const.matrix_mul (continuous_V ρ)))
 
@@ -206,7 +199,7 @@ variable {ρ C A : Mat d}
 theorem trace_xi (hρ : ρ.IsHermitian) (hC : C.IsHermitian) (U : UG d) :
     (C * (star (U : Matrix (Fin d) (Fin d) ℂ) * ρ * (U : Matrix (Fin d) (Fin d) ℂ))).trace
       = ((xi ρ C U : ℝ) : ℂ) :=
-  trace_mul_eq_ofReal hC (herm_conjV hρ U)
+  Rqc.trace_mul_eq_ofReal hC (herm_conjV hρ U)
 
 /-- `E ξ = tr C · tr ρ / d` (real part), in particular `E ξ = 0` for `tr C = 0` -/
 theorem integral_xi (hd : 0 < d) (hCt : C.trace = 0) : ∫ U, xi ρ C U ∂haarU = 0 := by
@@ -238,8 +231,8 @@ theorem integral_xi_sq (hd : 2 ≤ d) (hρ : ρ.IsHermitian) (htr : ρ.trace = 1
     rw [trace_xi hρ hC U, ← Complex.ofReal_mul, Complex.ofReal_re, sq]
   simp_rw [hpt]
   rw [h2]
-  obtain ⟨r2, hr2⟩ : ∃ r2 : ℝ, (ρ * ρ).trace = (r2 : ℂ) := ⟨_, trace_mul_eq_ofReal hρ hρ⟩
-  obtain ⟨c2, hc2⟩ : ∃ c2 : ℝ, (C * C).trace = (c2 : ℂ) := ⟨_, trace_mul_eq_ofReal hC hC⟩
+  obtain ⟨r2, hr2⟩ : ∃ r2 : ℝ, (ρ * ρ).trace = (r2 : ℂ) := ⟨_, Rqc.trace_mul_eq_ofReal hρ hρ⟩
+  obtain ⟨c2, hc2⟩ : ∃ c2 : ℝ, (C * C).trace = (c2 : ℂ) := ⟨_, Rqc.trace_mul_eq_ofReal hC hC⟩
   have hr2' : (ρ * ρ).trace.re = r2 := by rw [hr2]; simp
   have hc2' : (C * C).trace.re = c2 := by rw [hc2]; simp
   rw [hr2', hc2', hCt, htr, hr2, hc2]
@@ -272,7 +265,7 @@ theorem integral_xi_mul_trace (hd : 2 ≤ d) (n : ℕ) (hρ : ρ.IsHermitian) (h
     intro U
     have hA' : (A * (star (U : Matrix (Fin d) (Fin d) ℂ) * ρ ^ n * (U : Matrix (Fin d) (Fin d) ℂ))).trace
         = ((A * (star (U : Matrix (Fin d) (Fin d) ℂ) * ρ ^ n * (U : Matrix (Fin d) (Fin d) ℂ))).trace.re : ℂ) := by
-      refine trace_mul_eq_ofReal hA ?_
+      refine Rqc.trace_mul_eq_ofReal hA ?_
       simpa [Matrix.star_eq_conjTranspose] using
         Matrix.isHermitian_conjTranspose_mul_mul (U : Matrix (Fin d) (Fin d) ℂ) (hρ.pow n)
     rw [trace_xi hρ hC U, hA', ← Complex.ofReal_mul, Complex.ofReal_re, conjV_pow]
@@ -281,14 +274,14 @@ theorem integral_xi_mul_trace (hd : 2 ≤ d) (n : ℕ) (hρ : ρ.IsHermitian) (h
   have e1 : ρ * ρ ^ n = ρ ^ (n + 1) := (pow_succ' ρ n).symm
   rw [e1]
   obtain ⟨r1, hr1⟩ : ∃ r : ℝ, (ρ ^ (n + 1)).trace = (r : ℂ) := by
-    have := trace_mul_eq_ofReal hρ (hρ.pow n)
+    have := Rqc.trace_mul_eq_ofReal hρ (hρ.pow n)
     rw [e1] at this
     exact ⟨_, this⟩
   obtain ⟨r0, hr0⟩ : ∃ r : ℝ, (ρ ^ n).trace = (r : ℂ) := by
-    have := trace_mul_eq_ofReal (hρ.pow n) (Matrix.isHermitian_one)
+    have := Rqc.trace_mul_eq_ofReal (hρ.pow n) (Matrix.isHermitian_one)
     rw [Matrix.mul_one] at this
     exact ⟨_, this⟩
-  obtain ⟨c1, hc1⟩ : ∃ c : ℝ, (C * A).trace = (c : ℂ) := ⟨_, trace_mul_eq_ofReal hC hA⟩
+  obtain ⟨c1, hc1⟩ : ∃ c : ℝ, (C * A).trace = (c : ℂ) := ⟨_, Rqc.trace_mul_eq_ofReal hC hA⟩
   have hr1' : (ρ ^ (n + 1)).trace.re = r1 := by rw [hr1]; simp
   have hr0' : (ρ ^ n).trace.re = r0 := by rw [hr0]; simp
   have hc1' : (C * A).trace.re = c1 := by rw [hc1]; simp
@@ -308,11 +301,11 @@ theorem eig_sum (hρ : ρ.IsHermitian) (htr : ρ.trace = 1) : ∑ i, hρ.eigenva
   simpa using h.symm
 
 theorem mt_eq_lc (hρ : ρ.IsHermitian) (htr : ρ.trace = 1) (hd : 0 < d) {k : ℕ} (hk : 1 ≤ k) :
-    mt k ρ = LogConvex.mt (fun i => (d : ℝ) * hρ.eigenvalues i) k := by
+    mt k ρ = Rqc.LogConvex.mt (fun i => (d : ℝ) * hρ.eigenvalues i) k := by
   obtain ⟨m, rfl⟩ : ∃ m, k = m + 1 := ⟨k - 1, by omega⟩
   have hd' : (d : ℝ) ≠ 0 := by positivity
   have h1 : ρ.trace.re = 1 := by rw [htr]; simp
-  unfold mt LogConvex.mt
+  unfold mt Rqc.LogConvex.mt
   rw [trace_pow_eq_sum hρ, h1]
   simp only [mul_pow, ← Finset.mul_sum, one_pow, div_one, Nat.add_sub_cancel]
   field_simp
@@ -332,19 +325,19 @@ theorem lc_sum (hρ : ρ.PosSemidef) (htr : ρ.trace = 1) :
 theorem mt_nonneg' (hρ : ρ.PosSemidef) (htr : ρ.trace = 1) (hd : 0 < d) {k : ℕ} (hk : 1 ≤ k) :
     0 ≤ mt k ρ := by
   rw [mt_eq_lc hρ.1 htr hd hk]
-  exact LogConvex.mt_nonneg (lc_nonneg hρ) k
+  exact Rqc.LogConvex.mt_nonneg (lc_nonneg hρ) k
 
 /-- `m̃_k ≤ m̃_{k+1}` -/
 theorem mt_le_succ (hρ : ρ.PosSemidef) (htr : ρ.trace = 1) (hd : 0 < d) {k : ℕ} (hk : 1 ≤ k) :
     mt k ρ ≤ mt (k + 1) ρ := by
   rw [mt_eq_lc hρ.1 htr hd hk, mt_eq_lc hρ.1 htr hd (by omega : 1 ≤ k + 1)]
-  exact LogConvex.mt_mono hd (lc_nonneg hρ) (lc_sum hρ htr) k
+  exact Rqc.LogConvex.mt_mono hd (lc_nonneg hρ) (lc_sum hρ htr) k
 
-/-- `m̃_{k+1} ≤ d · m̃_k` (Lemma 3(iii), `LogConvex.mt_succ_le`) -/
+/-- `m̃_{k+1} ≤ d · m̃_k` (Lemma 3(iii), `Rqc.LogConvex.mt_succ_le`) -/
 theorem mt_succ_le_d (hρ : ρ.PosSemidef) (htr : ρ.trace = 1) (hd : 0 < d) {k : ℕ} (hk : 1 ≤ k) :
     mt (k + 1) ρ ≤ d * mt k ρ := by
   rw [mt_eq_lc hρ.1 htr hd hk, mt_eq_lc hρ.1 htr hd (by omega : 1 ≤ k + 1)]
-  exact LogConvex.mt_succ_le hd (lc_nonneg hρ) (lc_sum hρ htr) k
+  exact Rqc.LogConvex.mt_succ_le hd (lc_nonneg hρ) (lc_sum hρ htr) k
 
 theorem mt_two_le (hρ : ρ.PosSemidef) (htr : ρ.trace = 1) (hd : 0 < d) : mt 2 ρ ≤ d := by
   have h := mt_succ_le_d hρ htr hd (le_refl 1)
@@ -353,7 +346,7 @@ theorem mt_two_le (hρ : ρ.PosSemidef) (htr : ρ.trace = 1) (hd : 0 < d) : mt 2
 theorem one_le_mt' (hρ : ρ.PosSemidef) (htr : ρ.trace = 1) (hd : 0 < d) {k : ℕ} (hk : 1 ≤ k) :
     1 ≤ mt k ρ := by
   rw [mt_eq_lc hρ.1 htr hd hk]
-  exact LogConvex.one_le_mt hd (lc_nonneg hρ) (lc_sum hρ htr) k
+  exact Rqc.LogConvex.one_le_mt hd (lc_nonneg hρ) (lc_sum hρ htr) k
 
 
 /-! ## The exact values in terms of `m̃_k`, and the bounds of Step 3 -/
@@ -378,7 +371,7 @@ theorem den_pos (hd : 2 ≤ d) : 0 < (d : ℝ) * ((d : ℝ) ^ 2 - 1) := by
   have : (2 : ℝ) ≤ d := by exact_mod_cast hd
   nlinarith
 
-/-- (3a): `E ξ² ≤ tr C²/(d²−1)` (`m̃_2 ≤ d`, `LogConvex.mt_succ_le`) -/
+/-- (3a): `E ξ² ≤ tr C²/(d²−1)` (`m̃_2 ≤ d`, `Rqc.LogConvex.mt_succ_le`) -/
 theorem integral_xi_sq_le (hd : 2 ≤ d) (hρ : ρ.PosSemidef) (htr : ρ.trace = 1) (hC : C.IsHermitian)
     (hCt : C.trace = 0) :
     ∫ U, xi ρ C U ^ 2 ∂haarU ≤ (C * C).trace.re / ((d : ℝ) ^ 2 - 1) := by

@@ -3,6 +3,7 @@ import ExactEntropy.Variance.AffSq
 import ExactEntropy.Variance.Spectral
 import ExactEntropy.Variance.Pointwise
 import ExactEntropy.Walk.Moments
+import RqcLean.Matrix.SpecSum
 
 /-!
 # The two-sided Klein bound and `G = |∇_aff S|²` (plan §0(b))
@@ -110,19 +111,19 @@ theorem G_normalise (l : Fin d → ℝ) (hl : ∀ i, 0 < l i) (hc : 0 < ∑ j, l
 /-- `Gm` through (unnormalised) spectral sums, for `X ≻ 0` -/
 theorem Gm_eq_specSum {X : Mat} (hX : X.PosDef) :
     Gm X =
-      (Spectral.specSum (fun x => x ^ 2 * Real.log x ^ 2) X
-        - 2 * (Spectral.specSum (fun x => x * Real.log x) X / Spectral.specSum id X)
-            * Spectral.specSum (fun x => x ^ 2 * Real.log x) X
-        + (Spectral.specSum (fun x => x * Real.log x) X / Spectral.specSum id X) ^ 2
-            * Spectral.specSum (fun x => x ^ 2) X) / Spectral.specSum id X ^ 2 := by
+      (Rqc.specSum (fun x => x ^ 2 * Real.log x ^ 2) X
+        - 2 * (Rqc.specSum (fun x => x * Real.log x) X / Rqc.specSum id X)
+            * Rqc.specSum (fun x => x ^ 2 * Real.log x) X
+        + (Rqc.specSum (fun x => x * Real.log x) X / Rqc.specSum id X) ^ 2
+            * Rqc.specSum (fun x => x ^ 2) X) / Rqc.specSum id X ^ 2 := by
   rw [Gm_of_isHermitian hX.1]
-  simp only [Spectral.specSum_of_isHermitian hX.1, id]
+  simp only [Rqc.specSum_of_isHermitian hX.1, id]
   rcases Nat.eq_zero_or_pos d with hd | hd
   · subst hd; simp [Pointwise.G]
   · exact G_normalise _ hX.eigenvalues_pos
       (Finset.sum_pos (fun j _ => hX.eigenvalues_pos j) ⟨⟨0, hd⟩, Finset.mem_univ _⟩)
 
-theorem specIn_posDef {a b : ℝ} (ha : 0 < a) {X : Mat} (hX : X ∈ Spectral.specIn a b) :
+theorem specIn_posDef {a b : ℝ} (ha : 0 < a) {X : Mat} (hX : X ∈ Rqc.specIn a b) :
     X.PosDef := by
   refine Matrix.posDef_iff_dotProduct_mulVec.mpr ⟨hX.1, fun x hx => ?_⟩
   have h := (hX.2 x).1
@@ -137,27 +138,27 @@ theorem specIn_posDef {a b : ℝ} (ha : 0 < a) {X : Mat} (hX : X ∈ Spectral.sp
 
 /-- continuity of `Gm` on a spectral window `[a, b]`, `0 < a` -/
 theorem continuousOn_Gm {a b : ℝ} (ha : 0 < a) :
-    ContinuousOn (Gm (d := d)) (Spectral.specIn a b) := by
+    ContinuousOn (Gm (d := d)) (Rqc.specIn a b) := by
   have hsub : Set.Icc a b ⊆ Set.Ioi 0 := fun _ hx => lt_of_lt_of_le ha hx.1
   have clog : ContinuousOn Real.log (Set.Icc a b) :=
     Real.continuousOn_log.mono fun x hx => (hsub hx).ne'
-  have c1 := Spectral.continuousOn_specSum (d := d) (fun x => x ^ 2 * Real.log x ^ 2)
+  have c1 := Rqc.continuousOn_specSum (d := d) (fun x => x ^ 2 * Real.log x ^ 2)
     ((continuousOn_id.pow 2).mul (clog.pow 2))
-  have c2 := Spectral.continuousOn_specSum (d := d) (fun x => x * Real.log x)
+  have c2 := Rqc.continuousOn_specSum (d := d) (fun x => x * Real.log x)
     (continuousOn_id.mul clog)
-  have c3 := Spectral.continuousOn_specSum (d := d) (fun x => x ^ 2 * Real.log x)
+  have c3 := Rqc.continuousOn_specSum (d := d) (fun x => x ^ 2 * Real.log x)
     ((continuousOn_id.pow 2).mul clog)
-  have c4 := Spectral.continuousOn_specSum (d := d) (a := a) (b := b) (fun x => x ^ 2)
+  have c4 := Rqc.continuousOn_specSum (d := d) (a := a) (b := b) (fun x => x ^ 2)
     (continuousOn_id.pow 2)
-  have c5 := Spectral.continuousOn_specSum (d := d) (a := a) (b := b) id continuousOn_id
+  have c5 := Rqc.continuousOn_specSum (d := d) (a := a) (b := b) id continuousOn_id
   rcases Nat.eq_zero_or_pos d with hd | hd
   · subst hd
     refine continuousOn_const (c := (0 : ℝ)) |>.congr fun X _ => ?_
     simp [Gm, Pointwise.G]
-  have hne : ∀ X ∈ (Spectral.specIn a b : Set Mat), Spectral.specSum id X ≠ 0 := by
+  have hne : ∀ X ∈ (Rqc.specIn a b : Set Mat), Rqc.specSum id X ≠ 0 := by
     intro X hX
     have hP := specIn_posDef ha hX
-    rw [Spectral.specSum_of_isHermitian hP.1]
+    rw [Rqc.specSum_of_isHermitian hP.1]
     exact (Finset.sum_pos (fun j _ => hP.eigenvalues_pos j) ⟨⟨0, hd⟩, Finset.mem_univ _⟩).ne'
   have hm := c2.div c5 hne
   refine ((c1.sub (((continuousOn_const (c := (2 : ℝ))).mul hm).mul c3)).add ((hm.pow 2).mul c4)).div (c5.pow 2)
@@ -165,7 +166,7 @@ theorem continuousOn_Gm {a b : ℝ} (ha : 0 < a) :
   exact Gm_eq_specSum (specIn_posDef ha hX)
 
 theorem continuous_Gm_comp {Ω : Type*} [TopologicalSpace Ω] {a b : ℝ} (ha : 0 < a)
-    {F : Ω → Mat} (hF : Continuous F) (hFs : ∀ ω, F ω ∈ Spectral.specIn a b) :
+    {F : Ω → Mat} (hF : Continuous F) (hFs : ∀ ω, F ω ∈ Rqc.specIn a b) :
     Continuous fun ω => Gm (F ω) :=
   (continuousOn_Gm ha).comp_continuous hF hFs
 

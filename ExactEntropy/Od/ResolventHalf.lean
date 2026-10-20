@@ -4,7 +4,8 @@ import Mathlib.Analysis.SpecialFunctions.Sqrt
 import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
 import ExactEntropy.Route2.ResolventPath
 import ExactEntropy.Route2.KleinM
-import ExactEntropy.Spectral.Continuity
+import RqcLean.Matrix.SpecSum
+import RqcLean.Matrix.Basic
 
 /-!
 # Lemma R at α = ½: scalar part (od_formal_plan row `ResolventHalf`; od_note Lemma R)
@@ -451,7 +452,7 @@ theorem trace_Rsub_le {ρ Y : Mat} (hρ : ρ.PosDef) (hY : Y.PosSemidef) {ε : �
     have h := inv_antitone hBpd hQP
     rwa [hQinv] at h
   have hmain : (1 + ε)⁻¹ * (R * X).trace.re ≤ (S * X).trace.re := by
-    have h := Route2.re_trace_mul_nonneg hSR hXpsd
+    have h := Rqc.re_trace_mul_nonneg hSR hXpsd
     rw [Matrix.sub_mul, Matrix.trace_sub, Complex.sub_re, Matrix.smul_mul, Matrix.trace_smul,
       Complex.real_smul, Complex.re_ofReal_mul] at h
     linarith
@@ -579,7 +580,7 @@ eigenvectors/values of `ρ` and `Δ̃ = Vᴴ(Y−ρ)V`:
 `Σ√μ(Y) ≤ Σ√λ(ρ) + Σᵢ re Δ̃ᵢᵢ/(2√λᵢ) − (1+ε)⁻¹ Σᵢⱼ w(λᵢ,λⱼ)|Δ̃ᵢⱼ|²`. -/
 theorem lemmaR_half_delta {ρ Y : Mat} (hρ : ρ.PosDef) (hY : Y.PosSemidef) {ε : ℝ} (hε : 0 ≤ ε)
     (hle : ((1 + ε) • ρ - Y).PosSemidef) :
-    Spectral.specSum Real.sqrt Y ≤ Spectral.specSum Real.sqrt ρ
+    Rqc.specSum Real.sqrt Y ≤ Rqc.specSum Real.sqrt ρ
       + ∑ i, (((hρ.1.eigenvectorUnitary : Mat)ᴴ * (Y - ρ) * (hρ.1.eigenvectorUnitary : Mat)) i i).re
           / (2 * √(hρ.1.eigenvalues i))
       - (1 + ε)⁻¹ * ∑ i, ∑ j, whalf (hρ.1.eigenvalues i) (hρ.1.eigenvalues j) *
@@ -605,8 +606,8 @@ theorem lemmaR_half_delta {ρ Y : Mat} (hρ : ρ.PosDef) (hY : Y.PosSemidef) {ε
     setIntegral_mono_on hfi (hg1i.sub (hg2i.const_mul _)) measurableSet_Ioi
       (fun v hv => pathwise hρ hY hε hle hv)
   have hF : (2 / π) * ∫ v in Ioi (0:ℝ), f v =
-      Spectral.specSum Real.sqrt Y - Spectral.specSum Real.sqrt ρ := by
-    rw [Spectral.specSum_of_isHermitian hY.1, Spectral.specSum_of_isHermitian hρ.1,
+      Rqc.specSum Real.sqrt Y - Rqc.specSum Real.sqrt ρ := by
+    rw [Rqc.specSum_of_isHermitian hY.1, Rqc.specSum_of_isHermitian hρ.1,
       ← Finset.sum_sub_distrib, hfdef, integral_finsetSum _
         (fun k _ => integrableOn_v2_res_sub (hl k).le (hm k)), Finset.mul_sum]
     refine Finset.sum_congr rfl fun k _ => ?_
@@ -649,7 +650,7 @@ def Ctil (M C : Mat) (h : (M * Mᴴ).IsHermitian) (i j : Fin d) : ℂ :=
 `Σ√μ(Y) ≤ Σ√λ(ρ) + ½ re tr(P C′) − (1+ε)⁻¹ Σᵢⱼ w(λᵢ,λⱼ) λᵢλⱼ ‖C̃′ᵢⱼ‖²`. -/
 theorem lemmaR_half {M C : Mat} (hρ : (M * Mᴴ).PosDef) {ε : ℝ} (hε : 0 ≤ ε) (hε1 : ε ≤ 1)
     (hlo : (C + ε • (1 : Mat)).PosSemidef) (hhi : (ε • (1 : Mat) - C).PosSemidef) :
-    Spectral.specSum Real.sqrt (M * (1 + C) * Mᴴ) ≤ Spectral.specSum Real.sqrt (M * Mᴴ)
+    Rqc.specSum Real.sqrt (M * (1 + C) * Mᴴ) ≤ Rqc.specSum Real.sqrt (M * Mᴴ)
       + (1 / 2) * (Phalf M hρ.1 * C).trace.re
       - (1 + ε)⁻¹ * ∑ i, ∑ j, whalf (hρ.1.eigenvalues i) (hρ.1.eigenvalues j) *
           (hρ.1.eigenvalues i * hρ.1.eigenvalues j) * ‖Ctil M C hρ.1 i j‖ ^ 2 := by

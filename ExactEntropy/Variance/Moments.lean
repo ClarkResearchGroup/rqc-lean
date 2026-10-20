@@ -1,6 +1,7 @@
 import ExactEntropy.Fluct.Process
 import ExactEntropy.Rate2.OneStep3
 import ExactEntropy.Variance.MomentsScalar
+import RqcLean.Matrix.SpecSum
 
 /-!
 # Exact process moments `E m̂₂`, `E m̂₃` and their scalar bounds (variance plan, Tier 2, "Moments")
@@ -160,7 +161,7 @@ lemma vand_ne_of_cm {d : ℕ} {m : Fin d} {c : ℝ} (h : Spherical.cm d m 3 = c)
 `tr X³ = n₃ ψ_{δ+(3)}(X) − n₂₁ ψ_{δ+(2,1)}(X) + n₁₁₁ ψ_{δ+(1³)}(X)`. -/
 theorem trace_cube_eq_psi (H : Spectral.HarishChandra (k + 3))
     {X : Matrix (Fin (k + 3)) (Fin (k + 3)) ℂ} (hX : X.PosDef) :
-    Spectral.specSum (fun x => x ^ 3) X
+    Rqc.specSum (fun x => x ^ 3) X
       = n3 ((k : ℝ) + 3) * Spectral.psi (CChannel.partLabel (k + 3) [3]) X
         - n21 ((k : ℝ) + 3) * Spectral.psi (CChannel.partLabel (k + 3) [2, 1]) X
         + n111 ((k : ℝ) + 3) * Spectral.psi (CChannel.partLabel (k + 3) [1, 1, 1]) X := by
@@ -211,7 +212,7 @@ variable {d : ℕ} (B : Matrix (Fin d) (Fin d) ℂ)
 
 /-- `m̂₃ = tr X_t³ / d` -/
 def m3 (t : ℕ) (U : Fin t → HaarTwirl.UG d) : ℝ :=
-  Spectral.specSum (fun x => x ^ 3) (Walk.X B t U) / d
+  Rqc.specSum (fun x => x ^ 3) (Walk.X B t U) / d
 
 /-- **Exact `E m̂₂`**: `E m̂₂ = ((d+1)/2) ζ₍₂₎^t − ((d−1)/2) ζ₍₁,₁₎^t`. -/
 theorem Em2_exact (H : Spectral.HarishChandra d) (hd : 2 ≤ d) (hB : IsUnit B.det) (t : ℕ) :

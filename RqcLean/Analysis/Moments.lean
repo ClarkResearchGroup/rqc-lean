@@ -2,10 +2,10 @@ import Mathlib.Analysis.MeanInequalitiesPow
 import Mathlib.Tactic.GCongr
 
 /-!
-# NoisyA/LogConvex: moments of a mean-one sequence (`moment_theorem.tex`, Lemma 3)
+# Moments of a mean-one sequence (`moment_theorem.tex`, Lemma 3)
 
 For `x : Fin d → ℝ` with `x ≥ 0` and `∑ x = d > 0` (e.g. the eigenvalues of `dρ`) put `m̃_k = mt x k = (1/d) ∑ xᵢᵏ`
-(namespace `NoisyA.LogConvex`, distinct from the matrix function `NoisyA.mt` of `Statement.lean`). The proofs use
+(namespace `Rqc.LogConvex`; distinct from the matrix function `NoisyA.mt` of `NoisyA/Statement.lean`). The proofs use
 only one tool, `cheb_weighted` (Chebyshev's sum inequality with nonnegative weights, proved from the double sum
 `∑ᵢⱼ wᵢwⱼ (fᵢ − fⱼ)(gᵢ − gⱼ) ≥ 0`), with weights `wᵢ = xᵢ`: `x^a` and `x^b` are similarly ordered, so
 `(∑ x·x^{a-1})(∑ x·x^{b-1}) ≤ (∑ x)(∑ x·x^{a-1}x^{b-1})`, i.e. `m̃_a m̃_b ≤ m̃_{a+b-1}`.
@@ -25,7 +25,7 @@ open Finset
 
 noncomputable section
 
-namespace NoisyA.LogConvex
+namespace Rqc.LogConvex
 
 /-- Chebyshev's sum inequality with nonnegative weights: if `f` and `g` are similarly ordered on `s`, then
 `(∑ w f)(∑ w g) ≤ (∑ w)(∑ w f g)`. -/
@@ -177,15 +177,6 @@ theorem multiset_prod_mt_le (hd : 0 < d) (hx : ∀ i, 0 ≤ x i) (hs : ∑ i, x 
       _ ≤ mt x (a + (1 + (κ.map (· - 1)).sum) - 1) := mt_mul_le hd hx hs hka (by omega)
       _ = mt x (1 + ((a - 1) + (κ.map (· - 1)).sum)) := by congr 1; omega
 
-end NoisyA.LogConvex
+end Rqc.LogConvex
 
 end
-
-#print axioms NoisyA.LogConvex.cheb_weighted
-#print axioms NoisyA.LogConvex.mt_mono
-#print axioms NoisyA.LogConvex.one_le_mt
-#print axioms NoisyA.LogConvex.mt_mul_le
-#print axioms NoisyA.LogConvex.prod_mt_le
-#print axioms NoisyA.LogConvex.multiset_prod_mt_le
-#print axioms NoisyA.LogConvex.mt_succ_le
-#print axioms NoisyA.LogConvex.mt_le_pow

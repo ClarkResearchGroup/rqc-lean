@@ -2,7 +2,7 @@ import Mathlib.Analysis.SpecialFunctions.Exp
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 
 /-!
-# NoisyA/Gronwall: the triangular discrete Gronwall lemma (`moment_theorem.tex`, Lemma 10)
+# The triangular discrete Gronwall lemma (`moment_theorem.tex`, Lemma 10)
 
 Abstract forms over a finite index type `ι` with an `ℕ`-valued rank (a linear extension of the order `≺`
 of the tex is encoded by `rk`; for the product hierarchy one may take `rk κ = (W+1)|κ| − ℓ(κ)`).
@@ -13,7 +13,7 @@ of the tex is encoded by `rk`; for the product hierarchy one may take `rk κ = (
   `|x_t(κ)| ≤ (r/a)(1 + bN/a)^{rk κ}` for all `t` (`N = card ι`);
 * **`tri_gronwall_fin`** (Lemma 10(a), abstract): `|x_{t+1}(κ)| ≤ |x_t(κ)| + c ∑_λ |x_t(λ)| + r` ⇒
   `|x_t(κ)| ≤ t r (1 + cN)^t ≤ t r e^{cNt}`;
-* **`lemma10b`**, **`lemma10a`**: the same for the linear recursion `X(t+1) = (I + L) X(t) + r(t)` of the tex, with
+* **`tri_gronwall_linear_unif`**, **`tri_gronwall_linear_fin`**: the same for the linear recursion `X(t+1) = (I + L) X(t) + r(t)` of the tex, with
   `L` lower triangular for `rk`, diagonal `−dg κ ∈ [−1, −a]` and off-diagonal entries `≤ b` (resp. all entries `≤ c`).
 
 In the application `a = 2γ` (`|κ| ≥ 2`, `γW ≤ 1`), `b = C_W(v+γ)`, so `b/a ≤ C_W(1 + 2/θ₀)/2` under `θ ≥ θ₀`, and
@@ -24,7 +24,7 @@ open Finset
 
 noncomputable section
 
-namespace NoisyA
+namespace Rqc
 
 /-- scalar contraction with constant forcing -/
 theorem contr_le {x : ℕ → ℝ} {a c : ℝ} (ha : 0 < a) (ha1 : a ≤ 1) (h0 : x 0 ≤ c / a)
@@ -135,7 +135,7 @@ theorem fin_bound_le_exp {t : ℕ} {c r N : ℝ} (hc : 0 ≤ c) (hr : 0 ≤ r) (
 
 /-- **Lemma 10(b)** for a lower-triangular `L` (w.r.t. `rk`) with diagonal `−dg κ`, `a ≤ dg κ ≤ 1`, and
 off-diagonal entries bounded by `b`. -/
-theorem lemma10b {ι : Type*} [Fintype ι] [DecidableEq ι] (rk : ι → ℕ) (L : ι → ι → ℝ) (dg : ι → ℝ)
+theorem tri_gronwall_linear_unif {ι : Type*} [Fintype ι] [DecidableEq ι] (rk : ι → ℕ) (L : ι → ι → ℝ) (dg : ι → ℝ)
     (X r : ℕ → ι → ℝ) {a b rbar : ℝ} (ha : 0 < a) (ha1 : a ≤ 1) (hb : 0 ≤ b) (hr0 : 0 ≤ rbar)
     (hX : ∀ t κ, X (t + 1) κ = X t κ + ∑ l, L κ l * X t l + r t κ)
     (hdiag : ∀ κ, L κ κ = -dg κ) (hdg : ∀ κ, a ≤ dg κ ∧ dg κ ≤ 1)
@@ -173,7 +173,7 @@ theorem lemma10b {ι : Type*} [Fintype ι] [DecidableEq ι] (rk : ι → ℕ) (L
         linarith [hr t κ]
 
 /-- **Lemma 10(a)** for the linear recursion with all entries of `L` bounded by `c`. -/
-theorem lemma10a {ι : Type*} [Fintype ι] (L : ι → ι → ℝ) (X r : ℕ → ι → ℝ) {c rbar : ℝ} (hc : 0 ≤ c)
+theorem tri_gronwall_linear_fin {ι : Type*} [Fintype ι] (L : ι → ι → ℝ) (X r : ℕ → ι → ℝ) {c rbar : ℝ} (hc : 0 ≤ c)
     (hr0 : 0 ≤ rbar) (hX : ∀ t κ, X (t + 1) κ = X t κ + ∑ l, L κ l * X t l + r t κ)
     (hL : ∀ κ l, |L κ l| ≤ c) (hr : ∀ t κ, |r t κ| ≤ rbar) (h0 : ∀ κ, X 0 κ = 0) :
     ∀ t κ, |X t κ| ≤ t * rbar * Real.exp (c * Fintype.card ι * t) := by
@@ -189,7 +189,4 @@ theorem lemma10a {ι : Type*} [Fintype ι] (L : ι → ι → ℝ) (X r : ℕ �
   calc |X t κ + ∑ l, L κ l * X t l + r t κ| ≤ |X t κ| + |∑ l, L κ l * X t l| + |r t κ| := abs_add_three _ _ _
     _ ≤ |X t κ| + c * ∑ l, |X t l| + rbar := by linarith [hr t κ]
 
-end NoisyA
-
-#print axioms NoisyA.lemma10a
-#print axioms NoisyA.lemma10b
+end Rqc

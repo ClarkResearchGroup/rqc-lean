@@ -1,5 +1,5 @@
 import ExactEntropy.Noisy.ProofP
-import ExactEntropy.Spectral.Continuity
+import RqcLean.Matrix.SpecSum
 
 /-!
 # Theorem P′: the excess-purity ratio of the effect chain
@@ -48,9 +48,9 @@ theorem sigma_nonneg {A : Matrix (Fin d) (Fin d) ℂ} (hA : A.IsHermitian) : 0 �
 /-- Cauchy–Schwarz: `(tr A)² ≤ d tr A²` for Hermitian `A` -/
 theorem N_nonneg_re {A : Matrix (Fin d) (Fin d) ℂ} (hA : A.IsHermitian) :
     A.trace.re ^ 2 ≤ d * (A * A).trace.re := by
-  have h1 := Spectral.specSum_pow hA 1
-  have h2 := Spectral.specSum_pow hA 2
-  rw [Spectral.specSum_of_isHermitian hA] at h1 h2
+  have h1 := Rqc.specSum_pow hA 1
+  have h2 := Rqc.specSum_pow hA 2
+  rw [Rqc.specSum_of_isHermitian hA] at h1 h2
   simp only [pow_one] at h1
   rw [sq A] at h2
   rw [← h1, ← h2]

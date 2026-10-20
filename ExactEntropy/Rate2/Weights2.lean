@@ -1,4 +1,5 @@
 import ExactEntropy.Rate2.Master2
+import RqcLean.Analysis.EulerMaclaurin
 
 /-!
 # Rate note 2, §3: the weights at `n = 1` (`lem:weights2`, l. 218–241)
@@ -52,7 +53,7 @@ private theorem w2Pa_one (K a : ℕ) (ha : 1 ≤ a) : w2Pa K a 1 = ((K : ℝ) + 
     ring
 
 private theorem w2_harm (K a : ℕ) :
-    ∑ p : Fin K, 1 / ((p : ℝ) + a + 1) = EulerMaclaurin.H (K + a) - EulerMaclaurin.H a := by
+    ∑ p : Fin K, 1 / ((p : ℝ) + a + 1) = Rqc.EulerMaclaurin.H (K + a) - Rqc.EulerMaclaurin.H a := by
   induction K with
   | zero => simp
   | succ K ih =>
@@ -74,7 +75,7 @@ private theorem w2_hasDerivAt_prod {ι : Type*} [DecidableEq ι] (s : Finset ι)
 
 private theorem w2Pa_hasDerivAt (K a : ℕ) (ha : 1 ≤ a) :
     HasDerivAt (w2Pa K a)
-      (((K : ℝ) + a) / a * (EulerMaclaurin.H (K + a) - EulerMaclaurin.H a)) 1 := by
+      (((K : ℝ) + a) / a * (Rqc.EulerMaclaurin.H (K + a) - Rqc.EulerMaclaurin.H a)) 1 := by
   have ha' : (1 : ℝ) ≤ a := by exact_mod_cast ha
   have hf : ∀ p ∈ (Finset.univ : Finset (Fin K)),
       HasDerivAt (fun n : ℝ => (n + (p : ℝ) + a) / ((p : ℝ) + a)) (1 / ((p : ℝ) + a)) 1 :=
@@ -105,14 +106,14 @@ private theorem w2_prod_erase_ite {n : ℕ} (g : Fin n → ℝ) (m : Fin n) :
     ite_eq_left rfl, one_mul]
   exact Finset.prod_congr rfl fun j hj => (ite_eq_right (Finset.mem_erase.mp hj).1).symm
 
-private theorem w2_H1 : EulerMaclaurin.H 1 = 1 := by
-  simp [EulerMaclaurin.H]
+private theorem w2_H1 : Rqc.EulerMaclaurin.H 1 = 1 := by
+  simp [Rqc.EulerMaclaurin.H]
 
-private theorem w2_H2 : EulerMaclaurin.H 2 = 3 / 2 := by
+private theorem w2_H2 : Rqc.EulerMaclaurin.H 2 = 3 / 2 := by
   have h := Walk.Moments_H_succ 1
   rw [w2_H1] at h; norm_num at h; linarith
 
-private theorem w2_H3 : EulerMaclaurin.H 3 = 11 / 6 := by
+private theorem w2_H3 : Rqc.EulerMaclaurin.H 3 = 11 / 6 := by
   have h := Walk.Moments_H_succ 2
   rw [w2_H2] at h; norm_num at h; linarith
 
@@ -327,7 +328,7 @@ theorem c2_zero_one : c2 (k + 3) 0 1 = nW3 ((k + 3 : ℕ) : ℝ) := by
 
 theorem hasDerivAt_c2_zero :
     HasDerivAt (c2 (k + 3) 0)
-      (nW3 ((k + 3 : ℕ) : ℝ) * (EulerMaclaurin.H (k + 3 + 2) - 11 / 6)) 1 := by
+      (nW3 ((k + 3 : ℕ) : ℝ) * (Rqc.EulerMaclaurin.H (k + 3 + 2) - 11 / 6)) 1 := by
   rw [show c2 (k + 3) 0 = fun n => nW2 ((k + 3 : ℕ) : ℝ) * w2Pa (k + 2) 3 n from
     funext w2_c2_zero_eq]
   convert (w2Pa_hasDerivAt (k + 2) 3 (by norm_num)).const_mul (nW2 ((k + 3 : ℕ) : ℝ)) using 1
@@ -345,7 +346,7 @@ theorem c2_one_one : c2 (k + 3) 1 1 = nW21 ((k + 3 : ℕ) : ℝ) := by
 
 theorem hasDerivAt_c2_one :
     HasDerivAt (c2 (k + 3) 1)
-      (nW21 ((k + 3 : ℕ) : ℝ) * (EulerMaclaurin.H (k + 3 - 1) - 3 / 2)) 1 := by
+      (nW21 ((k + 3 : ℕ) : ℝ) * (Rqc.EulerMaclaurin.H (k + 3 - 1) - 3 / 2)) 1 := by
   rw [show c2 (k + 3) 1 = fun n => nW2 ((k + 3 : ℕ) : ℝ) * ((3 - n) / 3 * w2Pa (k + 1) 1 n) from
     funext w2_c2_one_eq]
   have hA : HasDerivAt (fun n : ℝ => (3 - n) / 3) (-1 / 3) 1 :=
@@ -393,7 +394,7 @@ theorem c11_zero_one : c11 (k + 3) 0 1 = nW21 ((k + 3 : ℕ) : ℝ) := by
 
 theorem hasDerivAt_c11_zero :
     HasDerivAt (c11 (k + 3) 0)
-      (nW21 ((k + 3 : ℕ) : ℝ) * (EulerMaclaurin.H (k + 3 + 1) - 4 / 3)) 1 := by
+      (nW21 ((k + 3 : ℕ) : ℝ) * (Rqc.EulerMaclaurin.H (k + 3 + 1) - 4 / 3)) 1 := by
   rw [show c11 (k + 3) 0 = fun n => nW11 ((k + 3 : ℕ) : ℝ) * ((n + 1) * w2Pa (k + 1) 3 n) from
     funext w2_c11_zero_eq]
   have hA : HasDerivAt (fun n : ℝ => n + 1) 1 1 := (hasDerivAt_id' (x := (1 : ℝ))).add_const 1
@@ -429,7 +430,7 @@ theorem c11_two_one : c11 (k + 3) 2 1 = nW111 ((k + 3 : ℕ) : ℝ) := by
 
 theorem hasDerivAt_c11_two :
     HasDerivAt (c11 (k + 3) 2)
-      (nW111 ((k + 3 : ℕ) : ℝ) * (EulerMaclaurin.H (k + 3 - 2) - 5 / 2)) 1 := by
+      (nW111 ((k + 3 : ℕ) : ℝ) * (Rqc.EulerMaclaurin.H (k + 3 - 2) - 5 / 2)) 1 := by
   rw [show c11 (k + 3) 2 = fun n => nW11 ((k + 3 : ℕ) : ℝ)
       * ((3 - n) / 3 * ((2 - n) / 2 * w2Pa k 1 n)) from funext w2_c11_two_eq]
   have hA3 : HasDerivAt (fun n : ℝ => (3 - n) / 3) (-1 / 3) 1 :=

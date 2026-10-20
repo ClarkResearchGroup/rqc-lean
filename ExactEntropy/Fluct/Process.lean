@@ -1,15 +1,16 @@
 import ExactEntropy.Setting
 import ExactEntropy.Fluct.Scalar
-import ExactEntropy.FluctAssembly
+import RqcLean.Probability.ChebSplit
 import ExactEntropy.EntropyIdentity
-import ExactEntropy.LogRatioBound
+import RqcLean.Analysis.LogTaylor
 import ExactEntropy.CChannel.Em2SqAlg
 import ExactEntropy.CChannel.Zeta4
+import RqcLean.Matrix.SpecSum
 
 /-!
 # The fluctuation channel on the concrete process (blueprint §6)
 
-The random variables of `ChebSplit.fluct` are instantiated on the monitored process
+The random variables of `Rqc.ChebSplit.fluct` are instantiated on the monitored process
 `X_t = W_t† W_t` (`Walk/Process.lean`) under the path measure `Walk.P t`:
 `Z = tr X_t/d`, `D̂ = tr X_t log X_t/d`, `m̂₂ = tr X_t²/d` (`Walk/Moments.lean`) and the entropy
 `S = −Σᵢ (λᵢ/Σλ) log(λᵢ/Σλ)` of `ρ = X_t/tr X_t` (`Fluct.S`, via the eigenvalues `Fluct.eig`).
@@ -59,8 +60,8 @@ theorem eig_pos (hB : IsUnit B.det) (t : ℕ) (U : Fin t → HaarTwirl.UG d) (i 
   (Walk.X_posDef B hB t U).eigenvalues_pos i
 
 theorem specSum_X (f : ℝ → ℝ) (t : ℕ) (U : Fin t → HaarTwirl.UG d) :
-    Spectral.specSum f (Walk.X B t U) = ∑ i, f (eig B t U i) :=
-  Spectral.specSum_of_isHermitian (isHermitian_X B t U)
+    Rqc.specSum f (Walk.X B t U) = ∑ i, f (eig B t U i) :=
+  Rqc.specSum_of_isHermitian (isHermitian_X B t U)
 
 theorem Z_eq (t : ℕ) (U : Fin t → HaarTwirl.UG d) :
     Walk.Z B t U = (∑ i, eig B t U i) / d := by
@@ -135,7 +136,7 @@ theorem abs_Dhat_le_LA (hd : 2 ≤ d) (hB : IsUnit B.det) (htr : (stepMat B).tra
     rw [sum_log_eig B hB]
     field_simp
     rfl
-  have h := LogRatioBound.logratio_bound hd (eig B t U) (eig_pos B hB t U) _ hΛ hdet hsum
+  have h := Rqc.LogRatioBound.logratio_bound hd (eig B t U) (eig_pos B hB t U) _ hΛ hdet hsum
   rw [abs_div, abs_of_pos hd0, div_le_iff₀ hd0]
   calc _ ≤ _ := h
     _ = _ := by field_simp
@@ -424,7 +425,7 @@ theorem core (H : Spectral.HarishChandra d) (hd : 2 ≤ d) (hB : IsUnit B.det)
     abs_Dhat_le B hd0 hB t
   have hS : ∀ U, S B t U = Real.log ((k + 2 : ℕ) : ℝ) + Real.log (Walk.Z B t U)
       - Walk.Dhat B t U / Walk.Z B t U := entropy_identity B hd0 hB t
-  have h := ChebSplit.fluct (μ := Walk.P t) (Walk.Z B t) (Walk.Dhat B t) (Walk.m2 B t) (S B t)
+  have h := Rqc.ChebSplit.fluct (μ := Walk.P t) (Walk.Z B t) (Walk.Dhat B t) (Walk.m2 B t) (S B t)
     hZm hDm hm2m hZ hD hm2 hmean z0 hz0 hz1 hZlow L hL0 hL hDm2 ℳ hℳ _ hS
   rw [hvar, hlogz0] at h
   exact h
@@ -434,8 +435,8 @@ theorem core (H : Spectral.HarishChandra d) (hd : 2 ≤ d) (hB : IsUnit B.det)
 /-- `tr A² = d + p₂` (`c = y_A − 1`, `tr A = d`) -/
 theorem trace_sq_stepMat (htr : (stepMat B).trace.re = d) :
     ((Bᴴ * B) ^ 2).trace.re = d + CChannel.p (stepC B) 2 := by
-  have h := Spectral.specSum_pow (stepMat_isHermitian B) 2
-  rw [Spectral.specSum_of_isHermitian (stepMat_isHermitian B)] at h
+  have h := Rqc.specSum_pow (stepMat_isHermitian B) 2
+  rw [Rqc.specSum_of_isHermitian (stepMat_isHermitian B)] at h
   rw [← h]
   have hc0 := sum_stepC B htr
   have e : ∀ i, (stepMat_isHermitian B).eigenvalues i ^ 2 = 1 + 2 * stepC B i + stepC B i ^ 2 :=
@@ -501,7 +502,7 @@ theorem varZ_le (H : Spectral.HarishChandra d) (hd : 2 ≤ d) (hB : IsUnit B.det
 theorem log_det_stepMat (hB : IsUnit B.det) :
     Real.log (stepMat B).det.re = ∑ i, Real.log (1 + stepC B i) := by
   have hA : (stepMat B).PosDef := Walk.gs_posDef_of_isUnit hB
-  rw [← Spectral.specSum_log hA, Spectral.specSum_of_isHermitian (stepMat_isHermitian B)]
+  rw [← Rqc.specSum_log hA, Rqc.specSum_of_isHermitian (stepMat_isHermitian B)]
   simp [stepC, stepEig]
 
 /-- **Determinant floor, `c`-level** (`lem:det-floor`): `Λ₀ = −(t/d) log det A ≤ 0.511 τ` for

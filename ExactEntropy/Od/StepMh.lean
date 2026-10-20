@@ -1,6 +1,8 @@
 import ExactEntropy.Od.ResolventHalf
 import ExactEntropy.Od.Normalised
 import ExactEntropy.Od.Scalar
+import RqcLean.Matrix.SpecSum
+import RqcLean.Matrix.Basic
 
 /-!
 # Lemma Mh (α = ½) and the moment bound `E m̃_{1/2}(ρ_t)` (od plan, row `StepMh`; od_note Lemma Mh, (c))
@@ -245,8 +247,8 @@ theorem cp_sub (A B : Mat) (u : UG d) : cp (A - B) u = cp A u - cp B u := by
 theorem abs_re_trace_le_h {P C' : Mat} {ε : ℝ} (hP : P.PosSemidef)
     (hlo : (C' + ε • (1 : Mat)).PosSemidef) (hup : (ε • (1 : Mat) - C').PosSemidef) :
     |(P * C').trace.re| ≤ ε * P.trace.re := by
-  have h1 := re_trace_mul_nonneg hP hup
-  have h2 := re_trace_mul_nonneg hP hlo
+  have h1 := Rqc.re_trace_mul_nonneg hP hup
+  have h2 := Rqc.re_trace_mul_nonneg hP hlo
   rw [Matrix.mul_sub, Matrix.mul_smul, Matrix.mul_one, Matrix.trace_sub, Complex.sub_re,
     re_trace_smul] at h1
   rw [Matrix.mul_add, Matrix.mul_smul, Matrix.mul_one, Matrix.trace_add, Complex.add_re,
@@ -347,7 +349,7 @@ theorem muhalf_eq {X : Mat} (hX : X.PosDef) (hd : 0 < d) :
   field_simp
 
 theorem mhn_nonneg (X : Mat) : 0 ≤ mhn X := by
-  unfold mhn Spectral.specSum
+  unfold mhn Rqc.specSum
   split_ifs
   · exact div_nonneg (Finset.sum_nonneg fun i _ => Real.sqrt_nonneg _) (Real.sqrt_nonneg _)
   · simp
@@ -385,7 +387,7 @@ theorem int_mhn_frame_le {M C : Mat} (hρ : (M * Mᴴ).PosDef) (hN : (Mᴴ * M).
   set s := √((d : ℝ) * T) with hsdef
   have hs : 0 < s := Real.sqrt_pos.2 (by positivity)
   have hmhn : mhn (M * Mᴴ) = S / s := by
-    unfold mhn; rw [Spectral.specSum_of_isHermitian hρ.1]
+    unfold mhn; rw [Rqc.specSum_of_isHermitian hρ.1]
   have hNtr : N.trace.re = T := by rw [hNdef, hTdef, Matrix.trace_mul_comm]
   have hNpsd : N.PosSemidef := hN.posSemidef
   have hNh : N.IsHermitian := hNpsd.1
@@ -464,7 +466,7 @@ theorem int_mhn_frame_le {M C : Mat} (hρ : (M * Mᴴ).PosDef) (hN : (Mᴴ * M).
       have := (hl i).ne'
       have := (hl j).ne'
       field_simp
-    rw [hQeq, Spectral.specSum_of_isHermitian hρ.1, ← hldef] at hR
+    rw [hQeq, Rqc.specSum_of_isHermitian hρ.1, ← hldef] at hR
     have htr : (M * (1 + cp C u) * Mᴴ).trace.re = T + af u := by
       have e : (M * cp C u * Mᴴ).trace = (N * cp C u).trace := by
         rw [Matrix.trace_mul_comm, ← Matrix.mul_assoc]
@@ -477,11 +479,11 @@ theorem int_mhn_frame_le {M C : Mat} (hρ : (M * Mᴴ).PosDef) (hN : (Mᴴ * M).
       rw [← hPhtr, hLf]; exact abs_re_trace_le_h hPhpsd hlo' hup'
     have hab : |af u| ≤ ε * T := by
       rw [← hNtr, haf]; exact abs_re_trace_le_h hNpsd hlo' hup'
-    have hsc := scalar_pw S (Spectral.specSum Real.sqrt (M * (1 + cp C u) * Mᴴ)) (Lf u) (Qf u)
+    have hsc := scalar_pw S (Rqc.specSum Real.sqrt (M * (1 + cp C u) * Mᴴ)) (Lf u) (Qf u)
       (af u) T s ε hT hs hε0 hε1 hS0 hLb hab hQ0 (by rw [hLf]; linarith)
     have hTa : 0 < T + af u := by have := (abs_le.mp hab).1; nlinarith
     have e : mhn (M * (1 + cp C u) * Mᴴ)
-        = Spectral.specSum Real.sqrt (M * (1 + cp C u) * Mᴴ) / (s * √(1 + af u / T)) := by
+        = Rqc.specSum Real.sqrt (M * (1 + cp C u) * Mᴴ) / (s * √(1 + af u / T)) := by
       unfold mhn
       rw [htr, hsdef, ← Real.sqrt_mul (by positivity)]
       congr 2
@@ -518,7 +520,7 @@ theorem int_mhn_frame_le {M C : Mat} (hρ : (M * Mᴴ).PosDef) (hN : (Mᴴ * M).
     rw [int_re hc, int_cp_prod _ _ _ hd hC0,
       trace_mul_herm_eq hC hC, trace_mul_herm_eq hPhh hNh, trace_herm_eq hPhh, trace_herm_eq hNh,
       hPhtr, hNtr, ← hp₂def]
-    have hX := re_trace_mul_nonneg hPhpsd hNpsd
+    have hX := Rqc.re_trace_mul_nonneg hPhpsd hNpsd
     set X := (Ph * N).trace.re
     have e : ((p₂ : ℂ) * ((d : ℂ) * (X : ℂ) - (S : ℂ) * (T : ℂ)) / ((d : ℂ) * ((d : ℂ) ^ 2 - 1)))
         = ((p₂ * (d * X - S * T) / ((d : ℝ) * ((d : ℝ) ^ 2 - 1)) : ℝ) : ℂ) := by push_cast; ring

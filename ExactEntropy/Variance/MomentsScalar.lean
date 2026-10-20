@@ -7,6 +7,7 @@ import Mathlib.Tactic.Ring
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.NormNum
+import RqcLean.Analysis.ExpLog
 
 /-!
 # Scalar cores of the second and third moment bounds
@@ -217,17 +218,6 @@ theorem Em2_scalar_le (d p2 : ℝ) (t : ℕ) (hd : 1 < d) (hp0 : 0 ≤ p2) (hp1 
   linarith
 
 /-! ## The third moment -/
-
-lemma exp_neg_le_quad {u : ℝ} (hu : 0 ≤ u) : exp (-u) ≤ 1 - u + u ^ 2 / 2 := by
-  have h := quadratic_le_exp_of_nonneg hu
-  have hpos : 0 < 1 + u + u ^ 2 / 2 := by positivity
-  have h2 : exp (-u) * exp u = 1 := by rw [← exp_add]; simp
-  have h3 : exp (-u) * (1 + u + u ^ 2 / 2) ≤ 1 :=
-    calc _ ≤ exp (-u) * exp u := mul_le_mul_of_nonneg_left h (exp_pos _).le
-      _ = 1 := h2
-  by_contra hcon
-  replace hcon := not_le.mp hcon
-  nlinarith [mul_lt_mul_of_pos_right hcon hpos, sq_nonneg (u ^ 2)]
 
 /-- `τ = d p₂ t/(d²-1)` (with `κ = d p₂/(d²-1)`). -/
 noncomputable def tau (d p2 : ℝ) (t : ℕ) : ℝ := d * p2 / (d ^ 2 - 1) * t
@@ -448,7 +438,7 @@ lemma m3_core (d p2 p3 ε x0 x1 x2 : ℝ) (t : ℕ) (hd : 16 ≤ d) (hε0 : 0 �
     calc (1 + x0) ^ t ≤ exp x0 ^ t :=
           pow_le_pow_left₀ (by linarith) (by linarith [add_one_le_exp x0]) t
       _ = exp (-(-(t * x0))) := by rw [← exp_nat_mul]; congr 1; ring
-      _ ≤ _ := exp_neg_le_quad hu0
+      _ ≤ _ := Rqc.exp_neg_le_one_sub_add_sq_half hu0
   have huτ : -(t * x0) ≤ 21 / 100 * τ := by
     rw [hτκ]; nlinarith [mul_le_mul_of_nonneg_left hu' ht0]
   have htx2 : t * x2 ≤ 3 * τ / d := by

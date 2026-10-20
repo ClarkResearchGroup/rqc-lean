@@ -4,6 +4,7 @@ import ExactEntropy.MeanVsD.Process
 import ExactEntropy.Fluct.Process
 import ExactEntropy.HC.Assembly
 import ExactEntropy.Rate.CovCompT
+import RqcLean.Analysis.EulerMaclaurin
 
 /-!
 # Rate note §6: comparison of the covariances
@@ -61,8 +62,8 @@ abbrev tauB (t : ℕ) : ℝ := CChannel.κ (k + 2) (Setting.stepC B) * t
 
 /-- `Δ_I` -/
 def ΔI (t : ℕ) : ℝ :=
-  n2 k * (EulerMaclaurin.H (k + 3) - 3 / 2) * (Walk.zeta2 B ^ t - Real.exp (alphaB (k + 2) (tauB B t)))
-    + n11 k * (EulerMaclaurin.H (k + 1) - 2)
+  n2 k * (Rqc.EulerMaclaurin.H (k + 3) - 3 / 2) * (Walk.zeta2 B ^ t - Real.exp (alphaB (k + 2) (tauB B t)))
+    + n11 k * (Rqc.EulerMaclaurin.H (k + 1) - 2)
       * (Walk.zeta11 B ^ t - Real.exp (-alphaB' (k + 2) (tauB B t)))
 
 /-- `Δ_II` -/
@@ -164,7 +165,7 @@ theorem covComp_split (hB : IsUnit B.det) (htr : (Setting.stepMat B).trace.re = 
     field_simp
     ring
   have hEDEM : EulerMaclaurin.EDEM τ (k + 2)
-      = EulerMaclaurin.H (k + 2) - 1 + alphaB (k + 2) τ / 2
+      = Rqc.EulerMaclaurin.H (k + 2) - 1 + alphaB (k + 2) τ / 2
         - ∑ m ∈ Icc 2 (k + 2), Wm (k + 2) m * zB (k + 2) τ m := by
     unfold EulerMaclaurin.EDEM alphaB
     rw [show k + 2 - 1 = k + 1 by omega,
@@ -185,8 +186,8 @@ theorem covComp_split (hB : IsUnit B.det) (htr : (Setting.stepMat B).trace.re = 
     rw [hs]
     ring
   have hcovB : ((k + 2 : ℕ) : ℝ) ^ 2 * covB (k + 2) τ
-      = n2 k * (EulerMaclaurin.H (k + 3) - 3 / 2) * Real.exp (alphaB (k + 2) τ)
-        + n11 k * (EulerMaclaurin.H (k + 1) - 2) * Real.exp (-alphaB' (k + 2) τ)
+      = n2 k * (Rqc.EulerMaclaurin.H (k + 3) - 3 / 2) * Real.exp (alphaB (k + 2) τ)
+        + n11 k * (Rqc.EulerMaclaurin.H (k + 1) - 2) * Real.exp (-alphaB' (k + 2) τ)
         - ((k + 2 : ℕ) : ℝ) ^ 2 * ∑ m ∈ Icc 3 (k + 2),
             Vm (k + 2) m * (zB (k + 2) τ m * thetaB (k + 2) τ)
         + n2 k * (3 / 2 * alphaB (k + 2) τ * Real.exp (alphaB (k + 2) τ))
@@ -202,7 +203,7 @@ theorem covComp_split (hB : IsUnit B.det) (htr : (Setting.stepMat B).trace.re = 
     rw [← mul_assoc, mul_one_div_cancel (by positivity), one_mul]
     ring
   rw [mul_sub, hEC, hcovB, hED, hc, hEDEM, ha,
-    show EulerMaclaurin.H (k + 1 + 1) = EulerMaclaurin.H (k + 2) from rfl]
+    show Rqc.EulerMaclaurin.H (k + 1 + 1) = Rqc.EulerMaclaurin.H (k + 2) from rfl]
   unfold ΔI ΔII ΔIII ΔIV
   rw [mul_sub (((k + 2 : ℕ) : ℝ) ^ 2) _ _]
   simp only [mul_sub, sum_sub_distrib]
@@ -226,15 +227,15 @@ private theorem cc_basic (hd : 16 ≤ k + 2) (hp2 : 0 < CChannel.p (Setting.step
 
 /-- harmonic facts: `0 ≤ H_{d+1} − 3/2 ≤ 0.2152d`, `0 ≤ H_{d−1} − 2 ≤ 0.2152d`, `H_{d−1} − 1 ≤ 0.15d` -/
 private theorem cc_H_facts (k : ℕ) (hk : 16 ≤ k + 2) :
-    0 ≤ EulerMaclaurin.H (k + 3) - 3 / 2 ∧
-      EulerMaclaurin.H (k + 3) - 3 / 2 ≤ 0.2152 * ((k + 2 : ℕ) : ℝ) ∧
-    0 ≤ EulerMaclaurin.H (k + 1) - 2 ∧
-      EulerMaclaurin.H (k + 1) - 2 ≤ 0.2152 * ((k + 2 : ℕ) : ℝ) ∧
-    EulerMaclaurin.H (k + 1) - 1 ≤ 0.15 * ((k + 2 : ℕ) : ℝ) := by
+    0 ≤ Rqc.EulerMaclaurin.H (k + 3) - 3 / 2 ∧
+      Rqc.EulerMaclaurin.H (k + 3) - 3 / 2 ≤ 0.2152 * ((k + 2 : ℕ) : ℝ) ∧
+    0 ≤ Rqc.EulerMaclaurin.H (k + 1) - 2 ∧
+      Rqc.EulerMaclaurin.H (k + 1) - 2 ≤ 0.2152 * ((k + 2 : ℕ) : ℝ) ∧
+    Rqc.EulerMaclaurin.H (k + 1) - 1 ≤ 0.15 * ((k + 2 : ℕ) : ℝ) := by
   obtain ⟨h1, h2⟩ := cc_H_bounds k (by omega)
-  have e3 : EulerMaclaurin.H (k + 3) = EulerMaclaurin.H (k + 2) + 1 / ((k : ℝ) + 3) := by
+  have e3 : Rqc.EulerMaclaurin.H (k + 3) = Rqc.EulerMaclaurin.H (k + 2) + 1 / ((k : ℝ) + 3) := by
     rw [show k + 3 = (k + 2) + 1 by omega, cc_H_succ (k + 2)]; push_cast; ring
-  have e1 : EulerMaclaurin.H (k + 2) = EulerMaclaurin.H (k + 1) + 1 / ((k : ℝ) + 2) := by
+  have e1 : Rqc.EulerMaclaurin.H (k + 2) = Rqc.EulerMaclaurin.H (k + 1) + 1 / ((k : ℝ) + 2) := by
     rw [show k + 2 = (k + 1) + 1 by omega, cc_H_succ (k + 1)]; push_cast; ring
   have hk' : (14 : ℝ) ≤ k := by exact_mod_cast (by omega : 14 ≤ k)
   have i3 : 1 / ((k : ℝ) + 3) ≤ 1 / 17 := by
@@ -276,8 +277,8 @@ theorem abs_ΔI_le :
   have ht0 : (0 : ℝ) ≤ t := Nat.cast_nonneg t
   unfold ΔI alphaB alphaB' tauB
   rw [hz2, hz11, hn2, hn11]
-  generalize EulerMaclaurin.H (k + 3) - 3 / 2 = A at *
-  generalize EulerMaclaurin.H (k + 1) - 2 = A' at *
+  generalize Rqc.EulerMaclaurin.H (k + 3) - 3 / 2 = A at *
+  generalize Rqc.EulerMaclaurin.H (k + 1) - 2 = A' at *
   generalize CChannel.p (Setting.stepC B) 2 = p at *
   generalize CChannel.κ (k + 2) (Setting.stepC B) = κ at *
   generalize ((k + 2 : ℕ) : ℝ) = D at *
