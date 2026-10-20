@@ -492,5 +492,3 @@ theorem cvar_step_le (hd : 2 ≤ d) (hBB : B * Bᴴ = 1 + C) (hC0 : C.trace = 0)
 end rem
 
 end Route2
-
-#print axioms Route2.cvar_step_le

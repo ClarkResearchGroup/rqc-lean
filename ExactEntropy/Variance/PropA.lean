@@ -241,8 +241,3 @@ theorem propA_S (hd : 0 < d) (hP : PoincareU d) (t : ℕ) :
 end main
 
 end Variance
-
-#print axioms Variance.propA_S
-#print axioms Variance.cvar_le
-#print axioms Variance.tower_W
-#print axioms Variance.var_telescope_W

@@ -358,8 +358,3 @@ theorem bornTransferCrude : BornTransferCrude := by
   linarith [Wy_fst_le_exp_crude K hd hL t]
 
 end NoisyStatement
-
-#print axioms NoisyStatement.bornTransferProb
-#print axioms NoisyStatement.bornTransferTV
-#print axioms NoisyStatement.bornTransferExplicit
-#print axioms NoisyStatement.bornTransferCrude

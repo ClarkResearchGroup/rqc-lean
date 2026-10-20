@@ -226,7 +226,3 @@ theorem ED_brownian (hd : 1 ≤ d) (τ : ℝ) : EDhatB d τ = EulerMaclaurin.EDE
   ring
 
 end Brownian
-
-#print axioms Brownian.Lambda_single_one
-#print axioms Brownian.hasDerivAt_Lambda_single_zero
-#print axioms Brownian.ED_brownian

@@ -197,5 +197,3 @@ theorem Phifl_simple (d τ ε Λ0 : ℝ) (hd : 16 ≤ d) (hτ : 0 ≤ τ) (hτd 
 end
 
 end FluctSimple
-
-#print axioms FluctSimple.Phifl_simple

@@ -89,5 +89,3 @@ theorem theoremConc2 : TheoremConc2 := by
     _ ≤ VB2 d (ε B) τ := hvar
 
 end ExactEntropyStatement
-
-#print axioms ExactEntropyStatement.theoremConc2

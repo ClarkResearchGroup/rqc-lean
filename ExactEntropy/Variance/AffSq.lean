@@ -355,10 +355,3 @@ theorem affSq_step_uv {C u v : 𝕄} {ε : ℝ} (hε0 : 0 ≤ ε) (hε1 : ε < 1
   rwa [hs_conj_sub hu] at this
 
 end Variance
-
-#print axioms Variance.affSq_nonneg
-#print axioms Variance.affSq_congr
-#print axioms Variance.diag_le_affSq
-#print axioms Variance.affSq_le_of_ge
-#print axioms Variance.affSq_step
-#print axioms Variance.affSq_step_uv

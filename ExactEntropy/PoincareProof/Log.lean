@@ -239,6 +239,3 @@ theorem exists_short_log (W : HaarTwirl.UG d) (hd : 2 ≤ d) :
     exact hc
 
 end PoincareProof
-
-#print axioms PoincareProof.exists_short_log
-#print axioms PoincareProof.Bd_le

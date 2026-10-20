@@ -552,7 +552,3 @@ theorem continuous_g {B : Mat} (hB : IsUnit B.det) {Y : Mat} (hY : Y.PosDef) (s 
   (WinReg_Sm.Pkstep hB s).continuous_comp_posDef hB hY
 
 end Variance
-
-#print axioms Variance.g_upperGrad
-#print axioms Variance.continuous_Gamma_g
-#print axioms Variance.continuous_g

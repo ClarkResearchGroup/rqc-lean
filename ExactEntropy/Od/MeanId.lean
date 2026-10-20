@@ -236,7 +236,3 @@ theorem mean_offset_le' (hd : 0 < d) (hB : IsUnit B.det) (htr : (Bᴴ * B).trace
 end walk
 
 end Od
-
-#print axioms Od.mean_identity
-#print axioms Od.mean_offset_le
-#print axioms Od.mean_offset_le'

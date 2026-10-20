@@ -522,6 +522,3 @@ theorem var_le_of_upperGrad (hd : 2 ≤ d) {g Γ : UG d → ℝ} (hg : Continuou
   exact le_of_tendsto' (tendsto_varU_gSm hg) hn
 
 end PoincareProof
-
-#print axioms PoincareProof.pathGrad_gSm
-#print axioms PoincareProof.var_le_of_upperGrad

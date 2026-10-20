@@ -402,18 +402,3 @@ theorem tower_mt (K : ι → Mat d) {X : Mat d} (hX : X.PosSemidef) {k : ℕ} (h
 end NoisyA
 
 end
-
-#print axioms NoisyA.chain_succ_last
-#print axioms NoisyA.integral_chain_succ
-#print axioms NoisyA.measurable_Pstep
-#print axioms NoisyA.chain_trace_re_pos_ae
-#print axioms NoisyA.chain_trace_re_pos_ae_start
-#print axioms NoisyA.measurable_mt
-#print axioms NoisyA.mt_eq_logConvex
-#print axioms NoisyA.mt_le_pow
-#print axioms NoisyA.one_le_mt
-#print axioms NoisyA.mtProd_le
-#print axioms NoisyA.mtProd_le_mt
-#print axioms NoisyA.integrable_mtProd_chain
-#print axioms NoisyA.tower_mtProd
-#print axioms NoisyA.tower_mt

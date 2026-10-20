@@ -153,5 +153,3 @@ theorem theorem1Lim : Theorem1Lim := by
     _ ≤ gLim (x n) (y n) / (δ / 2) ^ 2 := div_le_div_of_nonneg_right hVS hδ2.le
 
 end ExactEntropyStatement
-
-#print axioms ExactEntropyStatement.theorem1Lim

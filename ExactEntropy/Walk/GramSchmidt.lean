@@ -554,10 +554,3 @@ theorem mult (hB : IsUnit B.det) (s : Fin d → ℝ) (t : ℕ) :
       _ = _ := by rw [integral_mul_const, ih, pow_succ]
 
 end Walk
-
-#print axioms Walk.mult
-#print axioms Walk.pivots_upperTriangular_conj
-#print axioms Walk.exists_QR
-#print axioms Walk.haarU_map_mul_right
-#print axioms Walk.X_quad_bounds
-#print axioms Walk.det_X

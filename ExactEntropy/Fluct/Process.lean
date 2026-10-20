@@ -1,6 +1,6 @@
 import ExactEntropy.Setting
 import ExactEntropy.Fluct.Scalar
-import ExactEntropy.FluctAssembly
+import ExactEntropy.ChebSplit
 import ExactEntropy.EntropyIdentity
 import ExactEntropy.LogRatioBound
 import ExactEntropy.CChannel.Em2SqAlg
@@ -209,15 +209,6 @@ theorem psi_diag_eq (H : Spectral.HarishChandra d) (hd : 0 < d) {α : Fin d → 
   have := key c hcW
   simp only [cbar_of_sum_zero hc0] at this
   exact this
-
-/-- `Σ c_i = 0` for `c = y_A − 1` when `tr A = d` -/
-theorem sum_stepC (htr : (stepMat B).trace.re = d) : ∑ i, stepC B i = 0 := by
-  have h := (stepMat_isHermitian B).trace_eq_sum_eigenvalues
-  have h2 : ∑ i, stepEig B i = d := by
-    rw [← htr, h]
-    simp [stepEig]
-  simp only [stepC, Finset.sum_sub_distrib, h2, Finset.sum_const, Finset.card_univ,
-    Fintype.card_fin, nsmul_eq_mul, mul_one, sub_self]
 
 /-- `ψ_α(A) = ψ_α(diag(1 + c))`, `c = y_A − 1` (unitary invariance) -/
 theorem psi_stepMat (α : Fin d → ℝ) :
@@ -588,14 +579,3 @@ theorem core_simple (H : Spectral.HarishChandra d) (H4 : CChannel.Zeta4Facts d) 
   exact FluctSimple.Phifl_simple d τ ε (0.511 * τ) hdR hτnn hτd hε0 hε (by linarith) le_rfl
 
 end Fluct
-
-#print axioms Fluct.entropy_identity
-#print axioms Fluct.det_floor
-#print axioms Fluct.Λ0_nonneg
-#print axioms Fluct.abs_Dhat_le_LA
-#print axioms Fluct.zeta4_psi
-#print axioms Fluct.Em2sq_le_process
-#print axioms Fluct.varZ_le
-#print axioms Fluct.Λ0_le_process
-#print axioms Fluct.core
-#print axioms Fluct.core_simple

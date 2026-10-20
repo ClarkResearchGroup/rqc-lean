@@ -139,8 +139,3 @@ theorem sum_mul_log_eq_integral {ι : Type*} (s : Finset ι) (w l : ι → ℝ)
   rw [integral_const_mul, integral_log_resolvent _ (hl i)]
 
 end Route2
-
-#print axioms Route2.integral_log_resolvent
-#print axioms Route2.integral_sq_resolvent
-#print axioms Route2.schur_weight_le
-#print axioms Route2.sum_mul_log_eq_integral

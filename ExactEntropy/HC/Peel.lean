@@ -421,11 +421,3 @@ theorem psi_peel {k : ℕ} (α : Fin (k + 1) → ℝ) {X : Matrix (Fin (k + 1)) 
         exact hU'int V
 
 end HC
-
-#print axioms HC.det_eq_mul_schurC
-#print axioms HC.posDef_schurC
-#print axioms HC.pivots_succ
-#print axioms HC.schurC_inv
-#print axioms HC.schurC_cj_embedU
-#print axioms HC.continuous_embedU
-#print axioms HC.psi_peel

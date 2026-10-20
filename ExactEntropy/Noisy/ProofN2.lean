@@ -351,6 +351,3 @@ theorem theoremN1startExplicit : TheoremN1startExplicit := by
   gcongr
 
 end NoisyStatement
-
-#print axioms NoisyStatement.theoremN1start
-#print axioms NoisyStatement.theoremN1startExplicit

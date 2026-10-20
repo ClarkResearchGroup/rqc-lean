@@ -127,8 +127,3 @@ end m1
 end OneStep
 
 end
-
-#print axioms OneStep.zeta_eq_zetaP
-#print axioms OneStep.rel
-#print axioms OneStep.rel_log
-#print axioms OneStep.m1

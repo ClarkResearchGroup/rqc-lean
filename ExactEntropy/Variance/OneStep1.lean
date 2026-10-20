@@ -412,12 +412,3 @@ theorem g_continuous {F : Mat → ℝ} (hF : Continuous F) (B Y : Mat) :
   exact hF.comp h2
 
 end Variance
-
-#print axioms Variance.abs_re_quad_le
-#print axioms Variance.quad_comm_bound
-#print axioms Variance.step_loewner
-#print axioms Variance.step_swap
-#print axioms Variance.exists_factor_of_posDef
-#print axioms Variance.g_lipschitz
-#print axioms Variance.g_phase
-#print axioms Variance.g_continuous

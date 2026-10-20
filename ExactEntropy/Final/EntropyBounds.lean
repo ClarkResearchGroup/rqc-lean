@@ -121,8 +121,3 @@ theorem integral_S_le_log (t : ℕ) : ∫ U, Fluct.S B t U ∂(Walk.P t) ≤ Rea
     · exact Real.log_nonneg (by exact_mod_cast hdpos)
 
 end Final
-
-#print axioms Final.S_nonneg
-#print axioms Final.S_le_log
-#print axioms Final.integral_S_nonneg
-#print axioms Final.integral_S_le_log

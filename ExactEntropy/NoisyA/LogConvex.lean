@@ -180,12 +180,3 @@ theorem multiset_prod_mt_le (hd : 0 < d) (hx : ∀ i, 0 ≤ x i) (hs : ∑ i, x 
 end NoisyA.LogConvex
 
 end
-
-#print axioms NoisyA.LogConvex.cheb_weighted
-#print axioms NoisyA.LogConvex.mt_mono
-#print axioms NoisyA.LogConvex.one_le_mt
-#print axioms NoisyA.LogConvex.mt_mul_le
-#print axioms NoisyA.LogConvex.prod_mt_le
-#print axioms NoisyA.LogConvex.multiset_prod_mt_le
-#print axioms NoisyA.LogConvex.mt_succ_le
-#print axioms NoisyA.LogConvex.mt_le_pow

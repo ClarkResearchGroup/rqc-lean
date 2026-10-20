@@ -289,7 +289,3 @@ theorem integral_box_det_rpow {k : ℕ} (z : Fin (k + 1) → ℝ) (hz : StrictAn
   rw [htel, hmatch]
 
 end HC
-
-#print axioms HC.integral_box_det
-#print axioms HC.det_telescope
-#print axioms HC.integral_box_det_rpow

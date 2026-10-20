@@ -187,9 +187,3 @@ theorem hs_pathU_sub_le' {U : HaarTwirl.UG d} {K : 𝕄} (hK : K.IsHermitian) (�
   hs_pathU_sub_le U.2 hK θ h
 
 end PoincareProof
-
-#print axioms PoincareProof.hs_pathU_sub_le
-#print axioms PoincareProof.hasDerivAt_pathU
-#print axioms PoincareProof.continuous_pathUG
-#print axioms PoincareProof.exp_conj_unitary_I
-#print axioms PoincareProof.pathU_add

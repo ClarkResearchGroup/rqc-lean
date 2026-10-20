@@ -838,17 +838,3 @@ theorem abs_eulErr_le {v γ : ℝ} (hv : 0 ≤ v) (hγ : 0 ≤ γ) {W : ℕ} (hW
       _ = (v + γ) ^ 2 * (W ^ 2 * (W ^ 2 * M ^ 2) ^ 2 * (2 * W ^ 2 * M ^ 2) ^ W) := by ring
 
 end NoisyA
-
-#print axioms NoisyA.mem_PW
-#print axioms NoisyA.prod_expand_le
-#print axioms NoisyA.prod_expand_unif
-#print axioms NoisyA.prod_expand_finset
-#print axioms NoisyA.alg_id
-#print axioms NoisyA.Lop_eq_sum_PWp
-#print axioms NoisyA.Lmat_diag
-#print axioms NoisyA.Lmat_tri
-#print axioms NoisyA.Lmat_offrow_le
-#print axioms NoisyA.abs_Lmat_le
-#print axioms NoisyA.prod_gronwall_b
-#print axioms NoisyA.prod_gronwall_a
-#print axioms NoisyA.abs_eulErr_le

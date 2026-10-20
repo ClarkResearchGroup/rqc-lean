@@ -155,11 +155,3 @@ theorem S_eq_Sm (B : Mat) (t : ℕ) (U : Fin t → HaarTwirl.UG d) :
   rfl
 
 end Variance
-
-#print axioms Variance.unitarily_similar_of_charpoly
-#print axioms Variance.IsSpectral.swap
-#print axioms Variance.IsSpectral.P1
-#print axioms Variance.isSpectral_P1_step
-#print axioms Variance.Sm_spectral
-#print axioms Variance.Sm_eq_specSum
-#print axioms Variance.S_eq_Sm

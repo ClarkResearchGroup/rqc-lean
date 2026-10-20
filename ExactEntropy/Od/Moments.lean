@@ -169,6 +169,3 @@ theorem EdG_le (B : Mat) (hd : 16 ≤ d) (htr : (Bᴴ * B).trace.re = d)
   linarith
 
 end Od
-
-#print axioms Od.gam_scalar
-#print axioms Od.EdG_le

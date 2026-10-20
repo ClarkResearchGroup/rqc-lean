@@ -589,15 +589,3 @@ theorem specSum_sq_sq_eq_psi (H : HarishChandra (k + 4))
 end Deg4
 
 end Spectral
-
-#print axioms Spectral.psi_staircase
-#print axioms Spectral.psi_conj
-#print axioms Spectral.psi_pos
-#print axioms Spectral.continuousOn_psi
-#print axioms Spectral.continuousOn_psi_diag
-#print axioms Spectral.psi_emLabel_one
-#print axioms Spectral.HarishChandra.toPivotFacts
-#print axioms Spectral.master
-#print axioms Spectral.trace_sq_eq_psi
-#print axioms Spectral.specSum_sq_eq_psi
-#print axioms Spectral.specSum_sq_sq_eq_psi

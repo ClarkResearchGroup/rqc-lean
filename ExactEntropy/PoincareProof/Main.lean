@@ -47,6 +47,3 @@ theorem poincareU (d : ℕ) : Variance.PoincareU d := by
 theorem poincareU' (d : ℕ) : ExactEntropyStatement.PoincareU' d := poincareU d
 
 end PoincareProof
-
-#print axioms PoincareProof.poincareU
-#print axioms PoincareProof.poincareU'

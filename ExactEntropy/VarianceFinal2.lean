@@ -40,5 +40,3 @@ theorem theoremVar2'_final : TheoremVar2'Final := by
   exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left (by linarith) h0) h1
 
 end ExactEntropyStatement
-
-#print axioms ExactEntropyStatement.theoremVar2'_final

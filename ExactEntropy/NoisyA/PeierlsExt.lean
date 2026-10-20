@@ -376,11 +376,3 @@ theorem noise_add_le {ι : Type*} [Fintype ι] (K : ι → Mat) (B : Mat) {σ : 
   exact mul_le_mul_of_nonneg_left (noise_pow_le K hσ hη h₁ h₂ hn) (pow_nonneg hs n)
 
 end NoisyA
-
-#print axioms NoisyA.noise_pow_le
-#print axioms NoisyA.psd_minkowski
-#print axioms NoisyA.psd_holder_pair
-#print axioms NoisyA.psd_holder_le
-#print axioms NoisyA.psd_minkowski_le
-#print axioms NoisyA.noise_cross_le
-#print axioms NoisyA.noise_add_le

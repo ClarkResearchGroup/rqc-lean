@@ -14,3 +14,7 @@ name = "ExactEntropy"
 
 [[lean_lib]]
 name = "PcgLean"
+
+# Prints the axioms of every theorem (see `Audit.lean`). Not a default target: `lake build Audit`.
+[[lean_lib]]
+name = "Audit"

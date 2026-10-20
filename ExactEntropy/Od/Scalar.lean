@@ -1,4 +1,5 @@
 import ExactEntropy.Variance.Pointwise
+import ExactEntropy.Od.Renyi
 import ExactEntropy.Route2.Assembly
 
 /-!
@@ -20,15 +21,6 @@ noncomputable section
 namespace Od
 
 /-! ## Lemma `lem:scalar` -/
-
-/-- (iii) `log² v ≤ (16/e²) √v` for `v ≥ 1`. -/
-theorem log_sq_le_sqrt (v : ℝ) (hv : 1 ≤ v) :
-    Real.log v ^ 2 ≤ 16 * exp (-2) * Real.sqrt v := by
-  have hs : 1 ≤ Real.sqrt v := by rw [Real.one_le_sqrt]; exact hv
-  have h := Variance.Pointwise.log_sq_le (Real.sqrt v) hs
-  have hl : Real.log v = 2 * Real.log (Real.sqrt v) := by
-    rw [Real.log_sqrt (by linarith)]; ring
-  rw [hl]; nlinarith
 
 /-- (i) `y log² y ≤ (4/e²)(1 + y²)` for `y > 0`. -/
 theorem ylog_sq_le (y : ℝ) (hy : 0 < y) :
@@ -537,11 +529,3 @@ theorem kappa0_le (d ε Γ M : ℝ) (hd : 16 ≤ d) (hε0 : 0 ≤ ε) (hε : ε 
   nlinarith
 
 end Od
-
-#print axioms Od.nash_half
-#print axioms Od.ode_step
-#print axioms Od.inv_sqrt_taylor
-#print axioms Od.kappa0_le
-#print axioms Od.bracket_le
-#print axioms Od.b1_le
-#print axioms Od.w_half_ge

@@ -750,7 +750,3 @@ theorem fluct_sq' (n : ℕ) (hn : 1 ≤ n) : ∃ C : ℝ, 0 ≤ C ∧
 end Fluct
 
 end NoisyA
-
-#print axioms NoisyA.Fluct.fluct_pathwise
-#print axioms NoisyA.Fluct.fluct_sq
-#print axioms NoisyA.Fluct.fluct_sq'

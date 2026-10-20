@@ -228,5 +228,3 @@ theorem theoremN2 : TheoremN2 := by
     gcongr
 
 end NoisyStatement
-
-#print axioms NoisyStatement.theoremN2

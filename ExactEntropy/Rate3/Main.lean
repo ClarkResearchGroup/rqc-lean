@@ -132,7 +132,7 @@ theorem main_eps2 (hB : IsUnit B.det) (htr : (stepMat B).trace.re = d) (hd : 16 
   have hτ : 0 < τ := mul_pos hκ (by exact_mod_cast ht)
   set q := Rate2.qq (stepC B) with hqdef
   have hq0 : 0 ≤ q := div_nonneg (abs_nonneg _) hp2.le
-  have hqε : q ≤ ε := (div_le_iff₀ hp2).mpr (CChannel.pivR_abs_p3_le _)
+  have hqε : q ≤ ε := (div_le_iff₀ hp2).mpr (CChannel.abs_p3_le _)
   -- the parts
   have hdec := Rate2.decomp2 B (by omega) hB t
   have hmom := Rate2.mom_bound B hB htr hd hε hp2 t ht hτd
@@ -277,5 +277,3 @@ theorem fluct_eps2 (hB : IsUnit B.det) (htr : (stepMat B).trace.re = d) (hd : 16
   linarith
 
 end Main
-
-#print axioms Main.main_eps2

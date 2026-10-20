@@ -711,21 +711,3 @@ theorem eps_eta_mul_le (h : NF B K ε η) (hd : 2 ≤ d) (hε1 : ε ≤ 1) (hη1
 end NFlemmas
 
 end NoisyA.Rates
-
-#print axioms NoisyA.Rates.abs_vRate_sub_vB_le
-#print axioms NoisyA.Rates.abs_vStar_sub_vB_le
-#print axioms NoisyA.Rates.abs_vMix_sub_vB_le
-#print axioms NoisyA.Rates.abs_vB_sub_vEff_le
-#print axioms NoisyA.Rates.abs_vEff_sub_vRate_le
-#print axioms NoisyA.Rates.abs_vStar_sub_vRate_le
-#print axioms NoisyA.Rates.abs_vMix_sub_vRate_le
-#print axioms NoisyA.Rates.sK_le
-#print axioms NoisyA.Rates.gRate_le
-#print axioms NoisyA.Rates.le_gRate
-#print axioms NoisyA.Rates.abs_gEff_sub_gRate_le'
-#print axioms NoisyA.Rates.abs_gPrime_sub_gRate_le
-#print axioms NoisyA.Rates.abs_eta1_sub_gRate_le
-#print axioms NoisyA.Rates.vRate_le
-#print axioms NoisyA.Rates.vEff_le
-#print axioms NoisyA.Rates.trace_Cstar_sq_div_le
-#print axioms NoisyA.Rates.eps_eta_mul_le

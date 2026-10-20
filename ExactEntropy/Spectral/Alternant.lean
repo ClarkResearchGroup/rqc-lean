@@ -640,7 +640,3 @@ theorem cm_succ_hasDerivAt (i : Fin k) : HasDerivAt (cm (k + 1) i.succ) (-(Rfac 
 end ED
 
 end Spherical
-
-#print axioms Spherical.master_pointwise
-#print axioms Spherical.vand_shift_mul
-#print axioms Spherical.cm_succ_hasDerivAt

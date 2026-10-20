@@ -550,16 +550,3 @@ theorem mt_eq_mtr (X : Mat d) {k : ℕ} (hk : 1 ≤ k) (hd : 0 < d) :
   field_simp
 
 end NoisyA.Step2
-
-#print axioms NoisyA.Step2.integral_trace_word
-#print axioms NoisyA.Step2.integral_trace_noise
-#print axioms NoisyA.Step2.integral_c1_CB
-#print axioms NoisyA.Step2.integral_c2
-#print axioms NoisyA.Step2.integral_cN
-#print axioms NoisyA.Step2.integral_step2
-#print axioms NoisyA.Step2.integral_re_step2
-#print axioms NoisyA.Step2.abs_integral_re_step2_sub_le
-#print axioms NoisyA.Step2.abs_integral_re_step2_sub_le_NF
-#print axioms NoisyA.Step2.mt_eq_mtr
-#print axioms NoisyA.Step2.integral_step2_pathwise
-#print axioms NoisyA.Step2.abs_integral_step2_pathwise_sub_le

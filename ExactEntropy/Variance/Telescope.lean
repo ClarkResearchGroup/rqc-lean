@@ -188,10 +188,4 @@ theorem var_telescope {f : Matrix (Fin d) (Fin d) ℂ → ℝ} (hf : Continuous 
     · have : t + 1 - 1 - t = 0 := by omega
       rw [this, Pk_zero]
 
-#print axioms tower
-#print axioms var_succ
-#print axioms var_telescope
-#print axioms cvar_nonneg
-#print axioms pvar_eq
-
 end Variance

@@ -42,5 +42,3 @@ theorem theoremMeanAllTau : TheoremMeanAllTau := by
   ring
 
 end ExactEntropyStatement
-
-#print axioms ExactEntropyStatement.theoremMeanAllTau

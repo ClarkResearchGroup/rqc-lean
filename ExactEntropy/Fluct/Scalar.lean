@@ -128,8 +128,3 @@ theorem zeta_nonneg_of_close (d κ ε ζ cμ : ℝ) (hd : 9 ≤ d) (hκ0 : 0 ≤
 
 
 end CChannel
-
-#print axioms Core.geom_le_arith
-#print axioms FluctGlue.Λ0_le
-#print axioms FluctGlue.V_le_Vb
-#print axioms CChannel.zeta_nonneg_of_close

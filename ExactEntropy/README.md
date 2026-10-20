@@ -74,8 +74,7 @@ Induction on d through the first pivot (Gelfand–Tsetlin / Dixon–Anderson). P
 - `EntropyIdentity.lean` — `S = log d + log Z − D̂/Z` (`thm:entropy`), `|D̂|` bounds.
 - `DetFloor.lean` — determinant floor `log(1+x) ≥ x − x²/2 − |x|³/(3(1−|x|))` (`lem:det-floor`).
 - `LogRatioBound.lean` — log-ratio bound on the small-trace event (input to Lemma logZ (iii)).
-- `ChebSplit.lean` — Lemma logZ (Chebyshev split at `Z = 1/2`), abstract probability space.
-- `FluctAssembly.lean` — `ChebSplit.fluct`: the fluctuation bound assembled on an abstract space.
+- `ChebSplit.lean` — Lemma logZ (Chebyshev split at `Z = 1/2`), abstract probability space; also `ChebSplit.fluct`, the fluctuation bound assembled on an abstract space.
 - `VarZBound.lean` — `Var Z ≤ τ²/(2d²) e^{τ/d}` (Corollary VarZ).
 - `CChannel/Em2SqAlg.lean` — Lemma m2 Steps 1–3 (real algebra for `E m̂₂² ≤ ℳ`).
 - `CChannel/Zeta4.lean` — `Zeta4Facts` (AX5: the five `ζ_μ`, `μ ⊢ 4`).

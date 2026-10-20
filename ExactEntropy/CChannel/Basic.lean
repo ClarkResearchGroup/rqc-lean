@@ -87,6 +87,3 @@ theorem abs_p4_le {d : ℕ} (c : Fin d → ℝ) : |p c 4| ≤ ε c ^ 2 * p c 2 :
   exact mul_le_mul_of_nonneg_right h2 (sq_nonneg _)
 
 end CChannel
-
-#print axioms CChannel.emLabel_eq_shift
-#print axioms CChannel.abs_p4_le

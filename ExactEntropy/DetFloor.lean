@@ -179,7 +179,3 @@ theorem det_floor {d : ℕ} (hd : 0 < d) (c : Fin d → ℝ) (ε : ℝ) (hε : �
         mul_le_mul_of_nonneg_left h htd
 
 end DetFloor
-
-#print axioms DetFloor.log_one_add_ge
-#print axioms DetFloor.neg_log_det_le
-#print axioms DetFloor.det_floor

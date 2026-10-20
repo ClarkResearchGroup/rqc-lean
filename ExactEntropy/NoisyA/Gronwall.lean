@@ -190,6 +190,3 @@ theorem lemma10a {ι : Type*} [Fintype ι] (L : ι → ι → ℝ) (X r : ℕ �
     _ ≤ |X t κ| + c * ∑ l, |X t l| + rbar := by linarith [hr t κ]
 
 end NoisyA
-
-#print axioms NoisyA.lemma10a
-#print axioms NoisyA.lemma10b

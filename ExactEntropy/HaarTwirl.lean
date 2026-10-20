@@ -980,8 +980,3 @@ theorem var_Z (B : Matrix (Fin d) (Fin d) ℂ) (hd : 2 ≤ d) (p2 : ℂ)
   ring
 
 end HaarTwirl
-
-#print axioms HaarTwirl.integral_trace_conj
-#print axioms HaarTwirl.integral_trace_conj_sq
-#print axioms HaarTwirl.integral_trace_conj_AVAV
-#print axioms HaarTwirl.var_Z

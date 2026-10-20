@@ -142,5 +142,3 @@ theorem var_S_od (hd : 16 ≤ d) (B : Mat)
     _ = VS3 d ε τ := rfl
 
 end Od
-
-#print axioms Od.var_S_od

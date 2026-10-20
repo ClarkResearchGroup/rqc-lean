@@ -147,7 +147,7 @@ theorem main_eps4 (hB : IsUnit B.det) (htr : (stepMat B).trace.re = d) (hd : 16 
   have hdR : (1 : ℝ) ≤ d := by exact_mod_cast (show 1 ≤ d by omega)
   have hτ0 : 0 ≤ τ := mul_nonneg (CChannel.pivR_κ_pos (by omega) _ hp2).le (Nat.cast_nonneg t)
   have hq0 : 0 ≤ Rate2.qq (stepC B) := div_nonneg (abs_nonneg _) hp2.le
-  have hqε : Rate2.qq (stepC B) ≤ ε := (div_le_iff₀ hp2).mpr (CChannel.pivR_abs_p3_le _)
+  have hqε : Rate2.qq (stepC B) ≤ ε := (div_le_iff₀ hp2).mpr (CChannel.abs_p3_le _)
   have hab := Rate4.absorb4 d (Rate2.qq (stepC B)) ε τ 0 hdR hq0 hqε hτ0 le_rfl
   have hqdef' : |CChannel.p (stepC B) 3| / CChannel.p (stepC B) 2 = Rate2.qq (stepC B) := rfl
   rw [hqdef'] at h
@@ -178,7 +178,7 @@ theorem main_eps4_phi (hB : IsUnit B.det) (htr : (stepMat B).trace.re = d) (hd :
   have hτ0 : 0 < τ := mul_pos (CChannel.pivR_κ_pos (by omega) _ hp2) (by exact_mod_cast ht)
   set q := Rate2.qq (stepC B) with hqdef
   have hq0 : 0 ≤ q := div_nonneg (abs_nonneg _) hp2.le
-  have hqε : q ≤ ε := (div_le_iff₀ hp2).mpr (CChannel.pivR_abs_p3_le _)
+  have hqε : q ≤ ε := (div_le_iff₀ hp2).mpr (CChannel.abs_p3_le _)
   have hqdef' : |CChannel.p (stepC B) 3| / CChannel.p (stepC B) 2 = q := rfl
   rw [hqdef'] at h
   have hqsabs : |qs| = q := by

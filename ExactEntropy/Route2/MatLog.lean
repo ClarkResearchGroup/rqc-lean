@@ -236,11 +236,3 @@ theorem sq_le_of_abs_le {Ξ ρ : Mat} {δ : ℝ} (hlo : (Ξ + δ • (1 : Mat)).
 end Route2
 
 end
-
-#print axioms Route2.mlog_eq_eig
-#print axioms Route2.re_trace_mul_mlog
-#print axioms Route2.mlog_smul
-#print axioms Route2.mlog_mono
-#print axioms Route2.continuousOn_mlog_specIn
-#print axioms Route2.Sm_eq_neg_trace_mlog
-#print axioms Route2.sq_le_of_abs_le

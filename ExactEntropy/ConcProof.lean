@@ -97,5 +97,3 @@ theorem theoremConc : TheoremConc := by
     _ ≤ VB d (ε B) t τ := hvar
 
 end ExactEntropyStatement
-
-#print axioms ExactEntropyStatement.theoremConc

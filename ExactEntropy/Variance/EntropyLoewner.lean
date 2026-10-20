@@ -364,7 +364,3 @@ theorem S_loewner_log {d : ℕ} (hd : 0 < d) {X Y : Matrix (Fin d) (Fin d) ℂ}
   linarith
 
 end Variance
-
-#print axioms Variance.M1_le_two_log
-#print axioms Variance.S_loewner
-#print axioms Variance.S_loewner_log

@@ -66,5 +66,3 @@ theorem logratio_bound {d : ℕ} (hd : 2 ≤ d) (y : Fin d → ℝ) (hy : ∀ i,
     _ = L * ∑ i, y i := by rw [← sum_mul, mul_comm]
 
 end LogRatioBound
-
-#print axioms LogRatioBound.logratio_bound

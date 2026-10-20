@@ -28,7 +28,7 @@ private theorem bk_int {f : UG d → ℝ} (hf : Continuous f) : Integrable f haa
 /-- `U ↦ π_k(I + C̃)` is continuous (copy of the private `Rate.os2_continuous_piv`) -/
 private theorem bk_continuous_piv (c : Fin d → ℝ) (hε : CChannel.ε c < 1) (m : ℕ) (hm : m < d) :
     Continuous (Rate.piv c m hm) := by
-  have := CChannel.pivA_continuous_schurPivot c (CChannel.pivR_abs_le_eps c) hε m hm
+  have := CChannel.pivA_continuous_schurPivot c (CChannel.abs_le_eps c) hε m hm
   simp only [CChannel.pivA_cj_one_add] at this
   exact this
 
@@ -102,7 +102,7 @@ theorem bulk_pt (c : Fin d → ℝ) (hε : CChannel.ε c < 1) (k : ℕ) (hk : k 
       ≤ CChannel.ε c / (1 - CChannel.ε c) * ∑ i, ‖CChannel.colAbove k hk (HaarCubic.Ct c U) i‖ ^ 2
     ∧ |Rate.piv c k hk U - 1 - (HaarCubic.Ct c U ⟨k, hk⟩ ⟨k, hk⟩).re|
       ≤ (∑ i, ‖CChannel.colAbove k hk (HaarCubic.Ct c U) i‖ ^ 2) / (1 - CChannel.ε c) := by
-  have hεc := CChannel.pivR_abs_le_eps c
+  have hεc := CChannel.abs_le_eps c
   have hε0 := CChannel.pivR_eps_nonneg c
   set e := CChannel.ε c with he
   have hid := CChannel.pivA_pivot_identity U c hεc hε k hk
@@ -191,7 +191,7 @@ theorem bulk_rem {c : Fin d → ℝ} (hc0 : ∑ i, c i = 0) (hε : CChannel.ε c
 /-- column norms: `Σ_i |C̃_ij|² ≤ ε²` -/
 theorem bulk_col_sq (c : Fin d → ℝ) (U : UG d) (j : Fin d) :
     ∑ i, ‖HaarCubic.Ct c U i j‖ ^ 2 ≤ CChannel.ε c ^ 2 := by
-  have h := CChannel.pivA_mulVec_normSq_le U c (CChannel.pivR_abs_le_eps c) (Pi.single j 1)
+  have h := CChannel.pivA_mulVec_normSq_le U c (CChannel.abs_le_eps c) (Pi.single j 1)
   rw [mulVec_single_one, CChannel.pivA_single_normSq, mul_one] at h
   exact h
 
@@ -215,7 +215,7 @@ theorem bulk2_core {c : Fin d → ℝ} (hc0 : ∑ i, c i = 0) (hd : 3 ≤ d) (h�
     continuous_finsetSum _ fun i _ => (HaarCubic.continuous_Ct_apply c _ _).norm.pow 2
   have hπc := bk_continuous_piv c hε k hk
   have hub : ∀ U : UG d, |(HaarCubic.Ct c U z z).re| ≤ CChannel.ε c := fun U =>
-    CChannel.pivA_diag_re_le U c (CChannel.pivR_abs_le_eps c) z
+    CChannel.pivA_diag_re_le U c (CChannel.abs_le_eps c) z
   have E1 := (bulk_rem hc0 hε k hk huc).1 hub
   have E2 := (bulk_rem hc0 hε k hk (f := fun U => (HaarCubic.Ct c U z z).re ^ 2)
     (by fun_prop)).2 fun U => by
@@ -300,9 +300,9 @@ theorem bulk11_core {c : Fin d → ℝ} (hc0 : ∑ i, c i = 0) (hd : 3 ≤ d) (h
     continuous_finsetSum _ fun i _ => (HaarCubic.continuous_Ct_apply c _ _).norm.pow 2
   have hπc := bk_continuous_piv c hε k hk
   have hub : ∀ U : UG d, |(HaarCubic.Ct c U z z).re| ≤ CChannel.ε c := fun U =>
-    CChannel.pivA_diag_re_le U c (CChannel.pivR_abs_le_eps c) z
+    CChannel.pivA_diag_re_le U c (CChannel.abs_le_eps c) z
   have hwb : ∀ U : UG d, |(HaarCubic.Ct c U o o).re| ≤ CChannel.ε c := fun U =>
-    CChannel.pivA_diag_re_le U c (CChannel.pivR_abs_le_eps c) o
+    CChannel.pivA_diag_re_le U c (CChannel.abs_le_eps c) o
   -- `|uw − |c|²| ≤ ε²` from the column norms of columns `0` and `1`
   have hvb : ∀ U : UG d, |(HaarCubic.Ct c U z z).re * (HaarCubic.Ct c U o o).re
       - ‖HaarCubic.Ct c U z o‖ ^ 2| ≤ CChannel.ε c ^ 2 := by

@@ -23,7 +23,6 @@ import ExactEntropy.VarZBound
 import ExactEntropy.DetFloor
 import ExactEntropy.EntropyIdentity
 import ExactEntropy.LogRatioBound
-import ExactEntropy.FluctAssembly
 import ExactEntropy.MeanChannel
 import ExactEntropy.EulerMaclaurin
 import ExactEntropy.Analysis.DiffUnderIntegral

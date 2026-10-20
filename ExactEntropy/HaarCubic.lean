@@ -700,10 +700,3 @@ theorem E_bCb (hc0 : ∑ i, c i = 0) (hd : 3 ≤ d) (k : ℕ) (hk : k < d) :
 end main
 
 end HaarCubic
-
-#print axioms HaarCubic.E_diag
-#print axioms HaarCubic.E_offdiag_sq
-#print axioms HaarCubic.E_diag_sq
-#print axioms HaarCubic.E_colAbove_normSq
-#print axioms HaarCubic.E_bCb
-#print axioms HaarCubic.E_diag_cube

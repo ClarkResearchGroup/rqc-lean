@@ -252,7 +252,7 @@ theorem mean_vs_D (H : Spectral.HarishChandra d) (hB : IsUnit B.det)
   set c := Setting.stepC B with hc
   have hε0 := CChannel.pivR_eps_nonneg c
   have hq : |CChannel.p c 3| / CChannel.p c 2 ≤ CChannel.ε c :=
-    (div_le_iff₀ hp2).mpr (CChannel.pivR_abs_p3_le c)
+    (div_le_iff₀ hp2).mpr (CChannel.abs_p3_le c)
   have hκ0 := (CChannel.pivR_κ_pos (by omega) c hp2).le
   have hρ0 : 0 ≤ CChannel.ε c + CChannel.ε c ^ 2 / (1 - CChannel.ε c) :=
     add_nonneg hε0 (div_nonneg (sq_nonneg _) (by linarith))
@@ -269,8 +269,3 @@ theorem mean_vs_D (H : Spectral.HarishChandra d) (hB : IsUnit B.det)
 end MeanVsD
 
 end
-
-#print axioms MeanVsD.gap
-#print axioms MeanVsD.comparison
-#print axioms MeanVsD.mean_vs_D_gen
-#print axioms MeanVsD.mean_vs_D

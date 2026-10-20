@@ -470,6 +470,3 @@ theorem theoremN1explicit : TheoremN1explicit := by
   · exact hWexp t
 
 end NoisyStatement
-
-#print axioms NoisyStatement.theoremN1
-#print axioms NoisyStatement.theoremN1explicit

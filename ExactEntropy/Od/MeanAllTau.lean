@@ -83,7 +83,7 @@ theorem ED_all_tau (hB : IsUnit B.det) (htr : (stepMat B).trace.re = d) (hd : 16
   have hτ0 : 0 ≤ τ := mul_nonneg hκ0 (Nat.cast_nonneg t)
   set q := |CChannel.p c 3| / CChannel.p c 2 with hq
   set cc := CleanFromExplicit.cPivot ε (CChannel.κ d c) (ε + ε ^ 2 / (1 - ε)) with hcc
-  have hqε : q ≤ ε := (div_le_iff₀ hp2).mpr (CChannel.pivR_abs_p3_le _)
+  have hqε : q ≤ ε := (div_le_iff₀ hp2).mpr (CChannel.abs_p3_le _)
   have hq0 : 0 ≤ q := div_nonneg (abs_nonneg _) hp2.le
   have hρ0 : 0 ≤ ε + ε ^ 2 / (1 - ε) := add_nonneg hε0 (div_nonneg (sq_nonneg _) (by linarith))
   have hccle : cc ≤ 2.1 * ε ^ 2 :=
@@ -145,7 +145,3 @@ theorem mean_all_tau (hB : IsUnit B.det) (htr : (stepMat B).trace.re = d) (hd : 
   linarith
 
 end Od
-
-#print axioms Od.mean_vs_D_gen_tilde
-#print axioms Od.ED_all_tau
-#print axioms Od.mean_all_tau

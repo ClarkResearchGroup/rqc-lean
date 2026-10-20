@@ -557,8 +557,3 @@ theorem vand_lab211_ne : vand (lab211 k) ≠ 0 := vand_ne_of_ratio (n211_eq (k :
 theorem vand_lab1111_ne : vand (lab1111 k) ≠ 0 := vand_ne_of_ratio (n1111_eq (k := k)) (by positivity)
 
 end CChannel
-
-#print axioms CChannel.charformula22
-#print axioms CChannel.nμ_closed_forms
-#print axioms CChannel.sum_abs_chi_n
-#print axioms CChannel.sum_chi_n

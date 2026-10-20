@@ -548,12 +548,3 @@ end Lemma12
 end NoisyA
 
 end
-
-#print axioms NoisyA.Lemma12.vNE_eq
-#print axioms NoisyA.Lemma12.mt_eq_sum
-#print axioms NoisyA.Lemma12.approx_det
-#print axioms NoisyA.Lemma12.approx_det_moments
-#print axioms NoisyA.Lemma12.prob_approx
-#print axioms NoisyA.Lemma12.entropy_prob
-#print axioms NoisyA.Lemma12.measure_Ioi_eq_zero_of_moments
-#print axioms NoisyA.Lemma12.mt_one_of_pos

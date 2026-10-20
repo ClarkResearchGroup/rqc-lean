@@ -482,6 +482,3 @@ theorem int_ΓSm_sq_le [NeZero d] {Γ : UG d → ℝ} (hΓ : Continuous Γ) (n :
         rw [integral_mul_const, integral_κn, one_mul]
 
 end PoincareProof
-
-#print axioms PoincareProof.int_ΓSm_sq_le
-#print axioms PoincareProof.tendsto_varU_gSm

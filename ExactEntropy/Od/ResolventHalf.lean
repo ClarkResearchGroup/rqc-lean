@@ -699,9 +699,3 @@ theorem lemmaR_half {M C : Mat} (hρ : (M * Mᴴ).PosDef) {ε : ℝ} (hε : 0 �
 end MatrixPart
 
 end Od
-
-#print axioms Od.weight_integral
-#print axioms Od.sqrt_sub_sqrt_eq_integral
-#print axioms Od.whalf_mul_ge
-#print axioms Od.lemmaR_half_delta
-#print axioms Od.lemmaR_half

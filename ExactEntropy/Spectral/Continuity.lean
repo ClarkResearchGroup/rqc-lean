@@ -168,12 +168,3 @@ theorem measurable_specSum_comp {Ω : Type*} [TopologicalSpace Ω] [MeasurableSp
   (continuous_specSum_comp f hf hF hFs).measurable
 
 end Spectral
-
-#print axioms Spectral.eigenvalues_mem
-#print axioms Spectral.specSum_pow
-#print axioms Spectral.specSum_polynomial
-#print axioms Spectral.specSum_id
-#print axioms Spectral.specSum_log
-#print axioms Spectral.continuousOn_specSum
-#print axioms Spectral.continuous_specSum_comp
-#print axioms Spectral.measurable_specSum_comp

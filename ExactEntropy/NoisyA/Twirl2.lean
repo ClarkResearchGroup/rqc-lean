@@ -299,9 +299,3 @@ theorem integral_conj (P : Matrix (Fin d) (Fin d) ℂ) (hd : 0 < d) :
   exact integral_conj_apply P hd i j
 
 end NoisyA
-
-#print axioms NoisyA.integral_trace_XPYQ
-#print axioms NoisyA.integral_trace_mul_trace
-#print axioms NoisyA.integral_conj
-#print axioms NoisyA.integral_conj_apply
-#print axioms NoisyA.twirl2g_eq

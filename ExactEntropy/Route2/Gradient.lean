@@ -530,15 +530,3 @@ theorem EU_swap (k : ℕ) {Φ : HaarTwirl.UG d → (Fin k → HaarTwirl.UG d) �
   integral_integral_swap (hΦ.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _))
 
 end Route2
-
-#print axioms Route2.gradS_eq_eig
-#print axioms Route2.trace_mul_gradS
-#print axioms Route2.Nw_gradS
-#print axioms Route2.frobSq_conj_eq_Nw
-#print axioms Route2.continuousOn_gradS
-#print axioms Route2.Pk_eq_integral
-#print axioms Route2.continuousOn_gradPk
-#print axioms Route2.trace_mul_gradPk
-#print axioms Route2.Nw_gradPk_le
-#print axioms Route2.jensen_N
-#print axioms Route2.EU_swap

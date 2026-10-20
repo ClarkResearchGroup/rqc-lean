@@ -407,9 +407,3 @@ theorem Em3n_le (B : Mat) (hd : 16 ≤ d) (htr : (Bᴴ * B).trace.re = d)
 end walk
 
 end Od
-
-#print axioms Od.cubic_pathwise
-#print axioms Od.m3n_path_le
-#print axioms Od.P1_m3n_le
-#print axioms Od.Em3n_le_prod
-#print axioms Od.Em3n_le

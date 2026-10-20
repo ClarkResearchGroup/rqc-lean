@@ -447,16 +447,3 @@ theorem trace_re_add_smul_pow_tail_le [DecidableEq m] (X M : Matrix m m ℂ) (n 
 end Tail
 
 end NoisyA
-
-#print axioms NoisyA.add_smul_pow
-#print axioms NoisyA.trace_coef_one
-#print axioms NoisyA.trace_coef_two
-#print axioms NoisyA.IsPolyMat.mul
-#print axioms NoisyA.IsPolyMat.pow
-#print axioms NoisyA.IsPolyMat.exists_trace_eq
-#print axioms NoisyA.poly_tail_le
-#print axioms NoisyA.trace_re_tail_le
-#print axioms NoisyA.trace_tail_le
-#print axioms NoisyA.trace_re_coeff_le
-#print axioms NoisyA.IsPolyMat.trace_re_sub_le
-#print axioms NoisyA.trace_re_add_smul_pow_tail_le

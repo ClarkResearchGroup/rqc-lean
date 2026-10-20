@@ -634,8 +634,3 @@ theorem muExists : MuExists := MuEx.muExists
 end NoisyA
 
 end
-
-#print axioms NoisyA.MuEx.exists_measure_of_lists
-#print axioms NoisyA.MuEx.aux_family
-#print axioms NoisyA.MuEx.lists_of_theoremA
-#print axioms NoisyA.muExists

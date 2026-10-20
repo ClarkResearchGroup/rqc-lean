@@ -422,9 +422,3 @@ theorem route2_scalar (d Gb τ τ' ε g m : ℝ) (hd : 16 ≤ d) (hτ' : 0 ≤ �
         exact mul_le_mul_of_nonneg_right (div_le_div_of_nonneg_right hτG hd2.le) (by positivity)
 
 end Route2
-
-#print axioms Route2.route2_scalar
-#print axioms Route2.dGm_split_z23
-#print axioms Route2.Gbar_ge_two
-#print axioms Route2.Gbar_explicit
-#print axioms Route2.split_real_23

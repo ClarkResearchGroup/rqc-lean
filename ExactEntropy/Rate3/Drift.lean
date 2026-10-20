@@ -32,7 +32,7 @@ theorem cE_le {d : ℕ} (hd : 16 ≤ d) (c : Fin d → ℝ) (hε : CChannel.ε c
     have : (1 : ℝ) < (d : ℝ) ^ 2 := by
       have : (16 : ℝ) ≤ d := by exact_mod_cast hd
       nlinarith
-    have := CChannel.pivR_p2_nonneg c
+    have := CChannel.p2_nonneg c
     positivity
   have hρ0 : 0 ≤ CChannel.ε c + Rate2.epsP c := by unfold Rate2.epsP; positivity
   refine ⟨?_, ?_⟩
@@ -46,13 +46,13 @@ theorem etab_le {d : ℕ} (hd : 16 ≤ d) (c : Fin d → ℝ) (hε : CChannel.ε
   obtain ⟨hc0, hc⟩ := cE_le hd c hε
   have hε0 : 0 ≤ CChannel.ε c := CChannel.pivR_eps_nonneg c
   have hq0 : 0 ≤ Rate2.qq c := div_nonneg (abs_nonneg _) hp2.le
-  have hq : Rate2.qq c ≤ CChannel.ε c := (div_le_iff₀ hp2).mpr (CChannel.pivR_abs_p3_le c)
+  have hq : Rate2.qq c ≤ CChannel.ε c := (div_le_iff₀ hp2).mpr (CChannel.abs_p3_le c)
   unfold etab
   refine ⟨by positivity, by linarith, ?_⟩
   nlinarith
 
 theorem abs_qs {d : ℕ} (c : Fin d → ℝ) : |qs c| = Rate2.qq c := by
-  unfold qs Rate2.qq; rw [abs_div, abs_of_nonneg (CChannel.pivR_p2_nonneg c)]
+  unfold qs Rate2.qq; rw [abs_div, abs_of_nonneg (CChannel.p2_nonneg c)]
 
 /-- `0 ≤ σ_m ≤ 1` and `σ_m ≤ (256/252)(m−1)/d ≤ 1.016(m−1)/d` for `2 ≤ m ≤ d`, `d ≥ 16` -/
 theorem sig_bounds (d m : ℕ) (hd : 16 ≤ d) (hm : 2 ≤ m) (hmd : m ≤ d) :
@@ -201,7 +201,7 @@ theorem zeta_log_drift (htr : (Setting.stepMat B).trace.re = d) (hd : 3 ≤ d)
     nlinarith
   obtain ⟨hσ0, hσ1⟩ := CChannel.pivR_sigma_mem (d := d) hd m hm hmd
   have hq : |qs c| ≤ CChannel.ε c := by
-    rw [abs_qs]; exact (div_le_iff₀ hp2).mpr (CChannel.pivR_abs_p3_le c)
+    rw [abs_qs]; exact (div_le_iff₀ hp2).mpr (CChannel.abs_p3_le c)
   have hqs : |qs c * sig d m| ≤ CChannel.ε c := by
     rw [abs_mul, abs_of_nonneg (show 0 ≤ sig d m from hσ0)]
     exact (mul_le_of_le_one_right (abs_nonneg _) hσ1).trans hq

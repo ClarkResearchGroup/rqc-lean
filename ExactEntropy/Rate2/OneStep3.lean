@@ -186,7 +186,7 @@ theorem piv_zero : Rate.piv c 0 (by omega) U = 1 + (HaarCubic.Ct c U 0 0).re := 
 /-- `1 + u > 0` for `ε < 1` -/
 private theorem os3_one_add_u_pos {d : ℕ} (c : Fin d → ℝ) (U : UG d) (hε : CChannel.ε c < 1)
     (j : Fin d) : 0 < 1 + (HaarCubic.Ct c U j j).re := by
-  have := CChannel.pivA_diag_re_le U c (CChannel.pivR_abs_le_eps c) j
+  have := CChannel.pivA_diag_re_le U c (CChannel.abs_le_eps c) j
   have h := (abs_le.1 this).1
   change 0 < 1 + (CChannel.pivCt U c j j).re
   linarith
@@ -239,7 +239,7 @@ theorem piv_prod_three (hε : CChannel.ε c < 1) :
       ← Complex.ofReal_pow]
     push_cast; ring
   have hDne : D ≠ 0 := by
-    have h := CChannel.pivA_det_topLeft_ne_zero U c (CChannel.pivR_abs_le_eps c) hε 2 (by omega)
+    have h := CChannel.pivA_det_topLeft_ne_zero U c (CChannel.abs_le_eps c) hε 2 (by omega)
     have e0 : (Fin.castLE (by omega : 2 ≤ k + 3) (0 : Fin 2)) = 0 := by ext; simp
     have e1 : (Fin.castLE (by omega : 2 ≤ k + 3) (1 : Fin 2)) = 1 := by ext; simp
     rw [← CChannel.pivA_topLeft_one_add, Matrix.det_fin_two] at h

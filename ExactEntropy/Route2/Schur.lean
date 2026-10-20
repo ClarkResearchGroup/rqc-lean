@@ -485,7 +485,3 @@ theorem logterm_hs_le {M C : Mat} (hM : IsUnit M.det) (hC : C.IsHermitian) {ε :
   nlinarith
 
 end Route2
-
-#print axioms Route2.push_through
-#print axioms Route2.schur_bound
-#print axioms Route2.logterm_hs_le

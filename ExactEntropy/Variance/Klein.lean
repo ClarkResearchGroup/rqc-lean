@@ -159,7 +159,3 @@ theorem diag_conj_bounds {m : Type*} [Fintype m] {X Y : Matrix n n â„‚} {a b : â
   constructor <;> linarith
 
 end Variance
-
-#print axioms Variance.klein_vec
-#print axioms Variance.klein
-#print axioms Variance.diag_conj_bounds

@@ -52,5 +52,3 @@ theorem theoremConc3 : TheoremConc3 := by
     _ ≤ VS3 d (ε B) τ := hvar
 
 end ExactEntropyStatement
-
-#print axioms ExactEntropyStatement.theoremConc3

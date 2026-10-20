@@ -19,6 +19,9 @@ The proof of (ii) is the paper's: write `log Z = ζ + r(ζ)` with `ζ = Z − 1`
 The pointwise bound `|r(u)| ≤ u²` for `u ∈ [−1/2, 0]` is obtained from Mathlib's Taylor estimate
 for `log(1 − x)` with five terms (the paper's series argument gives `u²/(2(1+u))`, which is not in
 Mathlib in that form).
+
+The file also holds the standalone integrability lemmas and `fluct`, the fluctuation bound assembled on this
+abstract space.
 -/
 
 open MeasureTheory ProbabilityTheory Real
@@ -255,7 +258,187 @@ theorem abs_integral_DZ_le (Z D : Ω → ℝ) (hZm : Measurable Z) (hDm : Measur
   show |∫ ω, g ω ∂μ| ≤ _
   nlinarith [step1, step2, step3, hCS]
 
-end ChebSplit
 
-#print axioms ChebSplit.abs_integral_log_le'
-#print axioms ChebSplit.abs_integral_DZ_le
+/-! ## Standalone integrability lemmas (extracted from the proofs above) -/
+
+/-- `log ∘ Z` is integrable when `Z ∈ L²` and `Z ≥ z₀ > 0` surely (domination
+`|log Z| ≤ |Z − 1| + (Z − 1)² + (Λ₀ + 1) 1_{Z < 1/2}`). -/
+theorem integrable_log_Z (Z : Ω → ℝ) (hZm : Measurable Z) (hZ : MemLp Z 2 μ)
+    (z0 : ℝ) (hz0 : 0 < z0) (hZlow : ∀ ω, z0 ≤ Z ω) :
+    Integrable (fun ω => log (Z ω)) μ := by
+  set A : Set Ω := {ω | Z ω < 1/2} with hA
+  have hAmeas : MeasurableSet A := hZm measurableSet_Iio
+  have hZint : Integrable Z μ := hZ.integrable one_le_two
+  have hζint : Integrable (fun ω => Z ω - 1) μ := hZint.sub (integrable_const 1)
+  have hζsq : Integrable (fun ω => (Z ω - 1) ^ 2) μ := by
+    have := (hZ.sub (memLp_const (1:ℝ))).integrable_sq
+    simpa using this
+  have hind : Integrable (fun ω => (-log z0 + 1) * A.indicator (fun _ => (1:ℝ)) ω) μ :=
+    ((integrable_const (1:ℝ)).indicator hAmeas).const_mul _
+  set r : Ω → ℝ := fun ω => log (Z ω) - (Z ω - 1) with hr
+  have hbound : ∀ ω, |r ω| ≤ (Z ω - 1) ^ 2 + (-log z0 + 1) * A.indicator (fun _ => (1:ℝ)) ω := by
+    intro ω
+    by_cases hω : Z ω < 1/2
+    · have hωA : ω ∈ A := hω
+      rw [Set.indicator_of_mem hωA]
+      have := abs_r_le_of_small (Z ω) z0 hz0 (hZlow ω) hω
+      have : 0 ≤ (Z ω - 1) ^ 2 := by positivity
+      simp only [hr]; linarith
+    · have hωA : ω ∉ A := hω
+      rw [Set.indicator_of_notMem hωA]
+      push_neg at hω
+      have := abs_r_le_sq (Z ω - 1) (by linarith)
+      simp only [hr]
+      rw [show (1 : ℝ) + (Z ω - 1) = Z ω by ring] at this
+      linarith
+  have hrmeas : AEStronglyMeasurable r μ :=
+    ((hZm.log).sub (hZm.sub measurable_const)).aestronglyMeasurable
+  have hrint : Integrable r μ := by
+    refine Integrable.mono' (hζsq.add hind) hrmeas (Filter.Eventually.of_forall fun ω => ?_)
+    exact hbound ω
+  have : (fun ω => log (Z ω)) = fun ω => r ω + (Z ω - 1) := by funext ω; simp [hr]
+  rw [this]; exact hrint.add hζint
+
+/-- `D (Z − 1)/Z` is integrable under the hypotheses of `abs_integral_DZ_le`
+(domination `2|D||Z − 1| + L 1_{Z < 1/2}`). -/
+theorem integrable_DZ (Z D : Ω → ℝ) (hZm : Measurable Z) (hDm : Measurable D)
+    (hZ : MemLp Z 2 μ) (hD : MemLp D 2 μ)
+    (z0 : ℝ) (hz0 : 0 < z0) (hZlow : ∀ ω, z0 ≤ Z ω)
+    (L : ℝ) (hL : ∀ ω, Z ω < 1/2 → |D ω| ≤ L * Z ω) :
+    Integrable (fun ω => D ω * (Z ω - 1) / Z ω) μ := by
+  set A : Set Ω := {ω | Z ω < 1/2} with hA
+  have hAmeas : MeasurableSet A := hZm measurableSet_Iio
+  have hζ : MemLp (fun ω => Z ω - 1) 2 μ := hZ.sub (memLp_const 1)
+  have hDζ : Integrable (fun ω => D ω * (Z ω - 1)) μ := hD.integrable_mul hζ
+  have habs : Integrable (fun ω => |D ω| * |Z ω - 1|) μ := by
+    have := hDζ.abs
+    refine this.congr (Filter.Eventually.of_forall fun ω => ?_)
+    simp [abs_mul]
+  have hind : Integrable (fun ω => L * A.indicator (fun _ => (1:ℝ)) ω) μ :=
+    ((integrable_const (1:ℝ)).indicator hAmeas).const_mul _
+  have hdom : Integrable (fun ω => 2 * (|D ω| * |Z ω - 1|) + L * A.indicator (fun _ => (1:ℝ)) ω) μ :=
+    (habs.const_mul 2).add hind
+  set g : Ω → ℝ := fun ω => D ω * (Z ω - 1) / Z ω with hg
+  have hbound : ∀ ω, |g ω| ≤ 2 * (|D ω| * |Z ω - 1|) + L * A.indicator (fun _ => (1:ℝ)) ω := by
+    intro ω
+    have hZpos : 0 < Z ω := lt_of_lt_of_le hz0 (hZlow ω)
+    have hprod : 0 ≤ |D ω| * |Z ω - 1| := by positivity
+    simp only [hg]
+    rw [abs_div, abs_mul, abs_of_pos hZpos, div_le_iff₀ hZpos]
+    by_cases hω : Z ω < 1/2
+    · have hωA : ω ∈ A := hω
+      rw [Set.indicator_of_mem hωA]
+      have h1 := hL ω hω
+      have h2 : |Z ω - 1| ≤ 1 := by rw [abs_le]; constructor <;> linarith
+      have h3 : |D ω| * |Z ω - 1| ≤ L * Z ω := by
+        calc |D ω| * |Z ω - 1| ≤ |D ω| * 1 := by gcongr
+          _ = |D ω| := mul_one _
+          _ ≤ L * Z ω := h1
+      nlinarith [mul_nonneg hprod hZpos.le]
+    · have hωA : ω ∉ A := hω
+      rw [Set.indicator_of_notMem hωA]
+      push_neg at hω
+      nlinarith [mul_nonneg hprod hZpos.le]
+  have hgmeas : AEStronglyMeasurable g μ :=
+    ((hDm.mul (hZm.sub measurable_const)).div hZm).aestronglyMeasurable
+  exact Integrable.mono' hdom hgmeas (Filter.Eventually.of_forall hbound)
+
+/-! ## The `L²` triangle step -/
+
+/-- `√(E D²) ≤ √(E m₂²) + a` when `|D| ≤ m₂ + a` pointwise, `D, m₂ ∈ L²`, `a ≥ 0`.
+Proof: `E D² ≤ E (m₂ + a)² = E m₂² + 2a E m₂ + a² ≤ (√(E m₂²) + a)²`, using
+`(E m₂)² ≤ E m₂²` (`Var m₂ ≥ 0`). -/
+theorem sqrt_integral_sq_le (D m2 : Ω → ℝ) (hD : MemLp D 2 μ) (hm2 : MemLp m2 2 μ)
+    (a : ℝ) (ha : 0 ≤ a) (hDm2 : ∀ ω, |D ω| ≤ m2 ω + a) :
+    √(∫ ω, D ω ^ 2 ∂μ) ≤ √(∫ ω, m2 ω ^ 2 ∂μ) + a := by
+  have hm2int : Integrable m2 μ := hm2.integrable one_le_two
+  have hm2sq : Integrable (fun ω => m2 ω ^ 2) μ := hm2.integrable_sq
+  have hDsq : Integrable (fun ω => D ω ^ 2) μ := hD.integrable_sq
+  have hpt : ∀ ω, D ω ^ 2 ≤ m2 ω ^ 2 + 2 * a * m2 ω + a ^ 2 := by
+    intro ω
+    have h := hDm2 ω
+    have h0 := abs_nonneg (D ω)
+    rw [← sq_abs (D ω)]
+    nlinarith
+  have hrhs : Integrable (fun ω => m2 ω ^ 2 + 2 * a * m2 ω + a ^ 2) μ :=
+    (hm2sq.add (hm2int.const_mul _)).add (integrable_const _)
+  have h1 : ∫ ω, D ω ^ 2 ∂μ ≤ ∫ ω, (m2 ω ^ 2 + 2 * a * m2 ω + a ^ 2) ∂μ :=
+    integral_mono hDsq hrhs hpt
+  have h2 : ∫ ω, (m2 ω ^ 2 + 2 * a * m2 ω + a ^ 2) ∂μ
+      = ∫ ω, m2 ω ^ 2 ∂μ + 2 * a * ∫ ω, m2 ω ∂μ + a ^ 2 := by
+    have hB : Integrable (fun ω => 2 * a * m2 ω) μ := hm2int.const_mul _
+    have hA : Integrable (fun ω => m2 ω ^ 2 + 2 * a * m2 ω) μ := hm2sq.add hB
+    rw [integral_add hA (integrable_const _), integral_add hm2sq hB, integral_const_mul]
+    simp
+  have h3 : (∫ ω, m2 ω ∂μ) ^ 2 ≤ ∫ ω, m2 ω ^ 2 ∂μ := by
+    have hv := variance_nonneg m2 μ
+    rw [variance_eq_sub hm2] at hv
+    have : μ[m2 ^ 2] = ∫ ω, m2 ω ^ 2 ∂μ := rfl
+    rw [this] at hv
+    linarith
+  have hnn : 0 ≤ ∫ ω, m2 ω ^ 2 ∂μ := integral_nonneg fun ω => sq_nonneg (m2 ω)
+  set s := √(∫ ω, m2 ω ^ 2 ∂μ) with hs
+  have hs0 : 0 ≤ s := Real.sqrt_nonneg _
+  have hs2 : s ^ 2 = ∫ ω, m2 ω ^ 2 ∂μ := Real.sq_sqrt hnn
+  have h4 : ∫ ω, m2 ω ∂μ ≤ s := (le_abs_self _).trans (Real.abs_le_sqrt h3)
+  have h5 : ∫ ω, D ω ^ 2 ∂μ ≤ (s + a) ^ 2 := by
+    nlinarith [mul_le_mul_of_nonneg_left h4 ha]
+  calc √(∫ ω, D ω ^ 2 ∂μ) ≤ √((s + a) ^ 2) := Real.sqrt_le_sqrt h5
+    _ = s + a := Real.sqrt_sq (by linarith)
+
+/-! ## Proposition fluct (assembly) -/
+
+/-- **Proposition fluct** (assembly).  `S = c + log Z − D/Z` pointwise; then
+`|E S − (c − E D)| ≤ 2√(Var Z)(√ℳ + e⁻¹) + (5 + 4Λ₀ + 4L) Var Z`, `Λ₀ = −log z₀`. -/
+theorem fluct (Z D m2 S : Ω → ℝ) (hZm : Measurable Z) (hDm : Measurable D) (hm2m : Measurable m2)
+    (hZ : MemLp Z 2 μ) (hD : MemLp D 2 μ) (hm2 : MemLp m2 2 μ) (hmean : μ[Z] = 1)
+    (z0 : ℝ) (hz0 : 0 < z0) (hz1 : z0 ≤ 1) (hZlow : ∀ ω, z0 ≤ Z ω)
+    (L : ℝ) (hL0 : 0 ≤ L) (hL : ∀ ω, Z ω < 1/2 → |D ω| ≤ L * Z ω)
+    (hDm2 : ∀ ω, |D ω| ≤ m2 ω + exp (-1))
+    (ℳ : ℝ) (hℳ : ∫ ω, m2 ω ^ 2 ∂μ ≤ ℳ)
+    (c : ℝ) (hS : ∀ ω, S ω = c + log (Z ω) - D ω / Z ω) :
+    |∫ ω, S ω ∂μ - (c - ∫ ω, D ω ∂μ)|
+      ≤ 2 * √(variance Z μ) * (√ℳ + exp (-1)) + (5 + 4 * (-log z0) + 4 * L) * variance Z μ := by
+  have hDint : Integrable D μ := hD.integrable one_le_two
+  have hlogint := integrable_log_Z Z hZm hZ z0 hz0 hZlow
+  have hgint := integrable_DZ Z D hZm hDm hZ hD z0 hz0 hZlow L hL
+  -- pointwise decomposition  S = (c − D) + (log Z + D (Z − 1)/Z)
+  have hpt : ∀ ω, S ω = (c - D ω) + (log (Z ω) + D ω * (Z ω - 1) / Z ω) := by
+    intro ω
+    have hZpos : 0 < Z ω := lt_of_lt_of_le hz0 (hZlow ω)
+    rw [hS ω]
+    field_simp
+    ring
+  have hSeq : ∫ ω, S ω ∂μ
+      = (c - ∫ ω, D ω ∂μ) + (∫ ω, log (Z ω) ∂μ + ∫ ω, D ω * (Z ω - 1) / Z ω ∂μ) := by
+    have : (fun ω => S ω) = fun ω => (c - D ω) + (log (Z ω) + D ω * (Z ω - 1) / Z ω) :=
+      funext hpt
+    have hA : Integrable (fun ω => c - D ω) μ := (integrable_const c).sub hDint
+    have hB : Integrable (fun ω => log (Z ω) + D ω * (Z ω - 1) / Z ω) μ := hlogint.add hgint
+    rw [this, integral_add hA hB, integral_add hlogint hgint,
+      integral_sub (integrable_const c) hDint]
+    simp
+  -- the three inputs from Lemma logZ
+  have h1 := abs_integral_log_le' Z hZm hZ hmean z0 hz0 hz1 hZlow
+  have h2 := abs_integral_DZ_le Z D hZm hDm hZ hD hmean z0 hz0 hZlow L hL0 hL
+  have h3 := prob_small_le Z hZ hmean
+  have h4 := sqrt_integral_sq_le D m2 hD hm2 (exp (-1)) (exp_pos _).le hDm2
+  have h5 : √(∫ ω, m2 ω ^ 2 ∂μ) ≤ √ℳ := Real.sqrt_le_sqrt hℳ
+  have hsV : 0 ≤ √(variance Z μ) := Real.sqrt_nonneg _
+  have h6 : √(∫ ω, D ω ^ 2 ∂μ) ≤ √ℳ + exp (-1) := by linarith
+  have h7 : 2 * √(∫ ω, D ω ^ 2 ∂μ) * √(variance Z μ)
+      ≤ 2 * (√ℳ + exp (-1)) * √(variance Z μ) :=
+    mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left h6 (by norm_num)) hsV
+  have h8 : L * (μ {ω | Z ω < 1/2}).toReal ≤ L * (4 * variance Z μ) :=
+    mul_le_mul_of_nonneg_left h3 hL0
+  rw [hSeq]
+  have habs : |(c - ∫ ω, D ω ∂μ) + (∫ ω, log (Z ω) ∂μ + ∫ ω, D ω * (Z ω - 1) / Z ω ∂μ)
+      - (c - ∫ ω, D ω ∂μ)| = |∫ ω, log (Z ω) ∂μ + ∫ ω, D ω * (Z ω - 1) / Z ω ∂μ| := by
+    congr 1; ring
+  rw [habs]
+  calc |∫ ω, log (Z ω) ∂μ + ∫ ω, D ω * (Z ω - 1) / Z ω ∂μ|
+      ≤ |∫ ω, log (Z ω) ∂μ| + |∫ ω, D ω * (Z ω - 1) / Z ω ∂μ| := abs_add_le _ _
+    _ ≤ 2 * √(variance Z μ) * (√ℳ + exp (-1)) + (5 + 4 * (-log z0) + 4 * L) * variance Z μ := by
+      nlinarith [h1, h2, h7, h8]
+
+end ChebSplit

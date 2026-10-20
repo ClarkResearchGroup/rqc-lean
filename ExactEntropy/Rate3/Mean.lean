@@ -255,7 +255,7 @@ theorem mean3 (hB : IsUnit B.det) (htr : (Setting.stepMat B).trace.re = d) (hd :
     rw [div_le_iff₀ hd0]; linarith
   have hq0 : 0 ≤ Rate2.qq (Setting.stepC B) := div_nonneg (abs_nonneg _) hp2.le
   have hq : Rate2.qq (Setting.stepC B) ≤ CChannel.ε (Setting.stepC B) :=
-    (div_le_iff₀ hp2).mpr (CChannel.pivR_abs_p3_le _)
+    (div_le_iff₀ hp2).mpr (CChannel.abs_p3_le _)
   have hs := mean3_scalar (CChannel.pivR_eps_nonneg _) hε hq0 hq hc0 hc hξ0 hξ
   have e : CChannel.κ d (Setting.stepC B) * t / d * CChannel.ε (Setting.stepC B) ^ 2
       / (12 * (1 - CChannel.ε (Setting.stepC B)) ^ 3)

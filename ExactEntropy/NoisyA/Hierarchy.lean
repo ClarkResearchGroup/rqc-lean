@@ -366,7 +366,3 @@ theorem eul_le_noiseless_exp {v γ T : ℝ} (hv : 0 ≤ v) (hγ : 0 ≤ γ) {W :
   exact mul_le_mul hc he (by positivity) (by positivity)
 
 end NoisyA
-
-#print axioms NoisyA.eul_basic
-#print axioms NoisyA.eul_le_stat
-#print axioms NoisyA.eul_le_noiseless_exp

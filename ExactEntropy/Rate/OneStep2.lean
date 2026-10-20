@@ -40,7 +40,7 @@ abbrev piv (c : Fin d → ℝ) (m : ℕ) (hm : m < d) (U : UG d) : ℝ :=
 /-- `U ↦ π_m(I + C̃)` is continuous -/
 private theorem os2_continuous_piv (c : Fin d → ℝ) (hε : CChannel.ε c < 1) (m : ℕ) (hm : m < d) :
     Continuous (piv c m hm) := by
-  have := CChannel.pivA_continuous_schurPivot c (CChannel.pivR_abs_le_eps c) hε m hm
+  have := CChannel.pivA_continuous_schurPivot c (CChannel.abs_le_eps c) hε m hm
   simp only [CChannel.pivA_cj_one_add] at this
   exact this
 
@@ -386,7 +386,7 @@ theorem P2 {k : ℕ} (hd : 16 ≤ k + 2) (c : Fin (k + 2) → ℝ) (hc0 : ∑ i,
         + CChannel.κ (k + 2) c / (2 * ((k + 2 : ℕ) : ℝ)) * (1 + 3 / ((k + 2 : ℕ) : ℝ))|
       ≤ CChannel.κ (k + 2) c / ((k + 2 : ℕ) : ℝ)
           * r2 ((k + 2 : ℕ) : ℝ) (|CChannel.p c 3| / CChannel.p c 2) (CChannel.ε c) := by
-  have hεc := CChannel.pivR_abs_le_eps c
+  have hεc := CChannel.abs_le_eps c
   have hε0 := CChannel.pivR_eps_nonneg c
   have hε1 : CChannel.ε c < 1 := by linarith
   set e := CChannel.ε c with he
@@ -548,7 +548,7 @@ theorem P3 (c : Fin d → ℝ) (hd : 3 ≤ d) (hc0 : ∑ i, c i = 0) (hε : CCha
         + CChannel.κ d c / (d : ℝ) ^ 2|
       ≤ |CChannel.p c 3| / CChannel.p c 2 * CChannel.κ d c / ((d : ℝ) * ((d : ℝ) + 2))
         + CChannel.ε c ^ 2 / (1 - CChannel.ε c) * (CChannel.κ d c * m / d) := by
-  have hεc := CChannel.pivR_abs_le_eps c
+  have hεc := CChannel.abs_le_eps c
   have hε0 := CChannel.pivR_eps_nonneg c
   have hε1 : CChannel.ε c < 1 := by linarith
   set e := CChannel.ε c with he

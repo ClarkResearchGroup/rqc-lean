@@ -524,5 +524,3 @@ theorem harishChandra (d : ℕ) : Spectral.HarishChandra d := by
     rw [h, ← cj_permU_diagonal, Spectral.psi_conj]
 
 end HC
-
-#print axioms HC.harishChandra

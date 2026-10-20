@@ -59,5 +59,3 @@ theorem PoincareU_lip {d : ℕ} (hP : PoincareU d) (g : HaarTwirl.UG d → ℝ) 
   simpa using h
 
 end Variance
-
-#print axioms Variance.PoincareU_lip

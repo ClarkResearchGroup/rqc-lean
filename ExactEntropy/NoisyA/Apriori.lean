@@ -505,13 +505,3 @@ theorem apriori_b' (k : ℕ) (hk : 1 ≤ k) (θ₀ : ℝ) (hθ : 0 < θ₀) : �
 end NoisyA.Apriori
 
 end
-
-#print axioms NoisyA.Apriori.hA_mt_le
-#print axioms NoisyA.Apriori.oneStep_le
-#print axioms NoisyA.Apriori.Emt_succ_le
-#print axioms NoisyA.Apriori.chain_step
-#print axioms NoisyA.Apriori.apriori_a_of
-#print axioms NoisyA.Apriori.apriori_b_of
-#print axioms NoisyA.Apriori.apriori
-#print axioms NoisyA.Apriori.apriori_a'
-#print axioms NoisyA.Apriori.apriori_b'

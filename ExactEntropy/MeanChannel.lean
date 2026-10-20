@@ -157,7 +157,3 @@ theorem mean_channel (d : ℕ) (hd : 2 ≤ d) (τ : ℝ) (hτ : 0 < τ) (ηb : �
         field_simp
 
 end MeanChannel
-
-#print axioms MeanChannel.abs_exp_neg_sub_one_le
-#print axioms MeanChannel.sum_exp_neg_le
-#print axioms MeanChannel.mean_channel

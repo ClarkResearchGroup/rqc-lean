@@ -193,6 +193,3 @@ theorem trace_pow_mono {X Y : Mat} (hX : X.PosSemidef) (hXY : (Y - X).PosSemidef
     _ ≤ ((star V * Y ^ n * V) i i).re := peierls_diag hY hV i hn
 
 end NoisyA
-
-#print axioms NoisyA.peierls
-#print axioms NoisyA.trace_pow_mono

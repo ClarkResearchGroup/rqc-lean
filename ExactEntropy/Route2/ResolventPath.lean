@@ -373,11 +373,3 @@ theorem log_diff_eq_iint_conj (Y M : Mat) (hc : 0 < c)
   rw [e]
 
 end Route2
-
-#print axioms Route2.hasDerivAt_resolvent
-#print axioms Route2.hasDerivAt_re_trace_resolvent
-#print axioms Route2.re_trace_mlog_eq_integral
-#print axioms Route2.resolvent_ftc
-#print axioms Route2.integrable_phi
-#print axioms Route2.log_diff_eq_iint
-#print axioms Route2.log_diff_eq_iint_conj

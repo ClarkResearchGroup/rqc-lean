@@ -344,11 +344,3 @@ theorem klein2_symm {X X' : Mat} (hX : X.PosDef) (hX' : X'.PosDef) :
   klein2 hX' hX
 
 end Variance
-
-#print axioms Variance.Gm_nonneg
-#print axioms Variance.Gm_spectral
-#print axioms Variance.Gm_eq_specSum
-#print axioms Variance.continuousOn_Gm
-#print axioms Variance.continuous_Gm_X
-#print axioms Variance.klein2
-#print axioms Variance.klein2_symm

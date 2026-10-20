@@ -126,5 +126,3 @@ theorem ug_path (hg : Continuous g) (hΓ : Continuous Γ)
 end main
 
 end PoincareProof
-
-#print axioms PoincareProof.ug_path

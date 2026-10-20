@@ -397,5 +397,3 @@ theorem var_S_tier2 (hd : 16 ≤ d) (hP : PoincareU d) (B : Mat)
   exact hA.trans hsc
 
 end Variance
-
-#print axioms Variance.var_S_tier2

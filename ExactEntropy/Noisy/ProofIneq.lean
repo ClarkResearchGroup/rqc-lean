@@ -343,5 +343,3 @@ theorem theoremPineq : TheoremPineq := by
             ring
 
 end NoisyStatement
-
-#print axioms NoisyStatement.theoremPineq

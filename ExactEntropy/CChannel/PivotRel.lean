@@ -26,32 +26,9 @@ namespace CChannel
 
 noncomputable section
 
-/-! ## Local scalar helpers (copies, to avoid importing the AX1/AX3 files) -/
-
-theorem pivR_abs_le_eps {d : ℕ} (c : Fin d → ℝ) (i : Fin d) : |c i| ≤ ε c := by
-  have := norm_le_pi_norm c i
-  rwa [Real.norm_eq_abs] at this
+/-! ## Local scalar helpers -/
 
 theorem pivR_eps_nonneg {d : ℕ} (c : Fin d → ℝ) : 0 ≤ ε c := norm_nonneg c
-
-theorem pivR_p2_nonneg {d : ℕ} (c : Fin d → ℝ) : 0 ≤ p c 2 :=
-  Finset.sum_nonneg fun _ _ => sq_nonneg _
-
-theorem pivR_p2_le {d : ℕ} (c : Fin d → ℝ) : p c 2 ≤ d * ε c ^ 2 := by
-  unfold p
-  calc ∑ i, c i ^ 2 ≤ ∑ _i : Fin d, ε c ^ 2 := by
-        apply Finset.sum_le_sum
-        intro i _
-        rw [← sq_abs]
-        exact pow_le_pow_left₀ (abs_nonneg _) (pivR_abs_le_eps c i) 2
-    _ = d * ε c ^ 2 := by simp
-
-theorem pivR_abs_p3_le {d : ℕ} (c : Fin d → ℝ) : |p c 3| ≤ ε c * p c 2 := by
-  unfold p
-  rw [Finset.mul_sum]
-  refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun i _ => ?_)
-  rw [abs_pow, pow_succ, sq_abs, mul_comm]
-  exact mul_le_mul_of_nonneg_right (pivR_abs_le_eps c i) (sq_nonneg _)
 
 theorem pivR_κ_pos {d : ℕ} (hd : 2 ≤ d) (c : Fin d → ℝ) (hp2 : 0 < p c 2) : 0 < κ d c := by
   have hd' : (2 : ℝ) ≤ d := by exact_mod_cast hd
@@ -62,7 +39,7 @@ theorem pivR_κ_pos {d : ℕ} (hd : 2 ≤ d) (c : Fin d → ℝ) (hp2 : 0 < p c 
 /-- `κ ≤ 2 ε²` for `d ≥ 2` -/
 theorem pivR_κ_le_two {d : ℕ} (hd : 2 ≤ d) (c : Fin d → ℝ) : κ d c ≤ 2 * ε c ^ 2 := by
   have hd' : (2 : ℝ) ≤ (d : ℝ) := by exact_mod_cast hd
-  have hp2le := pivR_p2_le c
+  have hp2le := p2_le c
   have hesq : (0 : ℝ) ≤ ε c ^ 2 := sq_nonneg _
   have hd21 : (0 : ℝ) < (d : ℝ) ^ 2 - 1 := by nlinarith
   unfold κ
@@ -73,7 +50,7 @@ theorem pivR_κ_le_two {d : ℕ} (hd : 2 ≤ d) (c : Fin d → ℝ) : κ d c ≤
 /-- `κ ≤ 1.004 ε²` for `d ≥ 16` (copy of `MeanSimple.κ_le_eps`) -/
 theorem pivR_κ_le_eps {d : ℕ} (hd : 16 ≤ d) (c : Fin d → ℝ) : κ d c ≤ 1.004 * ε c ^ 2 := by
   have hd' : (16 : ℝ) ≤ (d : ℝ) := by exact_mod_cast hd
-  have hp2le := pivR_p2_le c
+  have hp2le := p2_le c
   have hesq : (0 : ℝ) ≤ ε c ^ 2 := sq_nonneg _
   have hd256 : (256 : ℝ) ≤ (d : ℝ) ^ 2 := by nlinarith [sq_nonneg ((d : ℝ) - 16)]
   have hd21 : (0 : ℝ) < (d : ℝ) ^ 2 - 1 := by nlinarith
@@ -158,7 +135,7 @@ theorem pivot_tendsto (P : PivotFacts d) (y : Fin d → ℝ) (hinj : Function.In
     (hε : ε (fun i => y i - 1) ≤ 1 / 33) (m : ℕ) (hm : 1 ≤ m) (hmd : m ≤ d) :
     Tendsto (fun n : ℝ => psi (emLabel d n m) y) (𝓝[≠] 1) (𝓝 (zetaP y m)) := by
   have hk : m - 1 < d := by omega
-  have hεc := pivR_abs_le_eps (fun i => y i - 1)
+  have hεc := abs_le_eps (fun i => y i - 1)
   have hε0 := pivR_eps_nonneg (fun i => y i - 1)
   have hy3 : ∀ i, |y i - 1| ≤ 1 / 3 := fun i => (hεc i).trans (by linarith)
   set π : HaarTwirl.UG d → ℝ :=
@@ -227,7 +204,7 @@ theorem pivR_integrated (c : Fin d → ℝ) (hc0 : ∑ i, c i = 0) (hd : 3 ≤ d
       (∫ U, schurPivot k hk (1 + pivCt U c) ∂HaarTwirl.haarU) - 1 =
         -(k * p c 2 / ((d : ℝ) ^ 2 - 1))
           + k * (d * k - 2) * p c 3 / (((d : ℝ) - 2) * (d - 1) * (d + 1) * (d + 2)) + G := by
-  have hεc := pivR_abs_le_eps c
+  have hεc := abs_le_eps c
   have hε0 := pivR_eps_nonneg c
   have hε1 : ε c < 1 := by linarith
   set K := ε c ^ 2 / (1 - ε c) with hK
@@ -421,8 +398,8 @@ theorem ρmP_le (hd : 3 ≤ d) (m : ℕ) (hm : 2 ≤ m) (hmd : m ≤ d) (c : Fin
     ρmP d m c ≤ ε c + ε c ^ 2 / (1 - ε c) := by
   obtain ⟨hσ0, hσ1⟩ := pivR_sigma_mem hd m hm hmd
   have hq : |p c 3| / p c 2 ≤ ε c :=
-    div_le_of_le_mul₀ (pivR_p2_nonneg c) (pivR_eps_nonneg c) (pivR_abs_p3_le c)
-  have hq0 : 0 ≤ |p c 3| / p c 2 := div_nonneg (abs_nonneg _) (pivR_p2_nonneg c)
+    div_le_of_le_mul₀ (p2_nonneg c) (pivR_eps_nonneg c) (abs_p3_le c)
+  have hq0 : 0 ≤ |p c 3| / p c 2 := div_nonneg (abs_nonneg _) (p2_nonneg c)
   unfold ρmP
   have : |p c 3| / p c 2 * (((d : ℝ) * ((m : ℝ) - 1) - 2) / ((d : ℝ) ^ 2 - 4)) ≤ ε c :=
     (mul_le_of_le_one_right hq0 hσ1).trans hq
@@ -437,7 +414,7 @@ theorem κρP_le_half (hd : 3 ≤ d) (m : ℕ) (hm : 2 ≤ m) (hmd : m ≤ d) (c
   have hκ0 : 0 ≤ κ d c := by
     have hd' : (3 : ℝ) ≤ d := by exact_mod_cast hd
     unfold κ
-    exact div_nonneg (mul_nonneg (by linarith) (pivR_p2_nonneg c)) (by nlinarith)
+    exact div_nonneg (mul_nonneg (by linarith) (p2_nonneg c)) (by nlinarith)
   have hK : ε c ^ 2 / (1 - ε c) ≤ 1 := by
     rw [div_le_one (by linarith)]; nlinarith
   have hρ1 : ρmP d m c ≤ 2 := by linarith
@@ -452,10 +429,3 @@ theorem κρP_le_half (hd : 3 ≤ d) (m : ℕ) (hm : 2 ≤ m) (hmd : m ≤ d) (c
 end
 
 end CChannel
-
-#print axioms CChannel.pivot_tendsto
-#print axioms CChannel.pivot_tendsto_shift
-#print axioms CChannel.pivot_rel
-#print axioms CChannel.pivot_rel_log
-#print axioms CChannel.ρmP_le
-#print axioms CChannel.κρP_le_half

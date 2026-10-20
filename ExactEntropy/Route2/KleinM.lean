@@ -123,10 +123,3 @@ theorem S_diff_eq_unnorm (hd : 0 < d) {X' X : Mat} (hX' : X'.PosDef) (hX : X.Pos
 end Route2
 
 end
-
-#print axioms Route2.klein_mlog
-#print axioms Route2.Drel_nonneg
-#print axioms Route2.Drel_le_sym
-#print axioms Route2.Drel_le_log
-#print axioms Route2.S_diff_eq
-#print axioms Route2.S_diff_eq_unnorm

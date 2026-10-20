@@ -68,5 +68,3 @@ theorem coeff_bound (n : ℕ) : ∃ K : ℝ, 0 ≤ K ∧ ∀ (c : ℕ → ℂ) (
           (mem_univ kk)
 
 end NoisyA
-
-#print axioms NoisyA.coeff_bound

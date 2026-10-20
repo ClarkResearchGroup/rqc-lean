@@ -256,5 +256,3 @@ theorem var_le_of_pathGrad (hd : 2 ≤ d) {f : UG d → ℝ} {Φ : UG d → 𝕄
   linarith
 
 end PoincareProof
-
-#print axioms PoincareProof.var_le_of_pathGrad

@@ -499,13 +499,3 @@ theorem hier_family_eq {m : ℝ → ℝ → ℕ → ℝ → ℝ} (hmf : ∀ τ l
 end IsHierLemmas
 
 end NoisyA
-
-#print axioms NoisyA.hierExists
-#print axioms NoisyA.IsHier.unique
-#print axioms NoisyA.IsHier.scale
-#print axioms NoisyA.hier_family_eq
-#print axioms NoisyA.IsHier.one_le
-#print axioms NoisyA.IsHier.le_succ
-#print axioms NoisyA.IsHier.le_stat
-#print axioms NoisyA.IsHier.le_exp
-#print axioms NoisyA.IsHier.le_four_exp

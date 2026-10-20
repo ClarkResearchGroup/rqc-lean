@@ -845,5 +845,3 @@ theorem var_S_route2 (hd : 16 ≤ d) (B : Mat)
         route2_scalar' d _ τ ε _ _ hdR hτ0 hε0 hε hGb2 hg hm
 
 end Route2
-
-#print axioms Route2.var_S_route2

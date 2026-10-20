@@ -46,7 +46,7 @@ theorem d3_assemble2 {f P Q : UG (k + 3) → ℝ} (hf : Continuous f) (hP : Cont
 variable (c : Fin (k + 3) → ℝ)
 
 theorem d3_diag (U : UG (k + 3)) (j : Fin (k + 3)) : |(HaarCubic.Ct c U j j).re| ≤ CChannel.ε c :=
-  CChannel.pivA_diag_re_le U c (CChannel.pivR_abs_le_eps c) j
+  CChannel.pivA_diag_re_le U c (CChannel.abs_le_eps c) j
 
 theorem d3_norm_symm (U : UG (k + 3)) (i j : Fin (k + 3)) :
     ‖HaarCubic.Ct c U i j‖ = ‖HaarCubic.Ct c U j i‖ := by
@@ -55,7 +55,7 @@ theorem d3_norm_symm (U : UG (k + 3)) (i j : Fin (k + 3)) :
 /-- column norms: `C̃_jj² + |C̃_ij|² ≤ ε²` for `i ≠ j` -/
 theorem d3_col (U : UG (k + 3)) {i j : Fin (k + 3)} (hij : i ≠ j) :
     (HaarCubic.Ct c U j j).re ^ 2 + ‖HaarCubic.Ct c U i j‖ ^ 2 ≤ CChannel.ε c ^ 2 := by
-  have h := CChannel.pivA_mulVec_normSq_le U c (CChannel.pivR_abs_le_eps c) (Pi.single j 1)
+  have h := CChannel.pivA_mulVec_normSq_le U c (CChannel.abs_le_eps c) (Pi.single j 1)
   have hs : ∑ l, ‖(Pi.single j (1 : ℂ) : Fin (k + 3) → ℂ) l‖ ^ 2 = 1 := by
     rw [Finset.sum_eq_single j (fun l _ hl => by simp [hl]) (by simp)]
     simp
@@ -73,7 +73,7 @@ theorem d3_col (U : UG (k + 3)) {i j : Fin (k + 3)} (hij : i ≠ j) :
 
 theorem d3_cont_piv (hε : CChannel.ε c < 1) (m : ℕ) (hm : m < k + 3) :
     Continuous (Rate.piv c m hm) := by
-  have := CChannel.pivA_continuous_schurPivot c (CChannel.pivR_abs_le_eps c) hε m hm
+  have := CChannel.pivA_continuous_schurPivot c (CChannel.abs_le_eps c) hε m hm
   simp only [CChannel.pivA_cj_one_add] at this
   exact this
 
@@ -176,14 +176,14 @@ theorem d3_Eg3' (hc0 : ∑ i, c i = 0) {a b : Fin (k + 3)} (hab : a ≠ b) :
 
 theorem d3_y_le : Rate.yP (k + 3) c ≤ omg (k + 3) c := by
   unfold Rate.yP omg CChannel.κ
-  have hp := CChannel.pivR_p2_nonneg c
+  have hp := CChannel.p2_nonneg c
   have hD : (3 : ℝ) ≤ ((k + 3 : ℕ) : ℝ) := by push_cast; linarith [(Nat.cast_nonneg k : (0 : ℝ) ≤ k)]
   rw [div_div, div_le_div_iff₀ (by positivity) (by nlinarith)]
   nlinarith
 
 theorem d3_omg_nonneg : 0 ≤ omg (k + 3) c := by
   unfold omg CChannel.κ
-  have hp := CChannel.pivR_p2_nonneg c
+  have hp := CChannel.p2_nonneg c
   have hD : (3 : ℝ) ≤ ((k + 3 : ℕ) : ℝ) := by push_cast; linarith [(Nat.cast_nonneg k : (0 : ℝ) ≤ k)]
   have : 0 ≤ ((k + 3 : ℕ) : ℝ) ^ 2 - 1 := by nlinarith
   positivity
@@ -261,7 +261,7 @@ theorem d3_asmC (hc0 : ∑ i, c i = 0) (hε : CChannel.ε c ≤ 1 / 33) :
   rw [hκ]
   have hy := d3_y_le c
   have hy0 : 0 ≤ Rate.yP (k + 3) c := by
-    unfold Rate.yP; have := CChannel.pivR_p2_nonneg c; positivity
+    unfold Rate.yP; have := CChannel.p2_nonneg c; positivity
   have hfin : e ^ 2 * (0.4247 * Rate.yP (k + 3) c + 0.5052 * omg (k + 3) c)
       ≤ 0.93 * e ^ 2 * omg (k + 3) c := by
     have := mul_le_mul_of_nonneg_left hy (sq_nonneg e)
@@ -285,7 +285,7 @@ theorem d3_asmB (hc0 : ∑ i, c i = 0) (hε : CChannel.ε c ≤ 1 / 33) :
     fun U => d3_col c U d3_h01
   have hcp := d3_cont_piv c (by linarith) 1 (by omega)
   have hppos : ∀ U : UG (k + 3), 0 < Rate.piv c 1 (by omega) U := fun U =>
-    by linarith [(CChannel.pivA_schurPivot_mem U c (CChannel.pivR_abs_le_eps c)
+    by linarith [(CChannel.pivA_schurPivot_mem U c (CChannel.abs_le_eps c)
       (by linarith : CChannel.ε c ≤ 1 / 4) 1 (by omega)).1]
   have hf : Continuous fun U : UG (k + 3) => (1 + (HaarCubic.Ct c U 0 0).re) ^ 2
       * (Rate.piv c 1 (by omega) U * Real.log (Rate.piv c 1 (by omega) U)) :=
@@ -418,10 +418,10 @@ theorem d3_D_pivot (hε : CChannel.ε c ≤ 1 / 33) (U : UG (k + 3)) :
           - (‖HaarCubic.Ct c U 0 2‖ ^ 2 + ‖HaarCubic.Ct c U 1 2‖ ^ 2) + Q - R) := by
   have hε1 : CChannel.ε c < 1 := by linarith
   have hk : 2 < k + 3 := by omega
-  have hid := CChannel.pivA_pivot_identity U c (CChannel.pivR_abs_le_eps c) hε1 2 hk
-  have hQ := CChannel.pivA_topLeft_quad_re_le U c 2 hk.le (CChannel.pivR_abs_le_eps c)
+  have hid := CChannel.pivA_pivot_identity U c (CChannel.abs_le_eps c) hε1 2 hk
+  have hQ := CChannel.pivA_topLeft_quad_re_le U c 2 hk.le (CChannel.abs_le_eps c)
     (CChannel.colAbove 2 hk (CChannel.pivCt U c))
-  obtain ⟨hR0, hR1⟩ := CChannel.pivA_R_bounds U c (CChannel.pivR_abs_le_eps c) hε1 2 hk
+  obtain ⟨hR0, hR1⟩ := CChannel.pivA_R_bounds U c (CChannel.abs_le_eps c) hε1 2 hk
   have hb : ∑ i, ‖CChannel.colAbove 2 hk (CChannel.pivCt U c) i‖ ^ 2
       = ‖HaarCubic.Ct c U 0 2‖ ^ 2 + ‖HaarCubic.Ct c U 1 2‖ ^ 2 := by
     rw [Fin.sum_univ_two]; rfl
@@ -451,7 +451,7 @@ theorem d3_asmD (hc0 : ∑ i, c i = 0) (hε : CChannel.ε c ≤ 1 / 33) :
     fun U => d3_col c U d3_h01
   have hbe : ∀ U : UG (k + 3), ‖HaarCubic.Ct c U 0 2‖ ^ 2 + ‖HaarCubic.Ct c U 1 2‖ ^ 2 ≤ e ^ 2 := by
     intro U
-    have := CChannel.pivA_colAbove_normSq_le U c (CChannel.pivR_abs_le_eps c) 2 (by omega)
+    have := CChannel.pivA_colAbove_normSq_le U c (CChannel.abs_le_eps c) 2 (by omega)
     rw [Fin.sum_univ_two] at this
     exact this
   have hpos : ∀ U : UG (k + 3), 0 < 1 + (HaarCubic.Ct c U 0 0).re := fun U => by
@@ -459,7 +459,7 @@ theorem d3_asmD (hc0 : ∑ i, c i = 0) (hε : CChannel.ε c ≤ 1 / 33) :
   have hcp1 := d3_cont_piv c hε1 1 (by omega)
   have hcp2 := d3_cont_piv c hε1 2 (by omega)
   have hppos : ∀ U : UG (k + 3), 0 < Rate.piv c 2 (by omega) U := fun U =>
-    by linarith [(CChannel.pivA_schurPivot_mem U c (CChannel.pivR_abs_le_eps c)
+    by linarith [(CChannel.pivA_schurPivot_mem U c (CChannel.abs_le_eps c)
       (by linarith : CChannel.ε c ≤ 1 / 4) 2 (by omega)).1]
   have hf : Continuous fun U : UG (k + 3) => (1 + (HaarCubic.Ct c U 0 0).re) * Rate.piv c 1 (by omega) U
       * (Rate.piv c 2 (by omega) U * Real.log (Rate.piv c 2 (by omega) U)) :=

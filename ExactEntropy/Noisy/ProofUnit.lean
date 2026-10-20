@@ -104,5 +104,3 @@ theorem Ex_trace_sq_of_P (B : Matrix (Fin d) (Fin d) ℂ) (hd : 2 ≤ d) :
   exact ⟨rfl, rfl⟩
 
 end NoisyStatement
-
-#print axioms NoisyStatement.Ex_trace_sq_of_P

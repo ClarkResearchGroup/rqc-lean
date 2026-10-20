@@ -430,10 +430,3 @@ theorem lemma5 (n : ℕ) (hn : 2 ≤ n) : ∃ c C : ℝ, 0 < c ∧ 0 ≤ C ∧
   exact ⟨1 / 6, C, by norm_num, hC, h⟩
 
 end NoisyA.OneStep
-
-#print axioms NoisyA.OneStep.mt_smul
-#print axioms NoisyA.OneStep.trace_effStep_re
-#print axioms NoisyA.OneStep.scalar_core
-#print axioms NoisyA.OneStep.oneStep_rho
-#print axioms NoisyA.OneStep.oneStep
-#print axioms NoisyA.OneStep.lemma5

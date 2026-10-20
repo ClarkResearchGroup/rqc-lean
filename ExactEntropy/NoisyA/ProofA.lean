@@ -293,6 +293,3 @@ theorem theoremA_a : TheoremA_a := by
 end NoisyA.ProofA
 
 end
-
-#print axioms NoisyA.ProofA.theoremA_b
-#print axioms NoisyA.ProofA.theoremA_a

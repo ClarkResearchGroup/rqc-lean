@@ -55,7 +55,3 @@ theorem theoremVar2 : TheoremVar2 := by
   exact Variance.var_S_tier2 hd ((PoincareU'_iff d).mp hP) B htr hε t
 
 end ExactEntropyStatement
-
-#print axioms ExactEntropyStatement.PoincareU'_iff
-#print axioms ExactEntropyStatement.theoremVar1
-#print axioms ExactEntropyStatement.theoremVar2

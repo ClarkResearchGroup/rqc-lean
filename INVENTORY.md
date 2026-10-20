@@ -25,7 +25,7 @@ Warnings are mostly unused simp arguments (95) and deprecated names (`if_neg`/`i
 - Neither library contains `sorry`, `axiom`, `native_decide`, or `opaque`. The final theorems carry no
   hypotheses beyond those in their statements. (`PcgLean/Top.lean` takes two certificate hypotheses, which
   `Cert/Final.lean` discharges for q = 2. `theoremVar1/2` take a Poincaré hypothesis, which `PoincareProof/` discharges.)
-- **Fragile duplicate declarations.** `ChebSplit` / `FluctAssembly` and `Od.log_sq_le_sqrt` each declare the same name twice,
+- **Fragile duplicate declarations (fixed in Phase 2).** `ChebSplit` / `FluctAssembly` and `Od.log_sq_le_sqrt` each declare the same name twice,
   with the same statement, in modules that end up imported together. The build confirms Lean accepts them, but they should still be merged. See "Defects" below.
 - **Noisy / NoisyA imported (uncommitted).** The first import was missing `ExactEntropy/Noisy/` (11 files, 3.1k lines)
   and `ExactEntropy/NoisyA/` (29 files, 11.8k lines), theorems about random compositions of a general Kraus family
@@ -110,17 +110,17 @@ PcgLean starts from the classical object. `HaarTwirl` (degree-2 twirl) is the na
 ## Defects and debris to fix before restructuring
 
 Duplicate declarations (items 1 and 2 compile, so they are cleanup, not breakage; the namespace quirk in 1 is already noted in the source repo's `notes/CLAUDE.md`):
-1. `ChebSplit.lean` and `FluctAssembly.lean`: the first 257 lines are identical (diff-checked) and both use `namespace ChebSplit`, so 8 theorems are declared twice.
+1. (Fixed in Phase 2.) `ChebSplit.lean` and `FluctAssembly.lean`: the first 257 lines are identical (diff-checked) and both use `namespace ChebSplit`, so 8 theorems are declared twice.
    `CChannel/PivotRel` imports the first, `Fluct/Process` imports the second, and `Main` imports both. Fix: keep `ChebSplit`, move the extra lemmas
    (`integrable_log_Z`, `integrable_DZ`, `sqrt_integral_sq_le`, `fluct`) into it, delete `FluctAssembly`.
-2. `Od.log_sq_le_sqrt` is declared in both `Od/Renyi.lean:93` and `Od/Scalar.lean:25`, and `Od/Moments` reaches both (`Renyi` directly, `Scalar` through `StepM3` → `StepM2`).
+2. (Fixed in Phase 2.) `Od.log_sq_le_sqrt` is declared in both `Od/Renyi.lean:93` and `Od/Scalar.lean:25`, and `Od/Moments` reaches both (`Renyi` directly, `Scalar` through `StepM3` → `StepM2`).
 3. `NoisyA/ExactPurity.lean` is an **orphan**: nothing imports it (not even the root), so `lake build` never compiles it. It declares `NoisyA.vRate` (valued in ℂ), which `NoisyA/Statement.lean` also declares (valued in ℝ); importing both would fail.
    It is the only module in either library unreachable from its root. Decide whether to delete it, rename the definition, or wire it in.
 4. The Mathlib pin: PcgLean was developed on `v4.34.0` but builds unchanged on `403547f`; no action needed.
 
 Duplicates inside ExactEntropy (true duplicates; the rest are name clashes only):
-- `Fluct.sum_stepC` / `Setting.sum_stepC`; `Fluct.psi_stepMat` / `Setting.psi_stepMat` (near).
-- `CChannel/PivotRel` `pivR_*` repeats `CChannel/Basic` `abs_le_eps`, `p2_nonneg`, `p2_le`, `abs_p3_le`.
+- (Fixed) `Fluct.sum_stepC` / `Setting.sum_stepC`; `Fluct.psi_stepMat` / `Setting.psi_stepMat` (near).
+- (Fixed) `CChannel/PivotRel` `pivR_*` repeats `CChannel/Basic` `abs_le_eps`, `p2_nonneg`, `p2_le`, `abs_p3_le`.
 - `CleanFromExplicit.deltaD`/`Kem` equal `EulerMaclaurin.δD`/`K` (and a third copy in `Statement`; those copies are deliberate).
 - `Rate.E_g3`/`E_l3`/`E_k3` vs `Rate2.*` (same lemma plus an unfolding); `Rate.E_u_colAbove` ⊂ `Rate2.bulk_E_diag_colAbove`; `Rate.abs_g3_h3_le` ⊂ `Rate2.abs_deg3_le`.
 - `Sphere4.lintegral_radial_nrm_expLaw` generalises `HC.lintegral_nrm_expLaw`; `Rate4.EDbound_tilde` redoes `EulerMaclaurin.EDbound` with K̃ (so the latter is a corollary).
@@ -131,7 +131,7 @@ Duplicates inside ExactEntropy (true duplicates; the rest are name clashes only)
 Inside PcgLean: the same small facts re-proved with prefixes `ck_`, `loc_`, `ra_`: log inequality (×4), `klb ≥ 0` (×4), parameter-range facts for `xs`/`beta`/`rr` (×3),
 `condKL_inj` / `ra_condKL_comp_inj`, `push_push` / `ck_push_push`, `tilt` defined on ℝ and ℚ with duplicated cast and monotonicity lemmas (`MSound` vs `QSound`).
 
-Debris: 380 `#print axioms` lines in source files; 17 files with `maxHeartbeats` overrides (7 uses of `maxHeartbeats 0`); stale docstrings referencing deleted files (`Zeta4`, `PivotRel`, `PivotM1`, `Route2/Increment`, `PivotFacts`);
+Debris: 17 files with `maxHeartbeats` overrides (7 uses of `maxHeartbeats 0`); stale docstrings referencing deleted files (`Zeta4`, `PivotRel`, `PivotM1`, `Route2/Increment`, `PivotFacts`);
 ~32 declarations (~850 lines) in the rate family referenced nowhere (`main_eps2_envelope`, `fluct_eps2`, `main_eps4`, `main_eps4_envelope`, …); dead scalar lemmas in Route2/Od (`route2_scalar`, `Lam`, `interBound`, `Od.bracket_le`, `Od.w`, …).
 `ExactEntropy/README.md` documents only through Rate3 and says "three theorems" where `Statement` has five.
 
@@ -151,8 +151,13 @@ Lean is now installed on the laptop (see `CLAUDE.md` for the `PATH` line) and th
 **Phase 1 — bring the snapshot up to date. Done (uncommitted).**
 `Noisy/` and `NoisyA/` were copied in from `random_channel_compositions/lean` before restructuring, so later moves do not need re-mapping. Still open: locate PcgLean's origin ("Perfect Matching 2-designs") to check whether it has moved on too.
 
-**Phase 2 — safe cleanup, no statement changes.**
-Merge `ChebSplit`/`FluctAssembly`; remove the other true duplicates listed above; delete unreferenced lemmas; strip `#print axioms` lines (move into one `Audit.lean` that prints them for the headline theorems); fix stale docstrings. Rebuild after each batch.
+**Phase 2 — safe cleanup, no statement changes. Partly done (uncommitted; each batch rebuilt with 0 errors and standard axioms only).**
+- Done: `FluctAssembly.lean` merged into `ChebSplit.lean` (importers fixed); `Od.log_sq_le_sqrt` kept in `Od/Renyi` only (`Od/Scalar` now imports it); `Fluct.sum_stepC` removed in favour of `Setting.sum_stepC`;
+  `CChannel.pivR_abs_le_eps/p2_nonneg/p2_le/abs_p3_le` removed in favour of the originals in `CChannel/Basic` (45 call sites renamed);
+  all 598 `#print axioms` lines moved out of 127 source files into `Audit.lean` (run `lake build Audit`; also covers `PCG.thm11`, `PCG.thm11_of_cert`, `PCG.thm11_q2`).
+- Deliberately left: `CleanFromExplicit.deltaD`/`Kem` (the `K` form differs from `EulerMaclaurin.K`, bridged by `ring`, and these are used on the verified path); `Fluct.psi_stepMat` (different right-hand side from `Setting.psi_stepMat`);
+  the other `pivR_*` helpers (no copy in `Basic`); the `Rate`/`Rate2` near-duplicates and the three telescopes (Phase 4).
+- Not done: delete unreferenced lemmas; fix stale docstrings; the orphan `NoisyA/ExactPurity.lean` (it builds on its own, but its `vRate` clashes with `NoisyA/Statement.lean`; its two `#print axioms` lines stay in the file).
 
 **Phase 3 — extract a shared foundation, then split the application code into spine and leaves.**
 Target layout (library names are placeholders):

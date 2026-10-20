@@ -63,7 +63,7 @@ theorem main_explicit
   set τ := κ * (t : ℝ) with hτdef
   set q := |CChannel.p (stepC B) 3| / CChannel.p (stepC B) 2 with hqdef
   set cc := CleanFromExplicit.cPivot ε κ (ε + ε ^ 2 / (1 - ε)) with hccdef
-  have hq : q ≤ ε := (div_le_iff₀ hp2).mpr (CChannel.pivR_abs_p3_le _)
+  have hq : q ≤ ε := (div_le_iff₀ hp2).mpr (CChannel.abs_p3_le _)
   have hρ0 : 0 ≤ ε + ε ^ 2 / (1 - ε) := add_nonneg hε0 (div_nonneg (sq_nonneg _) (by linarith))
   have hcc : cc ≤ 2.1 * ε ^ 2 :=
     CleanFromExplicit.cPivot_le _ _ _ hε0 hε hκ0 (CChannel.pivR_κ_le_eps hd _) hρ0 le_rfl
@@ -103,7 +103,7 @@ theorem main_explicit_full (hB : IsUnit B.det) (htr : (stepMat B).trace.re = d) 
   have hτ0 : 0 ≤ CChannel.κ d (stepC B) * (t : ℝ) := mul_nonneg hκ0 (Nat.cast_nonneg t)
   -- `η̄` : per-`m` bound and its consequence `η̄ ≤ q + cPivot(...) ≤ 1/11 < 1`
   have hq : |CChannel.p (stepC B) 3| / CChannel.p (stepC B) 2 ≤ CChannel.ε (stepC B) :=
-    (div_le_iff₀ hp2).mpr (CChannel.pivR_abs_p3_le _)
+    (div_le_iff₀ hp2).mpr (CChannel.abs_p3_le _)
   have hρ0 : 0 ≤ CChannel.ε (stepC B) + CChannel.ε (stepC B) ^ 2 / (1 - CChannel.ε (stepC B)) :=
     add_nonneg hε0 (div_nonneg (sq_nonneg _) (by linarith))
   have hcc : CleanFromExplicit.cPivot (CChannel.ε (stepC B)) (CChannel.κ d (stepC B))
@@ -200,7 +200,7 @@ theorem main_clean
   have hτ0 : 0 ≤ τ := mul_nonneg hκ0 (Nat.cast_nonneg t)
   have hq0 : 0 ≤ |CChannel.p c 3| / CChannel.p c 2 := div_nonneg (abs_nonneg _) hp2.le
   have hq : |CChannel.p c 3| / CChannel.p c 2 ≤ ε :=
-    (div_le_iff₀ hp2).mpr (CChannel.pivR_abs_p3_le c)
+    (div_le_iff₀ hp2).mpr (CChannel.abs_p3_le c)
   have hρ0 : 0 ≤ ε + ε ^ 2 / (1 - ε) := add_nonneg hε0 (div_nonneg (sq_nonneg _) (by linarith))
   have hcc := CleanFromExplicit.cPivot_le _ _ _ hε0 hε hκ0 (CChannel.pivR_κ_le_eps hd c) hρ0 le_rfl
   have hcc0 : 0 ≤ CleanFromExplicit.cPivot ε (CChannel.κ d c) (ε + ε ^ 2 / (1 - ε)) := by
@@ -211,7 +211,3 @@ theorem main_clean
   exact CleanFromExplicit.clean_pivot _ _ ε _ _ _ hdR hτ0 hτd hε0 hε hq0 hq hcc0 hcc hE
 
 end Main
-
-#print axioms Main.main_explicit
-#print axioms Main.main_explicit_full
-#print axioms Main.main_clean

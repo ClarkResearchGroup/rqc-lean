@@ -723,18 +723,3 @@ theorem exists_unitary_compression {z : Fin (k + 1) → ℝ} (hz : StrictAnti z)
 end Compression
 
 end HC
-
-#print axioms HC.sum_phiW_mul_prod
-#print axioms HC.sum_phiW
-#print axioms HC.phiW_pos
-#print axioms HC.phi_injOn
-#print axioms HC.hasFDerivAt_phi
-#print axioms HC.abs_det_jacM
-#print axioms HC.integral_box_vdmP
-#print axioms HC.lintegral_simplexSet_eq_box
-#print axioms HC.integral_simplexSet_eq_box
-#print axioms HC.lintegral_rowNormSq_haar_box
-#print axioms HC.charpoly_compression
-#print axioms HC.charpoly_compression_eq_prod
-#print axioms HC.eigenvalues_compression
-#print axioms HC.exists_unitary_compression

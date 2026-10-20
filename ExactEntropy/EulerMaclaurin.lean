@@ -871,11 +871,3 @@ theorem EDbound (τ : ℝ) (hτ : 0 < τ) (d : ℕ) (hd : 1 ≤ d) :
 end EulerMaclaurin
 
 end
-
-#print axioms EulerMaclaurin.EDEM_exact
-#print axioms EulerMaclaurin.iteratedDeriv_four_g_bound
-#print axioms EulerMaclaurin.phi_tail
-#print axioms EulerMaclaurin.euler_maclaurin_eq
-#print axioms EulerMaclaurin.euler_maclaurin_bound
-#print axioms EulerMaclaurin.EDbound
-

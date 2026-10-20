@@ -512,15 +512,3 @@ end integrability
 end
 
 end CChannel
-
-#print axioms CChannel.pivA_quad_norm_le
-#print axioms CChannel.pivA_topLeft_quad_norm_le
-#print axioms CChannel.pivA_colAbove_normSq_le
-#print axioms CChannel.pivA_pivot_identity
-#print axioms CChannel.pivA_R_bounds
-#print axioms CChannel.pivA_schurPivot_mem
-#print axioms CChannel.pivA_schurPivot_mem_y
-#print axioms CChannel.pivA_cj_one_add
-#print axioms CChannel.pivA_continuous_schurPivot
-#print axioms CChannel.pivA_integrable_rpow
-#print axioms CChannel.pivA_integrable_log

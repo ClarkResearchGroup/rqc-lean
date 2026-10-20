@@ -23,9 +23,3 @@ theorem theoremA_entropy_b : TheoremA_entropy_b := entropy_b_of_moments ProofA.t
 theorem theoremA_entropy_a : TheoremA_entropy_a := entropy_a_of_moments ProofA.theoremA_a
 
 end NoisyA
-
-#print axioms NoisyA.theoremA_b
-#print axioms NoisyA.theoremA_a
-#print axioms NoisyA.theoremA_entropy_b
-#print axioms NoisyA.theoremA_entropy_a
-#print axioms NoisyA.muExists
