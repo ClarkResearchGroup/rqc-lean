@@ -13,9 +13,8 @@ Not yet here: arbitrary-architecture bounds.
 
 ## Status
 
-Imported verbatim; **not yet build-checked in this combined repo**. Known issue: the two libraries
-were developed against different Mathlib pins (ExactEntropy: Lean 4.34.0-rc2 / Mathlib `403547f`;
-PcgLean: Mathlib `v4.34.0`). `lakefile.toml` currently pins `403547f`.
+Imported verbatim (plus `ExactEntropy/Noisy*/` from the later state of the source repo). `lake build` succeeds for both
+libraries on Mathlib `403547f` / Lean 4.34.0-rc2 (checked 2026-10-19; see `INVENTORY.md` and `CLAUDE.md`).
 
 ## Build
 

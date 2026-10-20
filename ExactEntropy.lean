@@ -179,3 +179,10 @@ import ExactEntropy.ConcStatement3
 import ExactEntropy.ConcProof3
 import ExactEntropy.Theorem1LimStatement
 import ExactEntropy.Theorem1Lim
+-- Theorems P, P′, N(1) for a finite Kraus family (exact_purity.tex, noise_floor.tex)
+import ExactEntropy.Noisy.Statement
+import ExactEntropy.Noisy.Proof
+
+import ExactEntropy.NoisyA.Statement
+import ExactEntropy.NoisyA.Proof
+import ExactEntropy.Noisy.BornTransfer
