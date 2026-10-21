@@ -1,22 +1,113 @@
 # rqc-lean
 
-Lean 4 / Mathlib primitives for moments of random unitaries and random quantum circuits.
+Lean 4 / Mathlib formalisation of moments of Haar-random unitary circuits, and of three research projects built on
+them. One core library of reusable mathematics (`RqcLean`) and three project libraries that import it.
+Lean `v4.34.0-rc2`, Mathlib `403547f`. No `sorry`, no global `axiom`, no `native_decide`; every headline theorem prints
+only `[propext, Classical.choice, Quot.sound]` under `#print axioms`.
 
-Current contents (first import — to be reorganized):
+## The four libraries
 
-| Library | Origin | Content |
-|---|---|---|
-| `ExactEntropy/` | `random_channel_compositions/lean` | Exact entropy / random channel compositions (see `ExactEntropy/README.md`) |
-| `PcgLean/` | Project "Perfect Matching 2-designs" | Perfect-matching / PCG ensemble: Bernoulli KL, Lemma R, ring of 2k sites, duality, Thm 1.1 (`thm11`), and the q = 2 certificate (`Cert/`, `thm11_q2`) |
+| Library | Folder | Content | Depends on |
+|---|---|---|---|
+| `RqcLean` (namespace `Rqc`) | `RqcLean/` (61 files, 21.0k lines) | The core. Haar integration on `U(d)` (twirls of degree 1 and 2 including the operator form, degree-3/4 moment tables, law of a Haar row, Poincaré inequality with constant `2/d`); Harish-Chandra's formula and spherical functions; matrix analysis (spectral frames, Loewner order, matrix logarithm, Klein's inequality, trace powers); Markov chains driven by i.i.d. gates; Kraus maps and effect chains; scalar analysis (entropy, KL, Gronwall, Euler–Maclaurin) | Mathlib |
+| `ExactEntropy` | `ExactEntropy/` (144 files, 38.6k lines) | Entropy of the random walk `W_t = U_t B ⋯ U_1 B`, `U_i` Haar on `U(d)`: mean to `O(1/d)` and to second order, variance, concentration, qualitative Theorem 1 | `RqcLean` |
+| `Noisy` | `Noisy/` (32 files, 12.4k lines) | Random compositions of a Kraus family (effect chain `X_s = Φ*(U_s† X_{s−1} U_s)`): exact second moments (Theorem P), purity bound (P′), noise-floor tail bound (N), Born/forced transfer; Theorem A (leading-order moment hierarchy) in `Noisy/TheoremA/` | `RqcLean`, `ExactEntropy/Statement.lean` (Mathlib-only: `U`, `haar`, `pathMeasure`), `ExactEntropy/HaarStep.lean` (two proof files) |
+| `PcgLean` | `PcgLean/` (28 files, 5.5k lines) | The perfect-matching (PCG) ensemble: Bernoulli KL, Lemma R, the ring of `2k` sites, duality, Theorem 1.1 (`thm11`), and the unconditional `q = 2` certificate (`Cert/`, `thm11_q2`) | `RqcLean` (`Analysis/KL` only) |
 
-Not yet here: arbitrary-architecture bounds.
+Each library has a root file (`RqcLean.lean`, `ExactEntropy.lean`, `Noisy.lean`, `PcgLean.lean`) that imports its
+modules. The libraries are declared in `lakefile.toml`; `lake build` builds all four.
 
-## Status
+Where to read next: `RqcLean/README.md` (using the core: conventions, module map, main results),
+`ExactEntropy/README.md` (layout of the entropy proofs), `INVENTORY.md` (post-refactor inventory, follow-up work and open
+decisions), `CLAUDE.md` (working notes: Lean on this machine, build status, rules).
 
-Imported verbatim (plus `ExactEntropy/Noisy*/` from the later state of the source repo). `lake build` succeeds for both
-libraries on Mathlib `403547f` / Lean 4.34.0-rc2 (checked 2026-10-19; see `INVENTORY.md` and `CLAUDE.md`).
+## How they relate
+
+- **Projects import the core; the core imports no project.** `RqcLean` imports only Mathlib. Generic lemmas that a
+  project proves belong in `RqcLean`, project-specific ones stay in the project.
+- **The libraries are otherwise independent.** `ExactEntropy` and `PcgLean` do not import each other or `Noisy`.
+  `Noisy` reuses two `ExactEntropy` files: the Mathlib-only `ExactEntropy/Statement.lean` (the unitary group, Haar
+  measure and path measure of the walk) and `ExactEntropy/HaarStep.lean` (the one-Kraus-operator walk step, used by
+  `Noisy/ProofP.lean` and `Noisy/ProofUnit.lean`).
+- **Statement files are the audit surface.** A project states its headline theorems in `*Statement*.lean` files that
+  import only Mathlib (or other Statement files) and define every object from scratch, so a reader checks what is proved
+  by reading one Mathlib-only file and running `#print axioms`. The proofs bridge to the core, mostly by `rfl`
+  (for example `ExactEntropyStatement.haar_eq : haar = Rqc.haarU`). The Statement files are `ExactEntropy/*Statement*.lean`
+  (ten files), `Noisy/Statement.lean`, `Noisy/TheoremA/Statement.lean` and `Noisy/TheoremA/Hierarchy.lean` (Mathlib-only
+  definitions of the Theorem A hierarchy). `PcgLean` has no Statement file; its trust base is `Basic.lean`, `RingDefs.lean`
+  and `ThmDefs.lean`.
+- **Open gap.** No file connects the Haar twirls of the core to the classical ring distribution `PCG.piRing`; see
+  `INVENTORY.md` (arbitrary-architecture bounds are not here).
+
+## Headline results
+
+Names are those printed by `#print axioms`; all are in `ExactEntropyStatement`, `NoisyStatement`, `NoisyA` or `PCG`
+unless qualified.
+
+**ExactEntropy** (statements in `ExactEntropy/*Statement*.lean`, proofs in `Proof.lean`, `Variance*.lean`, `Conc*.lean`, …)
+- Mean entropy of the walk: `theorem1` (`|E S_t − (log d − D(τ))| ≤ …`, `O(1/d)` error), `theorem2` (explicit form),
+  `theorem3`, `theorem3'`, `theorem4` (second order, exact `1/d²` coefficient `g(τ)` and first-order term
+  `(p₃/p₂) φ(τ)`), `theoremMeanAllTau` (all `τ`).
+- Variance of `S_t`: `theoremVar1`, `theoremVar2` (conditional on a Poincaré hypothesis), `theoremVar1_final`,
+  `theoremVar2_final` (hypothesis removed), `theoremVar2'_final` (θ-free), `theoremVar3_final` (log-free).
+- Concentration: `theoremConc`, `theoremConc2`, `theoremConc3`; qualitative Theorem 1: `theorem1Lim` (convergence in
+  probability).
+- `PoincareU'_iff` (the Statement-side Poincaré hypothesis is `Rqc.PoincareU`), discharged by `poincareU'`
+  (`ExactEntropy/PoincareBridge.lean`, from `Rqc.poincareU`).
+
+**Noisy**
+- `NoisyStatement.theoremP` (exact second moments), `theoremPineq` (one-sided purity bound), `theoremN1`,
+  `theoremN1explicit`, `theoremN1start`, `theoremN1startExplicit`, `theoremN2`, `corollaryN` (noise floor, uniform in
+  `t`), `chainNonzero`, `theoremN2'`, `corollaryN'`, `Ex_trace_sq_of_P` (one Kraus operator recovers
+  `HaarTwirl.Ex_trace_sq`).
+- Born/forced measure transfer: `bornTransferProb`, `bornTransferTV`, `bornTransferExplicit`, `bornTransferCrude`.
+- Theorem A (`NoisyA`): `theoremA_b` (noise-dominated regime, uniform in `t`) and `theoremA_a` (`(v + γ) t ≤ T`):
+  the normalised moments `m̃_k(ρ_t)` converge in `L²` to the solution of the moment hierarchy;
+  `theoremA_entropy_b`, `theoremA_entropy_a`: the entropy converges in probability; `muExists`, `hierExists`: the
+  limiting laws and hierarchy solutions exist, so the statements are not vacuous.
+
+**PcgLean** (`PCG`)
+- `thm11` (`‖A_ℓ h‖_{L²(π)} ≤ B ‖h‖_{L^p(π)}` for every ring size, assuming the two two-bit inequalities `J1`, `J2`),
+  `thm11_of_cert` (assuming the certificate claims), `thm11_q2` (unconditional for `q = 2`, certificate checked by
+  `decide +kernel`). Note `thm11_q2` is `PCG.thm11_q2`, not `PCG.Cert.thm11_q2`.
+
+**RqcLean** (`Rqc`; `RqcLean/README.md` section 4 has the full list)
+- `Rqc.poincareU` (variance `≤ (2/d) ∫ Γ²` on `U(d)`, every `d`, no hypotheses), `Rqc.HC.harishChandra`
+  (Harish-Chandra's formula, every `d`), `Rqc.twirl2_operator` (degree-2 twirl of an arbitrary operator),
+  `Rqc.Chain.integral_chain` and `Rqc.Chain.var_telescope` (i.i.d. chains), `Rqc.klein` (Klein's inequality).
 
 ## Build
 
-    lake exe cache get
-    lake build
+```bash
+lake exe cache get      # Mathlib binaries; only when the cache host (cache.mathlib.org) is reachable
+lake build              # all four libraries (default targets)
+lake build RqcLean      # one library: RqcLean, ExactEntropy, Noisy or PcgLean
+lake build RqcLean.Haar.Twirl2   # one module
+```
+
+`lake` and `lean` come from elan (`lean-toolchain` selects `leanprover/lean4:v4.34.0-rc2`); `CLAUDE.md` says how they
+were installed on this machine and what to do when the network blocks the toolchain or the cache. The last full build
+(2026-10-21: 3646 jobs, 0 errors, 325 warnings, mostly deprecated Mathlib names and unused simp arguments) is described
+in `CLAUDE.md` and `INVENTORY.md`.
+
+## Checking axioms
+
+`lake build` prints a `#print axioms` line for every theorem that a source file asks about; each must read
+`[propext, Classical.choice, Quot.sound]` (or a subset). `RqcLean/Audit.lean` collects 290 such lines for the core.
+To check a theorem without editing the repository, write a scratch file outside the repo and run it with the project
+environment:
+
+```lean
+import ExactEntropy
+import Noisy
+import PcgLean
+#print axioms ExactEntropyStatement.theorem1Lim
+#print axioms NoisyA.theoremA_b
+#print axioms PCG.thm11_q2
+```
+
+```bash
+lake env lean Check.lean
+```
+
+Rules: never add a global `axiom`; do not change a Statement file without saying so.

@@ -2,7 +2,7 @@ import RqcLean.Matrix.Basic
 import RqcLean.Matrix.Loewner
 
 /-!
-# NoisyA/Frame: the frame `F = V diag(√λ)` and the monitoring letters in `C_B = B² − 1` form
+# Noisy/TheoremA/Frame: the frame `F = V diag(√λ)` and the monitoring letters in `C_B = B² − 1` form
 
 Plan `thmA_formal_plan.md`, §0 Decision 4 and §4 row `Frame`. For `σ ⪰ 0` with eigen-decomposition
 `σ = V diag(λ) V†` the frame is `F = V diag(√λ)` (built by hand, no CFC), so that

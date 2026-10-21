@@ -4,7 +4,7 @@ import Mathlib.Algebra.Polynomial.Roots
 /-!
 # The chain started at `1` is almost surely nonzero
 
-`pathMeasure t {V | X_t(V) = 0} = 0` (`measure_chain_eq_zero`), so the intersection with `{tr X_t > 0}` in
+`pathMeasure t {V | X_t(V) = 0} = 0` (`chainNonzero`, from `measure_chain_eq_zero_aux`), so the intersection with `{tr X_t > 0}` in
 `TheoremN2` and `CorollaryN` can be dropped (`TheoremN2'`, `CorollaryN'`).
 
 * `haar_mulVec_coord_eq_zero`: for `a ≠ 0`, `haar {v | (v a)_j = 0} = 0`. Left translates by `g_n = F D_{z_n}`

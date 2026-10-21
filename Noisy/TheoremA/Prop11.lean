@@ -3,7 +3,7 @@ import Noisy.TheoremA.Apriori
 import Noisy.TheoremA.Bridge
 
 /-!
-# NoisyA/Prop11: Proposition 11 of `moment_theorem.tex` (discrete form: chain versus Euler scheme)
+# Noisy/TheoremA/Prop11: Proposition 11 of `moment_theorem.tex` (discrete form: chain versus Euler scheme)
 
 Plan `writeups/noisy/thmA_formal_plan.md`, §4 row `Prop11`. Notation: `v = vRate (kraus B K)`,
 `γ = gRate (kraus B K)`, `Q_κ(t) = E π_κ(X_t)` (`ProdMoments.Q`, chain started at `X_0 = 1`),

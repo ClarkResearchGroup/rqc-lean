@@ -5,7 +5,7 @@ import RqcLean.Matrix.Loewner
 import RqcLean.Matrix.TracePower
 
 /-!
-# NoisyA/Step2: exact Haar expectations of Lemma 5, Step 2, in `C_B` form
+# Noisy/TheoremA/Step2: exact Haar expectations of Lemma 5, Step 2, in `C_B` form
 
 Plan: `thmA_formal_plan.md`, §0 Decision 4, §4 row `Step2`. Source: `moment_theorem.tex`, Lemma 5 Step 2, with the
 monitoring letters in `C_B = B² − 1` form instead of the tex's `A = B − 1` form.
@@ -15,7 +15,7 @@ Convention (that of `Twirl2` and of the effect chain `NoisyStatement.effStep`): 
 `m̃_k = mtr ρ k = (1/d) tr (dρ)ᵏ = d^{k−1} tr ρᵏ`. The three first/second-order terms of `d^{n−1} tr Yⁿ` are
 * `c1 n σ C = n tr(σⁿ C)` (first monitoring coefficient, `C = C_B`),
 * `c2 n σ C = (n/2) ∑_{a=0}^{n−2} tr(σ^{a+1} C σ^{n−1−a} C)` (second monitoring coefficient; this is the frame
-  coefficient `(n/2) ∑_{a+b=n−2} tr(Γᵃ M Γᵇ M)` of `PolyMat.trace_coef_two` after `F Γᵃ F† = ρ^{a+1}`),
+  coefficient `(n/2) ∑_{a+b=n−2} tr(Γᵃ M Γᵇ M)` of `Rqc.trace_coef_two` after `F Γᵃ F† = ρ^{a+1}`),
 * `cN n σ K = n tr(σ^{n−1} 𝒩(σ))` (first-order noise term).
 
 **Main results** (`2 ≤ d`, `ρ` Hermitian with `tr ρ = 1`, `C` Hermitian, `n ≥ 2`):

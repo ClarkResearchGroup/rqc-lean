@@ -17,8 +17,11 @@ Blueprint `def:psi`: for `X ≻ 0` and a label `α : Fin d → ℝ`,
   `ψ_α(X) := E_V ∏ᵢ πᵢ(V X V†)^{αᵢ − δᵢ}`   (`V` Haar on `U(d)`, `πᵢ` Cholesky pivots, `δ = staircase d`),
 
 i.e. `psi α X = Rqc.pivotTransform (α − δ) X`.  The alternant ratio
-`Rqc.Spherical.psi α y = (Δ(δ)/Δ(α)) a_α(y)/a_δ(y)` (the *alternant form*) is related to it only through
-Harish-Chandra's formula, taken as the hypothesis `HarishChandra d` (blueprint `thm:harish-chandra`).
+`Rqc.Spherical.psi α y = (Δ(δ)/Δ(α)) a_α(y)/a_δ(y)` (the *alternant form*) is related to it through
+Harish-Chandra's formula (blueprint `thm:harish-chandra`).  This file states the formula as the
+proposition `HarishChandra d`; it is proved for every `d` as `Rqc.HC.harishChandra`
+(`RqcLean/Spectral/HarishChandra/Assembly.lean`, which imports this file), so the consequences below
+take `H : HarishChandra d` as an argument and callers pass `Rqc.HC.harishChandra d`.
 
 Main results:
 * `psi_staircase`, `psi_conj` (unitary invariance), `psi_pos`, `continuousOn_psi` (continuity on
@@ -211,18 +214,22 @@ theorem psi_emLabel_one (hd : 0 < d) (X : Matrix (Fin d) (Fin d) ℂ) :
   rw [h1, h2]
   simp [Complex.div_natCast_re]
 
-/-! ## Harish-Chandra's formula (classical input) -/
+/-! ## Harish-Chandra's formula -/
 
-/-- **Harish-Chandra's formula** (blueprint `thm:harish-chandra`), taken as a hypothesis: for a
+/-- **Harish-Chandra's formula** (blueprint `thm:harish-chandra`) as a proposition: for a
 simple positive spectrum `y` and a label `α` with distinct entries, the alternant form equals the
 pivot transform, `(Δ(δ)/Δ(α)) a_α(y)/a_δ(y) = E_V ∏ᵢ πᵢ(V diag(y) V†)^{αᵢ−δᵢ}`.
 
-Classical: the closed form is Gelfand–Naimark's (spherical functions of `GL(d,ℂ)/U(d)`); the
+**Proved for every `d`** as `Rqc.HC.harishChandra : ∀ d, HarishChandra d`
+(`RqcLean/Spectral/HarishChandra/Assembly.lean`), by induction on `d` through the first Cholesky pivot
+(Haar peeling and the Dixon–Anderson change of variables); no classical input is assumed.  The
+structure is declared here, below the pivot transform and above the proof, so that the master formula
+and the spherical expansions in this file can take it as an argument.
+
+Background: the closed form is Gelfand–Naimark's (spherical functions of `GL(d,ℂ)/U(d)`); the
 integral over `K = U(d)` of a character of the Iwasawa `A`-component is Harish-Chandra's integral
 formula, and the Iwasawa decomposition of `diag(y)^{1/2} V†` is its QR decomposition, whose diagonal
-gives the pivots.  Proof in the pivot note (`claude/exact_entropy_pivot.tex`, Theorem `pivot`):
-highest-weight vector + Schur's lemma at dominant integer labels, then Carlson's theorem one
-coordinate at a time.  Not formalised. -/
+gives the pivots. -/
 structure HarishChandra (d : ℕ) : Prop where
   formula : ∀ (y : Fin d → ℝ), (∀ i, 0 < y i) → Function.Injective y →
     ∀ α : Fin d → ℝ, Function.Injective α →

@@ -3,7 +3,7 @@ import Noisy.TheoremA.ProofEntropy
 import Mathlib.MeasureTheory.Measure.Prokhorov
 
 /-!
-# NoisyA/MuExists: the laws `μ_{τ,λ}` exist (Lemma 9(5))
+# Noisy/TheoremA/MuExists: the laws `μ_{τ,λ}` exist (Lemma 9(5))
 
 `NoisyA.MuEx.muExists : MuExists` (alias `NoisyA.muExists`). Plan `writeups/noisy/thmA_formal_plan.md`, §0 Decision 6,
 §4 row `MuExists`; tex `moment_theorem.tex`, Lemma 9(5). Route: Theorem A(a) for an explicit auxiliary family gives,

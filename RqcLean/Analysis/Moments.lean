@@ -5,7 +5,7 @@ import Mathlib.Tactic.GCongr
 # Moments of a mean-one sequence (`moment_theorem.tex`, Lemma 3)
 
 For `x : Fin d → ℝ` with `x ≥ 0` and `∑ x = d > 0` (e.g. the eigenvalues of `dρ`) put `m̃_k = mt x k = (1/d) ∑ xᵢᵏ`
-(namespace `Rqc.LogConvex`; distinct from the matrix function `NoisyA.mt` of `NoisyA/Statement.lean`). The proofs use
+(namespace `Rqc.LogConvex`; distinct from the matrix function `NoisyA.mt` of `Noisy/TheoremA/Statement.lean`). The proofs use
 only one tool, `cheb_weighted` (Chebyshev's sum inequality with nonnegative weights, proved from the double sum
 `∑ᵢⱼ wᵢwⱼ (fᵢ − fⱼ)(gᵢ − gⱼ) ≥ 0`), with weights `wᵢ = xᵢ`: `x^a` and `x^b` are similarly ordered, so
 `(∑ x·x^{a-1})(∑ x·x^{b-1}) ≤ (∑ x)(∑ x·x^{a-1}x^{b-1})`, i.e. `m̃_a m̃_b ≤ m̃_{a+b-1}`.

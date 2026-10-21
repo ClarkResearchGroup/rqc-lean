@@ -4,10 +4,10 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Noisy.TheoremA.Statement
 
 /-!
-# NoisyA/HierODE: the continuous-time hierarchy (`moment_theorem.tex`, Lemma 9(1)–(3))
+# Noisy/TheoremA/HierODE: the continuous-time hierarchy (`moment_theorem.tex`, Lemma 9(1)–(3))
 
 The hierarchy `ṁ_n = v 𝖠_n(m) + γ 𝖡_n(m)`, `m_0 = m_1 ≡ 1`, `m_n(0) = 1`, in the form `IsHier v γ m` of
-`NoisyA/Statement.lean` (`HasDerivWithinAt` on `Ici 0`). Every statement about a solution is for an arbitrary
+`Noisy/TheoremA/Statement.lean` (`HasDerivWithinAt` on `Ici 0`). Every statement about a solution is for an arbitrary
 `m` with `IsHier v γ m`; existence is proved separately.
 
 * `hierSol v γ`: explicit solution by strong recursion on `n` and variation of constants

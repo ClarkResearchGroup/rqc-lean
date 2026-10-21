@@ -1,76 +1,109 @@
-# `ExactEntropy` — layout of the proof of Theorems 1, 2 and 3
+# `ExactEntropy` — entropy of the random walk `W_t = U_t B ⋯ U_1 B`
 
-The root `ExactEntropy.lean` imports the proof path below. An earlier AX1/AX3/`Model`-based route was
-superseded by this one and is archived outside the library, in `archive/lean_legacy/` of the repository
-(last built at git tag `pre-cleanup`); nothing in `ExactEntropy.lean` depends on it.
-`Main.main_explicit`/`Main.main_clean` have **no classical hypotheses**: Harish-Chandra's
-formula is the theorem `Rqc.HC.harishChandra` (§1′ below) and AX5 is the theorem `CChannel.zeta4Facts`. Sections refer to the blueprint (`blueprint/src/content.tex`, §0 = Setting … §7 = Assembly).
+`ExactEntropy` is a project library on top of the core `RqcLean` (namespace `Rqc`; `../RqcLean/README.md`): 144 files,
+38.6k lines. `U_i` are i.i.d. Haar on `U(d)`, `B` is a fixed `d × d` matrix with `tr B†B = d`, `X_t = W_t†W_t`, and the entropy
+`S_t` is that of the normalised spectrum of `X_t`. The library proves the mean of `S_t` to `O(1/d)` and to second order in
+`1/d`, bounds its variance, and derives concentration and the qualitative Theorem 1. Everything generic (Haar twirls,
+Harish-Chandra's formula, the Poincaré inequality, matrix analysis, i.i.d. chains, scalar analysis) is in the core; this
+library keeps the walk, the one-step pivot algebra, the Brownian comparison and the rate/variance towers.
+
+`Main.main_explicit` and `Main.main_clean` have **no classical hypotheses**: Harish-Chandra's formula is the core theorem
+`Rqc.HC.harishChandra` and the degree-four spherical values (AX5) are the theorem `CChannel.zeta4Facts`. Section names
+below (`§0 Setting … §7 Assembly`) follow the blueprint `blueprint/src/content.tex`; the blueprint and the writeups cited in
+module docstrings (`writeups/…`, `notes/…`, `claude/…`) are in the source repository `random_channel_compositions`, not here.
+An earlier AX1/AX3/`Model`-based route (superseded, not imported) is archived there in `archive/lean_legacy/`
+(last built at git tag `pre-cleanup`).
 
 ## Main results
 
-- `ExactEntropyStatement.theorem1`, `theorem2`, `theorem3` (`Statement.lean`/`Proof.lean`) — the three
-  self-contained theorems, stated in terms of Mathlib only.
-- `Main.main_clean`, `Main.main_explicit`, `Main.main_explicit_full` (`Main.lean`) — Theorem 1/Theorem 2
-  on the process, with the `O(1/d)` error term.
-- `Rate3.Main.main_eps2`, `main_eps2_envelope`, `Rate3.Main.fluct_eps2` (`Rate3/Main.lean`) — the sharpened
-  rate with the exact `1/d²` coefficient and its first-order (`q, ε²`) correction.
+All are stated in terms of Mathlib only, in the Statement files below (namespace `ExactEntropyStatement`).
+
+| Result | Statement file | Proof |
+|---|---|---|
+| `theorem1` — `\|E S_t − (log d − D(τ))\| ≤ \|p₃\|/p₂ + 3.4 ε² + (1+τ)³ log d / d` | `Statement.lean` | `Proof.lean` (from `Main.main_clean`, `DClosedForm.D_eq`) |
+| `theorem2` — explicit form, with the `τ ≤ d/8` simplification `RHSsimple` | `Statement.lean` | `Proof.lean` (from `Main.main_explicit`) |
+| `theorem3`, `theorem3'`, `theorem4` — second order: exact `g(τ)/d²` coefficient and `(p₃/p₂) φ(τ)` term; explicit remainder for `τ ≤ d/8` (3′); all `τ` (4) | `Statement.lean` | `Proof.lean` (from `Rate3`, `Rate4`, `Final`) |
+| `theoremMeanAllTau` — mean for all `τ`, log-free offset `betaOd` | `MeanStatementAllTau.lean` | `MeanAllTauProof.lean` (`Od/`) |
+| `theoremVar1`, `theoremVar2` — variance, conditional on `PoincareU'` | `VarianceStatement.lean` | `VarianceProof.lean` (`Variance/`) |
+| `theoremVar1_final`, `theoremVar2_final` — the same without the hypothesis | `VarianceStatementFinal.lean` | `VarianceFinal.lean`, `PoincareBridge.lean` |
+| `theoremVar2'_final` — θ-free variance bound | `VarianceStatementFinal2.lean` | `VarianceFinal2.lean` (`Route2/`) |
+| `theoremVar3_final` — log-free variance bound | `VarianceStatementFinal3.lean` | `VarianceFinal3.lean` (`Od/`) |
+| `theoremConc`, `theoremConc2`, `theoremConc3` — `P(\|S_t − (log d − D(τ))\| ≥ x) ≤ V/(x−β)²` with the three variance bounds | `ConcStatement{,2,3}.lean` | `ConcProof{,2,3}.lean` |
+| `theorem1Lim` — `S_{t_n} − (log d_n − D(τ_n)) → 0` in probability if `d_n → ∞`, `ε_n → 0`, `τ_n/d_n → 0` | `Theorem1LimStatement.lean` | `Theorem1Lim.lean` |
+
+`ExactEntropyStatement.poincareU'` (`PoincareBridge.lean`) proves the Statement-side hypothesis `PoincareU'` from the core
+theorem `Rqc.poincareU`; `PoincareU'_iff : PoincareU' d ↔ Rqc.PoincareU d` is `Iff.rfl` (`VarianceProof.lean`).
+On the process: `Main.main_clean`, `Main.main_explicit`, `Main.main_explicit_full` (`Main.lean`; Theorem 1 and Theorem 2 with the
+`O(1/d)` error term), `Main.main_eps2`, `Main.main_eps2_envelope`, `Main.fluct_eps2` (`Rate3/Main.lean`, in the namespace `Main`; rate note 3).
+
+## Dependencies: the spine and the leaf
+
+- **Spine.** `theorem1Lim → theoremConc3 → {theoremMeanAllTau, theoremVar3_final}`. Its import closure (`Theorem1Lim.lean`) is
+  117 modules, 65 here and 52 in the core, and contains no `Rate`, `Rate2`, `Rate3`, `Rate4` or `Final` module. It uses
+  `Walk/`, `Fluct/`, `CChannel/`, `Variance/` (9 of 12 files), `Route2/` (7 of 8; not `Route2/Final`), all of `Od/`, and the bridge
+  `Bridge.lean`, which holds the Statement-to-library lemmas (`pathMeasure_eq`, `S_eq`, `isUnit_det_of_ε_lt_one`, …) and imports no
+  rate note.
+- **Leaf.** The rate notes and `Final/` (64 modules) are imported by `Proof.lean` (`Rate3.Main`, `Rate4.Main`, `Final.Main`), by
+  `ConcProof.lean` and `ConcProof2.lean` (`Final/Profiles`, whose closure is all 64) and by `Variance/Moments.lean` (`Rate2.OneStep3`,
+  15 rate modules), hence also by `Variance/Tier2`, `Route2/Final` and the proofs of `theoremVar2`, `theoremVar2_final`,
+  `theoremVar2'_final`. `Main.lean` (Theorems 1 and 2 on the process) and the spine use none.
+- Generations of variance bounds: Tier 1/2 (`Variance/`, conditional on Poincaré), the θ-free bound (`Route2/`), the log-free bound
+  (`Od/`). `theoremVar3_final` calls helper lemmas of the earlier generations but none of their theorems; see `../INVENTORY.md`
+  for what is superseded.
 
 ## Statement (read this first)
-- `Statement.lean` — **imports only Mathlib.** Self-contained definitions of the process, entropy, scalars, `D(τ)` in the
-  closed form `γ + log τ + E₁(τ) − 1 + (1 − e^{−τ})/τ`; Theorem 1 as the proposition `ExactEntropyStatement.Theorem1`
+- `Statement.lean` — **imports only Mathlib.** Self-contained definitions of the process, entropy, scalars and `D(τ)` in the closed
+  form `γ + log τ + E₁(τ) − 1 + (1 − e^{−τ})/τ`, and the propositions `Theorem1`, `Theorem2`, `Theorem3`, `Theorem3'`, `Theorem4`
   (no hypotheses beyond the scalar ones displayed there).
-- `Bridge.lean` — the Statement ↔ library bridging lemmas (`pathMeasure_eq`, `S_eq`, `D_eq`, `ε_eq`, `κ_eq`, `isUnit_det_of_ε_lt_one`,
-  `continuous_S`, `VarS_eq`, ...; `rfl` except `W`, eigenvalue proof-irrelevance, and `D`); imports no rate note, so the
-  spine (`Theorem1Lim`, `ConcProof3`, `MeanAllTauProof`, `VarianceFinal3`) does not either.
-- `Proof.lean` — `ExactEntropyStatement.theorem1 : Theorem1`, from `Main.main_clean` and `DClosedForm.D_eq` (and theorems 2, 3, 3', 4).
+- The other nine Statement files (`ConcStatement*.lean`, `MeanStatementAllTau.lean`, `Theorem1LimStatement.lean`,
+  `VarianceStatement*.lean`) import only `Statement.lean` and one another; they are the audit surface for the table above.
+- `Bridge.lean` — the Statement ↔ library bridging lemmas (`pathMeasure_eq`, `S_eq`, `D_eq`, `ε_eq`, `κ_eq`,
+  `isUnit_det_of_ε_lt_one`, `continuous_S`, `VarS_eq`, `haar_eq`, …; `rfl` except `W`, eigenvalue proof-irrelevance, and `D`).
+- `Proof.lean` — `ExactEntropyStatement.theorem1 … theorem4`.
 - `Analysis/DClosedForm.lean` — `D_eq`: the integral definition `EulerMaclaurin.D` equals the closed form (via Γ'(1) = −γ).
 
-## §1′ Harish-Chandra's formula (now `RqcLean/Spectral/HarishChandra/`, proves `Rqc.Spectral.HarishChandra d` for all d)
-Induction on d through the first pivot (Gelfand–Tsetlin / Dixon–Anderson). Plan: archive/formalisation/hc_plan.md.
-- `HC/Peel.lean` — moved to `RqcLean/Matrix/Cholesky.lean` (block lemmas, namespace `Rqc.HC`) and
-  `RqcLean/Spectral/HarishChandra/Peel.lean` (`psi_peel`). Schur complement `schurC`; pivots of M = (M₀₀, pivots of schurC M); `schurC_inv`; peeling
-  `psi_peel`: ψ_α(X) = E_V[π₀^{s₀} ψ_{α∘succ}(schurC(VXV†))] (Haar invariance under diag(1, U′)).
-- `HC/DirichletRow.lean` — moved to `RqcLean/Haar/RowDirichlet.lean`: `map_rowNormSq_haar`: (|V₀ᵢ|²)ᵢ is uniform on the simplex (orbit lemma + complex Gaussian +
-  normalised exponentials).
-- `HC/Secular.lean` — moved to `RqcLean/Spectral/HarishChandra/Secular.lean`: weight map `phiW` (box ∏(z_{j+1}, z_j) → simplex), Lagrange identities, injectivity, Jacobian
-  `vdmP ν / vdmP z`, change of variables `lintegral_rowNormSq_haar_box`; spectrum of the compression
-  (`charpoly_compression`, `exists_unitary_compression`).
-- `HC/BoxIntegral.lean` — moved to `RqcLean/Spectral/HarishChandra/BoxIntegral.lean`: ∫_box det[f_l(ν_j)] = det[∫ f_l], telescoping to a (k+1)×(k+1) alternant, power case.
-- `HC/Assembly.lean` — moved to `RqcLean/Spectral/HarishChandra/Assembly.lean`: `Rqc.HC.harishChandra : ∀ d, Rqc.Spectral.HarishChandra d`.
-- `CChannel/Zeta4Proof.lean` — `zeta4Facts : ∀ d, Zeta4Facts d` (AX5) by Pieri/Murnaghan–Nakayama node shifts.
+## §1′ Harish-Chandra's formula (core: `RqcLean/Spectral/HarishChandra/`)
+Not in this library any more: `Rqc.HC.harishChandra : ∀ d, Rqc.Spectral.HarishChandra d` is proved by induction on `d` through the
+first pivot (Gelfand–Tsetlin / Dixon–Anderson) in `RqcLean/Spectral/HarishChandra/{BoxIntegral,Secular,Peel,Assembly}.lean`, with the
+Schur-complement pivots in `RqcLean/Matrix/Cholesky.lean` and the Dirichlet law of a Haar row in `RqcLean/Haar/RowDirichlet.lean`.
+The statement `Rqc.Spectral.HarishChandra d` is declared in `RqcLean/Spectral/Psi.lean`. Here:
+- `CChannel/Zeta4.lean` — the structure `Zeta4Facts d` (AX5: the five `ζ_μ`, `μ ⊢ 4`).
+- `CChannel/Zeta4Proof.lean` — `zeta4Facts : ∀ d, Zeta4Facts d` by Pieri/Murnaghan–Nakayama node shifts.
 
 ## §0 Setting and main results (`sec:setting`)
-- `Setting.lean` — the step matrix `A = B†B` (`stepMat`), `c = spec(A) − 1` (`stepC`), and its scalars.
-- `CChannel/Basic.lean` — moved to `RqcLean/Spectral/Labels.lean` (`Rqc.emLabel`, `Rqc.partLabel`) and `RqcLean/Spectral/PowerSums.lean`
-  (`Rqc.PowerSums.{p, ε, κ}`; `|c_i| ≤ ε`, `p₂ ≤ dε²`, `|p₃| ≤ εp₂`, `|p₄| ≤ ε²p₂`).
+- `Setting.lean` — the step matrix `A = B†B` (`stepMat`), `c = spec(A) − 1` (`stepC`), and its scalars. The scalars
+  `p, ε, κ` are `Rqc.PowerSums.{p, ε, κ}` (`RqcLean/Spectral/PowerSums.lean`; `|c_i| ≤ ε`, `p₂ ≤ dε²`, `|p₃| ≤ εp₂`, `|p₄| ≤ ε²p₂`); the
+  labels `δ + n eₘ`, `δ + μ` are `Rqc.emLabel`, `Rqc.partLabel` (`RqcLean/Spectral/Labels.lean`).
 - `CleanFromExplicit.lean` — `RHS`, `RHSp`, `cPivot`, `analytic_terms`, `clean_pivot` (Theorem 1 from Theorem 2; used in §7).
 
 ## §1 Spectral functions and pivots (`sec:spectral`)
-- `Spectral/Alternant.lean` — moved to `RqcLean/Spectral/Alternant.lean`: alternants, `vand`, `staircase`, `shift`, alternant form of `psi`, `node_shift`, `master_pointwise`, Lagrange form, `cm`/`cOne`/`Rfac` (namespace `Rqc.Spherical`).
-- `Spectral/Continuity.lean` — moved to `RqcLean/Matrix/SpecSum.lean` (`Rqc.specSum`, `Rqc.specIn`, continuity of spectral sums `Σ f(λ_i(X))`).
-- `Spectral/Psi.lean` — moved to `RqcLean/Spectral/Psi.lean`: `ψ` as a pivot transform, `Rqc.Spectral.HarishChandra`, `psi` bounds/derivatives, `Rqc.Spectral.master`.
-- `CChannel/PivotFacts.lean` — removed: `schurPivot`, `topLeft`, `colAbove` are in `RqcLean/Matrix/Pivot.lean` (`Rqc.*`); the `PivotFacts`
-  hypothesis structure and its dead consumers were deleted.
-- `CChannel/CharFormula22.lean` — moved to `RqcLean/Spectral/CharFormula.lean` (`Rqc.CharFormula.*`): `p₂² = Σ_μ χ_μ s_μ` (`charformula22`), Weyl dimensions `n_μ`.
-- `HaarTwirl.lean` — Haar measure on `U(d)`, degree-one/two twirling.
+All in the core: alternants and `master_pointwise` (`RqcLean/Spectral/Alternant.lean`), spectral sums and their continuity
+(`RqcLean/Matrix/SpecSum.lean`), `ψ` as a pivot transform, `Rqc.Spectral.master` (`RqcLean/Spectral/Psi.lean`), the pivots
+`schurPivot`, `topLeft`, `colAbove` (`RqcLean/Matrix/Pivot.lean`), the character formula `p₂² = Σ_μ χ_μ s_μ`
+(`RqcLean/Spectral/CharFormula.lean`), Haar measure and twirls (`RqcLean/Haar/*`). Here:
+- `HaarStep.lean` — the process `X_t = B† U_t† X_{t−1} U_t B` and its trace moments (namespace `HaarTwirl`: `step`, `Ex`, `zetaP`,
+  `var_Z`, …). `Ex` is `Rqc.Chain.kernelPow haarU (step B)`.
 
 ## §2 The process as a random walk (`sec:walk`)
 - `Walk/Process.lean` — the walk `W_t = U_t B ⋯ U_1 B`, `X_t = W_t†W_t`, path measure `Walk.P t`.
-- `Walk/GramSchmidt.lean` — Theorem mult via the Gram–Schmidt (Iwasawa) walk (pivots, QR and the peeling step `gs_peel` are in `RqcLean/Matrix/Cholesky.lean`).
-- `Walk/Moments.lean` — exact moments `E Z`, `E Z²`, `E m̂₂`, `E m̂₂²` (`Em2sq_exact`), `E D̂` (`cor:moments`, `cor:ED`, `lem:det`).
+- `Walk/Chain.lean` — `Walk.X` is the `Rqc.Chain` of the step `B`, newest gate first (`X_cons`, `X_eq_chain`, `integral_X_eq_chain`).
+- `Walk/GramSchmidt.lean` — Theorem mult via the Gram–Schmidt (Iwasawa) walk (pivots, QR and the peeling step `gs_peel` are in
+  `RqcLean/Matrix/Cholesky.lean`).
+- `Walk/Moments.lean` — exact moments `E Z`, `E Z²`, `E m̂₂`, `E m̂₂²` (`Em2sq_exact`), `E D̂` (`cor:moments`, `cor:ED`, `lem:det`),
+  `E_trace_rpow`.
 - `Analysis/DiffUnderIntegral.lean` — domination bounds `|y^x log y|`, `|y^x|` for differentiating under `E` at `n = 1`.
 
 ## §3 One step (`sec:onestep`)
-- `HaarCubic.lean` — moved to `RqcLean/Haar/Twirl3.lean` (namespace `Rqc.Cubic`): Haar moments of degree ≤ 3 (`E_diag`, `E_diag_sq`,
-  `E_diag_cube`, `E_bCb`).
-- `CChannel/PivotAlgebra.lean` — deterministic algebra of the pivot of `U diag(1+c) U†` (Lemma `schur`; the generic part is in `RqcLean/Matrix/Pivot.lean`).
+The Haar moments of degree ≤ 3 are `Rqc.Cubic.*` (`RqcLean/Haar/Twirl3.lean`) and `Rqc.DiagMoments.*` (`RqcLean/Haar/DiagMoments.lean`).
+- `CChannel/PivotAlgebra.lean` — deterministic algebra of the pivot of `U diag(1+c) U†` (Lemma `schur`).
 - `CChannel/PivotRel.lean` — Proposition `relnew` (per-step eigenvalue via the pivot formula), `ρmP`.
 - `CChannel/PivotM1.lean` — the label `m = 1` (`m1P_rel`, `ρ₁P`, `ρ₁P_term`).
 - `OneStep/Rel.lean` — `prop:rel` and `lem:m1` on the concrete process.
 
 ## §4 The Brownian model (`sec:brownian`)
-- `EulerMaclaurin.lean` — `EDEM`, `D(τ)`, `δD`, `K(τ)`, `EDbound`: Euler–Maclaurin expansion of `EDEM(τ, d)` (the tools are in `RqcLean/Analysis/EulerMaclaurin.lean`).
-- `EulerMaclaurinJ.lean` — `Jt`, `Ktilde` (`K̃ ≤ K`) and `EDbound_tilde`, the sharper expansion used by `Od/MeanAllTau.lean` (formerly `Rate4/EulerMaclaurinJ.lean`).
+- `EulerMaclaurin.lean` — `EDEM`, `D(τ)`, `δD`, `K(τ)`, `EDbound` (the tools are in `RqcLean/Analysis/EulerMaclaurin.lean`).
+- `EulerMaclaurinJ.lean` — `Jt`, `Ktilde` (`K̃ ≤ K`) and `EDbound_tilde`, the sharper expansion used by `Od/MeanAllTau.lean`; it imports
+  nothing from the rate notes.
 - `Brownian/Model.lean` — the exactly solvable Brownian comparison (`ED_brownian`, `EDhatB`).
 
 ## §5 Mean channel = distance to the Brownian model (`sec:mean`)
@@ -78,11 +111,11 @@ Induction on d through the first pivot (Gelfand–Tsetlin / Dixon–Anderson). P
 - `MeanVsD/Process.lean` — `prop:mean-vs-D`, `cor:meansimple` on the process (`MeanVsD.mean_vs_D`).
 
 ## §6 Fluctuation channel (`sec:fluct`)
+The determinant floor, log-ratio bound and Chebyshev split are core lemmas: `Rqc.DetFloor.*`, `Rqc.LogRatioBound.*`, `Rqc.abs_r_le_sq`
+(`RqcLean/Analysis/LogTaylor.lean`) and `Rqc.ChebSplit.*`, including `fluct` (`RqcLean/Probability/ChebSplit.lean`).
 - `EntropyIdentity.lean` — `S = log d + log Z − D̂/Z` (`thm:entropy`), `|D̂|` bounds (generic pieces in `RqcLean/Analysis/Entropy.lean`).
-- `DetFloor.lean`, `LogRatioBound.lean`, `ChebSplit.lean`, `FluctAssembly.lean` — moved to `RqcLean/Analysis/LogTaylor.lean` (determinant floor `Rqc.DetFloor.*`, log-ratio bound `Rqc.LogRatioBound.*`, `Rqc.abs_r_le_sq`) and `RqcLean/Probability/ChebSplit.lean` (`Rqc.ChebSplit.*`, including `fluct`).
-- `VarZBound.lean` — `Var Z ≤ τ²/(2d²) e^{τ/d}` (Corollary VarZ; the exponential inequalities it uses are in `RqcLean/Analysis/ExpLog.lean`).
+- `VarZBound.lean` — `Var Z ≤ τ²/(2d²) e^{τ/d}` (Corollary VarZ).
 - `CChannel/Em2SqAlg.lean` — Lemma m2 Steps 1–3 (real algebra for `E m̂₂² ≤ ℳ`).
-- `CChannel/Zeta4.lean` — `Zeta4Facts` (AX5: the five `ζ_μ`, `μ ⊢ 4`).
 - `FluctSimple.lean` — `Vb`, `Mb`, `LA`, `Phifl_simple` (Corollary Phiflsimple).
 - `Fluct/Scalar.lean` — scalar glue: `Core.geom_le_arith`, `FluctGlue.Λ0_le`, `FluctGlue.V_le_Vb`, `CChannel.zeta_nonneg_of_close`.
 - `Fluct/Process.lean` — the fluctuation channel on the process (`Fluct.core`, `Fluct.core_simple`, `Em2sq_le_process`).
@@ -91,78 +124,74 @@ Induction on d through the first pivot (Gelfand–Tsetlin / Dixon–Anderson). P
 ## §7 Assembly (`sec:assembly`)
 - `Main.lean` — **Theorem 2** `Main.main_explicit` and **Theorem 1** `Main.main_clean`.
 
+## Variance of `S_t`
+
+Three generations, each stated in its own Statement file (see the table above). The Poincaré inequality on `U(d)` with constant `2/d`
+is `Rqc.poincareU` in the core (`RqcLean/Haar/Poincare/*`, geodesic coupling, no hypotheses).
+- **Tier 1/2** (`Variance/`, `VarianceStatement.lean`, `VarianceProof.lean`): `Telescope` (the walk is an `Rqc.Chain`; one
+  `Variance.var_telescope`), `Spectral`, `AffSq`, `Klein2`, `Pointwise` (pointwise bounds on the entropy gradient), `OneStep1`
+  (one-step Loewner comparison), `UpperGrad` (upper gradient of `u ↦ P^s S (step B u Y)`), `PropA` (`Var S_t ≤ 8tε²/((1−ε)²d) · E G(X_t)`),
+  `Tier1` (`Var S_t ≤ 138 t ε² log² d / d`), `Tier2`, `Moments`, `MomentsScalar`. `VarianceFinal.lean` removes the Poincaré hypothesis
+  using `PoincareBridge.lean`. `TheoremVar1Final` is the only bound valid for `d ≥ 2` without trace normalisation.
+- **θ-free** (`Route2/`, `VarianceStatementFinal2.lean`, `VarianceFinal2.lean`): `Gradient`, `IncrTwirl`, `Increment`, `RUpperGrad`,
+  `StepVar` (one martingale step, uses `Rqc.poincareU`), `Scalar`, `Assembly`, and `Final` (the moment inputs and the main theorem; it uses
+  the rate notes).
+- **Log-free** (`Od/`, `VarianceStatementFinal3.lean`, `VarianceFinal3.lean`): `Scalar`, `Renyi` (Rényi sandwich, pointwise bound on `dG`),
+  `Normalised`, `StepM2`, `StepM3`, `StepMh` (normalised moments `m̃₂`, `m̃₃`, `m̃_{1/2}` along the walk), `Moments`
+  (`E[d G(ρ_t)] ≤ Γ(τ) = 56.44 (1+τ) e^{6.65 τ/d}`), `VarOd` (the variance bound), `MeanId`, `MeanAllTau` (the mean for all `τ`).
+  `TheoremVar2'Final` (Route2) is better for `τ ≲ 20`, `TheoremVar3Final` (Od) beyond; they are incomparable.
+- **Concentration** (`ConcProof{,2,3}.lean`): Chebyshev's inequality with the three variance bounds, through the core's
+  `Rqc.tail_le_of_mean_var`. `Theorem1Lim.lean` derives the qualitative statement from `theoremConc3`.
+
+## `Final/` — closed-form profiles
+`Final/{Profiles, DBounds, PhiGap, EntropyBounds, Main}.lean`: the first-order profile `φ(τ)` and the `d⁻²` coefficient `g(τ)`
+(`Profiles`), elementary bounds on `D(τ)` (`DBounds`), finite-`d` versus limiting profile (`PhiGap`), `0 ≤ S_t ≤ log d`
+(`EntropyBounds`) and the final forms for all `τ` (`Main`). `Proof.lean` uses `Final.phiC` for `theorem3`, `theorem4`.
+
 ## Rate notes: sharper rates for Theorem 1's error term
 
-Three successive notes refine the `O(1/d)` error term of `Main.main_clean` to `O(1/d²)`, then compute
-the `1/d²` coefficient exactly, then extend that coefficient to first order in `q, ε²`. Each note's
-`Main.lean` assembles that note's theorem from the parts developed in its own directory; `main_coeff`,
-`main_coeff_envelope` and `fluct_coeff` (the second-order `O(q + ε²)` route to rate note 2's coefficient)
-were superseded by rate note 3's exact first-order term and removed, along with the sorried lemmas
-(`Rate2.Comp2.abs_GA_le`/`abs_GB_le`/`abs_GC_le`/`comp2`/`compT`, `Rate2.Comp2Bulk.w2_le`/`w11_le`/
-`zeta_pow_sub_le`/`abs_GD2_le`/`abs_GD11_le`, `Rate2.OneStep3.bulk2_theta`/`bulk11_theta`) that only that
-route needed.
+Four successive notes refine the `O(1/d)` error term of `Main.main_clean` to `O(1/d²)` (rate note 1), compute the `1/d²` coefficient
+exactly (rate note 2), extend it to first order in `q, ε²` (rate note 3), and cover all `τ` at second order (rate note 4,
+`Theorem4`). Each note's `Main.lean` assembles that note's theorem from the parts developed in its own directory. The earlier main
+theorems of notes 1 and 2 (`main_rate`, `main_coeff`, …) were superseded and removed, together with the sorried lemmas only they
+needed; those directories keep the lemmas that later notes still use.
 
 ### `Rate/` — rate note 1 (`writeups/rate_note/rate_note.tex`): parts still supplying `Rate2`/`Rate3`
-
-Rate note 1's own main theorem (the `d⁻²` rate, `main_rate`/`main_rate_envelope`) was superseded by rate
-notes 2 and 3 and removed; this directory now keeps the lemmas those later notes still use.
-- `Defs.lean` — scalar definitions of the rate note.
+- `Defs.lean` — scalar definitions. `PivotBasic.lean` — the pivots `π_m(I + C̃)` of `V diag(y_A) V†` (shared by the rate notes).
 - `Master1.lean` — the master formula with base label `δ + e₁` (`lem:master1`, `lem:weights1`).
 - `ExactCov.lean` — the covariance exactly (`prop:exactcov`) and the Brownian covariance (`def:covB`).
 - `CovB.lean` — the Brownian covariance, closed form (`prop:covBclosed`) and the `σ` bound used by `Rate2.BrownExp`.
-- `CovCompT.lean` — scalar lemmas (harmonic-number bounds, exponential bounds) for `CovComp.lean`.
-- `CovComp.lean` — the covariance split `covComp_split` and the `Δ_I` bound, used by `Rate3.Boundary`/`Rate3.Regroup`.
-- `Sphere4.lean` — moved to `RqcLean/Haar/RowDirichlet.lean` (`Rqc.HC.dirichlet_moment`) and `RqcLean/Haar/DiagMoments.lean`
-  (`Rqc.DiagMoments.sphere_moment4`, `m4diag_eq`, `h4_bounds`): the degree-four sphere moment `h₄` via Dirichlet moments (`lem:diag4`).
-- `Diag4.lean` — the fourth moment of a Haar diagonal functional (`lem:diag4`) is `Rqc.DiagMoments.diag4` in
-  `RqcLean/Haar/DiagMoments.lean`; the file keeps `cb_le`.
+- `CovCompT.lean`, `CovComp.lean` — harmonic-number and exponential bounds; the covariance split `covComp_split` and the `Δ_I` bound
+  (used by `Rate3.Boundary`/`Rate3.Regroup`).
+- `Diag4.lean` — `cb_le`, the numerical bound on `c_b` (`lem:diag4`; the fourth moment itself is `Rqc.DiagMoments.diag4`).
 - `ZStep.lean` — one step of `Z` (`lem:Zstep`).
-- `HaarMoments.lean` — moved to `RqcLean/Haar/DiagMoments.lean` (`Rqc.DiagMoments.E_diag_mul_diag`, `E_g3_closed`, `E_k3_closed`,
-  `E_l3_closed`, `E_u_colAbove`, `abs_g3_h3_le`): the degree ≤ 3 Haar moments used by Lemmas P1–P3.
-- `OneStep2.lean` — one step, the values `E[π₁ π_mⁿ]` (Lemmas P1, P2, P3).
+- `OneStep2.lean` — one step, the values `E[π₁ π_mⁿ]` (Lemmas P1, P2, P3; the degree-≤3 Haar moments are in `Rqc.DiagMoments`).
 - `Zeta4Moment.lean` — the fourth moment of `ζ = Z − 1` (`lem:bihari`, `prop:zeta4`).
 - `Decomp.lean` — the log-ratio bound `lem:LA2` (`abs_G_le`), used by `Rate2.Cubic`.
 - `Main.lean` — `K_le_rate`, the `K(τ)` bound used by `Rate2.Main`.
 
 ### `Rate2/` — rate note 2 (`archive/formalisation/rate2_formal_plan.md`): the exact `d⁻²` coefficient `g(τ)`
-
-Rate note 2's own main theorem was superseded by rate note 3 below and removed; this directory now
-keeps the parts it still supplies (`T2_split`, the groups `GA`, `GB`, `GC`, `GD2`, `GD11`,
-`pow_sub_exp_le`, `decomp2`, `mom_bound`, `varZ_VB`, `g_eq`, `ffun_eq`, `Rcoef_le`, …) to `Rate3`.
-- `Defs.lean` — scalar definitions of rate note 2.
-- `Master2.lean` — the master formula with base `p₁²` (`lem:master2`).
-- `Weights2.lean` — the weights at `n = 1` (`lem:weights2`).
-- `ExactT2.lean` — the exact `E[D̂ Z²]` (`prop:T2`) and its Brownian value (`def:brownian`).
-- `Brown2.lean` — the Brownian closed forms (`prop:closed`).
-- `ExpPoly.lean` — exponential polynomials vanishing to third order (Lemma 4.3).
-- `O3Data.lean` — Lemma 4.4 data (term lists) and exact rational checks.
-- `O3Ident.lean` — Lemma 4.4(i): the seven exponential-polynomial identities.
-- `O3.lean` — Lemma 4.4: the seven third-order bounds.
+- `Defs.lean` — scalar definitions. `Master2.lean` — the master formula with base `p₁²` (`lem:master2`). `Weights2.lean` — the weights at `n = 1`.
+- `ExactT2.lean` — the exact `E[D̂ Z²]` (`prop:T2`) and its Brownian value. `Brown2.lean` — Brownian closed forms (`prop:closed`).
+- `ExpPoly.lean` — exponential polynomials vanishing to third order (Lemma 4.3). `O3Data.lean` — Lemma 4.4 data (term lists) and the exact
+  rational checks by `decide +kernel`. `O3Ident.lean` — the seven exponential-polynomial identities. `O3.lean` — the seven third-order bounds.
 - `BrownExp.lean` — the Brownian expansions, Corollary 4.5.
-- `HaarMoments3.lean` — degree-three Haar moments in `Rate2` form are in `RqcLean/Haar/DiagMoments.lean` (`Rqc.DiagMoments.E_h3`,
-  `E_k3`, `E_g3`, `E_l3`, `E_uw`, `E_offdiag`, `E_f3`, `E_k111`, `E_det3`); the file keeps `abs_deg3_le`.
-- `OneStep3.lean` — one step: pivot forms, degree-three partition values, bulk labels (`bulk2`, `bulk11`).
-- `Deriv3b.lean`, `Deriv3a.lean` — Haar integration and scalar-bound helpers for `Deriv3.lean` (Lemma 5.3).
-- `Bulk.lean` — the Haar/pivot form of the bulk expansions (Lemma 5.2).
-- `Deriv3.lean` — derivative values and the label `e₁ + 2e₂` (`lem:deriv`).
-- `Comp2Bulk.lean` — group (D) bulk labels `GD2`, `GD11`.
-- `Comp2.lean` — §6 comparison groups `GA`, `GB`, `GC`, `T2_split`, and Lemma 6.1 `pow_sub_exp_le`.
-- `Cubic.lean` — §2 exact decomposition and moment errors: `decomp2`, `mom_bound`.
-- `Main.lean` — §7 glue: `g_eq`, `ffun_eq`, `Rcoef_le`, `varZ_VB`.
+- `HaarMoments3.lean` — `abs_deg3_le` (the degree-three moment tables are in `Rqc.DiagMoments`).
+- `OneStep3.lean` — pivot forms, degree-three partition values, bulk labels (`bulk2`, `bulk11`). `Deriv3b.lean`, `Deriv3a.lean`, `Deriv3.lean` —
+  Haar integration, scalar bounds and the derivative values with the label `e₁ + 2e₂` (`lem:deriv`). `Bulk.lean` — the Haar/pivot form of the
+  bulk expansions (Lemma 5.2).
+- `Comp2Bulk.lean`, `Comp2.lean` — §6 comparison groups `GA`, `GB`, `GC`, `GD2`, `GD11`, `T2_split`, and Lemma 6.1 `pow_sub_exp_le`.
+- `Cubic.lean` — §2 exact decomposition and moment errors (`decomp2`, `mom_bound`). `Main.lean` — §7 glue (`g_eq`, `ffun_eq`, `Rcoef_le`, `varZ_VB`).
 
 ### `Rate3/` — rate note 3 (`archive/formalisation/rate3_formal_plan.md`): exact `d⁻²` coefficient with first-order term (`Main.main_eps2`, `main_eps2_envelope`, `Main.fluct_eps2`)
-- `Defs.lean` — scalar definitions of rate note 3.
-- `Drift.lean` — the exact first-order drift (`lem:drift`).
-- `Sums.lean` — the elementary sums and the `q`-part identity of §4.
-- `Mean.lean` — the mean channel with its exact first-order term (`prop:mean`).
-- `Regroup.lean` — the comparison quantities and the bulk regrouping (`lem:regroup`).
-- `Brackets.lean` — the Brownian brackets, Lemma 5.2.
-- `Theta.lean` — the ratio lemmas with the sharp constants of the table.
-- `Bulk.lean` — the generic bulk comparison, Proposition 6.1.
-- `BulkInst.lean` — the two bulk brackets, Corollary 6.2.
-- `BulkInstScalar.lean` — pure-real helpers for `BulkInst.lean`.
-- `Boundary.lean` — the boundary terms in `q(τ/d²)K + bε²` form.
-- `Comparisons.lean` — the two comparisons `prop:cov`, `prop:dz2` (glue).
-- `Main.lean` — §9 assembly: `Main.main_eps2`, `main_eps2_envelope`, `Main.fluct_eps2`.
-- `BoundaryGAux.lean` — helpers for `BoundaryG.lean`.
-- `BoundaryG.lean` — the boundary groups `G_A, G_B, G_C` in `q(τ/d²)K + bε²` form.
+- `Defs.lean`, `Drift.lean` (the exact first-order drift, `lem:drift`), `Sums.lean`, `Mean.lean` (the mean channel with its exact
+  first-order term, `prop:mean`), `Regroup.lean`, `Brackets.lean` (Brownian brackets), `Theta.lean` (ratio lemmas with the sharp constants).
+- `Bulk.lean`, `BulkInst.lean`, `BulkInstScalar.lean` — the generic bulk comparison (Proposition 6.1), its two instances (Corollary 6.2) and
+  pure-real helpers.
+- `Boundary.lean`, `BoundaryG.lean`, `BoundaryGAux.lean` — the boundary terms in `q(τ/d²)K + bε²` form.
+- `Comparisons.lean` — the two comparisons `prop:cov`, `prop:dz2` (glue). `Main.lean` — §9 assembly.
+
+### `Rate4/` — rate note 4: all `τ` at second order (`Theorem4`)
+- `Defs.lean`, `XiBound.lean` (one step of `Z`, `|ξ| ≤ ε`), `LogZ.lean`, `LogZStep.lean` (fourth moment of `log Z`), `Pointwise.lean`,
+  `Renyi.lean`, `Holder.lean`, `Cubic.lean` (the cubic remainder, Proposition 3.5), `Absorb.lean`, `Envelope.lean`, `Main.lean` (Theorem 1,
+  Corollaries 1.1–1.2, Proposition 7.1 in Lean form, no computer-assisted cells).

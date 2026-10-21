@@ -5,7 +5,7 @@ import Noisy.TheoremA.ChainMarkov
 import RqcLean.Analysis.Moments
 
 /-!
-# NoisyA/ProdMoments: Lemma 7 of `moment_theorem.tex` (product moments) and the chain recursion (eq:rec)
+# Noisy/TheoremA/ProdMoments: Lemma 7 of `moment_theorem.tex` (product moments) and the chain recursion (eq:rec)
 
 Module `ProdMoments` of the Theorem A plan (`writeups/noisy/thmA_formal_plan.md`, §4).
 

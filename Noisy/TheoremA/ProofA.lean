@@ -1,7 +1,7 @@
 import Noisy.TheoremA.Prop11
 
 /-!
-# NoisyA/ProofA: proof of Theorem A (moment part), `TheoremA_b` and `TheoremA_a`
+# Noisy/TheoremA/ProofA: proof of Theorem A (moment part), `TheoremA_b` and `TheoremA_a`
 
 Plan `writeups/noisy/thmA_formal_plan.md`, §4 rows `Prop11`, `Statement/Proof`; tex: proof of Theorem A
 (moments) via Proposition 11.

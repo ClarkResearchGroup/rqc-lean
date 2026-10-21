@@ -19,7 +19,7 @@ import RqcLean.Haar.Basic
   diagonal);
 * the peeling step `gs_peel`: `E_u T(N u B) = T(N) T(B)` for `T(G) := pivotTransform s (G†G)`, by Fubini over `(u, V)`,
   `B V† = Q R`, `Φ(N u Q R) = Φ(N u Q) Φ(R)` and right-invariance in `u` (the iid walk `W_t = U_{t-1} B ⋯ U_0 B` of
-  `ExactEntropy/Walk/Process.lean` uses it to prove `Walk.mult`);
+  `ExactEntropy/Walk/GramSchmidt.lean` uses it to prove `Walk.mult`);
 * (namespace `Rqc.HC`) the Schur complement `schurC M` of the `(0,0)` entry, the block form of a Hermitian matrix,
   `det_eq_mul_schurC`, `posDef_schurC`, the telescoping of pivots `pivots_succ`, `schurC_inv`, and the block-diagonal
   unitary `embedU` with `schurC_cj_embedU` (the matrix part of the Harish-Chandra induction).

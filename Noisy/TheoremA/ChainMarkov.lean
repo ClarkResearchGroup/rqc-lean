@@ -5,7 +5,7 @@ import RqcLean.Matrix.Loewner
 import RqcLean.Matrix.TracePower
 
 /-!
-# NoisyA/ChainMarkov: path-space plumbing for the effect chain
+# Noisy/TheoremA/ChainMarkov: path-space plumbing for the effect chain
 
 Module `ChainMarkov` of the Theorem A plan (`writeups/noisy/thmA_formal_plan.md`, §4). All statements are for a
 general finite Kraus family `K : ι → Mat d` (apply with `K := kraus B K'`, `ι := Option ι'`); `Mat d` is
@@ -32,7 +32,7 @@ general finite Kraus family `K : ι → Mat d` (apply with `K := kraus B K'`, `�
 * `measurable_mt`; `mt_nonneg`, `mt_le_pow` (`0 ≤ mt k X ≤ d^{k-1}` for every `X ⪰ 0`, `k ≥ 1`; if `tr X = 0` then
   `mt k X = 0`, as `x / 0 = 0`), `one_le_mt` (`1 ≤ mt k X` when `tr X > 0`);
 * `mt_eq_logConvex`: for `X ⪰ 0`, `tr X > 0`, `k ≥ 1`, `mt k X = Rqc.LogConvex.mt x k` with `x_i = d λ_i(X)/tr X`
-  (`x ≥ 0`, `∑ x = d`), so all of `NoisyA.LogConvex` applies;
+  (`x ≥ 0`, `∑ x = d`), so all of `Rqc.LogConvex` applies;
 * `mtProd κ X = ∏_{k ∈ κ} mt k X` (multiset of indices): `measurable_mtProd`, `mtProd_nonneg`,
   `mtProd_le` (`≤ d^{∑ (k−1)}`), `one_le_mtProd`, `mtProd_le_mt` (anchored log-convexity `≤ mt (1 + ∑ (k−1)) X`);
 * along the chain: `integrable_mt_chain`, `integrable_mtProd_chain`, `ae_one_le_mt_chain`.

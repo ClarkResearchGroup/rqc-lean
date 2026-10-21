@@ -1,182 +1,224 @@
-# rqc-lean inventory and consolidation plan
+# rqc-lean inventory
 
-Written 2026-10-19 from the initial import (commit `957106e`). The structural analysis (counts, import graph, duplicates,
-dependency claims) comes from scripts and reading, not from the compiler. The build result in the next section was
-obtained afterwards. Per-directory descriptions come from module docstrings and statements.
-
-## Build result (2026-10-19)
-
-Installed elan and Lean 4.34.0-rc2 on the laptop, resolved Mathlib `403547f` with its cache, and ran `lake build`:
-`PcgLean` builds in about 1.5 minutes; `ExactEntropy` (including `Noisy`/`NoisyA`) in about 11 more. Both succeed with **0 errors and 287 warnings**.
-All 598 `#print axioms` outputs are `[propext, Classical.choice, Quot.sound]`; `PCG.thm11_q2` and `PCG.thm11_of_cert` too.
-So: no `sorry`, the single Mathlib pin works for both libraries, and the duplicate declarations below do not break the build.
-Warnings are mostly unused simp arguments (95) and deprecated names (`if_neg`/`if_pos`/`if_true`, `push_neg`, `integral_finset_sum`); they are Phase 2 cleanup.
+State after the refactor of 2026-10-20 to 2026-10-21: commits `eee49b6` to `d6cb07e` (waves W1 to W7) on top of the import
+commit `bfe52a0`. Counts come from the working tree and the last full build; per-directory descriptions come from module
+docstrings. See `README.md` for the overview and `CLAUDE.md` for working notes.
 
 ## Summary
 
-- The repo holds two libraries that share **no code and almost no mathematics**. `PcgLean` is
-  classical finite probability (Bernoulli KL, conditional expectations on a ring of 2k bits). It never
-  mentions matrices, unitaries or measures. `ExactEntropy` is random-matrix analysis (Haar measure on
-  U(d), the entropy of a product of random unitaries). The only real overlap is scalar log/KL inequalities
-  and one proof technique (exact-rational certificates checked by `decide +kernel`).
-- Almost all the mess is **inside ExactEntropy**: it is 71.6k of the 77.3k lines, and it was built as
-  stacked generations of results (a core theorem, four "rate notes", three variance bounds, three
-  concentration theorems, then the noisy-channel theorems). Earlier generations are partly superseded but stay imported.
-- Neither library contains `sorry`, `axiom`, `native_decide`, or `opaque`. The final theorems carry no
-  hypotheses beyond those in their statements. (`PcgLean/Top.lean` takes two certificate hypotheses, which
-  `Cert/Final.lean` discharges for q = 2. `theoremVar1/2` take a Poincaré hypothesis, which `PoincareProof/` discharges.)
-- **Fragile duplicate declarations.** `ChebSplit` / `FluctAssembly` and `Od.log_sq_le_sqrt` each declare the same name twice,
-  with the same statement, in modules that end up imported together. The build confirms Lean accepts them, but they should still be merged. See "Defects" below.
-- **Noisy / NoisyA imported (uncommitted).** The first import was missing `ExactEntropy/Noisy/` (11 files, 3.1k lines)
-  and `ExactEntropy/NoisyA/` (29 files, 11.8k lines), theorems about random compositions of a general Kraus family
-  (exact purity, noise floor, the leading-order moment theorem "Theorem A"). They were copied verbatim from
-  `random_channel_compositions/lean` (clean working tree, last commit 2026-10-19, `f22125f`), along with that repo's updated
-  `ExactEntropy.lean` (+7 import lines). No other `ExactEntropy` file differs between the two repos. The new code contains no `sorry`/`axiom`/`native_decide`.
+- **Starting point (`bfe52a0`).** Two libraries that shared no code: `ExactEntropy` (213 files, 71.4k lines, built as stacked
+  generations of results: a core theorem, four rate notes, three variance bounds, three concentration theorems, then the
+  noisy-channel theorems) and `PcgLean` (27 files, 5.7k lines). Both built on Mathlib `403547f` (287 warnings, 598
+  `#print axioms` outputs, all standard).
+- **Now: four libraries.** The core `RqcLean` (61 files, 21.0k lines, namespace `Rqc`: moments of Haar-random unitary circuits)
+  and three project libraries: `ExactEntropy` (144 files, 38.6k lines), `Noisy` (32 files, 12.4k lines), `PcgLean` (28 files,
+  5.5k lines). Projects import the core; the core imports only Mathlib.
+- **Verification (2026-10-21).** `lake build` of all four libraries: 3646 jobs, 0 errors, 325 warnings (mostly deprecated
+  Mathlib names and unused simp arguments), 678 `#print axioms` outputs in the log, all `[propext, Classical.choice, Quot.sound]`
+  or a subset. No `sorry`, `axiom`, `native_decide` or `opaque` in code. The 42 headline theorems (listed in `README.md`) are
+  unchanged in name, statement and axioms; this was checked against the pre-refactor baseline with a scratch Lean file of
+  `#print axioms` and `#check` lines (not in the repo).
+- **Audit surface.** The 12 `*Statement*.lean` files (ten in `ExactEntropy/`, `Noisy/Statement.lean`,
+  `Noisy/TheoremA/Statement.lean`) and `Noisy/TheoremA/Hierarchy.lean` are byte-identical to the baseline except the two Noisy
+  Statement files, which changed only in module paths after the move to `Noisy/` (two import lines and three docstring path
+  mentions). The core definitions that the Statement files bridge to by `rfl` (`haarU`, `frobSq`, `hs`, `PoincareU`) keep
+  their bodies.
+- **Spine decoupled.** `ExactEntropyStatement.theorem1Lim` and `theoremConc3` no longer import the rate notes: the import
+  closure of `ExactEntropy.Theorem1Lim` fell from 191 to 117 modules (65 here, 52 in the core) and contains no `Rate*` or
+  `Final` module.
 
-## What is here
+## Layout
 
-| | files | lines | content |
-|---|---|---|---|
-| `ExactEntropy/` | 213 + root | 71.6k | entropy of the walk W_t = U_t B ⋯ U_1 B, U_i Haar on U(d); noisy (Kraus-family) generalisation |
-| `PcgLean/` | 27 + root | 5.7k | Theorem 1.1 for the perfect-matching (PCG) ensemble |
+### `RqcLean/` (core; 61 files, 21.0k lines; `RqcLean/README.md` has the module map and main results)
 
-### PcgLean (5.7k lines, 378 declarations)
+| directory | files / lines | content |
+|---|---|---|
+| `Analysis/` | 8 / 1.9k | `ExpLog`, `LogTaylor` (determinant floor, log-ratio bound), `Sums`, `Entropy`, `KL`, `Gronwall`, `Moments` (log-convexity), `EulerMaclaurin` |
+| `Probability/` | 6 / 0.7k | `Integrable`, `Path` (i.i.d. path measures), `ChebSplit`, `Tail` (shifted Chebyshev), `CauchySchwarz`, `Minkowski` |
+| `Matrix/` | 16 / 6.8k | `Basic`, `Frobenius`, `SpecSum`, `UnitaryInvariant`, `Frame`, `Loewner`, `TracePower`, `Poly`, `AffSq`, `Log`, `SqrtResolvent`, `Klein`, `EntropyGrad`, `SchurTest`, `Pivot`, `Cholesky` |
+| `Haar/` | 18 / 6.8k | `Basic` (`UG`, `haarU`), `Conj`, `MatrixIntegral`, `Commutant`, `Twirl1`, `Twirl2`, `Twirl2Operator`, `Twirl2Real`, `Twirl3`, `DiagMoments`, `RowDirichlet`, and `Poincare/` (7 files: `Rqc.poincareU`) |
+| `Spectral/` | 9 / 3.6k | `PowerSums`, `Alternant`, `Labels`, `CharFormula`, `Psi`, and `HarishChandra/` (4 files: `Rqc.HC.harishChandra`) |
+| `Circuit/` | 1 / 0.6k | `Chain`: Markov chains driven by i.i.d. gates (kernel powers, tower, Doob variance telescope) |
+| `Channel/` | 2 / 0.4k | `Kraus` (`krausMap`, `krausAdj`, Choi purity), `EffectChain` (restart, almost-sure invariance) |
+| `Audit.lean` | 307 lines | 290 `#print axioms` lines for the core headline results |
 
-Statement: for the ring of 2k bits, i.i.d. Bernoulli(x*) with x* = (q−1)/(2q), the operator
-A = P_M P_M' (conditional expectation onto the XORs of even pairs, then of odd pairs) satisfies
-‖A h‖_{L²} ≤ B ‖h‖_{L^p} for every ring size and every h. `thm11` assumes two two-bit inequalities (J1, J2).
-`thm11_q2` (Cert/Final.lean) is unconditional for q = 2: the J1/J2 inequalities are proved by a
-branch-and-bound over exact rationals with a log table, run by `decide +kernel`.
+### `ExactEntropy/` (144 files, 38.6k lines; `ExactEntropy/README.md` has the section-by-section map)
 
-Layers: `Basic` (KL, tilt, parameters) → `LemmaR` (3-variable → 2-variable reduction), `Local` (4-site
-local lemma, 843 lines), `Duality` (two-function bound ⇒ operator bound) → `Ring*` (the ring) →
-`TboundAll`/`BT`/`Base2`/`Thm11`/`Top` → `Cert/` (1.9k lines, the q = 2 certificate).
+Entropy of the walk `W_t = U_t B ⋯ U_1 B`. Spine: `theorem1Lim → theoremConc3 → {theoremMeanAllTau, theoremVar3_final}`.
 
-To believe `thm11_q2` a reader needs: `xs`, `beta`, `Lbeta`, `piRing`, `bern`, `Cfg`, `wallW`, `wallW'`,
-`condE`, `push`, `lpN`, `Aop`, and the constants in the statement.
+| directory / files | files / lines | content |
+|---|---|---|
+| top level (32 files) | 32 / 3.0k | the ten Statement files; `Proof.lean`, `Bridge.lean` (Statement-to-library lemmas), `Main.lean` (Theorems 1 and 2 on the process), `Setting`, `HaarStep` (walk step and trace moments), `CleanFromExplicit`, `EulerMaclaurin`, `EulerMaclaurinJ`, `EntropyIdentity`, `MeanChannel`, `FluctSimple`, `VarZBound`, the `*Proof*` files of the variance, concentration and mean theorems, `Theorem1Lim`, `PoincareBridge` |
+| `Walk/`, `OneStep/`, `Brownian/`, `MeanVsD/`, `Fluct/`, `Analysis/` | 4+1+1+1+3+2 / 2.5k | the walk as an `Rqc.Chain`, exact moments, one-step relation, Brownian comparison, mean and fluctuation channels, `D` in closed form |
+| `CChannel/` | 6 / 2.1k | one-step pivot algebra (`PivotAlgebra`, `PivotRel`, `PivotM1`), Lemma m2 (`Em2SqAlg`), `Zeta4`/`Zeta4Proof` (the degree-four spherical values) |
+| `Variance/` | 12 / 3.2k | Tier 1/2 variance bounds, conditional on a Poincaré inequality (`Telescope`, `AffSq`, `Klein2`, `Pointwise`, `OneStep1`, `UpperGrad`, `PropA`, `Tier1`, `Tier2`, `Moments`, `MomentsScalar`, `Spectral`) |
+| `Route2/` | 8 / 3.2k | θ-free variance bound (`Gradient`, `IncrTwirl`, `Increment`, `RUpperGrad`, `StepVar`, `Scalar`, `Assembly`, `Final`) |
+| `Od/` | 10 / 3.7k | log-free variance bound, mean for all `τ` (`Scalar`, `Renyi`, `Normalised`, `StepM2`, `StepM3`, `StepMh`, `Moments`, `VarOd`, `MeanId`, `MeanAllTau`) |
+| `Rate/`, `Rate2/`, `Rate3/`, `Rate4/`, `Final/` | 13+20+15+11+5 / 20.9k | rate notes 1 to 4 and the closed-form profiles: sharper error terms (Theorems 3, 3′, 4); a leaf that only `Proof.lean`, `ConcProof{,2}.lean` and `Variance/Moments.lean` import |
 
-### ExactEntropy (71.6k lines)
+### `Noisy/` (32 files, 12.4k lines)
 
-| layer | directories / files | lines | role |
-|---|---|---|---|
-| Statements | `Statement`, 9 more `*Statement*.lean` | ~0.6k | Mathlib-only definitions + theorem statements; the audit surface |
-| Core (Thm 1, 2) | `Walk`, `Spectral`, `HC`, `CChannel`, `Setting`, `OneStep`, `MeanVsD`, `Brownian`, `Fluct`, `Main`, `Proof`, … | ~12k | exact moments of the walk, Harish-Chandra formula proved from scratch, one-step pivot algebra, assembly |
-| Haar / analysis tools | `HaarTwirl`, `HaarCubic`, `EulerMaclaurin`, `ChebSplit`, `DetFloor`, … | ~3k | mostly generic |
-| Rate notes 1–4 | `Rate`, `Rate2`, `Rate3`, `Rate4`, `Final` | 22.9k | sharper error terms (Theorems 3, 3′, 4) |
-| Variance, Gen 1 | `Variance`, `VarianceStatement/Proof`, `ConcStatement/Proof` | 5.4k | Var S_t bounds assuming a Poincaré inequality on U(d) |
-| Poincaré | `PoincareProof`, `VarianceStatementFinal`, `VarianceFinal` | 2.0k | proves that inequality (geodesic coupling, not Bakry–Émery) |
-| Variance, Gen 2 | `Route2`, `…Final2`, `ConcStatement2/Proof2` | 5.7k | θ-free variance bound |
-| Variance, Gen 3 | `Od`, `…Final3`, `MeanStatementAllTau`, `MeanAllTauProof`, `ConcStatement3/Proof3`, `Theorem1Lim*` | 5.1k | log-free variance, mean for all τ, concentration, qualitative Theorem 1 |
-| Noisy | `Noisy/` | 3.1k | Kraus-family chain X_s = Φ*(U_s† X_{s−1} U_s): exact second moments (Theorem P), one-sided purity bound (P′), noise-floor tail bound (N(1)); Born-rule transfer |
-| NoisyA | `NoisyA/` | 11.8k | Theorem A: leading-order moment hierarchy (ODE system m_n′ = v A_n(m) + γ B_n(m)), convergence of m̃_k(ρ_t) and of the entropy in probability; Peierls/Gronwall/log-convexity machinery |
+Kraus-family effect chain `X_s = Φ*(U_s† X_{s−1} U_s)`. It imports the core, the Mathlib-only `ExactEntropy/Statement.lean`
+(`U`, `haar`, `pathMeasure`) and `ExactEntropy/HaarStep.lean` (from `ProofP.lean` and `ProofUnit.lean`).
 
-Headline results, all stated in terms of Mathlib only:
-`theorem1`–`theorem4` (mean entropy to O(1/d), exact 1/d² term, all-τ version),
-`theoremVar1/2` (conditional on Poincaré), `…Final`, `…Final2`, `theoremVar3_final`,
-`theoremMeanAllTau`, `theoremConc`, `…Conc2`, `theoremConc3`, `theorem1Lim`.
+| files | lines | content |
+|---|---|---|
+| `Statement.lean` | 0.3k | definitions and statements of Theorems P, P′, N(1), N(2), Corollary N, `ChainNonzero` (audit surface; imports only Mathlib and `ExactEntropy/Statement.lean`) |
+| `ProofP`, `ProofIneq`, `ProofN`, `ProofN2`, `ProofNunif`, `ProofNcor`, `ProofNzero`, `ProofUnit`, `Proof` | 2.2k | exact second moments, one-sided purity bound, noise-floor bound (start `1`, arbitrary start, uniform in `t` by restart), corollaries, single-Kraus consistency check with the walk |
+| `BornTransfer.lean` | 0.4k | Born versus forced measure transfer: its own statements (`BornTransferProb/TV/Explicit/Crude`) and proofs |
+| `TheoremA/` (21 files) | 9.6k | Theorem A: `Statement`, `Hierarchy` (Mathlib-only definitions), `HierODE`, `Bridge`, `MuExists` (hierarchy and limiting laws), `Rates`, `Frame`, `Pathwise`, `Step2`, `OneStep`, `Normalise`, `Fluct`, `ChainMarkov`, `Apriori`, `ProdMoments`, `Product`, `Prop11`, `Lemma12`, `ProofA`, `ProofEntropy`, `Proof` |
 
-## How the pieces depend on each other
+### `PcgLean/` (28 files, 5.5k lines)
 
-- The spine of the final results is **`Theorem1Lim → theoremConc3 → {theoremMeanAllTau, theoremVar3_final}`**.
-  `theoremVar3_final` does not call any earlier variance theorem, only helper lemmas from them:
-  `Variance/{Spectral,Telescope,AffSq,Klein,Klein2,Pointwise,UpperGrad,PropA,Tier1}`, essentially all of `PoincareProof/`
-  (`poincareU`, used at `Route2/StepVar.lean:365`), and all of `Route2/` (`cvar_step_le`, `pvar_le_steps`).
-  `Od.var_S_od` is a near copy of `Route2.var_S_route2` with different moment inputs.
-- **The rate notes are a leaf that the spine barely uses.** `Theorem1Lim` and `ConcProof3` use none of `theorem1`–`theorem4`.
-  They import `Proof.lean` only for three bridging lemmas (`pathMeasure_eq`, `S_eq`, `isUnit_det_of_ε_lt_one`), which drags in all of Rate/Rate2/Rate3/Rate4/Final (24 modules, ~9.8k lines).
-  By a name-based call graph (an estimate), about 80 of 906 rate-family declarations (~1.1k of 20.6k lines) are reachable from `Theorem1Lim`:
-  `Rate.X_cons`, `Rate.integral_cons` (ZStep), `Rate2.intZsq_le`, `Rate2.zeta3/21/111`, and `Rate4.Ktilde`/`EDbound_tilde`.
-- **Superseded results.** `theoremVar1/2` (conditional on Poincaré) and `theoremVar2Final` are strictly weaker than later results with the hypothesis removed,
-  and `theoremConc`/`theoremConc2` are on no path to `Theorem1Lim`. `TheoremVar2'Final` (Route2) and `TheoremVar3Final` (Od) are incomparable:
-  Route2 is better for τ ≲ 20, Od beyond. `TheoremVar1Final` is the only bound valid for d ≥ 2 without trace normalisation.
-- **Noisy / NoisyA is a separate leaf.** Its only imports from the rest of ExactEntropy are `Statement`, `HaarTwirl` and `Spectral/Continuity`, and no file outside `Noisy*/` imports it
-  (only the root does). It does not use the rate notes or the variance tower, so it can sit beside them rather than on top.
-- Layering is inverted in places: `Spectral/Psi` imports `Walk/GramSchmidt`; `Walk/Process` imports `CChannel/PivotAlgebra`; `HaarCubic` imports `CChannel/PivotFacts`;
-  `Walk/Moments` imports all of `EulerMaclaurin` for the harmonic number.
+For the ring of `2k` bits with i.i.d. Bernoulli(`x_*`), `x_* = (q−1)/(2q)`, the operator `A = P_M P_{M'}` (conditional
+expectation onto the XORs of even pairs, then of odd pairs) satisfies `‖A h‖_{L²} ≤ B ‖h‖_{L^p}` for every ring size and every
+`h`. `thm11` assumes the two two-bit inequalities (`J1`, `J2`); `thm11_q2` (`Cert/Final.lean`) is unconditional for `q = 2`:
+`J1`/`J2` are proved by a branch-and-bound over exact rationals with a log table, run by `decide +kernel`.
+Layers: `Basic` (KL, tilt, parameters) → `LemmaR` (3-variable to 2-variable reduction), `Local` (4-site local lemma, 0.8k lines),
+`Duality` (two-function bound ⇒ operator bound), `CondKL`, `Scalar` (shared scalar facts, on top of the core's `Analysis/KL`) →
+`Ring*` (the ring) → `TboundAll`/`BT`/`Base2`/`Thm11`/`Top` → `Cert/` (8 files, 1.8k lines, the `q = 2` certificate).
+To believe `thm11_q2` a reader needs the trust-base definitions in `Basic.lean` (`klb`, `tilt`, `xs`, `beta`, `rr`, `J1`, `J2`),
+`RingDefs.lean` (`Cfg`, `bern`, `piRing`, `rhoW`, `wallW`, `wallW'`, `Lbeta`) and `ThmDefs.lean` (`lpN`, `condE`, `Aop`), which the
+refactor left unchanged. `PcgLean` has no Statement file.
 
-## Overlap between the two libraries
+## What moved to the core, wave by wave
 
-| area | PcgLean | ExactEntropy | verdict |
-|---|---|---|---|
-| log / KL scalar inequalities | `klb ≥ 0` proved 4 times (`klb_nonneg`, `ck_klb_nonneg`, `loc_klb_nonneg`, `kl_nonneg`); `aux_ylogyt`, `ck_aux_ylogyt`, `loc_log_sub_ge`, `gibbs_pt` | scalar-bound files in ~9 places (`DetFloor`, `LogRatioBound`, `Od/Scalar`, `Od/Renyi`, `Rate4/Renyi`, `Route2/Scalar`, `Variance/{Klein,MomentsScalar}`, `Final/EntropyBounds`) | worth one shared scalar module; Mathlib has `klFun` / `negMulLog` which neither uses consistently |
-| exact-rational certificate by `decide +kernel` | `Cert/` (1.9k lines) | `Rate2/ExpPoly` + `O3Data` (both define `check`) | same technique, separate implementations; a shared framework is possible but not urgent |
-| finite conditional expectation, L^p norms | `condE`, `condKL`, `lpN`/`lpNorm`, `push` | none | PcgLean only |
-| Haar measure, matrices, spectral theory | none | all of it | ExactEntropy only |
-| `push` / `check` / `tilt` names | `PCG.*` namespace | different namespaces | no clash |
+Every wave ended with a green full build, standard `#print axioms` everywhere, and unchanged headline theorems and Statement files.
 
-**Missing link.** No file in either library connects random unitary circuits to the classical ring distribution `piRing`.
-PcgLean starts from the classical object. `HaarTwirl` (degree-2 twirl) is the natural starting point for that bridge. The root README lists "arbitrary-architecture bounds" as not yet here.
+**W1 (`eee49b6`): foundations.** New library `RqcLean` with `Analysis/{ExpLog, LogTaylor, Sums, Entropy, Gronwall, Moments,
+EulerMaclaurin}`, `Probability/{Integrable, ChebSplit}`, `Matrix/{Basic, SpecSum, Frobenius}` and `Audit.lean`. `ChebSplit` and
+`FluctAssembly` (identical for 257 lines, same namespace, 8 theorems declared twice), `DetFloor`, `LogRatioBound`,
+`NoisyA/{Gronwall, LogConvex}` and `Spectral/Continuity` moved to the core. Merged duplicates: `exp_neg_le_quad` (three
+copies), `trace_pow_mul_comm`, the Hermitian-trace-is-real family, `re_trace_mul_nonneg`, `continuous_hs`, `hs_real_smul`,
+`frobSq`/`hs`, `integrable_of_continuous`.
 
-## Defects and debris to fix before restructuring
+**W2 (`a4f79e4`, `c1e141b`): Haar core and i.i.d. paths.** `Haar/{Basic, Conj, MatrixIntegral, Commutant, Twirl1, Twirl2}` (Haar
+measure and all its invariance instances, one conjugation API `cj`, entrywise integrals, special unitaries and commutants,
+degree-1 and mixed degree-2 twirls with their trace corollaries) and `Probability/Path` (`integral_pi_cons`, `splitPath`). The
+walk-specific part of `HaarTwirl` became `ExactEntropy/HaarStep.lean`; `HaarTwirl`, `NoisyA/Twirl2` and `PoincareProof/TwirlReal`
+were deleted. Then `Haar/Twirl2Operator` (the degree-2 twirl of an arbitrary operator on `ℂ^d ⊗ ℂ^d`, with the product and
+traceless forms as corollaries) and `Circuit/Chain` (chains driven by i.i.d. gates: kernel, `integral_chain`, tower, exact Doob
+variance telescope), designed to cover both the walk step and Kraus effect chains.
 
-Duplicate declarations (items 1 and 2 compile, so they are cleanup, not breakage; the namespace quirk in 1 is already noted in the source repo's `notes/CLAUDE.md`):
-1. `ChebSplit.lean` and `FluctAssembly.lean`: the first 257 lines are identical (diff-checked) and both use `namespace ChebSplit`, so 8 theorems are declared twice.
-   `CChannel/PivotRel` imports the first, `Fluct/Process` imports the second, and `Main` imports both. Fix: keep `ChebSplit`, move the extra lemmas
-   (`integrable_log_Z`, `integrable_DZ`, `sqrt_integral_sq_le`, `fluct`) into it, delete `FluctAssembly`.
-2. `Od.log_sq_le_sqrt` is declared in both `Od/Renyi.lean:93` and `Od/Scalar.lean:25`, and `Od/Moments` reaches both (`Renyi` directly, `Scalar` through `StepM3` → `StepM2`).
-3. `NoisyA/ExactPurity.lean` is an **orphan**: nothing imports it (not even the root), so `lake build` never compiles it. It declares `NoisyA.vRate` (valued in ℂ), which `NoisyA/Statement.lean` also declares (valued in ℝ); importing both would fail.
-   It is the only module in either library unreachable from its root. Decide whether to delete it, rename the definition, or wire it in.
-4. The Mathlib pin: PcgLean was developed on `v4.34.0` but builds unchanged on `403547f`; no action needed.
+**W3 (`bab558b`): matrix analysis.** `Matrix/{UnitaryInvariant, Frame, TracePower, Poly, Loewner, AffSq, Log, SqrtResolvent,
+Klein, EntropyGrad, SchurTest}` plus entropy lemmas in `Analysis/Entropy`, from the generic parts of `Route2/{MatLog,
+LogIntegral, KleinM, Schur, ResolventPath, Gradient}`, `Variance/{Spectral, Klein, Klein2, AffSq, EntropyLoewner, Pointwise,
+OneStep1, UpperGrad}`, `Od/ResolventHalf` and `NoisyA/{PolyMat, CoeffBound, Frame, Peierls, PeierlsExt, Rates}`. Twelve old
+modules deleted, nine cut down. Short names became descriptive (`Sm` to `vnEntropy`, `Gm` to `vnGradSq`); the layering
+inversions `Variance.AffSq → Walk.Process` and `Route2.IncrTwirl → Walk.GramSchmidt` disappeared.
 
-Duplicates inside ExactEntropy (true duplicates; the rest are name clashes only):
-- `Fluct.sum_stepC` / `Setting.sum_stepC`; `Fluct.psi_stepMat` / `Setting.psi_stepMat` (near).
-- `CChannel/PivotRel` `pivR_*` repeats `CChannel/Basic` `abs_le_eps`, `p2_nonneg`, `p2_le`, `abs_p3_le`.
-- `CleanFromExplicit.deltaD`/`Kem` equal `EulerMaclaurin.δD`/`K` (and a third copy in `Statement`; those copies are deliberate).
-- `Rate.E_g3`/`E_l3`/`E_k3` vs `Rate2.*` (same lemma plus an unfolding); `Rate.E_u_colAbove` ⊂ `Rate2.bulk_E_diag_colAbove`; `Rate.abs_g3_h3_le` ⊂ `Rate2.abs_deg3_le`.
-- `Sphere4.lintegral_radial_nrm_expLaw` generalises `HC.lintegral_nrm_expLaw`; `Rate4.EDbound_tilde` redoes `EulerMaclaurin.EDbound` with K̃ (so the latter is a corollary).
-- Three telescope implementations (`Telescope.var_telescope`, `Tier1.wvar_telescope`, `PropA.var_telescope_W`); only the `WinReg` version is used. `WinCont` vs `WinReg` likewise.
-- Scalar helpers re-proved: `inv_one_sub_le` (Route2, Od), `kappa_le`/`kappa_le'`/`Od.kappa0_le`, `exp_neg_le_quad` (Variance, Rate3), five power-vs-exponential bounds, harmonic-sum bounds in five places (Mathlib has `harmonic_le_one_add_log`).
-- `Master1`, `Master2`, `Walk.E_trace_rpow` are one Pieri argument at three base cases.
+**W4a (`ee3da22`): pivots, spectral functions, Harish-Chandra.** `Spectral/{PowerSums, Alternant, Labels, CharFormula, Psi}`,
+`Spectral/HarishChandra/{BoxIntegral, Secular, Peel, Assembly}` (Harish-Chandra's formula for `U(d)`, proved unconditionally),
+`Matrix/{Pivot, Cholesky}` (Schur-complement pivots, leading minors, QR) and `Haar/RowDirichlet`. Ten old modules removed
+(`Spectral/{Alternant, Psi}`, `HC/*`, `CChannel/{Basic, CharFormula22, PivotFacts}`); `CChannel/{PivotAlgebra, PivotRel,
+PivotM1}` and `Walk/GramSchmidt` keep only walk-specific content. The inversions `Spectral/Psi → Walk → CChannel` and
+`HaarCubic → CChannel/PivotFacts` were cut, the unused `PivotFacts` hypothesis structure and its dead chain deleted, and the
+`pivR_`/`pm1_` scalar duplicates merged into `Rqc.PowerSums`.
 
-Inside PcgLean: the same small facts re-proved with prefixes `ck_`, `loc_`, `ra_`: log inequality (×4), `klb ≥ 0` (×4), parameter-range facts for `xs`/`beta`/`rr` (×3),
-`condKL_inj` / `ra_condKL_comp_inj`, `push_push` / `ck_push_push`, `tilt` defined on ℝ and ℚ with duplicated cast and monotonicity lemmas (`MSound` vs `QSound`).
+**W5 (`b9f083b`): Poincaré inequality.** `Haar/Poincare/{Statement, ShortLog, Path, Mollifier, Coupling, Smooth, Main}` from
+`PoincareProof/*` and `Variance/Poincare`: the definition `Rqc.PoincareU` (body unchanged, so the `Iff.rfl` bridge to the
+Statement-side `PoincareU'` still holds), its Lipschitz corollary `Rqc.PoincareU_lip`, and `Rqc.poincareU : ∀ d, PoincareU d`
+(variance `≤ (2/d) ∫ Γ²` for phase-invariant functions, by geodesic coupling). The Statement bridge `poincareU'` stays in
+`ExactEntropy/PoincareBridge.lean` because the core may not import Statement files.
 
-Debris: 380 `#print axioms` lines in source files; 17 files with `maxHeartbeats` overrides (7 uses of `maxHeartbeats 0`); stale docstrings referencing deleted files (`Zeta4`, `PivotRel`, `PivotM1`, `Route2/Increment`, `PivotFacts`);
-~32 declarations (~850 lines) in the rate family referenced nowhere (`main_eps2_envelope`, `fluct_eps2`, `main_eps4`, `main_eps4_envelope`, …); dead scalar lemmas in Route2/Od (`route2_scalar`, `Lam`, `interBound`, `Od.bracket_le`, `Od.w`, …).
-`ExactEntropy/README.md` documents only through Rate3 and says "three theorems" where `Statement` has five.
+**W4b (`a65964c`): degree-3 and degree-4 Haar moments.** `Haar/Twirl3` (from `HaarCubic`; `Rqc.Cubic`: degree-3 moments of the
+entries of `U diag(c) U†` for traceless `c`) and `Haar/DiagMoments` (`Rqc.DiagMoments`: the degree-3 moment tables of
+`Rate/HaarMoments` and `Rate2/HaarMoments3`, the fourth-moment bound `diag4` and the sphere moment; closed forms that differ
+from their `Rate2` versions are kept as `*_closed`, with the role swap of `E_k3` documented); `Haar/RowDirichlet` gained the
+Dirichlet moments of `Rate/Sphere4`. The core `RqcLean/README.md` was written after this wave.
 
-Naming: `Route2`, `Od`, `Final`, `Final2`, `Final3`, `PoincareProof`, and three different `Moments.lean` files describe history, not content. `ExactEntropy/` has 34 flat top-level files and four single-file directories
-(`OneStep`, `MeanVsD`, `Brownian`, `Analysis` with 2). Namespaces `Spherical`, `HFDischarge`, `Core`, `FluctGlue` do not match their file paths. `PcgLean/Top.lean` shares its name with the operator `PCG.Top`;
-`Base2` holds `condE` facts, `BT` is an operator bound; `RingDefs` imports `Local` and `Duality` without apparent need.
+**W6 (`dae7ffc` to `c33eb58`): unification, in three units.**
+- *Chains (u1).* `Walk.X` is the `Rqc.Chain` of the step `B` (`ExactEntropy/Walk/Chain.lean`); `HaarTwirl.Ex`, `Variance.Pk`, `P1`,
+  `cvar` are `Chain.kernelPow`/`kernel`/`cvar`; the three variance telescopes (`Telescope`, `Tier1.wvar_telescope`,
+  `PropA.var_telescope_W`) collapsed to one derived from `Chain.var_telescope_sub`, with the dead `WinCont` layer removed;
+  `Variance.walk_setup` replaced duplicated eigenvalue glue. Core additions to `Chain`: `kernel_smul`, `kernelPow_smul`,
+  `kernel_sq_le`, `eq_chain_comp_rev`, `integral_eq_chain`, `ChainIntegrable.of_continuous_process`.
+- *Haar corollaries, tails (u2).* `Haar/Twirl2Real` (the real/Hermitian forms of the twirls that `Od`, `Route2`, `Rate` and the
+  Poincaré proof had re-derived), `Probability/Tail` (shifted Chebyshev, used by all three concentration proofs),
+  `Probability/{CauchySchwarz, Minkowski}`, a general `integrable_of_continuous`; project copies replaced, duplicated pivot
+  facts of the rate notes collected in `Rate/PivotBasic.lean` (net 966 lines removed).
+- *Kraus maps, KL (u3).* `Channel/Kraus` (`krausMap`, `krausAdj`, trace duality, Hermitian/PSD preservation, continuity, Choi
+  purity), `Channel/EffectChain` (restart `chain_split`, almost-sure invariance `ae_chain_mem`) and `Analysis/KL` (Gibbs,
+  Bernoulli KL, `x log(x/y)` identities). `Noisy`'s `effStep`, `Lst`, `Lfw`, `purity`, `chain`, `Ek` are bridged to
+  `Rqc.krausAdj` and `Rqc.Chain` (`effStep K u X = krausAdj K (uᴴ X u)` is `rfl`), so its integral, Markov, peel, split and
+  invariance lemmas come from the core. The orphan `NoisyA/ExactPurity.lean` (never imported, never built, its content is Theorem
+  P at `t = 1`) was deleted. `PcgLean` imports `Analysis/KL` and dropped its three or four copies of each Gibbs/`klb` fact; new
+  `PcgLean/Scalar.lean` merges its internal duplicates (parameter ranges, `push_push`, `condKL_inj`, `tilt` casts and monotonicity).
+- *Remaining duplicates and spine decoupling (W6b, `614a5b5`).* `Rate.X_cons`, `Rate.integral_cons`, the `WinCont` shims and three
+  copies of the walk eigenvalue setup were replaced by `Walk.X_cons`, `Rqc.integral_pi_cons`, `Variance.WinReg` and
+  `Variance.walk_setup`; generic matrix lemmas moved to `Matrix/{Loewner, UnitaryInvariant, SpecSum, Frobenius, EntropyGrad}`;
+  `ExactEntropy/Bridge.lean` holds the Statement-to-library lemmas the spine uses; `Rate2.intZsq_le` went to `Fluct/VarZ`,
+  `Rate4/EulerMaclaurinJ` to `ExactEntropy/EulerMaclaurinJ`, and `Route2/Assembly` was split (the rate-dependent part is
+  `Route2/Final`).
 
-## Proposed plan
+**W7a (`d6cb07e`): `Noisy` becomes its own library.** `ExactEntropy/Noisy` moved to `Noisy/` (Theorems P, P′, N, Born
+transfer) and `ExactEntropy/NoisyA` to `Noisy/TheoremA/` (Theorem A), as a separate `lean_lib` `Noisy` with root `Noisy.lean`;
+nothing else in `ExactEntropy` imported them. **W7b:** the four READMEs, this inventory, `CLAUDE.md` and the stale docstrings
+(`Spectral/Psi` still said Harish-Chandra was not formalised; several `Noisy/TheoremA` headers named `NoisyA/…` paths).
 
-Each phase leaves the repo in a state that builds. The Statement files are the regression oracle: they must stay unchanged (or change only by a deliberate, reviewed edit),
-and `#print axioms` on each headline theorem should be recorded before phase 2 and compared after every phase.
+## Remaining duplication and follow-up work
 
-**Phase 0 — build the combined repo. Done (uncommitted).**
-Lean is now installed on the laptop (see `CLAUDE.md` for the `PATH` line) and the combined repo builds. Still to do: commit `lake-manifest.json`; record the `#print axioms` baseline for each headline theorem in one `Audit.lean`
-(the build log already shows only standard axioms).
+Mathematics
+1. **Pieri unification.** `Rate/Master1` (base label `δ + e₁`), `Rate2/Master2` (base `p₁²`) and `Walk.E_trace_rpow` (base `δ`,
+   the core's `Rqc.Spectral.master`) are one Pieri/node-shift argument at three base cases; a single `master` for an arbitrary
+   base label in the core would replace them (`Master1` and `Master2` are 0.7k and 0.6k lines).
+2. **Generalise the Haar core from `Fin d` to any `Fintype` index type** (`UG`, `haarU`, `cj`, `mint`, the twirls), so that tensor
+   factors and registers need no reindexing; operators on `ℂ^d ⊗ ℂ^d` are currently `Matrix (Fin d × Fin d) …`.
+3. **Operator-form degree-3 Weingarten twirl.** Degree 2 has `Rqc.twirl2_operator`; degree 3 and 4 exist only as the diagonal-entry
+   tables `Rqc.Cubic`, `Rqc.DiagMoments` (proved by symmetry, without Weingarten calculus).
+4. **Classical–quantum bridge.** No file relates the Haar twirls of the core (degree 2, `Haar/Twirl2Operator`) to `PCG.piRing` and
+   the perfect-matching ensemble of `PcgLean`; this is the route to the arbitrary-architecture bounds, which are not in the repo.
+5. **Dead code.** The pre-refactor survey flagged about 32 unreferenced declarations (about 850 lines) in the rate family and
+   some scalar lemmas in `Route2`/`Od`; it was not repeated after the refactor, and some lemmas it named are used now. Known
+   stand-alone results that no other declaration uses: `main_eps2_envelope`, `fluct_eps2` (`Rate3/Main.lean`),
+   `main_eps4_envelope` (`Rate4/Main.lean`).
 
-**Phase 1 — bring the snapshot up to date. Done (uncommitted).**
-`Noisy/` and `NoisyA/` were copied in from `random_channel_compositions/lean` before restructuring, so later moves do not need re-mapping. Still open: locate PcgLean's origin ("Perfect Matching 2-designs") to check whether it has moved on too.
+Duplicates that survived
+6. `Fluct.sum_stepC` / `Setting.sum_stepC` and `Fluct.psi_stepMat` / `Setting.psi_stepMat`; `inv_one_sub_le` in `Route2/Scalar` and
+   `Od/Scalar`; `kappa_le` in `CChannel/Em2SqAlg` and `Route2/Assembly` (and `Od.kappa0_le`); harmonic-number bounds in
+   `Rate/{CovB, CovComp, CovCompT}`, `Rate2/{Brown2, Weights2}`, `Rate3/BoundaryGAux` (Mathlib has `harmonic_le_one_add_log`);
+   `CleanFromExplicit.deltaD`/`Kem` equal `EulerMaclaurin.δD`/`K` (a third copy in `Statement.lean`; those copies are deliberate).
+7. `EDbound_tilde` (`EulerMaclaurinJ.lean`) redoes `EulerMaclaurin.EDbound` with `K̃`, so the latter is a corollary since `K̃ ≤ K`.
+8. Superseded variance generations stay imported (owner decision 1): Tier 1/2 and `theoremVar2_final` (`Variance/`), the θ-free
+   bound `theoremVar2'_final` (`Route2/`), the log-free bound `theoremVar3_final` (`Od/`). `Od.var_S_od` is a near copy of
+   `Route2.var_S_route2` with different moment inputs; `TheoremVar2'Final` is better for `τ ≲ 20`, `TheoremVar3Final` beyond,
+   `TheoremVar1Final` is the only bound valid for `d ≥ 2` without trace normalisation.
 
-**Phase 2 — safe cleanup, no statement changes.**
-Merge `ChebSplit`/`FluctAssembly`; remove the other true duplicates listed above; delete unreferenced lemmas; strip `#print axioms` lines (move into one `Audit.lean` that prints them for the headline theorems); fix stale docstrings. Rebuild after each batch.
+Structure and hygiene
+9. **`Noisy` still imports `ExactEntropy.HaarStep`** (`ProofP.lean`, `ProofUnit.lean`: the one-Kraus-operator consistency check
+   `Ek_unit`, `Ex_trace_sq_of_P`). Moving the step to the core or detaching `ProofUnit` would leave `ExactEntropy/Statement.lean`
+   as the only link; a shared Mathlib-only Statement module for `U`, `haar`, `pathMeasure` would remove that too.
+10. **Rate notes as a leaf library.** The spine no longer needs them, so `Rate*`, `Final`, `Proof.lean` (and the `Rate2.OneStep3`
+    dependency of `Variance/Moments`, which also pulls them into Tier 2 and `Route2/Final`) could become a fifth library.
+11. **Linter warnings** (325): deprecated names (`if_pos`, `if_neg`, `if_true`, `push_neg`, `integral_finset_sum`), unused
+    simp arguments, unused section variables (for example `[CompleteSpace E]` in `Rqc.integral_pi_cons`).
+12. **`#print axioms` lines in sources:** 391 outside `RqcLean/Audit.lean` (215 in `ExactEntropy/`, 176 in `Noisy/`, none in
+    `PcgLean/`). Collect them in one audit file per project and record the 42-line headline audit in the repo.
+13. **`maxHeartbeats` overrides:** 13 files in `ExactEntropy/`, three in `PcgLean/Cert/` (seven uses of `maxHeartbeats 0`), one in
+    the core (`Haar/DiagMoments`, two overrides of `1000000`).
+14. **Stale text outside the files edited in W7b.** Audit files (changing them needs an explicit decision):
+    `ExactEntropy/VarianceStatementFinal.lean` says the Poincaré inequality is proved in `ExactEntropy/PoincareProof/Main.lean`
+    (now `RqcLean/Haar/Poincare/Main.lean`); `Noisy/TheoremA/Statement.lean` names `NoisyA/Hierarchy.lean` and the header of
+    `Noisy/TheoremA/Hierarchy.lean` is titled `NoisyA/Hierarchy` (the namespace is still `NoisyA`). Other files: `ExactEntropy/CChannel/Zeta4.lean` (mentions `SchurFacts`, `Em2Sq.lean`, `FluctGlue.lean`),
+    `ExactEntropy/Rate2/Cubic.lean` (`Rate/Fluct.lean`), `ExactEntropy/Rate2/O3.lean` (says `ExpPoly.check_spec` and
+    `abs_eval_le` are open inputs; both are proved), the `lakefile.toml` comment ("unvalidated"), and three empty untracked
+    directories `ExactEntropy/{HC, PoincareProof, Spectral}`.
+15. **Naming.** `Route2`, `Od`, `Final`, `Rate*`, `VarianceFinal2/3` and `ConcStatement2/3` describe history, not content; the
+    namespaces `Core`, `FluctGlue` (`Fluct/Scalar.lean`) and `HFDischarge` (`Analysis/DiffUnderIntegral.lean`) do not match their
+    paths; `PcgLean/Top.lean` shares its name with the operator `PCG.Top`, `Base2` holds `condE` facts and `BT` is an operator
+    bound. Renaming a Statement file or a headline theorem is an audit-surface change.
+16. **Provenance.** Locate PcgLean's origin project ("Perfect Matching 2-designs") and check whether it has moved on since the import.
 
-**Phase 3 — extract a shared foundation, then split the application code into spine and leaves.**
-Target layout (library names are placeholders):
-```
-RqcLean/Util/        scalar real analysis: log & KL inequalities, harmonic sums, Euler–Maclaurin, ExpPoly, Chebyshev split, rational-certificate framework
-RqcLean/Haar/        Haar measure on U(d), degree ≤ 3 and 4 twirls, Dirichlet/sphere moments, QR/Gram–Schmidt pivots
-RqcLean/Spectral/    alternants, ψ, Harish-Chandra, Schur complements
-RqcLean/Classical/   PcgLean: KL, conditional expectation, L^p, duality, ring, Theorem 1.1, Cert
-RqcLean/Entropy/     the random-walk entropy paper: Setup, Walk, Mean, Fluct, Variance (Poincaré, resolvent route, log-free), Concentration
-RqcLean/Entropy/Rates/   Rate notes 1–4 and Final: depends on Entropy/, nothing depends on it
-RqcLean/Noisy/       Noisy + NoisyA: depends on Haar/ and the Statement layer only, nothing depends on it
-RqcLean/Statements/  the Mathlib-only statement files + the `rfl` bridges
-```
-The key move is breaking the dependence of `Theorem1Lim` on the rate notes: relocate the ~80 reachable declarations (`X_cons`, `integral_cons`, `intZsq_le`, `zeta3/21/111`, `Ktilde`, `EDbound_tilde`) into `Entropy/`, and the three bridging lemmas out of `Proof.lean`.
-The spine then builds without 24 modules / ~9.8k lines, and the rate notes become an optional leaf library that builds in parallel. Keep `PcgLean` as its own library, depending only on `Util`.
+## Owner decisions still open
 
-**Phase 4 — consolidate the theorem tower** (needs your decision, below).
-Rename by content ("conditional on Poincaré", "θ-free", "log-free") instead of Final/Final2/Final3; merge the ten Statement files into a `Statements/` directory; demote or delete the superseded variance generation and its dedicated helper files
-(`Variance/{Tier2,EntropyLoewner,Moments,MomentsScalar}`, parts of `Tier1`, `UpperGrad`, `PropA`; `Route2.var_S_route2`; `Od` dead scalars); replace the three telescopes and the repeated scalar bounds with one copy each.
-Rename `Route2`, `Od`, `PoincareProof`, `Final*`. Update both READMEs.
-
-**Phase 5 (new mathematics, optional).** The classical–quantum bridge between `HaarTwirl` and `piRing`, toward the arbitrary-architecture bounds.
-
-## Decisions needed
-
-1. Which results must be kept as stated theorems? Candidates for removal are the conditional `Var1/Var2`, `Var2Final`, `Conc`, `Conc2`, and the stand-alone `main_eps4`, `main_eps2_envelope`, `fluct_eps2`. Keep Theorems 3, 3′ and 4 (the rate notes) as a leaf library, or drop them?
-2. Does the unit of reuse stay "two libraries plus a shared base", or should everything go under one library name?
+1. **Which results stay as stated theorems?** Candidates for removal are the conditional `theoremVar1`/`theoremVar2`,
+   `theoremVar2_final`, `theoremConc`, `theoremConc2`, and the stand-alone rate-note statements (`main_eps2_envelope`,
+   `fluct_eps2`, `main_eps4`, `main_eps4_envelope`). Keep Theorems 3, 3′ and 4 (the rate notes) in `ExactEntropy`, move them to a
+   leaf library (follow-up 10), or drop them? Dropping a stated theorem changes the Statement files.
+2. **Statement-file edits.** May the stale docstring paths in the audit files (follow-up 14) be fixed, and may the history-named
+   Statement files (`VarianceStatementFinal2`, `ConcStatement3`, …) be renamed?
+3. **Unit of reuse** (settled by the refactor as one core plus three project libraries; it was an open question before). Confirm,
+   or say whether `Noisy` and `PcgLean` should be folded into one project library, or the rate notes split off.
+4. **Remote and publication.** `origin` is `https://github.com/ClarkResearchGroup/rqc-lean`; pushing from the cloud session is
+   blocked and `CLAUDE.md` says not to push until the owner decides. The refactor lives on the local branch
+   `claude/busy-hopper-dk61jb`.

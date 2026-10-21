@@ -3,7 +3,7 @@ import RqcLean.Analysis.Gronwall
 import Mathlib.Data.Finset.Sym
 
 /-!
-# NoisyA/Product: product moments and the linear operator `𝓛` (`moment_theorem.tex` §5, "Partitions and the
+# Noisy/TheoremA/Product: product moments and the linear operator `𝓛` (`moment_theorem.tex` §5, "Partitions and the
 product hierarchy"; Lemma 9(4); the Euler defect in the proof of Proposition 11)
 
 * `PW W`: the finite set of multisets `κ` of naturals `≥ 2` with `|κ| = ∑ κ ≤ W` (including `∅ = 0`), `mem_PW`;

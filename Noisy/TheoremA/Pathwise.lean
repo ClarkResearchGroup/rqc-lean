@@ -8,12 +8,12 @@ import RqcLean.Matrix.Poly
 import RqcLean.Matrix.TracePower
 
 /-!
-# NoisyA/Pathwise: pathwise expansion of `tr Yⁿ` (Lemma 5 Step 1, Lemma 6 pathwise part)
+# Noisy/TheoremA/Pathwise: pathwise expansion of `tr Yⁿ` (Lemma 5 Step 1, Lemma 6 pathwise part)
 
 Plan `thmA_formal_plan.md`, §0 Decision 4, §3, §4 row `Pathwise`; tex `moment_theorem.tex`, Lemma 5 Steps 1/3,
 Lemma 6.
 
-**Setting (effect-chain convention of `NoisyA/Statement.lean`).** One step of the chain is
+**Setting (effect-chain convention of `Noisy/TheoremA/Statement.lean`).** One step of the chain is
 `effStep (kraus B K) u X = B† σ B + 𝒩(σ)` with `σ = u† X u` and `𝒩(σ) = krausAdj K σ = ∑ᵢ Kᵢ† σ Kᵢ` (`Rqc.krausAdj`)
 (`effStep_kraus`, `effStep_kraus_herm`). All statements below are for an *arbitrary* `σ ⪰ 0`; `OneStep`
 instantiates `σ = u† X u` (PSD by `PosSemidef.conjTranspose_mul_mul_same`, and `tr σⁿ = tr Xⁿ` by
@@ -23,7 +23,7 @@ instantiates `σ = u† X u` (PSD by `PosSemidef.conjTranspose_mul_mul_same`, an
 **Monitoring letters in `C_B` form** (`C_B = B·B − 1`, Decision 4):
 `monC1 n σ C = n tr(σⁿ C)`, `monC2 n σ C = (n/2) ∑_{a<n−1} tr(σ^{a+1} C σ^{n−1−a} C)`
 (i.e. `(n/2)∑_{a+b=n−2} tr(σ^{a+1}Cσ^{b+1}C)`), the first two coefficients of `s ↦ tr(Γ + sM)ⁿ` with the frame
-`Γ = F†F`, `M = F† C_B F`, `FF† = σ` (`NoisyA/Frame.lean`). Each is a single degree-2 twirl after `σ = U†ρU`.
+`Γ = F†F`, `M = F† C_B F`, `FF† = σ` (`Noisy/TheoremA/Frame.lean`). Each is a single degree-2 twirl after `σ = U†ρU`.
 `noiseL n K σ = n tr(σⁿ⁻¹ 𝒩(σ))` (the tex's `L_N` without `d^{n−1}`).
 
 **Main results** (constants existential, depending on `n` only; `T₀ = d^{n−1} tr σⁿ`, `T = d^{n−1} tr Yⁿ`,
@@ -35,7 +35,7 @@ instantiates `σ = u† X u` (PSD by `PosSemidef.conjTranspose_mul_mul_same`, an
 * `pathwise_monC1`, `pathwise_monC2`: `d^{n−1}|c₁| ≤ C ε T₀`, `d^{n−1}|c₂| ≤ C ε² T₀`;
 * `noiseL_bounds` (Lemma 6 `L_N`, no smallness needed): `0 ≤ d^{n−1} noiseL ≤ n η T₀`.
 
-Proof: three applications of `coeff_bound` (via `PolyMat` tails) to `s ↦ tr(Γ + sM)ⁿ` (`fam1_tail`, bound `2ⁿ tr σⁿ`
+Proof: three applications of `coeff_bound` (via `Rqc.IsPolyMat` tails) to `s ↦ tr(Γ + sM)ⁿ` (`fam1_tail`, bound `2ⁿ tr σⁿ`
 on `[0, 1/(3ε)]` by `trace_pow_mono`), `s ↦ tr(BσB + s𝒩(σ))ⁿ` (`fam2_tail`, bound `5ⁿ tr σⁿ` on `[0, 1/η]` by
 `noise_add_le`) and `s ↦ tr((B_sσB_s)ⁿ⁻¹𝒩(σ))`, `B_s = 1 + s(B − 1)` (`fam3`, bound `4ⁿ⁻¹η tr σⁿ` on `[0, 1/ε]` by
 `noise_cross_le`). The degenerate cases `ε = 0`, `η = 0` are handled by `scale_bound` (all `R ≥ 1` allowed).
@@ -233,7 +233,7 @@ theorem fam1_tail {F σ B : 𝕄} (hF : F * Fᴴ = σ) (hσ : σ.PosSemidef) (hB
 
 /-! ## Family 2: noise -/
 
-/-- `B² ⪯ 4` in the two forms used by `PeierlsExt` -/
+/-- `B² ⪯ 4` in the two forms used by `Rqc.noise_add_le` -/
 private theorem B_sq_le {B : 𝕄} (hB : B.IsHermitian) {ε : ℝ} (hε1 : ε ≤ 1)
     (hlo : (B - 1 + ε • (1 : 𝕄)).PosSemidef) (hhi : (ε • (1 : 𝕄) - (B - 1)).PosSemidef) :
     ((4 : ℝ) • (1 : 𝕄) - B * Bᴴ).PosSemidef := by

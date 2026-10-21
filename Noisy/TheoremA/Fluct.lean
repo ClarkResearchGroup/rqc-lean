@@ -6,11 +6,11 @@ import RqcLean.Matrix.Basic
 import RqcLean.Matrix.Loewner
 
 /-!
-# NoisyA/Fluct: Lemma 6 of `moment_theorem.tex` (one-step fluctuations)
+# Noisy/TheoremA/Fluct: Lemma 6 of `moment_theorem.tex` (one-step fluctuations)
 
 Plan `thmA_formal_plan.md`, §4 row `Fluct`; tex `moment_theorem.tex`, Lemma 6.
 
-**Setting (effect-chain convention of `NoisyA/Statement.lean`).** `X ⪰ 0` with `tr X > 0`,
+**Setting (effect-chain convention of `Noisy/TheoremA/Statement.lean`).** `X ⪰ 0` with `tr X > 0`,
 `X' = effStep (kraus B K) u X = B σ B + 𝒩(σ)`, `σ = u† X u`, `NF B K ε η`, `d ≥ 2`, `ε + η ≤ 1/6`
 (the smallness constant `c_n = 1/6` does not depend on `n`). `v = vRate (kraus B K)` and
 `Δ₂ = ε⁴ + η² + (v + εη + η²)/d²` (`Rates.Delta2`).

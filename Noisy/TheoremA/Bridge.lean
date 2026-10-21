@@ -2,7 +2,7 @@ import Noisy.TheoremA.HierODE
 import Noisy.TheoremA.Product
 
 /-!
-# NoisyA/Bridge: Euler scheme versus exact solution of the hierarchy, uniformly in time
+# Noisy/TheoremA/Bridge: Euler scheme versus exact solution of the hierarchy, uniformly in time
 
 (`moment_theorem.tex`, Lemma 9(4), Lemma 10, proof of Proposition 11 "Euler error of the exact flow";
 plan `writeups/noisy/thmA_formal_plan.md`, §0 Decision 2, §4 row `Bridge`.)

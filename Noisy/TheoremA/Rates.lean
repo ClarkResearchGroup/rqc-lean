@@ -5,9 +5,9 @@ import RqcLean.Matrix.Basic
 import RqcLean.Matrix.Loewner
 
 /-!
-# NoisyA/Rates: Lemma 0(a), comparison of rates (`moment_theorem.tex` §1.2, (eq:Cnorm), (eq:facts))
+# Noisy/TheoremA/Rates: Lemma 0(a), comparison of rates (`moment_theorem.tex` §1.2, (eq:Cnorm), (eq:facts))
 
-All statements are in the Lean convention of `NoisyA/Statement.lean`: `K : ι → M_d` are the noise operators, the full
+All statements are in the Lean convention of `Noisy/TheoremA/Statement.lean`: `K : ι → M_d` are the noise operators, the full
 Kraus family is `kraus B K`, `L = Lst (kraus B K) = B² + ∑ Kᵢ†Kᵢ` (the tex's `Φ(1)`, so `C = L − 1`) and
 `Lfw (kraus B K) = B² + ∑ KᵢKᵢ†` (the tex's `Φ*(1)`, `C_* = Lfw − 1`). Hypotheses: `h : NF B K ε η`, `2 ≤ d`,
 and `ε ≤ 1` (resp. `ε ≤ 2/5`, `η ≤ 1` where stated). All constants are explicit; `η₁ = eta1 K = tr(∑ Kᵢ†Kᵢ)/d`.

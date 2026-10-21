@@ -5,7 +5,7 @@ import RqcLean.Matrix.Basic
 import RqcLean.Matrix.TracePower
 
 /-!
-# NoisyA/Normalise: Lemma 5, Step 3 of `moment_theorem.tex` (the normalisation `(1+ξ)^{-n}`)
+# Noisy/TheoremA/Normalise: Lemma 5, Step 3 of `moment_theorem.tex` (the normalisation `(1+ξ)^{-n}`)
 
 Convention (that of `Twirl2`, `V = U†PU`): `ρ` a density matrix (`tr ρ = 1`), `σ_U = U†ρU`, `C` with `tr C = 0`
 (Hermitian where stated), and
@@ -17,7 +17,7 @@ Convention (that of `Twirl2`, `V = U†PU`): `ρ` a density matrix (`tr ρ = 1`)
   `0 ≤ R2 n ξ ≤ C_n ξ²`, `C_n = CR n = n² 2ⁿ` (`R2_nonneg`, `R2_le`; `n² 2ⁿ ≤ n(n+1)2^{n+2}`).
 * **Moments**: `mt_eq_lc` (`m̃_k(ρ) = Rqc.LogConvex.mt (dλ) k`, `λ` = eigenvalues of `ρ ⪰ 0`), `mt_succ_le_d`
   (`m̃_{k+1} ≤ d m̃_k`, via `Rqc.LogConvex.mt_succ_le`), `mt_le_succ`, `mt_nonneg'`, `one_le_mt'`, `mt_two_le` (`m̃_2 ≤ d`).
-* **Haar identities** (`Twirl2.integral_trace_conj`, `integral_trace_mul_trace`):
+* **Haar identities** (`Rqc.integral_trace_conj`, `Rqc.integral_trace_mul_trace`):
   - `integral_xi`: `E ξ = 0` (`tr C = 0`);
   - `integral_xi_sq`, `integral_xi_sq_mt`: `E ξ² = tr C² (d tr ρ² − 1)/(d(d²−1)) = tr C² (m̃_2 − 1)/(d(d²−1))`;
   - `integral_xi_mul_trace`: `E[ξ re tr(Aσⁿ)] = (d tr ρ^{n+1} − tr ρⁿ) re tr(CA)/(d(d²−1))`;

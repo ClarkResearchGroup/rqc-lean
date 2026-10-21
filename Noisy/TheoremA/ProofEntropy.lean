@@ -3,7 +3,7 @@ import Noisy.TheoremA.HierODE
 import Noisy.TheoremA.Rates
 
 /-!
-# NoisyA/ProofEntropy: the entropy part of Theorem A from the moment part
+# Noisy/TheoremA/ProofEntropy: the entropy part of Theorem A from the moment part
 
 `entropy_b_of_moments : TheoremA_b → TheoremA_entropy_b` and `entropy_a_of_moments : TheoremA_a → TheoremA_entropy_a`.
 

@@ -3,7 +3,7 @@ import Mathlib.Topology.ContinuousMap.Weierstrass
 import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
 
 /-!
-# NoisyA/Lemma12: moments in `L²` ⇒ convergence of spectral statistics, in particular the entropy
+# Noisy/TheoremA/Lemma12: moments in `L²` ⇒ convergence of spectral statistics, in particular the entropy
 
 Module `Lemma12` of the Theorem A plan (`writeups/noisy/thmA_formal_plan.md`, §4; math: `moment_theorem.tex`,
 Lemma 12). Everything is stated for a *finite list* `x : Fin d → ℝ` of nonnegative numbers (the eigenvalues of

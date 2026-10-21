@@ -1,16 +1,19 @@
 # RqcLean: core library for moments of Haar-random unitary circuits
 
-Guide for a mathematician who wants to *use* the library. Status: waves W1-W5 of the refactor are in (see `git log`);
-about 20k lines, 53 modules, no `sorry`, no `axiom`, no `native_decide`.
+Guide for a mathematician who wants to *use* the library. Status: waves W1-W7 of the refactor are in (see `git log`);
+21.0k lines in 61 files (60 modules plus `Audit.lean`), no `sorry`, no `axiom`, no `native_decide`; every `#print axioms`
+output of the last full build (2026-10-21) is `[propext, Classical.choice, Quot.sound]` or a subset.
 
 ## 1. What it is, and how to import it
 
-`RqcLean` (namespace `Rqc`) collects the project-independent mathematics extracted from the two research libraries in
-this repository: Haar integration on `U(d)` (twirls of degree 1, 2 and the degree-3/4 moment tables of `U diag(c) U†`, the
-law of a Haar row, Harish-Chandra's formula and the spherical functions, the Poincare inequality with constant `2/d`),
-a generic Markov-chain API for chains driven by i.i.d. gates, matrix analysis (spectral frames, Loewner order, matrix
-logarithm, Klein's inequality, von Neumann entropy, trace powers) and scalar analysis (entropy, Gronwall, Euler-Maclaurin).
-It depends only on Mathlib and never imports project files.
+`RqcLean` (namespace `Rqc`) collects the project-independent mathematics extracted from the three project libraries in
+this repository (`ExactEntropy`, `Noisy`, `PcgLean`): Haar integration on `U(d)` (twirls of degree 1 and 2, including the
+operator form and the real/Hermitian corollaries, the degree-3/4 moment tables of `U diag(c) U†`, the law of a Haar row,
+Harish-Chandra's formula and the spherical functions, the Poincare inequality with constant `2/d`), a generic Markov-chain
+API for chains driven by i.i.d. gates, Kraus maps and effect chains, matrix analysis (spectral frames, Loewner order,
+matrix logarithm, Klein's inequality, von Neumann entropy, trace powers) and scalar analysis (entropy, relative entropy,
+Gronwall, Euler-Maclaurin, shifted Chebyshev, Cauchy-Schwarz and Minkowski for integrals). It depends only on Mathlib and
+never imports project files.
 
 ```lean
 import RqcLean                      -- everything except RqcLean.Audit
@@ -53,7 +56,7 @@ needs `4 ≤ d`. `harishChandra`, `master` and `poincareU` hold for every `d`; t
 and the degree-2/degree-4 spherical expansions for `d = k + 2` / `k + 4`.
 
 **Real vs complex.** Twirl identities are complex matrix identities; trace formulas are complex-valued. Real parts appear
-where a real moment is wanted: `integral_trace_conj_sq_real` (`Re tr`), `Rqc.Cubic.E_diag` (`(Ct c U k k).re`, since
+where a real moment is wanted: `integral_trace_conj_sq_real` (`Re tr`, in `Haar/Twirl2Real`), `Rqc.Cubic.E_diag` (`(Ct c U k k).re`, since
 diagonal entries of `U diag(c) U†` are real), versus the complex `E_diag_complex`. Eigenvalue-side statements are real
 (`specSum`, `vnEntropy`, `Rqc.PowerSums.p c j : ℝ`).
 
@@ -61,7 +64,8 @@ diagonal entries of `U diag(c) U†` are real), versus the complex `E_diag_compl
 define, from scratch, every object in its headline theorems (`ExactEntropyStatement.U`, `haar`, `hs`, `PoincareU'`, ...).
 Those files are the audit surface: a reader checks what is proved by reading one Mathlib-only file and running
 `#print axioms`. The project proofs then bridge to this core, mostly by `rfl`: `haar_eq : haar = Rqc.haarU := rfl`,
-`hs_eq : hs M = Rqc.hs M := rfl`, `PoincareU'_iff` (`Iff.rfl`). Consequently the *bodies* of `haarU`, `frobSq`, `hs` and
+`hs_eq : hs M = Rqc.hs M := rfl`, `PoincareU'_iff` (`Iff.rfl`), and for the Kraus chain of `Noisy`
+`effStep_eq_krausAdj : effStep K u X = Rqc.krausAdj K (uᴴ * X * u)` (`rfl`). Consequently the *bodies* of `haarU`, `frobSq`, `hs` and
 `PoincareU` must not change, and the core must never import a project or Statement file (the Statement-layer bridge
 `ExactEntropyStatement.poincareU'` therefore lives in `ExactEntropy/PoincareBridge.lean`). Do not edit a Statement file
 without saying so.
@@ -69,7 +73,8 @@ without saying so.
 **Name traps.** `Rqc.Spectral.psi α X` is the pivot transform (definition); `Rqc.Spherical.psi α y` is the alternant
 ratio; they are equal at simple spectra by Harish-Chandra. `Rqc.LogConvex.mt` is a scalar moment (`NoisyA.mt` in the
 project is a matrix function). `Rqc.DiagMoments.E_k3` is `E[C̃_aa² C̃_bb]`, `E_k3_closed` is `E[C̃_aa C̃_bb²]` (roles
-swapped). `vnEntropy`, `vnGradSq` keep the historic lemma prefixes `Sm_`, `Gm_`. `twirl`, `twirl2g`, `twirl2` are
+swapped). `Rqc.krausMap K X = ∑ Kᵢ X Kᵢ†` is Φ (Schrödinger picture) and `Rqc.krausAdj K X = ∑ Kᵢ† X Kᵢ` is Φ* (Heisenberg
+picture); the effect chain steps with Φ*. `vnEntropy`, `vnGradSq` keep the historic lemma prefixes `Sm_`, `Gm_`. `twirl`, `twirl2g`, `twirl2` are
 degree 1, mixed degree 2, and the diagonal case `B = A`.
 
 ## 3. Module map
@@ -77,10 +82,11 @@ degree 1, mixed degree 2, and the diagonal case `B = A`.
 ### Analysis (Mathlib only; scalar real analysis)
 | Module | Provides |
 |---|---|
-| `Analysis/ExpLog` | elementary exponential inequalities: `e^{-x} ≤ 1 - x + x²/2`, `(1+x)^t ≤ e^{tx}`, `|e^{-u} - 1| ≤ |u|e^{|u|}` |
-| `Analysis/LogTaylor` | `|log(1+u) - u| ≤ u²`; determinant floor `DetFloor`; `LogRatioBound.logratio_bound` |
+| `Analysis/ExpLog` | elementary exponential inequalities: `e^{-x} ≤ 1 - x + x²/2`, `(1+x)^t ≤ e^{tx}`, `\|e^{-u} - 1\| ≤ \|u\|e^{\|u\|}` |
+| `Analysis/LogTaylor` | `\|log(1+u) - u\| ≤ u²`; determinant floor `DetFloor`; `LogRatioBound.logratio_bound` |
 | `Analysis/Sums` | geometric sums `Σ_{j≤N} e^{-aj} ≤ 1/a` |
-| `Analysis/Entropy` | Shannon entropy `Sent`, `sqLogVar`, Gibbs and pointwise Klein inequalities, `|x log x| ≤ x² + e⁻¹` |
+| `Analysis/Entropy` | Shannon entropy `Sent`, `sqLogVar`, Gibbs and pointwise Klein inequalities, `\|x log x\| ≤ x² + e⁻¹` |
+| `Analysis/KL` | scalar and finite-sum relative entropy: `x log(x/y)` identities, pointwise Gibbs `x - y ≤ x log(x/y)`, Bernoulli `klBern` with `klBern_nonneg`, finite Gibbs, `Σ μ log μ ≤ log Σ μ²` |
 | `Analysis/Gronwall` | triangular discrete Gronwall lemmas (abstract and linear-system forms) |
 | `Analysis/Moments` | `mt x k = (1/d)Σ xᵢᵏ`: monotonicity and log-convexity from Chebyshev's sum inequality |
 | `Analysis/EulerMaclaurin` | Euler-Maclaurin with two Bernoulli terms on `[0,1]`; the kernel `g(τ,u) = (e^{-τu} - 1)/u`; `φ(x) = x/(1 - e^{-x})` tail bound |
@@ -88,15 +94,18 @@ degree 1, mixed degree 2, and the diagonal case `B = A`.
 ### Probability
 | Module | Provides |
 |---|---|
-| `Probability/Integrable` | continuous functions on compact spaces are integrable; `E g² - (E g)² = E (g - E g)²` |
-| `Probability/Path` | Fubini steps for i.i.d. path measures `Measure.pi`: peel first/last coordinate, `splitPath` |
-| `Probability/ChebSplit` | Chebyshev split at `Z = 1/2`: `|E log Z|`, `|E D(Z-1)/Z|` and the assembled bound `fluct` |
+| `Probability/Integrable` | `integrable_of_continuous` (continuous on a compact space ⇒ integrable for every finite Borel measure; Haar, `haarU.prod haarU`, path measures); `E g² - (E g)² = E (g - E g)²` |
+| `Probability/Path` | Fubini steps for i.i.d. path measures `Measure.pi`: peel first/last coordinate (`integral_pi_cons`, `integral_pi_snoc`), `splitPath` and `measurePreserving_splitPath` |
+| `Probability/ChebSplit` | Chebyshev split at `Z = 1/2`: `\|E log Z\|`, `\|E D(Z-1)/Z\|` and the assembled bound `fluct` |
+| `Probability/Tail` | shifted Chebyshev: `tail_le_of_mean_var` (`E S` within `β` of `L`, `Var S ≤ V`, `β < x` ⇒ `P(x ≤ \|S - L\|) ≤ V/(x-β)²`) |
+| `Probability/CauchySchwarz` | `cauchy_schwarz_nonneg`: `∫ f g ≤ √∫f² √∫g²` for nonnegative `f, g` with integrable squares |
+| `Probability/Minkowski` | `integral_le_sq_sum_of_integral_sq_le`: `0 ≤ F ≤ (Σ yᵢ)²`, `∫ yᵢ² ≤ τᵢ²` ⇒ `∫ F ≤ (Σ τᵢ)²` |
 
 ### Matrix
 | Module | Provides |
 |---|---|
 | `Matrix/Basic` | `tr (PQ)ⁿ = tr (QP)ⁿ`; traces of Hermitian products are real; `0 ≤ re tr(PQ)` for PSD |
-| `Matrix/Frobenius` | `frobSq M = Σ‖Mᵢⱼ‖²`, `hs M = √frobSq M`, unitary invariance, `‖Mx‖² ≤ frobSq M ‖x‖²`, `|re tr(AM)| ≤ hs A hs M` |
+| `Matrix/Frobenius` | `frobSq M = Σ‖Mᵢⱼ‖²`, `hs M = √frobSq M`, unitary invariance, `‖Mx‖² ≤ frobSq M ‖x‖²`, `\|re tr(AM)\| ≤ hs A hs M` |
 | `Matrix/SpecSum` | `specSum f X = Σ f(λᵢ)`, `specIn a b`, continuity of spectral sums, closedness of `specIn`, `Σ λᵢ = re tr`, `Σ log λᵢ = log re det` |
 | `Matrix/UnitaryInvariant` | `IsSpectral f` (unitary invariance), same charpoly ⇒ unitarily similar, `f(MM†) = f(M†M)`, `eig_mul_conj_eq` |
 | `Matrix/Frame` | spectral theorem `spec_eq`, `conjDiag U x = U diag(x) U*`, the frame `F` of a PSD matrix and Gram-word traces |
@@ -120,8 +129,9 @@ degree 1, mixed degree 2, and the diagonal case `B = A`.
 | `Haar/MatrixIntegral` | `mint` and its linearity lemmas |
 | `Haar/Commutant` | special unitaries (`reflectU`, `permU`, `phaseU`, `rotU`), scalar commutant, commutant of `U ⊗ U` |
 | `Haar/Twirl1` | degree-1 twirl `∫ U X U†` |
-| `Haar/Twirl2` | degree-2 twirl in product form, master trace integrals, `U C U†` convention, entropy-increment traces |
+| `Haar/Twirl2` | degree-2 twirl in product form (`twirl2g_eq`, `twirl2_eq`) and the master trace integrals in the `U† X U` convention |
 | `Haar/Twirl2Operator` | degree-2 twirl of an arbitrary operator on `ℂ^d ⊗ ℂ^d` |
+| `Haar/Twirl2Real` | real and Hermitian corollaries of degrees 1 and 2, the `U C U†` convention (`cp`), and the entropy-increment traces `reTrCp`, `reTrCpCp`, `reTrCpSq` with their means |
 | `Haar/Twirl3` | degree-3 moments of `U diag(c) U†` for `Σc = 0` (`Rqc.Cubic`) |
 | `Haar/DiagMoments` | closed-form degree-2/3/4 tables for the diagonal and off-diagonal entries (`Rqc.DiagMoments`) |
 | `Haar/RowDirichlet` | a Haar row has Dirichlet(1,…,1) squared moduli; Dirichlet moments |
@@ -154,10 +164,12 @@ degree 1, mixed degree 2, and the diagonal case `B = A`.
 | `HarishChandra/Peel` | Haar peeling `psi_peel` |
 | `HarishChandra/Assembly` | induction on `d`: `harishChandra` |
 
-### Circuit
+### Circuit and Channel
 | Module | Provides |
 |---|---|
-| `Circuit/Chain` | chains `x ↦ φ(g, x)` driven by i.i.d. gates: kernel powers, `integral_chain`, `tower`, Doob variance telescope |
+| `Circuit/Chain` | chains `x ↦ φ(g, x)` driven by i.i.d. gates: kernel powers, `integral_chain`, `tower`, Doob variance telescope, linearity and Jensen for the kernel, integrability criteria, newest-gate-first labelling (`eq_chain_comp_rev`, `integral_eq_chain`) |
+| `Channel/Kraus` | `krausMap` (Φ) and `krausAdj` (Φ*) of a finite Kraus family, trace duality, Hermitian/PSD preservation, continuity, the effect step `X ↦ Φ*(U† X U)`, second moments of the trace, Choi purity |
+| `Channel/EffectChain` | restart (`chain_split`) and almost-sure invariance (`ae_chain_mem`) for `Rqc.Chain.chain` of an arbitrary step map |
 
 ## 4. Main results
 
@@ -176,7 +188,7 @@ degree 1, mixed degree 2, and the diagonal case `B = A`.
 - `integral_trace_conj`: `E tr(A U† X U) = tr A · tr X / d`.
 - `integral_conjV`, `integral_conjV_apply`: `E U† P U = (tr P / d)·1`, entrywise.
 
-### 4.3 Degree-2 twirl (`Haar/Twirl2`, `Haar/Twirl2Operator`), `2 ≤ d`
+### 4.3 Degree-2 twirl (`Haar/Twirl2`, `Haar/Twirl2Operator`, `Haar/Twirl2Real`), `2 ≤ d`
 - **Operator form** `twirl2_operator`: for every `X` on `ℂ^d ⊗ ℂ^d`,
   `∫ (U⊗U) X (U⊗U)† dU = a·1 + b·SWAP`, `a = (tr X - tr(SWAP X)/d)/(d²-1)`, `b = (tr(SWAP X) - tr X/d)/(d²-1)`.
   Every degree-(2,2) moment `∫ U_ij U_kl conj(U_mn) conj(U_pq)` is an entry of this identity for a matrix unit `X`
@@ -184,13 +196,23 @@ degree 1, mixed degree 2, and the diagonal case `B = A`.
 - **Product form** `twirl2g_eq` (also `twirl2g_eq_of_operator`, the case `X = A ⊗ B`):
   `∫ (UAU†) ⊗ (UBU†) dU = x·1 + y·SWAP`, `x = (d trA trB - tr AB)/(d(d²-1))`, `y = (d tr AB - trA trB)/(d(d²-1))`.
   `twirl2_eq` is `B = A`; `twirl2_traceless`: if `tr C = 0`, `twirl2 C = (tr C²/(d²-1))·(SWAP - 1/d)`.
-- **Trace formulas** (V-form):
+- **Trace formulas** (V-form, `Haar/Twirl2`):
   - `integral_trace_XPYQ`: `E tr(X U†PU Y U†QU) = (trX trY tr PQ + tr XY trP trQ)/(d²-1) - (tr XY tr PQ + trX trY trP trQ)/(d(d²-1))`.
   - `integral_trace_mul_trace`: `E tr(X U†PU) tr(Y U†QU) = [(d trP trQ - tr PQ) trX trY + (d tr PQ - trP trQ) tr XY]/(d(d²-1))`.
   - `integral_trace_conj_sq`: `E tr(A U†XU)² = x_A (tr X)² + y_A tr X²`, with `x_A, y_A` as above for `B = A`.
   - `integral_trace_conj_AVAV`: `E tr(A V A V)`, `V = U†XU`, `= x_A tr X² + y_A (tr X)²`.
+- **Real and Hermitian forms** (`Haar/Twirl2Real`, corollaries of the above by taking real parts):
+  - `integral_re_trace_conj`: `E re tr(A U†XU) = re(tr A tr X/d)` (`0 < d`).
+  - `integral_re_trace_conj_mul`: for Hermitian `X, Y, P, Q`, `E re tr(X U†PU) · re tr(Y U†QU)` is the polarised second
+    moment with real traces; `integral_re_trace_conj_sq` is the case `X = Y = A`, `P = Q`.
   - `integral_trace_conj_sq_real`: Hermitian `Φ, H`, `tr Φ = 0`: `E (Re tr(Φ U H U†))² = tr Φ² (tr H² - (tr H)²/d)/(d²-1)`.
-  - `U C U†` convention: `int_cp_lin`, `int_cp_AVAV`, and the means `int_t1`, `int_t2_sq`, `int_t3`.
+- **`U C U†` convention** (`Haar/Twirl2Real`; `integral_cp_comp` transports an integral over `cp C U = U C U†` to the
+  V-form): complex forms `int_cp_lin`, `int_cp_AVAV`, `int_cp_prod`, `int_cp_PCQC`; the entropy-increment traces
+  `reTrCp P C U = re tr(P C′)`, `reTrCpCp P Q C U = re tr(P C′ Q C′)`, `reTrCpSq Γ C U = re tr(Γ C′²)` (`C′ = U C U†`) with
+  their means: `int_reTrCp_zero` (`tr C = 0`), `int_reTrCp_mul`/`int_reTrCp_sq`
+  (`E re tr(PC′) re tr(QC′) = (re tr C²/(d²-1)) (re tr PQ - re tr P re tr Q/d)` for Hermitian `P, Q, C`, `tr C = 0`),
+  `int_reTrCpCp_mul`/`int_reTrCpCp_sq`, `int_reTrCpSq` (`= re(tr Γ tr C²/d)`), and the pathwise sign facts
+  `reTrCpCp_nonneg`, `reTrCpSq_nonneg`.
 
 ### 4.4 Degree-3 moments (`Haar/Twirl3`, `Haar/DiagMoments`)
 Assume `Σ cᵢ = 0`. `Rqc.Cubic` (proved by invariance under phases, permutations and one rational rotation, plus the
@@ -219,8 +241,9 @@ degree-2 twirl; no Weingarten calculus):
   `continuousOn_psi`, `psi_emLabel_one` (`ψ_{δ+e₁}(X) = tr X / d`).
 - **Harish-Chandra's formula** `Rqc.HC.harishChandra (d : ℕ) : Rqc.Spectral.HarishChandra d`, i.e. for a simple positive
   spectrum `y` and a label `α` with distinct entries, `Rqc.Spherical.psi α y = Rqc.Spectral.psi α (diag y)` where
-  `psi α y = (Δ(δ)/Δ(α)) a_α(y)/a_δ(y)`. It is proved, unconditionally. The consumers take `H : HarishChandra d` as a
-  hypothesis: pass `(Rqc.HC.harishChandra d)`. (A stale docstring in `Spectral/Psi.lean` still says "not formalised".)
+  `psi α y = (Δ(δ)/Δ(α)) a_α(y)/a_δ(y)`. It is proved, unconditionally (the structure `HarishChandra d` is declared in
+  `Spectral/Psi.lean`, its proof is `Spectral/HarishChandra/Assembly.lean`). The consumers take `H : HarishChandra d` as an
+  explicit argument: pass `(Rqc.HC.harishChandra d)`.
 - `Rqc.Spectral.master (H) (hX : X.PosDef) (n : ℝ)`: `tr Xⁿ = Σₘ cₘ(n) ψ_{δ+neₘ}(X)`, `cₘ(n) = Δ(δ+neₘ)/Δ(δ)` (`Spherical.cm`).
   Degree 2 (`d = k + 2`): `trace_sq_eq_psi` (`(tr X)² = n₍₂₎ψ₍₂₎ + n₍₁,₁₎ψ₍₁,₁₎`), `specSum_sq_eq_psi`; degree 4
   (`d = k + 4`): `specSum_sq_sq_eq_psi`, from `CharFormula.charformula22` and the Weyl dimensions `nμ_closed_forms`
@@ -246,9 +269,32 @@ For a gate space `(G, μ)` and a step `φ : G → S → S`: `chain φ x t g` app
   (Mathlib's `variance`) and `var_telescope_explicit`.
 - Integrability criteria: `ChainIntegrable.of_continuous` (compact second-countable `G`, jointly continuous `φ`, continuous `f`)
   with `integral_chain_of_continuous`, `tower_of_continuous`, `var_telescope_of_continuous`; `ChainIntegrable.of_bounded`.
-  `integral_comp_rev` transfers all of this to the newest-gate-first labelling.
+  `integral_comp_rev` transfers all of this to the newest-gate-first labelling: a process `X` with `X (t+1) (cons u V) = φ u (X t V)`
+  is recognised as a chain by `eq_chain_comp_rev`, `integral_eq_chain` is the resulting identity of path integrals and
+  `ChainIntegrable.of_continuous_process` the integrability criterion. Further: `kernel_smul`, `kernelPow_smul` (scalars pass
+  through the Markov operator), `kernel_sq_le` (Jensen for one step), `chain_succ_last`, `chain_snoc` (peel the last gate).
+- **Restart and almost-sure invariance** (`Channel/EffectChain`, for an arbitrary step map): `chain_split`: the chain of length
+  `m + k` is the chain of length `k` started from the state after `m` steps (the matching split of the path measure is
+  `measurePreserving_splitPath`); `ae_chain_mem`: if `P` is an invariant set, `A` a measurable set and one step from every
+  state of `P ∩ A` stays in `A` almost surely, then the chain started in `P ∩ A` stays in `A` almost surely at every time.
 
-### 4.9 Matrix analysis (`Matrix/*`)
+### 4.9 Kraus maps and effect chains (`Channel/Kraus`, `Channel/EffectChain`)
+For a finite family `K : ι → M_d(ℂ)` (no trace preservation assumed): `krausMap K X = Σ Kᵢ X Kᵢ†` (Φ) and
+`krausAdj K X = Σ Kᵢ† X Kᵢ` (Φ*); `krausAdj K 1`, `krausMap K 1` are the two defect operators.
+- Algebra: `krausMap_add/sub/neg/smul`, `krausAdj_add/…`, `krausMap_one`, `krausAdj_one`, `krausAdj_option` (adjoin one more
+  Kraus operator).
+- Trace duality `trace_krausMap_mul : tr(Φ(X) Y) = tr(X Φ*(Y))`; `trace_krausAdj`, `trace_krausMap`, `trace_krausMap_one`,
+  `re_trace_krausAdj_one : re tr Φ*(1) = Σ re tr Kᵢ†Kᵢ`.
+- Second moments of the trace: `trace_krausAdj_mul_self`, `sum_trace_krausMap_one_sq`, `sum_trace_mul_trace_gram`.
+- Preservation: `isHermitian_krausMap/Adj`, `posSemidef_krausMap/Adj`; continuity `continuous_krausMap`, `continuous_krausAdj`,
+  `Continuous.krausAdj_conj` (the effect step `X ↦ Φ*(U† X U)` is jointly continuous in `(U, X)`),
+  `posSemidef_krausAdj_conj`, `isHermitian_krausAdj_conj`.
+- Choi purity `choiPurity K = d⁻² Σᵢⱼ ‖tr Kᵢ†Kⱼ‖²` with `choiPurity_nonneg`, `choiPurity_le_sq` (`p ≤ (tr Φ*(1)/d)²`),
+  `choiPurity_le_one` (`tr Φ*(1) = d`); Frobenius Cauchy–Schwarz `norm_trace_conjTranspose_mul_sq_le`.
+- The effect chain is `Rqc.Chain.chain φ` for `φ u X = krausAdj K (uᴴ * X * u)`; restart and invariance come from
+  `Channel/EffectChain` (section 4.8).
+
+### 4.10 Matrix analysis (`Matrix/*`)
 - **Spectral sums and frames.** `specSum_id`, `specSum_log`, `continuousOn_specSum`; `spec_eq`, `conjDiag`, `frame_mul_conjTranspose`,
   `trace_conj_pow_eq_gram`; `IsSpectral.swap`, `unitarily_similar_of_charpoly`; QR `exists_QR`; pivots
   `pivots_upperTriangular_conj`.
@@ -264,8 +310,11 @@ For a gate space `(G, μ)` and a step `φ : G → S → S`: `chain φ x t g` app
   `peierls` (`(re u†Yu)ⁿ ≤ (re u†u)ⁿ⁻¹ re u†Yⁿu`), `trace_pow_mono` (`0 ⪯ X ⪯ Y ⇒ tr Xⁿ ≤ tr Yⁿ`), `psd_minkowski`, `psd_holder_le`,
   `noise_pow_le` (Kraus sums with `ΣKK† ⪯ η`, `ΣK†K ⪯ η`: `tr 𝒩(σ)ⁿ ≤ ηⁿ tr σⁿ`), `IsPolyMat` with `coeff_bound`, `poly_tail_le`.
 
-### 4.10 Scalar analysis (`Analysis/*`, `Probability/ChebSplit`)
-`abs_mul_log_le`, `gibbs`, `klein_pointwise`, `Sent_le_log`; `abs_r_le_sq`, `DetFloor.log_one_add_ge`, `DetFloor.det_floor`,
+### 4.11 Scalar analysis and tail bounds (`Analysis/*`, `Probability/*`)
+`abs_mul_log_le`, `gibbs`, `klein_pointwise`, `Sent_le_log`; relative entropy (`Analysis/KL`): `mul_log_div_eq`,
+`sub_le_mul_log_div` (`x - y ≤ x log(x/y)`), `klBern`, `klBern_nonneg`, `sum_mul_log_div_nonneg` (finite Gibbs),
+`sum_mul_log_le_log_sum_sq` (`Σ μ log μ ≤ log Σ μ²`); integrals: `integrable_of_continuous`, `sq_integral_sub`,
+`tail_le_of_mean_var` (shifted Chebyshev), `cauchy_schwarz_nonneg`, `integral_le_sq_sum_of_integral_sq_le` (Minkowski in `L²`); `abs_r_le_sq`, `DetFloor.log_one_add_ge`, `DetFloor.det_floor`,
 `LogRatioBound.logratio_bound`; `exp_neg_le_one_sub_add_sq_half`, `abs_exp_neg_sub_one_le`, `sum_exp_neg_le`;
 `tri_gronwall_unif`, `tri_gronwall_fin`, `tri_gronwall_linear_unif`; `LogConvex.mt_mul_le`, `LogConvex.prod_mt_le`
 (anchored log-convexity `∏ m̃_{kᵢ} ≤ m̃_{1+Σ(kᵢ-1)}`); `EulerMaclaurin.euler_maclaurin_eq`, `euler_maclaurin_bound`
@@ -274,21 +323,35 @@ For a gate space `(G, μ)` and a step `φ : G → S → S`: `chain φ x t g` app
 
 ## 5. How the projects use the core, and the axioms check
 
-- **`ExactEntropy/`** (entropy of `W_t = U_t B ⋯ U_1 B`): 121 files import the core, mainly `Spectral.PowerSums`,
-  `Matrix.SpecSum`, `Analysis.EulerMaclaurin`, `Spectral.*`, `Matrix.Klein`, `Haar.DiagMoments`. Walk-specific material
-  (the walk, `HaarStep`, `affSq_step`, the Rate/Variance/Route2/Od towers) stays in the project. Its Statement files
-  (`Statement.lean`, `*Statement*.lean`) are Mathlib-only and are bridged to the core as in section 2. The main
-  theorems call `Rqc.HC.harishChandra` directly (no classical hypotheses); `Rqc.poincareU` is used in `Route2/StepVar.lean`
-  and discharges the Statement-layer hypothesis `PoincareU'` in `PoincareBridge.lean`.
-- **`ExactEntropy/Noisy/`** (Kraus-family chain `X_s = Φ*(U_s† X_{s-1} U_s)`, exact second moments, noise-floor bounds) imports
-  `Matrix.SpecSum` and `Probability.Path`. **`ExactEntropy/NoisyA/`** (Theorem A, the leading-order moment hierarchy) imports
-  `Analysis.Gronwall`, `Analysis.Moments`, `Haar.Twirl2`, `Matrix.{Basic,Frame,Loewner,Poly,SpecSum,TracePower}`.
-- **`PcgLean/`** (perfect-matching ensemble, Theorem 1.1, classical probability on a ring of bits) does not import the core
-  yet; there is no mathematical dependency. `Circuit/Chain` and `Haar/Twirl2Operator` are new generic APIs that no
-  project consumes yet (the chain API is meant for both the walk step and the Kraus chain).
-- **Axioms.** `RqcLean/Audit.lean` (`import RqcLean`) contains 233 `#print axioms` lines for the headline results above
-  (`Rqc.poincareU`, `Rqc.HC.harishChandra`, `Rqc.twirl2_operator`, `Rqc.Chain.integral_chain`, `Rqc.klein`, ...).
-  Each must print `[propext, Classical.choice, Quot.sound]`; the commit message of every refactor wave (W1-W5) records a
-  green build with all `#print axioms` standard, and the pre-refactor build is documented in `../INVENTORY.md`. To check one
-  theorem without editing the repo, write a scratch file with `import RqcLean` and `#print axioms Rqc.poincareU` and run
-  `lake env lean <file>`. Rules: never add a global `axiom`; keep every headline theorem at these three axioms.
+- **`ExactEntropy/`** (entropy of `W_t = U_t B ⋯ U_1 B`): 112 of its 144 files import the core, most often `Spectral.PowerSums`,
+  `Analysis.EulerMaclaurin`, `Matrix.SpecSum`, `Spectral.Alternant`, `Matrix.Klein`, `Spectral.Psi`, `Probability.Integrable`,
+  `Matrix.Frobenius`, `Spectral.HarishChandra.Assembly` and `Haar.DiagMoments`. The walk `Walk.X` is an `Rqc.Chain` of the step `B`
+  with the newest gate first (`ExactEntropy/Walk/Chain.lean`); `HaarTwirl.Ex` (`HaarStep.lean`) and `Variance.Pk`/`P1`/`cvar` are
+  `Rqc.Chain.kernelPow`/`kernel`/`cvar` (by `rfl`), the single variance telescope `Variance.var_telescope`
+  (`Variance/Telescope.lean`) is derived from `Rqc.Chain.var_telescope_sub`, and `Walk.mult` peels paths with
+  `Rqc.integral_pi_cons`. The three concentration proofs use `Rqc.tail_le_of_mean_var`; `Haar/Twirl2Real` serves `Rate/ZStep`,
+  `Od/StepM2`, `Od/StepMh` and `Route2/IncrTwirl`; `Probability/{CauchySchwarz,Minkowski}` serve `Rate2/Cubic`, `Rate4/Holder`
+  and `Route2`. Walk-specific material (the walk, the one-step pivot algebra, the Rate/Variance/Route2/Od towers) stays in the
+  project. Its Statement files (`Statement.lean`, `*Statement*.lean`) are Mathlib-only and are bridged to the core as in section 2.
+  The main theorems call `Rqc.HC.harishChandra` directly (no classical hypotheses); `Rqc.poincareU` is used in
+  `Route2/StepVar.lean` and discharges the Statement-layer hypothesis `PoincareU'` in `ExactEntropy/PoincareBridge.lean`.
+- **`Noisy/`** (Kraus-family chain `X_s = Φ*(U_s† X_{s-1} U_s)`: Theorems P, P′, N, Born transfer, and Theorem A in
+  `Noisy/TheoremA/`): 16 of its 32 files import the core. The step, the chain and `Ek` of `Noisy/Statement.lean` are
+  `Rqc.krausAdj`, `Rqc.Chain.chain` and `Rqc.Chain.kernelPow` (`effStep_eq_krausAdj`, `chain_eq_chain`, `Ek_eq_kernelPow` in
+  `Noisy/ProofP.lean`), so `integral_chain`, the Markov step, restart and almost-sure nonvanishing come from `Circuit/Chain` and
+  `Channel/{Kraus,EffectChain}`. Theorem A uses `Analysis.{Gronwall,Moments}`, `Haar.Twirl2`, `Matrix.{Basic,Frame,Loewner,Poly,
+  SpecSum,TracePower}`, with `Channel.Kraus` entering in `Noisy/TheoremA/Pathwise.lean`; `Noisy/ProofN.lean` uses `Analysis.KL`.
+- **`PcgLean/`** (perfect-matching ensemble, Theorem 1.1, classical probability on a ring of bits) imports only `Analysis/KL`
+  (Gibbs, Bernoulli KL, `x log(x/y)` identities, via `PcgLean/Imports.lean`); there is no mathematical dependency beyond these
+  scalar facts. Its trust-base definitions (`klb`, `tilt`, `xs`, `beta`, `piRing`, `condE`, `Aop`) are unchanged and do not
+  mention the core.
+- **Not yet consumed.** `Haar/Twirl2Operator` (the operator-form degree-2 twirl) has no project user, and no file relates the
+  Haar twirls to `PCG.piRing`.
+- **Axioms.** `RqcLean/Audit.lean` (`import RqcLean`) contains 290 `#print axioms` lines for the headline results above
+  (`Rqc.poincareU`, `Rqc.HC.harishChandra`, `Rqc.twirl2_operator`, `Rqc.Chain.integral_chain`, `Rqc.klein`, the
+  Kraus-map lemmas, ...). Each must print `[propext, Classical.choice, Quot.sound]` (or a subset); the commit message of every refactor
+  wave (W1-W7) records a green build, and the pre-refactor build is documented in `../INVENTORY.md`. `lake build RqcLean`
+  builds `Audit.lean` and prints the lines (it is not imported by the umbrella `RqcLean.lean`). To check one theorem without
+  editing the repo, write a scratch file with `import RqcLean` and `#print axioms Rqc.poincareU` and run `lake env lean <file>`.
+  Rules: never add a global `axiom`; keep every headline theorem at these three axioms; when adding a core module, regenerate
+  the `RqcLean.lean` umbrella (it lists every module except `Audit`) and add the module's headline results to `Audit.lean`.
