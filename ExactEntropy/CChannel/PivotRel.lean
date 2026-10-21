@@ -56,10 +56,6 @@ theorem zetaP_eq_one_add {d : ℕ} (y : Fin d → ℝ) (m : ℕ) (h : m - 1 < d)
   simp only
   rw [pivA_cj_one_add]
 
-theorem pivR_integrable_of_continuous {d : ℕ} {f : Rqc.UG d → ℝ} (hf : Continuous f) :
-    Integrable f Rqc.haarU :=
-  hf.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
-
 variable {d : ℕ}
 
 /-! ## Target 2: Proposition relnew -/
@@ -94,16 +90,16 @@ theorem pivR_integrated (c : Fin d → ℝ) (hc0 : ∑ i, c i = 0) (hd : 3 ≤ d
     simp only [pivA_cj_one_add] at this
     exact this
   have hai : Integrable a Rqc.haarU :=
-    pivR_integrable_of_continuous (Complex.continuous_re.comp (hM.matrix_elem _ _))
+    Rqc.integrable_haarU_of_continuous _ (Complex.continuous_re.comp (hM.matrix_elem _ _))
   have hb : Continuous fun U : Rqc.UG d => colAbove k hk (pivCt U c) :=
     continuous_pi fun i => hM.matrix_elem _ _
   have hBi : Integrable B Rqc.haarU :=
-    pivR_integrable_of_continuous (continuous_finsetSum _ fun i _ =>
+    Rqc.integrable_haarU_of_continuous _ (continuous_finsetSum _ fun i _ =>
       ((continuous_apply i).comp hb).norm.pow 2)
   have hT : Continuous fun U : Rqc.UG d => topLeft k hk.le (pivCt U c) :=
     continuous_matrix fun i j => hM.matrix_elem _ _
   have hQi : Integrable Q Rqc.haarU :=
-    pivR_integrable_of_continuous
+    Rqc.integrable_haarU_of_continuous _
       (Complex.continuous_re.comp (hb.star.dotProduct (hT.matrix_mulVec hb)))
   -- the integrals
   have Ea : ∫ U, a U ∂Rqc.haarU = 0 := Rqc.Cubic.E_diag hc0 ⟨k, hk⟩

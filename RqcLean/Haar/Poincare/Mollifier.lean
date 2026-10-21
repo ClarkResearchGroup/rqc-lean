@@ -1,5 +1,6 @@
 import RqcLean.Haar.Basic
 import RqcLean.Matrix.Frobenius
+import RqcLean.Probability.Integrable
 import Mathlib.MeasureTheory.Integral.Prod
 import Mathlib.MeasureTheory.Integral.Bochner.Set
 
@@ -28,13 +29,6 @@ variable {d : ℕ}
 local notation "𝕄" => Matrix (Fin d) (Fin d) ℂ
 
 /-! ## Generalities -/
-
-theorem int_of_cont {f : UG d → ℝ} (hf : Continuous f) : Integrable f (haarU (d := d)) :=
-  hf.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
-
-theorem int_of_cont_prod {f : UG d × UG d → ℝ} (hf : Continuous f) :
-    Integrable f ((haarU (d := d)).prod (haarU (d := d))) :=
-  hf.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
 
 theorem abs_integral_le_const {f : UG d → ℝ} {C : ℝ} (hf : ∀ x, |f x| ≤ C) :
     |∫ x, f x ∂(haarU (d := d))| ≤ C := by
@@ -206,10 +200,10 @@ theorem concentration [NeZero d] {δ : ℝ} (hδ : 0 < δ) :
     intro n
     have h1 : ∫ _ in A, c ^ n ∂(haarU (d := d)) ≤ ∫ W in A, phi W ^ n ∂(haarU (d := d)) :=
       setIntegral_mono_on (integrable_const _).integrableOn
-        (int_of_cont (continuous_phi_pow n)).integrableOn hAo.measurableSet
+        (integrable_haarU_of_continuous _ (continuous_phi_pow n)).integrableOn hAo.measurableSet
         fun W hW => pow_le_pow_left₀ hc0.le (le_of_lt hW) n
     have h2 : ∫ W in A, phi W ^ n ∂(haarU (d := d)) ≤ Zn d n :=
-      setIntegral_le_integral (int_of_cont (continuous_phi_pow n))
+      setIntegral_le_integral (integrable_haarU_of_continuous _ (continuous_phi_pow n))
         (Filter.Eventually.of_forall fun W => pow_nonneg (phi_nonneg W) n)
     rw [setIntegral_const, smul_eq_mul] at h1
     linarith
@@ -217,7 +211,7 @@ theorem concentration [NeZero d] {δ : ℝ} (hδ : 0 < δ) :
   have hN : ∀ n : ℕ, ∫ W in S, phi W ^ n ∂(haarU (d := d)) ≤ (1 - η) ^ n := by
     intro n
     have h1 : ∫ W in S, phi W ^ n ∂(haarU (d := d)) ≤ ∫ _ in S, (1 - η) ^ n ∂(haarU (d := d)) :=
-      setIntegral_mono_on (int_of_cont (continuous_phi_pow n)).integrableOn
+      setIntegral_mono_on (integrable_haarU_of_continuous _ (continuous_phi_pow n)).integrableOn
         (integrable_const _).integrableOn hSm
         fun W hW => pow_le_pow_left₀ (phi_nonneg W) (hphiS W hW) n
     rw [setIntegral_const, smul_eq_mul] at h1
@@ -334,10 +328,10 @@ theorem gSm_uniform [NeZero d] {g : UG d → ℝ} (hg : Continuous g) {ε : ℝ}
   have hSm : MeasurableSet S := (isClosed_le continuous_const continuous_hs_sub_one).measurableSet
   have hθ : 0 < ε / (4 * (M + 1)) := by positivity
   filter_upwards [(concentration (d := d) hδ).eventually (gt_mem_nhds hθ)] with n hn U
-  have hκi : Integrable (κn n : UG d → ℝ) haarU := int_of_cont (continuous_κn n)
+  have hκi : Integrable (κn n : UG d → ℝ) haarU := integrable_haarU_of_continuous _ (continuous_κn n)
   have e : gSm g n U - g U = ∫ W, (κn n W * g (W * U) - κn n W * g U) ∂haarU := by
     have i1 : Integrable (fun W : UG d => κn n W * g (W * U)) haarU :=
-      int_of_cont ((continuous_κn n).mul (hg.comp (continuous_id.mul continuous_const)))
+      integrable_haarU_of_continuous _ ((continuous_κn n).mul (hg.comp (continuous_id.mul continuous_const)))
     rw [integral_sub i1 (hκi.mul_const _), integral_mul_const, integral_κn, one_mul]
     rfl
   rw [e]
@@ -384,13 +378,13 @@ theorem varU_diff {f h : UG d → ℝ} (hf : Continuous f) (hh : Continuous h) {
     (hε : 0 ≤ ε) (hfh : ∀ x, |f x - h x| ≤ ε) (hM : ∀ x, |h x| ≤ M) :
     |varU f - varU h| ≤ 2 * ε * (4 * M + 2 * ε) := by
   have hm : |(∫ V, f V ∂haarU) - ∫ V, h V ∂haarU| ≤ ε := by
-    rw [← integral_sub (int_of_cont hf) (int_of_cont hh)]
+    rw [← integral_sub (integrable_haarU_of_continuous _ hf) (integrable_haarU_of_continuous _ hh)]
     exact abs_integral_le_const hfh
   have hmh : |∫ V, h V ∂haarU| ≤ M := abs_integral_le_const hM
   have hcf : Continuous fun U => (f U - ∫ V, f V ∂haarU) ^ 2 := (hf.sub continuous_const).pow 2
   have hch : Continuous fun U => (h U - ∫ V, h V ∂haarU) ^ 2 := (hh.sub continuous_const).pow 2
   unfold varU
-  rw [← integral_sub (int_of_cont hcf) (int_of_cont hch)]
+  rw [← integral_sub (integrable_haarU_of_continuous _ hcf) (integrable_haarU_of_continuous _ hch)]
   refine abs_integral_le_const fun U => ?_
   set a := f U - ∫ V, f V ∂haarU
   set b := h U - ∫ V, h V ∂haarU
@@ -438,7 +432,7 @@ theorem tendsto_varU_gSm [NeZero d] {g : UG d → ℝ} (hg : Continuous g) :
 theorem ΓSm_sq_le {Γ : UG d → ℝ} (hΓ : Continuous Γ) [NeZero d] (n : ℕ) (U : UG d) :
     ΓSm Γ n U ^ 2 ≤ ∫ W, κn n W * Γ (W * U) ^ 2 ∂haarU := by
   set a := ΓSm Γ n U with ha
-  have hκ := int_of_cont (continuous_κn (d := d) n)
+  have hκ := integrable_haarU_of_continuous _ (continuous_κn (d := d) n)
   have c1 : Continuous fun W : UG d => κn n W * Γ (W * U) :=
     (continuous_κn n).mul (hΓ.comp (continuous_id.mul continuous_const))
   have c2 : Continuous fun W : UG d => κn n W * Γ (W * U) ^ 2 :=
@@ -449,11 +443,11 @@ theorem ΓSm_sq_le {Γ : UG d → ℝ} (hΓ : Continuous Γ) [NeZero d] (n : ℕ
       fun W => κn n W * Γ (W * U) ^ 2 - 2 * a * (κn n W * Γ (W * U)) + a ^ 2 * κn n W := by
     ext W; ring
   have i2 : Integrable (fun W : UG d => 2 * a * (κn n W * Γ (W * U))) haarU :=
-    (int_of_cont c1).const_mul _
+    (integrable_haarU_of_continuous _ c1).const_mul _
   have i3 : Integrable (fun W : UG d => κn n W * Γ (W * U) ^ 2 - 2 * a * (κn n W * Γ (W * U)))
-      haarU := (int_of_cont c2).sub i2
+      haarU := (integrable_haarU_of_continuous _ c2).sub i2
   have i4 : Integrable (fun W : UG d => a ^ 2 * κn n W) haarU := hκ.const_mul _
-  rw [e, integral_add i3 i4, integral_sub (int_of_cont c2) i2, integral_const_mul,
+  rw [e, integral_add i3 i4, integral_sub (integrable_haarU_of_continuous _ c2) i2, integral_const_mul,
     integral_const_mul, integral_κn] at hnn
   have : ∫ W, κn n W * Γ (W * U) ∂haarU = a := rfl
   rw [this] at hnn
@@ -465,12 +459,12 @@ theorem int_ΓSm_sq_le [NeZero d] {Γ : UG d → ℝ} (hΓ : Continuous Γ) (n :
   have hF : Continuous fun p : UG d × UG d => κn n p.2 * Γ (p.2 * p.1) ^ 2 :=
     ((continuous_κn n).comp continuous_snd).mul
       ((hΓ.comp (continuous_snd.mul continuous_fst)).pow 2)
-  have hint := int_of_cont_prod hF
+  have hint := integrable_of_continuous ((haarU (d := d)).prod (haarU (d := d))) hF
   have hcont : Continuous fun U : UG d => ∫ W, κn n W * Γ (W * U) ^ 2 ∂haarU :=
     continuous_gSm (g := fun x => Γ x ^ 2) (hΓ.pow 2) n
   calc ∫ U, ΓSm Γ n U ^ 2 ∂haarU
       ≤ ∫ U, ∫ W, κn n W * Γ (W * U) ^ 2 ∂haarU ∂haarU :=
-        integral_mono (int_of_cont ((continuous_ΓSm hΓ n).pow 2)) (int_of_cont hcont)
+        integral_mono (integrable_haarU_of_continuous _ ((continuous_ΓSm hΓ n).pow 2)) (integrable_haarU_of_continuous _ hcont)
           fun U => ΓSm_sq_le hΓ n U
     _ = ∫ W, ∫ U, κn n W * Γ (W * U) ^ 2 ∂haarU ∂haarU := integral_integral_swap hint
     _ = ∫ W, κn n W * ∫ U, Γ U ^ 2 ∂haarU ∂haarU := by

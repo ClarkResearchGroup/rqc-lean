@@ -1,6 +1,8 @@
 import ExactEntropy.Rate2.ExactT2
 import ExactEntropy.Rate.Decomp
 import ExactEntropy.Rate.Zeta4Moment
+import ExactEntropy.Rate4.Pointwise
+import RqcLean.Probability.CauchySchwarz
 import Mathlib.Analysis.Complex.ExponentialBounds
 import RqcLean.Spectral.HarishChandra.Assembly
 import RqcLean.Spectral.PowerSums
@@ -40,8 +42,7 @@ theorem decomp2 (hd : 0 < d) (hB : IsUnit B.det) (t : ℕ) :
     ∫ U, Fluct.S B t U ∂Walk.P t - Real.log d
       = ∫ U, Real.log (Walk.Z B t U) ∂Walk.P t - (T2 B t - 3 * Rate.covDZ B t)
         + ∫ U, Walk.Dhat B t U / Walk.Z B t U * (Walk.Z B t U - 1) ^ 3 ∂Walk.P t := by
-  have hZpos : ∀ U, 0 < Walk.Z B t U := fun U =>
-    lt_of_lt_of_le (Real.exp_pos _) (Fluct.det_floor B hd hB t U)
+  have hZpos : ∀ U, 0 < Walk.Z B t U := Fluct.Z_pos B hd hB t
   have hZne : ∀ U, Walk.Z B t U ≠ 0 := fun U => (hZpos U).ne'
   have hZc := Walk.continuous_Z B hB t
   have hDc := Walk.continuous_Dhat B hB t
@@ -204,52 +205,18 @@ end process
 
 /-! ### Scalar helpers: the cubic Taylor remainder of `log` -/
 
-private theorem cub_nonneg_Ici {f f' : ℝ → ℝ} (hf : ∀ x, 0 ≤ x → HasDerivAt f (f' x) x)
-    (h' : ∀ x, 0 < x → 0 ≤ f' x) (h0 : f 0 = 0) {x : ℝ} (hx : 0 ≤ x) : 0 ≤ f x := by
-  have hm : MonotoneOn f (Set.Ici 0) := by
-    apply monotoneOn_of_hasDerivWithinAt_nonneg (convex_Ici 0) (f' := f')
-      (fun y hy => (hf y hy).continuousAt.continuousWithinAt)
-    · intro y hy; rw [interior_Ici] at hy; exact (hf y (le_of_lt hy)).hasDerivWithinAt
-    · intro y hy; rw [interior_Ici] at hy; exact h' y hy
-  have := hm (Set.mem_Ici.2 le_rfl) (Set.mem_Ici.2 hx) hx
-  linarith
-
-private theorem cub_nonneg_Icc {a : ℝ} {f f' : ℝ → ℝ}
-    (hf : ∀ x, a ≤ x → x ≤ 0 → HasDerivAt f (f' x) x) (h' : ∀ x, a < x → x < 0 → f' x ≤ 0)
-    (h0 : f 0 = 0) {x : ℝ} (hx : a ≤ x) (hx0 : x ≤ 0) : 0 ≤ f x := by
-  have ha : a ≤ 0 := hx.trans hx0
-  have hm : AntitoneOn f (Set.Icc a 0) := by
-    apply antitoneOn_of_hasDerivWithinAt_nonpos (convex_Icc a 0) (f' := f')
-      (fun y hy => (hf y hy.1 hy.2).continuousAt.continuousWithinAt)
-    · intro y hy; rw [interior_Icc] at hy; exact (hf y hy.1.le hy.2.le).hasDerivWithinAt
-    · intro y hy; rw [interior_Icc] at hy; exact h' y hy.1 hy.2
-  have := hm ⟨hx, hx0⟩ ⟨ha, le_refl 0⟩ hx0
-  linarith
-
-private theorem cub_hasDerivAt_r3 {x : ℝ} (hx : 0 < 1 + x) :
-    HasDerivAt (fun y => Real.log (1 + y) - y + y ^ 2 / 2) (x ^ 2 / (1 + x)) x := by
-  have hl : HasDerivAt (fun y => Real.log (1 + y)) (1 / (1 + x)) x := by
-    have := ((hasDerivAt_id x).const_add 1).log hx.ne'
-    simpa using this
-  have := (hl.sub (hasDerivAt_id' x)).add ((hasDerivAt_pow 2 x).div_const 2)
-  convert this using 1
-  have h1 : (1 : ℝ) + x ≠ 0 := hx.ne'
-  rw [show ((2 : ℕ) : ℝ) * x ^ (2 - 1) / 2 = x by norm_num]
-  field_simp
-  ring
-
 /-- `|r₃(ζ)| ≤ (2/3)|ζ|³` for `ζ ≥ −1/2`, `r₃(ζ) = log(1+ζ) − ζ + ζ²/2` -/
 private theorem cub_r3_le (z : ℝ) (hz : -1 / 2 ≤ z) :
     |Real.log (1 + z) - z + z ^ 2 / 2| ≤ 2 / 3 * |z| ^ 3 := by
   rcases le_total 0 z with h | h
   · have hlo : 0 ≤ Real.log (1 + z) - z + z ^ 2 / 2 := by
-      refine cub_nonneg_Ici (f := fun y => Real.log (1 + y) - y + y ^ 2 / 2)
-        (f' := fun x => x ^ 2 / (1 + x)) (fun x hx => cub_hasDerivAt_r3 (by linarith))
+      refine Rate4.pt_cub_nonneg_Ici (f := fun y => Real.log (1 + y) - y + y ^ 2 / 2)
+        (f' := fun x => x ^ 2 / (1 + x)) (fun x hx => Rate4.pt_cub_hasDerivAt_r3 (by linarith))
         (fun x hx => by positivity) (by simp) h
     have hhi : 0 ≤ z ^ 3 / 3 - (Real.log (1 + z) - z + z ^ 2 / 2) := by
-      refine cub_nonneg_Ici (f := fun y => y ^ 3 / 3 - (Real.log (1 + y) - y + y ^ 2 / 2))
+      refine Rate4.pt_cub_nonneg_Ici (f := fun y => y ^ 3 / 3 - (Real.log (1 + y) - y + y ^ 2 / 2))
         (f' := fun x => x ^ 2 - x ^ 2 / (1 + x)) (fun x hx => ?_) (fun x hx => ?_) (by simp) h
-      · have := ((hasDerivAt_pow 3 x).div_const 3).sub (cub_hasDerivAt_r3 (by linarith))
+      · have := ((hasDerivAt_pow 3 x).div_const 3).sub (Rate4.pt_cub_hasDerivAt_r3 (by linarith))
         convert this using 1
         push_cast; ring
       · have : x ^ 2 / (1 + x) ≤ x ^ 2 := div_le_self (sq_nonneg x) (by linarith)
@@ -257,17 +224,17 @@ private theorem cub_r3_le (z : ℝ) (hz : -1 / 2 ≤ z) :
     rw [abs_of_nonneg hlo, abs_of_nonneg h]
     nlinarith [pow_nonneg h 3]
   · have hup : 0 ≤ -(Real.log (1 + z) - z + z ^ 2 / 2) := by
-      refine cub_nonneg_Icc (a := -1 / 2) (f := fun y => -(Real.log (1 + y) - y + y ^ 2 / 2))
-        (f' := fun x => -(x ^ 2 / (1 + x))) (fun x hx _ => (cub_hasDerivAt_r3 (by linarith)).neg)
+      refine Rate4.pt_cub_nonneg_Icc (a := -1 / 2) (f := fun y => -(Real.log (1 + y) - y + y ^ 2 / 2))
+        (f' := fun x => -(x ^ 2 / (1 + x))) (fun x hx _ => (Rate4.pt_cub_hasDerivAt_r3 (by linarith)).neg)
         (fun x hx _ => ?_) (by simp) hz h
       have : 0 ≤ x ^ 2 / (1 + x) := div_nonneg (sq_nonneg x) (by linarith)
       linarith
     have hlo : 0 ≤ (Real.log (1 + z) - z + z ^ 2 / 2) - 2 / 3 * z ^ 3 := by
-      refine cub_nonneg_Icc (a := -1 / 2)
+      refine Rate4.pt_cub_nonneg_Icc (a := -1 / 2)
         (f := fun y => (Real.log (1 + y) - y + y ^ 2 / 2) - 2 / 3 * y ^ 3)
         (f' := fun x => x ^ 2 / (1 + x) - 2 * x ^ 2) (fun x hx _ => ?_) (fun x hx hx0 => ?_)
         (by simp) hz h
-      · have := (cub_hasDerivAt_r3 (by linarith)).sub ((hasDerivAt_pow 3 x).const_mul (2 / 3))
+      · have := (Rate4.pt_cub_hasDerivAt_r3 (by linarith)).sub ((hasDerivAt_pow 3 x).const_mul (2 / 3))
         convert this using 1
         push_cast; ring
       · have h1 : 0 < 1 + x := by linarith
@@ -276,33 +243,6 @@ private theorem cub_r3_le (z : ℝ) (hz : -1 / 2 ≤ z) :
         linarith
     rw [abs_of_nonpos (by linarith), abs_of_nonpos h]
     nlinarith [pow_nonneg (neg_nonneg.2 h) 3]
-
-section cs
-
-variable {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
-
-/-- Cauchy–Schwarz for nonnegative functions with square-integrable squares -/
-private theorem cub_cs (f g : Ω → ℝ) (hfm : AEStronglyMeasurable f μ)
-    (hgm : AEStronglyMeasurable g μ) (hf0 : ∀ ω, 0 ≤ f ω) (hg0 : ∀ ω, 0 ≤ g ω)
-    (hf2 : Integrable (fun ω => f ω ^ 2) μ) (hg2 : Integrable (fun ω => g ω ^ 2) μ) :
-    Integrable (fun ω => f ω * g ω) μ
-      ∧ ∫ ω, f ω * g ω ∂μ ≤ √(∫ ω, f ω ^ 2 ∂μ) * √(∫ ω, g ω ^ 2 ∂μ) := by
-  have hf : MemLp f 2 μ := (memLp_two_iff_integrable_sq hfm).2 hf2
-  have hg : MemLp g 2 μ := (memLp_two_iff_integrable_sq hgm).2 hg2
-  refine ⟨hf.integrable_mul hg, ?_⟩
-  have h2 : ENNReal.ofReal 2 = 2 := by norm_num
-  have hf' : MemLp f (ENNReal.ofReal 2) μ := by rw [h2]; exact hf
-  have hg' : MemLp g (ENNReal.ofReal 2) μ := by rw [h2]; exact hg
-  have hHold := integral_mul_le_Lp_mul_Lq_of_nonneg Real.HolderConjugate.two_two
-    (Filter.Eventually.of_forall hf0) (Filter.Eventually.of_forall hg0) hf' hg'
-  have e1 : ∫ ω, f ω ^ (2 : ℝ) ∂μ = ∫ ω, f ω ^ 2 ∂μ := by
-    congr 1; funext ω; rw [Real.rpow_two]
-  have e2 : ∫ ω, g ω ^ (2 : ℝ) ∂μ = ∫ ω, g ω ^ 2 ∂μ := by
-    congr 1; funext ω; rw [Real.rpow_two]
-  rw [e1, e2] at hHold
-  rwa [Real.sqrt_eq_rpow, Real.sqrt_eq_rpow]
-
-end cs
 
 section abstract
 
@@ -409,15 +349,15 @@ theorem mom_abstract (Z G m2 : Ω → ℝ) (hZm : Measurable Z) (hGm : Measurabl
     hZ4.congr (Filter.Eventually.of_forall fun ω => by ring)
   have hsqm : AEStronglyMeasurable (fun ω => (Z ω - 1) ^ 2) μ :=
     (hζm.pow_const 2).aestronglyMeasurable
-  obtain ⟨hI1, hCS1⟩ := cub_cs (μ := μ) (fun ω => |Z ω - 1|) (fun ω => (Z ω - 1) ^ 2)
+  obtain ⟨hI1, hCS1⟩ := Rqc.cauchy_schwarz_nonneg (μ := μ) (fun ω => |Z ω - 1|) (fun ω => (Z ω - 1) ^ 2)
     (continuous_abs.measurable.comp hζm).aestronglyMeasurable hsqm (fun ω => abs_nonneg _) (fun ω => sq_nonneg _) hζ2i' hζ4i'
-  obtain ⟨hI2, hCS2⟩ := cub_cs (μ := μ) m2 (fun ω => (Z ω - 1) ^ 2)
+  obtain ⟨hI2, hCS2⟩ := Rqc.cauchy_schwarz_nonneg (μ := μ) m2 (fun ω => (Z ω - 1) ^ 2)
     hm2m.aestronglyMeasurable hsqm hm2 (fun ω => sq_nonneg _) hm2sq hζ4i'
   have hf3sq : Integrable (fun ω => (√(m2 ω) * |Z ω - 1|) ^ 2) μ :=
     hI2.congr (Filter.Eventually.of_forall fun ω => by
       simp only
       rw [mul_pow, Real.sq_sqrt (hm2 ω), sq_abs])
-  obtain ⟨hI3, hCS3⟩ := cub_cs (μ := μ) (fun ω => √(m2 ω) * |Z ω - 1|) (fun ω => (Z ω - 1) ^ 2)
+  obtain ⟨hI3, hCS3⟩ := Rqc.cauchy_schwarz_nonneg (μ := μ) (fun ω => √(m2 ω) * |Z ω - 1|) (fun ω => (Z ω - 1) ^ 2)
     ((hm2m.sqrt.mul (continuous_abs.measurable.comp hζm)).aestronglyMeasurable) hsqm (fun ω => by positivity)
     (fun ω => sq_nonneg _) hf3sq hζ4i'
   have e1 : ∫ ω, |Z ω - 1| ^ 2 ∂μ = ∫ ω, (Z ω - 1) ^ 2 ∂μ := by
@@ -660,8 +600,7 @@ theorem mom_bound {d : ℕ} (B : Matrix (Fin d) (Fin d) ℂ) (hB : IsUnit B.det)
   have hκ := Rqc.PowerSums.κ_pos (by omega) _ hp2
   have hτ0 : 0 ≤ τ := mul_nonneg hκ.le (Nat.cast_nonneg t)
   have hε0 : 0 ≤ ε := norm_nonneg _
-  have hZpos : ∀ U, 0 < Walk.Z B t U := fun U =>
-    lt_of_lt_of_le (Real.exp_pos _) (Fluct.det_floor B hd0 hB t U)
+  have hZpos : ∀ U, 0 < Walk.Z B t U := Fluct.Z_pos B hd0 hB t
   have hZc := Walk.continuous_Z B hB t
   have hDc := Walk.continuous_Dhat B hB t
   have hmc := Walk.continuous_m2 B hB t

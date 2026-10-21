@@ -4,7 +4,7 @@ import ExactEntropy.Route2.Assembly
 /-!
 # Od/Scalar: pure real-number lemmas of `od_note.tex`
 
-* `log_sq_le_sqrt` (Lemma `lem:scalar` (iii)), `ylog_sq_le` (i, with `k₁ = 4/e²`).
+* `ylog_sq_le` (Lemma `lem:scalar` (i), with `k₁ = 4/e²`); (iii) `log_sq_le_sqrt` is in `Od/Renyi.lean`.
 * `w`, `w_half_ge`: `w a b * (a*b) ≥ √(min a b)/8`.
 * `nash_half` (Lemma N for `α = 1/2`): `μ_{1/2}(x) ≥ m̃_{1/2}(x)³/4`.
 * `ode_step` (Lemma ode with `p = 3`).
@@ -20,15 +20,6 @@ noncomputable section
 namespace Od
 
 /-! ## Lemma `lem:scalar` -/
-
-/-- (iii) `log² v ≤ (16/e²) √v` for `v ≥ 1`. -/
-theorem log_sq_le_sqrt (v : ℝ) (hv : 1 ≤ v) :
-    Real.log v ^ 2 ≤ 16 * exp (-2) * Real.sqrt v := by
-  have hs : 1 ≤ Real.sqrt v := by rw [Real.one_le_sqrt]; exact hv
-  have h := Variance.Pointwise.log_sq_le (Real.sqrt v) hs
-  have hl : Real.log v = 2 * Real.log (Real.sqrt v) := by
-    rw [Real.log_sqrt (by linarith)]; ring
-  rw [hl]; nlinarith
 
 /-- (i) `y log² y ≤ (4/e²)(1 + y²)` for `y > 0`. -/
 theorem ylog_sq_le (y : ℝ) (hy : 0 < y) :

@@ -1,6 +1,7 @@
 import Mathlib.LinearAlgebra.Matrix.Charpoly.Basic
 import Mathlib.Analysis.Matrix.Spectrum
 import ExactEntropy.Rate.ZStep
+import ExactEntropy.Fluct.Process
 import RqcLean.Matrix.SpecSum
 import RqcLean.Spectral.PowerSums
 
@@ -114,15 +115,6 @@ theorem xib_trace_pos (hd : 0 < d) (hB : IsUnit B.det) (t : ℕ) (V : Fin t → 
   rw [hPD.1.trace_eq_sum_eigenvalues, Complex.re_sum]
   exact Finset.sum_pos (fun i _ => by simpa using hPD.eigenvalues_pos i) Finset.univ_nonempty
 
-/-- `Z_t > 0` -/
-theorem xib_Z_pos (hd : 0 < d) (hB : IsUnit B.det) (t : ℕ) (V : Fin t → UG d) :
-    0 < Walk.Z B t V := by
-  have hPD := Walk.X_posDef B hB t V
-  unfold Walk.Z
-  rw [Rqc.specSum_id hPD.1]
-  have hd' : (0 : ℝ) < d := by exact_mod_cast hd
-  exact div_pos (xib_trace_pos B hd hB t V) hd'
-
 /-- process form: `|ξ(u, X_t V)| ≤ ε` -/
 theorem xi_abs_le_X (hd : 0 < d) (hB : IsUnit B.det) (t : ℕ) (V : Fin t → UG d) (u : UG d) :
     |Rate.xi B u (Walk.X B t V)| ≤ Rqc.PowerSums.ε (Setting.stepC B) :=
@@ -156,7 +148,7 @@ theorem xi_sq_int_le (hd : 4 ≤ d) (hB : IsUnit B.det) (htr : (Setting.stepMat 
     (t : ℕ) (V : Fin t → UG d) :
     ∫ u, Rate.xi B u (Walk.X B t V) ^ 2 ∂haarU ≤ Rqc.PowerSums.κ d (Setting.stepC B) / d := by
   have hd0 : 0 < d := by omega
-  have hZ := xib_Z_pos B hd0 hB t V
+  have hZ := Fluct.Z_pos B hd0 hB t V
   have hstep := (Rate.Zstep B hd hB htr t V).2.1
   have hpur := mu2_le_purity B hd0 hB t V
   have hd' : (4 : ℝ) ≤ d := by exact_mod_cast hd

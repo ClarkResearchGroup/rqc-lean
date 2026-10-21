@@ -1,5 +1,6 @@
 import ExactEntropy.Rate2.Comp2
 import ExactEntropy.Rate2.Deriv3
+import ExactEntropy.Rate3.Sums
 import RqcLean.Analysis.EulerMaclaurin
 import RqcLean.Spectral.PowerSums
 
@@ -267,26 +268,6 @@ theorem bg_group {ζ κ L q D aq aκ : ℝ} (t : ℕ) (hD : 16 ≤ D) (hκ0 : 0 
   · have := mul_le_mul hδs hexp (exp_pos _).le (by norm_num)
     norm_num at this ⊢; linarith
 
-/-- `H D ≤ 1 + log D` (copy of the private `Rate3.rate3_H_le` of `Sums.lean`) -/
-theorem bg_H_le_log (D : ℕ) : Rqc.EulerMaclaurin.H D ≤ 1 + Real.log D := by
-  induction D with
-  | zero => simp [Rqc.EulerMaclaurin.H]
-  | succ n ih =>
-    rcases Nat.eq_zero_or_pos n with hn0 | hnpos
-    · subst hn0; norm_num [Rqc.EulerMaclaurin.H, Finset.sum_Icc_succ_top]
-    · have hn1 : (1:ℝ) ≤ (n:ℝ) := by exact_mod_cast hnpos
-      have hnpos' : (0:ℝ) < (n:ℝ) := by linarith
-      have hx : (0:ℝ) < ((n:ℝ) + 1) / n := by positivity
-      have hlog := Real.one_sub_inv_le_log_of_pos hx
-      rw [inv_div] at hlog
-      have hdiv : (1:ℝ) - (n:ℝ) / ((n:ℝ) + 1) = 1 / ((n:ℝ) + 1) := by
-        field_simp
-        ring
-      rw [hdiv, Real.log_div (by linarith) (by linarith)] at hlog
-      rw [Rate.cc_H_succ n]
-      push_cast
-      linarith [ih, hlog]
-
 /-- the harmonic weights of `G_A` for `d = k + 3 ≥ 16`: nonnegative, `≤ H_{d+2} ≤ 1.125 + log d`
 (`q`-parts) and `≤ H_{d+2} − 4/3 ≤ 0.1354 d` (`ε²`-parts) -/
 theorem bg_H (k : ℕ) (hk : 16 ≤ k + 3) :
@@ -328,7 +309,7 @@ theorem bg_H (k : ℕ) (hk : 16 ≤ k + 3) :
   have p3 : 0 ≤ 1 / ((k : ℝ) + 2 + 1) := by positivity
   have p2 : 0 ≤ 1 / ((k : ℝ) + 1 + 1) := by positivity
   -- `H_{d+2} ≤ 1.125 + log d`
-  have hL := bg_H_le_log (k + 5)
+  have hL := rate3_H_le (k + 5)
   have hlog : Real.log ((k + 5 : ℕ) : ℝ) ≤ Real.log ((k : ℝ) + 3) + 1 / 8 := by
     have h1 : Real.log ((k + 5 : ℕ) : ℝ) - Real.log ((k : ℝ) + 3)
         = Real.log (((k : ℝ) + 5) / ((k : ℝ) + 3)) := by

@@ -25,7 +25,7 @@ At a positive definite state `Y` (factored `Y = G Gᴴ`, `N₀ = Gᴴ G`), with 
 (`cvar_step_le`), where `LamSq X = Λ₀(Gm X, qf X, δ)²`, `qf X = tr X²/(tr X)²` (`= tr ρ²`),
 `Λ₀ = IncrTwirl.Lam0` evaluated with `Ḡ := G(ρ)` itself.
 
-Proof: `h = hR = RR + ℓ + const` (`RUpperGrad`), Minkowski in `L²(U)` (`IncrTwirl.mink`);
+Proof: `h = hR = RR + ℓ + const` (`RUpperGrad`), Minkowski in `L²(U)` (`Rqc.integral_le_sq_sum_of_integral_sq_le`);
 * linear part: exact twirl `integral_trace_conj_sq_real` on `Z̄` (traceless, Hermitian), then
   `Nw_gradPk_le` (Jensen) and spectral swap;
 * remainder: `poincareU` with `Γ = GammaR`, `(E_V f)² ≤ E_V f²`, `EU_swap`, and for every future
@@ -208,11 +208,6 @@ theorem trace_Zbar_sq_le (hB : IsUnit B.det) (hG : IsUnit G.det) (s : ℕ) :
   rw [frobSq_conj_eq_Nw, (IsSpectral.Pk Gm_spectral B s).swap G]
   exact Nw_gradPk_le hB s (N0_posDef hG)
 
-theorem trace_herm_sq (C : Mat) (hC : Cᴴ = C) : (C * C).trace = (((C * C).trace.re : ℝ) : ℂ) := by
-  have h := Rqc.trace_conjTranspose_mul_self_eq C
-  rw [hC] at h
-  rw [h, Complex.ofReal_re]
-
 /-- the linear part: `∫ ℓ² = P · re tr(Z̄²)` -/
 theorem int_ellR_sq (hd : 2 ≤ d) (hB : IsUnit B.det) (hG : IsUnit G.det) (hC : Cᴴ = C)
     (hC0 : C.trace = 0) (s : ℕ) :
@@ -322,7 +317,7 @@ theorem int_Phi_le (hd : 2 ≤ d) (hB : IsUnit B.det) (hG : IsUnit G.det) (hC0 :
     have key := EU_D_sq_le hd (Mfr F) (Y0 F) C (Y0_isHermitian F) hC (trace_Gam hT) (trace_Y0 hF)
       hC0 (((Mfr F)ᴴ * Mfr F * ((Mfr F)ᴴ * Mfr F)).trace.re) (Rqc.vnGradSq (Fᴴ * F)) (Rqc.vnGradSq (Fᴴ * F))
       ((C * C).trace.re) (Real.log ((1 + ε) / (1 - ε))) ε (trace_Gam_sq F) (q_le_one hT)
-      (trace_Y0_sq hF) (Gm_nonneg _) le_rfl (trace_herm_sq C hC) hp0 hδ hε1
+      (trace_Y0_sq hF) (Gm_nonneg _) le_rfl (Rqc.trace_mul_eq_ofReal hC hC) hp0 hδ hε1
       (fun U => Phi B G C s U V) (fun U => Phi_nonneg B G C s U V) (fun U => by
         have hlo' : (cp C U + ε • (1 : Mat)).PosSemidef := by
           rw [← conj_add_smul]; exact hlo.mul_mul_conjTranspose_same _
@@ -331,7 +326,7 @@ theorem int_Phi_le (hd : 2 ≤ d) (hB : IsUnit B.det) (hG : IsUnit G.det) (hC0 :
         have h := D_hs_le (by omega) hF (cp_herm hC U) hε0 hε1 hlo' hhi'
         rw [trace_Y0_sq hF, Complex.ofReal_re, cp_eq_Cu] at h
         rw [Phi_eq]
-        unfold ptBound t1 t2 t3
+        unfold ptBound reTrCpCp reTrCp reTrCpSq
         simp only [cp_eq_Cu]
         exact h)
     refine key.trans (le_of_eq ?_)
@@ -341,7 +336,7 @@ theorem int_Phi_le (hd : 2 ≤ d) (hB : IsUnit B.det) (hG : IsUnit G.det) (hC0 :
       have h := Rqc.trace_conjTranspose_mul_self_eq C
       rw [hC] at h
       have h2 : (Cᴴ * C).trace = 0 := by
-        rw [hC, trace_herm_sq C hC, ← hp0, Complex.ofReal_zero]
+        rw [hC, Rqc.trace_mul_eq_ofReal hC hC, ← hp0, Complex.ofReal_zero]
       exact (Matrix.trace_conjTranspose_mul_self_eq_zero_iff).mp h2
     have hz : ∀ u, Phi B G C s u V = 0 := fun u => by
       unfold Phi DK Nst
@@ -468,7 +463,7 @@ theorem cvar_step_le_G (hd : 2 ≤ d) (hBB : B * Bᴴ = 1 + C) (hG : IsUnit G.de
   have hA0 : 0 ≤ A := le_trans (integral_nonneg fun _ => sq_nonneg _) hVl
   have hB0 : 0 ≤ Bv := le_trans (integral_nonneg fun _ => sq_nonneg _) hVR
   rw [hcv]
-  have key := mink (Finset.univ : Finset (Fin 2))
+  have key := Rqc.integral_le_sq_sum_of_integral_sq_le Rqc.haarU (Finset.univ : Finset (Fin 2))
     (fun i u => if i = 0 then ellR B G C s u - ∫ w, ellR B G C s w ∂Rqc.haarU
       else RR B G C s u - ∫ w, RR B G C s w ∂Rqc.haarU)
     (fun i => if i = 0 then Real.sqrt A else Real.sqrt Bv)

@@ -1,4 +1,5 @@
 import ExactEntropy.Rate2.Deriv3b
+import ExactEntropy.Rate.PivotBasic
 import RqcLean.Matrix.Cholesky
 import RqcLean.Spectral.Alternant
 import RqcLean.Spectral.Labels
@@ -97,9 +98,8 @@ private theorem d3_exp_D (i : Fin (k + 3)) :
 /-- pivots of `V diag(y_A) V†`: `π₀ = 1 + u`, `π_m = Rate.piv` -/
 private theorem d3_piv_zero (V : UG (k + 3)) :
     Rqc.pivots (cj V (diagonal fun i => (Setting.stepEig B i : ℂ))) 0
-      = 1 + (Rqc.Cubic.Ct (Setting.stepC B) V 0 0).re := by
-  rw [show (0 : Fin (k + 3)) = ⟨0, by omega⟩ from rfl, Walk.pivots_zero]
-  exact OneStep.entry_eq_one_add_u (k := k + 2) B V
+      = 1 + (Rqc.Cubic.Ct (Setting.stepC B) V 0 0).re :=
+  Rate.pivots_zero_stepEig B V
 
 private theorem d3_piv_m (V : UG (k + 3)) (m : ℕ) (hm : m < k + 3) :
     Rqc.pivots (cj V (diagonal fun i => (Setting.stepEig B i : ℂ))) ⟨m, hm⟩

@@ -29,6 +29,7 @@ import ExactEntropy.Proof
 import ExactEntropy.Rate.Defs
 import ExactEntropy.Rate.Master1
 import ExactEntropy.Rate.OneStep2
+import ExactEntropy.Rate.PivotBasic
 import ExactEntropy.Rate.ExactCov
 import ExactEntropy.Rate.CovB
 import ExactEntropy.Rate.CovCompT

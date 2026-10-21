@@ -1,4 +1,5 @@
 import ExactEntropy.Rate2.HaarMoments3
+import ExactEntropy.Rate.PivotBasic
 import RqcLean.Matrix.Pivot
 import RqcLean.Spectral.PowerSums
 import RqcLean.Haar.DiagMoments
@@ -27,16 +28,6 @@ namespace Rate2
 
 variable {d : ℕ}
 
-private theorem bk_int {f : UG d → ℝ} (hf : Continuous f) : Integrable f haarU :=
-  CChannel.pivR_integrable_of_continuous hf
-
-/-- `U ↦ π_k(I + C̃)` is continuous (copy of the private `Rate.os2_continuous_piv`) -/
-private theorem bk_continuous_piv (c : Fin d → ℝ) (hε : Rqc.PowerSums.ε c < 1) (m : ℕ) (hm : m < d) :
-    Continuous (Rate.piv c m hm) := by
-  have := CChannel.pivA_continuous_schurPivot c (Rqc.PowerSums.abs_le_eps c) hε m hm
-  simp only [CChannel.pivA_cj_one_add] at this
-  exact this
-
 /-- `E[C̃_jj |b_k|²] = g₃ + (k−1) l₃` for `j < k < d` -/
 theorem bulk_E_diag_colAbove {c : Fin d → ℝ} (hc0 : ∑ i, c i = 0) (hd : 3 ≤ d) (k : ℕ)
     (hk : k < d) (j : ℕ) (hj : j < k) :
@@ -48,7 +39,7 @@ theorem bulk_E_diag_colAbove {c : Fin d → ℝ} (hc0 : ∑ i, c i = 0) (hd : 3 
   have hzK : z ≠ K := by
     intro h; have := congrArg Fin.val h; simp [hz, hK] at this; omega
   simp only [Rqc.colAbove, Finset.mul_sum]
-  rw [integral_finsetSum _ (fun i _ => bk_int (by fun_prop))]
+  rw [integral_finsetSum _ (fun i _ => Rqc.integrable_haarU_of_continuous _ (by fun_prop))]
   set i0 : Fin k := ⟨j, hj⟩ with hi0
   have hcast0 : Fin.castLE hk.le i0 = z := by
     apply Fin.ext; simp [hi0, hz]
@@ -154,7 +145,7 @@ theorem bulk_rem {c : Fin d → ℝ} (hc0 : ∑ i, c i = 0) (hε : Rqc.PowerSums
   have hε0 := Rqc.PowerSums.eps_nonneg c
   set e := Rqc.PowerSums.ε c with he
   have h1e : 0 < 1 - e := by linarith
-  have hπc := bk_continuous_piv c hε k hk
+  have hπc := Rate.continuous_piv c hε k hk
   set B : UG d → ℝ := fun U => ∑ i, ‖Rqc.colAbove k hk (Rqc.Cubic.Ct c U) i‖ ^ 2 with hBdef
   have hBc : Continuous B := continuous_finsetSum _ fun i _ =>
     (Rqc.Cubic.continuous_Ct_apply c _ _).norm.pow 2
@@ -172,7 +163,7 @@ theorem bulk_rem {c : Fin d → ℝ} (hc0 : ∑ i, c i = 0) (hε : Rqc.PowerSums
     intro g hg hgb
     rw [← hEB, ← integral_const_mul]
     refine (abs_integral_le_integral_abs).trans ?_
-    exact integral_mono (bk_int hg).abs (bk_int (hBc.const_mul _)) hgb
+    exact integral_mono (Rqc.integrable_haarU_of_continuous _ hg).abs (Rqc.integrable_haarU_of_continuous _ (hBc.const_mul _)) hgb
   constructor
   · intro hfb
     have := key (fun U => f U * (Rate.piv c k hk U - 1 - (Rqc.Cubic.Ct c U ⟨k, hk⟩ ⟨k, hk⟩).re
@@ -218,7 +209,7 @@ theorem bulk2_core {c : Fin d → ℝ} (hc0 : ∑ i, c i = 0) (hd : 3 ≤ d) (h�
     Complex.continuous_re.comp (Rqc.Cubic.continuous_Ct_apply c _ _)
   have hBc : Continuous fun U : UG d => ∑ i, ‖Rqc.colAbove k hk (Rqc.Cubic.Ct c U) i‖ ^ 2 :=
     continuous_finsetSum _ fun i _ => (Rqc.Cubic.continuous_Ct_apply c _ _).norm.pow 2
-  have hπc := bk_continuous_piv c hε k hk
+  have hπc := Rate.continuous_piv c hε k hk
   have hub : ∀ U : UG d, |(Rqc.Cubic.Ct c U z z).re| ≤ Rqc.PowerSums.ε c := fun U =>
     CChannel.pivA_diag_re_le U c (Rqc.PowerSums.abs_le_eps c) z
   have E1 := (bulk_rem hc0 hε k hk huc).1 hub
@@ -245,9 +236,9 @@ theorem bulk2_core {c : Fin d → ℝ} (hc0 : ∑ i, c i = 0) (hd : 3 ≤ d) (h�
           + ((Rqc.Cubic.Ct c U z z).re ^ 2 * (Rqc.Cubic.Ct c U K K).re
             + (Rqc.Cubic.Ct c U z z).re ^ 2 * (Rate.piv c k hk U - 1 - (Rqc.Cubic.Ct c U K K).re)) :=
       fun U => by ring
-    rw [hr1, hr2, ← integral_sub (bk_int (by fun_prop)) (bk_int hπc),
+    rw [hr1, hr2, ← integral_sub (Rqc.integrable_haarU_of_continuous _ (by fun_prop)) (Rqc.integrable_haarU_of_continuous _ hπc),
       integral_congr_ae (ae_of_all _ hpt)]
-    simp (disch := exact bk_int (by fun_prop)) only [integral_add, integral_sub, integral_const_mul]
+    simp (disch := exact Rqc.integrable_haarU_of_continuous _ (by fun_prop)) only [integral_add, integral_sub, integral_const_mul]
   change |(∫ U, (1 + (Rqc.Cubic.Ct c U z z).re) ^ 2 * Rate.piv c k hk U ∂haarU)
         - (∫ U, Rate.piv c k hk U ∂haarU) - _| ≤ _
   rw [hdec, Rqc.Cubic.E_diag hc0, Rqc.Cubic.E_diag_sq hc0 (by omega), E_uw hc0 (by omega) hzK,
@@ -303,7 +294,7 @@ theorem bulk11_core {c : Fin d → ℝ} (hc0 : ∑ i, c i = 0) (hd : 3 ≤ d) (h
     (Rqc.Cubic.continuous_Ct_apply c _ _).norm.pow 2
   have hBc : Continuous fun U : UG d => ∑ i, ‖Rqc.colAbove k hk (Rqc.Cubic.Ct c U) i‖ ^ 2 :=
     continuous_finsetSum _ fun i _ => (Rqc.Cubic.continuous_Ct_apply c _ _).norm.pow 2
-  have hπc := bk_continuous_piv c hε k hk
+  have hπc := Rate.continuous_piv c hε k hk
   have hub : ∀ U : UG d, |(Rqc.Cubic.Ct c U z z).re| ≤ Rqc.PowerSums.ε c := fun U =>
     CChannel.pivA_diag_re_le U c (Rqc.PowerSums.abs_le_eps c) z
   have hwb : ∀ U : UG d, |(Rqc.Cubic.Ct c U o o).re| ≤ Rqc.PowerSums.ε c := fun U =>
@@ -373,9 +364,9 @@ theorem bulk11_core {c : Fin d → ℝ} (hc0 : ∑ i, c i = 0) (hd : 3 ≤ d) (h
             + ((Rqc.Cubic.Ct c U z z).re * (Rqc.Cubic.Ct c U o o).re - ‖Rqc.Cubic.Ct c U z o‖ ^ 2)
               * (Rate.piv c k hk U - 1 - (Rqc.Cubic.Ct c U K K).re)) :=
       fun U => by ring
-    rw [hr1, hr1', hr2, ← integral_sub (bk_int (by fun_prop)) (bk_int hπc),
+    rw [hr1, hr1', hr2, ← integral_sub (Rqc.integrable_haarU_of_continuous _ (by fun_prop)) (Rqc.integrable_haarU_of_continuous _ hπc),
       integral_congr_ae (ae_of_all _ hpt)]
-    simp (disch := exact bk_int (by fun_prop)) only [integral_add, integral_sub]
+    simp (disch := exact Rqc.integrable_haarU_of_continuous _ (by fun_prop)) only [integral_add, integral_sub]
   change |(∫ U, ((1 + (Rqc.Cubic.Ct c U z z).re) * (1 + (Rqc.Cubic.Ct c U o o).re)
           - ‖Rqc.Cubic.Ct c U z o‖ ^ 2) * Rate.piv c k hk U ∂haarU)
         - (∫ U, Rate.piv c k hk U ∂haarU) + _| ≤ _

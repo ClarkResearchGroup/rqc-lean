@@ -15,7 +15,7 @@ degree-two twirl (`polar`, from `Rqc.twirl2_eq`), `tr C̃ = 0`, and one rational
 Main results: `E_diag`, `E_offdiag_sq`, `E_diag_sq`, `E_diag_cube`, `E_colAbove_normSq`, `E_bCb`
 (`E b†C'b = E₃(k+1)`).
 
-All declarations live in the nested namespace `Rqc.Cubic` (flat names such as `solve`, `polar`, `intg`, `d_ne`,
+All declarations live in the nested namespace `Rqc.Cubic` (flat names such as `solve`, `polar`, `d_ne`,
 `K_eq` are too generic for `Rqc`). `Dm` and `Ct` are abbreviations, so `Ct c U = cj U (Dm c)` is seen through by
 `simp`, `rfl` and `change`. The lemma `continuous_Ct_apply` carries the `fun_prop` attribute: the continuity of
 `U ↦ Ct c U i j` is what `fun_prop` uses for all integrability side goals of this file and of the downstream moment
@@ -49,9 +49,6 @@ theorem E_inv (V : UG d) (f : Matrix (Fin d) (Fin d) ℂ → ℂ) :
 @[fun_prop]
 theorem continuous_Ct_apply (i j : Fin d) : Continuous fun U : UG d => Ct c U i j :=
   (continuous_conj (Dm c)).matrix_elem i j
-
-theorem intg {f : UG d → ℂ} (hf : Continuous f) : Integrable f (haarU (d := d)) :=
-  integrable_haarU_of_continuous f hf
 
 theorem Ct_star (U : UG d) (i j : Fin d) : star (Ct c U i j) = Ct c U j i := by
   have h : (Ct c U)ᴴ = Ct c U := by
@@ -189,9 +186,9 @@ theorem polar (X Y : Matrix (Fin d) (Fin d) ℂ) (hd : 2 ≤ d) (p q : Fin d × 
         - cj U X p.1 q.1 * cj U X p.2 q.2 - cj U Y p.1 q.1 * cj U Y p.2 q.2 := fun U => by ring
   simp only [hpt]
   have i1 : Integrable (fun U : UG d => (cj U X p.1 q.1 + cj U Y p.1 q.1) *
-      (cj U X p.2 q.2 + cj U Y p.2 q.2)) haarU := intg ((hX.add hY).mul (hX'.add hY'))
-  have i2 : Integrable (fun U : UG d => cj U X p.1 q.1 * cj U X p.2 q.2) haarU := intg (hX.mul hX')
-  have i3 : Integrable (fun U : UG d => cj U Y p.1 q.1 * cj U Y p.2 q.2) haarU := intg (hY.mul hY')
+      (cj U X p.2 q.2 + cj U Y p.2 q.2)) haarU := integrable_haarU_of_continuous _ ((hX.add hY).mul (hX'.add hY'))
+  have i2 : Integrable (fun U : UG d => cj U X p.1 q.1 * cj U X p.2 q.2) haarU := integrable_haarU_of_continuous _ (hX.mul hX')
+  have i3 : Integrable (fun U : UG d => cj U Y p.1 q.1 * cj U Y p.2 q.2) haarU := integrable_haarU_of_continuous _ (hY.mul hY')
   have i12 : Integrable (fun U : UG d => (cj U X p.1 q.1 + cj U Y p.1 q.1) *
       (cj U X p.2 q.2 + cj U Y p.2 q.2) - cj U X p.1 q.1 * cj U X p.2 q.2) haarU := i1.sub i2
   rw [integral_sub i12 i3, integral_sub i1 i2, e1, e2, e3]
@@ -291,7 +288,7 @@ theorem rel_v (hc0 : ∑ i, c i = 0) {a b : Fin d} (hab : a ≠ b) :
     m3 c a a a a a a + ((d : ℂ) - 1) * m3 c a a a a b b = 0 := by
   have hs : ∑ z, m3 c a a a a z z = 0 := by
     unfold m3
-    rw [← integral_finsetSum _ (fun z _ => intg (by fun_prop))]
+    rw [← integral_finsetSum _ (fun z _ => integrable_haarU_of_continuous _ (by fun_prop))]
     have : ∀ U : UG d, ∑ z, Ct c U a a * Ct c U a a * Ct c U z z = 0 := by
       intro U; rw [← Finset.mul_sum, trace_Ct c U hc0, mul_zero]
     simp [this]
@@ -303,7 +300,7 @@ theorem rel_vii (hc0 : ∑ i, c i = 0) {a b e : Fin d} (hab : a ≠ b) (hae : a 
     2 * m3 c a a a b b a + ((d : ℂ) - 2) * m3 c e e a b b a = 0 := by
   have hs : ∑ z, m3 c z z a b b a = 0 := by
     unfold m3
-    rw [← integral_finsetSum _ (fun z _ => intg (by fun_prop))]
+    rw [← integral_finsetSum _ (fun z _ => integrable_haarU_of_continuous _ (by fun_prop))]
     have : ∀ U : UG d, ∑ z, Ct c U z z * Ct c U a b * Ct c U b a = 0 := by
       intro U; rw [← Finset.sum_mul, ← Finset.sum_mul, trace_Ct c U hc0, zero_mul, zero_mul]
     simp [this]
@@ -343,9 +340,9 @@ theorem rel_viii (hc0 : ∑ i, c i = 0) {a b e : Fin d} (hab : a ≠ b) (hae : a
       rw [Finset.mul_sum, Finset.sum_mul, ← Finset.sum_add_distrib]
       refine Finset.sum_congr rfl fun z _ => by ring
     simp only [this]
-    rw [integral_finsetSum _ (fun z _ => intg (by fun_prop))]
+    rw [integral_finsetSum _ (fun z _ => integrable_haarU_of_continuous _ (by fun_prop))]
     refine Finset.sum_congr rfl fun z _ => ?_
-    exact integral_add (intg (by fun_prop)) (intg (by fun_prop))
+    exact integral_add (integrable_haarU_of_continuous _ (by fun_prop)) (integrable_haarU_of_continuous _ (by fun_prop))
   rw [hs, sum_split2 hab (fun z => m3 c a a b z z b + m3 c a z z a b b)
       (m3 c a a a b b a + m3 c a a a a b b)
       (m3 c a a a a b b + m3 c a a a b b a) (m3 c e e a b b a + m3 c e e a b b a)
@@ -381,9 +378,9 @@ theorem rel_iv (hc0 : ∑ i, c i = 0) {a b e : Fin d} (hab : a ≠ b) (hae : a �
       rw [Finset.mul_sum, Finset.sum_mul, ← Finset.sum_add_distrib]
       refine Finset.sum_congr rfl fun z _ => by ring
     simp only [this]
-    rw [integral_finsetSum _ (fun z _ => intg (by fun_prop))]
+    rw [integral_finsetSum _ (fun z _ => integrable_haarU_of_continuous _ (by fun_prop))]
     refine Finset.sum_congr rfl fun z _ => ?_
-    exact integral_add (intg (by fun_prop)) (intg (by fun_prop))
+    exact integral_add (integrable_haarU_of_continuous _ (by fun_prop)) (integrable_haarU_of_continuous _ (by fun_prop))
   have hGb : m3 c a b b b b a = m3 c a a a b b a := by
     rw [m3_swap12 c a b b b b a, m3_swap23 c b b a b b a]; exact G_eq (Ne.symm hab) hab
   rw [hs, sum_split2 hab (fun z => m3 c a b b z z a + m3 c a z z b b a)
@@ -443,7 +440,7 @@ theorem rel_R {a b : Fin d} (hab : a ≠ b) :
         (1728/15625:ℂ) * (Ct c U b a * Ct c U b a * Ct c U b a) := fun U => by ring
   have h3 : ∀ U : UG d, Ct c U a a ^ 3 = Ct c U a a * Ct c U a a * Ct c U a a := fun U => by ring
   simp only [hpt, h3] at hE
-  simp (disch := exact intg (by fun_prop)) only [integral_add, integral_const_mul, m3_def] at hE
+  simp (disch := exact integrable_haarU_of_continuous _ (by fun_prop)) only [integral_add, integral_const_mul, m3_def] at hE
   rw [m3_phase c a (i := a) (j := a) (k := a) (l := a) (m := a) (n := b) (by simp [cnt3, hab.symm]),
     m3_phase c a (i := a) (j := a) (k := a) (l := a) (m := b) (n := a) (by simp [cnt3, hab.symm]),
     m3_phase c a (i := a) (j := a) (k := b) (l := b) (m := a) (n := b) (by simp [cnt3, hab.symm]),
@@ -546,10 +543,6 @@ section main
 
 variable {c}
 
-theorem integral_re' {f : UG d → ℂ} (hf : Continuous f) :
-    ∫ U, (f U).re ∂haarU = (∫ U, f U ∂haarU).re :=
-  integral_re (intg hf)
-
 theorem Ct_diag_real (U : UG d) (k : Fin d) : (((Ct c U k k).re : ℝ) : ℂ) = Ct c U k k := by
   have h := Ct_star c U k k
   exact Complex.conj_eq_iff_re.mp h
@@ -564,7 +557,7 @@ theorem E_diag_complex (hc0 : ∑ i, c i = 0) (k : Fin d) : ∫ U, Ct c U k k �
 
 /-- **`E C̃_kk = 0`** -/
 theorem E_diag (hc0 : ∑ i, c i = 0) (k : Fin d) : ∫ U, (Ct c U k k).re ∂haarU = 0 := by
-  rw [integral_re' (by fun_prop), E_diag_complex hc0, Complex.zero_re]
+  rw [integral_re_haarU (by fun_prop), E_diag_complex hc0, Complex.zero_re]
 
 theorem trace_Dm2 : (Dm c * Dm c).trace = ((Rqc.PowerSums.p c 2 : ℝ) : ℂ) := by
   simp only [Matrix.diagonal_mul_diagonal, Matrix.trace, Matrix.diag, Matrix.diagonal_apply_eq,
@@ -590,7 +583,7 @@ theorem E_offdiag_sq (hc0 : ∑ i, c i = 0) (hd : 2 ≤ d) {i k : Fin d} (hik : 
     rw [← Ct_star c U i k, Complex.star_def, Complex.mul_conj, Complex.normSq_eq_norm_sq,
       Complex.ofReal_re]
   simp only [hpt]
-  rw [integral_re' (by fun_prop), ← h]
+  rw [integral_re_haarU (by fun_prop), ← h]
   have hne := d2_ne hd
   have : ((d : ℂ) * (((Rqc.PowerSums.p c 2 : ℝ) : ℂ)) - ((0 : ℝ) : ℂ) ^ 2) / ((d : ℂ) * ((d : ℂ) ^ 2 - 1))
       = (((Rqc.PowerSums.p c 2 / ((d : ℝ) ^ 2 - 1)) : ℝ) : ℂ) := by
@@ -611,7 +604,7 @@ theorem E_diag_sq (hc0 : ∑ i, c i = 0) (hd : 2 ≤ d) (k : Fin d) :
     intro U
     rw [← Ct_diag_real U k, ← Complex.ofReal_mul, Complex.ofReal_re, Complex.ofReal_re, sq]
   simp only [hpt]
-  rw [integral_re' (by fun_prop), ← h]
+  rw [integral_re_haarU (by fun_prop), ← h]
   have h2 : (2 : ℝ) ≤ d := by exact_mod_cast hd
   have hne := d2_ne hd
   have hd0 : (d : ℂ) ≠ 0 := left_ne_zero_of_mul hne
@@ -639,7 +632,7 @@ theorem E_diag_cube (hc0 : ∑ i, c i = 0) (hd : 3 ≤ d) (k : Fin d) :
     rw [← Ct_diag_real U k, ← Complex.ofReal_mul, ← Complex.ofReal_mul, Complex.ofReal_re,
       Complex.ofReal_re]; ring
   simp only [hpt]
-  rw [integral_re' (by fun_prop), m3_def, H_val hc0 hd]
+  rw [integral_re_haarU (by fun_prop), m3_def, H_val hc0 hd]
   have : 2 * ((Rqc.PowerSums.p c 3 : ℝ) : ℂ) / ((d : ℂ) * (d + 1) * (d + 2))
       = (((2 * Rqc.PowerSums.p c 3 / ((d : ℝ) * (d + 1) * (d + 2))) : ℝ) : ℂ) := by push_cast; ring
   rw [this, Complex.ofReal_re]
@@ -649,9 +642,8 @@ theorem E_colAbove_normSq (hc0 : ∑ i, c i = 0) (k : ℕ) (hk : k < d) :
     ∫ U, ∑ i : Fin k, ‖Rqc.colAbove k hk (Ct c U) i‖ ^ 2 ∂haarU
       = k * Rqc.PowerSums.p c 2 / ((d : ℝ) ^ 2 - 1) := by
   simp only [Rqc.colAbove]
-  rw [integral_finsetSum _ (fun i _ => (by fun_prop : Continuous fun U : UG d =>
-    ‖Ct c U (Fin.castLE hk.le i) ⟨k, hk⟩‖ ^ 2).integrable_of_hasCompactSupport
-      (HasCompactSupport.of_compactSpace _))]
+  rw [integral_finsetSum _ (fun i _ => integrable_haarU_of_continuous _
+    (by fun_prop : Continuous fun U : UG d => ‖Ct c U (Fin.castLE hk.le i) ⟨k, hk⟩‖ ^ 2))]
   have : ∀ i : Fin k, ∫ U, ‖Ct c U (Fin.castLE hk.le i) ⟨k, hk⟩‖ ^ 2 ∂haarU
       = Rqc.PowerSums.p c 2 / ((d : ℝ) ^ 2 - 1) := by
     intro i
@@ -677,7 +669,7 @@ theorem E_bCb (hc0 : ∑ i, c i = 0) (hd : 3 ≤ d) (k : ℕ) (hk : k < d) :
         (Rqc.topLeft k hk.le (Ct c U) *ᵥ Rqc.colAbove k hk (Ct c U))).re ∂haarU
       = k * (d * k - 2) * Rqc.PowerSums.p c 3 / (((d : ℝ) - 2) * (d - 1) * (d + 1) * (d + 2)) := by
   simp only [bCb_eq]
-  rw [integral_re' (by fun_prop), integral_finsetSum _ (fun i _ => intg (by fun_prop))]
+  rw [integral_re_haarU (by fun_prop), integral_finsetSum _ (fun i _ => integrable_haarU_of_continuous _ (by fun_prop))]
   set K : Fin d := ⟨k, hk⟩
   set ι := Fin.castLE hk.le
   have hιK : ∀ i, ι i ≠ K := by
@@ -687,7 +679,7 @@ theorem E_bCb (hc0 : ∑ i, c i = 0) (hd : 3 ≤ d) (k : ℕ) (hk : k < d) :
   have hrow : ∀ i : Fin k, ∫ U, ∑ j : Fin k, Ct c U K (ι i) * Ct c U (ι i) (ι j) * Ct c U (ι j) K
       ∂haarU = G + ((k : ℂ) - 1) * F := by
     intro i
-    rw [integral_finsetSum _ (fun j _ => intg (by fun_prop))]
+    rw [integral_finsetSum _ (fun j _ => integrable_haarU_of_continuous _ (by fun_prop))]
     refine sum_split1 i _ G F ?_ ?_
     · show m3 c K (ι i) (ι i) (ι i) (ι i) K = G
       rw [m3_swap12, m3_swap23]; exact G_val hc0 hd (hιK i)

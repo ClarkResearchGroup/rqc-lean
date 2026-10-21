@@ -10,6 +10,7 @@ import RqcLean.Probability.Path
 import ExactEntropy.HaarStep
 import RqcLean.Spectral.PowerSums
 import RqcLean.Haar.Twirl3
+import RqcLean.Haar.Twirl2Real
 
 /-!
 # Rate note §7: one step of `Z` (`lem:Zstep`)
@@ -101,8 +102,7 @@ omit B in
 theorem integral_cons (t : ℕ) (f : (Fin (t + 1) → UG d) → ℝ) (hf : Continuous f) :
     ∫ U, f U ∂Walk.P (t + 1) = ∫ V, ∫ u, f (Fin.cons u V) ∂haarU ∂Walk.P t := by
   unfold Walk.P
-  exact integral_pi_cons haarU t
-    (hf.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _))
+  exact integral_pi_cons haarU t (integrable_of_continuous _ hf)
 
 /-! ## One-step moments of `ξ` for a frozen matrix -/
 
@@ -177,7 +177,7 @@ theorem p_stepC_conjTranspose (j : ℕ) :
       exact sub_eq_zero.mp h
   exact (congrArg Complex.re (main j)).symm
 
-/-- `E_u ξ(u, M) = 0` (`Rqc.integral_trace_conj`, `tr(BB†) = tr(B†B) = d`) -/
+/-- `E_u ξ(u, M) = 0` (`Rqc.integral_re_trace_conj`, `tr(BB†) = tr(B†B) = d`) -/
 theorem xi_mean (hd : 0 < d) (htr : (Setting.stepMat B).trace.re = d)
     (M : Matrix (Fin d) (Fin d) ℂ) :
     ∫ u, xi B u M ∂haarU = 0 := by
@@ -189,19 +189,10 @@ theorem xi_mean (hd : 0 < d) (htr : (Setting.stepMat B).trace.re = d)
     rw [Matrix.trace_sub, Matrix.trace_one, h1, h2]
     simp
   simp only [xi, div_eq_mul_inv]
-  rw [integral_mul_const]
-  set F : UG d → ℂ := fun u => ((B * Bᴴ - 1) *
-      (star (u : Matrix (Fin d) (Fin d) ℂ) * M * (u : Matrix (Fin d) (Fin d) ℂ))).trace with hF
-  have hcont : Continuous F :=
-    (continuous_const.matrix_mul (Rqc.continuous_V M)).matrix_trace
-  have hint : Integrable F haarU := Rqc.integrable_haarU_of_continuous _ hcont
-  have hre : ∫ u, (F u).re ∂haarU = (∫ u, F u ∂haarU).re := integral_re hint
-  have hFeq : ∫ u, F u ∂haarU = (B * Bᴴ - 1).trace * M.trace / d :=
-    Rqc.integral_trace_conj (B * Bᴴ - 1) M hd
-  rw [hre, hFeq, htrace0]
+  rw [integral_mul_const, Rqc.integral_re_trace_conj (B * Bᴴ - 1) M hd, htrace0]
   simp
 
-/-- `Z² E_u ξ² = (κ/d²) μ₂` with `Z = tr M/d`, `μ₂ = tr M²/d − Z²` (`Rqc.integral_trace_conj_sq`
+/-- `Z² E_u ξ² = (κ/d²) μ₂` with `Z = tr M/d`, `μ₂ = tr M²/d − Z²` (`Rqc.integral_re_trace_conj_sq`
 with `A = BB† − 1`: `tr A = 0`, `tr A² = p₂`) -/
 theorem xi_sq (hd : 2 ≤ d) (htr : (Setting.stepMat B).trace.re = d)
     {M : Matrix (Fin d) (Fin d) ℂ} (hM : M.IsHermitian) (hM0 : 0 < M.trace.re) :
@@ -225,58 +216,20 @@ theorem xi_sq (hd : 2 ≤ d) (htr : (Setting.stepMat B).trace.re = d)
     have hHB : (B * Bᴴ : Matrix (Fin d) (Fin d) ℂ).IsHermitian := by
       rw [← hA']; exact Setting.stepMat_isHermitian Bᴴ
     exact hHB.sub Matrix.isHermitian_one
-  have hAAtrace : ((B * Bᴴ - 1) * (B * Bᴴ - 1) : Matrix (Fin d) (Fin d) ℂ).trace
-      = (Rqc.PowerSums.p (Setting.stepC B) 2 : ℂ) := by
-    rw [← pow_two, Rqc.trace_eq_ofReal (hAHerm.pow 2), ← hAsq]
-  have hMMtrace : (M * M).trace = ((M * M).trace.re : ℂ) := Rqc.trace_mul_eq_ofReal hM hM
-  have hMtrace : M.trace = (M.trace.re : ℂ) := Rqc.trace_eq_ofReal hM
-  have hconjHerm : ∀ u : UG d,
-      (star (u : Matrix (Fin d) (Fin d) ℂ) * M * (u : Matrix (Fin d) (Fin d) ℂ)).IsHermitian := by
-    intro u
-    show (star (u : Matrix (Fin d) (Fin d) ℂ) * M * (u : Matrix (Fin d) (Fin d) ℂ))ᴴ
-        = star (u : Matrix (Fin d) (Fin d) ℂ) * M * (u : Matrix (Fin d) (Fin d) ℂ)
-    have hM' : Mᴴ = M := hM
-    simp only [Matrix.star_eq_conjTranspose, Matrix.conjTranspose_mul,
-      Matrix.conjTranspose_conjTranspose, hM', Matrix.mul_assoc]
-  set A : Matrix (Fin d) (Fin d) ℂ := B * Bᴴ - 1 with hAdef
-  set F : UG d → ℂ := fun u =>
-      (A * (star (u : Matrix (Fin d) (Fin d) ℂ) * M * (u : Matrix (Fin d) (Fin d) ℂ))).trace with hF
-  have hFreal : ∀ u, F u = ((F u).re : ℂ) := fun u =>
-    Rqc.trace_mul_eq_ofReal hAHerm (hconjHerm u)
-  have hxival : ∀ u, xi B u M = (F u).re / M.trace.re := fun _ => rfl
-  have hFcont : Continuous F :=
-    (continuous_const.matrix_mul (Rqc.continuous_V M)).matrix_trace
-  have hFintsq : Integrable (fun u => F u ^ 2) haarU :=
-    Rqc.integrable_haarU_of_continuous _ (hFcont.pow 2)
-  have hFsqeq : ∫ u, F u ^ 2 ∂haarU
-      = ((d * A.trace ^ 2 - (A * A).trace) / (d * (d ^ 2 - 1))) * M.trace ^ 2
-        + ((d * (A * A).trace - A.trace ^ 2) / (d * (d ^ 2 - 1))) * (M * M).trace :=
-    Rqc.integral_trace_conj_sq A M hd
-  have hreeq : ∀ u, (F u ^ 2).re = (F u).re ^ 2 := by
-    intro u
-    conv_lhs => rw [hFreal u]
-    norm_cast
-  have hreint : ∫ u, (F u ^ 2).re ∂haarU = (∫ u, F u ^ 2 ∂haarU).re := integral_re hFintsq
-  have hcomplex : ((d : ℂ) * A.trace ^ 2 - (A * A).trace) / (d * (d ^ 2 - 1)) * ((M.trace.re : ℂ)) ^ 2
-        + ((d : ℂ) * (A * A).trace - A.trace ^ 2) / (d * (d ^ 2 - 1)) * ((M * M).trace.re : ℂ)
-      = (((Rqc.PowerSums.p (Setting.stepC B) 2) / (d * (d ^ 2 - 1))
-          * (d * (M * M).trace.re - M.trace.re ^ 2) : ℝ) : ℂ) := by
-    rw [hAtr0, hAAtrace]
-    push_cast
-    ring
-  have hfin : ∫ u, (F u).re ^ 2 ∂haarU
-      = (Rqc.PowerSums.p (Setting.stepC B) 2) / (d * (d ^ 2 - 1)) * (d * (M * M).trace.re - M.trace.re ^ 2) := by
-    have step1 : ∫ u, (F u).re ^ 2 ∂haarU = ∫ u, (F u ^ 2).re ∂haarU :=
-      integral_congr_ae (Filter.Eventually.of_forall fun u => (hreeq u).symm)
-    rw [step1, hreint, hFsqeq]
-    conv_lhs => rw [hMtrace, hMMtrace]
-    rw [hcomplex]
-    exact Complex.ofReal_re _
+  have hAAre : ((B * Bᴴ - 1) * (B * Bᴴ - 1) : Matrix (Fin d) (Fin d) ℂ).trace.re
+      = Rqc.PowerSums.p (Setting.stepC B) 2 := by
+    rw [← pow_two, hAsq]
+  have hxival : ∀ u : UG d, xi B u M
+      = ((B * Bᴴ - 1) * (star (u : Matrix (Fin d) (Fin d) ℂ) * M * (u : Matrix (Fin d) (Fin d) ℂ))).trace.re
+        / M.trace.re := fun _ => rfl
   have hM0' : M.trace.re ≠ 0 := hM0.ne'
-  have hxisqint : ∫ u, xi B u M ^ 2 ∂haarU = (∫ u, (F u).re ^ 2 ∂haarU) * (M.trace.re)⁻¹ ^ 2 := by
+  have hxisqint : ∫ u, xi B u M ^ 2 ∂haarU
+      = (∫ u : UG d, ((((B * Bᴴ - 1) * (star (u : Matrix (Fin d) (Fin d) ℂ) * M
+          * (u : Matrix (Fin d) (Fin d) ℂ))).trace.re) ^ 2) ∂haarU) * (M.trace.re)⁻¹ ^ 2 := by
     simp_rw [hxival, div_pow, div_eq_mul_inv]
     rw [integral_mul_const, inv_pow]
-  rw [hxisqint, hfin]
+  rw [hxisqint, Rqc.integral_re_trace_conj_sq (B * Bᴴ - 1) M hAHerm hM hd, hAtr0, Complex.zero_re,
+    hAAre]
   unfold Rqc.PowerSums.κ
   have hd0 : (d : ℝ) ≠ 0 := by
     have : (0:ℕ) < d := by omega
@@ -285,6 +238,7 @@ theorem xi_sq (hd : 2 ≤ d) (htr : (Setting.stepMat B).trace.re = d)
     have h2d : (2:ℝ) ≤ (d:ℝ) := by exact_mod_cast hd
     nlinarith
   field_simp
+  ring
 
 set_option maxHeartbeats 1000000 in
 /-- `Z⁴ E_u ξ⁴ ≤ c_b h₄ μ₂²/d²` (Lemma diag4 with `P₂ = Σ(λ_i − λ̄)² = d μ₂`) -/

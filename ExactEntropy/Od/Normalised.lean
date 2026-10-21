@@ -543,6 +543,14 @@ theorem P1_frame {f : Mat → ℝ} (hf : Rqc.IsSpectral f) {B C : Mat}
   unfold Variance.P1
   exact integral_congr_ae (Filter.Eventually.of_forall fun u => spectral_step_frame hf hBB F u)
 
+/-- `|re tr(P X)| ≤ c re tr P` for `P ⪰ 0`, `−c ⪯ X ⪯ c` (`Rqc.abs_re_trace_mul_le_of_bounds` with the factors
+swapped) -/
+theorem abs_re_trace_le {P X : Mat} (hP : P.PosSemidef) {c : ℝ}
+    (hlo : (X + c • (1 : Mat)).PosSemidef) (hhi : (c • (1 : Mat) - X).PosSemidef) :
+    |(P * X).trace.re| ≤ c * P.trace.re := by
+  rw [Matrix.trace_mul_comm]
+  exact Rqc.abs_re_trace_mul_le_of_bounds hlo hhi hP
+
 end Od
 
 #print axioms Od.m2n_eq_mt

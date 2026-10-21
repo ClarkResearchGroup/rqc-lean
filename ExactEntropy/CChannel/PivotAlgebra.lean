@@ -237,8 +237,7 @@ theorem pivA_continuous_schurPivot (hε : ∀ i, |c i| ≤ ε) (hε1 : ε < 1) (
 theorem pivA_integrable_schurPivot (hε : ∀ i, |c i| ≤ ε) (hε1 : ε < 1) (k : ℕ) (hk : k < d) :
     Integrable (fun U : Rqc.UG d =>
       schurPivot k hk (Rqc.cj U (diagonal fun i => ((1 + c i : ℝ) : ℂ)))) Rqc.haarU :=
-  (pivA_continuous_schurPivot c hε hε1 k hk).integrable_of_hasCompactSupport
-    (HasCompactSupport.of_compactSpace _)
+  Rqc.integrable_haarU_of_continuous _ (pivA_continuous_schurPivot c hε hε1 k hk)
 
 end integrability
 

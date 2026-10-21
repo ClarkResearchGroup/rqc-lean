@@ -171,7 +171,7 @@ theorem hasDerivAt_gSm_path {g : UG d → ℝ} (hg : Continuous g) (n : ℕ) (U 
   have hmeas : ∀ᶠ θ in 𝓝 (0 : ℝ),
       AEStronglyMeasurable (fun V => kF g n U K θ V) (haarU (d := d)) :=
     Eventually.of_forall fun θ => (hc θ).aestronglyMeasurable
-  have hint : Integrable (fun V => kF g n U K 0 V) (haarU (d := d)) := int_of_cont (hc 0)
+  have hint : Integrable (fun V => kF g n U K 0 V) (haarU (d := d)) := integrable_haarU_of_continuous _ (hc 0)
   have hmeas' : AEStronglyMeasurable (fun V => kF' g n U K 0 V) (haarU (d := d)) :=
     hc'.aestronglyMeasurable
   have hbd : ∀ᵐ V ∂(haarU (d := d)), ∀ θ ∈ Metric.closedBall (0 : ℝ) 1,
@@ -230,7 +230,7 @@ theorem integrable_cSm_entry {g : UG d → ℝ} (hg : Continuous g) (n : ℕ) (U
     exact h
   have hc : Continuous fun V : UG d => (cSm g n U V : ℂ) * mF U V i j :=
     (Complex.continuous_ofReal.comp h1).mul h2
-  exact hc.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
+  exact integrable_haarU_of_continuous _ hc
 
 theorem ΨSm_apply (g : UG d → ℝ) (n : ℕ) (U : UG d) (i j : Fin d) :
     ΨSm g n U i j = ∫ V, (cSm g n U V : ℂ) * mF U V i j ∂haarU := rfl
@@ -408,12 +408,12 @@ theorem gSm_path_le {g Γ : UG d → ℝ} (hg : Continuous g) (hΓ : Continuous 
   have e : gSm g n (pathUG U hK s) - gSm g n U =
       ∫ W, (κn n W * g (W * pathUG U hK s) - κn n W * g (W * U)) ∂haarU := by
     unfold gSm
-    rw [integral_sub (int_of_cont (hcg s)) (int_of_cont hcg0)]
+    rw [integral_sub (integrable_haarU_of_continuous _ (hcg s)) (integrable_haarU_of_continuous _ hcg0)]
   have hΓc : Continuous fun W : UG d => κn n W * Γ (W * U) :=
     (continuous_κn n).mul (hΓ.comp (continuous_id.mul continuous_const))
   set B : UG d → ℝ := fun W => (s * k) * (κn n W * Γ (W * U)) + (s * k * ε) * κn n W with hB
   have hBi : Integrable B haarU :=
-    ((int_of_cont hΓc).const_mul _).add ((int_of_cont (continuous_κn n)).const_mul _)
+    ((integrable_haarU_of_continuous _ hΓc).const_mul _).add ((integrable_haarU_of_continuous _ (continuous_κn n)).const_mul _)
   have hb := norm_integral_le_of_norm_le (μ := haarU) hBi
     (f := fun W => κn n W * g (W * pathUG U hK s) - κn n W * g (W * U))
     (Eventually.of_forall fun W => by
@@ -425,7 +425,7 @@ theorem gSm_path_le {g Γ : UG d → ℝ} (hg : Continuous g) (hΓ : Continuous 
   rw [e]
   refine hb.trans (le_of_eq ?_)
   simp only [hB]
-  rw [integral_add ((int_of_cont hΓc).const_mul _) ((int_of_cont (continuous_κn n)).const_mul _),
+  rw [integral_add ((integrable_haarU_of_continuous _ hΓc).const_mul _) ((integrable_haarU_of_continuous _ (continuous_κn n)).const_mul _),
     integral_const_mul, integral_const_mul, integral_κn]
   unfold ΓSm
   ring
@@ -517,7 +517,7 @@ theorem var_le_of_upperGrad (hd : 2 ≤ d) {g Γ : UG d → ℝ} (hg : Continuou
     have hcΦ : Continuous fun U => (ΦSm g n U * ΦSm g n U).trace.re :=
       Complex.continuous_re.comp (((continuous_ΦSm hg n).mul (continuous_ΦSm hg n)).matrix_trace)
     have h2 : ∫ U, (ΦSm g n U * ΦSm g n U).trace.re ∂haarU ≤ ∫ U, ΓSm Γ n U ^ 2 ∂haarU :=
-      integral_mono (int_of_cont hcΦ) (int_of_cont ((continuous_ΓSm hΓ n).pow 2))
+      integral_mono (integrable_haarU_of_continuous _ hcΦ) (integrable_haarU_of_continuous _ ((continuous_ΓSm hΓ n).pow 2))
         fun U => trace_ΦSm_sq_le hg hΓ hug n U
     have h3 := int_ΓSm_sq_le hΓ n
     calc varU (gSm g n) ≤ _ := h1

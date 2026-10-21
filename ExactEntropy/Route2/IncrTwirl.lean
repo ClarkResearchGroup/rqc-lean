@@ -1,4 +1,5 @@
-import RqcLean.Haar.Twirl2
+import RqcLean.Haar.Twirl2Real
+import RqcLean.Probability.Minkowski
 
 open MeasureTheory Matrix Rqc
 
@@ -10,59 +11,6 @@ variable {d : ℕ}
 
 local notation "Mat" => Matrix (Fin d) (Fin d) ℂ
 
-/-! ## Minkowski in `L²(U)` for a finite family -/
-
-theorem mink {ι : Type*} (s : Finset ι) (y : ι → UG d → ℝ) (τ : ι → ℝ)
-    (hτ : ∀ i ∈ s, 0 ≤ τ i)
-    (hint : ∀ i ∈ s, Integrable (fun U => y i U ^ 2) (haarU (d := d)))
-    (hE : ∀ i ∈ s, ∫ U, y i U ^ 2 ∂haarU ≤ τ i ^ 2)
-    (F : UG d → ℝ) (hF0 : ∀ U, 0 ≤ F U) (hF : ∀ U, F U ≤ (∑ i ∈ s, y i U) ^ 2) :
-    ∫ U, F U ∂haarU ≤ (∑ i ∈ s, τ i) ^ 2 := by
-  rcases s.eq_empty_or_nonempty with rfl | hs
-  · have : ∀ U, F U ≤ 0 := fun U => by simpa using hF U
-    simpa using integral_nonpos (μ := haarU (d := d)) (f := F) this
-  set S := ∑ i ∈ s, τ i with hS
-  have hS0 : 0 ≤ S := Finset.sum_nonneg hτ
-  set n : ℝ := (s.card : ℝ) with hn
-  have hn0 : 0 ≤ n := Nat.cast_nonneg _
-  have key : ∀ η : ℝ, 0 < η → ∫ U, F U ∂haarU ≤ (S + n * η) * S := by
-    intro η hη
-    have hw : ∀ i ∈ s, 0 < τ i + η := fun i hi => by linarith [hτ i hi]
-    set W := ∑ i ∈ s, (τ i + η) with hW
-    have hW0 : 0 < W := Finset.sum_pos hw hs
-    have hWe : W = S + n * η := by
-      simp [hW, hS, hn, Finset.sum_add_distrib, Finset.sum_const, nsmul_eq_mul]
-    have hpt : ∀ U, F U ≤ W * ∑ i ∈ s, y i U ^ 2 / (τ i + η) := by
-      intro U
-      have h := Finset.sq_sum_div_le_sum_sq_div s (fun i => y i U) hw
-      rw [div_le_iff₀ hW0] at h
-      calc F U ≤ _ := hF U
-        _ ≤ _ := by rw [mul_comm]; exact h
-    have hI : Integrable (fun U => W * ∑ i ∈ s, y i U ^ 2 / (τ i + η)) (haarU (d := d)) := by
-      refine Integrable.const_mul (integrable_finsetSum _ fun i hi => ?_) _
-      exact (hint i hi).div_const _
-    calc ∫ U, F U ∂haarU ≤ ∫ U, W * ∑ i ∈ s, y i U ^ 2 / (τ i + η) ∂haarU :=
-          integral_mono_of_nonneg (Filter.Eventually.of_forall hF0) hI (Filter.Eventually.of_forall hpt)
-      _ = W * ∑ i ∈ s, (∫ U, y i U ^ 2 ∂haarU) / (τ i + η) := by
-          rw [integral_const_mul, integral_finsetSum _ fun i hi => (hint i hi).div_const _]
-          simp_rw [integral_div]
-      _ ≤ W * S := by
-          refine mul_le_mul_of_nonneg_left ?_ hW0.le
-          refine Finset.sum_le_sum fun i hi => ?_
-          rw [div_le_iff₀ (hw i hi)]
-          have := hE i hi
-          nlinarith [hτ i hi]
-      _ = (S + n * η) * S := by rw [hWe]
-  refine le_of_forall_pos_le_add fun ε hε => ?_
-  have hpos : 0 < n * S + 1 := by positivity
-  have := key (ε / (n * S + 1)) (by positivity)
-  refine this.trans ?_
-  have e : (S + n * (ε / (n * S + 1))) * S = S ^ 2 + ε * ((n * S) / (n * S + 1)) := by
-    field_simp
-  rw [e]
-  have : (n * S) / (n * S + 1) ≤ 1 := by rw [div_le_one hpos]; linarith
-  nlinarith
-
 /-! ## The averaged increment bound -/
 
 /-- `Λ₀(Γ) = 1 + (2√Ḡ + 1)√q + δ√(d q)` with `q = tr Γ² = m̃₂/d` (so `d q = m̃₂`). -/
@@ -72,8 +20,30 @@ def Lam0 (d : ℕ) (Gb q δ : ℝ) : ℝ := 1 + (2 * Real.sqrt Gb + 1) * Real.sq
 `(1-ε)⁻² [√tr(ΓC′ΓC′) + √q|tr(C′Y₀)| + δ√q√tr(ΓC′²) + √q|a| + |a|√G]`, `a = tr(ΓC′)`,
 `C′ = U C U†`, before squaring. -/
 def ptBound (Γ Y₀ C : Mat) (q G δ ε : ℝ) (U : UG d) : ℝ :=
-  ((1 - ε)⁻¹ ^ 2) * (Real.sqrt (t1 Γ C U) + Real.sqrt q * |t2 Y₀ C U|
-    + δ * Real.sqrt q * Real.sqrt (t3 Γ C U) + Real.sqrt q * |t2 Γ C U| + |t2 Γ C U| * Real.sqrt G)
+  ((1 - ε)⁻¹ ^ 2) * (Real.sqrt (reTrCpCp Γ Γ C U) + Real.sqrt q * |reTrCp Y₀ C U|
+    + δ * Real.sqrt q * Real.sqrt (reTrCpSq Γ C U) + Real.sqrt q * |reTrCp Γ C U|
+    + |reTrCp Γ C U| * Real.sqrt G)
+
+/-- The four Haar integrals of the entropy increment: `E t₁`, `E t₂(Y₀)²`, `E a²`, `E t₃` (`tr Γ = 1`,
+`tr Y₀ = tr C = 0`; `q = tr Γ²`, `G = tr Y₀²`, `p₂ = tr C²`). -/
+theorem incr_integrals (hd : 2 ≤ d) (Γ Y₀ C : Mat) (hΓh : Γ.IsHermitian) (hY : Y₀.IsHermitian)
+    (hC : C.IsHermitian) (hΓ1 : Γ.trace = 1) (hY0 : Y₀.trace = 0) (hC0 : C.trace = 0)
+    (q G p₂ : ℝ) (hq : (Γ * Γ).trace = q) (hG : (Y₀ * Y₀).trace = G) (hp : (C * C).trace = p₂) :
+    ∫ U, reTrCpCp Γ Γ C U ∂haarU = p₂ / ((d : ℝ) ^ 2 - 1) * (1 - q / d)
+    ∧ ∫ U, reTrCp Y₀ C U ^ 2 ∂haarU = G * p₂ / ((d : ℝ) ^ 2 - 1)
+    ∧ ∫ U, reTrCp Γ C U ^ 2 ∂haarU = (q - 1 / d) * p₂ / ((d : ℝ) ^ 2 - 1)
+    ∧ ∫ U, reTrCpSq Γ C U ∂haarU = p₂ / d := by
+  have hΓre : Γ.trace.re = 1 := by rw [hΓ1]; simp
+  have hqre : (Γ * Γ).trace.re = q := by rw [hq, Complex.ofReal_re]
+  have hGre : (Y₀ * Y₀).trace.re = G := by rw [hG, Complex.ofReal_re]
+  have hpre : (C * C).trace.re = p₂ := by rw [hp, Complex.ofReal_re]
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · rw [int_reTrCpCp_sq Γ C hd hΓh hC hC0, hΓre, hqre, hpre]; ring
+  · rw [int_reTrCp_sq Y₀ C hd hY hC hC0, hY0, Complex.zero_re, hpre, hGre]; ring
+  · rw [int_reTrCp_sq Γ C hd hΓh hC hC0, hΓre, hqre, hpre]; ring
+  · rw [int_reTrCpSq Γ C (by omega), hΓ1, hp]
+    have : (1 * (p₂ : ℂ) / d) = ((p₂ / d : ℝ) : ℂ) := by push_cast; ring
+    rw [this, Complex.ofReal_re]
 
 /-- **Haar-averaged increment bound.** If `N_ρ(D(U C U†)) ≤ (pointwise bound)²` for every unitary
 `U` (hypothesis `hD`; `Nv U` stands for `N_ρ(D(U C U†))`), then
@@ -109,24 +79,21 @@ theorem EU_D_sq_le (hd : 2 ≤ d) (M Y₀ C : Mat)
   set κ : ℝ := (1 - ε)⁻¹ ^ 2 with hκ
   have hκ0 : 0 < κ := by positivity
   -- integrals
-  have I1 := int_t1 Γ C hd hΓ1 hC0 q p₂ hq hp
-  have I2 := int_t2_sq Y₀ C hd hY hC hY0 hC0 G p₂ hG hp
-  have I3 := int_a_sq Γ C hd hΓh hC hΓ1 hC0 q p₂ hq hp
-  have I4 := int_t3 Γ C hd hΓ1 p₂ hp
+  obtain ⟨I1, I2, I3, I4⟩ := incr_integrals hd Γ Y₀ C hΓh hY hC hΓ1 hY0 hC0 q G p₂ hq hG hp
   -- the family
-  let y : Fin 5 → UG d → ℝ := ![fun U => Real.sqrt (t1 Γ C U),
-    fun U => Real.sqrt q * |t2 Y₀ C U|,
-    fun U => δ * Real.sqrt q * Real.sqrt (t3 Γ C U),
-    fun U => Real.sqrt q * |t2 Γ C U|,
-    fun U => |t2 Γ C U| * Real.sqrt G]
+  let y : Fin 5 → UG d → ℝ := ![fun U => Real.sqrt (reTrCpCp Γ Γ C U),
+    fun U => Real.sqrt q * |reTrCp Y₀ C U|,
+    fun U => δ * Real.sqrt q * Real.sqrt (reTrCpSq Γ C U),
+    fun U => Real.sqrt q * |reTrCp Γ C U|,
+    fun U => |reTrCp Γ C U| * Real.sqrt G]
   let τ : Fin 5 → ℝ := ![s, s * Real.sqrt q * Real.sqrt Gb, s * δ * Real.sqrt (d * q),
     s * q, s * Real.sqrt Gb * Real.sqrt q]
   have hcont : ∀ i, Continuous (y i) := by
     intro i
-    have c1 := continuous_t1 (d := d) Γ C
-    have c2 := continuous_t2 (d := d) Y₀ C
-    have c2' := continuous_t2 (d := d) Γ C
-    have c3 := continuous_t3 (d := d) Γ C
+    have c1 := continuous_reTrCpCp (d := d) Γ Γ C
+    have c2 := continuous_reTrCp (d := d) Y₀ C
+    have c2' := continuous_reTrCp (d := d) Γ C
+    have c3 := continuous_reTrCpSq (d := d) Γ C
     fin_cases i
     · exact Real.continuous_sqrt.comp c1
     · exact continuous_const.mul (continuous_abs.comp c2)
@@ -138,8 +105,10 @@ theorem EU_D_sq_le (hd : 2 ≤ d) (M Y₀ C : Mat)
     fin_cases i <;> simp [τ] <;> positivity
   have hint : ∀ i ∈ (Finset.univ : Finset (Fin 5)), Integrable (fun U => y i U ^ 2) (haarU (d := d)) :=
     fun i _ => integrable_haarU_of_continuous _ ((hcont i).pow 2)
-  have hsq1 : ∀ U, (Real.sqrt (t1 Γ C U)) ^ 2 = t1 Γ C U := fun U => Real.sq_sqrt (t1_nonneg M C hC U)
-  have hsq3 : ∀ U, (Real.sqrt (t3 Γ C U)) ^ 2 = t3 Γ C U := fun U => Real.sq_sqrt (t3_nonneg M C hC U)
+  have hsq1 : ∀ U, (Real.sqrt (reTrCpCp Γ Γ C U)) ^ 2 = reTrCpCp Γ Γ C U :=
+    fun U => Real.sq_sqrt (reTrCpCp_nonneg M C hC U)
+  have hsq3 : ∀ U, (Real.sqrt (reTrCpSq Γ C U)) ^ 2 = reTrCpSq Γ C U :=
+    fun U => Real.sq_sqrt (reTrCpSq_nonneg M C hC U)
   have hsqq : Real.sqrt q ^ 2 = q := Real.sq_sqrt hq0
   have hsqG : Real.sqrt G ^ 2 = G := Real.sq_sqrt hG0
   have hsqGb : Real.sqrt Gb ^ 2 = Gb := Real.sq_sqrt hGb0
@@ -147,19 +116,19 @@ theorem EU_D_sq_le (hd : 2 ≤ d) (M Y₀ C : Mat)
   have hE : ∀ i ∈ (Finset.univ : Finset (Fin 5)), ∫ U, y i U ^ 2 ∂haarU ≤ τ i ^ 2 := by
     intro i _
     fin_cases i
-    · show ∫ U, (Real.sqrt (t1 Γ C U)) ^ 2 ∂haarU ≤ s ^ 2
+    · show ∫ U, (Real.sqrt (reTrCpCp Γ Γ C U)) ^ 2 ∂haarU ≤ s ^ 2
       simp_rw [hsq1]
       rw [I1, hs2]
       have : 0 ≤ q / d := by positivity
       nlinarith
-    · show ∫ U, (Real.sqrt q * |t2 Y₀ C U|) ^ 2 ∂haarU ≤ (s * Real.sqrt q * Real.sqrt Gb) ^ 2
+    · show ∫ U, (Real.sqrt q * |reTrCp Y₀ C U|) ^ 2 ∂haarU ≤ (s * Real.sqrt q * Real.sqrt Gb) ^ 2
       simp_rw [mul_pow, hsqq, sq_abs]
       rw [integral_const_mul, I2]
       simp only [hs2, hsqGb]
       have : G * p₂ / ((d : ℝ) ^ 2 - 1) = G * P := by rw [hP]; ring
       rw [this]
       nlinarith [mul_nonneg hq0 hP0.le]
-    · show ∫ U, (δ * Real.sqrt q * Real.sqrt (t3 Γ C U)) ^ 2 ∂haarU ≤ (s * δ * Real.sqrt (d * q)) ^ 2
+    · show ∫ U, (δ * Real.sqrt q * Real.sqrt (reTrCpSq Γ C U)) ^ 2 ∂haarU ≤ (s * δ * Real.sqrt (d * q)) ^ 2
       simp_rw [mul_pow, hsq3, hsqq]
       rw [integral_const_mul, I4]
       simp only [hs2, hdq]
@@ -169,7 +138,7 @@ theorem EU_D_sq_le (hd : 2 ≤ d) (M Y₀ C : Mat)
       have h2 : 0 ≤ δ ^ 2 * q := by positivity
       calc δ ^ 2 * q * (p₂ / d) ≤ δ ^ 2 * q * (P * d) := mul_le_mul_of_nonneg_left this h2
         _ = _ := by ring
-    · show ∫ U, (Real.sqrt q * |t2 Γ C U|) ^ 2 ∂haarU ≤ (s * q) ^ 2
+    · show ∫ U, (Real.sqrt q * |reTrCp Γ C U|) ^ 2 ∂haarU ≤ (s * q) ^ 2
       simp_rw [mul_pow, hsqq, sq_abs]
       rw [integral_const_mul, I3]
       simp only [hs2]
@@ -177,7 +146,7 @@ theorem EU_D_sq_le (hd : 2 ≤ d) (M Y₀ C : Mat)
       rw [this]
       have : 0 ≤ 1 / (d : ℝ) := by positivity
       nlinarith [mul_nonneg hq0 hP0.le, mul_nonneg (mul_nonneg hq0 hP0.le) this]
-    · show ∫ U, (|t2 Γ C U| * Real.sqrt G) ^ 2 ∂haarU ≤ (s * Real.sqrt Gb * Real.sqrt q) ^ 2
+    · show ∫ U, (|reTrCp Γ C U| * Real.sqrt G) ^ 2 ∂haarU ≤ (s * Real.sqrt Gb * Real.sqrt q) ^ 2
       simp_rw [mul_pow, hsqG, sq_abs]
       rw [integral_mul_const, I3]
       simp only [hs2, hsqGb, hsqq]
@@ -187,13 +156,14 @@ theorem EU_D_sq_le (hd : 2 ≤ d) (M Y₀ C : Mat)
       have h1 : G * q ≤ Gb * q := mul_le_mul_of_nonneg_right hGb hq0
       nlinarith [mul_nonneg hG0 this, mul_nonneg (mul_nonneg hG0 this) hP0.le, mul_le_mul_of_nonneg_left h1 hP0.le,
         mul_nonneg hG0 hP0.le]
-  have hF := mink (d := d) Finset.univ y τ hτ0 hint hE (fun U => Nv U / κ ^ 2)
+  have hF := Rqc.integral_le_sq_sum_of_integral_sq_le (haarU (d := d)) Finset.univ y τ hτ0 hint hE (fun U => Nv U / κ ^ 2)
     (fun U => div_nonneg (hN0 U) (by positivity))
     (fun U => by
       have h := hD U
       rw [div_le_iff₀ (by positivity)]
-      have hsum : (∑ i : Fin 5, y i U) = Real.sqrt (t1 Γ C U) + Real.sqrt q * |t2 Y₀ C U|
-          + δ * Real.sqrt q * Real.sqrt (t3 Γ C U) + Real.sqrt q * |t2 Γ C U| + |t2 Γ C U| * Real.sqrt G := by
+      have hsum : (∑ i : Fin 5, y i U) = Real.sqrt (reTrCpCp Γ Γ C U) + Real.sqrt q * |reTrCp Y₀ C U|
+          + δ * Real.sqrt q * Real.sqrt (reTrCpSq Γ C U) + Real.sqrt q * |reTrCp Γ C U|
+          + |reTrCp Γ C U| * Real.sqrt G := by
         simp [Fin.sum_univ_five, y]
       rw [hsum]
       calc Nv U ≤ _ := h

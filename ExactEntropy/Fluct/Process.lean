@@ -108,6 +108,11 @@ theorem det_floor (hd : 0 < d) (hB : IsUnit B.det) (t : ℕ) (U : Fin t → Rqc.
   congr 1
   ring
 
+/-- `Z_t > 0` (from the determinant floor) -/
+theorem Z_pos (hd : 0 < d) (hB : IsUnit B.det) (t : ℕ) (U : Fin t → Rqc.UG d) :
+    0 < Walk.Z B t U :=
+  lt_of_lt_of_le (Real.exp_pos _) (det_floor B hd hB t U)
+
 /-- `Λ₀ = −(t/d) log det A ≥ 0`: from `Z ≥ z₀` surely and `E Z = 1`. -/
 theorem Λ0_nonneg (hd : 0 < d) (hB : IsUnit B.det) (htr : (stepMat B).trace.re = d) (t : ℕ) :
     0 ≤ -((t : ℝ) / d * Real.log (stepMat B).det.re) := by

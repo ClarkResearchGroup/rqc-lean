@@ -168,10 +168,6 @@ theorem pm1u_abs_le (U : UG (k + 1)) : |pm1u c U| ≤ ε c :=
 theorem pm1u_continuous : Continuous (pm1u c) :=
   Complex.continuous_re.comp (Rqc.Cubic.continuous_Ct_apply c 0 0)
 
-theorem pm1_integrable_of_continuous {f : UG (k + 1) → ℝ} (hf : Continuous f) :
-    Integrable f (haarU (d := k + 1)) :=
-  hf.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
-
 theorem pm1_pivot_eq (U : UG (k + 1)) :
     schurPivot 0 (Nat.succ_pos k) (cj U (diagonal fun i => ((1 + c i : ℝ) : ℂ))) = 1 + pm1u c U := by
   rw [pm1_schurPivot_zero, pivA_cj_one_add]
@@ -237,8 +233,8 @@ theorem m1P_rel {k : ℕ} (hd : 3 ≤ k + 1) (c : Fin (k + 1) → ℝ) (hc0 : �
   have hB0 : 0 ≤ B := integral_nonneg fun U => (hFb U).1
   have hB1 : B ≤ K * (2 * A) := by
     rw [← hE2, ← integral_const_mul]
-    exact integral_mono (pm1_integrable_of_continuous hFc)
-      (pm1_integrable_of_continuous (continuous_const.mul (hc1.pow 2))) fun U => (hFb U).2
+    exact integral_mono (Rqc.integrable_haarU_of_continuous _ hFc)
+      (Rqc.integrable_haarU_of_continuous _ (continuous_const.mul (hc1.pow 2))) fun U => (hFb U).2
   -- decomposition of g₁
   have hg : ∫ U, (1 + pm1u c U) * Real.log (1 + pm1u c U) ∂haarU
       = A - p c 3 / (3 * d * (d + 1) * (d + 2)) + B := by
@@ -246,12 +242,12 @@ theorem m1P_rel {k : ℕ} (hd : 3 ≤ k + 1) (c : Fin (k + 1) → ℝ) (hc0 : �
         = pm1u c U + (1 / 2) * pm1u c U ^ 2 - (1 / 6) * pm1u c U ^ 3 + pm1F (pm1u c U) := by
       intro U; simp only [pm1F]; ring
     simp_rw [hpt]
-    have i1 : Integrable (fun U => pm1u c U) haarU := pm1_integrable_of_continuous hc1
+    have i1 : Integrable (fun U => pm1u c U) haarU := Rqc.integrable_haarU_of_continuous _ hc1
     have i2 : Integrable (fun U => (1 / 2 : ℝ) * pm1u c U ^ 2) haarU :=
-      pm1_integrable_of_continuous (continuous_const.mul (hc1.pow 2))
+      Rqc.integrable_haarU_of_continuous _ (continuous_const.mul (hc1.pow 2))
     have i3 : Integrable (fun U => (1 / 6 : ℝ) * pm1u c U ^ 3) haarU :=
-      pm1_integrable_of_continuous (continuous_const.mul (hc1.pow 3))
-    have i4 := pm1_integrable_of_continuous hFc
+      Rqc.integrable_haarU_of_continuous _ (continuous_const.mul (hc1.pow 3))
+    have i4 := Rqc.integrable_haarU_of_continuous _ hFc
     have i12 : Integrable (fun U => pm1u c U + (1 / 2 : ℝ) * pm1u c U ^ 2) haarU := i1.add i2
     have i123 : Integrable (fun U => pm1u c U + (1 / 2 : ℝ) * pm1u c U ^ 2
         - (1 / 6 : ℝ) * pm1u c U ^ 3) haarU := i12.sub i3

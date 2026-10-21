@@ -5,8 +5,9 @@ import Mathlib.Tactic.Ring
 /-!
 # Integrability and variance helpers on abstract measure spaces
 
-* `Rqc.integrable_of_continuous`: a continuous real function on a compact space is integrable for every finite
-  Borel measure (the survivor of the `ℝ`-valued copies; the `UG d`-specific copies are merged in a later wave);
+* `Rqc.integrable_of_continuous`: a continuous function from a compact space to a normed group is integrable for
+  every finite Borel measure (the single copy of the "continuous on a compact space is integrable" argument:
+  it covers `haarU`, `haarU.prod haarU`, path measures `Measure.pi`, real and complex valued functions);
 * `Rqc.sq_integral_sub`: `E g² − (E g)² = E (g − E g)²` on a probability space.
 -/
 
@@ -14,12 +15,11 @@ open MeasureTheory
 
 namespace Rqc
 
-/-- A continuous real function on a compact space is integrable with respect to every finite Borel measure.
-(Statement kept exactly as the former `Walk.gs_integrable_of_continuous`; generalising the codomain to a normed
-group is left to the wave that merges the `ℂ`-valued `UG d` copies.) -/
-theorem integrable_of_continuous {Y : Type*} [TopologicalSpace Y] [CompactSpace Y]
-    [MeasurableSpace Y] [OpensMeasurableSpace Y] (μ : Measure Y) [IsFiniteMeasure μ] {f : Y → ℝ}
-    (hf : Continuous f) : Integrable f μ :=
+/-- A continuous function from a compact space to a normed group is integrable with respect to every
+finite Borel measure. -/
+theorem integrable_of_continuous {Y : Type*} {E : Type*} [NormedAddCommGroup E] [TopologicalSpace Y]
+    [CompactSpace Y] [MeasurableSpace Y] [OpensMeasurableSpace Y] (μ : Measure Y) [IsFiniteMeasure μ]
+    {f : Y → E} (hf : Continuous f) : Integrable f μ :=
   hf.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
 
 /-- `E g² − (E g)² = E (g − E g)²` on a probability space -/

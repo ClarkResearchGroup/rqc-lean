@@ -62,7 +62,7 @@ theorem logZ_eq (hd : 0 < d) (hB : IsUnit B.det) (t : ℕ) (U : Fin t → UG d) 
   | succ t ih =>
     intro U
     obtain ⟨u, V, rfl⟩ : ∃ u V, U = Fin.cons u V := ⟨U 0, Fin.tail U, (Fin.cons_self_tail U).symm⟩
-    rw [Rate.Z_cons B hd hB t u V, Real.log_mul (lzs_Z_pos B hd hB t V).ne'
+    rw [Rate.Z_cons B hd hB t u V, Real.log_mul (Fluct.Z_pos B hd hB t V).ne'
       (one_add_xi_pos B hd hB t V u).ne', ih V, drift_cons, mart_cons]
     have hl : ell B u (Walk.X B t V) = Real.log (1 + Rate.xi B u (Walk.X B t V)) := rfl
     rw [hl]

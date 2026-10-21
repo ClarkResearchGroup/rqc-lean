@@ -1,5 +1,6 @@
 import ExactEntropy.Od.Normalised
 import ExactEntropy.Od.Scalar
+import RqcLean.Haar.Twirl2Real
 import RqcLean.Matrix.Frobenius
 import RqcLean.Matrix.Basic
 import RqcLean.Matrix.SqrtResolvent
@@ -12,9 +13,9 @@ import RqcLean.Spectral.PowerSums
 Throughout, `C` is Hermitian and traceless with `−ε ⪯ C ⪯ ε`, `C′ = cp C u = u C uᴴ`,
 `k = re tr C² /(d²−1)` and `κ = d k` (so `κ = Rqc.PowerSums.κ` for `C = B Bᴴ − 1`).
 
-* degree-2 twirl glue (real forms, general Hermitian `P, Q`):
-  `int_t2_zero`, `int_t2_sq_gen`, `int_t2_mul` (`∫ tr(PC′) tr(QC′) = k(tr PQ − tr P tr Q/d)`),
-  `int_t1_gen`, `int_t1_mul` (`∫ tr(PC′QC′) = k(tr P tr Q − tr PQ/d)`);
+* degree-2 twirl glue (real forms, general Hermitian `P, Q`) from `RqcLean.Haar.Twirl2Real`:
+  `int_reTrCp_zero`, `int_reTrCp_sq`, `int_reTrCp_mul` (`∫ tr(PC′) tr(QC′) = k(tr PQ − tr P tr Q/d)`),
+  `int_reTrCpCp_sq`, `int_reTrCpCp_mul` (`∫ tr(PC′QC′) = k(tr P tr Q − tr PQ/d)`);
 * pathwise: `abs_re_trace_le` (`|tr(PX)| ≤ ε tr P` for `P ⪰ 0`, `±X ⪯ ε`), `m2n_path_le`;
 * **`P1_m2n_le`**: `P1 B m2n Y ≤ m2n Y (1 + β₂κ/d) + κ/(1−ε)²`, `β₂ = 4ε/(1−ε)`;
 * **`Em2n_le`**: `E m̃₂(X_t) ≤ e^{0.125 τ/d} (1 + τ/(1−ε)²)`, `τ = κ t`.
@@ -34,180 +35,9 @@ local notation "Mat" => Matrix (Fin d) (Fin d) ℂ
 
 open Route2
 
-/-! ## Degree-two twirl glue -/
-
-section twirl
-
-theorem trace_coe_re_of_herm {P : Mat} (hP : P.IsHermitian) : ((P.trace.re : ℝ) : ℂ) = P.trace := by
-  have h := Rqc.trace_mul_herm_real P 1 hP isHermitian_one
-  rwa [Matrix.mul_one] at h
-
-theorem trace_mul_coe_re {P Q : Mat} (hP : P.IsHermitian) (hQ : Q.IsHermitian) :
-    (((P * Q).trace.re : ℝ) : ℂ) = (P * Q).trace :=
-  Rqc.trace_mul_herm_real P Q hP hQ
-
-theorem int_sub3 {f g h : UG d → ℝ} (hf : Integrable f haarU) (hg : Integrable g haarU)
-    (hh : Integrable h haarU) :
-    ∫ U, (f U - g U - h U) ∂haarU = ∫ U, f U ∂haarU - ∫ U, g U ∂haarU - ∫ U, h U ∂haarU := by
-  have e := integral_sub (hf.sub hg) hh
-  simp only [Pi.sub_apply] at e
-  rw [e, integral_sub hf hg]
-
-theorem int_t2_zero (A C : Mat) (hd : 0 < d) (hC0 : C.trace = 0) :
-    ∫ U, t2 A C U ∂haarU = 0 := by
-  have hc : Continuous fun U : UG d => (A * cp C U).trace :=
-    (continuous_const.matrix_mul (continuous_cp C)).matrix_trace
-  unfold t2
-  rw [integral_re_haarU hc, int_cp_lin A C hd, hC0]; simp
-
-theorem t2_add (P Q C : Mat) (U : UG d) : t2 (P + Q) C U = t2 P C U + t2 Q C U := by
-  unfold t2; rw [Matrix.add_mul, trace_add, Complex.add_re]
-
-/-- `∫ tr(P C′)² = k (tr P² − (tr P)²/d)` for Hermitian `P` -/
-theorem int_t2_sq_gen (P C : Mat) (hd : 2 ≤ d) (hP : P.IsHermitian) (hC : C.IsHermitian)
-    (hC0 : C.trace = 0) :
-    ∫ U, t2 P C U ^ 2 ∂haarU
-      = (C * C).trace.re / ((d : ℝ) ^ 2 - 1) * ((P * P).trace.re - P.trace.re ^ 2 / d) := by
-  have hdr : (d : ℝ) ≠ 0 := by exact_mod_cast (by omega : d ≠ 0)
-  have hdc : (d : ℂ) ≠ 0 := by exact_mod_cast (by omega : d ≠ 0)
-  set r := P.trace.re with hr
-  have hPr : P.trace = (r : ℂ) := (trace_coe_re_of_herm hP).symm
-  have hPP : (P * P).trace = (((P * P).trace.re : ℝ) : ℂ) := (trace_mul_coe_re hP hP).symm
-  set Φ : Mat := P - (((r / d : ℝ) : ℝ) : ℂ) • (1 : Mat) with hΦ
-  have hpt : ∀ U : UG d, t2 Φ C U = t2 P C U := by
-    intro U
-    simp only [t2, hΦ, Matrix.sub_mul, Matrix.smul_mul, Matrix.one_mul, Matrix.trace_sub,
-      Matrix.trace_smul, trace_cp, hC0]
-    simp
-  have hΦ0 : Φ.trace = 0 := by
-    rw [hΦ, Matrix.trace_sub, Matrix.trace_smul, Matrix.trace_one, Fintype.card_fin, hPr,
-      smul_eq_mul]
-    push_cast
-    field_simp
-    ring
-  have hΦΦ : (Φ * Φ).trace = (((P * P).trace.re - r ^ 2 / d : ℝ) : ℂ) := by
-    rw [hΦ]
-    simp only [Matrix.sub_mul, Matrix.mul_sub, Matrix.smul_mul, Matrix.mul_smul, Matrix.one_mul,
-      Matrix.mul_one, Matrix.trace_sub, Matrix.trace_smul, Matrix.trace_one, hPr]
-    rw [hPP]
-    push_cast
-    simp only [smul_eq_mul, Fintype.card_fin, Complex.ofReal_re]
-    field_simp
-    ring
-  have hp : (C * C).trace = (((C * C).trace.re : ℝ) : ℂ) := trace_herm_sq C hC.eq
-  have h := int_t2_sq Φ C hd (herm_shift P hP _) hC hΦ0 hC0 _ _ hΦΦ hp
-  simp_rw [hpt] at h
-  rw [h]; ring
-
-/-- polarised twirl: `∫ tr(P C′) tr(Q C′) = k (tr PQ − tr P tr Q/d)` -/
-theorem int_t2_mul (P Q C : Mat) (hd : 2 ≤ d) (hP : P.IsHermitian) (hQ : Q.IsHermitian)
-    (hC : C.IsHermitian) (hC0 : C.trace = 0) :
-    ∫ U, t2 P C U * t2 Q C U ∂haarU
-      = (C * C).trace.re / ((d : ℝ) ^ 2 - 1) * ((P * Q).trace.re - P.trace.re * Q.trace.re / d) := by
-  have hPQ := int_t2_sq_gen (P + Q) C hd (hP.add hQ) hC hC0
-  have hPP := int_t2_sq_gen P C hd hP hC hC0
-  have hQQ := int_t2_sq_gen Q C hd hQ hC hC0
-  have hpt : ∀ U, t2 P C U * t2 Q C U
-      = (t2 (P + Q) C U ^ 2 - t2 P C U ^ 2 - t2 Q C U ^ 2) / 2 := fun U => by
-    rw [t2_add]; ring
-  simp_rw [hpt]
-  have i1 : Integrable (fun U => t2 (P + Q) C U ^ 2) haarU :=
-    integrable_haarU_of_continuous _ ((continuous_t2 (P + Q) C).pow 2)
-  have i2 : Integrable (fun U => t2 P C U ^ 2) haarU :=
-    integrable_haarU_of_continuous _ ((continuous_t2 P C).pow 2)
-  have i3 : Integrable (fun U => t2 Q C U ^ 2) haarU :=
-    integrable_haarU_of_continuous _ ((continuous_t2 Q C).pow 2)
-  rw [integral_div, int_sub3 i1 i2 i3, hPQ, hPP, hQQ]
-  have e1 : ((P + Q) * (P + Q)).trace.re
-      = (P * P).trace.re + 2 * (P * Q).trace.re + (Q * Q).trace.re := by
-    rw [Matrix.add_mul, Matrix.mul_add, Matrix.mul_add, trace_add, trace_add, trace_add,
-      Matrix.trace_mul_comm Q P]
-    simp only [Complex.add_re]; ring
-  have e2 : (P + Q).trace.re = P.trace.re + Q.trace.re := by rw [trace_add, Complex.add_re]
-  rw [e1, e2]; ring
-
-/-- `∫ tr(A C′ A C′) = k ((tr A)² − tr A²/d)` for Hermitian `A`, traceless `C` -/
-theorem int_t1_gen (A C : Mat) (hd : 2 ≤ d) (hA : A.IsHermitian) (hC : C.IsHermitian)
-    (hC0 : C.trace = 0) :
-    ∫ U, t1 A C U ∂haarU
-      = (C * C).trace.re / ((d : ℝ) ^ 2 - 1) * (A.trace.re ^ 2 - (A * A).trace.re / d) := by
-  have hc : Continuous fun U : UG d => (A * cp C U * A * cp C U).trace :=
-    (((continuous_const.matrix_mul (continuous_cp C)).matrix_mul
-      continuous_const).matrix_mul (continuous_cp C)).matrix_trace
-  unfold t1
-  rw [integral_re_haarU hc, int_cp_AVAV A C hd, hC0, ← trace_coe_re_of_herm hA, ← trace_mul_coe_re hA hA,
-    trace_herm_sq C hC.eq]
-  have hdr : (d : ℝ) ≠ 0 := by exact_mod_cast (by omega : d ≠ 0)
-  have hd2 : ((d : ℝ) ^ 2 - 1) ≠ 0 := sq_sub_one_ne_zero_real hd
-  set x := A.trace.re
-  set y := (A * A).trace.re
-  set p := (C * C).trace.re
-  have : ((d : ℂ) * (x : ℂ) ^ 2 - (y : ℂ)) / (d * (d ^ 2 - 1)) * (p : ℂ)
-      + ((d : ℂ) * (y : ℂ) - (x : ℂ) ^ 2) / (d * (d ^ 2 - 1)) * 0 ^ 2
-      = ((p / ((d : ℝ) ^ 2 - 1) * (x ^ 2 - y / d) : ℝ) : ℂ) := by
-    have hdc : (d : ℂ) ≠ 0 := by exact_mod_cast hdr
-    have hd1 : ((d : ℂ) ^ 2 - 1) ≠ 0 := by exact_mod_cast hd2
-    push_cast
-    field_simp
-    ring
-  rw [this]
-  simp only [Complex.ofReal_re]
-
-/-- `tr(P C′ Q C′)` (real part) -/
-def t1m (P Q C : Mat) (U : UG d) : ℝ := (P * cp C U * Q * cp C U).trace.re
-
-theorem continuous_t1m (P Q C : Mat) : Continuous (t1m (d := d) P Q C) :=
-  Rqc.continuous_re_trace_of_continuous _ (((continuous_const.matrix_mul (continuous_cp C)).matrix_mul
-    continuous_const).matrix_mul (continuous_cp C))
-
-/-- polarised twirl: `∫ tr(P C′ Q C′) = k (tr P tr Q − tr PQ/d)` -/
-theorem int_t1_mul (P Q C : Mat) (hd : 2 ≤ d) (hP : P.IsHermitian) (hQ : Q.IsHermitian)
-    (hC : C.IsHermitian) (hC0 : C.trace = 0) :
-    ∫ U, t1m P Q C U ∂haarU
-      = (C * C).trace.re / ((d : ℝ) ^ 2 - 1) * (P.trace.re * Q.trace.re - (P * Q).trace.re / d) := by
-  have hPQ := int_t1_gen (P + Q) C hd (hP.add hQ) hC hC0
-  have hPP := int_t1_gen P C hd hP hC hC0
-  have hQQ := int_t1_gen Q C hd hQ hC hC0
-  have hpt : ∀ U, t1m P Q C U = (t1 (P + Q) C U - t1 P C U - t1 Q C U) / 2 := fun U => by
-    unfold t1m t1
-    have e : (Q * cp C U * P * cp C U).trace = (P * cp C U * Q * cp C U).trace := by
-      rw [Matrix.mul_assoc (Q * cp C U), Matrix.trace_mul_comm, ← Matrix.mul_assoc]
-    have e2 : (P + Q) * cp C U * (P + Q) * cp C U = P * cp C U * P * cp C U
-        + P * cp C U * Q * cp C U + Q * cp C U * P * cp C U + Q * cp C U * Q * cp C U := by
-      noncomm_ring
-    rw [e2, trace_add, trace_add, trace_add, e]
-    simp only [Complex.add_re]; ring
-  simp_rw [hpt]
-  have i1 : Integrable (fun U => t1 (P + Q) C U) haarU :=
-    integrable_haarU_of_continuous _ (continuous_t1 (P + Q) C)
-  have i2 : Integrable (fun U => t1 P C U) haarU :=
-    integrable_haarU_of_continuous _ (continuous_t1 P C)
-  have i3 : Integrable (fun U => t1 Q C U) haarU :=
-    integrable_haarU_of_continuous _ (continuous_t1 Q C)
-  rw [integral_div, int_sub3 i1 i2 i3, hPQ, hPP, hQQ]
-  have e1 : ((P + Q) * (P + Q)).trace.re
-      = (P * P).trace.re + 2 * (P * Q).trace.re + (Q * Q).trace.re := by
-    rw [Matrix.add_mul, Matrix.mul_add, Matrix.mul_add, trace_add, trace_add, trace_add,
-      Matrix.trace_mul_comm Q P]
-    simp only [Complex.add_re]; ring
-  have e2 : (P + Q).trace.re = P.trace.re + Q.trace.re := by rw [trace_add, Complex.add_re]
-  rw [e1, e2]; ring
-
-end twirl
-
 /-! ## Pathwise facts -/
 
 section pathwise
-
-/-- `|re tr(P X)| ≤ c re tr P` for `P ⪰ 0`, `−c ⪯ X ⪯ c` -/
-theorem abs_re_trace_le {P X : Mat} (hP : P.PosSemidef) {c : ℝ}
-    (hlo : (X + c • (1 : Mat)).PosSemidef) (hhi : (c • (1 : Mat) - X).PosSemidef) :
-    |(P * X).trace.re| ≤ c * P.trace.re := by
-  have h1 := Rqc.re_trace_mul_nonneg hP hhi
-  have h2 := Rqc.re_trace_mul_nonneg hP hlo
-  simp only [Matrix.mul_sub, Matrix.mul_add, Matrix.mul_smul, Matrix.mul_one, trace_sub, trace_add,
-    trace_smul, Complex.sub_re, Complex.add_re, Complex.real_smul, Complex.re_ofReal_mul] at h1 h2
-  rw [abs_le]; constructor <;> linarith
 
 theorem re_trace_lin (G X : Mat) (a : ℝ) :
     (G * (X - a • (1 : Mat))).trace.re = (G * X).trace.re - a * G.trace.re := by
@@ -439,27 +269,27 @@ theorem P1_m2n_le (hd : 2 ≤ d) (hBB : B * Bᴴ = 1 + C) (hC : C.IsHermitian) (
   have hw0 : 0 ≤ w := by positivity
   -- the pathwise bound, rewritten as a combination of five twirl integrands
   have hpt : ∀ u, m2n (Fᴴ * (1 + cp C u) * F)
-      ≤ (d * q) + (2 * d) * t2 (Γ * Γ) C u + (-2 * d * q) * t2 Γ C u
-        + (-2 * d - 2 * d * w) * (t2 Γ C u * t2 (Γ * Γ) C u)
-        + (2 * d * q + d * q * v + d * q * w) * (t2 Γ C u ^ 2) + (d * w) * t1 Γ C u := by
+      ≤ (d * q) + (2 * d) * reTrCp (Γ * Γ) C u + (-2 * d * q) * reTrCp Γ C u
+        + (-2 * d - 2 * d * w) * (reTrCp Γ C u * reTrCp (Γ * Γ) C u)
+        + (2 * d * q + d * q * v + d * q * w) * (reTrCp Γ C u ^ 2) + (d * w) * reTrCpCp Γ Γ C u := by
     intro u
     refine (m2n_path_le hT (cp_herm hC u) hε1 (cp_lo hlo u) (cp_hi hhi u)).trans (le_of_eq ?_)
-    unfold t1 t2
+    unfold reTrCpCp reTrCp
     rw [hv, hw]
     field_simp
     ring
-  have i1 : Integrable (fun u => t2 (Γ * Γ) C u) haarU :=
-    integrable_haarU_of_continuous _ (continuous_t2 _ _)
-  have i2 : Integrable (fun u => t2 Γ C u) haarU := integrable_haarU_of_continuous _ (continuous_t2 _ _)
-  have i3 : Integrable (fun u => t2 Γ C u * t2 (Γ * Γ) C u) haarU :=
-    integrable_haarU_of_continuous _ ((continuous_t2 _ _).mul (continuous_t2 _ _))
-  have i4 : Integrable (fun u => t2 Γ C u ^ 2) haarU :=
-    integrable_haarU_of_continuous _ ((continuous_t2 _ _).pow 2)
-  have i5 : Integrable (fun u => t1 Γ C u) haarU := integrable_haarU_of_continuous _ (continuous_t1 _ _)
+  have i1 : Integrable (fun u => reTrCp (Γ * Γ) C u) haarU :=
+    integrable_haarU_of_continuous _ (continuous_reTrCp _ _)
+  have i2 : Integrable (fun u => reTrCp Γ C u) haarU := integrable_haarU_of_continuous _ (continuous_reTrCp _ _)
+  have i3 : Integrable (fun u => reTrCp Γ C u * reTrCp (Γ * Γ) C u) haarU :=
+    integrable_haarU_of_continuous _ ((continuous_reTrCp _ _).mul (continuous_reTrCp _ _))
+  have i4 : Integrable (fun u => reTrCp Γ C u ^ 2) haarU :=
+    integrable_haarU_of_continuous _ ((continuous_reTrCp _ _).pow 2)
+  have i5 : Integrable (fun u => reTrCpCp Γ Γ C u) haarU := integrable_haarU_of_continuous _ (continuous_reTrCpCp _ _ _)
   have hmono := integral_mono hint (integrable_comb5 i1 i2 i3 i4 i5 _ _ _ _ _ _) hpt
   rw [int_comb5 i1 i2 i3 i4 i5] at hmono
-  rw [int_t2_zero _ _ hd0 hC0, int_t2_zero _ _ hd0 hC0, int_t2_mul _ _ _ hd hΓ hΓ2 hC hC0,
-    int_t2_sq_gen _ _ hd hΓ hC hC0, int_t1_gen _ _ hd hΓ hC hC0, htr] at hmono
+  rw [int_reTrCp_zero _ _ hd0 hC0, int_reTrCp_zero _ _ hd0 hC0, int_reTrCp_mul _ _ _ hd hΓ hΓ2 hC hC0,
+    int_reTrCp_sq _ _ hd hΓ hC hC0, int_reTrCpCp_sq _ _ hd hΓ hC hC0, htr] at hmono
   rw [← hkdef, ← Matrix.mul_assoc, ← hc3def] at hmono
   have hfin := m2_final hdR hq0 hq1 hqc hk hv0 hw0
   have e1 : (d : ℝ) * q * (1 + v * ((d : ℝ) * (C * C).trace.re / ((d : ℝ) ^ 2 - 1)) / d)
@@ -531,11 +361,9 @@ theorem iter_lin {u : ℕ → ℝ} {lam c : ℝ} (hlam : 1 ≤ lam) (hc : 0 ≤ 
 /-- `(1 + βκ/d)^t ≤ e^{β' τ/d}` for `β ≤ β'`, `τ = κ t` -/
 theorem pow_le_exp {β β' κ d : ℝ} (hβ : 0 ≤ β) (hββ : β ≤ β') (hκ : 0 ≤ κ) (hd : 0 < d) (t : ℕ) :
     (1 + β * κ / d) ^ t ≤ Real.exp (β' * (κ * t) / d) := by
-  have h0 : 0 ≤ 1 + β * κ / d := by positivity
-  calc (1 + β * κ / d) ^ t ≤ Real.exp (β * κ / d) ^ t := by
-        refine pow_le_pow_left₀ h0 ?_ t
-        have := Real.add_one_le_exp (β * κ / d); linarith
-    _ = Real.exp (t * (β * κ / d)) := (Real.exp_nat_mul _ t).symm
+  have h0 : 0 ≤ β * κ / d := by positivity
+  calc (1 + β * κ / d) ^ t ≤ Real.exp (t * (β * κ / d)) :=
+        Rqc.one_add_pow_le_exp_nat_mul (by linarith) t
     _ ≤ Real.exp (β' * (κ * t) / d) := by
         apply Real.exp_le_exp.mpr
         have ht : (0 : ℝ) ≤ t := Nat.cast_nonneg t
@@ -628,8 +456,6 @@ end walk
 
 end Od
 
-#print axioms Od.int_t2_mul
-#print axioms Od.int_t1_mul
 #print axioms Od.m2n_path_le
 #print axioms Od.P1_m2n_le
 #print axioms Od.Em2n_le_prod

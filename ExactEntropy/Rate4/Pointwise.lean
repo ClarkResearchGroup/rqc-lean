@@ -15,10 +15,10 @@ open Real
 
 namespace Rate4
 
-/-! ### Scalar helpers, copied (with prefix `pt_`) from the private lemmas of `Rate2.Cubic`,
-since `private` declarations of other files are not accessible. -/
+/-! ### Scalar helpers (shared with `Rate2.Cubic`) -/
 
-private theorem pt_cub_nonneg_Ici {f f' : ℝ → ℝ} (hf : ∀ x, 0 ≤ x → HasDerivAt f (f' x) x)
+/-- `f 0 = 0`, `f′ ≥ 0` on `(0, ∞)` imply `f ≥ 0` on `[0, ∞)` -/
+theorem pt_cub_nonneg_Ici {f f' : ℝ → ℝ} (hf : ∀ x, 0 ≤ x → HasDerivAt f (f' x) x)
     (h' : ∀ x, 0 < x → 0 ≤ f' x) (h0 : f 0 = 0) {x : ℝ} (hx : 0 ≤ x) : 0 ≤ f x := by
   have hm : MonotoneOn f (Set.Ici 0) := by
     apply monotoneOn_of_hasDerivWithinAt_nonneg (convex_Ici 0) (f' := f')
@@ -28,7 +28,8 @@ private theorem pt_cub_nonneg_Ici {f f' : ℝ → ℝ} (hf : ∀ x, 0 ≤ x → 
   have := hm (Set.mem_Ici.2 le_rfl) (Set.mem_Ici.2 hx) hx
   linarith
 
-private theorem pt_cub_nonneg_Icc {a : ℝ} {f f' : ℝ → ℝ}
+/-- `f 0 = 0`, `f′ ≤ 0` on `(a, 0)` imply `f ≥ 0` on `[a, 0]` -/
+theorem pt_cub_nonneg_Icc {a : ℝ} {f f' : ℝ → ℝ}
     (hf : ∀ x, a ≤ x → x ≤ 0 → HasDerivAt f (f' x) x) (h' : ∀ x, a < x → x < 0 → f' x ≤ 0)
     (h0 : f 0 = 0) {x : ℝ} (hx : a ≤ x) (hx0 : x ≤ 0) : 0 ≤ f x := by
   have ha : a ≤ 0 := hx.trans hx0
@@ -40,7 +41,8 @@ private theorem pt_cub_nonneg_Icc {a : ℝ} {f f' : ℝ → ℝ}
   have := hm ⟨hx, hx0⟩ ⟨ha, le_refl 0⟩ hx0
   linarith
 
-private theorem pt_cub_hasDerivAt_r3 {x : ℝ} (hx : 0 < 1 + x) :
+/-- `d/dx (log(1+x) − x + x²/2) = x²/(1+x)` -/
+theorem pt_cub_hasDerivAt_r3 {x : ℝ} (hx : 0 < 1 + x) :
     HasDerivAt (fun y => Real.log (1 + y) - y + y ^ 2 / 2) (x ^ 2 / (1 + x)) x := by
   have hl : HasDerivAt (fun y => Real.log (1 + y)) (1 / (1 + x)) x := by
     have := ((hasDerivAt_id x).const_add 1).log hx.ne'
