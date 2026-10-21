@@ -2,9 +2,12 @@ import RqcLean.Analysis.Entropy
 import RqcLean.Analysis.EulerMaclaurin
 import RqcLean.Analysis.ExpLog
 import RqcLean.Analysis.Gronwall
+import RqcLean.Analysis.KL
 import RqcLean.Analysis.LogTaylor
 import RqcLean.Analysis.Moments
 import RqcLean.Analysis.Sums
+import RqcLean.Channel.EffectChain
+import RqcLean.Channel.Kraus
 import RqcLean.Circuit.Chain
 import RqcLean.Haar.Basic
 import RqcLean.Haar.Commutant

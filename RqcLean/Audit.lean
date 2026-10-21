@@ -278,3 +278,30 @@ import RqcLean
 #print axioms Rqc.isClosed_specIn
 #print axioms Rqc.vnEntropyL_eq_gradS
 #print axioms Rqc.klein_grad
+
+-- wave 6 (u3: Kraus maps, effect chains, KL)
+#print axioms Rqc.Chain.ae_chain_mem
+#print axioms Rqc.Chain.ae_pi_snoc
+#print axioms Rqc.Chain.chain_split
+#print axioms Rqc.Continuous.krausAdj_conj
+#print axioms Rqc.choiPurity_le_one
+#print axioms Rqc.choiPurity_le_sq
+#print axioms Rqc.continuous_krausAdj
+#print axioms Rqc.isHermitian_krausAdj
+#print axioms Rqc.klBern_nonneg
+#print axioms Rqc.mul_log_div_eq
+#print axioms Rqc.norm_trace_conjTranspose_mul_sq_le
+#print axioms Rqc.posSemidef_krausAdj
+#print axioms Rqc.posSemidef_krausAdj_conj
+#print axioms Rqc.posSemidef_krausMap
+#print axioms Rqc.re_trace_krausAdj_one
+#print axioms Rqc.sub_le_mul_log_div
+#print axioms Rqc.sum_mul_log_div_nonneg
+#print axioms Rqc.sum_mul_log_le_log_sum_sq
+#print axioms Rqc.sum_norm_trace_gram_sq_le
+#print axioms Rqc.sum_trace_krausMap_one_sq
+#print axioms Rqc.sum_trace_mul_trace_gram
+#print axioms Rqc.trace_krausAdj
+#print axioms Rqc.trace_krausAdj_mul_self
+#print axioms Rqc.trace_krausMap_mul
+#print axioms Rqc.trace_krausMap_one
