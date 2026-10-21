@@ -5,6 +5,7 @@ import RqcLean.Analysis.Gronwall
 import RqcLean.Analysis.KL
 import RqcLean.Analysis.LogTaylor
 import RqcLean.Analysis.Moments
+import RqcLean.Analysis.Monotone
 import RqcLean.Analysis.Sums
 import RqcLean.Channel.EffectChain
 import RqcLean.Channel.Kraus
@@ -44,7 +45,6 @@ import RqcLean.Matrix.SqrtResolvent
 import RqcLean.Matrix.TracePower
 import RqcLean.Matrix.UnitaryInvariant
 import RqcLean.Probability.CauchySchwarz
-import RqcLean.Probability.ChebSplit
 import RqcLean.Probability.Integrable
 import RqcLean.Probability.Minkowski
 import RqcLean.Probability.Path
@@ -56,6 +56,7 @@ import RqcLean.Spectral.HarishChandra.BoxIntegral
 import RqcLean.Spectral.HarishChandra.Peel
 import RqcLean.Spectral.HarishChandra.Secular
 import RqcLean.Spectral.Labels
+import RqcLean.Spectral.Master
 import RqcLean.Spectral.PowerSums
 import RqcLean.Spectral.Psi
 

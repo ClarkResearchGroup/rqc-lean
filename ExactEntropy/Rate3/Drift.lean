@@ -1,4 +1,5 @@
 import ExactEntropy.Rate3.Defs
+import ExactEntropy.Tools.PowerSumBounds
 import RqcLean.Analysis.LogTaylor
 import RqcLean.Spectral.PowerSums
 import RqcLean.Haar.Twirl3
@@ -40,7 +41,7 @@ theorem cE_le {d : ℕ} (hd : 16 ≤ d) (c : Fin d → ℝ) (hε : Rqc.PowerSums
   have hρ0 : 0 ≤ Rqc.PowerSums.ε c + Rate2.epsP c := by unfold Rate2.epsP; positivity
   refine ⟨?_, ?_⟩
   · unfold cE CleanFromExplicit.cPivot; positivity
-  · exact CleanFromExplicit.cPivot_le _ _ _ hε0 hε hκ0 (Rqc.PowerSums.κ_le_eps hd c) hρ0
+  · exact CleanFromExplicit.cPivot_le _ _ _ hε0 hε hκ0 (PowerSums.κ_le_eps hd c) hρ0
       (by unfold Rate2.epsP; exact le_rfl)
 
 theorem etab_le {d : ℕ} (hd : 16 ≤ d) (c : Fin d → ℝ) (hε : Rqc.PowerSums.ε c ≤ 1 / 33)
@@ -228,7 +229,7 @@ theorem zeta_log_drift (htr : (Setting.stepMat B).trace.re = d) (hd : 3 ≤ d)
   have hpos : 0 < 1 + y := by linarith
   rw [hzy]
   refine ⟨hpos, ?_⟩
-  have hR := Rqc.abs_r_le_sq y hy1
+  have hR := Rqc.abs_log_one_add_sub_le_sq y hy1
   set R := Real.log (1 + y) - y with hR_def
   have hsplit : Real.log (1 + y) + a * (1 - qs c * sig d m) = R - a * r := by
     have : y = -a * (1 - qs c * sig d m + r) := hz

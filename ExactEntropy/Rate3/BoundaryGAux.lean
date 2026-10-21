@@ -1,7 +1,8 @@
 import ExactEntropy.Rate2.Comp2
+import ExactEntropy.Tools.PowerSumBounds
 import ExactEntropy.Rate2.Deriv3
 import ExactEntropy.Rate3.Sums
-import RqcLean.Analysis.EulerMaclaurin
+import ExactEntropy.Tools.EulerMaclaurinKernel
 import RqcLean.Spectral.PowerSums
 
 /-!
@@ -271,25 +272,25 @@ theorem bg_group {ζ κ L q D aq aκ : ℝ} (t : ℕ) (hD : 16 ≤ D) (hκ0 : 0 
 /-- the harmonic weights of `G_A` for `d = k + 3 ≥ 16`: nonnegative, `≤ H_{d+2} ≤ 1.125 + log d`
 (`q`-parts) and `≤ H_{d+2} − 4/3 ≤ 0.1354 d` (`ε²`-parts) -/
 theorem bg_H (k : ℕ) (hk : 16 ≤ k + 3) :
-    0 ≤ Rqc.EulerMaclaurin.H (k + 3 + 2) - 11 / 6
-      ∧ Rqc.EulerMaclaurin.H (k + 3 + 2) - 11 / 6 ≤ 1.125 + Real.log ((k + 3 : ℕ) : ℝ)
-      ∧ Rqc.EulerMaclaurin.H (k + 3 + 2) - 11 / 6 ≤ 0.1354 * ((k + 3 : ℕ) : ℝ)
-      ∧ 0 ≤ (Rqc.EulerMaclaurin.H (k + 3 - 1) - 3 / 2) + (Rqc.EulerMaclaurin.H (k + 3 + 1) - 4 / 3)
-      ∧ (Rqc.EulerMaclaurin.H (k + 3 - 1) - 3 / 2) + (Rqc.EulerMaclaurin.H (k + 3 + 1) - 4 / 3)
+    0 ≤ EulerMaclaurin.H (k + 3 + 2) - 11 / 6
+      ∧ EulerMaclaurin.H (k + 3 + 2) - 11 / 6 ≤ 1.125 + Real.log ((k + 3 : ℕ) : ℝ)
+      ∧ EulerMaclaurin.H (k + 3 + 2) - 11 / 6 ≤ 0.1354 * ((k + 3 : ℕ) : ℝ)
+      ∧ 0 ≤ (EulerMaclaurin.H (k + 3 - 1) - 3 / 2) + (EulerMaclaurin.H (k + 3 + 1) - 4 / 3)
+      ∧ (EulerMaclaurin.H (k + 3 - 1) - 3 / 2) + (EulerMaclaurin.H (k + 3 + 1) - 4 / 3)
           ≤ 2 * (1.125 + Real.log ((k + 3 : ℕ) : ℝ))
-      ∧ (Rqc.EulerMaclaurin.H (k + 3 - 1) - 3 / 2) + (Rqc.EulerMaclaurin.H (k + 3 + 1) - 4 / 3)
+      ∧ (EulerMaclaurin.H (k + 3 - 1) - 3 / 2) + (EulerMaclaurin.H (k + 3 + 1) - 4 / 3)
           ≤ 0.2708 * ((k + 3 : ℕ) : ℝ)
-      ∧ 0 ≤ Rqc.EulerMaclaurin.H (k + 3 - 2) - 5 / 2
-      ∧ Rqc.EulerMaclaurin.H (k + 3 - 2) - 5 / 2 ≤ 1.125 + Real.log ((k + 3 : ℕ) : ℝ)
-      ∧ Rqc.EulerMaclaurin.H (k + 3 - 2) - 5 / 2 ≤ 0.1354 * ((k + 3 : ℕ) : ℝ) := by
+      ∧ 0 ≤ EulerMaclaurin.H (k + 3 - 2) - 5 / 2
+      ∧ EulerMaclaurin.H (k + 3 - 2) - 5 / 2 ≤ 1.125 + Real.log ((k + 3 : ℕ) : ℝ)
+      ∧ EulerMaclaurin.H (k + 3 - 2) - 5 / 2 ≤ 0.1354 * ((k + 3 : ℕ) : ℝ) := by
   obtain ⟨hlo, hhi⟩ := Rate.cc_H_bounds (k + 3) (by omega)
   rw [show k + 3 - 1 = k + 2 by omega, show k + 3 - 2 = k + 1 by omega,
     show k + 3 + 1 = k + 4 by omega]
   rw [show k + 3 + 2 = k + 5 by omega] at hlo hhi ⊢
-  have e5 := Rate.cc_H_succ (k + 4)
-  have e4 := Rate.cc_H_succ (k + 3)
-  have e3 := Rate.cc_H_succ (k + 2)
-  have e2 := Rate.cc_H_succ (k + 1)
+  have e5 := EulerMaclaurin.H_succ (k + 4)
+  have e4 := EulerMaclaurin.H_succ (k + 3)
+  have e3 := EulerMaclaurin.H_succ (k + 2)
+  have e2 := EulerMaclaurin.H_succ (k + 1)
   rw [show k + 4 + 1 = k + 5 by omega] at e5
   rw [show k + 3 + 1 = k + 4 by omega] at e4
   rw [show k + 2 + 1 = k + 3 by omega] at e3
@@ -401,7 +402,7 @@ theorem bg_zetas :
     ∧ exp (Rqc.PowerSums.κ (k + 3) (Setting.stepC B) * t * Rate2.Lam111 ((k + 3 : ℕ) : ℝ)) ≤ 1 := by
   have hκ0 : 0 < Rqc.PowerSums.κ (k + 3) (Setting.stepC B) := Rqc.PowerSums.κ_pos (by omega) _ hp2
   have hκε : Rqc.PowerSums.κ (k + 3) (Setting.stepC B) ≤ 1.004 * Rqc.PowerSums.ε (Setting.stepC B) ^ 2 :=
-    Rqc.PowerSums.κ_le_eps hd _
+    PowerSums.κ_le_eps hd _
   have hε0 : 0 ≤ Rqc.PowerSums.ε (Setting.stepC B) := norm_nonneg _
   have hq0 : 0 ≤ Rate2.qq (Setting.stepC B) := div_nonneg (abs_nonneg _) hp2.le
   have hqε : Rate2.qq (Setting.stepC B) ≤ Rqc.PowerSums.ε (Setting.stepC B) := by

@@ -1,5 +1,5 @@
 import ExactEntropy.EulerMaclaurin
-import RqcLean.Analysis.EulerMaclaurin
+import ExactEntropy.Tools.EulerMaclaurinKernel
 
 /-!
 # Rate note §8: the `K(τ)` bound used by `Rate2.Main`
@@ -13,7 +13,7 @@ noncomputable section
 namespace Rate
 
 /-- the Poisson-tail remainder `1 - e^{-s}(1+s+s²/2+s³/6)`, used for `K_le_rate`
-(analogous to `Rqc.EulerMaclaurin.R`, one Taylor order lower). -/
+(analogous to `EulerMaclaurin.R`, one Taylor order lower). -/
 private def rate_Q (s : ℝ) : ℝ := 1 - Real.exp (-s) * (1 + s + s ^ 2 / 2 + s ^ 3 / 6)
 
 private theorem hasDerivAt_rate_Q (s : ℝ) : HasDerivAt rate_Q (Real.exp (-s) * s ^ 3 / 6) s := by
@@ -24,11 +24,11 @@ private theorem hasDerivAt_rate_Q (s : ℝ) : HasDerivAt rate_Q (Real.exp (-s) *
     refine this.congr_deriv ?_
     simp only [Nat.cast_ofNat]
     ring
-  refine (((Rqc.EulerMaclaurin.hasDerivAt_expneg s).mul hP).const_sub 1).congr_deriv ?_
+  refine (((EulerMaclaurin.hasDerivAt_expneg s).mul hP).const_sub 1).congr_deriv ?_
   ring
 
 private theorem rate_Q_nonneg {s : ℝ} (hs : 0 ≤ s) : 0 ≤ rate_Q s :=
-  Rqc.EulerMaclaurin.nonneg_of_deriv_nonneg hasDerivAt_rate_Q (by simp [rate_Q])
+  Rqc.nonneg_of_deriv_nonneg hasDerivAt_rate_Q (by simp [rate_Q])
     (fun x _ => by positivity) hs
 
 private theorem rate_Q_le {s : ℝ} (hs : 0 ≤ s) : rate_Q s ≤ s ^ 4 / 24 := by
@@ -37,7 +37,7 @@ private theorem rate_Q_le {s : ℝ} (hs : 0 ≤ s) : rate_Q s ≤ s ^ 4 / 24 := 
     refine (((hasDerivAt_pow 4 x).div_const 24).sub (hasDerivAt_rate_Q x)).congr_deriv ?_
     simp only [Nat.cast_ofNat]
     ring
-  have := Rqc.EulerMaclaurin.nonneg_of_deriv_nonneg h (by simp [rate_Q]) (fun x hx => by
+  have := Rqc.nonneg_of_deriv_nonneg h (by simp [rate_Q]) (fun x hx => by
     have h1 : Real.exp (-x) ≤ 1 := Real.exp_le_one_iff.mpr (by linarith)
     have h2 : 0 ≤ x ^ 3 / 6 := by positivity
     nlinarith) hs

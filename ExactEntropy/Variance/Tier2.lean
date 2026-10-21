@@ -1,8 +1,8 @@
 import ExactEntropy.Variance.PropA
+import RqcLean.Spectral.Master
 import ExactEntropy.Variance.Tier1
 import ExactEntropy.Variance.Moments
 import ExactEntropy.Fluct.VarZ
-import RqcLean.Spectral.HarishChandra.Assembly
 import RqcLean.Matrix.SpecSum
 import RqcLean.Analysis.Entropy
 import RqcLean.Matrix.Klein
@@ -335,11 +335,10 @@ theorem var_S_tier2 (hd : 16 ≤ d) (hP : PoincareU d) (B : Mat)
       have : 0 ≤ (d : ℝ) ^ 2 - 1 := by nlinarith
       exact div_nonneg (mul_nonneg (by positivity) (Rqc.PowerSums.p2_nonneg _)) this
     exact mul_nonneg hκ (Nat.cast_nonneg t)
-  have H := Rqc.HC.harishChandra d
   have hA := propA_S hε0 hε3 hC hBB hup hlw hd0 hP t
   have hI := dint_Gm_le B (by omega) hB htr (by linarith) t (1 + τ) (by linarith)
-  have hE2 := Em2_le B H (by omega) hB htr (by linarith) t
-  have hE3 := Em3_le B H hd hB htr hε t
+  have hE2 := Em2_le B (by omega) hB htr (by linarith) t
+  have hE3 := Em3_le B hd hB htr hε t
   have hG0 := Gbar_nonneg (d := d) (by omega)
   have hsc := tier2_scalar (d : ℝ) τ ε t (∫ V, Rqc.vnGradSq (Walk.X B t V) ∂Walk.P t)
     (∫ V, Walk.m2 B t V ∂Walk.P t) (∫ V, m3 B t V ∂Walk.P t)

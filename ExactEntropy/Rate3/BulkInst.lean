@@ -1,4 +1,5 @@
 import ExactEntropy.Rate3.Bulk
+import ExactEntropy.Tools.PowerSumBounds
 import ExactEntropy.Rate3.Theta
 import ExactEntropy.Rate3.Brackets
 import ExactEntropy.Rate3.Drift
@@ -76,7 +77,7 @@ private theorem bi_facts :
   have hL := bi_logd_div hdR
   have hL0 : 0 ≤ Real.log ((k + 3 : ℕ) : ℝ) / ((k + 3 : ℕ) : ℝ) := by positivity
   refine ⟨hτ0, hκ0, Rqc.PowerSums.eps_nonneg c, div_nonneg (abs_nonneg _) hp2.le,
-    (div_le_iff₀ hp2).mpr (Rqc.PowerSums.abs_p3_le c), Rqc.PowerSums.κ_le_eps hd c,
+    (div_le_iff₀ hp2).mpr (Rqc.PowerSums.abs_p3_le c), PowerSums.κ_le_eps hd c,
     h2 ▸ h3, h3, hξ, ?_, hlog0⟩
   rw [h4]
   exact mul_le_mul hξ hL hL0 (by norm_num)

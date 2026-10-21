@@ -1,7 +1,7 @@
 import ExactEntropy.Rate3.Drift
+import RqcLean.Spectral.Master
 import ExactEntropy.Rate3.Sums
 import ExactEntropy.MeanVsD.Process
-import RqcLean.Spectral.HarishChandra.Assembly
 import RqcLean.Spectral.PowerSums
 
 /-!
@@ -102,7 +102,7 @@ theorem mean3_raw (hB : IsUnit B.det) (htr : (Setting.stepMat B).trace.re = d) (
   obtain ⟨k, rfl⟩ : ∃ k, d = k + 1 := ⟨d - 1, by omega⟩
   have hd3 : 3 ≤ k + 1 := by omega
   -- the gap formula, `E_ν D̂ = EDEM`
-  have hg := MeanVsD.gap B (Rqc.HC.harishChandra (k + 1)) hB htr t (OneStep.g1_hasDerivAt B hB)
+  have hg := MeanVsD.gap B hB htr t (OneStep.g1_hasDerivAt B hB)
   rw [Brownian.ED_brownian (by omega)] at hg
   have hg1r : (∫ U, (1 + CChannel.pm1u (Setting.stepC B) U)
       * Real.log (1 + CChannel.pm1u (Setting.stepC B) U) ∂Rqc.haarU) = Rate.g1 B := rfl

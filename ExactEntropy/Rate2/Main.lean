@@ -1,8 +1,8 @@
 import ExactEntropy.Rate2.Comp2
+import RqcLean.Spectral.Master
 import ExactEntropy.Rate2.BrownExp
 import ExactEntropy.Rate2.Cubic
 import ExactEntropy.Rate.Main
-import RqcLean.Spectral.HarishChandra.Assembly
 import RqcLean.Spectral.PowerSums
 
 /-!
@@ -186,10 +186,9 @@ theorem varZ_VB (hB : IsUnit B.det) (htr : (stepMat B).trace.re = d) (hd : 16 �
     |∫ U, (Walk.Z B t U - 1) ^ 2 ∂Walk.P t - VBf d (Rqc.PowerSums.κ d (stepC B) * t / d)|
       ≤ 0.0046 * Rqc.PowerSums.ε (stepC B) ^ 2 := by
   obtain ⟨k, rfl⟩ : ∃ k, d = k + 2 := ⟨d - 2, by omega⟩
-  have hH := Rqc.HC.harishChandra (k + 2)
-  have hvarZ := Walk.varZ B hH hB htr t
-  have hz2 := Fluct.zeta2_stepMat B hH (by omega) hB htr
-  have hz11 := Fluct.zeta11_stepMat B hH (by omega) hB htr
+  have hvarZ := Walk.varZ B hB htr t
+  have hz2 := Fluct.zeta2_stepMat B (by omega) hB htr
+  have hz11 := Fluct.zeta11_stepMat B (by omega) hB htr
   simp only [Walk.zeta2, Walk.zeta11, Setting.stepMat] at hvarZ hz2 hz11
   rw [hz2, hz11] at hvarZ
   push_cast at hvarZ hτd ⊢

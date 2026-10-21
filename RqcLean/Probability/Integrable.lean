@@ -8,7 +8,8 @@ import Mathlib.Tactic.Ring
 * `Rqc.integrable_of_continuous`: a continuous function from a compact space to a normed group is integrable for
   every finite Borel measure (the single copy of the "continuous on a compact space is integrable" argument:
   it covers `haarU`, `haarU.prod haarU`, path measures `Measure.pi`, real and complex valued functions);
-* `Rqc.sq_integral_sub`: `E g² − (E g)² = E (g − E g)²` on a probability space.
+* `Rqc.sq_integral_sub`: `E g² − (E g)² = E (g − E g)²` on a probability space (the unnormalised form of
+  `ProbabilityTheory.variance_def'`).
 -/
 
 open MeasureTheory

@@ -1,6 +1,7 @@
 import Noisy.TheoremA.ChainMarkov
 import Mathlib.Topology.ContinuousMap.Weierstrass
 import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
+import RqcLean.Analysis.Entropy
 
 /-!
 # Noisy/TheoremA/Lemma12: moments in `L²` ⇒ convergence of spectral statistics, in particular the entropy
@@ -47,15 +48,9 @@ namespace Lemma12
 theorem entropy_list {d : ℕ} (hd : 0 < d) {x : Fin d → ℝ} (hx : ∀ i, 0 ≤ x i) (hs : ∑ i, x i = d) :
     -∑ i, (x i / d) * Real.log (x i / d) = Real.log d - (∑ i, x i * Real.log (x i)) / d := by
   have hd' : (0 : ℝ) < d := Nat.cast_pos.mpr hd
-  have key : ∀ i, (x i / d) * Real.log (x i / d)
-      = (x i * Real.log (x i)) / d - (x i / d) * Real.log d := by
-    intro i
-    rcases (hx i).eq_or_lt with h | h
-    · rw [← h]; simp
-    · rw [Real.log_div h.ne' hd'.ne']; ring
-  simp_rw [key]
-  rw [Finset.sum_sub_distrib, ← Finset.sum_mul, ← Finset.sum_div, ← Finset.sum_div, hs, div_self hd'.ne']
-  ring
+  have h := Rqc.sum_div_mul_log_div x hx (by rw [hs]; exact hd')
+  rw [hs] at h
+  rw [h]; ring
 
 /-- the eigenvalue vector `x_i = d λ_i / tr X` of a Hermitian matrix, `0` for a non-Hermitian one -/
 def specVec {d : ℕ} (X : Mat d) : Fin d → ℝ :=
@@ -408,16 +403,9 @@ theorem prob_approx {f : ℝ → ℝ} (hf : ContinuousOn f (Set.Ici 0)) {C : ℝ
 theorem abs_mul_log_le {y : ℝ} (hy : 0 ≤ y) : |y * Real.log y| ≤ 1 * (1 + y ^ 2) := by
   rcases hy.eq_or_lt with h | h
   · rw [← h]; simp
-  · have h1 : Real.log y ≤ y - 1 := Real.log_le_sub_one_of_pos h
-    have h2 : -Real.log y ≤ y⁻¹ - 1 := by
-      have := Real.log_le_sub_one_of_pos (inv_pos.mpr h)
-      rwa [Real.log_inv] at this
-    have h3 : -(y * Real.log y) ≤ 1 - y := by
-      have := mul_le_mul_of_nonneg_left h2 h.le
-      rw [mul_sub, mul_inv_cancel₀ h.ne'] at this
-      linarith
-    rw [abs_le]
-    constructor <;> nlinarith [sq_nonneg y]
+  · have h1 := Rqc.abs_mul_log_le y h
+    have h2 : Real.exp (-1) ≤ 1 := Real.exp_le_one_iff.2 (by norm_num)
+    linarith
 
 /-- **Entropy form of Lemma 12.** There are `K` and `η' > 0` (depending only on `R, δ`; not on `d`, the probability space,
 the random matrix or `μ`) such that: if `X : Ω → M_d(ℂ)` is a.s. positive semidefinite with positive trace, `μ` is a

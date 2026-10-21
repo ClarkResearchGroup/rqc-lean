@@ -18,6 +18,7 @@ import Mathlib.Analysis.SpecialFunctions.Exponential
 import Mathlib.Analysis.SpecificLimits.Normed
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import RqcLean.Analysis.EulerMaclaurin
+import ExactEntropy.Tools.EulerMaclaurinKernel
 
 /-!
 # Theorem EDbound: the Euler–Maclaurin expansion of `EDEM(τ,d)`

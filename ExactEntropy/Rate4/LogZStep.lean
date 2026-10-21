@@ -1,5 +1,6 @@
 import ExactEntropy.Rate4.XiBound
 import RqcLean.Matrix.SpecSum
+import RqcLean.Analysis.LogTaylor
 import RqcLean.Probability.Integrable
 import RqcLean.Spectral.PowerSums
 
@@ -46,15 +47,6 @@ theorem lzs_continuous_xi_X (hd : 0 < d) (hB : IsUnit B.det) (t : ℕ) :
   have hden : Continuous (fun p : UG d × (Fin t → UG d) =>
       (Walk.X B t p.2).trace.re) := Complex.continuous_re.comp hX2.matrix_trace
   exact hnum.div hden (fun p => (xib_trace_pos B hd hB t p.2).ne')
-
-/-- `|log(1 + x)| ≤ |x|/(1 − e)` for `|x| ≤ e < 1` -/
-theorem lzs_abs_log_le {x e : ℝ} (hx : |x| ≤ e) (he : e < 1) :
-    |Real.log (1 + x)| ≤ |x| / (1 - e) := by
-  have hx1 : |-x| < 1 := by rw [abs_neg]; linarith
-  have h := Real.abs_log_sub_add_sum_range_le hx1 0
-  simp only [Finset.range_zero, Finset.sum_empty, zero_add, sub_neg_eq_add, abs_neg, pow_one] at h
-  refine h.trans (div_le_div_of_nonneg_left (abs_nonneg x) (by linarith : (0:ℝ) < 1 - e)
-    (by linarith : 1 - e ≤ 1 - |x|))
 
 /-- `log(1 + x) ≥ x − x²/(2(1 − e)²)` for `|x| ≤ e < 1` -/
 theorem lzs_log_ge {x e : ℝ} (hx : |x| ≤ e) (he : e < 1) :
@@ -126,7 +118,7 @@ theorem ell_abs_le (hd : 0 < d) (hB : IsUnit B.det) (hε : Rqc.PowerSums.ε (Set
       ≤ Rqc.PowerSums.ε (Setting.stepC B) / (1 - Rqc.PowerSums.ε (Setting.stepC B)) := by
   have hx := xi_abs_le_X B hd hB t V u
   unfold ell
-  exact (lzs_abs_log_le hx hε).trans (div_le_div_of_nonneg_right hx (by linarith))
+  exact (Rqc.abs_log_one_add_le hx hε).trans (div_le_div_of_nonneg_right hx (by linarith))
 
 theorem abs_aell_le (hd : 0 < d) (hB : IsUnit B.det) (hε : Rqc.PowerSums.ε (Setting.stepC B) < 1)
     (t : ℕ) (V : Fin t → UG d) :
@@ -213,7 +205,7 @@ theorem integral_Delta_sq_le (hd : 4 ≤ d) (hB : IsUnit B.det)
   -- `ℓ² ≤ ξ²/(1−ε)²`
   have hpt : ∀ u, ell B u (Walk.X B t V) ^ 2 ≤ Rate.xi B u (Walk.X B t V) ^ 2 / (1 - e) ^ 2 := by
     intro u
-    have h := lzs_abs_log_le (xi_abs_le_X B hd0 hB t V u) hε
+    have h := Rqc.abs_log_one_add_le (xi_abs_le_X B hd0 hB t V u) hε
     have h0 : 0 ≤ |ell B u (Walk.X B t V)| := abs_nonneg _
     have h2 := pow_le_pow_left₀ h0 h 2
     rw [sq_abs, div_pow, sq_abs] at h2

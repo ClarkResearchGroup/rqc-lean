@@ -1,5 +1,6 @@
 import ExactEntropy.Rate2.Master2
-import RqcLean.Analysis.EulerMaclaurin
+import ExactEntropy.Tools.ConfluentWeights
+import ExactEntropy.Tools.EulerMaclaurinKernel
 import RqcLean.Spectral.Alternant
 import RqcLean.Spectral.Labels
 import RqcLean.Spectral.Psi
@@ -23,7 +24,7 @@ Proof pattern (l. 231–239): with `β = δ + μ`, `c^μ_m(n) = n_μ ∏_{j≠m}
 (`Rqc.Spherical.vand_shift_div`); logarithmic derivatives are harmonic sums; at a zero value the factor
 `j = m − 1` is `(n − 1)/(−1)` and the rest telescopes. Templates: `Rate.c1_zero_one`,
 `Rate.hasDerivAt_c1_zero`, `Rate.c1_ss_one`, `Rate.hasDerivAt_c1_ss` (Master1 l. 200–330),
-`Rqc.Spherical.cm_succ_hasDerivAt`, `Rqc.Spherical.cOne_hasDerivAt`. Checked numerically in
+`Spherical.cm_succ_hasDerivAt`, `Spherical.cOne_hasDerivAt`. Checked numerically in
 `notes/rate_note2/formal_checks/check_weights2.py` (Lean 0-indexed form).
 -/
 
@@ -56,13 +57,13 @@ private theorem w2Pa_one (K a : ℕ) (ha : 1 ≤ a) : w2Pa K a 1 = ((K : ℝ) + 
     ring
 
 private theorem w2_harm (K a : ℕ) :
-    ∑ p : Fin K, 1 / ((p : ℝ) + a + 1) = Rqc.EulerMaclaurin.H (K + a) - Rqc.EulerMaclaurin.H a := by
+    ∑ p : Fin K, 1 / ((p : ℝ) + a + 1) = EulerMaclaurin.H (K + a) - EulerMaclaurin.H a := by
   induction K with
   | zero => simp
   | succ K ih =>
     rw [Fin.sum_univ_castSucc]
     simp only [Fin.val_castSucc, Fin.val_last]
-    rw [ih, show K + 1 + a = (K + a) + 1 by ring, Walk.Moments_H_succ]
+    rw [ih, show K + 1 + a = (K + a) + 1 by ring, EulerMaclaurin.H_succ]
     push_cast
     ring
 
@@ -78,7 +79,7 @@ private theorem w2_hasDerivAt_prod {ι : Type*} [DecidableEq ι] (s : Finset ι)
 
 private theorem w2Pa_hasDerivAt (K a : ℕ) (ha : 1 ≤ a) :
     HasDerivAt (w2Pa K a)
-      (((K : ℝ) + a) / a * (Rqc.EulerMaclaurin.H (K + a) - Rqc.EulerMaclaurin.H a)) 1 := by
+      (((K : ℝ) + a) / a * (EulerMaclaurin.H (K + a) - EulerMaclaurin.H a)) 1 := by
   have ha' : (1 : ℝ) ≤ a := by exact_mod_cast ha
   have hf : ∀ p ∈ (Finset.univ : Finset (Fin K)),
       HasDerivAt (fun n : ℝ => (n + (p : ℝ) + a) / ((p : ℝ) + a)) (1 / ((p : ℝ) + a)) 1 :=
@@ -109,15 +110,15 @@ private theorem w2_prod_erase_ite {n : ℕ} (g : Fin n → ℝ) (m : Fin n) :
     ite_eq_left rfl, one_mul]
   exact Finset.prod_congr rfl fun j hj => (ite_eq_right (Finset.mem_erase.mp hj).1).symm
 
-private theorem w2_H1 : Rqc.EulerMaclaurin.H 1 = 1 := by
-  simp [Rqc.EulerMaclaurin.H]
+private theorem w2_H1 : EulerMaclaurin.H 1 = 1 := by
+  simp [EulerMaclaurin.H]
 
-private theorem w2_H2 : Rqc.EulerMaclaurin.H 2 = 3 / 2 := by
-  have h := Walk.Moments_H_succ 1
+private theorem w2_H2 : EulerMaclaurin.H 2 = 3 / 2 := by
+  have h := EulerMaclaurin.H_succ 1
   rw [w2_H1] at h; norm_num at h; linarith
 
-private theorem w2_H3 : Rqc.EulerMaclaurin.H 3 = 11 / 6 := by
-  have h := Walk.Moments_H_succ 2
+private theorem w2_H3 : EulerMaclaurin.H 3 = 11 / 6 := by
+  have h := EulerMaclaurin.H_succ 2
   rw [w2_H2] at h; norm_num at h; linarith
 
 /-! label values, `d = k + 3` -/
@@ -331,7 +332,7 @@ theorem c2_zero_one : c2 (k + 3) 0 1 = nW3 ((k + 3 : ℕ) : ℝ) := by
 
 theorem hasDerivAt_c2_zero :
     HasDerivAt (c2 (k + 3) 0)
-      (nW3 ((k + 3 : ℕ) : ℝ) * (Rqc.EulerMaclaurin.H (k + 3 + 2) - 11 / 6)) 1 := by
+      (nW3 ((k + 3 : ℕ) : ℝ) * (EulerMaclaurin.H (k + 3 + 2) - 11 / 6)) 1 := by
   rw [show c2 (k + 3) 0 = fun n => nW2 ((k + 3 : ℕ) : ℝ) * w2Pa (k + 2) 3 n from
     funext w2_c2_zero_eq]
   convert (w2Pa_hasDerivAt (k + 2) 3 (by norm_num)).const_mul (nW2 ((k + 3 : ℕ) : ℝ)) using 1
@@ -349,7 +350,7 @@ theorem c2_one_one : c2 (k + 3) 1 1 = nW21 ((k + 3 : ℕ) : ℝ) := by
 
 theorem hasDerivAt_c2_one :
     HasDerivAt (c2 (k + 3) 1)
-      (nW21 ((k + 3 : ℕ) : ℝ) * (Rqc.EulerMaclaurin.H (k + 3 - 1) - 3 / 2)) 1 := by
+      (nW21 ((k + 3 : ℕ) : ℝ) * (EulerMaclaurin.H (k + 3 - 1) - 3 / 2)) 1 := by
   rw [show c2 (k + 3) 1 = fun n => nW2 ((k + 3 : ℕ) : ℝ) * ((3 - n) / 3 * w2Pa (k + 1) 1 n) from
     funext w2_c2_one_eq]
   have hA : HasDerivAt (fun n : ℝ => (3 - n) / 3) (-1 / 3) 1 :=
@@ -372,10 +373,10 @@ theorem hasDerivAt_c2_ss (i : Fin (k + 1)) :
     funext (w2_c2_ss_eq i)]
   have hA : HasDerivAt (fun n : ℝ => ((i : ℝ) + 4 - n) / ((i : ℝ) + 4)) (-1 / ((i : ℝ) + 4)) 1 :=
     ((hasDerivAt_id' (x := (1 : ℝ))).const_sub _).div_const _
-  have hcm : HasDerivAt (Rqc.Spherical.cm (k + 2) i.succ) (-(Rqc.Spherical.Rfac (k + 1) i 1)) 1 :=
-    Rqc.Spherical.cm_succ_hasDerivAt i
+  have hcm : HasDerivAt (Rqc.Spherical.cm (k + 2) i.succ) (-(Spherical.Rfac (k + 1) i 1)) 1 :=
+    Spherical.cm_succ_hasDerivAt i
   convert (hA.mul hcm).const_mul (nW2 ((k + 3 : ℕ) : ℝ)) using 1
-  rw [show Rqc.Spherical.cm (k + 2) i.succ 1 = 0 from Walk.Moments_cm_succ_one i, Rqc.Spherical.Rfac_one']
+  rw [show Rqc.Spherical.cm (k + 2) i.succ 1 = 0 from Walk.Moments_cm_succ_one i, Spherical.Rfac_one']
   unfold w2 nW2
   push_cast
   have h1 : (i : ℝ) + 1 ≠ 0 := by positivity
@@ -397,7 +398,7 @@ theorem c11_zero_one : c11 (k + 3) 0 1 = nW21 ((k + 3 : ℕ) : ℝ) := by
 
 theorem hasDerivAt_c11_zero :
     HasDerivAt (c11 (k + 3) 0)
-      (nW21 ((k + 3 : ℕ) : ℝ) * (Rqc.EulerMaclaurin.H (k + 3 + 1) - 4 / 3)) 1 := by
+      (nW21 ((k + 3 : ℕ) : ℝ) * (EulerMaclaurin.H (k + 3 + 1) - 4 / 3)) 1 := by
   rw [show c11 (k + 3) 0 = fun n => nW11 ((k + 3 : ℕ) : ℝ) * ((n + 1) * w2Pa (k + 1) 3 n) from
     funext w2_c11_zero_eq]
   have hA : HasDerivAt (fun n : ℝ => n + 1) 1 1 := (hasDerivAt_id' (x := (1 : ℝ))).add_const 1
@@ -433,7 +434,7 @@ theorem c11_two_one : c11 (k + 3) 2 1 = nW111 ((k + 3 : ℕ) : ℝ) := by
 
 theorem hasDerivAt_c11_two :
     HasDerivAt (c11 (k + 3) 2)
-      (nW111 ((k + 3 : ℕ) : ℝ) * (Rqc.EulerMaclaurin.H (k + 3 - 2) - 5 / 2)) 1 := by
+      (nW111 ((k + 3 : ℕ) : ℝ) * (EulerMaclaurin.H (k + 3 - 2) - 5 / 2)) 1 := by
   rw [show c11 (k + 3) 2 = fun n => nW11 ((k + 3 : ℕ) : ℝ)
       * ((3 - n) / 3 * ((2 - n) / 2 * w2Pa k 1 n)) from funext w2_c11_two_eq]
   have hA3 : HasDerivAt (fun n : ℝ => (3 - n) / 3) (-1 / 3) 1 :=
@@ -463,10 +464,10 @@ theorem hasDerivAt_c11_sss (i : Fin k) :
     ((hasDerivAt_id' (x := (1 : ℝ))).const_sub _).div_const _
   have hA3 : HasDerivAt (fun n : ℝ => ((i : ℝ) + 3 - n) / ((i : ℝ) + 3)) (-1 / ((i : ℝ) + 3)) 1 :=
     ((hasDerivAt_id' (x := (1 : ℝ))).const_sub _).div_const _
-  convert (hA4.mul (hA3.mul (Rqc.Spherical.cm_succ_hasDerivAt i))).const_mul
+  convert (hA4.mul (hA3.mul (Spherical.cm_succ_hasDerivAt i))).const_mul
     (nW11 ((k + 3 : ℕ) : ℝ)) using 1
   simp only [Pi.mul_apply]
-  rw [Walk.Moments_cm_succ_one, Rqc.Spherical.Rfac_one']
+  rw [Walk.Moments_cm_succ_one, Spherical.Rfac_one']
   unfold w11 nW11
   push_cast
   have h1 : (i : ℝ) + 1 ≠ 0 := by positivity

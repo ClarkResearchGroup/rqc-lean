@@ -15,7 +15,7 @@ namespace Rqc
 
 /-! ## Labels -/
 
-/-- the paper's label `δ + n e_m`, `m` 1-indexed (`1 ≤ m ≤ d`) -/
+/-- the label `δ + n e_m`, `m` 1-indexed (`1 ≤ m ≤ d`) -/
 def emLabel (d : ℕ) (n : ℝ) (m : ℕ) : Fin d → ℝ :=
   fun j => staircase d j + if (j : ℕ) + 1 = m then n else 0
 
@@ -30,8 +30,5 @@ theorem emLabel_eq_shift (d : ℕ) (n : ℝ) (m : ℕ) (hm : 1 ≤ m) (hmd : m �
   congr 1
   apply if_congr _ rfl rfl
   omega
-
-theorem emLabel_apply (d : ℕ) (n : ℝ) (m : ℕ) (j : Fin d) :
-    emLabel d n m j = staircase d j + if (j : ℕ) + 1 = m then n else 0 := rfl
 
 end Rqc

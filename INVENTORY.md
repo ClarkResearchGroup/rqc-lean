@@ -33,11 +33,11 @@ docstrings. See `README.md` for the overview and `CLAUDE.md` for working notes.
 
 | directory | files / lines | content |
 |---|---|---|
-| `Analysis/` | 8 / 1.9k | `ExpLog`, `LogTaylor` (determinant floor, log-ratio bound), `Sums`, `Entropy`, `KL`, `Gronwall`, `Moments` (log-convexity), `EulerMaclaurin` |
-| `Probability/` | 6 / 0.7k | `Integrable`, `Path` (i.i.d. path measures), `ChebSplit`, `Tail` (shifted Chebyshev), `CauchySchwarz`, `Minkowski` |
+| `Analysis/` | 9 / 1.4k | `ExpLog`, `LogTaylor` (log-Taylor bounds), `Sums`, `Entropy`, `KL`, `Gronwall`, `Moments` (log-convexity), `Monotone`, `EulerMaclaurin` (generic formula) |
+| `Probability/` | 5 / 0.3k | `Integrable`, `Path` (i.i.d. path measures), `Tail` (shifted Chebyshev), `CauchySchwarz`, `Minkowski` |
 | `Matrix/` | 16 / 6.8k | `Basic`, `Frobenius`, `SpecSum`, `UnitaryInvariant`, `Frame`, `Loewner`, `TracePower`, `Poly`, `AffSq`, `Log`, `SqrtResolvent`, `Klein`, `EntropyGrad`, `SchurTest`, `Pivot`, `Cholesky` |
 | `Haar/` | 18 / 6.8k | `Basic` (`UG`, `haarU`), `Conj`, `MatrixIntegral`, `Commutant`, `Twirl1`, `Twirl2`, `Twirl2Operator`, `Twirl2Real`, `Twirl3`, `DiagMoments`, `RowDirichlet`, and `Poincare/` (7 files: `Rqc.poincareU`) |
-| `Spectral/` | 9 / 3.6k | `PowerSums`, `Alternant`, `Labels`, `CharFormula`, `Psi`, and `HarishChandra/` (4 files: `Rqc.HC.harishChandra`) |
+| `Spectral/` | 10 / 3.4k | `PowerSums`, `Alternant`, `Labels`, `CharFormula`, `Psi`, `Master`, and `HarishChandra/` (4 files: `Rqc.HC.harishChandra`) |
 | `Circuit/` | 1 / 0.6k | `Chain`: Markov chains driven by i.i.d. gates (kernel powers, tower, Doob variance telescope) |
 | `Channel/` | 2 / 0.4k | `Kraus` (`krausMap`, `krausAdj`, Choi purity), `EffectChain` (restart, almost-sure invariance) |
 | `Audit.lean` | 307 lines | 290 `#print axioms` lines for the core headline results |
@@ -50,6 +50,7 @@ Entropy of the walk `W_t = U_t B ⋯ U_1 B`. Spine: `theorem1Lim → theoremConc
 |---|---|---|
 | top level (32 files) | 32 / 3.0k | the ten Statement files; `Proof.lean`, `Bridge.lean` (Statement-to-library lemmas), `Main.lean` (Theorems 1 and 2 on the process), `Setting`, `HaarStep` (walk step and trace moments), `CleanFromExplicit`, `EulerMaclaurin`, `EulerMaclaurinJ`, `EntropyIdentity`, `MeanChannel`, `FluctSimple`, `VarZBound`, the `*Proof*` files of the variance, concentration and mean theorems, `Theorem1Lim`, `PoincareBridge` |
 | `Walk/`, `OneStep/`, `Brownian/`, `MeanVsD/`, `Fluct/`, `Analysis/` | 4+1+1+1+3+2 / 2.5k | the walk as an `Rqc.Chain`, exact moments, one-step relation, Brownian comparison, mean and fluctuation channels, `D` in closed form |
+| `Tools/` | 5 / 1.3k | analysis moved out of the core in W8-a: `ChebSplit`, `DetFloor` (determinant floor, log-ratio bound), `EulerMaclaurinKernel` (`H`, `g`, `Φ`, `Γ`, `φ`, `\|g⁗\| ≤ τ⁵/5`), `PowerSumBounds` (`κ ≤ 1.004 ε²`), `ConfluentWeights` (`cOne`, `Rfac` near `n = 1`) |
 | `CChannel/` | 6 / 2.1k | one-step pivot algebra (`PivotAlgebra`, `PivotRel`, `PivotM1`), Lemma m2 (`Em2SqAlg`), `Zeta4`/`Zeta4Proof` (the degree-four spherical values) |
 | `Variance/` | 12 / 3.2k | Tier 1/2 variance bounds, conditional on a Poincaré inequality (`Telescope`, `AffSq`, `Klein2`, `Pointwise`, `OneStep1`, `UpperGrad`, `PropA`, `Tier1`, `Tier2`, `Moments`, `MomentsScalar`, `Spectral`) |
 | `Route2/` | 8 / 3.2k | θ-free variance bound (`Gradient`, `IncrTwirl`, `Increment`, `RUpperGrad`, `StepVar`, `Scalar`, `Assembly`, `Final`) |

@@ -2,7 +2,7 @@ import ExactEntropy.Rate.Defs
 import ExactEntropy.EulerMaclaurin
 import RqcLean.Spectral.PowerSums
 import ExactEntropy.FluctSimple
-import RqcLean.Analysis.EulerMaclaurin
+import ExactEntropy.Tools.EulerMaclaurinKernel
 
 /-!
 # Rate note 2 (`notes/rate_note2/rate_note2.tex`): scalar definitions
@@ -30,7 +30,7 @@ namespace Rate2
 /-! ## §1: the functions of `τ` -/
 
 /-- `Ein(τ) = ∫₀^τ (1 − e^{−s})/s ds = −∫₀¹ g_τ(u) du` (so `EulerMaclaurin.D τ = Ein τ − 1 + (1−e^{−τ})/τ`) -/
-def Ein (τ : ℝ) : ℝ := -∫ u in (0 : ℝ)..1, Rqc.EulerMaclaurin.g τ u
+def Ein (τ : ℝ) : ℝ := -∫ u in (0 : ℝ)..1, EulerMaclaurin.g τ u
 
 /-- `c(τ) = (τ²/2) Ein(τ) + τ²/4 + τ − 1/2 + (1−τ)e^{−τ}/2` (rate note, Rem. 4.3) -/
 def cfun (τ : ℝ) : ℝ := τ ^ 2 / 2 * Ein τ + τ ^ 2 / 4 + τ - 1 / 2 + (1 - τ) * exp (-τ) / 2

@@ -2,23 +2,21 @@ import Mathlib.Analysis.MeanInequalitiesPow
 import Mathlib.Tactic.GCongr
 
 /-!
-# Moments of a mean-one sequence (`moment_theorem.tex`, Lemma 3)
+# Moments of a mean-one nonnegative sequence
 
-For `x : Fin d → ℝ` with `x ≥ 0` and `∑ x = d > 0` (e.g. the eigenvalues of `dρ`) put `m̃_k = mt x k = (1/d) ∑ xᵢᵏ`
-(namespace `Rqc.LogConvex`; distinct from the matrix function `NoisyA.mt` of `Noisy/TheoremA/Statement.lean`). The proofs use
+For `x : Fin d → ℝ` with `x ≥ 0` and `∑ x = d > 0` (for example the eigenvalues of `d ρ` for a density matrix `ρ`)
+put `m̃_k = momentMean x k = (1/d) ∑ xᵢᵏ` (namespace `Rqc.LogConvex`).  The proofs use
 only one tool, `cheb_weighted` (Chebyshev's sum inequality with nonnegative weights, proved from the double sum
 `∑ᵢⱼ wᵢwⱼ (fᵢ − fⱼ)(gᵢ − gⱼ) ≥ 0`), with weights `wᵢ = xᵢ`: `x^a` and `x^b` are similarly ordered, so
 `(∑ x·x^{a-1})(∑ x·x^{b-1}) ≤ (∑ x)(∑ x·x^{a-1}x^{b-1})`, i.e. `m̃_a m̃_b ≤ m̃_{a+b-1}`.
 
-* `mt_zero`, `mt_one`: `m̃_0 = m̃_1 = 1`; `mt_nonneg`;
-* `mt_mono`: `m̃_k ≤ m̃_{k+1}` (Chebyshev with weights `1`, `f = x`, `g = x^k`); `mt_monotone`;
-* `one_le_mt`: `1 ≤ m̃_k` (from `m̃_0 = 1` and monotonicity);
-* `mt_mul_le`: `m̃_a m̃_b ≤ m̃_{a+b-1}` for `a, b ≥ 1`;
-* `prod_mt_le` (finset of indices) and `multiset_prod_mt_le` (multiset of indices): anchored log-convexity
-  `∏ᵢ m̃_{kᵢ} ≤ m̃_{1 + ∑ᵢ (kᵢ − 1)}` for all `kᵢ ≥ 1` (induction on `mt_mul_le`);
-* `mt_succ_le`: `m̃_{k+1} ≤ d · m̃_k` (since `xᵢ ≤ ∑ x = d`); `mt_le_pow`: `m̃_k ≤ d^{k-1}` for `k ≥ 1`.
-
-Inputs for the matrix case: apply to the eigenvalues of `d X / tr X` (`x ≥ 0`, `∑ x = d`).
+* `momentMean_zero`, `momentMean_one`: `m̃_0 = m̃_1 = 1`; `momentMean_nonneg`;
+* `momentMean_mono`: `m̃_k ≤ m̃_{k+1}` (Chebyshev with weights `1`, `f = x`, `g = x^k`); `momentMean_monotone`;
+* `one_le_momentMean`: `1 ≤ m̃_k` (from `m̃_0 = 1` and monotonicity);
+* `momentMean_mul_le`: `m̃_a m̃_b ≤ m̃_{a+b-1}` for `a, b ≥ 1`;
+* `prod_momentMean_le` (finset of indices) and `multiset_prod_momentMean_le` (multiset of indices): anchored
+  log-convexity `∏ᵢ m̃_{kᵢ} ≤ m̃_{1 + ∑ᵢ (kᵢ − 1)}` for all `kᵢ ≥ 1` (induction on `momentMean_mul_le`);
+* `momentMean_succ_le`: `m̃_{k+1} ≤ d · m̃_k` (since `xᵢ ≤ ∑ x = d`); `momentMean_le_pow`: `m̃_k ≤ d^{k-1}` for `k ≥ 1`.
 -/
 
 open Finset
@@ -53,17 +51,17 @@ variable {d : ℕ} {x : Fin d → ℝ}
 
 /-- `m̃_k = (1/d) ∑ᵢ xᵢᵏ`: the `k`-th moment of the empirical distribution of `x` (for the eigenvalues `x` of
 `dρ`, this is `m̃_k(ρ)`). -/
-def mt (x : Fin d → ℝ) (k : ℕ) : ℝ := (∑ i, x i ^ k) / d
+def momentMean (x : Fin d → ℝ) (k : ℕ) : ℝ := (∑ i, x i ^ k) / d
 
-theorem mt_zero (hd : 0 < d) : mt x 0 = 1 := by
+theorem momentMean_zero (hd : 0 < d) : momentMean x 0 = 1 := by
   have : (d : ℝ) ≠ 0 := by positivity
-  simp [mt, this]
+  simp [momentMean, this]
 
-theorem mt_one (hd : 0 < d) (hs : ∑ i, x i = d) : mt x 1 = 1 := by
+theorem momentMean_one (hd : 0 < d) (hs : ∑ i, x i = d) : momentMean x 1 = 1 := by
   have : (d : ℝ) ≠ 0 := by positivity
-  simp [mt, hs, this]
+  simp [momentMean, hs, this]
 
-theorem mt_nonneg (hx : ∀ i, 0 ≤ x i) (k : ℕ) : 0 ≤ mt x k :=
+theorem momentMean_nonneg (hx : ∀ i, 0 ≤ x i) (k : ℕ) : 0 ≤ momentMean x k :=
   div_nonneg (sum_nonneg fun i _ => pow_nonneg (hx i) k) (Nat.cast_nonneg d)
 
 /-- two powers of a nonnegative number are similarly ordered -/
@@ -89,44 +87,44 @@ theorem sum_pow_mul_sum_pow_le (hx : ∀ i, 0 ≤ x i) (hs : ∑ i, x i = d) (a 
 
 /-- **Anchored log-convexity, two factors**: `m̃_a m̃_b ≤ m̃_{a+b-1}` for `a, b ≥ 1`
 (`x ≥ 0`, `∑ x = d`). -/
-theorem mt_mul_le (hd : 0 < d) (hx : ∀ i, 0 ≤ x i) (hs : ∑ i, x i = d) {a b : ℕ}
-    (ha : 1 ≤ a) (hb : 1 ≤ b) : mt x a * mt x b ≤ mt x (a + b - 1) := by
+theorem momentMean_mul_le (hd : 0 < d) (hx : ∀ i, 0 ≤ x i) (hs : ∑ i, x i = d) {a b : ℕ}
+    (ha : 1 ≤ a) (hb : 1 ≤ b) : momentMean x a * momentMean x b ≤ momentMean x (a + b - 1) := by
   obtain ⟨a, rfl⟩ := Nat.exists_eq_add_of_le' ha
   obtain ⟨b, rfl⟩ := Nat.exists_eq_add_of_le' hb
   have hd' : (0 : ℝ) < d := by exact_mod_cast hd
   have h := sum_pow_mul_sum_pow_le hx hs a b
   have e : a + 1 + (b + 1) - 1 = a + b + 1 := by omega
   rw [e]
-  unfold mt
+  unfold momentMean
   rw [div_mul_div_comm, div_le_div_iff₀ (by positivity) hd']
   nlinarith [h, hd']
 
 /-- `m̃_k ≤ m̃_{k+1}` (`x ≥ 0`, `∑ x = d`) -/
-theorem mt_mono (hd : 0 < d) (hx : ∀ i, 0 ≤ x i) (hs : ∑ i, x i = d) (k : ℕ) :
-    mt x k ≤ mt x (k + 1) := by
+theorem momentMean_mono (hd : 0 < d) (hx : ∀ i, 0 ≤ x i) (hs : ∑ i, x i = d) (k : ℕ) :
+    momentMean x k ≤ momentMean x (k + 1) := by
   have hd' : (0 : ℝ) < d := by exact_mod_cast hd
   have h := cheb_weighted univ (fun _ => (1 : ℝ)) x (fun i => x i ^ k) (fun _ _ => zero_le_one)
     (fun i _ j _ => by simpa using pow_similarly_ordered (hx i) (hx j) 1 k)
   simp only [one_mul, sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul, mul_one, hs] at h
-  unfold mt
+  unfold momentMean
   rw [div_le_div_iff_of_pos_right hd']
   have h2 : ∑ i, x i * x i ^ k = ∑ i, x i ^ (k + 1) := sum_congr rfl fun i _ => by ring
   rw [h2] at h
   nlinarith [h, hd']
 
-theorem mt_monotone (hd : 0 < d) (hx : ∀ i, 0 ≤ x i) (hs : ∑ i, x i = d) : Monotone (mt x) :=
-  monotone_nat_of_le_succ (mt_mono hd hx hs)
+theorem momentMean_monotone (hd : 0 < d) (hx : ∀ i, 0 ≤ x i) (hs : ∑ i, x i = d) : Monotone (momentMean x) :=
+  monotone_nat_of_le_succ (momentMean_mono hd hx hs)
 
 /-- `1 ≤ m̃_k` -/
-theorem one_le_mt (hd : 0 < d) (hx : ∀ i, 0 ≤ x i) (hs : ∑ i, x i = d) (k : ℕ) : 1 ≤ mt x k := by
-  have := mt_monotone hd hx hs (Nat.zero_le k)
-  rwa [mt_zero hd] at this
+theorem one_le_momentMean (hd : 0 < d) (hx : ∀ i, 0 ≤ x i) (hs : ∑ i, x i = d) (k : ℕ) : 1 ≤ momentMean x k := by
+  have := momentMean_monotone hd hx hs (Nat.zero_le k)
+  rwa [momentMean_zero hd] at this
 
 /-- `m̃_{k+1} ≤ d m̃_k` (every `xᵢ ≤ ∑ x = d`) -/
-theorem mt_succ_le (hd : 0 < d) (hx : ∀ i, 0 ≤ x i) (hs : ∑ i, x i = d) (k : ℕ) :
-    mt x (k + 1) ≤ d * mt x k := by
+theorem momentMean_succ_le (hd : 0 < d) (hx : ∀ i, 0 ≤ x i) (hs : ∑ i, x i = d) (k : ℕ) :
+    momentMean x (k + 1) ≤ d * momentMean x k := by
   have hd' : (0 : ℝ) < d := by exact_mod_cast hd
-  unfold mt
+  unfold momentMean
   rw [← mul_div_assoc, div_le_div_iff_of_pos_right hd', Finset.mul_sum]
   refine sum_le_sum fun i _ => ?_
   have hxi : x i ≤ d := hs ▸ single_le_sum (fun j _ => hx j) (mem_univ i)
@@ -134,12 +132,12 @@ theorem mt_succ_le (hd : 0 < d) (hx : ∀ i, 0 ≤ x i) (hs : ∑ i, x i = d) (k
   exact mul_le_mul_of_nonneg_right hxi (pow_nonneg (hx i) k)
 
 /-- `m̃_k ≤ d^{k-1}` for `k ≥ 1` -/
-theorem mt_le_pow (hd : 0 < d) (hx : ∀ i, 0 ≤ x i) (hs : ∑ i, x i = d) {k : ℕ} (hk : 1 ≤ k) :
-    mt x k ≤ (d : ℝ) ^ (k - 1) := by
+theorem momentMean_le_pow (hd : 0 < d) (hx : ∀ i, 0 ≤ x i) (hs : ∑ i, x i = d) {k : ℕ} (hk : 1 ≤ k) :
+    momentMean x k ≤ (d : ℝ) ^ (k - 1) := by
   induction k, hk using Nat.le_induction with
-  | base => simp [mt_one hd hs]
+  | base => simp [momentMean_one hd hs]
   | succ k hk ih =>
-    calc mt x (k + 1) ≤ d * mt x k := mt_succ_le hd hx hs k
+    calc momentMean x (k + 1) ≤ d * momentMean x k := momentMean_succ_le hd hx hs k
       _ ≤ d * (d : ℝ) ^ (k - 1) := by gcongr
       _ = (d : ℝ) ^ (k + 1 - 1) := by
         obtain ⟨j, rfl⟩ := Nat.exists_eq_add_of_le' hk
@@ -147,35 +145,35 @@ theorem mt_le_pow (hd : 0 < d) (hx : ∀ i, 0 ≤ x i) (hs : ∑ i, x i = d) {k 
 
 /-- **Anchored log-convexity** (finite products): for `kᵢ ≥ 1`,
 `∏ᵢ m̃_{kᵢ} ≤ m̃_{1 + ∑ᵢ (kᵢ − 1)}`. -/
-theorem prod_mt_le (hd : 0 < d) (hx : ∀ i, 0 ≤ x i) (hs : ∑ i, x i = d) {ι : Type*} (s : Finset ι)
+theorem prod_momentMean_le (hd : 0 < d) (hx : ∀ i, 0 ≤ x i) (hs : ∑ i, x i = d) {ι : Type*} (s : Finset ι)
     (k : ι → ℕ) (hk : ∀ i ∈ s, 1 ≤ k i) :
-    ∏ i ∈ s, mt x (k i) ≤ mt x (1 + ∑ i ∈ s, (k i - 1)) := by
+    ∏ i ∈ s, momentMean x (k i) ≤ momentMean x (1 + ∑ i ∈ s, (k i - 1)) := by
   classical
   induction s using Finset.induction_on with
-  | empty => simp [mt_one hd hs]
+  | empty => simp [momentMean_one hd hs]
   | insert a s ha ih =>
     rw [prod_insert ha, sum_insert ha]
     have hka : 1 ≤ k a := hk a (mem_insert_self a s)
     have ih' := ih fun i hi => hk i (mem_insert_of_mem hi)
-    calc mt x (k a) * ∏ i ∈ s, mt x (k i) ≤ mt x (k a) * mt x (1 + ∑ i ∈ s, (k i - 1)) :=
-          mul_le_mul_of_nonneg_left ih' (mt_nonneg hx _)
-      _ ≤ mt x (k a + (1 + ∑ i ∈ s, (k i - 1)) - 1) := mt_mul_le hd hx hs hka (by omega)
-      _ = mt x (1 + ((k a - 1) + ∑ i ∈ s, (k i - 1))) := by congr 1; omega
+    calc momentMean x (k a) * ∏ i ∈ s, momentMean x (k i) ≤ momentMean x (k a) * momentMean x (1 + ∑ i ∈ s, (k i - 1)) :=
+          mul_le_mul_of_nonneg_left ih' (momentMean_nonneg hx _)
+      _ ≤ momentMean x (k a + (1 + ∑ i ∈ s, (k i - 1)) - 1) := momentMean_mul_le hd hx hs hka (by omega)
+      _ = momentMean x (1 + ((k a - 1) + ∑ i ∈ s, (k i - 1))) := by congr 1; omega
 
 /-- **Anchored log-convexity** (multisets of indices `≥ 1`). -/
-theorem multiset_prod_mt_le (hd : 0 < d) (hx : ∀ i, 0 ≤ x i) (hs : ∑ i, x i = d) (κ : Multiset ℕ)
+theorem multiset_prod_momentMean_le (hd : 0 < d) (hx : ∀ i, 0 ≤ x i) (hs : ∑ i, x i = d) (κ : Multiset ℕ)
     (hκ : ∀ k ∈ κ, 1 ≤ k) :
-    (κ.map (mt x)).prod ≤ mt x (1 + (κ.map (· - 1)).sum) := by
+    (κ.map (momentMean x)).prod ≤ momentMean x (1 + (κ.map (· - 1)).sum) := by
   induction κ using Multiset.induction_on with
-  | empty => simp [mt_one hd hs]
+  | empty => simp [momentMean_one hd hs]
   | cons a κ ih =>
     simp only [Multiset.map_cons, Multiset.prod_cons, Multiset.sum_cons]
     have hka : 1 ≤ a := hκ a (Multiset.mem_cons_self a κ)
     have ih' := ih fun i hi => hκ i (Multiset.mem_cons_of_mem hi)
-    calc mt x a * (κ.map (mt x)).prod ≤ mt x a * mt x (1 + (κ.map (· - 1)).sum) :=
-          mul_le_mul_of_nonneg_left ih' (mt_nonneg hx _)
-      _ ≤ mt x (a + (1 + (κ.map (· - 1)).sum) - 1) := mt_mul_le hd hx hs hka (by omega)
-      _ = mt x (1 + ((a - 1) + (κ.map (· - 1)).sum)) := by congr 1; omega
+    calc momentMean x a * (κ.map (momentMean x)).prod ≤ momentMean x a * momentMean x (1 + (κ.map (· - 1)).sum) :=
+          mul_le_mul_of_nonneg_left ih' (momentMean_nonneg hx _)
+      _ ≤ momentMean x (a + (1 + (κ.map (· - 1)).sum) - 1) := momentMean_mul_le hd hx hs hka (by omega)
+      _ = momentMean x (1 + ((a - 1) + (κ.map (· - 1)).sum)) := by congr 1; omega
 
 end Rqc.LogConvex
 

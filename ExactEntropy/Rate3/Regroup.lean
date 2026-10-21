@@ -1,7 +1,7 @@
 import ExactEntropy.Rate3.Defs
+import RqcLean.Spectral.Master
 import ExactEntropy.Rate2.Comp2
 import ExactEntropy.Rate2.Brown2
-import RqcLean.Spectral.HarishChandra.Assembly
 import RqcLean.Spectral.PowerSums
 
 /-!
@@ -134,7 +134,7 @@ private theorem rg_dT0 (hB : IsUnit B.det) (htr : (Setting.stepMat B).trace.re =
           / (2 * ((k + 3 : ℕ) : ℝ) ^ 2))
       - ∑ m ∈ Icc 2 (k + 3), Rate.Wm (k + 3) m
           * (OneStep.zeta B m ^ t - Rate.zB (k + 3) (Rate2.tau3 B t) m) := by
-  have hg := MeanVsD.gap (k := k + 2) B (Rqc.HC.harishChandra (k + 3)) hB htr t (g₁ := Rate.g1 B)
+  have hg := MeanVsD.gap (k := k + 2) B hB htr t (g₁ := Rate.g1 B)
     (OneStep.g1_hasDerivAt (k := k + 2) B hB)
   rw [Brownian.ED_brownian (by omega)] at hg
   have hg' : ∫ U, Walk.Dhat B t U ∂(Walk.P t)

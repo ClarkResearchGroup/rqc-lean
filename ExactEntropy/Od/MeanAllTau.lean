@@ -1,8 +1,9 @@
 import ExactEntropy.Od.MeanId
+import RqcLean.Spectral.Master
+import ExactEntropy.Tools.PowerSumBounds
 import ExactEntropy.Main
 import ExactEntropy.Fluct.VarZ
 import ExactEntropy.EulerMaclaurinJ
-import RqcLean.Spectral.HarishChandra.Assembly
 import RqcLean.Spectral.PowerSums
 import RqcLean.Spectral.Psi
 
@@ -26,7 +27,7 @@ namespace Od
 variable {d : ℕ} (B : Matrix (Fin d) (Fin d) ℂ)
 
 /-- `MeanVsD.mean_vs_D_gen` with `K̃` in place of `K`. -/
-theorem mean_vs_D_gen_tilde (H : Rqc.Spectral.HarishChandra d) (hB : IsUnit B.det)
+theorem mean_vs_D_gen_tilde (hB : IsUnit B.det)
     (htr : (Setting.stepMat B).trace.re = d) (hd : 3 ≤ d)
     (hε : Rqc.PowerSums.ε (Setting.stepC B) ≤ 1 / 33) (hp2 : 0 < Rqc.PowerSums.p (Setting.stepC B) 2)
     (t : ℕ) (ht : 1 ≤ t) (ηb : ℝ)
@@ -46,7 +47,7 @@ theorem mean_vs_D_gen_tilde (H : Rqc.Spectral.HarishChandra d) (hB : IsUnit B.de
     Rqc.PowerSums.κ_pos (by omega) _ hp2
   have ht1 : (1 : ℝ) ≤ t := by exact_mod_cast ht
   have hτpos : 0 < τ := by positivity
-  have h1 := MeanVsD.comparison B H hB htr hd hε hp2 t ht ηb hηb hηb1
+  have h1 := MeanVsD.comparison B hB htr hd hε hp2 t ht ηb hηb hηb1
   rw [Brownian.ED_brownian (by omega)] at h1
   have h2 := EulerMaclaurin.EDbound_tilde τ hτpos (k + 1) (by omega)
   have hdpos : (0 : ℝ) < ((k + 1 : ℕ) : ℝ) := by positivity
@@ -90,7 +91,7 @@ theorem ED_all_tau (hB : IsUnit B.det) (htr : (stepMat B).trace.re = d) (hd : 16
   have hq0 : 0 ≤ q := div_nonneg (abs_nonneg _) hp2.le
   have hρ0 : 0 ≤ ε + ε ^ 2 / (1 - ε) := add_nonneg hε0 (div_nonneg (sq_nonneg _) (by linarith))
   have hccle : cc ≤ 2.1 * ε ^ 2 :=
-    CleanFromExplicit.cPivot_le _ _ _ hε0 hε hκ0 (Rqc.PowerSums.κ_le_eps hd c) hρ0 le_rfl
+    CleanFromExplicit.cPivot_le _ _ _ hε0 hε hκ0 (PowerSums.κ_le_eps hd c) hρ0 le_rfl
   have hcc0 : 0 ≤ cc := by
     rw [hcc]; unfold CleanFromExplicit.cPivot
     have : 0 ≤ ε ^ 2 / (1 - ε) := div_nonneg (sq_nonneg _) (by linarith)
@@ -98,7 +99,7 @@ theorem ED_all_tau (hB : IsUnit B.det) (htr : (stepMat B).trace.re = d) (hd : 16
     linarith
   have he2 : ε ^ 2 ≤ (1 / 33) ^ 2 := pow_le_pow_left₀ hε0 hε 2
   have hηb1 : q + cc < 1 := by nlinarith
-  have hmain := mean_vs_D_gen_tilde B (Rqc.HC.harishChandra d) hB htr (by omega) hε hp2 t ht (q + cc)
+  have hmain := mean_vs_D_gen_tilde B hB htr (by omega) hε hp2 t ht (q + cc)
     (fun m hm hmd => MeanVsD.ηb_le (by omega) c hε hp2 m hm hmd) hηb1
   rw [Main.Main_δD] at hmain
   have hsmall : q + cc ≤ 1 / 11 := by nlinarith

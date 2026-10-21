@@ -18,7 +18,7 @@ never imports project files.
 ```lean
 import RqcLean                      -- everything except RqcLean.Audit
 import RqcLean.Haar.Twirl2          -- or individual modules
-import RqcLean.Spectral.HarishChandra.Assembly
+import RqcLean.Spectral.Master
 ```
 
 Build with `lake build RqcLean` (Mathlib `403547f`, Lean `v4.34.0-rc2`; see `../CLAUDE.md` for putting `lake` on `PATH`).
@@ -30,8 +30,8 @@ Build with `lake build RqcLean` (Mathlib `403547f`, Lean `v4.34.0-rc2`; see `../
 `Rqc.Cubic` (degree-3 twirl), `Rqc.DiagMoments` (diagonal tables), `Rqc.HC` (Dirichlet row, secular map, Schur complement
 `schurC`, Harish-Chandra), `Rqc.Spherical` (alternants, `vand`, `staircase`, `shift`, alternant-form `psi`), `Rqc.Spectral`
 (pivot-transform `psi`, `HarishChandra`, `master`), `Rqc.CharFormula`, `Rqc.PowerSums` (`p`, `ε`, `κ`), `Rqc.Poincare`
-(proof of the Poincare inequality), `Rqc.Chain`, `Rqc.LogConvex`, `Rqc.ChebSplit`, `Rqc.DetFloor`, `Rqc.LogRatioBound`,
-`Rqc.EulerMaclaurin`, `Rqc.SqrtResolvent`. Check the file header of a module for its namespace; `open Rqc.PowerSums` etc.
+(proof of the Poincare inequality), `Rqc.Chain`, `Rqc.LogConvex`,
+`Rqc.EulerMaclaurin`, `Rqc.LogTaylor`, `Rqc.SqrtResolvent`. Check the file header of a module for its namespace; `open Rqc.PowerSums` etc.
 
 **Objects.**
 - `UG d := Matrix.unitaryGroup (Fin d) ℂ` (an `abbrev`, `d` explicit). Matrices are `Matrix (Fin d) (Fin d) ℂ`, always
@@ -48,7 +48,7 @@ Build with `lake build RqcLean` (Mathlib `403547f`, Lean `v4.34.0-rc2`; see `../
   `Matrix.of fun p q => ∫ U, … p q ∂haarU`.
 - Loewner order is never the matrix `≤`; it is `(B - A).PosSemidef`, `(c • 1 - H).PosSemidef`, `(H + c • 1).PosSemidef`.
 - Several functions are total by convention: `specSum f X`, `vnEntropy X`, `vnGradSq X`, `mlog X` are `0` off the
-  Hermitian matrices; division by zero is `0` (e.g. `Rqc.Spherical.psi` at repeated labels).
+  Hermitian matrices; division by zero is `0` (e.g. `Rqc.Spherical.alternantPsi` at repeated labels).
 - `Mat` and `𝕄` in module headers are local notations, not exported.
 
 **Hypotheses on `d`.** Degree 1 needs `0 < d`; degree 2 needs `2 ≤ d` (`hd : 2 ≤ d`); the degree-3 table `3 ≤ d`; `diag4`
@@ -70,8 +70,8 @@ Those files are the audit surface: a reader checks what is proved by reading one
 `ExactEntropyStatement.poincareU'` therefore lives in `ExactEntropy/PoincareBridge.lean`). Do not edit a Statement file
 without saying so.
 
-**Name traps.** `Rqc.Spectral.psi α X` is the pivot transform (definition); `Rqc.Spherical.psi α y` is the alternant
-ratio; they are equal at simple spectra by Harish-Chandra. `Rqc.LogConvex.mt` is a scalar moment (`NoisyA.mt` in the
+**Name traps.** `Rqc.Spectral.psi α X` is the pivot transform (definition); `Rqc.Spherical.alternantPsi α y` is the alternant
+ratio; they are equal at simple spectra by Harish-Chandra. `Rqc.LogConvex.momentMean` is a scalar moment (`NoisyA.mt` in the
 project is a matrix function). `Rqc.DiagMoments.E_k3` is `E[C̃_aa² C̃_bb]`, `E_k3_closed` is `E[C̃_aa C̃_bb²]` (roles
 swapped). `Rqc.krausMap K X = ∑ Kᵢ X Kᵢ†` is Φ (Schrödinger picture) and `Rqc.krausAdj K X = ∑ Kᵢ† X Kᵢ` is Φ* (Heisenberg
 picture); the effect chain steps with Φ*. `vnEntropy`, `vnGradSq` keep the historic lemma prefixes `Sm_`, `Gm_`. `twirl`, `twirl2g`, `twirl2` are
@@ -83,20 +83,20 @@ degree 1, mixed degree 2, and the diagonal case `B = A`.
 | Module | Provides |
 |---|---|
 | `Analysis/ExpLog` | elementary exponential inequalities: `e^{-x} ≤ 1 - x + x²/2`, `(1+x)^t ≤ e^{tx}`, `\|e^{-u} - 1\| ≤ \|u\|e^{\|u\|}` |
-| `Analysis/LogTaylor` | `\|log(1+u) - u\| ≤ u²`; determinant floor `DetFloor`; `LogRatioBound.logratio_bound` |
+| `Analysis/LogTaylor` | `\|log(1+u) - u\| ≤ u²` (`abs_log_one_add_sub_le_sq`); `\|log(1+x)\| ≤ \|x\|/(1-e)` (`abs_log_one_add_le`); `log(1+x) ≥ x - x²/2 - \|x\|³/(3(1-\|x\|))` (`log_one_add_ge_cubic`) |
 | `Analysis/Sums` | geometric sums `Σ_{j≤N} e^{-aj} ≤ 1/a` |
-| `Analysis/Entropy` | Shannon entropy `Sent`, `sqLogVar`, Gibbs and pointwise Klein inequalities, `\|x log x\| ≤ x² + e⁻¹` |
-| `Analysis/KL` | scalar and finite-sum relative entropy: `x log(x/y)` identities, pointwise Gibbs `x - y ≤ x log(x/y)`, Bernoulli `klBern` with `klBern_nonneg`, finite Gibbs, `Σ μ log μ ≤ log Σ μ²` |
-| `Analysis/Gronwall` | triangular discrete Gronwall lemmas (abstract and linear-system forms) |
-| `Analysis/Moments` | `mt x k = (1/d)Σ xᵢᵏ`: monotonicity and log-convexity from Chebyshev's sum inequality |
-| `Analysis/EulerMaclaurin` | Euler-Maclaurin with two Bernoulli terms on `[0,1]`; the kernel `g(τ,u) = (e^{-τu} - 1)/u`; `φ(x) = x/(1 - e^{-x})` tail bound |
+| `Analysis/Entropy` | Shannon entropy `Sent`, `sqLogVar`, Gibbs and pointwise Klein inequalities, `\|x log x\| ≤ x² + e⁻¹`, `Σ (λᵢ/T) log(λᵢ/T) = (Σ λᵢ log λᵢ)/T - log T` |
+| `Analysis/KL` | scalar and finite-sum relative entropy: `x log(x/y)` identities, pointwise Gibbs `x - y ≤ x log(x/y)`, Bernoulli `klBern` with `klBern_nonneg`, bridge to Mathlib's `InformationTheory.klFun` (`mul_klFun_div`, `klBern_eq_klFun`), finite Gibbs, `Σ μ log μ ≤ log Σ μ²` |
+| `Analysis/Gronwall` | scalar recursions (`rec_stat`, `contr_le`, `rec_growth`) and triangular discrete Gronwall lemmas (abstract and linear-system forms) |
+| `Analysis/Moments` | `momentMean x k = (1/d)Σ xᵢᵏ`: monotonicity and log-convexity from Chebyshev's sum inequality |
+| `Analysis/EulerMaclaurin` | Euler-Maclaurin with two Bernoulli terms on `[0,1]` (`euler_maclaurin_eq`, `euler_maclaurin_bound`), scaled Bernoulli polynomials `scaledBernoulli1..4` |
+| `Analysis/Monotone` | `nonneg_of_deriv_nonneg`: `f 0 = 0`, `f' ≥ 0` on `[0,∞)` ⇒ `f ≥ 0` there |
 
 ### Probability
 | Module | Provides |
 |---|---|
 | `Probability/Integrable` | `integrable_of_continuous` (continuous on a compact space ⇒ integrable for every finite Borel measure; Haar, `haarU.prod haarU`, path measures); `E g² - (E g)² = E (g - E g)²` |
 | `Probability/Path` | Fubini steps for i.i.d. path measures `Measure.pi`: peel first/last coordinate (`integral_pi_cons`, `integral_pi_snoc`), `splitPath` and `measurePreserving_splitPath` |
-| `Probability/ChebSplit` | Chebyshev split at `Z = 1/2`: `\|E log Z\|`, `\|E D(Z-1)/Z\|` and the assembled bound `fluct` |
 | `Probability/Tail` | shifted Chebyshev: `tail_le_of_mean_var` (`E S` within `β` of `L`, `Var S ≤ V`, `β < x` ⇒ `P(x ≤ \|S - L\|) ≤ V/(x-β)²`) |
 | `Probability/CauchySchwarz` | `cauchy_schwarz_nonneg`: `∫ f g ≤ √∫f² √∫g²` for nonnegative `f, g` with integrable squares |
 | `Probability/Minkowski` | `integral_le_sq_sum_of_integral_sq_le`: `0 ≤ F ≤ (Σ yᵢ)²`, `∫ yᵢ² ≤ τᵢ²` ⇒ `∫ F ≤ (Σ τᵢ)²` |
@@ -150,11 +150,12 @@ degree 1, mixed degree 2, and the diagonal case `B = A`.
 ### Spectral
 | Module | Provides |
 |---|---|
-| `Spectral/PowerSums` | `p c j = Σ cᵢʲ`, `ε c = ‖c‖`, `κ d c = d p₂/(d²-1)` and their elementary bounds |
-| `Spectral/Alternant` | alternants, Vandermonde ratios, `staircase`, `shift`, node shift, `master_pointwise`, `cm` |
+| `Spectral/PowerSums` | `p c j = Σ cᵢʲ`, `ε c = ‖c‖`, `κ d c = d p₂/(d²-1)` and their elementary bounds (`κ_nonneg`, `κ_le_two`) |
+| `Spectral/Alternant` | alternants, Vandermonde ratios, `staircase`, `shift`, `alternantPsi`, `rpowSum`, node shift, Pieri steps, `master_pointwise`, `cm` |
 | `Spectral/Labels` | labels `δ + n eₘ` (`emLabel`) and `δ + μ` (`partLabel`) |
 | `Spectral/CharFormula` | `p₂² = s₄ - s₃₁ + 2s₂₂ - s₂₁₁ + s₁₁₁₁` as alternants; Weyl dimensions `n_μ` |
-| `Spectral/Psi` | `psi` as a pivot transform, `HarishChandra d`, `master`, degree-2 and degree-4 spherical expansions |
+| `Spectral/Psi` | `psi` as a pivot transform, the statement `HarishChandra d`, density of simple spectra (`eq_of_simple`, `exists_diag`), degree-2 alternant identities |
+| `Spectral/Master` | consequences of `harishChandra`: `alt_ratio_eq_psi`, `master`, degree-2 and degree-4 spherical expansions |
 
 ### Spectral/HarishChandra (proof of `Rqc.HC.harishChandra`)
 | Module | Provides |
@@ -240,16 +241,16 @@ degree-2 twirl; no Weingarten calculus):
   (`pivots`, `pivots_eq : πᵢ = Δᵢ₊₁/Δᵢ` for `K ≻ 0`). `psi_staircase` (`ψ_δ = 1`), `psi_conj` (unitary invariance), `psi_pos`,
   `continuousOn_psi`, `psi_emLabel_one` (`ψ_{δ+e₁}(X) = tr X / d`).
 - **Harish-Chandra's formula** `Rqc.HC.harishChandra (d : ℕ) : Rqc.Spectral.HarishChandra d`, i.e. for a simple positive
-  spectrum `y` and a label `α` with distinct entries, `Rqc.Spherical.psi α y = Rqc.Spectral.psi α (diag y)` where
+  spectrum `y` and a label `α` with distinct entries, `Rqc.Spherical.alternantPsi α y = Rqc.Spectral.psi α (diag y)` where
   `psi α y = (Δ(δ)/Δ(α)) a_α(y)/a_δ(y)`. It is proved, unconditionally (the structure `HarishChandra d` is declared in
-  `Spectral/Psi.lean`, its proof is `Spectral/HarishChandra/Assembly.lean`). The consumers take `H : HarishChandra d` as an
-  explicit argument: pass `(Rqc.HC.harishChandra d)`.
-- `Rqc.Spectral.master (H) (hX : X.PosDef) (n : ℝ)`: `tr Xⁿ = Σₘ cₘ(n) ψ_{δ+neₘ}(X)`, `cₘ(n) = Δ(δ+neₘ)/Δ(δ)` (`Spherical.cm`).
+  `Spectral/Psi.lean`, its proof is `Spectral/HarishChandra/Assembly.lean`). Its consequences in `Spectral/Master.lean` use it
+  internally and take no `HarishChandra` argument.
+- `Rqc.Spectral.master (hX : X.PosDef) (n : ℝ)`: `tr Xⁿ = Σₘ cₘ(n) ψ_{δ+neₘ}(X)`, `cₘ(n) = Δ(δ+neₘ)/Δ(δ)` (`Spherical.cm`).
   Degree 2 (`d = k + 2`): `trace_sq_eq_psi` (`(tr X)² = n₍₂₎ψ₍₂₎ + n₍₁,₁₎ψ₍₁,₁₎`), `specSum_sq_eq_psi`; degree 4
   (`d = k + 4`): `specSum_sq_sq_eq_psi`, from `CharFormula.charformula22` and the Weyl dimensions `nμ_closed_forms`
-  (`n₍₄₎ = d(d+1)(d+2)(d+3)/24`, …), with `sum_chi_n : Σ χ_μ n_μ = d²`.
+  (`n₍₄₎ = d(d+1)(d+2)(d+3)/24`, …).
 - Algebra: `Spherical.node_shift` (`p_n(y) a_α(y) = Σₘ a_{α+neₘ}(y)`), `master_pointwise`, `vand_shift_mul`.
-- Proof ingredients, reusable: `HC.integral_box_det`, `HC.hasFDerivAt_phi`, `HC.abs_det_jacM`, `HC.lintegral_rowNormSq_haar_box`
+- Proof ingredients, reusable: `HC.integral_box_det`, `HC.hasFDerivAt_secularPhi`, `HC.abs_det_jacM`, `HC.lintegral_rowNormSq_haar_box`
   (Dixon-Anderson), `HC.charpoly_compression`, `HC.exists_unitary_compression`, `HC.psi_peel`.
 
 ### 4.7 Poincare inequality on U(d) (`Haar/Poincare/*`)
@@ -314,18 +315,16 @@ For a finite family `K : ι → M_d(ℂ)` (no trace preservation assumed): `krau
 `abs_mul_log_le`, `gibbs`, `klein_pointwise`, `Sent_le_log`; relative entropy (`Analysis/KL`): `mul_log_div_eq`,
 `sub_le_mul_log_div` (`x - y ≤ x log(x/y)`), `klBern`, `klBern_nonneg`, `sum_mul_log_div_nonneg` (finite Gibbs),
 `sum_mul_log_le_log_sum_sq` (`Σ μ log μ ≤ log Σ μ²`); integrals: `integrable_of_continuous`, `sq_integral_sub`,
-`tail_le_of_mean_var` (shifted Chebyshev), `cauchy_schwarz_nonneg`, `integral_le_sq_sum_of_integral_sq_le` (Minkowski in `L²`); `abs_r_le_sq`, `DetFloor.log_one_add_ge`, `DetFloor.det_floor`,
-`LogRatioBound.logratio_bound`; `exp_neg_le_one_sub_add_sq_half`, `abs_exp_neg_sub_one_le`, `sum_exp_neg_le`;
-`tri_gronwall_unif`, `tri_gronwall_fin`, `tri_gronwall_linear_unif`; `LogConvex.mt_mul_le`, `LogConvex.prod_mt_le`
+`tail_le_of_mean_var` (shifted Chebyshev), `cauchy_schwarz_nonneg`, `integral_le_sq_sum_of_integral_sq_le` (Minkowski in `L²`); `abs_log_one_add_sub_le_sq`, `abs_log_one_add_le`, `log_one_add_ge_cubic`; `exp_neg_le_one_sub_add_sq_half`, `abs_exp_neg_sub_one_le`, `sum_exp_neg_le`;
+`rec_stat`, `rec_growth`, `tri_gronwall_unif`, `tri_gronwall_fin`, `tri_gronwall_linear_unif`; `LogConvex.momentMean_mul_le`, `LogConvex.prod_momentMean_le`
 (anchored log-convexity `∏ m̃_{kᵢ} ≤ m̃_{1+Σ(kᵢ-1)}`); `EulerMaclaurin.euler_maclaurin_eq`, `euler_maclaurin_bound`
-(remainder `≤ n⁻⁴/720 ∫|f⁗|`), `EulerMaclaurin.phi_tail`; `ChebSplit.abs_integral_log_le'`
-(`|E log Z| ≤ (5 + 4Λ₀) Var Z`), `ChebSplit.fluct`.
+(remainder `≤ n⁻⁴/720 ∫|f⁗|`).
 
 ## 5. How the projects use the core, and the axioms check
 
 - **`ExactEntropy/`** (entropy of `W_t = U_t B ⋯ U_1 B`): 112 of its 144 files import the core, most often `Spectral.PowerSums`,
-  `Analysis.EulerMaclaurin`, `Matrix.SpecSum`, `Spectral.Alternant`, `Matrix.Klein`, `Spectral.Psi`, `Probability.Integrable`,
-  `Matrix.Frobenius`, `Spectral.HarishChandra.Assembly` and `Haar.DiagMoments`. The walk `Walk.X` is an `Rqc.Chain` of the step `B`
+  `Matrix.SpecSum`, `Spectral.Alternant`, `Matrix.Klein`, `Spectral.Psi`, `Probability.Integrable`,
+  `Matrix.Frobenius`, `Spectral.Master` and `Haar.DiagMoments`. The walk `Walk.X` is an `Rqc.Chain` of the step `B`
   with the newest gate first (`ExactEntropy/Walk/Chain.lean`); `HaarTwirl.Ex` (`HaarStep.lean`) and `Variance.Pk`/`P1`/`cvar` are
   `Rqc.Chain.kernelPow`/`kernel`/`cvar` (by `rfl`), the single variance telescope `Variance.var_telescope`
   (`Variance/Telescope.lean`) is derived from `Rqc.Chain.var_telescope_sub`, and `Walk.mult` peels paths with
@@ -333,7 +332,7 @@ For a finite family `K : ι → M_d(ℂ)` (no trace preservation assumed): `krau
   `Od/StepM2`, `Od/StepMh` and `Route2/IncrTwirl`; `Probability/{CauchySchwarz,Minkowski}` serve `Rate2/Cubic`, `Rate4/Holder`
   and `Route2`. Walk-specific material (the walk, the one-step pivot algebra, the Rate/Variance/Route2/Od towers) stays in the
   project. Its Statement files (`Statement.lean`, `*Statement*.lean`) are Mathlib-only and are bridged to the core as in section 2.
-  The main theorems call `Rqc.HC.harishChandra` directly (no classical hypotheses); `Rqc.poincareU` is used in
+  The main theorems use the H-free consequences of `Rqc.HC.harishChandra` (no classical hypotheses); `Rqc.poincareU` is used in
   `Route2/StepVar.lean` and discharges the Statement-layer hypothesis `PoincareU'` in `ExactEntropy/PoincareBridge.lean`.
 - **`Noisy/`** (Kraus-family chain `X_s = Φ*(U_s† X_{s-1} U_s)`: Theorems P, P′, N, Born transfer, and Theorem A in
   `Noisy/TheoremA/`): 16 of its 32 files import the core. The step, the chain and `Ek` of `Noisy/Statement.lean` are

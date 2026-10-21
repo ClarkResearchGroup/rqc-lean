@@ -8,7 +8,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Real
 /-!
 # Box integral of a determinant, and telescoping to an alternant
 
-Stage S1 of the Harish-Chandra proof (`hc_plan.md`, item 6).  Pure real analysis / linear
+First ingredient of the Harish-Chandra proof.  Pure real analysis / linear
 algebra, no probability.
 
 * `integral_box_det`: multilinearity + Fubini identity `∫_box det[f_l(ν_j)] = det[∫ f_l]`.
@@ -21,7 +21,7 @@ namespace Rqc.HC
 
 open MeasureTheory Matrix
 
-/-! ## Item 1: determinant integrated over a box -/
+/-! ## Determinant integrated over a box -/
 
 theorem integral_box_det {k : ℕ} (a b : Fin k → ℝ) (hab : ∀ j, a j ≤ b j)
     (f : Fin k → ℝ → ℝ) (hf : ∀ l j, IntervalIntegrable (f l) volume (a j) (b j)) :
@@ -109,7 +109,7 @@ theorem integral_box_det {k : ℕ} (a b : Fin k → ℝ) (hab : ∀ j, a j ≤ b
     setIntegral_congr_fun measurableSet_box (fun ν _ => (hL ν).symm)
   rw [hR, hsum1, hsum2, hsum3]
 
-/-! ## Item 2: telescoping to an alternant, sign `+1` -/
+/-! ## Telescoping to an alternant, sign `+1` -/
 
 /-- The `k×k` "difference" matrix telescopes into the `(k+1)×(k+1)` matrix with an extra column
 of ones: row `j` of the bordered matrix is `(F_1(z_j), …, F_k(z_j), 1)`.  Sign `+1`, confirmed
@@ -231,7 +231,7 @@ theorem det_telescope {k : ℕ} (F : Fin k → ℝ → ℝ) (z : Fin (k + 1) →
   -- assemble
   rw [← hcol, Matrix.det_mul, hTdet, one_mul]
 
-/-! ## Item 3: the power-function specialisation -/
+/-! ## The power-function specialisation -/
 
 /-- Specialisation of `integral_box_det` and `det_telescope` to `f l x = x ^ γ l` (real
 `rpow`), for `z` strictly decreasing and positive: this is the box integral appearing in the

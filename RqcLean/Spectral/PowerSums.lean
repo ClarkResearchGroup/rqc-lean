@@ -3,13 +3,14 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 
 /-!
-# Power sums of a real vector and the scalar statistics of a perturbation
+# Power sums of a real vector and the second-moment constant `κ`
 
-For `c : Fin d → ℝ` (typically the eigenvalues of a perturbation `C = A − 1`):
+For `c : Fin d → ℝ` (for example the eigenvalues of a Hermitian matrix, or of a perturbation `A − 1` of the identity):
 
-* `p c j = Σ_i c_i^j`, `ε c = ‖c‖` (sup norm), `κ d c = d p₂/(d²−1)`;
+* `p c j = Σ_i c_i^j`, `ε c = ‖c‖` (sup norm), `κ d c = d p₂/(d²−1)` (the constant of the Haar second moment
+  `E |(U diag(c) U†)_{ij}|² = p₂/(d²−1)` for `i ≠ j` when `Σ c = 0`);
 * the elementary bounds `|c_i| ≤ ε`, `0 ≤ ε`, `0 ≤ p₂ ≤ d ε²`, `|p₃| ≤ ε p₂`, `|p₄| ≤ ε² p₂`;
-* `κ` bounds: `0 < κ` (`2 ≤ d`, `p₂ > 0`), `κ ≤ 2 ε²` (`2 ≤ d`), `κ ≤ 1.004 ε²` (`16 ≤ d`).
+* `κ` bounds: `0 < κ` (`2 ≤ d`, `p₂ > 0`), `0 ≤ κ` (`2 ≤ d`), `κ ≤ 2 ε²` (`2 ≤ d`).
 
 The short names `p`, `ε`, `κ` live in the nested namespace `Rqc.PowerSums` (flattened into `Rqc` they would
 shadow Mathlib and Lean core names such as the root `p`); downstream files write `open Rqc.PowerSums` or qualify.
@@ -19,7 +20,7 @@ namespace Rqc.PowerSums
 
 /-! ## Power sums -/
 
-/-- power sums `p_j(c) = Σ_i c_i^j` of the perturbation -/
+/-- power sums `p_j(c) = Σ_i c_i^j` -/
 noncomputable def p {d : ℕ} (c : Fin d → ℝ) (j : ℕ) : ℝ := ∑ i, c i ^ j
 
 /-- `ε = ‖C‖ = max_i |c_i|` (sup norm on `Fin d → ℝ`) -/
@@ -68,6 +69,12 @@ theorem κ_pos {d : ℕ} (hd : 2 ≤ d) (c : Fin d → ℝ) (hp2 : 0 < p c 2) : 
   apply div_pos (mul_pos (by linarith) hp2)
   nlinarith
 
+/-- `0 ≤ κ` for `d ≥ 2`. -/
+theorem κ_nonneg {d : ℕ} (hd : 2 ≤ d) (c : Fin d → ℝ) : 0 ≤ κ d c := by
+  have hd' : (2 : ℝ) ≤ d := by exact_mod_cast hd
+  unfold κ
+  exact div_nonneg (mul_nonneg (by linarith) (p2_nonneg c)) (by nlinarith)
+
 /-- `κ ≤ 2 ε²` for `d ≥ 2` -/
 theorem κ_le_two {d : ℕ} (hd : 2 ≤ d) (c : Fin d → ℝ) : κ d c ≤ 2 * ε c ^ 2 := by
   have hd' : (2 : ℝ) ≤ (d : ℝ) := by exact_mod_cast hd
@@ -78,18 +85,5 @@ theorem κ_le_two {d : ℕ} (hd : 2 ≤ d) (c : Fin d → ℝ) : κ d c ≤ 2 * 
   rw [div_le_iff₀ hd21]
   nlinarith [mul_le_mul_of_nonneg_left hp2le (by linarith : (0 : ℝ) ≤ (d : ℝ)),
     mul_nonneg hesq (by nlinarith : (0 : ℝ) ≤ (d : ℝ) ^ 2 - 2)]
-
-/-- `κ ≤ 1.004 ε²` for `d ≥ 16` (copy of `MeanSimple.κ_le_eps`) -/
-theorem κ_le_eps {d : ℕ} (hd : 16 ≤ d) (c : Fin d → ℝ) : κ d c ≤ 1.004 * ε c ^ 2 := by
-  have hd' : (16 : ℝ) ≤ (d : ℝ) := by exact_mod_cast hd
-  have hp2le := p2_le c
-  have hesq : (0 : ℝ) ≤ ε c ^ 2 := sq_nonneg _
-  have hd256 : (256 : ℝ) ≤ (d : ℝ) ^ 2 := by nlinarith [sq_nonneg ((d : ℝ) - 16)]
-  have hd21 : (0 : ℝ) < (d : ℝ) ^ 2 - 1 := by nlinarith
-  have hfactor : (0 : ℝ) ≤ 0.004 * (d : ℝ) ^ 2 - 1.004 := by linarith
-  unfold κ
-  rw [div_le_iff₀ hd21]
-  nlinarith [mul_le_mul_of_nonneg_left hp2le (by linarith : (0 : ℝ) ≤ (d : ℝ)),
-    mul_nonneg hesq hfactor]
 
 end Rqc.PowerSums

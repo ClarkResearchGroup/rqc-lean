@@ -1,7 +1,7 @@
 import ExactEntropy.MeanChannel
 import ExactEntropy.EulerMaclaurin
 import RqcLean.Analysis.ExpLog
-import RqcLean.Analysis.EulerMaclaurin
+import ExactEntropy.Tools.EulerMaclaurinKernel
 
 /-!
 # Rate note §6: scalar lemmas for `Rate/CovComp.lean` (harmonic numbers, exponential bounds)
@@ -21,38 +21,32 @@ namespace Rate
 
 /-! ## Harmonic numbers -/
 
-theorem cc_H_succ (n : ℕ) :
-    Rqc.EulerMaclaurin.H (n + 1) = Rqc.EulerMaclaurin.H n + 1 / ((n : ℝ) + 1) := by
-  unfold Rqc.EulerMaclaurin.H
-  rw [sum_Icc_succ_top (by omega)]
-  push_cast; ring
+theorem cc_H16 : EulerMaclaurin.H 16 = 2436559 / 720720 := by
+  norm_num [EulerMaclaurin.H, Finset.sum_Icc_succ_top]
 
-theorem cc_H16 : Rqc.EulerMaclaurin.H 16 = 2436559 / 720720 := by
-  norm_num [Rqc.EulerMaclaurin.H, Finset.sum_Icc_succ_top]
-
-theorem cc_H_le (j : ℕ) : Rqc.EulerMaclaurin.H (16 + j) ≤ Rqc.EulerMaclaurin.H 16 + (j : ℝ) / 17 := by
+theorem cc_H_le (j : ℕ) : EulerMaclaurin.H (16 + j) ≤ EulerMaclaurin.H 16 + (j : ℝ) / 17 := by
   induction j with
   | zero => simp
   | succ n ih =>
-    rw [show 16 + (n + 1) = (16 + n) + 1 by omega, cc_H_succ (16 + n)]
+    rw [show 16 + (n + 1) = (16 + n) + 1 by omega, EulerMaclaurin.H_succ (16 + n)]
     have hn : (0 : ℝ) ≤ n := n.cast_nonneg
     have h1 : 1 / (((16 + n : ℕ) : ℝ) + 1) ≤ 1 / 17 := by
       rw [div_le_div_iff₀ (by positivity) (by norm_num)]; push_cast; linarith
     push_cast at h1 ⊢
     linarith
 
-theorem cc_H_ge (j : ℕ) : Rqc.EulerMaclaurin.H 16 ≤ Rqc.EulerMaclaurin.H (16 + j) := by
+theorem cc_H_ge (j : ℕ) : EulerMaclaurin.H 16 ≤ EulerMaclaurin.H (16 + j) := by
   induction j with
   | zero => simp
   | succ n ih =>
-    rw [show 16 + (n + 1) = (16 + n) + 1 by omega, cc_H_succ (16 + n)]
+    rw [show 16 + (n + 1) = (16 + n) + 1 by omega, EulerMaclaurin.H_succ (16 + n)]
     have : 0 ≤ 1 / (((16 + n : ℕ) : ℝ) + 1) := by positivity
     linarith
 
 /-- `3.3807 ≤ H_{k+2} ≤ 3.3808 + (k − 14)/17` for `k ≥ 14` -/
 theorem cc_H_bounds (k : ℕ) (hk : 14 ≤ k) :
-    3.3807 ≤ Rqc.EulerMaclaurin.H (k + 2) ∧
-      Rqc.EulerMaclaurin.H (k + 2) ≤ 3.3808 + ((k : ℝ) - 14) / 17 := by
+    3.3807 ≤ EulerMaclaurin.H (k + 2) ∧
+      EulerMaclaurin.H (k + 2) ≤ 3.3808 + ((k : ℝ) - 14) / 17 := by
   obtain ⟨j, rfl⟩ : ∃ j, k = 14 + j := ⟨k - 14, by omega⟩
   rw [show 14 + j + 2 = 16 + j by omega]
   have h1 := cc_H_le j

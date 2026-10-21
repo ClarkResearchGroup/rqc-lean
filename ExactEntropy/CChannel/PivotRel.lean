@@ -225,7 +225,7 @@ theorem pivot_rel_log (y : Fin d → ℝ) (hd : 3 ≤ d) (m : ℕ) (hm : 2 ≤ m
   have hpos : 0 < 1 + y' := by have := (abs_le.mp hy12).1; linarith
   rw [hz]
   refine ⟨hpos, ?_⟩
-  have hr := Rqc.abs_r_le_sq y' hy1
+  have hr := Rqc.abs_log_one_add_sub_le_sq y' hy1
   set r := Real.log (1 + y') - y' with hr_def
   have hr2 : |r| ≤ a * (κ d c * (1 + ρmP d m c) ^ 2) := by
     calc |r| ≤ y' ^ 2 := hr

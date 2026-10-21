@@ -1,4 +1,5 @@
 import ExactEntropy.Rate.Defs
+import ExactEntropy.Tools.PowerSumBounds
 import ExactEntropy.Rate.Master1
 import ExactEntropy.Rate.PivotBasic
 import RqcLean.Haar.DiagMoments
@@ -787,7 +788,7 @@ private theorem os2_theta_core {a N P R e q ζ z : ℝ} (he2 : e ^ 2 ≤ 1 / 108
   have hθ : (ζ + z) / ζ = 1 + y := by
     rw [hy_def, hiz]; field_simp
   rw [hθ]
-  have hr := Rqc.abs_r_le_sq y (by linarith [(abs_le.1 hys).1])
+  have hr := Rqc.abs_log_one_add_sub_le_sq y (by linarith [(abs_le.1 hys).1])
   -- the linear part
   have hlin : y + a = E * iz - a * (1 - ζ) * iz := by
     rw [hy_def, hE_def]
@@ -881,7 +882,7 @@ theorem P3_theta (B : Matrix (Fin d) (Fin d) ℂ) (hB : IsUnit B.det)
   have hqe : q ≤ ε := by
     rw [div_le_iff₀ hp2]; exact Rqc.PowerSums.abs_p3_le c
   have hκ0 : 0 ≤ κ := (Rqc.PowerSums.κ_pos (by omega) c hp2).le
-  have hκ : κ ≤ 1.004 * ε ^ 2 := Rqc.PowerSums.κ_le_eps hd c
+  have hκ : κ ≤ 1.004 * ε ^ 2 := PowerSums.κ_le_eps hd c
   have he2 : ε ^ 2 ≤ 1 / 1089 := by
     have := mul_le_mul hε hε hε0 (by norm_num); nlinarith
   have hD : (16 : ℝ) ≤ d := by exact_mod_cast hd

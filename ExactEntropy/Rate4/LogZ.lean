@@ -197,11 +197,6 @@ theorem logz_int_four {g : UG d → ℝ} (hg : Continuous g) {a : ℝ} (ha : ∫
     integral_const_mul, integral_const_mul, logz_int_centred hg ha] at hmono
   simpa using hmono
 
-theorem logz_kappa_nonneg (hd : 2 ≤ d) : 0 ≤ Rqc.PowerSums.κ d (Setting.stepC B) := by
-  unfold Rqc.PowerSums.κ Rqc.PowerSums.p
-  have hd' : (2 : ℝ) ≤ d := by exact_mod_cast hd
-  exact div_nonneg (mul_nonneg (by linarith) (Finset.sum_nonneg fun i _ => sq_nonneg _)) (by nlinarith)
-
 theorem logz_eps_nonneg : 0 ≤ Rqc.PowerSums.ε (Setting.stepC B) := by
   unfold Rqc.PowerSums.ε; exact norm_nonneg _
 
@@ -324,7 +319,7 @@ theorem mart_four_le (hd : 4 ≤ d) (hB : IsUnit B.det) (htr : (Setting.stepMat 
           * (t * (Rqc.PowerSums.κ d (Setting.stepC B) / d / (1 - Rqc.PowerSums.ε (Setting.stepC B)) ^ 2)) := by
   -- induction: `4(tv)² + 3b²tv + (8tv + 3b²)v ≤ 4((t+1)v)² + 3b²(t+1)v`
   have hv0 : 0 ≤ Rqc.PowerSums.κ d (Setting.stepC B) / d / (1 - Rqc.PowerSums.ε (Setting.stepC B)) ^ 2 := by
-    have := logz_kappa_nonneg B (by omega)
+    have := Rqc.PowerSums.κ_nonneg (by omega) (Setting.stepC B)
     positivity
   induction t with
   | zero => simp [mart]
@@ -352,7 +347,7 @@ theorem logZ_four_le (hd : 16 ≤ d) (hB : IsUnit B.det) (htr : (Setting.stepMat
   have hdR : (16 : ℝ) ≤ d := by exact_mod_cast hd
   have hε0 := logz_eps_nonneg B
   have hε1 : Rqc.PowerSums.ε (Setting.stepC B) < 1 := by linarith
-  have hκ0 := logz_kappa_nonneg B (by omega)
+  have hκ0 := Rqc.PowerSums.κ_nonneg (by omega) (Setting.stepC B)
   have hm := continuous_mart B hd0 hB t
   have hdr := continuous_drift B hd0 hB t
   have hlog : (fun U => Real.log (Walk.Z B t U) ^ 4) = fun U => (drift B t U + mart B t U) ^ 4 :=

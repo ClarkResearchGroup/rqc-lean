@@ -1,6 +1,6 @@
 import ExactEntropy.Rate2.O3
 import Mathlib.Analysis.SumIntegralComparisons
-import RqcLean.Analysis.EulerMaclaurin
+import ExactEntropy.Tools.EulerMaclaurinKernel
 
 /-!
 # Rate note 2, Corollary 4.5: the Brownian expansions (l. 413–437)
@@ -53,18 +53,18 @@ theorem sigma_add_Ein (d : ℕ) (hd : 1 ≤ d) (τ : ℝ) (hτ : 0 < τ) :
     linarith
   have hDne : (d : ℝ) ≠ 0 := hD0.ne'
   -- `g_τ` is monotone (increasing) on `[0,1]`: `g_τ' = g1 τ ≥ 0` there.
-  have hgmono : MonotoneOn (Rqc.EulerMaclaurin.g τ) (Set.Icc (0 : ℝ) 1) := by
+  have hgmono : MonotoneOn (EulerMaclaurin.g τ) (Set.Icc (0 : ℝ) 1) := by
     have hderiv : ∀ x ∈ interior (Set.Icc (0 : ℝ) 1),
-        HasDerivWithinAt (Rqc.EulerMaclaurin.g τ) (Rqc.EulerMaclaurin.g1 τ x)
+        HasDerivWithinAt (EulerMaclaurin.g τ) (EulerMaclaurin.g1 τ x)
           (interior (Set.Icc (0 : ℝ) 1)) x := by
       intro x hx
       rw [interior_Icc] at hx
-      exact (Rqc.EulerMaclaurin.hasDerivAt_g0 τ hx.1.ne').hasDerivWithinAt
-    have hnonneg : ∀ x ∈ interior (Set.Icc (0 : ℝ) 1), 0 ≤ Rqc.EulerMaclaurin.g1 τ x := by
+      exact (EulerMaclaurin.hasDerivAt_g0 τ hx.1.ne').hasDerivWithinAt
+    have hnonneg : ∀ x ∈ interior (Set.Icc (0 : ℝ) 1), 0 ≤ EulerMaclaurin.g1 τ x := by
       intro x hx
       rw [interior_Icc] at hx
       obtain ⟨hx0, hx1⟩ := hx
-      unfold Rqc.EulerMaclaurin.g1
+      unfold EulerMaclaurin.g1
       refine div_nonneg ?_ (sq_nonneg x)
       have h1 : 1 + τ * x ≤ exp (τ * x) := by linarith [add_one_le_exp (τ * x)]
       have h2 : exp (-τ * x) * (1 + τ * x) ≤ exp (-τ * x) * exp (τ * x) :=
@@ -75,9 +75,9 @@ theorem sigma_add_Ein (d : ℕ) (hd : 1 ≤ d) (τ : ℝ) (hτ : 0 < τ) :
         rw [h0, exp_zero]
       linarith
     exact monotoneOn_of_hasDerivWithinAt_nonneg (convex_Icc (0 : ℝ) 1)
-      (Rqc.EulerMaclaurin.contDiff_g τ (n := 0)).continuous.continuousOn hderiv hnonneg
+      (EulerMaclaurin.contDiff_g τ (n := 0)).continuous.continuousOn hderiv hnonneg
   -- the rescaled function `x ↦ g_τ(x/d)` is monotone on `[0,d]`
-  have hFmono : MonotoneOn (fun x : ℝ => Rqc.EulerMaclaurin.g τ (x / (d : ℝ)))
+  have hFmono : MonotoneOn (fun x : ℝ => EulerMaclaurin.g τ (x / (d : ℝ)))
       (Set.Icc (0 : ℝ) (0 + (d : ℝ))) := by
     intro x hx y hy hxy
     have hxd : x ≤ (d : ℝ) := by simpa using hx.2
@@ -91,27 +91,27 @@ theorem sigma_add_Ein (d : ℕ) (hd : 1 ≤ d) (τ : ℝ) (hτ : 0 < τ) :
   have hIntLeSum := MonotoneOn.integral_le_sum hFmono
   simp only [zero_add] at hSumLeInt hIntLeSum
   -- the integral of the rescaled function is `−d · Ein(τ)`
-  have hint_eq : (∫ x in (0 : ℝ)..(d : ℝ), Rqc.EulerMaclaurin.g τ (x / (d : ℝ)))
+  have hint_eq : (∫ x in (0 : ℝ)..(d : ℝ), EulerMaclaurin.g τ (x / (d : ℝ)))
       = -((d : ℝ) * Ein τ) := by
-    rw [intervalIntegral.integral_comp_div (Rqc.EulerMaclaurin.g τ) hDne, zero_div, div_self hDne,
+    rw [intervalIntegral.integral_comp_div (EulerMaclaurin.g τ) hDne, zero_div, div_self hDne,
       smul_eq_mul]
     unfold Ein
     ring
   rw [hint_eq] at hSumLeInt hIntLeSum
-  set sumL : ℝ := ∑ i ∈ Finset.range d, Rqc.EulerMaclaurin.g τ ((i : ℝ) / (d : ℝ)) with hsumLdef
-  set sumR : ℝ := ∑ i ∈ Finset.range d, Rqc.EulerMaclaurin.g τ (((i + 1 : ℕ) : ℝ) / (d : ℝ))
+  set sumL : ℝ := ∑ i ∈ Finset.range d, EulerMaclaurin.g τ ((i : ℝ) / (d : ℝ)) with hsumLdef
+  set sumR : ℝ := ∑ i ∈ Finset.range d, EulerMaclaurin.g τ (((i + 1 : ℕ) : ℝ) / (d : ℝ))
     with hsumRdef
   -- telescoping: `sumR − sumL = g_τ(1) − g_τ(0)`
   have htel : sumR - sumL
-      = Rqc.EulerMaclaurin.g τ ((d : ℝ) / (d : ℝ)) - Rqc.EulerMaclaurin.g τ (((0 : ℕ) : ℝ) / (d : ℝ)) := by
-    have h0 := Finset.sum_range_sub (fun i => Rqc.EulerMaclaurin.g τ ((i : ℝ) / (d : ℝ))) d
+      = EulerMaclaurin.g τ ((d : ℝ) / (d : ℝ)) - EulerMaclaurin.g τ (((0 : ℕ) : ℝ) / (d : ℝ)) := by
+    have h0 := Finset.sum_range_sub (fun i => EulerMaclaurin.g τ ((i : ℝ) / (d : ℝ))) d
     rw [Finset.sum_sub_distrib] at h0
     exact h0
-  have hφd : Rqc.EulerMaclaurin.g τ ((d : ℝ) / (d : ℝ)) = exp (-τ) - 1 := by
+  have hφd : EulerMaclaurin.g τ ((d : ℝ) / (d : ℝ)) = exp (-τ) - 1 := by
     have h1 : -τ * 1 = -τ := by ring
-    rw [div_self hDne, Rqc.EulerMaclaurin.g_of_ne (one_ne_zero : (1 : ℝ) ≠ 0), h1, div_one]
-  have hφ0 : Rqc.EulerMaclaurin.g τ (((0 : ℕ) : ℝ) / (d : ℝ)) = -τ := by
-    rw [Nat.cast_zero, zero_div, Rqc.EulerMaclaurin.g_zero]
+    rw [div_self hDne, EulerMaclaurin.g_of_ne (one_ne_zero : (1 : ℝ) ≠ 0), h1, div_one]
+  have hφ0 : EulerMaclaurin.g τ (((0 : ℕ) : ℝ) / (d : ℝ)) = -τ := by
+    rw [Nat.cast_zero, zero_div, EulerMaclaurin.g_zero]
   rw [hφd, hφ0] at htel
   -- `sumR = d · σ` (reindex `range d` shifted by one to `Icc 1 d`)
   have hIccIco : Finset.Icc 1 d = Finset.Ico 1 (d + 1) := by
@@ -119,7 +119,7 @@ theorem sigma_add_Ein (d : ℕ) (hd : 1 ≤ d) (τ : ℝ) (hτ : 0 < τ) :
   have hshift : sumR = (d : ℝ) * Rate.sigmaCov d τ := by
     rw [hsumRdef]
     have heq : (d : ℝ) * Rate.sigmaCov d τ
-        = ∑ i ∈ Finset.Icc 1 d, Rqc.EulerMaclaurin.g τ ((i : ℝ) / (d : ℝ)) := by
+        = ∑ i ∈ Finset.Icc 1 d, EulerMaclaurin.g τ ((i : ℝ) / (d : ℝ)) := by
       unfold Rate.sigmaCov
       rw [← mul_assoc, mul_one_div_cancel hDne, one_mul]
     rw [heq, hIccIco, Finset.sum_Ico_eq_sum_range]

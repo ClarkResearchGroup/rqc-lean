@@ -1,8 +1,9 @@
 import ExactEntropy.Rate3.Regroup
+import RqcLean.Spectral.Master
+import ExactEntropy.Tools.PowerSumBounds
 import ExactEntropy.Rate3.Drift
 import ExactEntropy.Rate2.Deriv3
 import ExactEntropy.Rate3.BoundaryG
-import RqcLean.Spectral.HarishChandra.Assembly
 import RqcLean.Spectral.PowerSums
 import RqcLean.Haar.DiagMoments
 
@@ -54,7 +55,7 @@ theorem dII_q_aux (hB : IsUnit B.det) (htr : (Setting.stepMat B).trace.re = (k +
         + 0.2297 * Rqc.PowerSums.ε (Setting.stepC B) ^ 2) := by
   have hκ0 : 0 < Rqc.PowerSums.κ (k + 2) (Setting.stepC B) := Rqc.PowerSums.κ_pos (by omega) _ hp2
   have hκε : Rqc.PowerSums.κ (k + 2) (Setting.stepC B) ≤ 1.004 * Rqc.PowerSums.ε (Setting.stepC B) ^ 2 :=
-    Rqc.PowerSums.κ_le_eps hd _
+    PowerSums.κ_le_eps hd _
   have hε0 : 0 ≤ Rqc.PowerSums.ε (Setting.stepC B) := norm_nonneg _
   have hq0 : 0 ≤ |Rqc.PowerSums.p (Setting.stepC B) 3| / Rqc.PowerSums.p (Setting.stepC B) 2 :=
     div_nonneg (abs_nonneg _) hp2.le
@@ -74,10 +75,10 @@ theorem dII_q_aux (hB : IsUnit B.det) (htr : (Setting.stepMat B).trace.re = (k +
     Rate.P2 hd (Setting.stepC B) hc0 hε hp2
   have hz2 : Walk.zeta2 B = 1 + Rqc.PowerSums.p (Setting.stepC B) 2
       / (((k + 2 : ℕ) : ℝ) * (((k + 2 : ℕ) : ℝ) + 1)) :=
-    Fluct.zeta2_stepMat B (Rqc.HC.harishChandra _) (by omega) hB htr
+    Fluct.zeta2_stepMat B (by omega) hB htr
   have hz11 : Walk.zeta11 B = 1 - Rqc.PowerSums.p (Setting.stepC B) 2
       / (((k + 2 : ℕ) : ℝ) * (((k + 2 : ℕ) : ℝ) - 1)) :=
-    Fluct.zeta11_stepMat B (Rqc.HC.harishChandra _) (by omega) hB htr
+    Fluct.zeta11_stepMat B (by omega) hB htr
   have hκp : Rqc.PowerSums.κ (k + 2) (Setting.stepC B) = ((k + 2 : ℕ) : ℝ)
       * Rqc.PowerSums.p (Setting.stepC B) 2 / (((k + 2 : ℕ) : ℝ) ^ 2 - 1) := rfl
   have hn2 : Rate.n2 k = ((k + 2 : ℕ) : ℝ) * (((k + 2 : ℕ) : ℝ) + 1) / 2 := by
@@ -288,7 +289,7 @@ include hB htr hd hε hp2 ht hτd
 theorem dI_q :
     |Rate.ΔI B t| ≤ ((k + 3 : ℕ) : ℝ) ^ 2 * (0.01707 * Rqc.PowerSums.ε (Setting.stepC B) ^ 2) := by
   have h := Rate.abs_ΔI_le (k := k + 1) B hB htr hd hε hp2 t ht hτd
-  have hκ := Rqc.PowerSums.κ_le_eps hd (Setting.stepC B)
+  have hκ := PowerSums.κ_le_eps hd (Setting.stepC B)
   have hD : (0 : ℝ) ≤ ((k + 3 : ℕ) : ℝ) ^ 2 := by positivity
   refine h.trans (mul_le_mul_of_nonneg_left ?_ hD)
   nlinarith

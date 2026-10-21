@@ -336,7 +336,7 @@ theorem Em3n_le_prod (B : Mat) (hd : 2 ≤ d) (htr : (Bᴴ * B).trace.re = d)
   have hdR : (0 : ℝ) < d := by exact_mod_cast hd0
   obtain ⟨C, hBB, hC, hC0, hlo, hhi, hκ⟩ := setupC B htr hε1
   have hB : IsUnit B.det := Variance.isUnit_det_of_BB hε1 hBB hlo
-  have hκ0 : 0 ≤ κ := kappa_nonneg B hd
+  have hκ0 : 0 ≤ κ := Rqc.PowerSums.κ_nonneg hd _
   have h1e : 0 < 1 - ε := by linarith
   have hcq := cq_nonneg hε1 hε0
   have hb1 := b1_ge hε0 hε1 hdR (ε := ε)
@@ -384,7 +384,7 @@ theorem Em3n_le (B : Mat) (hd : 16 ≤ d) (htr : (Bᴴ * B).trace.re = d)
   have hε0 : 0 ≤ ε := norm_nonneg _
   have hdR : (0 : ℝ) < d := by exact_mod_cast (by omega : 0 < d)
   have hdR16 : (16 : ℝ) ≤ d := by exact_mod_cast hd
-  have hκ0 : 0 ≤ κ := kappa_nonneg B (by omega)
+  have hκ0 : 0 ≤ κ := Rqc.PowerSums.κ_nonneg (by omega) _
   have h := Em3n_le_prod B (by omega) htr (by linarith) t
   rw [← hεdef, ← hκdef] at h
   refine h.trans ?_

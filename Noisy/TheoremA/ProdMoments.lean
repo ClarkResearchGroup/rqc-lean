@@ -159,7 +159,7 @@ theorem mt_mono {X : Mat d} (hX : X.PosSemidef) (hT : 0 < X.trace.re) {i j : ℕ
     · subst h; simp at hT
     · exact h
   rw [mt_eq_logConvex hX hT hi, mt_eq_logConvex hX hT (hi.trans hij)]
-  exact Rqc.LogConvex.mt_monotone hd (eigNorm_nonneg hX) (eigNorm_sum hX hT) hij
+  exact Rqc.LogConvex.momentMean_monotone hd (eigNorm_nonneg hX) (eigNorm_sum hX hT) hij
 
 /-- `π_κ(X) ≤ m̃_N(X)` whenever `1 + ∑ (kᵢ − 1) ≤ N` (anchored log-convexity plus monotonicity) -/
 theorem mtProd_le_mt_of_le {X : Mat d} (hX : X.PosSemidef) (hT : 0 < X.trace.re) (κ : Multiset ℕ)

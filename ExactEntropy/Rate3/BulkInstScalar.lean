@@ -234,9 +234,6 @@ theorem bi_zB_eq (d : ℕ) (τ : ℝ) (m : ℕ) :
 theorem bi_xm_eq (d : ℕ) (τ : ℝ) (m : ℕ) : xm d τ m = τ / d * ((m : ℝ) - 1) := by
   unfold xm; ring
 
-theorem bi_exp_le_one {a : ℝ} (ha : 0 ≤ a) : exp (-a) ≤ 1 := by
-  rw [exp_le_one_iff]; linarith
-
 /-- `Σ_{m≥3} (m−1)z_m b(m) ≤ 2·0.917 + 0.571 + 5.93 log d` -/
 theorem bi_Sb_beta {d : ℕ} (hd : 16 ≤ d) {τ : ℝ} (hτ : 0 < τ) (hτd : τ ≤ d / 8) :
     ∑ m ∈ Icc 3 d, ((m : ℝ) - 1) * Rate.zB d τ m * bBetaInst d τ m ≤ 2.405 + 5.93 * Real.log d := by
@@ -249,7 +246,7 @@ theorem bi_Sb_beta {d : ℕ} (hd : 16 ≤ d) {τ : ℝ} (hτ : 0 < τ) (hτd : �
   have h3 : ((3 : ℕ) : ℝ) - 1 = 2 := by norm_num
   have t3 : (((3 : ℕ) : ℝ) - 1) * Rate.zB d τ 3 * bBetaInst d τ 3 ≤ 1.834 := by
     rw [h3, bi_zB_eq, show bBetaInst d τ 3 = 0.917 by simp [bBetaInst]]
-    have := bi_exp_le_one (a := 1 * ξ * 2) (by positivity)
+    have := Real.exp_le_one_iff.2 (neg_nonpos.2 (by positivity : (0 : ℝ) ≤ 1 * ξ * 2))
     nlinarith
   have key : ∀ m ∈ Icc 4 d, ((m : ℝ) - 1) * Rate.zB d τ m * bBetaInst d τ m
       ≤ 0.571 * (ξ ^ 2 * (((m : ℝ) - 1) * exp (-(1 * ξ * ((m : ℝ) - 1))))) + 5.93 * (1 / ((m : ℝ) - 1)) := by
@@ -258,7 +255,7 @@ theorem bi_Sb_beta {d : ℕ} (hd : 16 ≤ d) {τ : ℝ} (hτ : 0 < τ) (hτd : �
     have hmR : (4 : ℝ) ≤ m := by exact_mod_cast hm'
     rw [bi_zB_eq, show bBetaInst d τ m = 0.571 * τ ^ 2 / (d : ℝ) ^ 2 + 5.93 / (m : ℝ) ^ 2 by
       simp [bBetaInst, show m ≠ 3 by omega]]
-    have hE := bi_exp_le_one (a := 1 * ξ * ((m : ℝ) - 1)) (by nlinarith)
+    have hE := Real.exp_le_one_iff.2 (neg_nonpos.2 (by nlinarith : (0 : ℝ) ≤ 1 * ξ * ((m : ℝ) - 1)))
     have hE0 := exp_pos (-(1 * ξ * ((m : ℝ) - 1)))
     have e1 : 0.571 * τ ^ 2 / (d : ℝ) ^ 2 = 0.571 * ξ ^ 2 := by rw [hξ]; ring
     rw [e1]
@@ -302,7 +299,7 @@ theorem bi_E1_beta {d : ℕ} (hd : 16 ≤ d) {τ : ℝ} (hτ : 0 < τ) (hτd : �
     rw [bi_xm_eq, show bBetaInst d τ 3 = 0.917 by simp [bBetaInst]]
     have h3 : ((3 : ℕ) : ℝ) - 1 = 2 := by norm_num
     rw [h3]
-    have hE := bi_exp_le_one (a := l * (ξ * 2)) (by positivity)
+    have hE := Real.exp_le_one_iff.2 (neg_nonpos.2 (by positivity : (0 : ℝ) ≤ l * (ξ * 2)))
     have hE0 := exp_pos (-(l * (ξ * 2)))
     have hA : 0 ≤ ξ * (cc + ξ * 2 * ηb ^ 2 / 2) * 0.917 := by positivity
     nlinarith
@@ -321,7 +318,7 @@ theorem bi_E1_beta {d : ℕ} (hd : 16 ≤ d) {τ : ℝ} (hτ : 0 < τ) (hτd : �
     have eE : exp (-(l * (ξ * ((m : ℝ) - 1)))) = E m := by
       simp only [hEdef]; congr 1; ring
     rw [e1, eE]
-    have hE : E m ≤ 1 := bi_exp_le_one (by positivity)
+    have hE : E m ≤ 1 := Real.exp_le_one_iff.2 (neg_nonpos.2 (by positivity))
     have hE0 : 0 < E m := exp_pos _
     have ha : E m / (m : ℝ) ^ 2 ≤ 1 / (m : ℝ) ^ 2 :=
       div_le_div_of_nonneg_right hE (by positivity)
@@ -374,9 +371,9 @@ theorem bi_Sb_gamma {d : ℕ} (hd : 16 ≤ d) {τ : ℝ} (hτ : 0 < τ) :
     have hmR : (3 : ℝ) ≤ m := by exact_mod_cast hm'
     unfold bGammaInst
     rw [bi_zB_eq]
-    have hE := bi_exp_le_one (a := 1 * (τ / d) * ((m : ℝ) - 1)) (by
+    have hE := Real.exp_le_one_iff.2 (neg_nonpos.2 (by
       have : 0 ≤ (m : ℝ) - 1 := by linarith
-      positivity)
+      positivity : (0 : ℝ) ≤ 1 * (τ / d) * ((m : ℝ) - 1)))
     have hE0 := exp_pos (-(1 * (τ / d) * ((m : ℝ) - 1)))
     have hA : 0 ≤ ((m : ℝ) - 1) * (1 / ((m : ℝ) * ((m : ℝ) - 2)) + τ / (d : ℝ) ^ 2) := by
       have : 0 < (m : ℝ) - 2 := by linarith
@@ -425,7 +422,7 @@ theorem bi_E1_gamma {d : ℕ} (hd : 16 ≤ d) {τ : ℝ} (hτ : 0 < τ) (hτd : 
     have eE : exp (-(l * (ξ * ((m : ℝ) - 1)))) = E m := by
       simp only [hEdef]; congr 1; ring
     rw [e1, eE]
-    have hE : E m ≤ 1 := bi_exp_le_one (by positivity)
+    have hE : E m ≤ 1 := Real.exp_le_one_iff.2 (neg_nonpos.2 (by positivity))
     have hE0 : 0 < E m := exp_pos _
     have ha : E m / ((m : ℝ) * ((m : ℝ) - 2)) ≤ 1 / ((m : ℝ) * ((m : ℝ) - 2)) :=
       div_le_div_of_nonneg_right hE (by positivity)

@@ -1,5 +1,6 @@
 import ExactEntropy.Rate3.BoundaryGAux
-import RqcLean.Analysis.EulerMaclaurin
+import ExactEntropy.Tools.PowerSumBounds
+import ExactEntropy.Tools.EulerMaclaurinKernel
 import RqcLean.Spectral.PowerSums
 import RqcLean.Haar.DiagMoments
 
@@ -50,7 +51,7 @@ theorem GA_q :
   obtain ⟨n30, n3, n3q, n210, n21, n21q, n1110, n111, n111q, -, -⟩ := bg_dims hD16
   have hκ0 : 0 < Rqc.PowerSums.κ (k + 3) (Setting.stepC B) := Rqc.PowerSums.κ_pos (by omega) _ hp2
   have hκε : Rqc.PowerSums.κ (k + 3) (Setting.stepC B) ≤ 1.004 * Rqc.PowerSums.ε (Setting.stepC B) ^ 2 :=
-    Rqc.PowerSums.κ_le_eps hd _
+    PowerSums.κ_le_eps hd _
   have hq0 : 0 ≤ Rate2.qq (Setting.stepC B) := div_nonneg (abs_nonneg _) hp2.le
   have hτd' : Rqc.PowerSums.κ (k + 3) (Setting.stepC B) * t ≤ ((k + 3 : ℕ) : ℝ) / 8 := hτd
   have hτ0 : 0 ≤ Rqc.PowerSums.κ (k + 3) (Setting.stepC B) * t := by positivity
@@ -62,7 +63,7 @@ theorem GA_q :
   set q := Rate2.qq (Setting.stepC B)
   set ε := Rqc.PowerSums.ε (Setting.stepC B)
   set L := Real.log D
-  have g3 := bg_GA_scalar (n := Rate2.nW3 D) (Hw := Rqc.EulerMaclaurin.H (k + 3 + 2) - 11 / 6)
+  have g3 := bg_GA_scalar (n := Rate2.nW3 D) (Hw := EulerMaclaurin.H (k + 3 + 2) - 11 / 6)
     (E := exp (κ * t * Rate2.Lam3 D)) (Δ := Δ3)
     (X := |Rate2.zeta3 B ^ t - exp (κ * t * Rate2.Lam3 D)|) (τ := κ * t) (D := D) (q := q) (κ := κ)
     (ε := ε) (cn := 0.1993) (cnq := 0.3986) (cE := 1.4557) (aq := 2) (aκ := 9)
@@ -70,14 +71,14 @@ theorem GA_q :
     hD16 hτ0 hτd' hq0 hκ0.le hκε n30 n3 n3q hw30 hw3q hw3e (exp_pos _).le hE3 h30 h3X h3a
     (by norm_num) (by norm_num) (by norm_num)
   have g21 := bg_GA_scalar (n := Rate2.nW21 D)
-    (Hw := (Rqc.EulerMaclaurin.H (k + 3 - 1) - 3 / 2) + (Rqc.EulerMaclaurin.H (k + 3 + 1) - 4 / 3))
+    (Hw := (EulerMaclaurin.H (k + 3 - 1) - 3 / 2) + (EulerMaclaurin.H (k + 3 + 1) - 4 / 3))
     (E := exp (κ * t * Rate2.Lam21 D)) (Δ := Δ21)
     (X := |Rate2.zeta21 B ^ t - exp (κ * t * Rate2.Lam21 D)|) (τ := κ * t) (D := D) (q := q) (κ := κ)
     (ε := ε) (cn := 1 / 3) (cnq := 1 / 3) (cE := 1) (aq := 1) (aκ := 0.036)
     (fe := 1 / (1 - 0.0007)) (Hq := 2 * (1.125 + L)) (He := 0.2708)
     hD16 hτ0 hτd' hq0 hκ0.le hκε n210 n21 n21q hw210 hw21q hw21e (exp_pos _).le hE21 h210 h21X h21a
     (by norm_num) (by norm_num) (by norm_num)
-  have g111 := bg_GA_scalar (n := Rate2.nW111 D) (Hw := Rqc.EulerMaclaurin.H (k + 3 - 2) - 5 / 2)
+  have g111 := bg_GA_scalar (n := Rate2.nW111 D) (Hw := EulerMaclaurin.H (k + 3 - 2) - 5 / 2)
     (E := exp (κ * t * Rate2.Lam111 D)) (Δ := Δ111)
     (X := |Rate2.zeta111 B ^ t - exp (κ * t * Rate2.Lam111 D)|) (τ := κ * t) (D := D) (q := q)
     (κ := κ) (ε := ε) (cn := 1 / 6) (cnq := 1 / 3) (cE := 1) (aq := 2 * (D + 1) / (D - 2))
@@ -106,7 +107,7 @@ theorem GB_q :
   obtain ⟨n30, n3, n3q, n210, n21, n21q, n1110, n111, n111q, -, -⟩ := bg_dims hD16
   have hκ0 : 0 < Rqc.PowerSums.κ (k + 3) (Setting.stepC B) := Rqc.PowerSums.κ_pos (by omega) _ hp2
   have hκε : Rqc.PowerSums.κ (k + 3) (Setting.stepC B) ≤ 1.004 * Rqc.PowerSums.ε (Setting.stepC B) ^ 2 :=
-    Rqc.PowerSums.κ_le_eps hd _
+    PowerSums.κ_le_eps hd _
   have hε0 : 0 ≤ Rqc.PowerSums.ε (Setting.stepC B) := norm_nonneg _
   have hq0 : 0 ≤ Rate2.qq (Setting.stepC B) := div_nonneg (abs_nonneg _) hp2.le
   have hτd' : Rqc.PowerSums.κ (k + 3) (Setting.stepC B) * t ≤ ((k + 3 : ℕ) : ℝ) / 8 := hτd
@@ -254,7 +255,7 @@ theorem GC_q :
   obtain ⟨-, -, -, -, -, -, -, -, -, n110, n11⟩ := bg_dims hD16
   have hκ0 : 0 < Rqc.PowerSums.κ (k + 3) (Setting.stepC B) := Rqc.PowerSums.κ_pos (by omega) _ hp2
   have hκε : Rqc.PowerSums.κ (k + 3) (Setting.stepC B) ≤ 1.004 * Rqc.PowerSums.ε (Setting.stepC B) ^ 2 :=
-    Rqc.PowerSums.κ_le_eps hd _
+    PowerSums.κ_le_eps hd _
   have hε0 : 0 ≤ Rqc.PowerSums.ε (Setting.stepC B) := norm_nonneg _
   have hq0 : 0 ≤ Rate2.qq (Setting.stepC B) := div_nonneg (abs_nonneg _) hp2.le
   have hqε : Rate2.qq (Setting.stepC B) ≤ Rqc.PowerSums.ε (Setting.stepC B) := by

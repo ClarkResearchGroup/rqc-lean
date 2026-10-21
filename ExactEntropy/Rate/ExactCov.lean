@@ -1,6 +1,6 @@
 import ExactEntropy.Rate.Master1
 import ExactEntropy.Brownian.Model
-import RqcLean.Analysis.EulerMaclaurin
+import ExactEntropy.Tools.EulerMaclaurinKernel
 import RqcLean.Matrix.SpecSum
 import ExactEntropy.Walk.Process
 import RqcLean.Matrix.Cholesky
@@ -103,12 +103,12 @@ variable {k : ℕ} (B : Matrix (Fin (k + 2)) (Fin (k + 2)) ℂ)
 weights `n_{(2)}(H_{d+1} − 3/2)`, `n_{(1,1)}(H_{d−1} − 2)`; `m ≥ 3` carry `w1 d m`
 (`lem:weights1`, `Rate.hasDerivAt_c1_*`). Proof: `Dhat_mul_Z`, `hasDerivAt_E_master1`,
 `E_master1`, the weights, and `HasDerivAt.unique` (template: `Walk.E_Dhat`). -/
-theorem exactCov (H : Rqc.Spectral.HarishChandra (k + 2)) (hB : IsUnit B.det) (t : ℕ) {Ψ1' Ψ2' : ℝ}
+theorem exactCov (hB : IsUnit B.det) (t : ℕ) {Ψ1' Ψ2' : ℝ}
     (h1 : HasDerivAt (fun n => Rqc.Spectral.psi (labL (k + 2) 0 n) (Bᴴ * B)) Ψ1' 1)
     (h2 : HasDerivAt (fun n => Rqc.Spectral.psi (labL (k + 2) 1 n) (Bᴴ * B)) Ψ2' 1) :
     ((k + 2 : ℕ) : ℝ) ^ 2 * covDZ B t
-      = n2 k * (Rqc.EulerMaclaurin.H (k + 3) - 3 / 2) * Walk.zeta2 B ^ t
-        + n11 k * (Rqc.EulerMaclaurin.H (k + 1) - 2) * Walk.zeta11 B ^ t
+      = n2 k * (EulerMaclaurin.H (k + 3) - 3 / 2) * Walk.zeta2 B ^ t
+        + n11 k * (EulerMaclaurin.H (k + 1) - 2) * Walk.zeta11 B ^ t
         + ∑ m ∈ Icc 3 (k + 2), w1 (k + 2) m * Psi B m ^ t
         + t * (n2 k * Walk.zeta2 B ^ (t - 1) * Ψ1' + n11 k * Walk.zeta11 B ^ (t - 1) * Ψ2')
         - ((k + 2 : ℕ) : ℝ) ^ 2 * ∫ U, Walk.Dhat B t U ∂Walk.P t := by
@@ -116,11 +116,11 @@ theorem exactCov (H : Rqc.Spectral.HarishChandra (k + 2)) (hB : IsUnit B.det) (t
   set ψ : Fin (k + 2) → ℝ → ℝ := fun m n => Rqc.Spectral.psi (labL (k + 2) m n) (Bᴴ * B) with hψdef
   -- the derivative of each of the three kinds of term in the master-formula weighted sum
   have hterm0 : HasDerivAt (fun n => c1 (k + 2) 0 n * ψ 0 n ^ t)
-      (n2 k * (Rqc.EulerMaclaurin.H (k + 3) - 3 / 2) * ψ 0 1 ^ t
+      (n2 k * (EulerMaclaurin.H (k + 3) - 3 / 2) * ψ 0 1 ^ t
         + c1 (k + 2) 0 1 * ((t : ℝ) * ψ 0 1 ^ (t - 1) * Ψ1')) 1 :=
     hasDerivAt_c1_zero.mul (h1.pow t)
   have hterm1 : HasDerivAt (fun n => c1 (k + 2) 1 n * ψ 1 n ^ t)
-      (n11 k * (Rqc.EulerMaclaurin.H (k + 1) - 2) * ψ 1 1 ^ t
+      (n11 k * (EulerMaclaurin.H (k + 1) - 2) * ψ 1 1 ^ t
         + c1 (k + 2) 1 1 * ((t : ℝ) * ψ 1 1 ^ (t - 1) * Ψ2')) 1 :=
     hasDerivAt_c1_one.mul (h2.pow t)
   have htermS : ∀ i : Fin k, HasDerivAt (fun n => c1 (k + 2) i.succ.succ n * ψ i.succ.succ n ^ t)
@@ -132,9 +132,9 @@ theorem exactCov (H : Rqc.Spectral.HarishChandra (k + 2)) (hB : IsUnit B.det) (t
         (Fin.succ_ne_zero _)).differentiableAt.hasDerivAt.pow t)
   -- the derivative of the whole master-formula sum, via `Fin.sum_univ_succ` twice
   have hRHS : HasDerivAt (fun n => ∑ m : Fin (k + 2), c1 (k + 2) m n * ψ m n ^ t)
-      ((n2 k * (Rqc.EulerMaclaurin.H (k + 3) - 3 / 2) * ψ 0 1 ^ t
+      ((n2 k * (EulerMaclaurin.H (k + 3) - 3 / 2) * ψ 0 1 ^ t
           + c1 (k + 2) 0 1 * ((t : ℝ) * ψ 0 1 ^ (t - 1) * Ψ1'))
-        + ((n11 k * (Rqc.EulerMaclaurin.H (k + 1) - 2) * ψ 1 1 ^ t
+        + ((n11 k * (EulerMaclaurin.H (k + 1) - 2) * ψ 1 1 ^ t
             + c1 (k + 2) 1 1 * ((t : ℝ) * ψ 1 1 ^ (t - 1) * Ψ2'))
           + ∑ i : Fin k, (w1 (k + 2) ((i : ℕ) + 3) * ψ i.succ.succ 1 ^ t
               + c1 (k + 2) i.succ.succ 1 * ((t : ℝ) * ψ i.succ.succ 1 ^ (t - 1)
@@ -152,7 +152,7 @@ theorem exactCov (H : Rqc.Spectral.HarishChandra (k + 2)) (hB : IsUnit B.det) (t
   have hfun : (fun n : ℝ => ∫ U, Rqc.specSum id (Walk.X B t U)
         * Rqc.specSum (fun x => x ^ n) (Walk.X B t U) ∂Walk.P t)
       = fun n => ∑ m : Fin (k + 2), c1 (k + 2) m n * ψ m n ^ t :=
-    funext fun n => E_master1 B H hB t n
+    funext fun n => E_master1 B hB t n
   rw [hfun] at hLHS
   have hE := hLHS.unique hRHS
   -- assemble via `Dhat_mul_Z`
@@ -205,8 +205,8 @@ def covB (d : ℕ) (τ : ℝ) : ℝ :=
   let α' : ℝ := τ * (D + 1) / D ^ 2
   let θB : ℝ := Real.exp (-τ / D ^ 2)
   (1 / D ^ 2) *
-    (D * (D + 1) / 2 * (Rqc.EulerMaclaurin.H (d + 1) - 3 / 2) * Real.exp α
-      + D * (D - 1) / 2 * (Rqc.EulerMaclaurin.H (d - 1) - 2) * Real.exp (-α')
+    (D * (D + 1) / 2 * (EulerMaclaurin.H (d + 1) - 3 / 2) * Real.exp α
+      + D * (D - 1) / 2 * (EulerMaclaurin.H (d - 1) - 2) * Real.exp (-α')
       + ∑ m ∈ Icc 3 d, w1 d m * Real.exp (-τ * ((m : ℝ) - 1) / D) * θB
       + D * (D + 1) / 2 * (3 / 2 * α * Real.exp α)
       - D * (D - 1) / 2 * (τ / (2 * D) * (1 + 3 / D) * Real.exp (-α'))

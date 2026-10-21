@@ -1,8 +1,8 @@
 import Mathlib.Analysis.Convex.Integral
+import RqcLean.Spectral.Master
 import Mathlib.Analysis.Convex.Deriv
 import ExactEntropy.Rate2.Cubic
 import ExactEntropy.Final.EntropyBounds
-import RqcLean.Spectral.HarishChandra.Assembly
 import RqcLean.Spectral.PowerSums
 
 /-!
@@ -74,7 +74,7 @@ theorem Em2_le_sqrt (hd : 9 ≤ d) (hB : IsUnit B.det) (htr : (stepMat B).trace.
     (hε : Rqc.PowerSums.ε (stepC B) ≤ 1 / 33) (t : ℕ) :
     ∫ U, Walk.m2 B t U ∂Walk.P t
       ≤ √(FluctSimple.Mb d (Rqc.PowerSums.κ d (stepC B) * t) (Rqc.PowerSums.ε (stepC B))) := by
-  have hM := Fluct.Em2sq_le_process B (Rqc.HC.harishChandra d) (CChannel.zeta4Facts d) hd hB htr hε t
+  have hM := Fluct.Em2sq_le_process B (CChannel.zeta4Facts d) hd hB htr hε t
   have hmc := Walk.continuous_m2 B hB t
   have hi2 : Integrable (fun U => Walk.m2 B t U ^ 2) (Walk.P t) :=
     Walk.integrable_of_continuous_path (hmc.pow 2)

@@ -1,4 +1,10 @@
 -- Theorems 1–2 (see `ExactEntropy/README.md`): `Main.main_explicit` / `Main.main_clean`
+-- Analysis tools moved out of the core `RqcLean` (used by the entropy-walk arguments):
+import ExactEntropy.Tools.ChebSplit
+import ExactEntropy.Tools.DetFloor
+import ExactEntropy.Tools.EulerMaclaurinKernel
+import ExactEntropy.Tools.PowerSumBounds
+import ExactEntropy.Tools.ConfluentWeights
 import ExactEntropy.CChannel.Zeta4
 import ExactEntropy.CChannel.Zeta4Proof
 import ExactEntropy.CChannel.Em2SqAlg

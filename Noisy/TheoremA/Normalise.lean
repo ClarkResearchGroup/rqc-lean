@@ -15,8 +15,8 @@ Convention (that of `Twirl2`, `V = U†PU`): `ρ` a density matrix (`tr ρ = 1`)
 * **Real analysis** (`Normalise`): `R2 n ξ = (1+ξ)^{-n} − (1 − nξ)`; exact identity
   `R2 n ξ = ξ² Q_n(ξ)`, `Q_n = ∑_{k=1}^n ∑_{j=1}^k (1+ξ)^{-j}` (`R2_eq`, no calculus), hence for `|ξ| ≤ 1/2`:
   `0 ≤ R2 n ξ ≤ C_n ξ²`, `C_n = CR n = n² 2ⁿ` (`R2_nonneg`, `R2_le`; `n² 2ⁿ ≤ n(n+1)2^{n+2}`).
-* **Moments**: `mt_eq_lc` (`m̃_k(ρ) = Rqc.LogConvex.mt (dλ) k`, `λ` = eigenvalues of `ρ ⪰ 0`), `mt_succ_le_d`
-  (`m̃_{k+1} ≤ d m̃_k`, via `Rqc.LogConvex.mt_succ_le`), `mt_le_succ`, `mt_nonneg'`, `one_le_mt'`, `mt_two_le` (`m̃_2 ≤ d`).
+* **Moments**: `mt_eq_lc` (`m̃_k(ρ) = Rqc.LogConvex.momentMean (dλ) k`, `λ` = eigenvalues of `ρ ⪰ 0`), `mt_succ_le_d`
+  (`m̃_{k+1} ≤ d m̃_k`, via `Rqc.LogConvex.momentMean_succ_le`), `mt_le_succ`, `mt_nonneg'`, `one_le_mt'`, `mt_two_le` (`m̃_2 ≤ d`).
 * **Haar identities** (`Rqc.integral_trace_conj`, `Rqc.integral_trace_mul_trace`):
   - `integral_xi`: `E ξ = 0` (`tr C = 0`);
   - `integral_xi_sq`, `integral_xi_sq_mt`: `E ξ² = tr C² (d tr ρ² − 1)/(d(d²−1)) = tr C² (m̃_2 − 1)/(d(d²−1))`;
@@ -307,11 +307,11 @@ theorem eig_sum (hρ : ρ.IsHermitian) (htr : ρ.trace = 1) : ∑ i, hρ.eigenva
   simpa using h.symm
 
 theorem mt_eq_lc (hρ : ρ.IsHermitian) (htr : ρ.trace = 1) (hd : 0 < d) {k : ℕ} (hk : 1 ≤ k) :
-    mt k ρ = Rqc.LogConvex.mt (fun i => (d : ℝ) * hρ.eigenvalues i) k := by
+    mt k ρ = Rqc.LogConvex.momentMean (fun i => (d : ℝ) * hρ.eigenvalues i) k := by
   obtain ⟨m, rfl⟩ : ∃ m, k = m + 1 := ⟨k - 1, by omega⟩
   have hd' : (d : ℝ) ≠ 0 := by positivity
   have h1 : ρ.trace.re = 1 := by rw [htr]; simp
-  unfold mt Rqc.LogConvex.mt
+  unfold mt Rqc.LogConvex.momentMean
   rw [trace_pow_eq_sum hρ, h1]
   simp only [mul_pow, ← Finset.mul_sum, one_pow, div_one, Nat.add_sub_cancel]
   field_simp
@@ -331,19 +331,19 @@ theorem lc_sum (hρ : ρ.PosSemidef) (htr : ρ.trace = 1) :
 theorem mt_nonneg' (hρ : ρ.PosSemidef) (htr : ρ.trace = 1) (hd : 0 < d) {k : ℕ} (hk : 1 ≤ k) :
     0 ≤ mt k ρ := by
   rw [mt_eq_lc hρ.1 htr hd hk]
-  exact Rqc.LogConvex.mt_nonneg (lc_nonneg hρ) k
+  exact Rqc.LogConvex.momentMean_nonneg (lc_nonneg hρ) k
 
 /-- `m̃_k ≤ m̃_{k+1}` -/
 theorem mt_le_succ (hρ : ρ.PosSemidef) (htr : ρ.trace = 1) (hd : 0 < d) {k : ℕ} (hk : 1 ≤ k) :
     mt k ρ ≤ mt (k + 1) ρ := by
   rw [mt_eq_lc hρ.1 htr hd hk, mt_eq_lc hρ.1 htr hd (by omega : 1 ≤ k + 1)]
-  exact Rqc.LogConvex.mt_mono hd (lc_nonneg hρ) (lc_sum hρ htr) k
+  exact Rqc.LogConvex.momentMean_mono hd (lc_nonneg hρ) (lc_sum hρ htr) k
 
-/-- `m̃_{k+1} ≤ d · m̃_k` (Lemma 3(iii), `Rqc.LogConvex.mt_succ_le`) -/
+/-- `m̃_{k+1} ≤ d · m̃_k` (Lemma 3(iii), `Rqc.LogConvex.momentMean_succ_le`) -/
 theorem mt_succ_le_d (hρ : ρ.PosSemidef) (htr : ρ.trace = 1) (hd : 0 < d) {k : ℕ} (hk : 1 ≤ k) :
     mt (k + 1) ρ ≤ d * mt k ρ := by
   rw [mt_eq_lc hρ.1 htr hd hk, mt_eq_lc hρ.1 htr hd (by omega : 1 ≤ k + 1)]
-  exact Rqc.LogConvex.mt_succ_le hd (lc_nonneg hρ) (lc_sum hρ htr) k
+  exact Rqc.LogConvex.momentMean_succ_le hd (lc_nonneg hρ) (lc_sum hρ htr) k
 
 theorem mt_two_le (hρ : ρ.PosSemidef) (htr : ρ.trace = 1) (hd : 0 < d) : mt 2 ρ ≤ d := by
   have h := mt_succ_le_d hρ htr hd (le_refl 1)
@@ -352,7 +352,7 @@ theorem mt_two_le (hρ : ρ.PosSemidef) (htr : ρ.trace = 1) (hd : 0 < d) : mt 2
 theorem one_le_mt' (hρ : ρ.PosSemidef) (htr : ρ.trace = 1) (hd : 0 < d) {k : ℕ} (hk : 1 ≤ k) :
     1 ≤ mt k ρ := by
   rw [mt_eq_lc hρ.1 htr hd hk]
-  exact Rqc.LogConvex.one_le_mt hd (lc_nonneg hρ) (lc_sum hρ htr) k
+  exact Rqc.LogConvex.one_le_momentMean hd (lc_nonneg hρ) (lc_sum hρ htr) k
 
 
 /-! ## The exact values in terms of `m̃_k`, and the bounds of Step 3 -/
@@ -377,7 +377,7 @@ theorem den_pos (hd : 2 ≤ d) : 0 < (d : ℝ) * ((d : ℝ) ^ 2 - 1) := by
   have : (2 : ℝ) ≤ d := by exact_mod_cast hd
   nlinarith
 
-/-- (3a): `E ξ² ≤ tr C²/(d²−1)` (`m̃_2 ≤ d`, `Rqc.LogConvex.mt_succ_le`) -/
+/-- (3a): `E ξ² ≤ tr C²/(d²−1)` (`m̃_2 ≤ d`, `Rqc.LogConvex.momentMean_succ_le`) -/
 theorem integral_xi_sq_le (hd : 2 ≤ d) (hρ : ρ.PosSemidef) (htr : ρ.trace = 1) (hC : C.IsHermitian)
     (hCt : C.trace = 0) :
     ∫ U, xi ρ C U ^ 2 ∂haarU ≤ (C * C).trace.re / ((d : ℝ) ^ 2 - 1) := by

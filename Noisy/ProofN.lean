@@ -127,13 +127,7 @@ theorem log_d_sub_vNE_le {Y : Matrix (Fin d) (Fin d) ℂ} (hY : Y.PosSemidef) (h
   rw [hmsq] at hJ
   have hd' : (0 : ℝ) < d := Nat.cast_pos.mpr hd
   have hq : 0 < (Y * Y).trace.re / T ^ 2 := by
-    rw [← hmsq]
-    rcases (Finset.sum_nonneg fun i (_ : i ∈ Finset.univ) => sq_nonneg (μ i)).eq_or_lt with h | h
-    · exfalso
-      have hz := (Finset.sum_eq_zero_iff_of_nonneg fun i _ => sq_nonneg (μ i)).mp h.symm
-      have : ∑ i, μ i = 0 := Finset.sum_eq_zero fun i hi => pow_eq_zero_iff (n := 2) (by norm_num) |>.mp (hz i hi)
-      linarith
-    · exact h
+    rw [← hmsq]; exact Rqc.sum_sq_pos_of_sum_eq_one μ hμ0 hμ1
   rw [show (d : ℝ) * (Y * Y).trace.re / T ^ 2 = d * ((Y * Y).trace.re / T ^ 2) by ring,
     Real.log_mul hd'.ne' hq.ne']
   have : -∑ i, lam i / T * Real.log (lam i / T) = -∑ i, μ i * Real.log (μ i) := rfl

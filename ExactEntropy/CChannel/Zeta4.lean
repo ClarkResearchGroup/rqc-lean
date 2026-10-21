@@ -21,22 +21,22 @@ namespace CChannel
 (so that `(1⁴)` fits), `c` injective, `‖c‖ < 1`, `Σ c = 0`. -/
 structure Zeta4Facts (d : ℕ) : Prop where
   zeta_four : ∀ (c : Fin d → ℝ), 4 ≤ d → Function.Injective c → ‖c‖ < 1 → ∑ i, c i = 0 →
-    (psi (partLabel d [4]) (fun i => 1 + c i)
+    (alternantPsi (partLabel d [4]) (fun i => 1 + c i)
         = 1 + 12 * (p c 2 / 2) / (d * (d + 1)) + 24 * (p c 3 / 3) / (d * (d + 1) * (d + 2))
           + 24 * (p c 4 / 4 + p c 2 ^ 2 / 8) / (d * (d + 1) * (d + 2) * (d + 3))) ∧
-    (psi (partLabel d [3, 1]) (fun i => 1 + c i)
+    (alternantPsi (partLabel d [3, 1]) (fun i => 1 + c i)
         = 1 + 8 * (p c 2 / 2) / (d * (d + 1)) - 4 * (p c 2 / 2) / (d * (d - 1))
           + 8 * (p c 3 / 3) / (d * (d + 1) * (d + 2)) - 8 * (p c 3 / 3) / ((d - 1) * d * (d + 1))
           - 8 * (p c 4 / 4 + p c 2 ^ 2 / 8) / ((d - 1) * d * (d + 1) * (d + 2))) ∧
-    (psi (partLabel d [2, 2]) (fun i => 1 + c i)
+    (alternantPsi (partLabel d [2, 2]) (fun i => 1 + c i)
         = 1 + 6 * (p c 2 / 2) / (d * (d + 1)) - 6 * (p c 2 / 2) / (d * (d - 1))
           - 12 * (p c 3 / 3) / ((d - 1) * d * (d + 1))
           + 12 * (p c 2 ^ 2 / 4) / ((d : ℝ) ^ 2 * ((d : ℝ) ^ 2 - 1))) ∧
-    (psi (partLabel d [2, 1, 1]) (fun i => 1 + c i)
+    (alternantPsi (partLabel d [2, 1, 1]) (fun i => 1 + c i)
         = 1 + 4 * (p c 2 / 2) / (d * (d + 1)) - 8 * (p c 2 / 2) / (d * (d - 1))
           - 8 * (p c 3 / 3) / ((d - 1) * d * (d + 1)) + 8 * (p c 3 / 3) / (d * (d - 1) * (d - 2))
           + 8 * (p c 4 / 4 - p c 2 ^ 2 / 8) / ((d - 2) * (d - 1) * d * (d + 1))) ∧
-    (psi (partLabel d [1, 1, 1, 1]) (fun i => 1 + c i)
+    (alternantPsi (partLabel d [1, 1, 1, 1]) (fun i => 1 + c i)
         = 1 - 12 * (p c 2 / 2) / (d * (d - 1)) + 24 * (p c 3 / 3) / (d * (d - 1) * (d - 2))
           + 24 * (-(p c 4 / 4) + p c 2 ^ 2 / 8) / (d * (d - 1) * (d - 2) * (d - 3)))
 
@@ -46,14 +46,14 @@ variable {d : ℕ}
 
 theorem zeta_4 (H : Zeta4Facts d) (c : Fin d → ℝ) (hd : 4 ≤ d) (hc : Function.Injective c)
     (hn : ‖c‖ < 1) (hc0 : ∑ i, c i = 0) :
-    psi (partLabel d [4]) (fun i => 1 + c i)
+    alternantPsi (partLabel d [4]) (fun i => 1 + c i)
       = 1 + 12 * (p c 2 / 2) / (d * (d + 1)) + 24 * (p c 3 / 3) / (d * (d + 1) * (d + 2))
         + 24 * (p c 4 / 4 + p c 2 ^ 2 / 8) / (d * (d + 1) * (d + 2) * (d + 3)) :=
   (H.zeta_four c hd hc hn hc0).1
 
 theorem zeta_31 (H : Zeta4Facts d) (c : Fin d → ℝ) (hd : 4 ≤ d) (hc : Function.Injective c)
     (hn : ‖c‖ < 1) (hc0 : ∑ i, c i = 0) :
-    psi (partLabel d [3, 1]) (fun i => 1 + c i)
+    alternantPsi (partLabel d [3, 1]) (fun i => 1 + c i)
       = 1 + 8 * (p c 2 / 2) / (d * (d + 1)) - 4 * (p c 2 / 2) / (d * (d - 1))
         + 8 * (p c 3 / 3) / (d * (d + 1) * (d + 2)) - 8 * (p c 3 / 3) / ((d - 1) * d * (d + 1))
         - 8 * (p c 4 / 4 + p c 2 ^ 2 / 8) / ((d - 1) * d * (d + 1) * (d + 2)) :=
@@ -61,7 +61,7 @@ theorem zeta_31 (H : Zeta4Facts d) (c : Fin d → ℝ) (hd : 4 ≤ d) (hc : Func
 
 theorem zeta_22 (H : Zeta4Facts d) (c : Fin d → ℝ) (hd : 4 ≤ d) (hc : Function.Injective c)
     (hn : ‖c‖ < 1) (hc0 : ∑ i, c i = 0) :
-    psi (partLabel d [2, 2]) (fun i => 1 + c i)
+    alternantPsi (partLabel d [2, 2]) (fun i => 1 + c i)
       = 1 + 6 * (p c 2 / 2) / (d * (d + 1)) - 6 * (p c 2 / 2) / (d * (d - 1))
         - 12 * (p c 3 / 3) / ((d - 1) * d * (d + 1))
         + 12 * (p c 2 ^ 2 / 4) / ((d : ℝ) ^ 2 * ((d : ℝ) ^ 2 - 1)) :=
@@ -69,7 +69,7 @@ theorem zeta_22 (H : Zeta4Facts d) (c : Fin d → ℝ) (hd : 4 ≤ d) (hc : Func
 
 theorem zeta_211 (H : Zeta4Facts d) (c : Fin d → ℝ) (hd : 4 ≤ d) (hc : Function.Injective c)
     (hn : ‖c‖ < 1) (hc0 : ∑ i, c i = 0) :
-    psi (partLabel d [2, 1, 1]) (fun i => 1 + c i)
+    alternantPsi (partLabel d [2, 1, 1]) (fun i => 1 + c i)
       = 1 + 4 * (p c 2 / 2) / (d * (d + 1)) - 8 * (p c 2 / 2) / (d * (d - 1))
         - 8 * (p c 3 / 3) / ((d - 1) * d * (d + 1)) + 8 * (p c 3 / 3) / (d * (d - 1) * (d - 2))
         + 8 * (p c 4 / 4 - p c 2 ^ 2 / 8) / ((d - 2) * (d - 1) * d * (d + 1)) :=
@@ -77,7 +77,7 @@ theorem zeta_211 (H : Zeta4Facts d) (c : Fin d → ℝ) (hd : 4 ≤ d) (hc : Fun
 
 theorem zeta_1111 (H : Zeta4Facts d) (c : Fin d → ℝ) (hd : 4 ≤ d) (hc : Function.Injective c)
     (hn : ‖c‖ < 1) (hc0 : ∑ i, c i = 0) :
-    psi (partLabel d [1, 1, 1, 1]) (fun i => 1 + c i)
+    alternantPsi (partLabel d [1, 1, 1, 1]) (fun i => 1 + c i)
       = 1 - 12 * (p c 2 / 2) / (d * (d - 1)) + 24 * (p c 3 / 3) / (d * (d - 1) * (d - 2))
         + 24 * (-(p c 4 / 4) + p c 2 ^ 2 / 8) / (d * (d - 1) * (d - 2) * (d - 3)) :=
   (H.zeta_four c hd hc hn hc0).2.2.2.2

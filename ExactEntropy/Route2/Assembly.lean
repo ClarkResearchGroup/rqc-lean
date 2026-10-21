@@ -1,10 +1,10 @@
 import ExactEntropy.Route2.StepVar
+import RqcLean.Spectral.Master
 import RqcLean.Matrix.SpecSum
 import RqcLean.Probability.Minkowski
 import RqcLean.Matrix.Frobenius
 import RqcLean.Matrix.Klein
 import RqcLean.Matrix.Loewner
-import RqcLean.Spectral.HarishChandra.Assembly
 import RqcLean.Spectral.PowerSums
 
 /-!

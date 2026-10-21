@@ -6,7 +6,8 @@ import Mathlib.MeasureTheory.Function.L2Space
 # Cauchy–Schwarz for nonnegative functions with integrable squares
 
 `Rqc.cauchy_schwarz_nonneg`: for nonnegative `f, g` with `f², g²` integrable, `f g` is integrable and
-`∫ f g ≤ √(∫ f²) √(∫ g²)` (Hölder with the conjugate exponents `(2, 2)`).
+`∫ f g ≤ √(∫ f²) √(∫ g²)` (Mathlib's `integral_mul_le_Lp_mul_Lq_of_nonneg` at the conjugate exponents `(2, 2)`, stated
+with integrable squares instead of `MemLp`).
 -/
 
 open MeasureTheory

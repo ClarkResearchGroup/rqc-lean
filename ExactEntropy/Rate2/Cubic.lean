@@ -1,11 +1,11 @@
 import ExactEntropy.Rate2.ExactT2
+import RqcLean.Spectral.Master
 import ExactEntropy.Rate.Decomp
 import ExactEntropy.Rate.Zeta4Moment
 import ExactEntropy.Rate4.Pointwise
 import ExactEntropy.Fluct.VarZ
 import RqcLean.Probability.CauchySchwarz
 import Mathlib.Analysis.Complex.ExponentialBounds
-import RqcLean.Spectral.HarishChandra.Assembly
 import RqcLean.Spectral.PowerSums
 
 /-!
@@ -601,7 +601,7 @@ theorem mom_bound {d : ℕ} (B : Matrix (Fin d) (Fin d) ℂ) (hB : IsUnit B.det)
     (fun U hU => Rate.abs_G_le_of_small B hd0 hB t U hU)
     _ _ _ (Fluct.intZsq_le B (by omega) hB htr (hε.trans (by norm_num)) t)
     (Rate.zeta4 B hd hB htr hε t)
-    (Fluct.Em2sq_le_process B (Rqc.HC.harishChandra d) (CChannel.zeta4Facts d) (by omega) hB htr hε t)
+    (Fluct.Em2sq_le_process B (CChannel.zeta4Facts d) (by omega) hB htr hε t)
   have hdR : (16 : ℝ) ≤ d := by exact_mod_cast hd
   have hsc := mom_scalar d τ ε Λ0 hdR hτ0 hτd hε0 hε hΛ0nn hΛ0le
   exact habs.trans hsc

@@ -393,7 +393,7 @@ theorem integral_xi_sq_le_gen (hd : 2 ≤ d) {P C : Mat d} (hP : P.IsHermitian) 
 theorem mt_mul_le' {ρ : Mat d} (hρ : ρ.PosSemidef) (htr : ρ.trace = 1) (hd : 0 < d) {a b : ℕ}
     (ha : 1 ≤ a) (hb : 1 ≤ b) : mt a ρ * mt b ρ ≤ mt (a + b - 1) ρ := by
   rw [mt_eq_lc hρ.1 htr hd ha, mt_eq_lc hρ.1 htr hd hb, mt_eq_lc hρ.1 htr hd (by omega)]
-  exact Rqc.LogConvex.mt_mul_le hd (lc_nonneg hρ) (lc_sum hρ htr) ha hb
+  exact Rqc.LogConvex.momentMean_mul_le hd (lc_nonneg hρ) (lc_sum hρ htr) ha hb
 
 theorem mt_sq_le {ρ : Mat d} (hρ : ρ.PosSemidef) (htr : ρ.trace = 1) (hd : 0 < d) {n : ℕ}
     (hn : 1 ≤ n) : mt n ρ ^ 2 ≤ mt (2 * n) ρ := by

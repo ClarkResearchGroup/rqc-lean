@@ -1,4 +1,5 @@
 import ExactEntropy.Rate3.Regroup
+import ExactEntropy.Tools.PowerSumBounds
 import ExactEntropy.Rate2.OneStep3
 import RqcLean.Analysis.LogTaylor
 import RqcLean.Spectral.PowerSums
@@ -108,7 +109,7 @@ private theorem th_core {a N κ e q D L ζ lam z C1 C2 C3 : ℝ}
     rw [hy]; linear_combination lam * hizζ
   rw [hsplit]
   -- quadratic part
-  have hr := Rqc.abs_r_le_sq y (by linarith [(abs_le.1 hys).1])
+  have hr := Rqc.abs_log_one_add_sub_le_sq y (by linarith [(abs_le.1 hys).1])
   have hy2 : y ^ 2 ≤ 1.002001 * (X + R) ^ 2 := by
     rw [hy, mul_pow]
     have h1 : (lam + z) ^ 2 ≤ (X + R) ^ 2 := by
@@ -184,7 +185,7 @@ theorem theta2_sharp (hB : IsUnit B.det) (htr : (Setting.stepMat B).trace.re = d
     show |Rqc.PowerSums.p c 3| / Rqc.PowerSums.p c 2 ≤ ε
     rw [div_le_iff₀ hp2]; exact Rqc.PowerSums.abs_p3_le c
   have hκ0 : 0 ≤ κ := (Rqc.PowerSums.κ_pos (by omega) c hp2).le
-  have hκ : κ ≤ 1.004 * ε ^ 2 := Rqc.PowerSums.κ_le_eps hd c
+  have hκ : κ ≤ 1.004 * ε ^ 2 := PowerSums.κ_le_eps hd c
   have he2 : ε ^ 2 ≤ 1 / 1089 := by nlinarith
   have hD : (16 : ℝ) ≤ d := by exact_mod_cast hd
   have hD0 : (0 : ℝ) < d := by linarith
@@ -273,7 +274,7 @@ theorem theta11_sharp (hB : IsUnit B.det) (htr : (Setting.stepMat B).trace.re = 
     show |Rqc.PowerSums.p c 3| / Rqc.PowerSums.p c 2 ≤ ε
     rw [div_le_iff₀ hp2]; exact Rqc.PowerSums.abs_p3_le c
   have hκ0 : 0 ≤ κ := (Rqc.PowerSums.κ_pos (by omega) c hp2).le
-  have hκ : κ ≤ 1.004 * ε ^ 2 := Rqc.PowerSums.κ_le_eps hd c
+  have hκ : κ ≤ 1.004 * ε ^ 2 := PowerSums.κ_le_eps hd c
   have he2 : ε ^ 2 ≤ 1 / 1089 := by nlinarith
   have hD : (16 : ℝ) ≤ d := by exact_mod_cast hd
   have hD0 : (0 : ℝ) < d := by linarith

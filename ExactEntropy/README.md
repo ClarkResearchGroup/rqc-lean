@@ -66,19 +66,22 @@ On the process: `Main.main_clean`, `Main.main_explicit`, `Main.main_explicit_ful
 Not in this library any more: `Rqc.HC.harishChandra : ∀ d, Rqc.Spectral.HarishChandra d` is proved by induction on `d` through the
 first pivot (Gelfand–Tsetlin / Dixon–Anderson) in `RqcLean/Spectral/HarishChandra/{BoxIntegral,Secular,Peel,Assembly}.lean`, with the
 Schur-complement pivots in `RqcLean/Matrix/Cholesky.lean` and the Dirichlet law of a Haar row in `RqcLean/Haar/RowDirichlet.lean`.
-The statement `Rqc.Spectral.HarishChandra d` is declared in `RqcLean/Spectral/Psi.lean`. Here:
+The statement `Rqc.Spectral.HarishChandra d` is declared in `RqcLean/Spectral/Psi.lean`; its consequences (`Rqc.Spectral.master`, the
+degree-two and degree-four expansions) are in `RqcLean/Spectral/Master.lean` and take no `HarishChandra` argument. Here:
+- `Tools/ConfluentWeights.lean` — the node-shift weights `cOne`, `Rfac` near `n = 1` and their derivatives (`Spherical.cm_succ_hasDerivAt`, …).
 - `CChannel/Zeta4.lean` — the structure `Zeta4Facts d` (AX5: the five `ζ_μ`, `μ ⊢ 4`).
 - `CChannel/Zeta4Proof.lean` — `zeta4Facts : ∀ d, Zeta4Facts d` by Pieri/Murnaghan–Nakayama node shifts.
 
 ## §0 Setting and main results (`sec:setting`)
 - `Setting.lean` — the step matrix `A = B†B` (`stepMat`), `c = spec(A) − 1` (`stepC`), and its scalars. The scalars
-  `p, ε, κ` are `Rqc.PowerSums.{p, ε, κ}` (`RqcLean/Spectral/PowerSums.lean`; `|c_i| ≤ ε`, `p₂ ≤ dε²`, `|p₃| ≤ εp₂`, `|p₄| ≤ ε²p₂`); the
+  `p, ε, κ` are `Rqc.PowerSums.{p, ε, κ}` (`RqcLean/Spectral/PowerSums.lean`; `|c_i| ≤ ε`, `p₂ ≤ dε²`, `|p₃| ≤ εp₂`, `|p₄| ≤ ε²p₂`;
+  the numerical bound `κ ≤ 1.004 ε²` for `d ≥ 16` is `PowerSums.κ_le_eps` in `Tools/PowerSumBounds.lean`); the
   labels `δ + n eₘ`, `δ + μ` are `Rqc.emLabel`, `Rqc.partLabel` (`RqcLean/Spectral/Labels.lean`).
 - `CleanFromExplicit.lean` — `RHS`, `RHSp`, `cPivot`, `analytic_terms`, `clean_pivot` (Theorem 1 from Theorem 2; used in §7).
 
 ## §1 Spectral functions and pivots (`sec:spectral`)
 All in the core: alternants and `master_pointwise` (`RqcLean/Spectral/Alternant.lean`), spectral sums and their continuity
-(`RqcLean/Matrix/SpecSum.lean`), `ψ` as a pivot transform, `Rqc.Spectral.master` (`RqcLean/Spectral/Psi.lean`), the pivots
+(`RqcLean/Matrix/SpecSum.lean`), `ψ` as a pivot transform (`RqcLean/Spectral/Psi.lean`), `Rqc.Spectral.master` (`RqcLean/Spectral/Master.lean`), the pivots
 `schurPivot`, `topLeft`, `colAbove` (`RqcLean/Matrix/Pivot.lean`), the character formula `p₂² = Σ_μ χ_μ s_μ`
 (`RqcLean/Spectral/CharFormula.lean`), Haar measure and twirls (`RqcLean/Haar/*`). Here:
 - `HaarStep.lean` — the process `X_t = B† U_t† X_{t−1} U_t B` and its trace moments (namespace `HaarTwirl`: `step`, `Ex`, `zetaP`,
@@ -101,7 +104,8 @@ The Haar moments of degree ≤ 3 are `Rqc.Cubic.*` (`RqcLean/Haar/Twirl3.lean`) 
 - `OneStep/Rel.lean` — `prop:rel` and `lem:m1` on the concrete process.
 
 ## §4 The Brownian model (`sec:brownian`)
-- `EulerMaclaurin.lean` — `EDEM`, `D(τ)`, `δD`, `K(τ)`, `EDbound` (the tools are in `RqcLean/Analysis/EulerMaclaurin.lean`).
+- `EulerMaclaurin.lean` — `EDEM`, `D(τ)`, `δD`, `K(τ)`, `EDbound`; the generic Euler–Maclaurin formula is in `RqcLean/Analysis/EulerMaclaurin.lean`,
+  the exponential kernel `g(τ,u)`, `H`, `Φ`, `Γ`, `φ` and the bound `|g⁗| ≤ τ⁵/5` are in `Tools/EulerMaclaurinKernel.lean`.
 - `EulerMaclaurinJ.lean` — `Jt`, `Ktilde` (`K̃ ≤ K`) and `EDbound_tilde`, the sharper expansion used by `Od/MeanAllTau.lean`; it imports
   nothing from the rate notes.
 - `Brownian/Model.lean` — the exactly solvable Brownian comparison (`ED_brownian`, `EDhatB`).
@@ -111,8 +115,9 @@ The Haar moments of degree ≤ 3 are `Rqc.Cubic.*` (`RqcLean/Haar/Twirl3.lean`) 
 - `MeanVsD/Process.lean` — `prop:mean-vs-D`, `cor:meansimple` on the process (`MeanVsD.mean_vs_D`).
 
 ## §6 Fluctuation channel (`sec:fluct`)
-The determinant floor, log-ratio bound and Chebyshev split are core lemmas: `Rqc.DetFloor.*`, `Rqc.LogRatioBound.*`, `Rqc.abs_r_le_sq`
-(`RqcLean/Analysis/LogTaylor.lean`) and `Rqc.ChebSplit.*`, including `fluct` (`RqcLean/Probability/ChebSplit.lean`).
+The determinant floor, log-ratio bound and Chebyshev split are in `Tools/` (`DetFloor.lean`: `DetFloor.*`, `LogRatioBound.*`;
+`ChebSplit.lean`: `ChebSplit.*`, including `fluct`); they use the log-Taylor bounds `Rqc.abs_log_one_add_sub_le_sq`,
+`Rqc.log_one_add_ge_cubic` (`RqcLean/Analysis/LogTaylor.lean`).
 - `EntropyIdentity.lean` — `S = log d + log Z − D̂/Z` (`thm:entropy`), `|D̂|` bounds (generic pieces in `RqcLean/Analysis/Entropy.lean`).
 - `VarZBound.lean` — `Var Z ≤ τ²/(2d²) e^{τ/d}` (Corollary VarZ).
 - `CChannel/Em2SqAlg.lean` — Lemma m2 Steps 1–3 (real algebra for `E m̂₂² ≤ ℳ`).

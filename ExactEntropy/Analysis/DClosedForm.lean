@@ -1,7 +1,7 @@
 import ExactEntropy.EulerMaclaurin
 import Mathlib.NumberTheory.Harmonic.GammaDeriv
 import Mathlib.Analysis.SpecialFunctions.Gamma.Deriv
-import RqcLean.Analysis.EulerMaclaurin
+import ExactEntropy.Tools.EulerMaclaurinKernel
 
 /-!
 # Closed form of `EulerMaclaurin.D`
@@ -79,34 +79,34 @@ theorem integrableOn_exp_neg_mul_log_Ioi {τ : ℝ} (hτ : 0 < τ) :
 
 /-- `F₁(v) = (e^{-v} - 1) log v = g 1 v · (v log v)`, continuous on `ℝ`. -/
 theorem F1_eq (v : ℝ) :
-    (Real.exp (-v) - 1) * Real.log v = Rqc.EulerMaclaurin.g 1 v * (v * Real.log v) := by
+    (Real.exp (-v) - 1) * Real.log v = EulerMaclaurin.g 1 v * (v * Real.log v) := by
   rcases eq_or_ne v 0 with rfl | hv
   · simp
-  · rw [Rqc.EulerMaclaurin.g_of_ne hv, neg_one_mul]
+  · rw [EulerMaclaurin.g_of_ne hv, neg_one_mul]
     field_simp
 
 theorem continuous_F1 : Continuous fun v : ℝ => (Real.exp (-v) - 1) * Real.log v := by
   simp_rw [F1_eq]
-  exact (Rqc.EulerMaclaurin.contDiff_g 1 (n := 0)).continuous.mul Real.continuous_mul_log
+  exact (EulerMaclaurin.contDiff_g 1 (n := 0)).continuous.mul Real.continuous_mul_log
 
 /-- Lower piece: `∫₀^τ e^{-v} log v = ∫₀^τ (e^{-v}-1)/v - (e^{-τ}-1) log τ`. -/
 theorem integral_lower {τ : ℝ} (hτ : 0 < τ) :
     ∫ v in (0 : ℝ)..τ, Real.exp (-v) * Real.log v =
-      (∫ v in (0 : ℝ)..τ, Rqc.EulerMaclaurin.g 1 v) - (Real.exp (-τ) - 1) * Real.log τ := by
+      (∫ v in (0 : ℝ)..τ, EulerMaclaurin.g 1 v) - (Real.exp (-τ) - 1) * Real.log τ := by
   have hint1 : IntervalIntegrable (fun v => Real.exp (-v) * Real.log v) volume 0 τ :=
     intervalIntegral.intervalIntegrable_log'.continuousOn_mul
       (Real.continuous_exp.comp continuous_neg).continuousOn
-  have hint2 : IntervalIntegrable (Rqc.EulerMaclaurin.g 1) volume 0 τ :=
-    (Rqc.EulerMaclaurin.contDiff_g 1 (n := 0)).continuous.intervalIntegrable _ _
+  have hint2 : IntervalIntegrable (EulerMaclaurin.g 1) volume 0 τ :=
+    (EulerMaclaurin.contDiff_g 1 (n := 0)).continuous.intervalIntegrable _ _
   have hFTC := intervalIntegral.integral_eq_sub_of_hasDerivAt_of_le hτ.le
     continuous_F1.continuousOn
-    (f' := fun v => -(Real.exp (-v) * Real.log v) + Rqc.EulerMaclaurin.g 1 v)
+    (f' := fun v => -(Real.exp (-v) * Real.log v) + EulerMaclaurin.g 1 v)
     (fun x hx => by
       have hx0 : x ≠ 0 := ne_of_gt hx.1
       have h := (((Real.hasDerivAt_exp (-x)).comp x (hasDerivAt_neg x)).sub_const 1).mul
         (Real.hasDerivAt_log hx0)
       refine (h : HasDerivAt (fun v => (Real.exp (-v) - 1) * Real.log v) _ x).congr_deriv ?_
-      rw [Rqc.EulerMaclaurin.g_of_ne hx0, neg_one_mul]
+      rw [EulerMaclaurin.g_of_ne hx0, neg_one_mul]
       simp only [Function.comp_apply]
       field_simp)
     (hint1.neg.add hint2)
@@ -149,7 +149,7 @@ theorem integral_upper {τ : ℝ} (hτ : 0 < τ) :
 
 /-- `Ein(τ) = ∫₀^τ (1-e^{-v})/v dv = γ + log τ + E₁(τ)`, stated with `g 1 v = (e^{-v}-1)/v`. -/
 theorem integral_g_one {τ : ℝ} (hτ : 0 < τ) :
-    -(∫ v in (0 : ℝ)..τ, Rqc.EulerMaclaurin.g 1 v) = eulerMascheroniConstant + Real.log τ + E1 τ := by
+    -(∫ v in (0 : ℝ)..τ, EulerMaclaurin.g 1 v) = eulerMascheroniConstant + Real.log τ + E1 τ := by
   have hint0 : IntegrableOn (fun v => Real.exp (-v) * Real.log v) (Ioc 0 τ) := by
     rw [← intervalIntegrable_iff_integrableOn_Ioc_of_le hτ.le]
     exact intervalIntegral.intervalIntegrable_log'.continuousOn_mul
@@ -161,15 +161,15 @@ theorem integral_g_one {τ : ℝ} (hτ : 0 < τ) :
   linarith
 
 /-- Scaling: `g τ u = τ · g 1 (τ u)`. -/
-theorem g_scale {τ : ℝ} (hτ : 0 < τ) (u : ℝ) : Rqc.EulerMaclaurin.g τ u = τ * Rqc.EulerMaclaurin.g 1 (τ * u) := by
+theorem g_scale {τ : ℝ} (hτ : 0 < τ) (u : ℝ) : EulerMaclaurin.g τ u = τ * EulerMaclaurin.g 1 (τ * u) := by
   rcases eq_or_ne u 0 with rfl | hu
-  · simp [Rqc.EulerMaclaurin.g_zero]
+  · simp [EulerMaclaurin.g_zero]
   · have hτu : τ * u ≠ 0 := mul_ne_zero hτ.ne' hu
-    rw [Rqc.EulerMaclaurin.g_of_ne hu, Rqc.EulerMaclaurin.g_of_ne hτu]
+    rw [EulerMaclaurin.g_of_ne hu, EulerMaclaurin.g_of_ne hτu]
     field_simp
 
 theorem integral_g {τ : ℝ} (hτ : 0 < τ) :
-    ∫ u in (0 : ℝ)..1, Rqc.EulerMaclaurin.g τ u = ∫ v in (0 : ℝ)..τ, Rqc.EulerMaclaurin.g 1 v := by
+    ∫ u in (0 : ℝ)..1, EulerMaclaurin.g τ u = ∫ v in (0 : ℝ)..τ, EulerMaclaurin.g 1 v := by
   simp_rw [g_scale hτ]
   rw [intervalIntegral.integral_const_mul, intervalIntegral.integral_comp_mul_left _ hτ.ne',
     smul_eq_mul, mul_zero, mul_one, ← mul_assoc, mul_inv_cancel₀ hτ.ne', one_mul]

@@ -1,7 +1,7 @@
 import ExactEntropy.Rate2.Weights2
 import ExactEntropy.Rate.CovComp
 import ExactEntropy.Brownian.Model
-import RqcLean.Analysis.EulerMaclaurin
+import ExactEntropy.Tools.EulerMaclaurinKernel
 import RqcLean.Matrix.SpecSum
 import RqcLean.Matrix.Cholesky
 import RqcLean.Spectral.Alternant
@@ -81,19 +81,19 @@ variable {k : ℕ} (B : Matrix (Fin (k + 3)) (Fin (k + 3)) ℂ)
 `c^μ_m(n) ψ(n)^t` with `Weights2` (only the four partition labels have `c(1) ≠ 0`; elsewhere `ψ` is
 differentiable by `hasDerivAt_psi_shift_gen`); label identities `labM2_zero_one` etc.; reindex
 `Fin` to `Icc 3 d`, `Icc 4 d` (`MeanVsD.Process_reindex`). Template `Rate.exactCov`. -/
-theorem exactT2 (H : Rqc.Spectral.HarishChandra (k + 3)) (hB : IsUnit B.det) (t : ℕ)
+theorem exactT2 (hB : IsUnit B.det) (t : ℕ)
     {Φa Φb Φc Φd : ℝ}
     (ha : HasDerivAt (fun n => Rqc.Spectral.psi (labM2 (k + 3) 0 n) (Setting.stepMat B)) Φa 1)
     (hb : HasDerivAt (fun n => Rqc.Spectral.psi (labM2 (k + 3) 1 n) (Setting.stepMat B)) Φb 1)
     (hc : HasDerivAt (fun n => Rqc.Spectral.psi (labM11 (k + 3) 0 n) (Setting.stepMat B)) Φc 1)
     (hd : HasDerivAt (fun n => Rqc.Spectral.psi (labM11 (k + 3) 2 n) (Setting.stepMat B)) Φd 1) :
     ((k + 3 : ℕ) : ℝ) ^ 3 * T2 B t
-      = nW3 ((k + 3 : ℕ) : ℝ) * (Rqc.EulerMaclaurin.H (k + 3 + 2) - 11 / 6) * zeta3 B ^ t
-        + nW21 ((k + 3 : ℕ) : ℝ) * (Rqc.EulerMaclaurin.H (k + 3 - 1) - 3 / 2) * zeta21 B ^ t
+      = nW3 ((k + 3 : ℕ) : ℝ) * (EulerMaclaurin.H (k + 3 + 2) - 11 / 6) * zeta3 B ^ t
+        + nW21 ((k + 3 : ℕ) : ℝ) * (EulerMaclaurin.H (k + 3 - 1) - 3 / 2) * zeta21 B ^ t
         + ∑ m ∈ Icc 3 (k + 3), w2 (k + 3) m * Psi2 B m ^ t
-        + nW21 ((k + 3 : ℕ) : ℝ) * (Rqc.EulerMaclaurin.H (k + 3 + 1) - 4 / 3) * zeta21 B ^ t
+        + nW21 ((k + 3 : ℕ) : ℝ) * (EulerMaclaurin.H (k + 3 + 1) - 4 / 3) * zeta21 B ^ t
         - nW11 ((k + 3 : ℕ) : ℝ) * (((k + 3 : ℕ) : ℝ) / 2) * Psi11 B 2 ^ t
-        + nW111 ((k + 3 : ℕ) : ℝ) * (Rqc.EulerMaclaurin.H (k + 3 - 2) - 5 / 2) * zeta111 B ^ t
+        + nW111 ((k + 3 : ℕ) : ℝ) * (EulerMaclaurin.H (k + 3 - 2) - 5 / 2) * zeta111 B ^ t
         + ∑ m ∈ Icc 4 (k + 3), w11 (k + 3) m * Psi11 B m ^ t
         + t * (nW3 ((k + 3 : ℕ) : ℝ) * zeta3 B ^ (t - 1) * Φa
           + nW21 ((k + 3 : ℕ) : ℝ) * zeta21 B ^ (t - 1) * (Φb + Φc)
@@ -111,9 +111,9 @@ theorem exactT2 (H : Rqc.Spectral.HarishChandra (k + 3)) (hB : IsUnit B.det) (t 
       hasDerivAt_psi_shift_gen hA (lab11 (k + 3)) m 1).differentiableAt.hasDerivAt
   -- the derivative of the `μ = (2)` sum
   have hR2 : HasDerivAt (fun n => ∑ m : Fin (k + 3), c2 (k + 3) m n * ψ2 m n ^ t)
-      ((nW3 ((k + 3 : ℕ) : ℝ) * (Rqc.EulerMaclaurin.H (k + 3 + 2) - 11 / 6) * ψ2 0 1 ^ t
+      ((nW3 ((k + 3 : ℕ) : ℝ) * (EulerMaclaurin.H (k + 3 + 2) - 11 / 6) * ψ2 0 1 ^ t
           + c2 (k + 3) 0 1 * ((t : ℝ) * ψ2 0 1 ^ (t - 1) * Φa))
-        + ((nW21 ((k + 3 : ℕ) : ℝ) * (Rqc.EulerMaclaurin.H (k + 3 - 1) - 3 / 2) * ψ2 1 1 ^ t
+        + ((nW21 ((k + 3 : ℕ) : ℝ) * (EulerMaclaurin.H (k + 3 - 1) - 3 / 2) * ψ2 1 1 ^ t
             + c2 (k + 3) 1 1 * ((t : ℝ) * ψ2 1 1 ^ (t - 1) * Φb))
           + ∑ i : Fin (k + 1), (w2 (k + 3) ((i : ℕ) + 3) * ψ2 i.succ.succ 1 ^ t
               + c2 (k + 3) i.succ.succ 1 * ((t : ℝ) * ψ2 i.succ.succ 1 ^ (t - 1)
@@ -129,11 +129,11 @@ theorem exactT2 (H : Rqc.Spectral.HarishChandra (k + 3)) (hB : IsUnit B.det) (t 
       (HasDerivAt.fun_sum fun i _ => (hasDerivAt_c2_ss i).mul ((hg2 i.succ.succ).pow t)))
   -- the derivative of the `μ = (1,1)` sum
   have hR11 : HasDerivAt (fun n => ∑ m : Fin (k + 3), c11 (k + 3) m n * ψ11 m n ^ t)
-      ((nW21 ((k + 3 : ℕ) : ℝ) * (Rqc.EulerMaclaurin.H (k + 3 + 1) - 4 / 3) * ψ11 0 1 ^ t
+      ((nW21 ((k + 3 : ℕ) : ℝ) * (EulerMaclaurin.H (k + 3 + 1) - 4 / 3) * ψ11 0 1 ^ t
           + c11 (k + 3) 0 1 * ((t : ℝ) * ψ11 0 1 ^ (t - 1) * Φc))
         + ((-(nW11 ((k + 3 : ℕ) : ℝ) * (((k + 3 : ℕ) : ℝ) / 2)) * ψ11 1 1 ^ t
             + c11 (k + 3) 1 1 * ((t : ℝ) * ψ11 1 1 ^ (t - 1) * deriv (ψ11 1) 1))
-          + ((nW111 ((k + 3 : ℕ) : ℝ) * (Rqc.EulerMaclaurin.H (k + 3 - 2) - 5 / 2) * ψ11 2 1 ^ t
+          + ((nW111 ((k + 3 : ℕ) : ℝ) * (EulerMaclaurin.H (k + 3 - 2) - 5 / 2) * ψ11 2 1 ^ t
               + c11 (k + 3) 2 1 * ((t : ℝ) * ψ11 2 1 ^ (t - 1) * Φd))
             + ∑ i : Fin k, (w11 (k + 3) ((i : ℕ) + 4) * ψ11 i.succ.succ.succ 1 ^ t
                 + c11 (k + 3) i.succ.succ.succ 1 * ((t : ℝ) * ψ11 i.succ.succ.succ 1 ^ (t - 1)
@@ -157,7 +157,7 @@ theorem exactT2 (H : Rqc.Spectral.HarishChandra (k + 3)) (hB : IsUnit B.det) (t 
         * Rqc.specSum (fun x => x ^ n) (Walk.X B t U) ∂Walk.P t)
       = fun n => ∑ m : Fin (k + 3), c2 (k + 3) m n * ψ2 m n ^ t
           + ∑ m : Fin (k + 3), c11 (k + 3) m n * ψ11 m n ^ t :=
-    funext fun n => E_master2 B H (by omega) hB t n
+    funext fun n => E_master2 B (by omega) hB t n
   rw [hfun] at hLHS
   have hE := hLHS.unique (hR2.add hR11)
   have hint : ((k + 3 : ℕ) : ℝ) ^ 3 * T2 B t
@@ -233,12 +233,12 @@ Checked against the raw label sum in `formal_checks/check_T2B.py`. -/
 def T2B (d : ℕ) (τ : ℝ) : ℝ :=
   let D : ℝ := d
   (1 / D ^ 3) *
-    (nW3 D * (Rqc.EulerMaclaurin.H (d + 2) - 11 / 6) * exp (τ * Lam3 D)
-      + nW21 D * (Rqc.EulerMaclaurin.H (d - 1) - 3 / 2) * exp (τ * Lam21 D)
+    (nW3 D * (EulerMaclaurin.H (d + 2) - 11 / 6) * exp (τ * Lam3 D)
+      + nW21 D * (EulerMaclaurin.H (d - 1) - 3 / 2) * exp (τ * Lam21 D)
       + ∑ m ∈ Icc 3 d, w2 d m * (Rate.zB d τ m * Theta2B d τ)
-      + nW21 D * (Rqc.EulerMaclaurin.H (d + 1) - 4 / 3) * exp (τ * Lam21 D)
+      + nW21 D * (EulerMaclaurin.H (d + 1) - 4 / 3) * exp (τ * Lam21 D)
       - nW11 D * (D / 2) * exp (τ * LamE D)
-      + nW111 D * (Rqc.EulerMaclaurin.H (d - 2) - 5 / 2) * exp (τ * Lam111 D)
+      + nW111 D * (EulerMaclaurin.H (d - 2) - 5 / 2) * exp (τ * Lam111 D)
       + ∑ m ∈ Icc 4 d, w11 d m * (Rate.zB d τ m * Theta11B d τ)
       + τ * (nW3 D * ellA D * exp (τ * Lam3 D) + nW21 D * (ellB D + ellC D) * exp (τ * Lam21 D)
         + nW111 D * ellD D * exp (τ * Lam111 D)))

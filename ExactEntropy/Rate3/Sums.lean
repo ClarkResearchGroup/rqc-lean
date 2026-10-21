@@ -7,7 +7,7 @@ import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import RqcLean.Analysis.Sums
-import RqcLean.Analysis.EulerMaclaurin
+import ExactEntropy.Tools.EulerMaclaurinKernel
 
 /-!
 # Rate note 3, §3: the elementary sums (l. 163–173) and the `q`-part identity of §4 (l. 185–186)
@@ -43,12 +43,12 @@ private theorem rate3_shift_sum {p q b : ℕ} (hpq : p = q + 1) (hb : 1 ≤ b) (
   · intro m _; rfl
 
 /-- `H D ≤ 1 + log D` (telescoping `log(n+1) − log n ≥ 1/(n+1)` via `one_sub_inv_le_log_of_pos`). -/
-theorem rate3_H_le (D : ℕ) : Rqc.EulerMaclaurin.H D ≤ 1 + Real.log D := by
+theorem rate3_H_le (D : ℕ) : EulerMaclaurin.H D ≤ 1 + Real.log D := by
   induction D with
-  | zero => simp [Rqc.EulerMaclaurin.H]
+  | zero => simp [EulerMaclaurin.H]
   | succ n ih =>
     rcases Nat.eq_zero_or_pos n with hn0 | hnpos
-    · subst hn0; norm_num [Rqc.EulerMaclaurin.H, Finset.sum_Icc_succ_top]
+    · subst hn0; norm_num [EulerMaclaurin.H, Finset.sum_Icc_succ_top]
     · have hn1 : (1:ℝ) ≤ (n:ℝ) := by exact_mod_cast hnpos
       have hnpos' : (0:ℝ) < (n:ℝ) := by linarith
       have hx : (0:ℝ) < ((n:ℝ) + 1) / n := by positivity
@@ -58,19 +58,19 @@ theorem rate3_H_le (D : ℕ) : Rqc.EulerMaclaurin.H D ≤ 1 + Real.log D := by
         field_simp
         ring
       rw [hdiv, Real.log_div (by linarith) (by linarith)] at hlog
-      rw [Rate.cc_H_succ n]
+      rw [EulerMaclaurin.H_succ n]
       push_cast
       linarith [ih, hlog]
 
 /-- `H D = 1 + Σ_{j=2}^D 1/j` for `D ≥ 1`. -/
 private theorem rate3_H_split (D : ℕ) (hD : 1 ≤ D) :
-    Rqc.EulerMaclaurin.H D = 1 + ∑ j ∈ Icc 2 D, (1:ℝ) / j := by
+    EulerMaclaurin.H D = 1 + ∑ j ∈ Icc 2 D, (1:ℝ) / j := by
   induction D with
   | zero => omega
   | succ n ih =>
     rcases Nat.eq_zero_or_pos n with hn0 | hnpos
-    · subst hn0; norm_num [Rqc.EulerMaclaurin.H]
-    · rw [Rate.cc_H_succ n, ih hnpos, Finset.sum_Icc_succ_top (by omega : 2 ≤ n + 1)]
+    · subst hn0; norm_num [EulerMaclaurin.H]
+    · rw [EulerMaclaurin.H_succ n, ih hnpos, Finset.sum_Icc_succ_top (by omega : 2 ≤ n + 1)]
       push_cast
       ring
 

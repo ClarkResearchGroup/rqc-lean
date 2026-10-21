@@ -1,5 +1,6 @@
 import ExactEntropy.Walk.Moments
-import RqcLean.Analysis.EulerMaclaurin
+import ExactEntropy.Tools.ConfluentWeights
+import ExactEntropy.Tools.EulerMaclaurinKernel
 import RqcLean.Matrix.SpecSum
 import RqcLean.Matrix.Frobenius
 import RqcLean.Probability.Integrable
@@ -8,6 +9,7 @@ import RqcLean.Matrix.Cholesky
 import RqcLean.Spectral.Alternant
 import RqcLean.Spectral.Labels
 import RqcLean.Spectral.Psi
+import RqcLean.Spectral.Master
 
 /-!
 # Rate note §3: the master formula with base label `δ + e₁` (`lem:master1`, `lem:weights1`)
@@ -26,8 +28,8 @@ Main statements:
   `Ψ_m(n) = E_V π₀ π_mⁿ` (`m ≠ 0`), `Ψ₁(n) = E_V π₀^{n+1}`.
 
 Proof templates: `Rqc.Spherical.node_shift`, `Rqc.Spectral.alt_ratio_eq_psi`, `Rqc.Spectral.master` (density +
-continuity via `Rqc.Spectral.eq_of_simple`), `Rqc.Spherical.cm_zero_eq`, `Rqc.Spherical.cOne_hasDerivAt`,
-`Rqc.Spherical.cm_succ_hasDerivAt`, `Walk.hasDerivAt_psi_shift`.
+continuity via `Rqc.Spectral.eq_of_simple`), `Spherical.cm_zero_eq`, `Spherical.cOne_hasDerivAt`,
+`Spherical.cm_succ_hasDerivAt`, `Walk.hasDerivAt_psi_shift`.
 -/
 
 open MeasureTheory Matrix Filter Topology
@@ -60,41 +62,34 @@ alternant y (staircase 0)`). -/
 theorem sum_mul_alternant_staircase (hd : 0 < d) (y : Fin d → ℝ) (hy : ∀ i, 0 < y i) :
     (∑ i, y i) * alternant y (staircase d) = alternant y (lab1 d) := by
   obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hd.ne'
-  have h := Rqc.Spherical.node_shift y (staircase (k + 1)) 1 hy
-  rw [Fin.sum_univ_succ] at h
   have hlab : shift (staircase (k + 1)) 1 0 = lab1 (k + 1) := by
     funext j
     simp only [shift, lab1, Fin.ext_iff, Fin.val_zero]
-  have hz : ∀ m : Fin k, alternant y (shift (staircase (k + 1)) 1 m.succ) = 0 := fun m =>
-    Rqc.Spherical.alternant_eq_zero_of_vand_eq_zero _ _ (Rqc.Spherical.vand_shift_staircase_one_succ m)
-  simp only [hz, Finset.sum_const_zero, add_zero, hlab] at h
-  have hpow : Rqc.Spherical.powerSum y 1 = ∑ i, y i := by
-    simp [Rqc.Spherical.powerSum, Real.rpow_one]
-  rw [hpow] at h
-  exact h
+  rw [← hlab]
+  exact Rqc.Spherical.sum_mul_alternant_staircase y hy
 
 /-- both node shifts: `p₁ pₙ a_δ = Σ_m a_{δ+e₁+ne_m}` -/
 theorem master1_pointwise (y : Fin d → ℝ) (hy : ∀ i, 0 < y i) (n : ℝ) :
-    (∑ i, y i) * Rqc.Spherical.powerSum y n * alternant y (staircase d)
+    (∑ i, y i) * Rqc.Spherical.rpowSum y n * alternant y (staircase d)
       = ∑ m, alternant y (labL d m n) := by
   rcases Nat.eq_zero_or_pos d with hd0 | hd
   · subst hd0; simp
   · have h1 := sum_mul_alternant_staircase hd y hy
     have h2 := Rqc.Spherical.node_shift y (lab1 d) n hy
-    calc (∑ i, y i) * Rqc.Spherical.powerSum y n * alternant y (staircase d)
-        = Rqc.Spherical.powerSum y n * ((∑ i, y i) * alternant y (staircase d)) := by ring
-      _ = Rqc.Spherical.powerSum y n * alternant y (lab1 d) := by rw [h1]
+    calc (∑ i, y i) * Rqc.Spherical.rpowSum y n * alternant y (staircase d)
+        = Rqc.Spherical.rpowSum y n * ((∑ i, y i) * alternant y (staircase d)) := by ring
+      _ = Rqc.Spherical.rpowSum y n * alternant y (lab1 d) := by rw [h1]
       _ = ∑ m, alternant y (shift (lab1 d) n m) := h2
       _ = ∑ m, alternant y (labL d m n) := rfl
 
 /-- `lem:master1` at a simple positive spectrum (Harish-Chandra transport, `Rqc.Spectral.alt_ratio_eq_psi`) -/
-theorem master1_simple (H : Rqc.Spectral.HarishChandra d) {y : Fin d → ℝ} (hy : ∀ i, 0 < y i)
+theorem master1_simple {y : Fin d → ℝ} (hy : ∀ i, 0 < y i)
     (hinj : Function.Injective y) (n : ℝ) :
     (∑ i, y i) * ∑ i, y i ^ n
       = ∑ m, c1 d m n * Rqc.Spectral.psi (labL d m n) (diagonal fun i => (y i : ℂ)) := by
   have hδ := Rqc.Spectral.alternant_staircase_ne_zero (d := d) hinj
   have h := master1_pointwise y hy n
-  have hpow : Rqc.Spherical.powerSum y n = ∑ i, y i ^ n := rfl
+  have hpow : Rqc.Spherical.rpowSum y n = ∑ i, y i ^ n := rfl
   rw [hpow] at h
   have hterm : ∀ m, c1 d m n * Rqc.Spectral.psi (labL d m n) (diagonal fun i => (y i : ℂ))
       = alternant y (labL d m n) / alternant y (staircase d) := by
@@ -102,13 +97,13 @@ theorem master1_simple (H : Rqc.Spectral.HarishChandra d) {y : Fin d → ℝ} (h
     by_cases hv : vand (labL d m n) = 0
     · rw [Rqc.Spherical.alternant_eq_zero_of_vand_eq_zero y _ hv]
       simp [c1, hv]
-    · rw [c1, Rqc.Spectral.alt_ratio_eq_psi H hy hinj hv]
+    · rw [c1, Rqc.Spectral.alt_ratio_eq_psi hy hinj hv]
   simp_rw [hterm]
   rw [← Finset.sum_div, ← h, mul_div_cancel_right₀ _ hδ]
 
 /-- **Lemma master1**: `tr X · tr Xⁿ = Σ_m c¹_m(n) ψ_{δ+e₁+ne_m}(X)` for every `X ≻ 0` and `n ∈ ℝ`
 (extension from simple spectra by `Rqc.Spectral.eq_of_simple`, as in `Rqc.Spectral.master`). -/
-theorem master1 (H : Rqc.Spectral.HarishChandra d) {X : Matrix (Fin d) (Fin d) ℂ} (hX : X.PosDef)
+theorem master1 {X : Matrix (Fin d) (Fin d) ℂ} (hX : X.PosDef)
     (n : ℝ) :
     Rqc.specSum id X * Rqc.specSum (fun x => x ^ n) X
       = ∑ m, c1 d m n * Rqc.Spectral.psi (labL d m n) X := by
@@ -121,7 +116,7 @@ theorem master1 (H : Rqc.Spectral.HarishChandra d) {X : Matrix (Fin d) (Fin d) �
     (f := fun y : Fin d → ℝ => (∑ i, y i) * ∑ i, y i ^ n)
     (g := fun y : Fin d → ℝ =>
       ∑ m, c1 d m n * Rqc.Spectral.psi (labL d m n) (diagonal fun i => (y i : ℂ)))
-    ?_ ?_ (fun y hy hinj => master1_simple H hy hinj n) hy
+    ?_ ?_ (fun y hy hinj => master1_simple hy hinj n) hy
   · exact (continuousOn_finsetSum _ fun i _ => (continuous_apply i).continuousOn).mul
       (Rqc.Spectral.continuousOn_sum_rpow n)
   · exact continuousOn_finsetSum _ fun m _ =>
@@ -132,14 +127,14 @@ section process
 variable (B : Matrix (Fin d) (Fin d) ℂ)
 
 /-- `E[tr X_t · tr X_tⁿ] = Σ_m c¹_m(n) ψ_{δ+e₁+ne_m}(A)^t` (multiplicativity, `Walk.E_sum_psi`) -/
-theorem E_master1 (H : Rqc.Spectral.HarishChandra d) (hB : IsUnit B.det) (t : ℕ) (n : ℝ) :
+theorem E_master1 (hB : IsUnit B.det) (t : ℕ) (n : ℝ) :
     ∫ U, Rqc.specSum id (Walk.X B t U) * Rqc.specSum (fun x => x ^ n) (Walk.X B t U)
         ∂Walk.P t
       = ∑ m, c1 d m n * Rqc.Spectral.psi (labL d m n) (Bᴴ * B) ^ t := by
   have h : (fun U => Rqc.specSum id (Walk.X B t U)
         * Rqc.specSum (fun x => x ^ n) (Walk.X B t U))
       = fun U => ∑ m, c1 d m n * Rqc.Spectral.psi (labL d m n) (Walk.X B t U) :=
-    funext fun U => master1 H (Walk.X_posDef B hB t U) n
+    funext fun U => master1 (Walk.X_posDef B hB t U) n
   rw [h, Walk.E_sum_psi B hB t]
 
 /-- `Ψ_m = ψ_{δ+e₁+e_m}(A) = E_V π₁ π_m` (the note's 1-indexed `m`; `0` if `m − 1 ≥ d`) -/
@@ -261,8 +256,8 @@ theorem c1_zero_one : c1 (k + 2) 0 1 = n2 k := by
   exact Rqc.Spectral.n_two
 
 /-- `cOne k' 2 = (k'+1)(k'+2)/2` (`Rqc.Spherical.prod_telescope2`) -/
-private theorem cOne_two (k' : ℕ) : Rqc.Spherical.cOne k' 2 = ((k' : ℝ) + 1) * ((k' : ℝ) + 2) / 2 := by
-  unfold Rqc.Spherical.cOne
+private theorem cOne_two (k' : ℕ) : Spherical.cOne k' 2 = ((k' : ℝ) + 1) * ((k' : ℝ) + 2) / 2 := by
+  unfold Spherical.cOne
   rw [Fin.prod_univ_eq_prod_range (fun j : ℕ => (2 + ((j : ℝ) + 1)) / ((j : ℝ) + 1))]
   rw [show (fun j : ℕ => (2 + ((j : ℝ) + 1)) / ((j : ℝ) + 1))
       = (fun j : ℕ => ((j : ℝ) + 3) / ((j : ℝ) + 1)) by funext j; ring_nf]
@@ -277,7 +272,7 @@ private theorem cOne_prod_erase_two (k' : ℕ) (j : Fin k') :
     have h1 := Finset.mul_prod_erase (Finset.univ : Finset (Fin k'))
       (fun i : Fin k' => (2 + ((i : ℝ) + 1)) / ((i : ℝ) + 1)) (Finset.mem_univ j)
     rw [← cOne_two k']
-    unfold Rqc.Spherical.cOne
+    unfold Spherical.cOne
     exact h1
   have hj1 : ((j : ℝ) + 1) ≠ 0 := by positivity
   have hj3 : ((j : ℝ) + 3) ≠ 0 := by positivity
@@ -288,13 +283,13 @@ private theorem cOne_prod_erase_two (k' : ℕ) (j : Fin k') :
 /-- `n ↦ cOne k' (n+1)` has derivative at `n = 1` (product rule directly on the shifted family, so
 that the point stays `1`; avoids composing with `n ↦ n+1` at the level of `HasDerivAt`). -/
 private theorem cOne_shift_hasDerivAt (k' : ℕ) :
-    HasDerivAt (fun n : ℝ => Rqc.Spherical.cOne k' (n + 1))
+    HasDerivAt (fun n : ℝ => Spherical.cOne k' (n + 1))
       (((k' : ℝ) + 1) * ((k' : ℝ) + 2) / 2 * ∑ j : Fin k', 1 / ((j : ℝ) + 3)) 1 := by
   have hf : ∀ j ∈ (Finset.univ : Finset (Fin k')),
       HasDerivAt (fun n : ℝ => (n + 1 + ((j : ℝ) + 1)) / ((j : ℝ) + 1)) (1 / ((j : ℝ) + 1)) 1 :=
     fun j _ => (((hasDerivAt_id' (x := (1 : ℝ))).add_const 1).add_const ((j : ℝ) + 1)).div_const
       ((j : ℝ) + 1)
-  have hfun : (fun n : ℝ => Rqc.Spherical.cOne k' (n + 1))
+  have hfun : (fun n : ℝ => Spherical.cOne k' (n + 1))
       = fun n => ∏ j : Fin k', (n + 1 + ((j : ℝ) + 1)) / ((j : ℝ) + 1) := by
     funext n; rfl
   rw [hfun]
@@ -313,8 +308,8 @@ private theorem cOne_shift_hasDerivAt (k' : ℕ) :
   field_simp
 
 /-- `Σ_{j<k+1} 1/(j+3) = H_{k+3} − 3/2` -/
-private theorem harm3 : ∑ j : Fin (k + 1), 1 / ((j : ℝ) + 3) = Rqc.EulerMaclaurin.H (k + 3) - 3 / 2 := by
-  have h := Walk.Moments_harm (k + 2)
+private theorem harm3 : ∑ j : Fin (k + 1), 1 / ((j : ℝ) + 3) = EulerMaclaurin.H (k + 3) - 3 / 2 := by
+  have h := EulerMaclaurin.sum_inv_add_two (k + 2)
   rw [Fin.sum_univ_succ] at h
   have heq : ∀ j : Fin (k + 1), 1 / (((j.succ : Fin (k + 2)) : ℝ) + 2) = 1 / ((j : ℝ) + 3) := by
     intro j
@@ -324,17 +319,17 @@ private theorem harm3 : ∑ j : Fin (k + 1), 1 / ((j : ℝ) + 3) = Rqc.EulerMacl
   simp only [Fin.val_zero] at h
   rw [Finset.sum_congr rfl fun j _ => heq j] at h
   norm_num at h
-  have hH3 : Rqc.EulerMaclaurin.H (k + 2 + 1) = Rqc.EulerMaclaurin.H (k + 3) := by norm_num
+  have hH3 : EulerMaclaurin.H (k + 2 + 1) = EulerMaclaurin.H (k + 3) := by norm_num
   rw [hH3] at h
   simp only [one_div]
   linarith [h]
 
 /-- `c^{1′}₁(1) = n_{(2)}(H_{d+1} − 3/2)` -/
 theorem hasDerivAt_c1_zero :
-    HasDerivAt (c1 (k + 2) 0) (n2 k * (Rqc.EulerMaclaurin.H (k + 3) - 3 / 2)) 1 := by
-  have hfun : c1 (k + 2) 0 = fun n => Rqc.Spherical.cOne (k + 1) (n + 1) := by
+    HasDerivAt (c1 (k + 2) 0) (n2 k * (EulerMaclaurin.H (k + 3) - 3 / 2)) 1 := by
+  have hfun : c1 (k + 2) 0 = fun n => Spherical.cOne (k + 1) (n + 1) := by
     funext n
-    rw [c1_zero (k := k + 1), Rqc.Spherical.cm_zero_eq]
+    rw [c1_zero (k := k + 1), Spherical.cm_zero_eq]
   rw [hfun]
   have hderiv := cOne_shift_hasDerivAt (k + 1)
   convert hderiv using 1
@@ -357,7 +352,7 @@ private theorem vand_alpha1_eq : vand (Rqc.Spherical.alpha1 k) = ((k : ℝ) + 2)
 /-- **General-`n` closed form** for `c¹₂(n)` (via `vand_shift_mul` on `alpha1 k`, unconditionally,
 mirroring `Rqc.Spherical.vand_alpha1_shift`'s proof at general `n` instead of `n = 1`). -/
 private theorem c1_one_eq (n : ℝ) :
-    c1 (k + 2) 1 n = ((k : ℝ) + 2) * (2 - n) / 2 * Rqc.Spherical.cOne k n := by
+    c1 (k + 2) 1 n = ((k : ℝ) + 2) * (2 - n) / 2 * Spherical.cOne k n := by
   have h := Rqc.Spherical.vand_shift_mul (Rqc.Spherical.alpha1 k) n 1
   have hden : ∏ j ∈ (Finset.univ : Finset (Fin (k + 2))).erase (1 : Fin (k + 2)),
       (Rqc.Spherical.alpha1 k 1 - Rqc.Spherical.alpha1 k j)
@@ -401,9 +396,9 @@ private theorem c1_one_eq (n : ℝ) :
     · exact hpne h1
   have hratio := (eq_div_iff hd_ne).mpr h
   have hδne : vand (staircase (k + 2)) ≠ 0 := Rqc.Spherical.vand_staircase_ne_zero
-  have hcOneEq : Rqc.Spherical.cOne k n
+  have hcOneEq : Spherical.cOne k n
       = (∏ j : Fin k, (n + 1 + (j : ℝ))) / ∏ j : Fin k, ((j : ℝ) + 1) := by
-    unfold Rqc.Spherical.cOne
+    unfold Spherical.cOne
     rw [Finset.prod_div_distrib]
     congr 1
     exact Finset.prod_congr rfl fun j _ => by ring
@@ -415,14 +410,14 @@ private theorem c1_one_eq (n : ℝ) :
 
 /-- `c¹₂(1) = n_{(1,1)}` -/
 theorem c1_one_one : c1 (k + 2) 1 1 = n11 k := by
-  rw [c1_one_eq, Rqc.Spherical.cOne_one]
+  rw [c1_one_eq, Spherical.cOne_one]
   unfold n11
   ring
 
 /-- `c^{1′}₂(1) = n_{(1,1)}(H_{d−1} − 2)` -/
 theorem hasDerivAt_c1_one :
-    HasDerivAt (c1 (k + 2) 1) (n11 k * (Rqc.EulerMaclaurin.H (k + 1) - 2)) 1 := by
-  have hfun : c1 (k + 2) 1 = fun n => ((k : ℝ) + 2) * (2 - n) / 2 * Rqc.Spherical.cOne k n :=
+    HasDerivAt (c1 (k + 2) 1) (n11 k * (EulerMaclaurin.H (k + 1) - 2)) 1 := by
+  have hfun : c1 (k + 2) 1 = fun n => ((k : ℝ) + 2) * (2 - n) / 2 * Spherical.cOne k n :=
     funext c1_one_eq
   rw [hfun]
   have hA : HasDerivAt (fun n : ℝ => ((k : ℝ) + 2) * (2 - n) / 2) (-(((k : ℝ) + 2) / 2)) 1 := by
@@ -431,10 +426,10 @@ theorem hasDerivAt_c1_one :
       have h1 : HasDerivAt (fun n : ℝ => (2 : ℝ) - n) (-1) 1 := (hasDerivAt_id' (x := (1:ℝ))).const_sub 2
       exact (h1.const_mul (((k:ℝ)+2))).div_const 2
     convert this using 1; ring
-  have hderiv := hA.mul (Rqc.Spherical.cOne_hasDerivAt k)
+  have hderiv := hA.mul (Spherical.cOne_hasDerivAt k)
   convert hderiv using 1
-  rw [Rqc.Spherical.cOne_one]
-  rw [Walk.Moments_harm]
+  rw [Spherical.cOne_one]
+  rw [EulerMaclaurin.sum_inv_add_two]
   unfold n11
   ring
 
@@ -538,9 +533,9 @@ theorem hasDerivAt_c1_ss (i : Fin k) :
     have h2 := (h1.div_const ((i : ℝ) + 3)).const_mul ((k : ℝ) + 2)
     convert h2 using 1
     ring
-  have hderiv := hA.mul (Rqc.Spherical.cm_succ_hasDerivAt i)
+  have hderiv := hA.mul (Spherical.cm_succ_hasDerivAt i)
   convert hderiv using 1
-  rw [Walk.Moments_cm_succ_one, Rqc.Spherical.Rfac_one']
+  rw [Walk.Moments_cm_succ_one, Spherical.Rfac_one']
   unfold w1
   have hcast : (((i : ℕ) + 3 : ℕ) : ℝ) - 2 = (i : ℝ) + 1 := by push_cast; ring
   rw [hcast]

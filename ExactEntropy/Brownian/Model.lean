@@ -1,6 +1,7 @@
 import ExactEntropy.EulerMaclaurin
+import ExactEntropy.Tools.ConfluentWeights
 import RqcLean.Spectral.Alternant
-import RqcLean.Analysis.EulerMaclaurin
+import ExactEntropy.Tools.EulerMaclaurinKernel
 
 /-!
 # The Brownian model (`§4` of `exact_entropy_brownian.tex`)
@@ -129,25 +130,6 @@ replaced by its Brownian value `zetaB d τ n m` (`§4`, before `thm:ED-brownian`
 noncomputable def EDhatB (d : ℕ) (τ : ℝ) : ℝ :=
   (1 / (d : ℝ)) * deriv (fun n => ∑ m : Fin d, Rqc.Spherical.cm d m n * zetaB d τ n m) 1
 
-/-- `H_{k+1} − 1 = Σ_{j<k} 1/(j+2)`, the `m = 0` weight of `Rqc.Spherical.cOne_hasDerivAt` matched to
-`Rqc.EulerMaclaurin.H`. -/
-theorem H_succ_sub_one (k : ℕ) :
-    Rqc.EulerMaclaurin.H (k + 1) - 1 = ∑ j : Fin k, 1 / ((j : ℝ) + 2) := by
-  induction k with
-  | zero => simp [Rqc.EulerMaclaurin.H]
-  | succ k ih =>
-    have hH : Rqc.EulerMaclaurin.H (k + 1 + 1) = Rqc.EulerMaclaurin.H (k + 1) + 1 / ((k : ℝ) + 2) := by
-      unfold Rqc.EulerMaclaurin.H
-      rw [Finset.sum_Icc_succ_top (by omega)]
-      push_cast
-      ring
-    rw [hH, Fin.sum_univ_castSucc]
-    have hcast : ∀ i : Fin k, (1 : ℝ) / ((i.castSucc : ℝ) + 2) = 1 / ((i : ℝ) + 2) := by
-      intro i; rw [Fin.val_castSucc]
-    rw [Finset.sum_congr rfl (fun i _ => hcast i)]
-    simp only [Fin.val_last]
-    linarith [ih]
-
 /-- the `m ≥ 1` weights of the master formula, reindexed from `Fin k` to `Icc 1 k` to match
 `EulerMaclaurin.EDEM`'s sum. -/
 theorem reindex_tail_sum (k : ℕ) (τ : ℝ) :
@@ -173,14 +155,14 @@ theorem ED_brownian (hd : 1 ≤ d) (τ : ℝ) : EDhatB d τ = EulerMaclaurin.EDE
   unfold EDhatB
   -- the `m = 0` term
   have hcm0 : HasDerivAt (Rqc.Spherical.cm (k + 1) 0) (((k : ℝ) + 1) * ∑ j : Fin k, 1 / ((j : ℝ) + 2)) 1 := by
-    have heq : Rqc.Spherical.cm (k + 1) 0 = Rqc.Spherical.cOne k := funext Rqc.Spherical.cm_zero_eq
-    rw [heq]; exact Rqc.Spherical.cOne_hasDerivAt k
+    have heq : Rqc.Spherical.cm (k + 1) 0 = Spherical.cOne k := funext Spherical.cm_zero_eq
+    rw [heq]; exact Spherical.cOne_hasDerivAt k
   have hz0 := hasDerivAt_zetaB_one τ (0 : Fin (k + 1))
   have hterm0 : HasDerivAt (fun n => Rqc.Spherical.cm (k + 1) 0 n * zetaB (k + 1) τ n 0) _ 1 :=
     hcm0.mul hz0
   -- the `m = i.succ ≥ 1` terms
-  have hcmS : ∀ i : Fin k, HasDerivAt (Rqc.Spherical.cm (k + 1) i.succ) (-(Rqc.Spherical.Rfac k i 1)) 1 :=
-    fun i => Rqc.Spherical.cm_succ_hasDerivAt i
+  have hcmS : ∀ i : Fin k, HasDerivAt (Rqc.Spherical.cm (k + 1) i.succ) (-(Spherical.Rfac k i 1)) 1 :=
+    fun i => Spherical.cm_succ_hasDerivAt i
   -- assemble the derivative of the whole sum
   have hraw := hterm0.add
     (HasDerivAt.sum (u := (Finset.univ : Finset (Fin k)))
@@ -193,13 +175,13 @@ theorem ED_brownian (hd : 1 ≤ d) (τ : ℝ) : EDhatB d τ = EulerMaclaurin.EDE
   rw [hsum.deriv]
   -- numeric facts at `n = 1`
   have hcm01 : Rqc.Spherical.cm (k + 1) 0 1 = (k : ℝ) + 1 := by
-    rw [Rqc.Spherical.cm_zero_eq]; exact Rqc.Spherical.cOne_one k
+    rw [Spherical.cm_zero_eq]; exact Spherical.cOne_one k
   have hz01 : zetaB (k + 1) τ 1 0 = 1 := by
     unfold zetaB; rw [Lambda_single_one]; norm_num
   have hcmS1 : ∀ i : Fin k, Rqc.Spherical.cm (k + 1) i.succ 1 = 0 := by
-    intro i; rw [Rqc.Spherical.cm_succ]; ring
-  have hRfac : ∀ i : Fin k, Rqc.Spherical.Rfac k i 1 = ((k : ℝ) - i) / ((i : ℝ) + 1) :=
-    fun i => Rqc.Spherical.Rfac_one' i
+    intro i; rw [Spherical.cm_succ]; ring
+  have hRfac : ∀ i : Fin k, Spherical.Rfac k i 1 = ((k : ℝ) - i) / ((i : ℝ) + 1) :=
+    fun i => Spherical.Rfac_one' i
   have hzS1 : ∀ i : Fin k, zetaB (k + 1) τ 1 i.succ = Real.exp (-τ * ((i : ℝ) + 1) / ((k : ℝ) + 1)) := by
     intro i
     unfold zetaB
@@ -217,7 +199,7 @@ theorem ED_brownian (hd : 1 ≤ d) (τ : ℝ) : EDhatB d τ = EulerMaclaurin.EDE
     apply Finset.sum_congr rfl
     intro x _
     ring
-  rw [hnegsum, ← H_succ_sub_one k, reindex_tail_sum k τ]
+  rw [hnegsum, EulerMaclaurin.sum_inv_add_two k, reindex_tail_sum k τ]
   have hk1 : (k : ℝ) + 1 ≠ 0 := by positivity
   unfold EulerMaclaurin.EDEM
   have hsub : (k + 1 - 1 : ℕ) = k := by omega
