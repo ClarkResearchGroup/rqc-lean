@@ -32,7 +32,7 @@ Contents:
   `m2n_step_centred`, `m3n_step_centred` in terms of `Mc = C′ − a` and `s = (1+a)⁻¹`
   (the note's `ρ′ = ρ + N/(1+ξ)` expansion); `re_trace_GMGM_nonneg`, `re_trace_GGMGM_nonneg`;
 * the one-step map in frame form: `exists_frame` (`Y = F Fᴴ`), `spectral_step_frame`
-  (`f (step B u (F Fᴴ)) = f (Fᴴ (1 + cp C u) F)` for spectral `f`, `B Bᴴ = 1 + C`), `P1_frame`.
+  (`f (step B u (F Fᴴ)) = f (Fᴴ (1 + cj u C) F)` for spectral `f`, `B Bᴴ = 1 + C`), `P1_frame`.
 -/
 
 open Matrix MeasureTheory
@@ -523,23 +523,23 @@ theorem exists_frame {Y : Mat} (hY : Y.PosDef) : ∃ F : Mat, IsUnit F.det ∧ Y
   exact ⟨G, hu, hG⟩
 
 /-- for spectral `f` and `B Bᴴ = 1 + C`: `f (step B u (F Fᴴ)) = f (Fᴴ (1 + C′) F)`,
-`C′ = cp C u = u C uᴴ` -/
+`C′ = cj u C = u C uᴴ` -/
 theorem spectral_step_frame {f : Mat → ℝ} (hf : Rqc.IsSpectral f) {B C : Mat}
     (hBB : B * Bᴴ = 1 + C) (F : Mat) (u : Rqc.UG d) :
-    f (HaarTwirl.step B u (F * Fᴴ)) = f (Fᴴ * (1 + Rqc.cp C u) * F) := by
+    f (HaarTwirl.step B u (F * Fᴴ)) = f (Fᴴ * (1 + Rqc.cj u C) * F) := by
   set J := Fᴴ * (u : Mat) * B
   have h1 : HaarTwirl.step B u (F * Fᴴ) = Jᴴ * J := by
     rw [Variance.step_eq]
     simp only [J, conjTranspose_mul, conjTranspose_conjTranspose, Matrix.star_eq_conjTranspose,
       Matrix.mul_assoc]
-  have h2 : J * Jᴴ = Fᴴ * (1 + Rqc.cp C u) * F := by
-    rw [Route2.cp_eq_Cu, ← Route2.unitary_one_add, ← hBB]
+  have h2 : J * Jᴴ = Fᴴ * (1 + Rqc.cj u C) * F := by
+    rw [Route2.cj_eq_Cu, ← Route2.unitary_one_add, ← hBB]
     simp only [J, conjTranspose_mul, conjTranspose_conjTranspose, Matrix.mul_assoc]
   rw [h1, ← hf.swap, h2]
 
 theorem P1_frame {f : Mat → ℝ} (hf : Rqc.IsSpectral f) {B C : Mat}
     (hBB : B * Bᴴ = 1 + C) (F : Mat) :
-    Variance.P1 B f (F * Fᴴ) = ∫ u, f (Fᴴ * (1 + Rqc.cp C u) * F) ∂Rqc.haarU := by
+    Variance.P1 B f (F * Fᴴ) = ∫ u, f (Fᴴ * (1 + Rqc.cj u C) * F) ∂Rqc.haarU := by
   unfold Variance.P1
   exact integral_congr_ae (Filter.Eventually.of_forall fun u => spectral_step_frame hf hBB F u)
 

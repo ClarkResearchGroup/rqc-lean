@@ -67,8 +67,8 @@ theorem mt_effStep_eq (B : Mat d) (K : ι → Mat d) {ρ : Mat d} (htr : ρ.trac
 /-- AM–GM for the Hilbert–Schmidt product of Hermitian matrices -/
 theorem two_abs_re_trace_mul_le {P Q : Mat d} (hP : P.IsHermitian) (hQ : Q.IsHermitian) :
     2 * |(P * Q).trace.re| ≤ (P * P).trace.re + (Q * Q).trace.re := by
-  have h1 := trace_sq_nonneg (hP.add hQ)
-  have h2 := trace_sq_nonneg (hP.sub hQ)
+  have h1 := Rqc.trace_herm_sq_re_nonneg _ (hP.add hQ)
+  have h2 := Rqc.trace_herm_sq_re_nonneg _ (hP.sub hQ)
   have e : (Q * P).trace = (P * Q).trace := Matrix.trace_mul_comm Q P
   simp only [Matrix.add_mul, Matrix.mul_add, Matrix.sub_mul, Matrix.mul_sub, Matrix.trace_add,
     Matrix.trace_sub, Complex.add_re, Complex.sub_re, e] at h1 h2
@@ -335,7 +335,7 @@ theorem oneStep_rho (n : ℕ) (hn : 2 ≤ n) : ∃ C : ℝ, 0 ≤ C ∧
       rw [integral_sub hTm hPi, integral_sub hTi (integrable_const _), integral_const]
       simp
     rw [e]
-    exact abs_integral_le_of_abs_le hpw1
+    exact Rqc.abs_integral_le_const hpw1
   have hE2 := Step2.abs_integral_step2_pathwise_sub_le h.herm h.norm hρ htr hd hn
   simp only [← hPdef] at hE2
   -- `mtr ↔ mt`, bounds on `𝖠_n`, `𝖡_n`

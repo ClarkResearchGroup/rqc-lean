@@ -41,23 +41,23 @@ import RqcLean
 #print axioms Rqc.integral_trace_conj
 #print axioms Rqc.integral_trace_XPYQ
 #print axioms Rqc.integral_trace_mul_trace
+#print axioms Rqc.integral_trace_cj_XPYQ
+#print axioms Rqc.integral_trace_cj_mul_trace
+#print axioms Rqc.integral_trace_mul_cj
+#print axioms Rqc.integral_cj_comp₂
 #print axioms Rqc.twirl2g_eq
 #print axioms Rqc.twirl2_eq
 #print axioms Rqc.integral_trace_conj_sq
 #print axioms Rqc.integral_trace_conj_AVAV
 #print axioms Rqc.integral_trace_conj_sq_real
-#print axioms Rqc.integral_conjV
 #print axioms Rqc.integral_conjV_apply
 #print axioms Rqc.integral_pi_cons
 #print axioms Rqc.measurePreserving_splitPath
 #print axioms Rqc.twirl2_operator
-#print axioms Rqc.twirl2g_eq_of_operator
 #print axioms Rqc.twirl2_traceless
 #print axioms Rqc.Chain.integral_chain
 #print axioms Rqc.Chain.tower
 #print axioms Rqc.Chain.var_telescope
-#print axioms Rqc.Chain.variance_telescope
-#print axioms Rqc.Chain.var_telescope_of_continuous
 #print axioms Rqc.Chain.integral_chain_of_continuous
 
 -- wave 3 (matrix analysis): headline results, expected `[propext, Classical.choice, Quot.sound]`
@@ -230,12 +230,6 @@ import RqcLean
 #print axioms Rqc.DiagMoments.dm4_rel2
 #print axioms Rqc.DiagMoments.dm4_rel3
 #print axioms Rqc.DiagMoments.k22_le_h4
-#print axioms Rqc.DiagMoments.E_diag_mul_diag
-#print axioms Rqc.DiagMoments.E_g3_closed
-#print axioms Rqc.DiagMoments.E_k3_closed
-#print axioms Rqc.DiagMoments.E_l3_closed
-#print axioms Rqc.DiagMoments.E_u_colAbove
-#print axioms Rqc.DiagMoments.abs_g3_h3_le
 #print axioms Rqc.DiagMoments.E_h3
 #print axioms Rqc.DiagMoments.E_k3
 #print axioms Rqc.DiagMoments.E_g3
@@ -245,30 +239,20 @@ import RqcLean
 #print axioms Rqc.DiagMoments.E_f3
 #print axioms Rqc.DiagMoments.E_k111
 #print axioms Rqc.DiagMoments.E_det3
+#print axioms Rqc.DiagMoments.E_g3_swap
+#print axioms Rqc.DiagMoments.E_diag_colAbove
+#print axioms Rqc.DiagMoments.abs_deg3_le
 
 -- wave 6 (u1: walk chains, u2: twirl corollaries, tails, integrability)
-#print axioms Rqc.Chain.ChainIntegrable.of_continuous_process
-#print axioms Rqc.Chain.eq_chain_comp_rev
-#print axioms Rqc.Chain.integral_eq_chain
-#print axioms Rqc.Chain.kernelPow_smul
-#print axioms Rqc.Chain.kernel_sq_le
+#print axioms Rqc.Chain.markovOpPow_smul
+#print axioms Rqc.Chain.markovOp_sq_le
 #print axioms Rqc.cauchy_schwarz_nonneg
-#print axioms Rqc.int_cp_PCQC
-#print axioms Rqc.int_cp_prod
-#print axioms Rqc.int_reTrCpCp_mul
-#print axioms Rqc.int_reTrCpCp_sq
-#print axioms Rqc.int_reTrCpSq
-#print axioms Rqc.int_reTrCp_mul
-#print axioms Rqc.int_reTrCp_sq
-#print axioms Rqc.int_reTrCp_zero
 #print axioms Rqc.integrable_of_continuous
-#print axioms Rqc.integral_cp_comp
+#print axioms Rqc.integral_cj_comp
 #print axioms Rqc.integral_le_sq_sum_of_integral_sq_le
 #print axioms Rqc.integral_re_trace_conj
 #print axioms Rqc.integral_re_trace_conj_mul
 #print axioms Rqc.integral_re_trace_conj_sq
-#print axioms Rqc.reTrCpCp_nonneg
-#print axioms Rqc.reTrCpSq_nonneg
 #print axioms Rqc.tail_le_of_mean_var
 #print axioms Rqc.psd_sub_of_eig_ge
 #print axioms Rqc.psd_sub_of_eig_le

@@ -1,7 +1,7 @@
 import ExactEntropy.Od.Normalised
 import ExactEntropy.Od.Scalar
 import ExactEntropy.Variance.Tier1
-import RqcLean.Haar.Twirl2Real
+import ExactEntropy.Tools.IncrementTraces
 import RqcLean.Matrix.Frobenius
 import RqcLean.Matrix.Basic
 import RqcLean.Matrix.SqrtResolvent
@@ -11,7 +11,7 @@ import RqcLean.Spectral.PowerSums
 /-!
 # Od/StepM2: one step and iteration for `m̃₂` (od plan, row `StepM2`; `od_note.tex` Lemma M2, Thm mom (a))
 
-Throughout, `C` is Hermitian and traceless with `−ε ⪯ C ⪯ ε`, `C′ = cp C u = u C uᴴ`,
+Throughout, `C` is Hermitian and traceless with `−ε ⪯ C ⪯ ε`, `C′ = cj u C = u C uᴴ`,
 `k = re tr C² /(d²−1)` and `κ = d k` (so `κ = Rqc.PowerSums.κ` for `C = B Bᴴ − 1`).
 
 * degree-2 twirl glue (real forms, general Hermitian `P, Q`) from `RqcLean.Haar.Twirl2Real`:
@@ -199,20 +199,20 @@ section onestep
 
 variable {B C : Matrix (Fin d) (Fin d) ℂ} {ε : ℝ}
 
-theorem cp_lo (hlo : (ε • (1 : Mat) + C).PosSemidef) (u : UG d) :
-    (cp C u + ε • (1 : Mat)).PosSemidef := by
+theorem cj_lo (hlo : (ε • (1 : Mat) + C).PosSemidef) (u : UG d) :
+    (cj u C + ε • (1 : Mat)).PosSemidef := by
   rw [← conj_add_smul]
   have h := hlo.mul_mul_conjTranspose_same (u : Mat)
   exact h
 
-theorem cp_hi (hhi : (ε • (1 : Mat) - C).PosSemidef) (u : UG d) :
-    (ε • (1 : Mat) - cp C u).PosSemidef := by
+theorem cj_hi (hhi : (ε • (1 : Mat) - C).PosSemidef) (u : UG d) :
+    (ε • (1 : Mat) - cj u C).PosSemidef := by
   rw [← conj_sub_smul]
   exact hhi.mul_mul_conjTranspose_same (u : Mat)
 
 theorem integrable_frame {f : Mat → ℝ} (hf : Variance.WinReg f) (hfs : Rqc.IsSpectral f)
     (hBB : B * Bᴴ = 1 + C) (hB : IsUnit B.det) {F : Mat} (hY : (F * Fᴴ).PosDef) :
-    Integrable (fun u => f (Fᴴ * (1 + cp C u) * F)) haarU := by
+    Integrable (fun u => f (Fᴴ * (1 + cj u C) * F)) haarU := by
   have h := Variance.integrable_comp_step hf hB hY
   refine h.congr (Filter.Eventually.of_forall fun u => ?_)
   exact spectral_step_frame hfs hBB F u
@@ -269,12 +269,12 @@ theorem P1_m2n_le (hd : 2 ≤ d) (hBB : B * Bᴴ = 1 + C) (hC : C.IsHermitian) (
   have hv0 : 0 ≤ v := by positivity
   have hw0 : 0 ≤ w := by positivity
   -- the pathwise bound, rewritten as a combination of five twirl integrands
-  have hpt : ∀ u, m2n (Fᴴ * (1 + cp C u) * F)
+  have hpt : ∀ u, m2n (Fᴴ * (1 + cj u C) * F)
       ≤ (d * q) + (2 * d) * reTrCp (Γ * Γ) C u + (-2 * d * q) * reTrCp Γ C u
         + (-2 * d - 2 * d * w) * (reTrCp Γ C u * reTrCp (Γ * Γ) C u)
         + (2 * d * q + d * q * v + d * q * w) * (reTrCp Γ C u ^ 2) + (d * w) * reTrCpCp Γ Γ C u := by
     intro u
-    refine (m2n_path_le hT (cp_herm hC u) hε1 (cp_lo hlo u) (cp_hi hhi u)).trans (le_of_eq ?_)
+    refine (m2n_path_le hT (isHermitian_cj hC u) hε1 (cj_lo hlo u) (cj_hi hhi u)).trans (le_of_eq ?_)
     unfold reTrCpCp reTrCp
     rw [hv, hw]
     field_simp

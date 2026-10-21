@@ -18,7 +18,7 @@ For `c : Fin (k+3) → ℝ` with `Σ c = 0`, `ε ≤ 1/33`, `C̃ = Rqc.Cubic.Ct 
   (`Δ₂x₂ = Δ₃ − Δ₂`).
 -/
 
-open Rqc.DiagMoments (E_det3 E_g3 E_h3 E_k3 E_offdiag E_uw det3 g3 h3 k3 omg)
+open Rqc.DiagMoments (E_det3 E_g3 E_g3_swap E_h3 E_k3 E_offdiag E_uw det3 g3 h3 k3 omg)
 open MeasureTheory Matrix Rqc Real
 
 noncomputable section
@@ -50,10 +50,6 @@ variable (c : Fin (k + 3) → ℝ)
 
 theorem d3_diag (U : UG (k + 3)) (j : Fin (k + 3)) : |(Rqc.Cubic.Ct c U j j).re| ≤ Rqc.PowerSums.ε c :=
   CChannel.pivA_diag_re_le U c (Rqc.PowerSums.abs_le_eps c) j
-
-theorem d3_norm_symm (U : UG (k + 3)) (i j : Fin (k + 3)) :
-    ‖Rqc.Cubic.Ct c U i j‖ = ‖Rqc.Cubic.Ct c U j i‖ := by
-  rw [← Rqc.Cubic.Ct_star c U i j, norm_star]
 
 /-- column norms: `C̃_jj² + |C̃_ij|² ≤ ε²` for `i ≠ j` -/
 theorem d3_col (U : UG (k + 3)) {i j : Fin (k + 3)} (hij : i ≠ j) :
@@ -132,13 +128,6 @@ theorem d3_asmA (hc0 : ∑ i, c i = 0) (hε : Rqc.PowerSums.ε c ≤ 1 / 33) :
   rw [hP, hQ] at h
   rw [hκ]
   constructor <;> linarith [h.1, h.2]
-
-theorem d3_Eg3' (hc0 : ∑ i, c i = 0) {a b : Fin (k + 3)} (hab : a ≠ b) :
-    ∫ U, (Rqc.Cubic.Ct c U b b).re * ‖Rqc.Cubic.Ct c U a b‖ ^ 2 ∂haarU = g3 (k + 3) c := by
-  rw [← E_g3 hc0 (by omega) hab.symm]
-  refine integral_congr_ae (ae_of_all _ fun U => ?_)
-  simp only
-  rw [d3_norm_symm c U a b]
 
 theorem d3_y_le : Rqc.DiagMoments.yP (k + 3) c ≤ omg (k + 3) c := by
   unfold Rqc.DiagMoments.yP omg Rqc.PowerSums.κ
@@ -246,7 +235,7 @@ theorem d3_asmB (hc0 : ∑ i, c i = 0) (hε : Rqc.PowerSums.ε c ≤ 1 / 33) :
   have hu : ∀ U : UG (k + 3), |(Rqc.Cubic.Ct c U 0 0).re| ≤ e := fun U => d3_diag c U 0
   have hw : ∀ U : UG (k + 3), |(Rqc.Cubic.Ct c U 1 1).re| ≤ e := fun U => d3_diag c U 1
   have hua : ∀ U : UG (k + 3), (Rqc.Cubic.Ct c U 0 0).re ^ 2 + ‖Rqc.Cubic.Ct c U 0 1‖ ^ 2 ≤ e ^ 2 :=
-    fun U => by rw [d3_norm_symm c U 0 1]; exact d3_col c U d3_h01.symm
+    fun U => by rw [Rqc.DiagMoments.norm_Ct_symm U 0 1]; exact d3_col c U d3_h01.symm
   have hwa : ∀ U : UG (k + 3), (Rqc.Cubic.Ct c U 1 1).re ^ 2 + ‖Rqc.Cubic.Ct c U 0 1‖ ^ 2 ≤ e ^ 2 :=
     fun U => d3_col c U d3_h01
   have hcp := Rate.continuous_piv c (by linarith) 1 (by omega)
@@ -277,7 +266,7 @@ theorem d3_asmB (hc0 : ∑ i, c i = 0) (hε : Rqc.PowerSums.ε c ≤ 1 / 33) :
       integral_const_mul, integral_div]
     rw [Rqc.Cubic.E_diag hc0, Rqc.Cubic.E_diag_sq hc0 (by omega), E_h3 hc0 hd3,
       E_uw hc0 (by omega) d3_h01, E_k3 hc0 hd3 d3_h01, E_k3 hc0 hd3 d3_h01.symm,
-      E_g3 hc0 hd3 d3_h01, d3_Eg3' c hc0 d3_h01, E_offdiag hc0 (by omega) d3_h01]
+      E_g3 hc0 hd3 d3_h01, E_g3_swap hc0 hd3 d3_h01, E_offdiag hc0 (by omega) d3_h01]
     unfold Rqc.DiagMoments.yP; ring
   have hQ : ∫ U, e ^ 2 * (1.048 * (((Rqc.Cubic.Ct c U 0 0).re ^ 2 + (Rqc.Cubic.Ct c U 1 1).re ^ 2) / 2
       + ‖Rqc.Cubic.Ct c U 0 1‖ ^ 2) + 0.367 * (Rqc.Cubic.Ct c U 1 1).re ^ 2) ∂haarU
@@ -313,7 +302,7 @@ theorem d3_asmE (hc0 : ∑ i, c i = 0) (hε : Rqc.PowerSums.ε c ≤ 1 / 33) :
   have hu : ∀ U : UG (k + 3), |(Rqc.Cubic.Ct c U 0 0).re| ≤ e := fun U => d3_diag c U 0
   have hw : ∀ U : UG (k + 3), |(Rqc.Cubic.Ct c U 1 1).re| ≤ e := fun U => d3_diag c U 1
   have hua : ∀ U : UG (k + 3), (Rqc.Cubic.Ct c U 0 0).re ^ 2 + ‖Rqc.Cubic.Ct c U 0 1‖ ^ 2 ≤ e ^ 2 :=
-    fun U => by rw [d3_norm_symm c U 0 1]; exact d3_col c U d3_h01.symm
+    fun U => by rw [Rqc.DiagMoments.norm_Ct_symm U 0 1]; exact d3_col c U d3_h01.symm
   have hwa : ∀ U : UG (k + 3), (Rqc.Cubic.Ct c U 1 1).re ^ 2 + ‖Rqc.Cubic.Ct c U 0 1‖ ^ 2 ≤ e ^ 2 :=
     fun U => d3_col c U d3_h01
   have hcp := Rate.continuous_piv c (by linarith) 1 (by omega)
@@ -341,7 +330,7 @@ theorem d3_asmE (hc0 : ∑ i, c i = 0) (hε : Rqc.PowerSums.ε c ≤ 1 / 33) :
       integral_const_mul, integral_const]
     rw [Rqc.Cubic.E_diag hc0, Rqc.Cubic.E_diag hc0, Rqc.Cubic.E_diag_sq hc0 (by omega),
       E_uw hc0 (by omega) d3_h01, E_k3 hc0 hd3 d3_h01.symm,
-      d3_Eg3' c hc0 d3_h01, E_offdiag hc0 (by omega) d3_h01]
+      E_g3_swap hc0 hd3 d3_h01, E_offdiag hc0 (by omega) d3_h01]
     have hU : (haarU (d := k + 3)).real Set.univ = 1 := by simp [Measure.real, measure_univ]
     simp only [hU, smul_eq_mul, mul_one]
     unfold Rqc.DiagMoments.yP; ring
@@ -412,7 +401,7 @@ theorem d3_asmD (hc0 : ∑ i, c i = 0) (hε : Rqc.PowerSums.ε c ≤ 1 / 33) :
   have hw : ∀ U : UG (k + 3), |(Rqc.Cubic.Ct c U 1 1).re| ≤ e := fun U => d3_diag c U 1
   have hs : ∀ U : UG (k + 3), |(Rqc.Cubic.Ct c U 2 2).re| ≤ e := fun U => d3_diag c U 2
   have hua : ∀ U : UG (k + 3), (Rqc.Cubic.Ct c U 0 0).re ^ 2 + ‖Rqc.Cubic.Ct c U 0 1‖ ^ 2 ≤ e ^ 2 :=
-    fun U => by rw [d3_norm_symm c U 0 1]; exact d3_col c U d3_h01.symm
+    fun U => by rw [Rqc.DiagMoments.norm_Ct_symm U 0 1]; exact d3_col c U d3_h01.symm
   have hwa : ∀ U : UG (k + 3), (Rqc.Cubic.Ct c U 1 1).re ^ 2 + ‖Rqc.Cubic.Ct c U 0 1‖ ^ 2 ≤ e ^ 2 :=
     fun U => d3_col c U d3_h01
   have hbe : ∀ U : UG (k + 3), ‖Rqc.Cubic.Ct c U 0 2‖ ^ 2 + ‖Rqc.Cubic.Ct c U 1 2‖ ^ 2 ≤ e ^ 2 := by
@@ -477,7 +466,7 @@ theorem d3_asmD (hc0 : ∑ i, c i = 0) (hε : Rqc.PowerSums.ε c ≤ 1 / 33) :
       integral_sub, integral_const_mul, integral_div]
     rw [Rqc.Cubic.E_diag hc0, Rqc.Cubic.E_diag_sq hc0 (by omega), E_h3 hc0 hd3,
       E_uw hc0 (by omega) d3_h02, E_uw hc0 (by omega) d3_h12, E_k3 hc0 hd3 d3_h02.symm,
-      E_k3 hc0 hd3 d3_h12.symm, d3_Eg3' c hc0 d3_h02, d3_Eg3' c hc0 d3_h12,
+      E_k3 hc0 hd3 d3_h12.symm, E_g3_swap hc0 hd3 d3_h02, E_g3_swap hc0 hd3 d3_h12,
       E_offdiag hc0 (by omega) d3_h02, E_offdiag hc0 (by omega) d3_h12, E_det3 hc0]
     unfold Rqc.DiagMoments.yP; ring
   have hQ : ∫ U, e ^ 2 * (4.27 * (‖Rqc.Cubic.Ct c U 0 2‖ ^ 2 + ‖Rqc.Cubic.Ct c U 1 2‖ ^ 2)

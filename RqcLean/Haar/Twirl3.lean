@@ -1,26 +1,22 @@
 import RqcLean.Haar.Twirl2
 import RqcLean.Matrix.Pivot
 import RqcLean.Spectral.PowerSums
-import Mathlib.Analysis.Calculus.Deriv.Inv
-import Mathlib.Analysis.Calculus.Deriv.Slope
-import Mathlib.LinearAlgebra.Vandermonde
 
 /-!
-# Haar moments of degree at most three (Lemmas inv, deg2, deg3 and Cor. means of the pivot note)
+# Haar moments of degree at most three
 
 `C = diag(c)` with `Σ c_i = 0`, `C̃ = U C U†` under Haar measure on `U(d)`. By invariance only
 (no Weingarten calculus): diagonal phases (`m3_phase`), permutations (`m3_perm`), the polarised
 degree-two twirl (`polar`, from `Rqc.twirl2_eq`), `tr C̃ = 0`, and one rational rotation
 (`rel_R`, via `rotU`), the five pattern moments `h₃, k₃, g₃, l₃, f₃` are determined (`solve`).
 Main results: `E_diag`, `E_offdiag_sq`, `E_diag_sq`, `E_diag_cube`, `E_colAbove_normSq`, `E_bCb`
-(`E b†C'b = E₃(k+1)`).
+(`E b†C'b`, `b` the column above the diagonal and `C'` the top-left block of `C̃`).
 
 All declarations live in the nested namespace `Rqc.Cubic` (flat names such as `solve`, `polar`, `d_ne`,
-`K_eq` are too generic for `Rqc`). `Dm` and `Ct` are abbreviations, so `Ct c U = cj U (Dm c)` is seen through by
-`simp`, `rfl` and `change`. The lemma `continuous_Ct_apply` carries the `fun_prop` attribute: the continuity of
-`U ↦ Ct c U i j` is what `fun_prop` uses for all integrability side goals of this file and of the downstream moment
-tables (`RqcLean.Haar.DiagMoments`). The three `Mathlib` imports `Deriv.Inv`, `Deriv.Slope`, `Vandermonde` are not
-used by the code; they keep the `Mathlib` import closure of the project module that this file replaces.
+`K_eq` are too generic for `Rqc`). `Dm` and `Ct` are abbreviations, so `Ct c U = cj U (Dm c)`
+(`Ct_eq_cj`) is seen through by `simp`, `rfl` and `change`. The lemma `continuous_Ct_apply` carries the
+`fun_prop` attribute: the continuity of `U ↦ Ct c U i j` is what `fun_prop` uses for all integrability side goals
+of this file and of the downstream moment tables (`RqcLean.Haar.DiagMoments`).
 -/
 
 open MeasureTheory Matrix
@@ -37,6 +33,10 @@ abbrev Dm : Matrix (Fin d) (Fin d) ℂ := Matrix.diagonal fun i => (c i : ℂ)
 /-- `C̃ = U C U†` -/
 abbrev Ct (U : UG d) : Matrix (Fin d) (Fin d) ℂ := cj U (Dm c)
 
+/-- `C̃ = U diag(c) U†`, spelled with `cj` -/
+theorem Ct_eq_cj (U : UG d) :
+    Ct c U = cj U (Matrix.diagonal fun i => (c i : ℂ)) := rfl
+
 theorem Ct_mul (V U : UG d) : Ct c (V * U) = cj V (Ct c U) := by
   simp only [Ct, cj, Submonoid.coe_mul, star_mul, Matrix.mul_assoc]
 
@@ -48,7 +48,7 @@ theorem E_inv (V : UG d) (f : Matrix (Fin d) (Fin d) ℂ → ℂ) :
 
 @[fun_prop]
 theorem continuous_Ct_apply (i j : Fin d) : Continuous fun U : UG d => Ct c U i j :=
-  (continuous_conj (Dm c)).matrix_elem i j
+  (continuous_cj (Dm c)).matrix_elem i j
 
 theorem Ct_star (U : UG d) (i j : Fin d) : star (Ct c U i j) = Ct c U j i := by
   have h : (Ct c U)ᴴ = Ct c U := by
@@ -97,13 +97,6 @@ def cnt3 (a x y z : Fin d) : ℕ :=
 theorem cnt3_le (a x y z : Fin d) : cnt3 a x y z ≤ 3 := by
   unfold cnt3; split_ifs <;> omega
 
-theorem phase_ne_one3 {a b : ℕ} (ha : a ≤ 3) (hb : b ≤ 3) (hab : a ≠ b) :
-    Complex.I ^ a * (star Complex.I) ^ b ≠ 1 := by
-  rw [Complex.star_def, Complex.conj_I]
-  interval_cases a <;> interval_cases b <;> first
-    | exact absurd rfl hab
-    | norm_num [pow_succ, Complex.ext_iff]
-
 theorem phase_fn (a x : Fin d) :
     (if x = a then Complex.I else 1) = Complex.I ^ (if x = a then 1 else 0) := by
   split_ifs <;> simp
@@ -130,7 +123,7 @@ theorem m3_phase (a : Fin d) {i j k l m n : Fin d} (h : cnt3 a i k m ≠ cnt3 a 
     simp only [hz, cnt3, pow_add]
     ring
   simp only [hpt, integral_const_mul] at hE
-  have hne : z ≠ 1 := phase_ne_one3 (cnt3_le _ _ _ _) (cnt3_le _ _ _ _) h
+  have hne : z ≠ 1 := phase_ne_one (cnt3_le _ _ _ _) (cnt3_le _ _ _ _) h
   have h2 : (z - 1) * m3 c i j k l m n = 0 := by
     unfold m3; rw [sub_mul, hE, one_mul, sub_self]
   rcases mul_eq_zero.mp h2 with h0 | h0
@@ -139,27 +132,19 @@ theorem m3_phase (a : Fin d) {i j k l m n : Fin d} (h : cnt3 a i k m ≠ cnt3 a 
 
 /-! ### Permutations -/
 
+/-- a permutation sending a given triple of distinct indices to another -/
 theorem exists_perm_triple {a b e a' b' e' : Fin d} (hab : a ≠ b) (hae : a ≠ e) (hbe : b ≠ e)
     (hab' : a' ≠ b') (hae' : a' ≠ e') (hbe' : b' ≠ e') :
     ∃ σ : Equiv.Perm (Fin d), σ a = a' ∧ σ b = b' ∧ σ e = e' := by
-  obtain ⟨σ0, h1, h2⟩ := exists_perm_pair hab hab'
-  have hx1 : σ0 e ≠ a' := by rw [← h1]; exact fun h => hae (σ0.injective h).symm
-  have hx2 : σ0 e ≠ b' := by rw [← h2]; exact fun h => hbe (σ0.injective h).symm
-  refine ⟨Equiv.swap (σ0 e) e' * σ0, ?_, ?_, ?_⟩
-  · simp only [Equiv.Perm.mul_apply, h1]
-    exact Equiv.swap_apply_of_ne_of_ne hx1.symm hae'
-  · simp only [Equiv.Perm.mul_apply, h2]
-    exact Equiv.swap_apply_of_ne_of_ne hx2.symm hbe'
-  · simp only [Equiv.Perm.mul_apply, Equiv.swap_apply_left]
-
+  obtain ⟨σ, hσ⟩ := Equiv.Perm.exists_extending_pair ![a, b, e] ![a', b', e']
+    (by intro x y hxy; fin_cases x <;> fin_cases y <;> simp_all [eq_comm])
+    (by intro x y hxy; fin_cases x <;> fin_cases y <;> simp_all [eq_comm])
+  exact ⟨σ, hσ 0, hσ 1, hσ 2⟩
 
 theorem m3_def (i j k l m n : Fin d) :
     ∫ U, Ct c U i j * Ct c U k l * Ct c U m n ∂haarU = m3 c i j k l m n := rfl
 
 /-! ### The polarised degree-two twirl -/
-
-theorem cj_add (U : UG d) (X Y : Matrix (Fin d) (Fin d) ℂ) : cj U (X + Y) = cj U X + cj U Y := by
-  simp only [cj, Matrix.mul_add, Matrix.add_mul]
 
 theorem twirl2_apply (X : Matrix (Fin d) (Fin d) ℂ) (p q : Fin d × Fin d) :
     twirl2 X p q = ∫ U, cj U X p.1 q.1 * cj U X p.2 q.2 ∂haarU := by
@@ -177,10 +162,10 @@ theorem polar (X Y : Matrix (Fin d) (Fin d) ℂ) (hd : 2 ≤ d) (p q : Fin d × 
   have e3 := congrFun (congrFun (twirl2_eq Y hd) p) q
   rw [twirl2_apply] at e1 e2 e3
   simp only [Matrix.add_apply, Matrix.smul_apply, smul_eq_mul, cj_add] at e1 e2 e3
-  have hX : Continuous fun U : UG d => cj U X p.1 q.1 := (continuous_conj X).matrix_elem _ _
-  have hX' : Continuous fun U : UG d => cj U X p.2 q.2 := (continuous_conj X).matrix_elem _ _
-  have hY : Continuous fun U : UG d => cj U Y p.1 q.1 := (continuous_conj Y).matrix_elem _ _
-  have hY' : Continuous fun U : UG d => cj U Y p.2 q.2 := (continuous_conj Y).matrix_elem _ _
+  have hX : Continuous fun U : UG d => cj U X p.1 q.1 := (continuous_cj X).matrix_elem _ _
+  have hX' : Continuous fun U : UG d => cj U X p.2 q.2 := (continuous_cj X).matrix_elem _ _
+  have hY : Continuous fun U : UG d => cj U Y p.1 q.1 := (continuous_cj Y).matrix_elem _ _
+  have hY' : Continuous fun U : UG d => cj U Y p.2 q.2 := (continuous_cj Y).matrix_elem _ _
   have hpt : ∀ U : UG d, cj U X p.1 q.1 * cj U Y p.2 q.2 + cj U Y p.1 q.1 * cj U X p.2 q.2
       = (cj U X p.1 q.1 + cj U Y p.1 q.1) * (cj U X p.2 q.2 + cj U Y p.2 q.2)
         - cj U X p.1 q.1 * cj U X p.2 q.2 - cj U Y p.1 q.1 * cj U Y p.2 q.2 := fun U => by ring
@@ -476,7 +461,7 @@ theorem d_ne (hd : 3 ≤ d) :
   · have : ((d - 2 : ℝ) : ℂ) = ((0 : ℝ) : ℂ) := by push_cast; exact h
     have := Complex.ofReal_injective this; linarith
 
-/-- the solution of the five relations (Lemma deg3): `g₃`, `f₃`, `h₃` -/
+/-- the solution of the five relations: `g₃`, `f₃`, `h₃` -/
 theorem solve (hc0 : ∑ i, c i = 0) (hd : 3 ≤ d) {a b e : Fin d} (hab : a ≠ b) (hae : a ≠ e)
     (hbe : b ≠ e) :
     m3 c a a a b b a = ((Rqc.PowerSums.p c 3 : ℝ) : ℂ) / (((d : ℂ) - 1) * (d + 1) * (d + 2)) ∧
@@ -663,7 +648,7 @@ theorem bCb_eq (k : ℕ) (hk : k < d) (U : UG d) :
     Ct_star, Finset.mul_sum]
   refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => by ring
 
-/-- **`E b† C' b = k (d k - 2) p₃ / ((d-2)(d-1)(d+1)(d+2))`** (the paper's `E₃(m)`, `m = k+1`) -/
+/-- **`E b† C' b = k (d k - 2) p₃ / ((d-2)(d-1)(d+1)(d+2))`** -/
 theorem E_bCb (hc0 : ∑ i, c i = 0) (hd : 3 ≤ d) (k : ℕ) (hk : k < d) :
     ∫ U, (star (Rqc.colAbove k hk (Ct c U)) ⬝ᵥ
         (Rqc.topLeft k hk.le (Ct c U) *ᵥ Rqc.colAbove k hk (Ct c U))).re ∂haarU

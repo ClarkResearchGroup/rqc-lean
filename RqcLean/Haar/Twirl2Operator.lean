@@ -1,6 +1,6 @@
-import RqcLean.Haar.Twirl2
 import RqcLean.Haar.Commutant
-import RqcLean.Haar.Conj
+import Mathlib.LinearAlgebra.Matrix.Kronecker
+import Mathlib.LinearAlgebra.UnitaryGroup
 
 /-!
 # The degree-two Haar twirl in operator form
@@ -11,7 +11,8 @@ For an **arbitrary** operator `X` on `ℂ^d ⊗ ℂ^d` and `d ≥ 2`,
 (`twirl2_operator`).  The proof is the commutant argument: the integral is `V ⊗ V`-invariant, hence
 `x • 1 + y • swapOp` by `eq_of_invariant`; the two numbers `x, y` are then read off from
 `tr T = tr X` and `tr(swapOp · T) = tr(swapOp · X)` (both are conjugation invariants because
-`swapOp` commutes with `U ⊗ U`).
+`swapOp` commutes with `U ⊗ U`).  This is the single proof of the degree-two twirl: the product form
+`twirl2g_eq` of `RqcLean.Haar.Twirl2` is its case `X = A ⊗ B`.
 
 The integral is written as an explicit entrywise integral `Matrix.of fun p q => ∫ U, … p q ∂haarU`
 (the form used by `integral_conj_invariant` and `twirl2g`), because `mint` is only defined for
@@ -24,10 +25,7 @@ With the matrix unit `E = E_{(j,l),(n,q)}` on `ℂ^d ⊗ ℂ^d` one has
 `((U ⊗ U) E (U ⊗ U)†) (i,k) (m,p) = U_{ij} U_{kl} conj(U_{mn}) conj(U_{pq})`,
 so every such moment is an entry of `twirl2_operator`'s left-hand side for a suitable `X`.  Since the
 right-hand side depends on `X` only through the two linear functionals `X ↦ tr X` and
-`X ↦ tr(swapOp · X)`, every degree-two moment is an explicit linear function of `X`.  Mixed products
-`(U A U†) ⊗ (U B U†)` are the case `X = A ⊗ B` (`twirl2g_eq_of_operator`, recovering `twirl2g_eq`),
-and for traceless `C` the twirl of `C ⊗ C` collapses to a single multiple of `swapOp − 1/d`
-(`twirl2_traceless`).
+`X ↦ tr(swapOp · X)`, every degree-two moment is an explicit linear function of `X`.
 -/
 
 open MeasureTheory Matrix
@@ -38,6 +36,14 @@ noncomputable section
 namespace Rqc
 
 variable {d : ℕ}
+
+theorem natCast_ne_zero_of_two_le (hd : 2 ≤ d) : (d : ℂ) ≠ 0 := by exact_mod_cast (by omega : d ≠ 0)
+
+theorem natCast_sq_sub_one_ne_zero (hd : 2 ≤ d) : (d : ℂ) ^ 2 - 1 ≠ 0 := by
+  intro h0
+  have : ((d : ℝ) ^ 2 - 1 : ℝ) = 0 := by exact_mod_cast h0
+  have : (2 : ℝ) ≤ d := by exact_mod_cast hd
+  nlinarith
 
 /-! ## The swap operator -/
 
@@ -130,10 +136,8 @@ theorem twirl2op_continuous_kk : Continuous fun U : UG d => twirl2op_kk U := by
 theorem twirl2op_kk_mul (V U : UG d) : twirl2op_kk (V * U) = twirl2op_kk V * twirl2op_kk U := by
   simp only [twirl2op_kk, Submonoid.coe_mul, Matrix.mul_kronecker_mul]
 
-theorem twirl2op_star_kk_mul_kk (U : UG d) : star (twirl2op_kk U) * twirl2op_kk U = 1 := by
-  simp only [twirl2op_kk]
-  rw [Matrix.star_eq_conjTranspose, Matrix.conjTranspose_kronecker, ← Matrix.mul_kronecker_mul,
-    ← Matrix.star_eq_conjTranspose, Unitary.coe_star_mul_self, Matrix.one_kronecker_one]
+theorem twirl2op_star_kk_mul_kk (U : UG d) : star (twirl2op_kk U) * twirl2op_kk U = 1 :=
+  (Unitary.mem_iff.mp (Matrix.kronecker_mem_unitary U.2 U.2)).1
 
 theorem twirl2op_continuous_kk_conj (X : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ) :
     Continuous fun U : UG d => twirl2op_kk U * X * star (twirl2op_kk U) :=
@@ -200,51 +204,5 @@ theorem twirl2_operator (hd : 2 ≤ d) (X : Matrix (Fin d × Fin d) (Fin d × Fi
     field_simp
     ring
   rw [hxy, hx, hy]
-
-/-- **The mixed twirl `twirl2g` is the product case of `twirl2_operator`** (`X = A ⊗ B`);
-same statement as `twirl2g_eq`. -/
-theorem twirl2g_eq_of_operator (A B : Matrix (Fin d) (Fin d) ℂ) (hd : 2 ≤ d) :
-    twirl2g A B = ((d * (A.trace * B.trace) - (A * B).trace) / (d * (d ^ 2 - 1))) • (1 : Matrix _ _ ℂ)
-      + ((d * (A * B).trace - A.trace * B.trace) / (d * (d ^ 2 - 1))) • swapOp := by
-  have hpt : ∀ U : UG d, cj U A ⊗ₖ cj U B = twirl2op_kk U * (A ⊗ₖ B) * star (twirl2op_kk U) := by
-    intro U
-    simp only [cj, twirl2op_kk, Matrix.star_eq_conjTranspose, Matrix.conjTranspose_kronecker,
-      Matrix.mul_kronecker_mul]
-  have h := twirl2_operator hd (A ⊗ₖ B)
-  have h2 : twirl2g A B = Matrix.of fun p q => ∫ U : UG d, (twirl2op_kk U * (A ⊗ₖ B) * star (twirl2op_kk U)) p q ∂haarU := by
-    unfold twirl2g
-    simp only [hpt]
-  rw [h2]
-  change (Matrix.of fun p q => ∫ U : UG d,
-      (((U : Matrix (Fin d) (Fin d) ℂ) ⊗ₖ (U : Matrix (Fin d) (Fin d) ℂ)) * (A ⊗ₖ B) *
-        star ((U : Matrix (Fin d) (Fin d) ℂ) ⊗ₖ (U : Matrix (Fin d) (Fin d) ℂ))) p q ∂haarU) = _
-  rw [h, Matrix.trace_kronecker, twirl2op_trace_swapOp_mul_kronecker]
-  have hd0 : (d : ℂ) ≠ 0 := natCast_ne_zero_of_two_le hd
-  have hd1 : (d : ℂ) ^ 2 - 1 ≠ 0 := natCast_sq_sub_one_ne_zero hd
-  have e1 : (A.trace * B.trace - (A * B).trace / d) / ((d : ℂ) ^ 2 - 1)
-      = (d * (A.trace * B.trace) - (A * B).trace) / (d * (d ^ 2 - 1)) := by
-    field_simp
-  have e2 : ((A * B).trace - A.trace * B.trace / d) / ((d : ℂ) ^ 2 - 1)
-      = (d * (A * B).trace - A.trace * B.trace) / (d * (d ^ 2 - 1)) := by
-    field_simp
-  rw [e1, e2]
-
-/-- **Traceless corollary.** If `tr C = 0` then the degree-two twirl of `C ⊗ C` is
-`(tr(C²)/(d²−1)) • (swapOp − (1/d) • 1)`. -/
-theorem twirl2_traceless (C : Matrix (Fin d) (Fin d) ℂ) (hd : 2 ≤ d) (hC : C.trace = 0) :
-    twirl2 C = ((C * C).trace / ((d : ℂ) ^ 2 - 1)) •
-      (swapOp - ((1 : ℂ) / d) • (1 : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ)) := by
-  have hd0 : (d : ℂ) ≠ 0 := natCast_ne_zero_of_two_le hd
-  have hd1 : (d : ℂ) ^ 2 - 1 ≠ 0 := natCast_sq_sub_one_ne_zero hd
-  have e1 : ((d : ℂ) * (0 * 0) - (C * C).trace) / (d * (d ^ 2 - 1))
-      = -((C * C).trace / ((d : ℂ) ^ 2 - 1) * (1 / d)) := by
-    field_simp
-    ring
-  have e2 : ((d : ℂ) * (C * C).trace - 0 * 0) / (d * (d ^ 2 - 1))
-      = (C * C).trace / ((d : ℂ) ^ 2 - 1) := by
-    field_simp
-    ring
-  rw [twirl2_eq_twirl2g, twirl2g_eq_of_operator C C hd, hC, smul_sub, smul_smul, e1, e2, neg_smul]
-  abel
 
 end Rqc

@@ -11,7 +11,7 @@ import RqcLean.Probability.Integrable
 `mint μ F = (∫ F x i j ∂μ)ᵢⱼ` for a continuous `F : Ω → Matrix (Fin d) (Fin d) ℂ` on a compact probability
 space `Ω` (no norm on `Matrix` is needed).  Linearity lemmas: `mint_mul_left/right`, `mint_sub`,
 `trace_mint`.  `integrable_of_cont(_re)` are the two `Rqc.integrable_of_continuous` specialisations with
-implicit measure used by them (call sites: `Route2/{Gradient,RUpperGrad}`).
+implicit measure used by them.
 -/
 
 open MeasureTheory Matrix

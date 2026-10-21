@@ -2,7 +2,7 @@ import ExactEntropy.Variance.UpperGrad
 import RqcLean.Probability.Integrable
 import ExactEntropy.HaarStep
 import RqcLean.Matrix.Klein
-import RqcLean.Haar.Poincare.Statement
+import RqcLean.Haar.Poincare.Defs
 
 /-!
 # Proposition A for `f = S`: `Var S_t ≤ 8tε²/((1−ε)²d) · E G(X_t)`
@@ -88,7 +88,7 @@ theorem Pk_mono {f g : Mat → ℝ} (hf : WinReg f) (hg : WinReg g) {B : Mat} (h
 
 theorem P1_sq_le {f : Mat → ℝ} (hf : WinReg f) {B : Mat} (hB : IsUnit B.det) {X : Mat}
     (hX : X.PosDef) : P1 B f X ^ 2 ≤ P1 B (fun Y => f Y ^ 2) X :=
-  Chain.kernel_sq_le Rqc.haarU (HaarTwirl.step B) (integrable_comp_step hf hB hX)
+  Chain.markovOp_sq_le Rqc.haarU (HaarTwirl.step B) (integrable_comp_step hf hB hX)
     (integrable_comp_step hf.sq hB hX)
 
 theorem Pk_sq_le {f : Mat → ℝ} (hf : WinReg f) {B : Mat} (hB : IsUnit B.det) (k : ℕ) {X : Mat}

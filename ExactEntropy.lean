@@ -17,6 +17,8 @@ import ExactEntropy.Analysis.DiffUnderIntegral
 import ExactEntropy.Analysis.DClosedForm
 import ExactEntropy.Walk.Process
 import ExactEntropy.Walk.Chain
+import ExactEntropy.Tools.IncrementTraces
+import ExactEntropy.Tools.DiagMomentClosedForms
 import ExactEntropy.Walk.GramSchmidt
 import ExactEntropy.Walk.Moments
 import ExactEntropy.Brownian.Model

@@ -333,7 +333,7 @@ theorem Moments_psi_shift (m : Fin d) (n : ℝ) (X : Matrix (Fin d) (Fin d) ℂ)
 
 theorem Moments_continuous_pivot {X : Matrix (Fin d) (Fin d) ℂ} (hX : X.PosDef) (m : Fin d) :
     Continuous fun V : Rqc.UG d => pivots (Rqc.cj V X) m := by
-  have hc : Continuous fun V : Rqc.UG d => Rqc.cj V X := Rqc.continuous_conj X
+  have hc : Continuous fun V : Rqc.UG d => Rqc.cj V X := Rqc.continuous_cj X
   have e : (fun V : Rqc.UG d => pivots (Rqc.cj V X) m) = fun V =>
       gsDelta (m + 1) m.isLt (Rqc.cj V X) / gsDelta m m.isLt.le (Rqc.cj V X) :=
     funext fun V => pivots_eq (Rqc.cj_posDef hX V) m

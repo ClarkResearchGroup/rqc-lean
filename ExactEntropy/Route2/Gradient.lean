@@ -107,7 +107,7 @@ theorem Pk_eq_integral {f : Mat → ℝ} (hf : WinReg f) {B : Mat} (hB : IsUnit 
   have hs : ∀ (t : ℕ) (u : Rqc.UG d) (V : Fin t → Rqc.UG d),
       push B (t + 1) (Fin.cons u V) Y = HaarTwirl.step B u (push B t V Y) :=
     fun t u V => push_cons B t u V Y
-  show Chain.kernelPow Rqc.haarU (HaarTwirl.step B) k f Y = _
+  show Chain.markovOpPow Rqc.haarU (HaarTwirl.step B) k f Y = _
   rw [← Chain.integral_chain
     (Chain.ChainIntegrable.of_continuous_process (X := fun t V => push B t V Y) h0 hs hc) k]
   exact (Chain.integral_eq_chain (X := fun t V => push B t V Y) h0 hs f k).symm

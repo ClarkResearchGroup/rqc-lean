@@ -13,8 +13,8 @@ Fubini steps for it, stated once for an arbitrary probability measure `μ`:
 * `splitPath`, `measurePreserving_splitPath`: split a path of length `m + k` into its first `m` and
   last `k` steps, measure-preservingly onto the product of the two path measures.
 
-No `pathMeasure` definition is introduced here: `Walk.P`, `ExactEntropyStatement.pathMeasure` and the
-`Noisy` chains keep their own (audit-surface) definitions and use these lemmas after `unfold`.
+No `pathMeasure` definition is introduced here: downstream developments that need a named path measure
+define their own and use these lemmas after `unfold`.
 -/
 
 open MeasureTheory

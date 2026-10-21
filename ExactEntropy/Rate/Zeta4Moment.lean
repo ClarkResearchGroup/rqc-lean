@@ -22,7 +22,7 @@ Deviation: the recursion starts at `s = 0` (`Z₀ = 1`, `Rate.Z_zero`) with `k =
 note starts at `s = 1` (`Z₁ = 1`) with `k = t − 1` and then bounds `t − 1 ≤ t`. Same final bound.
 -/
 
-open Rqc.DiagMoments (cb h4 h4_bounds)
+open Rqc.DiagMoments (fourthMomentConst h4 h4_bounds)
 open MeasureTheory Matrix Rqc Real
 
 noncomputable section
@@ -155,7 +155,7 @@ theorem zeta4_step (hd : 4 ≤ d) (hB : IsUnit B.det) (htr : (Setting.stepMat B)
       ≤ ∫ U, (Walk.Z B s U - 1) ^ 4 ∂Walk.P s
         + 6.5 * Rqc.PowerSums.κ d (Setting.stepC B) / (d : ℝ) ^ 2
             * ∫ U, (Walk.Z B s U - 1) ^ 2 * mu2 B s U ∂Walk.P s
-        + 9 * cb d * h4 d (Setting.stepC B) / (d : ℝ) ^ 2 * ∫ U, mu2 B s U ^ 2 ∂Walk.P s := by
+        + 9 * fourthMomentConst d * h4 d (Setting.stepC B) / (d : ℝ) ^ 2 * ∫ U, mu2 B s U ^ 2 ∂Walk.P s := by
   have hd0 : (0 : ℕ) < d := by omega
   have hne : Nonempty (Fin d) := ⟨⟨0, hd0⟩⟩
   set κ := Rqc.PowerSums.κ d (Setting.stepC B) with hκdef
@@ -248,7 +248,7 @@ theorem zeta4_step (hd : 4 ≤ d) (hB : IsUnit B.det) (htr : (Setting.stepMat B)
   have hstepV : ∀ V : Fin s → Rqc.UG d,
       (∫ u, rateG B s (u, V) ∂haarU)
         ≤ (Walk.Z B s V - 1) ^ 4 + 6.5 * (Walk.Z B s V - 1) ^ 2 * (κ / (d : ℝ) ^ 2 * mu2 B s V)
-          + 9 * (cb d * h4 d (Setting.stepC B) * mu2 B s V ^ 2 / (d : ℝ) ^ 2) := by
+          + 9 * (fourthMomentConst d * h4 d (Setting.stepC B) * mu2 B s V ^ 2 / (d : ℝ) ^ 2) := by
     intro V
     obtain ⟨hmean, hvar, hfour⟩ := Zstep B hd hB htr s V
     have hxicontV : Continuous (fun u => xi B u (Walk.X B s V)) :=
@@ -295,7 +295,7 @@ theorem zeta4_step (hd : 4 ≤ d) (hB : IsUnit B.det) (htr : (Setting.stepMat B)
     linarith [hfour]
   have hbound_int : Integrable (fun V : Fin s → Rqc.UG d =>
       (Walk.Z B s V - 1) ^ 4 + 6.5 * (Walk.Z B s V - 1) ^ 2 * (κ / (d : ℝ) ^ 2 * mu2 B s V)
-        + 9 * (cb d * h4 d (Setting.stepC B) * mu2 B s V ^ 2 / (d : ℝ) ^ 2)) (Walk.P s) := by
+        + 9 * (fourthMomentConst d * h4 d (Setting.stepC B) * mu2 B s V ^ 2 / (d : ℝ) ^ 2)) (Walk.P s) := by
     have h1 : Continuous (fun V : Fin s → Rqc.UG d => (Walk.Z B s V - 1) ^ 4) :=
       ((Walk.continuous_Z B hB s).sub continuous_const).pow 4
     have h2 : Continuous (fun V : Fin s → Rqc.UG d =>
@@ -303,27 +303,27 @@ theorem zeta4_step (hd : 4 ≤ d) (hB : IsUnit B.det) (htr : (Setting.stepMat B)
       (continuous_const.mul (((Walk.continuous_Z B hB s).sub continuous_const).pow 2)).mul
         (continuous_const.mul (continuous_mu2 B hB s))
     have h3 : Continuous (fun V : Fin s → Rqc.UG d =>
-        9 * (cb d * h4 d (Setting.stepC B) * mu2 B s V ^ 2 / (d : ℝ) ^ 2)) :=
+        9 * (fourthMomentConst d * h4 d (Setting.stepC B) * mu2 B s V ^ 2 / (d : ℝ) ^ 2)) :=
       continuous_const.mul ((continuous_const.mul ((continuous_mu2 B hB s).pow 2)).div_const _)
     exact Rqc.integrable_of_continuous _ ((h1.add h2).add h3)
   have hVeq : ∀ V : Fin s → Rqc.UG d,
       (Walk.Z B s V - 1) ^ 4 + 6.5 * (Walk.Z B s V - 1) ^ 2 * (κ / (d : ℝ) ^ 2 * mu2 B s V)
-        + 9 * (cb d * h4 d (Setting.stepC B) * mu2 B s V ^ 2 / (d : ℝ) ^ 2)
+        + 9 * (fourthMomentConst d * h4 d (Setting.stepC B) * mu2 B s V ^ 2 / (d : ℝ) ^ 2)
       = (Walk.Z B s V - 1) ^ 4
         + 6.5 * κ / (d : ℝ) ^ 2 * ((Walk.Z B s V - 1) ^ 2 * mu2 B s V)
-        + 9 * cb d * h4 d (Setting.stepC B) / (d : ℝ) ^ 2 * (mu2 B s V ^ 2) := fun V => by ring
+        + 9 * fourthMomentConst d * h4 d (Setting.stepC B) / (d : ℝ) ^ 2 * (mu2 B s V ^ 2) := fun V => by ring
   have hfin : (∫ V, ((Walk.Z B s V - 1) ^ 4
         + 6.5 * (Walk.Z B s V - 1) ^ 2 * (κ / (d : ℝ) ^ 2 * mu2 B s V)
-        + 9 * (cb d * h4 d (Setting.stepC B) * mu2 B s V ^ 2 / (d : ℝ) ^ 2)) ∂Walk.P s)
+        + 9 * (fourthMomentConst d * h4 d (Setting.stepC B) * mu2 B s V ^ 2 / (d : ℝ) ^ 2)) ∂Walk.P s)
       = (∫ U, (Walk.Z B s U - 1) ^ 4 ∂Walk.P s)
         + 6.5 * κ / (d : ℝ) ^ 2 * ∫ U, (Walk.Z B s U - 1) ^ 2 * mu2 B s U ∂Walk.P s
-        + 9 * cb d * h4 d (Setting.stepC B) / (d : ℝ) ^ 2 * ∫ U, mu2 B s U ^ 2 ∂Walk.P s := by
+        + 9 * fourthMomentConst d * h4 d (Setting.stepC B) / (d : ℝ) ^ 2 * ∫ U, mu2 B s U ^ 2 ∂Walk.P s := by
     have hcongr : (fun V : Fin s → Rqc.UG d => (Walk.Z B s V - 1) ^ 4
         + 6.5 * (Walk.Z B s V - 1) ^ 2 * (κ / (d : ℝ) ^ 2 * mu2 B s V)
-        + 9 * (cb d * h4 d (Setting.stepC B) * mu2 B s V ^ 2 / (d : ℝ) ^ 2))
+        + 9 * (fourthMomentConst d * h4 d (Setting.stepC B) * mu2 B s V ^ 2 / (d : ℝ) ^ 2))
         = fun V => (Walk.Z B s V - 1) ^ 4
           + 6.5 * κ / (d : ℝ) ^ 2 * ((Walk.Z B s V - 1) ^ 2 * mu2 B s V)
-          + 9 * cb d * h4 d (Setting.stepC B) / (d : ℝ) ^ 2 * (mu2 B s V ^ 2) := funext hVeq
+          + 9 * fourthMomentConst d * h4 d (Setting.stepC B) / (d : ℝ) ^ 2 * (mu2 B s V ^ 2) := funext hVeq
     rw [hcongr]
     have hZ4int : Integrable (fun V : Fin s → Rqc.UG d => (Walk.Z B s V - 1) ^ 4)
         (Walk.P s) :=
@@ -334,7 +334,7 @@ theorem zeta4_step (hd : 4 ≤ d) (hB : IsUnit B.det) (htr : (Setting.stepMat B)
         (continuous_const.mul ((((Walk.continuous_Z B hB s).sub continuous_const).pow 2).mul
           (continuous_mu2 B hB s)))
     have hmu2int : Integrable (fun V : Fin s → Rqc.UG d =>
-        9 * cb d * h4 d (Setting.stepC B) / (d : ℝ) ^ 2 * (mu2 B s V ^ 2)) (Walk.P s) :=
+        9 * fourthMomentConst d * h4 d (Setting.stepC B) / (d : ℝ) ^ 2 * (mu2 B s V ^ 2)) (Walk.P s) :=
       Rqc.integrable_of_continuous _ (continuous_const.mul ((continuous_mu2 B hB s).pow 2))
     have hZZmuint : Integrable (fun V : Fin s → Rqc.UG d => (Walk.Z B s V - 1) ^ 4
         + 6.5 * κ / (d : ℝ) ^ 2 * ((Walk.Z B s V - 1) ^ 2 * mu2 B s V)) (Walk.P s) :=
@@ -346,7 +346,7 @@ theorem zeta4_step (hd : 4 ≤ d) (hB : IsUnit B.det) (htr : (Setting.stepMat B)
         integral_pi_cons haarU s (integrable_of_continuous _ hfcont)
     _ ≤ ∫ V, ∫ u, rateG B s (u, V) ∂haarU ∂Walk.P s := houter
     _ ≤ ∫ V, ((Walk.Z B s V - 1) ^ 4 + 6.5 * (Walk.Z B s V - 1) ^ 2 * (κ / (d : ℝ) ^ 2 * mu2 B s V)
-          + 9 * (cb d * h4 d (Setting.stepC B) * mu2 B s V ^ 2 / (d : ℝ) ^ 2)) ∂Walk.P s :=
+          + 9 * (fourthMomentConst d * h4 d (Setting.stepC B) * mu2 B s V ^ 2 / (d : ℝ) ^ 2)) ∂Walk.P s :=
         integral_mono hGVint hbound_int hstepV
     _ = _ := hfin
 
@@ -393,7 +393,7 @@ theorem zeta4_rec (hd : 9 ≤ d) (hB : IsUnit B.det) (htr : (Setting.stepMat B).
       ≤ ∫ U, (Walk.Z B s U - 1) ^ 4 ∂Walk.P s
         + 6.5 * Rqc.PowerSums.κ d (Setting.stepC B) * √ℳ / (d : ℝ) ^ 2
             * √(∫ U, (Walk.Z B s U - 1) ^ 4 ∂Walk.P s)
-        + 9 * cb d * h4 d (Setting.stepC B) * ℳ / (d : ℝ) ^ 2 := by
+        + 9 * fourthMomentConst d * h4 d (Setting.stepC B) * ℳ / (d : ℝ) ^ 2 := by
   intro ℳ
   have hd0 : (0:ℕ) < d := by omega
   have hdR : (9:ℝ) ≤ (d:ℝ) := by exact_mod_cast hd
@@ -404,8 +404,8 @@ theorem zeta4_rec (hd : 9 ≤ d) (hB : IsUnit B.det) (htr : (Setting.stepMat B).
     rw [hκdef]; unfold Rqc.PowerSums.κ
     apply div_nonneg (mul_nonneg (Nat.cast_nonneg d) (Rqc.PowerSums.p2_nonneg c))
     nlinarith
-  have hcb0 : 0 ≤ cb d := by
-    unfold cb
+  have hcb0 : 0 ≤ fourthMomentConst d := by
+    unfold fourthMomentConst
     apply div_nonneg
     · nlinarith
     · nlinarith
@@ -446,7 +446,7 @@ theorem zeta4_rec (hd : 9 ≤ d) (hB : IsUnit B.det) (htr : (Setting.stepMat B).
   have hEmu2sqrt : √(∫ U, mu2 B s U ^ 2 ∂Walk.P s) ≤ √ℳ := Real.sqrt_le_sqrt hEmu2
   have hZ4sqrt0 : 0 ≤ √(∫ U, (Walk.Z B s U - 1) ^ 4 ∂Walk.P s) := Real.sqrt_nonneg _
   have hA0 : 0 ≤ 6.5 * κ / (d : ℝ) ^ 2 := by positivity
-  have hC0 : 0 ≤ 9 * cb d * h4 d c / (d : ℝ) ^ 2 := by positivity
+  have hC0 : 0 ≤ 9 * fourthMomentConst d * h4 d c / (d : ℝ) ^ 2 := by positivity
   have hstepA : 6.5 * κ / (d : ℝ) ^ 2 * ∫ U, (Walk.Z B s U - 1) ^ 2 * mu2 B s U ∂Walk.P s
       ≤ 6.5 * κ / (d : ℝ) ^ 2
         * (√(∫ U, (Walk.Z B s U - 1) ^ 4 ∂Walk.P s) * √(∫ U, mu2 B s U ^ 2 ∂Walk.P s)) :=
@@ -456,20 +456,20 @@ theorem zeta4_rec (hd : 9 ≤ d) (hB : IsUnit B.det) (htr : (Setting.stepMat B).
       ≤ 6.5 * κ / (d : ℝ) ^ 2 * (√(∫ U, (Walk.Z B s U - 1) ^ 4 ∂Walk.P s) * √ℳ) :=
     mul_le_mul_of_nonneg_left
       (mul_le_mul_of_nonneg_left hEmu2sqrt hZ4sqrt0) hA0
-  have hstepC : 9 * cb d * h4 d c / (d : ℝ) ^ 2 * ∫ U, mu2 B s U ^ 2 ∂Walk.P s
-      ≤ 9 * cb d * h4 d c / (d : ℝ) ^ 2 * ℳ :=
+  have hstepC : 9 * fourthMomentConst d * h4 d c / (d : ℝ) ^ 2 * ∫ U, mu2 B s U ^ 2 ∂Walk.P s
+      ≤ 9 * fourthMomentConst d * h4 d c / (d : ℝ) ^ 2 * ℳ :=
     mul_le_mul_of_nonneg_left hEmu2 hC0
   have hfin : ∫ U, (Walk.Z B s U - 1) ^ 4 ∂Walk.P s
         + 6.5 * κ / (d : ℝ) ^ 2 * ∫ U, (Walk.Z B s U - 1) ^ 2 * mu2 B s U ∂Walk.P s
-        + 9 * cb d * h4 d c / (d : ℝ) ^ 2 * ∫ U, mu2 B s U ^ 2 ∂Walk.P s
+        + 9 * fourthMomentConst d * h4 d c / (d : ℝ) ^ 2 * ∫ U, mu2 B s U ^ 2 ∂Walk.P s
       ≤ ∫ U, (Walk.Z B s U - 1) ^ 4 ∂Walk.P s
         + 6.5 * κ * √ℳ / (d : ℝ) ^ 2 * √(∫ U, (Walk.Z B s U - 1) ^ 4 ∂Walk.P s)
-        + 9 * cb d * h4 d c * ℳ / (d : ℝ) ^ 2 := by
+        + 9 * fourthMomentConst d * h4 d c * ℳ / (d : ℝ) ^ 2 := by
     have hA' : 6.5 * κ / (d : ℝ) ^ 2
         * (√(∫ U, (Walk.Z B s U - 1) ^ 4 ∂Walk.P s) * √ℳ)
         = 6.5 * κ * √ℳ / (d : ℝ) ^ 2 * √(∫ U, (Walk.Z B s U - 1) ^ 4 ∂Walk.P s) := by ring
-    have hC' : 9 * cb d * h4 d c / (d : ℝ) ^ 2 * ℳ
-        = 9 * cb d * h4 d c * ℳ / (d : ℝ) ^ 2 := by ring
+    have hC' : 9 * fourthMomentConst d * h4 d c / (d : ℝ) ^ 2 * ℳ
+        = 9 * fourthMomentConst d * h4 d c * ℳ / (d : ℝ) ^ 2 := by ring
     rw [← hA', ← hC']
     linarith [hstepA, hstepA', hstepC]
   exact hstep.trans hfin
@@ -491,8 +491,8 @@ theorem zeta4 (hd : 16 ≤ d) (hB : IsUnit B.det) (htr : (Setting.stepMat B).tra
     apply div_nonneg (mul_nonneg (Nat.cast_nonneg d) (Rqc.PowerSums.p2_nonneg _))
     nlinarith
   have hε0 : 0 ≤ Rqc.PowerSums.ε (Setting.stepC B) := norm_nonneg _
-  have hcb0 : 0 ≤ cb d := by unfold cb; apply div_nonneg <;> nlinarith
-  have hcble : cb (d:ℝ) ≤ 3.4781 := (cb_le d hdR).2
+  have hcb0 : 0 ≤ fourthMomentConst d := by unfold fourthMomentConst; apply div_nonneg <;> nlinarith
+  have hcble : fourthMomentConst (d:ℝ) ≤ 3.4781 := (cb_le d hdR).2
   have hh40 : 0 ≤ h4 d (Setting.stepC B) := (h4_bounds (by omega : (2:ℕ) ≤ d) _).1
   have hh4le : h4 d (Setting.stepC B)
       ≤ (3 * Rqc.PowerSums.κ d (Setting.stepC B) ^ 2
@@ -521,7 +521,7 @@ theorem zeta4 (hd : 16 ≤ d) (hB : IsUnit B.det) (htr : (Setting.stepMat B).tra
   set A : ℝ := 6.5 * Rqc.PowerSums.κ d (Setting.stepC B)
       * √(FluctSimple.Mb d (Rqc.PowerSums.κ d (Setting.stepC B) * (t : ℝ)) (Rqc.PowerSums.ε (Setting.stepC B)))
       / (d : ℝ) ^ 2 with hAdef
-  set Bc : ℝ := 9 * cb d * h4 d (Setting.stepC B)
+  set Bc : ℝ := 9 * fourthMomentConst d * h4 d (Setting.stepC B)
       * FluctSimple.Mb d (Rqc.PowerSums.κ d (Setting.stepC B) * (t : ℝ)) (Rqc.PowerSums.ε (Setting.stepC B))
       / (d : ℝ) ^ 2 with hBcdef
   have hA0 : 0 ≤ A := by rw [hAdef]; positivity
@@ -609,25 +609,25 @@ theorem zeta4 (hd : 16 ≤ d) (hB : IsUnit B.det) (htr : (Setting.stepMat B).tra
         rwa [div_mul_cancel₀] at this
         positivity
       linarith [hmul, hb1, hb2]
-    have hkey2 : √2 * 9 * cb d * (d:ℝ) ^ 2 * h4 d (Setting.stepC B) ≤ 151.29 * ε ^ 2 * κ := by
-      have hstep2 : 9 * cb d * (h4 d (Setting.stepC B) * (d:ℝ) ^ 2) ≤ 9 * cb d * (3.387 * ε ^ 2 * κ) :=
+    have hkey2 : √2 * 9 * fourthMomentConst d * (d:ℝ) ^ 2 * h4 d (Setting.stepC B) ≤ 151.29 * ε ^ 2 * κ := by
+      have hstep2 : 9 * fourthMomentConst d * (h4 d (Setting.stepC B) * (d:ℝ) ^ 2) ≤ 9 * fourthMomentConst d * (3.387 * ε ^ 2 * κ) :=
         mul_le_mul_of_nonneg_left hstep1 (by positivity)
-      have hstep3 : (9:ℝ) * cb d * (3.387 * ε ^ 2 * κ) ≤ 9 * 3.4781 * (3.387 * ε ^ 2 * κ) :=
+      have hstep3 : (9:ℝ) * fourthMomentConst d * (3.387 * ε ^ 2 * κ) ≤ 9 * 3.4781 * (3.387 * ε ^ 2 * κ) :=
         mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hcble (by norm_num))
           (by positivity)
-      have hstep4 : Real.sqrt 2 * (9 * cb d * (h4 d (Setting.stepC B) * (d:ℝ) ^ 2))
+      have hstep4 : Real.sqrt 2 * (9 * fourthMomentConst d * (h4 d (Setting.stepC B) * (d:ℝ) ^ 2))
           ≤ Real.sqrt 2 * (9 * 3.4781 * (3.387 * ε ^ 2 * κ)) :=
         mul_le_mul_of_nonneg_left (hstep2.trans hstep3) (Real.sqrt_nonneg _)
       have hstep5 : Real.sqrt 2 * (9 * 3.4781 * (3.387 * ε ^ 2 * κ))
           ≤ 1.42 * (9 * 3.4781 * (3.387 * ε ^ 2 * κ)) :=
         mul_le_mul_of_nonneg_right hsqrt2 (by positivity)
       nlinarith [hstep4, hstep5]
-    have hkey3 : √2 * 9 * cb d * (d:ℝ) ^ 2 * h4 d (Setting.stepC B) * (t:ℝ)
+    have hkey3 : √2 * 9 * fourthMomentConst d * (d:ℝ) ^ 2 * h4 d (Setting.stepC B) * (t:ℝ)
         ≤ 151.29 * ε ^ 2 * τ := by
       rw [hτd]
       nlinarith [mul_le_mul_of_nonneg_right hkey2 (Nat.cast_nonneg t : (0:ℝ) ≤ (t:ℝ))]
     have heq : √2 * Bc * (t:ℝ)
-        = (√2 * 9 * cb d * (d:ℝ) ^ 2 * h4 d (Setting.stepC B) * (t:ℝ)) * ℳ / (d:ℝ) ^ 4 := by
+        = (√2 * 9 * fourthMomentConst d * (d:ℝ) ^ 2 * h4 d (Setting.stepC B) * (t:ℝ)) * ℳ / (d:ℝ) ^ 4 := by
       rw [hBcdef]; field_simp
     have hkeyd4 : √2 * Bc * (t:ℝ) ≤ 151.29 * ε ^ 2 * τ * ℳ / (d:ℝ) ^ 4 := by
       rw [heq]

@@ -84,11 +84,6 @@ theorem sq_integral_le {α : Type*} [MeasurableSpace α] {μ : Measure α} [IsPr
 theorem probIcc : IsProbabilityMeasure (volume.restrict (Icc (0 : ℝ) 1)) :=
   ⟨by rw [Measure.restrict_apply_univ, Real.volume_Icc]; simp⟩
 
-theorem trace_sq_re_nonneg {A : 𝕄} (hA : A.IsHermitian) : 0 ≤ (A * A).trace.re := by
-  have h := (Matrix.posSemidef_self_mul_conjTranspose A).trace_nonneg
-  rw [hA.eq] at h
-  exact (Complex.nonneg_iff.mp h).1
-
 /-! ## Step 1: `∬ (f U − f V)² = 2 Var f` -/
 
 theorem double_eq_two_var {f : UG d → ℝ} (hf : Continuous f) :
@@ -201,7 +196,7 @@ theorem inner_bound (hd : 2 ≤ d) {f : UG d → ℝ} {Φ : UG d → 𝕄} (h : 
     have : (2 : ℝ) ≤ d := by exact_mod_cast hd
     nlinarith
   have ha : 0 ≤ ∫ U, ((Φ U * Φ U).trace.re) ∂haarU :=
-    integral_nonneg fun U => trace_sq_re_nonneg (h.herm U)
+    integral_nonneg fun U => trace_herm_sq_re_nonneg _ (h.herm U)
   set T : UG d → UG d → ℝ := fun Q U => ((Φ U * ((Q : 𝕄) * H * star (Q : 𝕄))).trace.re) ^ 2
     with hT
   set c : ℝ := (H * H).trace.re - H.trace.re ^ 2 / d with hc

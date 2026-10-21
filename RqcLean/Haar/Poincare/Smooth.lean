@@ -102,8 +102,6 @@ def reTrCLM : 𝕄 →L[ℝ] ℝ :=
   LinearMap.toContinuousLinearMap
     (Complex.reLm.comp ((Matrix.traceLinearMap (Fin d) ℂ ℂ).restrictScalars ℝ))
 
-theorem reTrCLM_apply (X : 𝕄) : reTrCLM X = X.trace.re := rfl
-
 theorem hasDerivAt_trP (U V : UG d) (K : 𝕄) (θ : ℝ) :
     HasDerivAt (trP U V K) (trP' U V K θ) θ := by
   have h1 : HasDerivAt (fun t : ℝ => pathU (V : 𝕄) K (-t))
@@ -129,7 +127,7 @@ def kF' (g : UG d → ℝ) (n : ℕ) (U : UG d) (K : 𝕄) (θ : ℝ) (V : UG d)
 
 theorem kF_eq (g : UG d → ℝ) (n : ℕ) (U V : UG d) {K : 𝕄} (hK : K.IsHermitian) (θ : ℝ) :
     κn n (V * (pathUG U hK θ)⁻¹) * g V = kF g n U K θ V := by
-  unfold kF κn phi trP
+  unfold kF κn mollifierBase trP
   rw [mul_inv_pathUG]
 
 theorem hasDerivAt_kF (g : UG d → ℝ) (n : ℕ) (U V : UG d) (K : 𝕄) (θ : ℝ) :
@@ -191,7 +189,7 @@ theorem hasDerivAt_gSm_path {g : UG d → ℝ} (hg : Continuous g) (n : ℕ) (U 
 
 /-- the scalar weight `n φ(V U⁻¹)^{n−1} g V / (2 d Zn)` -/
 def cSm (g : UG d → ℝ) (n : ℕ) (U V : UG d) : ℝ :=
-  n * phi (V * U⁻¹) ^ (n - 1) / (2 * d * Zn d n) * g V
+  n * mollifierBase (V * U⁻¹) ^ (n - 1) / (2 * d * Zn d n) * g V
 
 /-- the matrix `−i Uᴴ V` -/
 def mF (U V : UG d) : 𝕄 := -Complex.I • (star (U : 𝕄) * (V : 𝕄))
@@ -207,8 +205,8 @@ def ΦSm (g : UG d → ℝ) (n : ℕ) (U : UG d) : 𝕄 :=
 theorem continuous_cSm {g : UG d → ℝ} (hg : Continuous g) (n : ℕ) :
     Continuous fun p : UG d × UG d => cSm g n p.1 p.2 := by
   unfold cSm
-  have : Continuous fun p : UG d × UG d => phi (p.2 * p.1⁻¹) :=
-    continuous_phi.comp (continuous_snd.mul continuous_fst.inv)
+  have : Continuous fun p : UG d × UG d => mollifierBase (p.2 * p.1⁻¹) :=
+    continuous_mollifierBase.comp (continuous_snd.mul continuous_fst.inv)
   exact ((continuous_const.mul (this.pow _)).div_const _).mul (hg.comp continuous_snd)
 
 theorem continuous_mF_entry (i j : Fin d) :
@@ -295,8 +293,8 @@ theorem re_trace_ΦSm_mul (g : UG d → ℝ) (n : ℕ) (U : UG d) {K : 𝕄} (hK
 theorem kF'_zero (g : UG d → ℝ) (n : ℕ) (U V : UG d) (K : 𝕄) :
     kF' g n U K 0 V = cSm g n U V * (mF U V * K).trace.re := by
   have h0 : pathU (V : 𝕄) K (-0) = V := by rw [neg_zero, pathU_zero]
-  have e1 : trP U V K 0 / d = 2 * phi (V * U⁻¹) - 1 := by
-    unfold trP phi
+  have e1 : trP U V K 0 / d = 2 * mollifierBase (V * U⁻¹) - 1 := by
+    unfold trP mollifierBase
     rw [h0, Submonoid.coe_mul, coe_inv_UG]
     ring
   have e2 : trP' U V K 0 = (mF U V * K).trace.re := by

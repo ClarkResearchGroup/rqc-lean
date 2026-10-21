@@ -37,7 +37,7 @@ The step matrix appearing here is `BB† − 1` (spectrum `Setting.stepC Bᴴ`),
 Not formalised (not used): the note's `|ξ_s| ≤ ε`.
 -/
 
-open Rqc.DiagMoments (cb h4)
+open Rqc.DiagMoments (fourthMomentConst h4)
 open MeasureTheory Matrix Rqc
 open scoped ComplexOrder
 
@@ -231,7 +231,7 @@ set_option maxHeartbeats 1000000 in
 theorem xi_four (hd : 4 ≤ d) (htr : (Setting.stepMat B).trace.re = d)
     {M : Matrix (Fin d) (Fin d) ℂ} (hM : M.IsHermitian) (hM0 : 0 < M.trace.re) :
     (M.trace.re / d) ^ 4 * ∫ u, xi B u M ^ 4 ∂haarU
-      ≤ cb d * h4 d (Setting.stepC B) * ((M * M).trace.re / d - (M.trace.re / d) ^ 2) ^ 2
+      ≤ fourthMomentConst d * h4 d (Setting.stepC B) * ((M * M).trace.re / d - (M.trace.re / d) ^ 2) ^ 2
           / (d : ℝ) ^ 2 := by
   obtain ⟨k, rfl⟩ : ∃ k, d = k + 1 := ⟨d - 1, by omega⟩
   have h1 : (B * Bᴴ).trace = (Bᴴ * B).trace := Matrix.trace_mul_comm B Bᴴ
@@ -391,13 +391,13 @@ theorem xi_four (hd : 4 ≤ d) (htr : (Setting.stepMat B).trace.re = d)
   simp only [Fin.mk_zero] at hbound0
   rw [Rqc.DiagMoments.m4diag_eq k hAHerm.eigenvalues hSumA0, hh4eq] at hbound0
   have hfinal1 : (∫ u, xi B u M ^ 4 ∂haarU) * M.trace.re ^ 4
-      ≤ cb ((k + 1 : ℕ) : ℝ) * h4 (k + 1) (Setting.stepC B)
+      ≤ fourthMomentConst ((k + 1 : ℕ) : ℝ) * h4 (k + 1) (Setting.stepC B)
           * (((k : ℝ) + 1) * ((M * M).trace.re / ((k : ℝ) + 1) - (M.trace.re / ((k : ℝ) + 1)) ^ 2)) ^ 2 := by
     calc (∫ u, xi B u M ^ 4 ∂haarU) * M.trace.re ^ 4
         = ∫ u : UG (k + 1), (∑ j, K j * (Rqc.Cubic.Ct hAHerm.eigenvalues u j j).re) ^ 4 ∂haarU := by
           rw [hint_eq, hinv]
-      _ ≤ cb ((k + 1 : ℕ) : ℝ) * h4 (k + 1) (Setting.stepC B) * (∑ i, K i ^ 2) ^ 2 := hbound0
-      _ = cb ((k + 1 : ℕ) : ℝ) * h4 (k + 1) (Setting.stepC B)
+      _ ≤ fourthMomentConst ((k + 1 : ℕ) : ℝ) * h4 (k + 1) (Setting.stepC B) * (∑ i, K i ^ 2) ^ 2 := hbound0
+      _ = fourthMomentConst ((k + 1 : ℕ) : ℝ) * h4 (k + 1) (Setting.stepC B)
             * (((k : ℝ) + 1) * ((M * M).trace.re / ((k : ℝ) + 1) - (M.trace.re / ((k : ℝ) + 1)) ^ 2)) ^ 2 := by
           rw [hSumK2]
   have hcast : (((k + 1 : ℕ) : ℝ)) = (k : ℝ) + 1 := by push_cast; ring
@@ -415,7 +415,7 @@ theorem Zstep (hd : 4 ≤ d) (hB : IsUnit B.det) (htr : (Setting.stepMat B).trac
     Walk.Z B t V ^ 2 * ∫ u, xi B u (Walk.X B t V) ^ 2 ∂haarU
       = Rqc.PowerSums.κ d (Setting.stepC B) / (d : ℝ) ^ 2 * mu2 B t V ∧
     Walk.Z B t V ^ 4 * ∫ u, xi B u (Walk.X B t V) ^ 4 ∂haarU
-      ≤ cb d * h4 d (Setting.stepC B) * mu2 B t V ^ 2 / (d : ℝ) ^ 2 := by
+      ≤ fourthMomentConst d * h4 d (Setting.stepC B) * mu2 B t V ^ 2 / (d : ℝ) ^ 2 := by
   have hd0 : (0:ℕ) < d := by omega
   have hPD := Walk.X_posDef B hB t V
   have hM0 : 0 < (Walk.X B t V).trace.re := by

@@ -82,11 +82,14 @@ All in the core: alternants and `master_pointwise` (`RqcLean/Spectral/Alternant.
 `schurPivot`, `topLeft`, `colAbove` (`RqcLean/Matrix/Pivot.lean`), the character formula `p₂² = Σ_μ χ_μ s_μ`
 (`RqcLean/Spectral/CharFormula.lean`), Haar measure and twirls (`RqcLean/Haar/*`). Here:
 - `HaarStep.lean` — the process `X_t = B† U_t† X_{t−1} U_t B` and its trace moments (namespace `HaarTwirl`: `step`, `Ex`, `zetaP`,
-  `var_Z`, …). `Ex` is `Rqc.Chain.kernelPow haarU (step B)`.
+  `var_Z`, …). `Ex` is `Rqc.Chain.markovOpPow haarU (step B)`.
 
 ## §2 The process as a random walk (`sec:walk`)
 - `Walk/Process.lean` — the walk `W_t = U_t B ⋯ U_1 B`, `X_t = W_t†W_t`, path measure `Walk.P t`.
 - `Walk/Chain.lean` — `Walk.X` is the `Rqc.Chain` of the step `B`, newest gate first (`X_cons`, `X_eq_chain`, `integral_X_eq_chain`).
+  The same file proves the general newest-first lemmas (`Chain.eq_chain_comp_rev`, `Chain.integral_eq_chain`, `Chain.ChainIntegrable.of_continuous_process`).
+- `Tools/IncrementTraces.lean` — the real traces `reTrCp`, `reTrCpCp`, `reTrCpSq` of `C′ = U C U†` and their Haar means (from the core degree-1/2 twirls).
+- `Tools/DiagMomentClosedForms.lean` — the closed forms (in `p₂, p₃`) of the core diagonal moments `Rqc.DiagMoments.E_uw`, `E_k3`, `E_g3`, `E_diag_colAbove` used by `Rate/OneStep2`.
 - `Walk/GramSchmidt.lean` — Theorem mult via the Gram–Schmidt (Iwasawa) walk (pivots, QR and the peeling step `gs_peel` are in
   `RqcLean/Matrix/Cholesky.lean`).
 - `Walk/Moments.lean` — exact moments `E Z`, `E Z²`, `E m̂₂`, `E m̂₂²` (`Em2sq_exact`), `E D̂` (`cor:moments`, `cor:ED`, `lem:det`),

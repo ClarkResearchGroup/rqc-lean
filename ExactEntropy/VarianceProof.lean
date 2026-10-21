@@ -4,7 +4,7 @@ import ExactEntropy.Variance.Tier1
 import ExactEntropy.Variance.Tier2
 import RqcLean.Matrix.Frobenius
 import RqcLean.Matrix.Klein
-import RqcLean.Haar.Poincare.Statement
+import RqcLean.Haar.Poincare.Defs
 
 /-!
 # Proof of the variance bounds (Tier 1 and Tier 2)

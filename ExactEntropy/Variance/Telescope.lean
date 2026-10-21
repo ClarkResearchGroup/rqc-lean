@@ -6,8 +6,8 @@ import RqcLean.Probability.Integrable
 
 The walk `X_t` is an `Rqc.Chain` (`Walk/Chain.lean`): `G = U(d)`, `μ = haarU`, `φ = step B`.  With
 `step B u Y = Bᴴ uᴴ Y u B` this file names its Markov operator in the notation of the variance tower:
-* `P1 B f Y = ∫ f (step B u Y) du` (`= Chain.kernel haarU (step B) f Y`, `P1_eq_kernel`);
-* `Pk B f k = P^k f` (`= Chain.kernelPow haarU (step B) k f`; `Pk_succ`: first step innermost,
+* `P1 B f Y = ∫ f (step B u Y) du` (`= Chain.markovOp haarU (step B) f Y`, `P1_eq_kernel`);
+* `Pk B f k = P^k f` (`= Chain.markovOpPow haarU (step B) k f`; `Pk_succ`: first step innermost,
   `Pk_succ'`: last step outermost);
 * `cvar B f Y`, the variance of one step from `Y` (`= Chain.cvar`, `cvar_eq`);
 * `pvar t h`, the variance of `h` under the path measure `Walk.P t`.
@@ -37,7 +37,7 @@ def P1 (f : Matrix (Fin d) (Fin d) ℂ → ℝ) (Y : Matrix (Fin d) (Fin d) ℂ)
 
 /-- `P^k f` -/
 def Pk (f : Matrix (Fin d) (Fin d) ℂ → ℝ) (k : ℕ) : Matrix (Fin d) (Fin d) ℂ → ℝ :=
-  Chain.kernelPow haarU (HaarTwirl.step B) k f
+  Chain.markovOpPow haarU (HaarTwirl.step B) k f
 
 /-- conditional variance of one step from `Y` -/
 def cvar (f : Matrix (Fin d) (Fin d) ℂ → ℝ) (Y : Matrix (Fin d) (Fin d) ℂ) : ℝ :=
@@ -49,7 +49,7 @@ def pvar (t : ℕ) (h : (Fin t → UG d) → ℝ) : ℝ :=
   ∫ V, h V ^ 2 ∂Walk.P t - (∫ V, h V ∂Walk.P t) ^ 2
 
 theorem P1_eq_kernel (f : Matrix (Fin d) (Fin d) ℂ → ℝ) :
-    P1 B f = Chain.kernel haarU (HaarTwirl.step B) f := rfl
+    P1 B f = Chain.markovOp haarU (HaarTwirl.step B) f := rfl
 
 theorem cvar_eq (f : Matrix (Fin d) (Fin d) ℂ → ℝ) :
     cvar B f = Chain.cvar haarU (HaarTwirl.step B) f := rfl
@@ -60,7 +60,7 @@ theorem Pk_zero (f : Matrix (Fin d) (Fin d) ℂ → ℝ) : Pk B f 0 = f := rfl
 theorem Pk_succ (f : Matrix (Fin d) (Fin d) ℂ → ℝ) (k : ℕ) : Pk B f (k + 1) = Pk B (P1 B f) k := rfl
 
 theorem Pk_succ' (f : Matrix (Fin d) (Fin d) ℂ → ℝ) (k : ℕ) : Pk B f (k + 1) = P1 B (Pk B f k) :=
-  Chain.kernelPow_succ' _ _ _ _
+  Chain.markovOpPow_succ' _ _ _ _
 
 /-- `pvar` is the variance `∫ (h − ∫h)²` -/
 theorem pvar_eq {t : ℕ} {h : (Fin t → UG d) → ℝ} (hh : Continuous h) :
@@ -99,7 +99,7 @@ theorem var_telescope {f : Matrix (Fin d) (Fin d) ℂ → ℝ}
   have e1 := Walk.integral_X_eq_chain B (fun y => f y ^ 2) t
   have e2 := Walk.integral_X_eq_chain B f t
   have e3 : ∀ j, ∫ V, cvar B (Pk B f (t - 1 - j)) (Walk.X B j V) ∂Walk.P j
-      = ∫ g, Chain.cvar haarU (HaarTwirl.step B) (Chain.kernelPow haarU (HaarTwirl.step B) (t - 1 - j) f)
+      = ∫ g, Chain.cvar haarU (HaarTwirl.step B) (Chain.markovOpPow haarU (HaarTwirl.step B) (t - 1 - j) f)
           (Chain.chain (HaarTwirl.step B) 1 j g) ∂(Measure.pi fun _ : Fin j => haarU) :=
     fun j => Walk.integral_X_eq_chain B (cvar B (Pk B f (t - 1 - j))) j
   simp_rw [e3]

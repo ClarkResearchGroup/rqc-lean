@@ -13,30 +13,23 @@ For `c : Fin d → ℝ` with `Σ c = 0` put `C̃ = U diag(c) U†` (`Rqc.Cubic.C
 `p_j = Σ c_i^j` (`Rqc.PowerSums.p`), `κ = d p₂/(d²−1)`. The degree-three table of `RqcLean.Haar.Twirl3` (the complex
 patterns `Rqc.Cubic.m3`) is turned here into the real-valued moments of the diagonal entries `C̃_aa`, the off-diagonal
 entries `C̃_ab` and the cubic cycle `C̃_ab C̃_bc C̃_ca`, in closed form in `p₂, p₃`, and the degree-four diagonal
-moment `E C̃₁₁⁴ = (3p₂² + 6p₄)/(d(d+1)(d+2)(d+3))` and the fourth-moment bound `E (Σ K_i C̃_ii)⁴ ≤ c_b h₄ (Σ K²)²`
-are proved. All declarations are in the namespace `Rqc.DiagMoments`.
+moment `E C̃₁₁⁴ = (3p₂² + 6p₄)/(d(d+1)(d+2)(d+3))` and the fourth-moment bound
+`E (Σ K_i C̃_ii)⁴ ≤ fourthMomentConst · h₄ · (Σ K²)²` are proved. All declarations are in the namespace
+`Rqc.DiagMoments`.
 
-* constants: `cb`, `h4` (degree four), `yP` (`E C̃₁₁² = p₂/(d(d+1))`), and the degree-three constants
+* constants: `fourthMomentConst`, `h4` (degree four), `yP` (`E C̃₁₁² = p₂/(d(d+1))`), and the degree-three constants
   `h3 k3 g3 l3 f3 k111` and `omg` (`E|C̃_ab|² = κ/d`) as functions of `d` and `p₃`;
-* section `closedForm`: `E_diag_mul_diag` (`E C̃_aa C̃_bb = −κ/d²`), `E_g3_closed`, `E_k3_closed`, `E_l3_closed`
-  (the cubic patterns with the right-hand side written out in `p₃`), `E_u_colAbove`, `abs_g3_h3_le`;
-* section `constForm`: the same table with the right-hand sides written with the constants (`E_h3`, `E_k3`, `E_g3`,
-  `E_l3`, `E_uw`, `E_offdiag`, `E_f3`) and the two genuinely new degree-three moments `E_k111`
-  (`E C̃_aa C̃_bb C̃_ee = k₁₁₁`) and `E_det3` (`E det C̃_[3] = 2p₃/(d(d−1)(d−2))`, with `det3` the expanded determinant);
+* section `table` (degrees 2 and 3, each moment stated once, with the value written with the constants): `E_uw`
+  (`E C̃_aa C̃_bb = −κ/d²`), `E_offdiag`, `E_h3`, `E_k3` (`E C̃_aa² C̃_bb`), `E_g3` (and `E_g3_swap`), `E_l3`, `E_f3`, the two moments
+  `E_k111` (`E C̃_aa C̃_bb C̃_ee = k₁₁₁`) and `E_det3` (`E det C̃_[3] = 2p₃/(d(d−1)(d−2))`, with `det3` the expanded
+  determinant), `E_diag_colAbove` (`E[C̃_jj |b|²] = g₃ + (k−1) l₃` for the column `b` above the diagonal) and
+  `abs_deg3_le` (sizes of the constants);
 * section `degree4`: `dm4`, its exchangeability and the five pattern values, the three trace relations
   `dm4_rel1..3`, `k22_le_h4`, `diag4_expand`, `diag4_scalar`, `diag4`;
 * section `sphere4`: `Ct_zero_zero`, `sphere_moment4`, `m4diag_eq` (`E C̃₁₁⁴ = h₄`), `h4_bounds`. The Dirichlet moments
   they rest on (`Rqc.HC.dirichlet_moment`) are in `RqcLean.Haar.RowDirichlet`.
 
-**Name trap.** `E_k3_closed` is `E[C̃_aa C̃_bb²]` while `E_k3` is `E[C̃_aa² C̃_bb] = k3 d c`: the roles of the two indices
-are exchanged (the two theorems were proved in two different developments and are kept apart under different names).
-`E_g3` is `E_g3_closed` with `g3 d c` unfolded (it is proved by it); `E_l3` and `E_k3` need a `field_simp`.
-
-Not yet in this table (they are still part of the rate development and join it when its project files are cleaned up):
-the generalisation `bulk_E_diag_colAbove` of `E_u_colAbove` to an arbitrary diagonal index `j < k`, and the variant of
-`E_g3_closed` with the two indices exchanged.
-
-The two `maxHeartbeats` overrides (`diag4_expand`, `diag4_scalar`) are the ones of the original proofs.
+The two `maxHeartbeats` overrides (`diag4_expand`, `diag4_scalar`) are for long but elementary real-algebra proofs.
 -/
 
 noncomputable section
@@ -45,17 +38,17 @@ namespace Rqc.DiagMoments
 
 /-! ## Constants
 
-`cb d = 3(d²−3d+3)/((d−2)(d−3))` is the constant of the fourth-moment bound, `h4 d c = (3p₂² + 6p₄)/(d(d+1)(d+2)(d+3))`
+`fourthMomentConst d = 3(d²−3d+3)/((d−2)(d−3))` is the constant of the fourth-moment bound, `h4 d c = (3p₂² + 6p₄)/(d(d+1)(d+2)(d+3))`
 the value of `E C̃₁₁⁴`, `yP d c = p₂/(d(d+1))` the value of `E C̃₁₁²`. The degree-three constants `h3 … k111` are the
 values of the cubic patterns `E C̃_aa³`, `E C̃_aa² C̃_bb`, `E C̃_aa |C̃_ab|²`, `E C̃_cc |C̃_ab|²`,
 `E C̃_ab C̃_bc C̃_ca`, `E C̃_aa C̃_bb C̃_cc`; `omg d c = κ/d = E|C̃_ab|²`. -/
 
 section constants
 
-/-- Lemma diag4: `c_b = 3(d² − 3d + 3)/((d−2)(d−3))` -/
-def cb (d : ℝ) : ℝ := 3 * (d ^ 2 - 3 * d + 3) / ((d - 2) * (d - 3))
+/-- the constant `3(d² − 3d + 3)/((d−2)(d−3))` of the fourth-moment bound `diag4` -/
+def fourthMomentConst (d : ℝ) : ℝ := 3 * (d ^ 2 - 3 * d + 3) / ((d - 2) * (d - 3))
 
-/-- Lemma diag4: `h₄ = (3p₂² + 6p₄)/(d(d+1)(d+2)(d+3))` (the value of `E C̃₁₁⁴` for `tr C = 0`) -/
+/-- `h₄ = (3p₂² + 6p₄)/(d(d+1)(d+2)(d+3))` (the value of `E C̃₁₁⁴` for `tr C = 0`) -/
 def h4 (d : ℕ) (c : Fin d → ℝ) : ℝ :=
   (3 * Rqc.PowerSums.p c 2 ^ 2 + 6 * Rqc.PowerSums.p c 4) / ((d : ℝ) * (d + 1) * (d + 2) * (d + 3))
 
@@ -81,27 +74,30 @@ def omg (d : ℕ) (c : Fin d → ℝ) : ℝ := Rqc.PowerSums.κ d c / d
 
 end constants
 
-/-! ## Degrees 2 and 3, closed form in `p₂, p₃`
+/-! ## Degrees 2 and 3
 
-`C̃ = U diag(c) U†` (`Rqc.Cubic.Ct c U`), `Σ c = 0`, `u = C̃₁₁`, `w = C̃₂₂`, `c₁₂ = C̃₁₂`. `Rqc.Cubic` already exports
-`E_diag` (`E u = 0`), `E_diag_sq` (`E u² = y`), `E_offdiag_sq` (`E|c₁₂|² = κ/d`), `E_diag_cube` (`h₃`),
-`E_colAbove_normSq`, `E_bCb` (`E₃(m)`). The three cubic pattern values `g₃`, `k₃`, `l₃` are only intermediate there
-(`Rqc.Cubic.G_val` is public; `K` and `L` are determined by `Rqc.Cubic.rel_v`, `Rqc.Cubic.rel_vii`); they are exposed
-here in real form, together with `E[u w]`:
+`C̃ = U diag(c) U†` (`Rqc.Cubic.Ct c U`), `Σ c = 0`, `a, b, e` distinct. The patterns of `Rqc.Cubic.m3` (the
+complex cubic moments, `RqcLean.Haar.Twirl3`) are turned into real moments of the diagonal entries `C̃_aa`, the
+off-diagonal entries `C̃_ab` and the cubic cycle `C̃_ab C̃_be C̃_ea`, written with the constants of the previous
+section:
 
-* `E_diag_mul_diag`: `E[C̃_aa C̃_bb] = −p₂/(d(d²−1)) = −κ/d²` (`a ≠ b`; from the polarised degree-two twirl `twirl2_eq`,
-  directly at the point `(a,b),(a,b)`);
-* `E_g3_closed`: `g₃ = E[C̃_aa |C̃_ab|²] = p₃/((d²−1)(d+2))` (`Rqc.Cubic.G_val`);
-* `E_k3_closed`: `E[C̃_aa C̃_bb²] = −h₃/(d−1)` (`Rqc.Cubic.rel_v` + `Rqc.Cubic.H_val`, symmetry), the cubic pattern `k₃` with the
-  roles of `a` and `b` exchanged;
-* `E_l3_closed`: `l₃ = E[C̃_ee |C̃_ab|²] = −2g₃/(d−2)` (`a, b, e` distinct; `Rqc.Cubic.rel_vii`);
-* `E_u_colAbove`: `E[u |b_m|²] = g₃ + (m−2) l₃` (Lean column index `k = m − 1`);
-* `abs_g3_h3_le`: `|g₃| ≤ qκ/(d(d+2))`, `|h₃| ≤ 2qκ/(d(d+2))`.
+* `E_uw`: `E[C̃_aa C̃_bb] = −κ/d²` (from the polarised degree-two twirl `twirl2_eq`, directly at the point
+  `(a,b),(a,b)`); `E_offdiag`: `E|C̃_ab|² = ω = κ/d` (`Rqc.Cubic.E_offdiag_sq`);
+* `E_h3`: `E C̃_aa³ = h₃` (`Rqc.Cubic.E_diag_cube`); `E_k3`: `E C̃_aa² C̃_bb = k₃ = −h₃/(d−1)`
+  (`Rqc.Cubic.rel_v` + `Rqc.Cubic.H_val`, via `m3_K_val`); `E_g3`: `E C̃_aa |C̃_ab|² = g₃` (`Rqc.Cubic.G_val`);
+  `E_l3`: `E C̃_ee |C̃_ab|² = l₃ = −2g₃/(d−2)` (`Rqc.Cubic.rel_vii`); `E_f3`: `E Re(C̃_ab C̃_be C̃_ea) = f₃`
+  (`Rqc.Cubic.F_val`);
+* two moments that are not in `Rqc.Cubic`: `E_k111` (`E C̃_aa C̃_bb C̃_ee = k₁₁₁ = 2h₃/((d−1)(d−2))`: insert
+  `Σ_z C̃_zz = 0` into `E[C̃_aa C̃_bb ·]`) and `E_det3` (`E det C̃_[3] = k₁₁₁ + 2f₃ − 3l₃ = 2p₃/(d(d−1)(d−2))`, with
+  `det3` the expanded determinant of the leading `3 × 3` block of a Hermitian matrix);
+* `E_diag_colAbove`: `E[C̃_jj |b|²] = g₃ + (k−1) l₃` for the column `b = (C̃_ik)_{i<k}` above the diagonal and any
+  `j < k`;
+* `abs_deg3_le`: the sizes of `g₃, h₃, k₃, l₃, k₁₁₁` in terms of `κ` and `q = |p₃|/p₂`.
 
 The helper lemmas `Ct_diag_im_eq_zero`, `Ct_diag_mul_re`, `Ct_diag_sq_re`, `norm_sq_Ct_eq_re_mul` (diagonal entries
 of `C̃` are real) are public here. -/
 
-section closedForm
+section table
 
 open MeasureTheory Matrix
 
@@ -127,10 +123,15 @@ theorem norm_sq_Ct_eq_re_mul (U : UG d) (i j : Fin d) :
   rw [← Rqc.Cubic.Ct_star c U i j, Complex.star_def, Complex.mul_conj, Complex.normSq_eq_norm_sq,
     Complex.ofReal_re]
 
-/-- `E[C̃_aa C̃_bb] = −p₂/(d(d²−1))` for `a ≠ b` (`= −κ/d²`) -/
-theorem E_diag_mul_diag (hc0 : ∑ i, c i = 0) (hd : 2 ≤ d) {a b : Fin d} (hab : a ≠ b) :
+/-- `‖C̃_ij‖ = ‖C̃_ji‖` (`C̃` is Hermitian) -/
+theorem norm_Ct_symm (U : UG d) (i j : Fin d) :
+    ‖Rqc.Cubic.Ct c U i j‖ = ‖Rqc.Cubic.Ct c U j i‖ := by
+  rw [← Rqc.Cubic.Ct_star c U i j, norm_star]
+
+/-- `E[C̃_aa C̃_bb] = −κ/d²` for `a ≠ b` (`= −p₂/(d(d²−1))`) -/
+theorem E_uw (hc0 : ∑ i, c i = 0) (hd : 2 ≤ d) {a b : Fin d} (hab : a ≠ b) :
     ∫ U, (Rqc.Cubic.Ct c U a a).re * (Rqc.Cubic.Ct c U b b).re ∂haarU
-      = -(Rqc.PowerSums.p c 2 / ((d : ℝ) * ((d : ℝ) ^ 2 - 1))) := by
+      = -(Rqc.PowerSums.κ d c / (d : ℝ) ^ 2) := by
   have h : ∫ U, Rqc.Cubic.Ct c U a a * Rqc.Cubic.Ct c U b b ∂haarU
       = Rqc.twirl2 (Rqc.Cubic.Dm c) (a, b) (a, b) :=
     (Rqc.Cubic.twirl2_apply (Rqc.Cubic.Dm c) (a, b) (a, b)).symm
@@ -146,16 +147,61 @@ theorem E_diag_mul_diag (hc0 : ∑ i, c i = 0) (hd : 2 ≤ d) {a b : Fin d} (hab
   have hne := Rqc.Cubic.d2_ne hd
   have hd0 : (d : ℂ) ≠ 0 := left_ne_zero_of_mul hne
   have : ((d : ℂ) * ((0 : ℝ) : ℂ) ^ 2 - ((Rqc.PowerSums.p c 2 : ℝ) : ℂ)) / ((d : ℂ) * ((d : ℂ) ^ 2 - 1))
-      = (((-(Rqc.PowerSums.p c 2 / ((d : ℝ) * ((d : ℝ) ^ 2 - 1)))) : ℝ) : ℂ) := by
+      = (((-(Rqc.PowerSums.κ d c / (d : ℝ) ^ 2)) : ℝ) : ℂ) := by
+    unfold Rqc.PowerSums.κ
     push_cast
     field_simp
     ring
   rw [this, Complex.ofReal_re]
 
-/-- `g₃ = E[C̃_aa |C̃_ab|²] = p₃/((d²−1)(d+2))` for `a ≠ b` -/
-theorem E_g3_closed (hc0 : ∑ i, c i = 0) (hd : 3 ≤ d) {a b : Fin d} (hab : a ≠ b) :
-    ∫ U, (Rqc.Cubic.Ct c U a a).re * ‖Rqc.Cubic.Ct c U a b‖ ^ 2 ∂haarU
-      = Rqc.PowerSums.p c 3 / (((d : ℝ) ^ 2 - 1) * ((d : ℝ) + 2)) := by
+theorem E_offdiag (hc0 : ∑ i, c i = 0) (hd : 2 ≤ d) {a b : Fin d} (hab : a ≠ b) :
+    ∫ U, ‖Rqc.Cubic.Ct c U a b‖ ^ 2 ∂haarU = omg d c := by
+  rw [Rqc.Cubic.E_offdiag_sq hc0 hd hab]
+  have hd0 : (d : ℝ) ≠ 0 := by
+    have : (0 : ℝ) < (d : ℝ) := by exact_mod_cast (by omega : 0 < d)
+    exact ne_of_gt this
+  unfold omg Rqc.PowerSums.κ
+  field_simp
+
+theorem E_h3 (hc0 : ∑ i, c i = 0) (hd : 3 ≤ d) (a : Fin d) :
+    ∫ U, (Rqc.Cubic.Ct c U a a).re ^ 3 ∂haarU = h3 d c :=
+  Rqc.Cubic.E_diag_cube hc0 hd a
+
+/-- the "K"-pattern value `E C̃_xx² C̃_yy` (`x ≠ y`), as a complex number: `= -2p₃/(d(d+1)(d+2)(d-1))` -/
+theorem m3_K_val (hc0 : ∑ i, c i = 0) (hd : 3 ≤ d) {x y : Fin d} (hxy : x ≠ y) :
+    Rqc.Cubic.m3 c x x x x y y
+      = -(2 * ((Rqc.PowerSums.p c 3 : ℝ) : ℂ)) / ((d : ℂ) * ((d : ℂ) + 1) * ((d : ℂ) + 2) * ((d : ℂ) - 1)) := by
+  obtain ⟨h0, h1, h1', h2', h2⟩ := Rqc.Cubic.d_ne hd
+  have hv := Rqc.Cubic.rel_v hc0 hxy
+  have hH := Rqc.Cubic.H_val hc0 hd x
+  have hHden : (d : ℂ) * ((d : ℂ) + 1) * ((d : ℂ) + 2) ≠ 0 := mul_ne_zero (mul_ne_zero h0 h1') h2'
+  rw [eq_div_iff hHden] at hH
+  rw [eq_div_iff (mul_ne_zero hHden h1)]
+  linear_combination ((d : ℂ) * ((d : ℂ) + 1) * ((d : ℂ) + 2)) * hv - hH
+
+theorem E_k3 (hc0 : ∑ i, c i = 0) (hd : 3 ≤ d) {a b : Fin d} (hab : a ≠ b) :
+    ∫ U, (Rqc.Cubic.Ct c U a a).re ^ 2 * (Rqc.Cubic.Ct c U b b).re ∂haarU = k3 d c := by
+  have hpt : ∀ U : UG d, (Rqc.Cubic.Ct c U a a).re ^ 2 * (Rqc.Cubic.Ct c U b b).re
+      = (Rqc.Cubic.Ct c U a a * Rqc.Cubic.Ct c U a a * Rqc.Cubic.Ct c U b b).re := by
+    intro U
+    have e : Rqc.Cubic.Ct c U a a * Rqc.Cubic.Ct c U a a * Rqc.Cubic.Ct c U b b
+        = Rqc.Cubic.Ct c U b b * (Rqc.Cubic.Ct c U a a * Rqc.Cubic.Ct c U a a) := by ring
+    rw [e, Ct_diag_mul_re U b, Ct_diag_sq_re U a]; ring
+  simp only [hpt]
+  rw [integral_re_haarU (by fun_prop)]
+  have hm3 : (∫ U, Rqc.Cubic.Ct c U a a * Rqc.Cubic.Ct c U a a * Rqc.Cubic.Ct c U b b ∂haarU)
+      = Rqc.Cubic.m3 c a a a a b b := rfl
+  rw [hm3, m3_K_val hc0 hd hab]
+  have : -(2 * ((Rqc.PowerSums.p c 3 : ℝ) : ℂ)) / ((d : ℂ) * ((d : ℂ) + 1) * ((d : ℂ) + 2) * ((d : ℂ) - 1))
+      = ((k3 d c : ℝ) : ℂ) := by
+    obtain ⟨h0, h1, h1', h2', h2⟩ := Rqc.Cubic.d_ne hd
+    unfold k3 h3
+    push_cast
+    field_simp
+  rw [this, Complex.ofReal_re]
+
+theorem E_g3 (hc0 : ∑ i, c i = 0) (hd : 3 ≤ d) {a b : Fin d} (hab : a ≠ b) :
+    ∫ U, (Rqc.Cubic.Ct c U a a).re * ‖Rqc.Cubic.Ct c U a b‖ ^ 2 ∂haarU = g3 d c := by
   have hpt : ∀ U : UG d, (Rqc.Cubic.Ct c U a a).re * ‖Rqc.Cubic.Ct c U a b‖ ^ 2
       = (Rqc.Cubic.Ct c U a a * (Rqc.Cubic.Ct c U a b * Rqc.Cubic.Ct c U b a)).re := by
     intro U
@@ -167,48 +213,20 @@ theorem E_g3_closed (hc0 : ∑ i, c i = 0) (hd : 3 ≤ d) {a b : Fin d} (hab : a
     unfold Rqc.Cubic.m3; congr 1; ext U; ring
   rw [hm3, Rqc.Cubic.G_val hc0 hd hab]
   have : ((Rqc.PowerSums.p c 3 : ℝ) : ℂ) / (((d : ℂ) - 1) * (d + 1) * (d + 2))
-      = (((Rqc.PowerSums.p c 3 / (((d : ℝ) ^ 2 - 1) * ((d : ℝ) + 2))) : ℝ) : ℂ) := by
+      = ((g3 d c : ℝ) : ℂ) := by
+    unfold g3
     push_cast; ring_nf
   rw [this, Complex.ofReal_re]
 
-/-- `k₃ = E[C̃_aa C̃_bb²] = −h₃/(d−1) = −2p₃/(d(d+1)(d+2)(d−1))` for `a ≠ b` -/
-theorem E_k3_closed (hc0 : ∑ i, c i = 0) (hd : 3 ≤ d) {a b : Fin d} (hab : a ≠ b) :
-    ∫ U, (Rqc.Cubic.Ct c U a a).re * (Rqc.Cubic.Ct c U b b).re ^ 2 ∂haarU
-      = -(2 * Rqc.PowerSums.p c 3 / ((d : ℝ) * ((d : ℝ) + 1) * ((d : ℝ) + 2) * ((d : ℝ) - 1))) := by
-  have hpt : ∀ U : UG d, (Rqc.Cubic.Ct c U a a).re * (Rqc.Cubic.Ct c U b b).re ^ 2
-      = (Rqc.Cubic.Ct c U a a * (Rqc.Cubic.Ct c U b b * Rqc.Cubic.Ct c U b b)).re := by
-    intro U
-    rw [Ct_diag_mul_re U a, Ct_diag_sq_re U b]
-  simp only [hpt]
-  rw [integral_re_haarU (by fun_prop)]
-  have hm3 : (∫ U, Rqc.Cubic.Ct c U a a * (Rqc.Cubic.Ct c U b b * Rqc.Cubic.Ct c U b b) ∂haarU)
-      = Rqc.Cubic.m3 c a a b b b b := by
-    unfold Rqc.Cubic.m3; congr 1; ext U; ring
-  rw [hm3]
-  have hK : Rqc.Cubic.m3 c a a b b b b = Rqc.Cubic.m3 c a a a a b b := by
-    rw [Rqc.Cubic.m3_swap12, Rqc.Cubic.m3_swap23]
-    exact Rqc.Cubic.K_eq (Ne.symm hab) hab
-  rw [hK]
-  obtain ⟨h0, h1, h1', h2', h2⟩ := Rqc.Cubic.d_ne hd
-  have hv := Rqc.Cubic.rel_v hc0 hab
-  have hH := Rqc.Cubic.H_val hc0 hd a
-  have hHden : (d : ℂ) * ((d : ℂ) + 1) * ((d : ℂ) + 2) ≠ 0 := mul_ne_zero (mul_ne_zero h0 h1') h2'
-  rw [eq_div_iff hHden] at hH
-  have hval : Rqc.Cubic.m3 c a a a a b b
-      = -(2 * ((Rqc.PowerSums.p c 3 : ℝ) : ℂ)) / ((d : ℂ) * ((d : ℂ) + 1) * ((d : ℂ) + 2) * ((d : ℂ) - 1)) := by
-    rw [eq_div_iff (mul_ne_zero hHden h1)]
-    linear_combination ((d : ℂ) * ((d : ℂ) + 1) * ((d : ℂ) + 2)) * hv - hH
-  rw [hval]
-  have : -(2 * ((Rqc.PowerSums.p c 3 : ℝ) : ℂ)) / ((d : ℂ) * ((d : ℂ) + 1) * ((d : ℂ) + 2) * ((d : ℂ) - 1))
-      = (((-(2 * Rqc.PowerSums.p c 3 / ((d : ℝ) * ((d : ℝ) + 1) * ((d : ℝ) + 2) * ((d : ℝ) - 1)))) : ℝ) : ℂ) := by
-    push_cast; ring
-  rw [this, Complex.ofReal_re]
+/-- `E_g3` with the off-diagonal entry written the other way round: `E C̃_bb |C̃_ab|² = g₃` -/
+theorem E_g3_swap (hc0 : ∑ i, c i = 0) (hd : 3 ≤ d) {a b : Fin d} (hab : a ≠ b) :
+    ∫ U, (Rqc.Cubic.Ct c U b b).re * ‖Rqc.Cubic.Ct c U a b‖ ^ 2 ∂haarU = g3 d c := by
+  rw [← E_g3 hc0 hd hab.symm]
+  exact integral_congr_ae (ae_of_all _ fun U => by simp only [norm_Ct_symm U a b])
 
-/-- `l₃ = E[C̃_ee |C̃_ab|²] = −2g₃/(d−2)` for `a, b, e` distinct -/
-theorem E_l3_closed (hc0 : ∑ i, c i = 0) (hd : 3 ≤ d) {a b e : Fin d} (hab : a ≠ b) (hae : a ≠ e)
+theorem E_l3 (hc0 : ∑ i, c i = 0) (hd : 3 ≤ d) {a b e : Fin d} (hab : a ≠ b) (hae : a ≠ e)
     (hbe : b ≠ e) :
-    ∫ U, (Rqc.Cubic.Ct c U e e).re * ‖Rqc.Cubic.Ct c U a b‖ ^ 2 ∂haarU
-      = -(2 * Rqc.PowerSums.p c 3 / (((d : ℝ) - 2) * ((d : ℝ) ^ 2 - 1) * ((d : ℝ) + 2))) := by
+    ∫ U, (Rqc.Cubic.Ct c U e e).re * ‖Rqc.Cubic.Ct c U a b‖ ^ 2 ∂haarU = l3 d c := by
   have hpt : ∀ U : UG d, (Rqc.Cubic.Ct c U e e).re * ‖Rqc.Cubic.Ct c U a b‖ ^ 2
       = (Rqc.Cubic.Ct c U e e * (Rqc.Cubic.Ct c U a b * Rqc.Cubic.Ct c U b a)).re := by
     intro U
@@ -233,100 +251,15 @@ theorem E_l3_closed (hc0 : ∑ i, c i = 0) (hd : 3 ≤ d) {a b e : Fin d} (hab :
   rw [hval]
   have : -(2 * ((Rqc.PowerSums.p c 3 : ℝ) : ℂ))
       / (((d : ℂ) - 2) * (((d : ℂ) - 1) * ((d : ℂ) + 1)) * ((d : ℂ) + 2))
-      = (((-(2 * Rqc.PowerSums.p c 3 / (((d : ℝ) - 2) * ((d : ℝ) ^ 2 - 1) * ((d : ℝ) + 2)))) : ℝ) : ℂ) := by
-    push_cast; ring
+      = ((l3 d c : ℝ) : ℂ) := by
+    have hsq : (d : ℂ) ^ 2 - 1 ≠ 0 := by
+      have : (d : ℂ) ^ 2 - 1 = ((d : ℂ) - 1) * ((d : ℂ) + 1) := by ring
+      rw [this]; exact mul_ne_zero h1 h1'
+    unfold l3 g3
+    push_cast
+    field_simp
+    ring
   rw [this, Complex.ofReal_re]
-
-/-- `E[u |b|²] = g₃ + (k−1) l₃` for the column `b = (C̃_ik)_{i<k}` above the diagonal, `1 ≤ k < d`
-(the note's `E[u|b_m|²] = g₃ + (m−2) l₃`, `m = k + 1`) -/
-theorem E_u_colAbove (hc0 : ∑ i, c i = 0) (hd : 3 ≤ d) (k : ℕ) (hk1 : 1 ≤ k) (hk : k < d) :
-    ∫ U, (Rqc.Cubic.Ct c U ⟨0, by omega⟩ ⟨0, by omega⟩).re
-        * ∑ i : Fin k, ‖Rqc.colAbove k hk (Rqc.Cubic.Ct c U) i‖ ^ 2 ∂haarU
-      = Rqc.PowerSums.p c 3 / (((d : ℝ) ^ 2 - 1) * ((d : ℝ) + 2))
-        - ((k : ℝ) - 1) * (2 * Rqc.PowerSums.p c 3 / (((d : ℝ) - 2) * ((d : ℝ) ^ 2 - 1) * ((d : ℝ) + 2))) := by
-  set z : Fin d := ⟨0, by omega⟩ with hz
-  set K : Fin d := ⟨k, hk⟩ with hK
-  have hzK : z ≠ K := by
-    intro h; have := congrArg Fin.val h; simp [hz, hK] at this; omega
-  simp only [Rqc.colAbove, Finset.mul_sum]
-  rw [integral_finsetSum _ (fun i _ => integrable_haarU_of_continuous _
-    (by fun_prop : Continuous fun U : UG d =>
-      (Rqc.Cubic.Ct c U z z).re * ‖Rqc.Cubic.Ct c U (Fin.castLE hk.le i) K‖ ^ 2))]
-  set i0 : Fin k := ⟨0, by omega⟩ with hi0
-  have hcast0 : Fin.castLE hk.le i0 = z := by
-    apply Fin.ext; simp [hi0, hz]
-  have hA : (∫ U, (Rqc.Cubic.Ct c U z z).re * ‖Rqc.Cubic.Ct c U (Fin.castLE hk.le i0) K‖ ^ 2 ∂haarU)
-      = Rqc.PowerSums.p c 3 / (((d : ℝ) ^ 2 - 1) * ((d : ℝ) + 2)) := by
-    rw [hcast0]; exact E_g3_closed hc0 hd hzK
-  have hZ : ∀ i : Fin k, i ≠ i0 →
-      (∫ U, (Rqc.Cubic.Ct c U z z).re * ‖Rqc.Cubic.Ct c U (Fin.castLE hk.le i) K‖ ^ 2 ∂haarU)
-        = -(2 * Rqc.PowerSums.p c 3 / (((d : ℝ) - 2) * ((d : ℝ) ^ 2 - 1) * ((d : ℝ) + 2))) := by
-    intro i hi
-    have hne0 : Fin.castLE hk.le i ≠ z := by
-      rw [← hcast0]
-      intro h
-      exact hi (Fin.castLE_injective hk.le h)
-    have hneK : Fin.castLE hk.le i ≠ K := by
-      intro h
-      have hlt := i.isLt
-      have : (Fin.castLE hk.le i).val = K.val := congrArg Fin.val h
-      simp [hK] at this
-      omega
-    exact E_l3_closed hc0 hd hneK hne0 hzK.symm
-  rw [← Finset.add_sum_erase _
-      (fun i => ∫ U, (Rqc.Cubic.Ct c U z z).re * ‖Rqc.Cubic.Ct c U (Fin.castLE hk.le i) K‖ ^ 2 ∂haarU)
-      (Finset.mem_univ i0),
-    hA, Finset.sum_congr rfl (fun i hi => hZ i (Finset.ne_of_mem_erase hi)),
-    Finset.sum_const, Finset.card_erase_of_mem (Finset.mem_univ i0), Finset.card_univ,
-    Fintype.card_fin, nsmul_eq_mul]
-  have hk1' : 1 ≤ (k : ℝ) := by exact_mod_cast hk1
-  have hcast : ((k - 1 : ℕ) : ℝ) = (k : ℝ) - 1 := by
-    rw [Nat.cast_sub hk1]; norm_num
-  rw [hcast]; ring
-
-/-- size of `g₃`, `h₃`: `|g₃| ≤ qκ/(d(d+2))`, `|h₃| ≤ 2qκ/(d(d+2))` (`q = |p₃|/p₂`, `κ = dp₂/(d²−1)`) -/
-theorem abs_g3_h3_le (hd : 2 ≤ d) (hp2 : 0 < Rqc.PowerSums.p c 2) :
-    |Rqc.PowerSums.p c 3 / (((d : ℝ) ^ 2 - 1) * ((d : ℝ) + 2))|
-        ≤ |Rqc.PowerSums.p c 3| / Rqc.PowerSums.p c 2 * Rqc.PowerSums.κ d c / ((d : ℝ) * ((d : ℝ) + 2)) ∧
-      |2 * Rqc.PowerSums.p c 3 / ((d : ℝ) * ((d : ℝ) + 1) * ((d : ℝ) + 2))|
-        ≤ 2 * (|Rqc.PowerSums.p c 3| / Rqc.PowerSums.p c 2) * Rqc.PowerSums.κ d c / ((d : ℝ) * ((d : ℝ) + 2)) := by
-  have hD2 : (2 : ℝ) ≤ (d : ℝ) := by exact_mod_cast hd
-  have hDpos : (0 : ℝ) < (d : ℝ) := by linarith
-  have hD1pos : (0 : ℝ) < (d : ℝ) - 1 := by linarith
-  have hD1'pos : (0 : ℝ) < (d : ℝ) + 1 := by linarith
-  have hD2pos : (0 : ℝ) < (d : ℝ) + 2 := by linarith
-  have hDsqpos : (0 : ℝ) < (d : ℝ) ^ 2 - 1 := by nlinarith
-  have hκ : Rqc.PowerSums.κ d c = (d : ℝ) * Rqc.PowerSums.p c 2 / ((d : ℝ) ^ 2 - 1) := rfl
-  have heq1 : |Rqc.PowerSums.p c 3| / Rqc.PowerSums.p c 2 * Rqc.PowerSums.κ d c / ((d : ℝ) * ((d : ℝ) + 2))
-      = |Rqc.PowerSums.p c 3| / (((d : ℝ) ^ 2 - 1) * ((d : ℝ) + 2)) := by
-    rw [hκ]; field_simp
-  have heq2 : 2 * (|Rqc.PowerSums.p c 3| / Rqc.PowerSums.p c 2) * Rqc.PowerSums.κ d c / ((d : ℝ) * ((d : ℝ) + 2))
-      = 2 * |Rqc.PowerSums.p c 3| / (((d : ℝ) - 1) * ((d : ℝ) + 1) * ((d : ℝ) + 2)) := by
-    rw [hκ]; field_simp; ring
-  refine ⟨?_, ?_⟩
-  · rw [abs_div, abs_of_pos (by nlinarith : (0 : ℝ) < ((d : ℝ) ^ 2 - 1) * ((d : ℝ) + 2)), heq1]
-  · rw [abs_div, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 2),
-      abs_of_pos (by nlinarith : (0 : ℝ) < (d : ℝ) * ((d : ℝ) + 1) * ((d : ℝ) + 2)), heq2]
-    rw [div_le_div_iff₀ (by nlinarith) (by nlinarith)]
-    nlinarith [abs_nonneg (Rqc.PowerSums.p c 3)]
-
-end closedForm
-
-/-! ## Degree three, in the notation of the constants (`h3 … k111`, `omg`)
-
-`C̃ = U diag(c) U†` (`Rqc.Cubic.Ct c U`), `tr C = 0`, `a, b, e` distinct:
-* wrappers of the closed-form values in the notation of the constants: `E_h3` (`E C̃_{aa}³ = h₃`, `Rqc.Cubic.E_diag_cube`),
-  `E_k3` (`E C̃_{aa}²C̃_{bb} = k₃`, from `E_k3_closed` with `a ↔ b`), `E_g3` (`E_g3_closed`), `E_l3` (`E_l3_closed`),
-  `E_uw` (`E C̃_{aa}C̃_{bb} = −κ/d²`, `E_diag_mul_diag`), `E_offdiag` (`E|C̃_{ab}|² = ω`, `Rqc.Cubic.E_offdiag_sq`);
-* new: `E_f3` (`E Re(C̃_{ab}C̃_{be}C̃_{ea}) = f₃`, `Rqc.Cubic.F_val`), `E_k111` (`E C̃_{aa}C̃_{bb}C̃_{ee} = k₁₁₁ = 2h₃/((d−1)(d−2))`:
-  insert `Σ_z C̃_{zz} = 0` into `E[C̃_{aa}C̃_{bb}·]`), and `E_det3` (`E det C̃_{[3]} = k₁₁₁ + 2f₃ − 3l₃ = 2p₃/(d(d−1)(d−2))`),
-  with `det3` the expanded determinant of the leading `3 × 3` block of a Hermitian matrix. -/
-
-section constForm
-
-open MeasureTheory Matrix
-
-variable {d : ℕ} {c : Fin d → ℝ}
 
 /-- the expanded `3 × 3` leading determinant of `C̃` (Hermitian: real diagonal, `C̃_{ji} = conj C̃_{ij}`):
 `C₀₀C₁₁C₂₂ + 2Re(C₀₁C₁₂C₂₀) − C₀₀|C₁₂|² − C₁₁|C₀₂|² − C₂₂|C₀₁|²` -/
@@ -334,59 +267,6 @@ def det3 {k : ℕ} (c : Fin (k + 3) → ℝ) (U : UG (k + 3)) : ℝ :=
   let C := Rqc.Cubic.Ct c U
   (C 0 0).re * (C 1 1).re * (C 2 2).re + 2 * (C 0 1 * C 1 2 * C 2 0).re
     - (C 0 0).re * ‖C 1 2‖ ^ 2 - (C 1 1).re * ‖C 0 2‖ ^ 2 - (C 2 2).re * ‖C 0 1‖ ^ 2
-
-theorem E_h3 (hc0 : ∑ i, c i = 0) (hd : 3 ≤ d) (a : Fin d) :
-    ∫ U, (Rqc.Cubic.Ct c U a a).re ^ 3 ∂haarU = h3 d c :=
-  Rqc.Cubic.E_diag_cube hc0 hd a
-
-theorem E_k3 (hc0 : ∑ i, c i = 0) (hd : 3 ≤ d) {a b : Fin d} (hab : a ≠ b) :
-    ∫ U, (Rqc.Cubic.Ct c U a a).re ^ 2 * (Rqc.Cubic.Ct c U b b).re ∂haarU = k3 d c := by
-  have h := Rqc.DiagMoments.E_k3_closed hc0 hd hab.symm
-  have hpt : ∀ U : UG d, (Rqc.Cubic.Ct c U a a).re ^ 2 * (Rqc.Cubic.Ct c U b b).re
-      = (Rqc.Cubic.Ct c U b b).re * (Rqc.Cubic.Ct c U a a).re ^ 2 := fun U => by ring
-  simp only [hpt]
-  rw [h]
-  have hD3 : (3 : ℝ) ≤ (d : ℝ) := by exact_mod_cast hd
-  have hd0 : (d : ℝ) ≠ 0 := by intro h; linarith
-  have hd1 : (d : ℝ) - 1 ≠ 0 := by intro h; linarith
-  have hd1' : (d : ℝ) + 1 ≠ 0 := by intro h; linarith
-  have hd2 : (d : ℝ) + 2 ≠ 0 := by intro h; linarith
-  unfold k3 h3
-  field_simp
-
-theorem E_g3 (hc0 : ∑ i, c i = 0) (hd : 3 ≤ d) {a b : Fin d} (hab : a ≠ b) :
-    ∫ U, (Rqc.Cubic.Ct c U a a).re * ‖Rqc.Cubic.Ct c U a b‖ ^ 2 ∂haarU = g3 d c :=
-  Rqc.DiagMoments.E_g3_closed hc0 hd hab
-
-theorem E_l3 (hc0 : ∑ i, c i = 0) (hd : 3 ≤ d) {a b e : Fin d} (hab : a ≠ b) (hae : a ≠ e)
-    (hbe : b ≠ e) :
-    ∫ U, (Rqc.Cubic.Ct c U e e).re * ‖Rqc.Cubic.Ct c U a b‖ ^ 2 ∂haarU = l3 d c := by
-  rw [Rqc.DiagMoments.E_l3_closed hc0 hd hab hae hbe]
-  have hD3 : (3 : ℝ) ≤ (d : ℝ) := by exact_mod_cast hd
-  have hd2 : (d : ℝ) - 2 ≠ 0 := by intro h; linarith
-  have hd2' : (d : ℝ) + 2 ≠ 0 := by intro h; linarith
-  have hdsq : (d : ℝ) ^ 2 - 1 ≠ 0 := by intro h; nlinarith
-  unfold l3 g3
-  field_simp
-
-theorem E_uw (hc0 : ∑ i, c i = 0) (hd : 2 ≤ d) {a b : Fin d} (hab : a ≠ b) :
-    ∫ U, (Rqc.Cubic.Ct c U a a).re * (Rqc.Cubic.Ct c U b b).re ∂haarU
-      = -(Rqc.PowerSums.κ d c / (d : ℝ) ^ 2) := by
-  rw [Rqc.DiagMoments.E_diag_mul_diag hc0 hd hab]
-  unfold Rqc.PowerSums.κ
-  have hd0 : (d : ℝ) ≠ 0 := by
-    have : (0 : ℝ) < (d : ℝ) := by exact_mod_cast (by omega : 0 < d)
-    exact ne_of_gt this
-  field_simp
-
-theorem E_offdiag (hc0 : ∑ i, c i = 0) (hd : 2 ≤ d) {a b : Fin d} (hab : a ≠ b) :
-    ∫ U, ‖Rqc.Cubic.Ct c U a b‖ ^ 2 ∂haarU = omg d c := by
-  rw [Rqc.Cubic.E_offdiag_sq hc0 hd hab]
-  have hd0 : (d : ℝ) ≠ 0 := by
-    have : (0 : ℝ) < (d : ℝ) := by exact_mod_cast (by omega : 0 < d)
-    exact ne_of_gt this
-  unfold omg Rqc.PowerSums.κ
-  field_simp
 
 theorem E_f3 (hc0 : ∑ i, c i = 0) (hd : 3 ≤ d) {a b e : Fin d} (hab : a ≠ b) (hae : a ≠ e)
     (hbe : b ≠ e) :
@@ -402,19 +282,7 @@ theorem E_f3 (hc0 : ∑ i, c i = 0) (hd : 3 ≤ d) {a b e : Fin d} (hab : a ≠ 
     ring
   rw [this, Complex.ofReal_re]
 
-/-- the "K"-pattern value `E C̃_xx² C̃_yy` (`x ≠ y`), as a complex number: `= -2p₃/(d(d+1)(d+2)(d-1))` -/
-theorem m3_K_val (hc0 : ∑ i, c i = 0) (hd : 3 ≤ d) {x y : Fin d} (hxy : x ≠ y) :
-    Rqc.Cubic.m3 c x x x x y y
-      = -(2 * ((Rqc.PowerSums.p c 3 : ℝ) : ℂ)) / ((d : ℂ) * ((d : ℂ) + 1) * ((d : ℂ) + 2) * ((d : ℂ) - 1)) := by
-  obtain ⟨h0, h1, h1', h2', h2⟩ := Rqc.Cubic.d_ne hd
-  have hv := Rqc.Cubic.rel_v hc0 hxy
-  have hH := Rqc.Cubic.H_val hc0 hd x
-  have hHden : (d : ℂ) * ((d : ℂ) + 1) * ((d : ℂ) + 2) ≠ 0 := mul_ne_zero (mul_ne_zero h0 h1') h2'
-  rw [eq_div_iff hHden] at hH
-  rw [eq_div_iff (mul_ne_zero hHden h1)]
-  linear_combination ((d : ℂ) * ((d : ℂ) + 1) * ((d : ℂ) + 2)) * hv - hH
-
-/-- the new moment (l. 463): `k₁₁₁ = −2k₃/(d−2) = 2h₃/((d−1)(d−2))` -/
+/-- `k₁₁₁ = −2k₃/(d−2) = 2h₃/((d−1)(d−2))` -/
 theorem E_k111 (hc0 : ∑ i, c i = 0) (hd : 3 ≤ d) {a b e : Fin d} (hab : a ≠ b) (hae : a ≠ e)
     (hbe : b ≠ e) :
     ∫ U, (Rqc.Cubic.Ct c U a a).re * (Rqc.Cubic.Ct c U b b).re * (Rqc.Cubic.Ct c U e e).re ∂haarU
@@ -476,7 +344,7 @@ theorem E_k111 (hc0 : ∑ i, c i = 0) (hd : 3 ≤ d) {a b e : Fin d} (hab : a �
     linear_combination hs3
   rw [hval, Complex.ofReal_re]
 
-/-- `E det C̃_{[3]} = k₁₁₁ + 2f₃ − 3l₃ = 2p₃/(d(d−1)(d−2))` (l. 477) -/
+/-- `E det C̃_{[3]} = k₁₁₁ + 2f₃ − 3l₃ = 2p₃/(d(d−1)(d−2))` -/
 theorem E_det3 {k : ℕ} {c : Fin (k + 3) → ℝ} (hc0 : ∑ i, c i = 0) :
     ∫ U, det3 c U ∂haarU
       = 2 * Rqc.PowerSums.p c 3 / (((k + 3 : ℕ) : ℝ) * (((k + 3 : ℕ) : ℝ) - 1) * (((k + 3 : ℕ) : ℝ) - 2)) := by
@@ -535,12 +403,118 @@ theorem E_det3 {k : ℕ} {c : Fin (k + 3) → ℝ} (hc0 : ∑ i, c i = 0) :
   field_simp
   ring
 
-end constForm
+/-- `E[C̃_jj |b|²] = g₃ + (k−1) l₃` for the column `b = (C̃_ik)_{i<k}` above the diagonal (`Σ_{i<k} |C̃_ik|²`)
+and any diagonal index `j < k < d` -/
+theorem E_diag_colAbove {c : Fin d → ℝ} (hc0 : ∑ i, c i = 0) (hd : 3 ≤ d) (k : ℕ)
+    (hk : k < d) (j : ℕ) (hj : j < k) :
+    ∫ U, (Rqc.Cubic.Ct c U ⟨j, by omega⟩ ⟨j, by omega⟩).re
+        * ∑ i : Fin k, ‖Rqc.colAbove k hk (Rqc.Cubic.Ct c U) i‖ ^ 2 ∂haarU
+      = g3 d c + ((k : ℝ) - 1) * l3 d c := by
+  set z : Fin d := ⟨j, by omega⟩ with hz
+  set K : Fin d := ⟨k, hk⟩ with hK
+  have hzK : z ≠ K := by
+    intro h; have := congrArg Fin.val h; simp [hz, hK] at this; omega
+  simp only [Rqc.colAbove, Finset.mul_sum]
+  rw [integral_finsetSum _ (fun i _ => integrable_haarU_of_continuous _ (by fun_prop))]
+  set i0 : Fin k := ⟨j, hj⟩ with hi0
+  have hcast0 : Fin.castLE hk.le i0 = z := by
+    apply Fin.ext; simp [hi0, hz]
+  have hA : (∫ U, (Rqc.Cubic.Ct c U z z).re * ‖Rqc.Cubic.Ct c U (Fin.castLE hk.le i0) K‖ ^ 2 ∂haarU)
+      = g3 d c := by
+    rw [hcast0]; exact E_g3 hc0 hd hzK
+  have hZ : ∀ i : Fin k, i ≠ i0 →
+      (∫ U, (Rqc.Cubic.Ct c U z z).re * ‖Rqc.Cubic.Ct c U (Fin.castLE hk.le i) K‖ ^ 2 ∂haarU)
+        = l3 d c := by
+    intro i hi
+    have hne0 : Fin.castLE hk.le i ≠ z := by
+      rw [← hcast0]
+      intro h
+      exact hi (Fin.castLE_injective hk.le h)
+    have hneK : Fin.castLE hk.le i ≠ K := by
+      intro h
+      have hlt := i.isLt
+      have : (Fin.castLE hk.le i).val = K.val := congrArg Fin.val h
+      simp [hK] at this
+      omega
+    exact E_l3 hc0 hd hneK hne0 hzK.symm
+  rw [← Finset.add_sum_erase _
+      (fun i => ∫ U, (Rqc.Cubic.Ct c U z z).re * ‖Rqc.Cubic.Ct c U (Fin.castLE hk.le i) K‖ ^ 2 ∂haarU)
+      (Finset.mem_univ i0),
+    hA, Finset.sum_congr rfl (fun i hi => hZ i (Finset.ne_of_mem_erase hi)),
+    Finset.sum_const, Finset.card_erase_of_mem (Finset.mem_univ i0), Finset.card_univ,
+    Fintype.card_fin, nsmul_eq_mul]
+  have hcast : ((k - 1 : ℕ) : ℝ) = (k : ℝ) - 1 := by
+    rw [Nat.cast_sub (by omega : 1 ≤ k)]; norm_num
+  rw [hcast]
 
-/-! ## Degree four: the fourth moment of a Haar diagonal functional (Lemma `diag4`)
+/-- **Sizes of the degree-three moments.** With `κ = d p₂/(d²−1)` and `q = |p₃|/p₂` (`d ≥ 3`, `p₂ > 0`):
+`|g₃| ≤ qκ/(d(d+2))`, `|h₃| ≤ 2qκ(d−1)/(d²(d+2))`, `|k₃| ≤ 2qκ/(d²(d+2))`,
+`|l₃| ≤ 2qκ/(d(d+2)(d−2))`, `|k₁₁₁| ≤ 4qκ/(d²(d+2)(d−2))`. -/
+theorem abs_deg3_le (hd : 3 ≤ d) (hp2 : 0 < Rqc.PowerSums.p c 2) :
+    |g3 d c| ≤ (|Rqc.PowerSums.p c 3| / Rqc.PowerSums.p c 2) * Rqc.PowerSums.κ d c / ((d : ℝ) * ((d : ℝ) + 2))
+      ∧ |h3 d c| ≤ 2 * (|Rqc.PowerSums.p c 3| / Rqc.PowerSums.p c 2) * Rqc.PowerSums.κ d c * ((d : ℝ) - 1) / ((d : ℝ) ^ 2 * ((d : ℝ) + 2))
+      ∧ |k3 d c| ≤ 2 * (|Rqc.PowerSums.p c 3| / Rqc.PowerSums.p c 2) * Rqc.PowerSums.κ d c / ((d : ℝ) ^ 2 * ((d : ℝ) + 2))
+      ∧ |l3 d c| ≤ 2 * (|Rqc.PowerSums.p c 3| / Rqc.PowerSums.p c 2) * Rqc.PowerSums.κ d c / ((d : ℝ) * ((d : ℝ) + 2) * ((d : ℝ) - 2))
+      ∧ |k111 d c| ≤ 4 * (|Rqc.PowerSums.p c 3| / Rqc.PowerSums.p c 2) * Rqc.PowerSums.κ d c / ((d : ℝ) ^ 2 * ((d : ℝ) + 2) * ((d : ℝ) - 2)) := by
+  have hD3 : (3 : ℝ) ≤ (d : ℝ) := by exact_mod_cast hd
+  have hDpos : (0 : ℝ) < (d : ℝ) := by linarith
+  have hD1pos : (0 : ℝ) < (d : ℝ) - 1 := by linarith
+  have hD1'pos : (0 : ℝ) < (d : ℝ) + 1 := by linarith
+  have hD2pos : (0 : ℝ) < (d : ℝ) + 2 := by linarith
+  have hD2'pos : (0 : ℝ) < (d : ℝ) - 2 := by linarith
+  have hDsqpos : (0 : ℝ) < (d : ℝ) ^ 2 - 1 := by nlinarith
+  have hκ : Rqc.PowerSums.κ d c = (d : ℝ) * Rqc.PowerSums.p c 2 / ((d : ℝ) ^ 2 - 1) := rfl
+  have hp2ne : (Rqc.PowerSums.p c 2) ≠ 0 := ne_of_gt hp2
+  have hDne : (d : ℝ) ≠ 0 := ne_of_gt hDpos
+  have hD1ne : (d : ℝ) - 1 ≠ 0 := ne_of_gt hD1pos
+  have hD1'ne : (d : ℝ) + 1 ≠ 0 := ne_of_gt hD1'pos
+  have hD2ne : (d : ℝ) + 2 ≠ 0 := ne_of_gt hD2pos
+  have hD2'ne : (d : ℝ) - 2 ≠ 0 := ne_of_gt hD2'pos
+  have hDsqne : (d : ℝ) ^ 2 - 1 ≠ 0 := ne_of_gt hDsqpos
+  have heqG : (|Rqc.PowerSums.p c 3| / Rqc.PowerSums.p c 2) * Rqc.PowerSums.κ d c / ((d : ℝ) * ((d : ℝ) + 2))
+      = |Rqc.PowerSums.p c 3| / (((d : ℝ) ^ 2 - 1) * ((d : ℝ) + 2)) := by
+    rw [hκ]; field_simp
+  have heqH : 2 * (|Rqc.PowerSums.p c 3| / Rqc.PowerSums.p c 2) * Rqc.PowerSums.κ d c * ((d : ℝ) - 1) / ((d : ℝ) ^ 2 * ((d : ℝ) + 2))
+      = 2 * |Rqc.PowerSums.p c 3| / ((d : ℝ) * ((d : ℝ) + 1) * ((d : ℝ) + 2)) := by
+    rw [hκ]; field_simp; ring
+  have heqK : 2 * (|Rqc.PowerSums.p c 3| / Rqc.PowerSums.p c 2) * Rqc.PowerSums.κ d c / ((d : ℝ) ^ 2 * ((d : ℝ) + 2))
+      = 2 * |Rqc.PowerSums.p c 3| / ((d : ℝ) * ((d : ℝ) + 1) * ((d : ℝ) + 2) * ((d : ℝ) - 1)) := by
+    rw [hκ]; field_simp; ring
+  have heqL : 2 * (|Rqc.PowerSums.p c 3| / Rqc.PowerSums.p c 2) * Rqc.PowerSums.κ d c / ((d : ℝ) * ((d : ℝ) + 2) * ((d : ℝ) - 2))
+      = 2 * |Rqc.PowerSums.p c 3| / (((d : ℝ) ^ 2 - 1) * ((d : ℝ) + 2) * ((d : ℝ) - 2)) := by
+    rw [hκ]; field_simp
+  have heqK111 : 4 * (|Rqc.PowerSums.p c 3| / Rqc.PowerSums.p c 2) * Rqc.PowerSums.κ d c / ((d : ℝ) ^ 2 * ((d : ℝ) + 2) * ((d : ℝ) - 2))
+      = 4 * |Rqc.PowerSums.p c 3|
+        / ((d : ℝ) * ((d : ℝ) + 1) * ((d : ℝ) + 2) * ((d : ℝ) - 1) * ((d : ℝ) - 2)) := by
+    rw [hκ]; field_simp; ring
+  refine ⟨?_, ?_, ?_, ?_, ?_⟩
+  · unfold g3
+    rw [abs_div, abs_of_pos (by nlinarith : (0:ℝ) < ((d:ℝ)^2-1)*((d:ℝ)+2)), heqG]
+  · unfold h3
+    rw [abs_div, abs_mul, abs_of_pos (by norm_num : (0:ℝ) < 2),
+      abs_of_pos (by nlinarith : (0:ℝ) < (d:ℝ)*((d:ℝ)+1)*((d:ℝ)+2)), heqH]
+  · unfold k3 h3
+    rw [abs_neg, abs_div, abs_of_pos hD1pos, abs_div, abs_mul,
+      abs_of_pos (by norm_num : (0:ℝ) < 2),
+      abs_of_pos (by nlinarith : (0:ℝ) < (d:ℝ)*((d:ℝ)+1)*((d:ℝ)+2)), heqK, div_div]
+  · unfold l3 g3
+    rw [abs_neg, abs_div, abs_of_pos hD2'pos, abs_mul,
+      abs_of_pos (by norm_num : (0:ℝ) < 2), abs_div,
+      abs_of_pos (by nlinarith : (0:ℝ) < ((d:ℝ)^2-1)*((d:ℝ)+2)), heqL, ← mul_div_assoc, div_div]
+  · unfold k111 h3
+    rw [abs_div, abs_of_pos (by nlinarith : (0:ℝ) < ((d:ℝ)-1)*((d:ℝ)-2)),
+      abs_mul, abs_of_pos (by norm_num : (0:ℝ) < 2), abs_div, abs_mul,
+      abs_of_pos (by norm_num : (0:ℝ) < 2),
+      abs_of_pos (by nlinarith : (0:ℝ) < (d:ℝ)*((d:ℝ)+1)*((d:ℝ)+2)), heqK111,
+      ← mul_div_assoc, div_div]
+    exact le_of_eq (by ring)
+
+end table
+
+/-! ## Degree four: the fourth moment of a Haar diagonal functional (`diag4`)
 
 `C̃ = U diag(c) U†`, `Σ c = 0`, `K ∈ ℝ^d` with `Σ K = 0`, `P₂ = Σ K²`, `P₄ = Σ K⁴`, `ξ = Σ_i K_i C̃_ii`. Then
-`E ξ⁴ ≤ c_b h₄ P₂²` with `h₄ = E C̃₁₁⁴` and `c_b = cb d = 3(d²−3d+3)/((d−2)(d−3))` (`diag4`); `diag4` is stated with
+`E ξ⁴ ≤ c_b h₄ P₂²` with `h₄ = E C̃₁₁⁴` and `c_b = fourthMomentConst d = 3(d²−3d+3)/((d−2)(d−3))` (`diag4`); `diag4` is stated with
 `h₄ := E C̃₁₁⁴` (the integral), its value `h4 (k+1) c` is `m4diag_eq` (section `sphere4`) and its size `h4_bounds`.
 
 Structure (all by invariance, as in `Rqc.Cubic` for degree three):
@@ -585,18 +559,10 @@ theorem exists_perm_quad {a b e f a' b' e' f' : Fin d}
     (hab' : a' ≠ b') (hae' : a' ≠ e') (haf' : a' ≠ f') (hbe' : b' ≠ e') (hbf' : b' ≠ f')
     (hef' : e' ≠ f') :
     ∃ σ : Equiv.Perm (Fin d), σ a = a' ∧ σ b = b' ∧ σ e = e' ∧ σ f = f' := by
-  obtain ⟨σ0, h1, h2, h3⟩ := Rqc.Cubic.exists_perm_triple hab hae hbe hab' hae' hbe'
-  have hx1 : σ0 f ≠ a' := by rw [← h1]; exact fun h => haf (σ0.injective h).symm
-  have hx2 : σ0 f ≠ b' := by rw [← h2]; exact fun h => hbf (σ0.injective h).symm
-  have hx3 : σ0 f ≠ e' := by rw [← h3]; exact fun h => hef (σ0.injective h).symm
-  refine ⟨Equiv.swap (σ0 f) f' * σ0, ?_, ?_, ?_, ?_⟩
-  · simp only [Equiv.Perm.mul_apply, h1]
-    exact Equiv.swap_apply_of_ne_of_ne hx1.symm haf'
-  · simp only [Equiv.Perm.mul_apply, h2]
-    exact Equiv.swap_apply_of_ne_of_ne hx2.symm hbf'
-  · simp only [Equiv.Perm.mul_apply, h3]
-    exact Equiv.swap_apply_of_ne_of_ne hx3.symm hef'
-  · simp only [Equiv.Perm.mul_apply, Equiv.swap_apply_left]
+  obtain ⟨σ, hσ⟩ := Equiv.Perm.exists_extending_pair ![a, b, e, f] ![a', b', e', f']
+    (by intro x y hxy; fin_cases x <;> fin_cases y <;> simp_all [eq_comm])
+    (by intro x y hxy; fin_cases x <;> fin_cases y <;> simp_all [eq_comm])
+  exact ⟨σ, hσ 0, hσ 1, hσ 2, hσ 3⟩
 
 end quad
 
@@ -1135,14 +1101,14 @@ theorem diag4_expand (hd : 4 ≤ d) (K : Fin d → ℝ) (hK : ∑ i, K i = 0) {a
   exact hS
 
 set_option maxHeartbeats 1000000 in
-/-- the scalar core of Lemma diag4: eliminate `k₃₁, k₂₁₁, k₁₁₁₁` with the trace relations; the result
+/-- the scalar core of `diag4`: eliminate `k₃₁, k₂₁₁, k₁₁₁₁` with the trace relations; the result
 is affine in `k₂₂ ∈ [0, h₄]`; check both endpoints (`c_a ≤ c_b`, `c″ ≥ 0`, `c_k ≥ c_a`) -/
 theorem diag4_scalar (d : ℝ) (hd : 4 ≤ d) (h k31 k22 k211 k1111 P2 P4 : ℝ)
     (r1 : h + (d - 1) * k31 = 0) (r2 : k31 + k22 + (d - 2) * k211 = 0)
     (r3 : 3 * k211 + (d - 3) * k1111 = 0) (hk0 : 0 ≤ k22) (hkh : k22 ≤ h)
     (hP4 : 0 ≤ P4) (hP42 : P4 ≤ P2 ^ 2) :
     P4 * (h - 4 * k31 - 3 * k22 + 12 * k211 - 6 * k1111) + P2 ^ 2 * (3 * k22 - 6 * k211 + 3 * k1111)
-      ≤ cb d * h * P2 ^ 2 := by
+      ≤ fourthMomentConst d * h * P2 ^ 2 := by
   have hh : 0 ≤ h := le_trans hk0 hkh
   have hd1 : (0:ℝ) < d - 1 := by linarith
   have hd2 : (0:ℝ) < d - 2 := by linarith
@@ -1159,17 +1125,17 @@ theorem diag4_scalar (d : ℝ) (hd : 4 ≤ d) (h k31 k22 k211 k1111 P2 P4 : ℝ)
   have e2 : (d - 1) * (d - 2) * (d - 3) * k211 = (d - 3) * (h - (d - 1) * k22) := by
     rw [show (d - 1) * (d - 2) * (d - 3) * k211
         = (d - 3) * ((d - 1) * (d - 2) * k211) by ring, hk211c]
-  have ecb : (d - 1) * (d - 2) * (d - 3) * cb d = (d - 1) * (3 * (d ^ 2 - 3 * d + 3)) := by
-    have hcb : cb d * ((d - 2) * (d - 3)) = 3 * (d ^ 2 - 3 * d + 3) := by
-      unfold cb; field_simp
-    rw [show (d - 1) * (d - 2) * (d - 3) * cb d = (d - 1) * (cb d * ((d - 2) * (d - 3))) by ring,
+  have ecb : (d - 1) * (d - 2) * (d - 3) * fourthMomentConst d = (d - 1) * (3 * (d ^ 2 - 3 * d + 3)) := by
+    have hcb : fourthMomentConst d * ((d - 2) * (d - 3)) = 3 * (d ^ 2 - 3 * d + 3) := by
+      unfold fourthMomentConst; field_simp
+    rw [show (d - 1) * (d - 2) * (d - 3) * fourthMomentConst d = (d - 1) * (fourthMomentConst d * ((d - 2) * (d - 3))) by ring,
       hcb]
   -- the goal, scaled by `(d-1)(d-2)(d-3) > 0`, equals the affine-in-`k22` expression `c0 + c1 * k22`
   set c0 : ℝ := h * (3 * P2 ^ 2 * d ^ 3 - 12 * P2 ^ 2 * d ^ 2 + 24 * P2 ^ 2 * d - 18 * P2 ^ 2
       - P4 * d ^ 3 + 2 * P4 * d ^ 2 - 3 * P4 * d) with hc0_def
   set c1 : ℝ := -3 * P2 ^ 2 * d ^ 3 + 12 * P2 ^ 2 * d ^ 2 - 18 * P2 ^ 2 * d + 9 * P2 ^ 2
       + 3 * P4 * d ^ 3 - 6 * P4 * d ^ 2 + 3 * P4 * d with hc1_def
-  have hscaled : (d - 1) * (d - 2) * (d - 3) * (cb d * h * P2 ^ 2
+  have hscaled : (d - 1) * (d - 2) * (d - 3) * (fourthMomentConst d * h * P2 ^ 2
       - (P4 * (h - 4 * k31 - 3 * k22 + 12 * k211 - 6 * k1111)
           + P2 ^ 2 * (3 * k22 - 6 * k211 + 3 * k1111)))
       = c0 + c1 * k22 := by
@@ -1209,22 +1175,22 @@ theorem diag4_scalar (d : ℝ) (hd : 4 ≤ d) (h k31 k22 k211 k1111 P2 P4 : ℝ)
       have : (0:ℝ) < -(c0 + c1 * k22) := by linarith
       have := mul_pos hpos this
       linarith [hprod]
-  have hfinal : 0 ≤ (d - 1) * (d - 2) * (d - 3) * (cb d * h * P2 ^ 2
+  have hfinal : 0 ≤ (d - 1) * (d - 2) * (d - 3) * (fourthMomentConst d * h * P2 ^ 2
       - (P4 * (h - 4 * k31 - 3 * k22 + 12 * k211 - 6 * k1111)
           + P2 ^ 2 * (3 * k22 - 6 * k211 + 3 * k1111))) := by
     rw [hscaled]; exact hcnn
   by_contra hcon
   push_neg at hcon
-  have : (0:ℝ) < -(cb d * h * P2 ^ 2
+  have : (0:ℝ) < -(fourthMomentConst d * h * P2 ^ 2
       - (P4 * (h - 4 * k31 - 3 * k22 + 12 * k211 - 6 * k1111)
           + P2 ^ 2 * (3 * k22 - 6 * k211 + 3 * k1111))) := by linarith
   have := mul_pos hΔpos this
   linarith [hfinal]
 
-/-- **Lemma diag4**: `E ξ⁴ ≤ c_b h₄ P₂²` with `h₄ = E C̃₁₁⁴`, for `d ≥ 4`, `Σ c = 0`, `Σ K = 0` -/
+/-- **Fourth-moment bound.** `E ξ⁴ ≤ c_b h₄ P₂²` with `h₄ = E C̃₁₁⁴`, for `d ≥ 4`, `Σ c = 0`, `Σ K = 0` -/
 theorem diag4 (hd : 4 ≤ d) (hc0 : ∑ i, c i = 0) (K : Fin d → ℝ) (hK : ∑ i, K i = 0) :
     ∫ U, (∑ i, K i * (Rqc.Cubic.Ct c U i i).re) ^ 4 ∂haarU
-      ≤ cb d * (∫ U, (Rqc.Cubic.Ct c U ⟨0, by omega⟩ ⟨0, by omega⟩).re ^ 4 ∂haarU)
+      ≤ fourthMomentConst d * (∫ U, (Rqc.Cubic.Ct c U ⟨0, by omega⟩ ⟨0, by omega⟩).re ^ 4 ∂haarU)
           * (∑ i, K i ^ 2) ^ 2 := by
   have ha : (0:ℕ) < d := by omega
   have hbb : (1:ℕ) < d := by omega
@@ -1427,13 +1393,13 @@ theorem sphere_moment4 (k : ℕ) (c : Fin (k + 1) → ℝ) (hc0 : ∑ i, c i = 0
   field_simp
   linear_combination ((k : ℝ) + 2) * (k + 3) * (k + 4) * hv
 
-/-- **The value `h₄`** (Lemma diag4): `E C̃₁₁⁴ = (3p₂² + 6p₄)/(d(d+1)(d+2)(d+3))` -/
+/-- **The value `h₄`**: `E C̃₁₁⁴ = (3p₂² + 6p₄)/(d(d+1)(d+2)(d+3))` -/
 theorem m4diag_eq (k : ℕ) (c : Fin (k + 1) → ℝ) (hc0 : ∑ i, c i = 0) :
     ∫ U, (Rqc.Cubic.Ct c U 0 0).re ^ 4 ∂Rqc.haarU = h4 (k + 1) c := by
   simp_rw [Ct_zero_zero]
   exact sphere_moment4 k c hc0
 
-/-- **Size of `h₄`** (Lemma diag4): `0 ≤ h₄ ≤ (3κ² + 6ε²κ/d)/d²` (`d ≥ 2`; uses `p₂ = κ(d²−1)/d`,
+/-- **Size of `h₄`**: `0 ≤ h₄ ≤ (3κ² + 6ε²κ/d)/d²` (`d ≥ 2`; uses `p₂ = κ(d²−1)/d`,
 `|p₄| ≤ ε²p₂`) -/
 theorem h4_bounds {d : ℕ} (hd : 2 ≤ d) (c : Fin d → ℝ) :
     0 ≤ h4 d c ∧

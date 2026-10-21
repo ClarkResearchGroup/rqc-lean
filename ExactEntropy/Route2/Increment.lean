@@ -32,14 +32,14 @@ exactly the integrand of `jensen_N` with `Y := push V N₀`, `Y′ := push V N�
 * `hs_Dinc_le`: `‖Dinc F C′‖₂ ≤ (1−ε)⁻² [√t1 + √q|t2(Y0)| + δ√q√t3 + √q|a| + |a|√G]`
   (Corollary pointwise, in the uniform form of `IncrTwirl.ptBound`);
 * `D_hs_le`: `Nw Y (gradS Y′ − gradS Y) ≤ ptBound (Mfr F)ᴴ(Mfr F) (Y0 F) C q G δ ε U ^ 2` with
-  `C′ = cp C U`, the hypothesis `hD` of `IncrTwirl.EU_D_sq_le`; together with `trace_Gam`,
+  `C′ = cj U C`, the hypothesis `hD` of `IncrTwirl.EU_D_sq_le`; together with `trace_Gam`,
   `Y0_isHermitian`, `trace_Y0`, `trace_Y0_sq`, `trace_Gam_sq`, `q_le_one`.
 
 *Import note.* `IncrTwirl` and `Gradient` both declare `Route2.continuous_trace_re`, so they cannot be
 imported together; this file therefore does not import `IncrTwirl`, and `D_hs_le` is stated for a
-general Hermitian `C′` with `ptBound` unfolded.  With `C′ = cp C U` its right side is definitionally
+general Hermitian `C′` with `ptBound` unfolded.  With `C′ = cj U C` its right side is definitionally
 `ptBound ((Mfr F)ᴴ * Mfr F) (Y0 F) C q G δ ε U ^ 2` (checked against a verbatim copy of the
-`IncrTwirl` definitions), so once the clash is renamed the wrapper is `D_hs_le hd hF (cp_herm hC U) …`.
+`IncrTwirl` definitions), so once the clash is renamed the wrapper is `D_hs_le hd hF (isHermitian_cj hC U) …`.
 -/
 
 open Rqc
@@ -644,7 +644,7 @@ theorem hs_Dinc_le (hd : 0 < d) {F C' : Mat} (hF : IsUnit F.det) (hC : C'.IsHerm
     _ = _ := by ring
 
 /-- **The pointwise bound in the form of `IncrTwirl.EU_D_sq_le`'s hypothesis `hD`**, for a general
-Hermitian `C′` (take `C′ = cp C U`; then the right side is literally
+Hermitian `C′` (take `C′ = cj U C`; then the right side is literally
 `ptBound ((Mfr F)ᴴ * Mfr F) (Y0 F) C q G δ ε U ^ 2`, `q = re tr Γ²`, `G = re tr (Y0 F)²`). -/
 theorem D_hs_le (hd : 0 < d) {F C' : Mat} (hF : IsUnit F.det) (hC : C'.IsHermitian) {ε : ℝ}
     (hε0 : 0 ≤ ε) (hε1 : ε < 1) (hlo : (C' + ε • (1 : Mat)).PosSemidef)

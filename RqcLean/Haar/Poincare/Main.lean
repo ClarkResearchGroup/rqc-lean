@@ -1,7 +1,7 @@
 import RqcLean.Haar.Basic
 import RqcLean.Haar.Poincare.Mollifier
 import RqcLean.Haar.Poincare.Smooth
-import RqcLean.Haar.Poincare.Statement
+import RqcLean.Haar.Poincare.Defs
 
 /-!
 # The Poincaré inequality `Rqc.PoincareU d`, proved
@@ -9,9 +9,6 @@ import RqcLean.Haar.Poincare.Statement
 `Rqc.poincareU (d : ℕ) : Rqc.PoincareU d` holds for every `d`, with no hypothesis:
 * `d = 0`: `UG 0` is a single point; `d = 1`: phase invariance makes `g` constant (`Rqc.Poincare.varU_of_const`);
 * `d ≥ 2`: `Rqc.Poincare.var_le_of_upperGrad` (geodesic coupling + twirl + short logarithms + smoothing).
-
-The Statement-layer form `ExactEntropyStatement.PoincareU'` is discharged in the project
-(`ExactEntropy/PoincareBridge.lean`), because the core never imports project files.
 -/
 
 open MeasureTheory Matrix Filter

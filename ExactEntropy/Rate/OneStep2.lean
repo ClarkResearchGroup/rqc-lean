@@ -1,7 +1,7 @@
 import ExactEntropy.Rate.Defs
 import ExactEntropy.Rate.Master1
 import ExactEntropy.Rate.PivotBasic
-import RqcLean.Haar.DiagMoments
+import ExactEntropy.Tools.DiagMomentClosedForms
 import ExactEntropy.OneStep.Rel
 import RqcLean.Analysis.LogTaylor
 import RqcLean.Matrix.Cholesky
@@ -32,7 +32,8 @@ Statements are in the Haar/pivot form of the `CChannel` files; bridges connect t
   `Δ_IV` and in the mean channel of Theorem A (the existing `ρ₁P_term` has `τε/d²` instead of `τq/(3d²)`).
 -/
 
-open Rqc.DiagMoments (E_diag_mul_diag E_u_colAbove abs_g3_h3_le yP)
+open Rqc.DiagMoments (yP)
+open DiagMomentClosedForms (E_diag_mul_diag E_u_colAbove abs_g3_closed_le)
 open MeasureTheory Matrix Rqc
 open Rqc.Spherical (staircase shift)
 
@@ -402,11 +403,11 @@ theorem P2 {k : ℕ} (hd : 16 ≤ k + 2) (c : Fin (k + 2) → ℝ) (hc0 : ∑ i,
   have EC : ∫ U, C U ∂haarU = Rqc.PowerSums.p c 2 / (D ^ 2 - 1) := Rqc.Cubic.E_offdiag_sq hc0 (by omega) h01
   have Ew2 : ∫ U, w U ^ 2 ∂haarU = Rqc.PowerSums.p c 2 / (D * (D + 1)) := Rqc.Cubic.E_diag_sq hc0 (by omega) 1
   have Euw2 : ∫ U, u U * w U ^ 2 ∂haarU
-      = -(2 * Rqc.PowerSums.p c 3 / (D * (D + 1) * (D + 2) * (D - 1))) := Rqc.DiagMoments.E_k3_closed hc0 (by omega) h01
+      = -(2 * Rqc.PowerSums.p c 3 / (D * (D + 1) * (D + 2) * (D - 1))) := DiagMomentClosedForms.E_k3_closed hc0 (by omega) h01
   have Ew3 : ∫ U, w U ^ 3 ∂haarU = 2 * Rqc.PowerSums.p c 3 / (D * (D + 1) * (D + 2)) :=
     Rqc.Cubic.E_diag_cube hc0 (by omega) 1
   have EwC : ∫ U, w U * C U ∂haarU = Rqc.PowerSums.p c 3 / ((D ^ 2 - 1) * (D + 2)) := by
-    have h := Rqc.DiagMoments.E_g3_closed hc0 (by omega) h01.symm (c := c)
+    have h := DiagMomentClosedForms.E_g3_closed hc0 (by omega) h01.symm (c := c)
     have e1 : ∀ U, ‖Rqc.Cubic.Ct c U 1 0‖ = ‖Rqc.Cubic.Ct c U 0 1‖ := fun U => by
       rw [← Rqc.Cubic.Ct_star c U 0 1, norm_star]
     simp only [e1] at h
@@ -616,7 +617,7 @@ theorem P3 (c : Fin d → ℝ) (hd : 3 ≤ d) (hc0 : ∑ i, c i = 0) (hε : Rqc.
       linarith
     · have : 0 ≤ 2 * ((m : ℝ) - 1) / ((d : ℝ) - 2) := div_nonneg (by linarith) hd2.le
       linarith
-  have hGb := (abs_g3_h3_le (c := c) (by omega) hp2).1
+  have hGb := abs_g3_closed_le (c := c) hd hp2
   have hVb : |G * (1 - 2 * ((m : ℝ) - 1) / ((d : ℝ) - 2))| ≤ |G| := by
     rw [abs_mul]; exact mul_le_of_le_one_right (abs_nonneg _) hfac
   change |∫ U, u U * (π U - 1) ∂haarU + Rqc.PowerSums.κ d c / (d : ℝ) ^ 2| ≤ _

@@ -38,7 +38,7 @@ docstrings. See `README.md` for the overview and `CLAUDE.md` for working notes.
 | `Matrix/` | 16 / 6.8k | `Basic`, `Frobenius`, `SpecSum`, `UnitaryInvariant`, `Frame`, `Loewner`, `TracePower`, `Poly`, `AffSq`, `Log`, `SqrtResolvent`, `Klein`, `EntropyGrad`, `SchurTest`, `Pivot`, `Cholesky` |
 | `Haar/` | 18 / 6.8k | `Basic` (`UG`, `haarU`), `Conj`, `MatrixIntegral`, `Commutant`, `Twirl1`, `Twirl2`, `Twirl2Operator`, `Twirl2Real`, `Twirl3`, `DiagMoments`, `RowDirichlet`, and `Poincare/` (7 files: `Rqc.poincareU`) |
 | `Spectral/` | 9 / 3.6k | `PowerSums`, `Alternant`, `Labels`, `CharFormula`, `Psi`, and `HarishChandra/` (4 files: `Rqc.HC.harishChandra`) |
-| `Circuit/` | 1 / 0.6k | `Chain`: Markov chains driven by i.i.d. gates (kernel powers, tower, Doob variance telescope) |
+| `Circuit/` | 1 / 0.6k | `Chain`: Markov chains driven by i.i.d. gates (Markov operator powers, tower, Doob variance telescope) |
 | `Channel/` | 2 / 0.4k | `Kraus` (`krausMap`, `krausAdj`, Choi purity), `EffectChain` (restart, almost-sure invariance) |
 | `Audit.lean` | 307 lines | 290 `#print axioms` lines for the core headline results |
 
@@ -97,7 +97,7 @@ measure and all its invariance instances, one conjugation API `cj`, entrywise in
 degree-1 and mixed degree-2 twirls with their trace corollaries) and `Probability/Path` (`integral_pi_cons`, `splitPath`). The
 walk-specific part of `HaarTwirl` became `ExactEntropy/HaarStep.lean`; `HaarTwirl`, `NoisyA/Twirl2` and `PoincareProof/TwirlReal`
 were deleted. Then `Haar/Twirl2Operator` (the degree-2 twirl of an arbitrary operator on `ℂ^d ⊗ ℂ^d`, with the product and
-traceless forms as corollaries) and `Circuit/Chain` (chains driven by i.i.d. gates: kernel, `integral_chain`, tower, exact Doob
+traceless forms as corollaries) and `Circuit/Chain` (chains driven by i.i.d. gates: Markov operator, `integral_chain`, tower, exact Doob
 variance telescope), designed to cover both the walk step and Kraus effect chains.
 
 **W3 (`bab558b`): matrix analysis.** `Matrix/{UnitaryInvariant, Frame, TracePower, Poly, Loewner, AffSq, Log, SqrtResolvent,
@@ -129,10 +129,11 @@ Dirichlet moments of `Rate/Sphere4`. The core `RqcLean/README.md` was written af
 
 **W6 (`dae7ffc` to `c33eb58`): unification, in three units.**
 - *Chains (u1).* `Walk.X` is the `Rqc.Chain` of the step `B` (`ExactEntropy/Walk/Chain.lean`); `HaarTwirl.Ex`, `Variance.Pk`, `P1`,
-  `cvar` are `Chain.kernelPow`/`kernel`/`cvar`; the three variance telescopes (`Telescope`, `Tier1.wvar_telescope`,
+  `cvar` are `Chain.kernelPow`/`kernel`/`cvar` (W8-c: `markovOpPow`/`markovOp`); the three variance telescopes (`Telescope`, `Tier1.wvar_telescope`,
   `PropA.var_telescope_W`) collapsed to one derived from `Chain.var_telescope_sub`, with the dead `WinCont` layer removed;
   `Variance.walk_setup` replaced duplicated eigenvalue glue. Core additions to `Chain`: `kernel_smul`, `kernelPow_smul`,
-  `kernel_sq_le`, `eq_chain_comp_rev`, `integral_eq_chain`, `ChainIntegrable.of_continuous_process`.
+  `kernel_sq_le` (W8-c: `markovOp_smul`, `markovOpPow_smul`, `markovOp_sq_le`), `eq_chain_comp_rev`, `integral_eq_chain`,
+  `ChainIntegrable.of_continuous_process` (W8-c: these three moved to `ExactEntropy/Walk/Chain.lean`).
 - *Haar corollaries, tails (u2).* `Haar/Twirl2Real` (the real/Hermitian forms of the twirls that `Od`, `Route2`, `Rate` and the
   Poincaré proof had re-derived), `Probability/Tail` (shifted Chebyshev, used by all three concentration proofs),
   `Probability/{CauchySchwarz, Minkowski}`, a general `integrable_of_continuous`; project copies replaced, duplicated pivot
@@ -155,6 +156,20 @@ Dirichlet moments of `Rate/Sphere4`. The core `RqcLean/README.md` was written af
 transfer) and `ExactEntropy/NoisyA` to `Noisy/TheoremA/` (Theorem A), as a separate `lean_lib` `Noisy` with root `Noisy.lean`;
 nothing else in `ExactEntropy` imported them. **W7b:** the four READMEs, this inventory, `CLAUDE.md` and the stale docstrings
 (`Spectral/Psi` still said Harish-Chandra was not formalised; several `Noisy/TheoremA` headers named `NoisyA/…` paths).
+
+**W8-c: Haar, circuit and channel modules.** One conjugation API: `cj U X = U X U†` is the only spelling in the core; `cp`
+and its lemmas are gone (`isHermitian_cj`, `cj_posSemidef`, `cj_add/sub/smul/one`, `continuous_cj`; `continuous_conj` stays
+as a deprecated alias for the two other units' modules), `twirl`, `twirl_conj_invariant` and `eq_smul_one_of_comm_unitary`
+are stated with `cj`, and the master trace formulas have `cj` forms (`integral_trace_mul_cj`, `integral_trace_cj_XPYQ`,
+`integral_trace_cj_mul_trace`, from the V-form by `integral_cj_comp₂`). The degree-2 twirl has one proof: `Twirl2Operator`
+now comes first and `twirl2g_eq` is its case `X = A ⊗ B`. `DiagMoments` states each moment once with the named constants
+(`E_uw`, `E_g3`, `E_k3`, `E_l3`, plus `E_g3_swap`, the general-`j` `E_diag_colAbove` and `abs_deg3_le`, moved up from
+`Rate2`); `cb` is `fourthMomentConst`; the closed forms used by `Rate/OneStep2` are in `ExactEntropy/Tools/DiagMomentClosedForms.lean`.
+`Twirl2Real` lost the entropy-increment traces (`reTrCp`, `reTrCpCp`, `reTrCpSq` and their means: `ExactEntropy/Tools/IncrementTraces.lean`).
+`Chain.kernel`/`kernelPow` are `markovOp`/`markovOpPow`; the newest-first recognition lemmas moved to `ExactEntropy/Walk/Chain.lean`;
+`Poincare/Statement` is `Poincare/Defs` and `Poincare.phi` is `mollifierBase`. Project copies removed: `NoisyA.{integral_re_complex,
+abs_integral_le_of_abs_le, trace_sq_nonneg, herm_conjV}`, `Fluct.integral_xi_sq_gen` (now from `integral_re_trace_conj_sq`),
+`Rate2.{bulk_E_diag_colAbove, d3_Eg3', d3_norm_symm}`.
 
 ## Remaining duplication and follow-up work
 

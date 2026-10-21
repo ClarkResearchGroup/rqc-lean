@@ -1,7 +1,7 @@
 import ExactEntropy.Od.Normalised
 import ExactEntropy.Od.Scalar
 import ExactEntropy.Variance.Tier1
-import RqcLean.Haar.Twirl2Real
+import ExactEntropy.Tools.IncrementTraces
 import RqcLean.Matrix.SpecSum
 import RqcLean.Matrix.Basic
 import RqcLean.Matrix.Frame
@@ -12,7 +12,7 @@ import RqcLean.Spectral.PowerSums
 /-!
 # Lemma Mh (α = ½) and the moment bound `E m̃_{1/2}(ρ_t)` (od plan, row `StepMh`; od_note Lemma Mh, (c))
 
-* twirl glue from `RqcLean.Haar.Twirl2Real`: `int_cp_PCQC` (`E tr(PC′QC′)`), `int_reTrCp_mul`, `int_reTrCp_sq`
+* twirl glue from `ExactEntropy.Tools.IncrementTraces`: `int_cj_PCQC` (`E tr(PC′QC′)`), `int_reTrCp_mul`, `int_reTrCp_sq`
   (`E re tr(PC′) re tr(QC′)`), all with `tr C = 0`;
 * `int_mhn_frame_le` : for `ρ = MMᴴ ≻ 0`,
   `∫ m̃_{1/2}(M(1+C′)Mᴴ) ≤ m̃_{1/2}(ρ)(1 + γκ/d) − c₁ κ μ_{1/2}(x)`, `x = d·normEig ρ`
@@ -41,9 +41,9 @@ open Route2
 /-! ## Twirl glue (`tr C = 0`) -/
 
 theorem continuous_trace_PCQC (P Q C : Mat) :
-    Continuous fun U : UG d => (P * cp C U * Q * cp C U).trace :=
-  (((continuous_const.matrix_mul (continuous_cp C)).matrix_mul continuous_const).matrix_mul
-    (continuous_cp C)).matrix_trace
+    Continuous fun U : UG d => (P * cj U C * Q * cj U C).trace :=
+  (((continuous_const.matrix_mul (continuous_cj C)).matrix_mul continuous_const).matrix_mul
+    (continuous_cj C)).matrix_trace
 
 /-! ## The eigenframe of `ρ = MMᴴ` -/
 
@@ -161,18 +161,8 @@ theorem scalar_pw (S S' L Q a T s ε : ℝ) (hT : 0 < T) (hs : 0 < s) (hε0 : 0 
 
 /-! ## Pointwise glue for `C′ = U C Uᴴ` -/
 
-theorem cp_psd {A : Mat} (hA : A.PosSemidef) (u : UG d) : (cp A u).PosSemidef := by
-  unfold cp; rw [Matrix.star_eq_conjTranspose]; exact hA.mul_mul_conjTranspose_same _
-
-theorem cp_smul_one (ε : ℝ) (u : UG d) : cp (ε • (1 : Mat)) u = ε • (1 : Mat) := by
-  unfold cp
-  rw [Matrix.mul_smul, Matrix.mul_one, Matrix.smul_mul, Matrix.mem_unitaryGroup_iff.mp u.2]
-
-theorem cp_add (A B : Mat) (u : UG d) : cp (A + B) u = cp A u + cp B u := by
-  unfold cp; rw [Matrix.mul_add, Matrix.add_mul]
-
-theorem cp_sub (A B : Mat) (u : UG d) : cp (A - B) u = cp A u - cp B u := by
-  unfold cp; rw [Matrix.mul_sub, Matrix.sub_mul]
+theorem cj_smul_one (ε : ℝ) (u : UG d) : cj u (ε • (1 : Mat)) = ε • (1 : Mat) := by
+  rw [cj_smul, cj_one]
 
 /-- linearity of the integral for the six-term integrand used below -/
 theorem integral_lin6 {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
@@ -199,14 +189,14 @@ theorem int_normK_sq_ge {M C : Mat} (hρ : (M * Mᴴ).PosDef) (hC : C.IsHermitia
     (hC0 : C.trace = 0) (hd : 2 ≤ d) (i j : Fin d) :
     (C * C).trace.re * ((d : ℝ) - 1) * (hρ.1.eigenvalues i * hρ.1.eigenvalues j)
         / ((d : ℝ) * ((d : ℝ) ^ 2 - 1))
-      ≤ ∫ u, ‖((Wfr hρ)ᴴ * cp C u * Wfr hρ) i j‖ ^ 2 ∂haarU := by
+      ≤ ∫ u, ‖((Wfr hρ)ᴴ * cj u C * Wfr hρ) i j‖ ^ 2 ∂haarU := by
   set l := hρ.1.eigenvalues
   have hl : ∀ k, 0 < l k := hρ.eigenvalues_pos
-  have hpt : ∀ u : UG d, ‖((Wfr hρ)ᴴ * cp C u * Wfr hρ) i j‖ ^ 2
-      = (Pmr hρ i * cp C u * Pmr hρ j * cp C u).trace.re := fun u =>
-    norm_K_sq hρ (cp_herm hC u) i j
+  have hpt : ∀ u : UG d, ‖((Wfr hρ)ᴴ * cj u C * Wfr hρ) i j‖ ^ 2
+      = (Pmr hρ i * cj u C * Pmr hρ j * cj u C).trace.re := fun u =>
+    norm_K_sq hρ (isHermitian_cj hC u) i j
   simp_rw [hpt]
-  rw [integral_re_haarU (continuous_trace_PCQC _ _ C), int_cp_PCQC _ _ C hd hC0, trace_Pmr, trace_Pmr,
+  rw [integral_re_haarU (continuous_trace_PCQC _ _ C), int_cj_PCQC _ _ C hd hC0, trace_Pmr, trace_Pmr,
     trace_Pmr_mul, Rqc.trace_mul_eq_ofReal hC hC]
   set p₂ := (C * C).trace.re
   have hp : 0 ≤ p₂ := trace_herm_sq_re_nonneg C hC
@@ -273,7 +263,7 @@ theorem mhn_nonneg (X : Mat) : 0 ≤ mhn X := by
 theorem int_mhn_frame_le {M C : Mat} (hρ : (M * Mᴴ).PosDef) (hN : (Mᴴ * M).PosDef) {ε : ℝ}
     (hε0 : 0 ≤ ε) (hε1 : ε < 1) (hC : C.IsHermitian) (hlo : (C + ε • (1 : Mat)).PosSemidef)
     (hup : (ε • (1 : Mat) - C).PosSemidef) (hC0 : C.trace = 0) (hd : 2 ≤ d) :
-    ∫ u, mhn (M * (1 + cp C u) * Mᴴ) ∂haarU
+    ∫ u, mhn (M * (1 + cj u C) * Mᴴ) ∂haarU
       ≤ mhn (M * Mᴴ) * (1 + gammaH ε d * ((d : ℝ) * (C * C).trace.re / ((d : ℝ) ^ 2 - 1)) / d)
         - c1H ε d * ((d : ℝ) * (C * C).trace.re / ((d : ℝ) ^ 2 - 1))
           * muhalf (fun i => (d : ℝ) * Rqc.normEig hρ.1 i) := by
@@ -332,10 +322,10 @@ theorem int_mhn_frame_le {M C : Mat} (hρ : (M * Mᴴ).PosDef) (hN : (Mᴴ * M).
     calc l i * (√(l i))⁻¹ = √(l i) * √(l i) * (√(l i))⁻¹ := by rw [hsq]
       _ = √(l i) := by field_simp
   -- the integrand pieces
-  obtain ⟨Lf, hLf⟩ : ∃ f : UG d → ℝ, f = fun u => (Ph * cp C u).trace.re := ⟨_, rfl⟩
-  obtain ⟨af, haf⟩ : ∃ f : UG d → ℝ, f = fun u => (N * cp C u).trace.re := ⟨_, rfl⟩
+  obtain ⟨Lf, hLf⟩ : ∃ f : UG d → ℝ, f = fun u => (Ph * cj u C).trace.re := ⟨_, rfl⟩
+  obtain ⟨af, haf⟩ : ∃ f : UG d → ℝ, f = fun u => (N * cj u C).trace.re := ⟨_, rfl⟩
   obtain ⟨Qf, hQf⟩ : ∃ f : UG d → ℝ,
-      f = fun u => ∑ i, ∑ j, whalf (l i) (l j) * ‖(Wᴴ * cp C u * W) i j‖ ^ 2 := ⟨_, rfl⟩
+      f = fun u => ∑ i, ∑ j, whalf (l i) (l j) * ‖(Wᴴ * cj u C * W) i j‖ ^ 2 := ⟨_, rfl⟩
   obtain ⟨k1, hk1⟩ : ∃ k : ℝ, k = 1 / (2 * s) := ⟨_, rfl⟩
   obtain ⟨k2, hk2⟩ : ∃ k : ℝ, k = -(S / (2 * T * s)) := ⟨_, rfl⟩
   obtain ⟨k3, hk3⟩ : ∃ k : ℝ, k = -(1 / (4 * T * s)) := ⟨_, rfl⟩
@@ -347,7 +337,7 @@ theorem int_mhn_frame_le {M C : Mat} (hρ : (M * Mᴴ).PosDef) (hN : (Mᴴ * M).
   have cQ : Continuous Qf := by
     rw [hQf]
     refine continuous_finsetSum _ fun i _ => continuous_finsetSum _ fun j _ => ?_
-    exact continuous_const.mul ((((continuous_const.matrix_mul (continuous_cp C)).matrix_mul
+    exact continuous_const.mul ((((continuous_const.matrix_mul (continuous_cj C)).matrix_mul
       continuous_const).matrix_elem i j).norm.pow 2)
   have iL := integrable_haarU_of_continuous _ cL
   have ia := integrable_haarU_of_continuous _ ca
@@ -355,16 +345,16 @@ theorem int_mhn_frame_le {M C : Mat} (hρ : (M * Mᴴ).PosDef) (hN : (Mᴴ * M).
   have ia2 : Integrable (fun u => af u ^ 2) haarU := integrable_haarU_of_continuous _ (ca.pow 2)
   have iQ := integrable_haarU_of_continuous _ cQ
   -- pointwise bound
-  have hpw : ∀ u, mhn (M * (1 + cp C u) * Mᴴ) ≤ S / s + k1 * Lf u + k2 * af u
+  have hpw : ∀ u, mhn (M * (1 + cj u C) * Mᴴ) ≤ S / s + k1 * Lf u + k2 * af u
       + k3 * (Lf u * af u) + k4 * af u ^ 2 - k5 * Qf u := by
     intro u
-    have hlo' : (cp C u + ε • (1 : Mat)).PosSemidef := by
-      rw [← cp_smul_one ε u, ← cp_add]; exact cp_psd hlo u
-    have hup' : (ε • (1 : Mat) - cp C u).PosSemidef := by
-      rw [← cp_smul_one ε u, ← cp_sub]; exact cp_psd hup u
+    have hlo' : (cj u C + ε • (1 : Mat)).PosSemidef := by
+      rw [← cj_smul_one ε u, ← cj_add]; exact cj_posSemidef hlo u
+    have hup' : (ε • (1 : Mat) - cj u C).PosSemidef := by
+      rw [← cj_smul_one ε u, ← cj_sub]; exact cj_posSemidef hup u
     have hR := lemmaR_half hρ hε0 hε1.le hlo' hup'
     have hQeq : ∑ i, ∑ j, whalf (hρ.1.eigenvalues i) (hρ.1.eigenvalues j) *
-        (hρ.1.eigenvalues i * hρ.1.eigenvalues j) * ‖Ctil M (cp C u) hρ.1 i j‖ ^ 2 = Qf u := by
+        (hρ.1.eigenvalues i * hρ.1.eigenvalues j) * ‖Ctil M (cj u C) hρ.1 i j‖ ^ 2 = Qf u := by
       rw [hQf]
       refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
       have hsi := Real.sqrt_pos.2 (hl i)
@@ -372,7 +362,7 @@ theorem int_mhn_frame_le {M C : Mat} (hρ : (M * Mᴴ).PosDef) (hN : (Mᴴ * M).
       unfold Ctil
       rw [norm_div, Complex.norm_real, Real.norm_eq_abs, abs_of_pos (mul_pos hsi hsj), div_pow,
         mul_pow, Real.sq_sqrt (hl i).le, Real.sq_sqrt (hl j).le]
-      have e : (V)ᴴ * (M * cp C u * Mᴴ) * V = Wᴴ * cp C u * W := by
+      have e : (V)ᴴ * (M * cj u C * Mᴴ) * V = Wᴴ * cj u C * W := by
         rw [hWdef]; unfold Wfr
         rw [conjTranspose_mul, conjTranspose_conjTranspose]; simp only [Matrix.mul_assoc]; rfl
       rw [← hVdef, e, ← hldef]
@@ -380,8 +370,8 @@ theorem int_mhn_frame_le {M C : Mat} (hρ : (M * Mᴴ).PosDef) (hN : (Mᴴ * M).
       have := (hl j).ne'
       field_simp
     rw [hQeq, Rqc.specSum_of_isHermitian hρ.1, ← hldef] at hR
-    have htr : (M * (1 + cp C u) * Mᴴ).trace.re = T + af u := by
-      have e : (M * cp C u * Mᴴ).trace = (N * cp C u).trace := by
+    have htr : (M * (1 + cj u C) * Mᴴ).trace.re = T + af u := by
+      have e : (M * cj u C * Mᴴ).trace = (N * cj u C).trace := by
         rw [Matrix.trace_mul_comm, ← Matrix.mul_assoc]
       rw [Matrix.mul_add, Matrix.add_mul, Matrix.mul_one, Matrix.trace_add, Complex.add_re, e, haf]
     have hQ0 : 0 ≤ Qf u := by
@@ -392,11 +382,11 @@ theorem int_mhn_frame_le {M C : Mat} (hρ : (M * Mᴴ).PosDef) (hN : (Mᴴ * M).
       rw [← hPhtr, hLf]; exact abs_re_trace_le hPhpsd hlo' hup'
     have hab : |af u| ≤ ε * T := by
       rw [← hNtr, haf]; exact abs_re_trace_le hNpsd hlo' hup'
-    have hsc := scalar_pw S (Rqc.specSum Real.sqrt (M * (1 + cp C u) * Mᴴ)) (Lf u) (Qf u)
+    have hsc := scalar_pw S (Rqc.specSum Real.sqrt (M * (1 + cj u C) * Mᴴ)) (Lf u) (Qf u)
       (af u) T s ε hT hs hε0 hε1 hS0 hLb hab hQ0 (by rw [hLf]; linarith)
     have hTa : 0 < T + af u := by have := (abs_le.mp hab).1; nlinarith
-    have e : mhn (M * (1 + cp C u) * Mᴴ)
-        = Rqc.specSum Real.sqrt (M * (1 + cp C u) * Mᴴ) / (s * √(1 + af u / T)) := by
+    have e : mhn (M * (1 + cj u C) * Mᴴ)
+        = Rqc.specSum Real.sqrt (M * (1 + cj u C) * Mᴴ) / (s * √(1 + af u / T)) := by
       unfold mhn
       rw [htr, hsdef, ← Real.sqrt_mul (by positivity)]
       congr 2
@@ -408,7 +398,7 @@ theorem int_mhn_frame_le {M C : Mat} (hρ : (M * Mᴴ).PosDef) (hN : (Mᴴ * M).
       + k4 * af u ^ 2 - k5 * Qf u) haarU :=
     (((((integrable_const (S / s)).add (iL.const_mul k1)).add (ia.const_mul k2)).add
       (iLa.const_mul k3)).add (ia2.const_mul k4)).sub (iQ.const_mul k5)
-  have hmono : ∫ u, mhn (M * (1 + cp C u) * Mᴴ) ∂haarU ≤ ∫ u, (S / s + k1 * Lf u + k2 * af u
+  have hmono : ∫ u, mhn (M * (1 + cj u C) * Mᴴ) ∂haarU ≤ ∫ u, (S / s + k1 * Lf u + k2 * af u
       + k3 * (Lf u * af u) + k4 * af u ^ 2 - k5 * Qf u) ∂haarU :=
     integral_mono_of_nonneg (Filter.Eventually.of_forall fun u => mhn_nonneg _) ig
       (Filter.Eventually.of_forall hpw)
@@ -450,11 +440,11 @@ theorem int_mhn_frame_le {M C : Mat} (hρ : (M * Mᴴ).PosDef) (hN : (Mᴴ * M).
     linarith
   have IQ : p₂ * ((d : ℝ) - 1) / ((d : ℝ) * ((d : ℝ) ^ 2 - 1)) *
       ((∑ i, ∑ j, √(min (l i) (l j))) / 8) ≤ ∫ u, Qf u ∂haarU := by
-    have iij : ∀ i j, Integrable (fun u => whalf (l i) (l j) * ‖(Wᴴ * cp C u * W) i j‖ ^ 2) haarU :=
+    have iij : ∀ i j, Integrable (fun u => whalf (l i) (l j) * ‖(Wᴴ * cj u C * W) i j‖ ^ 2) haarU :=
       fun i j => (integrable_haarU_of_continuous _ (((((continuous_const.matrix_mul
-        (continuous_cp C)).matrix_mul continuous_const).matrix_elem i j).norm.pow 2))).const_mul _
+        (continuous_cj C)).matrix_mul continuous_const).matrix_elem i j).norm.pow 2))).const_mul _
     rw [hQf]
-    show _ ≤ ∫ u, ∑ i, ∑ j, whalf (l i) (l j) * ‖(Wᴴ * cp C u * W) i j‖ ^ 2 ∂haarU
+    show _ ≤ ∫ u, ∑ i, ∑ j, whalf (l i) (l j) * ‖(Wᴴ * cj u C * W) i j‖ ^ 2 ∂haarU
     rw [integral_finsetSum _ fun i _ => integrable_finsetSum _ fun j _ => iij i j]
     rw [Finset.sum_div, Finset.mul_sum]
     refine Finset.sum_le_sum fun i _ => ?_
