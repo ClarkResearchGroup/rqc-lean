@@ -4,6 +4,7 @@ import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Analysis.Complex.ExponentialBounds
 import RqcLean.Analysis.Entropy
+import RqcLean.Analysis.Moments
 
 /-!
 # Variance: pointwise bounds on the entropy gradient `G` (pure real analysis)
@@ -166,12 +167,20 @@ variable {d : ℕ} (l : Fin d → ℝ)
 /-- `m̃_n = (1/d) ∑ (d l_i)^n`. -/
 noncomputable def mt (n : ℕ) : ℝ := (1 / (d : ℝ)) * ∑ i, ((d : ℝ) * l i) ^ n
 
+/-- `m̃_n` is the `n`-th moment `Rqc.LogConvex.mt` of the eigenvalues `x = d l` of `d ρ`, `ρ = l` -/
+theorem mt_eq_logConvex (n : ℕ) : mt l n = Rqc.LogConvex.mt (fun i => (d : ℝ) * l i) n := by
+  unfold mt Rqc.LogConvex.mt; ring
+
 /-- the uniform bound of `lem:Gmax`. -/
 noncomputable def Gbar (d : ℕ) : ℝ :=
   4 / 27 * Real.log ((d : ℝ) - 1) ^ 2 + Real.log 2 / 2 * Real.log ((d : ℝ) - 1) + Real.log 2 ^ 2
     + 4 * exp (-2)
 
 variable {l}
+
+theorem sum_mul_eq_dim (hsum : ∑ i, l i = 1) : ∑ i, (d : ℝ) * l i = d := by
+  rw [← Finset.mul_sum, hsum, mul_one]
+
 variable (hpos : ∀ i, 0 < l i) (hsum : ∑ i, l i = 1)
 include hpos hsum
 
@@ -277,11 +286,8 @@ theorem G_le_Gbar (hd : 2 ≤ d) : Rqc.sqLogVar l ≤ Gbar d := by
 /-! ### The pointwise bound -/
 
 theorem mt_one : mt l 1 = 1 := by
-  have hd := Rqc.dim_pos_of_sum_eq_one hpos hsum
-  have hd' : (0 : ℝ) < d := by exact_mod_cast hd
-  unfold mt
-  simp only [pow_one]
-  rw [← Finset.mul_sum, hsum]; field_simp
+  rw [mt_eq_logConvex]
+  exact Rqc.LogConvex.mt_one (Rqc.dim_pos_of_sum_eq_one hpos hsum) (sum_mul_eq_dim hsum)
 
 theorem mt_pos (n : ℕ) : 0 < mt l n := by
   have hd := Rqc.dim_pos_of_sum_eq_one hpos hsum
@@ -292,30 +298,16 @@ theorem mt_pos (n : ℕ) : 0 < mt l n := by
     Finset.sum_pos (fun i _ => by have := hpos i; positivity) Finset.univ_nonempty
   positivity
 
-/-- Cauchy–Schwarz: `m̃₂² ≤ m̃₃` (using `m̃₁ = 1`). -/
+/-- Cauchy–Schwarz: `m̃₂² ≤ m̃₃` (`Rqc.LogConvex.mt_mul_le`, using `m̃₁ = 1`). -/
 theorem mt_two_sq_le : mt l 2 ^ 2 ≤ mt l 3 := by
   have hd := Rqc.dim_pos_of_sum_eq_one hpos hsum
-  have hd' : (0 : ℝ) < d := by exact_mod_cast hd
-  have hx : ∀ i, 0 < (d : ℝ) * l i := fun i => by have := hpos i; positivity
-  have cs := Finset.sum_mul_sq_le_sq_mul_sq Finset.univ (fun i => Real.sqrt ((d : ℝ) * l i))
-    (fun i => (d : ℝ) * l i * Real.sqrt ((d : ℝ) * l i))
-  have e1 : ∀ i, Real.sqrt ((d : ℝ) * l i) * ((d : ℝ) * l i * Real.sqrt ((d : ℝ) * l i))
-      = ((d : ℝ) * l i) ^ 2 := fun i => by
-    have := Real.mul_self_sqrt (hx i).le
-    nlinarith [this]
-  have e2 : ∀ i, Real.sqrt ((d : ℝ) * l i) ^ 2 = (d : ℝ) * l i := fun i => Real.sq_sqrt (hx i).le
-  have e3 : ∀ i, ((d : ℝ) * l i * Real.sqrt ((d : ℝ) * l i)) ^ 2 = ((d : ℝ) * l i) ^ 3 := fun i => by
-    rw [mul_pow, e2]; ring
-  simp only [e1, e2, e3] at cs
-  have h1 : ∑ i, (d : ℝ) * l i = d := by rw [← Finset.mul_sum, hsum, mul_one]
-  rw [h1] at cs
-  unfold mt
-  have e1 : (1 / (d : ℝ) * ∑ i, ((d : ℝ) * l i) ^ 2) ^ 2 = (∑ i, ((d : ℝ) * l i) ^ 2) ^ 2 / (d : ℝ) ^ 2 := by
-    field_simp
-  have e2 : 1 / (d : ℝ) * ∑ i, ((d : ℝ) * l i) ^ 3 = ((d : ℝ) * ∑ i, ((d : ℝ) * l i) ^ 3) / (d : ℝ) ^ 2 := by
-    field_simp
-  rw [e1, e2]
-  exact div_le_div_of_nonneg_right cs (by positivity)
+  have hx : ∀ i, 0 ≤ (d : ℝ) * l i := fun i => by have := hpos i; positivity
+  have h : Rqc.LogConvex.mt (fun i => (d : ℝ) * l i) 2 * Rqc.LogConvex.mt (fun i => (d : ℝ) * l i) 2
+      ≤ Rqc.LogConvex.mt (fun i => (d : ℝ) * l i) 3 :=
+    Rqc.LogConvex.mt_mul_le hd hx (sum_mul_eq_dim hsum) (a := 2) (b := 2) (by norm_num)
+      (by norm_num)
+  rw [mt_eq_logConvex l 2, mt_eq_logConvex l 3, sq]
+  exact h
 
 /-- **`lem:pointwise`**: for every `a > 0`,
 `d G ≤ 1.065 a + 2.148 m̃₃/a + 2 m̃₂ log² a`. -/
@@ -346,7 +338,7 @@ theorem dG_pointwise (a : ℝ) (ha : 0 < a) :
     field_simp; ring
   -- termwise
   have hb := Finset.sum_le_sum (s := Finset.univ) (fun i _ => term_pw ((d : ℝ) * l i) a c (hx i) ha)
-  have hs1 : ∑ i, (d : ℝ) * l i = d := by rw [← Finset.mul_sum, hsum, mul_one]
+  have hs1 : ∑ i, (d : ℝ) * l i = d := sum_mul_eq_dim hsum
   have hs3 : ∑ i, ((d : ℝ) * l i) ^ 3 = (d : ℝ) * mt l 3 := by
     unfold mt; field_simp
   have hs2 : ∑ i, ((d : ℝ) * l i) ^ 2 = (d : ℝ) * mt l 2 := by

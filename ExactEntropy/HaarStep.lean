@@ -1,4 +1,5 @@
 import RqcLean.Haar.Twirl2
+import RqcLean.Circuit.Chain
 
 /-!
 # The process `X_t = B† U_t† X_{t-1} U_t B` and its trace moments
@@ -8,8 +9,9 @@ The namespace is still `HaarTwirl` so that `HaarTwirl.step`, `HaarTwirl.Ex`, `Ha
 their names.
 
 `Ex B t f X` is `E f(X_t)` for the chain started at `X_0 = X`, with `t` independent Haar
-unitaries.  It is defined recursively, integrating out the *first* unitary; the moment
-recursion below then follows from the one-step twirl identities by plain induction, with no
+unitaries.  It is the `t`-fold Markov operator `Rqc.Chain.kernelPow haarU (step B) t` of the one-step
+map `step B` (the walk is an `Rqc.Chain` with `G = UG d`, `μ = haarU`, `φ = step B`); the moment
+recursion below follows from the one-step twirl identities by plain induction (`Ex_succ`), with no
 product-measure or independence machinery.
 -/
 
@@ -26,28 +28,25 @@ def step (B : Matrix (Fin d) (Fin d) ℂ) (U : UG d) (X : Matrix (Fin d) (Fin d)
     Matrix (Fin d) (Fin d) ℂ :=
   star B * (star (U : Matrix (Fin d) (Fin d) ℂ) * X * (U : Matrix (Fin d) (Fin d) ℂ)) * B
 
-/-- `E f(X_t)`, `X_0 = X` -/
-noncomputable def Ex (B : Matrix (Fin d) (Fin d) ℂ) :
-    ℕ → (Matrix (Fin d) (Fin d) ℂ → ℂ) → Matrix (Fin d) (Fin d) ℂ → ℂ
-  | 0, f, X => f X
-  | t + 1, f, X => ∫ U : UG d, Ex B t f (step B U X) ∂haarU
+/-- `E f(X_t)`, `X_0 = X`: the `t`-fold Markov operator of `step B` under Haar measure -/
+noncomputable def Ex (B : Matrix (Fin d) (Fin d) ℂ) (t : ℕ) (f : Matrix (Fin d) (Fin d) ℂ → ℂ)
+    (X : Matrix (Fin d) (Fin d) ℂ) : ℂ :=
+  Chain.kernelPow haarU (step B) t f X
 
 theorem Ex_zero (B : Matrix (Fin d) (Fin d) ℂ) (f : Matrix (Fin d) (Fin d) ℂ → ℂ) (X) :
     Ex B 0 f X = f X := rfl
 
 theorem Ex_succ (B : Matrix (Fin d) (Fin d) ℂ) (t : ℕ) (f : Matrix (Fin d) (Fin d) ℂ → ℂ) (X) :
-    Ex B (t + 1) f X = ∫ U : UG d, Ex B t f (step B U X) ∂haarU := rfl
+    Ex B (t + 1) f X = ∫ U : UG d, Ex B t f (step B U X) ∂haarU := by
+  unfold Ex
+  rw [Chain.kernelPow_succ']
+  rfl
 
-theorem Ex_const_mul (B : Matrix (Fin d) (Fin d) ℂ) (c : ℂ) (f : Matrix (Fin d) (Fin d) ℂ → ℂ) :
-    ∀ (t : ℕ) (X), Ex B t (fun Y => c * f Y) X = c * Ex B t f X := by
-  intro t
-  induction t with
-  | zero => intro X; rfl
-  | succ t ih =>
-    intro X
-    rw [Ex_succ, Ex_succ]
-    simp_rw [ih]
-    exact integral_const_mul c _
+theorem Ex_const_mul (B : Matrix (Fin d) (Fin d) ℂ) (c : ℂ) (f : Matrix (Fin d) (Fin d) ℂ → ℂ)
+    (t : ℕ) (X) : Ex B t (fun Y => c * f Y) X = c * Ex B t f X := by
+  unfold Ex
+  have := congrFun (Chain.kernelPow_smul (μ := haarU) (φ := step B) c t f) X
+  simpa only [smul_eq_mul] using this
 
 /-- `tr (step B U X) = tr (A U† X U)`, `A = B B†` -/
 theorem trace_step (B : Matrix (Fin d) (Fin d) ℂ) (U : UG d) (X : Matrix (Fin d) (Fin d) ℂ) :

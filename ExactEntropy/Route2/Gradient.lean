@@ -109,21 +109,23 @@ theorem push_mem_specIn {B : Mat} (hB : IsUnit B.det) (k : ℕ) {a b : ℝ} (ha 
     rw [← Fin.cons_self_tail V, push_cons]
     exact step_mem_specIn hB ha' (h Y hY _) _
 
-/-- `P^k f (Y) = E f(W_Vᴴ Y W_V)` over the path measure -/
+/-- `P^k f (Y) = E f(W_Vᴴ Y W_V)` over the path measure (`Rqc.Chain.integral_chain` for the
+newest-first process `push B · · Y`) -/
 theorem Pk_eq_integral {f : Mat → ℝ} (hf : WinReg f) {B : Mat} (hB : IsUnit B.det) (k : ℕ)
     {Y : Mat} (hY : Y.PosDef) :
     Pk B f k Y = ∫ V, f (push B k V Y) ∂Walk.P k := by
-  induction k generalizing f with
-  | zero =>
-    simp only [Pk_zero, push_zero, integral_const, probReal_univ, one_smul]
-  | succ k ih =>
-    rw [Pk_succ, ih (hf.P1step hB)]
-    obtain ⟨a, b, ha, hab⟩ := posDef_mem_specIn hY
-    obtain ⟨a', b', ha', hm⟩ := push_mem_specIn hB (k + 1) ha
-    have hc : Continuous fun U : Fin (k + 1) → Rqc.UG d => f (push B (k + 1) U Y) :=
-      (hf a' b' ha').1.comp_continuous (continuous_push_left B (k + 1) Y) fun U => hm Y hab U
-    rw [Rate.integral_cons k _ hc]
-    simp only [P1, push_cons]
+  obtain ⟨a, b, ha, hab⟩ := posDef_mem_specIn hY
+  have hc : ∀ s, Continuous fun U : Fin s → Rqc.UG d => f (push B s U Y) := fun s => by
+    obtain ⟨a', b', ha', hm⟩ := push_mem_specIn hB s ha
+    exact (hf a' b' ha').1.comp_continuous (continuous_push_left B s Y) fun U => hm Y hab U
+  have h0 : ∀ V : Fin 0 → Rqc.UG d, push B 0 V Y = Y := fun V => push_zero B V Y
+  have hs : ∀ (t : ℕ) (u : Rqc.UG d) (V : Fin t → Rqc.UG d),
+      push B (t + 1) (Fin.cons u V) Y = HaarTwirl.step B u (push B t V Y) :=
+    fun t u V => push_cons B t u V Y
+  show Chain.kernelPow Rqc.haarU (HaarTwirl.step B) k f Y = _
+  rw [← Chain.integral_chain
+    (Chain.ChainIntegrable.of_continuous_process (X := fun t V => push B t V Y) h0 hs hc) k]
+  exact (Chain.integral_eq_chain (X := fun t V => push B t V Y) h0 hs f k).symm
 
 /-- the averaged pulled-back gradient `E_V[W_V gradS(W_Vᴴ Y W_V) W_Vᴴ]` (entrywise integrals) -/
 def gradPk (B : Mat) (k : ℕ) (Y : Mat) : Mat :=
@@ -146,6 +148,7 @@ theorem continuous_gradPk_integrand {B : Mat} (hB : IsUnit B.det) (k : ℕ) {Y :
 theorem continuousOn_gradPk {B : Mat} (hB : IsUnit B.det) (k : ℕ) {a b : ℝ} (ha : 0 < a) :
     ContinuousOn (gradPk B k) (Rqc.specIn (d := d) a b) := by
   set S := Rqc.specIn (d := d) a b
+  have : LocallyCompactSpace Mat := inferInstanceAs (LocallyCompactSpace (Fin d → Fin d → ℂ))
   have : LocallyCompactSpace S := (isClosed_specIn a b).isClosedEmbedding_subtypeVal.locallyCompactSpace
   have hPD : ∀ Y ∈ S, Y.PosDef := fun Y hY => specIn_posDef ha hY
   refine continuousOn_pi.mpr fun i => continuousOn_pi.mpr fun j => ?_
