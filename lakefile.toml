@@ -1,5 +1,5 @@
 name = "rqc_lean"
-defaultTargets = ["RqcLean", "ExactEntropy", "PcgLean"]
+defaultTargets = ["RqcLean", "ExactEntropy", "Noisy", "PcgLean"]
 
 # NOTE: ExactEntropy was developed against Lean 4.34.0-rc2 / Mathlib 403547f,
 # PcgLean against Mathlib v4.34.0. Unified here on the ExactEntropy pin; unvalidated.
@@ -15,6 +15,9 @@ globs = ["RqcLean.*"]
 
 [[lean_lib]]
 name = "ExactEntropy"
+
+[[lean_lib]]
+name = "Noisy"
 
 [[lean_lib]]
 name = "PcgLean"

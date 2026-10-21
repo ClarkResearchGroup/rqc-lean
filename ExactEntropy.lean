@@ -143,8 +143,3 @@ import ExactEntropy.ConcStatement3
 import ExactEntropy.ConcProof3
 import ExactEntropy.Theorem1LimStatement
 import ExactEntropy.Theorem1Lim
-import ExactEntropy.Noisy.Statement
-import ExactEntropy.Noisy.Proof
-import ExactEntropy.NoisyA.Statement
-import ExactEntropy.NoisyA.Proof
-import ExactEntropy.Noisy.BornTransfer
