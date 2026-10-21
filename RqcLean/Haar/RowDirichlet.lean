@@ -20,6 +20,8 @@ Main results (namespace `HC`):
   `x ↦ Fin.snoc x (1 - Σ x)` (Dirichlet(1,…,1)).
 * `integral_rowNormSq_haar`: the corresponding integral identity for measurable `f`.
 * `lintegral_rowNormSq_haar`: the `ℝ≥0∞`-valued version (for measurable `g`).
+* `dirichlet_moment` (last section): the Dirichlet moments `E ∏ᵢ wᵢ^{aᵢ} = k! ∏ᵢ aᵢ! / (k + Σᵢ aᵢ)!`, with
+  `lintegral_prod_pow_expLaw` and `lintegral_radial_nrm_expLaw`.
 
 Route.
 1. (orbit argument, `lintegral_wt_eq_haar`) If `μ` is a probability measure on `ℂ^{k+1}`, invariant
@@ -661,5 +663,218 @@ theorem integral_rowNormSq_haar (k : ℕ) (f : (Fin (k + 1) → ℝ) → ℝ) (h
     integral_smul_measure] at h
   rw [ENNReal.toReal_natCast, smul_eq_mul] at h
   exact h
+
+/-! ## Dirichlet moments
+
+The flat Dirichlet law of `w = (|V₀ᵢ|²)ᵢ` has the moments `E ∏ wᵢ^{aᵢ} = k! ∏ aᵢ! / (k + Σ aᵢ)!` (`dirichlet_moment`). Route: the law of
+`w` is that of `nrm e` for i.i.d. `Exp(1)` coordinates `e` (`lintegral_rowNormSq_eq_expLaw`, read off from the proof of
+`lintegral_rowNormSq_haar`); the radial/angular factorisation `lintegral_radial_nrm_expLaw` (the proof of
+`lintegral_nrm_expLaw`, which is the case `h = 1`, with the extra radial weight `h(Σe)`: shear `t = s − Σy`, scale `y = s x`,
+Tonelli) gives, with `h(s) = s^K`, `E ∏ eᵢ^{aᵢ} = (k+K)! · ∫_simplex ∏ x^a` (`lintegral_prod_pow_expLaw`). -/
+
+section dirichletMoments
+
+open scoped ENNReal
+
+/-- the Haar law of row `0` is the law of normalised i.i.d. `Exp(1)` variables (lintegral form;
+the first two rewrites of the proof of `Rqc.HC.lintegral_rowNormSq_haar`) -/
+theorem lintegral_rowNormSq_eq_expLaw (k : ℕ) (g : (Fin (k + 1) → ℝ) → ℝ≥0∞) (hg : Measurable g) :
+    ∫⁻ V, g (Rqc.HC.rowNormSq V) ∂Rqc.haarU
+      = ∫⁻ e, g (Rqc.HC.nrm e) ∂(Measure.pi fun _ : Fin (k + 1) => Rqc.HC.expLaw) := by
+  rw [Rqc.HC.lintegral_rowNormSq_haar k g hg, Rqc.HC.lintegral_nrm_expLaw k g hg]
+
+/-- radial/angular factorisation of i.i.d. `Exp(1)`: `Σe` and `nrm e` are independent, `Σe ∼ Γ(k+1)`
+(generalises `Rqc.HC.lintegral_nrm_expLaw`, which is `h = 1`) -/
+theorem lintegral_radial_nrm_expLaw (k : ℕ) (h : ℝ → ℝ≥0∞) (hh : Measurable h)
+    (g : (Fin (k + 1) → ℝ) → ℝ≥0∞) (hg : Measurable g) :
+    ∫⁻ e, h (∑ i, e i) * g (Rqc.HC.nrm e) ∂(Measure.pi fun _ : Fin (k + 1) => Rqc.HC.expLaw)
+      = (∫⁻ s in Ioi (0 : ℝ), h s * ENNReal.ofReal (Real.exp (-s) * s ^ k))
+        * ∫⁻ x in Rqc.HC.simplexSet k, g (Rqc.HC.snocS x) := by
+  have hsumk1 : Measurable fun e : Fin (k + 1) → ℝ => ∑ i, e i :=
+    Finset.measurable_sum _ fun i _ => measurable_pi_apply i
+  set G : (Fin (k + 1) → ℝ) → ℝ≥0∞ := fun e => h (∑ i, e i) * g (Rqc.HC.nrm e) with hG
+  have hGm : Measurable G := (hh.comp hsumk1).mul (hg.comp Rqc.HC.measurable_nrm)
+  set I := ∫⁻ x in Rqc.HC.simplexSet k, g (Rqc.HC.snocS x)
+  have hmp := (measurePreserving_piFinSuccAbove (fun _ : Fin (k + 1) => Rqc.HC.expLaw) (Fin.last k)).symm
+  have hsum : Measurable fun y : Fin k → ℝ => ∑ i, y i :=
+    Finset.measurable_sum _ fun i _ => measurable_pi_apply i
+  have hprod : Measurable fun y : Fin k → ℝ => ∏ i, Rqc.HC.expDens (y i) :=
+    Finset.measurable_prod _ fun i _ => Rqc.HC.measurable_expDens.comp (measurable_pi_apply i)
+  set H : (Fin k → ℝ) → ℝ → ℝ≥0∞ := fun y s =>
+    (∏ i, Rqc.HC.expDens (y i)) * Rqc.HC.expDens (s - ∑ i, y i) * G (Fin.snoc y (s - ∑ i, y i)) with hH
+  have hHm : Measurable (Function.uncurry H) := by
+    refine ((hprod.comp measurable_fst).mul (Rqc.HC.measurable_expDens.comp
+      (measurable_snd.sub (hsum.comp measurable_fst)))).mul (hGm.comp ?_)
+    exact Rqc.HC.measurable_snoc2.comp
+      (measurable_fst.prodMk (measurable_snd.sub (hsum.comp measurable_fst)))
+  calc ∫⁻ e, G e ∂(Measure.pi fun _ : Fin (k + 1) => Rqc.HC.expLaw)
+      = ∫⁻ y, ∫⁻ t, G (Fin.snoc y t) ∂Rqc.HC.expLaw ∂(Measure.pi fun _ : Fin k => Rqc.HC.expLaw) := by
+        rw [← hmp.lintegral_comp_emb (MeasurableEquiv.measurableEmbedding _),
+          lintegral_prod_symm
+            (fun p => G ((MeasurableEquiv.piFinSuccAbove (fun _ : Fin (k + 1) => ℝ) (Fin.last k)).symm p))
+            (hGm.comp (MeasurableEquiv.measurable _)).aemeasurable]
+        simp only [Rqc.HC.piFinSuccAbove_last_symm]
+    _ = ∫⁻ y, (∏ i, Rqc.HC.expDens (y i)) * ∫⁻ t, Rqc.HC.expDens t * G (Fin.snoc y t) := by
+        rw [Rqc.HC.pi_expLaw, lintegral_withDensity_eq_lintegral_mul _ hprod
+          (g := fun y => ∫⁻ t, G (Fin.snoc y t) ∂Rqc.HC.expLaw)
+          (Measurable.lintegral_prod_right' (hGm.comp (Rqc.HC.measurable_snoc2)))]
+        refine lintegral_congr fun y => ?_
+        simp only [Pi.mul_apply]
+        congr 1
+        rw [Rqc.HC.expLaw, lintegral_withDensity_eq_lintegral_mul _ Rqc.HC.measurable_expDens
+          (g := fun t => G (Fin.snoc y t))
+          (hGm.comp (Rqc.HC.measurable_snoc2.comp (measurable_const.prodMk measurable_id)))]
+        rfl
+    _ = ∫⁻ y, ∫⁻ s, H y s := by
+        refine lintegral_congr fun y => ?_
+        rw [← lintegral_sub_right_eq_self _ (∑ i, y i), ← lintegral_const_mul]
+        · simp only [hH, mul_assoc]
+        · exact (Rqc.HC.measurable_expDens.comp (measurable_id.sub_const _)).mul
+            (hGm.comp (Rqc.HC.measurable_snoc2.comp (measurable_const.prodMk (measurable_id.sub_const _))))
+    _ = ∫⁻ s, ∫⁻ y, H y s := lintegral_lintegral_swap hHm.aemeasurable
+    _ = ∫⁻ s, (Ioi (0:ℝ)).indicator
+          (fun s => h s * ENNReal.ofReal (Real.exp (-s) * s ^ k) * I) s := by
+        refine lintegral_congr_ae ?_
+        have h0 : ∀ᵐ s : ℝ, s ≠ 0 := by
+          rw [ae_iff]; simp
+        filter_upwards [h0] with s hs0
+        rcases lt_or_gt_of_ne hs0 with hs | hs
+        · rw [indicator_of_notMem (show s ∉ Ioi 0 from fun h => lt_asymm hs h)]
+          refine (lintegral_congr fun y => ?_).trans lintegral_zero
+          simp only [hH]
+          have hne : ¬ ((∀ i, 0 ≤ y i) ∧ ∑ i, y i ≤ s) := by
+            rintro ⟨h1, h2⟩
+            have : 0 ≤ ∑ i, y i := Finset.sum_nonneg fun i _ => h1 i
+            linarith
+          rw [Rqc.HC.dens_eq, ite_eq_right hne, zero_mul]
+        · rw [indicator_of_mem (show s ∈ Ioi 0 from hs),
+            Rqc.HC.lintegral_eq_smul hs.ne' (fun y => H y s) (hHm.comp (measurable_id.prodMk measurable_const))]
+          have hpt : ∀ x : Fin k → ℝ, H (s • x) s =
+              (Rqc.HC.simplexSet k).indicator
+                (fun x => ENNReal.ofReal (Real.exp (-s)) * (h s * g (Rqc.HC.snocS x))) x := by
+            intro x
+            have hsn : (Fin.snoc (s • x) (s - ∑ i, (s • x) i) : Fin (k + 1) → ℝ) = s • Rqc.HC.snocS x := by
+              ext i
+              refine Fin.lastCases ?_ (fun j => ?_) i
+              · simp [Rqc.HC.snocS, Finset.mul_sum, mul_sub]
+              · simp [Rqc.HC.snocS]
+            have hcond : ((∀ i, 0 ≤ (s • x) i) ∧ ∑ i, (s • x) i ≤ s) ↔ x ∈ Rqc.HC.simplexSet k := by
+              simp only [Pi.smul_apply, smul_eq_mul, ← Finset.mul_sum, Rqc.HC.simplexSet, mem_ofPred_eq]
+              refine and_congr (forall_congr' fun i => ?_) ?_
+              · exact mul_nonneg_iff_of_pos_left hs
+              · constructor <;> intro h <;> nlinarith
+            have hsS : ∑ i, (s • Rqc.HC.snocS x) i = s := by
+              simp only [Pi.smul_apply, smul_eq_mul, ← Finset.mul_sum, Rqc.HC.sum_snocS, mul_one]
+            simp only [hH]
+            rw [Rqc.HC.dens_eq, hsn]
+            simp only [hG]
+            rw [hsS, Rqc.HC.nrm_smul hs.ne', Rqc.HC.nrm_of_sum_eq_one _ (Rqc.HC.sum_snocS x)]
+            by_cases hx : x ∈ Rqc.HC.simplexSet k
+            · rw [ite_eq_left (hcond.2 hx), indicator_of_mem hx]
+            · rw [ite_eq_right (fun h => hx (hcond.1 h)), indicator_of_notMem hx, zero_mul]
+          simp_rw [hpt]
+          rw [lintegral_indicator (Rqc.HC.measurableSet_simplexSet k),
+            lintegral_const_mul (f := fun x => h s * g (Rqc.HC.snocS x)) _
+              (measurable_const.mul (hg.comp Rqc.HC.measurable_snocS)),
+            lintegral_const_mul (f := fun x => g (Rqc.HC.snocS x)) _ (hg.comp Rqc.HC.measurable_snocS),
+            abs_of_pos (pow_pos hs k), ENNReal.ofReal_mul (Real.exp_pos _).le]
+          ring
+    _ = (∫⁻ s in Ioi (0 : ℝ), h s * ENNReal.ofReal (Real.exp (-s) * s ^ k)) * I := by
+        rw [lintegral_indicator measurableSet_Ioi, lintegral_mul_const]
+        exact hh.mul (Measurable.ennreal_ofReal ((Real.measurable_exp.comp measurable_neg).mul
+          (measurable_id.pow_const k)))
+
+/-- `E ∏ e_i^{a_i} = ∏ a_i!` for i.i.d. `Exp(1)` (`Rqc.HC.lintegral_pi_prod`, `Rqc.HC.lintegral_gamma_nat`) -/
+theorem lintegral_prod_pow_expLaw (k : ℕ) (a : Fin (k + 1) → ℕ) :
+    ∫⁻ e, ∏ i, ENNReal.ofReal (e i ^ a i) ∂(Measure.pi fun _ : Fin (k + 1) => Rqc.HC.expLaw)
+      = ∏ i, ((a i).factorial : ℝ≥0∞) := by
+  rw [Rqc.HC.lintegral_pi_prod Rqc.HC.expLaw (k + 1) (fun i t => ENNReal.ofReal (t ^ a i))
+    (fun i => (measurable_id.pow_const _).ennreal_ofReal)]
+  refine Finset.prod_congr rfl fun i _ => ?_
+  rw [Rqc.HC.expLaw, lintegral_withDensity_eq_lintegral_mul _ Rqc.HC.measurable_expDens
+    (g := fun t => ENNReal.ofReal (t ^ a i)) (measurable_id.pow_const _).ennreal_ofReal]
+  have hpt : ∀ t : ℝ, (Rqc.HC.expDens * fun t => ENNReal.ofReal (t ^ a i)) t
+      = (Ici (0 : ℝ)).indicator (fun t => ENNReal.ofReal (Real.exp (-t) * t ^ a i)) t := by
+    intro t
+    by_cases ht : t ∈ Ici (0 : ℝ)
+    · simp only [Pi.mul_apply, Rqc.HC.expDens, indicator_of_mem ht, ENNReal.ofReal_mul (Real.exp_pos _).le]
+    · simp only [Pi.mul_apply, Rqc.HC.expDens, indicator_of_notMem ht, zero_mul]
+  simp_rw [hpt]
+  rw [lintegral_indicator measurableSet_Ici, ← setLIntegral_congr Ioi_ae_eq_Ici,
+    Rqc.HC.lintegral_gamma_nat]
+
+/-- **Dirichlet moments**: for `V` Haar on `U(k+1)` and `w = (|V₀ᵢ|²)ᵢ`,
+`E ∏ w_i^{a_i} = k! ∏ a_i! / (k + Σ a_i)!` -/
+theorem dirichlet_moment (k : ℕ) (a : Fin (k + 1) → ℕ) :
+    ∫ V, ∏ i, Rqc.HC.rowNormSq V i ^ a i ∂Rqc.haarU
+      = (k.factorial : ℝ) * (∏ i, ((a i).factorial : ℝ)) / ((k + ∑ i, a i).factorial : ℝ) := by
+  set K := ∑ i, a i with hK
+  set g : (Fin (k + 1) → ℝ) → ℝ≥0∞ := fun x => ENNReal.ofReal (∏ i, x i ^ a i) with hg
+  have hgm : Measurable g :=
+    (Finset.measurable_prod _ fun i _ => (measurable_pi_apply i).pow_const _).ennreal_ofReal
+  set I := ∫⁻ x in Rqc.HC.simplexSet k, g (Rqc.HC.snocS x) with hI
+  -- the Haar side
+  have hA : ∫⁻ V, g (Rqc.HC.rowNormSq V) ∂Rqc.haarU = (k.factorial : ℝ≥0∞) * I :=
+    Rqc.HC.lintegral_rowNormSq_haar k g hgm
+  -- the exponential side
+  have hB := lintegral_radial_nrm_expLaw k (fun s => ENNReal.ofReal (s ^ K))
+    (measurable_id.pow_const _).ennreal_ofReal g hgm
+  have hrad : ∫⁻ s in Ioi (0 : ℝ), ENNReal.ofReal (s ^ K) * ENNReal.ofReal (Real.exp (-s) * s ^ k)
+      = ((k + K).factorial : ℝ≥0∞) := by
+    rw [← Rqc.HC.lintegral_gamma_nat (k + K)]
+    refine setLIntegral_congr_fun measurableSet_Ioi fun s hs => ?_
+    rw [← ENNReal.ofReal_mul (pow_nonneg (le_of_lt hs) _)]
+    congr 1
+    ring
+  have hlhs : ∫⁻ e, ENNReal.ofReal ((∑ i, e i) ^ K) * g (Rqc.HC.nrm e)
+        ∂(Measure.pi fun _ : Fin (k + 1) => Rqc.HC.expLaw)
+      = ∫⁻ e, ∏ i, ENNReal.ofReal (e i ^ a i) ∂(Measure.pi fun _ : Fin (k + 1) => Rqc.HC.expLaw) := by
+    have hprod : Measurable fun y : Fin (k + 1) → ℝ => ∏ i, Rqc.HC.expDens (y i) :=
+      Finset.measurable_prod _ fun i _ => Rqc.HC.measurable_expDens.comp (measurable_pi_apply i)
+    rw [Rqc.HC.pi_expLaw, lintegral_withDensity_eq_lintegral_mul _ hprod
+        (g := fun e => ENNReal.ofReal ((∑ i, e i) ^ K) * g (Rqc.HC.nrm e))
+        (((Finset.measurable_sum _ fun i _ => measurable_pi_apply i).pow_const _).ennreal_ofReal.mul
+          (hgm.comp Rqc.HC.measurable_nrm)),
+      lintegral_withDensity_eq_lintegral_mul _ hprod
+        (g := fun e => ∏ i, ENNReal.ofReal (e i ^ a i))
+        (Finset.measurable_prod _ fun i _ => ((measurable_pi_apply i).pow_const _).ennreal_ofReal)]
+    refine lintegral_congr fun y => ?_
+    simp only [Pi.mul_apply]
+    by_cases hy : ∀ i, 0 ≤ y i
+    · congr 1
+      set S := ∑ i, y i with hS
+      have hS0 : 0 ≤ S := Finset.sum_nonneg fun i _ => hy i
+      have hmul : ∀ i, S * (y i / S) = y i := by
+        intro i
+        by_cases h0 : S = 0
+        · have : y i = 0 := (Finset.sum_eq_zero_iff_of_nonneg (fun j _ => hy j)).1 h0 i (Finset.mem_univ _)
+          simp [this]
+        · exact mul_div_cancel₀ _ h0
+      simp only [hg, Rqc.HC.nrm]
+      rw [← hS, ← ENNReal.ofReal_mul (pow_nonneg hS0 _), ← ENNReal.ofReal_prod_of_nonneg
+          (fun i _ => pow_nonneg (hy i) _), hK, ← Finset.prod_pow_eq_pow_sum,
+        ← Finset.prod_mul_distrib]
+      simp_rw [← mul_pow, hmul]
+    · push Not at hy
+      obtain ⟨i, hi⟩ := hy
+      have : Rqc.HC.expDens (y i) = 0 := indicator_of_notMem (show y i ∉ Ici 0 by simpa using hi) _
+      rw [Finset.prod_eq_zero (Finset.mem_univ i) this, zero_mul, zero_mul]
+  rw [hlhs, lintegral_prod_pow_expLaw, hrad] at hB
+  -- `I = ∏ a! / (k+K)!`
+  have hIeq : I = (∏ i, ((a i).factorial : ℝ≥0∞)) / ((k + K).factorial : ℝ≥0∞) :=
+    (ENNReal.eq_div_iff (by exact_mod_cast (Nat.factorial_pos _).ne') (ENNReal.natCast_ne_top _)).2
+      hB.symm
+  have hnn : 0 ≤ᵐ[Rqc.haarU] fun V : Rqc.UG (k + 1) => ∏ i, Rqc.HC.rowNormSq V i ^ a i :=
+    Filter.Eventually.of_forall fun V => Finset.prod_nonneg fun i _ =>
+      pow_nonneg (Complex.normSq_nonneg _) _
+  rw [integral_eq_lintegral_of_nonneg_ae hnn
+      ((Finset.measurable_prod _ fun i _ =>
+        ((measurable_pi_apply i).comp Rqc.HC.measurable_rowNormSq).pow_const _).aestronglyMeasurable)]
+  change (∫⁻ V, g (Rqc.HC.rowNormSq V) ∂Rqc.haarU).toReal = _
+  rw [hA, hIeq, ENNReal.toReal_mul, ENNReal.toReal_div, ENNReal.toReal_prod]
+  simp only [ENNReal.toReal_natCast]
+  ring
+
+end dirichletMoments
 
 end Rqc.HC

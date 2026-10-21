@@ -2,13 +2,14 @@ import ExactEntropy.Walk.GramSchmidt
 import ExactEntropy.Walk.Moments
 import ExactEntropy.Setting
 import ExactEntropy.Rate.Diag4
-import ExactEntropy.Rate.Sphere4
+import RqcLean.Haar.DiagMoments
 import RqcLean.Matrix.SpecSum
 import RqcLean.Matrix.Basic
 import RqcLean.Probability.Integrable
 import RqcLean.Probability.Path
 import ExactEntropy.HaarStep
 import RqcLean.Spectral.PowerSums
+import RqcLean.Haar.Twirl3
 
 /-!
 # Rate note §7: one step of `Z` (`lem:Zstep`)
@@ -29,11 +30,12 @@ The step matrix appearing here is `BB† − 1` (spectrum `Setting.stepC Bᴴ`),
 * `xi_mean`: `E_u ξ = 0`;
 * `xi_sq`: `Z² E_u ξ² = (κ/d²) μ₂`, `μ₂ = m̂₂ − Z²` (`Rqc.integral_trace_conj_sq`);
 * `xi_four`: `Z⁴ E_u ξ⁴ ≤ c_b h₄ μ₂²/d²` (diagonalise `M` and `BB† − 1`, Haar invariance on both sides,
-  `Rate.diag4` with `K = λ − λ̄`, `Rate.m4diag_eq`, `p_stepC_conjTranspose`);
+  `Rqc.DiagMoments.diag4` with `K = λ − λ̄`, `Rqc.DiagMoments.m4diag_eq`, `p_stepC_conjTranspose`);
 * process forms `Z_zero`, `Z_cons`, `mu2`, `mu2_nonneg`, `mu2_le_m2`.
 Not formalised (not used): the note's `|ξ_s| ≤ ε`.
 -/
 
+open Rqc.DiagMoments (cb h4)
 open MeasureTheory Matrix Rqc
 open scoped ComplexOrder
 
@@ -360,13 +362,13 @@ theorem xi_four (hd : 4 ≤ d) (htr : (Setting.stepMat B).trace.re = d)
   -- diagonalise `M` (unitary `Q`) and `B B† − 1` (unitary `P`)
   set Q := hM.eigenvectorUnitary with hQdef
   set P := hAHerm.eigenvectorUnitary with hPdef
-  have hMspec : M = Rqc.cj Q (HaarCubic.Dm hM.eigenvalues) := by
+  have hMspec : M = Rqc.cj Q (Rqc.Cubic.Dm hM.eigenvalues) := by
     rw [hQdef]
     have h := hM.spectral_theorem
     rw [Unitary.conjStarAlgAut_apply] at h
     exact h
   have hAspec : (B * Bᴴ - 1 : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ)
-      = Rqc.cj P (HaarCubic.Dm hAHerm.eigenvalues) := by
+      = Rqc.cj P (Rqc.Cubic.Dm hAHerm.eigenvalues) := by
     rw [hPdef]
     have h := hAHerm.spectral_theorem
     rw [Unitary.conjStarAlgAut_apply] at h
@@ -376,27 +378,27 @@ theorem xi_four (hd : 4 ≤ d) (htr : (Setting.stepMat B).trace.re = d)
       ((B * Bᴴ - 1 : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ)
           * (star (u : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ) * M
               * (u : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ))).trace
-        = (HaarCubic.Ct hAHerm.eigenvalues (star Q * u * P) * HaarCubic.Dm hM.eigenvalues).trace := by
+        = (Rqc.Cubic.Ct hAHerm.eigenvalues (star Q * u * P) * Rqc.Cubic.Dm hM.eigenvalues).trace := by
     intro u
     conv_lhs => rw [hAspec, hMspec]
     have hchunk :
-        Rqc.cj P (HaarCubic.Dm hAHerm.eigenvalues)
+        Rqc.cj P (Rqc.Cubic.Dm hAHerm.eigenvalues)
             * (star (u : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ)
-                * Rqc.cj Q (HaarCubic.Dm hM.eigenvalues)
+                * Rqc.cj Q (Rqc.Cubic.Dm hM.eigenvalues)
                 * (u : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ))
-          = (Rqc.cj P (HaarCubic.Dm hAHerm.eigenvalues)
+          = (Rqc.cj P (Rqc.Cubic.Dm hAHerm.eigenvalues)
                 * star (u : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ)
-                * (Q : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ) * HaarCubic.Dm hM.eigenvalues)
+                * (Q : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ) * Rqc.Cubic.Dm hM.eigenvalues)
               * (star (Q : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ)
                   * (u : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ)) := by
       simp only [Rqc.cj]; noncomm_ring
     rw [hchunk, Matrix.trace_mul_comm]
     congr 1
-    simp only [HaarCubic.Ct, Rqc.cj, Submonoid.coe_mul, star_mul, Unitary.coe_star,
+    simp only [Rqc.Cubic.Ct, Rqc.cj, Submonoid.coe_mul, star_mul, Unitary.coe_star,
       star_star, mul_assoc]
   -- pointwise: `ξ(u,M)·tr M = Σⱼ Kⱼ (Ct c v)_jj` with `v = Q† u P`, `c = spec(BB†−1)`
   have hxi_eq : ∀ u : UG (k + 1), xi B u M * M.trace.re
-      = ∑ j, K j * (HaarCubic.Ct hAHerm.eigenvalues (star Q * u * P) j j).re := by
+      = ∑ j, K j * (Rqc.Cubic.Ct hAHerm.eigenvalues (star Q * u * P) j j).re := by
     intro u
     have hxidef : xi B u M * M.trace.re
         = ((B * Bᴴ - 1 : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ)
@@ -405,23 +407,23 @@ theorem xi_four (hd : 4 ≤ d) (htr : (Setting.stepMat B).trace.re = d)
       unfold xi
       exact div_mul_cancel₀ _ hM0.ne'
     rw [hxidef, htrace_swap u,
-      trace_mul_diagonal (HaarCubic.Ct hAHerm.eigenvalues (star Q * u * P))
+      trace_mul_diagonal (Rqc.Cubic.Ct hAHerm.eigenvalues (star Q * u * P))
         (fun i => (hM.eigenvalues i : ℂ)), Complex.re_sum]
-    have hterm : ∀ j, (HaarCubic.Ct hAHerm.eigenvalues (star Q * u * P) j j
+    have hterm : ∀ j, (Rqc.Cubic.Ct hAHerm.eigenvalues (star Q * u * P) j j
         * (hM.eigenvalues j : ℂ)).re
-        = (HaarCubic.Ct hAHerm.eigenvalues (star Q * u * P) j j).re * hM.eigenvalues j := by
+        = (Rqc.Cubic.Ct hAHerm.eigenvalues (star Q * u * P) j j).re * hM.eigenvalues j := by
       intro j; simp [Complex.mul_re]
     simp_rw [hterm]
-    have hKrw : ∀ j, (HaarCubic.Ct hAHerm.eigenvalues (star Q * u * P) j j).re * hM.eigenvalues j
-        = K j * (HaarCubic.Ct hAHerm.eigenvalues (star Q * u * P) j j).re
-          + Zbar * (HaarCubic.Ct hAHerm.eigenvalues (star Q * u * P) j j).re := by
+    have hKrw : ∀ j, (Rqc.Cubic.Ct hAHerm.eigenvalues (star Q * u * P) j j).re * hM.eigenvalues j
+        = K j * (Rqc.Cubic.Ct hAHerm.eigenvalues (star Q * u * P) j j).re
+          + Zbar * (Rqc.Cubic.Ct hAHerm.eigenvalues (star Q * u * P) j j).re := by
       intro j
       have hij : hM.eigenvalues j = K j + Zbar := by simp [hKdef]
       rw [hij]; ring
     simp_rw [hKrw, Finset.sum_add_distrib, ← Finset.mul_sum]
-    have hzero : ∑ j, (HaarCubic.Ct hAHerm.eigenvalues (star Q * u * P) j j).re = 0 := by
-      have hc := HaarCubic.trace_Ct hAHerm.eigenvalues (star Q * u * P) hSumA0
-      have hre : (∑ j, HaarCubic.Ct hAHerm.eigenvalues (star Q * u * P) j j).re = (0 : ℂ).re := by
+    have hzero : ∑ j, (Rqc.Cubic.Ct hAHerm.eigenvalues (star Q * u * P) j j).re = 0 := by
+      have hc := Rqc.Cubic.trace_Ct hAHerm.eigenvalues (star Q * u * P) hSumA0
+      have hre : (∑ j, Rqc.Cubic.Ct hAHerm.eigenvalues (star Q * u * P) j j).re = (0 : ℂ).re := by
         rw [hc]
       simpa [Complex.re_sum] using hre
     rw [hzero, mul_zero, add_zero]
@@ -430,29 +432,29 @@ theorem xi_four (hd : 4 ≤ d) (htr : (Setting.stepMat B).trace.re = d)
       = ∫ u, xi B u M ^ 4 * M.trace.re ^ 4 ∂haarU :=
     (integral_mul_const (M.trace.re ^ 4) (fun u => xi B u M ^ 4)).symm
   have hint_eq2 : ∀ u : UG (k + 1), xi B u M ^ 4 * M.trace.re ^ 4
-      = (∑ j, K j * (HaarCubic.Ct hAHerm.eigenvalues (star Q * u * P) j j).re) ^ 4 := by
+      = (∑ j, K j * (Rqc.Cubic.Ct hAHerm.eigenvalues (star Q * u * P) j j).re) ^ 4 := by
     intro u; rw [← mul_pow, hxi_eq u]
   have hint_eq : (∫ u, xi B u M ^ 4 ∂haarU) * M.trace.re ^ 4
-      = ∫ u, (∑ j, K j * (HaarCubic.Ct hAHerm.eigenvalues (star Q * u * P) j j).re) ^ 4 ∂haarU := by
+      = ∫ u, (∑ j, K j * (Rqc.Cubic.Ct hAHerm.eigenvalues (star Q * u * P) j j).re) ^ 4 ∂haarU := by
     rw [hint_eq1]; exact integral_congr_ae (Filter.Eventually.of_forall hint_eq2)
   have hinv : ∫ u : UG (k + 1),
-        (∑ j, K j * (HaarCubic.Ct hAHerm.eigenvalues (star Q * u * P) j j).re) ^ 4 ∂haarU
-      = ∫ u : UG (k + 1), (∑ j, K j * (HaarCubic.Ct hAHerm.eigenvalues u j j).re) ^ 4 ∂haarU := by
+        (∑ j, K j * (Rqc.Cubic.Ct hAHerm.eigenvalues (star Q * u * P) j j).re) ^ 4 ∂haarU
+      = ∫ u : UG (k + 1), (∑ j, K j * (Rqc.Cubic.Ct hAHerm.eigenvalues u j j).re) ^ 4 ∂haarU := by
     have e1 := integral_mul_left_eq_self (μ := haarU)
       (fun x : UG (k + 1) =>
-        (∑ j, K j * (HaarCubic.Ct hAHerm.eigenvalues (x * P) j j).re) ^ 4) (star Q)
+        (∑ j, K j * (Rqc.Cubic.Ct hAHerm.eigenvalues (x * P) j j).re) ^ 4) (star Q)
     have e2 := integral_mul_right_eq_self (μ := haarU)
-      (fun x : UG (k + 1) => (∑ j, K j * (HaarCubic.Ct hAHerm.eigenvalues x j j).re) ^ 4) P
+      (fun x : UG (k + 1) => (∑ j, K j * (Rqc.Cubic.Ct hAHerm.eigenvalues x j j).re) ^ 4) P
     exact e1.trans e2
-  -- Rate.diag4 + Rate.m4diag_eq + the power-sum bridge `hh4eq`
-  have hbound0 := Rate.diag4 hd hSumA0 K hSumK0
+  -- Rqc.DiagMoments.diag4 + Rqc.DiagMoments.m4diag_eq + the power-sum bridge `hh4eq`
+  have hbound0 := Rqc.DiagMoments.diag4 hd hSumA0 K hSumK0
   simp only [Fin.mk_zero] at hbound0
-  rw [Rate.m4diag_eq k hAHerm.eigenvalues hSumA0, hh4eq] at hbound0
+  rw [Rqc.DiagMoments.m4diag_eq k hAHerm.eigenvalues hSumA0, hh4eq] at hbound0
   have hfinal1 : (∫ u, xi B u M ^ 4 ∂haarU) * M.trace.re ^ 4
       ≤ cb ((k + 1 : ℕ) : ℝ) * h4 (k + 1) (Setting.stepC B)
           * (((k : ℝ) + 1) * ((M * M).trace.re / ((k : ℝ) + 1) - (M.trace.re / ((k : ℝ) + 1)) ^ 2)) ^ 2 := by
     calc (∫ u, xi B u M ^ 4 ∂haarU) * M.trace.re ^ 4
-        = ∫ u : UG (k + 1), (∑ j, K j * (HaarCubic.Ct hAHerm.eigenvalues u j j).re) ^ 4 ∂haarU := by
+        = ∫ u : UG (k + 1), (∑ j, K j * (Rqc.Cubic.Ct hAHerm.eigenvalues u j j).re) ^ 4 ∂haarU := by
           rw [hint_eq, hinv]
       _ ≤ cb ((k + 1 : ℕ) : ℝ) * h4 (k + 1) (Setting.stepC B) * (∑ i, K i ^ 2) ^ 2 := hbound0
       _ = cb ((k + 1 : ℕ) : ℝ) * h4 (k + 1) (Setting.stepC B)

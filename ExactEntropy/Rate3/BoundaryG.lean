@@ -1,6 +1,7 @@
 import ExactEntropy.Rate3.BoundaryGAux
 import RqcLean.Analysis.EulerMaclaurin
 import RqcLean.Spectral.PowerSums
+import RqcLean.Haar.DiagMoments
 
 /-!
 # Rate note 3, §7: the boundary groups `G_A, G_B, G_C` in `q(τ/d²)K + bε²` form (l. 321–352)
@@ -121,7 +122,7 @@ theorem GB_q :
   have hbr := Rate2.brackets_le (Setting.stepC B) hd hp2
   obtain ⟨b1, b2, b3, b4, -⟩ := hbr
   have hy := Rate2.d3_yP (Setting.stepC B)
-  unfold Rate2.omg at hBb hCb hDb
+  unfold Rqc.DiagMoments.omg at hBb hCb hDb
   unfold Rate2.GB
   set D := ((k + 3 : ℕ) : ℝ) with hDdef
   set κ := Rqc.PowerSums.κ (k + 3) (Setting.stepC B)
@@ -135,8 +136,8 @@ theorem GB_q :
   -- the three `|Φ − κℓ|`
   have P3 : |Rate2.PhiA B - κ * Rate2.ellA D| ≤ 3.67 * (q * κ / D ^ 2) + 0.2579 * ε ^ 2 * (κ / D) := by
     have e : Rate2.PhiA B - κ * Rate2.ellA D
-        = (Rate2.PhiA B - κ * Rate2.ellA D - 11 / 6 * Rate2.h3 (k + 3) (Setting.stepC B))
-          + 11 / 6 * Rate2.h3 (k + 3) (Setting.stepC B) := by ring
+        = (Rate2.PhiA B - κ * Rate2.ellA D - 11 / 6 * Rqc.DiagMoments.h3 (k + 3) (Setting.stepC B))
+          + 11 / 6 * Rqc.DiagMoments.h3 (k + 3) (Setting.stepC B) := by ring
     rw [e]
     refine (abs_add_le _ _).trans ?_
     rw [abs_of_nonneg hA0]
@@ -146,36 +147,36 @@ theorem GB_q :
   have P21 : |Rate2.PhiB B + Rate2.PhiC B - κ * (Rate2.ellB D + Rate2.ellC D)|
       ≤ 4.47 * (q * κ / D ^ 2) + 3.43 * ε ^ 2 * (κ / D) := by
     have e : Rate2.PhiB B + Rate2.PhiC B - κ * (Rate2.ellB D + Rate2.ellC D)
-        = (Rate2.PhiB B - κ * Rate2.ellB D - (-2 * Rate2.g3 (k + 3) (Setting.stepC B)
-            + 2 * Rate2.k3 (k + 3) (Setting.stepC B) - Rate2.h3 (k + 3) (Setting.stepC B) / 6))
-          + (-2 * Rate2.g3 (k + 3) (Setting.stepC B)
-            + 2 * Rate2.k3 (k + 3) (Setting.stepC B) - Rate2.h3 (k + 3) (Setting.stepC B) / 6)
-          + ((Rate2.PhiC B - κ * Rate2.ellC D - (Rate2.h3 (k + 3) (Setting.stepC B) / 3
-            + 3 / 2 * Rate2.k3 (k + 3) (Setting.stepC B) - Rate2.g3 (k + 3) (Setting.stepC B)))
-          + (Rate2.h3 (k + 3) (Setting.stepC B) / 3
-            + 3 / 2 * Rate2.k3 (k + 3) (Setting.stepC B) - Rate2.g3 (k + 3) (Setting.stepC B))) := by
+        = (Rate2.PhiB B - κ * Rate2.ellB D - (-2 * Rqc.DiagMoments.g3 (k + 3) (Setting.stepC B)
+            + 2 * Rqc.DiagMoments.k3 (k + 3) (Setting.stepC B) - Rqc.DiagMoments.h3 (k + 3) (Setting.stepC B) / 6))
+          + (-2 * Rqc.DiagMoments.g3 (k + 3) (Setting.stepC B)
+            + 2 * Rqc.DiagMoments.k3 (k + 3) (Setting.stepC B) - Rqc.DiagMoments.h3 (k + 3) (Setting.stepC B) / 6)
+          + ((Rate2.PhiC B - κ * Rate2.ellC D - (Rqc.DiagMoments.h3 (k + 3) (Setting.stepC B) / 3
+            + 3 / 2 * Rqc.DiagMoments.k3 (k + 3) (Setting.stepC B) - Rqc.DiagMoments.g3 (k + 3) (Setting.stepC B)))
+          + (Rqc.DiagMoments.h3 (k + 3) (Setting.stepC B) / 3
+            + 3 / 2 * Rqc.DiagMoments.k3 (k + 3) (Setting.stepC B) - Rqc.DiagMoments.g3 (k + 3) (Setting.stepC B))) := by
       ring
     rw [e]
     refine (abs_add_le _ _).trans ?_
-    have h1 := abs_add_le (Rate2.PhiB B - κ * Rate2.ellB D - (-2 * Rate2.g3 (k + 3) (Setting.stepC B)
-            + 2 * Rate2.k3 (k + 3) (Setting.stepC B) - Rate2.h3 (k + 3) (Setting.stepC B) / 6))
-          (-2 * Rate2.g3 (k + 3) (Setting.stepC B)
-            + 2 * Rate2.k3 (k + 3) (Setting.stepC B) - Rate2.h3 (k + 3) (Setting.stepC B) / 6)
-    have h2 := abs_add_le (Rate2.PhiC B - κ * Rate2.ellC D - (Rate2.h3 (k + 3) (Setting.stepC B) / 3
-            + 3 / 2 * Rate2.k3 (k + 3) (Setting.stepC B) - Rate2.g3 (k + 3) (Setting.stepC B)))
-          (Rate2.h3 (k + 3) (Setting.stepC B) / 3
-            + 3 / 2 * Rate2.k3 (k + 3) (Setting.stepC B) - Rate2.g3 (k + 3) (Setting.stepC B))
+    have h1 := abs_add_le (Rate2.PhiB B - κ * Rate2.ellB D - (-2 * Rqc.DiagMoments.g3 (k + 3) (Setting.stepC B)
+            + 2 * Rqc.DiagMoments.k3 (k + 3) (Setting.stepC B) - Rqc.DiagMoments.h3 (k + 3) (Setting.stepC B) / 6))
+          (-2 * Rqc.DiagMoments.g3 (k + 3) (Setting.stepC B)
+            + 2 * Rqc.DiagMoments.k3 (k + 3) (Setting.stepC B) - Rqc.DiagMoments.h3 (k + 3) (Setting.stepC B) / 6)
+    have h2 := abs_add_le (Rate2.PhiC B - κ * Rate2.ellC D - (Rqc.DiagMoments.h3 (k + 3) (Setting.stepC B) / 3
+            + 3 / 2 * Rqc.DiagMoments.k3 (k + 3) (Setting.stepC B) - Rqc.DiagMoments.g3 (k + 3) (Setting.stepC B)))
+          (Rqc.DiagMoments.h3 (k + 3) (Setting.stepC B) / 3
+            + 3 / 2 * Rqc.DiagMoments.k3 (k + 3) (Setting.stepC B) - Rqc.DiagMoments.g3 (k + 3) (Setting.stepC B))
     have e2 : ε ^ 2 * (κ / D) = ε ^ 2 * (κ / D) := rfl
     linarith
   have P111 : |Rate2.PhiD B - κ * Rate2.ellD D| ≤ 4.9 * (q * κ / D ^ 2) + 9.9 * ε ^ 2 * (κ / D) := by
     have e : Rate2.PhiD B - κ * Rate2.ellD D
         = (Rate2.PhiD B - κ * Rate2.ellD D
           - (2 * Rqc.PowerSums.p (Setting.stepC B) 3 / (D * (D - 1) * (D - 2))
-            + Rate2.k3 (k + 3) (Setting.stepC B) - 2 * Rate2.g3 (k + 3) (Setting.stepC B)
-            - Rate2.h3 (k + 3) (Setting.stepC B) / 6))
+            + Rqc.DiagMoments.k3 (k + 3) (Setting.stepC B) - 2 * Rqc.DiagMoments.g3 (k + 3) (Setting.stepC B)
+            - Rqc.DiagMoments.h3 (k + 3) (Setting.stepC B) / 6))
           + (2 * Rqc.PowerSums.p (Setting.stepC B) 3 / (D * (D - 1) * (D - 2))
-            + Rate2.k3 (k + 3) (Setting.stepC B) - 2 * Rate2.g3 (k + 3) (Setting.stepC B)
-            - Rate2.h3 (k + 3) (Setting.stepC B) / 6) := by ring
+            + Rqc.DiagMoments.k3 (k + 3) (Setting.stepC B) - 2 * Rqc.DiagMoments.g3 (k + 3) (Setting.stepC B)
+            - Rqc.DiagMoments.h3 (k + 3) (Setting.stepC B) / 6) := by ring
     rw [e]
     refine (abs_add_le _ _).trans ?_
     linarith
@@ -263,7 +264,7 @@ theorem GC_q :
   have hD0 : (0 : ℝ) < ((k + 3 : ℕ) : ℝ) := by linarith
   have hE := Rate2.PsiE_bound B htr hd hε hp2
   obtain ⟨-, -, -, -, b5⟩ := Rate2.brackets_le (Setting.stepC B) hd hp2
-  unfold Rate2.omg at hE
+  unfold Rqc.DiagMoments.omg at hE
   unfold Rate2.GC
   unfold Rate2.LamE at hE ⊢
   set D := ((k + 3 : ℕ) : ℝ) with hDdef
@@ -277,8 +278,8 @@ theorem GC_q :
   have hEr : |Rate2.Psi11 B 2 - (1 + κ * (-(D + 3) / D ^ 2))| ≤ Eb := by
     have e : Rate2.Psi11 B 2 - (1 + κ * (-(D + 3) / D ^ 2))
         = (Rate2.Psi11 B 2 - (1 + κ * (-(D + 3) / D ^ 2))
-            - (Rate2.k3 (k + 3) (Setting.stepC B) - 2 * Rate2.g3 (k + 3) (Setting.stepC B)))
-          + (Rate2.k3 (k + 3) (Setting.stepC B) - 2 * Rate2.g3 (k + 3) (Setting.stepC B)) := by ring
+            - (Rqc.DiagMoments.k3 (k + 3) (Setting.stepC B) - 2 * Rqc.DiagMoments.g3 (k + 3) (Setting.stepC B)))
+          + (Rqc.DiagMoments.k3 (k + 3) (Setting.stepC B) - 2 * Rqc.DiagMoments.g3 (k + 3) (Setting.stepC B)) := by ring
     rw [e]; refine (abs_add_le _ _).trans ?_; rw [hEb]; linarith
   have hLE : |κ * (-(D + 3) / D ^ 2)| = κ / D * ((D + 3) / D) := by
     rw [neg_div, mul_neg, abs_neg, abs_of_nonneg (by positivity)]; field_simp

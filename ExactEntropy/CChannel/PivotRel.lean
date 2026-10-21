@@ -1,5 +1,5 @@
 import ExactEntropy.CChannel.PivotAlgebra
-import ExactEntropy.HaarCubic
+import RqcLean.Haar.Twirl3
 import RqcLean.Analysis.LogTaylor
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import RqcLean.Spectral.Alternant
@@ -106,12 +106,12 @@ theorem pivR_integrated (c : Fin d → ℝ) (hc0 : ∑ i, c i = 0) (hd : 3 ≤ d
     pivR_integrable_of_continuous
       (Complex.continuous_re.comp (hb.star.dotProduct (hT.matrix_mulVec hb)))
   -- the integrals
-  have Ea : ∫ U, a U ∂Rqc.haarU = 0 := HaarCubic.E_diag hc0 ⟨k, hk⟩
+  have Ea : ∫ U, a U ∂Rqc.haarU = 0 := Rqc.Cubic.E_diag hc0 ⟨k, hk⟩
   have EB : ∫ U, B U ∂Rqc.haarU = k * p c 2 / ((d : ℝ) ^ 2 - 1) :=
-    HaarCubic.E_colAbove_normSq hc0 k hk
+    Rqc.Cubic.E_colAbove_normSq hc0 k hk
   have EQ : ∫ U, Q U ∂Rqc.haarU
       = k * (d * k - 2) * p c 3 / (((d : ℝ) - 2) * (d - 1) * (d + 1) * (d + 2)) :=
-    HaarCubic.E_bCb hc0 hd k hk
+    Rqc.Cubic.E_bCb hc0 hd k hk
   -- the pointwise remainder
   set g : Rqc.UG d → ℝ := fun U => π U - 1 - (a U - B U + Q U) with hg
   have hgi : Integrable g Rqc.haarU :=

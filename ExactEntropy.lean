@@ -6,7 +6,6 @@ import ExactEntropy.CChannel.PivotAlgebra
 import ExactEntropy.CChannel.PivotRel
 import ExactEntropy.CChannel.PivotM1
 import ExactEntropy.HaarStep
-import ExactEntropy.HaarCubic
 import ExactEntropy.CleanFromExplicit
 import ExactEntropy.FluctSimple
 import ExactEntropy.VarZBound
@@ -29,13 +28,11 @@ import ExactEntropy.Statement
 import ExactEntropy.Proof
 import ExactEntropy.Rate.Defs
 import ExactEntropy.Rate.Master1
-import ExactEntropy.Rate.HaarMoments
 import ExactEntropy.Rate.OneStep2
 import ExactEntropy.Rate.ExactCov
 import ExactEntropy.Rate.CovB
 import ExactEntropy.Rate.CovCompT
 import ExactEntropy.Rate.CovComp
-import ExactEntropy.Rate.Sphere4
 import ExactEntropy.Rate.Diag4
 import ExactEntropy.Rate.ZStep
 import ExactEntropy.Rate.Zeta4Moment

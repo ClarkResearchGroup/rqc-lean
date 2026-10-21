@@ -11,8 +11,10 @@ No lemmas here; everything is a definition so that the other `Rate/*` files can 
 without importing each other.
 
 * `Ub d τ ε` — eq. (U), bound for `E ζ⁴` (`ℳ = FluctSimple.Mb d τ ε`);
-* `cb d`, `h4 d c` — Lemma diag4 (`c_b` and the sphere moment `h₄ = E C̃₁₁⁴`);
-* `yP` — `y` of §3; `r1`, `r2` — the relative errors of Lemmas P1, P2.
+* `r1`, `r2` — the relative errors of Lemmas P1, P2.
+
+`cb d` (`c_b` of Lemma diag4), `h4 d c` (the sphere moment `h₄ = E C̃₁₁⁴`) and `yP d c` (`y` of §3, `E u² = y`) are in
+`RqcLean/Haar/DiagMoments.lean` (`Rqc.DiagMoments.cb`, `h4`, `yP`).
 -/
 
 open Real
@@ -23,16 +25,6 @@ namespace Rate
 
 /-- eq. (U): `U = (3.25 τ + 12.3 ε √τ)² ℳ / d⁴`, `ℳ = FluctSimple.Mb d τ ε` -/
 def Ub (d τ ε : ℝ) : ℝ := (3.25 * τ + 12.3 * ε * √τ) ^ 2 * FluctSimple.Mb d τ ε / d ^ 4
-
-/-- Lemma diag4: `c_b = 3(d² − 3d + 3)/((d−2)(d−3))` -/
-def cb (d : ℝ) : ℝ := 3 * (d ^ 2 - 3 * d + 3) / ((d - 2) * (d - 3))
-
-/-- Lemma diag4: `h₄ = (3p₂² + 6p₄)/(d(d+1)(d+2)(d+3))` (the value of `E C̃₁₁⁴` for `tr C = 0`) -/
-def h4 (d : ℕ) (c : Fin d → ℝ) : ℝ :=
-  (3 * Rqc.PowerSums.p c 2 ^ 2 + 6 * Rqc.PowerSums.p c 4) / ((d : ℝ) * (d + 1) * (d + 2) * (d + 3))
-
-/-- `y = κ(d−1)/d² = p₂/(d(d+1))` (so `ζ_{(2)} = 1 + y`, `E u² = y`) -/
-def yP (d : ℕ) (c : Fin d → ℝ) : ℝ := Rqc.PowerSums.p c 2 / ((d : ℝ) * ((d : ℝ) + 1))
 
 /-- Lemma P1: `r₁ = 2q/(3(d+2)) + ε²/(12(1−ε)²)` -/
 def r1 (d q ε : ℝ) : ℝ := 2 * q / (3 * (d + 2)) + ε ^ 2 / (12 * (1 - ε) ^ 2)

@@ -1,5 +1,5 @@
 import ExactEntropy.CChannel.PivotAlgebra
-import ExactEntropy.HaarCubic
+import RqcLean.Haar.Twirl3
 import Mathlib.Analysis.Calculus.ParametricIntegral
 import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
@@ -14,7 +14,7 @@ For `m = 1` the pivot is `π₀(M) = M₀₀` (empty block); put `u = Re (U diag
 `g₁ = E[(1+u) log(1+u)]` (the `n`-derivative at `n = 1` of `E (1+u)^n`) is estimated: with
 `(1+u) log(1+u) = u + u²/2 − u³/6 + F(u)`, `0 ≤ F(u) ≤ u⁴/(12(1−ε)) ≤ ε² u²/(12(1−ε)³)`
 (`F'' (u) = u²/(1+u)`), and the Haar moments `E u = 0`, `E u² = p₂/(d(d+1))`,
-`E u³ = 2p₃/(d(d+1)(d+2))` of `HaarCubic`:
+`E u³ = 2p₃/(d(d+1)(d+2))` of `Rqc.Cubic`:
 
 * `m1P_hasDerivAt`: `HasDerivAt (fun n => ψ_{δ+ne₁}(A)) g₁ 1`, `g₁ = E[w log w]`;
 * `m1P_rel`: `g₁ = κ(d−1)/(2d²) (1 + η₁)`, `|η₁| ≤ ρ₁P d c`;
@@ -160,13 +160,13 @@ section haar
 variable {k : ℕ} (c : Fin (k + 1) → ℝ)
 
 /-- `u(U) = Re (U diag(c) U†)₀₀` -/
-abbrev pm1u (U : UG (k + 1)) : ℝ := (HaarCubic.Ct c U 0 0).re
+abbrev pm1u (U : UG (k + 1)) : ℝ := (Rqc.Cubic.Ct c U 0 0).re
 
 theorem pm1u_abs_le (U : UG (k + 1)) : |pm1u c U| ≤ ε c :=
   pivA_diag_re_le U c (Rqc.PowerSums.abs_le_eps c) 0
 
 theorem pm1u_continuous : Continuous (pm1u c) :=
-  Complex.continuous_re.comp (HaarCubic.continuous_Ct_apply c 0 0)
+  Complex.continuous_re.comp (Rqc.Cubic.continuous_Ct_apply c 0 0)
 
 theorem pm1_integrable_of_continuous {f : UG (k + 1) → ℝ} (hf : Continuous f) :
     Integrable f (haarU (d := k + 1)) :=
@@ -175,7 +175,7 @@ theorem pm1_integrable_of_continuous {f : UG (k + 1) → ℝ} (hf : Continuous f
 theorem pm1_pivot_eq (U : UG (k + 1)) :
     schurPivot 0 (Nat.succ_pos k) (cj U (diagonal fun i => ((1 + c i : ℝ) : ℂ))) = 1 + pm1u c U := by
   rw [pm1_schurPivot_zero, pivA_cj_one_add]
-  simp [pm1u, HaarCubic.Ct, HaarCubic.Dm, pivCt]
+  simp [pm1u, Rqc.Cubic.Ct, Rqc.Cubic.Dm, pivCt]
 
 variable {c}
 
@@ -216,12 +216,12 @@ theorem m1P_rel {k : ℕ} (hd : 3 ≤ k + 1) (c : Fin (k + 1) → ℝ) (hc0 : �
   have hApos : 0 < A := by rw [hAeq]; positivity
   -- moments
   have hc1 : Continuous (pm1u c) := pm1u_continuous c
-  have hE1 : ∫ U, pm1u c U ∂haarU = 0 := HaarCubic.E_diag hc0 0
+  have hE1 : ∫ U, pm1u c U ∂haarU = 0 := Rqc.Cubic.E_diag hc0 0
   have hE2 : ∫ U, pm1u c U ^ 2 ∂haarU = 2 * A := by
-    rw [HaarCubic.E_diag_sq hc0 (by omega) 0, hAeq, hdd]
+    rw [Rqc.Cubic.E_diag_sq hc0 (by omega) 0, hAeq, hdd]
     field_simp
   have hE3 : ∫ U, pm1u c U ^ 3 ∂haarU = 2 * p c 3 / ((d : ℝ) * (d + 1) * (d + 2)) :=
-    HaarCubic.E_diag_cube hc0 hd 0
+    Rqc.Cubic.E_diag_cube hc0 hd 0
   -- remainder
   set K : ℝ := ε c ^ 2 / (12 * (1 - ε c) ^ 3) with hK
   have hFb : ∀ U, 0 ≤ pm1F (pm1u c U) ∧ pm1F (pm1u c U) ≤ K * pm1u c U ^ 2 := fun U =>

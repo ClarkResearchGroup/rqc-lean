@@ -2,6 +2,7 @@ import ExactEntropy.Rate3.Regroup
 import ExactEntropy.Rate2.OneStep3
 import RqcLean.Analysis.LogTaylor
 import RqcLean.Spectral.PowerSums
+import RqcLean.Haar.DiagMoments
 
 /-!
 # Rate note 3, eq. (6.1): the ratio lemmas with the sharp constants of the table (l. 252–266)
@@ -195,16 +196,16 @@ theorem theta2_sharp (hB : IsUnit B.det) (htr : (Setting.stepMat B).trace.re = d
     positivity
   have hN : κ * ((m : ℝ) - 1) / d ≤ κ := by
     rw [div_le_iff₀ hD0]; exact mul_le_mul_of_nonneg_left (by linarith) hκ0
-  have hR : 3 * Rate2.epsP c * Rate2.omg d c * ((m : ℝ) - 1)
+  have hR : 3 * Rate2.epsP c * Rqc.DiagMoments.omg d c * ((m : ℝ) - 1)
       ≤ 3 * (33 / 32 * ε ^ 2) * (κ * ((m : ℝ) - 1) / d) := by
     have h1 : Rate2.epsP c ≤ 33 / 32 * ε ^ 2 := by
       show ε ^ 2 / (1 - ε) ≤ _
       rw [div_le_iff₀ (by linarith)]; nlinarith
-    have e1 : Rate2.omg d c * ((m : ℝ) - 1) = κ * ((m : ℝ) - 1) / d := by
+    have e1 : Rqc.DiagMoments.omg d c * ((m : ℝ) - 1) = κ * ((m : ℝ) - 1) / d := by
       show κ / d * _ = _; ring
     have := mul_le_mul_of_nonneg_right h1 hN0
-    have e2 : 3 * Rate2.epsP c * Rate2.omg d c * ((m : ℝ) - 1)
-        = 3 * (Rate2.epsP c * (Rate2.omg d c * ((m : ℝ) - 1))) := by ring
+    have e2 : 3 * Rate2.epsP c * Rqc.DiagMoments.omg d c * ((m : ℝ) - 1)
+        = 3 * (Rate2.epsP c * (Rqc.DiagMoments.omg d c * ((m : ℝ) - 1))) := by ring
     rw [e2, e1]; linarith
   obtain ⟨hg, -, hk, hl, hk111⟩ := Rate2.abs_deg3_le (c := c) (by omega) hp2
   have hqκ : 0 ≤ q * κ := mul_nonneg hq0 hκ0
@@ -223,7 +224,7 @@ theorem theta2_sharp (hB : IsUnit B.det) (htr : (Setting.stepMat B).trace.re = d
   have hzb : |PP - OneStep.zeta B m - lam| ≤ 2 * q * (κ / (d : ℝ) ^ 2)
       + 3 * (33 / 32 * ε ^ 2) * (κ * ((m : ℝ) - 1) / d) := by
     refine hb.trans ?_
-    have hA : 2 * |Rate2.g3 d c| + |Rate2.k3 d c| ≤ 2 * q * (κ / (d : ℝ) ^ 2) := by
+    have hA : 2 * |Rqc.DiagMoments.g3 d c| + |Rqc.DiagMoments.k3 d c| ≤ 2 * q * (κ / (d : ℝ) ^ 2) := by
       have e : 2 * (q * κ / ((d : ℝ) * ((d : ℝ) + 2))) + 2 * q * κ / ((d : ℝ) ^ 2 * ((d : ℝ) + 2))
           = 2 * q * (κ / (d : ℝ) ^ 2) * (((d : ℝ) + 1) / ((d : ℝ) + 2)) := by
         field_simp
@@ -284,16 +285,16 @@ theorem theta11_sharp (hB : IsUnit B.det) (htr : (Setting.stepMat B).trace.re = 
     positivity
   have hN : κ * ((m : ℝ) - 1) / d ≤ κ := by
     rw [div_le_iff₀ hD0]; exact mul_le_mul_of_nonneg_left (by linarith) hκ0
-  have hR : 3 * Rate2.epsP c * Rate2.omg d c * ((m : ℝ) - 1)
+  have hR : 3 * Rate2.epsP c * Rqc.DiagMoments.omg d c * ((m : ℝ) - 1)
       ≤ 3 * (33 / 32 * ε ^ 2) * (κ * ((m : ℝ) - 1) / d) := by
     have h1 : Rate2.epsP c ≤ 33 / 32 * ε ^ 2 := by
       show ε ^ 2 / (1 - ε) ≤ _
       rw [div_le_iff₀ (by linarith)]; nlinarith
-    have e1 : Rate2.omg d c * ((m : ℝ) - 1) = κ * ((m : ℝ) - 1) / d := by
+    have e1 : Rqc.DiagMoments.omg d c * ((m : ℝ) - 1) = κ * ((m : ℝ) - 1) / d := by
       show κ / d * _ = _; ring
     have := mul_le_mul_of_nonneg_right h1 hN0
-    have e2 : 3 * Rate2.epsP c * Rate2.omg d c * ((m : ℝ) - 1)
-        = 3 * (Rate2.epsP c * (Rate2.omg d c * ((m : ℝ) - 1))) := by ring
+    have e2 : 3 * Rate2.epsP c * Rqc.DiagMoments.omg d c * ((m : ℝ) - 1)
+        = 3 * (Rate2.epsP c * (Rqc.DiagMoments.omg d c * ((m : ℝ) - 1))) := by ring
     rw [e2, e1]; linarith
   obtain ⟨hg, -, hk, hl, hk111⟩ := Rate2.abs_deg3_le (c := c) (by omega) hp2
   have hqκ : 0 ≤ q * κ := mul_nonneg hq0 hκ0
@@ -309,11 +310,11 @@ theorem theta11_sharp (hB : IsUnit B.det) (htr : (Setting.stepMat B).trace.re = 
     nlinarith
   have hzb : |PP - OneStep.zeta B m - lam| ≤ 2 * q * (κ / (d : ℝ) ^ 2)
       + 3 * (33 / 32 * ε ^ 2) * (κ * ((m : ℝ) - 1) / d) := by
-    have hb' : |PP - OneStep.zeta B m - lam| ≤ 2 * |Rate2.g3 d c| + |Rate2.k111 d c| + |Rate2.l3 d c|
-        + 3 * Rate2.epsP c * Rate2.omg d c * ((m : ℝ) - 1) := by
+    have hb' : |PP - OneStep.zeta B m - lam| ≤ 2 * |Rqc.DiagMoments.g3 d c| + |Rqc.DiagMoments.k111 d c| + |Rqc.DiagMoments.l3 d c|
+        + 3 * Rate2.epsP c * Rqc.DiagMoments.omg d c * ((m : ℝ) - 1) := by
       rw [hlam_def, sub_neg_eq_add]; exact hb
     refine hb'.trans ?_
-    have hA : 2 * |Rate2.g3 d c| + |Rate2.k111 d c| + |Rate2.l3 d c| ≤ 2 * q * (κ / (d : ℝ) ^ 2) := by
+    have hA : 2 * |Rqc.DiagMoments.g3 d c| + |Rqc.DiagMoments.k111 d c| + |Rqc.DiagMoments.l3 d c| ≤ 2 * q * (κ / (d : ℝ) ^ 2) := by
       have h2 : (0 : ℝ) < (d : ℝ) - 2 := by linarith
       have e : 2 * (q * κ / ((d : ℝ) * ((d : ℝ) + 2)))
             + 4 * q * κ / ((d : ℝ) ^ 2 * ((d : ℝ) + 2) * ((d : ℝ) - 2))

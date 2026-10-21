@@ -59,7 +59,8 @@ Induction on d through the first pivot (Gelfand–Tsetlin / Dixon–Anderson). P
 - `Analysis/DiffUnderIntegral.lean` — domination bounds `|y^x log y|`, `|y^x|` for differentiating under `E` at `n = 1`.
 
 ## §3 One step (`sec:onestep`)
-- `HaarCubic.lean` — Haar moments of degree ≤ 3 (`E_diag`, `E_diag_sq`, `E_diag_cube`, `E_bCb`).
+- `HaarCubic.lean` — moved to `RqcLean/Haar/Twirl3.lean` (namespace `Rqc.Cubic`): Haar moments of degree ≤ 3 (`E_diag`, `E_diag_sq`,
+  `E_diag_cube`, `E_bCb`).
 - `CChannel/PivotAlgebra.lean` — deterministic algebra of the pivot of `U diag(1+c) U†` (Lemma `schur`; the generic part is in `RqcLean/Matrix/Pivot.lean`).
 - `CChannel/PivotRel.lean` — Proposition `relnew` (per-step eigenvalue via the pivot formula), `ρmP`.
 - `CChannel/PivotM1.lean` — the label `m = 1` (`m1P_rel`, `ρ₁P`, `ρ₁P_term`).
@@ -107,10 +108,13 @@ notes 2 and 3 and removed; this directory now keeps the lemmas those later notes
 - `CovB.lean` — the Brownian covariance, closed form (`prop:covBclosed`) and the `σ` bound used by `Rate2.BrownExp`.
 - `CovCompT.lean` — scalar lemmas (harmonic-number bounds, exponential bounds) for `CovComp.lean`.
 - `CovComp.lean` — the covariance split `covComp_split` and the `Δ_I` bound, used by `Rate3.Boundary`/`Rate3.Regroup`.
-- `Sphere4.lean` — the degree-four sphere moment `h₄` via Dirichlet moments (`lem:diag4`).
-- `Diag4.lean` — the fourth moment of a Haar diagonal functional (`lem:diag4`).
+- `Sphere4.lean` — moved to `RqcLean/Haar/RowDirichlet.lean` (`Rqc.HC.dirichlet_moment`) and `RqcLean/Haar/DiagMoments.lean`
+  (`Rqc.DiagMoments.sphere_moment4`, `m4diag_eq`, `h4_bounds`): the degree-four sphere moment `h₄` via Dirichlet moments (`lem:diag4`).
+- `Diag4.lean` — the fourth moment of a Haar diagonal functional (`lem:diag4`) is `Rqc.DiagMoments.diag4` in
+  `RqcLean/Haar/DiagMoments.lean`; the file keeps `cb_le`.
 - `ZStep.lean` — one step of `Z` (`lem:Zstep`).
-- `HaarMoments.lean` — the degree ≤ 3 Haar moments used by Lemmas P1–P3.
+- `HaarMoments.lean` — moved to `RqcLean/Haar/DiagMoments.lean` (`Rqc.DiagMoments.E_diag_mul_diag`, `E_g3_closed`, `E_k3_closed`,
+  `E_l3_closed`, `E_u_colAbove`, `abs_g3_h3_le`): the degree ≤ 3 Haar moments used by Lemmas P1–P3.
 - `OneStep2.lean` — one step, the values `E[π₁ π_mⁿ]` (Lemmas P1, P2, P3).
 - `Zeta4Moment.lean` — the fourth moment of `ζ = Z − 1` (`lem:bihari`, `prop:zeta4`).
 - `Decomp.lean` — the log-ratio bound `lem:LA2` (`abs_G_le`), used by `Rate2.Cubic`.
@@ -131,7 +135,8 @@ keeps the parts it still supplies (`T2_split`, the groups `GA`, `GB`, `GC`, `GD2
 - `O3Ident.lean` — Lemma 4.4(i): the seven exponential-polynomial identities.
 - `O3.lean` — Lemma 4.4: the seven third-order bounds.
 - `BrownExp.lean` — the Brownian expansions, Corollary 4.5.
-- `HaarMoments3.lean` — degree-three Haar moments in `Rate2` form.
+- `HaarMoments3.lean` — degree-three Haar moments in `Rate2` form are in `RqcLean/Haar/DiagMoments.lean` (`Rqc.DiagMoments.E_h3`,
+  `E_k3`, `E_g3`, `E_l3`, `E_uw`, `E_offdiag`, `E_f3`, `E_k111`, `E_det3`); the file keeps `abs_deg3_le`.
 - `OneStep3.lean` — one step: pivot forms, degree-three partition values, bulk labels (`bulk2`, `bulk11`).
 - `Deriv3b.lean`, `Deriv3a.lean` — Haar integration and scalar-bound helpers for `Deriv3.lean` (Lemma 5.3).
 - `Bulk.lean` — the Haar/pivot form of the bulk expansions (Lemma 5.2).

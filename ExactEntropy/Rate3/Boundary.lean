@@ -4,6 +4,7 @@ import ExactEntropy.Rate2.Deriv3
 import ExactEntropy.Rate3.BoundaryG
 import RqcLean.Spectral.HarishChandra.Assembly
 import RqcLean.Spectral.PowerSums
+import RqcLean.Haar.DiagMoments
 
 /-!
 # Rate note 3, §7: the boundary terms in `q(τ/d²)K + bε²` form (l. 321–352)
@@ -60,8 +61,8 @@ theorem dII_q_aux (hB : IsUnit B.det) (htr : (Setting.stepMat B).trace.re = (k +
   have hqε : |Rqc.PowerSums.p (Setting.stepC B) 3| / Rqc.PowerSums.p (Setting.stepC B) 2
       ≤ Rqc.PowerSums.ε (Setting.stepC B) := by rw [div_le_iff₀ hp2]; exact Rqc.PowerSums.abs_p3_le _
   have hc0 : ∑ i, Setting.stepC B i = 0 := Setting.sum_stepC B htr
-  have hP1 : |Rate.Psi1' B - 3 / 2 * Rate.yP (k + 2) (Setting.stepC B)|
-      ≤ Rate.yP (k + 2) (Setting.stepC B) * Rate.r1 ((k + 2 : ℕ) : ℝ)
+  have hP1 : |Rate.Psi1' B - 3 / 2 * Rqc.DiagMoments.yP (k + 2) (Setting.stepC B)|
+      ≤ Rqc.DiagMoments.yP (k + 2) (Setting.stepC B) * Rate.r1 ((k + 2 : ℕ) : ℝ)
           (|Rqc.PowerSums.p (Setting.stepC B) 3| / Rqc.PowerSums.p (Setting.stepC B) 2)
           (Rqc.PowerSums.ε (Setting.stepC B)) :=
     Rate.P1 (k := k + 1) (by omega) (Setting.stepC B) hc0 hε hp2
@@ -87,7 +88,7 @@ theorem dII_q_aux (hB : IsUnit B.det) (htr : (Setting.stepMat B).trace.re = (k +
   have hτd' : Rqc.PowerSums.κ (k + 2) (Setting.stepC B) * t ≤ ((k + 2 : ℕ) : ℝ) / 8 := hτd
   have ht0 : (0 : ℝ) ≤ t := Nat.cast_nonneg t
   have ht1 : (1 : ℝ) ≤ t := by exact_mod_cast ht
-  unfold Rate.yP Rate.r1 at hP1
+  unfold Rqc.DiagMoments.yP Rate.r1 at hP1
   unfold Rate.r2 at hP2
   unfold Rate.ΔII Rate.alphaB Rate.alphaB' Rate.tauB Rate2.qq
   rw [hz2, hz11, hn2, hn11]

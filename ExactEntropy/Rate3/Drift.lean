@@ -1,6 +1,7 @@
 import ExactEntropy.Rate3.Defs
 import RqcLean.Analysis.LogTaylor
 import RqcLean.Spectral.PowerSums
+import RqcLean.Haar.Twirl3
 
 /-!
 # Rate note 3, §3: the exact first-order drift (`lem:drift`, l. 146–161)
@@ -337,13 +338,13 @@ theorem g1_exact {k : ℕ} (B : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ)
   have hAeq : A = Rqc.PowerSums.p c 2 / (2 * d * ((d : ℝ) + 1)) := CChannel.pm1_kappa_form (by omega) c
   have hApos : 0 < A := by rw [hAeq]; positivity
   have hc1 : Continuous (CChannel.pm1u c) := CChannel.pm1u_continuous c
-  have hE1 : ∫ U, CChannel.pm1u c U ∂Rqc.haarU = 0 := HaarCubic.E_diag hc0 0
+  have hE1 : ∫ U, CChannel.pm1u c U ∂Rqc.haarU = 0 := Rqc.Cubic.E_diag hc0 0
   have hE2 : ∫ U, CChannel.pm1u c U ^ 2 ∂Rqc.haarU = 2 * A := by
-    rw [HaarCubic.E_diag_sq hc0 (by omega) 0, hAeq, hdd]
+    rw [Rqc.Cubic.E_diag_sq hc0 (by omega) 0, hAeq, hdd]
     field_simp
   have hE3 : ∫ U, CChannel.pm1u c U ^ 3 ∂Rqc.haarU
       = 2 * Rqc.PowerSums.p c 3 / ((d : ℝ) * (d + 1) * (d + 2)) :=
-    HaarCubic.E_diag_cube hc0 hd 0
+    Rqc.Cubic.E_diag_cube hc0 hd 0
   set K : ℝ := Rqc.PowerSums.ε c ^ 2 / (12 * (1 - Rqc.PowerSums.ε c) ^ 3) with hK
   have hFb : ∀ U, 0 ≤ CChannel.pm1F (CChannel.pm1u c U)
       ∧ CChannel.pm1F (CChannel.pm1u c U) ≤ K * CChannel.pm1u c U ^ 2 := fun U =>

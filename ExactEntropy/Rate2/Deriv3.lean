@@ -4,6 +4,8 @@ import RqcLean.Spectral.Alternant
 import RqcLean.Spectral.Labels
 import RqcLean.Spectral.PowerSums
 import RqcLean.Spectral.Psi
+import RqcLean.Haar.DiagMoments
+import RqcLean.Haar.Twirl3
 
 /-!
 # Rate note 2, §5: derivative values and the label `e₁ + 2e₂` (`lem:deriv`, l. 510–582)
@@ -25,6 +27,7 @@ bounds of `Deriv3a` integrated against the Haar moments); `Ψ_e = E[(1+u)π₁²
 `κℓ_•` are the Brownian values `Rqc.PowerSums.κ * ellA D` etc. (`κℓ_a = 5y/2`).
 -/
 
+open Rqc.DiagMoments (g3 h3 k3 omg)
 open MeasureTheory Matrix Rqc Real
 open Rqc.Spherical (staircase shift)
 
@@ -36,23 +39,23 @@ variable {k : ℕ} (B : Matrix (Fin (k + 3)) (Fin (k + 3)) ℂ)
 
 /-- `Φ_a = E[π₀³ log π₀] = E[(1+u)³ log(1+u)]` -/
 def PhiA : ℝ :=
-  ∫ U, (1 + (HaarCubic.Ct (Setting.stepC B) U 0 0).re) ^ 3
-    * Real.log (1 + (HaarCubic.Ct (Setting.stepC B) U 0 0).re) ∂haarU
+  ∫ U, (1 + (Rqc.Cubic.Ct (Setting.stepC B) U 0 0).re) ^ 3
+    * Real.log (1 + (Rqc.Cubic.Ct (Setting.stepC B) U 0 0).re) ∂haarU
 
 /-- `Φ_b = E[π₀² π₁ log π₁]` -/
 def PhiB : ℝ :=
-  ∫ U, (1 + (HaarCubic.Ct (Setting.stepC B) U 0 0).re) ^ 2
+  ∫ U, (1 + (Rqc.Cubic.Ct (Setting.stepC B) U 0 0).re) ^ 2
     * (Rate.piv (Setting.stepC B) 1 (by omega) U * Real.log (Rate.piv (Setting.stepC B) 1 (by omega) U))
     ∂haarU
 
 /-- `Φ_c = E[π₀² π₁ log π₀]` -/
 def PhiC : ℝ :=
-  ∫ U, (1 + (HaarCubic.Ct (Setting.stepC B) U 0 0).re) ^ 2 * Rate.piv (Setting.stepC B) 1 (by omega) U
-    * Real.log (1 + (HaarCubic.Ct (Setting.stepC B) U 0 0).re) ∂haarU
+  ∫ U, (1 + (Rqc.Cubic.Ct (Setting.stepC B) U 0 0).re) ^ 2 * Rate.piv (Setting.stepC B) 1 (by omega) U
+    * Real.log (1 + (Rqc.Cubic.Ct (Setting.stepC B) U 0 0).re) ∂haarU
 
 /-- `Φ_d = E[π₀ π₁ π₂ log π₂]` -/
 def PhiD : ℝ :=
-  ∫ U, (1 + (HaarCubic.Ct (Setting.stepC B) U 0 0).re) * Rate.piv (Setting.stepC B) 1 (by omega) U
+  ∫ U, (1 + (Rqc.Cubic.Ct (Setting.stepC B) U 0 0).re) * Rate.piv (Setting.stepC B) 1 (by omega) U
     * (Rate.piv (Setting.stepC B) 2 (by omega) U * Real.log (Rate.piv (Setting.stepC B) 2 (by omega) U))
     ∂haarU
 
@@ -94,7 +97,7 @@ private theorem d3_exp_D (i : Fin (k + 3)) :
 /-- pivots of `V diag(y_A) V†`: `π₀ = 1 + u`, `π_m = Rate.piv` -/
 private theorem d3_piv_zero (V : UG (k + 3)) :
     Rqc.pivots (cj V (diagonal fun i => (Setting.stepEig B i : ℂ))) 0
-      = 1 + (HaarCubic.Ct (Setting.stepC B) V 0 0).re := by
+      = 1 + (Rqc.Cubic.Ct (Setting.stepC B) V 0 0).re := by
   rw [show (0 : Fin (k + 3)) = ⟨0, by omega⟩ from rfl, Walk.pivots_zero]
   exact OneStep.entry_eq_one_add_u (k := k + 2) B V
 
@@ -192,7 +195,7 @@ theorem PhiA_bound :
       ∧ PhiA B - Rqc.PowerSums.κ (k + 3) (Setting.stepC B) * ellA ((k + 3 : ℕ) : ℝ)
           - 11 / 6 * h3 (k + 3) (Setting.stepC B)
         ≤ Rqc.PowerSums.ε (Setting.stepC B) ^ 2 / (4 * (1 - Rqc.PowerSums.ε (Setting.stepC B)))
-          * Rate.yP (k + 3) (Setting.stepC B) := by
+          * Rqc.DiagMoments.yP (k + 3) (Setting.stepC B) := by
   unfold PhiA
   exact d3_asmA (Setting.stepC B) (Setting.sum_stepC B htr) hε
 
@@ -230,7 +233,7 @@ theorem PsiE_bound :
     |Psi11 B 2 - (1 + Rqc.PowerSums.κ (k + 3) (Setting.stepC B) * LamE ((k + 3 : ℕ) : ℝ))
         - (k3 (k + 3) (Setting.stepC B) - 2 * g3 (k + 3) (Setting.stepC B))|
       ≤ 7.4 * Rqc.PowerSums.ε (Setting.stepC B) ^ 2 * omg (k + 3) (Setting.stepC B) := by
-  have e1 : Psi11 B 2 = ∫ U, (1 + (HaarCubic.Ct (Setting.stepC B) U 0 0).re)
+  have e1 : Psi11 B 2 = ∫ U, (1 + (Rqc.Cubic.Ct (Setting.stepC B) U 0 0).re)
       * Rate.piv (Setting.stepC B) 1 (by omega) U ^ 2 ∂haarU := by
     unfold Psi11
     rw [dif_pos (by omega)]

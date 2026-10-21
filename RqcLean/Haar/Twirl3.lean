@@ -1,9 +1,9 @@
 import RqcLean.Haar.Twirl2
 import RqcLean.Matrix.Pivot
 import RqcLean.Spectral.PowerSums
-import Mathlib.Analysis.Calculus.Deriv.Inv -- W4a: keeps the import closure of the old chain
-import Mathlib.Analysis.Calculus.Deriv.Slope -- W4a: keeps the import closure of the old chain
-import Mathlib.LinearAlgebra.Vandermonde -- W4a: keeps the import closure of the old chain
+import Mathlib.Analysis.Calculus.Deriv.Inv
+import Mathlib.Analysis.Calculus.Deriv.Slope
+import Mathlib.LinearAlgebra.Vandermonde
 
 /-!
 # Haar moments of degree at most three (Lemmas inv, deg2, deg3 and Cor. means of the pivot note)
@@ -14,13 +14,20 @@ degree-two twirl (`polar`, from `Rqc.twirl2_eq`), `tr C̃ = 0`, and one rational
 (`rel_R`, via `rotU`), the five pattern moments `h₃, k₃, g₃, l₃, f₃` are determined (`solve`).
 Main results: `E_diag`, `E_offdiag_sq`, `E_diag_sq`, `E_diag_cube`, `E_colAbove_normSq`, `E_bCb`
 (`E b†C'b = E₃(k+1)`).
+
+All declarations live in the nested namespace `Rqc.Cubic` (flat names such as `solve`, `polar`, `intg`, `d_ne`,
+`K_eq` are too generic for `Rqc`). `Dm` and `Ct` are abbreviations, so `Ct c U = cj U (Dm c)` is seen through by
+`simp`, `rfl` and `change`. The lemma `continuous_Ct_apply` carries the `fun_prop` attribute: the continuity of
+`U ↦ Ct c U i j` is what `fun_prop` uses for all integrability side goals of this file and of the downstream moment
+tables (`RqcLean.Haar.DiagMoments`). The three `Mathlib` imports `Deriv.Inv`, `Deriv.Slope`, `Vandermonde` are not
+used by the code; they keep the `Mathlib` import closure of the project module that this file replaces.
 -/
 
-open MeasureTheory Matrix Rqc
+open MeasureTheory Matrix
 
 noncomputable section
 
-namespace HaarCubic
+namespace Rqc.Cubic
 
 variable {d : ℕ} (c : Fin d → ℝ)
 
@@ -702,11 +709,4 @@ theorem E_bCb (hc0 : ∑ i, c i = 0) (hd : 3 ≤ d) (k : ℕ) (hk : k < d) :
 
 end main
 
-end HaarCubic
-
-#print axioms HaarCubic.E_diag
-#print axioms HaarCubic.E_offdiag_sq
-#print axioms HaarCubic.E_diag_sq
-#print axioms HaarCubic.E_colAbove_normSq
-#print axioms HaarCubic.E_bCb
-#print axioms HaarCubic.E_diag_cube
+end Rqc.Cubic

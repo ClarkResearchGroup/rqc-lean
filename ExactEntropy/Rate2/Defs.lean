@@ -16,8 +16,9 @@ results without importing each other. Namespace `Rate2` (the rate note's `Rate` 
 * §3 (l. 198–203, 279–283): Weyl dimensions `nW2 … nW111`, bulk weights `w2`, `w11` (1-indexed `m`),
   Brownian exponents `Lam3 … LamE` (`Λ` at the partition labels and at `e₁+2e₂`) and derivatives
   `ellA … ellD` (`ℓ_a … ℓ_d`);
-* §5 (l. 456–466): degree-3 Haar moments `h3, k3, g3, l3, f3, k111` (as functions of `d` and `p₃`),
-  `omg` (`ω = κ/d`), `epsP` (`ε' = ε²/(1−ε)`), `qq` (`q = |p₃|/p₂`).
+* §5 (l. 456–466): `epsP` (`ε' = ε²/(1−ε)`), `qq` (`q = |p₃|/p₂`); the degree-3 Haar moments
+  `h3, k3, g3, l3, f3, k111` (as functions of `d` and `p₃`) and `omg` (`ω = κ/d`) are in
+  `RqcLean/Haar/DiagMoments.lean` (`Rqc.DiagMoments`).
 -/
 
 open Real
@@ -98,24 +99,8 @@ def ellC (D : ℝ) : ℝ := (1 / D) * (3 / 2 - 5 / (2 * D))
 /-- `ℓ_d = −(1/d)(3/2 + 5/(2d))` (label `δ + e₁ + e₂ + ne₃`) -/
 def ellD (D : ℝ) : ℝ := -(1 / D) * (3 / 2 + 5 / (2 * D))
 
-/-! ## §5: degree-three Haar moments (`C̃ = UCU†`, `tr C = 0`) -/
+/-! ## §5: error terms (the degree-three moment constants are in `RqcLean/Haar/DiagMoments.lean`) -/
 
-/-- `h₃ = E C̃_{aa}³ = 2p₃/(d(d+1)(d+2))` -/
-def h3 (d : ℕ) (c : Fin d → ℝ) : ℝ := 2 * Rqc.PowerSums.p c 3 / ((d : ℝ) * ((d : ℝ) + 1) * ((d : ℝ) + 2))
-/-- `k₃ = E C̃_{aa}²C̃_{bb} = −h₃/(d−1)` -/
-def k3 (d : ℕ) (c : Fin d → ℝ) : ℝ := -(h3 d c / ((d : ℝ) - 1))
-/-- `g₃ = E C̃_{aa}|C̃_{ab}|² = p₃/((d²−1)(d+2))` -/
-def g3 (d : ℕ) (c : Fin d → ℝ) : ℝ := Rqc.PowerSums.p c 3 / (((d : ℝ) ^ 2 - 1) * ((d : ℝ) + 2))
-/-- `l₃ = E C̃_{cc}|C̃_{ab}|² = −2g₃/(d−2)` -/
-def l3 (d : ℕ) (c : Fin d → ℝ) : ℝ := -(2 * g3 d c / ((d : ℝ) - 2))
-/-- `f₃ = E C̃_{ab}C̃_{bc}C̃_{ca} = d p₃/((d−2)(d²−1)(d+2))` -/
-def f3 (d : ℕ) (c : Fin d → ℝ) : ℝ :=
-  (d : ℝ) * Rqc.PowerSums.p c 3 / (((d : ℝ) - 2) * ((d : ℝ) ^ 2 - 1) * ((d : ℝ) + 2))
-/-- the new moment `k₁₁₁ = E C̃₁₁C̃₂₂C̃₃₃ = 2h₃/((d−1)(d−2))` -/
-def k111 (d : ℕ) (c : Fin d → ℝ) : ℝ := 2 * h3 d c / (((d : ℝ) - 1) * ((d : ℝ) - 2))
-
-/-- `ω = κ/d = E|C̃_{ab}|²` -/
-def omg (d : ℕ) (c : Fin d → ℝ) : ℝ := Rqc.PowerSums.κ d c / d
 /-- `ε' = ε²/(1−ε)` -/
 def epsP {d : ℕ} (c : Fin d → ℝ) : ℝ := Rqc.PowerSums.ε c ^ 2 / (1 - Rqc.PowerSums.ε c)
 /-- `q = |p₃|/p₂` -/

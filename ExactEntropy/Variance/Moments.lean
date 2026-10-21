@@ -6,6 +6,7 @@ import RqcLean.Spectral.Alternant
 import RqcLean.Spectral.Labels
 import RqcLean.Spectral.PowerSums
 import RqcLean.Spectral.Psi
+import RqcLean.Haar.DiagMoments
 
 /-!
 # Exact process moments `E m̂₂`, `E m̂₃` and their scalar bounds (variance plan, Tier 2, "Moments")
@@ -301,7 +302,7 @@ theorem Em3_value (H : Rqc.Spectral.HarishChandra d) (hd : 3 ≤ d) (hB : IsUnit
   have h2' : (d : ℝ) + 2 ≠ 0 := by intro h; linarith
   have hsq : (d : ℝ) ^ 2 - 1 ≠ 0 := by intro h; nlinarith
   have z3 : Rate2.zeta3 B = 1 + a3 d (Rqc.PowerSums.p (stepC B) 2) (Rqc.PowerSums.p (stepC B) 3) := by
-    rw [Rate2.zeta3_val B htr hd]; simp only [Rate.yP, Rate2.h3, a3]; ring
+    rw [Rate2.zeta3_val B htr hd]; simp only [Rqc.DiagMoments.yP, Rqc.DiagMoments.h3, a3]; ring
   have z21 : Rate2.zeta21 B = 1 + a21 d (Rqc.PowerSums.p (stepC B) 2) (Rqc.PowerSums.p (stepC B) 3) := by
     rw [Rate2.zeta21_val B htr hd hε]; simp only [Rqc.PowerSums.κ, a21]; field_simp; ring
   have z111 : Rate2.zeta111 B = 1 + a111 d (Rqc.PowerSums.p (stepC B) 2) (Rqc.PowerSums.p (stepC B) 3) := by

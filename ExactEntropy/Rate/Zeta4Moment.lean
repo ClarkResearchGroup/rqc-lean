@@ -5,6 +5,7 @@ import ExactEntropy.CChannel.Zeta4Proof
 import ExactEntropy.CChannel.PivotRel
 import RqcLean.Probability.Integrable
 import RqcLean.Spectral.PowerSums
+import RqcLean.Haar.DiagMoments
 
 /-!
 # Rate note §7: the fourth moment of `ζ = Z − 1` (`lem:bihari`, `prop:zeta4`)
@@ -20,6 +21,7 @@ Deviation: the recursion starts at `s = 0` (`Z₀ = 1`, `Rate.Z_zero`) with `k =
 note starts at `s = 1` (`Z₁ = 1`) with `k = t − 1` and then bounds `t − 1 ≤ t`. Same final bound.
 -/
 
+open Rqc.DiagMoments (cb h4 h4_bounds)
 open MeasureTheory Matrix Rqc Real
 
 noncomputable section
