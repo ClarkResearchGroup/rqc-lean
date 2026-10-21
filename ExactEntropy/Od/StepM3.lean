@@ -251,30 +251,30 @@ theorem P1_m3n_le (hd : 2 ≤ d) (hBB : B * Bᴴ = 1 + C) (hC : C.IsHermitian) (
   have hcq := cq_nonneg hε1 hε0
   -- the pathwise bound as a combination of five twirl integrands
   have hpt : ∀ u, m3n (Fᴴ * (1 + cp C u) * F)
-      ≤ (d ^ 2 * c3) + (3 * d ^ 2) * t2 (Γ * Γ * Γ) C u + (-3 * d ^ 2 * c3) * t2 Γ C u
-        + (-3 * d ^ 2 - 2 * d ^ 2 * cq ε) * (t2 Γ C u * t2 (Γ * Γ * Γ) C u)
-        + (3 * d ^ 2 * c3 + d ^ 2 * c3 * v + d ^ 2 * cq ε * c3) * (t2 Γ C u ^ 2)
-        + (d ^ 2 * cq ε) * t1m (Γ * Γ) Γ C u := by
+      ≤ (d ^ 2 * c3) + (3 * d ^ 2) * reTrCp (Γ * Γ * Γ) C u + (-3 * d ^ 2 * c3) * reTrCp Γ C u
+        + (-3 * d ^ 2 - 2 * d ^ 2 * cq ε) * (reTrCp Γ C u * reTrCp (Γ * Γ * Γ) C u)
+        + (3 * d ^ 2 * c3 + d ^ 2 * c3 * v + d ^ 2 * cq ε * c3) * (reTrCp Γ C u ^ 2)
+        + (d ^ 2 * cq ε) * reTrCpCp (Γ * Γ) Γ C u := by
     intro u
     refine (m3n_path_le hT (cp_herm hC u) hε0 hε1 (cp_lo hlo u) (cp_hi hhi u)).trans
       (le_of_eq ?_)
-    unfold t1m t2
+    unfold reTrCpCp reTrCp
     rw [hv]
     field_simp
     ring
-  have i1 : Integrable (fun u => t2 (Γ * Γ * Γ) C u) haarU :=
-    integrable_haarU_of_continuous _ (continuous_t2 _ _)
-  have i2 : Integrable (fun u => t2 Γ C u) haarU := integrable_haarU_of_continuous _ (continuous_t2 _ _)
-  have i3 : Integrable (fun u => t2 Γ C u * t2 (Γ * Γ * Γ) C u) haarU :=
-    integrable_haarU_of_continuous _ ((continuous_t2 _ _).mul (continuous_t2 _ _))
-  have i4 : Integrable (fun u => t2 Γ C u ^ 2) haarU :=
-    integrable_haarU_of_continuous _ ((continuous_t2 _ _).pow 2)
-  have i5 : Integrable (fun u => t1m (Γ * Γ) Γ C u) haarU :=
-    integrable_haarU_of_continuous _ (continuous_t1m _ _ _)
+  have i1 : Integrable (fun u => reTrCp (Γ * Γ * Γ) C u) haarU :=
+    integrable_haarU_of_continuous _ (continuous_reTrCp _ _)
+  have i2 : Integrable (fun u => reTrCp Γ C u) haarU := integrable_haarU_of_continuous _ (continuous_reTrCp _ _)
+  have i3 : Integrable (fun u => reTrCp Γ C u * reTrCp (Γ * Γ * Γ) C u) haarU :=
+    integrable_haarU_of_continuous _ ((continuous_reTrCp _ _).mul (continuous_reTrCp _ _))
+  have i4 : Integrable (fun u => reTrCp Γ C u ^ 2) haarU :=
+    integrable_haarU_of_continuous _ ((continuous_reTrCp _ _).pow 2)
+  have i5 : Integrable (fun u => reTrCpCp (Γ * Γ) Γ C u) haarU :=
+    integrable_haarU_of_continuous _ (continuous_reTrCpCp _ _ _)
   have hmono := integral_mono hint (integrable_comb5 i1 i2 i3 i4 i5 _ _ _ _ _ _) hpt
   rw [int_comb5 i1 i2 i3 i4 i5] at hmono
-  rw [int_t2_zero _ _ hd0 hC0, int_t2_zero _ _ hd0 hC0, int_t2_mul _ _ _ hd hΓ hΓ3 hC hC0,
-    int_t2_sq_gen _ _ hd hΓ hC hC0, int_t1_mul _ _ _ hd hΓ2 hΓ hC hC0, htr] at hmono
+  rw [int_reTrCp_zero _ _ hd0 hC0, int_reTrCp_zero _ _ hd0 hC0, int_reTrCp_mul _ _ _ hd hΓ hΓ3 hC hC0,
+    int_reTrCp_sq _ _ hd hΓ hC hC0, int_reTrCpCp_mul _ _ _ hd hΓ2 hΓ hC hC0, htr] at hmono
   rw [← hkdef, ← hqdef, ← hc3def] at hmono
   have hfin := m3_final (b1 := b1fn ε d) hdR hq1 hc30 hc4 hk hv0 hcq (b1_ge hε0 hε1 hdR)
   have e1 : (d : ℝ) * (C * C).trace.re / ((d : ℝ) ^ 2 - 1) = d * k := by rw [hkdef]; ring

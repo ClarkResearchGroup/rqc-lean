@@ -1,5 +1,6 @@
 import ExactEntropy.Rate2.ExactT2
 import ExactEntropy.Rate.CovB
+import ExactEntropy.Rate.CovCompT
 import RqcLean.Analysis.EulerMaclaurin
 
 /-!
@@ -139,10 +140,6 @@ theorem Kcov_div_sq (d : ℕ) (hd : 1 ≤ d) (τ : ℝ) :
 private lemma b2_Φ_succ (r : ℝ) (N : ℕ) :
     Rqc.EulerMaclaurin.Φ r (N + 1) = Rqc.EulerMaclaurin.Φ r N + r ^ (N + 1) / ((N : ℝ) + 1) := by
   unfold Rqc.EulerMaclaurin.Φ; rw [sum_Icc_succ_top (by omega)]; push_cast; ring
-
-private lemma b2_H_succ (N : ℕ) :
-    Rqc.EulerMaclaurin.H (N + 1) = Rqc.EulerMaclaurin.H N + 1 / ((N : ℝ) + 1) := by
-  unfold Rqc.EulerMaclaurin.H; rw [sum_Icc_succ_top (by omega)]; push_cast; ring
 
 private lemma b2_sumA (r : ℝ) (k : ℕ) :
     r ^ 2 * ∑ m ∈ Icc 3 (k + 2), r ^ (m - 1) / ((m : ℝ) + 1)
@@ -368,15 +365,15 @@ theorem dz2B_closed (d : ℕ) (hd : 4 ≤ d) (τ : ℝ) (hτ : 0 < τ) :
     rw [← h]; field_simp
   -- harmonic numbers
   have hH2 : Rqc.EulerMaclaurin.H (k + 4 + 2) = Rqc.EulerMaclaurin.H (k + 4) + 1 / (D + 1) + 1 / (D + 2) := by
-    rw [show k + 4 + 2 = k + 4 + 1 + 1 from rfl, b2_H_succ, b2_H_succ, hD]; push_cast; ring
+    rw [show k + 4 + 2 = k + 4 + 1 + 1 from rfl, Rate.cc_H_succ, Rate.cc_H_succ, hD]; push_cast; ring
   have hH1 : Rqc.EulerMaclaurin.H (k + 4 + 1) = Rqc.EulerMaclaurin.H (k + 4) + 1 / (D + 1) := by
-    rw [b2_H_succ, hD]
+    rw [Rate.cc_H_succ, hD]
   have hH1m : Rqc.EulerMaclaurin.H (k + 4 - 1) = Rqc.EulerMaclaurin.H (k + 4) - 1 / D := by
     rw [show k + 4 - 1 = k + 3 by omega, show Rqc.EulerMaclaurin.H (k + 4) = Rqc.EulerMaclaurin.H (k + 3 + 1)
-      from rfl, b2_H_succ (k + 3), hD]; push_cast; ring
+      from rfl, Rate.cc_H_succ (k + 3), hD]; push_cast; ring
   have hH2m : Rqc.EulerMaclaurin.H (k + 4 - 2) = Rqc.EulerMaclaurin.H (k + 4) - 1 / D - 1 / (D - 1) := by
     rw [show k + 4 - 2 = k + 2 by omega, show Rqc.EulerMaclaurin.H (k + 4) = Rqc.EulerMaclaurin.H (k + 2 + 1 + 1)
-      from rfl, b2_H_succ (k + 2 + 1), b2_H_succ (k + 2), hD]; push_cast; ring
+      from rfl, Rate.cc_H_succ (k + 2 + 1), Rate.cc_H_succ (k + 2), hD]; push_cast; ring
   -- EDEM (as in `Rate.covB_closed`)
   have hΓ : Rqc.EulerMaclaurin.Γ r (k + 4 - 1) = (r - R) / (1 - r) := by
     have h1 := Rqc.EulerMaclaurin.Γ_add_one r (k + 4 - 1)

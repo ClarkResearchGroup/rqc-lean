@@ -185,8 +185,7 @@ theorem cubic_bound {d : ℕ} (B : Matrix (Fin d) (Fin d) ℂ) (hB : IsUnit B.de
   have hκ := Rqc.PowerSums.κ_pos (by omega) _ hp2
   have hτ0 : 0 ≤ τ := mul_nonneg hκ.le (Nat.cast_nonneg t)
   have hε0 : 0 ≤ ε := norm_nonneg _
-  have hZpos : ∀ U, 0 < Walk.Z B t U := fun U =>
-    lt_of_lt_of_le (Real.exp_pos _) (Fluct.det_floor B hd0 hB t U)
+  have hZpos : ∀ U, 0 < Walk.Z B t U := Fluct.Z_pos B hd0 hB t
   have hZc := Walk.continuous_Z B hB t
   have hDc := Walk.continuous_Dhat B hB t
   have hmc := Walk.continuous_m2 B hB t

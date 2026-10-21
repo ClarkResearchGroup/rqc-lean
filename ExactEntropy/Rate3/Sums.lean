@@ -43,7 +43,7 @@ private theorem rate3_shift_sum {p q b : ℕ} (hpq : p = q + 1) (hb : 1 ≤ b) (
   · intro m _; rfl
 
 /-- `H D ≤ 1 + log D` (telescoping `log(n+1) − log n ≥ 1/(n+1)` via `one_sub_inv_le_log_of_pos`). -/
-private theorem rate3_H_le (D : ℕ) : Rqc.EulerMaclaurin.H D ≤ 1 + Real.log D := by
+theorem rate3_H_le (D : ℕ) : Rqc.EulerMaclaurin.H D ≤ 1 + Real.log D := by
   induction D with
   | zero => simp [Rqc.EulerMaclaurin.H]
   | succ n ih =>

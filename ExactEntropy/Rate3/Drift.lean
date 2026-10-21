@@ -360,8 +360,8 @@ theorem g1_exact {k : ℕ} (B : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ)
   have hB0 : 0 ≤ Bi := integral_nonneg fun U => (hFb U).1
   have hB1 : Bi ≤ K * (2 * A) := by
     rw [← hE2, ← integral_const_mul]
-    exact integral_mono (CChannel.pm1_integrable_of_continuous hFc)
-      (CChannel.pm1_integrable_of_continuous (continuous_const.mul (hc1.pow 2))) fun U => (hFb U).2
+    exact integral_mono (Rqc.integrable_haarU_of_continuous _ hFc)
+      (Rqc.integrable_haarU_of_continuous _ (continuous_const.mul (hc1.pow 2))) fun U => (hFb U).2
   have hg : Rate.g1 B = A - Rqc.PowerSums.p c 3 / (3 * d * (d + 1) * (d + 2)) + Bi := by
     show ∫ U, (1 + CChannel.pm1u c U) * Real.log (1 + CChannel.pm1u c U) ∂Rqc.haarU = _
     have hpt : ∀ U, (1 + CChannel.pm1u c U) * Real.log (1 + CChannel.pm1u c U)
@@ -370,12 +370,12 @@ theorem g1_exact {k : ℕ} (B : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ)
       intro U; simp only [CChannel.pm1F]; ring
     simp_rw [hpt]
     have i1 : Integrable (fun U => CChannel.pm1u c U) Rqc.haarU :=
-      CChannel.pm1_integrable_of_continuous hc1
+      Rqc.integrable_haarU_of_continuous _ hc1
     have i2 : Integrable (fun U => (1 / 2 : ℝ) * CChannel.pm1u c U ^ 2) Rqc.haarU :=
-      CChannel.pm1_integrable_of_continuous (continuous_const.mul (hc1.pow 2))
+      Rqc.integrable_haarU_of_continuous _ (continuous_const.mul (hc1.pow 2))
     have i3 : Integrable (fun U => (1 / 6 : ℝ) * CChannel.pm1u c U ^ 3) Rqc.haarU :=
-      CChannel.pm1_integrable_of_continuous (continuous_const.mul (hc1.pow 3))
-    have i4 := CChannel.pm1_integrable_of_continuous hFc
+      Rqc.integrable_haarU_of_continuous _ (continuous_const.mul (hc1.pow 3))
+    have i4 := Rqc.integrable_haarU_of_continuous _ hFc
     have i12 : Integrable (fun U => CChannel.pm1u c U + (1 / 2 : ℝ) * CChannel.pm1u c U ^ 2)
       Rqc.haarU := i1.add i2
     have i123 : Integrable (fun U => CChannel.pm1u c U + (1 / 2 : ℝ) * CChannel.pm1u c U ^ 2

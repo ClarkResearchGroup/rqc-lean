@@ -2,7 +2,7 @@ import RqcLean.Haar.Basic
 import RqcLean.Haar.Poincare.Mollifier
 import RqcLean.Haar.Poincare.Path
 import RqcLean.Haar.Poincare.ShortLog
-import RqcLean.Haar.Twirl2
+import RqcLean.Haar.Twirl2Real
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 /-!
@@ -10,7 +10,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 `U, Q, W` independent Haar; `H` a short Hermitian logarithm of `W` (chosen pointwise in `W`);
 the path `θ ↦ U exp(iθ QHQ†)` runs from `U` to `U Q W Q†`.  The average over `Q` is done with the real
-degree-two twirl `Rqc.integral_trace_conj_sq_real` (`RqcLean.Haar.Twirl2`).  `PathGrad f Φ` says that `Φ` is a continuous
+degree-two twirl `Rqc.integral_trace_conj_sq_real` (`RqcLean.Haar.Twirl2Real`).  `PathGrad f Φ` says that `Φ` is a continuous
 Hermitian traceless gradient of `f` along all paths `θ ↦ U exp(iθK)`; the main result is
 `Rqc.Poincare.var_le_of_pathGrad`.
 
@@ -52,18 +52,18 @@ theorem triple_swap (G : UG d → UG d → UG d → ℝ)
     intro a
     have hc : Continuous fun p : UG d × UG d => G a p.1 p.2 :=
       hG.comp (continuous_const.prodMk continuous_id)
-    exact integral_integral_swap (int_of_cont_prod hc)
+    exact integral_integral_swap (integrable_of_continuous _ hc)
   have hc2 : Continuous fun p : UG d × UG d => ∫ b, G p.1 b p.2 ∂haarU := by
     refine cont_param (F := fun (p : UG d × UG d) b => G p.1 b p.2) ?_
     exact hG.comp (by fun_prop : Continuous fun q : (UG d × UG d) × UG d => (q.1.1, q.2, q.1.2))
   have h2 : ∫ a, ∫ c, ∫ b, G a b c ∂haarU ∂haarU ∂haarU
       = ∫ c, ∫ a, ∫ b, G a b c ∂haarU ∂haarU ∂haarU :=
-    integral_integral_swap (int_of_cont_prod hc2)
+    integral_integral_swap (integrable_of_continuous _ hc2)
   have h3 : ∀ c, ∫ a, ∫ b, G a b c ∂haarU ∂haarU = ∫ b, ∫ a, G a b c ∂haarU ∂haarU := by
     intro c
     have hc : Continuous fun p : UG d × UG d => G p.1 p.2 c :=
       hG.comp (continuous_fst.prodMk (continuous_snd.prodMk continuous_const))
-    exact integral_integral_swap (int_of_cont_prod hc)
+    exact integral_integral_swap (integrable_of_continuous _ hc)
   rw [integral_congr_ae (Eventually.of_forall h1), h2, integral_congr_ae (Eventually.of_forall h3)]
 
 /-- `(∫ h)² ≤ ∫ h²` for a probability measure. -/
@@ -96,21 +96,21 @@ theorem double_eq_two_var {f : UG d → ℝ} (hf : Continuous f) :
   set m := ∫ V, f V ∂haarU with hm
   have hc : Continuous fun V => f V - m := hf.sub continuous_const
   have hz : ∫ V, (f V - m) ∂haarU = 0 := by
-    rw [integral_sub (int_of_cont hf) (integrable_const m), integral_const]
+    rw [integral_sub (integrable_haarU_of_continuous _ hf) (integrable_const m), integral_const]
     simp [← hm]
   have inner : ∀ U, ∫ V, (f U - f V) ^ 2 ∂haarU = (f U - m) ^ 2 + varU f := by
     intro U
     have e : (fun V => (f U - f V) ^ 2)
         = fun V => ((f U - m) ^ 2 - 2 * (f U - m) * (f V - m)) + (f V - m) ^ 2 := by
       funext V; ring
-    have i2 : Integrable (fun V => 2 * (f U - m) * (f V - m)) haarU := (int_of_cont hc).const_mul _
+    have i2 : Integrable (fun V => 2 * (f U - m) * (f V - m)) haarU := (integrable_haarU_of_continuous _ hc).const_mul _
     have i1 : Integrable (fun V => (f U - m) ^ 2 - 2 * (f U - m) * (f V - m)) haarU :=
       (integrable_const _).sub i2
-    have i3 : Integrable (fun V => (f V - m) ^ 2) haarU := int_of_cont (hc.pow 2)
+    have i3 : Integrable (fun V => (f V - m) ^ 2) haarU := integrable_haarU_of_continuous _ (hc.pow 2)
     rw [e, integral_add i1 i3, integral_sub (integrable_const _) i2,
       integral_const_mul, hz, integral_const]
     simp [varU, ← hm]
-  have i3 : Integrable (fun V => (f V - m) ^ 2) haarU := int_of_cont (hc.pow 2)
+  have i3 : Integrable (fun V => (f V - m) ^ 2) haarU := integrable_haarU_of_continuous _ (hc.pow 2)
   rw [integral_congr_ae (Eventually.of_forall inner),
     integral_add i3 (integrable_const _), integral_const]
   simp only [probReal_univ, one_smul]
@@ -210,9 +210,9 @@ theorem inner_bound (hd : 2 ≤ d) {f : UG d → ℝ} {Φ : UG d → 𝕄} (h : 
     refine integral_mono_of_nonneg
       (Eventually.of_forall fun Q => integral_nonneg fun U => sq_nonneg _) ?_
       (Eventually.of_forall step)
-    exact int_of_cont (cont_param (F := T) hcont)
+    exact integrable_haarU_of_continuous _ (cont_param (F := T) hcont)
   have s2 : ∫ Q, ∫ U, T Q U ∂haarU ∂haarU = ∫ U, ∫ Q, T Q U ∂haarU ∂haarU :=
-    integral_integral_swap (f := T) (int_of_cont_prod hcont)
+    integral_integral_swap (f := T) (integrable_of_continuous _ hcont)
   have s3 : ∀ U, ∫ Q, T Q U ∂haarU = (Φ U * Φ U).trace.re * c / ((d : ℝ) ^ 2 - 1) := fun U =>
     integral_trace_conj_sq_real _ _ (h.herm U) hH (h.trace0 U) hd
   have s4 : ∫ U, (Φ U * Φ U).trace.re * c / ((d : ℝ) ^ 2 - 1) ∂haarU

@@ -1,5 +1,6 @@
 import ExactEntropy.Route2.StepVar
 import RqcLean.Matrix.SpecSum
+import RqcLean.Probability.Minkowski
 import RqcLean.Matrix.Frobenius
 import RqcLean.Matrix.Klein
 import RqcLean.Matrix.Loewner
@@ -9,8 +10,7 @@ import RqcLean.Spectral.PowerSums
 /-!
 # Assembly of the θ-free variance bound (route2 plan, row `Assembly`)
 
-* `mink_gen`: Minkowski in `L²(μ)` for a finite family (a copy of `IncrTwirl.mink` for a general
-  measure).
+* Minkowski in `L²(μ)` for a finite family: `Rqc.integral_le_sq_sum_of_integral_sq_le` (`RqcLean.Probability.Minkowski`).
 * `pvar_le_steps`: telescope (`var_telescope_W`) + `cvar_step_le` + Minkowski on each term + tower
   (`tower_W`):  `Var S_t ≤ t (√(P E Gm(X_{t-1})) + √(8ε²/d P (1-ε)⁻⁴ E LamSq(X_{t-1})))²`.
 * `sqrt_E_LamSq_le`: Minkowski in `L²(Ω)` for `Λ₀`:
@@ -222,61 +222,6 @@ theorem mt2_split (Z m D : ℝ) (hZ : 0 < Z) (hm : 0 ≤ m) (hD : m / Z ^ 2 ≤ 
     have hsq : (1 : ℝ) ≤ 9 * (Z - 1) ^ 2 := by nlinarith
     have : D ≤ 9 * D * (Z - 1) ^ 2 := by nlinarith
     nlinarith
-
-/-! ## Minkowski in `L²(μ)` -/
-
-theorem mink_gen {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) {ι : Type*} (s : Finset ι)
-    (y : ι → Ω → ℝ) (τ : ι → ℝ)
-    (hτ : ∀ i ∈ s, 0 ≤ τ i)
-    (hint : ∀ i ∈ s, Integrable (fun U => y i U ^ 2) μ)
-    (hE : ∀ i ∈ s, ∫ U, y i U ^ 2 ∂μ ≤ τ i ^ 2)
-    (F : Ω → ℝ) (hF0 : ∀ U, 0 ≤ F U) (hF : ∀ U, F U ≤ (∑ i ∈ s, y i U) ^ 2) :
-    ∫ U, F U ∂μ ≤ (∑ i ∈ s, τ i) ^ 2 := by
-  rcases s.eq_empty_or_nonempty with rfl | hs
-  · have : ∀ U, F U ≤ 0 := fun U => by simpa using hF U
-    simpa using integral_nonpos (μ := μ) (f := F) this
-  set S := ∑ i ∈ s, τ i with hS
-  have hS0 : 0 ≤ S := Finset.sum_nonneg hτ
-  set n : ℝ := (s.card : ℝ) with hn
-  have hn0 : 0 ≤ n := Nat.cast_nonneg _
-  have key : ∀ η : ℝ, 0 < η → ∫ U, F U ∂μ ≤ (S + n * η) * S := by
-    intro η hη
-    have hw : ∀ i ∈ s, 0 < τ i + η := fun i hi => by linarith [hτ i hi]
-    set W := ∑ i ∈ s, (τ i + η) with hW
-    have hW0 : 0 < W := Finset.sum_pos hw hs
-    have hWe : W = S + n * η := by
-      simp [hW, hS, hn, Finset.sum_add_distrib, Finset.sum_const, nsmul_eq_mul]
-    have hpt : ∀ U, F U ≤ W * ∑ i ∈ s, y i U ^ 2 / (τ i + η) := by
-      intro U
-      have h := Finset.sq_sum_div_le_sum_sq_div s (fun i => y i U) hw
-      rw [div_le_iff₀ hW0] at h
-      calc F U ≤ _ := hF U
-        _ ≤ _ := by rw [mul_comm]; exact h
-    have hI : Integrable (fun U => W * ∑ i ∈ s, y i U ^ 2 / (τ i + η)) μ := by
-      refine Integrable.const_mul (integrable_finsetSum _ fun i hi => ?_) _
-      exact (hint i hi).div_const _
-    calc ∫ U, F U ∂μ ≤ ∫ U, W * ∑ i ∈ s, y i U ^ 2 / (τ i + η) ∂μ :=
-          integral_mono_of_nonneg (Filter.Eventually.of_forall hF0) hI
-            (Filter.Eventually.of_forall hpt)
-      _ = W * ∑ i ∈ s, (∫ U, y i U ^ 2 ∂μ) / (τ i + η) := by
-          rw [integral_const_mul, integral_finsetSum _ fun i hi => (hint i hi).div_const _]
-          simp_rw [integral_div]
-      _ ≤ W * S := by
-          refine mul_le_mul_of_nonneg_left ?_ hW0.le
-          refine Finset.sum_le_sum fun i hi => ?_
-          rw [div_le_iff₀ (hw i hi)]
-          have := hE i hi
-          nlinarith [hτ i hi]
-      _ = (S + n * η) * S := by rw [hWe]
-  refine le_of_forall_pos_le_add fun ε hε => ?_
-  have hpos : 0 < n * S + 1 := by positivity
-  have := key (ε / (n * S + 1)) (by positivity)
-  refine this.trans ?_
-  have e : (S + n * (ε / (n * S + 1))) * S = S ^ 2 + ε * ((n * S) / (n * S + 1)) := by
-    field_simp
-  rw [e]
-  have : (n * S) / (n * S + 1) ≤ 1 := by rw [div_le_one hpos]; linarith
-  nlinarith
 
 /-! ## Moment inputs at `z = 2/3` -/
 
@@ -517,7 +462,7 @@ theorem int_LamSq_le (B : Mat) (hB : IsUnit B.det) (hd : 0 < d) {ε : ℝ} (hε0
       δ * Real.sqrt ((d : ℝ) * q V)] i
   let τ : Fin 4 → ℝ := ![1, 2 * Real.sqrt (∫ V, g V ∂Walk.P t),
     Real.sqrt (∫ V, q V ∂Walk.P t), δ * Real.sqrt (∫ V, (d : ℝ) * q V ∂Walk.P t)]
-  have key := mink_gen (Walk.P t) (Finset.univ : Finset (Fin 4)) y τ
+  have key := Rqc.integral_le_sq_sum_of_integral_sq_le (Walk.P t) (Finset.univ : Finset (Fin 4)) y τ
     (fun i _ => by fin_cases i <;> simp [τ] <;> positivity)
     (fun i _ => by
       fin_cases i
@@ -572,7 +517,7 @@ theorem mink_two {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) (a b : Ω �
       ≤ (Real.sqrt (∫ x, a x ∂μ) + Real.sqrt (∫ x, b x ∂μ)) ^ 2 := by
   have Ia : 0 ≤ ∫ x, a x ∂μ := integral_nonneg ha0
   have Ib : 0 ≤ ∫ x, b x ∂μ := integral_nonneg hb0
-  have key := mink_gen μ (Finset.univ : Finset (Fin 2))
+  have key := Rqc.integral_le_sq_sum_of_integral_sq_le μ (Finset.univ : Finset (Fin 2))
     (fun i x => ![Real.sqrt (a x), Real.sqrt (b x)] i)
     ![Real.sqrt (∫ x, a x ∂μ), Real.sqrt (∫ x, b x ∂μ)]
     (fun i _ => by fin_cases i <;> simp <;> positivity)

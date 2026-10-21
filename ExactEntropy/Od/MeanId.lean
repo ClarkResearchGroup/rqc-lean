@@ -163,21 +163,17 @@ theorem continuous_S (hB : IsUnit B.det) (hd : 0 < d) (t : ℕ) : Continuous (Fl
   funext V
   rw [Variance.S_eq_Sm]
 
-theorem Z_pos (hd : 0 < d) (hB : IsUnit B.det) (t : ℕ) (U : Fin t → Rqc.UG d) :
-    0 < Walk.Z B t U :=
-  lt_of_lt_of_le (Real.exp_pos _) (Fluct.det_floor B hd hB t U)
-
 theorem continuous_Zlog (hd : 0 < d) (hB : IsUnit B.det) (t : ℕ) :
     Continuous fun U => Walk.Z B t U * Real.log (Walk.Z B t U) :=
   (Walk.continuous_Z B hB t).mul
-    ((Walk.continuous_Z B hB t).log fun U => (Z_pos B hd hB t U).ne')
+    ((Walk.continuous_Z B hB t).log fun U => (Fluct.Z_pos B hd hB t U).ne')
 
 /-- pointwise: `D̂ = Z (log d − S + log Z)` -/
 theorem Dhat_eq_Z (hd : 0 < d) (hB : IsUnit B.det) (t : ℕ) (U : Fin t → Rqc.UG d) :
     Walk.Dhat B t U
       = Walk.Z B t U * (Real.log d - Fluct.S B t U + Real.log (Walk.Z B t U)) := by
   have h := Fluct.entropy_identity B hd hB t U
-  have hZ := (Z_pos B hd hB t U).ne'
+  have hZ := (Fluct.Z_pos B hd hB t U).ne'
   have : Walk.Dhat B t U / Walk.Z B t U = Real.log d - Fluct.S B t U + Real.log (Walk.Z B t U) := by
     linarith
   rw [← this]
@@ -205,7 +201,7 @@ theorem mean_offset_le (hd : 0 < d) (hB : IsUnit B.det) (htr : (Bᴴ * B).trace.
         + √((∫ U, (Walk.Z B t U - 1) ^ 2 ∂(Walk.P t)) * Variance.pvar t (Fluct.S B t)) := by
   have hSc := continuous_S B hB hd t
   exact abstract_offset_le (μ := Walk.P t) (Walk.Z B t) (Fluct.S B t) (Real.log d) (Walk.Dhat B t)
-    (Z_pos B hd hB t) (fun U => Dhat_eq_Z B hd hB t U) (Walk.integrable_Z B hB t)
+    (Fluct.Z_pos B hd hB t) (fun U => Dhat_eq_Z B hd hB t U) (Walk.integrable_Z B hB t)
     (Walk.integrable_Z_sq B hB t)
     (Walk.integrable_of_continuous_path hSc) (Walk.integrable_of_continuous_path (hSc.pow 2))
     (Walk.integrable_of_continuous_path ((Walk.continuous_Z B hB t).mul hSc))

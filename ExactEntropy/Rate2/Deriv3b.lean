@@ -1,4 +1,5 @@
 import ExactEntropy.Rate2.Deriv3a
+import ExactEntropy.Rate.PivotBasic
 import RqcLean.Matrix.Pivot
 import RqcLean.Spectral.PowerSums
 import RqcLean.Haar.DiagMoments
@@ -9,8 +10,8 @@ import RqcLean.Haar.Twirl3
 
 For `c : Fin (k+3) → ℝ` with `Σ c = 0`, `ε ≤ 1/33`, `C̃ = Rqc.Cubic.Ct c U`, `π_m = Rate.piv c m`:
 * infrastructure: `d3_assemble` (`|∫f − ∫P| ≤ ∫Q` from `|f − P| ≤ Q`), column norms `d3_col`
-  (`C̃_jj² + |C̃_ij|² ≤ ε²`), `d3_diag`, continuity of pivots `d3_cont_piv`, the second pivot
-  `d3_piv_one` (`π₁ = 1 + w − |c|²/(1+u)`), `d3_D_pivot` (`π₂ = 1 + (s − b + Q − R)`, pivot identity);
+  (`C̃_jj² + |C̃_ij|² ≤ ε²`), `d3_diag`, continuity of pivots (`Rate.continuous_piv`), the second pivot
+  `Rate.piv_one` (`π₁ = 1 + w − |c|²/(1+u)`), `d3_D_pivot` (`π₂ = 1 + (s − b + Q − R)`, pivot identity);
 * the five integral bounds `d3_asmA`, `d3_asmB`, `d3_asmC`, `d3_asmD`, `d3_asmE`: the pointwise bounds
   of `Deriv3a` integrated against the degree-`≤ 3` moments of `HaarMoments3` (`E_h3`, `E_k3`, `E_g3`,
   `E_uw`, `E_offdiag`, `E_det3`). `d3_asmD` uses `OneStep3.piv_prod_three`
@@ -30,23 +31,20 @@ section haar
 
 variable {k : ℕ}
 
-theorem d3_int {f : UG (k + 3) → ℝ} (hf : Continuous f) : Integrable f haarU :=
-  hf.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
-
 /-- `|∫f − ∫P| ≤ ∫Q` from `|f − P| ≤ Q` pointwise -/
 theorem d3_assemble {f P Q : UG (k + 3) → ℝ} (hf : Continuous f) (hP : Continuous P)
     (hQ : Continuous Q) (h : ∀ U, |f U - P U| ≤ Q U) :
     |∫ U, f U ∂haarU - ∫ U, P U ∂haarU| ≤ ∫ U, Q U ∂haarU := by
-  rw [← integral_sub (d3_int hf) (d3_int hP)]
+  rw [← integral_sub (Rqc.integrable_haarU_of_continuous _ hf) (Rqc.integrable_haarU_of_continuous _ hP)]
   exact (abs_integral_le_integral_abs).trans
-    (integral_mono (d3_int (hf.sub hP)).abs (d3_int hQ) h)
+    (integral_mono (Rqc.integrable_haarU_of_continuous _ (hf.sub hP)).abs (Rqc.integrable_haarU_of_continuous _ hQ) h)
 
 /-- two-sided version -/
 theorem d3_assemble2 {f P Q : UG (k + 3) → ℝ} (hf : Continuous f) (hP : Continuous P)
     (hQ : Continuous Q) (h0 : ∀ U, 0 ≤ f U - P U) (h1 : ∀ U, f U - P U ≤ Q U) :
     0 ≤ ∫ U, f U ∂haarU - ∫ U, P U ∂haarU ∧ ∫ U, f U ∂haarU - ∫ U, P U ∂haarU ≤ ∫ U, Q U ∂haarU := by
-  rw [← integral_sub (d3_int hf) (d3_int hP)]
-  exact ⟨integral_nonneg h0, integral_mono (d3_int (hf.sub hP)) (d3_int hQ) h1⟩
+  rw [← integral_sub (Rqc.integrable_haarU_of_continuous _ hf) (Rqc.integrable_haarU_of_continuous _ hP)]
+  exact ⟨integral_nonneg h0, integral_mono (Rqc.integrable_haarU_of_continuous _ (hf.sub hP)) (Rqc.integrable_haarU_of_continuous _ hQ) h1⟩
 
 variable (c : Fin (k + 3) → ℝ)
 
@@ -76,49 +74,12 @@ theorem d3_col (U : UG (k + 3)) {i j : Fin (k + 3)} (hij : i ≠ j) :
     rw [Complex.norm_real, Real.norm_eq_abs, sq_abs]
   linarith
 
-theorem d3_cont_piv (hε : Rqc.PowerSums.ε c < 1) (m : ℕ) (hm : m < k + 3) :
-    Continuous (Rate.piv c m hm) := by
-  have := CChannel.pivA_continuous_schurPivot c (Rqc.PowerSums.abs_le_eps c) hε m hm
-  simp only [CChannel.pivA_cj_one_add] at this
-  exact this
-
 theorem d3_cont_re (i j : Fin (k + 3)) : Continuous fun U : UG (k + 3) => (Rqc.Cubic.Ct c U i j).re :=
   Complex.continuous_re.comp (Rqc.Cubic.continuous_Ct_apply c i j)
 
 theorem d3_cont_nsq (i j : Fin (k + 3)) :
     Continuous fun U : UG (k + 3) => ‖Rqc.Cubic.Ct c U i j‖ ^ 2 :=
   (continuous_norm.comp (Rqc.Cubic.continuous_Ct_apply c i j)).pow 2
-
-/-- the second pivot explicitly: `π₂(M) = Re(M₂₂ − conj(M₁₂) M₀₀⁻¹ M₁₂)` -/
-private theorem d3_schurPivot_one (M : Matrix (Fin (k + 3)) (Fin (k + 3)) ℂ) :
-    Rqc.schurPivot 1 (by omega) M = (M 1 1 - star (M 0 1) * (M 0 0)⁻¹ * M 0 1).re := by
-  unfold Rqc.schurPivot
-  have hinv : (Rqc.topLeft 1 (by omega) M)⁻¹ = (M 0 0)⁻¹ • (1 : Matrix (Fin 1) (Fin 1) ℂ) := by
-    rw [Matrix.inv_def, Matrix.det_fin_one, Matrix.adjugate_fin_one, Ring.inverse_eq_inv']
-    rfl
-  rw [hinv]
-  simp [dotProduct, Rqc.colAbove, Matrix.smul_mulVec, mul_assoc]
-
-/-- `π₂(I + C̃) = 1 + w − |c|²/(1+u)` -/
-theorem d3_piv_one (U : UG (k + 3)) :
-    Rate.piv c 1 (by omega) U = 1 + (Rqc.Cubic.Ct c U 1 1).re
-      - ‖Rqc.Cubic.Ct c U 0 1‖ ^ 2 / (1 + (Rqc.Cubic.Ct c U 0 0).re) := by
-  unfold Rate.piv
-  rw [d3_schurPivot_one]
-  have h00 : (1 + CChannel.pivCt U c) 0 0 = (((1 + (Rqc.Cubic.Ct c U 0 0).re : ℝ)) : ℂ) := by
-    rw [Matrix.add_apply, Matrix.one_apply_eq, Complex.ofReal_add, Complex.ofReal_one,
-      Rqc.Cubic.Ct_diag_real]
-  have h01 : (1 + CChannel.pivCt U c) 0 1 = Rqc.Cubic.Ct c U 0 1 := by
-    rw [Matrix.add_apply, Matrix.one_apply_ne (by simp), zero_add]
-  have h11 : (1 + CChannel.pivCt U c) 1 1 = 1 + Rqc.Cubic.Ct c U 1 1 := by
-    rw [Matrix.add_apply, Matrix.one_apply_eq]
-  rw [h00, h01, h11]
-  have hs : star (Rqc.Cubic.Ct c U 0 1) * (((1 + (Rqc.Cubic.Ct c U 0 0).re : ℝ)) : ℂ)⁻¹
-      * Rqc.Cubic.Ct c U 0 1
-      = ((‖Rqc.Cubic.Ct c U 0 1‖ ^ 2 / (1 + (Rqc.Cubic.Ct c U 0 0).re) : ℝ) : ℂ) := by
-    rw [mul_comm (star _) _, mul_assoc, Complex.star_def, Complex.conj_mul', Complex.ofReal_div,
-      Complex.ofReal_pow, div_eq_inv_mul]
-  rw [hs, Complex.sub_re, Complex.add_re, Complex.one_re, Complex.ofReal_re]
 
 end haar
 
@@ -158,7 +119,7 @@ theorem d3_asmA (hc0 : ∑ i, c i = 0) (hε : Rqc.PowerSums.ε c ≤ 1 / 33) :
   have hP : ∫ U, ((Rqc.Cubic.Ct c U 0 0).re + 5 / 2 * (Rqc.Cubic.Ct c U 0 0).re ^ 2
       + 11 / 6 * (Rqc.Cubic.Ct c U 0 0).re ^ 3) ∂haarU
       = 5 / 2 * Rqc.DiagMoments.yP (k + 3) c + 11 / 6 * h3 (k + 3) c := by
-    simp (disch := exact d3_int (by fun_prop)) only [integral_add, integral_const_mul]
+    simp (disch := exact Rqc.integrable_haarU_of_continuous _ (by fun_prop)) only [integral_add, integral_const_mul]
     rw [Rqc.Cubic.E_diag hc0, Rqc.Cubic.E_diag_sq hc0 (by omega), E_h3 hc0 hd3]
     unfold Rqc.DiagMoments.yP; ring
   have hQ : ∫ U, e ^ 2 / (4 * (1 - e)) * (Rqc.Cubic.Ct c U 0 0).re ^ 2 ∂haarU
@@ -222,7 +183,7 @@ theorem d3_asmC (hc0 : ∑ i, c i = 0) (hε : Rqc.PowerSums.ε c ≤ 1 / 33) :
       = fun U => (1 + (Rqc.Cubic.Ct c U 0 0).re) ^ 2 * (1 + (Rqc.Cubic.Ct c U 1 1).re
         - ‖Rqc.Cubic.Ct c U 0 1‖ ^ 2 / (1 + (Rqc.Cubic.Ct c U 0 0).re))
         * Real.log (1 + (Rqc.Cubic.Ct c U 0 0).re) := by
-    funext U; rw [d3_piv_one]
+    funext U; rw [Rate.piv_one]
   rw [hfe]
   have hf : Continuous fun U : UG (k + 3) => (1 + (Rqc.Cubic.Ct c U 0 0).re) ^ 2
       * (1 + (Rqc.Cubic.Ct c U 1 1).re
@@ -247,7 +208,7 @@ theorem d3_asmC (hc0 : ∑ i, c i = 0) (hε : Rqc.PowerSums.ε c ≤ 1 / 33) :
       - (Rqc.Cubic.Ct c U 0 0).re * ‖Rqc.Cubic.Ct c U 0 1‖ ^ 2) ∂haarU
       = 3 / 2 * Rqc.DiagMoments.yP (k + 3) c + h3 (k + 3) c / 3 - Rqc.PowerSums.κ (k + 3) c / ((k + 3 : ℕ) : ℝ) ^ 2
         + 3 / 2 * k3 (k + 3) c - g3 (k + 3) c := by
-    simp (disch := exact d3_int (by fun_prop)) only [integral_add, integral_sub,
+    simp (disch := exact Rqc.integrable_haarU_of_continuous _ (by fun_prop)) only [integral_add, integral_sub,
       integral_const_mul, integral_div]
     rw [Rqc.Cubic.E_diag hc0, Rqc.Cubic.E_diag_sq hc0 (by omega), E_h3 hc0 hd3,
       E_uw hc0 (by omega) d3_h01, E_k3 hc0 hd3 d3_h01, E_g3 hc0 hd3 d3_h01]
@@ -255,7 +216,7 @@ theorem d3_asmC (hc0 : ∑ i, c i = 0) (hε : Rqc.PowerSums.ε c ≤ 1 / 33) :
   have hQ : ∫ U, e ^ 2 * (0.4247 * (Rqc.Cubic.Ct c U 0 0).re ^ 2
       + 0.5052 * ‖Rqc.Cubic.Ct c U 0 1‖ ^ 2) ∂haarU
       = e ^ 2 * (0.4247 * Rqc.DiagMoments.yP (k + 3) c + 0.5052 * omg (k + 3) c) := by
-    simp (disch := exact d3_int (by fun_prop)) only [integral_add, integral_const_mul]
+    simp (disch := exact Rqc.integrable_haarU_of_continuous _ (by fun_prop)) only [integral_add, integral_const_mul]
     rw [Rqc.Cubic.E_diag_sq hc0 (by omega), E_offdiag hc0 (by omega) d3_h01]; rfl
   have hκ : Rqc.PowerSums.κ (k + 3) c * ellC ((k + 3 : ℕ) : ℝ)
       = 3 / 2 * Rqc.DiagMoments.yP (k + 3) c - Rqc.PowerSums.κ (k + 3) c / ((k + 3 : ℕ) : ℝ) ^ 2 := by
@@ -288,7 +249,7 @@ theorem d3_asmB (hc0 : ∑ i, c i = 0) (hε : Rqc.PowerSums.ε c ≤ 1 / 33) :
     fun U => by rw [d3_norm_symm c U 0 1]; exact d3_col c U d3_h01.symm
   have hwa : ∀ U : UG (k + 3), (Rqc.Cubic.Ct c U 1 1).re ^ 2 + ‖Rqc.Cubic.Ct c U 0 1‖ ^ 2 ≤ e ^ 2 :=
     fun U => d3_col c U d3_h01
-  have hcp := d3_cont_piv c (by linarith) 1 (by omega)
+  have hcp := Rate.continuous_piv c (by linarith) 1 (by omega)
   have hppos : ∀ U : UG (k + 3), 0 < Rate.piv c 1 (by omega) U := fun U =>
     by linarith [(CChannel.pivA_schurPivot_mem U c (Rqc.PowerSums.abs_le_eps c)
       (by linarith : Rqc.PowerSums.ε c ≤ 1 / 4) 1 (by omega)).1]
@@ -304,7 +265,7 @@ theorem d3_asmB (hc0 : ∑ i, c i = 0) (hε : Rqc.PowerSums.ε c ≤ 1 / 33) :
     (Q := fun U => e ^ 2 * (1.048 * (((Rqc.Cubic.Ct c U 0 0).re ^ 2 + (Rqc.Cubic.Ct c U 1 1).re ^ 2) / 2
       + ‖Rqc.Cubic.Ct c U 0 1‖ ^ 2) + 0.367 * (Rqc.Cubic.Ct c U 1 1).re ^ 2)) (by fun_prop)
       (by fun_prop)
-    (fun U => by rw [d3_piv_one]; exact d3_ptB hε (hu U) (hw U) (sq_nonneg _) (hua U) (hwa U))
+    (fun U => by rw [Rate.piv_one]; exact d3_ptB hε (hu U) (hw U) (sq_nonneg _) (hua U) (hwa U))
   have hP : ∫ U, ((Rqc.Cubic.Ct c U 1 1).re + 2 * ((Rqc.Cubic.Ct c U 0 0).re * (Rqc.Cubic.Ct c U 1 1).re)
       - ‖Rqc.Cubic.Ct c U 0 1‖ ^ 2 + (Rqc.Cubic.Ct c U 0 0).re ^ 2 * (Rqc.Cubic.Ct c U 1 1).re
       - (Rqc.Cubic.Ct c U 0 0).re * ‖Rqc.Cubic.Ct c U 0 1‖ ^ 2 + (Rqc.Cubic.Ct c U 1 1).re ^ 2 / 2
@@ -312,7 +273,7 @@ theorem d3_asmB (hc0 : ∑ i, c i = 0) (hε : Rqc.PowerSums.ε c ≤ 1 / 33) :
       - (Rqc.Cubic.Ct c U 1 1).re * ‖Rqc.Cubic.Ct c U 0 1‖ ^ 2 - (Rqc.Cubic.Ct c U 1 1).re ^ 3 / 6) ∂haarU
       = -2 * (Rqc.PowerSums.κ (k + 3) c / ((k + 3 : ℕ) : ℝ) ^ 2) - omg (k + 3) c + Rqc.DiagMoments.yP (k + 3) c / 2
         + (-2 * g3 (k + 3) c + 2 * k3 (k + 3) c - h3 (k + 3) c / 6) := by
-    simp (disch := exact d3_int (by fun_prop)) only [integral_add, integral_sub,
+    simp (disch := exact Rqc.integrable_haarU_of_continuous _ (by fun_prop)) only [integral_add, integral_sub,
       integral_const_mul, integral_div]
     rw [Rqc.Cubic.E_diag hc0, Rqc.Cubic.E_diag_sq hc0 (by omega), E_h3 hc0 hd3,
       E_uw hc0 (by omega) d3_h01, E_k3 hc0 hd3 d3_h01, E_k3 hc0 hd3 d3_h01.symm,
@@ -322,7 +283,7 @@ theorem d3_asmB (hc0 : ∑ i, c i = 0) (hε : Rqc.PowerSums.ε c ≤ 1 / 33) :
       + ‖Rqc.Cubic.Ct c U 0 1‖ ^ 2) + 0.367 * (Rqc.Cubic.Ct c U 1 1).re ^ 2) ∂haarU
       = e ^ 2 * (1.048 * ((Rqc.DiagMoments.yP (k + 3) c + Rqc.DiagMoments.yP (k + 3) c) / 2 + omg (k + 3) c)
         + 0.367 * Rqc.DiagMoments.yP (k + 3) c) := by
-    simp (disch := exact d3_int (by fun_prop)) only [integral_add, integral_const_mul,
+    simp (disch := exact Rqc.integrable_haarU_of_continuous _ (by fun_prop)) only [integral_add, integral_const_mul,
       integral_div]
     rw [Rqc.Cubic.E_diag_sq hc0 (by omega), Rqc.Cubic.E_diag_sq hc0 (by omega),
       E_offdiag hc0 (by omega) d3_h01]; rfl
@@ -355,7 +316,7 @@ theorem d3_asmE (hc0 : ∑ i, c i = 0) (hε : Rqc.PowerSums.ε c ≤ 1 / 33) :
     fun U => by rw [d3_norm_symm c U 0 1]; exact d3_col c U d3_h01.symm
   have hwa : ∀ U : UG (k + 3), (Rqc.Cubic.Ct c U 1 1).re ^ 2 + ‖Rqc.Cubic.Ct c U 0 1‖ ^ 2 ≤ e ^ 2 :=
     fun U => d3_col c U d3_h01
-  have hcp := d3_cont_piv c (by linarith) 1 (by omega)
+  have hcp := Rate.continuous_piv c (by linarith) 1 (by omega)
   have hf : Continuous fun U : UG (k + 3) =>
       (1 + (Rqc.Cubic.Ct c U 0 0).re) * Rate.piv c 1 (by omega) U ^ 2 :=
     (continuous_const.add (d3_cont_re c 0 0)).mul (hcp.pow 2)
@@ -368,7 +329,7 @@ theorem d3_asmE (hc0 : ∑ i, c i = 0) (hε : Rqc.PowerSums.ε c ≤ 1 / 33) :
       + ‖Rqc.Cubic.Ct c U 0 1‖ ^ 2) + 1.032 * (Rqc.Cubic.Ct c U 1 1).re ^ 2)) (by fun_prop)
       (by fun_prop)
     (fun U => by
-      rw [d3_piv_one, sq, ← mul_assoc]
+      rw [Rate.piv_one, sq, ← mul_assoc]
       exact d3_ptE hε (hu U) (hw U) (sq_nonneg _) (hua U) (hwa U))
   have hP : ∫ U, (1 + (Rqc.Cubic.Ct c U 0 0).re + 2 * (Rqc.Cubic.Ct c U 1 1).re
       + 2 * ((Rqc.Cubic.Ct c U 0 0).re * (Rqc.Cubic.Ct c U 1 1).re) - 2 * ‖Rqc.Cubic.Ct c U 0 1‖ ^ 2
@@ -376,7 +337,7 @@ theorem d3_asmE (hc0 : ∑ i, c i = 0) (hε : Rqc.PowerSums.ε c ≤ 1 / 33) :
       - 2 * ((Rqc.Cubic.Ct c U 1 1).re * ‖Rqc.Cubic.Ct c U 0 1‖ ^ 2)) ∂haarU
       = 1 - 2 * (Rqc.PowerSums.κ (k + 3) c / ((k + 3 : ℕ) : ℝ) ^ 2) - 2 * omg (k + 3) c
         + Rqc.DiagMoments.yP (k + 3) c + (k3 (k + 3) c - 2 * g3 (k + 3) c) := by
-    simp (disch := exact d3_int (by fun_prop)) only [integral_add, integral_sub,
+    simp (disch := exact Rqc.integrable_haarU_of_continuous _ (by fun_prop)) only [integral_add, integral_sub,
       integral_const_mul, integral_const]
     rw [Rqc.Cubic.E_diag hc0, Rqc.Cubic.E_diag hc0, Rqc.Cubic.E_diag_sq hc0 (by omega),
       E_uw hc0 (by omega) d3_h01, E_k3 hc0 hd3 d3_h01.symm,
@@ -388,7 +349,7 @@ theorem d3_asmE (hc0 : ∑ i, c i = 0) (hε : Rqc.PowerSums.ε c ≤ 1 / 33) :
       + ‖Rqc.Cubic.Ct c U 0 1‖ ^ 2) + 1.032 * (Rqc.Cubic.Ct c U 1 1).re ^ 2) ∂haarU
       = e ^ 2 * (3.094 * ((Rqc.DiagMoments.yP (k + 3) c + Rqc.DiagMoments.yP (k + 3) c) / 2 + omg (k + 3) c)
         + 1.032 * Rqc.DiagMoments.yP (k + 3) c) := by
-    simp (disch := exact d3_int (by fun_prop)) only [integral_add, integral_const_mul,
+    simp (disch := exact Rqc.integrable_haarU_of_continuous _ (by fun_prop)) only [integral_add, integral_const_mul,
       integral_div]
     rw [Rqc.Cubic.E_diag_sq hc0 (by omega), Rqc.Cubic.E_diag_sq hc0 (by omega),
       E_offdiag hc0 (by omega) d3_h01]; rfl
@@ -461,8 +422,8 @@ theorem d3_asmD (hc0 : ∑ i, c i = 0) (hε : Rqc.PowerSums.ε c ≤ 1 / 33) :
     exact this
   have hpos : ∀ U : UG (k + 3), 0 < 1 + (Rqc.Cubic.Ct c U 0 0).re := fun U => by
     linarith [(abs_le.1 (hu U)).1]
-  have hcp1 := d3_cont_piv c hε1 1 (by omega)
-  have hcp2 := d3_cont_piv c hε1 2 (by omega)
+  have hcp1 := Rate.continuous_piv c hε1 1 (by omega)
+  have hcp2 := Rate.continuous_piv c hε1 2 (by omega)
   have hppos : ∀ U : UG (k + 3), 0 < Rate.piv c 2 (by omega) U := fun U =>
     by linarith [(CChannel.pivA_schurPivot_mem U c (Rqc.PowerSums.abs_le_eps c)
       (by linarith : Rqc.PowerSums.ε c ≤ 1 / 4) 2 (by omega)).1]
@@ -489,7 +450,7 @@ theorem d3_asmD (hc0 : ∑ i, c i = 0) (hε : Rqc.PowerSums.ε c ≤ 1 / 33) :
     have hD2 : (1 + (Rqc.Cubic.Ct c U 0 0).re) * Rate.piv c 1 (by omega) U
         = (1 + (Rqc.Cubic.Ct c U 0 0).re) * (1 + (Rqc.Cubic.Ct c U 1 1).re)
           - ‖Rqc.Cubic.Ct c U 0 1‖ ^ 2 := by
-      rw [d3_piv_one]; have := (hpos U).ne'; field_simp
+      rw [Rate.piv_one]; have := (hpos U).ne'; field_simp
     have h3 := piv_prod_three c U hε1
     rw [d3_piv0, hD2, hπ2] at h3
     have key := d3_ptD hε (hu U) (hw U) (hs U) (sq_nonneg _) (hua U) (hwa U) (by positivity) (hbe U)
@@ -512,7 +473,7 @@ theorem d3_asmD (hc0 : ∑ i, c i = 0) (hε : Rqc.PowerSums.ε c ≤ 1 / 33) :
         + (2 * Rqc.PowerSums.p c 3 / (((k + 3 : ℕ) : ℝ) * (((k + 3 : ℕ) : ℝ) - 1) * (((k + 3 : ℕ) : ℝ) - 2))
           + k3 (k + 3) c - 2 * g3 (k + 3) c - h3 (k + 3) c / 6) := by
     have hdet : Continuous fun U : UG (k + 3) => det3 c U := by unfold det3; fun_prop
-    simp (disch := first | exact d3_int hdet | exact d3_int (by fun_prop) | exact d3_int (by unfold det3; fun_prop)) only [integral_add,
+    simp (disch := first | exact Rqc.integrable_haarU_of_continuous _ hdet | exact Rqc.integrable_haarU_of_continuous _ (by fun_prop) | exact Rqc.integrable_haarU_of_continuous _ (by unfold det3; fun_prop)) only [integral_add,
       integral_sub, integral_const_mul, integral_div]
     rw [Rqc.Cubic.E_diag hc0, Rqc.Cubic.E_diag_sq hc0 (by omega), E_h3 hc0 hd3,
       E_uw hc0 (by omega) d3_h02, E_uw hc0 (by omega) d3_h12, E_k3 hc0 hd3 d3_h02.symm,
@@ -522,7 +483,7 @@ theorem d3_asmD (hc0 : ∑ i, c i = 0) (hε : Rqc.PowerSums.ε c ≤ 1 / 33) :
   have hQ : ∫ U, e ^ 2 * (4.27 * (‖Rqc.Cubic.Ct c U 0 2‖ ^ 2 + ‖Rqc.Cubic.Ct c U 1 2‖ ^ 2)
           + 0.95 * (Rqc.Cubic.Ct c U 2 2).re ^ 2) ∂haarU
       = e ^ 2 * (4.27 * (omg (k + 3) c + omg (k + 3) c) + 0.95 * Rqc.DiagMoments.yP (k + 3) c) := by
-    simp (disch := exact d3_int (by fun_prop)) only [integral_add, integral_const_mul]
+    simp (disch := exact Rqc.integrable_haarU_of_continuous _ (by fun_prop)) only [integral_add, integral_const_mul]
     rw [Rqc.Cubic.E_diag_sq hc0 (by omega), E_offdiag hc0 (by omega) d3_h02,
       E_offdiag hc0 (by omega) d3_h12]; rfl
   have hκ : Rqc.PowerSums.κ (k + 3) c * ellD ((k + 3 : ℕ) : ℝ)

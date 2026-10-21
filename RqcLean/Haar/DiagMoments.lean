@@ -142,7 +142,7 @@ theorem E_diag_mul_diag (hc0 : ∑ i, c i = 0) (hd : 2 ≤ d) {a b : Fin d} (hab
       = (Rqc.Cubic.Ct c U a a * Rqc.Cubic.Ct c U b b).re :=
     fun U => (Ct_diag_mul_re U a (Rqc.Cubic.Ct c U b b)).symm
   simp only [hpt]
-  rw [Rqc.Cubic.integral_re' (by fun_prop), h]
+  rw [integral_re_haarU (by fun_prop), h]
   have hne := Rqc.Cubic.d2_ne hd
   have hd0 : (d : ℂ) ≠ 0 := left_ne_zero_of_mul hne
   have : ((d : ℂ) * ((0 : ℝ) : ℂ) ^ 2 - ((Rqc.PowerSums.p c 2 : ℝ) : ℂ)) / ((d : ℂ) * ((d : ℂ) ^ 2 - 1))
@@ -161,7 +161,7 @@ theorem E_g3_closed (hc0 : ∑ i, c i = 0) (hd : 3 ≤ d) {a b : Fin d} (hab : a
     intro U
     rw [Ct_diag_mul_re U a, norm_sq_Ct_eq_re_mul U a b]
   simp only [hpt]
-  rw [Rqc.Cubic.integral_re' (by fun_prop)]
+  rw [integral_re_haarU (by fun_prop)]
   have hm3 : (∫ U, Rqc.Cubic.Ct c U a a * (Rqc.Cubic.Ct c U a b * Rqc.Cubic.Ct c U b a) ∂haarU)
       = Rqc.Cubic.m3 c a a a b b a := by
     unfold Rqc.Cubic.m3; congr 1; ext U; ring
@@ -180,7 +180,7 @@ theorem E_k3_closed (hc0 : ∑ i, c i = 0) (hd : 3 ≤ d) {a b : Fin d} (hab : a
     intro U
     rw [Ct_diag_mul_re U a, Ct_diag_sq_re U b]
   simp only [hpt]
-  rw [Rqc.Cubic.integral_re' (by fun_prop)]
+  rw [integral_re_haarU (by fun_prop)]
   have hm3 : (∫ U, Rqc.Cubic.Ct c U a a * (Rqc.Cubic.Ct c U b b * Rqc.Cubic.Ct c U b b) ∂haarU)
       = Rqc.Cubic.m3 c a a b b b b := by
     unfold Rqc.Cubic.m3; congr 1; ext U; ring
@@ -214,7 +214,7 @@ theorem E_l3_closed (hc0 : ∑ i, c i = 0) (hd : 3 ≤ d) {a b e : Fin d} (hab :
     intro U
     rw [Ct_diag_mul_re U e, norm_sq_Ct_eq_re_mul U a b]
   simp only [hpt]
-  rw [Rqc.Cubic.integral_re' (by fun_prop)]
+  rw [integral_re_haarU (by fun_prop)]
   have hm3 : (∫ U, Rqc.Cubic.Ct c U e e * (Rqc.Cubic.Ct c U a b * Rqc.Cubic.Ct c U b a) ∂haarU)
       = Rqc.Cubic.m3 c e e a b b a := by
     unfold Rqc.Cubic.m3; congr 1; ext U; ring
@@ -249,9 +249,9 @@ theorem E_u_colAbove (hc0 : ∑ i, c i = 0) (hd : 3 ≤ d) (k : ℕ) (hk1 : 1 �
   have hzK : z ≠ K := by
     intro h; have := congrArg Fin.val h; simp [hz, hK] at this; omega
   simp only [Rqc.colAbove, Finset.mul_sum]
-  rw [integral_finsetSum _ (fun i _ => (by fun_prop : Continuous fun U : UG d =>
-      (Rqc.Cubic.Ct c U z z).re * ‖Rqc.Cubic.Ct c U (Fin.castLE hk.le i) K‖ ^ 2).integrable_of_hasCompactSupport
-      (HasCompactSupport.of_compactSpace _))]
+  rw [integral_finsetSum _ (fun i _ => integrable_haarU_of_continuous _
+    (by fun_prop : Continuous fun U : UG d =>
+      (Rqc.Cubic.Ct c U z z).re * ‖Rqc.Cubic.Ct c U (Fin.castLE hk.le i) K‖ ^ 2))]
   set i0 : Fin k := ⟨0, by omega⟩ with hi0
   have hcast0 : Fin.castLE hk.le i0 = z := by
     apply Fin.ext; simp [hi0, hz]
@@ -391,7 +391,7 @@ theorem E_offdiag (hc0 : ∑ i, c i = 0) (hd : 2 ≤ d) {a b : Fin d} (hab : a �
 theorem E_f3 (hc0 : ∑ i, c i = 0) (hd : 3 ≤ d) {a b e : Fin d} (hab : a ≠ b) (hae : a ≠ e)
     (hbe : b ≠ e) :
     ∫ U, (Rqc.Cubic.Ct c U a b * Rqc.Cubic.Ct c U b e * Rqc.Cubic.Ct c U e a).re ∂haarU = f3 d c := by
-  rw [Rqc.Cubic.integral_re' (by fun_prop)]
+  rw [integral_re_haarU (by fun_prop)]
   have hm3 : (∫ U, Rqc.Cubic.Ct c U a b * Rqc.Cubic.Ct c U b e * Rqc.Cubic.Ct c U e a ∂haarU)
       = Rqc.Cubic.m3 c a b b e e a := rfl
   rw [hm3, Rqc.Cubic.F_val hc0 hd hab hae hbe]
@@ -427,7 +427,7 @@ theorem E_k111 (hc0 : ∑ i, c i = 0) (hd : 3 ≤ d) {a b e : Fin d} (hab : a �
     rw [← Rqc.Cubic.Ct_diag_real U a, ← Rqc.Cubic.Ct_diag_real U b, ← Rqc.Cubic.Ct_diag_real U e]
     simp only [← Complex.ofReal_mul, Complex.ofReal_re]
   simp only [hpt]
-  rw [Rqc.Cubic.integral_re' (by fun_prop)]
+  rw [integral_re_haarU (by fun_prop)]
   have hm3 : (∫ U, Rqc.Cubic.Ct c U a a * Rqc.Cubic.Ct c U b b * Rqc.Cubic.Ct c U e e ∂haarU)
       = Rqc.Cubic.m3 c a a b b e e := rfl
   rw [hm3]
@@ -441,7 +441,7 @@ theorem E_k111 (hc0 : ∑ i, c i = 0) (hd : 3 ≤ d) {a b e : Fin d} (hab : a �
   -- the sum over z of E[C̃_aa C̃_bb C̃_zz] vanishes since tr C̃ = 0
   have hs : ∑ z, Rqc.Cubic.m3 c a a b b z z = 0 := by
     unfold Rqc.Cubic.m3
-    rw [← integral_finsetSum _ (fun z _ => Rqc.Cubic.intg (by fun_prop))]
+    rw [← integral_finsetSum _ (fun z _ => integrable_haarU_of_continuous _ (by fun_prop))]
     have hzero : ∀ U : UG d,
         ∑ z, Rqc.Cubic.Ct c U a a * Rqc.Cubic.Ct c U b b * Rqc.Cubic.Ct c U z z = 0 := by
       intro U
@@ -490,7 +490,7 @@ theorem E_det3 {k : ℕ} {c : Fin (k + 3) → ℝ} (hc0 : ∑ i, c i = 0) :
     intro h; have := congrArg Fin.val h
     simp only [Fin.val_one, Fin.val_two] at this; omega
   have hint : ∀ f : UG (k + 3) → ℝ, Continuous f → Integrable f haarU :=
-    fun f hf => hf.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
+    fun f hf => integrable_haarU_of_continuous f hf
   have hA : Integrable (fun U : UG (k + 3) => (Rqc.Cubic.Ct c U 0 0).re
       * (Rqc.Cubic.Ct c U 1 1).re * (Rqc.Cubic.Ct c U 2 2).re) haarU := hint _ (by fun_prop)
   have hB : Integrable (fun U : UG (k + 3) =>
@@ -566,11 +566,6 @@ variable {d : ℕ} {c : Fin d → ℝ}
 def dm4 (c : Fin d → ℝ) (i j k l : Fin d) : ℝ :=
   ∫ U, (Rqc.Cubic.Ct c U i i).re * (Rqc.Cubic.Ct c U j j).re * (Rqc.Cubic.Ct c U k k).re
     * (Rqc.Cubic.Ct c U l l).re ∂haarU
-
-/-! ### Basic integrability -/
-
-theorem integrable_haarU_of_continuous_real {f : UG d → ℝ} (hf : Continuous f) : Integrable f (haarU (d := d)) :=
-  hf.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
 
 /-- exchangeability of the diagonal of `C̃` (conjugation by permutation matrices) -/
 theorem dm4_perm (σ : Equiv.Perm (Fin d)) (i j k l : Fin d) :
@@ -780,7 +775,7 @@ theorem dm4_rel1 (hc0 : ∑ i, c i = 0) {a b : Fin d} (hab : a ≠ b) :
         = ∫ U, ∑ z, (Rqc.Cubic.Ct c U a a).re * (Rqc.Cubic.Ct c U a a).re
             * (Rqc.Cubic.Ct c U a a).re * (Rqc.Cubic.Ct c U z z).re ∂haarU := by
       unfold dm4
-      exact (integral_finsetSum _ (fun z _ => integrable_haarU_of_continuous_real (by fun_prop))).symm
+      exact (integral_finsetSum _ (fun z _ => integrable_haarU_of_continuous _ (by fun_prop))).symm
     rw [heq]
     have hpt : ∀ U : UG d, (∑ z, (Rqc.Cubic.Ct c U a a).re * (Rqc.Cubic.Ct c U a a).re
         * (Rqc.Cubic.Ct c U a a).re * (Rqc.Cubic.Ct c U z z).re) = 0 := by
@@ -801,7 +796,7 @@ theorem dm4_rel2 (hc0 : ∑ i, c i = 0) {a b e : Fin d} (hab : a ≠ b) (hae : a
         = ∫ U, ∑ z, (Rqc.Cubic.Ct c U a a).re * (Rqc.Cubic.Ct c U a a).re
             * (Rqc.Cubic.Ct c U b b).re * (Rqc.Cubic.Ct c U z z).re ∂haarU := by
       unfold dm4
-      exact (integral_finsetSum _ (fun z _ => integrable_haarU_of_continuous_real (by fun_prop))).symm
+      exact (integral_finsetSum _ (fun z _ => integrable_haarU_of_continuous _ (by fun_prop))).symm
     rw [heq]
     have hpt : ∀ U : UG d, (∑ z, (Rqc.Cubic.Ct c U a a).re * (Rqc.Cubic.Ct c U a a).re
         * (Rqc.Cubic.Ct c U b b).re * (Rqc.Cubic.Ct c U z z).re) = 0 := by
@@ -825,7 +820,7 @@ theorem dm4_rel3 (hc0 : ∑ i, c i = 0) {a b e f : Fin d} (hab : a ≠ b) (hae :
         = ∫ U, ∑ z, (Rqc.Cubic.Ct c U a a).re * (Rqc.Cubic.Ct c U b b).re
             * (Rqc.Cubic.Ct c U e e).re * (Rqc.Cubic.Ct c U z z).re ∂haarU := by
       unfold dm4
-      exact (integral_finsetSum _ (fun z _ => integrable_haarU_of_continuous_real (by fun_prop))).symm
+      exact (integral_finsetSum _ (fun z _ => integrable_haarU_of_continuous _ (by fun_prop))).symm
     rw [heq]
     have hpt : ∀ U : UG d, (∑ z, (Rqc.Cubic.Ct c U a a).re * (Rqc.Cubic.Ct c U b b).re
         * (Rqc.Cubic.Ct c U e e).re * (Rqc.Cubic.Ct c U z z).re) = 0 := by
@@ -857,9 +852,9 @@ theorem k22_le_h4 {a b : Fin d} (hab : a ≠ b) :
     nlinarith [sq_nonneg ((Rqc.Cubic.Ct c U a a).re * (Rqc.Cubic.Ct c U b b).re)]
   refine ⟨hnn, ?_⟩
   have hi1 : Integrable (fun U : UG d => (Rqc.Cubic.Ct c U a a).re * (Rqc.Cubic.Ct c U a a).re
-      * (Rqc.Cubic.Ct c U a a).re * (Rqc.Cubic.Ct c U a a).re) haarU := integrable_haarU_of_continuous_real (by fun_prop)
+      * (Rqc.Cubic.Ct c U a a).re * (Rqc.Cubic.Ct c U a a).re) haarU := integrable_haarU_of_continuous _ (by fun_prop)
   have hi2 : Integrable (fun U : UG d => (Rqc.Cubic.Ct c U b b).re * (Rqc.Cubic.Ct c U b b).re
-      * (Rqc.Cubic.Ct c U b b).re * (Rqc.Cubic.Ct c U b b).re) haarU := integrable_haarU_of_continuous_real (by fun_prop)
+      * (Rqc.Cubic.Ct c U b b).re * (Rqc.Cubic.Ct c U b b).re) haarU := integrable_haarU_of_continuous _ (by fun_prop)
   have hle : (fun U : UG d => 2 * ((Rqc.Cubic.Ct c U a a).re * (Rqc.Cubic.Ct c U a a).re
         * (Rqc.Cubic.Ct c U b b).re * (Rqc.Cubic.Ct c U b b).re))
       ≤ fun U : UG d =>
@@ -870,7 +865,7 @@ theorem k22_le_h4 {a b : Fin d} (hab : a ≠ b) :
     nlinarith [sq_nonneg ((Rqc.Cubic.Ct c U a a).re ^ 2 - (Rqc.Cubic.Ct c U b b).re ^ 2)]
   have h1 : Integrable (fun U : UG d => 2 * ((Rqc.Cubic.Ct c U a a).re * (Rqc.Cubic.Ct c U a a).re
       * (Rqc.Cubic.Ct c U b b).re * (Rqc.Cubic.Ct c U b b).re)) haarU :=
-    (integrable_haarU_of_continuous_real (by fun_prop)).const_mul 2
+    (integrable_haarU_of_continuous _ (by fun_prop)).const_mul 2
   have h2 : Integrable (fun U : UG d =>
       (Rqc.Cubic.Ct c U a a).re * (Rqc.Cubic.Ct c U a a).re * (Rqc.Cubic.Ct c U a a).re
           * (Rqc.Cubic.Ct c U a a).re
@@ -918,14 +913,14 @@ theorem diag4_expand (hd : 4 ≤ d) (K : Fin d → ℝ) (hK : ∑ i, K i = 0) {a
   have hint : ∫ U, (∑ i, K i * (Rqc.Cubic.Ct c U i i).re) ^ 4 ∂haarU
       = ∑ i, ∑ j, ∑ k, ∑ l, K i * K j * K k * K l * dm4 c i j k l := by
     simp only [hpt]
-    rw [integral_finsetSum _ (fun i _ => integrable_haarU_of_continuous_real (by fun_prop))]
+    rw [integral_finsetSum _ (fun i _ => integrable_haarU_of_continuous _ (by fun_prop))]
     refine Finset.sum_congr rfl fun i _ => ?_
-    rw [integral_finsetSum _ (fun j _ => integrable_haarU_of_continuous_real (by fun_prop))]
+    rw [integral_finsetSum _ (fun j _ => integrable_haarU_of_continuous _ (by fun_prop))]
     refine Finset.sum_congr rfl fun j _ => ?_
-    rw [integral_finsetSum _ (fun k _ => integrable_haarU_of_continuous_real (by fun_prop))]
+    rw [integral_finsetSum _ (fun k _ => integrable_haarU_of_continuous _ (by fun_prop))]
     refine Finset.sum_congr rfl fun k _ => ?_
     unfold dm4
-    rw [integral_finsetSum _ (fun l _ => integrable_haarU_of_continuous_real (by fun_prop))]
+    rw [integral_finsetSum _ (fun l _ => integrable_haarU_of_continuous _ (by fun_prop))]
     refine Finset.sum_congr rfl fun l _ => ?_
     rw [integral_const_mul]
   rw [hint]
@@ -1394,9 +1389,8 @@ theorem sphere_moment4 (k : ℕ) (c : Fin (k + 1) → ℝ) (hc0 : ∑ i, c i = 0
   rw [integral_finsetSum]
   swap
   · intro a _
-    exact (continuous_const.mul (continuous_finsetProd _ fun j _ =>
-      ((continuous_const.mul ((continuous_apply j).comp Rqc.HC.continuous_rowNormSq)).pow _).div_const _)
-      ).integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
+    exact integrable_haarU_of_continuous _ (continuous_const.mul (continuous_finsetProd _ fun j _ =>
+      ((continuous_const.mul ((continuous_apply j).comp Rqc.HC.continuous_rowNormSq)).pow _).div_const _))
   have hterm : ∀ a ∈ Finset.univ.piAntidiag 4,
       ∫ V, 24 * ∏ j, (c j * Rqc.HC.rowNormSq V j) ^ a j / ((a j).factorial : ℝ) ∂Rqc.haarU
         = 24 * (k.factorial : ℝ) / ((k + 4).factorial : ℝ) * ∏ j, c j ^ a j := by

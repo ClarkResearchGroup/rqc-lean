@@ -1,6 +1,7 @@
 import ExactEntropy.Rate2.ExactT2
 import ExactEntropy.Rate2.HaarMoments3
 import ExactEntropy.Rate2.Bulk
+import ExactEntropy.Rate.PivotBasic
 import RqcLean.Matrix.Cholesky
 import RqcLean.Matrix.Pivot
 import RqcLean.Spectral.PowerSums
@@ -41,26 +42,6 @@ section bridges
 
 variable {d : ℕ} (B : Matrix (Fin d) (Fin d) ℂ)
 
-/-- `diag(y_A) = diag(1 + c)` (copy of the private `Rate.os2_diag_stepEig`) -/
-private theorem os3_diag_stepEig :
-    (diagonal fun i => (Setting.stepEig B i : ℂ))
-      = diagonal fun i => ((1 + Setting.stepC B i : ℝ) : ℂ) := by
-  congr 1
-  funext i
-  simp [Setting.stepC]
-
-/-- `U diag(y_A) U† = I + C̃` -/
-private theorem os3_cj_stepEig (V : UG d) :
-    cj V (diagonal fun i => (Setting.stepEig B i : ℂ)) = 1 + CChannel.pivCt V (Setting.stepC B) := by
-  rw [os3_diag_stepEig, CChannel.pivA_cj_one_add]
-
-/-- `π₀(I + C̃) = 1 + u` on the process -/
-private theorem os3_pivots_zero {k : ℕ} (B : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ) (V : UG (k + 1)) :
-    Rqc.pivots (cj V (diagonal fun i => (Setting.stepEig B i : ℂ))) 0
-      = 1 + (Rqc.Cubic.Ct (Setting.stepC B) V ⟨0, by omega⟩ ⟨0, by omega⟩).re := by
-  rw [os3_cj_stepEig, show (0 : Fin (k + 1)) = ⟨0, Nat.succ_pos k⟩ from rfl, Walk.pivots_zero]
-  simp [Rqc.Cubic.Ct, Rqc.Cubic.Dm, CChannel.pivCt]
-
 theorem Psi2_eq_integral (m : ℕ) (hm : 2 ≤ m) (hmd : m ≤ d) :
     Psi2 B m = ∫ U, (1 + (Rqc.Cubic.Ct (Setting.stepC B) U ⟨0, by omega⟩ ⟨0, by omega⟩).re) ^ 2
         * Rate.piv (Setting.stepC B) (m - 1) (by omega) U ∂haarU := by
@@ -73,7 +54,7 @@ theorem Psi2_eq_integral (m : ℕ) (hm : 2 ≤ m) (hmd : m ≤ d) :
   rw [Setting.psi_stepMat, psi_labM2_eq _ _ hne]
   refine integral_congr_ae (ae_of_all _ fun V => ?_)
   simp only [Real.rpow_one]
-  rw [os3_pivots_zero, os3_cj_stepEig]
+  rw [Rate.pivots_zero_stepEig, Rate.cj_stepEig]
   rfl
 
 theorem Psi11_eq_integral (m : ℕ) (hm : 2 ≤ m) (hmd : m ≤ d) :
@@ -89,13 +70,13 @@ theorem Psi11_eq_integral (m : ℕ) (hm : 2 ≤ m) (hmd : m ≤ d) :
     rw [show (⟨2 - 1, h⟩ : Fin (k + 2)) = 1 from rfl, Setting.psi_stepMat, psi_labM11_one_eq]
     refine integral_congr_ae (ae_of_all _ fun V => ?_)
     dsimp only
-    rw [os3_pivots_zero, show (1 : ℝ) + 1 = ((2 : ℕ) : ℝ) by norm_num, Real.rpow_natCast, os3_cj_stepEig]
+    rw [Rate.pivots_zero_stepEig, show (1 : ℝ) + 1 = ((2 : ℕ) : ℝ) by norm_num, Real.rpow_natCast, Rate.cj_stepEig]
     rw [pow_two, ← mul_assoc]
     rfl
   · rw [Setting.psi_stepMat, psi_labM11_eq _ _ (by show 2 ≤ m - 1; omega)]
     refine integral_congr_ae (ae_of_all _ fun V => ?_)
     simp only [Real.rpow_one]
-    rw [os3_pivots_zero, os3_cj_stepEig]
+    rw [Rate.pivots_zero_stepEig, Rate.cj_stepEig]
     rfl
 
 theorem zeta3_eq_integral (hd : 1 ≤ d) :
@@ -106,7 +87,7 @@ theorem zeta3_eq_integral (hd : 1 ≤ d) :
   rw [← labM2_zero_one, Setting.psi_stepMat, psi_labM2_zero_eq]
   refine integral_congr_ae (ae_of_all _ fun V => ?_)
   dsimp only
-  rw [os3_pivots_zero, show (1 : ℝ) + 2 = ((3 : ℕ) : ℝ) by norm_num, Real.rpow_natCast]
+  rw [Rate.pivots_zero_stepEig, show (1 : ℝ) + 2 = ((3 : ℕ) : ℝ) by norm_num, Real.rpow_natCast]
 
 theorem zeta21_eq_integral (hd : 2 ≤ d) :
     zeta21 B = ∫ U, (1 + (Rqc.Cubic.Ct (Setting.stepC B) U ⟨0, by omega⟩ ⟨0, by omega⟩).re) ^ 2
@@ -116,7 +97,7 @@ theorem zeta21_eq_integral (hd : 2 ≤ d) :
   rw [← labM2_one_one, Setting.psi_stepMat, psi_labM2_eq _ _ (by simp)]
   refine integral_congr_ae (ae_of_all _ fun V => ?_)
   simp only [Real.rpow_one]
-  rw [os3_pivots_zero, os3_cj_stepEig]
+  rw [Rate.pivots_zero_stepEig, Rate.cj_stepEig]
   rfl
 
 theorem zeta111_eq_integral (hd : 3 ≤ d) :
@@ -128,7 +109,7 @@ theorem zeta111_eq_integral (hd : 3 ≤ d) :
   rw [← labM11_two_one, Setting.psi_stepMat, psi_labM11_eq _ _ (by show 2 ≤ 2 % (k + 3); rw [Nat.mod_eq_of_lt (by omega)])]
   refine integral_congr_ae (ae_of_all _ fun V => ?_)
   simp only [Real.rpow_one]
-  rw [os3_pivots_zero, os3_cj_stepEig]
+  rw [Rate.pivots_zero_stepEig, Rate.cj_stepEig]
   rfl
 
 end bridges
@@ -153,37 +134,6 @@ private theorem os3_schurPivot_two {k : ℕ} (M : Matrix (Fin (k + 3)) (Fin (k +
   congr 1
   ring
 
-/-- the second pivot explicitly (copy of the private `Rate.os2_schurPivot_one`) -/
-private theorem os3_schurPivot_one {k : ℕ} (M : Matrix (Fin (k + 2)) (Fin (k + 2)) ℂ) :
-    Rqc.schurPivot 1 (by omega) M = (M 1 1 - star (M 0 1) * (M 0 0)⁻¹ * M 0 1).re := by
-  unfold Rqc.schurPivot
-  have hinv : (Rqc.topLeft 1 (by omega) M)⁻¹ = (M 0 0)⁻¹ • (1 : Matrix (Fin 1) (Fin 1) ℂ) := by
-    rw [Matrix.inv_def, Matrix.det_fin_one, Matrix.adjugate_fin_one, Ring.inverse_eq_inv']
-    rfl
-  rw [hinv]
-  simp [dotProduct, Rqc.colAbove, Matrix.smul_mulVec, mul_assoc]
-
-/-- `π₂(I + C̃) = 1 + w − |c|²/(1+u)` (copy of the private `Rate.os2_piv_one`) -/
-private theorem os3_piv_one {k : ℕ} (c : Fin (k + 2) → ℝ) (U : UG (k + 2)) :
-    Rate.piv c 1 (by omega) U = 1 + (Rqc.Cubic.Ct c U 1 1).re
-      - ‖Rqc.Cubic.Ct c U 0 1‖ ^ 2 / (1 + (Rqc.Cubic.Ct c U 0 0).re) := by
-  unfold Rate.piv
-  rw [os3_schurPivot_one]
-  have h00 : (1 + CChannel.pivCt U c) 0 0 = (((1 + (Rqc.Cubic.Ct c U 0 0).re : ℝ)) : ℂ) := by
-    rw [Matrix.add_apply, Matrix.one_apply_eq, Complex.ofReal_add, Complex.ofReal_one,
-      Rqc.Cubic.Ct_diag_real]
-  have h01 : (1 + CChannel.pivCt U c) 0 1 = Rqc.Cubic.Ct c U 0 1 := by
-    rw [Matrix.add_apply, Matrix.one_apply_ne (by simp), zero_add]
-  have h11 : (1 + CChannel.pivCt U c) 1 1 = 1 + Rqc.Cubic.Ct c U 1 1 := by
-    rw [Matrix.add_apply, Matrix.one_apply_eq]
-  rw [h00, h01, h11]
-  have hs : star (Rqc.Cubic.Ct c U 0 1) * (((1 + (Rqc.Cubic.Ct c U 0 0).re : ℝ)) : ℂ)⁻¹
-      * Rqc.Cubic.Ct c U 0 1
-      = ((‖Rqc.Cubic.Ct c U 0 1‖ ^ 2 / (1 + (Rqc.Cubic.Ct c U 0 0).re) : ℝ) : ℂ) := by
-    rw [mul_comm (star _) _, mul_assoc, Complex.star_def, Complex.conj_mul', Complex.ofReal_div,
-      Complex.ofReal_pow, div_eq_inv_mul]
-  rw [hs, Complex.sub_re, Complex.add_re, Complex.one_re, Complex.ofReal_re]
-
 variable {k : ℕ} (c : Fin (k + 3) → ℝ) (U : UG (k + 3))
 
 theorem piv_zero : Rate.piv c 0 (by omega) U = 1 + (Rqc.Cubic.Ct c U 0 0).re := by
@@ -203,7 +153,7 @@ theorem piv_prod_two (hε : Rqc.PowerSums.ε c < 1) :
       = (1 + (Rqc.Cubic.Ct c U 0 0).re) * (1 + (Rqc.Cubic.Ct c U 1 1).re)
         - ‖Rqc.Cubic.Ct c U 0 1‖ ^ 2 := by
   have hu := os3_one_add_u_pos c U hε 0
-  rw [piv_zero, os3_piv_one]
+  rw [piv_zero, Rate.piv_one]
   field_simp
 
 /-- `Δ₃ = π₀π₁π₂ = 1 + Σ_{i<3} C̃_ii + Σ_{i<j<3}(C̃_iiC̃_jj − |C̃_ij|²) + det C̃_{[3]}` (l. 476) -/
@@ -283,9 +233,6 @@ section deg3
 
 variable {d : ℕ} (B : Matrix (Fin d) (Fin d) ℂ)
 
-private theorem os3_int {d : ℕ} {f : UG d → ℝ} (hf : Continuous f) : Integrable f haarU :=
-  CChannel.pivR_integrable_of_continuous hf
-
 /-- `ζ₍₃₎ = E(1+u)³ = 1 + 3y + h₃` -/
 theorem zeta3_val (htr : (Setting.stepMat B).trace.re = d) (hd : 3 ≤ d) :
     zeta3 B = 1 + 3 * Rqc.DiagMoments.yP d (Setting.stepC B) + h3 d (Setting.stepC B) := by
@@ -297,9 +244,9 @@ theorem zeta3_val (htr : (Setting.stepMat B).trace.re = d) (hd : 3 ≤ d) :
       = 1 + 3 * (Rqc.Cubic.Ct c U z0 z0).re + 3 * (Rqc.Cubic.Ct c U z0 z0).re ^ 2
         + (Rqc.Cubic.Ct c U z0 z0).re ^ 3 := fun U => by ring
   simp_rw [hpt]
-  rw [integral_add (os3_int (by fun_prop)) (os3_int (by fun_prop)),
-    integral_add (os3_int (by fun_prop)) (os3_int (by fun_prop)),
-    integral_add (os3_int continuous_const) (os3_int (by fun_prop)), integral_const_mul,
+  rw [integral_add (Rqc.integrable_haarU_of_continuous _ (by fun_prop)) (Rqc.integrable_haarU_of_continuous _ (by fun_prop)),
+    integral_add (Rqc.integrable_haarU_of_continuous _ (by fun_prop)) (Rqc.integrable_haarU_of_continuous _ (by fun_prop)),
+    integral_add (Rqc.integrable_haarU_of_continuous _ continuous_const) (Rqc.integrable_haarU_of_continuous _ (by fun_prop)), integral_const_mul,
     integral_const_mul, Rqc.Cubic.E_diag hc0, Rqc.Cubic.E_diag_sq hc0 (by omega), E_h3 hc0 hd]
   simp [Rqc.DiagMoments.yP]
 
@@ -327,13 +274,13 @@ theorem zeta21_val (htr : (Setting.stepMat B).trace.re = d) (hd : 3 ≤ d)
   simp_rw [hpt]
   have h01 : (0 : Fin (k + 3)) ≠ 1 := by
     intro h; have := congrArg Fin.val h; simp at this
-  rw [integral_add (os3_int continuous_const) (os3_int (by fun_prop)),
-    integral_add (os3_int (by fun_prop)) (os3_int (by fun_prop)),
-    integral_add (os3_int (by fun_prop)) (os3_int (by fun_prop)),
-    integral_add (os3_int (by fun_prop)) (os3_int (by fun_prop)),
-    integral_add (os3_int (by fun_prop)) (os3_int (by fun_prop)),
-    integral_sub (os3_int (by fun_prop)) (os3_int (by fun_prop)),
-    integral_add (os3_int (by fun_prop)) (os3_int (by fun_prop)),
+  rw [integral_add (Rqc.integrable_haarU_of_continuous _ continuous_const) (Rqc.integrable_haarU_of_continuous _ (by fun_prop)),
+    integral_add (Rqc.integrable_haarU_of_continuous _ (by fun_prop)) (Rqc.integrable_haarU_of_continuous _ (by fun_prop)),
+    integral_add (Rqc.integrable_haarU_of_continuous _ (by fun_prop)) (Rqc.integrable_haarU_of_continuous _ (by fun_prop)),
+    integral_add (Rqc.integrable_haarU_of_continuous _ (by fun_prop)) (Rqc.integrable_haarU_of_continuous _ (by fun_prop)),
+    integral_add (Rqc.integrable_haarU_of_continuous _ (by fun_prop)) (Rqc.integrable_haarU_of_continuous _ (by fun_prop)),
+    integral_sub (Rqc.integrable_haarU_of_continuous _ (by fun_prop)) (Rqc.integrable_haarU_of_continuous _ (by fun_prop)),
+    integral_add (Rqc.integrable_haarU_of_continuous _ (by fun_prop)) (Rqc.integrable_haarU_of_continuous _ (by fun_prop)),
     integral_const_mul, integral_const_mul, Rqc.Cubic.E_diag hc0, Rqc.Cubic.E_diag hc0,
     Rqc.Cubic.E_diag_sq hc0 (by omega), E_uw hc0 (by omega) h01, E_k3 hc0 (by omega) h01,
     E_offdiag hc0 (by omega) h01, E_g3 hc0 (by omega) h01]
@@ -377,16 +324,16 @@ theorem zeta111_val (htr : (Setting.stepMat B).trace.re = d) (hd : 3 ≤ d)
     intro h; have := congrArg Fin.val h
     simp only [Fin.val_one, Fin.val_two] at this; omega
   have hdc : Continuous (det3 c) := by unfold det3; fun_prop
-  rw [integral_add (os3_int (by fun_prop)) (os3_int hdc),
-    integral_add (os3_int (by fun_prop)) (os3_int (by fun_prop)),
-    integral_add (os3_int continuous_const) (os3_int (by fun_prop)),
-    integral_add (os3_int (by fun_prop)) (os3_int (by fun_prop)),
-    integral_add (os3_int (by fun_prop)) (os3_int (by fun_prop)),
-    integral_sub (os3_int (by fun_prop)) (os3_int (by fun_prop)),
-    integral_add (os3_int (by fun_prop)) (os3_int (by fun_prop)),
-    integral_sub (os3_int (by fun_prop)) (os3_int (by fun_prop)),
-    integral_add (os3_int (by fun_prop)) (os3_int (by fun_prop)),
-    integral_sub (os3_int (by fun_prop)) (os3_int (by fun_prop)),
+  rw [integral_add (Rqc.integrable_haarU_of_continuous _ (by fun_prop)) (Rqc.integrable_haarU_of_continuous _ hdc),
+    integral_add (Rqc.integrable_haarU_of_continuous _ (by fun_prop)) (Rqc.integrable_haarU_of_continuous _ (by fun_prop)),
+    integral_add (Rqc.integrable_haarU_of_continuous _ continuous_const) (Rqc.integrable_haarU_of_continuous _ (by fun_prop)),
+    integral_add (Rqc.integrable_haarU_of_continuous _ (by fun_prop)) (Rqc.integrable_haarU_of_continuous _ (by fun_prop)),
+    integral_add (Rqc.integrable_haarU_of_continuous _ (by fun_prop)) (Rqc.integrable_haarU_of_continuous _ (by fun_prop)),
+    integral_sub (Rqc.integrable_haarU_of_continuous _ (by fun_prop)) (Rqc.integrable_haarU_of_continuous _ (by fun_prop)),
+    integral_add (Rqc.integrable_haarU_of_continuous _ (by fun_prop)) (Rqc.integrable_haarU_of_continuous _ (by fun_prop)),
+    integral_sub (Rqc.integrable_haarU_of_continuous _ (by fun_prop)) (Rqc.integrable_haarU_of_continuous _ (by fun_prop)),
+    integral_add (Rqc.integrable_haarU_of_continuous _ (by fun_prop)) (Rqc.integrable_haarU_of_continuous _ (by fun_prop)),
+    integral_sub (Rqc.integrable_haarU_of_continuous _ (by fun_prop)) (Rqc.integrable_haarU_of_continuous _ (by fun_prop)),
     Rqc.Cubic.E_diag hc0, Rqc.Cubic.E_diag hc0, Rqc.Cubic.E_diag hc0,
     E_uw hc0 (by omega) h01, E_uw hc0 (by omega) h02, E_uw hc0 (by omega) h12,
     E_offdiag hc0 (by omega) h01, E_offdiag hc0 (by omega) h02, E_offdiag hc0 (by omega) h12,

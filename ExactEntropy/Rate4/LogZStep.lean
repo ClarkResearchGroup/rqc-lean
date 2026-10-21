@@ -30,23 +30,6 @@ def ell (u : UG d) (M : Matrix (Fin d) (Fin d) ℂ) : ℝ := Real.log (1 + Rate.
 /-- `a(M) = E_u log(1 + ξ(u, M))` -/
 def aell (M : Matrix (Fin d) (Fin d) ℂ) : ℝ := ∫ u, ell B u M ∂haarU
 
-/-- `tr X_t > 0` -/
-theorem lzs_trace_pos (hd : 0 < d) (hB : IsUnit B.det) (t : ℕ) (V : Fin t → UG d) :
-    0 < (Walk.X B t V).trace.re := by
-  have hPD := Walk.X_posDef B hB t V
-  have : Nonempty (Fin d) := ⟨⟨0, hd⟩⟩
-  rw [hPD.1.trace_eq_sum_eigenvalues, Complex.re_sum]
-  exact Finset.sum_pos (fun i _ => by simpa using hPD.eigenvalues_pos i) Finset.univ_nonempty
-
-/-- `Z_t > 0` -/
-theorem lzs_Z_pos (hd : 0 < d) (hB : IsUnit B.det) (t : ℕ) (V : Fin t → UG d) :
-    0 < Walk.Z B t V := by
-  have hPD := Walk.X_posDef B hB t V
-  unfold Walk.Z
-  rw [Rqc.specSum_id hPD.1]
-  have hd' : (0 : ℝ) < d := by exact_mod_cast hd
-  exact div_pos (lzs_trace_pos B hd hB t V) hd'
-
 /-- joint continuity of `(u, V) ↦ ξ(u, X_t V)` -/
 theorem lzs_continuous_xi_X (hd : 0 < d) (hB : IsUnit B.det) (t : ℕ) :
     Continuous fun p : UG d × (Fin t → UG d) => Rate.xi B p.1 (Walk.X B t p.2) := by
@@ -62,7 +45,7 @@ theorem lzs_continuous_xi_X (hd : 0 < d) (hB : IsUnit B.det) (t : ℕ) :
         hcoe1)).matrix_trace)
   have hden : Continuous (fun p : UG d × (Fin t → UG d) =>
       (Walk.X B t p.2).trace.re) := Complex.continuous_re.comp hX2.matrix_trace
-  exact hnum.div hden (fun p => (lzs_trace_pos B hd hB t p.2).ne')
+  exact hnum.div hden (fun p => (xib_trace_pos B hd hB t p.2).ne')
 
 /-- `|log(1 + x)| ≤ |x|/(1 − e)` for `|x| ≤ e < 1` -/
 theorem lzs_abs_log_le {x e : ℝ} (hx : |x| ≤ e) (he : e < 1) :
@@ -104,8 +87,8 @@ theorem lzs_log_ge {x e : ℝ} (hx : |x| ≤ e) (he : e < 1) :
 theorem one_add_xi_pos (hd : 0 < d) (hB : IsUnit B.det) (t : ℕ) (V : Fin t → UG d) (u : UG d) :
     0 < 1 + Rate.xi B u (Walk.X B t V) := by
   have h := Rate.Z_cons B hd hB t u V
-  have h1 := lzs_Z_pos B hd hB (t + 1) (Fin.cons u V)
-  have h0 := lzs_Z_pos B hd hB t V
+  have h1 := Fluct.Z_pos B hd hB (t + 1) (Fin.cons u V)
+  have h0 := Fluct.Z_pos B hd hB t V
   rw [h] at h1
   exact pos_of_mul_pos_right h1 h0.le
 

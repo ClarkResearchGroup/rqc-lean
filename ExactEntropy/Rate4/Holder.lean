@@ -2,6 +2,7 @@ import Mathlib.MeasureTheory.Integral.MeanInequalities
 import Mathlib.MeasureTheory.Integral.Bochner.Basic
 import Mathlib.MeasureTheory.Function.L2Space
 import ExactEntropy.Rate4.Pointwise
+import RqcLean.Probability.CauchySchwarz
 
 /-!
 # Rate note 4, §3: Hölder assembly of the cubic remainder (Prop. 3.5, bound part, l. 282–285)
@@ -9,7 +10,7 @@ import ExactEntropy.Rate4.Pointwise
 Abstract probability space; integrability is supplied by a hypothesis `hint` ("every continuous function is
 integrable"), which on the path space is `Walk.integrable_of_continuous_path`.
 * `holder34`: `E[|f|³g] ≤ (Ef⁴)^{3/4}(Eg⁴)^{1/4}` for `g ≥ 0` (written `√A·√√A·√√B`); e.g. Cauchy–Schwarz twice
-  (`E[f²·|f|g] ≤ √(Ef⁴)√(E f²g²)`, `E f²g² ≤ √(Ef⁴)√(Eg⁴)`), template `Rate2.cub_cs` (private: copy it);
+  (`E[f²·|f|g] ≤ √(Ef⁴)√(E f²g²)`, `E f²g² ≤ √(Ef⁴)√(Eg⁴)`), `Rqc.cauchy_schwarz_nonneg`;
 * `abs_cube_le`: `E|f|³ ≤ (Ef⁴)^{3/4}` (`holder34` with `g = 1`);
 * `cubic_abstract` (**Prop. 3.5**, abstract form): with `r₃ = log Z − ζ + ζ²/2`, `E ζ = 0`,
   `|E log Z + Eζ²/2 + E[Gζ³]| ≤ U^{3/4}(1 + 3Λ^{1/4} + log(m + e³))` given `Eζ⁴ ≤ U`, `E(log Z)⁴ ≤ Λ`, `E m̂₂ ≤ m`,
@@ -23,35 +24,6 @@ open MeasureTheory Real
 noncomputable section
 
 namespace Rate4
-
-section cs
-
-variable {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
-
-/-- Cauchy–Schwarz for nonnegative functions with square-integrable squares (copied, prefixed
-`hd_`, from the private `Rate2.cub_cs`: `private` declarations of other files are not
-accessible). -/
-private theorem hd_cs (f g : Ω → ℝ) (hfm : AEStronglyMeasurable f μ)
-    (hgm : AEStronglyMeasurable g μ) (hf0 : ∀ ω, 0 ≤ f ω) (hg0 : ∀ ω, 0 ≤ g ω)
-    (hf2 : Integrable (fun ω => f ω ^ 2) μ) (hg2 : Integrable (fun ω => g ω ^ 2) μ) :
-    Integrable (fun ω => f ω * g ω) μ
-      ∧ ∫ ω, f ω * g ω ∂μ ≤ √(∫ ω, f ω ^ 2 ∂μ) * √(∫ ω, g ω ^ 2 ∂μ) := by
-  have hf : MemLp f 2 μ := (memLp_two_iff_integrable_sq hfm).2 hf2
-  have hg : MemLp g 2 μ := (memLp_two_iff_integrable_sq hgm).2 hg2
-  refine ⟨hf.integrable_mul hg, ?_⟩
-  have h2 : ENNReal.ofReal 2 = 2 := by norm_num
-  have hf' : MemLp f (ENNReal.ofReal 2) μ := by rw [h2]; exact hf
-  have hg' : MemLp g (ENNReal.ofReal 2) μ := by rw [h2]; exact hg
-  have hHold := integral_mul_le_Lp_mul_Lq_of_nonneg Real.HolderConjugate.two_two
-    (Filter.Eventually.of_forall hf0) (Filter.Eventually.of_forall hg0) hf' hg'
-  have e1 : ∫ ω, f ω ^ (2 : ℝ) ∂μ = ∫ ω, f ω ^ 2 ∂μ := by
-    congr 1; funext ω; rw [Real.rpow_two]
-  have e2 : ∫ ω, g ω ^ (2 : ℝ) ∂μ = ∫ ω, g ω ^ 2 ∂μ := by
-    congr 1; funext ω; rw [Real.rpow_two]
-  rw [e1, e2] at hHold
-  rwa [Real.sqrt_eq_rpow, Real.sqrt_eq_rpow]
-
-end cs
 
 section abstract
 
@@ -72,7 +44,7 @@ theorem holder34 (f g : Ω → ℝ) (hfm : AEStronglyMeasurable f μ) (hgm : AES
   have hg2sq : Integrable (fun ω => (g ω ^ 2) ^ 2) μ := by
     have : (fun ω => (g ω ^ 2) ^ 2) = (fun ω => g ω ^ 4) := by funext ω; ring
     rw [this]; exact hg4
-  obtain ⟨hfg2int, hfg2le⟩ := hd_cs (fun ω => f ω ^ 2) (fun ω => g ω ^ 2) hf2m hg2m
+  obtain ⟨hfg2int, hfg2le⟩ := Rqc.cauchy_schwarz_nonneg (fun ω => f ω ^ 2) (fun ω => g ω ^ 2) hf2m hg2m
     (fun ω => sq_nonneg _) (fun ω => sq_nonneg _) hf2sq hg2sq
   have hfg2eq : (fun ω => f ω ^ 2 * g ω ^ 2) = (fun ω => f ω ^ 2 * g ω ^ 2) := rfl
   have hf2sqeq : ∫ ω, (f ω ^ 2) ^ 2 ∂μ = ∫ ω, f ω ^ 4 ∂μ := by
@@ -86,7 +58,7 @@ theorem holder34 (f g : Ω → ℝ) (hfm : AEStronglyMeasurable f μ) (hgm : AES
     have heq : (fun ω => (|f ω| * g ω) ^ 2) = (fun ω => f ω ^ 2 * g ω ^ 2) := by
       funext ω; rw [mul_pow, sq_abs]
     rw [heq]; exact hfg2int
-  obtain ⟨_, hstep1⟩ := hd_cs (fun ω => f ω ^ 2) (fun ω => |f ω| * g ω) hf2m hfabsm
+  obtain ⟨_, hstep1⟩ := Rqc.cauchy_schwarz_nonneg (fun ω => f ω ^ 2) (fun ω => |f ω| * g ω) hf2m hfabsm
     (fun ω => sq_nonneg _) (fun ω => mul_nonneg (abs_nonneg _) (hg0 ω)) hf2sq habsg2
   have hstep1eq : ∫ ω, f ω ^ 2 * (|f ω| * g ω) ∂μ = ∫ ω, |f ω| ^ 3 * g ω ∂μ := by
     congr 1; funext ω

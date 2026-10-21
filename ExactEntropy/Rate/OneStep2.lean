@@ -1,5 +1,6 @@
 import ExactEntropy.Rate.Defs
 import ExactEntropy.Rate.Master1
+import ExactEntropy.Rate.PivotBasic
 import RqcLean.Haar.DiagMoments
 import ExactEntropy.OneStep.Rel
 import RqcLean.Analysis.LogTaylor
@@ -40,17 +41,6 @@ noncomputable section
 namespace Rate
 
 variable {d : ℕ}
-
-/-- the pivot `π_m(I + C̃)` of `I + U diag(c) U†` (0-indexed `m`) -/
-abbrev piv (c : Fin d → ℝ) (m : ℕ) (hm : m < d) (U : UG d) : ℝ :=
-  Rqc.schurPivot m hm (1 + CChannel.pivCt U c)
-
-/-- `U ↦ π_m(I + C̃)` is continuous -/
-private theorem os2_continuous_piv (c : Fin d → ℝ) (hε : Rqc.PowerSums.ε c < 1) (m : ℕ) (hm : m < d) :
-    Continuous (piv c m hm) := by
-  have := CChannel.pivA_continuous_schurPivot c (Rqc.PowerSums.abs_le_eps c) hε m hm
-  simp only [CChannel.pivA_cj_one_add] at this
-  exact this
 
 /-! ## Lemma P1 (label `δ + (n+1)e₁`) -/
 
@@ -213,12 +203,12 @@ theorem P1 {k : ℕ} (hd : 3 ≤ k + 1) (c : Fin (k + 1) → ℝ) (hc0 : ∑ i, 
     have hw : Continuous fun U => 1 + u U := continuous_const.add hc1
     exact ((((hw.pow 2).mul (hw.log fun U => (hwpos U).ne')).sub hc1).sub
       (continuous_const.mul (hc1.pow 2))).sub ((hc1.pow 3).div_const 3)
-  have iF := CChannel.pm1_integrable_of_continuous hFc
+  have iF := Rqc.integrable_haarU_of_continuous _ hFc
   set R : ℝ := ∫ U, os2F (u U) ∂haarU with hR
   have hR0 : R ≤ 0 := integral_nonpos fun U => (hFb U).2
   have hR1 : -(K * yP (k + 1) c) ≤ R := by
     rw [← hE2, ← integral_const_mul, ← integral_neg]
-    exact integral_mono (CChannel.pm1_integrable_of_continuous
+    exact integral_mono (Rqc.integrable_haarU_of_continuous _
       (continuous_const.mul (hc1.pow 2))).neg iF fun U => (hFb U).1
   have hg : ∫ U, (1 + u U) ^ 2 * Real.log (1 + u U) ∂haarU
       = 3 / 2 * yP (k + 1) c + 2 * Rqc.PowerSums.p c 3 / (D * (D + 1) * (D + 2)) / 3 + R := by
@@ -226,11 +216,11 @@ theorem P1 {k : ℕ} (hd : 3 ≤ k + 1) (c : Fin (k + 1) → ℝ) (hc0 : ∑ i, 
         = u U + (3 / 2) * u U ^ 2 + (1 / 3) * u U ^ 3 + os2F (u U) := by
       intro U; simp only [os2F]; ring
     simp_rw [hpt]
-    have i1 : Integrable (fun U => u U) haarU := CChannel.pm1_integrable_of_continuous hc1
+    have i1 : Integrable (fun U => u U) haarU := Rqc.integrable_haarU_of_continuous _ hc1
     have i2 : Integrable (fun U => (3 / 2 : ℝ) * u U ^ 2) haarU :=
-      CChannel.pm1_integrable_of_continuous (continuous_const.mul (hc1.pow 2))
+      Rqc.integrable_haarU_of_continuous _ (continuous_const.mul (hc1.pow 2))
     have i3 : Integrable (fun U => (1 / 3 : ℝ) * u U ^ 3) haarU :=
-      CChannel.pm1_integrable_of_continuous (continuous_const.mul (hc1.pow 3))
+      Rqc.integrable_haarU_of_continuous _ (continuous_const.mul (hc1.pow 3))
     have i12 : Integrable (fun U => u U + (3 / 2 : ℝ) * u U ^ 2) haarU := i1.add i2
     have i123 : Integrable (fun U => u U + (3 / 2 : ℝ) * u U ^ 2 + (1 / 3 : ℝ) * u U ^ 3) haarU :=
       i12.add i3
@@ -253,37 +243,6 @@ theorem P1 {k : ℕ} (hd : 3 ≤ k + 1) (c : Fin (k + 1) → ℝ) (hc0 : ∑ i, 
     _ ≤ _ := by rw [hq]; linarith
 
 /-! ## Lemma P2 (label `δ + e₁ + n e₂`) -/
-
-/-- the second pivot explicitly: `π₂(M) = Re(M₂₂ − conj(M₁₂) M₀₀⁻¹ M₁₂)` -/
-private theorem os2_schurPivot_one {k : ℕ} (M : Matrix (Fin (k + 2)) (Fin (k + 2)) ℂ) :
-    Rqc.schurPivot 1 (by omega) M = (M 1 1 - star (M 0 1) * (M 0 0)⁻¹ * M 0 1).re := by
-  unfold Rqc.schurPivot
-  have hinv : (Rqc.topLeft 1 (by omega) M)⁻¹ = (M 0 0)⁻¹ • (1 : Matrix (Fin 1) (Fin 1) ℂ) := by
-    rw [Matrix.inv_def, Matrix.det_fin_one, Matrix.adjugate_fin_one, Ring.inverse_eq_inv']
-    rfl
-  rw [hinv]
-  simp [dotProduct, Rqc.colAbove, Matrix.smul_mulVec, mul_assoc]
-
-/-- `π₂(I + C̃) = 1 + w − |c|²/(1+u)` (`x = w − |c|²/(1+u)`) -/
-private theorem os2_piv_one {k : ℕ} (c : Fin (k + 2) → ℝ) (U : UG (k + 2)) :
-    piv c 1 (by omega) U = 1 + (Rqc.Cubic.Ct c U 1 1).re
-      - ‖Rqc.Cubic.Ct c U 0 1‖ ^ 2 / (1 + (Rqc.Cubic.Ct c U 0 0).re) := by
-  unfold piv
-  rw [os2_schurPivot_one]
-  have h00 : (1 + CChannel.pivCt U c) 0 0 = (((1 + (Rqc.Cubic.Ct c U 0 0).re : ℝ)) : ℂ) := by
-    rw [Matrix.add_apply, Matrix.one_apply_eq, Complex.ofReal_add, Complex.ofReal_one,
-      Rqc.Cubic.Ct_diag_real]
-  have h01 : (1 + CChannel.pivCt U c) 0 1 = Rqc.Cubic.Ct c U 0 1 := by
-    rw [Matrix.add_apply, Matrix.one_apply_ne (by simp), zero_add]
-  have h11 : (1 + CChannel.pivCt U c) 1 1 = 1 + Rqc.Cubic.Ct c U 1 1 := by
-    rw [Matrix.add_apply, Matrix.one_apply_eq]
-  rw [h00, h01, h11]
-  have hs : star (Rqc.Cubic.Ct c U 0 1) * (((1 + (Rqc.Cubic.Ct c U 0 0).re : ℝ)) : ℂ)⁻¹
-      * Rqc.Cubic.Ct c U 0 1
-      = ((‖Rqc.Cubic.Ct c U 0 1‖ ^ 2 / (1 + (Rqc.Cubic.Ct c U 0 0).re) : ℝ) : ℂ) := by
-    rw [mul_comm (star _) _, mul_assoc, Complex.star_def, Complex.conj_mul', Complex.ofReal_div,
-      Complex.ofReal_pow, div_eq_inv_mul]
-  rw [hs, Complex.sub_re, Complex.add_re, Complex.one_re, Complex.ofReal_re]
 
 /-- pointwise remainder of Lemma P2: `(1+u)(1+x)log(1+x) = M + ρ` with `|ρ| ≤ ε²(2|c|² + w²)`,
 where `M = w + uw − |c|² + w²/2 + uw²/2 − w³/6 − w|c|²` has an explicit mean -/
@@ -408,7 +367,7 @@ theorem P2 {k : ℕ} (hd : 16 ≤ k + 2) (c : Fin (k + 2) → ℝ) (hc0 : ∑ i,
   have huc : Continuous u := Complex.continuous_re.comp (Rqc.Cubic.continuous_Ct_apply c 0 0)
   have hwc : Continuous w := Complex.continuous_re.comp (Rqc.Cubic.continuous_Ct_apply c 1 1)
   have hCc : Continuous C := (Rqc.Cubic.continuous_Ct_apply c 0 1).norm.pow 2
-  have hπc : Continuous π := os2_continuous_piv c hε1 1 (by omega)
+  have hπc : Continuous π := continuous_piv c hε1 1 (by omega)
   have hπpos : ∀ U, 0 < π U := fun U => by
     have := (CChannel.pivA_schurPivot_mem U c hεc (by linarith) 1 (by omega)).1
     change 1 - 2 * e ≤ π U at this
@@ -429,13 +388,13 @@ theorem P2 {k : ℕ} (hd : 16 ≤ k + 2) (c : Fin (k + 2) → ℝ) (hc0 : ∑ i,
   have hρb : ∀ U, |f U - M U| ≤ e ^ 2 * (2 * C U + w U ^ 2) := by
     intro U
     have hpv : π U = 1 + (w U - C U / (1 + u U)) := by
-      simp only [hπ, hw, hC, hu]; rw [os2_piv_one]; ring
+      simp only [hπ, hw, hC, hu]; rw [piv_one]; ring
     simp only [hf, hM]
     rw [hpv]
     exact os2_P2_pt hε0 hε (hub U) (hwb U) (hC0 U) (hCb U)
-  have iρ := CChannel.pivR_integrable_of_continuous (hfc.sub hMc)
+  have iρ := Rqc.integrable_haarU_of_continuous _ (hfc.sub hMc)
   have iB : Integrable (fun U => e ^ 2 * (2 * C U + w U ^ 2)) haarU :=
-    CChannel.pivR_integrable_of_continuous (by fun_prop)
+    Rqc.integrable_haarU_of_continuous _ (by fun_prop)
   -- moments
   have Ew : ∫ U, w U ∂haarU = 0 := Rqc.Cubic.E_diag hc0 1
   have Euw : ∫ U, u U * w U ∂haarU = -(Rqc.PowerSums.p c 2 / (D * (D ^ 2 - 1))) :=
@@ -452,14 +411,14 @@ theorem P2 {k : ℕ} (hd : 16 ≤ k + 2) (c : Fin (k + 2) → ℝ) (hc0 : ∑ i,
       rw [← Rqc.Cubic.Ct_star c U 0 1, norm_star]
     simp only [e1] at h
     exact h
-  have i1 : Integrable w haarU := CChannel.pivR_integrable_of_continuous hwc
-  have i2 : Integrable (fun U => u U * w U) haarU := CChannel.pivR_integrable_of_continuous (by fun_prop)
-  have i3 : Integrable C haarU := CChannel.pivR_integrable_of_continuous hCc
-  have i4 : Integrable (fun U => w U ^ 2 / 2) haarU := CChannel.pivR_integrable_of_continuous (by fun_prop)
+  have i1 : Integrable w haarU := Rqc.integrable_haarU_of_continuous _ hwc
+  have i2 : Integrable (fun U => u U * w U) haarU := Rqc.integrable_haarU_of_continuous _ (by fun_prop)
+  have i3 : Integrable C haarU := Rqc.integrable_haarU_of_continuous _ hCc
+  have i4 : Integrable (fun U => w U ^ 2 / 2) haarU := Rqc.integrable_haarU_of_continuous _ (by fun_prop)
   have i5 : Integrable (fun U => u U * w U ^ 2 / 2) haarU :=
-    CChannel.pivR_integrable_of_continuous (by fun_prop)
-  have i6 : Integrable (fun U => w U ^ 3 / 6) haarU := CChannel.pivR_integrable_of_continuous (by fun_prop)
-  have i7 : Integrable (fun U => w U * C U) haarU := CChannel.pivR_integrable_of_continuous (by fun_prop)
+    Rqc.integrable_haarU_of_continuous _ (by fun_prop)
+  have i6 : Integrable (fun U => w U ^ 3 / 6) haarU := Rqc.integrable_haarU_of_continuous _ (by fun_prop)
+  have i7 : Integrable (fun U => w U * C U) haarU := Rqc.integrable_haarU_of_continuous _ (by fun_prop)
   have EM : ∫ U, M U ∂haarU = 0 + -(Rqc.PowerSums.p c 2 / (D * (D ^ 2 - 1))) - Rqc.PowerSums.p c 2 / (D ^ 2 - 1)
       + Rqc.PowerSums.p c 2 / (D * (D + 1)) / 2 + -(2 * Rqc.PowerSums.p c 3 / (D * (D + 1) * (D + 2) * (D - 1))) / 2
       - 2 * Rqc.PowerSums.p c 3 / (D * (D + 1) * (D + 2)) / 6 - Rqc.PowerSums.p c 3 / ((D ^ 2 - 1) * (D + 2)) := by
@@ -478,11 +437,11 @@ theorem P2 {k : ℕ} (hd : 16 ≤ k + 2) (c : Fin (k + 2) → ℝ) (hc0 : ∑ i,
       + Rqc.PowerSums.p c 2 / (D * (D + 1))) := by
     refine (abs_integral_le_integral_abs).trans ((integral_mono iρ.abs iB hρb).trans (le_of_eq ?_))
     have k1 : Integrable (fun U => 2 * C U) haarU := i3.const_mul 2
-    have k2 : Integrable (fun U => w U ^ 2) haarU := CChannel.pivR_integrable_of_continuous (by fun_prop)
+    have k2 : Integrable (fun U => w U ^ 2) haarU := Rqc.integrable_haarU_of_continuous _ (by fun_prop)
     rw [integral_const_mul, integral_add k1 k2, integral_const_mul, EC, Ew2]
   have hsplit : ∫ U, f U ∂haarU = ∫ U, M U ∂haarU + ∫ U, (f U - M U) ∂haarU := by
-    rw [integral_sub (CChannel.pivR_integrable_of_continuous hfc)
-      (CChannel.pivR_integrable_of_continuous hMc)]
+    rw [integral_sub (Rqc.integrable_haarU_of_continuous _ hfc)
+      (Rqc.integrable_haarU_of_continuous _ hMc)]
     ring
   change |∫ U, f U ∂haarU + _| ≤ _
   rw [hsplit, EM]
@@ -576,7 +535,7 @@ theorem P3 (c : Fin d → ℝ) (hd : 3 ≤ d) (hc0 : ∑ i, c i = 0) (hε : Rqc.
   have hac : Continuous a := Complex.continuous_re.comp (Rqc.Cubic.continuous_Ct_apply c M M)
   have hBc : Continuous B := continuous_finsetSum _ fun i _ =>
     (Rqc.Cubic.continuous_Ct_apply c _ _).norm.pow 2
-  have hπc : Continuous π := os2_continuous_piv c hε1 m hmd
+  have hπc : Continuous π := continuous_piv c hε1 m hmd
   set g : UG d → ℝ := fun U => u U * (π U - 1) - u U * a U + u U * B U with hg
   have hgc : Continuous g := by
     simp only [hg]; fun_prop
@@ -621,11 +580,11 @@ theorem P3 (c : Fin d → ℝ) (hd : 3 ≤ d) (hc0 : ∑ i, c i = 0) (hε : Rqc.
   have EB : ∫ U, B U ∂haarU = m * Rqc.PowerSums.p c 2 / ((d : ℝ) ^ 2 - 1) :=
     Rqc.Cubic.E_colAbove_normSq hc0 m hmd
   have iu : Integrable (fun U => u U * a U) haarU :=
-    CChannel.pivR_integrable_of_continuous (huc.mul hac)
+    Rqc.integrable_haarU_of_continuous _ (huc.mul hac)
   have iuB : Integrable (fun U => u U * B U) haarU :=
-    CChannel.pivR_integrable_of_continuous (huc.mul hBc)
-  have ig := CChannel.pivR_integrable_of_continuous hgc
-  have iB := CChannel.pivR_integrable_of_continuous hBc
+    Rqc.integrable_haarU_of_continuous _ (huc.mul hBc)
+  have ig := Rqc.integrable_haarU_of_continuous _ hgc
+  have iB := Rqc.integrable_haarU_of_continuous _ hBc
   have hsplit : ∫ U, u U * (π U - 1) ∂haarU
       = (∫ U, u U * a U ∂haarU) - (∫ U, u U * B U ∂haarU) + ∫ U, g U ∂haarU := by
     have hpt : ∀ U, u U * (π U - 1) = (u U * a U - u U * B U) + g U := fun U => by
@@ -675,19 +634,6 @@ section process
 
 variable (B : Matrix (Fin d) (Fin d) ℂ)
 
-/-- `diag(y_A) = diag(1 + c)` -/
-private theorem os2_diag_stepEig :
-    (diagonal fun i => (Setting.stepEig B i : ℂ))
-      = diagonal fun i => ((1 + Setting.stepC B i : ℝ) : ℂ) := by
-  congr 1
-  funext i
-  simp [Setting.stepC]
-
-/-- `U diag(y_A) U† = I + C̃` -/
-private theorem os2_cj_stepEig (V : UG d) :
-    cj V (diagonal fun i => (Setting.stepEig B i : ℂ)) = 1 + CChannel.pivCt V (Setting.stepC B) := by
-  rw [os2_diag_stepEig, CChannel.pivA_cj_one_add]
-
 /-- `ζ_m = E π_{m−1}(I + C̃)` for `1 ≤ m ≤ d` (1-indexed; `OneStep.zeta_eq_zetaP`,
 `CChannel.zetaP_eq_one_add`) -/
 theorem zeta_eq_integral (m : ℕ) (hm : 1 ≤ m) (hmd : m ≤ d) :
@@ -710,7 +656,7 @@ theorem Psi_eq_integral (m : ℕ) (hm : 2 ≤ m) (hmd : m ≤ d) :
   rw [e1, psi_labL_eq _ _ hne]
   refine integral_congr_ae (ae_of_all _ fun V => ?_)
   simp only [Real.rpow_one]
-  rw [os2_cj_stepEig]
+  rw [cj_stepEig]
   congr 1
   · rw [show (0 : Fin (k + 1)) = ⟨0, Nat.succ_pos k⟩ from rfl, Walk.pivots_zero]
     simp [Rqc.Cubic.Ct, Rqc.Cubic.Dm, CChannel.pivCt]
@@ -798,7 +744,7 @@ theorem hasDerivAt_Psi2' (hB : IsUnit B.det) :
     exact OneStep.entry_eq_one_add_u B V
   have hp1 : ∀ V : UG (k + 2), Rqc.pivots (cj V (diagonal fun i => (Setting.stepEig B i : ℂ))) 1
       = piv (Setting.stepC B) 1 (by omega) V := fun V => by
-    rw [os2_cj_stepEig]
+    rw [cj_stepEig]
     rfl
   simp_rw [hp, hp1] at h
   exact h
@@ -951,16 +897,16 @@ theorem P3_theta (B : Matrix (Fin d) (Fin d) ℂ) (hB : IsUnit B.det)
   have hΨ : Psi B m = OneStep.zeta B m + z := by
     have huc : Continuous fun U : UG d => (Rqc.Cubic.Ct c U ⟨0, by omega⟩ ⟨0, by omega⟩).re :=
       Complex.continuous_re.comp (Rqc.Cubic.continuous_Ct_apply c _ _)
-    have hπc := os2_continuous_piv c hε1 (m - 1) (by omega)
+    have hπc := continuous_piv c hε1 (m - 1) (by omega)
     have Eu : ∫ U, (Rqc.Cubic.Ct c U ⟨0, by omega⟩ ⟨0, by omega⟩).re ∂haarU = 0 :=
       Rqc.Cubic.E_diag hc0 _
     have i1 : Integrable (fun U => piv c (m - 1) (by omega) U) haarU :=
-      CChannel.pivR_integrable_of_continuous hπc
+      Rqc.integrable_haarU_of_continuous _ hπc
     have i2 : Integrable (fun U => (Rqc.Cubic.Ct c U ⟨0, by omega⟩ ⟨0, by omega⟩).re
         * (piv c (m - 1) (by omega) U - 1)) haarU :=
-      CChannel.pivR_integrable_of_continuous (huc.mul (hπc.sub continuous_const))
+      Rqc.integrable_haarU_of_continuous _ (huc.mul (hπc.sub continuous_const))
     have i3 : Integrable (fun U => (Rqc.Cubic.Ct c U ⟨0, by omega⟩ ⟨0, by omega⟩).re) haarU :=
-      CChannel.pivR_integrable_of_continuous huc
+      Rqc.integrable_haarU_of_continuous _ huc
     have i12 : Integrable (fun U => piv c (m - 1) (by omega) U
         + (Rqc.Cubic.Ct c U ⟨0, by omega⟩ ⟨0, by omega⟩).re * (piv c (m - 1) (by omega) U - 1)) haarU :=
       i1.add i2
