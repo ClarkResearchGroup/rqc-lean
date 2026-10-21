@@ -22,6 +22,7 @@ import RqcLean.Haar.RowDirichlet
 import RqcLean.Haar.Twirl1
 import RqcLean.Haar.Twirl2
 import RqcLean.Haar.Twirl2Operator
+import RqcLean.Haar.Twirl2Real
 import RqcLean.Haar.Twirl3
 import RqcLean.Matrix.AffSq
 import RqcLean.Matrix.Basic
@@ -39,9 +40,12 @@ import RqcLean.Matrix.SpecSum
 import RqcLean.Matrix.SqrtResolvent
 import RqcLean.Matrix.TracePower
 import RqcLean.Matrix.UnitaryInvariant
+import RqcLean.Probability.CauchySchwarz
 import RqcLean.Probability.ChebSplit
 import RqcLean.Probability.Integrable
+import RqcLean.Probability.Minkowski
 import RqcLean.Probability.Path
+import RqcLean.Probability.Tail
 import RqcLean.Spectral.Alternant
 import RqcLean.Spectral.CharFormula
 import RqcLean.Spectral.HarishChandra.Assembly

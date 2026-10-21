@@ -245,3 +245,28 @@ import RqcLean
 #print axioms Rqc.DiagMoments.E_f3
 #print axioms Rqc.DiagMoments.E_k111
 #print axioms Rqc.DiagMoments.E_det3
+
+-- wave 6 (u1: walk chains, u2: twirl corollaries, tails, integrability)
+#print axioms Rqc.Chain.ChainIntegrable.of_continuous_process
+#print axioms Rqc.Chain.eq_chain_comp_rev
+#print axioms Rqc.Chain.integral_eq_chain
+#print axioms Rqc.Chain.kernelPow_smul
+#print axioms Rqc.Chain.kernel_sq_le
+#print axioms Rqc.cauchy_schwarz_nonneg
+#print axioms Rqc.int_cp_PCQC
+#print axioms Rqc.int_cp_prod
+#print axioms Rqc.int_reTrCpCp_mul
+#print axioms Rqc.int_reTrCpCp_sq
+#print axioms Rqc.int_reTrCpSq
+#print axioms Rqc.int_reTrCp_mul
+#print axioms Rqc.int_reTrCp_sq
+#print axioms Rqc.int_reTrCp_zero
+#print axioms Rqc.integrable_of_continuous
+#print axioms Rqc.integral_cp_comp
+#print axioms Rqc.integral_le_sq_sum_of_integral_sq_le
+#print axioms Rqc.integral_re_trace_conj
+#print axioms Rqc.integral_re_trace_conj_mul
+#print axioms Rqc.integral_re_trace_conj_sq
+#print axioms Rqc.reTrCpCp_nonneg
+#print axioms Rqc.reTrCpSq_nonneg
+#print axioms Rqc.tail_le_of_mean_var
