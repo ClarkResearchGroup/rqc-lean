@@ -1,4 +1,9 @@
 import ExactEntropy.Rate2.Deriv3b
+import RqcLean.Matrix.Cholesky
+import RqcLean.Spectral.Alternant
+import RqcLean.Spectral.Labels
+import RqcLean.Spectral.PowerSums
+import RqcLean.Spectral.Psi
 
 /-!
 # Rate note 2, §5: derivative values and the label `e₁ + 2e₂` (`lem:deriv`, l. 510–582)
@@ -17,11 +22,11 @@ evaluated with `d3_prod`); the bounds of Lemma 5.3 are `Deriv3b.d3_asmA … d3_a
 bounds of `Deriv3a` integrated against the Haar moments); `Ψ_e = E[(1+u)π₁²]` via
 `Master2.psi_labM11_one_eq`.
 
-`κℓ_•` are the Brownian values `CChannel.κ * ellA D` etc. (`κℓ_a = 5y/2`).
+`κℓ_•` are the Brownian values `Rqc.PowerSums.κ * ellA D` etc. (`κℓ_a = 5y/2`).
 -/
 
 open MeasureTheory Matrix Rqc Real
-open Spherical (staircase shift)
+open Rqc.Spherical (staircase shift)
 
 noncomputable section
 
@@ -64,37 +69,37 @@ private theorem d3_prod (p e : Fin (k + 3) → ℝ) (he : ∀ i : Fin (k + 3), 3
 private theorem d3_exp_A (i : Fin (k + 3)) :
     shift (lab2 (k + 3)) 1 0 i - staircase (k + 3) i
       = (if (i : ℕ) = 0 then 3 else 0) := by
-  simp only [shift, lab2, CChannel.partLabel]
+  simp only [shift, lab2, Rqc.partLabel]
   rcases i with ⟨_ | _ | i, hi⟩ <;> simp [Fin.ext_iff] <;> ring
 
 private theorem d3_exp_B (i : Fin (k + 3)) :
     shift (lab2 (k + 3)) 1 1 i - staircase (k + 3) i
       = (if (i : ℕ) = 0 then 2 else if (i : ℕ) = 1 then 1 else 0) := by
-  simp only [shift, lab2, CChannel.partLabel]
+  simp only [shift, lab2, Rqc.partLabel]
   rcases i with ⟨_ | _ | i, hi⟩ <;> simp [Fin.ext_iff] <;> ring
 
 private theorem d3_exp_C (i : Fin (k + 3)) :
     shift (lab11 (k + 3)) 1 0 i - staircase (k + 3) i
       = (if (i : ℕ) = 0 then 2 else if (i : ℕ) = 1 then 1 else 0) := by
-  simp only [shift, lab11, CChannel.partLabel]
+  simp only [shift, lab11, Rqc.partLabel]
   rcases i with ⟨_ | _ | i, hi⟩ <;> simp [Fin.ext_iff] <;> ring
 
 private theorem d3_exp_D (i : Fin (k + 3)) :
     shift (lab11 (k + 3)) 1 2 i - staircase (k + 3) i
       = (if (i : ℕ) ≤ 2 then 1 else 0) := by
-  simp only [shift, lab11, CChannel.partLabel]
+  simp only [shift, lab11, Rqc.partLabel]
   rcases i with ⟨_ | _ | _ | i, hi⟩ <;>
     simp [Fin.ext_iff, Nat.mod_eq_of_lt (by omega : 2 < k + 3)]
 
 /-- pivots of `V diag(y_A) V†`: `π₀ = 1 + u`, `π_m = Rate.piv` -/
 private theorem d3_piv_zero (V : UG (k + 3)) :
-    Walk.pivots (cj V (diagonal fun i => (Setting.stepEig B i : ℂ))) 0
+    Rqc.pivots (cj V (diagonal fun i => (Setting.stepEig B i : ℂ))) 0
       = 1 + (HaarCubic.Ct (Setting.stepC B) V 0 0).re := by
   rw [show (0 : Fin (k + 3)) = ⟨0, by omega⟩ from rfl, Walk.pivots_zero]
   exact OneStep.entry_eq_one_add_u (k := k + 2) B V
 
 private theorem d3_piv_m (V : UG (k + 3)) (m : ℕ) (hm : m < k + 3) :
-    Walk.pivots (cj V (diagonal fun i => (Setting.stepEig B i : ℂ))) ⟨m, hm⟩
+    Rqc.pivots (cj V (diagonal fun i => (Setting.stepEig B i : ℂ))) ⟨m, hm⟩
       = Rate.piv (Setting.stepC B) m hm V := by
   have hdiag : (diagonal fun i => (Setting.stepEig B i : ℂ))
       = diagonal fun i => ((1 + Setting.stepC B i : ℝ) : ℂ) := by
@@ -103,19 +108,19 @@ private theorem d3_piv_m (V : UG (k + 3)) (m : ℕ) (hm : m < k + 3) :
   rfl
 
 private theorem d3_setup (hB : IsUnit B.det) (α : Fin (k + 3) → ℝ) (m : Fin (k + 3)) :
-    HasDerivAt (fun n => Spectral.psi (shift α n m) (Setting.stepMat B))
-      (∫ V, (∏ i, Walk.pivots (cj V (diagonal fun i => (Setting.stepEig B i : ℂ))) i
+    HasDerivAt (fun n => Rqc.Spectral.psi (shift α n m) (Setting.stepMat B))
+      (∫ V, (∏ i, Rqc.pivots (cj V (diagonal fun i => (Setting.stepEig B i : ℂ))) i
           ^ (shift α 1 m i - staircase (k + 3) i))
-        * Real.log (Walk.pivots (cj V (diagonal fun i => (Setting.stepEig B i : ℂ))) m) ∂haarU) 1 := by
-  have h := hasDerivAt_psi_shift_gen (Spectral.diagonal_posDef (Setting.stepEig_pos B hB)) α m 1
-  have e : (fun n => Spectral.psi (shift α n m) (Setting.stepMat B))
-      = fun n => Spectral.psi (shift α n m) (diagonal fun i => (Setting.stepEig B i : ℂ)) :=
+        * Real.log (Rqc.pivots (cj V (diagonal fun i => (Setting.stepEig B i : ℂ))) m) ∂haarU) 1 := by
+  have h := hasDerivAt_psi_shift_gen (Rqc.Spectral.diagonal_posDef (Setting.stepEig_pos B hB)) α m 1
+  have e : (fun n => Rqc.Spectral.psi (shift α n m) (Setting.stepMat B))
+      = fun n => Rqc.Spectral.psi (shift α n m) (diagonal fun i => (Setting.stepEig B i : ℂ)) :=
     funext fun n => Setting.psi_stepMat B _
   rw [e]
   exact h
 
 theorem hasDerivAt_PhiA (hB : IsUnit B.det) :
-    HasDerivAt (fun n => Spectral.psi (labM2 (k + 3) 0 n) (Setting.stepMat B)) (PhiA B) 1 := by
+    HasDerivAt (fun n => Rqc.Spectral.psi (labM2 (k + 3) 0 n) (Setting.stepMat B)) (PhiA B) 1 := by
   convert d3_setup B hB (lab2 (k + 3)) 0 using 1
   · rfl
   unfold PhiA
@@ -127,7 +132,7 @@ theorem hasDerivAt_PhiA (hB : IsUnit B.det) :
   norm_num
 
 theorem hasDerivAt_PhiB (hB : IsUnit B.det) :
-    HasDerivAt (fun n => Spectral.psi (labM2 (k + 3) 1 n) (Setting.stepMat B)) (PhiB B) 1 := by
+    HasDerivAt (fun n => Rqc.Spectral.psi (labM2 (k + 3) 1 n) (Setting.stepMat B)) (PhiB B) 1 := by
   convert d3_setup B hB (lab2 (k + 3)) 1 using 1
   · rfl
   unfold PhiB
@@ -142,7 +147,7 @@ theorem hasDerivAt_PhiB (hB : IsUnit B.det) :
   ring
 
 theorem hasDerivAt_PhiC (hB : IsUnit B.det) :
-    HasDerivAt (fun n => Spectral.psi (labM11 (k + 3) 0 n) (Setting.stepMat B)) (PhiC B) 1 := by
+    HasDerivAt (fun n => Rqc.Spectral.psi (labM11 (k + 3) 0 n) (Setting.stepMat B)) (PhiC B) 1 := by
   convert d3_setup B hB (lab11 (k + 3)) 0 using 1
   · rfl
   unfold PhiC
@@ -156,7 +161,7 @@ theorem hasDerivAt_PhiC (hB : IsUnit B.det) :
   norm_num
 
 theorem hasDerivAt_PhiD (hB : IsUnit B.det) :
-    HasDerivAt (fun n => Spectral.psi (labM11 (k + 3) 2 n) (Setting.stepMat B)) (PhiD B) 1 := by
+    HasDerivAt (fun n => Rqc.Spectral.psi (labM11 (k + 3) 2 n) (Setting.stepMat B)) (PhiD B) 1 := by
   convert d3_setup B hB (lab11 (k + 3)) 2 using 1
   · rfl
   unfold PhiD
@@ -176,55 +181,55 @@ theorem hasDerivAt_PhiD (hB : IsUnit B.det) :
 section bounds
 
 variable (htr : (Setting.stepMat B).trace.re = (k + 3 : ℕ)) (hd : 16 ≤ k + 3)
-  (hε : CChannel.ε (Setting.stepC B) ≤ 1 / 33) (hp2 : 0 < CChannel.p (Setting.stepC B) 2)
+  (hε : Rqc.PowerSums.ε (Setting.stepC B) ≤ 1 / 33) (hp2 : 0 < Rqc.PowerSums.p (Setting.stepC B) 2)
 include htr hd hε hp2
 
 /-- `Φ_a = κℓ_a + (11/6)h₃ + r_a`, `0 ≤ r_a ≤ ε²y/(4(1−ε))` (l. 529–530:
 `(1+u)³log(1+u) = u + (5/2)u² + (11/6)u³ + R`, `R'''' = 6/(1+u)`) -/
 theorem PhiA_bound :
-    0 ≤ PhiA B - CChannel.κ (k + 3) (Setting.stepC B) * ellA ((k + 3 : ℕ) : ℝ)
+    0 ≤ PhiA B - Rqc.PowerSums.κ (k + 3) (Setting.stepC B) * ellA ((k + 3 : ℕ) : ℝ)
         - 11 / 6 * h3 (k + 3) (Setting.stepC B)
-      ∧ PhiA B - CChannel.κ (k + 3) (Setting.stepC B) * ellA ((k + 3 : ℕ) : ℝ)
+      ∧ PhiA B - Rqc.PowerSums.κ (k + 3) (Setting.stepC B) * ellA ((k + 3 : ℕ) : ℝ)
           - 11 / 6 * h3 (k + 3) (Setting.stepC B)
-        ≤ CChannel.ε (Setting.stepC B) ^ 2 / (4 * (1 - CChannel.ε (Setting.stepC B)))
+        ≤ Rqc.PowerSums.ε (Setting.stepC B) ^ 2 / (4 * (1 - Rqc.PowerSums.ε (Setting.stepC B)))
           * Rate.yP (k + 3) (Setting.stepC B) := by
   unfold PhiA
   exact d3_asmA (Setting.stepC B) (Setting.sum_stepC B htr) hε
 
 /-- `Φ_b = κℓ_b + (−2g₃ + 2k₃ − h₃/6) + r_b`, `|r_b| ≤ 2.5ε²ω` (l. 532–538) -/
 theorem PhiB_bound :
-    |PhiB B - CChannel.κ (k + 3) (Setting.stepC B) * ellB ((k + 3 : ℕ) : ℝ)
+    |PhiB B - Rqc.PowerSums.κ (k + 3) (Setting.stepC B) * ellB ((k + 3 : ℕ) : ℝ)
         - (-2 * g3 (k + 3) (Setting.stepC B) + 2 * k3 (k + 3) (Setting.stepC B)
           - h3 (k + 3) (Setting.stepC B) / 6)|
-      ≤ 2.5 * CChannel.ε (Setting.stepC B) ^ 2 * omg (k + 3) (Setting.stepC B) := by
+      ≤ 2.5 * Rqc.PowerSums.ε (Setting.stepC B) ^ 2 * omg (k + 3) (Setting.stepC B) := by
   unfold PhiB
   exact d3_asmB (Setting.stepC B) (Setting.sum_stepC B htr) hε
 
 /-- `Φ_c = κℓ_c + (h₃/3 + (3/2)k₃ − g₃) + r_c`, `|r_c| ≤ 0.93ε²ω` (l. 540–544) -/
 theorem PhiC_bound :
-    |PhiC B - CChannel.κ (k + 3) (Setting.stepC B) * ellC ((k + 3 : ℕ) : ℝ)
+    |PhiC B - Rqc.PowerSums.κ (k + 3) (Setting.stepC B) * ellC ((k + 3 : ℕ) : ℝ)
         - (h3 (k + 3) (Setting.stepC B) / 3 + 3 / 2 * k3 (k + 3) (Setting.stepC B)
           - g3 (k + 3) (Setting.stepC B))|
-      ≤ 0.93 * CChannel.ε (Setting.stepC B) ^ 2 * omg (k + 3) (Setting.stepC B) := by
+      ≤ 0.93 * Rqc.PowerSums.ε (Setting.stepC B) ^ 2 * omg (k + 3) (Setting.stepC B) := by
   unfold PhiC
   exact d3_asmC (Setting.stepC B) (Setting.sum_stepC B htr) hε
 
 /-- `Φ_d = κℓ_d + (2p₃/(d(d−1)(d−2)) + k₃ − 2g₃ − h₃/6) + r_d`, `|r_d| ≤ 9.9ε²ω` (l. 546–568) -/
 theorem PhiD_bound :
-    |PhiD B - CChannel.κ (k + 3) (Setting.stepC B) * ellD ((k + 3 : ℕ) : ℝ)
-        - (2 * CChannel.p (Setting.stepC B) 3
+    |PhiD B - Rqc.PowerSums.κ (k + 3) (Setting.stepC B) * ellD ((k + 3 : ℕ) : ℝ)
+        - (2 * Rqc.PowerSums.p (Setting.stepC B) 3
             / (((k + 3 : ℕ) : ℝ) * (((k + 3 : ℕ) : ℝ) - 1) * (((k + 3 : ℕ) : ℝ) - 2))
           + k3 (k + 3) (Setting.stepC B) - 2 * g3 (k + 3) (Setting.stepC B)
           - h3 (k + 3) (Setting.stepC B) / 6)|
-      ≤ 9.9 * CChannel.ε (Setting.stepC B) ^ 2 * omg (k + 3) (Setting.stepC B) := by
+      ≤ 9.9 * Rqc.PowerSums.ε (Setting.stepC B) ^ 2 * omg (k + 3) (Setting.stepC B) := by
   unfold PhiD
   exact d3_asmD (Setting.stepC B) (Setting.sum_stepC B htr) hε
 
 /-- `Ψ_e = 1 + κΛ(e₁+2e₂) + (k₃ − 2g₃) + r_e`, `|r_e| ≤ 7.4ε²ω` (l. 570–577) -/
 theorem PsiE_bound :
-    |Psi11 B 2 - (1 + CChannel.κ (k + 3) (Setting.stepC B) * LamE ((k + 3 : ℕ) : ℝ))
+    |Psi11 B 2 - (1 + Rqc.PowerSums.κ (k + 3) (Setting.stepC B) * LamE ((k + 3 : ℕ) : ℝ))
         - (k3 (k + 3) (Setting.stepC B) - 2 * g3 (k + 3) (Setting.stepC B))|
-      ≤ 7.4 * CChannel.ε (Setting.stepC B) ^ 2 * omg (k + 3) (Setting.stepC B) := by
+      ≤ 7.4 * Rqc.PowerSums.ε (Setting.stepC B) ^ 2 * omg (k + 3) (Setting.stepC B) := by
   have e1 : Psi11 B 2 = ∫ U, (1 + (HaarCubic.Ct (Setting.stepC B) U 0 0).re)
       * Rate.piv (Setting.stepC B) 1 (by omega) U ^ 2 ∂haarU := by
     unfold Psi11
@@ -248,12 +253,12 @@ private theorem d3_abs_frac {P r N c : ℝ} (hN : 0 < N) (hr : |r| ≤ c) :
 /-- the bracketed third-order terms of Lemma 5.3 (l. 519), `d ≥ 16`, `p₂ > 0` (scalar).
 **Paper slip**: the note's `1.9` for `k₃ − 2g₃` holds only for `d ≤ 18`: `|k₃ − 2g₃|/(qκ/d²) =
 2(d+1)/(d+2) ↑ 2`; stated with `2` (the only use, `δ_e ≤ ξ(2.2q/d + …)` in group (C), still holds). -/
-theorem brackets_le {d : ℕ} (c : Fin d → ℝ) (hd : 16 ≤ d) (hp2 : 0 < CChannel.p c 2) :
-    let e := qq c * CChannel.κ d c / (d : ℝ) ^ 2
+theorem brackets_le {d : ℕ} (c : Fin d → ℝ) (hd : 16 ≤ d) (hp2 : 0 < Rqc.PowerSums.p c 2) :
+    let e := qq c * Rqc.PowerSums.κ d c / (d : ℝ) ^ 2
     |11 / 6 * h3 d c| ≤ 3.67 * e
       ∧ |-2 * g3 d c + 2 * k3 d c - h3 d c / 6| ≤ 2.6 * e
       ∧ |h3 d c / 3 + 3 / 2 * k3 d c - g3 d c| ≤ 1.87 * e
-      ∧ |2 * CChannel.p c 3 / ((d : ℝ) * ((d : ℝ) - 1) * ((d : ℝ) - 2)) + k3 d c - 2 * g3 d c
+      ∧ |2 * Rqc.PowerSums.p c 3 / ((d : ℝ) * ((d : ℝ) - 1) * ((d : ℝ) - 2)) + k3 d c - 2 * g3 d c
           - h3 d c / 6| ≤ 4.9 * e
       ∧ |k3 d c - 2 * g3 d c| ≤ 2 * e := by
   intro e
@@ -261,8 +266,8 @@ theorem brackets_le {d : ℕ} (c : Fin d → ℝ) (hd : 16 ≤ d) (hp2 : 0 < CCh
   set D : ℝ := (d : ℝ) with hDdef
 
   have hN : 0 < D * (D ^ 2 - 1) := by nlinarith
-  have he : e = |CChannel.p c 3| / (D * (D ^ 2 - 1)) := by
-    simp only [e, qq, CChannel.κ]; rw [← hDdef]
+  have he : e = |Rqc.PowerSums.p c 3| / (D * (D ^ 2 - 1)) := by
+    simp only [e, qq, Rqc.PowerSums.κ]; rw [← hDdef]
     have : D ^ 2 - 1 ≠ 0 := by nlinarith
     have : D ≠ 0 := by positivity
     field_simp
@@ -274,35 +279,35 @@ theorem brackets_le {d : ℕ} (c : Fin d → ℝ) (hd : 16 ≤ d) (hp2 : 0 < CCh
   have hsq : D ^ 2 - 1 ≠ 0 := by nlinarith
   rw [he]
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
-  · have : 11 / 6 * h3 d c = CChannel.p c 3 * (11 * (D - 1) / (3 * (D + 2))) / (D * (D ^ 2 - 1)) := by
+  · have : 11 / 6 * h3 d c = Rqc.PowerSums.p c 3 * (11 * (D - 1) / (3 * (D + 2))) / (D * (D ^ 2 - 1)) := by
       simp only [h3]; rw [← hDdef]; field_simp; ring
     rw [this]; refine d3_abs_frac hN ?_
     rw [abs_le]; constructor
     · rw [le_div_iff₀ (by linarith)]; nlinarith
     · rw [div_le_iff₀ (by linarith)]; nlinarith
-  · have : -2 * g3 d c + 2 * k3 d c - h3 d c / 6 = CChannel.p c 3 * (-(7 * D + 11) / (3 * (D + 2)))
+  · have : -2 * g3 d c + 2 * k3 d c - h3 d c / 6 = Rqc.PowerSums.p c 3 * (-(7 * D + 11) / (3 * (D + 2)))
         / (D * (D ^ 2 - 1)) := by
       simp only [h3, g3, k3]; rw [← hDdef]; field_simp; ring
     rw [this]; refine d3_abs_frac hN ?_
     rw [abs_le]; constructor
     · rw [le_div_iff₀ (by linarith)]; nlinarith
     · rw [div_le_iff₀ (by linarith)]; nlinarith
-  · have : h3 d c / 3 + 3 / 2 * k3 d c - g3 d c = CChannel.p c 3 * (-(D + 11) / (3 * (D + 2)))
+  · have : h3 d c / 3 + 3 / 2 * k3 d c - g3 d c = Rqc.PowerSums.p c 3 * (-(D + 11) / (3 * (D + 2)))
         / (D * (D ^ 2 - 1)) := by
       simp only [h3, g3, k3]; rw [← hDdef]; field_simp; ring
     rw [this]; refine d3_abs_frac hN ?_
     rw [abs_le]; constructor
     · rw [le_div_iff₀ (by linarith)]; nlinarith
     · rw [div_le_iff₀ (by linarith)]; nlinarith
-  · have : 2 * CChannel.p c 3 / (D * (D - 1) * (D - 2)) + k3 d c - 2 * g3 d c - h3 d c / 6
-        = CChannel.p c 3 * (-(D ^ 2 - 27 * D - 22) / (3 * (D - 2) * (D + 2))) / (D * (D ^ 2 - 1)) := by
+  · have : 2 * Rqc.PowerSums.p c 3 / (D * (D - 1) * (D - 2)) + k3 d c - 2 * g3 d c - h3 d c / 6
+        = Rqc.PowerSums.p c 3 * (-(D ^ 2 - 27 * D - 22) / (3 * (D - 2) * (D + 2))) / (D * (D ^ 2 - 1)) := by
       simp only [h3, g3, k3]; rw [← hDdef]; field_simp; ring
     rw [this]; refine d3_abs_frac hN ?_
     have hpos : 0 < 3 * (D - 2) * (D + 2) := by nlinarith
     rw [abs_le]; constructor
     · rw [le_div_iff₀ hpos]; nlinarith
     · rw [div_le_iff₀ hpos]; nlinarith
-  · have : k3 d c - 2 * g3 d c = CChannel.p c 3 * (-(2 * (D + 1)) / (D + 2)) / (D * (D ^ 2 - 1)) := by
+  · have : k3 d c - 2 * g3 d c = Rqc.PowerSums.p c 3 * (-(2 * (D + 1)) / (D + 2)) / (D * (D ^ 2 - 1)) := by
       simp only [h3, g3, k3]; rw [← hDdef]; field_simp; ring
     rw [this]; refine d3_abs_frac hN ?_
     rw [abs_le]; constructor

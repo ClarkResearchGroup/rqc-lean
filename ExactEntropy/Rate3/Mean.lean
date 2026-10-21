@@ -1,6 +1,8 @@
 import ExactEntropy.Rate3.Drift
 import ExactEntropy.Rate3.Sums
 import ExactEntropy.MeanVsD.Process
+import RqcLean.Spectral.HarishChandra.Assembly
+import RqcLean.Spectral.PowerSums
 
 /-!
 # Rate note 3, §4: the mean channel with its exact first-order term (`prop:mean`, l. 178–190)
@@ -89,33 +91,33 @@ private lemma mean3_rem_sum (d : ℕ) (hd : 2 ≤ d) (τ cc ηb : ℝ) (hτ : 0 
 
 /-- **Proposition 4.1**, unevaluated remainder -/
 theorem mean3_raw (hB : IsUnit B.det) (htr : (Setting.stepMat B).trace.re = d) (hd : 16 ≤ d)
-    (hε : CChannel.ε (Setting.stepC B) ≤ 1 / 33) (hp2 : 0 < CChannel.p (Setting.stepC B) 2)
-    (t : ℕ) (ht : 1 ≤ t) (hτd : CChannel.κ d (Setting.stepC B) * t ≤ (d : ℝ) / 8) :
-    |∫ U, Walk.Dhat B t U ∂(Walk.P t) - EulerMaclaurin.EDEM (CChannel.κ d (Setting.stepC B) * t) d
-        - qs (Setting.stepC B) * Phi (CChannel.κ d (Setting.stepC B) * t) d|
+    (hε : Rqc.PowerSums.ε (Setting.stepC B) ≤ 1 / 33) (hp2 : 0 < Rqc.PowerSums.p (Setting.stepC B) 2)
+    (t : ℕ) (ht : 1 ≤ t) (hτd : Rqc.PowerSums.κ d (Setting.stepC B) * t ≤ (d : ℝ) / 8) :
+    |∫ U, Walk.Dhat B t U ∂(Walk.P t) - EulerMaclaurin.EDEM (Rqc.PowerSums.κ d (Setting.stepC B) * t) d
+        - qs (Setting.stepC B) * Phi (Rqc.PowerSums.κ d (Setting.stepC B) * t) d|
       ≤ cE d (Setting.stepC B)
         + etab d (Setting.stepC B) ^ 2 / (2 * (1 - etab d (Setting.stepC B)) ^ 2)
-        + CChannel.κ d (Setting.stepC B) * t / d * CChannel.ε (Setting.stepC B) ^ 2
-          / (12 * (1 - CChannel.ε (Setting.stepC B)) ^ 3) := by
+        + Rqc.PowerSums.κ d (Setting.stepC B) * t / d * Rqc.PowerSums.ε (Setting.stepC B) ^ 2
+          / (12 * (1 - Rqc.PowerSums.ε (Setting.stepC B)) ^ 3) := by
   obtain ⟨k, rfl⟩ : ∃ k, d = k + 1 := ⟨d - 1, by omega⟩
   have hd3 : 3 ≤ k + 1 := by omega
   -- the gap formula, `E_ν D̂ = EDEM`
-  have hg := MeanVsD.gap B (HC.harishChandra (k + 1)) hB htr t (OneStep.g1_hasDerivAt B hB)
+  have hg := MeanVsD.gap B (Rqc.HC.harishChandra (k + 1)) hB htr t (OneStep.g1_hasDerivAt B hB)
   rw [Brownian.ED_brownian (by omega)] at hg
   have hg1r : (∫ U, (1 + CChannel.pm1u (Setting.stepC B) U)
       * Real.log (1 + CChannel.pm1u (Setting.stepC B) U) ∂Rqc.haarU) = Rate.g1 B := rfl
   rw [hg1r] at hg
   obtain ⟨ϱ, hϱ0, hϱ1, hg1⟩ := g1_exact B htr hd3 hε hp2
   set c : Fin (k + 1) → ℝ := Setting.stepC B with hc
-  set κ0 := CChannel.κ (k + 1) c with hκ0
+  set κ0 := Rqc.PowerSums.κ (k + 1) c with hκ0
   set τ := κ0 * t with hτ
   set D : ℝ := ((k + 1 : ℕ) : ℝ) with hD
-  have hκpos : 0 < κ0 := CChannel.pivR_κ_pos (by omega) c hp2
+  have hκpos : 0 < κ0 := Rqc.PowerSums.κ_pos (by omega) c hp2
   have ht1 : (1 : ℝ) ≤ t := by exact_mod_cast ht
   have hτpos : 0 < τ := by positivity
   have hD16 : (16 : ℝ) ≤ D := by rw [hD]; exact_mod_cast hd
   have hD0 : 0 < D := by linarith
-  have hε0 : 0 ≤ CChannel.ε c := CChannel.pivR_eps_nonneg c
+  have hε0 : 0 ≤ Rqc.PowerSums.ε c := Rqc.PowerSums.eps_nonneg c
   -- the sum in `W_m` form
   have hsum : 1 / D * ∑ j ∈ Finset.Icc 1 (k + 1 - 1), (D - j) / j
         * (OneStep.zeta B (j + 1) ^ t - Real.exp (-(κ0 * t * j / D)))
@@ -167,16 +169,16 @@ theorem mean3_raw (hB : IsUnit B.det) (htr : (Setting.stepMat B).trace.re = d) (
   have hξ8 : τ / ((k + 1 : ℕ) : ℝ) ≤ 1 / 8 := by rw [div_le_iff₀ hD0]; linarith
   have hR := mean3_rem_sum (k + 1) (by omega) τ (cE (k + 1) c) (etab (k + 1) c) hτpos hξ8 hc0 hη0
     (by linarith) e hdr
-  have h1ε : 0 < 1 - CChannel.ε c := by linarith
+  have h1ε : 0 < 1 - Rqc.PowerSums.ε c := by linarith
   have hA : |τ * (D - 1) / (2 * D ^ 2) * ϱ|
-      ≤ τ / D * CChannel.ε c ^ 2 / (12 * (1 - CChannel.ε c) ^ 3) := by
+      ≤ τ / D * Rqc.PowerSums.ε c ^ 2 / (12 * (1 - Rqc.PowerSums.ε c) ^ 3) := by
     have h0 : 0 ≤ τ * (D - 1) / (2 * D ^ 2) := by
       apply div_nonneg _ (by positivity); nlinarith
     rw [abs_of_nonneg (mul_nonneg h0 hϱ0)]
     have h1 : τ * (D - 1) / (2 * D ^ 2) ≤ τ / (2 * D) := by
       rw [div_le_div_iff₀ (by positivity) (by positivity)]; nlinarith
     calc τ * (D - 1) / (2 * D ^ 2) * ϱ ≤ τ / (2 * D) * ϱ := mul_le_mul_of_nonneg_right h1 hϱ0
-      _ ≤ τ / (2 * D) * (CChannel.ε c ^ 2 / (6 * (1 - CChannel.ε c) ^ 3)) :=
+      _ ≤ τ / (2 * D) * (Rqc.PowerSums.ε c ^ 2 / (6 * (1 - Rqc.PowerSums.ε c) ^ 3)) :=
           mul_le_mul_of_nonneg_left hϱ1 (by positivity)
       _ = _ := by field_simp; ring
   calc |τ * (D - 1) / (2 * D ^ 2) * ϱ - ∑ m ∈ Finset.Icc 2 (k + 1), Rate.Wm (k + 1) m * e m|
@@ -240,27 +242,27 @@ theorem mean3_scalar {ε q cc ξ : ℝ} (hε0 : 0 ≤ ε) (hε : ε ≤ 1 / 33) 
 
 /-- **Proposition 4.1**: `|E D̂ − EDEM − q_sΦ| ≤ 2.72ε²` (glue) -/
 theorem mean3 (hB : IsUnit B.det) (htr : (Setting.stepMat B).trace.re = d) (hd : 16 ≤ d)
-    (hε : CChannel.ε (Setting.stepC B) ≤ 1 / 33) (hp2 : 0 < CChannel.p (Setting.stepC B) 2)
-    (t : ℕ) (ht : 1 ≤ t) (hτd : CChannel.κ d (Setting.stepC B) * t ≤ (d : ℝ) / 8) :
-    |∫ U, Walk.Dhat B t U ∂(Walk.P t) - EulerMaclaurin.EDEM (CChannel.κ d (Setting.stepC B) * t) d
-        - qs (Setting.stepC B) * Phi (CChannel.κ d (Setting.stepC B) * t) d|
-      ≤ 2.72 * CChannel.ε (Setting.stepC B) ^ 2 := by
+    (hε : Rqc.PowerSums.ε (Setting.stepC B) ≤ 1 / 33) (hp2 : 0 < Rqc.PowerSums.p (Setting.stepC B) 2)
+    (t : ℕ) (ht : 1 ≤ t) (hτd : Rqc.PowerSums.κ d (Setting.stepC B) * t ≤ (d : ℝ) / 8) :
+    |∫ U, Walk.Dhat B t U ∂(Walk.P t) - EulerMaclaurin.EDEM (Rqc.PowerSums.κ d (Setting.stepC B) * t) d
+        - qs (Setting.stepC B) * Phi (Rqc.PowerSums.κ d (Setting.stepC B) * t) d|
+      ≤ 2.72 * Rqc.PowerSums.ε (Setting.stepC B) ^ 2 := by
   have h := mean3_raw B hB htr hd hε hp2 t ht hτd
   obtain ⟨hc0, hc⟩ := cE_le hd (Setting.stepC B) hε
   have hdR : (16 : ℝ) ≤ d := by exact_mod_cast hd
   have hd0 : (0 : ℝ) < d := by linarith
-  have hκ0 := (CChannel.pivR_κ_pos (by omega) _ hp2).le
-  have hξ0 : 0 ≤ CChannel.κ d (Setting.stepC B) * t / d := by positivity
-  have hξ : CChannel.κ d (Setting.stepC B) * t / d ≤ 1 / 8 := by
+  have hκ0 := (Rqc.PowerSums.κ_pos (by omega) _ hp2).le
+  have hξ0 : 0 ≤ Rqc.PowerSums.κ d (Setting.stepC B) * t / d := by positivity
+  have hξ : Rqc.PowerSums.κ d (Setting.stepC B) * t / d ≤ 1 / 8 := by
     rw [div_le_iff₀ hd0]; linarith
   have hq0 : 0 ≤ Rate2.qq (Setting.stepC B) := div_nonneg (abs_nonneg _) hp2.le
-  have hq : Rate2.qq (Setting.stepC B) ≤ CChannel.ε (Setting.stepC B) :=
-    (div_le_iff₀ hp2).mpr (CChannel.pivR_abs_p3_le _)
-  have hs := mean3_scalar (CChannel.pivR_eps_nonneg _) hε hq0 hq hc0 hc hξ0 hξ
-  have e : CChannel.κ d (Setting.stepC B) * t / d * CChannel.ε (Setting.stepC B) ^ 2
-      / (12 * (1 - CChannel.ε (Setting.stepC B)) ^ 3)
-      = CChannel.κ d (Setting.stepC B) * t / d * CChannel.ε (Setting.stepC B) ^ 2
-      / (12 * (1 - CChannel.ε (Setting.stepC B)) ^ 3) := rfl
+  have hq : Rate2.qq (Setting.stepC B) ≤ Rqc.PowerSums.ε (Setting.stepC B) :=
+    (div_le_iff₀ hp2).mpr (Rqc.PowerSums.abs_p3_le _)
+  have hs := mean3_scalar (Rqc.PowerSums.eps_nonneg _) hε hq0 hq hc0 hc hξ0 hξ
+  have e : Rqc.PowerSums.κ d (Setting.stepC B) * t / d * Rqc.PowerSums.ε (Setting.stepC B) ^ 2
+      / (12 * (1 - Rqc.PowerSums.ε (Setting.stepC B)) ^ 3)
+      = Rqc.PowerSums.κ d (Setting.stepC B) * t / d * Rqc.PowerSums.ε (Setting.stepC B) ^ 2
+      / (12 * (1 - Rqc.PowerSums.ε (Setting.stepC B)) ^ 3) := rfl
   unfold etab at h
   linarith
 

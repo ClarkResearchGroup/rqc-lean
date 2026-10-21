@@ -3,6 +3,8 @@ import RqcLean.Matrix.SpecSum
 import RqcLean.Matrix.Frobenius
 import RqcLean.Matrix.Klein
 import RqcLean.Matrix.Loewner
+import RqcLean.Spectral.HarishChandra.Assembly
+import RqcLean.Spectral.PowerSums
 
 /-!
 # Assembly of the θ-free variance bound (route2 plan, row `Assembly`)
@@ -319,18 +321,18 @@ theorem dGm_split_23 {X : Mat} (hX : X.PosDef) (hd : 2 ≤ d) (a : ℝ) (ha : 0 
 
 /-- **`E[d G(ρ_t)] ≤ 𝒢(τ)`** at `z = 2/3`, `τ = κ t`. -/
 theorem dint_Gm_le_23 (B : Mat) (hd : 16 ≤ d) (hB : IsUnit B.det)
-    (htr : (Setting.stepMat B).trace.re = d) (hε : CChannel.ε (Setting.stepC B) ≤ 1 / 33)
+    (htr : (Setting.stepMat B).trace.re = d) (hε : Rqc.PowerSums.ε (Setting.stepC B) ≤ 1 / 33)
     (t : ℕ) :
     (d : ℝ) * ∫ V, Rqc.vnGradSq (Walk.X B t V) ∂Walk.P t
-      ≤ Gcal d (Pointwise.Gbar d) (CChannel.κ d (Setting.stepC B) * t) := by
-  set τ := CChannel.κ d (Setting.stepC B) * t with hτdef
+      ≤ Gcal d (Pointwise.Gbar d) (Rqc.PowerSums.κ d (Setting.stepC B) * t) := by
+  set τ := Rqc.PowerSums.κ d (Setting.stepC B) * t with hτdef
   have hdR : (16 : ℝ) ≤ d := by exact_mod_cast hd
   have hd0 : (0 : ℝ) < d := by linarith
   have hτ : 0 ≤ τ := by
-    have hκ : 0 ≤ CChannel.κ d (Setting.stepC B) := by
-      unfold CChannel.κ
+    have hκ : 0 ≤ Rqc.PowerSums.κ d (Setting.stepC B) := by
+      unfold Rqc.PowerSums.κ
       have : 0 ≤ (d : ℝ) ^ 2 - 1 := by nlinarith
-      exact div_nonneg (mul_nonneg (by positivity) (CChannel.p2_nonneg _)) this
+      exact div_nonneg (mul_nonneg (by positivity) (Rqc.PowerSums.p2_nonneg _)) this
     exact mul_nonneg hκ (Nat.cast_nonneg t)
   set a := 1 + τ with ha
   have ha0 : 0 < a := by linarith
@@ -365,7 +367,7 @@ theorem dint_Gm_le_23 (B : Mat) (hd : 16 ≤ d) (hB : IsUnit B.det)
   rw [integral_const_mul, integral_add i123 i4, integral_add i12 i3, integral_add i1 i2,
     integral_const, integral_const_mul, integral_const_mul, integral_const_mul] at hmono
   simp only [probReal_univ, one_smul] at hmono
-  have H := HC.harishChandra d
+  have H := Rqc.HC.harishChandra d
   have hE2 := Em2_le B H (by omega) hB htr (by linarith) t
   have hE3 := Em3_le B H hd hB htr hε t
   have hZ := Rate2.intZsq_le B (by omega) hB htr (by linarith) t
@@ -427,17 +429,17 @@ theorem dqf_eq {X : Mat} (hX : X.IsHermitian) :
 
 /-- **`E m̃₂(ρ_t) ≤ M₂(τ)`** at `z = 2/3`, `τ = κ t`. -/
 theorem int_dqf_le (B : Mat) (hd : 16 ≤ d) (hB : IsUnit B.det)
-    (htr : (Setting.stepMat B).trace.re = d) (hε : CChannel.ε (Setting.stepC B) ≤ 1 / 33)
+    (htr : (Setting.stepMat B).trace.re = d) (hε : Rqc.PowerSums.ε (Setting.stepC B) ≤ 1 / 33)
     (t : ℕ) :
-    ∫ V, (d : ℝ) * qf (Walk.X B t V) ∂Walk.P t ≤ M2cal d (CChannel.κ d (Setting.stepC B) * t) := by
-  set τ := CChannel.κ d (Setting.stepC B) * t with hτdef
+    ∫ V, (d : ℝ) * qf (Walk.X B t V) ∂Walk.P t ≤ M2cal d (Rqc.PowerSums.κ d (Setting.stepC B) * t) := by
+  set τ := Rqc.PowerSums.κ d (Setting.stepC B) * t with hτdef
   have hdR : (16 : ℝ) ≤ d := by exact_mod_cast hd
   have hd0 : (0 : ℝ) < d := by linarith
   have hτ : 0 ≤ τ := by
-    have hκ : 0 ≤ CChannel.κ d (Setting.stepC B) := by
-      unfold CChannel.κ
+    have hκ : 0 ≤ Rqc.PowerSums.κ d (Setting.stepC B) := by
+      unfold Rqc.PowerSums.κ
       have : 0 ≤ (d : ℝ) ^ 2 - 1 := by nlinarith
-      exact div_nonneg (mul_nonneg (by positivity) (CChannel.p2_nonneg _)) this
+      exact div_nonneg (mul_nonneg (by positivity) (Rqc.PowerSums.p2_nonneg _)) this
     exact mul_nonneg hκ (Nat.cast_nonneg t)
   have hqc : Continuous fun V => (d : ℝ) * qf (Walk.X B t V) :=
     continuous_const.mul ((WinReg_qf (d := d)).continuous_X hB t)
@@ -469,7 +471,7 @@ theorem int_dqf_le (B : Mat) (hd : 16 ≤ d) (hB : IsUnit B.det)
     (Walk.P t) := i2.add i4
   have hmono := integral_mono (Walk.integrable_of_continuous_path hqc) i24 hpt
   rw [integral_add i2 i4, integral_const_mul (2.25 : ℝ), integral_const_mul (9 * (d : ℝ))] at hmono
-  have H := HC.harishChandra d
+  have H := Rqc.HC.harishChandra d
   have hE2 := Em2_le B H (by omega) hB htr (by linarith) t
   have hZ := Rate2.intZsq_le B (by omega) hB htr (by linarith) t
   have hV := Vb_le_simple d τ (by linarith) hτ
@@ -668,7 +670,7 @@ end steps
 /-! ## Glue: `p₂` and `tr C` for `C = B Bᴴ − 1` -/
 
 theorem p2_eq_trace (B : Mat) :
-    ((B * Bᴴ - 1) * (B * Bᴴ - 1)).trace.re = CChannel.p (Setting.stepC B) 2 := by
+    ((B * Bᴴ - 1) * (B * Bᴴ - 1)).trace.re = Rqc.PowerSums.p (Setting.stepC B) 2 := by
   have hA := Setting.stepMat_isHermitian B
   have e : (B * Bᴴ - 1) * (B * Bᴴ - 1) = B * Bᴴ * (B * Bᴴ) - (2 : ℂ) • (B * Bᴴ) + 1 := by
     rw [two_smul]; noncomm_ring
@@ -677,7 +679,7 @@ theorem p2_eq_trace (B : Mat) :
     simp only [Matrix.mul_assoc]
   have e2 : (B * Bᴴ).trace = (Bᴴ * B).trace := trace_mul_comm _ _
   rw [e, trace_add, trace_sub, trace_smul, e1, e2, trace_one, Fintype.card_fin]
-  unfold CChannel.p Setting.stepC Setting.stepEig
+  unfold Rqc.PowerSums.p Setting.stepC Setting.stepEig
   have h1 := trace_sq_eq_specSum hA
   have h2 := trace_eq_specSum hA
   simp only [Setting.stepMat] at h1 h2
@@ -755,11 +757,11 @@ theorem combine_real (d t P IG IL Iq ε : ℝ) (hd : 0 < d) (ht : 0 ≤ t) (hP :
 `tr BᴴB = d`, `d ≥ 16`, `ε ≤ 1/33` and every `t`, with `τ = κ t`,
 `Var S_t ≤ τ(1+τ)/d² e^{3τ/d} [14.34 + 4.5 log²(1+τ) + 4.5 Ḡ_d τ/d] (1+3ε)²`. -/
 theorem var_S_route2 (hd : 16 ≤ d) (B : Mat)
-    (htr : (Bᴴ * B).trace.re = d) (hε : CChannel.ε (Setting.stepC B) ≤ 1 / 33) (t : ℕ) :
+    (htr : (Bᴴ * B).trace.re = d) (hε : Rqc.PowerSums.ε (Setting.stepC B) ≤ 1 / 33) (t : ℕ) :
     pvar t (Rqc.vnEntropy ∘ Walk.X B t) ≤
-      finalBound d (Pointwise.Gbar d) (CChannel.κ d (Setting.stepC B) * t)
-        (CChannel.ε (Setting.stepC B)) := by
-  set ε := CChannel.ε (Setting.stepC B) with hεdef
+      finalBound d (Pointwise.Gbar d) (Rqc.PowerSums.κ d (Setting.stepC B) * t)
+        (Rqc.PowerSums.ε (Setting.stepC B)) := by
+  set ε := Rqc.PowerSums.ε (Setting.stepC B) with hεdef
   have hd0 : 0 < d := by omega
   have hdR : (16 : ℝ) ≤ d := by exact_mod_cast hd
   have hdpos : (0 : ℝ) < d := by linarith
@@ -800,7 +802,7 @@ theorem var_S_route2 (hd : 16 ≤ d) (B : Mat)
       rw [hCdef, sub_smul, one_smul]; abel
     rw [e]; exact psd_sub_of_eig_ge hH' fun i => (heigBB i).1
   have hC0 : C.trace = 0 := trace_C_zero B htr
-  have hp2 : (C * C).trace.re = CChannel.p (Setting.stepC B) 2 := p2_eq_trace B
+  have hp2 : (C * C).trace.re = Rqc.PowerSums.p (Setting.stepC B) 2 := p2_eq_trace B
   have htrS : (Setting.stepMat B).trace.re = d := htr
   -- the steps
   have hS := pvar_le_steps hε0 hε1 hC hup hlw (by omega) hBB hC0 t
@@ -823,18 +825,18 @@ theorem var_S_route2 (hd : 16 ≤ d) (B : Mat)
   have hcomb := combine_real d t P IG IL Iq ε hdpos (Nat.cast_nonneg t) hP0 hIG0 hIq0 hIL0 hε0 hε
     hLam
   -- `τ = d t P = κ t`
-  have hτ : (d : ℝ) * t * P = CChannel.κ d (Setting.stepC B) * t := by
-    rw [hPdef, hp2]; unfold CChannel.κ; ring
+  have hτ : (d : ℝ) * t * P = Rqc.PowerSums.κ d (Setting.stepC B) * t := by
+    rw [hPdef, hp2]; unfold Rqc.PowerSums.κ; ring
   rw [hτ] at hcomb
-  set τ := CChannel.κ d (Setting.stepC B) * t with hτdef
-  have hκ : 0 ≤ CChannel.κ d (Setting.stepC B) := by
-    unfold CChannel.κ
+  set τ := Rqc.PowerSums.κ d (Setting.stepC B) * t with hτdef
+  have hκ : 0 ≤ Rqc.PowerSums.κ d (Setting.stepC B) := by
+    unfold Rqc.PowerSums.κ
     have : 0 ≤ (d : ℝ) ^ 2 - 1 := by nlinarith
-    exact div_nonneg (mul_nonneg (by positivity) (CChannel.p2_nonneg _)) this
+    exact div_nonneg (mul_nonneg (by positivity) (Rqc.PowerSums.p2_nonneg _)) this
   have hτ0 : 0 ≤ τ := mul_nonneg hκ (Nat.cast_nonneg t)
-  have hτ' : CChannel.κ d (Setting.stepC B) * ((t - 1 : ℕ) : ℝ) ≤ τ :=
+  have hτ' : Rqc.PowerSums.κ d (Setting.stepC B) * ((t - 1 : ℕ) : ℝ) ≤ τ :=
     mul_le_mul_of_nonneg_left (Nat.cast_le.mpr (Nat.sub_le t 1)) hκ
-  have hτ'0 : 0 ≤ CChannel.κ d (Setting.stepC B) * ((t - 1 : ℕ) : ℝ) :=
+  have hτ'0 : 0 ≤ Rqc.PowerSums.κ d (Setting.stepC B) * ((t - 1 : ℕ) : ℝ) :=
     mul_nonneg hκ (Nat.cast_nonneg _)
   have hGb2 := Gbar_ge_two hd
   have hg : d * IG ≤ Gcal d (Pointwise.Gbar d) τ :=

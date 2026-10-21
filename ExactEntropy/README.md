@@ -4,7 +4,7 @@ The root `ExactEntropy.lean` imports the proof path below. An earlier AX1/AX3/`M
 superseded by this one and is archived outside the library, in `archive/lean_legacy/` of the repository
 (last built at git tag `pre-cleanup`); nothing in `ExactEntropy.lean` depends on it.
 `Main.main_explicit`/`Main.main_clean` have **no classical hypotheses**: Harish-Chandra's
-formula is the theorem `HC.harishChandra` (§1′ below) and AX5 is the theorem `CChannel.zeta4Facts`. Sections refer to the blueprint (`blueprint/src/content.tex`, §0 = Setting … §7 = Assembly).
+formula is the theorem `Rqc.HC.harishChandra` (§1′ below) and AX5 is the theorem `CChannel.zeta4Facts`. Sections refer to the blueprint (`blueprint/src/content.tex`, §0 = Setting … §7 = Assembly).
 
 ## Main results
 
@@ -23,41 +23,44 @@ formula is the theorem `HC.harishChandra` (§1′ below) and AX5 is the theorem 
   lemmas are `rfl` except `W`, eigenvalue proof-irrelevance, and `D`).
 - `Analysis/DClosedForm.lean` — `D_eq`: the integral definition `EulerMaclaurin.D` equals the closed form (via Γ'(1) = −γ).
 
-## §1′ Harish-Chandra's formula (`HC/`, proves `Spectral.HarishChandra d` for all d)
+## §1′ Harish-Chandra's formula (now `RqcLean/Spectral/HarishChandra/`, proves `Rqc.Spectral.HarishChandra d` for all d)
 Induction on d through the first pivot (Gelfand–Tsetlin / Dixon–Anderson). Plan: archive/formalisation/hc_plan.md.
-- `HC/Peel.lean` — Schur complement `schurC`; pivots of M = (M₀₀, pivots of schurC M); `schurC_inv`; peeling
+- `HC/Peel.lean` — moved to `RqcLean/Matrix/Cholesky.lean` (block lemmas, namespace `Rqc.HC`) and
+  `RqcLean/Spectral/HarishChandra/Peel.lean` (`psi_peel`). Schur complement `schurC`; pivots of M = (M₀₀, pivots of schurC M); `schurC_inv`; peeling
   `psi_peel`: ψ_α(X) = E_V[π₀^{s₀} ψ_{α∘succ}(schurC(VXV†))] (Haar invariance under diag(1, U′)).
-- `HC/DirichletRow.lean` — `map_rowNormSq_haar`: (|V₀ᵢ|²)ᵢ is uniform on the simplex (orbit lemma + complex Gaussian +
+- `HC/DirichletRow.lean` — moved to `RqcLean/Haar/RowDirichlet.lean`: `map_rowNormSq_haar`: (|V₀ᵢ|²)ᵢ is uniform on the simplex (orbit lemma + complex Gaussian +
   normalised exponentials).
-- `HC/Secular.lean` — weight map `phiW` (box ∏(z_{j+1}, z_j) → simplex), Lagrange identities, injectivity, Jacobian
+- `HC/Secular.lean` — moved to `RqcLean/Spectral/HarishChandra/Secular.lean`: weight map `phiW` (box ∏(z_{j+1}, z_j) → simplex), Lagrange identities, injectivity, Jacobian
   `vdmP ν / vdmP z`, change of variables `lintegral_rowNormSq_haar_box`; spectrum of the compression
   (`charpoly_compression`, `exists_unitary_compression`).
-- `HC/BoxIntegral.lean` — ∫_box det[f_l(ν_j)] = det[∫ f_l], telescoping to a (k+1)×(k+1) alternant, power case.
-- `HC/Assembly.lean` — `harishChandra : ∀ d, Spectral.HarishChandra d`.
+- `HC/BoxIntegral.lean` — moved to `RqcLean/Spectral/HarishChandra/BoxIntegral.lean`: ∫_box det[f_l(ν_j)] = det[∫ f_l], telescoping to a (k+1)×(k+1) alternant, power case.
+- `HC/Assembly.lean` — moved to `RqcLean/Spectral/HarishChandra/Assembly.lean`: `Rqc.HC.harishChandra : ∀ d, Rqc.Spectral.HarishChandra d`.
 - `CChannel/Zeta4Proof.lean` — `zeta4Facts : ∀ d, Zeta4Facts d` (AX5) by Pieri/Murnaghan–Nakayama node shifts.
 
 ## §0 Setting and main results (`sec:setting`)
 - `Setting.lean` — the step matrix `A = B†B` (`stepMat`), `c = spec(A) − 1` (`stepC`), and its scalars.
-- `CChannel/Basic.lean` — labels `emLabel`, `partLabel`; `p`, `ε`, `κ`, `xx`; `|c_i| ≤ ε`, `p₂ ≤ dε²`, `|p₃| ≤ εp₂`, `|p₄| ≤ ε²p₂`.
+- `CChannel/Basic.lean` — moved to `RqcLean/Spectral/Labels.lean` (`Rqc.emLabel`, `Rqc.partLabel`) and `RqcLean/Spectral/PowerSums.lean`
+  (`Rqc.PowerSums.{p, ε, κ}`; `|c_i| ≤ ε`, `p₂ ≤ dε²`, `|p₃| ≤ εp₂`, `|p₄| ≤ ε²p₂`).
 - `CleanFromExplicit.lean` — `RHS`, `RHSp`, `cPivot`, `analytic_terms`, `clean_pivot` (Theorem 1 from Theorem 2; used in §7).
 
 ## §1 Spectral functions and pivots (`sec:spectral`)
-- `Spectral/Alternant.lean` — alternants, `vand`, `staircase`, `shift`, alternant form of `psi`, `node_shift`, `master_pointwise`, Lagrange form, `cm`/`cOne`/`Rfac` (namespace `Spherical`).
+- `Spectral/Alternant.lean` — moved to `RqcLean/Spectral/Alternant.lean`: alternants, `vand`, `staircase`, `shift`, alternant form of `psi`, `node_shift`, `master_pointwise`, Lagrange form, `cm`/`cOne`/`Rfac` (namespace `Rqc.Spherical`).
 - `Spectral/Continuity.lean` — moved to `RqcLean/Matrix/SpecSum.lean` (`Rqc.specSum`, `Rqc.specIn`, continuity of spectral sums `Σ f(λ_i(X))`).
-- `Spectral/Psi.lean` — `ψ` as a pivot transform, `Spectral.HarishChandra`, `psi` bounds/derivatives, `Spectral.master`.
-- `CChannel/PivotFacts.lean` — `schurPivot`, `topLeft`, `colAbove`, the `PivotFacts` structure.
-- `CChannel/CharFormula22.lean` — `p₂² = Σ_μ χ_μ s_μ` (`charformula22`), Weyl dimensions `n_μ`.
+- `Spectral/Psi.lean` — moved to `RqcLean/Spectral/Psi.lean`: `ψ` as a pivot transform, `Rqc.Spectral.HarishChandra`, `psi` bounds/derivatives, `Rqc.Spectral.master`.
+- `CChannel/PivotFacts.lean` — removed: `schurPivot`, `topLeft`, `colAbove` are in `RqcLean/Matrix/Pivot.lean` (`Rqc.*`); the `PivotFacts`
+  hypothesis structure and its dead consumers were deleted.
+- `CChannel/CharFormula22.lean` — moved to `RqcLean/Spectral/CharFormula.lean` (`Rqc.CharFormula.*`): `p₂² = Σ_μ χ_μ s_μ` (`charformula22`), Weyl dimensions `n_μ`.
 - `HaarTwirl.lean` — Haar measure on `U(d)`, degree-one/two twirling.
 
 ## §2 The process as a random walk (`sec:walk`)
 - `Walk/Process.lean` — the walk `W_t = U_t B ⋯ U_1 B`, `X_t = W_t†W_t`, path measure `Walk.P t`.
-- `Walk/GramSchmidt.lean` — Theorem mult via the Gram–Schmidt (Iwasawa) walk.
+- `Walk/GramSchmidt.lean` — Theorem mult via the Gram–Schmidt (Iwasawa) walk (pivots, QR and the peeling step `gs_peel` are in `RqcLean/Matrix/Cholesky.lean`).
 - `Walk/Moments.lean` — exact moments `E Z`, `E Z²`, `E m̂₂`, `E m̂₂²` (`Em2sq_exact`), `E D̂` (`cor:moments`, `cor:ED`, `lem:det`).
 - `Analysis/DiffUnderIntegral.lean` — domination bounds `|y^x log y|`, `|y^x|` for differentiating under `E` at `n = 1`.
 
 ## §3 One step (`sec:onestep`)
 - `HaarCubic.lean` — Haar moments of degree ≤ 3 (`E_diag`, `E_diag_sq`, `E_diag_cube`, `E_bCb`).
-- `CChannel/PivotAlgebra.lean` — deterministic algebra of the pivot of `U diag(1+c) U†` (Lemma `schur`).
+- `CChannel/PivotAlgebra.lean` — deterministic algebra of the pivot of `U diag(1+c) U†` (Lemma `schur`; the generic part is in `RqcLean/Matrix/Pivot.lean`).
 - `CChannel/PivotRel.lean` — Proposition `relnew` (per-step eigenvalue via the pivot formula), `ρmP`.
 - `CChannel/PivotM1.lean` — the label `m = 1` (`m1P_rel`, `ρ₁P`, `ρ₁P_term`).
 - `OneStep/Rel.lean` — `prop:rel` and `lem:m1` on the concrete process.

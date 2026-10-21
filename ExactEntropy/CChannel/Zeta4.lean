@@ -1,4 +1,6 @@
-import ExactEntropy.CChannel.Basic
+import RqcLean.Spectral.PowerSums
+import RqcLean.Spectral.Alternant
+import RqcLean.Spectral.Labels
 
 /-!
 # `Zeta4Facts d`: the AX5 field of `CChannel.SchurFacts`, isolated
@@ -8,7 +10,9 @@ fluctuation channel (`Em2Sq.lean`, `FluctGlue.lean`) actually uses, so that thos
 depend on the AX1/AX3 fields of `SchurFacts`.
 -/
 
-open Spherical Finset
+open Rqc (partLabel)
+open Rqc.PowerSums
+open Rqc.Spherical Finset
 
 namespace CChannel
 

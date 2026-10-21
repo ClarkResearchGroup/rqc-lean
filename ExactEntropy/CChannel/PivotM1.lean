@@ -4,13 +4,14 @@ import Mathlib.Analysis.Calculus.ParametricIntegral
 import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
+import RqcLean.Spectral.Alternant
+import RqcLean.Spectral.PowerSums
 
 /-!
 # The label `m = 1` from the pivot formula (Lemma `m1new` of the pivot note, crude quartic bound)
 
-For `m = 1` the pivot is `π₀(M) = M₀₀` (empty block). With `PivotFacts` (Theorem `pivot`(iii)),
-`ψ_{δ+ne₁}(1 + c) = E (1 + u)^n`, `u = Re (U diag(c) U†)₀₀ ∈ [−ε, ε]`. Hence
-`g₁ = ∂_n ψ|₁ = E[(1+u) log(1+u)]` (derivative under the integral), and with
+For `m = 1` the pivot is `π₀(M) = M₀₀` (empty block); put `u = Re (U diag(c) U†)₀₀ ∈ [−ε, ε]`. The quantity
+`g₁ = E[(1+u) log(1+u)]` (the `n`-derivative at `n = 1` of `E (1+u)^n`) is estimated: with
 `(1+u) log(1+u) = u + u²/2 − u³/6 + F(u)`, `0 ≤ F(u) ≤ u⁴/(12(1−ε)) ≤ ε² u²/(12(1−ε)³)`
 (`F'' (u) = u²/(1+u)`), and the Haar moments `E u = 0`, `E u² = p₂/(d(d+1))`,
 `E u³ = 2p₃/(d(d+1)(d+2))` of `HaarCubic`:
@@ -23,7 +24,8 @@ For `m = 1` the pivot is `π₀(M) = M₀₀` (empty block). With `PivotFacts` (
 No use of `SchurFacts`, `ZetaLimit`, `CrudeAndTail`, `SmoothRegime`, `Sigma6`.
 -/
 
-open Matrix MeasureTheory Spherical Rqc Filter Topology
+open Rqc.PowerSums
+open Matrix MeasureTheory Rqc.Spherical Rqc Filter Topology
 
 namespace CChannel
 
@@ -153,28 +155,6 @@ theorem pm1_schurPivot_zero {d : ℕ} (h : 0 < d) (X : Matrix (Fin d) (Fin d) �
     schurPivot 0 h X = (X ⟨0, h⟩ ⟨0, h⟩).re := by
   simp [schurPivot, dotProduct]
 
-/-- the label `δ + n e₁` has distinct entries for `n > 0` -/
-theorem pm1_emLabel_one_injective (d : ℕ) (n : ℝ) (hn : 0 < n) :
-    Function.Injective (emLabel d n 1) := by
-  intro j j' h
-  simp only [emLabel, staircase] at h
-  have hj0 : (0 : ℝ) ≤ j := Nat.cast_nonneg _
-  have hj0' : (0 : ℝ) ≤ j' := Nat.cast_nonneg _
-  by_cases hj : (j : ℕ) + 1 = 1 <;> by_cases hj' : (j' : ℕ) + 1 = 1 <;>
-    simp only [hj, hj', ite_true, ite_false] at h
-  · exact Fin.ext (by omega)
-  · exfalso
-    have : ((j : ℕ) : ℝ) = 0 := by exact_mod_cast (by omega : (j : ℕ) = 0)
-    linarith
-  · exfalso
-    have : ((j' : ℕ) : ℝ) = 0 := by exact_mod_cast (by omega : (j' : ℕ) = 0)
-    linarith
-  · exact Fin.ext (by exact_mod_cast (by linarith : ((j : ℕ) : ℝ) = j'))
-
-theorem pm1_abs_le_eps {d : ℕ} (c : Fin d → ℝ) (i : Fin d) : |c i| ≤ ε c := by
-  have := norm_le_pi_norm c i
-  rwa [Real.norm_eq_abs] at this
-
 section haar
 
 variable {k : ℕ} (c : Fin (k + 1) → ℝ)
@@ -183,7 +163,7 @@ variable {k : ℕ} (c : Fin (k + 1) → ℝ)
 abbrev pm1u (U : UG (k + 1)) : ℝ := (HaarCubic.Ct c U 0 0).re
 
 theorem pm1u_abs_le (U : UG (k + 1)) : |pm1u c U| ≤ ε c :=
-  pivA_diag_re_le U c (pm1_abs_le_eps c) 0
+  pivA_diag_re_le U c (Rqc.PowerSums.abs_le_eps c) 0
 
 theorem pm1u_continuous : Continuous (pm1u c) :=
   Complex.continuous_re.comp (HaarCubic.continuous_Ct_apply c 0 0)
@@ -197,68 +177,7 @@ theorem pm1_pivot_eq (U : UG (k + 1)) :
   rw [pm1_schurPivot_zero, pivA_cj_one_add]
   simp [pm1u, HaarCubic.Ct, HaarCubic.Dm, pivCt]
 
-/-- **Theorem pivot(iii) at `m = 1`**: `ψ_{δ+ne₁}(1 + c) = E (1 + u)^n` for `0 < n < 2` -/
-theorem pm1_psi_eq (P : PivotFacts (k + 1)) (hinj : Function.Injective c) (hε : ε c ≤ 1 / 33)
-    {n : ℝ} (hn0 : 0 < n) (hn2 : n < 2) :
-    psi (emLabel (k + 1) n 1) (fun i => 1 + c i) = ∫ U, (1 + pm1u c U) ^ n ∂haarU := by
-  have hy : ∀ i, |(1 + c i) - 1| ≤ 1 / 3 := fun i => by
-    rw [add_sub_cancel_left]; linarith [pm1_abs_le_eps c i]
-  have hyinj : Function.Injective fun i => 1 + c i := fun i j h => hinj (by simpa using h)
-  rw [P.psi_emLabel _ hy hyinj 1 le_rfl (by omega) n hn0 hn2 (pm1_emLabel_one_injective _ n hn0)]
-  refine integral_congr_ae (ae_of_all _ fun U => ?_)
-  simp only
-  rw [← pm1_pivot_eq c U]
-
 variable {c}
-
-theorem pm1_w_mem (hε : ε c ≤ 1 / 33) (U : UG (k + 1)) :
-    32 / 33 ≤ 1 + pm1u c U ∧ 1 + pm1u c U ≤ 34 / 33 := by
-  have := abs_le.1 ((pm1u_abs_le c U).trans hε)
-  constructor <;> linarith [this.1, this.2]
-
-/-- derivative under the integral: `∂_n E(1+u)^n |₁ = E[(1+u) log(1+u)]` -/
-theorem pm1_hasDerivAt_integral (hε : ε c ≤ 1 / 33) :
-    HasDerivAt (fun n : ℝ => ∫ U, (1 + pm1u c U) ^ n ∂haarU)
-      (∫ U, (1 + pm1u c U) * Real.log (1 + pm1u c U) ∂haarU) 1 := by
-  have hw := pm1_w_mem hε
-  have hwpos : ∀ U, 0 < 1 + pm1u c U := fun U => by linarith [(hw U).1]
-  have hwc : Continuous fun U => 1 + pm1u c U := continuous_const.add (pm1u_continuous c)
-  have hFc : ∀ n : ℝ, Continuous fun U => (1 + pm1u c U) ^ n := fun n =>
-    hwc.rpow_const fun U => Or.inl (hwpos U).ne'
-  have hF'c : ∀ n : ℝ, Continuous fun U => (1 + pm1u c U) ^ n * Real.log (1 + pm1u c U) :=
-    fun n => (hFc n).mul (hwc.log fun U => (hwpos U).ne')
-  have key := hasDerivAt_integral_of_dominated_loc_of_deriv_le (μ := haarU (d := k + 1))
-    (F := fun (n : ℝ) U => (1 + pm1u c U) ^ n)
-    (F' := fun (n : ℝ) U => (1 + pm1u c U) ^ n * Real.log (1 + pm1u c U))
-    (x₀ := 1) (bound := fun _ => 2) (s := Set.Ioo (1 / 2) (3 / 2))
-    (Ioo_mem_nhds (by norm_num) (by norm_num))
-    (Eventually.of_forall fun n => (hFc n).aestronglyMeasurable)
-    (pm1_integrable_of_continuous (hFc 1)) (hF'c 1).aestronglyMeasurable
-    (ae_of_all _ fun U x hx => ?_) (integrable_const _)
-    (ae_of_all _ fun U x _ => Real.hasStrictDerivAt_const_rpow (hwpos U) x |>.hasDerivAt)
-  · have h := key.2
-    simp only [Real.rpow_one] at h
-    exact h
-  · obtain ⟨h1, h2⟩ := hw U
-    have hwp := hwpos U
-    have hx0 : 0 ≤ x := by linarith [hx.1]
-    have hpow : (1 + pm1u c U) ^ x ≤ 2 := by
-      rcases le_total (1 + pm1u c U) 1 with h | h
-      · exact (Real.rpow_le_one hwp.le h hx0).trans (by norm_num)
-      · calc (1 + pm1u c U) ^ x ≤ (1 + pm1u c U) ^ (2 : ℝ) :=
-              Real.rpow_le_rpow_of_exponent_le h (by linarith [hx.2])
-          _ = (1 + pm1u c U) ^ 2 := by norm_cast
-          _ ≤ 2 := by nlinarith
-    have hlog : |Real.log (1 + pm1u c U)| ≤ 1 := by
-      have a1 := Real.log_le_sub_one_of_pos hwp
-      have a2 := Real.one_sub_inv_le_log_of_pos hwp
-      have : (1 + pm1u c U)⁻¹ ≤ 33 / 32 := by
-        rw [inv_le_comm₀ hwp (by norm_num)]; linarith
-      rw [abs_le]; constructor <;> linarith
-    rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg (Real.rpow_nonneg hwp.le _)]
-    calc (1 + pm1u c U) ^ x * |Real.log (1 + pm1u c U)| ≤ 2 * 1 :=
-          mul_le_mul hpow hlog (abs_nonneg _) (by norm_num)
-      _ = 2 := by norm_num
 
 end haar
 
@@ -366,15 +285,7 @@ theorem m1P_rel {k : ℕ} (hd : 3 ≤ k + 1) (c : Fin (k + 1) → ℝ) (hc0 : �
         ≤ |-(2 * (p c 3 / p c 2) / (3 * (d + 2)))| + |B / A| := abs_add_le _ _
       _ ≤ _ := by rw [habs, abs_of_nonneg hBA0]; linarith
 
-
 /-! ## How `ρ₁P` enters Theorem 2 -/
-
-theorem pm1_abs_p3_le {d : ℕ} (c : Fin d → ℝ) : |p c 3| ≤ ε c * p c 2 := by
-  unfold p
-  rw [Finset.mul_sum]
-  refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun i _ => ?_)
-  rw [abs_pow, pow_succ, mul_comm, sq_abs]
-  exact mul_le_mul_of_nonneg_right (pm1_abs_le_eps c i) (sq_nonneg _)
 
 /-- `τ(d−1)ρ₁P/(2d²) ≤ τε/d² + τε²/(10d)` (for `ε ≤ 1/33`; `d ≥ 1` suffices) -/
 theorem ρ₁P_term {d : ℕ} (hd : 1 ≤ d) (c : Fin d → ℝ) (hε : ε c ≤ 1 / 33) (hp2 : 0 < p c 2)
@@ -385,7 +296,7 @@ theorem ρ₁P_term {d : ℕ} (hd : 1 ≤ d) (c : Fin d → ℝ) (hε : ε c ≤
   set e := ε c with he
   set q : ℝ := |p c 3| / p c 2 with hq
   have hq0 : 0 ≤ q := div_nonneg (abs_nonneg _) hp2.le
-  have hqe : q ≤ e := by rw [hq, div_le_iff₀ hp2]; exact pm1_abs_p3_le c
+  have hqe : q ≤ e := by rw [hq, div_le_iff₀ hp2]; exact Rqc.PowerSums.abs_p3_le c
   set a : ℝ := 2 * q / (3 * (d + 2)) with ha
   set X : ℝ := e ^ 2 / (6 * (1 - e) ^ 3) with hX
   have hρ : ρ₁P d c = a + X := rfl

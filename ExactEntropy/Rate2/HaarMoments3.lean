@@ -1,5 +1,6 @@
 import ExactEntropy.Rate.OneStep2
 import ExactEntropy.Rate2.Defs
+import RqcLean.Spectral.PowerSums
 
 /-!
 # Rate note 2, §5: degree-three Haar moments in `Rate2` form (l. 456–466)
@@ -68,9 +69,9 @@ theorem E_l3 (hc0 : ∑ i, c i = 0) (hd : 3 ≤ d) {a b e : Fin d} (hab : a ≠ 
 
 theorem E_uw (hc0 : ∑ i, c i = 0) (hd : 2 ≤ d) {a b : Fin d} (hab : a ≠ b) :
     ∫ U, (HaarCubic.Ct c U a a).re * (HaarCubic.Ct c U b b).re ∂haarU
-      = -(CChannel.κ d c / (d : ℝ) ^ 2) := by
+      = -(Rqc.PowerSums.κ d c / (d : ℝ) ^ 2) := by
   rw [Rate.E_diag_mul_diag hc0 hd hab]
-  unfold CChannel.κ
+  unfold Rqc.PowerSums.κ
   have hd0 : (d : ℝ) ≠ 0 := by
     have : (0 : ℝ) < (d : ℝ) := by exact_mod_cast (by omega : 0 < d)
     exact ne_of_gt this
@@ -82,7 +83,7 @@ theorem E_offdiag (hc0 : ∑ i, c i = 0) (hd : 2 ≤ d) {a b : Fin d} (hab : a �
   have hd0 : (d : ℝ) ≠ 0 := by
     have : (0 : ℝ) < (d : ℝ) := by exact_mod_cast (by omega : 0 < d)
     exact ne_of_gt this
-  unfold omg CChannel.κ
+  unfold omg Rqc.PowerSums.κ
   field_simp
 
 theorem E_f3 (hc0 : ∑ i, c i = 0) (hd : 3 ≤ d) {a b e : Fin d} (hab : a ≠ b) (hae : a ≠ e)
@@ -92,7 +93,7 @@ theorem E_f3 (hc0 : ∑ i, c i = 0) (hd : 3 ≤ d) {a b e : Fin d} (hab : a ≠ 
   have hm3 : (∫ U, HaarCubic.Ct c U a b * HaarCubic.Ct c U b e * HaarCubic.Ct c U e a ∂haarU)
       = HaarCubic.m3 c a b b e e a := rfl
   rw [hm3, HaarCubic.F_val hc0 hd hab hae hbe]
-  have : (d : ℂ) * ((CChannel.p c 3 : ℝ) : ℂ) / (((d : ℂ) - 2) * (d - 1) * (d + 1) * (d + 2))
+  have : (d : ℂ) * ((Rqc.PowerSums.p c 3 : ℝ) : ℂ) / (((d : ℂ) - 2) * (d - 1) * (d + 1) * (d + 2))
       = (((f3 d c : ℝ) : ℂ)) := by
     unfold f3
     push_cast
@@ -102,7 +103,7 @@ theorem E_f3 (hc0 : ∑ i, c i = 0) (hd : 3 ≤ d) {a b e : Fin d} (hab : a ≠ 
 /-- the "K"-pattern value `E C̃_xx² C̃_yy` (`x ≠ y`), as a complex number: `= -2p₃/(d(d+1)(d+2)(d-1))` -/
 private theorem K_val (hc0 : ∑ i, c i = 0) (hd : 3 ≤ d) {x y : Fin d} (hxy : x ≠ y) :
     HaarCubic.m3 c x x x x y y
-      = -(2 * ((CChannel.p c 3 : ℝ) : ℂ)) / ((d : ℂ) * ((d : ℂ) + 1) * ((d : ℂ) + 2) * ((d : ℂ) - 1)) := by
+      = -(2 * ((Rqc.PowerSums.p c 3 : ℝ) : ℂ)) / ((d : ℂ) * ((d : ℂ) + 1) * ((d : ℂ) + 2) * ((d : ℂ) - 1)) := by
   obtain ⟨h0, h1, h1', h2', h2⟩ := HaarCubic.d_ne hd
   have hv := HaarCubic.rel_v hc0 hxy
   have hH := HaarCubic.H_val hc0 hd x
@@ -155,10 +156,10 @@ theorem E_k111 (hc0 : ∑ i, c i = 0) (hd : 3 ≤ d) {a b e : Fin d} (hab : a �
   have hDden : (d : ℂ) * ((d : ℂ) + 1) * ((d : ℂ) + 2) * ((d : ℂ) - 1) ≠ 0 :=
     mul_ne_zero (mul_ne_zero (mul_ne_zero h0 h1') h2') h1
   have hAval : HaarCubic.m3 c a a b b a a * ((d : ℂ) * ((d : ℂ) + 1) * ((d : ℂ) + 2) * ((d : ℂ) - 1))
-      = -(2 * ((CChannel.p c 3 : ℝ) : ℂ)) := by
+      = -(2 * ((Rqc.PowerSums.p c 3 : ℝ) : ℂ)) := by
     rw [hA_eq, K_val hc0 hd hab, div_mul_cancel₀ _ hDden]
   have hBval : HaarCubic.m3 c a a b b b b * ((d : ℂ) * ((d : ℂ) + 1) * ((d : ℂ) + 2) * ((d : ℂ) - 1))
-      = -(2 * ((CChannel.p c 3 : ℝ) : ℂ)) := by
+      = -(2 * ((Rqc.PowerSums.p c 3 : ℝ) : ℂ)) := by
     rw [hB_eq, K_val hc0 hd hab.symm, div_mul_cancel₀ _ hDden]
   have hs3 : (HaarCubic.m3 c a a b b a a + HaarCubic.m3 c a a b b b b
       + ((d : ℂ) - 2) * HaarCubic.m3 c a a b b e e)
@@ -176,7 +177,7 @@ theorem E_k111 (hc0 : ∑ i, c i = 0) (hd : 3 ≤ d) {a b e : Fin d} (hab : a �
 /-- `E det C̃_{[3]} = k₁₁₁ + 2f₃ − 3l₃ = 2p₃/(d(d−1)(d−2))` (l. 477) -/
 theorem E_det3 {k : ℕ} {c : Fin (k + 3) → ℝ} (hc0 : ∑ i, c i = 0) :
     ∫ U, det3 c U ∂haarU
-      = 2 * CChannel.p c 3 / (((k + 3 : ℕ) : ℝ) * (((k + 3 : ℕ) : ℝ) - 1) * (((k + 3 : ℕ) : ℝ) - 2)) := by
+      = 2 * Rqc.PowerSums.p c 3 / (((k + 3 : ℕ) : ℝ) * (((k + 3 : ℕ) : ℝ) - 1) * (((k + 3 : ℕ) : ℝ) - 2)) := by
   have hd3 : 3 ≤ k + 3 := by omega
   have h01 : (0 : Fin (k + 3)) ≠ (1 : Fin (k + 3)) := by
     intro h; have := congrArg Fin.val h; simp at this
@@ -236,12 +237,12 @@ theorem E_det3 {k : ℕ} {c : Fin (k + 3) → ℝ} (hc0 : ∑ i, c i = 0) :
 
 /-- `|g₃| ≤ qκ/(d(d+2))`, `|h₃| ≤ 2qκ(d−1)/(d²(d+2))`, `|k₃| ≤ 2qκ/(d²(d+2))`,
 `|l₃| ≤ 2qκ/(d(d+2)(d−2))`, `|k₁₁₁| ≤ 4qκ/(d²(d+2)(d−2))` (`d ≥ 3`, `p₂ > 0`; `κ = dp₂/(d²−1)`) -/
-theorem abs_deg3_le (hd : 3 ≤ d) (hp2 : 0 < CChannel.p c 2) :
-    |g3 d c| ≤ qq c * CChannel.κ d c / ((d : ℝ) * ((d : ℝ) + 2))
-      ∧ |h3 d c| ≤ 2 * qq c * CChannel.κ d c * ((d : ℝ) - 1) / ((d : ℝ) ^ 2 * ((d : ℝ) + 2))
-      ∧ |k3 d c| ≤ 2 * qq c * CChannel.κ d c / ((d : ℝ) ^ 2 * ((d : ℝ) + 2))
-      ∧ |l3 d c| ≤ 2 * qq c * CChannel.κ d c / ((d : ℝ) * ((d : ℝ) + 2) * ((d : ℝ) - 2))
-      ∧ |k111 d c| ≤ 4 * qq c * CChannel.κ d c / ((d : ℝ) ^ 2 * ((d : ℝ) + 2) * ((d : ℝ) - 2)) := by
+theorem abs_deg3_le (hd : 3 ≤ d) (hp2 : 0 < Rqc.PowerSums.p c 2) :
+    |g3 d c| ≤ qq c * Rqc.PowerSums.κ d c / ((d : ℝ) * ((d : ℝ) + 2))
+      ∧ |h3 d c| ≤ 2 * qq c * Rqc.PowerSums.κ d c * ((d : ℝ) - 1) / ((d : ℝ) ^ 2 * ((d : ℝ) + 2))
+      ∧ |k3 d c| ≤ 2 * qq c * Rqc.PowerSums.κ d c / ((d : ℝ) ^ 2 * ((d : ℝ) + 2))
+      ∧ |l3 d c| ≤ 2 * qq c * Rqc.PowerSums.κ d c / ((d : ℝ) * ((d : ℝ) + 2) * ((d : ℝ) - 2))
+      ∧ |k111 d c| ≤ 4 * qq c * Rqc.PowerSums.κ d c / ((d : ℝ) ^ 2 * ((d : ℝ) + 2) * ((d : ℝ) - 2)) := by
   have hD3 : (3 : ℝ) ≤ (d : ℝ) := by exact_mod_cast hd
   have hDpos : (0 : ℝ) < (d : ℝ) := by linarith
   have hD1pos : (0 : ℝ) < (d : ℝ) - 1 := by linarith
@@ -249,28 +250,28 @@ theorem abs_deg3_le (hd : 3 ≤ d) (hp2 : 0 < CChannel.p c 2) :
   have hD2pos : (0 : ℝ) < (d : ℝ) + 2 := by linarith
   have hD2'pos : (0 : ℝ) < (d : ℝ) - 2 := by linarith
   have hDsqpos : (0 : ℝ) < (d : ℝ) ^ 2 - 1 := by nlinarith
-  have hκ : CChannel.κ d c = (d : ℝ) * CChannel.p c 2 / ((d : ℝ) ^ 2 - 1) := rfl
-  have hp2ne : (CChannel.p c 2) ≠ 0 := ne_of_gt hp2
+  have hκ : Rqc.PowerSums.κ d c = (d : ℝ) * Rqc.PowerSums.p c 2 / ((d : ℝ) ^ 2 - 1) := rfl
+  have hp2ne : (Rqc.PowerSums.p c 2) ≠ 0 := ne_of_gt hp2
   have hDne : (d : ℝ) ≠ 0 := ne_of_gt hDpos
   have hD1ne : (d : ℝ) - 1 ≠ 0 := ne_of_gt hD1pos
   have hD1'ne : (d : ℝ) + 1 ≠ 0 := ne_of_gt hD1'pos
   have hD2ne : (d : ℝ) + 2 ≠ 0 := ne_of_gt hD2pos
   have hD2'ne : (d : ℝ) - 2 ≠ 0 := ne_of_gt hD2'pos
   have hDsqne : (d : ℝ) ^ 2 - 1 ≠ 0 := ne_of_gt hDsqpos
-  have heqG : qq c * CChannel.κ d c / ((d : ℝ) * ((d : ℝ) + 2))
-      = |CChannel.p c 3| / (((d : ℝ) ^ 2 - 1) * ((d : ℝ) + 2)) := by
+  have heqG : qq c * Rqc.PowerSums.κ d c / ((d : ℝ) * ((d : ℝ) + 2))
+      = |Rqc.PowerSums.p c 3| / (((d : ℝ) ^ 2 - 1) * ((d : ℝ) + 2)) := by
     unfold qq; rw [hκ]; field_simp
-  have heqH : 2 * qq c * CChannel.κ d c * ((d : ℝ) - 1) / ((d : ℝ) ^ 2 * ((d : ℝ) + 2))
-      = 2 * |CChannel.p c 3| / ((d : ℝ) * ((d : ℝ) + 1) * ((d : ℝ) + 2)) := by
+  have heqH : 2 * qq c * Rqc.PowerSums.κ d c * ((d : ℝ) - 1) / ((d : ℝ) ^ 2 * ((d : ℝ) + 2))
+      = 2 * |Rqc.PowerSums.p c 3| / ((d : ℝ) * ((d : ℝ) + 1) * ((d : ℝ) + 2)) := by
     unfold qq; rw [hκ]; field_simp; ring
-  have heqK : 2 * qq c * CChannel.κ d c / ((d : ℝ) ^ 2 * ((d : ℝ) + 2))
-      = 2 * |CChannel.p c 3| / ((d : ℝ) * ((d : ℝ) + 1) * ((d : ℝ) + 2) * ((d : ℝ) - 1)) := by
+  have heqK : 2 * qq c * Rqc.PowerSums.κ d c / ((d : ℝ) ^ 2 * ((d : ℝ) + 2))
+      = 2 * |Rqc.PowerSums.p c 3| / ((d : ℝ) * ((d : ℝ) + 1) * ((d : ℝ) + 2) * ((d : ℝ) - 1)) := by
     unfold qq; rw [hκ]; field_simp; ring
-  have heqL : 2 * qq c * CChannel.κ d c / ((d : ℝ) * ((d : ℝ) + 2) * ((d : ℝ) - 2))
-      = 2 * |CChannel.p c 3| / (((d : ℝ) ^ 2 - 1) * ((d : ℝ) + 2) * ((d : ℝ) - 2)) := by
+  have heqL : 2 * qq c * Rqc.PowerSums.κ d c / ((d : ℝ) * ((d : ℝ) + 2) * ((d : ℝ) - 2))
+      = 2 * |Rqc.PowerSums.p c 3| / (((d : ℝ) ^ 2 - 1) * ((d : ℝ) + 2) * ((d : ℝ) - 2)) := by
     unfold qq; rw [hκ]; field_simp
-  have heqK111 : 4 * qq c * CChannel.κ d c / ((d : ℝ) ^ 2 * ((d : ℝ) + 2) * ((d : ℝ) - 2))
-      = 4 * |CChannel.p c 3|
+  have heqK111 : 4 * qq c * Rqc.PowerSums.κ d c / ((d : ℝ) ^ 2 * ((d : ℝ) + 2) * ((d : ℝ) - 2))
+      = 4 * |Rqc.PowerSums.p c 3|
         / ((d : ℝ) * ((d : ℝ) + 1) * ((d : ℝ) + 2) * ((d : ℝ) - 1) * ((d : ℝ) - 2)) := by
     unfold qq; rw [hκ]; field_simp; ring
   refine ⟨?_, ?_, ?_, ?_, ?_⟩

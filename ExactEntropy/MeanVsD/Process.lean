@@ -2,12 +2,16 @@ import ExactEntropy.OneStep.Rel
 import ExactEntropy.Brownian.Model
 import ExactEntropy.MeanChannel
 import ExactEntropy.CleanFromExplicit
+import ExactEntropy.Walk.Process
+import RqcLean.Spectral.Alternant
+import RqcLean.Spectral.PowerSums
+import RqcLean.Spectral.Psi
 
 /-!
 # §5 Mean channel = distance to the Brownian model; Proposition 4 on the process
 
 `prop:mean-vs-D` and `cor:meansimple` for the monitored process `Walk.X B t` itself (no `Model`, no
-`PivotFacts`; only Harish-Chandra's formula `Spectral.HarishChandra d`, which enters through
+`PivotFacts`; only Harish-Chandra's formula `Rqc.Spectral.HarishChandra d`, which enters through
 `Walk.E_Dhat`, i.e. `cor:ED`).
 
 Structure (blueprint §5): with `τ = κ t`,
@@ -24,7 +28,7 @@ using `E_{ν_{τ,d}} D̂ = EDEM(τ,d)` (`Brownian.ED_brownian`, `thm:ED-brownian
 -/
 
 open Matrix MeasureTheory Finset
-open Spherical (staircase shift)
+open Rqc.Spherical (staircase shift)
 
 noncomputable section
 
@@ -43,22 +47,22 @@ variable {k : ℕ} (B : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ)
 /-- **The mean channel is the distance to the Brownian model** (display of blueprint §5):
 `E D̂_t − E_{ν_{τ,d}} D̂ = t[g₁ − κ(d−1)/(2d²)] − (1/d) Σ_{j=1}^{d−1} ((d−j)/j)[ζ_{j+1}^t − e^{−τj/d}]`,
 `τ = κ t`, `d = k + 1`. -/
-theorem gap (H : Spectral.HarishChandra (k + 1)) (hB : IsUnit B.det)
+theorem gap (H : Rqc.Spectral.HarishChandra (k + 1)) (hB : IsUnit B.det)
     (htr : (Setting.stepMat B).trace.re = (k + 1 : ℕ)) (t : ℕ) {g₁ : ℝ}
-    (hg : HasDerivAt (fun n => Spectral.psi (shift (staircase (k + 1)) n 0) (Setting.stepMat B))
+    (hg : HasDerivAt (fun n => Rqc.Spectral.psi (shift (staircase (k + 1)) n 0) (Setting.stepMat B))
       g₁ 1) :
     ∫ U, Walk.Dhat B t U ∂(Walk.P t)
-        - Brownian.EDhatB (k + 1) (CChannel.κ (k + 1) (Setting.stepC B) * t)
-      = t * (g₁ - CChannel.κ (k + 1) (Setting.stepC B) * (((k + 1 : ℕ) : ℝ) - 1)
+        - Brownian.EDhatB (k + 1) (Rqc.PowerSums.κ (k + 1) (Setting.stepC B) * t)
+      = t * (g₁ - Rqc.PowerSums.κ (k + 1) (Setting.stepC B) * (((k + 1 : ℕ) : ℝ) - 1)
             / (2 * ((k + 1 : ℕ) : ℝ) ^ 2))
         - 1 / ((k + 1 : ℕ) : ℝ) * ∑ j ∈ Icc 1 (k + 1 - 1), (((k + 1 : ℕ) : ℝ) - j) / j
             * (OneStep.zeta B (j + 1) ^ t
-              - Real.exp (-(CChannel.κ (k + 1) (Setting.stepC B) * t * j / ((k + 1 : ℕ) : ℝ)))) := by
+              - Real.exp (-(Rqc.PowerSums.κ (k + 1) (Setting.stepC B) * t * j / ((k + 1 : ℕ) : ℝ)))) := by
   have hE := Walk.E_Dhat B H hB htr t hg
   rw [Brownian.ED_brownian (by omega), hE]
   unfold EulerMaclaurin.EDEM
   simp only [OneStep.psi_shift_one_eq_zeta, Fin.val_succ]
-  set κ0 := CChannel.κ (k + 1) (Setting.stepC B)
+  set κ0 := Rqc.PowerSums.κ (k + 1) (Setting.stepC B)
   have hre := Process_reindex k
     (fun j : ℕ => (((k : ℝ) + 1) - j) / j * OneStep.zeta B (j + 1) ^ t)
   have hl : ∑ i : Fin k, ((k : ℝ) - i) / ((i : ℝ) + 1) * OneStep.zeta B ((i : ℕ) + 1 + 1) ^ t
@@ -85,25 +89,25 @@ theorem gap (H : Spectral.HarishChandra (k + 1)) (hB : IsUnit B.det)
 
 /-- **Comparison with the Brownian model** (first bracket of `prop:mean-vs-D`):
 `|E D̂_t − E_{ν_{τ,d}} D̂| ≤ η̄/(1−η̄) + τ(d−1)ρ₁/(2d²)`. -/
-theorem comparison (H : Spectral.HarishChandra (k + 1)) (hB : IsUnit B.det)
+theorem comparison (H : Rqc.Spectral.HarishChandra (k + 1)) (hB : IsUnit B.det)
     (htr : (Setting.stepMat B).trace.re = (k + 1 : ℕ)) (hd : 3 ≤ k + 1)
-    (hε : CChannel.ε (Setting.stepC B) ≤ 1 / 33) (hp2 : 0 < CChannel.p (Setting.stepC B) 2)
+    (hε : Rqc.PowerSums.ε (Setting.stepC B) ≤ 1 / 33) (hp2 : 0 < Rqc.PowerSums.p (Setting.stepC B) 2)
     (t : ℕ) (ht : 1 ≤ t) (ηb : ℝ)
     (hηb : ∀ m, 2 ≤ m → m ≤ k + 1 →
       CChannel.ρmP (k + 1) m (Setting.stepC B)
-        + CChannel.κ (k + 1) (Setting.stepC B) * (1 + CChannel.ρmP (k + 1) m (Setting.stepC B)) ^ 2
+        + Rqc.PowerSums.κ (k + 1) (Setting.stepC B) * (1 + CChannel.ρmP (k + 1) m (Setting.stepC B)) ^ 2
         ≤ ηb)
     (hηb1 : ηb < 1) :
     |∫ U, Walk.Dhat B t U ∂(Walk.P t)
-        - Brownian.EDhatB (k + 1) (CChannel.κ (k + 1) (Setting.stepC B) * t)|
+        - Brownian.EDhatB (k + 1) (Rqc.PowerSums.κ (k + 1) (Setting.stepC B) * t)|
       ≤ ηb / (1 - ηb)
-        + CChannel.κ (k + 1) (Setting.stepC B) * t * (((k + 1 : ℕ) : ℝ) - 1)
+        + Rqc.PowerSums.κ (k + 1) (Setting.stepC B) * t * (((k + 1 : ℕ) : ℝ) - 1)
             * CChannel.ρ₁P (k + 1) (Setting.stepC B) / (2 * ((k + 1 : ℕ) : ℝ) ^ 2) := by
   set c := Setting.stepC B with hc
-  set κ0 := CChannel.κ (k + 1) c with hκ0
+  set κ0 := Rqc.PowerSums.κ (k + 1) c with hκ0
   set τ := κ0 * t with hτ
   set d : ℝ := ((k + 1 : ℕ) : ℝ) with hd_def
-  have hκpos : 0 < κ0 := CChannel.pivR_κ_pos (by omega) c hp2
+  have hκpos : 0 < κ0 := Rqc.PowerSums.κ_pos (by omega) c hp2
   have ht1 : (1 : ℝ) ≤ t := by exact_mod_cast ht
   have hτpos : 0 < τ := by positivity
   have hdpos : 0 < d := by positivity
@@ -156,29 +160,29 @@ end process
 
 /-- the mean-channel hypothesis with `η̄ = q + cPivot(ε, κ, ρ̄)`, `ρ̄ = ε + ε²/(1−ε)`:
 `ρ_m + κ(1+ρ_m)² ≤ η̄` for `2 ≤ m ≤ d` (`cor:meansimple`) -/
-theorem ηb_le {d : ℕ} (hd : 3 ≤ d) (c : Fin d → ℝ) (hε : CChannel.ε c ≤ 1 / 33)
-    (hp2 : 0 < CChannel.p c 2) (m : ℕ) (hm : 2 ≤ m) (hmd : m ≤ d) :
-    CChannel.ρmP d m c + CChannel.κ d c * (1 + CChannel.ρmP d m c) ^ 2
-      ≤ |CChannel.p c 3| / CChannel.p c 2
-        + CleanFromExplicit.cPivot (CChannel.ε c) (CChannel.κ d c)
-            (CChannel.ε c + CChannel.ε c ^ 2 / (1 - CChannel.ε c)) := by
+theorem ηb_le {d : ℕ} (hd : 3 ≤ d) (c : Fin d → ℝ) (hε : Rqc.PowerSums.ε c ≤ 1 / 33)
+    (hp2 : 0 < Rqc.PowerSums.p c 2) (m : ℕ) (hm : 2 ≤ m) (hmd : m ≤ d) :
+    CChannel.ρmP d m c + Rqc.PowerSums.κ d c * (1 + CChannel.ρmP d m c) ^ 2
+      ≤ |Rqc.PowerSums.p c 3| / Rqc.PowerSums.p c 2
+        + CleanFromExplicit.cPivot (Rqc.PowerSums.ε c) (Rqc.PowerSums.κ d c)
+            (Rqc.PowerSums.ε c + Rqc.PowerSums.ε c ^ 2 / (1 - Rqc.PowerSums.ε c)) := by
   obtain ⟨hσ0, hσ1⟩ := CChannel.pivR_sigma_mem hd m hm hmd
-  have hε0 := CChannel.pivR_eps_nonneg c
-  have hq0 : 0 ≤ |CChannel.p c 3| / CChannel.p c 2 := div_nonneg (abs_nonneg _) hp2.le
-  have hκ0 := (CChannel.pivR_κ_pos (by omega) c hp2).le
+  have hε0 := Rqc.PowerSums.eps_nonneg c
+  have hq0 : 0 ≤ |Rqc.PowerSums.p c 3| / Rqc.PowerSums.p c 2 := div_nonneg (abs_nonneg _) hp2.le
+  have hκ0 := (Rqc.PowerSums.κ_pos (by omega) c hp2).le
   have hρ0 : 0 ≤ CChannel.ρmP d m c := by
     unfold CChannel.ρmP
     have := mul_nonneg hq0 hσ0
-    have : 0 ≤ CChannel.ε c ^ 2 / (1 - CChannel.ε c) := div_nonneg (sq_nonneg _) (by linarith)
+    have : 0 ≤ Rqc.PowerSums.ε c ^ 2 / (1 - Rqc.PowerSums.ε c) := div_nonneg (sq_nonneg _) (by linarith)
     linarith
   have hρ1 : CChannel.ρmP d m c
-      ≤ |CChannel.p c 3| / CChannel.p c 2 + CChannel.ε c ^ 2 / (1 - CChannel.ε c) := by
+      ≤ |Rqc.PowerSums.p c 3| / Rqc.PowerSums.p c 2 + Rqc.PowerSums.ε c ^ 2 / (1 - Rqc.PowerSums.ε c) := by
     unfold CChannel.ρmP
     have := mul_le_of_le_one_right hq0 hσ1
     linarith
   have hρ2 := CChannel.ρmP_le hd m hm hmd c
   have hsq : (1 + CChannel.ρmP d m c) ^ 2
-      ≤ (1 + (CChannel.ε c + CChannel.ε c ^ 2 / (1 - CChannel.ε c))) ^ 2 :=
+      ≤ (1 + (Rqc.PowerSums.ε c + Rqc.PowerSums.ε c ^ 2 / (1 - Rqc.PowerSums.ε c))) ^ 2 :=
     pow_le_pow_left₀ (by linarith) (by linarith) 2
   have := mul_le_mul_of_nonneg_left hsq hκ0
   unfold CleanFromExplicit.cPivot
@@ -190,24 +194,24 @@ variable {d : ℕ} (B : Matrix (Fin d) (Fin d) ℂ)
 `|E D̂_t − D(τ)| ≤ |δD(τ)|/d² + K(τ)/d⁴ + η̄/(1−η̄) + τ(d−1)ρ₁/(2d²)`, `τ = κ t`.
 Proof: `E D̂_t − D = (E D̂_t − E_ν D̂) + (EDEM − D)` (`comparison`, `Brownian.ED_brownian`,
 `EulerMaclaurin.EDbound`). -/
-theorem mean_vs_D_gen (H : Spectral.HarishChandra d) (hB : IsUnit B.det)
+theorem mean_vs_D_gen (H : Rqc.Spectral.HarishChandra d) (hB : IsUnit B.det)
     (htr : (Setting.stepMat B).trace.re = d) (hd : 3 ≤ d)
-    (hε : CChannel.ε (Setting.stepC B) ≤ 1 / 33) (hp2 : 0 < CChannel.p (Setting.stepC B) 2)
+    (hε : Rqc.PowerSums.ε (Setting.stepC B) ≤ 1 / 33) (hp2 : 0 < Rqc.PowerSums.p (Setting.stepC B) 2)
     (t : ℕ) (ht : 1 ≤ t) (ηb : ℝ)
     (hηb : ∀ m, 2 ≤ m → m ≤ d →
       CChannel.ρmP d m (Setting.stepC B)
-        + CChannel.κ d (Setting.stepC B) * (1 + CChannel.ρmP d m (Setting.stepC B)) ^ 2 ≤ ηb)
+        + Rqc.PowerSums.κ d (Setting.stepC B) * (1 + CChannel.ρmP d m (Setting.stepC B)) ^ 2 ≤ ηb)
     (hηb1 : ηb < 1) :
-    |∫ U, Walk.Dhat B t U ∂(Walk.P t) - EulerMaclaurin.D (CChannel.κ d (Setting.stepC B) * t)|
-      ≤ |EulerMaclaurin.δD (CChannel.κ d (Setting.stepC B) * t)| / (d : ℝ) ^ 2
-        + EulerMaclaurin.K (CChannel.κ d (Setting.stepC B) * t) / (d : ℝ) ^ 4
+    |∫ U, Walk.Dhat B t U ∂(Walk.P t) - EulerMaclaurin.D (Rqc.PowerSums.κ d (Setting.stepC B) * t)|
+      ≤ |EulerMaclaurin.δD (Rqc.PowerSums.κ d (Setting.stepC B) * t)| / (d : ℝ) ^ 2
+        + EulerMaclaurin.K (Rqc.PowerSums.κ d (Setting.stepC B) * t) / (d : ℝ) ^ 4
         + ηb / (1 - ηb)
-        + CChannel.κ d (Setting.stepC B) * t * ((d : ℝ) - 1) * CChannel.ρ₁P d (Setting.stepC B)
+        + Rqc.PowerSums.κ d (Setting.stepC B) * t * ((d : ℝ) - 1) * CChannel.ρ₁P d (Setting.stepC B)
             / (2 * (d : ℝ) ^ 2) := by
   obtain ⟨k, rfl⟩ : ∃ k, d = k + 1 := ⟨d - 1, by omega⟩
-  set τ := CChannel.κ (k + 1) (Setting.stepC B) * t with hτ
-  have hκpos : 0 < CChannel.κ (k + 1) (Setting.stepC B) :=
-    CChannel.pivR_κ_pos (by omega) _ hp2
+  set τ := Rqc.PowerSums.κ (k + 1) (Setting.stepC B) * t with hτ
+  have hκpos : 0 < Rqc.PowerSums.κ (k + 1) (Setting.stepC B) :=
+    Rqc.PowerSums.κ_pos (by omega) _ hp2
   have ht1 : (1 : ℝ) ≤ t := by exact_mod_cast ht
   have hτpos : 0 < τ := by positivity
   -- first bracket: comparison with the Brownian model, `E_ν D̂ = EDEM`
@@ -236,32 +240,32 @@ theorem mean_vs_D_gen (H : Spectral.HarishChandra d) (hB : IsUnit B.det)
 
 /-- **Proposition 4 on the process, explicit form** (`prop:mean-vs-D` + `cor:meansimple`):
 `η̄ := q + cPivot(ε, κ, ε + ε²/(1−ε))`, `q = |p₃|/p₂`, `τ = κ t`, `d ≥ 16`. -/
-theorem mean_vs_D (H : Spectral.HarishChandra d) (hB : IsUnit B.det)
+theorem mean_vs_D (H : Rqc.Spectral.HarishChandra d) (hB : IsUnit B.det)
     (htr : (Setting.stepMat B).trace.re = d)
-    (hd : 16 ≤ d) (hε : CChannel.ε (Setting.stepC B) ≤ 1 / 33)
-    (hp2 : 0 < CChannel.p (Setting.stepC B) 2) (t : ℕ) (ht : 1 ≤ t) :
-    let τ := CChannel.κ d (Setting.stepC B) * t
-    let ηb := |CChannel.p (Setting.stepC B) 3| / CChannel.p (Setting.stepC B) 2
-      + CleanFromExplicit.cPivot (CChannel.ε (Setting.stepC B)) (CChannel.κ d (Setting.stepC B))
-          (CChannel.ε (Setting.stepC B)
-            + CChannel.ε (Setting.stepC B) ^ 2 / (1 - CChannel.ε (Setting.stepC B)))
+    (hd : 16 ≤ d) (hε : Rqc.PowerSums.ε (Setting.stepC B) ≤ 1 / 33)
+    (hp2 : 0 < Rqc.PowerSums.p (Setting.stepC B) 2) (t : ℕ) (ht : 1 ≤ t) :
+    let τ := Rqc.PowerSums.κ d (Setting.stepC B) * t
+    let ηb := |Rqc.PowerSums.p (Setting.stepC B) 3| / Rqc.PowerSums.p (Setting.stepC B) 2
+      + CleanFromExplicit.cPivot (Rqc.PowerSums.ε (Setting.stepC B)) (Rqc.PowerSums.κ d (Setting.stepC B))
+          (Rqc.PowerSums.ε (Setting.stepC B)
+            + Rqc.PowerSums.ε (Setting.stepC B) ^ 2 / (1 - Rqc.PowerSums.ε (Setting.stepC B)))
     |∫ U, Walk.Dhat B t U ∂(Walk.P t) - EulerMaclaurin.D τ|
       ≤ |EulerMaclaurin.δD τ| / (d : ℝ) ^ 2 + EulerMaclaurin.K τ / (d : ℝ) ^ 4 + ηb / (1 - ηb)
         + τ * ((d : ℝ) - 1) * CChannel.ρ₁P d (Setting.stepC B) / (2 * (d : ℝ) ^ 2) := by
   intro τ ηb
   set c := Setting.stepC B with hc
-  have hε0 := CChannel.pivR_eps_nonneg c
-  have hq : |CChannel.p c 3| / CChannel.p c 2 ≤ CChannel.ε c :=
-    (div_le_iff₀ hp2).mpr (CChannel.pivR_abs_p3_le c)
-  have hκ0 := (CChannel.pivR_κ_pos (by omega) c hp2).le
-  have hρ0 : 0 ≤ CChannel.ε c + CChannel.ε c ^ 2 / (1 - CChannel.ε c) :=
+  have hε0 := Rqc.PowerSums.eps_nonneg c
+  have hq : |Rqc.PowerSums.p c 3| / Rqc.PowerSums.p c 2 ≤ Rqc.PowerSums.ε c :=
+    (div_le_iff₀ hp2).mpr (Rqc.PowerSums.abs_p3_le c)
+  have hκ0 := (Rqc.PowerSums.κ_pos (by omega) c hp2).le
+  have hρ0 : 0 ≤ Rqc.PowerSums.ε c + Rqc.PowerSums.ε c ^ 2 / (1 - Rqc.PowerSums.ε c) :=
     add_nonneg hε0 (div_nonneg (sq_nonneg _) (by linarith))
-  have hcc := CleanFromExplicit.cPivot_le _ _ _ hε0 hε hκ0 (CChannel.pivR_κ_le_eps hd c) hρ0 le_rfl
-  have he2 : CChannel.ε c ^ 2 ≤ (1 / 33) ^ 2 := pow_le_pow_left₀ hε0 hε 2
+  have hcc := CleanFromExplicit.cPivot_le _ _ _ hε0 hε hκ0 (Rqc.PowerSums.κ_le_eps hd c) hρ0 le_rfl
+  have he2 : Rqc.PowerSums.ε c ^ 2 ≤ (1 / 33) ^ 2 := pow_le_pow_left₀ hε0 hε 2
   have hηb1 : ηb < 1 := by
-    change |CChannel.p c 3| / CChannel.p c 2
-      + CleanFromExplicit.cPivot (CChannel.ε c) (CChannel.κ d c)
-          (CChannel.ε c + CChannel.ε c ^ 2 / (1 - CChannel.ε c)) < 1
+    change |Rqc.PowerSums.p c 3| / Rqc.PowerSums.p c 2
+      + CleanFromExplicit.cPivot (Rqc.PowerSums.ε c) (Rqc.PowerSums.κ d c)
+          (Rqc.PowerSums.ε c + Rqc.PowerSums.ε c ^ 2 / (1 - Rqc.PowerSums.ε c)) < 1
     nlinarith
   exact mean_vs_D_gen B H hB htr (by omega) hε hp2 t ht ηb
     (fun m hm hmd => ηb_le (by omega) c hε hp2 m hm hmd) hηb1

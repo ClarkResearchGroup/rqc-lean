@@ -2,6 +2,8 @@ import ExactEntropy.Rate2.ExactT2
 import ExactEntropy.Rate.Decomp
 import ExactEntropy.Rate.Zeta4Moment
 import Mathlib.Analysis.Complex.ExponentialBounds
+import RqcLean.Spectral.HarishChandra.Assembly
+import RqcLean.Spectral.PowerSums
 
 /-!
 # Rate note 2, §2: the exact decomposition and the moment errors (l. 145–193)
@@ -174,8 +176,8 @@ theorem G_good (hd : 0 < d) (hB : IsUnit B.det) (t : ℕ) (U : Fin t → Rqc.UG 
 
 /-- `E(Z − 1)² ≤ 𝒱 = FluctSimple.Vb d τ` (`Walk.EZ`, `Walk.EZsq`, `Fluct.varZ_le`) -/
 theorem intZsq_le (hd : 2 ≤ d) (hB : IsUnit B.det) (htr : (Setting.stepMat B).trace.re = d)
-    (hε : CChannel.ε (Setting.stepC B) ≤ 1) (t : ℕ) :
-    ∫ U, (Walk.Z B t U - 1) ^ 2 ∂Walk.P t ≤ FluctSimple.Vb d (CChannel.κ d (Setting.stepC B) * t) := by
+    (hε : Rqc.PowerSums.ε (Setting.stepC B) ≤ 1) (t : ℕ) :
+    ∫ U, (Walk.Z B t U - 1) ^ 2 ∂Walk.P t ≤ FluctSimple.Vb d (Rqc.PowerSums.κ d (Setting.stepC B) * t) := by
   obtain ⟨k, rfl⟩ : ∃ k, d = k + 2 := ⟨d - 2, by omega⟩
   have hd0 : 0 < k + 2 := by omega
   have hZi := Walk.integrable_Z B hB t
@@ -190,8 +192,8 @@ theorem intZsq_le (hd : 2 ≤ d) (hB : IsUnit B.det) (htr : (Setting.stepMat B).
       integral_sub hZ2i (hZi.const_mul 2), integral_const_mul, hmean, integral_const]
     simp only [probReal_univ, one_smul]
     ring
-  have hVle := Fluct.varZ_le B (HC.harishChandra (k + 2)) hd hB htr hε t
-  rw [hexp, Walk.EZsq B (HC.harishChandra (k + 2)) hB t]
+  have hVle := Fluct.varZ_le B (Rqc.HC.harishChandra (k + 2)) hd hB htr hε t
+  rw [hexp, Walk.EZsq B (Rqc.HC.harishChandra (k + 2)) hB t]
   refine le_trans (le_of_eq ?_) hVle
   push_cast
   ring
@@ -646,16 +648,16 @@ theorem mom_scalar (d τ ε Λ0 : ℝ) (hd : 16 ≤ d) (hτ : 0 ≤ τ) (hτd : 
 /-- **Proposition 2.3** on the process (glue): `|E log Z + Var Z/2| + |E[Gζ³]| ≤ R_m(τ)/d³` -/
 theorem mom_bound {d : ℕ} (B : Matrix (Fin d) (Fin d) ℂ) (hB : IsUnit B.det)
     (htr : (Setting.stepMat B).trace.re = d) (hd : 16 ≤ d)
-    (hε : CChannel.ε (Setting.stepC B) ≤ 1 / 33) (hp2 : 0 < CChannel.p (Setting.stepC B) 2)
-    (t : ℕ) (_ht : 1 ≤ t) (hτd : CChannel.κ d (Setting.stepC B) * t ≤ (d : ℝ) / 8) :
+    (hε : Rqc.PowerSums.ε (Setting.stepC B) ≤ 1 / 33) (hp2 : 0 < Rqc.PowerSums.p (Setting.stepC B) 2)
+    (t : ℕ) (_ht : 1 ≤ t) (hτd : Rqc.PowerSums.κ d (Setting.stepC B) * t ≤ (d : ℝ) / 8) :
     |∫ U, Real.log (Walk.Z B t U) ∂Walk.P t + (∫ U, (Walk.Z B t U - 1) ^ 2 ∂Walk.P t) / 2|
         + |∫ U, Walk.Dhat B t U / Walk.Z B t U * (Walk.Z B t U - 1) ^ 3 ∂Walk.P t|
-      ≤ Rm (CChannel.κ d (Setting.stepC B) * t) / (d : ℝ) ^ 3 := by
+      ≤ Rm (Rqc.PowerSums.κ d (Setting.stepC B) * t) / (d : ℝ) ^ 3 := by
   have hd0 : 0 < d := by omega
-  set τ := CChannel.κ d (Setting.stepC B) * t with hτdef
-  set ε := CChannel.ε (Setting.stepC B)
+  set τ := Rqc.PowerSums.κ d (Setting.stepC B) * t with hτdef
+  set ε := Rqc.PowerSums.ε (Setting.stepC B)
   set Λ0 := -((t : ℝ) / d * Real.log (Setting.stepMat B).det.re) with hΛ0def
-  have hκ := CChannel.pivR_κ_pos (by omega) _ hp2
+  have hκ := Rqc.PowerSums.κ_pos (by omega) _ hp2
   have hτ0 : 0 ≤ τ := mul_nonneg hκ.le (Nat.cast_nonneg t)
   have hε0 : 0 ≤ ε := norm_nonneg _
   have hZpos : ∀ U, 0 < Walk.Z B t U := fun U =>
@@ -683,7 +685,7 @@ theorem mom_bound {d : ℕ} (B : Matrix (Fin d) (Fin d) ℂ) (hB : IsUnit B.det)
     (fun U hU => Rate.abs_G_le_of_small B hd0 hB t U hU)
     _ _ _ (intZsq_le B (by omega) hB htr (hε.trans (by norm_num)) t)
     (Rate.zeta4 B hd hB htr hε t)
-    (Fluct.Em2sq_le_process B (HC.harishChandra d) (CChannel.zeta4Facts d) (by omega) hB htr hε t)
+    (Fluct.Em2sq_le_process B (Rqc.HC.harishChandra d) (CChannel.zeta4Facts d) (by omega) hB htr hε t)
   have hdR : (16 : ℝ) ≤ d := by exact_mod_cast hd
   have hsc := mom_scalar d τ ε Λ0 hdR hτ0 hτd hε0 hε hΛ0nn hΛ0le
   exact habs.trans hsc

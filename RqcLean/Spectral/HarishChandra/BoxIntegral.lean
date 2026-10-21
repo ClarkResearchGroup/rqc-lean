@@ -17,7 +17,7 @@ algebra, no probability.
 * `integral_box_det_rpow`: the power-function specialisation used downstream.
 -/
 
-namespace HC
+namespace Rqc.HC
 
 open MeasureTheory Matrix
 
@@ -288,8 +288,4 @@ theorem integral_box_det_rpow {k : ℕ} (z : Fin (k + 1) → ℝ) (hz : StrictAn
     · simp
   rw [htel, hmatch]
 
-end HC
-
-#print axioms HC.integral_box_det
-#print axioms HC.det_telescope
-#print axioms HC.integral_box_det_rpow
+end Rqc.HC

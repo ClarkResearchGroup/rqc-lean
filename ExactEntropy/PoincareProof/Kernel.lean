@@ -4,6 +4,8 @@ import ExactEntropy.Walk.GramSchmidt
 import Mathlib.MeasureTheory.Integral.Prod
 import Mathlib.MeasureTheory.Integral.Bochner.Set
 import RqcLean.Matrix.Frobenius
+import Mathlib.Analysis.Calculus.Deriv.Inv -- W4a: keeps the import closure of the old chain
+import Mathlib.LinearAlgebra.Vandermonde -- W4a: keeps the import closure of the old chain
 
 /-!
 # The approximate identity on `U(d)` and uniform convergence of mollifications (P5a)

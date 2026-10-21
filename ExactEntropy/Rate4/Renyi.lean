@@ -2,6 +2,8 @@ import Mathlib.Analysis.Convex.Integral
 import Mathlib.Analysis.Convex.Deriv
 import ExactEntropy.Rate2.Cubic
 import ExactEntropy.Final.EntropyBounds
+import RqcLean.Spectral.HarishChandra.Assembly
+import RqcLean.Spectral.PowerSums
 
 /-!
 # Rate note 4, §3: entropy sandwich, `E m̂₂` and the concave majorant (Lemma 3.4, l. 253–268; Prop. 3.5 (iii),
@@ -76,10 +78,10 @@ theorem G_sandwich (hd : 0 < d) (hB : IsUnit B.det) (t : ℕ) (U : Fin t → Rqc
 
 /-- `E m̂₂ ≤ √ℳ` (l. 290) -/
 theorem Em2_le_sqrt (hd : 9 ≤ d) (hB : IsUnit B.det) (htr : (stepMat B).trace.re = d)
-    (hε : CChannel.ε (stepC B) ≤ 1 / 33) (t : ℕ) :
+    (hε : Rqc.PowerSums.ε (stepC B) ≤ 1 / 33) (t : ℕ) :
     ∫ U, Walk.m2 B t U ∂Walk.P t
-      ≤ √(FluctSimple.Mb d (CChannel.κ d (stepC B) * t) (CChannel.ε (stepC B))) := by
-  have hM := Fluct.Em2sq_le_process B (HC.harishChandra d) (CChannel.zeta4Facts d) hd hB htr hε t
+      ≤ √(FluctSimple.Mb d (Rqc.PowerSums.κ d (stepC B) * t) (Rqc.PowerSums.ε (stepC B))) := by
+  have hM := Fluct.Em2sq_le_process B (Rqc.HC.harishChandra d) (CChannel.zeta4Facts d) hd hB htr hε t
   have hmc := Walk.continuous_m2 B hB t
   have hi2 : Integrable (fun U => Walk.m2 B t U ^ 2) (Walk.P t) :=
     Walk.integrable_of_continuous_path (hmc.pow 2)
@@ -92,13 +94,13 @@ theorem Em2_le_sqrt (hd : 9 ≤ d) (hB : IsUnit B.det) (htr : (stepMat B).trace.
   rw [hvareq, hmeaneq] at hvar
   have hsq : (∫ U, Walk.m2 B t U ∂Walk.P t) ^ 2 ≤ ∫ U, Walk.m2 B t U ^ 2 ∂Walk.P t := by linarith
   have hsq' : (∫ U, Walk.m2 B t U ∂Walk.P t) ^ 2
-      ≤ FluctSimple.Mb d (CChannel.κ d (stepC B) * t) (CChannel.ε (stepC B)) := hsq.trans hM
+      ≤ FluctSimple.Mb d (Rqc.PowerSums.κ d (stepC B) * t) (Rqc.PowerSums.ε (stepC B)) := hsq.trans hM
   have hnn : 0 ≤ ∫ U, Walk.m2 B t U ∂Walk.P t := by
     apply integral_nonneg
     intro U
     rw [Fluct.m2_eq]
     exact div_nonneg (Finset.sum_nonneg fun i _ => sq_nonneg _) (Nat.cast_nonneg d)
-  have hMnn : 0 ≤ FluctSimple.Mb d (CChannel.κ d (stepC B) * t) (CChannel.ε (stepC B)) :=
+  have hMnn : 0 ≤ FluctSimple.Mb d (Rqc.PowerSums.κ d (stepC B) * t) (Rqc.PowerSums.ε (stepC B)) :=
     le_trans (sq_nonneg _) hsq'
   exact (Real.le_sqrt hnn hMnn).2 hsq'
 

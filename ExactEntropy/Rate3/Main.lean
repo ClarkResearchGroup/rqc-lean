@@ -2,6 +2,7 @@ import ExactEntropy.Rate3.Comparisons
 import ExactEntropy.Rate3.Mean
 import ExactEntropy.Rate2.Main
 import Mathlib.Analysis.Complex.ExponentialBounds
+import RqcLean.Spectral.PowerSums
 
 /-!
 # Rate note 3, §9: proof of Theorem 1 and Corollary 1.2 (l. 90–109, 379–399)
@@ -117,22 +118,22 @@ variable {d : ℕ} (B : Matrix (Fin d) (Fin d) ℂ)
 
 /-- **Theorem 1** of rate_note3: second order in `1/d` with an `O(ε²)` error and the exact first-order term -/
 theorem main_eps2 (hB : IsUnit B.det) (htr : (stepMat B).trace.re = d) (hd : 16 ≤ d)
-    (hε : CChannel.ε (stepC B) ≤ 1 / 33) (hp2 : 0 < CChannel.p (stepC B) 2) (t : ℕ) (ht : 1 ≤ t)
-    (hτd : CChannel.κ d (stepC B) * t ≤ (d : ℝ) / 8) :
-    let ε := CChannel.ε (stepC B)
-    let τ := CChannel.κ d (stepC B) * t
-    let qs := CChannel.p (stepC B) 3 / CChannel.p (stepC B) 2
+    (hε : Rqc.PowerSums.ε (stepC B) ≤ 1 / 33) (hp2 : 0 < Rqc.PowerSums.p (stepC B) 2) (t : ℕ) (ht : 1 ≤ t)
+    (hτd : Rqc.PowerSums.κ d (stepC B) * t ≤ (d : ℝ) / 8) :
+    let ε := Rqc.PowerSums.ε (stepC B)
+    let τ := Rqc.PowerSums.κ d (stepC B) * t
+    let qs := Rqc.PowerSums.p (stepC B) 3 / Rqc.PowerSums.p (stepC B) 2
     |∫ U, Fluct.S B t U ∂(Walk.P t)
         - (log d - EulerMaclaurin.D τ - qs * Rate3.Phi τ d + Rate2.g τ / (d : ℝ) ^ 2)|
       ≤ 15.4 * ε ^ 2 + Rate3.Rprime τ / (d : ℝ) ^ 3 := by
   intro ε τ qs
   have hdR : (16 : ℝ) ≤ d := by exact_mod_cast hd
   have hd0 : (0 : ℝ) < d := by linarith
-  have hκ := CChannel.pivR_κ_pos (by omega) _ hp2
+  have hκ := Rqc.PowerSums.κ_pos (by omega) _ hp2
   have hτ : 0 < τ := mul_pos hκ (by exact_mod_cast ht)
   set q := Rate2.qq (stepC B) with hqdef
   have hq0 : 0 ≤ q := div_nonneg (abs_nonneg _) hp2.le
-  have hqε : q ≤ ε := (div_le_iff₀ hp2).mpr (CChannel.pivR_abs_p3_le _)
+  have hqε : q ≤ ε := (div_le_iff₀ hp2).mpr (Rqc.PowerSums.abs_p3_le _)
   -- the parts
   have hdec := Rate2.decomp2 B (by omega) hB t
   have hmom := Rate2.mom_bound B hB htr hd hε hp2 t ht hτd
@@ -222,45 +223,45 @@ theorem main_eps2 (hB : IsUnit B.det) (htr : (stepMat B).trace.re = d) (hd : 16 
 
 /-- **Theorem 1** of rate_note3 with the envelope `R′(τ) ≤ 490(1+τ)⁵` -/
 theorem main_eps2_envelope (hB : IsUnit B.det) (htr : (stepMat B).trace.re = d) (hd : 16 ≤ d)
-    (hε : CChannel.ε (stepC B) ≤ 1 / 33) (hp2 : 0 < CChannel.p (stepC B) 2) (t : ℕ) (ht : 1 ≤ t)
-    (hτd : CChannel.κ d (stepC B) * t ≤ (d : ℝ) / 8) :
-    let ε := CChannel.ε (stepC B)
-    let τ := CChannel.κ d (stepC B) * t
-    let qs := CChannel.p (stepC B) 3 / CChannel.p (stepC B) 2
+    (hε : Rqc.PowerSums.ε (stepC B) ≤ 1 / 33) (hp2 : 0 < Rqc.PowerSums.p (stepC B) 2) (t : ℕ) (ht : 1 ≤ t)
+    (hτd : Rqc.PowerSums.κ d (stepC B) * t ≤ (d : ℝ) / 8) :
+    let ε := Rqc.PowerSums.ε (stepC B)
+    let τ := Rqc.PowerSums.κ d (stepC B) * t
+    let qs := Rqc.PowerSums.p (stepC B) 3 / Rqc.PowerSums.p (stepC B) 2
     |∫ U, Fluct.S B t U ∂(Walk.P t)
         - (log d - EulerMaclaurin.D τ - qs * Rate3.Phi τ d + Rate2.g τ / (d : ℝ) ^ 2)|
       ≤ 15.4 * ε ^ 2 + 490 * (1 + τ) ^ 5 / (d : ℝ) ^ 3 := by
   intro ε τ qs
   have h := main_eps2 B hB htr hd hε hp2 t ht hτd
   simp only at h
-  have hτ0 : 0 ≤ τ := mul_nonneg (CChannel.pivR_κ_pos (by omega) _ hp2).le (Nat.cast_nonneg t)
+  have hτ0 : 0 ≤ τ := mul_nonneg (Rqc.PowerSums.κ_pos (by omega) _ hp2).le (Nat.cast_nonneg t)
   have hR := Rate3.Rprime_le τ hτ0
   have := div_le_div_of_nonneg_right hR (by positivity : (0 : ℝ) ≤ (d : ℝ) ^ 3)
   linarith
 
 /-- **Corollary 1.2** of rate_note3: `|F − f(τ)/d²| ≤ 18.2ε² + (R′(τ) + K(τ)/16)/d³`, no `p₃`-term -/
 theorem fluct_eps2 (hB : IsUnit B.det) (htr : (stepMat B).trace.re = d) (hd : 16 ≤ d)
-    (hε : CChannel.ε (stepC B) ≤ 1 / 33) (hp2 : 0 < CChannel.p (stepC B) 2) (t : ℕ) (ht : 1 ≤ t)
-    (hτd : CChannel.κ d (stepC B) * t ≤ (d : ℝ) / 8) :
-    let ε := CChannel.ε (stepC B)
-    let τ := CChannel.κ d (stepC B) * t
+    (hε : Rqc.PowerSums.ε (stepC B) ≤ 1 / 33) (hp2 : 0 < Rqc.PowerSums.p (stepC B) 2) (t : ℕ) (ht : 1 ≤ t)
+    (hτd : Rqc.PowerSums.κ d (stepC B) * t ≤ (d : ℝ) / 8) :
+    let ε := Rqc.PowerSums.ε (stepC B)
+    let τ := Rqc.PowerSums.κ d (stepC B) * t
     |∫ U, Fluct.S B t U ∂(Walk.P t) - (log d - ∫ U, Walk.Dhat B t U ∂(Walk.P t))
         - Rate2.ffun τ / (d : ℝ) ^ 2|
       ≤ 18.2 * ε ^ 2 + (Rate3.Rprime τ + EulerMaclaurin.K τ / 16) / (d : ℝ) ^ 3 := by
   intro ε τ
   have h1 := main_eps2 B hB htr hd hε hp2 t ht hτd
   simp only at h1
-  have hτ : 0 < τ := mul_pos (CChannel.pivR_κ_pos (by omega) _ hp2) (by exact_mod_cast ht)
+  have hτ : 0 < τ := mul_pos (Rqc.PowerSums.κ_pos (by omega) _ hp2) (by exact_mod_cast ht)
   have h2 := Rate2.EDEM_bound d hd τ hτ hτd
   have h3 := Rate3.mean3 B hB htr hd hε hp2 t ht hτd
-  have hqs : Rate3.qs (stepC B) = CChannel.p (stepC B) 3 / CChannel.p (stepC B) 2 := rfl
+  have hqs : Rate3.qs (stepC B) = Rqc.PowerSums.p (stepC B) 3 / Rqc.PowerSums.p (stepC B) 2 := rfl
   rw [hqs] at h3
   have hg := Rate2.g_eq τ
   set ES := ∫ U, Fluct.S B t U ∂(Walk.P t)
   set ED := ∫ U, Walk.Dhat B t U ∂(Walk.P t)
   set EM := EulerMaclaurin.EDEM τ d
   set Φ := Rate3.Phi τ d
-  set qs := CChannel.p (stepC B) 3 / CChannel.p (stepC B) 2
+  set qs := Rqc.PowerSums.p (stepC B) 3 / Rqc.PowerSums.p (stepC B) 2
   have key : ES - (log d - ED) - Rate2.ffun τ / (d : ℝ) ^ 2
       = (ES - (log d - EulerMaclaurin.D τ - qs * Φ + Rate2.g τ / (d : ℝ) ^ 2))
         + (EM - EulerMaclaurin.D τ - EulerMaclaurin.δD τ / (d : ℝ) ^ 2) + (ED - EM - qs * Φ) := by

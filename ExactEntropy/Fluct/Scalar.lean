@@ -1,8 +1,9 @@
-import ExactEntropy.CChannel.Basic
+import RqcLean.Spectral.PowerSums
 import RqcLean.Analysis.LogTaylor
 import ExactEntropy.VarZBound
 import ExactEntropy.FluctSimple
 import Mathlib.Analysis.MeanInequalities
+import Mathlib.LinearAlgebra.Vandermonde -- W4a: keeps the import closure of the old chain
 
 /-!
 # Scalar glue for the fluctuation channel (blueprint §6)
@@ -36,7 +37,7 @@ end Core
 
 namespace FluctGlue
 
-open CChannel
+open Rqc.PowerSums
 
 /-! ## Target 2: the determinant-floor bound `Λ0 ≤ 0.511 τ`, at the `c`-level. -/
 

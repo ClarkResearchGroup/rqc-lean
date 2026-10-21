@@ -1,6 +1,6 @@
 import ExactEntropy.Rate2.Comp2Bulk
 import ExactEntropy.Rate2.Brown2
-import ExactEntropy.HC.Assembly
+import RqcLean.Spectral.HarishChandra.Assembly
 import RqcLean.Analysis.LogTaylor
 import RqcLean.Analysis.EulerMaclaurin
 
@@ -129,7 +129,7 @@ def GC (t : ℕ) : ℝ :=
 theorem T2_split (hB : IsUnit B.det) (t : ℕ) :
     ((k + 3 : ℕ) : ℝ) ^ 3 * (T2 B t - T2B (k + 3) (tau3 B t))
       = GA B t + GB B t + GC B t + GD2 B t + GD11 B t := by
-  have hT := exactT2 B (HC.harishChandra (k + 3)) hB t (hasDerivAt_PhiA B hB)
+  have hT := exactT2 B (Rqc.HC.harishChandra (k + 3)) hB t (hasDerivAt_PhiA B hB)
     (hasDerivAt_PhiB B hB) (hasDerivAt_PhiC B hB) (hasDerivAt_PhiD B hB)
   have hD : ((k + 3 : ℕ) : ℝ) ≠ 0 := by positivity
   have hs2 : GD2 B t = ∑ m ∈ Icc 3 (k + 3), w2 (k + 3) m * Psi2 B m ^ t

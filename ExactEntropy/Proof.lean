@@ -4,6 +4,7 @@ import ExactEntropy.Analysis.DClosedForm
 import ExactEntropy.Rate3.Main
 import ExactEntropy.Rate4.Main
 import ExactEntropy.Final.Main
+import RqcLean.Spectral.PowerSums
 
 /-!
 # Proofs of Theorems 1, 2, 3, 3' and 4
@@ -20,9 +21,9 @@ object; the bridging lemmas below record the correspondence:
 
 * `U d ↔ Rqc.UG d`, `haar ↔ Rqc.haarU`, `pathMeasure ↔ Walk.P`;
 * `W, X ↔ Walk.W, Walk.X`, `S ↔ Fluct.S` (via the eigenvalues of `X`);
-* `c, p, ε, κ ↔ Setting.stepC, CChannel.p, CChannel.ε, CChannel.κ`;
+* `c, p, ε, κ ↔ Setting.stepC, Rqc.PowerSums.p, Rqc.PowerSums.ε, Rqc.PowerSums.κ`;
 * `D ↔ EulerMaclaurin.D` via `DClosedForm.D_eq` (at `τ > 0`);
-* no classical hypotheses: `Main.main_clean` uses the theorems `HC.harishChandra` (Harish-Chandra's formula) and
+* no classical hypotheses: `Main.main_clean` uses the theorems `Rqc.HC.harishChandra` (Harish-Chandra's formula) and
   `CChannel.zeta4Facts` (AX5) internally.
 -/
 
@@ -79,11 +80,11 @@ theorem S_eq (B : Matrix (Fin d) (Fin d) ℂ) (t : ℕ) (V : Fin t → U d) :
 
 theorem c_eq (B : Matrix (Fin d) (Fin d) ℂ) : c B = Setting.stepC B := rfl
 
-theorem p_eq (B : Matrix (Fin d) (Fin d) ℂ) (j : ℕ) : p B j = CChannel.p (Setting.stepC B) j := rfl
+theorem p_eq (B : Matrix (Fin d) (Fin d) ℂ) (j : ℕ) : p B j = Rqc.PowerSums.p (Setting.stepC B) j := rfl
 
-theorem ε_eq (B : Matrix (Fin d) (Fin d) ℂ) : ε B = CChannel.ε (Setting.stepC B) := rfl
+theorem ε_eq (B : Matrix (Fin d) (Fin d) ℂ) : ε B = Rqc.PowerSums.ε (Setting.stepC B) := rfl
 
-theorem κ_eq (B : Matrix (Fin d) (Fin d) ℂ) : κ B = CChannel.κ d (Setting.stepC B) := rfl
+theorem κ_eq (B : Matrix (Fin d) (Fin d) ℂ) : κ B = Rqc.PowerSums.κ d (Setting.stepC B) := rfl
 
 /-! ## The limiting profile: `D ↔ EulerMaclaurin.D` -/
 
@@ -118,8 +119,8 @@ theorem theorem1 : ExactEntropyStatement.Theorem1 := by
   have hB : IsUnit B.det := isUnit_det_of_ε_lt_one B (hε.trans_lt (by norm_num))
   have hκpos : 0 < κ B * (t : ℝ) := by
     rw [κ_eq]
-    have h1 : 0 < CChannel.κ d (Setting.stepC B) :=
-      CChannel.pivR_κ_pos (by omega) (Setting.stepC B) hp2
+    have h1 : 0 < Rqc.PowerSums.κ d (Setting.stepC B) :=
+      Rqc.PowerSums.κ_pos (by omega) (Setting.stepC B) hp2
     have h2 : (0 : ℝ) < t := by exact_mod_cast ht
     exact mul_pos h1 h2
   have hmain : |∫ U, Fluct.S B t U ∂(Walk.P t) - (Real.log d - EulerMaclaurin.D (κ B * t))|
@@ -150,7 +151,7 @@ theorem theorem2 : ExactEntropyStatement.Theorem2 := by
   have hB : IsUnit B.det := isUnit_det_of_ε_lt_one B (hε.trans_lt (by norm_num))
   have hκpos : 0 < κ B * (t : ℝ) := by
     rw [κ_eq]
-    exact mul_pos (CChannel.pivR_κ_pos (by omega) (Setting.stepC B) hp2) (by exact_mod_cast ht)
+    exact mul_pos (Rqc.PowerSums.κ_pos (by omega) (Setting.stepC B) hp2) (by exact_mod_cast ht)
   have hSeq : (∫ V, S B t V ∂(pathMeasure t)) = ∫ V, Fluct.S B t V ∂(Walk.P t) := by
     rw [pathMeasure_eq]
     exact integral_congr_ae (Filter.Eventually.of_forall (S_eq B t))
@@ -178,7 +179,7 @@ theorem theorem3 : ExactEntropyStatement.Theorem3 := by
   intro d B htr hd hε hp2 t ht
   have hB : IsUnit B.det := isUnit_det_of_ε_lt_one B (hε.trans_lt (by norm_num))
   have hκpos : 0 < κ B * (t : ℝ) :=
-    mul_pos (CChannel.pivR_κ_pos (by omega) (Setting.stepC B) hp2) (by exact_mod_cast ht)
+    mul_pos (Rqc.PowerSums.κ_pos (by omega) (Setting.stepC B) hp2) (by exact_mod_cast ht)
   have hSeq : (∫ V, S B t V ∂(pathMeasure t)) = ∫ V, Fluct.S B t V ∂(Walk.P t) := by
     rw [pathMeasure_eq]
     exact integral_congr_ae (Filter.Eventually.of_forall (S_eq B t))
@@ -209,7 +210,7 @@ theorem theorem3' : ExactEntropyStatement.Theorem3' := by
   intro d B htr hd hε hp2 t ht hτd
   have hB : IsUnit B.det := isUnit_det_of_ε_lt_one B (hε.trans_lt (by norm_num))
   have hκpos : 0 < κ B * (t : ℝ) :=
-    mul_pos (CChannel.pivR_κ_pos (by omega) (Setting.stepC B) hp2) (by exact_mod_cast ht)
+    mul_pos (Rqc.PowerSums.κ_pos (by omega) (Setting.stepC B) hp2) (by exact_mod_cast ht)
   have hSeq : (∫ V, S B t V ∂(pathMeasure t)) = ∫ V, Fluct.S B t V ∂(Walk.P t) := by
     rw [pathMeasure_eq]
     exact integral_congr_ae (Filter.Eventually.of_forall (S_eq B t))
@@ -225,7 +226,7 @@ theorem theorem4 : ExactEntropyStatement.Theorem4 := by
   intro d B htr hd hε hp2 t ht
   have hB : IsUnit B.det := isUnit_det_of_ε_lt_one B (hε.trans_lt (by norm_num))
   have hκpos : 0 < κ B * (t : ℝ) :=
-    mul_pos (CChannel.pivR_κ_pos (by omega) (Setting.stepC B) hp2) (by exact_mod_cast ht)
+    mul_pos (Rqc.PowerSums.κ_pos (by omega) (Setting.stepC B) hp2) (by exact_mod_cast ht)
   have hSeq : (∫ V, S B t V ∂(pathMeasure t)) = ∫ V, Fluct.S B t V ∂(Walk.P t) := by
     rw [pathMeasure_eq]
     exact integral_congr_ae (Filter.Eventually.of_forall (S_eq B t))

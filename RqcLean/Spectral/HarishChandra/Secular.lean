@@ -1,5 +1,5 @@
-import ExactEntropy.HC.BoxIntegral
-import ExactEntropy.HC.DirichletRow
+import RqcLean.Spectral.HarishChandra.BoxIntegral
+import RqcLean.Haar.RowDirichlet
 import Mathlib.Algebra.Polynomial.Roots
 import Mathlib.LinearAlgebra.Vandermonde
 import Mathlib.MeasureTheory.Function.Jacobian
@@ -7,6 +7,7 @@ import Mathlib.Analysis.Matrix.Spectrum
 import Mathlib.LinearAlgebra.Matrix.Charpoly.Basic
 import Mathlib.GroupTheory.Perm.Fin
 import Mathlib.Analysis.Calculus.FDeriv.Mul
+import RqcLean.Haar.Basic
 
 /-!
 # HC stage S4: the secular map, its Jacobian, and eigenvalues of a compression
@@ -30,7 +31,7 @@ Setting: `z : Fin (k+1) → ℝ` strictly decreasing, `box z = ∏_j (z_{j+1}, z
   `exists_unitary_compression` (`A' = U diag(ν) U†`) when `|V₀·|² = phiW z ν`, `ν ∈ box z`.
 -/
 
-namespace HC
+namespace Rqc.HC
 
 open Finset Polynomial Matrix MeasureTheory
 
@@ -722,19 +723,4 @@ theorem exists_unitary_compression {z : Fin (k + 1) → ℝ} (hz : StrictAnti z)
 
 end Compression
 
-end HC
-
-#print axioms HC.sum_phiW_mul_prod
-#print axioms HC.sum_phiW
-#print axioms HC.phiW_pos
-#print axioms HC.phi_injOn
-#print axioms HC.hasFDerivAt_phi
-#print axioms HC.abs_det_jacM
-#print axioms HC.integral_box_vdmP
-#print axioms HC.lintegral_simplexSet_eq_box
-#print axioms HC.integral_simplexSet_eq_box
-#print axioms HC.lintegral_rowNormSq_haar_box
-#print axioms HC.charpoly_compression
-#print axioms HC.charpoly_compression_eq_prod
-#print axioms HC.eigenvalues_compression
-#print axioms HC.exists_unitary_compression
+end Rqc.HC

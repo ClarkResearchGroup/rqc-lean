@@ -1,11 +1,17 @@
-import ExactEntropy.HC.Peel
-import ExactEntropy.HC.Secular
+import RqcLean.Spectral.HarishChandra.Peel
+import RqcLean.Spectral.HarishChandra.Secular
 import Mathlib.Data.Fin.Tuple.Sort
+import RqcLean.Haar.Basic
+import RqcLean.Haar.Commutant
+import RqcLean.Haar.Conj
+import RqcLean.Matrix.Cholesky
+import RqcLean.Spectral.Alternant
+import RqcLean.Spectral.Psi
 
 /-!
 # HC stage S6: assembly of Harish-Chandra's formula
 
-`hc_plan.md`, stage S6. Main result: `HC.harishChandra (d : ℕ) : Spectral.HarishChandra d`.
+`hc_plan.md`, stage S6. Main result: `Rqc.HC.harishChandra (d : ℕ) : Rqc.Spectral.HarishChandra d`.
 
 Induction on `d = k + 1`. For `y` strictly increasing (WLOG, `Tuple.sort` + `spsi_nodes_perm` +
 `permU`), `z = y⁻¹` is strictly decreasing and (`psi_diag_eq`)
@@ -26,9 +32,9 @@ open scoped ComplexOrder ENNReal
 
 noncomputable section
 
-namespace HC
+namespace Rqc.HC
 
-open Spherical (staircase vand alternant)
+open Rqc.Spherical (staircase vand alternant)
 
 /-! ## Algebraic lemmas -/
 
@@ -55,8 +61,8 @@ theorem alternant_nodes_perm {d : ℕ} (y β : Fin d → ℝ) (σ : Equiv.Perm (
   rw [this, det_permute]
 
 theorem spsi_nodes_perm {d : ℕ} (α y : Fin d → ℝ) (σ : Equiv.Perm (Fin d)) :
-    Spherical.psi α (y ∘ σ) = Spherical.psi α y := by
-  unfold Spherical.psi
+    Rqc.Spherical.psi α (y ∘ σ) = Rqc.Spherical.psi α y := by
+  unfold Rqc.Spherical.psi
   rw [alternant_nodes_perm, alternant_nodes_perm]
   rcases Int.units_eq_one_or (Equiv.Perm.sign σ) with h | h <;> simp [h, neg_div_neg_eq]
 
@@ -102,7 +108,7 @@ def gam (α : Fin (k + 1) → ℝ) (l : Fin k) : ℝ := sZero α + (k : ℝ) - 1
 
 /-- the box integrand before the density: `(∏ν/∏z)^{s₀} ψ_{α'}(ν⁻¹)` -/
 def hfun (z : Fin (k + 1) → ℝ) (α : Fin (k + 1) → ℝ) (ν : Fin k → ℝ) : ℝ :=
-  ((∏ j, ν j) / (∏ i, z i)) ^ sZero α * Spherical.psi (fun j => α j.succ) (fun j => (ν j)⁻¹)
+  ((∏ j, ν j) / (∏ i, z i)) ^ sZero α * Rqc.Spherical.psi (fun j => α j.succ) (fun j => (ν j)⁻¹)
 
 /-- the constant in front of the box determinant -/
 def cC (z : Fin (k + 1) → ℝ) (α : Fin (k + 1) → ℝ) : ℝ :=
@@ -120,7 +126,7 @@ theorem hfun_mul_density (z : Fin (k + 1) → ℝ) (hz : ∀ i, 0 < z i) (hvz : 
     {ν : Fin k → ℝ} (hν : ∀ j, 0 < ν j) (hvν : vdmP ν ≠ 0) :
     hfun z α ν * (vdmP ν / vdmP z)
       = cC z α * (Matrix.of fun j l => ν j ^ gam α l).det := by
-  unfold hfun cC Spherical.psi
+  unfold hfun cC Rqc.Spherical.psi
   have hA := alternant_inv hν (fun j => α j.succ) (sZero α + (k : ℝ) - 1)
   rw [alternant_inv_staircase hν, hA]
   have hD : (Matrix.of fun j l => ν j ^ (sZero α + (k : ℝ) - 1 - α l.succ))
@@ -147,7 +153,7 @@ theorem det_boxRHS (y : Fin (k + 1) → ℝ) (hy : ∀ i, 0 < y i) (α : Fin (k 
     (Matrix.of fun (j l : Fin (k + 1)) =>
         (y j)⁻¹ ^ (Fin.lastCases (0 : ℝ) (fun l' => gam α l' + 1) l : ℝ)).det
       = (∏ j, y j ^ (-α 0)) * (((Equiv.Perm.sign (finRotate (k + 1)) : ℤ) : ℝ) * alternant y α) := by
-  rw [← Spherical.alternant_perm, Spherical.alternant, ← det_mul_column]
+  rw [← Rqc.Spherical.alternant_perm, Rqc.Spherical.alternant, ← det_mul_column]
   congr 1
   ext j l
   simp only [of_apply, Function.comp_apply]
@@ -265,21 +271,21 @@ theorem inv_cj_diag (V : Rqc.UG (k + 1)) {y : Fin (k + 1) → ℝ} (hy : ∀ i, 
 
 /-- **The pointwise identity**: on the event `|V₀·|² = φ(ν)`, `ν ∈ box z`, the peeled integrand is
 `h(ν)` (induction hypothesis used for the inner `ψ`). -/
-theorem integrand_eq (IH : Spectral.HarishChandra k) {y : Fin (k + 1) → ℝ} (hy : ∀ i, 0 < y i)
+theorem integrand_eq (IH : Rqc.Spectral.HarishChandra k) {y : Fin (k + 1) → ℝ} (hy : ∀ i, 0 < y i)
     (hmono : StrictMono y) {α : Fin (k + 1) → ℝ} (hα : Function.Injective α)
     (V : Rqc.UG (k + 1)) {ν : Fin k → ℝ} (hν : ν ∈ box (fun i => (y i)⁻¹))
     (hw : rowNormSq V = phiW (fun i => (y i)⁻¹) ν) :
-    Walk.pivots (Rqc.cj V (diagonal fun i => (y i : ℂ))) 0 ^ (α 0 - staircase (k + 1) 0)
-        * Spectral.psi (fun j => α j.succ) (schurC (Rqc.cj V (diagonal fun i => (y i : ℂ))))
+    Rqc.pivots (Rqc.cj V (diagonal fun i => (y i : ℂ))) 0 ^ (α 0 - staircase (k + 1) 0)
+        * Rqc.Spectral.psi (fun j => α j.succ) (schurC (Rqc.cj V (diagonal fun i => (y i : ℂ))))
       = hfun (fun i => (y i)⁻¹) α ν := by
   set z : Fin (k + 1) → ℝ := fun i => (y i)⁻¹ with hzdef
   have hz : StrictAnti z := fun a b hab => inv_strictAntiOn (hy a) (hy b) (hmono hab)
   have hzpos : ∀ i, 0 < z i := fun i => inv_pos.2 (hy i)
   have hνpos : ∀ j, 0 < ν j := fun j => (hzpos _).trans (mem_box.1 hν j).1
   set M := Rqc.cj V (diagonal fun i => (y i : ℂ)) with hMdef
-  have hM : M.PosDef := Rqc.cj_posDef (Spectral.diagonal_posDef hy) V
+  have hM : M.PosDef := Rqc.cj_posDef (Rqc.Spectral.diagonal_posDef hy) V
   -- the first pivot
-  have hpiv : Walk.pivots M 0 = (∏ j, ν j) / ∏ i, z i := by
+  have hpiv : Rqc.pivots M 0 = (∏ j, ν j) / ∏ i, z i := by
     rw [pivots_zero, hMdef, cj_diag_zero_zero, hw, ← sum_phiW_div hz.injective
       (fun i => (hzpos i).ne') ν]
     refine Finset.sum_congr rfl fun i _ => ?_
@@ -294,9 +300,9 @@ theorem integrand_eq (IH : Spectral.HarishChandra k) {y : Fin (k + 1) → ℝ} (
     rw [← Matrix.nonsing_inv_nonsing_inv (schurC M)
       ((isUnit_iff_isUnit_det _).1 (posDef_schurC hM).isUnit), hinv,
       inv_unitary_diag hU fun j => (hνpos j).ne']
-  have hpsi : Spectral.psi (fun j => α j.succ) (schurC M)
-      = Spherical.psi (fun j => α j.succ) (fun j => (ν j)⁻¹) := by
-    rw [hS, Spectral.psi_conj]
+  have hpsi : Rqc.Spectral.psi (fun j => α j.succ) (schurC M)
+      = Rqc.Spherical.psi (fun j => α j.succ) (fun j => (ν j)⁻¹) := by
+    rw [hS, Rqc.Spectral.psi_conj]
     refine (IH.formula (fun j => (ν j)⁻¹) (fun j => inv_pos.2 (hνpos j)) ?_ _
       (hα.comp (Fin.succ_injective _))).symm
     exact inv_injective.comp (strictAnti_of_mem_box hz hν).injective
@@ -327,7 +333,7 @@ theorem measurable_alternant_inv {k : ℕ} (β : Fin k → ℝ) :
   measurable_det_of fun i _ => ((measurable_pi_apply i).inv).pow_const _
 
 theorem measurable_hfun {k : ℕ} (z α : Fin (k + 1) → ℝ) : Measurable (hfun z α) := by
-  unfold hfun Spherical.psi
+  unfold hfun Rqc.Spherical.psi
   refine Measurable.mul ?_ (measurable_const.mul
     ((measurable_alternant_inv _).div (measurable_alternant_inv _)))
   exact ((Finset.measurable_prod _ fun j _ => measurable_pi_apply j).div_const _).pow_const _
@@ -351,7 +357,7 @@ end Regularity
 section Step
 variable {k : ℕ}
 
-theorem hfun_pos (IH : Spectral.HarishChandra k) {z : Fin (k + 1) → ℝ} (hz : StrictAnti z)
+theorem hfun_pos (IH : Rqc.Spectral.HarishChandra k) {z : Fin (k + 1) → ℝ} (hz : StrictAnti z)
     (hzpos : ∀ i, 0 < z i) {α : Fin (k + 1) → ℝ} (hα : Function.Injective α)
     {ν : Fin k → ℝ} (hν : ν ∈ box z) : 0 < hfun z α ν := by
   have hνpos : ∀ j, 0 < ν j := fun j => (hzpos _).trans (mem_box.1 hν j).1
@@ -361,7 +367,7 @@ theorem hfun_pos (IH : Spectral.HarishChandra k) {z : Fin (k + 1) → ℝ} (hz :
   rw [IH.formula (fun j => (ν j)⁻¹) (fun j => inv_pos.2 (hνpos j))
     (inv_injective.comp (strictAnti_of_mem_box hz hν).injective) (fun j => α j.succ)
     (hα.comp (Fin.succ_injective _))]
-  exact Spectral.psi_pos _ (Spectral.diagonal_posDef fun j => inv_pos.2 (hνpos j))
+  exact Rqc.Spectral.psi_pos _ (Rqc.Spectral.diagonal_posDef fun j => inv_pos.2 (hνpos j))
 
 theorem continuous_phiW (z : Fin (k + 1) → ℝ) : Continuous (phiW (k := k) z) :=
   continuous_pi fun _ =>
@@ -372,16 +378,16 @@ theorem injOn_phiW {z : Fin (k + 1) → ℝ} (hz : StrictAnti z) : Set.InjOn (ph
 
 /-- **Induction step**, at increasing simple positive spectrum: `ψ_α(diag y) = Q(y) a_α(y)/Δ(α)`
 with `Q(y)` independent of `α`. -/
-theorem psi_diag_eq (IH : Spectral.HarishChandra k) {y : Fin (k + 1) → ℝ} (hy : ∀ i, 0 < y i)
+theorem psi_diag_eq (IH : Rqc.Spectral.HarishChandra k) {y : Fin (k + 1) → ℝ} (hy : ∀ i, 0 < y i)
     (hmono : StrictMono y) {α : Fin (k + 1) → ℝ} (hα : Function.Injective α) :
-    Spectral.psi α (diagonal fun i => (y i : ℂ)) = Qc y * alternant y α / vand α := by
+    Rqc.Spectral.psi α (diagonal fun i => (y i : ℂ)) = Qc y * alternant y α / vand α := by
   set z : Fin (k + 1) → ℝ := fun i => (y i)⁻¹ with hzdef
   have hz : StrictAnti z := fun a b hab => inv_strictAntiOn (hy a) (hy b) (hmono hab)
   have hzpos : ∀ i, 0 < z i := fun i => inv_pos.2 (hy i)
-  have hX := Spectral.diagonal_posDef hy
+  have hX := Rqc.Spectral.diagonal_posDef hy
   set F : Rqc.UG (k + 1) → ℝ := fun V =>
-    Walk.pivots (Rqc.cj V (diagonal fun i => (y i : ℂ))) 0 ^ (α 0 - staircase (k + 1) 0)
-      * Spectral.psi (fun j => α j.succ) (schurC (Rqc.cj V (diagonal fun i => (y i : ℂ))))
+    Rqc.pivots (Rqc.cj V (diagonal fun i => (y i : ℂ))) 0 ^ (α 0 - staircase (k + 1) 0)
+      * Rqc.Spectral.psi (fun j => α j.succ) (schurC (Rqc.cj V (diagonal fun i => (y i : ℂ))))
     with hFdef
   rw [psi_peel α hX]
   change ∫ V, F V ∂Rqc.haarU = _
@@ -471,20 +477,20 @@ end Step
 section Final
 
 /-- the induction step at increasing spectrum -/
-theorem hc_strictMono {k : ℕ} (IH : Spectral.HarishChandra k) {y : Fin (k + 1) → ℝ}
+theorem hc_strictMono {k : ℕ} (IH : Rqc.Spectral.HarishChandra k) {y : Fin (k + 1) → ℝ}
     (hy : ∀ i, 0 < y i) (hmono : StrictMono y) {α : Fin (k + 1) → ℝ} (hα : Function.Injective α) :
-    Spherical.psi α y = Spectral.psi α (diagonal fun i => (y i : ℂ)) := by
+    Rqc.Spherical.psi α y = Rqc.Spectral.psi α (diagonal fun i => (y i : ℂ)) := by
   have h1 := psi_diag_eq IH hy hmono hα
-  have h2 := psi_diag_eq IH hy hmono (Spherical.staircase_injective (d := k + 1))
-  rw [Spectral.psi_staircase] at h2
-  have hvδ := Spherical.vand_staircase_ne_zero (d := k + 1)
+  have h2 := psi_diag_eq IH hy hmono (Rqc.Spherical.staircase_injective (d := k + 1))
+  rw [Rqc.Spectral.psi_staircase] at h2
+  have hvδ := Rqc.Spherical.vand_staircase_ne_zero (d := k + 1)
   have hvα : vand α ≠ 0 := det_vandermonde_ne_zero_iff.2 hα
   have halt : alternant y (staircase (k + 1)) ≠ 0 := by
     intro h; rw [h, mul_zero, zero_div] at h2; exact one_ne_zero h2
   have h3 : vand (staircase (k + 1)) = Qc y * alternant y (staircase (k + 1)) := by
     field_simp at h2; linarith
   rw [h1]
-  unfold Spherical.psi
+  unfold Rqc.Spherical.psi
   rw [h3]
   field_simp
 
@@ -505,24 +511,22 @@ end Final
 
 /-- **Harish-Chandra's formula** (blueprint `thm:harish-chandra`), proved by induction on `d` via
 the first Cholesky pivot (Gelfand–Tsetlin / Dixon–Anderson). -/
-theorem harishChandra (d : ℕ) : Spectral.HarishChandra d := by
+theorem harishChandra (d : ℕ) : Rqc.Spectral.HarishChandra d := by
   induction d with
   | zero =>
     refine ⟨fun y _ _ α _ => ?_⟩
     have hα : α = staircase 0 := Subsingleton.elim _ _
     subst hα
-    rw [Spectral.psi_staircase]
-    simp [Spherical.psi, vand, alternant, Matrix.det_isEmpty]
+    rw [Rqc.Spectral.psi_staircase]
+    simp [Rqc.Spherical.psi, vand, alternant, Matrix.det_isEmpty]
   | succ k IH =>
     refine ⟨fun y hy hinj α hα => ?_⟩
     set σ := Tuple.sort y
     have hmono : StrictMono (y ∘ σ) :=
       (Tuple.monotone_sort y).strictMono_of_injective (hinj.comp σ.injective)
-    have h : Spherical.psi α (y ∘ σ) = Spectral.psi α (diagonal fun i => ((y ∘ σ) i : ℂ)) :=
+    have h : Rqc.Spherical.psi α (y ∘ σ) = Rqc.Spectral.psi α (diagonal fun i => ((y ∘ σ) i : ℂ)) :=
       hc_strictMono IH (fun i => hy (σ i)) hmono hα
     rw [spsi_nodes_perm] at h
-    rw [h, ← cj_permU_diagonal, Spectral.psi_conj]
+    rw [h, ← cj_permU_diagonal, Rqc.Spectral.psi_conj]
 
-end HC
-
-#print axioms HC.harishChandra
+end Rqc.HC

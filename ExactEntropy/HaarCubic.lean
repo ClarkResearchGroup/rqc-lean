@@ -1,6 +1,9 @@
 import RqcLean.Haar.Twirl2
-import ExactEntropy.CChannel.PivotFacts
-import ExactEntropy.CChannel.Basic
+import RqcLean.Matrix.Pivot
+import RqcLean.Spectral.PowerSums
+import Mathlib.Analysis.Calculus.Deriv.Inv -- W4a: keeps the import closure of the old chain
+import Mathlib.Analysis.Calculus.Deriv.Slope -- W4a: keeps the import closure of the old chain
+import Mathlib.LinearAlgebra.Vandermonde -- W4a: keeps the import closure of the old chain
 
 /-!
 # Haar moments of degree at most three (Lemmas inv, deg2, deg3 and Cor. means of the pivot note)
@@ -263,12 +266,12 @@ variable {c}
 theorem trace_Dm : (Dm c).trace = ((∑ i, c i : ℝ) : ℂ) := by
   simp [Matrix.trace, Matrix.diagonal_apply_eq]
 
-theorem trace_Dm3 : (Dm c * (Dm c * Dm c)).trace = ((CChannel.p c 3 : ℝ) : ℂ) := by
+theorem trace_Dm3 : (Dm c * (Dm c * Dm c)).trace = ((Rqc.PowerSums.p c 3 : ℝ) : ℂ) := by
   simp only [Matrix.diagonal_mul_diagonal, Matrix.trace, Matrix.diag, Matrix.diagonal_apply_eq,
-    CChannel.p]
+    Rqc.PowerSums.p]
   push_cast; congr 1; ext i; ring
 
-theorem trace_Dm3' : (Dm c * Dm c * Dm c).trace = ((CChannel.p c 3 : ℝ) : ℂ) := by
+theorem trace_Dm3' : (Dm c * Dm c * Dm c).trace = ((Rqc.PowerSums.p c 3 : ℝ) : ℂ) := by
   rw [Matrix.mul_assoc]; exact trace_Dm3
 
 theorem cj_sq_apply (U : UG d) (i j : Fin d) :
@@ -305,9 +308,9 @@ theorem rel_vii (hc0 : ∑ i, c i = 0) {a b e : Fin d} (hab : a ≠ b) (hae : a 
 theorem polar_Ct (hd : 2 ≤ d) (p q : Fin d × Fin d) :
     ∫ U, (Ct c U p.1 q.1 * (∑ z, Ct c U p.2 z * Ct c U z q.2)
       + (∑ z, Ct c U p.1 z * Ct c U z q.1) * Ct c U p.2 q.2) ∂haarU
-      = (2 * d * (Dm c).trace * (Dm c * Dm c).trace - 2 * ((CChannel.p c 3 : ℝ) : ℂ))
+      = (2 * d * (Dm c).trace * (Dm c * Dm c).trace - 2 * ((Rqc.PowerSums.p c 3 : ℝ) : ℂ))
             / (d * (d ^ 2 - 1)) * (1 : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ) p q
-        + (2 * d * ((CChannel.p c 3 : ℝ) : ℂ) - 2 * (Dm c).trace * (Dm c * Dm c).trace)
+        + (2 * d * ((Rqc.PowerSums.p c 3 : ℝ) : ℂ) - 2 * (Dm c).trace * (Dm c * Dm c).trace)
             / (d * (d ^ 2 - 1)) * swapOp p q := by
   have := polar (Dm c) (Dm c * Dm c) hd p q
   simp only [cj_sq_apply, trace_Dm3, trace_Dm3'] at this
@@ -317,7 +320,7 @@ theorem polar_Ct (hd : 2 ≤ d) (p q : Fin d × Fin d) :
 theorem rel_viii (hc0 : ∑ i, c i = 0) {a b e : Fin d} (hab : a ≠ b) (hae : a ≠ e) (hbe : b ≠ e)
     (hd : 2 ≤ d) :
     2 * m3 c a a a a b b + 2 * m3 c a a a b b a + 2 * ((d : ℂ) - 2) * m3 c e e a b b a
-      = -2 * ((CChannel.p c 3 : ℝ) : ℂ) / (d * (d ^ 2 - 1)) := by
+      = -2 * ((Rqc.PowerSums.p c 3 : ℝ) : ℂ) / (d * (d ^ 2 - 1)) := by
   have h := polar_Ct (c := c) hd (a, b) (a, b)
   have htr : (Dm c).trace = 0 := by rw [trace_Dm, hc0]; simp
   simp only [htr, Matrix.one_apply_eq, swapOp, Matrix.of_apply, hab, false_and, ite_false,
@@ -354,7 +357,7 @@ theorem rel_viii (hc0 : ∑ i, c i = 0) {a b e : Fin d} (hab : a ≠ b) (hae : a
 theorem rel_iv (hc0 : ∑ i, c i = 0) {a b e : Fin d} (hab : a ≠ b) (hae : a ≠ e) (hbe : b ≠ e)
     (hd : 2 ≤ d) :
     4 * m3 c a a a b b a + 2 * ((d : ℂ) - 2) * m3 c a b b e e a
-      = 2 * d * ((CChannel.p c 3 : ℝ) : ℂ) / (d * (d ^ 2 - 1)) := by
+      = 2 * d * ((Rqc.PowerSums.p c 3 : ℝ) : ℂ) / (d * (d ^ 2 - 1)) := by
   have h := polar_Ct (c := c) hd (a, b) (b, a)
   have htr : (Dm c).trace = 0 := by rw [trace_Dm, hc0]; simp
   simp only [htr, Matrix.one_apply, swapOp, Matrix.of_apply, Prod.mk.injEq, hab, Ne.symm hab,
@@ -472,17 +475,17 @@ theorem d_ne (hd : 3 ≤ d) :
 /-- the solution of the five relations (Lemma deg3): `g₃`, `f₃`, `h₃` -/
 theorem solve (hc0 : ∑ i, c i = 0) (hd : 3 ≤ d) {a b e : Fin d} (hab : a ≠ b) (hae : a ≠ e)
     (hbe : b ≠ e) :
-    m3 c a a a b b a = ((CChannel.p c 3 : ℝ) : ℂ) / (((d : ℂ) - 1) * (d + 1) * (d + 2)) ∧
+    m3 c a a a b b a = ((Rqc.PowerSums.p c 3 : ℝ) : ℂ) / (((d : ℂ) - 1) * (d + 1) * (d + 2)) ∧
     m3 c a b b e e a
-      = (d : ℂ) * ((CChannel.p c 3 : ℝ) : ℂ) / (((d : ℂ) - 2) * (d - 1) * (d + 1) * (d + 2)) ∧
-    m3 c a a a a a a = 2 * ((CChannel.p c 3 : ℝ) : ℂ) / ((d : ℂ) * (d + 1) * (d + 2)) := by
+      = (d : ℂ) * ((Rqc.PowerSums.p c 3 : ℝ) : ℂ) / (((d : ℂ) - 2) * (d - 1) * (d + 1) * (d + 2)) ∧
+    m3 c a a a a a a = 2 * ((Rqc.PowerSums.p c 3 : ℝ) : ℂ) / ((d : ℂ) * (d + 1) * (d + 2)) := by
   obtain ⟨h0, h1, h1', h2', h2⟩ := d_ne hd
   have hv := rel_v hc0 hab
   have hR := rel_R (c := c) hab
   have hvii := rel_vii hc0 hab hae hbe
   have hviii := rel_viii hc0 hab hae hbe (by omega)
   have hiv := rel_iv hc0 hab hae hbe (by omega)
-  set P := ((CChannel.p c 3 : ℝ) : ℂ)
+  set P := ((Rqc.PowerSums.p c 3 : ℝ) : ℂ)
   set D := (d : ℂ)
   have hden : D * (D ^ 2 - 1) ≠ 0 := by
     have : D ^ 2 - 1 = (D - 1) * (D + 1) := by ring
@@ -512,19 +515,19 @@ theorem three_distinct (hd : 3 ≤ d) :
     by simp [Fin.ext_iff]⟩
 
 theorem G_val (hc0 : ∑ i, c i = 0) (hd : 3 ≤ d) {x y : Fin d} (hxy : x ≠ y) :
-    m3 c x x x y y x = ((CChannel.p c 3 : ℝ) : ℂ) / (((d : ℂ) - 1) * (d + 1) * (d + 2)) := by
+    m3 c x x x y y x = ((Rqc.PowerSums.p c 3 : ℝ) : ℂ) / (((d : ℂ) - 1) * (d + 1) * (d + 2)) := by
   obtain ⟨a, b, e, hab, hae, hbe⟩ := three_distinct hd
   rw [G_eq hxy hab]; exact (solve hc0 hd hab hae hbe).1
 
 theorem F_val (hc0 : ∑ i, c i = 0) (hd : 3 ≤ d) {x y z : Fin d} (hxy : x ≠ y) (hxz : x ≠ z)
     (hyz : y ≠ z) :
     m3 c x y y z z x
-      = (d : ℂ) * ((CChannel.p c 3 : ℝ) : ℂ) / (((d : ℂ) - 2) * (d - 1) * (d + 1) * (d + 2)) := by
+      = (d : ℂ) * ((Rqc.PowerSums.p c 3 : ℝ) : ℂ) / (((d : ℂ) - 2) * (d - 1) * (d + 1) * (d + 2)) := by
   obtain ⟨a, b, e, hab, hae, hbe⟩ := three_distinct hd
   rw [F_eq hxy hxz hyz hab hae hbe]; exact (solve hc0 hd hab hae hbe).2.1
 
 theorem H_val (hc0 : ∑ i, c i = 0) (hd : 3 ≤ d) (x : Fin d) :
-    m3 c x x x x x x = 2 * ((CChannel.p c 3 : ℝ) : ℂ) / ((d : ℂ) * (d + 1) * (d + 2)) := by
+    m3 c x x x x x x = 2 * ((Rqc.PowerSums.p c 3 : ℝ) : ℂ) / ((d : ℂ) * (d + 1) * (d + 2)) := by
   obtain ⟨a, b, e, hab, hae, hbe⟩ := three_distinct hd
   rw [H_eq x a]; exact (solve hc0 hd hab hae hbe).2.2
 
@@ -556,9 +559,9 @@ theorem E_diag_complex (hc0 : ∑ i, c i = 0) (k : Fin d) : ∫ U, Ct c U k k �
 theorem E_diag (hc0 : ∑ i, c i = 0) (k : Fin d) : ∫ U, (Ct c U k k).re ∂haarU = 0 := by
   rw [integral_re' (by fun_prop), E_diag_complex hc0, Complex.zero_re]
 
-theorem trace_Dm2 : (Dm c * Dm c).trace = ((CChannel.p c 2 : ℝ) : ℂ) := by
+theorem trace_Dm2 : (Dm c * Dm c).trace = ((Rqc.PowerSums.p c 2 : ℝ) : ℂ) := by
   simp only [Matrix.diagonal_mul_diagonal, Matrix.trace, Matrix.diag, Matrix.diagonal_apply_eq,
-    CChannel.p]
+    Rqc.PowerSums.p]
   push_cast; congr 1; ext i; ring
 
 theorem d2_ne (hd : 2 ≤ d) : (d : ℂ) * ((d : ℂ) ^ 2 - 1) ≠ 0 := by
@@ -569,7 +572,7 @@ theorem d2_ne (hd : 2 ≤ d) : (d : ℂ) * ((d : ℂ) ^ 2 - 1) ≠ 0 := by
 
 /-- **`E |C̃_ik|² = p₂/(d²-1)`** for `i ≠ k` -/
 theorem E_offdiag_sq (hc0 : ∑ i, c i = 0) (hd : 2 ≤ d) {i k : Fin d} (hik : i ≠ k) :
-    ∫ U, ‖Ct c U i k‖ ^ 2 ∂haarU = CChannel.p c 2 / ((d : ℝ) ^ 2 - 1) := by
+    ∫ U, ‖Ct c U i k‖ ^ 2 ∂haarU = Rqc.PowerSums.p c 2 / ((d : ℝ) ^ 2 - 1) := by
   have h := twirl2_apply (Dm c) (i, k) (k, i)
   rw [twirl2_eq (Dm c) hd] at h
   simp only [Matrix.add_apply, Matrix.smul_apply, smul_eq_mul, Matrix.one_apply, swapOp,
@@ -582,8 +585,8 @@ theorem E_offdiag_sq (hc0 : ∑ i, c i = 0) (hd : 2 ≤ d) {i k : Fin d} (hik : 
   simp only [hpt]
   rw [integral_re' (by fun_prop), ← h]
   have hne := d2_ne hd
-  have : ((d : ℂ) * (((CChannel.p c 2 : ℝ) : ℂ)) - ((0 : ℝ) : ℂ) ^ 2) / ((d : ℂ) * ((d : ℂ) ^ 2 - 1))
-      = (((CChannel.p c 2 / ((d : ℝ) ^ 2 - 1)) : ℝ) : ℂ) := by
+  have : ((d : ℂ) * (((Rqc.PowerSums.p c 2 : ℝ) : ℂ)) - ((0 : ℝ) : ℂ) ^ 2) / ((d : ℂ) * ((d : ℂ) ^ 2 - 1))
+      = (((Rqc.PowerSums.p c 2 / ((d : ℝ) ^ 2 - 1)) : ℝ) : ℂ) := by
     have hd0 : (d : ℂ) ≠ 0 := left_ne_zero_of_mul hne
     push_cast
     field_simp
@@ -592,7 +595,7 @@ theorem E_offdiag_sq (hc0 : ∑ i, c i = 0) (hd : 2 ≤ d) {i k : Fin d} (hik : 
 
 /-- **`E C̃_kk² = p₂/(d(d+1))`** -/
 theorem E_diag_sq (hc0 : ∑ i, c i = 0) (hd : 2 ≤ d) (k : Fin d) :
-    ∫ U, (Ct c U k k).re ^ 2 ∂haarU = CChannel.p c 2 / ((d : ℝ) * (d + 1)) := by
+    ∫ U, (Ct c U k k).re ^ 2 ∂haarU = Rqc.PowerSums.p c 2 / ((d : ℝ) * (d + 1)) := by
   have h := twirl2_apply (Dm c) (k, k) (k, k)
   rw [twirl2_eq (Dm c) hd] at h
   simp only [Matrix.add_apply, Matrix.smul_apply, smul_eq_mul, Matrix.one_apply_eq, swapOp,
@@ -611,9 +614,9 @@ theorem E_diag_sq (hc0 : ∑ i, c i = 0) (hd : 2 ≤ d) (k : Fin d) :
   have hd1' : (d : ℂ) + 1 ≠ 0 := by
     have : ((d + 1 : ℝ) : ℂ) ≠ 0 := by rw [Complex.ofReal_ne_zero]; linarith
     exact_mod_cast this
-  have : ((d : ℂ) * ((0 : ℝ) : ℂ) ^ 2 - ((CChannel.p c 2 : ℝ) : ℂ)) / ((d : ℂ) * ((d : ℂ) ^ 2 - 1))
-      + ((d : ℂ) * ((CChannel.p c 2 : ℝ) : ℂ) - ((0 : ℝ) : ℂ) ^ 2) / ((d : ℂ) * ((d : ℂ) ^ 2 - 1))
-      = (((CChannel.p c 2 / ((d : ℝ) * (d + 1))) : ℝ) : ℂ) := by
+  have : ((d : ℂ) * ((0 : ℝ) : ℂ) ^ 2 - ((Rqc.PowerSums.p c 2 : ℝ) : ℂ)) / ((d : ℂ) * ((d : ℂ) ^ 2 - 1))
+      + ((d : ℂ) * ((Rqc.PowerSums.p c 2 : ℝ) : ℂ) - ((0 : ℝ) : ℂ) ^ 2) / ((d : ℂ) * ((d : ℂ) ^ 2 - 1))
+      = (((Rqc.PowerSums.p c 2 / ((d : ℝ) * (d + 1))) : ℝ) : ℂ) := by
     have : (d : ℂ) ^ 2 - 1 = ((d : ℂ) - 1) * (d + 1) := by ring
     rw [this]
     push_cast
@@ -623,27 +626,27 @@ theorem E_diag_sq (hc0 : ∑ i, c i = 0) (hd : 2 ≤ d) (k : Fin d) :
 
 /-- **`E C̃_kk³ = 2 p₃/(d(d+1)(d+2))`** -/
 theorem E_diag_cube (hc0 : ∑ i, c i = 0) (hd : 3 ≤ d) (k : Fin d) :
-    ∫ U, (Ct c U k k).re ^ 3 ∂haarU = 2 * CChannel.p c 3 / ((d : ℝ) * (d + 1) * (d + 2)) := by
+    ∫ U, (Ct c U k k).re ^ 3 ∂haarU = 2 * Rqc.PowerSums.p c 3 / ((d : ℝ) * (d + 1) * (d + 2)) := by
   have hpt : ∀ U : UG d, (Ct c U k k).re ^ 3 = (Ct c U k k * Ct c U k k * Ct c U k k).re := by
     intro U
     rw [← Ct_diag_real U k, ← Complex.ofReal_mul, ← Complex.ofReal_mul, Complex.ofReal_re,
       Complex.ofReal_re]; ring
   simp only [hpt]
   rw [integral_re' (by fun_prop), m3_def, H_val hc0 hd]
-  have : 2 * ((CChannel.p c 3 : ℝ) : ℂ) / ((d : ℂ) * (d + 1) * (d + 2))
-      = (((2 * CChannel.p c 3 / ((d : ℝ) * (d + 1) * (d + 2))) : ℝ) : ℂ) := by push_cast; ring
+  have : 2 * ((Rqc.PowerSums.p c 3 : ℝ) : ℂ) / ((d : ℂ) * (d + 1) * (d + 2))
+      = (((2 * Rqc.PowerSums.p c 3 / ((d : ℝ) * (d + 1) * (d + 2))) : ℝ) : ℂ) := by push_cast; ring
   rw [this, Complex.ofReal_re]
 
 /-- **`E ‖b‖² = k p₂/(d²-1)`** for the column `b = (C̃_ik)_{i<k}` -/
 theorem E_colAbove_normSq (hc0 : ∑ i, c i = 0) (k : ℕ) (hk : k < d) :
-    ∫ U, ∑ i : Fin k, ‖CChannel.colAbove k hk (Ct c U) i‖ ^ 2 ∂haarU
-      = k * CChannel.p c 2 / ((d : ℝ) ^ 2 - 1) := by
-  simp only [CChannel.colAbove]
+    ∫ U, ∑ i : Fin k, ‖Rqc.colAbove k hk (Ct c U) i‖ ^ 2 ∂haarU
+      = k * Rqc.PowerSums.p c 2 / ((d : ℝ) ^ 2 - 1) := by
+  simp only [Rqc.colAbove]
   rw [integral_finsetSum _ (fun i _ => (by fun_prop : Continuous fun U : UG d =>
     ‖Ct c U (Fin.castLE hk.le i) ⟨k, hk⟩‖ ^ 2).integrable_of_hasCompactSupport
       (HasCompactSupport.of_compactSpace _))]
   have : ∀ i : Fin k, ∫ U, ‖Ct c U (Fin.castLE hk.le i) ⟨k, hk⟩‖ ^ 2 ∂haarU
-      = CChannel.p c 2 / ((d : ℝ) ^ 2 - 1) := by
+      = Rqc.PowerSums.p c 2 / ((d : ℝ) ^ 2 - 1) := by
     intro i
     have hne : Fin.castLE hk.le i ≠ ⟨k, hk⟩ := by
       intro h; have := congrArg Fin.val h; simp at this; omega
@@ -653,27 +656,27 @@ theorem E_colAbove_normSq (hc0 : ∑ i, c i = 0) (k : ℕ) (hk : k < d) :
 
 /-- `b† C' b = Σ_{i,j<k} C̃_ki C̃_ij C̃_jk` -/
 theorem bCb_eq (k : ℕ) (hk : k < d) (U : UG d) :
-    star (CChannel.colAbove k hk (Ct c U)) ⬝ᵥ
-        (CChannel.topLeft k hk.le (Ct c U) *ᵥ CChannel.colAbove k hk (Ct c U))
+    star (Rqc.colAbove k hk (Ct c U)) ⬝ᵥ
+        (Rqc.topLeft k hk.le (Ct c U) *ᵥ Rqc.colAbove k hk (Ct c U))
       = ∑ i : Fin k, ∑ j : Fin k, Ct c U ⟨k, hk⟩ (Fin.castLE hk.le i) *
           Ct c U (Fin.castLE hk.le i) (Fin.castLE hk.le j) * Ct c U (Fin.castLE hk.le j) ⟨k, hk⟩ := by
-  simp only [dotProduct, Matrix.mulVec, Pi.star_apply, CChannel.colAbove, CChannel.topLeft,
+  simp only [dotProduct, Matrix.mulVec, Pi.star_apply, Rqc.colAbove, Rqc.topLeft,
     Ct_star, Finset.mul_sum]
   refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => by ring
 
 /-- **`E b† C' b = k (d k - 2) p₃ / ((d-2)(d-1)(d+1)(d+2))`** (the paper's `E₃(m)`, `m = k+1`) -/
 theorem E_bCb (hc0 : ∑ i, c i = 0) (hd : 3 ≤ d) (k : ℕ) (hk : k < d) :
-    ∫ U, (star (CChannel.colAbove k hk (Ct c U)) ⬝ᵥ
-        (CChannel.topLeft k hk.le (Ct c U) *ᵥ CChannel.colAbove k hk (Ct c U))).re ∂haarU
-      = k * (d * k - 2) * CChannel.p c 3 / (((d : ℝ) - 2) * (d - 1) * (d + 1) * (d + 2)) := by
+    ∫ U, (star (Rqc.colAbove k hk (Ct c U)) ⬝ᵥ
+        (Rqc.topLeft k hk.le (Ct c U) *ᵥ Rqc.colAbove k hk (Ct c U))).re ∂haarU
+      = k * (d * k - 2) * Rqc.PowerSums.p c 3 / (((d : ℝ) - 2) * (d - 1) * (d + 1) * (d + 2)) := by
   simp only [bCb_eq]
   rw [integral_re' (by fun_prop), integral_finsetSum _ (fun i _ => intg (by fun_prop))]
   set K : Fin d := ⟨k, hk⟩
   set ι := Fin.castLE hk.le
   have hιK : ∀ i, ι i ≠ K := by
     intro i h; have := congrArg Fin.val h; simp [ι, K] at this; omega
-  set G := ((CChannel.p c 3 : ℝ) : ℂ) / (((d : ℂ) - 1) * (d + 1) * (d + 2))
-  set F := (d : ℂ) * ((CChannel.p c 3 : ℝ) : ℂ) / (((d : ℂ) - 2) * (d - 1) * (d + 1) * (d + 2))
+  set G := ((Rqc.PowerSums.p c 3 : ℝ) : ℂ) / (((d : ℂ) - 1) * (d + 1) * (d + 2))
+  set F := (d : ℂ) * ((Rqc.PowerSums.p c 3 : ℝ) : ℂ) / (((d : ℂ) - 2) * (d - 1) * (d + 1) * (d + 2))
   have hrow : ∀ i : Fin k, ∫ U, ∑ j : Fin k, Ct c U K (ι i) * Ct c U (ι i) (ι j) * Ct c U (ι j) K
       ∂haarU = G + ((k : ℂ) - 1) * F := by
     intro i
@@ -688,7 +691,7 @@ theorem E_bCb (hc0 : ∑ i, c i = 0) (hd : 3 ≤ d) (k : ℕ) (hk : k < d) :
   simp only [hrow, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
   obtain ⟨h0, h1, h1', h2', h2⟩ := d_ne hd
   have : (k : ℂ) * (G + ((k : ℂ) - 1) * F)
-      = (((k * (d * k - 2) * CChannel.p c 3 / (((d : ℝ) - 2) * (d - 1) * (d + 1) * (d + 2)))
+      = (((k * (d * k - 2) * Rqc.PowerSums.p c 3 / (((d : ℝ) - 2) * (d - 1) * (d + 1) * (d + 2)))
           : ℝ) : ℂ) := by
     simp only [G, F]
     push_cast

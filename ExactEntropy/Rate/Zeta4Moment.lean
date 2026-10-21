@@ -1,9 +1,10 @@
 import ExactEntropy.Rate.ZStep
 import ExactEntropy.Fluct.Process
-import ExactEntropy.HC.Assembly
+import RqcLean.Spectral.HarishChandra.Assembly
 import ExactEntropy.CChannel.Zeta4Proof
 import ExactEntropy.CChannel.PivotRel
 import RqcLean.Probability.Integrable
+import RqcLean.Spectral.PowerSums
 
 /-!
 # Rate note §7: the fourth moment of `ζ = Z − 1` (`lem:bihari`, `prop:zeta4`)
@@ -149,12 +150,12 @@ theorem zeta4_step (hd : 4 ≤ d) (hB : IsUnit B.det) (htr : (Setting.stepMat B)
     (s : ℕ) :
     ∫ U, (Walk.Z B (s + 1) U - 1) ^ 4 ∂Walk.P (s + 1)
       ≤ ∫ U, (Walk.Z B s U - 1) ^ 4 ∂Walk.P s
-        + 6.5 * CChannel.κ d (Setting.stepC B) / (d : ℝ) ^ 2
+        + 6.5 * Rqc.PowerSums.κ d (Setting.stepC B) / (d : ℝ) ^ 2
             * ∫ U, (Walk.Z B s U - 1) ^ 2 * mu2 B s U ∂Walk.P s
         + 9 * cb d * h4 d (Setting.stepC B) / (d : ℝ) ^ 2 * ∫ U, mu2 B s U ^ 2 ∂Walk.P s := by
   have hd0 : (0 : ℕ) < d := by omega
   have hne : Nonempty (Fin d) := ⟨⟨0, hd0⟩⟩
-  set κ := CChannel.κ d (Setting.stepC B) with hκdef
+  set κ := Rqc.PowerSums.κ d (Setting.stepC B) with hκdef
   -- positivity of `tr X_s(V)`, for every `V`
   have hMpos : ∀ V : Fin s → Rqc.UG d, 0 < (Walk.X B s V).trace.re := by
     intro V
@@ -347,14 +348,14 @@ theorem zeta4_step (hd : 4 ≤ d) (hB : IsUnit B.det) (htr : (Setting.stepMat B)
 
 /-- `E μ₂(s)² ≤ ℳ(κ t)` for `s ≤ t` -/
 theorem Emu2sq_le (hd : 9 ≤ d) (hB : IsUnit B.det) (htr : (Setting.stepMat B).trace.re = d)
-    (hε : CChannel.ε (Setting.stepC B) ≤ 1 / 33) (s t : ℕ) (hst : s ≤ t) :
+    (hε : Rqc.PowerSums.ε (Setting.stepC B) ≤ 1 / 33) (s t : ℕ) (hst : s ≤ t) :
     ∫ U, mu2 B s U ^ 2 ∂Walk.P s
-      ≤ FluctSimple.Mb d (CChannel.κ d (Setting.stepC B) * t) (CChannel.ε (Setting.stepC B)) := by
+      ≤ FluctSimple.Mb d (Rqc.PowerSums.κ d (Setting.stepC B) * t) (Rqc.PowerSums.ε (Setting.stepC B)) := by
   have hd0 : (0:ℕ) < d := by omega
   set c := Setting.stepC B with hcdef
-  have hκ0 : 0 ≤ CChannel.κ d c := by
-    unfold CChannel.κ
-    apply div_nonneg (mul_nonneg (Nat.cast_nonneg d) (CChannel.p2_nonneg c))
+  have hκ0 : 0 ≤ Rqc.PowerSums.κ d c := by
+    unfold Rqc.PowerSums.κ
+    apply div_nonneg (mul_nonneg (Nat.cast_nonneg d) (Rqc.PowerSums.p2_nonneg c))
     have h9 : (9:ℝ) ≤ (d:ℝ) := by exact_mod_cast hd
     nlinarith
   have hstep : ∀ U, mu2 B s U ^ 2 ≤ Walk.m2 B s U ^ 2 := by
@@ -368,13 +369,13 @@ theorem Emu2sq_le (hd : 9 ≤ d) (hB : IsUnit B.det) (htr : (Setting.stepMat B).
   have h1 : (∫ U, mu2 B s U ^ 2 ∂Walk.P s) ≤ ∫ U, Walk.m2 B s U ^ 2 ∂Walk.P s :=
     integral_mono hintmu2 hintm2 hstep
   have h2 : (∫ U, Walk.m2 B s U ^ 2 ∂Walk.P s)
-      ≤ FluctSimple.Mb d (CChannel.κ d c * s) (CChannel.ε c) :=
-    Fluct.Em2sq_le_process B (HC.harishChandra d) (CChannel.zeta4Facts d) hd hB htr hε s
-  have h3 : FluctSimple.Mb d (CChannel.κ d c * s) (CChannel.ε c)
-      ≤ FluctSimple.Mb d (CChannel.κ d c * t) (CChannel.ε c) := by
+      ≤ FluctSimple.Mb d (Rqc.PowerSums.κ d c * s) (Rqc.PowerSums.ε c) :=
+    Fluct.Em2sq_le_process B (Rqc.HC.harishChandra d) (CChannel.zeta4Facts d) hd hB htr hε s
+  have h3 : FluctSimple.Mb d (Rqc.PowerSums.κ d c * s) (Rqc.PowerSums.ε c)
+      ≤ FluctSimple.Mb d (Rqc.PowerSums.κ d c * t) (Rqc.PowerSums.ε c) := by
     have hd0' : (0:ℝ) < d := by exact_mod_cast hd0
     have hst' : (s:ℝ) ≤ (t:ℝ) := by exact_mod_cast hst
-    exact Mb_mono d (CChannel.ε c) hd0' (norm_nonneg c)
+    exact Mb_mono d (Rqc.PowerSums.ε c) hd0' (norm_nonneg c)
       (Set.mem_Ici.mpr (mul_nonneg hκ0 (Nat.cast_nonneg s)))
       (Set.mem_Ici.mpr (mul_nonneg hκ0 (Nat.cast_nonneg t)))
       (mul_le_mul_of_nonneg_left hst' hκ0)
@@ -382,22 +383,22 @@ theorem Emu2sq_le (hd : 9 ≤ d) (hB : IsUnit B.det) (htr : (Setting.stepMat B).
 
 /-- the recursion in Bihari form: for `s < t`, `u_{s+1} ≤ u_s + A√u_s + B` -/
 theorem zeta4_rec (hd : 9 ≤ d) (hB : IsUnit B.det) (htr : (Setting.stepMat B).trace.re = d)
-    (hε : CChannel.ε (Setting.stepC B) ≤ 1 / 33) (t s : ℕ) (hst : s < t) :
-    let ℳ := FluctSimple.Mb d (CChannel.κ d (Setting.stepC B) * t) (CChannel.ε (Setting.stepC B))
+    (hε : Rqc.PowerSums.ε (Setting.stepC B) ≤ 1 / 33) (t s : ℕ) (hst : s < t) :
+    let ℳ := FluctSimple.Mb d (Rqc.PowerSums.κ d (Setting.stepC B) * t) (Rqc.PowerSums.ε (Setting.stepC B))
     ∫ U, (Walk.Z B (s + 1) U - 1) ^ 4 ∂Walk.P (s + 1)
       ≤ ∫ U, (Walk.Z B s U - 1) ^ 4 ∂Walk.P s
-        + 6.5 * CChannel.κ d (Setting.stepC B) * √ℳ / (d : ℝ) ^ 2
+        + 6.5 * Rqc.PowerSums.κ d (Setting.stepC B) * √ℳ / (d : ℝ) ^ 2
             * √(∫ U, (Walk.Z B s U - 1) ^ 4 ∂Walk.P s)
         + 9 * cb d * h4 d (Setting.stepC B) * ℳ / (d : ℝ) ^ 2 := by
   intro ℳ
   have hd0 : (0:ℕ) < d := by omega
   have hdR : (9:ℝ) ≤ (d:ℝ) := by exact_mod_cast hd
   set c := Setting.stepC B with hcdef
-  set κ := CChannel.κ d c with hκdef
+  set κ := Rqc.PowerSums.κ d c with hκdef
   have hstep := zeta4_step B (by omega : (4:ℕ) ≤ d) hB htr s
   have hκ0 : 0 ≤ κ := by
-    rw [hκdef]; unfold CChannel.κ
-    apply div_nonneg (mul_nonneg (Nat.cast_nonneg d) (CChannel.p2_nonneg c))
+    rw [hκdef]; unfold Rqc.PowerSums.κ
+    apply div_nonneg (mul_nonneg (Nat.cast_nonneg d) (Rqc.PowerSums.p2_nonneg c))
     nlinarith
   have hcb0 : 0 ≤ cb d := by
     unfold cb
@@ -474,50 +475,50 @@ set_option maxHeartbeats 1000000 in
 `k = t`, `t h₄ ≤ 3.387τε²/d²` from `h4_bounds` and `κ ≤ 1.004ε²`, `√2·9 c_b · 3.387 ≤ 150`,
 `cb_le`) -/
 theorem zeta4 (hd : 16 ≤ d) (hB : IsUnit B.det) (htr : (Setting.stepMat B).trace.re = d)
-    (hε : CChannel.ε (Setting.stepC B) ≤ 1 / 33) (t : ℕ) :
+    (hε : Rqc.PowerSums.ε (Setting.stepC B) ≤ 1 / 33) (t : ℕ) :
     ∫ U, (Walk.Z B t U - 1) ^ 4 ∂Walk.P t
-      ≤ Ub d (CChannel.κ d (Setting.stepC B) * t) (CChannel.ε (Setting.stepC B)) := by
+      ≤ Ub d (Rqc.PowerSums.κ d (Setting.stepC B) * t) (Rqc.PowerSums.ε (Setting.stepC B)) := by
   have hd9 : (9:ℕ) ≤ d := by omega
   have hd0 : (0:ℕ) < d := by omega
   have hdR : (16:ℝ) ≤ (d:ℝ) := by exact_mod_cast hd
   have hdR0 : (0:ℝ) < (d:ℝ) := by linarith
-  have hκ0 : 0 ≤ CChannel.κ d (Setting.stepC B) := by
-    unfold CChannel.κ
-    apply div_nonneg (mul_nonneg (Nat.cast_nonneg d) (CChannel.p2_nonneg _))
+  have hκ0 : 0 ≤ Rqc.PowerSums.κ d (Setting.stepC B) := by
+    unfold Rqc.PowerSums.κ
+    apply div_nonneg (mul_nonneg (Nat.cast_nonneg d) (Rqc.PowerSums.p2_nonneg _))
     nlinarith
-  have hε0 : 0 ≤ CChannel.ε (Setting.stepC B) := norm_nonneg _
+  have hε0 : 0 ≤ Rqc.PowerSums.ε (Setting.stepC B) := norm_nonneg _
   have hcb0 : 0 ≤ cb d := by unfold cb; apply div_nonneg <;> nlinarith
   have hcble : cb (d:ℝ) ≤ 3.4781 := (cb_le d hdR).2
   have hh40 : 0 ≤ h4 d (Setting.stepC B) := (h4_bounds (by omega : (2:ℕ) ≤ d) _).1
   have hh4le : h4 d (Setting.stepC B)
-      ≤ (3 * CChannel.κ d (Setting.stepC B) ^ 2
-          + 6 * CChannel.ε (Setting.stepC B) ^ 2 * CChannel.κ d (Setting.stepC B) / (d:ℝ))
+      ≤ (3 * Rqc.PowerSums.κ d (Setting.stepC B) ^ 2
+          + 6 * Rqc.PowerSums.ε (Setting.stepC B) ^ 2 * Rqc.PowerSums.κ d (Setting.stepC B) / (d:ℝ))
         / (d : ℝ) ^ 2 :=
     (h4_bounds (by omega : (2:ℕ) ≤ d) _).2
-  have hκε : CChannel.κ d (Setting.stepC B) ≤ 1.004 * CChannel.ε (Setting.stepC B) ^ 2 :=
-    CChannel.pivR_κ_le_eps hd (Setting.stepC B)
-  have hτ0 : 0 ≤ CChannel.κ d (Setting.stepC B) * (t : ℝ) :=
+  have hκε : Rqc.PowerSums.κ d (Setting.stepC B) ≤ 1.004 * Rqc.PowerSums.ε (Setting.stepC B) ^ 2 :=
+    Rqc.PowerSums.κ_le_eps hd (Setting.stepC B)
+  have hτ0 : 0 ≤ Rqc.PowerSums.κ d (Setting.stepC B) * (t : ℝ) :=
     mul_nonneg hκ0 (Nat.cast_nonneg t)
-  have hℳ0 : 0 ≤ FluctSimple.Mb d (CChannel.κ d (Setting.stepC B) * (t : ℝ))
-      (CChannel.ε (Setting.stepC B)) := by
+  have hℳ0 : 0 ≤ FluctSimple.Mb d (Rqc.PowerSums.κ d (Setting.stepC B) * (t : ℝ))
+      (Rqc.PowerSums.ε (Setting.stepC B)) := by
     unfold FluctSimple.Mb
     apply mul_nonneg (Real.exp_pos _).le
-    have e1 : (0:ℝ) ≤ (1 + CChannel.κ d (Setting.stepC B) * (t : ℝ)) ^ 2 := sq_nonneg _
-    have e2 : (0:ℝ) ≤ 8 * (CChannel.κ d (Setting.stepC B) * (t : ℝ)) ^ 3 / (3 * (d : ℝ)) :=
+    have e1 : (0:ℝ) ≤ (1 + Rqc.PowerSums.κ d (Setting.stepC B) * (t : ℝ)) ^ 2 := sq_nonneg _
+    have e2 : (0:ℝ) ≤ 8 * (Rqc.PowerSums.κ d (Setting.stepC B) * (t : ℝ)) ^ 3 / (3 * (d : ℝ)) :=
       div_nonneg (mul_nonneg (by norm_num) (pow_nonneg hτ0 3)) (by positivity)
-    have e3 : (0:ℝ) ≤ 4 * (CChannel.κ d (Setting.stepC B) * (t : ℝ)) ^ 4 / (d : ℝ) ^ 2 :=
+    have e3 : (0:ℝ) ≤ 4 * (Rqc.PowerSums.κ d (Setting.stepC B) * (t : ℝ)) ^ 4 / (d : ℝ) ^ 2 :=
       div_nonneg (mul_nonneg (by norm_num) (pow_nonneg hτ0 4)) (by positivity)
-    have e4 : (0:ℝ) ≤ 33 / 5 * (CChannel.κ d (Setting.stepC B) * (t : ℝ))
-        * CChannel.ε (Setting.stepC B)
-        * Real.exp (13 * (CChannel.κ d (Setting.stepC B) * (t : ℝ))
-            * CChannel.ε (Setting.stepC B) / (d : ℝ) ^ 2) :=
+    have e4 : (0:ℝ) ≤ 33 / 5 * (Rqc.PowerSums.κ d (Setting.stepC B) * (t : ℝ))
+        * Rqc.PowerSums.ε (Setting.stepC B)
+        * Real.exp (13 * (Rqc.PowerSums.κ d (Setting.stepC B) * (t : ℝ))
+            * Rqc.PowerSums.ε (Setting.stepC B) / (d : ℝ) ^ 2) :=
       mul_nonneg (mul_nonneg (mul_nonneg (by norm_num) hτ0) hε0) (Real.exp_pos _).le
     linarith
-  set A : ℝ := 6.5 * CChannel.κ d (Setting.stepC B)
-      * √(FluctSimple.Mb d (CChannel.κ d (Setting.stepC B) * (t : ℝ)) (CChannel.ε (Setting.stepC B)))
+  set A : ℝ := 6.5 * Rqc.PowerSums.κ d (Setting.stepC B)
+      * √(FluctSimple.Mb d (Rqc.PowerSums.κ d (Setting.stepC B) * (t : ℝ)) (Rqc.PowerSums.ε (Setting.stepC B)))
       / (d : ℝ) ^ 2 with hAdef
   set Bc : ℝ := 9 * cb d * h4 d (Setting.stepC B)
-      * FluctSimple.Mb d (CChannel.κ d (Setting.stepC B) * (t : ℝ)) (CChannel.ε (Setting.stepC B))
+      * FluctSimple.Mb d (Rqc.PowerSums.κ d (Setting.stepC B) * (t : ℝ)) (Rqc.PowerSums.ε (Setting.stepC B))
       / (d : ℝ) ^ 2 with hBcdef
   have hA0 : 0 ≤ A := by rw [hAdef]; positivity
   have hBc0 : 0 ≤ Bc := by
@@ -565,8 +566,8 @@ theorem zeta4 (hd : 16 ≤ d) (hB : IsUnit B.det) (htr : (Setting.stepMat B).tra
   rw [hwt] at hbihari
   refine hbihari.trans ?_
   -- numeric part: `(A t/2 + √(√2 Bc t))² ≤ Ub d τ ε`
-  set κ := CChannel.κ d (Setting.stepC B) with hκd
-  set ε := CChannel.ε (Setting.stepC B) with hεd
+  set κ := Rqc.PowerSums.κ d (Setting.stepC B) with hκd
+  set ε := Rqc.PowerSums.ε (Setting.stepC B) with hεd
   set τ : ℝ := κ * (t : ℝ) with hτd
   set ℳ := FluctSimple.Mb d τ ε with hℳd
   have hX : A * (t : ℝ) / 2 = 3.25 * τ * √ℳ / (d : ℝ) ^ 2 := by

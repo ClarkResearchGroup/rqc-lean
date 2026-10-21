@@ -3,6 +3,7 @@ import ExactEntropy.Rate4.Holder
 import ExactEntropy.Rate4.Renyi
 import ExactEntropy.Rate4.LogZ
 import Mathlib.Analysis.Complex.ExponentialBounds
+import RqcLean.Spectral.PowerSums
 
 /-!
 # Rate note 4, Proposition 3.5 (cubic remainder, l. 270–296): scalar form and process glue
@@ -172,16 +173,16 @@ theorem cubic_scalar (d τ ε : ℝ) (hd : 16 ≤ d) (hτ : 0 ≤ τ) (hτd : τ
 /-- **Proposition 3.5** on the process (glue) -/
 theorem cubic_bound {d : ℕ} (B : Matrix (Fin d) (Fin d) ℂ) (hB : IsUnit B.det)
     (htr : (Setting.stepMat B).trace.re = d) (hd : 16 ≤ d)
-    (hε : CChannel.ε (Setting.stepC B) ≤ 1 / 33) (hp2 : 0 < CChannel.p (Setting.stepC B) 2)
-    (t : ℕ) (_ht : 1 ≤ t) (hτd : CChannel.κ d (Setting.stepC B) * t ≤ (d : ℝ) / 8) :
+    (hε : Rqc.PowerSums.ε (Setting.stepC B) ≤ 1 / 33) (hp2 : 0 < Rqc.PowerSums.p (Setting.stepC B) 2)
+    (t : ℕ) (_ht : 1 ≤ t) (hτd : Rqc.PowerSums.κ d (Setting.stepC B) * t ≤ (d : ℝ) / 8) :
     |∫ U, Real.log (Walk.Z B t U) ∂Walk.P t + (∫ U, (Walk.Z B t U - 1) ^ 2 ∂Walk.P t) / 2
         + ∫ U, Walk.Dhat B t U / Walk.Z B t U * (Walk.Z B t U - 1) ^ 3 ∂Walk.P t|
-      ≤ Rc (CChannel.κ d (Setting.stepC B) * t) / (d : ℝ) ^ 3 := by
+      ≤ Rc (Rqc.PowerSums.κ d (Setting.stepC B) * t) / (d : ℝ) ^ 3 := by
   have hd0 : 0 < d := by omega
   have hdR : (16 : ℝ) ≤ d := by exact_mod_cast hd
-  set τ := CChannel.κ d (Setting.stepC B) * t with hτdef
-  set ε := CChannel.ε (Setting.stepC B)
-  have hκ := CChannel.pivR_κ_pos (by omega) _ hp2
+  set τ := Rqc.PowerSums.κ d (Setting.stepC B) * t with hτdef
+  set ε := Rqc.PowerSums.ε (Setting.stepC B)
+  have hκ := Rqc.PowerSums.κ_pos (by omega) _ hp2
   have hτ0 : 0 ≤ τ := mul_nonneg hκ.le (Nat.cast_nonneg t)
   have hε0 : 0 ≤ ε := norm_nonneg _
   have hZpos : ∀ U, 0 < Walk.Z B t U := fun U =>

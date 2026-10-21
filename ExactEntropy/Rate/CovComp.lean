@@ -2,9 +2,12 @@ import ExactEntropy.Rate.CovB
 import ExactEntropy.Rate.OneStep2
 import ExactEntropy.MeanVsD.Process
 import ExactEntropy.Fluct.Process
-import ExactEntropy.HC.Assembly
+import RqcLean.Spectral.HarishChandra.Assembly
 import ExactEntropy.Rate.CovCompT
 import RqcLean.Analysis.EulerMaclaurin
+import RqcLean.Spectral.Alternant
+import RqcLean.Spectral.PowerSums
+import RqcLean.Spectral.Psi
 
 /-!
 # Rate note §6: comparison of the covariances
@@ -27,7 +30,7 @@ The scalar lemmas (sums, exponential bounds) are in `Rate/CovCompT.lean`.
 -/
 
 open MeasureTheory Matrix Finset Real
-open Spherical (staircase shift)
+open Rqc.Spherical (staircase shift)
 
 noncomputable section
 
@@ -58,7 +61,7 @@ section process
 variable {k : ℕ} (B : Matrix (Fin (k + 2)) (Fin (k + 2)) ℂ)
 
 /-- `τ = κ t` for the step matrix -/
-abbrev tauB (t : ℕ) : ℝ := CChannel.κ (k + 2) (Setting.stepC B) * t
+abbrev tauB (t : ℕ) : ℝ := Rqc.PowerSums.κ (k + 2) (Setting.stepC B) * t
 
 /-- `Δ_I` -/
 def ΔI (t : ℕ) : ℝ :=
@@ -133,7 +136,7 @@ theorem covComp_split (hB : IsUnit B.det) (htr : (Setting.stepMat B).trace.re = 
     (t : ℕ) :
     ((k + 2 : ℕ) : ℝ) ^ 2 * (covDZ B t - covB (k + 2) (tauB B t))
       = ΔI B t + ΔII B t + ΔIII B t + ΔIV B t := by
-  have H := HC.harishChandra (k + 2)
+  have H := Rqc.HC.harishChandra (k + 2)
   have hEC := exactCov B H hB t (hasDerivAt_Psi1' (k := k + 1) B hB) (hasDerivAt_Psi2' B hB)
   have hED := Walk.E_Dhat (k := k + 1) B H hB htr t (OneStep.g1_hasDerivAt (k := k + 1) B hB)
   have hD0 : ((k + 2 : ℕ) : ℝ) ≠ 0 := by positivity
@@ -150,7 +153,7 @@ theorem covComp_split (hB : IsUnit B.det) (htr : (Setting.stepMat B).trace.re = 
     exact sum_congr rfl fun m hm => by rw [cc_w1_eq m hm]; unfold zB thetaB; ring
   have hc : 1 / (((k + 1 : ℕ) : ℝ) + 1) * ∑ i : Fin (k + 1),
         ((((k + 1 : ℕ) : ℝ) - i) / ((i : ℝ) + 1))
-          * Spectral.psi (shift (staircase (k + 1 + 1)) 1 i.succ) (Bᴴ * B) ^ t
+          * Rqc.Spectral.psi (shift (staircase (k + 1 + 1)) 1 i.succ) (Bᴴ * B) ^ t
       = ∑ m ∈ Icc 2 (k + 2), Wm (k + 2) m * OneStep.zeta B m ^ t := by
     rw [← cc_reindex2 k (fun m => Wm (k + 2) m * OneStep.zeta B m ^ t), mul_sum]
     refine sum_congr rfl fun i _ => ?_
@@ -215,15 +218,15 @@ theorem covComp_split (hB : IsUnit B.det) (htr : (Setting.stepMat B).trace.re = 
 /-! ## Standing facts on the process -/
 
 /-- `κ > 0`, `κ ≤ 1.004ε²`, `ε ≥ 0`, `0 ≤ q ≤ ε` -/
-private theorem cc_basic (hd : 16 ≤ k + 2) (hp2 : 0 < CChannel.p (Setting.stepC B) 2) :
-    0 < CChannel.κ (k + 2) (Setting.stepC B) ∧
-    CChannel.κ (k + 2) (Setting.stepC B) ≤ 1.004 * CChannel.ε (Setting.stepC B) ^ 2 ∧
-    0 ≤ CChannel.ε (Setting.stepC B) ∧
-    0 ≤ |CChannel.p (Setting.stepC B) 3| / CChannel.p (Setting.stepC B) 2 ∧
-    |CChannel.p (Setting.stepC B) 3| / CChannel.p (Setting.stepC B) 2
-      ≤ CChannel.ε (Setting.stepC B) :=
-  ⟨CChannel.pivR_κ_pos (by omega) _ hp2, CChannel.pivR_κ_le_eps hd _, norm_nonneg _,
-    div_nonneg (abs_nonneg _) hp2.le, by rw [div_le_iff₀ hp2]; exact CChannel.abs_p3_le _⟩
+private theorem cc_basic (hd : 16 ≤ k + 2) (hp2 : 0 < Rqc.PowerSums.p (Setting.stepC B) 2) :
+    0 < Rqc.PowerSums.κ (k + 2) (Setting.stepC B) ∧
+    Rqc.PowerSums.κ (k + 2) (Setting.stepC B) ≤ 1.004 * Rqc.PowerSums.ε (Setting.stepC B) ^ 2 ∧
+    0 ≤ Rqc.PowerSums.ε (Setting.stepC B) ∧
+    0 ≤ |Rqc.PowerSums.p (Setting.stepC B) 3| / Rqc.PowerSums.p (Setting.stepC B) 2 ∧
+    |Rqc.PowerSums.p (Setting.stepC B) 3| / Rqc.PowerSums.p (Setting.stepC B) 2
+      ≤ Rqc.PowerSums.ε (Setting.stepC B) :=
+  ⟨Rqc.PowerSums.κ_pos (by omega) _ hp2, Rqc.PowerSums.κ_le_eps hd _, norm_nonneg _,
+    div_nonneg (abs_nonneg _) hp2.le, by rw [div_le_iff₀ hp2]; exact Rqc.PowerSums.abs_p3_le _⟩
 
 /-- harmonic facts: `0 ≤ H_{d+1} − 3/2 ≤ 0.2152d`, `0 ≤ H_{d−1} − 2 ≤ 0.2152d`, `H_{d−1} − 1 ≤ 0.15d` -/
 private theorem cc_H_facts (k : ℕ) (hk : 16 ≤ k + 2) :
@@ -250,37 +253,37 @@ private theorem cc_H_facts (k : ℕ) (hk : 16 ≤ k + 2) :
 /-! ## The four bounds (standing hypotheses) -/
 
 variable (hB : IsUnit B.det) (htr : (Setting.stepMat B).trace.re = (k + 2 : ℕ)) (hd : 16 ≤ k + 2)
-  (hε : CChannel.ε (Setting.stepC B) ≤ 1 / 33) (hp2 : 0 < CChannel.p (Setting.stepC B) 2)
+  (hε : Rqc.PowerSums.ε (Setting.stepC B) ≤ 1 / 33) (hp2 : 0 < Rqc.PowerSums.p (Setting.stepC B) 2)
   (t : ℕ) (ht : 1 ≤ t) (hτd : tauB B t ≤ ((k + 2 : ℕ) : ℝ) / 8)
 include hB htr hd hε hp2 ht hτd
 
 /-- `|Δ_I|/d² ≤ 0.017 κ` (`(1+y)e^{−y} ≥ 1 − y²/2`, `(1−y′)e^{y′} ≥ 1 − y′²(1+y′)/2`,
 `0 ≤ H_{d+1} − 3/2, H_{d−1} − 2 ≤ 0.2152 d`) -/
 theorem abs_ΔI_le :
-    |ΔI B t| ≤ ((k + 2 : ℕ) : ℝ) ^ 2 * (0.017 * CChannel.κ (k + 2) (Setting.stepC B)) := by
+    |ΔI B t| ≤ ((k + 2 : ℕ) : ℝ) ^ 2 * (0.017 * Rqc.PowerSums.κ (k + 2) (Setting.stepC B)) := by
   obtain ⟨hκ0, hκε, hε0, -, -⟩ := cc_basic B hd hp2
   obtain ⟨hA0, hA1, hB0, hB1, -⟩ := cc_H_facts k hd
-  have hz2 : Walk.zeta2 B = 1 + CChannel.p (Setting.stepC B) 2
+  have hz2 : Walk.zeta2 B = 1 + Rqc.PowerSums.p (Setting.stepC B) 2
       / (((k + 2 : ℕ) : ℝ) * (((k + 2 : ℕ) : ℝ) + 1)) :=
-    Fluct.zeta2_stepMat B (HC.harishChandra _) (by omega) hB htr
-  have hz11 : Walk.zeta11 B = 1 - CChannel.p (Setting.stepC B) 2
+    Fluct.zeta2_stepMat B (Rqc.HC.harishChandra _) (by omega) hB htr
+  have hz11 : Walk.zeta11 B = 1 - Rqc.PowerSums.p (Setting.stepC B) 2
       / (((k + 2 : ℕ) : ℝ) * (((k + 2 : ℕ) : ℝ) - 1)) :=
-    Fluct.zeta11_stepMat B (HC.harishChandra _) (by omega) hB htr
-  have hκp : CChannel.κ (k + 2) (Setting.stepC B) = ((k + 2 : ℕ) : ℝ)
-      * CChannel.p (Setting.stepC B) 2 / (((k + 2 : ℕ) : ℝ) ^ 2 - 1) := rfl
+    Fluct.zeta11_stepMat B (Rqc.HC.harishChandra _) (by omega) hB htr
+  have hκp : Rqc.PowerSums.κ (k + 2) (Setting.stepC B) = ((k + 2 : ℕ) : ℝ)
+      * Rqc.PowerSums.p (Setting.stepC B) 2 / (((k + 2 : ℕ) : ℝ) ^ 2 - 1) := rfl
   have hn2 : n2 k = ((k + 2 : ℕ) : ℝ) * (((k + 2 : ℕ) : ℝ) + 1) / 2 := by
     unfold n2; push_cast; ring
   have hn11 : n11 k = ((k + 2 : ℕ) : ℝ) * (((k + 2 : ℕ) : ℝ) - 1) / 2 := by
     unfold n11; push_cast; ring
   have hD16 : (16 : ℝ) ≤ ((k + 2 : ℕ) : ℝ) := by exact_mod_cast hd
-  have hτd' : CChannel.κ (k + 2) (Setting.stepC B) * t ≤ ((k + 2 : ℕ) : ℝ) / 8 := hτd
+  have hτd' : Rqc.PowerSums.κ (k + 2) (Setting.stepC B) * t ≤ ((k + 2 : ℕ) : ℝ) / 8 := hτd
   have ht0 : (0 : ℝ) ≤ t := Nat.cast_nonneg t
   unfold ΔI alphaB alphaB' tauB
   rw [hz2, hz11, hn2, hn11]
   generalize Rqc.EulerMaclaurin.H (k + 3) - 3 / 2 = A at *
   generalize Rqc.EulerMaclaurin.H (k + 1) - 2 = A' at *
-  generalize CChannel.p (Setting.stepC B) 2 = p at *
-  generalize CChannel.κ (k + 2) (Setting.stepC B) = κ at *
+  generalize Rqc.PowerSums.p (Setting.stepC B) 2 = p at *
+  generalize Rqc.PowerSums.κ (k + 2) (Setting.stepC B) = κ at *
   generalize ((k + 2 : ℕ) : ℝ) = D at *
   have hD0 : 0 < D := by linarith
   have hD1 : D - 1 ≠ 0 := by linarith
@@ -297,7 +300,7 @@ theorem abs_ΔI_le :
   have ea : κ * t * (D - 1) / D ^ 2 = t * y := by rw [hydef]; ring
   have ea' : κ * t * (D + 1) / D ^ 2 = t * y' := by rw [hy'def]; ring
   rw [ea, ea']
-  have hε2 : CChannel.ε (Setting.stepC B) ^ 2 ≤ (1 / 33) ^ 2 := pow_le_pow_left₀ hε0 hε 2
+  have hε2 : Rqc.PowerSums.ε (Setting.stepC B) ^ 2 ≤ (1 / 33) ^ 2 := pow_le_pow_left₀ hε0 hε 2
   have hκs : κ ≤ 1 / 1000 := by linarith
   have hr1 : (D - 1) / D ≤ 1 := by rw [div_le_one hD0]; linarith
   have hr1' : 0 ≤ (D - 1) / D := div_nonneg (by linarith) hD0.le

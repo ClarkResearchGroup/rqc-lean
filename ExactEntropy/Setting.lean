@@ -1,5 +1,7 @@
 import ExactEntropy.Walk.Moments
-import ExactEntropy.CChannel.Basic
+import RqcLean.Spectral.PowerSums
+import RqcLean.Matrix.Cholesky
+import RqcLean.Spectral.Psi
 
 /-!
 # §0 Setting: the step matrix and its scalar statistics
@@ -29,13 +31,13 @@ noncomputable def stepC : Fin d → ℝ := fun i => stepEig B i - 1
 
 /-! ## Spectral facts about the step matrix -/
 
-/-- `ψ_α(A) = ψ_α(diag y_A)`: the spectral theorem and unitary invariance (`Spectral.psi_conj`) -/
+/-- `ψ_α(A) = ψ_α(diag y_A)`: the spectral theorem and unitary invariance (`Rqc.Spectral.psi_conj`) -/
 theorem psi_stepMat (α : Fin d → ℝ) :
-    Spectral.psi α (stepMat B) = Spectral.psi α (diagonal fun i => (stepEig B i : ℂ)) := by
+    Rqc.Spectral.psi α (stepMat B) = Rqc.Spectral.psi α (diagonal fun i => (stepEig B i : ℂ)) := by
   have h := (stepMat_isHermitian B).spectral_theorem
   rw [Unitary.conjStarAlgAut_apply] at h
   conv_lhs => rw [h]
-  exact Spectral.psi_conj α (stepMat_isHermitian B).eigenvectorUnitary _
+  exact Rqc.Spectral.psi_conj α (stepMat_isHermitian B).eigenvectorUnitary _
 
 /-- `tr A = Σ y_A` -/
 theorem trace_stepMat : (stepMat B).trace.re = ∑ i, stepEig B i := by
@@ -44,7 +46,7 @@ theorem trace_stepMat : (stepMat B).trace.re = ∑ i, stepEig B i := by
 
 /-- `y_A > 0` for invertible `B` -/
 theorem stepEig_pos (hB : IsUnit B.det) (i : Fin d) : 0 < stepEig B i :=
-  (Walk.gs_posDef_of_isUnit hB).eigenvalues_pos i
+  (Rqc.gs_posDef_of_isUnit hB).eigenvalues_pos i
 
 /-- `Σ c = 0` from the trace normalisation `tr A = d` -/
 theorem sum_stepC (htr : (stepMat B).trace.re = d) : ∑ i, stepC B i = 0 := by

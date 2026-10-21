@@ -1,5 +1,6 @@
 import ExactEntropy.Rate3.BulkInst
 import ExactEntropy.Rate3.Boundary
+import RqcLean.Spectral.PowerSums
 
 /-!
 # Rate note 3, §8: the two comparisons (`prop:cov`, `prop:dz2`, l. 357–370) — **proved** (glue)
@@ -28,11 +29,11 @@ private theorem sum_abs_W {d : ℕ} (τ : ℝ) (hτ : 0 ≤ τ) (f : ℕ → ℝ
 
 theorem cov3 {d : ℕ} (B : Matrix (Fin d) (Fin d) ℂ) (hB : IsUnit B.det)
     (htr : (Setting.stepMat B).trace.re = d) (hd : 16 ≤ d)
-    (hε : CChannel.ε (Setting.stepC B) ≤ 1 / 33) (hp2 : 0 < CChannel.p (Setting.stepC B) 2)
-    (t : ℕ) (ht : 1 ≤ t) (hτd : CChannel.κ d (Setting.stepC B) * t ≤ (d : ℝ) / 8) :
-    |dCov B t| ≤ CChannel.κ d (Setting.stepC B) * t * Rate2.qq (Setting.stepC B) / (d : ℝ) ^ 2
-        * (2.93 + 2.36 * Real.log d + 0.51 * (CChannel.κ d (Setting.stepC B) * t))
-      + 2.222 * CChannel.ε (Setting.stepC B) ^ 2 := by
+    (hε : Rqc.PowerSums.ε (Setting.stepC B) ≤ 1 / 33) (hp2 : 0 < Rqc.PowerSums.p (Setting.stepC B) 2)
+    (t : ℕ) (ht : 1 ≤ t) (hτd : Rqc.PowerSums.κ d (Setting.stepC B) * t ≤ (d : ℝ) / 8) :
+    |dCov B t| ≤ Rqc.PowerSums.κ d (Setting.stepC B) * t * Rate2.qq (Setting.stepC B) / (d : ℝ) ^ 2
+        * (2.93 + 2.36 * Real.log d + 0.51 * (Rqc.PowerSums.κ d (Setting.stepC B) * t))
+      + 2.222 * Rqc.PowerSums.ε (Setting.stepC B) ^ 2 := by
   obtain ⟨k, rfl⟩ : ∃ k, d = k + 3 := ⟨d - 3, by omega⟩
   have hr := regroup_cov B hB htr hd hε hp2 t
   have hI := dI_q B hB htr hd hε hp2 t ht hτd
@@ -43,12 +44,12 @@ theorem cov3 {d : ℕ} (B : Matrix (Fin d) (Fin d) ℂ) (hB : IsUnit B.det)
   set D : ℝ := ((k + 3 : ℕ) : ℝ) with hDdef
   have hD : (16 : ℝ) ≤ D := by rw [hDdef]; exact_mod_cast hd
   have hD2 : (0 : ℝ) < D ^ 2 := by positivity
-  have hκ0 := (CChannel.pivR_κ_pos (by omega) (Setting.stepC B) hp2).le
+  have hκ0 := (Rqc.PowerSums.κ_pos (by omega) (Setting.stepC B) hp2).le
   set τ := Rate2.tau3 B t with hτdef
   have hτ0 : 0 ≤ τ := mul_nonneg hκ0 (Nat.cast_nonneg t)
   set q := Rate2.qq (Setting.stepC B)
   have hq0 : 0 ≤ q := div_nonneg (abs_nonneg _) hp2.le
-  set ε := CChannel.ε (Setting.stepC B)
+  set ε := Rqc.PowerSums.ε (Setting.stepC B)
   set X := τ * q / D ^ 2 with hX
   have hX0 : 0 ≤ X := by positivity
   have hL : 0 ≤ Real.log D := Real.log_nonneg (by linarith)
@@ -71,11 +72,11 @@ theorem cov3 {d : ℕ} (B : Matrix (Fin d) (Fin d) ℂ) (hB : IsUnit B.det)
 
 theorem dz23 {d : ℕ} (B : Matrix (Fin d) (Fin d) ℂ) (hB : IsUnit B.det)
     (htr : (Setting.stepMat B).trace.re = d) (hd : 16 ≤ d)
-    (hε : CChannel.ε (Setting.stepC B) ≤ 1 / 33) (hp2 : 0 < CChannel.p (Setting.stepC B) 2)
-    (t : ℕ) (ht : 1 ≤ t) (hτd : CChannel.κ d (Setting.stepC B) * t ≤ (d : ℝ) / 8) :
-    |dZ2 B t| ≤ CChannel.κ d (Setting.stepC B) * t * Rate2.qq (Setting.stepC B) / (d : ℝ) ^ 2
+    (hε : Rqc.PowerSums.ε (Setting.stepC B) ≤ 1 / 33) (hp2 : 0 < Rqc.PowerSums.p (Setting.stepC B) 2)
+    (t : ℕ) (ht : 1 ≤ t) (hτd : Rqc.PowerSums.κ d (Setting.stepC B) * t ≤ (d : ℝ) / 8) :
+    |dZ2 B t| ≤ Rqc.PowerSums.κ d (Setting.stepC B) * t * Rate2.qq (Setting.stepC B) / (d : ℝ) ^ 2
         * (12.08 + 13.12 * Real.log d)
-      + 9.947 * CChannel.ε (Setting.stepC B) ^ 2 := by
+      + 9.947 * Rqc.PowerSums.ε (Setting.stepC B) ^ 2 := by
   obtain ⟨k, rfl⟩ : ∃ k, d = k + 3 := ⟨d - 3, by omega⟩
   have hr := regroup_dz2 B hB htr hd hε hp2 t
   have hA := GA_q B hB htr hd hε hp2 t ht hτd
@@ -90,12 +91,12 @@ theorem dz23 {d : ℕ} (B : Matrix (Fin d) (Fin d) ℂ) (hB : IsUnit B.det)
   have hD : (16 : ℝ) ≤ D := by rw [hDdef]; exact_mod_cast hd
   have hD2 : (0 : ℝ) < D ^ 2 := by positivity
   have hD3 : (0 : ℝ) < D ^ 3 := by positivity
-  have hκ0 := (CChannel.pivR_κ_pos (by omega) (Setting.stepC B) hp2).le
+  have hκ0 := (Rqc.PowerSums.κ_pos (by omega) (Setting.stepC B) hp2).le
   set τ := Rate2.tau3 B t with hτdef
   have hτ0 : 0 ≤ τ := mul_nonneg hκ0 (Nat.cast_nonneg t)
   set q := Rate2.qq (Setting.stepC B)
   have hq0 : 0 ≤ q := div_nonneg (abs_nonneg _) hp2.le
-  set ε := CChannel.ε (Setting.stepC B)
+  set ε := Rqc.PowerSums.ε (Setting.stepC B)
   set X := τ * q / D ^ 2 with hX
   have hX0 : 0 ≤ X := by positivity
   have hL : 0 ≤ Real.log D := Real.log_nonneg (by linarith)

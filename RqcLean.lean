@@ -10,17 +10,20 @@ import RqcLean.Haar.Basic
 import RqcLean.Haar.Commutant
 import RqcLean.Haar.Conj
 import RqcLean.Haar.MatrixIntegral
+import RqcLean.Haar.RowDirichlet
 import RqcLean.Haar.Twirl1
 import RqcLean.Haar.Twirl2
 import RqcLean.Haar.Twirl2Operator
 import RqcLean.Matrix.AffSq
 import RqcLean.Matrix.Basic
+import RqcLean.Matrix.Cholesky
 import RqcLean.Matrix.EntropyGrad
 import RqcLean.Matrix.Frame
 import RqcLean.Matrix.Frobenius
 import RqcLean.Matrix.Klein
 import RqcLean.Matrix.Loewner
 import RqcLean.Matrix.Log
+import RqcLean.Matrix.Pivot
 import RqcLean.Matrix.Poly
 import RqcLean.Matrix.SchurTest
 import RqcLean.Matrix.SpecSum
@@ -30,6 +33,15 @@ import RqcLean.Matrix.UnitaryInvariant
 import RqcLean.Probability.ChebSplit
 import RqcLean.Probability.Integrable
 import RqcLean.Probability.Path
+import RqcLean.Spectral.Alternant
+import RqcLean.Spectral.CharFormula
+import RqcLean.Spectral.HarishChandra.Assembly
+import RqcLean.Spectral.HarishChandra.BoxIntegral
+import RqcLean.Spectral.HarishChandra.Peel
+import RqcLean.Spectral.HarishChandra.Secular
+import RqcLean.Spectral.Labels
+import RqcLean.Spectral.PowerSums
+import RqcLean.Spectral.Psi
 
 /-!
 # RqcLean: moments of Haar-random unitary circuits (core library)

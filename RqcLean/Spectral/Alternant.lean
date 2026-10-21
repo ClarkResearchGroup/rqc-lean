@@ -39,7 +39,7 @@ Proved here, with no axioms beyond Mathlib's:
 
 open Matrix BigOperators Finset
 
-namespace Spherical
+namespace Rqc.Spherical
 
 variable {d : ℕ}
 
@@ -283,7 +283,8 @@ theorem vand_shift_staircase_one_succ {k : ℕ} (m : Fin k) :
 
 With `S = tr A`, `Q = tr A²`: `E (tr X_t)² = (d(d+1)/2) ζ₊^t + (d(d−1)/2) ζ₋^t`,
 `ζ₊ = (S²+Q)/(d(d+1)) = ψ_{δ+(2)}(A)`, `ζ₋ = (S²−Q)/(d(d−1)) = ψ_{δ+(1,1)}(A)`.
-This is the same closed form as `HaarTwirl.var_Z` (obtained there from degree-2 twirling), now from
+This is the same closed form as the project lemma `HaarTwirl.var_Z` (obtained there from degree-2
+twirling), now from
 the master formula; the two derivations share nothing but the process. -/
 
 section VarZ
@@ -639,8 +640,4 @@ theorem cm_succ_hasDerivAt (i : Fin k) : HasDerivAt (cm (k + 1) i.succ) (-(Rfac 
 
 end ED
 
-end Spherical
-
-#print axioms Spherical.master_pointwise
-#print axioms Spherical.vand_shift_mul
-#print axioms Spherical.cm_succ_hasDerivAt
+end Rqc.Spherical

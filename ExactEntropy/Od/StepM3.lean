@@ -1,6 +1,7 @@
 import ExactEntropy.Od.StepM2
 import RqcLean.Matrix.Frobenius
 import RqcLean.Matrix.SqrtResolvent
+import RqcLean.Spectral.PowerSums
 
 /-!
 # Od/StepM3: one step and iteration for `m̃₃` (od plan, row `StepM3`; `od_note.tex` Lemma M3, Thm mom (b))
@@ -323,13 +324,13 @@ theorem m3n_one (hd : 0 < d) : m3n (1 : Mat) = 1 := by
 /-- **Theorem mom (b), product form**: `E m̃₃(X_t) ≤ λ₃^t (1 + c_q τ + b₃ τ²)`,
 `λ₃ = 1 + b₁(ε,d) κ/d`, `τ = κ t` -/
 theorem Em3n_le_prod (B : Mat) (hd : 2 ≤ d) (htr : (Bᴴ * B).trace.re = d)
-    (hε1 : CChannel.ε (Setting.stepC B) < 1) (t : ℕ) :
+    (hε1 : Rqc.PowerSums.ε (Setting.stepC B) < 1) (t : ℕ) :
     ∫ V, m3n (Walk.X B t V) ∂Walk.P t
-      ≤ (1 + b1fn (CChannel.ε (Setting.stepC B)) d * CChannel.κ d (Setting.stepC B) / d) ^ t
-        * (1 + cq (CChannel.ε (Setting.stepC B)) * (CChannel.κ d (Setting.stepC B) * t)
-          + b3fn (CChannel.ε (Setting.stepC B)) * (CChannel.κ d (Setting.stepC B) * t) ^ 2) := by
-  set ε := CChannel.ε (Setting.stepC B) with hεdef
-  set κ := CChannel.κ d (Setting.stepC B) with hκdef
+      ≤ (1 + b1fn (Rqc.PowerSums.ε (Setting.stepC B)) d * Rqc.PowerSums.κ d (Setting.stepC B) / d) ^ t
+        * (1 + cq (Rqc.PowerSums.ε (Setting.stepC B)) * (Rqc.PowerSums.κ d (Setting.stepC B) * t)
+          + b3fn (Rqc.PowerSums.ε (Setting.stepC B)) * (Rqc.PowerSums.κ d (Setting.stepC B) * t) ^ 2) := by
+  set ε := Rqc.PowerSums.ε (Setting.stepC B) with hεdef
+  set κ := Rqc.PowerSums.κ d (Setting.stepC B) with hκdef
   have hε0 : 0 ≤ ε := norm_nonneg _
   have hd0 : 0 < d := by omega
   have hdR : (0 : ℝ) < d := by exact_mod_cast hd0
@@ -374,12 +375,12 @@ theorem Em3n_le_prod (B : Mat) (hd : 2 ≤ d) (htr : (Bᴴ * B).trace.re = d)
 
 /-- **Theorem mom (b)**: `E m̃₃(X_t) ≤ 1.732 (1+τ)² e^{6.65 τ/d}`, `τ = κ t` -/
 theorem Em3n_le (B : Mat) (hd : 16 ≤ d) (htr : (Bᴴ * B).trace.re = d)
-    (hε : CChannel.ε (Setting.stepC B) ≤ 1 / 33) (t : ℕ) :
+    (hε : Rqc.PowerSums.ε (Setting.stepC B) ≤ 1 / 33) (t : ℕ) :
     ∫ V, m3n (Walk.X B t V) ∂Walk.P t
-      ≤ 1.732 * (1 + CChannel.κ d (Setting.stepC B) * t) ^ 2
-        * Real.exp (6.65 * (CChannel.κ d (Setting.stepC B) * t) / d) := by
-  set ε := CChannel.ε (Setting.stepC B) with hεdef
-  set κ := CChannel.κ d (Setting.stepC B) with hκdef
+      ≤ 1.732 * (1 + Rqc.PowerSums.κ d (Setting.stepC B) * t) ^ 2
+        * Real.exp (6.65 * (Rqc.PowerSums.κ d (Setting.stepC B) * t) / d) := by
+  set ε := Rqc.PowerSums.ε (Setting.stepC B) with hεdef
+  set κ := Rqc.PowerSums.κ d (Setting.stepC B) with hκdef
   have hε0 : 0 ≤ ε := norm_nonneg _
   have hdR : (0 : ℝ) < d := by exact_mod_cast (by omega : 0 < d)
   have hdR16 : (16 : ℝ) ≤ d := by exact_mod_cast hd

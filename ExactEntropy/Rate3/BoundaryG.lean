@@ -1,5 +1,6 @@
 import ExactEntropy.Rate3.BoundaryGAux
 import RqcLean.Analysis.EulerMaclaurin
+import RqcLean.Spectral.PowerSums
 
 /-!
 # Rate note 3, §7: the boundary groups `G_A, G_B, G_C` in `q(τ/d²)K + bε²` form (l. 321–352)
@@ -30,7 +31,7 @@ section main
 
 variable {k : ℕ} (B : Matrix (Fin (k + 3)) (Fin (k + 3)) ℂ) (hB : IsUnit B.det)
   (htr : (Setting.stepMat B).trace.re = (k + 3 : ℕ)) (hd : 16 ≤ k + 3)
-  (hε : CChannel.ε (Setting.stepC B) ≤ 1 / 33) (hp2 : 0 < CChannel.p (Setting.stepC B) 2)
+  (hε : Rqc.PowerSums.ε (Setting.stepC B) ≤ 1 / 33) (hp2 : 0 < Rqc.PowerSums.p (Setting.stepC B) 2)
   (t : ℕ) (ht : 1 ≤ t) (hτd : Rate2.tau3 B t ≤ ((k + 3 : ℕ) : ℝ) / 8)
 include hB htr hd hε hp2 ht hτd
 
@@ -40,25 +41,25 @@ theorem GA_q :
     |Rate2.GA B t| ≤ ((k + 3 : ℕ) : ℝ) ^ 3
       * (Rate2.tau3 B t * Rate2.qq (Setting.stepC B) / ((k + 3 : ℕ) : ℝ) ^ 2
           * (1.652 * (1.118 + Real.log ((k + 3 : ℕ) : ℝ)))
-        + 0.1164 * CChannel.ε (Setting.stepC B) ^ 2) := by
+        + 0.1164 * Rqc.PowerSums.ε (Setting.stepC B) ^ 2) := by
   obtain ⟨⟨Δ3, h30, h3a, -, h3X⟩, ⟨Δ21, h210, h21a, -, h21X⟩, ⟨Δ111, h1110, h111a, -, h111X⟩,
     -, -, -, -, -, -, hE3, hE21, hE111⟩ := bg_zetas B htr hd hε hp2 t hτd
   obtain ⟨hw30, hw3q, hw3e, hw210, hw21q, hw21e, hw1110, hw111q, hw111e⟩ := bg_H k hd
   have hD16 : (16 : ℝ) ≤ ((k + 3 : ℕ) : ℝ) := by exact_mod_cast hd
   obtain ⟨n30, n3, n3q, n210, n21, n21q, n1110, n111, n111q, -, -⟩ := bg_dims hD16
-  have hκ0 : 0 < CChannel.κ (k + 3) (Setting.stepC B) := CChannel.pivR_κ_pos (by omega) _ hp2
-  have hκε : CChannel.κ (k + 3) (Setting.stepC B) ≤ 1.004 * CChannel.ε (Setting.stepC B) ^ 2 :=
-    CChannel.pivR_κ_le_eps hd _
+  have hκ0 : 0 < Rqc.PowerSums.κ (k + 3) (Setting.stepC B) := Rqc.PowerSums.κ_pos (by omega) _ hp2
+  have hκε : Rqc.PowerSums.κ (k + 3) (Setting.stepC B) ≤ 1.004 * Rqc.PowerSums.ε (Setting.stepC B) ^ 2 :=
+    Rqc.PowerSums.κ_le_eps hd _
   have hq0 : 0 ≤ Rate2.qq (Setting.stepC B) := div_nonneg (abs_nonneg _) hp2.le
-  have hτd' : CChannel.κ (k + 3) (Setting.stepC B) * t ≤ ((k + 3 : ℕ) : ℝ) / 8 := hτd
-  have hτ0 : 0 ≤ CChannel.κ (k + 3) (Setting.stepC B) * t := by positivity
+  have hτd' : Rqc.PowerSums.κ (k + 3) (Setting.stepC B) * t ≤ ((k + 3 : ℕ) : ℝ) / 8 := hτd
+  have hτ0 : 0 ≤ Rqc.PowerSums.κ (k + 3) (Setting.stepC B) * t := by positivity
   have hL0 : 0 ≤ Real.log ((k + 3 : ℕ) : ℝ) := Real.log_nonneg (by linarith)
   have hD1 : (2 : ℝ) < ((k + 3 : ℕ) : ℝ) := by linarith
   unfold Rate2.GA
   set D := ((k + 3 : ℕ) : ℝ) with hDdef
-  set κ := CChannel.κ (k + 3) (Setting.stepC B)
+  set κ := Rqc.PowerSums.κ (k + 3) (Setting.stepC B)
   set q := Rate2.qq (Setting.stepC B)
-  set ε := CChannel.ε (Setting.stepC B)
+  set ε := Rqc.PowerSums.ε (Setting.stepC B)
   set L := Real.log D
   have g3 := bg_GA_scalar (n := Rate2.nW3 D) (Hw := Rqc.EulerMaclaurin.H (k + 3 + 2) - 11 / 6)
     (E := exp (κ * t * Rate2.Lam3 D)) (Δ := Δ3)
@@ -96,19 +97,19 @@ set_option maxHeartbeats 3200000 in
 theorem GB_q :
     |Rate2.GB B t| ≤ ((k + 3 : ℕ) : ℝ) ^ 3
       * (Rate2.tau3 B t * Rate2.qq (Setting.stepC B) / ((k + 3 : ℕ) : ℝ) ^ 2 * 3.727
-        + 0.3931 * CChannel.ε (Setting.stepC B) ^ 2) := by
+        + 0.3931 * Rqc.PowerSums.ε (Setting.stepC B) ^ 2) := by
   obtain ⟨⟨Δ3, h30, h3a, h3s, h3X⟩, ⟨Δ21, h210, h21a, h21s, h21X⟩,
     ⟨Δ111, h1110, h111a, h111s, h111X⟩, hz3, ho3, hz21, ho21, hz111, ho111, hE3, hE21, hE111⟩ :=
     bg_zetas B htr hd hε hp2 t hτd
   have hD16 : (16 : ℝ) ≤ ((k + 3 : ℕ) : ℝ) := by exact_mod_cast hd
   obtain ⟨n30, n3, n3q, n210, n21, n21q, n1110, n111, n111q, -, -⟩ := bg_dims hD16
-  have hκ0 : 0 < CChannel.κ (k + 3) (Setting.stepC B) := CChannel.pivR_κ_pos (by omega) _ hp2
-  have hκε : CChannel.κ (k + 3) (Setting.stepC B) ≤ 1.004 * CChannel.ε (Setting.stepC B) ^ 2 :=
-    CChannel.pivR_κ_le_eps hd _
-  have hε0 : 0 ≤ CChannel.ε (Setting.stepC B) := norm_nonneg _
+  have hκ0 : 0 < Rqc.PowerSums.κ (k + 3) (Setting.stepC B) := Rqc.PowerSums.κ_pos (by omega) _ hp2
+  have hκε : Rqc.PowerSums.κ (k + 3) (Setting.stepC B) ≤ 1.004 * Rqc.PowerSums.ε (Setting.stepC B) ^ 2 :=
+    Rqc.PowerSums.κ_le_eps hd _
+  have hε0 : 0 ≤ Rqc.PowerSums.ε (Setting.stepC B) := norm_nonneg _
   have hq0 : 0 ≤ Rate2.qq (Setting.stepC B) := div_nonneg (abs_nonneg _) hp2.le
-  have hτd' : CChannel.κ (k + 3) (Setting.stepC B) * t ≤ ((k + 3 : ℕ) : ℝ) / 8 := hτd
-  have hτ0 : 0 ≤ CChannel.κ (k + 3) (Setting.stepC B) * t := by positivity
+  have hτd' : Rqc.PowerSums.κ (k + 3) (Setting.stepC B) * t ≤ ((k + 3 : ℕ) : ℝ) / 8 := hτd
+  have hτ0 : 0 ≤ Rqc.PowerSums.κ (k + 3) (Setting.stepC B) * t := by positivity
   have ht0 : (0 : ℝ) ≤ t := Nat.cast_nonneg t
   have hD0 : (0 : ℝ) < ((k + 3 : ℕ) : ℝ) := by linarith
   have hD2 : (0 : ℝ) < ((k + 3 : ℕ) : ℝ) - 2 := by linarith
@@ -123,9 +124,9 @@ theorem GB_q :
   unfold Rate2.omg at hBb hCb hDb
   unfold Rate2.GB
   set D := ((k + 3 : ℕ) : ℝ) with hDdef
-  set κ := CChannel.κ (k + 3) (Setting.stepC B)
+  set κ := Rqc.PowerSums.κ (k + 3) (Setting.stepC B)
   set q := Rate2.qq (Setting.stepC B)
-  set ε := CChannel.ε (Setting.stepC B)
+  set ε := Rqc.PowerSums.ε (Setting.stepC B)
   rw [hy] at hA1
   have hε1 : ε ^ 2 / (4 * (1 - ε)) ≤ 0.2579 * ε ^ 2 := by
     rw [div_le_iff₀ (by linarith)]; nlinarith [sq_nonneg ε]
@@ -169,10 +170,10 @@ theorem GB_q :
   have P111 : |Rate2.PhiD B - κ * Rate2.ellD D| ≤ 4.9 * (q * κ / D ^ 2) + 9.9 * ε ^ 2 * (κ / D) := by
     have e : Rate2.PhiD B - κ * Rate2.ellD D
         = (Rate2.PhiD B - κ * Rate2.ellD D
-          - (2 * CChannel.p (Setting.stepC B) 3 / (D * (D - 1) * (D - 2))
+          - (2 * Rqc.PowerSums.p (Setting.stepC B) 3 / (D * (D - 1) * (D - 2))
             + Rate2.k3 (k + 3) (Setting.stepC B) - 2 * Rate2.g3 (k + 3) (Setting.stepC B)
             - Rate2.h3 (k + 3) (Setting.stepC B) / 6))
-          + (2 * CChannel.p (Setting.stepC B) 3 / (D * (D - 1) * (D - 2))
+          + (2 * Rqc.PowerSums.p (Setting.stepC B) 3 / (D * (D - 1) * (D - 2))
             + Rate2.k3 (k + 3) (Setting.stepC B) - 2 * Rate2.g3 (k + 3) (Setting.stepC B)
             - Rate2.h3 (k + 3) (Setting.stepC B) / 6) := by ring
     rw [e]
@@ -247,17 +248,17 @@ set_option maxHeartbeats 1600000 in
 theorem GC_q :
     |Rate2.GC B t| ≤ ((k + 3 : ℕ) : ℝ) ^ 3
       * (Rate2.tau3 B t * Rate2.qq (Setting.stepC B) / ((k + 3 : ℕ) : ℝ) ^ 2 * 0.551
-        + 0.2346 * CChannel.ε (Setting.stepC B) ^ 2) := by
+        + 0.2346 * Rqc.PowerSums.ε (Setting.stepC B) ^ 2) := by
   have hD16 : (16 : ℝ) ≤ ((k + 3 : ℕ) : ℝ) := by exact_mod_cast hd
   obtain ⟨-, -, -, -, -, -, -, -, -, n110, n11⟩ := bg_dims hD16
-  have hκ0 : 0 < CChannel.κ (k + 3) (Setting.stepC B) := CChannel.pivR_κ_pos (by omega) _ hp2
-  have hκε : CChannel.κ (k + 3) (Setting.stepC B) ≤ 1.004 * CChannel.ε (Setting.stepC B) ^ 2 :=
-    CChannel.pivR_κ_le_eps hd _
-  have hε0 : 0 ≤ CChannel.ε (Setting.stepC B) := norm_nonneg _
+  have hκ0 : 0 < Rqc.PowerSums.κ (k + 3) (Setting.stepC B) := Rqc.PowerSums.κ_pos (by omega) _ hp2
+  have hκε : Rqc.PowerSums.κ (k + 3) (Setting.stepC B) ≤ 1.004 * Rqc.PowerSums.ε (Setting.stepC B) ^ 2 :=
+    Rqc.PowerSums.κ_le_eps hd _
+  have hε0 : 0 ≤ Rqc.PowerSums.ε (Setting.stepC B) := norm_nonneg _
   have hq0 : 0 ≤ Rate2.qq (Setting.stepC B) := div_nonneg (abs_nonneg _) hp2.le
-  have hqε : Rate2.qq (Setting.stepC B) ≤ CChannel.ε (Setting.stepC B) := by
-    unfold Rate2.qq; rw [div_le_iff₀ hp2]; exact CChannel.abs_p3_le _
-  have hτd' : CChannel.κ (k + 3) (Setting.stepC B) * t ≤ ((k + 3 : ℕ) : ℝ) / 8 := hτd
+  have hqε : Rate2.qq (Setting.stepC B) ≤ Rqc.PowerSums.ε (Setting.stepC B) := by
+    unfold Rate2.qq; rw [div_le_iff₀ hp2]; exact Rqc.PowerSums.abs_p3_le _
+  have hτd' : Rqc.PowerSums.κ (k + 3) (Setting.stepC B) * t ≤ ((k + 3 : ℕ) : ℝ) / 8 := hτd
   have ht0 : (0 : ℝ) ≤ t := Nat.cast_nonneg t
   have hD0 : (0 : ℝ) < ((k + 3 : ℕ) : ℝ) := by linarith
   have hE := Rate2.PsiE_bound B htr hd hε hp2
@@ -266,9 +267,9 @@ theorem GC_q :
   unfold Rate2.GC
   unfold Rate2.LamE at hE ⊢
   set D := ((k + 3 : ℕ) : ℝ) with hDdef
-  set κ := CChannel.κ (k + 3) (Setting.stepC B)
+  set κ := Rqc.PowerSums.κ (k + 3) (Setting.stepC B)
   set q := Rate2.qq (Setting.stepC B)
-  set ε := CChannel.ε (Setting.stepC B)
+  set ε := Rqc.PowerSums.ε (Setting.stepC B)
   have hε2 : ε ^ 2 ≤ 1 / 1089 := by nlinarith
   have hκs : κ ≤ 0.000922 := by nlinarith
   have hq : q ≤ 1 / 33 := hqε.trans hε

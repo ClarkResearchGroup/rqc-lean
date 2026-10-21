@@ -1,6 +1,7 @@
 import ExactEntropy.Rate2.Comp2
 import ExactEntropy.Rate2.Deriv3
 import RqcLean.Analysis.EulerMaclaurin
+import RqcLean.Spectral.PowerSums
 
 /-!
 # Helpers for `Rate3/BoundaryG.lean` (rate note 3, §7, groups `G_A, G_B, G_C`)
@@ -383,58 +384,58 @@ section process
 
 variable {k : ℕ} (B : Matrix (Fin (k + 3)) (Fin (k + 3)) ℂ)
   (htr : (Setting.stepMat B).trace.re = (k + 3 : ℕ)) (hd : 16 ≤ k + 3)
-  (hε : CChannel.ε (Setting.stepC B) ≤ 1 / 33) (hp2 : 0 < CChannel.p (Setting.stepC B) 2)
+  (hε : Rqc.PowerSums.ε (Setting.stepC B) ≤ 1 / 33) (hp2 : 0 < Rqc.PowerSums.p (Setting.stepC B) 2)
   (t : ℕ) (hτd : Rate2.tau3 B t ≤ ((k + 3 : ℕ) : ℝ) / 8)
 include htr hd hε hp2 hτd
 
 set_option maxHeartbeats 1600000 in
 /-- the three partition values: powers, distance to `1`, lower bounds, and the Brownian exponentials -/
 theorem bg_zetas :
-    (∃ Δ : ℝ, 0 ≤ Δ ∧ Δ ≤ 1 / (1 - 0.0007) * (CChannel.κ (k + 3) (Setting.stepC B) * t
+    (∃ Δ : ℝ, 0 ≤ Δ ∧ Δ ≤ 1 / (1 - 0.0007) * (Rqc.PowerSums.κ (k + 3) (Setting.stepC B) * t
           / ((k + 3 : ℕ) : ℝ) ^ 2 * (2 * Rate2.qq (Setting.stepC B)
-            + 9 * CChannel.κ (k + 3) (Setting.stepC B))) ∧ Δ ≤ 0.0008
-        ∧ |Rate2.zeta3 B ^ t - exp (CChannel.κ (k + 3) (Setting.stepC B) * t
+            + 9 * Rqc.PowerSums.κ (k + 3) (Setting.stepC B))) ∧ Δ ≤ 0.0008
+        ∧ |Rate2.zeta3 B ^ t - exp (Rqc.PowerSums.κ (k + 3) (Setting.stepC B) * t
             * Rate2.Lam3 ((k + 3 : ℕ) : ℝ))|
-          ≤ exp (CChannel.κ (k + 3) (Setting.stepC B) * t * Rate2.Lam3 ((k + 3 : ℕ) : ℝ)) * Δ)
-    ∧ (∃ Δ : ℝ, 0 ≤ Δ ∧ Δ ≤ 1 / (1 - 0.0007) * (CChannel.κ (k + 3) (Setting.stepC B) * t
+          ≤ exp (Rqc.PowerSums.κ (k + 3) (Setting.stepC B) * t * Rate2.Lam3 ((k + 3 : ℕ) : ℝ)) * Δ)
+    ∧ (∃ Δ : ℝ, 0 ≤ Δ ∧ Δ ≤ 1 / (1 - 0.0007) * (Rqc.PowerSums.κ (k + 3) (Setting.stepC B) * t
           / ((k + 3 : ℕ) : ℝ) ^ 2 * (1 * Rate2.qq (Setting.stepC B)
-            + 0.036 * CChannel.κ (k + 3) (Setting.stepC B))) ∧ Δ ≤ 0.0008
-        ∧ |Rate2.zeta21 B ^ t - exp (CChannel.κ (k + 3) (Setting.stepC B) * t
+            + 0.036 * Rqc.PowerSums.κ (k + 3) (Setting.stepC B))) ∧ Δ ≤ 0.0008
+        ∧ |Rate2.zeta21 B ^ t - exp (Rqc.PowerSums.κ (k + 3) (Setting.stepC B) * t
             * Rate2.Lam21 ((k + 3 : ℕ) : ℝ))|
-          ≤ exp (CChannel.κ (k + 3) (Setting.stepC B) * t * Rate2.Lam21 ((k + 3 : ℕ) : ℝ)) * Δ)
-    ∧ (∃ Δ : ℝ, 0 ≤ Δ ∧ Δ ≤ 1 / (1 - 0.0007) * (CChannel.κ (k + 3) (Setting.stepC B) * t
+          ≤ exp (Rqc.PowerSums.κ (k + 3) (Setting.stepC B) * t * Rate2.Lam21 ((k + 3 : ℕ) : ℝ)) * Δ)
+    ∧ (∃ Δ : ℝ, 0 ≤ Δ ∧ Δ ≤ 1 / (1 - 0.0007) * (Rqc.PowerSums.κ (k + 3) (Setting.stepC B) * t
           / ((k + 3 : ℕ) : ℝ) ^ 2 * (2 * (((k + 3 : ℕ) : ℝ) + 1) / (((k + 3 : ℕ) : ℝ) - 2)
-            * Rate2.qq (Setting.stepC B) + 10.2 * CChannel.κ (k + 3) (Setting.stepC B)))
+            * Rate2.qq (Setting.stepC B) + 10.2 * Rqc.PowerSums.κ (k + 3) (Setting.stepC B)))
         ∧ Δ ≤ 0.0008
-        ∧ |Rate2.zeta111 B ^ t - exp (CChannel.κ (k + 3) (Setting.stepC B) * t
+        ∧ |Rate2.zeta111 B ^ t - exp (Rqc.PowerSums.κ (k + 3) (Setting.stepC B) * t
             * Rate2.Lam111 ((k + 3 : ℕ) : ℝ))|
-          ≤ exp (CChannel.κ (k + 3) (Setting.stepC B) * t * Rate2.Lam111 ((k + 3 : ℕ) : ℝ)) * Δ)
-    ∧ 1 ≤ Rate2.zeta3 B ∧ |1 - Rate2.zeta3 B| ≤ 3 * CChannel.κ (k + 3) (Setting.stepC B) / ((k + 3 : ℕ) : ℝ)
+          ≤ exp (Rqc.PowerSums.κ (k + 3) (Setting.stepC B) * t * Rate2.Lam111 ((k + 3 : ℕ) : ℝ)) * Δ)
+    ∧ 1 ≤ Rate2.zeta3 B ∧ |1 - Rate2.zeta3 B| ≤ 3 * Rqc.PowerSums.κ (k + 3) (Setting.stepC B) / ((k + 3 : ℕ) : ℝ)
     ∧ 0.9999 ≤ Rate2.zeta21 B
-    ∧ |1 - Rate2.zeta21 B| ≤ 0.2 * CChannel.κ (k + 3) (Setting.stepC B) / ((k + 3 : ℕ) : ℝ)
+    ∧ |1 - Rate2.zeta21 B| ≤ 0.2 * Rqc.PowerSums.κ (k + 3) (Setting.stepC B) / ((k + 3 : ℕ) : ℝ)
     ∧ 0.9998 ≤ Rate2.zeta111 B
-    ∧ |1 - Rate2.zeta111 B| ≤ 3.2 * CChannel.κ (k + 3) (Setting.stepC B) / ((k + 3 : ℕ) : ℝ)
-    ∧ exp (CChannel.κ (k + 3) (Setting.stepC B) * t * Rate2.Lam3 ((k + 3 : ℕ) : ℝ)) ≤ 1.4557
-    ∧ exp (CChannel.κ (k + 3) (Setting.stepC B) * t * Rate2.Lam21 ((k + 3 : ℕ) : ℝ)) ≤ 1
-    ∧ exp (CChannel.κ (k + 3) (Setting.stepC B) * t * Rate2.Lam111 ((k + 3 : ℕ) : ℝ)) ≤ 1 := by
-  have hκ0 : 0 < CChannel.κ (k + 3) (Setting.stepC B) := CChannel.pivR_κ_pos (by omega) _ hp2
-  have hκε : CChannel.κ (k + 3) (Setting.stepC B) ≤ 1.004 * CChannel.ε (Setting.stepC B) ^ 2 :=
-    CChannel.pivR_κ_le_eps hd _
-  have hε0 : 0 ≤ CChannel.ε (Setting.stepC B) := norm_nonneg _
+    ∧ |1 - Rate2.zeta111 B| ≤ 3.2 * Rqc.PowerSums.κ (k + 3) (Setting.stepC B) / ((k + 3 : ℕ) : ℝ)
+    ∧ exp (Rqc.PowerSums.κ (k + 3) (Setting.stepC B) * t * Rate2.Lam3 ((k + 3 : ℕ) : ℝ)) ≤ 1.4557
+    ∧ exp (Rqc.PowerSums.κ (k + 3) (Setting.stepC B) * t * Rate2.Lam21 ((k + 3 : ℕ) : ℝ)) ≤ 1
+    ∧ exp (Rqc.PowerSums.κ (k + 3) (Setting.stepC B) * t * Rate2.Lam111 ((k + 3 : ℕ) : ℝ)) ≤ 1 := by
+  have hκ0 : 0 < Rqc.PowerSums.κ (k + 3) (Setting.stepC B) := Rqc.PowerSums.κ_pos (by omega) _ hp2
+  have hκε : Rqc.PowerSums.κ (k + 3) (Setting.stepC B) ≤ 1.004 * Rqc.PowerSums.ε (Setting.stepC B) ^ 2 :=
+    Rqc.PowerSums.κ_le_eps hd _
+  have hε0 : 0 ≤ Rqc.PowerSums.ε (Setting.stepC B) := norm_nonneg _
   have hq0 : 0 ≤ Rate2.qq (Setting.stepC B) := div_nonneg (abs_nonneg _) hp2.le
-  have hqε : Rate2.qq (Setting.stepC B) ≤ CChannel.ε (Setting.stepC B) := by
-    unfold Rate2.qq; rw [div_le_iff₀ hp2]; exact CChannel.abs_p3_le _
+  have hqε : Rate2.qq (Setting.stepC B) ≤ Rqc.PowerSums.ε (Setting.stepC B) := by
+    unfold Rate2.qq; rw [div_le_iff₀ hp2]; exact Rqc.PowerSums.abs_p3_le _
   obtain ⟨e3, e21, e111⟩ := Rate2.zeta_deg3_err B htr (by omega) (by linarith) hp2
   have hD16 : (16 : ℝ) ≤ ((k + 3 : ℕ) : ℝ) := by exact_mod_cast hd
-  have hτd' : CChannel.κ (k + 3) (Setting.stepC B) * t ≤ ((k + 3 : ℕ) : ℝ) / 8 := hτd
+  have hτd' : Rqc.PowerSums.κ (k + 3) (Setting.stepC B) * t ≤ ((k + 3 : ℕ) : ℝ) / 8 := hτd
   have ht0 : (0 : ℝ) ≤ t := Nat.cast_nonneg t
   unfold Rate2.Lam3 Rate2.Lam21 Rate2.Lam111 at *
   generalize Rate2.zeta3 B = z3 at *
   generalize Rate2.zeta21 B = z21 at *
   generalize Rate2.zeta111 B = z111 at *
   generalize Rate2.qq (Setting.stepC B) = q at *
-  generalize CChannel.ε (Setting.stepC B) = ε at *
-  generalize CChannel.κ (k + 3) (Setting.stepC B) = κ at *
+  generalize Rqc.PowerSums.ε (Setting.stepC B) = ε at *
+  generalize Rqc.PowerSums.κ (k + 3) (Setting.stepC B) = κ at *
   generalize ((k + 3 : ℕ) : ℝ) = D at *
   have hD0 : 0 < D := by linarith
   have hε2 : ε ^ 2 ≤ 1 / 1089 := by nlinarith

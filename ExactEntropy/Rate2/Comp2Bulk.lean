@@ -1,4 +1,5 @@
 import ExactEntropy.Rate2.Deriv3
+import RqcLean.Spectral.PowerSums
 
 /-!
 # Rate note 2, §6 group (D): the bulk labels (l. 616–627)
@@ -23,7 +24,7 @@ section defs
 variable {k : ℕ} (B : Matrix (Fin (k + 3)) (Fin (k + 3)) ℂ)
 
 /-- `τ = κt` for the step matrix, `d = k + 3` -/
-abbrev tau3 (t : ℕ) : ℝ := CChannel.κ (k + 3) (Setting.stepC B) * t
+abbrev tau3 (t : ℕ) : ℝ := Rqc.PowerSums.κ (k + 3) (Setting.stepC B) * t
 
 /-- group (D), `μ = (2)` -/
 def GD2 (t : ℕ) : ℝ :=

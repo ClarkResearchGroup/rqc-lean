@@ -2,6 +2,8 @@ import ExactEntropy.CChannel.PivotAlgebra
 import ExactEntropy.HaarCubic
 import RqcLean.Analysis.LogTaylor
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
+import RqcLean.Spectral.Alternant
+import RqcLean.Spectral.PowerSums
 
 /-!
 # Proposition `relnew` of `exact_entropy_pivot.tex` (the per-step eigenvalue via the pivot formula)
@@ -9,113 +11,22 @@ import Mathlib.MeasureTheory.Integral.DominatedConvergence
 With `y` the spectrum (`c = y − 1`, `Σ c = 0`, `ε = ‖c‖ ≤ 1/33`) and `2 ≤ m ≤ d`:
 
 * `zetaP y m := E_U π_{m−1}(U diag(y) U†)` (0-indexed Cholesky pivot, Haar measure on `U(d)`);
-* `pivot_tendsto`, `pivot_tendsto_shift`: `ψ_{δ+ne_m}(y) → zetaP y m` as `n → 1`, `n ≠ 1`
-  (Theorem `pivot`(ii): `PivotFacts` at `n ∈ (0,2) \ {1}` and dominated convergence, `π ∈ [1/2, 2]`);
 * `pivot_rel`: `zetaP y m − 1 = −(κ(m−1)/d)(1 + η')`, `|η'| ≤ ρmP d m c` with
   `ρmP = |p₃|/p₂ · σ_m + ε²/(1−ε)`, `σ_m = (d(m−1)−2)/(d²−4)` (integrate Lemma `schur`(ii),
   `E C̃_kk = 0`, `E|b|² = κ(m−1)/d`, `E b†C'b = E₃`, `0 ≤ E R ≤ ε²/(1−ε) E|b|²`);
 * `pivot_rel_log`: the log form; `ρmP_le`, `κρP_le_half`: the scalar bounds.
 
 No dependence on `SchurFacts`-based files (`ZetaLimit`, `PerStepRel`, `CrudeAndTail`, `SmoothRegime`, …):
-small helper lemmas are copied here with the prefix `pivR_`.
+the scalar bounds on `p`, `ε`, `κ` are in `RqcLean/Spectral/PowerSums.lean` (`Rqc.PowerSums`).
 -/
 
-open Matrix MeasureTheory Spherical Filter Topology
+open Rqc (colAbove schurPivot topLeft)
+open Rqc.PowerSums
+open Matrix MeasureTheory Rqc.Spherical Filter Topology
 
 namespace CChannel
 
 noncomputable section
-
-/-! ## Local scalar helpers (copies, to avoid importing the AX1/AX3 files) -/
-
-theorem pivR_abs_le_eps {d : ℕ} (c : Fin d → ℝ) (i : Fin d) : |c i| ≤ ε c := by
-  have := norm_le_pi_norm c i
-  rwa [Real.norm_eq_abs] at this
-
-theorem pivR_eps_nonneg {d : ℕ} (c : Fin d → ℝ) : 0 ≤ ε c := norm_nonneg c
-
-theorem pivR_p2_nonneg {d : ℕ} (c : Fin d → ℝ) : 0 ≤ p c 2 :=
-  Finset.sum_nonneg fun _ _ => sq_nonneg _
-
-theorem pivR_p2_le {d : ℕ} (c : Fin d → ℝ) : p c 2 ≤ d * ε c ^ 2 := by
-  unfold p
-  calc ∑ i, c i ^ 2 ≤ ∑ _i : Fin d, ε c ^ 2 := by
-        apply Finset.sum_le_sum
-        intro i _
-        rw [← sq_abs]
-        exact pow_le_pow_left₀ (abs_nonneg _) (pivR_abs_le_eps c i) 2
-    _ = d * ε c ^ 2 := by simp
-
-theorem pivR_abs_p3_le {d : ℕ} (c : Fin d → ℝ) : |p c 3| ≤ ε c * p c 2 := by
-  unfold p
-  rw [Finset.mul_sum]
-  refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun i _ => ?_)
-  rw [abs_pow, pow_succ, sq_abs, mul_comm]
-  exact mul_le_mul_of_nonneg_right (pivR_abs_le_eps c i) (sq_nonneg _)
-
-theorem pivR_κ_pos {d : ℕ} (hd : 2 ≤ d) (c : Fin d → ℝ) (hp2 : 0 < p c 2) : 0 < κ d c := by
-  have hd' : (2 : ℝ) ≤ d := by exact_mod_cast hd
-  unfold κ
-  apply div_pos (mul_pos (by linarith) hp2)
-  nlinarith
-
-/-- `κ ≤ 2 ε²` for `d ≥ 2` -/
-theorem pivR_κ_le_two {d : ℕ} (hd : 2 ≤ d) (c : Fin d → ℝ) : κ d c ≤ 2 * ε c ^ 2 := by
-  have hd' : (2 : ℝ) ≤ (d : ℝ) := by exact_mod_cast hd
-  have hp2le := pivR_p2_le c
-  have hesq : (0 : ℝ) ≤ ε c ^ 2 := sq_nonneg _
-  have hd21 : (0 : ℝ) < (d : ℝ) ^ 2 - 1 := by nlinarith
-  unfold κ
-  rw [div_le_iff₀ hd21]
-  nlinarith [mul_le_mul_of_nonneg_left hp2le (by linarith : (0 : ℝ) ≤ (d : ℝ)),
-    mul_nonneg hesq (by nlinarith : (0 : ℝ) ≤ (d : ℝ) ^ 2 - 2)]
-
-/-- `κ ≤ 1.004 ε²` for `d ≥ 16` (copy of `MeanSimple.κ_le_eps`) -/
-theorem pivR_κ_le_eps {d : ℕ} (hd : 16 ≤ d) (c : Fin d → ℝ) : κ d c ≤ 1.004 * ε c ^ 2 := by
-  have hd' : (16 : ℝ) ≤ (d : ℝ) := by exact_mod_cast hd
-  have hp2le := pivR_p2_le c
-  have hesq : (0 : ℝ) ≤ ε c ^ 2 := sq_nonneg _
-  have hd256 : (256 : ℝ) ≤ (d : ℝ) ^ 2 := by nlinarith [sq_nonneg ((d : ℝ) - 16)]
-  have hd21 : (0 : ℝ) < (d : ℝ) ^ 2 - 1 := by nlinarith
-  have hfactor : (0 : ℝ) ≤ 0.004 * (d : ℝ) ^ 2 - 1.004 := by linarith
-  unfold κ
-  rw [div_le_iff₀ hd21]
-  nlinarith [mul_le_mul_of_nonneg_left hp2le (by linarith : (0 : ℝ) ≤ (d : ℝ)),
-    mul_nonneg hesq hfactor]
-
-/-- `δ + n e_m` has distinct entries for `0 < n < 2`, `n ≠ 1` (copy of `zetaLimit_emLabel_injective`) -/
-theorem pivR_emLabel_injective (d : ℕ) (n : ℝ) (m : ℕ) (hn0 : 0 < n) (hn2 : n < 2)
-    (hn1 : n ≠ 1) : Function.Injective (emLabel d n m) := by
-  intro j j' h
-  simp only [emLabel, staircase] at h
-  by_cases hj : (j : ℕ) + 1 = m
-  · by_cases hj' : (j' : ℕ) + 1 = m
-    · exact Fin.ext (by omega)
-    · exfalso
-      rw [ite_eq_left hj, ite_eq_right hj'] at h
-      have hlt : (j' : ℕ) < j := by
-        have : ((j' : ℕ) : ℝ) < j := by linarith
-        exact_mod_cast this
-      have hlt2 : (j : ℕ) < j' + 2 := by
-        have : ((j : ℕ) : ℝ) < (j' : ℕ) + 2 := by linarith
-        exact_mod_cast this
-      have hjj : ((j : ℕ) : ℝ) = ((j' : ℕ) : ℝ) + 1 := by
-        exact_mod_cast (by omega : (j : ℕ) = j' + 1)
-      exact hn1 (by linarith)
-  · by_cases hj' : (j' : ℕ) + 1 = m
-    · exfalso
-      rw [ite_eq_right hj, ite_eq_left hj'] at h
-      have hlt : (j : ℕ) < j' := by
-        have : ((j : ℕ) : ℝ) < j' := by linarith
-        exact_mod_cast this
-      have hlt2 : (j' : ℕ) < j + 2 := by
-        have : ((j' : ℕ) : ℝ) < (j : ℕ) + 2 := by linarith
-        exact_mod_cast this
-      have hjj : ((j' : ℕ) : ℝ) = ((j : ℕ) : ℝ) + 1 := by
-        exact_mod_cast (by omega : (j' : ℕ) = j + 1)
-      exact hn1 (by linarith)
-    · rw [ite_eq_right hj, ite_eq_right hj'] at h
-      exact Fin.ext (by exact_mod_cast (by linarith : ((j : ℕ) : ℝ) = j'))
 
 /-! ## The pivot mean `ζ_m` -/
 
@@ -149,70 +60,7 @@ theorem pivR_integrable_of_continuous {d : ℕ} {f : Rqc.UG d → ℝ} (hf : Con
     Integrable f Rqc.haarU :=
   hf.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
 
-/-! ## Target 1: the confluent limit -/
-
 variable {d : ℕ}
-
-/-- **Theorem pivot (ii)**: `ψ_{δ+ne_m}(y) → ζ_m = E π_{m−1}(U diag(y) U†)` as `n → 1`, `n ≠ 1` -/
-theorem pivot_tendsto (P : PivotFacts d) (y : Fin d → ℝ) (hinj : Function.Injective y)
-    (hε : ε (fun i => y i - 1) ≤ 1 / 33) (m : ℕ) (hm : 1 ≤ m) (hmd : m ≤ d) :
-    Tendsto (fun n : ℝ => psi (emLabel d n m) y) (𝓝[≠] 1) (𝓝 (zetaP y m)) := by
-  have hk : m - 1 < d := by omega
-  have hεc := pivR_abs_le_eps (fun i => y i - 1)
-  have hε0 := pivR_eps_nonneg (fun i => y i - 1)
-  have hy3 : ∀ i, |y i - 1| ≤ 1 / 3 := fun i => (hεc i).trans (by linarith)
-  set π : Rqc.UG d → ℝ :=
-    fun U => schurPivot (m - 1) hk (Rqc.cj U (diagonal fun i => (y i : ℂ))) with hπ
-  have hbd : ∀ U, 1 / 2 ≤ π U ∧ π U ≤ 2 := by
-    intro U
-    have := pivA_schurPivot_mem_y U (fun i => y i - 1) hεc (by linarith) (m - 1) hk
-    rw [← pivR_diag_y] at this
-    exact ⟨by linarith [this.1], by linarith [this.2]⟩
-  have hcont : Continuous π := by
-    have := pivA_continuous_schurPivot (fun i => y i - 1) hεc (by linarith) (m - 1) hk
-    rw [← pivR_diag_y] at this
-    exact this
-  have hmem : Set.Ioo (0 : ℝ) 2 ∈ 𝓝[≠] (1 : ℝ) :=
-    mem_nhdsWithin_of_mem_nhds (Ioo_mem_nhds (by norm_num) (by norm_num))
-  have hT : Tendsto (fun n : ℝ => ∫ U, π U ^ n ∂Rqc.haarU) (𝓝[≠] 1)
-      (𝓝 (∫ U, π U ∂Rqc.haarU)) := by
-    refine tendsto_integral_filter_of_dominated_convergence (fun _ => 4) ?_ ?_
-      (integrable_const _) ?_
-    · exact Eventually.of_forall fun n =>
-        (hcont.rpow_const fun U => Or.inl (by linarith [(hbd U).1])).aestronglyMeasurable
-    · filter_upwards [hmem] with n hn
-      refine Eventually.of_forall fun U => ?_
-      have h0 : 0 ≤ π U := by linarith [(hbd U).1]
-      rw [Real.norm_eq_abs, abs_of_nonneg (Real.rpow_nonneg h0 _)]
-      calc π U ^ n ≤ 2 ^ n := Real.rpow_le_rpow h0 (hbd U).2 hn.1.le
-        _ ≤ (2 : ℝ) ^ (2 : ℝ) := Real.rpow_le_rpow_of_exponent_le (by norm_num) hn.2.le
-        _ = 4 := by norm_num
-    · refine Eventually.of_forall fun U => ?_
-      have h := (tendsto_const_nhds (x := π U)).rpow (tendsto_id (x := 𝓝 (1 : ℝ)))
-        (Or.inr one_pos)
-      rw [Real.rpow_one] at h
-      exact h.mono_left nhdsWithin_le_nhds
-  rw [zetaP_eq y m hk]
-  refine hT.congr' ?_
-  filter_upwards [hmem, self_mem_nhdsWithin] with n hn hn1
-  have hn1' : n ≠ 1 := hn1
-  rw [P.psi_emLabel y hy3 hinj m hm hmd n hn.1 hn.2 (pivR_emLabel_injective d n m hn.1 hn.2 hn1')]
-
-/-- the same in the `shift (staircase d) n j` form consumed by `Spherical.ED` -/
-theorem pivot_tendsto_shift (P : PivotFacts d) (y : Fin d → ℝ) (hinj : Function.Injective y)
-    (hε : ε (fun i => y i - 1) ≤ 1 / 33) (j : Fin d) :
-    Tendsto (fun n : ℝ => psi (shift (staircase d) n j) y) (𝓝[≠] 1)
-      (𝓝 (zetaP y ((j : ℕ) + 1))) := by
-  have hjd : (j : ℕ) < d := j.isLt
-  have h := pivot_tendsto P y hinj hε ((j : ℕ) + 1) (by omega) (by omega)
-  have heq : (fun n : ℝ => psi (emLabel d n ((j : ℕ) + 1)) y)
-      = fun n : ℝ => psi (shift (staircase d) n j) y := by
-    funext n
-    rw [emLabel_eq_shift d n ((j : ℕ) + 1) (by omega) (by omega)]
-    have hj' : (⟨(j : ℕ) + 1 - 1, by omega⟩ : Fin d) = j :=
-      Fin.ext (by show (j : ℕ) + 1 - 1 = j; omega)
-    rw [hj']
-  rwa [heq] at h
 
 /-! ## Target 2: Proposition relnew -/
 
@@ -227,8 +75,8 @@ theorem pivR_integrated (c : Fin d → ℝ) (hc0 : ∑ i, c i = 0) (hd : 3 ≤ d
       (∫ U, schurPivot k hk (1 + pivCt U c) ∂Rqc.haarU) - 1 =
         -(k * p c 2 / ((d : ℝ) ^ 2 - 1))
           + k * (d * k - 2) * p c 3 / (((d : ℝ) - 2) * (d - 1) * (d + 1) * (d + 2)) + G := by
-  have hεc := pivR_abs_le_eps c
-  have hε0 := pivR_eps_nonneg c
+  have hεc := Rqc.PowerSums.abs_le_eps c
+  have hε0 := Rqc.PowerSums.eps_nonneg c
   have hε1 : ε c < 1 := by linarith
   set K := ε c ^ 2 / (1 - ε c) with hK
   have hK0 : 0 ≤ K := div_nonneg (sq_nonneg _) (by linarith)
@@ -302,7 +150,7 @@ theorem pivot_rel (y : Fin d → ℝ) (hd : 3 ≤ d) (m : ℕ) (hm : 2 ≤ m) (h
   obtain ⟨G, hG1, hG2, hI⟩ := pivR_integrated (fun i => y i - 1) hc0 hd hε (m - 1) hk
   rw [← zetaP_eq_one_add y m hk] at hI
   set c : Fin d → ℝ := fun i => y i - 1 with hc
-  have hε0 := pivR_eps_nonneg c
+  have hε0 := Rqc.PowerSums.eps_nonneg c
   have hmc : ((m - 1 : ℕ) : ℝ) = (m : ℝ) - 1 := by
     rw [Nat.cast_sub (by omega), Nat.cast_one]
   rw [hmc] at hG1 hI
@@ -359,7 +207,7 @@ theorem pivot_rel_log (y : Fin d → ℝ) (hd : 3 ≤ d) (m : ℕ) (hm : 2 ≤ m
       Real.log (zetaP y m) = -(κ d (fun i => y i - 1) * ((m : ℝ) - 1) / d) * (1 + η) := by
   obtain ⟨η', hη', hy⟩ := pivot_rel y hd m hm hmd hc0 hp2 hε
   set c : Fin d → ℝ := fun i => y i - 1 with hc
-  have hκpos := pivR_κ_pos (by omega) c hp2
+  have hκpos := Rqc.PowerSums.κ_pos (by omega) c hp2
   have hd0 : (0 : ℝ) < d := by exact_mod_cast (show 0 < d by omega)
   have hmd' : (m : ℝ) ≤ d := by exact_mod_cast hmd
   have hm' : (2 : ℝ) ≤ m := by exact_mod_cast hm
@@ -421,8 +269,8 @@ theorem ρmP_le (hd : 3 ≤ d) (m : ℕ) (hm : 2 ≤ m) (hmd : m ≤ d) (c : Fin
     ρmP d m c ≤ ε c + ε c ^ 2 / (1 - ε c) := by
   obtain ⟨hσ0, hσ1⟩ := pivR_sigma_mem hd m hm hmd
   have hq : |p c 3| / p c 2 ≤ ε c :=
-    div_le_of_le_mul₀ (pivR_p2_nonneg c) (pivR_eps_nonneg c) (pivR_abs_p3_le c)
-  have hq0 : 0 ≤ |p c 3| / p c 2 := div_nonneg (abs_nonneg _) (pivR_p2_nonneg c)
+    div_le_of_le_mul₀ (Rqc.PowerSums.p2_nonneg c) (Rqc.PowerSums.eps_nonneg c) (Rqc.PowerSums.abs_p3_le c)
+  have hq0 : 0 ≤ |p c 3| / p c 2 := div_nonneg (abs_nonneg _) (Rqc.PowerSums.p2_nonneg c)
   unfold ρmP
   have : |p c 3| / p c 2 * (((d : ℝ) * ((m : ℝ) - 1) - 2) / ((d : ℝ) ^ 2 - 4)) ≤ ε c :=
     (mul_le_of_le_one_right hq0 hσ1).trans hq
@@ -431,13 +279,13 @@ theorem ρmP_le (hd : 3 ≤ d) (m : ℕ) (hm : 2 ≤ m) (hmd : m ≤ d) (c : Fin
 /-- `κ(1 + ρ_m) ≤ 1/2` for `d ≥ 3`, `ε ≤ 1/33` -/
 theorem κρP_le_half (hd : 3 ≤ d) (m : ℕ) (hm : 2 ≤ m) (hmd : m ≤ d) (c : Fin d → ℝ)
     (hε : ε c ≤ 1 / 33) : κ d c * (1 + ρmP d m c) ≤ 1 / 2 := by
-  have hε0 := pivR_eps_nonneg c
+  have hε0 := Rqc.PowerSums.eps_nonneg c
   have hρ := ρmP_le hd m hm hmd c
-  have hκ := pivR_κ_le_two (by omega) c
+  have hκ := Rqc.PowerSums.κ_le_two (by omega) c
   have hκ0 : 0 ≤ κ d c := by
     have hd' : (3 : ℝ) ≤ d := by exact_mod_cast hd
     unfold κ
-    exact div_nonneg (mul_nonneg (by linarith) (pivR_p2_nonneg c)) (by nlinarith)
+    exact div_nonneg (mul_nonneg (by linarith) (Rqc.PowerSums.p2_nonneg c)) (by nlinarith)
   have hK : ε c ^ 2 / (1 - ε c) ≤ 1 := by
     rw [div_le_one (by linarith)]; nlinarith
   have hρ1 : ρmP d m c ≤ 2 := by linarith
@@ -453,8 +301,6 @@ end
 
 end CChannel
 
-#print axioms CChannel.pivot_tendsto
-#print axioms CChannel.pivot_tendsto_shift
 #print axioms CChannel.pivot_rel
 #print axioms CChannel.pivot_rel_log
 #print axioms CChannel.ρmP_le

@@ -1,6 +1,7 @@
 import ExactEntropy.FluctSimple
 import ExactEntropy.EulerMaclaurin
-import ExactEntropy.CChannel.Basic
+import RqcLean.Spectral.PowerSums
+import Mathlib.LinearAlgebra.Vandermonde -- W4a: keeps the import closure of the old chain
 
 /-!
 # Rate note: scalar definitions (`notes/rate_note/rate_note.tex`, §1)
@@ -28,10 +29,10 @@ def cb (d : ℝ) : ℝ := 3 * (d ^ 2 - 3 * d + 3) / ((d - 2) * (d - 3))
 
 /-- Lemma diag4: `h₄ = (3p₂² + 6p₄)/(d(d+1)(d+2)(d+3))` (the value of `E C̃₁₁⁴` for `tr C = 0`) -/
 def h4 (d : ℕ) (c : Fin d → ℝ) : ℝ :=
-  (3 * CChannel.p c 2 ^ 2 + 6 * CChannel.p c 4) / ((d : ℝ) * (d + 1) * (d + 2) * (d + 3))
+  (3 * Rqc.PowerSums.p c 2 ^ 2 + 6 * Rqc.PowerSums.p c 4) / ((d : ℝ) * (d + 1) * (d + 2) * (d + 3))
 
 /-- `y = κ(d−1)/d² = p₂/(d(d+1))` (so `ζ_{(2)} = 1 + y`, `E u² = y`) -/
-def yP (d : ℕ) (c : Fin d → ℝ) : ℝ := CChannel.p c 2 / ((d : ℝ) * ((d : ℝ) + 1))
+def yP (d : ℕ) (c : Fin d → ℝ) : ℝ := Rqc.PowerSums.p c 2 / ((d : ℝ) * ((d : ℝ) + 1))
 
 /-- Lemma P1: `r₁ = 2q/(3(d+2)) + ε²/(12(1−ε)²)` -/
 def r1 (d q ε : ℝ) : ℝ := 2 * q / (3 * (d + 2)) + ε ^ 2 / (12 * (1 - ε) ^ 2)

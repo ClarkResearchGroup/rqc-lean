@@ -2,6 +2,7 @@ import Mathlib.LinearAlgebra.Matrix.Charpoly.Basic
 import Mathlib.Analysis.Matrix.Spectrum
 import ExactEntropy.Rate.ZStep
 import RqcLean.Matrix.SpecSum
+import RqcLean.Spectral.PowerSums
 
 /-!
 # Rate note 4, Lemma 3.1 (one step of `Z`, l. 183–195): `|ξ| ≤ ε` and `E_u ξ² ≤ κ/d`
@@ -28,8 +29,8 @@ variable {d : ℕ} (B : Matrix (Fin d) (Fin d) ℂ)
 
 /-- one direction of `eps_conjTranspose`: every eigenvalue of `stepMat Bᴴ` is one of `stepMat B`
 (same characteristic polynomial) -/
-theorem xib_eps_le : CChannel.ε (Setting.stepC Bᴴ) ≤ CChannel.ε (Setting.stepC B) := by
-  unfold CChannel.ε
+theorem xib_eps_le : Rqc.PowerSums.ε (Setting.stepC Bᴴ) ≤ Rqc.PowerSums.ε (Setting.stepC B) := by
+  unfold Rqc.PowerSums.ε
   refine (pi_norm_le_iff_of_nonneg (norm_nonneg _)).2 (fun i => ?_)
   have h1 := (Setting.stepMat_isHermitian Bᴴ).roots_charpoly_eq_eigenvalues
   have h2 := (Setting.stepMat_isHermitian B).roots_charpoly_eq_eigenvalues
@@ -48,13 +49,13 @@ theorem xib_eps_le : CChannel.ε (Setting.stepC Bᴴ) ≤ CChannel.ε (Setting.s
   simpa [Setting.stepC, hj'] using this
 
 /-- `BB† − 1` and `B†B − 1` have the same sup-norm of eigenvalues -/
-theorem eps_conjTranspose : CChannel.ε (Setting.stepC Bᴴ) = CChannel.ε (Setting.stepC B) := by
+theorem eps_conjTranspose : Rqc.PowerSums.ε (Setting.stepC Bᴴ) = Rqc.PowerSums.ε (Setting.stepC B) := by
   refine le_antisymm (xib_eps_le B) ?_
   simpa using xib_eps_le Bᴴ
 
 /-- `|ξ(u, M)| ≤ ε` for `M ⪰ 0`, `tr M > 0` -/
 theorem xi_abs_le {M : Matrix (Fin d) (Fin d) ℂ} (hM : M.PosSemidef) (hM0 : 0 < M.trace.re)
-    (u : UG d) : |Rate.xi B u M| ≤ CChannel.ε (Setting.stepC B) := by
+    (u : UG d) : |Rate.xi B u M| ≤ Rqc.PowerSums.ε (Setting.stepC B) := by
   rw [← eps_conjTranspose B]
   set c := Setting.stepC Bᴴ with hc
   have hH := Setting.stepMat_isHermitian Bᴴ
@@ -103,7 +104,7 @@ theorem xi_abs_le {M : Matrix (Fin d) (Fin d) ℂ} (hM : M.PosSemidef) (hM0 : 0 
   rw [abs_mul, abs_of_nonneg (hPre j), mul_comm]
   refine mul_le_mul_of_nonneg_right ?_ (hPre j)
   have := norm_le_pi_norm c j
-  simpa [CChannel.ε, Real.norm_eq_abs] using this
+  simpa [Rqc.PowerSums.ε, Real.norm_eq_abs] using this
 
 /-- `tr X_t > 0` -/
 theorem xib_trace_pos (hd : 0 < d) (hB : IsUnit B.det) (t : ℕ) (V : Fin t → UG d) :
@@ -124,7 +125,7 @@ theorem xib_Z_pos (hd : 0 < d) (hB : IsUnit B.det) (t : ℕ) (V : Fin t → UG d
 
 /-- process form: `|ξ(u, X_t V)| ≤ ε` -/
 theorem xi_abs_le_X (hd : 0 < d) (hB : IsUnit B.det) (t : ℕ) (V : Fin t → UG d) (u : UG d) :
-    |Rate.xi B u (Walk.X B t V)| ≤ CChannel.ε (Setting.stepC B) :=
+    |Rate.xi B u (Walk.X B t V)| ≤ Rqc.PowerSums.ε (Setting.stepC B) :=
   xi_abs_le B (Walk.X_posDef B hB t V).posSemidef (xib_trace_pos B hd hB t V) u
 
 /-- `μ₂ ≤ (d − 1) Z²` (purity bound, l. 193–194) -/
@@ -153,17 +154,17 @@ theorem mu2_le_purity (hd : 0 < d) (hB : IsUnit B.det) (t : ℕ) (U : Fin t → 
 /-- `E_u ξ(u, X_t V)² ≤ κ/d` -/
 theorem xi_sq_int_le (hd : 4 ≤ d) (hB : IsUnit B.det) (htr : (Setting.stepMat B).trace.re = d)
     (t : ℕ) (V : Fin t → UG d) :
-    ∫ u, Rate.xi B u (Walk.X B t V) ^ 2 ∂haarU ≤ CChannel.κ d (Setting.stepC B) / d := by
+    ∫ u, Rate.xi B u (Walk.X B t V) ^ 2 ∂haarU ≤ Rqc.PowerSums.κ d (Setting.stepC B) / d := by
   have hd0 : 0 < d := by omega
   have hZ := xib_Z_pos B hd0 hB t V
   have hstep := (Rate.Zstep B hd hB htr t V).2.1
   have hpur := mu2_le_purity B hd0 hB t V
   have hd' : (4 : ℝ) ≤ d := by exact_mod_cast hd
-  have hκ : 0 ≤ CChannel.κ d (Setting.stepC B) := by
-    unfold CChannel.κ
-    exact div_nonneg (mul_nonneg (by positivity) (CChannel.p2_nonneg _)) (by nlinarith)
+  have hκ : 0 ≤ Rqc.PowerSums.κ d (Setting.stepC B) := by
+    unfold Rqc.PowerSums.κ
+    exact div_nonneg (mul_nonneg (by positivity) (Rqc.PowerSums.p2_nonneg _)) (by nlinarith)
   set I := ∫ u, Rate.xi B u (Walk.X B t V) ^ 2 ∂haarU
-  set κ := CChannel.κ d (Setting.stepC B)
+  set κ := Rqc.PowerSums.κ d (Setting.stepC B)
   set Z := Walk.Z B t V
   have hZ2 : 0 < Z ^ 2 := by positivity
   -- `Z² I = κ/d² μ₂ ≤ κ/d² (d−1) Z² ≤ Z² κ/d`

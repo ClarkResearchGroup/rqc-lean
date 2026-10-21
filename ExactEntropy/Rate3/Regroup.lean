@@ -1,6 +1,8 @@
 import ExactEntropy.Rate3.Defs
 import ExactEntropy.Rate2.Comp2
 import ExactEntropy.Rate2.Brown2
+import RqcLean.Spectral.HarishChandra.Assembly
+import RqcLean.Spectral.PowerSums
 
 /-!
 # Rate note 3, §2 and §5: the comparison quantities and the bulk regrouping (eq. (regroup), `lem:regroup`, l. 126–224)
@@ -33,19 +35,19 @@ variable {d : ℕ} (B : Matrix (Fin d) (Fin d) ℂ)
 
 /-- `ΔT₀ = E D̂ − EDEM` -/
 def dT0 (t : ℕ) : ℝ :=
-  ∫ U, Walk.Dhat B t U ∂(Walk.P t) - EulerMaclaurin.EDEM (CChannel.κ d (Setting.stepC B) * t) d
+  ∫ U, Walk.Dhat B t U ∂(Walk.P t) - EulerMaclaurin.EDEM (Rqc.PowerSums.κ d (Setting.stepC B) * t) d
 
 /-- `ΔCov = Cov(D̂,Z) − Cov_B` -/
-def dCov (t : ℕ) : ℝ := Rate.covDZ B t - Rate.covB d (CChannel.κ d (Setting.stepC B) * t)
+def dCov (t : ℕ) : ℝ := Rate.covDZ B t - Rate.covB d (Rqc.PowerSums.κ d (Setting.stepC B) * t)
 
 /-- `ΔE[D̂ζ²] = (T₂ − 2Cov − T₀) − E_B[D̂ζ²]` -/
 def dZ2 (t : ℕ) : ℝ :=
   (Rate2.T2 B t - 2 * Rate.covDZ B t - ∫ U, Walk.Dhat B t U ∂(Walk.P t))
-    - Rate2.dz2B d (CChannel.κ d (Setting.stepC B) * t)
+    - Rate2.dz2B d (Rqc.PowerSums.κ d (Setting.stepC B) * t)
 
 /-- eq. (regroup): `𝒯 − 𝒯_B = ΔT₀ + ΔE[D̂ζ²] − ΔCov` -/
 theorem regroup_T (t : ℕ) :
-    (Rate2.T2 B t - 3 * Rate.covDZ B t) - Rate2.calTB d (CChannel.κ d (Setting.stepC B) * t)
+    (Rate2.T2 B t - 3 * Rate.covDZ B t) - Rate2.calTB d (Rqc.PowerSums.κ d (Setting.stepC B) * t)
       = dT0 B t + dZ2 B t - dCov B t := by
   unfold dT0 dZ2 dCov Rate2.calTB Rate2.dz2B; ring
 
@@ -128,20 +130,20 @@ private theorem rg_split2 (k : ℕ) (F : ℕ → ℝ) :
 /-- `ΔT₀` in `W`-form: `E D̂ − EDEM = t(g₁ − κ(d−1)/(2d²)) − Σ_{m=2}^d W_m(ζ_m^t − z_m)` -/
 private theorem rg_dT0 (hB : IsUnit B.det) (htr : (Setting.stepMat B).trace.re = (k + 3 : ℕ))
     (t : ℕ) :
-    dT0 B t = t * (Rate.g1 B - CChannel.κ (k + 3) (Setting.stepC B) * (((k + 3 : ℕ) : ℝ) - 1)
+    dT0 B t = t * (Rate.g1 B - Rqc.PowerSums.κ (k + 3) (Setting.stepC B) * (((k + 3 : ℕ) : ℝ) - 1)
           / (2 * ((k + 3 : ℕ) : ℝ) ^ 2))
       - ∑ m ∈ Icc 2 (k + 3), Rate.Wm (k + 3) m
           * (OneStep.zeta B m ^ t - Rate.zB (k + 3) (Rate2.tau3 B t) m) := by
-  have hg := MeanVsD.gap (k := k + 2) B (HC.harishChandra (k + 3)) hB htr t (g₁ := Rate.g1 B)
+  have hg := MeanVsD.gap (k := k + 2) B (Rqc.HC.harishChandra (k + 3)) hB htr t (g₁ := Rate.g1 B)
     (OneStep.g1_hasDerivAt (k := k + 2) B hB)
   rw [Brownian.ED_brownian (by omega)] at hg
   have hg' : ∫ U, Walk.Dhat B t U ∂(Walk.P t)
-        - EulerMaclaurin.EDEM (CChannel.κ (k + 3) (Setting.stepC B) * t) (k + 3)
-      = t * (Rate.g1 B - CChannel.κ (k + 3) (Setting.stepC B) * (((k + 3 : ℕ) : ℝ) - 1)
+        - EulerMaclaurin.EDEM (Rqc.PowerSums.κ (k + 3) (Setting.stepC B) * t) (k + 3)
+      = t * (Rate.g1 B - Rqc.PowerSums.κ (k + 3) (Setting.stepC B) * (((k + 3 : ℕ) : ℝ) - 1)
             / (2 * ((k + 3 : ℕ) : ℝ) ^ 2))
         - 1 / ((k + 3 : ℕ) : ℝ) * ∑ j ∈ Icc 1 (k + 2), (((k + 3 : ℕ) : ℝ) - j) / j
             * (OneStep.zeta B (j + 1) ^ t
-              - Real.exp (-(CChannel.κ (k + 3) (Setting.stepC B) * t * j / ((k + 3 : ℕ) : ℝ)))) :=
+              - Real.exp (-(Rqc.PowerSums.κ (k + 3) (Setting.stepC B) * t * j / ((k + 3 : ℕ) : ℝ)))) :=
     hg
   unfold dT0
   rw [hg', rg_reindex k, mul_sum]
@@ -154,8 +156,8 @@ private theorem rg_dT0 (hB : IsUnit B.det) (htr : (Setting.stepMat B).trace.re =
   have h1 : (m : ℝ) - 1 ≠ 0 := (by linarith : (0 : ℝ) < (m : ℝ) - 1).ne'
   rw [hc, show m - 1 + 1 = m by omega]
   unfold Rate.Wm Rate.zB Rate2.tau3
-  rw [show -(CChannel.κ (k + 3) (Setting.stepC B) * t * ((m : ℝ) - 1) / ((k + 3 : ℕ) : ℝ))
-      = -(CChannel.κ (k + 3) (Setting.stepC B) * t) * ((m : ℝ) - 1) / ((k + 3 : ℕ) : ℝ) by ring]
+  rw [show -(Rqc.PowerSums.κ (k + 3) (Setting.stepC B) * t * ((m : ℝ) - 1) / ((k + 3 : ℕ) : ℝ))
+      = -(Rqc.PowerSums.κ (k + 3) (Setting.stepC B) * t) * ((m : ℝ) - 1) / ((k + 3 : ℕ) : ℝ) by ring]
   field_simp
   ring
 
@@ -163,7 +165,7 @@ private theorem rg_dT0 (hB : IsUnit B.det) (htr : (Setting.stepMat B).trace.re =
 private theorem rg_dCov (hB : IsUnit B.det) (htr : (Setting.stepMat B).trace.re = (k + 3 : ℕ))
     (t : ℕ) :
     dCov B t = (Rate.ΔI B t + Rate.ΔII B t) / ((k + 3 : ℕ) : ℝ) ^ 2
-      - t * (Rate.g1 B - CChannel.κ (k + 3) (Setting.stepC B) * (((k + 3 : ℕ) : ℝ) - 1)
+      - t * (Rate.g1 B - Rqc.PowerSums.κ (k + 3) (Setting.stepC B) * (((k + 3 : ℕ) : ℝ) - 1)
           / (2 * ((k + 3 : ℕ) : ℝ) ^ 2))
       + (∑ m ∈ Icc 2 (k + 3), Rate.Wm (k + 3) m
           * (OneStep.zeta B m ^ t - Rate.zB (k + 3) (Rate2.tau3 B t) m)
@@ -171,7 +173,7 @@ private theorem rg_dCov (hB : IsUnit B.det) (htr : (Setting.stepMat B).trace.re 
           * (Rate.Psi B m ^ t - Rate.zB (k + 3) (Rate2.tau3 B t) m
               * Rate.thetaB (k + 3) (Rate2.tau3 B t))) := by
   have hs : ((k + 3 : ℕ) : ℝ) ^ 2 * (Rate.covDZ B t
-        - Rate.covB (k + 3) (CChannel.κ (k + 3) (Setting.stepC B) * t))
+        - Rate.covB (k + 3) (Rqc.PowerSums.κ (k + 3) (Setting.stepC B) * t))
       = Rate.ΔI B t + Rate.ΔII B t + Rate.ΔIII B t + Rate.ΔIV B t :=
     Rate.covComp_split B hB (by exact htr) t
   have h3 : Rate.ΔIII B t = ((k + 3 : ℕ) : ℝ) ^ 2 *
@@ -197,14 +199,14 @@ private theorem rg_dCov (hB : IsUnit B.det) (htr : (Setting.stepMat B).trace.re 
   ring
 
 variable (hB : IsUnit B.det) (htr : (Setting.stepMat B).trace.re = (k + 3 : ℕ)) (hd : 16 ≤ k + 3)
-  (hε : CChannel.ε (Setting.stepC B) ≤ 1 / 33) (hp2 : 0 < CChannel.p (Setting.stepC B) 2)
+  (hε : Rqc.PowerSums.ε (Setting.stepC B) ≤ 1 / 33) (hp2 : 0 < Rqc.PowerSums.p (Setting.stepC B) 2)
 include hB htr hd hε hp2
 
 /-- **Lemma 5.1**, covariance: `ΔCov = (Δ_I + Δ_II)/d² − t(g₁ − κ(d−1)/(2d²)) + W₂(ζ₂^t − z₂)
 − Σ_{m≥3} W_m(ζ_m^tγ_m − z_mγ_m^B)` -/
 theorem regroup_cov (t : ℕ) :
     dCov B t = (Rate.ΔI B t + Rate.ΔII B t) / ((k + 3 : ℕ) : ℝ) ^ 2
-      - t * (Rate.g1 B - CChannel.κ (k + 3) (Setting.stepC B) * (((k + 3 : ℕ) : ℝ) - 1)
+      - t * (Rate.g1 B - Rqc.PowerSums.κ (k + 3) (Setting.stepC B) * (((k + 3 : ℕ) : ℝ) - 1)
           / (2 * ((k + 3 : ℕ) : ℝ) ^ 2))
       + Rate.Wm (k + 3) 2 * (OneStep.zeta B 2 ^ t - Rate.zB (k + 3) (Rate2.tau3 B t) 2)
       - ∑ m ∈ Icc 3 (k + 3), Rate.Wm (k + 3) m
@@ -235,7 +237,7 @@ theorem regroup_cov (t : ℕ) :
 theorem regroup_dz2 (t : ℕ) :
     dZ2 B t = (Rate2.GA B t + Rate2.GB B t + Rate2.GC B t) / ((k + 3 : ℕ) : ℝ) ^ 3
       - 2 * ((Rate.ΔI B t + Rate.ΔII B t) / ((k + 3 : ℕ) : ℝ) ^ 2)
-      + t * (Rate.g1 B - CChannel.κ (k + 3) (Setting.stepC B) * (((k + 3 : ℕ) : ℝ) - 1)
+      + t * (Rate.g1 B - Rqc.PowerSums.κ (k + 3) (Setting.stepC B) * (((k + 3 : ℕ) : ℝ) - 1)
           / (2 * ((k + 3 : ℕ) : ℝ) ^ 2))
       - Rate.Wm (k + 3) 2 * (OneStep.zeta B 2 ^ t - Rate.zB (k + 3) (Rate2.tau3 B t) 2)
       - ∑ m ∈ Icc 3 (k + 3), Rate.Wm (k + 3) m

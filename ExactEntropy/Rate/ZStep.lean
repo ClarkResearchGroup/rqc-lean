@@ -8,6 +8,7 @@ import RqcLean.Matrix.Basic
 import RqcLean.Probability.Integrable
 import RqcLean.Probability.Path
 import ExactEntropy.HaarStep
+import RqcLean.Spectral.PowerSums
 
 /-!
 # Rate note §7: one step of `Z` (`lem:Zstep`)
@@ -117,19 +118,19 @@ theorem trace_mul_diagonal (X : Matrix (Fin d) (Fin d) ℂ) (v : Fin d → ℂ) 
 
 /-- `BB†` and `B†B` have the same power sums: `p_j(stepC Bᴴ) = p_j(stepC B)` -/
 theorem p_stepC_conjTranspose (j : ℕ) :
-    CChannel.p (Setting.stepC Bᴴ) j = CChannel.p (Setting.stepC B) j := by
+    Rqc.PowerSums.p (Setting.stepC Bᴴ) j = Rqc.PowerSums.p (Setting.stepC B) j := by
   have hA' : Setting.stepMat Bᴴ = B * Bᴴ := by
     show (Bᴴ)ᴴ * Bᴴ = B * Bᴴ
     rw [Matrix.conjTranspose_conjTranspose]
   -- rewrite both power sums as real parts of traces of shifted powers
-  have hL : CChannel.p (Setting.stepC Bᴴ) j = ((Setting.stepMat Bᴴ - 1) ^ j).trace.re := by
+  have hL : Rqc.PowerSums.p (Setting.stepC Bᴴ) j = ((Setting.stepMat Bᴴ - 1) ^ j).trace.re := by
     rw [← specSum_sub_one_pow (Setting.stepMat_isHermitian Bᴴ) j,
       Rqc.specSum_of_isHermitian (Setting.stepMat_isHermitian Bᴴ)]
-    simp only [CChannel.p, Setting.stepC, Setting.stepEig]
-  have hR : CChannel.p (Setting.stepC B) j = ((Bᴴ * B - 1) ^ j).trace.re := by
+    simp only [Rqc.PowerSums.p, Setting.stepC, Setting.stepEig]
+  have hR : Rqc.PowerSums.p (Setting.stepC B) j = ((Bᴴ * B - 1) ^ j).trace.re := by
     rw [← specSum_sub_one_pow (Setting.stepMat_isHermitian B) j,
       Rqc.specSum_of_isHermitian (Setting.stepMat_isHermitian B)]
-    simp only [CChannel.p, Setting.stepC, Setting.stepEig]
+    simp only [Rqc.PowerSums.p, Setting.stepC, Setting.stepEig]
   rw [hL, hR, hA']
   -- the intertwining relation `Bᴴ * (B Bᴴ − 1)^k = (Bᴴ B − 1)^k * Bᴴ`
   have hInt1 : Bᴴ * (B * Bᴴ - 1) = (Bᴴ * B - 1) * Bᴴ := by noncomm_ring
@@ -203,7 +204,7 @@ with `A = BB† − 1`: `tr A = 0`, `tr A² = p₂`) -/
 theorem xi_sq (hd : 2 ≤ d) (htr : (Setting.stepMat B).trace.re = d)
     {M : Matrix (Fin d) (Fin d) ℂ} (hM : M.IsHermitian) (hM0 : 0 < M.trace.re) :
     (M.trace.re / d) ^ 2 * ∫ u, xi B u M ^ 2 ∂haarU
-      = CChannel.κ d (Setting.stepC B) / (d : ℝ) ^ 2
+      = Rqc.PowerSums.κ d (Setting.stepC B) / (d : ℝ) ^ 2
         * ((M * M).trace.re / d - (M.trace.re / d) ^ 2) := by
   have h1 : (B * Bᴴ).trace = (Bᴴ * B).trace := Matrix.trace_mul_comm B Bᴴ
   have h2 : (Setting.stepMat B).trace = ((d : ℕ) : ℂ) := by
@@ -212,18 +213,18 @@ theorem xi_sq (hd : 2 ≤ d) (htr : (Setting.stepMat B).trace.re = d)
     rw [Matrix.trace_sub, Matrix.trace_one, h1, h2]; simp
   have hA' : Setting.stepMat Bᴴ = B * Bᴴ := by
     show (Bᴴ)ᴴ * Bᴴ = B * Bᴴ; rw [Matrix.conjTranspose_conjTranspose]
-  have hAsq : CChannel.p (Setting.stepC B) 2 = ((B * Bᴴ - 1) ^ 2).trace.re := by
-    have e1 : CChannel.p (Setting.stepC Bᴴ) 2 = ((B * Bᴴ - 1) ^ 2).trace.re := by
+  have hAsq : Rqc.PowerSums.p (Setting.stepC B) 2 = ((B * Bᴴ - 1) ^ 2).trace.re := by
+    have e1 : Rqc.PowerSums.p (Setting.stepC Bᴴ) 2 = ((B * Bᴴ - 1) ^ 2).trace.re := by
       rw [← hA', ← specSum_sub_one_pow (Setting.stepMat_isHermitian Bᴴ) 2,
         Rqc.specSum_of_isHermitian (Setting.stepMat_isHermitian Bᴴ)]
-      simp only [CChannel.p, Setting.stepC, Setting.stepEig]
+      simp only [Rqc.PowerSums.p, Setting.stepC, Setting.stepEig]
     rw [← p_stepC_conjTranspose B 2, e1]
   have hAHerm : (B * Bᴴ - 1 : Matrix (Fin d) (Fin d) ℂ).IsHermitian := by
     have hHB : (B * Bᴴ : Matrix (Fin d) (Fin d) ℂ).IsHermitian := by
       rw [← hA']; exact Setting.stepMat_isHermitian Bᴴ
     exact hHB.sub Matrix.isHermitian_one
   have hAAtrace : ((B * Bᴴ - 1) * (B * Bᴴ - 1) : Matrix (Fin d) (Fin d) ℂ).trace
-      = (CChannel.p (Setting.stepC B) 2 : ℂ) := by
+      = (Rqc.PowerSums.p (Setting.stepC B) 2 : ℂ) := by
     rw [← pow_two, Rqc.trace_eq_ofReal (hAHerm.pow 2), ← hAsq]
   have hMMtrace : (M * M).trace = ((M * M).trace.re : ℂ) := Rqc.trace_mul_eq_ofReal hM hM
   have hMtrace : M.trace = (M.trace.re : ℂ) := Rqc.trace_eq_ofReal hM
@@ -256,13 +257,13 @@ theorem xi_sq (hd : 2 ≤ d) (htr : (Setting.stepMat B).trace.re = d)
   have hreint : ∫ u, (F u ^ 2).re ∂haarU = (∫ u, F u ^ 2 ∂haarU).re := integral_re hFintsq
   have hcomplex : ((d : ℂ) * A.trace ^ 2 - (A * A).trace) / (d * (d ^ 2 - 1)) * ((M.trace.re : ℂ)) ^ 2
         + ((d : ℂ) * (A * A).trace - A.trace ^ 2) / (d * (d ^ 2 - 1)) * ((M * M).trace.re : ℂ)
-      = (((CChannel.p (Setting.stepC B) 2) / (d * (d ^ 2 - 1))
+      = (((Rqc.PowerSums.p (Setting.stepC B) 2) / (d * (d ^ 2 - 1))
           * (d * (M * M).trace.re - M.trace.re ^ 2) : ℝ) : ℂ) := by
     rw [hAtr0, hAAtrace]
     push_cast
     ring
   have hfin : ∫ u, (F u).re ^ 2 ∂haarU
-      = (CChannel.p (Setting.stepC B) 2) / (d * (d ^ 2 - 1)) * (d * (M * M).trace.re - M.trace.re ^ 2) := by
+      = (Rqc.PowerSums.p (Setting.stepC B) 2) / (d * (d ^ 2 - 1)) * (d * (M * M).trace.re - M.trace.re ^ 2) := by
     have step1 : ∫ u, (F u).re ^ 2 ∂haarU = ∫ u, (F u ^ 2).re ∂haarU :=
       integral_congr_ae (Filter.Eventually.of_forall fun u => (hreeq u).symm)
     rw [step1, hreint, hFsqeq]
@@ -274,7 +275,7 @@ theorem xi_sq (hd : 2 ≤ d) (htr : (Setting.stepMat B).trace.re = d)
     simp_rw [hxival, div_pow, div_eq_mul_inv]
     rw [integral_mul_const, inv_pow]
   rw [hxisqint, hfin]
-  unfold CChannel.κ
+  unfold Rqc.PowerSums.κ
   have hd0 : (d : ℝ) ≠ 0 := by
     have : (0:ℕ) < d := by omega
     exact_mod_cast this.ne'
@@ -302,24 +303,24 @@ theorem xi_four (hd : 4 ≤ d) (htr : (Setting.stepMat B).trace.re = d)
     have hHB : (B * Bᴴ : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ).IsHermitian := by
       rw [← hA']; exact Setting.stepMat_isHermitian Bᴴ
     exact hHB.sub Matrix.isHermitian_one
-  have hpj : ∀ j : ℕ, CChannel.p (Setting.stepC B) j = ((B * Bᴴ - 1) ^ j).trace.re := by
+  have hpj : ∀ j : ℕ, Rqc.PowerSums.p (Setting.stepC B) j = ((B * Bᴴ - 1) ^ j).trace.re := by
     intro j
-    have e1 : CChannel.p (Setting.stepC Bᴴ) j = ((B * Bᴴ - 1) ^ j).trace.re := by
+    have e1 : Rqc.PowerSums.p (Setting.stepC Bᴴ) j = ((B * Bᴴ - 1) ^ j).trace.re := by
       rw [← hA', ← specSum_sub_one_pow (Setting.stepMat_isHermitian Bᴴ) j,
         Rqc.specSum_of_isHermitian (Setting.stepMat_isHermitian Bᴴ)]
-      simp only [CChannel.p, Setting.stepC, Setting.stepEig]
+      simp only [Rqc.PowerSums.p, Setting.stepC, Setting.stepEig]
     rw [← p_stepC_conjTranspose B j, e1]
-  have hp2A : CChannel.p hAHerm.eigenvalues 2 = CChannel.p (Setting.stepC B) 2 := by
+  have hp2A : Rqc.PowerSums.p hAHerm.eigenvalues 2 = Rqc.PowerSums.p (Setting.stepC B) 2 := by
     rw [hpj 2]
     have e := Rqc.specSum_pow hAHerm 2
     rw [Rqc.specSum_of_isHermitian hAHerm] at e
-    unfold CChannel.p
+    unfold Rqc.PowerSums.p
     exact e
-  have hp4A : CChannel.p hAHerm.eigenvalues 4 = CChannel.p (Setting.stepC B) 4 := by
+  have hp4A : Rqc.PowerSums.p hAHerm.eigenvalues 4 = Rqc.PowerSums.p (Setting.stepC B) 4 := by
     rw [hpj 4]
     have e := Rqc.specSum_pow hAHerm 4
     rw [Rqc.specSum_of_isHermitian hAHerm] at e
-    unfold CChannel.p
+    unfold Rqc.PowerSums.p
     exact e
   have hSumA0 : ∑ i, hAHerm.eigenvalues i = 0 := by
     have h : (B * Bᴴ - 1 : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ).trace.re
@@ -470,7 +471,7 @@ theorem Zstep (hd : 4 ≤ d) (hB : IsUnit B.det) (htr : (Setting.stepMat B).trac
     (t : ℕ) (V : Fin t → UG d) :
     ∫ u, xi B u (Walk.X B t V) ∂haarU = 0 ∧
     Walk.Z B t V ^ 2 * ∫ u, xi B u (Walk.X B t V) ^ 2 ∂haarU
-      = CChannel.κ d (Setting.stepC B) / (d : ℝ) ^ 2 * mu2 B t V ∧
+      = Rqc.PowerSums.κ d (Setting.stepC B) / (d : ℝ) ^ 2 * mu2 B t V ∧
     Walk.Z B t V ^ 4 * ∫ u, xi B u (Walk.X B t V) ^ 4 ∂haarU
       ≤ cb d * h4 d (Setting.stepC B) * mu2 B t V ^ 2 / (d : ℝ) ^ 2 := by
   have hd0 : (0:ℕ) < d := by omega

@@ -3,12 +3,17 @@ import ExactEntropy.Rate.Master1
 import ExactEntropy.Rate.HaarMoments
 import ExactEntropy.OneStep.Rel
 import RqcLean.Analysis.LogTaylor
+import RqcLean.Matrix.Cholesky
+import RqcLean.Matrix.Pivot
+import RqcLean.Spectral.Alternant
+import RqcLean.Spectral.PowerSums
+import RqcLean.Spectral.Psi
 
 /-!
 # Rate note §5: one step, the values `E[π₁ π_mⁿ]` (Lemmas P1, P2, P3)
 
 `C̃ = U diag(c) U†` (`HaarCubic.Ct`, `CChannel.pivCt`), `u = C̃₁₁` (`CChannel.pm1u c U`),
-`π_m(I + C̃) = CChannel.schurPivot m _ (1 + pivCt U c)` (`piv`, 0-indexed `m`), `x_m = π_m − 1`.
+`π_m(I + C̃) = Rqc.schurPivot m _ (1 + pivCt U c)` (`piv`, 0-indexed `m`), `x_m = π_m − 1`.
 Statements are in the Haar/pivot form of the `CChannel` files; bridges connect them to the labels
 `labL` of `Rate.Master1` on the process (`A = Bᴴ B`, `c = Setting.stepC B`).
 
@@ -26,7 +31,7 @@ Statements are in the Haar/pivot form of the `CChannel` files; bridges connect t
 -/
 
 open MeasureTheory Matrix Rqc
-open Spherical (staircase shift)
+open Rqc.Spherical (staircase shift)
 
 noncomputable section
 
@@ -36,12 +41,12 @@ variable {d : ℕ}
 
 /-- the pivot `π_m(I + C̃)` of `I + U diag(c) U†` (0-indexed `m`) -/
 abbrev piv (c : Fin d → ℝ) (m : ℕ) (hm : m < d) (U : UG d) : ℝ :=
-  CChannel.schurPivot m hm (1 + CChannel.pivCt U c)
+  Rqc.schurPivot m hm (1 + CChannel.pivCt U c)
 
 /-- `U ↦ π_m(I + C̃)` is continuous -/
-private theorem os2_continuous_piv (c : Fin d → ℝ) (hε : CChannel.ε c < 1) (m : ℕ) (hm : m < d) :
+private theorem os2_continuous_piv (c : Fin d → ℝ) (hε : Rqc.PowerSums.ε c < 1) (m : ℕ) (hm : m < d) :
     Continuous (piv c m hm) := by
-  have := CChannel.pivA_continuous_schurPivot c (CChannel.pivR_abs_le_eps c) hε m hm
+  have := CChannel.pivA_continuous_schurPivot c (Rqc.PowerSums.abs_le_eps c) hε m hm
   simp only [CChannel.pivA_cj_one_add] at this
   exact this
 
@@ -168,24 +173,24 @@ private theorem os2F_bounds {e u : ℝ} (he : e < 1) (hu : |u| ≤ e) :
 `r₁ = 2q/(3(d+2)) + ε²/(12(1−ε)²)`. Proof: Taylor to order 3 with the remainder
 `|R| ≤ u⁴/(12(1−ε)²)`, `E u = 0`, `E u² = y`, `E u³ = h₃` (template: `CChannel.m1P_rel`). -/
 theorem P1 {k : ℕ} (hd : 3 ≤ k + 1) (c : Fin (k + 1) → ℝ) (hc0 : ∑ i, c i = 0)
-    (hε : CChannel.ε c ≤ 1 / 33) (hp2 : 0 < CChannel.p c 2) :
+    (hε : Rqc.PowerSums.ε c ≤ 1 / 33) (hp2 : 0 < Rqc.PowerSums.p c 2) :
     |∫ U, (1 + CChannel.pm1u c U) ^ 2 * Real.log (1 + CChannel.pm1u c U) ∂haarU
         - 3 / 2 * yP (k + 1) c|
-      ≤ yP (k + 1) c * r1 ((k + 1 : ℕ) : ℝ) (|CChannel.p c 3| / CChannel.p c 2) (CChannel.ε c) := by
+      ≤ yP (k + 1) c * r1 ((k + 1 : ℕ) : ℝ) (|Rqc.PowerSums.p c 3| / Rqc.PowerSums.p c 2) (Rqc.PowerSums.ε c) := by
   set D : ℝ := ((k + 1 : ℕ) : ℝ) with hD
   have hD3 : (3 : ℝ) ≤ D := by rw [hD]; exact_mod_cast hd
-  set e := CChannel.ε c with he
+  set e := Rqc.PowerSums.ε c with he
   have he0 : 0 ≤ e := norm_nonneg c
   have he1 : e < 1 := by linarith
   set u := CChannel.pm1u c with hu
   have hc1 : Continuous u := CChannel.pm1u_continuous c
   have hub : ∀ U, |u U| ≤ e := CChannel.pm1u_abs_le c
-  have hy : yP (k + 1) c = CChannel.p c 2 / (D * (D + 1)) := rfl
+  have hy : yP (k + 1) c = Rqc.PowerSums.p c 2 / (D * (D + 1)) := rfl
   have hypos : 0 < yP (k + 1) c := by rw [hy]; positivity
   have hE1 : ∫ U, u U ∂haarU = 0 := HaarCubic.E_diag hc0 0
   have hE2 : ∫ U, u U ^ 2 ∂haarU = yP (k + 1) c := by
     rw [hy, hD]; exact HaarCubic.E_diag_sq hc0 (by omega) 0
-  have hE3 : ∫ U, u U ^ 3 ∂haarU = 2 * CChannel.p c 3 / (D * (D + 1) * (D + 2)) :=
+  have hE3 : ∫ U, u U ^ 3 ∂haarU = 2 * Rqc.PowerSums.p c 3 / (D * (D + 1) * (D + 2)) :=
     HaarCubic.E_diag_cube hc0 hd 0
   set K : ℝ := e ^ 2 / (12 * (1 - e) ^ 2) with hK
   have hFb : ∀ U, -(K * u U ^ 2) ≤ os2F (u U) ∧ os2F (u U) ≤ 0 := by
@@ -214,7 +219,7 @@ theorem P1 {k : ℕ} (hd : 3 ≤ k + 1) (c : Fin (k + 1) → ℝ) (hc0 : ∑ i, 
     exact integral_mono (CChannel.pm1_integrable_of_continuous
       (continuous_const.mul (hc1.pow 2))).neg iF fun U => (hFb U).1
   have hg : ∫ U, (1 + u U) ^ 2 * Real.log (1 + u U) ∂haarU
-      = 3 / 2 * yP (k + 1) c + 2 * CChannel.p c 3 / (D * (D + 1) * (D + 2)) / 3 + R := by
+      = 3 / 2 * yP (k + 1) c + 2 * Rqc.PowerSums.p c 3 / (D * (D + 1) * (D + 2)) / 3 + R := by
     have hpt : ∀ U, (1 + u U) ^ 2 * Real.log (1 + u U)
         = u U + (3 / 2) * u U ^ 2 + (1 / 3) * u U ^ 3 + os2F (u U) := by
       intro U; simp only [os2F]; ring
@@ -231,31 +236,31 @@ theorem P1 {k : ℕ} (hd : 3 ≤ k + 1) (c : Fin (k + 1) → ℝ) (hc0 : ∑ i, 
       integral_const_mul, integral_const_mul, hE1, hE2, hE3, ← hR]
     ring
   rw [hg]
-  have hq : |2 * CChannel.p c 3 / (D * (D + 1) * (D + 2)) / 3|
-      = yP (k + 1) c * (2 * (|CChannel.p c 3| / CChannel.p c 2) / (3 * (D + 2))) := by
+  have hq : |2 * Rqc.PowerSums.p c 3 / (D * (D + 1) * (D + 2)) / 3|
+      = yP (k + 1) c * (2 * (|Rqc.PowerSums.p c 3| / Rqc.PowerSums.p c 2) / (3 * (D + 2))) := by
     rw [hy, abs_div, abs_div, abs_mul, abs_of_pos (by positivity : (0 : ℝ) < D * (D + 1) * (D + 2)),
       abs_two, abs_of_pos (by norm_num : (0 : ℝ) < 3)]
     field_simp
   have hRabs : |R| ≤ yP (k + 1) c * (e ^ 2 / (12 * (1 - e) ^ 2)) := by
     rw [abs_of_nonpos hR0]; rw [hK] at hR1; linarith
   unfold r1
-  calc |3 / 2 * yP (k + 1) c + 2 * CChannel.p c 3 / (D * (D + 1) * (D + 2)) / 3 + R
+  calc |3 / 2 * yP (k + 1) c + 2 * Rqc.PowerSums.p c 3 / (D * (D + 1) * (D + 2)) / 3 + R
         - 3 / 2 * yP (k + 1) c|
-      = |2 * CChannel.p c 3 / (D * (D + 1) * (D + 2)) / 3 + R| := by ring_nf
-    _ ≤ |2 * CChannel.p c 3 / (D * (D + 1) * (D + 2)) / 3| + |R| := abs_add_le _ _
+      = |2 * Rqc.PowerSums.p c 3 / (D * (D + 1) * (D + 2)) / 3 + R| := by ring_nf
+    _ ≤ |2 * Rqc.PowerSums.p c 3 / (D * (D + 1) * (D + 2)) / 3| + |R| := abs_add_le _ _
     _ ≤ _ := by rw [hq]; linarith
 
 /-! ## Lemma P2 (label `δ + e₁ + n e₂`) -/
 
 /-- the second pivot explicitly: `π₂(M) = Re(M₂₂ − conj(M₁₂) M₀₀⁻¹ M₁₂)` -/
 private theorem os2_schurPivot_one {k : ℕ} (M : Matrix (Fin (k + 2)) (Fin (k + 2)) ℂ) :
-    CChannel.schurPivot 1 (by omega) M = (M 1 1 - star (M 0 1) * (M 0 0)⁻¹ * M 0 1).re := by
-  unfold CChannel.schurPivot
-  have hinv : (CChannel.topLeft 1 (by omega) M)⁻¹ = (M 0 0)⁻¹ • (1 : Matrix (Fin 1) (Fin 1) ℂ) := by
+    Rqc.schurPivot 1 (by omega) M = (M 1 1 - star (M 0 1) * (M 0 0)⁻¹ * M 0 1).re := by
+  unfold Rqc.schurPivot
+  have hinv : (Rqc.topLeft 1 (by omega) M)⁻¹ = (M 0 0)⁻¹ • (1 : Matrix (Fin 1) (Fin 1) ℂ) := by
     rw [Matrix.inv_def, Matrix.det_fin_one, Matrix.adjugate_fin_one, Ring.inverse_eq_inv']
     rfl
   rw [hinv]
-  simp [dotProduct, CChannel.colAbove, Matrix.smul_mulVec, mul_assoc]
+  simp [dotProduct, Rqc.colAbove, Matrix.smul_mulVec, mul_assoc]
 
 /-- `π₂(I + C̃) = 1 + w − |c|²/(1+u)` (`x = w − |c|²/(1+u)`) -/
 private theorem os2_piv_one {k : ℕ} (c : Fin (k + 2) → ℝ) (U : UG (k + 2)) :
@@ -382,15 +387,15 @@ private theorem os2_P2_pt {e u w C : ℝ} (he0 : 0 ≤ e) (he : e ≤ 1 / 33) (h
 (`d ≥ 16`, `ε ≤ 1/33`). Main terms cancel exactly: `E x + E[ux] = −κ/d − κ/d²`
 (`CChannel.pivot_rel`-type integration of `pivA_pivot_identity` at `k = 1`, `E₃(2) = g₃`). -/
 theorem P2 {k : ℕ} (hd : 16 ≤ k + 2) (c : Fin (k + 2) → ℝ) (hc0 : ∑ i, c i = 0)
-    (hε : CChannel.ε c ≤ 1 / 33) (hp2 : 0 < CChannel.p c 2) :
+    (hε : Rqc.PowerSums.ε c ≤ 1 / 33) (hp2 : 0 < Rqc.PowerSums.p c 2) :
     |∫ U, (1 + CChannel.pm1u c U) * (piv c 1 (by omega) U * Real.log (piv c 1 (by omega) U)) ∂haarU
-        + CChannel.κ (k + 2) c / (2 * ((k + 2 : ℕ) : ℝ)) * (1 + 3 / ((k + 2 : ℕ) : ℝ))|
-      ≤ CChannel.κ (k + 2) c / ((k + 2 : ℕ) : ℝ)
-          * r2 ((k + 2 : ℕ) : ℝ) (|CChannel.p c 3| / CChannel.p c 2) (CChannel.ε c) := by
-  have hεc := CChannel.pivR_abs_le_eps c
-  have hε0 := CChannel.pivR_eps_nonneg c
-  have hε1 : CChannel.ε c < 1 := by linarith
-  set e := CChannel.ε c with he
+        + Rqc.PowerSums.κ (k + 2) c / (2 * ((k + 2 : ℕ) : ℝ)) * (1 + 3 / ((k + 2 : ℕ) : ℝ))|
+      ≤ Rqc.PowerSums.κ (k + 2) c / ((k + 2 : ℕ) : ℝ)
+          * r2 ((k + 2 : ℕ) : ℝ) (|Rqc.PowerSums.p c 3| / Rqc.PowerSums.p c 2) (Rqc.PowerSums.ε c) := by
+  have hεc := Rqc.PowerSums.abs_le_eps c
+  have hε0 := Rqc.PowerSums.eps_nonneg c
+  have hε1 : Rqc.PowerSums.ε c < 1 := by linarith
+  set e := Rqc.PowerSums.ε c with he
   set D : ℝ := ((k + 2 : ℕ) : ℝ) with hD
   have hD16 : (16 : ℝ) ≤ D := by rw [hD]; exact_mod_cast hd
   have h01 : (0 : Fin (k + 2)) ≠ 1 := by simp
@@ -410,7 +415,7 @@ theorem P2 {k : ℕ} (hd : 16 ≤ k + 2) (c : Fin (k + 2) → ℝ) (hc0 : ∑ i,
   have hwb : ∀ U, |w U| ≤ e := fun U => CChannel.pivA_diag_re_le U c hεc 1
   have hCb : ∀ U, C U ≤ e ^ 2 := fun U => by
     have := CChannel.pivA_colAbove_normSq_le U c hεc 1 (by omega)
-    simpa [CChannel.colAbove] using this
+    simpa [Rqc.colAbove] using this
   have hC0 : ∀ U, 0 ≤ C U := fun U => sq_nonneg _
   -- the integrand, the main part, the remainder
   set f : UG (k + 2) → ℝ := fun U => (1 + u U) * (π U * Real.log (π U)) with hf
@@ -431,15 +436,15 @@ theorem P2 {k : ℕ} (hd : 16 ≤ k + 2) (c : Fin (k + 2) → ℝ) (hc0 : ∑ i,
     CChannel.pivR_integrable_of_continuous (by fun_prop)
   -- moments
   have Ew : ∫ U, w U ∂haarU = 0 := HaarCubic.E_diag hc0 1
-  have Euw : ∫ U, u U * w U ∂haarU = -(CChannel.p c 2 / (D * (D ^ 2 - 1))) :=
+  have Euw : ∫ U, u U * w U ∂haarU = -(Rqc.PowerSums.p c 2 / (D * (D ^ 2 - 1))) :=
     E_diag_mul_diag hc0 (by omega) h01
-  have EC : ∫ U, C U ∂haarU = CChannel.p c 2 / (D ^ 2 - 1) := HaarCubic.E_offdiag_sq hc0 (by omega) h01
-  have Ew2 : ∫ U, w U ^ 2 ∂haarU = CChannel.p c 2 / (D * (D + 1)) := HaarCubic.E_diag_sq hc0 (by omega) 1
+  have EC : ∫ U, C U ∂haarU = Rqc.PowerSums.p c 2 / (D ^ 2 - 1) := HaarCubic.E_offdiag_sq hc0 (by omega) h01
+  have Ew2 : ∫ U, w U ^ 2 ∂haarU = Rqc.PowerSums.p c 2 / (D * (D + 1)) := HaarCubic.E_diag_sq hc0 (by omega) 1
   have Euw2 : ∫ U, u U * w U ^ 2 ∂haarU
-      = -(2 * CChannel.p c 3 / (D * (D + 1) * (D + 2) * (D - 1))) := E_k3 hc0 (by omega) h01
-  have Ew3 : ∫ U, w U ^ 3 ∂haarU = 2 * CChannel.p c 3 / (D * (D + 1) * (D + 2)) :=
+      = -(2 * Rqc.PowerSums.p c 3 / (D * (D + 1) * (D + 2) * (D - 1))) := E_k3 hc0 (by omega) h01
+  have Ew3 : ∫ U, w U ^ 3 ∂haarU = 2 * Rqc.PowerSums.p c 3 / (D * (D + 1) * (D + 2)) :=
     HaarCubic.E_diag_cube hc0 (by omega) 1
-  have EwC : ∫ U, w U * C U ∂haarU = CChannel.p c 3 / ((D ^ 2 - 1) * (D + 2)) := by
+  have EwC : ∫ U, w U * C U ∂haarU = Rqc.PowerSums.p c 3 / ((D ^ 2 - 1) * (D + 2)) := by
     have h := E_g3 hc0 (by omega) h01.symm (c := c)
     have e1 : ∀ U, ‖HaarCubic.Ct c U 1 0‖ = ‖HaarCubic.Ct c U 0 1‖ := fun U => by
       rw [← HaarCubic.Ct_star c U 0 1, norm_star]
@@ -453,9 +458,9 @@ theorem P2 {k : ℕ} (hd : 16 ≤ k + 2) (c : Fin (k + 2) → ℝ) (hc0 : ∑ i,
     CChannel.pivR_integrable_of_continuous (by fun_prop)
   have i6 : Integrable (fun U => w U ^ 3 / 6) haarU := CChannel.pivR_integrable_of_continuous (by fun_prop)
   have i7 : Integrable (fun U => w U * C U) haarU := CChannel.pivR_integrable_of_continuous (by fun_prop)
-  have EM : ∫ U, M U ∂haarU = 0 + -(CChannel.p c 2 / (D * (D ^ 2 - 1))) - CChannel.p c 2 / (D ^ 2 - 1)
-      + CChannel.p c 2 / (D * (D + 1)) / 2 + -(2 * CChannel.p c 3 / (D * (D + 1) * (D + 2) * (D - 1))) / 2
-      - 2 * CChannel.p c 3 / (D * (D + 1) * (D + 2)) / 6 - CChannel.p c 3 / ((D ^ 2 - 1) * (D + 2)) := by
+  have EM : ∫ U, M U ∂haarU = 0 + -(Rqc.PowerSums.p c 2 / (D * (D ^ 2 - 1))) - Rqc.PowerSums.p c 2 / (D ^ 2 - 1)
+      + Rqc.PowerSums.p c 2 / (D * (D + 1)) / 2 + -(2 * Rqc.PowerSums.p c 3 / (D * (D + 1) * (D + 2) * (D - 1))) / 2
+      - 2 * Rqc.PowerSums.p c 3 / (D * (D + 1) * (D + 2)) / 6 - Rqc.PowerSums.p c 3 / ((D ^ 2 - 1) * (D + 2)) := by
     have j12 : Integrable (fun U => w U + u U * w U) haarU := i1.add i2
     have j3 : Integrable (fun U => w U + u U * w U - C U) haarU := j12.sub i3
     have j4 : Integrable (fun U => w U + u U * w U - C U + w U ^ 2 / 2) haarU := j3.add i4
@@ -467,8 +472,8 @@ theorem P2 {k : ℕ} (hd : 16 ≤ k + 2) (c : Fin (k + 2) → ℝ) (hc0 : ∑ i,
     rw [integral_sub j6 i7, integral_sub j5 i6, integral_add j4 i5, integral_add j3 i4,
       integral_sub j12 i3, integral_add i1 i2, integral_div, integral_div, integral_div,
       Ew, Euw, EC, Ew2, Euw2, Ew3, EwC]
-  have Eρ : |∫ U, (f U - M U) ∂haarU| ≤ e ^ 2 * (2 * (CChannel.p c 2 / (D ^ 2 - 1))
-      + CChannel.p c 2 / (D * (D + 1))) := by
+  have Eρ : |∫ U, (f U - M U) ∂haarU| ≤ e ^ 2 * (2 * (Rqc.PowerSums.p c 2 / (D ^ 2 - 1))
+      + Rqc.PowerSums.p c 2 / (D * (D + 1))) := by
     refine (abs_integral_le_integral_abs).trans ((integral_mono iρ.abs iB hρb).trans (le_of_eq ?_))
     have k1 : Integrable (fun U => 2 * C U) haarU := i3.const_mul 2
     have k2 : Integrable (fun U => w U ^ 2) haarU := CChannel.pivR_integrable_of_continuous (by fun_prop)
@@ -480,56 +485,56 @@ theorem P2 {k : ℕ} (hd : 16 ≤ k + 2) (c : Fin (k + 2) → ℝ) (hc0 : ∑ i,
   change |∫ U, f U ∂haarU + _| ≤ _
   rw [hsplit, EM]
   -- scalar part
-  have hκ : CChannel.κ (k + 2) c = D * CChannel.p c 2 / (D ^ 2 - 1) := rfl
+  have hκ : Rqc.PowerSums.κ (k + 2) c = D * Rqc.PowerSums.p c 2 / (D ^ 2 - 1) := rfl
   have hD1 : (0 : ℝ) < D - 1 := by linarith
   have hD21 : (0 : ℝ) < D ^ 2 - 1 := by
     have : D ^ 2 - 1 = (D - 1) * (D + 1) := by ring
     rw [this]; exact mul_pos hD1 (by linarith)
-  set K := CChannel.p c 2 / (D ^ 2 - 1) with hK
+  set K := Rqc.PowerSums.p c 2 / (D ^ 2 - 1) with hK
   have hK0 : 0 < K := div_pos hp2 hD21
-  have hQid : 0 + -(CChannel.p c 2 / (D * (D ^ 2 - 1))) - K
-      + CChannel.p c 2 / (D * (D + 1)) / 2 + -(2 * CChannel.p c 3 / (D * (D + 1) * (D + 2) * (D - 1))) / 2
-      - 2 * CChannel.p c 3 / (D * (D + 1) * (D + 2)) / 6 - CChannel.p c 3 / ((D ^ 2 - 1) * (D + 2))
-      + CChannel.κ (k + 2) c / (2 * D) * (1 + 3 / D)
-      = -(CChannel.p c 3 * (2 * (2 * D + 1) / (3 * (D + 2))) * (K / CChannel.p c 2) / D) := by
+  have hQid : 0 + -(Rqc.PowerSums.p c 2 / (D * (D ^ 2 - 1))) - K
+      + Rqc.PowerSums.p c 2 / (D * (D + 1)) / 2 + -(2 * Rqc.PowerSums.p c 3 / (D * (D + 1) * (D + 2) * (D - 1))) / 2
+      - 2 * Rqc.PowerSums.p c 3 / (D * (D + 1) * (D + 2)) / 6 - Rqc.PowerSums.p c 3 / ((D ^ 2 - 1) * (D + 2))
+      + Rqc.PowerSums.κ (k + 2) c / (2 * D) * (1 + 3 / D)
+      = -(Rqc.PowerSums.p c 3 * (2 * (2 * D + 1) / (3 * (D + 2))) * (K / Rqc.PowerSums.p c 2) / D) := by
     rw [hκ, hK]
     have : D ≠ 0 := by positivity
     have : D - 1 ≠ 0 := hD1.ne'
     have : D + 1 ≠ 0 := by positivity
     have : D + 2 ≠ 0 := by positivity
     have : D ^ 2 - 1 ≠ 0 := hD21.ne'
-    have : CChannel.p c 2 ≠ 0 := hp2.ne'
+    have : Rqc.PowerSums.p c 2 ≠ 0 := hp2.ne'
     field_simp
     ring
-  have hQb : |CChannel.p c 3 * (2 * (2 * D + 1) / (3 * (D + 2))) * (K / CChannel.p c 2) / D|
-      ≤ K * (1.4 * (|CChannel.p c 3| / CChannel.p c 2) / D) := by
+  have hQb : |Rqc.PowerSums.p c 3 * (2 * (2 * D + 1) / (3 * (D + 2))) * (K / Rqc.PowerSums.p c 2) / D|
+      ≤ K * (1.4 * (|Rqc.PowerSums.p c 3| / Rqc.PowerSums.p c 2) / D) := by
     have hfac : 2 * (2 * D + 1) / (3 * (D + 2)) ≤ 1.4 := by
       rw [div_le_iff₀ (by positivity)]; linarith
     have hfac0 : 0 ≤ 2 * (2 * D + 1) / (3 * (D + 2)) := by positivity
-    rw [abs_div, abs_mul, abs_mul, abs_of_nonneg hfac0, abs_of_pos (by positivity : 0 < K / CChannel.p c 2),
+    rw [abs_div, abs_mul, abs_mul, abs_of_nonneg hfac0, abs_of_pos (by positivity : 0 < K / Rqc.PowerSums.p c 2),
       abs_of_pos (by positivity : (0 : ℝ) < D)]
-    have e1 : K * (1.4 * (|CChannel.p c 3| / CChannel.p c 2) / D)
-        = |CChannel.p c 3| * 1.4 * (K / CChannel.p c 2) / D := by ring
+    have e1 : K * (1.4 * (|Rqc.PowerSums.p c 3| / Rqc.PowerSums.p c 2) / D)
+        = |Rqc.PowerSums.p c 3| * 1.4 * (K / Rqc.PowerSums.p c 2) / D := by ring
     rw [e1]
     gcongr
-  have hy : CChannel.p c 2 / (D * (D + 1)) ≤ K := by
+  have hy : Rqc.PowerSums.p c 2 / (D * (D + 1)) ≤ K := by
     rw [hK]
     have : D * (D + 1) = (D ^ 2 - 1) + (D + 1) := by ring
     exact div_le_div_of_nonneg_left hp2.le hD21 (by linarith)
   have he2 : 0 ≤ e ^ 2 := sq_nonneg e
-  have hρ3 : e ^ 2 * (2 * K + CChannel.p c 2 / (D * (D + 1))) ≤ 3 * e ^ 2 * K := by
+  have hρ3 : e ^ 2 * (2 * K + Rqc.PowerSums.p c 2 / (D * (D + 1))) ≤ 3 * e ^ 2 * K := by
     have := mul_le_mul_of_nonneg_left hy he2
     linarith
-  have hrhs : CChannel.κ (k + 2) c / D * r2 D (|CChannel.p c 3| / CChannel.p c 2) e
-      = K * (3.41 * e ^ 2) + K * (1.4 * (|CChannel.p c 3| / CChannel.p c 2) / D) := by
+  have hrhs : Rqc.PowerSums.κ (k + 2) c / D * r2 D (|Rqc.PowerSums.p c 3| / Rqc.PowerSums.p c 2) e
+      = K * (3.41 * e ^ 2) + K * (1.4 * (|Rqc.PowerSums.p c 3| / Rqc.PowerSums.p c 2) / D) := by
     rw [hκ, r2, hK]; field_simp
   rw [hrhs]
   set Z := ∫ U, (f U - M U) ∂haarU
-  have : 0 + -(CChannel.p c 2 / (D * (D ^ 2 - 1))) - K
-      + CChannel.p c 2 / (D * (D + 1)) / 2 + -(2 * CChannel.p c 3 / (D * (D + 1) * (D + 2) * (D - 1))) / 2
-      - 2 * CChannel.p c 3 / (D * (D + 1) * (D + 2)) / 6 - CChannel.p c 3 / ((D ^ 2 - 1) * (D + 2))
-      + Z + CChannel.κ (k + 2) c / (2 * D) * (1 + 3 / D)
-      = -(CChannel.p c 3 * (2 * (2 * D + 1) / (3 * (D + 2))) * (K / CChannel.p c 2) / D) + Z := by
+  have : 0 + -(Rqc.PowerSums.p c 2 / (D * (D ^ 2 - 1))) - K
+      + Rqc.PowerSums.p c 2 / (D * (D + 1)) / 2 + -(2 * Rqc.PowerSums.p c 3 / (D * (D + 1) * (D + 2) * (D - 1))) / 2
+      - 2 * Rqc.PowerSums.p c 3 / (D * (D + 1) * (D + 2)) / 6 - Rqc.PowerSums.p c 3 / ((D ^ 2 - 1) * (D + 2))
+      + Z + Rqc.PowerSums.κ (k + 2) c / (2 * D) * (1 + 3 / D)
+      = -(Rqc.PowerSums.p c 3 * (2 * (2 * D + 1) / (3 * (D + 2))) * (K / Rqc.PowerSums.p c 2) / D) + Z := by
     rw [← hQid]; ring
   rw [this]
   refine (abs_add_le _ _).trans ?_
@@ -543,16 +548,16 @@ theorem P2 {k : ℕ} (hd : 16 ≤ k + 2) (c : Fin (k + 2) → ℝ) (hc0 : ∑ i,
 `E[u x_m] = −κ/d² + e_m` with `|e_m| ≤ qκ/(d(d+2)) + ε²/(1−ε) · κ(m−1)/d` (Lean: `κ m/d`).
 Uses `E[u C̃_mm] = −κ/d²` (`E_diag_mul_diag`), `E[u|b_m|²] = g₃ + (m−2)l₃` (`E_u_colAbove`),
 `|u b†C′b| ≤ ε²|b|²`, `|u R| ≤ ε³/(1−ε) |b|²` (`CChannel.pivA_pivot_identity`, `pivA_R_bounds`). -/
-theorem P3 (c : Fin d → ℝ) (hd : 3 ≤ d) (hc0 : ∑ i, c i = 0) (hε : CChannel.ε c ≤ 1 / 33)
-    (hp2 : 0 < CChannel.p c 2) (m : ℕ) (hm : 2 ≤ m) (hmd : m < d) :
+theorem P3 (c : Fin d → ℝ) (hd : 3 ≤ d) (hc0 : ∑ i, c i = 0) (hε : Rqc.PowerSums.ε c ≤ 1 / 33)
+    (hp2 : 0 < Rqc.PowerSums.p c 2) (m : ℕ) (hm : 2 ≤ m) (hmd : m < d) :
     |∫ U, (HaarCubic.Ct c U ⟨0, by omega⟩ ⟨0, by omega⟩).re * (piv c m hmd U - 1) ∂haarU
-        + CChannel.κ d c / (d : ℝ) ^ 2|
-      ≤ |CChannel.p c 3| / CChannel.p c 2 * CChannel.κ d c / ((d : ℝ) * ((d : ℝ) + 2))
-        + CChannel.ε c ^ 2 / (1 - CChannel.ε c) * (CChannel.κ d c * m / d) := by
-  have hεc := CChannel.pivR_abs_le_eps c
-  have hε0 := CChannel.pivR_eps_nonneg c
-  have hε1 : CChannel.ε c < 1 := by linarith
-  set e := CChannel.ε c with he
+        + Rqc.PowerSums.κ d c / (d : ℝ) ^ 2|
+      ≤ |Rqc.PowerSums.p c 3| / Rqc.PowerSums.p c 2 * Rqc.PowerSums.κ d c / ((d : ℝ) * ((d : ℝ) + 2))
+        + Rqc.PowerSums.ε c ^ 2 / (1 - Rqc.PowerSums.ε c) * (Rqc.PowerSums.κ d c * m / d) := by
+  have hεc := Rqc.PowerSums.abs_le_eps c
+  have hε0 := Rqc.PowerSums.eps_nonneg c
+  have hε1 : Rqc.PowerSums.ε c < 1 := by linarith
+  set e := Rqc.PowerSums.ε c with he
   set K := e ^ 2 / (1 - e) with hK
   have hK0 : 0 ≤ K := div_nonneg (sq_nonneg _) (by linarith)
   have hD3 : (3 : ℝ) ≤ d := by exact_mod_cast hd
@@ -563,7 +568,7 @@ theorem P3 (c : Fin d → ℝ) (hd : 3 ≤ d) (hc0 : ∑ i, c i = 0) (hε : CCha
   have hzM : z ≠ M := by simp [hz, hM, Fin.ext_iff]; omega
   set u : UG d → ℝ := fun U => (HaarCubic.Ct c U z z).re with hu
   set a : UG d → ℝ := fun U => (HaarCubic.Ct c U M M).re with ha
-  set B : UG d → ℝ := fun U => ∑ i, ‖CChannel.colAbove m hmd (HaarCubic.Ct c U) i‖ ^ 2 with hB
+  set B : UG d → ℝ := fun U => ∑ i, ‖Rqc.colAbove m hmd (HaarCubic.Ct c U) i‖ ^ 2 with hB
   set π : UG d → ℝ := piv c m hmd with hπ
   have huc : Continuous u := Complex.continuous_re.comp (HaarCubic.continuous_Ct_apply c z z)
   have hac : Continuous a := Complex.continuous_re.comp (HaarCubic.continuous_Ct_apply c M M)
@@ -579,15 +584,15 @@ theorem P3 (c : Fin d → ℝ) (hd : 3 ≤ d) (hc0 : ∑ i, c i = 0) (hε : CCha
     have hid := CChannel.pivA_pivot_identity U c hεc hε1 m hmd
     obtain ⟨hR0, hR1⟩ := CChannel.pivA_R_bounds U c hεc hε1 m hmd
     have hQ := CChannel.pivA_topLeft_quad_re_le U c m hmd.le hεc
-      (CChannel.colAbove m hmd (CChannel.pivCt U c))
+      (Rqc.colAbove m hmd (CChannel.pivCt U c))
     have hu1 : |u U| ≤ e := CChannel.pivA_diag_re_le U c hεc z
-    have hB0 : 0 ≤ B U := CChannel.pivA_normSq_nonneg _
-    set Q := (star (CChannel.colAbove m hmd (CChannel.pivCt U c)) ⬝ᵥ
-      CChannel.topLeft m hmd.le (CChannel.pivCt U c) *ᵥ CChannel.colAbove m hmd (CChannel.pivCt U c)).re
-    set R := (star (CChannel.colAbove m hmd (CChannel.pivCt U c)) ⬝ᵥ
-      (CChannel.topLeft m hmd.le (CChannel.pivCt U c) * CChannel.topLeft m hmd.le (CChannel.pivCt U c) *
-        (1 + CChannel.topLeft m hmd.le (CChannel.pivCt U c))⁻¹) *ᵥ
-        CChannel.colAbove m hmd (CChannel.pivCt U c)).re
+    have hB0 : 0 ≤ B U := Rqc.pivA_normSq_nonneg _
+    set Q := (star (Rqc.colAbove m hmd (CChannel.pivCt U c)) ⬝ᵥ
+      Rqc.topLeft m hmd.le (CChannel.pivCt U c) *ᵥ Rqc.colAbove m hmd (CChannel.pivCt U c)).re
+    set R := (star (Rqc.colAbove m hmd (CChannel.pivCt U c)) ⬝ᵥ
+      (Rqc.topLeft m hmd.le (CChannel.pivCt U c) * Rqc.topLeft m hmd.le (CChannel.pivCt U c) *
+        (1 + Rqc.topLeft m hmd.le (CChannel.pivCt U c))⁻¹) *ᵥ
+        Rqc.colAbove m hmd (CChannel.pivCt U c)).re
     have hid' : π U - 1 = a U - B U + Q - R := hid
     have hQ' : |Q| ≤ e * B U := hQ
     have hR1' : R ≤ e ^ 2 / (1 - e) * B U := hR1
@@ -606,12 +611,12 @@ theorem P3 (c : Fin d → ℝ) (hd : 3 ≤ d) (hc0 : ∑ i, c i = 0) (hε : CCha
     calc |u U * Q - u U * R| ≤ |u U * Q| + |u U * R| := abs_sub _ _
       _ ≤ _ := by linarith
   -- integrals
-  have Eua : ∫ U, u U * a U ∂haarU = -(CChannel.p c 2 / ((d : ℝ) * ((d : ℝ) ^ 2 - 1))) :=
+  have Eua : ∫ U, u U * a U ∂haarU = -(Rqc.PowerSums.p c 2 / ((d : ℝ) * ((d : ℝ) ^ 2 - 1))) :=
     E_diag_mul_diag hc0 (by omega) hzM
-  have EuB : ∫ U, u U * B U ∂haarU = CChannel.p c 3 / (((d : ℝ) ^ 2 - 1) * ((d : ℝ) + 2))
-        - ((m : ℝ) - 1) * (2 * CChannel.p c 3 / (((d : ℝ) - 2) * ((d : ℝ) ^ 2 - 1) * ((d : ℝ) + 2))) :=
+  have EuB : ∫ U, u U * B U ∂haarU = Rqc.PowerSums.p c 3 / (((d : ℝ) ^ 2 - 1) * ((d : ℝ) + 2))
+        - ((m : ℝ) - 1) * (2 * Rqc.PowerSums.p c 3 / (((d : ℝ) - 2) * ((d : ℝ) ^ 2 - 1) * ((d : ℝ) + 2))) :=
     E_u_colAbove hc0 hd m (by omega) hmd
-  have EB : ∫ U, B U ∂haarU = m * CChannel.p c 2 / ((d : ℝ) ^ 2 - 1) :=
+  have EB : ∫ U, B U ∂haarU = m * Rqc.PowerSums.p c 2 / ((d : ℝ) ^ 2 - 1) :=
     HaarCubic.E_colAbove_normSq hc0 m hmd
   have iu : Integrable (fun U => u U * a U) haarU :=
     CChannel.pivR_integrable_of_continuous (huc.mul hac)
@@ -626,21 +631,21 @@ theorem P3 (c : Fin d → ℝ) (hd : 3 ≤ d) (hc0 : ∑ i, c i = 0) (hε : CCha
     simp_rw [hpt]
     have i2 : Integrable (fun U => u U * a U - u U * B U) haarU := iu.sub iuB
     rw [integral_add i2 ig, integral_sub iu iuB]
-  have hEg : |∫ U, g U ∂haarU| ≤ K * (m * CChannel.p c 2 / ((d : ℝ) ^ 2 - 1)) := by
+  have hEg : |∫ U, g U ∂haarU| ≤ K * (m * Rqc.PowerSums.p c 2 / ((d : ℝ) ^ 2 - 1)) := by
     rw [← EB, ← integral_const_mul]
     refine (abs_integral_le_integral_abs).trans ?_
     exact integral_mono ig.abs (iB.const_mul K) hgb
   -- the scalar part
   have hd21 : (0 : ℝ) < (d : ℝ) ^ 2 - 1 := by nlinarith
   have hd2 : (0 : ℝ) < (d : ℝ) - 2 := by linarith
-  have hκ : CChannel.κ d c = (d : ℝ) * CChannel.p c 2 / ((d : ℝ) ^ 2 - 1) := rfl
-  have e1 : -(CChannel.p c 2 / ((d : ℝ) * ((d : ℝ) ^ 2 - 1))) + CChannel.κ d c / (d : ℝ) ^ 2 = 0 := by
+  have hκ : Rqc.PowerSums.κ d c = (d : ℝ) * Rqc.PowerSums.p c 2 / ((d : ℝ) ^ 2 - 1) := rfl
+  have e1 : -(Rqc.PowerSums.p c 2 / ((d : ℝ) * ((d : ℝ) ^ 2 - 1))) + Rqc.PowerSums.κ d c / (d : ℝ) ^ 2 = 0 := by
     rw [hκ]; field_simp; ring
-  have e2 : CChannel.κ d c * m / d = m * CChannel.p c 2 / ((d : ℝ) ^ 2 - 1) := by
+  have e2 : Rqc.PowerSums.κ d c * m / d = m * Rqc.PowerSums.p c 2 / ((d : ℝ) ^ 2 - 1) := by
     rw [hκ]; field_simp
-  set G := CChannel.p c 3 / (((d : ℝ) ^ 2 - 1) * ((d : ℝ) + 2)) with hG
-  have hV : CChannel.p c 3 / (((d : ℝ) ^ 2 - 1) * ((d : ℝ) + 2))
-        - ((m : ℝ) - 1) * (2 * CChannel.p c 3 / (((d : ℝ) - 2) * ((d : ℝ) ^ 2 - 1) * ((d : ℝ) + 2)))
+  set G := Rqc.PowerSums.p c 3 / (((d : ℝ) ^ 2 - 1) * ((d : ℝ) + 2)) with hG
+  have hV : Rqc.PowerSums.p c 3 / (((d : ℝ) ^ 2 - 1) * ((d : ℝ) + 2))
+        - ((m : ℝ) - 1) * (2 * Rqc.PowerSums.p c 3 / (((d : ℝ) - 2) * ((d : ℝ) ^ 2 - 1) * ((d : ℝ) + 2)))
       = G * (1 - 2 * ((m : ℝ) - 1) / ((d : ℝ) - 2)) := by
     rw [hG]; field_simp
   have hfac : |1 - 2 * ((m : ℝ) - 1) / ((d : ℝ) - 2)| ≤ 1 := by
@@ -653,10 +658,10 @@ theorem P3 (c : Fin d → ℝ) (hd : 3 ≤ d) (hc0 : ∑ i, c i = 0) (hε : CCha
   have hGb := (abs_g3_h3_le (c := c) (by omega) hp2).1
   have hVb : |G * (1 - 2 * ((m : ℝ) - 1) / ((d : ℝ) - 2))| ≤ |G| := by
     rw [abs_mul]; exact mul_le_of_le_one_right (abs_nonneg _) hfac
-  change |∫ U, u U * (π U - 1) ∂haarU + CChannel.κ d c / (d : ℝ) ^ 2| ≤ _
+  change |∫ U, u U * (π U - 1) ∂haarU + Rqc.PowerSums.κ d c / (d : ℝ) ^ 2| ≤ _
   rw [hsplit, Eua, EuB, hV, e2]
-  have : -(CChannel.p c 2 / ((d : ℝ) * ((d : ℝ) ^ 2 - 1))) - G * (1 - 2 * ((m : ℝ) - 1) / ((d : ℝ) - 2))
-        + ∫ U, g U ∂haarU + CChannel.κ d c / (d : ℝ) ^ 2
+  have : -(Rqc.PowerSums.p c 2 / ((d : ℝ) * ((d : ℝ) ^ 2 - 1))) - G * (1 - 2 * ((m : ℝ) - 1) / ((d : ℝ) - 2))
+        + ∫ U, g U ∂haarU + Rqc.PowerSums.κ d c / (d : ℝ) ^ 2
       = -(G * (1 - 2 * ((m : ℝ) - 1) / ((d : ℝ) - 2))) + ∫ U, g U ∂haarU := by linarith
   rw [this]
   calc _ ≤ |-(G * (1 - 2 * ((m : ℝ) - 1) / ((d : ℝ) - 2)))| + |∫ U, g U ∂haarU| := abs_add_le _ _
@@ -711,21 +716,21 @@ theorem Psi_eq_integral (m : ℕ) (hm : 2 ≤ m) (hmd : m ≤ d) :
 /-- the one-step bounds on `ζ_m` used in §6 (from `OneStep.rel`): for `2 ≤ m ≤ d`,
 `1 − 1.04κ ≤ ζ_m ≤ 1` and `1 − ζ_m ≤ 1.04 κ(m−1)/d` -/
 theorem zeta_bounds (htr : (Setting.stepMat B).trace.re = d) (hd : 3 ≤ d)
-    (hε : CChannel.ε (Setting.stepC B) ≤ 1 / 33) (hp2 : 0 < CChannel.p (Setting.stepC B) 2)
+    (hε : Rqc.PowerSums.ε (Setting.stepC B) ≤ 1 / 33) (hp2 : 0 < Rqc.PowerSums.p (Setting.stepC B) 2)
     (m : ℕ) (hm : 2 ≤ m) (hmd : m ≤ d) :
-    1 - 1.04 * CChannel.κ d (Setting.stepC B) ≤ OneStep.zeta B m ∧ OneStep.zeta B m ≤ 1 ∧
-      1 - OneStep.zeta B m ≤ 1.04 * CChannel.κ d (Setting.stepC B) * ((m : ℝ) - 1) / d := by
+    1 - 1.04 * Rqc.PowerSums.κ d (Setting.stepC B) ≤ OneStep.zeta B m ∧ OneStep.zeta B m ≤ 1 ∧
+      1 - OneStep.zeta B m ≤ 1.04 * Rqc.PowerSums.κ d (Setting.stepC B) * ((m : ℝ) - 1) / d := by
   obtain ⟨η', hη', hz⟩ := OneStep.rel B htr hd m hm hmd hε hp2
   have hρ := CChannel.ρmP_le hd m hm hmd (Setting.stepC B)
-  have hε0 : 0 ≤ CChannel.ε (Setting.stepC B) := norm_nonneg _
-  have hK : CChannel.ε (Setting.stepC B) ^ 2 / (1 - CChannel.ε (Setting.stepC B)) ≤ 1 / 1000 := by
+  have hε0 : 0 ≤ Rqc.PowerSums.ε (Setting.stepC B) := norm_nonneg _
+  have hK : Rqc.PowerSums.ε (Setting.stepC B) ^ 2 / (1 - Rqc.PowerSums.ε (Setting.stepC B)) ≤ 1 / 1000 := by
     rw [div_le_iff₀ (by linarith)]; nlinarith
   have hη := abs_le.1 (hη'.trans (hρ.trans (by linarith : _ ≤ (0.04 : ℝ))))
-  have hκ := (CChannel.pivR_κ_pos (by omega) _ hp2).le
+  have hκ := (Rqc.PowerSums.κ_pos (by omega) _ hp2).le
   have hd' : (3 : ℝ) ≤ d := by exact_mod_cast hd
   have hm' : (2 : ℝ) ≤ m := by exact_mod_cast hm
   have hmd' : (m : ℝ) ≤ d := by exact_mod_cast hmd
-  set κ := CChannel.κ d (Setting.stepC B)
+  set κ := Rqc.PowerSums.κ d (Setting.stepC B)
   set A := κ * ((m : ℝ) - 1) / d with hA
   have hA0 : 0 ≤ A := div_nonneg (mul_nonneg hκ (by linarith)) (by linarith)
   have hAκ : A ≤ κ := by
@@ -752,13 +757,13 @@ def g1 : ℝ :=
 
 /-- `∂_n ψ_{δ+(n+1)e₁}(A)|_{n=1} = Ψ₁′` (`hasDerivAt_psi_labL_zero`, `OneStep.g1_hasDerivAt`) -/
 theorem hasDerivAt_Psi1' (hB : IsUnit B.det) :
-    HasDerivAt (fun n => Spectral.psi (labL (k + 1) 0 n) (Setting.stepMat B)) (Psi1' B) 1 := by
-  have h := hasDerivAt_psi_labL_zero (Spectral.diagonal_posDef (Setting.stepEig_pos B hB))
-  have e : (fun n => Spectral.psi (labL (k + 1) 0 n) (Setting.stepMat B))
-      = fun n => Spectral.psi (labL (k + 1) 0 n) (diagonal fun i => (Setting.stepEig B i : ℂ)) :=
+    HasDerivAt (fun n => Rqc.Spectral.psi (labL (k + 1) 0 n) (Setting.stepMat B)) (Psi1' B) 1 := by
+  have h := hasDerivAt_psi_labL_zero (Rqc.Spectral.diagonal_posDef (Setting.stepEig_pos B hB))
+  have e : (fun n => Rqc.Spectral.psi (labL (k + 1) 0 n) (Setting.stepMat B))
+      = fun n => Rqc.Spectral.psi (labL (k + 1) 0 n) (diagonal fun i => (Setting.stepEig B i : ℂ)) :=
     funext fun n => Setting.psi_stepMat B _
   rw [e]
-  have hp : ∀ V : UG (k + 1), Walk.pivots (cj V (diagonal fun i => (Setting.stepEig B i : ℂ))) 0
+  have hp : ∀ V : UG (k + 1), Rqc.pivots (cj V (diagonal fun i => (Setting.stepEig B i : ℂ))) 0
       = 1 + CChannel.pm1u (Setting.stepC B) V := fun V => by
     rw [show (0 : Fin (k + 1)) = ⟨0, Nat.succ_pos k⟩ from rfl, Walk.pivots_zero]
     exact OneStep.entry_eq_one_add_u B V
@@ -778,18 +783,18 @@ def Psi2' : ℝ :=
 
 /-- `∂_n ψ_{δ+e₁+ne₂}(A)|_{n=1} = Ψ₂′` (`hasDerivAt_psi_labL`, `Setting.psi_stepMat`) -/
 theorem hasDerivAt_Psi2' (hB : IsUnit B.det) :
-    HasDerivAt (fun n => Spectral.psi (labL (k + 2) 1 n) (Setting.stepMat B)) (Psi2' B) 1 := by
-  have h := hasDerivAt_psi_labL (Spectral.diagonal_posDef (Setting.stepEig_pos B hB)) 1
+    HasDerivAt (fun n => Rqc.Spectral.psi (labL (k + 2) 1 n) (Setting.stepMat B)) (Psi2' B) 1 := by
+  have h := hasDerivAt_psi_labL (Rqc.Spectral.diagonal_posDef (Setting.stepEig_pos B hB)) 1
     (by simp)
-  have e : (fun n => Spectral.psi (labL (k + 2) 1 n) (Setting.stepMat B))
-      = fun n => Spectral.psi (labL (k + 2) 1 n) (diagonal fun i => (Setting.stepEig B i : ℂ)) :=
+  have e : (fun n => Rqc.Spectral.psi (labL (k + 2) 1 n) (Setting.stepMat B))
+      = fun n => Rqc.Spectral.psi (labL (k + 2) 1 n) (diagonal fun i => (Setting.stepEig B i : ℂ)) :=
     funext fun n => Setting.psi_stepMat B _
   rw [e]
-  have hp : ∀ V : UG (k + 2), Walk.pivots (cj V (diagonal fun i => (Setting.stepEig B i : ℂ))) 0
+  have hp : ∀ V : UG (k + 2), Rqc.pivots (cj V (diagonal fun i => (Setting.stepEig B i : ℂ))) 0
       = 1 + CChannel.pm1u (Setting.stepC B) V := fun V => by
     rw [show (0 : Fin (k + 2)) = ⟨0, Nat.succ_pos (k + 1)⟩ from rfl, Walk.pivots_zero]
     exact OneStep.entry_eq_one_add_u B V
-  have hp1 : ∀ V : UG (k + 2), Walk.pivots (cj V (diagonal fun i => (Setting.stepEig B i : ℂ))) 1
+  have hp1 : ∀ V : UG (k + 2), Rqc.pivots (cj V (diagonal fun i => (Setting.stepEig B i : ℂ))) 1
       = piv (Setting.stepC B) 1 (by omega) V := fun V => by
     rw [os2_cj_stepEig]
     rfl
@@ -909,12 +914,12 @@ satisfies `|t log θ_m + τ/d²| ≤ (τ(m−1)/d)·1.037ε² + (τ/d²)(1.002q 
 `|θ − 1| ≤ 1/2`). -/
 theorem P3_theta (B : Matrix (Fin d) (Fin d) ℂ) (hB : IsUnit B.det)
     (htr : (Setting.stepMat B).trace.re = d) (hd : 16 ≤ d)
-    (hε : CChannel.ε (Setting.stepC B) ≤ 1 / 33) (hp2 : 0 < CChannel.p (Setting.stepC B) 2)
+    (hε : Rqc.PowerSums.ε (Setting.stepC B) ≤ 1 / 33) (hp2 : 0 < Rqc.PowerSums.p (Setting.stepC B) 2)
     (t : ℕ) (m : ℕ) (hm : 3 ≤ m) (hmd : m ≤ d) :
-    let κ := CChannel.κ d (Setting.stepC B)
+    let κ := Rqc.PowerSums.κ d (Setting.stepC B)
     let τ := κ * t
-    let ε := CChannel.ε (Setting.stepC B)
-    let q := |CChannel.p (Setting.stepC B) 3| / CChannel.p (Setting.stepC B) 2
+    let ε := Rqc.PowerSums.ε (Setting.stepC B)
+    let q := |Rqc.PowerSums.p (Setting.stepC B) 3| / Rqc.PowerSums.p (Setting.stepC B) 2
     0 < Psi B m ∧ 0 < OneStep.zeta B m ∧
       |t * Real.log (Psi B m / OneStep.zeta B m) + τ / (d : ℝ) ^ 2|
         ≤ τ * ((m : ℝ) - 1) / d * (1.037 * ε ^ 2) + τ / (d : ℝ) ^ 2 * (1.002 * q + 0.008 * ε ^ 2) := by
@@ -926,9 +931,9 @@ theorem P3_theta (B : Matrix (Fin d) (Fin d) ℂ) (hB : IsUnit B.det)
   have hε1 : ε < 1 := by linarith
   have hq0 : 0 ≤ q := div_nonneg (abs_nonneg _) hp2.le
   have hqe : q ≤ ε := by
-    rw [div_le_iff₀ hp2]; exact CChannel.abs_p3_le c
-  have hκ0 : 0 ≤ κ := (CChannel.pivR_κ_pos (by omega) c hp2).le
-  have hκ : κ ≤ 1.004 * ε ^ 2 := CChannel.pivR_κ_le_eps hd c
+    rw [div_le_iff₀ hp2]; exact Rqc.PowerSums.abs_p3_le c
+  have hκ0 : 0 ≤ κ := (Rqc.PowerSums.κ_pos (by omega) c hp2).le
+  have hκ : κ ≤ 1.004 * ε ^ 2 := Rqc.PowerSums.κ_le_eps hd c
   have he2 : ε ^ 2 ≤ 1 / 1089 := by
     have := mul_le_mul hε hε hε0 (by norm_num); nlinarith
   have hD : (16 : ℝ) ≤ d := by exact_mod_cast hd
@@ -1018,15 +1023,15 @@ theorem P3_theta (B : Matrix (Fin d) (Fin d) ℂ) (hB : IsUnit B.det)
 /-! ## The `m = 1` term in `q`-form -/
 
 /-- `τ(d−1)ρ₁/(2d²) ≤ τq/(3d²) + τε²/(10d)` (`ρ₁ = CChannel.ρ₁P`; `ε ≤ 1/33`) -/
-theorem ρ₁P_term_q (hd : 1 ≤ d) (c : Fin d → ℝ) (hε : CChannel.ε c ≤ 1 / 33)
-    (hp2 : 0 < CChannel.p c 2) {τ : ℝ} (hτ : 0 ≤ τ) :
+theorem ρ₁P_term_q (hd : 1 ≤ d) (c : Fin d → ℝ) (hε : Rqc.PowerSums.ε c ≤ 1 / 33)
+    (hp2 : 0 < Rqc.PowerSums.p c 2) {τ : ℝ} (hτ : 0 ≤ τ) :
     τ * ((d : ℝ) - 1) * CChannel.ρ₁P d c / (2 * (d : ℝ) ^ 2)
-      ≤ τ * (|CChannel.p c 3| / CChannel.p c 2) / (3 * (d : ℝ) ^ 2)
-        + τ * CChannel.ε c ^ 2 / (10 * d) := by
+      ≤ τ * (|Rqc.PowerSums.p c 3| / Rqc.PowerSums.p c 2) / (3 * (d : ℝ) ^ 2)
+        + τ * Rqc.PowerSums.ε c ^ 2 / (10 * d) := by
   have hd' : (1 : ℝ) ≤ d := by exact_mod_cast hd
-  have hε0 : 0 ≤ CChannel.ε c := norm_nonneg c
-  set e := CChannel.ε c with he
-  set q : ℝ := |CChannel.p c 3| / CChannel.p c 2 with hq
+  have hε0 : 0 ≤ Rqc.PowerSums.ε c := norm_nonneg c
+  set e := Rqc.PowerSums.ε c with he
+  set q : ℝ := |Rqc.PowerSums.p c 3| / Rqc.PowerSums.p c 2 with hq
   have hq0 : 0 ≤ q := div_nonneg (abs_nonneg _) hp2.le
   set a : ℝ := 2 * q / (3 * (d + 2)) with ha
   set X : ℝ := e ^ 2 / (6 * (1 - e) ^ 3) with hX

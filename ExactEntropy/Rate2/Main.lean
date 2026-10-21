@@ -2,6 +2,8 @@ import ExactEntropy.Rate2.Comp2
 import ExactEntropy.Rate2.BrownExp
 import ExactEntropy.Rate2.Cubic
 import ExactEntropy.Rate.Main
+import RqcLean.Spectral.HarishChandra.Assembly
+import RqcLean.Spectral.PowerSums
 
 /-!
 # Rate note 2, §7: proof of Theorem 1 and Corollary 1.3 (l. 94–130, 637–667)
@@ -179,12 +181,12 @@ set_option maxHeartbeats 4000000 in
 /-- `½|Var Z − V_B| ≤ 0.0023ε²` (l. 648–650): `0 ≤ e^α − (1+y)^t ≤ e^α αy/2`,
 `0 ≤ e^{−α′} − (1−y′)^t ≤ e^{−α′}α′y′/(2(1−y′))`, `α ≤ ξ`, `α′ ≤ (17/16)ξ`, `y ≤ κ/d`, `y′ ≤ 17κ/(16d)` -/
 theorem varZ_VB (hB : IsUnit B.det) (htr : (stepMat B).trace.re = d) (hd : 16 ≤ d)
-    (hε : CChannel.ε (stepC B) ≤ 1 / 33) (hp2 : 0 < CChannel.p (stepC B) 2) (t : ℕ) (ht : 1 ≤ t)
-    (hτd : CChannel.κ d (stepC B) * t ≤ (d : ℝ) / 8) :
-    |∫ U, (Walk.Z B t U - 1) ^ 2 ∂Walk.P t - VBf d (CChannel.κ d (stepC B) * t / d)|
-      ≤ 0.0046 * CChannel.ε (stepC B) ^ 2 := by
+    (hε : Rqc.PowerSums.ε (stepC B) ≤ 1 / 33) (hp2 : 0 < Rqc.PowerSums.p (stepC B) 2) (t : ℕ) (ht : 1 ≤ t)
+    (hτd : Rqc.PowerSums.κ d (stepC B) * t ≤ (d : ℝ) / 8) :
+    |∫ U, (Walk.Z B t U - 1) ^ 2 ∂Walk.P t - VBf d (Rqc.PowerSums.κ d (stepC B) * t / d)|
+      ≤ 0.0046 * Rqc.PowerSums.ε (stepC B) ^ 2 := by
   obtain ⟨k, rfl⟩ : ∃ k, d = k + 2 := ⟨d - 2, by omega⟩
-  have hH := HC.harishChandra (k + 2)
+  have hH := Rqc.HC.harishChandra (k + 2)
   have hvarZ := Walk.varZ B hH hB htr t
   have hz2 := Fluct.zeta2_stepMat B hH (by omega) hB htr
   have hz11 := Fluct.zeta11_stepMat B hH (by omega) hB htr
@@ -192,9 +194,9 @@ theorem varZ_VB (hB : IsUnit B.det) (htr : (stepMat B).trace.re = d) (hd : 16 �
   rw [hz2, hz11] at hvarZ
   push_cast at hvarZ hτd ⊢
   set D : ℝ := (k : ℝ) + 2 with hDdef
-  set p2 : ℝ := CChannel.p (stepC B) 2 with hp2def
-  set ε : ℝ := CChannel.ε (stepC B) with hεdef
-  set τ : ℝ := CChannel.κ (k + 2) (stepC B) * t with hτdef
+  set p2 : ℝ := Rqc.PowerSums.p (stepC B) 2 with hp2def
+  set ε : ℝ := Rqc.PowerSums.ε (stepC B) with hεdef
+  set τ : ℝ := Rqc.PowerSums.κ (k + 2) (stepC B) * t with hτdef
   set y : ℝ := p2 / (D * (D + 1)) with hydef
   set y' : ℝ := p2 / (D * (D - 1)) with hy'def
   set α : ℝ := τ * (D - 1) / D ^ 2 with hαdef
@@ -203,14 +205,14 @@ theorem varZ_VB (hB : IsUnit B.det) (htr : (stepMat B).trace.re = d) (hd : 16 �
   have hD0 : (0 : ℝ) < D := by linarith
   have hDp1 : (0 : ℝ) < D + 1 := by linarith
   have hDm1 : (0 : ℝ) < D - 1 := by linarith
-  have hp2_0 : 0 ≤ p2 := CChannel.p2_nonneg _
+  have hp2_0 : 0 ≤ p2 := Rqc.PowerSums.p2_nonneg _
   have hp2le : p2 ≤ D * ε ^ 2 := by
-    rw [hp2def, hεdef, hDdef]; exact_mod_cast CChannel.p2_le (stepC B)
+    rw [hp2def, hεdef, hDdef]; exact_mod_cast Rqc.PowerSums.p2_le (stepC B)
   have hε0 : 0 ≤ ε := by rw [hεdef]; exact norm_nonneg _
   have hε2le : ε ^ 2 ≤ (1 / 33 : ℝ) ^ 2 := pow_le_pow_left₀ hε0 hε 2
   -- `κ` in closed form, hence `τ` and the `t*y = α`, `t*y' = α'` identities
-  have hκeq : CChannel.κ (k + 2) (stepC B) = D * p2 / (D ^ 2 - 1) := by
-    unfold CChannel.κ
+  have hκeq : Rqc.PowerSums.κ (k + 2) (stepC B) = D * p2 / (D ^ 2 - 1) := by
+    unfold Rqc.PowerSums.κ
     push_cast
     rw [← hDdef, ← hp2def]
   have hDsq1 : (0 : ℝ) < D ^ 2 - 1 := by nlinarith

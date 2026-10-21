@@ -1,5 +1,6 @@
 import ExactEntropy.Rate3.Defs
 import RqcLean.Analysis.LogTaylor
+import RqcLean.Spectral.PowerSums
 
 /-!
 # Rate note 3, §3: the exact first-order drift (`lem:drift`, l. 146–161)
@@ -24,36 +25,36 @@ namespace Rate3
 
 section scalar
 
-theorem cE_le {d : ℕ} (hd : 16 ≤ d) (c : Fin d → ℝ) (hε : CChannel.ε c ≤ 1 / 33) :
-    0 ≤ cE d c ∧ cE d c ≤ 2.1 * CChannel.ε c ^ 2 := by
-  have hε0 : 0 ≤ CChannel.ε c := CChannel.pivR_eps_nonneg c
-  have h1 : 0 < 1 - CChannel.ε c := by linarith
-  have hκ0 : 0 ≤ CChannel.κ d c := by
-    unfold CChannel.κ
+theorem cE_le {d : ℕ} (hd : 16 ≤ d) (c : Fin d → ℝ) (hε : Rqc.PowerSums.ε c ≤ 1 / 33) :
+    0 ≤ cE d c ∧ cE d c ≤ 2.1 * Rqc.PowerSums.ε c ^ 2 := by
+  have hε0 : 0 ≤ Rqc.PowerSums.ε c := Rqc.PowerSums.eps_nonneg c
+  have h1 : 0 < 1 - Rqc.PowerSums.ε c := by linarith
+  have hκ0 : 0 ≤ Rqc.PowerSums.κ d c := by
+    unfold Rqc.PowerSums.κ
     have : (1 : ℝ) < (d : ℝ) ^ 2 := by
       have : (16 : ℝ) ≤ d := by exact_mod_cast hd
       nlinarith
-    have := CChannel.pivR_p2_nonneg c
+    have := Rqc.PowerSums.p2_nonneg c
     positivity
-  have hρ0 : 0 ≤ CChannel.ε c + Rate2.epsP c := by unfold Rate2.epsP; positivity
+  have hρ0 : 0 ≤ Rqc.PowerSums.ε c + Rate2.epsP c := by unfold Rate2.epsP; positivity
   refine ⟨?_, ?_⟩
   · unfold cE CleanFromExplicit.cPivot; positivity
-  · exact CleanFromExplicit.cPivot_le _ _ _ hε0 hε hκ0 (CChannel.pivR_κ_le_eps hd c) hρ0
+  · exact CleanFromExplicit.cPivot_le _ _ _ hε0 hε hκ0 (Rqc.PowerSums.κ_le_eps hd c) hρ0
       (by unfold Rate2.epsP; exact le_rfl)
 
-theorem etab_le {d : ℕ} (hd : 16 ≤ d) (c : Fin d → ℝ) (hε : CChannel.ε c ≤ 1 / 33)
-    (hp2 : 0 < CChannel.p c 2) :
-    0 ≤ etab d c ∧ etab d c ≤ CChannel.ε c + 2.1 * CChannel.ε c ^ 2 ∧ etab d c ≤ 0.0323 := by
+theorem etab_le {d : ℕ} (hd : 16 ≤ d) (c : Fin d → ℝ) (hε : Rqc.PowerSums.ε c ≤ 1 / 33)
+    (hp2 : 0 < Rqc.PowerSums.p c 2) :
+    0 ≤ etab d c ∧ etab d c ≤ Rqc.PowerSums.ε c + 2.1 * Rqc.PowerSums.ε c ^ 2 ∧ etab d c ≤ 0.0323 := by
   obtain ⟨hc0, hc⟩ := cE_le hd c hε
-  have hε0 : 0 ≤ CChannel.ε c := CChannel.pivR_eps_nonneg c
+  have hε0 : 0 ≤ Rqc.PowerSums.ε c := Rqc.PowerSums.eps_nonneg c
   have hq0 : 0 ≤ Rate2.qq c := div_nonneg (abs_nonneg _) hp2.le
-  have hq : Rate2.qq c ≤ CChannel.ε c := (div_le_iff₀ hp2).mpr (CChannel.pivR_abs_p3_le c)
+  have hq : Rate2.qq c ≤ Rqc.PowerSums.ε c := (div_le_iff₀ hp2).mpr (Rqc.PowerSums.abs_p3_le c)
   unfold etab
   refine ⟨by positivity, by linarith, ?_⟩
   nlinarith
 
 theorem abs_qs {d : ℕ} (c : Fin d → ℝ) : |qs c| = Rate2.qq c := by
-  unfold qs Rate2.qq; rw [abs_div, abs_of_nonneg (CChannel.pivR_p2_nonneg c)]
+  unfold qs Rate2.qq; rw [abs_div, abs_of_nonneg (Rqc.PowerSums.p2_nonneg c)]
 
 /-- `0 ≤ σ_m ≤ 1` and `σ_m ≤ (256/252)(m−1)/d ≤ 1.016(m−1)/d` for `2 ≤ m ≤ d`, `d ≥ 16` -/
 theorem sig_bounds (d m : ℕ) (hd : 16 ≤ d) (hm : 2 ≤ m) (hmd : m ≤ d) :
@@ -128,34 +129,34 @@ variable {d : ℕ} (B : Matrix (Fin d) (Fin d) ℂ)
 
 /-- v2 Prop. 28, exact: `ζ_m − 1 = −a_m(1 − q_sσ_m + r_m)`, `0 ≤ r_m ≤ ε′` -/
 theorem zeta_exact (htr : (Setting.stepMat B).trace.re = d) (hd : 3 ≤ d)
-    (hε : CChannel.ε (Setting.stepC B) ≤ 1 / 33) (hp2 : 0 < CChannel.p (Setting.stepC B) 2)
+    (hε : Rqc.PowerSums.ε (Setting.stepC B) ≤ 1 / 33) (hp2 : 0 < Rqc.PowerSums.p (Setting.stepC B) 2)
     (m : ℕ) (hm : 2 ≤ m) (hmd : m ≤ d) :
     ∃ r : ℝ, 0 ≤ r ∧ r ≤ Rate2.epsP (Setting.stepC B) ∧
-      OneStep.zeta B m - 1 = -(CChannel.κ d (Setting.stepC B) * ((m : ℝ) - 1) / d)
+      OneStep.zeta B m - 1 = -(Rqc.PowerSums.κ d (Setting.stepC B) * ((m : ℝ) - 1) / d)
         * (1 - qs (Setting.stepC B) * sig d m + r) := by
   have hk : m - 1 < d := by omega
   have hc0 := Setting.sum_stepC B htr
   set c : Fin d → ℝ := Setting.stepC B with hc
   obtain ⟨G, hG1, hG2, hI⟩ := CChannel.pivR_integrated c hc0 hd hε (m - 1) hk
-  have hI' : OneStep.zeta B m - 1 = -((((m - 1 : ℕ) : ℝ)) * CChannel.p c 2 / ((d : ℝ) ^ 2 - 1))
-      + ((m - 1 : ℕ) : ℝ) * (d * ((m - 1 : ℕ) : ℝ) - 2) * CChannel.p c 3
+  have hI' : OneStep.zeta B m - 1 = -((((m - 1 : ℕ) : ℝ)) * Rqc.PowerSums.p c 2 / ((d : ℝ) ^ 2 - 1))
+      + ((m - 1 : ℕ) : ℝ) * (d * ((m - 1 : ℕ) : ℝ) - 2) * Rqc.PowerSums.p c 3
         / (((d : ℝ) - 2) * (d - 1) * (d + 1) * (d + 2)) + G := by
     rw [OneStep.zeta_eq_zetaP, CChannel.zetaP_eq_one_add _ _ hk]
     exact hI
   have hmc : ((m - 1 : ℕ) : ℝ) = (m : ℝ) - 1 := by
     rw [Nat.cast_sub (by omega), Nat.cast_one]
   rw [hmc] at hG1 hI'
-  have hε0 := CChannel.pivR_eps_nonneg c
+  have hε0 := Rqc.PowerSums.eps_nonneg c
   have hd' : (3 : ℝ) ≤ d := by exact_mod_cast hd
   have hm' : (2 : ℝ) ≤ m := by exact_mod_cast hm
   have hd21 : (0 : ℝ) < (d : ℝ) ^ 2 - 1 := by nlinarith
   have hd24 : (0 : ℝ) < (d : ℝ) ^ 2 - 4 := by nlinarith
-  set A := CChannel.κ d c * ((m : ℝ) - 1) / d with hA
-  have hAeq : A = ((m : ℝ) - 1) * CChannel.p c 2 / ((d : ℝ) ^ 2 - 1) := by
-    rw [hA]; unfold CChannel.κ; field_simp
+  set A := Rqc.PowerSums.κ d c * ((m : ℝ) - 1) / d with hA
+  have hAeq : A = ((m : ℝ) - 1) * Rqc.PowerSums.p c 2 / ((d : ℝ) ^ 2 - 1) := by
+    rw [hA]; unfold Rqc.PowerSums.κ; field_simp
   have hApos : 0 < A := by
     rw [hAeq]; exact div_pos (mul_pos (by linarith) hp2) hd21
-  have hE3 : ((m : ℝ) - 1) * (d * ((m : ℝ) - 1) - 2) * CChannel.p c 3
+  have hE3 : ((m : ℝ) - 1) * (d * ((m : ℝ) - 1) - 2) * Rqc.PowerSums.p c 3
       / (((d : ℝ) - 2) * (d - 1) * (d + 1) * (d + 2)) = A * (qs c * sig d m) := by
     rw [hAeq]
     unfold qs sig
@@ -180,36 +181,36 @@ theorem zeta_exact (htr : (Setting.stepMat B).trace.re = d) (hd : 3 ≤ d)
 
 /-- the log form: `ζ_m > 0` and `|log ζ_m + a_m(1 − q_sσ_m)| ≤ a_m c(ε)` -/
 theorem zeta_log_drift (htr : (Setting.stepMat B).trace.re = d) (hd : 3 ≤ d)
-    (hε : CChannel.ε (Setting.stepC B) ≤ 1 / 33) (hp2 : 0 < CChannel.p (Setting.stepC B) 2)
+    (hε : Rqc.PowerSums.ε (Setting.stepC B) ≤ 1 / 33) (hp2 : 0 < Rqc.PowerSums.p (Setting.stepC B) 2)
     (m : ℕ) (hm : 2 ≤ m) (hmd : m ≤ d) :
     0 < OneStep.zeta B m ∧
       |Real.log (OneStep.zeta B m)
-          + CChannel.κ d (Setting.stepC B) * ((m : ℝ) - 1) / d * (1 - qs (Setting.stepC B) * sig d m)|
-        ≤ CChannel.κ d (Setting.stepC B) * ((m : ℝ) - 1) / d * cE d (Setting.stepC B) := by
+          + Rqc.PowerSums.κ d (Setting.stepC B) * ((m : ℝ) - 1) / d * (1 - qs (Setting.stepC B) * sig d m)|
+        ≤ Rqc.PowerSums.κ d (Setting.stepC B) * ((m : ℝ) - 1) / d * cE d (Setting.stepC B) := by
   obtain ⟨r, hr0, hr1, hz⟩ := zeta_exact B htr hd hε hp2 m hm hmd
   set c : Fin d → ℝ := Setting.stepC B with hc
-  have hε0 := CChannel.pivR_eps_nonneg c
-  have hκpos := CChannel.pivR_κ_pos (by omega) c hp2
-  have hκ2 := CChannel.pivR_κ_le_two (by omega) c
+  have hε0 := Rqc.PowerSums.eps_nonneg c
+  have hκpos := Rqc.PowerSums.κ_pos (by omega) c hp2
+  have hκ2 := Rqc.PowerSums.κ_le_two (by omega) c
   have hd0 : (0 : ℝ) < d := by exact_mod_cast (show 0 < d by omega)
   have hmd' : (m : ℝ) ≤ d := by exact_mod_cast hmd
   have hm' : (2 : ℝ) ≤ m := by exact_mod_cast hm
-  set κ := CChannel.κ d c with hκdef
+  set κ := Rqc.PowerSums.κ d c with hκdef
   set a := κ * ((m : ℝ) - 1) / d with ha_def
   have ha : 0 < a := div_pos (mul_pos hκpos (by linarith)) hd0
   have haκ : a ≤ κ := by
     rw [ha_def, div_le_iff₀ hd0]
     nlinarith
   obtain ⟨hσ0, hσ1⟩ := CChannel.pivR_sigma_mem (d := d) hd m hm hmd
-  have hq : |qs c| ≤ CChannel.ε c := by
-    rw [abs_qs]; exact (div_le_iff₀ hp2).mpr (CChannel.pivR_abs_p3_le c)
-  have hqs : |qs c * sig d m| ≤ CChannel.ε c := by
+  have hq : |qs c| ≤ Rqc.PowerSums.ε c := by
+    rw [abs_qs]; exact (div_le_iff₀ hp2).mpr (Rqc.PowerSums.abs_p3_le c)
+  have hqs : |qs c * sig d m| ≤ Rqc.PowerSums.ε c := by
     rw [abs_mul, abs_of_nonneg (show 0 ≤ sig d m from hσ0)]
     exact (mul_le_of_le_one_right (abs_nonneg _) hσ1).trans hq
   have hε'le : Rate2.epsP c ≤ 1 / 1000 := by
     unfold Rate2.epsP
     rw [div_le_iff₀ (by linarith)]; nlinarith
-  set ρ := CChannel.ε c + Rate2.epsP c with hρ
+  set ρ := Rqc.PowerSums.ε c + Rate2.epsP c with hρ
   have hη : |1 - qs c * sig d m + r| ≤ 1 + ρ := by
     have := abs_le.1 hqs
     rw [abs_le]; constructor <;> linarith
@@ -249,9 +250,9 @@ theorem zeta_log_drift (htr : (Setting.stepMat B).trace.re = d) (hd : 3 ≤ d)
 
 /-- **Lemma 3.1** (drift), `2 ≤ m ≤ d`, `τ = κt` -/
 theorem drift (htr : (Setting.stepMat B).trace.re = d) (hd : 16 ≤ d)
-    (hε : CChannel.ε (Setting.stepC B) ≤ 1 / 33) (hp2 : 0 < CChannel.p (Setting.stepC B) 2)
+    (hε : Rqc.PowerSums.ε (Setting.stepC B) ≤ 1 / 33) (hp2 : 0 < Rqc.PowerSums.p (Setting.stepC B) 2)
     (t : ℕ) (m : ℕ) (hm : 2 ≤ m) (hmd : m ≤ d) :
-    let τ := CChannel.κ d (Setting.stepC B) * t
+    let τ := Rqc.PowerSums.κ d (Setting.stepC B) * t
     let x := xm d τ m
     let ηb := etab d (Setting.stepC B)
     |OneStep.zeta B m ^ t - Rate.zB d τ m * (1 + qs (Setting.stepC B) * x * sig d m)|
@@ -260,14 +261,14 @@ theorem drift (htr : (Setting.stepMat B).trace.re = d) (hd : 16 ≤ d)
   intro τ x ηb
   obtain ⟨hζ, hlog⟩ := zeta_log_drift B htr (by omega) hε hp2 m hm hmd
   set c : Fin d → ℝ := Setting.stepC B with hc
-  have hκ0 := (CChannel.pivR_κ_pos (by omega) c hp2).le
+  have hκ0 := (Rqc.PowerSums.κ_pos (by omega) c hp2).le
   have hd0 : (0 : ℝ) < d := by exact_mod_cast (show 0 < d by omega)
   have hm' : (2 : ℝ) ≤ m := by exact_mod_cast hm
   have ht0 : (0 : ℝ) ≤ t := Nat.cast_nonneg t
   obtain ⟨hcE0, -⟩ := cE_le hd c hε
   obtain ⟨hηb0, -, -⟩ := etab_le hd c hε hp2
   obtain ⟨hσ0, hσ1, -⟩ := sig_bounds d m hd hm hmd
-  set a := CChannel.κ d c * ((m : ℝ) - 1) / d with ha_def
+  set a := Rqc.PowerSums.κ d c * ((m : ℝ) - 1) / d with ha_def
   have ha0 : 0 ≤ a := div_nonneg (mul_nonneg hκ0 (by linarith)) hd0.le
   have hx : x = t * a := by
     show xm d τ m = _
@@ -321,19 +322,19 @@ theorem drift (htr : (Setting.stepMat B).trace.re = d) (hd : 16 ≤ d)
 /-- v2 Lemma 29, signed: `g₁ = (κ(d−1)/(2d²))(1 − 2q_s/(3(d+2)) + ϱ₁)`, `0 ≤ ϱ₁ ≤ ε²/(6(1−ε)³)` -/
 theorem g1_exact {k : ℕ} (B : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ)
     (htr : (Setting.stepMat B).trace.re = (k + 1 : ℕ)) (hd : 3 ≤ k + 1)
-    (hε : CChannel.ε (Setting.stepC B) ≤ 1 / 33) (hp2 : 0 < CChannel.p (Setting.stepC B) 2) :
-    ∃ ϱ : ℝ, 0 ≤ ϱ ∧ ϱ ≤ CChannel.ε (Setting.stepC B) ^ 2 / (6 * (1 - CChannel.ε (Setting.stepC B)) ^ 3)
-      ∧ Rate.g1 B = CChannel.κ (k + 1) (Setting.stepC B) * (((k + 1 : ℕ) : ℝ) - 1)
+    (hε : Rqc.PowerSums.ε (Setting.stepC B) ≤ 1 / 33) (hp2 : 0 < Rqc.PowerSums.p (Setting.stepC B) 2) :
+    ∃ ϱ : ℝ, 0 ≤ ϱ ∧ ϱ ≤ Rqc.PowerSums.ε (Setting.stepC B) ^ 2 / (6 * (1 - Rqc.PowerSums.ε (Setting.stepC B)) ^ 3)
+      ∧ Rate.g1 B = Rqc.PowerSums.κ (k + 1) (Setting.stepC B) * (((k + 1 : ℕ) : ℝ) - 1)
           / (2 * ((k + 1 : ℕ) : ℝ) ^ 2)
           * (1 - 2 * qs (Setting.stepC B) / (3 * (((k + 1 : ℕ) : ℝ) + 2)) + ϱ) := by
   have hc0 := Setting.sum_stepC B htr
   set c : Fin (k + 1) → ℝ := Setting.stepC B with hc
   set d : ℝ := ((k + 1 : ℕ) : ℝ) with hdd
   have hd' : (3 : ℝ) ≤ d := by rw [hdd]; exact_mod_cast hd
-  have hε1 : CChannel.ε c < 1 := by linarith
-  have hε0 : 0 ≤ CChannel.ε c := norm_nonneg c
-  set A : ℝ := CChannel.κ (k + 1) c * (d - 1) / (2 * d ^ 2) with hA
-  have hAeq : A = CChannel.p c 2 / (2 * d * ((d : ℝ) + 1)) := CChannel.pm1_kappa_form (by omega) c
+  have hε1 : Rqc.PowerSums.ε c < 1 := by linarith
+  have hε0 : 0 ≤ Rqc.PowerSums.ε c := norm_nonneg c
+  set A : ℝ := Rqc.PowerSums.κ (k + 1) c * (d - 1) / (2 * d ^ 2) with hA
+  have hAeq : A = Rqc.PowerSums.p c 2 / (2 * d * ((d : ℝ) + 1)) := CChannel.pm1_kappa_form (by omega) c
   have hApos : 0 < A := by rw [hAeq]; positivity
   have hc1 : Continuous (CChannel.pm1u c) := CChannel.pm1u_continuous c
   have hE1 : ∫ U, CChannel.pm1u c U ∂Rqc.haarU = 0 := HaarCubic.E_diag hc0 0
@@ -341,9 +342,9 @@ theorem g1_exact {k : ℕ} (B : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ)
     rw [HaarCubic.E_diag_sq hc0 (by omega) 0, hAeq, hdd]
     field_simp
   have hE3 : ∫ U, CChannel.pm1u c U ^ 3 ∂Rqc.haarU
-      = 2 * CChannel.p c 3 / ((d : ℝ) * (d + 1) * (d + 2)) :=
+      = 2 * Rqc.PowerSums.p c 3 / ((d : ℝ) * (d + 1) * (d + 2)) :=
     HaarCubic.E_diag_cube hc0 hd 0
-  set K : ℝ := CChannel.ε c ^ 2 / (12 * (1 - CChannel.ε c) ^ 3) with hK
+  set K : ℝ := Rqc.PowerSums.ε c ^ 2 / (12 * (1 - Rqc.PowerSums.ε c) ^ 3) with hK
   have hFb : ∀ U, 0 ≤ CChannel.pm1F (CChannel.pm1u c U)
       ∧ CChannel.pm1F (CChannel.pm1u c U) ≤ K * CChannel.pm1u c U ^ 2 := fun U =>
     CChannel.pm1F_bounds_crude hε1 (CChannel.pm1u_abs_le c U)
@@ -360,7 +361,7 @@ theorem g1_exact {k : ℕ} (B : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ)
     rw [← hE2, ← integral_const_mul]
     exact integral_mono (CChannel.pm1_integrable_of_continuous hFc)
       (CChannel.pm1_integrable_of_continuous (continuous_const.mul (hc1.pow 2))) fun U => (hFb U).2
-  have hg : Rate.g1 B = A - CChannel.p c 3 / (3 * d * (d + 1) * (d + 2)) + Bi := by
+  have hg : Rate.g1 B = A - Rqc.PowerSums.p c 3 / (3 * d * (d + 1) * (d + 2)) + Bi := by
     show ∫ U, (1 + CChannel.pm1u c U) * Real.log (1 + CChannel.pm1u c U) ∂Rqc.haarU = _
     have hpt : ∀ U, (1 + CChannel.pm1u c U) * Real.log (1 + CChannel.pm1u c U)
         = CChannel.pm1u c U + (1 / 2) * CChannel.pm1u c U ^ 2 - (1 / 6) * CChannel.pm1u c U ^ 3
@@ -386,8 +387,8 @@ theorem g1_exact {k : ℕ} (B : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ)
   refine ⟨Bi / A, div_nonneg hB0 hApos.le, ?_, ?_⟩
   · rw [div_le_iff₀ hApos]
     calc Bi ≤ K * (2 * A) := hB1
-      _ = CChannel.ε c ^ 2 / (6 * (1 - CChannel.ε c) ^ 3) * A := by
-        rw [hK]; have : (1 - CChannel.ε c) ^ 3 ≠ 0 := by positivity
+      _ = Rqc.PowerSums.ε c ^ 2 / (6 * (1 - Rqc.PowerSums.ε c) ^ 3) * A := by
+        rw [hK]; have : (1 - Rqc.PowerSums.ε c) ^ 3 ≠ 0 := by positivity
         field_simp; ring
   · rw [hg, hAeq]
     unfold qs

@@ -40,7 +40,7 @@ open scoped ENNReal
 
 noncomputable section
 
-namespace HC
+namespace Rqc.HC
 
 /-! ## Exponential law and pi-products of densities -/
 
@@ -662,4 +662,4 @@ theorem integral_rowNormSq_haar (k : ℕ) (f : (Fin (k + 1) → ℝ) → ℝ) (h
   rw [ENNReal.toReal_natCast, smul_eq_mul] at h
   exact h
 
-end HC
+end Rqc.HC

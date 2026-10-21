@@ -4,7 +4,7 @@ import ExactEntropy.VarianceFinal2
 import ExactEntropy.Proof
 import ExactEntropy.VarianceProof
 import ExactEntropy.Final.Profiles
-import ExactEntropy.CChannel.Basic
+import RqcLean.Spectral.PowerSums
 import RqcLean.Probability.Integrable
 
 /-!
@@ -12,7 +12,7 @@ import RqcLean.Probability.Integrable
 
 From `theorem4` (mean, second order) and `theoremVar2'_final` (θ-free variance) by Chebyshev,
 exactly as `theoremConc` (`continuous_S` and the probability instance are reused from `ConcProof`):
-* `|E S_t − (log d − D(τ))| ≤ β`, using `|p₃| ≤ ε p₂` (`CChannel.abs_p3_le`), `0 ≤ φ ≤ 1/5`
+* `|E S_t − (log d − D(τ))| ≤ β`, using `|p₃| ≤ ε p₂` (`Rqc.PowerSums.abs_p3_le`), `0 ≤ φ ≤ 1/5`
   (`Final.phiC_nonneg`, `Final.phiC_le`) and `0 ≤ g(τ) ≤ (11/24)(1+τ)²` (`Final.g_nonneg`, `Final.g_le`);
 * `|S − L| ≥ x ⇒ (S − E S)² ≥ (x − β)²`, then Markov's inequality (`mul_meas_ge_le_integral_of_nonneg`)
   for `(S − E S)²`, which is integrable because `S` is continuous on the compact path space.
@@ -30,7 +30,7 @@ theorem theoremConc2 : TheoremConc2 := by
   intro d B htr hd hε hp2 t ht x hx
   have hB : IsUnit B.det := isUnit_det_of_ε_lt_one B (hε.trans_lt (by norm_num))
   have hκpos : 0 < κ B * (t : ℝ) :=
-    mul_pos (CChannel.pivR_κ_pos (by omega) (Setting.stepC B) hp2) (by exact_mod_cast ht)
+    mul_pos (Rqc.PowerSums.κ_pos (by omega) (Setting.stepC B) hp2) (by exact_mod_cast ht)
   have h4 := theorem4 d B htr hd hε hp2 t ht
   have hvar := theoremVar2'_final d B htr hd hε t
   dsimp only at hvar
@@ -40,7 +40,7 @@ theorem theoremConc2 : TheoremConc2 := by
   set m := ∫ V, S B t V ∂pathMeasure t with hm
   have hdpos : (0 : ℝ) < d := by exact_mod_cast (show 0 < d by omega)
   -- the mean offset
-  have hp3 : |p B 3| ≤ ε B * p B 2 := CChannel.abs_p3_le (Setting.stepC B)
+  have hp3 : |p B 3| ≤ ε B * p B 2 := Rqc.PowerSums.abs_p3_le (Setting.stepC B)
   have hφ0 : 0 ≤ φ τ := Final.phiC_nonneg τ hκpos
   have hφ1 : φ τ ≤ 1 / 5 := Final.phiC_le τ hκpos
   have hg0 : 0 ≤ g τ := Final.g_nonneg τ hκpos.le

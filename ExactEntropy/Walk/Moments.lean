@@ -1,4 +1,4 @@
-import ExactEntropy.Spectral.Psi
+import RqcLean.Spectral.Psi
 import ExactEntropy.Analysis.DiffUnderIntegral
 import ExactEntropy.EulerMaclaurin
 import Mathlib.Analysis.Calculus.ParametricIntegral
@@ -6,6 +6,11 @@ import RqcLean.Matrix.Frobenius
 import RqcLean.Analysis.EulerMaclaurin
 import RqcLean.Matrix.SpecSum
 import RqcLean.Probability.Integrable
+import ExactEntropy.Walk.GramSchmidt
+import RqcLean.Matrix.Pivot
+import RqcLean.Spectral.Alternant
+import RqcLean.Spectral.CharFormula
+import RqcLean.Spectral.Labels
 
 /-!
 # Exact moments of the concrete process (blueprint §2: `cor:moments`, `cor:ED`, `lem:det`)
@@ -31,7 +36,7 @@ we prove:
 open Rqc
 open MeasureTheory Matrix Filter Topology
 open scoped ComplexOrder
-open Spherical (staircase shift)
+open Rqc.Spherical (staircase shift)
 
 noncomputable section
 
@@ -56,12 +61,12 @@ theorem winLo_pos (t : ℕ) : 0 < winLo B t := by
 theorem X_mem_specIn (hB : IsUnit B.det) (t : ℕ) (U : Fin t → Rqc.UG d) :
     X B t U ∈ Rqc.specIn (winLo B t) (winHi B t) := by
   refine ⟨(X_posDef B hB t U).1, fun x => ?_⟩
-  rw [CChannel.pivA_re_dot_self]
+  rw [Rqc.pivA_re_dot_self]
   obtain ⟨-, h2⟩ := X_quad_bounds B hB t U x
   refine ⟨?_, h2⟩
   have h := normSq_le_W B hB t U x
   rw [X_quad]
-  have hq := CChannel.pivA_normSq_nonneg (W B t U *ᵥ x)
+  have hq := Rqc.pivA_normSq_nonneg (W B t U *ᵥ x)
   have hf := frobSq_nonneg B⁻¹
   have hle : frobSq B⁻¹ ^ t ≤ (frobSq B⁻¹ + 1) ^ t := pow_le_pow_left₀ hf (by linarith) t
   have hpos : 0 < (frobSq B⁻¹ + 1) ^ t := by positivity
@@ -145,48 +150,48 @@ theorem integrable_specSum_rpow (hB : IsUnit B.det) (t : ℕ) (n : ℝ) :
 /-! ## `E ψ_α(X_t) = ψ_α(A)^t` -/
 
 theorem continuous_psi_X (hB : IsUnit B.det) (α : Fin d → ℝ) (t : ℕ) :
-    Continuous fun U => Spectral.psi α (X B t U) :=
+    Continuous fun U => Rqc.Spectral.psi α (X B t U) :=
   gs_continuous_T (fun i => α i - staircase d i) (continuous_W B t) (isUnit_det_W B hB t)
 
 theorem integrable_psi_X (hB : IsUnit B.det) (α : Fin d → ℝ) (t : ℕ) :
-    Integrable (fun U => Spectral.psi α (X B t U)) (P t) :=
+    Integrable (fun U => Rqc.Spectral.psi α (X B t U)) (P t) :=
   integrable_of_continuous_path (continuous_psi_X B hB α t)
 
 /-- **Theorem mult, `ψ` form**: `E ψ_α(X_t) = ψ_α(A)^t`, `A = B†B`. -/
 theorem E_psi (hB : IsUnit B.det) (α : Fin d → ℝ) (t : ℕ) :
-    ∫ U, Spectral.psi α (X B t U) ∂P t = Spectral.psi α (Bᴴ * B) ^ t :=
+    ∫ U, Rqc.Spectral.psi α (X B t U) ∂P t = Rqc.Spectral.psi α (Bᴴ * B) ^ t :=
   mult B hB _ t
 
 /-- linear combinations of spherical functions -/
 theorem E_sum_psi (hB : IsUnit B.det) (t : ℕ) {ι : Type*} (s : Finset ι) (c : ι → ℝ)
     (α : ι → Fin d → ℝ) :
-    ∫ U, ∑ i ∈ s, c i * Spectral.psi (α i) (X B t U) ∂P t
-      = ∑ i ∈ s, c i * Spectral.psi (α i) (Bᴴ * B) ^ t := by
+    ∫ U, ∑ i ∈ s, c i * Rqc.Spectral.psi (α i) (X B t U) ∂P t
+      = ∑ i ∈ s, c i * Rqc.Spectral.psi (α i) (Bᴴ * B) ^ t := by
   rw [integral_finsetSum _ fun i _ => (integrable_psi_X B hB (α i) t).const_mul (c i)]
   refine Finset.sum_congr rfl fun i _ => ?_
   rw [integral_const_mul, E_psi B hB]
 
 /-- **`cor:moments`(i)**: `E tr X_tⁿ = Σₘ cₘ(n) ψ_{δ+neₘ}(A)^t` for every real `n`. -/
-theorem E_trace_rpow (H : Spectral.HarishChandra d) (hB : IsUnit B.det) (t : ℕ) (n : ℝ) :
+theorem E_trace_rpow (H : Rqc.Spectral.HarishChandra d) (hB : IsUnit B.det) (t : ℕ) (n : ℝ) :
     ∫ U, Rqc.specSum (fun x => x ^ n) (X B t U) ∂P t
-      = ∑ m, Spherical.cm d m n * Spectral.psi (shift (staircase d) n m) (Bᴴ * B) ^ t := by
+      = ∑ m, Rqc.Spherical.cm d m n * Rqc.Spectral.psi (shift (staircase d) n m) (Bᴴ * B) ^ t := by
   have h : (fun U => Rqc.specSum (fun x => x ^ n) (X B t U))
-      = fun U => ∑ m, Spherical.cm d m n * Spectral.psi (shift (staircase d) n m) (X B t U) :=
-    funext fun U => Spectral.master H (X_posDef B hB t U) n
+      = fun U => ∑ m, Rqc.Spherical.cm d m n * Rqc.Spectral.psi (shift (staircase d) n m) (X B t U) :=
+    funext fun U => Rqc.Spectral.master H (X_posDef B hB t U) n
   rw [h, E_sum_psi B hB t]
 
 /-! ## `cor:moments`(ii): `E Z = 1` -/
 
 /-- `Z = ψ_{δ+e₁}(X_t)` -/
 theorem Z_eq_psi (hd : 0 < d) (hB : IsUnit B.det) (t : ℕ) (U : Fin t → Rqc.UG d) :
-    Z B t U = Spectral.psi (CChannel.emLabel d 1 1) (X B t U) := by
-  rw [Spectral.psi_emLabel_one hd, Z, Rqc.specSum_id (X_posDef B hB t U).1]
+    Z B t U = Rqc.Spectral.psi (Rqc.emLabel d 1 1) (X B t U) := by
+  rw [Rqc.Spectral.psi_emLabel_one hd, Z, Rqc.specSum_id (X_posDef B hB t U).1]
 
 /-- **`E Z = 1`** (`cor:moments`(ii)) -/
 theorem EZ (hd : 0 < d) (hB : IsUnit B.det) (htr : (Bᴴ * B).trace.re = d) (t : ℕ) :
     ∫ U, Z B t U ∂P t = 1 := by
   simp_rw [Z_eq_psi B hd hB t]
-  rw [E_psi B hB, Spectral.psi_emLabel_one hd, htr,
+  rw [E_psi B hB, Rqc.Spectral.psi_emLabel_one hd, htr,
     div_self (Nat.cast_ne_zero.2 hd.ne'), one_pow]
 
 /-! ## Degree two (`d = k + 2`): `E Z²`, `Var Z`, `E m̂₂` -/
@@ -196,28 +201,28 @@ section Deg2
 variable {k : ℕ} (B : Matrix (Fin (k + 2)) (Fin (k + 2)) ℂ)
 
 /-- `ζ_{(2)} = ψ_{δ+(2)}(A)` -/
-abbrev zeta2 : ℝ := Spectral.psi (CChannel.partLabel (k + 2) [2]) (Bᴴ * B)
+abbrev zeta2 : ℝ := Rqc.Spectral.psi (Rqc.partLabel (k + 2) [2]) (Bᴴ * B)
 
 /-- `ζ_{(1,1)} = ψ_{δ+(1,1)}(A)` -/
-abbrev zeta11 : ℝ := Spectral.psi (CChannel.partLabel (k + 2) [1, 1]) (Bᴴ * B)
+abbrev zeta11 : ℝ := Rqc.Spectral.psi (Rqc.partLabel (k + 2) [1, 1]) (Bᴴ * B)
 
 theorem Moments_cast2 : ((k + 2 : ℕ) : ℝ) = (k : ℝ) + 2 := by push_cast; ring
 
-theorem Z_sq_eq (H : Spectral.HarishChandra (k + 2)) (hB : IsUnit B.det) (t : ℕ)
+theorem Z_sq_eq (H : Rqc.Spectral.HarishChandra (k + 2)) (hB : IsUnit B.det) (t : ℕ)
     (U : Fin t → Rqc.UG (k + 2)) :
     Z B t U ^ 2 = ∑ i : Fin 2, ![((k : ℝ) + 3) / (2 * ((k : ℝ) + 2)),
         ((k : ℝ) + 1) / (2 * ((k : ℝ) + 2))] i
-      * Spectral.psi (![CChannel.partLabel (k + 2) [2], CChannel.partLabel (k + 2) [1, 1]] i)
+      * Rqc.Spectral.psi (![Rqc.partLabel (k + 2) [2], Rqc.partLabel (k + 2) [1, 1]] i)
           (X B t U) := by
   have hX := X_posDef B hB t U
-  have h := Spectral.trace_sq_eq_psi H hX
+  have h := Rqc.Spectral.trace_sq_eq_psi H hX
   rw [Z, Rqc.specSum_id hX.1, Moments_cast2, div_pow, h]
   simp only [Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one]
   have : (k : ℝ) + 2 ≠ 0 := by positivity
   field_simp
 
 /-- **`E Z²`** (`cor:moments`(iii)): `E Z² = (d+1)/(2d) ζ_{(2)}^t + (d−1)/(2d) ζ_{(1,1)}^t`. -/
-theorem EZsq (H : Spectral.HarishChandra (k + 2)) (hB : IsUnit B.det) (t : ℕ) :
+theorem EZsq (H : Rqc.Spectral.HarishChandra (k + 2)) (hB : IsUnit B.det) (t : ℕ) :
     ∫ U, Z B t U ^ 2 ∂P t
       = ((k : ℝ) + 3) / (2 * ((k : ℝ) + 2)) * zeta2 B ^ t
         + ((k : ℝ) + 1) / (2 * ((k : ℝ) + 2)) * zeta11 B ^ t := by
@@ -227,7 +232,7 @@ theorem EZsq (H : Spectral.HarishChandra (k + 2)) (hB : IsUnit B.det) (t : ℕ) 
 
 /-- **`Var Z`** (`cor:moments`(iii)), with `tr A = d`:
 `E (Z − 1)² = (d+1)/(2d) ζ_{(2)}^t + (d−1)/(2d) ζ_{(1,1)}^t − 1`. -/
-theorem varZ (H : Spectral.HarishChandra (k + 2)) (hB : IsUnit B.det)
+theorem varZ (H : Rqc.Spectral.HarishChandra (k + 2)) (hB : IsUnit B.det)
     (htr : (Bᴴ * B).trace.re = (k + 2 : ℕ)) (t : ℕ) :
     ∫ U, (Z B t U - 1) ^ 2 ∂P t
       = ((k : ℝ) + 3) / (2 * ((k : ℝ) + 2)) * zeta2 B ^ t
@@ -243,12 +248,12 @@ theorem varZ (H : Spectral.HarishChandra (k + 2)) (hB : IsUnit B.det)
   ring
 
 /-- `ζ_{(2)} = ((tr A)² + tr A²)/(d(d+1))` (`cor:moments`(iii)) -/
-theorem zeta2_eq (H : Spectral.HarishChandra (k + 2)) (hB : IsUnit B.det) :
+theorem zeta2_eq (H : Rqc.Spectral.HarishChandra (k + 2)) (hB : IsUnit B.det) :
     zeta2 B = ((Bᴴ * B).trace.re ^ 2 + ((Bᴴ * B) ^ 2).trace.re)
       / (((k : ℝ) + 2) * ((k : ℝ) + 3)) := by
   have hA := gs_posDef_of_isUnit hB
-  have h1 := Spectral.trace_sq_eq_psi H hA
-  have h2 := Spectral.specSum_sq_eq_psi H hA
+  have h1 := Rqc.Spectral.trace_sq_eq_psi H hA
+  have h2 := Rqc.Spectral.specSum_sq_eq_psi H hA
   rw [Rqc.specSum_pow hA.1] at h2
   rw [h1, h2]
   have : ((k : ℝ) + 2) * ((k : ℝ) + 3) ≠ 0 := by positivity
@@ -256,12 +261,12 @@ theorem zeta2_eq (H : Spectral.HarishChandra (k + 2)) (hB : IsUnit B.det) :
   ring
 
 /-- `ζ_{(1,1)} = ((tr A)² − tr A²)/(d(d−1))` (`cor:moments`(iii)) -/
-theorem zeta11_eq (H : Spectral.HarishChandra (k + 2)) (hB : IsUnit B.det) :
+theorem zeta11_eq (H : Rqc.Spectral.HarishChandra (k + 2)) (hB : IsUnit B.det) :
     zeta11 B = ((Bᴴ * B).trace.re ^ 2 - ((Bᴴ * B) ^ 2).trace.re)
       / (((k : ℝ) + 2) * ((k : ℝ) + 1)) := by
   have hA := gs_posDef_of_isUnit hB
-  have h1 := Spectral.trace_sq_eq_psi H hA
-  have h2 := Spectral.specSum_sq_eq_psi H hA
+  have h1 := Rqc.Spectral.trace_sq_eq_psi H hA
+  have h2 := Rqc.Spectral.specSum_sq_eq_psi H hA
   rw [Rqc.specSum_pow hA.1] at h2
   rw [h1, h2]
   have : ((k : ℝ) + 2) * ((k : ℝ) + 1) ≠ 0 := by positivity
@@ -277,20 +282,20 @@ section Deg4
 variable {k : ℕ} (B : Matrix (Fin (k + 4)) (Fin (k + 4)) ℂ)
 
 /-- `ζ_μ = ψ_{δ+μ}(A)` -/
-abbrev zetaμ (μ : List ℕ) : ℝ := Spectral.psi (CChannel.partLabel (k + 4) μ) (Bᴴ * B)
+abbrev zetaμ (μ : List ℕ) : ℝ := Rqc.Spectral.psi (Rqc.partLabel (k + 4) μ) (Bᴴ * B)
 
-theorem m2_sq_eq (H : Spectral.HarishChandra (k + 4)) (hB : IsUnit B.det) (t : ℕ)
+theorem m2_sq_eq (H : Rqc.Spectral.HarishChandra (k + 4)) (hB : IsUnit B.det) (t : ℕ)
     (U : Fin t → Rqc.UG (k + 4)) :
     m2 B t U ^ 2 = ∑ i : Fin 5,
-      ![1 / ((k : ℝ) + 4) ^ 2 * CChannel.n4 k, -(1 / ((k : ℝ) + 4) ^ 2 * CChannel.n31 k),
-        1 / ((k : ℝ) + 4) ^ 2 * (2 * CChannel.n22 k), -(1 / ((k : ℝ) + 4) ^ 2 * CChannel.n211 k),
-        1 / ((k : ℝ) + 4) ^ 2 * CChannel.n1111 k] i
-      * Spectral.psi (![CChannel.partLabel (k + 4) [4], CChannel.partLabel (k + 4) [3, 1],
-          CChannel.partLabel (k + 4) [2, 2], CChannel.partLabel (k + 4) [2, 1, 1],
-          CChannel.partLabel (k + 4) [1, 1, 1, 1]] i) (X B t U) := by
+      ![1 / ((k : ℝ) + 4) ^ 2 * Rqc.CharFormula.n4 k, -(1 / ((k : ℝ) + 4) ^ 2 * Rqc.CharFormula.n31 k),
+        1 / ((k : ℝ) + 4) ^ 2 * (2 * Rqc.CharFormula.n22 k), -(1 / ((k : ℝ) + 4) ^ 2 * Rqc.CharFormula.n211 k),
+        1 / ((k : ℝ) + 4) ^ 2 * Rqc.CharFormula.n1111 k] i
+      * Rqc.Spectral.psi (![Rqc.partLabel (k + 4) [4], Rqc.partLabel (k + 4) [3, 1],
+          Rqc.partLabel (k + 4) [2, 2], Rqc.partLabel (k + 4) [2, 1, 1],
+          Rqc.partLabel (k + 4) [1, 1, 1, 1]] i) (X B t U) := by
   have hX := X_posDef B hB t U
   have hc : ((k + 4 : ℕ) : ℝ) = (k : ℝ) + 4 := by push_cast; ring
-  rw [m2, div_pow, Spectral.specSum_sq_sq_eq_psi H hX, hc]
+  rw [m2, div_pow, Rqc.Spectral.specSum_sq_sq_eq_psi H hX, hc]
   simp only [Fin.sum_univ_five, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons,
     Matrix.cons_val_two, Matrix.cons_val_three, Matrix.cons_val_four, Matrix.tail_cons]
   have : (k : ℝ) + 4 ≠ 0 := by positivity
@@ -298,12 +303,12 @@ theorem m2_sq_eq (H : Spectral.HarishChandra (k + 4)) (hB : IsUnit B.det) (t : �
   ring
 
 /-- **`E m̂₂²`** (`cor:moments`(v)): `d² E m̂₂² = Σ_{μ⊢4} χ_μ n_μ ζ_μ^t`. -/
-theorem Em2sq_exact (H : Spectral.HarishChandra (k + 4)) (hB : IsUnit B.det) (t : ℕ) :
+theorem Em2sq_exact (H : Rqc.Spectral.HarishChandra (k + 4)) (hB : IsUnit B.det) (t : ℕ) :
     ∫ U, m2 B t U ^ 2 ∂P t
       = (1 / ((k : ℝ) + 4) ^ 2)
-          * (CChannel.n4 k * zetaμ B [4] ^ t - CChannel.n31 k * zetaμ B [3, 1] ^ t
-              + 2 * CChannel.n22 k * zetaμ B [2, 2] ^ t - CChannel.n211 k * zetaμ B [2, 1, 1] ^ t
-              + CChannel.n1111 k * zetaμ B [1, 1, 1, 1] ^ t) := by
+          * (Rqc.CharFormula.n4 k * zetaμ B [4] ^ t - Rqc.CharFormula.n31 k * zetaμ B [3, 1] ^ t
+              + 2 * Rqc.CharFormula.n22 k * zetaμ B [2, 2] ^ t - Rqc.CharFormula.n211 k * zetaμ B [2, 1, 1] ^ t
+              + Rqc.CharFormula.n1111 k * zetaμ B [1, 1, 1, 1] ^ t) := by
   simp_rw [m2_sq_eq B H hB t]
   rw [E_sum_psi B hB t]
   simp only [Fin.sum_univ_five, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons,
@@ -315,9 +320,9 @@ end Deg4
 /-! ## Differentiation in the label -/
 
 theorem Moments_psi_shift (m : Fin d) (n : ℝ) (X : Matrix (Fin d) (Fin d) ℂ) :
-    Spectral.psi (shift (staircase d) n m) X
+    Rqc.Spectral.psi (shift (staircase d) n m) X
       = ∫ V, pivots (Rqc.cj V X) m ^ n ∂Rqc.haarU := by
-  rw [Spectral.psi_def]
+  rw [Rqc.Spectral.psi_def]
   congr 1
   funext V
   rw [Finset.prod_eq_single m]
@@ -339,7 +344,7 @@ theorem Moments_continuous_pivot {X : Matrix (Fin d) (Fin d) ℂ} (hX : X.PosDef
 /-- **Label derivative**: for `X ≻ 0`, `n ↦ ψ_{δ+neₘ}(X) = E_V πₘ(V X V†)ⁿ` has derivative
 `E_V πₘ log πₘ` at `n = 1` (dominated convergence; `πₘ` is continuous and positive on `U(d)`). -/
 theorem hasDerivAt_psi_shift {X : Matrix (Fin d) (Fin d) ℂ} (hX : X.PosDef) (m : Fin d) :
-    HasDerivAt (fun n => Spectral.psi (shift (staircase d) n m) X)
+    HasDerivAt (fun n => Rqc.Spectral.psi (shift (staircase d) n m) X)
       (∫ V, pivots (Rqc.cj V X) m * Real.log (pivots (Rqc.cj V X) m)
         ∂Rqc.haarU) 1 := by
   set p : Rqc.UG d → ℝ := fun V => pivots (Rqc.cj V X) m with hp
@@ -365,7 +370,7 @@ theorem hasDerivAt_psi_shift {X : Matrix (Fin d) (Fin d) ℂ} (hX : X.PosDef) (m
     (integrable_const _)
     (Eventually.of_forall fun V x _ => (Real.hasStrictDerivAt_const_rpow (hpos V) x).hasDerivAt)
   obtain ⟨-, hderiv⟩ := hmain
-  have e : (fun n => Spectral.psi (shift (staircase d) n m) X) = fun n => ∫ V, p V ^ n
+  have e : (fun n => Rqc.Spectral.psi (shift (staircase d) n m) X) = fun n => ∫ V, p V ^ n
       ∂Rqc.haarU := funext fun n => Moments_psi_shift m n X
   rw [e]
   simpa only [Real.rpow_one] using hderiv
@@ -373,11 +378,11 @@ theorem hasDerivAt_psi_shift {X : Matrix (Fin d) (Fin d) ℂ} (hX : X.PosDef) (m
 /-- `π₀(M) = M₀₀` -/
 theorem pivots_zero (hd : 0 < d) (M : Matrix (Fin d) (Fin d) ℂ) :
     pivots M ⟨0, hd⟩ = (M ⟨0, hd⟩ ⟨0, hd⟩).re := by
-  simp [pivots, CChannel.schurPivot, dotProduct]
+  simp [pivots, Rqc.schurPivot, dotProduct]
 
 /-- **`g₁`**: `∂_n ψ_{δ+ne₁}(X)|_{n=1} = E_V (V X V†)₁₁ log (V X V†)₁₁`. -/
 theorem hasDerivAt_psi_first (hd : 0 < d) {X : Matrix (Fin d) (Fin d) ℂ} (hX : X.PosDef) :
-    HasDerivAt (fun n => Spectral.psi (shift (staircase d) n ⟨0, hd⟩) X)
+    HasDerivAt (fun n => Rqc.Spectral.psi (shift (staircase d) n ⟨0, hd⟩) X)
       (∫ V, (Rqc.cj V X ⟨0, hd⟩ ⟨0, hd⟩).re * Real.log (Rqc.cj V X ⟨0, hd⟩ ⟨0, hd⟩).re
         ∂Rqc.haarU) 1 := by
   have h := hasDerivAt_psi_shift hX ⟨0, hd⟩
@@ -442,61 +447,61 @@ section ED
 
 variable {k : ℕ} (B : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ)
 
-theorem Moments_cm_succ_one (i : Fin k) : Spherical.cm (k + 1) i.succ 1 = 0 := by
-  rw [Spherical.cm_succ]; ring
+theorem Moments_cm_succ_one (i : Fin k) : Rqc.Spherical.cm (k + 1) i.succ 1 = 0 := by
+  rw [Rqc.Spherical.cm_succ]; ring
 
-theorem Moments_cm_zero_one : Spherical.cm (k + 1) 0 1 = (k : ℝ) + 1 := by
-  rw [Spherical.cm_zero_eq]; exact Spherical.cOne_one k
+theorem Moments_cm_zero_one : Rqc.Spherical.cm (k + 1) 0 1 = (k : ℝ) + 1 := by
+  rw [Rqc.Spherical.cm_zero_eq]; exact Rqc.Spherical.cOne_one k
 
 /-- **Corollary ED** (`cor:ED`), `d = k + 1`, `tr A = d`, `g₁ = ∂_n ψ_{δ+ne₁}(A)|_{n=1}`:
 `E D̂ = H_d − 1 + t g₁ − (1/d) Σ_{j=1}^{d−1} ((d−j)/j) ζ_{j+1}^t`, `ζ_{j+1} = ψ_{δ+e_{j+1}}(A)`
 (here `j = i + 1`, `i : Fin k`, and `ζ_{j+1}` is the label `shift δ 1 i.succ`, 0-indexed). -/
-theorem E_Dhat (H : Spectral.HarishChandra (k + 1)) (hB : IsUnit B.det)
+theorem E_Dhat (H : Rqc.Spectral.HarishChandra (k + 1)) (hB : IsUnit B.det)
     (htr : (Bᴴ * B).trace.re = (k + 1 : ℕ)) (t : ℕ) {g₁ : ℝ}
-    (hg : HasDerivAt (fun n => Spectral.psi (shift (staircase (k + 1)) n 0) (Bᴴ * B)) g₁ 1) :
+    (hg : HasDerivAt (fun n => Rqc.Spectral.psi (shift (staircase (k + 1)) n 0) (Bᴴ * B)) g₁ 1) :
     ∫ U, Dhat B t U ∂P t
       = Rqc.EulerMaclaurin.H (k + 1) - 1 + t * g₁
         - 1 / ((k : ℝ) + 1) * ∑ i : Fin k, (((k : ℝ) - i) / ((i : ℝ) + 1))
-            * Spectral.psi (shift (staircase (k + 1)) 1 i.succ) (Bᴴ * B) ^ t := by
+            * Rqc.Spectral.psi (shift (staircase (k + 1)) 1 i.succ) (Bᴴ * B) ^ t := by
   have hA := gs_posDef_of_isUnit hB
-  set ψ : Fin (k + 1) → ℝ → ℝ := fun m n => Spectral.psi (shift (staircase (k + 1)) n m) (Bᴴ * B)
+  set ψ : Fin (k + 1) → ℝ → ℝ := fun m n => Rqc.Spectral.psi (shift (staircase (k + 1)) n m) (Bᴴ * B)
     with hψ
   -- the derivative of the right side of `E_trace_rpow`
   have hψd : ∀ m, HasDerivAt (ψ m) _ 1 := fun m => hasDerivAt_psi_shift hA m
   have hψ0 : ψ 0 1 = 1 := by
-    have e : shift (staircase (k + 1)) 1 (0 : Fin (k + 1)) = CChannel.emLabel (k + 1) 1 1 := by
-      rw [CChannel.emLabel_eq_shift (k + 1) 1 1 le_rfl (by omega)]; rfl
+    have e : shift (staircase (k + 1)) 1 (0 : Fin (k + 1)) = Rqc.emLabel (k + 1) 1 1 := by
+      rw [Rqc.emLabel_eq_shift (k + 1) 1 1 le_rfl (by omega)]; rfl
     simp only [hψ, e]
-    rw [Spectral.psi_emLabel_one (by omega), htr, div_self (by positivity)]
-  have hc0 : HasDerivAt (Spherical.cm (k + 1) 0)
+    rw [Rqc.Spectral.psi_emLabel_one (by omega), htr, div_self (by positivity)]
+  have hc0 : HasDerivAt (Rqc.Spherical.cm (k + 1) 0)
       (((k : ℝ) + 1) * ∑ j : Fin k, 1 / ((j : ℝ) + 2)) 1 := by
-    have : Spherical.cm (k + 1) 0 = Spherical.cOne k := funext Spherical.cm_zero_eq
-    rw [this]; exact Spherical.cOne_hasDerivAt k
-  have hterm0 : HasDerivAt (fun n => Spherical.cm (k + 1) 0 n * ψ 0 n ^ t)
+    have : Rqc.Spherical.cm (k + 1) 0 = Rqc.Spherical.cOne k := funext Rqc.Spherical.cm_zero_eq
+    rw [this]; exact Rqc.Spherical.cOne_hasDerivAt k
+  have hterm0 : HasDerivAt (fun n => Rqc.Spherical.cm (k + 1) 0 n * ψ 0 n ^ t)
       ((((k : ℝ) + 1) * ∑ j : Fin k, 1 / ((j : ℝ) + 2)) * ψ 0 1 ^ t
-        + Spherical.cm (k + 1) 0 1 * ((t : ℝ) * ψ 0 1 ^ (t - 1) * g₁)) 1 :=
+        + Rqc.Spherical.cm (k + 1) 0 1 * ((t : ℝ) * ψ 0 1 ^ (t - 1) * g₁)) 1 :=
     hc0.mul (hg.pow t)
-  have htermS : ∀ i : Fin k, HasDerivAt (fun n => Spherical.cm (k + 1) i.succ n * ψ i.succ n ^ t)
-      (-(Spherical.Rfac k i 1) * ψ i.succ 1 ^ t
-        + Spherical.cm (k + 1) i.succ 1 * ((t : ℝ) * ψ i.succ 1 ^ (t - 1)
+  have htermS : ∀ i : Fin k, HasDerivAt (fun n => Rqc.Spherical.cm (k + 1) i.succ n * ψ i.succ n ^ t)
+      (-(Rqc.Spherical.Rfac k i 1) * ψ i.succ 1 ^ t
+        + Rqc.Spherical.cm (k + 1) i.succ 1 * ((t : ℝ) * ψ i.succ 1 ^ (t - 1)
           * deriv (ψ i.succ) 1)) 1 :=
-    fun i => (Spherical.cm_succ_hasDerivAt i).mul ((hψd i.succ).differentiableAt.hasDerivAt.pow t)
-  have hRHS : HasDerivAt (fun n => ∑ m, Spherical.cm (k + 1) m n * ψ m n ^ t)
+    fun i => (Rqc.Spherical.cm_succ_hasDerivAt i).mul ((hψd i.succ).differentiableAt.hasDerivAt.pow t)
+  have hRHS : HasDerivAt (fun n => ∑ m, Rqc.Spherical.cm (k + 1) m n * ψ m n ^ t)
       (((((k : ℝ) + 1) * ∑ j : Fin k, 1 / ((j : ℝ) + 2)) * ψ 0 1 ^ t
-        + Spherical.cm (k + 1) 0 1 * ((t : ℝ) * ψ 0 1 ^ (t - 1) * g₁))
-        + ∑ i : Fin k, (-(Spherical.Rfac k i 1) * ψ i.succ 1 ^ t
-          + Spherical.cm (k + 1) i.succ 1 * ((t : ℝ) * ψ i.succ 1 ^ (t - 1)
+        + Rqc.Spherical.cm (k + 1) 0 1 * ((t : ℝ) * ψ 0 1 ^ (t - 1) * g₁))
+        + ∑ i : Fin k, (-(Rqc.Spherical.Rfac k i 1) * ψ i.succ 1 ^ t
+          + Rqc.Spherical.cm (k + 1) i.succ 1 * ((t : ℝ) * ψ i.succ 1 ^ (t - 1)
             * deriv (ψ i.succ) 1))) 1 := by
-    have e : (fun n => ∑ m, Spherical.cm (k + 1) m n * ψ m n ^ t)
-        = fun n => Spherical.cm (k + 1) 0 n * ψ 0 n ^ t
-          + ∑ i : Fin k, Spherical.cm (k + 1) i.succ n * ψ i.succ n ^ t :=
+    have e : (fun n => ∑ m, Rqc.Spherical.cm (k + 1) m n * ψ m n ^ t)
+        = fun n => Rqc.Spherical.cm (k + 1) 0 n * ψ 0 n ^ t
+          + ∑ i : Fin k, Rqc.Spherical.cm (k + 1) i.succ n * ψ i.succ n ^ t :=
       funext fun n => Fin.sum_univ_succ _
     rw [e]
     exact hterm0.add (HasDerivAt.fun_sum fun i _ => htermS i)
   -- the left side
   have hLHS := hasDerivAt_E_trace_rpow B hB t
   have hfun : (fun n : ℝ => ∫ U, Rqc.specSum (fun x => x ^ n) (X B t U) ∂P t)
-      = fun n => ∑ m, Spherical.cm (k + 1) m n * ψ m n ^ t :=
+      = fun n => ∑ m, Rqc.Spherical.cm (k + 1) m n * ψ m n ^ t :=
     funext fun n => E_trace_rpow B H hB t n
   rw [hfun] at hLHS
   have hE := hLHS.unique hRHS
@@ -507,7 +512,7 @@ theorem E_Dhat (H : Spectral.HarishChandra (k + 1)) (hB : IsUnit B.det)
     rw [integral_div]
     push_cast; ring_nf
   rw [hD, hE, hψ0, Moments_cm_zero_one]
-  simp only [Moments_cm_succ_one, zero_mul, add_zero, one_pow, mul_one, Spherical.Rfac_one',
+  simp only [Moments_cm_succ_one, zero_mul, add_zero, one_pow, mul_one, Rqc.Spherical.Rfac_one',
     Moments_harm]
   have hk : (k : ℝ) + 1 ≠ 0 := by positivity
   simp only [hψ, neg_mul, Finset.sum_neg_distrib]

@@ -5,6 +5,7 @@ import RqcLean.Matrix.Basic
 import RqcLean.Matrix.Frame
 import RqcLean.Matrix.Klein
 import RqcLean.Matrix.SqrtResolvent
+import RqcLean.Spectral.PowerSums
 
 /-!
 # Lemma Mh (α = ½) and the moment bound `E m̃_{1/2}(ρ_t)` (od plan, row `StepMh`; od_note Lemma Mh, (c))
@@ -787,11 +788,11 @@ theorem Emhn_le_abs {B C : Mat} {ε : ℝ} (hε0 : 0 ≤ ε) (hε1 : ε < 1) (hC
 /-- **`E m̃_{1/2}(ρ_t) ≤ e^{0.4268 τ/d}/√(1 + 0.05602 τ)`** for `tr BᴴB = d`, `d ≥ 16`,
 `ε ≤ 1/33`, `τ = κ t` (od_note Theorem mom (c)). -/
 theorem Emhn_le (B : Mat) (hd : 16 ≤ d) (htr : (Bᴴ * B).trace.re = d)
-    (hε : CChannel.ε (Setting.stepC B) ≤ 1 / 33) (t : ℕ) :
+    (hε : Rqc.PowerSums.ε (Setting.stepC B) ≤ 1 / 33) (t : ℕ) :
     ∫ V, mhn (Walk.X B t V) ∂Walk.P t
-      ≤ Real.exp (0.4268 * (CChannel.κ d (Setting.stepC B) * t) / d)
-        / √(1 + 0.05602 * (CChannel.κ d (Setting.stepC B) * t)) := by
-  set ε := CChannel.ε (Setting.stepC B) with hεdef
+      ≤ Real.exp (0.4268 * (Rqc.PowerSums.κ d (Setting.stepC B) * t) / d)
+        / √(1 + 0.05602 * (Rqc.PowerSums.κ d (Setting.stepC B) * t)) := by
+  set ε := Rqc.PowerSums.ε (Setting.stepC B) with hεdef
   have hdR : (16 : ℝ) ≤ d := by exact_mod_cast hd
   have hdpos : (0 : ℝ) < d := by linarith
   have hε0 : 0 ≤ ε := norm_nonneg _
@@ -832,22 +833,22 @@ theorem Emhn_le (B : Mat) (hd : 16 ≤ d) (htr : (Bᴴ * B).trace.re = d)
       rw [hCdef, sub_smul, one_smul]; abel
     rw [e]; exact Variance.psd_sub_of_eig_ge hH' fun i => (heigBB i).1
   have hC0 : C.trace = 0 := Route2.trace_C_zero B htr
-  have hp2 : (C * C).trace.re = CChannel.p (Setting.stepC B) 2 := Route2.p2_eq_trace B
+  have hp2 : (C * C).trace.re = Rqc.PowerSums.p (Setting.stepC B) 2 := Route2.p2_eq_trace B
   have h := Emhn_le_abs hε0 hε1 hC hBB hlw hup hC0 (by omega) hB t
-  have hκe : (d : ℝ) * (C * C).trace.re / ((d : ℝ) ^ 2 - 1) = CChannel.κ d (Setting.stepC B) := by
+  have hκe : (d : ℝ) * (C * C).trace.re / ((d : ℝ) ^ 2 - 1) = Rqc.PowerSums.κ d (Setting.stepC B) := by
     rw [hp2]; rfl
   rw [hκe] at h
-  set κ := CChannel.κ d (Setting.stepC B) with hκdef
+  set κ := Rqc.PowerSums.κ d (Setting.stepC B) with hκdef
   have hd21 : 0 < (d : ℝ) ^ 2 - 1 := by nlinarith
   have hκ0 : 0 ≤ κ := by
-    rw [hκdef]; unfold CChannel.κ
-    exact div_nonneg (mul_nonneg hdpos.le (CChannel.p2_nonneg _)) hd21.le
+    rw [hκdef]; unfold Rqc.PowerSums.κ
+    exact div_nonneg (mul_nonneg hdpos.le (Rqc.PowerSums.p2_nonneg _)) hd21.le
   have hκε : κ ≤ 1.004 * ε ^ 2 := by
-    rw [hκdef]; unfold CChannel.κ
+    rw [hκdef]; unfold Rqc.PowerSums.κ
     rw [div_le_iff₀ hd21]
-    have hp := CChannel.p2_le (Setting.stepC B)
+    have hp := Rqc.PowerSums.p2_le (Setting.stepC B)
     rw [← hεdef] at hp
-    have h1 : (d : ℝ) * CChannel.p (Setting.stepC B) 2 ≤ d * (d * ε ^ 2) :=
+    have h1 : (d : ℝ) * Rqc.PowerSums.p (Setting.stepC B) 2 ≤ d * (d * ε ^ 2) :=
       mul_le_mul_of_nonneg_left hp hdpos.le
     have h2 : (d : ℝ) * (d * ε ^ 2) ≤ 1.004 * ε ^ 2 * ((d : ℝ) ^ 2 - 1) := by
       have : (0 : ℝ) ≤ ε ^ 2 * (0.004 * (d : ℝ) ^ 2 - 1.004) := by

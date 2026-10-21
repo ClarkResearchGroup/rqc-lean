@@ -3,6 +3,7 @@ import ExactEntropy.PoincareProof.Path
 import RqcLean.Haar.Twirl2
 import ExactEntropy.PoincareProof.Kernel
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+import Mathlib.LinearAlgebra.Vandermonde -- W4a: keeps the import closure of the old chain
 
 /-!
 # The coupling bound: `Var f ≤ Bd d / (2(d²−1)) · ∫ tr Φ²` for a path-gradient `Φ` of `f`

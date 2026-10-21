@@ -1,6 +1,7 @@
 import ExactEntropy.Rate4.XiBound
 import RqcLean.Matrix.SpecSum
 import RqcLean.Probability.Integrable
+import RqcLean.Spectral.PowerSums
 
 /-!
 # Rate note 4, Lemma 3.2 (l. 197–227): one step of `log Z`
@@ -136,28 +137,28 @@ theorem lzs_continuous_xi_u (hd : 0 < d) (hB : IsUnit B.det) (t : ℕ) (V : Fin 
   have h0 := (lzs_continuous_xi_X B hd hB t).comp (Continuous.prodMk_left (X := UG d) V)
   exact h0
 
-theorem ell_abs_le (hd : 0 < d) (hB : IsUnit B.det) (hε : CChannel.ε (Setting.stepC B) < 1)
+theorem ell_abs_le (hd : 0 < d) (hB : IsUnit B.det) (hε : Rqc.PowerSums.ε (Setting.stepC B) < 1)
     (t : ℕ) (V : Fin t → UG d) (u : UG d) :
     |ell B u (Walk.X B t V)|
-      ≤ CChannel.ε (Setting.stepC B) / (1 - CChannel.ε (Setting.stepC B)) := by
+      ≤ Rqc.PowerSums.ε (Setting.stepC B) / (1 - Rqc.PowerSums.ε (Setting.stepC B)) := by
   have hx := xi_abs_le_X B hd hB t V u
   unfold ell
   exact (lzs_abs_log_le hx hε).trans (div_le_div_of_nonneg_right hx (by linarith))
 
-theorem abs_aell_le (hd : 0 < d) (hB : IsUnit B.det) (hε : CChannel.ε (Setting.stepC B) < 1)
+theorem abs_aell_le (hd : 0 < d) (hB : IsUnit B.det) (hε : Rqc.PowerSums.ε (Setting.stepC B) < 1)
     (t : ℕ) (V : Fin t → UG d) :
     |aell B (Walk.X B t V)|
-      ≤ CChannel.ε (Setting.stepC B) / (1 - CChannel.ε (Setting.stepC B)) := by
+      ≤ Rqc.PowerSums.ε (Setting.stepC B) / (1 - Rqc.PowerSums.ε (Setting.stepC B)) := by
   unfold aell
   refine (abs_integral_le_integral_abs).trans ?_
   have h := integral_mono (Rqc.integrable_of_continuous haarU (lzs_continuous_ell_u B hd hB t V).abs)
-    (integrable_const (CChannel.ε (Setting.stepC B) / (1 - CChannel.ε (Setting.stepC B))))
+    (integrable_const (Rqc.PowerSums.ε (Setting.stepC B) / (1 - Rqc.PowerSums.ε (Setting.stepC B))))
     (fun u => ell_abs_le B hd hB hε t V u)
   simpa using h
 
 /-- drift, upper side: `a ≤ E_u ξ = 0` -/
 theorem aell_nonpos (hd : 0 < d) (hB : IsUnit B.det) (htr : (Setting.stepMat B).trace.re = d)
-    (hε : CChannel.ε (Setting.stepC B) < 1) (t : ℕ) (V : Fin t → UG d) :
+    (hε : Rqc.PowerSums.ε (Setting.stepC B) < 1) (t : ℕ) (V : Fin t → UG d) :
     aell B (Walk.X B t V) ≤ 0 := by
   unfold aell
   rw [← Rate.xi_mean B hd htr (Walk.X B t V)]
@@ -170,11 +171,11 @@ theorem aell_nonpos (hd : 0 < d) (hB : IsUnit B.det) (htr : (Setting.stepMat B).
 
 /-- drift, lower side: `a ≥ −E_u ξ²/(2(1−ε)²) ≥ −(κ/d)/(2(1−ε)²)` -/
 theorem aell_ge (hd : 4 ≤ d) (hB : IsUnit B.det) (htr : (Setting.stepMat B).trace.re = d)
-    (hε : CChannel.ε (Setting.stepC B) < 1) (t : ℕ) (V : Fin t → UG d) :
-    -(CChannel.κ d (Setting.stepC B) / d / (2 * (1 - CChannel.ε (Setting.stepC B)) ^ 2))
+    (hε : Rqc.PowerSums.ε (Setting.stepC B) < 1) (t : ℕ) (V : Fin t → UG d) :
+    -(Rqc.PowerSums.κ d (Setting.stepC B) / d / (2 * (1 - Rqc.PowerSums.ε (Setting.stepC B)) ^ 2))
       ≤ aell B (Walk.X B t V) := by
   have hd0 : 0 < d := by omega
-  set e := CChannel.ε (Setting.stepC B) with he
+  set e := Rqc.PowerSums.ε (Setting.stepC B) with he
   set c : ℝ := 2 * (1 - e) ^ 2 with hc
   have he1 : 0 < 1 - e := by linarith
   have hc0 : 0 < c := by rw [hc]; positivity
@@ -193,17 +194,17 @@ theorem aell_ge (hd : 4 ≤ d) (hB : IsUnit B.det) (htr : (Setting.stepMat B).tr
   rw [integral_sub hI1 (hI2.div_const c), integral_div, Rate.xi_mean B hd0 htr] at hlow
   have hsq := xi_sq_int_le B hd hB htr t V
   have : (∫ u, Rate.xi B u (Walk.X B t V) ^ 2 ∂haarU) / c
-      ≤ CChannel.κ d (Setting.stepC B) / d / c := div_le_div_of_nonneg_right hsq hc0.le
+      ≤ Rqc.PowerSums.κ d (Setting.stepC B) / d / c := div_le_div_of_nonneg_right hsq hc0.le
   linarith
 
 /-- conditional variance of the martingale increment: `E_u Δ² ≤ (κ/d)/(1−ε)²` -/
 theorem integral_Delta_sq_le (hd : 4 ≤ d) (hB : IsUnit B.det)
-    (htr : (Setting.stepMat B).trace.re = d) (hε : CChannel.ε (Setting.stepC B) < 1)
+    (htr : (Setting.stepMat B).trace.re = d) (hε : Rqc.PowerSums.ε (Setting.stepC B) < 1)
     (t : ℕ) (V : Fin t → UG d) :
     ∫ u, (ell B u (Walk.X B t V) - aell B (Walk.X B t V)) ^ 2 ∂haarU
-      ≤ CChannel.κ d (Setting.stepC B) / d / (1 - CChannel.ε (Setting.stepC B)) ^ 2 := by
+      ≤ Rqc.PowerSums.κ d (Setting.stepC B) / d / (1 - Rqc.PowerSums.ε (Setting.stepC B)) ^ 2 := by
   have hd0 : 0 < d := by omega
-  set e := CChannel.ε (Setting.stepC B) with he
+  set e := Rqc.PowerSums.ε (Setting.stepC B) with he
   have he1 : 0 < 1 - e := by linarith
   have hc0 : 0 < (1 - e) ^ 2 := by positivity
   set a := aell B (Walk.X B t V) with ha
@@ -238,7 +239,7 @@ theorem integral_Delta_sq_le (hd : 4 ≤ d) (hB : IsUnit B.det)
   rw [integral_div] at hmono
   have hsq := xi_sq_int_le B hd hB htr t V
   have : (∫ u, Rate.xi B u (Walk.X B t V) ^ 2 ∂haarU) / (1 - e) ^ 2
-      ≤ CChannel.κ d (Setting.stepC B) / d / (1 - e) ^ 2 := div_le_div_of_nonneg_right hsq hc0.le
+      ≤ Rqc.PowerSums.κ d (Setting.stepC B) / d / (1 - e) ^ 2 := div_le_div_of_nonneg_right hsq hc0.le
   rw [hvar]
   nlinarith [sq_nonneg a]
 

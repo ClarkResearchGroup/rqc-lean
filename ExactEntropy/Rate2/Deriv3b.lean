@@ -1,4 +1,6 @@
 import ExactEntropy.Rate2.Deriv3a
+import RqcLean.Matrix.Pivot
+import RqcLean.Spectral.PowerSums
 
 /-!
 # Helpers for `Rate2/Deriv3.lean`, part b: Haar integration (Lemma 5.3 of rate_note2, l. 510–582)
@@ -45,8 +47,8 @@ theorem d3_assemble2 {f P Q : UG (k + 3) → ℝ} (hf : Continuous f) (hP : Cont
 
 variable (c : Fin (k + 3) → ℝ)
 
-theorem d3_diag (U : UG (k + 3)) (j : Fin (k + 3)) : |(HaarCubic.Ct c U j j).re| ≤ CChannel.ε c :=
-  CChannel.pivA_diag_re_le U c (CChannel.pivR_abs_le_eps c) j
+theorem d3_diag (U : UG (k + 3)) (j : Fin (k + 3)) : |(HaarCubic.Ct c U j j).re| ≤ Rqc.PowerSums.ε c :=
+  CChannel.pivA_diag_re_le U c (Rqc.PowerSums.abs_le_eps c) j
 
 theorem d3_norm_symm (U : UG (k + 3)) (i j : Fin (k + 3)) :
     ‖HaarCubic.Ct c U i j‖ = ‖HaarCubic.Ct c U j i‖ := by
@@ -54,8 +56,8 @@ theorem d3_norm_symm (U : UG (k + 3)) (i j : Fin (k + 3)) :
 
 /-- column norms: `C̃_jj² + |C̃_ij|² ≤ ε²` for `i ≠ j` -/
 theorem d3_col (U : UG (k + 3)) {i j : Fin (k + 3)} (hij : i ≠ j) :
-    (HaarCubic.Ct c U j j).re ^ 2 + ‖HaarCubic.Ct c U i j‖ ^ 2 ≤ CChannel.ε c ^ 2 := by
-  have h := CChannel.pivA_mulVec_normSq_le U c (CChannel.pivR_abs_le_eps c) (Pi.single j 1)
+    (HaarCubic.Ct c U j j).re ^ 2 + ‖HaarCubic.Ct c U i j‖ ^ 2 ≤ Rqc.PowerSums.ε c ^ 2 := by
+  have h := CChannel.pivA_mulVec_normSq_le U c (Rqc.PowerSums.abs_le_eps c) (Pi.single j 1)
   have hs : ∑ l, ‖(Pi.single j (1 : ℂ) : Fin (k + 3) → ℂ) l‖ ^ 2 = 1 := by
     rw [Finset.sum_eq_single j (fun l _ hl => by simp [hl]) (by simp)]
     simp
@@ -71,9 +73,9 @@ theorem d3_col (U : UG (k + 3)) {i j : Fin (k + 3)} (hij : i ≠ j) :
     rw [Complex.norm_real, Real.norm_eq_abs, sq_abs]
   linarith
 
-theorem d3_cont_piv (hε : CChannel.ε c < 1) (m : ℕ) (hm : m < k + 3) :
+theorem d3_cont_piv (hε : Rqc.PowerSums.ε c < 1) (m : ℕ) (hm : m < k + 3) :
     Continuous (Rate.piv c m hm) := by
-  have := CChannel.pivA_continuous_schurPivot c (CChannel.pivR_abs_le_eps c) hε m hm
+  have := CChannel.pivA_continuous_schurPivot c (Rqc.PowerSums.abs_le_eps c) hε m hm
   simp only [CChannel.pivA_cj_one_add] at this
   exact this
 
@@ -86,13 +88,13 @@ theorem d3_cont_nsq (i j : Fin (k + 3)) :
 
 /-- the second pivot explicitly: `π₂(M) = Re(M₂₂ − conj(M₁₂) M₀₀⁻¹ M₁₂)` -/
 private theorem d3_schurPivot_one (M : Matrix (Fin (k + 3)) (Fin (k + 3)) ℂ) :
-    CChannel.schurPivot 1 (by omega) M = (M 1 1 - star (M 0 1) * (M 0 0)⁻¹ * M 0 1).re := by
-  unfold CChannel.schurPivot
-  have hinv : (CChannel.topLeft 1 (by omega) M)⁻¹ = (M 0 0)⁻¹ • (1 : Matrix (Fin 1) (Fin 1) ℂ) := by
+    Rqc.schurPivot 1 (by omega) M = (M 1 1 - star (M 0 1) * (M 0 0)⁻¹ * M 0 1).re := by
+  unfold Rqc.schurPivot
+  have hinv : (Rqc.topLeft 1 (by omega) M)⁻¹ = (M 0 0)⁻¹ • (1 : Matrix (Fin 1) (Fin 1) ℂ) := by
     rw [Matrix.inv_def, Matrix.det_fin_one, Matrix.adjugate_fin_one, Ring.inverse_eq_inv']
     rfl
   rw [hinv]
-  simp [dotProduct, CChannel.colAbove, Matrix.smul_mulVec, mul_assoc]
+  simp [dotProduct, Rqc.colAbove, Matrix.smul_mulVec, mul_assoc]
 
 /-- `π₂(I + C̃) = 1 + w − |c|²/(1+u)` -/
 theorem d3_piv_one (U : UG (k + 3)) :
@@ -121,8 +123,8 @@ section asm
 variable {k : ℕ} (c : Fin (k + 3) → ℝ)
 
 /-- `κ ℓ_a = (5/2) y` etc. -/
-theorem d3_yP : Rate.yP (k + 3) c = CChannel.κ (k + 3) c * (((k + 3 : ℕ) : ℝ) - 1) / ((k + 3 : ℕ) : ℝ) ^ 2 := by
-  unfold Rate.yP CChannel.κ
+theorem d3_yP : Rate.yP (k + 3) c = Rqc.PowerSums.κ (k + 3) c * (((k + 3 : ℕ) : ℝ) - 1) / ((k + 3 : ℕ) : ℝ) ^ 2 := by
+  unfold Rate.yP Rqc.PowerSums.κ
   have hD : (3 : ℝ) ≤ ((k + 3 : ℕ) : ℝ) := by push_cast; linarith [(Nat.cast_nonneg k : (0 : ℝ) ≤ k)]
   have h1 : ((k + 3 : ℕ) : ℝ) ^ 2 - 1 ≠ 0 := by nlinarith
   have h2 : ((k + 3 : ℕ) : ℝ) ≠ 0 := by positivity
@@ -130,13 +132,13 @@ theorem d3_yP : Rate.yP (k + 3) c = CChannel.κ (k + 3) c * (((k + 3 : ℕ) : �
   field_simp
   ring
 
-theorem d3_asmA (hc0 : ∑ i, c i = 0) (hε : CChannel.ε c ≤ 1 / 33) :
+theorem d3_asmA (hc0 : ∑ i, c i = 0) (hε : Rqc.PowerSums.ε c ≤ 1 / 33) :
     0 ≤ (∫ U, (1 + (HaarCubic.Ct c U 0 0).re) ^ 3 * Real.log (1 + (HaarCubic.Ct c U 0 0).re) ∂haarU)
-        - CChannel.κ (k + 3) c * ellA ((k + 3 : ℕ) : ℝ) - 11 / 6 * h3 (k + 3) c
+        - Rqc.PowerSums.κ (k + 3) c * ellA ((k + 3 : ℕ) : ℝ) - 11 / 6 * h3 (k + 3) c
       ∧ (∫ U, (1 + (HaarCubic.Ct c U 0 0).re) ^ 3 * Real.log (1 + (HaarCubic.Ct c U 0 0).re) ∂haarU)
-          - CChannel.κ (k + 3) c * ellA ((k + 3 : ℕ) : ℝ) - 11 / 6 * h3 (k + 3) c
-        ≤ CChannel.ε c ^ 2 / (4 * (1 - CChannel.ε c)) * Rate.yP (k + 3) c := by
-  set e := CChannel.ε c with he
+          - Rqc.PowerSums.κ (k + 3) c * ellA ((k + 3 : ℕ) : ℝ) - 11 / 6 * h3 (k + 3) c
+        ≤ Rqc.PowerSums.ε c ^ 2 / (4 * (1 - Rqc.PowerSums.ε c)) * Rate.yP (k + 3) c := by
+  set e := Rqc.PowerSums.ε c with he
   have hu : ∀ U : UG (k + 3), |(HaarCubic.Ct c U 0 0).re| ≤ e := fun U => d3_diag c U 0
   have hpos : ∀ U : UG (k + 3), 0 < 1 + (HaarCubic.Ct c U 0 0).re := fun U => by
     linarith [(abs_le.1 (hu U)).1]
@@ -159,7 +161,7 @@ theorem d3_asmA (hc0 : ∑ i, c i = 0) (hε : CChannel.ε c ≤ 1 / 33) :
   have hQ : ∫ U, e ^ 2 / (4 * (1 - e)) * (HaarCubic.Ct c U 0 0).re ^ 2 ∂haarU
       = e ^ 2 / (4 * (1 - e)) * Rate.yP (k + 3) c := by
     rw [integral_const_mul, HaarCubic.E_diag_sq hc0 (by omega)]; rfl
-  have hκ : CChannel.κ (k + 3) c * ellA ((k + 3 : ℕ) : ℝ) = 5 / 2 * Rate.yP (k + 3) c := by
+  have hκ : Rqc.PowerSums.κ (k + 3) c * ellA ((k + 3 : ℕ) : ℝ) = 5 / 2 * Rate.yP (k + 3) c := by
     rw [d3_yP]; unfold ellA
     have h2 : ((k + 3 : ℕ) : ℝ) ≠ 0 := by positivity
     field_simp
@@ -175,15 +177,15 @@ theorem d3_Eg3' (hc0 : ∑ i, c i = 0) {a b : Fin (k + 3)} (hab : a ≠ b) :
   rw [d3_norm_symm c U a b]
 
 theorem d3_y_le : Rate.yP (k + 3) c ≤ omg (k + 3) c := by
-  unfold Rate.yP omg CChannel.κ
-  have hp := CChannel.pivR_p2_nonneg c
+  unfold Rate.yP omg Rqc.PowerSums.κ
+  have hp := Rqc.PowerSums.p2_nonneg c
   have hD : (3 : ℝ) ≤ ((k + 3 : ℕ) : ℝ) := by push_cast; linarith [(Nat.cast_nonneg k : (0 : ℝ) ≤ k)]
   rw [div_div, div_le_div_iff₀ (by positivity) (by nlinarith)]
   nlinarith
 
 theorem d3_omg_nonneg : 0 ≤ omg (k + 3) c := by
-  unfold omg CChannel.κ
-  have hp := CChannel.pivR_p2_nonneg c
+  unfold omg Rqc.PowerSums.κ
+  have hp := Rqc.PowerSums.p2_nonneg c
   have hD : (3 : ℝ) ≤ ((k + 3 : ℕ) : ℝ) := by push_cast; linarith [(Nat.cast_nonneg k : (0 : ℝ) ≤ k)]
   have : 0 ≤ ((k + 3 : ℕ) : ℝ) ^ 2 - 1 := by nlinarith
   positivity
@@ -197,13 +199,13 @@ private theorem d3_h12 : (1 : Fin (k + 3)) ≠ 2 := by
   simp [Nat.mod_eq_of_lt (by omega : 2 < k + 3), Nat.mod_eq_of_lt (by omega : 1 < k + 3)] at this
 
 /-- `E[u w] = −κ/d²` written with `ω`-free constants -/
-theorem d3_asmC (hc0 : ∑ i, c i = 0) (hε : CChannel.ε c ≤ 1 / 33) :
+theorem d3_asmC (hc0 : ∑ i, c i = 0) (hε : Rqc.PowerSums.ε c ≤ 1 / 33) :
     |(∫ U, (1 + (HaarCubic.Ct c U 0 0).re) ^ 2 * Rate.piv c 1 (by omega) U
         * Real.log (1 + (HaarCubic.Ct c U 0 0).re) ∂haarU)
-        - CChannel.κ (k + 3) c * ellC ((k + 3 : ℕ) : ℝ)
+        - Rqc.PowerSums.κ (k + 3) c * ellC ((k + 3 : ℕ) : ℝ)
         - (h3 (k + 3) c / 3 + 3 / 2 * k3 (k + 3) c - g3 (k + 3) c)|
-      ≤ 0.93 * CChannel.ε c ^ 2 * omg (k + 3) c := by
-  set e := CChannel.ε c with he
+      ≤ 0.93 * Rqc.PowerSums.ε c ^ 2 * omg (k + 3) c := by
+  set e := Rqc.PowerSums.ε c with he
   have hd3 : 3 ≤ k + 3 := by omega
   have hu : ∀ U : UG (k + 3), |(HaarCubic.Ct c U 0 0).re| ≤ e := fun U => d3_diag c U 0
   have hw : ∀ U : UG (k + 3), |(HaarCubic.Ct c U 1 1).re| ≤ e := fun U => d3_diag c U 1
@@ -240,7 +242,7 @@ theorem d3_asmC (hc0 : ∑ i, c i = 0) (hε : CChannel.ε c ≤ 1 / 33) :
       + (HaarCubic.Ct c U 0 0).re * (HaarCubic.Ct c U 1 1).re
       + 3 / 2 * ((HaarCubic.Ct c U 0 0).re ^ 2 * (HaarCubic.Ct c U 1 1).re)
       - (HaarCubic.Ct c U 0 0).re * ‖HaarCubic.Ct c U 0 1‖ ^ 2) ∂haarU
-      = 3 / 2 * Rate.yP (k + 3) c + h3 (k + 3) c / 3 - CChannel.κ (k + 3) c / ((k + 3 : ℕ) : ℝ) ^ 2
+      = 3 / 2 * Rate.yP (k + 3) c + h3 (k + 3) c / 3 - Rqc.PowerSums.κ (k + 3) c / ((k + 3 : ℕ) : ℝ) ^ 2
         + 3 / 2 * k3 (k + 3) c - g3 (k + 3) c := by
     simp (disch := exact d3_int (by fun_prop)) only [integral_add, integral_sub,
       integral_const_mul, integral_div]
@@ -252,8 +254,8 @@ theorem d3_asmC (hc0 : ∑ i, c i = 0) (hε : CChannel.ε c ≤ 1 / 33) :
       = e ^ 2 * (0.4247 * Rate.yP (k + 3) c + 0.5052 * omg (k + 3) c) := by
     simp (disch := exact d3_int (by fun_prop)) only [integral_add, integral_const_mul]
     rw [HaarCubic.E_diag_sq hc0 (by omega), E_offdiag hc0 (by omega) d3_h01]; rfl
-  have hκ : CChannel.κ (k + 3) c * ellC ((k + 3 : ℕ) : ℝ)
-      = 3 / 2 * Rate.yP (k + 3) c - CChannel.κ (k + 3) c / ((k + 3 : ℕ) : ℝ) ^ 2 := by
+  have hκ : Rqc.PowerSums.κ (k + 3) c * ellC ((k + 3 : ℕ) : ℝ)
+      = 3 / 2 * Rate.yP (k + 3) c - Rqc.PowerSums.κ (k + 3) c / ((k + 3 : ℕ) : ℝ) ^ 2 := by
     rw [d3_yP]; unfold ellC
     have h2 : ((k + 3 : ℕ) : ℝ) ≠ 0 := by positivity
     field_simp; ring
@@ -261,7 +263,7 @@ theorem d3_asmC (hc0 : ∑ i, c i = 0) (hε : CChannel.ε c ≤ 1 / 33) :
   rw [hκ]
   have hy := d3_y_le c
   have hy0 : 0 ≤ Rate.yP (k + 3) c := by
-    unfold Rate.yP; have := CChannel.pivR_p2_nonneg c; positivity
+    unfold Rate.yP; have := Rqc.PowerSums.p2_nonneg c; positivity
   have hfin : e ^ 2 * (0.4247 * Rate.yP (k + 3) c + 0.5052 * omg (k + 3) c)
       ≤ 0.93 * e ^ 2 * omg (k + 3) c := by
     have := mul_le_mul_of_nonneg_left hy (sq_nonneg e)
@@ -269,13 +271,13 @@ theorem d3_asmC (hc0 : ∑ i, c i = 0) (hε : CChannel.ε c ≤ 1 / 33) :
   refine le_trans (le_of_eq ?_) (h.trans hfin)
   congr 1; ring
 
-theorem d3_asmB (hc0 : ∑ i, c i = 0) (hε : CChannel.ε c ≤ 1 / 33) :
+theorem d3_asmB (hc0 : ∑ i, c i = 0) (hε : Rqc.PowerSums.ε c ≤ 1 / 33) :
     |(∫ U, (1 + (HaarCubic.Ct c U 0 0).re) ^ 2
         * (Rate.piv c 1 (by omega) U * Real.log (Rate.piv c 1 (by omega) U)) ∂haarU)
-        - CChannel.κ (k + 3) c * ellB ((k + 3 : ℕ) : ℝ)
+        - Rqc.PowerSums.κ (k + 3) c * ellB ((k + 3 : ℕ) : ℝ)
         - (-2 * g3 (k + 3) c + 2 * k3 (k + 3) c - h3 (k + 3) c / 6)|
-      ≤ 2.5 * CChannel.ε c ^ 2 * omg (k + 3) c := by
-  set e := CChannel.ε c with he
+      ≤ 2.5 * Rqc.PowerSums.ε c ^ 2 * omg (k + 3) c := by
+  set e := Rqc.PowerSums.ε c with he
   have hd3 : 3 ≤ k + 3 := by omega
   have hu : ∀ U : UG (k + 3), |(HaarCubic.Ct c U 0 0).re| ≤ e := fun U => d3_diag c U 0
   have hw : ∀ U : UG (k + 3), |(HaarCubic.Ct c U 1 1).re| ≤ e := fun U => d3_diag c U 1
@@ -285,8 +287,8 @@ theorem d3_asmB (hc0 : ∑ i, c i = 0) (hε : CChannel.ε c ≤ 1 / 33) :
     fun U => d3_col c U d3_h01
   have hcp := d3_cont_piv c (by linarith) 1 (by omega)
   have hppos : ∀ U : UG (k + 3), 0 < Rate.piv c 1 (by omega) U := fun U =>
-    by linarith [(CChannel.pivA_schurPivot_mem U c (CChannel.pivR_abs_le_eps c)
-      (by linarith : CChannel.ε c ≤ 1 / 4) 1 (by omega)).1]
+    by linarith [(CChannel.pivA_schurPivot_mem U c (Rqc.PowerSums.abs_le_eps c)
+      (by linarith : Rqc.PowerSums.ε c ≤ 1 / 4) 1 (by omega)).1]
   have hf : Continuous fun U : UG (k + 3) => (1 + (HaarCubic.Ct c U 0 0).re) ^ 2
       * (Rate.piv c 1 (by omega) U * Real.log (Rate.piv c 1 (by omega) U)) :=
     ((continuous_const.add (d3_cont_re c 0 0)).pow 2).mul (hcp.mul (hcp.log fun U => (hppos U).ne'))
@@ -305,7 +307,7 @@ theorem d3_asmB (hc0 : ∑ i, c i = 0) (hε : CChannel.ε c ≤ 1 / 33) :
       - (HaarCubic.Ct c U 0 0).re * ‖HaarCubic.Ct c U 0 1‖ ^ 2 + (HaarCubic.Ct c U 1 1).re ^ 2 / 2
       + (HaarCubic.Ct c U 1 1).re ^ 2 * (HaarCubic.Ct c U 0 0).re
       - (HaarCubic.Ct c U 1 1).re * ‖HaarCubic.Ct c U 0 1‖ ^ 2 - (HaarCubic.Ct c U 1 1).re ^ 3 / 6) ∂haarU
-      = -2 * (CChannel.κ (k + 3) c / ((k + 3 : ℕ) : ℝ) ^ 2) - omg (k + 3) c + Rate.yP (k + 3) c / 2
+      = -2 * (Rqc.PowerSums.κ (k + 3) c / ((k + 3 : ℕ) : ℝ) ^ 2) - omg (k + 3) c + Rate.yP (k + 3) c / 2
         + (-2 * g3 (k + 3) c + 2 * k3 (k + 3) c - h3 (k + 3) c / 6) := by
     simp (disch := exact d3_int (by fun_prop)) only [integral_add, integral_sub,
       integral_const_mul, integral_div]
@@ -321,8 +323,8 @@ theorem d3_asmB (hc0 : ∑ i, c i = 0) (hε : CChannel.ε c ≤ 1 / 33) :
       integral_div]
     rw [HaarCubic.E_diag_sq hc0 (by omega), HaarCubic.E_diag_sq hc0 (by omega),
       E_offdiag hc0 (by omega) d3_h01]; rfl
-  have hκ : CChannel.κ (k + 3) c * ellB ((k + 3 : ℕ) : ℝ)
-      = -2 * (CChannel.κ (k + 3) c / ((k + 3 : ℕ) : ℝ) ^ 2) - omg (k + 3) c
+  have hκ : Rqc.PowerSums.κ (k + 3) c * ellB ((k + 3 : ℕ) : ℝ)
+      = -2 * (Rqc.PowerSums.κ (k + 3) c / ((k + 3 : ℕ) : ℝ) ^ 2) - omg (k + 3) c
         + Rate.yP (k + 3) c / 2 := by
     rw [d3_yP]; unfold ellB omg
     have h2 : ((k + 3 : ℕ) : ℝ) ≠ 0 := by positivity
@@ -337,12 +339,12 @@ theorem d3_asmB (hc0 : ∑ i, c i = 0) (hε : CChannel.ε c ≤ 1 / 33) :
   refine le_trans (le_of_eq ?_) (h.trans hfin)
   congr 1; ring
 
-theorem d3_asmE (hc0 : ∑ i, c i = 0) (hε : CChannel.ε c ≤ 1 / 33) :
+theorem d3_asmE (hc0 : ∑ i, c i = 0) (hε : Rqc.PowerSums.ε c ≤ 1 / 33) :
     |(∫ U, (1 + (HaarCubic.Ct c U 0 0).re) * Rate.piv c 1 (by omega) U ^ 2 ∂haarU)
-        - (1 + CChannel.κ (k + 3) c * LamE ((k + 3 : ℕ) : ℝ))
+        - (1 + Rqc.PowerSums.κ (k + 3) c * LamE ((k + 3 : ℕ) : ℝ))
         - (k3 (k + 3) c - 2 * g3 (k + 3) c)|
-      ≤ 7.4 * CChannel.ε c ^ 2 * omg (k + 3) c := by
-  set e := CChannel.ε c with he
+      ≤ 7.4 * Rqc.PowerSums.ε c ^ 2 * omg (k + 3) c := by
+  set e := Rqc.PowerSums.ε c with he
   have hd3 : 3 ≤ k + 3 := by omega
   have hu : ∀ U : UG (k + 3), |(HaarCubic.Ct c U 0 0).re| ≤ e := fun U => d3_diag c U 0
   have hw : ∀ U : UG (k + 3), |(HaarCubic.Ct c U 1 1).re| ≤ e := fun U => d3_diag c U 1
@@ -369,7 +371,7 @@ theorem d3_asmE (hc0 : ∑ i, c i = 0) (hε : CChannel.ε c ≤ 1 / 33) :
       + 2 * ((HaarCubic.Ct c U 0 0).re * (HaarCubic.Ct c U 1 1).re) - 2 * ‖HaarCubic.Ct c U 0 1‖ ^ 2
       + (HaarCubic.Ct c U 1 1).re ^ 2 + (HaarCubic.Ct c U 1 1).re ^ 2 * (HaarCubic.Ct c U 0 0).re
       - 2 * ((HaarCubic.Ct c U 1 1).re * ‖HaarCubic.Ct c U 0 1‖ ^ 2)) ∂haarU
-      = 1 - 2 * (CChannel.κ (k + 3) c / ((k + 3 : ℕ) : ℝ) ^ 2) - 2 * omg (k + 3) c
+      = 1 - 2 * (Rqc.PowerSums.κ (k + 3) c / ((k + 3 : ℕ) : ℝ) ^ 2) - 2 * omg (k + 3) c
         + Rate.yP (k + 3) c + (k3 (k + 3) c - 2 * g3 (k + 3) c) := by
     simp (disch := exact d3_int (by fun_prop)) only [integral_add, integral_sub,
       integral_const_mul, integral_const]
@@ -387,8 +389,8 @@ theorem d3_asmE (hc0 : ∑ i, c i = 0) (hε : CChannel.ε c ≤ 1 / 33) :
       integral_div]
     rw [HaarCubic.E_diag_sq hc0 (by omega), HaarCubic.E_diag_sq hc0 (by omega),
       E_offdiag hc0 (by omega) d3_h01]; rfl
-  have hκ : 1 + CChannel.κ (k + 3) c * LamE ((k + 3 : ℕ) : ℝ)
-      = 1 - 2 * (CChannel.κ (k + 3) c / ((k + 3 : ℕ) : ℝ) ^ 2) - 2 * omg (k + 3) c
+  have hκ : 1 + Rqc.PowerSums.κ (k + 3) c * LamE ((k + 3 : ℕ) : ℝ)
+      = 1 - 2 * (Rqc.PowerSums.κ (k + 3) c / ((k + 3 : ℕ) : ℝ) ^ 2) - 2 * omg (k + 3) c
         + Rate.yP (k + 3) c := by
     rw [d3_yP]; unfold LamE omg
     have h2 : ((k + 3 : ℕ) : ℝ) ≠ 0 := by positivity
@@ -405,41 +407,41 @@ theorem d3_asmE (hc0 : ∑ i, c i = 0) (hε : CChannel.ε c ≤ 1 / 33) :
 
 /-- `π₀ = 1 + u` -/
 theorem d3_piv0 (U : UG (k + 3)) : Rate.piv c 0 (by omega) U = 1 + (HaarCubic.Ct c U 0 0).re := by
-  show CChannel.schurPivot 0 _ (1 + CChannel.pivCt U c) = _
-  simp [CChannel.schurPivot, dotProduct]
+  show Rqc.schurPivot 0 _ (1 + CChannel.pivCt U c) = _
+  simp [Rqc.schurPivot, dotProduct]
 
 /-- pointwise data of `Φ_d`: `π₂ = 1 + (s − b + Q − R)` (pivot identity) with the bounds on `Q`, `R`,
 and `Δ₂ x₂ = s + us + ws − |C̃₀₂|² − |C̃₁₂|² + det C̃_{[3]}` -/
-theorem d3_D_pivot (hε : CChannel.ε c ≤ 1 / 33) (U : UG (k + 3)) :
-    ∃ Q R : ℝ, |Q| ≤ CChannel.ε c * (‖HaarCubic.Ct c U 0 2‖ ^ 2 + ‖HaarCubic.Ct c U 1 2‖ ^ 2)
-      ∧ 0 ≤ R ∧ R ≤ CChannel.ε c ^ 2 / (1 - CChannel.ε c)
+theorem d3_D_pivot (hε : Rqc.PowerSums.ε c ≤ 1 / 33) (U : UG (k + 3)) :
+    ∃ Q R : ℝ, |Q| ≤ Rqc.PowerSums.ε c * (‖HaarCubic.Ct c U 0 2‖ ^ 2 + ‖HaarCubic.Ct c U 1 2‖ ^ 2)
+      ∧ 0 ≤ R ∧ R ≤ Rqc.PowerSums.ε c ^ 2 / (1 - Rqc.PowerSums.ε c)
           * (‖HaarCubic.Ct c U 0 2‖ ^ 2 + ‖HaarCubic.Ct c U 1 2‖ ^ 2)
       ∧ Rate.piv c 2 (by omega) U = 1 + ((HaarCubic.Ct c U 2 2).re
           - (‖HaarCubic.Ct c U 0 2‖ ^ 2 + ‖HaarCubic.Ct c U 1 2‖ ^ 2) + Q - R) := by
-  have hε1 : CChannel.ε c < 1 := by linarith
+  have hε1 : Rqc.PowerSums.ε c < 1 := by linarith
   have hk : 2 < k + 3 := by omega
-  have hid := CChannel.pivA_pivot_identity U c (CChannel.pivR_abs_le_eps c) hε1 2 hk
-  have hQ := CChannel.pivA_topLeft_quad_re_le U c 2 hk.le (CChannel.pivR_abs_le_eps c)
-    (CChannel.colAbove 2 hk (CChannel.pivCt U c))
-  obtain ⟨hR0, hR1⟩ := CChannel.pivA_R_bounds U c (CChannel.pivR_abs_le_eps c) hε1 2 hk
-  have hb : ∑ i, ‖CChannel.colAbove 2 hk (CChannel.pivCt U c) i‖ ^ 2
+  have hid := CChannel.pivA_pivot_identity U c (Rqc.PowerSums.abs_le_eps c) hε1 2 hk
+  have hQ := CChannel.pivA_topLeft_quad_re_le U c 2 hk.le (Rqc.PowerSums.abs_le_eps c)
+    (Rqc.colAbove 2 hk (CChannel.pivCt U c))
+  obtain ⟨hR0, hR1⟩ := CChannel.pivA_R_bounds U c (Rqc.PowerSums.abs_le_eps c) hε1 2 hk
+  have hb : ∑ i, ‖Rqc.colAbove 2 hk (CChannel.pivCt U c) i‖ ^ 2
       = ‖HaarCubic.Ct c U 0 2‖ ^ 2 + ‖HaarCubic.Ct c U 1 2‖ ^ 2 := by
     rw [Fin.sum_univ_two]; rfl
   rw [hb] at hid hQ hR1
   refine ⟨_, _, hQ, hR0, hR1, ?_⟩
   have hs : (CChannel.pivCt U c ⟨2, hk⟩ ⟨2, hk⟩).re = (HaarCubic.Ct c U 2 2).re := rfl
   rw [hs] at hid
-  show CChannel.schurPivot 2 hk (1 + CChannel.pivCt U c) = _
+  show Rqc.schurPivot 2 hk (1 + CChannel.pivCt U c) = _
   linarith
 
-theorem d3_asmD (hc0 : ∑ i, c i = 0) (hε : CChannel.ε c ≤ 1 / 33) :
+theorem d3_asmD (hc0 : ∑ i, c i = 0) (hε : Rqc.PowerSums.ε c ≤ 1 / 33) :
     |(∫ U, (1 + (HaarCubic.Ct c U 0 0).re) * Rate.piv c 1 (by omega) U
         * (Rate.piv c 2 (by omega) U * Real.log (Rate.piv c 2 (by omega) U)) ∂haarU)
-        - CChannel.κ (k + 3) c * ellD ((k + 3 : ℕ) : ℝ)
-        - (2 * CChannel.p c 3 / (((k + 3 : ℕ) : ℝ) * (((k + 3 : ℕ) : ℝ) - 1) * (((k + 3 : ℕ) : ℝ) - 2))
+        - Rqc.PowerSums.κ (k + 3) c * ellD ((k + 3 : ℕ) : ℝ)
+        - (2 * Rqc.PowerSums.p c 3 / (((k + 3 : ℕ) : ℝ) * (((k + 3 : ℕ) : ℝ) - 1) * (((k + 3 : ℕ) : ℝ) - 2))
           + k3 (k + 3) c - 2 * g3 (k + 3) c - h3 (k + 3) c / 6)|
-      ≤ 9.9 * CChannel.ε c ^ 2 * omg (k + 3) c := by
-  set e := CChannel.ε c with he
+      ≤ 9.9 * Rqc.PowerSums.ε c ^ 2 * omg (k + 3) c := by
+  set e := Rqc.PowerSums.ε c with he
   have hd3 : 3 ≤ k + 3 := by omega
   have hε1 : e < 1 := by linarith
   have hu : ∀ U : UG (k + 3), |(HaarCubic.Ct c U 0 0).re| ≤ e := fun U => d3_diag c U 0
@@ -451,7 +453,7 @@ theorem d3_asmD (hc0 : ∑ i, c i = 0) (hε : CChannel.ε c ≤ 1 / 33) :
     fun U => d3_col c U d3_h01
   have hbe : ∀ U : UG (k + 3), ‖HaarCubic.Ct c U 0 2‖ ^ 2 + ‖HaarCubic.Ct c U 1 2‖ ^ 2 ≤ e ^ 2 := by
     intro U
-    have := CChannel.pivA_colAbove_normSq_le U c (CChannel.pivR_abs_le_eps c) 2 (by omega)
+    have := CChannel.pivA_colAbove_normSq_le U c (Rqc.PowerSums.abs_le_eps c) 2 (by omega)
     rw [Fin.sum_univ_two] at this
     exact this
   have hpos : ∀ U : UG (k + 3), 0 < 1 + (HaarCubic.Ct c U 0 0).re := fun U => by
@@ -459,8 +461,8 @@ theorem d3_asmD (hc0 : ∑ i, c i = 0) (hε : CChannel.ε c ≤ 1 / 33) :
   have hcp1 := d3_cont_piv c hε1 1 (by omega)
   have hcp2 := d3_cont_piv c hε1 2 (by omega)
   have hppos : ∀ U : UG (k + 3), 0 < Rate.piv c 2 (by omega) U := fun U =>
-    by linarith [(CChannel.pivA_schurPivot_mem U c (CChannel.pivR_abs_le_eps c)
-      (by linarith : CChannel.ε c ≤ 1 / 4) 2 (by omega)).1]
+    by linarith [(CChannel.pivA_schurPivot_mem U c (Rqc.PowerSums.abs_le_eps c)
+      (by linarith : Rqc.PowerSums.ε c ≤ 1 / 4) 2 (by omega)).1]
   have hf : Continuous fun U : UG (k + 3) => (1 + (HaarCubic.Ct c U 0 0).re) * Rate.piv c 1 (by omega) U
       * (Rate.piv c 2 (by omega) U * Real.log (Rate.piv c 2 (by omega) U)) :=
     ((continuous_const.add (d3_cont_re c 0 0)).mul hcp1).mul
@@ -502,9 +504,9 @@ theorem d3_asmD (hc0 : ∑ i, c i = 0) (hε : CChannel.ε c ≤ 1 / 33) :
           + ((HaarCubic.Ct c U 2 2).re ^ 2 * (HaarCubic.Ct c U 0 0).re
             + (HaarCubic.Ct c U 2 2).re ^ 2 * (HaarCubic.Ct c U 1 1).re) / 2
           - (HaarCubic.Ct c U 2 2).re ^ 3 / 6) ∂haarU
-      = -2 * (CChannel.κ (k + 3) c / ((k + 3 : ℕ) : ℝ) ^ 2) - 2 * omg (k + 3) c
+      = -2 * (Rqc.PowerSums.κ (k + 3) c / ((k + 3 : ℕ) : ℝ) ^ 2) - 2 * omg (k + 3) c
         + Rate.yP (k + 3) c / 2
-        + (2 * CChannel.p c 3 / (((k + 3 : ℕ) : ℝ) * (((k + 3 : ℕ) : ℝ) - 1) * (((k + 3 : ℕ) : ℝ) - 2))
+        + (2 * Rqc.PowerSums.p c 3 / (((k + 3 : ℕ) : ℝ) * (((k + 3 : ℕ) : ℝ) - 1) * (((k + 3 : ℕ) : ℝ) - 2))
           + k3 (k + 3) c - 2 * g3 (k + 3) c - h3 (k + 3) c / 6) := by
     have hdet : Continuous fun U : UG (k + 3) => det3 c U := by unfold det3; fun_prop
     simp (disch := first | exact d3_int hdet | exact d3_int (by fun_prop) | exact d3_int (by unfold det3; fun_prop)) only [integral_add,
@@ -520,8 +522,8 @@ theorem d3_asmD (hc0 : ∑ i, c i = 0) (hε : CChannel.ε c ≤ 1 / 33) :
     simp (disch := exact d3_int (by fun_prop)) only [integral_add, integral_const_mul]
     rw [HaarCubic.E_diag_sq hc0 (by omega), E_offdiag hc0 (by omega) d3_h02,
       E_offdiag hc0 (by omega) d3_h12]; rfl
-  have hκ : CChannel.κ (k + 3) c * ellD ((k + 3 : ℕ) : ℝ)
-      = -2 * (CChannel.κ (k + 3) c / ((k + 3 : ℕ) : ℝ) ^ 2) - 2 * omg (k + 3) c
+  have hκ : Rqc.PowerSums.κ (k + 3) c * ellD ((k + 3 : ℕ) : ℝ)
+      = -2 * (Rqc.PowerSums.κ (k + 3) c / ((k + 3 : ℕ) : ℝ) ^ 2) - 2 * omg (k + 3) c
         + Rate.yP (k + 3) c / 2 := by
     rw [d3_yP]; unfold ellD omg
     have h2 : ((k + 3 : ℕ) : ℝ) ≠ 0 := by positivity

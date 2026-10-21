@@ -2,6 +2,9 @@ import ExactEntropy.Od.MeanId
 import ExactEntropy.Main
 import ExactEntropy.Rate2.Cubic
 import ExactEntropy.Rate4.EulerMaclaurinJ
+import RqcLean.Spectral.HarishChandra.Assembly
+import RqcLean.Spectral.PowerSums
+import RqcLean.Spectral.Psi
 
 /-!
 # o(d) upgrade: the mean for all `τ`, log-free
@@ -23,24 +26,24 @@ namespace Od
 variable {d : ℕ} (B : Matrix (Fin d) (Fin d) ℂ)
 
 /-- `MeanVsD.mean_vs_D_gen` with `K̃` in place of `K`. -/
-theorem mean_vs_D_gen_tilde (H : Spectral.HarishChandra d) (hB : IsUnit B.det)
+theorem mean_vs_D_gen_tilde (H : Rqc.Spectral.HarishChandra d) (hB : IsUnit B.det)
     (htr : (Setting.stepMat B).trace.re = d) (hd : 3 ≤ d)
-    (hε : CChannel.ε (Setting.stepC B) ≤ 1 / 33) (hp2 : 0 < CChannel.p (Setting.stepC B) 2)
+    (hε : Rqc.PowerSums.ε (Setting.stepC B) ≤ 1 / 33) (hp2 : 0 < Rqc.PowerSums.p (Setting.stepC B) 2)
     (t : ℕ) (ht : 1 ≤ t) (ηb : ℝ)
     (hηb : ∀ m, 2 ≤ m → m ≤ d →
       CChannel.ρmP d m (Setting.stepC B)
-        + CChannel.κ d (Setting.stepC B) * (1 + CChannel.ρmP d m (Setting.stepC B)) ^ 2 ≤ ηb)
+        + Rqc.PowerSums.κ d (Setting.stepC B) * (1 + CChannel.ρmP d m (Setting.stepC B)) ^ 2 ≤ ηb)
     (hηb1 : ηb < 1) :
-    |∫ U, Walk.Dhat B t U ∂(Walk.P t) - EulerMaclaurin.D (CChannel.κ d (Setting.stepC B) * t)|
-      ≤ |EulerMaclaurin.δD (CChannel.κ d (Setting.stepC B) * t)| / (d : ℝ) ^ 2
-        + Rate4.Ktilde (CChannel.κ d (Setting.stepC B) * t) / (d : ℝ) ^ 4
+    |∫ U, Walk.Dhat B t U ∂(Walk.P t) - EulerMaclaurin.D (Rqc.PowerSums.κ d (Setting.stepC B) * t)|
+      ≤ |EulerMaclaurin.δD (Rqc.PowerSums.κ d (Setting.stepC B) * t)| / (d : ℝ) ^ 2
+        + Rate4.Ktilde (Rqc.PowerSums.κ d (Setting.stepC B) * t) / (d : ℝ) ^ 4
         + ηb / (1 - ηb)
-        + CChannel.κ d (Setting.stepC B) * t * ((d : ℝ) - 1) * CChannel.ρ₁P d (Setting.stepC B)
+        + Rqc.PowerSums.κ d (Setting.stepC B) * t * ((d : ℝ) - 1) * CChannel.ρ₁P d (Setting.stepC B)
             / (2 * (d : ℝ) ^ 2) := by
   obtain ⟨k, rfl⟩ : ∃ k, d = k + 1 := ⟨d - 1, by omega⟩
-  set τ := CChannel.κ (k + 1) (Setting.stepC B) * t with hτ
-  have hκpos : 0 < CChannel.κ (k + 1) (Setting.stepC B) :=
-    CChannel.pivR_κ_pos (by omega) _ hp2
+  set τ := Rqc.PowerSums.κ (k + 1) (Setting.stepC B) * t with hτ
+  have hκpos : 0 < Rqc.PowerSums.κ (k + 1) (Setting.stepC B) :=
+    Rqc.PowerSums.κ_pos (by omega) _ hp2
   have ht1 : (1 : ℝ) ≤ t := by exact_mod_cast ht
   have hτpos : 0 < τ := by positivity
   have h1 := MeanVsD.comparison B H hB htr hd hε hp2 t ht ηb hηb hηb1
@@ -68,9 +71,9 @@ theorem mean_vs_D_gen_tilde (H : Spectral.HarishChandra d) (hB : IsUnit B.det)
 /-- **Mean of `D̂`, all `τ`, log-free**: for `d ≥ 16`, `ε ≤ 1/33`, `p₂ > 0`, `t ≥ 1`, `τ = κ t`:
 `|E D̂ − D(τ)| ≤ (τ²+10τ+2)/(24d²) + (τ⁴/1440 + τ³/540)/d⁴ + 1.11ε + τε/d² + τε²/(10d)`. -/
 theorem ED_all_tau (hB : IsUnit B.det) (htr : (stepMat B).trace.re = d) (hd : 16 ≤ d)
-    (hε : CChannel.ε (stepC B) ≤ 1 / 33) (hp2 : 0 < CChannel.p (stepC B) 2) (t : ℕ) (ht : 1 ≤ t) :
-    let ε := CChannel.ε (stepC B)
-    let τ := CChannel.κ d (stepC B) * t
+    (hε : Rqc.PowerSums.ε (stepC B) ≤ 1 / 33) (hp2 : 0 < Rqc.PowerSums.p (stepC B) 2) (t : ℕ) (ht : 1 ≤ t) :
+    let ε := Rqc.PowerSums.ε (stepC B)
+    let τ := Rqc.PowerSums.κ d (stepC B) * t
     |∫ U, Walk.Dhat B t U ∂(Walk.P t) - EulerMaclaurin.D τ|
       ≤ (τ ^ 2 + 10 * τ + 2) / (24 * (d : ℝ) ^ 2) + (τ ^ 4 / 1440 + τ ^ 3 / 540) / (d : ℝ) ^ 4
         + 1.11 * ε + τ * ε / (d : ℝ) ^ 2 + τ * ε ^ 2 / (10 * d) := by
@@ -78,24 +81,24 @@ theorem ED_all_tau (hB : IsUnit B.det) (htr : (stepMat B).trace.re = d) (hd : 16
   have hdR : (16 : ℝ) ≤ d := by exact_mod_cast hd
   have hd0 : (0 : ℝ) < d := by linarith
   set c := stepC B with hc
-  have hε0 : 0 ≤ ε := CChannel.pivR_eps_nonneg c
-  have hκ0 : 0 ≤ CChannel.κ d c := (CChannel.pivR_κ_pos (by omega) c hp2).le
+  have hε0 : 0 ≤ ε := Rqc.PowerSums.eps_nonneg c
+  have hκ0 : 0 ≤ Rqc.PowerSums.κ d c := (Rqc.PowerSums.κ_pos (by omega) c hp2).le
   have hτ0 : 0 ≤ τ := mul_nonneg hκ0 (Nat.cast_nonneg t)
-  set q := |CChannel.p c 3| / CChannel.p c 2 with hq
-  set cc := CleanFromExplicit.cPivot ε (CChannel.κ d c) (ε + ε ^ 2 / (1 - ε)) with hcc
-  have hqε : q ≤ ε := (div_le_iff₀ hp2).mpr (CChannel.pivR_abs_p3_le _)
+  set q := |Rqc.PowerSums.p c 3| / Rqc.PowerSums.p c 2 with hq
+  set cc := CleanFromExplicit.cPivot ε (Rqc.PowerSums.κ d c) (ε + ε ^ 2 / (1 - ε)) with hcc
+  have hqε : q ≤ ε := (div_le_iff₀ hp2).mpr (Rqc.PowerSums.abs_p3_le _)
   have hq0 : 0 ≤ q := div_nonneg (abs_nonneg _) hp2.le
   have hρ0 : 0 ≤ ε + ε ^ 2 / (1 - ε) := add_nonneg hε0 (div_nonneg (sq_nonneg _) (by linarith))
   have hccle : cc ≤ 2.1 * ε ^ 2 :=
-    CleanFromExplicit.cPivot_le _ _ _ hε0 hε hκ0 (CChannel.pivR_κ_le_eps hd c) hρ0 le_rfl
+    CleanFromExplicit.cPivot_le _ _ _ hε0 hε hκ0 (Rqc.PowerSums.κ_le_eps hd c) hρ0 le_rfl
   have hcc0 : 0 ≤ cc := by
     rw [hcc]; unfold CleanFromExplicit.cPivot
     have : 0 ≤ ε ^ 2 / (1 - ε) := div_nonneg (sq_nonneg _) (by linarith)
-    have : 0 ≤ CChannel.κ d c * (1 + (ε + ε ^ 2 / (1 - ε))) ^ 2 := by positivity
+    have : 0 ≤ Rqc.PowerSums.κ d c * (1 + (ε + ε ^ 2 / (1 - ε))) ^ 2 := by positivity
     linarith
   have he2 : ε ^ 2 ≤ (1 / 33) ^ 2 := pow_le_pow_left₀ hε0 hε 2
   have hηb1 : q + cc < 1 := by nlinarith
-  have hmain := mean_vs_D_gen_tilde B (HC.harishChandra d) hB htr (by omega) hε hp2 t ht (q + cc)
+  have hmain := mean_vs_D_gen_tilde B (Rqc.HC.harishChandra d) hB htr (by omega) hε hp2 t ht (q + cc)
     (fun m hm hmd => MeanVsD.ηb_le (by omega) c hε hp2 m hm hmd) hηb1
   rw [Main.Main_δD] at hmain
   have hsmall : q + cc ≤ 1 / 11 := by nlinarith
@@ -122,10 +125,10 @@ theorem ED_all_tau (hB : IsUnit B.det) (htr : (stepMat B).trace.re = d) (hd : 16
 `|E S − (log d − D(τ))| ≤ Vb + √(Vb·VS) + (τ²+10τ+2)/(24d²) + (τ⁴/1440+τ³/540)/d⁴ + 1.11ε + τε/d² + τε²/(10d)`,
 `Vb = FluctSimple.Vb d τ`. -/
 theorem mean_all_tau (hB : IsUnit B.det) (htr : (stepMat B).trace.re = d) (hd : 16 ≤ d)
-    (hε : CChannel.ε (stepC B) ≤ 1 / 33) (hp2 : 0 < CChannel.p (stepC B) 2) (t : ℕ) (ht : 1 ≤ t)
+    (hε : Rqc.PowerSums.ε (stepC B) ≤ 1 / 33) (hp2 : 0 < Rqc.PowerSums.p (stepC B) 2) (t : ℕ) (ht : 1 ≤ t)
     {VS : ℝ} (hVS : Variance.pvar t (Fluct.S B t) ≤ VS) :
-    let ε := CChannel.ε (stepC B)
-    let τ := CChannel.κ d (stepC B) * t
+    let ε := Rqc.PowerSums.ε (stepC B)
+    let τ := Rqc.PowerSums.κ d (stepC B) * t
     |∫ U, Fluct.S B t U ∂(Walk.P t) - (Real.log d - EulerMaclaurin.D τ)|
       ≤ FluctSimple.Vb d τ + √(FluctSimple.Vb d τ * VS)
         + ((τ ^ 2 + 10 * τ + 2) / (24 * (d : ℝ) ^ 2) + (τ ^ 4 / 1440 + τ ^ 3 / 540) / (d : ℝ) ^ 4

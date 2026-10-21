@@ -4,12 +4,13 @@ import RqcLean.Matrix.Frobenius
 import RqcLean.Matrix.Basic
 import RqcLean.Matrix.SqrtResolvent
 import RqcLean.Matrix.UnitaryInvariant
+import RqcLean.Spectral.PowerSums
 
 /-!
 # Od/StepM2: one step and iteration for `m̃₂` (od plan, row `StepM2`; `od_note.tex` Lemma M2, Thm mom (a))
 
 Throughout, `C` is Hermitian and traceless with `−ε ⪯ C ⪯ ε`, `C′ = cp C u = u C uᴴ`,
-`k = re tr C² /(d²−1)` and `κ = d k` (so `κ = CChannel.κ` for `C = B Bᴴ − 1`).
+`k = re tr C² /(d²−1)` and `κ = d k` (so `κ = Rqc.PowerSums.κ` for `C = B Bᴴ − 1`).
 
 * degree-2 twirl glue (real forms, general Hermitian `P, Q`):
   `int_t2_zero`, `int_t2_sq_gen`, `int_t2_mul` (`∫ tr(PC′) tr(QC′) = k(tr PQ − tr P tr Q/d)`),
@@ -480,10 +481,10 @@ section walk
 (as in `Route2.var_S_route2`) -/
 theorem setupC (B : Mat) (htr : (Bᴴ * B).trace.re = d) :
     ∃ C : Mat, B * Bᴴ = 1 + C ∧ C.IsHermitian ∧ C.trace = 0
-      ∧ (CChannel.ε (Setting.stepC B) • (1 : Mat) + C).PosSemidef
-      ∧ (CChannel.ε (Setting.stepC B) • (1 : Mat) - C).PosSemidef
-      ∧ (d : ℝ) * (C * C).trace.re / ((d : ℝ) ^ 2 - 1) = CChannel.κ d (Setting.stepC B) := by
-  set ε := CChannel.ε (Setting.stepC B) with hεdef
+      ∧ (Rqc.PowerSums.ε (Setting.stepC B) • (1 : Mat) + C).PosSemidef
+      ∧ (Rqc.PowerSums.ε (Setting.stepC B) • (1 : Mat) - C).PosSemidef
+      ∧ (d : ℝ) * (C * C).trace.re / ((d : ℝ) ^ 2 - 1) = Rqc.PowerSums.κ d (Setting.stepC B) := by
+  set ε := Rqc.PowerSums.ε (Setting.stepC B) with hεdef
   have heig : ∀ i, |(isHermitian_conjTranspose_mul_self B).eigenvalues i - 1| ≤ ε := fun i => by
     have h := norm_le_pi_norm (Setting.stepC B) i
     rwa [Real.norm_eq_abs] at h
@@ -506,13 +507,13 @@ theorem setupC (B : Mat) (htr : (Bᴴ * B).trace.re = d) :
       rw [hCdef, sub_smul, one_smul]; abel
     rw [e]; exact Variance.psd_sub_of_eig_ge hH' fun i => (heigBB i).1
   refine ⟨C, hBB, hC, trace_C_zero B htr, hlw, hup, ?_⟩
-  rw [p2_eq_trace B]; unfold CChannel.κ; ring
+  rw [p2_eq_trace B]; unfold Rqc.PowerSums.κ; ring
 
-theorem kappa_nonneg (B : Mat) (hd : 2 ≤ d) : 0 ≤ CChannel.κ d (Setting.stepC B) := by
-  unfold CChannel.κ
+theorem kappa_nonneg (B : Mat) (hd : 2 ≤ d) : 0 ≤ Rqc.PowerSums.κ d (Setting.stepC B) := by
+  unfold Rqc.PowerSums.κ
   have : (2 : ℝ) ≤ d := by exact_mod_cast hd
   have : 0 ≤ (d : ℝ) ^ 2 - 1 := by nlinarith
-  exact div_nonneg (mul_nonneg (by positivity) (CChannel.p2_nonneg _)) this
+  exact div_nonneg (mul_nonneg (by positivity) (Rqc.PowerSums.p2_nonneg _)) this
 
 /-- linear recursion `u (k+1) ≤ λ u k + c`, `u 0 ≤ 1` -/
 theorem iter_lin {u : ℕ → ℝ} {lam c : ℝ} (hlam : 1 ≤ lam) (hc : 0 ≤ c) (h0 : u 0 ≤ 1)
@@ -573,13 +574,13 @@ theorem int_step_le {f : Mat → ℝ} (hf : Variance.WinReg f) {B : Mat} (hB : I
 
 /-- **Theorem mom (a), product form**: `E m̃₂(X_t) ≤ (1 + β₂κ/d)^t (1 + t κ/(1−ε)²)` -/
 theorem Em2n_le_prod (B : Mat) (hd : 2 ≤ d) (htr : (Bᴴ * B).trace.re = d)
-    (hε1 : CChannel.ε (Setting.stepC B) < 1) (t : ℕ) :
+    (hε1 : Rqc.PowerSums.ε (Setting.stepC B) < 1) (t : ℕ) :
     ∫ V, m2n (Walk.X B t V) ∂Walk.P t
-      ≤ (1 + 4 * CChannel.ε (Setting.stepC B) / (1 - CChannel.ε (Setting.stepC B))
-            * CChannel.κ d (Setting.stepC B) / d) ^ t
-        * (1 + t * (CChannel.κ d (Setting.stepC B) / (1 - CChannel.ε (Setting.stepC B)) ^ 2)) := by
-  set ε := CChannel.ε (Setting.stepC B) with hεdef
-  set κ := CChannel.κ d (Setting.stepC B) with hκdef
+      ≤ (1 + 4 * Rqc.PowerSums.ε (Setting.stepC B) / (1 - Rqc.PowerSums.ε (Setting.stepC B))
+            * Rqc.PowerSums.κ d (Setting.stepC B) / d) ^ t
+        * (1 + t * (Rqc.PowerSums.κ d (Setting.stepC B) / (1 - Rqc.PowerSums.ε (Setting.stepC B)) ^ 2)) := by
+  set ε := Rqc.PowerSums.ε (Setting.stepC B) with hεdef
+  set κ := Rqc.PowerSums.κ d (Setting.stepC B) with hκdef
   have hε0 : 0 ≤ ε := norm_nonneg _
   have hd0 : 0 < d := by omega
   have hdR : (0 : ℝ) < d := by exact_mod_cast hd0
@@ -603,12 +604,12 @@ theorem Em2n_le_prod (B : Mat) (hd : 2 ≤ d) (htr : (Bᴴ * B).trace.re = d)
 
 /-- **Theorem mom (a)**: `E m̃₂(X_t) ≤ e^{0.125 τ/d} (1 + τ/(1−ε)²)`, `τ = κ t` -/
 theorem Em2n_le (B : Mat) (hd : 16 ≤ d) (htr : (Bᴴ * B).trace.re = d)
-    (hε : CChannel.ε (Setting.stepC B) ≤ 1 / 33) (t : ℕ) :
+    (hε : Rqc.PowerSums.ε (Setting.stepC B) ≤ 1 / 33) (t : ℕ) :
     ∫ V, m2n (Walk.X B t V) ∂Walk.P t
-      ≤ Real.exp (0.125 * (CChannel.κ d (Setting.stepC B) * t) / d)
-        * (1 + CChannel.κ d (Setting.stepC B) * t / (1 - CChannel.ε (Setting.stepC B)) ^ 2) := by
-  set ε := CChannel.ε (Setting.stepC B) with hεdef
-  set κ := CChannel.κ d (Setting.stepC B) with hκdef
+      ≤ Real.exp (0.125 * (Rqc.PowerSums.κ d (Setting.stepC B) * t) / d)
+        * (1 + Rqc.PowerSums.κ d (Setting.stepC B) * t / (1 - Rqc.PowerSums.ε (Setting.stepC B)) ^ 2) := by
+  set ε := Rqc.PowerSums.ε (Setting.stepC B) with hεdef
+  set κ := Rqc.PowerSums.κ d (Setting.stepC B) with hκdef
   have hε0 : 0 ≤ ε := norm_nonneg _
   have hdR : (0 : ℝ) < d := by exact_mod_cast (by omega : 0 < d)
   have hκ0 : 0 ≤ κ := kappa_nonneg B (by omega)

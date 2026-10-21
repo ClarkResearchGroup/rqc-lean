@@ -2,6 +2,7 @@ import ExactEntropy.Od.StepM3
 import ExactEntropy.Od.StepMh
 import ExactEntropy.Od.Renyi
 import RqcLean.Matrix.Klein
+import RqcLean.Spectral.PowerSums
 
 /-!
 # Od/Moments: Theorem mom (d), `E[d G(ρ_t)] ≤ Γ(τ) = 56.44 (1+τ) e^{6.65 τ/d}`
@@ -114,11 +115,11 @@ theorem gam_scalar (d τ E3 Eh : ℝ) (hd : 0 < d) (hτ : 0 ≤ τ)
 
 /-- **Theorem mom (d)**: `E[d G(ρ_t)] ≤ Γ(τ) = 56.44 (1+τ) e^{6.65 τ/d}`, `τ = κ t`. -/
 theorem EdG_le (B : Mat) (hd : 16 ≤ d) (htr : (Bᴴ * B).trace.re = d)
-    (hε : CChannel.ε (Setting.stepC B) ≤ 1 / 33) (t : ℕ) :
+    (hε : Rqc.PowerSums.ε (Setting.stepC B) ≤ 1 / 33) (t : ℕ) :
     (d : ℝ) * ∫ V, Rqc.vnGradSq (Walk.X B t V) ∂Walk.P t
-      ≤ Gam3 d (CChannel.κ d (Setting.stepC B) * t) := by
-  set ε := CChannel.ε (Setting.stepC B) with hεdef
-  set κ := CChannel.κ d (Setting.stepC B) with hκdef
+      ≤ Gam3 d (Rqc.PowerSums.κ d (Setting.stepC B) * t) := by
+  set ε := Rqc.PowerSums.ε (Setting.stepC B) with hεdef
+  set κ := Rqc.PowerSums.κ d (Setting.stepC B) with hκdef
   have hd0 : 0 < d := by omega
   have hdR : (0 : ℝ) < d := by exact_mod_cast hd0
   have hε1 : ε < 1 := by linarith

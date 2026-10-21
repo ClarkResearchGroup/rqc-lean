@@ -1,5 +1,8 @@
-import ExactEntropy.Spectral.Psi
+import RqcLean.Spectral.Psi
 import ExactEntropy.CChannel.Zeta4
+import RqcLean.Spectral.Alternant
+import RqcLean.Spectral.CharFormula
+import RqcLean.Spectral.PowerSums
 
 /-!
 # AX5 discharged: `CChannel.zeta4Facts`
@@ -9,7 +12,7 @@ then `y = 1 + c`.
 
 Route (pure alternant algebra, `d = k + 4`): with `L k a b c e = δ + (a,b,c,e,0,…)`,
 * Pieri steps `p₁ a_{δ+λ} = Σ a_{δ+λ+□}` and Murnaghan–Nakayama for `p₂, p₃, p₄` on `a_δ`, all by one
-  node shift (`Spherical.node_shift`) whose tail terms (`m ≥ 4`) vanish and whose head terms either have
+  node shift (`Rqc.Spherical.node_shift`) whose tail terms (`m ≥ 4`) vanish and whose head terms either have
   a repeated entry or are sorted by one to three transpositions;
 * together with `charformula22` (`p₂² a_δ`) these are eleven linear equations, solved degree by degree:
   `a_{δ+μ} = s_μ(P) a_δ` (`alt_s4`, …);
@@ -17,7 +20,9 @@ Route (pure alternant algebra, `d = k + 4`): with `L k a b c e = δ + (a,b,c,e,0
 * `P_n(1+c) = Σ_j C(n,j) p_j(c)`, `p₀ = d`, `p₁ = 0`, and a rational-function identity.
 -/
 
-open Spherical Finset
+open Rqc.PowerSums
+open Rqc.CharFormula
+open Rqc.Spherical Finset
 
 namespace CChannel
 namespace Zeta4Proof
@@ -280,7 +285,7 @@ theorem zeta4Facts (d : ℕ) : Zeta4Facts d := by
     have h3 := neg_abs_le (c i)
     simp only [y]; linarith
   have hinj : Function.Injective y := fun i j h => hc (by simpa [y] using h)
-  have hδ := Spectral.alternant_staircase_ne_zero hinj
+  have hδ := Rqc.Spectral.alternant_staircase_ne_zero hinj
   obtain ⟨h4, h31, h22, h211, h1111⟩ := alt_schur y hy
   obtain ⟨e1, e2, e3, e4⟩ := sum_one_add_pow c hc0
   simp only [y] at h4 h31 h22 h211 h1111
@@ -297,27 +302,27 @@ theorem zeta4Facts (d : ℕ) : Zeta4Facts d := by
   have hn := nμ_closed_forms (k := k)
   push_cast
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
-  · rw [Spectral.partLabel_four, psi_of hn.1 (by rw [← hn.1]; exact n4_pos.ne')
+  · rw [Rqc.Spectral.partLabel_four, psi_of hn.1 (by rw [← hn.1]; exact n4_pos.ne')
       (by rw [lab4_eq]; exact h4) hδ]
     generalize (k : ℝ) + 4 = D at d0 d1 d2 d3 m1 m2 m3 sq ⊢
     field_simp
     ring
-  · rw [Spectral.partLabel_three_one, psi_of hn.2.1 (by rw [← hn.2.1]; exact n31_pos.ne')
+  · rw [Rqc.Spectral.partLabel_three_one, psi_of hn.2.1 (by rw [← hn.2.1]; exact n31_pos.ne')
       (by rw [lab31_eq']; exact h31) hδ]
     generalize (k : ℝ) + 4 = D at d0 d1 d2 d3 m1 m2 m3 sq ⊢
     field_simp
     ring
-  · rw [Spectral.partLabel_two_two, psi_of hn.2.2.1 (by rw [← hn.2.2.1]; exact n22_pos.ne')
+  · rw [Rqc.Spectral.partLabel_two_two, psi_of hn.2.2.1 (by rw [← hn.2.2.1]; exact n22_pos.ne')
       (by rw [lab22_eq]; exact h22) hδ]
     generalize (k : ℝ) + 4 = D at d0 d1 d2 d3 m1 m2 m3 sq ⊢
     field_simp
     ring
-  · rw [Spectral.partLabel_two_one_one,
+  · rw [Rqc.Spectral.partLabel_two_one_one,
       psi_of hn.2.2.2.1 (by rw [← hn.2.2.2.1]; exact n211_pos.ne') (by rw [lab211_eq]; exact h211) hδ]
     generalize (k : ℝ) + 4 = D at d0 d1 d2 d3 m1 m2 m3 sq ⊢
     field_simp
     ring
-  · rw [Spectral.partLabel_one_one_one_one,
+  · rw [Rqc.Spectral.partLabel_one_one_one_one,
       psi_of hn.2.2.2.2 (by rw [← hn.2.2.2.2]; exact n1111_pos.ne') (by rw [lab1111_eq]; exact h1111) hδ]
     generalize (k : ℝ) + 4 = D at d0 d1 d2 d3 m1 m2 m3 sq ⊢
     field_simp

@@ -1,5 +1,6 @@
 import ExactEntropy.Rate2.ExactT2
 import ExactEntropy.Rate.CovComp
+import RqcLean.Spectral.PowerSums
 
 /-!
 # Rate note 3 (`notes/rate_note3/rate_note3.tex`): scalar definitions
@@ -21,11 +22,11 @@ noncomputable section
 namespace Rate3
 
 /-- `q_s = p₃/p₂` (signed) -/
-def qs {d : ℕ} (c : Fin d → ℝ) : ℝ := CChannel.p c 3 / CChannel.p c 2
+def qs {d : ℕ} (c : Fin d → ℝ) : ℝ := Rqc.PowerSums.p c 3 / Rqc.PowerSums.p c 2
 
 /-- `c(ε) = ε²/(1−ε) + κ(1 + ε + ε²/(1−ε))²` (v2 Cor. 42; `= CleanFromExplicit.cPivot ε κ (ε + ε′)`) -/
 def cE (d : ℕ) (c : Fin d → ℝ) : ℝ :=
-  CleanFromExplicit.cPivot (CChannel.ε c) (CChannel.κ d c) (CChannel.ε c + Rate2.epsP c)
+  CleanFromExplicit.cPivot (Rqc.PowerSums.ε c) (Rqc.PowerSums.κ d c) (Rqc.PowerSums.ε c + Rate2.epsP c)
 
 /-- `η̄ = q + c(ε)` -/
 def etab (d : ℕ) (c : Fin d → ℝ) : ℝ := Rate2.qq c + cE d c

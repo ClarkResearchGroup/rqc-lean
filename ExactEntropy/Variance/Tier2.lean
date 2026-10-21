@@ -2,10 +2,11 @@ import ExactEntropy.Variance.PropA
 import ExactEntropy.Variance.Tier1
 import ExactEntropy.Variance.Moments
 import ExactEntropy.Rate2.Cubic
-import ExactEntropy.HC.Assembly
+import RqcLean.Spectral.HarishChandra.Assembly
 import RqcLean.Matrix.SpecSum
 import RqcLean.Analysis.Entropy
 import RqcLean.Matrix.Klein
+import RqcLean.Spectral.PowerSums
 
 /-!
 # Tier 2: Theorem B of `variance_note.tex` (eq. (Bsimple))
@@ -124,12 +125,12 @@ theorem dGm_split {X : Mat} (hX : X.PosDef) (hd : 2 ≤ d) (a : ℝ) (ha : 0 < a
 /-! ## Integrated form -/
 
 theorem dint_Gm_le (B : Mat) (hd : 2 ≤ d) (hB : IsUnit B.det)
-    (htr : (Setting.stepMat B).trace.re = d) (hε : CChannel.ε (Setting.stepC B) ≤ 1)
+    (htr : (Setting.stepMat B).trace.re = d) (hε : Rqc.PowerSums.ε (Setting.stepC B) ≤ 1)
     (t : ℕ) (a : ℝ) (ha : 0 < a) :
     (d : ℝ) * ∫ V, Rqc.vnGradSq (Walk.X B t V) ∂Walk.P t ≤ (1065 / 1000 : ℝ) * a
         + (2148 / 1000 : ℝ) * 8 * (∫ V, m3 B t V ∂Walk.P t) / a
         + 8 * (∫ V, Walk.m2 B t V ∂Walk.P t) * Real.log a ^ 2
-        + 4 * d * Pointwise.Gbar d * FluctSimple.Vb d (CChannel.κ d (Setting.stepC B) * t) := by
+        + 4 * d * Pointwise.Gbar d * FluctSimple.Vb d (Rqc.PowerSums.κ d (Setting.stepC B) * t) := by
   have hGi := Walk.integrable_of_continuous_path (continuous_Gm_X B hB t)
   have hm3i := integrable_m3 B hB t
   have hm2i := Walk.integrable_of_continuous_path (Walk.continuous_m2 B hB t)
@@ -332,16 +333,16 @@ theorem tier2_scalar (d τ ε t I E2 E3 Vz G : ℝ) (hd : 16 ≤ d) (hτ : 0 ≤
 `ε ≤ 1/33`, with `τ = κ t` and `θτ = d²ε²t/(d²−1)`,
 `Var S_t ≤ θτ(1+τ)/d² · e^{3τ/d} · (277 + 68.1 log²(1+τ) + τ/d (17.4 + 5.9 log d + 2.53 log² d))`. -/
 theorem var_S_tier2 (hd : 16 ≤ d) (hP : PoincareU d) (B : Mat)
-    (htr : (Bᴴ * B).trace.re = d) (hε : CChannel.ε (Setting.stepC B) ≤ 1 / 33) (t : ℕ) :
+    (htr : (Bᴴ * B).trace.re = d) (hε : Rqc.PowerSums.ε (Setting.stepC B) ≤ 1 / 33) (t : ℕ) :
     pvar t (Rqc.vnEntropy ∘ Walk.X B t) ≤
-      (d : ℝ) ^ 2 * CChannel.ε (Setting.stepC B) ^ 2 * t / ((d : ℝ) ^ 2 - 1)
-        * (1 + CChannel.κ d (Setting.stepC B) * t) / (d : ℝ) ^ 2
-        * exp (3 * (CChannel.κ d (Setting.stepC B) * t) / d)
-        * (277 + 68.1 * Real.log (1 + CChannel.κ d (Setting.stepC B) * t) ^ 2
-          + CChannel.κ d (Setting.stepC B) * t / d
+      (d : ℝ) ^ 2 * Rqc.PowerSums.ε (Setting.stepC B) ^ 2 * t / ((d : ℝ) ^ 2 - 1)
+        * (1 + Rqc.PowerSums.κ d (Setting.stepC B) * t) / (d : ℝ) ^ 2
+        * exp (3 * (Rqc.PowerSums.κ d (Setting.stepC B) * t) / d)
+        * (277 + 68.1 * Real.log (1 + Rqc.PowerSums.κ d (Setting.stepC B) * t) ^ 2
+          + Rqc.PowerSums.κ d (Setting.stepC B) * t / d
             * (17.4 + 5.9 * Real.log d + 2.53 * Real.log d ^ 2)) := by
-  set ε := CChannel.ε (Setting.stepC B) with hεdef
-  set τ := CChannel.κ d (Setting.stepC B) * t with hτdef
+  set ε := Rqc.PowerSums.ε (Setting.stepC B) with hεdef
+  set τ := Rqc.PowerSums.κ d (Setting.stepC B) * t with hτdef
   have hd0 : 0 < d := by omega
   have hdR : (16 : ℝ) ≤ d := by exact_mod_cast hd
   have hε0 : 0 ≤ ε := norm_nonneg _
@@ -383,12 +384,12 @@ theorem var_S_tier2 (hd : 16 ≤ d) (hP : PoincareU d) (B : Mat)
     rw [e]; exact psd_sub_of_eig_ge hH' fun i => (heigBB i).1
   -- the pieces
   have hτ : 0 ≤ τ := by
-    have hκ : 0 ≤ CChannel.κ d (Setting.stepC B) := by
-      unfold CChannel.κ
+    have hκ : 0 ≤ Rqc.PowerSums.κ d (Setting.stepC B) := by
+      unfold Rqc.PowerSums.κ
       have : 0 ≤ (d : ℝ) ^ 2 - 1 := by nlinarith
-      exact div_nonneg (mul_nonneg (by positivity) (CChannel.p2_nonneg _)) this
+      exact div_nonneg (mul_nonneg (by positivity) (Rqc.PowerSums.p2_nonneg _)) this
     exact mul_nonneg hκ (Nat.cast_nonneg t)
-  have H := HC.harishChandra d
+  have H := Rqc.HC.harishChandra d
   have hA := propA_S hε0 hε3 hC hBB hup hlw hd0 hP t
   have hI := dint_Gm_le B (by omega) hB htr (by linarith) t (1 + τ) (by linarith)
   have hE2 := Em2_le B H (by omega) hB htr (by linarith) t

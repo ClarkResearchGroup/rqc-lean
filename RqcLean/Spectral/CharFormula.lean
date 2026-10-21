@@ -1,4 +1,4 @@
-import ExactEntropy.Spectral.Alternant
+import RqcLean.Spectral.Alternant
 
 /-!
 # Corollary charformula: `p₂² = s₍₄₎ − s₍₃,₁₎ + 2 s₍₂,₂₎ − s₍₂,₁,₁₎ + s₍₁⁴₎` and `E m̂₂²` exactly
@@ -12,20 +12,20 @@ Throughout `d = k + 4`, `δ = staircase d`, and the five labels are `δ + μ` fo
 Main results:
 
 * `charformula22` : `p₂(y)² a_δ(y) = a_{(4)} − a_{(3,1)} + 2a_{(2,2)} − a_{(2,1,1)} + a_{(1⁴)}`, i.e.
-  `p₂² = Σ_μ χ_μ s_μ` with `χ = (1, −1, 2, −1, 1)`, by two node shifts (`Spherical.node_shift`):
+  `p₂² = Σ_μ χ_μ s_μ` with `χ = (1, −1, 2, −1, 1)`, by two node shifts (`Rqc.Spherical.node_shift`):
   `p₂² a_δ = Σ_{m,m'} a_{δ + 2e_m + 2e_{m'}}`; exactly ten pairs `(m, m') ∈ {0,1,2,3}²` give a label with
   distinct entries, and sorting them (by transpositions, `alternant_perm`) gives the signs.
 * `n4_eq`, `n31_eq`, `n22_eq`, `n211_eq`, `n1111_eq` (bundled in `nμ_closed_forms`) : the Weyl dimensions
   `n_μ = Δ(δ+μ)/Δ(δ) = s_μ(1^d)`, computed by iterating the Lagrange form `vand_shift_div` along a chain of
   single node shifts.
 * `sum_abs_chi_n`, `sum_chi_n` : `Σ |χ_μ| n_μ = d²(d²+1)/2`, `Σ χ_μ n_μ = d²`.
-* (the process-level `Em2sq_exact` is `Walk.Em2sq_exact`.)
+* (the process-level `Em2sq_exact` is `Walk.Em2sq_exact`, in `ExactEntropy/Walk/Moments.lean`.)
 -/
 
 open Matrix BigOperators Finset
 
-namespace CChannel
-open Spherical Finset
+namespace Rqc.CharFormula
+open Rqc.Spherical Finset
 
 variable {k : ℕ}
 
@@ -57,7 +57,7 @@ theorem alternant_eq_zero_of_apply_eq {n : ℕ} (y β : Fin n → ℝ) (i j : Fi
   alternant_eq_zero_of_vand_eq_zero y β (vand_eq_zero_of_apply_eq β i j hij h)
 
 /-- two explicit indices of `Fin (k+4)` are distinct -/
-macro "finne" : tactic => `(tactic| (
+scoped macro "finne" : tactic => `(tactic| (
   apply Fin.ne_of_val_ne
   simp only [Fin.val_succ, Fin.val_castSucc, val_zero', val_one', val_two', val_three]
   try omega))
@@ -78,14 +78,14 @@ noncomputable def lab1111 (k : ℕ) : Fin (k + 4) → ℝ :=
   shift (shift (shift (shift (staircase (k + 4)) 1 0) 1 1) 1 2) 1 3
 
 /-- an equation between values of explicit shifted staircases at explicit indices -/
-macro "labeq" : tactic => `(tactic| (
+local macro "labeq" : tactic => `(tactic| (
   simp (disch := omega) only [lab4, lab31, lab22, lab211, lab1111, shift_apply_val, staircase_apply,
     Fin.val_succ, Fin.val_castSucc, val_zero', val_one', val_two', val_three, ite_eq_left, ite_eq_right]
   try push_cast
   try ring))
 
 /-- evaluate labels (and their permutations by swaps) at explicit indices -/
-macro "labval" : tactic => `(tactic| (
+local macro "labval" : tactic => `(tactic| (
   simp (disch := omega) [lab4, lab31, lab22, lab211, lab1111, shift_apply_val, staircase_apply,
     Nat.mod_eq_of_lt, Equiv.swap_apply_def, Fin.ext_iff, Equiv.Perm.mul_apply]
   try ring))
@@ -346,15 +346,15 @@ theorem inj_of_ratio {α β : Fin (k + 4) → ℝ} {c : ℝ} (h : vand α / vand
   det_vandermonde_ne_zero_iff.mp (show vand α ≠ 0 from fun h0 => by
     rw [h0, zero_div] at h; exact absurd h hc.ne)
 
-theorem vand_ne_of_ratio {α β : Fin (k + 4) → ℝ} {c : ℝ} (h : vand α / vand β = c) (hc : 0 < c) :
-    vand α ≠ 0 :=
-  det_vandermonde_ne_zero_iff.mpr (inj_of_ratio h hc)
+theorem vand_ne_of_ratio {d : ℕ} {α β : Fin d → ℝ} {c : ℝ} (h : vand α / vand β = c) (hc : 0 < c) :
+    vand α ≠ 0 := by
+  intro h0; rw [h0, zero_div] at h; linarith
 
 /-- tail of a shifted staircase: `α_{j+4} = k − 1 − j` -/
-macro "tailval" : tactic => `(tactic| labeq)
+local macro "tailval" : tactic => `(tactic| labeq)
 
 /-- evaluate the right side of `ratio_step` -/
-macro "stepval" : tactic => `(tactic| (
+local macro "stepval" : tactic => `(tactic| (
   simp (disch := omega) [shift_apply_val, staircase_apply, Nat.mod_eq_of_lt, Fin.ext_iff,
     prod_range_succ]
   try ring_nf
@@ -556,9 +556,4 @@ theorem vand_lab22_ne : vand (lab22 k) ≠ 0 := vand_ne_of_ratio (n22_eq (k := k
 theorem vand_lab211_ne : vand (lab211 k) ≠ 0 := vand_ne_of_ratio (n211_eq (k := k)) (by positivity)
 theorem vand_lab1111_ne : vand (lab1111 k) ≠ 0 := vand_ne_of_ratio (n1111_eq (k := k)) (by positivity)
 
-end CChannel
-
-#print axioms CChannel.charformula22
-#print axioms CChannel.nμ_closed_forms
-#print axioms CChannel.sum_abs_chi_n
-#print axioms CChannel.sum_chi_n
+end Rqc.CharFormula

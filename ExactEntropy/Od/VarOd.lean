@@ -2,6 +2,7 @@ import ExactEntropy.Od.Moments
 import ExactEntropy.Route2.Assembly
 import RqcLean.Matrix.Frobenius
 import RqcLean.Matrix.Klein
+import RqcLean.Spectral.PowerSums
 
 /-!
 # Od/VarOd: the log-free variance bound (`od_note.tex`, Theorem var)
@@ -82,10 +83,10 @@ theorem m2_to_M (d τ' τ ε : ℝ) (hd : 0 < d) (h0 : 0 ≤ τ') (h : τ' ≤ �
 
 /-- **log-free variance bound**: `Var S_t ≤ τ Γ(τ) (1 + 2.04 ε)²/d²`, `τ = κ t`. -/
 theorem var_S_od (hd : 16 ≤ d) (B : Mat)
-    (htr : (Bᴴ * B).trace.re = d) (hε : CChannel.ε (Setting.stepC B) ≤ 1 / 33) (t : ℕ) :
+    (htr : (Bᴴ * B).trace.re = d) (hε : Rqc.PowerSums.ε (Setting.stepC B) ≤ 1 / 33) (t : ℕ) :
     pvar t (Rqc.vnEntropy ∘ Walk.X B t) ≤
-      VS3 d (CChannel.ε (Setting.stepC B)) (CChannel.κ d (Setting.stepC B) * t) := by
-  set ε := CChannel.ε (Setting.stepC B) with hεdef
+      VS3 d (Rqc.PowerSums.ε (Setting.stepC B)) (Rqc.PowerSums.κ d (Setting.stepC B) * t) := by
+  set ε := Rqc.PowerSums.ε (Setting.stepC B) with hεdef
   have hd0 : 0 < d := by omega
   have hdR : (16 : ℝ) ≤ d := by exact_mod_cast hd
   have hdpos : (0 : ℝ) < d := by linarith
@@ -94,7 +95,7 @@ theorem var_S_od (hd : 16 ≤ d) (B : Mat)
   obtain ⟨C, hBB, hC', hC0, hlw, hup, hκC⟩ := setupC B htr
   have hC : Cᴴ = C := hC'
   have hB : IsUnit B.det := Variance.isUnit_det_of_BB hε1 hBB hlw
-  have hp2 : (C * C).trace.re = CChannel.p (Setting.stepC B) 2 := by
+  have hp2 : (C * C).trace.re = Rqc.PowerSums.p (Setting.stepC B) 2 := by
     have : C = B * Bᴴ - 1 := by rw [hBB]; abel
     rw [this]; exact p2_eq_trace B
   have hS := pvar_le_steps hε0 hε1 hC hup hlw (by omega) hBB hC0 t
@@ -116,10 +117,10 @@ theorem var_S_od (hd : 16 ≤ d) (B : Mat)
   rw [hdel] at hLam
   have hcomb := combine_real d t P IG IL Iq ε hdpos (Nat.cast_nonneg t) hP0 hIG0 hIq0 hIL0 hε0 hε
     hLam
-  have hτ : (d : ℝ) * t * P = CChannel.κ d (Setting.stepC B) * t := by
-    rw [hPdef, hp2]; unfold CChannel.κ; ring
+  have hτ : (d : ℝ) * t * P = Rqc.PowerSums.κ d (Setting.stepC B) * t := by
+    rw [hPdef, hp2]; unfold Rqc.PowerSums.κ; ring
   rw [hτ] at hcomb
-  set κ := CChannel.κ d (Setting.stepC B) with hκdef
+  set κ := Rqc.PowerSums.κ d (Setting.stepC B) with hκdef
   set τ := κ * t with hτdef
   have hκ : 0 ≤ κ := kappa_nonneg B (by omega)
   have hτ0 : 0 ≤ τ := mul_nonneg hκ (Nat.cast_nonneg t)

@@ -1,5 +1,8 @@
 import ExactEntropy.Rate2.Master2
 import RqcLean.Analysis.EulerMaclaurin
+import RqcLean.Spectral.Alternant
+import RqcLean.Spectral.Labels
+import RqcLean.Spectral.Psi
 
 /-!
 # Rate note 2, §3: the weights at `n = 1` (`lem:weights2`, l. 218–241)
@@ -17,14 +20,14 @@ For `d = k + 3` (0-indexed; the note's `m` is Lean's `m + 1`), with `D = d` as a
 | `c11 d (i+3)` (`m = i+4 ≥ 4`) | `0` | `w11 d (i+4)` |
 
 Proof pattern (l. 231–239): with `β = δ + μ`, `c^μ_m(n) = n_μ ∏_{j≠m} (β_m + n − β_j)/(β_m − β_j)`
-(`Spherical.vand_shift_div`); logarithmic derivatives are harmonic sums; at a zero value the factor
+(`Rqc.Spherical.vand_shift_div`); logarithmic derivatives are harmonic sums; at a zero value the factor
 `j = m − 1` is `(n − 1)/(−1)` and the rest telescopes. Templates: `Rate.c1_zero_one`,
 `Rate.hasDerivAt_c1_zero`, `Rate.c1_ss_one`, `Rate.hasDerivAt_c1_ss` (Master1 l. 200–330),
-`Spherical.cm_succ_hasDerivAt`, `Spherical.cOne_hasDerivAt`. Checked numerically in
+`Rqc.Spherical.cm_succ_hasDerivAt`, `Rqc.Spherical.cOne_hasDerivAt`. Checked numerically in
 `notes/rate_note2/formal_checks/check_weights2.py` (Lean 0-indexed form).
 -/
 
-open Spherical (staircase shift vand)
+open Rqc.Spherical (staircase shift vand)
 
 noncomputable section
 
@@ -120,23 +123,23 @@ private theorem w2_H3 : Rqc.EulerMaclaurin.H 3 = 11 / 6 := by
 /-! label values, `d = k + 3` -/
 
 private theorem w2_lab2_zero : lab2 (k + 3) 0 = (k : ℝ) + 4 := by
-  simp [lab2, CChannel.partLabel, staircase]; ring
+  simp [lab2, Rqc.partLabel, staircase]; ring
 
 private theorem w2_lab2_succ (j : Fin (k + 2)) : lab2 (k + 3) j.succ = (k : ℝ) + 1 - j := by
-  simp [lab2, CChannel.partLabel, staircase, Fin.val_succ]; ring
+  simp [lab2, Rqc.partLabel, staircase, Fin.val_succ]; ring
 
 private theorem w2_lab11_zero : lab11 (k + 3) 0 = (k : ℝ) + 3 := by
-  simp [lab11, CChannel.partLabel, staircase]
+  simp [lab11, Rqc.partLabel, staircase]
 
 private theorem w2_lab11_one : lab11 (k + 3) 1 = (k : ℝ) + 2 := by
-  simp [lab11, CChannel.partLabel, staircase]; ring
+  simp [lab11, Rqc.partLabel, staircase]; ring
 
 private theorem w2_lab11_ss (j : Fin (k + 1)) : lab11 (k + 3) j.succ.succ = (k : ℝ) - j := by
-  simp [lab11, CChannel.partLabel, staircase, Fin.val_succ]; ring
+  simp [lab11, Rqc.partLabel, staircase, Fin.val_succ]; ring
 
 
 private theorem w2_lab2_one : lab2 (k + 3) 1 = (k : ℝ) + 1 := by
-  simp [lab2, CChannel.partLabel, staircase]; ring
+  simp [lab2, Rqc.partLabel, staircase]; ring
 
 private theorem w2_lab2_ss (j : Fin (k + 1)) : lab2 (k + 3) j.succ.succ = (k : ℝ) - j := by
   rw [w2_lab2_succ, Fin.val_succ]; push_cast; ring
@@ -187,11 +190,11 @@ private theorem w2_c2_eq (m : Fin (k + 3)) (n : ℝ) :
     c2 (k + 3) m n = nW2 ((k + 3 : ℕ) : ℝ) * ∏ j ∈ Finset.univ.erase m,
       (lab2 (k + 3) m + n - lab2 (k + 3) j) / (lab2 (k + 3) m - lab2 (k + 3) j) := by
   have hN : vand (lab2 (k + 3)) / vand (staircase (k + 3))
-      = (((k + 1 : ℕ) : ℝ) + 2) * (((k + 1 : ℕ) : ℝ) + 3) / 2 := Spectral.n_two (k := k + 1)
+      = (((k + 1 : ℕ) : ℝ) + 2) * (((k + 1 : ℕ) : ℝ) + 3) / 2 := Rqc.Spectral.n_two (k := k + 1)
   have hv : vand (lab2 (k + 3)) ≠ 0 := Matrix.det_vandermonde_ne_zero_iff.mpr w2_lab2_inj
-  have hδ : vand (staircase (k + 3)) ≠ 0 := Spherical.vand_staircase_ne_zero
+  have hδ : vand (staircase (k + 3)) ≠ 0 := Rqc.Spherical.vand_staircase_ne_zero
   unfold c2 labM2
-  rw [← Spherical.vand_shift_div _ w2_lab2_inj]
+  rw [← Rqc.Spherical.vand_shift_div _ w2_lab2_inj]
   have e : nW2 ((k + 3 : ℕ) : ℝ) = vand (lab2 (k + 3)) / vand (staircase (k + 3)) := by
     rw [hN]; unfold nW2; push_cast; ring
   rw [e]
@@ -201,11 +204,11 @@ private theorem w2_c11_eq (m : Fin (k + 3)) (n : ℝ) :
     c11 (k + 3) m n = nW11 ((k + 3 : ℕ) : ℝ) * ∏ j ∈ Finset.univ.erase m,
       (lab11 (k + 3) m + n - lab11 (k + 3) j) / (lab11 (k + 3) m - lab11 (k + 3) j) := by
   have hN : vand (lab11 (k + 3)) / vand (staircase (k + 3))
-      = (((k + 1 : ℕ) : ℝ) + 2) * (((k + 1 : ℕ) : ℝ) + 1) / 2 := Spectral.n_one_one (k := k + 1)
+      = (((k + 1 : ℕ) : ℝ) + 2) * (((k + 1 : ℕ) : ℝ) + 1) / 2 := Rqc.Spectral.n_one_one (k := k + 1)
   have hv : vand (lab11 (k + 3)) ≠ 0 := Matrix.det_vandermonde_ne_zero_iff.mpr w2_lab11_inj
-  have hδ : vand (staircase (k + 3)) ≠ 0 := Spherical.vand_staircase_ne_zero
+  have hδ : vand (staircase (k + 3)) ≠ 0 := Rqc.Spherical.vand_staircase_ne_zero
   unfold c11 labM11
-  rw [← Spherical.vand_shift_div _ w2_lab11_inj]
+  rw [← Rqc.Spherical.vand_shift_div _ w2_lab11_inj]
   have e : nW11 ((k + 3 : ℕ) : ℝ) = vand (lab11 (k + 3)) / vand (staircase (k + 3)) := by
     rw [hN]; unfold nW11; push_cast; ring
   rw [e]
@@ -213,7 +216,7 @@ private theorem w2_c11_eq (m : Fin (k + 3)) (n : ℝ) :
 
 private theorem w2_c2_zero_eq (n : ℝ) :
     c2 (k + 3) 0 n = nW2 ((k + 3 : ℕ) : ℝ) * w2Pa (k + 2) 3 n := by
-  rw [w2_c2_eq, Spherical.prod_erase_zero]
+  rw [w2_c2_eq, Rqc.Spherical.prod_erase_zero]
   congr 1
   unfold w2Pa
   refine Finset.prod_congr rfl fun p _ => ?_
@@ -236,10 +239,10 @@ private theorem w2_c2_one_eq (n : ℝ) :
 
 private theorem w2_c2_ss_eq (i : Fin (k + 1)) (n : ℝ) :
     c2 (k + 3) i.succ.succ n
-      = nW2 ((k + 3 : ℕ) : ℝ) * (((i : ℝ) + 4 - n) / ((i : ℝ) + 4) * Spherical.cm (k + 2) i.succ n) := by
+      = nW2 ((k + 3 : ℕ) : ℝ) * (((i : ℝ) + 4 - n) / ((i : ℝ) + 4) * Rqc.Spherical.cm (k + 2) i.succ n) := by
   rw [w2_c2_eq, w2_prod_erase_ite, Fin.prod_univ_succ]
-  unfold Spherical.cm
-  rw [Spherical.vand_shift_div _ Spherical.staircase_injective, w2_prod_erase_ite]
+  unfold Rqc.Spherical.cm
+  rw [Rqc.Spherical.vand_shift_div _ Rqc.Spherical.staircase_injective, w2_prod_erase_ite]
   congr 1
   congr 1
   · rw [ite_eq_right (Fin.succ_ne_zero _).symm, w2_lab2_zero, w2_lab2_ss]
@@ -254,7 +257,7 @@ private theorem w2_c2_ss_eq (i : Fin (k + 1)) (n : ℝ) :
 
 private theorem w2_c11_zero_eq (n : ℝ) :
     c11 (k + 3) 0 n = nW11 ((k + 3 : ℕ) : ℝ) * ((n + 1) * w2Pa (k + 1) 3 n) := by
-  rw [w2_c11_eq, Spherical.prod_erase_zero, Fin.prod_univ_succ]
+  rw [w2_c11_eq, Rqc.Spherical.prod_erase_zero, Fin.prod_univ_succ]
   congr 1
   simp only [Fin.succ_zero_eq_one, w2_lab11_one, w2_lab11_zero, w2_lab11_ss]
   congr 1
@@ -298,10 +301,10 @@ private theorem w2_c11_two_eq (n : ℝ) :
 private theorem w2_c11_sss_eq (i : Fin k) (n : ℝ) :
     c11 (k + 3) i.succ.succ.succ n
       = nW11 ((k + 3 : ℕ) : ℝ) * (((i : ℝ) + 4 - n) / ((i : ℝ) + 4)
-          * (((i : ℝ) + 3 - n) / ((i : ℝ) + 3) * Spherical.cm (k + 1) i.succ n)) := by
+          * (((i : ℝ) + 3 - n) / ((i : ℝ) + 3) * Rqc.Spherical.cm (k + 1) i.succ n)) := by
   rw [w2_c11_eq, w2_prod_erase_ite, Fin.prod_univ_succ, Fin.prod_univ_succ]
-  unfold Spherical.cm
-  rw [Spherical.vand_shift_div _ Spherical.staircase_injective, w2_prod_erase_ite]
+  unfold Rqc.Spherical.cm
+  rw [Rqc.Spherical.vand_shift_div _ Rqc.Spherical.staircase_injective, w2_prod_erase_ite]
   have e0 : ((0 : Fin (k + 3)) = i.succ.succ.succ) = False := by simp [Fin.ext_iff]
   simp only [e0, ite_false, Fin.succ_zero_eq_one, w2_lab11_zero, w2_lab11_one, w2_lab11_ss]
   congr 1
@@ -359,20 +362,20 @@ theorem hasDerivAt_c2_one :
 
 /-- bulk `μ = (2)`, note's `m = i + 3 ≥ 3`: value `0` (the factor `j = m − 1` is `1 − n`) -/
 theorem c2_ss_one (i : Fin (k + 1)) : c2 (k + 3) i.succ.succ 1 = 0 := by
-  rw [w2_c2_ss_eq, show Spherical.cm (k + 2) i.succ 1 = 0 from Walk.Moments_cm_succ_one i]
+  rw [w2_c2_ss_eq, show Rqc.Spherical.cm (k + 2) i.succ 1 = 0 from Walk.Moments_cm_succ_one i]
   ring
 
 theorem hasDerivAt_c2_ss (i : Fin (k + 1)) :
     HasDerivAt (c2 (k + 3) i.succ.succ) (w2 (k + 3) ((i : ℕ) + 3)) 1 := by
   rw [show c2 (k + 3) i.succ.succ = fun n => nW2 ((k + 3 : ℕ) : ℝ)
-      * (((i : ℝ) + 4 - n) / ((i : ℝ) + 4) * Spherical.cm (k + 2) i.succ n) from
+      * (((i : ℝ) + 4 - n) / ((i : ℝ) + 4) * Rqc.Spherical.cm (k + 2) i.succ n) from
     funext (w2_c2_ss_eq i)]
   have hA : HasDerivAt (fun n : ℝ => ((i : ℝ) + 4 - n) / ((i : ℝ) + 4)) (-1 / ((i : ℝ) + 4)) 1 :=
     ((hasDerivAt_id' (x := (1 : ℝ))).const_sub _).div_const _
-  have hcm : HasDerivAt (Spherical.cm (k + 2) i.succ) (-(Spherical.Rfac (k + 1) i 1)) 1 :=
-    Spherical.cm_succ_hasDerivAt i
+  have hcm : HasDerivAt (Rqc.Spherical.cm (k + 2) i.succ) (-(Rqc.Spherical.Rfac (k + 1) i 1)) 1 :=
+    Rqc.Spherical.cm_succ_hasDerivAt i
   convert (hA.mul hcm).const_mul (nW2 ((k + 3 : ℕ) : ℝ)) using 1
-  rw [show Spherical.cm (k + 2) i.succ 1 = 0 from Walk.Moments_cm_succ_one i, Spherical.Rfac_one']
+  rw [show Rqc.Spherical.cm (k + 2) i.succ 1 = 0 from Walk.Moments_cm_succ_one i, Rqc.Spherical.Rfac_one']
   unfold w2 nW2
   push_cast
   have h1 : (i : ℝ) + 1 ≠ 0 := by positivity
@@ -454,16 +457,16 @@ theorem hasDerivAt_c11_sss (i : Fin k) :
     HasDerivAt (c11 (k + 3) i.succ.succ.succ) (w11 (k + 3) ((i : ℕ) + 4)) 1 := by
   rw [show c11 (k + 3) i.succ.succ.succ = fun n => nW11 ((k + 3 : ℕ) : ℝ)
       * (((i : ℝ) + 4 - n) / ((i : ℝ) + 4)
-        * (((i : ℝ) + 3 - n) / ((i : ℝ) + 3) * Spherical.cm (k + 1) i.succ n)) from
+        * (((i : ℝ) + 3 - n) / ((i : ℝ) + 3) * Rqc.Spherical.cm (k + 1) i.succ n)) from
     funext (w2_c11_sss_eq i)]
   have hA4 : HasDerivAt (fun n : ℝ => ((i : ℝ) + 4 - n) / ((i : ℝ) + 4)) (-1 / ((i : ℝ) + 4)) 1 :=
     ((hasDerivAt_id' (x := (1 : ℝ))).const_sub _).div_const _
   have hA3 : HasDerivAt (fun n : ℝ => ((i : ℝ) + 3 - n) / ((i : ℝ) + 3)) (-1 / ((i : ℝ) + 3)) 1 :=
     ((hasDerivAt_id' (x := (1 : ℝ))).const_sub _).div_const _
-  convert (hA4.mul (hA3.mul (Spherical.cm_succ_hasDerivAt i))).const_mul
+  convert (hA4.mul (hA3.mul (Rqc.Spherical.cm_succ_hasDerivAt i))).const_mul
     (nW11 ((k + 3 : ℕ) : ℝ)) using 1
   simp only [Pi.mul_apply]
-  rw [Walk.Moments_cm_succ_one, Spherical.Rfac_one']
+  rw [Walk.Moments_cm_succ_one, Rqc.Spherical.Rfac_one']
   unfold w11 nW11
   push_cast
   have h1 : (i : ℝ) + 1 ≠ 0 := by positivity

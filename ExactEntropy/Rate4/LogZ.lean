@@ -1,6 +1,7 @@
 import ExactEntropy.Rate4.LogZStep
 import ExactEntropy.Rate.Zeta4Moment
 import RqcLean.Probability.Integrable
+import RqcLean.Spectral.PowerSums
 
 /-!
 # Rate note 4, Lemma 3.2 (l. 197–227): the fourth moment of `log Z`
@@ -69,9 +70,9 @@ theorem logZ_eq (hd : 0 < d) (hB : IsUnit B.det) (t : ℕ) (U : Fin t → UG d) 
 
 /-- `|A_t| ≤ t (κ/d)/(2(1−ε)²)` surely -/
 theorem abs_drift_le (hd : 4 ≤ d) (hB : IsUnit B.det) (htr : (Setting.stepMat B).trace.re = d)
-    (hε : CChannel.ε (Setting.stepC B) < 1) (t : ℕ) (U : Fin t → UG d) :
+    (hε : Rqc.PowerSums.ε (Setting.stepC B) < 1) (t : ℕ) (U : Fin t → UG d) :
     |drift B t U|
-      ≤ t * (CChannel.κ d (Setting.stepC B) / d / (2 * (1 - CChannel.ε (Setting.stepC B)) ^ 2)) := by
+      ≤ t * (Rqc.PowerSums.κ d (Setting.stepC B) / d / (2 * (1 - Rqc.PowerSums.ε (Setting.stepC B)) ^ 2)) := by
   -- induction; step: `−c ≤ a ≤ 0` (`aell_ge`, `aell_nonpos`)
   have hd0 : 0 < d := by omega
   revert U
@@ -195,19 +196,19 @@ theorem logz_int_four {g : UG d → ℝ} (hg : Continuous g) {a : ℝ} (ha : ∫
     integral_const_mul, integral_const_mul, logz_int_centred hg ha] at hmono
   simpa using hmono
 
-theorem logz_kappa_nonneg (hd : 2 ≤ d) : 0 ≤ CChannel.κ d (Setting.stepC B) := by
-  unfold CChannel.κ CChannel.p
+theorem logz_kappa_nonneg (hd : 2 ≤ d) : 0 ≤ Rqc.PowerSums.κ d (Setting.stepC B) := by
+  unfold Rqc.PowerSums.κ Rqc.PowerSums.p
   have hd' : (2 : ℝ) ≤ d := by exact_mod_cast hd
   exact div_nonneg (mul_nonneg (by linarith) (Finset.sum_nonneg fun i _ => sq_nonneg _)) (by nlinarith)
 
-theorem logz_eps_nonneg : 0 ≤ CChannel.ε (Setting.stepC B) := by
-  unfold CChannel.ε; exact norm_nonneg _
+theorem logz_eps_nonneg : 0 ≤ Rqc.PowerSums.ε (Setting.stepC B) := by
+  unfold Rqc.PowerSums.ε; exact norm_nonneg _
 
 theorem mart_sq_step (hd : 4 ≤ d) (hB : IsUnit B.det) (htr : (Setting.stepMat B).trace.re = d)
-    (hε : CChannel.ε (Setting.stepC B) < 1) (t : ℕ) :
+    (hε : Rqc.PowerSums.ε (Setting.stepC B) < 1) (t : ℕ) :
     ∫ U, mart B (t + 1) U ^ 2 ∂Walk.P (t + 1)
       ≤ ∫ V, mart B t V ^ 2 ∂Walk.P t
-        + CChannel.κ d (Setting.stepC B) / d / (1 - CChannel.ε (Setting.stepC B)) ^ 2 := by
+        + Rqc.PowerSums.κ d (Setting.stepC B) / d / (1 - Rqc.PowerSums.ε (Setting.stepC B)) ^ 2 := by
   -- Fubini (`integral_cons`), inner: `∫_u (m + Δ)² = m² + ∫Δ² ≤ m² + v`, then integrate in `V`
   have hd0 : 0 < d := by omega
   have hf : Continuous (fun U : Fin (t + 1) → UG d => mart B (t + 1) U ^ 2) :=
@@ -215,7 +216,7 @@ theorem mart_sq_step (hd : 4 ≤ d) (hB : IsUnit B.det) (htr : (Setting.stepMat 
   rw [Rate.integral_cons t _ hf]
   have hinner : ∀ V : Fin t → UG d, ∫ u, mart B (t + 1) (Fin.cons u V) ^ 2 ∂haarU
       ≤ mart B t V ^ 2
-        + CChannel.κ d (Setting.stepC B) / d / (1 - CChannel.ε (Setting.stepC B)) ^ 2 := by
+        + Rqc.PowerSums.κ d (Setting.stepC B) / d / (1 - Rqc.PowerSums.ε (Setting.stepC B)) ^ 2 := by
     intro V
     simp_rw [mart_cons]
     rw [logz_int_sq (lzs_continuous_ell_u B hd0 hB t V) (a := aell B (Walk.X B t V)) rfl (mart B t V)]
@@ -225,10 +226,10 @@ theorem mart_sq_step (hd : 4 ≤ d) (hB : IsUnit B.det) (htr : (Setting.stepMat 
   have hm2 : Integrable (fun V => mart B t V ^ 2) (Walk.P t) :=
     Rqc.integrable_of_continuous _ (hm.pow 2)
   have hG : Integrable (fun V => mart B t V ^ 2
-      + CChannel.κ d (Setting.stepC B) / d / (1 - CChannel.ε (Setting.stepC B)) ^ 2) (Walk.P t) :=
+      + Rqc.PowerSums.κ d (Setting.stepC B) / d / (1 - Rqc.PowerSums.ε (Setting.stepC B)) ^ 2) (Walk.P t) :=
     hm2.add (integrable_const _)
   calc _ ≤ ∫ V, (mart B t V ^ 2
-        + CChannel.κ d (Setting.stepC B) / d / (1 - CChannel.ε (Setting.stepC B)) ^ 2) ∂Walk.P t :=
+        + Rqc.PowerSums.κ d (Setting.stepC B) / d / (1 - Rqc.PowerSums.ε (Setting.stepC B)) ^ 2) ∂Walk.P t :=
         integral_mono_of_nonneg
           (Filter.Eventually.of_forall fun V => integral_nonneg fun u => sq_nonneg _) hG
           (Filter.Eventually.of_forall hinner)
@@ -237,9 +238,9 @@ theorem mart_sq_step (hd : 4 ≤ d) (hB : IsUnit B.det) (htr : (Setting.stepMat 
         simp
 
 theorem mart_sq_le (hd : 4 ≤ d) (hB : IsUnit B.det) (htr : (Setting.stepMat B).trace.re = d)
-    (hε : CChannel.ε (Setting.stepC B) < 1) (t : ℕ) :
+    (hε : Rqc.PowerSums.ε (Setting.stepC B) < 1) (t : ℕ) :
     ∫ U, mart B t U ^ 2 ∂Walk.P t
-      ≤ t * (CChannel.κ d (Setting.stepC B) / d / (1 - CChannel.ε (Setting.stepC B)) ^ 2) := by
+      ≤ t * (Rqc.PowerSums.κ d (Setting.stepC B) / d / (1 - Rqc.PowerSums.ε (Setting.stepC B)) ^ 2) := by
   induction t with
   | zero => simp [mart]
   | succ t ih =>
@@ -248,39 +249,39 @@ theorem mart_sq_le (hd : 4 ≤ d) (hB : IsUnit B.det) (htr : (Setting.stepMat B)
     linarith
 
 theorem mart_four_step (hd : 4 ≤ d) (hB : IsUnit B.det) (htr : (Setting.stepMat B).trace.re = d)
-    (hε : CChannel.ε (Setting.stepC B) < 1) (t : ℕ) :
+    (hε : Rqc.PowerSums.ε (Setting.stepC B) < 1) (t : ℕ) :
     ∫ U, mart B (t + 1) U ^ 4 ∂Walk.P (t + 1)
       ≤ ∫ V, mart B t V ^ 4 ∂Walk.P t
         + (8 * ∫ V, mart B t V ^ 2 ∂Walk.P t
-            + 3 * (2 * CChannel.ε (Setting.stepC B) / (1 - CChannel.ε (Setting.stepC B))) ^ 2)
-          * (CChannel.κ d (Setting.stepC B) / d / (1 - CChannel.ε (Setting.stepC B)) ^ 2) := by
+            + 3 * (2 * Rqc.PowerSums.ε (Setting.stepC B) / (1 - Rqc.PowerSums.ε (Setting.stepC B))) ^ 2)
+          * (Rqc.PowerSums.κ d (Setting.stepC B) / d / (1 - Rqc.PowerSums.ε (Setting.stepC B)) ^ 2) := by
   -- Fubini; inner: `∫_u (m + Δ)⁴ ≤ m⁴ + (8m² + 3b²)∫Δ² ≤ m⁴ + (8m² + 3b²) v` (`|Δ| ≤ b`)
   have hd0 : 0 < d := by omega
-  have hε1 : 0 < 1 - CChannel.ε (Setting.stepC B) := by linarith
+  have hε1 : 0 < 1 - Rqc.PowerSums.ε (Setting.stepC B) := by linarith
   have hf : Continuous (fun U : Fin (t + 1) → UG d => mart B (t + 1) U ^ 4) :=
     (continuous_mart B hd0 hB (t + 1)).pow 4
   rw [Rate.integral_cons t _ hf]
   have hinner : ∀ V : Fin t → UG d, ∫ u, mart B (t + 1) (Fin.cons u V) ^ 4 ∂haarU
       ≤ mart B t V ^ 4
         + (8 * mart B t V ^ 2
-            + 3 * (2 * CChannel.ε (Setting.stepC B) / (1 - CChannel.ε (Setting.stepC B))) ^ 2)
-          * (CChannel.κ d (Setting.stepC B) / d / (1 - CChannel.ε (Setting.stepC B)) ^ 2) := by
+            + 3 * (2 * Rqc.PowerSums.ε (Setting.stepC B) / (1 - Rqc.PowerSums.ε (Setting.stepC B))) ^ 2)
+          * (Rqc.PowerSums.κ d (Setting.stepC B) / d / (1 - Rqc.PowerSums.ε (Setting.stepC B)) ^ 2) := by
     intro V
     simp_rw [mart_cons]
     have hb : ∀ u, |ell B u (Walk.X B t V) - aell B (Walk.X B t V)|
-        ≤ 2 * CChannel.ε (Setting.stepC B) / (1 - CChannel.ε (Setting.stepC B)) := by
+        ≤ 2 * Rqc.PowerSums.ε (Setting.stepC B) / (1 - Rqc.PowerSums.ε (Setting.stepC B)) := by
       intro u
       have h1 := abs_le.1 (ell_abs_le B hd0 hB hε t V u)
       have h2 := abs_le.1 (abs_aell_le B hd0 hB hε t V)
-      have h3 : 2 * CChannel.ε (Setting.stepC B) / (1 - CChannel.ε (Setting.stepC B))
-          = 2 * (CChannel.ε (Setting.stepC B) / (1 - CChannel.ε (Setting.stepC B))) := by ring
+      have h3 : 2 * Rqc.PowerSums.ε (Setting.stepC B) / (1 - Rqc.PowerSums.ε (Setting.stepC B))
+          = 2 * (Rqc.PowerSums.ε (Setting.stepC B) / (1 - Rqc.PowerSums.ε (Setting.stepC B))) := by ring
       rw [abs_le, h3]
       constructor <;> linarith [h1.1, h1.2, h2.1, h2.2]
     have h4 := logz_int_four (lzs_continuous_ell_u B hd0 hB t V) (a := aell B (Walk.X B t V)) rfl
       (mart B t V) _ hb
     have hD := integral_Delta_sq_le B hd hB htr hε t V
     have hc : 0 ≤ 8 * mart B t V ^ 2
-        + 3 * (2 * CChannel.ε (Setting.stepC B) / (1 - CChannel.ε (Setting.stepC B))) ^ 2 := by
+        + 3 * (2 * Rqc.PowerSums.ε (Setting.stepC B) / (1 - Rqc.PowerSums.ε (Setting.stepC B))) ^ 2 := by
       positivity
     have := mul_le_mul_of_nonneg_left hD hc
     linarith
@@ -289,8 +290,8 @@ theorem mart_four_step (hd : 4 ≤ d) (hB : IsUnit B.det) (htr : (Setting.stepMa
     Rqc.integrable_of_continuous _ (hm.pow 2)
   have hm4 : Integrable (fun V => mart B t V ^ 4) (Walk.P t) :=
     Rqc.integrable_of_continuous _ (hm.pow 4)
-  set v := CChannel.κ d (Setting.stepC B) / d / (1 - CChannel.ε (Setting.stepC B)) ^ 2 with hv
-  set β := 3 * (2 * CChannel.ε (Setting.stepC B) / (1 - CChannel.ε (Setting.stepC B))) ^ 2 with hβ
+  set v := Rqc.PowerSums.κ d (Setting.stepC B) / d / (1 - Rqc.PowerSums.ε (Setting.stepC B)) ^ 2 with hv
+  set β := 3 * (2 * Rqc.PowerSums.ε (Setting.stepC B) / (1 - Rqc.PowerSums.ε (Setting.stepC B))) ^ 2 with hβ
   have hA : Integrable (fun V => 8 * v * mart B t V ^ 2 + β * v) (Walk.P t) :=
     (hm2.const_mul _).add (integrable_const _)
   have hG : Integrable (fun V => mart B t V ^ 4 + (8 * mart B t V ^ 2 + β) * v) (Walk.P t) := by
@@ -311,13 +312,13 @@ theorem mart_four_step (hd : 4 ≤ d) (hB : IsUnit B.det) (htr : (Setting.stepMa
 
 /-- `E M_t⁴ ≤ 4W² + 3b²W`, `W = t(κ/d)/(1−ε)²`, `b = 2ε/(1−ε)` -/
 theorem mart_four_le (hd : 4 ≤ d) (hB : IsUnit B.det) (htr : (Setting.stepMat B).trace.re = d)
-    (hε : CChannel.ε (Setting.stepC B) < 1) (t : ℕ) :
+    (hε : Rqc.PowerSums.ε (Setting.stepC B) < 1) (t : ℕ) :
     ∫ U, mart B t U ^ 4 ∂Walk.P t
-      ≤ 4 * (t * (CChannel.κ d (Setting.stepC B) / d / (1 - CChannel.ε (Setting.stepC B)) ^ 2)) ^ 2
-        + 3 * (2 * CChannel.ε (Setting.stepC B) / (1 - CChannel.ε (Setting.stepC B))) ^ 2
-          * (t * (CChannel.κ d (Setting.stepC B) / d / (1 - CChannel.ε (Setting.stepC B)) ^ 2)) := by
+      ≤ 4 * (t * (Rqc.PowerSums.κ d (Setting.stepC B) / d / (1 - Rqc.PowerSums.ε (Setting.stepC B)) ^ 2)) ^ 2
+        + 3 * (2 * Rqc.PowerSums.ε (Setting.stepC B) / (1 - Rqc.PowerSums.ε (Setting.stepC B))) ^ 2
+          * (t * (Rqc.PowerSums.κ d (Setting.stepC B) / d / (1 - Rqc.PowerSums.ε (Setting.stepC B)) ^ 2)) := by
   -- induction: `4(tv)² + 3b²tv + (8tv + 3b²)v ≤ 4((t+1)v)² + 3b²(t+1)v`
-  have hv0 : 0 ≤ CChannel.κ d (Setting.stepC B) / d / (1 - CChannel.ε (Setting.stepC B)) ^ 2 := by
+  have hv0 : 0 ≤ Rqc.PowerSums.κ d (Setting.stepC B) / d / (1 - Rqc.PowerSums.ε (Setting.stepC B)) ^ 2 := by
     have := logz_kappa_nonneg B (by omega)
     positivity
   induction t with
@@ -325,9 +326,9 @@ theorem mart_four_le (hd : 4 ≤ d) (hB : IsUnit B.det) (htr : (Setting.stepMat 
   | succ t ih =>
     have h := mart_four_step B hd hB htr hε t
     have h2 := mart_sq_le B hd hB htr hε t
-    generalize CChannel.κ d (Setting.stepC B) / d / (1 - CChannel.ε (Setting.stepC B)) ^ 2 = v
+    generalize Rqc.PowerSums.κ d (Setting.stepC B) / d / (1 - Rqc.PowerSums.ε (Setting.stepC B)) ^ 2 = v
       at h h2 ih hv0 ⊢
-    generalize (2 * CChannel.ε (Setting.stepC B) / (1 - CChannel.ε (Setting.stepC B))) ^ 2 = β
+    generalize (2 * Rqc.PowerSums.ε (Setting.stepC B) / (1 - Rqc.PowerSums.ε (Setting.stepC B))) ^ 2 = β
       at h ih ⊢
     generalize ∫ U, mart B t U ^ 4 ∂Walk.P t = E4 at h ih
     generalize ∫ U, mart B t U ^ 2 ∂Walk.P t = E2 at h h2
@@ -336,8 +337,8 @@ theorem mart_four_le (hd : 4 ≤ d) (hB : IsUnit B.det) (htr : (Setting.stepMat 
 
 /-- **Lemma 3.2** (Lean form): `E(log Z_t)⁴ ≤ 0.15` for `d ≥ 16`, `ε ≤ 1/33`, `τ ≤ d/8` -/
 theorem logZ_four_le (hd : 16 ≤ d) (hB : IsUnit B.det) (htr : (Setting.stepMat B).trace.re = d)
-    (hε : CChannel.ε (Setting.stepC B) ≤ 1 / 33) (t : ℕ)
-    (hτd : CChannel.κ d (Setting.stepC B) * t ≤ (d : ℝ) / 8) :
+    (hε : Rqc.PowerSums.ε (Setting.stepC B) ≤ 1 / 33) (t : ℕ)
+    (hτd : Rqc.PowerSums.κ d (Setting.stepC B) * t ≤ (d : ℝ) / 8) :
     ∫ U, Real.log (Walk.Z B t U) ^ 4 ∂Walk.P t ≤ 0.15 := by
   -- `log Z = A + M`, `(A + M)⁴ ≤ 2M⁴ + 125A⁴`, `A⁴ ≤ (W/2)⁴`, `E M⁴ ≤ 4W² + 3b²W`,
   -- `W ≤ (1/8)(33/32)²`, `b² ≤ 1/256`
@@ -345,7 +346,7 @@ theorem logZ_four_le (hd : 16 ≤ d) (hB : IsUnit B.det) (htr : (Setting.stepMat
   have hd0 : 0 < d := by omega
   have hdR : (16 : ℝ) ≤ d := by exact_mod_cast hd
   have hε0 := logz_eps_nonneg B
-  have hε1 : CChannel.ε (Setting.stepC B) < 1 := by linarith
+  have hε1 : Rqc.PowerSums.ε (Setting.stepC B) < 1 := by linarith
   have hκ0 := logz_kappa_nonneg B (by omega)
   have hm := continuous_mart B hd0 hB t
   have hdr := continuous_drift B hd0 hB t
@@ -364,9 +365,9 @@ theorem logZ_four_le (hd : 16 ≤ d) (hB : IsUnit B.det) (htr : (Setting.stepMat
   rw [integral_add (hm4.const_mul 2) (hA4.const_mul 125), integral_const_mul,
     integral_const_mul] at hstep1
   -- drift
-  set W := (t : ℝ) * (CChannel.κ d (Setting.stepC B) / d / (1 - CChannel.ε (Setting.stepC B)) ^ 2)
+  set W := (t : ℝ) * (Rqc.PowerSums.κ d (Setting.stepC B) / d / (1 - Rqc.PowerSums.ε (Setting.stepC B)) ^ 2)
     with hW
-  have hcW : (t : ℝ) * (CChannel.κ d (Setting.stepC B) / d / (2 * (1 - CChannel.ε (Setting.stepC B)) ^ 2))
+  have hcW : (t : ℝ) * (Rqc.PowerSums.κ d (Setting.stepC B) / d / (2 * (1 - Rqc.PowerSums.ε (Setting.stepC B)) ^ 2))
       = W / 2 := by rw [hW, mul_comm (2 : ℝ), ← div_div]; ring
   have hdb : ∀ U, drift B t U ^ 4 ≤ (W / 2) ^ 4 := fun U => by
     have h := abs_drift_le B hd4 hB htr hε1 t U
@@ -381,29 +382,29 @@ theorem logZ_four_le (hd : 16 ≤ d) (hB : IsUnit B.det) (htr : (Setting.stepMat
   rw [← hW] at hM
   -- numerics
   have hW0 : 0 ≤ W := by rw [hW]; positivity
-  have hx : (t : ℝ) * (CChannel.κ d (Setting.stepC B) / d) ≤ 1 / 8 := by
-    rw [show (t : ℝ) * (CChannel.κ d (Setting.stepC B) / d) = CChannel.κ d (Setting.stepC B) * t / d
+  have hx : (t : ℝ) * (Rqc.PowerSums.κ d (Setting.stepC B) / d) ≤ 1 / 8 := by
+    rw [show (t : ℝ) * (Rqc.PowerSums.κ d (Setting.stepC B) / d) = Rqc.PowerSums.κ d (Setting.stepC B) * t / d
       by ring, div_le_iff₀ (by linarith)]
     linarith
-  have hinv : 1 / (1 - CChannel.ε (Setting.stepC B)) ^ 2 ≤ (33 / 32) ^ 2 := by
+  have hinv : 1 / (1 - Rqc.PowerSums.ε (Setting.stepC B)) ^ 2 ≤ (33 / 32) ^ 2 := by
     rw [div_le_iff₀ (by nlinarith)]
     nlinarith
   have hWle : W ≤ 1089 / 8192 := by
-    have hW' : W = (t : ℝ) * (CChannel.κ d (Setting.stepC B) / d)
-        * (1 / (1 - CChannel.ε (Setting.stepC B)) ^ 2) := by rw [hW]; ring
+    have hW' : W = (t : ℝ) * (Rqc.PowerSums.κ d (Setting.stepC B) / d)
+        * (1 / (1 - Rqc.PowerSums.ε (Setting.stepC B)) ^ 2) := by rw [hW]; ring
     rw [hW']
     calc _ ≤ (1 / 8 : ℝ) * (33 / 32) ^ 2 :=
           mul_le_mul hx hinv (by positivity) (by norm_num)
       _ = 1089 / 8192 := by norm_num
-  have hb : 2 * CChannel.ε (Setting.stepC B) / (1 - CChannel.ε (Setting.stepC B)) ≤ 1 / 16 := by
+  have hb : 2 * Rqc.PowerSums.ε (Setting.stepC B) / (1 - Rqc.PowerSums.ε (Setting.stepC B)) ≤ 1 / 16 := by
     rw [div_le_iff₀ (by linarith)]; linarith
-  have hb0 : 0 ≤ 2 * CChannel.ε (Setting.stepC B) / (1 - CChannel.ε (Setting.stepC B)) :=
+  have hb0 : 0 ≤ 2 * Rqc.PowerSums.ε (Setting.stepC B) / (1 - Rqc.PowerSums.ε (Setting.stepC B)) :=
     div_nonneg (by linarith) (by linarith)
-  have hβ : (2 * CChannel.ε (Setting.stepC B) / (1 - CChannel.ε (Setting.stepC B))) ^ 2 ≤ 1 / 256 := by
+  have hβ : (2 * Rqc.PowerSums.ε (Setting.stepC B) / (1 - Rqc.PowerSums.ε (Setting.stepC B))) ^ 2 ≤ 1 / 256 := by
     have := pow_le_pow_left₀ hb0 hb 2
     norm_num at this ⊢; linarith
-  have hβ0 := sq_nonneg (2 * CChannel.ε (Setting.stepC B) / (1 - CChannel.ε (Setting.stepC B)))
-  generalize (2 * CChannel.ε (Setting.stepC B) / (1 - CChannel.ε (Setting.stepC B))) ^ 2 = β
+  have hβ0 := sq_nonneg (2 * Rqc.PowerSums.ε (Setting.stepC B) / (1 - Rqc.PowerSums.ε (Setting.stepC B)))
+  generalize (2 * Rqc.PowerSums.ε (Setting.stepC B) / (1 - Rqc.PowerSums.ε (Setting.stepC B))) ^ 2 = β
     at hM hβ hβ0
   have hW2 : W ^ 2 ≤ (1089 / 8192) ^ 2 := pow_le_pow_left₀ hW0 hWle 2
   have hW4 : (W / 2) ^ 4 ≤ (1089 / 16384) ^ 4 := pow_le_pow_left₀ (by positivity) (by linarith) 4

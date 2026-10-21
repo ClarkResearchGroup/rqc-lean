@@ -3,6 +3,10 @@ import ExactEntropy.Rate.CovComp
 import ExactEntropy.Brownian.Model
 import RqcLean.Analysis.EulerMaclaurin
 import RqcLean.Matrix.SpecSum
+import RqcLean.Matrix.Cholesky
+import RqcLean.Spectral.Alternant
+import RqcLean.Spectral.Labels
+import RqcLean.Spectral.Psi
 
 /-!
 # Rate note 2, §3: the exact `E[D̂ Z²]` (`prop:T2`, l. 243–271) and its Brownian value (`def:brownian`, l. 273–292)
@@ -25,7 +29,7 @@ Conventions: `D = ((k+3 : ℕ) : ℝ)`; `H (k+3+2)` etc. are written exactly as 
 -/
 
 open MeasureTheory Matrix Finset Real
-open Spherical (staircase shift)
+open Rqc.Spherical (staircase shift)
 open scoped ComplexOrder
 
 noncomputable section
@@ -41,20 +45,20 @@ def T2 (t : ℕ) : ℝ := ∫ U, Walk.Dhat B t U * Walk.Z B t U ^ 2 ∂Walk.P t
 
 /-- `Ψ^{(2)}_m = ψ_{δ+(2)+e_m}(A)` (1-indexed `m`; `0` if `m − 1 ≥ d`) -/
 def Psi2 (m : ℕ) : ℝ :=
-  if h : m - 1 < d then Spectral.psi (labM2 d ⟨m - 1, h⟩ 1) (Setting.stepMat B) else 0
+  if h : m - 1 < d then Rqc.Spectral.psi (labM2 d ⟨m - 1, h⟩ 1) (Setting.stepMat B) else 0
 
 /-- `Ψ^{(11)}_m = ψ_{δ+(1,1)+e_m}(A)` (1-indexed `m`; `Ψ_e = Psi11 B 2`) -/
 def Psi11 (m : ℕ) : ℝ :=
-  if h : m - 1 < d then Spectral.psi (labM11 d ⟨m - 1, h⟩ 1) (Setting.stepMat B) else 0
+  if h : m - 1 < d then Rqc.Spectral.psi (labM11 d ⟨m - 1, h⟩ 1) (Setting.stepMat B) else 0
 
 /-- `ζ_{(3)} = ψ_{δ+(3)}(A)` -/
-def zeta3 : ℝ := Spectral.psi (CChannel.partLabel d [3]) (Setting.stepMat B)
+def zeta3 : ℝ := Rqc.Spectral.psi (Rqc.partLabel d [3]) (Setting.stepMat B)
 
 /-- `ζ_{(2,1)} = ψ_{δ+(2,1)}(A)` -/
-def zeta21 : ℝ := Spectral.psi (CChannel.partLabel d [2, 1]) (Setting.stepMat B)
+def zeta21 : ℝ := Rqc.Spectral.psi (Rqc.partLabel d [2, 1]) (Setting.stepMat B)
 
 /-- `ζ_{(1³)} = ψ_{δ+(1,1,1)}(A)` -/
-def zeta111 : ℝ := Spectral.psi (CChannel.partLabel d [1, 1, 1]) (Setting.stepMat B)
+def zeta111 : ℝ := Rqc.Spectral.psi (Rqc.partLabel d [1, 1, 1]) (Setting.stepMat B)
 
 end defs
 
@@ -77,12 +81,12 @@ variable {k : ℕ} (B : Matrix (Fin (k + 3)) (Fin (k + 3)) ℂ)
 `c^μ_m(n) ψ(n)^t` with `Weights2` (only the four partition labels have `c(1) ≠ 0`; elsewhere `ψ` is
 differentiable by `hasDerivAt_psi_shift_gen`); label identities `labM2_zero_one` etc.; reindex
 `Fin` to `Icc 3 d`, `Icc 4 d` (`MeanVsD.Process_reindex`). Template `Rate.exactCov`. -/
-theorem exactT2 (H : Spectral.HarishChandra (k + 3)) (hB : IsUnit B.det) (t : ℕ)
+theorem exactT2 (H : Rqc.Spectral.HarishChandra (k + 3)) (hB : IsUnit B.det) (t : ℕ)
     {Φa Φb Φc Φd : ℝ}
-    (ha : HasDerivAt (fun n => Spectral.psi (labM2 (k + 3) 0 n) (Setting.stepMat B)) Φa 1)
-    (hb : HasDerivAt (fun n => Spectral.psi (labM2 (k + 3) 1 n) (Setting.stepMat B)) Φb 1)
-    (hc : HasDerivAt (fun n => Spectral.psi (labM11 (k + 3) 0 n) (Setting.stepMat B)) Φc 1)
-    (hd : HasDerivAt (fun n => Spectral.psi (labM11 (k + 3) 2 n) (Setting.stepMat B)) Φd 1) :
+    (ha : HasDerivAt (fun n => Rqc.Spectral.psi (labM2 (k + 3) 0 n) (Setting.stepMat B)) Φa 1)
+    (hb : HasDerivAt (fun n => Rqc.Spectral.psi (labM2 (k + 3) 1 n) (Setting.stepMat B)) Φb 1)
+    (hc : HasDerivAt (fun n => Rqc.Spectral.psi (labM11 (k + 3) 0 n) (Setting.stepMat B)) Φc 1)
+    (hd : HasDerivAt (fun n => Rqc.Spectral.psi (labM11 (k + 3) 2 n) (Setting.stepMat B)) Φd 1) :
     ((k + 3 : ℕ) : ℝ) ^ 3 * T2 B t
       = nW3 ((k + 3 : ℕ) : ℝ) * (Rqc.EulerMaclaurin.H (k + 3 + 2) - 11 / 6) * zeta3 B ^ t
         + nW21 ((k + 3 : ℕ) : ℝ) * (Rqc.EulerMaclaurin.H (k + 3 - 1) - 3 / 2) * zeta21 B ^ t
@@ -94,16 +98,16 @@ theorem exactT2 (H : Spectral.HarishChandra (k + 3)) (hB : IsUnit B.det) (t : �
         + t * (nW3 ((k + 3 : ℕ) : ℝ) * zeta3 B ^ (t - 1) * Φa
           + nW21 ((k + 3 : ℕ) : ℝ) * zeta21 B ^ (t - 1) * (Φb + Φc)
           + nW111 ((k + 3 : ℕ) : ℝ) * zeta111 B ^ (t - 1) * Φd) := by
-  have hA : (Bᴴ * B).PosDef := Walk.gs_posDef_of_isUnit hB
-  set ψ2 : Fin (k + 3) → ℝ → ℝ := fun m n => Spectral.psi (labM2 (k + 3) m n) (Bᴴ * B)
+  have hA : (Bᴴ * B).PosDef := Rqc.gs_posDef_of_isUnit hB
+  set ψ2 : Fin (k + 3) → ℝ → ℝ := fun m n => Rqc.Spectral.psi (labM2 (k + 3) m n) (Bᴴ * B)
     with hψ2def
-  set ψ11 : Fin (k + 3) → ℝ → ℝ := fun m n => Spectral.psi (labM11 (k + 3) m n) (Bᴴ * B)
+  set ψ11 : Fin (k + 3) → ℝ → ℝ := fun m n => Rqc.Spectral.psi (labM11 (k + 3) m n) (Bᴴ * B)
     with hψ11def
   have hg2 : ∀ m : Fin (k + 3), HasDerivAt (ψ2 m) (deriv (ψ2 m) 1) 1 := fun m =>
-    (show HasDerivAt (fun n => Spectral.psi (shift (lab2 (k + 3)) n m) (Bᴴ * B)) _ 1 from
+    (show HasDerivAt (fun n => Rqc.Spectral.psi (shift (lab2 (k + 3)) n m) (Bᴴ * B)) _ 1 from
       hasDerivAt_psi_shift_gen hA (lab2 (k + 3)) m 1).differentiableAt.hasDerivAt
   have hg11 : ∀ m : Fin (k + 3), HasDerivAt (ψ11 m) (deriv (ψ11 m) 1) 1 := fun m =>
-    (show HasDerivAt (fun n => Spectral.psi (shift (lab11 (k + 3)) n m) (Bᴴ * B)) _ 1 from
+    (show HasDerivAt (fun n => Rqc.Spectral.psi (shift (lab11 (k + 3)) n m) (Bᴴ * B)) _ 1 from
       hasDerivAt_psi_shift_gen hA (lab11 (k + 3)) m 1).differentiableAt.hasDerivAt
   -- the derivative of the `μ = (2)` sum
   have hR2 : HasDerivAt (fun n => ∑ m : Fin (k + 3), c2 (k + 3) m n * ψ2 m n ^ t)
@@ -164,27 +168,27 @@ theorem exactT2 (H : Spectral.HarishChandra (k + 3)) (hB : IsUnit B.det) (t : �
     exact congrArg (fun f => ∫ U, f U ∂Walk.P t) (funext fun U => Dhat_mul_Zsq B t U)
   -- identify the one-step values
   have hz3 : ψ2 0 1 = zeta3 B := by
-    show Spectral.psi (labM2 (k + 3) 0 1) (Bᴴ * B) = zeta3 B
+    show Rqc.Spectral.psi (labM2 (k + 3) 0 1) (Bᴴ * B) = zeta3 B
     rw [labM2_zero_one (k := k + 2)]; rfl
   have hz21a : ψ2 1 1 = zeta21 B := by
-    show Spectral.psi (labM2 (k + 3) 1 1) (Bᴴ * B) = zeta21 B
+    show Rqc.Spectral.psi (labM2 (k + 3) 1 1) (Bᴴ * B) = zeta21 B
     rw [labM2_one_one (k := k + 1)]; rfl
   have hz21b : ψ11 0 1 = zeta21 B := by
-    show Spectral.psi (labM11 (k + 3) 0 1) (Bᴴ * B) = zeta21 B
+    show Rqc.Spectral.psi (labM11 (k + 3) 0 1) (Bᴴ * B) = zeta21 B
     rw [labM11_zero_one (k := k + 1)]; rfl
   have hz111 : ψ11 2 1 = zeta111 B := by
-    show Spectral.psi (labM11 (k + 3) 2 1) (Bᴴ * B) = zeta111 B
+    show Rqc.Spectral.psi (labM11 (k + 3) 2 1) (Bᴴ * B) = zeta111 B
     rw [labM11_two_one (k := k)]; rfl
   have hze : ψ11 1 1 = Psi11 B 2 := by
-    show Spectral.psi (labM11 (k + 3) 1 1) (Bᴴ * B)
-      = if h : 2 - 1 < k + 3 then Spectral.psi (labM11 (k + 3) ⟨2 - 1, h⟩ 1)
+    show Rqc.Spectral.psi (labM11 (k + 3) 1 1) (Bᴴ * B)
+      = if h : 2 - 1 < k + 3 then Rqc.Spectral.psi (labM11 (k + 3) ⟨2 - 1, h⟩ 1)
           (Setting.stepMat B) else 0
     rw [dite_eq_left (by omega)]; rfl
   have hP2 : ∀ i : Fin (k + 1), Psi2 B ((i : ℕ) + 3) = ψ2 i.succ.succ 1 := by
     intro i
     have hlt : (i : ℕ) + 3 - 1 < k + 3 := by omega
     show (if h : (i : ℕ) + 3 - 1 < k + 3
-        then Spectral.psi (labM2 (k + 3) ⟨(i : ℕ) + 3 - 1, h⟩ 1) (Setting.stepMat B) else 0)
+        then Rqc.Spectral.psi (labM2 (k + 3) ⟨(i : ℕ) + 3 - 1, h⟩ 1) (Setting.stepMat B) else 0)
       = ψ2 i.succ.succ 1
     rw [dite_eq_left hlt]
     have hval : (⟨(i : ℕ) + 3 - 1, hlt⟩ : Fin (k + 3)) = i.succ.succ := by
@@ -194,7 +198,7 @@ theorem exactT2 (H : Spectral.HarishChandra (k + 3)) (hB : IsUnit B.det) (t : �
     intro i
     have hlt : (i : ℕ) + 4 - 1 < k + 3 := by omega
     show (if h : (i : ℕ) + 4 - 1 < k + 3
-        then Spectral.psi (labM11 (k + 3) ⟨(i : ℕ) + 4 - 1, h⟩ 1) (Setting.stepMat B) else 0)
+        then Rqc.Spectral.psi (labM11 (k + 3) ⟨(i : ℕ) + 4 - 1, h⟩ 1) (Setting.stepMat B) else 0)
       = ψ11 i.succ.succ.succ 1
     rw [dite_eq_left hlt]
     have hval : (⟨(i : ℕ) + 4 - 1, hlt⟩ : Fin (k + 3)) = i.succ.succ.succ := by
@@ -247,8 +251,8 @@ private theorem et2_labM2_sub {k : ℕ} (m : Fin (k + 1)) (n : ℝ) (j : Fin (k 
       = (if j = 0 then (2 : ℝ) else 0) + (if j = m then n else 0) := by
   obtain ⟨j, hj⟩ := j
   rcases j with _ | j
-  · simp [labM2, lab2, shift, CChannel.partLabel]; ring
-  · simp [labM2, lab2, shift, CChannel.partLabel, Fin.ext_iff]
+  · simp [labM2, lab2, shift, Rqc.partLabel]; ring
+  · simp [labM2, lab2, shift, Rqc.partLabel, Fin.ext_iff]
 
 private theorem et2_labM11_sub {k : ℕ} (m : Fin (k + 2)) (n : ℝ) (j : Fin (k + 2)) :
     labM11 (k + 2) m n j - staircase (k + 2) j
@@ -256,9 +260,9 @@ private theorem et2_labM11_sub {k : ℕ} (m : Fin (k + 2)) (n : ℝ) (j : Fin (k
         + (if j = m then n else 0) := by
   obtain ⟨j, hj⟩ := j
   rcases j with _ | _ | j
-  · simp [labM11, lab11, shift, CChannel.partLabel, Fin.ext_iff]; ring
-  · simp [labM11, lab11, shift, CChannel.partLabel, Fin.ext_iff]; ring
-  · simp [labM11, lab11, shift, CChannel.partLabel, Fin.ext_iff]
+  · simp [labM11, lab11, shift, Rqc.partLabel, Fin.ext_iff]; ring
+  · simp [labM11, lab11, shift, Rqc.partLabel, Fin.ext_iff]; ring
+  · simp [labM11, lab11, shift, Rqc.partLabel, Fin.ext_iff]
 
 private theorem et2_sum2 {K : ℕ} (a b : Fin K) (x y : ℝ) (F : Fin K → ℝ)
     (hF : ∀ j, F j = (if j = a then x else 0) + (if j = b then y else 0)) :

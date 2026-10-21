@@ -1,6 +1,7 @@
 import ExactEntropy.VarianceStatementFinal2
 import ExactEntropy.VarianceProof
 import ExactEntropy.Route2.Assembly
+import RqcLean.Spectral.PowerSums
 
 /-!
 # Proof of the θ-free variance bound `TheoremVar2'Final`
@@ -19,14 +20,14 @@ theorem theoremVar2'_final : TheoremVar2'Final := by
   show VarS B t ≤ _
   rw [VarS_eq B hB (by omega) t]
   refine (Route2.var_S_route2 hd B htr hε t).trans ?_
-  rw [show CChannel.κ d (Setting.stepC B) * (t : ℝ) = τ from rfl,
-    show CChannel.ε (Setting.stepC B) = ε B from rfl]
+  rw [show Rqc.PowerSums.κ d (Setting.stepC B) * (t : ℝ) = τ from rfl,
+    show Rqc.PowerSums.ε (Setting.stepC B) = ε B from rfl]
   unfold Route2.finalBound
   have hdR : (16 : ℝ) ≤ d := by exact_mod_cast hd
   have hκ : 0 ≤ κ B := by
     unfold κ
     have : 0 ≤ (d : ℝ) ^ 2 - 1 := by nlinarith
-    exact div_nonneg (mul_nonneg (by positivity) (CChannel.p2_nonneg _)) this
+    exact div_nonneg (mul_nonneg (by positivity) (Rqc.PowerSums.p2_nonneg _)) this
   have hτ : 0 ≤ τ := mul_nonneg hκ (Nat.cast_nonneg t)
   have hG := Route2.Gbar_explicit (d := d) (by omega)
   have hGb : 4.5 * Variance.Pointwise.Gbar d * τ / d

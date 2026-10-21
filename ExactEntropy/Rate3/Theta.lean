@@ -1,6 +1,7 @@
 import ExactEntropy.Rate3.Regroup
 import ExactEntropy.Rate2.OneStep3
 import RqcLean.Analysis.LogTaylor
+import RqcLean.Spectral.PowerSums
 
 /-!
 # Rate note 3, eq. (6.1): the ratio lemmas with the sharp constants of the table (l. 252–266)
@@ -163,11 +164,11 @@ private theorem th_core {a N κ e q D L ζ lam z C1 C2 C3 : ℝ}
   linarith [hy2, hXR, hX2, hR2, k1, k2]
 
 theorem theta2_sharp (hB : IsUnit B.det) (htr : (Setting.stepMat B).trace.re = d) (hd : 16 ≤ d)
-    (hε : CChannel.ε (Setting.stepC B) ≤ 1 / 33) (hp2 : 0 < CChannel.p (Setting.stepC B) 2)
+    (hε : Rqc.PowerSums.ε (Setting.stepC B) ≤ 1 / 33) (hp2 : 0 < Rqc.PowerSums.p (Setting.stepC B) 2)
     (t : ℕ) (m : ℕ) (hm : 3 ≤ m) (hmd : m ≤ d) :
-    let κ := CChannel.κ d (Setting.stepC B)
+    let κ := Rqc.PowerSums.κ d (Setting.stepC B)
     let τ := κ * t
-    let ε := CChannel.ε (Setting.stepC B)
+    let ε := Rqc.PowerSums.ε (Setting.stepC B)
     let q := Rate2.qq (Setting.stepC B)
     0 < Rate2.Psi2 B m ∧ 0 < OneStep.zeta B m ∧
       |t * Real.log (Rate2.Psi2 B m / OneStep.zeta B m) - τ * ((d : ℝ) - 3) / (d : ℝ) ^ 2|
@@ -179,10 +180,10 @@ theorem theta2_sharp (hB : IsUnit B.det) (htr : (Setting.stepMat B).trace.re = d
   have hε1 : ε < 1 := by linarith
   have hq0 : 0 ≤ q := div_nonneg (abs_nonneg _) hp2.le
   have hqe : q ≤ ε := by
-    show |CChannel.p c 3| / CChannel.p c 2 ≤ ε
-    rw [div_le_iff₀ hp2]; exact CChannel.abs_p3_le c
-  have hκ0 : 0 ≤ κ := (CChannel.pivR_κ_pos (by omega) c hp2).le
-  have hκ : κ ≤ 1.004 * ε ^ 2 := CChannel.pivR_κ_le_eps hd c
+    show |Rqc.PowerSums.p c 3| / Rqc.PowerSums.p c 2 ≤ ε
+    rw [div_le_iff₀ hp2]; exact Rqc.PowerSums.abs_p3_le c
+  have hκ0 : 0 ≤ κ := (Rqc.PowerSums.κ_pos (by omega) c hp2).le
+  have hκ : κ ≤ 1.004 * ε ^ 2 := Rqc.PowerSums.κ_le_eps hd c
   have he2 : ε ^ 2 ≤ 1 / 1089 := by nlinarith
   have hD : (16 : ℝ) ≤ d := by exact_mod_cast hd
   have hD0 : (0 : ℝ) < d := by linarith
@@ -252,11 +253,11 @@ theorem theta2_sharp (hB : IsUnit B.det) (htr : (Setting.stepMat B).trace.re = d
   exact mul_le_mul_of_nonneg_left hcore (Nat.cast_nonneg t)
 
 theorem theta11_sharp (hB : IsUnit B.det) (htr : (Setting.stepMat B).trace.re = d) (hd : 16 ≤ d)
-    (hε : CChannel.ε (Setting.stepC B) ≤ 1 / 33) (hp2 : 0 < CChannel.p (Setting.stepC B) 2)
+    (hε : Rqc.PowerSums.ε (Setting.stepC B) ≤ 1 / 33) (hp2 : 0 < Rqc.PowerSums.p (Setting.stepC B) 2)
     (t : ℕ) (m : ℕ) (hm : 4 ≤ m) (hmd : m ≤ d) :
-    let κ := CChannel.κ d (Setting.stepC B)
+    let κ := Rqc.PowerSums.κ d (Setting.stepC B)
     let τ := κ * t
-    let ε := CChannel.ε (Setting.stepC B)
+    let ε := Rqc.PowerSums.ε (Setting.stepC B)
     let q := Rate2.qq (Setting.stepC B)
     0 < Rate2.Psi11 B m ∧ 0 < OneStep.zeta B m ∧
       |t * Real.log (Rate2.Psi11 B m / OneStep.zeta B m) + τ * ((d : ℝ) + 3) / (d : ℝ) ^ 2|
@@ -268,10 +269,10 @@ theorem theta11_sharp (hB : IsUnit B.det) (htr : (Setting.stepMat B).trace.re = 
   have hε1 : ε < 1 := by linarith
   have hq0 : 0 ≤ q := div_nonneg (abs_nonneg _) hp2.le
   have hqe : q ≤ ε := by
-    show |CChannel.p c 3| / CChannel.p c 2 ≤ ε
-    rw [div_le_iff₀ hp2]; exact CChannel.abs_p3_le c
-  have hκ0 : 0 ≤ κ := (CChannel.pivR_κ_pos (by omega) c hp2).le
-  have hκ : κ ≤ 1.004 * ε ^ 2 := CChannel.pivR_κ_le_eps hd c
+    show |Rqc.PowerSums.p c 3| / Rqc.PowerSums.p c 2 ≤ ε
+    rw [div_le_iff₀ hp2]; exact Rqc.PowerSums.abs_p3_le c
+  have hκ0 : 0 ≤ κ := (Rqc.PowerSums.κ_pos (by omega) c hp2).le
+  have hκ : κ ≤ 1.004 * ε ^ 2 := Rqc.PowerSums.κ_le_eps hd c
   have he2 : ε ^ 2 ≤ 1 / 1089 := by nlinarith
   have hD : (16 : ℝ) ≤ d := by exact_mod_cast hd
   have hD0 : (0 : ℝ) < d := by linarith

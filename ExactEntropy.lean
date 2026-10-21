@@ -1,16 +1,7 @@
 -- Theorems 1–2 (see `ExactEntropy/README.md`): `Main.main_explicit` / `Main.main_clean`
-import ExactEntropy.Spectral.Alternant
-import ExactEntropy.HC.BoxIntegral
-import ExactEntropy.HC.DirichletRow
-import ExactEntropy.HC.Secular
-import ExactEntropy.HC.Peel
-import ExactEntropy.HC.Assembly
-import ExactEntropy.CChannel.Basic
-import ExactEntropy.CChannel.CharFormula22
 import ExactEntropy.CChannel.Zeta4
 import ExactEntropy.CChannel.Zeta4Proof
 import ExactEntropy.CChannel.Em2SqAlg
-import ExactEntropy.CChannel.PivotFacts
 import ExactEntropy.CChannel.PivotAlgebra
 import ExactEntropy.CChannel.PivotRel
 import ExactEntropy.CChannel.PivotM1
@@ -26,7 +17,6 @@ import ExactEntropy.Analysis.DiffUnderIntegral
 import ExactEntropy.Analysis.DClosedForm
 import ExactEntropy.Walk.Process
 import ExactEntropy.Walk.GramSchmidt
-import ExactEntropy.Spectral.Psi
 import ExactEntropy.Walk.Moments
 import ExactEntropy.Brownian.Model
 import ExactEntropy.Setting

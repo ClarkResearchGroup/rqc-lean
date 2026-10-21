@@ -3,6 +3,7 @@ import ExactEntropy.Rate3.Theta
 import ExactEntropy.Rate3.Brackets
 import ExactEntropy.Rate3.Drift
 import ExactEntropy.Rate3.BulkInstScalar
+import RqcLean.Spectral.PowerSums
 
 /-!
 # Rate note 3, Corollary 6.2: the two bulk brackets (l. 296–318)
@@ -38,25 +39,25 @@ section process
 
 variable {k : ℕ} (B : Matrix (Fin (k + 3)) (Fin (k + 3)) ℂ) (hB : IsUnit B.det)
   (htr : (Setting.stepMat B).trace.re = (k + 3 : ℕ)) (hd : 16 ≤ k + 3)
-  (hε : CChannel.ε (Setting.stepC B) ≤ 1 / 33) (hp2 : 0 < CChannel.p (Setting.stepC B) 2)
+  (hε : Rqc.PowerSums.ε (Setting.stepC B) ≤ 1 / 33) (hp2 : 0 < Rqc.PowerSums.p (Setting.stepC B) 2)
   (t : ℕ) (ht : 1 ≤ t) (hτd : Rate2.tau3 B t ≤ ((k + 3 : ℕ) : ℝ) / 8)
 
 include hd hp2 ht hτd in
 private theorem bi_facts :
-    0 < Rate2.tau3 B t ∧ 0 < CChannel.κ (k + 3) (Setting.stepC B)
-      ∧ 0 ≤ CChannel.ε (Setting.stepC B) ∧ 0 ≤ Rate2.qq (Setting.stepC B)
-      ∧ Rate2.qq (Setting.stepC B) ≤ CChannel.ε (Setting.stepC B)
-      ∧ CChannel.κ (k + 3) (Setting.stepC B) ≤ 1.004 * CChannel.ε (Setting.stepC B) ^ 2
+    0 < Rate2.tau3 B t ∧ 0 < Rqc.PowerSums.κ (k + 3) (Setting.stepC B)
+      ∧ 0 ≤ Rqc.PowerSums.ε (Setting.stepC B) ∧ 0 ≤ Rate2.qq (Setting.stepC B)
+      ∧ Rate2.qq (Setting.stepC B) ≤ Rqc.PowerSums.ε (Setting.stepC B)
+      ∧ Rqc.PowerSums.κ (k + 3) (Setting.stepC B) ≤ 1.004 * Rqc.PowerSums.ε (Setting.stepC B) ^ 2
       ∧ Rate2.tau3 B t / ((k + 3 : ℕ) : ℝ) ^ 2 ≤ 1 / 128
       ∧ Rate2.tau3 B t / ((k + 3 : ℕ) : ℝ) / ((k + 3 : ℕ) : ℝ) ≤ 1 / 128
       ∧ Rate2.tau3 B t / ((k + 3 : ℕ) : ℝ) ≤ 1 / 8
       ∧ Rate2.tau3 B t / ((k + 3 : ℕ) : ℝ) ^ 2 * Real.log ((k + 3 : ℕ) : ℝ) ≤ 1 / 8 * 0.1732868
       ∧ 0 ≤ Real.log ((k + 3 : ℕ) : ℝ) := by
   set c := Setting.stepC B with hc
-  have hκ0 : 0 < CChannel.κ (k + 3) c := CChannel.pivR_κ_pos (by omega) c hp2
+  have hκ0 : 0 < Rqc.PowerSums.κ (k + 3) c := Rqc.PowerSums.κ_pos (by omega) c hp2
   have htR : (1 : ℝ) ≤ t := by exact_mod_cast ht
   have hτ0 : 0 < Rate2.tau3 B t := by
-    show 0 < CChannel.κ (k + 3) c * t
+    show 0 < Rqc.PowerSums.κ (k + 3) c * t
     exact mul_pos hκ0 (by linarith)
   have hdR : (16 : ℝ) ≤ ((k + 3 : ℕ) : ℝ) := by exact_mod_cast hd
   have hd0 : (0 : ℝ) < ((k + 3 : ℕ) : ℝ) := by linarith
@@ -74,8 +75,8 @@ private theorem bi_facts :
     ring
   have hL := bi_logd_div hdR
   have hL0 : 0 ≤ Real.log ((k + 3 : ℕ) : ℝ) / ((k + 3 : ℕ) : ℝ) := by positivity
-  refine ⟨hτ0, hκ0, CChannel.pivR_eps_nonneg c, div_nonneg (abs_nonneg _) hp2.le,
-    (div_le_iff₀ hp2).mpr (CChannel.pivR_abs_p3_le c), CChannel.pivR_κ_le_eps hd c,
+  refine ⟨hτ0, hκ0, Rqc.PowerSums.eps_nonneg c, div_nonneg (abs_nonneg _) hp2.le,
+    (div_le_iff₀ hp2).mpr (Rqc.PowerSums.abs_p3_le c), Rqc.PowerSums.κ_le_eps hd c,
     h2 ▸ h3, h3, hξ, ?_, hlog0⟩
   rw [h4]
   exact mul_le_mul hξ hL hL0 (by norm_num)
@@ -89,12 +90,12 @@ theorem bulk_gamma :
             - Rate.zB (k + 3) (Rate2.tau3 B t) m * gammaB (k + 3) (Rate2.tau3 B t) m|
       ≤ Rate2.tau3 B t * Rate2.qq (Setting.stepC B) / ((k + 3 : ℕ) : ℝ) ^ 2
           * (0.508 + 2.354 * Real.log ((k + 3 : ℕ) : ℝ) + 0.508 * Rate2.tau3 B t)
-        + 1.692 * CChannel.ε (Setting.stepC B) ^ 2 := by
+        + 1.692 * Rqc.PowerSums.ε (Setting.stepC B) ^ 2 := by
   obtain ⟨hτ0, hκ0, hε0, hq0, hqε, hκε, ht2, ht2', hξ8, htl, hlog0⟩ :=
     bi_facts B hd hp2 t ht hτd
   set c := Setting.stepC B with hc
   set τ := Rate2.tau3 B t with hτdef
-  set ε := CChannel.ε c with hεdef
+  set ε := Rqc.PowerSums.ε c with hεdef
   set q := Rate2.qq c with hqdef
   set D : ℝ := ((k + 3 : ℕ) : ℝ) with hDdef
   obtain ⟨hc0, hcle⟩ := cE_le hd c hε
@@ -226,14 +227,14 @@ theorem bulk_beta :
             - Rate.zB (k + 3) (Rate2.tau3 B t) m * betaB (k + 3) (Rate2.tau3 B t) m|
       ≤ Rate2.tau3 B t * Rate2.qq (Setting.stepC B) / ((k + 3 : ℕ) : ℝ) ^ 2
           * (2.45 + 11.46 * Real.log ((k + 3 : ℕ) : ℝ))
-        + 8.426 * CChannel.ε (Setting.stepC B) ^ 2 := by
+        + 8.426 * Rqc.PowerSums.ε (Setting.stepC B) ^ 2 := by
   obtain ⟨hτ0, hκ0, hε0, hq0, hqε, hκε, ht2, ht2', hξ8, htl, hlog0⟩ :=
     bi_facts B hd hp2 t ht hτd
   set c := Setting.stepC B with hc
   set τ := Rate2.tau3 B t with hτdef
-  set ε := CChannel.ε c with hεdef
+  set ε := Rqc.PowerSums.ε c with hεdef
   set q := Rate2.qq c with hqdef
-  set κ := CChannel.κ (k + 3) c with hκdef
+  set κ := Rqc.PowerSums.κ (k + 3) c with hκdef
   set D : ℝ := ((k + 3 : ℕ) : ℝ) with hDdef
   obtain ⟨hc0, hcle⟩ := cE_le hd c hε
   obtain ⟨hη0, hηle, hη1⟩ := etab_le hd c hε hp2

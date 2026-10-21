@@ -2,6 +2,7 @@ import ExactEntropy.Fluct.Process
 import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
 import Mathlib.Analysis.Convex.Jensen
 import Mathlib.Analysis.Matrix.PosDef
+import ExactEntropy.Walk.Process
 
 /-!
 # `0 ≤ S_t ≤ log d`
