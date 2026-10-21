@@ -1,6 +1,7 @@
 import ExactEntropy.Variance.UpperGrad
 import RqcLean.Probability.Integrable
 import ExactEntropy.HaarStep
+import RqcLean.Matrix.Klein
 
 /-!
 # Proposition A for `f = S`: `Var S_t ≤ 8tε²/((1−ε)²d) · E G(X_t)`
@@ -14,6 +15,7 @@ import ExactEntropy.HaarStep
 * the tower property collapses `E P^{t−j} G (X_j) = E G(X_t)`.
 -/
 
+open Rqc
 open MeasureTheory Matrix
 open scoped ComplexOrder
 
@@ -53,9 +55,9 @@ theorem WinReg.sub {f g : Mat → ℝ} (hf : WinReg f) (hg : WinReg g) :
   refine ⟨hc.sub hc', M + M', fun X hX => ?_⟩
   exact (abs_sub _ _).trans (add_le_add (hM X hX) (hM' X hX))
 
-theorem WinReg_Gm : WinReg (Gm (d := d)) := by
+theorem WinReg_Gm : WinReg (Rqc.vnGradSq (d := d)) := by
   have h := (WinReg_sqrtGm (d := d)).sq
-  have e : (fun X : Mat => Real.sqrt (Gm X) ^ 2) = Gm := funext fun X => Real.sq_sqrt (Gm_nonneg X)
+  have e : (fun X : Mat => Real.sqrt (Rqc.vnGradSq X) ^ 2) = Rqc.vnGradSq := funext fun X => Real.sq_sqrt (Gm_nonneg X)
   rwa [e] at h
 
 theorem integral_X_succ_W {g : Mat → ℝ} (hg : WinReg g) {B : Mat} (hB : IsUnit B.det) (t : ℕ) :
@@ -146,9 +148,9 @@ theorem Pk_sq_le {f : Mat → ℝ} (hf : WinReg f) {B : Mat} (hB : IsUnit B.det)
       (Pk_mono (hf.P1step hB).sq (hf.sq.P1step hB) hB (fun Y hY => P1_sq_le hf hB hY) k hX)
 
 theorem GammaF_sq_le {B : Mat} (hB : IsUnit B.det) (s : ℕ) {X : Mat} (hX : X.PosDef) :
-    GammaF B s X ^ 2 ≤ Pk B Gm s X := by
+    GammaF B s X ^ 2 ≤ Pk B Rqc.vnGradSq s X := by
   have h := Pk_sq_le WinReg_sqrtGm hB s hX
-  have e : (fun X : Mat => Real.sqrt (Gm X) ^ 2) = Gm := funext fun X => Real.sq_sqrt (Gm_nonneg X)
+  have e : (fun X : Mat => Real.sqrt (Rqc.vnGradSq X) ^ 2) = Rqc.vnGradSq := funext fun X => Real.sq_sqrt (Gm_nonneg X)
   rwa [e] at h
 
 /-! ## Phase invariance from unitarity -/
@@ -173,18 +175,18 @@ include hε0 hε3 hC hBB hup hlo
 
 /-- `cvar (P^s S)(Y) ≤ (2/d)(2ε/(1−ε))² P^{s+1} G (Y)` -/
 theorem cvar_le (hd : 0 < d) (hP : PoincareU d) {Y : Mat} (hY : Y.PosDef) (s : ℕ) :
-    cvar B (Pk B Sm s) Y ≤ 2 / (d : ℝ) * (2 * ε / (1 - ε)) ^ 2 * Pk B Gm (s + 1) Y := by
+    cvar B (Pk B Rqc.vnEntropy s) Y ≤ 2 / (d : ℝ) * (2 * ε / (1 - ε)) ^ 2 * Pk B Rqc.vnGradSq (s + 1) Y := by
   have hε1 : ε < 1 := by linarith
   have hB := isUnit_det_of_BB hε1 hBB hlo
   set κ := 2 * ε / (1 - ε)
   have hg := continuous_g hB hY s
   have hΓ := continuous_Gamma_g hB hY s κ
   have hph : ∀ (u v : Rqc.UG d) (z : ℂ), (v : Mat) = z • (u : Mat) →
-      Pk B Sm s (HaarTwirl.step B v Y) = Pk B Sm s (HaarTwirl.step B u Y) :=
+      Pk B Rqc.vnEntropy s (HaarTwirl.step B v Y) = Pk B Rqc.vnEntropy s (HaarTwirl.step B u Y) :=
     fun u v z h => g_phase _ B Y (star_mul_self_of_smul hd h) u v h
   have hPo := hP _ _ hg hΓ hph (g_upperGrad hε0 hε3 hC hBB hup hlo hY s)
-  have hcv : cvar B (Pk B Sm s) Y = ∫ u, (Pk B Sm s (HaarTwirl.step B u Y)
-      - ∫ w, Pk B Sm s (HaarTwirl.step B w Y) ∂Rqc.haarU) ^ 2 ∂Rqc.haarU := by
+  have hcv : cvar B (Pk B Rqc.vnEntropy s) Y = ∫ u, (Pk B Rqc.vnEntropy s (HaarTwirl.step B u Y)
+      - ∫ w, Pk B Rqc.vnEntropy s (HaarTwirl.step B w Y) ∂Rqc.haarU) ^ 2 ∂Rqc.haarU := by
     unfold cvar P1
     rw [Rqc.sq_integral_sub _ (Rqc.integrable_of_continuous _ hg)
       (Rqc.integrable_of_continuous _ (hg.pow 2))]
@@ -192,7 +194,7 @@ theorem cvar_le (hd : 0 < d) (hP : PoincareU d) {Y : Mat} (hY : Y.PosDef) (s : �
   refine hPo.trans ?_
   have hGm := (WinReg_Gm (d := d)).Pkstep hB s
   have hint : ∫ u, (κ * GammaF B s (HaarTwirl.step B u Y)) ^ 2 ∂Rqc.haarU
-      ≤ κ ^ 2 * Pk B Gm (s + 1) Y := by
+      ≤ κ ^ 2 * Pk B Rqc.vnGradSq (s + 1) Y := by
     rw [Pk_succ', P1, ← integral_const_mul]
     refine integral_mono (Rqc.integrable_of_continuous _ (hΓ.pow 2))
       ((integrable_comp_step hGm hB hY).const_mul _) fun u => ?_
@@ -201,36 +203,36 @@ theorem cvar_le (hd : 0 < d) (hP : PoincareU d) {Y : Mat} (hY : Y.PosDef) (s : �
     exact mul_le_mul_of_nonneg_left (GammaF_sq_le hB s (step_posDef hB hY u)) (sq_nonneg _)
   have h2d : 0 ≤ 2 / (d : ℝ) := by positivity
   calc 2 / (d : ℝ) * ∫ u, (κ * GammaF B s (HaarTwirl.step B u Y)) ^ 2 ∂Rqc.haarU
-      ≤ 2 / (d : ℝ) * (κ ^ 2 * Pk B Gm (s + 1) Y) := mul_le_mul_of_nonneg_left hint h2d
+      ≤ 2 / (d : ℝ) * (κ ^ 2 * Pk B Rqc.vnGradSq (s + 1) Y) := mul_le_mul_of_nonneg_left hint h2d
     _ = _ := by ring
 
 /-- **Proposition A** for `f = S`:
 `Var S(X_t) ≤ 8tε²/((1−ε)² d) · E G(X_t)`. -/
 theorem propA_S (hd : 0 < d) (hP : PoincareU d) (t : ℕ) :
-    pvar t (Sm ∘ Walk.X B t) ≤
-      8 * t * ε ^ 2 / ((1 - ε) ^ 2 * d) * ∫ V, Gm (Walk.X B t V) ∂Walk.P t := by
+    pvar t (Rqc.vnEntropy ∘ Walk.X B t) ≤
+      8 * t * ε ^ 2 / ((1 - ε) ^ 2 * d) * ∫ V, Rqc.vnGradSq (Walk.X B t V) ∂Walk.P t := by
   have hε1 : ε < 1 := by linarith
   have h1ε : 0 < 1 - ε := by linarith
   have hB := isUnit_det_of_BB hε1 hBB hlo
   rw [var_telescope_W WinReg_Sm hB t]
   set c := 2 / (d : ℝ) * (2 * ε / (1 - ε)) ^ 2
   have hterm : ∀ j ∈ Finset.range t,
-      ∫ V, cvar B (Pk B Sm (t - 1 - j)) (Walk.X B j V) ∂Walk.P j
-        ≤ c * ∫ V, Gm (Walk.X B t V) ∂Walk.P t := by
+      ∫ V, cvar B (Pk B Rqc.vnEntropy (t - 1 - j)) (Walk.X B j V) ∂Walk.P j
+        ≤ c * ∫ V, Rqc.vnGradSq (Walk.X B t V) ∂Walk.P t := by
     intro j hj
     have hj' : j < t := Finset.mem_range.mp hj
-    have hcont1 : Continuous fun V => cvar B (Pk B Sm (t - 1 - j)) (Walk.X B j V) := by
-      have hw : WinReg (cvar B (Pk B Sm (t - 1 - j))) :=
+    have hcont1 : Continuous fun V => cvar B (Pk B Rqc.vnEntropy (t - 1 - j)) (Walk.X B j V) := by
+      have hw : WinReg (cvar B (Pk B Rqc.vnEntropy (t - 1 - j))) :=
         ((WinReg_Sm.Pkstep hB _).sq.P1step hB).sub ((WinReg_Sm.Pkstep hB _).P1step hB).sq
       exact hw.continuous_X hB j
-    have hcont2 : Continuous fun V => c * Pk B Gm (t - 1 - j + 1) (Walk.X B j V) :=
+    have hcont2 : Continuous fun V => c * Pk B Rqc.vnGradSq (t - 1 - j + 1) (Walk.X B j V) :=
       ((WinReg_Gm.Pkstep hB _).const_mul c).continuous_X hB j
-    calc ∫ V, cvar B (Pk B Sm (t - 1 - j)) (Walk.X B j V) ∂Walk.P j
-        ≤ ∫ V, c * Pk B Gm (t - 1 - j + 1) (Walk.X B j V) ∂Walk.P j :=
+    calc ∫ V, cvar B (Pk B Rqc.vnEntropy (t - 1 - j)) (Walk.X B j V) ∂Walk.P j
+        ≤ ∫ V, c * Pk B Rqc.vnGradSq (t - 1 - j + 1) (Walk.X B j V) ∂Walk.P j :=
           integral_mono (Rqc.integrable_of_continuous _ hcont1)
             (Rqc.integrable_of_continuous _ hcont2) fun V =>
             cvar_le hε0 hε3 hC hBB hup hlo hd hP (Walk.X_posDef B hB j V) (t - 1 - j)
-      _ = c * ∫ V, Gm (Walk.X B t V) ∂Walk.P t := by
+      _ = c * ∫ V, Rqc.vnGradSq (Walk.X B t V) ∂Walk.P t := by
           rw [integral_const_mul, ← tower_W WinReg_Gm hB]
           have : j + (t - 1 - j + 1) = t := by omega
           rw [this]

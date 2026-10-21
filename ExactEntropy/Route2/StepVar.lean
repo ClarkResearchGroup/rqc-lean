@@ -6,6 +6,12 @@ import ExactEntropy.PoincareProof.Main
 import RqcLean.Matrix.Frobenius
 import RqcLean.Matrix.SpecSum
 import RqcLean.Probability.Integrable
+import RqcLean.Matrix.EntropyGrad
+import RqcLean.Matrix.Frame
+import RqcLean.Matrix.Klein
+import RqcLean.Matrix.Loewner
+import RqcLean.Matrix.SchurTest
+import RqcLean.Matrix.UnitaryInvariant
 
 /-!
 # One martingale step (route2 plan, row `StepVar`)
@@ -47,7 +53,7 @@ def qf (X : Mat) : ℝ := (X * X).trace.re / X.trace.re ^ 2
 
 /-- `LamSq ε X = Λ₀(G(ρ), tr ρ², δ)²`, `δ = log((1+ε)/(1-ε))` -/
 def LamSq (ε : ℝ) (X : Mat) : ℝ :=
-  Lam0 d (Gm X) (qf X) (Real.log ((1 + ε) / (1 - ε))) ^ 2
+  Lam0 d (Rqc.vnGradSq X) (qf X) (Real.log ((1 + ε) / (1 - ε))) ^ 2
 
 theorem trace_conj_unitary {Q : Mat} (hQ : Q ∈ unitaryGroup (Fin d) ℂ) (X : Mat) :
     (Q * X * Qᴴ).trace = X.trace := by
@@ -107,7 +113,7 @@ theorem continuousOn_qf {a b : ℝ} (ha : 0 < a) :
       fun X _ => by rw [Subsingleton.elim X 0]
   refine continuous_trace_sq_re.continuousOn.div ((continuous_trace_re.pow 2).continuousOn) ?_
   intro X hX
-  exact pow_ne_zero _ (trace_re_pos (specIn_posDef ha hX) hd).ne'
+  exact pow_ne_zero _ (Rqc.trace_re_pos hd (specIn_posDef ha hX)).ne'
 
 theorem abs_Lam0_le {g q δ M : ℝ} (hg0 : 0 ≤ g) (hg : g ≤ M) (hq0 : 0 ≤ q) (hq : q ≤ 1) :
     |Lam0 d g q δ| ≤ 1 + (2 * Real.sqrt M + 1) + |δ| * Real.sqrt d := by
@@ -195,7 +201,7 @@ theorem trace_Zbar (hB : IsUnit B.det) (hG : IsUnit G.det) (s : ℕ) : (Zbar B G
 
 /-- `re tr(Z̄²) ≤ P^s G (G Gᴴ)` (Jensen and the spectral swap) -/
 theorem trace_Zbar_sq_le (hB : IsUnit B.det) (hG : IsUnit G.det) (s : ℕ) :
-    (Zbar B G s * Zbar B G s).trace.re ≤ Pk B Gm s (G * Gᴴ) := by
+    (Zbar B G s * Zbar B G s).trace.re ≤ Pk B Rqc.vnGradSq s (G * Gᴴ) := by
   rw [frobSq_herm (Zbar_herm B G s)]
   unfold Zbar
   rw [frobSq_conj_eq_Nw, (IsSpectral.Pk Gm_spectral B s).swap G]
@@ -253,10 +259,10 @@ theorem push_Nst (B G C : Mat) (s : ℕ) (V : Fin s → Rqc.UG d) (u : Rqc.UG d)
 
 /-- `Φ(u, V) = ‖D_K(u)‖₂²` along the future path `V` -/
 def Phi (B G C : Mat) (s : ℕ) (u : Rqc.UG d) (V : Fin s → Rqc.UG d) : ℝ :=
-  Nw (push B s V (Gᴴ * G)) (DK B G C s V u)
+  Rqc.sandwichNormSq (push B s V (Gᴴ * G)) (DK B G C s V u)
 
 theorem Phi_eq (B G C : Mat) (s : ℕ) (u : Rqc.UG d) (V : Fin s → Rqc.UG d) :
-    Phi B G C s u V = Nw ((G * Walk.W B s V)ᴴ * (G * Walk.W B s V))
+    Phi B G C s u V = Rqc.sandwichNormSq ((G * Walk.W B s V)ᴴ * (G * Walk.W B s V))
       (gradS ((G * Walk.W B s V)ᴴ * (1 + Cu C u) * (G * Walk.W B s V))
         - gradS ((G * Walk.W B s V)ᴴ * (G * Walk.W B s V))) := by
   unfold Phi DK; rw [push_N0, push_Nst]
@@ -313,7 +319,7 @@ theorem int_Phi_le (hd : 2 ≤ d) (hB : IsUnit B.det) (hG : IsUnit G.det) (hC0 :
   rcases hp0'.lt_or_eq with hp0 | hp0
   · have hδ := (r_facts hε0 hε1).2.2
     have key := EU_D_sq_le hd (Mfr F) (Y0 F) C (Y0_isHermitian F) hC (trace_Gam hT) (trace_Y0 hF)
-      hC0 (((Mfr F)ᴴ * Mfr F * ((Mfr F)ᴴ * Mfr F)).trace.re) (Gm (Fᴴ * F)) (Gm (Fᴴ * F))
+      hC0 (((Mfr F)ᴴ * Mfr F * ((Mfr F)ᴴ * Mfr F)).trace.re) (Rqc.vnGradSq (Fᴴ * F)) (Rqc.vnGradSq (Fᴴ * F))
       ((C * C).trace.re) (Real.log ((1 + ε) / (1 - ε))) ε (trace_Gam_sq F) (q_le_one hT)
       (trace_Y0_sq hF) (Gm_nonneg _) le_rfl (trace_herm_sq C hC) hp0 hδ hε1
       (fun U => Phi B G C s U V) (fun U => Phi_nonneg B G C s U V) (fun U => by
@@ -340,7 +346,7 @@ theorem int_Phi_le (hd : 2 ≤ d) (hB : IsUnit B.det) (hG : IsUnit G.det) (hC0 :
       unfold Phi DK Nst
       have hu : (u : Mat) * (u : Mat)ᴴ = 1 := mem_unitaryGroup_iff.mp u.2
       rw [hC0', add_zero, Matrix.mul_one, hu, Matrix.mul_one, sub_self]
-      simp [Nw]
+      simp [Rqc.sandwichNormSq]
     simp_rw [hz, integral_zero]
     rw [← hp0]; simp
 
@@ -411,15 +417,15 @@ theorem var_RR_le (hd : 2 ≤ d) (hB : IsUnit B.det) (hG : IsUnit G.det) (hC0 : 
 /-- **One martingale step** (factor form `Y = G Gᴴ`). -/
 theorem cvar_step_le_G (hd : 2 ≤ d) (hBB : B * Bᴴ = 1 + C) (hG : IsUnit G.det)
     (hC0 : C.trace = 0) (s : ℕ) :
-    cvar B (Pk B Sm s) (G * Gᴴ)
-      ≤ (Real.sqrt ((C * C).trace.re / ((d : ℝ) ^ 2 - 1) * Pk B Gm s (G * Gᴴ))
+    cvar B (Pk B Rqc.vnEntropy s) (G * Gᴴ)
+      ≤ (Real.sqrt ((C * C).trace.re / ((d : ℝ) ^ 2 - 1) * Pk B Rqc.vnGradSq s (G * Gᴴ))
         + Real.sqrt (8 * ε ^ 2 / d * ((C * C).trace.re / ((d : ℝ) ^ 2 - 1)) * (1 - ε)⁻¹ ^ 4
             * Pk B (LamSq ε) s (G * Gᴴ))) ^ 2 := by
   have hB := isUnit_det_of_BB hε1 hBB hlo
-  set A := (C * C).trace.re / ((d : ℝ) ^ 2 - 1) * Pk B Gm s (G * Gᴴ) with hA
+  set A := (C * C).trace.re / ((d : ℝ) ^ 2 - 1) * Pk B Rqc.vnGradSq s (G * Gᴴ) with hA
   set Bv := 8 * ε ^ 2 / d * ((C * C).trace.re / ((d : ℝ) ^ 2 - 1)) * (1 - ε)⁻¹ ^ 4
     * Pk B (LamSq ε) s (G * Gᴴ) with hBv
-  set c := Pk B Sm s (Gᴴ * G) with hc
+  set c := Pk B Rqc.vnEntropy s (Gᴴ * G) with hc
   have hRc := continuous_RR hB hG hε1 hlo s
   have hlc : Continuous fun u : Rqc.UG d => ellR B G C s u := by
     unfold ellR
@@ -432,7 +438,7 @@ theorem cvar_step_le_G (hd : 2 ≤ d) (hBB : B * Bᴴ = 1 + C) (hG : IsUnit G.de
   have il := integrable_haarU_of_continuous _ hlc
   have ih := integrable_haarU_of_continuous _ hhc
   -- cvar as a variance of `hR`
-  have hcv : cvar B (Pk B Sm s) (G * Gᴴ)
+  have hcv : cvar B (Pk B Rqc.vnEntropy s) (G * Gᴴ)
       = ∫ u, (hR B G C s u - ∫ w, hR B G C s w ∂Rqc.haarU) ^ 2 ∂Rqc.haarU := by
     rw [Rqc.sq_integral_sub _ ih (integrable_haarU_of_continuous _ (hhc.pow 2))]
     unfold cvar P1
@@ -486,8 +492,8 @@ theorem cvar_step_le_G (hd : 2 ≤ d) (hBB : B * Bᴴ = 1 + C) (hG : IsUnit G.de
 `cvar (P^s S)(Y) ≤ (√(P · P^s Gm Y) + √(8ε²/d · P (1-ε)⁻⁴ · P^s LamSq Y))²`, `P = p₂/(d²−1)`. -/
 theorem cvar_step_le (hd : 2 ≤ d) (hBB : B * Bᴴ = 1 + C) (hC0 : C.trace = 0) {Y : Mat}
     (hY : Y.PosDef) (s : ℕ) :
-    cvar B (Pk B Sm s) Y
-      ≤ (Real.sqrt ((C * C).trace.re / ((d : ℝ) ^ 2 - 1) * Pk B Gm s Y)
+    cvar B (Pk B Rqc.vnEntropy s) Y
+      ≤ (Real.sqrt ((C * C).trace.re / ((d : ℝ) ^ 2 - 1) * Pk B Rqc.vnGradSq s Y)
         + Real.sqrt (8 * ε ^ 2 / d * ((C * C).trace.re / ((d : ℝ) ^ 2 - 1)) * (1 - ε)⁻¹ ^ 4
             * Pk B (LamSq ε) s Y)) ^ 2 := by
   obtain ⟨G, rfl, hG⟩ := exists_factor_of_posDef hY

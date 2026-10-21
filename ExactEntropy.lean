@@ -37,7 +37,6 @@ import ExactEntropy.Fluct.Process
 import ExactEntropy.Main
 import ExactEntropy.Statement
 import ExactEntropy.Proof
--- d⁻² fluctuation covariance (Rate note, `notes/rate_note/rate_note.tex`; see `notes/rate_formal_plan.md`)
 import ExactEntropy.Rate.Defs
 import ExactEntropy.Rate.Master1
 import ExactEntropy.Rate.HaarMoments
@@ -52,7 +51,6 @@ import ExactEntropy.Rate.ZStep
 import ExactEntropy.Rate.Zeta4Moment
 import ExactEntropy.Rate.Decomp
 import ExactEntropy.Rate.Main
--- exact d⁻² coefficient (Rate note 2, `notes/rate_note2/rate_note2.tex`; see `notes/rate2_formal_plan.md`)
 import ExactEntropy.Rate2.Defs
 import ExactEntropy.Rate2.Master2
 import ExactEntropy.Rate2.Weights2
@@ -73,7 +71,6 @@ import ExactEntropy.Rate2.Comp2Bulk
 import ExactEntropy.Rate2.Comp2
 import ExactEntropy.Rate2.Cubic
 import ExactEntropy.Rate2.Main
--- first-order p₃/p₂ term and O(ε²) error (Rate note 3, `notes/rate_note3/rate_note3.tex`; see `notes/rate3_formal_plan.md`)
 import ExactEntropy.Rate3.Defs
 import ExactEntropy.Rate3.Drift
 import ExactEntropy.Rate3.Sums
@@ -89,13 +86,11 @@ import ExactEntropy.Rate3.Main
 import ExactEntropy.Rate3.BoundaryGAux
 import ExactEntropy.Rate3.BoundaryG
 import ExactEntropy.Rate3.BulkInstScalar
--- Final forms (closed-form φ, all τ)
 import ExactEntropy.Final.EntropyBounds
 import ExactEntropy.Final.DBounds
 import ExactEntropy.Final.Profiles
 import ExactEntropy.Final.PhiGap
 import ExactEntropy.Final.Main
--- d⁻² term with a (1+τ)³log(2+τ) remainder (Rate note 4, `notes/rate_note4/rate_note4.tex`; see `notes/rate4_formal_plan.md`)
 import ExactEntropy.Rate4.Defs
 import ExactEntropy.Rate4.EulerMaclaurinJ
 import ExactEntropy.Rate4.Pointwise
@@ -110,12 +105,10 @@ import ExactEntropy.Rate4.Envelope
 import ExactEntropy.Rate4.Main
 import ExactEntropy.Variance.Telescope
 import ExactEntropy.Variance.Spectral
-import ExactEntropy.Variance.Klein
 import ExactEntropy.Variance.AffSq
 import ExactEntropy.Variance.Pointwise
 import ExactEntropy.Variance.MomentsScalar
 import ExactEntropy.Variance.Poincare
-import ExactEntropy.Variance.EntropyLoewner
 import ExactEntropy.Variance.OneStep1
 import ExactEntropy.Variance.Klein2
 import ExactEntropy.Variance.Moments
@@ -125,7 +118,6 @@ import ExactEntropy.Variance.UpperGrad
 import ExactEntropy.Variance.PropA
 import ExactEntropy.VarianceStatement
 import ExactEntropy.VarianceProof
--- proof of the Poincaré hypothesis `PoincareU d` (see `writeups/variance/poincare_plan.md`) and unconditional variance bounds
 import ExactEntropy.PoincareProof.Log
 import ExactEntropy.PoincareProof.Path
 import ExactEntropy.PoincareProof.UGPath
@@ -137,15 +129,9 @@ import ExactEntropy.VarianceStatementFinal
 import ExactEntropy.VarianceFinal
 import ExactEntropy.ConcStatement
 import ExactEntropy.ConcProof
--- Route2: θ-free variance bound (see `writeups/variance/route2_formal_plan.md`)
-import ExactEntropy.Route2.MatLog
-import ExactEntropy.Route2.LogIntegral
 import ExactEntropy.Route2.Scalar
 import ExactEntropy.Route2.Gradient
-import ExactEntropy.Route2.KleinM
-import ExactEntropy.Route2.ResolventPath
 import ExactEntropy.Route2.IncrTwirl
-import ExactEntropy.Route2.Schur
 import ExactEntropy.Route2.Increment
 import ExactEntropy.Route2.RUpperGrad
 import ExactEntropy.Route2.StepVar
@@ -159,7 +145,6 @@ import ExactEntropy.Od.Renyi
 import ExactEntropy.Od.Normalised
 import ExactEntropy.Od.MeanId
 import ExactEntropy.Od.MeanAllTau
-import ExactEntropy.Od.ResolventHalf
 import ExactEntropy.Od.StepM2
 import ExactEntropy.Od.StepM3
 import ExactEntropy.Od.StepMh
@@ -173,10 +158,8 @@ import ExactEntropy.ConcStatement3
 import ExactEntropy.ConcProof3
 import ExactEntropy.Theorem1LimStatement
 import ExactEntropy.Theorem1Lim
--- Theorems P, P′, N(1) for a finite Kraus family (exact_purity.tex, noise_floor.tex)
 import ExactEntropy.Noisy.Statement
 import ExactEntropy.Noisy.Proof
-
 import ExactEntropy.NoisyA.Statement
 import ExactEntropy.NoisyA.Proof
 import ExactEntropy.Noisy.BornTransfer

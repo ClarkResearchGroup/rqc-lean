@@ -3,6 +3,7 @@ import ExactEntropy.NoisyA.Normalise
 import ExactEntropy.NoisyA.Rates
 import RqcLean.Analysis.Moments
 import RqcLean.Matrix.Basic
+import RqcLean.Matrix.Loewner
 
 /-!
 # NoisyA/Fluct: Lemma 6 of `moment_theorem.tex` (one-step fluctuations)
@@ -475,7 +476,7 @@ theorem pointwise (n : ℕ) (hn : 1 ≤ n) : ∃ a b : ℝ, 0 ≤ a ∧ 0 ≤ b 
     apply mul_le_mul_of_nonneg_left _ hC₁
     nlinarith [mul_nonneg hε0 hη0]
   · obtain ⟨hlo, hhi⟩ := Rates.Cstar_bounds h hd0 (by linarith)
-    have h1 := Rates.abs_re_trace_mul_le hlo hhi hσ
+    have h1 := Rqc.abs_re_trace_mul_le_of_bounds hlo hhi hσ
     have h2 : (sig ρ U).trace.re = 1 := by rw [trace_sig, htr]; simp
     rw [h2, mul_one] at h1
     calc |xi ρ (Lfw (kraus B K) - 1) U| = |((Lfw (kraus B K) - 1) * sig ρ U).trace.re| := rfl

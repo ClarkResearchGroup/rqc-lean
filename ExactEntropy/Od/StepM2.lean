@@ -2,6 +2,8 @@ import ExactEntropy.Od.Normalised
 import ExactEntropy.Od.Scalar
 import RqcLean.Matrix.Frobenius
 import RqcLean.Matrix.Basic
+import RqcLean.Matrix.SqrtResolvent
+import RqcLean.Matrix.UnitaryInvariant
 
 /-!
 # Od/StepM2: one step and iteration for `m̃₂` (od plan, row `StepM2`; `od_note.tex` Lemma M2, Thm mom (a))
@@ -17,6 +19,7 @@ Throughout, `C` is Hermitian and traceless with `−ε ⪯ C ⪯ ε`, `C′ = cp
 * **`Em2n_le`**: `E m̃₂(X_t) ≤ e^{0.125 τ/d} (1 + τ/(1−ε)²)`, `τ = κ t`.
 -/
 
+open Rqc.SqrtResolvent
 open Matrix MeasureTheory Rqc
 open scoped ComplexOrder
 
@@ -375,7 +378,7 @@ theorem cp_hi (hhi : (ε • (1 : Mat) - C).PosSemidef) (u : UG d) :
   rw [← conj_sub_smul]
   exact hhi.mul_mul_conjTranspose_same (u : Mat)
 
-theorem integrable_frame {f : Mat → ℝ} (hf : Variance.WinReg f) (hfs : Variance.IsSpectral f)
+theorem integrable_frame {f : Mat → ℝ} (hf : Variance.WinReg f) (hfs : Rqc.IsSpectral f)
     (hBB : B * Bᴴ = 1 + C) (hB : IsUnit B.det) {F : Mat} (hY : (F * Fᴴ).PosDef) :
     Integrable (fun u => f (Fᴴ * (1 + cp C u) * F)) haarU := by
   have h := Variance.integrable_comp_step hf hB hY

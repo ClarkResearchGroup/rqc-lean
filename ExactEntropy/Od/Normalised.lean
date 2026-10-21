@@ -4,6 +4,10 @@ import RqcLean.Matrix.SpecSum
 import RqcLean.Matrix.Frobenius
 import RqcLean.Matrix.Basic
 import ExactEntropy.HaarStep
+import RqcLean.Matrix.Frame
+import RqcLean.Matrix.Klein
+import RqcLean.Matrix.Loewner
+import RqcLean.Matrix.UnitaryInvariant
 
 /-!
 # Normalised moments (od plan, row `Normalised`; `od_note.tex` §1)
@@ -65,9 +69,9 @@ theorem trace_cube_eq_specSum {X : Mat} (hX : X.IsHermitian) :
   exact h.symm
 
 theorem m2n_eq_mt {X : Mat} (hX : X.IsHermitian) :
-    m2n X = Variance.Pointwise.mt (Variance.normEig hX) 2 := by
+    m2n X = Variance.Pointwise.mt (Rqc.normEig hX) 2 := by
   rw [m2n_def, Route2.trace_sq_eq_specSum hX, Route2.trace_eq_specSum hX]
-  unfold Variance.Pointwise.mt Variance.normEig
+  unfold Variance.Pointwise.mt Rqc.normEig
   set S := ∑ j, hX.eigenvalues j
   rcases Nat.eq_zero_or_pos d with hd | hd
   · subst hd; simp
@@ -79,10 +83,10 @@ theorem m2n_eq_mt {X : Mat} (hX : X.IsHermitian) :
   field_simp
 
 theorem m3n_eq_mt {X : Mat} (hX : X.IsHermitian) :
-    m3n X = Variance.Pointwise.mt (Variance.normEig hX) 3 := by
+    m3n X = Variance.Pointwise.mt (Rqc.normEig hX) 3 := by
   unfold m3n
   rw [trace_cube_eq_specSum hX, Route2.trace_eq_specSum hX]
-  unfold Variance.Pointwise.mt Variance.normEig
+  unfold Variance.Pointwise.mt Rqc.normEig
   set S := ∑ j, hX.eigenvalues j
   rcases Nat.eq_zero_or_pos d with hd | hd
   · subst hd; simp
@@ -94,8 +98,8 @@ theorem m3n_eq_mt {X : Mat} (hX : X.IsHermitian) :
   field_simp
 
 theorem mhn_eq_normEig (hd : 0 < d) {X : Mat} (hX : X.PosDef) :
-    mhn X = (1 / (d : ℝ)) * ∑ i, Real.sqrt ((d : ℝ) * Variance.normEig hX.1 i) := by
-  unfold mhn Variance.normEig
+    mhn X = (1 / (d : ℝ)) * ∑ i, Real.sqrt ((d : ℝ) * Rqc.normEig hX.1 i) := by
+  unfold mhn Rqc.normEig
   rw [Rqc.specSum_of_isHermitian hX.1, Route2.trace_eq_specSum hX.1]
   have hp := hX.eigenvalues_pos
   set S := ∑ j, hX.1.eigenvalues j
@@ -130,19 +134,19 @@ theorem m2n_walk (B : Mat) (hB : IsUnit B.det) (t : ℕ) (U : Fin t → Rqc.UG d
 
 /-! ## Spectral invariance -/
 
-theorem specSum_spectral (f : ℝ → ℝ) : Variance.IsSpectral (Rqc.specSum (d := d) f) := by
+theorem specSum_spectral (f : ℝ → ℝ) : Rqc.IsSpectral (Rqc.specSum (d := d) f) := by
   intro Q hQ X
   by_cases hX : X.IsHermitian
-  · have hY := (Variance.isHermitian_conj_iff hQ X).mpr hX
+  · have hY := (Rqc.isHermitian_conj_iff hQ X).mpr hX
     rw [Rqc.specSum_of_isHermitian hX, Rqc.specSum_of_isHermitian hY]
-    rw [(hY.eigenvalues_eq_eigenvalues_iff hX).mpr (Variance.charpoly_conj hQ X)]
-  · have hY : ¬ (Q * X * Qᴴ).IsHermitian := fun h => hX ((Variance.isHermitian_conj_iff hQ X).mp h)
+    rw [(hY.eigenvalues_eq_eigenvalues_iff hX).mpr (Rqc.charpoly_conj hQ X)]
+  · have hY : ¬ (Q * X * Qᴴ).IsHermitian := fun h => hX ((Rqc.isHermitian_conj_iff hQ X).mp h)
     simp [Rqc.specSum, hX, hY]
 
-theorem m2n_spectral : Variance.IsSpectral (m2n (d := d)) := by
+theorem m2n_spectral : Rqc.IsSpectral (m2n (d := d)) := by
   intro Q hQ X; unfold m2n; rw [Route2.qf_spectral Q hQ X]
 
-theorem m3n_spectral : Variance.IsSpectral (m3n (d := d)) := by
+theorem m3n_spectral : Rqc.IsSpectral (m3n (d := d)) := by
   intro Q hQ X
   have hQ' : Qᴴ * Q = 1 := by
     have := (mem_unitaryGroup_iff').mp hQ; rwa [Matrix.star_eq_conjTranspose] at this
@@ -153,7 +157,7 @@ theorem m3n_spectral : Variance.IsSpectral (m3n (d := d)) := by
       _ = _ := by rw [hQ']; simp only [Matrix.mul_one, Matrix.mul_assoc]
   rw [e3, Route2.trace_conj_unitary hQ, Route2.trace_conj_unitary hQ]
 
-theorem mhn_spectral : Variance.IsSpectral (mhn (d := d)) := by
+theorem mhn_spectral : Rqc.IsSpectral (mhn (d := d)) := by
   intro Q hQ X
   unfold mhn
   rw [specSum_spectral Real.sqrt Q hQ X, Route2.trace_conj_unitary hQ]
@@ -247,7 +251,7 @@ theorem mhn_pos : 0 < mhn X := by
   have hp := hX.eigenvalues_pos
   have hdr : (0 : ℝ) < d := by exact_mod_cast hd
   exact div_pos (Finset.sum_pos (fun i _ => Real.sqrt_pos.2 (hp i)) ⟨⟨0, hd⟩, Finset.mem_univ _⟩)
-    (Real.sqrt_pos.2 (mul_pos hdr (Variance.trace_re_pos hd hX)))
+    (Real.sqrt_pos.2 (mul_pos hdr (Rqc.trace_re_pos hd hX)))
 
 theorem mhn_le_one : mhn X ≤ 1 := by
   unfold mhn
@@ -284,7 +288,7 @@ theorem continuousOn_m3n {a b : ℝ} (ha : 0 < a) :
   refine (continuous_const.mul continuous_trace_cube_re).continuousOn.div
     ((continuous_trace_re'.pow 3).continuousOn) ?_
   intro X hX
-  exact pow_ne_zero _ (Variance.trace_re_pos hd (Variance.specIn_posDef ha hX)).ne'
+  exact pow_ne_zero _ (Rqc.trace_re_pos hd (Rqc.specIn_posDef ha hX)).ne'
 
 theorem continuousOn_mhn {a b : ℝ} (ha : 0 < a) :
     ContinuousOn (mhn (d := d)) (Rqc.specIn a b) := by
@@ -297,12 +301,12 @@ theorem continuousOn_mhn {a b : ℝ} (ha : 0 < a) :
     ((continuous_const.mul continuous_trace_re').sqrt.continuousOn) ?_
   intro X hX
   exact (Real.sqrt_pos.2 (mul_pos hdr
-    (Variance.trace_re_pos hd (Variance.specIn_posDef ha hX)))).ne'
+    (Rqc.trace_re_pos hd (Rqc.specIn_posDef ha hX)))).ne'
 
 theorem WinReg_m2n : Variance.WinReg (m2n (d := d)) := by
   intro a b ha
   refine ⟨continuousOn_m2n ha, d, fun X hX => ?_⟩
-  have hP := Variance.specIn_posDef ha hX
+  have hP := Rqc.specIn_posDef ha hX
   rcases Nat.eq_zero_or_pos d with hd | hd
   · subst hd; simp [m2n]
   rw [abs_of_nonneg (m2n_nonneg hP)]; exact m2n_le hd hP
@@ -310,7 +314,7 @@ theorem WinReg_m2n : Variance.WinReg (m2n (d := d)) := by
 theorem WinReg_m3n : Variance.WinReg (m3n (d := d)) := by
   intro a b ha
   refine ⟨continuousOn_m3n ha, (d : ℝ) ^ 2, fun X hX => ?_⟩
-  have hP := Variance.specIn_posDef ha hX
+  have hP := Rqc.specIn_posDef ha hX
   rcases Nat.eq_zero_or_pos d with hd | hd
   · subst hd; simp [m3n]
   rw [abs_of_nonneg (m3n_nonneg hd hP)]; exact m3n_le hd hP
@@ -318,7 +322,7 @@ theorem WinReg_m3n : Variance.WinReg (m3n (d := d)) := by
 theorem WinReg_mhn : Variance.WinReg (mhn (d := d)) := by
   intro a b ha
   refine ⟨continuousOn_mhn ha, 1, fun X hX => ?_⟩
-  have hP := Variance.specIn_posDef ha hX
+  have hP := Rqc.specIn_posDef ha hX
   rcases Nat.eq_zero_or_pos d with hd | hd
   · subst hd; simp [mhn, Rqc.specSum]
   rw [abs_of_nonneg (mhn_pos hd hP).le]; exact mhn_le_one hd hP
@@ -515,12 +519,12 @@ theorem re_trace_GGMGM_nonneg (K : Mat) {Mc : Mat} (hM : Mc.IsHermitian) :
 /-! ## The one-step map in frame form -/
 
 theorem exists_frame {Y : Mat} (hY : Y.PosDef) : ∃ F : Mat, IsUnit F.det ∧ Y = F * Fᴴ := by
-  obtain ⟨G, hG, hu⟩ := Variance.exists_factor_of_posDef hY
+  obtain ⟨G, hG, hu⟩ := Rqc.exists_factor_of_posDef hY
   exact ⟨G, hu, hG⟩
 
 /-- for spectral `f` and `B Bᴴ = 1 + C`: `f (step B u (F Fᴴ)) = f (Fᴴ (1 + C′) F)`,
 `C′ = cp C u = u C uᴴ` -/
-theorem spectral_step_frame {f : Mat → ℝ} (hf : Variance.IsSpectral f) {B C : Mat}
+theorem spectral_step_frame {f : Mat → ℝ} (hf : Rqc.IsSpectral f) {B C : Mat}
     (hBB : B * Bᴴ = 1 + C) (F : Mat) (u : Rqc.UG d) :
     f (HaarTwirl.step B u (F * Fᴴ)) = f (Fᴴ * (1 + Rqc.cp C u) * F) := by
   set J := Fᴴ * (u : Mat) * B
@@ -533,7 +537,7 @@ theorem spectral_step_frame {f : Mat → ℝ} (hf : Variance.IsSpectral f) {B C 
     simp only [J, conjTranspose_mul, conjTranspose_conjTranspose, Matrix.mul_assoc]
   rw [h1, ← hf.swap, h2]
 
-theorem P1_frame {f : Mat → ℝ} (hf : Variance.IsSpectral f) {B C : Mat}
+theorem P1_frame {f : Mat → ℝ} (hf : Rqc.IsSpectral f) {B C : Mat}
     (hBB : B * Bᴴ = 1 + C) (F : Mat) :
     Variance.P1 B f (F * Fᴴ) = ∫ u, f (Fᴴ * (1 + Rqc.cp C u) * F) ∂Rqc.haarU := by
   unfold Variance.P1

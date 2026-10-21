@@ -3,6 +3,8 @@ import ExactEntropy.NoisyA.Step2
 import ExactEntropy.NoisyA.Normalise
 import ExactEntropy.Noisy.ProofN
 import ExactEntropy.Noisy.ProofP
+import RqcLean.Matrix.Loewner
+import RqcLean.Matrix.TracePower
 
 /-!
 # NoisyA/OneStep: Lemma 5 of `moment_theorem.tex` (one-step mean expansion), effect-chain form
@@ -282,7 +284,7 @@ theorem oneStep_rho (n : ℕ) (hn : 2 ≤ n) : ∃ C : ℝ, 0 ≤ C ∧
   have hξ : ∀ U : UG d, |xi ρ (Lfw (kraus B K) - 1) U| ≤ 3 * ε + η := by
     intro U
     obtain ⟨hlo, hhi⟩ := Rates.Cstar_bounds h hd0 hε1'
-    have a := Rates.abs_re_trace_mul_le hlo hhi (hσ U)
+    have a := Rqc.abs_re_trace_mul_le_of_bounds hlo hhi (hσ U)
     have e : (sg U ρ).trace.re = 1 := by
       have e1 : (sg U ρ).trace = ρ.trace := by
         have := trace_pow_unitary_conj U ρ 1

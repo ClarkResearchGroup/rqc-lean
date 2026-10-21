@@ -1,5 +1,6 @@
 import ExactEntropy.Variance.AffSq
 import RqcLean.Matrix.Frobenius
+import RqcLean.Haar.Basic
 
 /-!
 # The Poincaré hypothesis `PoincareU d`

@@ -1,8 +1,8 @@
 import RqcLean.Haar.Twirl2
 import RqcLean.Analysis.Moments
-import ExactEntropy.NoisyA.Peierls
 import ExactEntropy.NoisyA.Statement
 import RqcLean.Matrix.Basic
+import RqcLean.Matrix.TracePower
 
 /-!
 # NoisyA/Normalise: Lemma 5, Step 3 of `moment_theorem.tex` (the normalisation `(1+ξ)^{-n}`)

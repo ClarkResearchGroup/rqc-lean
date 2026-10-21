@@ -5,6 +5,12 @@ import RqcLean.Matrix.Frobenius
 import RqcLean.Matrix.SpecSum
 import RqcLean.Probability.Integrable
 import ExactEntropy.HaarStep
+import RqcLean.Analysis.Entropy
+import RqcLean.Matrix.AffSq
+import RqcLean.Matrix.Frame
+import RqcLean.Matrix.Klein
+import RqcLean.Matrix.Loewner
+import RqcLean.Matrix.UnitaryInvariant
 
 /-!
 # The upper gradient of `g u = P^s S (step B u Y)` (Tier 2, plan §0(c))
@@ -24,6 +30,8 @@ With `F = Pk B Sm s` (`F N = E Sm(N_s)`, the entropy after `s` further steps sta
 * `g_upperGrad` : the `∀ᶠ` clause of `PoincareU` with `Γ_g u = (2ε/(1−ε)) · GammaF B s (step B u Y)`;
   `continuous_Gamma_g`, `continuous_g`.
 -/
+
+/-! **W3**: `posDef_mem_specIn`, `Sm_eq_log` and friends moved to `RqcLean.Matrix.{Loewner,Klein}` (W3). -/
 
 open Rqc
 open MeasureTheory Matrix
@@ -50,9 +58,6 @@ theorem isUnit_K {B : Mat} (hB : IsUnit B.det) (u : Rqc.UG d) :
   rw [det_mul, det_conjTranspose]
   exact hB.star.mul (isUnit_det_of_right_inverse (mem_unitaryGroup_iff'.mp u.2))
 
-theorem re_dot_self (x : Fin d → ℂ) : (star x ⬝ᵥ x).re = nsq x := by
-  rw [← re_quad_one, one_mulVec]
-
 theorem step_mem_specIn {B : Mat} (hB : IsUnit B.det) {a b : ℝ} (ha : 0 < a) {N : Mat}
     (hN : N ∈ Rqc.specIn a b) (u : Rqc.UG d) :
     HaarTwirl.step B u N ∈
@@ -68,10 +73,10 @@ theorem step_mem_specIn {B : Mat} (hB : IsUnit B.det) {a b : ℝ} (ha : 0 < a) {
   rw [re_dot_self] at h1 h2
   have hu : (u : Mat)ᴴ * (u : Mat) = 1 := by
     rw [← Matrix.star_eq_conjTranspose]; exact mem_unitaryGroup_iff'.mp u.2
-  have hy : nsq y = nsq (B *ᵥ x) := by
+  have hy : Rqc.vecNormSq y = Rqc.vecNormSq (B *ᵥ x) := by
     simp only [y, ← mulVec_mulVec]; exact nsq_unitary hu _
-  have hup : nsq (B *ᵥ x) ≤ Rqc.frobSq B * nsq x := Rqc.normSq_mulVec_le B x
-  have hlo : nsq x ≤ Rqc.frobSq B⁻¹ * nsq (B *ᵥ x) := by
+  have hup : Rqc.vecNormSq (B *ᵥ x) ≤ Rqc.frobSq B * Rqc.vecNormSq x := Rqc.normSq_mulVec_le B x
+  have hlo : Rqc.vecNormSq x ≤ Rqc.frobSq B⁻¹ * Rqc.vecNormSq (B *ᵥ x) := by
     have h := Rqc.normSq_mulVec_le B⁻¹ (B *ᵥ x)
     rwa [mulVec_mulVec, nonsing_inv_mul _ hB, one_mulVec] at h
   have hf := Rqc.frobSq_nonneg B⁻¹
@@ -81,69 +86,12 @@ theorem step_mem_specIn {B : Mat} (hB : IsUnit B.det) {a b : ℝ} (ha : 0 < a) {
   rw [hy] at h1 h2
   constructor
   · rw [div_mul_eq_mul_div, div_le_iff₀ (by linarith)]
-    have : nsq x ≤ (Rqc.frobSq B⁻¹ + 1) * nsq (B *ᵥ x) := by nlinarith
+    have : Rqc.vecNormSq x ≤ (Rqc.frobSq B⁻¹ + 1) * Rqc.vecNormSq (B *ᵥ x) := by nlinarith
     nlinarith
-  · have hb : b * nsq (B *ᵥ x) ≤ max b 0 * nsq (B *ᵥ x) :=
+  · have hb : b * Rqc.vecNormSq (B *ᵥ x) ≤ max b 0 * Rqc.vecNormSq (B *ᵥ x) :=
       mul_le_mul_of_nonneg_right (le_max_left _ _) hBx0
     have := mul_le_mul_of_nonneg_left hup (le_max_right b 0)
     nlinarith
-
-theorem posDef_mem_specIn {X : Mat} (hX : X.PosDef) :
-    ∃ a b : ℝ, 0 < a ∧ X ∈ Rqc.specIn a b := by
-  obtain ⟨V, hV, x, hx, rfl⟩ := exists_diag_pd hX
-  set a : ℝ := (1 + ∑ i, (x i)⁻¹)⁻¹
-  set b : ℝ := ∑ i, x i
-  have hs0 : 0 ≤ ∑ i, (x i)⁻¹ := Finset.sum_nonneg fun i _ => (inv_pos.2 (hx i)).le
-  have ha : 0 < a := inv_pos.2 (by linarith)
-  have hai : ∀ i, a ≤ x i := by
-    intro i
-    have h1 : (x i)⁻¹ ≤ 1 + ∑ j, (x j)⁻¹ := by
-      have := Finset.single_le_sum (f := fun j => (x j)⁻¹)
-        (fun j _ => (inv_pos.2 (hx j)).le) (Finset.mem_univ i)
-      linarith
-    have := inv_anti₀ (inv_pos.2 (hx i)) h1
-    rwa [inv_inv] at this
-  have hbi : ∀ i, x i ≤ b := fun i =>
-    Finset.single_le_sum (f := x) (fun j _ => (hx j).le) (Finset.mem_univ i)
-  have hVs : V * star V = 1 := mem_unitaryGroup_iff.mp hV
-  have hdiag : ∀ c : ℝ, V * diagonal (fun i => ((x i : ℝ) : ℂ)) * star V - c • (1 : Mat)
-      = V * diagonal (fun i => (((x i - c) : ℝ) : ℂ)) * star V := by
-    intro c
-    have : diagonal (fun i => (((x i - c) : ℝ) : ℂ)) =
-        diagonal (fun i => ((x i : ℝ) : ℂ)) - c • (1 : Mat) := by
-      ext i j
-      by_cases hij : i = j
-      · subst hij; simp
-      · simp [hij]
-    rw [this, Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_one, hVs]
-  have hdiag' : ∀ c : ℝ, c • (1 : Mat) - V * diagonal (fun i => ((x i : ℝ) : ℂ)) * star V
-      = V * diagonal (fun i => (((c - x i) : ℝ) : ℂ)) * star V := by
-    intro c
-    have : diagonal (fun i => (((c - x i) : ℝ) : ℂ)) =
-        c • (1 : Mat) - diagonal (fun i => ((x i : ℝ) : ℂ)) := by
-      ext i j
-      by_cases hij : i = j
-      · subst hij; simp
-      · simp [hij]
-    rw [this, Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_one, hVs]
-  have psd : ∀ y : Fin d → ℝ, (∀ i, 0 ≤ y i) →
-      (V * diagonal (fun i => ((y i : ℝ) : ℂ)) * star V).PosSemidef := by
-    intro y hy
-    have hD : (diagonal (fun i => ((y i : ℝ) : ℂ))).PosSemidef := by
-      refine PosSemidef.diagonal ?_
-      intro i; exact Complex.zero_le_real.mpr (hy i)
-    simpa [Matrix.star_eq_conjTranspose] using hD.mul_mul_conjTranspose_same V
-  have hlo := psd _ (fun i => sub_nonneg.2 (hai i))
-  have hhi := psd _ (fun i => sub_nonneg.2 (hbi i))
-  rw [← hdiag] at hlo
-  rw [← hdiag'] at hhi
-  refine ⟨a, b, ha, hX.1, fun y => ?_⟩
-  have h1 := re_quad_nonneg hlo y
-  have h2 := re_quad_nonneg hhi y
-  rw [re_quad_sub, re_quad_smul, re_quad_one] at h1
-  rw [re_quad_sub, re_quad_smul, re_quad_one] at h2
-  rw [re_dot_self]
-  constructor <;> linarith
 
 theorem continuous_step_left (B N : Mat) :
     Continuous fun u : Rqc.UG d => HaarTwirl.step B u N := by
@@ -202,34 +150,7 @@ theorem WinReg.Pkstep {F : Mat → ℝ} (hF : WinReg F) {B : Mat} (hB : IsUnit B
   | zero => exact hF
   | succ k ih => exact ih (hF.P1step hB)
 
-/-- `Sm` through unnormalised spectral sums, for `X ≻ 0`, `d > 0` -/
-theorem Sm_eq_log {X : Mat} (hX : X.PosDef) (hd : 0 < d) :
-    Sm X = Real.log (Rqc.specSum id X)
-      - Rqc.specSum (fun x => x * Real.log x) X / Rqc.specSum id X := by
-  rw [Sm_of_isHermitian hX.1]
-  simp only [Rqc.specSum_of_isHermitian hX.1, id, entVec]
-  have hp := hX.eigenvalues_pos
-  set c := ∑ j, hX.1.eigenvalues j
-  have hc : 0 < c := Finset.sum_pos (fun j _ => hp j) ⟨⟨0, hd⟩, Finset.mem_univ _⟩
-  have e : ∀ i, hX.1.eigenvalues i / c * Real.log (hX.1.eigenvalues i / c)
-      = hX.1.eigenvalues i * Real.log (hX.1.eigenvalues i) / c
-        - Real.log c * (hX.1.eigenvalues i / c) := by
-    intro i
-    rw [Real.log_div (hp i).ne' hc.ne']
-    field_simp
-  simp_rw [e]
-  rw [Finset.sum_sub_distrib, ← Finset.sum_div, ← Finset.mul_sum, ← Finset.sum_div, div_self hc.ne']
-  ring
-
-theorem Sm_dim_zero (hd : d = 0) (X : Mat) : Sm X = 0 := by
-  subst hd
-  unfold Sm; split_ifs <;> simp [entVec]
-
-theorem Gm_dim_zero (hd : d = 0) (X : Mat) : Gm X = 0 := by
-  subst hd
-  unfold Gm; split_ifs <;> simp [Pointwise.G]
-
-theorem WinReg_Sm : WinReg (Sm (d := d)) := by
+theorem WinReg_Sm : WinReg (Rqc.vnEntropy (d := d)) := by
   intro a b ha
   rcases Nat.eq_zero_or_pos d with hd | hd
   · refine ⟨continuousOn_const (c := (0 : ℝ)) |>.congr fun X _ => Sm_dim_zero hd X, 0,
@@ -251,11 +172,11 @@ theorem WinReg_Sm : WinReg (Sm (d := d)) := by
     exact Sm_eq_log (specIn_posDef ha hX) hd
   · have hP := specIn_posDef ha hX
     rw [Sm_eq_Sent hP.1]
-    have h0 := Pointwise.Sent_nonneg (normEig_pos hP) (normEig_sum hP hd)
-    have h1 := Pointwise.Sent_le_log (normEig_pos hP) (normEig_sum hP hd)
+    have h0 := Rqc.Sent_nonneg (normEig_pos hP) (normEig_sum hP hd)
+    have h1 := Rqc.Sent_le_log (normEig_pos hP) (normEig_sum hP hd)
     rw [abs_of_nonneg h0]; exact h1
 
-theorem WinReg_sqrtGm : WinReg (fun X : Mat => Real.sqrt (Gm X)) := by
+theorem WinReg_sqrtGm : WinReg (fun X : Mat => Real.sqrt (Rqc.vnGradSq X)) := by
   intro a b ha
   refine ⟨(continuousOn_Gm ha).sqrt, Real.sqrt (4 * Real.exp (-2) + Real.log d ^ 2),
     fun X hX => ?_⟩
@@ -267,10 +188,10 @@ theorem WinReg_sqrtGm : WinReg (fun X : Mat => Real.sqrt (Gm X)) := by
   have hpos := normEig_pos hP
   have hsum := normEig_sum hP hd
   rw [Gm_of_isHermitian hP.1]
-  have h := Pointwise.G_le_aux hpos hsum 1 (Pointwise.l_le_one hpos hsum)
-  have h0 := Pointwise.Sent_nonneg hpos hsum
-  have h1 := Pointwise.Sent_le_log hpos hsum
-  have : Pointwise.Sent (normEig hP.1) ^ 2 ≤ Real.log d ^ 2 := pow_le_pow_left₀ h0 h1 2
+  have h := Pointwise.G_le_aux hpos hsum 1 (Rqc.entry_le_one_of_sum_eq_one hpos hsum)
+  have h0 := Rqc.Sent_nonneg hpos hsum
+  have h1 := Rqc.Sent_le_log hpos hsum
+  have : Rqc.Sent (normEig hP.1) ^ 2 ≤ Real.log d ^ 2 := pow_le_pow_left₀ h0 h1 2
   linarith
 
 /-! ## The Klein gradient property and its propagation by `P1` -/
@@ -281,9 +202,9 @@ def KG (F H : Mat → ℝ) : Prop :=
   ∀ N N' : Mat, N.PosDef → N'.PosDef → ∀ c : ℝ, 0 < c → (N' - c • N).PosSemidef →
     F N' - F N ≤ H N * Real.sqrt (affSq N (N' - N)) / c
 
-theorem KG_Sm : KG (Sm (d := d)) (fun X => Real.sqrt (Gm X)) := by
+theorem KG_Sm : KG (Rqc.vnEntropy (d := d)) (fun X => Real.sqrt (Rqc.vnGradSq X)) := by
   intro N N' hN hN' c hc hpsd
-  have hP : 0 ≤ Real.sqrt (Gm N) * Real.sqrt (affSq N (N' - N)) :=
+  have hP : 0 ≤ Real.sqrt (Rqc.vnGradSq N) * Real.sqrt (affSq N (N' - N)) :=
     mul_nonneg (Real.sqrt_nonneg _) (Real.sqrt_nonneg _)
   rcases Nat.eq_zero_or_pos d with hd | hd
   · rw [Sm_dim_zero hd, Sm_dim_zero hd, sub_zero]; positivity
@@ -360,7 +281,7 @@ theorem Pk_nonneg {f : Mat → ℝ} (hf : ∀ X, 0 ≤ f X) (B : Mat) (k : ℕ) 
 /-! ## `Γ_F` and the upper-gradient clause -/
 
 /-- `Γ_F (N) = E √G(N_s)`: the Markov operator `P^s` applied to `√Gm` -/
-def GammaF (B : Mat) (s : ℕ) : Mat → ℝ := Pk B (fun X => Real.sqrt (Gm X)) s
+def GammaF (B : Mat) (s : ℕ) : Mat → ℝ := Pk B (fun X => Real.sqrt (Rqc.vnGradSq X)) s
 
 theorem GammaF_spectral (B : Mat) (s : ℕ) : IsSpectral (GammaF B s) := by
   refine IsSpectral.Pk (fun Q hQ X => ?_) B s
@@ -372,7 +293,7 @@ theorem GammaF_nonneg (B : Mat) (s : ℕ) (X : Mat) : 0 ≤ GammaF B s X :=
 theorem WinReg_GammaF {B : Mat} (hB : IsUnit B.det) (s : ℕ) : WinReg (GammaF B s) :=
   WinReg_sqrtGm.Pkstep hB s
 
-theorem KG_Pk_Sm {B : Mat} (hB : IsUnit B.det) (s : ℕ) : KG (Pk B Sm s) (GammaF B s) :=
+theorem KG_Pk_Sm {B : Mat} (hB : IsUnit B.det) (s : ℕ) : KG (Pk B Rqc.vnEntropy s) (GammaF B s) :=
   KG_Sm.Pkstep WinReg_Sm WinReg_sqrtGm hB s
 
 theorem hs_zero : hs (0 : Mat) = 0 := by simp [hs, Rqc.frobSq]
@@ -404,14 +325,14 @@ include hε0 hε3 hC hBB hup hlo
 /-- **Two-sided one-step bound**: with `N_w = step B w Y`, `Γ_F = GammaF B s`,
 `|F N_v − F N_u| ≤ max(Γ_F N_u, Γ_F N_v) · (2ε/(1−ε)) hs(u−v) / (1 − η)`. -/
 theorem two_sided {Y : Mat} (hY : Y.PosDef) (s : ℕ) (u v : Rqc.UG d) :
-    |Pk B Sm s (HaarTwirl.step B v Y) - Pk B Sm s (HaarTwirl.step B u Y)| ≤
+    |Pk B Rqc.vnEntropy s (HaarTwirl.step B v Y) - Pk B Rqc.vnEntropy s (HaarTwirl.step B u Y)| ≤
       max (GammaF B s (HaarTwirl.step B u Y)) (GammaF B s (HaarTwirl.step B v Y)) *
         (2 * ε / (1 - ε) * hs ((u : Mat) - (v : Mat))) /
         (1 - min (2 * ε * hs ((u : Mat) - (v : Mat))) (2 * ε) / (1 - ε)) := by
   have hε1 : ε < 1 := by linarith
   have h1ε : 0 < 1 - ε := by linarith
   have hB := isUnit_det_of_BB hε1 hBB hlo
-  have hFs : IsSpectral (Pk B Sm s) := IsSpectral.Pk Sm_spectral B s
+  have hFs : IsSpectral (Pk B Rqc.vnEntropy s) := IsSpectral.Pk Sm_spectral B s
   have hHs := GammaF_spectral B s
   have hKG := KG_Pk_Sm hB s
   obtain ⟨G, rfl, hG⟩ := exists_factor_of_posDef hY
@@ -498,7 +419,7 @@ theorem two_sided {Y : Mat} (hY : Y.PosDef) (s : ℕ) (u v : Rqc.UG d) :
 `Γ_g u = (2ε/(1−ε)) · Γ_F (step B u Y)`. -/
 theorem g_upperGrad {Y : Mat} (hY : Y.PosDef) (s : ℕ) :
     ∀ u : Rqc.UG d, ∀ δ > 0, ∀ᶠ v in nhds u,
-      |Pk B Sm s (HaarTwirl.step B v Y) - Pk B Sm s (HaarTwirl.step B u Y)| ≤
+      |Pk B Rqc.vnEntropy s (HaarTwirl.step B v Y) - Pk B Rqc.vnEntropy s (HaarTwirl.step B u Y)| ≤
         (2 * ε / (1 - ε) * GammaF B s (HaarTwirl.step B u Y) + δ) *
           hs ((v : Mat) - (u : Mat)) := by
   intro u δ hδ
@@ -547,7 +468,7 @@ theorem continuous_Gamma_g {B : Mat} (hB : IsUnit B.det) {Y : Mat} (hY : Y.PosDe
 
 /-- continuity of `g u = P^s S (step B u Y)` -/
 theorem continuous_g {B : Mat} (hB : IsUnit B.det) {Y : Mat} (hY : Y.PosDef) (s : ℕ) :
-    Continuous fun u : Rqc.UG d => Pk B Sm s (HaarTwirl.step B u Y) :=
+    Continuous fun u : Rqc.UG d => Pk B Rqc.vnEntropy s (HaarTwirl.step B u Y) :=
   (WinReg_Sm.Pkstep hB s).continuous_comp_posDef hB hY
 
 end Variance

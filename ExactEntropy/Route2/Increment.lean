@@ -1,7 +1,12 @@
-import ExactEntropy.Route2.Schur
-import ExactEntropy.Route2.KleinM
 import RqcLean.Matrix.Frobenius
 import RqcLean.Matrix.Basic
+import RqcLean.Matrix.EntropyGrad
+import RqcLean.Matrix.Frame
+import RqcLean.Matrix.Klein
+import RqcLean.Matrix.Loewner
+import RqcLean.Matrix.Log
+import RqcLean.Matrix.SchurTest
+import ExactEntropy.Route2.Gradient
 
 
 /-!
@@ -37,6 +42,7 @@ general Hermitian `C′` with `ptBound` unfolded.  With `C′ = cp C U` its righ
 `IncrTwirl` definitions), so once the clash is renamed the wrapper is `D_hs_le hd hF (cp_herm hC U) …`.
 -/
 
+open Rqc
 open Matrix MeasureTheory
 open scoped ComplexOrder
 
@@ -85,7 +91,7 @@ def Y0 (F : Mat) : Mat := -(F * gradS (Fᴴ * F) * Fᴴ)
 def Dinc (F C' : Mat) : Mat := F * (gradS (Fᴴ * (1 + C') * F) - gradS (Fᴴ * F)) * Fᴴ
 
 theorem Nw_eq_frobSq_Dinc (F C' : Mat) :
-    Nw (Fᴴ * F) (gradS (Fᴴ * (1 + C') * F) - gradS (Fᴴ * F)) = Rqc.frobSq (Dinc F C') :=
+    Rqc.sandwichNormSq (Fᴴ * F) (gradS (Fᴴ * (1 + C') * F) - gradS (Fᴴ * F)) = Rqc.frobSq (Dinc F C') :=
   (frobSq_conj_eq_Nw F _).symm
 
 /-! ## Frame facts -/
@@ -136,7 +142,7 @@ theorem Gam_psd (F : Mat) : ((Mfr F)ᴴ * Mfr F).PosSemidef :=
   Matrix.posSemidef_conjTranspose_mul_self _
 
 theorem gradS_eq (X : Mat) :
-    gradS X = ((-(X.trace.re)⁻¹ : ℝ) : ℂ) • (mlog X + ((Variance.Sm X - Real.log X.trace.re : ℝ) : ℂ) • (1 : Mat)) := by
+    gradS X = ((-(X.trace.re)⁻¹ : ℝ) : ℂ) • (mlog X + ((Rqc.vnEntropy X - Real.log X.trace.re : ℝ) : ℂ) • (1 : Mat)) := by
   unfold gradS; rw [mlog_eq_log]; rfl
 
 theorem Y0_herm (F : Mat) : (Y0 F)ᴴ = Y0 F := by
@@ -153,7 +159,7 @@ theorem trace_Y0 {F : Mat} (hF : IsUnit F.det) : (Y0 F).trace = 0 := by
   rw [trace_neg, Matrix.trace_mul_comm, ← Matrix.mul_assoc, trace_mul_gradS (posDef_cmul hFu), neg_zero]
 
 theorem trace_Y0_sq {F : Mat} (hF : IsUnit F.det) :
-    (Y0 F * Y0 F).trace = ((Variance.Gm (Fᴴ * F) : ℝ) : ℂ) := by
+    (Y0 F * Y0 F).trace = ((Rqc.vnGradSq (Fᴴ * F) : ℝ) : ℂ) := by
   have hFu : IsUnit F := (Matrix.isUnit_iff_isUnit_det F).mpr hF
   have h := Rqc.trace_conjTranspose_mul_self_eq (Y0 F)
   rw [Y0_herm] at h
@@ -249,7 +255,7 @@ theorem D_split (hT : 0 < Tr F) (hY' : (Fᴴ * (1 + C') * F).PosDef) (hY : (Fᴴ
     (hT' : 0 < (Fᴴ * (1 + C') * F).trace.re) :
     -Dinc F C' = (Tr F / (Fᴴ * (1 + C') * F).trace.re) • Wlog F C'
       + (Tr F / (Fᴴ * (1 + C') * F).trace.re *
-          (Variance.Sm (Fᴴ * (1 + C') * F) - Variance.Sm (Fᴴ * F)
+          (Rqc.vnEntropy (Fᴴ * (1 + C') * F) - Rqc.vnEntropy (Fᴴ * F)
             - (Real.log (Fᴴ * (1 + C') * F).trace.re - Real.log (Tr F)))) • ((Mfr F)ᴴ * Mfr F)
       + (Tr F / (Fᴴ * (1 + C') * F).trace.re - 1) • Y0 F := by
   rw [Wlog_eq hT hY' hY, Gam_eq hT]
@@ -259,8 +265,8 @@ theorem D_split (hT : 0 < Tr F) (hY' : (Fᴴ * (1 + C') * F).PosDef) (hY : (Fᴴ
   rw [hTe]
   set T := Tr F
   set T' := (Fᴴ * (1 + C') * F).trace.re
-  set S' := Variance.Sm (Fᴴ * (1 + C') * F)
-  set S := Variance.Sm (Fᴴ * F)
+  set S' := Rqc.vnEntropy (Fᴴ * (1 + C') * F)
+  set S := Rqc.vnEntropy (Fᴴ * F)
   set L' := mlog (Fᴴ * (1 + C') * F)
   set L := mlog (Fᴴ * F)
   simp only [Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_add, Matrix.add_mul, Matrix.mul_smul,
@@ -277,12 +283,12 @@ theorem D_split (hT : 0 < Tr F) (hY' : (Fᴴ * (1 + C') * F).PosDef) (hY : (Fᴴ
 /-! ## The entropy difference -/
 
 theorem FLmF (hT : 0 < Tr F) (hY : (Fᴴ * F).PosDef) :
-    F * Lm (Fᴴ * F) * Fᴴ = Tr F • Y0 F := by
-  unfold Lm Y0
+    F * Rqc.vnEntropyL (Fᴴ * F) * Fᴴ = Tr F • Y0 F := by
+  unfold Rqc.vnEntropyL Y0
   have hTe : (Fᴴ * F).trace.re = Tr F := rfl
   rw [gradS_eq, hTe, mlog_smul hY (inv_pos.2 hT), Real.log_inv]
   set T := Tr F
-  set S := Variance.Sm (Fᴴ * F)
+  set S := Rqc.vnEntropy (Fᴴ * F)
   set L := mlog (Fᴴ * F)
   simp only [Matrix.mul_add, Matrix.add_mul, Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_one,
     real_smul_eq, smul_add, smul_smul, smul_neg]
@@ -295,7 +301,7 @@ theorem FLmF (hT : 0 < Tr F) (hY : (Fᴴ * F).PosDef) :
 
 /-- **Entropy difference in the frame**: `S(Y′) − S(Y) = −(T/T′) re tr(Y0 C′) − D(ρ′‖ρ)`. -/
 theorem S_diff_frame (hd : 0 < d) (hF : IsUnit F.det) (hY' : (Fᴴ * (1 + C') * F).PosDef) :
-    Variance.Sm (Fᴴ * (1 + C') * F) - Variance.Sm (Fᴴ * F)
+    Rqc.vnEntropy (Fᴴ * (1 + C') * F) - Rqc.vnEntropy (Fᴴ * F)
       = -(Tr F / (Fᴴ * (1 + C') * F).trace.re * (Y0 F * C').trace.re)
         - Drel (((Fᴴ * (1 + C') * F).trace.re)⁻¹ • (Fᴴ * (1 + C') * F)) ((Tr F)⁻¹ • (Fᴴ * F)) := by
   have hFu : IsUnit F := (Matrix.isUnit_iff_isUnit_det F).mpr hF
@@ -304,7 +310,7 @@ theorem S_diff_frame (hd : 0 < d) (hF : IsUnit F.det) (hY' : (Fᴴ * (1 + C') * 
   rw [S_diff_eq_unnorm hd hY' hY]
   congr 2
   have hFL := FLmF hT hY
-  set L := Lm (Fᴴ * F)
+  set L := Rqc.vnEntropyL (Fᴴ * F)
   have e1 : (Fᴴ * (1 + C') * F * L).trace = (Tr F : ℂ) * (Y0 F * C').trace := by
     rw [show Fᴴ * (1 + C') * F * L = Fᴴ * ((1 + C') * F * L) by simp only [Matrix.mul_assoc],
       Matrix.trace_mul_comm,
@@ -597,7 +603,7 @@ theorem hs_Dinc_le (hd : 0 < d) {F C' : Mat} (hF : IsUnit F.det) (hC : C'.IsHerm
   have hlogT : Real.log T' - Real.log T = Real.log (1 + a) := by
     rw [hstep, Real.log_mul hT.ne' ha1.ne']; ring
   -- the scalar `c`
-  set c := Variance.Sm (Fᴴ * (1 + C') * F) - Variance.Sm (Fᴴ * F) - (Real.log T' - Real.log T) with hc
+  set c := Rqc.vnEntropy (Fᴴ * (1 + C') * F) - Rqc.vnEntropy (Fᴴ * F) - (Real.log T' - Real.log T) with hc
   have hcb : |c| ≤ κ * |t2| + κ * (δ * Real.sqrt t3) + K * |a| := by
     rw [hc, hSd, hlogT]
     have h1 : |-(κ * t2) - Dr - Real.log (1 + a)| ≤ |κ * t2| + |Dr| + |Real.log (1 + a)| := by
@@ -643,7 +649,7 @@ Hermitian `C′` (take `C′ = cp C U`; then the right side is literally
 theorem D_hs_le (hd : 0 < d) {F C' : Mat} (hF : IsUnit F.det) (hC : C'.IsHermitian) {ε : ℝ}
     (hε0 : 0 ≤ ε) (hε1 : ε < 1) (hlo : (C' + ε • (1 : Mat)).PosSemidef)
     (hhi : (ε • (1 : Mat) - C').PosSemidef) :
-    Nw (Fᴴ * F) (gradS (Fᴴ * (1 + C') * F) - gradS (Fᴴ * F)) ≤ (((1 - ε)⁻¹ ^ 2) *
+    Rqc.sandwichNormSq (Fᴴ * F) (gradS (Fᴴ * (1 + C') * F) - gradS (Fᴴ * F)) ≤ (((1 - ε)⁻¹ ^ 2) *
       (Real.sqrt (((Mfr F)ᴴ * Mfr F * C' * ((Mfr F)ᴴ * Mfr F) * C').trace.re)
         + Real.sqrt (((Mfr F)ᴴ * Mfr F * ((Mfr F)ᴴ * Mfr F)).trace.re) * |(Y0 F * C').trace.re|
         + Real.log ((1 + ε) / (1 - ε)) * Real.sqrt (((Mfr F)ᴴ * Mfr F * ((Mfr F)ᴴ * Mfr F)).trace.re)

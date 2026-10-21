@@ -1,0 +1,528 @@
+import RqcLean.Matrix.Frame
+import RqcLean.Matrix.TracePower
+import RqcLean.Matrix.SpecSum
+import RqcLean.Matrix.Frobenius
+import RqcLean.Matrix.Basic
+import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.ExpLog.Order
+import Mathlib.Analysis.Matrix.Order
+import Mathlib.Analysis.CStarAlgebra.Matrix
+import Mathlib.Analysis.Matrix.HermitianFunctionalCalculus
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Continuity
+import Mathlib.Analysis.Calculus.FDeriv.Mul
+import Mathlib.Analysis.Normed.Ring.Units
+import Mathlib.MeasureTheory.Integral.Prod
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+import Mathlib.Topology.Instances.Matrix
+import Mathlib.Analysis.Matrix.Spectrum
+import Mathlib.Analysis.Matrix.PosDef
+import Mathlib.LinearAlgebra.Matrix.PosDef
+import Mathlib.Analysis.SpecialFunctions.Log.Basic
+import Mathlib.LinearAlgebra.UnitaryGroup
+
+/-!
+# Loewner-order micro-lemmas
+
+Loewner order is never the matrix `≤`: it is `(B - A).PosSemidef`, `(c • 1 - H).PosSemidef`, `(H + c • 1).PosSemidef`.
+
+* quadratic forms: `vecNormSq` (formerly `nsq`), `re_quad_*`, `psd_of_re`, `re_dot_self`;
+* eigen/diagonal bounds: `eig_conj_add_smul`, `eig_conj_smul_sub`, `eig_abs_le`, `le_eigenvalues`, `diag_ge_of_psd`,
+  `diag_le_of_psd`, `diag_conj_bounds`, `posDef_shift`, `exists_shift_psd`, `posDef_mem_specIn`, `specIn_posDef`;
+* squares and traces: `sq_le_of_bounds` (`−c ⪯ H ⪯ c ⇒ H² ⪯ c²`), `sq_le_of_abs_le`, `herm_sq_bounds`,
+  `re_trace_nonneg`, `re_trace_smul_one`, `abs_re_trace_mul_le_of_bounds`, `re_trace_sq_le`, `trace_re_pos`,
+  `trace_re_smul_sub`, `trace_re_sub_smul`;
+* `posDef_cmul`, `posDef_mulc`: `Jᴴ J`, `J Jᴴ` are positive definite for invertible `J`.
+-/
+
+noncomputable section
+
+namespace Rqc
+
+section
+open Matrix
+open scoped ComplexOrder
+variable {d : ℕ}
+local notation "Mat" => Matrix (Fin d) (Fin d) ℂ
+
+/-! ## Quadratic-form toolkit -/
+
+/-- squared Euclidean norm of a vector -/
+def vecNormSq (x : Fin d → ℂ) : ℝ := ∑ i, ‖x i‖ ^ 2
+
+theorem nsq_nonneg (x : Fin d → ℂ) : 0 ≤ Rqc.vecNormSq x := Finset.sum_nonneg fun _ _ => sq_nonneg _
+
+theorem re_quad_one (x : Fin d → ℂ) : (star x ⬝ᵥ ((1 : Mat) *ᵥ x)).re = Rqc.vecNormSq x := by
+  rw [one_mulVec, dotProduct, Rqc.vecNormSq, Complex.re_sum]
+  refine Finset.sum_congr rfl fun i _ => ?_
+  rw [Pi.star_apply, Complex.star_def, Complex.conj_mul', ← Complex.ofReal_pow, Complex.ofReal_re]
+
+theorem quad_congr (K M : Mat) (x : Fin d → ℂ) :
+    star x ⬝ᵥ ((Kᴴ * M * K) *ᵥ x) = star (K *ᵥ x) ⬝ᵥ (M *ᵥ (K *ᵥ x)) := by
+  simp only [star_mulVec, dotProduct_mulVec, vecMul_vecMul, Matrix.mul_assoc]
+
+theorem nsq_unitary {K : Mat} (hK : Kᴴ * K = 1) (x : Fin d → ℂ) : Rqc.vecNormSq (K *ᵥ x) = Rqc.vecNormSq x := by
+  rw [← re_quad_one, ← quad_congr, Matrix.mul_one, hK, re_quad_one]
+
+theorem re_quad_sub (M N : Mat) (x : Fin d → ℂ) :
+    (star x ⬝ᵥ ((M - N) *ᵥ x)).re = (star x ⬝ᵥ (M *ᵥ x)).re - (star x ⬝ᵥ (N *ᵥ x)).re := by
+  rw [sub_mulVec, dotProduct_sub, Complex.sub_re]
+
+theorem re_quad_add (M N : Mat) (x : Fin d → ℂ) :
+    (star x ⬝ᵥ ((M + N) *ᵥ x)).re = (star x ⬝ᵥ (M *ᵥ x)).re + (star x ⬝ᵥ (N *ᵥ x)).re := by
+  rw [add_mulVec, dotProduct_add, Complex.add_re]
+
+theorem re_quad_smul (c : ℝ) (M : Mat) (x : Fin d → ℂ) :
+    (star x ⬝ᵥ ((c • M) *ᵥ x)).re = c * (star x ⬝ᵥ (M *ᵥ x)).re := by
+  rw [smul_mulVec, dotProduct_smul, Complex.real_smul, Complex.re_ofReal_mul]
+
+theorem re_quad_nonneg {M : Mat} (h : M.PosSemidef) (x : Fin d → ℂ) :
+    0 ≤ (star x ⬝ᵥ (M *ᵥ x)).re :=
+  (Complex.nonneg_iff.1 (h.dotProduct_mulVec_nonneg x)).1
+
+theorem psd_of_re {M : Mat} (hM : M.IsHermitian) (h : ∀ x, 0 ≤ (star x ⬝ᵥ (M *ᵥ x)).re) :
+    M.PosSemidef :=
+  PosSemidef.of_dotProduct_mulVec_nonneg hM fun x =>
+    Complex.nonneg_iff.2 ⟨h x, (hM.im_star_dotProduct_mulVec_self x).symm⟩
+
+end
+
+section
+open MeasureTheory Matrix
+open scoped ComplexOrder
+variable {d : ℕ}
+local notation "Mat" => Matrix (Fin d) (Fin d) ℂ
+
+theorem re_dot_self (x : Fin d → ℂ) : (star x ⬝ᵥ x).re = Rqc.vecNormSq x := by
+  rw [← re_quad_one, one_mulVec]
+
+end
+
+section
+open Matrix
+open scoped ComplexOrder
+variable {d : ℕ}
+local notation "Mat" => Matrix (Fin d) (Fin d) ℂ
+
+/-! ## `−δ ⪯ Ξ ⪯ δ ⇒ tr(ρ Ξ²) ≤ δ²` -/
+
+theorem isHermitian_real_smul_one (c : ℝ) : (c • (1 : Mat)).IsHermitian := by
+  rw [IsHermitian, conjTranspose_smul, conjTranspose_one, star_trivial]
+
+/-- diagonal of `Vᴴ (Ξ + c I) V` in the eigenbasis of `Ξ` -/
+theorem eig_conj_add_smul {Ξ : Mat} (hΞ : Ξ.IsHermitian) (c : ℝ) (j : Fin d) :
+    (((hΞ.eigenvectorUnitary : Mat)ᴴ * (Ξ + c • (1 : Mat)) *
+      (hΞ.eigenvectorUnitary : Mat)) j j).re = hΞ.eigenvalues j + c := by
+  rw [Matrix.mul_add, Matrix.add_mul, eig_conj_self hΞ, Matrix.mul_smul, Matrix.smul_mul,
+    Matrix.mul_one, eig_unitary hΞ]
+  simp
+
+theorem eig_conj_smul_sub {Ξ : Mat} (hΞ : Ξ.IsHermitian) (c : ℝ) (j : Fin d) :
+    (((hΞ.eigenvectorUnitary : Mat)ᴴ * (c • (1 : Mat) - Ξ) *
+      (hΞ.eigenvectorUnitary : Mat)) j j).re = c - hΞ.eigenvalues j := by
+  rw [Matrix.mul_sub, Matrix.sub_mul, eig_conj_self hΞ, Matrix.mul_smul, Matrix.smul_mul,
+    Matrix.mul_one, eig_unitary hΞ]
+  simp
+
+end
+
+section
+open Matrix
+open scoped ComplexOrder MatrixOrder
+variable {d : ℕ} {ι : Type*} [Fintype ι]
+
+/-! ## Trace inequalities for positive semidefinite matrices -/
+
+/-- `-c ⪯ H ⪯ c` implies `H² ⪯ c²` -/
+theorem sq_le_of_bounds {H : Matrix (Fin d) (Fin d) ℂ} {c : ℝ} (hlo : (H + c • (1 : Matrix (Fin d) (Fin d) ℂ)).PosSemidef)
+    (hhi : (c • (1 : Matrix (Fin d) (Fin d) ℂ) - H).PosSemidef) : ((c ^ 2) • (1 : Matrix (Fin d) (Fin d) ℂ) - H * H).PosSemidef := by
+  have e : (c • (1 : Matrix (Fin d) (Fin d) ℂ) - H) * (H + c • (1 : Matrix (Fin d) (Fin d) ℂ)) = (c ^ 2) • (1 : Matrix (Fin d) (Fin d) ℂ) - H * H := by
+    simp only [Matrix.mul_add, Matrix.sub_mul, smul_mul_assoc, mul_smul_comm,
+      Matrix.mul_one, Matrix.one_mul]
+    module
+  have hc1 : Commute (c • (1 : Matrix (Fin d) (Fin d) ℂ)) H := (Commute.one_left H).smul_left c
+  have hc : Commute (c • (1 : Matrix (Fin d) (Fin d) ℂ) - H) (H + c • (1 : Matrix (Fin d) (Fin d) ℂ)) :=
+    (hc1.sub_left (Commute.refl H)).add_right
+      (Commute.sub_left (Commute.refl (c • (1 : Matrix (Fin d) (Fin d) ℂ))) hc1.symm)
+  have h := Commute.mul_nonneg (Matrix.nonneg_iff_posSemidef.2 hhi)
+    (Matrix.nonneg_iff_posSemidef.2 hlo) hc
+  rw [e] at h
+  exact Matrix.nonneg_iff_posSemidef.1 h
+
+theorem re_trace_nonneg {P : Matrix (Fin d) (Fin d) ℂ} (hP : P.PosSemidef) : 0 ≤ P.trace.re :=
+  (Complex.nonneg_iff.mp hP.trace_nonneg).1
+
+theorem re_trace_smul_one (c : ℝ) : (c • (1 : Matrix (Fin d) (Fin d) ℂ)).trace.re = c * d := by
+  simp [Matrix.trace_smul]
+
+/-- `-c ⪯ H ⪯ c`, `Q ⪰ 0` imply `|re tr(HQ)| ≤ c · re tr Q` -/
+theorem abs_re_trace_mul_le_of_bounds {H Q : Matrix (Fin d) (Fin d) ℂ} {c : ℝ} (hlo : (H + c • (1 : Matrix (Fin d) (Fin d) ℂ)).PosSemidef)
+    (hhi : (c • (1 : Matrix (Fin d) (Fin d) ℂ) - H).PosSemidef) (hQ : Q.PosSemidef) :
+    |(H * Q).trace.re| ≤ c * Q.trace.re := by
+  have h1 := Rqc.re_trace_mul_nonneg hhi hQ
+  have h2 := Rqc.re_trace_mul_nonneg hlo hQ
+  simp only [Matrix.sub_mul, Matrix.add_mul, Matrix.trace_sub, Matrix.trace_add, smul_mul_assoc,
+    Matrix.one_mul, Matrix.trace_smul, Complex.sub_re, Complex.add_re, Complex.smul_re,
+    smul_eq_mul] at h1 h2
+  rw [abs_le]; constructor <;> linarith
+
+/-- `-c ⪯ H ⪯ c` implies `tr H² ≤ d c²` -/
+theorem re_trace_sq_le {H : Matrix (Fin d) (Fin d) ℂ} {c : ℝ} (hlo : (H + c • (1 : Matrix (Fin d) (Fin d) ℂ)).PosSemidef)
+    (hhi : (c • (1 : Matrix (Fin d) (Fin d) ℂ) - H).PosSemidef) : (H * H).trace.re ≤ d * c ^ 2 := by
+  have h := re_trace_nonneg (sq_le_of_bounds hlo hhi)
+  rw [Matrix.trace_sub, Complex.sub_re, re_trace_smul_one] at h
+  linarith
+
+end
+
+section
+open Matrix
+open scoped ComplexOrder
+variable {d : ℕ}
+local notation "Mat" => Matrix (Fin d) (Fin d) ℂ
+
+theorem sq_le_of_abs_le {Ξ ρ : Mat} {δ : ℝ} (hlo : (Ξ + δ • (1 : Mat)).PosSemidef)
+    (hhi : (δ • (1 : Mat) - Ξ).PosSemidef) (hρ : ρ.PosSemidef) (htr : ρ.trace.re = 1) :
+    (ρ * (Ξ * Ξ)).trace.re ≤ δ ^ 2 := by
+  have h := Rqc.re_trace_mul_nonneg hρ (sq_le_of_bounds hlo hhi)
+  simp only [Matrix.mul_sub, Matrix.mul_smul, Matrix.mul_one, Matrix.trace_sub, Matrix.trace_smul,
+    Complex.sub_re, Complex.smul_re, smul_eq_mul, htr] at h
+  linarith
+
+end
+
+section
+open MeasureTheory Matrix
+open scoped ComplexOrder
+variable {d : ℕ}
+local notation "Mat" => Matrix (Fin d) (Fin d) ℂ
+
+theorem posDef_mem_specIn {X : Mat} (hX : X.PosDef) :
+    ∃ a b : ℝ, 0 < a ∧ X ∈ Rqc.specIn a b := by
+  obtain ⟨V, hV, x, hx, rfl⟩ := exists_diag_pd hX
+  set a : ℝ := (1 + ∑ i, (x i)⁻¹)⁻¹
+  set b : ℝ := ∑ i, x i
+  have hs0 : 0 ≤ ∑ i, (x i)⁻¹ := Finset.sum_nonneg fun i _ => (inv_pos.2 (hx i)).le
+  have ha : 0 < a := inv_pos.2 (by linarith)
+  have hai : ∀ i, a ≤ x i := by
+    intro i
+    have h1 : (x i)⁻¹ ≤ 1 + ∑ j, (x j)⁻¹ := by
+      have := Finset.single_le_sum (f := fun j => (x j)⁻¹)
+        (fun j _ => (inv_pos.2 (hx j)).le) (Finset.mem_univ i)
+      linarith
+    have := inv_anti₀ (inv_pos.2 (hx i)) h1
+    rwa [inv_inv] at this
+  have hbi : ∀ i, x i ≤ b := fun i =>
+    Finset.single_le_sum (f := x) (fun j _ => (hx j).le) (Finset.mem_univ i)
+  have hVs : V * star V = 1 := mem_unitaryGroup_iff.mp hV
+  have hdiag : ∀ c : ℝ, V * diagonal (fun i => ((x i : ℝ) : ℂ)) * star V - c • (1 : Mat)
+      = V * diagonal (fun i => (((x i - c) : ℝ) : ℂ)) * star V := by
+    intro c
+    have : diagonal (fun i => (((x i - c) : ℝ) : ℂ)) =
+        diagonal (fun i => ((x i : ℝ) : ℂ)) - c • (1 : Mat) := by
+      ext i j
+      by_cases hij : i = j
+      · subst hij; simp
+      · simp [hij]
+    rw [this, Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_one, hVs]
+  have hdiag' : ∀ c : ℝ, c • (1 : Mat) - V * diagonal (fun i => ((x i : ℝ) : ℂ)) * star V
+      = V * diagonal (fun i => (((c - x i) : ℝ) : ℂ)) * star V := by
+    intro c
+    have : diagonal (fun i => (((c - x i) : ℝ) : ℂ)) =
+        c • (1 : Mat) - diagonal (fun i => ((x i : ℝ) : ℂ)) := by
+      ext i j
+      by_cases hij : i = j
+      · subst hij; simp
+      · simp [hij]
+    rw [this, Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_one, hVs]
+  have psd : ∀ y : Fin d → ℝ, (∀ i, 0 ≤ y i) →
+      (V * diagonal (fun i => ((y i : ℝ) : ℂ)) * star V).PosSemidef := by
+    intro y hy
+    have hD : (diagonal (fun i => ((y i : ℝ) : ℂ))).PosSemidef := by
+      refine PosSemidef.diagonal ?_
+      intro i; exact Complex.zero_le_real.mpr (hy i)
+    simpa [Matrix.star_eq_conjTranspose] using hD.mul_mul_conjTranspose_same V
+  have hlo := psd _ (fun i => sub_nonneg.2 (hai i))
+  have hhi := psd _ (fun i => sub_nonneg.2 (hbi i))
+  rw [← hdiag] at hlo
+  rw [← hdiag'] at hhi
+  refine ⟨a, b, ha, hX.1, fun y => ?_⟩
+  have h1 := re_quad_nonneg hlo y
+  have h2 := re_quad_nonneg hhi y
+  rw [re_quad_sub, re_quad_smul, re_quad_one] at h1
+  rw [re_quad_sub, re_quad_smul, re_quad_one] at h2
+  rw [re_dot_self]
+  constructor <;> linarith
+
+end
+
+section
+open Matrix
+open scoped ComplexOrder
+variable {d : ℕ}
+local notation "Mat" => Matrix (Fin d) (Fin d) ℂ
+
+theorem specIn_posDef {a b : ℝ} (ha : 0 < a) {X : Mat} (hX : X ∈ Rqc.specIn a b) :
+    X.PosDef := by
+  refine Matrix.posDef_iff_dotProduct_mulVec.mpr ⟨hX.1, fun x hx => ?_⟩
+  have h := (hX.2 x).1
+  have hxx : 0 < (star x ⬝ᵥ x).re := by
+    have : 0 < star x ⬝ᵥ x := Matrix.dotProduct_star_self_pos_iff.mpr hx
+    exact (Complex.pos_iff.mp this).1
+  have hre : 0 < (star x ⬝ᵥ X *ᵥ x).re := lt_of_lt_of_le (mul_pos ha hxx) h
+  have him : (star x ⬝ᵥ X *ᵥ x).im = 0 := by
+    have := hX.1.im_star_dotProduct_mulVec_self x
+    simpa using this
+  exact Complex.pos_iff.mpr ⟨hre, him.symm⟩
+
+end
+
+section
+open Matrix MeasureTheory Set
+open scoped ComplexOrder
+variable {d : ℕ}
+local notation "Mat" => Matrix (Fin d) (Fin d) ℂ
+
+/-- `H - c ⪰ 0 ⇒` all eigenvalues `≥ c` -/
+theorem le_eigenvalues {H : Mat} (hH : H.IsHermitian) {c : ℝ}
+    (h : (H - c • (1 : Mat)).PosSemidef) (k : Fin d) : c ≤ hH.eigenvalues k := by
+  set V : Mat := (hH.eigenvectorUnitary : Mat)
+  have h1 := h.conjTranspose_mul_mul_same V
+  have e : Vᴴ * (H - c • (1 : Mat)) * V
+      = diagonal (fun i => (hH.eigenvalues i : ℂ)) - c • (1 : Mat) := by
+    rw [Matrix.mul_sub, Matrix.sub_mul, eig_conj_self hH, Matrix.mul_smul, Matrix.mul_one,
+      Matrix.smul_mul, eig_unitary hH]
+  rw [e] at h1
+  have := h1.diag_nonneg (i := k)
+  simp only [Matrix.sub_apply, diagonal_apply_eq, Matrix.smul_apply, one_apply_eq] at this
+  have := Complex.nonneg_iff.mp this
+  simp at this
+  exact this
+
+/-- `H - c ⪰ 0`, `c + u > 0 ⇒ H + u ≻ 0` -/
+theorem posDef_shift {H : Mat} {c u : ℝ} (h : (H - c • (1 : Mat)).PosSemidef) (hcu : 0 < c + u) :
+    (H + u • (1 : Mat)).PosDef := by
+  have e : H + u • (1 : Mat) = (H - c • (1 : Mat)) + (c + u) • (1 : Mat) := by
+    rw [add_smul]; abel
+  rw [e]
+  exact PosDef.posSemidef_add h (PosDef.one.smul hcu)
+
+/-- eigenvalue bounds from `−ε ⪯ C ⪯ ε` -/
+theorem eig_abs_le {C : Mat} (hC : C.IsHermitian) {ε : ℝ} (hlo : (C + ε • (1 : Mat)).PosSemidef)
+    (hhi : (ε • (1 : Mat) - C).PosSemidef) (i : Fin d) :
+    -ε ≤ hC.eigenvalues i ∧ hC.eigenvalues i ≤ ε := by
+  have h1 := (Complex.nonneg_iff.mp ((hlo.conjTranspose_mul_mul_same
+    (hC.eigenvectorUnitary : Mat)).diag_nonneg (i := i))).1
+  have h2 := (Complex.nonneg_iff.mp ((hhi.conjTranspose_mul_mul_same
+    (hC.eigenvectorUnitary : Mat)).diag_nonneg (i := i))).1
+  have e1 := eig_conj_add_smul hC ε i
+  have e2 := eig_conj_smul_sub hC ε i
+  rw [e1] at h1; rw [e2] at h2
+  constructor <;> linarith
+
+/-- `X ≻ 0 ⇒ ∃ a > 0, X − a ⪰ 0` -/
+theorem exists_shift_psd {X : Mat} (hX : X.PosDef) :
+    ∃ a : ℝ, 0 < a ∧ (X - a • (1 : Mat)).PosSemidef := by
+  obtain ⟨a, b, ha, hab⟩ := Rqc.posDef_mem_specIn hX
+  refine ⟨a, ha, Rqc.psd_of_re (hX.1.sub (isHermitian_real_smul_one a)) fun x => ?_⟩
+  have h := (hab.2 x).1
+  have e : (star x ⬝ᵥ ((X - a • (1 : Mat)) *ᵥ x)).re
+      = (star x ⬝ᵥ X *ᵥ x).re - a * (star x ⬝ᵥ x).re := by
+    rw [Matrix.sub_mulVec, dotProduct_sub, Matrix.smul_mulVec, Matrix.one_mulVec,
+      dotProduct_smul, Complex.sub_re, Complex.smul_re, smul_eq_mul]
+  rw [e]; linarith
+
+/-! ## Algebraic identities -/
+
+theorem posDef_cmul {J : Mat} (hJ : IsUnit J) : (Jᴴ * J).PosDef := by
+  simpa using (PosDef.one (n := Fin d) (R := ℂ)).conjTranspose_mul_mul_same (mulVec_injective_of_isUnit hJ)
+
+theorem posDef_mulc {J : Mat} (hJ : IsUnit J) : (J * Jᴴ).PosDef := by
+  have := posDef_cmul (J := Jᴴ) ((Matrix.isUnit_conjTranspose J).mpr hJ)
+  simpa using this
+
+end
+
+section
+open Matrix
+open scoped ComplexOrder
+variable {d : ℕ}
+local notation "𝕄" => Matrix (Fin d) (Fin d) ℂ
+
+/-- nonnegativity of the diagonal of a PSD diagonalised matrix -/
+theorem psd_diag_nonneg {V : 𝕄} (hV : V ∈ unitaryGroup (Fin d) ℂ) (y : Fin d → ℝ)
+    (h : (V * diagonal (fun i => ((y i : ℝ) : ℂ)) * star V).PosSemidef) (i : Fin d) :
+    0 ≤ y i := by
+  have h1 : star V * V = 1 := mem_unitaryGroup_iff'.mp hV
+  have h2 := h.conjTranspose_mul_mul_same V
+  have : Vᴴ * (V * diagonal (fun i => ((y i : ℝ) : ℂ)) * star V) * V =
+      diagonal (fun i => ((y i : ℝ) : ℂ)) := by
+    have h1' : Vᴴ * V = 1 := h1
+    calc _ = (Vᴴ * V) * diagonal (fun i => ((y i : ℝ) : ℂ)) * (Vᴴ * V) := by
+          simp only [Matrix.star_eq_conjTranspose, Matrix.mul_assoc]
+      _ = _ := by rw [h1']; simp
+  rw [this, posSemidef_diagonal_iff] at h2
+  have := h2 i
+  simpa using this
+
+/-- Loewner lower bound `X ⪰ c` transfers to the diagonal. -/
+theorem diag_ge_of_psd {V : 𝕄} (hV : V ∈ unitaryGroup (Fin d) ℂ) (x : Fin d → ℝ) (c : ℝ)
+    (h : (V * diagonal (fun i => ((x i : ℝ) : ℂ)) * star V - c • (1 : 𝕄)).PosSemidef) (i : Fin d) :
+    c ≤ x i := by
+  have h2 : V * diagonal (fun i => ((x i : ℝ) : ℂ)) * star V - c • (1 : 𝕄) =
+      V * diagonal (fun i => (((x i - c : ℝ)) : ℂ)) * star V := by
+    have h1 : V * star V = 1 := mem_unitaryGroup_iff.mp hV
+    have hd : diagonal (fun i => (((x i - c : ℝ)) : ℂ)) =
+        diagonal (fun i => ((x i : ℝ) : ℂ)) - (c : ℂ) • (1 : 𝕄) := by
+      ext i j
+      by_cases hij : i = j
+      · subst hij; simp
+      · simp [hij]
+    rw [hd, Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_one, h1]
+    simp [Complex.coe_smul]
+  rw [h2] at h
+  have := psd_diag_nonneg hV _ h i
+  linarith
+
+/-- Loewner upper bound `X ⪯ c` transfers to the diagonal. -/
+theorem diag_le_of_psd {V : 𝕄} (hV : V ∈ unitaryGroup (Fin d) ℂ) (x : Fin d → ℝ) (c : ℝ)
+    (h : (c • (1 : 𝕄) - V * diagonal (fun i => ((x i : ℝ) : ℂ)) * star V).PosSemidef)
+    (i : Fin d) : x i ≤ c := by
+  have h2 : c • (1 : 𝕄) - V * diagonal (fun i => ((x i : ℝ) : ℂ)) * star V =
+      V * diagonal (fun i => (((c - x i : ℝ)) : ℂ)) * star V := by
+    have h1 : V * star V = 1 := mem_unitaryGroup_iff.mp hV
+    have hd : diagonal (fun i => (((c - x i : ℝ)) : ℂ)) =
+        (c : ℂ) • (1 : 𝕄) - diagonal (fun i => ((x i : ℝ) : ℂ)) := by
+      ext i j
+      by_cases hij : i = j
+      · subst hij; simp
+      · simp [hij]
+    rw [hd, Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_one, h1]
+    simp [Complex.coe_smul]
+  rw [h2] at h
+  have := psd_diag_nonneg hV _ h i
+  linarith
+
+end
+
+section
+open Matrix BigOperators ComplexOrder
+variable {n : Type*} [Fintype n] [DecidableEq n]
+
+omit [DecidableEq n] in
+/-- Loewner sandwich `a X ⪯ Y ⪯ b X` ⇒ bounds on diagonal entries after any congruence `V`. -/
+theorem diag_conj_bounds {m : Type*} [Fintype m] {X Y : Matrix n n ℂ} {a b : ℝ}
+    (ha : (Y - a • X).PosSemidef) (hb : (b • X - Y).PosSemidef) (V : Matrix n m ℂ) (j : m) :
+    a * ((Vᴴ * X * V) j j).re ≤ ((Vᴴ * Y * V) j j).re ∧
+      ((Vᴴ * Y * V) j j).re ≤ b * ((Vᴴ * X * V) j j).re := by
+  have h1 := ((ha.conjTranspose_mul_mul_same V).diag_nonneg (i := j))
+  have h2 := ((hb.conjTranspose_mul_mul_same V).diag_nonneg (i := j))
+  have e1 : Vᴴ * (Y - a • X) * V = Vᴴ * Y * V - a • (Vᴴ * X * V) := by
+    rw [Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_smul, Matrix.smul_mul]
+  have e2 : Vᴴ * (b • X - Y) * V = b • (Vᴴ * X * V) - Vᴴ * Y * V := by
+    rw [Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_smul, Matrix.smul_mul]
+  rw [e1] at h1
+  rw [e2] at h2
+  have r1 := (Complex.nonneg_iff.1 h1).1
+  have r2 := (Complex.nonneg_iff.1 h2).1
+  simp only [Matrix.sub_apply, Matrix.smul_apply, Complex.sub_re, Complex.real_smul,
+    Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, zero_mul, sub_zero] at r1 r2
+  constructor <;> linarith
+
+end
+
+section
+open Matrix BigOperators
+open scoped ComplexOrder
+
+/-! ## One-sided Loewner bound -/
+
+theorem trace_re_pos {d : ℕ} (hd : 0 < d) {X : Matrix (Fin d) (Fin d) ℂ} (hX : X.PosDef) :
+    0 < X.trace.re := by
+  have : Nonempty (Fin d) := ⟨⟨0, hd⟩⟩
+  exact (Complex.pos_iff.mp hX.trace_pos).1
+
+theorem trace_re_smul_sub {d : ℕ} {X Y : Matrix (Fin d) (Fin d) ℂ} {a : ℝ}
+    (h : (Y - a • X).PosSemidef) : a * X.trace.re ≤ Y.trace.re := by
+  have := (Complex.nonneg_iff.mp h.trace_nonneg).1
+  simp only [Matrix.trace_sub, Matrix.trace_smul, Complex.sub_re, Complex.smul_re,
+    smul_eq_mul] at this
+  linarith
+
+theorem trace_re_sub_smul {d : ℕ} {X Y : Matrix (Fin d) (Fin d) ℂ} {b : ℝ}
+    (h : (b • X - Y).PosSemidef) : Y.trace.re ≤ b * X.trace.re := by
+  have := (Complex.nonneg_iff.mp h.trace_nonneg).1
+  simp only [Matrix.trace_sub, Matrix.trace_smul, Complex.sub_re, Complex.smul_re,
+    smul_eq_mul] at this
+  linarith
+
+end
+
+section
+open Matrix
+open scoped ComplexOrder
+variable {d : ℕ}
+local notation "Mat" => Matrix (Fin d) (Fin d) ℂ
+
+/-! ## Loewner bounds -/
+
+/-- **Squares of Hermitian matrices**: `a ⪯ H ⪯ b` and `lo ≤ x² ≤ hi` on `[a, b]` ⇒ `lo ⪯ H² ⪯ hi`. -/
+theorem herm_sq_bounds {H : Mat} (hH : H.IsHermitian) {a b lo hi : ℝ}
+    (hlo : (H - a • (1 : Mat)).PosSemidef) (hhi : (b • (1 : Mat) - H).PosSemidef)
+    (hp : ∀ x : ℝ, a ≤ x → x ≤ b → lo ≤ x ^ 2 ∧ x ^ 2 ≤ hi) :
+    (H * H - lo • (1 : Mat)).PosSemidef ∧ (hi • (1 : Mat) - H * H).PosSemidef := by
+  set V : Mat := (hH.eigenvectorUnitary : Mat)
+  set lam := hH.eigenvalues
+  have hV1 : star V * V = 1 := mem_unitaryGroup_iff'.mp (hH.eigenvectorUnitary).2
+  have hV2 : V * star V = 1 := mem_unitaryGroup_iff.mp (hH.eigenvectorUnitary).2
+  have hHeq : H = V * diagonal (fun i => ((lam i : ℝ) : ℂ)) * star V := Rqc.spec_eq hH
+  have hD : star V * H * V = diagonal (fun i => ((lam i : ℝ) : ℂ)) := by
+    have := conj_eigen_pow hH 1
+    simpa only [pow_one] using this
+  -- eigenvalues in `[a, b]`
+  have hconj : ∀ c : ℝ, star V * (c • (1 : Mat)) * V = c • (1 : Mat) := by
+    intro c; rw [Matrix.mul_smul, Matrix.mul_one, Matrix.smul_mul, hV1]
+  have hab : ∀ i, a ≤ lam i ∧ lam i ≤ b := by
+    intro i
+    have h1 := diag_conj_re_nonneg hlo V i
+    have h2 := diag_conj_re_nonneg hhi V i
+    rw [Matrix.mul_sub, Matrix.sub_mul, hD, hconj] at h1
+    rw [Matrix.mul_sub, Matrix.sub_mul, hD, hconj] at h2
+    simp only [Matrix.sub_apply, diagonal_apply_eq, Matrix.smul_apply, Matrix.one_apply_eq,
+      Complex.sub_re, Complex.ofReal_re, Complex.real_smul, mul_one] at h1 h2
+    constructor <;> linarith
+  have hsq : H * H = V * diagonal (fun i => ((lam i ^ 2 : ℝ) : ℂ)) * star V := by
+    rw [hHeq]
+    calc V * diagonal (fun i => ((lam i : ℝ) : ℂ)) * star V *
+          (V * diagonal (fun i => ((lam i : ℝ) : ℂ)) * star V)
+        = V * diagonal (fun i => ((lam i : ℝ) : ℂ)) * (star V * V) *
+          diagonal (fun i => ((lam i : ℝ) : ℂ)) * star V := by simp only [Matrix.mul_assoc]
+      _ = _ := by
+        rw [hV1, Matrix.mul_one, Matrix.mul_assoc V, diagonal_mul_diagonal]
+        congr 3; funext i; push_cast; ring
+  have hone : ∀ c : ℝ, c • (1 : Mat) = V * diagonal (fun _ => ((c : ℝ) : ℂ)) * star V := by
+    intro c
+    have : diagonal (fun _ => ((c : ℝ) : ℂ)) = c • (1 : Mat) := by
+      ext i j; by_cases hij : i = j
+      · subst hij; simp
+      · simp [hij]
+    rw [this, Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_one, hV2]
+  have hpsd : ∀ g : Fin d → ℝ, (∀ i, 0 ≤ g i) →
+      (V * diagonal (fun i => ((g i : ℝ) : ℂ)) * star V).PosSemidef := by
+    intro g hg
+    have := (PosSemidef.diagonal (d := fun i => ((g i : ℝ) : ℂ)) (fun i => by
+      simp only [Pi.zero_apply]; exact_mod_cast hg i)).mul_mul_conjTranspose_same V
+    rwa [← Matrix.star_eq_conjTranspose] at this
+  constructor
+  · have e : H * H - lo • (1 : Mat) = V * diagonal (fun i => ((lam i ^ 2 - lo : ℝ) : ℂ)) * star V := by
+      rw [hsq, hone, ← Matrix.sub_mul, ← Matrix.mul_sub, diagonal_sub]
+      congr 3; funext i; push_cast; ring
+    rw [e]; exact hpsd _ fun i => by linarith [(hp _ (hab i).1 (hab i).2).1]
+  · have e : hi • (1 : Mat) - H * H = V * diagonal (fun i => ((hi - lam i ^ 2 : ℝ) : ℂ)) * star V := by
+      rw [hsq, hone, ← Matrix.sub_mul, ← Matrix.mul_sub, diagonal_sub]
+      congr 3; funext i; push_cast; ring
+    rw [e]; exact hpsd _ fun i => by linarith [(hp _ (hab i).1 (hab i).2).2]
+
+end
+
+end Rqc
+
+end

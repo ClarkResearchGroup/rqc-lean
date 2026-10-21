@@ -43,7 +43,7 @@ variable {d : ℕ}
 
 section swap
 
-private theorem swapOp_mul_apply (M : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ) (p q : Fin d × Fin d) :
+theorem twirl2op_swapOp_mul_apply (M : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ) (p q : Fin d × Fin d) :
     (swapOp (d := d) * M) p q = M (p.2, p.1) q := by
   rw [Matrix.mul_apply, Finset.sum_eq_single (p.2, p.1)]
   · simp [swapOp]
@@ -53,7 +53,7 @@ private theorem swapOp_mul_apply (M : Matrix (Fin d × Fin d) (Fin d × Fin d) �
     simp [swapOp, this]
   · simp
 
-private theorem mul_swapOp_apply (M : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ) (p q : Fin d × Fin d) :
+theorem twirl2op_mul_swapOp_apply (M : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ) (p q : Fin d × Fin d) :
     (M * swapOp (d := d)) p q = M p (q.2, q.1) := by
   rw [Matrix.mul_apply, Finset.sum_eq_single (q.2, q.1)]
   · simp [swapOp]
@@ -63,33 +63,33 @@ private theorem mul_swapOp_apply (M : Matrix (Fin d × Fin d) (Fin d × Fin d) �
     simp [swapOp, this]
   · simp
 
-private theorem swapOp_mul_self :
+theorem twirl2op_swapOp_mul_self :
     swapOp (d := d) * swapOp = (1 : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ) := by
   ext p q
-  rw [swapOp_mul_apply]
+  rw [twirl2op_swapOp_mul_apply]
   simp only [swapOp, Matrix.of_apply, Matrix.one_apply]
   by_cases h : p = q
   · subst h; simp
   · have : ¬ (p.2 = q.2 ∧ p.1 = q.1) := fun hh => h (Prod.ext hh.2 hh.1)
     simp [h, this]
 
-private theorem trace_swapOp : (swapOp (d := d)).trace = (d : ℂ) := by
+theorem twirl2op_trace_swapOp : (swapOp (d := d)).trace = (d : ℂ) := by
   simp only [Matrix.trace, Matrix.diag, swapOp, Matrix.of_apply, Fintype.sum_prod_type]
   have hab : ∀ a b : Fin d, (a = b ∧ b = a) ↔ a = b := fun a b => ⟨And.left, fun h => ⟨h, h.symm⟩⟩
   simp only [hab, Finset.sum_ite_eq, Finset.mem_univ, ite_true, Finset.sum_const, Finset.card_univ,
     Fintype.card_fin, nsmul_eq_mul, mul_one]
 
 /-- the swap operator exchanges the two tensor factors -/
-private theorem swapOp_mul_kronecker (A B : Matrix (Fin d) (Fin d) ℂ) :
+theorem twirl2op_swapOp_mul_kronecker (A B : Matrix (Fin d) (Fin d) ℂ) :
     swapOp * (A ⊗ₖ B) = (B ⊗ₖ A) * swapOp := by
   ext ⟨a, b⟩ ⟨c, e⟩
-  rw [swapOp_mul_apply, mul_swapOp_apply]
+  rw [twirl2op_swapOp_mul_apply, twirl2op_mul_swapOp_apply]
   simp only [Matrix.kronecker_apply]
   ring
 
-private theorem trace_swapOp_mul_kronecker (A B : Matrix (Fin d) (Fin d) ℂ) :
+theorem twirl2op_trace_swapOp_mul_kronecker (A B : Matrix (Fin d) (Fin d) ℂ) :
     (swapOp * (A ⊗ₖ B)).trace = (A * B).trace := by
-  simp only [Matrix.trace, Matrix.diag, swapOp_mul_apply, Fintype.sum_prod_type,
+  simp only [Matrix.trace, Matrix.diag, twirl2op_swapOp_mul_apply, Fintype.sum_prod_type,
     Matrix.kronecker_apply]
   simp only [Matrix.mul_apply]
   rw [Finset.sum_comm]
@@ -102,12 +102,12 @@ section integral
 
 variable {ι : Type*} [Fintype ι]
 
-private theorem trace_integral_of (G : UG d → Matrix ι ι ℂ) (hG : Continuous G) :
+theorem twirl2op_trace_integral_of (G : UG d → Matrix ι ι ℂ) (hG : Continuous G) :
     (Matrix.of fun p q => ∫ U : UG d, G U p q ∂haarU).trace = ∫ U : UG d, (G U).trace ∂haarU := by
   simp only [Matrix.trace, Matrix.diag, Matrix.of_apply]
   rw [integral_finsetSum _ fun i _ => integrable_entry G hG i i]
 
-private theorem mul_integral_of (A : Matrix ι ι ℂ) (G : UG d → Matrix ι ι ℂ) (hG : Continuous G) :
+theorem twirl2op_mul_integral_of (A : Matrix ι ι ℂ) (G : UG d → Matrix ι ι ℂ) (hG : Continuous G) :
     A * (Matrix.of fun p q => ∫ U : UG d, G U p q ∂haarU)
       = Matrix.of fun p q => ∫ U : UG d, (A * G U) p q ∂haarU := by
   ext i j
@@ -119,37 +119,37 @@ end integral
 
 /-! ## `U ⊗ U` -/
 
-/-- `U ⊗ U` as an operator on `ℂ^d ⊗ ℂ^d` (internal abbreviation) -/
-private abbrev kk (U : UG d) : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ :=
+/-- `U ⊗ U` as an operator on `ℂ^d ⊗ ℂ^d` (helper abbreviation for `twirl2_operator`). -/
+abbrev twirl2op_kk (U : UG d) : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ :=
   (U : Matrix (Fin d) (Fin d) ℂ) ⊗ₖ (U : Matrix (Fin d) (Fin d) ℂ)
 
-private theorem continuous_kk : Continuous fun U : UG d => kk U := by
+theorem twirl2op_continuous_kk : Continuous fun U : UG d => twirl2op_kk U := by
   refine continuous_matrix fun p q => ?_
   exact (continuous_coe.matrix_elem _ _).mul (continuous_coe.matrix_elem _ _)
 
-private theorem kk_mul (V U : UG d) : kk (V * U) = kk V * kk U := by
-  simp only [kk, Submonoid.coe_mul, Matrix.mul_kronecker_mul]
+theorem twirl2op_kk_mul (V U : UG d) : twirl2op_kk (V * U) = twirl2op_kk V * twirl2op_kk U := by
+  simp only [twirl2op_kk, Submonoid.coe_mul, Matrix.mul_kronecker_mul]
 
-private theorem star_kk_mul_kk (U : UG d) : star (kk U) * kk U = 1 := by
-  simp only [kk]
+theorem twirl2op_star_kk_mul_kk (U : UG d) : star (twirl2op_kk U) * twirl2op_kk U = 1 := by
+  simp only [twirl2op_kk]
   rw [Matrix.star_eq_conjTranspose, Matrix.conjTranspose_kronecker, ← Matrix.mul_kronecker_mul,
     ← Matrix.star_eq_conjTranspose, Unitary.coe_star_mul_self, Matrix.one_kronecker_one]
 
-private theorem continuous_kk_conj (X : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ) :
-    Continuous fun U : UG d => kk U * X * star (kk U) :=
-  (continuous_kk.matrix_mul continuous_const).matrix_mul continuous_kk.matrix_conjTranspose
+theorem twirl2op_continuous_kk_conj (X : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ) :
+    Continuous fun U : UG d => twirl2op_kk U * X * star (twirl2op_kk U) :=
+  (twirl2op_continuous_kk.matrix_mul continuous_const).matrix_mul twirl2op_continuous_kk.matrix_conjTranspose
 
-private theorem swapOp_mul_kk (U : UG d) : swapOp * kk U = kk U * swapOp := by
-  simp only [kk, swapOp_mul_kronecker]
+theorem twirl2op_swapOp_mul_kk (U : UG d) : swapOp * twirl2op_kk U = twirl2op_kk U * swapOp := by
+  simp only [twirl2op_kk, twirl2op_swapOp_mul_kronecker]
 
-private theorem trace_swapOp_mul_kk_conj (X : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ) (U : UG d) :
-    (swapOp * (kk U * X * star (kk U))).trace = (swapOp * X).trace := by
-  rw [← Matrix.mul_assoc, ← Matrix.mul_assoc, swapOp_mul_kk, Matrix.mul_assoc (kk U) swapOp X,
-    Matrix.trace_mul_cycle, star_kk_mul_kk, Matrix.one_mul]
+theorem twirl2op_trace_swapOp_mul_kk_conj (X : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ) (U : UG d) :
+    (swapOp * (twirl2op_kk U * X * star (twirl2op_kk U))).trace = (swapOp * X).trace := by
+  rw [← Matrix.mul_assoc, ← Matrix.mul_assoc, twirl2op_swapOp_mul_kk, Matrix.mul_assoc (twirl2op_kk U) swapOp X,
+    Matrix.trace_mul_cycle, twirl2op_star_kk_mul_kk, Matrix.one_mul]
 
-private theorem trace_kk_conj (X : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ) (U : UG d) :
-    (kk U * X * star (kk U)).trace = X.trace := by
-  rw [Matrix.trace_mul_cycle, star_kk_mul_kk, Matrix.one_mul]
+theorem twirl2op_trace_kk_conj (X : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ) (U : UG d) :
+    (twirl2op_kk U * X * star (twirl2op_kk U)).trace = X.trace := by
+  rw [Matrix.trace_mul_cycle, twirl2op_star_kk_mul_kk, Matrix.one_mul]
 
 /-! ## The operator form of the degree-two twirl -/
 
@@ -164,32 +164,32 @@ theorem twirl2_operator (hd : 2 ≤ d) (X : Matrix (Fin d × Fin d) (Fin d × Fi
       = ((X.trace - (swapOp * X).trace / d) / ((d : ℂ) ^ 2 - 1)) •
           (1 : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ)
         + (((swapOp * X).trace - X.trace / d) / ((d : ℂ) ^ 2 - 1)) • swapOp := by
-  have hF : Continuous fun U : UG d => kk U * X * star (kk U) := continuous_kk_conj X
-  change (Matrix.of fun p q => ∫ U : UG d, (kk U * X * star (kk U)) p q ∂haarU) = _
+  have hF : Continuous fun U : UG d => twirl2op_kk U * X * star (twirl2op_kk U) := twirl2op_continuous_kk_conj X
+  change (Matrix.of fun p q => ∫ U : UG d, (twirl2op_kk U * X * star (twirl2op_kk U)) p q ∂haarU) = _
   set T : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ :=
-    Matrix.of fun p q => ∫ U : UG d, (kk U * X * star (kk U)) p q ∂haarU with hT
+    Matrix.of fun p q => ∫ U : UG d, (twirl2op_kk U * X * star (twirl2op_kk U)) p q ∂haarU with hT
   -- `T` is `V ⊗ V`-invariant
   have hinv : ∀ V : UG d, ((V : Matrix (Fin d) (Fin d) ℂ) ⊗ₖ (V : Matrix (Fin d) (Fin d) ℂ)) * T *
       star ((V : Matrix (Fin d) (Fin d) ℂ) ⊗ₖ (V : Matrix (Fin d) (Fin d) ℂ)) = T := fun V =>
-    integral_conj_invariant (fun U => kk U * X * star (kk U)) hF (kk V) V fun U => by
-      simp only [kk_mul, star_mul, Matrix.mul_assoc]
+    integral_conj_invariant (fun U => twirl2op_kk U * X * star (twirl2op_kk U)) hF (twirl2op_kk V) V fun U => by
+      simp only [twirl2op_kk_mul, star_mul, Matrix.mul_assoc]
   obtain ⟨x, y, hxy⟩ := eq_of_invariant T hinv hd
   -- the two trace identities
   have hT1 : T.trace = X.trace := by
-    rw [hT, trace_integral_of _ hF]
-    simp only [trace_kk_conj, integral_const, probReal_univ, one_smul]
+    rw [hT, twirl2op_trace_integral_of _ hF]
+    simp only [twirl2op_trace_kk_conj, integral_const, probReal_univ, one_smul]
   have hTS : (swapOp * T).trace = (swapOp * X).trace := by
-    rw [hT, mul_integral_of _ _ hF, trace_integral_of _ (continuous_const.matrix_mul hF)]
-    simp only [trace_swapOp_mul_kk_conj, integral_const, probReal_univ, one_smul]
+    rw [hT, twirl2op_mul_integral_of _ _ hF, twirl2op_trace_integral_of _ (continuous_const.matrix_mul hF)]
+    simp only [twirl2op_trace_swapOp_mul_kk_conj, integral_const, probReal_univ, one_smul]
   have hd0 : (d : ℂ) ≠ 0 := natCast_ne_zero_of_two_le hd
   have hd1 : (d : ℂ) ^ 2 - 1 ≠ 0 := natCast_sq_sub_one_ne_zero hd
   have htr1 : (1 : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ).trace = (d : ℂ) ^ 2 := by
     simp [Matrix.trace_one, Fintype.card_prod, Fintype.card_fin]; ring
   rw [hxy] at hT1 hTS
-  rw [Matrix.trace_add, Matrix.trace_smul, Matrix.trace_smul, htr1, trace_swapOp, smul_eq_mul,
+  rw [Matrix.trace_add, Matrix.trace_smul, Matrix.trace_smul, htr1, twirl2op_trace_swapOp, smul_eq_mul,
     smul_eq_mul] at hT1
-  rw [Matrix.mul_add, Matrix.mul_smul, Matrix.mul_smul, Matrix.mul_one, swapOp_mul_self,
-    Matrix.trace_add, Matrix.trace_smul, Matrix.trace_smul, trace_swapOp, htr1, smul_eq_mul,
+  rw [Matrix.mul_add, Matrix.mul_smul, Matrix.mul_smul, Matrix.mul_one, twirl2op_swapOp_mul_self,
+    Matrix.trace_add, Matrix.trace_smul, Matrix.trace_smul, twirl2op_trace_swapOp, htr1, smul_eq_mul,
     smul_eq_mul] at hTS
   have hx : x = (X.trace - (swapOp * X).trace / d) / ((d : ℂ) ^ 2 - 1) := by
     rw [eq_div_iff hd1, ← hT1, ← hTS]
@@ -206,19 +206,19 @@ same statement as `twirl2g_eq`. -/
 theorem twirl2g_eq_of_operator (A B : Matrix (Fin d) (Fin d) ℂ) (hd : 2 ≤ d) :
     twirl2g A B = ((d * (A.trace * B.trace) - (A * B).trace) / (d * (d ^ 2 - 1))) • (1 : Matrix _ _ ℂ)
       + ((d * (A * B).trace - A.trace * B.trace) / (d * (d ^ 2 - 1))) • swapOp := by
-  have hpt : ∀ U : UG d, cj U A ⊗ₖ cj U B = kk U * (A ⊗ₖ B) * star (kk U) := by
+  have hpt : ∀ U : UG d, cj U A ⊗ₖ cj U B = twirl2op_kk U * (A ⊗ₖ B) * star (twirl2op_kk U) := by
     intro U
-    simp only [cj, kk, Matrix.star_eq_conjTranspose, Matrix.conjTranspose_kronecker,
+    simp only [cj, twirl2op_kk, Matrix.star_eq_conjTranspose, Matrix.conjTranspose_kronecker,
       Matrix.mul_kronecker_mul]
   have h := twirl2_operator hd (A ⊗ₖ B)
-  have h2 : twirl2g A B = Matrix.of fun p q => ∫ U : UG d, (kk U * (A ⊗ₖ B) * star (kk U)) p q ∂haarU := by
+  have h2 : twirl2g A B = Matrix.of fun p q => ∫ U : UG d, (twirl2op_kk U * (A ⊗ₖ B) * star (twirl2op_kk U)) p q ∂haarU := by
     unfold twirl2g
     simp only [hpt]
   rw [h2]
   change (Matrix.of fun p q => ∫ U : UG d,
       (((U : Matrix (Fin d) (Fin d) ℂ) ⊗ₖ (U : Matrix (Fin d) (Fin d) ℂ)) * (A ⊗ₖ B) *
         star ((U : Matrix (Fin d) (Fin d) ℂ) ⊗ₖ (U : Matrix (Fin d) (Fin d) ℂ))) p q ∂haarU) = _
-  rw [h, Matrix.trace_kronecker, trace_swapOp_mul_kronecker]
+  rw [h, Matrix.trace_kronecker, twirl2op_trace_swapOp_mul_kronecker]
   have hd0 : (d : ℂ) ≠ 0 := natCast_ne_zero_of_two_le hd
   have hd1 : (d : ℂ) ^ 2 - 1 ≠ 0 := natCast_sq_sub_one_ne_zero hd
   have e1 : (A.trace * B.trace - (A * B).trace / d) / ((d : ℂ) ^ 2 - 1)

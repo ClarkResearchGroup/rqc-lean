@@ -1,11 +1,14 @@
 import ExactEntropy.Variance.OneStep1
-import ExactEntropy.Variance.EntropyLoewner
 import ExactEntropy.Variance.Poincare
 import ExactEntropy.Variance.Telescope
 import ExactEntropy.Walk.Moments
 import RqcLean.Matrix.SpecSum
 import RqcLean.Probability.Integrable
 import ExactEntropy.HaarStep
+import RqcLean.Matrix.Frame
+import RqcLean.Matrix.Klein
+import RqcLean.Matrix.Loewner
+import RqcLean.Matrix.UnitaryInvariant
 
 /-!
 # Tier 1 variance bound: `Var S_t ≤ 138 t ε² log² d / d`
@@ -87,7 +90,7 @@ theorem psd_sub_of_eig_le {H : Mat} (hH : H.IsHermitian) {c : ℝ}
   intro i
   exact Complex.zero_le_real.mpr (sub_nonneg.mpr (h i))
 
-theorem t1_re_dot_self (x : Fin d → ℂ) : (star x ⬝ᵥ x).re = nsq x := by
+theorem t1_re_dot_self (x : Fin d → ℂ) : (star x ⬝ᵥ x).re = Rqc.vecNormSq x := by
   rw [← re_quad_one, one_mulVec]
 
 theorem mem_specIn_of_eig {H : Mat} (hH : H.IsHermitian) {lo hi : ℝ}
@@ -272,7 +275,7 @@ theorem entVec_eq {lam : Fin d → ℝ} (hl : ∀ i, 0 < lam i) (hs : 0 < ∑ j,
   field_simp
   ring
 
-theorem winCont_Sm (hd : 0 < d) : WinCont (Sm (d := d)) := by
+theorem winCont_Sm (hd : 0 < d) : WinCont (Rqc.vnEntropy (d := d)) := by
   intro a b ha
   have hsum := Rqc.continuousOn_specSum (d := d) (a := a) (b := b) id continuousOn_id
   have hxl := Rqc.continuousOn_specSum (d := d) (a := a) (b := b) (fun x => x * Real.log x)
@@ -395,7 +398,7 @@ theorem modulus_P1 {F : Mat → ℝ} {M : ℝ} (hmod : Modulus F M) (hFc : WinCo
 /-- `Pk B Sm k` is window-continuous, spectral, and has the Loewner modulus with `M = log d`. -/
 theorem Pk_Sm_props (hd : 0 < d) {B : Mat} (hB : IsUnit B.det) {lo hi : ℝ}
     (hA : Bᴴ * B ∈ Rqc.specIn lo hi) (hlo : 0 < lo) (k : ℕ) :
-    WinCont (Pk B Sm k) ∧ IsSpectral (Pk B Sm k) ∧ Modulus (Pk B Sm k) (Real.log d) := by
+    WinCont (Pk B Rqc.vnEntropy k) ∧ IsSpectral (Pk B Rqc.vnEntropy k) ∧ Modulus (Pk B Rqc.vnEntropy k) (Real.log d) := by
   induction k with
   | zero =>
     refine ⟨winCont_Sm hd, Sm_spectral, ?_⟩
@@ -412,7 +415,7 @@ theorem Pk_Sm_props (hd : 0 < d) {B : Mat} (hB : IsUnit B.det) {lo hi : ℝ}
 /-- **`modulus_Pk`** -/
 theorem modulus_Pk (hd : 0 < d) {B : Mat} (hB : IsUnit B.det) {lo hi : ℝ}
     (hA : Bᴴ * B ∈ Rqc.specIn lo hi) (hlo : 0 < lo) (k : ℕ) :
-    Modulus (Pk B Sm k) (Real.log d) :=
+    Modulus (Pk B Rqc.vnEntropy k) (Real.log d) :=
   (Pk_Sm_props hd hB hA hlo k).2.2
 
 /-! ## The numerical constant -/
@@ -443,7 +446,7 @@ theorem tier1_numeric {ε M : ℝ} (hε0 : 0 ≤ ε) (hε : ε ≤ 1 / 33) (_hM 
 theorem var_S_tier1 (hd : 2 ≤ d) (hP : PoincareU d) (B : Mat) {ε : ℝ} (hε0 : 0 ≤ ε)
     (hε : ε ≤ 1 / 33)
     (heig : ∀ i, |(isHermitian_conjTranspose_mul_self B).eigenvalues i - 1| ≤ ε) (t : ℕ) :
-    pvar t (Sm ∘ Walk.X B t) ≤ 138 * t * ε ^ 2 * Real.log d ^ 2 / d := by
+    pvar t (Rqc.vnEntropy ∘ Walk.X B t) ≤ 138 * t * ε ^ 2 * Real.log d ^ 2 / d := by
   have hd0 : 0 < d := by omega
   have hdR : (0 : ℝ) < d := by exact_mod_cast hd0
   have hlog : 0 ≤ Real.log d := Real.log_nonneg (by exact_mod_cast (by omega : 1 ≤ d))
@@ -487,12 +490,12 @@ theorem var_S_tier1 (hd : 2 ≤ d) (hP : PoincareU d) (B : Mat) {ε : ℝ} (hε0
   -- the per-step bound
   set L := 8 * ε * Real.log d / ((1 - ε) * (1 - (2 * ε / (1 - ε)) ^ 2)) with hL
   have hcv : ∀ (s : ℕ) (Y : Mat), Y.PosDef →
-      0 ≤ cvar B (Pk B Sm s) Y ∧ cvar B (Pk B Sm s) Y ≤ 2 / (d : ℝ) * L ^ 2 := by
+      0 ≤ cvar B (Pk B Rqc.vnEntropy s) Y ∧ cvar B (Pk B Rqc.vnEntropy s) Y ≤ 2 / (d : ℝ) * L ^ 2 := by
     intro s Y hY
     obtain ⟨hc, hs, hm⟩ := Pk_Sm_props hd0 hB hA hlo s
-    set g : UG d → ℝ := fun u => Pk B Sm s (HaarTwirl.step B u Y)
+    set g : UG d → ℝ := fun u => Pk B Rqc.vnEntropy s (HaarTwirl.step B u Y)
     have hg : Continuous g := hc.cont_step_pd hA hlo hY
-    have he : cvar B (Pk B Sm s) Y = ∫ u, (g u - ∫ w, g w ∂haarU) ^ 2 ∂haarU := by
+    have he : cvar B (Pk B Rqc.vnEntropy s) Y = ∫ u, (g u - ∫ w, g w ∂haarU) ^ 2 ∂haarU := by
       unfold cvar P1
       rw [Rqc.sq_integral_sub _ (Rqc.integrable_of_continuous _ hg)
         (Rqc.integrable_of_continuous _ (hg.pow 2))]
@@ -509,11 +512,11 @@ theorem var_S_tier1 (hd : 2 ≤ d) (hP : PoincareU d) (B : Mat) {ε : ℝ} (hε0
     · exact g_lipschitz hs hlog hm hε0 hε3 hC hBB hup hlw hY u v
   -- assemble
   rw [wvar_telescope hB hA hlo (winCont_Sm hd0) t]
-  calc ∑ j ∈ Finset.range t, ∫ V, cvar B (Pk B Sm (t - 1 - j)) (Walk.X B j V) ∂Walk.P j
+  calc ∑ j ∈ Finset.range t, ∫ V, cvar B (Pk B Rqc.vnEntropy (t - 1 - j)) (Walk.X B j V) ∂Walk.P j
       ≤ ∑ _j ∈ Finset.range t, 2 / (d : ℝ) * L ^ 2 := by
         refine Finset.sum_le_sum fun j _ => ?_
         have h := integral_mono_of_nonneg (μ := Walk.P j)
-          (f := fun V => cvar B (Pk B Sm (t - 1 - j)) (Walk.X B j V))
+          (f := fun V => cvar B (Pk B Rqc.vnEntropy (t - 1 - j)) (Walk.X B j V))
           (Filter.Eventually.of_forall fun V => (hcv _ _ (Walk.X_posDef B hB j V)).1)
           (integrable_const (2 / (d : ℝ) * L ^ 2))
           (Filter.Eventually.of_forall fun V => (hcv _ _ (Walk.X_posDef B hB j V)).2)

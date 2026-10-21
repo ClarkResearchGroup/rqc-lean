@@ -4,6 +4,8 @@ import ExactEntropy.Variance.Moments
 import ExactEntropy.Rate2.Cubic
 import ExactEntropy.HC.Assembly
 import RqcLean.Matrix.SpecSum
+import RqcLean.Analysis.Entropy
+import RqcLean.Matrix.Klein
 
 /-!
 # Tier 2: Theorem B of `variance_note.tex` (eq. (Bsimple))
@@ -18,6 +20,7 @@ import RqcLean.Matrix.SpecSum
 * `var_S_tier2`: Theorem B, (Bsimple).
 -/
 
+open Rqc
 open MeasureTheory Matrix Real
 open scoped ComplexOrder
 
@@ -60,7 +63,7 @@ theorem Gbar_nonneg (hd : 2 ≤ d) : 0 ≤ Pointwise.Gbar d := by
 
 /-- the threshold split at `Z = 1/2`, pointwise -/
 theorem dGm_split {X : Mat} (hX : X.PosDef) (hd : 2 ≤ d) (a : ℝ) (ha : 0 < a) :
-    (d : ℝ) * Gm X ≤ (1065 / 1000 : ℝ) * a
+    (d : ℝ) * Rqc.vnGradSq X ≤ (1065 / 1000 : ℝ) * a
         + (2148 / 1000 : ℝ) * 8 * (Rqc.specSum (fun x => x ^ 3) X / d) / a
         + 8 * (Rqc.specSum (fun x => x ^ 2) X / d) * Real.log a ^ 2
         + 4 * d * Pointwise.Gbar d * (Rqc.specSum id X / d - 1) ^ 2 := by
@@ -109,8 +112,8 @@ theorem dGm_split {X : Mat} (hX : X.PosDef) (hd : 2 ≤ d) (a : ℝ) (ha : 0 < a
   · push Not at hZh
     have hG := Pointwise.G_le_Gbar hpos hsum hd
     have hsq : (1 : ℝ) ≤ 4 * (Z - 1) ^ 2 := by nlinarith
-    have : (d : ℝ) * Pointwise.G l ≤ 4 * d * Pointwise.Gbar d * (Z - 1) ^ 2 := by
-      have h1 : (d : ℝ) * Pointwise.G l ≤ d * Pointwise.Gbar d :=
+    have : (d : ℝ) * Rqc.sqLogVar l ≤ 4 * d * Pointwise.Gbar d * (Z - 1) ^ 2 := by
+      have h1 : (d : ℝ) * Rqc.sqLogVar l ≤ d * Pointwise.Gbar d :=
         mul_le_mul_of_nonneg_left hG hdR.le
       have h2 : (d : ℝ) * Pointwise.Gbar d ≤ (d * Pointwise.Gbar d) * (4 * (Z - 1) ^ 2) :=
         le_mul_of_one_le_right (by positivity) hsq
@@ -123,7 +126,7 @@ theorem dGm_split {X : Mat} (hX : X.PosDef) (hd : 2 ≤ d) (a : ℝ) (ha : 0 < a
 theorem dint_Gm_le (B : Mat) (hd : 2 ≤ d) (hB : IsUnit B.det)
     (htr : (Setting.stepMat B).trace.re = d) (hε : CChannel.ε (Setting.stepC B) ≤ 1)
     (t : ℕ) (a : ℝ) (ha : 0 < a) :
-    (d : ℝ) * ∫ V, Gm (Walk.X B t V) ∂Walk.P t ≤ (1065 / 1000 : ℝ) * a
+    (d : ℝ) * ∫ V, Rqc.vnGradSq (Walk.X B t V) ∂Walk.P t ≤ (1065 / 1000 : ℝ) * a
         + (2148 / 1000 : ℝ) * 8 * (∫ V, m3 B t V ∂Walk.P t) / a
         + 8 * (∫ V, Walk.m2 B t V ∂Walk.P t) * Real.log a ^ 2
         + 4 * d * Pointwise.Gbar d * FluctSimple.Vb d (CChannel.κ d (Setting.stepC B) * t) := by
@@ -135,7 +138,7 @@ theorem dint_Gm_le (B : Mat) (hd : 2 ≤ d) (hB : IsUnit B.det)
   have hZi := Walk.integrable_of_continuous_path hZc
   have hZ := Rate2.intZsq_le B hd hB htr hε t
   have hGb := Gbar_nonneg hd
-  have hpt : ∀ V, (d : ℝ) * Gm (Walk.X B t V) ≤ (1065 / 1000 : ℝ) * a
+  have hpt : ∀ V, (d : ℝ) * Rqc.vnGradSq (Walk.X B t V) ≤ (1065 / 1000 : ℝ) * a
       + (2148 / 1000 : ℝ) * 8 / a * m3 B t V + 8 * Real.log a ^ 2 * Walk.m2 B t V
       + 4 * d * Pointwise.Gbar d * (Walk.Z B t V - 1) ^ 2 := fun V => by
     have h := dGm_split (Walk.X_posDef B hB t V) hd a ha
@@ -330,7 +333,7 @@ theorem tier2_scalar (d τ ε t I E2 E3 Vz G : ℝ) (hd : 16 ≤ d) (hτ : 0 ≤
 `Var S_t ≤ θτ(1+τ)/d² · e^{3τ/d} · (277 + 68.1 log²(1+τ) + τ/d (17.4 + 5.9 log d + 2.53 log² d))`. -/
 theorem var_S_tier2 (hd : 16 ≤ d) (hP : PoincareU d) (B : Mat)
     (htr : (Bᴴ * B).trace.re = d) (hε : CChannel.ε (Setting.stepC B) ≤ 1 / 33) (t : ℕ) :
-    pvar t (Sm ∘ Walk.X B t) ≤
+    pvar t (Rqc.vnEntropy ∘ Walk.X B t) ≤
       (d : ℝ) ^ 2 * CChannel.ε (Setting.stepC B) ^ 2 * t / ((d : ℝ) ^ 2 - 1)
         * (1 + CChannel.κ d (Setting.stepC B) * t) / (d : ℝ) ^ 2
         * exp (3 * (CChannel.κ d (Setting.stepC B) * t) / d)
@@ -391,7 +394,7 @@ theorem var_S_tier2 (hd : 16 ≤ d) (hP : PoincareU d) (B : Mat)
   have hE2 := Em2_le B H (by omega) hB htr (by linarith) t
   have hE3 := Em3_le B H hd hB htr hε t
   have hG0 := Gbar_nonneg (d := d) (by omega)
-  have hsc := tier2_scalar (d : ℝ) τ ε t (∫ V, Gm (Walk.X B t V) ∂Walk.P t)
+  have hsc := tier2_scalar (d : ℝ) τ ε t (∫ V, Rqc.vnGradSq (Walk.X B t V) ∂Walk.P t)
     (∫ V, Walk.m2 B t V ∂Walk.P t) (∫ V, m3 B t V ∂Walk.P t)
     (FluctSimple.Vb d τ) (Pointwise.Gbar d) hdR hτ hε (Nat.cast_nonneg t) hI hE2 hE3 le_rfl hG0
     le_rfl

@@ -1,6 +1,7 @@
 import ExactEntropy.Od.Moments
 import ExactEntropy.Route2.Assembly
 import RqcLean.Matrix.Frobenius
+import RqcLean.Matrix.Klein
 
 /-!
 # Od/VarOd: the log-free variance bound (`od_note.tex`, Theorem var)
@@ -14,6 +15,7 @@ A copy of `Route2.var_S_route2` with the moment inputs replaced by `Od.EdG_le` a
 The ε-constant is `2.04` (not the note's `2.01`), see `od_formal_plan.md` §0.2.
 -/
 
+open Rqc
 open MeasureTheory Matrix Real
 open scoped ComplexOrder
 
@@ -81,7 +83,7 @@ theorem m2_to_M (d τ' τ ε : ℝ) (hd : 0 < d) (h0 : 0 ≤ τ') (h : τ' ≤ �
 /-- **log-free variance bound**: `Var S_t ≤ τ Γ(τ) (1 + 2.04 ε)²/d²`, `τ = κ t`. -/
 theorem var_S_od (hd : 16 ≤ d) (B : Mat)
     (htr : (Bᴴ * B).trace.re = d) (hε : CChannel.ε (Setting.stepC B) ≤ 1 / 33) (t : ℕ) :
-    pvar t (Sm ∘ Walk.X B t) ≤
+    pvar t (Rqc.vnEntropy ∘ Walk.X B t) ≤
       VS3 d (CChannel.ε (Setting.stepC B)) (CChannel.κ d (Setting.stepC B) * t) := by
   set ε := CChannel.ε (Setting.stepC B) with hεdef
   have hd0 : 0 < d := by omega
@@ -97,7 +99,7 @@ theorem var_S_od (hd : 16 ≤ d) (B : Mat)
     rw [this]; exact p2_eq_trace B
   have hS := pvar_le_steps hε0 hε1 hC hup hlw (by omega) hBB hC0 t
   set P := (C * C).trace.re / ((d : ℝ) ^ 2 - 1) with hPdef
-  set IG := ∫ V, Gm (Walk.X B (t - 1) V) ∂Walk.P (t - 1) with hIG
+  set IG := ∫ V, Rqc.vnGradSq (Walk.X B (t - 1) V) ∂Walk.P (t - 1) with hIG
   set IL := ∫ V, LamSq ε (Walk.X B (t - 1) V) ∂Walk.P (t - 1) with hIL
   set Iq := ∫ V, qf (Walk.X B (t - 1) V) ∂Walk.P (t - 1) with hIq
   have hP0 : 0 ≤ P := by
@@ -136,7 +138,7 @@ theorem var_S_od (hd : 16 ≤ d) (B : Mat)
   have hM : bEps ε * (1 + τ) * Real.exp (6.65 * τ / d) * 56.44 ≤ bEps ε * Gam3 d τ := by
     unfold Gam3; apply le_of_eq; ring
   have hb0 : 0 ≤ bEps ε := by unfold bEps; positivity
-  calc pvar t (Sm ∘ Walk.X B t) ≤ _ := hS
+  calc pvar t (Rqc.vnEntropy ∘ Walk.X B t) ≤ _ := hS
     _ ≤ interBound' d τ ε (d * IG) (d * Iq) := hcomb
     _ ≤ τ * Gam3 d τ * (1 + 2.04 * ε) ^ 2 / d ^ 2 :=
         od_scalar d τ ε _ _ _ _ hdR hτ0 hε0 hε (by positivity) hg hm (by positivity) hΓ hM

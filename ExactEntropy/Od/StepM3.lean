@@ -1,5 +1,6 @@
 import ExactEntropy.Od.StepM2
 import RqcLean.Matrix.Frobenius
+import RqcLean.Matrix.SqrtResolvent
 
 /-!
 # Od/StepM3: one step and iteration for `m̃₃` (od plan, row `StepM3`; `od_note.tex` Lemma M3, Thm mom (b))
@@ -14,6 +15,7 @@ Conventions as in `Od/StepM2` (`C′ = cp C u`, `k = re tr C²/(d²−1)`, `κ =
 * **`Em3n_le`**: `E m̃₃(X_t) ≤ 1.732 (1+τ)² e^{6.65 τ/d}`.
 -/
 
+open Rqc.SqrtResolvent
 open Matrix MeasureTheory Rqc
 open scoped ComplexOrder
 

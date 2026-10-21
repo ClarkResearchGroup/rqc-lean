@@ -2,6 +2,7 @@ import ExactEntropy.NoisyA.Statement
 import ExactEntropy.Noisy.ProofIneq
 import Mathlib.Analysis.Matrix.Order
 import RqcLean.Matrix.Basic
+import RqcLean.Matrix.Loewner
 
 /-!
 # NoisyA/Rates: Lemma 0(a), comparison of rates (`moment_theorem.tex` §1.2, (eq:Cnorm), (eq:facts))
@@ -34,6 +35,7 @@ Method: PSD trace inequalities only (`Rqc.re_trace_mul_nonneg`, `abs_re_trace_mu
 Not formalised: Lemma 0(b) (only sketched in the tex).
 -/
 
+open Rqc
 open Matrix
 open scoped ComplexOrder MatrixOrder
 
@@ -44,48 +46,6 @@ namespace NoisyA.Rates
 open NoisyStatement (Lst Lfw purity)
 
 variable {d : ℕ} {ι : Type*} [Fintype ι]
-
-/-! ## Trace inequalities for positive semidefinite matrices -/
-
-/-- `-c ⪯ H ⪯ c` implies `H² ⪯ c²` -/
-theorem sq_le_of_bounds {H : Mat d} {c : ℝ} (hlo : (H + c • (1 : Mat d)).PosSemidef)
-    (hhi : (c • (1 : Mat d) - H).PosSemidef) : ((c ^ 2) • (1 : Mat d) - H * H).PosSemidef := by
-  have e : (c • (1 : Mat d) - H) * (H + c • (1 : Mat d)) = (c ^ 2) • (1 : Mat d) - H * H := by
-    simp only [Matrix.mul_add, Matrix.sub_mul, smul_mul_assoc, mul_smul_comm,
-      Matrix.mul_one, Matrix.one_mul]
-    module
-  have hc1 : Commute (c • (1 : Mat d)) H := (Commute.one_left H).smul_left c
-  have hc : Commute (c • (1 : Mat d) - H) (H + c • (1 : Mat d)) :=
-    (hc1.sub_left (Commute.refl H)).add_right
-      (Commute.sub_left (Commute.refl (c • (1 : Mat d))) hc1.symm)
-  have h := Commute.mul_nonneg (Matrix.nonneg_iff_posSemidef.2 hhi)
-    (Matrix.nonneg_iff_posSemidef.2 hlo) hc
-  rw [e] at h
-  exact Matrix.nonneg_iff_posSemidef.1 h
-
-theorem re_trace_nonneg {P : Mat d} (hP : P.PosSemidef) : 0 ≤ P.trace.re :=
-  (Complex.nonneg_iff.mp hP.trace_nonneg).1
-
-theorem re_trace_smul_one (c : ℝ) : (c • (1 : Mat d)).trace.re = c * d := by
-  simp [Matrix.trace_smul]
-
-/-- `-c ⪯ H ⪯ c`, `Q ⪰ 0` imply `|re tr(HQ)| ≤ c · re tr Q` -/
-theorem abs_re_trace_mul_le {H Q : Mat d} {c : ℝ} (hlo : (H + c • (1 : Mat d)).PosSemidef)
-    (hhi : (c • (1 : Mat d) - H).PosSemidef) (hQ : Q.PosSemidef) :
-    |(H * Q).trace.re| ≤ c * Q.trace.re := by
-  have h1 := Rqc.re_trace_mul_nonneg hhi hQ
-  have h2 := Rqc.re_trace_mul_nonneg hlo hQ
-  simp only [Matrix.sub_mul, Matrix.add_mul, Matrix.trace_sub, Matrix.trace_add, smul_mul_assoc,
-    Matrix.one_mul, Matrix.trace_smul, Complex.sub_re, Complex.add_re, Complex.smul_re,
-    smul_eq_mul] at h1 h2
-  rw [abs_le]; constructor <;> linarith
-
-/-- `-c ⪯ H ⪯ c` implies `tr H² ≤ d c²` -/
-theorem re_trace_sq_le {H : Mat d} {c : ℝ} (hlo : (H + c • (1 : Mat d)).PosSemidef)
-    (hhi : (c • (1 : Mat d) - H).PosSemidef) : (H * H).trace.re ≤ d * c ^ 2 := by
-  have h := re_trace_nonneg (sq_le_of_bounds hlo hhi)
-  rw [Matrix.trace_sub, Complex.sub_re, re_trace_smul_one] at h
-  linarith
 
 /-- `|tr H³| ≤ c tr H²` for Hermitian `H` with `-c ⪯ H ⪯ c` -/
 theorem abs_re_trace_cube_le {H : Mat d} {c : ℝ} (hH : H.IsHermitian)
@@ -120,8 +80,8 @@ theorem abs_trace_mul_sub_le {CB N1 N2 : Mat d} {ε η : ℝ}
     (hN1 : N1.PosSemidef) (hN2 : N2.PosSemidef)
     (h2 : (η • (1 : Mat d) - N2).PosSemidef) (hT : N1.trace.re = N2.trace.re) :
     |((CB + N1) * (CB + N2)).trace.re - (CB * CB).trace.re| ≤ (6 * ε + η) * N1.trace.re := by
-  have a1 := abs_re_trace_mul_le hlo hhi hN2
-  have a2 := abs_re_trace_mul_le hlo hhi hN1
+  have a1 := Rqc.abs_re_trace_mul_le_of_bounds hlo hhi hN2
+  have a2 := Rqc.abs_re_trace_mul_le_of_bounds hlo hhi hN1
   have b := Rqc.re_trace_mul_nonneg h2 hN1
   have b0 := Rqc.re_trace_mul_nonneg hN1 hN2
   have e : ((CB + N1) * (CB + N2)).trace.re

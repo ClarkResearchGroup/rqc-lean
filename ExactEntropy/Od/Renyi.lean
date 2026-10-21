@@ -1,4 +1,5 @@
 import ExactEntropy.Variance.Pointwise
+import RqcLean.Analysis.Entropy
 
 /-!
 # Od: Rényi sandwich and the pointwise bound `d G ≤ K₁ a + K₂ m̃₃/a + K₃ a^{3/2} m̃_{1/2}`
@@ -9,6 +10,7 @@ import ExactEntropy.Variance.Pointwise
   are implied; the `a`-coefficient is sharper, using `Pointwise.ysq_logsq_le`).
 -/
 
+open Rqc
 open Real Finset
 
 namespace Od
@@ -25,7 +27,7 @@ variable (hpos : ∀ i, 0 < l i) (hsum : ∑ i, l i = 1)
 include hpos hsum
 
 theorem mh_pos : 0 < mh l := by
-  have hd := d_pos hpos hsum
+  have hd := Rqc.dim_pos_of_sum_eq_one hpos hsum
   have hd' : (0 : ℝ) < d := by exact_mod_cast hd
   have : Nonempty (Fin d) := ⟨⟨0, hd⟩⟩
   unfold mh
@@ -55,7 +57,7 @@ theorem Sent_le_two_log : Sent l ≤ 2 * Real.log (∑ i, Real.sqrt (l i)) := by
 
 /-- lower Rényi sandwich: `-2 log m̃_{1/2} ≤ log d - S`. -/
 theorem renyi_lower : -2 * Real.log (mh l) ≤ Real.log d - Sent l := by
-  have hd := d_pos hpos hsum
+  have hd := Rqc.dim_pos_of_sum_eq_one hpos hsum
   have hd' : (0 : ℝ) < d := by exact_mod_cast hd
   have hsq : 0 < ∑ i, Real.sqrt (l i) := by
     have : Nonempty (Fin d) := ⟨⟨0, hd⟩⟩
@@ -74,7 +76,7 @@ theorem renyi_lower : -2 * Real.log (mh l) ≤ Real.log d - Sent l := by
 
 /-- upper Rényi sandwich: `log d - S ≤ log m̃₂`. -/
 theorem renyi_upper : Real.log d - Sent l ≤ Real.log (Variance.Pointwise.mt l 2) := by
-  have hd := d_pos hpos hsum
+  have hd := Rqc.dim_pos_of_sum_eq_one hpos hsum
   have hd' : (0 : ℝ) < d := by exact_mod_cast hd
   have hm2e : Variance.Pointwise.mt l 2 = (d : ℝ) * ∑ i, l i ^ 2 := by
     unfold Variance.Pointwise.mt; rw [Finset.mul_sum, Finset.mul_sum]
@@ -167,14 +169,14 @@ include hpos hsum
 
 /-- pointwise bound with centring left in: `dG ≤ 1.065 a + 1.065 m̃₃/a + 2 m̃₂ (log a - c)²`. -/
 theorem dG_centred (a : ℝ) (ha : 0 < a) :
-    (d : ℝ) * G l ≤ (1065 / 1000 : ℝ) * a + (1065 / 1000 : ℝ) * (Variance.Pointwise.mt l 3 / a)
+    (d : ℝ) * Rqc.sqLogVar l ≤ (1065 / 1000 : ℝ) * a + (1065 / 1000 : ℝ) * (Variance.Pointwise.mt l 3 / a)
       + 2 * Variance.Pointwise.mt l 2 * (Real.log a - (Real.log d - Sent l)) ^ 2 := by
-  have hd := d_pos hpos hsum
+  have hd := Rqc.dim_pos_of_sum_eq_one hpos hsum
   have hd' : (0 : ℝ) < d := by exact_mod_cast hd
   set c := Real.log d - Sent l with hc
   have hx : ∀ i, 0 < (d : ℝ) * l i := fun i => by have := hpos i; positivity
-  have hG : (d : ℝ) * G l = (1 / (d : ℝ)) * ∑ i, ((d : ℝ) * l i) ^ 2 * (Real.log ((d : ℝ) * l i) - c) ^ 2 := by
-    unfold G
+  have hG : (d : ℝ) * Rqc.sqLogVar l = (1 / (d : ℝ)) * ∑ i, ((d : ℝ) * l i) ^ 2 * (Real.log ((d : ℝ) * l i) - c) ^ 2 := by
+    unfold Rqc.sqLogVar
     rw [Finset.mul_sum, Finset.mul_sum]
     apply Finset.sum_congr rfl; intro i _
     have hl := hpos i
@@ -215,7 +217,7 @@ theorem dG_centred (a : ℝ) (ha : 0 < a) :
 /-- **Lemma P**: for `a > 0`,
 `d G ≤ 1.065 a + 10.81 m̃₃/a + 8.67 a^{3/2} m̃_{1/2}`. -/
 theorem dG_le_P (a : ℝ) (ha : 0 < a) :
-    (d : ℝ) * G l ≤ (1065 / 1000 : ℝ) * a + (1081 / 100 : ℝ) * Variance.Pointwise.mt l 3 / a
+    (d : ℝ) * Rqc.sqLogVar l ≤ (1065 / 1000 : ℝ) * a + (1081 / 100 : ℝ) * Variance.Pointwise.mt l 3 / a
       + (867 / 100 : ℝ) * a ^ (3 / 2 : ℝ) * mh l := by
   have h0 := dG_centred hpos hsum a ha
   have hlo := renyi_lower hpos hsum

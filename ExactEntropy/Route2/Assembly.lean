@@ -1,6 +1,8 @@
 import ExactEntropy.Route2.StepVar
 import RqcLean.Matrix.SpecSum
 import RqcLean.Matrix.Frobenius
+import RqcLean.Matrix.Klein
+import RqcLean.Matrix.Loewner
 
 /-!
 # Assembly of the θ-free variance bound (route2 plan, row `Assembly`)
@@ -22,6 +24,7 @@ import RqcLean.Matrix.Frobenius
 `Scalar.finalBound` still holds (`kappa_le'`: `√8 Lam' ≤ 2.965 √𝒢`).
 -/
 
+open Rqc
 open MeasureTheory Matrix Real
 open scoped ComplexOrder
 
@@ -281,15 +284,15 @@ local notation "Mat" => Matrix (Fin d) (Fin d) ℂ
 
 /-- `dGm_split` at `z = 2/3` with the exact constant `2.148·(3/2)³` -/
 theorem dGm_split_23 {X : Mat} (hX : X.PosDef) (hd : 2 ≤ d) (a : ℝ) (ha : 0 < a) :
-    (d : ℝ) * Gm X ≤ (1065 / 1000 : ℝ) * a
+    (d : ℝ) * Rqc.vnGradSq X ≤ (1065 / 1000 : ℝ) * a
         + (2148 / 1000 : ℝ) * ((Rqc.specSum (fun x => x ^ 3) X / d) / (2 / 3) ^ 3) / a
         + 2 * ((Rqc.specSum (fun x => x ^ 2) X / d) / (2 / 3) ^ 2) * Real.log a ^ 2
         + d * Pointwise.Gbar d / (1 - 2 / 3) ^ 2 * (Rqc.specSum id X / d - 1) ^ 2 := by
   have hd0 : 0 < d := by omega
   have hdR : (0 : ℝ) < d := by exact_mod_cast hd0
-  set l := Variance.normEig hX.1
-  have hpos : ∀ i, 0 < l i := Variance.normEig_pos hX
-  have hsum : ∑ i, l i = 1 := Variance.normEig_sum hX hd0
+  set l := Rqc.normEig hX.1
+  have hpos : ∀ i, 0 < l i := Rqc.normEig_pos hX
+  have hsum : ∑ i, l i = 1 := Rqc.normEig_sum hX hd0
   have hp := hX.eigenvalues_pos
   set Z := Rqc.specSum id X / d with hZ
   set m2 := Rqc.specSum (fun x => x ^ 2) X / d with hm2
@@ -304,7 +307,7 @@ theorem dGm_split_23 {X : Mat} (hX : X.PosDef) (hd : 2 ≤ d) (a : ℝ) (ha : 0 
     rw [hm3, Rqc.specSum_of_isHermitian hX.1]
     exact div_nonneg (Finset.sum_nonneg fun j _ => by have := hp j; positivity) hdR.le
   have hGb := Variance.Gbar_nonneg hd
-  rw [Variance.Gm_of_isHermitian hX.1]
+  rw [Rqc.Gm_of_isHermitian hX.1]
   refine split_real (2 / 3) d Z m2 m3 a _ _ (by norm_num) (by norm_num) hZ0 hm20 hm30 ha hGb
     hdR.le ?_ ?_
   · intro _
@@ -318,7 +321,7 @@ theorem dGm_split_23 {X : Mat} (hX : X.PosDef) (hd : 2 ≤ d) (a : ℝ) (ha : 0 
 theorem dint_Gm_le_23 (B : Mat) (hd : 16 ≤ d) (hB : IsUnit B.det)
     (htr : (Setting.stepMat B).trace.re = d) (hε : CChannel.ε (Setting.stepC B) ≤ 1 / 33)
     (t : ℕ) :
-    (d : ℝ) * ∫ V, Gm (Walk.X B t V) ∂Walk.P t
+    (d : ℝ) * ∫ V, Rqc.vnGradSq (Walk.X B t V) ∂Walk.P t
       ≤ Gcal d (Pointwise.Gbar d) (CChannel.κ d (Setting.stepC B) * t) := by
   set τ := CChannel.κ d (Setting.stepC B) * t with hτdef
   have hdR : (16 : ℝ) ≤ d := by exact_mod_cast hd
@@ -342,7 +345,7 @@ theorem dint_Gm_le_23 (B : Mat) (hd : 16 ≤ d) (hB : IsUnit B.det)
   set k3 : ℝ := (2148 / 1000 : ℝ) / (2 / 3) ^ 3 / a
   set k2 : ℝ := 2 / (2 / 3) ^ 2 * Real.log a ^ 2
   set k4 : ℝ := d * Gb / (1 - 2 / 3) ^ 2
-  have hpt : ∀ V, (d : ℝ) * Gm (Walk.X B t V) ≤ (1065 / 1000 : ℝ) * a
+  have hpt : ∀ V, (d : ℝ) * Rqc.vnGradSq (Walk.X B t V) ≤ (1065 / 1000 : ℝ) * a
       + k3 * m3 B t V + k2 * Walk.m2 B t V + k4 * (Walk.Z B t V - 1) ^ 2 := fun V => by
     have h := dGm_split_23 (Walk.X_posDef B hB t V) (by omega) a ha0
     rw [m3, Walk.m2, Walk.Z]
@@ -487,13 +490,13 @@ theorem int_dqf_le (B : Mat) (hd : 16 ≤ d) (hB : IsUnit B.det)
 theorem int_LamSq_le (B : Mat) (hB : IsUnit B.det) (hd : 0 < d) {ε : ℝ} (hε0 : 0 ≤ ε)
     (hε1 : ε < 1) (t : ℕ) :
     ∫ V, LamSq ε (Walk.X B t V) ∂Walk.P t
-      ≤ (1 + 2 * Real.sqrt (∫ V, Gm (Walk.X B t V) ∂Walk.P t)
+      ≤ (1 + 2 * Real.sqrt (∫ V, Rqc.vnGradSq (Walk.X B t V) ∂Walk.P t)
           + Real.sqrt (∫ V, qf (Walk.X B t V) ∂Walk.P t)
           + Real.log ((1 + ε) / (1 - ε)) * Real.sqrt (∫ V, (d : ℝ) * qf (Walk.X B t V) ∂Walk.P t))
           ^ 2 := by
   set δ := Real.log ((1 + ε) / (1 - ε)) with hδdef
   have hδ : 0 ≤ δ := (r_facts hε0 hε1).2.2
-  set g : (Fin t → Rqc.UG d) → ℝ := fun V => Gm (Walk.X B t V)
+  set g : (Fin t → Rqc.UG d) → ℝ := fun V => Rqc.vnGradSq (Walk.X B t V)
   set q : (Fin t → Rqc.UG d) → ℝ := fun V => qf (Walk.X B t V)
   have hgc : Continuous g := (WinReg_Gm (d := d)).continuous_X hB t
   have hqc : Continuous q := (WinReg_qf (d := d)).continuous_X hB t
@@ -598,9 +601,9 @@ include hε0 hε1 hC hup hlo
 /-- **Sum over the steps**: `Var S_t ≤ t (√(P E Gm(X_{t-1})) + √(K E LamSq(X_{t-1})))²`,
 `P = p₂/(d²−1)`, `K = 8ε²/d · P (1-ε)⁻⁴`. -/
 theorem pvar_le_steps (hd : 2 ≤ d) (hBB : B * Bᴴ = 1 + C) (hC0 : C.trace = 0) (t : ℕ) :
-    pvar t (Sm ∘ Walk.X B t)
+    pvar t (Rqc.vnEntropy ∘ Walk.X B t)
       ≤ t * (Real.sqrt ((C * C).trace.re / ((d : ℝ) ^ 2 - 1)
-              * ∫ V, Gm (Walk.X B (t - 1) V) ∂Walk.P (t - 1))
+              * ∫ V, Rqc.vnGradSq (Walk.X B (t - 1) V) ∂Walk.P (t - 1))
           + Real.sqrt (8 * ε ^ 2 / d * ((C * C).trace.re / ((d : ℝ) ^ 2 - 1)) * (1 - ε)⁻¹ ^ 4
               * ∫ V, LamSq ε (Walk.X B (t - 1) V) ∂Walk.P (t - 1))) ^ 2 := by
   have hB := isUnit_det_of_BB hε1 hBB hlo
@@ -618,44 +621,44 @@ theorem pvar_le_steps (hd : 2 ≤ d) (hBB : B * Bᴴ = 1 + C) (hC0 : C.trace = 0
     have : 0 < 1 - ε := by linarith
     rw [hKdef]; positivity
   have hterm : ∀ j ∈ Finset.range t,
-      ∫ V, cvar B (Pk B Sm (t - 1 - j)) (Walk.X B j V) ∂Walk.P j
-        ≤ (Real.sqrt (P * ∫ V, Gm (Walk.X B (t - 1) V) ∂Walk.P (t - 1))
+      ∫ V, cvar B (Pk B Rqc.vnEntropy (t - 1 - j)) (Walk.X B j V) ∂Walk.P j
+        ≤ (Real.sqrt (P * ∫ V, Rqc.vnGradSq (Walk.X B (t - 1) V) ∂Walk.P (t - 1))
           + Real.sqrt (K * ∫ V, LamSq ε (Walk.X B (t - 1) V) ∂Walk.P (t - 1))) ^ 2 := by
     intro j hj
     have hj' : j < t := Finset.mem_range.mp hj
     set s := t - 1 - j with hs
     have hjs : j + s = t - 1 := by omega
-    have hcont1 : Continuous fun V => cvar B (Pk B Sm s) (Walk.X B j V) := by
-      have hw : WinReg (cvar B (Pk B Sm s)) :=
+    have hcont1 : Continuous fun V => cvar B (Pk B Rqc.vnEntropy s) (Walk.X B j V) := by
+      have hw : WinReg (cvar B (Pk B Rqc.vnEntropy s)) :=
         ((WinReg_Sm.Pkstep hB _).sq.P1step hB).sub ((WinReg_Sm.Pkstep hB _).P1step hB).sq
       exact hw.continuous_X hB j
-    have hAc : Continuous fun V => P * Pk B Gm s (Walk.X B j V) :=
+    have hAc : Continuous fun V => P * Pk B Rqc.vnGradSq s (Walk.X B j V) :=
       continuous_const.mul (((WinReg_Gm (d := d)).Pkstep hB s).continuous_X hB j)
     have hLc : Continuous fun V => K * Pk B (LamSq ε) s (Walk.X B j V) :=
       continuous_const.mul (((WinReg_LamSq (d := d) ε).Pkstep hB s).continuous_X hB j)
-    have hA0 : ∀ V, 0 ≤ P * Pk B Gm s (Walk.X B j V) := fun V =>
+    have hA0 : ∀ V, 0 ≤ P * Pk B Rqc.vnGradSq s (Walk.X B j V) := fun V =>
       mul_nonneg hP0 (Pk_nonneg WinReg_Gm (fun X _ => Gm_nonneg X) hB s (Walk.X_posDef B hB j V))
     have hL0 : ∀ V, 0 ≤ K * Pk B (LamSq ε) s (Walk.X B j V) := fun V =>
       mul_nonneg hK0 (Pk_nonneg (WinReg_LamSq ε) (fun X _ => sq_nonneg _) hB s
         (Walk.X_posDef B hB j V))
-    have hsq : Continuous fun V => (Real.sqrt (P * Pk B Gm s (Walk.X B j V))
+    have hsq : Continuous fun V => (Real.sqrt (P * Pk B Rqc.vnGradSq s (Walk.X B j V))
         + Real.sqrt (K * Pk B (LamSq ε) s (Walk.X B j V))) ^ 2 :=
       ((hAc.sqrt).add (hLc.sqrt)).pow 2
-    calc ∫ V, cvar B (Pk B Sm s) (Walk.X B j V) ∂Walk.P j
-        ≤ ∫ V, (Real.sqrt (P * Pk B Gm s (Walk.X B j V))
+    calc ∫ V, cvar B (Pk B Rqc.vnEntropy s) (Walk.X B j V) ∂Walk.P j
+        ≤ ∫ V, (Real.sqrt (P * Pk B Rqc.vnGradSq s (Walk.X B j V))
             + Real.sqrt (K * Pk B (LamSq ε) s (Walk.X B j V))) ^ 2 ∂Walk.P j :=
           integral_mono (Walk.integrable_of_continuous_path hcont1)
             (Walk.integrable_of_continuous_path hsq) fun V =>
             cvar_step_le hε0 hε1 hC hup hlo hd hBB hC0 (Walk.X_posDef B hB j V) s
-      _ ≤ (Real.sqrt (∫ V, P * Pk B Gm s (Walk.X B j V) ∂Walk.P j)
+      _ ≤ (Real.sqrt (∫ V, P * Pk B Rqc.vnGradSq s (Walk.X B j V) ∂Walk.P j)
             + Real.sqrt (∫ V, K * Pk B (LamSq ε) s (Walk.X B j V) ∂Walk.P j)) ^ 2 :=
           mink_two _ _ _ hA0 hL0 (Walk.integrable_of_continuous_path hAc)
             (Walk.integrable_of_continuous_path hLc)
       _ = _ := by
           rw [integral_const_mul, integral_const_mul, ← tower_W WinReg_Gm hB,
             ← tower_W (WinReg_LamSq ε) hB, hjs]
-  calc ∑ j ∈ Finset.range t, ∫ V, cvar B (Pk B Sm (t - 1 - j)) (Walk.X B j V) ∂Walk.P j
-      ≤ ∑ _j ∈ Finset.range t, (Real.sqrt (P * ∫ V, Gm (Walk.X B (t - 1) V) ∂Walk.P (t - 1))
+  calc ∑ j ∈ Finset.range t, ∫ V, cvar B (Pk B Rqc.vnEntropy (t - 1 - j)) (Walk.X B j V) ∂Walk.P j
+      ≤ ∑ _j ∈ Finset.range t, (Real.sqrt (P * ∫ V, Rqc.vnGradSq (Walk.X B (t - 1) V) ∂Walk.P (t - 1))
           + Real.sqrt (K * ∫ V, LamSq ε (Walk.X B (t - 1) V) ∂Walk.P (t - 1))) ^ 2 :=
         Finset.sum_le_sum hterm
     _ = _ := by rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul]
@@ -753,7 +756,7 @@ theorem combine_real (d t P IG IL Iq ε : ℝ) (hd : 0 < d) (ht : 0 ≤ t) (hP :
 `Var S_t ≤ τ(1+τ)/d² e^{3τ/d} [14.34 + 4.5 log²(1+τ) + 4.5 Ḡ_d τ/d] (1+3ε)²`. -/
 theorem var_S_route2 (hd : 16 ≤ d) (B : Mat)
     (htr : (Bᴴ * B).trace.re = d) (hε : CChannel.ε (Setting.stepC B) ≤ 1 / 33) (t : ℕ) :
-    pvar t (Sm ∘ Walk.X B t) ≤
+    pvar t (Rqc.vnEntropy ∘ Walk.X B t) ≤
       finalBound d (Pointwise.Gbar d) (CChannel.κ d (Setting.stepC B) * t)
         (CChannel.ε (Setting.stepC B)) := by
   set ε := CChannel.ε (Setting.stepC B) with hεdef
@@ -802,7 +805,7 @@ theorem var_S_route2 (hd : 16 ≤ d) (B : Mat)
   -- the steps
   have hS := pvar_le_steps hε0 hε1 hC hup hlw (by omega) hBB hC0 t
   set P := (C * C).trace.re / ((d : ℝ) ^ 2 - 1) with hPdef
-  set IG := ∫ V, Gm (Walk.X B (t - 1) V) ∂Walk.P (t - 1) with hIG
+  set IG := ∫ V, Rqc.vnGradSq (Walk.X B (t - 1) V) ∂Walk.P (t - 1) with hIG
   set IL := ∫ V, LamSq ε (Walk.X B (t - 1) V) ∂Walk.P (t - 1) with hIL
   set Iq := ∫ V, qf (Walk.X B (t - 1) V) ∂Walk.P (t - 1) with hIq
   have hP0 : 0 ≤ P := by
@@ -841,7 +844,7 @@ theorem var_S_route2 (hd : 16 ≤ d) (B : Mat)
     have h := int_dqf_le B hd hB htrS hε (t - 1)
     rw [integral_const_mul] at h
     exact h.trans (M2cal_mono d _ _ hdpos hτ'0 hτ')
-  calc pvar t (Sm ∘ Walk.X B t) ≤ _ := hS
+  calc pvar t (Rqc.vnEntropy ∘ Walk.X B t) ≤ _ := hS
     _ ≤ interBound' d τ ε (d * IG) (d * Iq) := hcomb
     _ ≤ finalBound d (Pointwise.Gbar d) τ ε :=
         route2_scalar' d _ τ ε _ _ hdR hτ0 hε0 hε hGb2 hg hm

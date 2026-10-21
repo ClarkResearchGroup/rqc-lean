@@ -1,5 +1,6 @@
 import ExactEntropy.Variance.Tier2
 import RqcLean.Matrix.SpecSum
+import RqcLean.Matrix.Klein
 
 /-!
 # Route 2: scalar (pure real arithmetic) parts of the final assembly
@@ -83,15 +84,15 @@ open Matrix in
 `d·Gm X ≤ 1.065 a + 7.25 m̂₃/a + 4.5 m̂₂ log² a + 9 d Ḡ_d (Z−1)²`. -/
 theorem dGm_split_z23 {d : ℕ} {X : Matrix (Fin d) (Fin d) ℂ} (hX : X.PosDef) (hd : 2 ≤ d)
     (a : ℝ) (ha : 0 < a) :
-    (d : ℝ) * Variance.Gm X ≤ (1065 / 1000 : ℝ) * a
+    (d : ℝ) * Rqc.vnGradSq X ≤ (1065 / 1000 : ℝ) * a
         + (29 / 4 : ℝ) * (Rqc.specSum (fun x => x ^ 3) X / d) / a
         + (9 / 2 : ℝ) * (Rqc.specSum (fun x => x ^ 2) X / d) * Real.log a ^ 2
         + 9 * d * Variance.Pointwise.Gbar d * (Rqc.specSum id X / d - 1) ^ 2 := by
   have hd0 : 0 < d := by omega
   have hdR : (0 : ℝ) < d := by exact_mod_cast hd0
-  set l := Variance.normEig hX.1
-  have hpos : ∀ i, 0 < l i := Variance.normEig_pos hX
-  have hsum : ∑ i, l i = 1 := Variance.normEig_sum hX hd0
+  set l := Rqc.normEig hX.1
+  have hpos : ∀ i, 0 < l i := Rqc.normEig_pos hX
+  have hsum : ∑ i, l i = 1 := Rqc.normEig_sum hX hd0
   have hp := hX.eigenvalues_pos
   set Z := Rqc.specSum id X / d with hZ
   set m2 := Rqc.specSum (fun x => x ^ 2) X / d with hm2
@@ -106,7 +107,7 @@ theorem dGm_split_z23 {d : ℕ} {X : Matrix (Fin d) (Fin d) ℂ} (hX : X.PosDef)
     rw [hm3, Rqc.specSum_of_isHermitian hX.1]
     exact div_nonneg (Finset.sum_nonneg fun j _ => by have := hp j; positivity) hdR.le
   have hGb := Variance.Gbar_nonneg hd
-  rw [Variance.Gm_of_isHermitian hX.1]
+  rw [Rqc.Gm_of_isHermitian hX.1]
   refine split_real_23 d Z m2 m3 a _ _ hZ0 hm20 hm30 ha hGb hdR.le ?_ ?_
   · intro _
     have hpw := Variance.Pointwise.dG_pointwise hpos hsum a ha

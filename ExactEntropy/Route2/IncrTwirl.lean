@@ -1,5 +1,4 @@
 import RqcLean.Haar.Twirl2
-import ExactEntropy.Walk.GramSchmidt
 
 open MeasureTheory Matrix Rqc
 

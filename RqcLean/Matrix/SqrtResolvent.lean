@@ -1,49 +1,56 @@
+import RqcLean.Matrix.Log
+import RqcLean.Matrix.Frame
+import RqcLean.Matrix.SpecSum
+import RqcLean.Matrix.Basic
 import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.ArctanDeriv
 import Mathlib.Analysis.SpecialFunctions.Sqrt
 import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
-import ExactEntropy.Route2.ResolventPath
-import ExactEntropy.Route2.KleinM
-import RqcLean.Matrix.SpecSum
-import RqcLean.Matrix.Basic
+import Mathlib.Analysis.Matrix.Spectrum
+import Mathlib.Analysis.Matrix.PosDef
+import Mathlib.Analysis.Matrix.Order
+import Mathlib.Analysis.CStarAlgebra.Matrix
+import Mathlib.Analysis.Matrix.HermitianFunctionalCalculus
+import Mathlib.LinearAlgebra.UnitaryGroup
+import Mathlib.LinearAlgebra.Matrix.PosDef
+import Mathlib.Analysis.SpecialFunctions.Log.Basic
+import Mathlib.Topology.Instances.Matrix
 
 /-!
-# Lemma R at α = ½: scalar part (od_formal_plan row `ResolventHalf`; od_note Lemma R)
+# The square root as an integral of resolvents, and Lemma R at `α = ½`
 
-Everything is in the `v²` representation (`s = v²` in the note's `s`-integral), so all integrands
-are rational in `v` and have arctan antiderivatives.
+Everything is in the `v²` representation (`s = v²`), so all integrands are rational in `v` with arctan antiderivatives.
 
-* `sqrt_eq_integral : √y = (2/π) ∫₀^∞ y/(y+v²) dv` (`y ≥ 0`), with `integrableOn_I1`;
-* `sqrt_sub_sqrt_eq_integral : √y − √x = (2/π) ∫₀^∞ v²((x+v²)⁻¹ − (y+v²)⁻¹) dv`;
-* `I2_eq : ∫₀^∞ v²/(λ+v²)² = π/(4√λ)`, `I3_eq : ∫₀^∞ v²/(λ+v²)³ = π/(16 λ √λ)` (+ integrability);
-* `whalf a b = 1/(4√a√b(√a+√b))` and `weight_integral :
-  (2/π) ∫₀^∞ v² rₐ r_b (rₐ+r_b)/2 dv = whalf a b` (`r = (·+v²)⁻¹`), for all `a, b > 0`, incl. `a = b`;
-* matrix: `inv_antitone`, `res_twice`, `trace_Rsub_le` (pathwise), `lemmaR_half_delta` (Δ form),
-  `lemmaR_half` (plan form, with `Phalf`, `Ctil`);
-* `whalf_pos`, `whalf_comm`, `whalf_self`, `whalf_eq_divdiff` (`= −½ (f'(a)−f'(b))/(a−b)`,
-  `f = √·`), `whalf_mul_ge : √(min a b)/8 ≤ whalf a b * (a*b)`.
+* `sqrt_eq_integral : √y = (2/π) ∫₀^∞ y/(y+v²) dv` (`y ≥ 0`) and `sqrt_sub_sqrt_eq_integral`;
+* `I2_eq : ∫₀^∞ v²/(λ+v²)² = π/(4√λ)`, `I3_eq : ∫₀^∞ v²/(λ+v²)³ = π/(16 λ √λ)`;
+* `whalf a b = 1/(4√a√b(√a+√b))`, `weight_integral`, `whalf_mul_ge`;
+* matrix part: `inv_antitone`, `res_twice`, `trace_Rsub_le` (pathwise), `lemmaR_half_delta` (Δ form),
+  `lemmaR_half` (plan form, with `Phalf`, `Ctil`): a trace-concavity Taylor inequality for `Σ √μᵢ`.
+
+The whole development lives in the namespace `Rqc.SqrtResolvent` (its helper lemmas have generic names).
 -/
-
-open MeasureTheory Filter Topology Real Set
 
 noncomputable section
 
-namespace Od
+namespace Rqc.SqrtResolvent
+
+section
+open MeasureTheory Filter Topology Real Set
 
 /-! ### arctan building blocks -/
 
-private lemma hasDerivAt_arctan_div {s : ℝ} (hs : 0 < s) (v : ℝ) :
+lemma hasDerivAt_arctan_div {s : ℝ} (hs : 0 < s) (v : ℝ) :
     HasDerivAt (fun v => arctan (v / s)) (s / (s ^ 2 + v ^ 2)) v := by
   have h := ((hasDerivAt_id' v).div_const s).arctan
   have h1 : s ^ 2 + v ^ 2 ≠ 0 := by positivity
   convert h using 1
   field_simp
 
-private lemma tendsto_arctan_div {s : ℝ} (hs : 0 < s) :
+lemma tendsto_arctan_div {s : ℝ} (hs : 0 < s) :
     Tendsto (fun v => arctan (v / s)) atTop (𝓝 (π / 2)) :=
   tendsto_nhds_of_tendsto_nhdsWithin (tendsto_arctan_atTop.comp (tendsto_id.atTop_div_const hs))
 
-private lemma tendsto_v_div {c : ℝ} (hc : 0 < c) :
+lemma tendsto_v_div {c : ℝ} (hc : 0 < c) :
     Tendsto (fun v : ℝ => v / (c + v ^ 2)) atTop (𝓝 0) := by
   refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds tendsto_inv_atTop_zero ?_ ?_
   · filter_upwards [eventually_gt_atTop 0] with v hv
@@ -53,7 +60,7 @@ private lemma tendsto_v_div {c : ℝ} (hc : 0 < c) :
     rw [inv_mul_eq_div, le_div_iff₀ hv]
     nlinarith
 
-private lemma tendsto_v_div_sq {c : ℝ} (hc : 0 < c) :
+lemma tendsto_v_div_sq {c : ℝ} (hc : 0 < c) :
     Tendsto (fun v : ℝ => v / (c + v ^ 2) ^ 2) atTop (𝓝 0) := by
   have h0 : Tendsto (fun v : ℝ => c⁻¹ * (v / (c + v ^ 2))) atTop (𝓝 0) := by
     simpa using (tendsto_v_div hc).const_mul c⁻¹
@@ -68,12 +75,12 @@ private lemma tendsto_v_div_sq {c : ℝ} (hc : 0 < c) :
 
 /-! ### the three rational integrals, parametrised by `s = √λ > 0` -/
 
-private lemma hasDerivAt_F1 {s : ℝ} (hs : 0 < s) (v : ℝ) :
+lemma hasDerivAt_F1 {s : ℝ} (hs : 0 < s) (v : ℝ) :
     HasDerivAt (fun v => s * arctan (v / s)) (s ^ 2 / (s ^ 2 + v ^ 2)) v := by
   convert (hasDerivAt_arctan_div hs v).const_mul s using 1
   ring
 
-private lemma hasDerivAt_v_div (c v : ℝ) (hc : 0 < c) :
+lemma hasDerivAt_v_div (c v : ℝ) (hc : 0 < c) :
     HasDerivAt (fun v => v / (c + v ^ 2)) ((c - v ^ 2) / (c + v ^ 2) ^ 2) v := by
   have h1 : c + v ^ 2 ≠ 0 := by positivity
   have h := (hasDerivAt_id' v).div ((hasDerivAt_pow 2 v).const_add c) h1
@@ -81,7 +88,7 @@ private lemma hasDerivAt_v_div (c v : ℝ) (hc : 0 < c) :
   norm_num
   ring
 
-private lemma hasDerivAt_v_div_sq (c v : ℝ) (hc : 0 < c) :
+lemma hasDerivAt_v_div_sq (c v : ℝ) (hc : 0 < c) :
     HasDerivAt (fun v => v / (c + v ^ 2) ^ 2) ((c - 3 * v ^ 2) / (c + v ^ 2) ^ 3) v := by
   have h1 : (c + v ^ 2) ^ 2 ≠ 0 := by positivity
   have h1' : c + v ^ 2 ≠ 0 := by positivity
@@ -91,7 +98,7 @@ private lemma hasDerivAt_v_div_sq (c v : ℝ) (hc : 0 < c) :
   field_simp
   ring
 
-private lemma hasDerivAt_F2 {s : ℝ} (hs : 0 < s) (v : ℝ) :
+lemma hasDerivAt_F2 {s : ℝ} (hs : 0 < s) (v : ℝ) :
     HasDerivAt (fun v => (2 * s)⁻¹ * arctan (v / s) - 1 / 2 * (v / (s ^ 2 + v ^ 2)))
       (v ^ 2 / (s ^ 2 + v ^ 2) ^ 2) v := by
   have hc : 0 < s ^ 2 := by positivity
@@ -101,7 +108,7 @@ private lemma hasDerivAt_F2 {s : ℝ} (hs : 0 < s) (v : ℝ) :
   convert h using 1
   field_simp; ring
 
-private lemma hasDerivAt_F3 {s : ℝ} (hs : 0 < s) (v : ℝ) :
+lemma hasDerivAt_F3 {s : ℝ} (hs : 0 < s) (v : ℝ) :
     HasDerivAt (fun v => (8 * s ^ 3)⁻¹ * arctan (v / s) + (8 * s ^ 2)⁻¹ * (v / (s ^ 2 + v ^ 2))
         - 4⁻¹ * (v / (s ^ 2 + v ^ 2) ^ 2))
       (v ^ 2 / (s ^ 2 + v ^ 2) ^ 3) v := by
@@ -114,25 +121,25 @@ private lemma hasDerivAt_F3 {s : ℝ} (hs : 0 < s) (v : ℝ) :
   field_simp
   ring
 
-private lemma tendsto_F1 {s : ℝ} (hs : 0 < s) :
+lemma tendsto_F1 {s : ℝ} (hs : 0 < s) :
     Tendsto (fun v => s * arctan (v / s)) atTop (𝓝 (s * (π / 2))) :=
   (tendsto_arctan_div hs).const_mul s
 
-private lemma tendsto_F2 {s : ℝ} (hs : 0 < s) :
+lemma tendsto_F2 {s : ℝ} (hs : 0 < s) :
     Tendsto (fun v => (2 * s)⁻¹ * arctan (v / s) - 1 / 2 * (v / (s ^ 2 + v ^ 2))) atTop
       (𝓝 ((2 * s)⁻¹ * (π / 2) - 0)) := by
   have h := ((tendsto_arctan_div hs).const_mul (2 * s)⁻¹).sub
     ((tendsto_v_div (by positivity : 0 < s ^ 2)).const_mul (1 / 2 : ℝ))
   rwa [mul_zero] at h
 
-private lemma tendsto_F3 {s : ℝ} (hs : 0 < s) :
+lemma tendsto_F3 {s : ℝ} (hs : 0 < s) :
     Tendsto (fun v => (8 * s ^ 3)⁻¹ * arctan (v / s) + (8 * s ^ 2)⁻¹ * (v / (s ^ 2 + v ^ 2))
         - 4⁻¹ * (v / (s ^ 2 + v ^ 2) ^ 2)) atTop
       (𝓝 ((8 * s ^ 3)⁻¹ * (π / 2) + (8 * s ^ 2)⁻¹ * 0 - 4⁻¹ * 0)) :=
   (((tendsto_arctan_div hs).const_mul _).add ((tendsto_v_div (by positivity)).const_mul _)).sub
     ((tendsto_v_div_sq (by positivity)).const_mul _)
 
-private lemma I1s {s : ℝ} (hs : 0 < s) :
+lemma I1s {s : ℝ} (hs : 0 < s) :
     IntegrableOn (fun v : ℝ => s ^ 2 / (s ^ 2 + v ^ 2)) (Ioi 0) ∧
       ∫ v in Ioi (0:ℝ), s ^ 2 / (s ^ 2 + v ^ 2) = s * (π / 2) := by
   have hd : ∀ v ∈ Ici (0:ℝ), HasDerivAt (fun v => s * arctan (v / s))
@@ -142,7 +149,7 @@ private lemma I1s {s : ℝ} (hs : 0 < s) :
   rw [integral_Ioi_of_hasDerivAt_of_nonneg' hd hp (tendsto_F1 hs)]
   simp
 
-private lemma I2s {s : ℝ} (hs : 0 < s) :
+lemma I2s {s : ℝ} (hs : 0 < s) :
     IntegrableOn (fun v : ℝ => v ^ 2 / (s ^ 2 + v ^ 2) ^ 2) (Ioi 0) ∧
       ∫ v in Ioi (0:ℝ), v ^ 2 / (s ^ 2 + v ^ 2) ^ 2 = π / (4 * s) := by
   have hd := fun v (_ : v ∈ Ici (0:ℝ)) => hasDerivAt_F2 hs v
@@ -153,7 +160,7 @@ private lemma I2s {s : ℝ} (hs : 0 < s) :
   field_simp
   ring
 
-private lemma I3s {s : ℝ} (hs : 0 < s) :
+lemma I3s {s : ℝ} (hs : 0 < s) :
     IntegrableOn (fun v : ℝ => v ^ 2 / (s ^ 2 + v ^ 2) ^ 3) (Ioi 0) ∧
       ∫ v in Ioi (0:ℝ), v ^ 2 / (s ^ 2 + v ^ 2) ^ 3 = π / (16 * s ^ 3) := by
   have hd := fun v (_ : v ∈ Ici (0:ℝ)) => hasDerivAt_F3 hs v
@@ -166,7 +173,7 @@ private lemma I3s {s : ℝ} (hs : 0 < s) :
 
 /-! ### public statements in terms of `λ` -/
 
-private lemma sq_sqrt' {y : ℝ} (hy : 0 ≤ y) : √y ^ 2 = y := Real.sq_sqrt hy
+lemma sq_sqrt' {y : ℝ} (hy : 0 ≤ y) : √y ^ 2 = y := Real.sq_sqrt hy
 
 theorem integrableOn_I1 {y : ℝ} (hy : 0 ≤ y) :
     IntegrableOn (fun v : ℝ => y / (y + v ^ 2)) (Ioi 0) := by
@@ -255,7 +262,7 @@ theorem wint_nonneg {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (v : ℝ) : 0 ≤ 
 theorem wint_comm (a b v : ℝ) : wint a b v = wint b a v := by
   unfold wint; ring
 
-private lemma wint_eq_ne {a b : ℝ} (ha : 0 < a) (hb : 0 < b) (hab : a ≠ b) (v : ℝ) :
+lemma wint_eq_ne {a b : ℝ} (ha : 0 < a) (hb : 0 < b) (hab : a ≠ b) (v : ℝ) :
     wint a b v = (v ^ 2 / (b + v ^ 2) ^ 2 - v ^ 2 / (a + v ^ 2) ^ 2) / (2 * (a - b)) := by
   have h1 : a + v ^ 2 ≠ 0 := by positivity
   have h2 : b + v ^ 2 ≠ 0 := by positivity
@@ -264,7 +271,7 @@ private lemma wint_eq_ne {a b : ℝ} (ha : 0 < a) (hb : 0 < b) (hab : a ≠ b) (
   field_simp
   ring
 
-private lemma wint_eq_self {a : ℝ} (ha : 0 < a) (v : ℝ) :
+lemma wint_eq_self {a : ℝ} (ha : 0 < a) (v : ℝ) :
     wint a a v = v ^ 2 / (a + v ^ 2) ^ 3 := by
   have h1 : a + v ^ 2 ≠ 0 := by positivity
   unfold wint
@@ -464,20 +471,20 @@ theorem trace_Rsub_le {ρ Y : Mat} (hρ : ρ.PosDef) (hY : Y.PosSemidef) {ε : �
 
 /-! #### eigenbasis bookkeeping -/
 
-private lemma conj_mul {V : Mat} (hV : Vᴴ * V = 1) (X Z : Mat) :
+lemma conj_mul {V : Mat} (hV : Vᴴ * V = 1) (X Z : Mat) :
     V * X * Vᴴ * (V * Z * Vᴴ) = V * (X * Z) * Vᴴ := by
   simp only [Matrix.mul_assoc]
   rw [← Matrix.mul_assoc Vᴴ V, hV, Matrix.one_mul]
 
-private lemma trace_conj {V : Mat} (hV : Vᴴ * V = 1) (X : Mat) :
+lemma trace_conj {V : Mat} (hV : Vᴴ * V = 1) (X : Mat) :
     (V * X * Vᴴ).trace = X.trace := by
   rw [Matrix.trace_mul_comm, ← Matrix.mul_assoc, hV, Matrix.one_mul]
 
-private lemma re_trace_diag (r : Fin d → ℝ) :
+lemma re_trace_diag (r : Fin d → ℝ) :
     (diagonal (fun k => (r k : ℂ))).trace.re = ∑ k, r k := by
   simp [Matrix.trace_diagonal, Complex.re_sum]
 
-private lemma re_trace_diag_mid (r : Fin d → ℝ) (D : Mat) :
+lemma re_trace_diag_mid (r : Fin d → ℝ) (D : Mat) :
     (diagonal (fun k => (r k : ℂ)) * D * diagonal (fun k => (r k : ℂ))).trace.re =
       ∑ i, (D i i).re * r i ^ 2 := by
   simp only [Matrix.trace, Matrix.diag, Matrix.mul_diagonal, Matrix.diagonal_mul, Complex.re_sum]
@@ -485,7 +492,7 @@ private lemma re_trace_diag_mid (r : Fin d → ℝ) (D : Mat) :
   simp only [Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im]
   ring
 
-private lemma re_trace_diag_quad (r : Fin d → ℝ) {D : Mat} (hD : D.IsHermitian) :
+lemma re_trace_diag_quad (r : Fin d → ℝ) {D : Mat} (hD : D.IsHermitian) :
     (diagonal (fun k => (r k : ℂ)) * D * diagonal (fun k => (r k : ℂ)) *
         diagonal (fun k => (r k : ℂ)) * D).trace.re =
       ∑ i, ∑ j, ‖D i j‖ ^ 2 * (r i * r j ^ 2) := by
@@ -503,7 +510,7 @@ private lemma re_trace_diag_quad (r : Fin d → ℝ) {D : Mat} (hD : D.IsHermiti
   ring
 
 /-- symmetrisation `Σᵢⱼ cᵢⱼ rᵢ rⱼ² = Σᵢⱼ cᵢⱼ rᵢ rⱼ (rᵢ+rⱼ)/2` for symmetric `c`. -/
-private lemma sum_symm (c : Fin d → Fin d → ℝ) (hc : ∀ i j, c i j = c j i) (r : Fin d → ℝ) :
+lemma sum_symm (c : Fin d → Fin d → ℝ) (hc : ∀ i j, c i j = c j i) (r : Fin d → ℝ) :
     ∑ i, ∑ j, c i j * (r i * r j ^ 2) = ∑ i, ∑ j, c i j * (r i * r j * ((r i + r j) / 2)) := by
   have h : ∑ i, ∑ j, c i j * (r i ^ 2 * r j) = ∑ i, ∑ j, c i j * (r i * r j ^ 2) := by
     rw [Finset.sum_comm]
@@ -519,7 +526,7 @@ private lemma sum_symm (c : Fin d → Fin d → ℝ) (hc : ∀ i j, c i j = c j 
   rw [h2, h]; ring
 
 /-- Pathwise inequality in eigen-coordinates, for `v > 0` (`s = v²`). -/
-private lemma pathwise {ρ Y : Mat} (hρ : ρ.PosDef) (hY : Y.PosSemidef) {ε : ℝ} (hε : 0 ≤ ε)
+lemma pathwise {ρ Y : Mat} (hρ : ρ.PosDef) (hY : Y.PosSemidef) {ε : ℝ} (hε : 0 ≤ ε)
     (hle : ((1 + ε) • ρ - Y).PosSemidef) {v : ℝ} (hv : 0 < v) :
     ∑ k, v ^ 2 * ((hρ.1.eigenvalues k + v ^ 2)⁻¹ - (hY.1.eigenvalues k + v ^ 2)⁻¹) ≤
       ∑ i, (((hρ.1.eigenvectorUnitary : Mat)ᴴ * (Y - ρ) * (hρ.1.eigenvectorUnitary : Mat)) i i).re
@@ -533,18 +540,18 @@ private lemma pathwise {ρ Y : Mat} (hρ : ρ.PosDef) (hY : Y.PosSemidef) {ε : 
   set m := hY.1.eigenvalues with hmdef
   set Dt := Vᴴ * (Y - ρ) * V with hDtdef
   have hs : 0 < v ^ 2 := by positivity
-  have hVV : Vᴴ * V = 1 := Route2.eig_unitary hρ.1
-  have hVV' : V * Vᴴ = 1 := Route2.eig_unitary' hρ.1
-  have hWW : Wᴴ * W = 1 := Route2.eig_unitary hY.1
+  have hVV : Vᴴ * V = 1 := Rqc.eig_unitary hρ.1
+  have hVV' : V * Vᴴ = 1 := Rqc.eig_unitary' hρ.1
+  have hWW : Wᴴ * W = 1 := Rqc.eig_unitary hY.1
   have hl : ∀ k, 0 < l k := hρ.eigenvalues_pos
   have hm : ∀ k, 0 ≤ m k := hY.eigenvalues_nonneg
   set r : Fin d → ℝ := fun k => (l k + v ^ 2)⁻¹ with hrdef
   set Dr : Mat := diagonal (fun k => (r k : ℂ)) with hDrdef
   have hR : (ρ + v ^ 2 • (1 : Mat))⁻¹ = V * Dr * Vᴴ := by
-    exact Route2.res_eig hρ.1 (v ^ 2) (fun k => by linarith [hl k])
+    exact Rqc.res_eig hρ.1 (v ^ 2) (fun k => by linarith [hl k])
   have hRY : (Y + v ^ 2 • (1 : Mat))⁻¹ =
       W * diagonal (fun k => (((m k + v ^ 2)⁻¹ : ℝ) : ℂ)) * Wᴴ := by
-    exact Route2.res_eig hY.1 (v ^ 2) (fun k => by linarith [hm k])
+    exact Rqc.res_eig hY.1 (v ^ 2) (fun k => by linarith [hm k])
   have hΔ : Y - ρ = V * Dt * Vᴴ := by
     rw [hDtdef]; simp only [← Matrix.mul_assoc]; rw [hVV', Matrix.one_mul, Matrix.mul_assoc, hVV',
       Matrix.mul_one]
@@ -680,7 +687,7 @@ theorem lemmaR_half {M C : Mat} (hρ : (M * Mᴴ).PosDef) {ε : ℝ} (hε : 0 �
       unfold Phalf
       rw [← hVdef, ← hldef, Matrix.mul_assoc, Matrix.trace_mul_comm]
       simp only [Matrix.mul_assoc]
-    rw [e, Route2.re_trace_mul_conj_diagonal, Finset.mul_sum]
+    rw [e, Rqc.re_trace_mul_conj_diagonal, Finset.mul_sum]
     refine Finset.sum_congr rfl fun i _ => ?_
     field_simp
     rfl
@@ -699,10 +706,8 @@ theorem lemmaR_half {M C : Mat} (hρ : (M * Mᴴ).PosDef) {ε : ℝ} (hε : 0 �
 
 end MatrixPart
 
-end Od
+end
 
-#print axioms Od.weight_integral
-#print axioms Od.sqrt_sub_sqrt_eq_integral
-#print axioms Od.whalf_mul_ge
-#print axioms Od.lemmaR_half_delta
-#print axioms Od.lemmaR_half
+end Rqc.SqrtResolvent
+
+end

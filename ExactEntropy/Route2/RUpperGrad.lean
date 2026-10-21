@@ -1,8 +1,13 @@
 import ExactEntropy.Route2.Gradient
-import ExactEntropy.Route2.KleinM
 import ExactEntropy.Variance.UpperGrad
 import RqcLean.Matrix.Frobenius
 import ExactEntropy.HaarStep
+import RqcLean.Matrix.AffSq
+import RqcLean.Matrix.EntropyGrad
+import RqcLean.Matrix.Frame
+import RqcLean.Matrix.Klein
+import RqcLean.Matrix.Loewner
+import RqcLean.Matrix.Log
 
 /-!
 # The upper gradient of the remainder `R = h − h₀ − ℓ` (route2 plan, row `RUpperGrad`, §0.6)
@@ -51,7 +56,7 @@ def Cu (C : Mat) (u : Rqc.UG d) : Mat := (u : Mat) * C * (u : Mat)ᴴ
 def Nst (G C : Mat) (u : Rqc.UG d) : Mat := Gᴴ * ((u : Mat) * (1 + C) * (u : Mat)ᴴ) * G
 
 /-- the step function `h(u) = P^s S (Nst u)` -/
-def hR (B G C : Mat) (s : ℕ) (u : Rqc.UG d) : ℝ := Pk B Sm s (Nst G C u)
+def hR (B G C : Mat) (s : ℕ) (u : Rqc.UG d) : ℝ := Pk B Rqc.vnEntropy s (Nst G C u)
 
 /-- `Z̄ = G (gradPk B s N₀) Gᴴ` -/
 def Zbar (B G : Mat) (s : ℕ) : Mat := G * gradPk B s (Gᴴ * G) * Gᴴ
@@ -61,7 +66,7 @@ def ellR (B G C : Mat) (s : ℕ) (u : Rqc.UG d) : ℝ := (Zbar B G s * Cu C u).t
 
 /-- the remainder `R = h − h₀ − ℓ`, `h₀ = P^s S (N₀)` -/
 def RR (B G C : Mat) (s : ℕ) (u : Rqc.UG d) : ℝ :=
-  hR B G C s u - Pk B Sm s (Gᴴ * G) - ellR B G C s u
+  hR B G C s u - Pk B Rqc.vnEntropy s (Gᴴ * G) - ellR B G C s u
 
 /-- the gradient increment along the future path `V` (pushed frame) -/
 def DK (B G C : Mat) (s : ℕ) (V : Fin s → Rqc.UG d) (u : Rqc.UG d) : Mat :=
@@ -73,7 +78,7 @@ def pb (B G : Mat) (s : ℕ) (V : Fin s → Rqc.UG d) (M : Mat) : Mat :=
 
 /-- `Γ_R(u) = 2ε · E_V √N(D_K(u))` -/
 def GammaR (B G C : Mat) (ε : ℝ) (s : ℕ) (u : Rqc.UG d) : ℝ :=
-  2 * ε * ∫ V, Real.sqrt (Nw (push B s V (Gᴴ * G)) (DK B G C s V u)) ∂Walk.P s
+  2 * ε * ∫ V, Real.sqrt (Rqc.sandwichNormSq (push B s V (Gᴴ * G)) (DK B G C s V u)) ∂Walk.P s
 
 /-! ## Linear algebra -/
 
@@ -219,9 +224,9 @@ theorem cfc_log_eq_mlog {X : Mat} (hX : X.IsHermitian) : cfc Real.log X = mlog X
   rw [hX.cfc_eq, mlog_of_isHermitian hX]
 
 theorem Lm_eq_gradS (hd : 0 < d) {X : Mat} (hX : X.PosDef) :
-    Lm X = ((-X.trace.re : ℝ) : ℂ) • gradS X := by
-  have hT := trace_re_pos hX hd
-  unfold Lm gradS
+    Rqc.vnEntropyL X = ((-X.trace.re : ℝ) : ℂ) • gradS X := by
+  have hT := Rqc.trace_re_pos hd hX
+  unfold Rqc.vnEntropyL gradS
   rw [mlog_smul hX (inv_pos.mpr hT), cfc_log_eq_mlog hX.1, smul_smul, ← Complex.ofReal_mul,
     neg_mul_neg, mul_inv_cancel₀ hT.ne', Complex.ofReal_one, one_smul, Real.log_inv,
     Complex.coe_smul, sub_smul, neg_smul]
@@ -229,10 +234,10 @@ theorem Lm_eq_gradS (hd : 0 < d) {X : Mat} (hX : X.PosDef) :
 
 /-- **Klein in gradient form**: `S(X′) − S(X) ≤ (T/T′) re tr(∇S(X)(X′ − X))` -/
 theorem klein_grad (hd : 0 < d) {X' X : Mat} (hX' : X'.PosDef) (hX : X.PosDef) :
-    Sm X' - Sm X ≤ X.trace.re / X'.trace.re * (gradS X * (X' - X)).trace.re := by
+    Rqc.vnEntropy X' - Rqc.vnEntropy X ≤ X.trace.re / X'.trace.re * (gradS X * (X' - X)).trace.re := by
   have : Nonempty (Fin d) := ⟨⟨0, hd⟩⟩
-  have hT := trace_re_pos hX hd
-  have hT' := trace_re_pos hX' hd
+  have hT := Rqc.trace_re_pos hd hX
+  have hT' := Rqc.trace_re_pos hd hX'
   have tr1 : ∀ (Y : Mat), 0 < Y.trace.re → ((Y.trace.re)⁻¹ • Y).trace.re = 1 := fun Y h => by
     rw [trace_smul, Complex.real_smul, Complex.re_ofReal_mul]; field_simp
   have hD := Drel_nonneg (hX'.smul (inv_pos.mpr hT')).posSemidef (hX.smul (inv_pos.mpr hT))
@@ -253,7 +258,7 @@ theorem klein_grad (hd : 0 < d) {X' X : Mat} (hX' : X'.PosDef) (hX : X.PosDef) :
 
 /-- two-sided Klein with error terms, around an arbitrary linearisation `g₀` -/
 theorem two_sided_err (hd : 0 < d) {X X' : Mat} (hX : X.PosDef) (hX' : X'.PosDef) (g₀ : Mat) :
-    |Sm X' - Sm X - (g₀ * (X' - X)).trace.re| ≤
+    |Rqc.vnEntropy X' - Rqc.vnEntropy X - (g₀ * (X' - X)).trace.re| ≤
       |((gradS X - g₀) * (X' - X)).trace.re|
       + |X.trace.re / X'.trace.re - 1| * |(gradS X * (X' - X)).trace.re|
       + |((gradS X' - gradS X) * (X' - X)).trace.re|
@@ -303,15 +308,15 @@ theorem trace_pair (B G C : Mat) (s : ℕ) (V : Fin s → Rqc.UG d) (u v : Rqc.U
 
 /-- `‖pb V M‖₂ = √(Nw (push V N₀) M)` -/
 theorem hs_pb (B G : Mat) (s : ℕ) (V : Fin s → Rqc.UG d) (M : Mat) :
-    hs (pb B G s V M) = Real.sqrt (Nw (push B s V (Gᴴ * G)) M) := by
-  have key : Nw (Gᴴ * G) (Walk.W B s V * M * (Walk.W B s V)ᴴ) = Nw (push B s V (Gᴴ * G)) M := by
+    hs (pb B G s V M) = Real.sqrt (Rqc.sandwichNormSq (push B s V (Gᴴ * G)) M) := by
+  have key : Rqc.sandwichNormSq (Gᴴ * G) (Walk.W B s V * M * (Walk.W B s V)ᴴ) = Rqc.sandwichNormSq (push B s V (Gᴴ * G)) M := by
     set W := Walk.W B s V
     set X := Gᴴ * G * W * M * Wᴴ * (Gᴴ * G) * W * Mᴴ
     have e1 : Gᴴ * G * (W * M * Wᴴ) * (Gᴴ * G) * (W * M * Wᴴ)ᴴ = X * Wᴴ := by
       simp only [X, conjTranspose_mul, conjTranspose_conjTranspose, Matrix.mul_assoc]
     have e2 : Wᴴ * X = push B s V (Gᴴ * G) * M * push B s V (Gᴴ * G) * Mᴴ := by
       simp only [X, push, W, Matrix.mul_assoc]
-    unfold Nw
+    unfold Rqc.sandwichNormSq
     rw [e1, trace_mul_comm X Wᴴ, e2]
   rw [hs, pb, frobSq_conj_eq_Nw, key]
 
@@ -356,7 +361,7 @@ theorem errV_self (hB : IsUnit B.det) (hG : IsUnit G.det) (hε1 : ε < 1)
   · subst hd
     have h0 : ∀ M : Matrix (Fin 0) (Fin 0) ℂ, hs M = 0 := fun M => by simp [hs, Rqc.frobSq]
     simp only [h0, mul_zero, add_zero]
-  have hT := trace_re_pos (push_posDef hB s V (Nst_posDef hG hε1 hlo u)) hd
+  have hT := Rqc.trace_re_pos hd (push_posDef hB s V (Nst_posDef hG hε1 hlo u))
   rw [div_self hT.ne', sub_self, sub_self, abs_zero, zero_mul]
   simp only [add_zero, zero_add]
   unfold pb
@@ -391,9 +396,9 @@ theorem continuous_errV (hB : IsUnit B.det) (hG : IsUnit G.det) (hε1 : ε < 1)
   have hT' := continuous_trace_re.comp hX'
   have hT := continuous_trace_re.comp hX
   have hT'0 : ∀ a, (push B s (V a) (Nst G C (w a))).trace.re ≠ 0 :=
-    fun a => (trace_re_pos (hpd' a) hd).ne'
+    fun a => (Rqc.trace_re_pos hd (hpd' a)).ne'
   have hT0 : ∀ a, (push B s (V a) (Nst G C u)).trace.re ≠ 0 :=
-    fun a => (trace_re_pos (hpd a) hd).ne'
+    fun a => (Rqc.trace_re_pos hd (hpd a)).ne'
   unfold errV
   exact ((((hT.div hT' hT'0).sub continuous_const).abs.mul
     (continuous_hs.comp (continuous_pb B G s hV hg))).add
@@ -413,7 +418,7 @@ theorem continuous_pint {s : ℕ} {f : Rqc.UG d → (Fin s → Rqc.UG d) → ℝ
 theorem pointwise_le (hB : IsUnit B.det) (hG : IsUnit G.det) (hε0 : 0 ≤ ε) (hε1 : ε < 1)
     (hC : Cᴴ = C) (hup : (ε • (1 : Mat) - C).PosSemidef) (hlo : (ε • (1 : Mat) + C).PosSemidef)
     (s : ℕ) (u v : Rqc.UG d) (V : Fin s → Rqc.UG d) :
-    |Sm (push B s V (Nst G C v)) - Sm (push B s V (Nst G C u))
+    |Rqc.vnEntropy (push B s V (Nst G C v)) - Rqc.vnEntropy (push B s V (Nst G C u))
         - (pb B G s V (gradS (push B s V (Gᴴ * G))) * (Cu C v - Cu C u)).trace.re|
       ≤ 2 * ε * hs ((v : Mat) - (u : Mat)) * (hs (pb B G s V (DK B G C s V u)) + errV B G C s u v V) := by
   have hR0 : 0 ≤ 2 * ε * hs ((v : Mat) - (u : Mat)) * (hs (pb B G s V (DK B G C s V u)) + errV B G C s u v V) :=
@@ -453,12 +458,12 @@ theorem pointwise_le (hB : IsUnit B.det) (hG : IsUnit G.det) (hε0 : 0 ≤ ε) (
 
 theorem hR_eq_int (hB : IsUnit B.det) (hG : IsUnit G.det) (hε1 : ε < 1)
     (hlo : (ε • (1 : Mat) + C).PosSemidef) (s : ℕ) (u : Rqc.UG d) :
-    hR B G C s u = ∫ V, Sm (push B s V (Nst G C u)) ∂Walk.P s :=
+    hR B G C s u = ∫ V, Rqc.vnEntropy (push B s V (Nst G C u)) ∂Walk.P s :=
   Pk_eq_integral WinReg_Sm hB s (Nst_posDef hG hε1 hlo u)
 
 theorem continuous_Sm_push (hB : IsUnit B.det) (hG : IsUnit G.det) (hε1 : ε < 1)
     (hlo : (ε • (1 : Mat) + C).PosSemidef) (s : ℕ) :
-    Continuous fun p : Rqc.UG d × (Fin s → Rqc.UG d) => Sm (push B s p.2 (Nst G C p.1)) :=
+    Continuous fun p : Rqc.UG d × (Fin s → Rqc.UG d) => Rqc.vnEntropy (push B s p.2 (Nst G C p.1)) :=
   continuousOn_Sm_posDef.comp_continuous (continuous_push_Nst B G C s)
     fun p => push_posDef hB s p.2 (Nst_posDef hG hε1 hlo p.1)
 
@@ -507,14 +512,14 @@ theorem RR_upperGrad (hB : IsUnit B.det) (hG : IsUnit G.det) (hε0 : 0 ≤ ε) (
     hcm.continuousAt.eventually (Iio_mem_nhds (by simp only [hc0, mul_zero]; exact hδ))
   filter_upwards [hev] with v hv
   -- integrands
-  have iS : ∀ w : Rqc.UG d, Integrable (fun V => Sm (push B s V (Nst G C w))) (Walk.P s) :=
+  have iS : ∀ w : Rqc.UG d, Integrable (fun V => Rqc.vnEntropy (push B s V (Nst G C w))) (Walk.P s) :=
     fun w => integrable_of_cont_re (continuousOn_Sm_posDef.comp_continuous
       (continuous_push_left B s _) fun V => push_posDef hB s V (Nst_posDef hG hε1 hlo w))
   have iL : Integrable (fun V : Fin s → Rqc.UG d =>
       (pb B G s V (gradS (push B s V (Gᴴ * G))) * (Cu C v - Cu C u)).trace.re) (Walk.P s) :=
     integrable_of_cont_re (Complex.continuous_re.comp
       (((continuous_pb_grad0 hB hG s).matrix_mul continuous_const).matrix_trace))
-  have eR : RR B G C s v - RR B G C s u = ∫ V, (Sm (push B s V (Nst G C v)) - Sm (push B s V (Nst G C u))
+  have eR : RR B G C s v - RR B G C s u = ∫ V, (Rqc.vnEntropy (push B s V (Nst G C v)) - Rqc.vnEntropy (push B s V (Nst G C u))
       - (pb B G s V (gradS (push B s V (Gᴴ * G))) * (Cu C v - Cu C u)).trace.re) ∂Walk.P s := by
     have := ellR_sub hB hG (C := C) s u v
     rw [integral_sub (by exact (iS v).sub (iS u)) iL, integral_sub (iS v) (iS u), ← this,
@@ -535,15 +540,15 @@ theorem RR_upperGrad (hB : IsUnit B.det) (hG : IsUnit G.det) (hε0 : 0 ≤ ε) (
   have iE := integrable_of_cont_re (μ := Walk.P (d := d) s) hEc
   rw [eR]
   set K := 2 * ε * hs ((v : Mat) - (u : Mat))
-  have iA : Integrable (fun V : Fin s → Rqc.UG d => |Sm (push B s V (Nst G C v))
-      - Sm (push B s V (Nst G C u))
+  have iA : Integrable (fun V : Fin s → Rqc.UG d => |Rqc.vnEntropy (push B s V (Nst G C v))
+      - Rqc.vnEntropy (push B s V (Nst G C u))
       - (pb B G s V (gradS (push B s V (Gᴴ * G))) * (Cu C v - Cu C u)).trace.re|) (Walk.P s) := by
     exact (((iS v).sub (iS u)).sub iL).abs
   have iB : Integrable (fun V : Fin s → Rqc.UG d =>
       K * (hs (pb B G s V (DK B G C s V u)) + errV B G C s u v V)) (Walk.P s) := by
     exact (iD.add iE).const_mul K
-  have hpt : ∀ V : Fin s → Rqc.UG d, |Sm (push B s V (Nst G C v))
-      - Sm (push B s V (Nst G C u))
+  have hpt : ∀ V : Fin s → Rqc.UG d, |Rqc.vnEntropy (push B s V (Nst G C v))
+      - Rqc.vnEntropy (push B s V (Nst G C u))
       - (pb B G s V (gradS (push B s V (Gᴴ * G))) * (Cu C v - Cu C u)).trace.re|
       ≤ K * (hs (pb B G s V (DK B G C s V u)) + errV B G C s u v V) :=
     fun V => pointwise_le hB hG hε0 hε1 hC hup hlo s u v V
@@ -567,7 +572,7 @@ theorem continuous_RR (hB : IsUnit B.det) (hG : IsUnit G.det) (hε1 : ε < 1)
     Continuous fun u : Rqc.UG d => RR B G C s u := by
   have h1 : Continuous fun u : Rqc.UG d => hR B G C s u := by
     have e : (fun u : Rqc.UG d => hR B G C s u)
-        = fun u => ∫ V, Sm (push B s V (Nst G C u)) ∂Walk.P s :=
+        = fun u => ∫ V, Rqc.vnEntropy (push B s V (Nst G C u)) ∂Walk.P s :=
       funext fun u => hR_eq_int hB hG hε1 hlo s u
     rw [e]
     exact continuous_pint (continuous_Sm_push hB hG hε1 hlo s)
@@ -625,7 +630,7 @@ theorem RR_phase (s : ℕ) (u v : Rqc.UG d) (z : ℂ) (h : (v : Mat) = z • (u 
 
 /-- bridge: with `Y = G Gᴴ` and `B Bᴴ = 1 + C`, `h(u) = P^s S (step B u Y)` -/
 theorem hR_eq_step (hBB : B * Bᴴ = 1 + C) (s : ℕ) (u : Rqc.UG d) :
-    hR B G C s u = Pk B Sm s (HaarTwirl.step B u (G * Gᴴ)) := by
+    hR B G C s u = Pk B Rqc.vnEntropy s (HaarTwirl.step B u (G * Gᴴ)) := by
   rw [step_swap (IsSpectral.Pk Sm_spectral B s), hBB]; rfl
 
 end main

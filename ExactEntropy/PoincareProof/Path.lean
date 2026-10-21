@@ -4,6 +4,7 @@ import Mathlib.Analysis.Normed.Algebra.MatrixExponential
 import Mathlib.Analysis.SpecialFunctions.Exponential
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 import RqcLean.Matrix.Frobenius
+import RqcLean.Matrix.Frame
 
 /-!
 # One-parameter unitary paths `θ ↦ U exp(iθK)`
@@ -116,7 +117,7 @@ theorem hs_exp_sub_one_le {K : 𝕄} (hK : K.IsHermitian) (h : ℝ) :
   set V : 𝕄 := (Matrix.IsHermitian.eigenvectorUnitary hK : 𝕄) with hVdef
   have hV : V ∈ unitaryGroup (Fin d) ℂ := (Matrix.IsHermitian.eigenvectorUnitary hK).2
   set k : Fin d → ℝ := Matrix.IsHermitian.eigenvalues hK
-  have hKe : K = V * diagonal (fun i => ((k i : ℝ) : ℂ)) * star V := Variance.spec_eq hK
+  have hKe : K = V * diagonal (fun i => ((k i : ℝ) : ℂ)) * star V := Rqc.spec_eq hK
   set w : Fin d → ℂ := fun i => Complex.I * ((h * k i : ℝ) : ℂ) with hw
   have hX : (h : ℂ) • (Complex.I • K) = V * diagonal w * star V := by
     have hD : diagonal w = ((h : ℂ) * Complex.I) • diagonal (fun i => ((k i : ℝ) : ℂ)) := by

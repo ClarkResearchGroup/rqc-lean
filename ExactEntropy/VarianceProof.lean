@@ -3,6 +3,7 @@ import ExactEntropy.Proof
 import ExactEntropy.Variance.Tier1
 import ExactEntropy.Variance.Tier2
 import RqcLean.Matrix.Frobenius
+import RqcLean.Matrix.Klein
 
 /-!
 # Proof of the variance bounds (Tier 1 and Tier 2)
@@ -30,11 +31,11 @@ theorem hs_eq (M : Matrix (Fin d) (Fin d) ℂ) : hs M = Rqc.hs M := rfl
 theorem PoincareU'_iff (d : ℕ) : PoincareU' d ↔ Variance.PoincareU d := Iff.rfl
 
 theorem VarS_eq (B : Matrix (Fin d) (Fin d) ℂ) (hB : IsUnit B.det) (hd : 0 < d) (t : ℕ) :
-    VarS B t = Variance.pvar t (Variance.Sm ∘ Walk.X B t) := by
-  have hc : Continuous (Variance.Sm ∘ Walk.X B t) :=
+    VarS B t = Variance.pvar t (Rqc.vnEntropy ∘ Walk.X B t) := by
+  have hc : Continuous (Rqc.vnEntropy ∘ Walk.X B t) :=
     (Variance.winCont_Sm hd).comp_X B hB t
   rw [Variance.pvar_eq hc, VarS, pathMeasure_eq]
-  have hS : ∀ V, S B t V = (Variance.Sm ∘ Walk.X B t) V := fun V => by
+  have hS : ∀ V, S B t V = (Rqc.vnEntropy ∘ Walk.X B t) V := fun V => by
     rw [S_eq, Variance.S_eq_Sm]; rfl
   simp_rw [hS]
 

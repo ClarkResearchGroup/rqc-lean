@@ -1,6 +1,7 @@
 import ExactEntropy.Od.StepM3
 import ExactEntropy.Od.StepMh
 import ExactEntropy.Od.Renyi
+import RqcLean.Matrix.Klein
 
 /-!
 # Od/Moments: Theorem mom (d), `E[d G(ρ_t)] ≤ Γ(τ) = 56.44 (1+τ) e^{6.65 τ/d}`
@@ -46,12 +47,12 @@ theorem Gam3_mono (d τ₁ τ₂ : ℝ) (hd : 0 < d) (h0 : 0 ≤ τ₁) (h : τ�
 
 /-- matrix form of Lemma P -/
 theorem dGm_le_P_mat (hd : 0 < d) {X : Mat} (hX : X.PosDef) (a : ℝ) (ha : 0 < a) :
-    (d : ℝ) * Variance.Gm X ≤ (1065 / 1000 : ℝ) * a + (1081 / 100 : ℝ) * m3n X / a
+    (d : ℝ) * Rqc.vnGradSq X ≤ (1065 / 1000 : ℝ) * a + (1081 / 100 : ℝ) * m3n X / a
       + (867 / 100 : ℝ) * a ^ (3 / 2 : ℝ) * mhn X := by
-  have hpos := Variance.normEig_pos hX
-  have hsum := Variance.normEig_sum hX hd
+  have hpos := Rqc.normEig_pos hX
+  have hsum := Rqc.normEig_sum hX hd
   have h := dG_le_P hpos hsum a ha
-  rw [Variance.Gm_of_isHermitian hX.1, m3n_eq_mt hX.1, mhn_eq_normEig hd hX]
+  rw [Rqc.Gm_of_isHermitian hX.1, m3n_eq_mt hX.1, mhn_eq_normEig hd hX]
   exact h
 
 /-- the scalar bracket of Theorem mom (d) with the constants of `dG_le_P` -/
@@ -114,7 +115,7 @@ theorem gam_scalar (d τ E3 Eh : ℝ) (hd : 0 < d) (hτ : 0 ≤ τ)
 /-- **Theorem mom (d)**: `E[d G(ρ_t)] ≤ Γ(τ) = 56.44 (1+τ) e^{6.65 τ/d}`, `τ = κ t`. -/
 theorem EdG_le (B : Mat) (hd : 16 ≤ d) (htr : (Bᴴ * B).trace.re = d)
     (hε : CChannel.ε (Setting.stepC B) ≤ 1 / 33) (t : ℕ) :
-    (d : ℝ) * ∫ V, Variance.Gm (Walk.X B t V) ∂Walk.P t
+    (d : ℝ) * ∫ V, Rqc.vnGradSq (Walk.X B t V) ∂Walk.P t
       ≤ Gam3 d (CChannel.κ d (Setting.stepC B) * t) := by
   set ε := CChannel.ε (Setting.stepC B) with hεdef
   set κ := CChannel.κ d (Setting.stepC B) with hκdef
@@ -132,7 +133,7 @@ theorem EdG_le (B : Mat) (hd : 16 ≤ d) (htr : (Bᴴ * B).trace.re = d)
     ((Variance.WinReg_Gm (d := d)).continuous_X hB t)
   have I3 := Walk.integrable_of_continuous_path ((WinReg_m3n (d := d)).continuous_X hB t)
   have Ih := Walk.integrable_of_continuous_path ((WinReg_mhn (d := d)).continuous_X hB t)
-  have hpt : ∀ V, (d : ℝ) * Variance.Gm (Walk.X B t V)
+  have hpt : ∀ V, (d : ℝ) * Rqc.vnGradSq (Walk.X B t V)
       ≤ (1065 / 1000 : ℝ) * a + ((1081 / 100 : ℝ) / a) * m3n (Walk.X B t V)
         + ((867 / 100 : ℝ) * a ^ (3 / 2 : ℝ)) * mhn (Walk.X B t V) := fun V => by
     have := dGm_le_P_mat hd0 (Walk.X_posDef B hB t V) a ha0

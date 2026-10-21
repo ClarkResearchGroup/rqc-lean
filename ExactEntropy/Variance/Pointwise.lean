@@ -3,6 +3,7 @@ import Mathlib.Analysis.Convex.SpecificFunctions.Basic
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Analysis.Complex.ExponentialBounds
+import RqcLean.Analysis.Entropy
 
 /-!
 # Variance: pointwise bounds on the entropy gradient `G` (pure real analysis)
@@ -17,6 +18,9 @@ For `l : Fin d → ℝ` with `l i > 0`, `∑ l i = 1` (eigenvalues of the normal
   an explicit polynomial certificate); `2.148 ≥ 1.065 + 8e⁻²` uses `e > 2.7182818283`.
 -/
 
+/-! **W3**: The Shannon entropy `Sent`, `sqLogVar` (formerly `G`) and their basic bounds moved to `RqcLean.Analysis.Entropy` (W3); the paper constants stay. -/
+
+open Rqc
 open Real Finset
 
 namespace Variance
@@ -128,16 +132,6 @@ theorem exp_neg_two_le : 8 * exp (-2) ≤ (1083 / 1000 : ℝ) := by
     rw [inv_le_comm₀ (by positivity) (by norm_num)]; norm_num; linarith
   linarith
 
-
-/-- Gibbs: `-ρ log ρ ≤ -ρ log r + (r - ρ)`. -/
-theorem gibbs (ρ r : ℝ) (hρ : 0 < ρ) (hr : 0 < r) :
-    -(ρ * Real.log ρ) ≤ -(ρ * Real.log r) + (r - ρ) := by
-  have h := Real.log_le_sub_one_of_pos (div_pos hr hρ)
-  rw [Real.log_div hr.ne' hρ.ne'] at h
-  have h2 := mul_le_mul_of_nonneg_left h hρ.le
-  have e : ρ * (r / ρ - 1) = r - ρ := by field_simp
-  nlinarith [e]
-
 /-- term bound for `G`. -/
 theorem term_le (ρ s : ℝ) (hρ : 0 < ρ) (hρ1 : ρ ≤ 1) (hs : 0 ≤ s) :
     ρ ^ 2 * (Real.log ρ + s) ^ 2 ≤ 4 * exp (-2) * ρ + ρ ^ 2 * s ^ 2 := by
@@ -166,15 +160,8 @@ theorem term_le (ρ s : ℝ) (hρ : 0 < ρ) (hρ1 : ρ ≤ 1) (hs : 0 ≤ s) :
     have := mul_le_mul_of_nonneg_left h3 (sq_nonneg ρ)
     linarith
 
-
 section
 variable {d : ℕ} (l : Fin d → ℝ)
-
-/-- entropy `S = -∑ l log l`. -/
-noncomputable def Sent : ℝ := -∑ i, l i * Real.log (l i)
-
-/-- `G = ∑ l² (log l + S)²`. -/
-noncomputable def G : ℝ := ∑ i, l i ^ 2 * (Real.log (l i) + Sent l) ^ 2
 
 /-- `m̃_n = (1/d) ∑ (d l_i)^n`. -/
 noncomputable def mt (n : ℕ) : ℝ := (1 / (d : ℝ)) * ∑ i, ((d : ℝ) * l i) ^ n
@@ -188,63 +175,19 @@ variable {l}
 variable (hpos : ∀ i, 0 < l i) (hsum : ∑ i, l i = 1)
 include hpos hsum
 
-theorem d_pos : 0 < d := by
-  rcases Nat.eq_zero_or_pos d with h | h
-  · subst h; simp at hsum
-  · exact h
-
-theorem l_le_one (i : Fin d) : l i ≤ 1 := by
-  have := Finset.single_le_sum (f := l) (fun j _ => (hpos j).le) (Finset.mem_univ i)
-  linarith
-
-theorem Sent_nonneg : 0 ≤ Sent l := by
-  unfold Sent
-  rw [neg_nonneg]
-  apply Finset.sum_nonpos
-  intro i _
-  exact mul_nonpos_of_nonneg_of_nonpos (hpos i).le (Real.log_nonpos (hpos i).le (l_le_one hpos hsum i))
-
-theorem Sent_le_log : Sent l ≤ Real.log d := by
-  have hd := d_pos hpos hsum
-  have hd' : (0 : ℝ) < d := by exact_mod_cast hd
-  have h : ∀ i ∈ (Finset.univ : Finset (Fin d)),
-      -(l i * Real.log (l i)) ≤ -(l i * Real.log (1 / d)) + (1 / d - l i) :=
-    fun i _ => gibbs _ _ (hpos i) (by positivity)
-  have := Finset.sum_le_sum h
-  have e1 : ∑ i, -(l i * Real.log (1 / (d : ℝ))) = -Real.log (1 / (d : ℝ)) := by
-    rw [Finset.sum_neg_distrib, ← Finset.sum_mul, hsum, one_mul]
-  have e2 : ∑ i, (1 / (d : ℝ) - l i) = 0 := by
-    rw [Finset.sum_sub_distrib, hsum]
-    simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
-    field_simp; ring
-  rw [Finset.sum_add_distrib, e1, e2, Real.log_div one_ne_zero hd'.ne', Real.log_one,
-    Finset.sum_neg_distrib] at this
-  unfold Sent
-  linarith
-
-/-- Jensen: `-S ≤ log ∑ l²`. -/
-theorem neg_Sent_le : -Sent l ≤ Real.log (∑ i, l i ^ 2) := by
-  have h := (strictConcaveOn_log_Ioi.concaveOn).le_map_sum (t := Finset.univ) (w := l) (p := l)
-    (fun i _ => (hpos i).le) hsum (fun i _ => Set.mem_Ioi.2 (hpos i))
-  simp only [smul_eq_mul] at h
-  unfold Sent
-  rw [neg_neg]
-  convert h using 2
-  apply Finset.sum_congr rfl; intro i _; ring
-
 /-- `G ≤ 4e⁻² + p S²` with `p` an upper bound for every `l i`. -/
 theorem G_le_aux (p : ℝ) (hp : ∀ i, l i ≤ p) :
-    G l ≤ 4 * exp (-2) + p * Sent l ^ 2 := by
+    Rqc.sqLogVar l ≤ 4 * exp (-2) + p * Sent l ^ 2 := by
   have hS := Sent_nonneg hpos hsum
   have h : ∀ i ∈ (Finset.univ : Finset (Fin d)),
       l i ^ 2 * (Real.log (l i) + Sent l) ^ 2 ≤ 4 * exp (-2) * l i + p * l i * Sent l ^ 2 := by
     intro i _
-    have := term_le (l i) (Sent l) (hpos i) (l_le_one hpos hsum i) hS
+    have := term_le (l i) (Sent l) (hpos i) (Rqc.entry_le_one_of_sum_eq_one hpos hsum i) hS
     have h2 : l i ^ 2 ≤ p * l i := by nlinarith [hp i, hpos i]
     nlinarith [mul_le_mul_of_nonneg_right h2 (sq_nonneg (Sent l))]
   have := Finset.sum_le_sum h
   rw [Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.sum_mul, ← Finset.mul_sum, hsum] at this
-  unfold G
+  unfold Rqc.sqLogVar
   linarith
 
 /-- entropy bound `S ≤ log 2 + (1-p) log(d-1)` where `p = l i₀`. -/
@@ -294,15 +237,15 @@ theorem Sent_le_max (hd : 2 ≤ d) (i0 : Fin d) :
   nlinarith [hrd, hb1, hb2, hpq]
 
 /-- **`lem:Gmax`, second claim**: `G ≤ Ḡ_d` for `d ≥ 2`. -/
-theorem G_le_Gbar (hd : 2 ≤ d) : G l ≤ Gbar d := by
+theorem G_le_Gbar (hd : 2 ≤ d) : Rqc.sqLogVar l ≤ Gbar d := by
   classical
-  have hd0 := d_pos hpos hsum
+  have hd0 := Rqc.dim_pos_of_sum_eq_one hpos hsum
   have : Nonempty (Fin d) := ⟨⟨0, hd0⟩⟩
   obtain ⟨i0, -, hi0⟩ := Finset.exists_max_image Finset.univ l Finset.univ_nonempty
   have hmax : ∀ i, l i ≤ l i0 := fun i => hi0 i (Finset.mem_univ i)
   set p := l i0 with hp
   have hp0 : 0 < p := hpos i0
-  have hp1 : p ≤ 1 := l_le_one hpos hsum i0
+  have hp1 : p ≤ 1 := Rqc.entry_le_one_of_sum_eq_one hpos hsum i0
   have h1 := G_le_aux hpos hsum p hmax
   have hS0 := Sent_nonneg hpos hsum
   have hS1 := Sent_le_max hpos hsum hd i0
@@ -334,14 +277,14 @@ theorem G_le_Gbar (hd : 2 ≤ d) : G l ≤ Gbar d := by
 /-! ### The pointwise bound -/
 
 theorem mt_one : mt l 1 = 1 := by
-  have hd := d_pos hpos hsum
+  have hd := Rqc.dim_pos_of_sum_eq_one hpos hsum
   have hd' : (0 : ℝ) < d := by exact_mod_cast hd
   unfold mt
   simp only [pow_one]
   rw [← Finset.mul_sum, hsum]; field_simp
 
 theorem mt_pos (n : ℕ) : 0 < mt l n := by
-  have hd := d_pos hpos hsum
+  have hd := Rqc.dim_pos_of_sum_eq_one hpos hsum
   have hd' : (0 : ℝ) < d := by exact_mod_cast hd
   have : Nonempty (Fin d) := ⟨⟨0, hd⟩⟩
   unfold mt
@@ -351,7 +294,7 @@ theorem mt_pos (n : ℕ) : 0 < mt l n := by
 
 /-- Cauchy–Schwarz: `m̃₂² ≤ m̃₃` (using `m̃₁ = 1`). -/
 theorem mt_two_sq_le : mt l 2 ^ 2 ≤ mt l 3 := by
-  have hd := d_pos hpos hsum
+  have hd := Rqc.dim_pos_of_sum_eq_one hpos hsum
   have hd' : (0 : ℝ) < d := by exact_mod_cast hd
   have hx : ∀ i, 0 < (d : ℝ) * l i := fun i => by have := hpos i; positivity
   have cs := Finset.sum_mul_sq_le_sq_mul_sq Finset.univ (fun i => Real.sqrt ((d : ℝ) * l i))
@@ -377,9 +320,9 @@ theorem mt_two_sq_le : mt l 2 ^ 2 ≤ mt l 3 := by
 /-- **`lem:pointwise`**: for every `a > 0`,
 `d G ≤ 1.065 a + 2.148 m̃₃/a + 2 m̃₂ log² a`. -/
 theorem dG_pointwise (a : ℝ) (ha : 0 < a) :
-    (d : ℝ) * G l ≤ (1065 / 1000 : ℝ) * a + (2148 / 1000 : ℝ) * mt l 3 / a
+    (d : ℝ) * Rqc.sqLogVar l ≤ (1065 / 1000 : ℝ) * a + (2148 / 1000 : ℝ) * mt l 3 / a
       + 2 * mt l 2 * Real.log a ^ 2 := by
-  have hd := d_pos hpos hsum
+  have hd := Rqc.dim_pos_of_sum_eq_one hpos hsum
   have hd' : (0 : ℝ) < d := by exact_mod_cast hd
   set c := Real.log d - Sent l with hc
   have hc0 : 0 ≤ c := by rw [hc]; linarith [Sent_le_log hpos hsum]
@@ -394,8 +337,8 @@ theorem dG_pointwise (a : ℝ) (ha : 0 < a) :
     rw [hm2e, Real.log_mul hd'.ne' hsq.ne', hc]
     linarith [neg_Sent_le hpos hsum]
   -- rewrite dG in x-form
-  have hG : (d : ℝ) * G l = (1 / (d : ℝ)) * ∑ i, ((d : ℝ) * l i) ^ 2 * (Real.log ((d : ℝ) * l i) - c) ^ 2 := by
-    unfold G
+  have hG : (d : ℝ) * Rqc.sqLogVar l = (1 / (d : ℝ)) * ∑ i, ((d : ℝ) * l i) ^ 2 * (Real.log ((d : ℝ) * l i) - c) ^ 2 := by
+    unfold Rqc.sqLogVar
     rw [Finset.mul_sum, Finset.mul_sum]
     apply Finset.sum_congr rfl; intro i _
     have hl := hpos i

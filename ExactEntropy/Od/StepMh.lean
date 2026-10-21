@@ -1,8 +1,10 @@
-import ExactEntropy.Od.ResolventHalf
 import ExactEntropy.Od.Normalised
 import ExactEntropy.Od.Scalar
 import RqcLean.Matrix.SpecSum
 import RqcLean.Matrix.Basic
+import RqcLean.Matrix.Frame
+import RqcLean.Matrix.Klein
+import RqcLean.Matrix.SqrtResolvent
 
 /-!
 # Lemma Mh (α = ½) and the moment bound `E m̃_{1/2}(ρ_t)` (od plan, row `StepMh`; od_note Lemma Mh, (c))
@@ -19,6 +21,7 @@ import RqcLean.Matrix.Basic
   `E mhn(X_t) ≤ exp(0.4268 τ/d)/√(1 + 0.05602 τ)`, `τ = κ t`.
 -/
 
+open Rqc.SqrtResolvent
 open MeasureTheory Matrix Rqc
 open scoped ComplexOrder
 
@@ -318,7 +321,7 @@ theorem int_normK_sq_ge {M C : Mat} (hρ : (M * Mᴴ).PosDef) (hC : C.IsHermitia
 
 /-- `μ_{1/2}(x)` for `x = d·normEig ρ`, in eigenvalues: `Σᵢⱼ √min(λᵢ,λⱼ)/(d√(d tr ρ))`. -/
 theorem muhalf_eq {X : Mat} (hX : X.PosDef) (hd : 0 < d) :
-    muhalf (fun i => (d : ℝ) * Variance.normEig hX.1 i)
+    muhalf (fun i => (d : ℝ) * Rqc.normEig hX.1 i)
       = (∑ i, ∑ j, √(min (hX.1.eigenvalues i) (hX.1.eigenvalues j)))
           / ((d : ℝ) * √((d : ℝ) * X.trace.re)) := by
   set l := hX.1.eigenvalues
@@ -329,10 +332,10 @@ theorem muhalf_eq {X : Mat} (hX : X.PosDef) (hd : 0 < d) :
     rw [hT]; exact Finset.sum_pos (fun k _ => hl k) ⟨⟨0, hd⟩, Finset.mem_univ _⟩
   have hdR : (0 : ℝ) < d := by exact_mod_cast hd
   have hc : 0 ≤ (d : ℝ) / T := by positivity
-  have e : ∀ i j, √(min ((d : ℝ) * Variance.normEig hX.1 i) ((d : ℝ) * Variance.normEig hX.1 j))
+  have e : ∀ i j, √(min ((d : ℝ) * Rqc.normEig hX.1 i) ((d : ℝ) * Rqc.normEig hX.1 j))
       = √((d : ℝ) / T) * √(min (l i) (l j)) := by
     intro i j
-    unfold Variance.normEig
+    unfold Rqc.normEig
     rw [← hT]
     rw [show (d : ℝ) * (l i / T) = (d / T) * l i by ring,
       show (d : ℝ) * (l j / T) = (d / T) * l j by ring, ← mul_min_of_nonneg _ _ hc,
@@ -363,7 +366,7 @@ theorem int_mhn_frame_le {M C : Mat} (hρ : (M * Mᴴ).PosDef) (hN : (Mᴴ * M).
     ∫ u, mhn (M * (1 + cp C u) * Mᴴ) ∂haarU
       ≤ mhn (M * Mᴴ) * (1 + gammaH ε d * ((d : ℝ) * (C * C).trace.re / ((d : ℝ) ^ 2 - 1)) / d)
         - c1H ε d * ((d : ℝ) * (C * C).trace.re / ((d : ℝ) ^ 2 - 1))
-          * muhalf (fun i => (d : ℝ) * Variance.normEig hρ.1 i) := by
+          * muhalf (fun i => (d : ℝ) * Rqc.normEig hρ.1 i) := by
   set l := hρ.1.eigenvalues with hldef
   set V : Mat := (hρ.1.eigenvectorUnitary : Mat) with hVdef
   set W := Wfr hρ with hWdef
@@ -604,22 +607,22 @@ theorem int_mhn_frame_le {M C : Mat} (hρ : (M * Mᴴ).PosDef) (hN : (Mᴴ * M).
 
 /-! ## Lemma Mh + Lemma N: the cubic one-step bound -/
 
-theorem sum_normEig {X : Mat} (hX : X.PosDef) (hd : 0 < d) : ∑ i, Variance.normEig hX.1 i = 1 := by
-  unfold Variance.normEig
+theorem sum_normEig {X : Mat} (hX : X.PosDef) (hd : 0 < d) : ∑ i, Rqc.normEig hX.1 i = 1 := by
+  unfold Rqc.normEig
   rw [← Finset.sum_div]
   have : 0 < ∑ j, hX.1.eigenvalues j :=
     Finset.sum_pos (fun k _ => hX.eigenvalues_pos k) ⟨⟨0, hd⟩, Finset.mem_univ _⟩
   exact div_self this.ne'
 
 theorem normEig_nonneg {X : Mat} (hX : X.PosDef) (hd : 0 < d) (i : Fin d) :
-    0 ≤ Variance.normEig hX.1 i := by
-  unfold Variance.normEig
+    0 ≤ Rqc.normEig hX.1 i := by
+  unfold Rqc.normEig
   have : 0 < ∑ j, hX.1.eigenvalues j :=
     Finset.sum_pos (fun k _ => hX.eigenvalues_pos k) ⟨⟨0, hd⟩, Finset.mem_univ _⟩
   exact div_nonneg (hX.eigenvalues_pos i).le this.le
 
 theorem normEig_le_one {X : Mat} (hX : X.PosDef) (hd : 0 < d) (i : Fin d) :
-    Variance.normEig hX.1 i ≤ 1 := by
+    Rqc.normEig hX.1 i ≤ 1 := by
   have h := sum_normEig hX hd
   rw [← h]
   exact Finset.single_le_sum (fun j _ => normEig_nonneg hX hd j) (Finset.mem_univ i)
@@ -629,7 +632,7 @@ theorem inv_sqrt_le_mhn {X : Mat} (hX : X.PosDef) (hd : 0 < d) : 1 / √(d : ℝ
   rw [mhn_eq_normEig hd hX]
   have hdR : (0 : ℝ) < d := by exact_mod_cast hd
   have hsd := Real.sqrt_pos.2 hdR
-  have hk : ∀ i, √(d : ℝ) * Variance.normEig hX.1 i ≤ √((d : ℝ) * Variance.normEig hX.1 i) := by
+  have hk : ∀ i, √(d : ℝ) * Rqc.normEig hX.1 i ≤ √((d : ℝ) * Rqc.normEig hX.1 i) := by
     intro i
     have h0 := normEig_nonneg hX hd i
     have h1 := normEig_le_one hX hd i
@@ -679,10 +682,10 @@ theorem P1_mhn_le {B C : Mat} {ε : ℝ} (hε0 : 0 ≤ ε) (hε1 : ε < 1) (hC :
     positivity
   -- Lemma N
   have hρ' : (Fᴴ * F).PosDef := by simpa using hρ
-  have hnash := nash_half hd0 (fun i => (d : ℝ) * Variance.normEig hρ'.1 i)
+  have hnash := nash_half hd0 (fun i => (d : ℝ) * Rqc.normEig hρ'.1 i)
     (fun i => mul_nonneg (Nat.cast_nonneg d) (normEig_nonneg hρ' hd0 i))
     (by rw [← Finset.mul_sum, sum_normEig hρ' hd0, mul_one])
-  have hm : mhalf (fun i => (d : ℝ) * Variance.normEig hρ'.1 i) = mhn (Fᴴ * F) := by
+  have hm : mhalf (fun i => (d : ℝ) * Rqc.normEig hρ'.1 i) = mhn (Fᴴ * F) := by
     rw [mhn_eq_normEig hd0 hρ']; rfl
   rw [hm] at hnash
   have hcube := mul_le_mul_of_nonneg_left hnash (mul_nonneg hc1 hκ)

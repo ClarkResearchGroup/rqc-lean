@@ -1,67 +1,249 @@
-import ExactEntropy.Route2.MatLog
-import ExactEntropy.Route2.LogIntegral
+import RqcLean.Matrix.Frame
+import RqcLean.Matrix.Loewner
+import RqcLean.Matrix.SpecSum
+import Mathlib.MeasureTheory.Integral.IntegralEqImproper
+import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.ExpLog.Order
+import Mathlib.Analysis.Matrix.Order
 import Mathlib.Analysis.CStarAlgebra.Matrix
+import Mathlib.Analysis.Matrix.HermitianFunctionalCalculus
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Continuity
 import Mathlib.Analysis.Calculus.FDeriv.Mul
 import Mathlib.Analysis.Normed.Ring.Units
 import Mathlib.MeasureTheory.Integral.Prod
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.Topology.Instances.Matrix
+import Mathlib.Analysis.Matrix.Spectrum
+import Mathlib.Analysis.Matrix.PosDef
+import Mathlib.LinearAlgebra.UnitaryGroup
+import Mathlib.LinearAlgebra.Matrix.PosDef
+import Mathlib.Analysis.SpecialFunctions.Log.Basic
 
 /-!
-# The linear resolvent path (route2 plan, row `ResolventPath`; `route2_alt.tex` Lemma ftc, Prop log step 1)
+# The matrix logarithm, resolvents and integral representations
 
-* `res H u = (H + u • 1)⁻¹`; `res_eig`: eigen form `V diag((μ+u)⁻¹) Vᴴ` for Hermitian `H`;
-* `hasDerivAt_resolvent` (matrix-valued, stated under the scoped `L2Operator` norm) and the
-  instance-free `hasDerivAt_re_trace_resolvent`: `d/ds re tr(N R_s) = −re tr(N R_s Δ R_s)`;
-* `re_trace_mlog_eq_integral : re tr(Y log A) = ∫₀^∞ re tr(Y((1+u)⁻¹ − (A+u)⁻¹)) du` (`A ≻ 0`);
-* `resolvent_ftc`, `norm_phi_le` (`|φ(s,u)| ≤ K/(c+u)²` with the explicit entrywise
-  `K = d²·(Σ|Nᵢⱼ|)(Σ|Δₖₗ|)`), `integrable_phi`, and
-  `log_diff_eq_iint : re tr(N(log(Ω₀+Δ) − log Ω₀)) = ∫₀¹ ∫₀^∞ re tr(N R Δ R) du ds`,
-  `R = (Ω₀ + sΔ + u)⁻¹`, under `Ω₀ + sΔ ⪰ c·1` on `[0,1]`, `c > 0`.
-  (For the note's `re tr(Y·Mᴴ(log Ω₁ − log Ω₀)M)` take `N = M Y Mᴴ`: `log_diff_eq_iint_conj`.)
+* `Rqc.mlog X`: the matrix logarithm in eigenbasis form (`0` off the Hermitian matrices); `mlog_eq_eig`,
+  `re_trace_mul_mlog`, `re_trace_self_mul_mlog`, `mlog_smul`, `mlog_mono`, `mlog_eq_log` (bridge to `CFC.log`,
+  stated under the scoped `L2Operator` norm), `continuousOn_mlog_specIn`, `continuousOn_cfc_log`;
+* scalar integrals `integral_log_resolvent : ∫₀^∞ (1/(1+u) − 1/(x+u)) du = log x`, `integral_sq_resolvent`,
+  `sum_mul_log_eq_integral`;
+* `Rqc.resolventAt H u = (H + u)⁻¹`: `res_eig`, entrywise bounds `norm_res_apply_le`, `push_through`,
+  `hasDerivAt_re_trace_resolvent`, `re_trace_mlog_eq_integral`, and the path formula
+  `log_diff_eq_iint : re tr(N(log(Ω₀+Δ) − log Ω₀)) = ∫₀¹ ∫₀^∞ resolventPhi du ds` with the explicit domination
+  `norm_phi_le` (`resolventPhiK`).
 -/
-
-open Matrix MeasureTheory Set
-open scoped ComplexOrder
 
 noncomputable section
 
-namespace Route2
+namespace Rqc
 
+section
+open MeasureTheory Filter Topology
+
+lemma hasDerivAt_logdiff (x u : ℝ) (hx : 0 < x) (hu : u ∈ Set.Ici (0:ℝ)) :
+    HasDerivAt (fun u => Real.log (1 + u) - Real.log (x + u)) ((1 + u)⁻¹ - (x + u)⁻¹) u := by
+  have h1 : (0:ℝ) < 1 + u := by simp at hu; linarith
+  have h2 : (0:ℝ) < x + u := by simp at hu; linarith
+  have a := ((hasDerivAt_id u).const_add 1).log h1.ne'
+  have b := ((hasDerivAt_id u).const_add x).log h2.ne'
+  convert a.sub b using 1
+  · rfl
+  · simp [one_div]
+
+lemma tendsto_logdiff (x : ℝ) (hx : 0 < x) :
+    Tendsto (fun u => Real.log (1 + u) - Real.log (x + u)) atTop (𝓝 0) := by
+  have h : Tendsto (fun u : ℝ => (1 + u) / (x + u)) atTop (𝓝 1) := by
+    have h1 : Tendsto (fun u : ℝ => (x - 1) / (x + u)) atTop (𝓝 0) :=
+      tendsto_const_nhds.div_atTop (tendsto_atTop_add_const_left atTop x tendsto_id)
+    have h2 := (tendsto_const_nhds (x := (1:ℝ))).sub h1
+    simp only [sub_zero] at h2
+    refine h2.congr' ?_
+    filter_upwards [eventually_gt_atTop 0] with u hu
+    field_simp [(by linarith : x + u ≠ 0)]
+    ring
+  have : Tendsto (fun u => Real.log ((1 + u) / (x + u))) atTop (𝓝 (Real.log 1)) :=
+    ((Real.continuousAt_log one_ne_zero).tendsto).comp h
+  refine (this.congr' ?_).trans (by simp)
+  filter_upwards [eventually_gt_atTop 0] with u hu
+  rw [Real.log_div (by linarith) (by linarith)]
+
+lemma integrableOn_resolvent_diff (x : ℝ) (hx : 0 < x) :
+    IntegrableOn (fun u : ℝ => (1 + u)⁻¹ - (x + u)⁻¹) (Set.Ioi 0) := by
+  have hF := fun u hu => hasDerivAt_logdiff x u hx hu
+  have hlim := tendsto_logdiff x hx
+  rcases le_total 1 x with h | h
+  · refine integrableOn_Ioi_deriv_of_nonneg' hF (fun u hu => ?_) hlim
+    have hu' : (0:ℝ) < u := by simpa using hu
+    have : (x + u)⁻¹ ≤ (1 + u)⁻¹ := inv_anti₀ (by linarith) (by linarith)
+    linarith
+  · have hF' : ∀ u ∈ Set.Ici (0:ℝ), HasDerivAt (fun u => -(Real.log (1 + u) - Real.log (x + u)))
+        (-((1 + u)⁻¹ - (x + u)⁻¹)) u := fun u hu => (hF u hu).neg
+    have hlim' := hlim.neg
+    simp only [neg_zero] at hlim'
+    have := integrableOn_Ioi_deriv_of_nonneg' hF' (fun u hu => by
+      have hu' : (0:ℝ) < u := by simpa using hu
+      have : (1 + u)⁻¹ ≤ (x + u)⁻¹ := inv_anti₀ (by linarith) (by linarith)
+      linarith) hlim'
+    exact this.neg.congr_fun (fun u _ => by simp) measurableSet_Ioi
+
+/-- `∫₀^∞ (1/(1+u) − 1/(x+u)) du = log x`. -/
+theorem integral_log_resolvent (x : ℝ) (hx : 0 < x) :
+    ∫ u in Set.Ioi (0:ℝ), ((1 + u)⁻¹ - (x + u)⁻¹) = Real.log x := by
+  rw [integral_Ioi_of_hasDerivAt_of_tendsto' (hasDerivAt_logdiff x · hx)
+    (integrableOn_resolvent_diff x hx) (tendsto_logdiff x hx)]
+  simp
+
+lemma sq_resolvent_aux (a : ℝ) (ha : 0 < a) :
+    (∀ u ∈ Set.Ici (0:ℝ), HasDerivAt (fun u => -(a ^ 2 / (a + u))) (a ^ 2 / (a + u) ^ 2) u) ∧
+    Tendsto (fun u => -(a ^ 2 / (a + u))) atTop (𝓝 0) := by
+  refine ⟨?_, ?_⟩
+  · intro u hu
+    have h2 : (0:ℝ) < a + u := by simp at hu; linarith
+    have := ((hasDerivAt_id u).const_add a).inv h2.ne'
+    convert (this.const_mul (a ^ 2)).neg using 1
+    · funext v; simp [div_eq_mul_inv]
+    · simp [div_eq_mul_inv]
+  · have := (tendsto_const_nhds (x := a ^ 2)).div_atTop
+      (tendsto_atTop_add_const_left atTop a tendsto_id)
+    simpa using this.neg
+
+theorem integrableOn_sq_resolvent (a : ℝ) (ha : 0 < a) :
+    IntegrableOn (fun u : ℝ => a ^ 2 / (a + u) ^ 2) (Set.Ioi 0) := by
+  obtain ⟨hF, hlim⟩ := sq_resolvent_aux a ha
+  exact integrableOn_Ioi_deriv_of_nonneg' hF (fun u _ => by positivity) hlim
+
+/-- `∫₀^∞ a²/(a+u)² du = a`. -/
+theorem integral_sq_resolvent (a : ℝ) (ha : 0 < a) :
+    ∫ u in Set.Ioi (0:ℝ), a ^ 2 / (a + u) ^ 2 = a := by
+  obtain ⟨hF, hlim⟩ := sq_resolvent_aux a ha
+  rw [integral_Ioi_of_hasDerivAt_of_tendsto' hF (integrableOn_sq_resolvent a ha) hlim]
+  field_simp; ring
+
+/-- Eigen-sum form of the logarithm integral. -/
+theorem sum_mul_log_eq_integral {ι : Type*} (s : Finset ι) (w l : ι → ℝ)
+    (hl : ∀ i, 0 < l i) :
+    ∑ i ∈ s, w i * Real.log (l i)
+      = ∫ u in Set.Ioi (0:ℝ), ∑ i ∈ s, w i * ((1 + u)⁻¹ - (l i + u)⁻¹) := by
+  rw [integral_finsetSum _ (fun i _ => (integrableOn_resolvent_diff (l i) (hl i)).const_mul (w i))]
+  refine Finset.sum_congr rfl fun i _ => ?_
+  rw [integral_const_mul, integral_log_resolvent _ (hl i)]
+
+end
+
+section
+open Matrix
+open scoped ComplexOrder
 variable {d : ℕ}
+local notation "Mat" => Matrix (Fin d) (Fin d) ℂ
 
+/-- matrix logarithm (eigenbasis form; `0` off the Hermitian matrices) -/
+def mlog (X : Mat) : Mat :=
+  if h : X.IsHermitian then h.cfc Real.log else 0
+
+theorem mlog_of_isHermitian {X : Mat} (hX : X.IsHermitian) : mlog X = hX.cfc Real.log := by
+  simp [mlog, hX]
+
+/-- eigenbasis form with the repo's `eigenvectorUnitary` convention -/
+theorem mlog_eq_eig {X : Mat} (hX : X.IsHermitian) :
+    mlog X = (hX.eigenvectorUnitary : Mat) *
+      diagonal (fun i => (Real.log (hX.eigenvalues i) : ℂ)) * (hX.eigenvectorUnitary : Mat)ᴴ := by
+  rw [mlog_of_isHermitian hX, IsHermitian.cfc, Unitary.conjStarAlgAut_apply]
+  rfl
+
+/-- `re tr(Y log X)` as an eigen sum -/
+theorem re_trace_mul_mlog (Y : Mat) {X : Mat} (hX : X.IsHermitian) :
+    (Y * mlog X).trace.re = ∑ j, (((hX.eigenvectorUnitary : Mat)ᴴ * Y *
+      (hX.eigenvectorUnitary : Mat)) j j).re * Real.log (hX.eigenvalues j) := by
+  rw [mlog_eq_eig hX]; exact re_trace_mul_conj_diagonal _ _ _
+
+/-- `re tr(X log X) = Σ λ log λ` -/
+theorem re_trace_self_mul_mlog {X : Mat} (hX : X.IsHermitian) :
+    (X * mlog X).trace.re = ∑ j, hX.eigenvalues j * Real.log (hX.eigenvalues j) := by
+  rw [re_trace_mul_mlog X hX, eig_conj_self hX]
+  simp
+
+/-! ## Bridge to `CFC.log` (scoped norm/order instances confined here) -/
+
+section CFCBridge
+open scoped Matrix.Norms.L2Operator MatrixOrder
+
+theorem mlog_eq_log (X : Mat) : mlog X = CFC.log X := by
+  by_cases hX : X.IsHermitian
+  · rw [mlog_of_isHermitian hX]; unfold CFC.log; exact (hX.cfc_eq _).symm
+  · simp only [mlog, hX, dite_false]; unfold CFC.log
+    exact (cfc_apply_of_not_predicate X (fun h => hX h)).symm
+
+/-- `log (c X) = log c • 1 + log X` for `c > 0`, `X ≻ 0` -/
+theorem mlog_smul {X : Mat} (hX : X.PosDef) {c : ℝ} (hc : 0 < c) :
+    mlog (c • X) = Real.log c • (1 : Mat) + mlog X := by
+  rw [mlog_eq_log, mlog_eq_log]
+  have := CFC.log_smul (r := c) X
+    (fun x hx => ne_of_gt (hX.isStrictlyPositive.spectrum_pos hx)) hc.ne'
+    hX.isHermitian.isSelfAdjoint
+  rw [this, Algebra.algebraMap_eq_smul_one]
+
+/-- operator monotonicity of `log`, explicit `PosSemidef` form -/
+theorem mlog_mono {X Y : Mat} (hX : X.PosDef) (hXY : (Y - X).PosSemidef) :
+    (mlog Y - mlog X).PosSemidef := by
+  rw [mlog_eq_log, mlog_eq_log, ← Matrix.le_iff]
+  exact CFC.log_le_log (Matrix.le_iff.mpr hXY) hX.isStrictlyPositive
+
+theorem continuousOn_mlog_specIn_aux {a b : ℝ} (ha : 0 < a) :
+    ContinuousOn (mlog (d := d)) (Rqc.specIn a b) := by
+  have hc : ContinuousOn Real.log (Set.Icc a b) :=
+    Real.continuousOn_log.mono fun x hx => (ha.trans_le hx.1).ne'
+  have h := continuousOn_cfc (A := Mat) (p := IsSelfAdjoint) isCompact_Icc Real.log hc
+  have e : (mlog (d := d)) = cfc Real.log := funext fun X => by rw [mlog_eq_log]; rfl
+  rw [e]
+  refine h.mono fun X hX => ⟨hX.1, ?_⟩
+  rw [hX.1.spectrum_real_eq_range_eigenvalues]
+  rintro _ ⟨i, rfl⟩
+  exact Rqc.eigenvalues_mem hX i
+
+end CFCBridge
+
+/-- continuity of `mlog` on spectral windows `[a, b]`, `a > 0` (Pi topology) -/
+theorem continuousOn_mlog_specIn {a b : ℝ} (ha : 0 < a) :
+    ContinuousOn (mlog (d := d)) (Rqc.specIn a b) :=
+  continuousOn_mlog_specIn_aux ha
+
+end
+
+section
+open MeasureTheory Matrix
+open scoped ComplexOrder
+variable {d : ℕ}
+local notation "Mat" => Matrix (Fin d) (Fin d) ℂ
+
+section cfcCont
+open scoped Matrix.Norms.L2Operator MatrixOrder
+
+theorem continuousOn_cfc_log : ContinuousOn (fun X : Mat => cfc Real.log X) {X : Mat | X.PosDef} := by
+  refine ContinuousOn.cfc_of_mem_nhdsSet (s := Set.Ioi (0 : ℝ)) Real.log (a := fun X : Mat => X)
+    ?_ continuousOn_id ?_ ?_
+  · refine isOpen_Ioi.mem_nhdsSet.mpr ?_
+    simp only [Set.iUnion_subset_iff]
+    intro X hX x hx
+    exact hX.isStrictlyPositive.spectrum_pos hx
+  · intro X hX; exact hX.isHermitian.isSelfAdjoint
+  · exact Real.continuousOn_log.mono fun x hx => ne_of_gt hx
+
+end cfcCont
+
+end
+
+section
+open Matrix MeasureTheory Set
+open scoped ComplexOrder
+variable {d : ℕ}
 local notation "Mat" => Matrix (Fin d) (Fin d) ℂ
 
 /-- the resolvent `(H + u)⁻¹` -/
-def res (H : Mat) (u : ℝ) : Mat := (H + u • (1 : Mat))⁻¹
-
-/-- `H - c ⪰ 0 ⇒` all eigenvalues `≥ c` -/
-theorem le_eigenvalues {H : Mat} (hH : H.IsHermitian) {c : ℝ}
-    (h : (H - c • (1 : Mat)).PosSemidef) (k : Fin d) : c ≤ hH.eigenvalues k := by
-  set V : Mat := (hH.eigenvectorUnitary : Mat)
-  have h1 := h.conjTranspose_mul_mul_same V
-  have e : Vᴴ * (H - c • (1 : Mat)) * V
-      = diagonal (fun i => (hH.eigenvalues i : ℂ)) - c • (1 : Mat) := by
-    rw [Matrix.mul_sub, Matrix.sub_mul, eig_conj_self hH, Matrix.mul_smul, Matrix.mul_one,
-      Matrix.smul_mul, eig_unitary hH]
-  rw [e] at h1
-  have := h1.diag_nonneg (i := k)
-  simp only [Matrix.sub_apply, diagonal_apply_eq, Matrix.smul_apply, one_apply_eq] at this
-  have := Complex.nonneg_iff.mp this
-  simp at this
-  exact this
-
-/-- `H - c ⪰ 0`, `c + u > 0 ⇒ H + u ≻ 0` -/
-theorem posDef_shift {H : Mat} {c u : ℝ} (h : (H - c • (1 : Mat)).PosSemidef) (hcu : 0 < c + u) :
-    (H + u • (1 : Mat)).PosDef := by
-  have e : H + u • (1 : Mat) = (H - c • (1 : Mat)) + (c + u) • (1 : Mat) := by
-    rw [add_smul]; abel
-  rw [e]
-  exact PosDef.posSemidef_add h (PosDef.one.smul hcu)
+def resolventAt (H : Mat) (u : ℝ) : Mat := (H + u • (1 : Mat))⁻¹
 
 /-- eigen form of the resolvent -/
 theorem res_eig {H : Mat} (hH : H.IsHermitian) (u : ℝ) (hu : ∀ k, hH.eigenvalues k + u ≠ 0) :
-    res H u = (hH.eigenvectorUnitary : Mat) *
+    Rqc.resolventAt H u = (hH.eigenvectorUnitary : Mat) *
       diagonal (fun k => (((hH.eigenvalues k + u)⁻¹ : ℝ) : ℂ)) * (hH.eigenvectorUnitary : Mat)ᴴ := by
   set V : Mat := (hH.eigenvectorUnitary : Mat)
   have hVH : H + u • (1 : Mat) = V * diagonal (fun k => ((hH.eigenvalues k + u : ℝ) : ℂ)) * Vᴴ := by
@@ -75,7 +257,7 @@ theorem res_eig {H : Mat} (hH : H.IsHermitian) (u : ℝ) (hu : ∀ k, hH.eigenva
       · simp [diagonal_apply_ne _ hij, one_apply_ne hij]
     rw [hdiag, ← Matrix.mul_assoc, ← Matrix.mul_assoc, eig_unitary' hH, Matrix.one_mul,
       Matrix.mul_assoc, eig_unitary' hH, Matrix.mul_one]
-  unfold res
+  unfold Rqc.resolventAt
   refine Matrix.inv_eq_right_inv ?_
   rw [hVH]
   have : V * diagonal (fun k => ((hH.eigenvalues k + u : ℝ) : ℂ)) * Vᴴ *
@@ -95,7 +277,7 @@ theorem res_eig {H : Mat} (hH : H.IsHermitian) (u : ℝ) (hu : ∀ k, hH.eigenva
 /-- entries of `(H + u)⁻¹` are at most `d/(c+u)` when `H ⪰ c`, `c > 0`, `u ≥ 0` -/
 theorem norm_res_apply_le {H : Mat} (hH : H.IsHermitian) {c u : ℝ} (hc : 0 < c) (hu : 0 ≤ u)
     (h : (H - c • (1 : Mat)).PosSemidef) (i j : Fin d) :
-    ‖res H u i j‖ ≤ d * (c + u)⁻¹ := by
+    ‖Rqc.resolventAt H u i j‖ ≤ d * (c + u)⁻¹ := by
   have hge := le_eigenvalues hH h
   have hpos : ∀ k, 0 < hH.eigenvalues k + u := fun k => by linarith [hge k]
   rw [res_eig hH u (fun k => (hpos k).ne')]
@@ -158,24 +340,24 @@ open scoped Matrix.Norms.L2Operator
 
 /-- `d/ds (A + sΔ + u)⁻¹ = −R Δ R` (matrix-valued, `L2Operator` norm) -/
 theorem hasDerivAt_resolvent (A Δ : Mat) (u s : ℝ) (h : (A + s • Δ + u • (1 : Mat)).PosDef) :
-    HasDerivAt (fun t : ℝ => res (A + t • Δ) u)
-      (-(res (A + s • Δ) u * Δ * res (A + s • Δ) u)) s := by
+    HasDerivAt (fun t : ℝ => Rqc.resolventAt (A + t • Δ) u)
+      (-(Rqc.resolventAt (A + s • Δ) u * Δ * Rqc.resolventAt (A + s • Δ) u)) s := by
   have hU : IsUnit (A + s • Δ + u • (1 : Mat)) := h.isUnit
   have h1 := hasFDerivAt_ringInverse (𝕜 := ℝ) hU.unit
   have h2 : HasDerivAt (fun t : ℝ => A + t • Δ + u • (1 : Mat)) Δ s := by
     simpa using (((hasDerivAt_id s).smul_const Δ).const_add A).add_const (u • (1 : Mat))
   have := h1.comp_hasDerivAt s h2
-  have e : (fun t : ℝ => res (A + t • Δ) u) = Ring.inverse ∘ (fun t : ℝ => A + t • Δ + u • (1 : Mat)) :=
+  have e : (fun t : ℝ => Rqc.resolventAt (A + t • Δ) u) = Ring.inverse ∘ (fun t : ℝ => A + t • Δ + u • (1 : Mat)) :=
     funext fun t => Matrix.nonsing_inv_eq_ringInverse _
   rw [e]
   convert this using 1
-  simp [res, Matrix.nonsing_inv_eq_ringInverse, Matrix.mul_assoc]
+  simp [Rqc.resolventAt, Matrix.nonsing_inv_eq_ringInverse, Matrix.mul_assoc]
 
 /-- instance-free trace form: `d/ds re tr(N R_s) = −re tr(N R_s Δ R_s)` -/
 theorem hasDerivAt_re_trace_resolvent (N A Δ : Mat) (u s : ℝ)
     (h : (A + s • Δ + u • (1 : Mat)).PosDef) :
-    HasDerivAt (fun t : ℝ => (N * res (A + t • Δ) u).trace.re)
-      (-(N * (res (A + s • Δ) u * Δ * res (A + s • Δ) u)).trace.re) s := by
+    HasDerivAt (fun t : ℝ => (N * Rqc.resolventAt (A + t • Δ) u).trace.re)
+      (-(N * (Rqc.resolventAt (A + s • Δ) u * Δ * Rqc.resolventAt (A + s • Δ) u)).trace.re) s := by
   let L : Mat →ₗ[ℝ] ℝ :=
     { toFun := fun X => (N * X).trace.re
       map_add' := fun X Y => by simp [Matrix.mul_add]
@@ -190,14 +372,14 @@ end Deriv
 
 /-! ## The resolvent integral for `re tr(Y log A)` -/
 
-private lemma integrableOn_inv_sq {m : ℝ} (hm : 0 < m) :
+lemma integrableOn_inv_sq {m : ℝ} (hm : 0 < m) :
     IntegrableOn (fun u : ℝ => ((m + u) ^ 2)⁻¹) (Ioi 0) := by
   refine IntegrableOn.congr_fun ((integrableOn_sq_resolvent m hm).const_mul (m ^ 2)⁻¹)
     (fun u _ => ?_) measurableSet_Ioi
   have : m ^ 2 ≠ 0 := by positivity
   field_simp
 
-private lemma integrableOn_logres {x : ℝ} (hx : 0 < x) :
+lemma integrableOn_logres {x : ℝ} (hx : 0 < x) :
     IntegrableOn (fun u : ℝ => (1 + u)⁻¹ - (x + u)⁻¹) (Ioi 0) := by
   set m := min 1 x
   have hm : 0 < m := lt_min one_pos hx
@@ -218,13 +400,13 @@ private lemma integrableOn_logres {x : ℝ} (hx : 0 < x) :
 
 /-- pointwise eigen form of `re tr(Y((1+u)⁻¹ − (A+u)⁻¹))` -/
 theorem re_trace_mul_logres (Y : Mat) {A : Mat} (hA : A.PosDef) {u : ℝ} (hu : 0 ≤ u) :
-    (Y * ((1 + u)⁻¹ • (1 : Mat) - res A u)).trace.re
+    (Y * ((1 + u)⁻¹ • (1 : Mat) - Rqc.resolventAt A u)).trace.re
       = ∑ j, (((hA.isHermitian.eigenvectorUnitary : Mat)ᴴ * Y *
           (hA.isHermitian.eigenvectorUnitary : Mat)) j j).re *
           ((1 + u)⁻¹ - (hA.isHermitian.eigenvalues j + u)⁻¹) := by
   set hH := hA.isHermitian
   have hpos : ∀ k, 0 < hH.eigenvalues k + u := fun k => by linarith [hA.eigenvalues_pos k]
-  have e : (1 + u)⁻¹ • (1 : Mat) - res A u = (hH.eigenvectorUnitary : Mat) *
+  have e : (1 + u)⁻¹ • (1 : Mat) - Rqc.resolventAt A u = (hH.eigenvectorUnitary : Mat) *
       diagonal (fun k => (((1 + u)⁻¹ - (hH.eigenvalues k + u)⁻¹ : ℝ) : ℂ)) *
       (hH.eigenvectorUnitary : Mat)ᴴ := by
     have hd : diagonal (fun k => (((1 + u)⁻¹ - (hH.eigenvalues k + u)⁻¹ : ℝ) : ℂ))
@@ -239,7 +421,7 @@ theorem re_trace_mul_logres (Y : Mat) {A : Mat} (hA : A.PosDef) {u : ℝ} (hu : 
   exact re_trace_mul_conj_diagonal _ _ _
 
 theorem integrableOn_re_trace_logres (Y : Mat) {A : Mat} (hA : A.PosDef) :
-    IntegrableOn (fun u : ℝ => (Y * ((1 + u)⁻¹ • (1 : Mat) - res A u)).trace.re) (Ioi 0) := by
+    IntegrableOn (fun u : ℝ => (Y * ((1 + u)⁻¹ • (1 : Mat) - Rqc.resolventAt A u)).trace.re) (Ioi 0) := by
   refine IntegrableOn.congr_fun (integrable_finsetSum Finset.univ fun j _ =>
     (integrableOn_logres (hA.eigenvalues_pos j)).const_mul
       (((hA.isHermitian.eigenvectorUnitary : Mat)ᴴ * Y *
@@ -250,7 +432,7 @@ theorem integrableOn_re_trace_logres (Y : Mat) {A : Mat} (hA : A.PosDef) :
 /-- `re tr(Y log A) = ∫₀^∞ re tr(Y((1+u)⁻¹ − (A+u)⁻¹)) du` for `A ≻ 0` -/
 theorem re_trace_mlog_eq_integral (Y : Mat) {A : Mat} (hA : A.PosDef) :
     (Y * mlog A).trace.re
-      = ∫ u in Ioi (0:ℝ), (Y * ((1 + u)⁻¹ • (1 : Mat) - res A u)).trace.re := by
+      = ∫ u in Ioi (0:ℝ), (Y * ((1 + u)⁻¹ • (1 : Mat) - Rqc.resolventAt A u)).trace.re := by
   rw [re_trace_mul_mlog Y hA.isHermitian,
     sum_mul_log_eq_integral _ _ _ hA.eigenvalues_pos]
   refine setIntegral_congr_fun measurableSet_Ioi fun u hu => ?_
@@ -259,11 +441,11 @@ theorem re_trace_mlog_eq_integral (Y : Mat) {A : Mat} (hA : A.PosDef) :
 /-! ## The path `Ω_s = Ω₀ + sΔ`: FTC, domination, Fubini -/
 
 /-- the integrand `φ(s,u) = re tr(N R Δ R)`, `R = (Ω₀ + sΔ + u)⁻¹` -/
-def phi (N Ω₀ Δ : Mat) (s u : ℝ) : ℝ :=
-  (N * (res (Ω₀ + s • Δ) u * Δ * res (Ω₀ + s • Δ) u)).trace.re
+def resolventPhi (N Ω₀ Δ : Mat) (s u : ℝ) : ℝ :=
+  (N * (Rqc.resolventAt (Ω₀ + s • Δ) u * Δ * Rqc.resolventAt (Ω₀ + s • Δ) u)).trace.re
 
 /-- the explicit domination constant `K = d²·(Σ|Nᵢⱼ|)(Σ|Δₖₗ|)` -/
-def phiK (N Δ : Mat) : ℝ := (d : ℝ) ^ 2 * ((∑ i, ∑ j, ‖N i j‖) * ∑ k, ∑ l, ‖Δ k l‖)
+def resolventPhiK (N Δ : Mat) : ℝ := (d : ℝ) ^ 2 * ((∑ i, ∑ j, ‖N i j‖) * ∑ k, ∑ l, ‖Δ k l‖)
 
 theorem isHermitian_of_shift {H : Mat} {c : ℝ} (h : (H - c • (1 : Mat)).PosSemidef) :
     H.IsHermitian := by
@@ -273,7 +455,7 @@ variable {N Ω₀ Δ : Matrix (Fin d) (Fin d) ℂ} {c : ℝ}
 
 theorem continuousOn_phi (hc : 0 < c)
     (hΩ : ∀ s ∈ Icc (0:ℝ) 1, (Ω₀ + s • Δ - c • (1 : Mat)).PosSemidef) :
-    ContinuousOn (fun p : ℝ × ℝ => phi N Ω₀ Δ p.1 p.2) (Icc 0 1 ×ˢ Ici 0) := by
+    ContinuousOn (fun p : ℝ × ℝ => Rqc.resolventPhi N Ω₀ Δ p.1 p.2) (Icc 0 1 ×ˢ Ici 0) := by
   intro p hp
   obtain ⟨hs, hu⟩ := hp
   have hu : (0:ℝ) ≤ p.2 := hu
@@ -283,7 +465,7 @@ theorem continuousOn_phi (hc : 0 < c)
   have hinv : ContinuousAt Inv.inv (Ω₀ + p.1 • Δ + p.2 • (1 : Mat)) :=
     continuousAt_matrix_inv _ (by rw [Ring.inverse_eq_inv']; exact continuousAt_inv₀ hdet)
   have hg : Continuous (fun q : ℝ × ℝ => Ω₀ + q.1 • Δ + q.2 • (1 : Mat)) := by fun_prop
-  have hR : ContinuousAt (fun q : ℝ × ℝ => res (Ω₀ + q.1 • Δ) q.2) p :=
+  have hR : ContinuousAt (fun q : ℝ × ℝ => Rqc.resolventAt (Ω₀ + q.1 • Δ) q.2) p :=
     hinv.comp (f := fun q : ℝ × ℝ => Ω₀ + q.1 • Δ + q.2 • (1 : Mat)) hg.continuousAt
   have hF : Continuous (fun X : Mat => (N * (X * Δ * X)).trace.re) := by fun_prop
   exact (hF.continuousAt.comp hR).continuousWithinAt
@@ -292,21 +474,21 @@ theorem continuousOn_phi (hc : 0 < c)
 theorem norm_phi_le (hc : 0 < c)
     (hΩ : ∀ s ∈ Icc (0:ℝ) 1, (Ω₀ + s • Δ - c • (1 : Mat)).PosSemidef)
     {s u : ℝ} (hs : s ∈ Icc (0:ℝ) 1) (hu : 0 ≤ u) :
-    ‖phi N Ω₀ Δ s u‖ ≤ phiK N Δ * ((c + u) ^ 2)⁻¹ := by
+    ‖Rqc.resolventPhi N Ω₀ Δ s u‖ ≤ Rqc.resolventPhiK N Δ * ((c + u) ^ 2)⁻¹ := by
   have hb := norm_res_apply_le (isHermitian_of_shift (hΩ s hs)) hc hu (hΩ s hs)
   have := norm_trace_mul4_le N _ Δ _ hb hb
-  rw [phi, Real.norm_eq_abs]
+  rw [Rqc.resolventPhi, Real.norm_eq_abs]
   refine (Complex.abs_re_le_norm _).trans (this.trans (le_of_eq ?_))
-  rw [phiK, mul_pow, inv_pow]; ring
+  rw [Rqc.resolventPhiK, mul_pow, inv_pow]; ring
 
 theorem integrable_phi (hc : 0 < c)
     (hΩ : ∀ s ∈ Icc (0:ℝ) 1, (Ω₀ + s • Δ - c • (1 : Mat)).PosSemidef) :
-    Integrable (fun p : ℝ × ℝ => phi N Ω₀ Δ p.1 p.2)
+    Integrable (fun p : ℝ × ℝ => Rqc.resolventPhi N Ω₀ Δ p.1 p.2)
       ((volume.restrict (Ioc (0:ℝ) 1)).prod (volume.restrict (Ioi (0:ℝ)))) := by
   have hmeas : MeasurableSet (Ioc (0:ℝ) 1 ×ˢ Ioi (0:ℝ)) := measurableSet_Ioc.prod measurableSet_Ioi
   have hsub : Ioc (0:ℝ) 1 ×ˢ Ioi (0:ℝ) ⊆ Icc 0 1 ×ˢ Ici 0 :=
     prod_mono Ioc_subset_Icc_self Ioi_subset_Ici_self
-  have hK : Integrable (fun _ : ℝ => phiK N Δ) (volume.restrict (Ioc (0:ℝ) 1)) :=
+  have hK : Integrable (fun _ : ℝ => Rqc.resolventPhiK N Δ) (volume.restrict (Ioc (0:ℝ) 1)) :=
     integrableOn_const (by simp)
   refine Integrable.mono' (hK.mul_prod (integrableOn_inv_sq hc)) ?_ ?_
   · rw [Measure.prod_restrict, ← Measure.volume_eq_prod]
@@ -319,13 +501,13 @@ theorem integrable_phi (hc : 0 < c)
 /-- fundamental theorem of calculus along the path, at fixed `u ≥ 0` -/
 theorem resolvent_ftc (hc : 0 < c)
     (hΩ : ∀ s ∈ Icc (0:ℝ) 1, (Ω₀ + s • Δ - c • (1 : Mat)).PosSemidef) {u : ℝ} (hu : 0 ≤ u) :
-    (N * (res Ω₀ u - res (Ω₀ + Δ) u)).trace.re = ∫ s in (0:ℝ)..1, phi N Ω₀ Δ s u := by
-  have hd : ∀ s ∈ uIcc (0:ℝ) 1, HasDerivAt (fun t : ℝ => (N * res (Ω₀ + t • Δ) u).trace.re)
-      (-phi N Ω₀ Δ s u) s := by
+    (N * (Rqc.resolventAt Ω₀ u - Rqc.resolventAt (Ω₀ + Δ) u)).trace.re = ∫ s in (0:ℝ)..1, Rqc.resolventPhi N Ω₀ Δ s u := by
+  have hd : ∀ s ∈ uIcc (0:ℝ) 1, HasDerivAt (fun t : ℝ => (N * Rqc.resolventAt (Ω₀ + t • Δ) u).trace.re)
+      (-Rqc.resolventPhi N Ω₀ Δ s u) s := by
     intro s hs
     rw [uIcc_of_le zero_le_one] at hs
     exact hasDerivAt_re_trace_resolvent N Ω₀ Δ u s (posDef_shift (hΩ s hs) (by linarith))
-  have hcont : ContinuousOn (fun s => -phi N Ω₀ Δ s u) (uIcc (0:ℝ) 1) := by
+  have hcont : ContinuousOn (fun s => -Rqc.resolventPhi N Ω₀ Δ s u) (uIcc (0:ℝ) 1) := by
     rw [uIcc_of_le zero_le_one]
     have := (continuousOn_phi (N := N) hc hΩ).comp (continuous_id.prodMk continuous_const).continuousOn
       (fun s hs => (⟨hs, (show u ∈ Ici (0:ℝ) from hu)⟩ : (s, u) ∈ Icc (0:ℝ) 1 ×ˢ Ici 0))
@@ -340,7 +522,7 @@ theorem resolvent_ftc (hc : 0 < c)
 theorem log_diff_eq_iint (hc : 0 < c)
     (hΩ : ∀ s ∈ Icc (0:ℝ) 1, (Ω₀ + s • Δ - c • (1 : Mat)).PosSemidef) :
     (N * (mlog (Ω₀ + Δ) - mlog Ω₀)).trace.re
-      = ∫ s in (0:ℝ)..1, ∫ u in Ioi (0:ℝ), phi N Ω₀ Δ s u := by
+      = ∫ s in (0:ℝ)..1, ∫ u in Ioi (0:ℝ), Rqc.resolventPhi N Ω₀ Δ s u := by
   have hPD0 : Ω₀.PosDef := by
     simpa using posDef_shift (hΩ 0 ⟨le_rfl, zero_le_one⟩) (u := 0) (by linarith)
   have hPD1 : (Ω₀ + Δ).PosDef := by
@@ -349,20 +531,20 @@ theorem log_diff_eq_iint (hc : 0 < c)
     re_trace_mlog_eq_integral N hPD0,
     ← integral_sub (integrableOn_re_trace_logres N hPD1) (integrableOn_re_trace_logres N hPD0),
     intervalIntegral.integral_of_le zero_le_one]
-  calc ∫ u in Ioi (0:ℝ), ((N * ((1 + u)⁻¹ • (1 : Mat) - res (Ω₀ + Δ) u)).trace.re
-        - (N * ((1 + u)⁻¹ • (1 : Mat) - res Ω₀ u)).trace.re)
-      = ∫ u in Ioi (0:ℝ), ∫ s in Ioc (0:ℝ) 1, phi N Ω₀ Δ s u := by
+  calc ∫ u in Ioi (0:ℝ), ((N * ((1 + u)⁻¹ • (1 : Mat) - Rqc.resolventAt (Ω₀ + Δ) u)).trace.re
+        - (N * ((1 + u)⁻¹ • (1 : Mat) - Rqc.resolventAt Ω₀ u)).trace.re)
+      = ∫ u in Ioi (0:ℝ), ∫ s in Ioc (0:ℝ) 1, Rqc.resolventPhi N Ω₀ Δ s u := by
         refine setIntegral_congr_fun measurableSet_Ioi fun u hu => ?_
         rw [← intervalIntegral.integral_of_le zero_le_one, ← resolvent_ftc hc hΩ (le_of_lt hu)]
         simp only [Matrix.mul_sub, trace_sub, Complex.sub_re]; ring
-    _ = ∫ s in Ioc (0:ℝ) 1, ∫ u in Ioi (0:ℝ), phi N Ω₀ Δ s u :=
-        (integral_integral_swap (f := fun s u => phi N Ω₀ Δ s u) (integrable_phi hc hΩ)).symm
+    _ = ∫ s in Ioc (0:ℝ) 1, ∫ u in Ioi (0:ℝ), Rqc.resolventPhi N Ω₀ Δ s u :=
+        (integral_integral_swap (f := fun s u => Rqc.resolventPhi N Ω₀ Δ s u) (integrable_phi hc hΩ)).symm
 
 /-- the note's form: `re tr(Y·Mᴴ(log(Ω₀+Δ) − log Ω₀)M) = ∫₀¹∫₀^∞ φ` with `N = M Y Mᴴ` -/
 theorem log_diff_eq_iint_conj (Y M : Mat) (hc : 0 < c)
     (hΩ : ∀ s ∈ Icc (0:ℝ) 1, (Ω₀ + s • Δ - c • (1 : Mat)).PosSemidef) :
     (Y * (Mᴴ * (mlog (Ω₀ + Δ) - mlog Ω₀) * M)).trace.re
-      = ∫ s in (0:ℝ)..1, ∫ u in Ioi (0:ℝ), phi (M * Y * Mᴴ) Ω₀ Δ s u := by
+      = ∫ s in (0:ℝ)..1, ∫ u in Ioi (0:ℝ), Rqc.resolventPhi (M * Y * Mᴴ) Ω₀ Δ s u := by
   rw [← log_diff_eq_iint hc hΩ]
   have e : (Y * (Mᴴ * (mlog (Ω₀ + Δ) - mlog Ω₀) * M)).trace
       = (M * Y * Mᴴ * (mlog (Ω₀ + Δ) - mlog Ω₀)).trace := by
@@ -372,12 +554,25 @@ theorem log_diff_eq_iint_conj (Y M : Mat) (hc : 0 < c)
     simp only [Matrix.mul_assoc]
   rw [e]
 
-end Route2
+/-! ## Push-through -/
 
-#print axioms Route2.hasDerivAt_resolvent
-#print axioms Route2.hasDerivAt_re_trace_resolvent
-#print axioms Route2.re_trace_mlog_eq_integral
-#print axioms Route2.resolvent_ftc
-#print axioms Route2.integrable_phi
-#print axioms Route2.log_diff_eq_iint
-#print axioms Route2.log_diff_eq_iint_conj
+/-- `Jᴴ (J Jᴴ + u)⁻¹ = (Jᴴ J + u)⁻¹ Jᴴ` -/
+theorem push_through (J : Mat) (u : ℝ) (h1 : IsUnit (J * Jᴴ + u • (1 : Mat)).det)
+    (h2 : IsUnit (Jᴴ * J + u • (1 : Mat)).det) :
+    Jᴴ * Rqc.resolventAt (J * Jᴴ) u = Rqc.resolventAt (Jᴴ * J) u * Jᴴ := by
+  have key : Jᴴ * (J * Jᴴ + u • (1 : Mat)) = (Jᴴ * J + u • (1 : Mat)) * Jᴴ := by
+    simp only [Matrix.mul_add, Matrix.add_mul, Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_one,
+      Matrix.one_mul, Matrix.mul_assoc]
+  unfold Rqc.resolventAt
+  calc Jᴴ * (J * Jᴴ + u • (1 : Mat))⁻¹
+      = (Jᴴ * J + u • (1 : Mat))⁻¹ * ((Jᴴ * J + u • (1 : Mat)) * Jᴴ) * (J * Jᴴ + u • (1 : Mat))⁻¹ := by
+        rw [← Matrix.mul_assoc, Matrix.nonsing_inv_mul _ h2, Matrix.one_mul]
+    _ = (Jᴴ * J + u • (1 : Mat))⁻¹ * (Jᴴ * ((J * Jᴴ + u • (1 : Mat)) * (J * Jᴴ + u • (1 : Mat))⁻¹)) := by
+        rw [← key]; simp only [Matrix.mul_assoc]
+    _ = _ := by rw [Matrix.mul_nonsing_inv _ h1, Matrix.mul_one]
+
+end
+
+end Rqc
+
+end

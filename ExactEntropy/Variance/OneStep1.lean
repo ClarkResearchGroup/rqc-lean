@@ -3,6 +3,10 @@ import ExactEntropy.Variance.AffSq
 import ExactEntropy.Variance.Telescope
 import RqcLean.Matrix.Frobenius
 import ExactEntropy.HaarStep
+import RqcLean.Matrix.AffSq
+import RqcLean.Matrix.Frame
+import RqcLean.Matrix.Loewner
+import RqcLean.Matrix.UnitaryInvariant
 
 /-!
 # One-step Loewner comparison and the Lipschitz bound (Tier 1, step 3)
@@ -24,6 +28,8 @@ as in `AffSq`), and `g u = F (HaarTwirl.step B u Y) = F (Bᴴ uᴴ Y u B)` for a
 Quadratic forms are `star x ⬝ᵥ (M *ᵥ x)` and Loewner order is explicit `PosSemidef` of differences.
 -/
 
+/-! **W3**: The quadratic-form toolkit and `exists_factor_of_posDef` moved to `RqcLean.Matrix.{Loewner,Frame}` (W3). -/
+
 open Rqc
 open Matrix
 open scoped ComplexOrder
@@ -36,56 +42,16 @@ variable {d : ℕ}
 
 local notation "Mat" => Matrix (Fin d) (Fin d) ℂ
 
-/-! ## Quadratic-form toolkit -/
-
-/-- squared Euclidean norm of a vector -/
-def nsq (x : Fin d → ℂ) : ℝ := ∑ i, ‖x i‖ ^ 2
-
-theorem nsq_nonneg (x : Fin d → ℂ) : 0 ≤ nsq x := Finset.sum_nonneg fun _ _ => sq_nonneg _
-
-theorem re_quad_one (x : Fin d → ℂ) : (star x ⬝ᵥ ((1 : Mat) *ᵥ x)).re = nsq x := by
-  rw [one_mulVec, dotProduct, nsq, Complex.re_sum]
-  refine Finset.sum_congr rfl fun i _ => ?_
-  rw [Pi.star_apply, Complex.star_def, Complex.conj_mul', ← Complex.ofReal_pow, Complex.ofReal_re]
-
-theorem quad_congr (K M : Mat) (x : Fin d → ℂ) :
-    star x ⬝ᵥ ((Kᴴ * M * K) *ᵥ x) = star (K *ᵥ x) ⬝ᵥ (M *ᵥ (K *ᵥ x)) := by
-  simp only [star_mulVec, dotProduct_mulVec, vecMul_vecMul, Matrix.mul_assoc]
-
-theorem nsq_unitary {K : Mat} (hK : Kᴴ * K = 1) (x : Fin d → ℂ) : nsq (K *ᵥ x) = nsq x := by
-  rw [← re_quad_one, ← quad_congr, Matrix.mul_one, hK, re_quad_one]
-
-theorem re_quad_sub (M N : Mat) (x : Fin d → ℂ) :
-    (star x ⬝ᵥ ((M - N) *ᵥ x)).re = (star x ⬝ᵥ (M *ᵥ x)).re - (star x ⬝ᵥ (N *ᵥ x)).re := by
-  rw [sub_mulVec, dotProduct_sub, Complex.sub_re]
-
-theorem re_quad_add (M N : Mat) (x : Fin d → ℂ) :
-    (star x ⬝ᵥ ((M + N) *ᵥ x)).re = (star x ⬝ᵥ (M *ᵥ x)).re + (star x ⬝ᵥ (N *ᵥ x)).re := by
-  rw [add_mulVec, dotProduct_add, Complex.add_re]
-
-theorem re_quad_smul (c : ℝ) (M : Mat) (x : Fin d → ℂ) :
-    (star x ⬝ᵥ ((c • M) *ᵥ x)).re = c * (star x ⬝ᵥ (M *ᵥ x)).re := by
-  rw [smul_mulVec, dotProduct_smul, Complex.real_smul, Complex.re_ofReal_mul]
-
-theorem re_quad_nonneg {M : Mat} (h : M.PosSemidef) (x : Fin d → ℂ) :
-    0 ≤ (star x ⬝ᵥ (M *ᵥ x)).re :=
-  (Complex.nonneg_iff.1 (h.dotProduct_mulVec_nonneg x)).1
-
-theorem psd_of_re {M : Mat} (hM : M.IsHermitian) (h : ∀ x, 0 ≤ (star x ⬝ᵥ (M *ᵥ x)).re) :
-    M.PosSemidef :=
-  PosSemidef.of_dotProduct_mulVec_nonneg hM fun x =>
-    Complex.nonneg_iff.2 ⟨h x, (hM.im_star_dotProduct_mulVec_self x).symm⟩
-
 /-- Cauchy–Schwarz: `|re ⟨x, E x⟩| ≤ ‖E‖_HS ‖x‖²`. -/
 theorem abs_re_quad_le (E : Mat) (x : Fin d → ℂ) :
-    |(star x ⬝ᵥ (E *ᵥ x)).re| ≤ hs E * nsq x := by
+    |(star x ⬝ᵥ (E *ᵥ x)).re| ≤ hs E * Rqc.vecNormSq x := by
   have h1 : ‖star x ⬝ᵥ (E *ᵥ x)‖ ≤ ∑ i, ∑ j, ‖E i j‖ * (‖x i‖ * ‖x j‖) := by
     simp only [dotProduct, mulVec, Finset.mul_sum]
     refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun i _ => ?_)
     refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun j _ => ?_)
     rw [norm_mul, norm_mul, Pi.star_apply, norm_star]
     exact le_of_eq (by ring)
-  have h2 : ∑ i, ∑ j, ‖E i j‖ * (‖x i‖ * ‖x j‖) ≤ hs E * nsq x := by
+  have h2 : ∑ i, ∑ j, ‖E i j‖ * (‖x i‖ * ‖x j‖) ≤ hs E * Rqc.vecNormSq x := by
     calc ∑ i, ∑ j, ‖E i j‖ * (‖x i‖ * ‖x j‖)
         = ∑ p ∈ Finset.univ ×ˢ Finset.univ,
             (fun p : Fin d × Fin d => ‖E p.1 p.2‖) p *
@@ -95,12 +61,12 @@ theorem abs_re_quad_le (E : Mat) (x : Fin d → ℂ) :
             Real.sqrt (∑ p ∈ Finset.univ ×ˢ Finset.univ,
               (fun p : Fin d × Fin d => ‖x p.1‖ * ‖x p.2‖) p ^ 2) :=
           Real.sum_mul_le_sqrt_mul_sqrt _ _ _
-      _ = hs E * nsq x := by
+      _ = hs E * Rqc.vecNormSq x := by
           congr 1
           · rw [hs, Rqc.frobSq, Finset.sum_product]
           · have : ∑ p ∈ Finset.univ ×ˢ Finset.univ,
-                (fun p : Fin d × Fin d => ‖x p.1‖ * ‖x p.2‖) p ^ 2 = nsq x ^ 2 := by
-              rw [Finset.sum_product, nsq, sq (∑ i, ‖x i‖ ^ 2), Finset.sum_mul_sum]
+                (fun p : Fin d × Fin d => ‖x p.1‖ * ‖x p.2‖) p ^ 2 = Rqc.vecNormSq x ^ 2 := by
+              rw [Finset.sum_product, Rqc.vecNormSq, sq (∑ i, ‖x i‖ ^ 2), Finset.sum_mul_sum]
               simp only [mul_pow]
             rw [this, Real.sqrt_sq (nsq_nonneg x)]
   exact (Complex.abs_re_le_norm _).trans (h1.trans h2)
@@ -145,7 +111,7 @@ theorem hs_conj_sub_le {C R : Mat} {ε : ℝ} (hε0 : 0 ≤ ε) (hC : Cᴴ = C)
 /-- `|re ⟨y, C y⟩| ≤ ε ‖y‖²` -/
 theorem abs_re_quad_C {C : Mat} {ε : ℝ}
     (hup : (ε • (1 : Mat) - C).PosSemidef) (hlo : (ε • (1 : Mat) + C).PosSemidef)
-    (y : Fin d → ℂ) : |(star y ⬝ᵥ (C *ᵥ y)).re| ≤ ε * nsq y := by
+    (y : Fin d → ℂ) : |(star y ⬝ᵥ (C *ᵥ y)).re| ≤ ε * Rqc.vecNormSq y := by
   have h1 := re_quad_nonneg hup y
   have h2 := re_quad_nonneg hlo y
   rw [re_quad_sub, re_quad_smul, re_quad_one] at h1
@@ -156,7 +122,7 @@ theorem abs_re_quad_C {C : Mat} {ε : ℝ}
 theorem quad_comm_bound_R {C R : Mat} {ε : ℝ} (hε0 : 0 ≤ ε) (hC : Cᴴ = C)
     (hup : (ε • (1 : Mat) - C).PosSemidef) (hlo : (ε • (1 : Mat) + C).PosSemidef)
     (hR : R ∈ unitaryGroup (Fin d) ℂ) (x : Fin d → ℂ) :
-    |(star x ⬝ᵥ ((R * C * Rᴴ - C) *ᵥ x)).re| ≤ min (2 * ε * hs (R - 1)) (2 * ε) * nsq x := by
+    |(star x ⬝ᵥ ((R * C * Rᴴ - C) *ᵥ x)).re| ≤ min (2 * ε * hs (R - 1)) (2 * ε) * Rqc.vecNormSq x := by
   rw [min_mul_of_nonneg _ _ (nsq_nonneg x)]
   refine le_min ?_ ?_
   · exact (abs_re_quad_le _ x).trans
@@ -178,7 +144,7 @@ theorem quad_comm_bound {C u v : Mat} {ε : ℝ} (hε0 : 0 ≤ ε) (hC : Cᴴ = 
     (hup : (ε • (1 : Mat) - C).PosSemidef) (hlo : (ε • (1 : Mat) + C).PosSemidef)
     (hu : u ∈ unitaryGroup (Fin d) ℂ) (hv : v ∈ unitaryGroup (Fin d) ℂ) (x : Fin d → ℂ) :
     |(star x ⬝ᵥ (((uᴴ * v) * C * (uᴴ * v)ᴴ - C) *ᵥ x)).re| ≤
-      min (2 * ε * hs (u - v)) (2 * ε) * nsq x := by
+      min (2 * ε * hs (u - v)) (2 * ε) * Rqc.vecNormSq x := by
   have := quad_comm_bound_R hε0 hC hup hlo (mul_mem (star_mem hu) hv) x
   simp only [Matrix.star_eq_conjTranspose] at this
   rwa [hs_conj_sub hu] at this
@@ -204,7 +170,7 @@ theorem loewner_A {C R : Mat} {ε : ℝ} (hε0 : 0 ≤ ε) (hε1 : ε < 1) (hC :
   have hRR : R * Rᴴ = 1 := mem_unitaryGroup_iff.mp hR
   have hRAe : R * (1 + C) * Rᴴ = 1 + R * C * Rᴴ := by
     rw [Matrix.mul_add, Matrix.add_mul, Matrix.mul_one, hRR]
-  have hAq : ∀ x, (1 - ε) * nsq x ≤ (star x ⬝ᵥ ((1 + C) *ᵥ x)).re := by
+  have hAq : ∀ x, (1 - ε) * Rqc.vecNormSq x ≤ (star x ⬝ᵥ ((1 + C) *ᵥ x)).re := by
     intro x
     have := re_quad_nonneg hlo x
     rw [re_quad_add, re_quad_smul, re_quad_one] at this
@@ -220,7 +186,7 @@ theorem loewner_A {C R : Mat} {ε : ℝ} (hε0 : 0 ≤ ε) (hε1 : ε < 1) (hC :
     have h1 := (abs_le.mp (hE x)).1
     rw [← hm] at h1
     have h2 := mul_le_mul_of_nonneg_left (hAq x) hη0
-    have h3 : η * ((1 - ε) * nsq x) = m * nsq x := by rw [← hηm]; ring
+    have h3 : η * ((1 - ε) * Rqc.vecNormSq x) = m * Rqc.vecNormSq x := by rw [← hηm]; ring
     linarith
   · refine psd_of_re ((hA.smul hsb).sub hRA) fun x => ?_
     have e : (1 + η) • (1 + C) - R * (1 + C) * Rᴴ = η • (1 + C) - (R * C * Rᴴ - C) := by
@@ -229,7 +195,7 @@ theorem loewner_A {C R : Mat} {ε : ℝ} (hε0 : 0 ≤ ε) (hε1 : ε < 1) (hC :
     have h1 := (abs_le.mp (hE x)).2
     rw [← hm] at h1
     have h2 := mul_le_mul_of_nonneg_left (hAq x) hη0
-    have h3 : η * ((1 - ε) * nsq x) = m * nsq x := by rw [← hηm]; ring
+    have h3 : η * ((1 - ε) * Rqc.vecNormSq x) = m * Rqc.vecNormSq x := by rw [← hηm]; ring
     linarith
 
 /-- **`step_loewner`**: with `η = min (2ε hs(u − v)) (2ε) / (1 − ε)` and any `K`,
@@ -275,38 +241,6 @@ theorem step_swap {F : Mat → ℝ} (hF : IsSpectral F) (B G : Mat) (u : Rqc.UG 
     simp only [conjTranspose_mul, conjTranspose_conjTranspose, Matrix.star_eq_conjTranspose,
       Matrix.mul_assoc]
   rw [e1, h, e2]
-
-/-- A positive definite `Y` factors as `G Gᴴ` with `G` invertible. -/
-theorem exists_factor_of_posDef {Y : Mat} (hY : Y.PosDef) :
-    ∃ G : Mat, Y = G * Gᴴ ∧ IsUnit G.det := by
-  have hH : Y.IsHermitian := hY.isHermitian
-  set P : Mat := (hH.eigenvectorUnitary : Mat) with hP
-  set s : Fin d → ℝ := fun i => Real.sqrt (hH.eigenvalues i) with hs'
-  have hpos : ∀ i, 0 < hH.eigenvalues i := hY.eigenvalues_pos
-  have hs0 : ∀ i, s i ≠ 0 := fun i => (Real.sqrt_pos.2 (hpos i)).ne'
-  have hPP : P * star P = 1 := mem_unitaryGroup_iff.mp hH.eigenvectorUnitary.2
-  have hPP' : star P * P = 1 := mem_unitaryGroup_iff'.mp hH.eigenvectorUnitary.2
-  refine ⟨P * diagonal (fun i => ((s i : ℝ) : ℂ)), ?_, ?_⟩
-  · rw [conjTranspose_mul, diagonal_conjTranspose]
-    have hd : star (fun i => ((s i : ℝ) : ℂ)) = fun i => ((s i : ℝ) : ℂ) := by
-      funext i; simp
-    rw [hd]
-    have hdd : diagonal (fun i => ((s i : ℝ) : ℂ)) * diagonal (fun i => ((s i : ℝ) : ℂ)) =
-        diagonal (fun i => ((hH.eigenvalues i : ℝ) : ℂ)) := by
-      rw [diagonal_mul_diagonal]
-      congr 1; funext i
-      rw [← Complex.ofReal_mul, hs', Real.mul_self_sqrt (hpos i).le]
-    calc Y = P * diagonal (fun i => ((hH.eigenvalues i : ℝ) : ℂ)) * star P := spec_eq hH
-      _ = _ := by rw [← hdd]; simp only [Matrix.mul_assoc]; rfl
-  · refine isUnit_det_of_right_inverse (B := diagonal (fun i => (((s i)⁻¹ : ℝ) : ℂ)) * star P) ?_
-    have : diagonal (fun i => ((s i : ℝ) : ℂ)) * diagonal (fun i => (((s i)⁻¹ : ℝ) : ℂ)) = 1 := by
-      rw [diagonal_mul_diagonal, ← diagonal_one]
-      congr 1; funext i
-      rw [← Complex.ofReal_mul, mul_inv_cancel₀ (hs0 i), Complex.ofReal_one]
-    calc P * diagonal (fun i => ((s i : ℝ) : ℂ)) * (diagonal (fun i => (((s i)⁻¹ : ℝ) : ℂ)) * star P)
-        = P * (diagonal (fun i => ((s i : ℝ) : ℂ)) * diagonal (fun i => (((s i)⁻¹ : ℝ) : ℂ))) *
-            star P := by simp only [Matrix.mul_assoc]
-      _ = 1 := by rw [this, Matrix.mul_one, hPP]
 
 /-! ## The Lipschitz bound -/
 
@@ -420,7 +354,6 @@ end Variance
 #print axioms Variance.quad_comm_bound
 #print axioms Variance.step_loewner
 #print axioms Variance.step_swap
-#print axioms Variance.exists_factor_of_posDef
 #print axioms Variance.g_lipschitz
 #print axioms Variance.g_phase
 #print axioms Variance.g_continuous

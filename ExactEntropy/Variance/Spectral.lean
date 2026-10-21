@@ -2,6 +2,8 @@ import ExactEntropy.Fluct.Process
 import ExactEntropy.Rate.ZStep
 import RqcLean.Matrix.SpecSum
 import ExactEntropy.HaarStep
+import RqcLean.Matrix.Klein
+import RqcLean.Matrix.UnitaryInvariant
 
 /-!
 # Spectral infrastructure for the variance bound
@@ -16,6 +18,9 @@ import ExactEntropy.HaarStep
   `Sm_spectral`, `Sm_eq_specSum`, and the bridge `S_eq_Sm : Fluct.S B t U = Sm (Walk.X B t U)`.
 -/
 
+/-! **W3**: The unitarily invariant functions and the von Neumann entropy `Sm` moved to `RqcLean.Matrix.UnitaryInvariant` and `RqcLean.Matrix.Klein` (W3); what remains here is walk-specific (`step_eq`, `IsSpectral.P1`, `S_eq_Sm`). -/
+
+open Rqc
 open MeasureTheory Matrix
 
 noncomputable section
@@ -25,46 +30,6 @@ namespace Variance
 variable {d : ℕ}
 
 local notation "Mat" => Matrix (Fin d) (Fin d) ℂ
-
-/-! ## Unitary similarity from equal characteristic polynomials -/
-
-/-- Hermitian matrices with equal characteristic polynomials are unitarily similar. -/
-theorem unitarily_similar_of_charpoly {X Y : Mat} (hX : X.IsHermitian) (hY : Y.IsHermitian)
-    (h : X.charpoly = Y.charpoly) :
-    ∃ Q ∈ Matrix.unitaryGroup (Fin d) ℂ, Y = Q * X * Qᴴ := by
-  have he : hX.eigenvalues = hY.eigenvalues := (hX.eigenvalues_eq_eigenvalues_iff hY).mpr h
-  set D : Mat := diagonal (RCLike.ofReal ∘ hX.eigenvalues) with hD
-  set P : Mat := (hX.eigenvectorUnitary : Mat)
-  set R : Mat := (hY.eigenvectorUnitary : Mat)
-  have hXs : X = P * D * star P := by
-    have := hX.spectral_theorem; rwa [Unitary.conjStarAlgAut_apply] at this
-  have hYs : Y = R * D * star R := by
-    have := hY.spectral_theorem; rw [Unitary.conjStarAlgAut_apply] at this
-    rw [hD, he]; exact this
-  have hP : star P * P = 1 := Matrix.mem_unitaryGroup_iff'.mp hX.eigenvectorUnitary.2
-  refine ⟨R * star P, Submonoid.mul_mem _ hY.eigenvectorUnitary.2
-    (star hX.eigenvectorUnitary).2, ?_⟩
-  rw [← Matrix.star_eq_conjTranspose, star_mul, star_star, hYs, hXs]
-  calc R * D * star R = R * (star P * P) * D * (star P * P) * star R := by
-        rw [hP, Matrix.mul_one, Matrix.mul_one]
-    _ = R * star P * (P * D * star P) * (P * star R) := by simp only [Matrix.mul_assoc]
-
-/-! ## Spectral functions -/
-
-/-- `f` is invariant under unitary conjugation. -/
-def IsSpectral (f : Mat → ℝ) : Prop :=
-  ∀ Q ∈ Matrix.unitaryGroup (Fin d) ℂ, ∀ X : Mat, f (Q * X * Qᴴ) = f X
-
-theorem IsSpectral.eq_of_charpoly {f : Mat → ℝ} (hf : IsSpectral f) {X Y : Mat}
-    (hX : X.IsHermitian) (hY : Y.IsHermitian) (h : X.charpoly = Y.charpoly) : f X = f Y := by
-  obtain ⟨Q, hQ, rfl⟩ := unitarily_similar_of_charpoly hX hY h
-  exact (hf Q hQ X).symm
-
-/-- the swap `f (M Mᴴ) = f (Mᴴ M)` for spectral `f` -/
-theorem IsSpectral.swap {f : Mat → ℝ} (hf : IsSpectral f) (M : Mat) :
-    f (M * Mᴴ) = f (Mᴴ * M) :=
-  hf.eq_of_charpoly (isHermitian_mul_conjTranspose_self M) (isHermitian_conjTranspose_mul_self M)
-    (charpoly_mul_comm _ _)
 
 /-- the one-step map `K u Y = Bᴴ uᴴ Y u B` (the convention of `Rate.X_cons`) -/
 theorem step_eq (B : Mat) (u : Rqc.UG d) (Y : Mat) :
@@ -99,69 +64,14 @@ theorem isSpectral_P1_step (f : Mat → ℝ) (B : Mat) :
     IsSpectral (fun Y => ∫ u : Rqc.UG d, f (HaarTwirl.step B u Y) ∂Rqc.haarU) := by
   simp_rw [step_eq]; exact isSpectral_P1 f B
 
-/-! ## The entropy of a matrix -/
-
-/-- entropy `−Σ (λᵢ/Σλ) log(λᵢ/Σλ)` of a real vector (the formula of `Fluct.S`) -/
-def entVec (lam : Fin d → ℝ) : ℝ :=
-  -∑ i, (lam i / ∑ j, lam j) * Real.log (lam i / ∑ j, lam j)
-
-/-- von Neumann entropy of `X / tr X` (`0` if `X` is not Hermitian) -/
-def Sm (X : Mat) : ℝ :=
-  if h : X.IsHermitian then entVec h.eigenvalues else 0
-
-theorem Sm_of_isHermitian {X : Mat} (hX : X.IsHermitian) : Sm X = entVec hX.eigenvalues := by
-  simp [Sm, hX]
-
-/-- `Sm` through `Rqc.specSum` (useful for continuity) -/
-theorem Sm_eq_specSum (X : Mat) :
-    Sm X = -Rqc.specSum
-      (fun x => x / Rqc.specSum id X * Real.log (x / Rqc.specSum id X)) X := by
-  by_cases hX : X.IsHermitian
-  · simp [Sm, Rqc.specSum, hX, entVec]
-  · simp [Sm, Rqc.specSum, hX]
-
-theorem isHermitian_conj_iff {Q : Mat} (hQ : Q ∈ Matrix.unitaryGroup (Fin d) ℂ) (X : Mat) :
-    (Q * X * Qᴴ).IsHermitian ↔ X.IsHermitian := by
-  have hQ1 : Qᴴ * Q = 1 := by
-    rw [← Matrix.star_eq_conjTranspose]; exact Matrix.mem_unitaryGroup_iff'.mp hQ
-  constructor
-  · intro h
-    have h2 := isHermitian_conjTranspose_mul_mul Q h
-    have : Qᴴ * (Q * X * Qᴴ) * Q = X := by
-      simp only [← Matrix.mul_assoc, hQ1, Matrix.one_mul]
-      rw [Matrix.mul_assoc, hQ1, Matrix.mul_one]
-    rwa [this] at h2
-  · intro h
-    have := isHermitian_mul_mul_conjTranspose Q h
-    exact this
-
-theorem charpoly_conj {Q : Mat} (hQ : Q ∈ Matrix.unitaryGroup (Fin d) ℂ) (X : Mat) :
-    (Q * X * Qᴴ).charpoly = X.charpoly := by
-  have hQ1 : Qᴴ * Q = 1 := by
-    rw [← Matrix.star_eq_conjTranspose]; exact Matrix.mem_unitaryGroup_iff'.mp hQ
-  rw [Matrix.mul_assoc, charpoly_mul_comm, Matrix.mul_assoc, hQ1, Matrix.mul_one]
-
-theorem Sm_spectral : IsSpectral (Sm (d := d)) := by
-  intro Q hQ X
-  by_cases hX : X.IsHermitian
-  · have hY := (isHermitian_conj_iff hQ X).mpr hX
-    rw [Sm_of_isHermitian hX, Sm_of_isHermitian hY,
-      (hY.eigenvalues_eq_eigenvalues_iff hX).mpr (charpoly_conj hQ X)]
-  · have hY : ¬ (Q * X * Qᴴ).IsHermitian := fun h => hX ((isHermitian_conj_iff hQ X).mp h)
-    simp [Sm, hX, hY]
-
 /-- bridge to the process entropy used by the `Fluct`/`Rate` lemmas -/
 theorem S_eq_Sm (B : Mat) (t : ℕ) (U : Fin t → Rqc.UG d) :
-    Fluct.S B t U = Sm (Walk.X B t U) := by
+    Fluct.S B t U = Rqc.vnEntropy (Walk.X B t U) := by
   rw [Sm_of_isHermitian (Fluct.isHermitian_X B t U)]
   rfl
 
 end Variance
 
-#print axioms Variance.unitarily_similar_of_charpoly
-#print axioms Variance.IsSpectral.swap
 #print axioms Variance.IsSpectral.P1
 #print axioms Variance.isSpectral_P1_step
-#print axioms Variance.Sm_spectral
-#print axioms Variance.Sm_eq_specSum
 #print axioms Variance.S_eq_Sm

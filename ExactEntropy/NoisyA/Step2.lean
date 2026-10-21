@@ -1,7 +1,8 @@
 import RqcLean.Haar.Twirl2
 import ExactEntropy.NoisyA.Rates
 import RqcLean.Analysis.Moments
-import ExactEntropy.NoisyA.Peierls
+import RqcLean.Matrix.Loewner
+import RqcLean.Matrix.TracePower
 
 /-!
 # NoisyA/Step2: exact Haar expectations of Lemma 5, Step 2, in `C_B` form
@@ -470,7 +471,7 @@ theorem vB_nonneg {B : Mat d} (hBh : B.IsHermitian) (hd : 2 ≤ d) : 0 ≤ vB B 
   have hP : ((B * B - 1)ᴴ * (B * B - 1)).PosSemidef := Matrix.posSemidef_conjTranspose_mul_self _
   rw [(isHermitian_CB hBh).eq] at hP
   unfold vB
-  exact div_nonneg (mul_nonneg (Nat.cast_nonneg d) (NoisyA.Rates.re_trace_nonneg hP)) hd2.le
+  exact div_nonneg (mul_nonneg (Nat.cast_nonneg d) (Rqc.re_trace_nonneg hP)) hd2.le
 
 /-- **Step 2, bounded form**: for `ρ ⪰ 0`, `tr ρ = 1`, `B` Hermitian, `tr L = d`, `n ≥ 2`,
 `|E Re d^{n−1}(c₁ + c₂ + c_N) − v_B 𝖠_n(m̃) − γ_eff 𝖡_n(m̃)| ≤ n(n−1)/2 (v_B/d² + (4/3) η₁²) m̃_n`. -/

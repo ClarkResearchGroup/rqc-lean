@@ -1,6 +1,7 @@
 import ExactEntropy.MeanStatementAllTau
 import ExactEntropy.VarianceFinal3
 import ExactEntropy.Od.MeanAllTau
+import RqcLean.Matrix.Klein
 
 /-!
 # Proof of `TheoremMeanAllTau`
@@ -25,8 +26,8 @@ theorem theoremMeanAllTau : TheoremMeanAllTau := by
   have hκpos : 0 < κ B * (t : ℝ) :=
     mul_pos (CChannel.pivR_κ_pos (by omega) (Setting.stepC B) hp2) (by exact_mod_cast ht)
   have hvar := Od.var_S_od hd B htr hε t
-  have hpv : Variance.pvar t (Fluct.S B t) = Variance.pvar t (Variance.Sm ∘ Walk.X B t) := by
-    have : Fluct.S B t = Variance.Sm ∘ Walk.X B t := funext fun V => Variance.S_eq_Sm B t V
+  have hpv : Variance.pvar t (Fluct.S B t) = Variance.pvar t (Rqc.vnEntropy ∘ Walk.X B t) := by
+    have : Fluct.S B t = Rqc.vnEntropy ∘ Walk.X B t := funext fun V => Variance.S_eq_Sm B t V
     rw [this]
   rw [← hpv] at hvar
   have h := Od.mean_all_tau B hB htr hd hε hp2 t ht hvar
