@@ -18,7 +18,7 @@ Plan `thmA_formal_plan.md`, §0, §4 row `OneStep`. Convention of `NoisyA/Statem
 `Δ = ε³ + εη + η² + (v + γ)/d`, `v = vRate`, `γ = gRate`, `m̃_k = mt k X`.
 `lemma5` is the same with the threshold `c_n` existential.
 
-**Assembly** (for `ρ = X / tr X`, `oneStep_rho`; `mt` is scale invariant, `mt_smul`, `effStep_smul`):
+**Assembly** (for `ρ = X / tr X`, `oneStep_rho`; `mt` is scale invariant, `mt_smul`, `NoisyStatement.effStep_smul`):
 * `tr Φ*(σ) = 1 + ξ`, `ξ = tr(C_* σ)`, `C_* = Lfw (kraus B K) − 1` (the tex's `Φ*(1) − 1` in the forward convention,
   here `Φ_eff(1)`); so `m̃_n(ρ') = T (1 + ξ)^{-n}`, `T = d^{n−1} tr Φ*(σ)ⁿ` (`mt_effStep_eq`);
 * Step 3 (`NoisyA.step3_bound`) with `C = C_*`, `A = C_B / 2` (so `L_mon = d^{n−1} monC1`), `δ = 3ε + η`,
@@ -42,17 +42,6 @@ open NoisyA.Step2 (sg mtr)
 variable {d : ℕ} {ι : Type*} [Fintype ι]
 
 /-! ## Scaling -/
-
-/-- `mt` is invariant under nonzero real rescaling -/
-theorem mt_smul (k : ℕ) {c : ℝ} (hc : c ≠ 0) (Y : Mat d) : mt k (c • Y) = mt k Y := by
-  unfold mt
-  rw [smul_pow, Matrix.trace_smul, Matrix.trace_smul, Complex.smul_re, Complex.smul_re, smul_eq_mul,
-    smul_eq_mul, mul_pow, mul_left_comm, mul_div_mul_left _ _ (pow_ne_zero k hc)]
-
-theorem effStep_smul (K : ι → Mat d) (u : U d) (c : ℝ) (X : Mat d) :
-    effStep K u (c • X) = c • effStep K u X := by
-  unfold effStep
-  simp only [Matrix.mul_smul, Matrix.smul_mul, Finset.smul_sum]
 
 /-! ## One step for a density matrix -/
 
@@ -253,7 +242,7 @@ theorem oneStep_rho (n : ℕ) (hn : 2 ≤ n) : ∃ C : ℝ, 0 ≤ C ∧
     intro U
     have e : ((sg U ρ) ^ n).trace = (ρ ^ n).trace := trace_pow_unitary_conj U ρ n
     rw [e, mt, htr', one_pow, div_one]
-  have hY : ∀ U : UG d, effStep (kraus B K) U ρ = B * sg U ρ * B + noiseMap K (sg U ρ) :=
+  have hY : ∀ U : UG d, effStep (kraus B K) U ρ = B * sg U ρ * B + krausAdj K (sg U ρ) :=
     fun U => effStep_kraus_herm h.herm K U ρ
   -- `T = d^{n−1} tr Φ*(σ)ⁿ`
   obtain ⟨T, hT⟩ : ∃ T : UG d → ℝ,
@@ -275,12 +264,12 @@ theorem oneStep_rho (n : ℕ) (hn : 2 ≤ n) : ∃ C : ℝ, 0 ≤ C ∧
       mul_le_mul_of_nonneg_right (by nlinarith) hm0
     linarith [(abs_le.1 a).2]
   -- `C_* = Lfw − 1`
-  have hCsh : (Lfw (kraus B K) - 1).IsHermitian := (Rates.Lfw_psd (kraus B K)).1.sub isHermitian_one
+  have hCsh : (Lfw (kraus B K) - 1).IsHermitian := (NoisyStatement.Lfw_posSemidef (kraus B K)).1.sub isHermitian_one
   have hCst : (Lfw (kraus B K) - 1).trace = 0 := by
     have hL : (Lst (kraus B K)).trace = d := by
-      rw [← Step2.coe_re_trace (Rates.Lst_psd (kraus B K)).1, h.norm]
+      rw [Rqc.trace_eq_ofReal (NoisyStatement.Lst_posSemidef (kraus B K)).1, h.norm]
       simp
-    rw [Matrix.trace_sub, ← Rates.trace_Lst_eq_Lfw, hL, Matrix.trace_one, Fintype.card_fin, sub_self]
+    rw [Matrix.trace_sub, NoisyStatement.trace_Lfw, hL, Matrix.trace_one, Fintype.card_fin, sub_self]
   have hξ : ∀ U : UG d, |xi ρ (Lfw (kraus B K) - 1) U| ≤ 3 * ε + η := by
     intro U
     obtain ⟨hlo, hhi⟩ := Rates.Cstar_bounds h hd0 hε1'
@@ -335,7 +324,7 @@ theorem oneStep_rho (n : ℕ) (hn : 2 ≤ n) : ∃ C : ℝ, 0 ≤ C ∧
     have e : (d : ℝ) ^ (n - 1) * ((sg U ρ ^ n).trace.re + monC1 n (sg U ρ) (B * B - 1)
         + monC2 n (sg U ρ) (B * B - 1) + noiseL n K (sg U ρ)) = mt n ρ + P U := by
       rw [← hT0eq U, hPdef U]
-      simp only [monC1, monC2, noiseL, noiseMap]
+      simp only [monC1, monC2, noiseL, krausAdj]
       ring
     rw [← hY U, ← hT U, e, hT0eq U] at a
     rw [sub_sub]
@@ -412,12 +401,12 @@ theorem oneStep (n : ℕ) (hn : 2 ≤ n) : ∃ C : ℝ, 0 ≤ C ∧
   have hρ : ((X.trace.re)⁻¹ • X).PosSemidef := hX.smul (inv_nonneg.2 hX0.le)
   have htr : ((X.trace.re)⁻¹ • X).trace = 1 := by
     have hne : X.trace ≠ 0 := fun h0 => hc (by rw [h0, Complex.zero_re])
-    rw [Matrix.trace_smul, Complex.real_smul, Complex.ofReal_inv, Step2.coe_re_trace hX.1,
+    rw [Matrix.trace_smul, Complex.real_smul, Complex.ofReal_inv, ← Rqc.trace_eq_ofReal hX.1,
       inv_mul_cancel₀ hne]
-  have hmt : ∀ k, mt k X = mt k ((X.trace.re)⁻¹ • X) := fun k => (mt_smul k hci X).symm
+  have hmt : ∀ k, mt k X = mt k ((X.trace.re)⁻¹ • X) := fun k => (mt_smul hci k X).symm
   have hint : ∀ u : U d, mt n (effStep (kraus B K) u X)
       = mt n (effStep (kraus B K) u ((X.trace.re)⁻¹ • X)) := fun u => by
-    rw [effStep_smul, mt_smul n hci]
+    rw [NoisyStatement.effStep_smul, mt_smul hci n]
   simp_rw [hint, hmt]
   exact hmain B K ((X.trace.re)⁻¹ • X) hd h hsmall hρ htr
 
@@ -433,7 +422,6 @@ theorem lemma5 (n : ℕ) (hn : 2 ≤ n) : ∃ c C : ℝ, 0 < c ∧ 0 ≤ C ∧
 
 end NoisyA.OneStep
 
-#print axioms NoisyA.OneStep.mt_smul
 #print axioms NoisyA.OneStep.trace_effStep_re
 #print axioms NoisyA.OneStep.scalar_core
 #print axioms NoisyA.OneStep.oneStep_rho

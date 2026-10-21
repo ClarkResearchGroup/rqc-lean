@@ -1,5 +1,6 @@
 import ExactEntropy.HaarStep
 import ExactEntropy.Noisy.Statement
+import RqcLean.Channel.EffectChain
 
 /-!
 # Theorem P: exact second moments of the effect chain for a finite Kraus family
@@ -9,6 +10,9 @@ of `exact_purity.tex`:
 
 * L1 `integral_trace_AVBV` (the case `(A,B,X,X)` of `Rqc.integral_trace_XPYQ`):
   `E tr(A V B V) = x(X) tr(AB) + y(X) tr A tr B`, `V = U† X U`;
+* bridges to the core: `effStep K u X = Rqc.krausAdj K (u† X u)`, `Lst K = Rqc.krausAdj K 1`,
+  `Lfw K = Rqc.krausMap K 1`, `purity K = Rqc.choiPurity K`, `chain K t X = Rqc.Chain.chain (effStep K) X t`,
+  `Ek K t = Rqc.Chain.kernelPow haar (effStep K) t`;
 * L2 Kraus algebra `trace_effStep`, `trace_effStep_sq`, `sum_trace_KK`, `sum_trace_mul_trace`;
 * one-step integrals `integral_trace_effStep_sq`, `integral_trace_effStep_sq'`;
 * L3 the induction `Ek_moments` (as `HaarTwirl.Ex_trace_sq`), first moment `Ek_trace`.
@@ -27,6 +31,58 @@ open ExactEntropyStatement (U haar pathMeasure)
 variable {d : ℕ} {ι : Type*} [Fintype ι]
 
 theorem haar_eq' : (haar : Measure (U d)) = Rqc.haarU (d := d) := rfl
+
+/-! ## Bridges to the core -/
+
+/-- the effect step is `Φ*(U† X U)` for the Kraus map `Φ*` of `RqcLean.Channel.Kraus` -/
+theorem effStep_eq_krausAdj (K : ι → Matrix (Fin d) (Fin d) ℂ) (u : UG d) (X : Matrix (Fin d) (Fin d) ℂ) :
+    effStep K u X
+      = krausAdj K ((u : Matrix (Fin d) (Fin d) ℂ)ᴴ * X * (u : Matrix (Fin d) (Fin d) ℂ)) := rfl
+
+theorem Lst_eq_krausAdj (K : ι → Matrix (Fin d) (Fin d) ℂ) : Lst K = krausAdj K 1 :=
+  (krausAdj_one K).symm
+
+theorem Lfw_eq_krausMap (K : ι → Matrix (Fin d) (Fin d) ℂ) : Lfw K = krausMap K 1 :=
+  (krausMap_one K).symm
+
+theorem re_trace_Lst (K : ι → Matrix (Fin d) (Fin d) ℂ) :
+    (Lst K).trace.re = ∑ i, ((K i)ᴴ * K i).trace.re := by
+  rw [Lst_eq_krausAdj]
+  exact re_trace_krausAdj_one K
+
+theorem purity_eq_choiPurity (K : ι → Matrix (Fin d) (Fin d) ℂ) : purity K = choiPurity K := rfl
+
+theorem effStep_smul (K : ι → Matrix (Fin d) (Fin d) ℂ) (u : UG d) (c : ℝ) (X : Matrix (Fin d) (Fin d) ℂ) :
+    effStep K u (c • X) = c • effStep K u X :=
+  krausAdj_conj_smul K _ c X
+
+theorem continuous_effStep_comp (K : ι → Matrix (Fin d) (Fin d) ℂ) {Y : Type*} [TopologicalSpace Y]
+    {g : Y → UG d} {h : Y → Matrix (Fin d) (Fin d) ℂ} (hg : Continuous g) (hh : Continuous h) :
+    Continuous fun y => effStep K (g y) (h y) :=
+  Continuous.krausAdj_conj K (continuous_coe.comp hg) hh
+
+theorem continuous_effStep (K : ι → Matrix (Fin d) (Fin d) ℂ) (X : Matrix (Fin d) (Fin d) ℂ) :
+    Continuous fun u : UG d => effStep K u X :=
+  continuous_effStep_comp K continuous_id continuous_const
+
+theorem continuous_effStep_pair (K : ι → Matrix (Fin d) (Fin d) ℂ) :
+    Continuous fun p : UG d × Matrix (Fin d) (Fin d) ℂ => effStep K p.1 p.2 :=
+  continuous_effStep_comp K continuous_fst continuous_snd
+
+/-- the chain of the statement file is the core chain of the effect step -/
+theorem chain_eq_chain (K : ι → Matrix (Fin d) (Fin d) ℂ) :
+    ∀ (t : ℕ) (X : Matrix (Fin d) (Fin d) ℂ) (V : Fin t → UG d),
+      chain K t X V = Chain.chain (effStep K) X t V
+  | 0, _, _ => rfl
+  | t + 1, _, _ => chain_eq_chain K t _ _
+
+/-- `Ek` is the iterated Markov operator of the effect step (first step outermost) -/
+theorem Ek_eq_kernelPow (K : ι → Matrix (Fin d) (Fin d) ℂ) (f : Matrix (Fin d) (Fin d) ℂ → ℂ) :
+    ∀ (t : ℕ) (X : Matrix (Fin d) (Fin d) ℂ), Ek K t f X = Chain.kernelPow haarU (effStep K) t f X
+  | 0, _ => rfl
+  | t + 1, X => by
+    rw [Chain.kernelPow_succ']
+    exact integral_congr_ae (ae_of_all _ fun u => Ek_eq_kernelPow K f t _)
 
 /-- Weingarten coefficients `x(X) = (d (tr X)² − tr X²)/(d(d²−1))` -/
 def xW (X : Matrix (Fin d) (Fin d) ℂ) : ℂ := (d * X.trace ^ 2 - (X * X).trace) / (d * (d ^ 2 - 1))
@@ -58,66 +114,30 @@ theorem integral_trace_AVBV (A B X : Matrix (Fin d) (Fin d) ℂ) (hd : 2 ≤ d) 
 /-! ## L2: Kraus algebra -/
 
 theorem trace_Lfw (K : ι → Matrix (Fin d) (Fin d) ℂ) : (Lfw K).trace = (Lst K).trace := by
-  unfold Lfw Lst
-  rw [Matrix.trace_sum, Matrix.trace_sum]
-  exact Finset.sum_congr rfl fun i _ => Matrix.trace_mul_comm _ _
-
-/-- `tr Φ*(V) = tr(L' V)` for an arbitrary matrix `V` -/
-theorem trace_kraus (K : ι → Matrix (Fin d) (Fin d) ℂ) (V : Matrix (Fin d) (Fin d) ℂ) :
-    (∑ i, (K i)ᴴ * V * K i).trace = (Lfw K * V).trace := by
-  unfold Lfw
-  rw [Matrix.trace_sum, Finset.sum_mul, Matrix.trace_sum]
-  refine Finset.sum_congr rfl fun i _ => ?_
-  rw [Matrix.trace_mul_cycle]
+  rw [Lfw_eq_krausMap, Lst_eq_krausAdj]
+  exact trace_krausMap_one K
 
 theorem trace_effStep (K : ι → Matrix (Fin d) (Fin d) ℂ) (u : UG d) (X : Matrix (Fin d) (Fin d) ℂ) :
     (effStep K u X).trace
-      = (Lfw K * (star (u : Matrix (Fin d) (Fin d) ℂ) * X * (u : Matrix (Fin d) (Fin d) ℂ))).trace :=
-  trace_kraus K _
-
-/-- `tr Φ*(V)² = ∑ᵢⱼ tr((Kⱼ Kᵢ†) V (Kᵢ Kⱼ†) V)` for an arbitrary matrix `V` -/
-theorem trace_kraus_sq (K : ι → Matrix (Fin d) (Fin d) ℂ) (V : Matrix (Fin d) (Fin d) ℂ) :
-    ((∑ i, (K i)ᴴ * V * K i) * (∑ i, (K i)ᴴ * V * K i)).trace
-      = ∑ i, ∑ j, ((K j * (K i)ᴴ) * V * (K i * (K j)ᴴ) * V).trace := by
-  rw [Finset.sum_mul_sum, Matrix.trace_sum]
-  refine Finset.sum_congr rfl fun i _ => ?_
-  rw [Matrix.trace_sum]
-  refine Finset.sum_congr rfl fun j _ => ?_
-  rw [show (K i)ᴴ * V * K i * ((K j)ᴴ * V * K j) = ((K i)ᴴ * V * K i * (K j)ᴴ * V) * K j by
-      simp only [Matrix.mul_assoc],
-    Matrix.trace_mul_comm]
-  simp only [Matrix.mul_assoc]
+      = (Lfw K * (star (u : Matrix (Fin d) (Fin d) ℂ) * X * (u : Matrix (Fin d) (Fin d) ℂ))).trace := by
+  rw [Lfw_eq_krausMap]
+  exact trace_krausAdj K _
 
 theorem trace_effStep_sq (K : ι → Matrix (Fin d) (Fin d) ℂ) (u : UG d) (X : Matrix (Fin d) (Fin d) ℂ) :
     (effStep K u X * effStep K u X).trace
       = ∑ i, ∑ j, ((K j * (K i)ᴴ) * (star (u : Matrix (Fin d) (Fin d) ℂ) * X * (u : Matrix (Fin d) (Fin d) ℂ))
           * (K i * (K j)ᴴ) * (star (u : Matrix (Fin d) (Fin d) ℂ) * X * (u : Matrix (Fin d) (Fin d) ℂ))).trace :=
-  trace_kraus_sq K _
+  trace_krausAdj_mul_self K _
 
 theorem sum_trace_KK (K : ι → Matrix (Fin d) (Fin d) ℂ) :
     ∑ i, ∑ j, ((K j * (K i)ᴴ) * (K i * (K j)ᴴ)).trace = wK K := by
-  unfold wK Lst
-  rw [Finset.sum_mul_sum, Matrix.trace_sum, Finset.sum_comm]
-  refine Finset.sum_congr rfl fun j _ => ?_
-  rw [Matrix.trace_sum]
-  refine Finset.sum_congr rfl fun i _ => ?_
-  rw [show K j * (K i)ᴴ * (K i * (K j)ᴴ) = (K j * ((K i)ᴴ * K i)) * (K j)ᴴ by
-      simp only [Matrix.mul_assoc],
-    Matrix.trace_mul_comm]
-  simp only [Matrix.mul_assoc]
+  unfold wK
+  rw [Lst_eq_krausAdj]
+  exact sum_trace_krausMap_one_sq K
 
 theorem sum_trace_mul_trace (K : ι → Matrix (Fin d) (Fin d) ℂ) :
-    ∑ i, ∑ j, (K j * (K i)ᴴ).trace * (K i * (K j)ᴴ).trace = rK K := by
-  unfold rK
-  refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
-  have h1 : (K j * (K i)ᴴ).trace = ((K i)ᴴ * K j).trace := Matrix.trace_mul_comm _ _
-  have h2 : (K i * (K j)ᴴ).trace = (starRingEnd ℂ) ((K i)ᴴ * K j).trace := by
-    rw [Matrix.trace_mul_comm, show (K j)ᴴ * K i = ((K i)ᴴ * K j)ᴴ by
-      rw [Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose], Matrix.trace_conjTranspose]
-    rfl
-  rw [h1, h2, Complex.mul_conj']
-  push_cast
-  ring
+    ∑ i, ∑ j, (K j * (K i)ᴴ).trace * (K i * (K j)ᴴ).trace = rK K :=
+  sum_trace_mul_trace_gram K
 
 /-! ## One-step integrals -/
 
@@ -155,14 +175,6 @@ theorem Ek_zero (K : ι → Matrix (Fin d) (Fin d) ℂ) (f : Matrix (Fin d) (Fin
 
 theorem Ek_succ (K : ι → Matrix (Fin d) (Fin d) ℂ) (t : ℕ) (f : Matrix (Fin d) (Fin d) ℂ → ℂ) (X) :
     Ek K (t + 1) f X = ∫ u : UG d, Ek K t f (effStep K u X) ∂haarU := rfl
-
-theorem continuous_effStep (K : ι → Matrix (Fin d) (Fin d) ℂ) (X : Matrix (Fin d) (Fin d) ℂ) :
-    Continuous fun u : UG d => effStep K u X := by
-  unfold effStep
-  refine continuous_finsetSum _ fun i _ => ?_
-  exact (continuous_const.matrix_mul
-    ((continuous_coe.matrix_conjTranspose.matrix_mul continuous_const).matrix_mul continuous_coe)).matrix_mul
-    continuous_const
 
 theorem transferM_apply (K : ι → Matrix (Fin d) (Fin d) ℂ) :
     transferM K 0 0 = (uK K - w'K K / d) / ((d : ℂ) ^ 2 - 1)

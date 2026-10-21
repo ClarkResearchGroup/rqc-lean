@@ -1,4 +1,4 @@
-import PcgLean.Basic
+import PcgLean.Scalar
 
 /-!
 # The local 4-site lemma (`pcg_conjA_proof` Lemma 3.1, `lem:local`), assuming (J1), (J2)
@@ -66,7 +66,7 @@ pointwise algebraic splits used to invoke `(J1)` (Step 1, `loc_step1_split`) and
 law compared against two different reference factorizations, used for Step 2
 (the exact identity `klb(P(y₀=1),x_*) + Σ ... = c_A + b_A`, via the algebraic
 identities `x_*² = (1-β)r`, `(1-x_*)² = (1-β)(1-r)`, `x_*(1-x_*) = β/2`); and
-`loc_klb_nonneg` (via `Real.one_sub_inv_le_log_of_pos`) for discarding the
+`klb_nonneg` (via `Rqc.klBern_nonneg`) for discarding the
 `klb(P(y₀=1),x_*) ≥ 0` term. `loc_E1`/`loc_E2` are the two intermediate
 functionals of `lem:local`'s proof (Step 1: `c_B ≤ η₀ E₁ + C₀ E₂`; Step 2:
 `E₁ ≤ c_A + b_A`; Step 3: `E₂ ≤ κ₀ c_C + C₁ b_C`).
@@ -531,30 +531,6 @@ theorem loc_step3 {q κ0 C1 : ℝ} (hw : ∀ a b c d, 0 ≤ w9 a b c d)
         rw [hbCeq]
         rfl
 
-theorem loc_log_sub_ge (x y : ℝ) (hx : 0 ≤ x) (hy : 0 < y) : x - y ≤ x * Real.log (x / y) := by
-  rcases hx.eq_or_lt with h | h
-  · simp [← h]; linarith
-  · have hxy : 0 < x / y := div_pos h hy
-    have hb := Real.one_sub_inv_le_log_of_pos hxy
-    rw [inv_div] at hb
-    have heq : x * (1 - y / x) = x - y := by field_simp
-    nlinarith [mul_le_mul_of_nonneg_left hb (le_of_lt h)]
-
-theorem loc_klb_nonneg (s t : ℝ) (hs : s ∈ Set.Icc (0:ℝ) 1) (ht : t ∈ Set.Ioo (0:ℝ) 1) :
-    0 ≤ klb s t := by
-  obtain ⟨hs0, hs1⟩ := hs
-  obtain ⟨ht0, ht1⟩ := ht
-  have h1 := loc_log_sub_ge s t hs0 ht0
-  have h2 := loc_log_sub_ge (1 - s) (1 - t) (by linarith) (by linarith)
-  unfold klb
-  linarith
-
-theorem loc_mul_log_div (x y : ℝ) (hy : y ≠ 0) :
-    x * Real.log (x / y) = x * Real.log x - x * Real.log y := by
-  rcases eq_or_ne x 0 with hx | hx
-  · simp [hx]
-  · rw [Real.log_div hx hy, mul_sub]
-
 theorem loc_klb_scale (x y κ : ℝ) (hx : 0 ≤ x) (hy : 0 ≤ y) (hκ0 : κ ≠ 0) (hκ1 : κ ≠ 1) :
     (x + y) * klb (y / (x + y)) κ
       = x * Real.log x + y * Real.log y - (x + y) * Real.log (x + y)
@@ -574,8 +550,8 @@ theorem loc_klb_scale (x y κ : ℝ) (hx : 0 ≤ x) (hy : 0 ≤ y) (hκ0 : κ �
     rw [mul_add, e1, e2]
     rw [show y / (x + y) / κ = y / (x + y) / κ from rfl]
     rw [div_div, div_div]
-    rw [loc_mul_log_div y (( x + y) * κ) (mul_ne_zero hxy hκ0)]
-    rw [loc_mul_log_div x ((x + y) * (1 - κ)) (mul_ne_zero hxy (by
+    rw [Rqc.mul_log_div_sub (x := y) (mul_ne_zero hxy hκ0)]
+    rw [Rqc.mul_log_div_sub (x := x) (mul_ne_zero hxy (by
       intro h; apply hκ1; linarith))]
     rw [Real.log_mul hxy hκ0, Real.log_mul hxy (by intro h; apply hκ1; linarith)]
     ring
@@ -600,50 +576,11 @@ theorem loc_chain2 (w00 w01 w10 w11 α κ0 κ1 : ℝ)
   rw [one_mul] at htop
   linarith [htop, hb0, hb1]
 
-theorem loc_xs_mem {q : ℝ} (hq : 2 ≤ q) : xs q ∈ Set.Ioo (0:ℝ) 1 := by
-  unfold xs
-  constructor
-  · apply div_pos (by linarith) (by linarith)
-  · rw [div_lt_one (by linarith)]; linarith
-
-theorem loc_beta_mem {q : ℝ} (hq : 2 ≤ q) : beta q ∈ Set.Ioo (0:ℝ) 1 := by
-  obtain ⟨hx0, hx1⟩ := loc_xs_mem hq
-  unfold beta
-  constructor
-  · positivity
-  · nlinarith [sq_nonneg (xs q - 1/2)]
-
-theorem loc_rr_mem {q : ℝ} (hq : 2 ≤ q) : rr q ∈ Set.Ioo (0:ℝ) 1 := by
-  unfold rr
-  have hq2 : (0:ℝ) < q ^ 2 + 1 := by positivity
-  constructor
-  · rw [sub_pos, div_lt_iff₀ hq2]; nlinarith [sq_nonneg (q - 1)]
-  · have : q / (q ^ 2 + 1) > 0 := by positivity
-    linarith
-
-theorem loc_id_I {q : ℝ} (hq : 2 ≤ q) : (xs q) ^ 2 = (1 - beta q) * rr q := by
-  have hq0 : q ≠ 0 := by intro h; rw [h] at hq; linarith
-  have hq2 : q ^ 2 + 1 ≠ 0 := by positivity
-  simp only [xs, beta, rr]
-  field_simp
-  ring
-
-theorem loc_id_II {q : ℝ} (hq : 2 ≤ q) : (1 - xs q) ^ 2 = (1 - beta q) * (1 - rr q) := by
-  have hq0 : q ≠ 0 := by intro h; rw [h] at hq; linarith
-  have hq2 : q ^ 2 + 1 ≠ 0 := by positivity
-  simp only [xs, beta, rr]
-  field_simp
-  ring
-
-theorem loc_id_III {q : ℝ} (hq : 2 ≤ q) : xs q * (1 - xs q) = beta q / 2 := by
-  simp only [beta]
-  ring
-
 theorem loc_logI {q : ℝ} (hq : 2 ≤ q) :
     2 * Real.log (xs q) = Real.log (1 - beta q) + Real.log (rr q) := by
-  obtain ⟨hb0, hb1⟩ := loc_beta_mem hq
-  obtain ⟨hr0, _⟩ := loc_rr_mem hq
-  have h := loc_id_I hq
+  obtain ⟨hb0, hb1⟩ := beta_mem_Ioo hq
+  obtain ⟨hr0, _⟩ := rr_mem_Ioo hq
+  have h := xs_sq_eq hq
   have h2 : Real.log ((xs q) ^ 2) = Real.log ((1 - beta q) * rr q) := by rw [h]
   rw [Real.log_pow, Real.log_mul (by linarith) (by linarith)] at h2
   push_cast at h2
@@ -651,9 +588,9 @@ theorem loc_logI {q : ℝ} (hq : 2 ≤ q) :
 
 theorem loc_logII {q : ℝ} (hq : 2 ≤ q) :
     2 * Real.log (1 - xs q) = Real.log (1 - beta q) + Real.log (1 - rr q) := by
-  obtain ⟨hb0, hb1⟩ := loc_beta_mem hq
-  obtain ⟨_, hr1⟩ := loc_rr_mem hq
-  have h := loc_id_II hq
+  obtain ⟨hb0, hb1⟩ := beta_mem_Ioo hq
+  obtain ⟨_, hr1⟩ := rr_mem_Ioo hq
+  have h := one_sub_xs_sq_eq hq
   have h2 : Real.log ((1 - xs q) ^ 2) = Real.log ((1 - beta q) * (1 - rr q)) := by rw [h]
   rw [Real.log_pow, Real.log_mul (by linarith) (by linarith)] at h2
   push_cast at h2
@@ -661,9 +598,9 @@ theorem loc_logII {q : ℝ} (hq : 2 ≤ q) :
 
 theorem loc_logIII {q : ℝ} (hq : 2 ≤ q) :
     Real.log (xs q) + Real.log (1 - xs q) = Real.log (beta q) + Real.log (1 / 2) := by
-  obtain ⟨hx0, hx1⟩ := loc_xs_mem hq
-  obtain ⟨hb0, hb1⟩ := loc_beta_mem hq
-  have h := loc_id_III hq
+  obtain ⟨hx0, hx1⟩ := xs_mem_Ioo hq
+  obtain ⟨hb0, hb1⟩ := beta_mem_Ioo hq
+  have h := xs_mul_one_sub_eq hq
   have h2 : Real.log (xs q * (1 - xs q)) = Real.log (beta q / 2) := by rw [h]
   rw [Real.log_mul (by linarith) (by linarith), Real.log_div (by linarith) (by norm_num)] at h2
   have : Real.log (1 / 2 : ℝ) = -Real.log 2 := by rw [Real.log_div (by norm_num) (by norm_num)]; simp
@@ -783,9 +720,9 @@ theorem loc_step2 {q : ℝ} (hq : 2 ≤ q) (hw : ∀ a b c d, 0 ≤ w11 a b c d)
     rw [hxorTrueSum, hxorFalseSum, hcndXorTrue, hcndXorFalse]
     ring
   -- apply the generic chain-rule identity twice
-  obtain ⟨hxs0, hxs1⟩ := loc_xs_mem hq
-  obtain ⟨hb0, hb1⟩ := loc_beta_mem hq
-  obtain ⟨hr0, hr1⟩ := loc_rr_mem hq
+  obtain ⟨hxs0, hxs1⟩ := xs_mem_Ioo hq
+  obtain ⟨hb0, hb1⟩ := beta_mem_Ioo hq
+  obtain ⟨hr0, hr1⟩ := rr_mem_Ioo hq
   have hc1 := loc_chain2 m00 m01 m10 m11v (xs q) (xs q) (xs q)
     (hm00 ▸ loc_pr_nonneg hw _) (hm01 ▸ loc_pr_nonneg hw _)
     (hm10 ▸ loc_pr_nonneg hw _) (hm11v ▸ loc_pr_nonneg hw _)
@@ -820,7 +757,7 @@ theorem loc_step2 {q : ℝ} (hq : 2 ≤ q) (hw : ∀ a b c d, 0 ≤ w11 a b c d)
   have hm10nn := hm10 ▸ loc_pr_nonneg hw (fun y0 y1 (_ : Bool) (_ : Bool) => y0 && (!y1))
   have hm11vnn := hm11v ▸ loc_pr_nonneg hw (fun y0 y1 (_ : Bool) (_ : Bool) => y0 && y1)
   have hklbnonneg : 0 ≤ klb (m10 + m11v) (xs q) := by
-    apply loc_klb_nonneg
+    apply klb_nonneg
     · exact ⟨by linarith, by linarith⟩
     · exact ⟨hxs0, hxs1⟩
   rw [hpTrue] at hE1id

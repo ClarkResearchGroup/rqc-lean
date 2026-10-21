@@ -1,7 +1,6 @@
 import ExactEntropy.Noisy.ProofIneq
-import Mathlib.MeasureTheory.Constructions.Pi
-import Mathlib.MeasureTheory.Integral.Prod
-import RqcLean.Matrix.SpecSum
+import RqcLean.Analysis.KL
+import RqcLean.Matrix.TracePower
 
 /-!
 # Theorem N(1): the noise-floor bound for the effect chain started at `1`
@@ -9,8 +8,8 @@ import RqcLean.Matrix.SpecSum
 Proof of `NoisyStatement.TheoremN1` and `NoisyStatement.TheoremN1explicit`:
 
 * path space: joint continuity of `chain` (`continuous_chain`), positivity (`chain_posSemidef`), and the bridge
-  `integral_chain : ∫ f(X_t) dP_t = Ek K t f X` for continuous `f` (Fubini on `Measure.pi`, peeling the first
-  coordinate, as in `Rate.integral_cons`);
+  `integral_chain : ∫ f(X_t) dP_t = Ek K t f X` for continuous `f` (`Rqc.Chain.integral_chain_of_continuous`
+  through the bridges of `ProofP`);
 * `Wy_eq`: `E (tr X_t)² = d² W_t`, `E[d tr X_t² − (tr X_t)²] = d² ŷ_t` (from `SN_succ`);
 * `log_d_sub_vNE_le`: `log d − S(X/tr X) ≤ log(d tr X²/(tr X)²)` for `X ⪰ 0`, `tr X > 0` (`S ≥ S₂`, Jensen via
   `log x ≤ x − 1`; zero eigenvalues allowed);
@@ -35,89 +34,30 @@ instance (t : ℕ) : IsProbabilityMeasure (pathMeasure (d := d) t) := by
 
 /-! ## The chain on path space -/
 
-theorem continuous_effStep_comp (K : ι → Matrix (Fin d) (Fin d) ℂ) {Y : Type*} [TopologicalSpace Y]
-    {g : Y → UG d} {h : Y → Matrix (Fin d) (Fin d) ℂ} (hg : Continuous g) (hh : Continuous h) :
-    Continuous fun y => effStep K (g y) (h y) := by
-  unfold effStep
-  refine continuous_finsetSum _ fun i _ => ?_
-  exact (continuous_const.matrix_mul ((((continuous_coe.comp hg).matrix_conjTranspose).matrix_mul
-    hh).matrix_mul (continuous_coe.comp hg))).matrix_mul continuous_const
-
-theorem chain_cons (K : ι → Matrix (Fin d) (Fin d) ℂ) (t : ℕ) (X : Matrix (Fin d) (Fin d) ℂ) (u : UG d)
-    (V : Fin t → UG d) : chain K (t + 1) X (Fin.cons u V) = chain K t (effStep K u X) V := by
-  simp only [chain, Fin.cons_zero, Fin.tail_cons]
-
 theorem chain_succ (K : ι → Matrix (Fin d) (Fin d) ℂ) (t : ℕ) (X : Matrix (Fin d) (Fin d) ℂ)
-    (V : Fin (t + 1) → UG d) : chain K (t + 1) X V = chain K t (effStep K (V 0) X) (Fin.tail V) := by
-  simp only [chain]
+    (V : Fin (t + 1) → UG d) : chain K (t + 1) X V = chain K t (effStep K (V 0) X) (Fin.tail V) := rfl
 
 theorem continuous_chain (K : ι → Matrix (Fin d) (Fin d) ℂ) (t : ℕ) :
-    Continuous fun p : Matrix (Fin d) (Fin d) ℂ × (Fin t → UG d) => chain K t p.1 p.2 := by
-  induction t with
-  | zero => exact continuous_fst
-  | succ t h =>
-    have hs : Continuous fun p : Matrix (Fin d) (Fin d) ℂ × (Fin (t + 1) → UG d) => p.2 0 :=
-      (continuous_apply (0 : Fin (t + 1))).comp continuous_snd
-    have ht : Continuous fun p : Matrix (Fin d) (Fin d) ℂ × (Fin (t + 1) → UG d) => Fin.tail p.2 :=
-      continuous_pi fun i => (continuous_apply i.succ).comp continuous_snd
-    have hE : Continuous fun p : Matrix (Fin d) (Fin d) ℂ × (Fin (t + 1) → UG d) => effStep K (p.2 0) p.1 :=
-      continuous_effStep_comp K hs continuous_fst
-    have h1 : Continuous fun p : Matrix (Fin d) (Fin d) ℂ × (Fin (t + 1) → UG d) =>
-        (effStep K (p.2 0) p.1, Fin.tail p.2) := hE.prodMk ht
-    have e : (fun p : Matrix (Fin d) (Fin d) ℂ × (Fin (t + 1) → UG d) => chain K (t + 1) p.1 p.2)
-        = (fun q : Matrix (Fin d) (Fin d) ℂ × (Fin t → UG d) => chain K t q.1 q.2)
-          ∘ (fun p : Matrix (Fin d) (Fin d) ℂ × (Fin (t + 1) → UG d) => (effStep K (p.2 0) p.1, Fin.tail p.2)) := by
-      funext p; exact chain_succ K t p.1 p.2
-    rw [e]
-    exact h.comp h1
+    Continuous fun p : Matrix (Fin d) (Fin d) ℂ × (Fin t → UG d) => chain K t p.1 p.2 :=
+  (Chain.continuous_chain (continuous_effStep_pair K) t).congr fun p =>
+    (chain_eq_chain K t p.1 p.2).symm
 
 theorem effStep_posSemidef (K : ι → Matrix (Fin d) (Fin d) ℂ) (u : UG d) {X : Matrix (Fin d) (Fin d) ℂ}
-    (hX : X.PosSemidef) : (effStep K u X).PosSemidef := by
-  unfold effStep
-  exact posSemidef_sum _ fun i _ =>
-    (hX.conjTranspose_mul_mul_same (u : Matrix (Fin d) (Fin d) ℂ)).conjTranspose_mul_mul_same (K i)
+    (hX : X.PosSemidef) : (effStep K u X).PosSemidef :=
+  posSemidef_krausAdj_conj K _ hX
 
-theorem chain_posSemidef (K : ι → Matrix (Fin d) (Fin d) ℂ) :
-    ∀ (t : ℕ) (X : Matrix (Fin d) (Fin d) ℂ) (V : Fin t → UG d), X.PosSemidef → (chain K t X V).PosSemidef
-  | 0, _, _, hX => hX
-  | t + 1, _, _, hX => chain_posSemidef K t _ _ (effStep_posSemidef K _ hX)
+theorem chain_posSemidef (K : ι → Matrix (Fin d) (Fin d) ℂ) (t : ℕ) (X : Matrix (Fin d) (Fin d) ℂ)
+    (V : Fin t → UG d) (hX : X.PosSemidef) : (chain K t X V).PosSemidef := by
+  rw [chain_eq_chain]
+  exact Chain.chain_mem (A := {Y : Matrix (Fin d) (Fin d) ℂ | Y.PosSemidef})
+    (fun g _ hy => effStep_posSemidef K g hy) hX t V
 
 /-- **Bridge.** `∫ f(X_t) dP_t = E f(X_t)` (Markov form) for continuous `f`. -/
 theorem integral_chain (K : ι → Matrix (Fin d) (Fin d) ℂ) (f : Matrix (Fin d) (Fin d) ℂ → ℂ)
-    (hf : Continuous f) (t : ℕ) :
-    ∀ X : Matrix (Fin d) (Fin d) ℂ, ∫ V, f (chain K t X V) ∂(pathMeasure t) = Ek K t f X := by
-  induction t with
-  | zero =>
-    intro X
-    show ∫ V, f X ∂(pathMeasure 0) = f X
-    simp
-  | succ t ih =>
-    intro X
-    let e := MeasurableEquiv.piFinSuccAbove (fun _ : Fin (t + 1) => UG d) 0
-    have hmp : MeasurePreserving e (pathMeasure (d := d) (t + 1)) (haarU.prod (pathMeasure t)) :=
-      measurePreserving_piFinSuccAbove (fun _ => haarU) 0
-    let F : UG d × (Fin t → UG d) → ℂ := fun p => f (chain K t (effStep K p.1 X) p.2)
-    have hF : ∀ V, f (chain K (t + 1) X V) = F (e V) := by
-      intro V
-      have hV : V = e.symm (e V) := (e.symm_apply_apply V).symm
-      conv_lhs => rw [hV]
-      rw [MeasurableEquiv.piFinSuccAbove_symm_apply]
-      simp only [F, Fin.insertNthEquiv, Equiv.coe_fn_mk]
-      rw [Fin.insertNth_zero', chain_cons]
-    have hE : Continuous fun p : UG d × (Fin t → UG d) => effStep K p.1 X :=
-      continuous_effStep_comp K continuous_fst continuous_const
-    have hFc : Continuous F := hf.comp ((continuous_chain K t).comp (hE.prodMk continuous_snd))
-    calc ∫ V, f (chain K (t + 1) X V) ∂(pathMeasure (t + 1)) = ∫ V, F (e V) ∂(pathMeasure (t + 1)) := by
-          simp_rw [hF]
-      _ = ∫ p, F p ∂(haarU.prod (pathMeasure t)) := hmp.integral_comp e.measurableEmbedding F
-      _ = ∫ u, ∫ V, F (u, V) ∂(pathMeasure t) ∂haarU :=
-          integral_prod F (hFc.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _))
-      _ = Ek K (t + 1) f X := by
-          rw [Ek_succ]
-          congr 1
-          funext u
-          show ∫ V, f (chain K t (effStep K u X) V) ∂(pathMeasure t) = _
-          exact ih _
+    (hf : Continuous f) (t : ℕ) (X : Matrix (Fin d) (Fin d) ℂ) :
+    ∫ V, f (chain K t X V) ∂(pathMeasure t) = Ek K t f X := by
+  simp_rw [chain_eq_chain, Ek_eq_kernelPow]
+  exact Chain.integral_chain_of_continuous (μ := haarU) (continuous_effStep_pair K) hf X t
 
 /-- real-valued version of the bridge -/
 theorem integral_chain_real (K : ι → Matrix (Fin d) (Fin d) ℂ) (g : Matrix (Fin d) (Fin d) ℂ → ℝ)
@@ -161,38 +101,12 @@ theorem Wy_eq (K : ι → Matrix (Fin d) (Fin d) ℂ) (hd : 2 ≤ d) (hL : (Lst 
 
 /-! ## Entropy versus purity -/
 
-/-- `∑ μ log μ ≤ log ∑ μ²` for a probability vector `μ ≥ 0` (Jensen; zero entries allowed) -/
-theorem sum_mul_log_le_log_sum_sq (μ : Fin d → ℝ) (h0 : ∀ i, 0 ≤ μ i) (h1 : ∑ i, μ i = 1) :
-    ∑ i, μ i * Real.log (μ i) ≤ Real.log (∑ i, μ i ^ 2) := by
-  set m := ∑ i, μ i ^ 2 with hm
-  have hm0 : 0 < m := by
-    rcases (Finset.sum_nonneg fun i (_ : i ∈ Finset.univ) => sq_nonneg (μ i)).eq_or_lt with h | h
-    · exfalso
-      have hz := (Finset.sum_eq_zero_iff_of_nonneg fun i _ => sq_nonneg (μ i)).mp h.symm
-      have : ∑ i, μ i = 0 := Finset.sum_eq_zero fun i hi => pow_eq_zero_iff (n := 2) (by norm_num) |>.mp (hz i hi)
-      linarith
-    · exact h
-  have hterm : ∀ i, μ i * Real.log (μ i) - μ i * Real.log m ≤ μ i ^ 2 / m - μ i := by
-    intro i
-    rcases (h0 i).eq_or_lt with h | h
-    · rw [← h]; simp
-    · have := Real.log_le_sub_one_of_pos (div_pos h hm0)
-      rw [Real.log_div h.ne' hm0.ne'] at this
-      have e : μ i ^ 2 / m - μ i = μ i * (μ i / m - 1) := by field_simp
-      rw [e, ← mul_sub]
-      exact mul_le_mul_of_nonneg_left this h.le
-  have hs := Finset.sum_le_sum fun i (_ : i ∈ Finset.univ) => hterm i
-  rw [Finset.sum_sub_distrib, Finset.sum_sub_distrib, ← Finset.sum_mul, h1, ← Finset.sum_div, ← hm,
-    div_self hm0.ne'] at hs
-  linarith
-
 /-- `log d − S(X/tr X) ≤ log(d tr X² / (tr X)²)` for `X ⪰ 0` with `tr X > 0` -/
 theorem log_d_sub_vNE_le {Y : Matrix (Fin d) (Fin d) ℂ} (hY : Y.PosSemidef) (hT : 0 < Y.trace.re)
     (hd : 0 < d) :
     Real.log d - vNE Y ≤ Real.log (d * (Y * Y).trace.re / Y.trace.re ^ 2) := by
-  have h1 := Rqc.specSum_pow hY.1 1
-  have h2 := Rqc.specSum_pow hY.1 2
-  rw [Rqc.specSum_of_isHermitian hY.1] at h1 h2
+  have h1 := (Rqc.trace_pow_eq_sum hY.1 1).symm
+  have h2 := (Rqc.trace_pow_eq_sum hY.1 2).symm
   simp only [pow_one] at h1
   rw [sq Y] at h2
   set T := Y.trace.re with hTdef
@@ -207,7 +121,7 @@ theorem log_d_sub_vNE_le {Y : Matrix (Fin d) (Fin d) ℂ} (hY : Y.PosSemidef) (h
     simp only [hμ]; rw [← Finset.sum_div, h1, div_self hT.ne']
   have hmsq : ∑ i, μ i ^ 2 = (Y * Y).trace.re / T ^ 2 := by
     simp only [hμ, div_pow]; rw [← Finset.sum_div, h2]
-  have hJ := sum_mul_log_le_log_sum_sq μ hμ0 hμ1
+  have hJ := Rqc.sum_mul_log_le_log_sum_sq μ hμ0 hμ1
   rw [hmsq] at hJ
   have hd' : (0 : ℝ) < d := Nat.cast_pos.mpr hd
   have hq : 0 < (Y * Y).trace.re / T ^ 2 := by
@@ -227,7 +141,7 @@ theorem log_d_sub_vNE_le {Y : Matrix (Fin d) (Fin d) ℂ} (hY : Y.PosSemidef) (h
 
 theorem trace_re_sq_ofReal {Y : Matrix (Fin d) (Fin d) ℂ} (hY : Y.IsHermitian) :
     ((Y.trace.re ^ 2 : ℝ) : ℂ) = Y.trace ^ 2 := by
-  rw [Complex.ofReal_pow, trace_ofReal_re hY]
+  rw [Complex.ofReal_pow, ← trace_eq_ofReal hY]
 
 theorem theoremN1 : TheoremN1 := by
   intro d hd ι _ K hL t
@@ -266,7 +180,7 @@ theorem theoremN1 : TheoremN1 := by
       (continuous_const.mul ((continuous_const.mul (continuous_id.matrix_mul continuous_id).matrix_trace).sub
         (continuous_id.matrix_trace.pow 2))) t 1 (fun V => by
         rw [Complex.ofReal_div, Complex.ofReal_sub, Complex.ofReal_mul, trace_re_sq_ofReal (hherm V),
-          trace_ofReal_re (mul_self_isHermitian (hherm V))]
+          ← trace_eq_ofReal (mul_self_isHermitian (hherm V))]
         push_cast; ring)
     rw [this, Ek_const_mul]
     have e : (fun Y : Matrix (Fin d) (Fin d) ℂ => (d : ℂ) * (Y * Y).trace - Y.trace ^ 2)
@@ -280,7 +194,7 @@ theorem theoremN1 : TheoremN1 := by
   have hZ1 : ∫ V, (X V).trace.re / d ∂P = 1 := by
     have := integral_chain_real K (fun Y => Y.trace.re / d) (fun Y => (1 / (d : ℂ)) * Y.trace)
       (continuous_const.mul continuous_id.matrix_trace) t 1 (fun V => by
-        rw [Complex.ofReal_div, trace_ofReal_re (hherm V)]
+        rw [Complex.ofReal_div, ← trace_eq_ofReal (hherm V)]
         push_cast; ring)
     rw [this, Ek_const_mul, Ek_trace K hd, trace_Lst_eq K hL, div_self hdC, one_pow, one_mul,
       Matrix.trace_one, Fintype.card_fin, one_div, inv_mul_cancel₀ hdC, Complex.one_re]

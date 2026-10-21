@@ -136,6 +136,12 @@ theorem R2_le (hξ : |ξ| ≤ 1 / 2) (n : ℕ) : R2 n ξ ≤ CR n * ξ ^ 2 := by
 
 end Normalise
 
+/-- `mt` is invariant under nonzero real rescaling -/
+theorem mt_smul {d : ℕ} {c : ℝ} (hc : c ≠ 0) (k : ℕ) (Y : Mat d) : mt k (c • Y) = mt k Y := by
+  unfold mt
+  rw [smul_pow, Matrix.trace_smul, Matrix.trace_smul, Complex.smul_re, Complex.smul_re, smul_eq_mul,
+    smul_eq_mul, mul_pow, mul_left_comm, mul_div_mul_left _ _ (pow_ne_zero k hc)]
+
 open Normalise (R2 CR)
 
 /-! ## The functions `ξ(U)`, `L_mon(U)` -/

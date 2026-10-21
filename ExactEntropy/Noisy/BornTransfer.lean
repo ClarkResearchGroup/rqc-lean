@@ -110,10 +110,6 @@ theorem continuous_bornDensity (K : ι → Matrix (Fin d) (Fin d) ℂ) (t : ℕ)
   unfold bornDensity
   exact (Complex.continuous_re.comp (continuous_chain_one K t).matrix_trace).div_const _
 
-theorem integrable_of_continuous_path {t : ℕ} {g : (Fin t → U d) → ℝ} (hg : Continuous g) :
-    Integrable g (pathMeasure t) :=
-  hg.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
-
 /-- `E_P Z_t = 1`, from the first-moment part of Theorem P -/
 theorem integral_bornDensity (K : ι → Matrix (Fin d) (Fin d) ℂ) (hd : 2 ≤ d)
     (hL : (Lst K).trace.re = d) (t : ℕ) : ∫ V, bornDensity K t V ∂(pathMeasure t) = 1 := by
@@ -122,7 +118,7 @@ theorem integral_bornDensity (K : ι → Matrix (Fin d) (Fin d) ℂ) (hd : 2 ≤
     (chain_posSemidef K t 1 V Matrix.PosSemidef.one).1
   have h := integral_chain_real K (fun Y => Y.trace.re / d) (fun Y => (1 / (d : ℂ)) * Y.trace)
     (continuous_const.mul continuous_id.matrix_trace) t 1 (fun V => by
-      rw [Complex.ofReal_div, trace_ofReal_re (hherm V)]
+      rw [Complex.ofReal_div, ← trace_eq_ofReal (hherm V)]
       push_cast; ring)
   show ∫ V, (chain K t 1 V).trace.re / d ∂(pathMeasure t) = 1
   rw [h, Ek_const_mul, (theoremP d hd ι K t 1).2, trace_Lst_eq K hL, div_self hdC, one_pow, one_mul,
@@ -136,9 +132,9 @@ theorem integral_bornDensity_sub_one_sq (K : ι → Matrix (Fin d) (Fin d) ℂ) 
   have hZ1 := integral_bornDensity K hd hL t
   have hZc := continuous_bornDensity K t
   have hi2 : Integrable (fun V => bornDensity K t V ^ 2) (pathMeasure t) :=
-    integrable_of_continuous_path (hZc.pow 2)
+    Rqc.integrable_of_continuous (pathMeasure t) (hZc.pow 2)
   have hi1 : Integrable (fun V => 2 * bornDensity K t V) (pathMeasure t) :=
-    (integrable_of_continuous_path hZc).const_mul 2
+    (Rqc.integrable_of_continuous (pathMeasure t) hZc).const_mul 2
   have e : (fun V => (bornDensity K t V - 1) ^ 2)
       = fun V => (bornDensity K t V ^ 2 - 2 * bornDensity K t V) + 1 := by funext V; ring
   have hi3 : Integrable (fun V => bornDensity K t V ^ 2 - 2 * bornDensity K t V) (pathMeasure t) :=
@@ -152,7 +148,8 @@ theorem isProbabilityMeasure_bornMeasure (K : ι → Matrix (Fin d) (Fin d) ℂ)
   refine ⟨?_⟩
   unfold bornMeasure
   rw [withDensity_apply _ MeasurableSet.univ, Measure.restrict_univ,
-    ← ofReal_integral_eq_lintegral_ofReal (integrable_of_continuous_path (continuous_bornDensity K t))
+    ← ofReal_integral_eq_lintegral_ofReal
+      (Rqc.integrable_of_continuous (pathMeasure t) (continuous_bornDensity K t))
       (ae_of_all _ (bornDensity_nonneg K t)), integral_bornDensity K hd hL t, ENNReal.ofReal_one]
 
 /-- `∫ f dQ = ∫ Z f dP` -/
@@ -173,9 +170,10 @@ theorem integral_abs_le_sqrt {t : ℕ} {g : (Fin t → U d) → ℝ} (hg : Conti
   have hgc : Continuous fun V => |g V| := hg.abs
   have h0 : 0 ≤ ∫ V, (|g V| - m) ^ 2 ∂(pathMeasure t) :=
     integral_nonneg fun V => sq_nonneg _
-  have hi2 : Integrable (fun V => |g V| ^ 2) (pathMeasure t) := integrable_of_continuous_path (hgc.pow 2)
+  have hi2 : Integrable (fun V => |g V| ^ 2) (pathMeasure t) :=
+    Rqc.integrable_of_continuous (pathMeasure t) (hgc.pow 2)
   have hi1 : Integrable (fun V => 2 * m * |g V|) (pathMeasure t) :=
-    (integrable_of_continuous_path hgc).const_mul _
+    (Rqc.integrable_of_continuous (pathMeasure t) hgc).const_mul _
   have e : (fun V => (|g V| - m) ^ 2) = fun V => (|g V| ^ 2 - 2 * m * |g V|) + m ^ 2 := by
     funext V; ring
   have hi3 : Integrable (fun V => |g V| ^ 2 - 2 * m * |g V|) (pathMeasure t) := hi2.sub hi1
@@ -190,7 +188,7 @@ theorem bornClose_of_var (K : ι → Matrix (Fin d) (Fin d) ℂ) (t : ℕ) {B : 
     (h2 : ∫ V, (bornDensity K t V - 1) ^ 2 ∂(pathMeasure t) ≤ B) : BornClose K t B := by
   set Z := bornDensity K t with hZdef
   have hZc : Continuous Z := continuous_bornDensity K t
-  have hZi : Integrable Z (pathMeasure t) := integrable_of_continuous_path hZc
+  have hZi : Integrable Z (pathMeasure t) := Rqc.integrable_of_continuous (pathMeasure t) hZc
   have hZ1i : Integrable (fun V => Z V - 1) (pathMeasure t) := hZi.sub (integrable_const _)
   have hE : ∫ V, (Z V - 1) ∂(pathMeasure t) = 0 := by
     rw [integral_sub hZi (integrable_const _), h1]
@@ -231,7 +229,7 @@ theorem bornClose_of_var (K : ι → Matrix (Fin d) (Fin d) ℂ) (t : ℕ) {B : 
         constructor <;> linarith [(hab V).1, (hab V).2]
       exact mul_le_mul_of_nonneg_right this (abs_nonneg _)
     have hgi : Integrable (fun V => (b - a) / 2 * |Z V - 1|) (pathMeasure t) :=
-      (integrable_of_continuous_path (hZc.sub continuous_const).abs).const_mul _
+      (Rqc.integrable_of_continuous (pathMeasure t) (hZc.sub continuous_const).abs).const_mul _
     have hba : 0 ≤ (b - a) / 2 := by
       have := (hab (Classical.arbitrary _)).1
       have := (hab (Classical.arbitrary _)).2
@@ -295,10 +293,11 @@ theorem Wy_snd_le (K : ι → Matrix (Fin d) (Fin d) ℂ) (hd : 2 ≤ d) (hL : (
     Complex.continuous_re.comp ((continuous_chain_one K t).matrix_mul (continuous_chain_one K t)).matrix_trace
   have hiN : Integrable (fun V : Fin t → U d => (d * (chain K t 1 V * chain K t 1 V).trace.re
       - (chain K t 1 V).trace.re ^ 2) / (d : ℝ) ^ 2) (pathMeasure t) :=
-    integrable_of_continuous_path (((continuous_const.mul hc2).sub (hc1.pow 2)).div_const _)
+    Rqc.integrable_of_continuous (pathMeasure t)
+      (((continuous_const.mul hc2).sub (hc1.pow 2)).div_const _)
   have hiZ : Integrable (fun V : Fin t → U d => ((d : ℝ) - 1) * ((chain K t 1 V).trace.re / d) ^ 2)
       (pathMeasure t) :=
-    integrable_of_continuous_path (continuous_const.mul ((hc1.div_const _).pow 2))
+    Rqc.integrable_of_continuous (pathMeasure t) (continuous_const.mul ((hc1.div_const _).pow 2))
   rw [← h2, ← h1, ← integral_const_mul]
   refine integral_mono hiN hiZ fun V => ?_
   have hq := trace_mul_self_le_sq (chain_posSemidef K t 1 V Matrix.PosSemidef.one)

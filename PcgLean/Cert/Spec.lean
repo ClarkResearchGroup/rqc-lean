@@ -60,4 +60,14 @@ structure InUnit (s1 s2 p1 p2 : ℚ) : Prop where
   p12 : p1 ≤ p2
   p2_le : p2 ≤ 1
 
+/-! ## Casts `ℚ → ℝ` -/
+
+lemma cast_tilt (a p : ℚ) : ((Cert.tilt a p : ℚ) : ℝ) = PCG.tilt (a : ℝ) (p : ℝ) := by
+  unfold Cert.tilt PCG.tilt; push_cast; rfl
+
+lemma cast_sig (cs : Case) (s p : ℚ) :
+    ((sig cs s p : ℚ) : ℝ) = (1 - (s : ℝ)) * PCG.tilt (cs.a0 : ℝ) (p : ℝ)
+      + (s : ℝ) * PCG.tilt (cs.a1 : ℝ) (p : ℝ) := by
+  unfold sig; push_cast; rw [cast_tilt, cast_tilt]
+
 end PCG.Cert

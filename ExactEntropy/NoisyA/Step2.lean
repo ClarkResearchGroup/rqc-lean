@@ -34,7 +34,7 @@ Convention (that of `Twirl2` and of the effect chain `NoisyStatement.effStep`): 
   `abs_integral_re_step2_sub_le_NF`.
 * **`integral_step2_pathwise`**, **`abs_integral_step2_pathwise_sub_le`**: the same two statements with the real
   integrand `d^{n−1}(monC1 n σ C_B + monC2 n σ C_B + noiseL n K σ)` of `Pathwise.pathwise_step1`, written unfolded
-  (`Pathwise` is not imported; `simp only [monC1, monC2, noiseL, noiseMap]` matches it syntactically).
+  (`Pathwise` is not imported; `simp only [monC1, monC2, noiseL, krausAdj]` matches it syntactically).
 * Bridge to `Statement.mt`: `mt_eq_mtr` (`mt k X = m̃_k(X / tr X)` for `k ≥ 1`).
 
 Note: `E[c1 + c2] = −nη₁ m̃_n + v_B 𝖠_n + O(…)` (plan Decision 4), and `E cN = nη₁ m̃_n + γ_eff 𝖡_n` exactly, so the
@@ -138,10 +138,6 @@ theorem integral_trace_noise (ρ : Mat d) (K : ι → Mat d) (k : ℕ) (hd : 2 �
 /-- `m̃_k(ρ) = (1/d) tr (dρ)ᵏ = d^{k−1} tr ρᵏ` (real part of the trace; `m̃_0 = 1` for `d > 0`) -/
 def mtr (ρ : Mat d) (k : ℕ) : ℝ := (d : ℝ) ^ k * (ρ ^ k).trace.re / d
 
-theorem coe_re_trace {A : Mat d} (hA : A.IsHermitian) : ((A.trace.re : ℝ) : ℂ) = A.trace := by
-  have h : star A.trace = A.trace := by rw [← trace_conjTranspose, hA.eq]
-  exact Complex.conj_eq_iff_re.mp h
-
 variable {ρ : Mat d}
 
 /-- `d^{j−1} tr ρʲ = m̃_j` for `j ≥ 1` -/
@@ -151,7 +147,7 @@ theorem scale (hρ : ρ.IsHermitian) (hd : 0 < d) {j : ℕ} (hj : 1 ≤ j) :
   have hd' : (d : ℂ) ≠ 0 := by exact_mod_cast hd.ne'
   unfold mtr
   push_cast
-  rw [coe_re_trace (hρ.pow _), pow_succ (d : ℂ) i]
+  rw [← Rqc.trace_eq_ofReal (hρ.pow _), pow_succ (d : ℂ) i]
   field_simp
 
 /-- `d^{n−1} tr ρ^{a+1} tr ρ^{n−1−a} = d m̃_{a+1} m̃_{n−1−a}` for `a < n − 1` -/
@@ -204,7 +200,7 @@ theorem integral_c1 (C : Mat d) (hρ : ρ.IsHermitian) (hC : C.IsHermitian) (hd 
     (hn : 1 ≤ n) :
     ∫ U, (d : ℂ) ^ (n - 1) * c1 n (sg U ρ) C ∂haarU = ((n * mtr ρ n * C.trace.re / d : ℝ) : ℂ) := by
   set c := C.trace.re
-  have hc : C.trace = (c : ℂ) := (coe_re_trace hC).symm
+  have hc : C.trace = (c : ℂ) := Rqc.trace_eq_ofReal hC
   unfold c1
   rw [integral_const_mul, integral_const_mul, integral_trace_sg_pow_mul ρ C n hd, hc]
   calc (d : ℂ) ^ (n - 1) * (n * ((ρ ^ n).trace * c / d))
@@ -228,9 +224,9 @@ theorem integral_c2 (C : Mat d) (hρ : ρ.IsHermitian) (hC : C.IsHermitian) (hd 
     nlinarith
   set c := C.trace.re
   set c' := (C * C).trace.re
-  have hc : C.trace = (c : ℂ) := (coe_re_trace hC).symm
+  have hc : C.trace = (c : ℂ) := Rqc.trace_eq_ofReal hC
   have hCC : (C * C).IsHermitian := by rw [← sq]; exact hC.pow 2
-  have hc' : (C * C).trace = (c' : ℂ) := (coe_re_trace hCC).symm
+  have hc' : (C * C).trace = (c' : ℂ) := Rqc.trace_eq_ofReal hCC
   unfold c2
   rw [integral_const_mul, integral_const_mul,
     integral_finsetSum _ (fun a _ => integrable_haarU_of_continuous _ (continuous_word ρ C _ _))]
@@ -298,7 +294,7 @@ theorem integral_cN (K : ι → Mat d) (hρ : ρ.IsHermitian) (htr : ρ.trace = 
     have e1 : ∑ i, (K i * (K i)ᴴ).trace = (Lst K).trace := by
       unfold Lst; rw [Matrix.trace_sum]
       exact Finset.sum_congr rfl fun i _ => Matrix.trace_mul_comm _ _
-    rw [e1, ← coe_re_trace (NoisyA.Rates.Lst_psd K).1, NoisyA.Rates.eta1_mul K hd0]
+    rw [e1, Rqc.trace_eq_ofReal (NoisyStatement.Lst_posSemidef K).1, NoisyA.Rates.eta1_mul K hd0]
     push_cast; ring
   unfold cN
   rw [integral_const_mul, integral_const_mul, integral_trace_noise ρ K (n - 1) hd,

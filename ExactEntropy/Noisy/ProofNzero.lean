@@ -13,7 +13,8 @@ import Mathlib.Algebra.Polynomial.Roots
   polynomial of degree `≤ d − 1` in `z_n`. Hence `N · haar ≤ d − 1` for all `N`.
 * `haar_effStep_eq_zero`: for `X ⪰ 0`, `X ≠ 0`, `haar {u | Φ*(u† X u) = 0} = 0`: with `L' = A Λ A†`, `X = B M B†`,
   `tr Φ*(u†Xu) = tr(L' u† X u) = ∑ᵢⱼ λᵢ μⱼ |(B† u A)ⱼᵢ|²`, so the set lies in `{u | (B† u A)_{j₀ i₀} = 0}`.
-* induction on `t` with `piFinSuccAbove` (Fubini) as in `integral_chain`.
+* `measure_chain_eq_zero_aux`: induction on `t` is `Rqc.Chain.ae_chain_mem` for the invariant cone of positive
+  semidefinite matrices and the measurable set `{X ≠ 0}`.
 -/
 
 open Matrix MeasureTheory Rqc Filter Topology Polynomial
@@ -314,9 +315,6 @@ theorem haar_trace_conj_eq_zero (hd : 0 < d) {L X : Matrix (Fin d) (Fin d) ℂ} 
   have : ‖W j0 i0‖ = 0 := by nlinarith [norm_nonneg (W j0 i0)]
   exact norm_eq_zero.mp this
 
-theorem Lfw_posSemidef (K : ι → Matrix (Fin d) (Fin d) ℂ) : (Lfw K).PosSemidef :=
-  posSemidef_sum _ fun i _ => posSemidef_self_mul_conjTranspose (K i)
-
 /-- for `X ⪰ 0`, `X ≠ 0` and `Φ(1) ≠ 0`, `Φ*(u† X u) ≠ 0` for Haar-a.e. `u` -/
 theorem haar_effStep_eq_zero (hd : 0 < d) (K : ι → Matrix (Fin d) (Fin d) ℂ) (hK : Lfw K ≠ 0)
     {X : Matrix (Fin d) (Fin d) ℂ} (hX : X.PosSemidef) (hX0 : X ≠ 0) :
@@ -328,71 +326,42 @@ theorem haar_effStep_eq_zero (hd : 0 < d) (K : ι → Matrix (Fin d) (Fin d) ℂ
 
 /-! ## On path space -/
 
-theorem measure_chain_eq_zero_aux (hd : 0 < d) (K : ι → Matrix (Fin d) (Fin d) ℂ) (hK : Lfw K ≠ 0) :
-    ∀ (t : ℕ) (X : Matrix (Fin d) (Fin d) ℂ), X.PosSemidef → X ≠ 0 →
-      pathMeasure t {V | chain K t X V = 0} = 0
-  | 0, X, _, hX0 => by
-    have : {V : Fin 0 → UG d | chain K 0 X V = 0} = ∅ := by
-      ext V
-      simp only [Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false]
-      exact hX0
-    rw [this, measure_empty]
-  | t + 1, X, hX, hX0 => by
-    let e := MeasurableEquiv.piFinSuccAbove (fun _ : Fin (t + 1) => UG d) 0
-    have hmp : MeasurePreserving e (pathMeasure (d := d) (t + 1)) (haarU.prod (pathMeasure t)) :=
-      measurePreserving_piFinSuccAbove (fun _ => haarU) 0
-    set S' : Set (UG d × (Fin t → UG d)) := {p | chain K t (effStep K p.1 X) p.2 = 0} with hS'
-    have hS'm : MeasurableSet S' := by
-      have hc : Continuous fun p : UG d × (Fin t → UG d) => chain K t (effStep K p.1 X) p.2 :=
-        (continuous_chain K t).comp
-          ((continuous_effStep_comp K continuous_fst continuous_const).prodMk continuous_snd)
-      exact (isClosed_singleton.preimage hc).measurableSet
-    have hpre : {V : Fin (t + 1) → UG d | chain K (t + 1) X V = 0} = e ⁻¹' S' := by
-      ext V
-      rw [Set.mem_preimage, Set.mem_ofPred_eq, chain_succ]
-      show _ ↔ chain K t (effStep K (e V).1 X) (e V).2 = 0
-      simp [e, MeasurableEquiv.piFinSuccAbove_apply]
-    rw [hpre, hmp.measure_preimage hS'm.nullMeasurableSet, Measure.prod_apply hS'm]
-    set Z := {u : UG d | effStep K u X = 0} with hZdef
-    have hZm : MeasurableSet Z := (isClosed_singleton.preimage (continuous_effStep K X)).measurableSet
-    have hZ : haarU Z = 0 := haar_effStep_eq_zero hd K hK hX hX0
-    have hle : ∀ u, pathMeasure t (Prod.mk u ⁻¹' S') ≤ Z.indicator 1 u := by
-      intro u
-      by_cases hu : u ∈ Z
-      · rw [Set.indicator_of_mem hu]; exact prob_le_one
-      · rw [Set.indicator_of_notMem hu]
-        exact le_of_eq (measure_chain_eq_zero_aux hd K hK t (effStep K u X) (effStep_posSemidef K u hX) hu)
-    refine le_antisymm ?_ zero_le
-    calc ∫⁻ u, pathMeasure t (Prod.mk u ⁻¹' S') ∂haarU ≤ ∫⁻ u, Z.indicator 1 u ∂haarU := lintegral_mono hle
-      _ = haarU Z := lintegral_indicator_one hZm
-      _ = 0 := hZ
+/-- `X_t ≠ 0` almost surely: the effect chain does not annihilate a nonzero positive semidefinite start
+(`Rqc.Chain.ae_chain_mem` with `A = {X ≠ 0}`, invariant cone `P` of positive semidefinite matrices) -/
+theorem measure_chain_eq_zero_aux (hd : 0 < d) (K : ι → Matrix (Fin d) (Fin d) ℂ) (hK : Lfw K ≠ 0)
+    (t : ℕ) (X : Matrix (Fin d) (Fin d) ℂ) (hX : X.PosSemidef) (hX0 : X ≠ 0) :
+    pathMeasure t {V | chain K t X V = 0} = 0 := by
+  have h : ∀ᵐ V ∂(Measure.pi fun _ : Fin t => haarU (d := d)), chain K t X V ∈ {Y | Y ≠ 0} := by
+    simp only [chain_eq_chain]
+    refine Chain.ae_chain_mem (φ := effStep K) (P := {Y : Matrix (Fin d) (Fin d) ℂ | Y.PosSemidef})
+      (A := {Y | Y ≠ 0}) (continuous_effStep_pair K).measurable
+      (fun g _ hy => effStep_posSemidef K g hy) (measurableSet_singleton 0).compl ?_ hX hX0 t
+    intro y hy hy0
+    exact measure_eq_zero_iff_ae_notMem.mp (haar_effStep_eq_zero hd K hK hy hy0)
+  exact measure_eq_zero_iff_ae_notMem.mpr h
+
+theorem Lfw_ne_zero (K : ι → Matrix (Fin d) (Fin d) ℂ) (hd : 0 < d) (hL : (Lst K).trace.re = d) :
+    Lfw K ≠ 0 := by
+  intro h
+  have := congrArg (fun A => (Matrix.trace A).re) h
+  simp only [trace_Lfw, hL, Matrix.trace_zero, Complex.zero_re] at this
+  have : (0 : ℝ) < d := Nat.cast_pos.mpr hd
+  linarith
 
 theorem chainNonzero : ChainNonzero := by
   intro d hd ι _ K hL t
   have hd0 : 0 < d := by omega
   have : NeZero d := ⟨by omega⟩
-  have hK : Lfw K ≠ 0 := by
-    intro h
-    have := congrArg (fun A => (Matrix.trace A).re) h
-    simp only [trace_Lfw, hL, Matrix.trace_zero, Complex.zero_re] at this
-    have : (0 : ℝ) < d := Nat.cast_pos.mpr hd0
-    linarith
-  exact measure_chain_eq_zero_aux hd0 K hK t 1 Matrix.PosSemidef.one one_ne_zero
+  exact measure_chain_eq_zero_aux hd0 K (Lfw_ne_zero K hd0 hL) t 1 Matrix.PosSemidef.one one_ne_zero
 
 /-- the event `E` is covered by `E ∩ {tr X_t > 0}` and `{X_t = 0}` -/
 theorem event_subset_union (K : ι → Matrix (Fin d) (Fin d) ℂ) (t : ℕ) (P : Matrix (Fin d) (Fin d) ℂ → Prop) :
     {V : Fin t → UG d | P (chain K t 1 V)}
       ⊆ {V | 0 < (chain K t 1 V).trace.re ∧ P (chain K t 1 V)} ∪ {V | chain K t 1 V = 0} := by
   intro V hV
-  have hY := chain_posSemidef K t 1 V Matrix.PosSemidef.one
-  have h0 : 0 ≤ (chain K t 1 V).trace.re := (Complex.nonneg_iff.mp hY.trace_nonneg).1
-  rcases h0.eq_or_lt with h | h
-  · right
-    apply hY.trace_eq_zero_iff.mp
-    apply Complex.ext
-    · simpa using h.symm
-    · simpa using ((Complex.nonneg_iff.mp hY.trace_nonneg).2).symm
-  · exact Or.inl ⟨h, hV⟩
+  by_cases hz : chain K t 1 V = 0
+  · exact Or.inr hz
+  · exact Or.inl ⟨trace_re_pos_of_ne_zero (chain_posSemidef K t 1 V Matrix.PosSemidef.one) hz, hV⟩
 
 theorem theoremN2' : TheoremN2' := by
   intro d hd ι _ K hL hp1 k t s u hs0 hs1 hu

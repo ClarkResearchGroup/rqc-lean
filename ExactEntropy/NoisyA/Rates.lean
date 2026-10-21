@@ -13,7 +13,7 @@ Kraus family is `kraus B K`, `L = Lst (kraus B K) = B² + ∑ Kᵢ†Kᵢ` (the 
 and `ε ≤ 1` (resp. `ε ≤ 2/5`, `η ≤ 1` where stated). All constants are explicit; `η₁ = eta1 K = tr(∑ Kᵢ†Kᵢ)/d`.
 
 * Definitions: `eta1` (`η₁`), `vB` (`d tr C_B²/(d²−1)`, `C_B = B² − 1`), `vEff` (`4 d tr A²/(d²−1)`, `A = B − 1`),
-  `vStar` (`d tr C_*²/(d²−1)`), `vMix` (`d tr CC_*/(d²−1)`), `sGram` (`S = d⁻² ∑_{i,j≥1} |tr Kᵢ†Kⱼ|²`),
+  `vStar` (`d tr C_*²/(d²−1)`), `vMix` (`d tr CC_*/(d²−1)`), `purity K` (the noise part `S = d⁻² ∑_{i,j≥1} |tr Kᵢ†Kⱼ|²`),
   `sK` (`∑ᵢ |tr Kᵢ/d|²`), `gEff` (`d²/(d²−1)(η₁ − sK)`), `gPrime` (`d²/(d²−1) γ`).
 * Normal-form bookkeeping: `Lst_kraus`, `Lfw_kraus` (`L = B² + 𝒩(1)`), `trace_BB` (`tr B² = d − tr 𝒩(1)`),
   `eta1_le` (`η₁ ≤ η`), `CB_bounds`, `C_bounds`, `Cstar_bounds` (`‖C_B‖ ≤ 3ε`, `‖C‖, ‖C_*‖ ≤ 3ε + η`, Loewner form).
@@ -31,7 +31,7 @@ and `ε ≤ 1` (resp. `ε ≤ 2/5`, `η ≤ 1` where stated). All constants are 
   `eps_eta_mul_le` (`(ε + η)(v + γ) ≤ 25(ε³ + εη + η²)`).
 
 Method: PSD trace inequalities only (`Rqc.re_trace_mul_nonneg`, `abs_re_trace_mul_le`, `sq_le_of_bounds` via
-`Commute.mul_nonneg`), no eigenvalues; Cauchy–Schwarz for the Frobenius product from `NoisyStatement.norm_trace_mul_sq_le`.
+`Commute.mul_nonneg`), no eigenvalues; Cauchy–Schwarz for the Frobenius product from `Rqc.norm_trace_conjTranspose_mul_sq_le`.
 Not formalised: Lemma 0(b) (only sketched in the tex).
 -/
 
@@ -43,7 +43,7 @@ noncomputable section
 
 namespace NoisyA.Rates
 
-open NoisyStatement (Lst Lfw purity)
+open NoisyStatement (Lst Lfw purity Lst_posSemidef Lfw_posSemidef trace_Lfw re_trace_Lst)
 
 variable {d : ℕ} {ι : Type*} [Fintype ι]
 
@@ -99,17 +99,6 @@ section NFlemmas
 
 variable {B : Mat d} {K : ι → Mat d} {ε η : ℝ}
 
-theorem Lst_psd (K : ι → Mat d) : (Lst K).PosSemidef :=
-  Matrix.posSemidef_sum _ fun i _ => Matrix.posSemidef_conjTranspose_mul_self (K i)
-
-theorem Lfw_psd (K : ι → Mat d) : (Lfw K).PosSemidef :=
-  Matrix.posSemidef_sum _ fun i _ => Matrix.posSemidef_self_mul_conjTranspose (K i)
-
-theorem trace_Lst_eq_Lfw (K : ι → Mat d) : (Lst K).trace = (Lfw K).trace := by
-  unfold Lst Lfw
-  rw [Matrix.trace_sum, Matrix.trace_sum]
-  exact Finset.sum_congr rfl fun i _ => Matrix.trace_mul_comm _ _
-
 theorem Lst_kraus (hB : B.IsHermitian) (K : ι → Mat d) : Lst (kraus B K) = B * B + Lst K := by
   simp [Lst, kraus, Fintype.sum_option, hB.eq]
 
@@ -136,7 +125,7 @@ theorem trace_BB (h : NF B K ε η) : (B * B).trace.re = d - (Lst K).trace.re :=
 def eta1 (K : ι → Mat d) : ℝ := (Lst K).trace.re / d
 
 theorem eta1_nonneg (K : ι → Mat d) : 0 ≤ eta1 K :=
-  div_nonneg (re_trace_nonneg (Lst_psd K)) (Nat.cast_nonneg _)
+  div_nonneg (re_trace_nonneg (Lst_posSemidef K)) (Nat.cast_nonneg _)
 
 /-- `η₁ ≤ η` -/
 theorem eta1_le (h : NF B K ε η) (hd : 0 < d) : eta1 K ≤ η := by
@@ -207,7 +196,7 @@ theorem abs_vRate_sub_vB_le (h : NF B K ε η) (hd : 2 ≤ d) (hε1 : ε ≤ 1) 
     |vRate (kraus B K) - vB B| ≤ 4 / 3 * ((6 * ε + η) * eta1 K) := by
   have hd0 : 0 < d := by omega
   obtain ⟨hlo, hhi⟩ := CB_bounds h (eps_nonneg h hd0) hε1
-  have key := abs_trace_mul_sub_le hlo hhi (Lst_psd K) (Lst_psd K)
+  have key := abs_trace_mul_sub_le hlo hhi (Lst_posSemidef K) (Lst_posSemidef K)
     (h.eta₁ : (η • (1 : Mat d) - Lst K).PosSemidef) rfl
   have eC : Lst (kraus B K) - 1 = (B * B - 1) + Lst K := by rw [Lst_kraus h.herm]; abel
   unfold vRate vB
@@ -221,13 +210,13 @@ theorem abs_vStar_sub_vB_le (h : NF B K ε η) (hd : 2 ≤ d) (hε1 : ε ≤ 1) 
     |vStar (kraus B K) - vB B| ≤ 4 / 3 * ((6 * ε + η) * eta1 K) := by
   have hd0 : 0 < d := by omega
   obtain ⟨hlo, hhi⟩ := CB_bounds h (eps_nonneg h hd0) hε1
-  have key := abs_trace_mul_sub_le hlo hhi (Lfw_psd K) (Lfw_psd K)
+  have key := abs_trace_mul_sub_le hlo hhi (Lfw_posSemidef K) (Lfw_posSemidef K)
     (h.eta₂ : (η • (1 : Mat d) - Lfw K).PosSemidef) rfl
   have eC : Lfw (kraus B K) - 1 = (B * B - 1) + Lfw K := by rw [Lfw_kraus h.herm]; abel
   unfold vStar vB
   rw [eC]
   refine rate_diff_le hd (mul_nonneg (by linarith [eta_nonneg h hd0, eps_nonneg h hd0]) (eta1_nonneg K)) ?_
-  rw [← trace_Lst_eq_Lfw K |> congrArg Complex.re, eta1_mul K hd0] at key
+  rw [congrArg Complex.re (trace_Lfw K), eta1_mul K hd0] at key
   linarith
 
 /-- `|d tr(C C_*)/(d²−1) − v_B| ≤ (4/3)(6ε + η) η₁` -/
@@ -235,8 +224,8 @@ theorem abs_vMix_sub_vB_le (h : NF B K ε η) (hd : 2 ≤ d) (hε1 : ε ≤ 1) :
     |vMix (kraus B K) - vB B| ≤ 4 / 3 * ((6 * ε + η) * eta1 K) := by
   have hd0 : 0 < d := by omega
   obtain ⟨hlo, hhi⟩ := CB_bounds h (eps_nonneg h hd0) hε1
-  have key := abs_trace_mul_sub_le (N1 := Lst K) (N2 := Lfw K) hlo hhi (Lst_psd K) (Lfw_psd K)
-    (h.eta₂ : (η • (1 : Mat d) - Lfw K).PosSemidef) (congrArg Complex.re (trace_Lst_eq_Lfw K))
+  have key := abs_trace_mul_sub_le (N1 := Lst K) (N2 := Lfw K) hlo hhi (Lst_posSemidef K) (Lfw_posSemidef K)
+    (h.eta₂ : (η • (1 : Mat d) - Lfw K).PosSemidef) (congrArg Complex.re (trace_Lfw K).symm)
   have eC : Lst (kraus B K) - 1 = (B * B - 1) + Lst K := by rw [Lst_kraus h.herm]; abel
   have eC' : Lfw (kraus B K) - 1 = (B * B - 1) + Lfw K := by rw [Lfw_kraus h.herm]; abel
   unfold vMix vB
@@ -301,18 +290,13 @@ theorem abs_vRate_sub_vEff_le (h : NF B K ε η) (hd : 2 ≤ d) (hε1 : ε ≤ 1
 
 /-! ## Noise rate and the Choi purity -/
 
-/-- the noise part of the Choi purity, `S = d⁻² ∑_{i,j ≥ 1} |tr Kᵢ†Kⱼ|²` -/
-def sGram (K : ι → Mat d) : ℝ := (∑ i, ∑ j, ‖((K i)ᴴ * K j).trace‖ ^ 2) / (d : ℝ) ^ 2
-
-theorem sGram_nonneg (K : ι → Mat d) : 0 ≤ sGram K :=
-  div_nonneg (Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ => sq_nonneg _) (sq_nonneg _)
-
-/-- `p = (tr B²/d)² + S` (the Hilbert–Schmidt orthogonality (NF2) kills the cross terms) -/
+/-- `p = (tr B²/d)² + S`, `S = purity K` the noise part of the Choi purity (the Hilbert–Schmidt orthogonality
+(NF2) kills the cross terms) -/
 theorem purity_kraus (h : NF B K ε η) :
-    purity (kraus B K) = ((B * B).trace.re / d) ^ 2 + sGram K := by
+    purity (kraus B K) = ((B * B).trace.re / d) ^ 2 + purity K := by
   have hB := h.herm
   have hBB : (((B * B).trace.re : ℝ) : ℂ) = (B * B).trace :=
-    NoisyStatement.trace_ofReal_re (NoisyStatement.mul_self_isHermitian hB)
+    (trace_eq_ofReal (NoisyStatement.mul_self_isHermitian hB)).symm
   have h1 : ∀ i, (Bᴴ * K i).trace = 0 := fun i => by rw [hB.eq]; exact h.orth i
   have h2 : ∀ i, ((K i)ᴴ * B).trace = 0 := fun i => by
     have : (K i)ᴴ * B = (Bᴴ * K i)ᴴ := by rw [Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose]
@@ -322,25 +306,15 @@ theorem purity_kraus (h : NF B K ε η) :
     simp only [Fintype.sum_option, kraus, Option.elim, h2, h.orth, hB.eq, norm_zero]
     rw [← hBB]
     simp [Complex.norm_real]
-  unfold purity sGram
+  unfold purity
   rw [e, add_div, div_pow]
 
-theorem sGram_le (hd : 0 < d) (K : ι → Mat d) : sGram K ≤ eta1 K ^ 2 := by
-  have hd' : (0 : ℝ) < d := by exact_mod_cast hd
-  have hs : (Lst K).trace.re = ∑ i, ((K i)ᴴ * K i).trace.re := by
-    unfold Lst; rw [Matrix.trace_sum, Complex.re_sum]
-  unfold sGram
-  rw [div_le_iff₀ (by positivity)]
-  calc ∑ i, ∑ j, ‖((K i)ᴴ * K j).trace‖ ^ 2
-      ≤ ∑ i, ∑ j, ((K i)ᴴ * K i).trace.re * ((K j)ᴴ * K j).trace.re :=
-        Finset.sum_le_sum fun i _ => Finset.sum_le_sum fun j _ =>
-          NoisyStatement.norm_trace_mul_sq_le _ _
-    _ = (Lst K).trace.re ^ 2 := by rw [hs, sq, Finset.sum_mul_sum]
-    _ = eta1 K ^ 2 * (d : ℝ) ^ 2 := by rw [eta1_mul K hd]; ring
+theorem purity_le_eta1_sq (hd : 0 < d) (K : ι → Mat d) : purity K ≤ eta1 K ^ 2 :=
+  NoisyStatement.purity_le_sq K hd
 
 /-- `γ = η₁ − η₁²/2 − S/2` -/
 theorem gRate_eq (h : NF B K ε η) (hd : 0 < d) :
-    gRate (kraus B K) = eta1 K - eta1 K ^ 2 / 2 - sGram K / 2 := by
+    gRate (kraus B K) = eta1 K - eta1 K ^ 2 / 2 - purity K / 2 := by
   have hd' : (d : ℝ) ≠ 0 := by positivity
   have hBB : (B * B).trace.re / d = 1 - eta1 K := by
     rw [trace_BB h, eta1_mul K hd]; field_simp
@@ -351,13 +325,13 @@ theorem gRate_eq (h : NF B K ε η) (hd : 0 < d) :
 /-- `γ ≤ η₁ − η₁²/2` (Lemma 0(a)) -/
 theorem gRate_le (h : NF B K ε η) (hd : 0 < d) : gRate (kraus B K) ≤ eta1 K - eta1 K ^ 2 / 2 := by
   have := gRate_eq h hd
-  have := sGram_nonneg K
+  have := NoisyStatement.purity_nonneg K
   linarith
 
 /-- `η₁ − η₁² ≤ γ` (Lemma 0(a)) -/
 theorem le_gRate (h : NF B K ε η) (hd : 0 < d) : eta1 K - eta1 K ^ 2 ≤ gRate (kraus B K) := by
   have := gRate_eq h hd
-  have := sGram_le hd K
+  have := purity_le_eta1_sq hd K
   linarith
 
 theorem gRate_nonneg (h : NF B K ε η) (hd : 2 ≤ d) : 0 ≤ gRate (kraus B K) := by
@@ -370,13 +344,12 @@ def sK (K : ι → Mat d) : ℝ := ∑ i, ‖(K i).trace / d‖ ^ 2
 /-- `∑ᵢ |tr Kᵢ/d|² ≤ ε² η₁` (Lemma 0(a); uses (NF2) and `|tr(A Kᵢ)|² ≤ tr A² tr Kᵢ†Kᵢ`) -/
 theorem sK_le (h : NF B K ε η) (hd : 0 < d) : sK K ≤ ε ^ 2 * eta1 K := by
   have hd' : (0 : ℝ) < d := by exact_mod_cast hd
-  have hs : (Lst K).trace.re = ∑ i, ((K i)ᴴ * K i).trace.re := by
-    unfold Lst; rw [Matrix.trace_sum, Complex.re_sum]
+  have hs := re_trace_Lst K
   have ha := re_trace_sq_le h.eps_lo h.eps_hi
   have ha0 := trace_AA_nonneg h
   have hk : ∀ i, ‖(K i).trace‖ ^ 2 ≤ ((B - 1) * (B - 1)).trace.re * ((K i)ᴴ * K i).trace.re := by
     intro i
-    have h1 := NoisyStatement.norm_trace_mul_sq_le (B - 1) (K i)
+    have h1 := Rqc.norm_trace_conjTranspose_mul_sq_le (B - 1) (K i)
     rw [(A_herm h).eq] at h1
     have e : ((B - 1) * K i).trace = - (K i).trace := by
       rw [Matrix.sub_mul, Matrix.one_mul, Matrix.trace_sub, h.orth i]; ring
@@ -388,7 +361,7 @@ theorem sK_le (h : NF B K ε η) (hd : 0 < d) : sK K ≤ ε ^ 2 * eta1 K := by
       _ = ((B - 1) * (B - 1)).trace.re * (Lst K).trace.re := by rw [hs, Finset.mul_sum]
       _ ≤ (d * ε ^ 2) * (eta1 K * d) := by
           rw [eta1_mul K hd]
-          exact mul_le_mul ha le_rfl (by rw [← eta1_mul K hd]; exact re_trace_nonneg (Lst_psd K))
+          exact mul_le_mul ha le_rfl (by rw [← eta1_mul K hd]; exact re_trace_nonneg (Lst_posSemidef K))
             (by positivity)
   unfold sK
   simp only [norm_div, div_pow, Complex.norm_natCast]
@@ -416,8 +389,8 @@ theorem abs_gEff_sub_gRate_le (h : NF B K ε η) (hd : 2 ≤ d) (hε1 : ε ≤ 1
   have he := eta1_nonneg K
   have hs0 := sK_nonneg K
   have hs1 := sK_le h hd0
-  have hS0 := sGram_nonneg K
-  have hS1 := sGram_le hd0 K
+  have hS0 := NoisyStatement.purity_nonneg K
+  have hS1 := purity_le_eta1_sq hd0 K
   have hg := gRate_eq h hd0
   have hε2 : ε ^ 2 ≤ 1 := by nlinarith
   have hs2 : sK K ≤ eta1 K := by nlinarith
@@ -499,7 +472,7 @@ theorem C_bounds (h : NF B K ε η) (hd : 0 < d) (hε1 : ε ≤ 1) :
   · have e : Lst (kraus B K) - 1 + (3 * ε + η) • (1 : Mat d)
         = (B * B - 1 + (3 * ε) • (1 : Mat d)) + Lst K + η • (1 : Mat d) := by
       rw [eC]; module
-    rw [e]; exact (hlo.add (Lst_psd K)).add hone
+    rw [e]; exact (hlo.add (Lst_posSemidef K)).add hone
   · have e : (3 * ε + η) • (1 : Mat d) - (Lst (kraus B K) - 1)
         = ((3 * ε) • (1 : Mat d) - (B * B - 1)) + (η • (1 : Mat d) - Lst K) := by
       rw [eC]; module
@@ -517,7 +490,7 @@ theorem Cstar_bounds (h : NF B K ε η) (hd : 0 < d) (hε1 : ε ≤ 1) :
   · have e : Lfw (kraus B K) - 1 + (3 * ε + η) • (1 : Mat d)
         = (B * B - 1 + (3 * ε) • (1 : Mat d)) + Lfw K + η • (1 : Mat d) := by
       rw [eC]; module
-    rw [e]; exact (hlo.add (Lfw_psd K)).add hone
+    rw [e]; exact (hlo.add (Lfw_posSemidef K)).add hone
   · have e : (3 * ε + η) • (1 : Mat d) - (Lfw (kraus B K) - 1)
         = ((3 * ε) • (1 : Mat d) - (B * B - 1)) + (η • (1 : Mat d) - Lfw K) := by
       rw [eC]; module
@@ -660,6 +633,22 @@ theorem eps_eta_mul_le (h : NF B K ε η) (hd : 2 ≤ d) (hε1 : ε ≤ 1) (hη1
         mul_nonneg (mul_nonneg hε0 hη) (sub_nonneg.2 hη1)]
 
 end NFlemmas
+
+/-! ## The one-step error scales -/
+
+/-- the one-step error scale `Δ = ε³ + εη + η² + (v + γ)/d` (eq:Delta) -/
+def Delta (d : ℕ) (v γ ε η : ℝ) : ℝ := ε ^ 3 + ε * η + η ^ 2 + (v + γ) / d
+
+theorem Delta_nonneg {d : ℕ} {v γ ε η : ℝ} (hv : 0 ≤ v) (hγ : 0 ≤ γ) (hε : 0 ≤ ε) (hη : 0 ≤ η) :
+    0 ≤ Delta d v γ ε η := by
+  unfold Delta; positivity
+
+/-- `Δ₂ = ε⁴ + η² + (v + εη + η²)/d²` (tex (eq:Delta2)) -/
+def Delta2 (d : ℕ) (v ε η : ℝ) : ℝ := ε ^ 4 + η ^ 2 + (v + ε * η + η ^ 2) / (d : ℝ) ^ 2
+
+theorem Delta2_nonneg {d : ℕ} {v ε η : ℝ} (hv : 0 ≤ v) (hε : 0 ≤ ε) (hη : 0 ≤ η) :
+    0 ≤ Delta2 d v ε η := by
+  unfold Delta2; positivity
 
 end NoisyA.Rates
 

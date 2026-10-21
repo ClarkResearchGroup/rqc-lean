@@ -76,7 +76,7 @@ theorem bound_b {k : ℕ} (hk : 2 ≤ k) {θ₀ : ℝ} (hθ : 0 < θ₀) : ∃ A
       2 ≤ d → NF B K ε η → ε + η ≤ 1 / 6 → θ₀ * vRate (kraus B K) ≤ 2 * gRate (kraus B K) →
       0 < vRate (kraus B K) + gRate (kraus B K) → gRate (kraus B K) * ((2 * k : ℕ) : ℝ) ≤ 1 →
       vRate (kraus B K) + gRate (kraus B K) ≤ 1 → η ≤ c →
-      ProdMoments.Delta d (vRate (kraus B K)) (gRate (kraus B K)) ε η ≤ c * gRate (kraus B K) →
+      Rates.Delta d (vRate (kraus B K)) (gRate (kraus B K)) ε η ≤ c * gRate (kraus B K) →
       ∀ t : ℕ, ∫ V, (mt k (chain (kraus B K) t 1 V)
             - m (vRate (kraus B K) * t) (gRate (kraus B K) * t) k 1) ^ 2 ∂(pathMeasure t)
           ≤ A * errScale d (vRate (kraus B K)) (gRate (kraus B K)) ε η := by
@@ -124,7 +124,7 @@ theorem bound_a {k : ℕ} (hk : 2 ≤ k) {T : ℝ} (hT : 0 ≤ T) : ∃ A : ℝ,
       2 ≤ d → NF B K ε η → ε + η ≤ 1 / 6 →
       0 < vRate (kraus B K) + gRate (kraus B K) → gRate (kraus B K) * ((2 * k : ℕ) : ℝ) ≤ 1 →
       vRate (kraus B K) + gRate (kraus B K) ≤ 1 →
-      ProdMoments.Delta d (vRate (kraus B K)) (gRate (kraus B K)) ε η ≤ vRate (kraus B K) + gRate (kraus B K) →
+      Rates.Delta d (vRate (kraus B K)) (gRate (kraus B K)) ε η ≤ vRate (kraus B K) + gRate (kraus B K) →
       ∀ t : ℕ, (vRate (kraus B K) + gRate (kraus B K)) * t ≤ T →
         ∫ V, (mt k (chain (kraus B K) t 1 V)
             - m (vRate (kraus B K) * t) (gRate (kraus B K) * t) k 1) ^ 2 ∂(pathMeasure t)
@@ -237,16 +237,16 @@ theorem theoremA_b : TheoremA_b := by
   set γ := gRate (kraus (B n) (K n)) with hγ_def
   set S := errScale (d n) v γ (ε n) (η n) with hS_def
   have hS0 : 0 ≤ S := Prop11.errScale_nonneg hv0 hγ0 hε0 hη0
-  have hΔ : ProdMoments.Delta (d n) v γ (ε n) (η n) ≤ c * γ := by
+  have hΔ : Rates.Delta (d n) v γ (ε n) (η n) ≤ c * γ := by
     have hDD := Prop11.Delta_le_errScale (d := d n) hv0 hε0 hη0 (hpos n) (γ := γ)
-    have hD2 := Prop11.Delta2_nonneg (d := d n) hv0 hε0 hη0
+    have hD2 := Rates.Delta2_nonneg (d := d n) hv0 hε0 hη0
     have hvρ : v + γ ≤ ρ * γ := by
       have : v ≤ 2 * γ / θ₀ := by rw [le_div_iff₀ hθ]; linarith [hθv n]
       have e : ρ * γ = γ + 2 * γ / θ₀ := by rw [hρ_def]; ring
       linarith
     have hSρ : S * ρ ≤ c := by
       have := h4.le; rw [le_div_iff₀ hρ] at this; exact this
-    calc ProdMoments.Delta (d n) v γ (ε n) (η n) ≤ S * (v + γ) := by linarith
+    calc Rates.Delta (d n) v γ (ε n) (η n) ≤ S * (v + γ) := by linarith
       _ ≤ S * (ρ * γ) := mul_le_mul_of_nonneg_left hvρ hS0
       _ = (S * ρ) * γ := by ring
       _ ≤ c * γ := mul_le_mul_of_nonneg_right hSρ hγ0
@@ -278,9 +278,9 @@ theorem theoremA_a : TheoremA_a := by
   set γ := gRate (kraus (B n) (K n)) with hγ_def
   set S := errScale (d n) v γ (ε n) (η n) with hS_def
   have hS0 : 0 ≤ S := Prop11.errScale_nonneg hv0 hγ0 hε0 hη0
-  have hΔ : ProdMoments.Delta (d n) v γ (ε n) (η n) ≤ v + γ := by
+  have hΔ : Rates.Delta (d n) v γ (ε n) (η n) ≤ v + γ := by
     have hDD := Prop11.Delta_le_errScale (d := d n) hv0 hε0 hη0 (hpos n) (γ := γ)
-    have hD2 := Prop11.Delta2_nonneg (d := d n) hv0 hε0 hη0
+    have hD2 := Rates.Delta2_nonneg (d := d n) hv0 hε0 hη0
     have : S * (v + γ) ≤ 1 * (v + γ) := mul_le_mul_of_nonneg_right h4.le (hpos n).le
     linarith
   have hb := hbound m hmf (B n) (K n) (hd n) h h1.le (hpos n) hW hvγ1 hΔ t ht

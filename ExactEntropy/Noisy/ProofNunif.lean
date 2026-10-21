@@ -7,9 +7,8 @@ import RqcLean.Probability.Path
 Proof of `NoisyStatement.TheoremN2`:
 
 * `chain_split`: `X_{m+k}(V) = X_k(X_m(V₁), V₂)` with `V₁ = V ∘ castAdd`, `V₂ = V ∘ natAdd` (the chain is a deterministic
-  function of its start and the path);
-* `measurePreserving_split`: `V ↦ (V₁, V₂)` maps `pathMeasure (m+k)` to `pathMeasure m ⊗ pathMeasure k`
-  (`piCongrLeft finSumFinEquiv` and `sumPiEquivProdPi`);
+  function of its start and the path; `Rqc.Chain.chain_split`);
+* `Rqc.measurePreserving_splitPath`: `V ↦ (V₁, V₂)` maps `pathMeasure (m+k)` to `pathMeasure m ⊗ pathMeasure k`;
 * the restart: the event is contained in the preimage of a measurable set `S` of pairs `(V₁, V₂)`; by
   `Measure.prod_apply`, `P(S) = ∫ P_k(S_{V₁}) dP_m(V₁)`, and each slice `S_{V₁}` is the union of the two bad events of
   `master_sets` for the start `Y = X_m(V₁)` (or empty if `tr Y = 0`), bounded uniformly by the worst case
@@ -30,44 +29,21 @@ variable {d : ℕ} {ι : Type*} [Fintype ι]
 
 /-! ## Splitting the path -/
 
-theorem effStep_zero (K : ι → Matrix (Fin d) (Fin d) ℂ) (u : UG d) : effStep K u 0 = 0 := by
-  simp [effStep]
+theorem effStep_zero (K : ι → Matrix (Fin d) (Fin d) ℂ) (u : UG d) : effStep K u 0 = 0 :=
+  krausAdj_conj_zero K _
 
-theorem chain_zero_start (K : ι → Matrix (Fin d) (Fin d) ℂ) :
-    ∀ (t : ℕ) (V : Fin t → UG d), chain K t 0 V = 0
-  | 0, _ => rfl
-  | t + 1, V => by rw [chain_succ, effStep_zero]; exact chain_zero_start K t _
+theorem chain_zero_start (K : ι → Matrix (Fin d) (Fin d) ℂ) (t : ℕ) (V : Fin t → UG d) :
+    chain K t 0 V = 0 := by
+  rw [chain_eq_chain]
+  exact Chain.chain_mem (A := {(0 : Matrix (Fin d) (Fin d) ℂ)})
+    (fun g _ hy => by rw [Set.mem_singleton_iff] at hy ⊢; rw [hy]; exact effStep_zero K g) rfl t V
 
-theorem chain_cast (K : ι → Matrix (Fin d) (Fin d) ℂ) {t t' : ℕ} (h : t = t')
-    (X : Matrix (Fin d) (Fin d) ℂ) (V : Fin t' → UG d) :
-    chain K t X (fun i => V (Fin.cast h i)) = chain K t' X V := by
-  subst h; rfl
-
-theorem chain_split (K : ι → Matrix (Fin d) (Fin d) ℂ) (k : ℕ) :
-    ∀ (m : ℕ) (X : Matrix (Fin d) (Fin d) ℂ) (V : Fin (m + k) → UG d),
-      chain K (m + k) X V
-        = chain K k (chain K m X (fun i => V (Fin.castAdd k i))) (fun j => V (Fin.natAdd m j))
-  | 0, X, V => by
-    rw [← chain_cast K (Nat.zero_add k).symm X V]
-    show chain K k X _ = chain K k X _
-    congr 1
-    funext j
-    congr 1
-    ext; simp
-  | m + 1, X, V => by
-    have h : m + k + 1 = m + 1 + k := by omega
-    rw [← chain_cast K h X V, chain_succ, chain_split K k m, chain_succ]
-    have e3 : (fun j : Fin k => Fin.tail (fun i => V (Fin.cast h i)) (Fin.natAdd m j))
-        = fun j => V (Fin.natAdd (m + 1) j) := funext fun j => congrArg V (Fin.ext (by simp; omega))
-    congr 1
-
-/-- the split map `V ↦ (V ∘ castAdd, V ∘ natAdd)` -/
-def splitPath (m k : ℕ) (V : Fin (m + k) → UG d) : (Fin m → UG d) × (Fin k → UG d) :=
-  (fun i => V (Fin.castAdd k i), fun j => V (Fin.natAdd m j))
-
-theorem measurePreserving_split (m k : ℕ) :
-    MeasurePreserving (splitPath (d := d) m k) (pathMeasure (m + k)) ((pathMeasure m).prod (pathMeasure k)) :=
-  measurePreserving_splitPath (haarU (d := d)) m k
+theorem chain_split (K : ι → Matrix (Fin d) (Fin d) ℂ) (k m : ℕ) (X : Matrix (Fin d) (Fin d) ℂ)
+    (V : Fin (m + k) → UG d) :
+    chain K (m + k) X V
+      = chain K k (chain K m X (fun i => V (Fin.castAdd k i))) (fun j => V (Fin.natAdd m j)) := by
+  simp only [chain_eq_chain]
+  exact Chain.chain_split (effStep K) k m X V
 
 /-! ## Theorem N(2) -/
 
@@ -149,21 +125,11 @@ theorem theoremN2 : TheoremN2 := by
       rw [chain_split K k m] at hV1 hV2
       have hY := chain_posSemidef K m 1 (fun i => V (Fin.castAdd k i)) Matrix.PosSemidef.one
       have hτpos : 0 < τ (splitPath m k V).1 := by
-        have h0 : 0 ≤ τ (splitPath m k V).1 := by
-          have := hY.trace_nonneg
-          simp only [hτdef, splitPath]
-          exact (Complex.nonneg_iff.mp this).1
-        rcases h0.eq_or_lt with h | h
+        by_cases hz : chain K m 1 (fun i => V (Fin.castAdd k i)) = 0
         · exfalso
-          have hz : chain K m 1 (fun i => V (Fin.castAdd k i)) = 0 := by
-            apply hY.trace_eq_zero_iff.mp
-            apply Complex.ext
-            · simpa [hτdef, splitPath] using h.symm
-            · have := (Complex.nonneg_iff.mp hY.trace_nonneg).2
-              simpa using this.symm
           rw [hz, chain_zero_start] at hV1
           simp at hV1
-        · exact h
+        · exact trace_re_pos_of_ne_zero hY hz
       have hP := chain_posSemidef K k _ (fun j => V (Fin.natAdd m j)) hY
       exact ⟨hτpos, event_incl hP hτpos hs0 hs1 hu hd0 hV2⟩
     have hslice : ∀ V₁, pathMeasure k (Prod.mk V₁ ⁻¹' S)
@@ -188,7 +154,8 @@ theorem theoremN2 : TheoremN2 := by
           exact fun h => hτ h.1
         rw [e, measure_empty]
         exact zero_le
-    have hmp := measurePreserving_split (d := d) m k
+    have hmp : MeasurePreserving (splitPath (α := UG d) m k) (pathMeasure (m + k))
+        ((pathMeasure m).prod (pathMeasure k)) := measurePreserving_splitPath haarU m k
     have hle : pathMeasure (m + k) {V | 0 < (chain K (m + k) 1 V).trace.re
         ∧ Real.log (1 + u) ≤ Real.log d - vNE (chain K (m + k) 1 V)}
         ≤ ENNReal.ofReal (Ak K k * Real.exp (Gk K k) / ((1 - s) ^ 2 * u) + (Real.exp (Gk K k) - 1) / s ^ 2) :=

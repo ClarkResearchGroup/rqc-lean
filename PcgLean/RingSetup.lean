@@ -1,4 +1,4 @@
-import PcgLean.RingDefs
+import PcgLean.CondKL
 
 open Real
 
@@ -14,32 +14,6 @@ lemma sum_bern (p : ℝ) : ∑ b : Bool, bern p b = 1 := by
 lemma sum_prod_bern {n : ℕ} (p : ℝ) : ∑ x : Fin n → Bool, ∏ j, bern p (x j) = 1 := by
   rw [← Fintype.prod_sum (fun (_ : Fin n) (b : Bool) => bern p b)]
   simp only [sum_bern, Finset.prod_const_one]
-
-lemma xs_pos {q : ℝ} (hq : 2 ≤ q) : 0 < xs q := by
-  unfold xs
-  have : 0 < q := by linarith
-  apply div_pos <;> linarith
-
-lemma xs_lt_one {q : ℝ} (hq : 2 ≤ q) : xs q < 1 := by
-  unfold xs
-  have : 0 < q := by linarith
-  rw [div_lt_one (by linarith)]; linarith
-
-lemma beta_pos {q : ℝ} (hq : 2 ≤ q) : 0 < beta q := by
-  unfold beta
-  have := xs_pos hq
-  have := xs_lt_one hq
-  have : 0 < 1 - xs q := by linarith
-  positivity
-
-lemma beta_lt_one {q : ℝ} (hq : 2 ≤ q) : beta q < 1 := by
-  unfold beta
-  have h0 := xs_pos hq
-  have h1 := xs_lt_one hq
-  nlinarith [sq_nonneg (xs q - 1/2)]
-
-lemma bern_pos {p : ℝ} (h0 : 0 < p) (h1 : p < 1) (b : Bool) : 0 < bern p b := by
-  cases b <;> simp [bern] <;> linarith
 
 lemma bern_nonneg {p : ℝ} (h0 : 0 ≤ p) (h1 : p ≤ 1) (b : Bool) : 0 ≤ bern p b := by
   cases b <;> simp [bern] <;> linarith

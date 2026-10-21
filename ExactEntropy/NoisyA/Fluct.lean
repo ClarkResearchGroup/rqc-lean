@@ -13,7 +13,7 @@ Plan `thmA_formal_plan.md`, §4 row `Fluct`; tex `moment_theorem.tex`, Lemma 6.
 **Setting (effect-chain convention of `NoisyA/Statement.lean`).** `X ⪰ 0` with `tr X > 0`,
 `X' = effStep (kraus B K) u X = B σ B + 𝒩(σ)`, `σ = u† X u`, `NF B K ε η`, `d ≥ 2`, `ε + η ≤ 1/6`
 (the smallness constant `c_n = 1/6` does not depend on `n`). `v = vRate (kraus B K)` and
-`Δ₂ = ε⁴ + η² + (v + εη + η²)/d²` (`Delta2`).
+`Δ₂ = ε⁴ + η² + (v + εη + η²)/d²` (`Rates.Delta2`).
 
 **Main results** (`n ≥ 1`, constants existential, depending on `n` only):
 * `fluct_pathwise`: `|m̃_n(X') − m̃_n(X)| ≤ C_n (ε + η) m̃_n(X)` for every `u`;
@@ -21,7 +21,7 @@ Plan `thmA_formal_plan.md`, §4 row `Fluct`; tex `moment_theorem.tex`, Lemma 6.
 * `fluct_sq'`: the tex's form with `m̃_{2n+1}` (from `m̃_{2n} ≤ m̃_{2n+1}`).
 
 **Proof** (tex Lemma 6, monitoring part in `C_B` form, `C_B = B² − 1`). After normalising `tr X = 1`
-(`mt_smul`, `effStep_smul`) write `ρ = X`, `σ = U†ρU`, `T = d^{n−1} tr Yⁿ`, `T₀ = m̃_n(ρ)`, `ξ = tr(C_* σ)`,
+(`mt_smul`, `NoisyStatement.effStep_smul`) write `ρ = X`, `σ = U†ρU`, `T = d^{n−1} tr Yⁿ`, `T₀ = m̃_n(ρ)`, `ξ = tr(C_* σ)`,
 `C_* = Lfw − 1` (so `tr Y = 1 + ξ`, `m̃_n(Y) = T (1 + ξ)^{−n}`), and
 `L_mon = n d^{n−1} tr(σⁿ C_B)` (`Lmf`), `L_N = n d^{n−1} tr(σⁿ⁻¹ 𝒩(σ))` (`LNf`). Then
 `m̃_n(Y) − T₀ = L_mon + L_N − n T₀ ξ + R'` with `|R'| ≤ K_n (ε + η)² T₀` pathwise (`real_remainder`, from
@@ -47,9 +47,7 @@ namespace Fluct
 
 open NoisyStatement (effStep Lst Lfw)
 open Normalise (R2 CR)
-
-/-- `Δ₂ = ε⁴ + η² + (v + εη + η²)/d²` (tex (eq:Delta2)) -/
-def Delta2 (d : ℕ) (v ε η : ℝ) : ℝ := ε ^ 4 + η ^ 2 + (v + ε * η + η ^ 2) / (d : ℝ) ^ 2
+open Rates (Delta2 Delta2_nonneg)
 
 /-! ## Real-variable lemmas -/
 
@@ -234,7 +232,7 @@ theorem trace_sig (ρ : Mat d) (U : UG d) : (sig ρ U).trace = ρ.trace := by
 
 /-- `Y_U = B σ_U B + 𝒩(σ_U)`, one effect-chain step from `ρ` -/
 def Yf (B : Mat d) (K : ι → Mat d) (ρ : Mat d) (U : UG d) : Mat d :=
-  B * sig ρ U * B + noiseMap K (sig ρ U)
+  B * sig ρ U * B + krausAdj K (sig ρ U)
 
 theorem effStep_eq_Yf {B : Mat d} (hB : B.IsHermitian) (K : ι → Mat d) (ρ : Mat d) (U : UG d) :
     effStep (kraus B K) U ρ = Yf B K ρ U :=
@@ -246,7 +244,7 @@ theorem trace_Yf {B : Mat d} (hB : B.IsHermitian) (K : ι → Mat d) (ρ : Mat d
   rw [Rates.Lfw_kraus hB, Matrix.add_mul, Matrix.trace_add, Matrix.trace_add]
   congr 1
   · rw [Matrix.trace_mul_comm (B * sig ρ U) B, ← Matrix.mul_assoc]
-  · simp only [noiseMap, Lfw, Matrix.trace_sum, Finset.sum_mul]
+  · simp only [krausAdj, Lfw, Matrix.trace_sum, Finset.sum_mul]
     refine Finset.sum_congr rfl fun i _ => ?_
     rw [Matrix.trace_mul_comm ((K i)ᴴ * sig ρ U) (K i), ← Matrix.mul_assoc]
 
@@ -309,15 +307,15 @@ theorem continuous_re_trace {F : UG d → Mat d} (hF : Continuous F) :
     Continuous fun U => (F U).trace.re :=
   Complex.continuous_re.comp hF.matrix_trace
 
-theorem continuous_noiseMap_sig (K : ι → Mat d) (ρ : Mat d) :
-    Continuous fun U : UG d => noiseMap K (sig ρ U) := by
+theorem continuous_krausAdj_sig (K : ι → Mat d) (ρ : Mat d) :
+    Continuous fun U : UG d => krausAdj K (sig ρ U) := by
   show Continuous fun U : UG d => ∑ i, (K i)ᴴ * sig ρ U * K i
   exact continuous_finsetSum _ fun i _ =>
     (continuous_const.matrix_mul (continuous_sig ρ)).matrix_mul continuous_const
 
 theorem continuous_Yf (B : Mat d) (K : ι → Mat d) (ρ : Mat d) : Continuous (Yf B K ρ) :=
   ((continuous_const.matrix_mul (continuous_sig ρ)).matrix_mul continuous_const).add
-    (continuous_noiseMap_sig K ρ)
+    (continuous_krausAdj_sig K ρ)
 
 theorem continuous_Tf (n : ℕ) (B : Mat d) (K : ι → Mat d) (ρ : Mat d) : Continuous (Tf n B K ρ) :=
   continuous_const.mul (continuous_re_trace ((continuous_Yf B K ρ).pow n))
@@ -330,9 +328,9 @@ theorem continuous_Lmf (n : ℕ) (B ρ : Mat d) : Continuous (Lmf n B ρ) := by
 
 theorem continuous_LNf (n : ℕ) (K : ι → Mat d) (ρ : Mat d) : Continuous (LNf n K ρ) := by
   show Continuous fun U : UG d =>
-    (d : ℝ) ^ (n - 1) * ((n : ℝ) * ((sig ρ U) ^ (n - 1) * noiseMap K (sig ρ U)).trace.re)
+    (d : ℝ) ^ (n - 1) * ((n : ℝ) * ((sig ρ U) ^ (n - 1) * krausAdj K (sig ρ U)).trace.re)
   exact continuous_const.mul (continuous_const.mul (continuous_re_trace
-    (((continuous_sig ρ).pow (n - 1)).matrix_mul (continuous_noiseMap_sig K ρ))))
+    (((continuous_sig ρ).pow (n - 1)).matrix_mul (continuous_krausAdj_sig K ρ))))
 
 theorem intc {f : UG d → ℝ} (hf : Continuous f) : Integrable f (haarU (d := d)) :=
   hf.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
@@ -417,15 +415,6 @@ theorem mt_sq_mul_le {ρ : Mat d} (hρ : ρ.PosSemidef) (htr : ρ.trace = 1) (hd
     _ ≤ _ := h2
 
 /-! ### Normalisation `tr X = 1` -/
-
-theorem effStep_smul (K : ι → Mat d) (u : UG d) (c : ℝ) (X : Mat d) :
-    effStep K u (c • X) = c • effStep K u X := by
-  simp only [effStep, Finset.smul_sum, Matrix.mul_smul, Matrix.smul_mul]
-
-theorem mt_smul {c : ℝ} (hc : 0 < c) (k : ℕ) (X : Mat d) : mt k (c • X) = mt k X := by
-  unfold mt
-  rw [smul_pow, Matrix.trace_smul, Matrix.trace_smul, Complex.smul_re, Complex.smul_re,
-    smul_eq_mul, smul_eq_mul, mul_pow, mul_left_comm, mul_div_mul_left _ _ (pow_ne_zero k hc.ne')]
 
 theorem normalise_facts {X : Mat d} (hX : X.PosSemidef) (hT : 0 < X.trace.re) :
     ((X.trace.re)⁻¹ • X).PosSemidef ∧ ((X.trace.re)⁻¹ • X).trace = 1 := by
@@ -524,10 +513,10 @@ theorem core_sq (n : ℕ) (hn : 1 ≤ n) : ∃ C : ℝ, 0 ≤ C ∧
   have he0 : 0 ≤ ε + η := by linarith
   have hT₀ : 0 ≤ mt n ρ := mt_nonneg' hρ htr hd0 hn
   have hCsH : (Lfw (kraus B K) - 1).IsHermitian :=
-    (Rates.Lfw_psd (kraus B K)).1.sub Matrix.isHermitian_one
+    (NoisyStatement.Lfw_posSemidef (kraus B K)).1.sub Matrix.isHermitian_one
   have hCst : (Lfw (kraus B K) - 1).trace = 0 := by
     have h1 : (Lfw (kraus B K)).trace = (d : ℂ) := by
-      rw [← Rates.trace_Lst_eq_Lfw, Rqc.trace_eq_ofReal (Rates.Lst_psd _).1, h.norm]
+      rw [NoisyStatement.trace_Lfw, Rqc.trace_eq_ofReal (NoisyStatement.Lst_posSemidef _).1, h.norm]
       simp
     rw [Matrix.trace_sub, h1, Matrix.trace_one, Fintype.card_fin, sub_self]
   have P := fun U => hpt B K h hd hεη ρ hρ htr U
@@ -707,7 +696,7 @@ theorem fluct_pathwise (n : ℕ) (hn : 1 ≤ n) : ∃ C : ℝ, 0 ≤ C ∧
   have hc : 0 < (X.trace.re)⁻¹ := inv_pos.2 hT
   obtain ⟨hρ, htr⟩ := normalise_facts hX hT
   have := hcore B K h hd hεη _ hρ htr u
-  simpa only [effStep_smul, mt_smul hc] using this
+  simpa only [NoisyStatement.effStep_smul, mt_smul hc.ne'] using this
 
 /-- **Lemma 6, second moment.** `∫ (m̃_n(X') − m̃_n(X))² du ≤ C_n Δ₂ m̃_{2n}(X)`,
 `Δ₂ = ε⁴ + η² + (v + εη + η²)/d²`, `v = vRate (kraus B K)`. -/
@@ -722,11 +711,7 @@ theorem fluct_sq (n : ℕ) (hn : 1 ≤ n) : ∃ C : ℝ, 0 ≤ C ∧
   have hc : 0 < (X.trace.re)⁻¹ := inv_pos.2 hT
   obtain ⟨hρ, htr⟩ := normalise_facts hX hT
   have := hcore B K h hd hεη _ hρ htr
-  simpa only [effStep_smul, mt_smul hc] using this
-
-theorem Delta2_nonneg {d : ℕ} {v ε η : ℝ} (hv : 0 ≤ v) (hε : 0 ≤ ε) (hη : 0 ≤ η) :
-    0 ≤ Delta2 d v ε η := by
-  unfold Delta2; positivity
+  simpa only [NoisyStatement.effStep_smul, mt_smul hc.ne'] using this
 
 /-- **Lemma 6, second moment, tex form** (`m̃_{2n} ≤ m̃_{2n+1}`). -/
 theorem fluct_sq' (n : ℕ) (hn : 1 ≤ n) : ∃ C : ℝ, 0 ≤ C ∧
@@ -742,7 +727,7 @@ theorem fluct_sq' (n : ℕ) (hn : 1 ≤ n) : ∃ C : ℝ, 0 ≤ C ∧
   have hc : 0 < (X.trace.re)⁻¹ := inv_pos.2 hT
   obtain ⟨hρ, htr⟩ := normalise_facts hX hT
   have hmono := mt_le_succ hρ htr hd0 (by omega : 1 ≤ 2 * n)
-  rw [mt_smul hc, mt_smul hc] at hmono
+  rw [mt_smul hc.ne', mt_smul hc.ne'] at hmono
   have hΔ := Delta2_nonneg (d := d) (Rates.vRate_nonneg (kraus B K) hd) (Rates.eps_nonneg h hd0)
     (Rates.eta_nonneg h hd0)
   exact mul_le_mul_of_nonneg_left hmono (mul_nonneg hC hΔ)

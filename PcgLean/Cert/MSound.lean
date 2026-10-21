@@ -4,16 +4,6 @@ import PcgLean.CondKL
 open Real Set
 namespace PCG.Cert
 
-/-! ## Layer 1: casts -/
-
-lemma cast_tilt (a p : ℚ) : ((Cert.tilt a p : ℚ) : ℝ) = PCG.tilt (a : ℝ) (p : ℝ) := by
-  unfold Cert.tilt PCG.tilt; push_cast; rfl
-
-lemma cast_sig (cs : Case) (s p : ℚ) :
-    ((sig cs s p : ℚ) : ℝ) = (1 - (s : ℝ)) * PCG.tilt (cs.a0 : ℝ) (p : ℝ)
-      + (s : ℝ) * PCG.tilt (cs.a1 : ℝ) (p : ℝ) := by
-  unfold sig; push_cast; rw [cast_tilt, cast_tilt]
-
 /-! ## Layer 2: grid bounds -/
 
 lemma RefOK_real {a : ℚ} (hr : RefOK a) :
@@ -329,30 +319,6 @@ lemma chordUp_ge (hT : TableOK) {a : ℚ} (h0 : 0 < a) (h1 : a < 1) (hr : RefOK 
       mul_le_mul_of_nonneg_left d2 hl0]
 
 /-! ## Monotonicity of tilt and of `σ` -/
-
-lemma tilt_mono_p {a p1 p2 : ℝ} (ha : a ∈ Ioo (0:ℝ) 1) (hp1 : p1 ∈ Icc (0:ℝ) 1)
-    (hp2 : p2 ∈ Icc (0:ℝ) 1) (h : p1 ≤ p2) : PCG.tilt a p1 ≤ PCG.tilt a p2 := by
-  have d1 := tilt_denom_pos ha hp1
-  have d2 := tilt_denom_pos ha hp2
-  unfold PCG.tilt
-  rw [div_le_div_iff₀ d1 d2]
-  have e : a * p2 * (a * p1 + (1 - a) * (1 - p1)) - a * p1 * (a * p2 + (1 - a) * (1 - p2))
-      = a * (1 - a) * (p2 - p1) := by ring
-  have : 0 ≤ a * (1 - a) * (p2 - p1) :=
-    mul_nonneg (mul_nonneg ha.1.le (by linarith [ha.2])) (by linarith)
-  linarith
-
-lemma tilt_mono_a {a0 a1 p : ℝ} (ha0 : a0 ∈ Ioo (0:ℝ) 1) (ha1 : a1 ∈ Ioo (0:ℝ) 1)
-    (hp : p ∈ Icc (0:ℝ) 1) (h : a0 ≤ a1) : PCG.tilt a0 p ≤ PCG.tilt a1 p := by
-  have d1 := tilt_denom_pos ha0 hp
-  have d2 := tilt_denom_pos ha1 hp
-  unfold PCG.tilt
-  rw [div_le_div_iff₀ d1 d2]
-  have e : a1 * p * (a0 * p + (1 - a0) * (1 - p)) - a0 * p * (a1 * p + (1 - a1) * (1 - p))
-      = p * (1 - p) * (a1 - a0) := by ring
-  have : 0 ≤ p * (1 - p) * (a1 - a0) :=
-    mul_nonneg (mul_nonneg hp.1 (by linarith [hp.2])) (by linarith)
-  linarith
 
 lemma sig_box {a0 a1 s s1 s2 p p1 p2 : ℝ} (ha0 : a0 ∈ Ioo (0:ℝ) 1) (ha1 : a1 ∈ Ioo (0:ℝ) 1)
     (h01 : a0 ≤ a1) (hs1 : 0 ≤ s1) (hs2 : s2 ≤ 1) (hp1 : 0 ≤ p1) (hp2 : p2 ≤ 1)

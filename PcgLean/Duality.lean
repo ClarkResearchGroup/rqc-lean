@@ -51,23 +51,6 @@ structure WallSetup (P : Ω → ℝ) (ρ : X → ℝ) (W W' : Ω → X) : Prop w
 
 /-! ### Finite KL helpers -/
 
-/-- Pointwise Gibbs inequality: `a - b ≤ a (log a - log b)` for `a ≥ 0`, `b > 0`. -/
-lemma gibbs_pt {a b : ℝ} (ha : 0 ≤ a) (hb : 0 < b) : a - b ≤ a * (log a - log b) := by
-  rcases ha.eq_or_lt with rfl | ha
-  · simp; linarith
-  · have h := Real.log_le_sub_one_of_pos (div_pos hb ha)
-    rw [Real.log_div hb.ne' ha.ne'] at h
-    have e : a * (b / a - 1) = b - a := by field_simp
-    have := mul_le_mul_of_nonneg_left h ha.le
-    rw [e] at this
-    linarith
-
-/-- `a log(a/b) = a (log a - log b)` when `b ≠ 0`. -/
-lemma mul_log_div_eq {a b : ℝ} (hb : b ≠ 0) : a * log (a / b) = a * (log a - log b) := by
-  rcases eq_or_ne a 0 with rfl | ha
-  · simp
-  · rw [Real.log_div ha hb]
-
 /-- Summing a function of `x` against a pushforward = summing its pullback. -/
 lemma sum_push_mul (W : Ω → X) (μ : Ω → ℝ) (h : X → ℝ) :
     ∑ x, push W μ x * h x = ∑ ω, μ ω * h (W ω) := by
@@ -103,14 +86,10 @@ lemma sum_mul_pos_of_law {α : Type*} [Fintype α] {w a : α → ℝ} (hw : IsLa
   obtain ⟨x, -, -⟩ := Finset.exists_ne_zero_of_sum_ne_zero (hw.2 ▸ one_ne_zero)
   exact Finset.sum_pos (fun y _ => mul_pos (hwpos y) (ha y)) ⟨x, Finset.mem_univ x⟩
 
-/-- Gibbs: `KL μ ν ≥ 0` for laws `μ, ν` with `ν > 0`. -/
+/-- Gibbs (`Rqc.sum_mul_log_div_nonneg`): `KL μ ν ≥ 0` for laws `μ, ν` with `ν > 0`. -/
 lemma kl_nonneg {α : Type*} [Fintype α] {μ ν : α → ℝ} (hμ : IsLaw μ) (hν : IsLaw ν)
     (hνpos : ∀ x, 0 < ν x) : 0 ≤ KL μ ν := by
-  unfold KL
-  have h : ∑ x, (μ x - ν x) ≤ ∑ x, μ x * log (μ x / ν x) := Finset.sum_le_sum fun x _ => by
-    rw [mul_log_div_eq (hνpos x).ne']; exact gibbs_pt (hμ.1 x) (hνpos x)
-  rw [Finset.sum_sub_distrib, hμ.2, hν.2] at h
-  linarith
+  exact Rqc.sum_mul_log_div_nonneg hμ.1 hνpos (hμ.2.trans hν.2.symm)
 
 /-- Data processing: `KL (push W μ) ρ ≤ KL μ P` when `push W P = ρ`. -/
 lemma kl_push_le {P : Ω → ℝ} {ρ : X → ℝ} {W : Ω → X} (hPpos : ∀ ω, 0 < P ω)
@@ -140,8 +119,8 @@ lemma kl_push_le {P : Ω → ℝ} {ρ : X → ℝ} {W : Ω → X} (hPpos : ∀ �
         simp only [hy_def]
         rw [Real.log_div (mul_pos (hPpos ω) hmpos).ne' (hρ _).ne',
           Real.log_mul (hPpos ω).ne' hmpos.ne']
-      rw [mul_log_div_eq (hPpos ω).ne', Real.log_div hmpos.ne' (hρ _).ne']
-      calc μ ω - y ω ≤ μ ω * (log (μ ω) - log (y ω)) := gibbs_pt hpos.le hypos
+      rw [Rqc.mul_log_div_eq (hPpos ω).ne', Real.log_div hmpos.ne' (hρ _).ne']
+      calc μ ω - y ω ≤ μ ω * (log (μ ω) - log (y ω)) := Rqc.sub_le_mul_log_sub_log hpos.le hypos
         _ = _ := by rw [hly]; ring
   have := Finset.sum_le_sum fun ω (_ : ω ∈ Finset.univ) => key ω
   rw [Finset.sum_sub_distrib, Finset.sum_sub_distrib, hμ.2, hy] at this
@@ -161,8 +140,8 @@ lemma dv_ineq {α : Type*} [Fintype α] {ν ρ h : α → ℝ} (hν : IsLaw ν) 
     have hq : 0 < ρ x * h x / Z := div_pos (mul_pos (hρ x) (hh x)) hZ
     have hl : log (ρ x * h x / Z) = log (ρ x) + log (h x) - log Z := by
       rw [Real.log_div (mul_pos (hρ x) (hh x)).ne' hZ.ne', Real.log_mul (hρ x).ne' (hh x).ne']
-    rw [mul_log_div_eq (hρ x).ne']
-    calc ν x - ρ x * h x / Z ≤ ν x * (log (ν x) - log (ρ x * h x / Z)) := gibbs_pt (hν.1 x) hq
+    rw [Rqc.mul_log_div_eq (hρ x).ne']
+    calc ν x - ρ x * h x / Z ≤ ν x * (log (ν x) - log (ρ x * h x / Z)) := Rqc.sub_le_mul_log_sub_log (hν.1 x) hq
       _ = _ := by rw [hl]; ring
   have := Finset.sum_le_sum fun x (_ : x ∈ Finset.univ) => key x
   rw [Finset.sum_sub_distrib, Finset.sum_add_distrib, Finset.sum_sub_distrib,
