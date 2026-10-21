@@ -8,8 +8,8 @@ import RqcLean.Haar.Poincare.Statement
 # Proposition A for `f = S`: `Var S_t ≤ 8tε²/((1−ε)²d) · E G(X_t)`
 
 `variance_note` Prop. A (lem:cong, lem:step, Jensen), from `PoincareU d`:
-* telescoping (`var_telescope_W`, a version of `Telescope.var_telescope` for observables that are
-  only continuous and bounded on spectral windows (`WinReg`), which is the case of `Sm`, `Gm`);
+* telescoping (`var_telescope_W`, `Variance.var_telescope` for observables that are only continuous and
+  bounded on spectral windows (`WinReg`), which is the case of `Sm`, `Gm`);
 * on the `j`-th term, `cvar (P^s S)(Y) = Var_u g ≤ (2/d) ∫ Γ_g²` (`PoincareU` with
   `g u = P^s S (step B u Y)`, `Γ_g = (2ε/(1−ε)) Γ_F(step B u Y)`, `UpperGrad.g_upperGrad`);
 * Jensen `Γ_F² ≤ P^s G` (`Pk_sq_le`), so `∫ Γ_g² ≤ (2ε/(1−ε))² P^{s+1} G (Y)`;
@@ -29,10 +29,6 @@ variable {d : ℕ}
 local notation "Mat" => Matrix (Fin d) (Fin d) ℂ
 
 /-! ## Window-regular observables along the walk -/
-
-theorem WinReg.continuous_X {f : Mat → ℝ} (hf : WinReg f) {B : Mat} (hB : IsUnit B.det) (t : ℕ) :
-    Continuous fun V => f (Walk.X B t V) :=
-  (hf _ _ (Walk.winLo_pos B t)).1.comp_continuous (Walk.continuous_X B t) (Walk.X_mem_specIn B hB t)
 
 theorem WinReg.sq {f : Mat → ℝ} (hf : WinReg f) : WinReg (fun X => f X ^ 2) := by
   intro a b ha
@@ -63,59 +59,19 @@ theorem WinReg_Gm : WinReg (Rqc.vnGradSq (d := d)) := by
 
 theorem integral_X_succ_W {g : Mat → ℝ} (hg : WinReg g) {B : Mat} (hB : IsUnit B.det) (t : ℕ) :
     ∫ V, g (Walk.X B (t + 1) V) ∂Walk.P (t + 1)
-      = ∫ V, ∫ u, g (HaarTwirl.step B u (Walk.X B t V)) ∂Rqc.haarU ∂Walk.P t := by
-  rw [Rate.integral_cons (d := d) t (fun V => g (Walk.X B (t + 1) V)) (hg.continuous_X hB (t + 1))]
-  simp_rw [Rate.X_cons]
+      = ∫ V, ∫ u, g (HaarTwirl.step B u (Walk.X B t V)) ∂Rqc.haarU ∂Walk.P t :=
+  integral_X_succ (hg.continuous_X hB) t
 
 theorem tower_W {f : Mat → ℝ} (hf : WinReg f) {B : Mat} (hB : IsUnit B.det) (s j : ℕ) :
-    ∫ V, f (Walk.X B (j + s) V) ∂Walk.P (j + s) = ∫ V, Pk B f s (Walk.X B j V) ∂Walk.P j := by
-  induction s generalizing f with
-  | zero => rfl
-  | succ s ih =>
-    rw [← add_assoc, integral_X_succ_W hf hB, Pk_succ, ← ih (hf.P1step hB)]
-    rfl
-
-theorem var_succ_W {f : Mat → ℝ} (hf : WinReg f) {B : Mat} (hB : IsUnit B.det) (t : ℕ) :
-    pvar (t + 1) (f ∘ Walk.X B (t + 1))
-      = ∫ V, cvar B f (Walk.X B t V) ∂Walk.P t + pvar t (P1 B f ∘ Walk.X B t) := by
-  have hP := hf.P1step hB
-  unfold pvar
-  simp only [Function.comp]
-  rw [integral_X_succ_W hf.sq hB, integral_X_succ_W hf hB]
-  have hin : Integrable (fun V => ∫ u, f (HaarTwirl.step B u (Walk.X B t V)) ^ 2 ∂Rqc.haarU)
-      (Walk.P t) := Rqc.integrable_of_continuous _ ((hf.sq.P1step hB).continuous_X hB t)
-  have hP2 : Integrable (fun V => P1 B f (Walk.X B t V) ^ 2) (Walk.P t) :=
-    Rqc.integrable_of_continuous _ (hP.sq.continuous_X hB t)
-  have hc : ∫ V, cvar B f (Walk.X B t V) ∂Walk.P t
-      = ∫ V, ∫ u, f (HaarTwirl.step B u (Walk.X B t V)) ^ 2 ∂Rqc.haarU ∂Walk.P t
-        - ∫ V, P1 B f (Walk.X B t V) ^ 2 ∂Walk.P t := by
-    unfold cvar
-    exact integral_sub hin hP2
-  rw [hc]
-  simp only [P1]
-  ring
+    ∫ V, f (Walk.X B (j + s) V) ∂Walk.P (j + s) = ∫ V, Pk B f s (Walk.X B j V) ∂Walk.P j :=
+  tower (hf.continuous_X hB) s j
 
 theorem var_telescope_W {f : Mat → ℝ} (hf : WinReg f) {B : Mat} (hB : IsUnit B.det) (t : ℕ) :
     pvar t (f ∘ Walk.X B t)
-      = ∑ j ∈ Finset.range t, ∫ V, cvar B (Pk B f (t - 1 - j)) (Walk.X B j V) ∂Walk.P j := by
-  induction t generalizing f with
-  | zero => simp [pvar_zero]
-  | succ t ih =>
-    rw [var_succ_W hf hB, ih (hf.P1step hB), Finset.sum_range_succ, add_comm]
-    congr 1
-    · refine Finset.sum_congr rfl fun j hj => ?_
-      have hj' : j < t := Finset.mem_range.mp hj
-      have : t + 1 - 1 - j = (t - 1 - j) + 1 := by omega
-      rw [this, Pk_succ]
-    · have : t + 1 - 1 - t = 0 := by omega
-      rw [this, Pk_zero]
+      = ∑ j ∈ Finset.range t, ∫ V, cvar B (Pk B f (t - 1 - j)) (Walk.X B j V) ∂Walk.P j :=
+  var_telescope (hf.continuous_X hB) t
 
 /-! ## Jensen along `P^k` -/
-
-theorem Pk_succ' (B : Mat) (f : Mat → ℝ) (k : ℕ) : Pk B f (k + 1) = P1 B (Pk B f k) := by
-  induction k generalizing f with
-  | zero => rfl
-  | succ k ih => rw [Pk_succ, ih (P1 B f)]; rfl
 
 theorem P1_mono {f g : Mat → ℝ} (hf : WinReg f) (hg : WinReg g) {B : Mat} (hB : IsUnit B.det)
     (h : ∀ X : Mat, X.PosDef → f X ≤ g X) {X : Mat} (hX : X.PosDef) : P1 B f X ≤ P1 B g X :=
@@ -131,13 +87,9 @@ theorem Pk_mono {f g : Mat → ℝ} (hf : WinReg f) (hg : WinReg g) {B : Mat} (h
     exact ih (hf.P1step hB) (hg.P1step hB) (fun Y hY => P1_mono hf hg hB h hY)
 
 theorem P1_sq_le {f : Mat → ℝ} (hf : WinReg f) {B : Mat} (hB : IsUnit B.det) {X : Mat}
-    (hX : X.PosDef) : P1 B f X ^ 2 ≤ P1 B (fun Y => f Y ^ 2) X := by
-  have h := Rqc.sq_integral_sub (Rqc.haarU (d := d)) (integrable_comp_step hf hB hX)
+    (hX : X.PosDef) : P1 B f X ^ 2 ≤ P1 B (fun Y => f Y ^ 2) X :=
+  Chain.kernel_sq_le Rqc.haarU (HaarTwirl.step B) (integrable_comp_step hf hB hX)
     (integrable_comp_step hf.sq hB hX)
-  have h0 : 0 ≤ ∫ u, (f (HaarTwirl.step B u X) - ∫ w, f (HaarTwirl.step B w X) ∂Rqc.haarU) ^ 2
-      ∂Rqc.haarU := integral_nonneg fun _ => sq_nonneg _
-  unfold P1
-  linarith
 
 theorem Pk_sq_le {f : Mat → ℝ} (hf : WinReg f) {B : Mat} (hB : IsUnit B.det) (k : ℕ) {X : Mat}
     (hX : X.PosDef) : Pk B f k X ^ 2 ≤ Pk B (fun Y => f Y ^ 2) k X := by
@@ -153,16 +105,6 @@ theorem GammaF_sq_le {B : Mat} (hB : IsUnit B.det) (s : ℕ) {X : Mat} (hX : X.P
   have h := Pk_sq_le WinReg_sqrtGm hB s hX
   have e : (fun X : Mat => Real.sqrt (Rqc.vnGradSq X) ^ 2) = Rqc.vnGradSq := funext fun X => Real.sq_sqrt (Gm_nonneg X)
   rwa [e] at h
-
-/-! ## Phase invariance from unitarity -/
-
-theorem star_mul_self_of_smul {u v : Rqc.UG d} {z : ℂ} (hd : 0 < d)
-    (h : (v : Mat) = z • (u : Mat)) : star z * z = 1 := by
-  have hv : star (v : Mat) * (v : Mat) = 1 := mem_unitaryGroup_iff'.mp v.2
-  have hu : star (u : Mat) * (u : Mat) = 1 := mem_unitaryGroup_iff'.mp u.2
-  rw [h, star_smul, Matrix.smul_mul, Matrix.mul_smul, smul_smul, hu] at hv
-  have := congrFun (congrFun hv ⟨0, hd⟩) ⟨0, hd⟩
-  simpa using this
 
 /-! ## One term of the telescope -/
 

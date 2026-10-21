@@ -12,8 +12,8 @@ import RqcLean.Matrix.UnitaryInvariant
   unitarily similar (`Y = Q X Qᴴ`);
 * `IsSpectral f`: `f (Q X Qᴴ) = f X` for every unitary `Q` and every matrix `X`;
   `IsSpectral.eq_of_charpoly` (Hermitian `X, Y` with equal charpoly have equal `f`),
-  `IsSpectral.swap : f (M Mᴴ) = f (Mᴴ M)`, and `IsSpectral.P1`: `Y ↦ ∫ f (K u Y) du` is spectral,
-  where `K u Y = Bᴴ uᴴ Y u B = HaarTwirl.step B u Y` is the one-step map of `Rate.X_cons`;
+  `IsSpectral.swap : f (M Mᴴ) = f (Mᴴ M)`, and `isSpectral_P1_step`: `Y ↦ ∫ f (K u Y) du` is spectral,
+  where `K u Y = Bᴴ uᴴ Y u B = HaarTwirl.step B u Y` is the one-step map of `Walk.X_cons`;
 * `Sm X`: the von Neumann entropy of `X / tr X` (total: `0` off the Hermitian matrices),
   `Sm_spectral`, `Sm_eq_specSum`, and the bridge `S_eq_Sm : Fluct.S B t U = Sm (Walk.X B t U)`.
 -/
@@ -31,7 +31,7 @@ variable {d : ℕ}
 
 local notation "Mat" => Matrix (Fin d) (Fin d) ℂ
 
-/-- the one-step map `K u Y = Bᴴ uᴴ Y u B` (the convention of `Rate.X_cons`) -/
+/-- the one-step map `K u Y = Bᴴ uᴴ Y u B` (the convention of `Walk.X_cons`) -/
 theorem step_eq (B : Mat) (u : Rqc.UG d) (Y : Mat) :
     HaarTwirl.step B u Y = Bᴴ * star (u : Mat) * Y * (u : Mat) * B := by
   unfold HaarTwirl.step; rw [Matrix.star_eq_conjTranspose]; simp only [Matrix.mul_assoc]
@@ -54,11 +54,6 @@ theorem isSpectral_P1 (f : Mat → ℝ) (B : Mat) :
   exact integral_mul_left_eq_self
     (fun u : Rqc.UG d => f (Bᴴ * star (u : Mat) * X * (u : Mat) * B)) (star q)
 
-theorem IsSpectral.P1 {f : Mat → ℝ} (_hf : IsSpectral f) (B : Mat) :
-    IsSpectral (fun Y => ∫ u : Rqc.UG d, f (Bᴴ * star (u : Mat) * Y * (u : Mat) * B)
-      ∂Rqc.haarU) :=
-  isSpectral_P1 f B
-
 /-- `isSpectral_P1` with the one-step map written as `HaarTwirl.step` -/
 theorem isSpectral_P1_step (f : Mat → ℝ) (B : Mat) :
     IsSpectral (fun Y => ∫ u : Rqc.UG d, f (HaarTwirl.step B u Y) ∂Rqc.haarU) := by
@@ -72,6 +67,5 @@ theorem S_eq_Sm (B : Mat) (t : ℕ) (U : Fin t → Rqc.UG d) :
 
 end Variance
 
-#print axioms Variance.IsSpectral.P1
 #print axioms Variance.isSpectral_P1_step
 #print axioms Variance.S_eq_Sm

@@ -23,7 +23,7 @@ as in `AffSq`), and `g u = F (HaarTwirl.step B u Y) = F (Bᴴ uᴴ Y u B)` for a
   `X ≻ 0, 0 < a ≤ b, aX ⪯ Y ⪯ bX ⇒ |F X − F Y| ≤ (b/a − a/b)·M`,
   `|g u − g v| ≤ 8εM / ((1 − ε)(1 − η_max²)) · hs(u − v)`, `η_max = 2ε/(1 − ε)`, for `Y ≻ 0`,
   `3ε < 1`.  (With the plan's normalisation `½(b/a − a/b)·M'` this is `L = 4εM'/((1−ε)(1−η_max²))`.)
-* `g_phase`, `g_continuous`.
+* `g_phase` (with `star_mul_self_of_smul`: `v = z • u` for unitaries forces `|z| = 1`).
 
 Quadratic forms are `star x ⬝ᵥ (M *ᵥ x)` and Loewner order is explicit `PosSemidef` of differences.
 -/
@@ -335,18 +335,18 @@ theorem step_phase (B Y : Mat) {z : ℂ} (hz : star z * z = 1) (u w : Rqc.UG d)
   rw [step_eq, step_eq, hw, star_smul]
   simp only [Matrix.smul_mul, Matrix.mul_smul, smul_smul, mul_comm z, hz, one_smul]
 
+/-- two unitaries proportional by `z` have `|z| = 1` (`d > 0`) -/
+theorem star_mul_self_of_smul {u v : Rqc.UG d} {z : ℂ} (hd : 0 < d)
+    (h : (v : Mat) = z • (u : Mat)) : star z * z = 1 := by
+  have hv : star (v : Mat) * (v : Mat) = 1 := mem_unitaryGroup_iff'.mp v.2
+  have hu : star (u : Mat) * (u : Mat) = 1 := mem_unitaryGroup_iff'.mp u.2
+  rw [h, star_smul, Matrix.smul_mul, Matrix.mul_smul, smul_smul, hu] at hv
+  have := congrFun (congrFun hv ⟨0, hd⟩) ⟨0, hd⟩
+  simpa using this
+
 theorem g_phase (F : Mat → ℝ) (B Y : Mat) {z : ℂ} (hz : star z * z = 1) (u w : Rqc.UG d)
     (hw : (w : Mat) = z • (u : Mat)) : F (HaarTwirl.step B w Y) = F (HaarTwirl.step B u Y) := by
   rw [step_phase B Y hz u w hw]
-
-theorem g_continuous {F : Mat → ℝ} (hF : Continuous F) (B Y : Mat) :
-    Continuous fun u : Rqc.UG d => F (HaarTwirl.step B u Y) := by
-  have hu : Continuous fun u : Rqc.UG d => (u : Mat) := Rqc.continuous_coe
-  have h2 : Continuous fun u : Rqc.UG d => HaarTwirl.step B u Y := by
-    simp only [step_eq]
-    exact (((continuous_const.matrix_mul hu.star).matrix_mul continuous_const).matrix_mul
-      hu).matrix_mul continuous_const
-  exact hF.comp h2
 
 end Variance
 
@@ -356,4 +356,3 @@ end Variance
 #print axioms Variance.step_swap
 #print axioms Variance.g_lipschitz
 #print axioms Variance.g_phase
-#print axioms Variance.g_continuous

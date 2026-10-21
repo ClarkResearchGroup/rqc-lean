@@ -1,20 +1,27 @@
-import ExactEntropy.Rate.ZStep
+import ExactEntropy.Walk.Chain
 import RqcLean.Probability.Integrable
-import ExactEntropy.HaarStep
 
 /-!
-# Variance telescoping (law of total variance) over the walk
+# Markov operator and variance telescope of the walk
 
-`Rate.X_cons : X (t+1) (cons u V) = step B u (X t V)`, so `u = U 0` is the newest step of the
-forward chain and conditioning on `V` is the Doob filtration.  With `K u Y = step B u Y
-= Bᴴ uᴴ Y u B`:
-* `P1 f Y = ∫ f (K u Y) du`, `Pk f k = P^k f` (`Pk f (k+1) = Pk (P1 f) k`);
-* `tower : E f(X_{j+s}) = E Pk f s (X_j)`;
-* `var_succ : pvar (t+1) (f∘X_{t+1}) = E cvar f (X_t) + pvar t (P1 f ∘ X_t)`;
+The walk `X_t` is an `Rqc.Chain` (`Walk/Chain.lean`): `G = U(d)`, `μ = haarU`, `φ = step B`.  With
+`step B u Y = Bᴴ uᴴ Y u B` this file names its Markov operator in the notation of the variance tower:
+* `P1 B f Y = ∫ f (step B u Y) du` (`= Chain.kernel haarU (step B) f Y`, `P1_eq_kernel`);
+* `Pk B f k = P^k f` (`= Chain.kernelPow haarU (step B) k f`; `Pk_succ`: first step innermost,
+  `Pk_succ'`: last step outermost);
+* `cvar B f Y`, the variance of one step from `Y` (`= Chain.cvar`, `cvar_eq`);
+* `pvar t h`, the variance of `h` under the path measure `Walk.P t`.
+
+The generic results of `Rqc.Chain`, in the orientation of `Walk.X` (newest gate in slot `0`), for an
+observable `f` with `V ↦ f (X B t V)` continuous for every `t` (`hf` below; for a continuous `f` this is
+`hf.comp (Walk.continuous_X B t)`, for window-regular observables see `WinReg.continuous_X`,
+`WinCont.comp_X`):
+* `integral_X_succ`: `E g(X_{t+1}) = E (P1 g)(X_t)`;
+* `tower : E f(X_{j+s}) = E (P^s f)(X_j)`;
 * `var_telescope : pvar t (f∘X_t) = Σ_{j<t} E cvar (P^{t-1-j} f) (X_j)`.
-Sanity check of indices (t = 2): `Var f(X_2) = E cvar f (X_1) + Var (P1 f)(X_1)`
-`= E cvar f (X_1) + E cvar (P1 f) (X_0) + Var (P²f)(X_0)` and the last term is `0`; the terms are
-`j = 1` (power `t-1-j = 0`) and `j = 0` (power `1`), matching the formula.
+Index check (`t = 2`): `Var f(X_2) = E cvar f (X_1) + Var (P1 f)(X_1)
+= E cvar f (X_1) + E cvar (P1 f) (X_0) + Var (P²f)(X_0)` and the last term is `0`; the terms are
+`j = 1` (power `t-1-j = 0`) and `j = 0` (power `1`).
 -/
 
 open MeasureTheory Matrix Rqc
@@ -30,9 +37,8 @@ def P1 (f : Matrix (Fin d) (Fin d) ℂ → ℝ) (Y : Matrix (Fin d) (Fin d) ℂ)
   ∫ u, f (HaarTwirl.step B u Y) ∂haarU
 
 /-- `P^k f` -/
-def Pk (f : Matrix (Fin d) (Fin d) ℂ → ℝ) : ℕ → Matrix (Fin d) (Fin d) ℂ → ℝ
-  | 0 => f
-  | k + 1 => Pk (P1 B f) k
+def Pk (f : Matrix (Fin d) (Fin d) ℂ → ℝ) (k : ℕ) : Matrix (Fin d) (Fin d) ℂ → ℝ :=
+  Chain.kernelPow haarU (HaarTwirl.step B) k f
 
 /-- conditional variance of one step from `Y` -/
 def cvar (f : Matrix (Fin d) (Fin d) ℂ → ℝ) (Y : Matrix (Fin d) (Fin d) ℂ) : ℝ :=
@@ -43,68 +49,19 @@ omit B in
 def pvar (t : ℕ) (h : (Fin t → UG d) → ℝ) : ℝ :=
   ∫ V, h V ^ 2 ∂Walk.P t - (∫ V, h V ∂Walk.P t) ^ 2
 
+theorem P1_eq_kernel (f : Matrix (Fin d) (Fin d) ℂ → ℝ) :
+    P1 B f = Chain.kernel haarU (HaarTwirl.step B) f := rfl
+
+theorem cvar_eq (f : Matrix (Fin d) (Fin d) ℂ → ℝ) :
+    cvar B f = Chain.cvar haarU (HaarTwirl.step B) f := rfl
+
 variable {B}
 
 theorem Pk_zero (f : Matrix (Fin d) (Fin d) ℂ → ℝ) : Pk B f 0 = f := rfl
 theorem Pk_succ (f : Matrix (Fin d) (Fin d) ℂ → ℝ) (k : ℕ) : Pk B f (k + 1) = Pk B (P1 B f) k := rfl
 
-theorem continuous_step : Continuous fun p : UG d × Matrix (Fin d) (Fin d) ℂ =>
-    HaarTwirl.step B p.1 p.2 := by
-  have hu : Continuous fun p : UG d × Matrix (Fin d) (Fin d) ℂ =>
-      (p.1 : Matrix (Fin d) (Fin d) ℂ) := Rqc.continuous_coe.comp continuous_fst
-  have hY : Continuous fun p : UG d × Matrix (Fin d) (Fin d) ℂ => p.2 := continuous_snd
-  have h1 : Continuous fun p : UG d × Matrix (Fin d) (Fin d) ℂ =>
-      star (p.1 : Matrix (Fin d) (Fin d) ℂ) * p.2 * (p.1 : Matrix (Fin d) (Fin d) ℂ) :=
-    (hu.star.matrix_mul hY).matrix_mul hu
-  have h2 : Continuous fun p : UG d × Matrix (Fin d) (Fin d) ℂ =>
-      star B * (star (p.1 : Matrix (Fin d) (Fin d) ℂ) * p.2 * (p.1 : Matrix (Fin d) (Fin d) ℂ)) :=
-    continuous_const.matrix_mul h1
-  exact h2.matrix_mul continuous_const
-
-instance : LocallyCompactSpace (Matrix (Fin d) (Fin d) ℂ) :=
-  inferInstanceAs (LocallyCompactSpace (Fin d → Fin d → ℂ))
-
-theorem continuous_int_step {g : Matrix (Fin d) (Fin d) ℂ → ℝ} (hg : Continuous g) :
-    Continuous fun Y => ∫ u, g (HaarTwirl.step B u Y) ∂haarU := by
-  have hc : Continuous (Function.uncurry fun (Y : Matrix (Fin d) (Fin d) ℂ) (u : UG d) =>
-      g (HaarTwirl.step B u Y)) := by
-    have hs : Continuous fun p : Matrix (Fin d) (Fin d) ℂ × UG d => (p.2, p.1) :=
-      continuous_snd.prodMk continuous_fst
-    have h1 := hg.comp ((continuous_step (B := B)).comp hs)
-    exact h1
-  have h := continuous_parametric_integral_of_continuous (μ := haarU (d := d))
-    (X := Matrix (Fin d) (Fin d) ℂ) (Y := UG d) hc isCompact_univ
-  simpa only [Measure.restrict_univ] using h
-
-theorem continuous_P1 {f : Matrix (Fin d) (Fin d) ℂ → ℝ} (hf : Continuous f) :
-    Continuous (P1 B f) := continuous_int_step hf
-
-theorem continuous_Pk {f : Matrix (Fin d) (Fin d) ℂ → ℝ} (hf : Continuous f) (k : ℕ) :
-    Continuous (Pk B f k) := by
-  induction k generalizing f with
-  | zero => exact hf
-  | succ k ih => exact ih (continuous_P1 hf)
-
-/-- one peeling step for an observable of `X_{t+1}` -/
-theorem integral_X_succ {g : Matrix (Fin d) (Fin d) ℂ → ℝ} (hg : Continuous g) (t : ℕ) :
-    ∫ V, g (Walk.X B (t + 1) V) ∂Walk.P (t + 1)
-      = ∫ V, ∫ u, g (HaarTwirl.step B u (Walk.X B t V)) ∂haarU ∂Walk.P t := by
-  have := Rate.integral_cons (d := d) t (fun V => g (Walk.X B (t + 1) V))
-    (hg.comp (Walk.continuous_X B (t + 1)))
-  rw [this]
-  simp_rw [Rate.X_cons]
-
-theorem tower {f : Matrix (Fin d) (Fin d) ℂ → ℝ} (hf : Continuous f) (s j : ℕ) :
-    ∫ V, f (Walk.X B (j + s) V) ∂Walk.P (j + s) = ∫ V, Pk B f s (Walk.X B j V) ∂Walk.P j := by
-  induction s generalizing f with
-  | zero => rfl
-  | succ s ih =>
-    rw [← add_assoc, integral_X_succ hf, Pk_succ, ← ih (continuous_P1 hf)]
-    rfl
-
-theorem integrable_comp {t : ℕ} {g : Matrix (Fin d) (Fin d) ℂ → ℝ} (hg : Continuous g) :
-    Integrable (fun V => g (Walk.X B t V)) (Walk.P t) :=
-  Rqc.integrable_of_continuous _ (hg.comp (Walk.continuous_X B t))
+theorem Pk_succ' (f : Matrix (Fin d) (Fin d) ℂ → ℝ) (k : ℕ) : Pk B f (k + 1) = P1 B (Pk B f k) :=
+  Chain.kernelPow_succ' _ _ _ _
 
 /-- `pvar` is the variance `∫ (h − ∫h)²` -/
 theorem pvar_eq {t : ℕ} {h : (Fin t → UG d) → ℝ} (hh : Continuous h) :
@@ -113,74 +70,46 @@ theorem pvar_eq {t : ℕ} {h : (Fin t → UG d) → ℝ} (hh : Continuous h) :
   rw [Rqc.sq_integral_sub _ (Rqc.integrable_of_continuous _ hh)
     (Rqc.integrable_of_continuous _ (hh.pow 2))]
 
-theorem cvar_nonneg {f : Matrix (Fin d) (Fin d) ℂ → ℝ} (hf : Continuous f)
-    (Y : Matrix (Fin d) (Fin d) ℂ) : 0 ≤ cvar B f Y := by
-  have hc : Continuous fun u : UG d => f (HaarTwirl.step B u Y) := by
-    have h1 := hf.comp ((continuous_step (B := B)).comp
-      (continuous_id.prodMk (continuous_const (y := Y))))
-    exact h1
-  unfold cvar P1
-  rw [← Rqc.sq_integral_sub _ (Rqc.integrable_of_continuous _ hc)
-    (Rqc.integrable_of_continuous _ (hc.pow 2))]
-  exact integral_nonneg fun _ => sq_nonneg _
+/-! ## The generic Markov results along the walk -/
 
-theorem pvar_nonneg {t : ℕ} {h : (Fin t → UG d) → ℝ} (hh : Continuous h) : 0 ≤ pvar t h := by
-  rw [pvar_eq hh]; exact integral_nonneg fun _ => sq_nonneg _
+/-- one peeling step for an observable of `X_{t+1}` -/
+theorem integral_X_succ {g : Matrix (Fin d) (Fin d) ℂ → ℝ}
+    (hg : ∀ t, Continuous fun V => g (Walk.X B t V)) (t : ℕ) :
+    ∫ V, g (Walk.X B (t + 1) V) ∂Walk.P (t + 1)
+      = ∫ V, ∫ u, g (HaarTwirl.step B u (Walk.X B t V)) ∂haarU ∂Walk.P t := by
+  rw [Walk.integral_X_eq_chain B g (t + 1),
+    Chain.integral_chain_succ (Walk.chainIntegrable_of_continuous_X B hg (t + 1))]
+  exact (Walk.integral_X_eq_chain B (P1 B g) t).symm
 
-theorem continuous_cvar {f : Matrix (Fin d) (Fin d) ℂ → ℝ} (hf : Continuous f) :
-    Continuous (cvar B f) := by
-  unfold cvar
-  refine Continuous.sub ?_ ((continuous_P1 hf).pow 2)
-  exact continuous_int_step (hf.pow 2)
+/-- **Tower property**: `E f(X_{j+s}) = E (P^s f)(X_j)` -/
+theorem tower {f : Matrix (Fin d) (Fin d) ℂ → ℝ} (hf : ∀ t, Continuous fun V => f (Walk.X B t V))
+    (s j : ℕ) :
+    ∫ V, f (Walk.X B (j + s) V) ∂Walk.P (j + s) = ∫ V, Pk B f s (Walk.X B j V) ∂Walk.P j := by
+  rw [Walk.integral_X_eq_chain B f (j + s), Walk.integral_X_eq_chain B (Pk B f s) j]
+  exact Chain.tower (Walk.chainIntegrable_of_continuous_X B hf) j s
 
-theorem var_succ {f : Matrix (Fin d) (Fin d) ℂ → ℝ} (hf : Continuous f) (t : ℕ) :
-    pvar (t + 1) (f ∘ Walk.X B (t + 1))
-      = ∫ V, cvar B f (Walk.X B t V) ∂Walk.P t + pvar t (P1 B f ∘ Walk.X B t) := by
-  have hf2 : Continuous fun Y => f Y ^ 2 := hf.pow 2
-  have hP := continuous_P1 (B := B) hf
-  unfold pvar
-  simp only [Function.comp]
-  rw [integral_X_succ hf2, integral_X_succ hf]
-  have hin : Integrable (fun V => ∫ u, f (HaarTwirl.step B u (Walk.X B t V)) ^ 2 ∂haarU)
-      (Walk.P t) := integrable_comp (t := t) (g := fun Y => ∫ u, f (HaarTwirl.step B u Y) ^ 2 ∂haarU)
-    (continuous_int_step (hf.pow 2))
-  have hP2 : Integrable (fun V => P1 B f (Walk.X B t V) ^ 2) (Walk.P t) :=
-    integrable_comp (hP.pow 2)
-  have hc : ∫ V, cvar B f (Walk.X B t V) ∂Walk.P t
-      = ∫ V, ∫ u, f (HaarTwirl.step B u (Walk.X B t V)) ^ 2 ∂haarU ∂Walk.P t
-        - ∫ V, P1 B f (Walk.X B t V) ^ 2 ∂Walk.P t := by
-    unfold cvar
-    exact integral_sub hin hP2
-  rw [hc]
-  simp only [P1]
-  ring
-
-theorem pvar_zero (h : (Fin 0 → UG d) → ℝ) : pvar 0 h = 0 := by
-  unfold pvar
-  have h0 : ∀ V : Fin 0 → UG d, h V = h default := fun V => congrArg h (Subsingleton.elim _ _)
-  simp_rw [h0]
-  simp only [integral_const, probReal_univ, one_smul]
-  ring
-
-theorem var_telescope {f : Matrix (Fin d) (Fin d) ℂ → ℝ} (hf : Continuous f) (t : ℕ) :
+/-- **Exact variance telescope** (Doob decomposition of `f(X_t)`):
+`pvar t (f ∘ X_t) = ∑_{j<t} E cvar (P^{t-1-j} f) (X_j)`.  This is `Rqc.Chain.var_telescope_sub`. -/
+theorem var_telescope {f : Matrix (Fin d) (Fin d) ℂ → ℝ}
+    (hf : ∀ t, Continuous fun V => f (Walk.X B t V)) (t : ℕ) :
     pvar t (f ∘ Walk.X B t)
       = ∑ j ∈ Finset.range t, ∫ V, cvar B (Pk B f (t - 1 - j)) (Walk.X B j V) ∂Walk.P j := by
-  induction t generalizing f with
-  | zero => simp [pvar_zero]
-  | succ t ih =>
-    rw [var_succ hf, ih (continuous_P1 hf), Finset.sum_range_succ, add_comm]
-    congr 1
-    · refine Finset.sum_congr rfl fun j hj => ?_
-      have hj' : j < t := Finset.mem_range.mp hj
-      have : t + 1 - 1 - j = (t - 1 - j) + 1 := by omega
-      rw [this, Pk_succ]
-    · have : t + 1 - 1 - t = 0 := by omega
-      rw [this, Pk_zero]
-
-#print axioms tower
-#print axioms var_succ
-#print axioms var_telescope
-#print axioms cvar_nonneg
-#print axioms pvar_eq
+  have h2 : ∀ t, Continuous fun V => (fun y => f y ^ 2) (Walk.X B t V) := fun t => (hf t).pow 2
+  have h := Chain.var_telescope_sub (Walk.chainIntegrable_of_continuous_X B hf)
+    (Walk.chainIntegrable_of_continuous_X B h2) t
+  have e1 := Walk.integral_X_eq_chain B (fun y => f y ^ 2) t
+  have e2 := Walk.integral_X_eq_chain B f t
+  have e3 : ∀ j, ∫ V, cvar B (Pk B f (t - 1 - j)) (Walk.X B j V) ∂Walk.P j
+      = ∫ g, Chain.cvar haarU (HaarTwirl.step B) (Chain.kernelPow haarU (HaarTwirl.step B) (t - 1 - j) f)
+          (Chain.chain (HaarTwirl.step B) 1 j g) ∂(Measure.pi fun _ : Fin j => haarU) :=
+    fun j => Walk.integral_X_eq_chain B (cvar B (Pk B f (t - 1 - j))) j
+  simp_rw [e3]
+  rw [← h]
+  unfold pvar
+  simp only [Function.comp, e1, e2]
 
 end Variance
+
+#print axioms Variance.var_telescope
+#print axioms Variance.tower
+#print axioms Variance.pvar_eq

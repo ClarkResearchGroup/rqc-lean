@@ -15,7 +15,8 @@ one-step map `φ : G → S → S`; all declarations live in the namespace `Rqc.C
   `chain_succ_last` / `chain_snoc`.
 * `kernel μ φ f x = ∫ f (φ g x) dμ(g)`: the Markov operator, and `kernelPow μ φ t f`: its `t`-fold
   iterate (`kernelPow_succ`: first step outermost; `kernelPow_succ'`: last step outermost).
-* `cvar μ φ h y = kernel (h²) y - (kernel h y)²`: the variance of one step started at `y`.
+* `cvar μ φ h y = kernel (h²) y - (kernel h y)²`: the variance of one step started at `y`
+  (`cvar_eq_integral`, `cvar_nonneg`, and Jensen `kernel_sq_le : (kernel h y)² ≤ kernel (h²) y`).
 * `ChainIntegrable μ φ x f`: `f(X_s)` is integrable on the path space `μ^{⊗s}` for every `s`.
 
 ## Results (abstract, for a fixed start `x` and `f` with `ChainIntegrable μ φ x f`)
@@ -37,10 +38,15 @@ No continuity or measurability is used in these; the closure of the hypotheses u
 * `ChainIntegrable.of_bounded`: `φ` jointly measurable, `f` strongly measurable and bounded on a
   `φ`-invariant set `A` containing the start (e.g. the positive semidefinite cone).
 
+## Linearity
+`kernel_smul`, `kernelPow_smul`: scalar multiples pass through the Markov operator and its iterates.
+
 ## Reversed labelling
 `chain_comp_rev_cons`, `integral_comp_rev`: `X_{t+1}(cons u V) = φ u (X_t V)` (newest gate first, the
 orientation of `Walk.X`) is `chain` composed with `Fin.rev`, and the path measure is invariant under
-`Fin.rev`, so all statements above transfer to that orientation.
+`Fin.rev`, so all statements above transfer to that orientation.  `eq_chain_comp_rev` recognises such a
+newest-first process as a chain, `integral_eq_chain` is the resulting identity of path integrals, and
+`ChainIntegrable.of_continuous_process` the integrability criterion.
 -/
 
 open MeasureTheory ProbabilityTheory
@@ -117,6 +123,18 @@ theorem kernelPow_succ' (t : ℕ) (f : S → E) :
   | zero => rfl
   | succ t ih => rw [kernelPow_succ, ih]; rfl
 
+/-- scalar multiples pass through the Markov operator -/
+theorem kernel_smul {𝕜 : Type*} [NormedField 𝕜] [NormedSpace 𝕜 E] [SMulCommClass ℝ 𝕜 E] (c : 𝕜)
+    (f : S → E) : kernel μ φ (fun y => c • f y) = fun y => c • kernel μ φ f y :=
+  funext fun _ => integral_smul c _
+
+/-- scalar multiples pass through the iterates of the Markov operator -/
+theorem kernelPow_smul {𝕜 : Type*} [NormedField 𝕜] [NormedSpace 𝕜 E] [SMulCommClass ℝ 𝕜 E] (c : 𝕜)
+    (t : ℕ) (f : S → E) : kernelPow μ φ t (fun y => c • f y) = fun y => c • kernelPow μ φ t f y := by
+  induction t generalizing f with
+  | zero => rfl
+  | succ t ih => rw [kernelPow_succ, kernel_smul, ih, kernelPow_succ]
+
 end Kernel
 
 /-- the conditional variance of one step started at `y`:
@@ -142,6 +160,13 @@ theorem cvar_nonneg {h : S → ℝ} {y : S} (h1 : Integrable (fun g => h (φ g y
     (h2 : Integrable (fun g => h (φ g y) ^ 2) μ) : 0 ≤ cvar μ φ h y := by
   rw [cvar_eq_integral μ φ h1 h2]
   exact integral_nonneg fun _ => sq_nonneg _
+
+/-- **Jensen for the Markov operator**: `(P h)² ≤ P (h²)` pointwise (under the integrability of
+`h (φ g y)` and its square) -/
+theorem kernel_sq_le {h : S → ℝ} {y : S} (h1 : Integrable (fun g => h (φ g y)) μ)
+    (h2 : Integrable (fun g => h (φ g y) ^ 2) μ) :
+    kernel μ φ h y ^ 2 ≤ kernel μ φ (fun z => h z ^ 2) y :=
+  sub_nonneg.mp (cvar_nonneg μ φ h1 h2)
 
 end Cvar
 
@@ -254,9 +279,7 @@ theorem ChainIntegrable.kernel_sq {x : S} {f : S → ℝ} (hf : ChainIntegrable 
   refine (hf2.kernel s).mono' ((hf.kernel s).aestronglyMeasurable.pow 2) ?_
   filter_upwards [a1, a2] with V h1 h2
   rw [Real.norm_of_nonneg (sq_nonneg _)]
-  have := cvar_nonneg μ φ h1 h2
-  simp only [cvar] at this
-  linarith
+  exact kernel_sq_le μ φ h1 h2
 
 /-- **One step of the variance decomposition** (law of total variance for the last gate):
 `Var f(X_{t+1}) = E cvar f (X_t) + Var (kernel f)(X_t)`, with `Var F = ∫ F² - (∫ F)²`. -/
@@ -500,6 +523,58 @@ theorem integral_comp_rev {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   exact h
 
 end Reverse
+
+/-! ## Newest-first processes -/
+
+section Process
+
+variable [MeasurableSpace G] {μ : Measure G} [IsProbabilityMeasure μ] {φ : G → S → S}
+  {X : (t : ℕ) → (Fin t → G) → S} {x : S}
+
+omit [MeasurableSpace G] [IsProbabilityMeasure μ] in
+/-- **A newest-first process is a chain.**  If `X t V` starts at `x` and satisfies
+`X (t+1) (cons u V) = φ u (X t V)`, then `X t V = chain φ x t (V ∘ Fin.rev)`. -/
+theorem eq_chain_comp_rev (h0 : ∀ V, X 0 V = x)
+    (hs : ∀ (t : ℕ) (u : G) (V : Fin t → G), X (t + 1) (Fin.cons u V) = φ u (X t V)) :
+    ∀ (t : ℕ) (V : Fin t → G), X t V = chain φ x t (V ∘ Fin.rev)
+  | 0, V => h0 V
+  | t + 1, V => by
+    rw [← Fin.cons_self_tail V, hs, chain_comp_rev_cons, eq_chain_comp_rev h0 hs t]
+
+/-- the path integral of a function of a newest-first process is that of the chain:
+`∫ F (X t V) dμ^t = ∫ F (chain φ x t g) dμ^t`. -/
+theorem integral_eq_chain (h0 : ∀ V, X 0 V = x)
+    (hs : ∀ (t : ℕ) (u : G) (V : Fin t → G), X (t + 1) (Fin.cons u V) = φ u (X t V))
+    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] (F : S → E) (t : ℕ) :
+    ∫ V, F (X t V) ∂(Measure.pi fun _ : Fin t => μ)
+      = ∫ g, F (chain φ x t g) ∂(Measure.pi fun _ : Fin t => μ) := by
+  simp_rw [eq_chain_comp_rev h0 hs t]
+  exact integral_comp_rev t fun g => F (chain φ x t g)
+
+end Process
+
+section ProcessTopology
+
+variable [MeasurableSpace G] [TopologicalSpace G] [CompactSpace G] [SecondCountableTopology G]
+  [OpensMeasurableSpace G] {μ : Measure G} [IsProbabilityMeasure μ] {φ : G → S → S}
+  {X : (t : ℕ) → (Fin t → G) → S} {x : S} {E : Type*} [NormedAddCommGroup E]
+
+/-- **Integrability for a newest-first process**: if `V ↦ f (X t V)` is continuous on the (compact) path
+space for every `t`, then `f` is integrable along the chain. -/
+theorem ChainIntegrable.of_continuous_process (h0 : ∀ V, X 0 V = x)
+    (hs : ∀ (t : ℕ) (u : G) (V : Fin t → G), X (t + 1) (Fin.cons u V) = φ u (X t V))
+    {f : S → E} (hf : ∀ t, Continuous fun V : Fin t → G => f (X t V)) : ChainIntegrable μ φ x f :=
+  .of_continuous_comp fun s => by
+    have h := (hf s).comp (continuous_pi fun i => continuous_apply (Fin.rev i)
+      : Continuous fun g : Fin s → G => g ∘ Fin.rev)
+    refine h.congr fun g => ?_
+    simp only [Function.comp_apply, eq_chain_comp_rev h0 hs s (g ∘ Fin.rev), Function.comp_assoc]
+    congr 3
+    funext i
+    simp [Fin.rev_rev]
+
+end ProcessTopology
+
 
 end Chain
 

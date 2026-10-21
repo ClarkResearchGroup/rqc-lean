@@ -351,38 +351,10 @@ theorem var_S_tier2 (hd : 16 ≤ d) (hP : PoincareU d) (B : Mat)
   have heig : ∀ i, |(isHermitian_conjTranspose_mul_self B).eigenvalues i - 1| ≤ ε := fun i => by
     have h := norm_le_pi_norm (Setting.stepC B) i
     rwa [Real.norm_eq_abs] at h
-  -- glue as in `var_S_tier1`: `Bᴴ B ∈ [1 − ε, 1 + ε]`, `B Bᴴ = 1 + C`, `−ε ⪯ C ⪯ ε`
-  have heig' : ∀ i, 1 - ε ≤ (isHermitian_conjTranspose_mul_self B).eigenvalues i ∧
-      (isHermitian_conjTranspose_mul_self B).eigenvalues i ≤ 1 + ε := fun i => by
-    have := abs_le.mp (heig i); constructor <;> linarith
-  have hlo : 0 < 1 - ε := by linarith
-  have hB : IsUnit B.det := by
-    have hApd : (Bᴴ * B).PosDef := by
-      have e : Bᴴ * B = (1 - ε) • (1 : Mat) + (Bᴴ * B - (1 - ε) • (1 : Mat)) := by abel
-      rw [e]
-      exact (PosDef.one.smul hlo).add_posSemidef
-        (psd_sub_of_eig_ge (isHermitian_conjTranspose_mul_self B) fun i => (heig' i).1)
-    have hdet := hApd.det_pos
-    rw [det_mul, det_conjTranspose] at hdet
-    rw [isUnit_iff_ne_zero]
-    intro h0
-    rw [h0, mul_zero] at hdet
-    exact lt_irrefl _ hdet
+  -- glue as in `var_S_tier1` (`walk_setup`): `B` invertible, `B Bᴴ = 1 + C`, `−ε ⪯ C ⪯ ε`
+  obtain ⟨hB, hC, hup, hlw⟩ := walk_setup (by linarith) heig
   set C : Mat := B * Bᴴ - 1 with hCdef
   have hBB : B * Bᴴ = 1 + C := by rw [hCdef]; abel
-  have hC : Cᴴ = C := by
-    rw [hCdef, conjTranspose_sub, conjTranspose_one, conjTranspose_mul, conjTranspose_conjTranspose]
-  have hH' := isHermitian_mul_conjTranspose_self B
-  have heigBB : ∀ i, 1 - ε ≤ hH'.eigenvalues i ∧ hH'.eigenvalues i ≤ 1 + ε := fun i => by
-    rw [eig_mul_conj_eq B]; exact heig' i
-  have hup : (ε • (1 : Mat) - C).PosSemidef := by
-    have e : ε • (1 : Mat) - C = (1 + ε) • (1 : Mat) - B * Bᴴ := by
-      rw [hCdef, add_smul, one_smul]; abel
-    rw [e]; exact psd_sub_of_eig_le hH' fun i => (heigBB i).2
-  have hlw : (ε • (1 : Mat) + C).PosSemidef := by
-    have e : ε • (1 : Mat) + C = B * Bᴴ - (1 - ε) • (1 : Mat) := by
-      rw [hCdef, sub_smul, one_smul]; abel
-    rw [e]; exact psd_sub_of_eig_ge hH' fun i => (heigBB i).1
   -- the pieces
   have hτ : 0 ≤ τ := by
     have hκ : 0 ≤ Rqc.PowerSums.κ d (Setting.stepC B) := by
