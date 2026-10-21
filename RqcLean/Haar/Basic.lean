@@ -11,6 +11,7 @@ import Mathlib.LinearAlgebra.Matrix.Kronecker
 import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 import Mathlib.Analysis.Complex.Basic
 import Mathlib.Analysis.CStarAlgebra.Matrix
+import RqcLean.Probability.Integrable
 
 /-!
 # Haar measure on `U(d)`: basic API
@@ -150,10 +151,10 @@ theorem integrable_entry {ι : Type*} (F : UG d → Matrix ι ι ℂ) (hF : Cont
   (hF.matrix_elem i j).integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
 
 /-- a continuous function on the compact group `U(d)` is Haar-integrable (explicit `f`, any normed
-codomain; the single `haarU` specialisation of the continuous-on-compact integrability lemma) -/
+codomain; the `haarU` specialisation of `Rqc.integrable_of_continuous`) -/
 theorem integrable_haarU_of_continuous {E : Type*} [NormedAddCommGroup E] (f : UG d → E)
     (hf : Continuous f) : Integrable f (haarU (d := d)) :=
-  hf.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
+  integrable_of_continuous _ hf
 
 /-- `Re ∫ = ∫ Re` for a continuous `ℂ`-valued function on `U(d)` -/
 theorem integral_re_haarU {f : UG d → ℂ} (hf : Continuous f) :

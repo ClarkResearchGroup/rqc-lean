@@ -96,18 +96,18 @@ degree 1, mixed degree 2, and the diagonal case `B = A`.
 | Module | Provides |
 |---|---|
 | `Matrix/Basic` | `tr (PQ)ⁿ = tr (QP)ⁿ`; traces of Hermitian products are real; `0 ≤ re tr(PQ)` for PSD |
-| `Matrix/Frobenius` | `frobSq M = Σ‖Mᵢⱼ‖²`, `hs M = √frobSq M`, unitary invariance, `‖Mx‖² ≤ frobSq M ‖x‖²` |
-| `Matrix/SpecSum` | `specSum f X = Σ f(λᵢ)`, `specIn a b`, continuity of spectral sums, `Σ λᵢ = re tr`, `Σ log λᵢ = log re det` |
-| `Matrix/UnitaryInvariant` | `IsSpectral f` (unitary invariance), same charpoly ⇒ unitarily similar, `f(MM†) = f(M†M)` |
+| `Matrix/Frobenius` | `frobSq M = Σ‖Mᵢⱼ‖²`, `hs M = √frobSq M`, unitary invariance, `‖Mx‖² ≤ frobSq M ‖x‖²`, `|re tr(AM)| ≤ hs A hs M` |
+| `Matrix/SpecSum` | `specSum f X = Σ f(λᵢ)`, `specIn a b`, continuity of spectral sums, closedness of `specIn`, `Σ λᵢ = re tr`, `Σ log λᵢ = log re det` |
+| `Matrix/UnitaryInvariant` | `IsSpectral f` (unitary invariance), same charpoly ⇒ unitarily similar, `f(MM†) = f(M†M)`, `eig_mul_conj_eq` |
 | `Matrix/Frame` | spectral theorem `spec_eq`, `conjDiag U x = U diag(x) U*`, the frame `F` of a PSD matrix and Gram-word traces |
-| `Matrix/Loewner` | Loewner-order micro-lemmas: quadratic forms, eigenvalue/diagonal bounds, `-c ⪯ H ⪯ c ⇒ H² ⪯ c²` |
+| `Matrix/Loewner` | Loewner-order micro-lemmas: quadratic forms (Cauchy-Schwarz `abs_re_quad_le`), eigenvalue/diagonal bounds (`psd_sub_of_eig_ge/le`), `-c ⪯ H ⪯ c ⇒ H² ⪯ c²` |
 | `Matrix/TracePower` | Peierls-Jensen, monotonicity of `tr Xⁿ`, PSD Minkowski/Hölder, Kraus noise bounds |
 | `Matrix/Poly` | matrix polynomials in a real parameter (`IsPolyMat`), `(X + tM)ⁿ` coefficients, tail and coefficient bounds |
 | `Matrix/AffSq` | affine-invariant form `affSq X E = re tr(X⁻¹ E X⁻¹ E)` and its diagonal formula |
 | `Matrix/Log` | `mlog`, resolvent `(H + u)⁻¹`, `log x = ∫₀^∞ (1/(1+u) - 1/(x+u)) du`, matrix path formula |
 | `Matrix/SqrtResolvent` | `√y` as a resolvent integral; "Lemma R at α = 1/2" (trace-concavity Taylor bound for `Σ√μᵢ`) |
 | `Matrix/Klein` | von Neumann entropy `vnEntropy`, Klein's inequality, `Drel`, two-sided Klein bound `klein2`, Loewner modulus |
-| `Matrix/EntropyGrad` | gradient `gradS` of the entropy, sandwich norm `sandwichNormSq`, Jensen for entrywise matrix integrals |
+| `Matrix/EntropyGrad` | gradient `gradS` of the entropy, sandwich norm `sandwichNormSq`, Klein's inequality in gradient form `klein_grad`, Jensen for entrywise matrix integrals |
 | `Matrix/SchurTest` | Schur test for the logarithm term: `schur_bound`, `logterm_hs_le` |
 | `Matrix/Pivot` | top-left blocks, `colAbove`, Schur pivot `schurPivot`, generic pivot algebra (`pivA_*`) |
 | `Matrix/Cholesky` | `pivots` as minor ratios, QR (`exists_QR`), `pivotTransform`, Haar peeling `gs_peel`, Schur complement `HC.schurC` |

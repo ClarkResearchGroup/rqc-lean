@@ -1,5 +1,4 @@
 import ExactEntropy.Fluct.Process
-import ExactEntropy.Rate.ZStep
 import RqcLean.Matrix.SpecSum
 import ExactEntropy.HaarStep
 import RqcLean.Matrix.Klein

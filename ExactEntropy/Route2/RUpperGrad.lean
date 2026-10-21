@@ -80,26 +80,6 @@ def pb (B G : Mat) (s : ℕ) (V : Fin s → Rqc.UG d) (M : Mat) : Mat :=
 def GammaR (B G C : Mat) (ε : ℝ) (s : ℕ) (u : Rqc.UG d) : ℝ :=
   2 * ε * ∫ V, Real.sqrt (Rqc.sandwichNormSq (push B s V (Gᴴ * G)) (DK B G C s V u)) ∂Walk.P s
 
-/-! ## Linear algebra -/
-
-/-- Cauchy–Schwarz in HS: `|re tr(A M)| ≤ hs A · hs M` -/
-theorem abs_re_trace_mul_le (A M : Mat) : |(A * M).trace.re| ≤ hs A * hs M := by
-  have h1 : |(A * M).trace.re| ≤ ∑ i, ∑ j, ‖A i j‖ * ‖M j i‖ := by
-    refine (Complex.abs_re_le_norm _).trans ?_
-    simp only [trace, diag, mul_apply]
-    exact (norm_sum_le _ _).trans (Finset.sum_le_sum fun i _ => (norm_sum_le _ _).trans
-      (Finset.sum_le_sum fun j _ => (norm_mul _ _).le))
-  have h2 : ∑ i, ∑ j, ‖A i j‖ * ‖M j i‖ ≤
-      Real.sqrt (∑ i, ∑ j, ‖A i j‖ ^ 2) * Real.sqrt (∑ i, ∑ j, ‖M j i‖ ^ 2) := by
-    rw [← Fintype.sum_prod_type' (fun i j => ‖A i j‖ * ‖M j i‖),
-      ← Fintype.sum_prod_type' (fun i j => ‖A i j‖ ^ 2),
-      ← Fintype.sum_prod_type' (fun i j => ‖M j i‖ ^ 2)]
-    exact Real.sum_mul_le_sqrt_mul_sqrt _ _ _
-  have h3 : ∑ i, ∑ j, ‖M j i‖ ^ 2 = Rqc.frobSq M := by
-    unfold Rqc.frobSq; exact Finset.sum_comm
-  rw [h3] at h2
-  exact h1.trans h2
-
 /-- commutator bound `‖P C − C P‖₂² ≤ (2ε)² ‖P‖₂²` for `−ε ⪯ C ⪯ ε` -/
 theorem frobSq_comm_C {C : Mat} {ε : ℝ} (hC : Cᴴ = C)
     (hup : (ε • (1 : Mat) - C).PosSemidef) (hlo : (ε • (1 : Mat) + C).PosSemidef) (P : Mat) :
@@ -217,44 +197,6 @@ theorem continuous_push_Nst (B G C : Mat) (s : ℕ) :
   exact (hW.matrix_conjTranspose.matrix_mul hN).matrix_mul hW
 
 end states
-
-/-! ## Klein's inequality in gradient form -/
-
-theorem cfc_log_eq_mlog {X : Mat} (hX : X.IsHermitian) : cfc Real.log X = mlog X := by
-  rw [hX.cfc_eq, mlog_of_isHermitian hX]
-
-theorem Lm_eq_gradS (hd : 0 < d) {X : Mat} (hX : X.PosDef) :
-    Rqc.vnEntropyL X = ((-X.trace.re : ℝ) : ℂ) • gradS X := by
-  have hT := Rqc.trace_re_pos hd hX
-  unfold Rqc.vnEntropyL gradS
-  rw [mlog_smul hX (inv_pos.mpr hT), cfc_log_eq_mlog hX.1, smul_smul, ← Complex.ofReal_mul,
-    neg_mul_neg, mul_inv_cancel₀ hT.ne', Complex.ofReal_one, one_smul, Real.log_inv,
-    Complex.coe_smul, sub_smul, neg_smul]
-  abel
-
-/-- **Klein in gradient form**: `S(X′) − S(X) ≤ (T/T′) re tr(∇S(X)(X′ − X))` -/
-theorem klein_grad (hd : 0 < d) {X' X : Mat} (hX' : X'.PosDef) (hX : X.PosDef) :
-    Rqc.vnEntropy X' - Rqc.vnEntropy X ≤ X.trace.re / X'.trace.re * (gradS X * (X' - X)).trace.re := by
-  have : Nonempty (Fin d) := ⟨⟨0, hd⟩⟩
-  have hT := Rqc.trace_re_pos hd hX
-  have hT' := Rqc.trace_re_pos hd hX'
-  have tr1 : ∀ (Y : Mat), 0 < Y.trace.re → ((Y.trace.re)⁻¹ • Y).trace.re = 1 := fun Y h => by
-    rw [trace_smul, Complex.real_smul, Complex.re_ofReal_mul]; field_simp
-  have hD := Drel_nonneg (hX'.smul (inv_pos.mpr hT')).posSemidef (hX.smul (inv_pos.mpr hT))
-    (tr1 _ hT') (tr1 _ hT)
-  rw [S_diff_eq_unnorm hd hX' hX, Lm_eq_gradS hd hX]
-  have h0 := trace_mul_gradS hX
-  set g := gradS X
-  have e1 : ((X'.trace.re⁻¹ • X' - X.trace.re⁻¹ • X) * (((-X.trace.re : ℝ) : ℂ) • g)).trace.re
-      = -(X.trace.re / X'.trace.re) * (X' * g).trace.re + (X * g).trace.re := by
-    simp only [Matrix.sub_mul, Matrix.smul_mul, Matrix.mul_smul, trace_sub, trace_smul,
-      Complex.sub_re, Complex.real_smul, smul_eq_mul, Complex.re_ofReal_mul]
-    field_simp
-    ring
-  have e2 : (g * (X' - X)).trace.re = (X' * g).trace.re - (X * g).trace.re := by
-    rw [Matrix.mul_sub, trace_sub, Complex.sub_re, trace_mul_comm g X', trace_mul_comm g X]
-  rw [e1, e2, h0, Complex.zero_re]
-  linarith
 
 /-- two-sided Klein with error terms, around an arbitrary linearisation `g₀` -/
 theorem two_sided_err (hd : 0 < d) {X X' : Mat} (hX : X.PosDef) (hX' : X'.PosDef) (g₀ : Mat) :
@@ -644,4 +586,3 @@ end Route2
 #print axioms Route2.GammaR_nonneg
 #print axioms Route2.hR_eq_step
 #print axioms Route2.hs_pb
-#print axioms Route2.klein_grad

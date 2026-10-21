@@ -19,6 +19,7 @@ Main results:
   the real part of a trace of a polynomial in `X` (hence continuous in the entries of `X`);
 * `Rqc.eigenvalues_mem`: matrices in `specIn a b` (Rayleigh-quotient bounds) have their
   eigenvalues in `[a, b]`;
+* `Rqc.isClosed_specIn`: `specIn a b` is a closed set;
 * `Rqc.continuousOn_specSum`: if `f` is continuous on `[a, b]`, `specSum f` is continuous
   on `specIn a b` (Weierstrass approximation + uniform limits);
 * `Rqc.continuous_specSum_comp`, `Rqc.measurable_specSum_comp`: composition with a
@@ -166,5 +167,19 @@ theorem measurable_specSum_comp {Ω : Type*} [TopologicalSpace Ω] [MeasurableSp
     (hF : Continuous F) (hFs : ∀ ω, F ω ∈ specIn a b) :
     Measurable fun ω => specSum f (F ω) :=
   (continuous_specSum_comp f hf hF hFs).measurable
+
+/-- the spectral window `specIn a b` is closed -/
+theorem isClosed_specIn (a b : ℝ) : IsClosed (Rqc.specIn (d := d) a b) := by
+  have e : Rqc.specIn (d := d) a b = {X : Matrix (Fin d) (Fin d) ℂ | Xᴴ = X} ∩ ⋂ x : Fin d → ℂ,
+      ({X : Matrix (Fin d) (Fin d) ℂ | a * (star x ⬝ᵥ x).re ≤ (star x ⬝ᵥ X *ᵥ x).re} ∩
+        {X : Matrix (Fin d) (Fin d) ℂ | (star x ⬝ᵥ X *ᵥ x).re ≤ b * (star x ⬝ᵥ x).re}) := by
+    ext X; simp [Rqc.specIn, Matrix.IsHermitian, forall_and]
+  rw [e]
+  have hq : ∀ x : Fin d → ℂ, Continuous fun X : Matrix (Fin d) (Fin d) ℂ => (star x ⬝ᵥ X *ᵥ x).re := fun x =>
+    Complex.continuous_re.comp
+      (continuous_const.dotProduct (continuous_id.matrix_mulVec continuous_const))
+  refine IsClosed.inter (isClosed_eq continuous_id.matrix_conjTranspose continuous_id) ?_
+  exact isClosed_iInter fun x =>
+    (isClosed_le continuous_const (hq x)).inter (isClosed_le (hq x) continuous_const)
 
 end Rqc

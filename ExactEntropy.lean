@@ -12,6 +12,7 @@ import ExactEntropy.VarZBound
 import ExactEntropy.EntropyIdentity
 import ExactEntropy.MeanChannel
 import ExactEntropy.EulerMaclaurin
+import ExactEntropy.EulerMaclaurinJ
 import ExactEntropy.Analysis.DiffUnderIntegral
 import ExactEntropy.Analysis.DClosedForm
 import ExactEntropy.Walk.Process
@@ -24,8 +25,10 @@ import ExactEntropy.OneStep.Rel
 import ExactEntropy.MeanVsD.Process
 import ExactEntropy.Fluct.Scalar
 import ExactEntropy.Fluct.Process
+import ExactEntropy.Fluct.VarZ
 import ExactEntropy.Main
 import ExactEntropy.Statement
+import ExactEntropy.Bridge
 import ExactEntropy.Proof
 import ExactEntropy.Rate.Defs
 import ExactEntropy.Rate.Master1
@@ -81,7 +84,6 @@ import ExactEntropy.Final.Profiles
 import ExactEntropy.Final.PhiGap
 import ExactEntropy.Final.Main
 import ExactEntropy.Rate4.Defs
-import ExactEntropy.Rate4.EulerMaclaurinJ
 import ExactEntropy.Rate4.Pointwise
 import ExactEntropy.Rate4.Holder
 import ExactEntropy.Rate4.Renyi
@@ -118,6 +120,7 @@ import ExactEntropy.Route2.Increment
 import ExactEntropy.Route2.RUpperGrad
 import ExactEntropy.Route2.StepVar
 import ExactEntropy.Route2.Assembly
+import ExactEntropy.Route2.Final
 import ExactEntropy.VarianceStatementFinal2
 import ExactEntropy.VarianceFinal2
 import ExactEntropy.ConcStatement2

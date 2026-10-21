@@ -15,6 +15,7 @@ that every proof unfolds to the double sum.  The Statement-side `ExactEntropySta
 * `frobSq_nonneg`, `normSq_mulVec_le`: `‖M x‖² ≤ frobSq M ‖x‖²`;
 * `hs_sq`, `hs_nonneg`, `hs_neg`, `hs_sub_comm`, `hs_real_smul`, `continuous_hs`;
 * `trace_conjTranspose_mul_self_eq`: `tr(Mᴴ M) = frobSq M`;
+* `abs_re_trace_mul_le`: Cauchy-Schwarz `|re tr(A M)| ≤ hs A hs M`;
 * `frobSq_mul_left`, `frobSq_mul_right` (unitary invariance), `frobSq_neg`.
 -/
 
@@ -101,6 +102,24 @@ theorem continuous_hs : Continuous (hs : 𝕄 → ℝ) := by
   refine Real.continuous_sqrt.comp ?_
   refine continuous_finsetSum _ fun i _ => continuous_finsetSum _ fun j _ => ?_
   exact (continuous_norm.comp ((continuous_apply j).comp (continuous_apply i))).pow 2
+
+/-- Cauchy–Schwarz in HS: `|re tr(A M)| ≤ hs A · hs M` -/
+theorem abs_re_trace_mul_le (A M : 𝕄) : |(A * M).trace.re| ≤ hs A * hs M := by
+  have h1 : |(A * M).trace.re| ≤ ∑ i, ∑ j, ‖A i j‖ * ‖M j i‖ := by
+    refine (Complex.abs_re_le_norm _).trans ?_
+    simp only [trace, diag, mul_apply]
+    exact (norm_sum_le _ _).trans (Finset.sum_le_sum fun i _ => (norm_sum_le _ _).trans
+      (Finset.sum_le_sum fun j _ => (norm_mul _ _).le))
+  have h2 : ∑ i, ∑ j, ‖A i j‖ * ‖M j i‖ ≤
+      Real.sqrt (∑ i, ∑ j, ‖A i j‖ ^ 2) * Real.sqrt (∑ i, ∑ j, ‖M j i‖ ^ 2) := by
+    rw [← Fintype.sum_prod_type' (fun i j => ‖A i j‖ * ‖M j i‖),
+      ← Fintype.sum_prod_type' (fun i j => ‖A i j‖ ^ 2),
+      ← Fintype.sum_prod_type' (fun i j => ‖M j i‖ ^ 2)]
+    exact Real.sum_mul_le_sqrt_mul_sqrt _ _ _
+  have h3 : ∑ i, ∑ j, ‖M j i‖ ^ 2 = Rqc.frobSq M := by
+    unfold Rqc.frobSq; exact Finset.sum_comm
+  rw [h3] at h2
+  exact h1.trans h2
 
 end Rqc
 

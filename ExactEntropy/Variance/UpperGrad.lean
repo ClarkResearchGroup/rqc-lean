@@ -23,8 +23,7 @@ With `F = Pk B Sm s` (`F N = E Sm(N_s)`, the entropy after `s` further steps sta
   `P1` (congruence invariance of `affSq` and of `⪰` inside the average), hence holds for
   `(Pk Sm s, GammaF s)`.
 * `WinReg F` : continuity and boundedness on every spectral window `specIn a b` (`0 < a`);
-  preserved by `P1` (dominated convergence), true for `Sm` and `√Gm`.  `WinCont F` is the continuity
-  half; `WinReg.continuous_X` : `V ↦ F (X_t V)` is continuous, the hypothesis of the telescope
+  preserved by `P1` (dominated convergence), true for `Sm` and `√Gm`.  `WinReg.continuous_X` : `V ↦ F (X_t V)` is continuous, the hypothesis of the telescope
   (`Variance.var_telescope`, `Telescope.lean`).
 * `two_sided` : `|g v − g u| ≤ max(Γ_F(N_u), Γ_F(N_v)) · (2ε/(1−ε)) hs(u−v) / (1 − η)`,
   `η = min(2ε hs(u−v), 2ε)/(1−ε)` (via `step_swap`, `step_loewner`, `affSq_congr`, `affSq_step_uv`).
@@ -114,19 +113,10 @@ def WinReg (F : Mat → ℝ) : Prop :=
   ∀ a b : ℝ, 0 < a →
     ContinuousOn F (Rqc.specIn a b) ∧ ∃ M : ℝ, ∀ X ∈ Rqc.specIn a b, |F X| ≤ M
 
-/-- continuity on every spectral window (the continuity half of `WinReg`) -/
-def WinCont (f : Mat → ℝ) : Prop := ∀ a b : ℝ, 0 < a → ContinuousOn f (Rqc.specIn a b)
-
-theorem WinReg.winCont {f : Mat → ℝ} (hf : WinReg f) : WinCont f := fun a b ha => (hf a b ha).1
-
-/-- along the walk, `V ↦ f (X_t V)` is continuous for window-continuous `f` -/
-theorem WinCont.comp_X {f : Mat → ℝ} (hf : WinCont f) (B : Mat) (hB : IsUnit B.det) (t : ℕ) :
-    Continuous fun V => f (Walk.X B t V) :=
-  (hf _ _ (Walk.winLo_pos B t)).comp_continuous (Walk.continuous_X B t) (Walk.X_mem_specIn B hB t)
-
+/-- along the walk, `V ↦ f (X_t V)` is continuous for window-regular `f` -/
 theorem WinReg.continuous_X {f : Mat → ℝ} (hf : WinReg f) {B : Mat} (hB : IsUnit B.det) (t : ℕ) :
     Continuous fun V => f (Walk.X B t V) :=
-  hf.winCont.comp_X B hB t
+  (hf _ _ (Walk.winLo_pos B t)).1.comp_continuous (Walk.continuous_X B t) (Walk.X_mem_specIn B hB t)
 
 theorem WinReg.continuous_comp {F : Mat → ℝ} (hF : WinReg F) {B : Mat} (hB : IsUnit B.det)
     {a b : ℝ} (ha : 0 < a) {N : Mat} (hN : N ∈ Rqc.specIn a b) :

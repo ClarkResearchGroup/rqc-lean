@@ -3,13 +3,14 @@ import Mathlib.MeasureTheory.Function.LocallyIntegrable
 import Mathlib.Analysis.Complex.Basic
 import Mathlib.Topology.Instances.Matrix
 import Mathlib.LinearAlgebra.Matrix.Trace
+import RqcLean.Probability.Integrable
 
 /-!
 # Entrywise integrals of matrix-valued functions: `mint`
 
 `mint μ F = (∫ F x i j ∂μ)ᵢⱼ` for a continuous `F : Ω → Matrix (Fin d) (Fin d) ℂ` on a compact probability
 space `Ω` (no norm on `Matrix` is needed).  Linearity lemmas: `mint_mul_left/right`, `mint_sub`,
-`trace_mint`.  `integrable_of_cont(_re)` are the two continuous-on-compact integrability lemmas with
+`trace_mint`.  `integrable_of_cont(_re)` are the two `Rqc.integrable_of_continuous` specialisations with
 implicit measure used by them (call sites: `Route2/{Gradient,RUpperGrad}`).
 -/
 
@@ -32,10 +33,10 @@ def mint (F : Ω → Matrix (Fin d) (Fin d) ℂ) : Matrix (Fin d) (Fin d) ℂ :=
 variable {μ}
 
 theorem integrable_of_cont {f : Ω → ℂ} (hf : Continuous f) : Integrable f μ :=
-  hf.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
+  integrable_of_continuous μ hf
 
 theorem integrable_of_cont_re {f : Ω → ℝ} (hf : Continuous f) : Integrable f μ :=
-  hf.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
+  integrable_of_continuous μ hf
 
 theorem mint_mul_left (A : Matrix (Fin d) (Fin d) ℂ) {F : Ω → Matrix (Fin d) (Fin d) ℂ} (hF : Continuous F) :
     A * mint μ F = mint μ (fun x => A * F x) := by

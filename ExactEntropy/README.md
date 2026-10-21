@@ -19,8 +19,10 @@ formula is the theorem `Rqc.HC.harishChandra` (§1′ below) and AX5 is the theo
 - `Statement.lean` — **imports only Mathlib.** Self-contained definitions of the process, entropy, scalars, `D(τ)` in the
   closed form `γ + log τ + E₁(τ) − 1 + (1 − e^{−τ})/τ`; Theorem 1 as the proposition `ExactEntropyStatement.Theorem1`
   (no hypotheses beyond the scalar ones displayed there).
-- `Proof.lean` — `ExactEntropyStatement.theorem1 : Theorem1`, from `Main.main_clean` and `DClosedForm.D_eq` (bridging
-  lemmas are `rfl` except `W`, eigenvalue proof-irrelevance, and `D`).
+- `Bridge.lean` — the Statement ↔ library bridging lemmas (`pathMeasure_eq`, `S_eq`, `D_eq`, `ε_eq`, `κ_eq`, `isUnit_det_of_ε_lt_one`,
+  `continuous_S`, `VarS_eq`, ...; `rfl` except `W`, eigenvalue proof-irrelevance, and `D`); imports no rate note, so the
+  spine (`Theorem1Lim`, `ConcProof3`, `MeanAllTauProof`, `VarianceFinal3`) does not either.
+- `Proof.lean` — `ExactEntropyStatement.theorem1 : Theorem1`, from `Main.main_clean` and `DClosedForm.D_eq` (and theorems 2, 3, 3', 4).
 - `Analysis/DClosedForm.lean` — `D_eq`: the integral definition `EulerMaclaurin.D` equals the closed form (via Γ'(1) = −γ).
 
 ## §1′ Harish-Chandra's formula (now `RqcLean/Spectral/HarishChandra/`, proves `Rqc.Spectral.HarishChandra d` for all d)
@@ -68,6 +70,7 @@ Induction on d through the first pivot (Gelfand–Tsetlin / Dixon–Anderson). P
 
 ## §4 The Brownian model (`sec:brownian`)
 - `EulerMaclaurin.lean` — `EDEM`, `D(τ)`, `δD`, `K(τ)`, `EDbound`: Euler–Maclaurin expansion of `EDEM(τ, d)` (the tools are in `RqcLean/Analysis/EulerMaclaurin.lean`).
+- `EulerMaclaurinJ.lean` — `Jt`, `Ktilde` (`K̃ ≤ K`) and `EDbound_tilde`, the sharper expansion used by `Od/MeanAllTau.lean` (formerly `Rate4/EulerMaclaurinJ.lean`).
 - `Brownian/Model.lean` — the exactly solvable Brownian comparison (`ED_brownian`, `EDhatB`).
 
 ## §5 Mean channel = distance to the Brownian model (`sec:mean`)
@@ -83,6 +86,7 @@ Induction on d through the first pivot (Gelfand–Tsetlin / Dixon–Anderson). P
 - `FluctSimple.lean` — `Vb`, `Mb`, `LA`, `Phifl_simple` (Corollary Phiflsimple).
 - `Fluct/Scalar.lean` — scalar glue: `Core.geom_le_arith`, `FluctGlue.Λ0_le`, `FluctGlue.V_le_Vb`, `CChannel.zeta_nonneg_of_close`.
 - `Fluct/Process.lean` — the fluctuation channel on the process (`Fluct.core`, `Fluct.core_simple`, `Em2sq_le_process`).
+- `Fluct/VarZ.lean` — `Fluct.intZsq_le`: `E (Z_t − 1)² ≤ Vb`.
 
 ## §7 Assembly (`sec:assembly`)
 - `Main.lean` — **Theorem 2** `Main.main_explicit` and **Theorem 1** `Main.main_clean`.

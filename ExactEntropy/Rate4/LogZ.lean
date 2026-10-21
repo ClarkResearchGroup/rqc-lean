@@ -1,13 +1,14 @@
 import ExactEntropy.Rate4.LogZStep
 import ExactEntropy.Rate.Zeta4Moment
 import RqcLean.Probability.Integrable
+import RqcLean.Probability.Path
 import RqcLean.Spectral.PowerSums
 
 /-!
 # Rate note 4, Lemma 3.2 (l. 197–227): the fourth moment of `log Z`
 
 Drift/martingale split in the Lean idiom of `Rate/Zeta4Moment.lean` (no filtration: recursion on `t` peeling the
-oldest coordinate, `Rate.integral_cons`, `Rate.Z_cons`, `Rate.Z_zero`):
+oldest coordinate, `Rqc.integral_pi_cons`, `Rate.Z_cons`, `Rate.Z_zero`):
 `drift (t+1) (cons u V) = drift t V + a(X_t V)`, `mart (t+1) (cons u V) = mart t V + (ℓ(u, X_t V) − a(X_t V))`,
 so `log Z_t = drift_t + mart_t` (`logZ_eq`), `|drift_t| ≤ c₀ t κ/d` (`abs_drift_le`), and with
 `v = (κ/d)/(1−ε)²`, `b = 2ε/(1−ε)`:
@@ -209,11 +210,13 @@ theorem mart_sq_step (hd : 4 ≤ d) (hB : IsUnit B.det) (htr : (Setting.stepMat 
     ∫ U, mart B (t + 1) U ^ 2 ∂Walk.P (t + 1)
       ≤ ∫ V, mart B t V ^ 2 ∂Walk.P t
         + Rqc.PowerSums.κ d (Setting.stepC B) / d / (1 - Rqc.PowerSums.ε (Setting.stepC B)) ^ 2 := by
-  -- Fubini (`integral_cons`), inner: `∫_u (m + Δ)² = m² + ∫Δ² ≤ m² + v`, then integrate in `V`
+  -- Fubini (`Rqc.integral_pi_cons`), inner: `∫_u (m + Δ)² = m² + ∫Δ² ≤ m² + v`, then integrate in `V`
   have hd0 : 0 < d := by omega
   have hf : Continuous (fun U : Fin (t + 1) → UG d => mart B (t + 1) U ^ 2) :=
     (continuous_mart B hd0 hB (t + 1)).pow 2
-  rw [Rate.integral_cons t _ hf]
+  rw [show ∫ U, mart B (t + 1) U ^ 2 ∂Walk.P (t + 1)
+      = ∫ V, ∫ u, mart B (t + 1) (Fin.cons u V) ^ 2 ∂haarU ∂Walk.P t from
+    integral_pi_cons haarU t (integrable_of_continuous _ hf)]
   have hinner : ∀ V : Fin t → UG d, ∫ u, mart B (t + 1) (Fin.cons u V) ^ 2 ∂haarU
       ≤ mart B t V ^ 2
         + Rqc.PowerSums.κ d (Setting.stepC B) / d / (1 - Rqc.PowerSums.ε (Setting.stepC B)) ^ 2 := by
@@ -260,7 +263,9 @@ theorem mart_four_step (hd : 4 ≤ d) (hB : IsUnit B.det) (htr : (Setting.stepMa
   have hε1 : 0 < 1 - Rqc.PowerSums.ε (Setting.stepC B) := by linarith
   have hf : Continuous (fun U : Fin (t + 1) → UG d => mart B (t + 1) U ^ 4) :=
     (continuous_mart B hd0 hB (t + 1)).pow 4
-  rw [Rate.integral_cons t _ hf]
+  rw [show ∫ U, mart B (t + 1) U ^ 4 ∂Walk.P (t + 1)
+      = ∫ V, ∫ u, mart B (t + 1) (Fin.cons u V) ^ 4 ∂haarU ∂Walk.P t from
+    integral_pi_cons haarU t (integrable_of_continuous _ hf)]
   have hinner : ∀ V : Fin t → UG d, ∫ u, mart B (t + 1) (Fin.cons u V) ^ 4 ∂haarU
       ≤ mart B t V ^ 4
         + (8 * mart B t V ^ 2

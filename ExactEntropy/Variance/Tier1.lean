@@ -20,7 +20,7 @@ Setting: `A = Bᴴ B` with eigenvalues in `[1 − ε, 1 + ε]`, `0 ≤ ε ≤ 1/
   `0`), so the telescope of `Telescope.lean` is applied to observables that are only
   *window-regular* (`WinReg`, `UpperGrad.lean`): continuous and bounded on every Rayleigh window
   `specIn a b`, `a > 0`.  The walk stays surely in such a window (`Walk.X_mem_specIn`) and `WinReg` is
-  preserved by `P1` (`WinReg.P1step`).  `WinCont f` is the continuity half of `WinReg f`.
+  preserved by `P1` (`WinReg.P1step`).
 * `Modulus F M` is the Loewner modulus `X ≻ 0, aX ⪯ Y ⪯ bX ⇒ |F X − F Y| ≤ (b/a − a/b)·M`;
   `modulus_P1` (congruence preserves the sandwich, then integrate), `Pk_Sm_props` (the iterates
   `Pk Sm k` are spectral and have the modulus `M = log d`).
@@ -28,7 +28,7 @@ Setting: `A = Bᴴ B` with eigenvalues in `[1 − ε, 1 + ε]`, `0 ≤ ε ≤ 1/
   `g u = Pk Sm s (step B u Y)` (Lipschitz by `g_lipschitz` with `M = log d`, phase invariant by
   `g_phase`), bounded by `PoincareU_lip`; numerics `(2/d) L² ≤ 138 ε² log² d / d`.
 * Reconciliation of `Bᴴ B` (walk, `ε`) vs `B Bᴴ` (`g_lipschitz`): the two have the same
-  characteristic polynomial, hence the same eigenvalues (`eig_mul_conj_eq`).
+  characteristic polynomial, hence the same eigenvalues (`Rqc.eig_mul_conj_eq`).
 -/
 
 open MeasureTheory Matrix Rqc
@@ -42,60 +42,7 @@ variable {d : ℕ}
 
 local notation "Mat" => Matrix (Fin d) (Fin d) ℂ
 
-/-! ## Eigenvalue bounds ⇒ Loewner / Rayleigh bounds -/
-
-theorem psd_sub_of_eig_ge {H : Mat} (hH : H.IsHermitian) {c : ℝ}
-    (h : ∀ i, c ≤ hH.eigenvalues i) : (H - c • (1 : Mat)).PosSemidef := by
-  set V : Mat := (hH.eigenvectorUnitary : Mat)
-  have hV : V ∈ unitaryGroup (Fin d) ℂ := hH.eigenvectorUnitary.2
-  have h1 : V * star V = 1 := mem_unitaryGroup_iff.mp hV
-  have e : H - c • (1 : Mat) =
-      V * diagonal (fun i => (((hH.eigenvalues i - c : ℝ)) : ℂ)) * Vᴴ := by
-    have hd : diagonal (fun i => (((hH.eigenvalues i - c : ℝ)) : ℂ)) =
-        diagonal (fun i => ((hH.eigenvalues i : ℝ) : ℂ)) - (c : ℂ) • (1 : Mat) := by
-      ext i j
-      by_cases hij : i = j
-      · subst hij; simp
-      · simp [hij]
-    rw [hd, Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_one,
-      ← Matrix.star_eq_conjTranspose, h1]
-    conv_lhs => rw [spec_eq hH]
-    simp [Complex.coe_smul, V]
-  rw [e]
-  refine PosSemidef.mul_mul_conjTranspose_same ?_ V
-  rw [posSemidef_diagonal_iff]
-  intro i
-  exact Complex.zero_le_real.mpr (sub_nonneg.mpr (h i))
-
-theorem psd_sub_of_eig_le {H : Mat} (hH : H.IsHermitian) {c : ℝ}
-    (h : ∀ i, hH.eigenvalues i ≤ c) : (c • (1 : Mat) - H).PosSemidef := by
-  set V : Mat := (hH.eigenvectorUnitary : Mat)
-  have hV : V ∈ unitaryGroup (Fin d) ℂ := hH.eigenvectorUnitary.2
-  have h1 : V * star V = 1 := mem_unitaryGroup_iff.mp hV
-  have e : c • (1 : Mat) - H =
-      V * diagonal (fun i => (((c - hH.eigenvalues i : ℝ)) : ℂ)) * Vᴴ := by
-    have hd : diagonal (fun i => (((c - hH.eigenvalues i : ℝ)) : ℂ)) =
-        (c : ℂ) • (1 : Mat) - diagonal (fun i => ((hH.eigenvalues i : ℝ) : ℂ)) := by
-      ext i j
-      by_cases hij : i = j
-      · subst hij; simp
-      · simp [hij]
-    rw [hd, Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_one,
-      ← Matrix.star_eq_conjTranspose, h1]
-    conv_lhs => rw [spec_eq hH]
-    simp [Complex.coe_smul, V]
-  rw [e]
-  refine PosSemidef.mul_mul_conjTranspose_same ?_ V
-  rw [posSemidef_diagonal_iff]
-  intro i
-  exact Complex.zero_le_real.mpr (sub_nonneg.mpr (h i))
-
-/-- `B Bᴴ` and `Bᴴ B` have the same eigenvalues -/
-theorem eig_mul_conj_eq (B : Mat) :
-    (isHermitian_mul_conjTranspose_self B).eigenvalues =
-      (isHermitian_conjTranspose_mul_self B).eigenvalues :=
-  ((isHermitian_mul_conjTranspose_self B).eigenvalues_eq_eigenvalues_iff
-    (isHermitian_conjTranspose_mul_self B)).mpr (charpoly_mul_comm _ _)
+/-! ## Set-up of the per-step bounds -/
 
 /-- **Set-up of the per-step bounds.**  If the eigenvalues of `Bᴴ B` lie within `ε < 1` of `1`, then `B`
 is invertible and `C = B Bᴴ − 1` is Hermitian with `−ε ⪯ C ⪯ ε`. -/
@@ -150,11 +97,6 @@ theorem step_sub_smul (B Y X : Mat) (u : UG d) (a : ℝ) :
 theorem step_smul_sub (B Y X : Mat) (u : UG d) (b : ℝ) :
     HaarTwirl.step B u (b • X - Y) = b • HaarTwirl.step B u X - HaarTwirl.step B u Y := by
   simp only [step_eq, Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_smul, Matrix.smul_mul]
-
-/-! ## Window continuity of the entropy -/
-
-/-- the entropy `Sm` is window-continuous (for `d > 0`) -/
-theorem winCont_Sm (_hd : 0 < d) : WinCont (Rqc.vnEntropy (d := d)) := WinReg_Sm.winCont
 
 /-! ## The Loewner modulus is preserved by `P1` -/
 
@@ -267,7 +209,7 @@ theorem var_S_tier1 (hd : 2 ≤ d) (hP : PoincareU d) (B : Mat) {ε : ℝ} (hε0
       exact g_phase _ B Y hz u v hv
     · exact g_lipschitz hs hlog hm hε0 hε3 hC hBB hup hlw hY u v
   -- assemble
-  rw [var_telescope ((winCont_Sm hd0).comp_X B hB) t]
+  rw [var_telescope (WinReg_Sm.continuous_X hB) t]
   calc ∑ j ∈ Finset.range t, ∫ V, cvar B (Pk B Rqc.vnEntropy (t - 1 - j)) (Walk.X B j V) ∂Walk.P j
       ≤ ∑ _j ∈ Finset.range t, 2 / (d : ℝ) * L ^ 2 := by
         refine Finset.sum_le_sum fun j _ => ?_

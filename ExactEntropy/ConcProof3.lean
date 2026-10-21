@@ -1,5 +1,5 @@
 import ExactEntropy.ConcStatement3
-import ExactEntropy.ConcProof
+import ExactEntropy.Bridge
 import ExactEntropy.MeanAllTauProof
 import RqcLean.Probability.Tail
 

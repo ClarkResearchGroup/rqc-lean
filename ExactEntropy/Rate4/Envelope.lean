@@ -1,4 +1,5 @@
-import ExactEntropy.Rate4.EulerMaclaurinJ
+import ExactEntropy.EulerMaclaurinJ
+import ExactEntropy.Rate4.Defs
 import Mathlib.Analysis.Complex.ExponentialBounds
 
 /-!
@@ -123,7 +124,7 @@ theorem R4_le (τ : ℝ) (hτ : 0 ≤ τ) : R4 τ ≤ 150 * (1 + τ) ^ 3 * Real.
   nlinarith [h1, h2, mul_nonneg hcube_nonneg hlam_pos.le]
 
 theorem d4_coeff_le (τ L : ℝ) (hτ : 0 ≤ τ) (hL : 0 ≤ L) :
-    (Rate3.Pt τ * (1 + L) + τ / 2) ^ 2 / 2 + Ktilde τ ≤ 9 * (1 + τ) ^ 4 * (1 + L) ^ 2 := by
+    (Rate3.Pt τ * (1 + L) + τ / 2) ^ 2 / 2 + EulerMaclaurin.Ktilde τ ≤ 9 * (1 + τ) ^ 4 * (1 + L) ^ 2 := by
   have h1L_nonneg : (0:ℝ) ≤ 1 + L := by linarith
   have hstep1 : Rate3.Pt τ * (1 + L) + τ / 2 ≤ τ * (16 + 0.51 * τ) * (1 + L) := by
     unfold Rate3.Pt
@@ -141,7 +142,7 @@ theorem d4_coeff_le (τ L : ℝ) (hτ : 0 ≤ τ) (hL : 0 ≤ L) :
   have hexpand : (4.2 * (1 + τ) ^ 2 * (1 + L)) ^ 2 = 17.64 * (1 + τ) ^ 4 * (1 + L) ^ 2 := by ring
   have hfinal1 : (Rate3.Pt τ * (1 + L) + τ / 2) ^ 2 / 2 ≤ 8.82 * (1 + τ) ^ 4 * (1 + L) ^ 2 := by
     nlinarith [hXsq, hexpand]
-  have hKtilde_le : Ktilde τ ≤ τ ^ 4 / 1440 + τ ^ 3 / 540 := Ktilde_le τ hτ
+  have hKtilde_le : EulerMaclaurin.Ktilde τ ≤ τ ^ 4 / 1440 + τ ^ 3 / 540 := EulerMaclaurin.Ktilde_le τ hτ
   have hL2_ge1 : (1:ℝ) ≤ (1 + L) ^ 2 := by nlinarith [sq_nonneg L]
   have hpoly : τ ^ 4 / 1440 + τ ^ 3 / 540 ≤ 0.0026 * (1 + τ) ^ 4 := by
     have h1 : τ ^ 4 ≤ (1 + τ) ^ 4 := by
@@ -153,7 +154,7 @@ theorem d4_coeff_le (τ L : ℝ) (hτ : 0 ≤ τ) (hL : 0 ≤ L) :
       linarith
     nlinarith [h1, h2]
   have hstepK : (0:ℝ) ≤ 0.0026 * (1 + τ) ^ 4 := by positivity
-  have hfinal2 : Ktilde τ ≤ 0.0026 * (1 + τ) ^ 4 * (1 + L) ^ 2 := by
+  have hfinal2 : EulerMaclaurin.Ktilde τ ≤ 0.0026 * (1 + τ) ^ 4 * (1 + L) ^ 2 := by
     nlinarith [hKtilde_le, hpoly, mul_le_mul_of_nonneg_left hL2_ge1 hstepK]
   have hBnn : (0:ℝ) ≤ (1 + τ) ^ 4 * (1 + L) ^ 2 := by positivity
   nlinarith [hfinal1, hfinal2, hBnn]

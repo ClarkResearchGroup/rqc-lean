@@ -1,20 +1,31 @@
 import ExactEntropy.EulerMaclaurin
-import ExactEntropy.Rate4.Defs
 import RqcLean.Analysis.EulerMaclaurin
 
 /-!
-# Rate note 4, §4: the Euler–Maclaurin constant `K̃` (Lemma 4.1, l. 301–314)
+# The Euler–Maclaurin constant `K̃` (rate note 4, Lemma 4.1, l. 301–314)
 
 `g⁗(u) = −∫₀^τ s⁴e^{−su} ds = −24 R(τu)/u⁵ ≤ 0` (`Rqc.EulerMaclaurin.g4`, `Rqc.EulerMaclaurin.R_nonneg`), so
 `∫₀¹ |g⁗| = −(g‴(1) − g‴(0)) = J(τ)`; the three terms of the proof of `EulerMaclaurin.EDbound` then add up to
 `K̃(τ)/d⁴`. New lemmas alongside `EulerMaclaurin.EDbound` / `Rate2.EDEM_bound` (which are unchanged).
+
+* `Jt` (`J(τ) = ∫₀^τ s³(1 − e^{−s}) ds`, l. 89), `Ktilde` (`K̃`, l. 88);
+* `Jt_nonneg`, `Jt_le`, `Ktilde_le`, `EDbound_tilde`.
+
+The file imports nothing from the rate notes (it used to be `Rate4/EulerMaclaurinJ.lean`); the mean-value theorem
+`Od.mean_all_tau` uses it.
 -/
 
 open Real
 
 noncomputable section
 
-namespace Rate4
+namespace EulerMaclaurin
+
+/-- `J(τ) = τ⁴/4 − 6 + e^{−τ}(6 + 6τ + 3τ² + τ³)` (`= ∫₀^τ s³(1 − e^{−s}) ds = ∫₀¹ |g⁗|`) -/
+def Jt (τ : ℝ) : ℝ := τ ^ 4 / 4 - 6 + exp (-τ) * (6 + 6 * τ + 3 * τ ^ 2 + τ ^ 3)
+
+/-- `K̃(τ) = (2J(τ) + (4/3)(1 − e^{−τ})τ³)/720` -/
+def Ktilde (τ : ℝ) : ℝ := (2 * Jt τ + 4 / 3 * (1 - exp (-τ)) * τ ^ 3) / 720
 
 /-- `g⁗ ≤ 0` on `[0, ∞)` -/
 theorem iteratedDeriv_four_g_nonpos (τ : ℝ) (hτ : 0 < τ) {u : ℝ} (hu : 0 ≤ u) :
@@ -248,4 +259,4 @@ theorem EDbound_tilde (τ : ℝ) (hτ : 0 < τ) (d : ℕ) (hd : 1 ≤ d) :
     _ ≤ Ktilde τ / d ^ 4 := by
         rw [habs6]; linarith
 
-end Rate4
+end EulerMaclaurin

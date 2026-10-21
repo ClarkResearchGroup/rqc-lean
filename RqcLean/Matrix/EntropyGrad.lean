@@ -26,6 +26,8 @@ import Mathlib.Topology.Instances.Matrix
   (`continuousOn_Sm_posDef`, `continuousOn_gradS`);
 * `Rqc.sandwichNormSq Y W = re tr(Y W Y Wᴴ) = ‖Y^{1/2} W Y^{1/2}‖₂²`: `Nw_factor`, `frobSq_conj_eq_Nw`,
   `Nw_gradS : Nw Y (gradS Y) = vnGradSq Y`;
+* `Rqc.vnEntropyL_eq_gradS`, `Rqc.klein_grad` (Klein's inequality in gradient form
+  `S(X′) − S(X) ≤ (T/T′) re tr(∇S(X)(X′ − X))`);
 * Jensen for entrywise matrix integrals over a compact probability space: `frobSq_mint_le`, `Nw_mint_le`.
 -/
 
@@ -236,6 +238,47 @@ theorem Nw_mint_le {Y : Mat} (hY : Y.PosDef) {A F : Ω → Mat} (hA : Continuous
   simp only [conjTranspose_mul, conjTranspose_conjTranspose, Matrix.mul_assoc]
 
 end mint
+
+
+/-! ## Klein's inequality in gradient form -/
+
+/-- `cfc log = mlog` on Hermitian matrices -/
+theorem cfc_log_eq_mlog {X : Mat} (hX : X.IsHermitian) : cfc Real.log X = mlog X := by
+  rw [hX.cfc_eq, mlog_of_isHermitian hX]
+
+/-- `L(X) = −(re tr X) · ∇S(X)` for the entropy logarithm `vnEntropyL` -/
+theorem vnEntropyL_eq_gradS (hd : 0 < d) {X : Mat} (hX : X.PosDef) :
+    Rqc.vnEntropyL X = ((-X.trace.re : ℝ) : ℂ) • gradS X := by
+  have hT := Rqc.trace_re_pos hd hX
+  unfold Rqc.vnEntropyL gradS
+  rw [mlog_smul hX (inv_pos.mpr hT), cfc_log_eq_mlog hX.1, smul_smul, ← Complex.ofReal_mul,
+    neg_mul_neg, mul_inv_cancel₀ hT.ne', Complex.ofReal_one, one_smul, Real.log_inv,
+    Complex.coe_smul, sub_smul, neg_smul]
+  abel
+
+/-- **Klein in gradient form**: `S(X′) − S(X) ≤ (T/T′) re tr(∇S(X)(X′ − X))` -/
+theorem klein_grad (hd : 0 < d) {X' X : Mat} (hX' : X'.PosDef) (hX : X.PosDef) :
+    Rqc.vnEntropy X' - Rqc.vnEntropy X ≤ X.trace.re / X'.trace.re * (gradS X * (X' - X)).trace.re := by
+  have : Nonempty (Fin d) := ⟨⟨0, hd⟩⟩
+  have hT := Rqc.trace_re_pos hd hX
+  have hT' := Rqc.trace_re_pos hd hX'
+  have tr1 : ∀ (Y : Mat), 0 < Y.trace.re → ((Y.trace.re)⁻¹ • Y).trace.re = 1 := fun Y h => by
+    rw [trace_smul, Complex.real_smul, Complex.re_ofReal_mul]; field_simp
+  have hD := Drel_nonneg (hX'.smul (inv_pos.mpr hT')).posSemidef (hX.smul (inv_pos.mpr hT))
+    (tr1 _ hT') (tr1 _ hT)
+  rw [S_diff_eq_unnorm hd hX' hX, vnEntropyL_eq_gradS hd hX]
+  have h0 := trace_mul_gradS hX
+  set g := gradS X
+  have e1 : ((X'.trace.re⁻¹ • X' - X.trace.re⁻¹ • X) * (((-X.trace.re : ℝ) : ℂ) • g)).trace.re
+      = -(X.trace.re / X'.trace.re) * (X' * g).trace.re + (X * g).trace.re := by
+    simp only [Matrix.sub_mul, Matrix.smul_mul, Matrix.mul_smul, trace_sub, trace_smul,
+      Complex.sub_re, Complex.real_smul, smul_eq_mul, Complex.re_ofReal_mul]
+    field_simp
+    ring
+  have e2 : (g * (X' - X)).trace.re = (X' * g).trace.re - (X * g).trace.re := by
+    rw [Matrix.mul_sub, trace_sub, Complex.sub_re, trace_mul_comm g X', trace_mul_comm g X]
+  rw [e1, e2, h0, Complex.zero_re]
+  linarith
 
 end
 

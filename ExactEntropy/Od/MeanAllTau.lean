@@ -1,7 +1,7 @@
 import ExactEntropy.Od.MeanId
 import ExactEntropy.Main
-import ExactEntropy.Rate2.Cubic
-import ExactEntropy.Rate4.EulerMaclaurinJ
+import ExactEntropy.Fluct.VarZ
+import ExactEntropy.EulerMaclaurinJ
 import RqcLean.Spectral.HarishChandra.Assembly
 import RqcLean.Spectral.PowerSums
 import RqcLean.Spectral.Psi
@@ -10,9 +10,9 @@ import RqcLean.Spectral.Psi
 # o(d) upgrade: the mean for all `τ`, log-free
 
 * `Od.mean_vs_D_gen_tilde`: `MeanVsD.mean_vs_D_gen` with the Euler–Maclaurin constant `K` replaced by `K̃`
-  (`Rate4.EDbound_tilde`, valid for all `τ > 0`).
+  (`EulerMaclaurin.EDbound_tilde`, valid for all `τ > 0`).
 * `Od.ED_all_tau`: `|E D̂ − D(τ)| ≤ (τ²+10τ+2)/(24d²) + (τ⁴/1440 + τ³/540)/d⁴ + 1.11ε + τε/d² + τε²/(10d)`.
-* `Od.mean_all_tau`: combined with `Od.mean_offset_le'`, `Fluct.varZ_le` (via `Rate2.intZsq_le`) and a hypothesis
+* `Od.mean_all_tau`: combined with `Od.mean_offset_le'`, `Fluct.varZ_le` (via `Fluct.intZsq_le`) and a hypothesis
   `Var S ≤ VS`:
   `|E S − (log d − D(τ))| ≤ Vb + √(Vb · VS) + (same six terms)`.
 -/
@@ -36,7 +36,7 @@ theorem mean_vs_D_gen_tilde (H : Rqc.Spectral.HarishChandra d) (hB : IsUnit B.de
     (hηb1 : ηb < 1) :
     |∫ U, Walk.Dhat B t U ∂(Walk.P t) - EulerMaclaurin.D (Rqc.PowerSums.κ d (Setting.stepC B) * t)|
       ≤ |EulerMaclaurin.δD (Rqc.PowerSums.κ d (Setting.stepC B) * t)| / (d : ℝ) ^ 2
-        + Rate4.Ktilde (Rqc.PowerSums.κ d (Setting.stepC B) * t) / (d : ℝ) ^ 4
+        + EulerMaclaurin.Ktilde (Rqc.PowerSums.κ d (Setting.stepC B) * t) / (d : ℝ) ^ 4
         + ηb / (1 - ηb)
         + Rqc.PowerSums.κ d (Setting.stepC B) * t * ((d : ℝ) - 1) * CChannel.ρ₁P d (Setting.stepC B)
             / (2 * (d : ℝ) ^ 2) := by
@@ -48,7 +48,7 @@ theorem mean_vs_D_gen_tilde (H : Rqc.Spectral.HarishChandra d) (hB : IsUnit B.de
   have hτpos : 0 < τ := by positivity
   have h1 := MeanVsD.comparison B H hB htr hd hε hp2 t ht ηb hηb hηb1
   rw [Brownian.ED_brownian (by omega)] at h1
-  have h2 := Rate4.EDbound_tilde τ hτpos (k + 1) (by omega)
+  have h2 := EulerMaclaurin.EDbound_tilde τ hτpos (k + 1) (by omega)
   have hdpos : (0 : ℝ) < ((k + 1 : ℕ) : ℝ) := by positivity
   have h3 : |EulerMaclaurin.δD τ / ((k + 1 : ℕ) : ℝ) ^ 2|
       = |EulerMaclaurin.δD τ| / ((k + 1 : ℕ) : ℝ) ^ 2 := by
@@ -105,12 +105,12 @@ theorem ED_all_tau (hB : IsUnit B.det) (htr : (stepMat B).trace.re = d) (hd : 16
   have h3 := Main.Main_frac_le _ hsmall
   have h4 := CChannel.ρ₁P_term (d := d) (by omega) c hε hp2 hτ0
   have h5 := CleanFromExplicit.abs_deltaD_le τ hτ0
-  have h6 := Rate4.Ktilde_le τ hτ0
+  have h6 := EulerMaclaurin.Ktilde_le τ hτ0
   have h7 : |CleanFromExplicit.deltaD τ| / (d : ℝ) ^ 2 ≤ (τ ^ 2 + 10 * τ + 2) / (24 * (d : ℝ) ^ 2) := by
     rw [show (τ ^ 2 + 10 * τ + 2) / (24 * (d : ℝ) ^ 2) = (τ ^ 2 + 10 * τ + 2) / 24 / (d : ℝ) ^ 2 by
       field_simp]
     exact div_le_div_of_nonneg_right h5 (by positivity)
-  have h8 : Rate4.Ktilde τ / (d : ℝ) ^ 4 ≤ (τ ^ 4 / 1440 + τ ^ 3 / 540) / (d : ℝ) ^ 4 :=
+  have h8 : EulerMaclaurin.Ktilde τ / (d : ℝ) ^ 4 ≤ (τ ^ 4 / 1440 + τ ^ 3 / 540) / (d : ℝ) ^ 4 :=
     div_le_div_of_nonneg_right h6 (by positivity)
   have h9 : q + cc + 1.1 * (q + cc) ^ 2 ≤ 1.11 * ε := by
     have hs : q + cc ≤ ε + 2.1 * ε ^ 2 := by linarith
@@ -135,7 +135,7 @@ theorem mean_all_tau (hB : IsUnit B.det) (htr : (stepMat B).trace.re = d) (hd : 
           + 1.11 * ε + τ * ε / (d : ℝ) ^ 2 + τ * ε ^ 2 / (10 * d)) := by
   intro ε τ
   have hd0 : 0 < d := by omega
-  have hvar := Rate2.intZsq_le B (by omega) hB htr (hε.trans (by norm_num)) t
+  have hvar := Fluct.intZsq_le B (by omega) hB htr (hε.trans (by norm_num)) t
   have h1 := mean_offset_le' B hd0 hB htr t hvar hVS
   have h2 := ED_all_tau B hB htr hd hε hp2 t ht
   simp only at h2

@@ -1,5 +1,5 @@
 import ExactEntropy.VarianceStatement
-import ExactEntropy.Proof
+import ExactEntropy.Bridge
 import ExactEntropy.Variance.Tier1
 import ExactEntropy.Variance.Tier2
 import RqcLean.Matrix.Frobenius
@@ -13,8 +13,7 @@ import RqcLean.Haar.Poincare.Statement
 (`ExactEntropy/VarianceStatement.lean`), from the library theorem `Variance.var_S_tier1`
 (`ExactEntropy/Variance/Tier1.lean`).  Bridges:
 * `hs ↔ Rqc.hs`, `PoincareU' ↔ Rqc.PoincareU` (both definitional);
-* `VarS B t = Variance.pvar t (Sm ∘ Walk.X B t)` (`Proof.pathMeasure_eq`, `Proof.S_eq`,
-  `Variance.S_eq_Sm`, `Variance.pvar_eq`);
+* `VarS B t = Variance.pvar t (Sm ∘ Walk.X B t)` (`VarS_eq`, `ExactEntropy/Bridge.lean`);
 * `ε B ≤ 1/33` gives the eigenvalue bounds `|λᵢ(Bᴴ B) − 1| ≤ ε B` used by `var_S_tier1`.
 -/
 
@@ -30,15 +29,6 @@ theorem hs_eq (M : Matrix (Fin d) (Fin d) ℂ) : hs M = Rqc.hs M := rfl
 
 /-- the self-contained Poincaré hypothesis is literally `Rqc.PoincareU` -/
 theorem PoincareU'_iff (d : ℕ) : PoincareU' d ↔ Rqc.PoincareU d := Iff.rfl
-
-theorem VarS_eq (B : Matrix (Fin d) (Fin d) ℂ) (hB : IsUnit B.det) (hd : 0 < d) (t : ℕ) :
-    VarS B t = Variance.pvar t (Rqc.vnEntropy ∘ Walk.X B t) := by
-  have hc : Continuous (Rqc.vnEntropy ∘ Walk.X B t) :=
-    (Variance.winCont_Sm hd).comp_X B hB t
-  rw [Variance.pvar_eq hc, VarS, pathMeasure_eq]
-  have hS : ∀ V, S B t V = (Rqc.vnEntropy ∘ Walk.X B t) V := fun V => by
-    rw [S_eq, Variance.S_eq_Sm]; rfl
-  simp_rw [hS]
 
 theorem theoremVar1 : TheoremVar1 := by
   intro d B hd hP hε t

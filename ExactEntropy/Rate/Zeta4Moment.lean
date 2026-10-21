@@ -4,6 +4,7 @@ import RqcLean.Spectral.HarishChandra.Assembly
 import ExactEntropy.CChannel.Zeta4Proof
 import ExactEntropy.CChannel.PivotRel
 import RqcLean.Probability.Integrable
+import RqcLean.Probability.Path
 import RqcLean.Spectral.PowerSums
 import RqcLean.Haar.DiagMoments
 
@@ -12,7 +13,7 @@ import RqcLean.Haar.DiagMoments
 
 * `bihari` (`lem:bihari`): `w₀ = 0`, `0 ≤ w_{k+1} ≤ w_k + A√w_k + B` ⇒ `w_k ≤ (Ak/2 + √(√2 B k))²`;
 * `zeta4_step`: `u_{s+1} ≤ u_s + (6.5κ/d²) E[ζ_s² μ₂(s)] + (9 c_b h₄/d²) E μ₂(s)²`, `u_s = E ζ_s⁴`
-  (Fubini `integral_cons`, `Z_cons`, `Zstep`, `4|ζZξ||Z²ξ²| ≤ ½ζ²Z²ξ² + 8Z⁴ξ⁴` pointwise);
+  (Fubini `Rqc.integral_pi_cons`, `Z_cons`, `Zstep`, `4|ζZξ||Z²ξ²| ≤ ½ζ²Z²ξ² + 8Z⁴ξ⁴` pointwise);
 * `Mb_mono`, `Emu2sq_le`: `E μ₂(s)² ≤ E m̂₂(s)² ≤ ℳ(κs) ≤ ℳ(κt)` for `s ≤ t` (`Fluct.Em2sq_le_process`);
 * `zeta4_rec`: `u_{s+1} ≤ u_s + A√u_s + B`, `A = 6.5κ√ℳ/d²`, `B = 9c_b h₄ ℳ/d²` (Cauchy–Schwarz);
 * `zeta4` (`prop:zeta4`): `E ζ_t⁴ ≤ U = (3.25τ + 12.3ε√τ)² ℳ/d⁴` (`Rate.Ub`).
@@ -341,7 +342,8 @@ theorem zeta4_step (hd : 4 ≤ d) (hB : IsUnit B.det) (htr : (Setting.stepMat B)
     rw [integral_add hZZmuint hmu2int, integral_add hZ4int hZmuint,
       integral_const_mul, integral_const_mul]
   calc ∫ U, f U ∂Walk.P (s + 1)
-      = ∫ V, ∫ u, f (Fin.cons u V) ∂haarU ∂Walk.P s := integral_cons s f hfcont
+      = ∫ V, ∫ u, f (Fin.cons u V) ∂haarU ∂Walk.P s :=
+        integral_pi_cons haarU s (integrable_of_continuous _ hfcont)
     _ ≤ ∫ V, ∫ u, rateG B s (u, V) ∂haarU ∂Walk.P s := houter
     _ ≤ ∫ V, ((Walk.Z B s V - 1) ^ 4 + 6.5 * (Walk.Z B s V - 1) ^ 2 * (κ / (d : ℝ) ^ 2 * mu2 B s V)
           + 9 * (cb d * h4 d (Setting.stepC B) * mu2 B s V ^ 2 / (d : ℝ) ^ 2)) ∂Walk.P s :=

@@ -1,4 +1,5 @@
 import ExactEntropy.ConcStatement
+import ExactEntropy.Bridge
 import ExactEntropy.Proof
 import ExactEntropy.VarianceProof
 import ExactEntropy.VarianceFinal
@@ -14,7 +15,7 @@ From `theorem4` (mean, second order) and `theoremVar2_final` (variance) by Cheby
 * `|E S_t − (log d − D(τ))| ≤ β`, using `|p₃| ≤ ε p₂` (`Rqc.PowerSums.abs_p3_le`), `0 ≤ φ ≤ 1/5`
   (`Final.phiC_nonneg`, `Final.phiC_le`) and `0 ≤ g(τ) ≤ (11/24)(1+τ)²` (`Final.g_nonneg`, `Final.g_le`);
 * the shifted Chebyshev inequality `Rqc.tail_le_of_mean_var`, whose integrability hypothesis on `(S − E S)²` holds
-  because `S` is continuous on the compact path space (`integrable_centred_sq`).
+  because `S` is continuous on the compact path space (`integrable_centred_sq`, `ExactEntropy/Bridge.lean`).
 -/
 
 open Matrix MeasureTheory Real
@@ -24,16 +25,6 @@ noncomputable section
 namespace ExactEntropyStatement
 
 variable {d : ℕ}
-
-theorem continuous_S (B : Matrix (Fin d) (Fin d) ℂ) (hB : IsUnit B.det) (hd : 0 < d) (t : ℕ) :
-    Continuous (S B t) := by
-  have h := (Variance.winCont_Sm hd).comp_X B hB t
-  convert h using 1
-  funext V
-  rw [S_eq, Variance.S_eq_Sm]
-
-instance (t : ℕ) : IsProbabilityMeasure (pathMeasure (d := d) t) := by
-  rw [pathMeasure_eq]; infer_instance
 
 /-- the mean offset `|E S_t − (log d − D(τ))| ≤ β` (from `theorem4`), shared by `theoremConc` and `theoremConc2` -/
 theorem mean_offset_le (d : ℕ) (B : Matrix (Fin d) (Fin d) ℂ) (htr : (Bᴴ * B).trace.re = d) (hd : 16 ≤ d)
@@ -69,12 +60,6 @@ theorem mean_offset_le (d : ℕ) (B : Matrix (Fin d) (Fin d) ℂ) (htr : (Bᴴ *
     exact (abs_add_le _ _).trans (add_le_add_left (abs_add_le _ _) _)
   simp only [hβ, betaB]
   linarith
-
-/-- `S_t` has an integrable centred square on the path space (`S_t` is continuous on a compact space) -/
-theorem integrable_centred_sq (B : Matrix (Fin d) (Fin d) ℂ) (hB : IsUnit B.det) (hd : 0 < d) (t : ℕ) (m : ℝ) :
-    Integrable (fun V => (S B t V - m) ^ 2) (pathMeasure t) := by
-  rw [pathMeasure_eq]
-  exact Rqc.integrable_of_continuous _ (((continuous_S B hB hd t).sub continuous_const).pow 2)
 
 theorem theoremConc : TheoremConc := by
   intro d B htr hd hε hp2 t ht x hx

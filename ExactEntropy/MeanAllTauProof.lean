@@ -1,4 +1,5 @@
 import ExactEntropy.MeanStatementAllTau
+import ExactEntropy.Bridge
 import ExactEntropy.VarianceFinal3
 import ExactEntropy.Od.MeanAllTau
 import RqcLean.Matrix.Klein
@@ -8,7 +9,7 @@ import RqcLean.Spectral.PowerSums
 # Proof of `TheoremMeanAllTau`
 
 `Od.mean_all_tau` (mean identity + `E D̂` vs `D(τ)`) with the variance input `Od.var_S_od`.
-Bridges: `S ↔ Fluct.S` (`S_eq`), `pathMeasure ↔ Walk.P`, `D ↔ EulerMaclaurin.D` for `τ > 0`,
+Bridges (`ExactEntropy/Bridge.lean`): `S ↔ Fluct.S` (`S_eq`), `pathMeasure ↔ Walk.P`, `D ↔ EulerMaclaurin.D` for `τ > 0`,
 `Vb ↔ FluctSimple.Vb`, and `pvar (Fluct.S) = pvar (Sm ∘ X)` (`Variance.S_eq_Sm`).
 -/
 

@@ -13,7 +13,7 @@ import RqcLean.Spectral.PowerSums
 * `aell_nonpos`, `aell_ge` (drift, l. 209–210): `−(κ/d)/(2(1−ε)²) ≤ a ≤ 0`
   (`u − u²/(2(1−ε)²) ≤ log(1+u) ≤ u` for `|u| ≤ ε`);
 * `integral_Delta_sq_le` (l. 213–214): `E_u Δ² ≤ E_u ℓ² ≤ E_u ξ²/(1−ε)² ≤ (κ/d)/(1−ε)²`;
-* continuity/integrability in `u` and in the path (for `Rate.integral_cons`).
+* continuity/integrability in `u` and in the path (for `Rqc.integral_pi_cons`).
 -/
 
 open MeasureTheory Matrix Rqc

@@ -92,7 +92,7 @@ theorem var_S_od (hd : 16 ≤ d) (B : Mat)
   have hdpos : (0 : ℝ) < d := by linarith
   have hε0 : 0 ≤ ε := norm_nonneg _
   have hε1 : ε < 1 := by linarith
-  obtain ⟨C, hBB, hC', hC0, hlw, hup, hκC⟩ := setupC B htr
+  obtain ⟨C, hBB, hC', hC0, hlw, hup, hκC⟩ := setupC B htr hε1
   have hC : Cᴴ = C := hC'
   have hB : IsUnit B.det := Variance.isUnit_det_of_BB hε1 hBB hlw
   have hp2 : (C * C).trace.re = Rqc.PowerSums.p (Setting.stepC B) 2 := by

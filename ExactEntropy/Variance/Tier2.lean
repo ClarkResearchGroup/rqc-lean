@@ -1,7 +1,7 @@
 import ExactEntropy.Variance.PropA
 import ExactEntropy.Variance.Tier1
 import ExactEntropy.Variance.Moments
-import ExactEntropy.Rate2.Cubic
+import ExactEntropy.Fluct.VarZ
 import RqcLean.Spectral.HarishChandra.Assembly
 import RqcLean.Matrix.SpecSum
 import RqcLean.Analysis.Entropy
@@ -12,12 +12,12 @@ import RqcLean.Haar.Poincare.Statement
 /-!
 # Tier 2: Theorem B of `variance_note.tex` (eq. (Bsimple))
 
-* `mt_normEig`: with `l = normEig X`, `m̃ₙ = m̂ₙ / Zⁿ` (`m̂ₙ = tr Xⁿ / d`, `Z = tr X / d`).
+* (`mt_normEig`: with `l = normEig X`, `m̃ₙ = m̂ₙ / Zⁿ`, and `Gbar_nonneg` are in `Variance/Klein2.lean`.)
 * `dGm_split`: the threshold split at `Z = 1/2` done **pointwise**:
   `d·Gm X ≤ 1.065 a + 2.148·8 m̂₃/a + 8 m̂₂ log² a + 4 d Ḡ_d (Z − 1)²`
   (on `Z ≥ 1/2` Lemma pointwise with `m̃ₙ ≤ 2ⁿ m̂ₙ`; on `Z < 1/2`, `G ≤ Ḡ_d` and `(Z−1)² ≥ 1/4`,
   i.e. Chebyshev in pointwise form).
-* `dint_Gm_le`: integrated, with `E(Z − 1)² ≤ 𝒱 = FluctSimple.Vb` (`Rate2.intZsq_le`).
+* `dint_Gm_le`: integrated, with `E(Z − 1)² ≤ 𝒱 = FluctSimple.Vb` (`Fluct.intZsq_le`).
 * `tier2_scalar`: the real-arithmetic assembly (constants 277, 68.1, 17.4, 5.9, 2.53).
 * `var_S_tier2`: Theorem B, (Bsimple).
 -/
@@ -35,33 +35,6 @@ variable {d : ℕ}
 local notation "Mat" => Matrix (Fin d) (Fin d) ℂ
 
 /-! ## Pointwise split -/
-
-theorem mt_normEig {X : Mat} (hX : X.PosDef) (hd : 0 < d) (n : ℕ) :
-    Pointwise.mt (normEig hX.1) n
-      = (Rqc.specSum (fun x => x ^ n) X / d) / (Rqc.specSum id X / d) ^ n := by
-  have hp := hX.eigenvalues_pos
-  have hc : 0 < ∑ j, hX.1.eigenvalues j :=
-    Finset.sum_pos (fun j _ => hp j) ⟨⟨0, hd⟩, Finset.mem_univ _⟩
-  have hdR : (0 : ℝ) < d := by exact_mod_cast hd
-  rw [Rqc.specSum_of_isHermitian hX.1, Rqc.specSum_of_isHermitian hX.1]
-  unfold Pointwise.mt normEig
-  simp only [id]
-  rw [Finset.sum_div, Finset.sum_div, one_div, Finset.mul_sum]
-  apply Finset.sum_congr rfl
-  intro i _
-  field_simp
-  rw [← mul_pow]
-  congr 1
-  field_simp
-
-theorem Gbar_nonneg (hd : 2 ≤ d) : 0 ≤ Pointwise.Gbar d := by
-  unfold Pointwise.Gbar
-  have h1 : (1 : ℝ) ≤ (d : ℝ) - 1 := by
-    have : (2 : ℝ) ≤ d := by exact_mod_cast hd
-    linarith
-  have hl := Real.log_nonneg h1
-  have h2 : 0 ≤ Real.log 2 := Real.log_nonneg (by norm_num)
-  positivity
 
 /-- the threshold split at `Z = 1/2`, pointwise -/
 theorem dGm_split {X : Mat} (hX : X.PosDef) (hd : 2 ≤ d) (a : ℝ) (ha : 0 < a) :
@@ -138,7 +111,7 @@ theorem dint_Gm_le (B : Mat) (hd : 2 ≤ d) (hB : IsUnit B.det)
   have hZc : Continuous fun V => (Walk.Z B t V - 1) ^ 2 :=
     ((Walk.continuous_Z B hB t).sub continuous_const).pow 2
   have hZi := Walk.integrable_of_continuous_path hZc
-  have hZ := Rate2.intZsq_le B hd hB htr hε t
+  have hZ := Fluct.intZsq_le B hd hB htr hε t
   have hGb := Gbar_nonneg hd
   have hpt : ∀ V, (d : ℝ) * Rqc.vnGradSq (Walk.X B t V) ≤ (1065 / 1000 : ℝ) * a
       + (2148 / 1000 : ℝ) * 8 / a * m3 B t V + 8 * Real.log a ^ 2 * Walk.m2 B t V

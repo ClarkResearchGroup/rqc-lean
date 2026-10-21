@@ -1,12 +1,12 @@
 import ExactEntropy.VarianceStatementFinal2
-import ExactEntropy.VarianceProof
-import ExactEntropy.Route2.Assembly
+import ExactEntropy.Bridge
+import ExactEntropy.Route2.Final
 import RqcLean.Spectral.PowerSums
 
 /-!
 # Proof of the θ-free variance bound `TheoremVar2'Final`
 
-`Route2.var_S_route2` (`ExactEntropy/Route2/Assembly.lean`) gives the bound with
+`Route2.var_S_route2` (`ExactEntropy/Route2/Final.lean`) gives the bound with
 `4.5 Ḡ_d τ/d`; `Route2.Gbar_explicit` gives `4.5 Ḡ_d ≤ 0.667 log² d + 1.56 log d + 4.6`.
 -/
 

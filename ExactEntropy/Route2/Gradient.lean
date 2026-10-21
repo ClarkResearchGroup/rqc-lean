@@ -50,21 +50,6 @@ variable {d : ℕ}
 
 local notation "Mat" => Matrix (Fin d) (Fin d) ℂ
 
-/-! ## Topological preliminaries -/
-
-theorem isClosed_specIn (a b : ℝ) : IsClosed (Rqc.specIn (d := d) a b) := by
-  have e : Rqc.specIn (d := d) a b = {X : Mat | Xᴴ = X} ∩ ⋂ x : Fin d → ℂ,
-      ({X : Mat | a * (star x ⬝ᵥ x).re ≤ (star x ⬝ᵥ X *ᵥ x).re} ∩
-        {X : Mat | (star x ⬝ᵥ X *ᵥ x).re ≤ b * (star x ⬝ᵥ x).re}) := by
-    ext X; simp [Rqc.specIn, Matrix.IsHermitian, forall_and]
-  rw [e]
-  have hq : ∀ x : Fin d → ℂ, Continuous fun X : Mat => (star x ⬝ᵥ X *ᵥ x).re := fun x =>
-    Complex.continuous_re.comp
-      (continuous_const.dotProduct (continuous_id.matrix_mulVec continuous_const))
-  refine IsClosed.inter (isClosed_eq continuous_id.matrix_conjTranspose continuous_id) ?_
-  exact isClosed_iInter fun x =>
-    (isClosed_le continuous_const (hq x)).inter (isClosed_le (hq x) continuous_const)
-
 /-! ## The path push-forward `push` and the averaged gradient `gradPk` -/
 
 /-- the state after the steps `V` (the walk's increments), started at `Y`: `W_Vᴴ Y W_V` -/

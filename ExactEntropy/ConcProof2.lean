@@ -1,4 +1,5 @@
 import ExactEntropy.ConcStatement2
+import ExactEntropy.Bridge
 import ExactEntropy.ConcProof
 import ExactEntropy.VarianceFinal2
 import ExactEntropy.Proof
@@ -11,9 +12,9 @@ import RqcLean.Probability.Tail
 # Proof of the θ-free concentration bound `TheoremConc2`
 
 From `theorem4` (mean, second order) and `theoremVar2'_final` (θ-free variance) by Chebyshev,
-exactly as `theoremConc` (`continuous_S` and the probability instance are reused from `ConcProof`):
+exactly as `theoremConc` (`continuous_S` and the probability instance are reused from `Bridge`):
 * `|E S_t − (log d − D(τ))| ≤ β` is `mean_offset_le` (`ConcProof`);
-* the shifted Chebyshev inequality `Rqc.tail_le_of_mean_var` with `integrable_centred_sq` (`ConcProof`).
+* the shifted Chebyshev inequality `Rqc.tail_le_of_mean_var` with `integrable_centred_sq` (`Bridge`).
 -/
 
 open Matrix MeasureTheory Real

@@ -25,11 +25,11 @@ import Mathlib.LinearAlgebra.UnitaryGroup
 Loewner order is never the matrix `≤`: it is `(B - A).PosSemidef`, `(c • 1 - H).PosSemidef`, `(H + c • 1).PosSemidef`.
 
 * quadratic forms: `vecNormSq` (formerly `nsq`), `re_quad_*`, `psd_of_re`, `re_dot_self`;
-* eigen/diagonal bounds: `eig_conj_add_smul`, `eig_conj_smul_sub`, `eig_abs_le`, `le_eigenvalues`, `diag_ge_of_psd`,
+* eigen/diagonal bounds: `psd_sub_of_eig_ge`, `psd_sub_of_eig_le` (`λᵢ ≥ c ⇒ H − c ⪰ 0`, `λᵢ ≤ c ⇒ c − H ⪰ 0`), `eig_conj_add_smul`, `eig_conj_smul_sub`, `eig_abs_le`, `le_eigenvalues`, `diag_ge_of_psd`,
   `diag_le_of_psd`, `diag_conj_bounds`, `posDef_shift`, `exists_shift_psd`, `posDef_mem_specIn`, `specIn_posDef`;
 * squares and traces: `sq_le_of_bounds` (`−c ⪯ H ⪯ c ⇒ H² ⪯ c²`), `sq_le_of_abs_le`, `herm_sq_bounds`,
   `re_trace_nonneg`, `re_trace_smul_one`, `abs_re_trace_mul_le_of_bounds`, `re_trace_sq_le`, `trace_re_pos`,
-  `trace_re_smul_sub`, `trace_re_sub_smul`;
+  `trace_re_smul_sub`, `trace_re_sub_smul`; `abs_re_quad_le` (Cauchy-Schwarz `|re ⟨x, E x⟩| ≤ hs E ‖x‖²`);
 * `posDef_cmul`, `posDef_mulc`: `Jᴴ J`, `J Jᴴ` are positive definite for invertible `J`.
 -/
 
@@ -520,6 +520,85 @@ theorem herm_sq_bounds {H : Mat} (hH : H.IsHermitian) {a b lo hi : ℝ}
       rw [hsq, hone, ← Matrix.sub_mul, ← Matrix.mul_sub, diagonal_sub]
       congr 3; funext i; push_cast; ring
     rw [e]; exact hpsd _ fun i => by linarith [(hp _ (hab i).1 (hab i).2).2]
+
+/-! ## Eigenvalue bounds to Loewner bounds, and the Cauchy-Schwarz quadratic-form bound -/
+
+/-- `λᵢ(H) ≥ c` for all `i` gives `H − c ⪰ 0` -/
+theorem psd_sub_of_eig_ge {H : Mat} (hH : H.IsHermitian) {c : ℝ}
+    (h : ∀ i, c ≤ hH.eigenvalues i) : (H - c • (1 : Mat)).PosSemidef := by
+  set V : Mat := (hH.eigenvectorUnitary : Mat)
+  have hV : V ∈ unitaryGroup (Fin d) ℂ := hH.eigenvectorUnitary.2
+  have h1 : V * star V = 1 := mem_unitaryGroup_iff.mp hV
+  have e : H - c • (1 : Mat) =
+      V * diagonal (fun i => (((hH.eigenvalues i - c : ℝ)) : ℂ)) * Vᴴ := by
+    have hd : diagonal (fun i => (((hH.eigenvalues i - c : ℝ)) : ℂ)) =
+        diagonal (fun i => ((hH.eigenvalues i : ℝ) : ℂ)) - (c : ℂ) • (1 : Mat) := by
+      ext i j
+      by_cases hij : i = j
+      · subst hij; simp
+      · simp [hij]
+    rw [hd, Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_one,
+      ← Matrix.star_eq_conjTranspose, h1]
+    conv_lhs => rw [spec_eq hH]
+    simp [Complex.coe_smul, V]
+  rw [e]
+  refine PosSemidef.mul_mul_conjTranspose_same ?_ V
+  rw [posSemidef_diagonal_iff]
+  intro i
+  exact Complex.zero_le_real.mpr (sub_nonneg.mpr (h i))
+
+/-- `λᵢ(H) ≤ c` for all `i` gives `c − H ⪰ 0` -/
+theorem psd_sub_of_eig_le {H : Mat} (hH : H.IsHermitian) {c : ℝ}
+    (h : ∀ i, hH.eigenvalues i ≤ c) : (c • (1 : Mat) - H).PosSemidef := by
+  set V : Mat := (hH.eigenvectorUnitary : Mat)
+  have hV : V ∈ unitaryGroup (Fin d) ℂ := hH.eigenvectorUnitary.2
+  have h1 : V * star V = 1 := mem_unitaryGroup_iff.mp hV
+  have e : c • (1 : Mat) - H =
+      V * diagonal (fun i => (((c - hH.eigenvalues i : ℝ)) : ℂ)) * Vᴴ := by
+    have hd : diagonal (fun i => (((c - hH.eigenvalues i : ℝ)) : ℂ)) =
+        (c : ℂ) • (1 : Mat) - diagonal (fun i => ((hH.eigenvalues i : ℝ) : ℂ)) := by
+      ext i j
+      by_cases hij : i = j
+      · subst hij; simp
+      · simp [hij]
+    rw [hd, Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_one,
+      ← Matrix.star_eq_conjTranspose, h1]
+    conv_lhs => rw [spec_eq hH]
+    simp [Complex.coe_smul, V]
+  rw [e]
+  refine PosSemidef.mul_mul_conjTranspose_same ?_ V
+  rw [posSemidef_diagonal_iff]
+  intro i
+  exact Complex.zero_le_real.mpr (sub_nonneg.mpr (h i))
+
+/-- Cauchy–Schwarz: `|re ⟨x, E x⟩| ≤ ‖E‖_HS ‖x‖²`. -/
+theorem abs_re_quad_le (E : Mat) (x : Fin d → ℂ) :
+    |(star x ⬝ᵥ (E *ᵥ x)).re| ≤ hs E * Rqc.vecNormSq x := by
+  have h1 : ‖star x ⬝ᵥ (E *ᵥ x)‖ ≤ ∑ i, ∑ j, ‖E i j‖ * (‖x i‖ * ‖x j‖) := by
+    simp only [dotProduct, mulVec, Finset.mul_sum]
+    refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun i _ => ?_)
+    refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun j _ => ?_)
+    rw [norm_mul, norm_mul, Pi.star_apply, norm_star]
+    exact le_of_eq (by ring)
+  have h2 : ∑ i, ∑ j, ‖E i j‖ * (‖x i‖ * ‖x j‖) ≤ hs E * Rqc.vecNormSq x := by
+    calc ∑ i, ∑ j, ‖E i j‖ * (‖x i‖ * ‖x j‖)
+        = ∑ p ∈ Finset.univ ×ˢ Finset.univ,
+            (fun p : Fin d × Fin d => ‖E p.1 p.2‖) p *
+              (fun p : Fin d × Fin d => ‖x p.1‖ * ‖x p.2‖) p := by
+          rw [Finset.sum_product]
+      _ ≤ Real.sqrt (∑ p ∈ Finset.univ ×ˢ Finset.univ, (fun p : Fin d × Fin d => ‖E p.1 p.2‖) p ^ 2) *
+            Real.sqrt (∑ p ∈ Finset.univ ×ˢ Finset.univ,
+              (fun p : Fin d × Fin d => ‖x p.1‖ * ‖x p.2‖) p ^ 2) :=
+          Real.sum_mul_le_sqrt_mul_sqrt _ _ _
+      _ = hs E * Rqc.vecNormSq x := by
+          congr 1
+          · rw [hs, Rqc.frobSq, Finset.sum_product]
+          · have : ∑ p ∈ Finset.univ ×ˢ Finset.univ,
+                (fun p : Fin d × Fin d => ‖x p.1‖ * ‖x p.2‖) p ^ 2 = Rqc.vecNormSq x ^ 2 := by
+              rw [Finset.sum_product, Rqc.vecNormSq, sq (∑ i, ‖x i‖ ^ 2), Finset.sum_mul_sum]
+              simp only [mul_pow]
+            rw [this, Real.sqrt_sq (nsq_nonneg x)]
+  exact (Complex.abs_re_le_norm _).trans (h1.trans h2)
 
 end
 

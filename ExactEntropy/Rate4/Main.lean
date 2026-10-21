@@ -10,7 +10,7 @@ import RqcLean.Spectral.PowerSums
 * **`Main.main_eps4_q`** (Remark 7.3(1), the form before AM–GM): `|E S_t − (log d − D − q_sΦ + g/d²)| ≤ 14.9ε²
   + q·τ/d²·(15.01 + 15.48 log d + 0.51τ) + R₄(τ)/d³ + K̃(τ)/d⁴`, `q = |p₃|/p₂`. Glue, as `Main.main_eps2`, with
   `Rate4.cubic_bound` for `Rate2.mom_bound` (9-term triangle inequality, the cubic remainder is one term),
-  `Rate4.EDbound_tilde` for `Rate2.EDEM_bound`, and no `Rate3.absorb`. `14.8913 ≤ 14.9`.
+  `EulerMaclaurin.EDbound_tilde` for `Rate2.EDEM_bound`, and no `Rate3.absorb`. `14.8913 ≤ 14.9`.
 * **`Main.main_eps4`** (Theorem 1): `… ≤ 15.4ε² + R₄/d³ + (P²(1+log d)²/2 + K̃)/d⁴` (`Rate4.absorb4`, `c = 0`).
 * **`Main.main_eps4_phi`** (Corollary 1.2): closed-form `φ`, `… ≤ 15.4ε² + R₄/d³ + ((P(1+log d) + τ/2)²/2 + K̃)/d⁴`
   (`Final.abs_Phi_add_phiC_le`, then `Rate4.absorb4` with `c = τ/2`: no extra `ε²`).
@@ -37,7 +37,7 @@ theorem main_eps4_q (hB : IsUnit B.det) (htr : (stepMat B).trace.re = d) (hd : 1
       ≤ 14.9 * ε ^ 2
         + |Rqc.PowerSums.p (stepC B) 3| / Rqc.PowerSums.p (stepC B) 2
           * (τ / (d : ℝ) ^ 2 * (15.01 + 15.48 * Real.log d + 0.51 * τ))
-        + Rate4.R4 τ / (d : ℝ) ^ 3 + Rate4.Ktilde τ / (d : ℝ) ^ 4 := by
+        + Rate4.R4 τ / (d : ℝ) ^ 3 + EulerMaclaurin.Ktilde τ / (d : ℝ) ^ 4 := by
   intro ε τ qs
   have hdR : (16 : ℝ) ≤ d := by exact_mod_cast hd
   have hd0 : (0 : ℝ) < d := by linarith
@@ -56,7 +56,7 @@ theorem main_eps4_q (hB : IsUnit B.det) (htr : (stepMat B).trace.re = d) (hd : 1
   have hVB := Rate2.VB_bound d hd τ hτ hτd
   have hcovB := Rate2.covB_bound d hd τ hτ hτd
   have hdzB := Rate2.dz2B_bound d hd τ hτ hτd
-  have hEM := Rate4.EDbound_tilde τ hτ d (by omega)
+  have hEM := EulerMaclaurin.EDbound_tilde τ hτ d (by omega)
   have hg := Rate2.g_eq τ
   have hf := Rate2.ffun_eq τ hτ.ne'
   have hqs : Rate3.qs (stepC B) = qs := rfl
@@ -141,7 +141,7 @@ theorem main_eps4 (hB : IsUnit B.det) (htr : (stepMat B).trace.re = d) (hd : 16 
     |∫ U, Fluct.S B t U ∂(Walk.P t)
         - (log d - EulerMaclaurin.D τ - qs * Rate3.Phi τ d + Rate2.g τ / (d : ℝ) ^ 2)|
       ≤ 15.4 * ε ^ 2 + Rate4.R4 τ / (d : ℝ) ^ 3
-        + (Rate3.Pt τ ^ 2 * (1 + log d) ^ 2 / 2 + Rate4.Ktilde τ) / (d : ℝ) ^ 4 := by
+        + (Rate3.Pt τ ^ 2 * (1 + log d) ^ 2 / 2 + EulerMaclaurin.Ktilde τ) / (d : ℝ) ^ 4 := by
   intro ε τ qs
   have h := main_eps4_q B hB htr hd hε hp2 t ht hτd
   simp only at h
@@ -152,8 +152,8 @@ theorem main_eps4 (hB : IsUnit B.det) (htr : (stepMat B).trace.re = d) (hd : 16 
   have hab := Rate4.absorb4 d (Rate2.qq (stepC B)) ε τ 0 hdR hq0 hqε hτ0 le_rfl
   have hqdef' : |Rqc.PowerSums.p (stepC B) 3| / Rqc.PowerSums.p (stepC B) 2 = Rate2.qq (stepC B) := rfl
   rw [hqdef'] at h
-  have hsplit : (Rate3.Pt τ ^ 2 * (1 + log d) ^ 2 / 2 + Rate4.Ktilde τ) / (d : ℝ) ^ 4
-      = (Rate3.Pt τ * (1 + log d) + 0) ^ 2 / (2 * (d : ℝ) ^ 4) + Rate4.Ktilde τ / (d : ℝ) ^ 4 := by
+  have hsplit : (Rate3.Pt τ ^ 2 * (1 + log d) ^ 2 / 2 + EulerMaclaurin.Ktilde τ) / (d : ℝ) ^ 4
+      = (Rate3.Pt τ * (1 + log d) + 0) ^ 2 / (2 * (d : ℝ) ^ 4) + EulerMaclaurin.Ktilde τ / (d : ℝ) ^ 4 := by
     field_simp; ring
   have hz : Rate2.qq (stepC B) * (τ / (d : ℝ) ^ 2 * (15.01 + 15.48 * Real.log d + 0.51 * τ) + 0 / (d : ℝ) ^ 2)
       = Rate2.qq (stepC B) * (τ / (d : ℝ) ^ 2 * (15.01 + 15.48 * Real.log d + 0.51 * τ)) := by ring
@@ -171,7 +171,7 @@ theorem main_eps4_phi (hB : IsUnit B.det) (htr : (stepMat B).trace.re = d) (hd :
     |∫ U, Fluct.S B t U ∂(Walk.P t)
         - (log d - EulerMaclaurin.D τ + qs * Final.phiC τ + Rate2.g τ / (d : ℝ) ^ 2)|
       ≤ 15.4 * ε ^ 2 + Rate4.R4 τ / (d : ℝ) ^ 3
-        + ((Rate3.Pt τ * (1 + log d) + τ / 2) ^ 2 / 2 + Rate4.Ktilde τ) / (d : ℝ) ^ 4 := by
+        + ((Rate3.Pt τ * (1 + log d) + τ / 2) ^ 2 / 2 + EulerMaclaurin.Ktilde τ) / (d : ℝ) ^ 4 := by
   intro ε τ qs
   have h := main_eps4_q B hB htr hd hε hp2 t ht hτd
   simp only at h
@@ -204,9 +204,9 @@ theorem main_eps4_phi (hB : IsUnit B.det) (htr : (stepMat B).trace.re = d) (hd :
     (log d - EulerMaclaurin.D τ - qs * Rate3.Phi τ d + Rate2.g τ / (d : ℝ) ^ 2)
     (log d - EulerMaclaurin.D τ + qs * Final.phiC τ + Rate2.g τ / (d : ℝ) ^ 2)
   have hab := Rate4.absorb4 d q ε τ (τ / 2) hdR hq0 hqε hτ0.le (by linarith)
-  have hsplit : ((Rate3.Pt τ * (1 + log d) + τ / 2) ^ 2 / 2 + Rate4.Ktilde τ) / (d : ℝ) ^ 4
+  have hsplit : ((Rate3.Pt τ * (1 + log d) + τ / 2) ^ 2 / 2 + EulerMaclaurin.Ktilde τ) / (d : ℝ) ^ 4
       = (Rate3.Pt τ * (1 + log d) + τ / 2) ^ 2 / (2 * (d : ℝ) ^ 4)
-        + Rate4.Ktilde τ / (d : ℝ) ^ 4 := by
+        + EulerMaclaurin.Ktilde τ / (d : ℝ) ^ 4 := by
     field_simp
   have hmul : q * (τ / (d : ℝ) ^ 2 * (15.01 + 15.48 * Real.log d + 0.51 * τ) + τ / 2 / (d : ℝ) ^ 2)
       = q * (τ / (d : ℝ) ^ 2 * (15.01 + 15.48 * Real.log d + 0.51 * τ))
@@ -225,7 +225,7 @@ theorem main_eps4_envelope (hB : IsUnit B.det) (htr : (stepMat B).trace.re = d) 
     |∫ U, Fluct.S B t U ∂(Walk.P t)
         - (log d - EulerMaclaurin.D τ - qs * Rate3.Phi τ d + Rate2.g τ / (d : ℝ) ^ 2)|
       ≤ 15.4 * ε ^ 2 + 150 * (1 + τ) ^ 3 * log (2 + τ) / (d : ℝ) ^ 3
-        + (Rate3.Pt τ ^ 2 * (1 + log d) ^ 2 / 2 + Rate4.Ktilde τ) / (d : ℝ) ^ 4 := by
+        + (Rate3.Pt τ ^ 2 * (1 + log d) ^ 2 / 2 + EulerMaclaurin.Ktilde τ) / (d : ℝ) ^ 4 := by
   intro ε τ qs
   have h := main_eps4 B hB htr hd hε hp2 t ht hτd
   simp only at h
@@ -261,7 +261,7 @@ theorem main_eps4_all (hB : IsUnit B.det) (htr : (stepMat B).trace.re = d) (hd :
       apply div_le_div_of_nonneg_right _ (by positivity)
       linarith
     have hc := Rate4.d4_coeff_le τ (log d) hτ0.le hlogd0
-    have hc' : ((Rate3.Pt τ * (1 + log d) + τ / 2) ^ 2 / 2 + Rate4.Ktilde τ) / (d : ℝ) ^ 4
+    have hc' : ((Rate3.Pt τ * (1 + log d) + τ / 2) ^ 2 / 2 + EulerMaclaurin.Ktilde τ) / (d : ℝ) ^ 4
         ≤ 9 * (1 + τ) ^ 4 * (1 + log d) ^ 2 / (d : ℝ) ^ 4 :=
       div_le_div_of_nonneg_right hc (by positivity)
     linarith

@@ -14,8 +14,7 @@ The walk `X_t` is an `Rqc.Chain` (`Walk/Chain.lean`): `G = U(d)`, `μ = haarU`, 
 
 The generic results of `Rqc.Chain`, in the orientation of `Walk.X` (newest gate in slot `0`), for an
 observable `f` with `V ↦ f (X B t V)` continuous for every `t` (`hf` below; for a continuous `f` this is
-`hf.comp (Walk.continuous_X B t)`, for window-regular observables see `WinReg.continuous_X`,
-`WinCont.comp_X`):
+`hf.comp (Walk.continuous_X B t)`, for window-regular observables see `WinReg.continuous_X`):
 * `integral_X_succ`: `E g(X_{t+1}) = E (P1 g)(X_t)`;
 * `tower : E f(X_{j+s}) = E (P^s f)(X_j)`;
 * `var_telescope : pvar t (f∘X_t) = Σ_{j<t} E cvar (P^{t-1-j} f) (X_j)`.

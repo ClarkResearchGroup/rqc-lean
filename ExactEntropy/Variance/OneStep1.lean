@@ -14,7 +14,7 @@ import RqcLean.Matrix.UnitaryInvariant
 Setting: `B Bᴴ = A = 1 + C`, `C` Hermitian with `−ε ⪯ C ⪯ ε` (explicit `PosSemidef` hypotheses
 as in `AffSq`), and `g u = F (HaarTwirl.step B u Y) = F (Bᴴ uᴴ Y u B)` for a spectral `F`.
 
-* `abs_re_quad_le` : `|re ⟨x, E x⟩| ≤ hs E · ‖x‖²` (Cauchy–Schwarz);
+* `Rqc.abs_re_quad_le` : `|re ⟨x, E x⟩| ≤ hs E · ‖x‖²` (Cauchy–Schwarz; core, `RqcLean/Matrix/Loewner.lean`);
 * `quad_comm_bound` : for `R = uᴴ v`, `|re ⟨x, (R C Rᴴ − C) x⟩| ≤ min (2ε hs(u − v)) (2ε) · ‖x‖²`;
 * `loewner_A` / `step_loewner` : with `η = min (2ε hs(u − v)) (2ε) / (1 − ε)`,
   `(1 − η) K(uAuᴴ)Kᴴ ⪯ K(vAvᴴ)Kᴴ ⪯ (1 + η) K(uAuᴴ)Kᴴ` for every `K`;
@@ -41,35 +41,6 @@ namespace Variance
 variable {d : ℕ}
 
 local notation "Mat" => Matrix (Fin d) (Fin d) ℂ
-
-/-- Cauchy–Schwarz: `|re ⟨x, E x⟩| ≤ ‖E‖_HS ‖x‖²`. -/
-theorem abs_re_quad_le (E : Mat) (x : Fin d → ℂ) :
-    |(star x ⬝ᵥ (E *ᵥ x)).re| ≤ hs E * Rqc.vecNormSq x := by
-  have h1 : ‖star x ⬝ᵥ (E *ᵥ x)‖ ≤ ∑ i, ∑ j, ‖E i j‖ * (‖x i‖ * ‖x j‖) := by
-    simp only [dotProduct, mulVec, Finset.mul_sum]
-    refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun i _ => ?_)
-    refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun j _ => ?_)
-    rw [norm_mul, norm_mul, Pi.star_apply, norm_star]
-    exact le_of_eq (by ring)
-  have h2 : ∑ i, ∑ j, ‖E i j‖ * (‖x i‖ * ‖x j‖) ≤ hs E * Rqc.vecNormSq x := by
-    calc ∑ i, ∑ j, ‖E i j‖ * (‖x i‖ * ‖x j‖)
-        = ∑ p ∈ Finset.univ ×ˢ Finset.univ,
-            (fun p : Fin d × Fin d => ‖E p.1 p.2‖) p *
-              (fun p : Fin d × Fin d => ‖x p.1‖ * ‖x p.2‖) p := by
-          rw [Finset.sum_product]
-      _ ≤ Real.sqrt (∑ p ∈ Finset.univ ×ˢ Finset.univ, (fun p : Fin d × Fin d => ‖E p.1 p.2‖) p ^ 2) *
-            Real.sqrt (∑ p ∈ Finset.univ ×ˢ Finset.univ,
-              (fun p : Fin d × Fin d => ‖x p.1‖ * ‖x p.2‖) p ^ 2) :=
-          Real.sum_mul_le_sqrt_mul_sqrt _ _ _
-      _ = hs E * Rqc.vecNormSq x := by
-          congr 1
-          · rw [hs, Rqc.frobSq, Finset.sum_product]
-          · have : ∑ p ∈ Finset.univ ×ˢ Finset.univ,
-                (fun p : Fin d × Fin d => ‖x p.1‖ * ‖x p.2‖) p ^ 2 = Rqc.vecNormSq x ^ 2 := by
-              rw [Finset.sum_product, Rqc.vecNormSq, sq (∑ i, ‖x i‖ ^ 2), Finset.sum_mul_sum]
-              simp only [mul_pow]
-            rw [this, Real.sqrt_sq (nsq_nonneg x)]
-  exact (Complex.abs_re_le_norm _).trans (h1.trans h2)
 
 /-! ## The commutator bound -/
 
@@ -350,7 +321,6 @@ theorem g_phase (F : Mat → ℝ) (B Y : Mat) {z : ℂ} (hz : star z * z = 1) (u
 
 end Variance
 
-#print axioms Variance.abs_re_quad_le
 #print axioms Variance.quad_comm_bound
 #print axioms Variance.step_loewner
 #print axioms Variance.step_swap

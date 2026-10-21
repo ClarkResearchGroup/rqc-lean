@@ -1,5 +1,6 @@
 import ExactEntropy.Walk.GramSchmidt
 import ExactEntropy.Walk.Moments
+import ExactEntropy.Walk.Chain
 import ExactEntropy.Setting
 import ExactEntropy.Rate.Diag4
 import RqcLean.Haar.DiagMoments
@@ -17,9 +18,9 @@ import RqcLean.Haar.Twirl2Real
 
 **Which step is peeled.** In Lean `W_{t+1}(U) = W_t(Fin.tail U) · (U 0 · B)` (`Walk.W_succ`): the
 coordinate `U 0` is the *first* (oldest) step, applied first, and `X_{t+1}(cons u V) =
-B† u† X_t(V) u B = HaarTwirl.step B u (X_t V)` (`X_cons`). Hence
+B† u† X_t(V) u B = HaarTwirl.step B u (X_t V)` (`Walk.X_cons`). Hence
 `Z_{t+1}(cons u V) = Z_t(V)(1 + ξ(u, X_t V))`, `ξ(u, M) = tr((BB† − 1) u†Mu)/tr M` (`Z_cons`), and by
-Fubini on `Measure.pi` (`integral_cons`, template: the proof of `Walk.mult`) all conditional moments
+Fubini on `Measure.pi` (`Rqc.integral_pi_cons`, template: the proof of `Walk.mult`) all conditional moments
 are Haar integrals over `u` with `M = X_t(V)` frozen. This is the note's martingale step read in
 reversed time (the note conditions on `𝓕_{s−1}` and integrates the newest `U_s`; here the fresh
 unitary is the oldest one). Only the recursion for `E ζ_s⁴` is used downstream, and that recursion
@@ -64,13 +65,6 @@ theorem Z_zero (hd : 0 < d) (U : Fin 0 → UG d) : Walk.Z B 0 U = 1 := by
   simp only [Fintype.card_fin, Complex.natCast_re]
   field_simp
 
-/-- `X_{t+1}(cons u V) = B† u† X_t(V) u B` -/
-theorem X_cons (t : ℕ) (u : UG d) (V : Fin t → UG d) :
-    Walk.X B (t + 1) (Fin.cons u V) = HaarTwirl.step B u (Walk.X B t V) := by
-  unfold Walk.X HaarTwirl.step
-  rw [Walk.W_cons, star_mul, star_mul]
-  simp only [Matrix.mul_assoc]
-
 /-- `Z_{t+1}(cons u V) = Z_t(V)(1 + ξ(u, X_t(V)))` -/
 theorem Z_cons (hd : 0 < d) (hB : IsUnit B.det) (t : ℕ) (u : UG d) (V : Fin t → UG d) :
     Walk.Z B (t + 1) (Fin.cons u V) = Walk.Z B t V * (1 + xi B u (Walk.X B t V)) := by
@@ -82,7 +76,7 @@ theorem Z_cons (hd : 0 < d) (hB : IsUnit B.det) (t : ℕ) (u : UG d) (V : Fin t 
     refine Finset.sum_pos (fun i _ => ?_) Finset.univ_nonempty
     simpa using hPD.eigenvalues_pos i
   unfold Walk.Z
-  rw [Rqc.specSum_id hPD1.1, Rqc.specSum_id hPD.1, X_cons B t u V, HaarTwirl.trace_step]
+  rw [Rqc.specSum_id hPD1.1, Rqc.specSum_id hPD.1, Walk.X_cons B t u V, HaarTwirl.trace_step]
   set N : Matrix (Fin d) (Fin d) ℂ :=
     star (u : Matrix (Fin d) (Fin d) ℂ) * Walk.X B t V * (u : Matrix (Fin d) (Fin d) ℂ) with hNdef
   have htrN : N.trace = (Walk.X B t V).trace := by
@@ -95,14 +89,6 @@ theorem Z_cons (hd : 0 < d) (hB : IsUnit B.det) (t : ℕ) (u : UG d) (V : Fin t 
   have hbne : (Walk.X B t V).trace.re ≠ 0 := hMpos.ne'
   field_simp
   ring
-
-omit B in
-/-- Fubini on the path measure, peeling the coordinate `0`: `Rqc.integral_pi_cons`
-(`RqcLean/Probability/Path.lean`) for `Walk.P`. -/
-theorem integral_cons (t : ℕ) (f : (Fin (t + 1) → UG d) → ℝ) (hf : Continuous f) :
-    ∫ U, f U ∂Walk.P (t + 1) = ∫ V, ∫ u, f (Fin.cons u V) ∂haarU ∂Walk.P t := by
-  unfold Walk.P
-  exact integral_pi_cons haarU t (integrable_of_continuous _ hf)
 
 /-! ## One-step moments of `ξ` for a frozen matrix -/
 

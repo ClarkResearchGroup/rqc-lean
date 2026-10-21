@@ -1,11 +1,11 @@
 import ExactEntropy.VarianceStatementFinal3
-import ExactEntropy.VarianceProof
+import ExactEntropy.Bridge
 import ExactEntropy.Od.VarOd
 
 /-!
 # Proof of the log-free variance bound `TheoremVar3Final`
 
-From `Od.var_S_od` (`ExactEntropy/Od/VarOd.lean`) via `VarS_eq`.
+From `Od.var_S_od` (`ExactEntropy/Od/VarOd.lean`) via `VarS_eq` (`ExactEntropy/Bridge.lean`).
 -/
 
 open Real

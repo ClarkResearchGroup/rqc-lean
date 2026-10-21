@@ -1,5 +1,6 @@
 import ExactEntropy.Od.Normalised
 import ExactEntropy.Od.Scalar
+import ExactEntropy.Variance.Tier1
 import RqcLean.Haar.Twirl2Real
 import RqcLean.Matrix.SpecSum
 import RqcLean.Matrix.Basic
@@ -690,38 +691,10 @@ theorem Emhn_le (B : Mat) (hd : 16 ≤ d) (htr : (Bᴴ * B).trace.re = d)
   have heig : ∀ i, |(isHermitian_conjTranspose_mul_self B).eigenvalues i - 1| ≤ ε := fun i => by
     have h := norm_le_pi_norm (Setting.stepC B) i
     rwa [Real.norm_eq_abs] at h
-  have heig' : ∀ i, 1 - ε ≤ (isHermitian_conjTranspose_mul_self B).eigenvalues i ∧
-      (isHermitian_conjTranspose_mul_self B).eigenvalues i ≤ 1 + ε := fun i => by
-    have := abs_le.mp (heig i); constructor <;> linarith
-  have hlo1 : 0 < 1 - ε := by linarith
-  have hB : IsUnit B.det := by
-    have hApd : (Bᴴ * B).PosDef := by
-      have e : Bᴴ * B = (1 - ε) • (1 : Mat) + (Bᴴ * B - (1 - ε) • (1 : Mat)) := by abel
-      rw [e]
-      exact (PosDef.one.smul hlo1).add_posSemidef
-        (Variance.psd_sub_of_eig_ge (isHermitian_conjTranspose_mul_self B) fun i => (heig' i).1)
-    have hdet := hApd.det_pos
-    rw [det_mul, det_conjTranspose] at hdet
-    rw [isUnit_iff_ne_zero]
-    intro h0
-    rw [h0, mul_zero] at hdet
-    exact lt_irrefl _ hdet
+  obtain ⟨hB, hC, hup, hlw'⟩ := Variance.walk_setup hε1 heig
   set C : Mat := B * Bᴴ - 1 with hCdef
   have hBB : B * Bᴴ = 1 + C := by rw [hCdef]; abel
-  have hC : C.IsHermitian := by
-    unfold Matrix.IsHermitian
-    rw [hCdef, conjTranspose_sub, conjTranspose_one, conjTranspose_mul, conjTranspose_conjTranspose]
-  have hH' := isHermitian_mul_conjTranspose_self B
-  have heigBB : ∀ i, 1 - ε ≤ hH'.eigenvalues i ∧ hH'.eigenvalues i ≤ 1 + ε := fun i => by
-    rw [Variance.eig_mul_conj_eq B]; exact heig' i
-  have hup : (ε • (1 : Mat) - C).PosSemidef := by
-    have e : ε • (1 : Mat) - C = (1 + ε) • (1 : Mat) - B * Bᴴ := by
-      rw [hCdef, add_smul, one_smul]; abel
-    rw [e]; exact Variance.psd_sub_of_eig_le hH' fun i => (heigBB i).2
-  have hlw : (C + ε • (1 : Mat)).PosSemidef := by
-    have e : C + ε • (1 : Mat) = B * Bᴴ - (1 - ε) • (1 : Mat) := by
-      rw [hCdef, sub_smul, one_smul]; abel
-    rw [e]; exact Variance.psd_sub_of_eig_ge hH' fun i => (heigBB i).1
+  have hlw : (C + ε • (1 : Mat)).PosSemidef := by rw [add_comm]; exact hlw'
   have hC0 : C.trace = 0 := Route2.trace_C_zero B htr
   have hp2 : (C * C).trace.re = Rqc.PowerSums.p (Setting.stepC B) 2 := Route2.p2_eq_trace B
   have h := Emhn_le_abs hε0 hε1 hC hBB hlw hup hC0 (by omega) hB t

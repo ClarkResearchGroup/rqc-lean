@@ -2,6 +2,7 @@ import ExactEntropy.Rate2.ExactT2
 import ExactEntropy.Rate.Decomp
 import ExactEntropy.Rate.Zeta4Moment
 import ExactEntropy.Rate4.Pointwise
+import ExactEntropy.Fluct.VarZ
 import RqcLean.Probability.CauchySchwarz
 import Mathlib.Analysis.Complex.ExponentialBounds
 import RqcLean.Spectral.HarishChandra.Assembly
@@ -19,7 +20,7 @@ import RqcLean.Spectral.PowerSums
   `|E log Z + Eζ²/2| + |E[Gζ³]| ≤ (2/3 + 2/e)√(𝒱𝒰) + 2√2 ℳ^{1/4}𝒰^{3/4} + 16(L + Λ₀ + 3/2)𝒰`
   (`ℳ^{1/4} = √√ℳ`, `𝒰^{3/4} = √𝒰 √√𝒰`); Cauchy–Schwarz, Hölder `(4, 4/3)`, Markov `P(𝒜) ≤ 16𝒰`;
 * `Mb_le_MT` (`ℳ ≤ M_τ = e^{3/4}(1+1.19τ)²`), `mom_scalar` (the polynomial form `≤ R_m(τ)/d³`),
-  `intZsq_le` (`E(Z−1)² ≤ 𝒱`), and `mom_bound` (process form, **proved** from the parts).
+  `Fluct.intZsq_le` (`E(Z−1)² ≤ 𝒱`, `Fluct/VarZ.lean`), and `mom_bound` (process form, **proved** from the parts).
 
 Note: `Mb_le_MT` is the private `bracket_le` of `Rate/Fluct.lean` plus `e^{6τ/d} ≤ e^{3/4}`
 (`FluctSimple.Mb_le` has the rounded `2.1171 > e^{3/4} = 2.11700`, too weak for `M_τ`).
@@ -174,30 +175,6 @@ theorem G_good (hd : 0 < d) (hB : IsUnit B.det) (t : ℕ) (U : Fin t → Rqc.UG 
       exact Real.sqrt_le_sqrt hv
     have := G_upper B hd hB t U
     nlinarith
-
-/-- `E(Z − 1)² ≤ 𝒱 = FluctSimple.Vb d τ` (`Walk.EZ`, `Walk.EZsq`, `Fluct.varZ_le`) -/
-theorem intZsq_le (hd : 2 ≤ d) (hB : IsUnit B.det) (htr : (Setting.stepMat B).trace.re = d)
-    (hε : Rqc.PowerSums.ε (Setting.stepC B) ≤ 1) (t : ℕ) :
-    ∫ U, (Walk.Z B t U - 1) ^ 2 ∂Walk.P t ≤ FluctSimple.Vb d (Rqc.PowerSums.κ d (Setting.stepC B) * t) := by
-  obtain ⟨k, rfl⟩ : ∃ k, d = k + 2 := ⟨d - 2, by omega⟩
-  have hd0 : 0 < k + 2 := by omega
-  have hZi := Walk.integrable_Z B hB t
-  have hZ2i : Integrable (fun U => Walk.Z B t U ^ 2) (Walk.P t) := Walk.integrable_Z_sq B hB t
-  have hmean : ∫ U, Walk.Z B t U ∂Walk.P t = 1 := Walk.EZ B hd0 hB htr t
-  have hexp : ∫ U, (Walk.Z B t U - 1) ^ 2 ∂Walk.P t = ∫ U, Walk.Z B t U ^ 2 ∂Walk.P t - 1 := by
-    have e : ∀ U, (Walk.Z B t U - 1) ^ 2 = (Walk.Z B t U ^ 2 - 2 * Walk.Z B t U) + 1 := fun U => by
-      ring
-    have h2 : Integrable (fun U => Walk.Z B t U ^ 2 - 2 * Walk.Z B t U) (Walk.P t) :=
-      hZ2i.sub (hZi.const_mul 2)
-    rw [integral_congr_ae (Filter.Eventually.of_forall e), integral_add h2 (integrable_const _),
-      integral_sub hZ2i (hZi.const_mul 2), integral_const_mul, hmean, integral_const]
-    simp only [probReal_univ, one_smul]
-    ring
-  have hVle := Fluct.varZ_le B (Rqc.HC.harishChandra (k + 2)) hd hB htr hε t
-  rw [hexp, Walk.EZsq B (Rqc.HC.harishChandra (k + 2)) hB t]
-  refine le_trans (le_of_eq ?_) hVle
-  push_cast
-  ring
 
 end process
 
@@ -622,7 +599,7 @@ theorem mom_bound {d : ℕ} (B : Matrix (Fin d) (Fin d) ℂ) (hB : IsUnit B.det)
     (Walk.integrable_of_continuous_path (hmc.pow 2)) hm2nn
     (fun U hU => G_good B hd0 hB t U hU) _ (mul_nonneg (Nat.cast_nonneg d) (by linarith))
     (fun U hU => Rate.abs_G_le_of_small B hd0 hB t U hU)
-    _ _ _ (intZsq_le B (by omega) hB htr (hε.trans (by norm_num)) t)
+    _ _ _ (Fluct.intZsq_le B (by omega) hB htr (hε.trans (by norm_num)) t)
     (Rate.zeta4 B hd hB htr hε t)
     (Fluct.Em2sq_le_process B (Rqc.HC.harishChandra d) (CChannel.zeta4Facts d) (by omega) hB htr hε t)
   have hdR : (16 : ℝ) ≤ d := by exact_mod_cast hd

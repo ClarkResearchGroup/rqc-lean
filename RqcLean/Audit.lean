@@ -270,3 +270,11 @@ import RqcLean
 #print axioms Rqc.reTrCpCp_nonneg
 #print axioms Rqc.reTrCpSq_nonneg
 #print axioms Rqc.tail_le_of_mean_var
+#print axioms Rqc.psd_sub_of_eig_ge
+#print axioms Rqc.psd_sub_of_eig_le
+#print axioms Rqc.abs_re_quad_le
+#print axioms Rqc.abs_re_trace_mul_le
+#print axioms Rqc.eig_mul_conj_eq
+#print axioms Rqc.isClosed_specIn
+#print axioms Rqc.vnEntropyL_eq_gradS
+#print axioms Rqc.klein_grad

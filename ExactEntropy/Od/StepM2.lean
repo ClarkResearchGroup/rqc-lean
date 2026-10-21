@@ -1,5 +1,6 @@
 import ExactEntropy.Od.Normalised
 import ExactEntropy.Od.Scalar
+import ExactEntropy.Variance.Tier1
 import RqcLean.Haar.Twirl2Real
 import RqcLean.Matrix.Frobenius
 import RqcLean.Matrix.Basic
@@ -308,35 +309,19 @@ end onestep
 section walk
 
 /-- the repo's standing hypotheses produce `C = B Bᴴ − 1` with the one-step hypotheses
-(as in `Route2.var_S_route2`) -/
-theorem setupC (B : Mat) (htr : (Bᴴ * B).trace.re = d) :
+(`Variance.walk_setup`, as in `Route2.var_S_route2`) -/
+theorem setupC (B : Mat) (htr : (Bᴴ * B).trace.re = d)
+    (hε1 : Rqc.PowerSums.ε (Setting.stepC B) < 1) :
     ∃ C : Mat, B * Bᴴ = 1 + C ∧ C.IsHermitian ∧ C.trace = 0
       ∧ (Rqc.PowerSums.ε (Setting.stepC B) • (1 : Mat) + C).PosSemidef
       ∧ (Rqc.PowerSums.ε (Setting.stepC B) • (1 : Mat) - C).PosSemidef
       ∧ (d : ℝ) * (C * C).trace.re / ((d : ℝ) ^ 2 - 1) = Rqc.PowerSums.κ d (Setting.stepC B) := by
-  set ε := Rqc.PowerSums.ε (Setting.stepC B) with hεdef
-  have heig : ∀ i, |(isHermitian_conjTranspose_mul_self B).eigenvalues i - 1| ≤ ε := fun i => by
+  have heig : ∀ i, |(isHermitian_conjTranspose_mul_self B).eigenvalues i - 1|
+      ≤ Rqc.PowerSums.ε (Setting.stepC B) := fun i => by
     have h := norm_le_pi_norm (Setting.stepC B) i
     rwa [Real.norm_eq_abs] at h
-  have heig' : ∀ i, 1 - ε ≤ (isHermitian_conjTranspose_mul_self B).eigenvalues i ∧
-      (isHermitian_conjTranspose_mul_self B).eigenvalues i ≤ 1 + ε := fun i => by
-    have := abs_le.mp (heig i); constructor <;> linarith
-  set C : Mat := B * Bᴴ - 1 with hCdef
-  have hBB : B * Bᴴ = 1 + C := by rw [hCdef]; abel
-  have hC : Cᴴ = C := by
-    rw [hCdef, conjTranspose_sub, conjTranspose_one, conjTranspose_mul, conjTranspose_conjTranspose]
-  have hH' := isHermitian_mul_conjTranspose_self B
-  have heigBB : ∀ i, 1 - ε ≤ hH'.eigenvalues i ∧ hH'.eigenvalues i ≤ 1 + ε := fun i => by
-    rw [Variance.eig_mul_conj_eq B]; exact heig' i
-  have hup : (ε • (1 : Mat) - C).PosSemidef := by
-    have e : ε • (1 : Mat) - C = (1 + ε) • (1 : Mat) - B * Bᴴ := by
-      rw [hCdef, add_smul, one_smul]; abel
-    rw [e]; exact Variance.psd_sub_of_eig_le hH' fun i => (heigBB i).2
-  have hlw : (ε • (1 : Mat) + C).PosSemidef := by
-    have e : ε • (1 : Mat) + C = B * Bᴴ - (1 - ε) • (1 : Mat) := by
-      rw [hCdef, sub_smul, one_smul]; abel
-    rw [e]; exact Variance.psd_sub_of_eig_ge hH' fun i => (heigBB i).1
-  refine ⟨C, hBB, hC, trace_C_zero B htr, hlw, hup, ?_⟩
+  obtain ⟨_, hC, hup, hlw⟩ := Variance.walk_setup hε1 heig
+  refine ⟨B * Bᴴ - 1, by abel, hC, trace_C_zero B htr, hlw, hup, ?_⟩
   rw [p2_eq_trace B]; unfold Rqc.PowerSums.κ; ring
 
 theorem kappa_nonneg (B : Mat) (hd : 2 ≤ d) : 0 ≤ Rqc.PowerSums.κ d (Setting.stepC B) := by
@@ -412,7 +397,7 @@ theorem Em2n_le_prod (B : Mat) (hd : 2 ≤ d) (htr : (Bᴴ * B).trace.re = d)
   have hε0 : 0 ≤ ε := norm_nonneg _
   have hd0 : 0 < d := by omega
   have hdR : (0 : ℝ) < d := by exact_mod_cast hd0
-  obtain ⟨C, hBB, hC, hC0, hlo, hhi, hκ⟩ := setupC B htr
+  obtain ⟨C, hBB, hC, hC0, hlo, hhi, hκ⟩ := setupC B htr hε1
   have hB : IsUnit B.det := Variance.isUnit_det_of_BB hε1 hBB hlo
   have hκ0 : 0 ≤ κ := kappa_nonneg B hd
   have h1e : 0 < 1 - ε := by linarith

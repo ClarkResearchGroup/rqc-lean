@@ -7,7 +7,7 @@ import ExactEntropy.Rate3.Defs
 The expansion of rate note 3 with the remainder `R₄(τ)/d³ + (P(τ)²(1+log d)²/2 + K̃(τ))/d⁴` in place of
 `R′(τ)/d³`. Definitions only (namespace `Rate4`); `Rate2.sT`, `Rate2.ellT`, `Rate3.Pt` are reused.
 
-* `Jt` (`J(τ) = ∫₀^τ s³(1 − e^{−s}) ds`, l. 89), `Ktilde` (`K̃`, l. 88);
+* (`Jt` and `Ktilde` live in `ExactEntropy/EulerMaclaurinJ.lean`, namespace `EulerMaclaurin`);
 * `yT` (`s_τ(1 + 1.19τ)`), `Lam` (Lean form of `Λ(τ)`), `Rc` (Lean form of `R_c`), `R4` (eq. (R4), l. 93).
 
 **Deviations from the note (Lean forms, cruder constants, see `notes/rate4_formal_plan.md` §2):**
@@ -23,12 +23,6 @@ open Real
 noncomputable section
 
 namespace Rate4
-
-/-- `J(τ) = τ⁴/4 − 6 + e^{−τ}(6 + 6τ + 3τ² + τ³)` (`= ∫₀^τ s³(1 − e^{−s}) ds = ∫₀¹ |g⁗|`) -/
-def Jt (τ : ℝ) : ℝ := τ ^ 4 / 4 - 6 + exp (-τ) * (6 + 6 * τ + 3 * τ ^ 2 + τ ^ 3)
-
-/-- `K̃(τ) = (2J(τ) + (4/3)(1 − e^{−τ})τ³)/720` -/
-def Ktilde (τ : ℝ) : ℝ := (2 * Jt τ + 4 / 3 * (1 - exp (-τ)) * τ ^ 3) / 720
 
 /-- `y(τ) = s_τ (1 + 1.19τ)`, so that `s_τ^{3/2} M_τ^{3/4} = e^{9/16} y^{3/2}` -/
 def yT (τ : ℝ) : ℝ := Rate2.sT τ * (1 + 1.19 * τ)

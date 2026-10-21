@@ -1,4 +1,4 @@
-import ExactEntropy.Variance.Tier2
+import ExactEntropy.Variance.Klein2
 import RqcLean.Matrix.SpecSum
 import RqcLean.Matrix.Klein
 

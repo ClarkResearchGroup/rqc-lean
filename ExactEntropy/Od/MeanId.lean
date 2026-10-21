@@ -158,7 +158,7 @@ variable {d : ℕ} (B : Matrix (Fin d) (Fin d) ℂ)
 
 /-- `S` is continuous on the path space. -/
 theorem continuous_S (hB : IsUnit B.det) (hd : 0 < d) (t : ℕ) : Continuous (Fluct.S B t) := by
-  have h := (Variance.winCont_Sm hd).comp_X B hB t
+  have h := Variance.WinReg_Sm.continuous_X hB t
   convert h using 1
   funext V
   rw [Variance.S_eq_Sm]
