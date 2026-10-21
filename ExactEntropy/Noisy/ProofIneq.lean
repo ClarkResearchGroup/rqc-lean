@@ -1,13 +1,13 @@
 import ExactEntropy.Noisy.ProofP
-import RqcLean.Matrix.SpecSum
+import RqcLean.Matrix.TracePower
 
 /-!
 # Theorem P′: the excess-purity ratio of the effect chain
 
 Proof of `NoisyStatement.TheoremPineq`: positivity (`Ek_nonneg`: `E f(X_t) ≥ 0` in the complex order whenever
 `f ≥ 0` on Hermitian matrices), linearity of `Ek` on `span{(tr Y)², tr Y²}` (`Ek_lin2`), the exact recursion in
-the basis `(σ, N) = ((tr X)², d tr X² − (tr X)²)` (`SN_succ`), `p ≤ 1` (`purity_le_one`, Cauchy–Schwarz for the
-Gram matrix `tr Kᵢ†Kⱼ`), and the real algebra of the one-sided bound.
+the basis `(σ, N) = ((tr X)², d tr X² − (tr X)²)` (`SN_succ`), `p ≤ 1` (`purity_le_one`, i.e. `Rqc.choiPurity_le_one`:
+Cauchy–Schwarz for the Gram matrix `tr Kᵢ†Kⱼ`), and the real algebra of the one-sided bound.
 -/
 
 open Matrix MeasureTheory Rqc
@@ -24,33 +24,22 @@ variable {d : ℕ} {ι : Type*} [Fintype ι]
 /-! ## Hermitian matrices: realness and positivity -/
 
 theorem effStep_isHermitian (K : ι → Matrix (Fin d) (Fin d) ℂ) (u : UG d) {X : Matrix (Fin d) (Fin d) ℂ}
-    (hX : X.IsHermitian) : (effStep K u X).IsHermitian := by
-  unfold effStep IsHermitian
-  rw [Matrix.conjTranspose_sum]
-  refine Finset.sum_congr rfl fun i _ => ?_
-  exact (isHermitian_conjTranspose_mul_mul (K i)
-    (isHermitian_conjTranspose_mul_mul (u : Matrix (Fin d) (Fin d) ℂ) hX)).eq
-
-theorem trace_ofReal_re {A : Matrix (Fin d) (Fin d) ℂ} (hA : A.IsHermitian) :
-    ((A.trace.re : ℝ) : ℂ) = A.trace := by
-  have h : star A.trace = A.trace := by
-    rw [← Matrix.trace_conjTranspose, hA.eq]
-  exact Complex.conj_eq_iff_re.mp h
+    (hX : X.IsHermitian) : (effStep K u X).IsHermitian :=
+  isHermitian_krausAdj_conj K _ hX
 
 theorem mul_self_isHermitian {A : Matrix (Fin d) (Fin d) ℂ} (hA : A.IsHermitian) : (A * A).IsHermitian := by
   unfold IsHermitian
   rw [Matrix.conjTranspose_mul, hA.eq]
 
 theorem sigma_nonneg {A : Matrix (Fin d) (Fin d) ℂ} (hA : A.IsHermitian) : 0 ≤ A.trace ^ 2 := by
-  rw [← trace_ofReal_re hA, ← Complex.ofReal_pow]
+  rw [trace_eq_ofReal hA, ← Complex.ofReal_pow]
   exact Complex.zero_le_real.mpr (sq_nonneg _)
 
 /-- Cauchy–Schwarz: `(tr A)² ≤ d tr A²` for Hermitian `A` -/
 theorem N_nonneg_re {A : Matrix (Fin d) (Fin d) ℂ} (hA : A.IsHermitian) :
     A.trace.re ^ 2 ≤ d * (A * A).trace.re := by
-  have h1 := Rqc.specSum_pow hA 1
-  have h2 := Rqc.specSum_pow hA 2
-  rw [Rqc.specSum_of_isHermitian hA] at h1 h2
+  have h1 := (Rqc.trace_pow_eq_sum hA 1).symm
+  have h2 := (Rqc.trace_pow_eq_sum hA 2).symm
   simp only [pow_one] at h1
   rw [sq A] at h2
   rw [← h1, ← h2]
@@ -59,7 +48,7 @@ theorem N_nonneg_re {A : Matrix (Fin d) (Fin d) ℂ} (hA : A.IsHermitian) :
 
 theorem N_nonneg {A : Matrix (Fin d) (Fin d) ℂ} (hA : A.IsHermitian) :
     0 ≤ (d : ℂ) * (A * A).trace - A.trace ^ 2 := by
-  rw [← trace_ofReal_re hA, ← trace_ofReal_re (mul_self_isHermitian hA)]
+  rw [trace_eq_ofReal hA, trace_eq_ofReal (mul_self_isHermitian hA)]
   have : (d : ℂ) * (((A * A).trace.re : ℝ) : ℂ) - ((A.trace.re : ℝ) : ℂ) ^ 2
       = (((d : ℝ) * (A * A).trace.re - A.trace.re ^ 2 : ℝ) : ℂ) := by push_cast; ring
   rw [this]
@@ -68,6 +57,18 @@ theorem N_nonneg {A : Matrix (Fin d) (Fin d) ℂ} (hA : A.IsHermitian) :
 theorem q_nonneg {A : Matrix (Fin d) (Fin d) ℂ} (hA : A.IsHermitian) : 0 ≤ (A * A).trace := by
   have h := (posSemidef_conjTranspose_mul_self A).trace_nonneg
   rwa [hA.eq] at h
+
+/-- a nonzero positive semidefinite matrix has positive trace -/
+theorem trace_re_pos_of_ne_zero {X : Matrix (Fin d) (Fin d) ℂ} (hX : X.PosSemidef) (h : X ≠ 0) :
+    0 < X.trace.re := by
+  rcases (Complex.nonneg_iff.mp hX.trace_nonneg).1.eq_or_lt with h' | h'
+  · exfalso
+    apply h
+    apply hX.trace_eq_zero_iff.mp
+    apply Complex.ext
+    · simpa using h'.symm
+    · simpa using ((Complex.nonneg_iff.mp hX.trace_nonneg).2).symm
+  · exact h'
 
 theorem integral_nonneg_cplx (g : UG d → ℂ) (hg : ∀ u, 0 ≤ g u) : 0 ≤ ∫ u, g u ∂haarU := by
   have h : g = fun u => (((g u).re : ℝ) : ℂ) := by
@@ -110,24 +111,28 @@ theorem Ek_lin2 (K : ι → Matrix (Fin d) (Fin d) ℂ) (hd : 2 ≤ d) (c1 c2 : 
 
 /-! ## Scalars under `tr L = d` -/
 
-theorem Lst_isHermitian (K : ι → Matrix (Fin d) (Fin d) ℂ) : (Lst K).IsHermitian := by
-  unfold Lst IsHermitian
-  rw [Matrix.conjTranspose_sum]
-  exact Finset.sum_congr rfl fun i _ => (isHermitian_conjTranspose_mul_self (K i)).eq
+theorem Lst_posSemidef (K : ι → Matrix (Fin d) (Fin d) ℂ) : (Lst K).PosSemidef := by
+  rw [Lst_eq_krausAdj]
+  exact posSemidef_krausAdj_one K
 
-theorem Lfw_isHermitian (K : ι → Matrix (Fin d) (Fin d) ℂ) : (Lfw K).IsHermitian := by
-  unfold Lfw IsHermitian
-  rw [Matrix.conjTranspose_sum]
-  exact Finset.sum_congr rfl fun i _ => (isHermitian_mul_conjTranspose_self (K i)).eq
+theorem Lfw_posSemidef (K : ι → Matrix (Fin d) (Fin d) ℂ) : (Lfw K).PosSemidef := by
+  rw [Lfw_eq_krausMap]
+  exact posSemidef_krausMap_one K
+
+theorem Lst_isHermitian (K : ι → Matrix (Fin d) (Fin d) ℂ) : (Lst K).IsHermitian :=
+  (Lst_posSemidef K).1
+
+theorem Lfw_isHermitian (K : ι → Matrix (Fin d) (Fin d) ℂ) : (Lfw K).IsHermitian :=
+  (Lfw_posSemidef K).1
 
 theorem trace_Lst_eq (K : ι → Matrix (Fin d) (Fin d) ℂ) (hL : (Lst K).trace.re = d) :
     (Lst K).trace = d := by
-  rw [← trace_ofReal_re (Lst_isHermitian K), hL]
+  rw [trace_eq_ofReal (Lst_isHermitian K), hL]
   simp
 
 theorem trace_sq_sub_one {A : Matrix (Fin d) (Fin d) ℂ} (hA : A.IsHermitian) (hAd : A.trace = d) :
     (A * A).trace = d + (((A - 1) * (A - 1)).trace.re : ℂ) := by
-  rw [trace_ofReal_re (mul_self_isHermitian (hA.sub isHermitian_one))]
+  rw [← trace_eq_ofReal (mul_self_isHermitian (hA.sub isHermitian_one))]
   simp only [Matrix.sub_mul, Matrix.mul_sub, Matrix.mul_one, Matrix.one_mul, Matrix.trace_sub,
     Matrix.trace_one, Fintype.card_fin, hAd]
   ring
@@ -151,44 +156,16 @@ theorem real_sq_sub_one_pos (hd : 2 ≤ d) : 0 < (d : ℝ) ^ 2 - 1 := by
 theorem epsK_nonneg (K : ι → Matrix (Fin d) (Fin d) ℂ) (hd : 2 ≤ d) : 0 ≤ epsK K :=
   div_nonneg (vF_nonneg K) (real_sq_sub_one_pos hd).le
 
-theorem purity_nonneg (K : ι → Matrix (Fin d) (Fin d) ℂ) : 0 ≤ purity K :=
-  div_nonneg (Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ => sq_nonneg _) (sq_nonneg _)
+theorem purity_nonneg (K : ι → Matrix (Fin d) (Fin d) ℂ) : 0 ≤ purity K := choiPurity_nonneg K
 
-/-- Cauchy–Schwarz for the Frobenius inner product -/
-theorem norm_trace_mul_sq_le (A B : Matrix (Fin d) (Fin d) ℂ) :
-    ‖(Aᴴ * B).trace‖ ^ 2 ≤ (Aᴴ * A).trace.re * (Bᴴ * B).trace.re := by
-  have hAB : (Aᴴ * B).trace = ∑ p : Fin d × Fin d, star (A p.2 p.1) * B p.2 p.1 := by
-    simp only [Matrix.trace, Matrix.diag, Matrix.mul_apply, Matrix.conjTranspose_apply,
-      Fintype.sum_prod_type]
-  have hAA : ∀ M : Matrix (Fin d) (Fin d) ℂ, (Mᴴ * M).trace.re = ∑ p : Fin d × Fin d, ‖M p.2 p.1‖ ^ 2 := by
-    intro M
-    simp only [Matrix.trace, Matrix.diag, Matrix.mul_apply, Matrix.conjTranspose_apply,
-      Fintype.sum_prod_type, Complex.re_sum]
-    refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun k _ => ?_
-    rw [mul_comm, ← Complex.normSq_eq_norm_sq, Complex.normSq_apply]
-    simp [Complex.mul_re]
-  rw [hAB, hAA A, hAA B]
-  have h1 : ‖∑ p : Fin d × Fin d, star (A p.2 p.1) * B p.2 p.1‖
-      ≤ ∑ p : Fin d × Fin d, ‖A p.2 p.1‖ * ‖B p.2 p.1‖ :=
-    (norm_sum_le _ _).trans (le_of_eq (Finset.sum_congr rfl fun p _ => by rw [norm_mul, norm_star]))
-  have h2 := Finset.sum_mul_sq_le_sq_mul_sq Finset.univ (fun p : Fin d × Fin d => ‖A p.2 p.1‖)
-    (fun p => ‖B p.2 p.1‖)
-  calc _ ≤ (∑ p : Fin d × Fin d, ‖A p.2 p.1‖ * ‖B p.2 p.1‖) ^ 2 :=
-        pow_le_pow_left₀ (norm_nonneg _) h1 2
-    _ ≤ _ := h2
+theorem purity_le_sq (K : ι → Matrix (Fin d) (Fin d) ℂ) (hd : 0 < d) :
+    purity K ≤ ((Lst K).trace.re / d) ^ 2 := by
+  have h := choiPurity_le_sq K hd
+  rwa [← Lst_eq_krausAdj] at h
 
 theorem purity_le_one (K : ι → Matrix (Fin d) (Fin d) ℂ) (hd : 2 ≤ d) (hL : (Lst K).trace.re = d) :
-    purity K ≤ 1 := by
-  have hd0 : (0 : ℝ) < d := Nat.cast_pos.mpr (by omega)
-  have hs : (Lst K).trace.re = ∑ i, ((K i)ᴴ * K i).trace.re := by
-    unfold Lst; rw [Matrix.trace_sum, Complex.re_sum]
-  unfold purity
-  rw [div_le_one (by positivity)]
-  calc ∑ i, ∑ j, ‖((K i)ᴴ * K j).trace‖ ^ 2
-      ≤ ∑ i, ∑ j, ((K i)ᴴ * K i).trace.re * ((K j)ᴴ * K j).trace.re :=
-        Finset.sum_le_sum fun i _ => Finset.sum_le_sum fun j _ => norm_trace_mul_sq_le _ _
-    _ = (Lst K).trace.re ^ 2 := by rw [hs, sq, Finset.sum_mul_sum]
-    _ = (d : ℝ) ^ 2 := by rw [hL]
+    purity K ≤ 1 :=
+  choiPurity_le_one K (by omega) (by rwa [Lst_eq_krausAdj] at hL)
 
 theorem uK_eq (K : ι → Matrix (Fin d) (Fin d) ℂ) (hL : (Lst K).trace.re = d) : uK K = (d : ℂ) ^ 2 := by
   unfold uK; rw [trace_Lst_eq K hL]
@@ -280,12 +257,12 @@ theorem theoremPineq : TheoremPineq := by
       exact_mod_cast this
   have heps := epsK_nonneg K hd
   have hS0 : 0 < S 0 := by
-    have him : X.trace.im = 0 := by rw [← trace_ofReal_re hX]; simp
+    have him : X.trace.im = 0 := by rw [trace_eq_ofReal hX]; simp
     have h0 : S 0 = X.trace.re ^ 2 := by
       simp [hSdef, Ek_zero, sq, Complex.mul_re, him]
     rw [h0]
     have : X.trace.re ≠ 0 := by
-      intro h; apply htr; rw [← trace_ofReal_re hX, h]; simp
+      intro h; apply htr; rw [trace_eq_ofReal hX, h]; simp
     positivity
   have hSpos : ∀ t, 0 < S t := by
     intro t

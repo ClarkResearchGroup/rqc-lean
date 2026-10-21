@@ -11,7 +11,7 @@ Module `ProdMoments` of the Theorem A plan (`writeups/noisy/thmA_formal_plan.md`
 
 Notation: `X' = effStep (kraus B K) u X` (one step of the effect chain), `v = vRate (kraus B K)`,
 `γ = gRate (kraus B K)`, `mtProd κ X = ∏_{k ∈ κ} m̃_k(X)`, `Lop v γ` the operator `𝓛` of (eq:Lop),
-`Δ = ε³ + εη + η² + (v + γ)/d` (`Delta`, eq:Delta), `Δ₂ = ε⁴ + η² + (v + εη + η²)/d²` (`Fluct.Delta2`, eq:Delta2).
+`Δ = ε³ + εη + η² + (v + γ)/d` (`Rates.Delta`, eq:Delta), `Δ₂ = ε⁴ + η² + (v + εη + η²)/d²` (`Delta2`, eq:Delta2).
 
 ## Main results
 * `prodMoments` (**Lemma 7**): for each `W` there is `C_W` such that for `d ≥ 2`, `NF B K ε η`, `ε + η ≤ 1/6`,
@@ -45,13 +45,7 @@ namespace ProdMoments
 
 open NoisyStatement (effStep chain effStep_posSemidef chain_posSemidef continuous_effStep_comp)
 open ExactEntropyStatement (pathMeasure haar)
-
-/-- the one-step error scale `Δ = ε³ + εη + η² + (v + γ)/d` (eq:Delta) -/
-def Delta (d : ℕ) (v γ ε η : ℝ) : ℝ := ε ^ 3 + ε * η + η ^ 2 + (v + γ) / d
-
-theorem Delta_nonneg {d : ℕ} {v γ ε η : ℝ} (hv : 0 ≤ v) (hγ : 0 ≤ γ) (hε : 0 ≤ ε) (hη : 0 ≤ η) :
-    0 ≤ Delta d v γ ε η := by
-  unfold Delta; positivity
+open NoisyA.Rates (Delta Delta_nonneg Delta2 Delta2_nonneg)
 
 /-! ## Choosing per-index constants -/
 
@@ -232,7 +226,7 @@ theorem prodMoments (W : ℕ) : ∃ C : ℝ, 0 ≤ C ∧
       ∀ κ : Multiset ℕ, (∀ k ∈ κ, 2 ≤ k) → κ.sum ≤ W →
       |∫ u, mtProd κ (effStep (kraus B K) u X) ∂haarU - mtProd κ X
           - Lop (vRate (kraus B K)) (gRate (kraus B K)) (fun l => mtProd l X) κ|
-        ≤ C * (Delta d (vRate (kraus B K)) (gRate (kraus B K)) ε η + Fluct.Delta2 d (vRate (kraus B K)) ε η)
+        ≤ C * (Delta d (vRate (kraus B K)) (gRate (kraus B K)) ε η + Delta2 d (vRate (kraus B K)) ε η)
           * mt (2 * W + 1) X := by
   classical
   obtain ⟨Co, hCo0, hCo⟩ := choose_fn fun k hk => OneStep.oneStep.{u} k hk
@@ -254,11 +248,11 @@ theorem prodMoments (W : ℕ) : ∃ C : ℝ, 0 ≤ C ∧
   have hε : 0 ≤ ε := Rates.eps_nonneg h hd0
   have hη : 0 ≤ η := Rates.eta_nonneg h hd0
   have hΔ := Delta_nonneg (d := d) hv hγ hε hη
-  have hΔ₂ := Fluct.Delta2_nonneg (d := d) hv hε hη
+  have hΔ₂ := Delta2_nonneg (d := d) hv hε hη
   set v := vRate (kraus B K) with hv_def
   set γ := gRate (kraus B K) with hγ_def
   set Δ := Delta d v γ ε η with hΔ_def
-  set Δ₂ := Fluct.Delta2 d v ε η with hΔ₂_def
+  set Δ₂ := Delta2 d v ε η with hΔ₂_def
   have hεη0 : 0 ≤ ε + η := by linarith
   have hεη1 : ε + η ≤ 1 := by linarith
   have hκ1 : ∀ k ∈ κ, 1 ≤ k := fun k hk => by have := hκ2 k hk; omega
@@ -460,7 +454,7 @@ theorem chain_rec (W : ℕ) : ∃ C : ℝ, 0 ≤ C ∧
       ∀ κ : Multiset ℕ, (∀ k ∈ κ, 2 ≤ k) → κ.sum ≤ W → ∀ t : ℕ,
       |Q (kraus B K) (t + 1) κ - Q (kraus B K) t κ
           - Lop (vRate (kraus B K)) (gRate (kraus B K)) (Q (kraus B K) t) κ|
-        ≤ C * (Delta d (vRate (kraus B K)) (gRate (kraus B K)) ε η + Fluct.Delta2 d (vRate (kraus B K)) ε η)
+        ≤ C * (Delta d (vRate (kraus B K)) (gRate (kraus B K)) ε η + Delta2 d (vRate (kraus B K)) ε η)
           * ∫ V, mt (2 * W + 1) (chain (kraus B K) t 1 V) ∂(pathMeasure t) := by
   obtain ⟨C, hC, hmain⟩ := prodMoments.{u} W
   refine ⟨C, hC, ?_⟩
@@ -468,7 +462,7 @@ theorem chain_rec (W : ℕ) : ∃ C : ℝ, 0 ≤ C ∧
   have hκ1 : ∀ k ∈ κ, 1 ≤ k := fun k hk => by have := hκ2 k hk; omega
   set v := vRate (kraus B K) with hv_def
   set γ := gRate (kraus B K) with hγ_def
-  set c := C * (Delta d v γ ε η + Fluct.Delta2 d v ε η) with hc_def
+  set c := C * (Delta d v γ ε η + Delta2 d v ε η) with hc_def
   have htower : Q (kraus B K) (t + 1) κ
       = ∫ V, Pstep (kraus B K) (mtProd κ) (chain (kraus B K) t 1 V) ∂(pathMeasure t) :=
     tower_mtProd (kraus B K) PosSemidef.one κ hκ1 t

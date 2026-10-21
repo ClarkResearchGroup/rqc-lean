@@ -362,8 +362,8 @@ theorem aux_gRate {d : ℕ} (hd : 2 ≤ d) (hev : ∃ N, d = 2 * N) {g w : ℝ} 
     unfold Rates.eta1
     rw [auxK_Lst d hg0, htr, Complex.ofReal_re]
     field_simp
-  have h2 : Rates.sGram (auxK d g) = g ^ 2 := by
-    unfold Rates.sGram
+  have h2 : NoisyStatement.purity (auxK d g) = g ^ 2 := by
+    unfold NoisyStatement.purity
     simp only [hKK, Finset.univ_unique, Finset.sum_singleton, htr, Complex.norm_real, Real.norm_eq_abs,
       sq_abs]
     field_simp

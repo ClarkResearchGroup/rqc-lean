@@ -9,40 +9,6 @@ set_option linter.unusedSectionVars false
 
 variable {Ω α α' : Type*} [Fintype Ω] [Fintype α] [DecidableEq α] [Fintype α'] [DecidableEq α']
 
-/-- Pushing forward along `e ∘ F` with `e` injective: mass at `e a` is the mass of `F = a`. -/
-lemma push_inj_apply (F : Ω → α) (e : α → α') (he : Function.Injective e) (μ : Ω → ℝ) (a : α) :
-    push (fun ω => e (F ω)) μ (e a) = push F μ a := by
-  unfold push
-  refine Finset.sum_congr rfl fun ω _ => ?_
-  simp [he.eq_iff]
-
-/-- Mass outside the range of `e` vanishes. -/
-lemma push_inj_notrange (F : Ω → α) (e : α → α') (μ : Ω → ℝ) (b : α') (hb : b ∉ Set.range e) :
-    push (fun ω => e (F ω)) μ b = 0 := by
-  unfold push
-  refine Finset.sum_eq_zero fun ω _ => ?_
-  have : e (F ω) ≠ b := fun h => hb ⟨F ω, h⟩
-  simp [this]
-
-/-- Conditional KL is unchanged when the conditioning variable is re-encoded injectively. -/
-lemma condKL_inj (μ : Ω → ℝ) (Y : Ω → Bool) (F : Ω → α) (e : α → α') (he : Function.Injective e)
-    (ρ' : α' → ℝ) :
-    condKL μ Y (fun ω => e (F ω)) ρ' = condKL μ Y F (fun a => ρ' (e a)) := by
-  unfold condKL
-  have he2 : Function.Injective (fun p : α × Bool => (e p.1, p.2)) := by
-    rintro ⟨a, b⟩ ⟨a', b'⟩ h
-    simp only [Prod.mk.injEq] at h
-    rw [he h.1, h.2]
-  symm
-  refine Fintype.sum_of_injective e he _ _ ?_ ?_
-  · intro b hb
-    rw [push_inj_notrange F e μ b hb]; simp
-  · intro a
-    have h1 := push_inj_apply F e he μ a
-    have h2 := push_inj_apply (fun ω => (F ω, Y ω)) (fun p : α × Bool => (e p.1, p.2)) he2 μ (a, true)
-    simp only at h2
-    rw [h1, h2]
-
 /-- Conditional KL against a constant reference is at most `log (1 / min r (1-r))`. -/
 lemma condKL_le_L {μ : Ω → ℝ} (hμ : IsLaw μ) (Y : Ω → Bool) (F : Ω → α) {r : ℝ}
     (hr : r ∈ Set.Ioo (0:ℝ) 1) :
@@ -103,7 +69,7 @@ lemma ee_fin (q : ℝ) (μ : Cfg k → ℝ) (j : Fin (2 * k)) :
 
 lemma KL_ring_chain {q : ℝ} (hq : 2 ≤ q) {μ : Cfg k → ℝ} (hμ : IsLaw μ) :
     KL μ (piRing q k) = ∑ j ∈ Finset.range (2 * k), ee q μ j := by
-  have h := KL_prod_chain (n := 2 * k) hμ (ck_xs_mem hq)
+  have h := KL_prod_chain (n := 2 * k) hμ (xs_mem_Ioo hq)
   unfold piRing
   rw [h, ← Fin.sum_univ_eq_sum_range (fun j => ee q μ j) (2 * k)]
   exact Finset.sum_congr rfl fun j _ => ee_fin q μ j
@@ -126,7 +92,7 @@ lemma pair_eq {q : ℝ} (hq : 2 ≤ q) {μ : Cfg k → ℝ} (hμ : IsLaw μ) (i 
 
 theorem cc_nonneg {q : ℝ} (hq : 2 ≤ q) {k : ℕ} {μ : Cfg k → ℝ} (hμ : IsLaw μ) (j : ℕ) :
     0 ≤ cc q μ j :=
-  condKL_nonneg hμ _ _ (fun _ => ck_beta_mem hq)
+  condKL_nonneg hμ _ _ (fun _ => beta_mem_Ioo hq)
 
 theorem bb_nonneg {q : ℝ} (hq : 2 ≤ q) {k : ℕ} {μ : Cfg k → ℝ} (hμ : IsLaw μ) (i : ℕ) :
     0 ≤ bb q μ i :=
@@ -152,7 +118,7 @@ lemma wall_fin (ν : (Fin k → Bool) → ℝ) (ρ : ℝ) (i : Fin k) :
 lemma KL_wall_chain {q : ℝ} (hq : 2 ≤ q) {ν : (Fin k → Bool) → ℝ} (hν : IsLaw ν) :
     KL ν (rhoW q k)
       = ∑ i ∈ Finset.range k, condKL ν (fun w => wAt w i) (fun w => preW w i) (fun _ => beta q) := by
-  have h := KL_prod_chain (n := k) hν (ck_beta_mem hq)
+  have h := KL_prod_chain (n := k) hν (beta_mem_Ioo hq)
   unfold rhoW
   rw [h, ← Fin.sum_univ_eq_sum_range
     (fun i => condKL ν (fun w => wAt w i) (fun w => preW w i) (fun _ => beta q)) k]
@@ -178,7 +144,7 @@ theorem lemma41_ii_le {q : ℝ} (hq : 2 ≤ q) {k : ℕ} {μ : Cfg k → ℝ} (h
   unfold cc
   refine condKL_mono hμ _ (fun x => preW (wallW x) i) (fun x => preN x (2 * i))
     (fun y m => xor (y ⟨2 * m.val, by have := m.isLt; omega⟩)
-      (y ⟨2 * m.val + 1, by have := m.isLt; omega⟩)) ?_ (ck_beta_mem hq)
+      (y ⟨2 * m.val + 1, by have := m.isLt; omega⟩)) ?_ (beta_mem_Ioo hq)
   intro x
   funext m
   have := m.isLt
@@ -208,7 +174,7 @@ lemma wall'_le_cc {q : ℝ} (hq : 2 ≤ q) {k : ℕ} {μ : Cfg k → ℝ} (hμ :
   unfold cc
   refine condKL_mono hμ _ (fun x => preW (wallW' x) i) (fun x => preN x (2 * i + 1))
     (fun y m => xor (y ⟨2 * m.val + 1, by have := m.isLt; omega⟩)
-      (y ⟨2 * m.val + 2, by have := m.isLt; omega⟩)) ?_ (ck_beta_mem hq)
+      (y ⟨2 * m.val + 2, by have := m.isLt; omega⟩)) ?_ (beta_mem_Ioo hq)
   intro x
   funext m
   have := m.isLt
@@ -227,7 +193,7 @@ theorem lemma41_iii {q : ℝ} (hq : 2 ≤ q) {k : ℕ} (hk : 2 ≤ k) {μ : Cfg 
   rw [Finset.sum_range_succ, Nat.add_sub_cancel]
   refine add_le_add (Finset.sum_le_sum fun i hi => ?_) ?_
   · exact wall'_le_cc hq hμ (by have := Finset.mem_range.1 hi; omega)
-  · exact condKL_le_L (isLaw_push _ hμ) _ _ (ck_beta_mem hq)
+  · exact condKL_le_L (isLaw_push _ hμ) _ _ (beta_mem_Ioo hq)
 
 end Ring
 

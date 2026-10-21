@@ -26,31 +26,6 @@ def condKL (μ : Ω → ℝ) (Y : Ω → Bool) (F : Ω → α) (ρ : α → ℝ)
 def pre {n : ℕ} (j : Fin n) (x : Fin n → Bool) : Fin j.val → Bool :=
   fun i => x ⟨i.val, by omega⟩
 
-/-- For `y ∈ [0,1]` and `t ∈ (0,1)`: `y - t ≤ y * log (y / t)`. -/
-lemma ck_aux_ylogyt {y t : ℝ} (hy : y ∈ Icc (0:ℝ) 1) (ht : t ∈ Ioo (0:ℝ) 1) :
-    y - t ≤ y * log (y / t) := by
-  obtain ⟨ht0, _ht1⟩ := ht
-  rcases eq_or_lt_of_le hy.1 with hy0 | hy0
-  · simp [← hy0]; linarith
-  · have hxpos : 0 < y / t := div_pos hy0 ht0
-    have hlog := Real.one_sub_inv_le_log_of_pos hxpos
-    have hinv : (y / t)⁻¹ = t / y := by field_simp
-    rw [hinv] at hlog
-    have hmul := mul_le_mul_of_nonneg_left hlog hy0.le
-    have heq : y * (1 - t / y) = y - t := by field_simp
-    rw [heq] at hmul
-    exact hmul
-
-/-- `klb` is nonnegative whenever the reference point `t` is interior. -/
-lemma ck_klb_nonneg {y t : ℝ} (hy : y ∈ Icc (0:ℝ) 1) (ht : t ∈ Ioo (0:ℝ) 1) :
-    0 ≤ klb y t := by
-  have ht' : (1 - t) ∈ Ioo (0:ℝ) 1 := ⟨by linarith [ht.2], by linarith [ht.1]⟩
-  have hy' : (1 - y) ∈ Icc (0:ℝ) 1 := ⟨by linarith [hy.2], by linarith [hy.1]⟩
-  have h1 := ck_aux_ylogyt hy ht
-  have h2 := ck_aux_ylogyt hy' ht'
-  unfold klb
-  linarith [h1, h2]
-
 /-- Splitting the mass of `F = a` according to the value of `Y`. -/
 lemma push_pair_sum (F : Ω → α) (Y : Ω → Bool) (μ : Ω → ℝ) (a : α) :
     push F μ a = push (fun ω => (F ω, Y ω)) μ (a, true)
@@ -73,7 +48,7 @@ lemma condKL_nonneg {μ : Ω → ℝ} (hμ : IsLaw μ) (Y : Ω → Bool) (F : Ω
   have hm := (isLaw_push F hμ).1 a
   have hp := (isLaw_push (fun ω => (F ω, Y ω)) hμ).1 (a, true)
   have hle := push_pair_le hμ F Y a
-  refine mul_nonneg hm (ck_klb_nonneg ⟨div_nonneg hp hm, ?_⟩ (hρ a))
+  refine mul_nonneg hm (klb_nonneg ⟨div_nonneg hp hm, ?_⟩ (hρ a))
   rcases hm.eq_or_lt with h | h
   · rw [← h]; simp
   · rw [div_le_one h]; exact hle
@@ -88,11 +63,11 @@ lemma ck_chain_pt {pt pf rF c : ℝ} (hpt : 0 ≤ pt) (hpf : 0 ≤ pf) (hrF : 0 
     have h2 : pf = 0 := by linarith
     subst h1; subst h2; simp
   · have A : pt * log (pt / (rF * c)) = pt * (log pt - log rF - log c) := by
-      rw [mul_log_div_eq (by positivity), Real.log_mul hrF.ne' hc.ne']; ring
+      rw [Rqc.mul_log_div_eq (by positivity), Real.log_mul hrF.ne' hc.ne']; ring
     have B : pf * log (pf / (rF * (1 - c))) = pf * (log pf - log rF - log (1 - c)) := by
-      rw [mul_log_div_eq (by positivity), Real.log_mul hrF.ne' hc1.ne']; ring
+      rw [Rqc.mul_log_div_eq (by positivity), Real.log_mul hrF.ne' hc1.ne']; ring
     have D : (pt + pf) * log ((pt + pf) / rF) = (pt + pf) * (log (pt + pf) - log rF) :=
-      mul_log_div_eq hrF.ne'
+      Rqc.mul_log_div_eq hrF.ne'
     have h1 : 1 - pt / (pt + pf) = pf / (pt + pf) := by field_simp; ring
     have hm1 : (pt + pf) * (pt / (pt + pf)) = pt := by field_simp
     have hm2 : (pt + pf) * (pf / (pt + pf)) = pf := by field_simp
@@ -116,9 +91,9 @@ lemma ck_chain_pt {pt pf rF c : ℝ} (hpt : 0 ≤ pt) (hpf : 0 ≤ pf) (hrF : 0 
         · rw [Real.log_div (div_pos h0 hm).ne' hc1.ne']
       rw [e, f1, f2]
       have e1 : pt * log (pt / (pt + pf)) = pt * (log pt - log (pt + pf)) :=
-        mul_log_div_eq hm.ne'
+        Rqc.mul_log_div_eq hm.ne'
       have e2 : pf * log (pf / (pt + pf)) = pf * (log pf - log (pt + pf)) :=
-        mul_log_div_eq hm.ne'
+        Rqc.mul_log_div_eq hm.ne'
       linarith
     rw [A, B, D, C]; ring
 
@@ -141,7 +116,7 @@ lemma ck_klb_expand {s r : ℝ} (hr : r ∈ Ioo (0:ℝ) 1) :
     klb s r = s * log s + (1 - s) * log (1 - s) - s * log r - (1 - s) * log (1 - r) := by
   have h1 : (1 - r) ≠ 0 := by linarith [hr.2]
   unfold klb
-  rw [mul_log_div_eq hr.1.ne', mul_log_div_eq h1]; ring
+  rw [Rqc.mul_log_div_eq hr.1.ne', Rqc.mul_log_div_eq h1]; ring
 
 /-- Jensen inequality for `klb(·‖r)`. -/
 lemma ck_jensen {ι : Type*} (t : Finset ι) (w s : ι → ℝ) (hw : ∀ i ∈ t, 0 ≤ w i)
@@ -164,7 +139,7 @@ lemma ck_jensen {ι : Type*} (t : Finset ι) (w s : ι → ℝ) (hw : ∀ i ∈ 
   rw [ck_klb_expand hr]
   linarith
 
-lemma ck_push_push (F : Ω → α) (g : α → γ) (μ : Ω → ℝ) :
+lemma push_push (F : Ω → α) (g : α → γ) (μ : Ω → ℝ) :
     push g (push F μ) = push (g ∘ F) μ := by
   funext y
   have h : ∀ m : α → ℝ, push g m y = ∑ x, m x * (if g x = y then 1 else 0) := fun m => by
@@ -173,6 +148,46 @@ lemma ck_push_push (F : Ω → α) (g : α → γ) (μ : Ω → ℝ) :
   unfold push
   refine Finset.sum_congr rfl fun ω _ => ?_
   simp
+
+section Inj
+
+variable {α' : Type*} [Fintype α'] [DecidableEq α']
+
+/-- Pushing forward along `e ∘ F` with `e` injective: mass at `e a` is the mass of `F = a`. -/
+lemma push_inj_apply (F : Ω → α) (e : α → α') (he : Function.Injective e) (μ : Ω → ℝ) (a : α) :
+    push (fun ω => e (F ω)) μ (e a) = push F μ a := by
+  unfold push
+  refine Finset.sum_congr rfl fun ω _ => ?_
+  simp [he.eq_iff]
+
+/-- Mass outside the range of `e` vanishes. -/
+lemma push_inj_notrange (F : Ω → α) (e : α → α') (μ : Ω → ℝ) (b : α') (hb : b ∉ Set.range e) :
+    push (fun ω => e (F ω)) μ b = 0 := by
+  unfold push
+  refine Finset.sum_eq_zero fun ω _ => ?_
+  have : e (F ω) ≠ b := fun h => hb ⟨F ω, h⟩
+  simp [this]
+
+/-- Conditional KL is unchanged when the conditioning variable is re-encoded injectively. -/
+lemma condKL_inj (μ : Ω → ℝ) (Y : Ω → Bool) (F : Ω → α) (e : α → α') (he : Function.Injective e)
+    (ρ' : α' → ℝ) :
+    condKL μ Y (fun ω => e (F ω)) ρ' = condKL μ Y F (fun a => ρ' (e a)) := by
+  unfold condKL
+  have he2 : Function.Injective (fun p : α × Bool => (e p.1, p.2)) := by
+    rintro ⟨a, b⟩ ⟨a', b'⟩ h
+    simp only [Prod.mk.injEq] at h
+    rw [he h.1, h.2]
+  symm
+  refine Fintype.sum_of_injective e he _ _ ?_ ?_
+  · intro b hb
+    rw [push_inj_notrange F e μ b hb]; simp
+  · intro a
+    have h1 := push_inj_apply F e he μ a
+    have h2 := push_inj_apply (fun ω => (F ω, Y ω)) (fun p : α × Bool => (e p.1, p.2)) he2 μ (a, true)
+    simp only at h2
+    rw [h1, h2]
+
+end Inj
 
 /-- (F2) Monotonicity in the conditioning: conditioning on a coarser `F = φ ∘ G` gives less. -/
 lemma condKL_mono {μ : Ω → ℝ} (hμ : IsLaw μ) (Y : Ω → Bool) (F : Ω → α) (G : Ω → γ)
@@ -189,19 +204,19 @@ lemma condKL_mono {μ : Ω → ℝ} (hμ : IsLaw μ) (Y : Ω → Bool) (F : Ω �
   set T := Finset.univ.filter (fun c => φ c = a) with hT
   -- masses
   have hmF : push F μ a = ∑ c ∈ T, push G μ c := by
-    rw [hF, ← ck_push_push]; unfold push; rw [Finset.sum_filter]
+    rw [hF, ← push_push]; unfold push; rw [Finset.sum_filter]
   have hpF : push (fun ω => (F ω, Y ω)) μ (a, true)
       = ∑ c ∈ T, push (fun ω => (G ω, Y ω)) μ (c, true) := by
     have : (fun ω => (F ω, Y ω)) = (fun x : γ × Bool => (φ x.1, x.2)) ∘ (fun ω => (G ω, Y ω)) := by
       funext ω; simp [hFG]
-    rw [this, ← ck_push_push]
+    rw [this, ← push_push]
     unfold push
     rw [Fintype.sum_prod_type, Finset.sum_filter]
     refine Finset.sum_congr rfl fun c _ => ?_
     rw [Fintype.sum_bool]
     by_cases h : φ c = a <;> simp [h]
   have hnn : ∀ c, 0 ≤ push G μ c * klb (push (fun ω => (G ω, Y ω)) μ (c, true) / push G μ c) r :=
-    fun c => mul_nonneg (hmG.1 c) (ck_klb_nonneg
+    fun c => mul_nonneg (hmG.1 c) (klb_nonneg
       ⟨div_nonneg (hpG.1 _) (hmG.1 c), by
         rcases (hmG.1 c).eq_or_lt with h | h
         · rw [← h]; simp
@@ -261,9 +276,6 @@ lemma KL_push_equiv (e : Ω ≃ Ω') (μ : Ω → ℝ) (r : Ω' → ℝ) :
   refine Finset.sum_congr rfl fun ω _ => ?_
   rw [h, Equiv.symm_apply_apply]
   rfl
-
-lemma push_push (F : Ω → α) (g : α → γ) (μ : Ω → ℝ) :
-    push g (push F μ) = push (g ∘ F) μ := ck_push_push F g μ
 
 lemma condKL_push (G : Ω → Ω') (Y : Ω' → Bool) (F : Ω' → α) (ρ : α → ℝ) (μ : Ω → ℝ) :
     condKL (push G μ) Y F ρ = condKL μ (Y ∘ G) (F ∘ G) ρ := by
@@ -336,10 +348,8 @@ lemma KL_prod_chain {n : ℕ} {μ : (Fin n → Bool) → ℝ} (hμ : IsLaw μ) {
     · refine Finset.sum_congr rfl fun j _ => ?_
       rw [condKL_push]; rfl
 
-lemma ck_bern_pos {p : ℝ} (hp : p ∈ Ioo (0:ℝ) 1) (b : Bool) : 0 < bern p b := by
-  unfold bern; split_ifs
-  · exact hp.1
-  · linarith [hp.2]
+lemma bern_pos {p : ℝ} (h0 : 0 < p) (h1 : p < 1) (b : Bool) : 0 < bern p b := by
+  cases b <;> simp [bern] <;> linarith
 
 /-- Re-coordinatisation `((a,y₁),y₂) ↦ ((a, y₁ ⊕ y₂), y₁)`. -/
 def ck_pair_equiv (α : Type*) : ((α × Bool) × Bool) ≃ ((α × Bool) × Bool) where
@@ -348,53 +358,10 @@ def ck_pair_equiv (α : Type*) : ((α × Bool) × Bool) ≃ ((α × Bool) × Boo
   left_inv := by rintro ⟨⟨a, y1⟩, y2⟩; cases y1 <;> cases y2 <;> rfl
   right_inv := by rintro ⟨⟨a, d⟩, y1⟩; cases y1 <;> cases d <;> rfl
 
-lemma ck_xs_mem {q : ℝ} (hq : 2 ≤ q) : xs q ∈ Ioo (0:ℝ) 1 := by
-  unfold xs
-  constructor
-  · apply div_pos <;> linarith
-  · rw [div_lt_one (by linarith)]; linarith
-
-lemma ck_beta_mem {q : ℝ} (hq : 2 ≤ q) : beta q ∈ Ioo (0:ℝ) 1 := by
-  obtain ⟨h0, h1⟩ := ck_xs_mem hq
-  unfold beta
-  constructor
-  · have : 0 < 1 - xs q := by linarith
-    positivity
-  · nlinarith [sq_nonneg (xs q - 1 / 2)]
-
-lemma ck_rr_eq {q : ℝ} (hq : 2 ≤ q) : rr q = (q - 1) ^ 2 / (2 * (q ^ 2 + 1)) := by
-  have : q ^ 2 + 1 ≠ 0 := by positivity
-  unfold rr
-  field_simp
-  ring
-
-lemma ck_rr_mem {q : ℝ} (hq : 2 ≤ q) : rr q ∈ Ioo (0:ℝ) 1 := by
-  rw [ck_rr_eq hq]
-  constructor
-  · apply div_pos
-    · have : 0 < q - 1 := by linarith
-      positivity
-    · positivity
-  · rw [div_lt_one (by positivity)]; nlinarith
-
 lemma ck_Kp_mem {q : ℝ} (hq : 2 ≤ q) (d : Bool) : Kp q d ∈ Ioo (0:ℝ) 1 := by
   cases d
-  · exact ck_rr_mem hq
+  · exact rr_mem_Ioo hq
   · exact ⟨by norm_num [Kp], by norm_num [Kp]⟩
-
-lemma ck_I1 {q : ℝ} (hq : 2 ≤ q) : xs q * xs q = (1 - beta q) * rr q := by
-  have : q ^ 2 + 1 ≠ 0 := by positivity
-  have : q ≠ 0 := by positivity
-  rw [ck_rr_eq hq]; unfold beta xs
-  field_simp
-  ring
-
-lemma ck_I2 {q : ℝ} (hq : 2 ≤ q) : (1 - xs q) * (1 - xs q) = (1 - beta q) * (1 - rr q) := by
-  have : q ^ 2 + 1 ≠ 0 := by positivity
-  have : q ≠ 0 := by positivity
-  rw [ck_rr_eq hq]; unfold beta xs
-  field_simp
-  ring
 
 /-- Conditional chain rule inside a pair, in the coordinates `(y₁, y₂)` vs `(y₁ ⊕ y₂, y₁)`:
 uses `Bern(x_*)⊗Bern(x_*) = Bern(β)(d) · K(d)(y₁)`. -/
@@ -403,8 +370,8 @@ lemma condKL_pair_chain {q : ℝ} (hq : 2 ≤ q) {μ : Ω → ℝ} (hμ : IsLaw 
     condKL μ Y₁ F (fun _ => xs q) + condKL μ Y₂ (fun ω => (F ω, Y₁ ω)) (fun _ => xs q)
       = condKL μ (fun ω => xor (Y₁ ω) (Y₂ ω)) F (fun _ => beta q)
         + condKL μ Y₁ (fun ω => (F ω, xor (Y₁ ω) (Y₂ ω))) (fun ad => Kp q ad.2) := by
-  have hx := ck_xs_mem hq
-  have hb := ck_beta_mem hq
+  have hx := xs_mem_Ioo hq
+  have hb := beta_mem_Ioo hq
   have s1 : KL (push (fun ω => (F ω, Y₁ ω)) μ) (fun ab => 1 * bern (xs q) ab.2)
       = KL (push F μ) (fun _ => 1) + condKL μ Y₁ F (fun _ => xs q) :=
     KL_chain_step hμ F Y₁ (rF := fun _ => 1) (fun _ => one_pos) (ρ := fun _ => xs q)
@@ -414,7 +381,7 @@ lemma condKL_pair_chain {q : ℝ} (hq : 2 ≤ q) {μ : Ω → ℝ} (hμ : IsLaw 
       = KL (push (fun ω => (F ω, Y₁ ω)) μ) (fun ab => 1 * bern (xs q) ab.2)
         + condKL μ Y₂ (fun ω => (F ω, Y₁ ω)) (fun _ => xs q) :=
     KL_chain_step hμ (fun ω => (F ω, Y₁ ω)) Y₂ (rF := fun ab => 1 * bern (xs q) ab.2)
-      (fun ab => mul_pos one_pos (ck_bern_pos hx _)) (ρ := fun _ => xs q) (fun _ => hx)
+      (fun ab => mul_pos one_pos (bern_pos hx.1 hx.2 _)) (ρ := fun _ => xs q) (fun _ => hx)
   have t1 : KL (push (fun ω => (F ω, xor (Y₁ ω) (Y₂ ω))) μ) (fun ab => 1 * bern (beta q) ab.2)
       = KL (push F μ) (fun _ => 1) + condKL μ (fun ω => xor (Y₁ ω) (Y₂ ω)) F (fun _ => beta q) :=
     KL_chain_step hμ F (fun ω => xor (Y₁ ω) (Y₂ ω)) (rF := fun _ => 1) (fun _ => one_pos)
@@ -425,11 +392,11 @@ lemma condKL_pair_chain {q : ℝ} (hq : 2 ≤ q) {μ : Ω → ℝ} (hμ : IsLaw 
         + condKL μ Y₁ (fun ω => (F ω, xor (Y₁ ω) (Y₂ ω))) (fun ad => Kp q ad.2) :=
     KL_chain_step hμ (fun ω => (F ω, xor (Y₁ ω) (Y₂ ω))) Y₁
       (rF := fun ab => 1 * bern (beta q) ab.2)
-      (fun ab => mul_pos one_pos (ck_bern_pos hb _)) (ρ := fun ad => Kp q ad.2)
+      (fun ab => mul_pos one_pos (bern_pos hb.1 hb.2 _)) (ρ := fun ad => Kp q ad.2)
       (fun ad => ck_Kp_mem hq ad.2)
   have hpush : push (fun ω => ((F ω, xor (Y₁ ω) (Y₂ ω)), Y₁ ω)) μ
       = push (ck_pair_equiv α) (push (fun ω => ((F ω, Y₁ ω), Y₂ ω)) μ) := by
-    rw [ck_push_push]; rfl
+    rw [push_push]; rfl
   have key : KL (push (fun ω => ((F ω, xor (Y₁ ω) (Y₂ ω)), Y₁ ω)) μ)
         (fun x => (1 * bern (beta q) x.1.2) * bern (Kp q x.1.2) x.2)
       = KL (push (fun ω => ((F ω, Y₁ ω), Y₂ ω)) μ)
@@ -438,8 +405,9 @@ lemma condKL_pair_chain {q : ℝ} (hq : 2 ≤ q) {μ : Ω → ℝ} (hμ : IsLaw 
     unfold KL
     refine Finset.sum_congr rfl fun x _ => ?_
     obtain ⟨⟨a, y1⟩, y2⟩ := x
-    have h1 := ck_I1 hq
-    have h2 := ck_I2 hq
+    have h1 : xs q * xs q = (1 - beta q) * rr q := by rw [← sq]; exact xs_sq_eq hq
+    have h2 : (1 - xs q) * (1 - xs q) = (1 - beta q) * (1 - rr q) := by
+      rw [← sq]; exact one_sub_xs_sq_eq hq
     have h3 : xs q * (1 - xs q) = beta q * (1 / 2) := by unfold beta; ring
     have h4 : (1 - xs q) * xs q = beta q * (1 / 2) := by unfold beta; ring
     cases y1 <;> cases y2 <;> simp [bern, Kp, ck_pair_equiv, h1, h2, h3, h4, (by norm_num : (1:ℝ) - 2⁻¹ = 2⁻¹)]

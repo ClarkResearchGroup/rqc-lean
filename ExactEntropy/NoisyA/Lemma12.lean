@@ -69,7 +69,7 @@ theorem vNE_eq {d : ℕ} {X : Mat d} (hX : X.PosSemidef) (hT : 0 < X.trace.re) (
     NoisyStatement.vNE X = Real.log d - (∑ i, specVec X i * Real.log (specVec X i)) / d := by
   have hd' : (0 : ℝ) < d := Nat.cast_pos.mpr hd
   have h1 : ∑ j, hX.1.eigenvalues j = X.trace.re := by
-    have := eig_sum_pow hX.1 1
+    have := (Rqc.trace_pow_eq_sum hX.1 1).symm
     simpa using this
   rw [specVec_eq hX.1, ← entropy_list hd (eigNorm_nonneg hX) (eigNorm_sum hX hT)]
   unfold NoisyStatement.vNE

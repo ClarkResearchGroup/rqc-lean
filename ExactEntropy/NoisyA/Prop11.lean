@@ -7,7 +7,7 @@ import ExactEntropy.NoisyA.Bridge
 
 Plan `writeups/noisy/thmA_formal_plan.md`, §4 row `Prop11`. Notation: `v = vRate (kraus B K)`,
 `γ = gRate (kraus B K)`, `Q_κ(t) = E π_κ(X_t)` (`ProdMoments.Q`, chain started at `X_0 = 1`),
-`Δ = ε³ + εη + η² + (v + γ)/d` (`ProdMoments.Delta`), `Δ₂ = ε⁴ + η² + (v + εη + η²)/d²` (`Fluct.Delta2`).
+`Δ = ε³ + εη + η² + (v + γ)/d` (`Delta`), `Δ₂ = ε⁴ + η² + (v + εη + η²)/d²` (`Delta2`).
 
 The comparison variable is `X_κ(t) = Q_κ(t) − π_κ(eul v γ t)` (`Xc`). By `chain_rec` and `eul_prod_step` it satisfies
 `X(t+1) = X(t) + 𝓛 X(t) + r(t)` (`Xc_step`), `X(0) = 0` (`Xc_init`: `X_0 = 1` has `m̃_k = 1 = eul_k(0)`),
@@ -34,28 +34,25 @@ namespace NoisyA.Prop11
 open ExactEntropyStatement (pathMeasure)
 open NoisyStatement (chain)
 open ProdMoments (Q)
+open NoisyA.Rates (Delta Delta_nonneg Delta2 Delta2_nonneg)
 
 universe u
 
 /-- the error scale `(Δ + Δ₂)/(v + γ) + (v + γ)` of Proposition 11 -/
 def errScale (d : ℕ) (v γ ε η : ℝ) : ℝ :=
-  (ProdMoments.Delta d v γ ε η + Fluct.Delta2 d v ε η) / (v + γ) + (v + γ)
-
-theorem Delta2_nonneg {d : ℕ} {v ε η : ℝ} (hv : 0 ≤ v) (hε : 0 ≤ ε) (hη : 0 ≤ η) :
-    0 ≤ Fluct.Delta2 d v ε η := by
-  unfold Fluct.Delta2; positivity
+  (Delta d v γ ε η + Delta2 d v ε η) / (v + γ) + (v + γ)
 
 theorem errScale_nonneg {d : ℕ} {v γ ε η : ℝ} (hv : 0 ≤ v) (hγ : 0 ≤ γ) (hε : 0 ≤ ε) (hη : 0 ≤ η) :
     0 ≤ errScale d v γ ε η := by
   unfold errScale
-  have := ProdMoments.Delta_nonneg (d := d) hv hγ hε hη
+  have := Delta_nonneg (d := d) hv hγ hε hη
   have := Delta2_nonneg (d := d) hv hε hη
   positivity
 
 /-- `Δ + Δ₂ ≤ errScale · (v + γ)` -/
 theorem Delta_le_errScale {d : ℕ} {v γ ε η : ℝ} (hv : 0 ≤ v) (hε : 0 ≤ ε) (hη : 0 ≤ η)
     (hpos : 0 < v + γ) :
-    ProdMoments.Delta d v γ ε η + Fluct.Delta2 d v ε η ≤ errScale d v γ ε η * (v + γ) := by
+    Delta d v γ ε η + Delta2 d v ε η ≤ errScale d v γ ε η * (v + γ) := by
   unfold errScale
   have h2 := Delta2_nonneg (d := d) hv hε hη
   rw [add_mul, div_mul_cancel₀ _ hpos.ne']
@@ -64,16 +61,16 @@ theorem Delta_le_errScale {d : ℕ} {v γ ε η : ℝ} (hv : 0 ≤ v) (hε : 0 �
 theorem vg_le_errScale {d : ℕ} {v γ ε η : ℝ} (hv : 0 ≤ v) (hγ : 0 ≤ γ) (hε : 0 ≤ ε) (hη : 0 ≤ η) :
     v + γ ≤ errScale d v γ ε η := by
   unfold errScale
-  have := ProdMoments.Delta_nonneg (d := d) hv hγ hε hη
+  have := Delta_nonneg (d := d) hv hγ hε hη
   have := Delta2_nonneg (d := d) hv hε hη
-  have : 0 ≤ (ProdMoments.Delta d v γ ε η + Fluct.Delta2 d v ε η) / (v + γ) := by positivity
+  have : 0 ≤ (Delta d v γ ε η + Delta2 d v ε η) / (v + γ) := by positivity
   linarith
 
 /-- `errScale ≤ 3 (ε³ + εη + η²)/(v + γ) + 2/d + (v + γ)` -/
 theorem errScale_le {d : ℕ} {v γ ε η : ℝ} (hd : 1 ≤ d) (hv : 0 ≤ v) (hγ : 0 ≤ γ) (hε : 0 ≤ ε) (hε1 : ε ≤ 1)
     (hη : 0 ≤ η) (hpos : 0 < v + γ) :
     errScale d v γ ε η ≤ 3 * ((ε ^ 3 + ε * η + η ^ 2) / (v + γ)) + 2 * (d : ℝ)⁻¹ + (v + γ) := by
-  unfold errScale ProdMoments.Delta Fluct.Delta2
+  unfold errScale Delta Delta2
   have hd1 : (1 : ℝ) ≤ d := by exact_mod_cast hd
   have hd0 : (0 : ℝ) < d := by linarith
   have hdd : (d : ℝ) ≤ (d : ℝ) ^ 2 := by nlinarith
@@ -195,16 +192,16 @@ theorem abs_res_le {d : ℕ} {ι : Type u} [Fintype ι] {B : Mat d} {K : ι → 
     (hC : ∀ κ : Multiset ℕ, (∀ k ∈ κ, 2 ≤ k) → κ.sum ≤ W → ∀ t : ℕ,
       |Q (kraus B K) (t + 1) κ - Q (kraus B K) t κ
           - Lop (vRate (kraus B K)) (gRate (kraus B K)) (Q (kraus B K) t) κ|
-        ≤ C * (ProdMoments.Delta d (vRate (kraus B K)) (gRate (kraus B K)) ε η
-            + Fluct.Delta2 d (vRate (kraus B K)) ε η)
+        ≤ C * (Delta d (vRate (kraus B K)) (gRate (kraus B K)) ε η
+            + Delta2 d (vRate (kraus B K)) ε η)
           * ∫ V, mt (2 * W + 1) (chain (kraus B K) t 1 V) ∂(pathMeasure t))
     (hC0 : 0 ≤ C) (hd : 2 ≤ d) (h : NF B K ε η)
     (hW : gRate (kraus B K) * W ≤ 1) (hvγ : vRate (kraus B K) + gRate (kraus B K) ≤ 1)
     {t : ℕ} {M Ma : ℝ} (hM : eul (vRate (kraus B K)) (gRate (kraus B K)) t W ≤ M)
     (hMa : Apriori.Emt (kraus B K) (2 * W + 1) t ≤ Ma) {κ : Multiset ℕ} (hκ : κ ∈ PW W) :
     |res (kraus B K) (vRate (kraus B K)) (gRate (kraus B K)) t κ|
-      ≤ C * (ProdMoments.Delta d (vRate (kraus B K)) (gRate (kraus B K)) ε η
-            + Fluct.Delta2 d (vRate (kraus B K)) ε η) * Ma
+      ≤ C * (Delta d (vRate (kraus B K)) (gRate (kraus B K)) ε η
+            + Delta2 d (vRate (kraus B K)) ε η) * Ma
         + (vRate (kraus B K) + gRate (kraus B K)) ^ 2 * eulErrC W M := by
   set v := vRate (kraus B K)
   set γ := gRate (kraus B K)
@@ -216,13 +213,13 @@ theorem abs_res_le {d : ℕ} {ι : Type u} [Fintype ι] {B : Mat d} {K : ι → 
   obtain ⟨hκ2, hκW⟩ := mem_PW.mp hκ
   have h1 := hC κ hκ2 hκW t
   have h2 := abs_eulErr_le hv0 hγ0 hW hvγ hM hκ
-  have hDD : 0 ≤ C * (ProdMoments.Delta d v γ ε η + Fluct.Delta2 d v ε η) := by
-    have := ProdMoments.Delta_nonneg (d := d) hv0 hγ0 hε0 hη0
+  have hDD : 0 ≤ C * (Delta d v γ ε η + Delta2 d v ε η) := by
+    have := Delta_nonneg (d := d) hv0 hγ0 hε0 hη0
     have := Delta2_nonneg (d := d) hv0 hε0 hη0
     positivity
-  have h3 : C * (ProdMoments.Delta d v γ ε η + Fluct.Delta2 d v ε η)
+  have h3 : C * (Delta d v γ ε η + Delta2 d v ε η)
       * ∫ V, mt (2 * W + 1) (chain (kraus B K) t 1 V) ∂(pathMeasure t)
-      ≤ C * (ProdMoments.Delta d v γ ε η + Fluct.Delta2 d v ε η) * Ma :=
+      ≤ C * (Delta d v γ ε η + Delta2 d v ε η) * Ma :=
     mul_le_mul_of_nonneg_left hMa hDD
   unfold res
   calc _ ≤ |Q (kraus B K) (t + 1) κ - Q (kraus B K) t κ - Lop v γ (Q (kraus B K) t) κ| + |eulErr v γ t κ| :=
@@ -239,7 +236,7 @@ theorem prop11_b (W : ℕ) {θ₀ : ℝ} (hθ : 0 < θ₀) : ∃ A c : ℝ, 0 �
       2 ≤ d → NF B K ε η → ε + η ≤ 1 / 6 → θ₀ * vRate (kraus B K) ≤ 2 * gRate (kraus B K) →
       0 < vRate (kraus B K) + gRate (kraus B K) → gRate (kraus B K) * W ≤ 1 →
       vRate (kraus B K) + gRate (kraus B K) ≤ 1 → η ≤ c →
-      ProdMoments.Delta d (vRate (kraus B K)) (gRate (kraus B K)) ε η ≤ c * gRate (kraus B K) →
+      Delta d (vRate (kraus B K)) (gRate (kraus B K)) ε η ≤ c * gRate (kraus B K) →
       ∀ t : ℕ, ∀ κ ∈ PW W,
         |Xc (kraus B K) (vRate (kraus B K)) (gRate (kraus B K)) t κ|
           ≤ A * errScale d (vRate (kraus B K)) (gRate (kraus B K)) ε η := by
@@ -279,9 +276,9 @@ theorem prop11_b (W : ℕ) {θ₀ : ℝ} (hθ : 0 < θ₀) : ∃ A c : ℝ, 0 �
   · subst hκ0; rw [Xc_empty, abs_zero]; positivity
   have hκp : κ ∈ PWp W := mem_PWp.mpr ⟨hκ0, hκ⟩
   -- the residual bound
-  set DD := ProdMoments.Delta d v γ ε η + Fluct.Delta2 d v ε η with hDD_def
+  set DD := Delta d v γ ε η + Delta2 d v ε η with hDD_def
   have hDD0 : 0 ≤ DD := by
-    have := ProdMoments.Delta_nonneg (d := d) hv0 hγ0 hε0 hη0
+    have := Delta_nonneg (d := d) hv0 hγ0 hε0 hη0
     have := Delta2_nonneg (d := d) hv0 hε0 hη0
     positivity
   set rbar := Cw * DD * Ma + (v + γ) ^ 2 * eulErrC W Me with hrbar_def
@@ -351,7 +348,7 @@ theorem prop11_a (W : ℕ) {T : ℝ} (hT : 0 ≤ T) : ∃ A : ℝ, 0 ≤ A ∧
       2 ≤ d → NF B K ε η → ε + η ≤ 1 / 6 →
       0 < vRate (kraus B K) + gRate (kraus B K) → gRate (kraus B K) * W ≤ 1 →
       vRate (kraus B K) + gRate (kraus B K) ≤ 1 →
-      ProdMoments.Delta d (vRate (kraus B K)) (gRate (kraus B K)) ε η ≤ vRate (kraus B K) + gRate (kraus B K) →
+      Delta d (vRate (kraus B K)) (gRate (kraus B K)) ε η ≤ vRate (kraus B K) + gRate (kraus B K) →
       ∀ t : ℕ, (vRate (kraus B K) + gRate (kraus B K)) * t ≤ T → ∀ κ ∈ PW W,
         |Xc (kraus B K) (vRate (kraus B K)) (gRate (kraus B K)) t κ|
           ≤ A * errScale d (vRate (kraus B K)) (gRate (kraus B K)) ε η := by
@@ -377,9 +374,9 @@ theorem prop11_a (W : ℕ) {T : ℝ} (hT : 0 ≤ T) : ∃ A : ℝ, 0 ≤ A ∧
   by_cases hκ0 : κ = 0
   · subst hκ0; rw [Xc_empty, abs_zero]; positivity
   have hκp : κ ∈ PWp W := mem_PWp.mpr ⟨hκ0, hκ⟩
-  set DD := ProdMoments.Delta d v γ ε η + Fluct.Delta2 d v ε η with hDD_def
+  set DD := Delta d v γ ε η + Delta2 d v ε η with hDD_def
   have hDD0 : 0 ≤ DD := by
-    have := ProdMoments.Delta_nonneg (d := d) hv0 hγ0 hε0 hη0
+    have := Delta_nonneg (d := d) hv0 hγ0 hε0 hη0
     have := Delta2_nonneg (d := d) hv0 hε0 hη0
     positivity
   set rbar := Cw * DD * Ma + (v + γ) ^ 2 * eulErrC W Me with hrbar_def

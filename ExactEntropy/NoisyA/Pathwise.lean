@@ -1,6 +1,7 @@
 import ExactEntropy.NoisyA.Frame
 import ExactEntropy.NoisyA.Statement
 import Mathlib.Tactic.Module
+import RqcLean.Channel.Kraus
 import RqcLean.Matrix.Basic
 import RqcLean.Matrix.Frame
 import RqcLean.Matrix.Poly
@@ -13,7 +14,7 @@ Plan `thmA_formal_plan.md`, §0 Decision 4, §3, §4 row `Pathwise`; tex `moment
 Lemma 6.
 
 **Setting (effect-chain convention of `NoisyA/Statement.lean`).** One step of the chain is
-`effStep (kraus B K) u X = B† σ B + 𝒩(σ)` with `σ = u† X u` and `𝒩(σ) = noiseMap K σ = ∑ᵢ Kᵢ† σ Kᵢ`
+`effStep (kraus B K) u X = B† σ B + 𝒩(σ)` with `σ = u† X u` and `𝒩(σ) = krausAdj K σ = ∑ᵢ Kᵢ† σ Kᵢ` (`Rqc.krausAdj`)
 (`effStep_kraus`, `effStep_kraus_herm`). All statements below are for an *arbitrary* `σ ⪰ 0`; `OneStep`
 instantiates `σ = u† X u` (PSD by `PosSemidef.conjTranspose_mul_mul_same`, and `tr σⁿ = tr Xⁿ` by
 `trace_pow_unitary_conj`). Hypotheses on `(B, K, ε, η)` are bundled in `PWh` (the fields of `NF` that are used;
@@ -56,9 +57,6 @@ local notation "𝕄" => Matrix (Fin d) (Fin d) ℂ
 
 /-! ## Definitions -/
 
-/-- the noise part `𝒩(σ) = ∑ᵢ Kᵢ† σ Kᵢ` of one effect-chain step -/
-def noiseMap (K : ι → 𝕄) (σ : 𝕄) : 𝕄 := ∑ i, (K i)ᴴ * σ * K i
-
 /-- first monitoring coefficient `c₁ = n tr(σⁿ C)` -/
 def monC1 (n : ℕ) (σ C : 𝕄) : ℝ := n * (σ ^ n * C).trace.re
 
@@ -67,7 +65,7 @@ def monC2 (n : ℕ) (σ C : 𝕄) : ℝ :=
   (n : ℝ) / 2 * ∑ a ∈ range (n - 1), (σ ^ (a + 1) * C * σ ^ (n - 1 - a) * C).trace.re
 
 /-- first-order noise term `n tr(σⁿ⁻¹ 𝒩(σ))` (the tex's `L_N` is `d^{n−1}` times this) -/
-def noiseL (n : ℕ) (K : ι → 𝕄) (σ : 𝕄) : ℝ := n * (σ ^ (n - 1) * noiseMap K σ).trace.re
+def noiseL (n : ℕ) (K : ι → 𝕄) (σ : 𝕄) : ℝ := n * (σ ^ (n - 1) * krausAdj K σ).trace.re
 
 /-- hypotheses of the pathwise bounds: `B` Hermitian, `‖B − 1‖ ≤ ε`, `‖∑Kᵢ†Kᵢ‖, ‖∑KᵢKᵢ†‖ ≤ η` (Loewner form) -/
 structure PWh (B : 𝕄) (K : ι → 𝕄) (ε η : ℝ) : Prop where
@@ -82,13 +80,12 @@ theorem NF.toPW {B : Mat d} {K : ι → Mat d} {ε η : ℝ} (h : NF B K ε η) 
 
 /-- one step of the effect chain for `kraus B K` -/
 theorem effStep_kraus (B : 𝕄) (K : ι → 𝕄) (u : ExactEntropyStatement.U d) (X : 𝕄) :
-    effStep (kraus B K) u X = Bᴴ * ((u : 𝕄)ᴴ * X * u) * B + noiseMap K ((u : 𝕄)ᴴ * X * u) := by
-  simp only [effStep, Fintype.sum_option, noiseMap]
-  rfl
+    effStep (kraus B K) u X = Bᴴ * ((u : 𝕄)ᴴ * X * u) * B + krausAdj K ((u : 𝕄)ᴴ * X * u) := by
+  exact krausAdj_option K B _
 
 theorem effStep_kraus_herm {B : 𝕄} (hB : B.IsHermitian) (K : ι → 𝕄) (u : ExactEntropyStatement.U d)
     (X : 𝕄) :
-    effStep (kraus B K) u X = B * ((u : 𝕄)ᴴ * X * u) * B + noiseMap K ((u : 𝕄)ᴴ * X * u) := by
+    effStep (kraus B K) u X = B * ((u : 𝕄)ᴴ * X * u) * B + krausAdj K ((u : 𝕄)ᴴ * X * u) := by
   rw [effStep_kraus, hB.eq]
 
 /-- `tr (u† X u)ⁿ = tr Xⁿ` for unitary `u` -/
@@ -154,10 +151,10 @@ theorem Bs_bounds {B : 𝕄} (hB : B.IsHermitian) {ε s : ℝ} (hs : 0 ≤ s) (h
   · have := psd_comb hhi PosSemidef.one hs (by linarith : (0 : ℝ) ≤ 1 - s * ε)
     convert this using 1; module
 
-/-- the noise map in the `K σ K†` form of `PeierlsExt` -/
-private theorem noiseMap_eq (K : ι → 𝕄) (σ : 𝕄) :
-    noiseMap K σ = ∑ i, (fun i => (K i)ᴴ) i * σ * ((fun i => (K i)ᴴ) i)ᴴ := by
-  simp only [noiseMap, conjTranspose_conjTranspose]
+/-- the noise map `Φ*` in the `K σ K†` form of `Rqc.noise_pow_le` (for the adjoint family `Kᵢ†`) -/
+private theorem krausAdj_eq_sum (K : ι → 𝕄) (σ : 𝕄) :
+    krausAdj K σ = ∑ i, (fun i => (K i)ᴴ) i * σ * ((fun i => (K i)ᴴ) i)ᴴ := by
+  simp only [krausAdj, conjTranspose_conjTranspose]
 
 private theorem eta_swap₁ {K : ι → 𝕄} {η : ℝ} (h : (η • (1 : 𝕄) - ∑ i, (K i)ᴴ * K i).PosSemidef) :
     (η • (1 : 𝕄) - ∑ i, (fun i => (K i)ᴴ) i * ((fun i => (K i)ᴴ) i)ᴴ).PosSemidef := by
@@ -166,9 +163,6 @@ private theorem eta_swap₁ {K : ι → 𝕄} {η : ℝ} (h : (η • (1 : 𝕄)
 private theorem eta_swap₂ {K : ι → 𝕄} {η : ℝ} (h : (η • (1 : 𝕄) - ∑ i, K i * (K i)ᴴ).PosSemidef) :
     (η • (1 : 𝕄) - ∑ i, ((fun i => (K i)ᴴ) i)ᴴ * (fun i => (K i)ᴴ) i).PosSemidef := by
   simpa only [conjTranspose_conjTranspose] using h
-
-theorem noiseMap_posSemidef (K : ι → 𝕄) {σ : 𝕄} (hσ : σ.PosSemidef) : (noiseMap K σ).PosSemidef :=
-  posSemidef_sum _ fun i _ => hσ.conjTranspose_mul_mul_same (K i)
 
 /-! ## Identification of the coefficients -/
 
@@ -251,22 +245,22 @@ theorem fam2_tail {σ B : 𝕄} {K : ι → 𝕄} (hσ : σ.PosSemidef) (hB : B.
     (hε1 : ε ≤ 1) (hη0 : 0 ≤ η) (hη1 : η ≤ 1) (hlo : (B - 1 + ε • (1 : 𝕄)).PosSemidef)
     (hhi : (ε • (1 : 𝕄) - (B - 1)).PosSemidef) (h₁ : (η • (1 : 𝕄) - ∑ i, (K i)ᴴ * K i).PosSemidef)
     (h₂ : (η • (1 : 𝕄) - ∑ i, K i * (K i)ᴴ).PosSemidef) {n : ℕ} (hn : 1 ≤ n) {j : ℕ} (hj : 1 ≤ j) :
-    |((B * σ * B + noiseMap K σ) ^ n).trace.re -
-        ∑ k ∈ range j, (trace (Rqc.addSmulPowCoeff (B * σ * B) (noiseMap K σ) n k)).re|
+    |((B * σ * B + krausAdj K σ) ^ n).trace.re -
+        ∑ k ∈ range j, (trace (Rqc.addSmulPowCoeff (B * σ * B) (krausAdj K σ) n k)).re|
       ≤ polyTailConst n * (5 ^ n * (σ ^ n).trace.re) * η ^ j := by
   have hT0 : 0 ≤ (σ ^ n).trace.re := trace_pow_nonneg hσ n
   have hB4 := B_sq_le hB hε1 hlo hhi
   have hB4' : ((4 : ℝ) • (1 : 𝕄) - Bᴴ * B).PosSemidef := by rw [hB.eq]; rw [hB.eq] at hB4; exact hB4
   refine scale_bound hj (by have := polyTailConst_nonneg n; positivity) hη0 hη1 fun R hR hηR => ?_
-  refine trace_re_add_smul_pow_tail_le (B * σ * B) (noiseMap K σ) n hR (fun s hs hsR => ?_) j
+  refine trace_re_add_smul_pow_tail_le (B * σ * B) (krausAdj K σ) n hR (fun s hs hsR => ?_) j
   rw [coe_smul_eq]
-  have hP : (B * σ * B + s • noiseMap K σ).PosSemidef := by
-    have := (hσ.mul_mul_conjTranspose_same B).add ((noiseMap_posSemidef K hσ).smul hs)
+  have hP : (B * σ * B + s • krausAdj K σ).PosSemidef := by
+    have := (hσ.mul_mul_conjTranspose_same B).add ((posSemidef_krausAdj K hσ).smul hs)
     rwa [hB.eq] at this
   rw [abs_of_nonneg (trace_pow_nonneg hP n)]
   have h := noise_add_le (fun i => (K i)ᴴ) B hσ hη0 (by norm_num : (0 : ℝ) ≤ 4) (eta_swap₁ h₁)
     (eta_swap₂ h₂) hB4 hB4' hs hn
-  rw [← noiseMap_eq, hB.eq] at h
+  rw [← krausAdj_eq_sum, hB.eq] at h
   have hsη : s * η ≤ 1 := by nlinarith
   calc _ ≤ (4 + s * η) ^ n * (σ ^ n).trace.re := h
     _ ≤ 5 ^ n * (σ ^ n).trace.re := by
@@ -279,18 +273,18 @@ theorem fam3 {σ B : 𝕄} {K : ι → 𝕄} (hσ : σ.PosSemidef) (hB : B.IsHer
     (hε0 : 0 ≤ ε) (hε1 : ε ≤ 1) (hη0 : 0 ≤ η) (hlo : (B - 1 + ε • (1 : 𝕄)).PosSemidef)
     (hhi : (ε • (1 : 𝕄) - (B - 1)).PosSemidef) (h₁ : (η • (1 : 𝕄) - ∑ i, (K i)ᴴ * K i).PosSemidef)
     (h₂ : (η • (1 : 𝕄) - ∑ i, K i * (K i)ᴴ).PosSemidef) {n : ℕ} (hn : 1 ≤ n) :
-    |((B * σ * B) ^ (n - 1) * noiseMap K σ).trace.re - (σ ^ (n - 1) * noiseMap K σ).trace.re|
+    |((B * σ * B) ^ (n - 1) * krausAdj K σ).trace.re - (σ ^ (n - 1) * krausAdj K σ).trace.re|
       ≤ polyTailConst ((n - 1) * (1 + 1)) * (4 ^ (n - 1) * η * (σ ^ n).trace.re) * ε := by
   have hT0 : 0 ≤ (σ ^ n).trace.re := trace_pow_nonneg hσ n
-  set f : ℝ → 𝕄 := fun s => ((1 + s • (B - 1)) * σ * (1 + s • (B - 1))) ^ (n - 1) * noiseMap K σ
+  set f : ℝ → 𝕄 := fun s => ((1 + s • (B - 1)) * σ * (1 + s • (B - 1))) ^ (n - 1) * krausAdj K σ
     with hfdef
   have hBs : IsPolyMat 1 (fun s : ℝ => (1 : 𝕄) + s • (B - 1)) :=
     (Rqc.IsPolyMat.const 1 (1 : 𝕄)).add (Rqc.IsPolyMat.smul_id_real (B - 1))
   have hpoly : IsPolyMat ((n - 1) * (1 + 1)) f :=
-    ((hBs.mul_const σ).mul hBs |>.pow (n - 1)).mul_const (noiseMap K σ)
-  have hf1 : f 1 = (B * σ * B) ^ (n - 1) * noiseMap K σ := by
+    ((hBs.mul_const σ).mul hBs |>.pow (n - 1)).mul_const (krausAdj K σ)
+  have hf1 : f 1 = (B * σ * B) ^ (n - 1) * krausAdj K σ := by
     simp only [hfdef, one_smul, add_sub_cancel]
-  have hf0 : f 0 = σ ^ (n - 1) * noiseMap K σ := by
+  have hf0 : f 0 = σ ^ (n - 1) * krausAdj K σ := by
     simp only [hfdef, zero_smul, add_zero, Matrix.one_mul, Matrix.mul_one]
   rw [← hf1, ← hf0]
   have pos : 0 ≤ polyTailConst ((n - 1) * (1 + 1)) * (4 ^ (n - 1) * η * (σ ^ n).trace.re) := by
@@ -306,7 +300,7 @@ theorem fam3 {σ B : 𝕄} {K : ι → 𝕄} (hσ : σ.PosSemidef) (hB : B.IsHer
       rwa [hH.eq]
     have h := noise_cross_le (fun i => (K i)ᴴ) (1 + s • (B - 1)) hσ hη0
       (by norm_num : (0 : ℝ) ≤ 4) (eta_swap₁ h₁) (eta_swap₂ h₂) h4' h4'' hn
-    rw [← noiseMap_eq, hH.eq] at h
+    rw [← krausAdj_eq_sum, hH.eq] at h
     simp only [hfdef]
     rw [abs_of_nonneg h.1]
     exact h.2
@@ -317,7 +311,7 @@ theorem fam3 {σ B : 𝕄} {K : ι → 𝕄} (hσ : σ.PosSemidef) (hB : B.IsHer
 /-- (eq:step1) core form -/
 theorem step1_core {σ B : 𝕄} {K : ι → 𝕄} {ε η : ℝ} (hP : PWh B K ε η) (hσ : σ.PosSemidef)
     (hε0 : 0 ≤ ε) (hε : ε ≤ 1 / 3) (hη0 : 0 ≤ η) (hη1 : η ≤ 1) {n : ℕ} (hn : 1 ≤ n) :
-    |((B * σ * B + noiseMap K σ) ^ n).trace.re -
+    |((B * σ * B + krausAdj K σ) ^ n).trace.re -
         ((σ ^ n).trace.re + monC1 n σ (B * B - 1) + monC2 n σ (B * B - 1) + noiseL n K σ)|
       ≤ (polyTailConst n * 5 ^ n + polyTailConst n * 2 ^ n * 27 +
           n * (polyTailConst ((n - 1) * (1 + 1)) * 4 ^ (n - 1))) *
@@ -339,14 +333,14 @@ theorem step1_core {σ B : 𝕄} {K : ι → 𝕄} {ε η : ℝ} (hP : PWh B K �
   have hKa : 0 ≤ Ka := by have := polyTailConst_nonneg n; positivity
   have hKb : 0 ≤ Kb := by have := polyTailConst_nonneg n; positivity
   have hKc : 0 ≤ Kc := by have := polyTailConst_nonneg ((n - 1) * (1 + 1)); positivity
-  have key : ((B * σ * B + noiseMap K σ) ^ n).trace.re -
+  have key : ((B * σ * B + krausAdj K σ) ^ n).trace.re -
         ((σ ^ n).trace.re + monC1 n σ (B * B - 1) + monC2 n σ (B * B - 1) + noiseL n K σ) =
-      (((B * σ * B + noiseMap K σ) ^ n).trace.re - (((B * σ * B) ^ n).trace.re +
-        n * ((B * σ * B) ^ (n - 1) * noiseMap K σ).trace.re)) +
+      (((B * σ * B + krausAdj K σ) ^ n).trace.re - (((B * σ * B) ^ n).trace.re +
+        n * ((B * σ * B) ^ (n - 1) * krausAdj K σ).trace.re)) +
       (((B * σ * B) ^ n).trace.re - ((σ ^ n).trace.re + monC1 n σ (B * B - 1) +
         monC2 n σ (B * B - 1))) +
-      n * (((B * σ * B) ^ (n - 1) * noiseMap K σ).trace.re -
-        (σ ^ (n - 1) * noiseMap K σ).trace.re) := by
+      n * (((B * σ * B) ^ (n - 1) * krausAdj K σ).trace.re -
+        (σ ^ (n - 1) * krausAdj K σ).trace.re) := by
     unfold noiseL; ring
   rw [key]
   have hn0 : (0 : ℝ) ≤ n := Nat.cast_nonneg n
@@ -378,7 +372,7 @@ theorem step1_core {σ B : 𝕄} {K : ι → 𝕄} {ε η : ℝ} (hP : PWh B K �
 /-- zeroth-order core form: `|tr Yⁿ − tr σⁿ| ≤ C(ε + η) tr σⁿ` -/
 theorem zeroth_core {σ B : 𝕄} {K : ι → 𝕄} {ε η : ℝ} (hP : PWh B K ε η) (hσ : σ.PosSemidef)
     (hε0 : 0 ≤ ε) (hε : ε ≤ 1 / 3) (hη0 : 0 ≤ η) (hη1 : η ≤ 1) {n : ℕ} (hn : 1 ≤ n) :
-    |((B * σ * B + noiseMap K σ) ^ n).trace.re - (σ ^ n).trace.re|
+    |((B * σ * B + krausAdj K σ) ^ n).trace.re - (σ ^ n).trace.re|
       ≤ (polyTailConst n * 5 ^ n + polyTailConst n * 2 ^ n * 3) * (ε + η) * (σ ^ n).trace.re := by
   have hT0 : 0 ≤ (σ ^ n).trace.re := trace_pow_nonneg hσ n
   set F := frame hσ
@@ -389,7 +383,7 @@ theorem zeroth_core {σ B : 𝕄} {K : ι → 𝕄} {ε η : ℝ} (hP : PWh B K 
   simp only [sum_range_one, trace_coef_zero_re, pow_one] at e1
   simp only [sum_range_one, frame_coef_zero hF, pow_one] at e2
   have hK : 0 ≤ polyTailConst n := polyTailConst_nonneg n
-  have hA := abs_sub_le ((B * σ * B + noiseMap K σ) ^ n).trace.re ((B * σ * B) ^ n).trace.re
+  have hA := abs_sub_le ((B * σ * B + krausAdj K σ) ^ n).trace.re ((B * σ * B) ^ n).trace.re
     (σ ^ n).trace.re
   have : polyTailConst n * (5 ^ n * (σ ^ n).trace.re) * η + polyTailConst n *
       (2 ^ n * (σ ^ n).trace.re) * (3 * ε) ≤
@@ -402,7 +396,7 @@ theorem zeroth_core {σ B : 𝕄} {K : ι → 𝕄} {ε η : ℝ} (hP : PWh B K 
 /-- first-order core form: `|tr Yⁿ − tr σⁿ − c₁| ≤ C(ε² + η) tr σⁿ` -/
 theorem first_core {σ B : 𝕄} {K : ι → 𝕄} {ε η : ℝ} (hP : PWh B K ε η) (hσ : σ.PosSemidef)
     (hε0 : 0 ≤ ε) (hε : ε ≤ 1 / 3) (hη0 : 0 ≤ η) (hη1 : η ≤ 1) {n : ℕ} (hn : 1 ≤ n) :
-    |((B * σ * B + noiseMap K σ) ^ n).trace.re - ((σ ^ n).trace.re + monC1 n σ (B * B - 1))|
+    |((B * σ * B + krausAdj K σ) ^ n).trace.re - ((σ ^ n).trace.re + monC1 n σ (B * B - 1))|
       ≤ (polyTailConst n * 5 ^ n + polyTailConst n * 2 ^ n * 9) * (ε ^ 2 + η) * (σ ^ n).trace.re := by
   have hT0 : 0 ≤ (σ ^ n).trace.re := trace_pow_nonneg hσ n
   set F := frame hσ
@@ -414,7 +408,7 @@ theorem first_core {σ B : 𝕄} {K : ι → 𝕄} {ε η : ℝ} (hP : PWh B K �
   simp only [sum_range_succ, sum_range_zero, zero_add, frame_coef_zero hF, frame_coef_one hF _ hn]
     at e2
   have hK : 0 ≤ polyTailConst n := polyTailConst_nonneg n
-  have hA := abs_sub_le ((B * σ * B + noiseMap K σ) ^ n).trace.re ((B * σ * B) ^ n).trace.re
+  have hA := abs_sub_le ((B * σ * B + krausAdj K σ) ^ n).trace.re ((B * σ * B) ^ n).trace.re
     ((σ ^ n).trace.re + monC1 n σ (B * B - 1))
   have : polyTailConst n * (5 ^ n * (σ ^ n).trace.re) * η + polyTailConst n *
       (2 ^ n * (σ ^ n).trace.re) * (3 * ε) ^ 2 ≤
@@ -471,15 +465,15 @@ theorem monC_core {σ B : 𝕄} {ε : ℝ} (hσ : σ.PosSemidef) (hB : B.IsHermi
 theorem noise_first_core {σ : 𝕄} {K : ι → 𝕄} {η : ℝ} (hσ : σ.PosSemidef) (hη0 : 0 ≤ η)
     (h₁ : (η • (1 : 𝕄) - ∑ i, (K i)ᴴ * K i).PosSemidef)
     (h₂ : (η • (1 : 𝕄) - ∑ i, K i * (K i)ᴴ).PosSemidef) {n : ℕ} (hn : 1 ≤ n) :
-    0 ≤ (σ ^ (n - 1) * noiseMap K σ).trace.re ∧
-      (σ ^ (n - 1) * noiseMap K σ).trace.re ≤ η * (σ ^ n).trace.re := by
+    0 ≤ (σ ^ (n - 1) * krausAdj K σ).trace.re ∧
+      (σ ^ (n - 1) * krausAdj K σ).trace.re ≤ η * (σ ^ n).trace.re := by
   have h1 : ((1 : ℝ) • (1 : 𝕄) - 1 * (1 : 𝕄)ᴴ).PosSemidef := by
     rw [conjTranspose_one, Matrix.mul_one, one_smul, sub_self]; exact PosSemidef.zero
   have h1' : ((1 : ℝ) • (1 : 𝕄) - (1 : 𝕄)ᴴ * 1).PosSemidef := by
     rw [conjTranspose_one, Matrix.mul_one, one_smul, sub_self]; exact PosSemidef.zero
   have h := noise_cross_le (fun i => (K i)ᴴ) 1 hσ hη0 zero_le_one (eta_swap₁ h₁) (eta_swap₂ h₂)
     h1 h1' hn
-  rw [← noiseMap_eq] at h
+  rw [← krausAdj_eq_sum] at h
   simp only [Matrix.one_mul, conjTranspose_one, Matrix.mul_one, one_pow] at h
   exact ⟨h.1, by linarith [h.2]⟩
 
@@ -490,7 +484,7 @@ theorem noise_first_core {σ : 𝕄} {K : ι → 𝕄} {η : ℝ} (hσ : σ.PosS
 theorem pathwise_step1 (n : ℕ) (hn : 1 ≤ n) : ∃ C : ℝ, 0 ≤ C ∧
     ∀ {d : ℕ} {ι : Type*} [Fintype ι] (B : Mat d) (K : ι → Mat d) (σ : Mat d) {ε η : ℝ},
       PWh B K ε η → σ.PosSemidef → 0 ≤ ε → ε ≤ 1 / 3 → 0 ≤ η → η ≤ 1 →
-      |(d : ℝ) ^ (n - 1) * ((B * σ * B + noiseMap K σ) ^ n).trace.re -
+      |(d : ℝ) ^ (n - 1) * ((B * σ * B + krausAdj K σ) ^ n).trace.re -
           (d : ℝ) ^ (n - 1) * ((σ ^ n).trace.re + monC1 n σ (B * B - 1) + monC2 n σ (B * B - 1) +
             noiseL n K σ)|
         ≤ C * (ε ^ 3 + ε * η + η ^ 2) * ((d : ℝ) ^ (n - 1) * (σ ^ n).trace.re) := by
@@ -505,7 +499,7 @@ theorem pathwise_step1 (n : ℕ) (hn : 1 ≤ n) : ∃ C : ℝ, 0 ≤ C ∧
 theorem pathwise_zeroth (n : ℕ) (hn : 1 ≤ n) : ∃ C : ℝ, 0 ≤ C ∧
     ∀ {d : ℕ} {ι : Type*} [Fintype ι] (B : Mat d) (K : ι → Mat d) (σ : Mat d) {ε η : ℝ},
       PWh B K ε η → σ.PosSemidef → 0 ≤ ε → ε ≤ 1 / 3 → 0 ≤ η → η ≤ 1 →
-      |(d : ℝ) ^ (n - 1) * ((B * σ * B + noiseMap K σ) ^ n).trace.re -
+      |(d : ℝ) ^ (n - 1) * ((B * σ * B + krausAdj K σ) ^ n).trace.re -
           (d : ℝ) ^ (n - 1) * (σ ^ n).trace.re|
         ≤ C * (ε + η) * ((d : ℝ) ^ (n - 1) * (σ ^ n).trace.re) := by
   refine ⟨polyTailConst n * 5 ^ n + polyTailConst n * 2 ^ n * 3, ?_, ?_⟩
@@ -518,7 +512,7 @@ theorem pathwise_zeroth (n : ℕ) (hn : 1 ≤ n) : ∃ C : ℝ, 0 ≤ C ∧
 theorem pathwise_first (n : ℕ) (hn : 1 ≤ n) : ∃ C : ℝ, 0 ≤ C ∧
     ∀ {d : ℕ} {ι : Type*} [Fintype ι] (B : Mat d) (K : ι → Mat d) (σ : Mat d) {ε η : ℝ},
       PWh B K ε η → σ.PosSemidef → 0 ≤ ε → ε ≤ 1 / 3 → 0 ≤ η → η ≤ 1 →
-      |(d : ℝ) ^ (n - 1) * ((B * σ * B + noiseMap K σ) ^ n).trace.re -
+      |(d : ℝ) ^ (n - 1) * ((B * σ * B + krausAdj K σ) ^ n).trace.re -
           (d : ℝ) ^ (n - 1) * ((σ ^ n).trace.re + monC1 n σ (B * B - 1))|
         ≤ C * (ε ^ 2 + η) * ((d : ℝ) ^ (n - 1) * (σ ^ n).trace.re) := by
   refine ⟨polyTailConst n * 5 ^ n + polyTailConst n * 2 ^ n * 9, ?_, ?_⟩
@@ -557,7 +551,7 @@ theorem pathwise_monC (n : ℕ) (hn : 1 ≤ n) : ∃ C : ℝ, 0 ≤ C ∧
 theorem pathwise_first_full (n : ℕ) (hn : 1 ≤ n) : ∃ C : ℝ, 0 ≤ C ∧
     ∀ {d : ℕ} {ι : Type*} [Fintype ι] (B : Mat d) (K : ι → Mat d) (σ : Mat d) {ε η : ℝ},
       PWh B K ε η → σ.PosSemidef → 0 ≤ ε → ε ≤ 1 / 3 → 0 ≤ η → η ≤ 1 →
-      |(d : ℝ) ^ (n - 1) * ((B * σ * B + noiseMap K σ) ^ n).trace.re -
+      |(d : ℝ) ^ (n - 1) * ((B * σ * B + krausAdj K σ) ^ n).trace.re -
           (d : ℝ) ^ (n - 1) * ((σ ^ n).trace.re + monC1 n σ (B * B - 1) + noiseL n K σ)|
         ≤ C * (ε ^ 2 + ε * η + η ^ 2) * ((d : ℝ) ^ (n - 1) * (σ ^ n).trace.re) := by
   obtain ⟨C₁, hC₁, h₁⟩ := pathwise_step1 n hn
@@ -571,9 +565,9 @@ theorem pathwise_first_full (n : ℕ) (hn : 1 ≤ n) : ∃ C : ℝ, 0 ≤ C ∧
   have hT0 : 0 ≤ T₀ := mul_nonneg (by positivity) (trace_pow_nonneg hσ n)
   have hD : 0 ≤ D := by positivity
   have hε3 : ε ^ 3 ≤ ε ^ 2 := by nlinarith [pow_nonneg hε0 2]
-  have e : D * ((B * σ * B + noiseMap K σ) ^ n).trace.re -
+  have e : D * ((B * σ * B + krausAdj K σ) ^ n).trace.re -
       D * ((σ ^ n).trace.re + monC1 n σ (B * B - 1) + noiseL n K σ) =
-      (D * ((B * σ * B + noiseMap K σ) ^ n).trace.re -
+      (D * ((B * σ * B + krausAdj K σ) ^ n).trace.re -
         D * ((σ ^ n).trace.re + monC1 n σ (B * B - 1) + monC2 n σ (B * B - 1) + noiseL n K σ)) +
       D * monC2 n σ (B * B - 1) := by ring
   rw [e]
@@ -600,7 +594,7 @@ theorem noiseL_bounds {B : Mat d} {K : ι → Mat d} {ε η : ℝ} (hP : PWh B K
   unfold noiseL
   constructor
   · positivity
-  · calc (d : ℝ) ^ (n - 1) * (n * (σ ^ (n - 1) * noiseMap K σ).trace.re)
+  · calc (d : ℝ) ^ (n - 1) * (n * (σ ^ (n - 1) * krausAdj K σ).trace.re)
         ≤ (d : ℝ) ^ (n - 1) * (n * (η * (σ ^ n).trace.re)) :=
           mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left h2 hn0) hD
       _ = _ := by ring

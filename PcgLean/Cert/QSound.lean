@@ -208,18 +208,6 @@ lemma fmin_le (lo hi : ℚ) (w : ℝ) (h1 : (lo : ℝ) ≤ w) (h2 : w ≤ (hi : 
     nlinarith [mul_nonneg (sub_nonneg.2 h2) (by linarith : (0:ℝ) ≤ w + hi - 1)]
 
 
-lemma q_cast_tilt (a p : ℚ) : ((Cert.tilt a p : ℚ) : ℝ) = PCG.tilt (a : ℝ) (p : ℝ) := by
-  unfold Cert.tilt PCG.tilt
-  push_cast
-  rfl
-
-lemma q_cast_sig (cs : Case) (s p : ℚ) :
-    ((sig cs s p : ℚ) : ℝ)
-      = (1 - (s : ℝ)) * PCG.tilt (cs.a0 : ℝ) (p : ℝ) + (s : ℝ) * PCG.tilt (cs.a1 : ℝ) (p : ℝ) := by
-  unfold sig
-  push_cast
-  rw [q_cast_tilt, q_cast_tilt]
-
 /-- exact linearisation `t_a(p) - a = g e / (1 - k e)`. -/
 lemma tilt_sub_formula {a p : ℝ} (ha : a ∈ Ioo (0:ℝ) 1) (hp : p ∈ Icc (0:ℝ) 1) :
     PCG.tilt a p - a = 2 * a * (1 - a) * (2 * p - 1) / (1 - (1 - 2 * a) * (2 * p - 1)) := by
@@ -229,22 +217,6 @@ lemma tilt_sub_formula {a p : ℝ} (ha : a ∈ Ioo (0:ℝ) 1) (hp : p ∈ Icc (0
   unfold PCG.tilt
   field_simp
   ring
-
-lemma q_tilt_mono_p {a p q : ℝ} (ha : a ∈ Ioo (0:ℝ) 1) (hp : 0 ≤ p) (hpq : p ≤ q) (hq : q ≤ 1) :
-    PCG.tilt a p ≤ PCG.tilt a q := by
-  have hDp := tilt_denom_pos ha ⟨hp, hpq.trans hq⟩
-  have hDq := tilt_denom_pos ha ⟨hp.trans hpq, hq⟩
-  unfold PCG.tilt
-  rw [div_le_div_iff₀ hDp hDq]
-  nlinarith [mul_nonneg (mul_nonneg ha.1.le (by linarith [ha.2] : (0:ℝ) ≤ 1 - a)) (sub_nonneg.2 hpq)]
-
-lemma q_tilt_mono_a {a a' p : ℝ} (ha : a ∈ Ioo (0:ℝ) 1) (ha' : a' ∈ Ioo (0:ℝ) 1) (haa : a ≤ a')
-    (hp : p ∈ Icc (0:ℝ) 1) : PCG.tilt a p ≤ PCG.tilt a' p := by
-  have hDa := tilt_denom_pos ha hp
-  have hDa' := tilt_denom_pos ha' hp
-  unfold PCG.tilt
-  rw [div_le_div_iff₀ hDa hDa']
-  nlinarith [mul_nonneg (mul_nonneg hp.1 (by linarith [hp.2] : (0:ℝ) ≤ 1 - p)) (sub_nonneg.2 haa)]
 
 lemma tilt_denom' {a p : ℝ} (ha : a ∈ Ioo (0:ℝ) 1) (hp : p ∈ Icc (0:ℝ) 1) :
     0 < 1 - (1 - 2 * a) * (2 * p - 1) := by
@@ -299,8 +271,8 @@ lemma branch_bounds {a p p1 p2 W E : ℝ} (ha : a ∈ Ioo (0:ℝ) 1) (hp : p ∈
     ∧ |PCG.tilt a p - a| ≤ 2 * a * (1 - a) / (1 - |1 - 2 * a| * E) * |2 * p - 1| := by
   refine ⟨?_, tilt_abs_ub ha hp hE hE3⟩
   have ht := tilt_mem_Icc ha hp
-  have hm1 : PCG.tilt a p1 ≤ PCG.tilt a p := q_tilt_mono_p ha hp1 hpp hp.2
-  have hm2 : PCG.tilt a p ≤ PCG.tilt a p2 := q_tilt_mono_p ha hp.1 hpp' hp2
+  have hm1 : PCG.tilt a p1 ≤ PCG.tilt a p := tilt_mono_of_le ha hp1 hpp hp.2
+  have hm2 : PCG.tilt a p ≤ PCG.tilt a p2 := tilt_mono_of_le ha hp.1 hpp' hp2
   have hWl := klb_lower ha ht (fun w h1 h2 => hW w
     (le_trans (min_le_min le_rfl hm1) h1) (le_trans h2 (max_le_max le_rfl hm2)))
   have hWpos : 0 < W := by
@@ -417,11 +389,11 @@ lemma main_real {th C as a0 a1 asg s p s1 s2 p1 p2 Ws W0 W1 Wg E Thi : ℝ}
       mul_le_mul hss B1 hL1nn hs0
     linarith
   -- sigma
-  have m0 : PCG.tilt a0 p1 ≤ PCG.tilt a0 p := q_tilt_mono_p ha0 hp1 hpp hpI.2
-  have m1 : PCG.tilt a1 p1 ≤ PCG.tilt a1 p := q_tilt_mono_p ha1 hp1 hpp hpI.2
-  have n0 : PCG.tilt a0 p ≤ PCG.tilt a0 p2 := q_tilt_mono_p ha0 hpI.1 hpp' hp2
-  have n1 : PCG.tilt a1 p ≤ PCG.tilt a1 p2 := q_tilt_mono_p ha1 hpI.1 hpp' hp2
-  have d01 : PCG.tilt a0 p ≤ PCG.tilt a1 p := q_tilt_mono_a ha0 ha1 ha01 hpI
+  have m0 : PCG.tilt a0 p1 ≤ PCG.tilt a0 p := tilt_mono_of_le ha0 hp1 hpp hpI.2
+  have m1 : PCG.tilt a1 p1 ≤ PCG.tilt a1 p := tilt_mono_of_le ha1 hp1 hpp hpI.2
+  have n0 : PCG.tilt a0 p ≤ PCG.tilt a0 p2 := tilt_mono_of_le ha0 hpI.1 hpp' hp2
+  have n1 : PCG.tilt a1 p ≤ PCG.tilt a1 p2 := tilt_mono_of_le ha1 hpI.1 hpp' hp2
+  have d01 : PCG.tilt a0 p ≤ PCG.tilt a1 p := tilt_mono_a ha0 ha1 hpI ha01
   have hσA : (1 - s1) * PCG.tilt a0 p1 + s1 * PCG.tilt a1 p1
       ≤ (1 - s) * PCG.tilt a0 p + s * PCG.tilt a1 p := by
     linarith [mul_nonneg (by linarith : (0:ℝ) ≤ 1 - s1) (sub_nonneg.2 m0),
@@ -546,15 +518,15 @@ theorem testQ_sound (cs : Case) (hv : cs.Valid) {s1 s2 p1 p2 : ℚ}
     rwa [hWsd] at this
   · intro w h1 h2
     have := fmax_ge (min cs.a0 (Cert.tilt cs.a0 p1)) (max cs.a0 (Cert.tilt cs.a0 p2)) w
-      (by rw [Rat.cast_min, q_cast_tilt]; exact h1) (by rw [Rat.cast_max, q_cast_tilt]; exact h2)
+      (by rw [Rat.cast_min, cast_tilt]; exact h1) (by rw [Rat.cast_max, cast_tilt]; exact h2)
     rwa [hW0d] at this
   · intro w h1 h2
     have := fmax_ge (min cs.a1 (Cert.tilt cs.a1 p1)) (max cs.a1 (Cert.tilt cs.a1 p2)) w
-      (by rw [Rat.cast_min, q_cast_tilt]; exact h1) (by rw [Rat.cast_max, q_cast_tilt]; exact h2)
+      (by rw [Rat.cast_min, cast_tilt]; exact h1) (by rw [Rat.cast_max, cast_tilt]; exact h2)
     rwa [hW1d] at this
   · intro w h1 h2
     have := fmin_le (min cs.asg (sig cs s1 p1)) (max cs.asg (sig cs s2 p2)) w
-      (by rw [Rat.cast_min, q_cast_sig]; exact h1) (by rw [Rat.cast_max, q_cast_sig]; exact h2)
+      (by rw [Rat.cast_min, cast_sig]; exact h1) (by rw [Rat.cast_max, cast_sig]; exact h2)
     rwa [hWgd] at this
 
 end PCG.Cert

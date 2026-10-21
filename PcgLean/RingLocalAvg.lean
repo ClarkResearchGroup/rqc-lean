@@ -5,35 +5,6 @@ namespace PCG
 
 set_option linter.unusedSectionVars false
 
-/-- Re-encoding the conditioning variable along an injective map does not change `condKL`
-(the extra atoms outside the range have mass `0`). -/
-lemma ra_condKL_comp_inj {Ω α α' : Type*} [Fintype Ω] [Fintype α] [DecidableEq α]
-    [Fintype α'] [DecidableEq α'] (μ : Ω → ℝ) (Y : Ω → Bool) (F : Ω → α) (e : α → α')
-    (he : Function.Injective e) (ρ' : α' → ℝ) :
-    condKL μ Y (fun ω => e (F ω)) ρ' = condKL μ Y F (fun a => ρ' (e a)) := by
-  unfold condKL
-  symm
-  refine Fintype.sum_of_injective e he _ _ ?_ ?_
-  · intro a' ha'
-    have : push (fun ω => e (F ω)) μ a' = 0 := by
-      unfold push
-      refine Finset.sum_eq_zero fun ω _ => ?_
-      have hne : ¬ e (F ω) = a' := fun h => ha' ⟨F ω, h⟩
-      simp [hne]
-    rw [this, zero_mul]
-  · intro a
-    have h1 : push (fun ω => e (F ω)) μ (e a) = push F μ a := by
-      unfold push
-      refine Finset.sum_congr rfl fun ω _ => ?_
-      simp [he.eq_iff]
-    have h2 : push (fun ω => (e (F ω), Y ω)) μ (e a, true)
-        = push (fun ω => (F ω, Y ω)) μ (a, true) := by
-      unfold push
-      refine Finset.sum_congr rfl fun ω _ => ?_
-      simp [Prod.ext_iff, he.eq_iff]
-    rw [h1, h2]
-
-
 /-- Events: Bool-valued predicates on four bits. -/
 abbrev Ev4 := Bool → Bool → Bool → Bool → Bool
 
@@ -113,7 +84,7 @@ lemma ra_avg {Ω : Type*} [Fintype Ω] {n : ℕ} {R α : Type*} [Fintype R] [Dec
   have hF : F' = (fun z : Zt n => e (z.1, ra_q4 g z)) ∘ Φ := funext hF'
   have hY : Y' = ra_q4 Y ∘ Φ := funext hY'
   rw [hF, hY, ← condKL_push]
-  rw [ra_condKL_comp_inj (push Φ μ) (ra_q4 Y) (fun z : Zt n => (z.1, ra_q4 g z)) e he ρ']
+  rw [condKL_inj (push Φ μ) (ra_q4 Y) (fun z : Zt n => (z.1, ra_q4 g z)) e he ρ']
   rw [← ra_condKL_eq_sum (push Φ μ) E g hE Y ρ]
   congr 1
   funext pr'

@@ -1,5 +1,5 @@
 import ExactEntropy.Noisy.ProofN
-import RqcLean.Matrix.SpecSum
+import RqcLean.Matrix.TracePower
 
 /-!
 # Theorem N(1) for an arbitrary deterministic start
@@ -33,9 +33,9 @@ theorem WyFrom_eq (K : ι → Matrix (Fin d) (Fin d) ℂ) (hd : 2 ≤ d) (hL : (
       ∧ (d : ℂ) * Ek K t (fun Z => (Z * Z).trace) Y - Ek K t (fun Z => Z.trace ^ 2) Y
           = ((Y.trace.re ^ 2 * (WyFrom K (yInit Y) t).2 : ℝ) : ℂ)
   | 0 => by
-    have h1 : Y.trace = ((Y.trace.re : ℝ) : ℂ) := (trace_ofReal_re hY).symm
+    have h1 : Y.trace = ((Y.trace.re : ℝ) : ℂ) := trace_eq_ofReal hY
     have h2 : (Y * Y).trace = (((Y * Y).trace.re : ℝ) : ℂ) :=
-      (trace_ofReal_re (mul_self_isHermitian hY)).symm
+      trace_eq_ofReal (mul_self_isHermitian hY)
     simp only [Ek_zero, WyFrom]
     have hy : Y.trace.re ^ 2 * yInit Y = d * (Y * Y).trace.re - Y.trace.re ^ 2 := by
       unfold yInit
@@ -55,10 +55,11 @@ theorem WyFrom_eq (K : ι → Matrix (Fin d) (Fin d) ℂ) (hd : 2 ≤ d) (hL : (
     push_cast
     constructor <;> ring
 
-theorem chain_isHermitian (K : ι → Matrix (Fin d) (Fin d) ℂ) :
-    ∀ (t : ℕ) (X : Matrix (Fin d) (Fin d) ℂ) (V : Fin t → UG d), X.IsHermitian → (chain K t X V).IsHermitian
-  | 0, _, _, hX => hX
-  | t + 1, _, _, hX => chain_isHermitian K t _ _ (effStep_isHermitian K _ hX)
+theorem chain_isHermitian (K : ι → Matrix (Fin d) (Fin d) ℂ) (t : ℕ) (X : Matrix (Fin d) (Fin d) ℂ)
+    (V : Fin t → UG d) (hX : X.IsHermitian) : (chain K t X V).IsHermitian := by
+  rw [chain_eq_chain]
+  exact Chain.chain_mem (A := {Y : Matrix (Fin d) (Fin d) ℂ | Y.IsHermitian})
+    (fun g _ hy => effStep_isHermitian K g hy) hX t V
 
 theorem continuous_chain_start (K : ι → Matrix (Fin d) (Fin d) ℂ) (t : ℕ) (Y : Matrix (Fin d) (Fin d) ℂ) :
     Continuous fun V : Fin t → UG d => chain K t Y V :=
@@ -77,7 +78,7 @@ theorem integrals_start (K : ι → Matrix (Fin d) (Fin d) ℂ) (hd : 2 ≤ d) (
   obtain ⟨hW, hyh⟩ := WyFrom_eq K hd hL hY hτ t
   refine ⟨?_, ?_, ?_⟩
   · have := integral_chain_real K (fun Z => Z.trace.re) (fun Z => Z.trace)
-      continuous_id.matrix_trace t Y (fun V => trace_ofReal_re (hherm V))
+      continuous_id.matrix_trace t Y (fun V => (trace_eq_ofReal (hherm V)).symm)
     rw [this, Ek_trace K hd, trace_Lst_eq K hL, div_self hdC, one_pow, one_mul]
   · have := integral_chain_real K (fun Z => Z.trace.re ^ 2) (fun Z => Z.trace ^ 2)
       (continuous_id.matrix_trace.pow 2) t Y (fun V => trace_re_sq_ofReal (hherm V))
@@ -87,7 +88,7 @@ theorem integrals_start (K : ι → Matrix (Fin d) (Fin d) ℂ) (hd : 2 ≤ d) (
       ((continuous_const.mul (continuous_id.matrix_mul continuous_id).matrix_trace).sub
         (continuous_id.matrix_trace.pow 2)) t Y (fun V => by
         rw [Complex.ofReal_sub, Complex.ofReal_mul, trace_re_sq_ofReal (hherm V),
-          trace_ofReal_re (mul_self_isHermitian (hherm V))]
+          ← trace_eq_ofReal (mul_self_isHermitian (hherm V))]
         push_cast; ring)
     rw [this]
     have e : (fun Z : Matrix (Fin d) (Fin d) ℂ => (d : ℂ) * (Z * Z).trace - Z.trace ^ 2)
@@ -305,9 +306,8 @@ theorem WyFrom_bounds (K : ι → Matrix (Fin d) (Fin d) ℂ) (hd : 2 ≤ d) (hp
 /-- `tr Y² ≤ (tr Y)²` for `Y ⪰ 0` -/
 theorem trace_mul_self_le_sq {Y : Matrix (Fin d) (Fin d) ℂ} (hY : Y.PosSemidef) :
     (Y * Y).trace.re ≤ Y.trace.re ^ 2 := by
-  have h1 := Rqc.specSum_pow hY.1 1
-  have h2 := Rqc.specSum_pow hY.1 2
-  rw [Rqc.specSum_of_isHermitian hY.1] at h1 h2
+  have h1 := (Rqc.trace_pow_eq_sum hY.1 1).symm
+  have h2 := (Rqc.trace_pow_eq_sum hY.1 2).symm
   simp only [pow_one] at h1
   rw [sq Y] at h2
   rw [← h1, ← h2]

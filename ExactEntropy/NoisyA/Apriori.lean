@@ -6,7 +6,7 @@ import RqcLean.Analysis.Moments
 # NoisyA/Apriori: Lemma 8 of `moment_theorem.tex` (a priori moment bounds)
 
 Plan `thmA_formal_plan.md`, §4 row `Apriori`. Effect-chain convention of `NoisyA/Statement.lean`; `v = vRate`,
-`γ = gRate` of `kraus B K`, `Δ = ε³ + εη + η² + (v + γ)/d` (`Delta`), `u_k(t) = E m̃_k(X_t)` for the chain started
+`γ = gRate` of `kraus B K`, `Δ = ε³ + εη + η² + (v + γ)/d` (`Rates.Delta`), `u_k(t) = E m̃_k(X_t)` for the chain started
 at `X_0 = 1` (`Emt`).
 
 **Main results.**
@@ -37,13 +37,11 @@ namespace NoisyA.Apriori
 
 open ExactEntropyStatement (pathMeasure)
 open NoisyStatement (chain effStep chain_posSemidef)
+open NoisyA.Rates (Delta)
 
 universe u
 
 variable {d : ℕ} {ι : Type*} [Fintype ι]
-
-/-- `Δ = ε³ + εη + η² + (v + γ)/d` -/
-def Delta (d : ℕ) (v γ ε η : ℝ) : ℝ := ε ^ 3 + ε * η + η ^ 2 + (v + γ) / d
 
 /-! ## Log-convexity bound on `𝖠_k` -/
 

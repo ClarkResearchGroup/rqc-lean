@@ -78,11 +78,9 @@ theorem Ex_trace_sq_of_P (B : Matrix (Fin d) (Fin d) ℂ) (hd : 2 ≤ d) :
     rw [hA, Matrix.star_eq_conjTranspose,
       show Bᴴ * B * (Bᴴ * B) = Bᴴ * (B * Bᴴ * B) by simp only [Matrix.mul_assoc], Matrix.trace_mul_comm]
     simp only [Matrix.mul_assoc]
-  have hreal : ((A.trace.re : ℝ) : ℂ) = A.trace := by
-    have h : star A.trace = A.trace := by
-      rw [← Matrix.trace_conjTranspose, hA, Matrix.star_eq_conjTranspose, Matrix.conjTranspose_mul,
-        Matrix.conjTranspose_conjTranspose]
-    exact Complex.conj_eq_iff_re.mp h
+  have hreal : ((A.trace.re : ℝ) : ℂ) = A.trace :=
+    (trace_eq_ofReal (by
+      rw [hA, Matrix.star_eq_conjTranspose]; exact isHermitian_mul_conjTranspose_self B)).symm
   have hu : uK K = A.trace ^ 2 := by rw [uK, hLst, htr]
   have hw : wK K = (A * A).trace := by rw [wK, hLst, hsq]
   have hw' : w'K K = (A * A).trace := by rw [w'K, hLfw]

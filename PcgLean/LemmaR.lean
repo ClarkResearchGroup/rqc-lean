@@ -1,4 +1,4 @@
-import PcgLean.Basic
+import PcgLean.Scalar
 import Mathlib.Topology.Order.IntermediateValue
 
 /-!
@@ -17,33 +17,6 @@ open Real Set
 noncomputable section
 
 namespace PCG
-
-/-! ## Step 0: a Bregman-type log inequality and nonnegativity of `klb` -/
-
-/-- For `y ∈ [0,1]` and `t ∈ (0,1)`: `y - t ≤ y * log (y / t)`. -/
-lemma aux_ylogyt {y t : ℝ} (hy : y ∈ Icc (0:ℝ) 1) (ht : t ∈ Ioo (0:ℝ) 1) :
-    y - t ≤ y * log (y / t) := by
-  obtain ⟨ht0, _ht1⟩ := ht
-  rcases eq_or_lt_of_le hy.1 with hy0 | hy0
-  · simp [← hy0]; linarith
-  · have hxpos : 0 < y / t := div_pos hy0 ht0
-    have hlog := Real.one_sub_inv_le_log_of_pos hxpos
-    have hinv : (y / t)⁻¹ = t / y := by field_simp
-    rw [hinv] at hlog
-    have hmul := mul_le_mul_of_nonneg_left hlog hy0.le
-    have heq : y * (1 - t / y) = y - t := by field_simp
-    rw [heq] at hmul
-    exact hmul
-
-/-- `klb` is nonnegative whenever the reference point `t` is interior. -/
-lemma klb_nonneg {y t : ℝ} (hy : y ∈ Icc (0:ℝ) 1) (ht : t ∈ Ioo (0:ℝ) 1) :
-    0 ≤ klb y t := by
-  have ht' : (1 - t) ∈ Ioo (0:ℝ) 1 := ⟨by linarith [ht.2], by linarith [ht.1]⟩
-  have hy' : (1 - y) ∈ Icc (0:ℝ) 1 := ⟨by linarith [hy.2], by linarith [hy.1]⟩
-  have h1 := aux_ylogyt hy ht
-  have h2 := aux_ylogyt hy' ht'
-  unfold klb
-  linarith [h1, h2]
 
 /-! ## Step 1: facts about `tilt` -/
 
@@ -92,17 +65,29 @@ lemma tilt_continuousOn {a : ℝ} (ha : a ∈ Ioo (0:ℝ) 1) :
     ContinuousOn.div hnum.continuousOn hden.continuousOn (fun p hp => (tilt_denom_pos ha hp).ne')
   exact hcont
 
-/-! ## Step 2: the three-point (Bregman) identity for `klb` -/
+/-- `tilt a ·` is monotone on `[0,1]` -/
+lemma tilt_mono_of_le {a p q : ℝ} (ha : a ∈ Ioo (0:ℝ) 1) (hp : 0 ≤ p) (hpq : p ≤ q) (hq : q ≤ 1) :
+    tilt a p ≤ tilt a q := by
+  have hDp := tilt_denom_pos ha ⟨hp, hpq.trans hq⟩
+  have hDq := tilt_denom_pos ha ⟨hp.trans hpq, hq⟩
+  unfold tilt
+  rw [div_le_div_iff₀ hDp hDq]
+  nlinarith [mul_nonneg (mul_nonneg ha.1.le (by linarith [ha.2] : (0:ℝ) ≤ 1 - a)) (sub_nonneg.2 hpq)]
 
-/-- For `y ≥ 0` and `a > 0`: `y * log (y/a) = y * log y - y * log a`.
-(True even at `y = 0` since `log 0 = 0` makes both sides `0`.) -/
-lemma aux_mul_log_div (y a : ℝ) (ha : 0 < a) (hy : 0 ≤ y) :
-    y * log (y / a) = y * log y - y * log a := by
-  rcases eq_or_lt_of_le hy with h | h
-  · obtain rfl : y = 0 := h.symm
-    simp
-  · rw [Real.log_div h.ne' ha.ne']
-    ring
+lemma tilt_mono_p {a p1 p2 : ℝ} (ha : a ∈ Ioo (0:ℝ) 1) (hp1 : p1 ∈ Icc (0:ℝ) 1)
+    (hp2 : p2 ∈ Icc (0:ℝ) 1) (h : p1 ≤ p2) : tilt a p1 ≤ tilt a p2 :=
+  tilt_mono_of_le ha hp1.1 h hp2.2
+
+/-- `tilt · p` is monotone in the tilt parameter `a` -/
+lemma tilt_mono_a {a0 a1 p : ℝ} (ha0 : a0 ∈ Ioo (0:ℝ) 1) (ha1 : a1 ∈ Ioo (0:ℝ) 1)
+    (hp : p ∈ Icc (0:ℝ) 1) (h : a0 ≤ a1) : tilt a0 p ≤ tilt a1 p := by
+  have hDa := tilt_denom_pos ha0 hp
+  have hDa' := tilt_denom_pos ha1 hp
+  unfold tilt
+  rw [div_le_div_iff₀ hDa hDa']
+  nlinarith [mul_nonneg (mul_nonneg hp.1 (by linarith [hp.2] : (0:ℝ) ≤ 1 - p)) (sub_nonneg.2 h)]
+
+/-! ## Step 2: the three-point (Bregman) identity for `klb` -/
 
 /-- The three-point identity for `klb`: for `a ∈ (0,1)`, `ys ∈ (0,1)`, `y ∈ [0,1]`,
 `klb y a = klb ys a + klb y ys + (y - ys) * (log (ys/a) - log ((1-ys)/(1-a)))`. -/
@@ -112,17 +97,17 @@ lemma three_point {a ys y : ℝ} (ha0 : 0 < a) (ha1 : a < 1) (hys : ys ∈ Ioo (
       (y - ys) * (log (ys / a) - log ((1 - ys) / (1 - a))) := by
   obtain ⟨hys0, hys1⟩ := hys
   obtain ⟨hy0, hy1⟩ := hy
-  have e1 : y * log (y / a) = y * log y - y * log a := aux_mul_log_div y a ha0 hy0
+  have e1 : y * log (y / a) = y * log y - y * log a := Rqc.mul_log_div_sub ha0.ne'
   have e2 : (1 - y) * log ((1 - y) / (1 - a)) = (1 - y) * log (1 - y) - (1 - y) * log (1 - a) :=
-    aux_mul_log_div (1 - y) (1 - a) (by linarith) (by linarith)
-  have e3 : ys * log (ys / a) = ys * log ys - ys * log a := aux_mul_log_div ys a ha0 hys0.le
+    Rqc.mul_log_div_sub (by linarith : (0:ℝ) < 1 - a).ne'
+  have e3 : ys * log (ys / a) = ys * log ys - ys * log a := Rqc.mul_log_div_sub ha0.ne'
   have e4 : (1 - ys) * log ((1 - ys) / (1 - a))
       = (1 - ys) * log (1 - ys) - (1 - ys) * log (1 - a) :=
-    aux_mul_log_div (1 - ys) (1 - a) (by linarith) (by linarith)
-  have e5 : y * log (y / ys) = y * log y - y * log ys := aux_mul_log_div y ys hys0 hy0
+    Rqc.mul_log_div_sub (by linarith : (0:ℝ) < 1 - a).ne'
+  have e5 : y * log (y / ys) = y * log y - y * log ys := Rqc.mul_log_div_sub hys0.ne'
   have e6 : (1 - y) * log ((1 - y) / (1 - ys))
       = (1 - y) * log (1 - y) - (1 - y) * log (1 - ys) :=
-    aux_mul_log_div (1 - y) (1 - ys) (by linarith) (by linarith)
+    Rqc.mul_log_div_sub (by linarith : (0:ℝ) < 1 - ys).ne'
   have hLa : log (ys / a) = log ys - log a := Real.log_div hys0.ne' ha0.ne'
   have hLb : log ((1 - ys) / (1 - a)) = log (1 - ys) - log (1 - a) :=
     Real.log_div (by linarith) (by linarith)
@@ -284,27 +269,9 @@ theorem F3_nonneg_of_G2_nonneg {θ C a_s a₀ a₁ a_σ : ℝ} (hC : 0 ≤ C)
 
 /-! ## The certificate cases -/
 
-lemma xs_mem_Ioo {q : ℝ} (hq : 2 ≤ q) : xs q ∈ Ioo (0:ℝ) 1 := by
-  unfold xs
-  constructor
-  · apply div_pos <;> linarith
-  · rw [div_lt_one (by linarith : (0:ℝ) < 2 * q)]
-    linarith
-
 lemma one_sub_mem_Ioo {x : ℝ} (hx : x ∈ Ioo (0:ℝ) 1) : (1 - x) ∈ Ioo (0:ℝ) 1 :=
   ⟨by linarith [hx.2], by linarith [hx.1]⟩
 
-lemma rr_mem_Ioo {q : ℝ} (hq : 2 ≤ q) : rr q ∈ Ioo (0:ℝ) 1 := by
-  have hq0 : (0:ℝ) < q := by linarith
-  have hden : (0:ℝ) < q ^ 2 + 1 := by positivity
-  have hqm1 : (0:ℝ) < q - 1 := by linarith
-  have hsq : (0:ℝ) < (q - 1) ^ 2 := by positivity
-  unfold rr
-  constructor
-  · rw [sub_pos, div_lt_iff₀ hden]
-    nlinarith [hsq]
-  · have h1 : 0 ≤ q / (q ^ 2 + 1) := by positivity
-    linarith
 lemma half_mem_Ioo : (1/2 : ℝ) ∈ Ioo (0:ℝ) 1 := by constructor <;> norm_num
 
 /-- The certificate's (J1) case, `Case("J1", xs, xs, 1-xs, beta, η₀, C₀)`, implies (J1). -/
