@@ -35,7 +35,7 @@ docstrings. See `README.md` for the overview and `CLAUDE.md` for working notes.
 |---|---|---|
 | `Analysis/` | 8 / 1.9k | `ExpLog`, `LogTaylor` (determinant floor, log-ratio bound), `Sums`, `Entropy`, `KL`, `Gronwall`, `Moments` (log-convexity), `EulerMaclaurin` |
 | `Probability/` | 6 / 0.7k | `Integrable`, `Path` (i.i.d. path measures), `ChebSplit`, `Tail` (shifted Chebyshev), `CauchySchwarz`, `Minkowski` |
-| `Matrix/` | 16 / 6.8k | `Basic`, `Frobenius`, `SpecSum`, `UnitaryInvariant`, `Frame`, `Loewner`, `TracePower`, `Poly`, `AffSq`, `Log`, `SqrtResolvent`, `Klein`, `EntropyGrad`, `SchurTest`, `Pivot`, `Cholesky` |
+| `Matrix/` | 13 / 4.9k | `Basic`, `Frobenius`, `SpecSum`, `UnitaryInvariant`, `Frame`, `Loewner`, `TracePower`, `AffSq`, `Log`, `Klein`, `EntropyGrad`, `Pivot`, `Cholesky` |
 | `Haar/` | 18 / 6.8k | `Basic` (`UG`, `haarU`), `Conj`, `MatrixIntegral`, `Commutant`, `Twirl1`, `Twirl2`, `Twirl2Operator`, `Twirl2Real`, `Twirl3`, `DiagMoments`, `RowDirichlet`, and `Poincare/` (7 files: `Rqc.poincareU`) |
 | `Spectral/` | 9 / 3.6k | `PowerSums`, `Alternant`, `Labels`, `CharFormula`, `Psi`, and `HarishChandra/` (4 files: `Rqc.HC.harishChandra`) |
 | `Circuit/` | 1 / 0.6k | `Chain`: Markov chains driven by i.i.d. gates (kernel powers, tower, Doob variance telescope) |
@@ -53,6 +53,7 @@ Entropy of the walk `W_t = U_t B ⋯ U_1 B`. Spine: `theorem1Lim → theoremConc
 | `CChannel/` | 6 / 2.1k | one-step pivot algebra (`PivotAlgebra`, `PivotRel`, `PivotM1`), Lemma m2 (`Em2SqAlg`), `Zeta4`/`Zeta4Proof` (the degree-four spherical values) |
 | `Variance/` | 12 / 3.2k | Tier 1/2 variance bounds, conditional on a Poincaré inequality (`Telescope`, `AffSq`, `Klein2`, `Pointwise`, `OneStep1`, `UpperGrad`, `PropA`, `Tier1`, `Tier2`, `Moments`, `MomentsScalar`, `Spectral`) |
 | `Route2/` | 8 / 3.2k | θ-free variance bound (`Gradient`, `IncrTwirl`, `Increment`, `RUpperGrad`, `StepVar`, `Scalar`, `Assembly`, `Final`) |
+| `Tools/` | 3 / 1.3k | single-purpose matrix analysis moved out of the core: `PivotPerturbation` (pivot of `1 + C`), `SchurTest` (Schur test for the logarithm term), `SqrtResolvent` (`√y` as a resolvent integral, Lemma R at `α = ½`) |
 | `Od/` | 10 / 3.7k | log-free variance bound, mean for all `τ` (`Scalar`, `Renyi`, `Normalised`, `StepM2`, `StepM3`, `StepMh`, `Moments`, `VarOd`, `MeanId`, `MeanAllTau`) |
 | `Rate/`, `Rate2/`, `Rate3/`, `Rate4/`, `Final/` | 13+20+15+11+5 / 20.9k | rate notes 1 to 4 and the closed-form profiles: sharper error terms (Theorems 3, 3′, 4); a leaf that only `Proof.lean`, `ConcProof{,2}.lean` and `Variance/Moments.lean` import |
 
@@ -66,7 +67,7 @@ Kraus-family effect chain `X_s = Φ*(U_s† X_{s−1} U_s)`. It imports the core
 | `Statement.lean` | 0.3k | definitions and statements of Theorems P, P′, N(1), N(2), Corollary N, `ChainNonzero` (audit surface; imports only Mathlib and `ExactEntropy/Statement.lean`) |
 | `ProofP`, `ProofIneq`, `ProofN`, `ProofN2`, `ProofNunif`, `ProofNcor`, `ProofNzero`, `ProofUnit`, `Proof` | 2.2k | exact second moments, one-sided purity bound, noise-floor bound (start `1`, arbitrary start, uniform in `t` by restart), corollaries, single-Kraus consistency check with the walk |
 | `BornTransfer.lean` | 0.4k | Born versus forced measure transfer: its own statements (`BornTransferProb/TV/Explicit/Crude`) and proofs |
-| `TheoremA/` (21 files) | 9.6k | Theorem A: `Statement`, `Hierarchy` (Mathlib-only definitions), `HierODE`, `Bridge`, `MuExists` (hierarchy and limiting laws), `Rates`, `Frame`, `Pathwise`, `Step2`, `OneStep`, `Normalise`, `Fluct`, `ChainMarkov`, `Apriori`, `ProdMoments`, `Product`, `Prop11`, `Lemma12`, `ProofA`, `ProofEntropy`, `Proof` |
+| `TheoremA/` (21 files) + `TheoremA/Tools/` (2 files, `PolyMat`, `NoiseBounds`) | 9.6k + 0.6k | Theorem A: `Statement`, `Hierarchy` (Mathlib-only definitions), `HierODE`, `Bridge`, `MuExists` (hierarchy and limiting laws), `Rates`, `Frame`, `Pathwise`, `Step2`, `OneStep`, `Normalise`, `Fluct`, `ChainMarkov`, `Apriori`, `ProdMoments`, `Product`, `Prop11`, `Lemma12`, `ProofA`, `ProofEntropy`, `Proof` |
 
 ### `PcgLean/` (28 files, 5.5k lines)
 

@@ -1,4 +1,7 @@
 -- Theorems 1–2 (see `ExactEntropy/README.md`): `Main.main_explicit` / `Main.main_clean`
+import ExactEntropy.Tools.PivotPerturbation
+import ExactEntropy.Tools.SchurTest
+import ExactEntropy.Tools.SqrtResolvent
 import ExactEntropy.CChannel.Zeta4
 import ExactEntropy.CChannel.Zeta4Proof
 import ExactEntropy.CChannel.Em2SqAlg

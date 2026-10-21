@@ -158,10 +158,6 @@ theorem measurable_mt (k : ℕ) : Measurable (mt k : Mat d → ℝ) := by
     Complex.continuous_re.comp continuous_id.matrix_trace
   exact (measurable_const.mul h1.measurable).div (h2.measurable.pow_const k)
 
-theorem trace_pow_re_nonneg {X : Mat d} (hX : X.PosSemidef) (k : ℕ) : 0 ≤ (X ^ k).trace.re := by
-  rw [Rqc.trace_pow_eq_sum hX.1 k]
-  exact Finset.sum_nonneg fun i _ => pow_nonneg (hX.eigenvalues_nonneg i) k
-
 /-- the eigenvalues `x_i = d λ_i / tr X` of `d X / tr X` -/
 def eigNorm (X : Mat d) (hX : X.IsHermitian) : Fin d → ℝ := fun i => d * hX.eigenvalues i / X.trace.re
 
@@ -197,7 +193,7 @@ theorem mt_eq_logConvex {X : Mat d} (hX : X.PosSemidef) (hT : 0 < X.trace.re) {k
 
 /-- `0 ≤ mt k X` for `X ⪰ 0` -/
 theorem mt_nonneg {X : Mat d} (hX : X.PosSemidef) (k : ℕ) : 0 ≤ mt k X :=
-  div_nonneg (mul_nonneg (pow_nonneg (Nat.cast_nonneg d) _) (trace_pow_re_nonneg hX k))
+  div_nonneg (mul_nonneg (pow_nonneg (Nat.cast_nonneg d) _) (Rqc.trace_pow_nonneg hX k))
     (pow_nonneg (Rqc.re_trace_nonneg hX) k)
 
 /-- `mt k X = 0` when `tr X = 0` and `k ≥ 1` (`x / 0 = 0`) -/

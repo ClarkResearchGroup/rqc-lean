@@ -27,12 +27,14 @@ Everything is in the `v²` representation (`s = v²`), so all integrands are rat
 * matrix part: `inv_antitone`, `res_twice`, `trace_Rsub_le` (pathwise), `lemmaR_half_delta` (Δ form),
   `lemmaR_half` (plan form, with `Phalf`, `Ctil`): a trace-concavity Taylor inequality for `Σ √μᵢ`.
 
-The whole development lives in the namespace `Rqc.SqrtResolvent` (its helper lemmas have generic names).
+The whole development lives in the namespace `SqrtResolvent` (its helper lemmas have generic names).
 -/
 
 noncomputable section
 
-namespace Rqc.SqrtResolvent
+open Rqc
+
+namespace SqrtResolvent
 
 section
 open MeasureTheory Filter Topology Real Set
@@ -173,14 +175,12 @@ lemma I3s {s : ℝ} (hs : 0 < s) :
 
 /-! ### public statements in terms of `λ` -/
 
-lemma sq_sqrt' {y : ℝ} (hy : 0 ≤ y) : √y ^ 2 = y := Real.sq_sqrt hy
-
 theorem integrableOn_I1 {y : ℝ} (hy : 0 ≤ y) :
     IntegrableOn (fun v : ℝ => y / (y + v ^ 2)) (Ioi 0) := by
   rcases hy.eq_or_lt with rfl | hy
   · simp
   · have h := (I1s (Real.sqrt_pos.2 hy)).1
-    rwa [sq_sqrt' hy.le] at h
+    rwa [Real.sq_sqrt hy.le] at h
 
 /-- `√y = (2/π) ∫₀^∞ y/(y+v²) dv` for `y ≥ 0`. -/
 theorem sqrt_eq_integral {y : ℝ} (hy : 0 ≤ y) :
@@ -188,32 +188,32 @@ theorem sqrt_eq_integral {y : ℝ} (hy : 0 ≤ y) :
   rcases hy.eq_or_lt with rfl | hy
   · simp
   · have h := (I1s (Real.sqrt_pos.2 hy)).2
-    rw [sq_sqrt' hy.le] at h
+    rw [Real.sq_sqrt hy.le] at h
     rw [h]
     field_simp [Real.pi_pos.ne']
 
 theorem integrableOn_I2 {l : ℝ} (hl : 0 < l) :
     IntegrableOn (fun v : ℝ => v ^ 2 / (l + v ^ 2) ^ 2) (Ioi 0) := by
   have h := (I2s (Real.sqrt_pos.2 hl)).1
-  rwa [sq_sqrt' hl.le] at h
+  rwa [Real.sq_sqrt hl.le] at h
 
 /-- `∫₀^∞ v²/(λ+v²)² dv = π/(4√λ)`. -/
 theorem I2_eq {l : ℝ} (hl : 0 < l) :
     ∫ v in Ioi (0:ℝ), v ^ 2 / (l + v ^ 2) ^ 2 = π / (4 * √l) := by
   have h := (I2s (Real.sqrt_pos.2 hl)).2
-  rwa [sq_sqrt' hl.le] at h
+  rwa [Real.sq_sqrt hl.le] at h
 
 theorem integrableOn_I3 {l : ℝ} (hl : 0 < l) :
     IntegrableOn (fun v : ℝ => v ^ 2 / (l + v ^ 2) ^ 3) (Ioi 0) := by
   have h := (I3s (Real.sqrt_pos.2 hl)).1
-  rwa [sq_sqrt' hl.le] at h
+  rwa [Real.sq_sqrt hl.le] at h
 
 /-- `∫₀^∞ v²/(λ+v²)³ dv = π/(16 λ √λ)`. -/
 theorem I3_eq {l : ℝ} (hl : 0 < l) :
     ∫ v in Ioi (0:ℝ), v ^ 2 / (l + v ^ 2) ^ 3 = π / (16 * (l * √l)) := by
   have h := (I3s (Real.sqrt_pos.2 hl)).2
-  have e : √l ^ 3 = l * √l := by rw [pow_succ, sq_sqrt' hl.le]
-  rwa [sq_sqrt' hl.le, e] at h
+  have e : √l ^ 3 = l * √l := by rw [pow_succ, Real.sq_sqrt hl.le]
+  rwa [Real.sq_sqrt hl.le, e] at h
 
 /-- The `f' = 1/(2√·)` representation: `(2/π) ∫₀^∞ v²/(λ+v²)² dv = 1/(2√λ)`. -/
 theorem deriv_sqrt_eq_integral {l : ℝ} (hl : 0 < l) :
@@ -224,7 +224,7 @@ theorem deriv_sqrt_eq_integral {l : ℝ} (hl : 0 < l) :
   ring
 
 /-- The `v²`-resolvent integrand, integrable for `y ≥ 0` (`O(v⁻²)`). -/
-theorem integrableOn_v2_res_sub {x y : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y) :
+theorem integrableOn_sq_mul_resolvent_sub {x y : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y) :
     IntegrableOn (fun v : ℝ => v ^ 2 * ((x + v ^ 2)⁻¹ - (y + v ^ 2)⁻¹)) (Ioi 0) := by
   refine ((integrableOn_I1 hy).sub (integrableOn_I1 hx)).congr_fun (fun v hv => ?_) measurableSet_Ioi
   have hv : 0 < v := hv
@@ -255,12 +255,6 @@ def whalf (a b : ℝ) : ℝ := 1 / (4 * √a * √b * (√a + √b))
 /-- The weight integrand `v² rₐ r_b (rₐ + r_b)/2`, `r_c = (c+v²)⁻¹`. -/
 def wint (a b v : ℝ) : ℝ :=
   v ^ 2 * ((a + v ^ 2)⁻¹ * (b + v ^ 2)⁻¹ * (((a + v ^ 2)⁻¹ + (b + v ^ 2)⁻¹) / 2))
-
-theorem wint_nonneg {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (v : ℝ) : 0 ≤ wint a b v := by
-  unfold wint; positivity
-
-theorem wint_comm (a b v : ℝ) : wint a b v = wint b a v := by
-  unfold wint; ring
 
 lemma wint_eq_ne {a b : ℝ} (ha : 0 < a) (hb : 0 < b) (hab : a ≠ b) (v : ℝ) :
     wint a b v = (v ^ 2 / (b + v ^ 2) ^ 2 - v ^ 2 / (a + v ^ 2) ^ 2) / (2 * (a - b)) := by
@@ -297,13 +291,13 @@ theorem weight_integral {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
   by_cases hab : a = b
   · subst hab
     rw [setIntegral_congr_fun measurableSet_Ioi (fun v _ => wint_eq_self ha v), I3_eq ha]
-    rw [show a * √a = √a ^ 3 by rw [pow_succ, sq_sqrt' ha.le]]
+    rw [show a * √a = √a ^ 3 by rw [pow_succ, Real.sq_sqrt ha.le]]
     field_simp
     ring
   · rw [setIntegral_congr_fun measurableSet_Ioi (fun v _ => wint_eq_ne ha hb hab v),
       integral_div, integral_sub (integrableOn_I2 hb) (integrableOn_I2 ha), I2_eq ha, I2_eq hb]
-    have ea : a = √a ^ 2 := (sq_sqrt' ha.le).symm
-    have eb : b = √b ^ 2 := (sq_sqrt' hb.le).symm
+    have ea : a = √a ^ 2 := (Real.sq_sqrt ha.le).symm
+    have eb : b = √b ^ 2 := (Real.sq_sqrt hb.le).symm
     have hne : √a - √b ≠ 0 := by
       intro h; apply hab; rw [ea, eb, sub_eq_zero.1 h]
     have hab' : a - b = (√a - √b) * (√a + √b) := by rw [ea, eb]; simp; ring
@@ -314,31 +308,6 @@ theorem whalf_pos {a b : ℝ} (ha : 0 < a) (hb : 0 < b) : 0 < whalf a b := by
   have := Real.sqrt_pos.2 ha
   have := Real.sqrt_pos.2 hb
   unfold whalf; positivity
-
-theorem whalf_comm (a b : ℝ) : whalf a b = whalf b a := by
-  unfold whalf; ring
-
-theorem whalf_self {a : ℝ} (ha : 0 < a) : whalf a a = 1 / (8 * (a * √a)) := by
-  have hs := Real.sqrt_pos.2 ha
-  unfold whalf
-  rw [show a * √a = √a ^ 3 by rw [pow_succ, sq_sqrt' ha.le]]
-  field_simp
-  ring
-
-/-- `whalf` is the divided difference `−½ (f'(a) − f'(b))/(a − b)` of `f' = 1/(2√·)`. -/
-theorem whalf_eq_divdiff {a b : ℝ} (ha : 0 < a) (hb : 0 < b) (hab : a ≠ b) :
-    whalf a b = -(1 / 2) * ((1 / (2 * √a) - 1 / (2 * √b)) / (a - b)) := by
-  have hsa := Real.sqrt_pos.2 ha
-  have hsb := Real.sqrt_pos.2 hb
-  have ea : a = √a ^ 2 := (sq_sqrt' ha.le).symm
-  have eb : b = √b ^ 2 := (sq_sqrt' hb.le).symm
-  have hne : √a - √b ≠ 0 := by
-    intro h; apply hab; rw [ea, eb, sub_eq_zero.1 h]
-  have hab' : a - b = (√a - √b) * (√a + √b) := by rw [ea, eb]; simp; ring
-  unfold whalf
-  rw [hab']
-  field_simp
-  ring
 
 /-- `whalf a b · ab = √a√b/(4(√a+√b)) ≥ √(min a b)/8`. -/
 theorem whalf_mul_ge {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
@@ -471,15 +440,6 @@ theorem trace_Rsub_le {ρ Y : Mat} (hρ : ρ.PosDef) (hY : Y.PosSemidef) {ε : �
 
 /-! #### eigenbasis bookkeeping -/
 
-lemma conj_mul {V : Mat} (hV : Vᴴ * V = 1) (X Z : Mat) :
-    V * X * Vᴴ * (V * Z * Vᴴ) = V * (X * Z) * Vᴴ := by
-  simp only [Matrix.mul_assoc]
-  rw [← Matrix.mul_assoc Vᴴ V, hV, Matrix.one_mul]
-
-lemma trace_conj {V : Mat} (hV : Vᴴ * V = 1) (X : Mat) :
-    (V * X * Vᴴ).trace = X.trace := by
-  rw [Matrix.trace_mul_comm, ← Matrix.mul_assoc, hV, Matrix.one_mul]
-
 lemma re_trace_diag (r : Fin d → ℝ) :
     (diagonal (fun k => (r k : ℂ))).trace.re = ∑ k, r k := by
   simp [Matrix.trace_diagonal, Complex.re_sum]
@@ -559,8 +519,8 @@ lemma pathwise {ρ Y : Mat} (hρ : ρ.PosDef) (hY : Y.PosSemidef) {ε : ℝ} (h�
     rw [hDtdef]; exact isHermitian_conjTranspose_mul_mul V (hY.1.sub hρ.1)
   have key := trace_Rsub_le hρ hY hε hle hs
   rw [hR, hRY, hΔ] at key
-  simp only [conj_mul hVV] at key
-  rw [trace_conj hVV, trace_conj hWW, trace_conj hVV, trace_conj hVV, re_trace_diag, re_trace_diag,
+  simp only [conj_mul_conj_of_isometry hVV] at key
+  rw [trace_conj_of_isometry hVV, trace_conj_of_isometry hWW, trace_conj_of_isometry hVV, trace_conj_of_isometry hVV, re_trace_diag, re_trace_diag,
     re_trace_diag_mid, re_trace_diag_quad r hDth] at key
   have hsym := sum_symm (fun i j => ‖Dt i j‖ ^ 2) (fun i j => by
     show ‖Dt i j‖ ^ 2 = ‖Dt j i‖ ^ 2
@@ -603,7 +563,7 @@ theorem lemmaR_half_delta {ρ Y : Mat} (hρ : ρ.PosDef) (hY : Y.PosSemidef) {ε
   set g1 : ℝ → ℝ := fun v => ∑ i, (Dt i i).re * (v ^ 2 / (l i + v ^ 2) ^ 2) with hg1def
   set g2 : ℝ → ℝ := fun v => ∑ i, ∑ j, ‖Dt i j‖ ^ 2 * wint (l i) (l j) v with hg2def
   have hfi : IntegrableOn f (Ioi 0) :=
-    integrable_finsetSum _ fun k _ => integrableOn_v2_res_sub (hl k).le (hm k)
+    integrable_finsetSum _ fun k _ => integrableOn_sq_mul_resolvent_sub (hl k).le (hm k)
   have hg1i : IntegrableOn g1 (Ioi 0) :=
     integrable_finsetSum _ fun i _ => (integrableOn_I2 (hl i)).const_mul _
   have hg2i : IntegrableOn g2 (Ioi 0) :=
@@ -616,7 +576,7 @@ theorem lemmaR_half_delta {ρ Y : Mat} (hρ : ρ.PosDef) (hY : Y.PosSemidef) {ε
       Rqc.specSum Real.sqrt Y - Rqc.specSum Real.sqrt ρ := by
     rw [Rqc.specSum_of_isHermitian hY.1, Rqc.specSum_of_isHermitian hρ.1,
       ← Finset.sum_sub_distrib, hfdef, integral_finsetSum _
-        (fun k _ => integrableOn_v2_res_sub (hl k).le (hm k)), Finset.mul_sum]
+        (fun k _ => integrableOn_sq_mul_resolvent_sub (hl k).le (hm k)), Finset.mul_sum]
     refine Finset.sum_congr rfl fun k _ => ?_
     rw [sqrt_sub_sqrt_eq_integral (hl k).le (hm k)]
   have hG : (2 / π) * ∫ v in Ioi (0:ℝ), (g1 v - (1 + ε)⁻¹ * g2 v) =
@@ -708,6 +668,12 @@ end MatrixPart
 
 end
 
-end Rqc.SqrtResolvent
+end SqrtResolvent
 
 end
+
+#print axioms SqrtResolvent.weight_integral
+#print axioms SqrtResolvent.sqrt_sub_sqrt_eq_integral
+#print axioms SqrtResolvent.whalf_mul_ge
+#print axioms SqrtResolvent.lemmaR_half_delta
+#print axioms SqrtResolvent.lemmaR_half

@@ -547,7 +547,7 @@ theorem P3 (c : Fin d → ℝ) (hd : 3 ≤ d) (hc0 : ∑ i, c i = 0) (hε : Rqc.
     have hQ := CChannel.pivA_topLeft_quad_re_le U c m hmd.le hεc
       (Rqc.colAbove m hmd (CChannel.pivCt U c))
     have hu1 : |u U| ≤ e := CChannel.pivA_diag_re_le U c hεc z
-    have hB0 : 0 ≤ B U := Rqc.pivA_normSq_nonneg _
+    have hB0 : 0 ≤ B U := Rqc.sum_norm_sq_nonneg _
     set Q := (star (Rqc.colAbove m hmd (CChannel.pivCt U c)) ⬝ᵥ
       Rqc.topLeft m hmd.le (CChannel.pivCt U c) *ᵥ Rqc.colAbove m hmd (CChannel.pivCt U c)).re
     set R := (star (Rqc.colAbove m hmd (CChannel.pivCt U c)) ⬝ᵥ
@@ -658,7 +658,7 @@ theorem Psi_eq_integral (m : ℕ) (hm : 2 ≤ m) (hmd : m ≤ d) :
   simp only [Real.rpow_one]
   rw [cj_stepEig]
   congr 1
-  · rw [show (0 : Fin (k + 1)) = ⟨0, Nat.succ_pos k⟩ from rfl, Walk.pivots_zero]
+  · rw [show (0 : Fin (k + 1)) = ⟨0, Nat.succ_pos k⟩ from rfl, Rqc.pivots_zero_of_pos]
     simp [Rqc.Cubic.Ct, Rqc.Cubic.Dm, CChannel.pivCt]
 
 /-- the one-step bounds on `ζ_m` used in §6 (from `OneStep.rel`): for `2 ≤ m ≤ d`,
@@ -713,7 +713,7 @@ theorem hasDerivAt_Psi1' (hB : IsUnit B.det) :
   rw [e]
   have hp : ∀ V : UG (k + 1), Rqc.pivots (cj V (diagonal fun i => (Setting.stepEig B i : ℂ))) 0
       = 1 + CChannel.pm1u (Setting.stepC B) V := fun V => by
-    rw [show (0 : Fin (k + 1)) = ⟨0, Nat.succ_pos k⟩ from rfl, Walk.pivots_zero]
+    rw [show (0 : Fin (k + 1)) = ⟨0, Nat.succ_pos k⟩ from rfl, Rqc.pivots_zero_of_pos]
     exact OneStep.entry_eq_one_add_u B V
   simp_rw [hp] at h
   exact h
@@ -740,7 +740,7 @@ theorem hasDerivAt_Psi2' (hB : IsUnit B.det) :
   rw [e]
   have hp : ∀ V : UG (k + 2), Rqc.pivots (cj V (diagonal fun i => (Setting.stepEig B i : ℂ))) 0
       = 1 + CChannel.pm1u (Setting.stepC B) V := fun V => by
-    rw [show (0 : Fin (k + 2)) = ⟨0, Nat.succ_pos (k + 1)⟩ from rfl, Walk.pivots_zero]
+    rw [show (0 : Fin (k + 2)) = ⟨0, Nat.succ_pos (k + 1)⟩ from rfl, Rqc.pivots_zero_of_pos]
     exact OneStep.entry_eq_one_add_u B V
   have hp1 : ∀ V : UG (k + 2), Rqc.pivots (cj V (diagonal fun i => (Setting.stepEig B i : ℂ))) 1
       = piv (Setting.stepC B) 1 (by omega) V := fun V => by

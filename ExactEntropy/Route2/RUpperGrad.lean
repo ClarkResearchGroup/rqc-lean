@@ -80,32 +80,12 @@ def pb (B G : Mat) (s : ℕ) (V : Fin s → Rqc.UG d) (M : Mat) : Mat :=
 def GammaR (B G C : Mat) (ε : ℝ) (s : ℕ) (u : Rqc.UG d) : ℝ :=
   2 * ε * ∫ V, Real.sqrt (Rqc.sandwichNormSq (push B s V (Gᴴ * G)) (DK B G C s V u)) ∂Walk.P s
 
-/-- commutator bound `‖P C − C P‖₂² ≤ (2ε)² ‖P‖₂²` for `−ε ⪯ C ⪯ ε` -/
-theorem frobSq_comm_C {C : Mat} {ε : ℝ} (hC : Cᴴ = C)
-    (hup : (ε • (1 : Mat) - C).PosSemidef) (hlo : (ε • (1 : Mat) + C).PosSemidef) (P : Mat) :
-    Rqc.frobSq (P * C - C * P) ≤ (2 * ε) ^ 2 * Rqc.frobSq P := by
-  have hCe := spec_eq (show C.IsHermitian from hC)
-  have hVu := (Matrix.IsHermitian.eigenvectorUnitary (show C.IsHermitian from hC)).2
-  have hγ : ∀ i, |Matrix.IsHermitian.eigenvalues (show C.IsHermitian from hC) i| ≤ ε := by
-    intro i
-    have hd := diag_le_of_psd hVu (Matrix.IsHermitian.eigenvalues (show C.IsHermitian from hC))
-      ε (by rw [← hCe]; exact hup) i
-    have hd2 := diag_ge_of_psd hVu (Matrix.IsHermitian.eigenvalues (show C.IsHermitian from hC))
-      (-ε) (by
-        rw [← hCe]
-        have : C - (-ε) • (1 : Mat) = ε • (1 : Mat) + C := by rw [neg_smul, sub_neg_eq_add, add_comm]
-        rw [this]; exact hlo) i
-    exact abs_le.mpr ⟨hd2, hd⟩
-  have := frobSq_comm_le hVu hγ P
-  rw [← hCe] at this
-  exact this
-
 theorem hs_comm_C {C : Mat} {ε : ℝ} (hε0 : 0 ≤ ε) (hC : Cᴴ = C)
     (hup : (ε • (1 : Mat) - C).PosSemidef) (hlo : (ε • (1 : Mat) + C).PosSemidef) (P : Mat) :
     hs (P * C - C * P) ≤ 2 * ε * hs P := by
   unfold hs
   calc Real.sqrt (Rqc.frobSq (P * C - C * P)) ≤ Real.sqrt ((2 * ε) ^ 2 * Rqc.frobSq P) :=
-        Real.sqrt_le_sqrt (frobSq_comm_C hC hup hlo P)
+        Real.sqrt_le_sqrt (frobSq_comm_le_of_bounds hC hup hlo P)
     _ = 2 * ε * Real.sqrt (Rqc.frobSq P) := by
         rw [Real.sqrt_mul (sq_nonneg _), Real.sqrt_sq (by linarith)]
 
@@ -149,24 +129,14 @@ section states
 
 variable {G C : Matrix (Fin d) (Fin d) ℂ} {ε : ℝ}
 
-theorem one_add_posDef (hε1 : ε < 1) (hlo : (ε • (1 : Mat) + C).PosSemidef) : (1 + C).PosDef := by
-  have e : 1 + C = (1 - ε) • (1 : Mat) + (ε • (1 : Mat) + C) := by
-    rw [sub_smul, one_smul]; abel
-  rw [e]
-  exact (PosDef.one.smul (by linarith)).add_posSemidef hlo
-
 theorem Nst_posDef (hG : IsUnit G.det) (hε1 : ε < 1) (hlo : (ε • (1 : Mat) + C).PosSemidef)
     (u : Rqc.UG d) : (Nst G C u).PosDef := by
-  have hA := one_add_posDef hε1 hlo
+  have hA := Rqc.posDef_one_add hε1 (by rwa [add_comm] at hlo)
   have hud : IsUnit ((u : Mat)ᴴ).det :=
     isUnit_det_of_right_inverse (mem_unitaryGroup_iff'.mp u.2)
   have h1 := hA.conjTranspose_mul_mul_same (mulVec_injective_of_isUnit ((Matrix.isUnit_iff_isUnit_det _).mpr hud))
   rw [conjTranspose_conjTranspose] at h1
   exact h1.conjTranspose_mul_mul_same (mulVec_injective_of_isUnit ((Matrix.isUnit_iff_isUnit_det _).mpr hG))
-
-theorem N0_posDef (hG : IsUnit G.det) : (Gᴴ * G).PosDef := by
-  have h := PosDef.one.conjTranspose_mul_mul_same (n := Fin d) (mulVec_injective_of_isUnit ((Matrix.isUnit_iff_isUnit_det _).mpr hG))
-  rwa [Matrix.mul_one] at h
 
 theorem Nst_sub (u v : Rqc.UG d) :
     Nst G C v - Nst G C u = Gᴴ * (Cu C v - Cu C u) * G := by
@@ -260,7 +230,7 @@ theorem hs_pb (B G : Mat) (s : ℕ) (V : Fin s → Rqc.UG d) (M : Mat) :
       simp only [X, push, W, Matrix.mul_assoc]
     unfold Rqc.sandwichNormSq
     rw [e1, trace_mul_comm X Wᴴ, e2]
-  rw [hs, pb, frobSq_conj_eq_Nw, key]
+  rw [hs, pb, frobSq_conj_eq_sandwichNormSq, key]
 
 theorem continuous_pb (B G : Mat) (s : ℕ) {α : Type*} [TopologicalSpace α]
     {V : α → Fin s → Rqc.UG d} {M : α → Mat} (hV : Continuous V) (hM : Continuous M) :
@@ -368,7 +338,7 @@ theorem pointwise_le (hB : IsUnit B.det) (hG : IsUnit G.det) (hε0 : 0 ≤ ε) (
       (add_nonneg (hs_nonneg _) (errV_nonneg B G C s u v V))
   rcases Nat.eq_zero_or_pos d with hd | hd
   · subst hd
-    simp only [Sm_dim_zero rfl, sub_self, Matrix.trace, Finset.univ_eq_empty, Finset.sum_empty,
+    simp only [vnEntropy_dim_zero rfl, sub_self, Matrix.trace, Finset.univ_eq_empty, Finset.sum_empty,
       Complex.zero_re, abs_zero]
     exact hR0
   set X := push B s V (Nst G C u)
@@ -406,20 +376,20 @@ theorem hR_eq_int (hB : IsUnit B.det) (hG : IsUnit G.det) (hε1 : ε < 1)
 theorem continuous_Sm_push (hB : IsUnit B.det) (hG : IsUnit G.det) (hε1 : ε < 1)
     (hlo : (ε • (1 : Mat) + C).PosSemidef) (s : ℕ) :
     Continuous fun p : Rqc.UG d × (Fin s → Rqc.UG d) => Rqc.vnEntropy (push B s p.2 (Nst G C p.1)) :=
-  continuousOn_Sm_posDef.comp_continuous (continuous_push_Nst B G C s)
+  continuousOn_vnEntropy_posDef.comp_continuous (continuous_push_Nst B G C s)
     fun p => push_posDef hB s p.2 (Nst_posDef hG hε1 hlo p.1)
 
 theorem continuous_pb_grad0 (hB : IsUnit B.det) (hG : IsUnit G.det) (s : ℕ) :
     Continuous fun V : Fin s → Rqc.UG d => pb B G s V (gradS (push B s V (Gᴴ * G))) :=
   continuous_pb B G s continuous_id
     (continuousOn_gradS.comp_continuous (continuous_push_left B s _)
-      fun V => push_posDef hB s V (N0_posDef hG))
+      fun V => push_posDef hB s V (posDef_conjTranspose_mul_self_of_isUnit hG))
 
 /-- the linear part as a path average -/
 theorem ellR_sub (hB : IsUnit B.det) (hG : IsUnit G.det) (s : ℕ) (u v : Rqc.UG d) :
     ellR B G C s v - ellR B G C s u
       = ∫ V, (pb B G s V (gradS (push B s V (Gᴴ * G))) * (Cu C v - Cu C u)).trace.re ∂Walk.P s := by
-  have hF := continuous_gradPk_integrand hB s (N0_posDef hG)
+  have hF := continuous_gradPk_integrand hB s (posDef_conjTranspose_mul_self_of_isUnit hG)
   have e0 : ellR B G C s v - ellR B G C s u = (Zbar B G s * (Cu C v - Cu C u)).trace.re := by
     unfold ellR; rw [Matrix.mul_sub, trace_sub, Complex.sub_re]
   rw [e0]
@@ -455,7 +425,7 @@ theorem RR_upperGrad (hB : IsUnit B.det) (hG : IsUnit G.det) (hε0 : 0 ≤ ε) (
   filter_upwards [hev] with v hv
   -- integrands
   have iS : ∀ w : Rqc.UG d, Integrable (fun V => Rqc.vnEntropy (push B s V (Nst G C w))) (Walk.P s) :=
-    fun w => integrable_of_cont_re (continuousOn_Sm_posDef.comp_continuous
+    fun w => integrable_of_cont_re (continuousOn_vnEntropy_posDef.comp_continuous
       (continuous_push_left B s _) fun V => push_posDef hB s V (Nst_posDef hG hε1 hlo w))
   have iL : Integrable (fun V : Fin s → Rqc.UG d =>
       (pb B G s V (gradS (push B s V (Gᴴ * G))) * (Cu C v - Cu C u)).trace.re) (Walk.P s) :=
@@ -474,7 +444,7 @@ theorem RR_upperGrad (hB : IsUnit B.det) (hG : IsUnit G.det) (hε0 : 0 ≤ ε) (
     exact (continuousOn_gradS.comp_continuous (continuous_push_left B s _)
         fun V => push_posDef hB s V (Nst_posDef hG hε1 hlo u)).sub
       (continuousOn_gradS.comp_continuous (continuous_push_left B s _)
-        fun V => push_posDef hB s V (N0_posDef hG))
+        fun V => push_posDef hB s V (posDef_conjTranspose_mul_self_of_isUnit hG))
   have hEc : Continuous fun V : Fin s → Rqc.UG d => errV B G C s u v V :=
     continuous_errV hB hG hε1 hlo s u (w := fun _ : Fin s → Rqc.UG d => v) (V := id)
       continuous_const continuous_id
@@ -539,7 +509,7 @@ theorem continuous_GammaR (hB : IsUnit B.det) (hG : IsUnit G.det) (hε1 : ε < 1
       push B s p.2 (Gᴴ * G) := (continuous_push_left B s _).comp continuous_snd
   have hg' := continuousOn_gradS.comp_continuous hX'
     fun p => push_posDef hB s p.2 (Nst_posDef hG hε1 hlo p.1)
-  have hg0 := continuousOn_gradS.comp_continuous hX0 fun p => push_posDef hB s p.2 (N0_posDef hG)
+  have hg0 := continuousOn_gradS.comp_continuous hX0 fun p => push_posDef hB s p.2 (posDef_conjTranspose_mul_self_of_isUnit hG)
   unfold DK
   exact continuous_hs.comp (continuous_pb B G s continuous_snd (hg'.sub hg0))
 
@@ -573,7 +543,7 @@ theorem RR_phase (s : ℕ) (u v : Rqc.UG d) (z : ℂ) (h : (v : Mat) = z • (u 
 /-- bridge: with `Y = G Gᴴ` and `B Bᴴ = 1 + C`, `h(u) = P^s S (step B u Y)` -/
 theorem hR_eq_step (hBB : B * Bᴴ = 1 + C) (s : ℕ) (u : Rqc.UG d) :
     hR B G C s u = Pk B Rqc.vnEntropy s (HaarTwirl.step B u (G * Gᴴ)) := by
-  rw [step_swap (IsSpectral.Pk Sm_spectral B s), hBB]; rfl
+  rw [step_swap (IsSpectral.Pk isSpectral_vnEntropy B s), hBB]; rfl
 
 end main
 

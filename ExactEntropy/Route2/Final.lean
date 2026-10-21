@@ -214,7 +214,7 @@ theorem var_S_route2 (hd : 16 ≤ d) (B : Mat)
     rw [hC] at h
     have hd1 : (0 : ℝ) ≤ (d : ℝ) ^ 2 - 1 := by nlinarith
     rw [hPdef, h, Complex.ofReal_re]; exact div_nonneg (Rqc.frobSq_nonneg _) hd1
-  have hIG0 : 0 ≤ IG := integral_nonneg fun V => Gm_nonneg _
+  have hIG0 : 0 ≤ IG := integral_nonneg fun V => vnGradSq_nonneg _
   have hIq0 : 0 ≤ Iq := integral_nonneg fun V => qf_nonneg (Walk.X_posDef B hB _ V).1
   have hIL0 : 0 ≤ IL := integral_nonneg fun V => sq_nonneg _
   have hLam := int_LamSq_le B hB hd0 hε0 hε1 (t - 1)

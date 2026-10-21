@@ -3,6 +3,7 @@ import Mathlib.Analysis.Matrix.Spectrum
 import ExactEntropy.Rate.ZStep
 import ExactEntropy.Fluct.Process
 import RqcLean.Matrix.SpecSum
+import RqcLean.Matrix.Loewner
 import RqcLean.Spectral.PowerSums
 
 /-!
@@ -58,54 +59,38 @@ theorem eps_conjTranspose : Rqc.PowerSums.ε (Setting.stepC Bᴴ) = Rqc.PowerSum
 theorem xi_abs_le {M : Matrix (Fin d) (Fin d) ℂ} (hM : M.PosSemidef) (hM0 : 0 < M.trace.re)
     (u : UG d) : |Rate.xi B u M| ≤ Rqc.PowerSums.ε (Setting.stepC B) := by
   rw [← eps_conjTranspose B]
-  set c := Setting.stepC Bᴴ with hc
+  set ε := Rqc.PowerSums.ε (Setting.stepC Bᴴ) with hε
   have hH := Setting.stepMat_isHermitian Bᴴ
-  set W : Matrix (Fin d) (Fin d) ℂ := (hH.eigenvectorUnitary : Matrix (Fin d) (Fin d) ℂ) with hW
-  have hspec : Setting.stepMat Bᴴ
-      = W * diagonal (fun i => (Setting.stepEig Bᴴ i : ℂ)) * star W := by
-    have h := hH.spectral_theorem
-    rw [Unitary.conjStarAlgAut_apply] at h
-    exact h
-  have hWW : W * star W = 1 := Matrix.mem_unitaryGroup_iff.mp hH.eigenvectorUnitary.2
-  have hK : B * Bᴴ - 1 = W * diagonal (fun i => (c i : ℂ)) * star W := by
-    have e1 : B * Bᴴ = Setting.stepMat Bᴴ := by
-      show B * Bᴴ = Bᴴᴴ * Bᴴ
-      rw [Matrix.conjTranspose_conjTranspose]
-    have e2 : diagonal (fun i => (c i : ℂ))
-        = diagonal (fun i => (Setting.stepEig Bᴴ i : ℂ)) - 1 := by
-      ext i j
-      by_cases hij : i = j
-      · subst hij; simp [hc, Setting.stepC]
-      · simp [hij]
-    rw [e1, hspec, e2, Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_one, hWW]
+  have hc : ∀ i, |Setting.stepEig Bᴴ i - 1| ≤ ε := fun i => by
+    simpa [hε, Rqc.PowerSums.ε, Setting.stepC, Real.norm_eq_abs] using
+      norm_le_pi_norm (Setting.stepC Bᴴ) i
+  have hK : B * Bᴴ - 1 = Setting.stepMat Bᴴ - 1 := by
+    show B * Bᴴ - 1 = Bᴴᴴ * Bᴴ - 1
+    rw [Matrix.conjTranspose_conjTranspose]
+  have hlo : ((B * Bᴴ - 1) + ε • (1 : Matrix (Fin d) (Fin d) ℂ)).PosSemidef := by
+    have h := Rqc.psd_sub_of_eig_ge hH (c := 1 - ε) fun i => by
+      have := (abs_le.1 (hc i)).1
+      change 1 - ε ≤ Setting.stepEig Bᴴ i
+      linarith
+    convert h using 1
+    rw [hK]; module
+  have hhi : (ε • (1 : Matrix (Fin d) (Fin d) ℂ) - (B * Bᴴ - 1)).PosSemidef := by
+    have h := Rqc.psd_sub_of_eig_le hH (c := 1 + ε) fun i => by
+      have := (abs_le.1 (hc i)).2
+      change Setting.stepEig Bᴴ i ≤ 1 + ε
+      linarith
+    convert h using 1
+    rw [hK]; module
   set N : Matrix (Fin d) (Fin d) ℂ :=
     star (u : Matrix (Fin d) (Fin d) ℂ) * M * (u : Matrix (Fin d) (Fin d) ℂ) with hN
-  set P : Matrix (Fin d) (Fin d) ℂ := star W * N * W with hP
-  have hPpsd : P.PosSemidef := by
-    have h := (hM.conjTranspose_mul_mul_same (u : Matrix (Fin d) (Fin d) ℂ)).conjTranspose_mul_mul_same W
-    simpa [hP, hN, Matrix.star_eq_conjTranspose] using h
-  have htrKN : ((B * Bᴴ - 1) * N).trace = ∑ j, P j j * (c j : ℂ) := by
-    rw [hK, ← Rate.trace_mul_diagonal]
-    have : W * diagonal (fun i => (c i : ℂ)) * star W * N
-        = W * diagonal (fun i => (c i : ℂ)) * (star W * N) := by simp only [Matrix.mul_assoc]
-    rw [this, Matrix.trace_mul_cycle, hP, Matrix.mul_assoc (star W * N)]
-  have htrP : P.trace = M.trace := by
-    rw [hP, Matrix.trace_mul_cycle, hWW, Matrix.one_mul, hN, Matrix.trace_mul_cycle,
-      Matrix.mem_unitaryGroup_iff.mp u.2, Matrix.one_mul]
-  have hPre : ∀ j, 0 ≤ (P j j).re := fun j => (Complex.nonneg_iff.1 hPpsd.diag_nonneg).1
-  have hnum : ((B * Bᴴ - 1) * N).trace.re = ∑ j, (P j j).re * c j := by
-    rw [htrKN, Complex.re_sum]
-    refine Finset.sum_congr rfl (fun j _ => ?_)
-    simp [Complex.mul_re]
-  have hden : M.trace.re = ∑ j, (P j j).re := by
-    rw [← htrP, Matrix.trace, Complex.re_sum]; rfl
+  have hNpsd : N.PosSemidef := by
+    simpa [hN, Matrix.star_eq_conjTranspose] using
+      hM.conjTranspose_mul_mul_same (u : Matrix (Fin d) (Fin d) ℂ)
+  have htrN : N.trace.re = M.trace.re := by
+    rw [hN, Matrix.trace_mul_cycle, Matrix.mem_unitaryGroup_iff.mp u.2, Matrix.one_mul]
   have hxi : Rate.xi B u M = ((B * Bᴴ - 1) * N).trace.re / M.trace.re := rfl
-  rw [hxi, abs_div, abs_of_pos hM0, div_le_iff₀ hM0, hnum, hden, Finset.mul_sum]
-  refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum (fun j _ => ?_))
-  rw [abs_mul, abs_of_nonneg (hPre j), mul_comm]
-  refine mul_le_mul_of_nonneg_right ?_ (hPre j)
-  have := norm_le_pi_norm c j
-  simpa [Rqc.PowerSums.ε, Real.norm_eq_abs] using this
+  rw [hxi, abs_div, abs_of_pos hM0, div_le_iff₀ hM0, ← htrN]
+  exact Rqc.abs_re_trace_mul_le_of_bounds hlo hhi hNpsd
 
 /-- `tr X_t > 0` -/
 theorem xib_trace_pos (hd : 0 < d) (hB : IsUnit B.det) (t : ℕ) (V : Fin t → UG d) :

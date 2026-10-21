@@ -54,7 +54,7 @@ theorem WinReg.sub {f g : Mat → ℝ} (hf : WinReg f) (hg : WinReg g) :
 
 theorem WinReg_Gm : WinReg (Rqc.vnGradSq (d := d)) := by
   have h := (WinReg_sqrtGm (d := d)).sq
-  have e : (fun X : Mat => Real.sqrt (Rqc.vnGradSq X) ^ 2) = Rqc.vnGradSq := funext fun X => Real.sq_sqrt (Gm_nonneg X)
+  have e : (fun X : Mat => Real.sqrt (Rqc.vnGradSq X) ^ 2) = Rqc.vnGradSq := funext fun X => Real.sq_sqrt (vnGradSq_nonneg X)
   rwa [e] at h
 
 theorem integral_X_succ_W {g : Mat → ℝ} (hg : WinReg g) {B : Mat} (hB : IsUnit B.det) (t : ℕ) :
@@ -103,7 +103,7 @@ theorem Pk_sq_le {f : Mat → ℝ} (hf : WinReg f) {B : Mat} (hB : IsUnit B.det)
 theorem GammaF_sq_le {B : Mat} (hB : IsUnit B.det) (s : ℕ) {X : Mat} (hX : X.PosDef) :
     GammaF B s X ^ 2 ≤ Pk B Rqc.vnGradSq s X := by
   have h := Pk_sq_le WinReg_sqrtGm hB s hX
-  have e : (fun X : Mat => Real.sqrt (Rqc.vnGradSq X) ^ 2) = Rqc.vnGradSq := funext fun X => Real.sq_sqrt (Gm_nonneg X)
+  have e : (fun X : Mat => Real.sqrt (Rqc.vnGradSq X) ^ 2) = Rqc.vnGradSq := funext fun X => Real.sq_sqrt (vnGradSq_nonneg X)
   rwa [e] at h
 
 /-! ## One term of the telescope -/

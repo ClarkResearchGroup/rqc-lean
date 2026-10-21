@@ -31,7 +31,7 @@ With `F = Pk B Sm s` (`F N = E Sm(N_s)`, the entropy after `s` further steps sta
   `continuous_Gamma_g`, `continuous_g`.
 -/
 
-/-! **W3**: `posDef_mem_specIn`, `Sm_eq_log` and friends moved to `RqcLean.Matrix.{Loewner,Klein}` (W3). -/
+/-! **W3**: `posDef_mem_specIn`, `vnEntropy_eq_log_specSum` and friends moved to `RqcLean.Matrix.{Loewner,Klein}` (W3). -/
 
 open Rqc
 open MeasureTheory Matrix
@@ -74,15 +74,15 @@ theorem step_mem_specIn {B : Mat} (hB : IsUnit B.det) {a b : ℝ} (ha : 0 < a) {
   have hu : (u : Mat)ᴴ * (u : Mat) = 1 := by
     rw [← Matrix.star_eq_conjTranspose]; exact mem_unitaryGroup_iff'.mp u.2
   have hy : Rqc.vecNormSq y = Rqc.vecNormSq (B *ᵥ x) := by
-    simp only [y, ← mulVec_mulVec]; exact nsq_unitary hu _
+    simp only [y, ← mulVec_mulVec]; exact vecNormSq_mulVec_of_isometry hu _
   have hup : Rqc.vecNormSq (B *ᵥ x) ≤ Rqc.frobSq B * Rqc.vecNormSq x := Rqc.normSq_mulVec_le B x
   have hlo : Rqc.vecNormSq x ≤ Rqc.frobSq B⁻¹ * Rqc.vecNormSq (B *ᵥ x) := by
     have h := Rqc.normSq_mulVec_le B⁻¹ (B *ᵥ x)
     rwa [mulVec_mulVec, nonsing_inv_mul _ hB, one_mulVec] at h
   have hf := Rqc.frobSq_nonneg B⁻¹
   have hfB := Rqc.frobSq_nonneg B
-  have hx0 := nsq_nonneg x
-  have hBx0 := nsq_nonneg (B *ᵥ x)
+  have hx0 := vecNormSq_nonneg x
+  have hBx0 := vecNormSq_nonneg (B *ᵥ x)
   rw [hy] at h1 h2
   constructor
   · rw [div_mul_eq_mul_div, div_le_iff₀ (by linarith)]
@@ -158,8 +158,8 @@ theorem WinReg.Pkstep {F : Mat → ℝ} (hF : WinReg F) {B : Mat} (hB : IsUnit B
 theorem WinReg_Sm : WinReg (Rqc.vnEntropy (d := d)) := by
   intro a b ha
   rcases Nat.eq_zero_or_pos d with hd | hd
-  · refine ⟨continuousOn_const (c := (0 : ℝ)) |>.congr fun X _ => Sm_dim_zero hd X, 0,
-      fun X _ => by rw [Sm_dim_zero hd X]; simp⟩
+  · refine ⟨continuousOn_const (c := (0 : ℝ)) |>.congr fun X _ => vnEntropy_dim_zero hd X, 0,
+      fun X _ => by rw [vnEntropy_dim_zero hd X]; simp⟩
   have hsub : Set.Icc a b ⊆ Set.Ioi 0 := fun _ hx => lt_of_lt_of_le ha hx.1
   have clog : ContinuousOn Real.log (Set.Icc a b) :=
     Real.continuousOn_log.mono fun x hx => (hsub hx).ne'
@@ -174,25 +174,25 @@ theorem WinReg_Sm : WinReg (Rqc.vnEntropy (d := d)) := by
   refine ⟨?_, Real.log d, fun X hX => ?_⟩
   · refine ((c5.log fun X hX => (hpos X hX).ne').sub (c2.div c5 fun X hX => (hpos X hX).ne'))
       |>.congr fun X hX => ?_
-    exact Sm_eq_log (specIn_posDef ha hX) hd
+    exact vnEntropy_eq_log_specSum (specIn_posDef ha hX) hd
   · have hP := specIn_posDef ha hX
-    rw [Sm_eq_Sent hP.1]
+    rw [vnEntropy_eq_Sent hP.1]
     have h0 := Rqc.Sent_nonneg (normEig_pos hP) (normEig_sum hP hd)
     have h1 := Rqc.Sent_le_log (normEig_pos hP) (normEig_sum hP hd)
     rw [abs_of_nonneg h0]; exact h1
 
 theorem WinReg_sqrtGm : WinReg (fun X : Mat => Real.sqrt (Rqc.vnGradSq X)) := by
   intro a b ha
-  refine ⟨(continuousOn_Gm ha).sqrt, Real.sqrt (4 * Real.exp (-2) + Real.log d ^ 2),
+  refine ⟨(continuousOn_vnGradSq ha).sqrt, Real.sqrt (4 * Real.exp (-2) + Real.log d ^ 2),
     fun X hX => ?_⟩
   rw [abs_of_nonneg (Real.sqrt_nonneg _)]
   refine Real.sqrt_le_sqrt ?_
   rcases Nat.eq_zero_or_pos d with hd | hd
-  · rw [Gm_dim_zero hd X]; positivity
+  · rw [vnGradSq_dim_zero hd X]; positivity
   have hP := specIn_posDef ha hX
   have hpos := normEig_pos hP
   have hsum := normEig_sum hP hd
-  rw [Gm_of_isHermitian hP.1]
+  rw [vnGradSq_of_isHermitian hP.1]
   have h := Pointwise.G_le_aux hpos hsum 1 (Rqc.entry_le_one_of_sum_eq_one hpos hsum)
   have h0 := Rqc.Sent_nonneg hpos hsum
   have h1 := Rqc.Sent_le_log hpos hsum
@@ -212,7 +212,7 @@ theorem KG_Sm : KG (Rqc.vnEntropy (d := d)) (fun X => Real.sqrt (Rqc.vnGradSq X)
   have hP : 0 ≤ Real.sqrt (Rqc.vnGradSq N) * Real.sqrt (affSq N (N' - N)) :=
     mul_nonneg (Real.sqrt_nonneg _) (Real.sqrt_nonneg _)
   rcases Nat.eq_zero_or_pos d with hd | hd
-  · rw [Sm_dim_zero hd, Sm_dim_zero hd, sub_zero]; positivity
+  · rw [vnEntropy_dim_zero hd, vnEntropy_dim_zero hd, sub_zero]; positivity
   have : Nonempty (Fin d) := ⟨⟨0, hd⟩⟩
   have ht : 0 < N.trace.re := (Complex.pos_iff.mp hN.trace_pos).1
   have htr : c * N.trace.re ≤ N'.trace.re := by
@@ -224,7 +224,7 @@ theorem KG_Sm : KG (Rqc.vnEntropy (d := d)) (fun X => Real.sqrt (Rqc.vnGradSq X)
     linarith
   have ht' : 0 < N'.trace.re := lt_of_lt_of_le (mul_pos hc ht) htr
   have h := klein2 hN hN'
-  rw [Real.sqrt_mul (Gm_nonneg N)] at h
+  rw [Real.sqrt_mul (vnGradSq_nonneg N)] at h
   refine h.trans ?_
   rw [div_le_div_iff₀ ht' hc]
   nlinarith [mul_le_mul_of_nonneg_left htr hP]
@@ -290,7 +290,7 @@ def GammaF (B : Mat) (s : ℕ) : Mat → ℝ := Pk B (fun X => Real.sqrt (Rqc.vn
 
 theorem GammaF_spectral (B : Mat) (s : ℕ) : IsSpectral (GammaF B s) := by
   refine IsSpectral.Pk (fun Q hQ X => ?_) B s
-  simp only [Gm_spectral Q hQ X]
+  simp only [isSpectral_vnGradSq Q hQ X]
 
 theorem GammaF_nonneg (B : Mat) (s : ℕ) (X : Mat) : 0 ≤ GammaF B s X :=
   Pk_nonneg (fun _ => Real.sqrt_nonneg _) B s X
@@ -337,7 +337,7 @@ theorem two_sided {Y : Mat} (hY : Y.PosDef) (s : ℕ) (u v : Rqc.UG d) :
   have hε1 : ε < 1 := by linarith
   have h1ε : 0 < 1 - ε := by linarith
   have hB := isUnit_det_of_BB hε1 hBB hlo
-  have hFs : IsSpectral (Pk B Rqc.vnEntropy s) := IsSpectral.Pk Sm_spectral B s
+  have hFs : IsSpectral (Pk B Rqc.vnEntropy s) := IsSpectral.Pk isSpectral_vnEntropy B s
   have hHs := GammaF_spectral B s
   have hKG := KG_Pk_Sm hB s
   obtain ⟨G, rfl, hG⟩ := exists_factor_of_posDef hY

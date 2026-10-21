@@ -1,6 +1,6 @@
 import ExactEntropy.Od.StepM2
 import RqcLean.Matrix.Frobenius
-import RqcLean.Matrix.SqrtResolvent
+import ExactEntropy.Tools.SqrtResolvent
 import RqcLean.Spectral.PowerSums
 
 /-!
@@ -16,7 +16,7 @@ Conventions as in `Od/StepM2` (`C′ = cp C u`, `k = re tr C²/(d²−1)`, `κ =
 * **`Em3n_le`**: `E m̃₃(X_t) ≤ 1.732 (1+τ)² e^{6.65 τ/d}`.
 -/
 
-open Rqc.SqrtResolvent
+open SqrtResolvent
 open Matrix MeasureTheory Rqc
 open scoped ComplexOrder
 
@@ -48,7 +48,8 @@ theorem cubic_pathwise (K : Mat) {M : Mat} (hM : M.IsHermitian) {c : ℝ}
     rw [hPP, show Kᴴ * K * (Kᴴ * K) * M * (Kᴴ * K) * M = (Kᴴ * K) * ((Kᴴ * K) * M * (Kᴴ * K) * M) by
       simp only [Matrix.mul_assoc], Matrix.trace_mul_comm]
   rw [e1, e2]
-  exact abs_re_trace_le (posSemidef_self_mul_conjTranspose P) hlo hhi
+  have h := Rqc.abs_re_trace_mul_le_of_bounds hlo hhi (posSemidef_self_mul_conjTranspose P)
+  rwa [Matrix.trace_mul_comm _ (P * Pᴴ)] at h
 
 theorem re_trace_quad3 (Γ X : Mat) (a : ℝ) :
     (Γ * Γ * (X - a • (1 : Mat)) * Γ * (X - a • (1 : Mat))).trace.re
@@ -127,7 +128,8 @@ theorem m3n_path_le (hT : 0 < Tr F) {C' : Mat} (hC' : C'.IsHermitian) {ε : ℝ}
   set c3 := (Gam F * Gam F * Gam F).trace.re with hc3
   have hc30 : 0 ≤ c3 := (Complex.nonneg_iff.mp (Gam_cube_psd F).trace_nonneg).1
   have hL : |(Gam F * Gam F * Gam F * C').trace.re| ≤ ε * c3 :=
-    abs_re_trace_le (Gam_cube_psd F) hlo hhi
+    by have h := Rqc.abs_re_trace_mul_le_of_bounds hlo hhi (Gam_cube_psd F)
+       rwa [Matrix.trace_mul_comm C' (Gam F * Gam F * Gam F)] at h
   have hl : |(Gam F * Gam F * Gam F * (C' - a • (1 : Mat))).trace.re| ≤ 2 * ε * c3 := by
     rw [re_trace_lin]
     have := abs_sub (Gam F * Gam F * Gam F * C').trace.re (a * c3)

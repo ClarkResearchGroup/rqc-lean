@@ -91,7 +91,7 @@ end pivots
 theorem pivots_zero_stepEig {k : ℕ} (B : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ) (V : UG (k + 1)) :
     Rqc.pivots (cj V (diagonal fun i => (Setting.stepEig B i : ℂ))) 0
       = 1 + (Rqc.Cubic.Ct (Setting.stepC B) V ⟨0, by omega⟩ ⟨0, by omega⟩).re := by
-  rw [cj_stepEig, show (0 : Fin (k + 1)) = ⟨0, Nat.succ_pos k⟩ from rfl, Walk.pivots_zero]
+  rw [cj_stepEig, show (0 : Fin (k + 1)) = ⟨0, Nat.succ_pos k⟩ from rfl, Rqc.pivots_zero_of_pos]
   simp [Rqc.Cubic.Ct, Rqc.Cubic.Dm, CChannel.pivCt]
 
 end Rate

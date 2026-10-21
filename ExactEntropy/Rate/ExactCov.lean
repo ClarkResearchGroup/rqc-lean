@@ -112,7 +112,7 @@ theorem exactCov (H : Rqc.Spectral.HarishChandra (k + 2)) (hB : IsUnit B.det) (t
         + ∑ m ∈ Icc 3 (k + 2), w1 (k + 2) m * Psi B m ^ t
         + t * (n2 k * Walk.zeta2 B ^ (t - 1) * Ψ1' + n11 k * Walk.zeta11 B ^ (t - 1) * Ψ2')
         - ((k + 2 : ℕ) : ℝ) ^ 2 * ∫ U, Walk.Dhat B t U ∂Walk.P t := by
-  have hA : (Bᴴ * B).PosDef := Rqc.gs_posDef_of_isUnit hB
+  have hA : (Bᴴ * B).PosDef := Rqc.posDef_conjTranspose_mul_self_of_isUnit hB
   set ψ : Fin (k + 2) → ℝ → ℝ := fun m n => Rqc.Spectral.psi (labL (k + 2) m n) (Bᴴ * B) with hψdef
   -- the derivative of each of the three kinds of term in the master-formula weighted sum
   have hterm0 : HasDerivAt (fun n => c1 (k + 2) 0 n * ψ 0 n ^ t)

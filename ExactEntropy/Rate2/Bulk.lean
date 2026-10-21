@@ -106,7 +106,7 @@ theorem bulk_pt (c : Fin d → ℝ) (hε : Rqc.PowerSums.ε c < 1) (k : ℕ) (hk
   have hQ := abs_le.1 (CChannel.pivA_topLeft_quad_re_le U c k hk.le hεc
     (Rqc.colAbove k hk (CChannel.pivCt U c)))
   have hB0 : 0 ≤ ∑ i, ‖Rqc.colAbove k hk (CChannel.pivCt U c) i‖ ^ 2 :=
-    Rqc.pivA_normSq_nonneg _
+    Rqc.sum_norm_sq_nonneg _
   change |Rate.piv c k hk U - 1 - (CChannel.pivCt U c ⟨k, hk⟩ ⟨k, hk⟩).re
         + ∑ i, ‖Rqc.colAbove k hk (CChannel.pivCt U c) i‖ ^ 2| ≤ _ ∧
       |Rate.piv c k hk U - 1 - (CChannel.pivCt U c ⟨k, hk⟩ ⟨k, hk⟩).re| ≤ _
@@ -188,7 +188,7 @@ theorem bulk_rem {c : Fin d → ℝ} (hc0 : ∑ i, c i = 0) (hε : Rqc.PowerSums
 theorem bulk_col_sq (c : Fin d → ℝ) (U : UG d) (j : Fin d) :
     ∑ i, ‖Rqc.Cubic.Ct c U i j‖ ^ 2 ≤ Rqc.PowerSums.ε c ^ 2 := by
   have h := CChannel.pivA_mulVec_normSq_le U c (Rqc.PowerSums.abs_le_eps c) (Pi.single j 1)
-  rw [mulVec_single_one, Rqc.pivA_single_normSq, mul_one] at h
+  rw [mulVec_single_one, Rqc.sum_norm_sq_single, mul_one] at h
   exact h
 
 /-- **bulk, `μ = (2)`** (Haar form, 0-indexed `k = m − 1`): `Ψ − ζ = E[(2u+u²)(1+x)]`,

@@ -22,15 +22,16 @@ import Mathlib.Topology.Instances.Matrix
 # Von Neumann entropy and Klein's inequality
 
 * `Rqc.entVec lam = −Σ (λᵢ/Σλ) log(λᵢ/Σλ)`, `Rqc.vnEntropy X` (the von Neumann entropy of `X / tr X`, total: `0` off the
-  Hermitian matrices; lemmas `Sm_of_isHermitian`, `Sm_spectral`, `Sm_eq_specSum`, `Sm_eq_log`, which keep the historic `Sm_`/`Gm_`
-  prefixes);
-* `Rqc.normEig`, `Rqc.vnGradSq X` (`Σ ρᵢ² (log ρᵢ + S)²`, the squared affine gradient of the entropy), `Gm_nonneg`,
-  `Gm_spectral`, `Gm_eq_specSum`, `continuousOn_Gm`;
-* **Klein's inequality**: `klein_vec` (vector form with a doubly stochastic matrix), `klein` (matrix form in the eigenbasis of
-  the reference state), `klein_mlog`, `Drel` (relative entropy), `Drel_nonneg`, `Drel_le_sym`, `Drel_le_log`;
-* the exact split `S_diff_eq`, `S_diff_eq_unnorm` (with `vnEntropyL X = mlog (X/tr X) + S(X) I`);
+  Hermitian matrices; lemmas `vnEntropy_of_isHermitian`, `isSpectral_vnEntropy`, `vnEntropy_eq_log_specSum`);
+* `Rqc.normEig`, `Rqc.vnGradSq X` (`Σ ρᵢ² (log ρᵢ + S)²`, the squared affine gradient of the entropy), `vnGradSq_nonneg`,
+  `isSpectral_vnGradSq`, `vnGradSq_eq_specSum`, `continuousOn_vnGradSq`;
+* **Klein's inequality**: `klein_vec` (vector form with a doubly stochastic matrix), `overlap_doublyStochastic`, `klein`
+  (matrix form in the eigenbasis of the reference state), `klein_mlog`, `Drel` (relative entropy), `Drel_nonneg`,
+  `Drel_le_sym`, `Drel_le_log`;
+* the exact split `vnEntropy_sub_eq`, `vnEntropy_sub_eq_unnorm` (with `vnEntropyL X = mlog (X/tr X) + S(X) I`);
 * the two-sided bound `klein_diff_vec`, `cs_step`, `klein2 : S(X') − S(X) ≤ √(vnGradSq X · affSq X (X'−X)) · tr X / tr X'`;
-* Loewner modulus of the entropy: `S_loewner_one`, `S_loewner`, `S_loewner_log : |S X − S Y| ≤ (b/a − a/b) log d`.
+* Loewner modulus of the entropy: `vnEntropy_loewner_one`, `vnEntropy_loewner`, `vnEntropy_loewner_log :
+  |S X − S Y| ≤ (b/a − a/b) log d`, with `entAbsDev` (`Σ ρᵢ |log ρᵢ + S|`).
 -/
 
 noncomputable section
@@ -44,7 +45,7 @@ local notation "Mat" => Matrix (Fin d) (Fin d) ℂ
 
 /-! ## The entropy of a matrix -/
 
-/-- entropy `−Σ (λᵢ/Σλ) log(λᵢ/Σλ)` of a real vector (the formula of `Fluct.S`) -/
+/-- entropy `−Σ (λᵢ/Σλ) log(λᵢ/Σλ)` of the normalised vector `λ/Σλ` -/
 def entVec (lam : Fin d → ℝ) : ℝ :=
   -∑ i, (lam i / ∑ j, lam j) * Real.log (lam i / ∑ j, lam j)
 
@@ -52,23 +53,15 @@ def entVec (lam : Fin d → ℝ) : ℝ :=
 def vnEntropy (X : Mat) : ℝ :=
   if h : X.IsHermitian then entVec h.eigenvalues else 0
 
-theorem Sm_of_isHermitian {X : Mat} (hX : X.IsHermitian) : Rqc.vnEntropy X = entVec hX.eigenvalues := by
+theorem vnEntropy_of_isHermitian {X : Mat} (hX : X.IsHermitian) : Rqc.vnEntropy X = entVec hX.eigenvalues := by
   simp [Rqc.vnEntropy, hX]
 
-/-- `Sm` through `Rqc.specSum` (useful for continuity) -/
-theorem Sm_eq_specSum (X : Mat) :
-    Rqc.vnEntropy X = -Rqc.specSum
-      (fun x => x / Rqc.specSum id X * Real.log (x / Rqc.specSum id X)) X := by
-  by_cases hX : X.IsHermitian
-  · simp [Rqc.vnEntropy, Rqc.specSum, hX, entVec]
-  · simp [Rqc.vnEntropy, Rqc.specSum, hX]
-
-theorem Sm_spectral : IsSpectral (Rqc.vnEntropy (d := d)) := by
+theorem isSpectral_vnEntropy : IsSpectral (Rqc.vnEntropy (d := d)) := by
   intro Q hQ X
   by_cases hX : X.IsHermitian
   · have hY := (isHermitian_conj_iff hQ X).mpr hX
-    rw [Sm_of_isHermitian hX, Sm_of_isHermitian hY,
-      (hY.eigenvalues_eq_eigenvalues_iff hX).mpr (charpoly_conj hQ X)]
+    rw [vnEntropy_of_isHermitian hX, vnEntropy_of_isHermitian hY,
+      (hY.eigenvalues_eq_eigenvalues_iff hX).mpr (charpoly_conj_unitary hQ X)]
   · have hY : ¬ (Q * X * Qᴴ).IsHermitian := fun h => hX ((isHermitian_conj_iff hQ X).mp h)
     simp [Rqc.vnEntropy, hX, hY]
 
@@ -115,6 +108,49 @@ lemma diag_conj_diagonal_re (W : Matrix n n ℂ) (m : n → ℝ) (j : n) :
     rw [Complex.star_def, mul_right_comm, Complex.mul_conj]; push_cast; ring
   rw [this, Complex.ofReal_re]
 
+/-- **Overlap with an eigenbasis.** For a unitary `V` and a Hermitian `X'` with eigenvector matrix `U'`, put
+`W = Vᴴ U'`.  Then `Vᴴ X' V = W diag(μ) Wᴴ` (`μ` the eigenvalues of `X'`), and `P i j = |W j i|²` is doubly
+stochastic. -/
+theorem overlap_doublyStochastic {X' : Matrix n n ℂ} (hX' : X'.IsHermitian) {V : Matrix n n ℂ}
+    (hV : V ∈ unitaryGroup n ℂ) :
+    Vᴴ * X' * V = (Vᴴ * (hX'.eigenvectorUnitary : Matrix n n ℂ)) *
+        diagonal (fun i => (hX'.eigenvalues i : ℂ)) *
+        (Vᴴ * (hX'.eigenvectorUnitary : Matrix n n ℂ))ᴴ ∧
+      (∀ j, ∑ i, Complex.normSq ((Vᴴ * (hX'.eigenvectorUnitary : Matrix n n ℂ)) j i) = 1) ∧
+      (∀ i, ∑ j, Complex.normSq ((Vᴴ * (hX'.eigenvectorUnitary : Matrix n n ℂ)) j i) = 1) := by
+  set U' : Matrix n n ℂ := (hX'.eigenvectorUnitary : Matrix n n ℂ) with hU'
+  set W : Matrix n n ℂ := Vᴴ * U' with hW
+  have hUU : V * star V = 1 := Matrix.mem_unitaryGroup_iff.mp hV
+  have hUU' : star V * V = 1 := Matrix.mem_unitaryGroup_iff'.mp hV
+  have hVV : U' * star U' = 1 := Matrix.mem_unitaryGroup_iff.mp hX'.eigenvectorUnitary.2
+  have hVV' : star U' * U' = 1 := Matrix.mem_unitaryGroup_iff'.mp hX'.eigenvectorUnitary.2
+  have hspec : X' = U' * diagonal (fun i => (hX'.eigenvalues i : ℂ)) * star U' := by
+    have h := hX'.spectral_theorem
+    rw [Unitary.conjStarAlgAut_apply] at h
+    exact h
+  have hWW : W * Wᴴ = 1 := by
+    rw [hW, Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose, Matrix.mul_assoc,
+      ← Matrix.mul_assoc U', ← Matrix.star_eq_conjTranspose U', hVV, Matrix.one_mul,
+      ← Matrix.star_eq_conjTranspose, hUU']
+  have hWW' : Wᴴ * W = 1 := by
+    rw [hW, Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose, Matrix.mul_assoc,
+      ← Matrix.mul_assoc V, ← Matrix.star_eq_conjTranspose V, hUU, Matrix.one_mul,
+      ← Matrix.star_eq_conjTranspose, hVV']
+  refine ⟨?_, fun j => ?_, fun i => ?_⟩
+  · conv_lhs => rw [hspec]
+    rw [hW, Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose]
+    simp only [Matrix.mul_assoc, Matrix.star_eq_conjTranspose]
+  · have h := congrArg (fun M : Matrix n n ℂ => (M j j).re) hWW
+    simp only [Matrix.one_apply_eq, Complex.one_re] at h
+    rw [← h, Matrix.mul_apply, Complex.re_sum]
+    refine Finset.sum_congr rfl fun i _ => ?_
+    rw [Matrix.conjTranspose_apply, Complex.star_def, Complex.mul_conj, Complex.ofReal_re]
+  · have h := congrArg (fun M : Matrix n n ℂ => (M i i).re) hWW'
+    simp only [Matrix.one_apply_eq, Complex.one_re] at h
+    rw [← h, Matrix.mul_apply, Complex.re_sum]
+    refine Finset.sum_congr rfl fun j _ => ?_
+    rw [Matrix.conjTranspose_apply, Complex.star_def, mul_comm, Complex.mul_conj, Complex.ofReal_re]
+
 /-- **Klein's inequality**, matrix form: `S(X') ≤ -∑ⱼ (UᴴX'U)ⱼⱼ log λⱼ`, `U` = eigenvectors of `X`. -/
 theorem klein {X' X : Matrix n n ℂ} (hX'psd : X'.PosSemidef) (hX : X.IsHermitian)
     (htr' : X'.trace.re = 1) (htr : X.trace.re = 1) (hpos : ∀ j, 0 < hX.eigenvalues j) :
@@ -127,42 +163,11 @@ theorem klein {X' X : Matrix n n ℂ} (hX'psd : X'.PosSemidef) (hX : X.IsHermiti
   set U : Matrix n n ℂ := (hX.eigenvectorUnitary : Matrix n n ℂ) with hU
   set U' : Matrix n n ℂ := (hX'.eigenvectorUnitary : Matrix n n ℂ) with hU'
   set W : Matrix n n ℂ := Uᴴ * U' with hW
-  have hUU : U * star U = 1 := Matrix.mem_unitaryGroup_iff.mp hX.eigenvectorUnitary.2
-  have hUU' : star U * U = 1 := Matrix.mem_unitaryGroup_iff'.mp hX.eigenvectorUnitary.2
-  have hVV : U' * star U' = 1 := Matrix.mem_unitaryGroup_iff.mp hX'.eigenvectorUnitary.2
-  have hVV' : star U' * U' = 1 := Matrix.mem_unitaryGroup_iff'.mp hX'.eigenvectorUnitary.2
-  have hspec : X' = U' * diagonal (fun i => (μ i : ℂ)) * star U' := by
-    have h := hX'.spectral_theorem
-    rw [Unitary.conjStarAlgAut_apply] at h
-    exact h
-  have hconj : Uᴴ * X' * U = W * diagonal (fun i => (μ i : ℂ)) * Wᴴ := by
-    rw [hspec, hW, Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose]
-    simp only [Matrix.mul_assoc, Matrix.star_eq_conjTranspose]
-  have hWW : W * Wᴴ = 1 := by
-    rw [hW, Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose, Matrix.mul_assoc,
-      ← Matrix.mul_assoc U', ← Matrix.star_eq_conjTranspose U', hVV, Matrix.one_mul,
-      ← Matrix.star_eq_conjTranspose, hUU']
-  have hWW' : Wᴴ * W = 1 := by
-    rw [hW, Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose, Matrix.mul_assoc,
-      ← Matrix.mul_assoc U, ← Matrix.star_eq_conjTranspose U, hUU, Matrix.one_mul,
-      ← Matrix.star_eq_conjTranspose, hVV']
+  obtain ⟨hconj, hcolW, hrowW⟩ := overlap_doublyStochastic hX' hX.eigenvectorUnitary.2
   -- P i j = |W j i|²
   set P : n → n → ℝ := fun i j => Complex.normSq (W j i) with hP
-  have hcol : ∀ j, ∑ i, P i j = 1 := by
-    intro j
-    have h := congrArg (fun M : Matrix n n ℂ => (M j j).re) hWW
-    simp only [Matrix.one_apply_eq, Complex.one_re] at h
-    rw [← h, Matrix.mul_apply, Complex.re_sum]
-    refine Finset.sum_congr rfl fun i _ => ?_
-    rw [Matrix.conjTranspose_apply, Complex.star_def, Complex.mul_conj, Complex.ofReal_re]
-  have hrow : ∀ i, ∑ j, P i j = 1 := by
-    intro i
-    have h := congrArg (fun M : Matrix n n ℂ => (M i i).re) hWW'
-    simp only [Matrix.one_apply_eq, Complex.one_re] at h
-    rw [← h, Matrix.mul_apply, Complex.re_sum]
-    refine Finset.sum_congr rfl fun j _ => ?_
-    rw [Matrix.conjTranspose_apply, Complex.star_def, mul_comm, Complex.mul_conj,
-      Complex.ofReal_re]
+  have hcol : ∀ j, ∑ i, P i j = 1 := hcolW
+  have hrow : ∀ i, ∑ j, P i j = 1 := hrowW
   have hμ1 : ∑ i, μ i = 1 := by
     have h := congrArg Complex.re (hX'.trace_eq_sum_eigenvalues)
     rw [htr', Complex.re_sum] at h
@@ -192,24 +197,21 @@ open scoped ComplexOrder
 variable {d : ℕ}
 local notation "Mat" => Matrix (Fin d) (Fin d) ℂ
 
-/-! ## Definition of `Gm` -/
+/-! ## The squared gradient `vnGradSq` -/
 
 /-- normalised eigenvalue vector `λᵢ / Σ λ` -/
 def normEig {X : Mat} (hX : X.IsHermitian) : Fin d → ℝ :=
   fun i => hX.eigenvalues i / ∑ j, hX.eigenvalues j
 
-/-- `G` of the normalised state `X / tr X` (`0` if `X` is not Hermitian) -/
+/-- squared affine gradient `Σ ρᵢ² (log ρᵢ + S)²` of the entropy at the normalised state `ρ = X / tr X` (`0` if `X` is not Hermitian) -/
 def vnGradSq (X : Mat) : ℝ :=
   if h : X.IsHermitian then Rqc.sqLogVar (normEig h) else 0
 
-theorem Gm_of_isHermitian {X : Mat} (hX : X.IsHermitian) : Rqc.vnGradSq X = Rqc.sqLogVar (normEig hX) := by
+theorem vnGradSq_of_isHermitian {X : Mat} (hX : X.IsHermitian) : Rqc.vnGradSq X = Rqc.sqLogVar (normEig hX) := by
   simp [Rqc.vnGradSq, hX]
 
-theorem entVec_eq_Sent (lam : Fin d → ℝ) :
-    entVec lam = Rqc.Sent (fun i => lam i / ∑ j, lam j) := rfl
-
-theorem Sm_eq_Sent {X : Mat} (hX : X.IsHermitian) : Rqc.vnEntropy X = Rqc.Sent (normEig hX) := by
-  rw [Sm_of_isHermitian hX]; rfl
+theorem vnEntropy_eq_Sent {X : Mat} (hX : X.IsHermitian) : Rqc.vnEntropy X = Rqc.Sent (normEig hX) := by
+  rw [vnEntropy_of_isHermitian hX]; rfl
 
 theorem normEig_pos {X : Mat} (hX : X.PosDef) (i : Fin d) : 0 < normEig hX.1 i := by
   have hp := hX.eigenvalues_pos
@@ -222,27 +224,27 @@ theorem normEig_sum {X : Mat} (hX : X.PosDef) (hd : 0 < d) : ∑ i, normEig hX.1
   unfold normEig
   rw [← Finset.sum_div, div_self hc.ne']
 
-theorem Gm_nonneg (X : Mat) : 0 ≤ Rqc.vnGradSq X := by
+theorem vnGradSq_nonneg (X : Mat) : 0 ≤ Rqc.vnGradSq X := by
   unfold Rqc.vnGradSq
   split_ifs
   · exact Finset.sum_nonneg fun i _ => mul_nonneg (sq_nonneg _) (sq_nonneg _)
   · exact le_rfl
 
-theorem Gm_spectral : IsSpectral (Rqc.vnGradSq (d := d)) := by
+theorem isSpectral_vnGradSq : IsSpectral (Rqc.vnGradSq (d := d)) := by
   intro Q hQ X
   by_cases hX : X.IsHermitian
   · have hY := (isHermitian_conj_iff hQ X).mpr hX
-    rw [Gm_of_isHermitian hX, Gm_of_isHermitian hY]
+    rw [vnGradSq_of_isHermitian hX, vnGradSq_of_isHermitian hY]
     unfold normEig
-    rw [(hY.eigenvalues_eq_eigenvalues_iff hX).mpr (charpoly_conj hQ X)]
+    rw [(hY.eigenvalues_eq_eigenvalues_iff hX).mpr (charpoly_conj_unitary hQ X)]
   · have hY : ¬ (Q * X * Qᴴ).IsHermitian := fun h => hX ((isHermitian_conj_iff hQ X).mp h)
     simp [Rqc.vnGradSq, hX, hY]
 
-/-! ## `Gm` through spectral sums, continuity -/
+/-! ## `vnGradSq` through spectral sums, continuity -/
 
 /-- vector identity: for `l > 0`, `c = Σ l > 0`, `m = Σ l log l / c`,
 `G(l/c) = (Σ l² log² l − 2 m Σ l² log l + m² Σ l²)/c²`. -/
-theorem G_normalise (l : Fin d → ℝ) (hl : ∀ i, 0 < l i) (hc : 0 < ∑ j, l j) :
+theorem sqLogVar_normalise (l : Fin d → ℝ) (hl : ∀ i, 0 < l i) (hc : 0 < ∑ j, l j) :
     Rqc.sqLogVar (fun i => l i / ∑ j, l j) =
       ((∑ i, l i ^ 2 * Real.log (l i) ^ 2)
         - 2 * ((∑ i, l i * Real.log (l i)) / ∑ j, l j) * (∑ i, l i ^ 2 * Real.log (l i))
@@ -270,23 +272,23 @@ theorem G_normalise (l : Fin d → ℝ) (hl : ∀ i, 0 < l i) (hc : 0 < ∑ j, l
   rw [← Finset.sum_div, Finset.sum_add_distrib, Finset.sum_sub_distrib, ← Finset.mul_sum,
     ← Finset.mul_sum]
 
-/-- `Gm` through (unnormalised) spectral sums, for `X ≻ 0` -/
-theorem Gm_eq_specSum {X : Mat} (hX : X.PosDef) :
+/-- `vnGradSq` through (unnormalised) spectral sums, for `X ≻ 0` -/
+theorem vnGradSq_eq_specSum {X : Mat} (hX : X.PosDef) :
     Rqc.vnGradSq X =
       (Rqc.specSum (fun x => x ^ 2 * Real.log x ^ 2) X
         - 2 * (Rqc.specSum (fun x => x * Real.log x) X / Rqc.specSum id X)
             * Rqc.specSum (fun x => x ^ 2 * Real.log x) X
         + (Rqc.specSum (fun x => x * Real.log x) X / Rqc.specSum id X) ^ 2
             * Rqc.specSum (fun x => x ^ 2) X) / Rqc.specSum id X ^ 2 := by
-  rw [Gm_of_isHermitian hX.1]
+  rw [vnGradSq_of_isHermitian hX.1]
   simp only [Rqc.specSum_of_isHermitian hX.1, id]
   rcases Nat.eq_zero_or_pos d with hd | hd
   · subst hd; simp [Rqc.sqLogVar]
-  · exact G_normalise _ hX.eigenvalues_pos
+  · exact sqLogVar_normalise _ hX.eigenvalues_pos
       (Finset.sum_pos (fun j _ => hX.eigenvalues_pos j) ⟨⟨0, hd⟩, Finset.mem_univ _⟩)
 
-/-- continuity of `Gm` on a spectral window `[a, b]`, `0 < a` -/
-theorem continuousOn_Gm {a b : ℝ} (ha : 0 < a) :
+/-- continuity of `vnGradSq` on a spectral window `[a, b]`, `0 < a` -/
+theorem continuousOn_vnGradSq {a b : ℝ} (ha : 0 < a) :
     ContinuousOn (Rqc.vnGradSq (d := d)) (Rqc.specIn a b) := by
   have hsub : Set.Icc a b ⊆ Set.Ioi 0 := fun _ hx => lt_of_lt_of_le ha hx.1
   have clog : ContinuousOn Real.log (Set.Icc a b) :=
@@ -312,12 +314,12 @@ theorem continuousOn_Gm {a b : ℝ} (ha : 0 < a) :
   have hm := c2.div c5 hne
   refine ((c1.sub (((continuousOn_const (c := (2 : ℝ))).mul hm).mul c3)).add ((hm.pow 2).mul c4)).div (c5.pow 2)
     (fun X hX => pow_ne_zero 2 (hne X hX)) |>.congr fun X hX => ?_
-  exact Gm_eq_specSum (specIn_posDef ha hX)
+  exact vnGradSq_eq_specSum (specIn_posDef ha hX)
 
-theorem continuous_Gm_comp {Ω : Type*} [TopologicalSpace Ω] {a b : ℝ} (ha : 0 < a)
+theorem continuous_vnGradSq_comp {Ω : Type*} [TopologicalSpace Ω] {a b : ℝ} (ha : 0 < a)
     {F : Ω → Mat} (hF : Continuous F) (hFs : ∀ ω, F ω ∈ Rqc.specIn a b) :
     Continuous fun ω => Rqc.vnGradSq (F ω) :=
-  (continuousOn_Gm ha).comp_continuous hF hFs
+  (continuousOn_vnGradSq ha).comp_continuous hF hFs
 
 end
 
@@ -327,11 +329,11 @@ open scoped ComplexOrder
 variable {d : ℕ}
 local notation "Mat" => Matrix (Fin d) (Fin d) ℂ
 
-/-- `Sm` through unnormalised spectral sums, for `X ≻ 0`, `d > 0` -/
-theorem Sm_eq_log {X : Mat} (hX : X.PosDef) (hd : 0 < d) :
+/-- `vnEntropy` through unnormalised spectral sums, for `X ≻ 0`, `d > 0` -/
+theorem vnEntropy_eq_log_specSum {X : Mat} (hX : X.PosDef) (hd : 0 < d) :
     Rqc.vnEntropy X = Real.log (Rqc.specSum id X)
       - Rqc.specSum (fun x => x * Real.log x) X / Rqc.specSum id X := by
-  rw [Sm_of_isHermitian hX.1]
+  rw [vnEntropy_of_isHermitian hX.1]
   simp only [Rqc.specSum_of_isHermitian hX.1, id, entVec]
   have hp := hX.eigenvalues_pos
   set c := ∑ j, hX.1.eigenvalues j
@@ -346,11 +348,11 @@ theorem Sm_eq_log {X : Mat} (hX : X.PosDef) (hd : 0 < d) :
   rw [Finset.sum_sub_distrib, ← Finset.sum_div, ← Finset.mul_sum, ← Finset.sum_div, div_self hc.ne']
   ring
 
-theorem Sm_dim_zero (hd : d = 0) (X : Mat) : Rqc.vnEntropy X = 0 := by
+theorem vnEntropy_dim_zero (hd : d = 0) (X : Mat) : Rqc.vnEntropy X = 0 := by
   subst hd
   unfold Rqc.vnEntropy; split_ifs <;> simp [entVec]
 
-theorem Gm_dim_zero (hd : d = 0) (X : Mat) : Rqc.vnGradSq X = 0 := by
+theorem vnGradSq_dim_zero (hd : d = 0) (X : Mat) : Rqc.vnGradSq X = 0 := by
   subst hd
   unfold Rqc.vnGradSq; split_ifs <;> simp [Rqc.sqLogVar]
 
@@ -364,12 +366,12 @@ local notation "Mat" => Matrix (Fin d) (Fin d) ℂ
 
 /-! ## The entropy gradient `L` and the entropy -/
 
-/-- `L(X) = log(X / tr X) + S(X / tr X) I` (the note's `L(ρ) = log ρ + S(ρ) I`) -/
+/-- `L(X) = log(X / tr X) + S(X / tr X) I`  -/
 def vnEntropyL (X : Mat) : Mat :=
   mlog ((X.trace.re)⁻¹ • X) + Rqc.vnEntropy X • (1 : Mat)
 
-/-- `Sm X = −re tr(ρ log ρ)`, `ρ = X / tr X`, for `X ≻ 0` -/
-theorem Sm_eq_neg_trace_mlog {X : Mat} (hX : X.PosDef) :
+/-- `vnEntropy X = −re tr(ρ log ρ)`, `ρ = X / tr X`, for `X ≻ 0` -/
+theorem vnEntropy_eq_neg_trace_mlog {X : Mat} (hX : X.PosDef) :
     Rqc.vnEntropy X = -(((X.trace.re)⁻¹ • X) * mlog ((X.trace.re)⁻¹ • X)).trace.re := by
   rcases Nat.eq_zero_or_pos d with hd | hd
   · subst hd; simp [Rqc.vnEntropy, Rqc.entVec, Matrix.trace]
@@ -386,7 +388,7 @@ theorem Sm_eq_neg_trace_mlog {X : Mat} (hX : X.PosDef) :
     simp only [Matrix.mul_add, Matrix.smul_mul, Matrix.mul_smul, Matrix.mul_one, trace_add,
       trace_smul, smul_smul, Complex.add_re, Complex.real_smul, Complex.re_ofReal_mul]
     rw [← hTdef]; ring
-  rw [h1, re_trace_self_mul_mlog hX.1, Rqc.Sm_of_isHermitian hX.1, Rqc.entVec, ← hlam,
+  rw [h1, re_trace_self_mul_mlog hX.1, Rqc.vnEntropy_of_isHermitian hX.1, Rqc.entVec, ← hlam,
     ← hT]
   have e : ∑ i, lam i / T * Real.log (lam i / T)
       = T⁻¹ * ∑ i, lam i * Real.log (lam i) - T⁻¹ * Real.log T * ∑ i, lam i := by
@@ -436,9 +438,9 @@ theorem Drel_le_log {ρ' ρ : Mat} (hρ' : ρ'.PosDef) (hρ : ρ.PosDef)
   linarith
 
 /-- `S(X) = −re tr(X log X)` for `X ⪰ 0` of trace one -/
-theorem Sm_eq_neg_trace_mlog_psd {X : Mat} (hX : X.PosSemidef) (htr : X.trace.re = 1) :
+theorem vnEntropy_eq_neg_trace_mlog_psd {X : Mat} (hX : X.PosSemidef) (htr : X.trace.re = 1) :
     Rqc.vnEntropy X = -(X * mlog X).trace.re := by
-  rw [Rqc.Sm_of_isHermitian hX.1, Rqc.entVec, re_trace_self_mul_mlog hX.1]
+  rw [Rqc.vnEntropy_of_isHermitian hX.1, Rqc.entVec, re_trace_self_mul_mlog hX.1]
   have hs : ∑ j, hX.1.eigenvalues j = 1 := by
     have h := congrArg Complex.re (hX.1.trace_eq_sum_eigenvalues)
     rw [htr, Complex.re_sum] at h
@@ -447,11 +449,11 @@ theorem Sm_eq_neg_trace_mlog_psd {X : Mat} (hX : X.PosSemidef) (htr : X.trace.re
 
 /-- **Exact split** (density matrices):
 `S(ρ′) − S(ρ) = −re tr((ρ′ − ρ)(mlog ρ + S(ρ) I)) − D(ρ′‖ρ)`. -/
-theorem S_diff_eq {ρ' ρ : Mat} (hρ' : ρ'.PosSemidef) (hρ : ρ.PosSemidef)
+theorem vnEntropy_sub_eq {ρ' ρ : Mat} (hρ' : ρ'.PosSemidef) (hρ : ρ.PosSemidef)
     (htr' : ρ'.trace.re = 1) (htr : ρ.trace.re = 1) :
     Rqc.vnEntropy ρ' - Rqc.vnEntropy ρ
       = -((ρ' - ρ) * (mlog ρ + Rqc.vnEntropy ρ • (1 : Mat))).trace.re - Drel ρ' ρ := by
-  rw [Sm_eq_neg_trace_mlog_psd hρ' htr', Sm_eq_neg_trace_mlog_psd hρ htr]
+  rw [vnEntropy_eq_neg_trace_mlog_psd hρ' htr', vnEntropy_eq_neg_trace_mlog_psd hρ htr]
   unfold Drel
   simp only [Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_add, Matrix.mul_smul, Matrix.mul_one,
     trace_sub, trace_add, trace_smul, Complex.sub_re, Complex.add_re,
@@ -460,7 +462,7 @@ theorem S_diff_eq {ρ' ρ : Mat} (hρ' : ρ'.PosSemidef) (hρ : ρ.PosSemidef)
 
 /-- Unnormalised version: `X′, X ≻ 0` with traces `T′, T`, `ρ′ = X′/T′`, `ρ = X/T`:
 `S(X′) − S(X) = −re tr((ρ′ − ρ) Lm X) − D(ρ′‖ρ)`, `Lm X = mlog ρ + S(X) I`. -/
-theorem S_diff_eq_unnorm (hd : 0 < d) {X' X : Mat} (hX' : X'.PosDef) (hX : X.PosDef) :
+theorem vnEntropy_sub_eq_unnorm (hd : 0 < d) {X' X : Mat} (hX' : X'.PosDef) (hX : X.PosDef) :
     Rqc.vnEntropy X' - Rqc.vnEntropy X
       = -(((X'.trace.re)⁻¹ • X' - (X.trace.re)⁻¹ • X) * Rqc.vnEntropyL X).trace.re
         - Drel ((X'.trace.re)⁻¹ • X') ((X.trace.re)⁻¹ • X) := by
@@ -473,11 +475,11 @@ theorem S_diff_eq_unnorm (hd : 0 < d) {X' X : Mat} (hX' : X'.PosDef) (hX : X.Pos
   have hp : ((X.trace.re)⁻¹ • X).PosDef := hX.smul (inv_pos.mpr hT0)
   have tr1 : ∀ (Y : Mat), 0 < Y.trace.re → ((Y.trace.re)⁻¹ • Y).trace.re = 1 := fun Y h => by
     rw [trace_smul, Complex.real_smul, Complex.re_ofReal_mul]; field_simp
-  have h := S_diff_eq hp'.posSemidef hp.posSemidef (tr1 _ hT') (tr1 _ hT0)
+  have h := vnEntropy_sub_eq hp'.posSemidef hp.posSemidef (tr1 _ hT') (tr1 _ hT0)
   have e1 : Rqc.vnEntropy ((X'.trace.re)⁻¹ • X') = Rqc.vnEntropy X' := by
-    rw [Sm_eq_neg_trace_mlog_psd hp'.posSemidef (tr1 _ hT'), Sm_eq_neg_trace_mlog hX']
+    rw [vnEntropy_eq_neg_trace_mlog_psd hp'.posSemidef (tr1 _ hT'), vnEntropy_eq_neg_trace_mlog hX']
   have e2 : Rqc.vnEntropy ((X.trace.re)⁻¹ • X) = Rqc.vnEntropy X := by
-    rw [Sm_eq_neg_trace_mlog_psd hp.posSemidef (tr1 _ hT0), Sm_eq_neg_trace_mlog hX]
+    rw [vnEntropy_eq_neg_trace_mlog_psd hp.posSemidef (tr1 _ hT0), vnEntropy_eq_neg_trace_mlog hX]
   rw [e1, e2] at h
   rw [h]; rfl
 
@@ -544,8 +546,8 @@ theorem cs_step (x E q : Fin d → ℝ) (hx : ∀ j, 0 < x j) {c c' : ℝ} (hc :
   rw [this]
   exact mul_le_mul_of_nonneg_left hcs (div_nonneg hc.le hc'.le)
 
-/-- **Two-sided Klein bound** (plan §0(b)): for `X, X' ≻ 0`,
-`Sm X' − Sm X ≤ √(Gm X · affSq X (X' − X)) · tr X / tr X'`. -/
+/-- **Two-sided Klein bound** : for `X, X' ≻ 0`,
+`S(X') − S(X) ≤ √(vnGradSq X · affSq X (X' − X)) · tr X / tr X'`. -/
 theorem klein2 {X X' : Mat} (hX : X.PosDef) (hX' : X'.PosDef) :
     Rqc.vnEntropy X' - Rqc.vnEntropy X ≤ Real.sqrt (Rqc.vnGradSq X * affSq X (X' - X)) * X.trace.re / X'.trace.re := by
   rcases Nat.eq_zero_or_pos d with hd | hd
@@ -564,40 +566,13 @@ theorem klein2 {X X' : Mat} (hX : X.PosDef) (hX' : X'.PosDef) :
   have htr' : X'.trace.re = ∑ j, μ j := by
     rw [hX'.1.trace_eq_sum_eigenvalues, Complex.re_sum]; rfl
   -- doubly stochastic overlap matrix
-  set W : Mat := Vᴴ * U' with hW
-  have hUU : V * star V = 1 := Matrix.mem_unitaryGroup_iff.mp hV
   have hUU' : star V * V = 1 := Matrix.mem_unitaryGroup_iff'.mp hV
-  have hVV : U' * star U' = 1 := Matrix.mem_unitaryGroup_iff.mp hX'.1.eigenvectorUnitary.2
-  have hVV' : star U' * U' = 1 := Matrix.mem_unitaryGroup_iff'.mp hX'.1.eigenvectorUnitary.2
-  have hspec' : X' = U' * diagonal (fun i => ((μ i : ℝ) : ℂ)) * star U' := spec_eq hX'.1
   have hspec : X = V * diagonal (fun i => ((x i : ℝ) : ℂ)) * star V := spec_eq hX.1
-  have hconj : Vᴴ * X' * V = W * diagonal (fun i => ((μ i : ℝ) : ℂ)) * Wᴴ := by
-    rw [hspec', hW, Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose]
-    simp only [Matrix.mul_assoc, Matrix.star_eq_conjTranspose]
-  have hWW : W * Wᴴ = 1 := by
-    rw [hW, Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose, Matrix.mul_assoc,
-      ← Matrix.mul_assoc U', ← Matrix.star_eq_conjTranspose U', hVV, Matrix.one_mul,
-      ← Matrix.star_eq_conjTranspose, hUU']
-  have hWW' : Wᴴ * W = 1 := by
-    rw [hW, Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose, Matrix.mul_assoc,
-      ← Matrix.mul_assoc V, ← Matrix.star_eq_conjTranspose V, hUU, Matrix.one_mul,
-      ← Matrix.star_eq_conjTranspose, hVV']
+  obtain ⟨hconj, hcolW, hrowW⟩ := overlap_doublyStochastic hX'.1 hV
+  set W : Mat := Vᴴ * U' with hW
   set P : Fin d → Fin d → ℝ := fun i j => Complex.normSq (W j i) with hP
-  have hcol : ∀ j, ∑ i, P i j = 1 := by
-    intro j
-    have h := congrArg (fun M : Mat => (M j j).re) hWW
-    simp only [Matrix.one_apply_eq, Complex.one_re] at h
-    rw [← h, Matrix.mul_apply, Complex.re_sum]
-    refine Finset.sum_congr rfl fun i _ => ?_
-    rw [Matrix.conjTranspose_apply, Complex.star_def, Complex.mul_conj, Complex.ofReal_re]
-  have hrow : ∀ i, ∑ j, P i j = 1 := by
-    intro i
-    have h := congrArg (fun M : Mat => (M i i).re) hWW'
-    simp only [Matrix.one_apply_eq, Complex.one_re] at h
-    rw [← h, Matrix.mul_apply, Complex.re_sum]
-    refine Finset.sum_congr rfl fun j _ => ?_
-    rw [Matrix.conjTranspose_apply, Complex.star_def, mul_comm, Complex.mul_conj,
-      Complex.ofReal_re]
+  have hcol : ∀ j, ∑ i, P i j = 1 := hcolW
+  have hrow : ∀ i, ∑ j, P i j = 1 := hrowW
   set e : Fin d → ℝ := fun j => ((star V * X' * V) j j).re with hedef
   have he : ∀ j, e j = ∑ i, μ i * P i j := by
     intro j
@@ -631,12 +606,12 @@ theorem klein2 {X X' : Mat} (hX : X.PosDef) (hX' : X'.PosDef) :
   have hCS := cs_step x (fun j => e j - x j)
     (fun j => Real.log (x j / ∑ k, x k) + entVec x) hxpos hc hc'
   have hG : Rqc.vnGradSq X = ∑ j, (x j / ∑ k, x k) ^ 2 * (Real.log (x j / ∑ k, x k) + entVec x) ^ 2 := by
-    rw [Gm_of_isHermitian hX.1]; rfl
-  rw [Sm_of_isHermitian hX.1, Sm_of_isHermitian hX'.1, htr, htr']
+    rw [vnGradSq_of_isHermitian hX.1]; rfl
+  rw [vnEntropy_of_isHermitian hX.1, vnEntropy_of_isHermitian hX'.1, htr, htr']
   rw [← hG] at hCS
   have hsq : Real.sqrt (∑ j, (e j - x j) ^ 2 / x j ^ 2) * Real.sqrt (Rqc.vnGradSq X)
       ≤ Real.sqrt (Rqc.vnGradSq X * affSq X E) := by
-    rw [Real.sqrt_mul (Gm_nonneg X), mul_comm]
+    rw [Real.sqrt_mul (vnGradSq_nonneg X), mul_comm]
     exact mul_le_mul_of_nonneg_left (Real.sqrt_le_sqrt hdiag) (Real.sqrt_nonneg _)
   calc entVec μ - entVec x
       ≤ _ := hK
@@ -644,11 +619,6 @@ theorem klein2 {X X' : Mat} (hX : X.PosDef) (hX' : X'.PosDef) :
     _ ≤ (∑ j, x j) / (∑ j, μ j) * Real.sqrt (Rqc.vnGradSq X * affSq X E) :=
         mul_le_mul_of_nonneg_left hsq (div_nonneg hc.le hc'.le)
     _ = _ := by ring
-
-/-- the other direction of the two-sided bound -/
-theorem klein2_symm {X X' : Mat} (hX : X.PosDef) (hX' : X'.PosDef) :
-    Rqc.vnEntropy X - Rqc.vnEntropy X' ≤ Real.sqrt (Rqc.vnGradSq X' * affSq X' (X - X')) * X'.trace.re / X.trace.re :=
-  klein2 hX' hX
 
 end
 
@@ -670,7 +640,7 @@ theorem entVec_smul {d : ℕ} {c : ℝ} (hc : c ≠ 0) (lam : Fin d → ℝ) :
     rw [← Finset.mul_sum, mul_div_mul_left _ _ hc]
   simp_rw [this]
 
-theorem M1_smul {d : ℕ} {c : ℝ} (hc : c ≠ 0) (lam : Fin d → ℝ) :
+theorem entAbsDev_smul {d : ℕ} {c : ℝ} (hc : c ≠ 0) (lam : Fin d → ℝ) :
     Rqc.entAbsDev (fun i => c * lam i) = Rqc.entAbsDev lam := by
   unfold Rqc.entAbsDev
   have : ∀ i, c * lam i / ∑ j, c * lam j = lam i / ∑ j, lam j := by
@@ -693,7 +663,7 @@ theorem entVec_eq_of_multiset {d : ℕ} {a b : Fin d → ℝ}
   rw [hs]
   exact congrArg Neg.neg (sum_eq_of_multiset h (fun x => (x / ∑ j, b j) * Real.log (x / ∑ j, b j)))
 
-theorem M1_eq_of_multiset {d : ℕ} {a b : Fin d → ℝ}
+theorem entAbsDev_eq_of_multiset {d : ℕ} {a b : Fin d → ℝ}
     (h : Multiset.map a Finset.univ.val = Multiset.map b Finset.univ.val) :
     Rqc.entAbsDev a = Rqc.entAbsDev b := by
   have hs : ∑ j, a j = ∑ j, b j := sum_eq_of_multiset h id
@@ -722,7 +692,7 @@ theorem eig_multiset_smul {d : ℕ} {X : Matrix (Fin d) (Fin d) ℂ} (hX : X.IsH
     · simp [h]
   have h2 : (c • X).charpoly =
       ∏ i, (Polynomial.X - Polynomial.C ((c * hX.eigenvalues i : ℝ) : ℂ)) := by
-    rw [h1, charpoly_conj (d := d) hX.eigenvectorUnitary.2]
+    rw [h1, charpoly_conj_unitary (d := d) hX.eigenvectorUnitary.2]
     simp [charpoly_diagonal]
   have h3 := hcX.roots_charpoly_eq_eigenvalues
   rw [h2, Polynomial.roots_prod _ _
@@ -732,19 +702,19 @@ theorem eig_multiset_smul {d : ℕ} {X : Matrix (Fin d) (Fin d) ℂ} (hX : X.IsH
   simp only [Multiset.map_map, Function.comp_def]
   simpa [Multiset.map_map, Function.comp_def, eq_comm] using h3
 
-theorem Sm_smul {d : ℕ} {X : Matrix (Fin d) (Fin d) ℂ} (hX : X.IsHermitian) {c : ℝ} (hc : 0 < c) :
+theorem vnEntropy_smul {d : ℕ} {X : Matrix (Fin d) (Fin d) ℂ} (hX : X.IsHermitian) {c : ℝ} (hc : 0 < c) :
     Rqc.vnEntropy (c • X) = Rqc.vnEntropy X := by
   have hcX : (c • X).IsHermitian := by
     simp [Matrix.IsHermitian, Matrix.conjTranspose_smul, hX.eq]
-  rw [Sm_of_isHermitian hcX, Sm_of_isHermitian hX,
+  rw [vnEntropy_of_isHermitian hcX, vnEntropy_of_isHermitian hX,
     entVec_eq_of_multiset (eig_multiset_smul hX hcX), entVec_smul hc.ne']
 
-theorem M1_eig_smul {d : ℕ} {X : Matrix (Fin d) (Fin d) ℂ} (hX : X.IsHermitian) {c : ℝ}
+theorem entAbsDev_eig_smul {d : ℕ} {X : Matrix (Fin d) (Fin d) ℂ} (hX : X.IsHermitian) {c : ℝ}
     (hc : 0 < c) (hcX : (c • X).IsHermitian) :
     Rqc.entAbsDev hcX.eigenvalues = Rqc.entAbsDev hX.eigenvalues := by
-  rw [M1_eq_of_multiset (eig_multiset_smul hX hcX), M1_smul hc.ne']
+  rw [entAbsDev_eq_of_multiset (eig_multiset_smul hX hcX), entAbsDev_smul hc.ne']
 
-/-! ## `M1 ≤ 2 S ≤ 2 log d` -/
+/-! ## `entAbsDev ≤ 2 S ≤ 2 log d` -/
 
 theorem ent_nonneg_le_log {d : ℕ} (hd : 0 < d) (ρ : Fin d → ℝ) (h0 : ∀ i, 0 ≤ ρ i)
     (h1 : ∑ i, ρ i = 1) :
@@ -771,7 +741,7 @@ theorem ent_nonneg_le_log {d : ℕ} (hd : 0 < d) (ρ : Fin d → ℝ) (h0 : ∀ 
     have : (d : ℝ) * (1 / d) = 1 := by field_simp
     linarith
 
-theorem M1_le_two_log {d : ℕ} (hd : 0 < d) (lam : Fin d → ℝ) (h0 : ∀ i, 0 ≤ lam i)
+theorem entAbsDev_le_two_log {d : ℕ} (hd : 0 < d) (lam : Fin d → ℝ) (h0 : ∀ i, 0 ≤ lam i)
     (hpos : 0 < ∑ i, lam i) : Rqc.entAbsDev lam ≤ 2 * Real.log d := by
   set T := ∑ j, lam j with hT
   have hρ0 : ∀ i, 0 ≤ lam i / T := fun i => div_nonneg (h0 i) hpos.le
@@ -831,7 +801,7 @@ theorem scalar_step {d : ℕ} (lam dd : Fin d → ℝ) (h1 : ∑ i, lam i = 1) (
   rw [Finset.sum_neg_distrib, hc, ← Finset.mul_sum, ← hM] at hsum
   rw [hdq]; exact hsum
 
-theorem S_loewner_one {d : ℕ} (hd : 0 < d) {X Y : Matrix (Fin d) (Fin d) ℂ}
+theorem vnEntropy_loewner_one {d : ℕ} (hd : 0 < d) {X Y : Matrix (Fin d) (Fin d) ℂ}
     (hX : X.PosDef) (hY : Y.PosDef) {a b : ℝ} (ha : 0 < a) (hab : a ≤ b)
     (h1 : (Y - a • X).PosSemidef) (h2 : (b • X - Y).PosSemidef) :
     Rqc.vnEntropy Y - Rqc.vnEntropy X ≤ (b / a - a / b) / 2 * Rqc.entAbsDev hX.1.eigenvalues := by
@@ -912,7 +882,7 @@ theorem S_loewner_one {d : ℕ} (hd : 0 < d) {X Y : Matrix (Fin d) (Fin d) ℂ}
     rw [htrσ, Complex.re_sum] at h
     rw [h]; rfl
   have hSσ : Rqc.vnEntropy σ = -∑ i, hσ.posSemidef.1.eigenvalues i * Real.log (hσ.posSemidef.1.eigenvalues i) := by
-    rw [Sm_of_isHermitian hσH]; simp [entVec, hμ1]
+    rw [vnEntropy_of_isHermitian hσH]; simp [entVec, hμ1]
   have hsc := scalar_step lam (fun j => ((Vᴴ * σ * V) j j).re) hlam1 hsumd
     (r := b / a) (by positivity)
     (fun j => by
@@ -924,19 +894,19 @@ theorem S_loewner_one {d : ℕ} (hd : 0 < d) {X Y : Matrix (Fin d) (Fin d) ℂ}
       rw [hdiagρ j] at this
       exact this)
     (fun j => (hlpos j).le)
-  have hSρ : Rqc.vnEntropy ρ = entVec lam := Sm_of_isHermitian hρH
-  have hYσ : Rqc.vnEntropy Y = Rqc.vnEntropy σ := (Sm_smul hY.1 (by positivity)).symm
-  have hXρ : Rqc.vnEntropy X = Rqc.vnEntropy ρ := (Sm_smul hX.1 (by positivity)).symm
-  have hM := M1_eig_smul hX.1 (c := 1 / tx) (by positivity) hρH
+  have hSρ : Rqc.vnEntropy ρ = entVec lam := vnEntropy_of_isHermitian hρH
+  have hYσ : Rqc.vnEntropy Y = Rqc.vnEntropy σ := (vnEntropy_smul hY.1 (by positivity)).symm
+  have hXρ : Rqc.vnEntropy X = Rqc.vnEntropy ρ := (vnEntropy_smul hX.1 (by positivity)).symm
+  have hM := entAbsDev_eig_smul hX.1 (c := 1 / tx) (by positivity) hρH
   rw [hYσ, hXρ, hSρ, ← hM]
   rw [inv_div] at hsc
   linarith
 
 /-! ## The Loewner modulus of the entropy -/
 
-/-- **Loewner modulus of `Sm`**: `a X ⪯ Y ⪯ b X` ⇒ `|Sm X - Sm Y| ≤ (b/a - a/b)/2 · M` for any `M`
-dominating `M1` of both spectra. -/
-theorem S_loewner {d : ℕ} (hd : 0 < d) {X Y : Matrix (Fin d) (Fin d) ℂ}
+/-- **Loewner modulus of `vnEntropy`**: `a X ⪯ Y ⪯ b X` ⇒ `|S X - S Y| ≤ (b/a - a/b)/2 · M` for any `M`
+dominating `entAbsDev` of both spectra. -/
+theorem vnEntropy_loewner {d : ℕ} (hd : 0 < d) {X Y : Matrix (Fin d) (Fin d) ℂ}
     (hX : X.PosDef) (hY : Y.PosDef) {a b : ℝ} (ha : 0 < a) (hab : a ≤ b)
     (h1 : (Y - a • X).PosSemidef) (h2 : (b • X - Y).PosSemidef) {M : ℝ}
     (hMX : Rqc.entAbsDev hX.1.eigenvalues ≤ M) (hMY : Rqc.entAbsDev hY.1.eigenvalues ≤ M) :
@@ -946,7 +916,7 @@ theorem S_loewner {d : ℕ} (hd : 0 < d) {X Y : Matrix (Fin d) (Fin d) ℂ}
     have : a / b ≤ b / a := by
       rw [div_le_div_iff₀ hb ha]; nlinarith
     linarith
-  have A := S_loewner_one hd hX hY ha hab h1 h2
+  have A := vnEntropy_loewner_one hd hX hY ha hab h1 h2
   have h1' : (X - b⁻¹ • Y).PosSemidef := by
     have := h2.smul (a := b⁻¹) (by positivity)
     convert this using 1
@@ -955,7 +925,7 @@ theorem S_loewner {d : ℕ} (hd : 0 < d) {X Y : Matrix (Fin d) (Fin d) ℂ}
     have := h1.smul (a := a⁻¹) (by positivity)
     convert this using 1
     rw [smul_sub, smul_smul, inv_mul_cancel₀ ha.ne', one_smul]
-  have B := S_loewner_one hd hY hX (inv_pos.mpr hb) (inv_anti₀ ha hab) h1' h2'
+  have B := vnEntropy_loewner_one hd hY hX (inv_pos.mpr hb) (inv_anti₀ ha hab) h1' h2'
   have e : (a⁻¹ / b⁻¹ - b⁻¹ / a⁻¹) / 2 = (b / a - a / b) / 2 := by
     rw [inv_div_inv, inv_div_inv]
   rw [e] at B
@@ -964,8 +934,8 @@ theorem S_loewner {d : ℕ} (hd : 0 < d) {X Y : Matrix (Fin d) (Fin d) ℂ}
   · nlinarith [mul_le_mul_of_nonneg_left hMY hw]
   · nlinarith [mul_le_mul_of_nonneg_left hMX hw]
 
-/-- `|Sm X - Sm Y| ≤ (b/a - a/b) · log d`. -/
-theorem S_loewner_log {d : ℕ} (hd : 0 < d) {X Y : Matrix (Fin d) (Fin d) ℂ}
+/-- `|S X - S Y| ≤ (b/a - a/b) · log d`. -/
+theorem vnEntropy_loewner_log {d : ℕ} (hd : 0 < d) {X Y : Matrix (Fin d) (Fin d) ℂ}
     (hX : X.PosDef) (hY : Y.PosDef) {a b : ℝ} (ha : 0 < a) (hab : a ≤ b)
     (h1 : (Y - a • X).PosSemidef) (h2 : (b • X - Y).PosSemidef) :
     |Rqc.vnEntropy X - Rqc.vnEntropy Y| ≤ (b / a - a / b) * Real.log d := by
@@ -973,9 +943,9 @@ theorem S_loewner_log {d : ℕ} (hd : 0 < d) {X Y : Matrix (Fin d) (Fin d) ℂ}
       Rqc.entAbsDev hZ.1.eigenvalues ≤ 2 * Real.log d := by
     intro Z hZ
     have : Nonempty (Fin d) := ⟨⟨0, hd⟩⟩
-    exact M1_le_two_log hd _ (fun i => (hZ.eigenvalues_pos i).le)
+    exact entAbsDev_le_two_log hd _ (fun i => (hZ.eigenvalues_pos i).le)
       (Finset.sum_pos (fun i _ => hZ.eigenvalues_pos i) Finset.univ_nonempty)
-  have := S_loewner hd hX hY ha hab h1 h2 (key hX) (key hY)
+  have := vnEntropy_loewner hd hX hY ha hab h1 h2 (key hX) (key hY)
   linarith
 
 end

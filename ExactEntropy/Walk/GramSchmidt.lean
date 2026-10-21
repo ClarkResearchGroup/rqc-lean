@@ -16,7 +16,7 @@ import Mathlib.LinearAlgebra.Vandermonde -- W4a: keeps the import closure of the
   `E_U [ E_V ∏ᵢ πᵢ(V X_t V†)^{sᵢ} ] = (E_V ∏ᵢ πᵢ(V B†B V†)^{sᵢ})^t`   (`mult`).
 
 The ingredients (pivots as leading-minor ratios, multiplicativity of pivots along upper-triangular conjugation, QR
-decomposition, right- and inversion-invariance of `haarU`, and the peeling step `gs_peel`:
+decomposition, right- and inversion-invariance of `haarU`, and the peeling step `pivotTransform_peel`:
 `E_u T(N u B) = T(N) T(B)` for `T(G) := pivotTransform s (G†G)`) are in `RqcLean.Matrix.Cholesky`
 and `RqcLean.Haar.Basic`; here `mult` is the induction over `t` (`Rqc.integral_pi_cons`: Fubini over
 `Fin (t+1) → U(d)`, peeling the first coordinate).
@@ -46,11 +46,11 @@ theorem mult (hB : IsUnit B.det) (s : Fin d → ℝ) (t : ℕ) :
     simp
   | succ t ih =>
     have hFc : Continuous fun U : Fin (t + 1) → Rqc.UG d => pivotTransform s (X B (t + 1) U) :=
-      gs_continuous_T s (continuous_W B (t + 1)) (isUnit_det_W B hB (t + 1))
+      continuous_pivotTransform_gram s (continuous_W B (t + 1)) (isUnit_det_W B hB (t + 1))
     have hpeel : ∀ V : Fin t → Rqc.UG d,
         ∫ u, pivotTransform s (X B (t + 1) (Fin.cons u V)) ∂Rqc.haarU
           = pivotTransform s (X B t V) * pivotTransform s (Bᴴ * B) := fun V => by
-      have h := gs_peel B hB s (W B t V) (isUnit_det_W B hB t V)
+      have h := pivotTransform_peel B hB s (W B t V) (isUnit_det_W B hB t V)
       simp only [X, W_cons]
       exact h
     unfold P at ih ⊢

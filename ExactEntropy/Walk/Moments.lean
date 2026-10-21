@@ -61,12 +61,12 @@ theorem winLo_pos (t : ℕ) : 0 < winLo B t := by
 theorem X_mem_specIn (hB : IsUnit B.det) (t : ℕ) (U : Fin t → Rqc.UG d) :
     X B t U ∈ Rqc.specIn (winLo B t) (winHi B t) := by
   refine ⟨(X_posDef B hB t U).1, fun x => ?_⟩
-  rw [Rqc.pivA_re_dot_self]
+  rw [Rqc.re_star_dotProduct_self]
   obtain ⟨-, h2⟩ := X_quad_bounds B hB t U x
   refine ⟨?_, h2⟩
   have h := normSq_le_W B hB t U x
   rw [X_quad]
-  have hq := Rqc.pivA_normSq_nonneg (W B t U *ᵥ x)
+  have hq := Rqc.sum_norm_sq_nonneg (W B t U *ᵥ x)
   have hf := frobSq_nonneg B⁻¹
   have hle : frobSq B⁻¹ ^ t ≤ (frobSq B⁻¹ + 1) ^ t := pow_le_pow_left₀ hf (by linarith) t
   have hpos : 0 < (frobSq B⁻¹ + 1) ^ t := by positivity
@@ -151,7 +151,7 @@ theorem integrable_specSum_rpow (hB : IsUnit B.det) (t : ℕ) (n : ℝ) :
 
 theorem continuous_psi_X (hB : IsUnit B.det) (α : Fin d → ℝ) (t : ℕ) :
     Continuous fun U => Rqc.Spectral.psi α (X B t U) :=
-  gs_continuous_T (fun i => α i - staircase d i) (continuous_W B t) (isUnit_det_W B hB t)
+  continuous_pivotTransform_gram (fun i => α i - staircase d i) (continuous_W B t) (isUnit_det_W B hB t)
 
 theorem integrable_psi_X (hB : IsUnit B.det) (α : Fin d → ℝ) (t : ℕ) :
     Integrable (fun U => Rqc.Spectral.psi α (X B t U)) (P t) :=
@@ -251,7 +251,7 @@ theorem varZ (H : Rqc.Spectral.HarishChandra (k + 2)) (hB : IsUnit B.det)
 theorem zeta2_eq (H : Rqc.Spectral.HarishChandra (k + 2)) (hB : IsUnit B.det) :
     zeta2 B = ((Bᴴ * B).trace.re ^ 2 + ((Bᴴ * B) ^ 2).trace.re)
       / (((k : ℝ) + 2) * ((k : ℝ) + 3)) := by
-  have hA := gs_posDef_of_isUnit hB
+  have hA := posDef_conjTranspose_mul_self_of_isUnit hB
   have h1 := Rqc.Spectral.trace_sq_eq_psi H hA
   have h2 := Rqc.Spectral.specSum_sq_eq_psi H hA
   rw [Rqc.specSum_pow hA.1] at h2
@@ -264,7 +264,7 @@ theorem zeta2_eq (H : Rqc.Spectral.HarishChandra (k + 2)) (hB : IsUnit B.det) :
 theorem zeta11_eq (H : Rqc.Spectral.HarishChandra (k + 2)) (hB : IsUnit B.det) :
     zeta11 B = ((Bᴴ * B).trace.re ^ 2 - ((Bᴴ * B) ^ 2).trace.re)
       / (((k : ℝ) + 2) * ((k : ℝ) + 1)) := by
-  have hA := gs_posDef_of_isUnit hB
+  have hA := posDef_conjTranspose_mul_self_of_isUnit hB
   have h1 := Rqc.Spectral.trace_sq_eq_psi H hA
   have h2 := Rqc.Spectral.specSum_sq_eq_psi H hA
   rw [Rqc.specSum_pow hA.1] at h2
@@ -335,11 +335,11 @@ theorem Moments_continuous_pivot {X : Matrix (Fin d) (Fin d) ℂ} (hX : X.PosDef
     Continuous fun V : Rqc.UG d => pivots (Rqc.cj V X) m := by
   have hc : Continuous fun V : Rqc.UG d => Rqc.cj V X := Rqc.continuous_conj X
   have e : (fun V : Rqc.UG d => pivots (Rqc.cj V X) m) = fun V =>
-      gsDelta (m + 1) m.isLt (Rqc.cj V X) / gsDelta m m.isLt.le (Rqc.cj V X) :=
+      leadingMinor (m + 1) m.isLt (Rqc.cj V X) / leadingMinor m m.isLt.le (Rqc.cj V X) :=
     funext fun V => pivots_eq (Rqc.cj_posDef hX V) m
   rw [e]
-  exact (gs_continuous_delta hc _ _).div (gs_continuous_delta hc _ _) fun V =>
-    (gs_det_topLeft_pos (Rqc.cj_posDef hX V) _ _).2.ne'
+  exact (continuous_leadingMinor hc _ _).div (continuous_leadingMinor hc _ _) fun V =>
+    (leadingMinor_spec (Rqc.cj_posDef hX V) _ _).2.ne'
 
 /-- **Label derivative**: for `X ≻ 0`, `n ↦ ψ_{δ+neₘ}(X) = E_V πₘ(V X V†)ⁿ` has derivative
 `E_V πₘ log πₘ` at `n = 1` (dominated convergence; `πₘ` is continuous and positive on `U(d)`). -/
@@ -375,18 +375,13 @@ theorem hasDerivAt_psi_shift {X : Matrix (Fin d) (Fin d) ℂ} (hX : X.PosDef) (m
   rw [e]
   simpa only [Real.rpow_one] using hderiv
 
-/-- `π₀(M) = M₀₀` -/
-theorem pivots_zero (hd : 0 < d) (M : Matrix (Fin d) (Fin d) ℂ) :
-    pivots M ⟨0, hd⟩ = (M ⟨0, hd⟩ ⟨0, hd⟩).re := by
-  simp [pivots, Rqc.schurPivot, dotProduct]
-
 /-- **`g₁`**: `∂_n ψ_{δ+ne₁}(X)|_{n=1} = E_V (V X V†)₁₁ log (V X V†)₁₁`. -/
 theorem hasDerivAt_psi_first (hd : 0 < d) {X : Matrix (Fin d) (Fin d) ℂ} (hX : X.PosDef) :
     HasDerivAt (fun n => Rqc.Spectral.psi (shift (staircase d) n ⟨0, hd⟩) X)
       (∫ V, (Rqc.cj V X ⟨0, hd⟩ ⟨0, hd⟩).re * Real.log (Rqc.cj V X ⟨0, hd⟩ ⟨0, hd⟩).re
         ∂Rqc.haarU) 1 := by
   have h := hasDerivAt_psi_shift hX ⟨0, hd⟩
-  simp_rw [pivots_zero hd] at h
+  simp_rw [Rqc.pivots_zero_of_pos hd] at h
   exact h
 
 /-! ## Differentiation under `E` -/
@@ -463,7 +458,7 @@ theorem E_Dhat (H : Rqc.Spectral.HarishChandra (k + 1)) (hB : IsUnit B.det)
       = Rqc.EulerMaclaurin.H (k + 1) - 1 + t * g₁
         - 1 / ((k : ℝ) + 1) * ∑ i : Fin k, (((k : ℝ) - i) / ((i : ℝ) + 1))
             * Rqc.Spectral.psi (shift (staircase (k + 1)) 1 i.succ) (Bᴴ * B) ^ t := by
-  have hA := gs_posDef_of_isUnit hB
+  have hA := posDef_conjTranspose_mul_self_of_isUnit hB
   set ψ : Fin (k + 1) → ℝ → ℝ := fun m n => Rqc.Spectral.psi (shift (staircase (k + 1)) n m) (Bᴴ * B)
     with hψ
   -- the derivative of the right side of `E_trace_rpow`
@@ -527,7 +522,7 @@ end ED
 theorem log_det_X (hB : IsUnit B.det) (t : ℕ) (U : Fin t → Rqc.UG d) :
     Rqc.specSum Real.log (X B t U) = t * Real.log (Bᴴ * B).det.re := by
   rw [Rqc.specSum_log (X_posDef B hB t U), det_X]
-  obtain ⟨-, him⟩ := Complex.pos_iff.1 (gs_posDef_of_isUnit hB).det_pos
+  obtain ⟨-, him⟩ := Complex.pos_iff.1 (posDef_conjTranspose_mul_self_of_isUnit hB).det_pos
   have e : (Bᴴ * B).det = (((Bᴴ * B).det.re : ℝ) : ℂ) := Complex.ext (by rw [Complex.ofReal_re])
     (by rw [Complex.ofReal_im]; exact him.symm)
   rw [e, ← Complex.ofReal_pow, Complex.ofReal_re, Complex.ofReal_re, Real.log_pow]

@@ -19,9 +19,7 @@ Matrix-algebraic only.  Every estimate goes through the diagonal formula
 The Hilbert–Schmidt norm is `Rqc.frobSq`.
 
 * `affSq_nonneg`, `diag_le_affSq`, `affSq_le_of_ge` (`X ⪰ c ⇒ affSq X E ≤ c⁻² ‖E‖²`), `affSq_congr`
-  (congruence invariance), `frobSq_comm_le` (commutator estimate).
-
-The one-step bounds `affSq_step`, `affSq_step_uv` are about the walk and stay in `ExactEntropy`.
+  (congruence invariance), `frobSq_comm_le`, `frobSq_comm_le_of_bounds` (commutator estimate).
 -/
 
 noncomputable section
@@ -48,7 +46,7 @@ theorem affSq_diag_form {V : 𝕄} (hV : V ∈ unitaryGroup (Fin d) ℂ) {x : Fi
   set D : 𝕄 := diagonal (fun i => (((x i)⁻¹ : ℝ) : ℂ)) with hD
   have htr : trace ((V * diagonal (fun i => ((x i : ℝ) : ℂ)) * star V)⁻¹ * E *
       (V * diagonal (fun i => ((x i : ℝ) : ℂ)) * star V)⁻¹ * E) = trace (D * F * D * F) := by
-    rw [inv_diag hV hx, ← hD]
+    rw [inv_diag hV (fun i => (hx i).ne'), ← hD]
     have : V * D * star V * E * (V * D * star V) * E = V * (D * F * D * (star V * E)) := by
       rw [hFdef]; simp only [Matrix.mul_assoc]
     rw [this, trace_mul_comm V, ← Matrix.mul_assoc, ← Matrix.mul_assoc, ← Matrix.mul_assoc]
@@ -165,6 +163,26 @@ theorem frobSq_comm_le {V : 𝕄} (hV : V ∈ unitaryGroup (Fin d) ℂ) {γ : Fi
   rw [Complex.norm_real, Real.norm_eq_abs]
   have := (abs_sub _ _).trans (add_le_add (hγ j) (hγ i))
   exact pow_le_pow_left₀ (abs_nonneg _) (by linarith) 2
+
+/-- commutator estimate, Hermitian form: `‖[Q, C]‖_HS ≤ 2 ε ‖Q‖_HS` for Hermitian `C` with `−ε ⪯ C ⪯ ε`. -/
+theorem frobSq_comm_le_of_bounds {C : 𝕄} {ε : ℝ} (hC : Cᴴ = C)
+    (hup : (ε • (1 : 𝕄) - C).PosSemidef) (hlo : (ε • (1 : 𝕄) + C).PosSemidef) (Q : 𝕄) :
+    Rqc.frobSq (Q * C - C * Q) ≤ (2 * ε) ^ 2 * Rqc.frobSq Q := by
+  have hCe := spec_eq (show C.IsHermitian from hC)
+  have hVu := (Matrix.IsHermitian.eigenvectorUnitary (show C.IsHermitian from hC)).2
+  have hγ : ∀ i, |Matrix.IsHermitian.eigenvalues (show C.IsHermitian from hC) i| ≤ ε := by
+    intro i
+    have hd := diag_le_of_psd hVu (Matrix.IsHermitian.eigenvalues (show C.IsHermitian from hC))
+      ε (by rw [← hCe]; exact hup) i
+    have hd2 := diag_ge_of_psd hVu (Matrix.IsHermitian.eigenvalues (show C.IsHermitian from hC))
+      (-ε) (by
+        rw [← hCe]
+        have : C - (-ε) • (1 : 𝕄) = ε • (1 : 𝕄) + C := by rw [neg_smul, sub_neg_eq_add, add_comm]
+        rw [this]; exact hlo) i
+    exact abs_le.mpr ⟨hd2, hd⟩
+  have := frobSq_comm_le hVu hγ Q
+  rw [← hCe] at this
+  exact this
 
 end
 

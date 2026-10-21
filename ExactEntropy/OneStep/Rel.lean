@@ -95,7 +95,7 @@ theorem entry_eq_one_add_u (U : Rqc.UG (k + 1)) :
     congr 1
     funext i
     simp [Setting.stepC]
-  rw [hdiag, ← CChannel.pm1_pivot_eq, CChannel.pm1_schurPivot_zero]
+  rw [hdiag, ← CChannel.pm1_pivot_eq, Rqc.schurPivot_zero]
 
 /-- **Bridge for `g₁`**: `∂_n ψ_{δ+ne₁}(A)|_{n=1} = E[(1+u) log(1+u)]` (unitary invariance) -/
 theorem g1_hasDerivAt (hB : IsUnit B.det) :

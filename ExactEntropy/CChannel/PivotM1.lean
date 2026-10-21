@@ -150,11 +150,6 @@ theorem pm1F_bounds_crude {e u : ℝ} (he : e < 1) (hu : |u| ≤ e) :
 
 /-! ## The `m = 1` pivot -/
 
-/-- for `m = 1` the pivot is the `(0,0)` entry (the block above is empty) -/
-theorem pm1_schurPivot_zero {d : ℕ} (h : 0 < d) (X : Matrix (Fin d) (Fin d) ℂ) :
-    schurPivot 0 h X = (X ⟨0, h⟩ ⟨0, h⟩).re := by
-  simp [schurPivot, dotProduct]
-
 section haar
 
 variable {k : ℕ} (c : Fin (k + 1) → ℝ)
@@ -170,7 +165,7 @@ theorem pm1u_continuous : Continuous (pm1u c) :=
 
 theorem pm1_pivot_eq (U : UG (k + 1)) :
     schurPivot 0 (Nat.succ_pos k) (cj U (diagonal fun i => ((1 + c i : ℝ) : ℂ))) = 1 + pm1u c U := by
-  rw [pm1_schurPivot_zero, pivA_cj_one_add]
+  rw [Rqc.schurPivot_zero, pivA_cj_one_add]
   simp [pm1u, Rqc.Cubic.Ct, Rqc.Cubic.Dm, pivCt]
 
 variable {c}

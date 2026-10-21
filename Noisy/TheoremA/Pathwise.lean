@@ -4,8 +4,9 @@ import Mathlib.Tactic.Module
 import RqcLean.Channel.Kraus
 import RqcLean.Matrix.Basic
 import RqcLean.Matrix.Frame
-import RqcLean.Matrix.Poly
 import RqcLean.Matrix.TracePower
+import Noisy.TheoremA.Tools.PolyMat
+import Noisy.TheoremA.Tools.NoiseBounds
 
 /-!
 # Noisy/TheoremA/Pathwise: pathwise expansion of `tr Yⁿ` (Lemma 5 Step 1, Lemma 6 pathwise part)
@@ -35,7 +36,7 @@ instantiates `σ = u† X u` (PSD by `PosSemidef.conjTranspose_mul_mul_same`, an
 * `pathwise_monC1`, `pathwise_monC2`: `d^{n−1}|c₁| ≤ C ε T₀`, `d^{n−1}|c₂| ≤ C ε² T₀`;
 * `noiseL_bounds` (Lemma 6 `L_N`, no smallness needed): `0 ≤ d^{n−1} noiseL ≤ n η T₀`.
 
-Proof: three applications of `coeff_bound` (via `Rqc.IsPolyMat` tails) to `s ↦ tr(Γ + sM)ⁿ` (`fam1_tail`, bound `2ⁿ tr σⁿ`
+Proof: three applications of `coeff_bound` (via `IsPolyMat` tails) to `s ↦ tr(Γ + sM)ⁿ` (`fam1_tail`, bound `2ⁿ tr σⁿ`
 on `[0, 1/(3ε)]` by `trace_pow_mono`), `s ↦ tr(BσB + s𝒩(σ))ⁿ` (`fam2_tail`, bound `5ⁿ tr σⁿ` on `[0, 1/η]` by
 `noise_add_le`) and `s ↦ tr((B_sσB_s)ⁿ⁻¹𝒩(σ))`, `B_s = 1 + s(B − 1)` (`fam3`, bound `4ⁿ⁻¹η tr σⁿ` on `[0, 1/ε]` by
 `noise_cross_le`). The degenerate cases `ε = 0`, `η = 0` are handled by `scale_bound` (all `R ≥ 1` allowed).
@@ -49,6 +50,7 @@ noncomputable section
 
 namespace NoisyA
 
+open PolyMat NoiseBounds
 open NoisyStatement (effStep)
 
 variable {d : ℕ} {ι : Type*} [Fintype ι]
@@ -145,13 +147,15 @@ theorem Bs_bounds {B : 𝕄} (hB : B.IsHermitian) {ε s : ℝ} (hs : 0 ≤ s) (h
       ((4 : ℝ) • (1 : 𝕄) - (1 + s • (B - 1)) * (1 + s • (B - 1))).PosSemidef := by
   have hH : (1 + s • (B - 1)).IsHermitian :=
     isHermitian_one.add ((hB.sub isHermitian_one).smul (IsSelfAdjoint.all s))
-  refine ⟨hH, sq_le_four hH ?_ ?_⟩
+  refine ⟨hH, ?_⟩
+  have h := sq_le_of_bounds (H := 1 + s • (B - 1)) (c := 2) ?_ ?_
+  · rwa [show ((2 : ℝ) ^ 2) = 4 by norm_num] at h
   · have := psd_comb hlo PosSemidef.one hs (by linarith : (0 : ℝ) ≤ 3 - s * ε)
     convert this using 1; module
   · have := psd_comb hhi PosSemidef.one hs (by linarith : (0 : ℝ) ≤ 1 - s * ε)
     convert this using 1; module
 
-/-- the noise map `Φ*` in the `K σ K†` form of `Rqc.noise_pow_le` (for the adjoint family `Kᵢ†`) -/
+/-- the noise map `Φ*` in the `K σ K†` form of `NoiseBounds.noise_pow_le` (for the adjoint family `Kᵢ†`) -/
 private theorem krausAdj_eq_sum (K : ι → 𝕄) (σ : 𝕄) :
     krausAdj K σ = ∑ i, (fun i => (K i)ᴴ) i * σ * ((fun i => (K i)ᴴ) i)ᴴ := by
   simp only [krausAdj, conjTranspose_conjTranspose]
@@ -169,23 +173,23 @@ private theorem eta_swap₂ {K : ι → 𝕄} {η : ℝ} (h : (η • (1 : 𝕄)
 private theorem re_natCast_mul (n : ℕ) (z : ℂ) : ((n : ℂ) * z).re = n * z.re := by
   rw [show (n : ℂ) = ((n : ℝ) : ℂ) by push_cast; rfl, Complex.re_ofReal_mul]
 
-theorem trace_coef_zero_re (X M : 𝕄) (n : ℕ) : (trace (Rqc.addSmulPowCoeff X M n 0)).re = (X ^ n).trace.re := by
+theorem trace_coef_zero_re (X M : 𝕄) (n : ℕ) : (trace (addSmulPowCoeff X M n 0)).re = (X ^ n).trace.re := by
   rw [coef_zero_right]
 
 theorem trace_coef_one_re (X M : 𝕄) (n : ℕ) :
-    (trace (Rqc.addSmulPowCoeff X M n 1)).re = n * (X ^ (n - 1) * M).trace.re := by
+    (trace (addSmulPowCoeff X M n 1)).re = n * (X ^ (n - 1) * M).trace.re := by
   rw [trace_coef_one, re_natCast_mul]
 
 theorem frame_coef_zero {F σ : 𝕄} (hF : F * Fᴴ = σ) (C : 𝕄) (n : ℕ) :
-    (trace (Rqc.addSmulPowCoeff (Fᴴ * F) (Fᴴ * C * F) n 0)).re = (σ ^ n).trace.re := by
+    (trace (addSmulPowCoeff (Fᴴ * F) (Fᴴ * C * F) n 0)).re = (σ ^ n).trace.re := by
   rw [trace_coef_zero_re, trace_gram_pow hF]
 
 theorem frame_coef_one {F σ : 𝕄} (hF : F * Fᴴ = σ) (C : 𝕄) {n : ℕ} (hn : 1 ≤ n) :
-    (trace (Rqc.addSmulPowCoeff (Fᴴ * F) (Fᴴ * C * F) n 1)).re = monC1 n σ C := by
+    (trace (addSmulPowCoeff (Fᴴ * F) (Fᴴ * C * F) n 1)).re = monC1 n σ C := by
   rw [trace_coef_one_re, trace_gram_mul hF, Nat.sub_add_cancel hn, monC1]
 
 theorem frame_coef_two {F σ : 𝕄} (hF : F * Fᴴ = σ) (C : 𝕄) (n : ℕ) :
-    (trace (Rqc.addSmulPowCoeff (Fᴴ * F) (Fᴴ * C * F) n 2)).re = monC2 n σ C := by
+    (trace (addSmulPowCoeff (Fᴴ * F) (Fᴴ * C * F) n 2)).re = monC2 n σ C := by
   have h := congrArg Complex.re (trace_coef_two (Fᴴ * F) (Fᴴ * C * F) n)
   have hw : ∀ a ∈ range (n - 1), trace ((Fᴴ * F) ^ a * (Fᴴ * C * F) * (Fᴴ * F) ^ (n - 2 - a) *
       (Fᴴ * C * F)) = (σ ^ (a + 1) * C * σ ^ (n - 1 - a) * C).trace := by
@@ -193,8 +197,8 @@ theorem frame_coef_two {F σ : 𝕄} (hF : F * Fᴴ = σ) (C : 𝕄) (n : ℕ) :
     have ha := mem_range.mp ha
     rw [trace_gram_word hF, show n - 2 - a + 1 = n - 1 - a by omega]
   rw [sum_congr rfl hw, re_natCast_mul, Complex.re_sum] at h
-  have h2 : ((2 : ℂ) * trace (Rqc.addSmulPowCoeff (Fᴴ * F) (Fᴴ * C * F) n 2)).re =
-      2 * (trace (Rqc.addSmulPowCoeff (Fᴴ * F) (Fᴴ * C * F) n 2)).re := by
+  have h2 : ((2 : ℂ) * trace (addSmulPowCoeff (Fᴴ * F) (Fᴴ * C * F) n 2)).re =
+      2 * (trace (addSmulPowCoeff (Fᴴ * F) (Fᴴ * C * F) n 2)).re := by
     simp
   rw [h2] at h
   rw [monC2]
@@ -206,7 +210,7 @@ theorem frame_coef_two {F σ : 𝕄} (hF : F * Fᴴ = σ) (C : 𝕄) (n : ℕ) :
 theorem fam1_tail {F σ B : 𝕄} (hF : F * Fᴴ = σ) (hσ : σ.PosSemidef) (hB : B.IsHermitian) {ε : ℝ}
     (hε0 : 0 ≤ ε) (hε : ε ≤ 1 / 3) (hlo : (B - 1 + ε • (1 : 𝕄)).PosSemidef)
     (hhi : (ε • (1 : 𝕄) - (B - 1)).PosSemidef) (n : ℕ) {j : ℕ} (hj : 1 ≤ j) :
-    |((B * σ * B) ^ n).trace.re - ∑ k ∈ range j, (trace (Rqc.addSmulPowCoeff (Fᴴ * F) (Fᴴ * (B * B - 1) * F) n k)).re|
+    |((B * σ * B) ^ n).trace.re - ∑ k ∈ range j, (trace (addSmulPowCoeff (Fᴴ * F) (Fᴴ * (B * B - 1) * F) n k)).re|
       ≤ polyTailConst n * (2 ^ n * (σ ^ n).trace.re) * (3 * ε) ^ j := by
   set Γ := Fᴴ * F with hΓdef
   set M := Fᴴ * (B * B - 1) * F with hMdef
@@ -233,7 +237,7 @@ theorem fam1_tail {F σ B : 𝕄} (hF : F * Fᴴ = σ) (hσ : σ.PosSemidef) (hB
 
 /-! ## Family 2: noise -/
 
-/-- `B² ⪯ 4` in the two forms used by `Rqc.noise_add_le` -/
+/-- `B² ⪯ 4` in the two forms used by `NoiseBounds.noise_add_le` -/
 private theorem B_sq_le {B : 𝕄} (hB : B.IsHermitian) {ε : ℝ} (hε1 : ε ≤ 1)
     (hlo : (B - 1 + ε • (1 : 𝕄)).PosSemidef) (hhi : (ε • (1 : 𝕄) - (B - 1)).PosSemidef) :
     ((4 : ℝ) • (1 : 𝕄) - B * Bᴴ).PosSemidef := by
@@ -246,7 +250,7 @@ theorem fam2_tail {σ B : 𝕄} {K : ι → 𝕄} (hσ : σ.PosSemidef) (hB : B.
     (hhi : (ε • (1 : 𝕄) - (B - 1)).PosSemidef) (h₁ : (η • (1 : 𝕄) - ∑ i, (K i)ᴴ * K i).PosSemidef)
     (h₂ : (η • (1 : 𝕄) - ∑ i, K i * (K i)ᴴ).PosSemidef) {n : ℕ} (hn : 1 ≤ n) {j : ℕ} (hj : 1 ≤ j) :
     |((B * σ * B + krausAdj K σ) ^ n).trace.re -
-        ∑ k ∈ range j, (trace (Rqc.addSmulPowCoeff (B * σ * B) (krausAdj K σ) n k)).re|
+        ∑ k ∈ range j, (trace (addSmulPowCoeff (B * σ * B) (krausAdj K σ) n k)).re|
       ≤ polyTailConst n * (5 ^ n * (σ ^ n).trace.re) * η ^ j := by
   have hT0 : 0 ≤ (σ ^ n).trace.re := trace_pow_nonneg hσ n
   have hB4 := B_sq_le hB hε1 hlo hhi
@@ -279,7 +283,7 @@ theorem fam3 {σ B : 𝕄} {K : ι → 𝕄} (hσ : σ.PosSemidef) (hB : B.IsHer
   set f : ℝ → 𝕄 := fun s => ((1 + s • (B - 1)) * σ * (1 + s • (B - 1))) ^ (n - 1) * krausAdj K σ
     with hfdef
   have hBs : IsPolyMat 1 (fun s : ℝ => (1 : 𝕄) + s • (B - 1)) :=
-    (Rqc.IsPolyMat.const 1 (1 : 𝕄)).add (Rqc.IsPolyMat.smul_id_real (B - 1))
+    (IsPolyMat.const 1 (1 : 𝕄)).add (IsPolyMat.smul_id_real (B - 1))
   have hpoly : IsPolyMat ((n - 1) * (1 + 1)) f :=
     ((hBs.mul_const σ).mul hBs |>.pow (n - 1)).mul_const (krausAdj K σ)
   have hf1 : f 1 = (B * σ * B) ^ (n - 1) * krausAdj K σ := by

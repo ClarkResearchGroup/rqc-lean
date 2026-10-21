@@ -11,7 +11,7 @@ import RqcLean.Matrix.EntropyGrad
 import RqcLean.Matrix.Frame
 import RqcLean.Matrix.Klein
 import RqcLean.Matrix.Loewner
-import RqcLean.Matrix.SchurTest
+import ExactEntropy.Tools.SchurTest
 import RqcLean.Matrix.UnitaryInvariant
 
 /-!
@@ -56,12 +56,6 @@ def qf (X : Mat) : ℝ := (X * X).trace.re / X.trace.re ^ 2
 def LamSq (ε : ℝ) (X : Mat) : ℝ :=
   Lam0 d (Rqc.vnGradSq X) (qf X) (Real.log ((1 + ε) / (1 - ε))) ^ 2
 
-theorem trace_conj_unitary {Q : Mat} (hQ : Q ∈ unitaryGroup (Fin d) ℂ) (X : Mat) :
-    (Q * X * Qᴴ).trace = X.trace := by
-  have hQ' : Qᴴ * Q = 1 := by
-    have := (mem_unitaryGroup_iff').mp hQ; rwa [Matrix.star_eq_conjTranspose] at this
-  rw [trace_mul_comm, ← Matrix.mul_assoc, hQ', Matrix.one_mul]
-
 theorem qf_spectral : IsSpectral (qf (d := d)) := by
   intro Q hQ X
   have hQ' : Qᴴ * Q = 1 := by
@@ -70,33 +64,21 @@ theorem qf_spectral : IsSpectral (qf (d := d)) := by
   have e2 : Q * X * Qᴴ * (Q * X * Qᴴ) = Q * (X * X) * Qᴴ := by
     calc Q * X * Qᴴ * (Q * X * Qᴴ) = Q * X * (Qᴴ * Q) * X * Qᴴ := by simp only [Matrix.mul_assoc]
       _ = _ := by rw [hQ']; simp only [Matrix.mul_one, Matrix.mul_assoc]
-  rw [e2, trace_conj_unitary hQ, trace_conj_unitary hQ]
+  rw [e2, Rqc.trace_conj_of_isometry hQ', Rqc.trace_conj_of_isometry hQ']
 
 theorem LamSq_spectral (ε : ℝ) : IsSpectral (LamSq (d := d) ε) := by
   intro Q hQ X
   unfold LamSq
-  rw [Gm_spectral Q hQ X, qf_spectral Q hQ X]
-
-theorem trace_sq_eq_specSum {X : Mat} (hX : X.IsHermitian) :
-    (X * X).trace.re = ∑ i, hX.eigenvalues i ^ 2 := by
-  have h := Rqc.specSum_pow hX 2
-  rw [Rqc.specSum_of_isHermitian hX, pow_two] at h
-  exact h.symm
-
-theorem trace_eq_specSum {X : Mat} (hX : X.IsHermitian) :
-    X.trace.re = ∑ i, hX.eigenvalues i := by
-  have h := Rqc.specSum_id hX
-  rw [Rqc.specSum_of_isHermitian hX] at h
-  exact h.symm
+  rw [isSpectral_vnGradSq Q hQ X, qf_spectral Q hQ X]
 
 theorem qf_nonneg {X : Mat} (hX : X.IsHermitian) : 0 ≤ qf X := by
   unfold qf
-  rw [trace_sq_eq_specSum hX]
+  rw [Rqc.trace_sq_eq_sum hX]
   exact div_nonneg (Finset.sum_nonneg fun i _ => sq_nonneg _) (sq_nonneg _)
 
 theorem qf_le_one {X : Mat} (hX : X.PosDef) (hd : 0 < d) : qf X ≤ 1 := by
   unfold qf
-  rw [trace_sq_eq_specSum hX.1, trace_eq_specSum hX.1]
+  rw [Rqc.trace_sq_eq_sum hX.1, Rqc.trace_re_eq_sum hX.1]
   have hp := hX.eigenvalues_pos
   have hs : 0 < ∑ i, hX.1.eigenvalues i :=
     Finset.sum_pos (fun j _ => hp j) ⟨⟨0, hd⟩, Finset.mem_univ _⟩
@@ -162,7 +144,7 @@ theorem WinReg_LamSq (ε : ℝ) : WinReg (LamSq (d := d) ε) := by
       nlinarith
     have hP := specIn_posDef ha hX
     have hg := (abs_le.mp (hM X hX)).2
-    have hL := abs_Lam0_le (d := d) (δ := Real.log ((1 + ε) / (1 - ε))) (Gm_nonneg X) hg
+    have hL := abs_Lam0_le (d := d) (δ := Real.log ((1 + ε) / (1 - ε))) (vnGradSq_nonneg X) hg
       (qf_nonneg hP.1) (qf_le_one hP hd)
     unfold LamSq
     rw [abs_of_nonneg (sq_nonneg _), ← sq_abs]
@@ -198,15 +180,15 @@ theorem Zbar_herm (B G : Mat) (s : ℕ) : (Zbar B G s)ᴴ = Zbar B G s := by
 theorem trace_Zbar (hB : IsUnit B.det) (hG : IsUnit G.det) (s : ℕ) : (Zbar B G s).trace = 0 := by
   unfold Zbar
   rw [trace_mul_comm, ← Matrix.mul_assoc]
-  exact trace_mul_gradPk hB s (N0_posDef hG)
+  exact trace_mul_gradPk hB s (posDef_conjTranspose_mul_self_of_isUnit hG)
 
 /-- `re tr(Z̄²) ≤ P^s G (G Gᴴ)` (Jensen and the spectral swap) -/
 theorem trace_Zbar_sq_le (hB : IsUnit B.det) (hG : IsUnit G.det) (s : ℕ) :
     (Zbar B G s * Zbar B G s).trace.re ≤ Pk B Rqc.vnGradSq s (G * Gᴴ) := by
-  rw [frobSq_herm (Zbar_herm B G s)]
+  rw [re_trace_mul_self_eq_frobSq (Zbar_herm B G s)]
   unfold Zbar
-  rw [frobSq_conj_eq_Nw, (IsSpectral.Pk Gm_spectral B s).swap G]
-  exact Nw_gradPk_le hB s (N0_posDef hG)
+  rw [frobSq_conj_eq_sandwichNormSq, (IsSpectral.Pk isSpectral_vnGradSq B s).swap G]
+  exact Nw_gradPk_le hB s (posDef_conjTranspose_mul_self_of_isUnit hG)
 
 /-- the linear part: `∫ ℓ² = P · re tr(Z̄²)` -/
 theorem int_ellR_sq (hd : 2 ≤ d) (hB : IsUnit B.det) (hG : IsUnit G.det) (hC : Cᴴ = C)
@@ -287,7 +269,7 @@ theorem hsp_sq (B G C : Mat) (s : ℕ) (u : Rqc.UG d) (V : Fin s → Rqc.UG d) :
 
 theorem continuous_LamSq_push (hB : IsUnit B.det) (hG : IsUnit G.det) (s : ℕ) :
     Continuous fun V : Fin s → Rqc.UG d => LamSq ε (push B s V (Gᴴ * G)) := by
-  obtain ⟨a, b, ha, hab⟩ := posDef_mem_specIn (N0_posDef hG)
+  obtain ⟨a, b, ha, hab⟩ := posDef_mem_specIn (posDef_conjTranspose_mul_self_of_isUnit hG)
   obtain ⟨a', b', ha', hm⟩ := push_mem_specIn hB s ha (b := b)
   exact ((WinReg_LamSq ε) a' b' ha').1.comp_continuous (continuous_push_left B s _)
     fun V => hm _ hab V
@@ -317,7 +299,7 @@ theorem int_Phi_le (hd : 2 ≤ d) (hB : IsUnit B.det) (hG : IsUnit G.det) (hC0 :
     have key := EU_D_sq_le hd (Mfr F) (Y0 F) C (Y0_isHermitian F) hC (trace_Gam hT) (trace_Y0 hF)
       hC0 (((Mfr F)ᴴ * Mfr F * ((Mfr F)ᴴ * Mfr F)).trace.re) (Rqc.vnGradSq (Fᴴ * F)) (Rqc.vnGradSq (Fᴴ * F))
       ((C * C).trace.re) (Real.log ((1 + ε) / (1 - ε))) ε (trace_Gam_sq F) (q_le_one hT)
-      (trace_Y0_sq hF) (Gm_nonneg _) le_rfl (Rqc.trace_mul_eq_ofReal hC hC) hp0 hδ hε1
+      (trace_Y0_sq hF) (vnGradSq_nonneg _) le_rfl (Rqc.trace_mul_eq_ofReal hC hC) hp0 hδ hε1
       (fun U => Phi B G C s U V) (fun U => Phi_nonneg B G C s U V) (fun U => by
         have hlo' : (cp C U + ε • (1 : Mat)).PosSemidef := by
           rw [← conj_add_smul]; exact hlo.mul_mul_conjTranspose_same _
@@ -356,7 +338,7 @@ theorem continuous_hsp (hB : IsUnit B.det) (hG : IsUnit G.det) (s : ℕ) :
       push B s p.2 (Gᴴ * G) := (continuous_push_left B s _).comp continuous_snd
   have hg' := continuousOn_gradS.comp_continuous hX'
     fun p => push_posDef hB s p.2 (Nst_posDef hG hε1 hlo p.1)
-  have hg0 := continuousOn_gradS.comp_continuous hX0 fun p => push_posDef hB s p.2 (N0_posDef hG)
+  have hg0 := continuousOn_gradS.comp_continuous hX0 fun p => push_posDef hB s p.2 (posDef_conjTranspose_mul_self_of_isUnit hG)
   unfold DK
   exact continuous_hs.comp (continuous_pb B G s continuous_snd (hg'.sub hg0))
 
@@ -401,7 +383,7 @@ theorem var_RR_le (hd : 2 ≤ d) (hB : IsUnit B.det) (hG : IsUnit G.det) (hC0 : 
     simp only [hhsp, hsp_sq]
     exact int_Phi_le hε0 hε1 hC hup hlo hd hB hG hC0 s V
   have h5 : ∫ V, K * LamSq ε (push B s V (Gᴴ * G)) ∂Walk.P s = K * Pk B (LamSq ε) s (G * Gᴴ) := by
-    rw [integral_const_mul, ← Pk_eq_integral (WinReg_LamSq ε) hB s (N0_posDef hG),
+    rw [integral_const_mul, ← Pk_eq_integral (WinReg_LamSq ε) hB s (posDef_conjTranspose_mul_self_of_isUnit hG),
       (IsSpectral.Pk (LamSq_spectral ε) B s).swap G]
   have h2d : (0 : ℝ) ≤ 2 / d := by positivity
   calc 2 / (d : ℝ) * ∫ u, GammaR B G C ε s u ^ 2 ∂Rqc.haarU

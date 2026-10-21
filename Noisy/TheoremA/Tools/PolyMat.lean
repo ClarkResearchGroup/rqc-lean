@@ -8,19 +8,17 @@ import Mathlib.LinearAlgebra.Matrix.Trace
 /-!
 # Matrix polynomials in a real parameter
 
-* `Rqc.addSmulPowCoeff X M n k`: the coefficient of `tᵏ` in `(X + t M)ⁿ`; `Rqc.add_smul_pow` (binomial-type expansion),
-  `Rqc.trace_coef_one`, `Rqc.trace_coef_two`;
-* `Rqc.IsPolyMat f N`: `t ↦ f t` is a matrix polynomial of degree `≤ N` (with closure properties `add`, `smul`,
+* `NoisyA.PolyMat.addSmulPowCoeff X M n k`: the coefficient of `tᵏ` in `(X + t M)ⁿ`; `add_smul_pow` (binomial-type
+  expansion), `trace_coef_one`, `trace_coef_two`;
+* `NoisyA.PolyMat.IsPolyMat N f`: `t ↦ f t` is a matrix polynomial of degree `≤ N` (with closure properties `add`, `smul`,
   `mul`, `pow`, `trace_eq`, …);
-* `Rqc.coeff_bound` (coefficients of a bounded polynomial) and the tail bounds `Rqc.poly_tail_le`,
-  `Rqc.trace_re_tail_le`, `Rqc.trace_re_add_smul_pow_tail_le`.
-
-Mathlib only.
+* `NoisyA.PolyMat.coeff_bound` (coefficients of a polynomial bounded on `[0, R]`) and the tail bounds `poly_tail_le`,
+  `trace_re_tail_le`, `trace_re_add_smul_pow_tail_le`, with the constants `polyCoeffConst N`, `polyTailConst N`.
 -/
 
 noncomputable section
 
-namespace Rqc
+namespace NoisyA.PolyMat
 
 section
 open Finset Matrix
@@ -85,24 +83,24 @@ variable {R : Type*} [Semiring R]
 def addSmulPowCoeff (X M : R) : ℕ → ℕ → R
   | 0, 0 => 1
   | 0, _ + 1 => 0
-  | n + 1, 0 => Rqc.addSmulPowCoeff X M n 0 * X
-  | n + 1, k + 1 => Rqc.addSmulPowCoeff X M n (k + 1) * X + Rqc.addSmulPowCoeff X M n k * M
+  | n + 1, 0 => addSmulPowCoeff X M n 0 * X
+  | n + 1, k + 1 => addSmulPowCoeff X M n (k + 1) * X + addSmulPowCoeff X M n k * M
 
 variable (X M : R)
 
-@[simp] lemma coef_zero_zero : Rqc.addSmulPowCoeff X M 0 0 = 1 := rfl
-@[simp] lemma coef_zero_succ (k : ℕ) : Rqc.addSmulPowCoeff X M 0 (k + 1) = 0 := rfl
-lemma coef_succ_zero (n : ℕ) : Rqc.addSmulPowCoeff X M (n + 1) 0 = Rqc.addSmulPowCoeff X M n 0 * X := rfl
+@[simp] lemma coef_zero_zero : addSmulPowCoeff X M 0 0 = 1 := rfl
+@[simp] lemma coef_zero_succ (k : ℕ) : addSmulPowCoeff X M 0 (k + 1) = 0 := rfl
+lemma coef_succ_zero (n : ℕ) : addSmulPowCoeff X M (n + 1) 0 = addSmulPowCoeff X M n 0 * X := rfl
 lemma coef_succ_succ (n k : ℕ) :
-    Rqc.addSmulPowCoeff X M (n + 1) (k + 1) = Rqc.addSmulPowCoeff X M n (k + 1) * X + Rqc.addSmulPowCoeff X M n k * M := rfl
+    addSmulPowCoeff X M (n + 1) (k + 1) = addSmulPowCoeff X M n (k + 1) * X + addSmulPowCoeff X M n k * M := rfl
 
 /-- `coef n 0 = Xⁿ`. -/
-@[simp] lemma coef_zero_right (n : ℕ) : Rqc.addSmulPowCoeff X M n 0 = X ^ n := by
+@[simp] lemma coef_zero_right (n : ℕ) : addSmulPowCoeff X M n 0 = X ^ n := by
   induction n with
   | zero => rw [pow_zero]; rfl
   | succ n ih => rw [coef_succ_zero, ih, pow_succ]
 
-lemma coef_eq_zero_of_lt {n k : ℕ} (h : n < k) : Rqc.addSmulPowCoeff X M n k = 0 := by
+lemma coef_eq_zero_of_lt {n k : ℕ} (h : n < k) : addSmulPowCoeff X M n k = 0 := by
   induction n generalizing k with
   | zero => obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : k ≠ 0); rfl
   | succ n ih =>
@@ -111,7 +109,7 @@ lemma coef_eq_zero_of_lt {n k : ℕ} (h : n < k) : Rqc.addSmulPowCoeff X M n k =
 
 /-- Position of the last `M`: `coef n (k+1) = ∑_{j<n} coef j k * M * X^{n-1-j}`. -/
 lemma coef_succ (n k : ℕ) :
-    Rqc.addSmulPowCoeff X M n (k + 1) = ∑ j ∈ range n, Rqc.addSmulPowCoeff X M j k * M * X ^ (n - 1 - j) := by
+    addSmulPowCoeff X M n (k + 1) = ∑ j ∈ range n, addSmulPowCoeff X M j k * M * X ^ (n - 1 - j) := by
   induction n with
   | zero => rfl
   | succ n ih =>
@@ -130,20 +128,20 @@ variable {R : Type*} [Semiring R] [Algebra ℂ R]
 
 /-- **Expansion**: `(X + s • M)ⁿ = ∑_{k ≤ n} sᵏ • coef n k`. -/
 theorem add_smul_pow (X M : R) (s : ℂ) (n : ℕ) :
-    (X + s • M) ^ n = ∑ k ∈ range (n + 1), s ^ k • Rqc.addSmulPowCoeff X M n k := by
+    (X + s • M) ^ n = ∑ k ∈ range (n + 1), s ^ k • addSmulPowCoeff X M n k := by
   induction n with
   | zero => simp
   | succ n ih =>
-    have h1 : ∑ k ∈ range (n + 2), s ^ k • (Rqc.addSmulPowCoeff X M n k * X) =
-        ∑ k ∈ range (n + 1), s ^ k • (Rqc.addSmulPowCoeff X M n k * X) := by
+    have h1 : ∑ k ∈ range (n + 2), s ^ k • (addSmulPowCoeff X M n k * X) =
+        ∑ k ∈ range (n + 1), s ^ k • (addSmulPowCoeff X M n k * X) := by
       rw [sum_range_succ, coef_eq_zero_of_lt X M (by omega : n < n + 1), zero_mul, smul_zero,
         add_zero]
     rw [sum_range_succ'] at h1
-    have h2 : ∀ k, (s ^ k • Rqc.addSmulPowCoeff X M n k) * (X + s • M) =
-        s ^ k • (Rqc.addSmulPowCoeff X M n k * X) + s ^ (k + 1) • (Rqc.addSmulPowCoeff X M n k * M) := by
+    have h2 : ∀ k, (s ^ k • addSmulPowCoeff X M n k) * (X + s • M) =
+        s ^ k • (addSmulPowCoeff X M n k * X) + s ^ (k + 1) • (addSmulPowCoeff X M n k * M) := by
       intro k
       rw [smul_mul_assoc, mul_add, mul_smul_comm, smul_add, smul_smul, pow_succ]
-    rw [pow_succ, ih, sum_mul, sum_range_succ' (fun k => s ^ k • Rqc.addSmulPowCoeff X M (n + 1) k)]
+    rw [pow_succ, ih, sum_mul, sum_range_succ' (fun k => s ^ k • addSmulPowCoeff X M (n + 1) k)]
     simp only [h2, coef_succ_succ, coef_succ_zero, smul_add, sum_add_distrib]
     rw [← h1]
     abel
@@ -157,9 +155,9 @@ section TraceCoef
 variable {m : Type*} [Fintype m] [DecidableEq m] (X M : Matrix m m ℂ)
 
 /-- **First coefficient**: `tr coef n 1 = n tr(Xⁿ⁻¹ M)`. -/
-theorem trace_coef_one (n : ℕ) : trace (Rqc.addSmulPowCoeff X M n 1) = n * trace (X ^ (n - 1) * M) := by
+theorem trace_coef_one (n : ℕ) : trace (addSmulPowCoeff X M n 1) = n * trace (X ^ (n - 1) * M) := by
   rw [coef_succ, trace_sum]
-  have : ∀ j ∈ range n, trace (Rqc.addSmulPowCoeff X M j 0 * M * X ^ (n - 1 - j)) = trace (X ^ (n - 1) * M) := by
+  have : ∀ j ∈ range n, trace (addSmulPowCoeff X M j 0 * M * X ^ (n - 1 - j)) = trace (X ^ (n - 1) * M) := by
     intro j hj
     have hj := mem_range.mp hj
     rw [coef_zero_right, trace_mul_comm, ← Matrix.mul_assoc, ← pow_add,
@@ -184,7 +182,7 @@ lemma trace_XMXM_comm (a b : ℕ) :
   rw [Matrix.mul_assoc (X ^ a * M), trace_mul_comm, ← Matrix.mul_assoc]
 
 lemma trace_coef_two_aux (n : ℕ) :
-    trace (Rqc.addSmulPowCoeff X M n 2) = ∑ j ∈ range n, ∑ b ∈ range j, trace (X ^ (n - 2 - b) * M * X ^ b * M) := by
+    trace (addSmulPowCoeff X M n 2) = ∑ j ∈ range n, ∑ b ∈ range j, trace (X ^ (n - 2 - b) * M * X ^ b * M) := by
   rw [coef_succ, trace_sum]
   refine sum_congr rfl fun j hj => ?_
   have hj := mem_range.mp hj
@@ -196,7 +194,7 @@ lemma trace_coef_two_aux (n : ℕ) :
 
 /-- **Second coefficient** (division-free form of `tr coef n 2 = (n/2) ∑_{a+b=n-2} tr(Xᵃ M Xᵇ M)`). -/
 theorem trace_coef_two (n : ℕ) :
-    2 * trace (Rqc.addSmulPowCoeff X M n 2) = n * ∑ a ∈ range (n - 1), trace (X ^ a * M * X ^ (n - 2 - a) * M) := by
+    2 * trace (addSmulPowCoeff X M n 2) = n * ∑ a ∈ range (n - 1), trace (X ^ a * M * X ^ (n - 2 - a) * M) := by
   rw [trace_coef_two_aux, sum_range_sum_range]
   rcases n with _ | n
   · simp
@@ -226,7 +224,7 @@ end TraceCoef
 
 /-! ## Polynomial matrix functions -/
 
-section PolyMat
+section Poly
 
 variable {m : Type*}
 
@@ -300,17 +298,6 @@ lemma trace_re_eq {C : ℕ → Matrix m m ℂ}
   rw [trace_eq hf, Complex.re_sum]
   exact sum_congr rfl fun k _ => by rw [← Complex.ofReal_pow, Complex.re_mul_ofReal]
 
-/-- **Trace**: a scalar polynomial, in the form used by `coeff_bound`. -/
-lemma exists_trace_eq (hf : IsPolyMat N f) :
-    ∃ c : ℕ → ℂ, ∀ s : ℝ, trace (f s) = ∑ k ∈ range (N + 1), c k * (s : ℂ) ^ k := by
-  obtain ⟨C, hC⟩ := hf
-  exact ⟨fun k => trace (C k), trace_eq hC⟩
-
-lemma exists_trace_re_eq (hf : IsPolyMat N f) :
-    ∃ c : ℕ → ℝ, ∀ s : ℝ, (trace (f s)).re = ∑ k ∈ range (N + 1), c k * s ^ k := by
-  obtain ⟨C, hC⟩ := hf
-  exact ⟨fun k => (trace (C k)).re, trace_re_eq hC⟩
-
 variable [DecidableEq m]
 
 lemma mul_smul_one_pow (A : Matrix m m ℂ) (c : ℂ) (k : ℕ) :
@@ -359,61 +346,57 @@ lemma pow (hf : IsPolyMat N f) (n : ℕ) : IsPolyMat (n * N) (fun s => f s ^ n) 
 
 end IsPolyMat
 
-/-- `s ↦ (X + sM)ⁿ` is a poly-matrix of degree `n` with coefficients `coef X M n`. -/
-lemma isPolyMat_add_smul_pow [Fintype m] [DecidableEq m] (X M : Matrix m m ℂ) (n : ℕ) :
-    IsPolyMat n (fun s => (X + (s : ℂ) • M) ^ n) :=
-  ⟨Rqc.addSmulPowCoeff X M n, fun s => add_smul_pow X M s n⟩
-
-end PolyMat
+end Poly
 
 /-! ## Tails (application of `coeff_bound`) -/
 
 section Tail
 
+/-- The constant of `coeff_bound` (depends on `N` only). -/
+def polyCoeffConst (N : ℕ) : ℝ := (coeff_bound N).choose
+
+lemma polyCoeffConst_nonneg (N : ℕ) : 0 ≤ polyCoeffConst N := (coeff_bound N).choose_spec.1
+
+/-- The constant of the tail bound `poly_tail_le` (depends on `N` only). -/
+def polyTailConst (N : ℕ) : ℝ := (N + 1) * polyCoeffConst N
+
+lemma polyTailConst_nonneg (N : ℕ) : 0 ≤ polyTailConst N :=
+  mul_nonneg (by positivity) (polyCoeffConst_nonneg N)
+
 /-- **Tail bound.** If `|∑_{k≤N} c_k sᵏ| ≤ M` on `[0, R]` with `R ≥ 1`, then the remainder at `s = 1` after the
-first `j ≤ N + 1` coefficients is `≤ K M R⁻ʲ`, with `K` depending on `N` only. -/
-theorem poly_tail_le (N : ℕ) : ∃ K : ℝ, 0 ≤ K ∧ ∀ (c : ℕ → ℂ) (R M : ℝ), 1 ≤ R →
-    (∀ s : ℝ, 0 ≤ s → s ≤ R → ‖∑ k ∈ range (N + 1), c k * (s : ℂ) ^ k‖ ≤ M) →
-    ∀ j ≤ N + 1, ‖∑ k ∈ range (N + 1), c k - ∑ k ∈ range j, c k‖ ≤ K * M / R ^ j := by
-  obtain ⟨K, hK, hb⟩ := coeff_bound N
-  refine ⟨(N + 1) * K, by positivity, fun c R M hR hp j hj => ?_⟩
+first `j ≤ N + 1` coefficients is `≤ K M R⁻ʲ`, with `K = polyTailConst N` depending on `N` only. -/
+theorem poly_tail_le {N : ℕ} (c : ℕ → ℂ) {R M : ℝ} (hR : 1 ≤ R)
+    (hp : ∀ s : ℝ, 0 ≤ s → s ≤ R → ‖∑ k ∈ range (N + 1), c k * (s : ℂ) ^ k‖ ≤ M) {j : ℕ}
+    (hj : j ≤ N + 1) :
+    ‖∑ k ∈ range (N + 1), c k - ∑ k ∈ range j, c k‖ ≤ polyTailConst N * M / R ^ j := by
+  have hK : 0 ≤ polyCoeffConst N := polyCoeffConst_nonneg N
+  have hb := (coeff_bound N).choose_spec.2
   have hR0 : 0 < R := by linarith
   have hM : 0 ≤ M := (norm_nonneg _).trans (hp 0 le_rfl hR0.le)
-  have hck : ∀ k ∈ Ico j (N + 1), ‖c k‖ ≤ K * M / R ^ j := by
+  have hck : ∀ k ∈ Ico j (N + 1), ‖c k‖ ≤ polyCoeffConst N * M / R ^ j := by
     intro k hk
     obtain ⟨hjk, hkN⟩ := mem_Ico.mp hk
     rw [le_div_iff₀ (by positivity)]
     calc ‖c k‖ * R ^ j ≤ ‖c k‖ * R ^ k :=
           mul_le_mul_of_nonneg_left (pow_le_pow_right₀ hR hjk) (norm_nonneg _)
-      _ ≤ K * M := hb c R M hR0 hp k (by omega)
+      _ ≤ polyCoeffConst N * M := hb c R M hR0 hp k (by omega)
   have hcard : ((N + 1 - j : ℕ) : ℝ) ≤ N + 1 := by
     have : N + 1 - j ≤ N + 1 := Nat.sub_le _ _
     exact_mod_cast this
   rw [← sum_Ico_eq_sub _ hj]
   calc ‖∑ k ∈ Ico j (N + 1), c k‖ ≤ ∑ k ∈ Ico j (N + 1), ‖c k‖ := norm_sum_le _ _
-    _ ≤ ∑ k ∈ Ico j (N + 1), K * M / R ^ j := sum_le_sum hck
-    _ = ((N + 1 - j : ℕ) : ℝ) * (K * M / R ^ j) := by rw [sum_const, Nat.card_Ico, nsmul_eq_mul]
-    _ ≤ (N + 1) * (K * M / R ^ j) := mul_le_mul_of_nonneg_right hcard (by positivity)
-    _ = (N + 1) * K * M / R ^ j := by ring
+    _ ≤ ∑ k ∈ Ico j (N + 1), polyCoeffConst N * M / R ^ j := sum_le_sum hck
+    _ = ((N + 1 - j : ℕ) : ℝ) * (polyCoeffConst N * M / R ^ j) := by
+        rw [sum_const, Nat.card_Ico, nsmul_eq_mul]
+    _ ≤ (N + 1) * (polyCoeffConst N * M / R ^ j) := mul_le_mul_of_nonneg_right hcard (by positivity)
+    _ = polyTailConst N * M / R ^ j := by rw [polyTailConst]; ring
 
-/-- The constant of `poly_tail_le` (depends on `N` only). -/
-def polyTailConst (N : ℕ) : ℝ := (poly_tail_le N).choose
-
-lemma polyTailConst_nonneg (N : ℕ) : 0 ≤ polyTailConst N := (poly_tail_le N).choose_spec.1
-
-/-- `poly_tail_le` with the explicit constant `polyTailConst N`. -/
-theorem poly_tail_le' {N : ℕ} (c : ℕ → ℂ) {R M : ℝ} (hR : 1 ≤ R)
-    (hp : ∀ s : ℝ, 0 ≤ s → s ≤ R → ‖∑ k ∈ range (N + 1), c k * (s : ℂ) ^ k‖ ≤ M) {j : ℕ}
-    (hj : j ≤ N + 1) :
-    ‖∑ k ∈ range (N + 1), c k - ∑ k ∈ range j, c k‖ ≤ polyTailConst N * M / R ^ j :=
-  (poly_tail_le N).choose_spec.2 c R M hR hp j hj
-
-/-- Real-coefficient form of `poly_tail_le'`. -/
+/-- Real-coefficient form of `poly_tail_le`. -/
 theorem poly_tail_le_real {N : ℕ} (c : ℕ → ℝ) {R M : ℝ} (hR : 1 ≤ R)
     (hp : ∀ s : ℝ, 0 ≤ s → s ≤ R → |∑ k ∈ range (N + 1), c k * s ^ k| ≤ M) {j : ℕ}
     (hj : j ≤ N + 1) :
     |∑ k ∈ range (N + 1), c k - ∑ k ∈ range j, c k| ≤ polyTailConst N * M / R ^ j := by
-  have h := poly_tail_le' (fun k => (c k : ℂ)) hR (fun s hs hsR => by
+  have h := poly_tail_le (fun k => (c k : ℂ)) hR (fun s hs hsR => by
     have e : (∑ k ∈ range (N + 1), (c k : ℂ) * (s : ℂ) ^ k) =
         ((∑ k ∈ range (N + 1), c k * s ^ k : ℝ) : ℂ) := by push_cast; rfl
     rw [e, Complex.norm_real, Real.norm_eq_abs]
@@ -422,24 +405,7 @@ theorem poly_tail_le_real {N : ℕ} (c : ℕ → ℝ) {R M : ℝ} (hR : 1 ≤ R)
       ((∑ k ∈ range (N + 1), c k - ∑ k ∈ range j, c k : ℝ) : ℂ) := by push_cast; rfl
   rwa [e, Complex.norm_real, Real.norm_eq_abs] at h
 
-/-- The constant of `coeff_bound` (depends on `N` only). -/
-def polyCoeffConst (N : ℕ) : ℝ := (coeff_bound N).choose
-
-lemma polyCoeffConst_nonneg (N : ℕ) : 0 ≤ polyCoeffConst N := (coeff_bound N).choose_spec.1
-
 variable {m : Type*} [Fintype m]
-
-/-- **Single coefficient of a trace.** `|Re tr f| ≤ M` on `[0,R]` ⇒ `|Re tr C_k| Rᵏ ≤ K_N M`. -/
-theorem trace_re_coeff_le {N : ℕ} {f : ℝ → Matrix m m ℂ} {C : ℕ → Matrix m m ℂ}
-    (hf : ∀ s : ℝ, f s = ∑ k ∈ range (N + 1), (s : ℂ) ^ k • C k) {R M : ℝ} (hR : 0 < R)
-    (hb : ∀ s : ℝ, 0 ≤ s → s ≤ R → |(trace (f s)).re| ≤ M) {k : ℕ} (hk : k ≤ N) :
-    |(trace (C k)).re| * R ^ k ≤ polyCoeffConst N * M := by
-  have h := (coeff_bound N).choose_spec.2 (fun k => ((trace (C k)).re : ℂ)) R M hR (fun s hs hsR => by
-    have e : (∑ k ∈ range (N + 1), ((trace (C k)).re : ℂ) * (s : ℂ) ^ k) =
-        ((trace (f s)).re : ℂ) := by rw [Rqc.IsPolyMat.trace_re_eq hf]; push_cast; rfl
-    rw [e, Complex.norm_real, Real.norm_eq_abs]
-    exact hb s hs hsR) k hk
-  rwa [Complex.norm_real, Real.norm_eq_abs] at h
 
 /-- **Tail of a trace polynomial** (real part). -/
 theorem trace_re_tail_le {N : ℕ} {f : ℝ → Matrix m m ℂ} {C : ℕ → Matrix m m ℂ}
@@ -447,17 +413,8 @@ theorem trace_re_tail_le {N : ℕ} {f : ℝ → Matrix m m ℂ} {C : ℕ → Mat
     (hb : ∀ s : ℝ, 0 ≤ s → s ≤ R → |(trace (f s)).re| ≤ M) {j : ℕ} (hj : j ≤ N + 1) :
     |(trace (f 1)).re - ∑ k ∈ range j, (trace (C k)).re| ≤ polyTailConst N * M / R ^ j := by
   have h := poly_tail_le_real (fun k => (trace (C k)).re) hR
-    (fun s hs hsR => by rw [← Rqc.IsPolyMat.trace_re_eq hf]; exact hb s hs hsR) hj
-  rwa [Rqc.IsPolyMat.trace_re_eq hf, sum_congr rfl fun k _ => by rw [one_pow, mul_one]]
-
-/-- **Tail of a trace polynomial** (complex trace). -/
-theorem trace_tail_le {N : ℕ} {f : ℝ → Matrix m m ℂ} {C : ℕ → Matrix m m ℂ}
-    (hf : ∀ s : ℝ, f s = ∑ k ∈ range (N + 1), (s : ℂ) ^ k • C k) {R M : ℝ} (hR : 1 ≤ R)
-    (hb : ∀ s : ℝ, 0 ≤ s → s ≤ R → ‖trace (f s)‖ ≤ M) {j : ℕ} (hj : j ≤ N + 1) :
-    ‖trace (f 1) - ∑ k ∈ range j, trace (C k)‖ ≤ polyTailConst N * M / R ^ j := by
-  have h := poly_tail_le' (fun k => trace (C k)) hR
-    (fun s hs hsR => by rw [← Rqc.IsPolyMat.trace_eq hf]; exact hb s hs hsR) hj
-  rwa [Rqc.IsPolyMat.trace_eq hf, sum_congr rfl fun k _ => by rw [Complex.ofReal_one, one_pow, mul_one]]
+    (fun s hs hsR => by rw [← IsPolyMat.trace_re_eq hf]; exact hb s hs hsR) hj
+  rwa [IsPolyMat.trace_re_eq hf, sum_congr rfl fun k _ => by rw [one_pow, mul_one]]
 
 /-- **First-order remainder of a poly-matrix trace**: `|Re tr f(1) − Re tr f(0)| ≤ K_N M / R`. -/
 theorem IsPolyMat.trace_re_sub_le {N : ℕ} {f : ℝ → Matrix m m ℂ} (hf : IsPolyMat N f) {R M : ℝ}
@@ -465,27 +422,27 @@ theorem IsPolyMat.trace_re_sub_le {N : ℕ} {f : ℝ → Matrix m m ℂ} (hf : I
     |(trace (f 1)).re - (trace (f 0)).re| ≤ polyTailConst N * M / R := by
   obtain ⟨C, hC⟩ := hf
   have h := trace_re_tail_le hC hR hb (j := 1) (by omega)
-  rwa [sum_range_one, Rqc.IsPolyMat.coeff_zero_eq hC, pow_one] at h
+  rwa [sum_range_one, IsPolyMat.coeff_zero_eq hC, pow_one] at h
 
 /-- **Tail for `(X + sM)ⁿ`**, every `j`: if `|Re tr (X + sM)ⁿ| ≤ B` on `[0, R]`, `R ≥ 1`, then
 `|Re tr (X + M)ⁿ − ∑_{k<j} Re tr coef n k| ≤ K_n B R⁻ʲ`. -/
 theorem trace_re_add_smul_pow_tail_le [DecidableEq m] (X M : Matrix m m ℂ) (n : ℕ) {R B : ℝ} (hR : 1 ≤ R)
     (hb : ∀ s : ℝ, 0 ≤ s → s ≤ R → |(trace ((X + (s : ℂ) • M) ^ n)).re| ≤ B) (j : ℕ) :
-    |(trace ((X + M) ^ n)).re - ∑ k ∈ range j, (trace (Rqc.addSmulPowCoeff X M n k)).re| ≤
+    |(trace ((X + M) ^ n)).re - ∑ k ∈ range j, (trace (addSmulPowCoeff X M n k)).re| ≤
       polyTailConst n * B / R ^ j := by
   have hf : ∀ s : ℝ, (fun s : ℝ => (X + (s : ℂ) • M) ^ n) s =
-      ∑ k ∈ range (n + 1), (s : ℂ) ^ k • Rqc.addSmulPowCoeff X M n k := fun s => add_smul_pow X M s n
+      ∑ k ∈ range (n + 1), (s : ℂ) ^ k • addSmulPowCoeff X M n k := fun s => add_smul_pow X M s n
   have h1 : (X + ((1 : ℝ) : ℂ) • M) ^ n = (X + M) ^ n := by simp
   rcases le_or_gt j (n + 1) with hj | hj
   · have h := trace_re_tail_le hf hR hb hj
     rwa [h1] at h
   · have hB : 0 ≤ B := (abs_nonneg _).trans (hb 0 le_rfl (by linarith))
-    have hzero : ∑ k ∈ range j, (trace (Rqc.addSmulPowCoeff X M n k)).re =
-        ∑ k ∈ range (n + 1), (trace (Rqc.addSmulPowCoeff X M n k)).re := by
+    have hzero : ∑ k ∈ range j, (trace (addSmulPowCoeff X M n k)).re =
+        ∑ k ∈ range (n + 1), (trace (addSmulPowCoeff X M n k)).re := by
       rw [← sum_range_add_sum_Ico _ hj.le, add_eq_left]
       exact sum_eq_zero fun k hk => by
         rw [coef_eq_zero_of_lt X M (mem_Ico.mp hk).1, trace_zero, Complex.zero_re]
-    have he := Rqc.IsPolyMat.trace_re_eq hf 1
+    have he := IsPolyMat.trace_re_eq hf 1
     rw [h1] at he
     rw [hzero, he, sum_congr rfl fun k _ => by rw [one_pow, mul_one], sub_self, abs_zero]
     exact div_nonneg (mul_nonneg (polyTailConst_nonneg n) hB) (by positivity)
@@ -494,6 +451,17 @@ end Tail
 
 end
 
-end Rqc
+end NoisyA.PolyMat
 
 end
+
+#print axioms NoisyA.PolyMat.coeff_bound
+#print axioms NoisyA.PolyMat.add_smul_pow
+#print axioms NoisyA.PolyMat.trace_coef_one
+#print axioms NoisyA.PolyMat.trace_coef_two
+#print axioms NoisyA.PolyMat.IsPolyMat.mul
+#print axioms NoisyA.PolyMat.IsPolyMat.pow
+#print axioms NoisyA.PolyMat.poly_tail_le
+#print axioms NoisyA.PolyMat.trace_re_tail_le
+#print axioms NoisyA.PolyMat.IsPolyMat.trace_re_sub_le
+#print axioms NoisyA.PolyMat.trace_re_add_smul_pow_tail_le

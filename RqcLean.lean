@@ -37,10 +37,7 @@ import RqcLean.Matrix.Klein
 import RqcLean.Matrix.Loewner
 import RqcLean.Matrix.Log
 import RqcLean.Matrix.Pivot
-import RqcLean.Matrix.Poly
-import RqcLean.Matrix.SchurTest
 import RqcLean.Matrix.SpecSum
-import RqcLean.Matrix.SqrtResolvent
 import RqcLean.Matrix.TracePower
 import RqcLean.Matrix.UnitaryInvariant
 import RqcLean.Probability.CauchySchwarz

@@ -5,7 +5,7 @@ import RqcLean.Matrix.Frame
 import RqcLean.Matrix.Klein
 import RqcLean.Matrix.Loewner
 import RqcLean.Matrix.Log
-import RqcLean.Matrix.SchurTest
+import ExactEntropy.Tools.SchurTest
 import ExactEntropy.Route2.Gradient
 
 
@@ -17,7 +17,7 @@ pulled-back state, so that `push V (Gᴴ X G) = Fᴴ X F`) and a Hermitian `C′
 `Y = Fᴴ F`, `Y′ = Fᴴ (1 + C′) F` and
   `Dinc F C′ = F (gradS Y′ − gradS Y) Fᴴ`
 (`gradS` from `Gradient.lean`).  This is the note's `Z_K(C′) − Z_K(0)` up to sign, and
-`Nw Y (gradS Y′ − gradS Y) = ‖Dinc F C′‖₂²` (`Nw_eq_frobSq_Dinc`, via `frobSq_conj_eq_Nw`), i.e.
+`Nw Y (gradS Y′ − gradS Y) = ‖Dinc F C′‖₂²` (`Nw_eq_frobSq_Dinc`, via `frobSq_conj_eq_sandwichNormSq`), i.e.
 exactly the integrand of `jensen_N` with `Y := push V N₀`, `Y′ := push V N₀′`.
 
 **The frame.**  `T = re tr Y`, `M = Mfr F = T^{-1/2} Fᴴ`, so `ρ = M Mᴴ = Y/T` and
@@ -70,11 +70,9 @@ theorem hs_add_le (A B : Mat) : Rqc.hs (A + B) ≤ Rqc.hs A + Rqc.hs B := by
 
 end frob
 
-theorem hs_neg' (A : Mat) : Rqc.hs (-A) = Rqc.hs A := Rqc.hs_neg A
-
 /-- `hs X = √(re tr X²)` for Hermitian `X` -/
 theorem hs_herm {X : Mat} (hX : Xᴴ = X) : Rqc.hs X = Real.sqrt ((X * X).trace.re) := by
-  rw [frobSq_herm hX]; rfl
+  rw [re_trace_mul_self_eq_frobSq hX]; rfl
 
 /-! ## Definitions -/
 
@@ -92,7 +90,7 @@ def Dinc (F C' : Mat) : Mat := F * (gradS (Fᴴ * (1 + C') * F) - gradS (Fᴴ * 
 
 theorem Nw_eq_frobSq_Dinc (F C' : Mat) :
     Rqc.sandwichNormSq (Fᴴ * F) (gradS (Fᴴ * (1 + C') * F) - gradS (Fᴴ * F)) = Rqc.frobSq (Dinc F C') :=
-  (frobSq_conj_eq_Nw F _).symm
+  (frobSq_conj_eq_sandwichNormSq F _).symm
 
 /-! ## Frame facts -/
 
@@ -107,8 +105,7 @@ theorem trace_mulc (F : Mat) : (F * Fᴴ).trace = ((Tr F : ℝ) : ℂ) := by
 
 theorem Tr_pos (hd : 0 < d) {F : Mat} (hF : IsUnit F.det) : 0 < Tr F := by
   have : Nonempty (Fin d) := ⟨⟨0, hd⟩⟩
-  have hFu : IsUnit F := (Matrix.isUnit_iff_isUnit_det F).mpr hF
-  exact (Complex.pos_iff.mp (posDef_cmul hFu).trace_pos).1
+  exact (Complex.pos_iff.mp (posDef_conjTranspose_mul_self_of_isUnit hF).trace_pos).1
 
 theorem Mfr_conjTranspose (F : Mat) : (Mfr F)ᴴ = (Real.sqrt (Tr F))⁻¹ • F := by
   unfold Mfr; rw [conjTranspose_smul, conjTranspose_conjTranspose, star_trivial]
@@ -154,16 +151,14 @@ theorem Y0_herm (F : Mat) : (Y0 F)ᴴ = Y0 F := by
 theorem Y0_isHermitian (F : Mat) : (Y0 F).IsHermitian := Y0_herm F
 
 theorem trace_Y0 {F : Mat} (hF : IsUnit F.det) : (Y0 F).trace = 0 := by
-  have hFu : IsUnit F := (Matrix.isUnit_iff_isUnit_det F).mpr hF
   unfold Y0
-  rw [trace_neg, Matrix.trace_mul_comm, ← Matrix.mul_assoc, trace_mul_gradS (posDef_cmul hFu), neg_zero]
+  rw [trace_neg, Matrix.trace_mul_comm, ← Matrix.mul_assoc, trace_mul_gradS (posDef_conjTranspose_mul_self_of_isUnit hF), neg_zero]
 
 theorem trace_Y0_sq {F : Mat} (hF : IsUnit F.det) :
     (Y0 F * Y0 F).trace = ((Rqc.vnGradSq (Fᴴ * F) : ℝ) : ℂ) := by
-  have hFu : IsUnit F := (Matrix.isUnit_iff_isUnit_det F).mpr hF
   have h := Rqc.trace_conjTranspose_mul_self_eq (Y0 F)
   rw [Y0_herm] at h
-  rw [h, ← Nw_gradS (posDef_cmul hFu), ← frobSq_conj_eq_Nw, Y0, Rqc.frobSq_neg]
+  rw [h, ← sandwichNormSq_gradS (posDef_conjTranspose_mul_self_of_isUnit hF), ← frobSq_conj_eq_sandwichNormSq, Y0, Rqc.frobSq_neg]
 
 /-- `q = tr Γ² ≤ 1` -/
 theorem q_le_one {F : Mat} (hT : 0 < Tr F) :
@@ -172,14 +167,14 @@ theorem q_le_one {F : Mat} (hT : 0 < Tr F) :
   have hH : Γ.IsHermitian := Gam_herm F
   have hpsd : Γ.PosSemidef := Gam_psd F
   have hU := hH.eigenvectorUnitary.2
-  have hsp := spectral_fr hH
+  have hsp : Γ = conjDiag (hH.eigenvectorUnitary : Mat) hH.eigenvalues := spec_eq hH
   have h1 : ∑ i, hH.eigenvalues i = 1 := by
-    have := trace_fr hU hH.eigenvalues
+    have := trace_conjDiag hU hH.eigenvalues
     rw [← hsp, trace_Gam hT] at this
     exact_mod_cast this.symm
   have hsq : (Γ * Γ).trace.re = ∑ i, hH.eigenvalues i ^ 2 := by
     conv_lhs => rw [hsp]
-    rw [fr_mul_fr hU, trace_fr hU, Complex.ofReal_re]
+    rw [conjDiag_mul_conjDiag hU, trace_conjDiag hU, Complex.ofReal_re]
     exact Finset.sum_congr rfl fun i _ => (sq _).symm
   rw [hsq]
   have h0 : ∀ i, 0 ≤ hH.eigenvalues i := hpsd.eigenvalues_nonneg
@@ -192,7 +187,7 @@ theorem q_le_one {F : Mat} (hT : 0 < Tr F) :
 theorem trace_Gam_sq (F : Mat) :
     ((Mfr F)ᴴ * Mfr F * ((Mfr F)ᴴ * Mfr F)).trace
       = ((((Mfr F)ᴴ * Mfr F * ((Mfr F)ᴴ * Mfr F)).trace.re : ℝ) : ℂ) := by
-  have := frobSq_herm (Gam_herm F)
+  have := re_trace_mul_self_eq_frobSq (Gam_herm F)
   rw [this]
   have h := Rqc.trace_conjTranspose_mul_self_eq ((Mfr F)ᴴ * Mfr F)
   rw [Gam_herm F] at h
@@ -225,15 +220,9 @@ theorem abs_a_le (hT : 0 < Tr F) {ε : ℝ} (hlo : (C' + ε • (1 : Mat)).PosSe
     trace_smul, Complex.sub_re, Complex.add_re, Complex.real_smul, Complex.re_ofReal_mul, htr] at h1 h2
   rw [abs_le]; constructor <;> linarith
 
-theorem one_add_posDef_inc {ε : ℝ} (hε1 : ε < 1) (hlo : (C' + ε • (1 : Mat)).PosSemidef) :
-    (1 + C').PosDef := by
-  have e : 1 + C' = (C' + ε • (1 : Mat)) + (1 - ε) • (1 : Mat) := by module
-  rw [e]
-  exact PosDef.posSemidef_add hlo (PosDef.one.smul (by linarith))
-
 theorem step_posDef {ε : ℝ} (hF : IsUnit F.det) (hε1 : ε < 1)
     (hlo : (C' + ε • (1 : Mat)).PosSemidef) : (Fᴴ * (1 + C') * F).PosDef :=
-  (one_add_posDef_inc hε1 hlo).conjTranspose_mul_mul_same
+  (Rqc.posDef_one_add hε1 hlo).conjTranspose_mul_mul_same
     (mulVec_injective_of_isUnit ((Matrix.isUnit_iff_isUnit_det F).mpr hF))
 
 /-- the logarithm term `W = Mᴴ(log(M(1+C′)Mᴴ) − log(MMᴴ))M` of Lemma split -/
@@ -304,10 +293,9 @@ theorem S_diff_frame (hd : 0 < d) (hF : IsUnit F.det) (hY' : (Fᴴ * (1 + C') * 
     Rqc.vnEntropy (Fᴴ * (1 + C') * F) - Rqc.vnEntropy (Fᴴ * F)
       = -(Tr F / (Fᴴ * (1 + C') * F).trace.re * (Y0 F * C').trace.re)
         - Drel (((Fᴴ * (1 + C') * F).trace.re)⁻¹ • (Fᴴ * (1 + C') * F)) ((Tr F)⁻¹ • (Fᴴ * F)) := by
-  have hFu : IsUnit F := (Matrix.isUnit_iff_isUnit_det F).mpr hF
-  have hY := posDef_cmul hFu
+  have hY := posDef_conjTranspose_mul_self_of_isUnit hF
   have hT := Tr_pos hd hF
-  rw [S_diff_eq_unnorm hd hY' hY]
+  rw [vnEntropy_sub_eq_unnorm hd hY' hY]
   congr 2
   have hFL := FLmF hT hY
   set L := Rqc.vnEntropyL (Fᴴ * F)
@@ -339,7 +327,7 @@ theorem re_trace_cmul_le (A B : Mat) :
   have hA : Rqc.frobSq A = ∑ i, ∑ j, ‖A j i‖ ^ 2 := by unfold Rqc.frobSq; exact Finset.sum_comm
   have hB : Rqc.frobSq B = ∑ i, ∑ j, ‖B j i‖ ^ 2 := by unfold Rqc.frobSq; exact Finset.sum_comm
   rw [e, hA, hB]
-  refine le_trans ?_ (sum2_le (fun i j => ‖A j i‖) (fun i j => ‖B j i‖))
+  refine le_trans ?_ (SchurTest.sum2_le (fun i j => ‖A j i‖) (fun i j => ‖B j i‖))
   refine Finset.sum_le_sum fun i _ => Finset.sum_le_sum fun j _ => ?_
   refine (Complex.re_le_norm _).trans (le_of_eq ?_)
   rw [norm_mul, norm_star]
@@ -370,8 +358,7 @@ theorem Drel_frame_le (hd : 0 < d) (hF : IsUnit F.det) (hC : C'.IsHermitian) {ε
     Drel (((Fᴴ * (1 + C') * F).trace.re)⁻¹ • (Fᴴ * (1 + C') * F)) ((Tr F)⁻¹ • (Fᴴ * F))
       ≤ Tr F / (Fᴴ * (1 + C') * F).trace.re
         * (Real.log ((1 + ε) / (1 - ε)) * Real.sqrt (((Mfr F)ᴴ * Mfr F * C' * C').trace.re)) := by
-  have hFu : IsUnit F := (Matrix.isUnit_iff_isUnit_det F).mpr hF
-  have hY := posDef_cmul hFu
+  have hY := posDef_conjTranspose_mul_self_of_isUnit hF
   have hY' := step_posDef hF hε1 hlo
   have hT := Tr_pos hd hF
   have hstep := Tr_step (C' := C') hT
@@ -556,8 +543,7 @@ theorem hs_Dinc_le (hd : 0 < d) {F C' : Mat} (hF : IsUnit F.det) (hC : C'.IsHerm
             * Real.sqrt (((Mfr F)ᴴ * Mfr F * C' * C').trace.re)
         + Real.sqrt (((Mfr F)ᴴ * Mfr F * ((Mfr F)ᴴ * Mfr F)).trace.re) * |((Mfr F)ᴴ * Mfr F * C').trace.re|
         + |((Mfr F)ᴴ * Mfr F * C').trace.re| * Real.sqrt ((Y0 F * Y0 F).trace.re)) := by
-  have hFu : IsUnit F := (Matrix.isUnit_iff_isUnit_det F).mpr hF
-  have hY := posDef_cmul hFu
+  have hY := posDef_conjTranspose_mul_self_of_isUnit hF
   have hY' := step_posDef hF hε1 hlo
   have hT := Tr_pos hd hF
   have hstep := Tr_step (C' := C') hT
@@ -573,7 +559,7 @@ theorem hs_Dinc_le (hd : 0 < d) {F C' : Mat} (hF : IsUnit F.det) (hC : C'.IsHerm
     (by rw [trace_smul, Complex.real_smul, Complex.re_ofReal_mul]
         exact inv_mul_cancel₀ (by rw [hstep]; have := abs_le.mp ha; nlinarith))
     (by rw [trace_smul, Complex.real_smul, Complex.re_ofReal_mul]; exact inv_mul_cancel₀ hT.ne')
-  have hW := logterm_hs_le (isUnit_det_Mfr hd hF) hC hε0 hε1 hlo hhi
+  have hW := SchurTest.logterm_hs_le (isUnit_det_Mfr hd hF) hC hε0 hε1 hlo hhi
   have hlog := abs_log_one_add_le ha hε1
   set Γ := (Mfr F)ᴴ * Mfr F with hΓ
   set T := Tr F
@@ -618,7 +604,7 @@ theorem hs_Dinc_le (hd : 0 < d) {F C' : Mat} (hF : IsUnit F.det) (hC : C'.IsHerm
   have hG : Rqc.hs (Y0 F) = Real.sqrt G := hs_herm (Y0_herm F)
   have htri : Rqc.hs (Dinc F C') ≤ κ * Rqc.hs (Wlog F C') + |κ * c| * Real.sqrt q
       + κ * |a| * Real.sqrt G := by
-    rw [← hs_neg', hsplit]
+    rw [← Rqc.hs_neg, hsplit]
     refine (hs_add_le _ _).trans ?_
     refine add_le_add ((hs_add_le _ _).trans (le_of_eq ?_)) (le_of_eq ?_)
     · rw [Rqc.hs_real_smul, Rqc.hs_real_smul, abs_of_nonneg hκ0, hq]

@@ -98,7 +98,7 @@ theorem exactT2 (H : Rqc.Spectral.HarishChandra (k + 3)) (hB : IsUnit B.det) (t 
         + t * (nW3 ((k + 3 : ℕ) : ℝ) * zeta3 B ^ (t - 1) * Φa
           + nW21 ((k + 3 : ℕ) : ℝ) * zeta21 B ^ (t - 1) * (Φb + Φc)
           + nW111 ((k + 3 : ℕ) : ℝ) * zeta111 B ^ (t - 1) * Φd) := by
-  have hA : (Bᴴ * B).PosDef := Rqc.gs_posDef_of_isUnit hB
+  have hA : (Bᴴ * B).PosDef := Rqc.posDef_conjTranspose_mul_self_of_isUnit hB
   set ψ2 : Fin (k + 3) → ℝ → ℝ := fun m n => Rqc.Spectral.psi (labM2 (k + 3) m n) (Bᴴ * B)
     with hψ2def
   set ψ11 : Fin (k + 3) → ℝ → ℝ := fun m n => Rqc.Spectral.psi (labM11 (k + 3) m n) (Bᴴ * B)

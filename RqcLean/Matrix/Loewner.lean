@@ -24,13 +24,12 @@ import Mathlib.LinearAlgebra.UnitaryGroup
 
 Loewner order is never the matrix `≤`: it is `(B - A).PosSemidef`, `(c • 1 - H).PosSemidef`, `(H + c • 1).PosSemidef`.
 
-* quadratic forms: `vecNormSq` (formerly `nsq`), `re_quad_*`, `psd_of_re`, `re_dot_self`;
+* quadratic forms: `vecNormSq`, `re_quad_*`, `psd_of_re`, `re_dot_self`;
 * eigen/diagonal bounds: `psd_sub_of_eig_ge`, `psd_sub_of_eig_le` (`λᵢ ≥ c ⇒ H − c ⪰ 0`, `λᵢ ≤ c ⇒ c − H ⪰ 0`), `eig_conj_add_smul`, `eig_conj_smul_sub`, `eig_abs_le`, `le_eigenvalues`, `diag_ge_of_psd`,
-  `diag_le_of_psd`, `diag_conj_bounds`, `posDef_shift`, `exists_shift_psd`, `posDef_mem_specIn`, `specIn_posDef`;
+  `diag_le_of_psd`, `diag_conj_bounds`, `posDef_shift`, `posDef_one_add`, `exists_shift_psd`, `posDef_mem_specIn`, `specIn_posDef`;
 * squares and traces: `sq_le_of_bounds` (`−c ⪯ H ⪯ c ⇒ H² ⪯ c²`), `sq_le_of_abs_le`, `herm_sq_bounds`,
   `re_trace_nonneg`, `re_trace_smul_one`, `abs_re_trace_mul_le_of_bounds`, `re_trace_sq_le`, `trace_re_pos`,
-  `trace_re_smul_sub`, `trace_re_sub_smul`; `abs_re_quad_le` (Cauchy-Schwarz `|re ⟨x, E x⟩| ≤ hs E ‖x‖²`);
-* `posDef_cmul`, `posDef_mulc`: `Jᴴ J`, `J Jᴴ` are positive definite for invertible `J`.
+  `trace_re_smul_sub`, `trace_re_sub_smul`; `abs_re_quad_le` (Cauchy-Schwarz `|re ⟨x, E x⟩| ≤ hs E ‖x‖²`).
 -/
 
 noncomputable section
@@ -48,19 +47,23 @@ local notation "Mat" => Matrix (Fin d) (Fin d) ℂ
 /-- squared Euclidean norm of a vector -/
 def vecNormSq (x : Fin d → ℂ) : ℝ := ∑ i, ‖x i‖ ^ 2
 
-theorem nsq_nonneg (x : Fin d → ℂ) : 0 ≤ Rqc.vecNormSq x := Finset.sum_nonneg fun _ _ => sq_nonneg _
+theorem vecNormSq_nonneg (x : Fin d → ℂ) : 0 ≤ Rqc.vecNormSq x := sum_norm_sq_nonneg x
+
+/-- `re ⟨x, x⟩ = ‖x‖²` -/
+theorem re_dot_self (x : Fin d → ℂ) : (star x ⬝ᵥ x).re = Rqc.vecNormSq x :=
+  re_star_dotProduct_self x
 
 theorem re_quad_one (x : Fin d → ℂ) : (star x ⬝ᵥ ((1 : Mat) *ᵥ x)).re = Rqc.vecNormSq x := by
-  rw [one_mulVec, dotProduct, Rqc.vecNormSq, Complex.re_sum]
-  refine Finset.sum_congr rfl fun i _ => ?_
-  rw [Pi.star_apply, Complex.star_def, Complex.conj_mul', ← Complex.ofReal_pow, Complex.ofReal_re]
+  rw [one_mulVec, re_dot_self]
 
 theorem quad_congr (K M : Mat) (x : Fin d → ℂ) :
     star x ⬝ᵥ ((Kᴴ * M * K) *ᵥ x) = star (K *ᵥ x) ⬝ᵥ (M *ᵥ (K *ᵥ x)) := by
   simp only [star_mulVec, dotProduct_mulVec, vecMul_vecMul, Matrix.mul_assoc]
 
-theorem nsq_unitary {K : Mat} (hK : Kᴴ * K = 1) (x : Fin d → ℂ) : Rqc.vecNormSq (K *ᵥ x) = Rqc.vecNormSq x := by
-  rw [← re_quad_one, ← quad_congr, Matrix.mul_one, hK, re_quad_one]
+/-- an isometry `Kᴴ K = 1` preserves `‖x‖²` -/
+theorem vecNormSq_mulVec_of_isometry {K : Mat} (hK : Kᴴ * K = 1) (x : Fin d → ℂ) :
+    Rqc.vecNormSq (K *ᵥ x) = Rqc.vecNormSq x :=
+  sum_norm_sq_mulVec_of_isometry K hK x
 
 theorem re_quad_sub (M N : Mat) (x : Fin d → ℂ) :
     (star x ⬝ᵥ ((M - N) *ᵥ x)).re = (star x ⬝ᵥ (M *ᵥ x)).re - (star x ⬝ᵥ (N *ᵥ x)).re := by
@@ -82,17 +85,6 @@ theorem psd_of_re {M : Mat} (hM : M.IsHermitian) (h : ∀ x, 0 ≤ (star x ⬝�
     M.PosSemidef :=
   PosSemidef.of_dotProduct_mulVec_nonneg hM fun x =>
     Complex.nonneg_iff.2 ⟨h x, (hM.im_star_dotProduct_mulVec_self x).symm⟩
-
-end
-
-section
-open MeasureTheory Matrix
-open scoped ComplexOrder
-variable {d : ℕ}
-local notation "Mat" => Matrix (Fin d) (Fin d) ℂ
-
-theorem re_dot_self (x : Fin d → ℂ) : (star x ⬝ᵥ x).re = Rqc.vecNormSq x := by
-  rw [← re_quad_one, one_mulVec]
 
 end
 
@@ -305,6 +297,13 @@ theorem posDef_shift {H : Mat} {c u : ℝ} (h : (H - c • (1 : Mat)).PosSemidef
   rw [e]
   exact PosDef.posSemidef_add h (PosDef.one.smul hcu)
 
+/-- `C ⪰ −ε` with `ε < 1` gives `1 + C ≻ 0` -/
+theorem posDef_one_add {C : Mat} {ε : ℝ} (hε : ε < 1) (hlo : (C + ε • (1 : Mat)).PosSemidef) :
+    (1 + C).PosDef := by
+  have h := posDef_shift (H := C) (c := -ε) (u := 1) (by simpa [sub_eq_add_neg] using hlo)
+    (by linarith)
+  simpa [add_comm] using h
+
 /-- eigenvalue bounds from `−ε ⪯ C ⪯ ε` -/
 theorem eig_abs_le {C : Mat} (hC : C.IsHermitian) {ε : ℝ} (hlo : (C + ε • (1 : Mat)).PosSemidef)
     (hhi : (ε • (1 : Mat) - C).PosSemidef) (i : Fin d) :
@@ -329,15 +328,6 @@ theorem exists_shift_psd {X : Mat} (hX : X.PosDef) :
     rw [Matrix.sub_mulVec, dotProduct_sub, Matrix.smul_mulVec, Matrix.one_mulVec,
       dotProduct_smul, Complex.sub_re, Complex.smul_re, smul_eq_mul]
   rw [e]; linarith
-
-/-! ## Algebraic identities -/
-
-theorem posDef_cmul {J : Mat} (hJ : IsUnit J) : (Jᴴ * J).PosDef := by
-  simpa using (PosDef.one (n := Fin d) (R := ℂ)).conjTranspose_mul_mul_same (mulVec_injective_of_isUnit hJ)
-
-theorem posDef_mulc {J : Mat} (hJ : IsUnit J) : (J * Jᴴ).PosDef := by
-  have := posDef_cmul (J := Jᴴ) ((Matrix.isUnit_conjTranspose J).mpr hJ)
-  simpa using this
 
 end
 
@@ -597,7 +587,7 @@ theorem abs_re_quad_le (E : Mat) (x : Fin d → ℂ) :
                 (fun p : Fin d × Fin d => ‖x p.1‖ * ‖x p.2‖) p ^ 2 = Rqc.vecNormSq x ^ 2 := by
               rw [Finset.sum_product, Rqc.vecNormSq, sq (∑ i, ‖x i‖ ^ 2), Finset.sum_mul_sum]
               simp only [mul_pow]
-            rw [this, Real.sqrt_sq (nsq_nonneg x)]
+            rw [this, Real.sqrt_sq (vecNormSq_nonneg x)]
   exact (Complex.abs_re_le_norm _).trans (h1.trans h2)
 
 end

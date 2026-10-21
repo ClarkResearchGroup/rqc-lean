@@ -64,7 +64,7 @@ theorem dGm_split {X : Mat} (hX : X.PosDef) (hd : 2 ≤ d) (a : ℝ) (ha : 0 < a
   have hlog2 : 0 ≤ Real.log a ^ 2 := sq_nonneg _
   have hT3 : 0 ≤ (2148 / 1000 : ℝ) * 8 * m3 / a := by positivity
   have hT2 : 0 ≤ 8 * m2 * Real.log a ^ 2 := by positivity
-  rw [Gm_of_isHermitian hX.1]
+  rw [vnGradSq_of_isHermitian hX.1]
   by_cases hZh : 1 / 2 ≤ Z
   · have hpw := Pointwise.dG_pointwise hpos hsum a ha
     rw [mt_normEig hX hd0, mt_normEig hX hd0] at hpw

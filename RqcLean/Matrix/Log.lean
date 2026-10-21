@@ -67,6 +67,7 @@ lemma tendsto_logdiff (x : ℝ) (hx : 0 < x) :
   filter_upwards [eventually_gt_atTop 0] with u hu
   rw [Real.log_div (by linarith) (by linarith)]
 
+/-- `u ↦ (1+u)⁻¹ − (x+u)⁻¹` is integrable on `(0, ∞)` for `x > 0`. -/
 lemma integrableOn_resolvent_diff (x : ℝ) (hx : 0 < x) :
     IntegrableOn (fun u : ℝ => (1 + u)⁻¹ - (x + u)⁻¹) (Set.Ioi 0) := by
   have hF := fun u hu => hasDerivAt_logdiff x u hx hu
@@ -93,7 +94,7 @@ theorem integral_log_resolvent (x : ℝ) (hx : 0 < x) :
     (integrableOn_resolvent_diff x hx) (tendsto_logdiff x hx)]
   simp
 
-lemma sq_resolvent_aux (a : ℝ) (ha : 0 < a) :
+lemma sq_resolvent_antiderivative (a : ℝ) (ha : 0 < a) :
     (∀ u ∈ Set.Ici (0:ℝ), HasDerivAt (fun u => -(a ^ 2 / (a + u))) (a ^ 2 / (a + u) ^ 2) u) ∧
     Tendsto (fun u => -(a ^ 2 / (a + u))) atTop (𝓝 0) := by
   refine ⟨?_, ?_⟩
@@ -109,13 +110,13 @@ lemma sq_resolvent_aux (a : ℝ) (ha : 0 < a) :
 
 theorem integrableOn_sq_resolvent (a : ℝ) (ha : 0 < a) :
     IntegrableOn (fun u : ℝ => a ^ 2 / (a + u) ^ 2) (Set.Ioi 0) := by
-  obtain ⟨hF, hlim⟩ := sq_resolvent_aux a ha
+  obtain ⟨hF, hlim⟩ := sq_resolvent_antiderivative a ha
   exact integrableOn_Ioi_deriv_of_nonneg' hF (fun u _ => by positivity) hlim
 
 /-- `∫₀^∞ a²/(a+u)² du = a`. -/
 theorem integral_sq_resolvent (a : ℝ) (ha : 0 < a) :
     ∫ u in Set.Ioi (0:ℝ), a ^ 2 / (a + u) ^ 2 = a := by
-  obtain ⟨hF, hlim⟩ := sq_resolvent_aux a ha
+  obtain ⟨hF, hlim⟩ := sq_resolvent_antiderivative a ha
   rw [integral_Ioi_of_hasDerivAt_of_tendsto' hF (integrableOn_sq_resolvent a ha) hlim]
   field_simp; ring
 
@@ -149,6 +150,12 @@ theorem mlog_eq_eig {X : Mat} (hX : X.IsHermitian) :
       diagonal (fun i => (Real.log (hX.eigenvalues i) : ℂ)) * (hX.eigenvectorUnitary : Mat)ᴴ := by
   rw [mlog_of_isHermitian hX, IsHermitian.cfc, Unitary.conjStarAlgAut_apply]
   rfl
+
+/-- the matrix logarithm is Hermitian -/
+theorem mlog_conjTranspose (X : Mat) : (mlog X)ᴴ = mlog X := by
+  by_cases hX : X.IsHermitian
+  · rw [mlog_eq_eig hX]; exact conjTranspose_conjDiag _ _
+  · simp [mlog, hX]
 
 /-- `re tr(Y log X)` as an eigen sum -/
 theorem re_trace_mul_mlog (Y : Mat) {X : Mat} (hX : X.IsHermitian) :
@@ -188,10 +195,14 @@ theorem mlog_mono {X Y : Mat} (hX : X.PosDef) (hXY : (Y - X).PosSemidef) :
   rw [mlog_eq_log, mlog_eq_log, ← Matrix.le_iff]
   exact CFC.log_le_log (Matrix.le_iff.mpr hXY) hX.isStrictlyPositive
 
-theorem continuousOn_mlog_specIn_aux {a b : ℝ} (ha : 0 < a) :
+end CFCBridge
+
+/-- continuity of `mlog` on spectral windows `[a, b]`, `a > 0` (Pi topology) -/
+theorem continuousOn_mlog_specIn {a b : ℝ} (ha : 0 < a) :
     ContinuousOn (mlog (d := d)) (Rqc.specIn a b) := by
   have hc : ContinuousOn Real.log (Set.Icc a b) :=
     Real.continuousOn_log.mono fun x hx => (ha.trans_le hx.1).ne'
+  open scoped Matrix.Norms.L2Operator MatrixOrder in
   have h := continuousOn_cfc (A := Mat) (p := IsSelfAdjoint) isCompact_Icc Real.log hc
   have e : (mlog (d := d)) = cfc Real.log := funext fun X => by rw [mlog_eq_log]; rfl
   rw [e]
@@ -199,13 +210,6 @@ theorem continuousOn_mlog_specIn_aux {a b : ℝ} (ha : 0 < a) :
   rw [hX.1.spectrum_real_eq_range_eigenvalues]
   rintro _ ⟨i, rfl⟩
   exact Rqc.eigenvalues_mem hX i
-
-end CFCBridge
-
-/-- continuity of `mlog` on spectral windows `[a, b]`, `a > 0` (Pi topology) -/
-theorem continuousOn_mlog_specIn {a b : ℝ} (ha : 0 < a) :
-    ContinuousOn (mlog (d := d)) (Rqc.specIn a b) :=
-  continuousOn_mlog_specIn_aux ha
 
 end
 
@@ -339,7 +343,7 @@ section Deriv
 open scoped Matrix.Norms.L2Operator
 
 /-- `d/ds (A + sΔ + u)⁻¹ = −R Δ R` (matrix-valued, `L2Operator` norm) -/
-theorem hasDerivAt_resolvent (A Δ : Mat) (u s : ℝ) (h : (A + s • Δ + u • (1 : Mat)).PosDef) :
+theorem hasDerivAt_resolventAt (A Δ : Mat) (u s : ℝ) (h : (A + s • Δ + u • (1 : Mat)).PosDef) :
     HasDerivAt (fun t : ℝ => Rqc.resolventAt (A + t • Δ) u)
       (-(Rqc.resolventAt (A + s • Δ) u * Δ * Rqc.resolventAt (A + s • Δ) u)) s := by
   have hU : IsUnit (A + s • Δ + u • (1 : Mat)) := h.isUnit
@@ -363,7 +367,7 @@ theorem hasDerivAt_re_trace_resolvent (N A Δ : Mat) (u s : ℝ)
       map_add' := fun X Y => by simp [Matrix.mul_add]
       map_smul' := fun r X => by simp }
   have := (LinearMap.toContinuousLinearMap L).hasFDerivAt.comp_hasDerivAt s
-    (hasDerivAt_resolvent A Δ u s h)
+    (hasDerivAt_resolventAt A Δ u s h)
   convert this using 1
   · rfl
   · simp [L, LinearMap.coe_toContinuousLinearMap']
@@ -378,25 +382,6 @@ lemma integrableOn_inv_sq {m : ℝ} (hm : 0 < m) :
     (fun u _ => ?_) measurableSet_Ioi
   have : m ^ 2 ≠ 0 := by positivity
   field_simp
-
-lemma integrableOn_logres {x : ℝ} (hx : 0 < x) :
-    IntegrableOn (fun u : ℝ => (1 + u)⁻¹ - (x + u)⁻¹) (Ioi 0) := by
-  set m := min 1 x
-  have hm : 0 < m := lt_min one_pos hx
-  refine Integrable.mono' ((integrableOn_inv_sq hm).const_mul |x - 1|) ?_ ?_
-  · refine ContinuousOn.aestronglyMeasurable (fun u hu => ?_) measurableSet_Ioi
-    have hu : (0:ℝ) < u := hu
-    exact ((continuousAt_const.add continuousAt_id).inv₀ (by simp only [Pi.add_apply, id]; linarith)).sub
-      ((continuousAt_const.add continuousAt_id).inv₀ (by simp only [Pi.add_apply, id]; linarith)) |>.continuousWithinAt
-  · refine (ae_restrict_iff' measurableSet_Ioi).2 (Filter.Eventually.of_forall fun u hu => ?_)
-    have hu : (0:ℝ) < u := hu
-    have h1 : m ≤ 1 := min_le_left _ _
-    have h2 : m ≤ x := min_le_right _ _
-    have e : (1 + u)⁻¹ - (x + u)⁻¹ = (x - 1) * ((1 + u) * (x + u))⁻¹ := by
-      field_simp; ring
-    rw [Real.norm_eq_abs, e, abs_mul, abs_of_pos (by positivity : (0:ℝ) < ((1 + u) * (x + u))⁻¹)]
-    refine mul_le_mul_of_nonneg_left (inv_anti₀ (by positivity) ?_) (abs_nonneg _)
-    rw [sq]; exact mul_le_mul (by linarith) (by linarith) (by linarith) (by linarith)
 
 /-- pointwise eigen form of `re tr(Y((1+u)⁻¹ − (A+u)⁻¹))` -/
 theorem re_trace_mul_logres (Y : Mat) {A : Mat} (hA : A.PosDef) {u : ℝ} (hu : 0 ≤ u) :
@@ -423,7 +408,7 @@ theorem re_trace_mul_logres (Y : Mat) {A : Mat} (hA : A.PosDef) {u : ℝ} (hu : 
 theorem integrableOn_re_trace_logres (Y : Mat) {A : Mat} (hA : A.PosDef) :
     IntegrableOn (fun u : ℝ => (Y * ((1 + u)⁻¹ • (1 : Mat) - Rqc.resolventAt A u)).trace.re) (Ioi 0) := by
   refine IntegrableOn.congr_fun (integrable_finsetSum Finset.univ fun j _ =>
-    (integrableOn_logres (hA.eigenvalues_pos j)).const_mul
+    (integrableOn_resolvent_diff _ (hA.eigenvalues_pos j)).const_mul
       (((hA.isHermitian.eigenvectorUnitary : Mat)ᴴ * Y *
         (hA.isHermitian.eigenvectorUnitary : Mat)) j j).re) (fun u hu => ?_)
     measurableSet_Ioi
@@ -540,7 +525,7 @@ theorem log_diff_eq_iint (hc : 0 < c)
     _ = ∫ s in Ioc (0:ℝ) 1, ∫ u in Ioi (0:ℝ), Rqc.resolventPhi N Ω₀ Δ s u :=
         (integral_integral_swap (f := fun s u => Rqc.resolventPhi N Ω₀ Δ s u) (integrable_phi hc hΩ)).symm
 
-/-- the note's form: `re tr(Y·Mᴴ(log(Ω₀+Δ) − log Ω₀)M) = ∫₀¹∫₀^∞ φ` with `N = M Y Mᴴ` -/
+/-- conjugated form: `re tr(Y·Mᴴ(log(Ω₀+Δ) − log Ω₀)M) = ∫₀¹∫₀^∞ φ` with `N = M Y Mᴴ` -/
 theorem log_diff_eq_iint_conj (Y M : Mat) (hc : 0 < c)
     (hΩ : ∀ s ∈ Icc (0:ℝ) 1, (Ω₀ + s • Δ - c • (1 : Mat)).PosSemidef) :
     (Y * (Mᴴ * (mlog (Ω₀ + Δ) - mlog Ω₀) * M)).trace.re
