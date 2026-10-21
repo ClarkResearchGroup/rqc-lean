@@ -1,13 +1,14 @@
-import ExactEntropy.Variance.AffSq
-import RqcLean.Matrix.Frobenius
 import RqcLean.Haar.Basic
+import RqcLean.Matrix.Frobenius
 
 /-!
-# The Poincaré hypothesis `PoincareU d`
+# The Poincaré inequality on `U(d)`: statement
 
-This is the only external (unproved) input of the variance bound.  It is a *hypothesis Prop*, never
-an axiom.  The measure is `Rqc.haarU` on `Rqc.UG d = unitaryGroup (Fin d) ℂ`, the one used
-by the walk (`Statement.U d`/`Statement.haar` are definitionally the same: `Proof.haar_eq` is `rfl`).
+`Rqc.PoincareU d` is the Poincaré inequality for the Haar measure `Rqc.haarU` on `Rqc.UG d = unitaryGroup (Fin d) ℂ`,
+in upper-gradient form with the chordal Hilbert–Schmidt distance; `Rqc.PoincareU_lip` is its corollary for globally
+Lipschitz functions.  It is proved for every `d` as `Rqc.poincareU` (`RqcLean.Haar.Poincare.Main`).  The body of
+`PoincareU` is the one the Statement layer compares with `ExactEntropyStatement.PoincareU'` by `Iff.rfl`
+(`ExactEntropyStatement.PoincareU'_iff`, `ExactEntropy/VarianceProof.lean`): do not change it.
 
 `PoincareU d`: for continuous `g Γ : UG d → ℝ` with `g` invariant under multiplication by scalars
 (`v = z • u → g v = g u`) and `Γ` an upper gradient in the chordal Hilbert–Schmidt distance
@@ -24,15 +25,15 @@ Justification (Meckes, *The random matrix theory of the classical compact groups
 * `U(d) → SU(d)`: `g` is phase invariant, so for each phase `φ` the function `V ↦ g(e^{iφ}V)`
   on `SU(d)` equals `g` there, with gradient `≤ Γ(e^{iφ}V)`; averaging over `φ` gives the `U(d)`
   statement (`Γ` need not be phase invariant).
-For `d = 0, 1` it is trivial.
+For `d = 0, 1` it is trivial.  (The proof in `RqcLean.Haar.Poincare.*` does not use this route: it is a geodesic
+coupling that needs only the degree-two twirl formula.)
 
 `PoincareU_lip` is the special case `Γ ≡ L` (global Lipschitz constant in `hs`).
 -/
 
-open Rqc
 open MeasureTheory Matrix
 
-namespace Variance
+namespace Rqc
 
 /-- Poincaré inequality on `U(d)` (Haar measure of the walk), upper-gradient form, chordal HS
 distance, phase-invariant `g`. -/
@@ -61,6 +62,4 @@ theorem PoincareU_lip {d : ℕ} (hP : PoincareU d) (g : Rqc.UG d → ℝ) (L : �
     nlinarith)
   simpa using h
 
-end Variance
-
-#print axioms Variance.PoincareU_lip
+end Rqc

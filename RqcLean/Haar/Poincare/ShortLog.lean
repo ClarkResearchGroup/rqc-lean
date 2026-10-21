@@ -1,3 +1,4 @@
+import RqcLean.Haar.Basic
 import Mathlib.MeasureTheory.Integral.Average
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.Periodic
 import Mathlib.MeasureTheory.Function.Floor
@@ -10,11 +11,23 @@ import Mathlib.Analysis.Normed.Algebra.MatrixExponential
 import Mathlib.Analysis.Matrix.Spectrum
 import Mathlib.LinearAlgebra.UnitaryGroup
 import Mathlib.Analysis.Real.Pi.Bounds
-import RqcLean.Haar.Basic
+
+/-!
+# Short Hermitian logarithms of unitary matrices
+
+Every `W ∈ U(d)` is `exp(iH)` with `H` Hermitian (`Rqc.Poincare.exists_log_unitary`, via the continuous functional
+calculus of the normal element `W` and `Complex.arg`).  Re-branching the eigenphases by multiples of `2π` to
+`c + wrap(θᵢ − c)`, where `wrap x ∈ (−π, π]` (`Rqc.Poincare.wrap`), and choosing the centre `c` by an averaging argument
+(`exists_good_shift`: `∫_{−π}^{π} Σ wrap(θᵢ−c)² dc = 2dπ³/3`) gives `Rqc.Poincare.exists_short_log`:
+`tr H² − (tr H)²/d ≤ Bd d` with `Bd 2 = π²/2` and `Bd d = dπ²/3` otherwise; `Rqc.Poincare.Bd_le` says
+`Bd d / (2(d²−1)) ≤ 2/d` for `2 ≤ d`.
+
+Part 1 of the Poincaré inequality on `U(d)`; all declarations are in the namespace `Rqc.Poincare`.
+-/
 
 open Real MeasureTheory Matrix
 
-namespace PoincareProof
+namespace Rqc.Poincare
 
 /-- the representative of `x` modulo `2π` in `(-π, π]` -/
 noncomputable def wrap (x : ℝ) : ℝ := toIocMod two_pi_pos (-π) x
@@ -238,7 +251,4 @@ theorem exists_short_log (W : Rqc.UG d) (hd : 2 ≤ d) :
     simp only [add_sub_cancel_left, Bd, show d ≠ 2 by omega, ite_false]
     exact hc
 
-end PoincareProof
-
-#print axioms PoincareProof.exists_short_log
-#print axioms PoincareProof.Bd_le
+end Rqc.Poincare

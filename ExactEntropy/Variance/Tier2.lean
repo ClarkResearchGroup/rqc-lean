@@ -7,6 +7,7 @@ import RqcLean.Matrix.SpecSum
 import RqcLean.Analysis.Entropy
 import RqcLean.Matrix.Klein
 import RqcLean.Spectral.PowerSums
+import RqcLean.Haar.Poincare.Statement
 
 /-!
 # Tier 2: Theorem B of `variance_note.tex` (eq. (Bsimple))

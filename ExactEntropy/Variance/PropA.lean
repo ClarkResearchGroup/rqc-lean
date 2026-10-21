@@ -2,6 +2,7 @@ import ExactEntropy.Variance.UpperGrad
 import RqcLean.Probability.Integrable
 import ExactEntropy.HaarStep
 import RqcLean.Matrix.Klein
+import RqcLean.Haar.Poincare.Statement
 
 /-!
 # Proposition A for `f = S`: `Var S_t ≤ 8tε²/((1−ε)²d) · E G(X_t)`

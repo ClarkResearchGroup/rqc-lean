@@ -1,6 +1,5 @@
 import ExactEntropy.Variance.Klein2
 import ExactEntropy.Variance.OneStep1
-import ExactEntropy.Variance.Poincare
 import RqcLean.Matrix.Frobenius
 import RqcLean.Matrix.SpecSum
 import RqcLean.Probability.Integrable

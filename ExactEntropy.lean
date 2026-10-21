@@ -98,7 +98,6 @@ import ExactEntropy.Variance.Spectral
 import ExactEntropy.Variance.AffSq
 import ExactEntropy.Variance.Pointwise
 import ExactEntropy.Variance.MomentsScalar
-import ExactEntropy.Variance.Poincare
 import ExactEntropy.Variance.OneStep1
 import ExactEntropy.Variance.Klein2
 import ExactEntropy.Variance.Moments
@@ -108,13 +107,7 @@ import ExactEntropy.Variance.UpperGrad
 import ExactEntropy.Variance.PropA
 import ExactEntropy.VarianceStatement
 import ExactEntropy.VarianceProof
-import ExactEntropy.PoincareProof.Log
-import ExactEntropy.PoincareProof.Path
-import ExactEntropy.PoincareProof.UGPath
-import ExactEntropy.PoincareProof.Kernel
-import ExactEntropy.PoincareProof.Coupling
-import ExactEntropy.PoincareProof.Smooth
-import ExactEntropy.PoincareProof.Main
+import ExactEntropy.PoincareBridge
 import ExactEntropy.VarianceStatementFinal
 import ExactEntropy.VarianceFinal
 import ExactEntropy.ConcStatement

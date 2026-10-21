@@ -1,22 +1,26 @@
-import ExactEntropy.PoincareProof.Log
-import ExactEntropy.PoincareProof.Path
+import RqcLean.Haar.Basic
+import RqcLean.Haar.Poincare.Mollifier
+import RqcLean.Haar.Poincare.Path
+import RqcLean.Haar.Poincare.ShortLog
 import RqcLean.Haar.Twirl2
-import ExactEntropy.PoincareProof.Kernel
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
-import Mathlib.LinearAlgebra.Vandermonde -- W4a: keeps the import closure of the old chain
 
 /-!
 # The coupling bound: `Var f ≤ Bd d / (2(d²−1)) · ∫ tr Φ²` for a path-gradient `Φ` of `f`
 
 `U, Q, W` independent Haar; `H` a short Hermitian logarithm of `W` (chosen pointwise in `W`);
-the path `θ ↦ U exp(iθ QHQ†)` runs from `U` to `U Q W Q†`.
+the path `θ ↦ U exp(iθ QHQ†)` runs from `U` to `U Q W Q†`.  The average over `Q` is done with the real
+degree-two twirl `Rqc.integral_trace_conj_sq_real` (`RqcLean.Haar.Twirl2`).  `PathGrad f Φ` says that `Φ` is a continuous
+Hermitian traceless gradient of `f` along all paths `θ ↦ U exp(iθK)`; the main result is
+`Rqc.Poincare.var_le_of_pathGrad`.
+
+Part 4 of the Poincaré inequality on `U(d)`; all declarations are in the namespace `Rqc.Poincare`.
 -/
 
 open MeasureTheory Matrix Set Filter Topology
-open Rqc
 open scoped ComplexOrder
 
-namespace PoincareProof
+namespace Rqc.Poincare
 
 variable {d : ℕ}
 
@@ -256,6 +260,4 @@ theorem var_le_of_pathGrad (hd : 2 ≤ d) {f : UG d → ℝ} {Φ : UG d → 𝕄
     ring
   linarith
 
-end PoincareProof
-
-#print axioms PoincareProof.var_le_of_pathGrad
+end Rqc.Poincare

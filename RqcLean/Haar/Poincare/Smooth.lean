@@ -1,13 +1,16 @@
-import ExactEntropy.PoincareProof.Coupling
-import ExactEntropy.PoincareProof.UGPath
-import Mathlib.Analysis.Calculus.ParametricIntegral
+import RqcLean.Haar.Basic
+import RqcLean.Haar.Poincare.Coupling
+import RqcLean.Haar.Poincare.Mollifier
+import RqcLean.Haar.Poincare.Path
+import RqcLean.Haar.Poincare.ShortLog
 import RqcLean.Matrix.Frobenius
+import Mathlib.Analysis.Calculus.ParametricIntegral
 
 /-!
-# Path gradients of the mollifications (P5b)
+# Path gradients of the mollifications
 
 For continuous `g, Γ` with `g` phase invariant and `Γ` an upper gradient of `g` (the clause of
-`Variance.PoincareU`), the mollification `gSm g n` has a path gradient `ΦSm g n`
+`Rqc.PoincareU`), the mollification `gSm g n` has a path gradient `ΦSm g n`
 (`PathGrad (gSm g n) (ΦSm g n)`) with `tr (ΦSm g n U)² ≤ (ΓSm Γ n U)²`.
 
 * `gSm g n U = ∫ κn n (V U⁻¹) g V dV` (right invariance); along `U e^{iθK}` only the kernel moves,
@@ -15,15 +18,16 @@ For continuous `g, Γ` with `g` phase invariant and `Γ` an upper gradient of `g
 * `ΨSm g n U = ∫ cSm g n U V • (−i Uᴴ V) dV` (entrywise), `ΦSm = (Ψ + Ψᴴ)/2`.
 * The gradient bound comes from `ug_path` at the points `W U`, integrated against `κn n W`.
 
-Consequence: `var_le_of_upperGrad`: `Var g ≤ (2/d) ∫ Γ²` for `2 ≤ d`.
+Consequence: `Rqc.Poincare.var_le_of_upperGrad`: `Var g ≤ (2/d) ∫ Γ²` for `2 ≤ d`.
+
+Part 5 of the Poincaré inequality on `U(d)`; all declarations are in the namespace `Rqc.Poincare`.
 -/
 
 open MeasureTheory Matrix Set Filter Topology
-open Rqc
 
 noncomputable section
 
-namespace PoincareProof
+namespace Rqc.Poincare
 
 variable {d : ℕ}
 
@@ -215,7 +219,7 @@ theorem continuous_mF_entry (i j : Fin d) :
       (continuous_coe.comp continuous_snd))).const_smul (-Complex.I)
   exact this.matrix_elem i j
 
-theorem integrable_entry {g : UG d → ℝ} (hg : Continuous g) (n : ℕ) (U : UG d) (i j : Fin d) :
+theorem integrable_cSm_entry {g : UG d → ℝ} (hg : Continuous g) (n : ℕ) (U : UG d) (i j : Fin d) :
     Integrable (fun V => (cSm g n U V : ℂ) * mF U V i j) haarU := by
   have hsec : Continuous fun V : UG d => (U, V) := continuous_const.prodMk continuous_id
   have h1 : Continuous fun V : UG d => cSm g n U V := by
@@ -258,10 +262,10 @@ theorem re_trace_ΨSm_mul {g : UG d → ℝ} (hg : Continuous g) (n : ℕ) (U : 
       intro V
       simp only [Matrix.trace, Matrix.diag, Matrix.mul_apply, Finset.mul_sum, mul_assoc]
     rw [integral_congr_ae (ae_of_all _ this), integral_finsetSum _ fun i _ =>
-      integrable_finsetSum _ fun j _ => (integrable_entry hg n U i j).mul_const _]
+      integrable_finsetSum _ fun j _ => (integrable_cSm_entry hg n U i j).mul_const _]
     simp only [Matrix.trace, Matrix.diag, Matrix.mul_apply]
     refine Finset.sum_congr rfl fun i _ => ?_
-    rw [integral_finsetSum _ fun j _ => (integrable_entry hg n U i j).mul_const _]
+    rw [integral_finsetSum _ fun j _ => (integrable_cSm_entry hg n U i j).mul_const _]
     refine Finset.sum_congr rfl fun j _ => ?_
     rw [integral_mul_const]
     rfl
@@ -272,7 +276,7 @@ theorem re_trace_ΨSm_mul {g : UG d → ℝ} (hg : Continuous g) (n : ℕ) (U : 
       simp only [Matrix.trace, Matrix.diag, Matrix.mul_apply, Finset.mul_sum, mul_assoc]
     rw [this]
     exact integrable_finsetSum _ fun i _ =>
-      integrable_finsetSum _ fun j _ => (integrable_entry hg n U i j).mul_const _
+      integrable_finsetSum _ fun j _ => (integrable_cSm_entry hg n U i j).mul_const _
   rw [e1]
   have := integral_re (𝕜 := ℂ) hint
   simp only [RCLike.re_to_complex, Complex.re_ofReal_mul] at this
@@ -522,7 +526,6 @@ theorem var_le_of_upperGrad (hd : 2 ≤ d) {g Γ : UG d → ℝ} (hg : Continuou
       _ ≤ _ := mul_le_mul_of_nonneg_right (Bd_le hd) hΓ2
   exact le_of_tendsto' (tendsto_varU_gSm hg) hn
 
-end PoincareProof
+end Rqc.Poincare
 
-#print axioms PoincareProof.pathGrad_gSm
-#print axioms PoincareProof.var_le_of_upperGrad
+end

@@ -10,6 +10,13 @@ import RqcLean.Haar.Basic
 import RqcLean.Haar.Commutant
 import RqcLean.Haar.Conj
 import RqcLean.Haar.MatrixIntegral
+import RqcLean.Haar.Poincare.Coupling
+import RqcLean.Haar.Poincare.Main
+import RqcLean.Haar.Poincare.Mollifier
+import RqcLean.Haar.Poincare.Path
+import RqcLean.Haar.Poincare.ShortLog
+import RqcLean.Haar.Poincare.Smooth
+import RqcLean.Haar.Poincare.Statement
 import RqcLean.Haar.RowDirichlet
 import RqcLean.Haar.Twirl1
 import RqcLean.Haar.Twirl2

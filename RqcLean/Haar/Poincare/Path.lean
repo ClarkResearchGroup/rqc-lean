@@ -1,18 +1,31 @@
-import ExactEntropy.Variance.AffSq
 import RqcLean.Haar.Basic
+import RqcLean.Matrix.Frame
+import RqcLean.Matrix.Frobenius
 import Mathlib.Analysis.Normed.Algebra.MatrixExponential
 import Mathlib.Analysis.SpecialFunctions.Exponential
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
-import RqcLean.Matrix.Frobenius
-import RqcLean.Matrix.Frame
+import Mathlib.Analysis.Calculus.MeanValue
+import Mathlib.Analysis.Calculus.Deriv.Slope
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 /-!
-# One-parameter unitary paths `θ ↦ U exp(iθK)`
+# One-parameter unitary paths and upper gradients along them
+
+* `pathU U K θ = U exp(θ·iK)` and `pathUG` (the same path inside `UG d` for Hermitian `K`): `pathU_add`, `pathU_zero`,
+  `hasDerivAt_pathU`, `continuous_pathUG`, conjugation `exp_conj_unitary_I`, and the chordal bound
+  `hs_pathU_sub_le : hs(pathU U K (θ+h) − pathU U K θ) ≤ |h| hs K`.
+* Upper gradients along the paths: if `Γ` is an upper gradient of `g` for the chordal Hilbert–Schmidt distance (the clause
+  of `Rqc.PoincareU`), then along `θ ↦ U exp(iθK)`:
+  `|g (pathUG U hK s) − g U| ≤ hs K * ∫₀ˢ Γ (pathUG U hK r) dr` for `s ≥ 0` (`ug_path`, by a Dini-derivative comparison).
+
+Part 2 of the Poincaré inequality on `U(d)`; all declarations are in the namespace `Rqc.Poincare`.
 -/
+
+section PathDefs
 
 open Matrix NormedSpace
 
-namespace PoincareProof
+namespace Rqc.Poincare
 
 variable {d : ℕ}
 
@@ -145,11 +158,11 @@ theorem hs_exp_sub_one_le {K : 𝕄} (hK : K.IsHermitian) (h : ℝ) :
       mem_unitaryGroup_iff.mp hV]
   have hF1 : Rqc.frobSq (exp ((h : ℂ) • (Complex.I • K)) - 1) =
       ∑ i, ‖Complex.exp (w i) - 1‖ ^ 2 := by
-    rw [hM, Rqc.frobSq_mul_right (Variance.star_mem hV), Rqc.frobSq_mul_left hV,
+    rw [hM, Rqc.frobSq_mul_right (Unitary.star_mem hV), Rqc.frobSq_mul_left hV,
       frobSq_diagonal]
   have hF2 : Rqc.frobSq K = ∑ i, ‖((k i : ℝ) : ℂ)‖ ^ 2 := by
     conv_lhs => rw [hKe]
-    rw [Rqc.frobSq_mul_right (Variance.star_mem hV), Rqc.frobSq_mul_left hV,
+    rw [Rqc.frobSq_mul_right (Unitary.star_mem hV), Rqc.frobSq_mul_left hV,
       frobSq_diagonal]
   have hle : ∑ i, ‖Complex.exp (w i) - 1‖ ^ 2 ≤ h ^ 2 * ∑ i, ‖((k i : ℝ) : ℂ)‖ ^ 2 := by
     rw [Finset.mul_sum]
@@ -188,10 +201,114 @@ theorem hs_pathU_sub_le' {U : Rqc.UG d} {K : 𝕄} (hK : K.IsHermitian) (θ h : 
     Rqc.hs (pathU (U : 𝕄) K (θ + h) - pathU (U : 𝕄) K θ) ≤ |h| * Rqc.hs K :=
   hs_pathU_sub_le U.2 hK θ h
 
-end PoincareProof
+end Rqc.Poincare
 
-#print axioms PoincareProof.hs_pathU_sub_le
-#print axioms PoincareProof.hasDerivAt_pathU
-#print axioms PoincareProof.continuous_pathUG
-#print axioms PoincareProof.exp_conj_unitary_I
-#print axioms PoincareProof.pathU_add
+end PathDefs
+
+section UGPath
+
+open Matrix Set Filter Topology
+
+namespace Rqc.Poincare
+
+variable {d : ℕ}
+
+local notation "𝕄" => Matrix (Fin d) (Fin d) ℂ
+
+theorem hs_pathU_mul_IK {U K : 𝕄} (hU : U ∈ unitaryGroup (Fin d) ℂ) (hK : K.IsHermitian)
+    (θ : ℝ) : Rqc.hs (pathU U K θ * (Complex.I • K)) = Rqc.hs K := by
+  have hQ : pathU U K θ ∈ unitaryGroup (Fin d) ℂ :=
+    Submonoid.mul_mem _ hU (exp_smul_I_mem_unitary hK θ)
+  unfold Rqc.hs
+  rw [Rqc.frobSq_mul_left hQ]
+  congr 1
+  unfold Rqc.frobSq
+  simp [Matrix.smul_apply]
+
+section main
+
+open scoped Matrix.Norms.Operator
+
+variable {g Γ : Rqc.UG d → ℝ}
+
+/-- Right Dini bound: `liminf_{z↓x} slope ≤ hs K · Γ(path x)` for `|φ(·) − φ 0|`. -/
+theorem ug_path_slope (hug : ∀ u : Rqc.UG d, ∀ δ > 0, ∀ᶠ v in 𝓝 u,
+      |g v - g u| ≤ (Γ u + δ) * Rqc.hs ((v : 𝕄) - (u : 𝕄)))
+    (U : Rqc.UG d) {K : 𝕄} (hK : K.IsHermitian) (x r : ℝ)
+    (hr : Rqc.hs K * Γ (pathUG U hK x) < r) :
+    ∀ᶠ z in 𝓝[>] x, slope (fun θ => |g (pathUG U hK θ) - g U|) x z < r := by
+  set k := Rqc.hs K with hk
+  have hk0 : 0 ≤ k := Rqc.hs_nonneg _
+  set γ := Γ (pathUG U hK x)
+  set δ := (r - k * γ) / (k + 1) with hδ
+  have hδ0 : 0 < δ := div_pos (by linarith) (by linarith)
+  have hδk : (γ + δ) * k < r := by
+    have : δ * k < r - k * γ := by
+      rw [hδ, div_mul_eq_mul_div, div_lt_iff₀ (by linarith)]
+      nlinarith
+    nlinarith
+  -- continuity of the path in `UG d`
+  have hcont : Continuous fun θ : ℝ => pathUG U hK θ :=
+    (continuous_pathUG hK).comp (continuous_id.prodMk continuous_const)
+  have h1 : ∀ᶠ z in 𝓝 x, |g (pathUG U hK z) - g (pathUG U hK x)| ≤
+      (γ + δ) * Rqc.hs (pathU (U : 𝕄) K z - pathU (U : 𝕄) K x) :=
+    (hcont.tendsto x).eventually (hug _ δ hδ0)
+  -- slope of the path tends to the derivative, whose `hs` is `k`
+  have hder := (hasDerivAt_pathU (U : 𝕄) K x).tendsto_slope
+  have hq : Tendsto (fun z => Rqc.hs (slope (pathU (U : 𝕄) K) x z)) (𝓝[≠] x)
+      (𝓝 k) := by
+    have := (Rqc.continuous_hs.tendsto _).comp hder
+    rwa [hs_pathU_mul_IK U.2 hK] at this
+  have hq' : Tendsto (fun z => Rqc.hs (slope (pathU (U : 𝕄) K) x z)) (𝓝[>] x) (𝓝 k) :=
+    hq.mono_left (nhdsWithin_mono _ fun z hz => ne_of_gt hz)
+  have h2 : ∀ᶠ z in 𝓝[>] x, (γ + δ) * Rqc.hs (slope (pathU (U : 𝕄) K) x z) < r :=
+    ((continuous_const.mul continuous_id).tendsto k |>.comp hq').eventually
+      (gt_mem_nhds hδk)
+  filter_upwards [nhdsWithin_le_nhds h1, h2, self_mem_nhdsWithin] with z hz1 hz2 hz3
+  have hzx : 0 < z - x := sub_pos.mpr hz3
+  have hsl : Rqc.hs (pathU (U : 𝕄) K z - pathU (U : 𝕄) K x) =
+      (z - x) * Rqc.hs (slope (pathU (U : 𝕄) K) x z) := by
+    rw [slope_def_module, Rqc.hs_real_smul, abs_inv, abs_of_pos hzx, ← mul_assoc,
+      mul_inv_cancel₀ hzx.ne', one_mul]
+  rw [slope_def_field, div_lt_iff₀ hzx]
+  have h3 : |g (pathUG U hK z) - g U| - |g (pathUG U hK x) - g U| ≤
+      |g (pathUG U hK z) - g (pathUG U hK x)| := by
+    have := abs_sub_abs_le_abs_sub (g (pathUG U hK z) - g U) (g (pathUG U hK x) - g U)
+    simpa using this
+  calc _ ≤ _ := h3
+    _ ≤ _ := hz1
+    _ = (z - x) * ((γ + δ) * Rqc.hs (slope (pathU (U : 𝕄) K) x z)) := by
+        rw [hsl]; ring
+    _ < (z - x) * r := mul_lt_mul_of_pos_left hz2 hzx
+    _ = r * (z - x) := mul_comm _ _
+
+theorem ug_path (hg : Continuous g) (hΓ : Continuous Γ)
+    (hug : ∀ u : Rqc.UG d, ∀ δ > 0, ∀ᶠ v in 𝓝 u,
+      |g v - g u| ≤ (Γ u + δ) * Rqc.hs ((v : 𝕄) - (u : 𝕄)))
+    (U : Rqc.UG d) (K : 𝕄) (hK : K.IsHermitian) (s : ℝ) (hs : 0 ≤ s) :
+    |g (pathUG U hK s) - g U| ≤
+      Rqc.hs K * ∫ r in (0 : ℝ)..s, Γ (pathUG U hK r) := by
+  have hcont : Continuous fun θ : ℝ => pathUG U hK θ :=
+    (continuous_pathUG hK).comp (continuous_id.prodMk continuous_const)
+  have hΓp : Continuous fun r => Γ (pathUG U hK r) := hΓ.comp hcont
+  have hB : ∀ x, HasDerivAt (fun θ => Rqc.hs K * ∫ r in (0 : ℝ)..θ, Γ (pathUG U hK r))
+      (Rqc.hs K * Γ (pathUG U hK x)) x := fun x =>
+    (intervalIntegral.integral_hasDerivAt_right (hΓp.intervalIntegrable _ _)
+      (hΓp.stronglyMeasurableAtFilter _ _) hΓp.continuousAt).const_mul _
+  have h0 : pathUG U hK 0 = U := Subtype.ext (pathU_zero _ _)
+  have := image_le_of_liminf_slope_right_le_deriv_boundary
+    (f := fun θ => |g (pathUG U hK θ) - g U|) (a := 0) (b := s)
+    ((continuous_abs.comp ((hg.comp hcont).sub continuous_const)).continuousOn)
+    (B := fun θ => Rqc.hs K * ∫ r in (0 : ℝ)..θ, Γ (pathUG U hK r))
+    (B' := fun x => Rqc.hs K * Γ (pathUG U hK x))
+    (by simp [h0])
+    (fun x _ => (hB x).continuousAt.continuousWithinAt)
+    (fun x _ => (hB x).hasDerivWithinAt)
+    (fun x _ r hr => (ug_path_slope hug U hK x r hr).frequently)
+  exact this ⟨hs, le_rfl⟩
+
+end main
+
+end Rqc.Poincare
+
+end UGPath

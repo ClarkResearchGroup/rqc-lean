@@ -1,29 +1,27 @@
 import RqcLean.Haar.Basic
-import ExactEntropy.Variance.AffSq
-import ExactEntropy.Walk.GramSchmidt
+import RqcLean.Matrix.Frobenius
 import Mathlib.MeasureTheory.Integral.Prod
 import Mathlib.MeasureTheory.Integral.Bochner.Set
-import RqcLean.Matrix.Frobenius
-import Mathlib.Analysis.Calculus.Deriv.Inv -- W4a: keeps the import closure of the old chain
-import Mathlib.LinearAlgebra.Vandermonde -- W4a: keeps the import closure of the old chain
 
 /-!
-# The approximate identity on `U(d)` and uniform convergence of mollifications (P5a)
+# The approximate identity on `U(d)` and uniform convergence of mollifications
 
 * `phi W = (1 + Re tr W / d)/2`, with `hs(W − 1)² = 4 d (1 − phi W)`; `0 ≤ phi ≤ 1`, `phi W = 1 ↔ W = 1`.
 * `κn n W = phi W ^ n / ∫ phi ^ n`: a continuous probability density w.r.t. `haarU`.
 * concentration: `∫_{hs(W−1) ≥ δ} κn n → 0`.
 * mollification `gSm g n U = ∫ κn n W * g (W U)`: continuous, phase invariant if `g` is, converges
-  uniformly to `g` and `varU (gSm g n) → varU g`.
+  uniformly to `g` and `varU (gSm g n) → varU g` (`varU f` is the Haar variance of `f`).
 * `ΓSm Γ n U = ∫ κn n W * Γ (W U)` satisfies `∫ (ΓSm Γ n)² ≤ ∫ Γ²`.
+
+Part 3 of the Poincaré inequality on `U(d)`; all declarations are in the namespace `Rqc.Poincare`.  The right and
+inversion invariance of `haarU` used here are the instances of `RqcLean.Haar.Basic`.
 -/
 
 open MeasureTheory Matrix Set Filter Topology
-open Rqc
 
 noncomputable section
 
-namespace PoincareProof
+namespace Rqc.Poincare
 
 variable {d : ℕ}
 
@@ -484,7 +482,6 @@ theorem int_ΓSm_sq_le [NeZero d] {Γ : UG d → ℝ} (hΓ : Continuous Γ) (n :
     _ = ∫ U, Γ U ^ 2 ∂haarU := by
         rw [integral_mul_const, integral_κn, one_mul]
 
-end PoincareProof
+end Rqc.Poincare
 
-#print axioms PoincareProof.int_ΓSm_sq_le
-#print axioms PoincareProof.tendsto_varU_gSm
+end

@@ -2,7 +2,8 @@ import ExactEntropy.Route2.RUpperGrad
 import ExactEntropy.Route2.IncrTwirl
 import ExactEntropy.Route2.Increment
 import ExactEntropy.Route2.Scalar
-import ExactEntropy.PoincareProof.Main
+import RqcLean.Haar.Poincare.Coupling
+import RqcLean.Haar.Poincare.Main
 import RqcLean.Matrix.Frobenius
 import RqcLean.Matrix.SpecSum
 import RqcLean.Probability.Integrable
@@ -372,7 +373,7 @@ theorem var_RR_le (hd : 2 ≤ d) (hB : IsUnit B.det) (hG : IsUnit G.det) (hC0 : 
       ≤ 8 * ε ^ 2 / d * ((C * C).trace.re / ((d : ℝ) ^ 2 - 1)) * (1 - ε)⁻¹ ^ 4
         * Pk B (LamSq ε) s (G * Gᴴ) := by
   set K := (C * C).trace.re / ((d : ℝ) ^ 2 - 1) * (1 - ε)⁻¹ ^ 4 with hK
-  have hPo := PoincareProof.poincareU d (fun u => RR B G C s u) (fun u => GammaR B G C ε s u)
+  have hPo := Rqc.poincareU d (fun u => RR B G C s u) (fun u => GammaR B G C ε s u)
     (continuous_RR hB hG hε1 hlo s) (continuous_GammaR hB hG hε1 hlo s)
     (fun u v z h => RR_phase s u v z h) (RR_upperGrad hB hG hε0 hε1 hC hup hlo s)
   refine hPo.trans ?_
@@ -385,7 +386,7 @@ theorem var_RR_le (hd : 2 ≤ d) (hB : IsUnit B.det) (hG : IsUnit G.det) (hC0 : 
   have h1 : ∀ u, GammaR B G C ε s u ^ 2 ≤ 4 * ε ^ 2 * ∫ V, hsp u V ^ 2 ∂Walk.P s := fun u => by
     rw [hGe, mul_pow]
     have hcu : Continuous (hsp u) := hc.uncurry_left u
-    have := PoincareProof.sq_integral_le (μ := Walk.P (d := d) s)
+    have := Rqc.Poincare.sq_integral_le (μ := Walk.P (d := d) s)
       (Walk.integrable_of_continuous_path hcu) (Walk.integrable_of_continuous_path (hcu.pow 2))
     have e : (2 * ε) ^ 2 = 4 * ε ^ 2 := by ring
     rw [e]

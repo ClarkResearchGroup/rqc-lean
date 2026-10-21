@@ -193,3 +193,20 @@ import RqcLean
 #print axioms Rqc.HC.psi_peel
 #print axioms Rqc.pivots_upperTriangular_conj
 #print axioms Rqc.exists_QR
+
+-- wave 5 (Poincaré inequality on U(d)): headline results, expected `[propext, Classical.choice, Quot.sound]`
+#print axioms Rqc.PoincareU_lip
+#print axioms Rqc.Poincare.exists_short_log
+#print axioms Rqc.Poincare.Bd_le
+#print axioms Rqc.Poincare.hs_pathU_sub_le
+#print axioms Rqc.Poincare.hasDerivAt_pathU
+#print axioms Rqc.Poincare.continuous_pathUG
+#print axioms Rqc.Poincare.exp_conj_unitary_I
+#print axioms Rqc.Poincare.pathU_add
+#print axioms Rqc.Poincare.ug_path
+#print axioms Rqc.Poincare.int_ΓSm_sq_le
+#print axioms Rqc.Poincare.tendsto_varU_gSm
+#print axioms Rqc.Poincare.var_le_of_pathGrad
+#print axioms Rqc.Poincare.pathGrad_gSm
+#print axioms Rqc.Poincare.var_le_of_upperGrad
+#print axioms Rqc.poincareU
