@@ -536,24 +536,3 @@ theorem P1_frame {f : Mat → ℝ} (hf : Rqc.IsSpectral f) {B C : Mat}
   exact integral_congr_ae (Filter.Eventually.of_forall fun u => spectral_step_frame hf hBB F u)
 
 end Od
-
-#print axioms Od.m2n_eq_mt
-#print axioms Od.m3n_eq_mt
-#print axioms Od.mhn_eq_normEig
-#print axioms Od.m2n_walk
-#print axioms Od.m2n_sq_le_m3n
-#print axioms Od.mhn_le_one
-#print axioms Od.WinReg_m2n
-#print axioms Od.WinReg_m3n
-#print axioms Od.WinReg_mhn
-#print axioms Od.m2n_step
-#print axioms Od.m3n_step
-#print axioms Od.m2n_step_centred
-#print axioms Od.m3n_step_centred
-#print axioms Od.re_trace_GGMGM_nonneg
-#print axioms Od.P1_frame
-#print axioms Od.m3n_frame
-#print axioms Od.re_trace_GMGM_nonneg
-#print axioms Od.mhn_spectral
-#print axioms Od.one_le_m2n
-#print axioms Od.m3n_le

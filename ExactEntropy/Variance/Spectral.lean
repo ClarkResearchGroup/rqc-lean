@@ -64,6 +64,3 @@ theorem S_eq_Sm (B : Mat) (t : ℕ) (U : Fin t → Rqc.UG d) :
   rfl
 
 end Variance
-
-#print axioms Variance.isSpectral_P1_step
-#print axioms Variance.S_eq_Sm

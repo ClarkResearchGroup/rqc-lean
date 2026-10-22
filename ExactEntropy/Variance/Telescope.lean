@@ -108,7 +108,3 @@ theorem var_telescope {f : Matrix (Fin d) (Fin d) ℂ → ℝ}
   simp only [Function.comp, e1, e2]
 
 end Variance
-
-#print axioms Variance.var_telescope
-#print axioms Variance.tower
-#print axioms Variance.pvar_eq

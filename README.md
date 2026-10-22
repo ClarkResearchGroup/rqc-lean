@@ -97,9 +97,11 @@ arguments) is described in `CLAUDE.md` and `INVENTORY.md`.
 
 ## Checking axioms
 
-`lake build` prints a `#print axioms` line for every theorem that a source file asks about; each must read
-`[propext, Classical.choice, Quot.sound]` (or a subset; `Rqc.Chain.chain_split` prints `[propext, Quot.sound]`).
-`RqcLean/Audit.lean` collects 252 such lines for the core.
+Source files carry no `#print axioms` lines. The checks live in two audit files, and every report must read
+`[propext, Classical.choice, Quot.sound]` (or a subset; `Rqc.Chain.chain_split` prints `[propext, Quot.sound]`):
+- `RqcLean/Audit.lean` (252 lines, the core), compiled and printed by `lake build` / `lake build RqcLean`;
+- `Audit.lean` at the root (430 lines: every project theorem that used to carry its own `#print axioms` line, plus the
+  PcgLean headline theorems), a non-default target: run `lake build Audit`.
 To check a theorem without editing the repository, write a scratch file outside the repo and run it with the project
 environment:
 

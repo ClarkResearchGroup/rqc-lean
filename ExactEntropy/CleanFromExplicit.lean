@@ -218,6 +218,3 @@ theorem clean_pivot (d τ ε q c E : ℝ) (hd : 16 ≤ d) (hτ : 0 ≤ τ) (hτd
 end
 
 end CleanFromExplicit
-
-#print axioms CleanFromExplicit.cPivot_le
-#print axioms CleanFromExplicit.clean_pivot

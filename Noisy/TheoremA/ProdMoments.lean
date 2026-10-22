@@ -492,6 +492,3 @@ theorem chain_rec (W : ℕ) : ∃ C : ℝ, 0 ≤ C ∧
 end ProdMoments
 
 end NoisyA
-
-#print axioms NoisyA.ProdMoments.prodMoments
-#print axioms NoisyA.ProdMoments.chain_rec

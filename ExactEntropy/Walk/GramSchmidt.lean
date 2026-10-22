@@ -59,7 +59,3 @@ theorem mult (hB : IsUnit B.det) (s : Fin d → ℝ) (t : ℕ) :
     rw [integral_mul_const, ih, pow_succ]
 
 end Walk
-
-#print axioms Walk.mult
-#print axioms Walk.X_quad_bounds
-#print axioms Walk.det_X

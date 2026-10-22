@@ -141,7 +141,3 @@ theorem entropy_a_of_moments (h : TheoremA_a) : TheoremA_entropy_a := by
 end NoisyA
 
 end
-
-#print axioms NoisyA.entropy_core
-#print axioms NoisyA.entropy_b_of_moments
-#print axioms NoisyA.entropy_a_of_moments

@@ -34,5 +34,3 @@ theorem theoremConc2 : TheoremConc2 := by
     (integrable_centred_sq B hB (by omega) t _) (mean_offset_le d B htr hd hε hp2 t ht) hvar hx
 
 end ExactEntropyStatement
-
-#print axioms ExactEntropyStatement.theoremConc2

@@ -157,9 +157,3 @@ theorem theorem4 : ExactEntropyStatement.Theorem4 := by
   all_goals first | rfl | (simp only [p_eq, κ_eq]; ring)
 
 end ExactEntropyStatement
-
-#print axioms ExactEntropyStatement.theorem1
-#print axioms ExactEntropyStatement.theorem2
-#print axioms ExactEntropyStatement.theorem3
-#print axioms ExactEntropyStatement.theorem3'
-#print axioms ExactEntropyStatement.theorem4

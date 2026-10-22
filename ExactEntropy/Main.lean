@@ -215,7 +215,3 @@ theorem main_clean
   exact CleanFromExplicit.clean_pivot _ _ ε _ _ _ hdR hτ0 hτd hε0 hε hq0 hq hcc0 hcc hE
 
 end Main
-
-#print axioms Main.main_explicit
-#print axioms Main.main_explicit_full
-#print axioms Main.main_clean

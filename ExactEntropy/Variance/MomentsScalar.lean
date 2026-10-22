@@ -533,8 +533,3 @@ theorem Em3_scalar_le_simple (d p2 p3 ε : ℝ) (t : ℕ) (hd : 16 ≤ d) (hε0 
   nlinarith
 
 end Variance
-
-#print axioms Variance.Em2_scalar_le
-#print axioms Variance.m3_newton_scalar
-#print axioms Variance.Em3_scalar_le
-#print axioms Variance.Em3_scalar_le_simple

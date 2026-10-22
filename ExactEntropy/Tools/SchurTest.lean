@@ -472,7 +472,3 @@ end
 end SchurTest
 
 end
-
-#print axioms SchurTest.schur_weight_le
-#print axioms SchurTest.schur_bound
-#print axioms SchurTest.logterm_hs_le

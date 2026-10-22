@@ -548,11 +548,3 @@ theorem hR_eq_step (hBB : B * Bᴴ = 1 + C) (s : ℕ) (u : Rqc.UG d) :
 end main
 
 end Route2
-
-#print axioms Route2.RR_upperGrad
-#print axioms Route2.continuous_RR
-#print axioms Route2.continuous_GammaR
-#print axioms Route2.RR_phase
-#print axioms Route2.GammaR_nonneg
-#print axioms Route2.hR_eq_step
-#print axioms Route2.hs_pb

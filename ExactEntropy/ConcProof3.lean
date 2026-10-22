@@ -25,5 +25,3 @@ theorem theoremConc3 : TheoremConc3 := by
     (theoremVar3_final d B htr hd hε t) hx
 
 end ExactEntropyStatement
-
-#print axioms ExactEntropyStatement.theoremConc3

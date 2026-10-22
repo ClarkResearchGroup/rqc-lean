@@ -49,7 +49,3 @@ theorem abs_D_le {d : ℕ} (hd : 0 < d) (lam : Fin d → ℝ) (hlam : ∀ i, 0 <
           mul_div_cancel_left₀ _ hd0]
 
 end EntropyIdentity
-
-#print axioms EntropyIdentity.entropy_identity
-#print axioms EntropyIdentity.decomp0
-#print axioms EntropyIdentity.abs_D_le

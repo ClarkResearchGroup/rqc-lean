@@ -18,6 +18,3 @@ theorem theoremVar2_final : TheoremVar2Final := fun d B htr hd hε t =>
   theoremVar2 d B htr hd (ExactEntropyStatement.poincareU' d) hε t
 
 end ExactEntropyStatement
-
-#print axioms ExactEntropyStatement.theoremVar1_final
-#print axioms ExactEntropyStatement.theoremVar2_final

@@ -671,9 +671,3 @@ end
 end SqrtResolvent
 
 end
-
-#print axioms SqrtResolvent.weight_integral
-#print axioms SqrtResolvent.sqrt_sub_sqrt_eq_integral
-#print axioms SqrtResolvent.whalf_mul_ge
-#print axioms SqrtResolvent.lemmaR_half_delta
-#print axioms SqrtResolvent.lemmaR_half

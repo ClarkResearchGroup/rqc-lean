@@ -156,6 +156,3 @@ theorem EDbound (τ : ℝ) (hτ : 0 < τ) (d : ℕ) (hd : 1 ≤ d) :
 end EulerMaclaurin
 
 end
-
-#print axioms EulerMaclaurin.EDEM_exact
-#print axioms EulerMaclaurin.EDbound

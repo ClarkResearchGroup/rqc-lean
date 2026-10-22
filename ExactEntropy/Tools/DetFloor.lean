@@ -131,7 +131,3 @@ theorem logratio_bound {d : ℕ} (hd : 2 ≤ d) (y : Fin d → ℝ) (hy : ∀ i,
 end LogRatioBound
 
 end LogRatioBoundPart
-
-#print axioms DetFloor.neg_log_det_le
-#print axioms DetFloor.det_floor
-#print axioms LogRatioBound.logratio_bound

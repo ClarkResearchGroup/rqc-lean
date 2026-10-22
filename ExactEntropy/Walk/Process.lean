@@ -157,8 +157,3 @@ theorem X_quad_bounds (hB : IsUnit B.det) (t : ℕ) (U : Fin t → Rqc.UG d) (x 
     exact h
 
 end Walk
-
-#print axioms Walk.X_posDef
-#print axioms Walk.X_quad_bounds
-#print axioms Walk.det_X
-#print axioms Walk.continuous_X

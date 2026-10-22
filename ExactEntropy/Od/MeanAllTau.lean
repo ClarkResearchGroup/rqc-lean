@@ -149,7 +149,3 @@ theorem mean_all_tau (hB : IsUnit B.det) (htr : (stepMat B).trace.re = d) (hd : 
   linarith
 
 end Od
-
-#print axioms Od.mean_vs_D_gen_tilde
-#print axioms Od.ED_all_tau
-#print axioms Od.mean_all_tau

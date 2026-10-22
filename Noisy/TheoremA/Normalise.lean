@@ -588,19 +588,3 @@ theorem step3_bound (hd : 2 ≤ d) {n : ℕ} (hn : 1 ≤ n) {ρ C A : Mat d} (h�
 end Haar
 
 end NoisyA
-
-#print axioms NoisyA.Normalise.R2_eq
-#print axioms NoisyA.Normalise.R2_nonneg
-#print axioms NoisyA.Normalise.R2_le
-#print axioms NoisyA.mt_succ_le_d
-#print axioms NoisyA.integral_xi
-#print axioms NoisyA.integral_xi_sq
-#print axioms NoisyA.integral_xi_sq_mt
-#print axioms NoisyA.integral_xi_mul_trace
-#print axioms NoisyA.integral_xi_lmon
-#print axioms NoisyA.integral_xi_sq_le
-#print axioms NoisyA.abs_integral_xi_lmon_le
-#print axioms NoisyA.integral_decomp
-#print axioms NoisyA.integral_R2_mul_bounds
-#print axioms NoisyA.abs_integral_xi_sub_le
-#print axioms NoisyA.step3_bound

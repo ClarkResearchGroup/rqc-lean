@@ -133,7 +133,3 @@ theorem schurPivot_one_add_sub_one {d : ℕ} (k : ℕ) (hk : k < d) (Ct : Matrix
   ring
 
 end PivotPerturbation
-
-#print axioms PivotPerturbation.det_one_add_ne_zero
-#print axioms PivotPerturbation.remainder_bounds
-#print axioms PivotPerturbation.schurPivot_one_add_sub_one

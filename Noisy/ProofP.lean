@@ -262,5 +262,3 @@ theorem theoremP : TheoremP := by
   · simp [h2, Matrix.mulVec, dotProduct, Fin.sum_univ_two]
 
 end NoisyStatement
-
-#print axioms NoisyStatement.theoremP

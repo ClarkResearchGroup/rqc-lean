@@ -528,11 +528,3 @@ theorem kappa0_le (d ε Γ M : ℝ) (hd : 16 ≤ d) (hε0 : 0 ≤ ε) (hε : ε 
   nlinarith
 
 end Od
-
-#print axioms Od.nash_half
-#print axioms Od.ode_step
-#print axioms Od.inv_sqrt_taylor
-#print axioms Od.kappa0_le
-#print axioms Od.bracket_le
-#print axioms Od.b1_le
-#print axioms Od.w_half_ge

@@ -181,5 +181,3 @@ theorem D_eq (τ : ℝ) (hτ : 0 < τ) :
   rw [integral_g hτ, integral_g_one hτ]
 
 end DClosedForm
-
-#print axioms DClosedForm.D_eq

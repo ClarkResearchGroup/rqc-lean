@@ -24,5 +24,3 @@ theorem κ_le_eps {d : ℕ} (hd : 16 ≤ d) (c : Fin d → ℝ) : κ d c ≤ 1.0
     mul_nonneg hesq hfactor]
 
 end PowerSums
-
-#print axioms PowerSums.κ_le_eps

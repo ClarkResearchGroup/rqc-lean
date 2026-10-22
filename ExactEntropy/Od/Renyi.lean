@@ -241,7 +241,3 @@ theorem dG_le_P (a : ℝ) (ha : 0 < a) :
 
 end
 end Od
-
-#print axioms Od.renyi_lower
-#print axioms Od.renyi_upper
-#print axioms Od.dG_le_P

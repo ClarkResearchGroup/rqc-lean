@@ -44,5 +44,3 @@ theorem intZsq_le (hd : 2 ≤ d) (hB : IsUnit B.det) (htr : (Setting.stepMat B).
   ring
 
 end Fluct
-
-#print axioms Fluct.intZsq_le

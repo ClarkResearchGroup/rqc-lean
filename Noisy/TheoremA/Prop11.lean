@@ -430,8 +430,3 @@ theorem prop11_a (W : ℕ) {T : ℝ} (hT : 0 ≤ T) : ∃ A : ℝ, 0 ≤ A ∧
 end NoisyA.Prop11
 
 end
-
-#print axioms NoisyA.Prop11.errScale_le
-#print axioms NoisyA.Prop11.integral_sq_sub_eq
-#print axioms NoisyA.Prop11.prop11_b
-#print axioms NoisyA.Prop11.prop11_a

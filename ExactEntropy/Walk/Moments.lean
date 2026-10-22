@@ -514,19 +514,3 @@ theorem log_det_X (hB : IsUnit B.det) (t : ℕ) (U : Fin t → Rqc.UG d) :
   rw [e, ← Complex.ofReal_pow, Complex.ofReal_re, Complex.ofReal_re, Real.log_pow]
 
 end Walk
-
-#print axioms Walk.X_mem_specIn
-#print axioms Walk.integrable_Dhat
-#print axioms Walk.E_psi
-#print axioms Walk.E_trace_rpow
-#print axioms Walk.EZ
-#print axioms Walk.EZsq
-#print axioms Walk.varZ
-#print axioms Walk.zeta2_eq
-#print axioms Walk.zeta11_eq
-#print axioms Walk.Em2sq_exact
-#print axioms Walk.hasDerivAt_psi_shift
-#print axioms Walk.hasDerivAt_psi_first
-#print axioms Walk.hasDerivAt_E_trace_rpow
-#print axioms Walk.E_Dhat
-#print axioms Walk.log_det_X

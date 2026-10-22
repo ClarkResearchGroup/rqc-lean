@@ -329,5 +329,3 @@ theorem zeta4Facts (d : ℕ) : Zeta4Facts d := by
     ring
 
 end CChannel
-
-#print axioms CChannel.zeta4Facts

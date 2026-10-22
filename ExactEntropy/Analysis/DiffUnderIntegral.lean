@@ -61,6 +61,3 @@ theorem hfd_bound_val {y R x : ℝ} (hy : 0 < y) (hyR : y ≤ R) (hx : x ∈ Set
 
 
 end HFDischarge
-
-#print axioms HFDischarge.hfd_bound_deriv
-#print axioms HFDischarge.hfd_bound_val

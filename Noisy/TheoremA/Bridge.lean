@@ -421,13 +421,3 @@ theorem bridge_a_family_moment {m : ℝ → ℝ → ℕ → ℝ → ℝ}
   rw [hier_family_eq hmf hv hγ (Nat.cast_nonneg t)]; exact bridge_a_moment hv hγ hk hW hvγ hT
 
 end NoisyA
-
-#print axioms NoisyA.hasDerivAt_Q
-#print axioms NoisyA.abs_odeErr_le
-#print axioms NoisyA.prod_gronwall_a_fin
-#print axioms NoisyA.bridge_b
-#print axioms NoisyA.bridge_a
-#print axioms NoisyA.bridge_b_family
-#print axioms NoisyA.bridge_a_family
-#print axioms NoisyA.bridge_b_family_moment
-#print axioms NoisyA.bridge_a_family_moment

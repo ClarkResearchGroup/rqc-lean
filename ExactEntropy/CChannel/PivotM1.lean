@@ -327,7 +327,3 @@ theorem ρ₁P_term {d : ℕ} (hd : 1 ≤ d) (c : Fin d → ℝ) (hε : ε c ≤
 end
 
 end CChannel
-
-#print axioms CChannel.pm1F_bounds
-#print axioms CChannel.m1P_rel
-#print axioms CChannel.ρ₁P_term

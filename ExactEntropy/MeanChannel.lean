@@ -104,5 +104,3 @@ theorem mean_channel (d : ℕ) (hd : 2 ≤ d) (τ : ℝ) (hτ : 0 < τ) (ηb : �
         field_simp
 
 end MeanChannel
-
-#print axioms MeanChannel.mean_channel

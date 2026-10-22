@@ -93,5 +93,3 @@ theorem varZ_bound (d : ℝ) (hd : 2 ≤ d) (p2 : ℝ) (hp0 : 0 ≤ p2) (hp : p2
   linarith
 
 end VarZBound
-
-#print axioms VarZBound.varZ_bound

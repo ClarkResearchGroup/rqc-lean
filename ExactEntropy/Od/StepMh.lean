@@ -736,8 +736,3 @@ theorem Emhn_le (B : Mat) (hd : 16 ≤ d) (htr : (Bᴴ * B).trace.re = d)
     _ ≤ _ := div_le_div_of_nonneg_right hnum hs1.le
 
 end Od
-
-#print axioms Od.int_mhn_frame_le
-#print axioms Od.P1_mhn_le
-#print axioms Od.Emhn_le_abs
-#print axioms Od.Emhn_le

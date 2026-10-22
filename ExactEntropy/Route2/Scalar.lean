@@ -218,8 +218,3 @@ theorem M2cal_le (d Gb τ : ℝ) (hd : 0 < d) (hτ : 0 ≤ τ) (hGb : 2 ≤ Gb) 
   nlinarith
 
 end Route2
-
-#print axioms Route2.dGm_split_z23
-#print axioms Route2.Gbar_ge_two
-#print axioms Route2.Gbar_explicit
-#print axioms Route2.split_real_23

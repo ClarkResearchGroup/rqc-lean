@@ -69,7 +69,3 @@ theorem Gbar_nonneg (hd : 2 ≤ d) : 0 ≤ Pointwise.Gbar d := by
   positivity
 
 end Variance
-
-#print axioms Variance.continuous_Gm_X
-#print axioms Variance.mt_normEig
-#print axioms Variance.Gbar_nonneg

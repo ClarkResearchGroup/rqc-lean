@@ -266,9 +266,9 @@ Structure and hygiene
     `ExactEntropy/Tools/` files only `DiagMomentClosedForms` is used by the rate notes alone; the other nine are in the spine closure.
 12. **Linter warnings** (324): deprecated names (`if_pos`, `if_neg`, `if_true`, `push_neg`, `Fin.coe_castSucc`), unused
     simp arguments, unused variables, unused section variables (for example `[CompleteSpace E]` in `Rqc.integral_pi_cons`).
-13. **`#print axioms` lines in sources:** 427 outside `RqcLean/Audit.lean` (239 in `ExactEntropy/`, 188 in `Noisy/`, none in
-    `PcgLean/`; the moved `Tools/` files carry theirs). Collect them in one audit file per project and record the 42-line headline
-    audit in the repo.
+13. **`#print axioms` lines in sources:** done on 2026-10-22 when merging the Phase 2 cleanup from `main` (`5d41f63`): the 427
+    project lines are in the root `Audit.lean` (`lake build Audit`, non-default), with the three PcgLean headline theorems; the core
+    keeps `RqcLean/Audit.lean`. Still open: record the 42-line headline audit (names, `#check` of three statements) in the repo.
 14. **`maxHeartbeats` overrides:** 13 files in `ExactEntropy/`, three in `PcgLean/Cert/` (seven uses of `maxHeartbeats 0`), one in
     the core (`Haar/DiagMoments`, two overrides of `1000000`).
 15. **Stale text outside the files edited in W7b and W8.** Audit files (changing them needs an explicit decision):

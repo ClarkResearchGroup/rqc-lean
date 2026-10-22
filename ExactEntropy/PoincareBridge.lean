@@ -15,5 +15,3 @@ namespace ExactEntropyStatement
 theorem poincareU' (d : ℕ) : ExactEntropyStatement.PoincareU' d := Rqc.poincareU d
 
 end ExactEntropyStatement
-
-#print axioms ExactEntropyStatement.poincareU'

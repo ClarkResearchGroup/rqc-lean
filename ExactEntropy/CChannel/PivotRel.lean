@@ -296,8 +296,3 @@ theorem κρP_le_half (hd : 3 ≤ d) (m : ℕ) (hm : 2 ≤ m) (hmd : m ≤ d) (c
 end
 
 end CChannel
-
-#print axioms CChannel.pivot_rel
-#print axioms CChannel.pivot_rel_log
-#print axioms CChannel.ρmP_le
-#print axioms CChannel.κρP_le_half

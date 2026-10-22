@@ -229,6 +229,3 @@ theorem var_S_tier1 (hd : 2 ≤ d) (hP : PoincareU d) (B : Mat) {ε : ℝ} (hε0
     _ = 138 * t * ε ^ 2 * Real.log d ^ 2 / d := by ring
 
 end Variance
-
-#print axioms Variance.modulus_P1
-#print axioms Variance.var_S_tier1

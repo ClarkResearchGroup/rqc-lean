@@ -278,5 +278,3 @@ theorem fluct_eps2 (hB : IsUnit B.det) (htr : (stepMat B).trace.re = d) (hd : 16
   linarith
 
 end Main
-
-#print axioms Main.main_eps2

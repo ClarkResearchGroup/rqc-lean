@@ -320,9 +320,3 @@ theorem g_phase (F : Mat → ℝ) (B Y : Mat) {z : ℂ} (hz : star z * z = 1) (u
   rw [step_phase B Y hz u w hw]
 
 end Variance
-
-#print axioms Variance.quad_comm_bound
-#print axioms Variance.step_loewner
-#print axioms Variance.step_swap
-#print axioms Variance.g_lipschitz
-#print axioms Variance.g_phase

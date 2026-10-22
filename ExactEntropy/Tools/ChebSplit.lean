@@ -399,7 +399,3 @@ theorem fluct (Z D m2 S : Ω → ℝ) (hZm : Measurable Z) (hDm : Measurable D) 
       nlinarith [h1, h2, h7, h8]
 
 end ChebSplit
-
-#print axioms ChebSplit.fluct
-#print axioms ChebSplit.abs_integral_log_le'
-#print axioms ChebSplit.abs_integral_DZ_le

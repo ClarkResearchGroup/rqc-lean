@@ -274,8 +274,3 @@ theorem mean_vs_D (hB : IsUnit B.det)
 end MeanVsD
 
 end
-
-#print axioms MeanVsD.gap
-#print axioms MeanVsD.comparison
-#print axioms MeanVsD.mean_vs_D_gen
-#print axioms MeanVsD.mean_vs_D

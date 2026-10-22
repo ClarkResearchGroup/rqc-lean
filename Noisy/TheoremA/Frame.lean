@@ -59,6 +59,3 @@ theorem frame_monitor_bounds (F : Mat) {C : Mat} {c : ℝ} (hlo : (C + c • (1 
   exact ⟨hlo.conjTranspose_mul_mul_same F, hhi.conjTranspose_mul_mul_same F⟩
 
 end NoisyA
-
-#print axioms NoisyA.monC_bounds
-#print axioms NoisyA.frame_monitor_bounds

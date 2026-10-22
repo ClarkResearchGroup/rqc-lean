@@ -155,7 +155,3 @@ theorem noise_add_le {ι : Type*} [Fintype ι] (K : ι → Mat) (B : Mat) {σ : 
 end
 
 end NoisyA.NoiseBounds
-
-#print axioms NoisyA.NoiseBounds.noise_pow_le
-#print axioms NoisyA.NoiseBounds.noise_cross_le
-#print axioms NoisyA.NoiseBounds.noise_add_le

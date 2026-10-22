@@ -32,16 +32,3 @@ The statements are in `Noisy/Statement.lean` (self-contained; imports only
 `NoisyStatement.Ex_trace_sq_of_P` (`Noisy/ProofUnit.lean`) rederives `HaarTwirl.Ex_trace_sq` (one Kraus operator)
 from Theorem P.
 -/
-
-#print axioms NoisyStatement.theoremP
-#print axioms NoisyStatement.theoremPineq
-#print axioms NoisyStatement.theoremN1
-#print axioms NoisyStatement.theoremN1explicit
-#print axioms NoisyStatement.Ex_trace_sq_of_P
-#print axioms NoisyStatement.theoremN1start
-#print axioms NoisyStatement.theoremN1startExplicit
-#print axioms NoisyStatement.theoremN2
-#print axioms NoisyStatement.corollaryN
-#print axioms NoisyStatement.chainNonzero
-#print axioms NoisyStatement.theoremN2'
-#print axioms NoisyStatement.corollaryN'

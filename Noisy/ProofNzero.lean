@@ -391,7 +391,3 @@ theorem corollaryN' : CorollaryN' := by
         exact hn t
 
 end NoisyStatement
-
-#print axioms NoisyStatement.chainNonzero
-#print axioms NoisyStatement.theoremN2'
-#print axioms NoisyStatement.corollaryN'

@@ -502,9 +502,3 @@ theorem sum_inv_add_two (k : ℕ) :
 end EulerMaclaurin
 
 end
-
-#print axioms EulerMaclaurin.phi_tail
-#print axioms EulerMaclaurin.iteratedDeriv_four_g_bound
-#print axioms EulerMaclaurin.integral_abs_g4_le
-#print axioms EulerMaclaurin.H_succ
-#print axioms EulerMaclaurin.sum_inv_add_two

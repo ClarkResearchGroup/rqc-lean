@@ -148,5 +148,3 @@ theorem corollaryN : CorollaryN := by
   gcongr
 
 end NoisyStatement
-
-#print axioms NoisyStatement.corollaryN

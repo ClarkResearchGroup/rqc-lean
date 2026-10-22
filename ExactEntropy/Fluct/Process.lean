@@ -603,14 +603,3 @@ theorem core_simple (H4 : CChannel.Zeta4Facts d) (hd : 16 ≤ d)
   exact FluctSimple.Phifl_simple d τ ε (0.511 * τ) hdR hτnn hτd hε0 hε (by linarith) le_rfl
 
 end Fluct
-
-#print axioms Fluct.entropy_identity
-#print axioms Fluct.det_floor
-#print axioms Fluct.Λ0_nonneg
-#print axioms Fluct.abs_Dhat_le_LA
-#print axioms Fluct.zeta4_psi
-#print axioms Fluct.Em2sq_le_process
-#print axioms Fluct.varZ_le
-#print axioms Fluct.Λ0_le_process
-#print axioms Fluct.core
-#print axioms Fluct.core_simple

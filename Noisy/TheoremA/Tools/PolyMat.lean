@@ -454,14 +454,3 @@ end
 end NoisyA.PolyMat
 
 end
-
-#print axioms NoisyA.PolyMat.coeff_bound
-#print axioms NoisyA.PolyMat.add_smul_pow
-#print axioms NoisyA.PolyMat.trace_coef_one
-#print axioms NoisyA.PolyMat.trace_coef_two
-#print axioms NoisyA.PolyMat.IsPolyMat.mul
-#print axioms NoisyA.PolyMat.IsPolyMat.pow
-#print axioms NoisyA.PolyMat.poly_tail_le
-#print axioms NoisyA.PolyMat.trace_re_tail_le
-#print axioms NoisyA.PolyMat.IsPolyMat.trace_re_sub_le
-#print axioms NoisyA.PolyMat.trace_re_add_smul_pow_tail_le

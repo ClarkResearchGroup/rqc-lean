@@ -604,12 +604,3 @@ theorem noiseL_bounds {B : Mat d} {K : ι → Mat d} {ε η : ℝ} (hP : PWh B K
       _ = _ := by ring
 
 end NoisyA
-
-#print axioms NoisyA.effStep_kraus_herm
-#print axioms NoisyA.trace_pow_unitary_conj
-#print axioms NoisyA.pathwise_step1
-#print axioms NoisyA.pathwise_zeroth
-#print axioms NoisyA.pathwise_first
-#print axioms NoisyA.pathwise_monC
-#print axioms NoisyA.pathwise_first_full
-#print axioms NoisyA.noiseL_bounds

@@ -1,0 +1,650 @@
+import ExactEntropy
+import Noisy
+import PcgLean
+
+/-!
+# Axiom audit (projects)
+
+`lake build Audit` prints the axioms of every project theorem that used to carry a `#print axioms` line
+in its own file, plus the PcgLean headline theorems. Every report should read
+`[propext, Classical.choice, Quot.sound]` (or a subset). The core library has its own audit file
+`RqcLean/Audit.lean`, which `lake build RqcLean` compiles.
+-/
+
+-- ExactEntropy/Analysis/DClosedForm.lean
+#print axioms DClosedForm.D_eq
+
+-- ExactEntropy/Analysis/DiffUnderIntegral.lean
+#print axioms HFDischarge.hfd_bound_deriv
+#print axioms HFDischarge.hfd_bound_val
+
+-- ExactEntropy/Brownian/Model.lean
+#print axioms Brownian.Lambda_single_one
+#print axioms Brownian.hasDerivAt_Lambda_single_zero
+#print axioms Brownian.ED_brownian
+
+-- ExactEntropy/CChannel/PivotAlgebra.lean
+#print axioms CChannel.pivA_quad_norm_le
+#print axioms CChannel.pivA_topLeft_quad_norm_le
+#print axioms CChannel.pivA_colAbove_normSq_le
+#print axioms CChannel.pivA_pivot_identity
+#print axioms CChannel.pivA_R_bounds
+#print axioms CChannel.pivA_schurPivot_mem
+#print axioms CChannel.pivA_cj_one_add
+#print axioms CChannel.pivA_continuous_schurPivot
+
+-- ExactEntropy/CChannel/PivotM1.lean
+#print axioms CChannel.pm1F_bounds
+#print axioms CChannel.m1P_rel
+#print axioms CChannel.ρ₁P_term
+
+-- ExactEntropy/CChannel/PivotRel.lean
+#print axioms CChannel.pivot_rel
+#print axioms CChannel.pivot_rel_log
+#print axioms CChannel.ρmP_le
+#print axioms CChannel.κρP_le_half
+
+-- ExactEntropy/CChannel/Zeta4Proof.lean
+#print axioms CChannel.zeta4Facts
+
+-- ExactEntropy/CleanFromExplicit.lean
+#print axioms CleanFromExplicit.cPivot_le
+#print axioms CleanFromExplicit.clean_pivot
+
+-- ExactEntropy/ConcProof.lean
+#print axioms ExactEntropyStatement.theoremConc
+
+-- ExactEntropy/ConcProof2.lean
+#print axioms ExactEntropyStatement.theoremConc2
+
+-- ExactEntropy/ConcProof3.lean
+#print axioms ExactEntropyStatement.theoremConc3
+
+-- ExactEntropy/EntropyIdentity.lean
+#print axioms EntropyIdentity.entropy_identity
+#print axioms EntropyIdentity.decomp0
+#print axioms EntropyIdentity.abs_D_le
+
+-- ExactEntropy/EulerMaclaurin.lean
+#print axioms EulerMaclaurin.EDEM_exact
+#print axioms EulerMaclaurin.EDbound
+
+-- ExactEntropy/Final/EntropyBounds.lean
+#print axioms Final.S_nonneg
+#print axioms Final.S_le_log
+#print axioms Final.integral_S_nonneg
+#print axioms Final.integral_S_le_log
+
+-- ExactEntropy/Fluct/Process.lean
+#print axioms Fluct.entropy_identity
+#print axioms Fluct.det_floor
+#print axioms Fluct.Λ0_nonneg
+#print axioms Fluct.abs_Dhat_le_LA
+#print axioms Fluct.zeta4_psi
+#print axioms Fluct.Em2sq_le_process
+#print axioms Fluct.varZ_le
+#print axioms Fluct.Λ0_le_process
+#print axioms Fluct.core
+#print axioms Fluct.core_simple
+
+-- ExactEntropy/Fluct/Scalar.lean
+#print axioms Core.geom_le_arith
+#print axioms FluctGlue.Λ0_le
+#print axioms FluctGlue.V_le_Vb
+#print axioms CChannel.zeta_nonneg_of_close
+
+-- ExactEntropy/Fluct/VarZ.lean
+#print axioms Fluct.intZsq_le
+
+-- ExactEntropy/FluctSimple.lean
+#print axioms FluctSimple.Phifl_simple
+
+-- ExactEntropy/HaarStep.lean
+#print axioms HaarTwirl.var_Z
+
+-- ExactEntropy/Main.lean
+#print axioms Main.main_explicit
+#print axioms Main.main_explicit_full
+#print axioms Main.main_clean
+
+-- ExactEntropy/MeanAllTauProof.lean
+#print axioms ExactEntropyStatement.theoremMeanAllTau
+
+-- ExactEntropy/MeanChannel.lean
+#print axioms MeanChannel.mean_channel
+
+-- ExactEntropy/MeanVsD/Process.lean
+#print axioms MeanVsD.gap
+#print axioms MeanVsD.comparison
+#print axioms MeanVsD.mean_vs_D_gen
+#print axioms MeanVsD.mean_vs_D
+
+-- ExactEntropy/Od/MeanAllTau.lean
+#print axioms Od.mean_vs_D_gen_tilde
+#print axioms Od.ED_all_tau
+#print axioms Od.mean_all_tau
+
+-- ExactEntropy/Od/MeanId.lean
+#print axioms Od.mean_identity
+#print axioms Od.mean_offset_le
+#print axioms Od.mean_offset_le'
+
+-- ExactEntropy/Od/Moments.lean
+#print axioms Od.gam_scalar
+#print axioms Od.EdG_le
+
+-- ExactEntropy/Od/Normalised.lean
+#print axioms Od.m2n_eq_mt
+#print axioms Od.m3n_eq_mt
+#print axioms Od.mhn_eq_normEig
+#print axioms Od.m2n_walk
+#print axioms Od.m2n_sq_le_m3n
+#print axioms Od.mhn_le_one
+#print axioms Od.WinReg_m2n
+#print axioms Od.WinReg_m3n
+#print axioms Od.WinReg_mhn
+#print axioms Od.m2n_step
+#print axioms Od.m3n_step
+#print axioms Od.m2n_step_centred
+#print axioms Od.m3n_step_centred
+#print axioms Od.re_trace_GGMGM_nonneg
+#print axioms Od.P1_frame
+#print axioms Od.m3n_frame
+#print axioms Od.re_trace_GMGM_nonneg
+#print axioms Od.mhn_spectral
+#print axioms Od.one_le_m2n
+#print axioms Od.m3n_le
+
+-- ExactEntropy/Od/Renyi.lean
+#print axioms Od.renyi_lower
+#print axioms Od.renyi_upper
+#print axioms Od.dG_le_P
+
+-- ExactEntropy/Od/Scalar.lean
+#print axioms Od.nash_half
+#print axioms Od.ode_step
+#print axioms Od.inv_sqrt_taylor
+#print axioms Od.kappa0_le
+#print axioms Od.bracket_le
+#print axioms Od.b1_le
+#print axioms Od.w_half_ge
+
+-- ExactEntropy/Od/StepM2.lean
+#print axioms Od.m2n_path_le
+#print axioms Od.P1_m2n_le
+#print axioms Od.Em2n_le_prod
+#print axioms Od.Em2n_le
+
+-- ExactEntropy/Od/StepM3.lean
+#print axioms Od.cubic_pathwise
+#print axioms Od.m3n_path_le
+#print axioms Od.P1_m3n_le
+#print axioms Od.Em3n_le_prod
+#print axioms Od.Em3n_le
+
+-- ExactEntropy/Od/StepMh.lean
+#print axioms Od.int_mhn_frame_le
+#print axioms Od.P1_mhn_le
+#print axioms Od.Emhn_le_abs
+#print axioms Od.Emhn_le
+
+-- ExactEntropy/Od/VarOd.lean
+#print axioms Od.var_S_od
+
+-- ExactEntropy/OneStep/Rel.lean
+#print axioms OneStep.zeta_eq_zetaP
+#print axioms OneStep.rel
+#print axioms OneStep.rel_log
+#print axioms OneStep.m1
+
+-- ExactEntropy/PoincareBridge.lean
+#print axioms ExactEntropyStatement.poincareU'
+
+-- ExactEntropy/Proof.lean
+#print axioms ExactEntropyStatement.theorem1
+#print axioms ExactEntropyStatement.theorem2
+#print axioms ExactEntropyStatement.theorem3
+#print axioms ExactEntropyStatement.theorem3'
+#print axioms ExactEntropyStatement.theorem4
+
+-- ExactEntropy/Rate3/Main.lean
+#print axioms Main.main_eps2
+
+-- ExactEntropy/Route2/Final.lean
+#print axioms Route2.var_S_route2
+
+-- ExactEntropy/Route2/Gradient.lean
+#print axioms Route2.Pk_eq_integral
+#print axioms Route2.continuousOn_gradPk
+#print axioms Route2.trace_mul_gradPk
+#print axioms Route2.Nw_gradPk_le
+#print axioms Route2.jensen_N
+#print axioms Route2.EU_swap
+
+-- ExactEntropy/Route2/Increment.lean
+#print axioms Route2.D_split
+#print axioms Route2.S_diff_frame
+#print axioms Route2.Drel_frame_le
+#print axioms Route2.hs_Dinc_le
+#print axioms Route2.D_hs_le
+#print axioms Route2.trace_Y0_sq
+#print axioms Route2.q_le_one
+
+-- ExactEntropy/Route2/RUpperGrad.lean
+#print axioms Route2.RR_upperGrad
+#print axioms Route2.continuous_RR
+#print axioms Route2.continuous_GammaR
+#print axioms Route2.RR_phase
+#print axioms Route2.GammaR_nonneg
+#print axioms Route2.hR_eq_step
+#print axioms Route2.hs_pb
+
+-- ExactEntropy/Route2/Scalar.lean
+#print axioms Route2.dGm_split_z23
+#print axioms Route2.Gbar_ge_two
+#print axioms Route2.Gbar_explicit
+#print axioms Route2.split_real_23
+
+-- ExactEntropy/Route2/StepVar.lean
+#print axioms Route2.cvar_step_le
+
+-- ExactEntropy/Theorem1Lim.lean
+#print axioms ExactEntropyStatement.theorem1Lim
+
+-- ExactEntropy/Tools/ChebSplit.lean
+#print axioms ChebSplit.fluct
+#print axioms ChebSplit.abs_integral_log_le'
+#print axioms ChebSplit.abs_integral_DZ_le
+
+-- ExactEntropy/Tools/ConfluentWeights.lean
+#print axioms Spherical.cOne_hasDerivAt
+#print axioms Spherical.cm_succ_hasDerivAt
+#print axioms Spherical.Rfac_one'
+
+-- ExactEntropy/Tools/DetFloor.lean
+#print axioms DetFloor.neg_log_det_le
+#print axioms DetFloor.det_floor
+#print axioms LogRatioBound.logratio_bound
+
+-- ExactEntropy/Tools/EulerMaclaurinKernel.lean
+#print axioms EulerMaclaurin.phi_tail
+#print axioms EulerMaclaurin.iteratedDeriv_four_g_bound
+#print axioms EulerMaclaurin.integral_abs_g4_le
+#print axioms EulerMaclaurin.H_succ
+#print axioms EulerMaclaurin.sum_inv_add_two
+
+-- ExactEntropy/Tools/PivotPerturbation.lean
+#print axioms PivotPerturbation.det_one_add_ne_zero
+#print axioms PivotPerturbation.remainder_bounds
+#print axioms PivotPerturbation.schurPivot_one_add_sub_one
+
+-- ExactEntropy/Tools/PowerSumBounds.lean
+#print axioms PowerSums.κ_le_eps
+
+-- ExactEntropy/Tools/SchurTest.lean
+#print axioms SchurTest.schur_weight_le
+#print axioms SchurTest.schur_bound
+#print axioms SchurTest.logterm_hs_le
+
+-- ExactEntropy/Tools/SqrtResolvent.lean
+#print axioms SqrtResolvent.weight_integral
+#print axioms SqrtResolvent.sqrt_sub_sqrt_eq_integral
+#print axioms SqrtResolvent.whalf_mul_ge
+#print axioms SqrtResolvent.lemmaR_half_delta
+#print axioms SqrtResolvent.lemmaR_half
+
+-- ExactEntropy/VarZBound.lean
+#print axioms VarZBound.varZ_bound
+
+-- ExactEntropy/Variance/AffSq.lean
+#print axioms Variance.affSq_step
+#print axioms Variance.affSq_step_uv
+
+-- ExactEntropy/Variance/Klein2.lean
+#print axioms Variance.continuous_Gm_X
+#print axioms Variance.mt_normEig
+#print axioms Variance.Gbar_nonneg
+
+-- ExactEntropy/Variance/MomentsScalar.lean
+#print axioms Variance.Em2_scalar_le
+#print axioms Variance.m3_newton_scalar
+#print axioms Variance.Em3_scalar_le
+#print axioms Variance.Em3_scalar_le_simple
+
+-- ExactEntropy/Variance/OneStep1.lean
+#print axioms Variance.quad_comm_bound
+#print axioms Variance.step_loewner
+#print axioms Variance.step_swap
+#print axioms Variance.g_lipschitz
+#print axioms Variance.g_phase
+
+-- ExactEntropy/Variance/Pointwise.lean
+#print axioms Variance.Pointwise.G_le_Gbar
+#print axioms Variance.Pointwise.dG_pointwise
+
+-- ExactEntropy/Variance/PropA.lean
+#print axioms Variance.propA_S
+#print axioms Variance.cvar_le
+#print axioms Variance.tower_W
+#print axioms Variance.var_telescope_W
+
+-- ExactEntropy/Variance/Spectral.lean
+#print axioms Variance.isSpectral_P1_step
+#print axioms Variance.S_eq_Sm
+
+-- ExactEntropy/Variance/Telescope.lean
+#print axioms Variance.var_telescope
+#print axioms Variance.tower
+#print axioms Variance.pvar_eq
+
+-- ExactEntropy/Variance/Tier1.lean
+#print axioms Variance.modulus_P1
+#print axioms Variance.var_S_tier1
+
+-- ExactEntropy/Variance/Tier2.lean
+#print axioms Variance.var_S_tier2
+
+-- ExactEntropy/Variance/UpperGrad.lean
+#print axioms Variance.g_upperGrad
+#print axioms Variance.continuous_Gamma_g
+#print axioms Variance.continuous_g
+
+-- ExactEntropy/VarianceFinal.lean
+#print axioms ExactEntropyStatement.theoremVar1_final
+#print axioms ExactEntropyStatement.theoremVar2_final
+
+-- ExactEntropy/VarianceFinal2.lean
+#print axioms ExactEntropyStatement.theoremVar2'_final
+
+-- ExactEntropy/VarianceFinal3.lean
+#print axioms ExactEntropyStatement.theoremVar3_final
+
+-- ExactEntropy/VarianceProof.lean
+#print axioms ExactEntropyStatement.PoincareU'_iff
+#print axioms ExactEntropyStatement.theoremVar1
+#print axioms ExactEntropyStatement.theoremVar2
+
+-- ExactEntropy/Walk/GramSchmidt.lean
+#print axioms Walk.mult
+#print axioms Walk.X_quad_bounds
+#print axioms Walk.det_X
+
+-- ExactEntropy/Walk/Moments.lean
+#print axioms Walk.X_mem_specIn
+#print axioms Walk.integrable_Dhat
+#print axioms Walk.E_psi
+#print axioms Walk.E_trace_rpow
+#print axioms Walk.EZ
+#print axioms Walk.EZsq
+#print axioms Walk.varZ
+#print axioms Walk.zeta2_eq
+#print axioms Walk.zeta11_eq
+#print axioms Walk.Em2sq_exact
+#print axioms Walk.hasDerivAt_psi_shift
+#print axioms Walk.hasDerivAt_psi_first
+#print axioms Walk.hasDerivAt_E_trace_rpow
+#print axioms Walk.E_Dhat
+#print axioms Walk.log_det_X
+
+-- ExactEntropy/Walk/Process.lean
+#print axioms Walk.X_posDef
+#print axioms Walk.X_quad_bounds
+#print axioms Walk.det_X
+#print axioms Walk.continuous_X
+
+-- Noisy/BornTransfer.lean
+#print axioms NoisyStatement.bornTransferProb
+#print axioms NoisyStatement.bornTransferTV
+#print axioms NoisyStatement.bornTransferExplicit
+#print axioms NoisyStatement.bornTransferCrude
+
+-- Noisy/Proof.lean
+#print axioms NoisyStatement.theoremP
+#print axioms NoisyStatement.theoremPineq
+#print axioms NoisyStatement.theoremN1
+#print axioms NoisyStatement.theoremN1explicit
+#print axioms NoisyStatement.Ex_trace_sq_of_P
+#print axioms NoisyStatement.theoremN1start
+#print axioms NoisyStatement.theoremN1startExplicit
+#print axioms NoisyStatement.theoremN2
+#print axioms NoisyStatement.corollaryN
+#print axioms NoisyStatement.chainNonzero
+#print axioms NoisyStatement.theoremN2'
+#print axioms NoisyStatement.corollaryN'
+
+-- Noisy/ProofIneq.lean
+#print axioms NoisyStatement.theoremPineq
+
+-- Noisy/ProofN.lean
+#print axioms NoisyStatement.theoremN1
+#print axioms NoisyStatement.theoremN1explicit
+
+-- Noisy/ProofN2.lean
+#print axioms NoisyStatement.theoremN1start
+#print axioms NoisyStatement.theoremN1startExplicit
+
+-- Noisy/ProofNcor.lean
+#print axioms NoisyStatement.corollaryN
+
+-- Noisy/ProofNunif.lean
+#print axioms NoisyStatement.theoremN2
+
+-- Noisy/ProofNzero.lean
+#print axioms NoisyStatement.chainNonzero
+#print axioms NoisyStatement.theoremN2'
+#print axioms NoisyStatement.corollaryN'
+
+-- Noisy/ProofP.lean
+#print axioms NoisyStatement.theoremP
+
+-- Noisy/ProofUnit.lean
+#print axioms NoisyStatement.Ex_trace_sq_of_P
+
+-- Noisy/TheoremA/Apriori.lean
+#print axioms NoisyA.Apriori.hA_mt_le
+#print axioms NoisyA.Apriori.oneStep_le
+#print axioms NoisyA.Apriori.Emt_succ_le
+#print axioms NoisyA.Apriori.chain_step
+#print axioms NoisyA.Apriori.apriori_a_of
+#print axioms NoisyA.Apriori.apriori_b_of
+#print axioms NoisyA.Apriori.apriori
+#print axioms NoisyA.Apriori.apriori_a'
+#print axioms NoisyA.Apriori.apriori_b'
+
+-- Noisy/TheoremA/Bridge.lean
+#print axioms NoisyA.hasDerivAt_Q
+#print axioms NoisyA.abs_odeErr_le
+#print axioms NoisyA.prod_gronwall_a_fin
+#print axioms NoisyA.bridge_b
+#print axioms NoisyA.bridge_a
+#print axioms NoisyA.bridge_b_family
+#print axioms NoisyA.bridge_a_family
+#print axioms NoisyA.bridge_b_family_moment
+#print axioms NoisyA.bridge_a_family_moment
+
+-- Noisy/TheoremA/ChainMarkov.lean
+#print axioms NoisyA.chain_succ_last
+#print axioms NoisyA.integral_chain_succ
+#print axioms NoisyA.measurable_Pstep
+#print axioms NoisyA.chain_trace_re_pos_ae
+#print axioms NoisyA.chain_trace_re_pos_ae_start
+#print axioms NoisyA.measurable_mt
+#print axioms NoisyA.mt_eq_logConvex
+#print axioms NoisyA.mt_le_pow
+#print axioms NoisyA.one_le_mt
+#print axioms NoisyA.mtProd_le
+#print axioms NoisyA.mtProd_le_mt
+#print axioms NoisyA.integrable_mtProd_chain
+#print axioms NoisyA.tower_mtProd
+#print axioms NoisyA.tower_mt
+
+-- Noisy/TheoremA/Fluct.lean
+#print axioms NoisyA.Fluct.fluct_pathwise
+#print axioms NoisyA.Fluct.fluct_sq
+#print axioms NoisyA.Fluct.fluct_sq'
+
+-- Noisy/TheoremA/Frame.lean
+#print axioms NoisyA.monC_bounds
+#print axioms NoisyA.frame_monitor_bounds
+
+-- Noisy/TheoremA/HierODE.lean
+#print axioms NoisyA.hierExists
+#print axioms NoisyA.IsHier.unique
+#print axioms NoisyA.IsHier.scale
+#print axioms NoisyA.hier_family_eq
+#print axioms NoisyA.IsHier.one_le
+#print axioms NoisyA.IsHier.le_succ
+#print axioms NoisyA.IsHier.le_stat
+#print axioms NoisyA.IsHier.le_exp
+#print axioms NoisyA.IsHier.le_four_exp
+
+-- Noisy/TheoremA/Hierarchy.lean
+#print axioms NoisyA.eul_basic
+#print axioms NoisyA.eul_le_stat
+#print axioms NoisyA.eul_le_noiseless_exp
+
+-- Noisy/TheoremA/Lemma12.lean
+#print axioms NoisyA.Lemma12.vNE_eq
+#print axioms NoisyA.Lemma12.mt_eq_sum
+#print axioms NoisyA.Lemma12.approx_det
+#print axioms NoisyA.Lemma12.approx_det_moments
+#print axioms NoisyA.Lemma12.prob_approx
+#print axioms NoisyA.Lemma12.entropy_prob
+#print axioms NoisyA.Lemma12.measure_Ioi_eq_zero_of_moments
+#print axioms NoisyA.Lemma12.mt_one_of_pos
+
+-- Noisy/TheoremA/MuExists.lean
+#print axioms NoisyA.MuEx.exists_measure_of_lists
+#print axioms NoisyA.MuEx.aux_family
+#print axioms NoisyA.MuEx.lists_of_theoremA
+#print axioms NoisyA.muExists
+
+-- Noisy/TheoremA/Normalise.lean
+#print axioms NoisyA.Normalise.R2_eq
+#print axioms NoisyA.Normalise.R2_nonneg
+#print axioms NoisyA.Normalise.R2_le
+#print axioms NoisyA.mt_succ_le_d
+#print axioms NoisyA.integral_xi
+#print axioms NoisyA.integral_xi_sq
+#print axioms NoisyA.integral_xi_sq_mt
+#print axioms NoisyA.integral_xi_mul_trace
+#print axioms NoisyA.integral_xi_lmon
+#print axioms NoisyA.integral_xi_sq_le
+#print axioms NoisyA.abs_integral_xi_lmon_le
+#print axioms NoisyA.integral_decomp
+#print axioms NoisyA.integral_R2_mul_bounds
+#print axioms NoisyA.abs_integral_xi_sub_le
+#print axioms NoisyA.step3_bound
+
+-- Noisy/TheoremA/OneStep.lean
+#print axioms NoisyA.OneStep.trace_effStep_re
+#print axioms NoisyA.OneStep.scalar_core
+#print axioms NoisyA.OneStep.oneStep_rho
+#print axioms NoisyA.OneStep.oneStep
+#print axioms NoisyA.OneStep.lemma5
+
+-- Noisy/TheoremA/Pathwise.lean
+#print axioms NoisyA.effStep_kraus_herm
+#print axioms NoisyA.trace_pow_unitary_conj
+#print axioms NoisyA.pathwise_step1
+#print axioms NoisyA.pathwise_zeroth
+#print axioms NoisyA.pathwise_first
+#print axioms NoisyA.pathwise_monC
+#print axioms NoisyA.pathwise_first_full
+#print axioms NoisyA.noiseL_bounds
+
+-- Noisy/TheoremA/ProdMoments.lean
+#print axioms NoisyA.ProdMoments.prodMoments
+#print axioms NoisyA.ProdMoments.chain_rec
+
+-- Noisy/TheoremA/Product.lean
+#print axioms NoisyA.mem_PW
+#print axioms NoisyA.prod_expand_le
+#print axioms NoisyA.prod_expand_unif
+#print axioms NoisyA.prod_expand_finset
+#print axioms NoisyA.alg_id
+#print axioms NoisyA.Lop_eq_sum_PWp
+#print axioms NoisyA.Lmat_diag
+#print axioms NoisyA.Lmat_tri
+#print axioms NoisyA.Lmat_offrow_le
+#print axioms NoisyA.abs_Lmat_le
+#print axioms NoisyA.prod_gronwall_b
+#print axioms NoisyA.prod_gronwall_a
+#print axioms NoisyA.abs_eulErr_le
+
+-- Noisy/TheoremA/Proof.lean
+#print axioms NoisyA.theoremA_b
+#print axioms NoisyA.theoremA_a
+#print axioms NoisyA.theoremA_entropy_b
+#print axioms NoisyA.theoremA_entropy_a
+#print axioms NoisyA.muExists
+
+-- Noisy/TheoremA/ProofA.lean
+#print axioms NoisyA.ProofA.theoremA_b
+#print axioms NoisyA.ProofA.theoremA_a
+
+-- Noisy/TheoremA/ProofEntropy.lean
+#print axioms NoisyA.entropy_core
+#print axioms NoisyA.entropy_b_of_moments
+#print axioms NoisyA.entropy_a_of_moments
+
+-- Noisy/TheoremA/Prop11.lean
+#print axioms NoisyA.Prop11.errScale_le
+#print axioms NoisyA.Prop11.integral_sq_sub_eq
+#print axioms NoisyA.Prop11.prop11_b
+#print axioms NoisyA.Prop11.prop11_a
+
+-- Noisy/TheoremA/Rates.lean
+#print axioms NoisyA.Rates.abs_vRate_sub_vB_le
+#print axioms NoisyA.Rates.abs_vStar_sub_vB_le
+#print axioms NoisyA.Rates.abs_vMix_sub_vB_le
+#print axioms NoisyA.Rates.abs_vB_sub_vEff_le
+#print axioms NoisyA.Rates.abs_vEff_sub_vRate_le
+#print axioms NoisyA.Rates.abs_vStar_sub_vRate_le
+#print axioms NoisyA.Rates.abs_vMix_sub_vRate_le
+#print axioms NoisyA.Rates.sK_le
+#print axioms NoisyA.Rates.gRate_le
+#print axioms NoisyA.Rates.le_gRate
+#print axioms NoisyA.Rates.abs_gEff_sub_gRate_le'
+#print axioms NoisyA.Rates.abs_gPrime_sub_gRate_le
+#print axioms NoisyA.Rates.abs_eta1_sub_gRate_le
+#print axioms NoisyA.Rates.vRate_le
+#print axioms NoisyA.Rates.vEff_le
+#print axioms NoisyA.Rates.trace_Cstar_sq_div_le
+#print axioms NoisyA.Rates.eps_eta_mul_le
+
+-- Noisy/TheoremA/Step2.lean
+#print axioms NoisyA.Step2.integral_trace_word
+#print axioms NoisyA.Step2.integral_trace_noise
+#print axioms NoisyA.Step2.integral_c1_CB
+#print axioms NoisyA.Step2.integral_c2
+#print axioms NoisyA.Step2.integral_cN
+#print axioms NoisyA.Step2.integral_step2
+#print axioms NoisyA.Step2.integral_re_step2
+#print axioms NoisyA.Step2.abs_integral_re_step2_sub_le
+#print axioms NoisyA.Step2.abs_integral_re_step2_sub_le_NF
+#print axioms NoisyA.Step2.mt_eq_mtr
+#print axioms NoisyA.Step2.integral_step2_pathwise
+#print axioms NoisyA.Step2.abs_integral_step2_pathwise_sub_le
+
+-- Noisy/TheoremA/Tools/NoiseBounds.lean
+#print axioms NoisyA.NoiseBounds.noise_pow_le
+#print axioms NoisyA.NoiseBounds.noise_cross_le
+#print axioms NoisyA.NoiseBounds.noise_add_le
+
+-- Noisy/TheoremA/Tools/PolyMat.lean
+#print axioms NoisyA.PolyMat.coeff_bound
+#print axioms NoisyA.PolyMat.add_smul_pow
+#print axioms NoisyA.PolyMat.trace_coef_one
+#print axioms NoisyA.PolyMat.trace_coef_two
+#print axioms NoisyA.PolyMat.IsPolyMat.mul
+#print axioms NoisyA.PolyMat.IsPolyMat.pow
+#print axioms NoisyA.PolyMat.poly_tail_le
+#print axioms NoisyA.PolyMat.trace_re_tail_le
+#print axioms NoisyA.PolyMat.IsPolyMat.trace_re_sub_le
+#print axioms NoisyA.PolyMat.trace_re_add_smul_pow_tail_le
+
+-- PcgLean headline theorems (these had no `#print axioms` line of their own)
+#print axioms PCG.thm11
+#print axioms PCG.thm11_of_cert
+#print axioms PCG.thm11_q2

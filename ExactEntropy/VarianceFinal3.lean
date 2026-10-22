@@ -20,5 +20,3 @@ theorem theoremVar3_final : TheoremVar3Final := by
   exact Od.var_S_od hd B htr hε t
 
 end ExactEntropyStatement
-
-#print axioms ExactEntropyStatement.theoremVar3_final

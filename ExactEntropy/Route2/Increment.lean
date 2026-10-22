@@ -621,11 +621,3 @@ theorem D_hs_le (hd : 0 < d) {F C' : Mat} (hF : IsUnit F.det) (hC : C'.IsHermiti
   exact pow_le_pow_left₀ (Rqc.hs_nonneg _) (hs_Dinc_le hd hF hC hε0 hε1 hlo hhi) 2
 
 end Route2
-
-#print axioms Route2.D_split
-#print axioms Route2.S_diff_frame
-#print axioms Route2.Drel_frame_le
-#print axioms Route2.hs_Dinc_le
-#print axioms Route2.D_hs_le
-#print axioms Route2.trace_Y0_sq
-#print axioms Route2.q_le_one

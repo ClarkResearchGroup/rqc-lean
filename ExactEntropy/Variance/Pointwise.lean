@@ -379,6 +379,3 @@ theorem dG_pointwise (a : ℝ) (ha : 0 < a) :
 end
 end Pointwise
 end Variance
-
-#print axioms Variance.Pointwise.G_le_Gbar
-#print axioms Variance.Pointwise.dG_pointwise
