@@ -378,7 +378,6 @@ theorem covB_eq_brownian {k : ℕ} (τ : ℝ) :
     rw [← hFsum] at hnice
     exact hnice
   rw [hRHS.deriv]
-  have hDne : ((k + 2 : ℕ) : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
   have hc1 : ((1 : Fin (k + 2)) : ℝ) = 1 := by
     have hv : ((1 : Fin (k + 2)) : ℕ) = 1 := by
       rw [Fin.val_one']; exact Nat.mod_eq_of_lt (by omega)

@@ -30,7 +30,6 @@ theorem split_real (z d Z m2 m3 a g Gb : ℝ) (hz : 0 < z) (hz1 : z < 1)
     (hbad : g ≤ d * Gb) :
     g ≤ (1065 / 1000 : ℝ) * a + (2148 / 1000 : ℝ) * (m3 / z ^ 3) / a
         + 2 * (m2 / z ^ 2) * Real.log a ^ 2 + d * Gb / (1 - z) ^ 2 * (Z - 1) ^ 2 := by
-  have h1z : 0 < 1 - z := by linarith
   have hlog : 0 ≤ Real.log a ^ 2 := sq_nonneg _
   have t4 : 0 ≤ d * Gb / (1 - z) ^ 2 * (Z - 1) ^ 2 := by positivity
   by_cases hzZ : z ≤ Z

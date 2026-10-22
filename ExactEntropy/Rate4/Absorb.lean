@@ -17,7 +17,6 @@ namespace Rate4
 theorem absorb4 (d q ε τ c : ℝ) (hd : 1 ≤ d) (hq : q ≤ ε) (hτ : 0 ≤ τ) (hc : 0 ≤ c) :
     q * (τ / d ^ 2 * (15.01 + 15.48 * Real.log d + 0.51 * τ) + c / d ^ 2)
       ≤ ε ^ 2 / 2 + (Rate3.Pt τ * (1 + Real.log d) + c) ^ 2 / (2 * d ^ 4) := by
-  have hd0 : (0 : ℝ) < d := by linarith
   have hL0 : 0 ≤ Real.log d := Real.log_nonneg (by linarith)
   set L := Real.log d with hLdef
   -- τ(15.01+15.48L+0.51τ) ≤ P(τ)(1+L): coefficientwise, 15.01 ≤ 15.5, 15.48 ≤ 15.5.
@@ -26,7 +25,6 @@ theorem absorb4 (d q ε τ c : ℝ) (hd : 1 ≤ d) (hq : q ≤ ε) (hτ : 0 ≤ 
     nlinarith [mul_nonneg hτ hL0, mul_nonneg (mul_nonneg hτ hτ) hL0, hτ, hL0]
   set A := τ / d ^ 2 * (15.01 + 15.48 * L + 0.51 * τ) + c / d ^ 2 with hAdef
   set M := (Rate3.Pt τ * (1 + L) + c) / d ^ 2 with hMdef
-  have hXnn : 0 ≤ (15.01 + 15.48 * L + 0.51 * τ) := by linarith
   have hA0 : 0 ≤ A := by rw [hAdef]; positivity
   have hAM : A ≤ M := by
     rw [hAdef, hMdef]
@@ -34,7 +32,6 @@ theorem absorb4 (d q ε τ c : ℝ) (hd : 1 ≤ d) (hq : q ≤ ε) (hτ : 0 ≤ 
         = (τ * (15.01 + 15.48 * L + 0.51 * τ) + c) / d ^ 2 := by field_simp
     rw [this]
     gcongr
-  have hM0 : 0 ≤ M := le_trans hA0 hAM
   have hA2M2 : A ^ 2 ≤ M ^ 2 := pow_le_pow_left₀ hA0 hAM 2
   have hMsq : M ^ 2 = (Rate3.Pt τ * (1 + L) + c) ^ 2 / d ^ 4 := by
     rw [hMdef]; field_simp

@@ -339,7 +339,6 @@ theorem abs_eval_le {l : List Term} {k : ℕ} (N K : ℕ) {ρ : ℚ}
   classical
   set S : ℝ := ξ ^ k * (ξ + ι) ^ 3 with hS
   have hS0 : 0 ≤ S := by positivity
-  have hρ' : (0 : ℝ) < ρ := by exact_mod_cast hρ
   set P : Finset (ℕ × ℕ) := (pairs N).toFinset with hP
   set h : ℕ × ℕ → ℝ := fun p => (coeff l p.1 p.2 : ℝ) with hh
   set M : ℕ × ℕ → ℝ := fun p => (coeff (majorant l) p.1 p.2 : ℝ) with hM
@@ -406,7 +405,6 @@ theorem abs_eval_le {l : List Term} {k : ℕ} (N K : ℕ) {ρ : ℚ}
         have hpow : (ρ : ℝ) ^ (i + j) = (ρ : ℝ) ^ (3 + k) * (ρ : ℝ) ^ (i + j - 3 - k) := by
           rw [← pow_add]; congr 1; omega
         rw [hpow]
-        have hρk : (ρ : ℝ) ^ (3 + k) ≠ 0 := by positivity
         calc |h (i, j)| * (ξ ^ i * ι ^ j) ≤ M (i, j) * (S * (ρ : ℝ) ^ (i + j - 3 - k)) :=
               mul_le_mul (hhM _) hmono (by positivity) (hM0 _)
           _ = _ := by field_simp

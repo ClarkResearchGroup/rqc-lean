@@ -66,7 +66,6 @@ private lemma log_sq_bound (d : ℝ) (hd : 16 ≤ d) : (1 + Real.log d) ^ 2 ≤ 
 /-- AM–GM absorption of the `q`-linear errors -/
 theorem absorb (d q ε τ : ℝ) (hd : 16 ≤ d) (hq : q ≤ ε) (hτ : 0 ≤ τ) :
     q * (τ / d ^ 2 * (15.01 + 15.48 * Real.log d + 0.51 * τ)) ≤ ε ^ 2 / 2 + 0.445 * Pt τ ^ 2 / d ^ 3 := by
-  have hd0 : (0 : ℝ) < d := by linarith
   have hL0 : 0 ≤ Real.log d := Real.log_nonneg (by linarith)
   set L := Real.log d with hLdef
   -- τ(15.01+15.48L+0.51τ) ≤ P(τ)(1+L): coefficientwise, 15.01 ≤ 15.5, 15.48 ≤ 15.5.
@@ -75,12 +74,10 @@ theorem absorb (d q ε τ : ℝ) (hd : 16 ≤ d) (hq : q ≤ ε) (hτ : 0 ≤ τ
     nlinarith [mul_nonneg hτ hL0, mul_nonneg (mul_nonneg hτ hτ) hL0, hτ, hL0]
   set A := τ / d ^ 2 * (15.01 + 15.48 * L + 0.51 * τ) with hAdef
   set M := Pt τ * (1 + L) / d ^ 2 with hMdef
-  have hXnn : 0 ≤ (15.01 + 15.48 * L + 0.51 * τ) := by linarith
   have hA0 : 0 ≤ A := by rw [hAdef]; positivity
   have hAM : A ≤ M := by
     rw [hAdef, hMdef, div_mul_eq_mul_div]
     gcongr
-  have hM0 : 0 ≤ M := le_trans hA0 hAM
   have hA2M2 : A ^ 2 ≤ M ^ 2 := pow_le_pow_left₀ hA0 hAM 2
   -- M² ≤ 0.89·P(τ)²/d³, from log_sq_bound scaled by P(τ)² ≥ 0
   have hMsq : M ^ 2 ≤ 0.89 * Pt τ ^ 2 / d ^ 3 := by

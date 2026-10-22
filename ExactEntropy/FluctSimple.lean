@@ -13,7 +13,7 @@ Proposition fluct gives `Φ_fl ≤ 2√V(√ℳ + e⁻¹) + (5 + 4Λ₀ + 4L_�
 
   V  = τ²/(2d²) (1 − d⁻²) e^{τ(d−1)/d²},
   ℳ  = e^{6τ/d} [(1+τ)² + 8τ³/(3d) + 4τ⁴/d² + (33/5) τ ε e^{13τε/d²}],
-  0 ≤ Λ₀ ≤ 0.511 τ,   L_𝒜 = d Λ₀ + (d−1) log(d/2).
+  Λ₀ ≤ 0.511 τ (in the paper also Λ₀ ≥ 0, which the corollary does not use),   L_𝒜 = d Λ₀ + (d−1) log(d/2).
 
 Corollary Phiflsimple: if `d ≥ 16`, `0 ≤ τ ≤ d/8`, `0 ≤ ε ≤ 1/33`, then the right-hand side is at
 most `[τ(2.75 + 2.61τ) + τ²(1.16τ + 2.27 log(d/2))]/d + 2.84 τ²(1 + 0.41τ)/d²`.
@@ -63,7 +63,6 @@ theorem exp_small : exp (1/100) ≤ 1.02 := by
 theorem Vb_le (d τ : ℝ) (hd : 16 ≤ d) (hτd : τ ≤ d/8) :
     Vb d τ ≤ 0.5667 * τ^2 / d^2 := by
   unfold Vb
-  have hd0 : 0 < d := by linarith
   have hd2 : 0 < d^2 := by positivity
   have h1 : 1 - 1/d^2 ≤ 1 := by
     have : 0 ≤ 1/d^2 := by positivity
@@ -74,7 +73,6 @@ theorem Vb_le (d τ : ℝ) (hd : 16 ≤ d) (hτd : τ ≤ d/8) :
     refine le_trans (exp_le_exp.mpr ?_) exp_eighth
     rw [div_le_iff₀ hd2]
     nlinarith
-  have hτ2 : 0 ≤ τ^2 / (2*d^2) := by positivity
   calc τ^2 / (2*d^2) * (1 - 1/d^2) * exp (τ*(d-1)/d^2)
       ≤ τ^2 / (2*d^2) * 1 * 1.1333 := by gcongr
     _ = 0.56665 * τ^2 / d^2 := by ring

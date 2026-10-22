@@ -262,7 +262,6 @@ theorem mom_abstract (Z G m2 : Ω → ℝ) (hZm : Measurable Z)
   set c2 : ℝ := 2 * √2 with hc2
   set c3 : ℝ := 16 * (L + Λ0 + 3 / 2) with hc3
   have hc10 : 0 ≤ c1 := by positivity
-  have hc20 : 0 ≤ c2 := by positivity
   have hc30 : 0 ≤ c3 := by positivity
   -- pointwise domination
   have hpt : ∀ ω, |Real.log (Z ω) - (Z ω - 1) + (Z ω - 1) ^ 2 / 2| + |G ω * (Z ω - 1) ^ 3|
@@ -273,7 +272,6 @@ theorem mom_abstract (Z G m2 : Ω → ℝ) (hZm : Measurable Z)
     have hGabs : |G ω * (Z ω - 1) ^ 3| = |G ω| * (|Z ω - 1| * (Z ω - 1) ^ 2) := by
       rw [abs_mul, abs_pow, e3]
     have hA0 : 0 ≤ |Z ω - 1| * (Z ω - 1) ^ 2 := by positivity
-    have hsm : 0 ≤ √(m2 ω) := Real.sqrt_nonneg _
     have h4 : 0 ≤ (Z ω - 1) ^ 4 := by positivity
     by_cases hω : 1 / 2 ≤ Z ω
     · have hr := cub_r3_le (Z ω - 1) (by linarith)
@@ -298,7 +296,6 @@ theorem mom_abstract (Z G m2 : Ω → ℝ) (hZm : Measurable Z)
       have hlz : Real.log z0 ≤ Real.log (Z ω) := Real.log_le_log hz0 (hZb ω)
       have hl0 : Real.log (Z ω) ≤ 0 := Real.log_nonpos hZ0.le (by linarith)
       have hζ1 : Z ω - 1 < -1 / 2 := by linarith
-      have hζ2 : -1 < Z ω - 1 := by linarith
       have hsq1 : (Z ω - 1) ^ 2 ≤ 1 := by nlinarith
       have hsq2 : 1 / 4 ≤ (Z ω - 1) ^ 2 := by nlinarith
       have h16 : 1 ≤ 16 * (Z ω - 1) ^ 4 := by nlinarith
@@ -348,7 +345,6 @@ theorem mom_abstract (Z G m2 : Ω → ℝ) (hZm : Measurable Z)
   rw [e2] at hCS2
   rw [e3, e2] at hCS3
   have hV0 : 0 ≤ V := le_trans (integral_nonneg fun ω => sq_nonneg _) hV
-  have hU0 : 0 ≤ U := le_trans (integral_nonneg fun ω => by positivity) hU
   have hsU : √(∫ ω, (Z ω - 1) ^ 4 ∂μ) ≤ √U := Real.sqrt_le_sqrt hU
   have hK1 : ∫ ω, |Z ω - 1| * (Z ω - 1) ^ 2 ∂μ ≤ √(V * U) := by
     rw [Real.sqrt_mul hV0]
