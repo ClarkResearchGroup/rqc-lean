@@ -767,7 +767,7 @@ theorem entAbsDev_le_two_log {d : ℕ} (hd : 0 < d) (lam : Fin d → ℝ) (h0 : 
 /-! ## The scalar heart of the Loewner modulus -/
 
 theorem scalar_step {d : ℕ} (lam dd : Fin d → ℝ) (h1 : ∑ i, lam i = 1) (hd1 : ∑ i, dd i = 1)
-    {r : ℝ} (_hr : 0 < r) (hlo : ∀ j, r⁻¹ * lam j ≤ dd j) (hhi : ∀ j, dd j ≤ r * lam j)
+    {r : ℝ} (hlo : ∀ j, r⁻¹ * lam j ≤ dd j) (hhi : ∀ j, dd j ≤ r * lam j)
     (hl0 : ∀ j, 0 ≤ lam j) :
     -∑ j, dd j * Real.log (lam j) - entVec lam ≤ (r - r⁻¹) / 2 * Rqc.entAbsDev lam := by
   have hS : entVec lam = -∑ i, lam i * Real.log (lam i) := by simp [entVec, h1]
@@ -884,7 +884,7 @@ theorem vnEntropy_loewner_one {d : ℕ} (hd : 0 < d) {X Y : Matrix (Fin d) (Fin 
   have hSσ : Rqc.vnEntropy σ = -∑ i, hσ.posSemidef.1.eigenvalues i * Real.log (hσ.posSemidef.1.eigenvalues i) := by
     rw [vnEntropy_of_isHermitian hσH]; simp [entVec, hμ1]
   have hsc := scalar_step lam (fun j => ((Vᴴ * σ * V) j j).re) hlam1 hsumd
-    (r := b / a) (by positivity)
+    (r := b / a)
     (fun j => by
       have := (hb' j).1
       rw [hdiagρ j] at this

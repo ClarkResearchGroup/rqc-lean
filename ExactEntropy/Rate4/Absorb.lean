@@ -3,7 +3,7 @@ import ExactEntropy.Rate3.Defs
 /-!
 # Rate note 4, §2/§5: the AM–GM absorption at order `d⁻⁴` (l. 165–167, 326, 334–337)
 
-`absorb4`: for `0 ≤ q ≤ ε`, `c ≥ 0`, `d ≥ 1`,
+`absorb4`: for `q ≤ ε`, `τ ≥ 0`, `c ≥ 0`, `d ≥ 1`,
 `q(τ/d²·(15.01 + 15.48 log d + 0.51τ) + c/d²) ≤ ε²/2 + (P(τ)(1 + log d) + c)²/(2d⁴)`
 (`τ(15.01 + 15.48L + 0.51τ) ≤ P(τ)(1+L)` coefficientwise as in `Rate3.absorb`; then `qA ≤ εA ≤ ε²/2 + A²/2`).
 `c = 0` gives Theorem 1; `c = τ/2` (the `φ_d → φ` gap of [PG] Lemma 1) gives Corollary 1.2.

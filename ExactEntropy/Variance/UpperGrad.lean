@@ -344,7 +344,6 @@ theorem two_sided {Y : Mat} (hY : Y.PosDef) (s : ℕ) (u v : Rqc.UG d) :
   rw [step_swap hFs, step_swap hFs, step_swap hHs, step_swap hHs, hBB]
   set m := min (2 * ε * hs ((u : Mat) - (v : Mat))) (2 * ε) with hm
   set η := m / (1 - ε) with hη
-  have hm0 : 0 ≤ m := le_min (mul_nonneg (by linarith) (hs_nonneg _)) (by linarith)
   have hηm : η ≤ 2 * ε / (1 - ε) := div_le_div_of_nonneg_right (min_le_right _ _) h1ε.le
   have hη1 : 0 < 1 - η := by
     have : η < 1 := lt_of_le_of_lt hηm (by rw [div_lt_one h1ε]; linarith)

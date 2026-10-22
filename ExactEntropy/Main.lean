@@ -54,7 +54,6 @@ theorem main_explicit
     |∫ U, Fluct.S B t U ∂(Walk.P t) - (log d - EulerMaclaurin.D τ)|
       ≤ CleanFromExplicit.RHSp d τ ε q cc := by
   dsimp only
-  have hdR : (16 : ℝ) ≤ d := by exact_mod_cast hd
   have hε0 : 0 ≤ Rqc.PowerSums.ε (stepC B) := Rqc.PowerSums.eps_nonneg _
   have hκ0 : 0 ≤ Rqc.PowerSums.κ d (stepC B) := (Rqc.PowerSums.κ_pos (by omega) _ hp2).le
   have hτ0 : 0 ≤ Rqc.PowerSums.κ d (stepC B) * (t : ℝ) := mul_nonneg hκ0 (Nat.cast_nonneg t)
@@ -104,7 +103,6 @@ theorem main_explicit_full (hB : IsUnit B.det) (htr : (stepMat B).trace.re = d) 
   have hd0 : (0 : ℝ) < d := by linarith
   have hε0 : 0 ≤ Rqc.PowerSums.ε (stepC B) := Rqc.PowerSums.eps_nonneg _
   have hκ0 : 0 ≤ Rqc.PowerSums.κ d (stepC B) := (Rqc.PowerSums.κ_pos (by omega) _ hp2).le
-  have hτ0 : 0 ≤ Rqc.PowerSums.κ d (stepC B) * (t : ℝ) := mul_nonneg hκ0 (Nat.cast_nonneg t)
   -- `η̄` : per-`m` bound and its consequence `η̄ ≤ q + cPivot(...) ≤ 1/11 < 1`
   have hq : |Rqc.PowerSums.p (stepC B) 3| / Rqc.PowerSums.p (stepC B) 2 ≤ Rqc.PowerSums.ε (stepC B) :=
     (div_le_iff₀ hp2).mpr (Rqc.PowerSums.abs_p3_le _)

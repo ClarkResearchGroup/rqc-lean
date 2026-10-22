@@ -7,7 +7,7 @@ import RqcLean.Spectral.PowerSums
 /-!
 # Rate note 3, §9: proof of Theorem 1 and Corollary 1.2 (l. 90–109, 379–399)
 
-* `absorb` (AM–GM, l. 392–395): `q(τ/d²)(15.01 + 15.48 log d + 0.51τ) ≤ ε²/2 + 0.445P(τ)²/d³` for `0 ≤ q ≤ ε`, `d ≥ 16`
+* `absorb` (AM–GM, l. 392–395): `q(τ/d²)(15.01 + 15.48 log d + 0.51τ) ≤ ε²/2 + 0.445P(τ)²/d³` for `q ≤ ε`, `d ≥ 16`, `τ ≥ 0`
   (`τ(15.01 + 15.48L + 0.51τ) ≤ P(τ)(1+L)`, `(1+log d)²/d ≤ 0.8895` decreasing for `d ≥ e`);
 * `Rprime_le`: `R′(τ) ≤ 490(1+τ)⁵` (**proved** from `Rate2.Rcoef_le`: `P ≤ 15.5(1+τ)²`, `380 + 0.445·15.5² ≤ 490`);
 * **`Main.main_eps2`** (Theorem 1): `|E S_t − (log d − D(τ) − q_sΦ(τ,d) + g(τ)/d²)| ≤ 15.4ε² + R′(τ)/d³`, `q_s = p₃/p₂`;
@@ -128,15 +128,13 @@ theorem main_eps2 (hB : IsUnit B.det) (htr : (stepMat B).trace.re = d) (hd : 16 
       ≤ 15.4 * ε ^ 2 + Rate3.Rprime τ / (d : ℝ) ^ 3 := by
   intro ε τ qs
   have hdR : (16 : ℝ) ≤ d := by exact_mod_cast hd
-  have hd0 : (0 : ℝ) < d := by linarith
   have hκ := Rqc.PowerSums.κ_pos (by omega) _ hp2
   have hτ : 0 < τ := mul_pos hκ (by exact_mod_cast ht)
   set q := Rate2.qq (stepC B) with hqdef
-  have hq0 : 0 ≤ q := div_nonneg (abs_nonneg _) hp2.le
   have hqε : q ≤ ε := (div_le_iff₀ hp2).mpr (Rqc.PowerSums.abs_p3_le _)
   -- the parts
   have hdec := Rate2.decomp2 B (by omega) hB t
-  have hmom := Rate2.mom_bound B hB htr hd hε hp2 t ht hτd
+  have hmom := Rate2.mom_bound B hB htr hd hε hp2 t hτd
   have hreg := Rate3.regroup_T B t
   have hmean := Rate3.mean3 B hB htr hd hε hp2 t ht hτd
   have hcov := Rate3.cov3 B hB htr hd hε hp2 t ht hτd

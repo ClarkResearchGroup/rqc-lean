@@ -71,7 +71,7 @@ lemma one_sub_xs_sq_eq {q : ℝ} (hq : 2 ≤ q) : (1 - xs q) ^ 2 = (1 - beta q) 
   field_simp
   ring
 
-lemma xs_mul_one_sub_eq {q : ℝ} (_hq : 2 ≤ q) : xs q * (1 - xs q) = beta q / 2 := by
+lemma xs_mul_one_sub_eq (q : ℝ) : xs q * (1 - xs q) = beta q / 2 := by
   simp only [beta]
   ring
 

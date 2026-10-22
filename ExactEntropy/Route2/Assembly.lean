@@ -103,8 +103,6 @@ theorem kappa_le' (d Gb τ ε : ℝ) (hd : 16 ≤ d) (hτ : 0 ≤ τ) (hε0 : 0 
   have hsq : 1 / (1 - ε) ^ 2 ≤ (33 / 32) ^ 2 := by
     rw [← _root_.one_div_pow]; exact pow_le_pow_left₀ h1'.le h1 2
   have hb : bEps ε ≤ (33 / 32) ^ 2 := hsq
-  have hb0 : 0 ≤ bEps ε := by unfold bEps; positivity
-  have hpos : 0 ≤ deltaEps ε + 1 / Real.sqrt d := by positivity
   have T3 : (deltaEps ε + 1 / Real.sqrt d) * Real.sqrt M ≤ (1 / 16 + 1 / 4) * (0.7072 * s) :=
     mul_le_mul (by linarith) hsM (Real.sqrt_nonneg _) (by norm_num)
   have hin : 1 + 2 * Real.sqrt (G / d) + (deltaEps ε + 1 / Real.sqrt d) * Real.sqrt M
@@ -246,9 +244,6 @@ theorem dGm_split_23 {X : Mat} (hX : X.PosDef) (hd : 2 ≤ d) (a : ℝ) (ha : 0 
   set Z := Rqc.specSum id X / d with hZ
   set m2 := Rqc.specSum (fun x => x ^ 2) X / d with hm2
   set m3 := Rqc.specSum (fun x => x ^ 3) X / d with hm3
-  have hZ0 : 0 < Z := by
-    rw [hZ, Rqc.specSum_of_isHermitian hX.1]
-    exact div_pos (Finset.sum_pos (fun j _ => hp j) ⟨⟨0, hd0⟩, Finset.mem_univ _⟩) hdR
   have hm20 : 0 ≤ m2 := by
     rw [hm2, Rqc.specSum_of_isHermitian hX.1]
     exact div_nonneg (Finset.sum_nonneg fun j _ => by have := hp j; positivity) hdR.le
@@ -318,7 +313,9 @@ theorem int_LamSq_le (B : Mat) (hB : IsUnit B.det) (hd : 0 < d) {ε : ℝ} (hε0
   let τ : Fin 4 → ℝ := ![1, 2 * Real.sqrt (∫ V, g V ∂Walk.P t),
     Real.sqrt (∫ V, q V ∂Walk.P t), δ * Real.sqrt (∫ V, (d : ℝ) * q V ∂Walk.P t)]
   have key := Rqc.integral_le_sq_sum_of_integral_sq_le (Walk.P t) (Finset.univ : Finset (Fin 4)) y τ
-    (fun i _ => by fin_cases i <;> simp [τ]; positivity)
+    (fun i _ => by
+      fin_cases i <;> simp [τ]
+      all_goals positivity)
     (fun i _ => by
       fin_cases i
       · simp [y]
@@ -506,13 +503,11 @@ theorem combine_real (d t P IG IL Iq ε : ℝ) (hd : 0 < d) (ht : 0 ≤ t) (hP :
       + deltaEps ε * Real.sqrt (d * Iq)) ^ 2) :
     t * (Real.sqrt (P * IG) + Real.sqrt (8 * ε ^ 2 / d * P * (1 - ε)⁻¹ ^ 4 * IL)) ^ 2
       ≤ interBound' d (d * t * P) ε (d * IG) (d * Iq) := by
-  have h1 : 0 < 1 - ε := by linarith
   have hδ := deltaEps_nonneg hε0 hε
   set L0 := 1 + 2 * Real.sqrt IG + Real.sqrt Iq + deltaEps ε * Real.sqrt (d * Iq) with hL0
   have hL00 : 0 ≤ L0 := by positivity
   have hsIL : Real.sqrt IL ≤ L0 := by
     rw [Real.sqrt_le_left hL00]; exact hIL
-  have hsd : 0 < Real.sqrt d := Real.sqrt_pos.mpr hd
   have hb : 0 ≤ bEps ε := by unfold bEps; positivity
   -- `Lam' = bEps · L0`
   have hLam : Lam' d ε (d * IG) (d * Iq) = bEps ε * L0 := by

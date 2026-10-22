@@ -600,7 +600,7 @@ theorem loc_logIII {q : ℝ} (hq : 2 ≤ q) :
     Real.log (xs q) + Real.log (1 - xs q) = Real.log (beta q) + Real.log (1 / 2) := by
   obtain ⟨hx0, hx1⟩ := xs_mem_Ioo hq
   obtain ⟨hb0, hb1⟩ := beta_mem_Ioo hq
-  have h := xs_mul_one_sub_eq hq
+  have h := xs_mul_one_sub_eq q
   have h2 : Real.log (xs q * (1 - xs q)) = Real.log (beta q / 2) := by rw [h]
   rw [Real.log_mul (by linarith) (by linarith), Real.log_div (by linarith) (by norm_num)] at h2
   have : Real.log (1 / 2 : ℝ) = -Real.log 2 := by rw [Real.log_div (by norm_num) (by norm_num)]; simp

@@ -148,7 +148,7 @@ lemma neg_f1_le {τ x : ℝ} (hτ : 0 ≤ τ) (hx0 : 0 ≤ x) (hx1 : x ≤ 1) : 
   have hq : -(1 - (2 + τ) * x + τ * x ^ 2) ≤ τ * x + 1 := by nlinarith [mul_nonneg hy hx0]
   nlinarith [mul_le_mul_of_nonneg_left hq hpos.le, mul_le_mul_of_nonneg_left he hpos.le]
 
-lemma f2_nonpos_of_le_one {τ x : ℝ} (hτ : 0 < τ) (hτ1 : τ ≤ 1) (_hx0 : 0 ≤ x) (hx1 : x ≤ 1) :
+lemma f2_nonpos_of_le_one {τ x : ℝ} (hτ : 0 < τ) (hτ1 : τ ≤ 1) (hx1 : x ≤ 1) :
     f2 τ x ≤ 0 := by
   unfold f2
   apply mul_nonpos_of_nonpos_of_nonneg _ (exp_pos _).le
@@ -202,7 +202,7 @@ lemma integral_pos_neg_parts {τ : ℝ} (hτ : 0 < τ) :
   rcases le_or_gt τ 1 with h1 | h1
   · have hle : ∀ t ∈ Set.uIcc (0:ℝ) 1, f2 τ t ≤ 0 := by
       intro t ht; rw [Set.uIcc_of_le zero_le_one] at ht
-      exact f2_nonpos_of_le_one hτ h1 ht.1 ht.2
+      exact f2_nonpos_of_le_one hτ h1 ht.2
     constructor
     · rw [intervalIntegral.integral_congr (g := fun _ => (0:ℝ))
         (fun t ht => max_eq_right (hle t ht))]

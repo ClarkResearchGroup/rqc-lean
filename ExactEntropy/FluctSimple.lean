@@ -116,7 +116,7 @@ theorem Mb_le (d τ ε : ℝ) (hd : 16 ≤ d) (hτ : 0 ≤ τ) (hτd : τ ≤ d/
 
 /-- Corollary Phiflsimple. -/
 theorem Phifl_simple (d τ ε Λ0 : ℝ) (hd : 16 ≤ d) (hτ : 0 ≤ τ) (hτd : τ ≤ d/8)
-    (hε0 : 0 ≤ ε) (hε : ε ≤ 1/33) (hΛ0 : 0 ≤ Λ0) (hΛ : Λ0 ≤ 0.511*τ) :
+    (hε0 : 0 ≤ ε) (hε : ε ≤ 1/33) (hΛ : Λ0 ≤ 0.511*τ) :
     2 * sqrt (Vb d τ) * (sqrt (Mb d τ ε) + exp (-1)) + (5 + 4*Λ0 + 4*LA d Λ0) * Vb d τ
     ≤ (τ*(2.75 + 2.61*τ) + τ^2*(1.16*τ + 2.27*log (d/2))) / d + 2.84*τ^2*(1 + 0.41*τ)/d^2 := by
   have hd0 : 0 < d := by linarith
@@ -129,7 +129,6 @@ theorem Phifl_simple (d τ ε Λ0 : ℝ) (hd : 16 ≤ d) (hτ : 0 ≤ τ) (hτd 
     have : 0 ≤ τ^2 / (2*d^2) := by positivity
     exact mul_nonneg (mul_nonneg this h1') (exp_pos _).le
   have hM := Mb_le d τ ε hd hτ hτd hε0 hε
-  have hM0 : 0 ≤ Mb d τ ε := by unfold Mb; positivity
   have hlog : 0 ≤ log (d/2) := log_nonneg (by linarith)
   -- √V ≤ 0.7528 τ/d
   have hsV : sqrt (Vb d τ) ≤ 0.7528 * τ / d := by
@@ -149,9 +148,6 @@ theorem Phifl_simple (d τ ε Λ0 : ℝ) (hd : 16 ≤ d) (hτ : 0 ≤ τ) (hτd 
         rw [mul_pow]; have : 0 ≤ (1 + 1.19*τ)^2 := by positivity
         nlinarith
   have he := exp_neg_one
-  have he0 : 0 ≤ exp (-1) := (exp_pos _).le
-  have hsV0 : 0 ≤ sqrt (Vb d τ) := sqrt_nonneg _
-  have hsM0 : 0 ≤ sqrt (Mb d τ ε) := sqrt_nonneg _
   -- first term
   have hT1 : 2 * sqrt (Vb d τ) * (sqrt (Mb d τ ε) + exp (-1))
       ≤ (2.75*τ + 2.61*τ^2) / d := by
@@ -164,10 +160,6 @@ theorem Phifl_simple (d τ ε Λ0 : ℝ) (hd : 16 ≤ d) (hτ : 0 ≤ τ) (hτd 
   -- second term
   have hLA : LA d Λ0 ≤ d * (0.511*τ + log (d/2)) := by
     unfold LA
-    nlinarith
-  have hcoef : 0 ≤ 5 + 4*Λ0 + 4*LA d Λ0 := by
-    unfold LA
-    have : 0 ≤ (d-1) * log (d/2) := by apply mul_nonneg (by linarith) hlog
     nlinarith
   have hT2 : (5 + 4*Λ0 + 4*LA d Λ0) * Vb d τ
       ≤ (1.16*τ^3 + 2.27*τ^2*log (d/2)) / d + (2.84*τ^2 + 1.16*τ^3) / d^2 := by

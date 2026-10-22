@@ -46,7 +46,7 @@ theorem main_eps4_q (hB : IsUnit B.det) (htr : (stepMat B).trace.re = d) (hd : 1
   set q := Rate2.qq (stepC B) with hqdef
   -- the parts
   have hdec := Rate2.decomp2 B (by omega) hB t
-  have hmom := Rate4.cubic_bound B hB htr hd hε hp2 t ht hτd
+  have hmom := Rate4.cubic_bound B hB htr hd hε hp2 t hτd
   have hreg := Rate3.regroup_T B t
   have hmean := Rate3.mean3 B hB htr hd hε hp2 t ht hτd
   have hcov := Rate3.cov3 B hB htr hd hε hp2 t ht hτd
@@ -147,7 +147,6 @@ theorem main_eps4 (hB : IsUnit B.det) (htr : (stepMat B).trace.re = d) (hd : 16 
   simp only at h
   have hdR : (1 : ℝ) ≤ d := by exact_mod_cast (show 1 ≤ d by omega)
   have hτ0 : 0 ≤ τ := mul_nonneg (Rqc.PowerSums.κ_pos (by omega) _ hp2).le (Nat.cast_nonneg t)
-  have hq0 : 0 ≤ Rate2.qq (stepC B) := div_nonneg (abs_nonneg _) hp2.le
   have hqε : Rate2.qq (stepC B) ≤ ε := (div_le_iff₀ hp2).mpr (Rqc.PowerSums.abs_p3_le _)
   have hab := Rate4.absorb4 d (Rate2.qq (stepC B)) ε τ 0 hdR hqε hτ0 le_rfl
   have hqdef' : |Rqc.PowerSums.p (stepC B) 3| / Rqc.PowerSums.p (stepC B) 2 = Rate2.qq (stepC B) := rfl

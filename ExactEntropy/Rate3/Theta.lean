@@ -208,7 +208,6 @@ theorem theta2_sharp (htr : (Setting.stepMat B).trace.re = d) (hd : 16 ≤ d)
         = 3 * (Rate2.epsP c * (Rqc.DiagMoments.omg d c * ((m : ℝ) - 1))) := by ring
     rw [e2, e1]; linarith
   obtain ⟨hg, -, hk, hl, hk111⟩ := Rate2.abs_deg3_le (c := c) (by omega) hp2
-  have hqκ : 0 ≤ q * κ := mul_nonneg hq0 hκ0
   have hb := Rate2.bulk2 B htr (by omega) hε m hm hmd
   set PP := Rate2.Psi2 B m
   set lam : ℝ := κ * ((d : ℝ) - 3) / (d : ℝ) ^ 2 with hlam_def
@@ -296,7 +295,6 @@ theorem theta11_sharp (htr : (Setting.stepMat B).trace.re = d) (hd : 16 ≤ d)
         = 3 * (Rate2.epsP c * (Rqc.DiagMoments.omg d c * ((m : ℝ) - 1))) := by ring
     rw [e2, e1]; linarith
   obtain ⟨hg, -, hk, hl, hk111⟩ := Rate2.abs_deg3_le (c := c) (by omega) hp2
-  have hqκ : 0 ≤ q * κ := mul_nonneg hq0 hκ0
   have hb := Rate2.bulk11 B htr (by omega) hε hp2 m hm hmd
   set PP := Rate2.Psi11 B m
   set lam : ℝ := -(κ * ((d : ℝ) + 3) / (d : ℝ) ^ 2) with hlam_def

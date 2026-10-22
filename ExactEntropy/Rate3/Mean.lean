@@ -113,22 +113,18 @@ theorem mean3_raw (hB : IsUnit B.det) (htr : (Setting.stepMat B).trace.re = d) (
   set τ := κ0 * t with hτ
   set D : ℝ := ((k + 1 : ℕ) : ℝ) with hD
   have hκpos : 0 < κ0 := Rqc.PowerSums.κ_pos (by omega) c hp2
-  have ht1 : (1 : ℝ) ≤ t := by exact_mod_cast ht
   have hτpos : 0 < τ := by positivity
   have hD16 : (16 : ℝ) ≤ D := by rw [hD]; exact_mod_cast hd
   have hD0 : 0 < D := by linarith
-  have hε0 : 0 ≤ Rqc.PowerSums.ε c := Rqc.PowerSums.eps_nonneg c
   -- the sum in `W_m` form
   have hsum : 1 / D * ∑ j ∈ Finset.Icc 1 (k + 1 - 1), (D - j) / j
         * (OneStep.zeta B (j + 1) ^ t - Real.exp (-(κ0 * t * j / D)))
       = ∑ m ∈ Finset.Icc 2 (k + 1), Rate.Wm (k + 1) m * (OneStep.zeta B m ^ t - Rate.zB (k + 1) τ m) := by
     rw [Nat.add_sub_cancel, Finset.mul_sum, ← mean3_reidx k]
     refine Finset.sum_congr rfl fun j hj => ?_
-    have hj1 : (1 : ℝ) ≤ j := by exact_mod_cast (Finset.mem_Icc.1 hj).1
     have ez : Real.exp (-(κ0 * t * j / D)) = Rate.zB (k + 1) τ (j + 1) := by
       rw [Rate.zB, hτ, hD]; congr 1; push_cast; ring
     rw [ez, Rate.Wm, hD]
-    have hj0 : (j : ℝ) ≠ 0 := by linarith
     push_cast
     rw [show (j : ℝ) + 1 - 1 = j by ring]
     field_simp
@@ -159,17 +155,15 @@ theorem mean3_raw (hB : IsUnit B.det) (htr : (Setting.stepMat B).trace.re = d) (
     rw [hg, hsum, hg1]
     unfold Phi
     rw [← hD, ← hS, hτ]
-    have hD2 : D + 2 ≠ 0 := by linarith
     field_simp
     ring
   rw [hid]
   -- the bounds
-  obtain ⟨hη0, -, hη⟩ := etab_le hd c hε hp2
+  obtain ⟨-, -, hη⟩ := etab_le hd c hε hp2
   obtain ⟨hc0, -⟩ := cE_le hd c hε
   have hξ8 : τ / ((k + 1 : ℕ) : ℝ) ≤ 1 / 8 := by rw [div_le_iff₀ hD0]; linarith
   have hR := mean3_rem_sum (k + 1) (by omega) τ (cE (k + 1) c) (etab (k + 1) c) hτpos hξ8 hc0
     (by linarith) e hdr
-  have h1ε : 0 < 1 - Rqc.PowerSums.ε c := by linarith
   have hA : |τ * (D - 1) / (2 * D ^ 2) * ϱ|
       ≤ τ / D * Rqc.PowerSums.ε c ^ 2 / (12 * (1 - Rqc.PowerSums.ε c) ^ 3) := by
     have h0 : 0 ≤ τ * (D - 1) / (2 * D ^ 2) := by
@@ -252,7 +246,6 @@ theorem mean3 (hB : IsUnit B.det) (htr : (Setting.stepMat B).trace.re = d) (hd :
   have hdR : (16 : ℝ) ≤ d := by exact_mod_cast hd
   have hd0 : (0 : ℝ) < d := by linarith
   have hκ0 := (Rqc.PowerSums.κ_pos (by omega) _ hp2).le
-  have hξ0 : 0 ≤ Rqc.PowerSums.κ d (Setting.stepC B) * t / d := by positivity
   have hξ : Rqc.PowerSums.κ d (Setting.stepC B) * t / d ≤ 1 / 8 := by
     rw [div_le_iff₀ hd0]; linarith
   have hq0 : 0 ≤ Rate2.qq (Setting.stepC B) := div_nonneg (abs_nonneg _) hp2.le

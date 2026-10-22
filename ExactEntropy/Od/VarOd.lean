@@ -30,7 +30,7 @@ open Variance Route2
 def VS3 (d ε τ : ℝ) : ℝ := τ * Gam3 d τ * (1 + 2.04 * ε) ^ 2 / d ^ 2
 
 theorem od_scalar (d τ ε g m Γ M : ℝ) (hd : 16 ≤ d) (hτ : 0 ≤ τ) (hε0 : 0 ≤ ε)
-    (hε : ε ≤ 1 / 33) (_hg0 : 0 ≤ g) (hg : g ≤ Γ) (hm : m ≤ M)
+    (hε : ε ≤ 1 / 33) (hg : g ≤ Γ) (hm : m ≤ M)
     (hΓ : 56.44 ≤ Γ) (hM : M * 56.44 ≤ bEps ε * Γ) :
     interBound' d τ ε g m ≤ τ * Γ * (1 + 2.04 * ε) ^ 2 / d ^ 2 := by
   have hd0 : 0 < d := by linarith
@@ -108,8 +108,6 @@ theorem var_S_od (hd : 16 ≤ d) (B : Mat)
     rw [hC] at h
     have hd1 : (0 : ℝ) ≤ (d : ℝ) ^ 2 - 1 := by nlinarith
     rw [hPdef, h, Complex.ofReal_re]; exact div_nonneg (Rqc.frobSq_nonneg _) hd1
-  have hIG0 : 0 ≤ IG := integral_nonneg fun V => vnGradSq_nonneg _
-  have hIq0 : 0 ≤ Iq := integral_nonneg fun V => qf_nonneg (Walk.X_posDef B hB _ V).1
   have hIL0 : 0 ≤ IL := integral_nonneg fun V => sq_nonneg _
   have hLam := int_LamSq_le B hB hd0 hε0 hε1 (t - 1)
   rw [integral_const_mul] at hLam
@@ -138,11 +136,10 @@ theorem var_S_od (hd : 16 ≤ d) (B : Mat)
   have hΓ := Gam3_ge d τ hdpos hτ0
   have hM : bEps ε * (1 + τ) * Real.exp (6.65 * τ / d) * 56.44 ≤ bEps ε * Gam3 d τ := by
     unfold Gam3; apply le_of_eq; ring
-  have hb0 : 0 ≤ bEps ε := by unfold bEps; positivity
   calc pvar t (Rqc.vnEntropy ∘ Walk.X B t) ≤ _ := hS
     _ ≤ interBound' d τ ε (d * IG) (d * Iq) := hcomb
     _ ≤ τ * Gam3 d τ * (1 + 2.04 * ε) ^ 2 / d ^ 2 :=
-        od_scalar d τ ε _ _ _ _ hdR hτ0 hε0 hε (by positivity) hg hm hΓ hM
+        od_scalar d τ ε _ _ _ _ hdR hτ0 hε0 hε hg hm hΓ hM
     _ = VS3 d ε τ := rfl
 
 end Od

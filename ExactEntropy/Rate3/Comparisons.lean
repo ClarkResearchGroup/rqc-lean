@@ -66,8 +66,6 @@ theorem cov3 {d : ℕ} (B : Matrix (Fin d) (Fin d) ℂ) (hB : IsUnit B.det)
   have tri : ∀ a b c e : ℝ, |a - b + c - e| ≤ |a| + |b| + |c| + |e| := fun a b c e => by
     have := abs_sub (a - b + c) e; have := abs_add_le (a - b) c; have := abs_sub a b; linarith
   refine (tri _ _ _ _).trans ?_
-  have hXL : 0 ≤ X * Real.log D := mul_nonneg hX0 hL
-  have hXτ : 0 ≤ X * τ := mul_nonneg hX0 hτ0
   nlinarith [hsplit, hI', hII', hg, hW, hγ, hS]
 
 theorem dz23 {d : ℕ} (B : Matrix (Fin d) (Fin d) ℂ) (hB : IsUnit B.det)
@@ -123,7 +121,6 @@ theorem dz23 {d : ℕ} (B : Matrix (Fin d) (Fin d) ℂ) (hB : IsUnit B.det)
     have := abs_sub (a - b + c - e) f; have := abs_sub (a - b + c) e
     have := abs_add_le (a - b) c; have := abs_sub a b; linarith
   refine (tri _ _ _ _ _).trans ?_
-  have hXL : 0 ≤ X * Real.log D := mul_nonneg hX0 hL
   nlinarith [hG, hsplit, hI', hII', hg, hW, hβ, hS]
 
 end Rate3
