@@ -6,7 +6,7 @@ import RqcLean.Spectral.PowerSums
 /-!
 # Od/StepM3: one step and iteration for `m̃₃` (od plan, row `StepM3`; `od_note.tex` Lemma M3, Thm mom (b))
 
-Conventions as in `Od/StepM2` (`C′ = cp C u`, `k = re tr C²/(d²−1)`, `κ = d k`, frame `Γ = Gam F`).
+Conventions as in `Od/StepM2` (`C′ = cj u C`, `k = re tr C²/(d²−1)`, `κ = d k`, frame `Γ = Gam F`).
 
 * `cubic_pathwise`: `|tr(ΓMΓMΓM)| ≤ c tr(Γ²MΓM)` for `Γ = KᴴK`, `−c ⪯ M ⪯ c`
   (`ΓMΓMΓ = PPᴴ`, `P = ΓMKᴴ`); with `M = C′ − a`, `c = 2ε` this is the note's `|tr N³| ≤ 2ε tr(ρN²)`;
@@ -252,13 +252,13 @@ theorem P1_m3n_le (hd : 2 ≤ d) (hBB : B * Bᴴ = 1 + C) (hC : C.IsHermitian) (
   have hv0 : 0 ≤ v := by positivity
   have hcq := cq_nonneg hε1 hε0
   -- the pathwise bound as a combination of five twirl integrands
-  have hpt : ∀ u, m3n (Fᴴ * (1 + cp C u) * F)
+  have hpt : ∀ u, m3n (Fᴴ * (1 + cj u C) * F)
       ≤ (d ^ 2 * c3) + (3 * d ^ 2) * reTrCp (Γ * Γ * Γ) C u + (-3 * d ^ 2 * c3) * reTrCp Γ C u
         + (-3 * d ^ 2 - 2 * d ^ 2 * cq ε) * (reTrCp Γ C u * reTrCp (Γ * Γ * Γ) C u)
         + (3 * d ^ 2 * c3 + d ^ 2 * c3 * v + d ^ 2 * cq ε * c3) * (reTrCp Γ C u ^ 2)
         + (d ^ 2 * cq ε) * reTrCpCp (Γ * Γ) Γ C u := by
     intro u
-    refine (m3n_path_le hT (cp_herm hC u) hε0 hε1 (cp_lo hlo u) (cp_hi hhi u)).trans
+    refine (m3n_path_le hT (isHermitian_cj hC u) hε0 hε1 (cj_lo hlo u) (cj_hi hhi u)).trans
       (le_of_eq ?_)
     unfold reTrCpCp reTrCp
     rw [hv]

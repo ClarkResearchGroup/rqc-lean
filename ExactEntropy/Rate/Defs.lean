@@ -13,8 +13,8 @@ without importing each other.
 * `Ub d τ ε` — eq. (U), bound for `E ζ⁴` (`ℳ = FluctSimple.Mb d τ ε`);
 * `r1`, `r2` — the relative errors of Lemmas P1, P2.
 
-`cb d` (`c_b` of Lemma diag4), `h4 d c` (the sphere moment `h₄ = E C̃₁₁⁴`) and `yP d c` (`y` of §3, `E u² = y`) are in
-`RqcLean/Haar/DiagMoments.lean` (`Rqc.DiagMoments.cb`, `h4`, `yP`).
+`fourthMomentConst d` (`c_b` of Lemma diag4), `h4 d c` (the sphere moment `h₄ = E C̃₁₁⁴`) and `yP d c` (`y` of §3, `E u² = y`) are in
+`RqcLean/Haar/DiagMoments.lean` (`Rqc.DiagMoments.fourthMomentConst`, `h4`, `yP`).
 -/
 
 open Real

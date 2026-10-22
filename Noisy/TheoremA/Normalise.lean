@@ -1,4 +1,5 @@
 import RqcLean.Haar.Twirl2
+import RqcLean.Haar.Twirl2Real
 import RqcLean.Analysis.Moments
 import Noisy.TheoremA.Statement
 import RqcLean.Matrix.Basic
@@ -175,11 +176,6 @@ theorem conjV_pow (U : UG d) (ρ : Mat d) (n : ℕ) :
       _ = star (U : Matrix (Fin d) (Fin d) ℂ) * (ρ ^ n * ρ) * (U : Matrix (Fin d) (Fin d) ℂ) := by
         rw [hUU, Matrix.mul_one]; simp only [Matrix.mul_assoc]
 
-theorem herm_conjV {ρ : Mat d} (hρ : ρ.IsHermitian) (U : UG d) :
-    (star (U : Matrix (Fin d) (Fin d) ℂ) * ρ * (U : Matrix (Fin d) (Fin d) ℂ)).IsHermitian := by
-  simpa [Matrix.star_eq_conjTranspose] using
-    Matrix.isHermitian_conjTranspose_mul_mul (U : Matrix (Fin d) (Fin d) ℂ) hρ
-
 theorem continuous_xi (ρ C : Mat d) : Continuous (xi ρ C) :=
   Complex.continuous_re.comp (Continuous.matrix_trace (continuous_const.matrix_mul (continuous_V ρ)))
 
@@ -191,11 +187,6 @@ theorem continuous_lmon (n : ℕ) (ρ A : Mat d) : Continuous (lmon n ρ A) := b
   exact continuous_const.mul
     (Complex.continuous_re.comp (Continuous.matrix_trace (continuous_const.matrix_mul (continuous_V _))))
 
-theorem integral_re_complex {f : UG d → ℂ} (hf : Continuous f) :
-    ∫ U, (f U).re ∂haarU = (∫ U, f U ∂haarU).re := by
-  simpa using integral_re (integrable_haarU_of_continuous f hf)
-
-
 /-! ## Haar identities for `ξ` -/
 
 section Haar
@@ -205,7 +196,7 @@ variable {ρ C A : Mat d}
 theorem trace_xi (hρ : ρ.IsHermitian) (hC : C.IsHermitian) (U : UG d) :
     (C * (star (U : Matrix (Fin d) (Fin d) ℂ) * ρ * (U : Matrix (Fin d) (Fin d) ℂ))).trace
       = ((xi ρ C U : ℝ) : ℂ) :=
-  Rqc.trace_mul_eq_ofReal hC (herm_conjV hρ U)
+  Rqc.trace_mul_eq_ofReal hC (Rqc.isHermitian_star_mul_mul hρ U)
 
 /-- `E ξ = tr C · tr ρ / d` (real part), in particular `E ξ = 0` for `tr C = 0` -/
 theorem integral_xi (hd : 0 < d) (hCt : C.trace = 0) : ∫ U, xi ρ C U ∂haarU = 0 := by
@@ -213,40 +204,30 @@ theorem integral_xi (hd : 0 < d) (hCt : C.trace = 0) : ∫ U, xi ρ C U ∂haarU
   have hc : Continuous fun U : UG d =>
       (C * (star (U : Matrix (Fin d) (Fin d) ℂ) * ρ * (U : Matrix (Fin d) (Fin d) ℂ))).trace :=
     Continuous.matrix_trace (continuous_const.matrix_mul (continuous_V ρ))
-  have h2 := integral_re_complex hc
+  have h2 := Rqc.integral_re_haarU hc
   rw [h, hCt] at h2
   simpa [xi] using h2
+
+/-- **`E ξ²` for general `ρ, C`** (the degree-two twirl `Rqc.integral_re_trace_conj_sq`):
+`E ξ² = ((d (tr ρ)² − tr ρ²)(tr C)² + (d tr ρ² − (tr ρ)²) tr C²)/(d(d²−1))` for Hermitian `ρ, C`. -/
+theorem integral_xi_sq_gen (hd : 2 ≤ d) {P C : Mat d} (hP : P.IsHermitian) (hC : C.IsHermitian) :
+    ∫ U, xi P C U ^ 2 ∂haarU
+      = (((d : ℝ) * P.trace.re ^ 2 - (P * P).trace.re) * C.trace.re ^ 2
+          + ((d : ℝ) * (P * P).trace.re - P.trace.re ^ 2) * (C * C).trace.re)
+        / ((d : ℝ) * ((d : ℝ) ^ 2 - 1)) := by
+  have h := Rqc.integral_re_trace_conj_sq C P hC hP hd
+  change ∫ U : UG d, ((C * (star (U : Matrix (Fin d) (Fin d) ℂ) * P * (U : Matrix (Fin d) (Fin d) ℂ))).trace.re) ^ 2
+    ∂haarU = _
+  rw [h]
+  ring
 
 /-- **`E ξ²`**: `E tr(Cσ)² = tr C² (d tr ρ² − 1)/(d(d²−1))` for `tr C = 0`, `tr ρ = 1`. -/
 theorem integral_xi_sq (hd : 2 ≤ d) (hρ : ρ.IsHermitian) (htr : ρ.trace = 1) (hC : C.IsHermitian)
     (hCt : C.trace = 0) :
     ∫ U, xi ρ C U ^ 2 ∂haarU
       = (C * C).trace.re * ((d : ℝ) * (ρ * ρ).trace.re - 1) / ((d : ℝ) * ((d : ℝ) ^ 2 - 1)) := by
-  have h := integral_trace_mul_trace C C ρ ρ hd
-  have hc : Continuous fun U : UG d =>
-      (C * (star (U : Matrix (Fin d) (Fin d) ℂ) * ρ * (U : Matrix (Fin d) (Fin d) ℂ))).trace
-        * (C * (star (U : Matrix (Fin d) (Fin d) ℂ) * ρ * (U : Matrix (Fin d) (Fin d) ℂ))).trace :=
-    (Continuous.matrix_trace (continuous_const.matrix_mul (continuous_V ρ))).mul
-      (Continuous.matrix_trace (continuous_const.matrix_mul (continuous_V ρ)))
-  have h2 := integral_re_complex hc
-  rw [h] at h2
-  have hpt : ∀ U : UG d, xi ρ C U ^ 2 =
-      ((C * (star (U : Matrix (Fin d) (Fin d) ℂ) * ρ * (U : Matrix (Fin d) (Fin d) ℂ))).trace
-        * (C * (star (U : Matrix (Fin d) (Fin d) ℂ) * ρ * (U : Matrix (Fin d) (Fin d) ℂ))).trace).re := by
-    intro U
-    rw [trace_xi hρ hC U, ← Complex.ofReal_mul, Complex.ofReal_re, sq]
-  simp_rw [hpt]
-  rw [h2]
-  obtain ⟨r2, hr2⟩ : ∃ r2 : ℝ, (ρ * ρ).trace = (r2 : ℂ) := ⟨_, Rqc.trace_mul_eq_ofReal hρ hρ⟩
-  obtain ⟨c2, hc2⟩ : ∃ c2 : ℝ, (C * C).trace = (c2 : ℂ) := ⟨_, Rqc.trace_mul_eq_ofReal hC hC⟩
-  have hr2' : (ρ * ρ).trace.re = r2 := by rw [hr2]; simp
-  have hc2' : (C * C).trace.re = c2 := by rw [hc2]; simp
-  rw [hr2', hc2', hCt, htr, hr2, hc2]
-  have hd0 : (d : ℂ) ≠ 0 := natCast_ne_zero_of_two_le hd
-  have hd1 : (d : ℂ) ^ 2 - 1 ≠ 0 := natCast_sq_sub_one_ne_zero hd
-  rw [← Complex.ofReal_re (c2 * ((d : ℝ) * r2 - 1) / ((d : ℝ) * ((d : ℝ) ^ 2 - 1)))]
-  congr 1
-  push_cast
+  rw [integral_xi_sq_gen hd hρ hC, htr, hCt]
+  simp only [Complex.one_re, Complex.zero_re]
   ring
 
 /-- `E[ξ · re tr(Aσⁿ)] = (d tr ρ^{n+1} − tr ρⁿ) re tr(CA) / (d(d²−1))` (`tr C = 0`, `tr ρ = 1`) -/
@@ -262,7 +243,7 @@ theorem integral_xi_mul_trace (hd : 2 ≤ d) (n : ℕ) (hρ : ρ.IsHermitian) (h
         * (A * (star (U : Matrix (Fin d) (Fin d) ℂ) * ρ ^ n * (U : Matrix (Fin d) (Fin d) ℂ))).trace :=
     (Continuous.matrix_trace (continuous_const.matrix_mul (continuous_V ρ))).mul
       (Continuous.matrix_trace (continuous_const.matrix_mul (continuous_V _)))
-  have h2 := integral_re_complex hc
+  have h2 := Rqc.integral_re_haarU hc
   rw [h] at h2
   have hpt : ∀ U : UG d,
       xi ρ C U * (A * (star (U : Matrix (Fin d) (Fin d) ℂ) * ρ * (U : Matrix (Fin d) (Fin d) ℂ)) ^ n).trace.re
@@ -357,11 +338,6 @@ theorem one_le_mt' (hρ : ρ.PosSemidef) (htr : ρ.trace = 1) (hd : 0 < d) {k : 
 
 /-! ## The exact values in terms of `m̃_k`, and the bounds of Step 3 -/
 
-theorem trace_sq_nonneg (hC : C.IsHermitian) : 0 ≤ (C * C).trace.re := by
-  have h := Matrix.posSemidef_conjTranspose_mul_self C
-  have h' : (C * C).PosSemidef := by simpa [hC.eq] using h
-  exact (Complex.nonneg_iff.mp h'.trace_nonneg).1
-
 theorem mt_two_eq (htr : ρ.trace = 1) : mt 2 ρ = d * (ρ * ρ).trace.re := by
   have h1 : ρ.trace.re = 1 := by rw [htr]; simp
   simp [mt, h1, pow_two]
@@ -383,7 +359,7 @@ theorem integral_xi_sq_le (hd : 2 ≤ d) (hρ : ρ.PosSemidef) (htr : ρ.trace =
     ∫ U, xi ρ C U ^ 2 ∂haarU ≤ (C * C).trace.re / ((d : ℝ) ^ 2 - 1) := by
   rw [integral_xi_sq_mt hd hρ.1 htr hC hCt]
   have h2 := mt_two_le hρ htr (by omega)
-  have hc := trace_sq_nonneg hC
+  have hc := Rqc.trace_herm_sq_re_nonneg C hC
   have hden := den_pos hd
   have hd2 : (0 : ℝ) < (d : ℝ) ^ 2 - 1 := by
     have : (2 : ℝ) ≤ d := by exact_mod_cast hd
@@ -448,13 +424,6 @@ theorem abs_integral_xi_lmon_le (hd : 2 ≤ d) {n : ℕ} (hn : 1 ≤ n) (hρ : �
 theorem integrable_of_abs_le {f : UG d → ℝ} (hf : AEStronglyMeasurable f haarU) {M : ℝ}
     (h : ∀ U, |f U| ≤ M) : Integrable f (haarU (d := d)) :=
   Integrable.of_bound hf M (ae_of_all _ fun U => by simpa [Real.norm_eq_abs] using h U)
-
-/-- `|∫ f| ≤ M` if `|f| ≤ M` pathwise (Haar is a probability measure) -/
-theorem abs_integral_le_of_abs_le {f : UG d → ℝ} {M : ℝ} (h : ∀ U, |f U| ≤ M) :
-    |∫ U, f U ∂haarU| ≤ M := by
-  have := norm_integral_le_of_norm_le_const (μ := (haarU : Measure (UG d))) (f := f) (C := M)
-    (ae_of_all _ fun U => by simpa [Real.norm_eq_abs] using h U)
-  simpa [Real.norm_eq_abs] using this
 
 theorem integrable_xi (ρ C : Mat d) : Integrable (xi ρ C) (haarU (d := d)) :=
   (continuous_xi ρ C).integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
@@ -573,7 +542,7 @@ theorem abs_integral_xi_sub_le (n : ℕ) (ρ C A : Mat d) {T : UG d → ℝ}
       funext U; ring
     rw [this]; exact hxTi.sub (hxi.const_mul m)
   rw [← integral_sub h1 hLi]
-  refine abs_integral_le_of_abs_le fun U => ?_
+  refine Rqc.abs_integral_le_const fun U => ?_
   have : xi ρ C U * (T U - m) - xi ρ C U * lmon n ρ A U
       = xi ρ C U * (T U - m - lmon n ρ A U) := by ring
   rw [this, abs_mul]

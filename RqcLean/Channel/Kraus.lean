@@ -13,8 +13,7 @@ its adjoint are
 * `krausMap K X = ∑ᵢ Kᵢ X Kᵢ†`   (Schrödinger picture, `Φ`),
 * `krausAdj K X = ∑ᵢ Kᵢ† X Kᵢ`   (Heisenberg picture, `Φ*`).
 
-`krausAdj K 1 = Φ*(1)` and `krausMap K 1 = Φ(1)` are the two "defect" operators of the family (the
-Noisy project calls them `Lst K` and `Lfw K`).
+`krausAdj K 1 = Φ*(1)` and `krausMap K 1 = Φ(1)` are the two "defect" operators of the family.
 
 ## Results
 * algebra: `krausMap_add/sub/neg/smul/zero`, `krausAdj_add/…`, `krausMap_one`, `krausAdj_one`,

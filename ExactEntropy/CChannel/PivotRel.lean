@@ -84,7 +84,7 @@ theorem pivR_integrated (c : Fin d → ℝ) (hc0 : ∑ i, c i = 0) (hd : 3 ≤ d
       topLeft k hk.le (pivCt U c) *ᵥ colAbove k hk (pivCt U c)).re with hQ
   -- integrability
   have hM : Continuous fun U : Rqc.UG d => pivCt U c :=
-    Rqc.continuous_conj _
+    Rqc.continuous_cj _
   have hπi : Integrable π Rqc.haarU := by
     have := pivA_integrable_schurPivot c hεc hε1 k hk
     simp only [pivA_cj_one_add] at this

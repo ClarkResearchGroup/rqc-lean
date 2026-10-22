@@ -19,7 +19,7 @@ general finite Kraus family `K : ι → Mat d` (apply with `K := kraus B K'`, `�
 * `integral_chain_succ` (**Markov step**): for `f` measurable and bounded on positive semidefinite matrices and a
   positive semidefinite start `X`,
   `∫ f(X_{t+1}) dP_{t+1} = ∫ (Pstep K f)(X_t) dP_t`
-  (`Rqc.Chain.integral_chain_succ`, i.e. `Pstep = Rqc.Chain.kernel haarU (effStep K)`).
+  (`Rqc.Chain.integral_chain_succ`, i.e. `Pstep = Rqc.Chain.markovOp haarU (effStep K)`).
 * `measurable_Pstep`, `Pstep_abs_le`, `Pstep_nonneg`, `Pstep_le`: `Pstep K f` is measurable and inherits the bounds
   of `f` on the positive semidefinite cone; `integrable_chain_of_bdd`, `integrable_Pstep_chain`: integrability of
   `f(X_t)` and `(Pstep K f)(X_t)`.
@@ -67,8 +67,8 @@ theorem chain_succ_last (K : ι → Mat d) (t : ℕ) (X : Mat d) (V : Fin (t + 1
 /-- the Markov kernel of the effect chain: `(P f)(Y) = ∫ f(effStep K u Y) dhaar(u)` -/
 def Pstep (K : ι → Mat d) (f : Mat d → ℝ) (Y : Mat d) : ℝ := ∫ u, f (effStep K u Y) ∂haarU
 
-/-- `Pstep` is the Markov operator `Rqc.Chain.kernel` of the effect step -/
-theorem Pstep_eq_kernel (K : ι → Mat d) : Pstep K = Chain.kernel haarU (effStep K) := rfl
+/-- `Pstep` is the Markov operator `Rqc.Chain.markovOp` of the effect step -/
+theorem Pstep_eq_kernel (K : ι → Mat d) : Pstep K = Chain.markovOp haarU (effStep K) := rfl
 
 theorem measurable_effStep_pair (K : ι → Mat d) :
     Measurable fun p : Mat d × UG d => effStep K p.2 p.1 :=

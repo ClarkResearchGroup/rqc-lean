@@ -9,7 +9,7 @@ Proof of `NoisyStatement.TheoremN1` and `NoisyStatement.TheoremN1explicit`:
 
 * path space: joint continuity of `chain` (`continuous_chain`), positivity (`chain_posSemidef`), and the bridge
   `integral_chain : ∫ f(X_t) dP_t = Ek K t f X` for continuous `f`: `chain K` is `Rqc.Chain.chain (effStep K)` and
-  `Ek K t` is `Rqc.Chain.kernelPow haarU (effStep K) t` (`chain_eq_chain`, `Ek_eq_kernelPow` in `ProofP`), so the
+  `Ek K t` is `Rqc.Chain.markovOpPow haarU (effStep K) t` (`chain_eq_chain`, `Ek_eq_kernelPow` in `ProofP`), so the
   core's `Rqc.Chain.integral_chain_of_continuous` applies (all Fubini steps for `Measure.pi` of `haarU` live in
   `Rqc.Chain` and `Rqc.integral_pi_cons`);
 * `Wy_eq`: `E (tr X_t)² = d² W_t`, `E[d tr X_t² − (tr X_t)²] = d² ŷ_t` (from `SN_succ`);

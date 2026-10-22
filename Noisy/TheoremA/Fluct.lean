@@ -335,47 +335,13 @@ theorem continuous_LNf (n : ℕ) (K : ι → Mat d) (ρ : Mat d) : Continuous (L
 theorem intc {f : UG d → ℝ} (hf : Continuous f) : Integrable f (haarU (d := d)) :=
   hf.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
 
-/-! ### A general degree-two twirl: `E ξ²` for `tr P ≠ 1`, `tr C ≠ 0` -/
-
-theorem integral_xi_sq_gen (hd : 2 ≤ d) {P C : Mat d} (hP : P.IsHermitian) (hC : C.IsHermitian) :
-    ∫ U, xi P C U ^ 2 ∂haarU
-      = (((d : ℝ) * P.trace.re ^ 2 - (P * P).trace.re) * C.trace.re ^ 2
-          + ((d : ℝ) * (P * P).trace.re - P.trace.re ^ 2) * (C * C).trace.re)
-        / ((d : ℝ) * ((d : ℝ) ^ 2 - 1)) := by
-  have h := integral_trace_mul_trace C C P P hd
-  have hc : Continuous fun U : UG d =>
-      (C * (star (U : Matrix (Fin d) (Fin d) ℂ) * P * (U : Matrix (Fin d) (Fin d) ℂ))).trace
-        * (C * (star (U : Matrix (Fin d) (Fin d) ℂ) * P * (U : Matrix (Fin d) (Fin d) ℂ))).trace :=
-    (Continuous.matrix_trace (continuous_const.matrix_mul (continuous_V P))).mul
-      (Continuous.matrix_trace (continuous_const.matrix_mul (continuous_V P)))
-  have h2 := integral_re_complex hc
-  rw [h] at h2
-  have hpt : ∀ U : UG d, xi P C U ^ 2 =
-      ((C * (star (U : Matrix (Fin d) (Fin d) ℂ) * P * (U : Matrix (Fin d) (Fin d) ℂ))).trace
-        * (C * (star (U : Matrix (Fin d) (Fin d) ℂ) * P * (U : Matrix (Fin d) (Fin d) ℂ))).trace).re := by
-    intro U
-    rw [trace_xi hP hC U, ← Complex.ofReal_mul, Complex.ofReal_re, sq]
-  simp_rw [hpt]
-  rw [h2]
-  obtain ⟨p, hp⟩ : ∃ p : ℝ, P.trace = (p : ℂ) := ⟨_, Rqc.trace_eq_ofReal hP⟩
-  obtain ⟨c, hc'⟩ : ∃ c : ℝ, C.trace = (c : ℂ) := ⟨_, Rqc.trace_eq_ofReal hC⟩
-  obtain ⟨q, hq⟩ : ∃ q : ℝ, (P * P).trace = (q : ℂ) := ⟨_, Rqc.trace_mul_eq_ofReal hP hP⟩
-  obtain ⟨s, hs⟩ : ∃ s : ℝ, (C * C).trace = (s : ℂ) := ⟨_, Rqc.trace_mul_eq_ofReal hC hC⟩
-  rw [hp, hc', hq, hs]
-  simp only [Complex.ofReal_re]
-  rw [← Complex.ofReal_re ((((d : ℝ) * p ^ 2 - q) * c ^ 2 + ((d : ℝ) * q - p ^ 2) * s)
-    / ((d : ℝ) * ((d : ℝ) ^ 2 - 1)))]
-  congr 1
-  push_cast
-  ring
-
 theorem integral_xi_sq_le_gen (hd : 2 ≤ d) {P C : Mat d} (hP : P.IsHermitian) (hC : C.IsHermitian) :
     ∫ U, xi P C U ^ 2 ∂haarU
       ≤ (P.trace.re ^ 2 * C.trace.re ^ 2 + (P * P).trace.re * (C * C).trace.re)
         / ((d : ℝ) ^ 2 - 1) := by
   rw [integral_xi_sq_gen hd hP hC]
-  have hq := trace_sq_nonneg hP
-  have hs := trace_sq_nonneg hC
+  have hq := Rqc.trace_herm_sq_re_nonneg _ hP
+  have hs := Rqc.trace_herm_sq_re_nonneg _ hC
   have hden := den_pos hd
   have hdR : (2 : ℝ) ≤ d := by exact_mod_cast hd
   have hd2 : (0 : ℝ) < (d : ℝ) ^ 2 - 1 := by nlinarith
@@ -628,7 +594,7 @@ theorem core_sq (n : ℕ) (hn : 1 ≤ n) : ∃ C : ℝ, 0 ≤ C ∧
   have bX : ∫ U, xi ρ (Lfw (kraus B K) - 1) U ^ 2 ∂haarU
       ≤ Rates.vStar (kraus B K) * mt 2 ρ * (1 / (d : ℝ) ^ 2) := by
     rw [integral_xi_sq_mt hd hρ.1 htr hCsH hCst]
-    have ht := trace_sq_nonneg hCsH
+    have ht := Rqc.trace_herm_sq_re_nonneg _ hCsH
     have e : Rates.vStar (kraus B K) * mt 2 ρ * (1 / (d : ℝ) ^ 2)
         = ((Lfw (kraus B K) - 1) * (Lfw (kraus B K) - 1)).trace.re * mt 2 ρ
           / ((d : ℝ) * ((d : ℝ) ^ 2 - 1)) := by
@@ -642,7 +608,7 @@ theorem core_sq (n : ℕ) (hn : 1 ≤ n) : ∃ C : ℝ, 0 ≤ C ∧
   have bN : ∫ U, (LNf (m + 1) K ρ U ^ 2 + Rf (m + 1) B K ρ U ^ 2) ∂haarU
       ≤ (((m + 1 : ℕ) : ℝ) * η * mt (m + 1) ρ) ^ 2
         + (KR (m + 1) a b * (ε + η) ^ 2 * mt (m + 1) ρ) ^ 2 := by
-    refine (le_abs_self _).trans (abs_integral_le_of_abs_le fun U => ?_)
+    refine (le_abs_self _).trans (Rqc.abs_integral_le_const fun U => ?_)
     obtain ⟨-, -, -, h4, h5⟩ := P U
     have r1 : LNf (m + 1) K ρ U ^ 2 ≤ (((m + 1 : ℕ) : ℝ) * η * mt (m + 1) ρ) ^ 2 :=
       pow_le_pow_left₀ h4 h5 2
@@ -661,7 +627,7 @@ theorem core_sq (n : ℕ) (hn : 1 ≤ n) : ∃ C : ℝ, 0 ≤ C ∧
     linarith [mul_le_mul_of_nonneg_left hη₁ (by linarith : (0 : ℝ) ≤ 6 * ε + η), sq_nonneg η]
   have hvS0 : 0 ≤ Rates.vStar (kraus B K) := by
     unfold Rates.vStar
-    exact div_nonneg (mul_nonneg (Nat.cast_nonneg d) (trace_sq_nonneg hCsH)) hd2.le
+    exact div_nonneg (mul_nonneg (Nat.cast_nonneg d) (Rqc.trace_herm_sq_re_nonneg _ hCsH)) hd2.le
   have hm2 : 0 ≤ mt 2 ρ := mt_nonneg' hρ htr hd0 (by norm_num)
   have h1 := mt_sq_le hρ htr hd0 hn
   have h2 := mt_sq_mul_le hρ htr hd0 hn

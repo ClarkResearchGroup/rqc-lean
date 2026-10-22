@@ -197,10 +197,6 @@ theorem hs_pathU_sub_le {U K : 𝕄} (hU : U ∈ unitaryGroup (Fin d) ℂ) (hK :
   rw [e, Rqc.frobSq_mul_left hQ]
   exact this
 
-theorem hs_pathU_sub_le' {U : Rqc.UG d} {K : 𝕄} (hK : K.IsHermitian) (θ h : ℝ) :
-    Rqc.hs (pathU (U : 𝕄) K (θ + h) - pathU (U : 𝕄) K θ) ≤ |h| * Rqc.hs K :=
-  hs_pathU_sub_le U.2 hK θ h
-
 end Rqc.Poincare
 
 end PathDefs

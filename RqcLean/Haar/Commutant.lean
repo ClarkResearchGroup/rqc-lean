@@ -1,4 +1,5 @@
 import RqcLean.Haar.Basic
+import RqcLean.Haar.Conj
 
 /-!
 # The commutant of `U ⊗ U`
@@ -118,14 +119,13 @@ def rotU (i j : Fin d) (hij : i ≠ j) : UG d := ⟨rotM i j, rotM_unitary i j h
 /-! ## A matrix commuting with all unitaries is scalar -/
 
 theorem eq_smul_one_of_comm_unitary (M : Matrix (Fin d) (Fin d) ℂ)
-    (h : ∀ V : UG d, (V : Matrix (Fin d) (Fin d) ℂ) * M * star (V : Matrix (Fin d) (Fin d) ℂ) = M)
-    (hd : 0 < d) :
+    (h : ∀ V : UG d, cj V M = M) (hd : 0 < d) :
     M = (M.trace / d) • (1 : Matrix (Fin d) (Fin d) ℂ) := by
   -- off-diagonal entries vanish (reflections)
   have hoff : ∀ i j, i ≠ j → M i j = 0 := by
     intro i j hij
     have hk := congrFun (congrFun (h (reflectU j)) i) j
-    simp only [reflectU, Matrix.star_eq_conjTranspose, Matrix.diagonal_conjTranspose,
+    simp only [cj, reflectU, Matrix.star_eq_conjTranspose, Matrix.diagonal_conjTranspose,
       Matrix.mul_diagonal, Matrix.diagonal_mul] at hk
     simp only [star_trivial, hij, if_false, if_true, mul_one, neg_mul, one_mul] at hk
     -- hk : -(M i j) = M i j  (up to `star`)
@@ -135,7 +135,7 @@ theorem eq_smul_one_of_comm_unitary (M : Matrix (Fin d) (Fin d) ℂ)
   have hdiag : ∀ i j, M i i = M j j := by
     intro i j
     have hk := congrFun (congrFun (h (permU (Equiv.swap i j))) i) i
-    simp only [permU, Matrix.star_eq_conjTranspose, Matrix.conjTranspose_permMatrix,
+    simp only [cj, permU, Matrix.star_eq_conjTranspose, Matrix.conjTranspose_permMatrix,
       Equiv.Perm.permMatrix, PEquiv.mul_toMatrix_toPEquiv, PEquiv.toMatrix_toPEquiv_mul,
       Matrix.submatrix_apply, id, Equiv.swap_inv, Equiv.symm_swap, Equiv.swap_apply_left] at hk
     exact hk.symm
@@ -233,8 +233,8 @@ theorem exists_cnt_ne {i j k l : Fin d} (h1 : (k, l) ≠ (i, j)) (h2 : (k, l) �
   split_ifs at hi hj
   all_goals omega
 
-/-- the phase factor `i^a (−i)^b` is `1` only if `a = b` (for `a, b ≤ 2`) -/
-theorem phase_ne_one {a b : ℕ} (ha : a ≤ 2) (hb : b ≤ 2) (hab : a ≠ b) :
+/-- the phase factor `i^a (−i)^b` is `1` only if `a = b` (for `a, b ≤ 3`) -/
+theorem phase_ne_one {a b : ℕ} (ha : a ≤ 3) (hb : b ≤ 3) (hab : a ≠ b) :
     Complex.I ^ a * (star Complex.I) ^ b ≠ 1 := by
   rw [Complex.star_def, Complex.conj_I]
   interval_cases a <;> interval_cases b <;> first
@@ -268,17 +268,14 @@ theorem support_of_invariant (T : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ)
   · exact sub_eq_zero.mp h0
   · exact absurd h0 hT
 
-/-- a permutation sending a given pair of distinct indices to another -/
+/-- a permutation sending a given pair of distinct indices to another
+(Mathlib's `Equiv.Perm.exists_extending_pair`) -/
 theorem exists_perm_pair {i j i' j' : Fin d} (hij : i ≠ j) (hij' : i' ≠ j') :
     ∃ σ : Equiv.Perm (Fin d), σ i = i' ∧ σ j = j' := by
-  refine ⟨Equiv.swap (Equiv.swap i i' j) j' * Equiv.swap i i', ?_, ?_⟩
-  · simp only [Equiv.Perm.mul_apply, Equiv.swap_apply_left]
-    rw [Equiv.swap_apply_of_ne_of_ne]
-    · intro h
-      rw [Equiv.swap_apply_def] at h
-      split_ifs at h <;> simp_all
-    · exact hij'
-  · simp only [Equiv.Perm.mul_apply, Equiv.swap_apply_left]
+  obtain ⟨σ, hσ⟩ := Equiv.Perm.exists_extending_pair ![i, j] ![i', j']
+    (by intro x y hxy; fin_cases x <;> fin_cases y <;> simp_all [eq_comm])
+    (by intro x y hxy; fin_cases x <;> fin_cases y <;> simp_all [eq_comm])
+  exact ⟨σ, hσ 0, hσ 1⟩
 
 /-- the structure theorem: a matrix commuting with all `V ⊗ V` is `x·1 + y·SWAP` -/
 theorem eq_of_invariant (T : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ)

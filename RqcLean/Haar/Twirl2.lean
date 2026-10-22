@@ -1,6 +1,7 @@
 import RqcLean.Haar.Twirl1
 import RqcLean.Haar.Conj
 import RqcLean.Haar.Commutant
+import RqcLean.Haar.Twirl2Operator
 import Mathlib.LinearAlgebra.Matrix.Kronecker
 import Mathlib.LinearAlgebra.Matrix.PosDef
 import Mathlib.LinearAlgebra.Matrix.Hermitian
@@ -10,14 +11,17 @@ import Mathlib.LinearAlgebra.Matrix.Hermitian
 
 Master statement (product form): for all `A B`, `d ≥ 2`,
 `∫ (U A U†) ⊗ (U B U†) dU = x·1 + y·swapOp` with `x = (d trA trB − tr AB)/(d(d²−1))`,
-`y = (d tr AB − trA trB)/(d(d²−1))` (`twirl2g_eq`; `twirl2_eq` is the case `B = A`).
+`y = (d tr AB − trA trB)/(d(d²−1))` (`twirl2g_eq`, the case `X = A ⊗ B` of the operator form `twirl2_operator`;
+`twirl2_eq` is the case `B = A`, `twirl2_traceless` the traceless case).
 All trace formulas are corollaries:
 
 * `U†PU` convention: `integral_trace_XPYQ` (`E tr(X U†PU Y U†QU)`), `integral_trace_mul_trace`
   (`E tr(X U†PU) tr(Y U†QU)`), and the one-line cases `integral_trace_conj_sq` (`E tr(A U†XU)²`),
   `integral_trace_conj_AVAV` (`E tr(A V A V)`, `V = U†XU`);
+* `U P U†` convention (by inversion invariance, `integral_cj_comp₂`): `integral_trace_cj_XPYQ`
+  (`E tr(X UPU† Y UQU†)`), `integral_trace_cj_mul_trace` (`E tr(X UPU†) tr(Y UQU†)`).
 
-The real/Hermitian forms and the `U C U†` convention (`cp C U`) are in `RqcLean.Haar.Twirl2Real`.
+The real/Hermitian forms are in `RqcLean.Haar.Twirl2Real`.
 -/
 
 open MeasureTheory Matrix
@@ -39,95 +43,37 @@ theorem continuous_kron (A B : Matrix (Fin d) (Fin d) ℂ) :
     Continuous fun U : UG d => cj U A ⊗ₖ cj U B := by
   refine continuous_matrix fun p q => ?_
   show Continuous fun U : UG d => cj U A p.1 q.1 * cj U B p.2 q.2
-  exact ((continuous_conj A).matrix_elem _ _).mul ((continuous_conj B).matrix_elem _ _)
-
-/-- invariance of the mixed degree-two twirl under `V ⊗ V` -/
-theorem twirl2g_conj_invariant (A B : Matrix (Fin d) (Fin d) ℂ) (V : UG d) :
-    ((V : Matrix (Fin d) (Fin d) ℂ) ⊗ₖ (V : Matrix (Fin d) (Fin d) ℂ)) * twirl2g A B *
-      star ((V : Matrix (Fin d) (Fin d) ℂ) ⊗ₖ (V : Matrix (Fin d) (Fin d) ℂ)) = twirl2g A B := by
-  unfold twirl2g
-  refine integral_conj_invariant (fun U => cj U A ⊗ₖ cj U B) (continuous_kron A B) _ V fun U => ?_
-  simp only [cj, Submonoid.coe_mul, star_mul, Matrix.star_eq_conjTranspose,
-    Matrix.conjTranspose_kronecker, ← Matrix.mul_kronecker_mul, Matrix.mul_assoc]
-
-theorem trace_twirl2g (A B : Matrix (Fin d) (Fin d) ℂ) : (twirl2g A B).trace = A.trace * B.trace := by
-  simp only [Matrix.trace, Matrix.diag, twirl2g, Matrix.of_apply]
-  rw [← integral_finsetSum _ (fun p _ => integrable_entry _ (continuous_kron A B) p p)]
-  have : ∀ U : UG d, ∑ p : Fin d × Fin d, (cj U A ⊗ₖ cj U B) p p = A.trace * B.trace := by
-    intro U
-    have h := Matrix.trace_kronecker (cj U A) (cj U B)
-    simp only [Matrix.trace, Matrix.diag] at h
-    rw [h]
-    have hA : ∑ i, cj U A i i = A.trace := trace_cj U A
-    have hB : ∑ i, cj U B i i = B.trace := trace_cj U B
-    rw [hA, hB]
-  simp only [this, integral_const, probReal_univ, one_smul]
-  rfl
-
-theorem trace_twirl2g_swap (A B : Matrix (Fin d) (Fin d) ℂ) :
-    (twirl2g A B * swapOp).trace = (A * B).trace := by
-  simp only [Matrix.trace, Matrix.diag, Matrix.mul_apply, twirl2g, Matrix.of_apply, swapOp]
-  have hS : ∀ p : Fin d × Fin d, ∑ q : Fin d × Fin d,
-      (∫ U : UG d, (cj U A ⊗ₖ cj U B) p q ∂haarU) * (if q.1 = p.2 ∧ q.2 = p.1 then (1:ℂ) else 0)
-      = ∫ U : UG d, (cj U A ⊗ₖ cj U B) p (p.2, p.1) ∂haarU := by
-    intro p
-    rw [Finset.sum_eq_single (p.2, p.1)]
-    · simp
-    · intro q _ hq
-      have : ¬ (q.1 = p.2 ∧ q.2 = p.1) := by
-        intro hq'; apply hq; ext <;> simp [hq'.1, hq'.2]
-      simp [this]
-    · simp
-  simp only [hS]
-  rw [← integral_finsetSum _ (fun p _ => integrable_entry _ (continuous_kron A B) p (p.2, p.1))]
-  have : ∀ U : UG d, ∑ p : Fin d × Fin d, (cj U A ⊗ₖ cj U B) p (p.2, p.1) = (A * B).trace := by
-    intro U
-    have h2 : (cj U A * cj U B).trace = (A * B).trace := by rw [cj_mul, trace_cj]
-    rw [← h2]
-    simp only [Fintype.sum_prod_type, Matrix.kronecker_apply, Matrix.trace, Matrix.diag, Matrix.mul_apply]
-  simp only [this, integral_const, probReal_univ, one_smul]
-  simp only [Matrix.trace, Matrix.diag, Matrix.mul_apply]
-
-theorem natCast_ne_zero_of_two_le (hd : 2 ≤ d) : (d : ℂ) ≠ 0 := by exact_mod_cast (by omega : d ≠ 0)
-
-theorem natCast_sq_sub_one_ne_zero (hd : 2 ≤ d) : (d : ℂ) ^ 2 - 1 ≠ 0 := by
-  intro h0
-  have : ((d : ℝ) ^ 2 - 1 : ℝ) = 0 := by exact_mod_cast h0
-  have : (2 : ℝ) ≤ d := by exact_mod_cast hd
-  nlinarith
+  exact ((continuous_cj A).matrix_elem _ _).mul ((continuous_cj B).matrix_elem _ _)
 
 /-- **Mixed degree-two twirling identity.** `∫ (UAU†) ⊗ (UBU†) dU = x·1 + y·SWAP`,
-`x = (d trA trB − tr AB)/(d(d²−1))`, `y = (d tr AB − trA trB)/(d(d²−1))`. -/
+`x = (d trA trB − tr AB)/(d(d²−1))`, `y = (d tr AB − trA trB)/(d(d²−1))`.
+This is the case `X = A ⊗ B` of `twirl2_operator`. -/
 theorem twirl2g_eq (A B : Matrix (Fin d) (Fin d) ℂ) (hd : 2 ≤ d) :
     twirl2g A B = ((d * (A.trace * B.trace) - (A * B).trace) / (d * (d ^ 2 - 1))) • (1 : Matrix _ _ ℂ)
       + ((d * (A * B).trace - A.trace * B.trace) / (d * (d ^ 2 - 1))) • swapOp := by
-  obtain ⟨x, y, hxy⟩ := eq_of_invariant (twirl2g A B) (twirl2g_conj_invariant A B) hd
-  have hd' : (d : ℂ) * (d ^ 2 - 1) ≠ 0 := mul_ne_zero (natCast_ne_zero_of_two_le hd) (natCast_sq_sub_one_ne_zero hd)
-  have htr1 : (1 : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ).trace = (d : ℂ) ^ 2 := by
-    simp [Matrix.trace_one, Fintype.card_prod, Fintype.card_fin]; ring
-  have htrS : (swapOp (d := d)).trace = (d : ℂ) := by
-    simp only [Matrix.trace, Matrix.diag, swapOp, Matrix.of_apply, Fintype.sum_prod_type]
-    have hab : ∀ a b : Fin d, (a = b ∧ b = a) ↔ a = b := fun a b => ⟨And.left, fun h => ⟨h, h.symm⟩⟩
-    simp only [hab, Finset.sum_ite_eq, Finset.mem_univ, ite_true, Finset.sum_const, Finset.card_univ,
-      Fintype.card_fin, nsmul_eq_mul, mul_one]
-  have hSS : swapOp (d := d) * swapOp = (1 : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ) := by
-    ext ⟨i, j⟩ ⟨k, l⟩
-    simp only [Matrix.mul_apply, swapOp, Matrix.of_apply, Fintype.sum_prod_type, Matrix.one_apply,
-      Prod.mk.injEq]
-    simp [ite_and, Finset.sum_ite_eq']
-  have hT1 := trace_twirl2g A B
-  have hTS := trace_twirl2g_swap A B
-  rw [hxy] at hT1 hTS
-  rw [Matrix.trace_add, Matrix.trace_smul, Matrix.trace_smul, htr1, htrS, smul_eq_mul, smul_eq_mul] at hT1
-  rw [Matrix.add_mul, Matrix.smul_mul, Matrix.smul_mul, Matrix.one_mul, hSS, Matrix.trace_add,
-    Matrix.trace_smul, Matrix.trace_smul, htrS, htr1, smul_eq_mul, smul_eq_mul] at hTS
-  have hx : x = (d * (A.trace * B.trace) - (A * B).trace) / (d * (d ^ 2 - 1)) := by
-    rw [eq_div_iff hd']
-    linear_combination (d : ℂ) * hT1 - hTS
-  have hy : y = (d * (A * B).trace - A.trace * B.trace) / (d * (d ^ 2 - 1)) := by
-    rw [eq_div_iff hd']
-    linear_combination (d : ℂ) * hTS - hT1
-  rw [hxy, hx, hy]
+  have hpt : ∀ U : UG d, cj U A ⊗ₖ cj U B = twirl2op_kk U * (A ⊗ₖ B) * star (twirl2op_kk U) := by
+    intro U
+    simp only [cj, twirl2op_kk, Matrix.star_eq_conjTranspose, Matrix.conjTranspose_kronecker,
+      Matrix.mul_kronecker_mul]
+  have h := twirl2_operator hd (A ⊗ₖ B)
+  have h2 : twirl2g A B = Matrix.of fun p q => ∫ U : UG d,
+      (twirl2op_kk U * (A ⊗ₖ B) * star (twirl2op_kk U)) p q ∂haarU := by
+    unfold twirl2g
+    simp only [hpt]
+  rw [h2]
+  change (Matrix.of fun p q => ∫ U : UG d,
+      (((U : Matrix (Fin d) (Fin d) ℂ) ⊗ₖ (U : Matrix (Fin d) (Fin d) ℂ)) * (A ⊗ₖ B) *
+        star ((U : Matrix (Fin d) (Fin d) ℂ) ⊗ₖ (U : Matrix (Fin d) (Fin d) ℂ))) p q ∂haarU) = _
+  rw [h, Matrix.trace_kronecker, twirl2op_trace_swapOp_mul_kronecker]
+  have hd0 : (d : ℂ) ≠ 0 := natCast_ne_zero_of_two_le hd
+  have hd1 : (d : ℂ) ^ 2 - 1 ≠ 0 := natCast_sq_sub_one_ne_zero hd
+  have e1 : (A.trace * B.trace - (A * B).trace / d) / ((d : ℂ) ^ 2 - 1)
+      = (d * (A.trace * B.trace) - (A * B).trace) / (d * (d ^ 2 - 1)) := by
+    field_simp
+  have e2 : ((A * B).trace - A.trace * B.trace / d) / ((d : ℂ) ^ 2 - 1)
+      = (d * (A * B).trace - A.trace * B.trace) / (d * (d ^ 2 - 1)) := by
+    field_simp
+  rw [e1, e2]
 
 /-- the degree-two twirl `∫ (U X U†) ⊗ (U X U†) dU`, entrywise (the diagonal case `B = A` of `twirl2g`) -/
 def twirl2 (X : Matrix (Fin d) (Fin d) ℂ) : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ :=
@@ -142,6 +88,24 @@ theorem twirl2_eq (X : Matrix (Fin d) (Fin d) ℂ) (hd : 2 ≤ d) :
       + ((d * (X * X).trace - X.trace ^ 2) / (d * (d ^ 2 - 1))) • swapOp := by
   rw [twirl2_eq_twirl2g, twirl2g_eq X X hd]
   simp only [sq]
+
+/-- **Traceless corollary.** If `tr C = 0` then the degree-two twirl of `C ⊗ C` is
+`(tr(C²)/(d²−1)) • (swapOp − (1/d) • 1)`. -/
+theorem twirl2_traceless (C : Matrix (Fin d) (Fin d) ℂ) (hd : 2 ≤ d) (hC : C.trace = 0) :
+    twirl2 C = ((C * C).trace / ((d : ℂ) ^ 2 - 1)) •
+      (swapOp - ((1 : ℂ) / d) • (1 : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ)) := by
+  have hd0 : (d : ℂ) ≠ 0 := natCast_ne_zero_of_two_le hd
+  have hd1 : (d : ℂ) ^ 2 - 1 ≠ 0 := natCast_sq_sub_one_ne_zero hd
+  have e1 : ((d : ℂ) * (0 * 0) - (C * C).trace) / (d * (d ^ 2 - 1))
+      = -((C * C).trace / ((d : ℂ) ^ 2 - 1) * (1 / d)) := by
+    field_simp
+    ring
+  have e2 : ((d : ℂ) * (C * C).trace - 0 * 0) / (d * (d ^ 2 - 1))
+      = (C * C).trace / ((d : ℂ) ^ 2 - 1) := by
+    field_simp
+    ring
+  rw [twirl2_eq_twirl2g, twirl2g_eq C C hd, hC, smul_sub, smul_smul, e1, e2, neg_smul]
+  abel
 
 /-! ## The two master trace integrals (`U†PU` convention) -/
 
@@ -209,7 +173,7 @@ theorem trace_XPYQ_pt (X Y P Q : Matrix (Fin d) (Fin d) ℂ) (U : UG d) :
     Finset.sum_congr rfl fun l _ => ?_
   ring
 
-/-- **Lemma 1, first formula.** `E tr(X V Y W)` with `V = U†PU`, `W = U†QU`. -/
+/-- **Master formula.** `E tr(X V Y W)` with `V = U†PU`, `W = U†QU`. -/
 theorem integral_trace_XPYQ (X Y P Q : Matrix (Fin d) (Fin d) ℂ) (hd : 2 ≤ d) :
     ∫ U : UG d, (X * (star (U : Matrix (Fin d) (Fin d) ℂ) * P * (U : Matrix (Fin d) (Fin d) ℂ)) * Y
         * (star (U : Matrix (Fin d) (Fin d) ℂ) * Q * (U : Matrix (Fin d) (Fin d) ℂ))).trace ∂haarU
@@ -263,7 +227,7 @@ theorem trace_mul_trace_pt (X Y P Q : Matrix (Fin d) (Fin d) ℂ) (U : UG d) :
     Finset.sum_congr rfl fun j _ => Finset.sum_congr rfl fun l _ => ?_
   ring
 
-/-- **Lemma 1, second formula.** `E tr(X U†PU) tr(Y U†QU)`. -/
+/-- **Master formula.** `E tr(X U†PU) tr(Y U†QU)`. -/
 theorem integral_trace_mul_trace (X Y P Q : Matrix (Fin d) (Fin d) ℂ) (hd : 2 ≤ d) :
     ∫ U : UG d, (X * (star (U : Matrix (Fin d) (Fin d) ℂ) * P * (U : Matrix (Fin d) (Fin d) ℂ))).trace
         * (Y * (star (U : Matrix (Fin d) (Fin d) ℂ) * Q * (U : Matrix (Fin d) (Fin d) ℂ))).trace ∂haarU
@@ -283,6 +247,28 @@ theorem integral_trace_mul_trace (X Y P Q : Matrix (Fin d) (Fin d) ℂ) (hd : 2 
   have h2 := natCast_sq_sub_one_ne_zero hd
   field_simp
   ring
+
+/-! ## The master trace integrals in the `U P U†` convention -/
+
+/-- **Master formula, `U P U†` convention.** `E tr(X · UPU† · Y · UQU†)`; the value is that of
+`integral_trace_XPYQ`. -/
+theorem integral_trace_cj_XPYQ (X Y P Q : Matrix (Fin d) (Fin d) ℂ) (hd : 2 ≤ d) :
+    ∫ U : UG d, (X * cj U P * Y * cj U Q).trace ∂haarU
+      = (X.trace * Y.trace * (P * Q).trace + (X * Y).trace * (P.trace * Q.trace)) / ((d : ℂ) ^ 2 - 1)
+        - ((X * Y).trace * (P * Q).trace + X.trace * Y.trace * (P.trace * Q.trace))
+          / ((d : ℂ) * ((d : ℂ) ^ 2 - 1)) := by
+  rw [integral_cj_comp₂ (fun M N => (X * M * Y * N).trace) P Q]
+  exact integral_trace_XPYQ X Y P Q hd
+
+/-- **Master formula, `U P U†` convention.** `E tr(X · UPU†) tr(Y · UQU†)`; the value is that of
+`integral_trace_mul_trace`. -/
+theorem integral_trace_cj_mul_trace (X Y P Q : Matrix (Fin d) (Fin d) ℂ) (hd : 2 ≤ d) :
+    ∫ U : UG d, (X * cj U P).trace * (Y * cj U Q).trace ∂haarU
+      = (((d : ℂ) * (P.trace * Q.trace) - (P * Q).trace) * (X.trace * Y.trace)
+          + ((d : ℂ) * (P * Q).trace - P.trace * Q.trace) * (X * Y).trace)
+        / ((d : ℂ) * ((d : ℂ) ^ 2 - 1)) := by
+  rw [integral_cj_comp₂ (fun M N => (X * M).trace * (Y * N).trace) P Q]
+  exact integral_trace_mul_trace X Y P Q hd
 
 /-! ## One-line corollaries: the same-matrix cases -/
 

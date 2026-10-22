@@ -2,13 +2,12 @@ import RqcLean.Haar.Basic
 import RqcLean.Matrix.Frobenius
 
 /-!
-# The Poincaré inequality on `U(d)`: statement
+# The Poincaré inequality on `U(d)`: definition
 
 `Rqc.PoincareU d` is the Poincaré inequality for the Haar measure `Rqc.haarU` on `Rqc.UG d = unitaryGroup (Fin d) ℂ`,
 in upper-gradient form with the chordal Hilbert–Schmidt distance; `Rqc.PoincareU_lip` is its corollary for globally
-Lipschitz functions.  It is proved for every `d` as `Rqc.poincareU` (`RqcLean.Haar.Poincare.Main`).  The body of
-`PoincareU` is the one the Statement layer compares with `ExactEntropyStatement.PoincareU'` by `Iff.rfl`
-(`ExactEntropyStatement.PoincareU'_iff`, `ExactEntropy/VarianceProof.lean`): do not change it.
+Lipschitz functions.  It is proved for every `d` as `Rqc.poincareU` (`RqcLean.Haar.Poincare.Main`).  Downstream statement files compare
+this body with their own Mathlib-only copy by `Iff.rfl`: do not change it.
 
 `PoincareU d`: for continuous `g Γ : UG d → ℝ` with `g` invariant under multiplication by scalars
 (`v = z • u → g v = g u`) and `Γ` an upper gradient in the chordal Hilbert–Schmidt distance
@@ -35,7 +34,7 @@ open MeasureTheory Matrix
 
 namespace Rqc
 
-/-- Poincaré inequality on `U(d)` (Haar measure of the walk), upper-gradient form, chordal HS
+/-- Poincaré inequality on `U(d)` for the Haar probability measure, upper-gradient form, chordal HS
 distance, phase-invariant `g`. -/
 def PoincareU (d : ℕ) : Prop :=
   ∀ (g Γ : Rqc.UG d → ℝ), Continuous g → Continuous Γ →

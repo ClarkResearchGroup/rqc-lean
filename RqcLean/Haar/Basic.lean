@@ -17,13 +17,14 @@ import RqcLean.Probability.Integrable
 # Haar measure on `U(d)`: basic API
 
 * `UG d := Matrix.unitaryGroup (Fin d) ℂ` (an `abbrev`, explicit `d`), compact and nonempty;
-* `haarU`, its Haar probability measure (`Measure.haarMeasure ⊤`, a `def`: the `rfl` bridge
-  `ExactEntropyStatement.haar_eq` depends on this body), with instances for `IsHaarMeasure`,
+* `haarU`, its Haar probability measure (`Measure.haarMeasure ⊤`, a `def`: downstream `rfl` bridges
+  depend on this body, which must not change), with instances for `IsHaarMeasure`,
   `IsProbabilityMeasure`, left invariance, **right invariance** (`haarU_map_mul_right`) and
   **inversion invariance**, and second countability of `Matrix (Fin d) (Fin d) ℂ` and `UG d`
   (so that `Fin t → UG d` is an `OpensMeasurableSpace`);
 * continuity and integrability of functions on `U(d)`: `continuous_coe`, `integrable_entry`,
-  `integrable_haarU_of_continuous`, `integral_re_haarU`, `continuous_re_trace_of_continuous`;
+  `integrable_haarU_of_continuous`, `integral_re_haarU`, `abs_integral_le_const`,
+  `continuous_re_trace_of_continuous`;
 * determinants of unitary matrices: `star_det_mul_det_eq_one`, `isUnit_det_unitary`,
   `isUnit_det_star_unitary`.
 -/
@@ -160,6 +161,13 @@ theorem integrable_haarU_of_continuous {E : Type*} [NormedAddCommGroup E] (f : U
 theorem integral_re_haarU {f : UG d → ℂ} (hf : Continuous f) :
     ∫ U, (f U).re ∂haarU = (∫ U, f U ∂haarU).re :=
   _root_.integral_re (integrable_haarU_of_continuous f hf)
+
+/-- a pointwise bound `|f| ≤ C` bounds the Haar integral (`haarU` is a probability measure) -/
+theorem abs_integral_le_const {f : UG d → ℝ} {C : ℝ} (hf : ∀ x, |f x| ≤ C) :
+    |∫ x, f x ∂(haarU (d := d))| ≤ C := by
+  have h := norm_integral_le_of_norm_le (μ := (haarU (d := d))) (f := f) (g := fun _ => C)
+    (integrable_const C) (Filter.Eventually.of_forall fun x => by simpa using hf x)
+  simpa using h
 
 /-- the real part of the trace of a continuous matrix-valued function is continuous -/
 theorem continuous_re_trace_of_continuous {Y : Type*} [TopologicalSpace Y]

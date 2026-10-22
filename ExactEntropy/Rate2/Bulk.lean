@@ -13,13 +13,13 @@ Helper file for `Rate2/OneStep3.lean` (`bulk2`, `bulk11`). Everything is stated 
 `π = Rate.piv c k` (`k` = the note's `m − 1`), `u = C̃₀₀`, `w = C̃₁₁`, `a = C̃_kk`,
 `B = |b_k|² = Σ_{i<k} |C̃_ik|²`, `x = π − 1`:
 
-* `bulk_E_diag_colAbove`: `E[C̃_jj B] = g₃ + (k−1) l₃` for `j < k` (generalises `Rqc.DiagMoments.E_u_colAbove`);
+* `Rqc.DiagMoments.E_diag_colAbove`: `E[C̃_jj B] = g₃ + (k−1) l₃` for `j < k`;
 * `bulk_pt`: `|x − a + B| ≤ ε/(1−ε) · B`, `|x − a| ≤ B/(1−ε)` (`CChannel.pivA_pivot_identity`);
 * `bulk2_core`: `|E[(1+u)²π] − Eπ − κ(d−3)/d²| ≤ 2|g₃| + |k₃| + 3ε'ωk`;
 * `bulk11_core`: `|E[((1+u)(1+w) − |C̃₀₁|²)π] − Eπ + κ(d+3)/d²| ≤ 2|g₃| + |k₁₁₁| + |l₃| + 3ε'ωk`.
 -/
 
-open Rqc.DiagMoments (E_g3 E_k111 E_k3 E_l3 E_offdiag E_uw g3 k111 k3 l3 omg)
+open Rqc.DiagMoments (E_diag_colAbove E_k111 E_k3 E_l3 E_offdiag E_uw g3 k111 k3 l3 omg)
 open MeasureTheory Matrix Rqc Real
 
 noncomputable section
@@ -27,49 +27,6 @@ noncomputable section
 namespace Rate2
 
 variable {d : ℕ}
-
-/-- `E[C̃_jj |b_k|²] = g₃ + (k−1) l₃` for `j < k < d` -/
-theorem bulk_E_diag_colAbove {c : Fin d → ℝ} (hc0 : ∑ i, c i = 0) (hd : 3 ≤ d) (k : ℕ)
-    (hk : k < d) (j : ℕ) (hj : j < k) :
-    ∫ U, (Rqc.Cubic.Ct c U ⟨j, by omega⟩ ⟨j, by omega⟩).re
-        * ∑ i : Fin k, ‖Rqc.colAbove k hk (Rqc.Cubic.Ct c U) i‖ ^ 2 ∂haarU
-      = g3 d c + ((k : ℝ) - 1) * l3 d c := by
-  set z : Fin d := ⟨j, by omega⟩ with hz
-  set K : Fin d := ⟨k, hk⟩ with hK
-  have hzK : z ≠ K := by
-    intro h; have := congrArg Fin.val h; simp [hz, hK] at this; omega
-  simp only [Rqc.colAbove, Finset.mul_sum]
-  rw [integral_finsetSum _ (fun i _ => Rqc.integrable_haarU_of_continuous _ (by fun_prop))]
-  set i0 : Fin k := ⟨j, hj⟩ with hi0
-  have hcast0 : Fin.castLE hk.le i0 = z := by
-    apply Fin.ext; simp [hi0, hz]
-  have hA : (∫ U, (Rqc.Cubic.Ct c U z z).re * ‖Rqc.Cubic.Ct c U (Fin.castLE hk.le i0) K‖ ^ 2 ∂haarU)
-      = g3 d c := by
-    rw [hcast0]; exact E_g3 hc0 hd hzK
-  have hZ : ∀ i : Fin k, i ≠ i0 →
-      (∫ U, (Rqc.Cubic.Ct c U z z).re * ‖Rqc.Cubic.Ct c U (Fin.castLE hk.le i) K‖ ^ 2 ∂haarU)
-        = l3 d c := by
-    intro i hi
-    have hne0 : Fin.castLE hk.le i ≠ z := by
-      rw [← hcast0]
-      intro h
-      exact hi (Fin.castLE_injective hk.le h)
-    have hneK : Fin.castLE hk.le i ≠ K := by
-      intro h
-      have hlt := i.isLt
-      have : (Fin.castLE hk.le i).val = K.val := congrArg Fin.val h
-      simp [hK] at this
-      omega
-    exact E_l3 hc0 hd hneK hne0 hzK.symm
-  rw [← Finset.add_sum_erase _
-      (fun i => ∫ U, (Rqc.Cubic.Ct c U z z).re * ‖Rqc.Cubic.Ct c U (Fin.castLE hk.le i) K‖ ^ 2 ∂haarU)
-      (Finset.mem_univ i0),
-    hA, Finset.sum_congr rfl (fun i hi => hZ i (Finset.ne_of_mem_erase hi)),
-    Finset.sum_const, Finset.card_erase_of_mem (Finset.mem_univ i0), Finset.card_univ,
-    Fintype.card_fin, nsmul_eq_mul]
-  have hcast : ((k - 1 : ℕ) : ℝ) = (k : ℝ) - 1 := by
-    rw [Nat.cast_sub (by omega : 1 ≤ k)]; norm_num
-  rw [hcast]
 
 /-- `|g₃ + (k−1) l₃| ≤ |g₃|` for `1 ≤ k ≤ d − 1` -/
 theorem bulk_abs_g3_l3 (c : Fin d → ℝ) (hd : 3 ≤ d) (k : ℕ) (hk1 : 1 ≤ k) (hk : k < d) :
@@ -242,7 +199,7 @@ theorem bulk2_core {c : Fin d → ℝ} (hc0 : ∑ i, c i = 0) (hd : 3 ≤ d) (h�
   change |(∫ U, (1 + (Rqc.Cubic.Ct c U z z).re) ^ 2 * Rate.piv c k hk U ∂haarU)
         - (∫ U, Rate.piv c k hk U ∂haarU) - _| ≤ _
   rw [hdec, Rqc.Cubic.E_diag hc0, Rqc.Cubic.E_diag_sq hc0 (by omega), E_uw hc0 (by omega) hzK,
-    bulk_E_diag_colAbove hc0 hd k hk 0 (by omega), E_k3 hc0 hd hzK]
+    E_diag_colAbove hc0 hd k hk 0 (by omega), E_k3 hc0 hd hzK]
   have hG := bulk_abs_g3_l3 c hd k hk1 hk
   have hD3 : (3 : ℝ) ≤ d := by exact_mod_cast hd
   have e : Rqc.PowerSums.p c 2 / ((d : ℝ) * ((d : ℝ) + 1)) - 2 * (Rqc.PowerSums.κ d c / (d : ℝ) ^ 2)
@@ -372,7 +329,7 @@ theorem bulk11_core {c : Fin d → ℝ} (hc0 : ∑ i, c i = 0) (hd : 3 ≤ d) (h
         - (∫ U, Rate.piv c k hk U ∂haarU) + _| ≤ _
   rw [hdec, Rqc.Cubic.E_diag hc0, Rqc.Cubic.E_diag hc0, E_uw hc0 (by omega) hzo,
     E_offdiag hc0 (by omega) hzo, E_uw hc0 (by omega) hzK, E_uw hc0 (by omega) hoK,
-    bulk_E_diag_colAbove hc0 hd k hk 0 (by omega), bulk_E_diag_colAbove hc0 hd k hk 1 (by omega),
+    E_diag_colAbove hc0 hd k hk 0 (by omega), E_diag_colAbove hc0 hd k hk 1 (by omega),
     E_k111 hc0 hd hzo hzK hoK, E_l3 hc0 hd hzo hzK hoK]
   have hG := bulk_abs_g3_l3 c hd k (by omega) hk
   have hD3 : (3 : ℝ) ≤ d := by exact_mod_cast hd

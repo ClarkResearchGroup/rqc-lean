@@ -7,8 +7,9 @@ import Mathlib.MeasureTheory.Integral.Bochner.Set
 /-!
 # The approximate identity on `U(d)` and uniform convergence of mollifications
 
-* `phi W = (1 + Re tr W / d)/2`, with `hs(W − 1)² = 4 d (1 − phi W)`; `0 ≤ phi ≤ 1`, `phi W = 1 ↔ W = 1`.
-* `κn n W = phi W ^ n / ∫ phi ^ n`: a continuous probability density w.r.t. `haarU`.
+* `mollifierBase W = (1 + Re tr W / d)/2`, with `hs(W − 1)² = 4 d (1 − mollifierBase W)`; `0 ≤ mollifierBase` and
+  `mollifierBase 1 = 1`.
+* `κn n W = mollifierBase W ^ n / ∫ mollifierBase ^ n`: a continuous probability density w.r.t. `haarU`.
 * concentration: `∫_{hs(W−1) ≥ δ} κn n → 0`.
 * mollification `gSm g n U = ∫ κn n W * g (W U)`: continuous, phase invariant if `g` is, converges
   uniformly to `g` and `varU (gSm g n) → varU g` (`varU f` is the Haar variance of `f`).
@@ -28,18 +29,10 @@ variable {d : ℕ}
 
 local notation "𝕄" => Matrix (Fin d) (Fin d) ℂ
 
-/-! ## Generalities -/
+/-! ## The function `mollifierBase` -/
 
-theorem abs_integral_le_const {f : UG d → ℝ} {C : ℝ} (hf : ∀ x, |f x| ≤ C) :
-    |∫ x, f x ∂(haarU (d := d))| ≤ C := by
-  have h := norm_integral_le_of_norm_le (μ := (haarU (d := d))) (f := f) (g := fun _ => C)
-    (integrable_const C) (Filter.Eventually.of_forall fun x => by simpa using hf x)
-  simpa using h
-
-/-! ## The function `phi` -/
-
-/-- `phi W = (1 + Re tr W / d) / 2` -/
-def phi (W : UG d) : ℝ := (1 + (Matrix.trace (W : 𝕄)).re / d) / 2
+/-- `mollifierBase W = (1 + Re tr W / d) / 2` -/
+def mollifierBase (W : UG d) : ℝ := (1 + (Matrix.trace (W : 𝕄)).re / d) / 2
 
 theorem abs_re_trace_le (W : UG d) : |(Matrix.trace (W : 𝕄)).re| ≤ d := by
   have : (Matrix.trace (W : 𝕄)).re = ∑ i, ((W : 𝕄) i i).re := by
@@ -55,20 +48,16 @@ theorem abs_div_le_one [NeZero d] (W : UG d) : |(Matrix.trace (W : 𝕄)).re / d
   rw [abs_div, abs_of_pos hd, div_le_one hd]
   exact abs_re_trace_le W
 
-theorem phi_nonneg [NeZero d] (W : UG d) : 0 ≤ phi W := by
+theorem mollifierBase_nonneg [NeZero d] (W : UG d) : 0 ≤ mollifierBase W := by
   have := abs_le.mp (abs_div_le_one W)
-  unfold phi; linarith [this.1]
+  unfold mollifierBase; linarith [this.1]
 
-theorem phi_le_one [NeZero d] (W : UG d) : phi W ≤ 1 := by
-  have := abs_le.mp (abs_div_le_one W)
-  unfold phi; linarith [this.2]
-
-theorem phi_one [NeZero d] : phi (1 : UG d) = 1 := by
+theorem mollifierBase_one [NeZero d] : mollifierBase (1 : UG d) = 1 := by
   have hd : (d : ℝ) ≠ 0 := by exact_mod_cast NeZero.ne d
-  simp [phi, hd]
+  simp [mollifierBase, hd]
 
-theorem continuous_phi : Continuous (phi : UG d → ℝ) := by
-  unfold phi
+theorem continuous_mollifierBase : Continuous (mollifierBase : UG d → ℝ) := by
+  unfold mollifierBase
   have : Continuous fun W : UG d => (Matrix.trace (W : 𝕄)) := continuous_coe.matrix_trace
   fun_prop
 
@@ -105,21 +94,9 @@ theorem hs_sub_one_eq_zero_iff (W : UG d) : Rqc.hs ((W : 𝕄) - 1) = 0 ↔ W = 
     simp [Rqc.hs, Rqc.frobSq]
 
 theorem hs_sub_one_sq_eq [NeZero d] (W : UG d) :
-    Rqc.hs ((W : 𝕄) - 1) ^ 2 = 4 * d * (1 - phi W) := by
+    Rqc.hs ((W : 𝕄) - 1) ^ 2 = 4 * d * (1 - mollifierBase W) := by
   have hd : (d : ℝ) ≠ 0 := by exact_mod_cast NeZero.ne d
-  rw [hs_sub_one_sq]; unfold phi; field_simp; ring
-
-theorem phi_eq_one_iff [NeZero d] (W : UG d) : phi W = 1 ↔ W = 1 := by
-  have hd : (0 : ℝ) < d := by exact_mod_cast Nat.pos_of_ne_zero (NeZero.ne d)
-  rw [← hs_sub_one_eq_zero_iff]
-  have h := hs_sub_one_sq_eq W
-  constructor
-  · intro h1; rw [h1] at h; simpa using h
-  · intro h1; rw [h1] at h
-    have : 4 * (d : ℝ) * (1 - phi W) = 0 := by rw [← h]; norm_num
-    rcases mul_eq_zero.mp this with h2 | h2
-    · linarith
-    · linarith
+  rw [hs_sub_one_sq]; unfold mollifierBase; field_simp; ring
 
 theorem continuous_hs_sub_one : Continuous fun W : UG d => Rqc.hs ((W : 𝕄) - 1) := by
   unfold Rqc.hs Rqc.frobSq
@@ -128,35 +105,28 @@ theorem continuous_hs_sub_one : Continuous fun W : UG d => Rqc.hs ((W : 𝕄) - 
     (continuous_coe.sub continuous_const).matrix_elem i j
   exact this.norm.pow 2
 
-theorem hs_mul_sub (W U : UG d) :
-    Rqc.hs (((W * U : UG d) : 𝕄) - (U : 𝕄)) = Rqc.hs ((W : 𝕄) - 1) := by
-  have : ((W * U : UG d) : 𝕄) - (U : 𝕄) = ((W : 𝕄) - 1) * (U : 𝕄) := by
-    simp [sub_mul]
-  unfold Rqc.hs
-  rw [this, Rqc.frobSq_mul_right U.2]
-
 /-! ## The kernel -/
 
 /-- normalising constant -/
-def Zn (d n : ℕ) : ℝ := ∫ W : UG d, phi W ^ n ∂haarU
+def Zn (d n : ℕ) : ℝ := ∫ W : UG d, mollifierBase W ^ n ∂haarU
 
-/-- the approximate identity `κn n W = phi W ^ n / ∫ phi ^ n` -/
-def κn (n : ℕ) (W : UG d) : ℝ := phi W ^ n / Zn d n
+/-- the approximate identity `κn n W = mollifierBase W ^ n / ∫ mollifierBase ^ n` -/
+def κn (n : ℕ) (W : UG d) : ℝ := mollifierBase W ^ n / Zn d n
 
-theorem continuous_phi_pow (n : ℕ) : Continuous fun W : UG d => phi W ^ n := continuous_phi.pow n
+theorem continuous_mollifierBase_pow (n : ℕ) : Continuous fun W : UG d => mollifierBase W ^ n := continuous_mollifierBase.pow n
 
 theorem Zn_pos [NeZero d] (n : ℕ) : 0 < (Zn d n : ℝ) := by
   unfold Zn
   refine Continuous.integral_pos_of_hasCompactSupport_nonneg_nonzero (x := (1 : UG d))
-    (continuous_phi_pow n) (HasCompactSupport.of_compactSpace _)
-    (fun W => pow_nonneg (phi_nonneg W) n) ?_
-  simp [phi_one]
+    (continuous_mollifierBase_pow n) (HasCompactSupport.of_compactSpace _)
+    (fun W => pow_nonneg (mollifierBase_nonneg W) n) ?_
+  simp [mollifierBase_one]
 
 theorem κn_nonneg [NeZero d] (n : ℕ) (W : UG d) : 0 ≤ κn n W :=
-  div_nonneg (pow_nonneg (phi_nonneg W) n) (Zn_pos (d := d) n).le
+  div_nonneg (pow_nonneg (mollifierBase_nonneg W) n) (Zn_pos (d := d) n).le
 
 theorem continuous_κn (n : ℕ) : Continuous (κn n : UG d → ℝ) :=
-  (continuous_phi_pow n).div_const _
+  (continuous_mollifierBase_pow n).div_const _
 
 theorem integral_κn [NeZero d] (n : ℕ) : ∫ W : UG d, κn n W ∂haarU = 1 := by
   unfold κn
@@ -175,22 +145,22 @@ theorem concentration [NeZero d] {δ : ℝ} (hδ : 0 < δ) :
   have hη0 : 0 < η := lt_min (by positivity) one_pos
   have hη1 : η ≤ 1 := min_le_right _ _
   have hη2 : η ≤ δ ^ 2 / (4 * d) := min_le_left _ _
-  -- phi ≤ 1 - η on S
-  have hphiS : ∀ W ∈ S, phi W ≤ 1 - η := by
+  -- mollifierBase ≤ 1 - η on S
+  have hbaseS : ∀ W ∈ S, mollifierBase W ≤ 1 - η := by
     intro W hW
     have h1 := hs_sub_one_sq_eq W
     have h2 : δ ^ 2 ≤ Rqc.hs ((W : 𝕄) - 1) ^ 2 := pow_le_pow_left₀ hδ.le hW 2
-    have h3 : δ ^ 2 / (4 * d) ≤ 1 - phi W := by
+    have h3 : δ ^ 2 / (4 * d) ≤ 1 - mollifierBase W := by
       rw [div_le_iff₀ (by positivity)]; nlinarith
     linarith
   -- open set A around 1
   set c : ℝ := 1 - η / 2 with hc
   have hc0 : 0 < c := by rw [hc]; linarith
-  set A : Set (UG d) := {W | c < phi W} with hA
-  have hAo : IsOpen A := isOpen_lt continuous_const continuous_phi
+  set A : Set (UG d) := {W | c < mollifierBase W} with hA
+  have hAo : IsOpen A := isOpen_lt continuous_const continuous_mollifierBase
   have hA1 : (1 : UG d) ∈ A := by
-    show c < phi 1
-    rw [phi_one, hc]; linarith
+    show c < mollifierBase 1
+    rw [mollifierBase_one, hc]; linarith
   have hmpos : 0 < (haarU (d := d)).real A := by
     have := hAo.measure_pos (haarU (d := d)) ⟨1, hA1⟩
     exact ENNReal.toReal_pos this.ne' (measure_ne_top _ _)
@@ -198,22 +168,22 @@ theorem concentration [NeZero d] {δ : ℝ} (hδ : 0 < δ) :
   -- lower bound on Zn
   have hZ : ∀ n : ℕ, c ^ n * m ≤ Zn d n := by
     intro n
-    have h1 : ∫ _ in A, c ^ n ∂(haarU (d := d)) ≤ ∫ W in A, phi W ^ n ∂(haarU (d := d)) :=
+    have h1 : ∫ _ in A, c ^ n ∂(haarU (d := d)) ≤ ∫ W in A, mollifierBase W ^ n ∂(haarU (d := d)) :=
       setIntegral_mono_on (integrable_const _).integrableOn
-        (integrable_haarU_of_continuous _ (continuous_phi_pow n)).integrableOn hAo.measurableSet
+        (integrable_haarU_of_continuous _ (continuous_mollifierBase_pow n)).integrableOn hAo.measurableSet
         fun W hW => pow_le_pow_left₀ hc0.le (le_of_lt hW) n
-    have h2 : ∫ W in A, phi W ^ n ∂(haarU (d := d)) ≤ Zn d n :=
-      setIntegral_le_integral (integrable_haarU_of_continuous _ (continuous_phi_pow n))
-        (Filter.Eventually.of_forall fun W => pow_nonneg (phi_nonneg W) n)
+    have h2 : ∫ W in A, mollifierBase W ^ n ∂(haarU (d := d)) ≤ Zn d n :=
+      setIntegral_le_integral (integrable_haarU_of_continuous _ (continuous_mollifierBase_pow n))
+        (Filter.Eventually.of_forall fun W => pow_nonneg (mollifierBase_nonneg W) n)
     rw [setIntegral_const, smul_eq_mul] at h1
     linarith
   -- upper bound on numerator
-  have hN : ∀ n : ℕ, ∫ W in S, phi W ^ n ∂(haarU (d := d)) ≤ (1 - η) ^ n := by
+  have hN : ∀ n : ℕ, ∫ W in S, mollifierBase W ^ n ∂(haarU (d := d)) ≤ (1 - η) ^ n := by
     intro n
-    have h1 : ∫ W in S, phi W ^ n ∂(haarU (d := d)) ≤ ∫ _ in S, (1 - η) ^ n ∂(haarU (d := d)) :=
-      setIntegral_mono_on (integrable_haarU_of_continuous _ (continuous_phi_pow n)).integrableOn
+    have h1 : ∫ W in S, mollifierBase W ^ n ∂(haarU (d := d)) ≤ ∫ _ in S, (1 - η) ^ n ∂(haarU (d := d)) :=
+      setIntegral_mono_on (integrable_haarU_of_continuous _ (continuous_mollifierBase_pow n)).integrableOn
         (integrable_const _).integrableOn hSm
-        fun W hW => pow_le_pow_left₀ (phi_nonneg W) (hphiS W hW) n
+        fun W hW => pow_le_pow_left₀ (mollifierBase_nonneg W) (hbaseS W hW) n
     rw [setIntegral_const, smul_eq_mul] at h1
     have h2 : (haarU (d := d)).real S ≤ 1 := by
       have := measureReal_le_one (μ := (haarU (d := d))) (s := S)
@@ -233,12 +203,12 @@ theorem concentration [NeZero d] {δ : ℝ} (hδ : 0 < δ) :
   · exact setIntegral_nonneg hSm fun W _ => κn_nonneg n W
   · show ∫ W in S, κn n W ∂(haarU (d := d)) ≤ r ^ n / m
     have e : ∫ W in S, κn n W ∂(haarU (d := d)) =
-        (∫ W in S, phi W ^ n ∂(haarU (d := d))) / Zn d n := by
+        (∫ W in S, mollifierBase W ^ n ∂(haarU (d := d))) / Zn d n := by
       unfold κn; rw [integral_div]
     rw [e]
     have hcn : 0 < c ^ n * m := by positivity
     have hZp := Zn_pos (d := d) n
-    calc (∫ W in S, phi W ^ n ∂(haarU (d := d))) / Zn d n
+    calc (∫ W in S, mollifierBase W ^ n ∂(haarU (d := d))) / Zn d n
         ≤ (1 - η) ^ n / Zn d n := div_le_div_of_nonneg_right (hN n) hZp.le
       _ ≤ (1 - η) ^ n / (c ^ n * m) :=
           div_le_div_of_nonneg_left (pow_nonneg (by linarith) n) hcn (hZ n)

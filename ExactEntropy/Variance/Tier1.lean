@@ -1,6 +1,6 @@
 import ExactEntropy.Variance.OneStep1
 import ExactEntropy.Variance.UpperGrad
-import RqcLean.Haar.Poincare.Statement
+import RqcLean.Haar.Poincare.Defs
 import ExactEntropy.Variance.Telescope
 import ExactEntropy.Walk.Moments
 import RqcLean.Matrix.SpecSum

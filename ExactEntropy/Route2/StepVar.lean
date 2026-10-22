@@ -211,20 +211,20 @@ theorem unitary_one_add (C : Mat) (u : Rqc.UG d) :
   have hu : (u : Mat) * (u : Mat)ᴴ = 1 := mem_unitaryGroup_iff.mp u.2
   unfold Cu; rw [Matrix.mul_add, Matrix.add_mul, Matrix.mul_one, hu]
 
-theorem cp_eq_Cu (C : Mat) (u : Rqc.UG d) : cp C u = Cu C u := by
-  unfold cp Cu; rw [Matrix.star_eq_conjTranspose]
+theorem cj_eq_Cu (C : Mat) (u : Rqc.UG d) : cj u C = Cu C u := by
+  simp only [cj, Cu, Matrix.star_eq_conjTranspose]
 
 theorem conj_add_smul (C : Mat) (ε : ℝ) (u : Rqc.UG d) :
-    (u : Mat) * (ε • (1 : Mat) + C) * (u : Mat)ᴴ = cp C u + ε • (1 : Mat) := by
+    (u : Mat) * (ε • (1 : Mat) + C) * (u : Mat)ᴴ = cj u C + ε • (1 : Mat) := by
   have hu : (u : Mat) * (u : Mat)ᴴ = 1 := mem_unitaryGroup_iff.mp u.2
-  rw [cp_eq_Cu]; unfold Cu
+  rw [cj_eq_Cu]; unfold Cu
   rw [Matrix.mul_add, Matrix.add_mul, Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_one, hu]
   abel
 
 theorem conj_sub_smul (C : Mat) (ε : ℝ) (u : Rqc.UG d) :
-    (u : Mat) * (ε • (1 : Mat) - C) * (u : Mat)ᴴ = ε • (1 : Mat) - cp C u := by
+    (u : Mat) * (ε • (1 : Mat) - C) * (u : Mat)ᴴ = ε • (1 : Mat) - cj u C := by
   have hu : (u : Mat) * (u : Mat)ᴴ = 1 := mem_unitaryGroup_iff.mp u.2
-  rw [cp_eq_Cu]; unfold Cu
+  rw [cj_eq_Cu]; unfold Cu
   rw [Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_one, hu]
 
 theorem push_N0 (B G : Mat) (s : ℕ) (V : Fin s → Rqc.UG d) :
@@ -301,15 +301,15 @@ theorem int_Phi_le (hd : 2 ≤ d) (hB : IsUnit B.det) (hG : IsUnit G.det) (hC0 :
       ((C * C).trace.re) (Real.log ((1 + ε) / (1 - ε))) ε (trace_Gam_sq F) (q_le_one hT)
       (trace_Y0_sq hF) (vnGradSq_nonneg _) le_rfl (Rqc.trace_mul_eq_ofReal hC hC) hp0 hδ hε1
       (fun U => Phi B G C s U V) (fun U => Phi_nonneg B G C s U V) (fun U => by
-        have hlo' : (cp C U + ε • (1 : Mat)).PosSemidef := by
+        have hlo' : (cj U C + ε • (1 : Mat)).PosSemidef := by
           rw [← conj_add_smul]; exact hlo.mul_mul_conjTranspose_same _
-        have hhi' : (ε • (1 : Mat) - cp C U).PosSemidef := by
+        have hhi' : (ε • (1 : Mat) - cj U C).PosSemidef := by
           rw [← conj_sub_smul]; exact hup.mul_mul_conjTranspose_same _
-        have h := D_hs_le (by omega) hF (cp_herm hC U) hε0 hε1 hlo' hhi'
-        rw [trace_Y0_sq hF, Complex.ofReal_re, cp_eq_Cu] at h
+        have h := D_hs_le (by omega) hF (isHermitian_cj hC U) hε0 hε1 hlo' hhi'
+        rw [trace_Y0_sq hF, Complex.ofReal_re, cj_eq_Cu] at h
         rw [Phi_eq]
         unfold ptBound reTrCpCp reTrCp reTrCpSq
-        simp only [cp_eq_Cu]
+        simp only [cj_eq_Cu]
         exact h)
     refine key.trans (le_of_eq ?_)
     rw [push_N0, LamSq, q_eq_qf hT]
