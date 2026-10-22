@@ -277,3 +277,63 @@ import RqcLean
 #print axioms Rqc.Weingarten.twirlK_inCommutant
 #print axioms Rqc.Weingarten.twirlK_eq_self
 #print axioms Rqc.Weingarten.trace_mul_twirlK
+
+-- general Weingarten calculus (Haar/Weingarten/Gram)
+#print axioms Rqc.Weingarten.linearIndependent_permOp
+#print axioms Rqc.Weingarten.gram_eq_conjTranspose_mul_self
+#print axioms Rqc.Weingarten.posDef_gram
+#print axioms Rqc.Weingarten.isUnit_det_gram
+#print axioms Rqc.Weingarten.Wg_mul_gram_of_le
+#print axioms Rqc.Weingarten.gram_mul_Wg_of_le
+#print axioms Rqc.Weingarten.posDef_Wg
+#print axioms Rqc.Weingarten.trace_permOp_eq_pow_numCycles
+#print axioms Rqc.Weingarten.gram_eq_pow_numCycles
+#print axioms Rqc.Weingarten.gram_one
+#print axioms Rqc.Weingarten.Wg_one
+#print axioms Rqc.Weingarten.Wg_one_apply
+#print axioms Rqc.Weingarten.gram_two_apply
+#print axioms Rqc.Weingarten.Wg_two_apply
+
+-- general Weingarten calculus (Haar/Weingarten/Torus)
+#print axioms Rqc.Weingarten.tpow_diagU
+#print axioms Rqc.Weingarten.count_eq_of_inCommutant_apply_ne_zero
+#print axioms Rqc.Weingarten.exists_perm_of_counts_eq
+#print axioms Rqc.Weingarten.exists_perm_of_inCommutant_apply_ne_zero
+#print axioms Rqc.Weingarten.tpow_permU_apply
+#print axioms Rqc.Weingarten.inCommutant_apply_perm_comp
+#print axioms Rqc.Weingarten.canonIdx_injective
+#print axioms Rqc.Weingarten.exists_perm_comp_canonIdx
+
+-- general Weingarten calculus (Haar/Weingarten/Lie)
+#print axioms Rqc.Weingarten.lieAct_add
+#print axioms Rqc.Weingarten.lieAct_smul
+#print axioms Rqc.Weingarten.lieAct_sum
+#print axioms Rqc.Weingarten.hasDerivAt_tpow_apply
+#print axioms Rqc.Weingarten.InCommutant.lieAct_comm_of_curve
+#print axioms Rqc.Weingarten.exists_unitary_curve_rot
+#print axioms Rqc.Weingarten.hasDerivAt_diagU_apply
+#print axioms Rqc.Weingarten.lieAct_comm_of_smul
+#print axioms Rqc.Weingarten.InCommutant.lieAct_comm_single_self
+#print axioms Rqc.Weingarten.InCommutant.lieAct_comm_single_of_ne
+#print axioms Rqc.Weingarten.InCommutant.lieAct_comm
+#print axioms Rqc.Weingarten.lieAct_single_summand
+#print axioms Rqc.Weingarten.lieAct_single_apply_row
+#print axioms Rqc.Weingarten.lieAct_single_apply_col
+#print axioms Rqc.Weingarten.lieAct_single_mul_apply
+#print axioms Rqc.Weingarten.mul_lieAct_single_apply
+
+-- general Weingarten calculus (Haar/Weingarten/FFT)
+#print axioms Rqc.Weingarten.inCommutant_apply_eq_zero_of_injective
+#print axioms Rqc.Weingarten.image_update_eq_insert
+#print axioms Rqc.Weingarten.inCommutant_apply_eq_zero_aux
+#print axioms Rqc.Weingarten.exists_eq_sum_permOp
+#print axioms Rqc.Weingarten.mem_span_permOp
+#print axioms Rqc.Weingarten.inCommutant_iff_mem_span
+
+-- general Weingarten calculus (Haar/Weingarten/Formula)
+#print axioms Rqc.Weingarten.twirlK_eq_sum_Wg
+#print axioms Rqc.Weingarten.trace_star_permOp_mul_single
+#print axioms Rqc.Weingarten.twirlK_single_apply
+#print axioms Rqc.Weingarten.integral_prod_mul_prod_star
+#print axioms Rqc.Weingarten.integral_mul_star_k1
+#print axioms Rqc.Weingarten.integral_prod_mul_prod_star_two

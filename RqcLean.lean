@@ -29,6 +29,11 @@ import RqcLean.Haar.Twirl2Operator
 import RqcLean.Haar.Twirl2Real
 import RqcLean.Haar.Twirl3
 import RqcLean.Haar.Weingarten.Basic
+import RqcLean.Haar.Weingarten.FFT
+import RqcLean.Haar.Weingarten.Formula
+import RqcLean.Haar.Weingarten.Gram
+import RqcLean.Haar.Weingarten.Lie
+import RqcLean.Haar.Weingarten.Torus
 import RqcLean.Matrix.AffSq
 import RqcLean.Matrix.Basic
 import RqcLean.Matrix.Cholesky
