@@ -27,6 +27,7 @@ import RqcLean
 #print axioms Rqc.nonneg_Icc_of_hasDerivAt_nonneg
 #print axioms Rqc.nonneg_Icc_of_hasDerivAt_nonpos
 #print axioms Rqc.monotoneOn_Ioi_of_hasDerivAt_nonneg
+#print axioms Rqc.monotoneOn_Icc_of_hasDerivAt_nonneg
 #print axioms Rqc.monotoneOn_Icc_of_continuousOn_hasDerivAt_nonneg
 #print axioms Rqc.nonneg_of_deriv2_nonneg
 #print axioms Rqc.monotoneOn_Ici_of_hasDerivWithinAt_nonneg

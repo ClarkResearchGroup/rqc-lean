@@ -23,10 +23,13 @@ measure `P t`, and the spectral statistics
   `Z = tr X_t / d`, `m̂₂ = tr X_t² / d`, `D̂ = tr (X_t log X_t) / d`,
 
 we prove:
-* `X_mem_specIn`: the spectrum of `X_t` lies surely in the window `[winLo, winHi]`, `winLo > 0`;
+* `X_mem_specIn`: the spectrum of `X_t` lies surely in the window `[winLo, winHi]`, `winLo > 0`
+  (`winLo_pos`, `Moments_Icc_sub`: the window lies in `(0, ∞)`);
   hence all spectral statistics with `f` continuous on `(0, ∞)` are continuous (`continuous_specSum_X`,
-  `continuous_Z`, `continuous_m2`, `continuous_Dhat`, `continuous_psi_X`) and integrable
-  (`integrable_Z`, `integrable_Z_sq`, `integrable_Dhat`, `integrable_psi_X`);
+  `continuous_Z`, `continuous_m2`, `continuous_Dhat`, `continuous_psi_X`; `Moments_cont_xlog` is the
+  continuity of `x log x`), measurable (`measurable_Z`, `measurable_Dhat`) and integrable
+  (`integrable_of_continuous_path` for continuous functions of the path, then `integrable_Z`, `integrable_Z_sq`,
+  `integrable_Dhat`, `integrable_psi_X`);
 * `E_psi`, `E_sum_psi`: `E ψ_α(X_t) = ψ_α(A)^t` (Theorem mult in `psi` form), and its linear combinations;
 * `E_trace_rpow` (`cor:moments`(i)): `E tr X_tⁿ = Σₘ cₘ(n) ψ_{δ+neₘ}(A)^t`, every real `n`;
 * `Z_eq_psi`, `EZ`, `Z_sq_eq`, `EZsq`, `varZ`, `m2_sq_eq`, `Em2sq_exact`, `zeta2_eq`, `zeta11_eq`
@@ -37,6 +40,9 @@ we prove:
   `Rqc.hasDerivAt_integral_mul_rpow`;
 * `hasDerivAt_E_trace_rpow`: differentiation of `n ↦ E tr X_tⁿ` under `E` at `n = 1`; a corollary of the core
   `Rqc.hasDerivAt_integral_mul_specSum_rpow` (weight `1`);
+* `Moments_cast2`, `Moments_cm_succ_one`, `Moments_cm_zero_one`: the cast identity `((k + 2 : ℕ) : ℝ) = k + 2`
+  and the values `cm (k+1) i.succ 1 = 0`, `cm (k+1) 0 1 = k + 1` of the spherical coefficients used in `Z_sq_eq`
+  and `E_Dhat`;
 * `E_Dhat` (`cor:ED`): `E D̂ = H_d − 1 + t g₁ − (1/d) Σ_{j=1}^{d−1} ((d−j)/j) ζ_{j+1}^t`;
 * `log_det_X` (`lem:det`): `Σ log λᵢ(X_t) = t log det A`.
 -/
@@ -123,9 +129,6 @@ theorem continuous_Dhat (hB : IsUnit B.det) (t : ℕ) : Continuous (Dhat B t) :=
 
 theorem measurable_Z (hB : IsUnit B.det) (t : ℕ) : Measurable (Z B t) :=
   (continuous_Z B hB t).measurable
-
-theorem measurable_m2 (hB : IsUnit B.det) (t : ℕ) : Measurable (m2 B t) :=
-  (continuous_m2 B hB t).measurable
 
 theorem measurable_Dhat (hB : IsUnit B.det) (t : ℕ) : Measurable (Dhat B t) :=
   (continuous_Dhat B hB t).measurable

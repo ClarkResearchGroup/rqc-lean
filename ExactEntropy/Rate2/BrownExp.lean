@@ -1,6 +1,6 @@
 import ExactEntropy.Rate2.O3
-import RqcLean.Analysis.Monotone
 import Mathlib.Analysis.SumIntegralComparisons
+import RqcLean.Analysis.Monotone
 import ExactEntropy.Tools.EulerMaclaurinKernel
 
 /-!
@@ -18,7 +18,7 @@ variables `ξ = τ/d`, `ι = 1/d`).
 Inputs: `O3.o3_*` (Lemma 4.4), `Rate.covB_closed`, `dz2B_closed` (Prop. 4.1), `Rate.abs_sigmaCov_le`
 (`|σ| ≤ ℓ_τ`), and the new `sigma_add_Ein` (`0 ≤ σ + Ein ≤ τ/d`: right Riemann sum of the increasing
 `g_τ`, l. 423–424; monotonicity by `Rqc.monotoneOn_Icc_of_continuousOn_hasDerivAt_nonneg`). The bridges
-`FVB_eq … FE1_eq` identify the `(ξ, ι)` pieces at `(τ/d, 1/d)`.
+`FVB_eq`, `FK_eq`, `FE0c_eq`, `FE1c_eq`, `FK2_eq`, `FE0_eq`, `FE1_eq` identify the `(ξ, ι)` pieces at `(τ/d, 1/d)`.
 The four bounds are **proved** here from these (glue).
 -/
 

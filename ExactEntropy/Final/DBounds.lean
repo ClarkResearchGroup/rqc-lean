@@ -1,9 +1,9 @@
 import ExactEntropy.EulerMaclaurin
-import RqcLean.Analysis.Monotone
 import ExactEntropy.Analysis.DClosedForm
 import Mathlib.Analysis.Calculus.ParametricIntervalIntegral
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+import RqcLean.Analysis.Monotone
 import ExactEntropy.Tools.EulerMaclaurinKernel
 
 /-!

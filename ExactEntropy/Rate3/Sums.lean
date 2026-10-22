@@ -20,7 +20,7 @@ For `0 < ξ ≤ 1/8`, `0 < λ ≤ 1`, `N ∈ ℕ`:
 (`sum_S1`, `sum_S2`, `sum_S3`, `sum_S4`; `rate3_H_le`: `H_D ≤ 1 + log D`, the harmonic bound behind (S3).)
 Weights: `W_m ≤ 1/(m−1)`, `W_m x_m ≤ ξ`, `W_m(m−1) ≤ 1` (`Wm_facts`), `Σ_{m=3}^d W_m ≤ log d` (`sum_Wm_le_log`).
 `Phi_q_identity`: `Σ_{m=2}^d W_m z_m x_m σ_m = (τ/d²)Σ_{j=1}^{d−1}(d−j)(dj−2)/(d²−4)e^{−τj/d}`.
-Templates: `Rate.cc_sum_mul_exp_le`, `Rqc.sum_exp_neg_le`, `Rate.cc_reindex`, `Rate.cc_sum_inv_sub_one`.
+Template for (S1), (S2): `Rqc.sum_exp_neg_le`.
 -/
 
 open Real Finset

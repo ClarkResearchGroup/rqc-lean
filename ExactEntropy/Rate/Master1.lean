@@ -543,13 +543,12 @@ theorem psi_labL_zero_eq (X : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ) (n : ℝ) 
       = ∫ V, Rqc.pivots (Rqc.cj V X) 0 ^ (n + 1) ∂Rqc.haarU := by
   have hl : ∀ i, i ≠ 0 → lab1 (k + 1) i - staircase (k + 1) i = 0 := fun i hi => by
     simp [lab1, hi]
+  have hexp : lab1 (k + 1) 0 + n - staircase (k + 1) 0 = n + 1 := by
+    simp only [lab1, Fin.val_zero, ↓reduceIte]; ring
   simp only [Rqc.Spectral.psi_def, labL, Rqc.Spectral.prod_rpow_shift_sub_erase]
   refine integral_congr_ae (Eventually.of_forall fun V => ?_)
   beta_reduce
-  rw [Finset.prod_eq_one fun i hi => by rw [hl i (Finset.ne_of_mem_erase hi), Real.rpow_zero], one_mul]
-  congr 1
-  simp [lab1, staircase]
-  ring
+  rw [Finset.prod_eq_one fun i hi => by rw [hl i (Finset.ne_of_mem_erase hi), Real.rpow_zero], one_mul, hexp]
 
 /-- `∂_n ψ_{δ+e₁+ne_m}(X)|_{n=1} = E_V π₀ π_m log π_m` (`m ≠ 0`; `Rqc.hasDerivAt_integral_mul_rpow` with the
 weight `π₀`) -/

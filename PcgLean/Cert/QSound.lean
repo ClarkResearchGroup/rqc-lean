@@ -1,7 +1,6 @@
 import PcgLean.Cert.Spec
 import PcgLean.LemmaR
 import PcgLean.CondKL
-import RqcLean.Analysis.Monotone
 
 /-!
 # Soundness of the quadratic certificate test `testQ`
