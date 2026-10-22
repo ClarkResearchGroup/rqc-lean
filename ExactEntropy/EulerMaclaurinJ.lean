@@ -1,16 +1,15 @@
 import ExactEntropy.EulerMaclaurin
-import RqcLean.Analysis.EulerMaclaurin
 import ExactEntropy.Tools.EulerMaclaurinKernel
 
 /-!
 # The Euler–Maclaurin constant `K̃` (rate note 4, Lemma 4.1, l. 301–314)
 
 `g⁗(u) = −∫₀^τ s⁴e^{−su} ds = −24 R(τu)/u⁵ ≤ 0` (`EulerMaclaurin.g4`, `EulerMaclaurin.R_nonneg`), so
-`∫₀¹ |g⁗| = −(g‴(1) − g‴(0)) = J(τ)`; the three terms of the proof of `EulerMaclaurin.EDbound` then add up to
-`K̃(τ)/d⁴`. New lemmas alongside `EulerMaclaurin.EDbound` / `Rate2.EDEM_bound` (which are unchanged).
+`∫₀¹ |g⁗| = −(g‴(1) − g‴(0)) = J(τ)`; `EulerMaclaurin.EDbound_of_integral_bound` (the proof of `EulerMaclaurin.EDbound`
+for any bound `M` of `∫₀¹ |g⁗|`) with `M = J(τ)` then gives `K̃(τ)/d⁴`.
 
 * `Jt` (`J(τ) = ∫₀^τ s³(1 − e^{−s}) ds`, l. 89), `Ktilde` (`K̃`, l. 88);
-* `Jt_nonneg`, `Jt_le`, `Ktilde_le`, `EDbound_tilde`.
+* `Jt_nonneg`, `Jt_le`, `Ktilde_le`, `Ktilde_le_K`, `EDbound_tilde`.
 
 The file imports nothing from the rate notes (it used to be `Rate4/EulerMaclaurinJ.lean`); the mean-value theorem
 `Od.mean_all_tau` uses it.
@@ -43,7 +42,7 @@ theorem iteratedDeriv_four_g_nonpos (τ : ℝ) (hτ : 0 < τ) {u : ℝ} (hu : 0 
     · positivity
   · rw [EulerMaclaurin.iteratedDeriv_four_g τ h0.ne']
     have hR : EulerMaclaurin.g4 τ u = -24 * EulerMaclaurin.R (τ * u) / u ^ 5 := by
-      unfold EulerMaclaurin.g4 EulerMaclaurin.R; ring
+      unfold EulerMaclaurin.g4 EulerMaclaurin.R; ring_nf
     rw [hR]
     have hRnn : 0 ≤ EulerMaclaurin.R (τ * u) := EulerMaclaurin.R_nonneg (by positivity)
     apply div_nonpos_iff.mpr
@@ -168,96 +167,30 @@ theorem Ktilde_le (τ : ℝ) (hτ : 0 ≤ τ) : Ktilde τ ≤ τ ^ 4 / 1440 + τ
   have h3 : (0:ℝ) ≤ τ ^ 3 := by positivity
   nlinarith [mul_le_mul_of_nonneg_right h2' h3]
 
+/-- the absolute value in `K` is `J`: `|6 − τ⁴/4 − e^{−τ}(6 + 6τ + 3τ² + τ³)| = J(τ)` -/
+theorem abs_six_sub_eq_Jt (τ : ℝ) (hτ : 0 ≤ τ) :
+    |6 - τ ^ 4 / 4 - exp (-τ) * (6 + 6 * τ + 3 * τ ^ 2 + τ ^ 3)| = Jt τ := by
+  have heq : (6 - τ ^ 4 / 4 - exp (-τ) * (6 + 6 * τ + 3 * τ ^ 2 + τ ^ 3)) = -(Jt τ) := by
+    unfold Jt; ring
+  rw [heq, abs_neg, abs_of_nonneg (Jt_nonneg τ hτ)]
+
 /-- `K̃ ≤ K` (`J ≤ τ⁵/5` from `1 − e^{−s} ≤ s`; l. 312–313; comparison only, not used downstream) -/
 theorem Ktilde_le_K (τ : ℝ) (hτ : 0 ≤ τ) : Ktilde τ ≤ EulerMaclaurin.K τ := by
-  have habs : |6 - τ ^ 4 / 4 - exp (-τ) * (6 + 6 * τ + 3 * τ ^ 2 + τ ^ 3)| = Jt τ := by
-    have heq : (6 - τ ^ 4 / 4 - exp (-τ) * (6 + 6 * τ + 3 * τ ^ 2 + τ ^ 3)) = -(Jt τ) := by
-      unfold Jt; ring
-    rw [heq, abs_neg, abs_of_nonneg (Jt_nonneg τ hτ)]
   have h5 := Jt_le_five τ hτ
   unfold Ktilde EulerMaclaurin.K
-  rw [habs]
+  rw [abs_six_sub_eq_Jt τ hτ]
   linarith
 
-/-- **Lemma 4.1** (`v2` Thm. 38 with `K̃`): `|EDEM − D − δD/d²| ≤ K̃(τ)/d⁴` -/
+/-- **Lemma 4.1** (`v2` Thm. 38 with `K̃`): `|EDEM − D − δD/d²| ≤ K̃(τ)/d⁴`
+(`EulerMaclaurin.EDbound_of_integral_bound` with `M = ∫₀¹ |g⁗| = J(τ)`) -/
 theorem EDbound_tilde (τ : ℝ) (hτ : 0 < τ) (d : ℕ) (hd : 1 ≤ d) :
     |EulerMaclaurin.EDEM τ d - EulerMaclaurin.D τ - EulerMaclaurin.δD τ / d ^ 2|
       ≤ Ktilde τ / d ^ 4 := by
-  have hdpos : (0 : ℝ) < d := by exact_mod_cast hd
-  have hd0 : (d : ℝ) ≠ 0 := hdpos.ne'
-  have hτ0 : τ ≠ 0 := hτ.ne'
-  -- Stage 1: the exact finite formula
-  have h1 := EulerMaclaurin.EDEM_exact τ d hτ hd
-  -- Stage 4 applied to `g` (Stage 2 supplies the smoothness)
-  have hg0 : ∀ x ∈ Set.Icc (0 : ℝ) 1, HasDerivAt (EulerMaclaurin.g τ)
-      (iteratedDeriv 1 (EulerMaclaurin.g τ) x) x :=
-    fun x _ => by
-      have := EulerMaclaurin.hasDerivAt_iteratedDeriv_g τ 0 x
-      rwa [iteratedDeriv_zero] at this
-  have hEM := Rqc.EulerMaclaurin.euler_maclaurin_eq (f := EulerMaclaurin.g τ)
-    (f1 := iteratedDeriv 1 (EulerMaclaurin.g τ)) (f2 := iteratedDeriv 2 (EulerMaclaurin.g τ))
-    (f3 := iteratedDeriv 3 (EulerMaclaurin.g τ)) (f4 := iteratedDeriv 4 (EulerMaclaurin.g τ)) hg0
-    (fun x _ => EulerMaclaurin.hasDerivAt_iteratedDeriv_g τ 1 x)
-    (fun x _ => EulerMaclaurin.hasDerivAt_iteratedDeriv_g τ 2 x)
-    (fun x _ => EulerMaclaurin.hasDerivAt_iteratedDeriv_g τ 3 x)
-    (EulerMaclaurin.continuous_iteratedDeriv_g τ 4).continuousOn hd
-  have hR := Rqc.EulerMaclaurin.euler_maclaurin_bound (f4 := iteratedDeriv 4 (EulerMaclaurin.g τ))
-    (EulerMaclaurin.continuous_iteratedDeriv_g τ 4).continuousOn hd
-  have hR' : |Rqc.EulerMaclaurin.EMrem (iteratedDeriv 4 (EulerMaclaurin.g τ)) d| ≤ 1 / 720 / d ^ 4 * Jt τ := by
-    rw [integral_abs_g4_eq τ hτ] at hR
-    exact hR
-  -- Stage 3: the Bernoulli tail of `φ`
-  obtain ⟨ρ, hρ⟩ : ∃ ρ, EulerMaclaurin.φ (τ / d) = 1 + τ / d / 2 + (τ / d) ^ 2 / 12 + ρ :=
-    ⟨EulerMaclaurin.φ (τ / d) - 1 - τ / d / 2 - (τ / d) ^ 2 / 12, by ring⟩
-  have hρb : |ρ| ≤ 4 / 3 * (τ / d) ^ 4 / 720 := by
-    have := EulerMaclaurin.phi_tail (τ / d) (by positivity)
-    rwa [hρ, show 1 + τ / d / 2 + (τ / d) ^ 2 / 12 + ρ - 1 - τ / d / 2 - (τ / d) ^ 2 / 12 = ρ
-      by ring] at this
-  -- boundary values of `g, g', g'''`
-  have v0 : EulerMaclaurin.g τ 0 = -τ := EulerMaclaurin.g_zero τ
-  have v1 : EulerMaclaurin.g τ 1 = exp (-τ) - 1 := EulerMaclaurin.g_one τ
-  have v10 : iteratedDeriv 1 (EulerMaclaurin.g τ) 0 = τ ^ 2 / 2 := by
-    rw [EulerMaclaurin.iteratedDeriv_g_zero]; push_cast; ring
-  have v11 : iteratedDeriv 1 (EulerMaclaurin.g τ) 1 = 1 - exp (-τ) * (1 + τ) := by
-    rw [EulerMaclaurin.iteratedDeriv_one_g τ one_ne_zero, EulerMaclaurin.g1]; simp
-  have v30 : iteratedDeriv 3 (EulerMaclaurin.g τ) 0 = τ ^ 4 / 4 := by
-    rw [EulerMaclaurin.iteratedDeriv_g_zero]; push_cast; ring
-  have v31 : iteratedDeriv 3 (EulerMaclaurin.g τ) 1
-      = -6 * (exp (-τ) * (1 + τ + τ ^ 2 / 2 + τ ^ 3 / 6) - 1) := by
-    rw [EulerMaclaurin.iteratedDeriv_three_g τ one_ne_zero, EulerMaclaurin.g3]; simp
-  -- collecting the orders `d⁰, d⁻¹, d⁻²` (they give `D`, `0`, `δD`)
-  have hdec : EulerMaclaurin.EDEM τ d - EulerMaclaurin.D τ - EulerMaclaurin.δD τ / d ^ 2
-      = (6 - τ ^ 4 / 4 - exp (-τ) * (6 + 6 * τ + 3 * τ ^ 2 + τ ^ 3)) / (720 * d ^ 4)
-        - Rqc.EulerMaclaurin.EMrem (iteratedDeriv 4 (EulerMaclaurin.g τ)) d
-        + (1 - exp (-τ)) / τ * ρ := by
-    rw [h1, hEM, hρ, v0, v1, v10, v11, v30, v31]
-    unfold EulerMaclaurin.D EulerMaclaurin.δD
-    field_simp
-    ring
-  rw [hdec]
-  have hE : exp (-τ) ≤ 1 := exp_le_one_iff.mpr (by linarith)
-  have hc : 0 ≤ (1 - exp (-τ)) / τ := by apply div_nonneg <;> linarith
-  have t1 : ∀ X Y Z : ℝ, |X - Y + Z| ≤ |X| + |Y| + |Z| := fun X Y Z => by
-    have := abs_add_three X (-Y) Z
-    rwa [abs_neg, ← sub_eq_add_neg] at this
-  have t2 := mul_le_mul_of_nonneg_left hρb hc
-  have habs6 : |6 - τ ^ 4 / 4 - exp (-τ) * (6 + 6 * τ + 3 * τ ^ 2 + τ ^ 3)| = Jt τ := by
-    have heq : (6 - τ ^ 4 / 4 - exp (-τ) * (6 + 6 * τ + 3 * τ ^ 2 + τ ^ 3)) = -(Jt τ) := by
-      unfold Jt; ring
-    rw [heq, abs_neg, abs_of_nonneg (Jt_nonneg τ hτ.le)]
-  have hK : Jt τ / (720 * d ^ 4) + 1 / 720 / d ^ 4 * Jt τ
-      + (1 - exp (-τ)) / τ * (4 / 3 * (τ / d) ^ 4 / 720) = Ktilde τ / d ^ 4 := by
-    unfold Ktilde; field_simp; ring
-  calc |(6 - τ ^ 4 / 4 - exp (-τ) * (6 + 6 * τ + 3 * τ ^ 2 + τ ^ 3)) / (720 * d ^ 4)
-        - Rqc.EulerMaclaurin.EMrem (iteratedDeriv 4 (EulerMaclaurin.g τ)) d + (1 - exp (-τ)) / τ * ρ|
-      ≤ |(6 - τ ^ 4 / 4 - exp (-τ) * (6 + 6 * τ + 3 * τ ^ 2 + τ ^ 3)) / (720 * d ^ 4)|
-        + |Rqc.EulerMaclaurin.EMrem (iteratedDeriv 4 (EulerMaclaurin.g τ)) d| + |(1 - exp (-τ)) / τ * ρ| :=
-        t1 _ _ _
-    _ = |6 - τ ^ 4 / 4 - exp (-τ) * (6 + 6 * τ + 3 * τ ^ 2 + τ ^ 3)| / (720 * d ^ 4)
-        + |Rqc.EulerMaclaurin.EMrem (iteratedDeriv 4 (EulerMaclaurin.g τ)) d| + (1 - exp (-τ)) / τ * |ρ| := by
-        rw [abs_div, abs_of_pos (by positivity : (0 : ℝ) < 720 * d ^ 4), abs_mul,
-          abs_of_nonneg hc]
-    _ ≤ Ktilde τ / d ^ 4 := by
-        rw [habs6]; linarith
+  have h := EulerMaclaurin.EDbound_of_integral_bound τ hτ d hd (integral_abs_g4_eq τ hτ).le
+  rw [abs_six_sub_eq_Jt τ hτ.le] at h
+  refine h.trans_eq ?_
+  unfold Ktilde
+  field_simp
+  ring
 
 end EulerMaclaurin

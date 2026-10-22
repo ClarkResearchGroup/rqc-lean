@@ -221,13 +221,14 @@ abs_integral_le_of_abs_le, trace_sq_nonneg, herm_conjV}`, `NoisyA.Fluct.integral
 ## Remaining duplication and follow-up work
 
 Mathematics
-1. **Pieri unification of the ψ-derivative inductions.** The algebraic Pieri steps and the master formula for base `δ`
-   (`Rqc.Spectral.master`) are in the core and `Rate/Master1`, `Rate2/Master2` use them. Still repeated is the dominated
-   differentiation of `n ↦ ψ_{α+neₘ}(X) = E_V ∏ πᵢ^{…}`: `Walk.hasDerivAt_psi_shift` (base `δ`, `n₀ = 1`, `Walk/Moments`),
-   `Rate.hasDerivAt_psi_labL{,_zero}` (base `δ + e₁`, `Rate/Master1`, a 0.7k-line file) and `Rate2.hasDerivAt_psi_shift_gen` (any
-   base label and any `n₀`, `Rate2/Master2`, a 0.5k-line file; its docstring says it generalises the first). Moving the general lemma to the
-   core (`Spectral/Psi` or `Spectral/Master`) would make the other two corollaries, and `E_trace_rpow`, `E_master1`, `E_master2`
-   with their `hasDerivAt_E_*` on the process could share one statement for an arbitrary base label.
+1. **Pieri unification of the ψ-derivative inductions (done in part).** The algebraic Pieri steps and the master formula for
+   base `δ` (`Rqc.Spectral.master`) are in the core and `Rate/Master1`, `Rate2/Master2` use them. The dominated differentiation
+   of `n ↦ ψ_{α+neₘ}(X) = E_V G_α πₘⁿ` and of `n ↦ E[F · tr Xⁿ]` is now in the core: `Rqc.hasDerivAt_integral_mul_rpow` and
+   `Rqc.hasDerivAt_integral_mul_specSum_rpow` (`Analysis/MellinDeriv`), and `Rqc.Spectral.hasDerivAt_psi_shift_gen` (any base
+   label, any `n₀`; `Spectral/Master`). `Walk.hasDerivAt_psi_shift`, `Walk.hasDerivAt_psi_first`, `Rate.hasDerivAt_psi_labL{,_zero}`,
+   `Walk.hasDerivAt_E_trace_rpow`, `Rate.hasDerivAt_E_master1` and `Rate2.hasDerivAt_E_master2` are short corollaries (weights
+   `1`, `tr`, `tr²`; the domination bounds `HFDischarge.*` and `Rate.hfd_bound_deriv2` are gone). Still open: one statement of
+   `E_trace_rpow`, `E_master1`, `E_master2` (the exact `E[F · tr Xⁿ]` formulas on the process) for an arbitrary base label.
 2. **Generalise the Haar core from `Fin d` to any `Fintype` index type** (`UG`, `haarU`, `cj`, `mint`, the twirls; the matrix and
    spectral modules are `Fin d`-indexed too), so that tensor factors and registers need no reindexing; operators on `ℂ^d ⊗ ℂ^d`
    are currently `Matrix (Fin d × Fin d) …`.
@@ -251,7 +252,7 @@ Duplicates that survived (checked against `f37bec1`)
    scattered over `Rate/{CovB, CovComp, CovCompT, Master1}`, `Rate2/{Brown2, Weights2}`, `Rate3/{Sums, BoundaryGAux, BulkInstScalar}`
    (Mathlib has `harmonic_le_one_add_log`; `Rate3.rate3_H_le` is that bound for `EulerMaclaurin.H`); `CleanFromExplicit.deltaD`/`Kem` equal
    `EulerMaclaurin.δD`/`K` (a third copy in `Statement.lean`; those copies are deliberate).
-8. `EDbound_tilde` (`EulerMaclaurinJ.lean`) redoes `EulerMaclaurin.EDbound` with `K̃`, so the latter is a corollary since `K̃ ≤ K`.
+8. (Resolved.) `EulerMaclaurin.EDbound` and `EDbound_tilde` (`EulerMaclaurinJ.lean`) are corollaries of one proof, `EulerMaclaurin.EDbound_of_integral_bound`, for any bound `M` of `∫₀¹ |g⁗|` (`M = τ⁵/5` and `M = J(τ)`).
 9. Superseded variance generations stay imported (owner decision 1): Tier 1/2 and `theoremVar2_final` (`Variance/`), the θ-free
    bound `theoremVar2'_final` (`Route2/`), the log-free bound `theoremVar3_final` (`Od/`). `Od.var_S_od` is a near copy of
    `Route2.var_S_route2` with different moment inputs; `TheoremVar2'Final` is better for `τ ≲ 20`, `TheoremVar3Final` beyond,
@@ -279,8 +280,8 @@ Structure and hygiene
     `abs_eval_le` are open inputs; both are proved), the `lakefile.toml` comment ("unvalidated"), and three empty untracked
     directories `ExactEntropy/{HC, PoincareProof, Spectral}`.
 16. **Naming.** W8 gave the core's colliding or historic identifiers descriptive names, but `Route2`, `Od`, `Final`, `Rate*`,
-    `VarianceFinal2/3` and `ConcStatement2/3` still describe history, not content; the namespaces `Core`, `FluctGlue`
-    (`Fluct/Scalar.lean`) and `HFDischarge` (`Analysis/DiffUnderIntegral.lean`) do not match their paths; `PcgLean/Top.lean` shares
+    `VarianceFinal2/3` and `ConcStatement2/3` still describe history, not content; the namespaces `Core` and `FluctGlue`
+    (`Fluct/Scalar.lean`) do not match their paths; `PcgLean/Top.lean` shares
     its name with the operator `PCG.Top`, `Base2` holds `condE` facts and `BT` is an operator bound; `NoisyStatement.Ek_eq_kernelPow` keeps
     the old `kernelPow` spelling. Renaming a Statement file or a headline theorem is an audit-surface change.
 17. **`star` against `ᴴ`.** The adjoint of a matrix is spelled both ways: `star M` in `Haar/` (`cj U X = U * X * star U`),

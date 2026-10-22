@@ -1,4 +1,5 @@
 import ExactEntropy.Rate2.OneStep3
+import RqcLean.Analysis.Monotone
 
 /-!
 # Helpers for `Rate2/Deriv3.lean`, part a: scalar bounds (Lemma 5.3 of rate_note2, l. 510–582)
@@ -52,7 +53,7 @@ private theorem d3_plog_le {e x : ℝ} (he : e < 1) (he0 : 0 ≤ e) (hx : -e ≤
   have h1e0 : 1 - e ≠ 0 := h1e.ne'
   have hpos : ∀ y, -e ≤ y → 0 < 1 + y := fun y hy => by linarith
   have key : 0 ≤ x ^ 2 / (2 * (1 - e)) - ((1 + x) * Real.log (1 + x) - x) := by
-    refine CChannel.pm1_nonneg_of_deriv2 (a := -e) (by linarith)
+    refine Rqc.nonneg_of_deriv2_nonneg (a := -e) (by linarith)
       (f := fun y => y ^ 2 / (2 * (1 - e)) - ((1 + y) * Real.log (1 + y) - y))
       (f1 := fun y => y / (1 - e) - Real.log (1 + y))
       (f2 := fun y => 1 / (1 - e) - 1 / (1 + y)) ?_ ?_ ?_ (by simp) (by simp) hx
@@ -77,7 +78,7 @@ private theorem d3_sub_log_le {e x : ℝ} (he : e < 1) (he0 : 0 ≤ e) (hx : -e 
   have h1e0 : 1 - e ≠ 0 := h1e.ne'
   have hpos : ∀ y, -e ≤ y → 0 < 1 + y := fun y hy => by linarith
   have key : 0 ≤ x ^ 2 / (2 * (1 - e) ^ 2) - (x - Real.log (1 + x)) := by
-    refine CChannel.pm1_nonneg_of_deriv2 (a := -e) (by linarith)
+    refine Rqc.nonneg_of_deriv2_nonneg (a := -e) (by linarith)
       (f := fun y => y ^ 2 / (2 * (1 - e) ^ 2) - (y - Real.log (1 + y)))
       (f1 := fun y => y / (1 - e) ^ 2 - (1 - 1 / (1 + y)))
       (f2 := fun y => 1 / (1 - e) ^ 2 - 1 / (1 + y) ^ 2) ?_ ?_ ?_ (by simp) (by simp) hx
@@ -126,7 +127,7 @@ theorem d3_taylorA {e u : ℝ} (he : e < 1) (hu : |u| ≤ e) :
       ((hasDerivAt_id' x).const_mul 5)).sub ((hasDerivAt_pow 2 x).const_mul (11 / 2))
     convert this using 1 <;> d3conv
   constructor
-  · refine CChannel.pm1_nonneg_of_deriv2 (a := -e) (by linarith) hd1 hd2 ?_ (by simp) (by simp) hue
+  · refine Rqc.nonneg_of_deriv2_nonneg (a := -e) (by linarith) hd1 hd2 ?_ (by simp) (by simp) hue
     intro x hx
     have h1x := hpos x hx.le
     have := Real.one_sub_inv_le_log_of_pos h1x
@@ -137,7 +138,7 @@ theorem d3_taylorA {e u : ℝ} (he : e < 1) (hu : |u| ≤ e) :
   · set K : ℝ := 1 / (4 * (1 - e)) with hK
     have key : 0 ≤ K * u ^ 4
         - ((1 + u) ^ 3 * Real.log (1 + u) - u - 5 / 2 * u ^ 2 - 11 / 6 * u ^ 3) := by
-      refine CChannel.pm1_nonneg_of_deriv2 (a := -e) (by linarith)
+      refine Rqc.nonneg_of_deriv2_nonneg (a := -e) (by linarith)
         (f1 := fun x => K * (4 * x ^ 3)
           - (3 * ((1 + x) ^ 2 * Real.log (1 + x)) + (1 + x) ^ 2 - 1 - 5 * x - 11 / 2 * x ^ 2))
         (f2 := fun x => K * (4 * (3 * x ^ 2)) - 6 * ((1 + x) * Real.log (1 + x) - x))
@@ -178,7 +179,7 @@ theorem d3_taylor2 {e u : ℝ} (he : e < 1) (hu : |u| ≤ e) :
   · set K : ℝ := 1 / (12 * (1 - e) ^ 2) with hK
     have key : 0 ≤ K * u ^ 4
         + ((1 + u) ^ 2 * Real.log (1 + u) - u - 3 / 2 * u ^ 2 - u ^ 3 / 3) := by
-      refine CChannel.pm1_nonneg_of_deriv2 (a := -e) (by linarith)
+      refine Rqc.nonneg_of_deriv2_nonneg (a := -e) (by linarith)
         (f1 := fun x => K * (4 * x ^ 3)
           + (2 * ((1 + x) * Real.log (1 + x)) + (1 + x) - 1 - 3 * x - x ^ 2))
         (f2 := fun x => K * (4 * (3 * x ^ 2)) + 2 * (Real.log (1 + x) - x))
@@ -193,7 +194,7 @@ theorem d3_taylor2 {e u : ℝ} (he : e < 1) (hu : |u| ≤ e) :
     have : K * u ^ 4 = u ^ 4 / (12 * (1 - e) ^ 2) := by rw [hK]; field_simp
     linarith
   · have key : 0 ≤ -((1 + u) ^ 2 * Real.log (1 + u) - u - 3 / 2 * u ^ 2 - u ^ 3 / 3) := by
-      refine CChannel.pm1_nonneg_of_deriv2 (a := -e) (by linarith)
+      refine Rqc.nonneg_of_deriv2_nonneg (a := -e) (by linarith)
         (f1 := fun x => -(2 * ((1 + x) * Real.log (1 + x)) + (1 + x) - 1 - 3 * x - x ^ 2))
         (f2 := fun x => -(2 * (Real.log (1 + x) - x)))
         (fun x hx => (hd1 x hx).neg) (fun x hx => (hd2 x hx).neg) ?_ (by simp) (by simp) hue

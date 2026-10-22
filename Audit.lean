@@ -14,10 +14,6 @@ in its own file, plus the PcgLean headline theorems. Every report should read
 -- ExactEntropy/Analysis/DClosedForm.lean
 #print axioms DClosedForm.D_eq
 
--- ExactEntropy/Analysis/DiffUnderIntegral.lean
-#print axioms HFDischarge.hfd_bound_deriv
-#print axioms HFDischarge.hfd_bound_val
-
 -- ExactEntropy/Brownian/Model.lean
 #print axioms Brownian.Lambda_single_one
 #print axioms Brownian.hasDerivAt_Lambda_single_zero
@@ -67,7 +63,11 @@ in its own file, plus the PcgLean headline theorems. Every report should read
 
 -- ExactEntropy/EulerMaclaurin.lean
 #print axioms EulerMaclaurin.EDEM_exact
+#print axioms EulerMaclaurin.EDbound_of_integral_bound
 #print axioms EulerMaclaurin.EDbound
+
+-- ExactEntropy/EulerMaclaurinJ.lean
+#print axioms EulerMaclaurin.EDbound_tilde
 
 -- ExactEntropy/Final/EntropyBounds.lean
 #print axioms Final.S_nonneg
@@ -206,6 +206,14 @@ in its own file, plus the PcgLean headline theorems. Every report should read
 #print axioms ExactEntropyStatement.theorem3
 #print axioms ExactEntropyStatement.theorem3'
 #print axioms ExactEntropyStatement.theorem4
+
+-- ExactEntropy/Rate/Master1.lean
+#print axioms Rate.hasDerivAt_E_master1
+#print axioms Rate.hasDerivAt_psi_labL
+#print axioms Rate.hasDerivAt_psi_labL_zero
+
+-- ExactEntropy/Rate2/Master2.lean
+#print axioms Rate2.hasDerivAt_E_master2
 
 -- ExactEntropy/Rate3/Main.lean
 #print axioms Main.main_eps2

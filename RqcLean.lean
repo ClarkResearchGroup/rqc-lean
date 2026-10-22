@@ -4,6 +4,7 @@ import RqcLean.Analysis.ExpLog
 import RqcLean.Analysis.Gronwall
 import RqcLean.Analysis.KL
 import RqcLean.Analysis.LogTaylor
+import RqcLean.Analysis.MellinDeriv
 import RqcLean.Analysis.Moments
 import RqcLean.Analysis.Monotone
 import RqcLean.Analysis.Sums

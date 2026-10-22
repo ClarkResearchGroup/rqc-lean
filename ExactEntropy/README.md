@@ -100,8 +100,7 @@ All in the core: alternants and `master_pointwise` (`RqcLean/Spectral/Alternant.
 - `Walk/GramSchmidt.lean` — Theorem mult via the Gram–Schmidt (Iwasawa) walk (pivots, QR and the peeling step `pivotTransform_peel` are in
   `RqcLean/Matrix/Cholesky.lean`).
 - `Walk/Moments.lean` — exact moments `E Z`, `E Z²`, `E m̂₂`, `E m̂₂²` (`Em2sq_exact`), `E D̂` (`cor:moments`, `cor:ED`, `lem:det`),
-  `E_trace_rpow`.
-- `Analysis/DiffUnderIntegral.lean` — domination bounds `|y^x log y|`, `|y^x|` for differentiating under `E` at `n = 1`.
+  `E_trace_rpow`, and the label and `E`-derivatives at `n = 1` (corollaries of `Rqc.hasDerivAt_integral_mul_rpow`, `Rqc.hasDerivAt_integral_mul_specSum_rpow`).
 
 ## §3 One step (`sec:onestep`)
 The Haar moments of degree ≤ 3 are `Rqc.Cubic.*` (`RqcLean/Haar/Twirl3.lean`) and `Rqc.DiagMoments.*` (`RqcLean/Haar/DiagMoments.lean`).
@@ -111,9 +110,9 @@ The Haar moments of degree ≤ 3 are `Rqc.Cubic.*` (`RqcLean/Haar/Twirl3.lean`) 
 - `OneStep/Rel.lean` — `prop:rel` and `lem:m1` on the concrete process.
 
 ## §4 The Brownian model (`sec:brownian`)
-- `EulerMaclaurin.lean` — `EDEM`, `D(τ)`, `δD`, `K(τ)`, `EDbound`; the generic Euler–Maclaurin formula is in `RqcLean/Analysis/EulerMaclaurin.lean`,
+- `EulerMaclaurin.lean` — `EDEM`, `D(τ)`, `δD`, `K(τ)`, `EDbound_of_integral_bound` (one proof for any bound `M` of `∫₀¹ |g⁗|`), `EDbound` (`M = τ⁵/5`); the generic Euler–Maclaurin formula is in `RqcLean/Analysis/EulerMaclaurin.lean`,
   the exponential kernel `g(τ,u)`, `H`, `Φ`, `Γ`, `φ` and the bound `|g⁗| ≤ τ⁵/5` are in `Tools/EulerMaclaurinKernel.lean`.
-- `EulerMaclaurinJ.lean` — `Jt`, `Ktilde` (`K̃ ≤ K`) and `EDbound_tilde`, the sharper expansion used by `Od/MeanAllTau.lean`; it imports
+- `EulerMaclaurinJ.lean` — `Jt`, `Ktilde` (`K̃ ≤ K`) and `EDbound_tilde` (`M = J(τ)`), the sharper expansion used by `Od/MeanAllTau.lean`; it imports
   nothing from the rate notes.
 - `Brownian/Model.lean` — the exactly solvable Brownian comparison (`ED_brownian`, `EDhatB`).
 

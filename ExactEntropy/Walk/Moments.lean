@@ -1,9 +1,8 @@
 import RqcLean.Spectral.Psi
 import RqcLean.Spectral.Master
 import ExactEntropy.Tools.ConfluentWeights
-import ExactEntropy.Analysis.DiffUnderIntegral
 import ExactEntropy.EulerMaclaurin
-import Mathlib.Analysis.Calculus.ParametricIntegral
+import RqcLean.Analysis.MellinDeriv
 import RqcLean.Matrix.Frobenius
 import ExactEntropy.Tools.EulerMaclaurinKernel
 import RqcLean.Matrix.SpecSum
@@ -29,8 +28,10 @@ we prove:
 * `E_trace_rpow` (`cor:moments`(i)): `E tr X_tⁿ = Σₘ cₘ(n) ψ_{δ+neₘ}(A)^t`, every real `n`;
 * `EZ`, `EZsq`, `varZ`, `Em2sq_exact`, `zeta2_eq`, `zeta11_eq` (`cor:moments`(ii)–(v));
 * `hasDerivAt_psi_shift`, `hasDerivAt_psi_first`: `n ↦ ψ_{δ+neₘ}(X)` is differentiable at `n = 1`
-  with derivative `E_V πₘ log πₘ` (`π₀(V A V†) = (V A V†)₀₀`);
-* `hasDerivAt_E_trace_rpow`: differentiation of `n ↦ E tr X_tⁿ` under `E` at `n = 1`;
+  with derivative `E_V πₘ log πₘ` (`π₀(V A V†) = (V A V†)₀₀`); a corollary of the core
+  `Rqc.hasDerivAt_integral_mul_rpow`;
+* `hasDerivAt_E_trace_rpow`: differentiation of `n ↦ E tr X_tⁿ` under `E` at `n = 1`; a corollary of the core
+  `Rqc.hasDerivAt_integral_mul_specSum_rpow` (weight `1`);
 * `E_Dhat` (`cor:ED`): `E D̂ = H_d − 1 + t g₁ − (1/d) Σ_{j=1}^{d−1} ((d−j)/j) ζ_{j+1}^t`;
 * `log_det_X` (`lem:det`): `Σ log λᵢ(X_t) = t log det A`.
 -/
@@ -100,10 +101,6 @@ theorem Moments_cont_rpow (n : ℝ) : ContinuousOn (fun x : ℝ => x ^ n) (Set.I
 
 theorem Moments_cont_xlog : ContinuousOn (fun x : ℝ => x * Real.log x) (Set.Ioi 0) :=
   continuousOn_id.mul (Real.continuousOn_log.mono fun _ hx => ne_of_gt hx)
-
-theorem Moments_cont_rpow_log (n : ℝ) :
-    ContinuousOn (fun x : ℝ => x ^ n * Real.log x) (Set.Ioi 0) :=
-  (Moments_cont_rpow n).mul (Real.continuousOn_log.mono fun _ hx => ne_of_gt hx)
 
 /-! ## The spectral statistics -/
 
@@ -321,6 +318,7 @@ end Deg4
 
 /-! ## Differentiation in the label -/
 
+/-- pivot form of the shifted staircase: `ψ_{δ+neₘ}(X) = E_V πₘ(V X V†)ⁿ` -/
 theorem Moments_psi_shift (m : Fin d) (n : ℝ) (X : Matrix (Fin d) (Fin d) ℂ) :
     Rqc.Spectral.psi (shift (staircase d) n m) X
       = ∫ V, pivots (Rqc.cj V X) m ^ n ∂Rqc.haarU := by
@@ -333,49 +331,16 @@ theorem Moments_psi_shift (m : Fin d) (n : ℝ) (X : Matrix (Fin d) (Fin d) ℂ)
     simp [shift, hi]
   · simp
 
-theorem Moments_continuous_pivot {X : Matrix (Fin d) (Fin d) ℂ} (hX : X.PosDef) (m : Fin d) :
-    Continuous fun V : Rqc.UG d => pivots (Rqc.cj V X) m := by
-  have hc : Continuous fun V : Rqc.UG d => Rqc.cj V X := Rqc.continuous_cj X
-  have e : (fun V : Rqc.UG d => pivots (Rqc.cj V X) m) = fun V =>
-      leadingMinor (m + 1) m.isLt (Rqc.cj V X) / leadingMinor m m.isLt.le (Rqc.cj V X) :=
-    funext fun V => pivots_eq (Rqc.cj_posDef hX V) m
-  rw [e]
-  exact (continuous_leadingMinor hc _ _).div (continuous_leadingMinor hc _ _) fun V =>
-    (leadingMinor_spec (Rqc.cj_posDef hX V) _ _).2.ne'
-
 /-- **Label derivative**: for `X ≻ 0`, `n ↦ ψ_{δ+neₘ}(X) = E_V πₘ(V X V†)ⁿ` has derivative
-`E_V πₘ log πₘ` at `n = 1` (dominated convergence; `πₘ` is continuous and positive on `U(d)`). -/
+`E_V πₘ log πₘ` at `n = 1` (`Rqc.hasDerivAt_integral_mul_rpow`; `πₘ` is continuous and positive on `U(d)`). -/
 theorem hasDerivAt_psi_shift {X : Matrix (Fin d) (Fin d) ℂ} (hX : X.PosDef) (m : Fin d) :
     HasDerivAt (fun n => Rqc.Spectral.psi (shift (staircase d) n m) X)
       (∫ V, pivots (Rqc.cj V X) m * Real.log (pivots (Rqc.cj V X) m)
         ∂Rqc.haarU) 1 := by
-  set p : Rqc.UG d → ℝ := fun V => pivots (Rqc.cj V X) m with hp
-  have hpc : Continuous p := Moments_continuous_pivot hX m
-  have hpos : ∀ V, 0 < p V := fun V => pivots_pos (Rqc.cj_posDef hX V) m
-  obtain ⟨V₀, -, hV₀⟩ := isCompact_univ.exists_isMaxOn Set.univ_nonempty hpc.continuousOn
-  have hle : ∀ V, p V ≤ p V₀ := fun V => hV₀ (Set.mem_univ V)
-  set R := p V₀
-  set s : Set ℝ := Set.Ioo (1/2 : ℝ) (3/2) with hs_def
-  have hs : s ∈ 𝓝 (1 : ℝ) := Ioo_mem_nhds (by norm_num) (by norm_num)
-  have hFc : ∀ n : ℝ, Continuous fun V => p V ^ n := fun n =>
-    hpc.rpow_const fun V => Or.inl (hpos V).ne'
-  have hF'c : ∀ n : ℝ, Continuous fun V => p V ^ n * Real.log (p V) := fun n =>
-    (hFc n).mul (hpc.log fun V => (hpos V).ne')
-  have hmain := hasDerivAt_integral_of_dominated_loc_of_deriv_le (μ := Rqc.haarU)
-    (F := fun n V => p V ^ n) (x₀ := 1) (bound := fun _ => 2 + R ^ (2 : ℝ) * R) hs
-    (Eventually.of_forall fun n => (hFc n).aestronglyMeasurable)
-    (Rqc.integrable_of_continuous _ (hFc 1))
-    (F' := fun n V => p V ^ n * Real.log (p V)) (hF'c 1).aestronglyMeasurable
-    (Eventually.of_forall fun V x hx => by
-      rw [Real.norm_eq_abs]
-      exact HFDischarge.hfd_bound_deriv (hpos V) (hle V) hx)
-    (integrable_const _)
-    (Eventually.of_forall fun V x _ => (Real.hasStrictDerivAt_const_rpow (hpos V) x).hasDerivAt)
-  obtain ⟨-, hderiv⟩ := hmain
-  have e : (fun n => Rqc.Spectral.psi (shift (staircase d) n m) X) = fun n => ∫ V, p V ^ n
-      ∂Rqc.haarU := funext fun n => Moments_psi_shift m n X
-  rw [e]
-  simpa only [Real.rpow_one] using hderiv
+  have h := Rqc.hasDerivAt_integral_mul_rpow (μ := Rqc.haarU) (F := fun _ => (1 : ℝ))
+    continuous_const (Rqc.Spectral.continuous_pivot_cj hX m)
+    (fun V => pivots_pos (Rqc.cj_posDef hX V) m) 1
+  simpa only [one_mul, Real.rpow_one, ← Moments_psi_shift] using h
 
 /-- **`g₁`**: `∂_n ψ_{δ+ne₁}(X)|_{n=1} = E_V (V X V†)₁₁ log (V X V†)₁₁`. -/
 theorem hasDerivAt_psi_first (hd : 0 < d) {X : Matrix (Fin d) (Fin d) ℂ} (hX : X.PosDef) :
@@ -388,39 +353,15 @@ theorem hasDerivAt_psi_first (hd : 0 < d) {X : Matrix (Fin d) (Fin d) ℂ} (hX :
 
 /-! ## Differentiation under `E` -/
 
-/-- **`∂_n E tr X_tⁿ |_{n=1} = E tr X_t log X_t`** (dominated differentiation; the spectrum of `X_t`
-lies surely in `(0, winHi]`). -/
+/-- **`∂_n E tr X_tⁿ |_{n=1} = E tr X_t log X_t`** (`Rqc.hasDerivAt_integral_mul_specSum_rpow` with the weight
+`1`; the spectrum of `X_t` lies surely in `[winLo, winHi]`, `winLo > 0`). -/
 theorem hasDerivAt_E_trace_rpow (hB : IsUnit B.det) (t : ℕ) :
     HasDerivAt (fun n : ℝ => ∫ U, Rqc.specSum (fun x => x ^ n) (X B t U) ∂P t)
       (∫ U, Rqc.specSum (fun x => x * Real.log x) (X B t U) ∂P t) 1 := by
-  set R := winHi B t
-  set s : Set ℝ := Set.Ioo (1/2 : ℝ) (3/2) with hs_def
-  have hs : s ∈ 𝓝 (1 : ℝ) := Ioo_mem_nhds (by norm_num) (by norm_num)
-  have hW := X_mem_specIn B hB t
-  have hsum : ∀ (U : Fin t → Rqc.UG d) (f : ℝ → ℝ),
-      Rqc.specSum f (X B t U) = ∑ i, f ((hW U).1.eigenvalues i) :=
-    fun U f => Rqc.specSum_of_isHermitian (hW U).1
-  have hpos : ∀ U i, 0 < (hW U).1.eigenvalues i := fun U i =>
-    (X_posDef B hB t U).eigenvalues_pos i
-  have hle : ∀ U i, (hW U).1.eigenvalues i ≤ R := fun U i => (Rqc.eigenvalues_mem (hW U) i).2
-  have hmain := hasDerivAt_integral_of_dominated_loc_of_deriv_le (μ := P t)
-    (F := fun n U => Rqc.specSum (fun x => x ^ n) (X B t U)) (x₀ := 1)
-    (bound := fun _ => ∑ _i : Fin d, (2 + R ^ (2 : ℝ) * R)) hs
-    (Eventually.of_forall fun n => (continuous_specSum_X B hB t (Moments_cont_rpow n)).aestronglyMeasurable)
-    (integrable_specSum_rpow B hB t 1)
-    (F' := fun n U => Rqc.specSum (fun x => x ^ n * Real.log x) (X B t U))
-    (continuous_specSum_X B hB t (Moments_cont_rpow_log 1)).aestronglyMeasurable
-    (Eventually.of_forall fun U x hx => by
-      rw [Real.norm_eq_abs, hsum]
-      exact (Finset.abs_sum_le_sum_abs _ _).trans
-        (Finset.sum_le_sum fun i _ => HFDischarge.hfd_bound_deriv (hpos U i) (hle U i) hx))
-    (integrable_const _)
-    (Eventually.of_forall fun U x _ => by
-      simp only [hsum]
-      exact HasDerivAt.fun_sum fun i _ =>
-        (Real.hasStrictDerivAt_const_rpow (hpos U i) x).hasDerivAt)
-  obtain ⟨-, hderiv⟩ := hmain
-  simpa only [Real.rpow_one] using hderiv
+  have h := Rqc.hasDerivAt_integral_mul_specSum_rpow (μ := P t) (winLo_pos B t) (continuous_X B t)
+    (X_mem_specIn B hB t) (F := fun _ => (1 : ℝ)) aestronglyMeasurable_const
+    (Eventually.of_forall fun _ => by simp : ∀ᵐ _ ∂P t, |(1 : ℝ)| ≤ 1) 1
+  simpa only [one_mul, Real.rpow_one] using h
 
 /-! ## `cor:ED`: `E D̂` exactly (`d = k + 1`) -/
 

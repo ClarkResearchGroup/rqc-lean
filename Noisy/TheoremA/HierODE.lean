@@ -2,6 +2,7 @@ import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Noisy.TheoremA.Statement
+import RqcLean.Analysis.Monotone
 
 /-!
 # Noisy/TheoremA/HierODE: the continuous-time hierarchy (`moment_theorem.tex`, Lemma 9(1)–(3))
@@ -39,17 +40,9 @@ theorem nonneg_of_linear_ineq {u u' : ℝ → ℝ} (a : ℝ)
   have he : ∀ s, 0 ≤ s → HasDerivWithinAt (fun x => Real.exp (a * x) * u x)
       (Real.exp (a * s) * a * u s + Real.exp (a * s) * u' s) (Ici 0) s := fun s hs =>
     ((hexp s).hasDerivWithinAt).mul (hu s hs)
-  have hcont : ContinuousOn (fun x => Real.exp (a * x) * u x) (Ici 0) := fun s hs =>
-    (he s hs).continuousWithinAt
-  have hmono : MonotoneOn (fun x => Real.exp (a * x) * u x) (Ici 0) := by
-    refine monotoneOn_of_hasDerivWithinAt_nonneg (convex_Ici 0) hcont
-      (f' := fun s => Real.exp (a * s) * a * u s + Real.exp (a * s) * u' s) ?_ ?_
-    · intro s hs
-      rw [interior_Ici] at hs ⊢
-      exact ((he s (le_of_lt hs)).hasDerivAt (Ici_mem_nhds hs)).hasDerivWithinAt
-    · intro s hs
-      rw [interior_Ici] at hs
-      have := hineq s (le_of_lt hs)
+  have hmono : MonotoneOn (fun x => Real.exp (a * x) * u x) (Ici 0) :=
+    Rqc.monotoneOn_Ici_of_hasDerivWithinAt_nonneg he fun s hs => by
+      have := hineq s hs.le
       have hpos := Real.exp_pos (a * s)
       nlinarith
   intro s hs

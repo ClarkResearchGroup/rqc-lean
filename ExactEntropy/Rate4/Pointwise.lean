@@ -1,5 +1,6 @@
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
+import RqcLean.Analysis.Monotone
 
 /-!
 # Rate note 4, §3: the pointwise cubic remainder (Lemma 3.3, l. 232–248)
@@ -15,31 +16,10 @@ open Real
 
 namespace Rate4
 
-/-! ### Scalar helpers (shared with `Rate2.Cubic`) -/
+/-! ### Scalar helpers (shared with `Rate2.Cubic`)
 
-/-- `f 0 = 0`, `f′ ≥ 0` on `(0, ∞)` imply `f ≥ 0` on `[0, ∞)` -/
-theorem pt_cub_nonneg_Ici {f f' : ℝ → ℝ} (hf : ∀ x, 0 ≤ x → HasDerivAt f (f' x) x)
-    (h' : ∀ x, 0 < x → 0 ≤ f' x) (h0 : f 0 = 0) {x : ℝ} (hx : 0 ≤ x) : 0 ≤ f x := by
-  have hm : MonotoneOn f (Set.Ici 0) := by
-    apply monotoneOn_of_hasDerivWithinAt_nonneg (convex_Ici 0) (f' := f')
-      (fun y hy => (hf y hy).continuousAt.continuousWithinAt)
-    · intro y hy; rw [interior_Ici] at hy; exact (hf y (le_of_lt hy)).hasDerivWithinAt
-    · intro y hy; rw [interior_Ici] at hy; exact h' y hy
-  have := hm (Set.mem_Ici.2 le_rfl) (Set.mem_Ici.2 hx) hx
-  linarith
-
-/-- `f 0 = 0`, `f′ ≤ 0` on `(a, 0)` imply `f ≥ 0` on `[a, 0]` -/
-theorem pt_cub_nonneg_Icc {a : ℝ} {f f' : ℝ → ℝ}
-    (hf : ∀ x, a ≤ x → x ≤ 0 → HasDerivAt f (f' x) x) (h' : ∀ x, a < x → x < 0 → f' x ≤ 0)
-    (h0 : f 0 = 0) {x : ℝ} (hx : a ≤ x) (hx0 : x ≤ 0) : 0 ≤ f x := by
-  have ha : a ≤ 0 := hx.trans hx0
-  have hm : AntitoneOn f (Set.Icc a 0) := by
-    apply antitoneOn_of_hasDerivWithinAt_nonpos (convex_Icc a 0) (f' := f')
-      (fun y hy => (hf y hy.1 hy.2).continuousAt.continuousWithinAt)
-    · intro y hy; rw [interior_Icc] at hy; exact (hf y hy.1.le hy.2.le).hasDerivWithinAt
-    · intro y hy; rw [interior_Icc] at hy; exact h' y hy.1 hy.2
-  have := hm ⟨hx, hx0⟩ ⟨ha, le_refl 0⟩ hx0
-  linarith
+The derivative-sign lemmas are the core `Rqc.nonneg_Ici_of_hasDerivAt_nonneg` and
+`Rqc.nonneg_Icc_of_hasDerivAt_nonpos` (`RqcLean/Analysis/Monotone.lean`). -/
 
 /-- `d/dx (log(1+x) − x + x²/2) = x²/(1+x)` -/
 theorem pt_cub_hasDerivAt_r3 {x : ℝ} (hx : 0 < 1 + x) :
@@ -54,12 +34,12 @@ theorem pt_cub_hasDerivAt_r3 {x : ℝ} (hx : 0 < 1 + x) :
   field_simp
   ring
 
-/-- `r₃(z) := log(1+z) - z + z²/2 ≤ 0` for `-1 < z ≤ 0` (instantiate `pt_cub_nonneg_Icc` at
+/-- `r₃(z) := log(1+z) - z + z²/2 ≤ 0` for `-1 < z ≤ 0` (instantiate `Rqc.nonneg_Icc_of_hasDerivAt_nonpos` at
 `a = z` itself: the derivative hypotheses only need to hold on `(z, 0)`, where `1 + x > 0`). -/
 private theorem pt_r3_nonpos {z : ℝ} (hz : -1 < z) (hz0 : z ≤ 0) :
     Real.log (1 + z) - z + z ^ 2 / 2 ≤ 0 := by
-  have := pt_cub_nonneg_Icc (a := z) (f := fun y => -(Real.log (1 + y) - y + y ^ 2 / 2))
-    (f' := fun x => -(x ^ 2 / (1 + x)))
+  have := Rqc.nonneg_Icc_of_hasDerivAt_nonpos (a := z)
+    (f := fun y => -(Real.log (1 + y) - y + y ^ 2 / 2)) (f' := fun x => -(x ^ 2 / (1 + x)))
     (fun x hx _ => (pt_cub_hasDerivAt_r3 (by linarith)).neg)
     (fun x hx _ => by
       have : 0 ≤ x ^ 2 / (1 + x) := div_nonneg (sq_nonneg x) (by linarith)
@@ -71,7 +51,7 @@ private theorem pt_r3_nonpos {z : ℝ} (hz : -1 < z) (hz0 : z ≤ 0) :
 `(−1, 0]` with `h(0) = 0`; again instantiate at `a = z`). -/
 private theorem pt_r3_ge {z : ℝ} (hz : -1 < z) (hz0 : z ≤ 0) :
     z ^ 3 / (2 * (1 + z)) ≤ Real.log (1 + z) - z + z ^ 2 / 2 := by
-  have key := pt_cub_nonneg_Icc (a := z)
+  have key := Rqc.nonneg_Icc_of_hasDerivAt_nonpos (a := z)
     (f := fun y => (Real.log (1 + y) - y + y ^ 2 / (2 * (1 + y))))
     (f' := fun x => -(x ^ 2 / (2 * (1 + x) ^ 2)))
     (fun x hx hx0 => ?_) (fun x hx hx0 => ?_) (by norm_num) (le_refl z) hz0
@@ -113,11 +93,12 @@ theorem r3_pointwise (Z : ℝ) (hZ : 0 < Z) :
   · -- `z ≥ 0`, i.e. `Z ≥ 1`
     have hlog0 : 0 ≤ Real.log (1 + z) := Real.log_nonneg (by linarith)
     have hlo : 0 ≤ r3 := by
-      refine pt_cub_nonneg_Ici (f := fun y => Real.log (1 + y) - y + y ^ 2 / 2)
+      refine Rqc.nonneg_Ici_of_hasDerivAt_nonneg (f := fun y => Real.log (1 + y) - y + y ^ 2 / 2)
         (f' := fun x => x ^ 2 / (1 + x)) (fun x hx => pt_cub_hasDerivAt_r3 (by linarith))
         (fun x hx => by positivity) (by simp) hz0
     have hhi : r3 ≤ z ^ 3 / 3 := by
-      have := pt_cub_nonneg_Ici (f := fun y => y ^ 3 / 3 - (Real.log (1 + y) - y + y ^ 2 / 2))
+      have := Rqc.nonneg_Ici_of_hasDerivAt_nonneg
+        (f := fun y => y ^ 3 / 3 - (Real.log (1 + y) - y + y ^ 2 / 2))
         (f' := fun x => x ^ 2 - x ^ 2 / (1 + x)) (fun x hx => ?_) (fun x hx => ?_) (by simp) hz0
       · linarith
       · have := ((hasDerivAt_pow 3 x).div_const 3).sub (pt_cub_hasDerivAt_r3 (by linarith))

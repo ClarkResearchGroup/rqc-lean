@@ -22,7 +22,6 @@ import ExactEntropy.EntropyIdentity
 import ExactEntropy.MeanChannel
 import ExactEntropy.EulerMaclaurin
 import ExactEntropy.EulerMaclaurinJ
-import ExactEntropy.Analysis.DiffUnderIntegral
 import ExactEntropy.Analysis.DClosedForm
 import ExactEntropy.Walk.Process
 import ExactEntropy.Walk.Chain

@@ -23,6 +23,13 @@ import RqcLean
 #print axioms Rqc.LogConvex.momentMean_succ_le
 #print axioms Rqc.LogConvex.momentMean_le_pow
 #print axioms Rqc.nonneg_of_deriv_nonneg
+#print axioms Rqc.nonneg_Ici_of_hasDerivAt_nonneg
+#print axioms Rqc.nonneg_Icc_of_hasDerivAt_nonpos
+#print axioms Rqc.nonneg_of_deriv2_nonneg
+#print axioms Rqc.monotoneOn_Ici_of_hasDerivWithinAt_nonneg
+#print axioms Rqc.hasDerivAt_integral_mul_of_bounded
+#print axioms Rqc.hasDerivAt_integral_mul_rpow
+#print axioms Rqc.hasDerivAt_integral_mul_specSum_rpow
 #print axioms Rqc.EulerMaclaurin.euler_maclaurin_eq
 #print axioms Rqc.EulerMaclaurin.euler_maclaurin_bound
 #print axioms Rqc.eigenvalues_mem
@@ -144,6 +151,7 @@ import RqcLean
 #print axioms Rqc.Spectral.trace_sq_eq_psi
 #print axioms Rqc.Spectral.specSum_sq_eq_psi
 #print axioms Rqc.Spectral.specSum_sq_sq_eq_psi
+#print axioms Rqc.Spectral.hasDerivAt_psi_shift_gen
 #print axioms Rqc.HC.integral_box_det
 #print axioms Rqc.HC.det_telescope
 #print axioms Rqc.HC.integral_box_det_rpow

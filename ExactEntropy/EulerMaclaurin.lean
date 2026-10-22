@@ -84,12 +84,15 @@ def K (τ : ℝ) : ℝ :=
   1 / 720 * (|6 - τ ^ 4 / 4 - exp (-τ) * (6 + 6 * τ + 3 * τ ^ 2 + τ ^ 3)| + τ ^ 5 / 5
     + 4 / 3 * (1 - exp (-τ)) * τ ^ 3)
 
-/-- **Theorem EDbound.**  For `τ > 0` and `d ≥ 1`,
-`|EDEM(τ,d) − D(τ) − δD(τ)/d²| ≤ K(τ)/d⁴`.
-(The paper assumes `d ≥ max(2, τ/π)`; the condition `d ≥ τ/π` is not needed because the
-Bernoulli-tail bound `phi_tail` holds for all `x > 0`.) -/
-theorem EDbound (τ : ℝ) (hτ : 0 < τ) (d : ℕ) (hd : 1 ≤ d) :
-    |EDEM τ d - D τ - δD τ / d ^ 2| ≤ K τ / d ^ 4 := by
+/-- **Theorem EDbound, from a bound on the Euler–Maclaurin remainder.**  If `∫₀¹ |g⁗| ≤ M` then for `τ > 0`
+and `d ≥ 1`,
+`|EDEM(τ,d) − D(τ) − δD(τ)/d²| ≤ (|6 − τ⁴/4 − e^{−τ}(6 + 6τ + 3τ² + τ³)| + M + (4/3)(1 − e^{−τ})τ³)/(720 d⁴)`.
+`EDbound` is the case `M = τ⁵/5` and `EDbound_tilde` (`EulerMaclaurinJ.lean`) the case `M = J(τ) = ∫₀¹ |g⁗|`. -/
+theorem EDbound_of_integral_bound (τ : ℝ) (hτ : 0 < τ) (d : ℕ) (hd : 1 ≤ d) {M : ℝ}
+    (hM : ∫ x in (0 : ℝ)..1, |iteratedDeriv 4 (g τ) x| ≤ M) :
+    |EDEM τ d - D τ - δD τ / d ^ 2|
+      ≤ 1 / 720 * (|6 - τ ^ 4 / 4 - exp (-τ) * (6 + 6 * τ + 3 * τ ^ 2 + τ ^ 3)| + M
+        + 4 / 3 * (1 - exp (-τ)) * τ ^ 3) / d ^ 4 := by
   have hdpos : (0 : ℝ) < d := by exact_mod_cast hd
   have hd0 : (d : ℝ) ≠ 0 := hdpos.ne'
   have hτ0 : τ ≠ 0 := hτ.ne'
@@ -106,8 +109,8 @@ theorem EDbound (τ : ℝ) (hτ : 0 < τ) (d : ℕ) (hd : 1 ≤ d) :
     (continuous_iteratedDeriv_g τ 4).continuousOn hd
   have hR := euler_maclaurin_bound (f4 := iteratedDeriv 4 (g τ))
     (continuous_iteratedDeriv_g τ 4).continuousOn hd
-  have hR' : |EMrem (iteratedDeriv 4 (g τ)) d| ≤ 1 / 720 / d ^ 4 * (τ ^ 5 / 5) :=
-    hR.trans (mul_le_mul_of_nonneg_left (integral_abs_g4_le τ hτ) (by positivity))
+  have hR' : |EMrem (iteratedDeriv 4 (g τ)) d| ≤ 1 / 720 / d ^ 4 * M :=
+    hR.trans (mul_le_mul_of_nonneg_left hM (by positivity))
   -- Stage 3: the Bernoulli tail of `φ`
   obtain ⟨ρ, hρ⟩ : ∃ ρ, φ (τ / d) = 1 + τ / d / 2 + (τ / d) ^ 2 / 12 + ρ :=
     ⟨φ (τ / d) - 1 - τ / d / 2 - (τ / d) ^ 2 / 12, by ring⟩
@@ -140,9 +143,10 @@ theorem EDbound (τ : ℝ) (hτ : 0 < τ) (d : ℕ) (hd : 1 ≤ d) :
     rwa [abs_neg, ← sub_eq_add_neg] at this
   have t2 := mul_le_mul_of_nonneg_left hρb hc
   have hK : |6 - τ ^ 4 / 4 - exp (-τ) * (6 + 6 * τ + 3 * τ ^ 2 + τ ^ 3)| / (720 * d ^ 4)
-      + 1 / 720 / d ^ 4 * (τ ^ 5 / 5) + (1 - exp (-τ)) / τ * (4 / 3 * (τ / d) ^ 4 / 720)
-      = K τ / d ^ 4 := by
-    unfold K; field_simp
+      + 1 / 720 / d ^ 4 * M + (1 - exp (-τ)) / τ * (4 / 3 * (τ / d) ^ 4 / 720)
+      = 1 / 720 * (|6 - τ ^ 4 / 4 - exp (-τ) * (6 + 6 * τ + 3 * τ ^ 2 + τ ^ 3)| + M
+        + 4 / 3 * (1 - exp (-τ)) * τ ^ 3) / d ^ 4 := by
+    field_simp
   calc |(6 - τ ^ 4 / 4 - exp (-τ) * (6 + 6 * τ + 3 * τ ^ 2 + τ ^ 3)) / (720 * d ^ 4)
         - EMrem (iteratedDeriv 4 (g τ)) d + (1 - exp (-τ)) / τ * ρ|
       ≤ |(6 - τ ^ 4 / 4 - exp (-τ) * (6 + 6 * τ + 3 * τ ^ 2 + τ ^ 3)) / (720 * d ^ 4)|
@@ -151,7 +155,15 @@ theorem EDbound (τ : ℝ) (hτ : 0 < τ) (d : ℕ) (hd : 1 ≤ d) :
         + |EMrem (iteratedDeriv 4 (g τ)) d| + (1 - exp (-τ)) / τ * |ρ| := by
         rw [abs_div, abs_of_pos (by positivity : (0 : ℝ) < 720 * d ^ 4), abs_mul,
           abs_of_nonneg hc]
-    _ ≤ K τ / d ^ 4 := by rw [← hK]; linarith
+    _ ≤ _ := by rw [← hK]; linarith
+
+/-- **Theorem EDbound.**  For `τ > 0` and `d ≥ 1`,
+`|EDEM(τ,d) − D(τ) − δD(τ)/d²| ≤ K(τ)/d⁴`.
+(The paper assumes `d ≥ max(2, τ/π)`; the condition `d ≥ τ/π` is not needed because the
+Bernoulli-tail bound `phi_tail` holds for all `x > 0`.) -/
+theorem EDbound (τ : ℝ) (hτ : 0 < τ) (d : ℕ) (hd : 1 ≤ d) :
+    |EDEM τ d - D τ - δD τ / d ^ 2| ≤ K τ / d ^ 4 :=
+  EDbound_of_integral_bound τ hτ d hd (integral_abs_g4_le τ hτ)
 
 end EulerMaclaurin
 

@@ -1,3 +1,4 @@
+import RqcLean.Analysis.MellinDeriv
 import RqcLean.Spectral.HarishChandra.Assembly
 
 /-!
@@ -8,7 +9,10 @@ Consequences of Harish-Chandra's formula (`Rqc.HC.harishChandra`) for positive d
 * `alt_ratio_eq_psi`: at simple spectrum, `a_α(y)/a_δ(y) = (Δ(α)/Δ(δ)) ψ_α(diag y)`;
 * `master`: `tr Xⁿ = Σₘ cₘ(n) ψ_{δ+neₘ}(X)` for **every** `X ≻ 0` and real `n`;
 * `trace_sq_eq_psi`, `specSum_sq_eq_psi`: `(tr X)²` and `tr X²` through the labels `δ+(2)`, `δ+(1,1)` (`d = k+2`);
-* `specSum_sq_sq_eq_psi`: `(tr X²)²` through the five partitions of `4` (`d = k+4`).
+* `specSum_sq_sq_eq_psi`: `(tr X²)²` through the five partitions of `4` (`d = k+4`);
+* `continuous_pivot_cj`, `psi_shift_eq_integral`, `hasDerivAt_psi_shift_gen`: the pivots `πₘ(V X V†)` are continuous
+  in `V`, and `n ↦ ψ_{α+neₘ}(X) = E_V G_α(V) πₘ(V X V†)ⁿ` (`G_α = ∏ᵢ πᵢ^{αᵢ−δᵢ}`) is differentiable at every `n₀`
+  with derivative `E_V G_α πₘⁿ⁰ log πₘ` (a corollary of `Rqc.hasDerivAt_integral_mul_rpow`).
 
 Proof pattern for the identities: at simple spectrum, an alternant identity (node shift,
 `charformula22`) divided by `a_δ(y) ≠ 0`, then Harish-Chandra label by label; extension to all
@@ -172,5 +176,73 @@ theorem specSum_sq_sq_eq_psi {X : Matrix (Fin (k + 4)) (Fin (k + 4)) ℂ} (hX : 
     (fun y hy hinj => deg4_simple hy hinj) hy
 
 end Deg4
+
+/-! ## Differentiation in the label -/
+
+section LabelDeriv
+
+/-- the pivot `πₘ(V X V†)` is continuous in the unitary `V` -/
+theorem continuous_pivot_cj {X : Matrix (Fin d) (Fin d) ℂ} (hX : X.PosDef) (m : Fin d) :
+    Continuous fun V : Rqc.UG d => Rqc.pivots (Rqc.cj V X) m := by
+  have hc : Continuous fun V : Rqc.UG d => Rqc.cj V X := Rqc.continuous_cj X
+  have e : (fun V : Rqc.UG d => Rqc.pivots (Rqc.cj V X) m) = fun V =>
+      Rqc.leadingMinor (m + 1) m.isLt (Rqc.cj V X) / Rqc.leadingMinor m m.isLt.le (Rqc.cj V X) :=
+    funext fun V => Rqc.pivots_eq (Rqc.cj_posDef hX V) m
+  rw [e]
+  exact (Rqc.continuous_leadingMinor hc _ _).div (Rqc.continuous_leadingMinor hc _ _) fun V =>
+    (Rqc.leadingMinor_spec (Rqc.cj_posDef hX V) _ _).2.ne'
+
+/-- shifting one coordinate of the label multiplies the pivot product by `πₘⁿ`:
+`∏ᵢ πᵢ^{(α+neₘ)ᵢ−δᵢ} = (∏ᵢ πᵢ^{αᵢ−δᵢ}) πₘⁿ` for positive `π` -/
+theorem prod_rpow_shift_sub {p : Fin d → ℝ} (hp : ∀ i, 0 < p i) (α : Fin d → ℝ) (m : Fin d)
+    (n : ℝ) :
+    ∏ i, p i ^ (shift α n m i - staircase d i)
+      = (∏ i, p i ^ (α i - staircase d i)) * p m ^ n := by
+  have h : ∀ i, p i ^ (shift α n m i - staircase d i)
+      = p i ^ (α i - staircase d i) * p i ^ (if i = m then n else 0) := by
+    intro i
+    rw [← Real.rpow_add (hp i)]
+    congr 1
+    simp only [shift]
+    ring
+  rw [Finset.prod_congr rfl fun i _ => h i, Finset.prod_mul_distrib]
+  congr 1
+  rw [Finset.prod_eq_single m (fun i _ hi => by rw [ite_eq_right hi, Real.rpow_zero]) (by simp),
+    ite_eq_left rfl]
+
+/-- **Pivot form of a shifted label**: `ψ_{α+neₘ}(X) = E_V G_α(V) πₘ(V X V†)ⁿ`,
+`G_α(V) = ∏ᵢ πᵢ(V X V†)^{αᵢ−δᵢ}`. -/
+theorem psi_shift_eq_integral {X : Matrix (Fin d) (Fin d) ℂ} (hX : X.PosDef) (α : Fin d → ℝ)
+    (m : Fin d) (n : ℝ) :
+    psi (shift α n m) X
+      = ∫ V, (∏ i, Rqc.pivots (Rqc.cj V X) i ^ (α i - staircase d i))
+          * Rqc.pivots (Rqc.cj V X) m ^ n ∂Rqc.haarU := by
+  rw [psi_def]
+  exact integral_congr_ae (Eventually.of_forall fun V =>
+    prod_rpow_shift_sub (fun i => Rqc.pivots_pos (Rqc.cj_posDef hX V) i) α m n)
+
+/-- **Label derivative**: for `X ≻ 0` and any base label `α`, `n ↦ ψ_{α+neₘ}(X)` is differentiable at every
+`n₀`, with derivative `E_V (∏ᵢ πᵢ^{(α+n₀eₘ)ᵢ−δᵢ}) log πₘ`, `π = pivots (V X V†)` (dominated differentiation:
+all pivots lie in a compact subset of `(0, ∞)`). -/
+theorem hasDerivAt_psi_shift_gen {X : Matrix (Fin d) (Fin d) ℂ} (hX : X.PosDef) (α : Fin d → ℝ)
+    (m : Fin d) (n₀ : ℝ) :
+    HasDerivAt (fun n => psi (shift α n m) X)
+      (∫ V, (∏ i, Rqc.pivots (Rqc.cj V X) i ^ (shift α n₀ m i - staircase d i))
+          * Real.log (Rqc.pivots (Rqc.cj V X) m) ∂Rqc.haarU) n₀ := by
+  have hpos : ∀ i V, 0 < Rqc.pivots (Rqc.cj V X) i := fun i V =>
+    Rqc.pivots_pos (Rqc.cj_posDef hX V) i
+  have hG : Continuous fun V : Rqc.UG d => ∏ i, Rqc.pivots (Rqc.cj V X) i ^ (α i - staircase d i) :=
+    continuous_finsetProd _ fun i _ =>
+      (continuous_pivot_cj hX i).rpow_const fun V => Or.inl (hpos i V).ne'
+  have h := Rqc.hasDerivAt_integral_mul_rpow (μ := Rqc.haarU) hG (continuous_pivot_cj hX m)
+    (hpos m) n₀
+  simp_rw [← psi_shift_eq_integral hX α m] at h
+  convert h using 1
+  refine integral_congr_ae (Eventually.of_forall fun V => ?_)
+  show (∏ i, Rqc.pivots (Rqc.cj V X) i ^ (shift α n₀ m i - staircase d i)) * _ = _
+  rw [prod_rpow_shift_sub (fun i => hpos i V)]
+  ring
+
+end LabelDeriv
 
 end Rqc.Spectral

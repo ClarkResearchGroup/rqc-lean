@@ -1,4 +1,5 @@
 import ExactEntropy.CChannel.PivotAlgebra
+import RqcLean.Analysis.Monotone
 import RqcLean.Haar.Twirl3
 import Mathlib.Analysis.Calculus.ParametricIntegral
 import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
@@ -32,36 +33,6 @@ namespace CChannel
 noncomputable section
 
 /-! ## Calculus: the quartic Taylor bound -/
-
-/-- If `f(0) = f'(0) = 0` and `f'' ≥ 0` on `[a, ∞)` (`a ≤ 0`), then `f ≥ 0` on `[a, ∞)`. -/
-theorem pm1_nonneg_of_deriv2 {a : ℝ} (ha : a ≤ 0) {f f1 f2 : ℝ → ℝ}
-    (hf : ∀ x, a ≤ x → HasDerivAt f (f1 x) x) (hf1 : ∀ x, a ≤ x → HasDerivAt f1 (f2 x) x)
-    (hf2 : ∀ x, a < x → 0 ≤ f2 x) (h0 : f 0 = 0) (h10 : f1 0 = 0) {x : ℝ} (hx : a ≤ x) :
-    0 ≤ f x := by
-  have hmono : MonotoneOn f1 (Set.Ici a) := by
-    apply monotoneOn_of_hasDerivWithinAt_nonneg (convex_Ici a)
-      (fun y hy => (hf1 y hy).continuousAt.continuousWithinAt)
-    · intro y hy; rw [interior_Ici] at hy; exact (hf1 y (le_of_lt hy)).hasDerivWithinAt
-    · intro y hy; rw [interior_Ici] at hy; exact hf2 y hy
-  rcases le_total 0 x with h | h
-  · have hm : MonotoneOn f (Set.Ici 0) := by
-      apply monotoneOn_of_hasDerivWithinAt_nonneg (convex_Ici 0)
-        (fun y hy => (hf y (ha.trans hy)).continuousAt.continuousWithinAt)
-      · intro y hy; rw [interior_Ici] at hy; exact (hf y (ha.trans hy.le)).hasDerivWithinAt
-      · intro y hy; rw [interior_Ici] at hy
-        rw [← h10]
-        exact hmono (Set.mem_Ici.2 ha) (Set.mem_Ici.2 (ha.trans hy.le)) hy.le
-    have := hm (Set.mem_Ici.2 le_rfl) (Set.mem_Ici.2 h) h
-    rwa [h0] at this
-  · have hm : AntitoneOn f (Set.Icc x 0) := by
-      apply antitoneOn_of_hasDerivWithinAt_nonpos (convex_Icc x 0)
-        (fun y hy => (hf y (hx.trans hy.1)).continuousAt.continuousWithinAt)
-      · intro y hy; rw [interior_Icc] at hy; exact (hf y (hx.trans hy.1.le)).hasDerivWithinAt
-      · intro y hy; rw [interior_Icc] at hy
-        rw [← h10]
-        exact hmono (Set.mem_Ici.2 (hx.trans hy.1.le)) (Set.mem_Ici.2 ha) hy.2.le
-    have := hm ⟨le_rfl, h⟩ ⟨h, le_rfl⟩ h
-    rwa [h0] at this
 
 /-- the Taylor remainder `F(u) = (1+u) log(1+u) − u − u²/2 + u³/6` -/
 def pm1F (u : ℝ) : ℝ := (1 + u) * Real.log (1 + u) - u - u ^ 2 / 2 + u ^ 3 / 6
@@ -99,13 +70,13 @@ theorem pm1F_bounds {e u : ℝ} (he : e < 1) (hu : |u| ≤ e) :
   have hue : -e ≤ u := (abs_le.1 hu).1
   have hpos : ∀ x, -e ≤ x → 0 < 1 + x := fun x hx => by linarith
   constructor
-  · refine pm1_nonneg_of_deriv2 (a := -e) (by linarith) (f1 := pm1G) (f2 := fun x => x ^ 2 / (1 + x))
+  · refine Rqc.nonneg_of_deriv2_nonneg (a := -e) (by linarith) (f1 := pm1G) (f2 := fun x => x ^ 2 / (1 + x))
       (fun x hx => pm1F_hasDerivAt (hpos x hx)) (fun x hx => pm1G_hasDerivAt (hpos x hx))
       (fun x hx => div_nonneg (sq_nonneg _) (hpos x hx.le).le) (by simp [pm1F]) (by simp [pm1G]) hue
   · set K : ℝ := 1 / (12 * (1 - e)) with hK
     have h1e : 0 < 1 - e := by linarith
     have key : 0 ≤ K * u ^ 4 - pm1F u := by
-      refine pm1_nonneg_of_deriv2 (a := -e) (by linarith) (f := fun x => K * x ^ 4 - pm1F x)
+      refine Rqc.nonneg_of_deriv2_nonneg (a := -e) (by linarith) (f := fun x => K * x ^ 4 - pm1F x)
         (f1 := fun x => K * (4 * x ^ 3) - pm1G x)
         (f2 := fun x => K * (4 * (3 * x ^ 2)) - x ^ 2 / (1 + x)) ?_ ?_ ?_ (by simp [pm1F])
         (by simp [pm1G]) hue

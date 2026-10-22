@@ -5,6 +5,7 @@ import ExactEntropy.Rate.PivotBasic
 import ExactEntropy.Tools.DiagMomentClosedForms
 import ExactEntropy.OneStep.Rel
 import RqcLean.Analysis.LogTaylor
+import RqcLean.Analysis.Monotone
 import RqcLean.Matrix.Cholesky
 import RqcLean.Matrix.Pivot
 import RqcLean.Spectral.Alternant
@@ -94,7 +95,7 @@ private theorem os2_sub_log_le {e u : ℝ} (he : e < 1) (he0 : 0 ≤ e) (hu : -e
   have hpos : ∀ x, -e ≤ x → 0 < 1 + x := fun x hx => by linarith
   set K : ℝ := 1 / (1 - e) ^ 2 with hK
   have key : 0 ≤ K / 2 * u ^ 2 - u + Real.log (1 + u) := by
-    refine CChannel.pm1_nonneg_of_deriv2 (a := -e) (by linarith)
+    refine Rqc.nonneg_of_deriv2_nonneg (a := -e) (by linarith)
       (f := fun x => K / 2 * x ^ 2 - x + Real.log (1 + x))
       (f1 := fun x => K * x - 1 + 1 / (1 + x))
       (f2 := fun x => K - 1 / (1 + x) ^ 2) ?_ ?_ ?_ (by simp) (by simp) hu
@@ -129,7 +130,7 @@ private theorem os2F_bounds {e u : ℝ} (he : e < 1) (hu : |u| ≤ e) :
   constructor
   · set K : ℝ := 1 / (12 * (1 - e) ^ 2) with hK
     have key : 0 ≤ K * u ^ 4 + os2F u := by
-      refine CChannel.pm1_nonneg_of_deriv2 (a := -e) (by linarith)
+      refine Rqc.nonneg_of_deriv2_nonneg (a := -e) (by linarith)
         (f := fun x => K * x ^ 4 + os2F x)
         (f1 := fun x => K * (4 * x ^ 3) + (2 * (1 + x) * Real.log (1 + x) - 2 * x - x ^ 2))
         (f2 := fun x => K * (4 * (3 * x ^ 2)) + (2 * Real.log (1 + x) - 2 * x)) ?_ ?_ ?_
@@ -149,7 +150,7 @@ private theorem os2F_bounds {e u : ℝ} (he : e < 1) (hu : |u| ≤ e) :
     have : K * u ^ 4 = u ^ 4 / (12 * (1 - e) ^ 2) := by rw [hK]; field_simp
     linarith
   · have key : 0 ≤ -os2F u := by
-      refine CChannel.pm1_nonneg_of_deriv2 (a := -e) (by linarith)
+      refine Rqc.nonneg_of_deriv2_nonneg (a := -e) (by linarith)
         (f := fun x => -os2F x)
         (f1 := fun x => -(2 * (1 + x) * Real.log (1 + x) - 2 * x - x ^ 2))
         (f2 := fun x => -(2 * Real.log (1 + x) - 2 * x)) ?_ ?_ ?_

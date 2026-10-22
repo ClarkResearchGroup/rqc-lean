@@ -1,4 +1,5 @@
 import ExactEntropy.Walk.Moments
+import RqcLean.Analysis.MellinDeriv
 import ExactEntropy.Tools.ConfluentWeights
 import ExactEntropy.Tools.EulerMaclaurinKernel
 import RqcLean.Matrix.SpecSum
@@ -29,7 +30,7 @@ Main statements:
 
 Proof templates: `Rqc.Spherical.node_shift`, `Rqc.Spectral.alt_ratio_eq_psi`, `Rqc.Spectral.master` (density +
 continuity via `Rqc.Spectral.eq_of_simple`), `Spherical.cm_zero_eq`, `Spherical.cOne_hasDerivAt`,
-`Spherical.cm_succ_hasDerivAt`, `Walk.hasDerivAt_psi_shift`.
+`Spherical.cm_succ_hasDerivAt`, `Rqc.hasDerivAt_integral_mul_rpow`, `Rqc.hasDerivAt_integral_mul_specSum_rpow`.
 -/
 
 open MeasureTheory Matrix Filter Topology
@@ -141,64 +142,21 @@ theorem E_master1 (hB : IsUnit B.det) (t : ℕ) (n : ℝ) :
 def Psi (m : ℕ) : ℝ :=
   if h : m - 1 < d then Rqc.Spectral.psi (labL d ⟨m - 1, h⟩ 1) (Bᴴ * B) else 0
 
-/-- `∂_n E[tr X_t · tr X_tⁿ]|_{n=1} = E[tr X_t · tr X_t log X_t]` (dominated differentiation; template
-`Walk.hasDerivAt_E_trace_rpow`) -/
+/-- `∂_n E[tr X_t · tr X_tⁿ]|_{n=1} = E[tr X_t · tr X_t log X_t]` (`Rqc.hasDerivAt_integral_mul_specSum_rpow`
+with the weight `tr X_t ≤ d · winHi`; template `Walk.hasDerivAt_E_trace_rpow`) -/
 theorem hasDerivAt_E_master1 (hB : IsUnit B.det) (t : ℕ) :
     HasDerivAt
       (fun n : ℝ => ∫ U, Rqc.specSum id (Walk.X B t U)
           * Rqc.specSum (fun x => x ^ n) (Walk.X B t U) ∂Walk.P t)
       (∫ U, Rqc.specSum id (Walk.X B t U)
           * Rqc.specSum (fun x => x * Real.log x) (Walk.X B t U) ∂Walk.P t) 1 := by
-  set R := Walk.winHi B t with hR_def
-  have hR0 : 0 ≤ R := by rw [hR_def]; exact pow_nonneg (Rqc.frobSq_nonneg B) t
-  set s : Set ℝ := Set.Ioo (1 / 2 : ℝ) (3 / 2) with hs_def
-  have hs : s ∈ 𝓝 (1 : ℝ) := Ioo_mem_nhds (by norm_num) (by norm_num)
-  have hW := Walk.X_mem_specIn B hB t
-  have hsum : ∀ (U : Fin t → Rqc.UG d) (f : ℝ → ℝ),
-      Rqc.specSum f (Walk.X B t U) = ∑ i, f ((hW U).1.eigenvalues i) :=
-    fun U f => Rqc.specSum_of_isHermitian (hW U).1
-  have hpos : ∀ U i, 0 < (hW U).1.eigenvalues i := fun U i =>
-    (Walk.X_posDef B hB t U).eigenvalues_pos i
-  have hle : ∀ U i, (hW U).1.eigenvalues i ≤ R := fun U i => (Rqc.eigenvalues_mem (hW U) i).2
-  have hidsum : ∀ U : Fin t → Rqc.UG d,
-      Rqc.specSum id (Walk.X B t U) = ∑ i, (hW U).1.eigenvalues i := fun U =>
-    (hsum U id).trans (by simp)
-  have hidbound : ∀ U, |Rqc.specSum id (Walk.X B t U)| ≤ (d : ℝ) * R := by
-    intro U
-    rw [hidsum U, abs_of_nonneg (Finset.sum_nonneg fun i _ => (hpos U i).le)]
-    calc ∑ i, (hW U).1.eigenvalues i ≤ ∑ _i : Fin d, R := Finset.sum_le_sum fun i _ => hle U i
-      _ = (d : ℝ) * R := by rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin]; ring
-  have hmain := hasDerivAt_integral_of_dominated_loc_of_deriv_le (μ := Walk.P t)
-    (F := fun n U => Rqc.specSum id (Walk.X B t U)
-        * Rqc.specSum (fun x => x ^ n) (Walk.X B t U))
-    (x₀ := 1)
-    (bound := fun _ => (d : ℝ) * R * (∑ _i : Fin d, (2 + R ^ (2 : ℝ) * R))) hs
-    (Eventually.of_forall fun n =>
-      ((Walk.continuous_specSum_X B hB t continuousOn_id).mul
-        (Walk.continuous_specSum_X B hB t (Walk.Moments_cont_rpow n))).aestronglyMeasurable)
-    (Walk.integrable_of_continuous_path
-      ((Walk.continuous_specSum_X B hB t continuousOn_id).mul
-        (Walk.continuous_specSum_X B hB t (Walk.Moments_cont_rpow 1))))
-    (F' := fun n U => Rqc.specSum id (Walk.X B t U)
-        * Rqc.specSum (fun x => x ^ n * Real.log x) (Walk.X B t U))
-    ((Walk.continuous_specSum_X B hB t continuousOn_id).mul
-      (Walk.continuous_specSum_X B hB t (Walk.Moments_cont_rpow_log 1))).aestronglyMeasurable
-    (Eventually.of_forall fun U x hx => by
-      rw [Real.norm_eq_abs, abs_mul]
-      refine mul_le_mul (hidbound U) ?_ (abs_nonneg _) (by positivity)
-      rw [hsum U]
-      exact (Finset.abs_sum_le_sum_abs _ _).trans
-        (Finset.sum_le_sum fun i _ => HFDischarge.hfd_bound_deriv (hpos U i) (hle U i) hx))
-    (integrable_const _)
-    (Eventually.of_forall fun U x _ => by
-      have hderiv : HasDerivAt (fun n => Rqc.specSum (fun y => y ^ n) (Walk.X B t U))
-          (Rqc.specSum (fun y => y ^ x * Real.log y) (Walk.X B t U)) x := by
-        simp only [hsum]
-        exact HasDerivAt.fun_sum fun i _ =>
-          (Real.hasStrictDerivAt_const_rpow (hpos U i) x).hasDerivAt
-      simpa using hderiv.const_mul (Rqc.specSum id (Walk.X B t U)))
-  obtain ⟨-, hderiv⟩ := hmain
-  simpa only [Real.rpow_one] using hderiv
+  have h := Rqc.hasDerivAt_integral_mul_specSum_rpow (μ := Walk.P t) (Walk.winLo_pos B t)
+    (Walk.continuous_X B t) (Walk.X_mem_specIn B hB t)
+    (F := fun U => Rqc.specSum id (Walk.X B t U)) (C := d * Walk.winHi B t)
+    (Walk.continuous_specSum_X B hB t continuousOn_id).aestronglyMeasurable
+    (Eventually.of_forall fun U =>
+      Rqc.abs_specSum_id_le (Walk.winLo_pos B t).le (Walk.X_mem_specIn B hB t U)) 1
+  simpa only [Real.rpow_one] using h
 
 end process
 
@@ -222,7 +180,8 @@ def w1 (d : ℕ) (m : ℕ) : ℝ :=
 theorem labL_zero (n : ℝ) : labL (k + 1) 0 n = shift (staircase (k + 1)) (n + 1) 0 := by
   funext j
   simp only [labL, lab1, shift]
-  by_cases hj : j = 0 <;> simp [hj] <;> ring
+  by_cases hj : j = 0 <;> simp [hj]
+  ring
 
 /-- `c¹₁(n) = c₁(n+1)` -/
 theorem c1_zero (n : ℝ) : c1 (k + 1) 0 n = Rqc.Spherical.cm (k + 1) 0 (n + 1) := by
@@ -360,14 +319,14 @@ private theorem c1_one_eq (n : ℝ) :
     rw [Rqc.Spherical.prod_erase_eq_prod_ite, Fin.prod_univ_succ, Fin.prod_univ_succ]
     have e0 : (if (0 : Fin (k + 2)) = 1 then (1 : ℝ)
         else Rqc.Spherical.alpha1 k 1 - Rqc.Spherical.alpha1 k 0) = -2 := by
-      rw [if_neg (by simp), Rqc.Spherical.alpha1_one, Rqc.Spherical.alpha1_zero]; ring
+      rw [ite_eq_right (by simp), Rqc.Spherical.alpha1_one, Rqc.Spherical.alpha1_zero]; ring
     have e1 : (if (0 : Fin (k + 1)).succ = (1 : Fin (k + 2)) then (1 : ℝ)
         else Rqc.Spherical.alpha1 k 1 - Rqc.Spherical.alpha1 k (0 : Fin (k + 1)).succ) = 1 := by
-      rw [if_pos (by simp)]
+      rw [ite_eq_left (by simp)]
     have e2 : ∀ j : Fin k, (if j.succ.succ = (1 : Fin (k + 2)) then (1 : ℝ)
         else Rqc.Spherical.alpha1 k 1 - Rqc.Spherical.alpha1 k j.succ.succ) = (j : ℝ) + 1 := by
       intro j
-      rw [if_neg (Fin.succ_succ_ne_one j), Rqc.Spherical.alpha1_one, Rqc.Spherical.alpha1_succ_succ]; ring
+      rw [ite_eq_right (Fin.succ_succ_ne_one j), Rqc.Spherical.alpha1_one, Rqc.Spherical.alpha1_succ_succ]; ring
     rw [e0, e1, one_mul]
     simp_rw [e2]
   have hnum : ∏ j ∈ (Finset.univ : Finset (Fin (k + 2))).erase (1 : Fin (k + 2)),
@@ -376,14 +335,14 @@ private theorem c1_one_eq (n : ℝ) :
     rw [Rqc.Spherical.prod_erase_eq_prod_ite, Fin.prod_univ_succ, Fin.prod_univ_succ]
     have e0 : (if (0 : Fin (k + 2)) = 1 then (1 : ℝ)
         else Rqc.Spherical.alpha1 k 1 + n - Rqc.Spherical.alpha1 k 0) = n - 2 := by
-      rw [if_neg (by simp), Rqc.Spherical.alpha1_one, Rqc.Spherical.alpha1_zero]; ring
+      rw [ite_eq_right (by simp), Rqc.Spherical.alpha1_one, Rqc.Spherical.alpha1_zero]; ring
     have e1 : (if (0 : Fin (k + 1)).succ = (1 : Fin (k + 2)) then (1 : ℝ)
         else Rqc.Spherical.alpha1 k 1 + n - Rqc.Spherical.alpha1 k (0 : Fin (k + 1)).succ) = 1 := by
-      rw [if_pos (by simp)]
+      rw [ite_eq_left (by simp)]
     have e2 : ∀ j : Fin k, (if j.succ.succ = (1 : Fin (k + 2)) then (1 : ℝ)
         else Rqc.Spherical.alpha1 k 1 + n - Rqc.Spherical.alpha1 k j.succ.succ) = n + 1 + (j : ℝ) := by
       intro j
-      rw [if_neg (Fin.succ_succ_ne_one j), Rqc.Spherical.alpha1_one, Rqc.Spherical.alpha1_succ_succ]; ring
+      rw [ite_eq_right (Fin.succ_succ_ne_one j), Rqc.Spherical.alpha1_one, Rqc.Spherical.alpha1_succ_succ]; ring
     rw [e0, e1, one_mul]
     simp_rw [e2]
   rw [hden, hnum] at h
@@ -572,7 +531,7 @@ theorem psi_labL_eq (X : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ) (m : Fin (k + 1
       have him : (0 : Fin (k + 1)) ≠ m := Ne.symm hm
       simp [him]
     · by_cases him : i = m
-      · simp [hi0, him, hm]
+      · simp [him, hm]
       · simp [hi0, him]
   have hfun : (fun i => p i ^ (labL (k + 1) m n i - staircase (k + 1) i))
       = fun i => p i ^ ((if i = 0 then (1 : ℝ) else 0) + (if i = m then n else 0)) := by
@@ -591,7 +550,7 @@ theorem psi_labL_eq (X : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ) (m : Fin (k + 1
     refine Finset.prod_eq_one fun i hi => ?_
     have hi0 : i ≠ 0 := (Finset.mem_erase.mp hi).1
     have him' : i ≠ m := (Finset.mem_erase.mp (Finset.mem_of_mem_erase hi)).1
-    simp only [hfdef, if_neg hi0, if_neg him', add_zero, Real.rpow_zero]
+    simp only [hfdef, ite_eq_right hi0, ite_eq_right him', add_zero, Real.rpow_zero]
   have h1 := Finset.mul_prod_erase (Finset.univ : Finset (Fin (k + 1))) f (Finset.mem_univ m)
   have h2 := Finset.mul_prod_erase ((Finset.univ : Finset (Fin (k + 1))).erase m) f h0mem
   rw [← h1, ← h2, hrest, mul_one, hf0, hfm]
@@ -606,136 +565,40 @@ theorem psi_labL_zero_eq (X : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ) (n : ℝ) 
   funext V
   rw [Finset.prod_eq_single (0 : Fin (k + 1))]
   · congr 1
-    simp only [labL, lab1, shift, if_pos rfl]
+    simp only [labL, lab1, shift]
     norm_num
     ring
   · intro i _ hi
     have he : labL (k + 1) 0 n i - staircase (k + 1) i = 0 := by
-      simp only [labL, lab1, shift, if_neg hi]
+      simp only [labL, lab1, shift, ite_eq_right hi]
       have hin : (i : ℕ) ≠ 0 := fun h => hi (Fin.ext h)
       simp [hin]
     rw [he, Real.rpow_zero]
   · simp
 
-/-- private helper: `|y^x log y| ≤ 1 + R³R` for `0 < y ≤ R`, `x ∈ (3/2, 5/2)` (analogue of
-`HFDischarge.hfd_bound_deriv`, shifted for the exponent `n + 1` near `2`). -/
-private theorem hfd_bound_deriv2 {y R x : ℝ} (hy : 0 < y) (hyR : y ≤ R)
-    (hx : x ∈ Set.Ioo (3/2 : ℝ) (5/2)) :
-    |y ^ x * Real.log y| ≤ 1 + R ^ (3 : ℝ) * R := by
-  obtain ⟨hx1, hx2⟩ := hx
-  have hR0 : 0 ≤ R ^ (3 : ℝ) * R := by
-    have : 0 < R := lt_of_lt_of_le hy hyR
-    positivity
-  rcases le_or_gt y 1 with h1 | h1
-  · have hle : y ^ x ≤ y ^ (3/2 : ℝ) :=
-      Real.rpow_le_rpow_of_exponent_ge hy h1 hx1.le
-    have hlt := Real.abs_log_mul_self_rpow_lt y (3/2) hy h1 (by norm_num)
-    have hpos : 0 ≤ y ^ x := (Real.rpow_pos_of_pos hy x).le
-    calc |y ^ x * Real.log y| = y ^ x * |Real.log y| := by
-          rw [abs_mul, abs_of_nonneg hpos]
-      _ ≤ y ^ (3/2 : ℝ) * |Real.log y| := by gcongr
-      _ = |Real.log y * y ^ (3/2 : ℝ)| := by
-          rw [abs_mul, abs_of_nonneg (Real.rpow_pos_of_pos hy _).le, mul_comm]
-      _ ≤ 1 := by norm_num at hlt ⊢; linarith
-      _ ≤ 1 + R ^ (3 : ℝ) * R := by linarith
-  · have hlog0 : 0 ≤ Real.log y := Real.log_nonneg h1.le
-    have hlogy : Real.log y ≤ y := (Real.log_le_sub_one_of_pos hy).trans (by linarith)
-    have hle : y ^ x ≤ y ^ (3 : ℝ) :=
-      Real.rpow_le_rpow_of_exponent_le h1.le (by linarith)
-    have hle2 : y ^ (3 : ℝ) ≤ R ^ (3 : ℝ) := Real.rpow_le_rpow hy.le hyR (by norm_num)
-    have hpos : 0 ≤ y ^ x := (Real.rpow_pos_of_pos hy x).le
-    rw [abs_of_nonneg (mul_nonneg hpos hlog0)]
-    calc y ^ x * Real.log y ≤ R ^ (3 : ℝ) * R := by
-          apply mul_le_mul (hle.trans hle2) (hlogy.trans hyR) hlog0
-            (Real.rpow_nonneg (hy.le.trans hyR) _)
-      _ ≤ 1 + R ^ (3 : ℝ) * R := by linarith
-
-/-- `∂_n ψ_{δ+e₁+ne_m}(X)|_{n=1} = E_V π₀ π_m log π_m` (`m ≠ 0`; template
-`Walk.hasDerivAt_psi_shift`) -/
+/-- `∂_n ψ_{δ+e₁+ne_m}(X)|_{n=1} = E_V π₀ π_m log π_m` (`m ≠ 0`; `Rqc.hasDerivAt_integral_mul_rpow` with the
+weight `π₀`) -/
 theorem hasDerivAt_psi_labL {X : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ} (hX : X.PosDef)
     (m : Fin (k + 1)) (hm : m ≠ 0) :
     HasDerivAt (fun n => Rqc.Spectral.psi (labL (k + 1) m n) X)
       (∫ V, Rqc.pivots (Rqc.cj V X) 0
           * (Rqc.pivots (Rqc.cj V X) m * Real.log (Rqc.pivots (Rqc.cj V X) m))
           ∂Rqc.haarU) 1 := by
-  set p0 : Rqc.UG (k + 1) → ℝ := fun V => Rqc.pivots (Rqc.cj V X) 0 with hp0
-  set p : Rqc.UG (k + 1) → ℝ := fun V => Rqc.pivots (Rqc.cj V X) m with hp
-  have hp0c : Continuous p0 := Walk.Moments_continuous_pivot hX 0
-  have hpc : Continuous p := Walk.Moments_continuous_pivot hX m
-  have hp0pos : ∀ V, 0 < p0 V := fun V => Rqc.pivots_pos (Rqc.cj_posDef hX V) 0
-  have hpos : ∀ V, 0 < p V := fun V => Rqc.pivots_pos (Rqc.cj_posDef hX V) m
-  obtain ⟨V₀, -, hV₀⟩ := isCompact_univ.exists_isMaxOn Set.univ_nonempty hpc.continuousOn
-  have hle : ∀ V, p V ≤ p V₀ := fun V => hV₀ (Set.mem_univ V)
-  obtain ⟨W₀, -, hW₀⟩ := isCompact_univ.exists_isMaxOn Set.univ_nonempty hp0c.continuousOn
-  have hle0 : ∀ V, p0 V ≤ p0 W₀ := fun V => hW₀ (Set.mem_univ V)
-  set R := p V₀
-  set R0 := p0 W₀
-  set s : Set ℝ := Set.Ioo (1/2 : ℝ) (3/2) with hs_def
-  have hs : s ∈ 𝓝 (1 : ℝ) := Ioo_mem_nhds (by norm_num) (by norm_num)
-  have hFc : ∀ n : ℝ, Continuous fun V => p0 V * p V ^ n := fun n =>
-    hp0c.mul (hpc.rpow_const fun V => Or.inl (hpos V).ne')
-  have hF'c : ∀ n : ℝ, Continuous fun V => p0 V * (p V ^ n * Real.log (p V)) := fun n =>
-    hp0c.mul ((hpc.rpow_const fun V => Or.inl (hpos V).ne').mul (hpc.log fun V => (hpos V).ne'))
-  have hmain := hasDerivAt_integral_of_dominated_loc_of_deriv_le (μ := Rqc.haarU)
-    (F := fun n V => p0 V * p V ^ n) (x₀ := 1)
-    (bound := fun _ => R0 * (2 + R ^ (2 : ℝ) * R)) hs
-    (Eventually.of_forall fun n => (hFc n).aestronglyMeasurable)
-    (Rqc.integrable_of_continuous _ (hFc 1))
-    (F' := fun n V => p0 V * (p V ^ n * Real.log (p V))) (hF'c 1).aestronglyMeasurable
-    (Eventually.of_forall fun V x hx => by
-      rw [Real.norm_eq_abs, abs_mul]
-      refine mul_le_mul ?_ (HFDischarge.hfd_bound_deriv (hpos V) (hle V) hx) (abs_nonneg _)
-        (hp0pos W₀).le
-      rw [abs_of_nonneg (hp0pos V).le]
-      exact hle0 V)
-    (integrable_const _)
-    (Eventually.of_forall fun V x _ => by
-      have hderiv := (Real.hasStrictDerivAt_const_rpow (hpos V) x).hasDerivAt
-      simpa using hderiv.const_mul (p0 V))
-  obtain ⟨-, hderiv⟩ := hmain
-  have e : (fun n => Rqc.Spectral.psi (labL (k + 1) m n) X) = fun n => ∫ V, p0 V * p V ^ n
-      ∂Rqc.haarU := funext fun n => psi_labL_eq X m hm n
-  rw [e]
-  simpa only [Real.rpow_one] using hderiv
+  have h := Rqc.hasDerivAt_integral_mul_rpow (μ := Rqc.haarU)
+    (Rqc.Spectral.continuous_pivot_cj hX 0) (Rqc.Spectral.continuous_pivot_cj hX m)
+    (fun V => Rqc.pivots_pos (Rqc.cj_posDef hX V) m) 1
+  simpa only [Real.rpow_one, ← psi_labL_eq X m hm] using h
 
-/-- `∂_n ψ_{δ+(n+1)e₁}(X)|_{n=1} = E_V π₀² log π₀` -/
+/-- `∂_n ψ_{δ+(n+1)e₁}(X)|_{n=1} = E_V π₀² log π₀` (`Rqc.hasDerivAt_integral_mul_rpow` at `n₀ = 2`) -/
 theorem hasDerivAt_psi_labL_zero {X : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ} (hX : X.PosDef) :
     HasDerivAt (fun n => Rqc.Spectral.psi (labL (k + 1) 0 n) X)
       (∫ V, Rqc.pivots (Rqc.cj V X) 0 ^ 2 * Real.log (Rqc.pivots (Rqc.cj V X) 0)
           ∂Rqc.haarU) 1 := by
-  set p0 : Rqc.UG (k + 1) → ℝ := fun V => Rqc.pivots (Rqc.cj V X) 0 with hp0
-  have hp0c : Continuous p0 := Walk.Moments_continuous_pivot hX 0
-  have hp0pos : ∀ V, 0 < p0 V := fun V => Rqc.pivots_pos (Rqc.cj_posDef hX V) 0
-  obtain ⟨V₀, -, hV₀⟩ := isCompact_univ.exists_isMaxOn Set.univ_nonempty hp0c.continuousOn
-  have hle : ∀ V, p0 V ≤ p0 V₀ := fun V => hV₀ (Set.mem_univ V)
-  set R := p0 V₀
-  set s : Set ℝ := Set.Ioo (1/2 : ℝ) (3/2) with hs_def
-  have hs : s ∈ 𝓝 (1 : ℝ) := Ioo_mem_nhds (by norm_num) (by norm_num)
-  have hFc : ∀ n : ℝ, Continuous fun V => p0 V ^ (n + 1) := fun n =>
-    hp0c.rpow_const fun V => Or.inl (hp0pos V).ne'
-  have hF'c : ∀ n : ℝ, Continuous fun V => p0 V ^ (n + 1) * Real.log (p0 V) := fun n =>
-    (hFc n).mul (hp0c.log fun V => (hp0pos V).ne')
-  have hmain := hasDerivAt_integral_of_dominated_loc_of_deriv_le (μ := Rqc.haarU)
-    (F := fun n V => p0 V ^ (n + 1)) (x₀ := 1)
-    (bound := fun _ => 1 + R ^ (3 : ℝ) * R) hs
-    (Eventually.of_forall fun n => (hFc n).aestronglyMeasurable)
-    (Rqc.integrable_of_continuous _ (hFc 1))
-    (F' := fun n V => p0 V ^ (n + 1) * Real.log (p0 V)) (hF'c 1).aestronglyMeasurable
-    (Eventually.of_forall fun V x hx => by
-      rw [Real.norm_eq_abs]
-      have hx' : x + 1 ∈ Set.Ioo (3 / 2 : ℝ) (5 / 2) := ⟨by linarith [hx.1], by linarith [hx.2]⟩
-      exact hfd_bound_deriv2 (hp0pos V) (hle V) hx')
-    (integrable_const _)
-    (Eventually.of_forall fun V x _ => by
-      have h1 : HasDerivAt (fun n : ℝ => n + 1) 1 x := (hasDerivAt_id' (x := x)).add_const 1
-      have h2 := h1.const_rpow (hp0pos V)
-      simpa [mul_comm] using h2)
-  obtain ⟨-, hderiv⟩ := hmain
-  have e : (fun n => Rqc.Spectral.psi (labL (k + 1) 0 n) X) = fun n => ∫ V, p0 V ^ (n + 1)
-      ∂Rqc.haarU := funext fun n => psi_labL_zero_eq X n
-  rw [e]
+  have h := (Rqc.hasDerivAt_integral_mul_rpow (μ := Rqc.haarU) (F := fun _ => (1 : ℝ))
+    continuous_const (Rqc.Spectral.continuous_pivot_cj hX 0)
+    (fun V => Rqc.pivots_pos (Rqc.cj_posDef hX V) 0) (1 + 1)).comp_add_const 1 1
   have h2 : (1 : ℝ) + 1 = 2 := by norm_num
-  simpa only [h2, Real.rpow_two] using hderiv
+  simpa only [h2, one_mul, Real.rpow_two, ← psi_labL_zero_eq] using h
 
 end pivot
 

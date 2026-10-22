@@ -15,12 +15,12 @@ For `d = k + 3`, `c = stepC B`, `u = C̃₀₀`, `π_m = Rate.piv c m`:
 * `PhiA = E[(1+u)³ log(1+u)]` (`Φ_a`, label `δ + (n+2)e₁`), `PhiB = E[(1+u)² π₁ log π₁]` (`Φ_b`,
   `δ + 2e₁ + ne₂`), `PhiC = E[(1+u)² π₁ log(1+u)]` (`Φ_c`, `δ + (n+1)e₁ + e₂`),
   `PhiD = E[(1+u) π₁ π₂ log π₂]` (`Φ_d`, `δ + e₁ + e₂ + ne₃`), and `Ψ_e = Psi11 B 2 = E[(1+u)π₁²]`;
-* `hasDerivAt_PhiA … PhiD`: these are the `n`-derivatives at `1` (from `Master2.hasDerivAt_psi_shift_gen`
+* `hasDerivAt_PhiA … PhiD`: these are the `n`-derivatives at `1` (from `Rqc.Spectral.hasDerivAt_psi_shift_gen`
   or the pivot forms `psi_labM2_eq` …, plus `Setting.psi_stepMat`; template `Rate.hasDerivAt_Psi2'`);
 * **Lemma 5.3**: `PhiA_bound … PsiE_bound` (third-order expansions with `ε²ω` remainders) and
   `brackets_le` (the bracketed third-order terms are `≤ 3.67, 2.6, 1.87, 4.9, 1.9` times `qκ/d²`).
 
-Proofs: the derivatives from `Master2.hasDerivAt_psi_shift_gen` (the pivot transform at `n = 1` is
+Proofs: the derivatives from `Rqc.Spectral.hasDerivAt_psi_shift_gen` (the pivot transform at `n = 1` is
 evaluated with `d3_prod`); the bounds of Lemma 5.3 are `Deriv3b.d3_asmA … d3_asmE` (pointwise Taylor
 bounds of `Deriv3a` integrated against the Haar moments); `Ψ_e = E[(1+u)π₁²]` via
 `Master2.psi_labM11_one_eq`.
@@ -115,7 +115,7 @@ private theorem d3_setup (hB : IsUnit B.det) (α : Fin (k + 3) → ℝ) (m : Fin
       (∫ V, (∏ i, Rqc.pivots (cj V (diagonal fun i => (Setting.stepEig B i : ℂ))) i
           ^ (shift α 1 m i - staircase (k + 3) i))
         * Real.log (Rqc.pivots (cj V (diagonal fun i => (Setting.stepEig B i : ℂ))) m) ∂haarU) 1 := by
-  have h := hasDerivAt_psi_shift_gen (Rqc.Spectral.diagonal_posDef (Setting.stepEig_pos B hB)) α m 1
+  have h := Rqc.Spectral.hasDerivAt_psi_shift_gen (Rqc.Spectral.diagonal_posDef (Setting.stepEig_pos B hB)) α m 1
   have e : (fun n => Rqc.Spectral.psi (shift α n m) (Setting.stepMat B))
       = fun n => Rqc.Spectral.psi (shift α n m) (diagonal fun i => (Setting.stepEig B i : ℂ)) :=
     funext fun n => Setting.psi_stepMat B _

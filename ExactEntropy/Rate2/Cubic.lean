@@ -3,6 +3,7 @@ import RqcLean.Spectral.Master
 import ExactEntropy.Rate.Decomp
 import ExactEntropy.Rate.Zeta4Moment
 import ExactEntropy.Rate4.Pointwise
+import RqcLean.Analysis.Monotone
 import ExactEntropy.Fluct.VarZ
 import RqcLean.Probability.CauchySchwarz
 import Mathlib.Analysis.Complex.ExponentialBounds
@@ -187,11 +188,11 @@ private theorem cub_r3_le (z : ℝ) (hz : -1 / 2 ≤ z) :
     |Real.log (1 + z) - z + z ^ 2 / 2| ≤ 2 / 3 * |z| ^ 3 := by
   rcases le_total 0 z with h | h
   · have hlo : 0 ≤ Real.log (1 + z) - z + z ^ 2 / 2 := by
-      refine Rate4.pt_cub_nonneg_Ici (f := fun y => Real.log (1 + y) - y + y ^ 2 / 2)
+      refine Rqc.nonneg_Ici_of_hasDerivAt_nonneg (f := fun y => Real.log (1 + y) - y + y ^ 2 / 2)
         (f' := fun x => x ^ 2 / (1 + x)) (fun x hx => Rate4.pt_cub_hasDerivAt_r3 (by linarith))
         (fun x hx => by positivity) (by simp) h
     have hhi : 0 ≤ z ^ 3 / 3 - (Real.log (1 + z) - z + z ^ 2 / 2) := by
-      refine Rate4.pt_cub_nonneg_Ici (f := fun y => y ^ 3 / 3 - (Real.log (1 + y) - y + y ^ 2 / 2))
+      refine Rqc.nonneg_Ici_of_hasDerivAt_nonneg (f := fun y => y ^ 3 / 3 - (Real.log (1 + y) - y + y ^ 2 / 2))
         (f' := fun x => x ^ 2 - x ^ 2 / (1 + x)) (fun x hx => ?_) (fun x hx => ?_) (by simp) h
       · have := ((hasDerivAt_pow 3 x).div_const 3).sub (Rate4.pt_cub_hasDerivAt_r3 (by linarith))
         convert this using 1
@@ -201,13 +202,13 @@ private theorem cub_r3_le (z : ℝ) (hz : -1 / 2 ≤ z) :
     rw [abs_of_nonneg hlo, abs_of_nonneg h]
     nlinarith [pow_nonneg h 3]
   · have hup : 0 ≤ -(Real.log (1 + z) - z + z ^ 2 / 2) := by
-      refine Rate4.pt_cub_nonneg_Icc (a := -1 / 2) (f := fun y => -(Real.log (1 + y) - y + y ^ 2 / 2))
+      refine Rqc.nonneg_Icc_of_hasDerivAt_nonpos (a := -1 / 2) (f := fun y => -(Real.log (1 + y) - y + y ^ 2 / 2))
         (f' := fun x => -(x ^ 2 / (1 + x))) (fun x hx _ => (Rate4.pt_cub_hasDerivAt_r3 (by linarith)).neg)
         (fun x hx _ => ?_) (by simp) hz h
       have : 0 ≤ x ^ 2 / (1 + x) := div_nonneg (sq_nonneg x) (by linarith)
       linarith
     have hlo : 0 ≤ (Real.log (1 + z) - z + z ^ 2 / 2) - 2 / 3 * z ^ 3 := by
-      refine Rate4.pt_cub_nonneg_Icc (a := -1 / 2)
+      refine Rqc.nonneg_Icc_of_hasDerivAt_nonpos (a := -1 / 2)
         (f := fun y => (Real.log (1 + y) - y + y ^ 2 / 2) - 2 / 3 * y ^ 3)
         (f' := fun x => x ^ 2 / (1 + x) - 2 * x ^ 2) (fun x hx _ => ?_) (fun x hx hx0 => ?_)
         (by simp) hz h

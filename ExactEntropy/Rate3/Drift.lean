@@ -1,6 +1,7 @@
 import ExactEntropy.Rate3.Defs
 import ExactEntropy.Tools.PowerSumBounds
 import RqcLean.Analysis.LogTaylor
+import RqcLean.Analysis.Monotone
 import RqcLean.Spectral.PowerSums
 import RqcLean.Haar.Twirl3
 
@@ -77,7 +78,7 @@ theorem drift_exp_taylor2 (s : ℝ) : |exp s - 1 - s| ≤ s ^ 2 * exp |s| / 2 :=
   rw [abs_of_nonneg h0]
   rcases le_total 0 s with hs | hs
   · rw [abs_of_nonneg hs]
-    have := CChannel.pm1_nonneg_of_deriv2 (a := 0) le_rfl
+    have := Rqc.nonneg_of_deriv2_nonneg (a := 0) le_rfl
       (f := fun x => x ^ 2 * exp x / 2 - (exp x - 1 - x))
       (f1 := fun x => x * exp x + x ^ 2 * exp x / 2 - exp x + 1)
       (f2 := fun x => exp x * (2 * x + x ^ 2 / 2))
@@ -98,7 +99,7 @@ theorem drift_exp_taylor2 (s : ℝ) : |exp s - 1 - s| ≤ s ^ 2 * exp |s| / 2 :=
     have h3 : 0 ≤ s ^ 2 * exp s / 2 - (exp s - 1 - s) := this
     linarith
   · have hy : 0 ≤ -s := by linarith
-    have := CChannel.pm1_nonneg_of_deriv2 (a := 0) le_rfl
+    have := Rqc.nonneg_of_deriv2_nonneg (a := 0) le_rfl
       (f := fun y => y ^ 2 / 2 - (exp (-y) - 1 + y))
       (f1 := fun y => y + exp (-y) - 1)
       (f2 := fun y => 1 - exp (-y))

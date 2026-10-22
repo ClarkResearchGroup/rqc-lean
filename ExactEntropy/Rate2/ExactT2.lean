@@ -79,7 +79,7 @@ variable {k : ℕ} (B : Matrix (Fin (k + 3)) (Fin (k + 3)) ℂ)
 /-- **Proposition T2** (l. 258–271). Proof: `d³ D̂Z² = ∂_n[(trX)² trXⁿ]_{n=1}` (`Dhat_mul_Zsq`),
 `E_master2` + `hasDerivAt_E_master2` and `HasDerivAt.unique`; the product rule on each
 `c^μ_m(n) ψ(n)^t` with `Weights2` (only the four partition labels have `c(1) ≠ 0`; elsewhere `ψ` is
-differentiable by `hasDerivAt_psi_shift_gen`); label identities `labM2_zero_one` etc.; reindex
+differentiable by `Rqc.Spectral.hasDerivAt_psi_shift_gen`); label identities `labM2_zero_one` etc.; reindex
 `Fin` to `Icc 3 d`, `Icc 4 d` (`MeanVsD.Process_reindex`). Template `Rate.exactCov`. -/
 theorem exactT2 (hB : IsUnit B.det) (t : ℕ)
     {Φa Φb Φc Φd : ℝ}
@@ -105,10 +105,10 @@ theorem exactT2 (hB : IsUnit B.det) (t : ℕ)
     with hψ11def
   have hg2 : ∀ m : Fin (k + 3), HasDerivAt (ψ2 m) (deriv (ψ2 m) 1) 1 := fun m =>
     (show HasDerivAt (fun n => Rqc.Spectral.psi (shift (lab2 (k + 3)) n m) (Bᴴ * B)) _ 1 from
-      hasDerivAt_psi_shift_gen hA (lab2 (k + 3)) m 1).differentiableAt.hasDerivAt
+      Rqc.Spectral.hasDerivAt_psi_shift_gen hA (lab2 (k + 3)) m 1).differentiableAt.hasDerivAt
   have hg11 : ∀ m : Fin (k + 3), HasDerivAt (ψ11 m) (deriv (ψ11 m) 1) 1 := fun m =>
     (show HasDerivAt (fun n => Rqc.Spectral.psi (shift (lab11 (k + 3)) n m) (Bᴴ * B)) _ 1 from
-      hasDerivAt_psi_shift_gen hA (lab11 (k + 3)) m 1).differentiableAt.hasDerivAt
+      Rqc.Spectral.hasDerivAt_psi_shift_gen hA (lab11 (k + 3)) m 1).differentiableAt.hasDerivAt
   -- the derivative of the `μ = (2)` sum
   have hR2 : HasDerivAt (fun n => ∑ m : Fin (k + 3), c2 (k + 3) m n * ψ2 m n ^ t)
       ((nW3 ((k + 3 : ℕ) : ℝ) * (EulerMaclaurin.H (k + 3 + 2) - 11 / 6) * ψ2 0 1 ^ t
