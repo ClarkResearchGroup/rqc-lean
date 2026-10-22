@@ -277,6 +277,10 @@ import RqcLean
 #print axioms Rqc.trace_krausMap_mul
 #print axioms Rqc.trace_krausMap_one
 
+-- reindexing a matrix along an equivalence (Matrix/Basic)
+#print axioms Rqc.reindex_mul_equiv
+#print axioms Rqc.trace_reindex_equiv
+
 -- entrywise integrals over an arbitrary finite index type (Haar/MatrixIntegral)
 #print axioms Rqc.trace_integral_entrywise
 #print axioms Rqc.mul_integral_entrywise
@@ -364,8 +368,6 @@ import RqcLean
 #print axioms Rqc.Weingarten.integral_prod_mul_prod_star_k2
 
 -- general Weingarten calculus (Haar/Weingarten/Degree2)
-#print axioms Rqc.Weingarten.reindex_mul_equiv
-#print axioms Rqc.Weingarten.trace_reindex_equiv
 #print axioms Rqc.Weingarten.reindex_tpow_two
 #print axioms Rqc.Weingarten.reindex_permOp_one
 #print axioms Rqc.Weingarten.reindex_permOp_swap

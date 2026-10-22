@@ -15,7 +15,9 @@ import Mathlib.Analysis.Complex.Order
 * squared Euclidean norms: `Rqc.re_star_dotProduct_self` (`re ⟨x, x⟩ = Σ ‖xᵢ‖²`),
   `Rqc.sum_norm_sq_mulVec_of_isometry` (`Mᴴ M = 1` preserves `Σ ‖xᵢ‖²`);
 * `Rqc.posDef_conjTranspose_mul_self_of_isUnit`, `Rqc.posDef_mul_conjTranspose_self_of_isUnit`: `Gᴴ G` and `G Gᴴ` are
-  positive definite for invertible `G`.
+  positive definite for invertible `G`;
+* `Rqc.reindex_mul_equiv`, `Rqc.reindex_star_equiv`, `Rqc.trace_reindex_equiv`: `Matrix.reindex e e` along an
+  equivalence is multiplicative, commutes with `star` and preserves the trace (any finite index types).
 -/
 
 open Matrix
@@ -126,5 +128,25 @@ theorem posDef_mul_conjTranspose_self_of_isUnit {G : Matrix (Fin d) (Fin d) ℂ}
   simpa using this
 
 end GramPosDef
+
+/-! ## Reindexing by an equivalence -/
+
+section reindex
+
+variable {ι κ : Type*}
+
+theorem reindex_mul_equiv [Fintype ι] [Fintype κ] (e : ι ≃ κ) (M N : Matrix ι ι ℂ) :
+    Matrix.reindex e e (M * N) = Matrix.reindex e e M * Matrix.reindex e e N := by
+  simp only [Matrix.reindex_apply, Matrix.submatrix_mul_equiv]
+
+theorem reindex_star_equiv (e : ι ≃ κ) (M : Matrix ι ι ℂ) :
+    Matrix.reindex e e (star M) = star (Matrix.reindex e e M) := rfl
+
+theorem trace_reindex_equiv [Fintype ι] [Fintype κ] (e : ι ≃ κ) (M : Matrix ι ι ℂ) :
+    (Matrix.reindex e e M).trace = M.trace := by
+  simp only [Matrix.trace, Matrix.diag, Matrix.reindex_apply, Matrix.submatrix_apply]
+  exact Equiv.sum_comp e.symm (fun i => M i i)
+
+end reindex
 
 end Rqc

@@ -271,7 +271,7 @@ theorem gram_k1 (d : ℕ) :
   simp [gram_self]
 
 /-- `k = 1`: `Wg d 1 = d⁻¹ • 1` (also for `d = 0`, where both sides vanish) -/
-theorem Wg_k1 :
+theorem Wg_k1 (d : ℕ) :
     Wg d 1 = (d : ℂ)⁻¹ • (1 : Matrix (Equiv.Perm (Fin 1)) (Equiv.Perm (Fin 1)) ℂ) := by
   rcases Nat.eq_zero_or_pos d with rfl | hd
   · simp [Wg, gram_k1]
@@ -281,7 +281,7 @@ theorem Wg_k1 :
       Matrix.one_mul]
 
 /-- `k = 1`: every entry of `Wg d 1` is `1 / d` -/
-theorem Wg_k1_apply (σ τ : Equiv.Perm (Fin 1)) : Wg d 1 σ τ = (d : ℂ)⁻¹ := by
+theorem Wg_k1_apply (d : ℕ) (σ τ : Equiv.Perm (Fin 1)) : Wg d 1 σ τ = (d : ℂ)⁻¹ := by
   obtain rfl : σ = τ := Subsingleton.elim σ τ
   simp [Wg_k1]
 

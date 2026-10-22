@@ -1,3 +1,4 @@
+import RqcLean.Matrix.Basic
 import RqcLean.Haar.Twirl2Operator
 import RqcLean.Haar.Weingarten.Formula
 
@@ -11,9 +12,7 @@ the Kronecker square `U ⊗ₖ U` and the swap operator `Rqc.swapOp`.  This modu
 
 ## Main results
 
-* `idxTwoEquiv`: the equivalence `Idx d 2 ≃ Fin d × Fin d`;
-* `reindex_mul_equiv`, `trace_reindex_equiv`: reindexing by an equivalence is multiplicative and
-  preserves the trace (any finite index types);
+* `idxTwoEquiv`, `idxTwoEquiv_apply`, `idxTwoEquiv_symm_apply`: the equivalence `Idx d 2 ≃ Fin d × Fin d`;
 * `reindex_tpow_two`: `reindex e e (tpow 2 A) = A ⊗ₖ A`, and `reindex_tpow_two_conj` for conjugation;
 * `reindex_permOp_one`, `reindex_permOp_swap`: `reindex e e (permOp d 1) = 1` and
   `reindex e e (permOp d (swap 0 1)) = swapOp`;
@@ -23,7 +22,9 @@ the Kronecker square `U ⊗ₖ U` and the swap operator `Rqc.swapOp`.  This modu
   Weingarten formula `twirlK_eq_sum_Wg` and the explicit `Wg d 2` (`Wg_k2_apply`).  This is a second,
   independent proof of the same statement (the commutant argument of `twirl2_operator` is not used).
 
-Here `e` stands for `idxTwoEquiv d` and `reindex e e M` for `Matrix.reindex e e M`.
+Here `e` stands for `idxTwoEquiv d` and `reindex e e M` for `Matrix.reindex e e M`; the generic
+reindexing facts used here (`Rqc.reindex_mul_equiv`, `Rqc.reindex_star_equiv`, `Rqc.trace_reindex_equiv`)
+are in `RqcLean.Matrix.Basic`.
 -/
 
 open MeasureTheory Matrix
@@ -49,26 +50,6 @@ def idxTwoEquiv (d : ℕ) : Idx d 2 ≃ Fin d × Fin d where
 theorem idxTwoEquiv_apply (i : Idx d 2) : idxTwoEquiv d i = (i 0, i 1) := rfl
 
 theorem idxTwoEquiv_symm_apply (p : Fin d × Fin d) : (idxTwoEquiv d).symm p = ![p.1, p.2] := rfl
-
-/-! ## Generic facts about reindexing by an equivalence -/
-
-section reindex
-
-variable {ι κ : Type*}
-
-theorem reindex_mul_equiv [Fintype ι] [Fintype κ] (e : ι ≃ κ) (M N : Matrix ι ι ℂ) :
-    Matrix.reindex e e (M * N) = Matrix.reindex e e M * Matrix.reindex e e N := by
-  simp only [Matrix.reindex_apply, Matrix.submatrix_mul_equiv]
-
-theorem reindex_star_equiv (e : ι ≃ κ) (M : Matrix ι ι ℂ) :
-    Matrix.reindex e e (star M) = star (Matrix.reindex e e M) := rfl
-
-theorem trace_reindex_equiv [Fintype ι] [Fintype κ] (e : ι ≃ κ) (M : Matrix ι ι ℂ) :
-    (Matrix.reindex e e M).trace = M.trace := by
-  simp only [Matrix.trace, Matrix.diag, Matrix.reindex_apply, Matrix.submatrix_apply]
-  exact Equiv.sum_comp e.symm (fun i => M i i)
-
-end reindex
 
 /-! ## `k = 2`: tensor power, permutation operators, twirl -/
 

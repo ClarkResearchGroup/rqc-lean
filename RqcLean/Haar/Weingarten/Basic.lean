@@ -31,7 +31,7 @@ formula for the twirl and the resulting formula for the moments.
   (matrix inverse; the Weingarten matrix).  For `k ≤ d` the Gram matrix is invertible and `Wg d k` is
   its honest inverse; for `k > d` the permutation operators are linearly dependent (the antisymmetrizer
   on more than `d` tensor factors vanishes), the Gram matrix is singular, and Mathlib's `⁻¹` returns the
-  junk value `0` (not a pseudo-inverse).  Nothing is claimed here for `k > d`.
+  junk value `0` (not a pseudo-inverse).  The Weingarten and moment formulas assume `k ≤ d`.
   Both `gram` and `Wg` are symmetric (`gram_symm`, `Wg_symm`) and invariant under simultaneous left
   multiplication of both arguments (`gram_mul_left`, `Wg_mul_left`), hence functions of `σ⁻¹ * τ`
   (`Wg_apply_eq_Wg_one`); these facts hold for all `d` and `k`.
@@ -224,7 +224,8 @@ theorem inCommutant_sum {k : ℕ} {ι : Type*} (s : Finset ι) (Z : ι → Matri
   rw [Finset.mul_sum, Finset.sum_mul]
   exact Finset.sum_congr rfl fun a ha => h a ha U
 
-/-- `star Z` is in the commutant when `Z` is -/
+/-- `star Z` is in the commutant when `Z` is.  (Inside declarations named `InCommutant.*`, a bare
+`star` resolves to this lemma; write `Star.star` for the matrix adjoint there.) -/
 theorem InCommutant.star {k : ℕ} {Z : Matrix (Idx d k) (Idx d k) ℂ} (hZ : InCommutant d k Z) :
     InCommutant d k (Star.star Z) := fun U => by
   have h : ∀ V : UG d, Star.star Z * Star.star (tpow k (V : Matrix (Fin d) (Fin d) ℂ))
@@ -311,8 +312,8 @@ def gram (d k : ℕ) : Matrix (Equiv.Perm (Fin k)) (Equiv.Perm (Fin k)) ℂ :=
 * For `k ≤ d` the Gram matrix is invertible (`isUnit_det_gram`) and `Wg d k` is its two-sided inverse
   (`Wg_mul_gram_of_le`, `gram_mul_Wg_of_le`).
 * For `k > d` the permutation operators are linearly dependent, `gram d k` is singular, and Mathlib's
-  `⁻¹` returns the junk value `0` (it is **not** a pseudo-inverse); no statement of this development
-  concerns `Wg d k` for `d < k`.
+  `⁻¹` returns the junk value `0` (it is **not** a pseudo-inverse).  The Weingarten and moment formulas
+  are stated only for `k ≤ d`; for `d < k` only the formal symmetry facts below are claimed.
 * `Wg` is symmetric, `Wg d k σ τ = Wg d k τ σ` (`Wg_symm`), and invariant under left multiplication,
   `Wg d k (ρ * σ) (ρ * τ) = Wg d k σ τ` (`Wg_mul_left`); so it is a function of `σ⁻¹ * τ`:
   `Wg d k σ τ = Wg d k 1 (σ⁻¹ * τ)` (`Wg_apply_eq_Wg_one`).  These hold for all `d` and `k`. -/
