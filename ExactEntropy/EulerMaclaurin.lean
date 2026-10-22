@@ -36,7 +36,9 @@ the main theorem `EDbound` states `|EDEM(τ,d) − D(τ) − δD(τ)/d²| ≤ K(
 
 The analytic tools (the Euler–Maclaurin formula `Rqc.EulerMaclaurin.euler_maclaurin_eq/bound`, `phi_tail`,
 the kernel `g`) are in `RqcLean/Analysis/EulerMaclaurin.lean`; this file holds `EDEM`, its exact
-finite formula `EDEM_exact`, and the assembly `EDbound`.  The hypothesis `d ≥ τ/π` of the paper is not
+finite formula `EDEM_exact`, and the assembly: `EDbound_of_integral_bound` proves the expansion for any bound `M` of
+`∫₀¹ |g⁗|` (remainder `(|6 − τ⁴/4 − e^{−τ}(6+6τ+3τ²+τ³)| + M + (4/3)(1 − e^{−τ})τ³)/(720 d⁴)`), `EDbound` is its case
+`M = τ⁵/5`, and `EDbound_tilde` (`ExactEntropy/EulerMaclaurinJ.lean`) its case `M = J(τ)`.  The hypothesis `d ≥ τ/π` of the paper is not
 needed (`phi_tail` holds for all `x > 0`), and `d = 1` is allowed.
 -/
 

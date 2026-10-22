@@ -8,6 +8,7 @@ import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.FieldSimp
+import RqcLean.Analysis.Monotone
 
 /-!
 # Elementary exponential inequalities
@@ -50,26 +51,18 @@ theorem exp_le_one_add_add_sq_half_mul_exp {x : ℝ} (hx : 0 ≤ x) :
       ring
     have := (((hasDerivAt_id y).const_add 1).add h1).sub (Real.hasDerivAt_exp y)
     exact this.congr_deriv (by ring)
-  have hmono : MonotoneOn g (Ici 0) := by
-    apply monotoneOn_of_hasDerivWithinAt_nonneg (convex_Ici 0)
-      (f' := fun y => 1 + y * exp y + y ^ 2 / 2 * exp y - exp y)
-    · exact fun y _ => (hg y).continuousAt.continuousWithinAt
-    · intro y _
-      exact (hg y).hasDerivWithinAt
-    · intro y hy
-      rw [interior_Ici] at hy
-      have hy' : 0 < y := hy
-      have h1 : exp y * (1 - y) ≤ 1 := by
-        have h := Real.add_one_le_exp (-y)
-        rw [Real.exp_neg] at h
-        calc exp y * (1 - y) ≤ exp y * (exp y)⁻¹ := by
-              gcongr
-              linarith
-          _ = 1 := mul_inv_cancel₀ (Real.exp_pos y).ne'
-      have h2 : 0 ≤ y ^ 2 / 2 * exp y := by positivity
-      nlinarith
-  have := hmono (mem_Ici.mpr le_rfl) (mem_Ici.mpr hx) hx
-  norm_num [g] at this
+  have hg0 : 0 ≤ g x := by
+    refine nonneg_Ici_of_hasDerivAt_nonneg (a := 0) (fun y _ => hg y) (fun y hy => ?_) (by simp [g]) hx
+    have h1 : exp y * (1 - y) ≤ 1 := by
+      have h := Real.add_one_le_exp (-y)
+      rw [Real.exp_neg] at h
+      calc exp y * (1 - y) ≤ exp y * (exp y)⁻¹ := by
+            gcongr
+            linarith
+        _ = 1 := mul_inv_cancel₀ (Real.exp_pos y).ne'
+    have h2 : 0 ≤ y ^ 2 / 2 * exp y := by positivity
+    nlinarith
+  simp only [g] at hg0
   linarith
 
 /-- `(1 + x)^t ≤ e^{t x}` for `x ≥ -1`. -/

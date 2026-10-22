@@ -7,12 +7,19 @@ import RqcLean.Spectral.HarishChandra.Assembly
 Consequences of Harish-Chandra's formula (`Rqc.HC.harishChandra`) for positive definite matrices `X`:
 
 * `alt_ratio_eq_psi`: at simple spectrum, `a_α(y)/a_δ(y) = (Δ(α)/Δ(δ)) ψ_α(diag y)`;
-* `master`: `tr Xⁿ = Σₘ cₘ(n) ψ_{δ+neₘ}(X)` for **every** `X ≻ 0` and real `n`;
-* `trace_sq_eq_psi`, `specSum_sq_eq_psi`: `(tr X)²` and `tr X²` through the labels `δ+(2)`, `δ+(1,1)` (`d = k+2`);
-* `specSum_sq_sq_eq_psi`: `(tr X²)²` through the five partitions of `4` (`d = k+4`);
-* `continuous_pivot_cj`, `psi_shift_eq_integral`, `hasDerivAt_psi_shift_gen`: the pivots `πₘ(V X V†)` are continuous
-  in `V`, and `n ↦ ψ_{α+neₘ}(X) = E_V G_α(V) πₘ(V X V†)ⁿ` (`G_α = ∏ᵢ πᵢ^{αᵢ−δᵢ}`) is differentiable at every `n₀`
-  with derivative `E_V G_α πₘⁿ⁰ log πₘ` (a corollary of `Rqc.hasDerivAt_integral_mul_rpow`).
+* `master_simple`, `master`: `tr Xⁿ = Σₘ cₘ(n) ψ_{δ+neₘ}(X)` for diagonal `X` with simple spectrum, and for
+  **every** `X ≻ 0` and real `n`;
+* `deg2_simple`, `trace_sq_eq_psi`, `specSum_sq_eq_psi`: `(tr X)²` and `tr X²` through the labels `δ+(2)`, `δ+(1,1)`
+  (`d = k+2`; the first at simple spectrum);
+* `deg4_simple`, `specSum_sq_sq_eq_psi`: `(tr X²)²` through the five partitions of `4` (`d = k+4`; the first at simple
+  spectrum);
+* `continuous_pivot_cj`: the pivots `πₘ(V X V†)` are continuous in `V`;
+* `prod_rpow_shift_sub_erase`, `prod_rpow_shift_sub`: shifting the label at `m` changes only the `m`-th factor of the
+  pivot product, `∏ᵢ pᵢ^{(α+neₘ)ᵢ−δᵢ} = (∏_{i≠m} pᵢ^{αᵢ−δᵢ}) pₘ^{αₘ+n−δₘ}` for any real `p`, and
+  `= (∏ᵢ pᵢ^{αᵢ−δᵢ}) pₘⁿ` for positive `p`;
+* `psi_shift_eq_integral`, `hasDerivAt_psi_shift_gen`: `n ↦ ψ_{α+neₘ}(X) = E_V G_α(V) πₘ(V X V†)ⁿ`
+  (`G_α = ∏ᵢ πᵢ^{αᵢ−δᵢ}`) is differentiable at every `n₀` with derivative `E_V G_α πₘⁿ⁰ log πₘ` (a corollary of
+  `Rqc.hasDerivAt_integral_mul_rpow`).
 
 Proof pattern for the identities: at simple spectrum, an alternant identity (node shift,
 `charformula22`) divided by `a_δ(y) ≠ 0`, then Harish-Chandra label by label; extension to all
@@ -192,23 +199,27 @@ theorem continuous_pivot_cj {X : Matrix (Fin d) (Fin d) ℂ} (hX : X.PosDef) (m 
   exact (Rqc.continuous_leadingMinor hc _ _).div (Rqc.continuous_leadingMinor hc _ _) fun V =>
     (Rqc.leadingMinor_spec (Rqc.cj_posDef hX V) _ _).2.ne'
 
+/-- shifting one coordinate of the label changes only the factor of the pivot product at `m`, and needs no
+positivity: `∏ᵢ pᵢ^{(α+neₘ)ᵢ−δᵢ} = (∏_{i≠m} pᵢ^{αᵢ−δᵢ}) pₘ^{αₘ+n−δₘ}` -/
+theorem prod_rpow_shift_sub_erase (p : Fin d → ℝ) (α : Fin d → ℝ) (m : Fin d) (n : ℝ) :
+    ∏ i, p i ^ (shift α n m i - staircase d i)
+      = (∏ i ∈ Finset.univ.erase m, p i ^ (α i - staircase d i)) * p m ^ (α m + n - staircase d m) := by
+  rw [← Finset.mul_prod_erase Finset.univ _ (Finset.mem_univ m), mul_comm]
+  congr 1
+  · refine Finset.prod_congr rfl fun i hi => ?_
+    simp [shift, Finset.ne_of_mem_erase hi]
+  · simp [shift]
+
 /-- shifting one coordinate of the label multiplies the pivot product by `πₘⁿ`:
 `∏ᵢ πᵢ^{(α+neₘ)ᵢ−δᵢ} = (∏ᵢ πᵢ^{αᵢ−δᵢ}) πₘⁿ` for positive `π` -/
 theorem prod_rpow_shift_sub {p : Fin d → ℝ} (hp : ∀ i, 0 < p i) (α : Fin d → ℝ) (m : Fin d)
     (n : ℝ) :
     ∏ i, p i ^ (shift α n m i - staircase d i)
       = (∏ i, p i ^ (α i - staircase d i)) * p m ^ n := by
-  have h : ∀ i, p i ^ (shift α n m i - staircase d i)
-      = p i ^ (α i - staircase d i) * p i ^ (if i = m then n else 0) := by
-    intro i
-    rw [← Real.rpow_add (hp i)]
-    congr 1
-    simp only [shift]
-    ring
-  rw [Finset.prod_congr rfl fun i _ => h i, Finset.prod_mul_distrib]
-  congr 1
-  rw [Finset.prod_eq_single m (fun i _ hi => by rw [ite_eq_right hi, Real.rpow_zero]) (by simp),
-    ite_eq_left rfl]
+  rw [prod_rpow_shift_sub_erase,
+    ← Finset.mul_prod_erase Finset.univ (fun i => p i ^ (α i - staircase d i)) (Finset.mem_univ m),
+    add_sub_right_comm, Real.rpow_add (hp m)]
+  ring
 
 /-- **Pivot form of a shifted label**: `ψ_{α+neₘ}(X) = E_V G_α(V) πₘ(V X V†)ⁿ`,
 `G_α(V) = ∏ᵢ πᵢ(V X V†)^{αᵢ−δᵢ}`. -/

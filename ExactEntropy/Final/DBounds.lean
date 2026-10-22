@@ -1,4 +1,5 @@
 import ExactEntropy.EulerMaclaurin
+import RqcLean.Analysis.Monotone
 import ExactEntropy.Analysis.DClosedForm
 import Mathlib.Analysis.Calculus.ParametricIntervalIntegral
 import Mathlib.Analysis.Calculus.MeanValue
@@ -12,6 +13,10 @@ import ExactEntropy.Tools.EulerMaclaurinKernel
 `D(τ) = Ein(τ) − 1 + (1 − e^{−τ})/τ`, `Ein(τ) = ∫₀^τ (1 − e^{−s})/s ds`.
 We show `0 ≤ D(τ) ≤ log(1 + τ)` for `τ > 0` (route: `D′(τ) = (τ + e^{−τ} − 1)/τ² ≥ 0`, `D(0⁺) = 0`, and
 `(log(1+τ) − D(τ))′ ≥ 0`, using `e^x ≥ 1 + x`; see notes/derivations/all_tau/all_tau.tex, Lemma 1).
+
+* `D_nonneg`: `0 ≤ D(τ)`;
+* `D_le_log`: `D(τ) ≤ log(1 + τ)` (monotonicity of `log(1+τ) − D(τ)` on `(0, ∞)` by
+  `Rqc.monotoneOn_Ioi_of_hasDerivAt_nonneg`, and its limit `0` at `0⁺`).
 -/
 
 open Real
@@ -233,17 +238,9 @@ private lemma DBounds_h_deriv_nonneg {τ : ℝ} (hτ : 0 < τ) :
   exact div_nonneg hnum hden.le
 
 private lemma DBounds_h_mono :
-    MonotoneOn (fun x : ℝ => Real.log (1 + x) - EulerMaclaurin.D x) (Set.Ioi (0 : ℝ)) := by
-  refine monotoneOn_of_deriv_nonneg (convex_Ioi 0) ?_ ?_ ?_
-  · intro x hx
-    exact (DBounds_hasDerivAt_h hx).continuousAt.continuousWithinAt
-  · intro x hx
-    rw [interior_Ioi] at hx
-    exact (DBounds_hasDerivAt_h hx).differentiableAt.differentiableWithinAt
-  · intro x hx
-    rw [interior_Ioi] at hx
-    rw [(DBounds_hasDerivAt_h hx).deriv]
-    exact DBounds_h_deriv_nonneg hx
+    MonotoneOn (fun x : ℝ => Real.log (1 + x) - EulerMaclaurin.D x) (Set.Ioi (0 : ℝ)) :=
+  Rqc.monotoneOn_Ioi_of_hasDerivAt_nonneg (fun _ hx => DBounds_hasDerivAt_h hx)
+    fun _ hx => DBounds_h_deriv_nonneg hx
 
 private lemma DBounds_hlog_tendsto :
     Filter.Tendsto (fun x : ℝ => Real.log (1 + x)) (nhdsWithin (0 : ℝ) (Set.Ioi 0)) (nhds 0) := by

@@ -9,7 +9,9 @@ import ExactEntropy.Tools.EulerMaclaurinKernel
 for any bound `M` of `∫₀¹ |g⁗|`) with `M = J(τ)` then gives `K̃(τ)/d⁴`.
 
 * `Jt` (`J(τ) = ∫₀^τ s³(1 − e^{−s}) ds`, l. 89), `Ktilde` (`K̃`, l. 88);
-* `Jt_nonneg`, `Jt_le`, `Ktilde_le`, `Ktilde_le_K`, `EDbound_tilde`.
+* `iteratedDeriv_four_g_nonpos`: `g⁗(u) ≤ 0` on `[0, ∞)`; `integral_abs_g4_eq`: `∫₀¹ |g⁗| = J(τ)`;
+* `Jt_nonneg`, `Jt_le`, `Ktilde_nonneg`, `Ktilde_le`, `abs_six_sub_eq_Jt` (`|6 − τ⁴/4 − e^{−τ}(6+6τ+3τ²+τ³)| = J(τ)`),
+  `Ktilde_le_K`, `EDbound_tilde`.
 
 The file imports nothing from the rate notes (it used to be `Rate4/EulerMaclaurinJ.lean`); the mean-value theorem
 `Od.mean_all_tau` uses it.

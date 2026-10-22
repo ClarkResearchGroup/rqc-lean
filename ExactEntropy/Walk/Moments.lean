@@ -3,6 +3,7 @@ import RqcLean.Spectral.Master
 import ExactEntropy.Tools.ConfluentWeights
 import ExactEntropy.EulerMaclaurin
 import RqcLean.Analysis.MellinDeriv
+import RqcLean.Matrix.SpecSumDeriv
 import RqcLean.Matrix.Frobenius
 import ExactEntropy.Tools.EulerMaclaurinKernel
 import RqcLean.Matrix.SpecSum
@@ -23,11 +24,15 @@ measure `P t`, and the spectral statistics
 
 we prove:
 * `X_mem_specIn`: the spectrum of `X_t` lies surely in the window `[winLo, winHi]`, `winLo > 0`;
-  hence all spectral statistics with `f` continuous on `(0, ∞)` are continuous and integrable;
-* `E_psi`: `E ψ_α(X_t) = ψ_α(A)^t` (Theorem mult in `psi` form);
+  hence all spectral statistics with `f` continuous on `(0, ∞)` are continuous (`continuous_specSum_X`,
+  `continuous_Z`, `continuous_m2`, `continuous_Dhat`, `continuous_psi_X`) and integrable
+  (`integrable_Z`, `integrable_Z_sq`, `integrable_Dhat`, `integrable_psi_X`);
+* `E_psi`, `E_sum_psi`: `E ψ_α(X_t) = ψ_α(A)^t` (Theorem mult in `psi` form), and its linear combinations;
 * `E_trace_rpow` (`cor:moments`(i)): `E tr X_tⁿ = Σₘ cₘ(n) ψ_{δ+neₘ}(A)^t`, every real `n`;
-* `EZ`, `EZsq`, `varZ`, `Em2sq_exact`, `zeta2_eq`, `zeta11_eq` (`cor:moments`(ii)–(v));
-* `hasDerivAt_psi_shift`, `hasDerivAt_psi_first`: `n ↦ ψ_{δ+neₘ}(X)` is differentiable at `n = 1`
+* `Z_eq_psi`, `EZ`, `Z_sq_eq`, `EZsq`, `varZ`, `m2_sq_eq`, `Em2sq_exact`, `zeta2_eq`, `zeta11_eq`
+  (`cor:moments`(ii)–(v); `zeta2`, `zeta11`, `zetaμ` are the `ψ`-values at the partition labels);
+* `Moments_psi_shift`: `ψ_{δ+neₘ}(X) = E_V πₘ(V X V†)ⁿ` (a corollary of `Rqc.Spectral.prod_rpow_shift_sub_erase`);
+  `hasDerivAt_psi_shift`, `hasDerivAt_psi_first`: `n ↦ ψ_{δ+neₘ}(X)` is differentiable at `n = 1`
   with derivative `E_V πₘ log πₘ` (`π₀(V A V†) = (V A V†)₀₀`); a corollary of the core
   `Rqc.hasDerivAt_integral_mul_rpow`;
 * `hasDerivAt_E_trace_rpow`: differentiation of `n ↦ E tr X_tⁿ` under `E` at `n = 1`; a corollary of the core
@@ -91,14 +96,6 @@ theorem integrable_of_continuous_path {t : ℕ} {g : (Fin t → Rqc.UG d) → �
     (hg : Continuous g) : Integrable g (P t) :=
   Rqc.integrable_of_continuous _ hg
 
-theorem integrable_specSum_X (hB : IsUnit B.det) (t : ℕ) {f : ℝ → ℝ}
-    (hf : ContinuousOn f (Set.Ioi 0)) :
-    Integrable (fun U => Rqc.specSum f (X B t U)) (P t) :=
-  integrable_of_continuous_path (continuous_specSum_X B hB t hf)
-
-theorem Moments_cont_rpow (n : ℝ) : ContinuousOn (fun x : ℝ => x ^ n) (Set.Ioi 0) :=
-  continuousOn_id.rpow_const fun _ hx => Or.inl (ne_of_gt hx)
-
 theorem Moments_cont_xlog : ContinuousOn (fun x : ℝ => x * Real.log x) (Set.Ioi 0) :=
   continuousOn_id.mul (Real.continuousOn_log.mono fun _ hx => ne_of_gt hx)
 
@@ -141,10 +138,6 @@ theorem integrable_Z_sq (hB : IsUnit B.det) (t : ℕ) : Integrable (fun U => Z B
 
 theorem integrable_Dhat (hB : IsUnit B.det) (t : ℕ) : Integrable (Dhat B t) (P t) :=
   integrable_of_continuous_path (continuous_Dhat B hB t)
-
-theorem integrable_specSum_rpow (hB : IsUnit B.det) (t : ℕ) (n : ℝ) :
-    Integrable (fun U => Rqc.specSum (fun x => x ^ n) (X B t U)) (P t) :=
-  integrable_specSum_X B hB t (Moments_cont_rpow n)
 
 /-! ## `E ψ_α(X_t) = ψ_α(A)^t` -/
 
@@ -318,18 +311,12 @@ end Deg4
 
 /-! ## Differentiation in the label -/
 
-/-- pivot form of the shifted staircase: `ψ_{δ+neₘ}(X) = E_V πₘ(V X V†)ⁿ` -/
+/-- pivot form of the shifted staircase: `ψ_{δ+neₘ}(X) = E_V πₘ(V X V†)ⁿ`
+(`Rqc.Spectral.prod_rpow_shift_sub_erase` for `α = δ`) -/
 theorem Moments_psi_shift (m : Fin d) (n : ℝ) (X : Matrix (Fin d) (Fin d) ℂ) :
     Rqc.Spectral.psi (shift (staircase d) n m) X
       = ∫ V, pivots (Rqc.cj V X) m ^ n ∂Rqc.haarU := by
-  rw [Rqc.Spectral.psi_def]
-  congr 1
-  funext V
-  rw [Finset.prod_eq_single m]
-  · simp [shift]
-  · intro i _ hi
-    simp [shift, hi]
-  · simp
+  simp [Rqc.Spectral.psi_def, Rqc.Spectral.prod_rpow_shift_sub_erase]
 
 /-- **Label derivative**: for `X ≻ 0`, `n ↦ ψ_{δ+neₘ}(X) = E_V πₘ(V X V†)ⁿ` has derivative
 `E_V πₘ log πₘ` at `n = 1` (`Rqc.hasDerivAt_integral_mul_rpow`; `πₘ` is continuous and positive on `U(d)`). -/

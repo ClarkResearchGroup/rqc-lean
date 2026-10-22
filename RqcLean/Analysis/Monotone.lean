@@ -9,8 +9,14 @@ One family of derivative-sign lemmas on half-lines and compact intervals, with `
 
 * `Rqc.monotoneOn_Ici_of_hasDerivWithinAt_nonneg`, `Rqc.monotoneOn_Ici_of_hasDerivAt_nonneg`: `f' ≥ 0` on
   `(a, ∞)` gives `f` monotone on `[a, ∞)` (derivative one-sided at `a` in the first form);
+* `Rqc.monotoneOn_Ioi_of_hasDerivAt_nonneg`: `f' ≥ 0` on `(a, ∞)` and `f` differentiable on `(a, ∞)` give `f`
+  monotone on `(a, ∞)`;
+* `Rqc.monotoneOn_Icc_of_continuousOn_hasDerivAt_nonneg`, `Rqc.monotoneOn_Icc_of_hasDerivAt_nonneg`: `f' ≥ 0`
+  on `(a, b)` gives `f` monotone on `[a, b]` (`f` continuous on `[a, b]` and differentiable on `(a, b)` in the
+  first form, differentiable on all of `[a, b]` in the second);
 * `Rqc.antitoneOn_Icc_of_hasDerivAt_nonpos`: `f' ≤ 0` on `(a, b)` gives `f` antitone on `[a, b]`;
 * `Rqc.nonneg_Ici_of_hasDerivAt_nonneg`: `f a = 0` and `f' ≥ 0` on `(a, ∞)` give `f ≥ 0` on `[a, ∞)`;
+* `Rqc.nonneg_Icc_of_hasDerivAt_nonneg`: `f a = 0` and `f' ≥ 0` on `(a, b)` give `f ≥ 0` on `[a, b]`;
 * `Rqc.nonneg_Icc_of_hasDerivAt_nonpos`: `f b = 0` and `f' ≤ 0` on `(a, b)` give `f ≥ 0` on `[a, b]`;
 * `Rqc.nonneg_of_deriv_nonneg`: `f 0 = 0` and `f' ≥ 0` on `[0, ∞)` give `f ≥ 0` on `[0, ∞)` (`f` differentiable
   on all of `ℝ`);
@@ -40,6 +46,39 @@ theorem monotoneOn_Ici_of_hasDerivAt_nonneg {a : ℝ} {f f' : ℝ → ℝ}
     MonotoneOn f (Ici a) :=
   monotoneOn_Ici_of_hasDerivWithinAt_nonneg (fun x hx => (hf x hx).hasDerivWithinAt) h'
 
+/-- `f' ≥ 0` on `(a, ∞)` and `f` differentiable on `(a, ∞)` give `f` monotone on `(a, ∞)`. -/
+theorem monotoneOn_Ioi_of_hasDerivAt_nonneg {a : ℝ} {f f' : ℝ → ℝ}
+    (hf : ∀ x, a < x → HasDerivAt f (f' x) x) (h' : ∀ x, a < x → 0 ≤ f' x) :
+    MonotoneOn f (Ioi a) := by
+  refine monotoneOn_of_hasDerivWithinAt_nonneg (convex_Ioi a) (f' := f')
+    (fun y hy => (hf y hy).continuousAt.continuousWithinAt) ?_ ?_
+  · intro y hy
+    rw [interior_Ioi] at hy
+    exact (hf y hy).hasDerivWithinAt
+  · intro y hy
+    rw [interior_Ioi] at hy
+    exact h' y hy
+
+/-- `f` continuous on `[a, b]`, differentiable on `(a, b)` with `f' ≥ 0` there, give `f` monotone on `[a, b]`. -/
+theorem monotoneOn_Icc_of_continuousOn_hasDerivAt_nonneg {a b : ℝ} {f f' : ℝ → ℝ}
+    (hc : ContinuousOn f (Icc a b)) (hf : ∀ x, a < x → x < b → HasDerivAt f (f' x) x)
+    (h' : ∀ x, a < x → x < b → 0 ≤ f' x) : MonotoneOn f (Icc a b) := by
+  refine monotoneOn_of_hasDerivWithinAt_nonneg (convex_Icc a b) (f' := f') hc ?_ ?_
+  · intro y hy
+    rw [interior_Icc] at hy
+    exact (hf y hy.1 hy.2).hasDerivWithinAt
+  · intro y hy
+    rw [interior_Icc] at hy
+    exact h' y hy.1 hy.2
+
+/-- `f' ≥ 0` on `(a, b)` and `f` differentiable on `[a, b]` give `f` monotone on `[a, b]`. -/
+theorem monotoneOn_Icc_of_hasDerivAt_nonneg {a b : ℝ} {f f' : ℝ → ℝ}
+    (hf : ∀ x, a ≤ x → x ≤ b → HasDerivAt f (f' x) x) (h' : ∀ x, a < x → x < b → 0 ≤ f' x) :
+    MonotoneOn f (Icc a b) :=
+  monotoneOn_Icc_of_continuousOn_hasDerivAt_nonneg
+    (fun y hy => (hf y hy.1 hy.2).continuousAt.continuousWithinAt)
+    (fun x hx hxb => hf x hx.le hxb.le) h'
+
 /-- `f' ≤ 0` on `(a, b)` and `f` differentiable on `[a, b]` give `f` antitone on `[a, b]`. -/
 theorem antitoneOn_Icc_of_hasDerivAt_nonpos {a b : ℝ} {f f' : ℝ → ℝ}
     (hf : ∀ x, a ≤ x → x ≤ b → HasDerivAt f (f' x) x) (h' : ∀ x, a < x → x < b → f' x ≤ 0) :
@@ -58,6 +97,13 @@ theorem nonneg_Ici_of_hasDerivAt_nonneg {a : ℝ} {f f' : ℝ → ℝ}
     (hf : ∀ x, a ≤ x → HasDerivAt f (f' x) x) (h' : ∀ x, a < x → 0 ≤ f' x) (h0 : f a = 0)
     {x : ℝ} (hx : a ≤ x) : 0 ≤ f x := by
   have := monotoneOn_Ici_of_hasDerivAt_nonneg hf h' (mem_Ici.2 le_rfl) (mem_Ici.2 hx) hx
+  rwa [h0] at this
+
+/-- If `f a = 0` and `f' ≥ 0` on `(a, b)` (`f` differentiable on `[a, b]`) then `f ≥ 0` on `[a, b]`. -/
+theorem nonneg_Icc_of_hasDerivAt_nonneg {a b : ℝ} {f f' : ℝ → ℝ}
+    (hf : ∀ x, a ≤ x → x ≤ b → HasDerivAt f (f' x) x) (h' : ∀ x, a < x → x < b → 0 ≤ f' x)
+    (h0 : f a = 0) {x : ℝ} (hx : a ≤ x) (hxb : x ≤ b) : 0 ≤ f x := by
+  have := monotoneOn_Icc_of_hasDerivAt_nonneg hf h' ⟨le_rfl, hx.trans hxb⟩ ⟨hx, hxb⟩ hx
   rwa [h0] at this
 
 /-- If `f b = 0` and `f' ≤ 0` on `(a, b)` (`f` differentiable on `[a, b]`) then `f ≥ 0` on `[a, b]`. -/
