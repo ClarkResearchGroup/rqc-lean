@@ -108,7 +108,6 @@ theorem GB_q :
   have hκ0 : 0 < Rqc.PowerSums.κ (k + 3) (Setting.stepC B) := Rqc.PowerSums.κ_pos (by omega) _ hp2
   have hκε : Rqc.PowerSums.κ (k + 3) (Setting.stepC B) ≤ 1.004 * Rqc.PowerSums.ε (Setting.stepC B) ^ 2 :=
     PowerSums.κ_le_eps hd _
-  have hε0 : 0 ≤ Rqc.PowerSums.ε (Setting.stepC B) := norm_nonneg _
   have hq0 : 0 ≤ Rate2.qq (Setting.stepC B) := div_nonneg (abs_nonneg _) hp2.le
   have hτd' : Rqc.PowerSums.κ (k + 3) (Setting.stepC B) * t ≤ ((k + 3 : ℕ) : ℝ) / 8 := hτd
   have hτ0 : 0 ≤ Rqc.PowerSums.κ (k + 3) (Setting.stepC B) * t := by positivity
@@ -256,7 +255,6 @@ theorem GC_q :
   have hκ0 : 0 < Rqc.PowerSums.κ (k + 3) (Setting.stepC B) := Rqc.PowerSums.κ_pos (by omega) _ hp2
   have hκε : Rqc.PowerSums.κ (k + 3) (Setting.stepC B) ≤ 1.004 * Rqc.PowerSums.ε (Setting.stepC B) ^ 2 :=
     PowerSums.κ_le_eps hd _
-  have hε0 : 0 ≤ Rqc.PowerSums.ε (Setting.stepC B) := norm_nonneg _
   have hq0 : 0 ≤ Rate2.qq (Setting.stepC B) := div_nonneg (abs_nonneg _) hp2.le
   have hqε : Rate2.qq (Setting.stepC B) ≤ Rqc.PowerSums.ε (Setting.stepC B) := by
     unfold Rate2.qq; rw [div_le_iff₀ hp2]; exact Rqc.PowerSums.abs_p3_le _

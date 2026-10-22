@@ -103,7 +103,7 @@ theorem poly_final (τ L : ℝ) (hτ : 0 ≤ τ) (hL : 2.77 ≤ L) :
   nlinarith
 
 /-- All terms of eq:mainsimple other than the ‖C‖-channel term are at most
-`(1+τ)³ log d / d`, for `d ≥ 16`, `0 ≤ τ ≤ d/8`, `0 ≤ ε ≤ 1/33`. -/
+`(1+τ)³ log d / d`, for `d ≥ 16`, `0 ≤ τ ≤ d/8`, `ε ≤ 1/33`. -/
 theorem analytic_terms (d τ ε : ℝ) (hd : 16 ≤ d) (hτ : 0 ≤ τ) (hτd : τ ≤ d/8)
     (hε : ε ≤ 1/33) :
     |deltaD τ| / d^2 + Kem τ / d^4 + τ * ε / d^2
@@ -115,7 +115,6 @@ theorem analytic_terms (d τ ε : ℝ) (hd : 16 ≤ d) (hτ : 0 ≤ τ) (hτd : 
   have hd4 : 0 < d^4 := by positivity
   have hL : 2.77 ≤ log d := le_trans log_sixteen (log_le_log (by norm_num) hd)
   have hL2 : log (d/2) ≤ log d := log_le_log (by positivity) (by linarith)
-  have hL0 : 0 ≤ log d := by linarith
   -- (1) the d⁻² and d⁻⁴ terms, bounded by polynomials over d²
   have hδ := abs_deltaD_le τ hτ
   have hK := Kem_le τ hτ
@@ -200,7 +199,6 @@ theorem clean_pivot (d τ ε q c E : ℝ) (hd : 16 ≤ d) (hτ : 0 ≤ τ) (hτd
     (hε0 : 0 ≤ ε) (hε : ε ≤ 1/33) (hq0 : 0 ≤ q) (hq : q ≤ ε) (hc0 : 0 ≤ c) (hc : c ≤ 2.1 * ε^2)
     (hE : E ≤ RHSp d τ ε q c) :
     E ≤ q + 3.4 * ε^2 + (1+τ)^3 * Real.log d / d := by
-  have hd0 : 0 < d := by linarith
   have h1 := analytic_terms d τ ε hd hτ hτd hε
   -- τ ε²/(10 d) ≤ ε²/80, from τ ≤ d/8
   have hτ80 : τ * ε^2 / (10*d) ≤ ε^2/80 := by

@@ -7,7 +7,7 @@ import RqcLean.Spectral.PowerSums
 /-!
 # Rate note 3, §9: proof of Theorem 1 and Corollary 1.2 (l. 90–109, 379–399)
 
-* `absorb` (AM–GM, l. 392–395): `q(τ/d²)(15.01 + 15.48 log d + 0.51τ) ≤ ε²/2 + 0.445P(τ)²/d³` for `0 ≤ q ≤ ε`, `d ≥ 16`
+* `absorb` (AM–GM, l. 392–395): `q(τ/d²)(15.01 + 15.48 log d + 0.51τ) ≤ ε²/2 + 0.445P(τ)²/d³` for `q ≤ ε`, `d ≥ 16`, `τ ≥ 0`
   (`τ(15.01 + 15.48L + 0.51τ) ≤ P(τ)(1+L)`, `(1+log d)²/d ≤ 0.8895` decreasing for `d ≥ e`);
 * `Rprime_le`: `R′(τ) ≤ 490(1+τ)⁵` (**proved** from `Rate2.Rcoef_le`: `P ≤ 15.5(1+τ)²`, `380 + 0.445·15.5² ≤ 490`);
 * **`Main.main_eps2`** (Theorem 1): `|E S_t − (log d − D(τ) − q_sΦ(τ,d) + g(τ)/d²)| ≤ 15.4ε² + R′(τ)/d³`, `q_s = p₃/p₂`;
@@ -66,7 +66,6 @@ private lemma log_sq_bound (d : ℝ) (hd : 16 ≤ d) : (1 + Real.log d) ^ 2 ≤ 
 /-- AM–GM absorption of the `q`-linear errors -/
 theorem absorb (d q ε τ : ℝ) (hd : 16 ≤ d) (hq : q ≤ ε) (hτ : 0 ≤ τ) :
     q * (τ / d ^ 2 * (15.01 + 15.48 * Real.log d + 0.51 * τ)) ≤ ε ^ 2 / 2 + 0.445 * Pt τ ^ 2 / d ^ 3 := by
-  have hd0 : (0 : ℝ) < d := by linarith
   have hL0 : 0 ≤ Real.log d := Real.log_nonneg (by linarith)
   set L := Real.log d with hLdef
   -- τ(15.01+15.48L+0.51τ) ≤ P(τ)(1+L): coefficientwise, 15.01 ≤ 15.5, 15.48 ≤ 15.5.
@@ -75,12 +74,10 @@ theorem absorb (d q ε τ : ℝ) (hd : 16 ≤ d) (hq : q ≤ ε) (hτ : 0 ≤ τ
     nlinarith [mul_nonneg hτ hL0, mul_nonneg (mul_nonneg hτ hτ) hL0, hτ, hL0]
   set A := τ / d ^ 2 * (15.01 + 15.48 * L + 0.51 * τ) with hAdef
   set M := Pt τ * (1 + L) / d ^ 2 with hMdef
-  have hXnn : 0 ≤ (15.01 + 15.48 * L + 0.51 * τ) := by linarith
   have hA0 : 0 ≤ A := by rw [hAdef]; positivity
   have hAM : A ≤ M := by
     rw [hAdef, hMdef, div_mul_eq_mul_div]
     gcongr
-  have hM0 : 0 ≤ M := le_trans hA0 hAM
   have hA2M2 : A ^ 2 ≤ M ^ 2 := pow_le_pow_left₀ hA0 hAM 2
   -- M² ≤ 0.89·P(τ)²/d³, from log_sq_bound scaled by P(τ)² ≥ 0
   have hMsq : M ^ 2 ≤ 0.89 * Pt τ ^ 2 / d ^ 3 := by
@@ -128,15 +125,13 @@ theorem main_eps2 (hB : IsUnit B.det) (htr : (stepMat B).trace.re = d) (hd : 16 
       ≤ 15.4 * ε ^ 2 + Rate3.Rprime τ / (d : ℝ) ^ 3 := by
   intro ε τ qs
   have hdR : (16 : ℝ) ≤ d := by exact_mod_cast hd
-  have hd0 : (0 : ℝ) < d := by linarith
   have hκ := Rqc.PowerSums.κ_pos (by omega) _ hp2
   have hτ : 0 < τ := mul_pos hκ (by exact_mod_cast ht)
   set q := Rate2.qq (stepC B) with hqdef
-  have hq0 : 0 ≤ q := div_nonneg (abs_nonneg _) hp2.le
   have hqε : q ≤ ε := (div_le_iff₀ hp2).mpr (Rqc.PowerSums.abs_p3_le _)
   -- the parts
   have hdec := Rate2.decomp2 B (by omega) hB t
-  have hmom := Rate2.mom_bound B hB htr hd hε hp2 t ht hτd
+  have hmom := Rate2.mom_bound B hB htr hd hε hp2 t hτd
   have hreg := Rate3.regroup_T B t
   have hmean := Rate3.mean3 B hB htr hd hε hp2 t ht hτd
   have hcov := Rate3.cov3 B hB htr hd hε hp2 t ht hτd

@@ -102,7 +102,6 @@ theorem bulk_gamma :
   set D : ℝ := ((k + 3 : ℕ) : ℝ) with hDdef
   obtain ⟨hc0, hcle⟩ := cE_le hd c hε
   obtain ⟨hη0, hηle, hη1⟩ := etab_le hd c hε hp2
-  have hdR : (16 : ℝ) ≤ D := by rw [hDdef]; exact_mod_cast hd
   have he2 : ε ^ 2 ≤ 1 / 1089 := by nlinarith
   have hθ : ∀ m ∈ Icc 3 (k + 3), 0 < Rate.thetaP B m ∧
       |(t : ℝ) * Real.log (Rate.thetaP B m) - (-τ / D ^ 2)|
@@ -148,8 +147,8 @@ theorem bulk_gamma :
     (KA := 4 / 3 * 1.002) (Kν := 1.3827 * ε ^ 2) (KB := 0.0107 * ε ^ 2) (KΘ := 4 / 3) ?hKA ?hKν ?hKB ?hKΘ
   case hb =>
     intro m hm
-    obtain ⟨hm1, hm2⟩ := Finset.mem_Icc.mp hm
-    have h := gammaB_bound (k + 3) τ hτ0.le m hm1 hm2
+    obtain ⟨hm1, -⟩ := Finset.mem_Icc.mp hm
+    have h := gammaB_bound (k + 3) τ hτ0.le m hm1
     simp only [Finset.univ_unique, Finset.sum_singleton, gammaB, bGammaInst] at h ⊢
     rw [← sub_eq_add_neg]
     exact h
@@ -241,9 +240,7 @@ theorem bulk_beta :
   set D : ℝ := ((k + 3 : ℕ) : ℝ) with hDdef
   obtain ⟨hc0, hcle⟩ := cE_le hd c hε
   obtain ⟨hη0, hηle, hη1⟩ := etab_le hd c hε hp2
-  have hdR : (16 : ℝ) ≤ D := by rw [hDdef]; exact_mod_cast hd
   have he2 : ε ^ 2 ≤ 1 / 1089 := by nlinarith
-  have he0 : 0 ≤ ε ^ 2 := sq_nonneg ε
   -- the three ratio lemmas
   have hθ2 : ∀ m ∈ Icc 3 (k + 3), 0 < theta2P B m ∧
       |(t : ℝ) * Real.log (theta2P B m) - τ * ((D - 3) / D ^ 2)|
@@ -333,7 +330,7 @@ theorem bulk_beta :
     intro i; fin_cases i <;> refine ⟨?_, ?_⟩ <;> (try simp) <;> nlinarith
   case hb =>
     intro m hm
-    obtain ⟨hm1, hm2⟩ := Finset.mem_Icc.mp hm
+    obtain ⟨hm1, -⟩ := Finset.mem_Icc.mp hm
     rw [Fin.sum_univ_three]
     show |P2 D * rho2 m * Rate2.Theta2B (k + 3) τ
         + (if 4 ≤ m then P11 D * rho11 m else 0) * Rate2.Theta11B (k + 3) τ
@@ -349,7 +346,7 @@ theorem bulk_beta :
       obtain ⟨h1, h2⟩ := betaB_three (k + 3) τ hd hτ0.le hτd
       rw [show bBetaInst (k + 3) τ 3 = 0.917 by simp [bBetaInst], abs_le]
       constructor <;> linarith
-    · have h := betaB_bound (k + 3) τ hd hτ0.le hτd m h4 hm2
+    · have h := betaB_bound (k + 3) τ hd hτ0.le hτd m h4
       rw [show bBetaInst (k + 3) τ m = 0.571 * τ ^ 2 / ((k + 3 : ℕ) : ℝ) ^ 2 + 5.93 / (m : ℝ) ^ 2 by
         simp [bBetaInst, show m ≠ 3 by omega]]
       exact h

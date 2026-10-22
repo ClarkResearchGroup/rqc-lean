@@ -237,7 +237,7 @@ def auxK (d : ℕ) (g : ℝ) : Unit → Mat d := fun _ => ((Real.sqrt g : ℝ) :
 theorem neg_one_pow_sq (i : ℕ) : ((-1 : ℝ) ^ i) ^ 2 = 1 := by
   rw [← pow_mul, mul_comm, pow_mul]; simp
 
-theorem bsq_nonneg {g w : ℝ} (_hg0 : 0 ≤ g) (hw0 : 0 ≤ w) (hgw : g + w ≤ 1) (i : ℕ) :
+theorem bsq_nonneg {g w : ℝ} (hw0 : 0 ≤ w) (hgw : g + w ≤ 1) (i : ℕ) :
     0 ≤ 1 - g + w * (-1) ^ i := by
   rcases neg_one_pow_eq_or ℝ i with h | h <;> rw [h] <;> linarith
 
@@ -246,12 +246,12 @@ theorem auxB_herm (d : ℕ) (g w : ℝ) : (auxB d g w).IsHermitian := by
   ext i
   simp [Complex.conj_ofReal]
 
-theorem auxB_mul_self {d : ℕ} {g w : ℝ} (hg0 : 0 ≤ g) (hw0 : 0 ≤ w) (hgw : g + w ≤ 1) :
+theorem auxB_mul_self {d : ℕ} {g w : ℝ} (hw0 : 0 ≤ w) (hgw : g + w ≤ 1) :
     auxB d g w * auxB d g w = Matrix.diagonal fun i : Fin d => (((1 - g + w * (-1) ^ (i : ℕ)) : ℝ) : ℂ) := by
   rw [auxB, Matrix.diagonal_mul_diagonal]
   congr 1
   funext i
-  rw [← Complex.ofReal_mul, Real.mul_self_sqrt (bsq_nonneg hg0 hw0 hgw i)]
+  rw [← Complex.ofReal_mul, Real.mul_self_sqrt (bsq_nonneg hw0 hgw i)]
 
 theorem auxK_Lst (d : ℕ) {g : ℝ} (hg0 : 0 ≤ g) : Lst (auxK d g) = g • (1 : Mat d) := by
   simp only [Lst, auxK, Finset.univ_unique, Finset.sum_singleton, Matrix.conjTranspose_smul,
@@ -266,7 +266,7 @@ theorem auxK_Lfw (d : ℕ) {g : ℝ} (hg0 : 0 ≤ g) : NoisyStatement.Lfw (auxK 
 theorem aux_L {d : ℕ} {g w : ℝ} (hg0 : 0 ≤ g) (hw0 : 0 ≤ w) (hgw : g + w ≤ 1) :
     Lst (kraus (auxB d g w) (auxK d g))
       = Matrix.diagonal fun i : Fin d => (((1 + w * (-1) ^ (i : ℕ)) : ℝ) : ℂ) := by
-  rw [Rates.Lst_kraus (auxB_herm d g w), auxB_mul_self hg0 hw0 hgw, auxK_Lst d hg0]
+  rw [Rates.Lst_kraus (auxB_herm d g w), auxB_mul_self hw0 hgw, auxK_Lst d hg0]
   ext i j
   by_cases h : i = j
   · subst h; simp; ring
@@ -282,7 +282,7 @@ theorem abs_sqrt_sub_one_le {y : ℝ} (hy : 0 ≤ y) : |Real.sqrt y - 1| ≤ |y 
 
 theorem auxB_entry_bound {g w : ℝ} (hg0 : 0 ≤ g) (hw0 : 0 ≤ w) (hgw : g + w ≤ 1) (i : ℕ) :
     |Real.sqrt (1 - g + w * (-1) ^ i) - 1| ≤ g + w := by
-  refine (abs_sqrt_sub_one_le (bsq_nonneg hg0 hw0 hgw i)).trans ?_
+  refine (abs_sqrt_sub_one_le (bsq_nonneg hw0 hgw i)).trans ?_
   rw [abs_le]
   rcases neg_one_pow_eq_or ℝ i with h | h <;> rw [h] <;> constructor <;> linarith
 

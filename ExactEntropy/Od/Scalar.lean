@@ -402,7 +402,6 @@ theorem gamma_le (ε d : ℝ) (hε0 : 0 ≤ ε) (hε : ε ≤ 1 / 33) (hd : 16 �
     gammaH ε d ≤ 0.4268 := by
   unfold gammaH
   have hb := betaH_le ε hε
-  have hb0 : 0 ≤ betaH ε := by unfold betaH; positivity
   have h3 : 1 / (4 * d) ≤ 1 / 64 := one_div_le_one_div_of_le (by norm_num) (by linarith)
   have := mul_le_mul hb (by linarith : 1 + ε / 2 ≤ 1 + 1 / 66) (by linarith) (by positivity)
   norm_num at this h3 ⊢
@@ -471,7 +470,6 @@ theorem kappa0_le (d ε Γ M : ℝ) (hd : 16 ≤ d) (hε0 : 0 ≤ ε) (hε : ε 
     Real.sqrt 8 * Route2.Lam' d ε Γ M ≤ 2.04 * Real.sqrt Γ := by
   unfold Route2.Lam'
   have h1 : 0 < 1 - ε := by linarith
-  have hd0 : 0 < d := by linarith
   have hΓ0 : 0 < Γ := by linarith
   have hb : Route2.bEps ε ≤ (33 / 32) ^ 2 := by
     unfold Route2.bEps
@@ -490,7 +488,6 @@ theorem kappa0_le (d ε Γ M : ℝ) (hd : 16 ≤ d) (hε0 : 0 ≤ ε) (hε : ε 
     apply one_div_le_one_div_of_le (by norm_num)
     rw [show (4:ℝ) = Real.sqrt 16 by rw [show (16:ℝ) = 4 ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]]
     exact Real.sqrt_le_sqrt hd
-  have hsd0 : 0 ≤ 1 / Real.sqrt d := by positivity
   have hsG : Real.sqrt 56.44 ≤ Real.sqrt Γ := Real.sqrt_le_sqrt hΓ
   have hsG0 : 0 < Real.sqrt Γ := Real.sqrt_pos.mpr hΓ0
   have hs56 : 7.51 ≤ Real.sqrt 56.44 := Real.le_sqrt_of_sq_le (by norm_num)
@@ -507,9 +504,6 @@ theorem kappa0_le (d ε Γ M : ℝ) (hd : 16 ≤ d) (hε0 : 0 ≤ ε) (hε : ε 
     nlinarith
   have h8 : Real.sqrt 8 ≤ 2.8285 := by
     rw [Real.sqrt_le_iff]; constructor <;> norm_num
-  have hone : 1 ≤ 0.1332 * Real.sqrt Γ := by
-    have : 7.51 ≤ Real.sqrt Γ := by linarith
-    nlinarith
   -- bound the bracket by c · √Γ
   have hbr : 1 + 2 * Real.sqrt (Γ / d) + (Route2.deltaEps ε + 1 / Real.sqrt d) * Real.sqrt M
       ≤ (0.1332 + 0.5 + 0.3125 * 0.1373) * Real.sqrt Γ := by

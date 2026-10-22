@@ -237,7 +237,6 @@ theorem bi_xm_eq (d : ℕ) (τ : ℝ) (m : ℕ) : xm d τ m = τ / d * ((m : ℝ
 /-- `Σ_{m≥3} (m−1)z_m b(m) ≤ 2·0.917 + 0.571 + 5.93 log d` -/
 theorem bi_Sb_beta {d : ℕ} (hd : 16 ≤ d) {τ : ℝ} (hτ : 0 < τ) (hτd : τ ≤ d / 8) :
     ∑ m ∈ Icc 3 d, ((m : ℝ) - 1) * Rate.zB d τ m * bBetaInst d τ m ≤ 2.405 + 5.93 * Real.log d := by
-  have hdR : (16 : ℝ) ≤ d := by exact_mod_cast hd
   have hd0 : (0 : ℝ) < d := by linarith
   set ξ := τ / (d : ℝ) with hξ
   have hξ0 : 0 < ξ := div_pos hτ hd0
@@ -287,12 +286,10 @@ theorem bi_E1_beta {d : ℕ} (hd : 16 ≤ d) {τ : ℝ} (hτ : 0 < τ) (hτd : �
       ≤ cc * (τ / d * 0.917 + 0.571 * (τ / d) ^ 2 / l + τ / d * 5.93 * 0.28402)
         + ηb ^ 2 / 2 * (2 * (τ / d) ^ 2 * 0.917 + 0.571 * (τ / d) ^ 2 / l ^ 2
           + 5.93 * (1 / 64 * Real.log (1 / (1 - exp (-(l / 8)))))) := by
-  have hdR : (16 : ℝ) ≤ d := by exact_mod_cast hd
   have hd0 : (0 : ℝ) < d := by linarith
   set ξ := τ / (d : ℝ) with hξ
   have hξ0 : 0 < ξ := div_pos hτ hd0
   have hξ8 : ξ ≤ 1 / 8 := by rw [hξ, div_le_iff₀ hd0]; linarith
-  have hη2 : 0 ≤ ηb ^ 2 / 2 := by positivity
   rw [bi_split3 (by omega)]
   have t3 : ξ * exp (-(l * xm d τ 3)) * (cc + xm d τ 3 * ηb ^ 2 / 2) * bBetaInst d τ 3
       ≤ cc * (ξ * 0.917) + ηb ^ 2 / 2 * (2 * ξ ^ 2 * 0.917) := by
@@ -404,7 +401,6 @@ theorem bi_E1_gamma {d : ℕ} (hd : 16 ≤ d) {τ : ℝ} (hτ : 0 < τ) (hτd : 
   set ξ := τ / (d : ℝ) with hξ
   have hξ0 : 0 < ξ := div_pos hτ hd0
   have hξ8 : ξ ≤ 1 / 8 := by rw [hξ, div_le_iff₀ hd0]; linarith
-  have hη2 : 0 ≤ ηb ^ 2 / 2 := by positivity
   set E : ℕ → ℝ := fun m => exp (-(l * ξ * ((m : ℝ) - 1))) with hEdef
   have key : ∀ m ∈ Icc 3 d,
       ξ * exp (-(l * xm d τ m)) * (cc + xm d τ m * ηb ^ 2 / 2) * bGammaInst d τ m

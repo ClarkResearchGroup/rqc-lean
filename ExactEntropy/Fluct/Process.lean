@@ -599,6 +599,6 @@ theorem core_simple (H4 : CChannel.Zeta4Facts d) (hd : 16 ≤ d)
           mul_le_mul_of_nonneg_left hV hcoef0
       _ ≤ _ := mul_le_mul_of_nonneg_right hcoefle hVb0
   refine (add_le_add htermA htermB).trans ?_
-  exact FluctSimple.Phifl_simple d τ ε (0.511 * τ) hdR hτnn hτd hε0 hε (by linarith) le_rfl
+  exact FluctSimple.Phifl_simple d τ ε (0.511 * τ) hdR hτnn hτd hε0 hε le_rfl
 
 end Fluct

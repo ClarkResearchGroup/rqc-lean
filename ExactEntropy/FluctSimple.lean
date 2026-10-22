@@ -13,7 +13,7 @@ Proposition fluct gives `Φ_fl ≤ 2√V(√ℳ + e⁻¹) + (5 + 4Λ₀ + 4L_�
 
   V  = τ²/(2d²) (1 − d⁻²) e^{τ(d−1)/d²},
   ℳ  = e^{6τ/d} [(1+τ)² + 8τ³/(3d) + 4τ⁴/d² + (33/5) τ ε e^{13τε/d²}],
-  0 ≤ Λ₀ ≤ 0.511 τ,   L_𝒜 = d Λ₀ + (d−1) log(d/2).
+  Λ₀ ≤ 0.511 τ (in the paper also Λ₀ ≥ 0, which the corollary does not use),   L_𝒜 = d Λ₀ + (d−1) log(d/2).
 
 Corollary Phiflsimple: if `d ≥ 16`, `0 ≤ τ ≤ d/8`, `0 ≤ ε ≤ 1/33`, then the right-hand side is at
 most `[τ(2.75 + 2.61τ) + τ²(1.16τ + 2.27 log(d/2))]/d + 2.84 τ²(1 + 0.41τ)/d²`.
@@ -63,7 +63,6 @@ theorem exp_small : exp (1/100) ≤ 1.02 := by
 theorem Vb_le (d τ : ℝ) (hd : 16 ≤ d) (hτd : τ ≤ d/8) :
     Vb d τ ≤ 0.5667 * τ^2 / d^2 := by
   unfold Vb
-  have hd0 : 0 < d := by linarith
   have hd2 : 0 < d^2 := by positivity
   have h1 : 1 - 1/d^2 ≤ 1 := by
     have : 0 ≤ 1/d^2 := by positivity
@@ -74,7 +73,6 @@ theorem Vb_le (d τ : ℝ) (hd : 16 ≤ d) (hτd : τ ≤ d/8) :
     refine le_trans (exp_le_exp.mpr ?_) exp_eighth
     rw [div_le_iff₀ hd2]
     nlinarith
-  have hτ2 : 0 ≤ τ^2 / (2*d^2) := by positivity
   calc τ^2 / (2*d^2) * (1 - 1/d^2) * exp (τ*(d-1)/d^2)
       ≤ τ^2 / (2*d^2) * 1 * 1.1333 := by gcongr
     _ = 0.56665 * τ^2 / d^2 := by ring
@@ -116,7 +114,7 @@ theorem Mb_le (d τ ε : ℝ) (hd : 16 ≤ d) (hτ : 0 ≤ τ) (hτd : τ ≤ d/
 
 /-- Corollary Phiflsimple. -/
 theorem Phifl_simple (d τ ε Λ0 : ℝ) (hd : 16 ≤ d) (hτ : 0 ≤ τ) (hτd : τ ≤ d/8)
-    (hε0 : 0 ≤ ε) (hε : ε ≤ 1/33) (hΛ0 : 0 ≤ Λ0) (hΛ : Λ0 ≤ 0.511*τ) :
+    (hε0 : 0 ≤ ε) (hε : ε ≤ 1/33) (hΛ : Λ0 ≤ 0.511*τ) :
     2 * sqrt (Vb d τ) * (sqrt (Mb d τ ε) + exp (-1)) + (5 + 4*Λ0 + 4*LA d Λ0) * Vb d τ
     ≤ (τ*(2.75 + 2.61*τ) + τ^2*(1.16*τ + 2.27*log (d/2))) / d + 2.84*τ^2*(1 + 0.41*τ)/d^2 := by
   have hd0 : 0 < d := by linarith
@@ -129,7 +127,6 @@ theorem Phifl_simple (d τ ε Λ0 : ℝ) (hd : 16 ≤ d) (hτ : 0 ≤ τ) (hτd 
     have : 0 ≤ τ^2 / (2*d^2) := by positivity
     exact mul_nonneg (mul_nonneg this h1') (exp_pos _).le
   have hM := Mb_le d τ ε hd hτ hτd hε0 hε
-  have hM0 : 0 ≤ Mb d τ ε := by unfold Mb; positivity
   have hlog : 0 ≤ log (d/2) := log_nonneg (by linarith)
   -- √V ≤ 0.7528 τ/d
   have hsV : sqrt (Vb d τ) ≤ 0.7528 * τ / d := by
@@ -149,9 +146,6 @@ theorem Phifl_simple (d τ ε Λ0 : ℝ) (hd : 16 ≤ d) (hτ : 0 ≤ τ) (hτd 
         rw [mul_pow]; have : 0 ≤ (1 + 1.19*τ)^2 := by positivity
         nlinarith
   have he := exp_neg_one
-  have he0 : 0 ≤ exp (-1) := (exp_pos _).le
-  have hsV0 : 0 ≤ sqrt (Vb d τ) := sqrt_nonneg _
-  have hsM0 : 0 ≤ sqrt (Mb d τ ε) := sqrt_nonneg _
   -- first term
   have hT1 : 2 * sqrt (Vb d τ) * (sqrt (Mb d τ ε) + exp (-1))
       ≤ (2.75*τ + 2.61*τ^2) / d := by
@@ -164,10 +158,6 @@ theorem Phifl_simple (d τ ε Λ0 : ℝ) (hd : 16 ≤ d) (hτ : 0 ≤ τ) (hτd 
   -- second term
   have hLA : LA d Λ0 ≤ d * (0.511*τ + log (d/2)) := by
     unfold LA
-    nlinarith
-  have hcoef : 0 ≤ 5 + 4*Λ0 + 4*LA d Λ0 := by
-    unfold LA
-    have : 0 ≤ (d-1) * log (d/2) := by apply mul_nonneg (by linarith) hlog
     nlinarith
   have hT2 : (5 + 4*Λ0 + 4*LA d Λ0) * Vb d τ
       ≤ (1.16*τ^3 + 2.27*τ^2*log (d/2)) / d + (2.84*τ^2 + 1.16*τ^3) / d^2 := by

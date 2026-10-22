@@ -30,7 +30,6 @@ theorem split_real (z d Z m2 m3 a g Gb : ℝ) (hz : 0 < z) (hz1 : z < 1)
     (hbad : g ≤ d * Gb) :
     g ≤ (1065 / 1000 : ℝ) * a + (2148 / 1000 : ℝ) * (m3 / z ^ 3) / a
         + 2 * (m2 / z ^ 2) * Real.log a ^ 2 + d * Gb / (1 - z) ^ 2 * (Z - 1) ^ 2 := by
-  have h1z : 0 < 1 - z := by linarith
   have hlog : 0 ≤ Real.log a ^ 2 := sq_nonneg _
   have t4 : 0 ≤ d * Gb / (1 - z) ^ 2 * (Z - 1) ^ 2 := by positivity
   by_cases hzZ : z ≤ Z
@@ -64,7 +63,6 @@ theorem split_real_23 (d Z m2 m3 a g Gb : ℝ)
         + 9 * d * Gb * (Z - 1) ^ 2 := by
   have h := split_real (2 / 3) d Z m2 m3 a g Gb (by norm_num) (by norm_num) hm2 hm3 ha hGb hd
     hgood hbad
-  have hlog : 0 ≤ Real.log a ^ 2 := sq_nonneg _
   have e1 : (2148 / 1000 : ℝ) * (m3 / (2 / 3) ^ 3) / a ≤ (29 / 4 : ℝ) * m3 / a := by
     rw [show (29 / 4 : ℝ) * m3 / a = (29 / 4 : ℝ) * m3 * a⁻¹ from rfl,
       show (2148 / 1000 : ℝ) * (m3 / (2 / 3) ^ 3) / a
@@ -97,9 +95,6 @@ theorem dGm_split_z23 {d : ℕ} {X : Matrix (Fin d) (Fin d) ℂ} (hX : X.PosDef)
   set Z := Rqc.specSum id X / d with hZ
   set m2 := Rqc.specSum (fun x => x ^ 2) X / d with hm2
   set m3 := Rqc.specSum (fun x => x ^ 3) X / d with hm3
-  have hZ0 : 0 < Z := by
-    rw [hZ, Rqc.specSum_of_isHermitian hX.1]
-    exact div_pos (Finset.sum_pos (fun j _ => hp j) ⟨⟨0, hd0⟩, Finset.mem_univ _⟩) hdR
   have hm20 : 0 ≤ m2 := by
     rw [hm2, Rqc.specSum_of_isHermitian hX.1]
     exact div_nonneg (Finset.sum_nonneg fun j _ => by have := hp j; positivity) hdR.le

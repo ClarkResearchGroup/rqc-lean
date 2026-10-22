@@ -74,7 +74,8 @@ private theorem d3_exp_A (i : Fin (k + 3)) :
     shift (lab2 (k + 3)) 1 0 i - staircase (k + 3) i
       = (if (i : ℕ) = 0 then 3 else 0) := by
   simp only [shift, lab2, Rqc.partLabel]
-  rcases i with ⟨_ | _ | i, hi⟩ <;> simp [Fin.ext_iff]; ring
+  rcases i with ⟨_ | _ | i, hi⟩ <;> simp [Fin.ext_iff]
+  all_goals ring
 
 private theorem d3_exp_B (i : Fin (k + 3)) :
     shift (lab2 (k + 3)) 1 1 i - staircase (k + 3) i
@@ -86,7 +87,8 @@ private theorem d3_exp_C (i : Fin (k + 3)) :
     shift (lab11 (k + 3)) 1 0 i - staircase (k + 3) i
       = (if (i : ℕ) = 0 then 2 else if (i : ℕ) = 1 then 1 else 0) := by
   simp only [shift, lab11, Rqc.partLabel]
-  rcases i with ⟨_ | _ | i, hi⟩ <;> simp [Fin.ext_iff]; ring
+  rcases i with ⟨_ | _ | i, hi⟩ <;> simp [Fin.ext_iff]
+  all_goals ring
 
 private theorem d3_exp_D (i : Fin (k + 3)) :
     shift (lab11 (k + 3)) 1 2 i - staircase (k + 3) i

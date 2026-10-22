@@ -155,7 +155,7 @@ theorem Pk_Sm_props (hd : 0 < d) {B : Mat} (hB : IsUnit B.det) (k : ℕ) :
 
 /-! ## The numerical constant -/
 
-theorem tier1_numeric {ε M : ℝ} (hε0 : 0 ≤ ε) (hε : ε ≤ 1 / 33) (_hM : 0 ≤ M) :
+theorem tier1_numeric {ε M : ℝ} (hε0 : 0 ≤ ε) (hε : ε ≤ 1 / 33) :
     2 * (8 * ε * M / ((1 - ε) * (1 - (2 * ε / (1 - ε)) ^ 2))) ^ 2 ≤ 138 * ε ^ 2 * M ^ 2 := by
   have h1ε : 32 / 33 ≤ 1 - ε := by linarith
   have h1εp : 0 < 1 - ε := by linarith
@@ -225,7 +225,7 @@ theorem var_S_tier1 (hd : 2 ≤ d) (hP : PoincareU d) (B : Mat) {ε : ℝ} (hε0
     _ ≤ t * (138 * ε ^ 2 * Real.log d ^ 2) / d := by
         refine div_le_div_of_nonneg_right ?_ hdR.le
         refine mul_le_mul_of_nonneg_left ?_ (Nat.cast_nonneg t)
-        exact tier1_numeric hε0 hε hlog
+        exact tier1_numeric hε0 hε
     _ = 138 * t * ε ^ 2 * Real.log d ^ 2 / d := by ring
 
 end Variance

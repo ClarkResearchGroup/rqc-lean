@@ -321,11 +321,9 @@ theorem bulk_comparison {d : ℕ} (hd : 16 ≤ d) {τ q cc ηb qsv : ℝ} (hτ :
         + 1.001 * ηb * KΘ * (νs / (1 - ηb - νs) ^ 2 + τ / (d : ℝ) ^ 2 * (As * q + Bs) / (1 - ηb - νs)) := by
   classical
   have hd3 : 3 ≤ d := by omega
-  have hdR : (16 : ℝ) ≤ d := by exact_mod_cast hd
   have hd0 : (0 : ℝ) < d := by linarith
   have hξ0 : 0 < τ / (d : ℝ) := div_pos hτ hd0
   have hξ8 : τ / (d : ℝ) ≤ 1 / 8 := by rw [div_le_iff₀ hd0]; linarith
-  have hτd2 : 0 ≤ τ / (d : ℝ) ^ 2 := by positivity
   have hη0 : 0 ≤ ηb := by rw [hηb]; linarith
   obtain ⟨i0⟩ := ‹Nonempty ι›
   have hνs0 : 0 ≤ νs := le_trans (hnu i0).1 (hnu i0).2

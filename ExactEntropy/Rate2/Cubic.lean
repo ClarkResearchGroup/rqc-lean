@@ -262,7 +262,6 @@ theorem mom_abstract (Z G m2 : Ω → ℝ) (hZm : Measurable Z)
   set c2 : ℝ := 2 * √2 with hc2
   set c3 : ℝ := 16 * (L + Λ0 + 3 / 2) with hc3
   have hc10 : 0 ≤ c1 := by positivity
-  have hc20 : 0 ≤ c2 := by positivity
   have hc30 : 0 ≤ c3 := by positivity
   -- pointwise domination
   have hpt : ∀ ω, |Real.log (Z ω) - (Z ω - 1) + (Z ω - 1) ^ 2 / 2| + |G ω * (Z ω - 1) ^ 3|
@@ -273,7 +272,6 @@ theorem mom_abstract (Z G m2 : Ω → ℝ) (hZm : Measurable Z)
     have hGabs : |G ω * (Z ω - 1) ^ 3| = |G ω| * (|Z ω - 1| * (Z ω - 1) ^ 2) := by
       rw [abs_mul, abs_pow, e3]
     have hA0 : 0 ≤ |Z ω - 1| * (Z ω - 1) ^ 2 := by positivity
-    have hsm : 0 ≤ √(m2 ω) := Real.sqrt_nonneg _
     have h4 : 0 ≤ (Z ω - 1) ^ 4 := by positivity
     by_cases hω : 1 / 2 ≤ Z ω
     · have hr := cub_r3_le (Z ω - 1) (by linarith)
@@ -298,7 +296,6 @@ theorem mom_abstract (Z G m2 : Ω → ℝ) (hZm : Measurable Z)
       have hlz : Real.log z0 ≤ Real.log (Z ω) := Real.log_le_log hz0 (hZb ω)
       have hl0 : Real.log (Z ω) ≤ 0 := Real.log_nonpos hZ0.le (by linarith)
       have hζ1 : Z ω - 1 < -1 / 2 := by linarith
-      have hζ2 : -1 < Z ω - 1 := by linarith
       have hsq1 : (Z ω - 1) ^ 2 ≤ 1 := by nlinarith
       have hsq2 : 1 / 4 ≤ (Z ω - 1) ^ 2 := by nlinarith
       have h16 : 1 ≤ 16 * (Z ω - 1) ^ 4 := by nlinarith
@@ -348,7 +345,6 @@ theorem mom_abstract (Z G m2 : Ω → ℝ) (hZm : Measurable Z)
   rw [e2] at hCS2
   rw [e3, e2] at hCS3
   have hV0 : 0 ≤ V := le_trans (integral_nonneg fun ω => sq_nonneg _) hV
-  have hU0 : 0 ≤ U := le_trans (integral_nonneg fun ω => by positivity) hU
   have hsU : √(∫ ω, (Z ω - 1) ^ 4 ∂μ) ≤ √U := Real.sqrt_le_sqrt hU
   have hK1 : ∫ ω, |Z ω - 1| * (Z ω - 1) ^ 2 ∂μ ≤ √(V * U) := by
     rw [Real.sqrt_mul hV0]
@@ -462,7 +458,6 @@ theorem mom_scalar (d τ ε Λ0 : ℝ) (hd : 16 ≤ d) (hτ : 0 ≤ τ) (hτd : 
         + 16 * (d * (1 + Λ0) + Λ0 + 3 / 2) * Rate.Ub d τ ε
       ≤ Rm τ / d ^ 3 := by
   have hd0 : 0 < d := by linarith
-  have hd3 : 0 < d ^ 3 := by positivity
   have hsτ : 0 ≤ √τ := Real.sqrt_nonneg _
   set a := 3.25 * τ + 12.3 * ε * √τ with ha
   set s := sT τ with hs
@@ -483,12 +478,6 @@ theorem mom_scalar (d τ ε Λ0 : ℝ) (hd : 16 ≤ d) (hτ : 0 ≤ τ) (hτd : 
     gcongr
   -- `𝒱`
   have hV := FluctSimple.Vb_le d τ hd hτd
-  have hV0 : 0 ≤ FluctSimple.Vb d τ := by
-    unfold FluctSimple.Vb
-    have hd2 : 0 < d ^ 2 := by positivity
-    have h1' : 0 ≤ 1 - 1 / d ^ 2 := by rw [sub_nonneg, div_le_one hd2]; nlinarith
-    have : 0 ≤ τ ^ 2 / (2 * d ^ 2) := by positivity
-    exact mul_nonneg (mul_nonneg this h1') (Real.exp_pos _).le
   -- term 1
   have hT1a : √(FluctSimple.Vb d τ * Rate.Ub d τ ε) ≤ 0.7528 * τ * s * √T / d ^ 3 := by
     rw [Real.sqrt_le_iff]
@@ -520,7 +509,6 @@ theorem mom_scalar (d τ ε Λ0 : ℝ) (hd : 16 ≤ d) (hτ : 0 ≤ τ) (hτd : 
     gcongr
   have hT2b : √(√T) * (√U' * √(√U')) = s * √s * T / d ^ 3 := by
     set m := √(√T) with hm
-    have hm0 : 0 ≤ m := Real.sqrt_nonneg _
     have hm2 : m ^ 2 = √T := Real.sq_sqrt (Real.sqrt_nonneg _)
     have hT4 : T = m ^ 4 := by
       rw [show m ^ 4 = (m ^ 2) ^ 2 by ring, hm2, Real.sq_sqrt hT0]
@@ -567,7 +555,7 @@ theorem mom_scalar (d τ ε Λ0 : ℝ) (hd : 16 ≤ d) (hτ : 0 ≤ τ) (hτd : 
 theorem mom_bound {d : ℕ} (B : Matrix (Fin d) (Fin d) ℂ) (hB : IsUnit B.det)
     (htr : (Setting.stepMat B).trace.re = d) (hd : 16 ≤ d)
     (hε : Rqc.PowerSums.ε (Setting.stepC B) ≤ 1 / 33) (hp2 : 0 < Rqc.PowerSums.p (Setting.stepC B) 2)
-    (t : ℕ) (_ht : 1 ≤ t) (hτd : Rqc.PowerSums.κ d (Setting.stepC B) * t ≤ (d : ℝ) / 8) :
+    (t : ℕ) (hτd : Rqc.PowerSums.κ d (Setting.stepC B) * t ≤ (d : ℝ) / 8) :
     |∫ U, Real.log (Walk.Z B t U) ∂Walk.P t + (∫ U, (Walk.Z B t U - 1) ^ 2 ∂Walk.P t) / 2|
         + |∫ U, Walk.Dhat B t U / Walk.Z B t U * (Walk.Z B t U - 1) ^ 3 ∂Walk.P t|
       ≤ Rm (Rqc.PowerSums.κ d (Setting.stepC B) * t) / (d : ℝ) ^ 3 := by

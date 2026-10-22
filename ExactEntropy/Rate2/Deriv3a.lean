@@ -30,21 +30,24 @@ private theorem d3_hpl1 {x : ℝ} (hx : 0 < 1 + x) :
     HasDerivAt (fun y => (1 + y) * Real.log (1 + y)) (Real.log (1 + x) + 1) x := by
   have hx0 := hx.ne'
   have := (((hasDerivAt_id' x).const_add 1)).mul (d3_hlog hx)
-  convert this using 1; d3conv
+  convert this using 1
+  all_goals d3conv
 
 private theorem d3_hpl2 {x : ℝ} (hx : 0 < 1 + x) :
     HasDerivAt (fun y => (1 + y) ^ 2 * Real.log (1 + y))
       (2 * ((1 + x) * Real.log (1 + x)) + (1 + x)) x := by
   have hx0 := hx.ne'
   have := (((hasDerivAt_id' x).const_add 1).pow 2).mul (d3_hlog hx)
-  convert this using 1; d3conv
+  convert this using 1
+  all_goals d3conv
 
 private theorem d3_hpl3 {x : ℝ} (hx : 0 < 1 + x) :
     HasDerivAt (fun y => (1 + y) ^ 3 * Real.log (1 + y))
       (3 * ((1 + x) ^ 2 * Real.log (1 + x)) + (1 + x) ^ 2) x := by
   have hx0 := hx.ne'
   have := (((hasDerivAt_id' x).const_add 1).pow 3).mul (d3_hlog hx)
-  convert this using 1; d3conv
+  convert this using 1
+  all_goals d3conv
 
 /-- `(1+x) log(1+x) − x ≤ x²/(2(1−e))` for `x ≥ −e` -/
 private theorem d3_plog_le {e x : ℝ} (he : e < 1) (he0 : 0 ≤ e) (hx : -e ≤ x) :
@@ -61,7 +64,8 @@ private theorem d3_plog_le {e x : ℝ} (he : e < 1) (he0 : 0 ≤ e) (hx : -e ≤
       have := (hpos y hy).ne'
       have := ((hasDerivAt_pow 2 y).div_const (2 * (1 - e))).sub
         ((d3_hpl1 (hpos y hy)).sub (hasDerivAt_id' y))
-      convert this using 1; d3conv
+      convert this using 1
+      all_goals d3conv
     · intro y hy
       have := (hpos y hy).ne'
       have := ((hasDerivAt_id' y).div_const (1 - e)).sub (d3_hlog (hpos y hy))
@@ -86,7 +90,8 @@ private theorem d3_sub_log_le {e x : ℝ} (he : e < 1) (he0 : 0 ≤ e) (hx : -e 
       have := (hpos y hy).ne'
       have := ((hasDerivAt_pow 2 y).div_const (2 * (1 - e) ^ 2)).sub
         ((hasDerivAt_id' y).sub (d3_hlog (hpos y hy)))
-      convert this using 1; d3conv
+      convert this using 1
+      all_goals d3conv
     · intro y hy
       have := (hpos y hy).ne'
       have h1 : HasDerivAt (fun z => 1 + z) 1 y := (hasDerivAt_id' y).const_add 1
@@ -115,17 +120,20 @@ theorem d3_taylorA {e u : ℝ} (he : e < 1) (hu : |u| ≤ e) :
     intro x hx
     have := (((d3_hpl3 (hpos x hx)).sub (hasDerivAt_id' x)).sub
       ((hasDerivAt_pow 2 x).const_mul (5 / 2))).sub ((hasDerivAt_pow 3 x).const_mul (11 / 6))
-    convert this using 1; d3conv
+    convert this using 1
+    all_goals d3conv
   have hd2 : ∀ x, -e ≤ x → HasDerivAt
       (fun y => 3 * ((1 + y) ^ 2 * Real.log (1 + y)) + (1 + y) ^ 2 - 1 - 5 * y - 11 / 2 * y ^ 2)
       (6 * ((1 + x) * Real.log (1 + x) - x)) x := by
     intro x hx
     have h1 : HasDerivAt (fun y => (1 + y) ^ 2) (2 * (1 + x)) x := by
       have := ((hasDerivAt_id' x).const_add 1).pow 2
-      convert this using 1; d3conv
+      convert this using 1
+      all_goals d3conv
     have := ((((d3_hpl2 (hpos x hx)).const_mul 3).add h1).sub_const 1 |>.sub
       ((hasDerivAt_id' x).const_mul 5)).sub ((hasDerivAt_pow 2 x).const_mul (11 / 2))
-    convert this using 1; d3conv
+    convert this using 1
+    all_goals d3conv
   constructor
   · refine Rqc.nonneg_of_deriv2_nonneg (a := -e) (by linarith) hd1 hd2 ?_ (by simp) (by simp) hue
     intro x hx
@@ -167,14 +175,16 @@ theorem d3_taylor2 {e u : ℝ} (he : e < 1) (hu : |u| ≤ e) :
     intro x hx
     have := (((d3_hpl2 (hpos x hx)).sub (hasDerivAt_id' x)).sub
       ((hasDerivAt_pow 2 x).const_mul (3 / 2))).sub ((hasDerivAt_pow 3 x).div_const 3)
-    convert this using 1; d3conv
+    convert this using 1
+    all_goals d3conv
   have hd2 : ∀ x, -e ≤ x → HasDerivAt
       (fun y => 2 * ((1 + y) * Real.log (1 + y)) + (1 + y) - 1 - 3 * y - y ^ 2)
       (2 * (Real.log (1 + x) - x)) x := by
     intro x hx
     have := (((((d3_hpl1 (hpos x hx)).const_mul 2).add ((hasDerivAt_id' x).const_add 1)).sub_const 1).sub
       ((hasDerivAt_id' x).const_mul 3)).sub (hasDerivAt_pow 2 x)
-    convert this using 1; d3conv
+    convert this using 1
+    all_goals d3conv
   constructor
   · set K : ℝ := 1 / (12 * (1 - e) ^ 2) with hK
     have key : 0 ≤ K * u ^ 4

@@ -79,8 +79,6 @@ theorem ED_all_tau (hB : IsUnit B.det) (htr : (stepMat B).trace.re = d) (hd : 16
       ≤ (τ ^ 2 + 10 * τ + 2) / (24 * (d : ℝ) ^ 2) + (τ ^ 4 / 1440 + τ ^ 3 / 540) / (d : ℝ) ^ 4
         + 1.11 * ε + τ * ε / (d : ℝ) ^ 2 + τ * ε ^ 2 / (10 * d) := by
   intro ε τ
-  have hdR : (16 : ℝ) ≤ d := by exact_mod_cast hd
-  have hd0 : (0 : ℝ) < d := by linarith
   set c := stepC B with hc
   have hε0 : 0 ≤ ε := Rqc.PowerSums.eps_nonneg c
   have hκ0 : 0 ≤ Rqc.PowerSums.κ d c := (Rqc.PowerSums.κ_pos (by omega) c hp2).le

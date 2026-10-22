@@ -25,7 +25,7 @@ namespace Rate3
 
 variable (d : ℕ) (τ : ℝ)
 
-theorem B0_eq (_hd : 1 ≤ d) :
+theorem B0_eq :
     B0 d τ = (1 - Rate.thetaB d τ) ^ 2 + Rate.thetaB d τ ^ 2 * Rate2.VBf d (τ / d) := by
   have key1 : Real.exp (-τ / (d:ℝ) ^ 2) ^ 2 * Real.exp (τ / (d:ℝ) * ((d:ℝ) - 1) / (d:ℝ))
       = Real.exp (τ * (((d:ℝ) - 3) / (d:ℝ) ^ 2)) := by
@@ -107,8 +107,7 @@ variable (hd : 16 ≤ d) (hτ : 0 ≤ τ) (hτd : τ ≤ d / 8)
 include hd hτ hτd
 
 theorem B0_bounds : 0 ≤ B0 d τ ∧ B0 d τ ≤ 0.571 * τ ^ 2 / (d : ℝ) ^ 2 := by
-  have hd1 : 1 ≤ d := by omega
-  rw [B0_eq d τ hd1]
+  rw [B0_eq d τ]
   have hD0 : (0:ℝ) < (d:ℝ) := by
     calc (0:ℝ) < 16 := by norm_num
       _ ≤ (d:ℝ) := by exact_mod_cast hd
@@ -307,7 +306,7 @@ theorem betaB_three : -0.917 ≤ betaB d τ 3 ∧ betaB d τ 3 ≤ -0.743 := by
                mul_le_mul_of_nonneg_left hthetaD_ge128 (by norm_num : (0:ℝ) ≤ (8/3:ℝ)),
                mul_le_mul_of_nonneg_left hthetaB_geD (by norm_num : (0:ℝ) ≤ (8/3:ℝ)), hnum]
 
-theorem betaB_bound (m : ℕ) (hm : 4 ≤ m) (_hmd : m ≤ d) :
+theorem betaB_bound (m : ℕ) (hm : 4 ≤ m) :
     |betaB d τ m| ≤ 0.571 * τ ^ 2 / (d : ℝ) ^ 2 + 5.93 / (m : ℝ) ^ 2 := by
   have h16 : (16:ℝ) ≤ (d:ℝ) := by exact_mod_cast hd
   have hm4 : (4:ℝ) ≤ (m:ℝ) := by exact_mod_cast hm
@@ -428,7 +427,7 @@ theorem betaB_bound (m : ℕ) (hm : 4 ≤ m) (_hmd : m ≤ d) :
   linarith [hfin, hB0.2, hB1_abs]
 
 omit hd hτd in
-theorem gammaB_bound (m : ℕ) (hm : 3 ≤ m) (_hmd : m ≤ d) :
+theorem gammaB_bound (m : ℕ) (hm : 3 ≤ m) :
     |gammaB d τ m| ≤ 1 / ((m : ℝ) * ((m : ℝ) - 2)) + τ / (d : ℝ) ^ 2 := by
   have hm3 : (3:ℝ) ≤ (m:ℝ) := by exact_mod_cast hm
   have hm2pos : (0:ℝ) < (m:ℝ) - 2 := by linarith

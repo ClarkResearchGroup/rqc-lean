@@ -888,7 +888,6 @@ theorem P3_theta (B : Matrix (Fin d) (Fin d) ℂ)
     have := mul_le_mul hε hε hε0 (by norm_num); nlinarith
   have hD : (16 : ℝ) ≤ d := by exact_mod_cast hd
   have hD0 : (0 : ℝ) < d := by linarith
-  have hm3 : (3 : ℝ) ≤ m := by exact_mod_cast hm
   have hmd' : (m : ℝ) ≤ d := by exact_mod_cast hmd
   obtain ⟨hz1, hz2, hz3⟩ := zeta_bounds B htr (by omega) hε hp2 m (by omega) hmd
   -- `Ψ_m = ζ_m + E[u x_m]`
