@@ -2,27 +2,52 @@ import RqcLean.Haar.Weingarten.Gram
 import RqcLean.Haar.Weingarten.Lie
 
 /-!
-# Weingarten calculus: the first fundamental theorem in the stable range
+# General Weingarten calculus: the first fundamental theorem (stable-range proof)
 
-For `k ≤ d` the commutant of `{U^{⊗k} : U ∈ U(d)}` is spanned by the permutation operators
-`permOp d π`, `π ∈ S_k` (Schur–Weyl duality, first fundamental theorem of invariant theory for `U(d)`).
+The commutant of `{U^{⊗k} : U ∈ U(d)}` is spanned by the permutation operators `permOp d π`, `π ∈ S_k`
+(Schur–Weyl duality, the first fundamental theorem of invariant theory for `U(d)`).  This is true for
+every `k` and `d`; the proof given here uses `k ≤ d` (where the `permOp d π` are moreover linearly
+independent, `linearIndependent_permOp`), hence the suffix `_of_le` in the names below.
 
-Proof (step I).  Put `c π := Z i₀ (i₀ ∘ π)` for the canonical injection `i₀ = canonIdx h`; then
-`Y := Z - Σ_π c π • permOp d π` is in the commutant and vanishes on every row `i` that is injective
-(steps T and S, multiple transitivity).  By strong induction on the number of repeated values of `i`,
-`Y i j = 0` for every row: if a value `a` repeats in `i`, pick `b ∉ range i` (possible since
-`#range i < k ≤ d`); the row formula for `lieAct (E_ab) * Y` and the induction hypothesis kill row `i` of
-`Y * lieAct (E_ab)` (step L), and the column formula, applied at `l = j[m₀ ↦ b]` for a slot with
-`j m₀ = a`, gives `Y i j = 0` (step T forces `j` to have the same counts as `i`).
+## Proof
+
+The three constraints on a commutant element used below are proved in the earlier modules: the torus
+step (T) and the symmetry step (S) with multiple transitivity in `Weingarten/Torus`, and the infinitesimal
+step (L) in `Weingarten/Lie`.
+
+For `Z` in the commutant put `c π := Z i₀ (i₀ ∘ π)` for the canonical injection `i₀ = canonIdx h`
+(`Idx d k`, `i₀ m = m`), and `Y := Z - Σ_π c π • permOp d π`.  Then `Y` is in the commutant and its canonical
+row `Y i₀ ·` vanishes: the entry `Z i₀ j` is zero unless `j = i₀ ∘ π` (torus step), and at `j = i₀ ∘ π`
+the coefficient is matched by construction.  The proof that `Y = 0` has two stages.
+
+* *Injective rows.*  By multiple transitivity every injective `i` is `ρ ∘ i₀` for a permutation `ρ` of the
+  basis, and the symmetry step gives `Y (ρ ∘ i₀) j = Y i₀ (ρ⁻¹ ∘ j) = 0`
+  (`inCommutant_apply_eq_zero_of_injective`).
+* *Induction on the number of repeated values.*  Let `Y` be in the commutant with `Y i ·` vanishing for
+  every injective `i` (`inCommutant_eq_zero_of_injective_rows`).  The rows `Y i ·` are shown to vanish by
+  induction on `n = k - #range i`, the number of values by which `i` falls short of being injective
+  (`inCommutant_apply_eq_zero_of_defect_eq`).  For `n = 0` the row is injective.  For `n > 0` some value `a`
+  occurs twice in `i`, and since `#range i < k ≤ d` there is a value `b` missing from `i`.
+  Row `i` of `lieAct (E_ab) * Y` is a sum of rows `Y i[m ↦ b]` over the slots `m` with `i m = a`; each
+  `i[m ↦ b]` has range `range i ∪ {b}`, hence defect `n - 1`, so by induction the row vanishes.  As `Y`
+  commutes with `lieAct (E_ab)` (step L), row `i` of `Y * lieAct (E_ab)` vanishes too.  Now take a column
+  `j`.  If some value occurs a different number of times in `i` and `j`, then `Y i j = 0` by the torus
+  step.  Otherwise `a` occurs in `j` (it occurs in `i`) and `b` does not; pick a slot `m₀` with
+  `j m₀ = a`.  The column formula for `Y * lieAct (E_ab)` at `l = j[m₀ ↦ b]` has the single summand
+  `Y i j`, so `Y i j = 0`.
 
 ## Main results
 
-* `inCommutant_apply_eq_zero_of_injective`: the auxiliary vanishing on injective rows;
-* `image_update_eq_insert`, `inCommutant_apply_eq_zero_aux`: the range of `i[m ↦ b]` and the induction
-  on the number of repeated values (all rows from the injective ones);
-* `exists_eq_sum_permOp` (**first fundamental theorem**): for `k ≤ d` and `Z` in the commutant,
+* `inCommutant_apply_eq_zero_of_injective`: if the canonical row of a commutant element vanishes, so does
+  every injective row;
+* `image_update_eq_insert`: the range of `i[m ↦ b]`, for a repeated value at slot `m` and a value `b`
+  missing from `i`, is `insert b (range i)`;
+* `inCommutant_apply_eq_zero_of_defect_eq`: the induction on `k - #range i` described above;
+* `inCommutant_eq_zero_of_injective_rows` (`k ≤ d`): an element `Y` of the commutant with `Y i j = 0` for
+  every injective `i` is zero;
+* `exists_eq_sum_permOp_of_le` (**first fundamental theorem**): for `k ≤ d` and `Z` in the commutant,
   `∃ c, Z = Σ_π c π • permOp d π`;
-* `mem_span_permOp`, `inCommutant_iff_mem_span`: the same as membership in
+* `mem_span_permOp_of_le`, `inCommutant_iff_mem_span_of_le`: the same as membership in
   `Submodule.span ℂ (Set.range (permOp d))`.
 -/
 
@@ -70,9 +95,9 @@ theorem image_update_eq_insert {i : Idx d k} {m m' : Fin k} (hmm : m ≠ m') (hi
       · exact ⟨p, by simp [Function.update_of_ne hp]⟩
 
 /-- if `Y` is in the commutant and vanishes on injective rows, it vanishes on every row: induction on
-the number `k - #range i` of values missing from `i`, using step L at a matrix unit `E_ab` with `a`
-repeated in `i` and `b` missing from `i`, and step T on the columns -/
-theorem inCommutant_apply_eq_zero_aux (h : k ≤ d) {Y : Matrix (Idx d k) (Idx d k) ℂ}
+the defect `n = k - #range i` of the row `i`, using step L at a matrix unit `E_ab` with `a` repeated in
+`i` and `b` missing from `i`, and step T on the columns -/
+theorem inCommutant_apply_eq_zero_of_defect_eq (h : k ≤ d) {Y : Matrix (Idx d k) (Idx d k) ℂ}
     (hY : InCommutant d k Y) (hinj : ∀ i : Idx d k, Function.Injective i → ∀ j, Y i j = 0) :
     ∀ n : ℕ, ∀ i : Idx d k, k - (Finset.univ.image i).card = n → ∀ j, Y i j = 0 := by
   classical
@@ -161,9 +186,17 @@ theorem inCommutant_apply_eq_zero_aux (h : k ≤ d) {Y : Matrix (Idx d k) (Idx d
     · obtain ⟨c, hc'⟩ := not_forall.mp hcnt
       exact inCommutant_apply_eq_zero_of_counts_ne hY hc'
 
-/-- **First fundamental theorem (stable range).**  For `k ≤ d`, every matrix commuting with all
-`U^{⊗k}` is a linear combination of the permutation operators. -/
-theorem exists_eq_sum_permOp (h : k ≤ d) {Z : Matrix (Idx d k) (Idx d k) ℂ} (hZ : InCommutant d k Z) :
+/-- an element of the commutant that vanishes on every injective row is zero (`k ≤ d`) -/
+theorem inCommutant_eq_zero_of_injective_rows (h : k ≤ d) {Y : Matrix (Idx d k) (Idx d k) ℂ}
+    (hY : InCommutant d k Y) (hinj : ∀ i : Idx d k, Function.Injective i → ∀ j, Y i j = 0) :
+    Y = 0 := by
+  ext i j
+  exact inCommutant_apply_eq_zero_of_defect_eq h hY hinj _ i rfl j
+
+/-- **First fundamental theorem (proved for the stable range `k ≤ d`).**  Every matrix commuting with
+all `U^{⊗k}` is a linear combination of the permutation operators.  (The statement is true for all `k`;
+only this proof needs `k ≤ d`.) -/
+theorem exists_eq_sum_permOp_of_le (h : k ≤ d) {Z : Matrix (Idx d k) (Idx d k) ℂ} (hZ : InCommutant d k Z) :
     ∃ c : Equiv.Perm (Fin k) → ℂ, Z = ∑ π, c π • permOp d π := by
   classical
   have hi₀ := canonIdx_injective h
@@ -186,23 +219,22 @@ theorem exists_eq_sum_permOp (h : k ≤ d) {Z : Matrix (Idx d k) (Idx d k) ℂ} 
         have : j ≠ canonIdx h ∘ π := fun hjπ => hj ⟨π, hjπ⟩
         simp [permOp_apply, this]
       rw [hYdef, Matrix.sub_apply, hsum, hZ0, sub_zero]
-  have hY0 : Y = 0 := by
-    ext i j
-    exact inCommutant_apply_eq_zero_aux h hY
-      (fun i hi j => inCommutant_apply_eq_zero_of_injective h hY hrow hi j) _ i rfl j
+  have hY0 : Y = 0 :=
+    inCommutant_eq_zero_of_injective_rows h hY
+      (fun i hi j => inCommutant_apply_eq_zero_of_injective h hY hrow hi j)
   exact sub_eq_zero.mp hY0
 
 /-- for `k ≤ d` every matrix in the commutant lies in the span of the permutation operators -/
-theorem mem_span_permOp (h : k ≤ d) {Z : Matrix (Idx d k) (Idx d k) ℂ} (hZ : InCommutant d k Z) :
+theorem mem_span_permOp_of_le (h : k ≤ d) {Z : Matrix (Idx d k) (Idx d k) ℂ} (hZ : InCommutant d k Z) :
     Z ∈ Submodule.span ℂ (Set.range (permOp d (k := k))) := by
-  obtain ⟨c, rfl⟩ := exists_eq_sum_permOp h hZ
+  obtain ⟨c, rfl⟩ := exists_eq_sum_permOp_of_le h hZ
   exact Submodule.sum_mem _ fun π _ =>
     Submodule.smul_mem _ _ (Submodule.subset_span ⟨π, rfl⟩)
 
 /-- for `k ≤ d` the commutant of `U^{⊗k}` is exactly the span of the permutation operators -/
-theorem inCommutant_iff_mem_span (h : k ≤ d) {Z : Matrix (Idx d k) (Idx d k) ℂ} :
+theorem inCommutant_iff_mem_span_of_le (h : k ≤ d) {Z : Matrix (Idx d k) (Idx d k) ℂ} :
     InCommutant d k Z ↔ Z ∈ Submodule.span ℂ (Set.range (permOp d (k := k))) := by
-  refine ⟨mem_span_permOp h, fun hZ => ?_⟩
+  refine ⟨mem_span_permOp_of_le h, fun hZ => ?_⟩
   induction hZ using Submodule.span_induction with
   | mem x hx =>
     obtain ⟨π, rfl⟩ := hx

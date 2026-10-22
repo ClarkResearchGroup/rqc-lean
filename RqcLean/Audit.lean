@@ -277,14 +277,25 @@ import RqcLean
 #print axioms Rqc.trace_krausMap_mul
 #print axioms Rqc.trace_krausMap_one
 
+-- entrywise integrals over an arbitrary finite index type (Haar/MatrixIntegral)
+#print axioms Rqc.trace_integral_entrywise
+#print axioms Rqc.mul_integral_entrywise
+
 -- general Weingarten calculus (Haar/Weingarten/Basic)
 #print axioms Rqc.Weingarten.tpow_mul
 #print axioms Rqc.Weingarten.tpow_one
 #print axioms Rqc.Weingarten.star_permOp
 #print axioms Rqc.Weingarten.permOp_mul_tpow
+#print axioms Rqc.Weingarten.InCommutant.star
 #print axioms Rqc.Weingarten.twirlK_inCommutant
 #print axioms Rqc.Weingarten.twirlK_eq_self
 #print axioms Rqc.Weingarten.trace_mul_twirlK
+#print axioms Rqc.Weingarten.trace_permOp_inv
+#print axioms Rqc.Weingarten.gram_symm
+#print axioms Rqc.Weingarten.gram_mul_left
+#print axioms Rqc.Weingarten.Wg_symm
+#print axioms Rqc.Weingarten.Wg_mul_left
+#print axioms Rqc.Weingarten.Wg_apply_eq_Wg_one
 
 -- general Weingarten calculus (Haar/Weingarten/Gram)
 #print axioms Rqc.Weingarten.linearIndependent_permOp
@@ -295,15 +306,20 @@ import RqcLean
 #print axioms Rqc.Weingarten.gram_mul_Wg_of_le
 #print axioms Rqc.Weingarten.posDef_Wg
 #print axioms Rqc.Weingarten.trace_permOp_eq_pow_numCycles
+#print axioms Rqc.Weingarten.numCycles_eq_card_cycleType_add_card_fixed
+#print axioms Rqc.Weingarten.numCycles_eq_card_cycleType_add_sub_card_support
 #print axioms Rqc.Weingarten.gram_eq_pow_numCycles
-#print axioms Rqc.Weingarten.gram_one
-#print axioms Rqc.Weingarten.Wg_one
-#print axioms Rqc.Weingarten.Wg_one_apply
-#print axioms Rqc.Weingarten.gram_two_apply
-#print axioms Rqc.Weingarten.Wg_two_apply
+#print axioms Rqc.Weingarten.gram_k1
+#print axioms Rqc.Weingarten.Wg_k1
+#print axioms Rqc.Weingarten.Wg_k1_apply
+#print axioms Rqc.Weingarten.gram_k2_apply
+#print axioms Rqc.Weingarten.Wg_k2_apply
 
 -- general Weingarten calculus (Haar/Weingarten/Torus)
 #print axioms Rqc.Weingarten.tpow_diagU
+#print axioms Rqc.Weingarten.inCommutant_apply_mul_sub
+#print axioms Rqc.Weingarten.eq_of_exp_mul_pi_div_eq
+#print axioms Rqc.Weingarten.inCommutant_apply_eq_zero_of_counts_ne
 #print axioms Rqc.Weingarten.count_eq_of_inCommutant_apply_ne_zero
 #print axioms Rqc.Weingarten.exists_perm_of_counts_eq
 #print axioms Rqc.Weingarten.exists_perm_of_inCommutant_apply_ne_zero
@@ -330,13 +346,14 @@ import RqcLean
 #print axioms Rqc.Weingarten.lieAct_single_mul_apply
 #print axioms Rqc.Weingarten.mul_lieAct_single_apply
 
--- general Weingarten calculus (Haar/Weingarten/FFT)
+-- general Weingarten calculus (Haar/Weingarten/FirstFundamental)
 #print axioms Rqc.Weingarten.inCommutant_apply_eq_zero_of_injective
 #print axioms Rqc.Weingarten.image_update_eq_insert
-#print axioms Rqc.Weingarten.inCommutant_apply_eq_zero_aux
-#print axioms Rqc.Weingarten.exists_eq_sum_permOp
-#print axioms Rqc.Weingarten.mem_span_permOp
-#print axioms Rqc.Weingarten.inCommutant_iff_mem_span
+#print axioms Rqc.Weingarten.inCommutant_apply_eq_zero_of_defect_eq
+#print axioms Rqc.Weingarten.inCommutant_eq_zero_of_injective_rows
+#print axioms Rqc.Weingarten.exists_eq_sum_permOp_of_le
+#print axioms Rqc.Weingarten.mem_span_permOp_of_le
+#print axioms Rqc.Weingarten.inCommutant_iff_mem_span_of_le
 
 -- general Weingarten calculus (Haar/Weingarten/Formula)
 #print axioms Rqc.Weingarten.twirlK_eq_sum_Wg
@@ -344,4 +361,14 @@ import RqcLean
 #print axioms Rqc.Weingarten.twirlK_single_apply
 #print axioms Rqc.Weingarten.integral_prod_mul_prod_star
 #print axioms Rqc.Weingarten.integral_mul_star_k1
-#print axioms Rqc.Weingarten.integral_prod_mul_prod_star_two
+#print axioms Rqc.Weingarten.integral_prod_mul_prod_star_k2
+
+-- general Weingarten calculus (Haar/Weingarten/Degree2)
+#print axioms Rqc.Weingarten.reindex_mul_equiv
+#print axioms Rqc.Weingarten.trace_reindex_equiv
+#print axioms Rqc.Weingarten.reindex_tpow_two
+#print axioms Rqc.Weingarten.reindex_permOp_one
+#print axioms Rqc.Weingarten.reindex_permOp_swap
+#print axioms Rqc.Weingarten.reindex_tpow_two_conj
+#print axioms Rqc.Weingarten.reindex_twirlK_two
+#print axioms Rqc.Weingarten.twirl2_operator_of_weingarten

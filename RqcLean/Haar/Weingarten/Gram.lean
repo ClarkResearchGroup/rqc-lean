@@ -14,18 +14,27 @@ inner product is positive definite, in particular invertible, and the Weingarten
 
 ## Main results
 
-* `linearIndependent_permOp`: for `k ≤ d` the family `σ ↦ permOp d σ` is linearly independent over `ℂ`;
+* `permOp_apply_comp_of_injective`, `permOpCols`, `permOpCols_mulVec_apply_of_injective`: reading off the
+  coefficient of `permOp d π` in a combination `∑ σ, x σ • permOp d σ` at the entry `(i₀, i₀ ∘ π)` of an
+  injective `i₀`; `linearIndependent_permOp`: for `k ≤ d` the family `σ ↦ permOp d σ` is linearly
+  independent over `ℂ`;
 * `gram_eq_conjTranspose_mul_self`: `gram d k = Bᴴ * B` for the matrix `B = permOpCols d k` whose columns
   are the vectorised permutation operators;
-* `posDef_gram`: `(gram d k).PosDef` for `k ≤ d`; hence `isUnit_det_gram` and
+* `posDef_gram`: `(gram d k).PosDef` for `k ≤ d`; hence `isUnit_gram`, `isUnit_det_gram`, `det_gram_ne_zero`,
   `Wg_mul_gram_of_le`, `gram_mul_Wg_of_le` (`Wg d k * gram d k = 1 = gram d k * Wg d k`), `posDef_Wg`;
 * `numCycles σ`: the number of cycles of `σ` (fixed points included), the cardinality of the quotient of
-  `Fin k` by `Equiv.Perm.SameCycle`; `trace_permOp_eq_pow_numCycles`:
+  `Fin k` by `Equiv.Perm.SameCycle`; `numCycles_one`, `numCycles_swap_zero_one`;
+  `numCycles_eq_card_cycleType_add_card_fixed`: `numCycles σ = σ.cycleType.card + #fixed points`, and
+  `numCycles_eq_card_cycleType_add_sub_card_support` (the same with `k - #support σ`);
+  `card_filter_eq_comp`: `#{i | i = i ∘ σ} = d ^ numCycles σ`; `trace_permOp_eq_pow_numCycles`:
   `trace (permOp d σ) = d ^ numCycles σ`; `gram_eq_pow_numCycles`:
-  `gram d k σ τ = d ^ numCycles (σ⁻¹ * τ)`;
-* the small cases: `k = 1` (`gram d 1 = d • 1`, `Wg d 1 = d⁻¹ • 1`, `Wg_one_apply`) and `k = 2`
-  (`gram d 2` has entries `d²` and `d`, `Wg_two_apply`: `Wg d 2` has diagonal `1/(d²-1)` and
-  off-diagonal `-1/(d (d²-1))`, the familiar degree-two Weingarten function).
+  `gram d k σ τ = d ^ numCycles (σ⁻¹ * τ)`; `gram_self`: `gram d k σ σ = d ^ k`;
+* the small cases: `k = 1` (`gram_k1 : gram d 1 = d • 1`, `Wg_k1 : Wg d 1 = d⁻¹ • 1`, `Wg_k1_apply`) and
+  `k = 2` (`perm_fin_two`, `swap_zero_one_ne_one`; `gram_k2_apply`: `gram d 2` has entries `d²` and `d`;
+  `Wg_k2_apply`: `Wg d 2` has diagonal `1/(d²-1)` and off-diagonal `-1/(d (d²-1))`, the familiar
+  degree-two Weingarten function).
+
+Symmetry and left invariance of `gram` and `Wg` (valid for all `d`, `k`) are in `Weingarten/Basic`.
 -/
 
 open Matrix
@@ -185,6 +194,69 @@ theorem numCycles_one (k : ℕ) : numCycles (1 : Equiv.Perm (Fin k)) = k := by
        fun a => ⟨Quotient.mk _ a, rfl⟩⟩
   rw [Nat.card_congr e, Nat.card_eq_fintype_card, Fintype.card_fin]
 
+/-- `numCycles` through Mathlib's cycle API: the number of nontrivial cycles
+(`Equiv.Perm.cycleType.card`) plus the number of fixed points -/
+theorem numCycles_eq_card_cycleType_add_card_fixed {k : ℕ} (σ : Equiv.Perm (Fin k)) :
+    numCycles σ = σ.cycleType.card + (Finset.univ.filter fun a => σ a = a).card := by
+  classical
+  -- the class of a point, as a nontrivial cycle or a fixed point
+  let Ψ : Fin k → {c // c ∈ σ.cycleFactorsFinset} ⊕ {a // σ a = a} := fun a =>
+    if h : σ a = a then Sum.inr ⟨a, h⟩
+    else Sum.inl ⟨σ.cycleOf a, Equiv.Perm.cycleOf_mem_cycleFactorsFinset_iff.2
+      (Equiv.Perm.mem_support.2 h)⟩
+  have hΨ : ∀ a b, Ψ a = Ψ b ↔ σ.SameCycle a b := by
+    intro a b
+    constructor
+    · intro h
+      by_cases ha : σ a = a <;> by_cases hb : σ b = b <;> simp [Ψ, ha, hb] at h
+      · subst h; exact Equiv.Perm.SameCycle.refl _ _
+      · have hsup : a ∈ (σ.cycleOf b).support := by
+          rw [← h]
+          exact Equiv.Perm.mem_support_cycleOf_iff.2 ⟨Equiv.Perm.SameCycle.refl _ _, Equiv.Perm.mem_support.2 ha⟩
+        exact (Equiv.Perm.mem_support_cycleOf_iff.1 hsup).1.symm
+    · intro h
+      by_cases ha : σ a = a
+      · have hb : σ b = b := by
+          have := (h.eq_of_left ha)
+          subst this; exact ha
+        have : a = b := h.eq_of_left ha
+        subst this
+        simp [Ψ, ha]
+      · have hb : σ b ≠ b := fun hb => ha (by have := h.symm.eq_of_left hb; subst this; exact hb)
+        simp [Ψ, ha, hb, h.cycleOf_eq]
+  have hbij : Function.Bijective (Quotient.lift Ψ (fun a b hab => (hΨ a b).2 hab) :
+      Quotient (Equiv.Perm.SameCycle.setoid σ) → _) := by
+    constructor
+    · intro x y hxy
+      induction x using Quotient.inductionOn
+      induction y using Quotient.inductionOn
+      exact Quotient.sound ((hΨ _ _).1 hxy)
+    · rintro (⟨c, hc⟩ | ⟨a, ha⟩)
+      · obtain ⟨hcyc, hcσ⟩ := Equiv.Perm.mem_cycleFactorsFinset_iff.1 hc
+        obtain ⟨a, ha⟩ := hcyc.nonempty_support
+        have hne : σ a ≠ a := by
+          rw [← hcσ a ha]; exact Equiv.Perm.mem_support.1 ha
+        refine ⟨Quotient.mk _ a, ?_⟩
+        simp [Ψ, hne]
+        exact (Equiv.Perm.cycle_is_cycleOf ha hc).symm
+      · exact ⟨Quotient.mk _ a, by simp [Ψ, ha]⟩
+  unfold numCycles
+  rw [Nat.card_congr (Equiv.ofBijective _ hbij), Nat.card_sum, Nat.card_eq_fintype_card,
+    Nat.card_eq_fintype_card, Fintype.card_coe, Fintype.card_subtype, Equiv.Perm.cycleType_def,
+    Multiset.card_map]
+  rfl
+
+/-- `numCycles σ = #(nontrivial cycles) + (k - #support σ)` -/
+theorem numCycles_eq_card_cycleType_add_sub_card_support {k : ℕ} (σ : Equiv.Perm (Fin k)) :
+    numCycles σ = σ.cycleType.card + (k - σ.support.card) := by
+  classical
+  rw [numCycles_eq_card_cycleType_add_card_fixed]
+  congr 1
+  have h : (Finset.univ.filter fun a => σ a = a) = σ.supportᶜ := by
+    ext a
+    simp [Equiv.Perm.mem_support]
+  rw [h, Finset.card_compl, Fintype.card_fin]
+
 /-- the diagonal entries of the Gram matrix are `d ^ k` -/
 theorem gram_self (σ : Equiv.Perm (Fin k)) : gram d k σ σ = (d : ℂ) ^ k := by
   rw [gram_eq_pow_numCycles, inv_mul_cancel, numCycles_one]
@@ -192,24 +264,26 @@ theorem gram_self (σ : Equiv.Perm (Fin k)) : gram d k σ σ = (d : ℂ) ^ k := 
 /-! ## The cases `k = 1` and `k = 2` -/
 
 /-- `k = 1`: `gram d 1 = d • 1` -/
-theorem gram_one (d : ℕ) :
+theorem gram_k1 (d : ℕ) :
     gram d 1 = (d : ℂ) • (1 : Matrix (Equiv.Perm (Fin 1)) (Equiv.Perm (Fin 1)) ℂ) := by
   ext σ τ
   obtain rfl : σ = τ := Subsingleton.elim σ τ
   simp [gram_self]
 
-/-- `k = 1`: `Wg d 1 = d⁻¹ • 1` for `d ≥ 1` -/
-theorem Wg_one (hd : 1 ≤ d) :
+/-- `k = 1`: `Wg d 1 = d⁻¹ • 1` (also for `d = 0`, where both sides vanish) -/
+theorem Wg_k1 :
     Wg d 1 = (d : ℂ)⁻¹ • (1 : Matrix (Equiv.Perm (Fin 1)) (Equiv.Perm (Fin 1)) ℂ) := by
-  have hd' : (d : ℂ) ≠ 0 := by exact_mod_cast (by omega : d ≠ 0)
-  refine Matrix.inv_eq_right_inv ?_
-  rw [gram_one, Matrix.smul_mul, Matrix.mul_smul, smul_smul, mul_inv_cancel₀ hd', one_smul,
-    Matrix.one_mul]
+  rcases Nat.eq_zero_or_pos d with rfl | hd
+  · simp [Wg, gram_k1]
+  · have hd' : (d : ℂ) ≠ 0 := by exact_mod_cast hd.ne'
+    refine Matrix.inv_eq_right_inv ?_
+    rw [gram_k1, Matrix.smul_mul, Matrix.mul_smul, smul_smul, mul_inv_cancel₀ hd', one_smul,
+      Matrix.one_mul]
 
 /-- `k = 1`: every entry of `Wg d 1` is `1 / d` -/
-theorem Wg_one_apply (hd : 1 ≤ d) (σ τ : Equiv.Perm (Fin 1)) : Wg d 1 σ τ = (d : ℂ)⁻¹ := by
+theorem Wg_k1_apply (σ τ : Equiv.Perm (Fin 1)) : Wg d 1 σ τ = (d : ℂ)⁻¹ := by
   obtain rfl : σ = τ := Subsingleton.elim σ τ
-  simp [Wg_one hd]
+  simp [Wg_k1]
 
 theorem perm_fin_two (σ : Equiv.Perm (Fin 2)) : σ = 1 ∨ σ = Equiv.swap 0 1 := by
   revert σ
@@ -236,7 +310,7 @@ theorem numCycles_swap_zero_one : numCycles (Equiv.swap 0 1 : Equiv.Perm (Fin 2)
   | _ a => exact (Quotient.sound (hall 0 a)).symm
 
 /-- `k = 2`: `gram d 2 σ τ` is `d ^ 2` on the diagonal and `d` off it -/
-theorem gram_two_apply (σ τ : Equiv.Perm (Fin 2)) :
+theorem gram_k2_apply (σ τ : Equiv.Perm (Fin 2)) :
     gram d 2 σ τ = if σ = τ then (d : ℂ) ^ 2 else (d : ℂ) := by
   by_cases h : σ = τ
   · subst h
@@ -248,7 +322,7 @@ theorem gram_two_apply (σ τ : Equiv.Perm (Fin 2)) :
 
 /-- `k = 2`: the Weingarten matrix, `1 / (d² - 1)` on the diagonal and `-1 / (d (d² - 1))` off it
 (`d ≥ 2`) -/
-theorem Wg_two_apply (hd : 2 ≤ d) (σ τ : Equiv.Perm (Fin 2)) :
+theorem Wg_k2_apply (hd : 2 ≤ d) (σ τ : Equiv.Perm (Fin 2)) :
     Wg d 2 σ τ = if σ = τ then 1 / ((d : ℂ) ^ 2 - 1) else -1 / ((d : ℂ) * ((d : ℂ) ^ 2 - 1)) := by
   have hd0 : (d : ℂ) ≠ 0 := by exact_mod_cast (by omega : d ≠ 0)
   have ha : (d : ℂ) ^ 2 - 1 ≠ 0 := by
@@ -267,7 +341,7 @@ theorem Wg_two_apply (hd : 2 ≤ d) (σ τ : Equiv.Perm (Fin 2)) :
     ext σ τ
     rw [Matrix.mul_apply, hsum, Finset.sum_pair swap_zero_one_ne_one.symm]
     rcases perm_fin_two σ with rfl | rfl <;> rcases perm_fin_two τ with rfl | rfl <;>
-      simp [gram_two_apply, hW, swap_zero_one_ne_one.symm] <;> field_simp <;> ring
+      simp [gram_k2_apply, hW, swap_zero_one_ne_one.symm] <;> field_simp <;> ring
   have hWg : Wg d 2 = W := Matrix.inv_eq_right_inv hmul
   rw [hWg]
   rfl

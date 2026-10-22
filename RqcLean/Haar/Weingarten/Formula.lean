@@ -1,13 +1,15 @@
-import RqcLean.Haar.Weingarten.FFT
+import RqcLean.Haar.Weingarten.FirstFundamental
 
 /-!
-# Weingarten calculus: the Weingarten formula and the moments of a Haar unitary
+# General Weingarten calculus: the Weingarten formula and the moments of a Haar unitary
 
 For `k ≤ d` the degree-`k` twirl is the Hilbert–Schmidt projection onto the span of the permutation
 operators, written with the Weingarten matrix `Wg d k = (gram d k)⁻¹`:
 `twirlK k X = Σ_τ (Σ_σ Wg d k τ σ * tr (P_σ† X)) • P_τ`.  Taking `X` a matrix unit gives the
 Weingarten formula for the moments
 `∫ ∏_m U (i m) (j m) * conj (U (i' m) (j' m)) dU = Σ_{σ, τ} [i' = i ∘ τ] [j' = j ∘ σ] Wg d k τ σ`.
+Since `Wg d k` is symmetric (`Wg_symm`), it is immaterial which of the two permutations is paired with the
+rows `i, i'` and which with the columns `j, j'`: `Wg d k τ σ = Wg d k σ τ`.
 
 ## Main results
 
@@ -15,8 +17,9 @@ Weingarten formula for the moments
 * `trace_star_permOp_mul_single`: `tr (P_σ† |j⟩⟨j'|) = [j' = j ∘ σ]`;
 * `twirlK_single_apply`: the entries of the twirl of a matrix unit are the moments;
 * `integral_prod_mul_prod_star` (**moment formula**, `k ≤ d`);
-* `integral_mul_star_k1`: the case `k = 1`, `∫ U i j * conj (U i' j') = [i = i'] [j = j'] / d`;
-* `integral_prod_mul_prod_star_two`: the case `k = 2` with `Wg d 2` written out
+* `integral_mul_star_k1`: the case `k = 1`, `∫ U i j * conj (U i' j') = [i = i'] [j = j'] / d`
+  (no hypothesis on `d`: the statement is vacuous for `d = 0`);
+* `integral_prod_mul_prod_star_k2`: the case `k = 2` with `Wg d 2` written out
   (`d² - 1` in the denominator).
 -/
 
@@ -32,7 +35,7 @@ variable {d k : ℕ}
 `Σ_τ (Σ_σ Wg d k τ σ * tr (P_σ† X)) • P_τ`. -/
 theorem twirlK_eq_sum_Wg (h : k ≤ d) (X : Matrix (Idx d k) (Idx d k) ℂ) :
     twirlK k X = ∑ τ, (∑ σ, Wg d k τ σ * trace (star (permOp d σ) * X)) • permOp d τ := by
-  obtain ⟨c, hc⟩ := exists_eq_sum_permOp h (twirlK_inCommutant (d := d) k X)
+  obtain ⟨c, hc⟩ := exists_eq_sum_permOp_of_le h (twirlK_inCommutant (d := d) k X)
   set b : Equiv.Perm (Fin k) → ℂ := fun σ => trace (star (permOp d σ) * X) with hb
   have h1 : gram d k *ᵥ c = b := by
     funext σ
@@ -67,7 +70,8 @@ theorem twirlK_single_apply (i i' j j' : Idx d k) :
     star_prod]
 
 /-- **Moment formula.**  For `k ≤ d`, the Haar integral of `∏_m U (i m) (j m) * conj (U (i' m) (j' m))`
-is `Σ_{σ, τ} [i' = i ∘ τ] [j' = j ∘ σ] Wg d k τ σ`. -/
+is `Σ_{σ, τ} [i' = i ∘ τ] [j' = j ∘ σ] Wg d k τ σ`.  (`τ` acts on the row indices, `σ` on the column
+indices; by `Wg_symm` the order of the two arguments of `Wg` is immaterial.) -/
 theorem integral_prod_mul_prod_star (h : k ≤ d) (i j i' j' : Idx d k) :
     ∫ U : UG d, (∏ m, (U : Matrix (Fin d) (Fin d) ℂ) (i m) (j m))
         * ∏ m, star ((U : Matrix (Fin d) (Fin d) ℂ) (i' m) (j' m)) ∂haarU
@@ -82,20 +86,20 @@ theorem integral_prod_mul_prod_star (h : k ≤ d) (i j i' j' : Idx d k) :
   exact Finset.sum_congr rfl fun τ _ => by ring
 
 /-- the case `k = 1` of the moment formula -/
-theorem integral_mul_star_k1 (hd : 1 ≤ d) (i j i' j' : Fin d) :
+theorem integral_mul_star_k1 (i j i' j' : Fin d) :
     ∫ U : UG d, (U : Matrix (Fin d) (Fin d) ℂ) i j * star ((U : Matrix (Fin d) (Fin d) ℂ) i' j') ∂haarU
       = (if i' = i then 1 else 0) * (if j' = j then 1 else 0) * (d : ℂ)⁻¹ := by
-  have h := integral_prod_mul_prod_star (d := d) (k := 1) hd (fun _ => i) (fun _ => j)
+  have h := integral_prod_mul_prod_star (d := d) (k := 1) (Fin.pos i) (fun _ => i) (fun _ => j)
     (fun _ => i') (fun _ => j')
   simp only [Fin.prod_univ_one] at h
   rw [h]
   have e : ∀ (a b : Fin d) (σ : Equiv.Perm (Fin 1)),
       ((fun _ : Fin 1 => a) = (fun _ => b) ∘ ⇑σ) ↔ a = b := fun a b σ => by
     simp [funext_iff]
-  simp only [Fintype.sum_unique, Wg_one_apply hd, e]
+  simp only [Fintype.sum_unique, Wg_k1_apply, e]
 
 /-- the case `k = 2` of the moment formula (`d ≥ 2`), with `Wg d 2` written out -/
-theorem integral_prod_mul_prod_star_two (hd : 2 ≤ d) (i j i' j' : Idx d 2) :
+theorem integral_prod_mul_prod_star_k2 (hd : 2 ≤ d) (i j i' j' : Idx d 2) :
     ∫ U : UG d, (∏ m, (U : Matrix (Fin d) (Fin d) ℂ) (i m) (j m))
         * ∏ m, star ((U : Matrix (Fin d) (Fin d) ℂ) (i' m) (j' m)) ∂haarU
       = ((if i' = i then 1 else 0) * (if j' = j then 1 else 0)
@@ -111,7 +115,7 @@ theorem integral_prod_mul_prod_star_two (hd : 2 ≤ d) (i j i' j' : Idx d 2) :
   rw [integral_prod_mul_prod_star hd, hsum, Finset.sum_pair swap_zero_one_ne_one.symm,
     Finset.sum_pair swap_zero_one_ne_one.symm, Finset.sum_pair swap_zero_one_ne_one.symm]
   rw [Equiv.Perm.coe_one, Function.comp_id, Function.comp_id]
-  simp only [Wg_two_apply hd, swap_zero_one_ne_one, swap_zero_one_ne_one.symm, ite_true, ite_false]
+  simp only [Wg_k2_apply hd, swap_zero_one_ne_one, swap_zero_one_ne_one.symm, ite_true, ite_false]
   ring
 
 end Rqc.Weingarten

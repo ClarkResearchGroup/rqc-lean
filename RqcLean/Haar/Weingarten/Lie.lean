@@ -3,7 +3,7 @@ import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 
 /-!
-# Weingarten calculus: the infinitesimal action of `𝔲(d)` on `(ℂ^d)^{⊗k}` (step L)
+# General Weingarten calculus: the infinitesimal action of `𝔲(d)` on `(ℂ^d)^{⊗k}` (step L)
 
 For a matrix `E`, `lieAct k E = Σ_m 1 ⊗ ⋯ ⊗ E ⊗ ⋯ ⊗ 1` (`E` in slot `m`) is the derivative of `tpow k`
 at the identity in direction `E`.  Differentiating `tpow k (γ t) * Z = Z * tpow k (γ t)` along curves of
@@ -193,11 +193,11 @@ theorem InCommutant.lieAct_comm_single_of_ne {Z : Matrix (Idx d k) (Idx d k) ℂ
   set P : Matrix (Fin d) (Fin d) ℂ := Matrix.single a a 1 + Matrix.single b b 1 with hPdef
   set J : Matrix (Fin d) (Fin d) ℂ := Matrix.single b a 1 - Matrix.single a b 1 with hJdef
   set K : Matrix (Fin d) (Fin d) ℂ := Matrix.single a b 1 + Matrix.single b a 1 with hKdef
-  have hP : star P = P := by
+  have hP : Star.star P = P := by
     simp [hPdef, Matrix.star_eq_conjTranspose, star_add]
   have hPP : P * P = P := by
     simp [hPdef, add_mul, mul_add, hab, hba]
-  have hJ : star J = -J := by
+  have hJ : Star.star J = -J := by
     simp [hJdef, Matrix.star_eq_conjTranspose]
   have hPJ : P * J = J := by
     simp [hPdef, hJdef, add_mul, mul_sub, hab, hba]
@@ -207,8 +207,8 @@ theorem InCommutant.lieAct_comm_single_of_ne {Z : Matrix (Idx d k) (Idx d k) ℂ
   have hJJ : J * J = -P := by
     simp [hJdef, hPdef, sub_mul, mul_sub, hab, hba]
     abel
-  have hK : star (Complex.I • K) = -(Complex.I • K) := by
-    have hKs : star K = K := by
+  have hK : Star.star (Complex.I • K) = -(Complex.I • K) := by
+    have hKs : Star.star K = K := by
       simp [hKdef, Matrix.star_eq_conjTranspose, add_comm]
     rw [star_smul, hKs]
     simp

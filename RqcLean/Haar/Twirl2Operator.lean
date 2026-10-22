@@ -1,4 +1,5 @@
 import RqcLean.Haar.Commutant
+import RqcLean.Haar.MatrixIntegral
 import Mathlib.LinearAlgebra.Matrix.Kronecker
 import Mathlib.LinearAlgebra.UnitaryGroup
 
@@ -102,27 +103,6 @@ theorem twirl2op_trace_swapOp_mul_kronecker (A B : Matrix (Fin d) (Fin d) ℂ) :
 
 end swap
 
-/-! ## Entrywise integrals on `Fin d × Fin d` -/
-
-section integral
-
-variable {ι : Type*} [Fintype ι]
-
-theorem twirl2op_trace_integral_of (G : UG d → Matrix ι ι ℂ) (hG : Continuous G) :
-    (Matrix.of fun p q => ∫ U : UG d, G U p q ∂haarU).trace = ∫ U : UG d, (G U).trace ∂haarU := by
-  simp only [Matrix.trace, Matrix.diag, Matrix.of_apply]
-  rw [integral_finsetSum _ fun i _ => integrable_entry G hG i i]
-
-theorem twirl2op_mul_integral_of (A : Matrix ι ι ℂ) (G : UG d → Matrix ι ι ℂ) (hG : Continuous G) :
-    A * (Matrix.of fun p q => ∫ U : UG d, G U p q ∂haarU)
-      = Matrix.of fun p q => ∫ U : UG d, (A * G U) p q ∂haarU := by
-  ext i j
-  simp only [Matrix.mul_apply, Matrix.of_apply]
-  rw [integral_finsetSum _ fun k _ => (integrable_entry G hG k j).const_mul _]
-  exact Finset.sum_congr rfl fun k _ => (integral_const_mul _ _).symm
-
-end integral
-
 /-! ## `U ⊗ U` -/
 
 /-- `U ⊗ U` as an operator on `ℂ^d ⊗ ℂ^d` (helper abbreviation for `twirl2_operator`). -/
@@ -180,10 +160,10 @@ theorem twirl2_operator (hd : 2 ≤ d) (X : Matrix (Fin d × Fin d) (Fin d × Fi
   obtain ⟨x, y, hxy⟩ := eq_of_invariant T hinv hd
   -- the two trace identities
   have hT1 : T.trace = X.trace := by
-    rw [hT, twirl2op_trace_integral_of _ hF]
+    rw [hT, trace_integral_entrywise hF]
     simp only [twirl2op_trace_kk_conj, integral_const, probReal_univ, one_smul]
   have hTS : (swapOp * T).trace = (swapOp * X).trace := by
-    rw [hT, twirl2op_mul_integral_of _ _ hF, twirl2op_trace_integral_of _ (continuous_const.matrix_mul hF)]
+    rw [hT, mul_integral_entrywise _ hF, trace_integral_entrywise (continuous_const.matrix_mul hF)]
     simp only [twirl2op_trace_swapOp_mul_kk_conj, integral_const, probReal_univ, one_smul]
   have hd0 : (d : ℂ) ≠ 0 := natCast_ne_zero_of_two_le hd
   have hd1 : (d : ℂ) ^ 2 - 1 ≠ 0 := natCast_sq_sub_one_ne_zero hd

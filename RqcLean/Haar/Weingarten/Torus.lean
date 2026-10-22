@@ -24,7 +24,10 @@ Three elementary constraints on a matrix `Z` in the commutant of `{U^{⊗k} : U 
 
 * `diagU θ`: the diagonal unitary; `tpow_diagU`: its tensor power is the diagonal matrix with entries
   `exp (i ∑ m, θ (i m))`;
-* `count_eq_of_inCommutant_apply_ne_zero`: `Z i j ≠ 0 → ∀ a, #{m | i m = a} = #{m | j m = a}`;
+* `inCommutant_apply_mul_sub`: `Z i j * (exp (i ∑ θ (i m)) - exp (i ∑ θ (j m))) = 0` for `Z` in the commutant;
+  `eq_of_exp_mul_pi_div_eq`: `exp (i n π / k)` detects `n ∈ {0, …, k}`;
+* `count_eq_of_inCommutant_apply_ne_zero`: `Z i j ≠ 0 → ∀ a, #{m | i m = a} = #{m | j m = a}`, and its
+  contrapositive `inCommutant_apply_eq_zero_of_counts_ne`;
 * `exists_perm_of_counts_eq`: equal counts of every value gives `j = i ∘ π` for some
   `π : Equiv.Perm (Fin k)`; `exists_perm_of_inCommutant_apply_ne_zero` combines the two;
 * `tpow_permU_apply`, `inCommutant_apply_perm_comp`: the symmetry step;
@@ -82,8 +85,9 @@ theorem inCommutant_apply_mul_sub {Z : Matrix (Idx d k) (Idx d k) ℂ} (hZ : InC
   rw [mul_sub]
   linear_combination h
 
-/-- the exponential of `i t n` detects `n` among the integers `0, …, k` for `t = π / k` -/
-theorem eq_of_exp_eq {k : ℕ} (hk : 0 < k) {ni nj : ℕ} (hi : ni ≤ k) (hj : nj ≤ k)
+/-- the exponential of `i n π / k` detects `n` among the integers `0, …, k`: if `exp (i ni π / k) =
+exp (i nj π / k)` with `ni, nj ≤ k` then `ni = nj` -/
+theorem eq_of_exp_mul_pi_div_eq {k : ℕ} (hk : 0 < k) {ni nj : ℕ} (hi : ni ≤ k) (hj : nj ≤ k)
     (h : Complex.exp (((ni * (Real.pi / k) : ℝ) : ℂ) * Complex.I)
       = Complex.exp (((nj * (Real.pi / k) : ℝ) : ℂ) * Complex.I)) : ni = nj := by
   obtain ⟨n, hn⟩ := Complex.exp_eq_exp_iff_exists_int.mp h
@@ -135,7 +139,7 @@ theorem count_eq_of_inCommutant_apply_ne_zero {Z : Matrix (Idx d k) (Idx d k) �
       calc (Finset.univ.filter fun m => l m = a).card ≤ (Finset.univ : Finset (Fin k)).card :=
             Finset.card_filter_le _ _
         _ = k := by simp
-    exact eq_of_exp_eq hk (hle i) (hle j) (sub_eq_zero.mp hne)
+    exact eq_of_exp_mul_pi_div_eq hk (hle i) (hle j) (sub_eq_zero.mp hne)
 
 /-- two index tuples with the same counts of every value differ by a permutation of the slots -/
 theorem exists_perm_of_counts_eq {i j : Idx d k}

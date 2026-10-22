@@ -1,5 +1,7 @@
-import RqcLean.Haar.Twirl2Operator
+import RqcLean.Haar.Commutant
+import RqcLean.Haar.MatrixIntegral
 import Mathlib.GroupTheory.Perm.Basic
+import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 import Mathlib.LinearAlgebra.Matrix.Trace
 
 /-!
@@ -26,19 +28,30 @@ formula for the twirl and the resulting formula for the moments.
   (`Matrix.of fun i j => ∫ U, (tpow k U * X * star (tpow k U)) i j ∂haarU`).
 * `gram d k σ τ = trace (star (permOp d σ) * permOp d τ)` (`gram_apply`; it equals
   `d ^ #cycles(σ⁻¹ * τ)`), a matrix indexed by `Equiv.Perm (Fin k)`, and `Wg d k := (gram d k)⁻¹`
-  (matrix inverse; the Weingarten matrix, meaningful for `k ≤ d` where `gram d k` is invertible).
+  (matrix inverse; the Weingarten matrix).  For `k ≤ d` the Gram matrix is invertible and `Wg d k` is
+  its honest inverse; for `k > d` the permutation operators are linearly dependent (the antisymmetrizer
+  on more than `d` tensor factors vanishes), the Gram matrix is singular, and Mathlib's `⁻¹` returns the
+  junk value `0` (not a pseudo-inverse).  Nothing is claimed here for `k > d`.
+  Both `gram` and `Wg` are symmetric (`gram_symm`, `Wg_symm`) and invariant under simultaneous left
+  multiplication of both arguments (`gram_mul_left`, `Wg_mul_left`), hence functions of `σ⁻¹ * τ`
+  (`Wg_apply_eq_Wg_one`); these facts hold for all `d` and `k`.
 
 ## Main results of this module
 
-* `tpow_mul`, `tpow_one`, `star_tpow`, `star_tpow_mul_tpow`, `tpow_mul_star_tpow`: algebra of `tpow`;
-* `permOp_mul`, `permOp_one`, `star_permOp`, `permOp_mul_tpow`, `permOp_inCommutant`; closure of
-  `InCommutant` under `+`, `-`, scalars, finite sums and `star` (`InCommutant.add`, ..., `inCommutant_star`);
+* `tpow_mul`, `tpow_one`, `star_tpow`, `star_tpow_mul_tpow`, `tpow_mul_star_tpow`,
+  `tpow_mem_unitaryGroup`, `tpow_unitary_mul`: algebra of `tpow`; `continuous_tpow`,
+  `continuous_tpow_conj`: continuity in `U`;
+* `permOp_mul`, `permOp_one`, `star_permOp`, `permOp_mul_tpow`, `permOp_unitary_comm`,
+  `permOp_inCommutant`; `inCommutant_one` and closure of `InCommutant` under `+`, `-`, scalars, finite
+  sums and `star` (`InCommutant.add`, `.smul`, `.sub`, `inCommutant_sum`, `InCommutant.star`);
 * `twirlK_inCommutant`: the twirl lies in the commutant;
 * `twirlK_eq_self`: the twirl fixes the commutant;
 * `trace_mul_twirlK`: `trace (Y * twirlK k X) = trace (Y * X)` for `Y` in the commutant, and its case
   `trace_star_permOp_mul_twirlK`;
-* `gram_eq_trace_permOp`, `trace_permOp`, `Wg_mul_gram`, `gram_mul_Wg` (the latter two assume
-  `IsUnit (gram d k).det`; invertibility for `k ≤ d` is proved in a later module).
+* `gram_eq_trace_permOp`, `trace_permOp`, `trace_permOp_inv`, `Wg_mul_gram`, `gram_mul_Wg` (the latter
+  two assume `IsUnit (gram d k).det`; invertibility for `k ≤ d` is proved in a later module);
+* `gram_symm`, `gram_mul_left`, `Wg_symm`, `Wg_mul_left`, `Wg_apply_eq_Wg_one`: symmetry and left
+  invariance of the Gram and Weingarten matrices (all `d`, `k`).
 -/
 
 open MeasureTheory Matrix
@@ -212,13 +225,13 @@ theorem inCommutant_sum {k : ℕ} {ι : Type*} (s : Finset ι) (Z : ι → Matri
   exact Finset.sum_congr rfl fun a ha => h a ha U
 
 /-- `star Z` is in the commutant when `Z` is -/
-theorem inCommutant_star {k : ℕ} {Z : Matrix (Idx d k) (Idx d k) ℂ} (hZ : InCommutant d k Z) :
-    InCommutant d k (star Z) := fun U => by
-  have h : ∀ V : UG d, star Z * star (tpow k (V : Matrix (Fin d) (Fin d) ℂ))
-      = star (tpow k (V : Matrix (Fin d) (Fin d) ℂ)) * star Z := fun V => by
+theorem InCommutant.star {k : ℕ} {Z : Matrix (Idx d k) (Idx d k) ℂ} (hZ : InCommutant d k Z) :
+    InCommutant d k (Star.star Z) := fun U => by
+  have h : ∀ V : UG d, Star.star Z * Star.star (tpow k (V : Matrix (Fin d) (Fin d) ℂ))
+      = Star.star (tpow k (V : Matrix (Fin d) (Fin d) ℂ)) * Star.star Z := fun V => by
     have := congrArg Star.star (hZ V)
     rwa [star_mul, star_mul] at this
-  have h2 := h (star U)
+  have h2 := h (Star.star U)
   rw [Unitary.coe_star, star_tpow, star_star] at h2
   exact h2.symm
 
@@ -267,8 +280,7 @@ theorem trace_mul_twirlK {k : ℕ} {Y : Matrix (Idx d k) (Idx d k) ℂ} (hY : In
   change (Y * Matrix.of fun p q => ∫ U : UG d,
     (tpow k (U : Matrix (Fin d) (Fin d) ℂ) * X * star (tpow k (U : Matrix (Fin d) (Fin d) ℂ))) p q
       ∂haarU).trace = _
-  rw [twirl2op_mul_integral_of Y _ hF,
-    twirl2op_trace_integral_of _ (continuous_const.matrix_mul hF)]
+  rw [mul_integral_entrywise Y hF, trace_integral_entrywise (continuous_const.matrix_mul hF)]
   have h : ∀ U : UG d, (Y * (tpow k (U : Matrix (Fin d) (Fin d) ℂ) * X *
       star (tpow k (U : Matrix (Fin d) (Fin d) ℂ)))).trace = (Y * X).trace := fun U => by
     set R := tpow k (U : Matrix (Fin d) (Fin d) ℂ) with hR
@@ -289,12 +301,21 @@ theorem trace_star_permOp_mul_twirlK {k : ℕ} (σ : Equiv.Perm (Fin k))
 /-! ## The Gram matrix and the Weingarten matrix -/
 
 /-- the Gram matrix of the permutation operators for the Hilbert-Schmidt inner product,
-`gram d k σ τ = trace (star (permOp d σ) * permOp d τ) (= d ^ #cycles(σ⁻¹ * τ))` -/
+`gram d k σ τ = trace (star (permOp d σ) * permOp d τ) (= d ^ #cycles(σ⁻¹ * τ))`.  It is symmetric
+(`gram_symm`) and `gram d k (ρ * σ) (ρ * τ) = gram d k σ τ` (`gram_mul_left`). -/
 def gram (d k : ℕ) : Matrix (Equiv.Perm (Fin k)) (Equiv.Perm (Fin k)) ℂ :=
   Matrix.of fun σ τ => (star (permOp d σ) * permOp d τ).trace
 
-/-- the Weingarten matrix, the inverse of the Gram matrix (an actual inverse when
-`IsUnit (gram d k).det`, which holds for `k ≤ d`) -/
+/-- the Weingarten matrix `Wg d k := (gram d k)⁻¹` (Mathlib's matrix inverse).
+
+* For `k ≤ d` the Gram matrix is invertible (`isUnit_det_gram`) and `Wg d k` is its two-sided inverse
+  (`Wg_mul_gram_of_le`, `gram_mul_Wg_of_le`).
+* For `k > d` the permutation operators are linearly dependent, `gram d k` is singular, and Mathlib's
+  `⁻¹` returns the junk value `0` (it is **not** a pseudo-inverse); no statement of this development
+  concerns `Wg d k` for `d < k`.
+* `Wg` is symmetric, `Wg d k σ τ = Wg d k τ σ` (`Wg_symm`), and invariant under left multiplication,
+  `Wg d k (ρ * σ) (ρ * τ) = Wg d k σ τ` (`Wg_mul_left`); so it is a function of `σ⁻¹ * τ`:
+  `Wg d k σ τ = Wg d k 1 (σ⁻¹ * τ)` (`Wg_apply_eq_Wg_one`).  These hold for all `d` and `k`. -/
 def Wg (d k : ℕ) : Matrix (Equiv.Perm (Fin k)) (Equiv.Perm (Fin k)) ℂ := (gram d k)⁻¹
 
 theorem gram_apply {k : ℕ} (σ τ : Equiv.Perm (Fin k)) :
@@ -308,10 +329,62 @@ theorem trace_permOp {k : ℕ} (σ : Equiv.Perm (Fin k)) :
     (permOp d σ).trace = ((Finset.univ.filter fun i : Idx d k => i = i ∘ σ).card : ℂ) := by
   simp [Matrix.trace, Matrix.diag, permOp_apply, Finset.sum_boole]
 
+/-- `trace (permOp σ⁻¹) = trace (permOp σ)`: `i = i ∘ σ⁻¹` iff `i = i ∘ σ` -/
+theorem trace_permOp_inv {k : ℕ} (σ : Equiv.Perm (Fin k)) :
+    (permOp d σ⁻¹).trace = (permOp d σ).trace := by
+  rw [trace_permOp, trace_permOp]
+  congr 2
+  refine Finset.filter_congr fun i _ => ?_
+  constructor
+  · intro h
+    funext m
+    have := congrFun h (σ m)
+    simpa using this.symm
+  · intro h
+    funext m
+    have := congrFun h (σ⁻¹ m)
+    simpa using this.symm
+
+/-- the Gram matrix is symmetric (for all `d`, `k`) -/
+theorem gram_symm {k : ℕ} (σ τ : Equiv.Perm (Fin k)) : gram d k σ τ = gram d k τ σ := by
+  rw [gram_eq_trace_permOp, gram_eq_trace_permOp, ← trace_permOp_inv, _root_.mul_inv_rev, inv_inv]
+
+/-- the Gram matrix is invariant under multiplying both arguments from the left by `ρ` -/
+theorem gram_mul_left {k : ℕ} (ρ σ τ : Equiv.Perm (Fin k)) :
+    gram d k (ρ * σ) (ρ * τ) = gram d k σ τ := by
+  rw [gram_eq_trace_permOp, gram_eq_trace_permOp, _root_.mul_inv_rev, mul_assoc, inv_mul_cancel_left]
+
 theorem Wg_mul_gram {k : ℕ} (h : IsUnit (gram d k).det) : Wg d k * gram d k = 1 :=
   Matrix.nonsing_inv_mul _ h
 
 theorem gram_mul_Wg {k : ℕ} (h : IsUnit (gram d k).det) : gram d k * Wg d k = 1 :=
   Matrix.mul_nonsing_inv _ h
+
+/-- the Weingarten matrix is symmetric (for all `d`, `k`, including the singular case `k > d`) -/
+theorem Wg_symm {k : ℕ} (σ τ : Equiv.Perm (Fin k)) : Wg d k σ τ = Wg d k τ σ := by
+  have h : (gram d k)ᵀ = gram d k := by
+    ext σ τ
+    rw [Matrix.transpose_apply]
+    exact gram_symm (d := d) τ σ
+  have h2 : (Wg d k)ᵀ = Wg d k := by
+    rw [Wg, Matrix.transpose_nonsing_inv, h]
+  exact (congrFun (congrFun h2 σ) τ).symm
+
+/-- the Weingarten matrix is invariant under multiplying both arguments from the left by `ρ`
+(for all `d`, `k`) -/
+theorem Wg_mul_left {k : ℕ} (ρ σ τ : Equiv.Perm (Fin k)) :
+    Wg d k (ρ * σ) (ρ * τ) = Wg d k σ τ := by
+  have h : (gram d k).submatrix (Equiv.mulLeft ρ) (Equiv.mulLeft ρ) = gram d k := by
+    ext σ τ
+    rw [Matrix.submatrix_apply]
+    exact gram_mul_left (d := d) ρ σ τ
+  have h2 : (Wg d k).submatrix (Equiv.mulLeft ρ) (Equiv.mulLeft ρ) = Wg d k := by
+    rw [Wg, ← Matrix.inv_submatrix_equiv, h]
+  exact congrFun (congrFun h2 σ) τ
+
+/-- the Weingarten matrix is a function of `σ⁻¹ * τ` -/
+theorem Wg_apply_eq_Wg_one {k : ℕ} (σ τ : Equiv.Perm (Fin k)) :
+    Wg d k σ τ = Wg d k 1 (σ⁻¹ * τ) := by
+  rw [← Wg_mul_left σ⁻¹ σ τ, inv_mul_cancel]
 
 end Rqc.Weingarten
