@@ -50,7 +50,7 @@ def phaseU (k : Fin d) : UG d :=
     simp only [Matrix.diagonal_apply, Matrix.one_apply]
     by_cases hij : i = j
     · subst hij
-      by_cases hik : i = k <;> simp [hik, Complex.mul_conj, Complex.normSq_I]
+      by_cases hik : i = k <;> simp [hik]
     · simp [hij]⟩
 
 /-- the rational rotation `[[3/5, 4/5], [-4/5, 3/5]]` in coordinates `i, j` -/
@@ -62,16 +62,16 @@ def rotM (i j : Fin d) : Matrix (Fin d) (Fin d) ℂ :=
 
 theorem rotM_row_i (i j : Fin d) (hij : i ≠ j) (b : Fin d) :
     rotM i j i b = (if b = i then ((3/5 : ℝ) : ℂ) else 0) + (if b = j then ((4/5 : ℝ) : ℂ) else 0) := by
-  simp only [rotM, Matrix.of_apply, if_true]
+  simp only [rotM, Matrix.of_apply, ite_true]
   by_cases hbi : b = i
   · subst hbi; simp [hij]
   · by_cases hbj : b = j <;> simp [hbi, hbj, hij.symm]
 
 theorem rotM_row_j (i j : Fin d) (hij : i ≠ j) (b : Fin d) :
     rotM i j j b = (if b = i then ((-4/5 : ℝ) : ℂ) else 0) + (if b = j then ((3/5 : ℝ) : ℂ) else 0) := by
-  simp only [rotM, Matrix.of_apply, hij.symm, if_false, if_true]
+  simp only [rotM, Matrix.of_apply, hij.symm, ite_false, ite_true]
   by_cases hbi : b = i
-  · subst hbi; simp [hij, hij.symm]
+  · subst hbi; simp [hij]
   · by_cases hbj : b = j <;> simp [hbi, hbj, hij.symm]
 
 theorem rotM_row_other (i j : Fin d) (a : Fin d) (hai : a ≠ i) (haj : a ≠ j) (b : Fin d) :
@@ -87,31 +87,31 @@ theorem rotM_unitary (i j : Fin d) (hij : i ≠ j) : rotM i j ∈ Matrix.unitary
   by_cases hai : a = i
   · subst hai
     simp only [rotM_row_i _ _ hij, add_mul, Finset.sum_add_distrib, ite_mul, zero_mul,
-      Finset.sum_ite_eq', Finset.mem_univ, if_true]
+      Finset.sum_ite_eq', Finset.mem_univ, ite_true]
     by_cases hbi : b = a
     · subst hbi
-      simp [rotM_row_i _ _ hij, hij, Ne.symm hij, Complex.star_def]; push_cast; norm_num
+      simp [rotM_row_i _ _ hij, hij, Ne.symm hij]; norm_num
     · by_cases hbj : b = j
       · subst hbj
-        simp [rotM_row_j _ _ hij, hij, Ne.symm hij, Complex.star_def]; push_cast; norm_num
-      · simp [rotM_row_other _ _ b hbi hbj, Ne.symm hbi, Ne.symm hbj, hbi, hbj]
+        simp [rotM_row_j _ _ hij, hij, Ne.symm hij]; norm_num
+      · simp [rotM_row_other _ _ b hbi hbj, Ne.symm hbi, hbi, hbj]
   · by_cases haj : a = j
     · subst haj
       simp only [rotM_row_j _ _ hij, add_mul, Finset.sum_add_distrib, ite_mul, zero_mul,
-        Finset.sum_ite_eq', Finset.mem_univ, if_true]
+        Finset.sum_ite_eq', Finset.mem_univ, ite_true]
       by_cases hbi : b = i
       · subst hbi
-        simp [rotM_row_i _ _ hij, hij, Ne.symm hij, Complex.star_def]; push_cast; norm_num
+        simp [rotM_row_i _ _ hij, hij, Ne.symm hij]; norm_num
       · by_cases hbj : b = a
         · subst hbj
-          simp [rotM_row_j _ _ hij, hij, Ne.symm hij, Complex.star_def]; push_cast; norm_num
-        · simp [rotM_row_other _ _ b hbi hbj, Ne.symm hbj, Ne.symm hbi, hbi, hbj]
+          simp [rotM_row_j _ _ hij, hij, Ne.symm hij]; norm_num
+        · simp [rotM_row_other _ _ b hbi hbj, Ne.symm hbj, hbi, hbj]
     · simp only [rotM_row_other _ _ a hai haj, ite_mul, one_mul, zero_mul, Finset.sum_ite_eq,
-        Finset.mem_univ, if_true]
+        Finset.mem_univ, ite_true]
       by_cases hbi : b = i
-      · subst hbi; simp [rotM_row_i _ _ hij, hai, haj, Ne.symm hai, Ne.symm haj]
+      · subst hbi; simp [rotM_row_i _ _ hij, hai, haj]
       · by_cases hbj : b = j
-        · subst hbj; simp [rotM_row_j _ _ hij, hai, haj, Ne.symm haj, Ne.symm hai]
+        · subst hbj; simp [rotM_row_j _ _ hij, hai, haj]
         · simp [rotM_row_other _ _ b hbi hbj, Matrix.one_apply, eq_comm]
 
 def rotU (i j : Fin d) (hij : i ≠ j) : UG d := ⟨rotM i j, rotM_unitary i j hij⟩
@@ -127,7 +127,7 @@ theorem eq_smul_one_of_comm_unitary (M : Matrix (Fin d) (Fin d) ℂ)
     have hk := congrFun (congrFun (h (reflectU j)) i) j
     simp only [cj, reflectU, Matrix.star_eq_conjTranspose, Matrix.diagonal_conjTranspose,
       Matrix.mul_diagonal, Matrix.diagonal_mul] at hk
-    simp only [star_trivial, hij, if_false, if_true, mul_one, neg_mul, one_mul] at hk
+    simp only [hij, ite_false, one_mul] at hk
     -- hk : -(M i j) = M i j  (up to `star`)
     have : (M i j) * (-1) = M i j := by simpa using hk
     linear_combination (-1/2 : ℂ) * this
@@ -198,7 +198,7 @@ theorem conj_diag_apply (φ : Fin d → ℂ) (T : Matrix (Fin d × Fin d) (Fin d
       (i, j) (k, l) = φ i * φ j * T (i, j) (k, l) * (star (φ k) * star (φ l)) := by
   rw [Matrix.diagonal_kronecker_diagonal, Matrix.star_eq_conjTranspose, Matrix.diagonal_conjTranspose,
     Matrix.mul_diagonal, Matrix.diagonal_mul]
-  simp [Function.comp, star_mul', mul_comm, mul_left_comm, mul_assoc]
+  simp [star_mul', mul_assoc]
 
 /-- `P_σ ⊗ P_σ` is the permutation matrix of `σ × σ` -/
 theorem permMatrix_kronecker (σ : Equiv.Perm (Fin d)) :
@@ -225,7 +225,7 @@ def cnt (m i j : Fin d) : ℕ := (if i = m then 1 else 0) + (if j = m then 1 els
 theorem exists_cnt_ne {i j k l : Fin d} (h1 : (k, l) ≠ (i, j)) (h2 : (k, l) ≠ (j, i)) :
     ∃ m, cnt m i j ≠ cnt m k l := by
   by_contra hcon
-  push_neg at hcon
+  push Not at hcon
   have hi := hcon i
   have hj := hcon j
   simp only [cnt] at hi hj
@@ -310,7 +310,7 @@ theorem eq_of_invariant (T : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ)
   have hz : ∀ i, T (i, i) (i, i) = z := by
     intro i
     obtain ⟨σ, hσi, _⟩ := exists_perm_pair hij₀ (show i ≠ (if i = i₀ then j₀ else i₀) by
-      split_ifs with hi <;> simp [hi, hij₀, Ne.symm hij₀])
+      split_ifs with hi <;> simp [hi, hij₀])
     have := hperm σ (i₀, i₀) (i₀, i₀)
     simp only [Equiv.prodCongr_apply, Prod.map, hσi] at this
     exact this
@@ -326,26 +326,25 @@ theorem eq_of_invariant (T : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ)
         star_mul']
     rw [hexp] at hV
     have hstar : ∀ b, star (rotM i₀ j₀ i₀ b) = rotM i₀ j₀ i₀ b := by
-      intro b; rw [rotM_row_i _ _ hij₀]; split_ifs <;> simp [Complex.star_def]
+      intro b; rw [rotM_row_i _ _ hij₀]; split_ifs <;> simp
     simp only [hstar] at hV
     simp only [rotM_row_i _ _ hij₀, add_mul, mul_add, Finset.sum_add_distrib, ite_mul, mul_ite,
-      zero_mul, mul_zero, Finset.sum_ite_eq, Finset.sum_ite_eq', Finset.mem_univ, if_true,
-      Finset.sum_const_zero, add_zero, zero_add] at hV
+      zero_mul, mul_zero, Finset.sum_ite_eq', Finset.mem_univ, ite_true] at hV
     push_cast at hV
     -- now hV is a linear relation among the 16 entries T (a,b) (c,e), a,b,c,e ∈ {i₀, j₀}
     have h0 : ∀ a b c e : Fin d, (c, e) ≠ (a, b) → (c, e) ≠ (b, a) → T (a, b) (c, e) = 0 :=
       fun a b c e h1 h2 => support_of_invariant T h h1 h2
     have hji₀ := hij₀.symm
-    have e1 := h0 i₀ i₀ i₀ j₀ (by simp [hij₀, hji₀]) (by simp [hij₀, hji₀])
-    have e2 := h0 i₀ i₀ j₀ i₀ (by simp [hij₀, hji₀]) (by simp [hij₀, hji₀])
-    have e3 := h0 i₀ i₀ j₀ j₀ (by simp [hij₀, hji₀]) (by simp [hij₀, hji₀])
-    have e4 := h0 i₀ j₀ i₀ i₀ (by simp [hij₀, hji₀]) (by simp [hij₀, hji₀])
-    have e5 := h0 i₀ j₀ j₀ j₀ (by simp [hij₀, hji₀]) (by simp [hij₀, hji₀])
-    have e6 := h0 j₀ i₀ i₀ i₀ (by simp [hij₀, hji₀]) (by simp [hij₀, hji₀])
-    have e7 := h0 j₀ i₀ j₀ j₀ (by simp [hij₀, hji₀]) (by simp [hij₀, hji₀])
-    have e8 := h0 j₀ j₀ i₀ i₀ (by simp [hij₀, hji₀]) (by simp [hij₀, hji₀])
-    have e9 := h0 j₀ j₀ i₀ j₀ (by simp [hij₀, hji₀]) (by simp [hij₀, hji₀])
-    have e10 := h0 j₀ j₀ j₀ i₀ (by simp [hij₀, hji₀]) (by simp [hij₀, hji₀])
+    have e1 := h0 i₀ i₀ i₀ j₀ (by simp [hji₀]) (by simp [hji₀])
+    have e2 := h0 i₀ i₀ j₀ i₀ (by simp [hji₀]) (by simp [hji₀])
+    have e3 := h0 i₀ i₀ j₀ j₀ (by simp [hji₀]) (by simp [hji₀])
+    have e4 := h0 i₀ j₀ i₀ i₀ (by simp [hij₀]) (by simp [hij₀])
+    have e5 := h0 i₀ j₀ j₀ j₀ (by simp [hji₀]) (by simp [hji₀])
+    have e6 := h0 j₀ i₀ i₀ i₀ (by simp [hij₀]) (by simp [hij₀])
+    have e7 := h0 j₀ i₀ j₀ j₀ (by simp [hji₀]) (by simp [hji₀])
+    have e8 := h0 j₀ j₀ i₀ i₀ (by simp [hij₀]) (by simp [hij₀])
+    have e9 := h0 j₀ j₀ i₀ j₀ (by simp [hij₀]) (by simp [hij₀])
+    have e10 := h0 j₀ j₀ j₀ i₀ (by simp [hij₀]) (by simp [hij₀])
     have f1 := hx i₀ j₀ hij₀
     have f2 := hx j₀ i₀ hji₀
     have f3 := hy i₀ j₀ hij₀

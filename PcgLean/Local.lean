@@ -93,8 +93,8 @@ theorem loc_pr_mono (hw : ∀ a b c d, 0 ≤ w6 a b c d) (E1 E2 : Bool → Bool 
   apply Finset.sum_le_sum; intro c _
   apply Finset.sum_le_sum; intro d _
   by_cases h1 : E1 a b c d = true
-  · rw [if_pos h1, if_pos (h a b c d h1)]
-  · rw [if_neg h1]
+  · rw [ite_eq_left h1, ite_eq_left (h a b c d h1)]
+  · rw [ite_eq_right h1]
     split_ifs
     · exact hw a b c d
     · exact le_refl 0
@@ -237,7 +237,7 @@ theorem loc_bridge1 (a : Bool) :
       = (fun y0 y1 (_ : Bool) (_ : Bool) => (y0 == a) && (y1 == true)) := by
   funext y0 y1 c d; cases y0 <;> cases y1 <;> cases a <;> decide
 
-theorem loc_step1 {q η0 C0 : ℝ} (hw : ∀ a b c d, 0 ≤ w7 a b c d) (hη0 : 0 ≤ η0) (hC0 : 0 ≤ C0)
+theorem loc_step1 {q η0 C0 : ℝ} (hw : ∀ a b c d, 0 ≤ w7 a b c d)
     (hJ1 : J1 q η0 C0) :
     cB q w7 ≤ η0 * loc_E1 q w7 + C0 * loc_E2 q w7 := by
   have hbound : ∀ a : Bool,
@@ -770,7 +770,7 @@ theorem local_lemma {q η₀ C₀ κ₀ C₁ : ℝ} (hq : 2 ≤ q) (hη₀ : 0 �
     (w : Bool → Bool → Bool → Bool → ℝ) (hw : ∀ a b c d, 0 ≤ w a b c d)
     (hw1 : ∑ a, ∑ b, ∑ c, ∑ d, w a b c d = 1) :
     cB q w ≤ η₀ * cA q w + C₀ * κ₀ * cC q w + η₀ * bA q w + C₀ * C₁ * bC q w := by
-  have h1 := loc_step1 hw hη₀ hC₀ hJ1
+  have h1 := loc_step1 hw hJ1
   have h2 := loc_step2 hq hw hw1
   have h3 := loc_step3 hw hJ2
   have h2' := mul_le_mul_of_nonneg_left h2 hη₀

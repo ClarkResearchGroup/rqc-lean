@@ -31,6 +31,6 @@ theorem theoremConc2 : TheoremConc2 := by
   have hvar := theoremVar2'_final d B htr hd hε t
   dsimp only at hvar
   exact Rqc.tail_le_of_mean_var (pathMeasure t)
-    (integrable_centred_sq B hB (by omega) t _) (mean_offset_le d B htr hd hε hp2 t ht) hvar hx
+    (integrable_centred_sq B hB t _) (mean_offset_le d B htr hd hε hp2 t ht) hvar hx
 
 end ExactEntropyStatement

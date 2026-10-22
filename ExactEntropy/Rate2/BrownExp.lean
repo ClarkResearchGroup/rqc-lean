@@ -134,7 +134,7 @@ theorem sigma_add_Ein (d : ℕ) (hd : 1 ≤ d) (τ : ℝ) (hτ : 0 < τ) :
       = (d : ℝ) * Rate.sigmaCov d τ + (d : ℝ) * Ein τ := by ring
   refine ⟨?_, ?_⟩
   · by_contra h
-    push_neg at h
+    push Not at h
     have hneg : (d : ℝ) * (Rate.sigmaCov d τ + Ein τ) < 0 := mul_neg_of_pos_of_neg hD0 h
     rw [hExpand] at hneg
     linarith [hIntLeSum]
@@ -188,6 +188,7 @@ private theorem box : 0 < τ / d ∧ τ / d ≤ 1 / 8 ∧ 0 < 1 / (d : ℝ) ∧ 
   · rw [div_le_iff₀ hd0]; linarith
   · rw [div_le_div_iff₀ hd0 (by norm_num)]; linarith
 
+omit hτ hτd in
 private theorem cube : (τ / d + 1 / d) ^ 3 = (1 + τ) ^ 3 / (d : ℝ) ^ 3 := by
   have hdR : (16 : ℝ) ≤ d := by exact_mod_cast hd
   have hd0 : (d : ℝ) ≠ 0 := by positivity
@@ -196,7 +197,7 @@ private theorem cube : (τ / d + 1 / d) ^ 3 = (1 + τ) ^ 3 / (d : ℝ) ^ 3 := by
 theorem VB_bound : |VBf d (τ / d) - τ ^ 2 / (2 * (d : ℝ) ^ 2)| ≤ 0.168 * (1 + τ) ^ 3 / (d : ℝ) ^ 3 := by
   obtain ⟨h1, h2, h3, h4⟩ := box d hd τ hτ hτd
   have h := O3.o3_VB h1 h2 h3 h4
-  rw [FVB_eq d τ, cube d hd τ hτ hτd] at h
+  rw [FVB_eq d τ, cube d hd τ] at h
   have e : (τ / d) ^ 2 / 2 = τ ^ 2 / (2 * (d : ℝ) ^ 2) := by ring
   rw [e] at h
   calc _ ≤ _ := h
@@ -211,9 +212,9 @@ theorem covB_bound :
   have hK := O3.o3_K h1 h2 h3 h4
   have hE0 := O3.o3_E0c h1 h2 h3 h4
   have hE1 := O3.o3_E1c h1 h2 h3 h4
-  rw [FK_eq d τ, cube d hd τ hτ hτd] at hK
-  rw [FE0c_eq d τ, cube d hd τ hτ hτd] at hE0
-  rw [FE1c_eq d τ, cube d hd τ hτ hτd] at hE1
+  rw [FK_eq d τ, cube d hd τ] at hK
+  rw [FE0c_eq d τ, cube d hd τ] at hE0
+  rw [FE1c_eq d τ, cube d hd τ] at hE1
   have hc := Rate.covB_closed d (by omega) τ hτ
   have hσ : |Rate.sigmaCov d τ| ≤ ellT τ := Rate.abs_sigmaCov_le d hd τ hτ hτd
   obtain ⟨hSE0, hSE1⟩ := sigma_add_Ein d (by omega) τ hτ
@@ -274,9 +275,9 @@ theorem dz2B_bound :
   have hK := O3.o3_K2 h1 h2 h3 h4
   have hE0 := O3.o3_E0 h1 h2 h3 h4
   have hE1 := O3.o3_E1 h1 h2 h3 h4
-  rw [FK2_eq d τ, cube d hd τ hτ hτd] at hK
-  rw [FE0_eq d τ, cube d hd τ hτ hτd] at hE0
-  rw [FE1_eq d τ, cube d hd τ hτ hτd] at hE1
+  rw [FK2_eq d τ, cube d hd τ] at hK
+  rw [FE0_eq d τ, cube d hd τ] at hE0
+  rw [FE1_eq d τ, cube d hd τ] at hE1
   have hc := dz2B_closed d (by omega) τ hτ
   have hσ : |Rate.sigmaCov d τ| ≤ ellT τ := Rate.abs_sigmaCov_le d hd τ hτ hτd
   obtain ⟨hSE0, hSE1⟩ := sigma_add_Ein d (by omega) τ hτ
@@ -317,6 +318,7 @@ theorem dz2B_bound :
   rw [hfin]
   linarith
 
+omit hτd in
 theorem EDEM_bound :
     |EulerMaclaurin.EDEM τ d - EulerMaclaurin.D τ - EulerMaclaurin.δD τ / (d : ℝ) ^ 2|
       ≤ EulerMaclaurin.K τ / (16 * (d : ℝ) ^ 3) := by

@@ -72,7 +72,7 @@ lemma image_val_erase (k : ℕ) (i : Fin k) :
   have hi := i.isLt
   ext l
   simp only [mem_image, mem_erase, mem_univ, and_true, mem_union, mem_range, mem_Ico, ne_eq,
-    Fin.ext_iff, Fin.coe_castSucc, Fin.val_succ]
+    Fin.ext_iff, Fin.val_castSucc, Fin.val_succ]
   constructor
   · rintro ⟨j, ⟨h1, h2⟩, rfl⟩
     have := j.isLt
@@ -190,10 +190,10 @@ theorem cm_succ (i : Fin k) (n : ℝ) : cm (k + 1) i.succ n = (1 - n) * Rfac k i
     rw [mem_erase]
     refine ⟨?_, mem_univ _⟩
     intro h; have := congrArg Fin.val h
-    simp only [Fin.coe_castSucc, Fin.val_succ] at this; omega
+    simp only [Fin.val_castSucc, Fin.val_succ] at this; omega
   rw [← Finset.mul_prod_erase _ _ hmem]
   congr 1
-  simp only [staircase, Fin.val_succ, Fin.coe_castSucc]
+  simp only [staircase, Fin.val_succ, Fin.val_castSucc]
   push_cast
   rw [div_eq_iff (by intro h; ring_nf at h; norm_num at h)]
   ring

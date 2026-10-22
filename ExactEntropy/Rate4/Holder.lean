@@ -29,6 +29,7 @@ section abstract
 
 variable {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
 
+omit [IsProbabilityMeasure μ] in
 /-- Hölder with exponents `(4/3, 4)`: `E[|f|³g] ≤ (Ef⁴)^{3/4}(Eg⁴)^{1/4}` -/
 theorem holder34 (f g : Ω → ℝ) (hfm : AEStronglyMeasurable f μ) (hgm : AEStronglyMeasurable g μ)
     (hg0 : ∀ ω, 0 ≤ g ω) (hf4 : Integrable (fun ω => f ω ^ 4) μ)
@@ -84,7 +85,7 @@ theorem holder34 (f g : Ω → ℝ) (hfm : AEStronglyMeasurable f μ) (hgm : AES
 theorem abs_cube_le (f : Ω → ℝ) (hfm : AEStronglyMeasurable f μ)
     (hf4 : Integrable (fun ω => f ω ^ 4) μ) :
     ∫ ω, |f ω| ^ 3 ∂μ ≤ √(∫ ω, f ω ^ 4 ∂μ) * √(√(∫ ω, f ω ^ 4 ∂μ)) := by
-  have h1i : Integrable (fun _ : Ω => (1 : ℝ) ^ 4) μ := by simpa using integrable_const (1 : ℝ)
+  have h1i : Integrable (fun _ : Ω => (1 : ℝ) ^ 4) μ := by simp
   have h1m : AEStronglyMeasurable (fun _ : Ω => (1 : ℝ)) μ := aestronglyMeasurable_const
   have := holder34 f (fun _ => (1 : ℝ)) hfm h1m (fun _ => zero_le_one) hf4 h1i
   simpa using this

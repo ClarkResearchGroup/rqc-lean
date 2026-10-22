@@ -116,10 +116,10 @@ theorem GB_q :
   have hD0 : (0 : ℝ) < ((k + 3 : ℕ) : ℝ) := by linarith
   have hD2 : (0 : ℝ) < ((k + 3 : ℕ) : ℝ) - 2 := by linarith
   -- Lemma 5.3 and the brackets
-  obtain ⟨hA0, hA1⟩ := Rate2.PhiA_bound B htr hd hε hp2
-  have hBb := Rate2.PhiB_bound B htr hd hε hp2
-  have hCb := Rate2.PhiC_bound B htr hd hε hp2
-  have hDb := Rate2.PhiD_bound B htr hd hε hp2
+  obtain ⟨hA0, hA1⟩ := Rate2.PhiA_bound B htr hε
+  have hBb := Rate2.PhiB_bound B htr hε
+  have hCb := Rate2.PhiC_bound B htr hε
+  have hDb := Rate2.PhiD_bound B htr hε
   have hbr := Rate2.brackets_le (Setting.stepC B) hd hp2
   obtain ⟨b1, b2, b3, b4, -⟩ := hbr
   have hy := Rate2.d3_yP (Setting.stepC B)
@@ -263,7 +263,7 @@ theorem GC_q :
   have hτd' : Rqc.PowerSums.κ (k + 3) (Setting.stepC B) * t ≤ ((k + 3 : ℕ) : ℝ) / 8 := hτd
   have ht0 : (0 : ℝ) ≤ t := Nat.cast_nonneg t
   have hD0 : (0 : ℝ) < ((k + 3 : ℕ) : ℝ) := by linarith
-  have hE := Rate2.PsiE_bound B htr hd hε hp2
+  have hE := Rate2.PsiE_bound B htr hd hε
   obtain ⟨-, -, -, -, b5⟩ := Rate2.brackets_le (Setting.stepC B) hd hp2
   unfold Rqc.DiagMoments.omg at hE
   unfold Rate2.GC

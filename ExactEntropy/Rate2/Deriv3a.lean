@@ -29,21 +29,21 @@ private theorem d3_hpl1 {x : ℝ} (hx : 0 < 1 + x) :
     HasDerivAt (fun y => (1 + y) * Real.log (1 + y)) (Real.log (1 + x) + 1) x := by
   have hx0 := hx.ne'
   have := (((hasDerivAt_id' x).const_add 1)).mul (d3_hlog hx)
-  convert this using 1 <;> d3conv
+  convert this using 1; d3conv
 
 private theorem d3_hpl2 {x : ℝ} (hx : 0 < 1 + x) :
     HasDerivAt (fun y => (1 + y) ^ 2 * Real.log (1 + y))
       (2 * ((1 + x) * Real.log (1 + x)) + (1 + x)) x := by
   have hx0 := hx.ne'
   have := (((hasDerivAt_id' x).const_add 1).pow 2).mul (d3_hlog hx)
-  convert this using 1 <;> d3conv
+  convert this using 1; d3conv
 
 private theorem d3_hpl3 {x : ℝ} (hx : 0 < 1 + x) :
     HasDerivAt (fun y => (1 + y) ^ 3 * Real.log (1 + y))
       (3 * ((1 + x) ^ 2 * Real.log (1 + x)) + (1 + x) ^ 2) x := by
   have hx0 := hx.ne'
   have := (((hasDerivAt_id' x).const_add 1).pow 3).mul (d3_hlog hx)
-  convert this using 1 <;> d3conv
+  convert this using 1; d3conv
 
 /-- `(1+x) log(1+x) − x ≤ x²/(2(1−e))` for `x ≥ −e` -/
 private theorem d3_plog_le {e x : ℝ} (he : e < 1) (he0 : 0 ≤ e) (hx : -e ≤ x) :
@@ -60,7 +60,7 @@ private theorem d3_plog_le {e x : ℝ} (he : e < 1) (he0 : 0 ≤ e) (hx : -e ≤
       have := (hpos y hy).ne'
       have := ((hasDerivAt_pow 2 y).div_const (2 * (1 - e))).sub
         ((d3_hpl1 (hpos y hy)).sub (hasDerivAt_id' y))
-      convert this using 1 <;> d3conv
+      convert this using 1; d3conv
     · intro y hy
       have := (hpos y hy).ne'
       have := ((hasDerivAt_id' y).div_const (1 - e)).sub (d3_hlog (hpos y hy))
@@ -85,7 +85,7 @@ private theorem d3_sub_log_le {e x : ℝ} (he : e < 1) (he0 : 0 ≤ e) (hx : -e 
       have := (hpos y hy).ne'
       have := ((hasDerivAt_pow 2 y).div_const (2 * (1 - e) ^ 2)).sub
         ((hasDerivAt_id' y).sub (d3_hlog (hpos y hy)))
-      convert this using 1 <;> d3conv
+      convert this using 1; d3conv
     · intro y hy
       have := (hpos y hy).ne'
       have h1 : HasDerivAt (fun z => 1 + z) 1 y := (hasDerivAt_id' y).const_add 1
@@ -114,17 +114,17 @@ theorem d3_taylorA {e u : ℝ} (he : e < 1) (hu : |u| ≤ e) :
     intro x hx
     have := (((d3_hpl3 (hpos x hx)).sub (hasDerivAt_id' x)).sub
       ((hasDerivAt_pow 2 x).const_mul (5 / 2))).sub ((hasDerivAt_pow 3 x).const_mul (11 / 6))
-    convert this using 1 <;> d3conv
+    convert this using 1; d3conv
   have hd2 : ∀ x, -e ≤ x → HasDerivAt
       (fun y => 3 * ((1 + y) ^ 2 * Real.log (1 + y)) + (1 + y) ^ 2 - 1 - 5 * y - 11 / 2 * y ^ 2)
       (6 * ((1 + x) * Real.log (1 + x) - x)) x := by
     intro x hx
     have h1 : HasDerivAt (fun y => (1 + y) ^ 2) (2 * (1 + x)) x := by
       have := ((hasDerivAt_id' x).const_add 1).pow 2
-      convert this using 1 <;> d3conv
+      convert this using 1; d3conv
     have := ((((d3_hpl2 (hpos x hx)).const_mul 3).add h1).sub_const 1 |>.sub
       ((hasDerivAt_id' x).const_mul 5)).sub ((hasDerivAt_pow 2 x).const_mul (11 / 2))
-    convert this using 1 <;> d3conv
+    convert this using 1; d3conv
   constructor
   · refine CChannel.pm1_nonneg_of_deriv2 (a := -e) (by linarith) hd1 hd2 ?_ (by simp) (by simp) hue
     intro x hx
@@ -166,14 +166,14 @@ theorem d3_taylor2 {e u : ℝ} (he : e < 1) (hu : |u| ≤ e) :
     intro x hx
     have := (((d3_hpl2 (hpos x hx)).sub (hasDerivAt_id' x)).sub
       ((hasDerivAt_pow 2 x).const_mul (3 / 2))).sub ((hasDerivAt_pow 3 x).div_const 3)
-    convert this using 1 <;> d3conv
+    convert this using 1; d3conv
   have hd2 : ∀ x, -e ≤ x → HasDerivAt
       (fun y => 2 * ((1 + y) * Real.log (1 + y)) + (1 + y) - 1 - 3 * y - y ^ 2)
       (2 * (Real.log (1 + x) - x)) x := by
     intro x hx
     have := (((((d3_hpl1 (hpos x hx)).const_mul 2).add ((hasDerivAt_id' x).const_add 1)).sub_const 1).sub
       ((hasDerivAt_id' x).const_mul 3)).sub (hasDerivAt_pow 2 x)
-    convert this using 1 <;> d3conv
+    convert this using 1; d3conv
   constructor
   · set K : ℝ := 1 / (12 * (1 - e) ^ 2) with hK
     have key : 0 ≤ K * u ^ 4
@@ -523,7 +523,7 @@ theorem d3_D_rho {e s β b δ δ2 : ℝ} (he0 : 0 ≤ e) (he : e ≤ 1 / 33) (hs
     _ ≤ _ := by linarith
 
 /-- the cubic-term remainder of `Φ_d` -/
-theorem d3_D_cub {e s β b x δ2 : ℝ} (he0 : 0 ≤ e) (he : e ≤ 1 / 33) (hs : |s| ≤ e) (hβ0 : 0 ≤ β)
+theorem d3_D_cub {e s β b x δ2 : ℝ} (he0 : 0 ≤ e) (hs : |s| ≤ e) (hβ0 : 0 ≤ β)
     (hβ1 : β ≤ 33 / 32 * b) (hx : |x| ≤ 33 / 32 * e) (hδ2 : |δ2| ≤ 67 / 33 * e) :
     |δ2 * x ^ 3 - β * (x ^ 2 + x * s + s ^ 2)| ≤ e ^ 2 * (67 / 32 * x ^ 2 + 3.2903 * b) := by
   have hb0 : 0 ≤ b := by linarith
@@ -547,7 +547,7 @@ theorem d3_D_cub {e s β b x δ2 : ℝ} (he0 : 0 ≤ e) (he : e ≤ 1 / 33) (hs 
   linarith
 
 /-- the `(1+x)log(1+x)` remainder of `Φ_d` -/
-theorem d3_D_rem {e x D2 : ℝ} (he0 : 0 ≤ e) (he : e ≤ 1 / 33) (hx : |x| ≤ 33 / 32 * e)
+theorem d3_D_rem {e x D2 : ℝ} (he : e ≤ 1 / 33) (hx : |x| ≤ 33 / 32 * e)
     (hD : |D2| ≤ (34 / 33) ^ 2) :
     |D2 * CChannel.pm1F x| ≤ 0.09712 * (e ^ 2 * x ^ 2) := by
   obtain ⟨hF0, hF1⟩ := CChannel.pm1F_bounds (by linarith : 33 / 32 * e < 1) hx
@@ -630,8 +630,8 @@ theorem d3_ptD {e u w s a b Q R : ℝ} (he : e ≤ 1 / 33) (hu : |u| ≤ e) (hw 
     rw [hxdef, hδ2def]; ring
   rw [hid]
   have t1 := d3_D_rho he0 he hs hβ0 hβ1 hβe hβb hδ hδ2
-  have t2 := d3_D_cub he0 he hs hβ0 hβ1 hx hδ2
-  have t3 := d3_D_rem he0 he hx hD2b
+  have t2 := d3_D_cub he0 hs hβ0 hβ1 hx hδ2
+  have t3 := d3_D_rem he hx hD2b
   have hx2 : e ^ 2 * x ^ 2 ≤ e ^ 2 * (s ^ 2 + 65 / 1024 * b) :=
     mul_le_mul_of_nonneg_left (d3_D_x2 he0 he hs hβ0 hβ1 hβe) (sq_nonneg e)
   have hsum : |(-2 * s * (β - b) + β ^ 2 + δ * s ^ 2 - 2 * δ2 * s * β + δ2 * β ^ 2) / 2

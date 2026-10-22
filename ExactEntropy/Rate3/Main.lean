@@ -64,7 +64,7 @@ private lemma log_sq_bound (d : ℝ) (hd : 16 ≤ d) : (1 + Real.log d) ^ 2 ≤ 
   linarith
 
 /-- AM–GM absorption of the `q`-linear errors -/
-theorem absorb (d q ε τ : ℝ) (hd : 16 ≤ d) (hq0 : 0 ≤ q) (hq : q ≤ ε) (hτ : 0 ≤ τ) :
+theorem absorb (d q ε τ : ℝ) (hd : 16 ≤ d) (hq : q ≤ ε) (hτ : 0 ≤ τ) :
     q * (τ / d ^ 2 * (15.01 + 15.48 * Real.log d + 0.51 * τ)) ≤ ε ^ 2 / 2 + 0.445 * Pt τ ^ 2 / d ^ 3 := by
   have hd0 : (0 : ℝ) < d := by linarith
   have hL0 : 0 ≤ Real.log d := Real.log_nonneg (by linarith)
@@ -146,10 +146,10 @@ theorem main_eps2 (hB : IsUnit B.det) (htr : (stepMat B).trace.re = d) (hd : 16 
   have hVB := Rate2.VB_bound d hd τ hτ hτd
   have hcovB := Rate2.covB_bound d hd τ hτ hτd
   have hdzB := Rate2.dz2B_bound d hd τ hτ hτd
-  have hEM := Rate2.EDEM_bound d hd τ hτ hτd
+  have hEM := Rate2.EDEM_bound d hd τ hτ
   have hg := Rate2.g_eq τ
   have hf := Rate2.ffun_eq τ hτ.ne'
-  have hab := Rate3.absorb d q ε τ hdR hq0 hqε hτ.le
+  have hab := Rate3.absorb d q ε τ hdR hqε hτ.le
   have hqs : Rate3.qs (stepC B) = qs := rfl
   rw [hqs] at hmean
   -- names
@@ -252,7 +252,7 @@ theorem fluct_eps2 (hB : IsUnit B.det) (htr : (stepMat B).trace.re = d) (hd : 16
   have h1 := main_eps2 B hB htr hd hε hp2 t ht hτd
   simp only at h1
   have hτ : 0 < τ := mul_pos (Rqc.PowerSums.κ_pos (by omega) _ hp2) (by exact_mod_cast ht)
-  have h2 := Rate2.EDEM_bound d hd τ hτ hτd
+  have h2 := Rate2.EDEM_bound d hd τ hτ
   have h3 := Rate3.mean3 B hB htr hd hε hp2 t ht hτd
   have hqs : Rate3.qs (stepC B) = Rqc.PowerSums.p (stepC B) 3 / Rqc.PowerSums.p (stepC B) 2 := rfl
   rw [hqs] at h3

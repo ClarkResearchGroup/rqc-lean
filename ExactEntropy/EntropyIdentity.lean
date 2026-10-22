@@ -28,7 +28,7 @@ theorem entropy_identity {d : ℕ} (hd : 0 < d) (lam : Fin d → ℝ) (hlam : �
   ring
 
 /-- (eq:decomp0) the `K = 0` decomposition: `log Z − D̂/Z = −D̂ + [log Z − D̂ (1/Z − 1)]`, for `Z ≠ 0` (pure algebra). -/
-theorem decomp0 (Z D : ℝ) (hZ : Z ≠ 0) :
+theorem decomp0 (Z D : ℝ) :
     log Z - D / Z = -D + (log Z - D * (1 / Z - 1)) := by
   ring
 

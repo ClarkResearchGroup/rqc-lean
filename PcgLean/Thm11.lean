@@ -40,15 +40,15 @@ theorem thm11 {q η₀ C₀ κ₀ C₁ : ℝ} (hq : 2 ≤ q) {k : ℕ} (hk : 1 �
     unfold lpN
     apply Real.rpow_nonneg
     exact Finset.sum_nonneg fun x _ =>
-      mul_nonneg ((ring_setup' hq hk).law.1 x) (Real.rpow_nonneg (abs_nonneg _) _)
+      mul_nonneg ((ring_setup' hq (k := k)).law.1 x) (Real.rpow_nonneg (abs_nonneg _) _)
   rcases (show k = 1 ∨ 2 ≤ k by omega) with rfl | hk2
   · calc lpN (piRing q 1) 2 (Aop q 1 h)
         ≤ min (xs q) (1 - xs q) ^ (-(2 - p) / p) * lpN (piRing q 1) p h :=
           base_case hq hp1.le hp2 h
       _ ≤ B * lpN (piRing q 1) p h :=
           mul_le_mul_of_nonneg_right (le_max_right _ _) hnorm
-  · have hS := ring_setup hq hk
-    have hAT := approx_tensor hS hη hCb.le
+  · have hS := ring_setup hq (k := k)
+    have hAT := approx_tensor hS hη
       (fun ν hν => jsdpi_W' hq hk2 hη₀ hC₀ hκ₀ hκC hJ1 hJ2 ν hν)
       (fun ν hν => jsdpi_W hq hk2 hη₀ hC₀ hκ₀ hκC hJ1 hJ2 ν hν)
     have h2f := fun f g hf hg => two_function hS hC1.le hAT f g hf hg

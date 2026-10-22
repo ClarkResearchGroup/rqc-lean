@@ -83,7 +83,7 @@ theorem abs_drift_le (hd : 4 ≤ d) (hB : IsUnit B.det) (htr : (Setting.stepMat 
     intro U
     obtain ⟨u, V, rfl⟩ : ∃ u V, U = Fin.cons u V := ⟨U 0, Fin.tail U, (Fin.cons_self_tail U).symm⟩
     rw [drift_cons]
-    have h1 := aell_nonpos B hd0 hB htr hε t V
+    have h1 := aell_nonpos B hd0 hB htr t V
     have h2 := aell_ge B hd hB htr hε t V
     have h3 := abs_le.1 (ih V)
     rw [abs_le]

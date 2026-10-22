@@ -139,7 +139,7 @@ private theorem rate3_sum_j_pow_le (x : ℝ) (hx0 : 0 < x) (hx1 : x < 1) (N : �
 
 /-! ## The elementary sums -/
 
-theorem sum_S1 {ξ l : ℝ} (hξ : 0 < ξ) (hξ8 : ξ ≤ 1 / 8) (hl : 0 < l) (hl1 : l ≤ 1) (N : ℕ) :
+theorem sum_S1 {ξ l : ℝ} (hξ : 0 < ξ) (hl : 0 < l) (N : ℕ) :
     ξ * ∑ j ∈ Icc 1 N, exp (-(l * ξ * j)) ≤ 1 / l := by
   have hb : 0 < l * ξ := mul_pos hl hξ
   have h := Rqc.sum_exp_neg_le (l * ξ) hb N
@@ -147,7 +147,7 @@ theorem sum_S1 {ξ l : ℝ} (hξ : 0 < ξ) (hξ8 : ξ ≤ 1 / 8) (hl : 0 < l) (h
       ≤ ξ * (1 / (l * ξ)) := mul_le_mul_of_nonneg_left h hξ.le
     _ = 1 / l := by field_simp
 
-theorem sum_S2 {ξ l : ℝ} (hξ : 0 < ξ) (hξ8 : ξ ≤ 1 / 8) (hl : 0 < l) (hl1 : l ≤ 1) (N : ℕ) :
+theorem sum_S2 {ξ l : ℝ} (hξ : 0 < ξ) (hl : 0 < l) (N : ℕ) :
     ξ ^ 2 * ∑ j ∈ Icc 1 N, (j : ℝ) * exp (-(l * ξ * j)) ≤ 1 / l ^ 2 := by
   set b := l * ξ with hbdef
   have hb : 0 < b := mul_pos hl hξ

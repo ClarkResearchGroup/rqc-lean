@@ -410,7 +410,7 @@ variable {d : ℕ} (B : Matrix (Fin d) (Fin d) ℂ)
 (`3 ≤ m ≤ d`, note's 1-indexed `m`; l. 495–497: `E[ux_m]` from `Rate.P3`, `E[u²x_m]` via the pivot
 identity `CChannel.pivA_pivot_identity`) -/
 theorem bulk2 (htr : (Setting.stepMat B).trace.re = d) (hd : 3 ≤ d)
-    (hε : Rqc.PowerSums.ε (Setting.stepC B) ≤ 1 / 33) (hp2 : 0 < Rqc.PowerSums.p (Setting.stepC B) 2)
+    (hε : Rqc.PowerSums.ε (Setting.stepC B) ≤ 1 / 33)
     (m : ℕ) (hm : 3 ≤ m) (hmd : m ≤ d) :
     |Psi2 B m - OneStep.zeta B m - Rqc.PowerSums.κ d (Setting.stepC B) * ((d : ℝ) - 3) / (d : ℝ) ^ 2|
       ≤ 2 * |g3 d (Setting.stepC B)| + |k3 d (Setting.stepC B)|

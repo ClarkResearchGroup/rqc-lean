@@ -395,7 +395,7 @@ theorem Em3n_le (B : Mat) (hd : 16 ≤ d) (htr : (Bᴴ * B).trace.re = d)
   have hp := pow_le_exp hb10 hb1 hκ0 hdR t
   have hτ : 0 ≤ κ * t := mul_nonneg hκ0 (Nat.cast_nonneg t)
   have hpoly := m3_poly_le ε (κ * t) hε0 hε hτ
-  have hb3 := b3_le ε hε0 hε
+  have hb3 := b3_le ε hε
   have hpoly0 : 0 ≤ 1 + cq ε * (κ * t) + b3fn ε * (κ * t) ^ 2 := by
     have := cq_nonneg (ε := ε) (by linarith) hε0
     have : 0 ≤ b3fn ε := by unfold b3fn; have := cq_nonneg (ε := ε) (by linarith) hε0; positivity

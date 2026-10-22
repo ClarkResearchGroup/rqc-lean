@@ -452,7 +452,7 @@ lemma R_le {s : ℝ} (hs : 0 ≤ s) : R s ≤ s ^ 5 / 120 := by
 
 /-- Step (6) of the proof of Theorem EDbound: `|g⁗(u)| ≤ τ⁵/5` (here for every `u > 0`, `τ > 0`). -/
 theorem g4_bound (τ : ℝ) (hτ : 0 < τ) {u : ℝ} (hu : 0 < u) : |g4 τ u| ≤ τ ^ 5 / 5 := by
-  have hR : g4 τ u = -24 * R (τ * u) / u ^ 5 := by unfold g4 R; ring
+  have hR : g4 τ u = -24 * R (τ * u) / u ^ 5 := by unfold g4 R; ring_nf
   have hu5 : 0 < u ^ 5 := by positivity
   rw [hR, abs_div, abs_of_pos hu5, abs_mul, abs_of_nonneg (R_nonneg (by positivity)),
     div_le_iff₀ hu5]

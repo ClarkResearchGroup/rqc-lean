@@ -105,7 +105,7 @@ theorem poly_final (τ L : ℝ) (hτ : 0 ≤ τ) (hL : 2.77 ≤ L) :
 /-- All terms of eq:mainsimple other than the ‖C‖-channel term are at most
 `(1+τ)³ log d / d`, for `d ≥ 16`, `0 ≤ τ ≤ d/8`, `0 ≤ ε ≤ 1/33`. -/
 theorem analytic_terms (d τ ε : ℝ) (hd : 16 ≤ d) (hτ : 0 ≤ τ) (hτd : τ ≤ d/8)
-    (hε0 : 0 ≤ ε) (hε : ε ≤ 1/33) :
+    (hε : ε ≤ 1/33) :
     |deltaD τ| / d^2 + Kem τ / d^4 + τ * ε / d^2
     + (τ * (2.75 + 2.61*τ) + τ^2 * (1.16*τ + 2.27 * log (d/2))) / d
     + 2.84 * τ^2 * (1 + 0.41*τ) / d^2
@@ -166,7 +166,7 @@ theorem analytic_terms (d τ ε : ℝ) (hd : 16 ≤ d) (hτ : 0 ≤ τ) (hτd : 
 /-- new ‖C‖-channel constant (pivot route): c = ε²/(1−ε) + κ(1+ρ)² -/
 noncomputable def cPivot (ε κ ρ : ℝ) : ℝ := ε^2/(1-ε) + κ*(1+ρ)^2
 
-theorem cPivot_le (ε κ ρ : ℝ) (hε0 : 0 ≤ ε) (hε : ε ≤ 1/33) (hκ0 : 0 ≤ κ) (hκ : κ ≤ 1.004*ε^2)
+theorem cPivot_le (ε κ ρ : ℝ) (hε : ε ≤ 1/33) (hκ0 : 0 ≤ κ) (hκ : κ ≤ 1.004*ε^2)
     (hρ0 : 0 ≤ ρ) (hρ : ρ ≤ ε + ε^2/(1-ε)) : cPivot ε κ ρ ≤ 2.1 * ε^2 := by
   unfold cPivot
   have h1me : (0:ℝ) < 1 - ε := by linarith
@@ -201,7 +201,7 @@ theorem clean_pivot (d τ ε q c E : ℝ) (hd : 16 ≤ d) (hτ : 0 ≤ τ) (hτd
     (hE : E ≤ RHSp d τ ε q c) :
     E ≤ q + 3.4 * ε^2 + (1+τ)^3 * Real.log d / d := by
   have hd0 : 0 < d := by linarith
-  have h1 := analytic_terms d τ ε hd hτ hτd hε0 hε
+  have h1 := analytic_terms d τ ε hd hτ hτd hε
   -- τ ε²/(10 d) ≤ ε²/80, from τ ≤ d/8
   have hτ80 : τ * ε^2 / (10*d) ≤ ε^2/80 := by
     rw [div_le_div_iff₀ (by linarith : (0:ℝ) < 10*d) (by norm_num : (0:ℝ) < 80)]

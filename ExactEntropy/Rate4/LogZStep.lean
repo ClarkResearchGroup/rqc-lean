@@ -133,7 +133,7 @@ theorem abs_aell_le (hd : 0 < d) (hB : IsUnit B.det) (hε : Rqc.PowerSums.ε (Se
 
 /-- drift, upper side: `a ≤ E_u ξ = 0` -/
 theorem aell_nonpos (hd : 0 < d) (hB : IsUnit B.det) (htr : (Setting.stepMat B).trace.re = d)
-    (hε : Rqc.PowerSums.ε (Setting.stepC B) < 1) (t : ℕ) (V : Fin t → UG d) :
+    (t : ℕ) (V : Fin t → UG d) :
     aell B (Walk.X B t V) ≤ 0 := by
   unfold aell
   rw [← Rate.xi_mean B hd htr (Walk.X B t V)]

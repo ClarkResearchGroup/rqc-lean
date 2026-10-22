@@ -53,7 +53,7 @@ instance instCompactSpaceUG : CompactSpace (UG d) := by
     have hK' : K = Set.pi Set.univ (fun _ : Fin d => Set.pi Set.univ
         (fun _ : Fin d => Metric.closedBall (0:ℂ) 1)) := by
       ext U
-      simp only [K, Set.mem_setOf_eq]
+      simp only [K, Set.mem_ofPred_eq]
       constructor
       · intro h; exact Set.mem_univ_pi.mpr fun i => Set.mem_univ_pi.mpr fun j => h i j
       · intro h i j; exact Set.mem_univ_pi.mp (Set.mem_univ_pi.mp h i) j

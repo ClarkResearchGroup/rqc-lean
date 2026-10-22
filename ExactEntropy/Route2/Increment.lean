@@ -405,8 +405,8 @@ theorem Drel_frame_le (hd : 0 < d) (hF : IsUnit F.det) (hC : C'.IsHermitian) {ε
   have hdn : (ρ' - r⁻¹ • ρ).PosSemidef := by
     have e : ρ' - r⁻¹ • ρ = Fᴴ * (T'⁻¹ • ((1 - (1 + a) / r - ε) • (1 : Mat) + (C' + ε • (1 : Mat)))) * F := by
       rw [hρ, hρ', hstep]
-      simp only [Matrix.mul_add, Matrix.add_mul, Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_smul,
-        Matrix.smul_mul, Matrix.mul_one, real_smul_eq, smul_add, smul_sub, smul_smul]
+      simp only [Matrix.mul_add, Matrix.add_mul, Matrix.mul_smul,
+        Matrix.smul_mul, Matrix.mul_one, real_smul_eq, smul_add, smul_smul]
       ext i j
       simp only [Matrix.add_apply, Matrix.sub_apply, Matrix.smul_apply, smul_eq_mul]
       push_cast
@@ -466,7 +466,7 @@ theorem Drel_frame_le (hd : 0 < d) (hF : IsUnit F.det) (hC : C'.IsHermitian) {ε
       rw [hΓe, smul_smul, mul_inv_cancel₀ hT.ne', one_smul]
     rw [hFF, Matrix.smul_mul, trace_smul, Complex.real_smul, Complex.re_ofReal_mul, hX]
     simp only [Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_one,
-      Matrix.one_mul, smul_smul, trace_sub, trace_smul, Complex.sub_re, Complex.real_smul,
+      Matrix.one_mul, trace_sub, trace_smul, Complex.sub_re, Complex.real_smul,
       Complex.re_ofReal_mul, htrΓ]
     rw [← Matrix.mul_assoc, ← hadef]
     ring
@@ -487,7 +487,7 @@ theorem Drel_frame_le (hd : 0 < d) (hF : IsUnit F.det) (hC : C'.IsHermitian) {ε
     exact scalar_cs hT.le hδ (sq_nonneg a) hQ
   calc T'⁻¹ * (Fᴴ * X * F * Ξ).trace.re ≤ T'⁻¹ * (T * (δ * Real.sqrt ((Γ * C' * C').trace.re))) :=
         mul_le_mul_of_nonneg_left (hcs.trans hbd) (inv_nonneg.2 hT'.le)
-    _ = _ := by rw [div_eq_inv_mul]; simp only [Matrix.mul_assoc, mul_assoc]
+    _ = _ := by rw [div_eq_inv_mul]; simp only [mul_assoc]
 
 end step
 

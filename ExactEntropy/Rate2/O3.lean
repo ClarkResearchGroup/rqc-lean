@@ -27,7 +27,7 @@ theorem o3_of {F P : ℝ → ℝ → ℝ} {l : List Term} {k : ℕ} (hk : k ≤ 
     |F ξ ι - P ξ ι| ≤ (Cf : ℝ) * (ξ + ι) ^ 3 := by
   obtain ⟨hv, hr, hC⟩ := check_spec hk hcheck
   have hs : ξ + ι ≤ ((3 / 16 : ℚ) : ℝ) := by push_cast; linarith
-  have hb := abs_eval_le hk 8 30 (by omega) (by norm_num) hv hr hξ.le hι.le hs
+  have hb := abs_eval_le 8 30 (by norm_num) hv hr hξ.le hι.le hs
   rw [← hid ξ ι hξ hι] at hb
   have hC' : (const k 8 30 (3 / 16) l : ℝ) ≤ (Cf : ℝ) := by exact_mod_cast hC
   have hpos : 0 < (ξ + ι) ^ 3 := by positivity

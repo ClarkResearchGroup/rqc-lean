@@ -36,7 +36,7 @@ theorem main_clean_all
   have hτ0 : 0 < τ := mul_pos (Rqc.PowerSums.κ_pos (by omega) _ hp2) (by exact_mod_cast ht)
   by_cases hτd : τ ≤ (d : ℝ) / 8
   · exact Main.main_clean B hB htr hd hε hp2 t ht hτd
-  · push_neg at hτd
+  · push Not at hτd
     have hq0 : 0 ≤ |Rqc.PowerSums.p (stepC B) 3| / Rqc.PowerSums.p (stepC B) 2 := div_nonneg (abs_nonneg _) hp2.le
     have hε2 : 0 ≤ (3.4 : ℝ) * ε ^ 2 := by positivity
     have hES0 : 0 ≤ ∫ U, Fluct.S B t U ∂(Walk.P t) := Final.integral_S_nonneg B t
@@ -68,10 +68,10 @@ theorem main_clean_all
     have hDle : EulerMaclaurin.D τ ≤ (1 + τ) ^ 3 * log d / d := by
       by_cases hcase : EulerMaclaurin.D τ ≤ log d
       · linarith [hlogd_le]
-      · push_neg at hcase
+      · push Not at hcase
         have h1τd : (d : ℝ) < 1 + τ := by
           by_contra hcon
-          push_neg at hcon
+          push Not at hcon
           have hle : log (1 + τ) ≤ log d := Real.log_le_log (by linarith) hcon
           linarith [hDlog]
         have hlogdpos : 0 < log d := by linarith
@@ -187,7 +187,7 @@ theorem main_eps2_all (hB : IsUnit B.det) (htr : (stepMat B).trace.re = d) (hd :
       rw [heq2]; gcongr
     linarith [h, hamgm, hfinal2, sq_nonneg ε]
   · -- τ > d/8: the trivial bound `0 ≤ ∫ S ≤ log d`, with `d < 8τ` eliminating `d` from `490(1+τ)⁵/d³`
-    push_neg at hτd
+    push Not at hτd
     have hd8τ : (d : ℝ) < 8 * τ := by linarith
     have hτge2 : (2 : ℝ) ≤ τ := by linarith
     -- pure (τ, d)-arithmetic facts first, in a small local context (nlinarith slows badly once

@@ -809,7 +809,7 @@ theorem dm4_rel3 (hc0 : ∑ i, c i = 0) {a b e f : Fin d} (hab : a ≠ b) (hae :
   linarith
 
 /-- `0 ≤ k₂₂ ≤ h₄` -/
-theorem k22_le_h4 {a b : Fin d} (hab : a ≠ b) :
+theorem k22_le_h4 {a b : Fin d} :
     0 ≤ dm4 c a a b b ∧ dm4 c a a b b ≤ dm4 c a a a a := by
   have hnn : 0 ≤ dm4 c a a b b := by
     apply integral_nonneg
@@ -854,7 +854,7 @@ set_option maxHeartbeats 1000000 in
 /-- grouping `E ξ⁴` by index pattern, with `Σ K = 0`
 (`Σ_{i≠j} K_i³K_j = −P₄`, `Σ_{i≠j} K_i²K_j² = P₂² − P₄`, `Σ_{distinct} K_i²K_jK_k = 2P₄ − P₂²`,
 `Σ_{distinct} K_iK_jK_kK_l = 3P₂² − 6P₄`) -/
-theorem diag4_expand (hd : 4 ≤ d) (K : Fin d → ℝ) (hK : ∑ i, K i = 0) {a b e f : Fin d}
+theorem diag4_expand (K : Fin d → ℝ) (hK : ∑ i, K i = 0) {a b e f : Fin d}
     (hab : a ≠ b) (hae : a ≠ e) (haf : a ≠ f) (hbe : b ≠ e) (hbf : b ≠ f) (hef : e ≠ f) :
     ∫ U, (∑ i, K i * (Rqc.Cubic.Ct c U i i).re) ^ 4 ∂haarU
       = (∑ i, K i ^ 4) * (dm4 c a a a a - 4 * dm4 c a a a b - 3 * dm4 c a a b b
@@ -1171,7 +1171,7 @@ theorem diag4_scalar (d : ℝ) (hd : 4 ≤ d) (h k31 k22 k211 k1111 P2 P4 : ℝ)
         linarith
       rw [hk22z]; simpa using hc0nn
     · by_contra hneg
-      push_neg at hneg
+      push Not at hneg
       have : (0:ℝ) < -(c0 + c1 * k22) := by linarith
       have := mul_pos hpos this
       linarith [hprod]
@@ -1180,7 +1180,7 @@ theorem diag4_scalar (d : ℝ) (hd : 4 ≤ d) (h k31 k22 k211 k1111 P2 P4 : ℝ)
           + P2 ^ 2 * (3 * k22 - 6 * k211 + 3 * k1111))) := by
     rw [hscaled]; exact hcnn
   by_contra hcon
-  push_neg at hcon
+  push Not at hcon
   have : (0:ℝ) < -(fourthMomentConst d * h * P2 ^ 2
       - (P4 * (h - 4 * k31 - 3 * k22 + 12 * k211 - 6 * k1111)
           + P2 ^ 2 * (3 * k22 - 6 * k211 + 3 * k1111))) := by linarith
@@ -1206,11 +1206,11 @@ theorem diag4 (hd : 4 ≤ d) (hc0 : ∑ i, c i = 0) (K : Fin d → ℝ) (hK : �
   have hbe : b ≠ e := by simp [hb_def, he_def, Fin.ext_iff]
   have hbf : b ≠ f := by simp [hb_def, hf_def, Fin.ext_iff]
   have hef : e ≠ f := by simp [he_def, hf_def, Fin.ext_iff]
-  have hexpand := diag4_expand (c := c) hd K hK hab hae haf hbe hbf hef
+  have hexpand := diag4_expand (c := c) K hK hab hae haf hbe hbf hef
   have hr1 := dm4_rel1 hc0 hab
   have hr2 := dm4_rel2 hc0 hab hae hbe
   have hr3 := dm4_rel3 hc0 hab hae haf hbe hbf hef
-  have hk22 := k22_le_h4 (c := c) hab
+  have hk22 := k22_le_h4 (c := c) (a := a) (b := b)
   have hP4nn : (0:ℝ) ≤ ∑ i, K i ^ 4 := Finset.sum_nonneg (fun i _ => by positivity)
   have hP4P2 : (∑ i, K i ^ 4) ≤ (∑ i, K i ^ 2) ^ 2 := by
     have hexp : (∑ i, K i ^ 2) ^ 2 = ∑ i, ∑ j, K i ^ 2 * K j ^ 2 := by

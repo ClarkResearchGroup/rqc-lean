@@ -228,6 +228,7 @@ theorem ChainIntegrable.markovOpPow {x : S} {f : S → E} (hf : ChainIntegrable 
 
 variable [CompleteSpace E]
 
+omit [CompleteSpace E] in
 /-- **Markov step on path space** (last gate innermost):
 `∫ f(X_{t+1}) dμ^{t+1} = ∫ (markovOp f)(X_t) dμ^t`. -/
 theorem integral_chain_succ {x : S} {f : S → E} {t : ℕ}
@@ -247,6 +248,7 @@ theorem integral_chain {x : S} {f : S → E} (hf : ChainIntegrable μ φ x f) (t
   | zero => simp
   | succ t ih => rw [integral_chain_succ (hf (t + 1)), ih hf.markovOp]; rfl
 
+omit [CompleteSpace E] in
 /-- **Tower property**: stopping the chain at time `j`,
 `∫ f(X_{j+s}) dμ^{j+s} = ∫ (P^s f)(X_j) dμ^j`. -/
 theorem tower {x : S} {f : S → E} (hf : ChainIntegrable μ φ x f) (j s : ℕ) :

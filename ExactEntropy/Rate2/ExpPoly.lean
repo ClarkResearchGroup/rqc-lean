@@ -332,7 +332,7 @@ theorem check_spec {k N K : ℕ} {ρ Cf : ℚ} {l : List Term} (hk : k ≤ 1)
 `hasSum_eval`; every nonzero term has `i ≥ k`, `i + j ≥ 3 + k`, so `monomial_le`; split the sum at
 `N` and bound the part `i + j > N` by `ρ^{−3−k} Σ_{i+j>N} M_{ij}ρ^{i+j} = ρ^{−3−k}(M(ρ,ρ) − Σ_{i+j≤N}
 M_{ij}ρ^{i+j})` (`abs_coeff_le`, `hasSum_eval` for the majorant at `(ρ, ρ)`, `eval_majorant_le`). -/
-theorem abs_eval_le {l : List Term} {k : ℕ} (hk : k ≤ 1) (N K : ℕ) (hN : 2 + k ≤ N) {ρ : ℚ}
+theorem abs_eval_le {l : List Term} {k : ℕ} (N K : ℕ) {ρ : ℚ}
     (hρ : 0 < ρ) (hv : Vanishes k l) (hr : ∀ T ∈ l, ρ * (|(T.al : ℚ)| + |(T.be : ℚ)| * ρ) ≤ 1)
     {ξ ι : ℝ} (hξ : 0 ≤ ξ) (hι : 0 ≤ ι) (hs : ξ + ι ≤ ρ) :
     |eval l ξ ι| ≤ (const k N K ρ l : ℝ) * ξ ^ k * (ξ + ι) ^ 3 := by

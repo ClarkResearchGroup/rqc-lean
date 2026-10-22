@@ -401,7 +401,6 @@ theorem core (hd : 2 ≤ d) (hB : IsUnit B.det)
   have hd0 : 0 < k + 2 := by omega
   have hZm := Walk.measurable_Z B hB t
   have hDm := Walk.measurable_Dhat B hB t
-  have hm2m := Walk.measurable_m2 B hB t
   have hZ : MemLp (Walk.Z B t) 2 (Walk.P t) :=
     (Walk.continuous_Z B hB t).memLp_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
   have hD : MemLp (Walk.Dhat B t) 2 (Walk.P t) :=
@@ -440,7 +439,7 @@ theorem core (hd : 2 ≤ d) (hB : IsUnit B.det)
   have hS : ∀ U, S B t U = Real.log ((k + 2 : ℕ) : ℝ) + Real.log (Walk.Z B t U)
       - Walk.Dhat B t U / Walk.Z B t U := entropy_identity B hd0 hB t
   have h := ChebSplit.fluct (μ := Walk.P t) (Walk.Z B t) (Walk.Dhat B t) (Walk.m2 B t) (S B t)
-    hZm hDm hm2m hZ hD hm2 hmean z0 hz0 hz1 hZlow L hL0 hL hDm2 ℳ hℳ _ hS
+    hZm hDm hZ hD hm2 hmean z0 hz0 hz1 hZlow L hL0 hL hDm2 ℳ hℳ _ hS
   rw [hvar, hlogz0] at h
   exact h
 

@@ -398,7 +398,7 @@ theorem two_sided {Y : Mat} (hY : Y.PosDef) (s : ℕ) (u v : Rqc.UG d) :
       simp only [conjTranspose_mul, conjTranspose_conjTranspose, Matrix.mul_assoc]
     rw [e3, e4] at e2
     rw [← e2]
-    have hb := affSq_step_uv hε0 hε1 hC hup hlo w.2 w'.2
+    have hb := affSq_step_uv hε1 hC hup hlo w.2 w'.2
     calc Real.sqrt _ ≤ Real.sqrt ((2 * ε * hs ((w : Mat) - (w' : Mat)) / (1 - ε)) ^ 2) :=
           Real.sqrt_le_sqrt hb
       _ = _ := Real.sqrt_sq (div_nonneg (mul_nonneg (by linarith) (hs_nonneg _)) h1ε.le)

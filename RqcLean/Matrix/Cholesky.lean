@@ -533,7 +533,7 @@ theorem blockA_det : (blockA M).det = M 0 0 := Matrix.det_fin_one _
 theorem blockA_inv (h00 : M 0 0 ≠ 0) : (blockA M)⁻¹ = blockAinv M := by
   refine Matrix.inv_eq_left_inv ?_
   ext i j
-  rw [Matrix.mul_apply, Fin.sum_univ_one, Matrix.one_apply, if_pos (Subsingleton.elim i j)]
+  rw [Matrix.mul_apply, Fin.sum_univ_one, Matrix.one_apply, ite_eq_left (Subsingleton.elim i j)]
   show (M 0 0)⁻¹ * M 0 0 = 1
   exact inv_mul_cancel₀ h00
 
@@ -549,6 +549,7 @@ theorem schurC_eq_block (hM : M.IsHermitian) (h00 : M 0 0 ≠ 0) :
   rw [hM.apply i.succ 0]
   ring
 
+@[instance_reducible]
 def blockA_invertible (h00 : M 0 0 ≠ 0) : Invertible (blockA M) :=
   invertibleOfIsUnitDet _ (by rw [blockA_det]; exact h00.isUnit)
 
@@ -563,7 +564,7 @@ theorem posDef_diag_ne_zero {M : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ} (hM : M
 theorem det_eq_mul_schurC {M : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ} (hM : M.PosDef) :
     M.det = M 0 0 * (schurC M).det := by
   have h00 := posDef_diag_ne_zero hM
-  letI := blockA_invertible M h00
+  let := blockA_invertible M h00
   have hdet : (M.submatrix (splitZero k).symm (splitZero k).symm).det = M.det :=
     Matrix.det_submatrix_equiv_self (splitZero k).symm M
   rw [submatrix_splitZero_symm M hM.1] at hdet
@@ -573,7 +574,7 @@ theorem det_eq_mul_schurC {M : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ} (hM : M.P
 theorem posDef_schurC {M : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ} (hM : M.PosDef) :
     (schurC M).PosDef := by
   have h00 := posDef_diag_ne_zero hM
-  letI := blockA_invertible M h00
+  let := blockA_invertible M h00
   have hA : (blockA M).IsHermitian := by
     ext i j
     have hij : i = j := Subsingleton.elim i j
@@ -617,7 +618,7 @@ theorem leadingMinor_succ_eq {M : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ} (hM : 
     (hk' : k' ≤ k) :
     Rqc.leadingMinor (k' + 1) (Nat.succ_le_succ hk') M = (M 0 0).re * Rqc.leadingMinor k' hk' (schurC M) := by
   have hgsDelta1 : Rqc.leadingMinor 1 (Nat.succ_le_succ (Nat.zero_le k)) M = (M 0 0).re := by
-    simp [Rqc.leadingMinor, Rqc.topLeft, Matrix.det_fin_one]
+    simp [Rqc.leadingMinor, Rqc.topLeft]
   have hM00 : ((M 0 0).re : ℂ) = M 0 0 := by
     have h3 := (Rqc.leadingMinor_spec hM 1 (Nat.succ_le_succ (Nat.zero_le k))).1
     rw [hgsDelta1] at h3
@@ -648,24 +649,24 @@ theorem pivots_succ {M : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ} (hM : M.PosDef)
   rw [Rqc.pivots_eq hM, Rqc.pivots_eq hSchur]
   have e1 : ((j.succ : Fin (k + 1)) : ℕ) + 1 = j.val + 1 + 1 := by simp
   have e2 : ((j.succ : Fin (k + 1)) : ℕ) = j.val + 1 := by simp
-  simp only [e1, e2]
+  simp only [e2]
   rw [hnum, hden, mul_div_mul_left _ _ h00]
 
 /-- **S2**: the inverse of the Schur complement is the corresponding block of `M⁻¹`. -/
 theorem schurC_inv {M : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ} (hM : M.PosDef) :
     (schurC M)⁻¹ = M⁻¹.submatrix Fin.succ Fin.succ := by
   have h00 := posDef_diag_ne_zero hM
-  letI := blockA_invertible M h00
+  let := blockA_invertible M h00
   have hblocks : (M.submatrix (splitZero k).symm (splitZero k).symm) =
       Matrix.fromBlocks (blockA M) (blockB M) (blockB M)ᴴ (blockD M) :=
     submatrix_splitZero_symm M hM.1
   have hMsub : (Matrix.fromBlocks (blockA M) (blockB M) (blockB M)ᴴ (blockD M)).PosDef := by
     rw [← hblocks]; exact hM.submatrix (splitZero k).symm.injective
-  letI : Invertible (Matrix.fromBlocks (blockA M) (blockB M) (blockB M)ᴴ (blockD M)) :=
+  let : Invertible (Matrix.fromBlocks (blockA M) (blockB M) (blockB M)ᴴ (blockD M)) :=
     hMsub.isUnit.invertible
   have hSchurEq : blockD M - (blockB M)ᴴ * ⅟(blockA M) * blockB M = schurC M := by
     rw [invOf_eq_nonsing_inv]; exact schurC_eq_block M hM.1 h00
-  letI : Invertible (blockD M - (blockB M)ᴴ * ⅟(blockA M) * blockB M) :=
+  let : Invertible (blockD M - (blockB M)ᴴ * ⅟(blockA M) * blockB M) :=
     Invertible.copy (posDef_schurC hM).isUnit.invertible _ hSchurEq
   have hinv := invOf_fromBlocks₁₁_eq (blockA M) (blockB M) (blockB M)ᴴ (blockD M)
   simp only [invOf_eq_nonsing_inv] at hinv

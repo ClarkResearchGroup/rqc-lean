@@ -157,7 +157,7 @@ section walk
 variable {d : ℕ} (B : Matrix (Fin d) (Fin d) ℂ)
 
 /-- `S` is continuous on the path space. -/
-theorem continuous_S (hB : IsUnit B.det) (hd : 0 < d) (t : ℕ) : Continuous (Fluct.S B t) := by
+theorem continuous_S (hB : IsUnit B.det) (t : ℕ) : Continuous (Fluct.S B t) := by
   have h := Variance.WinReg_Sm.continuous_X hB t
   convert h using 1
   funext V
@@ -186,7 +186,7 @@ theorem mean_identity (hd : 0 < d) (hB : IsUnit B.det) (htr : (Bᴴ * B).trace.r
       = Real.log d - ∫ U, Walk.Dhat B t U ∂(Walk.P t)
         + ∫ U, Walk.Z B t U * Real.log (Walk.Z B t U) ∂(Walk.P t)
         + ∫ U, (Walk.Z B t U - 1) * (∫ V, Fluct.S B t V ∂(Walk.P t) - Fluct.S B t U) ∂(Walk.P t) := by
-  have hSc := continuous_S B hB hd t
+  have hSc := continuous_S B hB t
   exact abstract_identity (μ := Walk.P t) (Walk.Z B t) (Fluct.S B t) (Real.log d) (Walk.Dhat B t)
     (fun U => Dhat_eq_Z B hd hB t U) (Walk.integrable_Z B hB t)
     (Walk.integrable_of_continuous_path hSc)
@@ -199,7 +199,7 @@ theorem mean_offset_le (hd : 0 < d) (hB : IsUnit B.det) (htr : (Bᴴ * B).trace.
     |∫ U, Fluct.S B t U ∂(Walk.P t) - (Real.log d - ∫ U, Walk.Dhat B t U ∂(Walk.P t))|
       ≤ ∫ U, (Walk.Z B t U - 1) ^ 2 ∂(Walk.P t)
         + √((∫ U, (Walk.Z B t U - 1) ^ 2 ∂(Walk.P t)) * Variance.pvar t (Fluct.S B t)) := by
-  have hSc := continuous_S B hB hd t
+  have hSc := continuous_S B hB t
   exact abstract_offset_le (μ := Walk.P t) (Walk.Z B t) (Fluct.S B t) (Real.log d) (Walk.Dhat B t)
     (Fluct.Z_pos B hd hB t) (fun U => Dhat_eq_Z B hd hB t U) (Walk.integrable_Z B hB t)
     (Walk.integrable_Z_sq B hB t)
@@ -220,7 +220,7 @@ theorem mean_offset_le' (hd : 0 < d) (hB : IsUnit B.det) (htr : (Bᴴ * B).trace
     apply Real.sqrt_le_sqrt
     exact mul_le_mul hVz hVS (by
       -- `pvar ≥ 0`
-      have hSc := continuous_S B hB hd t
+      have hSc := continuous_S B hB t
       have hpv : 0 ≤ Variance.pvar t (Fluct.S B t) := by
         have := cs_sq (μ := Walk.P t) (fun _ => (1 : ℝ)) (Fluct.S B t) (integrable_const _)
           (Walk.integrable_of_continuous_path (hSc.pow 2)) (by simpa using Walk.integrable_of_continuous_path hSc)

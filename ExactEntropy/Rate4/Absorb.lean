@@ -14,7 +14,7 @@ open Real
 
 namespace Rate4
 
-theorem absorb4 (d q ε τ c : ℝ) (hd : 1 ≤ d) (hq0 : 0 ≤ q) (hq : q ≤ ε) (hτ : 0 ≤ τ) (hc : 0 ≤ c) :
+theorem absorb4 (d q ε τ c : ℝ) (hd : 1 ≤ d) (hq : q ≤ ε) (hτ : 0 ≤ τ) (hc : 0 ≤ c) :
     q * (τ / d ^ 2 * (15.01 + 15.48 * Real.log d + 0.51 * τ) + c / d ^ 2)
       ≤ ε ^ 2 / 2 + (Rate3.Pt τ * (1 + Real.log d) + c) ^ 2 / (2 * d ^ 4) := by
   have hd0 : (0 : ℝ) < d := by linarith

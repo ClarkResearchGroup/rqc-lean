@@ -91,7 +91,7 @@ theorem ED_all_tau (hB : IsUnit B.det) (htr : (stepMat B).trace.re = d) (hd : 16
   have hq0 : 0 ≤ q := div_nonneg (abs_nonneg _) hp2.le
   have hρ0 : 0 ≤ ε + ε ^ 2 / (1 - ε) := add_nonneg hε0 (div_nonneg (sq_nonneg _) (by linarith))
   have hccle : cc ≤ 2.1 * ε ^ 2 :=
-    CleanFromExplicit.cPivot_le _ _ _ hε0 hε hκ0 (PowerSums.κ_le_eps hd c) hρ0 le_rfl
+    CleanFromExplicit.cPivot_le _ _ _ hε hκ0 (PowerSums.κ_le_eps hd c) hρ0 le_rfl
   have hcc0 : 0 ≤ cc := by
     rw [hcc]; unfold CleanFromExplicit.cPivot
     have : 0 ≤ ε ^ 2 / (1 - ε) := div_nonneg (sq_nonneg _) (by linarith)

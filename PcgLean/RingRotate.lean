@@ -98,7 +98,7 @@ lemma wallW'_rot {k : ℕ} (x : Cfg k) : wallW' (rot k x) = cyc k (wallW x) := b
     split_ifs at hv ⊢ <;> omega
   rw [e1, e2, e3]
 
-theorem jsdpi_W_of_W' {q a b c : ℝ} (hq : 2 ≤ q) {k : ℕ} (hk : 1 ≤ k)
+theorem jsdpi_W_of_W' {q a b c : ℝ} {k : ℕ}
     (h : ∀ μ : Cfg k → ℝ, IsLaw μ →
       KL (push wallW' μ) (rhoW q k)
         ≤ a + b * KL (push wallW μ) (rhoW q k) + c * (KL μ (piRing q k) - KL (push wallW μ) (rhoW q k)))

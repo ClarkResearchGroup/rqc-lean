@@ -319,7 +319,7 @@ theorem betaB_bound (m : ℕ) (hm : 4 ≤ m) (_hmd : m ≤ d) :
       (P2 d * (rho2 m - 1) * Rate2.Theta2B d τ + P11 d * (rho11 m - 1) * Rate2.Theta11B d τ
         - 2 * (rho1 m - 1) * Rate.thetaB d τ) := by
     unfold betaB B0
-    rw [if_pos hm]
+    rw [ite_eq_left hm]
     ring
   have hB0 := B0_bounds d τ hd hτ hτd
   have ha_eq : rho2 m - 1 = 2 / (((m:ℝ) + 1) * ((m:ℝ) - 2)) := by unfold rho2; field_simp; ring

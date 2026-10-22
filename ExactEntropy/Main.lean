@@ -70,7 +70,7 @@ theorem main_explicit
   have hq : q ≤ ε := (div_le_iff₀ hp2).mpr (Rqc.PowerSums.abs_p3_le _)
   have hρ0 : 0 ≤ ε + ε ^ 2 / (1 - ε) := add_nonneg hε0 (div_nonneg (sq_nonneg _) (by linarith))
   have hcc : cc ≤ 2.1 * ε ^ 2 :=
-    CleanFromExplicit.cPivot_le _ _ _ hε0 hε hκ0 (PowerSums.κ_le_eps hd _) hρ0 le_rfl
+    CleanFromExplicit.cPivot_le _ _ _ hε hκ0 (PowerSums.κ_le_eps hd _) hρ0 le_rfl
   have he2 : ε ^ 2 ≤ (1 / 33) ^ 2 := pow_le_pow_left₀ hε0 hε 2
   have hsmall : q + cc ≤ 1 / 11 := by nlinarith
   have h3 := Main_frac_le _ hsmall
@@ -113,7 +113,7 @@ theorem main_explicit_full (hB : IsUnit B.det) (htr : (stepMat B).trace.re = d) 
   have hcc : CleanFromExplicit.cPivot (Rqc.PowerSums.ε (stepC B)) (Rqc.PowerSums.κ d (stepC B))
       (Rqc.PowerSums.ε (stepC B) + Rqc.PowerSums.ε (stepC B) ^ 2 / (1 - Rqc.PowerSums.ε (stepC B)))
       ≤ 2.1 * Rqc.PowerSums.ε (stepC B) ^ 2 :=
-    CleanFromExplicit.cPivot_le _ _ _ hε0 hε hκ0 (PowerSums.κ_le_eps hd _) hρ0 le_rfl
+    CleanFromExplicit.cPivot_le _ _ _ hε hκ0 (PowerSums.κ_le_eps hd _) hρ0 le_rfl
   have he2 : Rqc.PowerSums.ε (stepC B) ^ 2 ≤ (1 / 33) ^ 2 := pow_le_pow_left₀ hε0 hε 2
   have hsmall : |Rqc.PowerSums.p (stepC B) 3| / Rqc.PowerSums.p (stepC B) 2
       + CleanFromExplicit.cPivot (Rqc.PowerSums.ε (stepC B)) (Rqc.PowerSums.κ d (stepC B))
@@ -206,7 +206,7 @@ theorem main_clean
   have hq : |Rqc.PowerSums.p c 3| / Rqc.PowerSums.p c 2 ≤ ε :=
     (div_le_iff₀ hp2).mpr (Rqc.PowerSums.abs_p3_le c)
   have hρ0 : 0 ≤ ε + ε ^ 2 / (1 - ε) := add_nonneg hε0 (div_nonneg (sq_nonneg _) (by linarith))
-  have hcc := CleanFromExplicit.cPivot_le _ _ _ hε0 hε hκ0 (PowerSums.κ_le_eps hd c) hρ0 le_rfl
+  have hcc := CleanFromExplicit.cPivot_le _ _ _ hε hκ0 (PowerSums.κ_le_eps hd c) hρ0 le_rfl
   have hcc0 : 0 ≤ CleanFromExplicit.cPivot ε (Rqc.PowerSums.κ d c) (ε + ε ^ 2 / (1 - ε)) := by
     unfold CleanFromExplicit.cPivot
     have : 0 < 1 - ε := by linarith

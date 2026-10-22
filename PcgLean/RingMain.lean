@@ -15,9 +15,9 @@ noncomputable section
 namespace PCG
 
 /-- The ring satisfies the standing assumptions of `Duality.lean`. -/
-theorem ring_setup {q : ℝ} (hq : 2 ≤ q) {k : ℕ} (hk : 1 ≤ k) :
+theorem ring_setup {q : ℝ} (hq : 2 ≤ q) {k : ℕ} :
     WallSetup (piRing q k) (rhoW q k) wallW wallW' :=
-  ring_setup' hq hk
+  ring_setup' hq (k := k)
 
 /-- Prop 4.2, first inequality: `D_{W'} ≤ L_β + η D_W + C_b H_W`. -/
 theorem jsdpi_W' {q η₀ C₀ κ₀ C₁ : ℝ} (hq : 2 ≤ q) {k : ℕ} (hk : 2 ≤ k)
@@ -78,7 +78,7 @@ theorem jsdpi_W {q η₀ C₀ κ₀ C₁ : ℝ} (hq : 2 ≤ q) {k : ℕ} (hk : 2
     KL (push wallW μ) (rhoW q k)
       ≤ Lbeta q + (η₀ + C₀ * κ₀) * KL (push wallW' μ) (rhoW q k)
         + (η₀ + C₀ * C₁) * (KL μ (piRing q k) - KL (push wallW' μ) (rhoW q k)) :=
-  jsdpi_W_of_W' hq (by omega)
+  jsdpi_W_of_W'
     (fun ν hν => jsdpi_W' hq hk hη₀ hC₀ hκ₀ hκC hJ1 hJ2 ν hν) μ hμ
 
 /-- Thm 1.1 for `ℓ = 2k ≥ 4`, in the form `‖T g‖_{L²(ρ)} ≤ e^Δ ‖g‖_{L^p(ρ)}` for `g > 0`, where
@@ -94,13 +94,7 @@ theorem conjA_ring {q η₀ C₀ κ₀ C₁ : ℝ} (hq : 2 ≤ q) {k : ℕ} (hk 
     let Δ := (2 * Lbeta q / (1 - η)) / (2 * C - 1)
     lpNorm (rhoW q k) 2 (Top (piRing q k) (rhoW q k) wallW wallW' g)
       ≤ exp Δ * lpNorm (rhoW q k) (2 - 1 / C) g := by
-  have hL : 0 ≤ Lbeta q := by
-    unfold Lbeta
-    have h0 : 0 < min (beta q) (1 - beta q) :=
-      lt_min (beta_pos hq) (by linarith [beta_lt_one hq])
-    have h1 : min (beta q) (1 - beta q) ≤ 1 := le_trans (min_le_left _ _) (beta_lt_one hq).le
-    exact Real.log_nonneg (by rw [le_div_iff₀ h0]; linarith)
-  exact conjA_abstract (ring_setup hq (by omega)) hη hCb hL
+  exact conjA_abstract (ring_setup hq (k := k)) hη hCb
     (fun ν hν => jsdpi_W' hq hk hη₀ hC₀ hκ₀ hκC hJ1 hJ2 ν hν)
     (fun ν hν => jsdpi_W hq hk hη₀ hC₀ hκ₀ hκC hJ1 hJ2 ν hν) g hg
 

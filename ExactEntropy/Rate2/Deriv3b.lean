@@ -463,7 +463,7 @@ theorem d3_asmD (hc0 : ∑ i, c i = 0) (hε : Rqc.PowerSums.ε c ≤ 1 / 33) :
           + k3 (k + 3) c - 2 * g3 (k + 3) c - h3 (k + 3) c / 6) := by
     have hdet : Continuous fun U : UG (k + 3) => det3 c U := by unfold det3; fun_prop
     simp (disch := first | exact Rqc.integrable_haarU_of_continuous _ hdet | exact Rqc.integrable_haarU_of_continuous _ (by fun_prop) | exact Rqc.integrable_haarU_of_continuous _ (by unfold det3; fun_prop)) only [integral_add,
-      integral_sub, integral_const_mul, integral_div]
+      integral_sub, integral_div]
     rw [Rqc.Cubic.E_diag hc0, Rqc.Cubic.E_diag_sq hc0 (by omega), E_h3 hc0 hd3,
       E_uw hc0 (by omega) d3_h02, E_uw hc0 (by omega) d3_h12, E_k3 hc0 hd3 d3_h02.symm,
       E_k3 hc0 hd3 d3_h12.symm, E_g3_swap hc0 hd3 d3_h02, E_g3_swap hc0 hd3 d3_h12,

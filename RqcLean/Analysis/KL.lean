@@ -93,7 +93,7 @@ theorem sum_mul_log_div_nonneg {μ ν : α → ℝ} (hμ : ∀ x, 0 ≤ μ x) (h
   exact h
 
 /-- a probability vector has positive sum of squares -/
-theorem sum_sq_pos_of_sum_eq_one (μ : α → ℝ) (h0 : ∀ i, 0 ≤ μ i) (h1 : ∑ i, μ i = 1) :
+theorem sum_sq_pos_of_sum_eq_one (μ : α → ℝ) (h1 : ∑ i, μ i = 1) :
     0 < ∑ i, μ i ^ 2 := by
   rcases (Finset.sum_nonneg fun i (_ : i ∈ Finset.univ) => sq_nonneg (μ i)).eq_or_lt with h | h
   · exfalso
@@ -107,7 +107,7 @@ theorem sum_sq_pos_of_sum_eq_one (μ : α → ℝ) (h0 : ∀ i, 0 ≤ μ i) (h1 
 theorem sum_mul_log_le_log_sum_sq (μ : α → ℝ) (h0 : ∀ i, 0 ≤ μ i) (h1 : ∑ i, μ i = 1) :
     ∑ i, μ i * log (μ i) ≤ log (∑ i, μ i ^ 2) := by
   set m := ∑ i, μ i ^ 2 with hm
-  have hm0 : 0 < m := sum_sq_pos_of_sum_eq_one μ h0 h1
+  have hm0 : 0 < m := sum_sq_pos_of_sum_eq_one μ h1
   have hterm : ∀ i, μ i * log (μ i) - μ i * log m ≤ μ i ^ 2 / m - μ i := by
     intro i
     rcases (h0 i).eq_or_lt with h | h

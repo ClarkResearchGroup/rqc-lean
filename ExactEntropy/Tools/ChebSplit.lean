@@ -47,7 +47,7 @@ theorem prob_small_le (Z : Ω → ℝ) (hZ : MemLp Z 2 μ) (hmean : μ[Z] = 1) :
     (μ {ω | Z ω < 1/2}).toReal ≤ 4 * variance Z μ := by
   have hsub : {ω | Z ω < 1/2} ⊆ {ω | (1/2 : ℝ) ≤ |Z ω - μ[Z]|} := by
     intro ω hω
-    simp only [Set.mem_setOf_eq] at hω ⊢
+    simp only [Set.mem_ofPred_eq] at hω ⊢
     rw [hmean, abs_of_nonpos (by linarith)]
     linarith
   have hcheb := meas_ge_le_variance_div_sq (μ := μ) hZ (c := (1/2 : ℝ)) (by norm_num)
@@ -87,7 +87,7 @@ theorem abs_integral_log_le (Z : Ω → ℝ) (hZm : Measurable Z) (hZ : MemLp Z 
       simp only [hr]; linarith
     · have hωA : ω ∉ A := hω
       rw [Set.indicator_of_notMem hωA]
-      push_neg at hω
+      push Not at hω
       have := Rqc.abs_log_one_add_sub_le_sq (Z ω - 1) (by linarith)
       simp only [hr]
       rw [show (1 : ℝ) + (Z ω - 1) = Z ω by ring] at this
@@ -140,7 +140,7 @@ as a hypothesis.  Then
 theorem abs_integral_DZ_le (Z D : Ω → ℝ) (hZm : Measurable Z) (hDm : Measurable D)
     (hZ : MemLp Z 2 μ) (hD : MemLp D 2 μ) (hmean : μ[Z] = 1)
     (z0 : ℝ) (hz0 : 0 < z0) (hZlow : ∀ ω, z0 ≤ Z ω)
-    (L : ℝ) (hL0 : 0 ≤ L) (hL : ∀ ω, Z ω < 1/2 → |D ω| ≤ L * Z ω) :
+    (L : ℝ) (hL : ∀ ω, Z ω < 1/2 → |D ω| ≤ L * Z ω) :
     |∫ ω, D ω * (Z ω - 1) / Z ω ∂μ|
       ≤ 2 * √(∫ ω, D ω ^ 2 ∂μ) * √(variance Z μ) + L * (μ {ω | Z ω < 1/2}).toReal := by
   set A : Set Ω := {ω | Z ω < 1/2} with hA
@@ -176,7 +176,7 @@ theorem abs_integral_DZ_le (Z D : Ω → ℝ) (hZm : Measurable Z) (hDm : Measur
       nlinarith [mul_nonneg hprod hZpos.le]
     · have hωA : ω ∉ A := hω
       rw [Set.indicator_of_notMem hωA]
-      push_neg at hω
+      push Not at hω
       nlinarith [mul_nonneg hprod hZpos.le]
   have hgmeas : AEStronglyMeasurable g μ :=
     ((hDm.mul (hZm.sub measurable_const)).div hZm).aestronglyMeasurable
@@ -243,7 +243,7 @@ theorem integrable_log_Z (Z : Ω → ℝ) (hZm : Measurable Z) (hZ : MemLp Z 2 �
       simp only [hr]; linarith
     · have hωA : ω ∉ A := hω
       rw [Set.indicator_of_notMem hωA]
-      push_neg at hω
+      push Not at hω
       have := Rqc.abs_log_one_add_sub_le_sq (Z ω - 1) (by linarith)
       simp only [hr]
       rw [show (1 : ℝ) + (Z ω - 1) = Z ω by ring] at this
@@ -294,7 +294,7 @@ theorem integrable_DZ (Z D : Ω → ℝ) (hZm : Measurable Z) (hDm : Measurable 
       nlinarith [mul_nonneg hprod hZpos.le]
     · have hωA : ω ∉ A := hω
       rw [Set.indicator_of_notMem hωA]
-      push_neg at hω
+      push Not at hω
       nlinarith [mul_nonneg hprod hZpos.le]
   have hgmeas : AEStronglyMeasurable g μ :=
     ((hDm.mul (hZm.sub measurable_const)).div hZm).aestronglyMeasurable
@@ -347,7 +347,7 @@ theorem sqrt_integral_sq_le (D m2 : Ω → ℝ) (hD : MemLp D 2 μ) (hm2 : MemLp
 
 /-- **Proposition fluct** (assembly).  `S = c + log Z − D/Z` pointwise; then
 `|E S − (c − E D)| ≤ 2√(Var Z)(√ℳ + e⁻¹) + (5 + 4Λ₀ + 4L) Var Z`, `Λ₀ = −log z₀`. -/
-theorem fluct (Z D m2 S : Ω → ℝ) (hZm : Measurable Z) (hDm : Measurable D) (hm2m : Measurable m2)
+theorem fluct (Z D m2 S : Ω → ℝ) (hZm : Measurable Z) (hDm : Measurable D)
     (hZ : MemLp Z 2 μ) (hD : MemLp D 2 μ) (hm2 : MemLp m2 2 μ) (hmean : μ[Z] = 1)
     (z0 : ℝ) (hz0 : 0 < z0) (hz1 : z0 ≤ 1) (hZlow : ∀ ω, z0 ≤ Z ω)
     (L : ℝ) (hL0 : 0 ≤ L) (hL : ∀ ω, Z ω < 1/2 → |D ω| ≤ L * Z ω)
@@ -377,7 +377,7 @@ theorem fluct (Z D m2 S : Ω → ℝ) (hZm : Measurable Z) (hDm : Measurable D) 
     simp
   -- the three inputs from Lemma logZ
   have h1 := abs_integral_log_le' Z hZm hZ hmean z0 hz0 hz1 hZlow
-  have h2 := abs_integral_DZ_le Z D hZm hDm hZ hD hmean z0 hz0 hZlow L hL0 hL
+  have h2 := abs_integral_DZ_le Z D hZm hDm hZ hD hmean z0 hz0 hZlow L hL
   have h3 := prob_small_le Z hZ hmean
   have h4 := sqrt_integral_sq_le D m2 hD hm2 (exp (-1)) (exp_pos _).le hDm2
   have h5 : √(∫ ω, m2 ω ^ 2 ∂μ) ≤ √ℳ := Real.sqrt_le_sqrt hℳ
