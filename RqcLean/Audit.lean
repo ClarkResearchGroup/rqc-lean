@@ -268,3 +268,12 @@ import RqcLean
 #print axioms Rqc.trace_krausAdj_mul_self
 #print axioms Rqc.trace_krausMap_mul
 #print axioms Rqc.trace_krausMap_one
+
+-- general Weingarten calculus (Haar/Weingarten/Basic)
+#print axioms Rqc.Weingarten.tpow_mul
+#print axioms Rqc.Weingarten.tpow_one
+#print axioms Rqc.Weingarten.star_permOp
+#print axioms Rqc.Weingarten.permOp_mul_tpow
+#print axioms Rqc.Weingarten.twirlK_inCommutant
+#print axioms Rqc.Weingarten.twirlK_eq_self
+#print axioms Rqc.Weingarten.trace_mul_twirlK

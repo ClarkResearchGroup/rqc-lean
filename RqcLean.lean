@@ -28,6 +28,7 @@ import RqcLean.Haar.Twirl2
 import RqcLean.Haar.Twirl2Operator
 import RqcLean.Haar.Twirl2Real
 import RqcLean.Haar.Twirl3
+import RqcLean.Haar.Weingarten.Basic
 import RqcLean.Matrix.AffSq
 import RqcLean.Matrix.Basic
 import RqcLean.Matrix.Cholesky
