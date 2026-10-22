@@ -1,7 +1,7 @@
 # `ExactEntropy` — entropy of the random walk `W_t = U_t B ⋯ U_1 B`
 
-`ExactEntropy` is a project library on top of the core `RqcLean` (namespace `Rqc`; `../RqcLean/README.md`): 154 files,
-41.2k lines, of which `Tools/` is 10 files and 2.9k lines. `U_i` are i.i.d. Haar on `U(d)`, `B` is a fixed `d × d` matrix with `tr B†B = d`, `X_t = W_t†W_t`, and the entropy
+`ExactEntropy` is a project library on top of the core `RqcLean` (namespace `Rqc`; `../RqcLean/README.md`): 153 files,
+40.3k lines, of which `Tools/` is 10 files and 2.8k lines. `U_i` are i.i.d. Haar on `U(d)`, `B` is a fixed `d × d` matrix with `tr B†B = d`, `X_t = W_t†W_t`, and the entropy
 `S_t` is that of the normalised spectrum of `X_t`. The library proves the mean of `S_t` to `O(1/d)` and to second order in
 `1/d`, bounds its variance, and derives concentration and the qualitative Theorem 1. Everything generic (Haar twirls,
 Harish-Chandra's formula, the Poincaré inequality, matrix analysis, i.i.d. chains, scalar analysis) is in the core; this
@@ -41,7 +41,7 @@ On the process: `Main.main_clean`, `Main.main_explicit`, `Main.main_explicit_ful
 ## Dependencies: the spine and the leaf
 
 - **Spine.** `theorem1Lim → theoremConc3 → {theoremMeanAllTau, theoremVar3_final}`. Its import closure (`Theorem1Lim.lean`) is
-  128 modules, 74 here and 54 in the core, and contains no `Rate`, `Rate2`, `Rate3`, `Rate4` or `Final` module. It uses
+  129 modules, 73 here and 56 in the core, and contains no `Rate`, `Rate2`, `Rate3`, `Rate4` or `Final` module. It uses
   `Walk/`, `Fluct/`, `CChannel/`, 9 of the 10 `Tools/` files (not `DiagMomentClosedForms`), `Variance/` (9 of 12 files), `Route2/`
   (7 of 8; not `Route2/Final`), all of `Od/`, and the bridge
   `Bridge.lean`, which holds the Statement-to-library lemmas (`pathMeasure_eq`, `S_eq`, `isUnit_det_of_ε_lt_one`, …) and imports no
@@ -100,7 +100,7 @@ All in the core: alternants and `master_pointwise` (`RqcLean/Spectral/Alternant.
 - `Walk/GramSchmidt.lean` — Theorem mult via the Gram–Schmidt (Iwasawa) walk (pivots, QR and the peeling step `pivotTransform_peel` are in
   `RqcLean/Matrix/Cholesky.lean`).
 - `Walk/Moments.lean` — exact moments `E Z`, `E Z²`, `E m̂₂`, `E m̂₂²` (`Em2sq_exact`), `E D̂` (`cor:moments`, `cor:ED`, `lem:det`),
-  `E_trace_rpow`, and the label and `E`-derivatives at `n = 1` (corollaries of `Rqc.hasDerivAt_integral_mul_rpow`, `Rqc.hasDerivAt_integral_mul_specSum_rpow`).
+  `E_trace_rpow`, and the label and `E`-derivatives at `n = 1` (short corollaries of the core lemmas `Rqc.hasDerivAt_integral_mul_rpow` (`Analysis/MellinDeriv`; label derivatives) and `Rqc.hasDerivAt_integral_mul_specSum_rpow` (`Matrix/SpecSumDeriv`; `E`-derivatives); the project's own dominated-differentiation file `Analysis/DiffUnderIntegral` no longer exists).
 
 ## §3 One step (`sec:onestep`)
 The Haar moments of degree ≤ 3 are `Rqc.Cubic.*` (`RqcLean/Haar/Twirl3.lean`) and `Rqc.DiagMoments.*` (`RqcLean/Haar/DiagMoments.lean`).
@@ -136,7 +136,7 @@ The determinant floor, log-ratio bound and Chebyshev split are in `Tools/` (`Det
 - `Main.lean` — **Theorem 2** `Main.main_explicit` and **Theorem 1** `Main.main_clean`.
 
 ## Tools (`Tools/`)
-Ten files, 2.9k lines, moved out of the core in W8 because each serves one argument of this library (`RqcLean/*` keeps the generic
+Ten files, 2.8k lines, moved out of the core in W8 because each serves one argument of this library (`RqcLean/*` keeps the generic
 parts). They import only Mathlib and the core, so they could move again; the namespaces are the file names unless noted (`IncrementTraces` declares its names in the root namespace).
 - `Tools/EulerMaclaurinKernel.lean` (namespace `EulerMaclaurin`) — the exponential kernel `g(τ,u)`, `H`, `Φ`, `Γ`, `φ` and the bound
   `|g⁗| ≤ τ⁵/5` (used by `EulerMaclaurin`, `EulerMaclaurinJ`, `Walk/Moments`, `Brownian/Model`, `Analysis/DClosedForm`, `Final/` and the rate notes).
