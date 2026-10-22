@@ -279,6 +279,7 @@ import RqcLean
 
 -- reindexing a matrix along an equivalence (Matrix/Basic)
 #print axioms Rqc.reindex_mul_equiv
+#print axioms Rqc.reindex_star_equiv
 #print axioms Rqc.trace_reindex_equiv
 
 -- entrywise integrals over an arbitrary finite index type (Haar/MatrixIntegral)

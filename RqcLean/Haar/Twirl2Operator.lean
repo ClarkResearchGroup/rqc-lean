@@ -12,8 +12,10 @@ For an **arbitrary** operator `X` on `ℂ^d ⊗ ℂ^d` and `d ≥ 2`,
 (`twirl2_operator`).  The proof is the commutant argument: the integral is `V ⊗ V`-invariant, hence
 `x • 1 + y • swapOp` by `eq_of_invariant`; the two numbers `x, y` are then read off from
 `tr T = tr X` and `tr(swapOp · T) = tr(swapOp · X)` (both are conjugation invariants because
-`swapOp` commutes with `U ⊗ U`).  This is the single proof of the degree-two twirl: the product form
-`twirl2g_eq` of `RqcLean.Haar.Twirl2` is its case `X = A ⊗ B`.
+`swapOp` commutes with `U ⊗ U`).  This is the commutant proof of the degree-two twirl (the product form
+`twirl2g_eq` of `RqcLean.Haar.Twirl2` is its case `X = A ⊗ B`); `RqcLean.Haar.Weingarten.Degree2` gives an
+independent derivation of the same statement from the degree-`k` Weingarten calculus
+(`twirl2_operator_of_weingarten`).
 
 The integral is written as an explicit entrywise integral `Matrix.of fun p q => ∫ U, … p q ∂haarU`
 (the form used by `integral_conj_invariant` and `twirl2g`), because `mint` is only defined for
