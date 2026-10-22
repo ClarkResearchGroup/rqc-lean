@@ -9,11 +9,12 @@ import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Ring
 import Mathlib.Analysis.Convex.SpecificFunctions.Basic
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+import RqcLean.Analysis.KL
 
 /-!
 # Entropy of positive weight vectors
 
-* `Rqc.sum_div_mul_log_div`: `Σᵢ (λᵢ/T) log(λᵢ/T) = (Σ λᵢ log λᵢ)/T − log T` for `T = Σ λᵢ > 0`;
+* `Rqc.sum_div_mul_log_div`: `Σᵢ (λᵢ/T) log(λᵢ/T) = (Σ λᵢ log λᵢ)/T − log T` for `λ ≥ 0`, `T = Σ λᵢ > 0`;
 * `Rqc.abs_mul_log_le`: `|x log x| ≤ x² + e⁻¹` for `x > 0`;
 * `Rqc.klein_pointwise` (`r p (log s − log r) ≤ p (s − r)`) and `Rqc.gibbs` (`−ρ log ρ ≤ −ρ log r + (r − ρ)`);
 * `Rqc.Sent l = −Σ lᵢ log lᵢ` (Shannon entropy of a weight vector) with `Sent_nonneg`, `Sent_le_log`, `neg_Sent_le`,
@@ -24,16 +25,19 @@ open Real Finset BigOperators
 
 namespace Rqc
 
-/-- `∑ i, (λ i / T) log (λ i / T) = (∑ λ log λ)/T − log T` for `T = ∑ λ > 0`. -/
-lemma sum_div_mul_log_div {d : ℕ} (lam : Fin d → ℝ) (hlam : ∀ i, 0 < lam i)
+/-- `∑ i, (λ i / T) log (λ i / T) = (∑ λ log λ)/T − log T` for `λ ≥ 0` and `T = ∑ λ > 0` (zero entries
+allowed). -/
+lemma sum_div_mul_log_div {d : ℕ} (lam : Fin d → ℝ) (hlam : ∀ i, 0 ≤ lam i)
     (hT : 0 < ∑ j, lam j) :
     ∑ i, (lam i / (∑ j, lam j)) * log (lam i / (∑ j, lam j))
       = (∑ i, lam i * log (lam i)) / (∑ j, lam j) - log (∑ j, lam j) := by
   have h1 : ∀ i, (lam i / (∑ j, lam j)) * log (lam i / (∑ j, lam j))
       = (lam i * log (lam i)) / (∑ j, lam j) - log (∑ j, lam j) * (lam i / (∑ j, lam j)) := by
     intro i
-    rw [log_div (hlam i).ne' hT.ne']
-    ring
+    rcases (hlam i).eq_or_lt with h | h
+    · rw [← h]; simp
+    · rw [log_div h.ne' hT.ne']
+      ring
   calc ∑ i, (lam i / (∑ j, lam j)) * log (lam i / (∑ j, lam j))
       = ∑ i, ((lam i * log (lam i)) / (∑ j, lam j)
           - log (∑ j, lam j) * (lam i / (∑ j, lam j))) := sum_congr rfl (fun i _ => h1 i)
@@ -102,7 +106,7 @@ variable {d : ℕ} (l : Fin d → ℝ)
 /-- Shannon entropy `Sent l = -∑ l log l` of a weight vector. -/
 noncomputable def Sent : ℝ := -∑ i, l i * Real.log (l i)
 
-/-- `sqLogVar l = ∑ l² (log l + Sent l)²` (formerly `Variance.Pointwise.G`). -/
+/-- `sqLogVar l = ∑ l² (log l + Sent l)²`. -/
 noncomputable def sqLogVar : ℝ := ∑ i, l i ^ 2 * (Real.log (l i) + Sent l) ^ 2
 
 end
@@ -149,13 +153,9 @@ theorem Sent_le_log : Sent l ≤ Real.log d := by
 
 /-- Jensen: `-S ≤ log ∑ l²`. -/
 theorem neg_Sent_le : -Sent l ≤ Real.log (∑ i, l i ^ 2) := by
-  have h := (strictConcaveOn_log_Ioi.concaveOn).le_map_sum (t := Finset.univ) (w := l) (p := l)
-    (fun i _ => (hpos i).le) hsum (fun i _ => Set.mem_Ioi.2 (hpos i))
-  simp only [smul_eq_mul] at h
   unfold Sent
   rw [neg_neg]
-  convert h using 2
-  apply Finset.sum_congr rfl; intro i _; ring
+  exact sum_mul_log_le_log_sum_sq l (fun i => (hpos i).le) hsum
 
 end
 

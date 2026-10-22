@@ -1,6 +1,7 @@
 import Noisy.TheoremA.OneStep
 import Noisy.TheoremA.ChainMarkov
 import RqcLean.Analysis.Moments
+import RqcLean.Analysis.Gronwall
 
 /-!
 # Noisy/TheoremA/Apriori: Lemma 8 of `moment_theorem.tex` (a priori moment bounds)
@@ -57,7 +58,7 @@ theorem hA_mt_le {X : Mat d} (hX : X.PosSemidef) (hT : 0 < X.trace.re) {k : ℕ}
   have key : ∀ i ∈ range (k - 1), mt (i + 1) X * mt (k - 1 - i) X ≤ mt (k - 1) X := by
     intro i hi
     rw [mem_range] at hi
-    have h := Rqc.LogConvex.mt_mul_le hd (eigNorm_nonneg hX) (eigNorm_sum hX hT)
+    have h := Rqc.LogConvex.momentMean_mul_le hd (eigNorm_nonneg hX) (eigNorm_sum hX hT)
       (by omega : 1 ≤ i + 1) (by omega : 1 ≤ k - 1 - i)
     have e : i + 1 + (k - 1 - i) - 1 = k - 1 := by omega
     rw [e] at h
@@ -175,35 +176,6 @@ theorem chain_step (k : ℕ) (hk : 2 ≤ k) : ∃ C : ℝ, 0 ≤ C ∧
 
 /-! ## Scalar recursions -/
 
-/-- `x_{s+1} ≤ A x_s + b` (`A ≥ 1`, `b ≥ 0`) for `s < t` gives `x_t ≤ A^t (x_0 + t b)` -/
-theorem rec_growth {x : ℕ → ℝ} {A b : ℝ} (hA : 1 ≤ A) (hb : 0 ≤ b) :
-    ∀ t : ℕ, (∀ s < t, x (s + 1) ≤ A * x s + b) → x t ≤ A ^ t * (x 0 + t * b) := by
-  intro t
-  induction t with
-  | zero => intro _; simp
-  | succ t ih =>
-    intro h
-    have ht := ih fun s hs => h s (by omega)
-    have hst := h t (by omega)
-    have hp : 1 ≤ A ^ (t + 1) := one_le_pow₀ hA
-    have hA0 : 0 ≤ A := by linarith
-    calc x (t + 1) ≤ A * x t + b := hst
-      _ ≤ A * (A ^ t * (x 0 + t * b)) + A ^ (t + 1) * b := by
-          gcongr
-          nlinarith
-      _ = A ^ (t + 1) * (x 0 + ((t + 1 : ℕ) : ℝ) * b) := by push_cast; ring
-
-/-- `x_{s+1} ≤ A x_s + b` with `0 ≤ A`, `b ≤ (1 − A) M`, `x_0 ≤ M` gives `x_t ≤ M` for all `t` -/
-theorem rec_stat {x : ℕ → ℝ} {A b M : ℝ} (hA : 0 ≤ A) (h0 : x 0 ≤ M) (hb : b ≤ (1 - A) * M)
-    (h : ∀ s, x (s + 1) ≤ A * x s + b) : ∀ t, x t ≤ M := by
-  intro t
-  induction t with
-  | zero => exact h0
-  | succ t ih =>
-    calc x (t + 1) ≤ A * x t + b := h t
-      _ ≤ A * M + (1 - A) * M := by gcongr
-      _ = M := by ring
-
 /-! ## Lemma 8(a): bounded windows -/
 
 /-- the explicit bound of Lemma 8(a): `boundA C T 1 = 1`,
@@ -291,7 +263,7 @@ theorem apriori_a_of {C : ℕ → ℝ} (hC0 : ∀ k, 0 ≤ C k) (hC : ∀ k, 2 �
             add_le_add (mul_le_mul_of_nonneg_right hcoef1 hx)
               ((mul_le_mul_of_nonneg_left hU hcoef2').trans
                 (mul_le_mul_of_nonneg_right hcoef2 (by linarith)))
-    have hg := rec_growth hA1 hb0 t hrec
+    have hg := Rqc.rec_growth hA1 hb0 t hrec
     rw [Emt_zero hd0 _ (by omega)] at hg
     have hpow : A ^ t ≤ Real.exp (C (n + 2) * T) := by
       have h1 : A ≤ Real.exp (C (n + 2) * (v + γ)) := by
@@ -411,7 +383,7 @@ theorem apriori_b_of {C : ℕ → ℝ} (hC : ∀ k, 2 ≤ k → StepLe.{u} k (C 
         field_simp; ring
       rw [e]
       exact mul_le_mul_of_nonneg_right (by linarith) (by linarith)
-    exact rec_stat hA0 h0 hb hrec
+    exact Rqc.rec_stat hA0 h0 hb hrec
 
 /-! ## Lemma 8 with one constant sequence, and threshold forms -/
 

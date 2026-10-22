@@ -1,6 +1,7 @@
 import ExactEntropy.Setting
 import ExactEntropy.Fluct.Scalar
-import RqcLean.Probability.ChebSplit
+import ExactEntropy.Tools.ChebSplit
+import ExactEntropy.Tools.DetFloor
 import ExactEntropy.EntropyIdentity
 import RqcLean.Analysis.LogTaylor
 import ExactEntropy.CChannel.Em2SqAlg
@@ -13,11 +14,12 @@ import RqcLean.Spectral.CharFormula
 import RqcLean.Spectral.Labels
 import RqcLean.Spectral.PowerSums
 import RqcLean.Spectral.Psi
+import RqcLean.Spectral.HarishChandra.Assembly
 
 /-!
 # The fluctuation channel on the concrete process (blueprint §6)
 
-The random variables of `Rqc.ChebSplit.fluct` are instantiated on the monitored process
+The random variables of `ChebSplit.fluct` are instantiated on the monitored process
 `X_t = W_t† W_t` (`Walk/Process.lean`) under the path measure `Walk.P t`:
 `Z = tr X_t/d`, `D̂ = tr X_t log X_t/d`, `m̂₂ = tr X_t²/d` (`Walk/Moments.lean`) and the entropy
 `S = −Σᵢ (λᵢ/Σλ) log(λᵢ/Σλ)` of `ρ = X_t/tr X_t` (`Fluct.S`, via the eigenvalues `Fluct.eig`).
@@ -34,7 +36,7 @@ The random variables of `Rqc.ChebSplit.fluct` are instantiated on the monitored 
 * `core_simple` (`cor:Phiflsimple`): the explicit fluctuation terms of eq:mainsimple for `d ≥ 16`,
   `ε ≤ 1/33`, `τ ≤ d/8`.
 
-Hypotheses are only `Rqc.Spectral.HarishChandra d`, `CChannel.Zeta4Facts d`, `B` invertible,
+Hypotheses are only `CChannel.Zeta4Facts d`, `B` invertible,
 `tr A = d` and scalar conditions on `c = y_A − 1` (`Setting.stepC B`).
 -/
 
@@ -148,7 +150,7 @@ theorem abs_Dhat_le_LA (hd : 2 ≤ d) (hB : IsUnit B.det) (htr : (stepMat B).tra
     rw [sum_log_eig B hB]
     field_simp
     rfl
-  have h := Rqc.LogRatioBound.logratio_bound hd (eig B t U) (eig_pos B hB t U) _ hΛ hdet hsum
+  have h := LogRatioBound.logratio_bound hd (eig B t U) (eig_pos B hB t U) _ hΛ hdet hsum
   rw [abs_div, abs_of_pos hd0, div_le_iff₀ hd0]
   calc _ ≤ _ := h
     _ = _ := by field_simp
@@ -188,14 +190,14 @@ theorem eqOn_open {W : Set (Fin d → ℝ)} (hW : IsOpen W) {f g : (Fin d → �
     (Rqc.Spectral.dense_injective.open_subset_closure_inter hW)
 
 omit B in
-/-- **Transport of an alternant identity.** If the alternant form `Rqc.Spherical.psi α (1 + c)` equals a
+/-- **Transport of an alternant identity.** If the alternant form `Rqc.Spherical.alternantPsi α (1 + c)` equals a
 continuous `F c` for every injective traceless `c` with `‖c‖ < 1`, then the pivot transform
 `ψ_α(diag(1 + c)) = F c` for **every** traceless `c` with `‖c‖ < 1` (Harish-Chandra at simple
 spectrum, then continuity along the centred perturbations `c ↦ c − (Σc)/d`). -/
-theorem psi_diag_eq (H : Rqc.Spectral.HarishChandra d) (hd : 0 < d) {α : Fin d → ℝ}
+theorem psi_diag_eq (hd : 0 < d) {α : Fin d → ℝ}
     (hα : Function.Injective α) (F : (Fin d → ℝ) → ℝ)
     (hAX : ∀ c : Fin d → ℝ, Function.Injective c → ‖c‖ < 1 → ∑ i, c i = 0 →
-      Rqc.Spherical.psi α (fun i => 1 + c i) = F c)
+      Rqc.Spherical.alternantPsi α (fun i => 1 + c i) = F c)
     (hF : Continuous F) {c : Fin d → ℝ} (hc1 : ‖c‖ < 1) (hc0 : ∑ i, c i = 0) :
     Rqc.Spectral.psi α (diagonal fun i => ((1 + c i : ℝ) : ℂ)) = F c := by
   set W : Set (Fin d → ℝ) := {c | ‖cbar c‖ < 1} with hWdef
@@ -214,7 +216,7 @@ theorem psi_diag_eq (H : Rqc.Spectral.HarishChandra d) (hd : 0 < d) {α : Fin d 
   have key := eqOn_open hW hf hg fun c hc hinj => by
     have hinj' : Function.Injective fun i => 1 + cbar c i :=
       fun i j h => cbar_injective hinj (add_left_cancel h)
-    rw [← H.formula _ (hpos c hc) hinj' α hα]
+    rw [← (Rqc.HC.harishChandra d).formula _ (hpos c hc) hinj' α hα]
     exact hAX _ (cbar_injective hinj) hc (cbar_sum hd c)
   have hcW : c ∈ W := by
     show ‖cbar c‖ < 1
@@ -243,14 +245,14 @@ theorem psi_stepMat (α : Fin d → ℝ) :
   conv_lhs => rw [h]
   exact Rqc.Spectral.psi_conj α _ _
 
-theorem psi_stepMat_eq (H : Rqc.Spectral.HarishChandra d) (hd : 0 < d) {α : Fin d → ℝ}
+theorem psi_stepMat_eq (hd : 0 < d) {α : Fin d → ℝ}
     (hα : Function.Injective α) (F : (Fin d → ℝ) → ℝ)
     (hAX : ∀ c : Fin d → ℝ, Function.Injective c → ‖c‖ < 1 → ∑ i, c i = 0 →
-      Rqc.Spherical.psi α (fun i => 1 + c i) = F c)
+      Rqc.Spherical.alternantPsi α (fun i => 1 + c i) = F c)
     (hF : Continuous F) (htr : (stepMat B).trace.re = d) (hn : ‖stepC B‖ < 1) :
     Rqc.Spectral.psi α (stepMat B) = F (stepC B) := by
   rw [psi_stepMat]
-  exact psi_diag_eq H hd hα F hAX hF hn (sum_stepC B htr)
+  exact psi_diag_eq hd hα F hAX hF hn (sum_stepC B htr)
 
 omit B in
 theorem injective_of_vand {α : Fin d → ℝ} (hv : Rqc.Spherical.vand α ≠ 0) : Function.Injective α :=
@@ -259,7 +261,7 @@ theorem injective_of_vand {α : Fin d → ℝ} (hv : Rqc.Spherical.vand α ≠ 0
 /-- **AX5 for the step matrix** (`thm:ax5`, all five values): for `A = B†B` with `tr A = d`,
 `‖c‖ < 1` (`c = y_A − 1`), `d ≥ 4`, the spherical functions `ζ_μ = ψ_{δ+μ}(A)` (pivot transform)
 take the AX5 values. No simple-spectrum hypothesis on `A`. -/
-theorem zeta4_psi (H : Rqc.Spectral.HarishChandra d) (H4 : CChannel.Zeta4Facts d) (hd : 4 ≤ d)
+theorem zeta4_psi (H4 : CChannel.Zeta4Facts d) (hd : 4 ≤ d)
     (htr : (stepMat B).trace.re = d) (hn : ‖stepC B‖ < 1) :
     Rqc.Spectral.psi (Rqc.partLabel d [4]) (stepMat B)
         = 1 + 12 * (Rqc.PowerSums.p (stepC B) 2 / 2) / (d * (d + 1))
@@ -303,15 +305,15 @@ theorem zeta4_psi (H : Rqc.Spectral.HarishChandra d) (H4 : CChannel.Zeta4Facts d
   have i1111 : Function.Injective (Rqc.partLabel (k + 4) [1, 1, 1, 1]) := by
     rw [Rqc.Spectral.partLabel_one_one_one_one]; exact injective_of_vand Rqc.CharFormula.vand_lab1111_ne
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
-  · exact psi_stepMat_eq B H hd0 i4 _ (fun c hc hn hc0 => H4.zeta_4 c hd hc hn hc0)
+  · exact psi_stepMat_eq B hd0 i4 _ (fun c hc hn hc0 => H4.zeta_4 c hd hc hn hc0)
       (by unfold Rqc.PowerSums.p; fun_prop) htr hn
-  · exact psi_stepMat_eq B H hd0 i31 _ (fun c hc hn hc0 => H4.zeta_31 c hd hc hn hc0)
+  · exact psi_stepMat_eq B hd0 i31 _ (fun c hc hn hc0 => H4.zeta_31 c hd hc hn hc0)
       (by unfold Rqc.PowerSums.p; fun_prop) htr hn
-  · exact psi_stepMat_eq B H hd0 i22 _ (fun c hc hn hc0 => H4.zeta_22 c hd hc hn hc0)
+  · exact psi_stepMat_eq B hd0 i22 _ (fun c hc hn hc0 => H4.zeta_22 c hd hc hn hc0)
       (by unfold Rqc.PowerSums.p; fun_prop) htr hn
-  · exact psi_stepMat_eq B H hd0 i211 _ (fun c hc hn hc0 => H4.zeta_211 c hd hc hn hc0)
+  · exact psi_stepMat_eq B hd0 i211 _ (fun c hc hn hc0 => H4.zeta_211 c hd hc hn hc0)
       (by unfold Rqc.PowerSums.p; fun_prop) htr hn
-  · exact psi_stepMat_eq B H hd0 i1111 _ (fun c hc hn hc0 => H4.zeta_1111 c hd hc hn hc0)
+  · exact psi_stepMat_eq B hd0 i1111 _ (fun c hc hn hc0 => H4.zeta_1111 c hd hc hn hc0)
       (by unfold Rqc.PowerSums.p; fun_prop) htr hn
 
 /-! ## Lemma m2 on the process -/
@@ -319,7 +321,7 @@ theorem zeta4_psi (H : Rqc.Spectral.HarishChandra d) (H4 : CChannel.Zeta4Facts d
 /-- **Lemma m2, eq. (Em2sq), on the process** (`lem:m2`): for `d ≥ 9`, `tr A = d`, `ε ≤ 1/33`,
 `E m̂₂² ≤ ℳ = FluctSimple.Mb d τ ε`, `τ = κ t`. (Exact formula `Walk.Em2sq_exact`, AX5 values
 `zeta4_psi`, scalar Steps 1–3 `CChannel.zeta_hat_close`, `CChannel.Em2sq_bound`.) -/
-theorem Em2sq_le_process (H : Rqc.Spectral.HarishChandra d) (H4 : CChannel.Zeta4Facts d) (hd : 9 ≤ d)
+theorem Em2sq_le_process (H4 : CChannel.Zeta4Facts d) (hd : 9 ≤ d)
     (hB : IsUnit B.det) (htr : (stepMat B).trace.re = d)
     (hε : Rqc.PowerSums.ε (stepC B) ≤ 1 / 33) (t : ℕ) :
     ∫ U, Walk.m2 B t U ^ 2 ∂Walk.P t
@@ -328,7 +330,7 @@ theorem Em2sq_le_process (H : Rqc.Spectral.HarishChandra d) (H4 : CChannel.Zeta4
   have hc0 : ∑ i, stepC B i = 0 := sum_stepC B htr
   have hε0 : 0 ≤ Rqc.PowerSums.ε (stepC B) := norm_nonneg _
   have hn1 : ‖stepC B‖ < 1 := lt_of_le_of_lt hε (by norm_num)
-  obtain ⟨e4, e31, e22, e211, e1111⟩ := zeta4_psi B H H4 (by omega) htr hn1
+  obtain ⟨e4, e31, e22, e211, e1111⟩ := zeta4_psi B H4 (by omega) htr hn1
   set c := stepC B with hc
   set D : ℝ := ((k + 4 : ℕ) : ℝ) with hD
   have hDk : D = (k : ℝ) + 4 := by rw [hD]; push_cast; ring
@@ -370,7 +372,7 @@ theorem Em2sq_le_process (H : Rqc.Spectral.HarishChandra d) (H4 : CChannel.Zeta4
   have hbound := CChannel.Em2sq_bound D hD9 (Rqc.PowerSums.κ (k + 4) c) (Rqc.PowerSums.ε c) hκ0 hε0 hε hκε t
     _ _ _ _ _ ⟨hz4, hz31, hz22, hz211, hz1111⟩ ⟨h4, h31, h22, h211, h1111⟩
   -- the exact formula
-  rw [Walk.Em2sq_exact B H hB t]
+  rw [Walk.Em2sq_exact B hB t]
   obtain ⟨hn4, hn31, hn22, hn211, hn1111⟩ := Rqc.CharFormula.nμ_closed_forms (k := k)
   rw [hn4, hn31, hn22, hn211, hn1111]
   rw [hDk] at hbound
@@ -385,7 +387,7 @@ theorem Em2sq_le_process (H : Rqc.Spectral.HarishChandra d) (H4 : CChannel.Zeta4
 `|E S_t − (log d − E D̂_t)| ≤ 2√V(√ℳ + e⁻¹) + (5 + 4Λ₀ + 4L_𝒜) V`
 with `V = Var Z = (d+1)/(2d) ζ_{(2)}^t + (d−1)/(2d) ζ_{(1,1)}^t − 1` (`cor:moments`(iii)),
 `Λ₀ = −(t/d) log det A`, `L_𝒜 = dΛ₀ + (d−1) log(d/2)`. -/
-theorem core (H : Rqc.Spectral.HarishChandra d) (hd : 2 ≤ d) (hB : IsUnit B.det)
+theorem core (hd : 2 ≤ d) (hB : IsUnit B.det)
     (htr : (stepMat B).trace.re = d) (t : ℕ) (ℳ : ℝ)
     (hℳ : ∫ U, Walk.m2 B t U ^ 2 ∂Walk.P t ≤ ℳ) :
     let V : ℝ := ((d : ℝ) + 1) / (2 * d) * Rqc.Spectral.psi (Rqc.partLabel d [2]) (stepMat B) ^ t
@@ -411,7 +413,7 @@ theorem core (H : Rqc.Spectral.HarishChandra d) (hd : 2 ≤ d) (hB : IsUnit B.de
   have hvar : variance (Walk.Z B t) (Walk.P t) = V := by
     rw [variance_eq_sub hZ, hmean, one_pow]
     have e : (∫ U, (Walk.Z B t ^ 2) U ∂Walk.P t) = ∫ U, Walk.Z B t U ^ 2 ∂Walk.P t := rfl
-    rw [e, Walk.EZsq B H hB t]
+    rw [e, Walk.EZsq B hB t]
     simp only [V]
     push_cast
     ring
@@ -437,7 +439,7 @@ theorem core (H : Rqc.Spectral.HarishChandra d) (hd : 2 ≤ d) (hB : IsUnit B.de
     abs_Dhat_le B hd0 hB t
   have hS : ∀ U, S B t U = Real.log ((k + 2 : ℕ) : ℝ) + Real.log (Walk.Z B t U)
       - Walk.Dhat B t U / Walk.Z B t U := entropy_identity B hd0 hB t
-  have h := Rqc.ChebSplit.fluct (μ := Walk.P t) (Walk.Z B t) (Walk.Dhat B t) (Walk.m2 B t) (S B t)
+  have h := ChebSplit.fluct (μ := Walk.P t) (Walk.Z B t) (Walk.Dhat B t) (Walk.m2 B t) (S B t)
     hZm hDm hm2m hZ hD hm2 hmean z0 hz0 hz1 hZlow L hL0 hL hDm2 ℳ hℳ _ hS
   rw [hvar, hlogz0] at h
   exact h
@@ -458,12 +460,12 @@ theorem trace_sq_stepMat (htr : (stepMat B).trace.re = d) :
   ring
 
 /-- `ζ_{(2)} = 1 + p₂/(d(d+1))` -/
-theorem zeta2_stepMat (H : Rqc.Spectral.HarishChandra d) (hd : 2 ≤ d) (hB : IsUnit B.det)
+theorem zeta2_stepMat (hd : 2 ≤ d) (hB : IsUnit B.det)
     (htr : (stepMat B).trace.re = d) :
     Rqc.Spectral.psi (Rqc.partLabel d [2]) (stepMat B)
       = 1 + Rqc.PowerSums.p (stepC B) 2 / (d * (d + 1)) := by
   obtain ⟨k, rfl⟩ : ∃ k, d = k + 2 := ⟨d - 2, by omega⟩
-  have h := Walk.zeta2_eq B H hB
+  have h := Walk.zeta2_eq B hB
   have h2 := trace_sq_stepMat B htr
   simp only [Walk.zeta2] at h
   rw [h, h2, htr]
@@ -472,12 +474,12 @@ theorem zeta2_stepMat (H : Rqc.Spectral.HarishChandra d) (hd : 2 ≤ d) (hB : Is
   ring
 
 /-- `ζ_{(1,1)} = 1 − p₂/(d(d−1))` -/
-theorem zeta11_stepMat (H : Rqc.Spectral.HarishChandra d) (hd : 2 ≤ d) (hB : IsUnit B.det)
+theorem zeta11_stepMat (hd : 2 ≤ d) (hB : IsUnit B.det)
     (htr : (stepMat B).trace.re = d) :
     Rqc.Spectral.psi (Rqc.partLabel d [1, 1]) (stepMat B)
       = 1 - Rqc.PowerSums.p (stepC B) 2 / (d * (d - 1)) := by
   obtain ⟨k, rfl⟩ : ∃ k, d = k + 2 := ⟨d - 2, by omega⟩
-  have h := Walk.zeta11_eq B H hB
+  have h := Walk.zeta11_eq B hB
   have h2 := trace_sq_stepMat B htr
   simp only [Walk.zeta11] at h
   rw [h, h2, htr]
@@ -491,12 +493,12 @@ theorem zeta11_stepMat (H : Rqc.Spectral.HarishChandra d) (hd : 2 ≤ d) (hB : I
 
 /-- **Corollary VarZ on the process** (`cor:VarZ`): `Var Z ≤ V = FluctSimple.Vb d τ`,
 `τ = κ t`, for `d ≥ 2`, `ε ≤ 1`. -/
-theorem varZ_le (H : Rqc.Spectral.HarishChandra d) (hd : 2 ≤ d) (hB : IsUnit B.det)
+theorem varZ_le (hd : 2 ≤ d) (hB : IsUnit B.det)
     (htr : (stepMat B).trace.re = d) (hε : Rqc.PowerSums.ε (stepC B) ≤ 1) (t : ℕ) :
     ((d : ℝ) + 1) / (2 * d) * Rqc.Spectral.psi (Rqc.partLabel d [2]) (stepMat B) ^ t
         + ((d : ℝ) - 1) / (2 * d) * Rqc.Spectral.psi (Rqc.partLabel d [1, 1]) (stepMat B) ^ t - 1
       ≤ FluctSimple.Vb d (Rqc.PowerSums.κ d (stepC B) * t) := by
-  rw [zeta2_stepMat B H hd hB htr, zeta11_stepMat B H hd hB htr]
+  rw [zeta2_stepMat B hd hB htr, zeta11_stepMat B hd hB htr]
   have hdR : (2 : ℝ) ≤ d := by exact_mod_cast hd
   have hε0 : 0 ≤ Rqc.PowerSums.ε (stepC B) := norm_nonneg _
   have hp0 := Rqc.PowerSums.p2_nonneg (stepC B)
@@ -531,7 +533,7 @@ theorem Λ0_le_process (hd : 2 ≤ d) (hB : IsUnit B.det) (htr : (stepMat B).tra
 fluctuation terms of eq:mainsimple): for `d ≥ 16`, `B` invertible, `tr A = d`, `ε ≤ 1/33` and
 `τ = κ t ≤ d/8`,
 `|E S_t − (log d − E D̂_t)| ≤ [τ(2.75+2.61τ) + τ²(1.16τ + 2.27 log(d/2))]/d + 2.84τ²(1+0.41τ)/d²`. -/
-theorem core_simple (H : Rqc.Spectral.HarishChandra d) (H4 : CChannel.Zeta4Facts d) (hd : 16 ≤ d)
+theorem core_simple (H4 : CChannel.Zeta4Facts d) (hd : 16 ≤ d)
     (hB : IsUnit B.det) (htr : (stepMat B).trace.re = d)
     (hε : Rqc.PowerSums.ε (stepC B) ≤ 1 / 33) (t : ℕ)
     (hτd : Rqc.PowerSums.κ d (stepC B) * t ≤ (d : ℝ) / 8) :
@@ -544,10 +546,10 @@ theorem core_simple (H : Rqc.Spectral.HarishChandra d) (H4 : CChannel.Zeta4Facts
   have hdR : (16 : ℝ) ≤ d := by exact_mod_cast hd
   have hd0 : (0 : ℝ) < d := by linarith
   have hε0 : 0 ≤ Rqc.PowerSums.ε (stepC B) := norm_nonneg _
-  have hℳ := Em2sq_le_process B H H4 (by omega) hB htr hε t
-  have hcore := core B H hd2 hB htr t _ hℳ
+  have hℳ := Em2sq_le_process B H4 (by omega) hB htr hε t
+  have hcore := core B hd2 hB htr t _ hℳ
   simp only at hcore
-  have hV := varZ_le B H hd2 hB htr (by linarith) t
+  have hV := varZ_le B hd2 hB htr (by linarith) t
   have hΛ := Λ0_le_process B hd2 hB htr hε t
   have hΛ0 := Λ0_nonneg B (by omega) hB htr t
   have hτdef : Rqc.PowerSums.κ d (stepC B) * (t : ℝ) = τ := rfl

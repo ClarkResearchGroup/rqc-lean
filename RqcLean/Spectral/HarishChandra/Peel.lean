@@ -7,13 +7,13 @@ import RqcLean.Haar.Conj
 import RqcLean.Spectral.Alternant
 
 /-!
-# HC stage S3: Haar peeling
+# Haar peeling of the first pivot
 
-`hc_plan.md`, stage S3 ("Haar peeling `ψ_α = E[π₁^{s₁} ψ^{(d−1)}(N)]`"); the matrix part (stage S2: the Schur
+The identity `ψ_α = E[π₁^{s₁} ψ^{(d−1)}(N)]`; the matrix part (the Schur
 complement `schurC`, `posDef_schurC`, `pivots_succ`, `schurC_inv`, the block-diagonal unitary `embedU` and
 `schurC_cj_embedU`) is in `RqcLean.Matrix.Cholesky` (namespace `Rqc.HC`).
 
-* `psi_peel` (S3): `ψ_α(X) = E_V[ π₀(VXV†)^{α₀−δ₀} · ψ_{α∘succ}(schurC(VXV†)) ]`.
+* `psi_peel`: `ψ_α(X) = E_V[ π₀(VXV†)^{α₀−δ₀} · ψ_{α∘succ}(schurC(VXV†)) ]`.
 -/
 
 open Matrix MeasureTheory
@@ -25,7 +25,7 @@ namespace Rqc.HC
 
 variable {k : ℕ}
 
-/-! ## S3: Haar peeling -/
+/-! ## Haar peeling -/
 
 /-- the staircase is compatible with the successor embedding. -/
 theorem staircase_succ (j : Fin k) :
@@ -45,7 +45,7 @@ theorem continuous_embedU_coe :
 theorem continuous_embedU : Continuous (embedU : Rqc.UG k → Rqc.UG (k + 1)) :=
   continuous_embedU_coe.subtype_mk (fun U' => (embedU U').2)
 
-/-- **S3**: peeling the first pivot off `ψ_α` by Haar invariance. -/
+/-- Peeling the first pivot off `ψ_α` by Haar invariance. -/
 theorem psi_peel {k : ℕ} (α : Fin (k + 1) → ℝ) {X : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ}
     (hX : X.PosDef) :
     Rqc.Spectral.psi α X = ∫ V, (Rqc.pivots (Rqc.cj V X) 0) ^ (α 0 - Rqc.Spherical.staircase (k + 1) 0)

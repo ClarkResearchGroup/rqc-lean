@@ -29,7 +29,7 @@ Convention (that of `Twirl2` and of the effect chain `NoisyStatement.effStep`): 
   `E d^{n−1}(c1 + c2 + cN)(C_B) = v_B 𝖠_n(m̃) + γ_eff 𝖡_n(m̃) + rem`,
   `rem = −v_B n(n−1)/(2d²) m̃_n + d²η₁²/(d²−1) (n(n−1)/2 m̃_n − 𝖠_n(m̃))` (`rem d n (vB B) (eta1 K) m̃`); here
   `(tr C_B)² = d²η₁²` exactly. Real-part version `integral_re_step2`.
-* **`abs_integral_re_step2_sub_le`**: for `ρ ⪰ 0`, `tr ρ = 1` (log-convexity, `Rqc.LogConvex.mt_mul_le`)
+* **`abs_integral_re_step2_sub_le`**: for `ρ ⪰ 0`, `tr ρ = 1` (log-convexity, `Rqc.LogConvex.momentMean_mul_le`)
   `|E Re d^{n−1}(c1 + c2 + cN) − v_B 𝖠_n − γ_eff 𝖡_n| ≤ n(n−1)/2 (v_B/d² + (4/3) η₁²) m̃_n`; NF form
   `abs_integral_re_step2_sub_le_NF`.
 * **`integral_step2_pathwise`**, **`abs_integral_step2_pathwise_sub_le`**: the same two statements with the real
@@ -439,8 +439,8 @@ theorem abs_rem_le (hd : 2 ≤ d) {vb e1 : ℝ} {m : ℕ → ℝ} {n : ℕ} (hn 
 
 /-- `m̃_k(ρ) = (1/d) ∑ᵢ (d λᵢ)ᵏ` (the moments of the eigenvalues of `dρ`) -/
 theorem mtr_eq_mt (hρ : ρ.IsHermitian) (k : ℕ) :
-    mtr ρ k = Rqc.LogConvex.mt (fun i => (d : ℝ) * hρ.eigenvalues i) k := by
-  unfold mtr Rqc.LogConvex.mt
+    mtr ρ k = Rqc.LogConvex.momentMean (fun i => (d : ℝ) * hρ.eigenvalues i) k := by
+  unfold mtr Rqc.LogConvex.momentMean
   rw [trace_pow_eq_sum hρ k, Finset.mul_sum]
   congr 1
   exact Finset.sum_congr rfl fun i _ => (mul_pow _ _ _).symm
@@ -454,12 +454,12 @@ theorem mtr_props (hρ : ρ.PosSemidef) (htr : ρ.trace = 1) (hd : 0 < d) :
     have h1 := trace_pow_eq_sum hρ.1 1
     simp only [pow_one, htr, Complex.one_re] at h1
     simp only [x, ← Finset.mul_sum, ← h1, mul_one]
-  have he : ∀ k, mtr ρ k = Rqc.LogConvex.mt x k := mtr_eq_mt hρ.1
-  refine ⟨fun j => (he j).symm ▸ Rqc.LogConvex.mt_nonneg hx j, fun n j hj hjn => ?_⟩
+  have he : ∀ k, mtr ρ k = Rqc.LogConvex.momentMean x k := mtr_eq_mt hρ.1
+  refine ⟨fun j => (he j).symm ▸ Rqc.LogConvex.momentMean_nonneg hx j, fun n j hj hjn => ?_⟩
   rw [he, he, he]
-  calc Rqc.LogConvex.mt x j * Rqc.LogConvex.mt x (n - j) ≤ Rqc.LogConvex.mt x (j + (n - j) - 1) :=
-        Rqc.LogConvex.mt_mul_le hd hx hs hj (by omega)
-    _ ≤ Rqc.LogConvex.mt x n := Rqc.LogConvex.mt_monotone hd hx hs (by omega)
+  calc Rqc.LogConvex.momentMean x j * Rqc.LogConvex.momentMean x (n - j) ≤ Rqc.LogConvex.momentMean x (j + (n - j) - 1) :=
+        Rqc.LogConvex.momentMean_mul_le hd hx hs hj (by omega)
+    _ ≤ Rqc.LogConvex.momentMean x n := Rqc.LogConvex.momentMean_monotone hd hx hs (by omega)
 
 theorem vB_nonneg {B : Mat d} (hBh : B.IsHermitian) (hd : 2 ≤ d) : 0 ≤ vB B := by
   have hdR : (2 : ℝ) ≤ d := by exact_mod_cast hd

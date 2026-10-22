@@ -55,14 +55,11 @@ def RHS (d τ ε q c : ℝ) : ℝ :=
 
 theorem exp_neg_pos (τ : ℝ) : 0 < exp (-τ) := exp_pos _
 
-theorem exp_neg_le_one (τ : ℝ) (hτ : 0 ≤ τ) : exp (-τ) ≤ 1 := by
-  rw [exp_le_one_iff]; linarith
-
 /-- `|δD(τ)| ≤ (τ² + 10τ + 2)/24`. -/
 theorem abs_deltaD_le (τ : ℝ) (hτ : 0 ≤ τ) : |deltaD τ| ≤ (τ^2 + 10*τ + 2) / 24 := by
   unfold deltaD
   have h0 := exp_neg_pos τ
-  have h1 := exp_neg_le_one τ hτ
+  have h1 : exp (-τ) ≤ 1 := Real.exp_le_one_iff.2 (by linarith)
   rw [abs_le]
   constructor <;> nlinarith
 
@@ -71,7 +68,7 @@ theorem Kem_le (τ : ℝ) (hτ : 0 ≤ τ) :
     Kem τ ≤ (12 + 6*τ + 3*τ^2 + τ^3 + τ^4/4 + τ^5/5) / 720 + (4/3)*τ^3 / 720 := by
   unfold Kem
   have h0 := exp_neg_pos τ
-  have h1 := exp_neg_le_one τ hτ
+  have h1 : exp (-τ) ≤ 1 := Real.exp_le_one_iff.2 (by linarith)
   have hpoly : 0 ≤ 6 + 6*τ + 3*τ^2 + τ^3 := by positivity
   have habs : |6 - τ^4/4 - exp (-τ) * (6 + 6*τ + 3*τ^2 + τ^3)| ≤ 6 + τ^4/4 + (6 + 6*τ + 3*τ^2 + τ^3) := by
     rw [abs_le]

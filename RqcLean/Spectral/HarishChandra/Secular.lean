@@ -10,22 +10,22 @@ import Mathlib.Analysis.Calculus.FDeriv.Mul
 import RqcLean.Haar.Basic
 
 /-!
-# HC stage S4: the secular map, its Jacobian, and eigenvalues of a compression
+# The secular map, its Jacobian, and eigenvalues of a compression
 
 Setting: `z : Fin (k+1) → ℝ` strictly decreasing, `box z = ∏_j (z_{j+1}, z_j)`.
 
 * (A) `phiW z ν i = ∏_j (z_i - ν_j) / ∏_{m ≠ i} (z_i - z_m)` (over any field);
   Lagrange identities `sum_phiW_mul_prod` (polynomial form), `sum_phiW_mul_prod_eval`, `sum_phiW`;
-  on the box: `phiW_pos`, `phi_mem_simplexSet`, `snoc_phi` (`Fin.snoc (phi z ν) (1 - Σ) = phiW z ν`),
-  `phi_injOn`.
-* (B) `hasFDerivAt_phi` (everywhere, derivative `phiDeriv z ν = toLin' (jacM z ν)`) and
+  on the box: `phiW_pos`, `secularPhi_mem_simplexSet`, `snoc_secularPhi` (`Fin.snoc (secularPhi z ν) (1 - Σ) = phiW z ν`),
+  `secularPhi_injOn`.
+* (B) `hasFDerivAt_secularPhi` (everywhere, derivative `secularPhiDeriv z ν = toLin' (jacM z ν)`) and
   `abs_det_jacM`: `|det Dφ(ν)| = Δ⁺(ν)/Δ⁺(z)` with `vdmP v = ∏_{i<j} (v i - v j)`.
   Route: `D_ij = -c_i ∏_{l≠j}(z_i - ν_l)`, and `[q_j(x_i)] = V(x)·[coeff]` (`eval_matrix_eq_vandermonde_mul`)
   compared at `x = z` and `x = ν` (no Cauchy determinant needed).
-* (C) `lintegral_simplexSet_eq_box`, `integral_simplexSet_eq_box`: Lebesgue measure on
+* (C) `lintegral_simplexSet_eq_box`: Lebesgue measure on
   `simplexSet k` pulls back to density `Δ⁺(ν)/Δ⁺(z)` on the box. Null complement via
-  `volume_simplexSet` (= 1/k!, from S5) and `integral_box_vdmP` (= Δ⁺(z)/k!, from S1).
-  Combined with S5: `lintegral_rowNormSq_haar_box` (Dixon–Anderson).
+  `volume_simplexSet` (= 1/k!, from `Haar.RowDirichlet`) and `integral_box_vdmP` (= Δ⁺(z)/k!, from `BoxIntegral`).
+  Combined with the Dirichlet law of a Haar row: `lintegral_rowNormSq_haar_box` (Dixon–Anderson).
 * (D) `charpoly_compression`: the lower-right block of `V diag(d) V†` has characteristic polynomial
   `Σ_i |V₀ᵢ|² ∏_{m≠i} (X - d_m)`; `charpoly_compression_eq_prod`, `eigenvalues_compression`,
   `exists_unitary_compression` (`A' = U diag(ν) U†`) when `|V₀·|² = phiW z ν`, `ν ∈ box z`.
@@ -229,33 +229,33 @@ theorem phiW_pos (hz : StrictAnti z) {ν : Fin k → ℝ} (hν : ν ∈ box z) (
     exact div_pos (by linarith) (by linarith)
 
 /-- The secular map `ν ↦ (w_0, …, w_{k-1})` (the last weight is `1 - Σ`). -/
-noncomputable def phi (z : Fin (k + 1) → ℝ) (ν : Fin k → ℝ) : Fin k → ℝ := fun i => phiW z ν i.castSucc
+noncomputable def secularPhi (z : Fin (k + 1) → ℝ) (ν : Fin k → ℝ) : Fin k → ℝ := fun i => phiW z ν i.castSucc
 
 theorem phiW_last (hz : Function.Injective z) (ν : Fin k → ℝ) :
-    phiW z ν (Fin.last k) = 1 - ∑ i, phi z ν i := by
+    phiW z ν (Fin.last k) = 1 - ∑ i, secularPhi z ν i := by
   have := sum_phiW hz ν
   rw [Fin.sum_univ_castSucc] at this
-  simp only [phi]
+  simp only [secularPhi]
   linarith
 
-theorem snoc_phi (hz : Function.Injective z) (ν : Fin k → ℝ) :
-    (Fin.snoc (phi z ν) (1 - ∑ i, phi z ν i) : Fin (k + 1) → ℝ) = phiW z ν := by
+theorem snoc_secularPhi (hz : Function.Injective z) (ν : Fin k → ℝ) :
+    (Fin.snoc (secularPhi z ν) (1 - ∑ i, secularPhi z ν i) : Fin (k + 1) → ℝ) = phiW z ν := by
   funext i
   refine Fin.lastCases ?_ (fun i => ?_) i
   · simp [phiW_last hz]
-  · simp [phi]
+  · simp [secularPhi]
 
-theorem phi_mem_simplexSet (hz : StrictAnti z) {ν : Fin k → ℝ} (hν : ν ∈ box z) :
-    phi z ν ∈ simplexSet k := by
+theorem secularPhi_mem_simplexSet (hz : StrictAnti z) {ν : Fin k → ℝ} (hν : ν ∈ box z) :
+    secularPhi z ν ∈ simplexSet k := by
   refine ⟨fun i => (phiW_pos hz hν _).le, ?_⟩
   have h1 := phiW_last hz.injective ν
   have h2 := phiW_pos hz hν (Fin.last k)
   linarith
 
-theorem phi_injOn (hz : StrictAnti z) : Set.InjOn (phi z) (box z) := by
+theorem secularPhi_injOn (hz : StrictAnti z) : Set.InjOn (secularPhi z) (box z) := by
   intro ν hν μ hμ h
   have hW : phiW z ν = phiW z μ := by
-    rw [← snoc_phi hz.injective ν, ← snoc_phi hz.injective μ, h]
+    rw [← snoc_secularPhi hz.injective ν, ← snoc_secularPhi hz.injective μ, h]
   have heval : ∀ x, ∏ j, (x - ν j) = ∏ j, (x - μ j) := by
     intro x
     rw [← sum_phiW_mul_prod_eval hz.injective ν x, ← sum_phiW_mul_prod_eval hz.injective μ x, hW]
@@ -304,29 +304,29 @@ theorem det_eval_mul_det_vandermonde {R : Type*} [CommRing R] {n : ℕ} (q : Fin
     det_mul]
   ring
 
-/-- The Jacobian matrix of `phi z`: `∂φ_i/∂ν_j = -∏_{l≠j}(z_i - ν_l) / ∏_{m≠i}(z_i - z_m)`. -/
+/-- The Jacobian matrix of `secularPhi z`: `∂φ_i/∂ν_j = -∏_{l≠j}(z_i - ν_l) / ∏_{m≠i}(z_i - z_m)`. -/
 noncomputable def jacM (z : Fin (k + 1) → ℝ) (ν : Fin k → ℝ) : Matrix (Fin k) (Fin k) ℝ :=
   Matrix.of fun i j => -(∏ l ∈ univ.erase j, (z i.castSucc - ν l))
     / ∏ m ∈ univ.erase i.castSucc, (z i.castSucc - z m)
 
-/-- The derivative of `phi z` as a continuous linear map. -/
-noncomputable def phiDeriv (z : Fin (k + 1) → ℝ) (ν : Fin k → ℝ) :
+/-- The derivative of `secularPhi z` as a continuous linear map. -/
+noncomputable def secularPhiDeriv (z : Fin (k + 1) → ℝ) (ν : Fin k → ℝ) :
     (Fin k → ℝ) →L[ℝ] (Fin k → ℝ) :=
   LinearMap.toContinuousLinearMap (Matrix.toLin' (jacM z ν))
 
-theorem det_phiDeriv (z : Fin (k + 1) → ℝ) (ν : Fin k → ℝ) :
-    (phiDeriv z ν).det = (jacM z ν).det := by
-  rw [phiDeriv, LinearMap.det_toContinuousLinearMap, LinearMap.det_toLin']
+theorem det_secularPhiDeriv (z : Fin (k + 1) → ℝ) (ν : Fin k → ℝ) :
+    (secularPhiDeriv z ν).det = (jacM z ν).det := by
+  rw [secularPhiDeriv, LinearMap.det_toContinuousLinearMap, LinearMap.det_toLin']
 
-theorem hasFDerivAt_phi (z : Fin (k + 1) → ℝ) (ν : Fin k → ℝ) :
-    HasFDerivAt (phi z) (phiDeriv z ν) ν := by
+theorem hasFDerivAt_secularPhi (z : Fin (k + 1) → ℝ) (ν : Fin k → ℝ) :
+    HasFDerivAt (secularPhi z) (secularPhiDeriv z ν) ν := by
   classical
   rw [hasFDerivAt_pi']
   intro i
   set den := ∏ m ∈ univ.erase i.castSucc, (z i.castSucc - z m) with hden
-  have hfun : (fun ν' : Fin k → ℝ => phi z ν' i)
+  have hfun : (fun ν' : Fin k → ℝ => secularPhi z ν' i)
       = fun ν' => (∏ j, (z i.castSucc - ν' j)) * den⁻¹ := by
-    funext ν'; simp only [phi, phiW, div_eq_mul_inv, hden]
+    funext ν'; simp only [secularPhi, phiW, div_eq_mul_inv, hden]
   rw [hfun]
   have h1 : HasFDerivAt (fun ν' : Fin k → ℝ => ∏ j, (z i.castSucc - ν' j))
       (∑ j, (∏ l ∈ univ.erase j, (z i.castSucc - ν l))
@@ -337,7 +337,7 @@ theorem hasFDerivAt_phi (z : Fin (k + 1) → ℝ) (ν : Fin k → ℝ) :
   refine ContinuousLinearMap.ext fun v => ?_
   simp only [_root_.smul_apply, _root_.sum_apply,
     _root_.neg_apply, ContinuousLinearMap.proj_apply, ContinuousLinearMap.comp_apply,
-    phiDeriv, LinearMap.coe_toContinuousLinearMap', Matrix.toLin'_apply, mulVec, dotProduct,
+    secularPhiDeriv, LinearMap.coe_toContinuousLinearMap', Matrix.toLin'_apply, mulVec, dotProduct,
     jacM, of_apply, smul_eq_mul, Finset.mul_sum]
   refine Finset.sum_congr rfl fun j _ => ?_
   rw [hden]
@@ -439,7 +439,7 @@ theorem prod_inv_succ (k : ℕ) :
   push_cast
   rfl
 
-/-- `∫_box Δ⁺(ν) dν = Δ⁺(z) / k!` (from S1). -/
+/-- `∫_box Δ⁺(ν) dν = Δ⁺(z) / k!` (from `BoxIntegral`). -/
 theorem integral_box_vdmP (hz : StrictAnti z) :
     ∫ ν in box z, vdmP ν = vdmP z / (k.factorial : ℝ) := by
   have hab : ∀ j : Fin k, z j.succ ≤ z j.castSucc :=
@@ -493,65 +493,55 @@ theorem lintegral_box_density (hz : StrictAnti z) :
   · filter_upwards [ae_restrict_mem (measurableSet_box z)] with ν hν
     exact div_nonneg (vdmP_pos (strictAnti_of_mem_box hz hν)).le (vdmP_pos hz).le
 
-/-- The volume of the projected simplex is `1/k!` (from S5 with `g = 1`). -/
+/-- The volume of the projected simplex is `1/k!` (Dirichlet law with `g = 1`). -/
 theorem volume_simplexSet (k : ℕ) : volume (simplexSet k) = ((k.factorial : ℝ≥0∞))⁻¹ := by
   have h := lintegral_rowNormSq_haar k (fun _ => 1) measurable_const
   simp only [lintegral_const, measure_univ, one_mul, Measure.restrict_apply_univ] at h
   exact ENNReal.eq_inv_of_mul_eq_one_left (by rw [mul_comm]; exact h.symm)
 
-theorem hasFDerivWithinAt_phi (z : Fin (k + 1) → ℝ) :
-    ∀ ν ∈ box z, HasFDerivWithinAt (phi z) (phiDeriv z ν) (box z) ν :=
-  fun ν _ => (hasFDerivAt_phi z ν).hasFDerivWithinAt
+theorem hasFDerivWithinAt_secularPhi (z : Fin (k + 1) → ℝ) :
+    ∀ ν ∈ box z, HasFDerivWithinAt (secularPhi z) (secularPhiDeriv z ν) (box z) ν :=
+  fun ν _ => (hasFDerivAt_secularPhi z ν).hasFDerivWithinAt
 
-theorem abs_det_phiDeriv (hz : StrictAnti z) {ν : Fin k → ℝ} (hν : ν ∈ box z) :
-    |(phiDeriv z ν).det| = vdmP ν / vdmP z := by
-  rw [det_phiDeriv, abs_det_jacM hz (strictAnti_of_mem_box hz hν)]
+theorem abs_det_secularPhiDeriv (hz : StrictAnti z) {ν : Fin k → ℝ} (hν : ν ∈ box z) :
+    |(secularPhiDeriv z ν).det| = vdmP ν / vdmP z := by
+  rw [det_secularPhiDeriv, abs_det_jacM hz (strictAnti_of_mem_box hz hν)]
 
-theorem image_phi_subset (hz : StrictAnti z) : phi z '' box z ⊆ simplexSet k := by
+theorem image_secularPhi_subset (hz : StrictAnti z) : secularPhi z '' box z ⊆ simplexSet k := by
   rintro _ ⟨ν, hν, rfl⟩
-  exact phi_mem_simplexSet hz hν
+  exact secularPhi_mem_simplexSet hz hν
 
-theorem measurableSet_image_phi (hz : StrictAnti z) : MeasurableSet (phi z '' box z) :=
-  measurable_image_of_fderivWithin (measurableSet_box z) (hasFDerivWithinAt_phi z) (phi_injOn hz)
+theorem measurableSet_image_secularPhi (hz : StrictAnti z) : MeasurableSet (secularPhi z '' box z) :=
+  measurable_image_of_fderivWithin (measurableSet_box z) (hasFDerivWithinAt_secularPhi z) (secularPhi_injOn hz)
 
 /-- The image of the box has full measure in the simplex. -/
-theorem image_phi_ae_eq (hz : StrictAnti z) : (phi z '' box z : Set (Fin k → ℝ)) =ᵐ[volume] simplexSet k := by
-  have himg_vol : volume (phi z '' box z) = ((k.factorial : ℝ≥0∞))⁻¹ := by
+theorem image_secularPhi_ae_eq (hz : StrictAnti z) : (secularPhi z '' box z : Set (Fin k → ℝ)) =ᵐ[volume] simplexSet k := by
+  have himg_vol : volume (secularPhi z '' box z) = ((k.factorial : ℝ≥0∞))⁻¹ := by
     have h := lintegral_image_eq_lintegral_abs_det_fderiv_mul volume (measurableSet_box z)
-      (hasFDerivWithinAt_phi z) (phi_injOn hz) (fun _ => 1)
+      (hasFDerivWithinAt_secularPhi z) (secularPhi_injOn hz) (fun _ => 1)
     rw [setLIntegral_one] at h
     rw [h, ← lintegral_box_density hz]
     refine setLIntegral_congr_fun (measurableSet_box z) fun ν hν => ?_
     simp only [mul_one]
-    rw [abs_det_phiDeriv hz hν]
+    rw [abs_det_secularPhiDeriv hz hν]
   rw [ae_eq_set]
   constructor
-  · rw [Set.sdiff_eq_empty.2 (image_phi_subset hz), measure_empty]
-  · rw [measure_sdiff (image_phi_subset hz) (measurableSet_image_phi hz).nullMeasurableSet
+  · rw [Set.sdiff_eq_empty.2 (image_secularPhi_subset hz), measure_empty]
+  · rw [measure_sdiff (image_secularPhi_subset hz) (measurableSet_image_secularPhi hz).nullMeasurableSet
       (by rw [himg_vol]; simp [Nat.factorial_ne_zero]), himg_vol, volume_simplexSet, tsub_self]
 
 /-- **Change of variables** (lintegral form): Lebesgue measure on the simplex pulls back under the
 secular map to the density `Δ⁺(ν)/Δ⁺(z)` on the interlacing box. -/
 theorem lintegral_simplexSet_eq_box (hz : StrictAnti z) (g : (Fin k → ℝ) → ℝ≥0∞) :
     ∫⁻ x in simplexSet k, g x
-      = ∫⁻ ν in box z, g (phi z ν) * ENNReal.ofReal (vdmP ν / vdmP z) := by
-  rw [← setLIntegral_congr (image_phi_ae_eq hz),
+      = ∫⁻ ν in box z, g (secularPhi z ν) * ENNReal.ofReal (vdmP ν / vdmP z) := by
+  rw [← setLIntegral_congr (image_secularPhi_ae_eq hz),
     lintegral_image_eq_lintegral_abs_det_fderiv_mul volume (measurableSet_box z)
-      (hasFDerivWithinAt_phi z) (phi_injOn hz)]
+      (hasFDerivWithinAt_secularPhi z) (secularPhi_injOn hz)]
   refine setLIntegral_congr_fun (measurableSet_box z) fun ν hν => ?_
-  rw [abs_det_phiDeriv hz hν, mul_comm]
+  rw [abs_det_secularPhiDeriv hz hν, mul_comm]
 
-/-- **Change of variables** (Bochner form). -/
-theorem integral_simplexSet_eq_box {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    (hz : StrictAnti z) (f : (Fin k → ℝ) → E) :
-    ∫ x in simplexSet k, f x = ∫ ν in box z, (vdmP ν / vdmP z) • f (phi z ν) := by
-  rw [← setIntegral_congr_set (image_phi_ae_eq hz),
-    integral_image_eq_integral_abs_det_fderiv_smul volume (measurableSet_box z)
-      (hasFDerivWithinAt_phi z) (phi_injOn hz)]
-  refine setIntegral_congr_fun (measurableSet_box z) fun ν hν => ?_
-  rw [abs_det_phiDeriv hz hν]
-
-/-- **Dixon–Anderson** (combined with S5): for `V` Haar on `U(k+1)`, the weights
+/-- **Dixon–Anderson** (combined with the Dirichlet law of a Haar row): for `V` Haar on `U(k+1)`, the weights
 `w = (|V₀ᵢ|²)ᵢ` have the law of `phiW z ν` with `ν` of density `k! Δ⁺(ν)/Δ⁺(z)` on the box. -/
 theorem lintegral_rowNormSq_haar_box (hz : StrictAnti z) (g : (Fin (k + 1) → ℝ) → ℝ≥0∞)
     (hg : Measurable g) :
@@ -560,7 +550,7 @@ theorem lintegral_rowNormSq_haar_box (hz : StrictAnti z) (g : (Fin (k + 1) → �
   rw [lintegral_rowNormSq_haar k g hg, lintegral_simplexSet_eq_box hz]
   congr 1
   refine setLIntegral_congr_fun (measurableSet_box z) fun ν _ => ?_
-  simp only [snocS, snoc_phi hz.injective]
+  simp only [snocS, snoc_secularPhi hz.injective]
 
 end ChangeOfVariables
 

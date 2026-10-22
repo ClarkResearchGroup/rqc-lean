@@ -167,9 +167,9 @@ variable {d : ℕ} (l : Fin d → ℝ)
 /-- `m̃_n = (1/d) ∑ (d l_i)^n`. -/
 noncomputable def mt (n : ℕ) : ℝ := (1 / (d : ℝ)) * ∑ i, ((d : ℝ) * l i) ^ n
 
-/-- `m̃_n` is the `n`-th moment `Rqc.LogConvex.mt` of the eigenvalues `x = d l` of `d ρ`, `ρ = l` -/
-theorem mt_eq_logConvex (n : ℕ) : mt l n = Rqc.LogConvex.mt (fun i => (d : ℝ) * l i) n := by
-  unfold mt Rqc.LogConvex.mt; ring
+/-- `m̃_n` is the `n`-th moment `Rqc.LogConvex.momentMean` of the eigenvalues `x = d l` of `d ρ`, `ρ = l` -/
+theorem mt_eq_logConvex (n : ℕ) : mt l n = Rqc.LogConvex.momentMean (fun i => (d : ℝ) * l i) n := by
+  unfold mt Rqc.LogConvex.momentMean; ring
 
 /-- the uniform bound of `lem:Gmax`. -/
 noncomputable def Gbar (d : ℕ) : ℝ :=
@@ -287,7 +287,7 @@ theorem G_le_Gbar (hd : 2 ≤ d) : Rqc.sqLogVar l ≤ Gbar d := by
 
 theorem mt_one : mt l 1 = 1 := by
   rw [mt_eq_logConvex]
-  exact Rqc.LogConvex.mt_one (Rqc.dim_pos_of_sum_eq_one hpos hsum) (sum_mul_eq_dim hsum)
+  exact Rqc.LogConvex.momentMean_one (Rqc.dim_pos_of_sum_eq_one hpos hsum) (sum_mul_eq_dim hsum)
 
 theorem mt_pos (n : ℕ) : 0 < mt l n := by
   have hd := Rqc.dim_pos_of_sum_eq_one hpos hsum
@@ -298,13 +298,13 @@ theorem mt_pos (n : ℕ) : 0 < mt l n := by
     Finset.sum_pos (fun i _ => by have := hpos i; positivity) Finset.univ_nonempty
   positivity
 
-/-- Cauchy–Schwarz: `m̃₂² ≤ m̃₃` (`Rqc.LogConvex.mt_mul_le`, using `m̃₁ = 1`). -/
+/-- Cauchy–Schwarz: `m̃₂² ≤ m̃₃` (`Rqc.LogConvex.momentMean_mul_le`, using `m̃₁ = 1`). -/
 theorem mt_two_sq_le : mt l 2 ^ 2 ≤ mt l 3 := by
   have hd := Rqc.dim_pos_of_sum_eq_one hpos hsum
   have hx : ∀ i, 0 ≤ (d : ℝ) * l i := fun i => by have := hpos i; positivity
-  have h : Rqc.LogConvex.mt (fun i => (d : ℝ) * l i) 2 * Rqc.LogConvex.mt (fun i => (d : ℝ) * l i) 2
-      ≤ Rqc.LogConvex.mt (fun i => (d : ℝ) * l i) 3 :=
-    Rqc.LogConvex.mt_mul_le hd hx (sum_mul_eq_dim hsum) (a := 2) (b := 2) (by norm_num)
+  have h : Rqc.LogConvex.momentMean (fun i => (d : ℝ) * l i) 2 * Rqc.LogConvex.momentMean (fun i => (d : ℝ) * l i) 2
+      ≤ Rqc.LogConvex.momentMean (fun i => (d : ℝ) * l i) 3 :=
+    Rqc.LogConvex.momentMean_mul_le hd hx (sum_mul_eq_dim hsum) (a := 2) (b := 2) (by norm_num)
       (by norm_num)
   rw [mt_eq_logConvex l 2, mt_eq_logConvex l 3, sq]
   exact h

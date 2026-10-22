@@ -1,6 +1,7 @@
 import ExactEntropy.Od.Normalised
 import ExactEntropy.Od.Scalar
 import ExactEntropy.Variance.Tier1
+import RqcLean.Analysis.Gronwall
 import RqcLean.Haar.Twirl2Real
 import RqcLean.Matrix.Frobenius
 import RqcLean.Matrix.Basic
@@ -324,24 +325,11 @@ theorem setupC (B : Mat) (htr : (Bᴴ * B).trace.re = d)
   refine ⟨B * Bᴴ - 1, by abel, hC, trace_C_zero B htr, hlw, hup, ?_⟩
   rw [p2_eq_trace B]; unfold Rqc.PowerSums.κ; ring
 
-theorem kappa_nonneg (B : Mat) (hd : 2 ≤ d) : 0 ≤ Rqc.PowerSums.κ d (Setting.stepC B) := by
-  unfold Rqc.PowerSums.κ
-  have : (2 : ℝ) ≤ d := by exact_mod_cast hd
-  have : 0 ≤ (d : ℝ) ^ 2 - 1 := by nlinarith
-  exact div_nonneg (mul_nonneg (by positivity) (Rqc.PowerSums.p2_nonneg _)) this
-
 /-- linear recursion `u (k+1) ≤ λ u k + c`, `u 0 ≤ 1` -/
 theorem iter_lin {u : ℕ → ℝ} {lam c : ℝ} (hlam : 1 ≤ lam) (hc : 0 ≤ c) (h0 : u 0 ≤ 1)
-    (hs : ∀ k, u (k + 1) ≤ lam * u k + c) (t : ℕ) : u t ≤ lam ^ t * (1 + t * c) := by
-  induction t with
-  | zero => simpa using h0
-  | succ t ih =>
-    have hp : 1 ≤ lam ^ (t + 1) := one_le_pow₀ hlam
-    calc u (t + 1) ≤ lam * u t + c := hs t
-      _ ≤ lam * (lam ^ t * (1 + t * c)) + lam ^ (t + 1) * c :=
-          add_le_add (mul_le_mul_of_nonneg_left ih (by linarith))
-            (le_mul_of_one_le_left hc hp)
-      _ = lam ^ (t + 1) * (1 + ((t + 1 : ℕ) : ℝ) * c) := by push_cast; ring
+    (hs : ∀ k, u (k + 1) ≤ lam * u k + c) (t : ℕ) : u t ≤ lam ^ t * (1 + t * c) :=
+  (Rqc.rec_growth hlam hc t fun s _ => hs s).trans
+    (mul_le_mul_of_nonneg_left (by linarith) (pow_nonneg (by linarith) t))
 
 /-- `(1 + βκ/d)^t ≤ e^{β' τ/d}` for `β ≤ β'`, `τ = κ t` -/
 theorem pow_le_exp {β β' κ d : ℝ} (hβ : 0 ≤ β) (hββ : β ≤ β') (hκ : 0 ≤ κ) (hd : 0 < d) (t : ℕ) :
@@ -399,7 +387,7 @@ theorem Em2n_le_prod (B : Mat) (hd : 2 ≤ d) (htr : (Bᴴ * B).trace.re = d)
   have hdR : (0 : ℝ) < d := by exact_mod_cast hd0
   obtain ⟨C, hBB, hC, hC0, hlo, hhi, hκ⟩ := setupC B htr hε1
   have hB : IsUnit B.det := Variance.isUnit_det_of_BB hε1 hBB hlo
-  have hκ0 : 0 ≤ κ := kappa_nonneg B hd
+  have hκ0 : 0 ≤ κ := Rqc.PowerSums.κ_nonneg hd _
   have h1e : 0 < 1 - ε := by linarith
   refine iter_lin (u := fun t => ∫ V, m2n (Walk.X B t V) ∂Walk.P t) ?_ (by positivity) ?_ ?_ t
   · have : 0 ≤ 4 * ε / (1 - ε) * κ / d := by positivity
@@ -425,7 +413,7 @@ theorem Em2n_le (B : Mat) (hd : 16 ≤ d) (htr : (Bᴴ * B).trace.re = d)
   set κ := Rqc.PowerSums.κ d (Setting.stepC B) with hκdef
   have hε0 : 0 ≤ ε := norm_nonneg _
   have hdR : (0 : ℝ) < d := by exact_mod_cast (by omega : 0 < d)
-  have hκ0 : 0 ≤ κ := kappa_nonneg B (by omega)
+  have hκ0 : 0 ≤ κ := Rqc.PowerSums.κ_nonneg (by omega) _
   have h := Em2n_le_prod B (by omega) htr (by linarith) t
   rw [← hεdef, ← hκdef] at h
   refine h.trans ?_

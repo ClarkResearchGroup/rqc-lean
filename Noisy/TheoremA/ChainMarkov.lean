@@ -31,7 +31,7 @@ general finite Kraus family `K : ι → Mat d` (apply with `K := kraus B K'`, `�
 ## Normalised moments `mt k X = m̃_k(X / tr X)`
 * `measurable_mt`; `mt_nonneg`, `mt_le_pow` (`0 ≤ mt k X ≤ d^{k-1}` for every `X ⪰ 0`, `k ≥ 1`; if `tr X = 0` then
   `mt k X = 0`, as `x / 0 = 0`), `one_le_mt` (`1 ≤ mt k X` when `tr X > 0`);
-* `mt_eq_logConvex`: for `X ⪰ 0`, `tr X > 0`, `k ≥ 1`, `mt k X = Rqc.LogConvex.mt x k` with `x_i = d λ_i(X)/tr X`
+* `mt_eq_logConvex`: for `X ⪰ 0`, `tr X > 0`, `k ≥ 1`, `mt k X = Rqc.LogConvex.momentMean x k` with `x_i = d λ_i(X)/tr X`
   (`x ≥ 0`, `∑ x = d`), so all of `Rqc.LogConvex` applies;
 * `mtProd κ X = ∏_{k ∈ κ} mt k X` (multiset of indices): `measurable_mtProd`, `mtProd_nonneg`,
   `mtProd_le` (`≤ d^{∑ (k−1)}`), `one_le_mtProd`, `mtProd_le_mt` (anchored log-convexity `≤ mt (1 + ∑ (k−1)) X`);
@@ -178,7 +178,7 @@ theorem eigNorm_sum {X : Mat d} (hX : X.PosSemidef) (hT : 0 < X.trace.re) :
 
 /-- `mt k X = m̃_k` of the eigenvalue vector `x = d λ(X)/tr X` (for `k ≥ 1`) -/
 theorem mt_eq_logConvex {X : Mat d} (hX : X.PosSemidef) (hT : 0 < X.trace.re) {k : ℕ} (hk : 1 ≤ k) :
-    mt k X = Rqc.LogConvex.mt (eigNorm X hX.1) k := by
+    mt k X = Rqc.LogConvex.momentMean (eigNorm X hX.1) k := by
   obtain ⟨j, rfl⟩ := Nat.exists_eq_add_of_le' hk
   have hd : (d : ℝ) ≠ 0 := by
     rcases Nat.eq_zero_or_pos d with h | h
@@ -187,7 +187,7 @@ theorem mt_eq_logConvex {X : Mat d} (hX : X.PosSemidef) (hT : 0 < X.trace.re) {k
       have := hX.trace_nonneg
       simp at hT
     · exact Nat.cast_ne_zero.mpr h.ne'
-  unfold mt Rqc.LogConvex.mt eigNorm
+  unfold mt Rqc.LogConvex.momentMean eigNorm
   rw [Rqc.trace_pow_eq_sum hX.1 (j + 1)]
   simp_rw [div_pow, mul_pow]
   rw [← Finset.sum_div, ← Finset.mul_sum]
@@ -215,7 +215,7 @@ theorem mt_le_pow {X : Mat d} (hX : X.PosSemidef) {k : ℕ} (hk : 1 ≤ k) : mt 
       · subst h; simp at hT
       · exact h
     rw [mt_eq_logConvex hX hT hk]
-    exact Rqc.LogConvex.mt_le_pow hd (eigNorm_nonneg hX) (eigNorm_sum hX hT) hk
+    exact Rqc.LogConvex.momentMean_le_pow hd (eigNorm_nonneg hX) (eigNorm_sum hX hT) hk
 
 /-- `1 ≤ mt k X` for `X ⪰ 0` with `tr X > 0`, `k ≥ 1` -/
 theorem one_le_mt {X : Mat d} (hX : X.PosSemidef) (hT : 0 < X.trace.re) {k : ℕ} (hk : 1 ≤ k) :
@@ -225,7 +225,7 @@ theorem one_le_mt {X : Mat d} (hX : X.PosSemidef) (hT : 0 < X.trace.re) {k : ℕ
     · subst h; simp at hT
     · exact h
   rw [mt_eq_logConvex hX hT hk]
-  exact Rqc.LogConvex.one_le_mt hd (eigNorm_nonneg hX) (eigNorm_sum hX hT) k
+  exact Rqc.LogConvex.one_le_momentMean hd (eigNorm_nonneg hX) (eigNorm_sum hX hT) k
 
 /-- `|mt k X| ≤ d^{k-1}` on the positive semidefinite cone -/
 theorem abs_mt_le {X : Mat d} (hX : X.PosSemidef) {k : ℕ} (hk : 1 ≤ k) : |mt k X| ≤ (d : ℝ) ^ (k - 1) := by
@@ -283,7 +283,7 @@ theorem one_le_mtProd {X : Mat d} (hX : X.PosSemidef) (hT : 0 < X.trace.re) (κ 
     rw [e]
     nlinarith
 
-/-- anchored log-convexity (`Rqc.LogConvex.multiset_prod_mt_le`) for matrices:
+/-- anchored log-convexity (`Rqc.LogConvex.multiset_prod_momentMean_le`) for matrices:
 `∏ m̃_{k_i}(X) ≤ m̃_{1 + ∑ (k_i − 1)}(X)` for `X ⪰ 0` with `tr X > 0` -/
 theorem mtProd_le_mt {X : Mat d} (hX : X.PosSemidef) (hT : 0 < X.trace.re) (κ : Multiset ℕ)
     (hκ : ∀ k ∈ κ, 1 ≤ k) : mtProd κ X ≤ mt (1 + (κ.map (· - 1)).sum) X := by
@@ -291,8 +291,8 @@ theorem mtProd_le_mt {X : Mat d} (hX : X.PosSemidef) (hT : 0 < X.trace.re) (κ :
     rcases Nat.eq_zero_or_pos d with h | h
     · subst h; simp at hT
     · exact h
-  have h := Rqc.LogConvex.multiset_prod_mt_le hd (eigNorm_nonneg hX) (eigNorm_sum hX hT) κ hκ
-  have e : κ.map (Rqc.LogConvex.mt (eigNorm X hX.1)) = κ.map fun k => mt k X :=
+  have h := Rqc.LogConvex.multiset_prod_momentMean_le hd (eigNorm_nonneg hX) (eigNorm_sum hX hT) κ hκ
+  have e : κ.map (Rqc.LogConvex.momentMean (eigNorm X hX.1)) = κ.map fun k => mt k X :=
     Multiset.map_congr rfl fun k hk => (mt_eq_logConvex hX hT (hκ k hk)).symm
   rw [e] at h
   rw [mt_eq_logConvex hX hT (by omega : 1 ≤ 1 + (κ.map (· - 1)).sum)]

@@ -1,7 +1,7 @@
 import RqcLean.Spectral.Alternant
 
 /-!
-# Corollary charformula: `p₂² = s₍₄₎ − s₍₃,₁₎ + 2 s₍₂,₂₎ − s₍₂,₁,₁₎ + s₍₁⁴₎` and `E m̂₂²` exactly
+# The character formula `p₂² = s₍₄₎ − s₍₃,₁₎ + 2 s₍₂,₂₎ − s₍₂,₁,₁₎ + s₍₁⁴₎` for alternants
 
 Throughout `d = k + 4`, `δ = staircase d`, and the five labels are `δ + μ` for the partitions
 `μ ∈ {(4), (3,1), (2,2), (2,1,1), (1,1,1,1)}` of `4`:
@@ -18,8 +18,6 @@ Main results:
 * `n4_eq`, `n31_eq`, `n22_eq`, `n211_eq`, `n1111_eq` (bundled in `nμ_closed_forms`) : the Weyl dimensions
   `n_μ = Δ(δ+μ)/Δ(δ) = s_μ(1^d)`, computed by iterating the Lagrange form `vand_shift_div` along a chain of
   single node shifts.
-* `sum_abs_chi_n`, `sum_chi_n` : `Σ |χ_μ| n_μ = d²(d²+1)/2`, `Σ χ_μ n_μ = d²`.
-* (the process-level `Em2sq_exact` is `Walk.Em2sq_exact`, in `ExactEntropy/Walk/Moments.lean`.)
 -/
 
 open Matrix BigOperators Finset
@@ -244,16 +242,16 @@ theorem alt_31 : alternant y (shift (shift (staircase (k + 4)) 2 3) 2 1) = alter
 
 end Sorted
 
-/-- **Corollary charformula, `k = 2`.**  `p₂(y)² a_δ(y) = a_{(4)} − a_{(3,1)} + 2a_{(2,2)} − a_{(2,1,1)} + a_{(1⁴)}`,
+/-- **The character formula for `p₂²`.**  `p₂(y)² a_δ(y) = a_{(4)} − a_{(3,1)} + 2a_{(2,2)} − a_{(2,1,1)} + a_{(1⁴)}`,
 i.e. `p₂² = s₍₄₎ − s₍₃,₁₎ + 2 s₍₂,₂₎ − s₍₂,₁,₁₎ + s₍₁⁴₎`, `d = k + 4`. -/
 theorem charformula22 (y : Fin (k + 4) → ℝ) (hy : ∀ i, 0 < y i) :
     (∑ i, y i ^ 2) ^ 2 * alternant y (staircase (k + 4))
       = alternant y (lab4 k) - alternant y (lab31 k) + 2 * alternant y (lab22 k)
         - alternant y (lab211 k) + alternant y (lab1111 k) := by
-  have hpow2 : powerSum y 2 = ∑ i, y i ^ 2 := by
-    unfold powerSum; exact Finset.sum_congr rfl fun i _ => Real.rpow_two (y i)
+  have hpow2 : rpowSum y 2 = ∑ i, y i ^ 2 := by
+    unfold rpowSum; exact Finset.sum_congr rfl fun i _ => Real.rpow_two (y i)
   have h1 := node_shift y (staircase (k + 4)) 2 hy
-  have h2 : ∀ m, powerSum y 2 * alternant y (shift (staircase (k + 4)) 2 m)
+  have h2 : ∀ m, rpowSum y 2 * alternant y (shift (staircase (k + 4)) 2 m)
       = ∑ m', alternant y (shift (shift (staircase (k + 4)) 2 m) 2 m') :=
     fun m => node_shift y _ 2 hy
   have hdbl : (∑ i, y i ^ 2) ^ 2 * alternant y (staircase (k + 4))
@@ -533,16 +531,6 @@ theorem nμ_closed_forms :
   · rw [n22_eq]; ring
   · rw [n211_eq]; ring
   · rw [n1111_eq]; ring
-
-/-- `Σ_μ |χ_μ| n_μ = d²(d²+1)/2` -/
-theorem sum_abs_chi_n :
-    n4 k + n31 k + 2 * n22 k + n211 k + n1111 k = ((k : ℝ) + 4) ^ 2 * (((k : ℝ) + 4) ^ 2 + 1) / 2 := by
-  rw [n4_eq, n31_eq, n22_eq, n211_eq, n1111_eq]; ring
-
-/-- `Σ_μ χ_μ n_μ = d²` (`p₂(1^d)² = d²`) -/
-theorem sum_chi_n :
-    n4 k - n31 k + 2 * n22 k - n211 k + n1111 k = ((k : ℝ) + 4) ^ 2 := by
-  rw [n4_eq, n31_eq, n22_eq, n211_eq, n1111_eq]; ring
 
 theorem n4_pos : 0 < n4 k := by rw [n4_eq]; positivity
 theorem n31_pos : 0 < n31 k := by rw [n31_eq]; positivity

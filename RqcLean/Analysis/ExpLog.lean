@@ -18,7 +18,7 @@ import Mathlib.Tactic.FieldSimp
 * `Rqc.abs_exp_neg_sub_one_le`: `|e^{−u} − 1| ≤ |u| e^{|u|}`.
 -/
 
-section VarZLemmas
+section ExpInequalities
 
 open Real Set
 
@@ -80,9 +80,9 @@ theorem one_add_pow_le_exp_nat_mul {x : ℝ} (hx : -1 ≤ x) (t : ℕ) :
 
 end Rqc
 
-end VarZLemmas
+end ExpInequalities
 
-section MeanChannelLemma
+section ExpPowerBounds
 
 open Real Finset BigOperators
 
@@ -112,4 +112,4 @@ theorem abs_exp_neg_sub_one_le (u : ℝ) : |exp (-u) - 1| ≤ |u| * exp |u| := b
 
 end Rqc
 
-end MeanChannelLemma
+end ExpPowerBounds

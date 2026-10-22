@@ -15,26 +15,26 @@ import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Slope
 
 /-!
-# Alternants, Vandermonde ratios and the spherical transform (algebra only)
+# Alternants, Vandermonde ratios and the spherical function (algebra only)
 
 Labels are real vectors `α : Fin d → ℝ`; spectra are `y : Fin d → ℝ` with positive entries.
 
 * `alternant y α = det [y_i^{α_j}]`, `vand α = det (vandermonde α)` (so `vand α = ±Δ(α)`; only ratios
   `vand α / vand β` occur, and those are convention-free),
 * `staircase d = δ = (d−1, d−2, …, 0)`, `shift α n m = α + n e_m`,
-* `psi α y = (vand δ / vand α) · (alternant y α / alternant y δ)`, the alternant form of `ψ_α`
-  of (eq:psidef), with Lean's `x / 0 = 0` convention at repeated labels or repeated spectra.
+* `alternantPsi α y = (vand δ / vand α) · (alternant y α / alternant y δ)`, the alternant form of the spherical
+  function `ψ_α`, with Lean's `x / 0 = 0` convention at repeated labels or repeated spectra,
+* `cm d m n = Δ(δ+ne_m)/Δ(δ)`, the node-shift coefficient.
 
 Proved here, with no axioms beyond Mathlib's:
-* `vand_shift_mul` : `Δ(α+ne_m) ∏_{j≠m}(α_m−α_j) = Δ(α) ∏_{j≠m}(α_m+n−α_j)` — the Lagrange form
-  (eq:lagrange) of `c_m(n) = Δ(δ+ne_m)/Δ(δ)`;
-* `node_shift` : `p_n(y) a_α(y) = Σ_m a_{α+ne_m}(y)` (Lemma shift);
+* `vand_shift_mul` : `Δ(α+ne_m) ∏_{j≠m}(α_m−α_j) = Δ(α) ∏_{j≠m}(α_m+n−α_j)`, the Lagrange form of
+  `c_m(n) = Δ(δ+ne_m)/Δ(δ)` (`vand_shift_div`);
+* `node_shift` : `p_n(y) a_α(y) = Σ_m a_{α+ne_m}(y)` with `p_n(y) = rpowSum y n`;
 * `master_pointwise` : `p_n(y) · a_α(y)/a_δ(y) = Σ_m (Δ(α+ne_m)/Δ(δ)) ψ_{α+ne_m}(y)` for every
-  positive `y` (the algebraic half of Theorem master);
-* `psi_perm` : `ψ` is a symmetric function of the label;
-* the node-shift coefficients `c_1(1) = d` (`c_zero_one`), `c_m(2)` at `δ+(2)`, `δ+(1,1)`
-  (`c_zero_two`, `vand_alpha1_shift*`), and the confluent helpers `cm`, `cOne`, `Rfac`
-  (`cm_zero_eq`, `cm_succ`, `cm_succ_hasDerivAt`, `cOne_hasDerivAt`, `Rfac_one'`).
+  positive `y` (the algebraic half of the master formula `Rqc.Spectral.master`);
+* `alternantPsi_perm` : `ψ` is a symmetric function of the label;
+* the node-shift coefficients `c_1(1) = d` (`c_zero_one`), `c_1(2)` at `δ+(2)` and the shifts of `δ+(1,1)`
+  (`c_zero_two`, `vand_alpha1_shift*`).
 -/
 
 open Matrix BigOperators Finset
@@ -52,8 +52,8 @@ noncomputable def alternant (y α : Fin d → ℝ) : ℝ :=
 /-- `Δ(α)` up to a global sign: `det (vandermonde α) = ∏_{i<j} (α_j − α_i)` -/
 noncomputable def vand (α : Fin d → ℝ) : ℝ := det (vandermonde α)
 
-/-- the power sum `p_n(y) = Σ_i y_i^n` -/
-noncomputable def powerSum (y : Fin d → ℝ) (n : ℝ) : ℝ := ∑ i, y i ^ n
+/-- the power sum `p_n(y) = Σ_i y_i^n` with a real exponent -/
+noncomputable def rpowSum (y : Fin d → ℝ) (n : ℝ) : ℝ := ∑ i, y i ^ n
 
 /-- `α + n e_m` -/
 def shift (α : Fin d → ℝ) (n : ℝ) (m : Fin d) : Fin d → ℝ :=
@@ -63,7 +63,7 @@ def shift (α : Fin d → ℝ) (n : ℝ) (m : Fin d) : Fin d → ℝ :=
 def staircase (d : ℕ) : Fin d → ℝ := fun i => (d : ℝ) - 1 - (i : ℝ)
 
 /-- the spherical function `ψ_α(y) = (Δ(δ)/Δ(α)) · a_α(y)/a_δ(y)` -/
-noncomputable def psi (α y : Fin d → ℝ) : ℝ :=
+noncomputable def alternantPsi (α y : Fin d → ℝ) : ℝ :=
   vand (staircase d) / vand α * (alternant y α / alternant y (staircase d))
 
 theorem staircase_injective : Function.Injective (staircase d) := by
@@ -81,10 +81,10 @@ theorem alternant_eq_zero_of_vand_eq_zero (y α : Fin d → ℝ) (h : vand α = 
   obtain ⟨i, j, hij, hne⟩ := det_vandermonde_eq_zero_iff.mp h
   exact det_zero_of_column_eq hne (fun k => by simp [hij])
 
-/-! ## Node shift (Lemma shift) -/
+/-! ## Node shift -/
 
 theorem node_shift (y α : Fin d → ℝ) (n : ℝ) (hy : ∀ i, 0 < y i) :
-    powerSum y n * alternant y α = ∑ m, alternant y (shift α n m) := by
+    rpowSum y n * alternant y α = ∑ m, alternant y (shift α n m) := by
   set M : Matrix (Fin d) (Fin d) ℝ := Matrix.of fun i j => y i ^ α j with hM
   set D : Matrix (Fin d) (Fin d) ℝ := diagonal fun i => y i ^ n with hD
   have hcol : ∀ m, alternant y (shift α n m) = (M.adjugate * (D * M)) m m := by
@@ -99,10 +99,10 @@ theorem node_shift (y α : Fin d → ℝ) (n : ℝ) (hy : ∀ i, 0 < y i) :
     unfold alternant
     rw [h1, ← cramer_apply, cramer_eq_adjugate_mulVec]
     simp [Matrix.mul_apply, Matrix.mulVec, dotProduct]
-  calc powerSum y n * alternant y α
+  calc rpowSum y n * alternant y α
       = (M * M.adjugate * D).trace := by
           rw [mul_adjugate, smul_mul_assoc, one_mul, trace_smul, trace_diagonal]
-          simp [powerSum, alternant, hM, smul_eq_mul, mul_comm]
+          simp [rpowSum, alternant, hM, smul_eq_mul, mul_comm]
     _ = (M.adjugate * (D * M)).trace := by
           rw [Matrix.mul_assoc, trace_mul_comm, Matrix.mul_assoc]
     _ = ∑ m, alternant y (shift α n m) := by
@@ -111,8 +111,7 @@ theorem node_shift (y α : Fin d → ℝ) (n : ℝ) (hy : ∀ i, 0 < y i) :
 
 /-! ## The Lagrange form of `Δ(α + n e_m)/Δ(α)` -/
 
-/-- `Δ(α+ne_m) · ∏_{j≠m}(α_m − α_j) = Δ(α) · ∏_{j≠m}(α_m + n − α_j)` (eq:lagrange, cleared of
-denominators). -/
+/-- `Δ(α+ne_m) · ∏_{j≠m}(α_m − α_j) = Δ(α) · ∏_{j≠m}(α_m + n − α_j)` (cleared of denominators). -/
 theorem vand_shift_mul (α : Fin d → ℝ) (n : ℝ) (m : Fin d) :
     vand (shift α n m) * ∏ j ∈ univ.erase m, (α m - α j)
       = vand α * ∏ j ∈ univ.erase m, (α m + n - α j) := by
@@ -211,8 +210,8 @@ theorem vand_perm (α : Fin d → ℝ) (σ : Equiv.Perm (Fin d)) :
   rw [this, det_permute]
 
 /-- `ψ_{α∘σ} = ψ_α` -/
-theorem psi_perm (α y : Fin d → ℝ) (σ : Equiv.Perm (Fin d)) : psi (α ∘ σ) y = psi α y := by
-  unfold psi
+theorem alternantPsi_perm (α y : Fin d → ℝ) (σ : Equiv.Perm (Fin d)) : alternantPsi (α ∘ σ) y = alternantPsi α y := by
+  unfold alternantPsi
   rw [alternant_perm, vand_perm]
   rcases Int.units_eq_one_or (Equiv.Perm.sign σ) with h | h <;> simp [h, div_neg, neg_div]
 
@@ -222,16 +221,16 @@ theorem psi_perm (α y : Fin d → ℝ) (σ : Equiv.Perm (Fin d)) : psi (α ∘ 
 `x/0 = 0` convention both sides vanish when `y` has a repeated entry, and a shifted label with a
 repeated entry contributes `0` on both sides. -/
 theorem master_pointwise (y α : Fin d → ℝ) (n : ℝ) (hy : ∀ i, 0 < y i) :
-    powerSum y n * (alternant y α / alternant y (staircase d))
-      = ∑ m, (vand (shift α n m) / vand (staircase d)) * psi (shift α n m) y := by
+    rpowSum y n * (alternant y α / alternant y (staircase d))
+      = ∑ m, (vand (shift α n m) / vand (staircase d)) * alternantPsi (shift α n m) y := by
   have hvδ := vand_staircase_ne_zero (d := d)
-  have hterm : ∀ m, (vand (shift α n m) / vand (staircase d)) * psi (shift α n m) y
+  have hterm : ∀ m, (vand (shift α n m) / vand (staircase d)) * alternantPsi (shift α n m) y
       = alternant y (shift α n m) / alternant y (staircase d) := by
     intro m
     by_cases hv : vand (shift α n m) = 0
     · rw [hv, alternant_eq_zero_of_vand_eq_zero y _ hv]
       simp
-    · unfold psi
+    · unfold alternantPsi
       field_simp
   simp_rw [hterm, div_eq_mul_inv]
   rw [← Finset.sum_mul, ← node_shift y α n hy, mul_assoc]
@@ -279,15 +278,14 @@ theorem vand_shift_staircase_one_succ {k : ℕ} (m : Fin k) :
     push_cast
     ring
 
-/-! ## `E Z_t²` through the labels `δ+(2)` and `δ+(1,1)` (Corollary VarZ, spherical route)
+/-! ## The degree-2 labels `δ+(2)` and `δ+(1,1)`
 
-With `S = tr A`, `Q = tr A²`: `E (tr X_t)² = (d(d+1)/2) ζ₊^t + (d(d−1)/2) ζ₋^t`,
-`ζ₊ = (S²+Q)/(d(d+1)) = ψ_{δ+(2)}(A)`, `ζ₋ = (S²−Q)/(d(d−1)) = ψ_{δ+(1,1)}(A)`.
-This is the same closed form as the project lemma `HaarTwirl.var_Z` (obtained there from degree-2
-twirling), now from
-the master formula; the two derivations share nothing but the process. -/
+With `S = tr A`, `Q = tr A²`, the spherical functions of the two partitions of `2` are
+`ψ_{δ+(2)}(A) = (S²+Q)/(d(d+1))` and `ψ_{δ+(1,1)}(A) = (S²−Q)/(d(d−1))`, with Lagrange coefficients
+`c_1(2) = d(d+1)/2` and `Δ(δ+e_1+e_2)/Δ(δ+e_1) = (d−1)/2`.  The lemmas below compute these
+coefficients and the vanishing of `Δ` at the repeated labels `δ + 2e_m` and `δ + e_1 + e_m` for `m ≥ 2`. -/
 
-section VarZ
+section Degree2Labels
 variable {k : ℕ}
 
 /-- `α₁ = δ + e_1 = (d, d−2, …, 0)`, `d = k+2` -/
@@ -414,230 +412,45 @@ theorem vand_alpha1_shift_ss (j : Fin k) :
       intro h; have := congrArg Fin.val h; simp at this
     simp [alpha1, shift, staircase, this, Fin.val_succ]; ring
 
-end VarZ
+/-! ## Pieri steps -/
 
+/-- First Pieri step: `(Σ yᵢ) · a_δ(y) = a_{δ+e₁}(y)` for `d = k + 1` (the labels `δ + e_m`, `m ≥ 2`, have a
+repeated entry). -/
+theorem sum_mul_alternant_staircase {k : ℕ} (y : Fin (k + 1) → ℝ) (hy : ∀ i, 0 < y i) :
+    (∑ i, y i) * alternant y (staircase (k + 1)) = alternant y (shift (staircase (k + 1)) 1 0) := by
+  have h := node_shift y (staircase (k + 1)) 1 hy
+  rw [Fin.sum_univ_succ] at h
+  have hz : ∀ m : Fin k, alternant y (shift (staircase (k + 1)) 1 m.succ) = 0 := fun m =>
+    alternant_eq_zero_of_vand_eq_zero _ _ (vand_shift_staircase_one_succ m)
+  simp only [hz, Finset.sum_const_zero, add_zero] at h
+  have hpow : rpowSum y 1 = ∑ i, y i := by simp [rpowSum, Real.rpow_one]
+  rw [hpow] at h
+  exact h
 
+/-- Second Pieri step, `d = k + 2`: `(Σ yᵢ)² · a_δ(y) = a_{δ+(2)}(y) + a_{δ+(1,1)}(y)`, with
+`δ+(2) = shift δ 2 0` and `δ+(1,1) = shift (alpha1 k) 1 1`. -/
+theorem sum_sq_mul_alternant_staircase {k : ℕ} (y : Fin (k + 2) → ℝ) (hy : ∀ i, 0 < y i) :
+    (∑ i, y i) ^ 2 * alternant y (staircase (k + 2))
+      = alternant y (shift (staircase (k + 2)) 2 0) + alternant y (shift (alpha1 k) 1 1) := by
+  have hns1 : alternant y (alpha1 k) = (∑ i, y i) * alternant y (staircase (k + 2)) :=
+    (sum_mul_alternant_staircase y hy).symm
+  have hlab : shift (alpha1 k) 1 0 = shift (staircase (k + 2)) 2 0 := by
+    funext j; simp [alpha1, shift]; split_ifs <;> ring
+  have h := node_shift y (alpha1 k) 1 hy
+  rw [Fin.sum_univ_succ, Fin.sum_univ_succ] at h
+  simp only [Fin.succ_zero_eq_one] at h
+  have hz' : ∀ j : Fin k, alternant y (shift (alpha1 k) 1 j.succ.succ) = 0 :=
+    fun j => alternant_eq_zero_of_vand_eq_zero _ _ (vand_alpha1_shift_ss j)
+  have hpow1 : rpowSum y 1 = ∑ i, y i := by simp [rpowSum]
+  simp only [hz', Finset.sum_const_zero, add_zero, hpow1, hns1, hlab] at h
+  rw [← h]; ring
 
-/-- the factor `(l − i)/(l − i − 1)` on ℕ indices -/
-noncomputable def rfac (i l : ℕ) : ℝ := ((l : ℝ) - i) / ((l : ℝ) - i - 1)
+end Degree2Labels
 
-lemma prod_succ_div_succ_succ (n : ℕ) :
-    ∏ l ∈ range n, ((l : ℝ) + 1) / ((l : ℝ) + 2) = 1 / ((n : ℝ) + 1) := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    rw [prod_range_succ, ih]
-    push_cast
-    rw [div_mul_div_comm, div_eq_div_iff (by positivity) (by positivity)]
-    ring
-
-lemma prod_succ_succ_div_succ (n : ℕ) :
-    ∏ p ∈ range n, ((p : ℝ) + 2) / ((p : ℝ) + 1) = (n : ℝ) + 1 := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    rw [prod_range_succ, ih]
-    push_cast
-    have h : (n : ℝ) + 1 ≠ 0 := by positivity
-    rw [mul_div_assoc', div_eq_iff h]
-    ring
-
-/-- `∏_{l<i} (l−i)/(l−i−1) = 1/(i+1)` -/
-lemma prod_rfac_range (i : ℕ) :
-    ∏ l ∈ range i, rfac i l = 1 / ((i : ℝ) + 1) := by
-  rw [← prod_range_reflect (rfac i) i, ← prod_succ_div_succ_succ i]
-  refine prod_congr rfl fun l hl => ?_
-  rw [mem_range] at hl
-  have hc : ((i - 1 - l : ℕ) : ℝ) = (i : ℝ) - 1 - l := by
-    rw [Nat.sub_sub, Nat.cast_sub (by omega)]
-    push_cast
-    ring
-  unfold rfac
-  rw [hc]
-  have h1 : (i : ℝ) - 1 - l - i = -((l : ℝ) + 1) := by ring
-  have h2 : (i : ℝ) - 1 - l - i - 1 = -((l : ℝ) + 2) := by ring
-  rw [h2, h1, neg_div_neg_eq]
-
-/-- `∏_{l ∈ [i+2, k]} (l−i)/(l−i−1) = k − i` -/
-lemma prod_rfac_Ico (k i : ℕ) (hi : i < k) :
-    ∏ l ∈ Ico (i + 2) (k + 1), rfac i l = (k : ℝ) - i := by
-  rw [prod_Ico_eq_prod_range]
-  have : ∏ p ∈ range (k + 1 - (i + 2)), rfac i (i + 2 + p)
-      = ∏ p ∈ range (k + 1 - (i + 2)), ((p : ℝ) + 2) / ((p : ℝ) + 1) := by
-    refine prod_congr rfl fun p _ => ?_
-    unfold rfac
-    push_cast
-    congr 1 <;> ring
-  rw [this, prod_succ_succ_div_succ, Nat.cast_sub (by omega)]
-  push_cast
-  ring
-
-lemma image_val_erase (k : ℕ) (i : Fin k) :
-    ((univ.erase i.succ).erase i.castSucc).image (Fin.val : Fin (k + 1) → ℕ)
-      = range i ∪ Ico (i + 2) (k + 1) := by
-  have hi := i.isLt
-  ext l
-  simp only [mem_image, mem_erase, mem_univ, and_true, mem_union, mem_range, mem_Ico, ne_eq,
-    Fin.ext_iff, Fin.coe_castSucc, Fin.val_succ]
-  constructor
-  · rintro ⟨j, ⟨h1, h2⟩, rfl⟩
-    have := j.isLt
-    omega
-  · intro h
-    refine ⟨⟨l, by omega⟩, ⟨?_, ?_⟩, rfl⟩ <;> simp <;> omega
-
-/-- **Target.** For `k : ℕ`, `i : Fin k`, with `δ = staircase (k+1)` and `m = i.succ` (so the node `m−1 = i.castSucc`):
-`∏_{j ∉ {i.castSucc, i.succ}} (δ_m + 1 − δ_j)/(δ_m − δ_j) = (k − i)/(i + 1)`. -/
-theorem Rfac_one (k : ℕ) (i : Fin k) :
-    ∏ j ∈ (univ.erase i.succ).erase i.castSucc,
-      (staircase (k + 1) i.succ + 1 - staircase (k + 1) j) / (staircase (k + 1) i.succ - staircase (k + 1) j)
-    = ((k : ℝ) - (i : ℝ)) / ((i : ℝ) + 1) := by
-  have hi := i.isLt
-  have h1 : ∏ j ∈ (univ.erase i.succ).erase i.castSucc,
-      (staircase (k + 1) i.succ + 1 - staircase (k + 1) j) / (staircase (k + 1) i.succ - staircase (k + 1) j)
-      = ∏ j ∈ (univ.erase i.succ).erase i.castSucc, rfac i (j : ℕ) := by
-    refine prod_congr rfl fun j _ => ?_
-    simp only [staircase, rfac, Fin.val_succ]
-    push_cast
-    congr 1 <;> ring
-  have h2 : ∏ j ∈ (univ.erase i.succ).erase i.castSucc, rfac i (j : ℕ)
-      = ∏ l ∈ ((univ.erase i.succ).erase i.castSucc).image (Fin.val : Fin (k + 1) → ℕ),
-          rfac i l := by
-    rw [prod_image]
-    intro x _ y _ h
-    exact Fin.val_injective h
-  have hdisj : Disjoint (range (i : ℕ)) (Ico ((i : ℕ) + 2) (k + 1)) := by
-    rw [disjoint_left]
-    intro l hl hl'
-    rw [mem_range] at hl
-    rw [mem_Ico] at hl'
-    omega
-  rw [h1, h2, image_val_erase, prod_union hdisj, prod_rfac_range, prod_rfac_Ico k i hi]
-  ring
-
-
-
-/-- `c_1(n) = ∏_{j<k} (n + j + 1)/(j + 1)` is the Lagrange coefficient `Δ(δ + n e_1)/Δ(δ)` of the paper, `d = k+1`. -/
-noncomputable def cOne (k : ℕ) (n : ℝ) : ℝ := ∏ j : Fin k, ((n + ((j : ℝ) + 1)) / ((j : ℝ) + 1))
-
-/-- The telescoping product `∏_{j<k} (j+2)/(j+1) = k+1`, over `Finset.range`. -/
-lemma prod_range_ratio (k : ℕ) :
-    ∏ j ∈ range k, ((1 + ((j : ℝ) + 1)) / ((j : ℝ) + 1)) = (k : ℝ) + 1 := by
-  induction k with
-  | zero => simp
-  | succ k ih =>
-    rw [prod_range_succ, ih]
-    push_cast
-    have hk : (k : ℝ) + 1 ≠ 0 := by positivity
-    field_simp
-    ring
-
-/-- `c_1(1) = d` -/
-theorem cOne_one (k : ℕ) : cOne k 1 = (k : ℝ) + 1 := by
-  unfold cOne
-  rw [Fin.prod_univ_eq_prod_range (fun j : ℕ => ((1 + ((j : ℝ) + 1)) / ((j : ℝ) + 1)))]
-  exact prod_range_ratio k
-
-/-- Each factor of `c_1` has derivative `1/(j+1)`. -/
-lemma cOne_factor_hasDerivAt (k : ℕ) (j : Fin k) :
-    HasDerivAt (fun n : ℝ => (n + ((j : ℝ) + 1)) / ((j : ℝ) + 1)) (1 / ((j : ℝ) + 1)) 1 :=
-  ((hasDerivAt_id' (1 : ℝ)).add_const ((j : ℝ) + 1)).div_const ((j : ℝ) + 1)
-
-/-- The product over all indices except `j`, evaluated at `n = 1`. -/
-lemma cOne_prod_erase (k : ℕ) (j : Fin k) :
-    ∏ i ∈ (univ : Finset (Fin k)).erase j, ((1 + ((i : ℝ) + 1)) / ((i : ℝ) + 1))
-      = ((k : ℝ) + 1) * ((j : ℝ) + 1) / ((j : ℝ) + 2) := by
-  have hprod : ((1 + ((j : ℝ) + 1)) / ((j : ℝ) + 1)) *
-      ∏ i ∈ (univ : Finset (Fin k)).erase j, ((1 + ((i : ℝ) + 1)) / ((i : ℝ) + 1))
-        = (k : ℝ) + 1 := by
-    have h1 := Finset.mul_prod_erase (univ : Finset (Fin k))
-      (fun i : Fin k => ((1 + ((i : ℝ) + 1)) / ((i : ℝ) + 1))) (mem_univ j)
-    have h2 : cOne k 1 = ∏ i : Fin k, ((1 + ((i : ℝ) + 1)) / ((i : ℝ) + 1)) := rfl
-    rw [← cOne_one k, h2]
-    exact h1
-  have hj1 : ((j : ℝ) + 1) ≠ 0 := by positivity
-  have hj2 : ((j : ℝ) + 2) ≠ 0 := by positivity
-  rw [← hprod]
-  field_simp
-  ring
-
-/-- **Target.** `c_1'(1) = d (H_d − 1)`, written as `(k+1) Σ_{j<k} 1/(j+2)`. -/
-theorem cOne_hasDerivAt (k : ℕ) :
-    HasDerivAt (cOne k) (((k : ℝ) + 1) * ∑ j : Fin k, 1 / ((j : ℝ) + 2)) 1 := by
-  have hf : ∀ j ∈ (univ : Finset (Fin k)),
-      HasDerivAt (fun n : ℝ => (n + ((j : ℝ) + 1)) / ((j : ℝ) + 1)) (1 / ((j : ℝ) + 1)) 1 :=
-    fun j _ => cOne_factor_hasDerivAt k j
-  refine (HasDerivAt.fun_finsetProd hf).congr_deriv ?_
-  rw [Finset.mul_sum]
-  refine sum_congr rfl fun j _ => ?_
-  rw [smul_eq_mul, cOne_prod_erase k j]
-  have hj1 : ((j : ℝ) + 1) ≠ 0 := by positivity
-  have hj2 : ((j : ℝ) + 2) ≠ 0 := by positivity
-  field_simp
-
-
-
-/-! ## The node-shift coefficients `c_m(n)` near the confluent label `n = 1` -/
-
-section ED
-variable {k : ℕ}
+/-! ## The node-shift coefficients `c_m(n)` -/
 
 /-- `c_m(n) = Δ(δ+ne_m)/Δ(δ)` -/
 noncomputable def cm (d : ℕ) (m : Fin d) (n : ℝ) : ℝ :=
   vand (shift (staircase d) n m) / vand (staircase d)
-
-theorem cm_zero_eq (n : ℝ) : cm (k + 1) 0 n = cOne k n := by
-  unfold cm cOne
-  rw [vand_shift_div _ staircase_injective, prod_erase_zero]
-  refine Finset.prod_congr rfl fun j _ => ?_
-  simp only [staircase, Fin.val_succ, Fin.val_zero]
-  push_cast
-  congr 1 <;> ring
-
-/-- `R_i(n) = ∏_{j ∉ {i, i+1}} (δ_{i+1} + n − δ_j)/(δ_{i+1} − δ_j)`, so that `c_{i+1}(n) = (1 − n) R_i(n)` -/
-noncomputable def Rfac (k : ℕ) (i : Fin k) (n : ℝ) : ℝ :=
-  ∏ j ∈ (univ.erase i.succ).erase i.castSucc,
-    (staircase (k + 1) i.succ + n - staircase (k + 1) j) / (staircase (k + 1) i.succ - staircase (k + 1) j)
-
-theorem cm_succ (i : Fin k) (n : ℝ) : cm (k + 1) i.succ n = (1 - n) * Rfac k i n := by
-  unfold cm Rfac
-  rw [vand_shift_div _ staircase_injective]
-  have hmem : i.castSucc ∈ (univ : Finset (Fin (k + 1))).erase i.succ := by
-    rw [mem_erase]
-    refine ⟨?_, mem_univ _⟩
-    intro h; have := congrArg Fin.val h
-    simp only [Fin.coe_castSucc, Fin.val_succ] at this; omega
-  rw [← Finset.mul_prod_erase _ _ hmem]
-  congr 1
-  simp only [staircase, Fin.val_succ, Fin.coe_castSucc]
-  push_cast
-  rw [div_eq_iff (by intro h; ring_nf at h; norm_num at h)]
-  ring
-
-theorem Rfac_hasDerivAt (i : Fin k) : ∃ R', HasDerivAt (Rfac k i) R' 1 := by
-  have hf : ∀ j ∈ (univ.erase i.succ).erase i.castSucc,
-      HasDerivAt (fun n : ℝ => (staircase (k + 1) i.succ + n - staircase (k + 1) j)
-          / (staircase (k + 1) i.succ - staircase (k + 1) j))
-        (1 / (staircase (k + 1) i.succ - staircase (k + 1) j)) 1 :=
-    fun j _ => (((hasDerivAt_id' (1 : ℝ)).const_add _).sub_const _).div_const _
-  exact ⟨_, HasDerivAt.fun_finsetProd hf⟩
-
-theorem Rfac_one' (i : Fin k) : Rfac k i 1 = ((k : ℝ) - i) / ((i : ℝ) + 1) := Rfac_one k i
-
-theorem Rfac_one_ne (i : Fin k) : Rfac k i 1 ≠ 0 := by
-  rw [Rfac_one']
-  have : (i : ℝ) < k := by exact_mod_cast i.isLt
-  exact div_ne_zero (by linarith) (by positivity)
-
-/-- `c_{i+1}'(1) = −R_i(1) = −(d − m)/m` in 0-indexed form, `m = i + 1` -/
-theorem cm_succ_hasDerivAt (i : Fin k) : HasDerivAt (cm (k + 1) i.succ) (-(Rfac k i 1)) 1 := by
-  obtain ⟨R', hR⟩ := Rfac_hasDerivAt i
-  have h1 : HasDerivAt (fun n : ℝ => 1 - n) (-1) 1 := (hasDerivAt_id' (1 : ℝ)).const_sub 1
-  have hfun : cm (k + 1) i.succ = fun n => (1 - n) * Rfac k i n := funext (cm_succ i)
-  rw [hfun]
-  convert h1.mul hR using 1
-  ring
-
-end ED
 
 end Rqc.Spherical

@@ -122,7 +122,7 @@ theorem var_S_od (hd : 16 ≤ d) (B : Mat)
   rw [hτ] at hcomb
   set κ := Rqc.PowerSums.κ d (Setting.stepC B) with hκdef
   set τ := κ * t with hτdef
-  have hκ : 0 ≤ κ := kappa_nonneg B (by omega)
+  have hκ : 0 ≤ κ := Rqc.PowerSums.κ_nonneg (by omega) _
   have hτ0 : 0 ≤ τ := mul_nonneg hκ (Nat.cast_nonneg t)
   have hτ' : κ * ((t - 1 : ℕ) : ℝ) ≤ τ :=
     mul_le_mul_of_nonneg_left (Nat.cast_le.mpr (Nat.sub_le t 1)) hκ

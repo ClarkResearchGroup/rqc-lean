@@ -1,8 +1,9 @@
 import ExactEntropy.Fluct.Process
+import RqcLean.Spectral.Master
+import ExactEntropy.Tools.PowerSumBounds
 import ExactEntropy.MeanVsD.Process
 import ExactEntropy.CleanFromExplicit
 import ExactEntropy.CChannel.Zeta4Proof
-import RqcLean.Spectral.HarishChandra.Assembly
 import RqcLean.Spectral.Labels
 import RqcLean.Spectral.PowerSums
 import RqcLean.Spectral.Psi
@@ -15,7 +16,7 @@ The monitored process: `U₁,…,U_t` i.i.d. Haar on `U(d)` (`Walk.P t`), `W_t =
 (`Setting.stepMat`, same spectrum as `B Bᴴ`) with `tr A = d`; `c` = eigenvalues of `A − I` (`Setting.stepC`),
 `ε = ‖c‖∞`, `p_j = Σ c_i^j`, `κ = d p₂/(d²−1)`, `τ = κ t`, `q = |p₃|/p₂`.
 
-No classical inputs are assumed: Harish-Chandra's formula is `Rqc.HC.harishChandra` (ExactEntropy/HC/, proved by the
+No classical inputs are assumed: Harish-Chandra's formula is `Rqc.HC.harishChandra` (`RqcLean/Spectral/HarishChandra/`, proved by the
 Gelfand–Tsetlin/Dixon–Anderson induction) and AX5 is `CChannel.zeta4Facts` (CChannel/Zeta4Proof.lean).
 
 `D` is `EulerMaclaurin.D τ = −∫₀¹ (e^{−τu} − 1)/u du − 1 + (1 − e^{−τ})/τ` (equal to the paper's
@@ -57,8 +58,8 @@ theorem main_explicit
   have hε0 : 0 ≤ Rqc.PowerSums.ε (stepC B) := Rqc.PowerSums.eps_nonneg _
   have hκ0 : 0 ≤ Rqc.PowerSums.κ d (stepC B) := (Rqc.PowerSums.κ_pos (by omega) _ hp2).le
   have hτ0 : 0 ≤ Rqc.PowerSums.κ d (stepC B) * (t : ℝ) := mul_nonneg hκ0 (Nat.cast_nonneg t)
-  have h1 := Fluct.core_simple B (Rqc.HC.harishChandra d) (CChannel.zeta4Facts d) hd hB htr hε t hτd
-  have h2 := MeanVsD.mean_vs_D B (Rqc.HC.harishChandra d) hB htr hd hε hp2 t ht
+  have h1 := Fluct.core_simple B (CChannel.zeta4Facts d) hd hB htr hε t hτd
+  have h2 := MeanVsD.mean_vs_D B hB htr hd hε hp2 t ht
   simp only at h1 h2
   rw [Main_δD, Main_K] at h2
   set ε := Rqc.PowerSums.ε (stepC B) with hεdef
@@ -69,7 +70,7 @@ theorem main_explicit
   have hq : q ≤ ε := (div_le_iff₀ hp2).mpr (Rqc.PowerSums.abs_p3_le _)
   have hρ0 : 0 ≤ ε + ε ^ 2 / (1 - ε) := add_nonneg hε0 (div_nonneg (sq_nonneg _) (by linarith))
   have hcc : cc ≤ 2.1 * ε ^ 2 :=
-    CleanFromExplicit.cPivot_le _ _ _ hε0 hε hκ0 (Rqc.PowerSums.κ_le_eps hd _) hρ0 le_rfl
+    CleanFromExplicit.cPivot_le _ _ _ hε0 hε hκ0 (PowerSums.κ_le_eps hd _) hρ0 le_rfl
   have he2 : ε ^ 2 ≤ (1 / 33) ^ 2 := pow_le_pow_left₀ hε0 hε 2
   have hsmall : q + cc ≤ 1 / 11 := by nlinarith
   have h3 := Main_frac_le _ hsmall
@@ -112,7 +113,7 @@ theorem main_explicit_full (hB : IsUnit B.det) (htr : (stepMat B).trace.re = d) 
   have hcc : CleanFromExplicit.cPivot (Rqc.PowerSums.ε (stepC B)) (Rqc.PowerSums.κ d (stepC B))
       (Rqc.PowerSums.ε (stepC B) + Rqc.PowerSums.ε (stepC B) ^ 2 / (1 - Rqc.PowerSums.ε (stepC B)))
       ≤ 2.1 * Rqc.PowerSums.ε (stepC B) ^ 2 :=
-    CleanFromExplicit.cPivot_le _ _ _ hε0 hε hκ0 (Rqc.PowerSums.κ_le_eps hd _) hρ0 le_rfl
+    CleanFromExplicit.cPivot_le _ _ _ hε0 hε hκ0 (PowerSums.κ_le_eps hd _) hρ0 le_rfl
   have he2 : Rqc.PowerSums.ε (stepC B) ^ 2 ≤ (1 / 33) ^ 2 := pow_le_pow_left₀ hε0 hε 2
   have hsmall : |Rqc.PowerSums.p (stepC B) 3| / Rqc.PowerSums.p (stepC B) 2
       + CleanFromExplicit.cPivot (Rqc.PowerSums.ε (stepC B)) (Rqc.PowerSums.κ d (stepC B))
@@ -139,12 +140,12 @@ theorem main_explicit_full (hB : IsUnit B.det) (htr : (stepMat B).trace.re = d) 
   have hηbar1 : (⨆ m : Finset.Icc 2 d, CChannel.ρmP d m (stepC B)
         + Rqc.PowerSums.κ d (stepC B) * (1 + CChannel.ρmP d m (stepC B)) ^ 2) < 1 := by linarith
   -- mean-vs-`D` part (Proposition 4, general `η̄`)
-  have h2 := MeanVsD.mean_vs_D_gen B (Rqc.HC.harishChandra d) hB htr hd3 hε hp2 t ht
+  have h2 := MeanVsD.mean_vs_D_gen B hB htr hd3 hε hp2 t ht
     (⨆ m : Finset.Icc 2 d, CChannel.ρmP d m (stepC B)
         + Rqc.PowerSums.κ d (stepC B) * (1 + CChannel.ρmP d m (stepC B)) ^ 2) hηb_sup hηbar1
   -- fluctuation part (Proposition fluct, general `V`, `ℳ`, monotonized to `Vb`, `Mb`, `LA`)
-  have hcore := Fluct.core B (Rqc.HC.harishChandra d) hd2 hB htr t _
-    (Fluct.Em2sq_le_process B (Rqc.HC.harishChandra d) (CChannel.zeta4Facts d) (by omega) hB htr hε t)
+  have hcore := Fluct.core B hd2 hB htr t _
+    (Fluct.Em2sq_le_process B (CChannel.zeta4Facts d) (by omega) hB htr hε t)
   simp only at hcore
   set V : ℝ := ((d : ℝ) + 1) / (2 * d) * Rqc.Spectral.psi (Rqc.partLabel d [2]) (stepMat B) ^ t
       + ((d : ℝ) - 1) / (2 * d) * Rqc.Spectral.psi (Rqc.partLabel d [1, 1]) (stepMat B) ^ t - 1
@@ -162,7 +163,7 @@ theorem main_explicit_full (hB : IsUnit B.det) (htr : (stepMat B).trace.re = d) 
   have hLeq : L = FluctSimple.LA d Λ0 := by rw [hLdef]; rfl
   have hV : V ≤ FluctSimple.Vb d (Rqc.PowerSums.κ d (stepC B) * t) := by
     rw [hVdef]
-    exact Fluct.varZ_le B (Rqc.HC.harishChandra d) hd2 hB htr (hε.trans (by norm_num)) t
+    exact Fluct.varZ_le B hd2 hB htr (hε.trans (by norm_num)) t
   have hsV : √V ≤ √(FluctSimple.Vb d (Rqc.PowerSums.κ d (stepC B) * t)) := Real.sqrt_le_sqrt hV
   have hsqM0 : 0 ≤ √(FluctSimple.Mb d (Rqc.PowerSums.κ d (stepC B) * t) (Rqc.PowerSums.ε (stepC B)))
       + Real.exp (-1) := add_nonneg (Real.sqrt_nonneg _) (Real.exp_pos _).le
@@ -205,7 +206,7 @@ theorem main_clean
   have hq : |Rqc.PowerSums.p c 3| / Rqc.PowerSums.p c 2 ≤ ε :=
     (div_le_iff₀ hp2).mpr (Rqc.PowerSums.abs_p3_le c)
   have hρ0 : 0 ≤ ε + ε ^ 2 / (1 - ε) := add_nonneg hε0 (div_nonneg (sq_nonneg _) (by linarith))
-  have hcc := CleanFromExplicit.cPivot_le _ _ _ hε0 hε hκ0 (Rqc.PowerSums.κ_le_eps hd c) hρ0 le_rfl
+  have hcc := CleanFromExplicit.cPivot_le _ _ _ hε0 hε hκ0 (PowerSums.κ_le_eps hd c) hρ0 le_rfl
   have hcc0 : 0 ≤ CleanFromExplicit.cPivot ε (Rqc.PowerSums.κ d c) (ε + ε ^ 2 / (1 - ε)) := by
     unfold CleanFromExplicit.cPivot
     have : 0 < 1 - ε := by linarith

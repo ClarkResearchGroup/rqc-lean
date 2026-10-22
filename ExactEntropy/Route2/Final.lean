@@ -1,7 +1,7 @@
 import ExactEntropy.Route2.Assembly
+import RqcLean.Spectral.Master
 import ExactEntropy.Variance.Tier2
 import ExactEntropy.Fluct.VarZ
-import RqcLean.Spectral.HarishChandra.Assembly
 import RqcLean.Spectral.PowerSums
 
 /-!
@@ -79,9 +79,8 @@ theorem dint_Gm_le_23 (B : Mat) (hd : 16 ≤ d) (hB : IsUnit B.det)
   rw [integral_const_mul, integral_add i123 i4, integral_add i12 i3, integral_add i1 i2,
     integral_const, integral_const_mul, integral_const_mul, integral_const_mul] at hmono
   simp only [probReal_univ, one_smul] at hmono
-  have H := Rqc.HC.harishChandra d
-  have hE2 := Em2_le B H (by omega) hB htr (by linarith) t
-  have hE3 := Em3_le B H hd hB htr hε t
+  have hE2 := Em2_le B (by omega) hB htr (by linarith) t
+  have hE3 := Em3_le B hd hB htr hε t
   have hZ := Fluct.intZsq_le B (by omega) hB htr (by linarith) t
   have hV := Vb_le_simple d τ (by linarith) hτ
   rw [← hτdef] at hE2 hE3 hZ
@@ -162,8 +161,7 @@ theorem int_dqf_le (B : Mat) (hd : 16 ≤ d) (hB : IsUnit B.det)
     (Walk.P t) := i2.add i4
   have hmono := integral_mono (Walk.integrable_of_continuous_path hqc) i24 hpt
   rw [integral_add i2 i4, integral_const_mul (2.25 : ℝ), integral_const_mul (9 * (d : ℝ))] at hmono
-  have H := Rqc.HC.harishChandra d
-  have hE2 := Em2_le B H (by omega) hB htr (by linarith) t
+  have hE2 := Em2_le B (by omega) hB htr (by linarith) t
   have hZ := Fluct.intZsq_le B (by omega) hB htr (by linarith) t
   have hV := Vb_le_simple d τ (by linarith) hτ
   rw [← hτdef] at hE2 hZ

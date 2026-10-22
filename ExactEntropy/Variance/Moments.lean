@@ -6,6 +6,7 @@ import RqcLean.Spectral.Alternant
 import RqcLean.Spectral.Labels
 import RqcLean.Spectral.PowerSums
 import RqcLean.Spectral.Psi
+import RqcLean.Spectral.Master
 import RqcLean.Haar.DiagMoments
 
 /-!
@@ -38,7 +39,7 @@ namespace Variance
 /-! ## Label symmetry of the matrix `ψ` (under Harish-Chandra) -/
 
 /-- `ψ_{α∘σ}(X) = ψ_α(X)` for `X ≻ 0` and an injective label. -/
-theorem psi_perm_matrix {d : ℕ} (H : Rqc.Spectral.HarishChandra d) {X : Matrix (Fin d) (Fin d) ℂ}
+theorem psi_perm_matrix {d : ℕ} {X : Matrix (Fin d) (Fin d) ℂ}
     (hX : X.PosDef) (α : Fin d → ℝ) (σ : Equiv.Perm (Fin d)) (hinj : Function.Injective (α ∘ σ)) :
     Rqc.Spectral.psi (α ∘ σ) X = Rqc.Spectral.psi α X := by
   have hα : Function.Injective α := by
@@ -50,7 +51,7 @@ theorem psi_perm_matrix {d : ℕ} (H : Rqc.Spectral.HarishChandra d) {X : Matrix
     (g := fun y => Rqc.Spectral.psi α (diagonal fun i => (y i : ℂ)))
     (Rqc.Spectral.continuousOn_psi_diag _) (Rqc.Spectral.continuousOn_psi_diag _)
     (fun y hy hy' => by
-      rw [← H.formula y hy hy' _ hinj, ← H.formula y hy hy' _ hα, Rqc.Spherical.psi_perm]) hy
+      rw [← (Rqc.HC.harishChandra d).formula y hy hy' _ hinj, ← (Rqc.HC.harishChandra d).formula y hy hy' _ hα, Rqc.Spherical.alternantPsi_perm]) hy
 
 /-! ## Node-shift coefficients at `n = 3` -/
 
@@ -164,7 +165,7 @@ lemma vand_ne_of_cm {d : ℕ} {m : Fin d} {c : ℝ} (h : Rqc.Spherical.cm d m 3 
 
 /-- **`tr X³` through spherical functions** (`d = k + 3`):
 `tr X³ = n₃ ψ_{δ+(3)}(X) − n₂₁ ψ_{δ+(2,1)}(X) + n₁₁₁ ψ_{δ+(1³)}(X)`. -/
-theorem trace_cube_eq_psi (H : Rqc.Spectral.HarishChandra (k + 3))
+theorem trace_cube_eq_psi
     {X : Matrix (Fin (k + 3)) (Fin (k + 3)) ℂ} (hX : X.PosDef) :
     Rqc.specSum (fun x => x ^ 3) X
       = n3 ((k : ℝ) + 3) * Rqc.Spectral.psi (Rqc.partLabel (k + 3) [3]) X
@@ -172,7 +173,7 @@ theorem trace_cube_eq_psi (H : Rqc.Spectral.HarishChandra (k + 3))
         + n111 ((k : ℝ) + 3) * Rqc.Spectral.psi (Rqc.partLabel (k + 3) [1, 1, 1]) X := by
   have e : (fun x : ℝ => x ^ 3) = fun x => x ^ (3 : ℝ) := by
     funext x; rw [show (3 : ℝ) = ((3 : ℕ) : ℝ) by norm_num, Real.rpow_natCast]
-  rw [e, Rqc.Spectral.master H hX 3, Fin.sum_univ_succ, Fin.sum_univ_succ, Fin.sum_univ_succ]
+  rw [e, Rqc.Spectral.master hX 3, Fin.sum_univ_succ, Fin.sum_univ_succ, Fin.sum_univ_succ]
   have htail : ∀ i : Fin k, Rqc.Spherical.cm (k + 3) i.succ.succ.succ 3 = 0 := fun i => by
     unfold Rqc.Spherical.cm; rw [vand_shift3_tail, zero_div]
   simp only [htail, zero_mul, Finset.sum_const_zero, add_zero]
@@ -196,7 +197,7 @@ theorem trace_cube_eq_psi (H : Rqc.Spectral.HarishChandra (k + 3))
     change Function.Injective (shift (staircase (k + 3)) 3 ⟨1, by omega⟩) at hinj
     change Rqc.Spectral.psi (shift (staircase (k + 3)) 3 ⟨1, by omega⟩) X = _
     rw [l] at hinj ⊢
-    exact psi_perm_matrix H hX _ _ hinj
+    exact psi_perm_matrix hX _ _ hinj
   have l2 : Rqc.Spectral.psi (shift (staircase (k + 3)) 3 (0 : Fin (k + 1)).succ.succ) X
       = Rqc.Spectral.psi (Rqc.partLabel (k + 3) [1, 1, 1]) X := by
     have hinj := vand_ne_of_cm c2 hn111
@@ -205,7 +206,7 @@ theorem trace_cube_eq_psi (H : Rqc.Spectral.HarishChandra (k + 3))
     change Function.Injective (shift (staircase (k + 3)) 3 ⟨2, by omega⟩) at hinj
     change Rqc.Spectral.psi (shift (staircase (k + 3)) 3 ⟨2, by omega⟩) X = _
     rw [l] at hinj ⊢
-    exact psi_perm_matrix H hX _ _ hinj
+    exact psi_perm_matrix hX _ _ hinj
   rw [c0, c1, c2, l0, l1, l2]
   ring
 
@@ -220,7 +221,7 @@ def m3 (t : ℕ) (U : Fin t → Rqc.UG d) : ℝ :=
   Rqc.specSum (fun x => x ^ 3) (Walk.X B t U) / d
 
 /-- **Exact `E m̂₂`**: `E m̂₂ = ((d+1)/2) ζ₍₂₎^t − ((d−1)/2) ζ₍₁,₁₎^t`. -/
-theorem Em2_exact (H : Rqc.Spectral.HarishChandra d) (hd : 2 ≤ d) (hB : IsUnit B.det) (t : ℕ) :
+theorem Em2_exact (hd : 2 ≤ d) (hB : IsUnit B.det) (t : ℕ) :
     ∫ U, Walk.m2 B t U ∂Walk.P t
       = ((d : ℝ) + 1) / 2 * Rqc.Spectral.psi (Rqc.partLabel d [2]) (stepMat B) ^ t
         - ((d : ℝ) - 1) / 2 * Rqc.Spectral.psi (Rqc.partLabel d [1, 1]) (stepMat B) ^ t := by
@@ -229,7 +230,7 @@ theorem Em2_exact (H : Rqc.Spectral.HarishChandra d) (hd : 2 ≤ d) (hB : IsUnit
   have hpt : ∀ U, Walk.m2 B t U = ∑ i : Fin 2, ![((k : ℝ) + 3) / 2, -(((k : ℝ) + 1) / 2)] i
       * Rqc.Spectral.psi (![Rqc.partLabel (k + 2) [2], Rqc.partLabel (k + 2) [1, 1]] i)
           (Walk.X B t U) := fun U => by
-    rw [Walk.m2, Rqc.Spectral.specSum_sq_eq_psi H (Walk.X_posDef B hB t U), hc]
+    rw [Walk.m2, Rqc.Spectral.specSum_sq_eq_psi (Walk.X_posDef B hB t U), hc]
     simp only [Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one]
     have : (k : ℝ) + 2 ≠ 0 := by positivity
     field_simp
@@ -240,19 +241,19 @@ theorem Em2_exact (H : Rqc.Spectral.HarishChandra d) (hd : 2 ≤ d) (hB : IsUnit
   ring
 
 /-- `E m̂₂` in terms of `p₂`: `((d+1)/2)(1 + p₂/(d(d+1)))^t − ((d−1)/2)(1 − p₂/(d(d−1)))^t`. -/
-theorem Em2_value (H : Rqc.Spectral.HarishChandra d) (hd : 2 ≤ d) (hB : IsUnit B.det)
+theorem Em2_value (hd : 2 ≤ d) (hB : IsUnit B.det)
     (htr : (stepMat B).trace.re = d) (t : ℕ) :
     ∫ U, Walk.m2 B t U ∂Walk.P t
       = ((d : ℝ) + 1) / 2 * (1 + Rqc.PowerSums.p (stepC B) 2 / (d * (d + 1))) ^ t
         - ((d : ℝ) - 1) / 2 * (1 - Rqc.PowerSums.p (stepC B) 2 / (d * (d - 1))) ^ t := by
-  rw [Em2_exact B H hd hB t, Fluct.zeta2_stepMat B H hd hB htr, Fluct.zeta11_stepMat B H hd hB htr]
+  rw [Em2_exact B hd hB t, Fluct.zeta2_stepMat B hd hB htr, Fluct.zeta11_stepMat B hd hB htr]
 
 /-- **`E m̂₂ ≤ (1+τ) e^{τ/d}`**, `τ = κ t`. -/
-theorem Em2_le (H : Rqc.Spectral.HarishChandra d) (hd : 2 ≤ d) (hB : IsUnit B.det)
+theorem Em2_le (hd : 2 ≤ d) (hB : IsUnit B.det)
     (htr : (stepMat B).trace.re = d) (hε : Rqc.PowerSums.ε (stepC B) < 1) (t : ℕ) :
     ∫ U, Walk.m2 B t U ∂Walk.P t
       ≤ (1 + Rqc.PowerSums.κ d (stepC B) * t) * exp (Rqc.PowerSums.κ d (stepC B) * t / d) := by
-  rw [Em2_value B H hd hB htr t]
+  rw [Em2_value B hd hB htr t]
   have hdR : (2 : ℝ) ≤ d := by exact_mod_cast hd
   have hε0 : 0 ≤ Rqc.PowerSums.ε (stepC B) := norm_nonneg _
   have hp0 := Rqc.PowerSums.p2_nonneg (stepC B)
@@ -268,7 +269,7 @@ theorem integrable_m3 (hB : IsUnit B.det) (t : ℕ) : Integrable (m3 B t) (Walk.
   Walk.integrable_of_continuous_path (continuous_m3 B hB t)
 
 /-- **Exact `E m̂₃`**: `E m̂₃ = (1/d)(n₃ ζ₍₃₎^t − n₂₁ ζ₍₂,₁₎^t + n₁₁₁ ζ₍₁³₎^t)`. -/
-theorem Em3_exact (H : Rqc.Spectral.HarishChandra d) (hd : 3 ≤ d) (hB : IsUnit B.det) (t : ℕ) :
+theorem Em3_exact (hd : 3 ≤ d) (hB : IsUnit B.det) (t : ℕ) :
     ∫ U, m3 B t U ∂Walk.P t
       = (1 / d) * (n3 d * Rate2.zeta3 B ^ t - n21 d * Rate2.zeta21 B ^ t
           + n111 d * Rate2.zeta111 B ^ t) := by
@@ -279,7 +280,7 @@ theorem Em3_exact (H : Rqc.Spectral.HarishChandra d) (hd : 3 ≤ d) (hB : IsUnit
         1 / ((k : ℝ) + 3) * n111 ((k : ℝ) + 3)] i
       * Rqc.Spectral.psi (![Rqc.partLabel (k + 3) [3], Rqc.partLabel (k + 3) [2, 1],
           Rqc.partLabel (k + 3) [1, 1, 1]] i) (Walk.X B t U) := fun U => by
-    rw [m3, trace_cube_eq_psi H (Walk.X_posDef B hB t U), hc]
+    rw [m3, trace_cube_eq_psi (Walk.X_posDef B hB t U), hc]
     simp only [Fin.sum_univ_three, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
       Matrix.head_cons, Matrix.tail_cons]
     ring
@@ -290,7 +291,7 @@ theorem Em3_exact (H : Rqc.Spectral.HarishChandra d) (hd : 3 ≤ d) (hB : IsUnit
   ring
 
 /-- `E m̂₃ = Em3scalar d p₂ p₃ t` (Rate2 Lemma 5.1 values `ζ_μ = 1 + a_μ`). -/
-theorem Em3_value (H : Rqc.Spectral.HarishChandra d) (hd : 3 ≤ d) (hB : IsUnit B.det)
+theorem Em3_value (hd : 3 ≤ d) (hB : IsUnit B.det)
     (htr : (stepMat B).trace.re = d) (hε : Rqc.PowerSums.ε (stepC B) < 1) (t : ℕ) :
     ∫ U, m3 B t U ∂Walk.P t
       = Em3scalar d (Rqc.PowerSums.p (stepC B) 2) (Rqc.PowerSums.p (stepC B) 3) t := by
@@ -307,15 +308,15 @@ theorem Em3_value (H : Rqc.Spectral.HarishChandra d) (hd : 3 ≤ d) (hB : IsUnit
     rw [Rate2.zeta21_val B htr hd hε]; simp only [Rqc.PowerSums.κ, a21]; field_simp; ring
   have z111 : Rate2.zeta111 B = 1 + a111 d (Rqc.PowerSums.p (stepC B) 2) (Rqc.PowerSums.p (stepC B) 3) := by
     rw [Rate2.zeta111_val B htr hd hε]; simp only [Rqc.PowerSums.κ, a111]; field_simp; ring
-  rw [Em3_exact B H hd hB t, z3, z21, z111, Em3scalar]
+  rw [Em3_exact B hd hB t, z3, z21, z111, Em3scalar]
 
 /-- **`E m̂₃ ≤ 1.83 (1+τ)² e^{3τ/d}`**, `τ = κ t`, for `d ≥ 16`, `tr A = d`, `ε ≤ 1/33`. -/
-theorem Em3_le (H : Rqc.Spectral.HarishChandra d) (hd : 16 ≤ d) (hB : IsUnit B.det)
+theorem Em3_le (hd : 16 ≤ d) (hB : IsUnit B.det)
     (htr : (stepMat B).trace.re = d) (hε : Rqc.PowerSums.ε (stepC B) ≤ 1 / 33) (t : ℕ) :
     ∫ U, m3 B t U ∂Walk.P t
       ≤ 183 / 100 * (1 + Rqc.PowerSums.κ d (stepC B) * t) ^ 2
           * exp (3 * (Rqc.PowerSums.κ d (stepC B) * t) / d) := by
-  rw [Em3_value B H (by omega) hB htr (by linarith) t]
+  rw [Em3_value B (by omega) hB htr (by linarith) t]
   have hdR : (16 : ℝ) ≤ d := by exact_mod_cast hd
   have h := Em3_scalar_le_simple (d : ℝ) (Rqc.PowerSums.p (stepC B) 2) (Rqc.PowerSums.p (stepC B) 3)
     (Rqc.PowerSums.ε (stepC B)) t hdR (norm_nonneg _) hε (Rqc.PowerSums.abs_p3_le _)

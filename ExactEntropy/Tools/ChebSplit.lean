@@ -8,6 +8,8 @@ import RqcLean.Analysis.LogTaylor
 /-!
 # Lemma logZ (Chebyshev split at `Z = 1/2`) of `exact_entropy_critical.tex`, parts (i)–(ii)
 
+(Moved from the core library `RqcLean`: this file serves the fluctuation channel of the entropy walk only.)
+
 Abstract setting: a probability space, a real random variable `Z` with `E Z = 1`, `Z ∈ L²`, and a
 sure lower bound `Z ≥ z₀ > 0` (in the paper `z₀ = (det A)^{t/d}` and `Λ₀ = −log z₀`).
 Let `𝒜 = {Z < 1/2}`.
@@ -24,7 +26,7 @@ Mathlib in that form).
 
 open MeasureTheory ProbabilityTheory Real
 
-namespace Rqc.ChebSplit
+namespace ChebSplit
 
 /-! ## The pointwise inequalities -/
 
@@ -86,7 +88,7 @@ theorem abs_integral_log_le (Z : Ω → ℝ) (hZm : Measurable Z) (hZ : MemLp Z 
     · have hωA : ω ∉ A := hω
       rw [Set.indicator_of_notMem hωA]
       push_neg at hω
-      have := abs_r_le_sq (Z ω - 1) (by linarith)
+      have := Rqc.abs_log_one_add_sub_le_sq (Z ω - 1) (by linarith)
       simp only [hr]
       rw [show (1 : ℝ) + (Z ω - 1) = Z ω by ring] at this
       linarith
@@ -242,7 +244,7 @@ theorem integrable_log_Z (Z : Ω → ℝ) (hZm : Measurable Z) (hZ : MemLp Z 2 �
     · have hωA : ω ∉ A := hω
       rw [Set.indicator_of_notMem hωA]
       push_neg at hω
-      have := abs_r_le_sq (Z ω - 1) (by linarith)
+      have := Rqc.abs_log_one_add_sub_le_sq (Z ω - 1) (by linarith)
       simp only [hr]
       rw [show (1 : ℝ) + (Z ω - 1) = Z ω by ring] at this
       linarith
@@ -396,4 +398,8 @@ theorem fluct (Z D m2 S : Ω → ℝ) (hZm : Measurable Z) (hDm : Measurable D) 
     _ ≤ 2 * √(variance Z μ) * (√ℳ + exp (-1)) + (5 + 4 * (-log z0) + 4 * L) * variance Z μ := by
       nlinarith [h1, h2, h7, h8]
 
-end Rqc.ChebSplit
+end ChebSplit
+
+#print axioms ChebSplit.fluct
+#print axioms ChebSplit.abs_integral_log_le'
+#print axioms ChebSplit.abs_integral_DZ_le

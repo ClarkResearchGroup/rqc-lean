@@ -5,9 +5,9 @@ import Mathlib.Tactic.Positivity
 # Chebyshev's inequality with a shift
 
 If the mean of `S` is within `β` of a target value `L`, the variance is at most `V`, and `β < x`, then
-`μ {x ≤ |S − L|} ≤ V / (x − β)²` (`Rqc.tail_le_of_mean_var`).  This is the form used for the concentration
-statements of the entropy walk: the centred second moment is bounded by Markov's inequality applied to
-`(S − E S)²`, and the distance between the mean and the target is absorbed into the threshold.
+`μ {x ≤ |S − L|} ≤ V / (x − β)²` (`Rqc.tail_le_of_mean_var`).  This is the shifted form of
+`ProbabilityTheory.meas_ge_le_variance_div_sq`: Markov's inequality applied to `(S − E S)²`, with the distance between the
+mean and the target absorbed into the threshold.
 -/
 
 open MeasureTheory

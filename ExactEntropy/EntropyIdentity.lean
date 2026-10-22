@@ -23,7 +23,7 @@ theorem entropy_identity {d : ℕ} (hd : 0 < d) (lam : Fin d → ℝ) (hlam : �
   have hd' : (0 : ℝ) < d := Nat.cast_pos.mpr hd
   have hT0 : (∑ j, lam j) ≠ 0 := hT.ne'
   have hd0 : (d : ℝ) ≠ 0 := hd'.ne'
-  rw [sum_div_mul_log_div lam hlam hT, log_div hT0 hd0]
+  rw [sum_div_mul_log_div lam (fun i => (hlam i).le) hT, log_div hT0 hd0]
   field_simp
   ring
 

@@ -7,6 +7,7 @@ import RqcLean.Matrix.Cholesky
 import RqcLean.Spectral.Alternant
 import RqcLean.Spectral.Labels
 import RqcLean.Spectral.Psi
+import RqcLean.Spectral.Master
 
 /-!
 # Rate note 2, §3: the master formula with base `p₁²` (`lem:master2`, l. 204–216)
@@ -80,71 +81,38 @@ private theorem m2_prod_subset {ι : Type*} [Fintype ι] [DecidableEq ι] (p e :
 
 /-! ## The master formula (`lem:master2`) -/
 
-/-- Pieri (l. 212; v2 Prop. 18): `p₁² a_δ = a_{δ+(2)} + a_{δ+(1,1)}`. Two node shifts with `n = 1`
-(`Rate.sum_mul_alternant_staircase`, then `Rqc.Spherical.node_shift` at `lab1`: the labels `δ + e₁ + e_m`,
-`m ≥ 3`, repeat an entry). `2 ≤ d` is needed (at `d = 1` the right side is `y² + y`). -/
+/-- Pieri (l. 212; v2 Prop. 18): `p₁² a_δ = a_{δ+(2)} + a_{δ+(1,1)}`
+(`Rqc.Spherical.sum_sq_mul_alternant_staircase`). `2 ≤ d` is needed (at `d = 1` the right side is `y² + y`). -/
 theorem sum_sq_mul_alternant_staircase (hd : 2 ≤ d) (y : Fin d → ℝ) (hy : ∀ i, 0 < y i) :
     (∑ i, y i) ^ 2 * alternant y (staircase d) = alternant y (lab2 d) + alternant y (lab11 d) := by
   obtain ⟨k, rfl⟩ : ∃ k, d = k + 2 := ⟨d - 2, by omega⟩
-  have h1 := Rate.sum_mul_alternant_staircase (by omega : 0 < k + 2) y hy
-  have h2 := Rqc.Spherical.node_shift y (Rate.lab1 (k + 2)) 1 hy
-  rw [Fin.sum_univ_succ, Fin.sum_univ_succ] at h2
-  have e0 : shift (Rate.lab1 (k + 2)) 1 0 = lab2 (k + 2) := by
-    funext j; obtain ⟨j, hj⟩ := j
-    rcases j with _ | j <;>
-      simp (disch := omega) [Nat.mod_eq_of_lt, shift, Rate.lab1, lab2, Rqc.partLabel,
-        Fin.ext_iff]
-    all_goals (try simp only [List.getElem?_cons_zero, Option.getD_some])
-    all_goals (try push_cast)
-    all_goals ring
-  have e1 : shift (Rate.lab1 (k + 2)) 1 (0 : Fin (k + 1)).succ = lab11 (k + 2) := by
-    funext j; obtain ⟨j, hj⟩ := j
-    rcases j with _ | _ | j <;>
-      simp (disch := omega) [Nat.mod_eq_of_lt, shift, Rate.lab1, lab11, Rqc.partLabel,
-        Fin.ext_iff]
-    all_goals (try simp only [List.getElem?_cons_zero, Option.getD_some])
-    all_goals (try push_cast)
-    all_goals ring
-  have hz : ∀ m : Fin k, alternant y (shift (Rate.lab1 (k + 2)) 1 m.succ.succ) = 0 := by
-    intro m
-    refine Rqc.Spherical.alternant_eq_zero_of_vand_eq_zero _ _
-      (Rqc.Spherical.vand_shift_eq_zero _ _ _ m.succ.castSucc ?_ ?_)
-    · intro h
-      have := congrArg Fin.val h
-      simp at this
-    · simp [Rate.lab1, staircase]
-      ring
-  simp only [hz, Finset.sum_const_zero, add_zero, e0, e1] at h2
-  have hpow : Rqc.Spherical.powerSum y 1 = ∑ i, y i := by
-    simp [Rqc.Spherical.powerSum, Real.rpow_one]
-  rw [hpow, ← h1] at h2
-  rw [← h2]
-  ring
+  rw [lab2, lab11, Rqc.Spectral.partLabel_two, Rqc.Spectral.partLabel_one_one]
+  exact Rqc.Spherical.sum_sq_mul_alternant_staircase y hy
 
 /-- both node shifts: `p₁² pₙ a_δ = Σ_m a_{δ+(2)+ne_m} + Σ_m a_{δ+(1,1)+ne_m}` -/
 theorem master2_pointwise (hd : 2 ≤ d) (y : Fin d → ℝ) (hy : ∀ i, 0 < y i) (n : ℝ) :
-    (∑ i, y i) ^ 2 * Rqc.Spherical.powerSum y n * alternant y (staircase d)
+    (∑ i, y i) ^ 2 * Rqc.Spherical.rpowSum y n * alternant y (staircase d)
       = ∑ m, alternant y (labM2 d m n) + ∑ m, alternant y (labM11 d m n) := by
   have h1 := sum_sq_mul_alternant_staircase hd y hy
   have h2 := Rqc.Spherical.node_shift y (lab2 d) n hy
   have h3 := Rqc.Spherical.node_shift y (lab11 d) n hy
-  calc (∑ i, y i) ^ 2 * Rqc.Spherical.powerSum y n * alternant y (staircase d)
-      = Rqc.Spherical.powerSum y n * ((∑ i, y i) ^ 2 * alternant y (staircase d)) := by ring
-    _ = Rqc.Spherical.powerSum y n * alternant y (lab2 d)
-        + Rqc.Spherical.powerSum y n * alternant y (lab11 d) := by rw [h1]; ring
+  calc (∑ i, y i) ^ 2 * Rqc.Spherical.rpowSum y n * alternant y (staircase d)
+      = Rqc.Spherical.rpowSum y n * ((∑ i, y i) ^ 2 * alternant y (staircase d)) := by ring
+    _ = Rqc.Spherical.rpowSum y n * alternant y (lab2 d)
+        + Rqc.Spherical.rpowSum y n * alternant y (lab11 d) := by rw [h1]; ring
     _ = ∑ m, alternant y (labM2 d m n) + ∑ m, alternant y (labM11 d m n) := by
         rw [h2, h3]; rfl
 
 /-- at simple spectrum (HC's formula `Rqc.Spectral.alt_ratio_eq_psi`; labels with a repeated entry have
 `a_L = 0 = Δ(L)`) -/
-theorem master2_simple (H : Rqc.Spectral.HarishChandra d) (hd : 2 ≤ d) {y : Fin d → ℝ}
+theorem master2_simple (hd : 2 ≤ d) {y : Fin d → ℝ}
     (hy : ∀ i, 0 < y i) (hinj : Function.Injective y) (n : ℝ) :
     (∑ i, y i) ^ 2 * ∑ i, y i ^ n
       = ∑ m, c2 d m n * Rqc.Spectral.psi (labM2 d m n) (diagonal fun i => (y i : ℂ))
         + ∑ m, c11 d m n * Rqc.Spectral.psi (labM11 d m n) (diagonal fun i => (y i : ℂ)) := by
   have hδ := Rqc.Spectral.alternant_staircase_ne_zero (d := d) hinj
   have h := master2_pointwise hd y hy n
-  have hpow : Rqc.Spherical.powerSum y n = ∑ i, y i ^ n := rfl
+  have hpow : Rqc.Spherical.rpowSum y n = ∑ i, y i ^ n := rfl
   rw [hpow] at h
   have hterm2 : ∀ m, c2 d m n * Rqc.Spectral.psi (labM2 d m n) (diagonal fun i => (y i : ℂ))
       = alternant y (labM2 d m n) / alternant y (staircase d) := by
@@ -152,20 +120,20 @@ theorem master2_simple (H : Rqc.Spectral.HarishChandra d) (hd : 2 ≤ d) {y : Fi
     by_cases hv : vand (labM2 d m n) = 0
     · rw [Rqc.Spherical.alternant_eq_zero_of_vand_eq_zero y _ hv]
       simp [c2, hv]
-    · rw [c2, Rqc.Spectral.alt_ratio_eq_psi H hy hinj hv]
+    · rw [c2, Rqc.Spectral.alt_ratio_eq_psi hy hinj hv]
   have hterm11 : ∀ m, c11 d m n * Rqc.Spectral.psi (labM11 d m n) (diagonal fun i => (y i : ℂ))
       = alternant y (labM11 d m n) / alternant y (staircase d) := by
     intro m
     by_cases hv : vand (labM11 d m n) = 0
     · rw [Rqc.Spherical.alternant_eq_zero_of_vand_eq_zero y _ hv]
       simp [c11, hv]
-    · rw [c11, Rqc.Spectral.alt_ratio_eq_psi H hy hinj hv]
+    · rw [c11, Rqc.Spectral.alt_ratio_eq_psi hy hinj hv]
   simp_rw [hterm2, hterm11]
   rw [← Finset.sum_div, ← Finset.sum_div, ← add_div, ← h, mul_div_cancel_right₀ _ hδ]
 
 /-- **Lemma master2** (l. 204–216): `(tr X)² tr Xⁿ = Σ_{μ,m} c^μ_m(n) ψ_{δ+μ+ne_m}(X)`, `X ≻ 0`, `n ∈ ℝ`
 (density + continuity, `Rqc.Spectral.eq_of_simple`, as `Rate.master1`) -/
-theorem master2 (H : Rqc.Spectral.HarishChandra d) (hd : 2 ≤ d) {X : Matrix (Fin d) (Fin d) ℂ}
+theorem master2 (hd : 2 ≤ d) {X : Matrix (Fin d) (Fin d) ℂ}
     (hX : X.PosDef) (n : ℝ) :
     Rqc.specSum id X ^ 2 * Rqc.specSum (fun x => x ^ n) X
       = ∑ m, c2 d m n * Rqc.Spectral.psi (labM2 d m n) X
@@ -180,7 +148,7 @@ theorem master2 (H : Rqc.Spectral.HarishChandra d) (hd : 2 ≤ d) {X : Matrix (F
     (g := fun y : Fin d → ℝ =>
       ∑ m, c2 d m n * Rqc.Spectral.psi (labM2 d m n) (diagonal fun i => (y i : ℂ))
         + ∑ m, c11 d m n * Rqc.Spectral.psi (labM11 d m n) (diagonal fun i => (y i : ℂ)))
-    ?_ ?_ (fun y hy hinj => master2_simple H hd hy hinj n) hy
+    ?_ ?_ (fun y hy hinj => master2_simple hd hy hinj n) hy
   · exact ((continuousOn_finsetSum _ fun i _ => (continuous_apply i).continuousOn).pow 2).mul
       (Rqc.Spectral.continuousOn_sum_rpow n)
   · exact (continuousOn_finsetSum _ fun m _ =>
@@ -193,7 +161,7 @@ section process
 variable (B : Matrix (Fin d) (Fin d) ℂ)
 
 /-- `E[(tr X_t)² tr X_tⁿ] = Σ_{μ,m} c^μ_m(n) ψ_{δ+μ+ne_m}(A)^t` (`Walk.E_sum_psi`) -/
-theorem E_master2 (H : Rqc.Spectral.HarishChandra d) (hd : 2 ≤ d) (hB : IsUnit B.det) (t : ℕ) (n : ℝ) :
+theorem E_master2 (hd : 2 ≤ d) (hB : IsUnit B.det) (t : ℕ) (n : ℝ) :
     ∫ U, Rqc.specSum id (Walk.X B t U) ^ 2 * Rqc.specSum (fun x => x ^ n) (Walk.X B t U)
         ∂Walk.P t
       = ∑ m, c2 d m n * Rqc.Spectral.psi (labM2 d m n) (Bᴴ * B) ^ t
@@ -205,7 +173,7 @@ theorem E_master2 (H : Rqc.Spectral.HarishChandra d) (hd : 2 ≤ d) (hB : IsUnit
             * Rqc.Spectral.psi (Sum.elim (fun m => labM2 d m n) (fun m => labM11 d m n) i)
               (Walk.X B t U) := by
     funext U
-    rw [master2 H hd (Walk.X_posDef B hB t U) n, Fintype.sum_sum_type]
+    rw [master2 hd (Walk.X_posDef B hB t U) n, Fintype.sum_sum_type]
     rfl
   rw [h, Walk.E_sum_psi B hB t, Fintype.sum_sum_type]
   rfl

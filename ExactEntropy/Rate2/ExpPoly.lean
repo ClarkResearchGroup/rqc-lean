@@ -1,6 +1,6 @@
 import ExactEntropy.EulerMaclaurin
 import Mathlib.Data.Nat.Choose.Sum
-import RqcLean.Analysis.EulerMaclaurin
+import ExactEntropy.Tools.EulerMaclaurinKernel
 
 /-!
 # Rate note 2, Lemma 4.3: exponential polynomials vanishing to third order (l. 345–365)
@@ -153,8 +153,8 @@ theorem Term.hasSum (T : Term) (ξ ι : ℝ) :
     HasSum (fun p : ℕ × ℕ => (T.coeff p.1 p.2 : ℝ) * ξ ^ p.1 * ι ^ p.2) (T.eval ξ ι) := by
   set α : ℝ := (T.al : ℝ) with hα
   set β : ℝ := (T.be : ℝ) with hβ
-  have h1 := Rqc.EulerMaclaurin.hasSum_exp_series (ξ * α)
-  have h2 := Rqc.EulerMaclaurin.hasSum_exp_series (ξ * β * ι)
+  have h1 := EulerMaclaurin.hasSum_exp_series (ξ * α)
+  have h2 := EulerMaclaurin.hasSum_exp_series (ξ * β * ι)
   have hsum : ∀ x : ℝ, Summable fun n : ℕ => ‖x ^ n / (n.factorial : ℝ)‖ := by
     intro x
     have := Real.summable_pow_div_factorial |x|

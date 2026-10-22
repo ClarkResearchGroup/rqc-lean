@@ -1,6 +1,6 @@
 import ExactEntropy.Fluct.Process
+import RqcLean.Spectral.Master
 import ExactEntropy.FluctSimple
-import RqcLean.Spectral.HarishChandra.Assembly
 import RqcLean.Spectral.PowerSums
 import RqcLean.Probability.Integrable
 
@@ -37,8 +37,8 @@ theorem intZsq_le (hd : 2 ≤ d) (hB : IsUnit B.det) (htr : (Setting.stepMat B).
       integral_sub hZ2i (hZi.const_mul 2), integral_const_mul, hmean, integral_const]
     simp only [probReal_univ, one_smul]
     ring
-  have hVle := Fluct.varZ_le B (Rqc.HC.harishChandra (k + 2)) hd hB htr hε t
-  rw [hexp, Walk.EZsq B (Rqc.HC.harishChandra (k + 2)) hB t]
+  have hVle := Fluct.varZ_le B hd hB htr hε t
+  rw [hexp, Walk.EZsq B hB t]
   refine le_trans (le_of_eq ?_) hVle
   push_cast
   ring

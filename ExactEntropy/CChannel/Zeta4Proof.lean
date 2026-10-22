@@ -64,8 +64,8 @@ theorem nsL (y : Fin (k + 4) → ℝ) (hy : ∀ i, 0 < y i) (a b c e n : ℕ)
     (∑ i, y i ^ n) * alternant y (L k a b c e)
       = alternant y (L k (a + n) b c e) + alternant y (L k a (b + n) c e)
         + alternant y (L k a b (c + n) e) + alternant y (L k a b c (e + n)) := by
-  have hpow : powerSum y (n : ℝ) = ∑ i, y i ^ n := by
-    unfold powerSum; exact Finset.sum_congr rfl fun i _ => Real.rpow_natCast (y i) n
+  have hpow : rpowSum y (n : ℝ) = ∑ i, y i ^ n := by
+    unfold rpowSum; exact Finset.sum_congr rfl fun i _ => Real.rpow_natCast (y i) n
   rw [← hpow, node_shift y _ _ hy]
   simp only [Fin.sum_univ_succ, Fin.succ_zero_eq_one, Fin.succ_one_eq_two, succ_two_eq_three]
   simp only [htail, Finset.sum_const_zero, add_zero]
@@ -249,8 +249,8 @@ end Solve
 
 theorem psi_of {α y : Fin (k + 4) → ℝ} {n s : ℝ} (hα : vand α / vand (staircase (k + 4)) = n)
     (hn : n ≠ 0) (h : alternant y α = s * alternant y (staircase (k + 4)))
-    (hδ : alternant y (staircase (k + 4)) ≠ 0) : psi α y = s / n := by
-  unfold psi
+    (hδ : alternant y (staircase (k + 4)) ≠ 0) : alternantPsi α y = s / n := by
+  unfold alternantPsi
   rw [h, ← inv_div, hα]
   field_simp
 

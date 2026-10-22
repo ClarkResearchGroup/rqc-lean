@@ -1,6 +1,7 @@
 import ExactEntropy.Rate.ZStep
+import RqcLean.Spectral.Master
+import ExactEntropy.Tools.PowerSumBounds
 import ExactEntropy.Fluct.Process
-import RqcLean.Spectral.HarishChandra.Assembly
 import ExactEntropy.CChannel.Zeta4Proof
 import ExactEntropy.CChannel.PivotRel
 import RqcLean.Probability.Integrable
@@ -374,7 +375,7 @@ theorem Emu2sq_le (hd : 9 ≤ d) (hB : IsUnit B.det) (htr : (Setting.stepMat B).
     integral_mono hintmu2 hintm2 hstep
   have h2 : (∫ U, Walk.m2 B s U ^ 2 ∂Walk.P s)
       ≤ FluctSimple.Mb d (Rqc.PowerSums.κ d c * s) (Rqc.PowerSums.ε c) :=
-    Fluct.Em2sq_le_process B (Rqc.HC.harishChandra d) (CChannel.zeta4Facts d) hd hB htr hε s
+    Fluct.Em2sq_le_process B (CChannel.zeta4Facts d) hd hB htr hε s
   have h3 : FluctSimple.Mb d (Rqc.PowerSums.κ d c * s) (Rqc.PowerSums.ε c)
       ≤ FluctSimple.Mb d (Rqc.PowerSums.κ d c * t) (Rqc.PowerSums.ε c) := by
     have hd0' : (0:ℝ) < d := by exact_mod_cast hd0
@@ -500,7 +501,7 @@ theorem zeta4 (hd : 16 ≤ d) (hB : IsUnit B.det) (htr : (Setting.stepMat B).tra
         / (d : ℝ) ^ 2 :=
     (h4_bounds (by omega : (2:ℕ) ≤ d) _).2
   have hκε : Rqc.PowerSums.κ d (Setting.stepC B) ≤ 1.004 * Rqc.PowerSums.ε (Setting.stepC B) ^ 2 :=
-    Rqc.PowerSums.κ_le_eps hd (Setting.stepC B)
+    PowerSums.κ_le_eps hd (Setting.stepC B)
   have hτ0 : 0 ≤ Rqc.PowerSums.κ d (Setting.stepC B) * (t : ℝ) :=
     mul_nonneg hκ0 (Nat.cast_nonneg t)
   have hℳ0 : 0 ≤ FluctSimple.Mb d (Rqc.PowerSums.κ d (Setting.stepC B) * (t : ℝ))

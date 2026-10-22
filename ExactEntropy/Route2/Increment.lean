@@ -1,4 +1,5 @@
 import RqcLean.Matrix.Frobenius
+import RqcLean.Analysis.LogTaylor
 import RqcLean.Matrix.Basic
 import RqcLean.Matrix.EntropyGrad
 import RqcLean.Matrix.Frame
@@ -505,32 +506,6 @@ end step
 
 /-! ## The pointwise bound -/
 
-theorem abs_log_one_add_le {a ε : ℝ} (ha : |a| ≤ ε) (hε1 : ε < 1) :
-    |Real.log (1 + a)| ≤ |a| / (1 - ε) := by
-  have hε1' : 0 < 1 - ε := by linarith
-  rw [abs_le] at ha
-  have h1a : 0 < 1 + a := by linarith
-  have hup : Real.log (1 + a) ≤ a := by
-    have := Real.log_le_sub_one_of_pos h1a; linarith
-  have hlo : a / (1 + a) ≤ Real.log (1 + a) := by
-    have := Real.one_sub_inv_le_log_of_pos h1a
-    have e : 1 - (1 + a)⁻¹ = a / (1 + a) := by field_simp; ring
-    linarith
-  have hK : |a| ≤ |a| / (1 - ε) := by
-    rw [le_div_iff₀ hε1']; nlinarith [abs_nonneg a]
-  rw [abs_le]
-  constructor
-  · -- `−|a|/(1−ε) ≤ a/(1+a)`
-    have : -(|a| / (1 - ε)) ≤ a / (1 + a) := by
-      rcases le_or_gt 0 a with h | h
-      · have : 0 ≤ a / (1 + a) := div_nonneg h h1a.le
-        have : 0 ≤ |a| / (1 - ε) := div_nonneg (abs_nonneg a) hε1'.le
-        linarith
-      · rw [abs_of_neg h, neg_div, neg_neg, div_le_div_iff₀ hε1' h1a]
-        nlinarith
-    linarith
-  · exact hup.trans ((le_abs_self a).trans hK)
-
 theorem isUnit_det_Mfr (hd : 0 < d) {F : Mat} (hF : IsUnit F.det) : IsUnit (Mfr F).det := by
   have hT := Tr_pos hd hF
   rw [Mfr, real_smul_eq, Matrix.det_smul, det_conjTranspose]
@@ -574,7 +549,7 @@ theorem hs_Dinc_le (hd : 0 < d) {F C' : Mat} (hF : IsUnit F.det) (hC : C'.IsHerm
         exact inv_mul_cancel₀ (by rw [hstep]; have := abs_le.mp ha; nlinarith))
     (by rw [trace_smul, Complex.real_smul, Complex.re_ofReal_mul]; exact inv_mul_cancel₀ hT.ne')
   have hW := logterm_hs_le (isUnit_det_Mfr hd hF) hC hε0 hε1 hlo hhi
-  have hlog := abs_log_one_add_le ha hε1
+  have hlog := Rqc.abs_log_one_add_le ha hε1
   set Γ := (Mfr F)ᴴ * Mfr F with hΓ
   set T := Tr F
   set a := (Γ * C').trace.re with hadef

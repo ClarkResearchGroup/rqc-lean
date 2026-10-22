@@ -2,28 +2,27 @@ import RqcLean
 
 /-! `#print axioms` of the core results (every line must print `[propext, Classical.choice, Quot.sound]`). -/
 
-#print axioms Rqc.ChebSplit.fluct
-#print axioms Rqc.ChebSplit.abs_integral_log_le'
-#print axioms Rqc.ChebSplit.abs_integral_DZ_le
-#print axioms Rqc.DetFloor.log_one_add_ge
-#print axioms Rqc.DetFloor.neg_log_det_le
-#print axioms Rqc.DetFloor.det_floor
-#print axioms Rqc.LogRatioBound.logratio_bound
+#print axioms Rqc.abs_log_one_add_sub_le_sq
+#print axioms Rqc.abs_log_one_add_le
+#print axioms Rqc.log_one_add_ge_cubic
 #print axioms Rqc.abs_exp_neg_sub_one_le
 #print axioms Rqc.sum_exp_neg_le
 #print axioms Rqc.abs_mul_log_le
+#print axioms Rqc.sum_div_mul_log_div
+#print axioms Rqc.neg_Sent_le
+#print axioms Rqc.rec_stat
+#print axioms Rqc.rec_growth
 #print axioms Rqc.tri_gronwall_linear_fin
 #print axioms Rqc.tri_gronwall_linear_unif
 #print axioms Rqc.LogConvex.cheb_weighted
-#print axioms Rqc.LogConvex.mt_mono
-#print axioms Rqc.LogConvex.one_le_mt
-#print axioms Rqc.LogConvex.mt_mul_le
-#print axioms Rqc.LogConvex.prod_mt_le
-#print axioms Rqc.LogConvex.multiset_prod_mt_le
-#print axioms Rqc.LogConvex.mt_succ_le
-#print axioms Rqc.LogConvex.mt_le_pow
-#print axioms Rqc.EulerMaclaurin.iteratedDeriv_four_g_bound
-#print axioms Rqc.EulerMaclaurin.phi_tail
+#print axioms Rqc.LogConvex.momentMean_mono
+#print axioms Rqc.LogConvex.one_le_momentMean
+#print axioms Rqc.LogConvex.momentMean_mul_le
+#print axioms Rqc.LogConvex.prod_momentMean_le
+#print axioms Rqc.LogConvex.multiset_prod_momentMean_le
+#print axioms Rqc.LogConvex.momentMean_succ_le
+#print axioms Rqc.LogConvex.momentMean_le_pow
+#print axioms Rqc.nonneg_of_deriv_nonneg
 #print axioms Rqc.EulerMaclaurin.euler_maclaurin_eq
 #print axioms Rqc.EulerMaclaurin.euler_maclaurin_bound
 #print axioms Rqc.eigenvalues_mem
@@ -148,20 +147,20 @@ import RqcLean
 
 -- wave 4a (spectral functions, Harish-Chandra, pivots): headline results, expected `[propext, Classical.choice, Quot.sound]`
 #print axioms Rqc.Spherical.master_pointwise
+#print axioms Rqc.Spherical.sum_mul_alternant_staircase
+#print axioms Rqc.Spherical.sum_sq_mul_alternant_staircase
 #print axioms Rqc.Spherical.vand_shift_mul
-#print axioms Rqc.Spherical.cm_succ_hasDerivAt
 #print axioms Rqc.emLabel_eq_shift
 #print axioms Rqc.PowerSums.abs_p4_le
 #print axioms Rqc.CharFormula.charformula22
 #print axioms Rqc.CharFormula.nμ_closed_forms
-#print axioms Rqc.CharFormula.sum_abs_chi_n
-#print axioms Rqc.CharFormula.sum_chi_n
 #print axioms Rqc.Spectral.psi_staircase
 #print axioms Rqc.Spectral.psi_conj
 #print axioms Rqc.Spectral.psi_pos
 #print axioms Rqc.Spectral.continuousOn_psi
 #print axioms Rqc.Spectral.continuousOn_psi_diag
 #print axioms Rqc.Spectral.psi_emLabel_one
+#print axioms Rqc.Spectral.alt_ratio_eq_psi
 #print axioms Rqc.Spectral.master
 #print axioms Rqc.Spectral.trace_sq_eq_psi
 #print axioms Rqc.Spectral.specSum_sq_eq_psi
@@ -172,12 +171,11 @@ import RqcLean
 #print axioms Rqc.HC.sum_phiW_mul_prod
 #print axioms Rqc.HC.sum_phiW
 #print axioms Rqc.HC.phiW_pos
-#print axioms Rqc.HC.phi_injOn
-#print axioms Rqc.HC.hasFDerivAt_phi
+#print axioms Rqc.HC.secularPhi_injOn
+#print axioms Rqc.HC.hasFDerivAt_secularPhi
 #print axioms Rqc.HC.abs_det_jacM
 #print axioms Rqc.HC.integral_box_vdmP
 #print axioms Rqc.HC.lintegral_simplexSet_eq_box
-#print axioms Rqc.HC.integral_simplexSet_eq_box
 #print axioms Rqc.HC.lintegral_rowNormSq_haar_box
 #print axioms Rqc.HC.charpoly_compression
 #print axioms Rqc.HC.charpoly_compression_eq_prod
@@ -289,6 +287,8 @@ import RqcLean
 #print axioms Rqc.continuous_krausAdj
 #print axioms Rqc.isHermitian_krausAdj
 #print axioms Rqc.klBern_nonneg
+#print axioms Rqc.klBern_eq_klFun
+#print axioms Rqc.sum_sq_pos_of_sum_eq_one
 #print axioms Rqc.mul_log_div_eq
 #print axioms Rqc.norm_trace_conjTranspose_mul_sq_le
 #print axioms Rqc.posSemidef_krausAdj
