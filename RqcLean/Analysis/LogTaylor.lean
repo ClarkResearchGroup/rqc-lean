@@ -7,6 +7,7 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Ring
+import RqcLean.Analysis.Monotone
 
 /-!
 # Taylor-type bounds for the logarithm
@@ -16,8 +17,10 @@ Pointwise bounds for `log(1+x)` on a neighbourhood of `0`.
 * `Rqc.abs_log_one_add_sub_le_sq`: `|log(1+u) − u| ≤ u²` for `u ≥ −1/2` (with the halves
   `abs_log_one_add_sub_le_sq_of_nonneg`, `abs_log_one_add_sub_le_sq_of_nonpos`);
 * `Rqc.abs_log_one_add_le`: `|log(1+x)| ≤ |x|/(1−e)` for `|x| ≤ e < 1`;
-* `Rqc.log_one_add_ge_cubic`: `log(1+x) ≥ x − x²/2 − |x|³/(3(1−|x|))` for `|x| < 1`, proved by
-  monotonicity of the auxiliary function `Rqc.LogTaylor.cubicRemainder`.
+* `Rqc.log_one_add_ge_cubic`: `log(1+x) ≥ x − x²/2 − |x|³/(3(1−|x|))` for `|x| < 1`, proved from the sign of the
+  auxiliary function `Rqc.LogTaylor.cubicRemainder s` (`cubicRemainder_zero`, `cubicRemainder_hasDerivAt`, and
+  `cubicRemainder_one_nonneg` on `[0, 1)`, `cubicRemainder_neg_one_nonneg` on `(−1, 0]`, both by
+  `Rqc.nonneg_Icc_of_hasDerivAt_nonneg` / `_nonpos` from `RqcLean.Analysis.Monotone`).
 -/
 
 section AbsLogBounds
@@ -118,55 +121,33 @@ lemma cubicRemainder_hasDerivAt (s x : ℝ) (h1 : 1 + x ≠ 0) (h2 : 1 - s * x �
   ring
 
 lemma cubicRemainder_one_nonneg (x : ℝ) (hx0 : 0 ≤ x) (hx1 : x < 1) : 0 ≤ cubicRemainder 1 x := by
-  have hmono : MonotoneOn (cubicRemainder 1) (Ico 0 1) := by
-    refine monotoneOn_of_hasDerivWithinAt_nonneg (convex_Ico 0 1)
-      (f' := fun y => y ^ 2 / (1 + y) + (3 * 1 * y ^ 2 * (1 - 1 * y) + 1 ^ 2 * y ^ 3) / (3 * (1 - 1 * y) ^ 2))
-      ?_ ?_ ?_
-    · intro y hy
-      exact (cubicRemainder_hasDerivAt 1 y (by linarith [hy.1]) (by linarith [hy.2])).continuousAt.continuousWithinAt
-    · rw [interior_Ico]
-      intro y hy
-      exact (cubicRemainder_hasDerivAt 1 y (by linarith [hy.1]) (by linarith [hy.2])).hasDerivWithinAt
-    · rw [interior_Ico]
-      intro y hy
-      have hy0 : 0 < y := hy.1
-      have hy1 : y < 1 := hy.2
-      apply add_nonneg
-      · exact div_nonneg (by positivity) (by linarith)
-      · apply div_nonneg
-        · nlinarith [sq_nonneg y, mul_pos hy0 hy0]
-        · positivity
-  have := hmono (left_mem_Ico.2 one_pos) ⟨hx0, hx1⟩ hx0
-  rwa [cubicRemainder_zero] at this
+  refine nonneg_Icc_of_hasDerivAt_nonneg (a := 0) (b := x)
+    (f' := fun y => y ^ 2 / (1 + y) + (3 * 1 * y ^ 2 * (1 - 1 * y) + 1 ^ 2 * y ^ 3) / (3 * (1 - 1 * y) ^ 2))
+    (fun y hy hyx => cubicRemainder_hasDerivAt 1 y (by linarith) (by linarith))
+    (fun y hy0 hyx => ?_) (cubicRemainder_zero 1) hx0 le_rfl
+  have hy1 : y < 1 := hyx.trans hx1
+  apply add_nonneg
+  · exact div_nonneg (by positivity) (by linarith)
+  · apply div_nonneg
+    · nlinarith [sq_nonneg y, mul_pos hy0 hy0]
+    · positivity
 
 lemma cubicRemainder_neg_one_nonneg (x : ℝ) (hx0 : x ≤ 0) (hx1 : -1 < x) : 0 ≤ cubicRemainder (-1) x := by
-  have hanti : AntitoneOn (cubicRemainder (-1)) (Ioc (-1) 0) := by
-    refine antitoneOn_of_hasDerivWithinAt_nonpos (convex_Ioc (-1) 0)
-      (f' := fun y => y ^ 2 / (1 + y) + (3 * (-1) * y ^ 2 * (1 - (-1) * y) + (-1) ^ 2 * y ^ 3) / (3 * (1 - (-1) * y) ^ 2))
-      ?_ ?_ ?_
-    · intro y hy
-      exact (cubicRemainder_hasDerivAt (-1) y (by linarith [hy.1]) (by linarith [hy.1])).continuousAt.continuousWithinAt
-    · rw [interior_Ioc]
-      intro y hy
-      exact (cubicRemainder_hasDerivAt (-1) y (by linarith [hy.1]) (by linarith [hy.1])).hasDerivWithinAt
-    · rw [interior_Ioc]
-      intro y hy
-      have hy0 : y < 0 := hy.2
-      have hy1 : -1 < y := hy.1
-      have hpos : 0 < 1 + y := by linarith
-      have hne : 1 + y ≠ 0 := hpos.ne'
-      have e1 : (1 : ℝ) - (-1) * y = 1 + y := by ring
-      have hEq : y ^ 2 / (1 + y) + (3 * (-1) * y ^ 2 * (1 + y) + (-1) ^ 2 * y ^ 3) / (3 * (1 + y) ^ 2)
-          = y ^ 3 / (3 * (1 + y) ^ 2) := by
-        field_simp
-        ring
-      show y ^ 2 / (1 + y) + (3 * (-1) * y ^ 2 * (1 - (-1) * y) + (-1) ^ 2 * y ^ 3) / (3 * (1 - (-1) * y) ^ 2) ≤ 0
-      rw [e1, hEq]
-      apply div_nonpos_of_nonpos_of_nonneg
-      · nlinarith [sq_nonneg y]
-      · positivity
-  have := hanti ⟨hx1, hx0⟩ (right_mem_Ioc.2 (by norm_num)) hx0
-  rwa [cubicRemainder_zero] at this
+  refine nonneg_Icc_of_hasDerivAt_nonpos (a := x) (b := 0)
+    (f' := fun y => y ^ 2 / (1 + y) + (3 * (-1) * y ^ 2 * (1 - (-1) * y) + (-1) ^ 2 * y ^ 3) / (3 * (1 - (-1) * y) ^ 2))
+    (fun y hxy _ => cubicRemainder_hasDerivAt (-1) y (by linarith) (by linarith))
+    (fun y hxy hy0 => ?_) (cubicRemainder_zero (-1)) le_rfl hx0
+  have hpos : 0 < 1 + y := by linarith
+  have e1 : (1 : ℝ) - (-1) * y = 1 + y := by ring
+  have hEq : y ^ 2 / (1 + y) + (3 * (-1) * y ^ 2 * (1 + y) + (-1) ^ 2 * y ^ 3) / (3 * (1 + y) ^ 2)
+      = y ^ 3 / (3 * (1 + y) ^ 2) := by
+    field_simp
+    ring
+  show y ^ 2 / (1 + y) + (3 * (-1) * y ^ 2 * (1 - (-1) * y) + (-1) ^ 2 * y ^ 3) / (3 * (1 - (-1) * y) ^ 2) ≤ 0
+  rw [e1, hEq]
+  apply div_nonpos_of_nonpos_of_nonneg
+  · nlinarith [sq_nonneg y]
+  · positivity
 
 end Rqc.LogTaylor
 

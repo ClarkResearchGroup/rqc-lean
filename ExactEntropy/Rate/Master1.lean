@@ -1,5 +1,6 @@
 import ExactEntropy.Walk.Moments
 import RqcLean.Analysis.MellinDeriv
+import RqcLean.Matrix.SpecSumDeriv
 import ExactEntropy.Tools.ConfluentWeights
 import ExactEntropy.Tools.EulerMaclaurinKernel
 import RqcLean.Matrix.SpecSum
@@ -20,13 +21,16 @@ Notation (0-indexed; the note's `m` is Lean's `m + 1`):
 * `c1 d m n = Δ(δ + e₁ + n e_m)/Δ(δ)` (the note's `c¹_m(n)`, `Rqc.Spherical.vand` ratios).
 
 Main statements:
-* `master1` (`lem:master1`): `tr X · tr Xⁿ = Σ_m c¹_m(n) ψ_{δ+e₁+ne_m}(X)` for `X ≻ 0`, `n ∈ ℝ`;
+* `master1` (`lem:master1`): `tr X · tr Xⁿ = Σ_m c¹_m(n) ψ_{δ+e₁+ne_m}(X)` for `X ≻ 0`, `n ∈ ℝ`; the steps are
+  `sum_mul_alternant_staircase` and `master1_pointwise` (node shifts) and `master1_simple` (simple spectrum);
 * `E_master1`, `hasDerivAt_E_master1`: expectation on the process (multiplicativity `Walk.E_sum_psi`)
-  and the label derivative at `n = 1` (template: `Walk.hasDerivAt_E_trace_rpow`);
+  and the label derivative at `n = 1` (template: `Walk.hasDerivAt_E_trace_rpow`); `Psi m = ψ_{δ+e₁+e_m}(A)`;
 * weights at `n = 1` (`lem:weights1`) for `d = k + 2`: `c1_zero_one`, `hasDerivAt_c1_zero`,
-  `c1_one_one`, `hasDerivAt_c1_one`, `c1_ss_one`, `hasDerivAt_c1_ss`;
-* pivot form of `ψ_{δ+e₁+ne_m}` and its `n`-derivative at `1` (`psi_labL_eq`, `hasDerivAt_psi_labL`, …):
-  `Ψ_m(n) = E_V π₀ π_mⁿ` (`m ≠ 0`), `Ψ₁(n) = E_V π₀^{n+1}`.
+  `c1_one_one`, `hasDerivAt_c1_one`, `c1_ss_one`, `hasDerivAt_c1_ss` (with `labL_zero`, `c1_zero`, `labL_zero_one`,
+  `labL_one_one`, and the constants `n2 k = n_{(2)}`, `n11 k = n_{(1,1)}`, `w1`);
+* pivot form of `ψ_{δ+e₁+ne_m}` and its `n`-derivative at `1` (`psi_labL_eq`, `psi_labL_zero_eq`,
+  `hasDerivAt_psi_labL`, `hasDerivAt_psi_labL_zero`): `Ψ_m(n) = E_V π₀ π_mⁿ` (`m ≠ 0`), `Ψ₁(n) = E_V π₀^{n+1}`; the
+  pivot forms are corollaries of `Rqc.Spectral.prod_rpow_shift_sub_erase`.
 
 Proof templates: `Rqc.Spherical.node_shift`, `Rqc.Spectral.alt_ratio_eq_psi`, `Rqc.Spectral.master` (density +
 continuity via `Rqc.Spectral.eq_of_simple`), `Spherical.cm_zero_eq`, `Spherical.cOne_hasDerivAt`,
@@ -512,69 +516,39 @@ section pivot
 
 variable {k : ℕ}
 
-/-- `ψ_{δ+e₁+ne_m}(X) = E_V π₀(VXV†) π_m(VXV†)ⁿ` for `m ≠ 0` (`Rqc.Spectral.psi_def`) -/
+/-- `ψ_{δ+e₁+ne_m}(X) = E_V π₀(VXV†) π_m(VXV†)ⁿ` for `m ≠ 0` (`Rqc.Spectral.psi_def`,
+`Rqc.Spectral.prod_rpow_shift_sub_erase`) -/
 theorem psi_labL_eq (X : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ) (m : Fin (k + 1)) (hm : m ≠ 0)
     (n : ℝ) :
     Rqc.Spectral.psi (labL (k + 1) m n) X
       = ∫ V, Rqc.pivots (Rqc.cj V X) 0 * Rqc.pivots (Rqc.cj V X) m ^ n
           ∂Rqc.haarU := by
-  rw [Rqc.Spectral.psi_def]
-  congr 1
-  funext V
-  set p : Fin (k + 1) → ℝ := fun i => Rqc.pivots (Rqc.cj V X) i with hpdef
-  have he : ∀ i, labL (k + 1) m n i - staircase (k + 1) i
-      = (if i = 0 then (1 : ℝ) else 0) + (if i = m then n else 0) := by
-    intro i
-    simp only [labL, lab1, shift]
-    by_cases hi0 : i = 0
-    · subst hi0
-      have him : (0 : Fin (k + 1)) ≠ m := Ne.symm hm
-      simp [him]
-    · by_cases him : i = m
-      · simp [him, hm]
-      · simp [hi0, him]
-  have hfun : (fun i => p i ^ (labL (k + 1) m n i - staircase (k + 1) i))
-      = fun i => p i ^ ((if i = 0 then (1 : ℝ) else 0) + (if i = m then n else 0)) := by
-    funext i; rw [he]
-  show ∏ i, p i ^ (labL (k + 1) m n i - staircase (k + 1) i) = p 0 * p m ^ n
-  rw [hfun]
-  set f : Fin (k + 1) → ℝ :=
-    fun i => p i ^ ((if i = 0 then (1 : ℝ) else 0) + (if i = m then n else 0)) with hfdef
-  have hfm : f m = p m ^ n := by
-    simp [hfdef, hm]
-  have hf0 : f 0 = p 0 := by
-    simp [hfdef, Ne.symm hm]
-  have h0mem : (0 : Fin (k + 1)) ∈ (Finset.univ : Finset (Fin (k + 1))).erase m :=
-    Finset.mem_erase.mpr ⟨Ne.symm hm, Finset.mem_univ 0⟩
-  have hrest : ∏ i ∈ ((Finset.univ : Finset (Fin (k + 1))).erase m).erase 0, f i = 1 := by
-    refine Finset.prod_eq_one fun i hi => ?_
-    have hi0 : i ≠ 0 := (Finset.mem_erase.mp hi).1
-    have him' : i ≠ m := (Finset.mem_erase.mp (Finset.mem_of_mem_erase hi)).1
-    simp only [hfdef, ite_eq_right hi0, ite_eq_right him', add_zero, Real.rpow_zero]
-  have h1 := Finset.mul_prod_erase (Finset.univ : Finset (Fin (k + 1))) f (Finset.mem_univ m)
-  have h2 := Finset.mul_prod_erase ((Finset.univ : Finset (Fin (k + 1))).erase m) f h0mem
-  rw [← h1, ← h2, hrest, mul_one, hf0, hfm]
-  ring
+  have hl : ∀ i, lab1 (k + 1) i - staircase (k + 1) i = if i = 0 then 1 else 0 := fun i => by
+    simp only [lab1, add_sub_cancel_left, Fin.val_eq_zero_iff]
+  simp only [Rqc.Spectral.psi_def, labL, Rqc.Spectral.prod_rpow_shift_sub_erase, hl]
+  refine integral_congr_ae (Eventually.of_forall fun V => ?_)
+  beta_reduce
+  rw [Finset.prod_eq_single_of_mem (0 : Fin (k + 1)) (Finset.mem_erase.2 ⟨hm.symm, Finset.mem_univ _⟩)
+    fun i hi hi0 => by simp [hi0]]
+  have hexp : lab1 (k + 1) m + n - staircase (k + 1) m = n := by
+    have := hl m
+    simp only [hm, ↓reduceIte] at this
+    linarith
+  rw [hexp]
+  simp
 
 /-- `ψ_{δ+(n+1)e₁}(X) = E_V π₀(VXV†)^{n+1}` -/
 theorem psi_labL_zero_eq (X : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ) (n : ℝ) :
     Rqc.Spectral.psi (labL (k + 1) 0 n) X
       = ∫ V, Rqc.pivots (Rqc.cj V X) 0 ^ (n + 1) ∂Rqc.haarU := by
-  rw [Rqc.Spectral.psi_def]
-  congr 1
-  funext V
-  rw [Finset.prod_eq_single (0 : Fin (k + 1))]
-  · congr 1
-    simp only [labL, lab1, shift]
-    norm_num
-    ring
-  · intro i _ hi
-    have he : labL (k + 1) 0 n i - staircase (k + 1) i = 0 := by
-      simp only [labL, lab1, shift, ite_eq_right hi]
-      have hin : (i : ℕ) ≠ 0 := fun h => hi (Fin.ext h)
-      simp [hin]
-    rw [he, Real.rpow_zero]
-  · simp
+  have hl : ∀ i, i ≠ 0 → lab1 (k + 1) i - staircase (k + 1) i = 0 := fun i hi => by
+    simp [lab1, hi]
+  have hexp : lab1 (k + 1) 0 + n - staircase (k + 1) 0 = n + 1 := by
+    simp only [lab1, Fin.val_zero, ↓reduceIte]; ring
+  simp only [Rqc.Spectral.psi_def, labL, Rqc.Spectral.prod_rpow_shift_sub_erase]
+  refine integral_congr_ae (Eventually.of_forall fun V => ?_)
+  beta_reduce
+  rw [Finset.prod_eq_one fun i hi => by rw [hl i (Finset.ne_of_mem_erase hi), Real.rpow_zero], one_mul, hexp]
 
 /-- `∂_n ψ_{δ+e₁+ne_m}(X)|_{n=1} = E_V π₀ π_m log π_m` (`m ≠ 0`; `Rqc.hasDerivAt_integral_mul_rpow` with the
 weight `π₀`) -/

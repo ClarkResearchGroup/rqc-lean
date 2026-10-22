@@ -6,6 +6,7 @@ import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
+import RqcLean.Analysis.Monotone
 import RqcLean.Analysis.Sums
 import ExactEntropy.Tools.EulerMaclaurinKernel
 
@@ -16,9 +17,10 @@ For `0 < ξ ≤ 1/8`, `0 < λ ≤ 1`, `N ∈ ℕ`:
 (S1) `ξΣ_{j=1}^N e^{−λξj} ≤ 1/λ`; (S2) `ξ²Σ j e^{−λξj} ≤ 1/λ²`; (S3) `Σ_{j=2}^{d−1} 1/j ≤ log d`;
 (S4) `ξ²Σ e^{−λξj}/j ≤ L_λ = (1/64)log(1/(1 − e^{−λ/8}))` (monotonicity of `ξ² log(1/(1−e^{−λξ}))` on
 `(0, 1/8]`: derivative `ξ(2log(1/(1−e^{−b})) − b/(e^b−1)) > 0`, `b = λξ ≤ 1/8`; `Σ_j yʲ/j = −log(1−y)`).
-Weights: `W_m ≤ 1/(m−1)`, `W_m x_m ≤ ξ`, `W_m(m−1) ≤ 1`, `Σ_{m=3}^d W_m ≤ log d`.
+(`sum_S1`, `sum_S2`, `sum_S3`, `sum_S4`; `rate3_H_le`: `H_D ≤ 1 + log D`, the harmonic bound behind (S3).)
+Weights: `W_m ≤ 1/(m−1)`, `W_m x_m ≤ ξ`, `W_m(m−1) ≤ 1` (`Wm_facts`), `Σ_{m=3}^d W_m ≤ log d` (`sum_Wm_le_log`).
 `Phi_q_identity`: `Σ_{m=2}^d W_m z_m x_m σ_m = (τ/d²)Σ_{j=1}^{d−1}(d−j)(dj−2)/(d²−4)e^{−τj/d}`.
-Templates: `Rate.cc_sum_mul_exp_le`, `Rqc.sum_exp_neg_le`, `Rate.cc_reindex`, `Rate.cc_sum_inv_sub_one`.
+Template for (S1), (S2): `Rqc.sum_exp_neg_le`.
 -/
 
 open Real Finset
@@ -256,19 +258,10 @@ private theorem rate3_psi_mono {b c : ℝ} (hb0 : 0 < b) (hbc : b ≤ c) (hc8 : 
     rw [hgoal]
     convert hmul using 1
     ring
-  have hcont : ContinuousOn ψ (Set.Ioc (0:ℝ) (1/8)) :=
-    fun t ht => (hderiv t ht.1).continuousAt.continuousWithinAt
-  have hmono : MonotoneOn ψ (Set.Ioc (0:ℝ) (1/8)) := by
-    apply monotoneOn_of_hasDerivWithinAt_nonneg (convex_Ioc (0:ℝ) (1/8)) hcont
-    · intro t ht
-      rw [interior_Ioc] at ht
-      exact (hderiv t ht.1).hasDerivWithinAt
-    · intro t ht
-      rw [interior_Ioc] at ht
-      exact rate3_S4_deriv_nonneg_to_psi t ht.1 ht.2.le
-  have hbmem : b ∈ Set.Ioc (0:ℝ) (1/8) := ⟨hb0, hbc.trans hc8⟩
-  have hcmem : c ∈ Set.Ioc (0:ℝ) (1/8) := ⟨lt_of_lt_of_le hb0 hbc, hc8⟩
-  exact hmono hbmem hcmem hbc
+  exact Rqc.monotoneOn_Icc_of_hasDerivAt_nonneg (f := ψ)
+    (fun t ht0 _ => hderiv t (lt_of_lt_of_le hb0 ht0))
+    (fun t ht0 ht1 => rate3_S4_deriv_nonneg_to_psi t (lt_of_lt_of_le hb0 ht0.le)
+      (ht1.le.trans hc8)) ⟨le_rfl, hbc⟩ ⟨hbc, le_rfl⟩ hbc
 where
   rate3_S4_deriv_nonneg_to_psi (t : ℝ) (ht0 : 0 < t) (ht8 : t ≤ 1 / 8) :
       0 ≤ 2 * t * (-Real.log (1 - exp (-t))) - t ^ 2 * (1 / (exp t - 1)) := by

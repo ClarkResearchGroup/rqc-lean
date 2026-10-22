@@ -396,8 +396,6 @@ in its own file, plus the PcgLean headline theorems. Every report should read
 
 -- ExactEntropy/Walk/Process.lean
 #print axioms Walk.X_posDef
-#print axioms Walk.X_quad_bounds
-#print axioms Walk.det_X
 #print axioms Walk.continuous_X
 
 -- Noisy/BornTransfer.lean
@@ -419,34 +417,6 @@ in its own file, plus the PcgLean headline theorems. Every report should read
 #print axioms NoisyStatement.chainNonzero
 #print axioms NoisyStatement.theoremN2'
 #print axioms NoisyStatement.corollaryN'
-
--- Noisy/ProofIneq.lean
-#print axioms NoisyStatement.theoremPineq
-
--- Noisy/ProofN.lean
-#print axioms NoisyStatement.theoremN1
-#print axioms NoisyStatement.theoremN1explicit
-
--- Noisy/ProofN2.lean
-#print axioms NoisyStatement.theoremN1start
-#print axioms NoisyStatement.theoremN1startExplicit
-
--- Noisy/ProofNcor.lean
-#print axioms NoisyStatement.corollaryN
-
--- Noisy/ProofNunif.lean
-#print axioms NoisyStatement.theoremN2
-
--- Noisy/ProofNzero.lean
-#print axioms NoisyStatement.chainNonzero
-#print axioms NoisyStatement.theoremN2'
-#print axioms NoisyStatement.corollaryN'
-
--- Noisy/ProofP.lean
-#print axioms NoisyStatement.theoremP
-
--- Noisy/ProofUnit.lean
-#print axioms NoisyStatement.Ex_trace_sq_of_P
 
 -- Noisy/TheoremA/Apriori.lean
 #print axioms NoisyA.Apriori.hA_mt_le
@@ -585,7 +555,6 @@ in its own file, plus the PcgLean headline theorems. Every report should read
 #print axioms NoisyA.theoremA_a
 #print axioms NoisyA.theoremA_entropy_b
 #print axioms NoisyA.theoremA_entropy_a
-#print axioms NoisyA.muExists
 
 -- Noisy/TheoremA/ProofA.lean
 #print axioms NoisyA.ProofA.theoremA_b

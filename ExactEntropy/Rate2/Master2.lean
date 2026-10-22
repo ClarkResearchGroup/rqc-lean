@@ -1,5 +1,5 @@
 import ExactEntropy.Rate.Master1
-import RqcLean.Analysis.MellinDeriv
+import RqcLean.Matrix.SpecSumDeriv
 import ExactEntropy.Rate2.Defs
 import RqcLean.Matrix.SpecSum
 import RqcLean.Matrix.Frobenius

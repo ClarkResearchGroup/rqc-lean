@@ -47,6 +47,7 @@ import RqcLean.Matrix.Loewner
 import RqcLean.Matrix.Log
 import RqcLean.Matrix.Pivot
 import RqcLean.Matrix.SpecSum
+import RqcLean.Matrix.SpecSumDeriv
 import RqcLean.Matrix.TracePower
 import RqcLean.Matrix.UnitaryInvariant
 import RqcLean.Probability.CauchySchwarz

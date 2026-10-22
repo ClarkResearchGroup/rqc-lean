@@ -1,6 +1,23 @@
 import PcgLean.Cert.Spec
 import PcgLean.LemmaR
 import PcgLean.CondKL
+
+/-!
+# Soundness of the quadratic certificate test `testQ`
+
+Part 1, quadratic bounds for the Bernoulli relative entropy `klb b a = D(b‖a)`:
+* `kg`, `klb_eq_kg`, `kg_continuous`, `kg_hasDeriv`: the explicit form `kg a y` of `klb y a` and its derivative;
+* `core_mono`, `core_mono_any`: if `ε (1/(y(1−y)) − κ) ≥ 0` between `a` and `b` then
+  `ε (D(b‖a) − κ (b−a)²/2) ≥ 0` (two integrations of the curvature, by `Rqc.nonneg_Icc_of_hasDerivAt_nonneg` and
+  `Rqc.monotoneOn_Icc_of_continuousOn_hasDerivAt_nonneg`);
+* `klb_lower`, `klb_upper`: `(b−a)²/(2M) ≤ D(b‖a) ≤ (b−a)²/(2m)` if `m ≤ w(1−w) ≤ M` between `a` and `b`.
+
+Part 2, the interval arithmetic of the test: `fmax_ge`, `fmin_le` (rational bounds of `w(1−w)` on a box),
+the tilt facts `tilt_sub_formula`, `tilt_denom'`, `abs_k_lt`, `tilt_abs_lb`, `tilt_abs_ub`, `branch_bounds`,
+the real-variable steps `lin_interp_le`, `quad_final`, `main_real`, and the headline
+`testQ_sound`: `testQ cs s1 s2 p1 p2 = true` implies `BoxOK cs s1 s2 p1 p2` (`G ≥ 0` on the box).
+-/
+
 open Real Set
 namespace PCG.Cert
 
@@ -73,21 +90,11 @@ lemma core_mono {a b ε κ : ℝ} (ha : a ∈ Ioo (0:ℝ) 1) (hb : b ≤ 1) (hab
     simp only [id]
     field_simp
     ring
-  have hmono : MonotoneOn h (Ico a b) := by
-    apply monotoneOn_of_deriv_nonneg (convex_Ico a b)
-    · intro y hy; exact (hh_deriv y (hI y hy)).continuousAt.continuousWithinAt
-    · intro y hy
-      rw [interior_Ico] at hy
-      exact (hh_deriv y (hI y ⟨hy.1.le, hy.2⟩)).differentiableAt.differentiableWithinAt
-    · intro y hy
-      rw [interior_Ico] at hy
-      rw [(hh_deriv y (hI y ⟨hy.1.le, hy.2⟩)).deriv]
-      exact hcurv y hy
   have ha0 : h a = 0 := by simp [h]
-  have hh_nn : ∀ y ∈ Ico a b, 0 ≤ h y := by
-    intro y hy
-    have := hmono ⟨le_rfl, lt_of_le_of_lt hy.1 hy.2⟩ hy hy.1
-    rwa [ha0] at this
+  have hh_nn : ∀ y ∈ Ico a b, 0 ≤ h y := fun y hy =>
+    Rqc.nonneg_Icc_of_hasDerivAt_nonneg (f' := fun z => ε * (1 / (z * (1 - z)) - κ))
+      (fun z hz hzy => hh_deriv z (hI z ⟨hz, hzy.trans_lt hy.2⟩))
+      (fun z hz hzy => hcurv z ⟨hz, hzy.trans hy.2⟩) ha0 hy.1 le_rfl
   let φ : ℝ → ℝ := fun y => ε * (kg a y - κ / 2 * (y - a) ^ 2)
   have hφ_deriv : ∀ y ∈ Ioo (0:ℝ) 1, HasDerivAt φ (h y) y := by
     intro y hy
@@ -101,17 +108,11 @@ lemma core_mono {a b ε κ : ℝ} (ha : a ∈ Ioo (0:ℝ) 1) (hb : b ≤ 1) (hab
     refine this.congr_deriv ?_
     simp only [h]
   have hφ : MonotoneOn φ (Icc a b) := by
-    apply monotoneOn_of_deriv_nonneg (convex_Icc a b)
-    · have : Continuous φ :=
-        ((kg_continuous a).sub (continuous_const.mul ((continuous_id.sub continuous_const).pow 2))).const_mul ε
-      exact this.continuousOn
-    · intro y hy
-      rw [interior_Icc] at hy
-      exact (hφ_deriv y ⟨ha.1.trans hy.1, hy.2.trans_le hb⟩).differentiableAt.differentiableWithinAt
-    · intro y hy
-      rw [interior_Icc] at hy
-      rw [(hφ_deriv y ⟨ha.1.trans hy.1, hy.2.trans_le hb⟩).deriv]
-      exact hh_nn y ⟨hy.1.le, hy.2⟩
+    refine Rqc.monotoneOn_Icc_of_continuousOn_hasDerivAt_nonneg (f' := h) ?_
+      (fun y hy1 hy2 => hφ_deriv y ⟨ha.1.trans hy1, hy2.trans_le hb⟩)
+      fun y hy1 hy2 => hh_nn y ⟨hy1.le, hy2⟩
+    exact (((kg_continuous a).sub (continuous_const.mul
+      ((continuous_id.sub continuous_const).pow 2))).const_mul ε).continuousOn
   have := hφ ⟨le_rfl, hab⟩ ⟨hab, le_rfl⟩ hab
   have hφa : φ a = 0 := by simp [φ, kg]
   rw [hφa] at this

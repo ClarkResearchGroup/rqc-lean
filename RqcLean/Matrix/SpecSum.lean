@@ -15,10 +15,12 @@ For `f : ℝ → ℝ` and a Hermitian `X : Matrix (Fin d) (Fin d) ℂ` we set
 `specSum f X = Σᵢ f (λᵢ(X))` (and `0` if `X` is not Hermitian).
 
 Main results:
+* `Rqc.specSum_of_isHermitian`: for Hermitian `X`, `specSum f X = Σᵢ f (eigenvalues i)` (by definition);
 * `Rqc.specSum_pow`, `Rqc.specSum_polynomial`: for polynomial `f` the spectral sum is
   the real part of a trace of a polynomial in `X` (hence continuous in the entries of `X`);
-* `Rqc.eigenvalues_mem`: matrices in `specIn a b` (Rayleigh-quotient bounds) have their
+* `Rqc.eigenvalues_mem`, `Rqc.mem_Icc_eigenvalues`: matrices in `specIn a b` (Rayleigh-quotient bounds) have their
   eigenvalues in `[a, b]`;
+* `Rqc.continuous_trace_aeval`: `X ↦ Re tr (p(X))` is continuous for a real polynomial `p`;
 * `Rqc.isClosed_specIn`: `specIn a b` is a closed set;
 * `Rqc.continuousOn_specSum`: if `f` is continuous on `[a, b]`, `specSum f` is continuous
   on `specIn a b` (Weierstrass approximation + uniform limits);

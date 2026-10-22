@@ -1,5 +1,6 @@
 import ExactEntropy.Rate2.O3
 import Mathlib.Analysis.SumIntegralComparisons
+import RqcLean.Analysis.Monotone
 import ExactEntropy.Tools.EulerMaclaurinKernel
 
 /-!
@@ -11,9 +12,13 @@ Under `d ≥ 16`, `0 < τ ≤ d/8` (so `ξ = τ/d ≤ 1/8`, `ι = 1/d ≤ 1/16`)
 * `dz2B_bound`: `|E_B[D̂ζ²] − τ²D(τ)/(2d²)| ≤ ((0.467ℓ_τ + 2.526)(1+τ)³ + τ³/2)/d³`;
 * `EDEM_bound`: `|EDEM − D − δD/d²| ≤ K(τ)/(16d³)` (`EulerMaclaurin.EDbound`, `d ≥ 16`).
 
+Closed forms: `D_eq_Ein` (`D = Ein − 1 + (1 − e^{−τ})/τ`), `cfun_div`, `D_div` (`c(τ)/d²` and `τ²D(τ)/(2d²)` in the
+variables `ξ = τ/d`, `ι = 1/d`).
+
 Inputs: `O3.o3_*` (Lemma 4.4), `Rate.covB_closed`, `dz2B_closed` (Prop. 4.1), `Rate.abs_sigmaCov_le`
 (`|σ| ≤ ℓ_τ`), and the new `sigma_add_Ein` (`0 ≤ σ + Ein ≤ τ/d`: right Riemann sum of the increasing
-`g_τ`, l. 423–424). The bridges `FVB_eq … FE1_eq` identify the `(ξ, ι)` pieces at `(τ/d, 1/d)`.
+`g_τ`, l. 423–424; monotonicity by `Rqc.monotoneOn_Icc_of_continuousOn_hasDerivAt_nonneg`). The bridges
+`FVB_eq`, `FK_eq`, `FE0c_eq`, `FE1c_eq`, `FK2_eq`, `FE0_eq`, `FE1_eq` identify the `(ξ, ι)` pieces at `(τ/d, 1/d)`.
 The four bounds are **proved** here from these (glue).
 -/
 
@@ -54,28 +59,19 @@ theorem sigma_add_Ein (d : ℕ) (hd : 1 ≤ d) (τ : ℝ) (hτ : 0 < τ) :
   have hDne : (d : ℝ) ≠ 0 := hD0.ne'
   -- `g_τ` is monotone (increasing) on `[0,1]`: `g_τ' = g1 τ ≥ 0` there.
   have hgmono : MonotoneOn (EulerMaclaurin.g τ) (Set.Icc (0 : ℝ) 1) := by
-    have hderiv : ∀ x ∈ interior (Set.Icc (0 : ℝ) 1),
-        HasDerivWithinAt (EulerMaclaurin.g τ) (EulerMaclaurin.g1 τ x)
-          (interior (Set.Icc (0 : ℝ) 1)) x := by
-      intro x hx
-      rw [interior_Icc] at hx
-      exact (EulerMaclaurin.hasDerivAt_g0 τ hx.1.ne').hasDerivWithinAt
-    have hnonneg : ∀ x ∈ interior (Set.Icc (0 : ℝ) 1), 0 ≤ EulerMaclaurin.g1 τ x := by
-      intro x hx
-      rw [interior_Icc] at hx
-      obtain ⟨hx0, hx1⟩ := hx
-      unfold EulerMaclaurin.g1
-      refine div_nonneg ?_ (sq_nonneg x)
-      have h1 : 1 + τ * x ≤ exp (τ * x) := by linarith [add_one_le_exp (τ * x)]
-      have h2 : exp (-τ * x) * (1 + τ * x) ≤ exp (-τ * x) * exp (τ * x) :=
-        mul_le_mul_of_nonneg_left h1 (exp_pos _).le
-      have h3 : exp (-τ * x) * exp (τ * x) = 1 := by
-        rw [← exp_add]
-        have h0 : -τ * x + τ * x = 0 := by ring
-        rw [h0, exp_zero]
-      linarith
-    exact monotoneOn_of_hasDerivWithinAt_nonneg (convex_Icc (0 : ℝ) 1)
-      (EulerMaclaurin.contDiff_g τ (n := 0)).continuous.continuousOn hderiv hnonneg
+    refine Rqc.monotoneOn_Icc_of_continuousOn_hasDerivAt_nonneg (f' := EulerMaclaurin.g1 τ)
+      (EulerMaclaurin.contDiff_g τ (n := 0)).continuous.continuousOn
+      (fun x hx0 _ => EulerMaclaurin.hasDerivAt_g0 τ hx0.ne') fun x hx0 hx1 => ?_
+    unfold EulerMaclaurin.g1
+    refine div_nonneg ?_ (sq_nonneg x)
+    have h1 : 1 + τ * x ≤ exp (τ * x) := by linarith [add_one_le_exp (τ * x)]
+    have h2 : exp (-τ * x) * (1 + τ * x) ≤ exp (-τ * x) * exp (τ * x) :=
+      mul_le_mul_of_nonneg_left h1 (exp_pos _).le
+    have h3 : exp (-τ * x) * exp (τ * x) = 1 := by
+      rw [← exp_add]
+      have h0 : -τ * x + τ * x = 0 := by ring
+      rw [h0, exp_zero]
+    linarith
   -- the rescaled function `x ↦ g_τ(x/d)` is monotone on `[0,d]`
   have hFmono : MonotoneOn (fun x : ℝ => EulerMaclaurin.g τ (x / (d : ℝ)))
       (Set.Icc (0 : ℝ) (0 + (d : ℝ))) := by
