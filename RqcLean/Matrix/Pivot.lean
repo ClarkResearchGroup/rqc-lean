@@ -158,7 +158,7 @@ variable {d : ℕ}
 theorem continuous_schurPivot_cj (D : Matrix (Fin d) (Fin d) ℂ) (k : ℕ) (hk : k < d)
     (hdet : ∀ U : Rqc.UG d, (topLeft k hk.le (Rqc.cj U D)).det ≠ 0) :
     Continuous fun U : Rqc.UG d => schurPivot k hk (Rqc.cj U D) := by
-  have hM : Continuous fun U : Rqc.UG d => Rqc.cj U D := Rqc.continuous_conj D
+  have hM : Continuous fun U : Rqc.UG d => Rqc.cj U D := Rqc.continuous_cj D
   have hT : Continuous fun U : Rqc.UG d => topLeft k hk.le (Rqc.cj U D) :=
     continuous_matrix fun i j => hM.matrix_elem _ _
   have hb : Continuous fun U : Rqc.UG d => colAbove k hk (Rqc.cj U D) :=

@@ -69,14 +69,14 @@ theorem psi_conj (α : Fin d → ℝ) (W : Rqc.UG d) (X : Matrix (Fin d) (Fin d)
 
 /-- the leading minors of `V X V†`, as a function of `(X, V)` -/
 def psiDelta (k : ℕ) (hk : k ≤ d) (p : Matrix (Fin d) (Fin d) ℂ × Rqc.UG d) : ℝ :=
-  Rqc.gsDelta k hk (Rqc.cj p.2 p.1)
+  Rqc.leadingMinor k hk (Rqc.cj p.2 p.1)
 
 /-- the integrand of `ψ` through leading minors (defined for every matrix) -/
 def psiInt (s : Fin d → ℝ) (p : Matrix (Fin d) (Fin d) ℂ × Rqc.UG d) : ℝ :=
   ∏ i : Fin d, (psiDelta (i + 1) i.isLt p / psiDelta i i.isLt.le p) ^ s i
 
 theorem psi_continuous_delta (k : ℕ) (hk : k ≤ d) : Continuous (psiDelta (d := d) k hk) :=
-  Rqc.gs_continuous_delta (F := fun p : Matrix (Fin d) (Fin d) ℂ × Rqc.UG d =>
+  Rqc.continuous_leadingMinor (F := fun p : Matrix (Fin d) (Fin d) ℂ × Rqc.UG d =>
     Rqc.cj p.2 p.1)
     (((Rqc.continuous_coe.comp continuous_snd).matrix_mul continuous_fst).matrix_mul
       (Rqc.continuous_coe.comp continuous_snd).star) k hk
@@ -87,8 +87,8 @@ def psiGood (p : Matrix (Fin d) (Fin d) ℂ × Rqc.UG d) : Prop :=
 
 theorem psiGood_of_posDef {X : Matrix (Fin d) (Fin d) ℂ} (hX : X.PosDef) (V : Rqc.UG d) :
     psiGood (X, V) := fun _ =>
-  ⟨(Rqc.gs_det_topLeft_pos (Rqc.cj_posDef hX V) _ _).2,
-    (Rqc.gs_det_topLeft_pos (Rqc.cj_posDef hX V) _ _).2⟩
+  ⟨(Rqc.leadingMinor_spec (Rqc.cj_posDef hX V) _ _).2,
+    (Rqc.leadingMinor_spec (Rqc.cj_posDef hX V) _ _).2⟩
 
 theorem psiInt_continuousAt (s : Fin d → ℝ) {p : Matrix (Fin d) (Fin d) ℂ × Rqc.UG d}
     (hp : psiGood p) : ContinuousAt (psiInt s) p := by
@@ -199,7 +199,7 @@ theorem psi_emLabel_one (hd : 0 < d) (X : Matrix (Fin d) (Fin d) ℂ) :
     · simp
   simp_rw [hprod]
   have hint := Rqc.integrable_entry (fun U : Rqc.UG d => Rqc.cj U X)
-    (Rqc.continuous_conj X) ⟨0, hd⟩ ⟨0, hd⟩
+    (Rqc.continuous_cj X) ⟨0, hd⟩ ⟨0, hd⟩
   have h1 : ∫ V : Rqc.UG d, (Rqc.cj V X ⟨0, hd⟩ ⟨0, hd⟩).re ∂Rqc.haarU
       = (∫ V : Rqc.UG d, Rqc.cj V X ⟨0, hd⟩ ⟨0, hd⟩ ∂Rqc.haarU).re :=
     integral_re hint

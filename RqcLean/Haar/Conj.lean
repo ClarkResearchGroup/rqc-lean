@@ -66,10 +66,6 @@ theorem cj_one (U : UG d) : cj U 1 = 1 := by
 theorem continuous_cj (X : Matrix (Fin d) (Fin d) ℂ) : Continuous fun U : UG d => cj U X :=
   (continuous_coe.matrix_mul continuous_const).matrix_mul continuous_coe.matrix_conjTranspose
 
-@[deprecated continuous_cj (since := "2026-10-21")]
-theorem continuous_conj (X : Matrix (Fin d) (Fin d) ℂ) : Continuous fun U : UG d => cj U X :=
-  continuous_cj X
-
 theorem continuous_V (X : Matrix (Fin d) (Fin d) ℂ) :
     Continuous fun U : UG d => star (U : Matrix (Fin d) (Fin d) ℂ) * X * (U : Matrix (Fin d) (Fin d) ℂ) :=
   (continuous_coe.matrix_conjTranspose.matrix_mul continuous_const).matrix_mul continuous_coe

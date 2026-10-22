@@ -251,7 +251,7 @@ theorem inv_cj_diag (V : Rqc.UG (k + 1)) {y : Fin (k + 1) → ℝ} (hy : ∀ i, 
     (Rqc.cj V (diagonal fun i => (y i : ℂ)))⁻¹
       = (V : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ) * diagonal (fun i => (((y i)⁻¹ : ℝ) : ℂ))
           * star (V : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ) :=
-  Rqc.inv_diag V.2 hy
+  Rqc.inv_diag V.2 fun i => (hy i).ne'
 
 /-- **The pointwise identity**: on the event `|V₀·|² = φ(ν)`, `ν ∈ box z`, the peeled integrand is
 `h(ν)` (induction hypothesis used for the inner `ψ`). -/
@@ -283,7 +283,7 @@ theorem integrand_eq (IH : Rqc.Spectral.HarishChandra k) {y : Fin (k + 1) → �
   have hS : schurC M = Rqc.cj ⟨U, hU⟩ (diagonal fun j => (((ν j)⁻¹ : ℝ) : ℂ)) := by
     rw [← Matrix.nonsing_inv_nonsing_inv (schurC M)
       ((isUnit_iff_isUnit_det _).1 (posDef_schurC hM).isUnit), hinv,
-      Rqc.inv_diag hU hνpos]
+      Rqc.inv_diag hU fun j => (hνpos j).ne']
   have hpsi : Rqc.Spectral.psi (fun j => α j.succ) (schurC M)
       = Rqc.Spherical.alternantPsi (fun j => α j.succ) (fun j => (ν j)⁻¹) := by
     rw [hS, Rqc.Spectral.psi_conj]

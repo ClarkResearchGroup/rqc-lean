@@ -372,11 +372,6 @@ theorem continuous_leadingMinor {Y : Type*} [TopologicalSpace Y] {F : Y → Matr
     (hF : Continuous F) (k : ℕ) (hk : k ≤ d) : Continuous fun y => leadingMinor k hk (F y) :=
   Complex.continuous_re.comp (Continuous.matrix_det (continuous_matrix fun _ _ => hF.matrix_elem _ _))
 
--- deprecated spellings, still used by `RqcLean/Spectral/Psi.lean`; delete once that file uses the new names
-@[deprecated leadingMinor (since := "2026-10-21")]
-abbrev gsDelta (k : ℕ) (hk : k ≤ d) (K : Matrix (Fin d) (Fin d) ℂ) : ℝ := leadingMinor k hk K
-@[deprecated leadingMinor_spec (since := "2026-10-21")] alias gs_det_topLeft_pos := leadingMinor_spec
-@[deprecated continuous_leadingMinor (since := "2026-10-21")] alias gs_continuous_delta := continuous_leadingMinor
 
 /-- continuity of `Φ_s` along continuous families of invertible matrices -/
 theorem continuous_pivotPowProd {Y : Type*} [TopologicalSpace Y] (s : Fin d → ℝ)
