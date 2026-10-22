@@ -113,7 +113,7 @@ theorem normSq_W_le (t : ℕ) (U : Fin t → Rqc.UG d) (x : Fin d → ℂ) :
   | succ t ih =>
     rw [W_succ, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec]
     refine (ih _ _).trans ?_
-    rw [pivA_normSq_U, pow_succ, mul_assoc]
+    rw [sum_norm_sq_unitary_mulVec, pow_succ, mul_assoc]
     exact mul_le_mul_of_nonneg_left (normSq_mulVec_le B x) (pow_nonneg (frobSq_nonneg B) _)
 
 theorem normSq_le_W (hB : IsUnit B.det) (t : ℕ) (U : Fin t → Rqc.UG d) (x : Fin d → ℂ) :
@@ -127,7 +127,7 @@ theorem normSq_le_W (hB : IsUnit B.det) (t : ℕ) (U : Fin t → Rqc.UG d) (x : 
     have h1 := normSq_mulVec_le B⁻¹ (B *ᵥ x)
     rw [hinv] at h1
     calc ∑ i, ‖x i‖ ^ 2 ≤ frobSq B⁻¹ * ∑ i, ‖((U 0 : Matrix (Fin d) (Fin d) ℂ) *ᵥ (B *ᵥ x)) i‖ ^ 2 := by
-          rw [pivA_normSq_U]; exact h1
+          rw [sum_norm_sq_unitary_mulVec]; exact h1
       _ ≤ frobSq B⁻¹ * (frobSq B⁻¹ ^ t * ∑ i, ‖(W B t (Fin.tail U) *ᵥ
             ((U 0 : Matrix (Fin d) (Fin d) ℂ) *ᵥ (B *ᵥ x))) i‖ ^ 2) :=
           mul_le_mul_of_nonneg_left (ih _ _) (frobSq_nonneg _)
@@ -137,7 +137,7 @@ theorem normSq_le_W (hB : IsUnit B.det) (t : ℕ) (U : Fin t → Rqc.UG d) (x : 
 theorem X_quad (t : ℕ) (U : Fin t → Rqc.UG d) (x : Fin d → ℂ) :
     (star x ⬝ᵥ (X B t U *ᵥ x)).re = ∑ i, ‖(W B t U *ᵥ x) i‖ ^ 2 := by
   rw [X, ← Matrix.mulVec_mulVec, Matrix.star_eq_conjTranspose, Matrix.dotProduct_mulVec,
-    ← Matrix.star_mulVec, ← pivA_re_dot_self]
+    ← Matrix.star_mulVec, ← re_star_dotProduct_self]
 
 /-- **Spectral bounds**: `a |x|² ≤ x† X_t x ≤ b |x|²` with `a = ‖B⁻¹‖_F^{-2t}`, `b = ‖B‖_F^{2t}`. -/
 theorem X_quad_bounds (hB : IsUnit B.det) (t : ℕ) (U : Fin t → Rqc.UG d) (x : Fin d → ℂ) :
@@ -146,7 +146,7 @@ theorem X_quad_bounds (hB : IsUnit B.det) (t : ℕ) (U : Fin t → Rqc.UG d) (x 
   rw [X_quad]
   refine ⟨?_, normSq_W_le B t U x⟩
   have h := normSq_le_W B hB t U x
-  have hq := pivA_normSq_nonneg (W B t U *ᵥ x)
+  have hq := sum_norm_sq_nonneg (W B t U *ᵥ x)
   have hf := frobSq_nonneg B⁻¹
   rcases hf.eq_or_lt with h0 | hpos
   · rw [← h0, _root_.inv_zero]

@@ -22,8 +22,7 @@ Main results:
 * `Rqc.isClosed_specIn`: `specIn a b` is a closed set;
 * `Rqc.continuousOn_specSum`: if `f` is continuous on `[a, b]`, `specSum f` is continuous
   on `specIn a b` (Weierstrass approximation + uniform limits);
-* `Rqc.continuous_specSum_comp`, `Rqc.measurable_specSum_comp`: composition with a
-  continuous matrix-valued map landing in `specIn a b`;
+* `Rqc.continuous_specSum_comp`: composition with a continuous matrix-valued map landing in `specIn a b`;
 * `Rqc.specSum_id`, `Rqc.specSum_log`: `Σ λᵢ = Re tr X`, `Σ log λᵢ = log Re det X`
   for `X ≻ 0`.
 -/
@@ -160,13 +159,6 @@ theorem continuous_specSum_comp {Ω : Type*} [TopologicalSpace Ω] {a b : ℝ} (
     (hF : Continuous F) (hFs : ∀ ω, F ω ∈ specIn a b) :
     Continuous fun ω => specSum f (F ω) :=
   (continuousOn_specSum f hf).comp_continuous hF hFs
-
-theorem measurable_specSum_comp {Ω : Type*} [TopologicalSpace Ω] [MeasurableSpace Ω]
-    [OpensMeasurableSpace Ω] {a b : ℝ} (f : ℝ → ℝ)
-    (hf : ContinuousOn f (Set.Icc a b)) {F : Ω → Matrix (Fin d) (Fin d) ℂ}
-    (hF : Continuous F) (hFs : ∀ ω, F ω ∈ specIn a b) :
-    Measurable fun ω => specSum f (F ω) :=
-  (continuous_specSum_comp f hf hF hFs).measurable
 
 /-- the spectral window `specIn a b` is closed -/
 theorem isClosed_specIn (a b : ℝ) : IsClosed (Rqc.specIn (d := d) a b) := by

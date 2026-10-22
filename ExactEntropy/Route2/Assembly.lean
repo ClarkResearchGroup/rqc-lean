@@ -256,7 +256,7 @@ theorem dGm_split_23 {X : Mat} (hX : X.PosDef) (hd : 2 ≤ d) (a : ℝ) (ha : 0 
     rw [hm3, Rqc.specSum_of_isHermitian hX.1]
     exact div_nonneg (Finset.sum_nonneg fun j _ => by have := hp j; positivity) hdR.le
   have hGb := Variance.Gbar_nonneg hd
-  rw [Rqc.Gm_of_isHermitian hX.1]
+  rw [Rqc.vnGradSq_of_isHermitian hX.1]
   refine split_real (2 / 3) d Z m2 m3 a _ _ (by norm_num) (by norm_num) hZ0 hm20 hm30 ha hGb
     hdR.le ?_ ?_
   · intro _
@@ -302,7 +302,7 @@ theorem int_LamSq_le (B : Mat) (hB : IsUnit B.det) (hd : 0 < d) {ε : ℝ} (hε0
   set q : (Fin t → Rqc.UG d) → ℝ := fun V => qf (Walk.X B t V)
   have hgc : Continuous g := (WinReg_Gm (d := d)).continuous_X hB t
   have hqc : Continuous q := (WinReg_qf (d := d)).continuous_X hB t
-  have hg0 : ∀ V, 0 ≤ g V := fun V => Gm_nonneg _
+  have hg0 : ∀ V, 0 ≤ g V := fun V => vnGradSq_nonneg _
   have hq0 : ∀ V, 0 ≤ q V := fun V => qf_nonneg (Walk.X_posDef B hB t V).1
   have hq1 : ∀ V, q V ≤ 1 := fun V => qf_le_one (Walk.X_posDef B hB t V) hd
   have hdR : (0 : ℝ) ≤ d := Nat.cast_nonneg d
@@ -439,7 +439,7 @@ theorem pvar_le_steps (hd : 2 ≤ d) (hBB : B * Bᴴ = 1 + C) (hC0 : C.trace = 0
     have hLc : Continuous fun V => K * Pk B (LamSq ε) s (Walk.X B j V) :=
       continuous_const.mul (((WinReg_LamSq (d := d) ε).Pkstep hB s).continuous_X hB j)
     have hA0 : ∀ V, 0 ≤ P * Pk B Rqc.vnGradSq s (Walk.X B j V) := fun V =>
-      mul_nonneg hP0 (Pk_nonneg WinReg_Gm (fun X _ => Gm_nonneg X) hB s (Walk.X_posDef B hB j V))
+      mul_nonneg hP0 (Pk_nonneg WinReg_Gm (fun X _ => vnGradSq_nonneg X) hB s (Walk.X_posDef B hB j V))
     have hL0 : ∀ V, 0 ≤ K * Pk B (LamSq ε) s (Walk.X B j V) := fun V =>
       mul_nonneg hK0 (Pk_nonneg (WinReg_LamSq ε) (fun X _ => sq_nonneg _) hB s
         (Walk.X_posDef B hB j V))
@@ -480,8 +480,8 @@ theorem p2_eq_trace (B : Mat) :
   have e2 : (B * Bᴴ).trace = (Bᴴ * B).trace := trace_mul_comm _ _
   rw [e, trace_add, trace_sub, trace_smul, e1, e2, trace_one, Fintype.card_fin]
   unfold Rqc.PowerSums.p Setting.stepC Setting.stepEig
-  have h1 := trace_sq_eq_specSum hA
-  have h2 := trace_eq_specSum hA
+  have h1 := Rqc.trace_sq_eq_sum hA
+  have h2 := Rqc.trace_re_eq_sum hA
   simp only [Setting.stepMat] at h1 h2
   simp only [Complex.add_re, Complex.sub_re, smul_eq_mul, Complex.mul_re, Complex.natCast_re,
     Complex.natCast_im]

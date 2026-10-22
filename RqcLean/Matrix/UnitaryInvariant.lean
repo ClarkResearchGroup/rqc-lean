@@ -16,11 +16,10 @@ import Mathlib.Topology.Instances.Matrix
 * `Rqc.IsSpectral f`: `f (Q X Qᴴ) = f X` for every unitary `Q` and every matrix `X`;
   `IsSpectral.eq_of_charpoly` (Hermitian `X, Y` with equal characteristic polynomial have equal `f`) and
   `IsSpectral.swap : f (M Mᴴ) = f (Mᴴ M)`;
-* `Rqc.isHermitian_conj_iff`, `Rqc.charpoly_conj`: conjugation by a unitary preserves Hermiticity and the
+* `Rqc.isHermitian_conj_iff`, `Rqc.charpoly_conj_unitary`: conjugation by a unitary preserves Hermiticity and the
   characteristic polynomial;
 * `Rqc.eig_mul_conj_eq`: `B Bᴴ` and `Bᴴ B` have the same eigenvalues.
 
-Mathlib only; the walk-specific consequences (`IsSpectral.P1`, `isSpectral_P1_step`) stay in `ExactEntropy`.
 -/
 
 noncomputable section
@@ -87,7 +86,7 @@ theorem isHermitian_conj_iff {Q : Mat} (hQ : Q ∈ Matrix.unitaryGroup (Fin d) �
     have := isHermitian_mul_mul_conjTranspose Q h
     exact this
 
-theorem charpoly_conj {Q : Mat} (hQ : Q ∈ Matrix.unitaryGroup (Fin d) ℂ) (X : Mat) :
+theorem charpoly_conj_unitary {Q : Mat} (hQ : Q ∈ Matrix.unitaryGroup (Fin d) ℂ) (X : Mat) :
     (Q * X * Qᴴ).charpoly = X.charpoly := by
   have hQ1 : Qᴴ * Q = 1 := by
     rw [← Matrix.star_eq_conjTranspose]; exact Matrix.mem_unitaryGroup_iff'.mp hQ

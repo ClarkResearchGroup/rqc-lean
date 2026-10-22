@@ -22,13 +22,13 @@ import Mathlib.Topology.Instances.Matrix
 # The Euclidean gradient of the von Neumann entropy and Jensen for the weighted norm
 
 * `Rqc.gradS Y = −(log(Y/T) + S(Y))/T` (`T = re tr Y`, through `cfc Real.log`): `gradS_eq_eig`, `gradS_isHermitian`,
-  `trace_mul_gradS : tr(Y gradS Y) = 0`, `Sm_eq_trace`, continuity on positive definite matrices
-  (`continuousOn_Sm_posDef`, `continuousOn_gradS`);
-* `Rqc.sandwichNormSq Y W = re tr(Y W Y Wᴴ) = ‖Y^{1/2} W Y^{1/2}‖₂²`: `Nw_factor`, `frobSq_conj_eq_Nw`,
-  `Nw_gradS : Nw Y (gradS Y) = vnGradSq Y`;
+  `trace_mul_gradS : tr(Y gradS Y) = 0`, `vnEntropy_eq_trace`, continuity on positive definite matrices
+  (`continuousOn_vnEntropy_posDef`, `continuousOn_gradS`);
+* `Rqc.sandwichNormSq Y W = re tr(Y W Y Wᴴ) = ‖Y^{1/2} W Y^{1/2}‖₂²`: `sandwichNormSq_factor`, `frobSq_conj_eq_sandwichNormSq`,
+  `sandwichNormSq_gradS : sandwichNormSq Y (gradS Y) = vnGradSq Y`;
 * `Rqc.vnEntropyL_eq_gradS`, `Rqc.klein_grad` (Klein's inequality in gradient form
   `S(X′) − S(X) ≤ (T/T′) re tr(∇S(X)(X′ − X))`);
-* Jensen for entrywise matrix integrals over a compact probability space: `frobSq_mint_le`, `Nw_mint_le`.
+* Jensen for entrywise matrix integrals over a compact probability space: `frobSq_mint_le`, `sandwichNormSq_mint_le`.
 -/
 
 noncomputable section
@@ -58,11 +58,11 @@ theorem gradS_eq_eig {Y : Mat} (hY : Y.IsHermitian) :
   unfold gradS
   rw [hY.cfc_eq, IsHermitian.cfc, Unitary.conjStarAlgAut_apply]
   change _ • (Rqc.conjDiag _ (fun i => Real.log (hY.eigenvalues i)) + _) = _
-  rw [fr_add_smul_one hU, smul_fr]
+  rw [conjDiag_add_smul_one hU, smul_conjDiag]
   congr 1; funext i; unfold Rqc.gradSWeights; ring
 
 theorem gradS_isHermitian (Y : Mat) (hY : Y.IsHermitian) : (gradS Y)ᴴ = gradS Y := by
-  rw [gradS_eq_eig hY, fr_conjTranspose]
+  rw [gradS_eq_eig hY, conjTranspose_conjDiag]
 
 theorem trace_re_eq_sum {Y : Mat} (hY : Y.IsHermitian) : Y.trace.re = ∑ j, hY.eigenvalues j := by
   rw [hY.trace_eq_sum_eigenvalues, Complex.re_sum]; rfl
@@ -70,14 +70,14 @@ theorem trace_re_eq_sum {Y : Mat} (hY : Y.IsHermitian) : Y.trace.re = ∑ j, hY.
 /-- `tr(Y · gradS Y) = 0` (`tr(ρ L(ρ)) = 0`) -/
 theorem trace_mul_gradS {Y : Mat} (hY : Y.PosDef) : (Y * gradS Y).trace = 0 := by
   have hH := hY.1
-  rw [gradS_eq_eig hH, trace_mul_fr hH.eigenvectorUnitary.2 (spectral_fr hH)]
+  rw [gradS_eq_eig hH, trace_mul_conjDiag hH.eigenvectorUnitary.2 (spec_eq hH)]
   rcases Nat.eq_zero_or_pos d with hd | hd
   · subst hd; simp
   have hp := hY.eigenvalues_pos
   have hT : 0 < Y.trace.re := by
     rw [trace_re_eq_sum hH]
     exact Finset.sum_pos (fun j _ => hp j) ⟨⟨0, hd⟩, Finset.mem_univ _⟩
-  have hS := Sm_eq_log hY hd
+  have hS := vnEntropy_eq_log_specSum hY hd
   simp only [Rqc.specSum_of_isHermitian hH, id] at hS
   rw [← trace_re_eq_sum hH] at hS
   norm_cast
@@ -91,13 +91,13 @@ theorem trace_mul_gradS {Y : Mat} (hY : Y.PosDef) : (Y * gradS Y).trace = 0 := b
   field_simp
   ring
 
-/-! ## The weighted norm `Nw` -/
+/-! ## The sandwich norm `sandwichNormSq` -/
 
-/-- `Nw Y W = re tr(Y W Y Wᴴ) = ‖Y^{1/2} W Y^{1/2}‖₂²` -/
+/-- `sandwichNormSq Y W = re tr(Y W Y Wᴴ) = ‖Y^{1/2} W Y^{1/2}‖₂²` -/
 def sandwichNormSq (Y W : Mat) : ℝ := (Y * W * Y * Wᴴ).trace.re
 
-/-- `Nw (G Gᴴ) W = ‖Gᴴ W G‖₂²` -/
-theorem Nw_factor (G W : Mat) : Rqc.sandwichNormSq (G * Gᴴ) W = Rqc.frobSq (Gᴴ * W * G) := by
+/-- `sandwichNormSq (G Gᴴ) W = ‖Gᴴ W G‖₂²` -/
+theorem sandwichNormSq_factor (G W : Mat) : Rqc.sandwichNormSq (G * Gᴴ) W = Rqc.frobSq (Gᴴ * W * G) := by
   have h := trace_conjTranspose_mul_self_eq ((Gᴴ * W * G)ᴴ)
   rw [conjTranspose_conjTranspose] at h
   have h2 : Rqc.frobSq ((Gᴴ * W * G)ᴴ) = Rqc.frobSq (Gᴴ * W * G) := by
@@ -115,17 +115,17 @@ theorem Nw_factor (G W : Mat) : Rqc.sandwichNormSq (G * Gᴴ) W = Rqc.frobSq (G�
     rw [trace_mul_comm]; simp only [Matrix.mul_assoc]
   rw [← e, h, Complex.ofReal_re]
 
-/-- the note's `‖Z̄‖₂²`: `‖G W Gᴴ‖₂² = Nw (GᴴG) W` -/
-theorem frobSq_conj_eq_Nw (G W : Mat) : Rqc.frobSq (G * W * Gᴴ) = Rqc.sandwichNormSq (Gᴴ * G) W := by
-  have h := Nw_factor Gᴴ W
+/-- `‖G W Gᴴ‖₂² = sandwichNormSq (GᴴG) W` -/
+theorem frobSq_conj_eq_sandwichNormSq (G W : Mat) : Rqc.frobSq (G * W * Gᴴ) = Rqc.sandwichNormSq (Gᴴ * G) W := by
+  have h := sandwichNormSq_factor Gᴴ W
   rw [conjTranspose_conjTranspose] at h
   exact h.symm
 
-theorem Nw_gradS {Y : Mat} (hY : Y.PosDef) : Rqc.sandwichNormSq Y (gradS Y) = Rqc.vnGradSq Y := by
+theorem sandwichNormSq_gradS {Y : Mat} (hY : Y.PosDef) : Rqc.sandwichNormSq Y (gradS Y) = Rqc.vnGradSq Y := by
   have hH := hY.1
   unfold Rqc.sandwichNormSq
-  rw [gradS_isHermitian Y hH, gradS_eq_eig hH, Gm_of_isHermitian hH,
-    Nw_fr hH.eigenvectorUnitary.2 (spectral_fr hH)]
+  rw [gradS_isHermitian Y hH, gradS_eq_eig hH, vnGradSq_of_isHermitian hH,
+    re_trace_sandwich_conjDiag hH.eigenvectorUnitary.2 (spec_eq hH)]
   rcases Nat.eq_zero_or_pos d with hd | hd
   · subst hd; simp [Rqc.sqLogVar]
   have hp := hY.eigenvalues_pos
@@ -133,7 +133,7 @@ theorem Nw_gradS {Y : Mat} (hY : Y.PosDef) : Rqc.sandwichNormSq Y (gradS Y) = Rq
     rw [trace_re_eq_sum hH]
     exact Finset.sum_pos (fun j _ => hp j) ⟨⟨0, hd⟩, Finset.mem_univ _⟩
   unfold Rqc.sqLogVar
-  rw [← Sm_eq_Sent hH]
+  rw [← vnEntropy_eq_Sent hH]
   refine Finset.sum_congr rfl fun i _ => ?_
   unfold normEig Rqc.gradSWeights
   rw [← trace_re_eq_sum hH, Real.log_div (hp i).ne' hT.ne']
@@ -142,31 +142,31 @@ theorem Nw_gradS {Y : Mat} (hY : Y.PosDef) : Rqc.sandwichNormSq Y (gradS Y) = Rq
 
 /-! ## Continuity of `gradS` on positive definite matrices -/
 
-theorem cfc_log_eq_fr {Y : Mat} (hY : Y.IsHermitian) :
+theorem cfc_log_eq_conjDiag {Y : Mat} (hY : Y.IsHermitian) :
     cfc Real.log Y = Rqc.conjDiag (hY.eigenvectorUnitary : Mat) (fun i => Real.log (hY.eigenvalues i)) := by
   rw [hY.cfc_eq, IsHermitian.cfc, Unitary.conjStarAlgAut_apply]; rfl
 
 /-- `S(Y) = log T − re tr(Y log Y)/T` for `Y ≻ 0`, `d > 0` -/
-theorem Sm_eq_trace {Y : Mat} (hY : Y.PosDef) (hd : 0 < d) :
+theorem vnEntropy_eq_trace {Y : Mat} (hY : Y.PosDef) (hd : 0 < d) :
     Rqc.vnEntropy Y = Real.log Y.trace.re - (Y * cfc Real.log Y).trace.re / Y.trace.re := by
   have hH := hY.1
-  rw [Sm_eq_log hY hd, cfc_log_eq_fr hH, trace_mul_fr hH.eigenvectorUnitary.2 (spectral_fr hH),
+  rw [vnEntropy_eq_log_specSum hY hd, cfc_log_eq_conjDiag hH, trace_mul_conjDiag hH.eigenvectorUnitary.2 (spec_eq hH),
     Complex.ofReal_re, trace_re_eq_sum hH]
   simp only [Rqc.specSum_of_isHermitian hH, id]
 
 theorem continuous_trace_re : Continuous fun Y : Mat => Y.trace.re :=
   Complex.continuous_re.comp (continuous_id.matrix_trace)
 
-theorem continuousOn_Sm_posDef : ContinuousOn (Rqc.vnEntropy (d := d)) {X : Mat | X.PosDef} := by
+theorem continuousOn_vnEntropy_posDef : ContinuousOn (Rqc.vnEntropy (d := d)) {X : Mat | X.PosDef} := by
   rcases Nat.eq_zero_or_pos d with hd | hd
-  · exact continuousOn_const.congr fun X _ => Sm_dim_zero hd X
+  · exact continuousOn_const.congr fun X _ => vnEntropy_dim_zero hd X
   have hT := continuous_trace_re (d := d)
   have hpos : ∀ X ∈ {X : Mat | X.PosDef}, X.trace.re ≠ 0 := fun X hX => (Rqc.trace_re_pos hd hX).ne'
   have h1 : ContinuousOn (fun X : Mat => (X * cfc Real.log X).trace.re) {X : Mat | X.PosDef} :=
     (Complex.continuous_re.comp (continuous_id.matrix_trace)).comp_continuousOn
       (continuousOn_id.mul continuousOn_cfc_log)
   refine ((hT.continuousOn.log hpos).sub (h1.div hT.continuousOn hpos)).congr fun X hX => ?_
-  exact Sm_eq_trace hX hd
+  exact vnEntropy_eq_trace hX hd
 
 theorem continuousOn_gradS : ContinuousOn (gradS (d := d)) {X : Mat | X.PosDef} := by
   have hT := continuous_trace_re (d := d)
@@ -181,7 +181,7 @@ theorem continuousOn_gradS : ContinuousOn (gradS (d := d)) {X : Mat | X.PosDef} 
   · refine ContinuousOn.smul (f := fun X : Mat => ((Rqc.vnEntropy X - Real.log X.trace.re : ℝ) : ℂ))
       (g := fun _ : Mat => (1 : Mat)) ?_ continuousOn_const
     exact Complex.continuous_ofReal.comp_continuousOn
-      (continuousOn_Sm_posDef.sub (hT.continuousOn.log hpos))
+      (continuousOn_vnEntropy_posDef.sub (hT.continuousOn.log hpos))
 
 /-! ## Entrywise matrix integrals over a compact probability space -/
 
@@ -191,11 +191,6 @@ variable {Ω : Type*} [TopologicalSpace Ω] [CompactSpace Ω] [MeasurableSpace �
   [OpensMeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasure μ]
 
 variable {μ}
-
-theorem continuous_frobSq : Continuous (Rqc.frobSq (d := d)) := by
-  unfold Rqc.frobSq
-  exact continuous_finsetSum _ fun i _ => continuous_finsetSum _ fun j _ =>
-    (continuous_norm.comp ((continuous_apply j).comp (continuous_apply i))).pow 2
 
 /-- Jensen for the Frobenius norm: `‖∫F‖₂² ≤ ∫‖F‖₂²` -/
 theorem frobSq_mint_le {F : Ω → Mat} (hF : Continuous F) :
@@ -220,20 +215,20 @@ theorem frobSq_mint_le {F : Ω → Mat} (hF : Continuous F) :
   exact Finset.sum_le_sum fun j _ => hent i j
 
 /-- Jensen for the weighted norm, through congruences:
-`Nw Y (∫ A F Aᴴ) ≤ ∫ Nw (Aᴴ Y A) F` for `Y ≻ 0`. -/
-theorem Nw_mint_le {Y : Mat} (hY : Y.PosDef) {A F : Ω → Mat} (hA : Continuous A)
+`sandwichNormSq Y (∫ A F Aᴴ) ≤ ∫ sandwichNormSq (Aᴴ Y A) F` for `Y ≻ 0`. -/
+theorem sandwichNormSq_mint_le {Y : Mat} (hY : Y.PosDef) {A F : Ω → Mat} (hA : Continuous A)
     (hF : Continuous F) :
     Rqc.sandwichNormSq Y (mint μ (fun x => A x * F x * (A x)ᴴ)) ≤ ∫ x, Rqc.sandwichNormSq ((A x)ᴴ * Y * A x) (F x) ∂μ := by
   obtain ⟨G, rfl, -⟩ := exists_factor_of_posDef hY
   have hAF : Continuous fun x => A x * F x * (A x)ᴴ :=
     (hA.matrix_mul hF).matrix_mul hA.matrix_conjTranspose
-  rw [Nw_factor, mint_mul_left _ hAF, mint_mul_right _ (continuous_const.matrix_mul hAF)]
+  rw [sandwichNormSq_factor, mint_mul_left _ hAF, mint_mul_right _ (continuous_const.matrix_mul hAF)]
   refine (frobSq_mint_le ((continuous_const.matrix_mul hAF).matrix_mul continuous_const)).trans
     (le_of_eq (integral_congr_ae (Filter.Eventually.of_forall fun x => ?_)))
   simp only
   have e : (A x)ᴴ * (G * Gᴴ) * A x = ((A x)ᴴ * G) * ((A x)ᴴ * G)ᴴ := by
     simp only [conjTranspose_mul, conjTranspose_conjTranspose, Matrix.mul_assoc]
-  rw [e, Nw_factor]
+  rw [e, sandwichNormSq_factor]
   congr 1
   simp only [conjTranspose_mul, conjTranspose_conjTranspose, Matrix.mul_assoc]
 
@@ -266,7 +261,7 @@ theorem klein_grad (hd : 0 < d) {X' X : Mat} (hX' : X'.PosDef) (hX : X.PosDef) :
     rw [trace_smul, Complex.real_smul, Complex.re_ofReal_mul]; field_simp
   have hD := Drel_nonneg (hX'.smul (inv_pos.mpr hT')).posSemidef (hX.smul (inv_pos.mpr hT))
     (tr1 _ hT') (tr1 _ hT)
-  rw [S_diff_eq_unnorm hd hX' hX, vnEntropyL_eq_gradS hd hX]
+  rw [vnEntropy_sub_eq_unnorm hd hX' hX, vnEntropyL_eq_gradS hd hX]
   have h0 := trace_mul_gradS hX
   set g := gradS X
   have e1 : ((X'.trace.re⁻¹ • X' - X.trace.re⁻¹ • X) * (((-X.trace.re : ℝ) : ℂ) • g)).trace.re

@@ -6,7 +6,7 @@ import RqcLean.Matrix.SpecSum
 import RqcLean.Matrix.Basic
 import RqcLean.Matrix.Frame
 import RqcLean.Matrix.Klein
-import RqcLean.Matrix.SqrtResolvent
+import ExactEntropy.Tools.SqrtResolvent
 import RqcLean.Spectral.PowerSums
 
 /-!
@@ -24,7 +24,7 @@ import RqcLean.Spectral.PowerSums
   `E mhn(X_t) ≤ exp(0.4268 τ/d)/√(1 + 0.05602 τ)`, `τ = κ t`.
 -/
 
-open Rqc.SqrtResolvent
+open SqrtResolvent
 open MeasureTheory Matrix Rqc
 open scoped ComplexOrder
 
@@ -57,7 +57,8 @@ def Pmr {M : Mat} (hρ : (M * Mᴴ).PosDef) (i : Fin d) : Mat := Wfr hρ * Matri
 
 theorem Wfr_herm_mul {M : Mat} (hρ : (M * Mᴴ).PosDef) : (Wfr hρ)ᴴ * Wfr hρ = diagonal (fun i => (hρ.1.eigenvalues i : ℂ)) := by
   unfold Wfr
-  have h := eig_self hρ.1
+  have h : M * Mᴴ = (hρ.1.eigenvectorUnitary : Mat) * diagonal (fun i => (hρ.1.eigenvalues i : ℂ)) *
+      (hρ.1.eigenvectorUnitary : Mat)ᴴ := spec_eq hρ.1
   have hu := eig_unitary hρ.1
   set V : Mat := (hρ.1.eigenvectorUnitary : Mat)
   rw [conjTranspose_mul, conjTranspose_conjTranspose,
@@ -236,7 +237,7 @@ theorem muhalf_eq {X : Mat} (hX : X.PosDef) (hd : 0 < d) :
           / ((d : ℝ) * √((d : ℝ) * X.trace.re)) := by
   set l := hX.1.eigenvalues
   have hl : ∀ k, 0 < l k := hX.eigenvalues_pos
-  have hT : X.trace.re = ∑ k, l k := trace_eq_specSum hX.1
+  have hT : X.trace.re = ∑ k, l k := Rqc.trace_re_eq_sum hX.1
   set T := X.trace.re
   have hT0 : 0 < T := by
     rw [hT]; exact Finset.sum_pos (fun k _ => hl k) ⟨⟨0, hd⟩, Finset.mem_univ _⟩
@@ -292,7 +293,7 @@ theorem int_mhn_frame_le {M C : Mat} (hρ : (M * Mᴴ).PosDef) (hN : (Mᴴ * M).
   have hp : 0 ≤ p₂ := trace_herm_sq_re_nonneg C hC
   -- traces and spectral sums
   set T := (M * Mᴴ).trace.re with hTdef
-  have hTl : T = ∑ k, l k := trace_eq_specSum hρ.1
+  have hTl : T = ∑ k, l k := Rqc.trace_re_eq_sum hρ.1
   have hT : 0 < T := by
     rw [hTl]; exact Finset.sum_pos (fun k _ => hl k) ⟨⟨0, hd0⟩, Finset.mem_univ _⟩
   set S := ∑ k, √(l k) with hSdef
@@ -389,9 +390,13 @@ theorem int_mhn_frame_le {M C : Mat} (hρ : (M * Mᴴ).PosDef) (hN : (Mᴴ * M).
      exact Finset.sum_nonneg fun i _ => Finset.sum_nonneg fun j _ =>
       mul_nonneg (whalf_pos (hl i) (hl j)).le (sq_nonneg _)
     have hLb : |Lf u| ≤ ε * S := by
-      rw [← hPhtr, hLf]; exact abs_re_trace_le hPhpsd hlo' hup'
+      rw [← hPhtr, hLf]
+      have h := Rqc.abs_re_trace_mul_le_of_bounds hlo' hup' hPhpsd
+      rwa [Matrix.trace_mul_comm (cp C u) Ph] at h
     have hab : |af u| ≤ ε * T := by
-      rw [← hNtr, haf]; exact abs_re_trace_le hNpsd hlo' hup'
+      rw [← hNtr, haf]
+      have h := Rqc.abs_re_trace_mul_le_of_bounds hlo' hup' hNpsd
+      rwa [Matrix.trace_mul_comm (cp C u) N] at h
     have hsc := scalar_pw S (Rqc.specSum Real.sqrt (M * (1 + cp C u) * Mᴴ)) (Lf u) (Qf u)
       (af u) T s ε hT hs hε0 hε1 hS0 hLb hab hQ0 (by rw [hLf]; linarith)
     have hTa : 0 < T + af u := by have := (abs_le.mp hab).1; nlinarith
@@ -499,25 +504,10 @@ theorem int_mhn_frame_le {M C : Mat} (hρ : (M * Mᴴ).PosDef) (hN : (Mᴴ * M).
 
 /-! ## Lemma Mh + Lemma N: the cubic one-step bound -/
 
-theorem sum_normEig {X : Mat} (hX : X.PosDef) (hd : 0 < d) : ∑ i, Rqc.normEig hX.1 i = 1 := by
-  unfold Rqc.normEig
-  rw [← Finset.sum_div]
-  have : 0 < ∑ j, hX.1.eigenvalues j :=
-    Finset.sum_pos (fun k _ => hX.eigenvalues_pos k) ⟨⟨0, hd⟩, Finset.mem_univ _⟩
-  exact div_self this.ne'
-
-theorem normEig_nonneg {X : Mat} (hX : X.PosDef) (hd : 0 < d) (i : Fin d) :
-    0 ≤ Rqc.normEig hX.1 i := by
-  unfold Rqc.normEig
-  have : 0 < ∑ j, hX.1.eigenvalues j :=
-    Finset.sum_pos (fun k _ => hX.eigenvalues_pos k) ⟨⟨0, hd⟩, Finset.mem_univ _⟩
-  exact div_nonneg (hX.eigenvalues_pos i).le this.le
-
 theorem normEig_le_one {X : Mat} (hX : X.PosDef) (hd : 0 < d) (i : Fin d) :
     Rqc.normEig hX.1 i ≤ 1 := by
-  have h := sum_normEig hX hd
-  rw [← h]
-  exact Finset.single_le_sum (fun j _ => normEig_nonneg hX hd j) (Finset.mem_univ i)
+  rw [← Rqc.normEig_sum hX hd]
+  exact Finset.single_le_sum (fun j _ => (Rqc.normEig_pos hX j).le) (Finset.mem_univ i)
 
 /-- `m̃_{1/2} ≥ 1/√d` -/
 theorem inv_sqrt_le_mhn {X : Mat} (hX : X.PosDef) (hd : 0 < d) : 1 / √(d : ℝ) ≤ mhn X := by
@@ -526,13 +516,13 @@ theorem inv_sqrt_le_mhn {X : Mat} (hX : X.PosDef) (hd : 0 < d) : 1 / √(d : ℝ
   have hsd := Real.sqrt_pos.2 hdR
   have hk : ∀ i, √(d : ℝ) * Rqc.normEig hX.1 i ≤ √((d : ℝ) * Rqc.normEig hX.1 i) := by
     intro i
-    have h0 := normEig_nonneg hX hd i
+    have h0 := (Rqc.normEig_pos hX i).le
     have h1 := normEig_le_one hX hd i
     rw [Real.sqrt_mul hdR.le]
     apply mul_le_mul_of_nonneg_left _ hsd.le
     rw [Real.le_sqrt h0 h0]; nlinarith
   have hs := Finset.sum_le_sum fun i (_ : i ∈ Finset.univ) => hk i
-  rw [← Finset.mul_sum, sum_normEig hX hd, mul_one] at hs
+  rw [← Finset.mul_sum, Rqc.normEig_sum hX hd, mul_one] at hs
   have e : 1 / √(d : ℝ) = 1 / (d : ℝ) * √(d : ℝ) := by
     rw [eq_comm, div_mul_eq_mul_div, one_mul, div_eq_div_iff hdR.ne' hsd.ne', Real.mul_self_sqrt hdR.le,
       one_mul]
@@ -575,8 +565,8 @@ theorem P1_mhn_le {B C : Mat} {ε : ℝ} (hε0 : 0 ≤ ε) (hε1 : ε < 1) (hC :
   -- Lemma N
   have hρ' : (Fᴴ * F).PosDef := by simpa using hρ
   have hnash := nash_half hd0 (fun i => (d : ℝ) * Rqc.normEig hρ'.1 i)
-    (fun i => mul_nonneg (Nat.cast_nonneg d) (normEig_nonneg hρ' hd0 i))
-    (by rw [← Finset.mul_sum, sum_normEig hρ' hd0, mul_one])
+    (fun i => mul_nonneg (Nat.cast_nonneg d) (Rqc.normEig_pos hρ' i).le)
+    (by rw [← Finset.mul_sum, Rqc.normEig_sum hρ' hd0, mul_one])
   have hm : mhalf (fun i => (d : ℝ) * Rqc.normEig hρ'.1 i) = mhn (Fᴴ * F) := by
     rw [mhn_eq_normEig hd0 hρ']; rfl
   rw [hm] at hnash

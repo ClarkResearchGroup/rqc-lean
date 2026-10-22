@@ -62,15 +62,9 @@ theorem m2n_def (X : Mat) : m2n X = (d : ℝ) * (X * X).trace.re / X.trace.re ^ 
 
 /-! ## Eigenvalue forms -/
 
-theorem trace_cube_eq_specSum {X : Mat} (hX : X.IsHermitian) :
-    (X * X * X).trace.re = ∑ i, hX.eigenvalues i ^ 3 := by
-  have h := Rqc.specSum_pow hX 3
-  rw [Rqc.specSum_of_isHermitian hX, pow_three'] at h
-  exact h.symm
-
 theorem m2n_eq_mt {X : Mat} (hX : X.IsHermitian) :
     m2n X = Variance.Pointwise.mt (Rqc.normEig hX) 2 := by
-  rw [m2n_def, Route2.trace_sq_eq_specSum hX, Route2.trace_eq_specSum hX]
+  rw [m2n_def, Rqc.trace_sq_eq_sum hX, Rqc.trace_re_eq_sum hX]
   unfold Variance.Pointwise.mt Rqc.normEig
   set S := ∑ j, hX.eigenvalues j
   rcases Nat.eq_zero_or_pos d with hd | hd
@@ -85,7 +79,7 @@ theorem m2n_eq_mt {X : Mat} (hX : X.IsHermitian) :
 theorem m3n_eq_mt {X : Mat} (hX : X.IsHermitian) :
     m3n X = Variance.Pointwise.mt (Rqc.normEig hX) 3 := by
   unfold m3n
-  rw [trace_cube_eq_specSum hX, Route2.trace_eq_specSum hX]
+  rw [Rqc.trace_cube_eq_sum hX, Rqc.trace_re_eq_sum hX]
   unfold Variance.Pointwise.mt Rqc.normEig
   set S := ∑ j, hX.eigenvalues j
   rcases Nat.eq_zero_or_pos d with hd | hd
@@ -100,7 +94,7 @@ theorem m3n_eq_mt {X : Mat} (hX : X.IsHermitian) :
 theorem mhn_eq_normEig (hd : 0 < d) {X : Mat} (hX : X.PosDef) :
     mhn X = (1 / (d : ℝ)) * ∑ i, Real.sqrt ((d : ℝ) * Rqc.normEig hX.1 i) := by
   unfold mhn Rqc.normEig
-  rw [Rqc.specSum_of_isHermitian hX.1, Route2.trace_eq_specSum hX.1]
+  rw [Rqc.specSum_of_isHermitian hX.1, Rqc.trace_re_eq_sum hX.1]
   have hp := hX.eigenvalues_pos
   set S := ∑ j, hX.1.eigenvalues j
   have hS : 0 < S := Finset.sum_pos (fun j _ => hp j) ⟨⟨0, hd⟩, Finset.mem_univ _⟩
@@ -139,7 +133,7 @@ theorem specSum_spectral (f : ℝ → ℝ) : Rqc.IsSpectral (Rqc.specSum (d := d
   by_cases hX : X.IsHermitian
   · have hY := (Rqc.isHermitian_conj_iff hQ X).mpr hX
     rw [Rqc.specSum_of_isHermitian hX, Rqc.specSum_of_isHermitian hY]
-    rw [(hY.eigenvalues_eq_eigenvalues_iff hX).mpr (Rqc.charpoly_conj hQ X)]
+    rw [(hY.eigenvalues_eq_eigenvalues_iff hX).mpr (Rqc.charpoly_conj_unitary hQ X)]
   · have hY : ¬ (Q * X * Qᴴ).IsHermitian := fun h => hX ((Rqc.isHermitian_conj_iff hQ X).mp h)
     simp [Rqc.specSum, hX, hY]
 
@@ -155,12 +149,13 @@ theorem m3n_spectral : Rqc.IsSpectral (m3n (d := d)) := by
     calc Q * X * Qᴴ * (Q * X * Qᴴ) * (Q * X * Qᴴ)
         = Q * X * (Qᴴ * Q) * X * (Qᴴ * Q) * X * Qᴴ := by simp only [Matrix.mul_assoc]
       _ = _ := by rw [hQ']; simp only [Matrix.mul_one, Matrix.mul_assoc]
-  rw [e3, Route2.trace_conj_unitary hQ, Route2.trace_conj_unitary hQ]
+  rw [e3, Rqc.trace_conj_of_isometry hQ', Rqc.trace_conj_of_isometry hQ']
 
 theorem mhn_spectral : Rqc.IsSpectral (mhn (d := d)) := by
   intro Q hQ X
   unfold mhn
-  rw [specSum_spectral Real.sqrt Q hQ X, Route2.trace_conj_unitary hQ]
+  have hQ' : Qᴴ * Q = 1 := (mem_unitaryGroup_iff').mp hQ
+  rw [specSum_spectral Real.sqrt Q hQ X, Rqc.trace_conj_of_isometry hQ']
 
 theorem m2n_swap (F : Mat) : m2n (F * Fᴴ) = m2n (Fᴴ * F) := m2n_spectral.swap F
 theorem m3n_swap (F : Mat) : m3n (F * Fᴴ) = m3n (Fᴴ * F) := m3n_spectral.swap F
@@ -190,7 +185,7 @@ theorem m2n_le : m2n X ≤ d :=
   mul_le_of_le_one_right (Nat.cast_nonneg _) (Route2.qf_le_one hX hd)
 
 theorem one_le_m2n : 1 ≤ m2n X := by
-  rw [m2n_def, Route2.trace_sq_eq_specSum hX.1, Route2.trace_eq_specSum hX.1]
+  rw [m2n_def, Rqc.trace_sq_eq_sum hX.1, Rqc.trace_re_eq_sum hX.1]
   have hS := sum_pos' hd hX
   have h := sq_sum_le_card_mul (fun i => hX.1.eigenvalues i)
   rw [le_div_iff₀ (by positivity), one_mul]
@@ -198,14 +193,14 @@ theorem one_le_m2n : 1 ≤ m2n X := by
 
 theorem m3n_nonneg : 0 ≤ m3n X := by
   unfold m3n
-  rw [trace_cube_eq_specSum hX.1, Route2.trace_eq_specSum hX.1]
+  rw [Rqc.trace_cube_eq_sum hX.1, Rqc.trace_re_eq_sum hX.1]
   have hS := sum_pos' hd hX
   exact div_nonneg (mul_nonneg (by positivity)
     (Finset.sum_nonneg fun i _ => pow_nonneg (hX.eigenvalues_pos i).le 3)) (by positivity)
 
 theorem m2n_sq_le_m3n : m2n X ^ 2 ≤ m3n X := by
   rw [m2n_def]; unfold m3n
-  rw [trace_cube_eq_specSum hX.1, Route2.trace_sq_eq_specSum hX.1, Route2.trace_eq_specSum hX.1]
+  rw [Rqc.trace_cube_eq_sum hX.1, Rqc.trace_sq_eq_sum hX.1, Rqc.trace_re_eq_sum hX.1]
   have hS := sum_pos' hd hX
   set S := ∑ i, hX.1.eigenvalues i
   have hp := hX.eigenvalues_pos
@@ -229,7 +224,7 @@ theorem m2n_sq_le_m3n : m2n X ^ 2 ≤ m3n X := by
 
 theorem m3n_le : m3n X ≤ (d : ℝ) ^ 2 := by
   unfold m3n
-  rw [trace_cube_eq_specSum hX.1, Route2.trace_eq_specSum hX.1]
+  rw [Rqc.trace_cube_eq_sum hX.1, Rqc.trace_re_eq_sum hX.1]
   have hS := sum_pos' hd hX
   have hp := hX.eigenvalues_pos
   rw [mul_div_assoc]
@@ -255,7 +250,7 @@ theorem mhn_pos : 0 < mhn X := by
 
 theorem mhn_le_one : mhn X ≤ 1 := by
   unfold mhn
-  rw [Rqc.specSum_of_isHermitian hX.1, Route2.trace_eq_specSum hX.1]
+  rw [Rqc.specSum_of_isHermitian hX.1, Rqc.trace_re_eq_sum hX.1]
   have hp := hX.eigenvalues_pos
   have hS := sum_pos' hd hX
   have hdr : (0 : ℝ) < d := by exact_mod_cast hd
@@ -276,9 +271,6 @@ theorem continuous_trace_cube_re : Continuous fun X : Mat => (X * X * X).trace.r
   Complex.continuous_re.comp
     (((continuous_id.matrix_mul continuous_id).matrix_mul continuous_id).matrix_trace)
 
-theorem continuous_trace_re' : Continuous fun X : Mat => X.trace.re :=
-  Complex.continuous_re.comp continuous_id.matrix_trace
-
 theorem continuousOn_m3n {a b : ℝ} (ha : 0 < a) :
     ContinuousOn (m3n (d := d)) (Rqc.specIn a b) := by
   rcases Nat.eq_zero_or_pos d with hd | hd
@@ -286,7 +278,7 @@ theorem continuousOn_m3n {a b : ℝ} (ha : 0 < a) :
     exact (continuous_const (y := m3n (0 : Matrix (Fin 0) (Fin 0) ℂ))).continuousOn.congr
       fun X _ => by rw [Subsingleton.elim X 0]
   refine (continuous_const.mul continuous_trace_cube_re).continuousOn.div
-    ((continuous_trace_re'.pow 3).continuousOn) ?_
+    ((Rqc.continuous_trace_re.pow 3).continuousOn) ?_
   intro X hX
   exact pow_ne_zero _ (Rqc.trace_re_pos hd (Rqc.specIn_posDef ha hX)).ne'
 
@@ -298,7 +290,7 @@ theorem continuousOn_mhn {a b : ℝ} (ha : 0 < a) :
       fun X _ => by rw [Subsingleton.elim X 0]
   have hdr : (0 : ℝ) < d := by exact_mod_cast hd
   refine (Rqc.continuousOn_specSum Real.sqrt Real.continuous_sqrt.continuousOn).div
-    ((continuous_const.mul continuous_trace_re').sqrt.continuousOn) ?_
+    ((continuous_const.mul Rqc.continuous_trace_re).sqrt.continuousOn) ?_
   intro X hX
   exact (Real.sqrt_pos.2 (mul_pos hdr
     (Rqc.trace_re_pos hd (Rqc.specIn_posDef ha hX)))).ne'
@@ -542,14 +534,6 @@ theorem P1_frame {f : Mat → ℝ} (hf : Rqc.IsSpectral f) {B C : Mat}
     Variance.P1 B f (F * Fᴴ) = ∫ u, f (Fᴴ * (1 + Rqc.cp C u) * F) ∂Rqc.haarU := by
   unfold Variance.P1
   exact integral_congr_ae (Filter.Eventually.of_forall fun u => spectral_step_frame hf hBB F u)
-
-/-- `|re tr(P X)| ≤ c re tr P` for `P ⪰ 0`, `−c ⪯ X ⪯ c` (`Rqc.abs_re_trace_mul_le_of_bounds` with the factors
-swapped) -/
-theorem abs_re_trace_le {P X : Mat} (hP : P.PosSemidef) {c : ℝ}
-    (hlo : (X + c • (1 : Mat)).PosSemidef) (hhi : (c • (1 : Mat) - X).PosSemidef) :
-    |(P * X).trace.re| ≤ c * P.trace.re := by
-  rw [Matrix.trace_mul_comm]
-  exact Rqc.abs_re_trace_mul_le_of_bounds hlo hhi hP
 
 end Od
 

@@ -1,4 +1,5 @@
 import RqcLean.Matrix.Pivot
+import RqcLean.Matrix.Basic
 import RqcLean.Haar.Conj
 import RqcLean.Probability.Integrable
 import Mathlib.Analysis.InnerProductSpace.GramSchmidtOrtho
@@ -12,14 +13,15 @@ import RqcLean.Haar.Basic
 /-!
 # Cholesky pivots, QR decomposition and the Schur complement of the `(0,0)` entry
 
-* pivots as leading-minor ratios `πₖ = Δₖ₊₁/Δₖ` (`gs_schurPivot_eq`, `pivots_eq`, `pivots_pos`), written `pivots M i`
-  (`schurPivot i _ M`), and the Mellin transform `pivotTransform s M = E_V ∏ᵢ πᵢ(V M V†)^{sᵢ}`;
+* pivots as leading-minor ratios `πₖ = Δₖ₊₁/Δₖ` (`schurPivot_eq_leadingMinor_div`, `pivots_eq`, `pivots_pos`), written
+  `pivots M i` (`schurPivot i _ M`), the leading minors `leadingMinor`, and the Mellin transform
+  `pivotTransform s M = E_V ∏ᵢ πᵢ(V M V†)^{sᵢ}`;
 * pivots are multiplicative along upper-triangular conjugation (`pivots_upperTriangular_conj`);
 * QR decomposition from Mathlib's `gramSchmidtOrthonormalBasis` (`exists_QR_upper`, and `exists_QR` with positive
   diagonal);
-* the peeling step `gs_peel`: `E_u T(N u B) = T(N) T(B)` for `T(G) := pivotTransform s (G†G)`, by Fubini over `(u, V)`,
-  `B V† = Q R`, `Φ(N u Q R) = Φ(N u Q) Φ(R)` and right-invariance in `u` (the iid walk `W_t = U_{t-1} B ⋯ U_0 B` of
-  `ExactEntropy/Walk/GramSchmidt.lean` uses it to prove `Walk.mult`);
+* the peeling step `pivotTransform_peel`: `E_u T(N u B) = T(N) T(B)` for `T(G) := pivotTransform s (G†G)`, by Fubini over
+  `(u, V)`, `B V† = Q R`, `Φ(N u Q R) = Φ(N u Q) Φ(R)` and right-invariance in `u` (the multiplicativity of the Mellin
+  transform along a product of i.i.d. Haar-rotated factors);
 * (namespace `Rqc.HC`) the Schur complement `schurC M` of the `(0,0)` entry, the block form of a Hermitian matrix,
   `det_eq_mul_schurC`, `posDef_schurC`, the telescoping of pivots `pivots_succ`, `schurC_inv`, and the block-diagonal
   unitary `embedU` with `schurC_cj_embedU` (the matrix part of the Harish-Chandra induction).
@@ -47,19 +49,21 @@ def pivotTransform (s : Fin d → ℝ) (M : Matrix (Fin d) (Fin d) ℂ) : ℝ :=
 /-! ## Leading minors and the Schur-complement formula -/
 
 /-- the leading principal minor `Δₖ(K)` (real part) -/
-def gsDelta (k : ℕ) (hk : k ≤ d) (K : Matrix (Fin d) (Fin d) ℂ) : ℝ := (topLeft k hk K).det.re
+def leadingMinor (k : ℕ) (hk : k ≤ d) (K : Matrix (Fin d) (Fin d) ℂ) : ℝ := (topLeft k hk K).det.re
 
-theorem gs_topLeft_posDef {K : Matrix (Fin d) (Fin d) ℂ} (hK : K.PosDef) (k : ℕ) (hk : k ≤ d) :
+/-- leading blocks of a positive definite matrix are positive definite -/
+theorem posDef_topLeft {K : Matrix (Fin d) (Fin d) ℂ} (hK : K.PosDef) (k : ℕ) (hk : k ≤ d) :
     (topLeft k hk K).PosDef :=
   hK.submatrix (Fin.castLE_injective hk)
 
-theorem gs_det_topLeft_pos {K : Matrix (Fin d) (Fin d) ℂ} (hK : K.PosDef) (k : ℕ) (hk : k ≤ d) :
-    ((gsDelta k hk K : ℝ) : ℂ) = (topLeft k hk K).det ∧ 0 < gsDelta k hk K := by
-  obtain ⟨h1, h2⟩ := Complex.pos_iff.1 (gs_topLeft_posDef hK k hk).det_pos
-  exact ⟨Complex.ext (by simp [gsDelta]) (by simp [← h2]), h1⟩
+/-- the leading minors of a positive definite matrix are positive (and the determinant of the block is real) -/
+theorem leadingMinor_spec {K : Matrix (Fin d) (Fin d) ℂ} (hK : K.PosDef) (k : ℕ) (hk : k ≤ d) :
+    ((leadingMinor k hk K : ℝ) : ℂ) = (topLeft k hk K).det ∧ 0 < leadingMinor k hk K := by
+  obtain ⟨h1, h2⟩ := Complex.pos_iff.1 (posDef_topLeft hK k hk).det_pos
+  exact ⟨Complex.ext (by simp [leadingMinor]) (by simp [← h2]), h1⟩
 
 /-- Schur complement: `Δₖ₊₁ = Δₖ · (M_kk − r (M_[k])⁻¹ b)` with `r` the row left of the diagonal -/
-theorem gs_det_topLeft_succ (K : Matrix (Fin d) (Fin d) ℂ) (k : ℕ) (hk : k < d)
+theorem det_topLeft_succ (K : Matrix (Fin d) (Fin d) ℂ) (k : ℕ) (hk : k < d)
     (h : IsUnit (topLeft k hk.le K).det) :
     (topLeft (k + 1) hk K).det = (topLeft k hk.le K).det *
       (K ⟨k, hk⟩ ⟨k, hk⟩ - (fun j : Fin k => K ⟨k, hk⟩ (Fin.castLE hk.le j)) ⬝ᵥ
@@ -85,13 +89,13 @@ theorem gs_det_topLeft_succ (K : Matrix (Fin d) (Fin d) ℂ) (k : ℕ) (hk : k <
   ring
 
 /-- **pivot = ratio of leading minors** for `K ≻ 0` -/
-theorem gs_schurPivot_eq {K : Matrix (Fin d) (Fin d) ℂ} (hK : K.PosDef) (k : ℕ) (hk : k < d) :
-    schurPivot k hk K = gsDelta (k + 1) hk K / gsDelta k hk.le K := by
-  obtain ⟨e0, p0⟩ := gs_det_topLeft_pos hK k hk.le
-  obtain ⟨e1, _⟩ := gs_det_topLeft_pos hK (k + 1) hk
-  have h0 : ((gsDelta k hk.le K : ℝ) : ℂ) ≠ 0 := Complex.ofReal_ne_zero.2 p0.ne'
+theorem schurPivot_eq_leadingMinor_div {K : Matrix (Fin d) (Fin d) ℂ} (hK : K.PosDef) (k : ℕ) (hk : k < d) :
+    schurPivot k hk K = leadingMinor (k + 1) hk K / leadingMinor k hk.le K := by
+  obtain ⟨e0, p0⟩ := leadingMinor_spec hK k hk.le
+  obtain ⟨e1, _⟩ := leadingMinor_spec hK (k + 1) hk
+  have h0 : ((leadingMinor k hk.le K : ℝ) : ℂ) ≠ 0 := Complex.ofReal_ne_zero.2 p0.ne'
   have hu : IsUnit (topLeft k hk.le K).det := by rw [← e0]; exact h0.isUnit
-  have hf := gs_det_topLeft_succ K k hk hu
+  have hf := det_topLeft_succ K k hk hu
   have hr : (fun j : Fin k => K ⟨k, hk⟩ (Fin.castLE hk.le j)) = star (colAbove k hk K) := by
     funext j
     simp only [Pi.star_apply, colAbove]
@@ -99,40 +103,47 @@ theorem gs_schurPivot_eq {K : Matrix (Fin d) (Fin d) ℂ} (hK : K.PosDef) (k : �
   rw [hr, ← e0, ← e1] at hf
   unfold schurPivot
   have : (K ⟨k, hk⟩ ⟨k, hk⟩ - star (colAbove k hk K) ⬝ᵥ ((topLeft k hk.le K)⁻¹ *ᵥ colAbove k hk K))
-      = ((gsDelta (k + 1) hk K / gsDelta k hk.le K : ℝ) : ℂ) := by
+      = ((leadingMinor (k + 1) hk K / leadingMinor k hk.le K : ℝ) : ℂ) := by
     rw [Complex.ofReal_div, hf, mul_div_cancel_left₀ _ h0]
   rw [this, Complex.ofReal_re]
 
+/-- `π_i(K) = Δ_{i+1}/Δ_i` for `K ≻ 0` -/
 theorem pivots_eq {K : Matrix (Fin d) (Fin d) ℂ} (hK : K.PosDef) (i : Fin d) :
-    pivots K i = gsDelta (i + 1) i.isLt K / gsDelta i i.isLt.le K :=
-  gs_schurPivot_eq hK i i.isLt
+    pivots K i = leadingMinor (i + 1) i.isLt K / leadingMinor i i.isLt.le K :=
+  schurPivot_eq_leadingMinor_div hK i i.isLt
 
+/-- the pivots of a positive definite matrix are positive -/
 theorem pivots_pos {K : Matrix (Fin d) (Fin d) ℂ} (hK : K.PosDef) (i : Fin d) : 0 < pivots K i := by
   rw [pivots_eq hK]
-  exact div_pos (gs_det_topLeft_pos hK _ _).2 (gs_det_topLeft_pos hK _ _).2
+  exact div_pos (leadingMinor_spec hK _ _).2 (leadingMinor_spec hK _ _).2
+
+/-- `π₀(M) = Re M₀₀` for `Fin d`, `0 < d` -/
+theorem pivots_zero_of_pos (hd : 0 < d) (M : Matrix (Fin d) (Fin d) ℂ) :
+    pivots M ⟨0, hd⟩ = (M ⟨0, hd⟩ ⟨0, hd⟩).re :=
+  schurPivot_zero hd M
 
 /-! ## Upper-triangular conjugation -/
 
 /-- restrict a double sum to the range of `castLE` -/
-theorem gs_sum_sum_castLE {M : Type*} [AddCommMonoid M] (k : ℕ) (hk : k ≤ d) (f : Fin d → Fin d → M)
+theorem sum_sum_eq_sum_sum_castLE {M : Type*} [AddCommMonoid M] (k : ℕ) (hk : k ≤ d) (f : Fin d → Fin d → M)
     (h0 : ∀ a b, a ∉ Set.range (Fin.castLE hk) ∨ b ∉ Set.range (Fin.castLE hk) → f a b = 0) :
     ∑ a, ∑ b, f a b = ∑ a' : Fin k, ∑ b' : Fin k, f (Fin.castLE hk a') (Fin.castLE hk b') := by
-  rw [pivA_sum_castLE k hk (fun a => ∑ b, f a b)]
+  rw [sum_eq_sum_castLE k hk (fun a => ∑ b, f a b)]
   · refine Finset.sum_congr rfl fun a' _ => ?_
-    exact pivA_sum_castLE k hk (fun b => f (Fin.castLE hk a') b)
+    exact sum_eq_sum_castLE k hk (fun b => f (Fin.castLE hk a') b)
       (fun b hb => h0 _ b (Or.inr hb))
   · intro a ha
     exact Finset.sum_eq_zero fun b _ => h0 a b (Or.inl ha)
 
 /-- the top-left block of `R† K R` is `R_[k]† K_[k] R_[k]` for `R` upper triangular -/
-theorem gs_topLeft_conj (k : ℕ) (hk : k ≤ d) (R K : Matrix (Fin d) (Fin d) ℂ)
+theorem topLeft_conj_upperTriangular (k : ℕ) (hk : k ≤ d) (R K : Matrix (Fin d) (Fin d) ℂ)
     (hR : R.IsUpperTriangular) :
-    topLeft k hk (star R * K * R) =
-      star (topLeft k hk R) * topLeft k hk K * topLeft k hk R := by
+    topLeft k hk (Rᴴ * K * R) =
+      (topLeft k hk R)ᴴ * topLeft k hk K * topLeft k hk R := by
   ext i j
-  simp only [topLeft, Matrix.mul_apply, Matrix.star_apply, Finset.sum_mul, mul_assoc]
+  simp only [topLeft, Matrix.mul_apply, Matrix.conjTranspose_apply, Finset.sum_mul, mul_assoc]
   rw [Finset.sum_comm]
-  rw [gs_sum_sum_castLE k hk
+  rw [sum_sum_eq_sum_sum_castLE k hk
     (fun a b => star (R a (Fin.castLE hk i)) * (K a b * R b (Fin.castLE hk j)))]
   · exact Finset.sum_comm
   · rintro a b (ha | hb)
@@ -149,7 +160,8 @@ theorem gs_topLeft_conj (k : ℕ) (hk : k ≤ d) (R K : Matrix (Fin d) (Fin d) �
         exact hb ⟨⟨b.1, lt_of_le_of_lt hcon j.2⟩, by ext; simp⟩
       simp [this]
 
-theorem gs_det_topLeft_upper (k : ℕ) (hk : k ≤ d) (R : Matrix (Fin d) (Fin d) ℂ)
+/-- the determinant of a leading block of an upper triangular matrix is the product of its diagonal -/
+theorem det_topLeft_upperTriangular (k : ℕ) (hk : k ≤ d) (R : Matrix (Fin d) (Fin d) ℂ)
     (hR : R.IsUpperTriangular) :
     (topLeft k hk R).det = ∏ i : Fin k, R (Fin.castLE hk i) (Fin.castLE hk i) := by
   have hRk : (topLeft k hk R).IsUpperTriangular := by
@@ -158,17 +170,18 @@ theorem gs_det_topLeft_upper (k : ℕ) (hk : k ≤ d) (R : Matrix (Fin d) (Fin d
   rw [Matrix.det_of_isUpperTriangular hRk]
   rfl
 
-theorem gs_delta_conj (R K : Matrix (Fin d) (Fin d) ℂ) (hR : R.IsUpperTriangular) (hK : K.PosDef)
+/-- `Δ_k(R† K R) = ∏_{i<k} |R_ii|² · Δ_k(K)` for `R` upper triangular -/
+theorem leadingMinor_conj_upperTriangular (R K : Matrix (Fin d) (Fin d) ℂ) (hR : R.IsUpperTriangular) (hK : K.PosDef)
     (k : ℕ) (hk : k ≤ d) :
-    gsDelta k hk (star R * K * R) =
-      (∏ i : Fin k, Complex.normSq (R (Fin.castLE hk i) (Fin.castLE hk i))) * gsDelta k hk K := by
-  unfold gsDelta
-  rw [gs_topLeft_conj k hk R K hR, Matrix.det_mul, Matrix.det_mul, Matrix.star_eq_conjTranspose,
-    Matrix.det_conjTranspose, gs_det_topLeft_upper k hk R hR, ← (gs_det_topLeft_pos hK k hk).1]
+    leadingMinor k hk (Rᴴ * K * R) =
+      (∏ i : Fin k, Complex.normSq (R (Fin.castLE hk i) (Fin.castLE hk i))) * leadingMinor k hk K := by
+  unfold leadingMinor
+  rw [topLeft_conj_upperTriangular k hk R K hR, Matrix.det_mul, Matrix.det_mul,
+    Matrix.det_conjTranspose, det_topLeft_upperTriangular k hk R hR, ← (leadingMinor_spec hK k hk).1]
   have : star (∏ i : Fin k, R (Fin.castLE hk i) (Fin.castLE hk i)) *
-      ((gsDelta k hk K : ℝ) : ℂ) * ∏ i : Fin k, R (Fin.castLE hk i) (Fin.castLE hk i) =
+      ((leadingMinor k hk K : ℝ) : ℂ) * ∏ i : Fin k, R (Fin.castLE hk i) (Fin.castLE hk i) =
       (((∏ i : Fin k, Complex.normSq (R (Fin.castLE hk i) (Fin.castLE hk i))) *
-        gsDelta k hk K : ℝ) : ℂ) := by
+        leadingMinor k hk K : ℝ) : ℂ) := by
     rw [Complex.ofReal_mul, Complex.ofReal_prod]
     simp only [Complex.normSq_eq_conj_mul_self, Complex.star_def, map_prod]
     rw [Finset.prod_mul_distrib]
@@ -176,35 +189,41 @@ theorem gs_delta_conj (R K : Matrix (Fin d) (Fin d) ℂ) (hR : R.IsUpperTriangul
   rw [this]
   simp only [Complex.ofReal_re]
 
+/-- the diagonal of an invertible upper triangular matrix has no zero entry -/
+theorem diag_ne_zero_of_upperTriangular {R : Matrix (Fin d) (Fin d) ℂ} (hR : R.IsUpperTriangular)
+    (hRu : IsUnit R.det) (j : Fin d) : R j j ≠ 0 := by
+  intro hj
+  rw [Matrix.det_of_isUpperTriangular hR] at hRu
+  exact hRu.ne_zero (Finset.prod_eq_zero (Finset.mem_univ j) hj)
+
 /-- **pivots are multiplicative along upper-triangular conjugation** -/
 theorem pivots_upperTriangular_conj (R K : Matrix (Fin d) (Fin d) ℂ) (hR : R.IsUpperTriangular)
     (hRu : IsUnit R.det) (hK : K.PosDef) (i : Fin d) :
     pivots (Rᴴ * K * R) i = ‖R i i‖ ^ 2 * pivots K i := by
   have hK' : (Rᴴ * K * R).PosDef :=
     hK.conjTranspose_mul_mul_same (mulVec_injective_of_isUnit ((isUnit_iff_isUnit_det R).2 hRu))
-  have hdiag : ∀ j, R j j ≠ 0 := by
-    intro j hj
-    rw [Matrix.det_of_isUpperTriangular hR] at hRu
-    exact hRu.ne_zero (Finset.prod_eq_zero (Finset.mem_univ j) hj)
-  rw [pivots_eq hK', pivots_eq hK, ← Matrix.star_eq_conjTranspose, gs_delta_conj R K hR hK,
-    gs_delta_conj R K hR hK, Fin.prod_univ_castSucc]
+  have hdiag : ∀ j, R j j ≠ 0 := diag_ne_zero_of_upperTriangular hR hRu
+  rw [pivots_eq hK', pivots_eq hK, leadingMinor_conj_upperTriangular R K hR hK,
+    leadingMinor_conj_upperTriangular R K hR hK, Fin.prod_univ_castSucc]
   have hc : ∀ j : Fin i, (Fin.castLE (i.isLt : (i : ℕ) + 1 ≤ d) (Fin.castSucc j)) =
       Fin.castLE i.isLt.le j := fun j => Fin.ext rfl
   have hl : Fin.castLE (i.isLt : (i : ℕ) + 1 ≤ d) (Fin.last i) = i := Fin.ext rfl
   simp only [hc, hl]
   have hA : (∏ j : Fin i, Complex.normSq (R (Fin.castLE i.isLt.le j) (Fin.castLE i.isLt.le j))) ≠ 0 :=
     Finset.prod_ne_zero_iff.2 fun j _ => (Complex.normSq_pos.2 (hdiag _)).ne'
-  have hD := (gs_det_topLeft_pos hK i i.isLt.le).2.ne'
+  have hD := (leadingMinor_spec hK i i.isLt.le).2.ne'
   rw [Complex.normSq_eq_norm_sq]
   field_simp
 
-theorem gs_topLeft_one (k : ℕ) (hk : k ≤ d) : topLeft k hk (1 : Matrix (Fin d) (Fin d) ℂ) = 1 := by
+/-- the leading blocks of the identity are identities -/
+theorem topLeft_one (k : ℕ) (hk : k ≤ d) : topLeft k hk (1 : Matrix (Fin d) (Fin d) ℂ) = 1 := by
   ext a b
   simp [topLeft, Matrix.one_apply, Fin.castLE_inj]
 
+/-- all pivots of the identity are `1` -/
 theorem pivots_one (i : Fin d) : pivots (1 : Matrix (Fin d) (Fin d) ℂ) i = 1 := by
   rw [pivots_eq Matrix.PosDef.one]
-  simp [gsDelta, gs_topLeft_one]
+  simp [leadingMinor, topLeft_one]
 
 /-! ## QR decomposition -/
 
@@ -236,12 +255,6 @@ theorem exists_QR_upper (M : Matrix (Fin d) (Fin d) ℂ) :
   rw [← h]
   exact Finset.sum_congr rfl fun j _ => mul_comm _ _
 
-theorem gs_diag_ne_zero {R : Matrix (Fin d) (Fin d) ℂ} (hR : R.IsUpperTriangular)
-    (hRu : IsUnit R.det) (j : Fin d) : R j j ≠ 0 := by
-  intro hj
-  rw [Matrix.det_of_isUpperTriangular hR] at hRu
-  exact hRu.ne_zero (Finset.prod_eq_zero (Finset.mem_univ j) hj)
-
 /-- **QR decomposition** of an invertible matrix: `M = Q R`, `Q` unitary, `R` upper triangular with
 positive real diagonal (`0 < R i i` in the `ComplexOrder`). -/
 theorem exists_QR (M : Matrix (Fin d) (Fin d) ℂ) (hM : IsUnit M.det) :
@@ -251,7 +264,7 @@ theorem exists_QR (M : Matrix (Fin d) (Fin d) ℂ) (hM : IsUnit M.det) :
   have hRu : IsUnit R.det := by
     rw [hQR, Matrix.det_mul] at hM
     exact isUnit_of_mul_isUnit_right hM
-  have hdiag := gs_diag_ne_zero hR hRu
+  have hdiag := diag_ne_zero_of_upperTriangular hR hRu
   have hn : ∀ i, ((‖R i i‖ : ℝ) : ℂ) ≠ 0 := fun i =>
     Complex.ofReal_ne_zero.2 (norm_ne_zero_iff.2 (hdiag i))
   let φ : Fin d → ℂ := fun i => R i i / ((‖R i i‖ : ℝ) : ℂ)
@@ -280,50 +293,51 @@ theorem exists_QR (M : Matrix (Fin d) (Fin d) ℂ) (hM : IsUnit M.det) :
     rw [hsD, diagonal_mul, Pi.star_apply, hφ' i]
     exact Complex.zero_lt_real.2 (norm_pos_iff.2 (hdiag i))
   · rw [UnitaryGroup.mul_apply, Matrix.mul_assoc, ← Matrix.mul_assoc (D : Matrix (Fin d) (Fin d) ℂ),
-      pivA_U_mul_star D, Matrix.one_mul, hQR]
+      Matrix.mem_unitaryGroup_iff.mp D.2, Matrix.one_mul, hQR]
 
 /-! ## The one-step functional `Φ(G) = ∏ᵢ πᵢ(G†G)^{sᵢ}` -/
 
 /-- `Φ_s(G) = ∏ᵢ πᵢ(G†G)^{sᵢ}` -/
-def gsPhi (s : Fin d → ℝ) (G : Matrix (Fin d) (Fin d) ℂ) : ℝ := ∏ i, pivots (Gᴴ * G) i ^ s i
+def pivotPowProd (s : Fin d → ℝ) (G : Matrix (Fin d) (Fin d) ℂ) : ℝ := ∏ i, pivots (Gᴴ * G) i ^ s i
 
-theorem gs_posDef_of_isUnit {G : Matrix (Fin d) (Fin d) ℂ} (hG : IsUnit G.det) : (Gᴴ * G).PosDef :=
-  PosDef.conjTranspose_mul_self _ (mulVec_injective_of_isUnit ((isUnit_iff_isUnit_det G).2 hG))
-
-theorem gsPhi_mul_upper (s : Fin d → ℝ) (G R : Matrix (Fin d) (Fin d) ℂ) (hG : IsUnit G.det)
+/-- `Φ_s(G R) = Φ_s(G) ∏ᵢ (|R_ii|²)^{sᵢ}` for `R` upper triangular -/
+theorem pivotPowProd_mul_upper (s : Fin d → ℝ) (G R : Matrix (Fin d) (Fin d) ℂ) (hG : IsUnit G.det)
     (hR : R.IsUpperTriangular) (hRu : IsUnit R.det) :
-    gsPhi s (G * R) = gsPhi s G * ∏ i, (‖R i i‖ ^ 2) ^ s i := by
-  unfold gsPhi
+    pivotPowProd s (G * R) = pivotPowProd s G * ∏ i, (‖R i i‖ ^ 2) ^ s i := by
+  unfold pivotPowProd
   have : (G * R)ᴴ * (G * R) = Rᴴ * (Gᴴ * G) * R := by
     rw [conjTranspose_mul]; simp only [Matrix.mul_assoc]
   rw [this, ← Finset.prod_mul_distrib]
   refine Finset.prod_congr rfl fun i _ => ?_
-  rw [pivots_upperTriangular_conj R _ hR hRu (gs_posDef_of_isUnit hG),
-    Real.mul_rpow (sq_nonneg _) (pivots_pos (gs_posDef_of_isUnit hG) i).le, mul_comm]
+  rw [pivots_upperTriangular_conj R _ hR hRu (posDef_conjTranspose_mul_self_of_isUnit hG),
+    Real.mul_rpow (sq_nonneg _) (pivots_pos (posDef_conjTranspose_mul_self_of_isUnit hG) i).le, mul_comm]
 
-theorem gsPhi_unitary_mul (s : Fin d → ℝ) (Q : Rqc.UG d) (G : Matrix (Fin d) (Fin d) ℂ) :
-    gsPhi s ((Q : Matrix (Fin d) (Fin d) ℂ) * G) = gsPhi s G := by
-  unfold gsPhi
+/-- `Φ_s(Q G) = Φ_s(G)` for unitary `Q` -/
+theorem pivotPowProd_unitary_mul (s : Fin d → ℝ) (Q : Rqc.UG d) (G : Matrix (Fin d) (Fin d) ℂ) :
+    pivotPowProd s ((Q : Matrix (Fin d) (Fin d) ℂ) * G) = pivotPowProd s G := by
+  unfold pivotPowProd
   have : ((Q : Matrix (Fin d) (Fin d) ℂ) * G)ᴴ * ((Q : Matrix (Fin d) (Fin d) ℂ) * G) = Gᴴ * G := by
     rw [conjTranspose_mul, ← Matrix.star_eq_conjTranspose (Q : Matrix (Fin d) (Fin d) ℂ),
       Matrix.mul_assoc, ← Matrix.mul_assoc (star _), Unitary.coe_star_mul_self, Matrix.one_mul]
   rw [this]
 
-theorem gsPhi_one (s : Fin d → ℝ) : gsPhi s (1 : Matrix (Fin d) (Fin d) ℂ) = 1 := by
-  unfold gsPhi
+/-- `Φ_s(1) = 1` -/
+theorem pivotPowProd_one (s : Fin d → ℝ) : pivotPowProd s (1 : Matrix (Fin d) (Fin d) ℂ) = 1 := by
+  unfold pivotPowProd
   simp [pivots_one]
 
-theorem gsPhi_unitary (s : Fin d → ℝ) (Q : Rqc.UG d) :
-    gsPhi s (Q : Matrix (Fin d) (Fin d) ℂ) = 1 := by
-  have := gsPhi_unitary_mul s Q 1
-  rw [Matrix.mul_one, gsPhi_one] at this
+/-- `Φ_s(Q) = 1` for unitary `Q` -/
+theorem pivotPowProd_unitary (s : Fin d → ℝ) (Q : Rqc.UG d) :
+    pivotPowProd s (Q : Matrix (Fin d) (Fin d) ℂ) = 1 := by
+  have := pivotPowProd_unitary_mul s Q 1
+  rw [Matrix.mul_one, pivotPowProd_one] at this
   exact this
 
 /-- `pivotTransform s (G†G) = E_V Φ(G V†)` -/
 theorem pivotTransform_eq (s : Fin d → ℝ) (G : Matrix (Fin d) (Fin d) ℂ) :
     pivotTransform s (Gᴴ * G) =
-      ∫ V : Rqc.UG d, gsPhi s (G * star (V : Matrix (Fin d) (Fin d) ℂ)) ∂Rqc.haarU := by
-  unfold pivotTransform gsPhi
+      ∫ V : Rqc.UG d, pivotPowProd s (G * star (V : Matrix (Fin d) (Fin d) ℂ)) ∂Rqc.haarU := by
+  unfold pivotTransform pivotPowProd
   congr 1
   funext V
   have : Rqc.cj V (Gᴴ * G) =
@@ -333,55 +347,65 @@ theorem pivotTransform_eq (s : Fin d → ℝ) (G : Matrix (Fin d) (Fin d) ℂ) :
     simp only [Rqc.cj, Matrix.mul_assoc, Matrix.star_eq_conjTranspose]
   rw [this]
 
+/-- `pivotTransform s 1 = 1` -/
 theorem pivotTransform_one (s : Fin d → ℝ) : pivotTransform s (1 : Matrix (Fin d) (Fin d) ℂ) = 1 := by
   have h := pivotTransform_eq s 1
   rw [Matrix.conjTranspose_one, Matrix.mul_one] at h
   rw [h]
   simp_rw [Matrix.one_mul]
-  have : ∀ V : Rqc.UG d, gsPhi s (star (V : Matrix (Fin d) (Fin d) ℂ)) = 1 := fun V => by
-    rw [← UnitaryGroup.inv_apply]; exact gsPhi_unitary s V⁻¹
+  have : ∀ V : Rqc.UG d, pivotPowProd s (star (V : Matrix (Fin d) (Fin d) ℂ)) = 1 := fun V => by
+    rw [← UnitaryGroup.inv_apply]; exact pivotPowProd_unitary s V⁻¹
   simp [this]
 
 /-- `E_u Φ(N u) = pivotTransform s (N†N)` (inversion invariance) -/
-theorem gs_integral_phi_mul (s : Fin d → ℝ) (N : Matrix (Fin d) (Fin d) ℂ) :
-    ∫ u : Rqc.UG d, gsPhi s (N * (u : Matrix (Fin d) (Fin d) ℂ)) ∂Rqc.haarU =
+theorem integral_pivotPowProd_mul (s : Fin d → ℝ) (N : Matrix (Fin d) (Fin d) ℂ) :
+    ∫ u : Rqc.UG d, pivotPowProd s (N * (u : Matrix (Fin d) (Fin d) ℂ)) ∂Rqc.haarU =
       pivotTransform s (Nᴴ * N) := by
   rw [pivotTransform_eq,
-    ← integral_inv_eq_self (fun u : Rqc.UG d => gsPhi s (N * (u : Matrix (Fin d) (Fin d) ℂ)))]
+    ← integral_inv_eq_self (fun u : Rqc.UG d => pivotPowProd s (N * (u : Matrix (Fin d) (Fin d) ℂ)))]
   simp only [UnitaryGroup.inv_apply]
 
 /-! ## Continuity and integrability -/
 
-theorem gs_continuous_delta {Y : Type*} [TopologicalSpace Y] {F : Y → Matrix (Fin d) (Fin d) ℂ}
-    (hF : Continuous F) (k : ℕ) (hk : k ≤ d) : Continuous fun y => gsDelta k hk (F y) :=
+/-- continuity of the leading minors -/
+theorem continuous_leadingMinor {Y : Type*} [TopologicalSpace Y] {F : Y → Matrix (Fin d) (Fin d) ℂ}
+    (hF : Continuous F) (k : ℕ) (hk : k ≤ d) : Continuous fun y => leadingMinor k hk (F y) :=
   Complex.continuous_re.comp (Continuous.matrix_det (continuous_matrix fun _ _ => hF.matrix_elem _ _))
 
-theorem gs_continuous_phi {Y : Type*} [TopologicalSpace Y] (s : Fin d → ℝ)
+-- deprecated spellings, still used by `RqcLean/Spectral/Psi.lean`; delete once that file uses the new names
+@[deprecated leadingMinor (since := "2026-10-21")]
+abbrev gsDelta (k : ℕ) (hk : k ≤ d) (K : Matrix (Fin d) (Fin d) ℂ) : ℝ := leadingMinor k hk K
+@[deprecated leadingMinor_spec (since := "2026-10-21")] alias gs_det_topLeft_pos := leadingMinor_spec
+@[deprecated continuous_leadingMinor (since := "2026-10-21")] alias gs_continuous_delta := continuous_leadingMinor
+
+/-- continuity of `Φ_s` along continuous families of invertible matrices -/
+theorem continuous_pivotPowProd {Y : Type*} [TopologicalSpace Y] (s : Fin d → ℝ)
     {F : Y → Matrix (Fin d) (Fin d) ℂ} (hF : Continuous F) (hu : ∀ y, IsUnit (F y).det) :
-    Continuous fun y => gsPhi s (F y) := by
+    Continuous fun y => pivotPowProd s (F y) := by
   have hG : Continuous fun y => (F y)ᴴ * F y := hF.matrix_conjTranspose.matrix_mul hF
-  have heq : (fun y => gsPhi s (F y)) = fun y => ∏ i : Fin d,
-      (gsDelta (i + 1) i.isLt ((F y)ᴴ * F y) / gsDelta i i.isLt.le ((F y)ᴴ * F y)) ^ s i := by
+  have heq : (fun y => pivotPowProd s (F y)) = fun y => ∏ i : Fin d,
+      (leadingMinor (i + 1) i.isLt ((F y)ᴴ * F y) / leadingMinor i i.isLt.le ((F y)ᴴ * F y)) ^ s i := by
     funext y
-    unfold gsPhi
-    exact Finset.prod_congr rfl fun i _ => by rw [pivots_eq (gs_posDef_of_isUnit (hu y))]
+    unfold pivotPowProd
+    exact Finset.prod_congr rfl fun i _ => by rw [pivots_eq (posDef_conjTranspose_mul_self_of_isUnit (hu y))]
   rw [heq]
   refine continuous_finsetProd _ fun i _ => ?_
-  refine Continuous.rpow_const ((gs_continuous_delta hG _ _).div (gs_continuous_delta hG _ _)
-    fun y => (gs_det_topLeft_pos (gs_posDef_of_isUnit (hu y)) _ _).2.ne') fun y => Or.inl ?_
-  exact (div_pos (gs_det_topLeft_pos (gs_posDef_of_isUnit (hu y)) _ _).2
-    (gs_det_topLeft_pos (gs_posDef_of_isUnit (hu y)) _ _).2).ne'
+  refine Continuous.rpow_const ((continuous_leadingMinor hG _ _).div (continuous_leadingMinor hG _ _)
+    fun y => (leadingMinor_spec (posDef_conjTranspose_mul_self_of_isUnit (hu y)) _ _).2.ne') fun y => Or.inl ?_
+  exact (div_pos (leadingMinor_spec (posDef_conjTranspose_mul_self_of_isUnit (hu y)) _ _).2
+    (leadingMinor_spec (posDef_conjTranspose_mul_self_of_isUnit (hu y)) _ _).2).ne'
 
-theorem gs_continuous_T {Y : Type*} [TopologicalSpace Y] [FirstCountableTopology Y]
+/-- continuity of `y ↦ pivotTransform s (F(y)ᴴ F(y))` along continuous families of invertible matrices -/
+theorem continuous_pivotTransform_gram {Y : Type*} [TopologicalSpace Y] [FirstCountableTopology Y]
     [LocallyCompactSpace Y] (s : Fin d → ℝ) {F : Y → Matrix (Fin d) (Fin d) ℂ} (hF : Continuous F)
     (hu : ∀ y, IsUnit (F y).det) :
     Continuous fun y => pivotTransform s ((F y)ᴴ * F y) := by
   simp_rw [pivotTransform_eq]
   have h := continuous_parametric_integral_of_continuous (μ := Rqc.haarU (d := d))
-    (f := fun y (V : Rqc.UG d) => gsPhi s (F y * star (V : Matrix (Fin d) (Fin d) ℂ)))
+    (f := fun y (V : Rqc.UG d) => pivotPowProd s (F y * star (V : Matrix (Fin d) (Fin d) ℂ)))
     ?_ isCompact_univ
   · simpa only [Measure.restrict_univ] using h
-  · refine gs_continuous_phi s ((hF.comp continuous_fst).matrix_mul
+  · refine continuous_pivotPowProd s ((hF.comp continuous_fst).matrix_mul
       (Rqc.continuous_coe.comp continuous_snd).star) fun p => ?_
     simp only [Matrix.det_mul]
     exact (hu p.1).mul (Rqc.isUnit_det_star_unitary p.2)
@@ -391,15 +415,15 @@ theorem gs_continuous_T {Y : Type*} [TopologicalSpace Y] [FirstCountableTopology
 variable (B : Matrix (Fin d) (Fin d) ℂ)
 
 /-- **peeling**: `E_u T(N u B) = T(N) T(B)` with `T(G) = pivotTransform s (G†G)` -/
-theorem gs_peel (hB : IsUnit B.det) (s : Fin d → ℝ) (N : Matrix (Fin d) (Fin d) ℂ)
+theorem pivotTransform_peel (hB : IsUnit B.det) (s : Fin d → ℝ) (N : Matrix (Fin d) (Fin d) ℂ)
     (hN : IsUnit N.det) :
     ∫ u : Rqc.UG d, pivotTransform s ((N * ((u : Matrix (Fin d) (Fin d) ℂ) * B))ᴴ *
         (N * ((u : Matrix (Fin d) (Fin d) ℂ) * B))) ∂Rqc.haarU =
       pivotTransform s (Nᴴ * N) * pivotTransform s (Bᴴ * B) := by
   have inner : ∀ V : Rqc.UG d,
-      ∫ u : Rqc.UG d, gsPhi s (N * ((u : Matrix (Fin d) (Fin d) ℂ) * B) *
+      ∫ u : Rqc.UG d, pivotPowProd s (N * ((u : Matrix (Fin d) (Fin d) ℂ) * B) *
         star (V : Matrix (Fin d) (Fin d) ℂ)) ∂Rqc.haarU =
-      gsPhi s (B * star (V : Matrix (Fin d) (Fin d) ℂ)) * pivotTransform s (Nᴴ * N) := by
+      pivotPowProd s (B * star (V : Matrix (Fin d) (Fin d) ℂ)) * pivotTransform s (Nᴴ * N) := by
     intro V
     obtain ⟨Q, R, hR, hQR⟩ := exists_QR_upper (B * star (V : Matrix (Fin d) (Fin d) ℂ))
     have hBV : IsUnit (B * star (V : Matrix (Fin d) (Fin d) ℂ)).det := by
@@ -407,41 +431,41 @@ theorem gs_peel (hB : IsUnit B.det) (s : Fin d → ℝ) (N : Matrix (Fin d) (Fin
     have hRu : IsUnit R.det := by
       rw [hQR, Matrix.det_mul] at hBV
       exact isUnit_of_mul_isUnit_right hBV
-    have h1 : ∀ u : Rqc.UG d, gsPhi s (N * ((u : Matrix (Fin d) (Fin d) ℂ) * B) *
+    have h1 : ∀ u : Rqc.UG d, pivotPowProd s (N * ((u : Matrix (Fin d) (Fin d) ℂ) * B) *
         star (V : Matrix (Fin d) (Fin d) ℂ)) =
-        gsPhi s (N * ((u * Q : Rqc.UG d) : Matrix (Fin d) (Fin d) ℂ)) *
+        pivotPowProd s (N * ((u * Q : Rqc.UG d) : Matrix (Fin d) (Fin d) ℂ)) *
           ∏ i, (‖R i i‖ ^ 2) ^ s i := by
       intro u
       have : N * ((u : Matrix (Fin d) (Fin d) ℂ) * B) * star (V : Matrix (Fin d) (Fin d) ℂ) =
           N * ((u * Q : Rqc.UG d) : Matrix (Fin d) (Fin d) ℂ) * R := by
         rw [Matrix.mul_assoc, Matrix.mul_assoc, hQR, UnitaryGroup.mul_apply, Matrix.mul_assoc,
           Matrix.mul_assoc]
-      rw [this, gsPhi_mul_upper s _ R _ hR hRu]
+      rw [this, pivotPowProd_mul_upper s _ R _ hR hRu]
       rw [Matrix.det_mul]
       exact hN.mul (Rqc.isUnit_det_unitary _)
-    have h2 : gsPhi s (B * star (V : Matrix (Fin d) (Fin d) ℂ)) = ∏ i, (‖R i i‖ ^ 2) ^ s i := by
-      rw [hQR, gsPhi_mul_upper s _ R (Rqc.isUnit_det_unitary Q) hR hRu, gsPhi_unitary, one_mul]
+    have h2 : pivotPowProd s (B * star (V : Matrix (Fin d) (Fin d) ℂ)) = ∏ i, (‖R i i‖ ^ 2) ^ s i := by
+      rw [hQR, pivotPowProd_mul_upper s _ R (Rqc.isUnit_det_unitary Q) hR hRu, pivotPowProd_unitary, one_mul]
     simp_rw [h1]
     rw [integral_mul_const,
-      integral_mul_right_eq_self (fun u : Rqc.UG d => gsPhi s (N * (u : Matrix (Fin d) (Fin d) ℂ))) Q,
-      gs_integral_phi_mul, h2, mul_comm]
+      integral_mul_right_eq_self (fun u : Rqc.UG d => pivotPowProd s (N * (u : Matrix (Fin d) (Fin d) ℂ))) Q,
+      integral_pivotPowProd_mul, h2, mul_comm]
   have hint : Integrable (Function.uncurry fun (u V : Rqc.UG d) =>
-      gsPhi s (N * ((u : Matrix (Fin d) (Fin d) ℂ) * B) * star (V : Matrix (Fin d) (Fin d) ℂ)))
+      pivotPowProd s (N * ((u : Matrix (Fin d) (Fin d) ℂ) * B) * star (V : Matrix (Fin d) (Fin d) ℂ)))
       (Rqc.haarU.prod Rqc.haarU) := by
-    refine Rqc.integrable_of_continuous _ (gs_continuous_phi s ?_ fun p => ?_)
+    refine Rqc.integrable_of_continuous _ (continuous_pivotPowProd s ?_ fun p => ?_)
     · exact (continuous_const.matrix_mul ((Rqc.continuous_coe.comp continuous_fst).matrix_mul
         continuous_const)).matrix_mul (Rqc.continuous_coe.comp continuous_snd).star
     · simp only [Matrix.det_mul]
       exact ((hN.mul ((Rqc.isUnit_det_unitary p.1).mul hB))).mul (Rqc.isUnit_det_star_unitary p.2)
   calc ∫ u : Rqc.UG d, pivotTransform s ((N * ((u : Matrix (Fin d) (Fin d) ℂ) * B))ᴴ *
         (N * ((u : Matrix (Fin d) (Fin d) ℂ) * B))) ∂Rqc.haarU
-      = ∫ u : Rqc.UG d, ∫ V : Rqc.UG d, gsPhi s (N * ((u : Matrix (Fin d) (Fin d) ℂ) * B) *
+      = ∫ u : Rqc.UG d, ∫ V : Rqc.UG d, pivotPowProd s (N * ((u : Matrix (Fin d) (Fin d) ℂ) * B) *
           star (V : Matrix (Fin d) (Fin d) ℂ)) ∂Rqc.haarU ∂Rqc.haarU := by
         simp_rw [pivotTransform_eq]
-    _ = ∫ V : Rqc.UG d, ∫ u : Rqc.UG d, gsPhi s (N * ((u : Matrix (Fin d) (Fin d) ℂ) * B) *
+    _ = ∫ V : Rqc.UG d, ∫ u : Rqc.UG d, pivotPowProd s (N * ((u : Matrix (Fin d) (Fin d) ℂ) * B) *
           star (V : Matrix (Fin d) (Fin d) ℂ)) ∂Rqc.haarU ∂Rqc.haarU :=
         integral_integral_swap hint
-    _ = ∫ V : Rqc.UG d, gsPhi s (B * star (V : Matrix (Fin d) (Fin d) ℂ)) *
+    _ = ∫ V : Rqc.UG d, pivotPowProd s (B * star (V : Matrix (Fin d) (Fin d) ℂ)) *
           pivotTransform s (Nᴴ * N) ∂Rqc.haarU := by
         simp_rw [inner]
     _ = _ := by rw [integral_mul_const, ← pivotTransform_eq, mul_comm]
@@ -582,9 +606,8 @@ theorem posDef_schurC {M : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ} (hM : M.PosDe
 /-! ## Telescoping leading minors -/
 
 theorem pivots_zero (M : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ) :
-    Rqc.pivots M (0 : Fin (k + 1)) = (M 0 0).re := by
-  show Rqc.schurPivot 0 (Nat.succ_pos k) M = (M 0 0).re
-  simp [Rqc.schurPivot]
+    Rqc.pivots M (0 : Fin (k + 1)) = (M 0 0).re :=
+  schurPivot_zero (Nat.succ_pos k) M
 
 theorem topLeft_schurC (M : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ) (k' : ℕ) (hk' : k' ≤ k) :
     Rqc.topLeft k' hk' (schurC M) =
@@ -595,13 +618,13 @@ theorem topLeft_schurC (M : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ) (k' : ℕ) (
   ext i j
   simp only [Rqc.topLeft, schurC, Matrix.of_apply, hc, h0]
 
-theorem gsDelta_succ_eq {M : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ} (hM : M.PosDef) (k' : ℕ)
+theorem leadingMinor_succ_eq {M : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ} (hM : M.PosDef) (k' : ℕ)
     (hk' : k' ≤ k) :
-    Rqc.gsDelta (k' + 1) (Nat.succ_le_succ hk') M = (M 0 0).re * Rqc.gsDelta k' hk' (schurC M) := by
-  have hgsDelta1 : Rqc.gsDelta 1 (Nat.succ_le_succ (Nat.zero_le k)) M = (M 0 0).re := by
-    simp [Rqc.gsDelta, Rqc.topLeft, Matrix.det_fin_one]
+    Rqc.leadingMinor (k' + 1) (Nat.succ_le_succ hk') M = (M 0 0).re * Rqc.leadingMinor k' hk' (schurC M) := by
+  have hgsDelta1 : Rqc.leadingMinor 1 (Nat.succ_le_succ (Nat.zero_le k)) M = (M 0 0).re := by
+    simp [Rqc.leadingMinor, Rqc.topLeft, Matrix.det_fin_one]
   have hM00 : ((M 0 0).re : ℂ) = M 0 0 := by
-    have h3 := (Rqc.gs_det_topLeft_pos hM 1 (Nat.succ_le_succ (Nat.zero_le k))).1
+    have h3 := (Rqc.leadingMinor_spec hM 1 (Nat.succ_le_succ (Nat.zero_le k))).1
     rw [hgsDelta1] at h3
     simpa [Rqc.topLeft, Matrix.det_fin_one] using h3
   set N := Rqc.topLeft (k' + 1) (Nat.succ_le_succ hk') M with hNdef
@@ -610,13 +633,13 @@ theorem gsDelta_succ_eq {M : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ} (hM : M.Pos
   have hNschur : schurC N = Rqc.topLeft k' hk' (schurC M) := (topLeft_schurC M k' hk').symm
   have hNdet : N.det = M 0 0 * (Rqc.topLeft k' hk' (schurC M)).det := by
     rw [det_eq_mul_schurC hNpd, hN00, hNschur]
-  have h1 : ((Rqc.gsDelta (k' + 1) (Nat.succ_le_succ hk') M : ℝ) : ℂ) = N.det :=
-    (Rqc.gs_det_topLeft_pos hM (k' + 1) (Nat.succ_le_succ hk')).1
-  have h2 : ((Rqc.gsDelta k' hk' (schurC M) : ℝ) : ℂ) =
+  have h1 : ((Rqc.leadingMinor (k' + 1) (Nat.succ_le_succ hk') M : ℝ) : ℂ) = N.det :=
+    (Rqc.leadingMinor_spec hM (k' + 1) (Nat.succ_le_succ hk')).1
+  have h2 : ((Rqc.leadingMinor k' hk' (schurC M) : ℝ) : ℂ) =
       (Rqc.topLeft k' hk' (schurC M)).det :=
-    (Rqc.gs_det_topLeft_pos (posDef_schurC hM) k' hk').1
-  have hcast : ((Rqc.gsDelta (k' + 1) (Nat.succ_le_succ hk') M : ℝ) : ℂ)
-      = (((M 0 0).re * Rqc.gsDelta k' hk' (schurC M) : ℝ) : ℂ) := by
+    (Rqc.leadingMinor_spec (posDef_schurC hM) k' hk').1
+  have hcast : ((Rqc.leadingMinor (k' + 1) (Nat.succ_le_succ hk') M : ℝ) : ℂ)
+      = (((M 0 0).re * Rqc.leadingMinor k' hk' (schurC M) : ℝ) : ℂ) := by
     rw [h1, hNdet, ← h2, Complex.ofReal_mul, hM00]
   exact_mod_cast hcast
 
@@ -625,8 +648,8 @@ theorem pivots_succ {M : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ} (hM : M.PosDef)
     Rqc.pivots M j.succ = Rqc.pivots (schurC M) j := by
   have hSchur := posDef_schurC hM
   have h00 : (M 0 0).re ≠ 0 := (Complex.pos_iff.mp hM.diag_pos).1.ne'
-  have hnum := gsDelta_succ_eq hM (j.val + 1) j.isLt
-  have hden := gsDelta_succ_eq hM j.val j.isLt.le
+  have hnum := leadingMinor_succ_eq hM (j.val + 1) j.isLt
+  have hden := leadingMinor_succ_eq hM j.val j.isLt.le
   rw [Rqc.pivots_eq hM, Rqc.pivots_eq hSchur]
   have e1 : ((j.succ : Fin (k + 1)) : ℕ) + 1 = j.val + 1 + 1 := by simp
   have e2 : ((j.succ : Fin (k + 1)) : ℕ) = j.val + 1 := by simp

@@ -515,7 +515,7 @@ theorem varZ_le (hd : 2 ≤ d) (hB : IsUnit B.det)
 /-- `log det A = Σ log(1 + c_i)` -/
 theorem log_det_stepMat (hB : IsUnit B.det) :
     Real.log (stepMat B).det.re = ∑ i, Real.log (1 + stepC B i) := by
-  have hA : (stepMat B).PosDef := Rqc.gs_posDef_of_isUnit hB
+  have hA : (stepMat B).PosDef := Rqc.posDef_conjTranspose_mul_self_of_isUnit hB
   rw [← Rqc.specSum_log hA, Rqc.specSum_of_isHermitian (stepMat_isHermitian B)]
   simp [stepC, stepEig]
 

@@ -53,7 +53,7 @@ theorem dGm_le_P_mat (hd : 0 < d) {X : Mat} (hX : X.PosDef) (a : ℝ) (ha : 0 < 
   have hpos := Rqc.normEig_pos hX
   have hsum := Rqc.normEig_sum hX hd
   have h := dG_le_P hpos hsum a ha
-  rw [Rqc.Gm_of_isHermitian hX.1, m3n_eq_mt hX.1, mhn_eq_normEig hd hX]
+  rw [Rqc.vnGradSq_of_isHermitian hX.1, m3n_eq_mt hX.1, mhn_eq_normEig hd hX]
   exact h
 
 /-- the scalar bracket of Theorem mom (d) with the constants of `dG_le_P` -/

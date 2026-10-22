@@ -9,12 +9,12 @@ import Mathlib.Topology.Instances.Matrix
 # The Frobenius (Hilbert–Schmidt) norm of a square complex matrix
 
 `frobSq M = Σᵢⱼ ‖Mᵢⱼ‖²` and `hs M = √(frobSq M)`, written out elementarily (no scoped norm instance), so
-that every proof unfolds to the double sum.  The Statement-side `ExactEntropyStatement.hs` is bridged to
-`Rqc.hs` by `rfl`; keep the bodies of `frobSq` and `hs` unchanged.
+that every proof unfolds to the double sum.  The bodies of `frobSq` and `hs` must not change: downstream statement files
+identify their own Frobenius norm with `Rqc.hs` by `rfl`.
 
 * `frobSq_nonneg`, `normSq_mulVec_le`: `‖M x‖² ≤ frobSq M ‖x‖²`;
 * `hs_sq`, `hs_nonneg`, `hs_neg`, `hs_sub_comm`, `hs_real_smul`, `continuous_hs`;
-* `trace_conjTranspose_mul_self_eq`: `tr(Mᴴ M) = frobSq M`;
+* `trace_conjTranspose_mul_self_eq`: `tr(Mᴴ M) = frobSq M`; `re_trace_mul_self_eq_frobSq`: `re tr(W W) = frobSq W` for Hermitian `W`;
 * `abs_re_trace_mul_le`: Cauchy-Schwarz `|re tr(A M)| ≤ hs A hs M`;
 * `frobSq_mul_left`, `frobSq_mul_right` (unitary invariance), `frobSq_neg`.
 -/
@@ -65,6 +65,12 @@ theorem trace_conjTranspose_mul_self_eq (M : 𝕄) :
   rw [Finset.sum_comm]
   refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
   rw [Complex.conj_mul']
+
+/-- `re tr(W W) = frobSq W` for Hermitian `W` -/
+theorem re_trace_mul_self_eq_frobSq {W : 𝕄} (hW : Wᴴ = W) : (W * W).trace.re = frobSq W := by
+  have h := trace_conjTranspose_mul_self_eq W
+  rw [hW] at h
+  rw [h, Complex.ofReal_re]
 
 theorem frobSq_mul_left {U : 𝕄} (hU : U ∈ unitaryGroup (Fin d) ℂ) (M : 𝕄) :
     frobSq (U * M) = frobSq M := by

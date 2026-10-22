@@ -46,7 +46,7 @@ theorem trace_stepMat : (stepMat B).trace.re = ∑ i, stepEig B i := by
 
 /-- `y_A > 0` for invertible `B` -/
 theorem stepEig_pos (hB : IsUnit B.det) (i : Fin d) : 0 < stepEig B i :=
-  (Rqc.gs_posDef_of_isUnit hB).eigenvalues_pos i
+  (Rqc.posDef_conjTranspose_mul_self_of_isUnit hB).eigenvalues_pos i
 
 /-- `Σ c = 0` from the trace normalisation `tr A = d` -/
 theorem sum_stepC (htr : (stepMat B).trace.re = d) : ∑ i, stepC B i = 0 := by

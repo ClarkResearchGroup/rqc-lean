@@ -198,7 +198,7 @@ theorem piv_prod_three (hε : Rqc.PowerSums.ε c < 1) :
     have h := CChannel.pivA_det_topLeft_ne_zero U c (Rqc.PowerSums.abs_le_eps c) hε 2 (by omega)
     have e0 : (Fin.castLE (by omega : 2 ≤ k + 3) (0 : Fin 2)) = 0 := by ext; simp
     have e1 : (Fin.castLE (by omega : 2 ≤ k + 3) (1 : Fin 2)) = 1 := by ext; simp
-    rw [← Rqc.pivA_topLeft_one_add, Matrix.det_fin_two] at h
+    rw [← Rqc.topLeft_one_add, Matrix.det_fin_two] at h
     simp only [Rqc.topLeft, e0, e1] at h
     rw [hdet] at h
     exact_mod_cast h

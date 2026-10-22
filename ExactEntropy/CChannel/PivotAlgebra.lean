@@ -1,4 +1,5 @@
 import RqcLean.Matrix.Pivot
+import ExactEntropy.Tools.PivotPerturbation
 import Mathlib.LinearAlgebra.Matrix.Hermitian
 import Mathlib.LinearAlgebra.Matrix.ToLinearEquiv
 import Mathlib.Topology.Instances.Matrix
@@ -25,7 +26,8 @@ Lemma `schur` of `exact_entropy_pivot.tex`. With `Ct := U diag(c) U†` (`|c_i| 
 All squared norms are written `∑ i, ‖x i‖ ^ 2`; quadratic forms `star x ⬝ᵥ A *ᵥ x`.
 -/
 
-open Rqc (colAbove pivA_R_generic pivA_U_mul_star pivA_colAbove_eq pivA_continuous_schurPivot_of_det pivA_det_ne_zero pivA_ext_normSq pivA_normSq_U pivA_normSq_nonneg pivA_normSq_starU pivA_pivot_identity_gen pivA_single_normSq pivA_star_single pivA_sum_castLE_le pivA_topLeft_mulVec pivA_topLeft_one_add pivA_topLeft_quad pivExt schurPivot topLeft)
+open Rqc (colAbove colAbove_eq_mulVec_single continuous_schurPivot_cj sum_norm_sq_extendByZero sum_norm_sq_unitary_mulVec sum_norm_sq_nonneg sum_norm_sq_unitary_star_mulVec sum_norm_sq_single star_single_one sum_castLE_le topLeft_mulVec topLeft_one_add topLeft_quad extendByZero schurPivot topLeft)
+open PivotPerturbation (remainder_bounds det_one_add_ne_zero schurPivot_one_add_sub_one)
 open Matrix MeasureTheory
 
 namespace CChannel
@@ -79,7 +81,7 @@ variable {ε : ℝ}
 /-- `|Re x† Ct x| ≤ ε |x|²` -/
 theorem pivA_quad_re_le (hε : ∀ i, |c i| ≤ ε) (x : Fin d → ℂ) :
     |(star x ⬝ᵥ pivCt U c *ᵥ x).re| ≤ ε * ∑ i, ‖x i‖ ^ 2 := by
-  rw [pivA_quad_eq, Complex.ofReal_re, ← pivA_normSq_starU U x, Finset.mul_sum]
+  rw [pivA_quad_eq, Complex.ofReal_re, ← sum_norm_sq_unitary_star_mulVec U x, Finset.mul_sum]
   refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun i _ => ?_)
   rw [abs_mul, abs_pow, abs_norm]
   exact mul_le_mul_of_nonneg_right (hε i) (sq_nonneg _)
@@ -95,7 +97,7 @@ theorem pivA_quad_norm_le (hε : ∀ i, |c i| ≤ ε) (x : Fin d → ℂ) :
 /-- `|Ct x|² ≤ ε² |x|²` -/
 theorem pivA_mulVec_normSq_le (hε : ∀ i, |c i| ≤ ε) (x : Fin d → ℂ) :
     ∑ i, ‖(pivCt U c *ᵥ x) i‖ ^ 2 ≤ ε ^ 2 * ∑ i, ‖x i‖ ^ 2 := by
-  rw [pivA_Ct_mulVec, pivA_normSq_U, ← pivA_normSq_starU U x, Finset.mul_sum]
+  rw [pivA_Ct_mulVec, sum_norm_sq_unitary_mulVec, ← sum_norm_sq_unitary_star_mulVec U x, Finset.mul_sum]
   refine Finset.sum_le_sum fun i _ => ?_
   rw [norm_mul, mul_pow, Complex.norm_real, Real.norm_eq_abs]
   exact mul_le_mul_of_nonneg_right (pow_le_pow_left₀ (abs_nonneg _) (hε i) 2) (sq_nonneg _)
@@ -103,37 +105,37 @@ theorem pivA_mulVec_normSq_le (hε : ∀ i, |c i| ≤ ε) (x : Fin d → ℂ) :
 /-- compression: `|Re u† C' u| ≤ ε |u|²` -/
 theorem pivA_topLeft_quad_re_le (k : ℕ) (hk : k ≤ d) (hε : ∀ i, |c i| ≤ ε) (u : Fin k → ℂ) :
     |(star u ⬝ᵥ topLeft k hk (pivCt U c) *ᵥ u).re| ≤ ε * ∑ i, ‖u i‖ ^ 2 := by
-  rw [pivA_topLeft_quad, ← pivA_ext_normSq k hk u]
+  rw [topLeft_quad, ← sum_norm_sq_extendByZero k hk u]
   exact pivA_quad_re_le U c hε _
 
 /-- compression: `|u† C' u| ≤ ε |u|²` -/
 theorem pivA_topLeft_quad_norm_le (k : ℕ) (hk : k ≤ d) (hε : ∀ i, |c i| ≤ ε) (u : Fin k → ℂ) :
     ‖star u ⬝ᵥ topLeft k hk (pivCt U c) *ᵥ u‖ ≤ ε * ∑ i, ‖u i‖ ^ 2 := by
-  rw [pivA_topLeft_quad, ← pivA_ext_normSq k hk u]
+  rw [topLeft_quad, ← sum_norm_sq_extendByZero k hk u]
   exact pivA_quad_norm_le U c hε _
 
 /-- compression: `|C' u|² ≤ ε² |u|²` -/
 theorem pivA_topLeft_mulVec_normSq_le (k : ℕ) (hk : k ≤ d) (hε : ∀ i, |c i| ≤ ε) (u : Fin k → ℂ) :
     ∑ i, ‖(topLeft k hk (pivCt U c) *ᵥ u) i‖ ^ 2 ≤ ε ^ 2 * ∑ i, ‖u i‖ ^ 2 := by
-  simp only [pivA_topLeft_mulVec]
-  refine (pivA_sum_castLE_le k hk (fun j => ‖(pivCt U c *ᵥ pivExt k hk u) j‖ ^ 2)
+  simp only [topLeft_mulVec]
+  refine (sum_castLE_le k hk (fun j => ‖(pivCt U c *ᵥ extendByZero k hk u) j‖ ^ 2)
     (fun _ => sq_nonneg _)).trans ?_
-  rw [← pivA_ext_normSq k hk u]
+  rw [← sum_norm_sq_extendByZero k hk u]
   exact pivA_mulVec_normSq_le U c hε _
 
 /-- `|b|² ≤ ε²` -/
 theorem pivA_colAbove_normSq_le (hε : ∀ i, |c i| ≤ ε) (k : ℕ) (hk : k < d) :
     ∑ i, ‖colAbove k hk (pivCt U c) i‖ ^ 2 ≤ ε ^ 2 := by
-  simp only [pivA_colAbove_eq]
-  refine (pivA_sum_castLE_le k hk.le (fun j => ‖(pivCt U c *ᵥ Pi.single ⟨k, hk⟩ 1) j‖ ^ 2)
+  simp only [colAbove_eq_mulVec_single]
+  refine (sum_castLE_le k hk.le (fun j => ‖(pivCt U c *ᵥ Pi.single ⟨k, hk⟩ 1) j‖ ^ 2)
     (fun _ => sq_nonneg _)).trans ?_
   refine (pivA_mulVec_normSq_le U c hε _).trans (le_of_eq ?_)
-  rw [pivA_single_normSq, mul_one]
+  rw [sum_norm_sq_single, mul_one]
 
 /-- `|Re Ct_jj| ≤ ε` -/
 theorem pivA_diag_re_le (hε : ∀ i, |c i| ≤ ε) (j : Fin d) : |(pivCt U c j j).re| ≤ ε := by
   have h := pivA_quad_re_le U c hε (Pi.single j 1)
-  rwa [pivA_star_single, single_one_dotProduct, mulVec_single_one, pivA_single_normSq, mul_one] at h
+  rwa [star_single_one, single_one_dotProduct, mulVec_single_one, sum_norm_sq_single, mul_one] at h
 
 /-- the `y`-form: `U diag(1 + c) U† = 1 + Ct` -/
 theorem pivA_cj_one_add :
@@ -144,7 +146,7 @@ theorem pivA_cj_one_add :
     ext i
     simp
   rw [this, pivCt, Rqc.cj, Rqc.cj, Matrix.mul_add, Matrix.add_mul, Matrix.mul_one,
-    pivA_U_mul_star]
+    Matrix.mem_unitaryGroup_iff.mp U.2]
 
 end Ct
 
@@ -159,7 +161,7 @@ variable (U : Rqc.UG d) (c : Fin d → ℝ) {ε : ℝ}
 /-- `1 + C'` is invertible -/
 theorem pivA_det_topLeft_ne_zero (hε : ∀ i, |c i| ≤ ε) (hε1 : ε < 1) (k : ℕ) (hk : k ≤ d) :
     (1 + topLeft k hk (pivCt U c)).det ≠ 0 :=
-  pivA_det_ne_zero _ hε1 (pivA_topLeft_quad_re_le U c k hk hε)
+  det_one_add_ne_zero _ hε1 (pivA_topLeft_quad_re_le U c k hk hε)
 
 /-- **Lemma schur (ii)**: `π_k(1 + Ct) − 1 = Ct_kk − |b|² + b† C' b − R` -/
 theorem pivA_pivot_identity (hε : ∀ i, |c i| ≤ ε) (hε1 : ε < 1) (k : ℕ) (hk : k < d) :
@@ -170,7 +172,7 @@ theorem pivA_pivot_identity (hε : ∀ i, |c i| ≤ ε) (hε1 : ε < 1) (k : ℕ
         - (star (colAbove k hk (pivCt U c)) ⬝ᵥ (topLeft k hk.le (pivCt U c) *
             topLeft k hk.le (pivCt U c) * (1 + topLeft k hk.le (pivCt U c))⁻¹) *ᵥ
             colAbove k hk (pivCt U c)).re :=
-  pivA_pivot_identity_gen k hk _ (pivA_det_topLeft_ne_zero U c hε hε1 k hk.le)
+  schurPivot_one_add_sub_one k hk _ (pivA_det_topLeft_ne_zero U c hε hε1 k hk.le)
 
 /-- **Lemma schur (iii)**: `0 ≤ R ≤ ε²/(1−ε) |b|²` -/
 theorem pivA_R_bounds (hε : ∀ i, |c i| ≤ ε) (hε1 : ε < 1) (k : ℕ) (hk : k < d) :
@@ -181,7 +183,7 @@ theorem pivA_R_bounds (hε : ∀ i, |c i| ≤ ε) (hε1 : ε < 1) (k : ℕ) (hk 
             topLeft k hk.le (pivCt U c) * (1 + topLeft k hk.le (pivCt U c))⁻¹) *ᵥ
             colAbove k hk (pivCt U c)).re
       ≤ ε ^ 2 / (1 - ε) * ∑ i, ‖colAbove k hk (pivCt U c) i‖ ^ 2 := by
-  obtain ⟨h0, h1⟩ := pivA_R_generic _ (pivA_topLeft_isHermitian U c k hk.le) hε1
+  obtain ⟨h0, h1⟩ := remainder_bounds _ (pivA_topLeft_isHermitian U c k hk.le) hε1
     (pivA_topLeft_quad_re_le U c k hk.le hε) (colAbove k hk (pivCt U c))
   refine ⟨h0, h1.trans ?_⟩
   rw [div_mul_eq_mul_div]
@@ -196,7 +198,7 @@ theorem pivA_schurPivot_mem' (hε : ∀ i, |c i| ≤ ε) (hε4 : ε ≤ 1 / 4) (
   have hid := pivA_pivot_identity U c hε hε1 k hk
   have ha := abs_le.1 (pivA_diag_re_le U c hε ⟨k, hk⟩)
   have hB := pivA_colAbove_normSq_le U c hε k hk
-  have hB0 := pivA_normSq_nonneg (colAbove k hk (pivCt U c))
+  have hB0 := sum_norm_sq_nonneg (colAbove k hk (pivCt U c))
   have hq := abs_le.1 (pivA_topLeft_quad_re_le U c k hk.le hε (colAbove k hk (pivCt U c)))
   obtain ⟨hR0, hR1⟩ := pivA_R_bounds U c hε hε1 k hk
   have hc : ε ^ 2 / (1 - ε) ≤ 1 / 12 := by
@@ -230,8 +232,8 @@ variable (c : Fin d → ℝ) {ε : ℝ}
 theorem pivA_continuous_schurPivot (hε : ∀ i, |c i| ≤ ε) (hε1 : ε < 1) (k : ℕ) (hk : k < d) :
     Continuous fun U : Rqc.UG d =>
       schurPivot k hk (Rqc.cj U (diagonal fun i => ((1 + c i : ℝ) : ℂ))) := by
-  refine pivA_continuous_schurPivot_of_det _ k hk fun U => ?_
-  rw [pivA_cj_one_add, pivA_topLeft_one_add]
+  refine continuous_schurPivot_cj _ k hk fun U => ?_
+  rw [pivA_cj_one_add, topLeft_one_add]
   exact pivA_det_topLeft_ne_zero U c hε hε1 k hk.le
 
 theorem pivA_integrable_schurPivot (hε : ∀ i, |c i| ≤ ε) (hε1 : ε < 1) (k : ℕ) (hk : k < d) :

@@ -5,7 +5,7 @@ import RqcLean.Analysis.Gronwall
 import RqcLean.Haar.Twirl2Real
 import RqcLean.Matrix.Frobenius
 import RqcLean.Matrix.Basic
-import RqcLean.Matrix.SqrtResolvent
+import ExactEntropy.Tools.SqrtResolvent
 import RqcLean.Matrix.UnitaryInvariant
 import RqcLean.Spectral.PowerSums
 
@@ -18,12 +18,12 @@ Throughout, `C` is Hermitian and traceless with `−ε ⪯ C ⪯ ε`, `C′ = cp
 * degree-2 twirl glue (real forms, general Hermitian `P, Q`) from `RqcLean.Haar.Twirl2Real`:
   `int_reTrCp_zero`, `int_reTrCp_sq`, `int_reTrCp_mul` (`∫ tr(PC′) tr(QC′) = k(tr PQ − tr P tr Q/d)`),
   `int_reTrCpCp_sq`, `int_reTrCpCp_mul` (`∫ tr(PC′QC′) = k(tr P tr Q − tr PQ/d)`);
-* pathwise: `abs_re_trace_le` (`|tr(PX)| ≤ ε tr P` for `P ⪰ 0`, `±X ⪯ ε`), `m2n_path_le`;
+* pathwise: `Rqc.abs_re_trace_mul_le_of_bounds` (`|tr(PX)| ≤ ε tr P` for `P ⪰ 0`, `±X ⪯ ε`), `m2n_path_le`;
 * **`P1_m2n_le`**: `P1 B m2n Y ≤ m2n Y (1 + β₂κ/d) + κ/(1−ε)²`, `β₂ = 4ε/(1−ε)`;
 * **`Em2n_le`**: `E m̃₂(X_t) ≤ e^{0.125 τ/d} (1 + τ/(1−ε)²)`, `τ = κ t`.
 -/
 
-open Rqc.SqrtResolvent
+open SqrtResolvent
 open Matrix MeasureTheory Rqc
 open scoped ComplexOrder
 
@@ -122,7 +122,9 @@ theorem m2n_path_le (hT : 0 < Tr F) {C' : Mat} (hC' : C'.IsHermitian) {ε : ℝ}
   have hq0 : 0 ≤ q := by
     have := (Gam_sq_psd F).trace_nonneg
     exact (Complex.nonneg_iff.mp this).1
-  have hL : |(Gam F * Gam F * C').trace.re| ≤ ε * q := abs_re_trace_le (Gam_sq_psd F) hlo hhi
+  have hL : |(Gam F * Gam F * C').trace.re| ≤ ε * q := by
+    have h := Rqc.abs_re_trace_mul_le_of_bounds hlo hhi (Gam_sq_psd F)
+    rwa [Matrix.trace_mul_comm C' (Gam F * Gam F)] at h
   have hl : |(Gam F * Gam F * (C' - a • (1 : Mat))).trace.re| ≤ 2 * ε * q := by
     rw [re_trace_lin]
     have := abs_sub (Gam F * Gam F * C').trace.re (a * q)

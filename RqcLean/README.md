@@ -31,7 +31,7 @@ Build with `lake build RqcLean` (Mathlib `403547f`, Lean `v4.34.0-rc2`; see `../
 `schurC`, Harish-Chandra), `Rqc.Spherical` (alternants, `vand`, `staircase`, `shift`, alternant-form `psi`), `Rqc.Spectral`
 (pivot-transform `psi`, `HarishChandra`, `master`), `Rqc.CharFormula`, `Rqc.PowerSums` (`p`, `ε`, `κ`), `Rqc.Poincare`
 (proof of the Poincare inequality), `Rqc.Chain`, `Rqc.LogConvex`,
-`Rqc.EulerMaclaurin`, `Rqc.LogTaylor`, `Rqc.SqrtResolvent`. Check the file header of a module for its namespace; `open Rqc.PowerSums` etc.
+`Rqc.EulerMaclaurin`, `Rqc.LogTaylor`. Check the file header of a module for its namespace; `open Rqc.PowerSums` etc.
 
 **Objects.**
 - `UG d := Matrix.unitaryGroup (Fin d) ℂ` (an `abbrev`, `d` explicit). Matrices are `Matrix (Fin d) (Fin d) ℂ`, always
@@ -74,7 +74,7 @@ without saying so.
 ratio; they are equal at simple spectra by Harish-Chandra. `Rqc.LogConvex.momentMean` is a scalar moment (`NoisyA.mt` in the
 project is a matrix function). `Rqc.DiagMoments.E_k3` is `E[C̃_aa² C̃_bb]`, `E_k3_closed` is `E[C̃_aa C̃_bb²]` (roles
 swapped). `Rqc.krausMap K X = ∑ Kᵢ X Kᵢ†` is Φ (Schrödinger picture) and `Rqc.krausAdj K X = ∑ Kᵢ† X Kᵢ` is Φ* (Heisenberg
-picture); the effect chain steps with Φ*. `vnEntropy`, `vnGradSq` keep the historic lemma prefixes `Sm_`, `Gm_`. `twirl`, `twirl2g`, `twirl2` are
+picture); the effect chain steps with Φ*. `twirl`, `twirl2g`, `twirl2` are
 degree 1, mixed degree 2, and the diagonal case `B = A`.
 
 ## 3. Module map
@@ -104,22 +104,19 @@ degree 1, mixed degree 2, and the diagonal case `B = A`.
 ### Matrix
 | Module | Provides |
 |---|---|
-| `Matrix/Basic` | `tr (PQ)ⁿ = tr (QP)ⁿ`; traces of Hermitian products are real; `0 ≤ re tr(PQ)` for PSD |
+| `Matrix/Basic` | `tr (PQ)ⁿ = tr (QP)ⁿ`; traces of Hermitian products are real; `0 ≤ re tr(PQ)` for PSD; `Σ‖xᵢ‖²` and isometries (`trace_conj_of_isometry`); `Gᴴ G`, `G Gᴴ` positive definite for invertible `G` |
 | `Matrix/Frobenius` | `frobSq M = Σ‖Mᵢⱼ‖²`, `hs M = √frobSq M`, unitary invariance, `‖Mx‖² ≤ frobSq M ‖x‖²`, `\|re tr(AM)\| ≤ hs A hs M` |
 | `Matrix/SpecSum` | `specSum f X = Σ f(λᵢ)`, `specIn a b`, continuity of spectral sums, closedness of `specIn`, `Σ λᵢ = re tr`, `Σ log λᵢ = log re det` |
 | `Matrix/UnitaryInvariant` | `IsSpectral f` (unitary invariance), same charpoly ⇒ unitarily similar, `f(MM†) = f(M†M)`, `eig_mul_conj_eq` |
-| `Matrix/Frame` | spectral theorem `spec_eq`, `conjDiag U x = U diag(x) U*`, the frame `F` of a PSD matrix and Gram-word traces |
+| `Matrix/Frame` | spectral theorem `spec_eq`, `conjDiag U x = U diag(x) U*` (`conjDiag_mul_conjDiag`, `trace_conjDiag`, …), the frame `F` of a PSD matrix and Gram-word traces |
 | `Matrix/Loewner` | Loewner-order micro-lemmas: quadratic forms (Cauchy-Schwarz `abs_re_quad_le`), eigenvalue/diagonal bounds (`psd_sub_of_eig_ge/le`), `-c ⪯ H ⪯ c ⇒ H² ⪯ c²` |
-| `Matrix/TracePower` | Peierls-Jensen, monotonicity of `tr Xⁿ`, PSD Minkowski/Hölder, Kraus noise bounds |
-| `Matrix/Poly` | matrix polynomials in a real parameter (`IsPolyMat`), `(X + tM)ⁿ` coefficients, tail and coefficient bounds |
+| `Matrix/TracePower` | Peierls-Jensen, monotonicity of `tr Xⁿ`, `tr Xⁿ = Σ λᵢⁿ`, PSD Minkowski/Hölder |
 | `Matrix/AffSq` | affine-invariant form `affSq X E = re tr(X⁻¹ E X⁻¹ E)` and its diagonal formula |
 | `Matrix/Log` | `mlog`, resolvent `(H + u)⁻¹`, `log x = ∫₀^∞ (1/(1+u) - 1/(x+u)) du`, matrix path formula |
-| `Matrix/SqrtResolvent` | `√y` as a resolvent integral; "Lemma R at α = 1/2" (trace-concavity Taylor bound for `Σ√μᵢ`) |
-| `Matrix/Klein` | von Neumann entropy `vnEntropy`, Klein's inequality, `Drel`, two-sided Klein bound `klein2`, Loewner modulus |
+| `Matrix/Klein` | von Neumann entropy `vnEntropy`, `vnGradSq`, Klein's inequality, `Drel`, two-sided Klein bound `klein2`, Loewner modulus `vnEntropy_loewner_log` |
 | `Matrix/EntropyGrad` | gradient `gradS` of the entropy, sandwich norm `sandwichNormSq`, Klein's inequality in gradient form `klein_grad`, Jensen for entrywise matrix integrals |
-| `Matrix/SchurTest` | Schur test for the logarithm term: `schur_bound`, `logterm_hs_le` |
-| `Matrix/Pivot` | top-left blocks, `colAbove`, Schur pivot `schurPivot`, generic pivot algebra (`pivA_*`) |
-| `Matrix/Cholesky` | `pivots` as minor ratios, QR (`exists_QR`), `pivotTransform`, Haar peeling `gs_peel`, Schur complement `HC.schurC` |
+| `Matrix/Pivot` | top-left blocks `topLeft`, `colAbove`, Schur pivot `schurPivot`, extension by zero from the block, continuity of `U ↦ π_k(U D U†)` |
+| `Matrix/Cholesky` | `pivots` as minor ratios, QR (`exists_QR`), `pivotTransform`, Haar peeling `pivotTransform_peel`, Schur complement `HC.schurC` |
 
 ### Haar
 | Module | Provides |
@@ -301,15 +298,12 @@ For a finite family `K : ι → M_d(ℂ)` (no trace preservation assumed): `krau
   `pivots_upperTriangular_conj`.
 - **Klein and entropy.** `vnEntropy X` = entropy of `X/tr X`. `klein` (eigenbasis form), `klein_mlog`:
   `re tr(ρ' log ρ) ≤ re tr(ρ' log ρ')` for states; `Drel_nonneg`, `Drel_le_log` (`ρ' ⪯ rρ ⇒ D(ρ'‖ρ) ≤ log r`);
-  `klein2`: `S(X') - S(X) ≤ √(vnGradSq X · affSq X (X'-X)) · tr X / tr X'`; `S_loewner_log`: `Y ≥ aX`, `Y ≤ bX ⇒
-  |S X - S Y| ≤ (b/a - a/b) log d`; `gradS`, `trace_mul_gradS`, `Nw_gradS`.
+  `klein2`: `S(X') - S(X) ≤ √(vnGradSq X · affSq X (X'-X)) · tr X / tr X'`; `vnEntropy_loewner_log`: `Y ≥ aX`, `Y ≤ bX ⇒
+  |S X - S Y| ≤ (b/a - a/b) log d`; `gradS`, `trace_mul_gradS`, `sandwichNormSq_gradS`.
 - **Matrix logarithm.** `mlog`, `mlog_mono`, `mlog_smul`; `integral_log_resolvent`; `re_trace_mlog_eq_integral`
-  (`re tr(Y log A) = ∫₀^∞ re tr(Y((1+u)⁻¹ - (A+u)⁻¹)) du`); `log_diff_eq_iint` (path formula with domination `norm_phi_le`);
-  `schur_bound`, `logterm_hs_le` (`hs(M†(log(M(1+C)M†) - log MM†)M) ≤ (1-ε)⁻¹ √re tr(ΓCΓC)`);
-  `SqrtResolvent.sqrt_eq_integral`, `SqrtResolvent.lemmaR_half`.
+  (`re tr(Y log A) = ∫₀^∞ re tr(Y((1+u)⁻¹ - (A+u)⁻¹)) du`); `log_diff_eq_iint` (path formula with domination `norm_phi_le`).
 - **Loewner and trace powers.** `sq_le_of_bounds`, `posDef_mem_specIn`, `diag_conj_bounds`, `affSq_le_of_ge`;
-  `peierls` (`(re u†Yu)ⁿ ≤ (re u†u)ⁿ⁻¹ re u†Yⁿu`), `trace_pow_mono` (`0 ⪯ X ⪯ Y ⇒ tr Xⁿ ≤ tr Yⁿ`), `psd_minkowski`, `psd_holder_le`,
-  `noise_pow_le` (Kraus sums with `ΣKK† ⪯ η`, `ΣK†K ⪯ η`: `tr 𝒩(σ)ⁿ ≤ ηⁿ tr σⁿ`), `IsPolyMat` with `coeff_bound`, `poly_tail_le`.
+  `peierls` (`(re u†Yu)ⁿ ≤ (re u†u)ⁿ⁻¹ re u†Yⁿu`), `trace_pow_mono` (`0 ⪯ X ⪯ Y ⇒ tr Xⁿ ≤ tr Yⁿ`), `psd_minkowski`, `psd_holder_le`.
 
 ### 4.11 Scalar analysis and tail bounds (`Analysis/*`, `Probability/*`)
 `abs_mul_log_le`, `gibbs`, `klein_pointwise`, `Sent_le_log`; relative entropy (`Analysis/KL`): `mul_log_div_eq`,
@@ -338,7 +332,7 @@ For a finite family `K : ι → M_d(ℂ)` (no trace preservation assumed): `krau
   `Noisy/TheoremA/`): 16 of its 32 files import the core. The step, the chain and `Ek` of `Noisy/Statement.lean` are
   `Rqc.krausAdj`, `Rqc.Chain.chain` and `Rqc.Chain.kernelPow` (`effStep_eq_krausAdj`, `chain_eq_chain`, `Ek_eq_kernelPow` in
   `Noisy/ProofP.lean`), so `integral_chain`, the Markov step, restart and almost-sure nonvanishing come from `Circuit/Chain` and
-  `Channel/{Kraus,EffectChain}`. Theorem A uses `Analysis.{Gronwall,Moments}`, `Haar.Twirl2`, `Matrix.{Basic,Frame,Loewner,Poly,
+  `Channel/{Kraus,EffectChain}`. Theorem A uses `Analysis.{Gronwall,Moments}`, `Haar.Twirl2`, `Matrix.{Basic,Frame,Loewner,
   SpecSum,TracePower}`, with `Channel.Kraus` entering in `Noisy/TheoremA/Pathwise.lean`; `Noisy/ProofN.lean` uses `Analysis.KL`.
 - **`PcgLean/`** (perfect-matching ensemble, Theorem 1.1, classical probability on a ring of bits) imports only `Analysis/KL`
   (Gibbs, Bernoulli KL, `x log(x/y)` identities, via `PcgLean/Imports.lean`); there is no mathematical dependency beyond these

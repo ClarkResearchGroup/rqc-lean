@@ -90,7 +90,7 @@ All in the core: alternants and `master_pointwise` (`RqcLean/Spectral/Alternant.
 ## §2 The process as a random walk (`sec:walk`)
 - `Walk/Process.lean` — the walk `W_t = U_t B ⋯ U_1 B`, `X_t = W_t†W_t`, path measure `Walk.P t`.
 - `Walk/Chain.lean` — `Walk.X` is the `Rqc.Chain` of the step `B`, newest gate first (`X_cons`, `X_eq_chain`, `integral_X_eq_chain`).
-- `Walk/GramSchmidt.lean` — Theorem mult via the Gram–Schmidt (Iwasawa) walk (pivots, QR and the peeling step `gs_peel` are in
+- `Walk/GramSchmidt.lean` — Theorem mult via the Gram–Schmidt (Iwasawa) walk (pivots, QR and the peeling step `pivotTransform_peel` are in
   `RqcLean/Matrix/Cholesky.lean`).
 - `Walk/Moments.lean` — exact moments `E Z`, `E Z²`, `E m̂₂`, `E m̂₂²` (`Em2sq_exact`), `E D̂` (`cor:moments`, `cor:ED`, `lem:det`),
   `E_trace_rpow`.
@@ -128,6 +128,15 @@ The determinant floor, log-ratio bound and Chebyshev split are in `Tools/` (`Det
 
 ## §7 Assembly (`sec:assembly`)
 - `Main.lean` — **Theorem 2** `Main.main_explicit` and **Theorem 1** `Main.main_clean`.
+
+## Tools (`Tools/`)
+Matrix analysis that serves one argument of this library and is therefore not in the core (`RqcLean/Matrix/*` keeps the generic parts):
+- `Tools/PivotPerturbation.lean` — the pivot of `1 + C` for a small Hermitian `C`: invertibility of `1 + C'`, the remainder bound
+  `0 ≤ b†C'²(1+C')⁻¹b ≤ |C'b|²/(1−ε)` and the Schur-complement identity (used by `CChannel/PivotAlgebra.lean`).
+- `Tools/SchurTest.lean` — the Schur test for the logarithm term `hs(M†(log(M(1+C)M†) − log MM†)M) ≤ (1−ε)⁻¹ √re tr(ΓCΓC)`
+  (used by `Route2/Increment.lean`).
+- `Tools/SqrtResolvent.lean` — `√y` as an integral of resolvents and Lemma R at `α = ½` (used by `Od/StepM2.lean`, `StepM3.lean`,
+  `StepMh.lean`).
 
 ## Variance of `S_t`
 

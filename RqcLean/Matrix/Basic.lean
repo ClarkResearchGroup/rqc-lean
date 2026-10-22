@@ -5,12 +5,17 @@ import Mathlib.Analysis.Matrix.Order
 import Mathlib.Analysis.Complex.Order
 
 /-!
-# Basic facts on traces of complex matrices
+# Basic facts on traces, vector norms and Gram matrices of complex matrices
 
 * `Rqc.mul_pow_succ_eq`, `Rqc.trace_pow_mul_comm`: `(PQ)^{n+1} = P (QP)^n Q` and `tr (PQ)ⁿ = tr (QP)ⁿ`;
 * `Rqc.trace_mul_herm_real`, `Rqc.trace_mul_eq_ofReal`: the trace of a product of two Hermitian matrices is
   real (the two orientations of the same fact); `Rqc.trace_eq_ofReal`: the trace of a Hermitian matrix is real;
-* `Rqc.re_trace_mul_nonneg`: `0 ≤ re tr (P Q)` for positive semidefinite `P, Q`.
+* `Rqc.re_trace_mul_nonneg`: `0 ≤ re tr (P Q)` for positive semidefinite `P, Q`;
+* `Rqc.trace_conj_of_isometry`, `Rqc.conj_mul_conj_of_isometry`: conjugation by an isometry `Vᴴ V = 1`;
+* squared Euclidean norms: `Rqc.re_star_dotProduct_self` (`re ⟨x, x⟩ = Σ ‖xᵢ‖²`),
+  `Rqc.sum_norm_sq_mulVec_of_isometry` (`Mᴴ M = 1` preserves `Σ ‖xᵢ‖²`);
+* `Rqc.posDef_conjTranspose_mul_self_of_isUnit`, `Rqc.posDef_mul_conjTranspose_self_of_isUnit`: `Gᴴ G` and `G Gᴴ` are
+  positive definite for invertible `G`.
 -/
 
 open Matrix
@@ -65,5 +70,61 @@ theorem re_trace_mul_nonneg {P Q : Matrix (Fin d) (Fin d) ℂ} (hP : P.PosSemide
   exact (Complex.nonneg_iff.mp h).1
 
 end PsdTrace
+
+section Isometry
+
+/-- `V X Vᴴ · V Z Vᴴ = V (X Z) Vᴴ` for an isometry `Vᴴ V = 1` -/
+theorem conj_mul_conj_of_isometry {V : Matrix (Fin d) (Fin d) ℂ} (hV : Vᴴ * V = 1)
+    (X Z : Matrix (Fin d) (Fin d) ℂ) : V * X * Vᴴ * (V * Z * Vᴴ) = V * (X * Z) * Vᴴ := by
+  simp only [Matrix.mul_assoc]
+  rw [← Matrix.mul_assoc Vᴴ V, hV, Matrix.one_mul]
+
+/-- `tr(V X Vᴴ) = tr X` for an isometry `Vᴴ V = 1` -/
+theorem trace_conj_of_isometry {V : Matrix (Fin d) (Fin d) ℂ} (hV : Vᴴ * V = 1)
+    (X : Matrix (Fin d) (Fin d) ℂ) : (V * X * Vᴴ).trace = X.trace := by
+  rw [Matrix.trace_mul_comm, ← Matrix.mul_assoc, hV, Matrix.one_mul]
+
+end Isometry
+
+section VectorNorm
+
+variable {n : Type*} [Fintype n]
+
+/-- `⟨x, x⟩ = Σᵢ ‖xᵢ‖²` as a complex number -/
+theorem star_dotProduct_self_eq (x : n → ℂ) : star x ⬝ᵥ x = ((∑ i, ‖x i‖ ^ 2 : ℝ) : ℂ) := by
+  simp only [dotProduct, Pi.star_apply, Complex.star_def, Complex.conj_mul', Complex.ofReal_sum,
+    Complex.ofReal_pow]
+
+/-- `re ⟨x, x⟩ = Σᵢ ‖xᵢ‖²` -/
+theorem re_star_dotProduct_self (x : n → ℂ) : (star x ⬝ᵥ x).re = ∑ i, ‖x i‖ ^ 2 := by
+  rw [star_dotProduct_self_eq, Complex.ofReal_re]
+
+theorem sum_norm_sq_nonneg (x : n → ℂ) : 0 ≤ ∑ i, ‖x i‖ ^ 2 :=
+  Finset.sum_nonneg fun _ _ => sq_nonneg _
+
+/-- `Mᴴ M = 1` preserves the Euclidean norm -/
+theorem sum_norm_sq_mulVec_of_isometry [DecidableEq n] (M : Matrix n n ℂ) (hM : Mᴴ * M = 1)
+    (x : n → ℂ) : ∑ i, ‖(M *ᵥ x) i‖ ^ 2 = ∑ i, ‖x i‖ ^ 2 := by
+  rw [← re_star_dotProduct_self, ← re_star_dotProduct_self, star_mulVec, ← dotProduct_mulVec,
+    mulVec_mulVec, hM, one_mulVec]
+
+end VectorNorm
+
+section GramPosDef
+
+open scoped ComplexOrder
+
+/-- `Gᴴ G` is positive definite for invertible `G` -/
+theorem posDef_conjTranspose_mul_self_of_isUnit {G : Matrix (Fin d) (Fin d) ℂ} (hG : IsUnit G.det) :
+    (Gᴴ * G).PosDef :=
+  Matrix.PosDef.conjTranspose_mul_self G (Matrix.mulVec_injective_of_isUnit ((Matrix.isUnit_iff_isUnit_det G).2 hG))
+
+/-- `G Gᴴ` is positive definite for invertible `G` -/
+theorem posDef_mul_conjTranspose_self_of_isUnit {G : Matrix (Fin d) (Fin d) ℂ} (hG : IsUnit G.det) :
+    (G * Gᴴ).PosDef := by
+  have := posDef_conjTranspose_mul_self_of_isUnit (G := Gᴴ) (by rw [det_conjTranspose]; exact hG.star)
+  simpa using this
+
+end GramPosDef
 
 end Rqc

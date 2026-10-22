@@ -107,7 +107,7 @@ theorem dGm_split_z23 {d : ℕ} {X : Matrix (Fin d) (Fin d) ℂ} (hX : X.PosDef)
     rw [hm3, Rqc.specSum_of_isHermitian hX.1]
     exact div_nonneg (Finset.sum_nonneg fun j _ => by have := hp j; positivity) hdR.le
   have hGb := Variance.Gbar_nonneg hd
-  rw [Rqc.Gm_of_isHermitian hX.1]
+  rw [Rqc.vnGradSq_of_isHermitian hX.1]
   refine split_real_23 d Z m2 m3 a _ _ hZ0 hm20 hm30 ha hGb hdR.le ?_ ?_
   · intro _
     have hpw := Variance.Pointwise.dG_pointwise hpos hsum a ha

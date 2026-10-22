@@ -20,14 +20,14 @@ Conventions (checked numerically, `route2_note.tex` §3 with the factor form of 
   (`∇S(Y) = −L(Y/tr Y)/tr Y`): `Sm(Y + tE) = Sm Y + t·re tr(gradS Y · E) + O(t²)`.
   Defined by the continuous functional calculus (`cfc Real.log`), no derivative;
   `gradS_eq_eig` is the eigen form.
-* `Nw Y W = re tr(Y W Y Wᴴ)` (`= ‖Y^{1/2} W Y^{1/2}‖₂²`); `Nw Y (gradS Y) = Gm Y` (`Nw_gradS`),
+* `Nw Y W = re tr(Y W Y Wᴴ)` (`= ‖Y^{1/2} W Y^{1/2}‖₂²`); `Nw Y (gradS Y) = Gm Y` (`sandwichNormSq_gradS`),
   `tr(Y gradS Y) = 0` (`trace_mul_gradS`).
 * `push B k V Y = W_Vᴴ Y W_V` (`W = Walk.W`): the state after the `k` steps `V` started at `Y`,
   so `Pk B f k Y = ∫ f (push B k V Y) ∂P k` (`Pk_eq_integral`).
 * `gradPk B k Y = E_V[W_V gradS(push V Y) W_Vᴴ]` (entrywise integrals over `Walk.P k`), the gradient
   of `Pk B Sm k` at `Y`.  With `Y = N₀ = GᴴG` (`step_swap`), the note's `Z̄ = G (gradPk B k N₀) Gᴴ`,
   whose linear term is `re tr(Z̄ C′)` and whose squared HS norm is `Nw N₀ (gradPk B k N₀)`
-  (`frobSq_conj_eq_Nw`).
+  (`frobSq_conj_eq_sandwichNormSq`).
 * Jensen: `Nw Y (gradPk B k Y) ≤ Pk B Gm k Y` (`Nw_gradPk_le`) and, for differences,
   `Nw Y (gradPk B k Y′ − gradPk B k Y) ≤ ∫ Nw (push V Y) (gradS (push V Y′) − gradS (push V Y))`
   (`jensen_N`).
@@ -179,10 +179,10 @@ theorem Nw_gradPk_le {B : Mat} (hB : IsUnit B.det) (k : ℕ) {Y : Mat} (hY : Y.P
   have hW := Walk.continuous_W B k
   have hg : Continuous fun V : Fin k → Rqc.UG d => gradS (push B k V Y) :=
     continuousOn_gradS.comp_continuous (continuous_push_left B k Y) fun V => push_posDef hB k V hY
-  refine (Nw_mint_le hY hW hg).trans (le_of_eq ?_)
+  refine (sandwichNormSq_mint_le hY hW hg).trans (le_of_eq ?_)
   rw [Pk_eq_integral WinReg_Gm hB k hY]
   refine integral_congr_ae (Filter.Eventually.of_forall fun V => ?_)
-  exact Nw_gradS (push_posDef hB k V hY)
+  exact sandwichNormSq_gradS (push_posDef hB k V hY)
 
 /-- **Jensen for differences** (`jensen_N`):
 `Nw Y (gradPk Y′ − gradPk Y) ≤ E_V Nw (push V Y) (gradS (push V Y′) − gradS (push V Y))`. -/
@@ -202,7 +202,7 @@ theorem jensen_N {B : Mat} (hB : IsUnit B.det) (k : ℕ) {Y Y' : Mat} (hY : Y.Po
       = fun V => Walk.W B k V * (gradS (push B k V Y') - gradS (push B k V Y)) * (Walk.W B k V)ᴴ := by
     funext V; rw [Matrix.mul_sub, Matrix.sub_mul]
   rw [e]
-  exact Nw_mint_le hY hW ((hg hY').sub (hg hY))
+  exact sandwichNormSq_mint_le hY hW ((hg hY').sub (hg hY))
 
 /-- **Fubini** between a Haar `U`-integral and the `k`-step path integral -/
 theorem EU_swap (k : ℕ) {Φ : Rqc.UG d → (Fin k → Rqc.UG d) → ℝ}

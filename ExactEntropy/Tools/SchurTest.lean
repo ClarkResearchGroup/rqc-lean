@@ -21,7 +21,7 @@ import Mathlib.Topology.Instances.Matrix
 Setting: `M` invertible, `Γ = Mᴴ M`, `C` Hermitian with `−ε ⪯ C ⪯ ε` (explicit `PosSemidef` hypotheses), `0 ≤ ε < 1`,
 and the linear path `Ω_s = M Mᴴ + s • M C Mᴴ = M (1 + sC) Mᴴ`.
 
-* `Rqc.schur_weight_le : ∫₀^∞ lμ/((l+u)(μ+u)) du ≤ √(lμ)`;
+* `SchurTest.schur_weight_le : ∫₀^∞ lμ/((l+u)(μ+u)) du ≤ √(lμ)`;
 * `sqP`, `isqP`: `(1 + sC)^{±1/2}`, written explicitly in the eigenbasis of `C` (no CFC square root);
 * `schur_bound : |∫₀^∞ φ(s,u) du| ≤ (1−ε)⁻¹ · hs W · √(re tr(ΓCΓC))` for every `s ∈ [0,1]`;
 * `logterm_hs_le : hs(Mᴴ(log(M(1+C)Mᴴ) − log(MMᴴ))M) ≤ (1−ε)⁻¹ √(re tr(ΓCΓC))`.
@@ -29,7 +29,9 @@ and the linear path `Ω_s = M Mᴴ + s • M C Mᴴ = M (1 + sC) Mᴴ`.
 
 noncomputable section
 
-namespace Rqc
+open Rqc
+
+namespace SchurTest
 
 section
 open MeasureTheory Filter Topology
@@ -97,20 +99,21 @@ def isqP {C : Mat} (hC : C.IsHermitian) (s : ℝ) : Mat :=
   Rqc.conjDiag (hC.eigenvectorUnitary : Mat) (fun i => (Real.sqrt (1 + s * hC.eigenvalues i))⁻¹)
 
 theorem sqP_herm {C : Mat} (hC : C.IsHermitian) (s : ℝ) : (sqP hC s)ᴴ = sqP hC s :=
-  fr_conjTranspose _ _
+  conjTranspose_conjDiag _ _
 theorem isqP_herm {C : Mat} (hC : C.IsHermitian) (s : ℝ) : (isqP hC s)ᴴ = isqP hC s :=
-  fr_conjTranspose _ _
+  conjTranspose_conjDiag _ _
 
 theorem sqP_mul_sqP {C : Mat} (hC : C.IsHermitian) {s : ℝ}
     (hp : ∀ i, 0 ≤ 1 + s * hC.eigenvalues i) :
     sqP hC s * sqP hC s = 1 + s • C := by
   have hU := hC.eigenvectorUnitary.2
   unfold sqP
-  rw [fr_mul_fr hU]
+  rw [conjDiag_mul_conjDiag hU]
   have e : (fun i => Real.sqrt (1 + s * hC.eigenvalues i) * Real.sqrt (1 + s * hC.eigenvalues i))
       = fun i => s * hC.eigenvalues i + 1 := by
     funext i; rw [Real.mul_self_sqrt (hp i)]; ring
-  rw [e, ← fr_add_smul_one hU, ← smul_fr, ← spectral_fr hC, real_smul_eq]
+  rw [e, ← conjDiag_add_smul_one hU, ← smul_conjDiag,
+    show conjDiag (hC.eigenvectorUnitary : Mat) hC.eigenvalues = C from (spec_eq hC).symm, real_smul_eq]
   simp only [Complex.ofReal_one, one_smul]; abel
 
 theorem sqP_mul_isqP {C : Mat} (hC : C.IsHermitian) {s : ℝ}
@@ -118,22 +121,22 @@ theorem sqP_mul_isqP {C : Mat} (hC : C.IsHermitian) {s : ℝ}
     sqP hC s * isqP hC s = 1 := by
   have hU := hC.eigenvectorUnitary.2
   unfold sqP isqP
-  rw [fr_mul_fr hU]
+  rw [conjDiag_mul_conjDiag hU]
   have e : (fun i => Real.sqrt (1 + s * hC.eigenvalues i) * (Real.sqrt (1 + s * hC.eigenvalues i))⁻¹)
       = fun _ => 1 := by
     funext i; exact mul_inv_cancel₀ (Real.sqrt_pos.2 (hp i)).ne'
-  rw [e, fr_one hU]
+  rw [e, conjDiag_one hU]
 
 theorem isqP_mul_sqP {C : Mat} (hC : C.IsHermitian) {s : ℝ}
     (hp : ∀ i, 0 < 1 + s * hC.eigenvalues i) :
     isqP hC s * sqP hC s = 1 := by
   have hU := hC.eigenvectorUnitary.2
   unfold sqP isqP
-  rw [fr_mul_fr hU]
+  rw [conjDiag_mul_conjDiag hU]
   have e : (fun i => (Real.sqrt (1 + s * hC.eigenvalues i))⁻¹ * Real.sqrt (1 + s * hC.eigenvalues i))
       = fun _ => 1 := by
     funext i; exact inv_mul_cancel₀ (Real.sqrt_pos.2 (hp i)).ne'
-  rw [e, fr_one hU]
+  rw [e, conjDiag_one hU]
 
 theorem trace_diag_formula (A E : Mat) (δ : Fin d → ℂ) :
     (A * diagonal δ * E * diagonal δ).trace = ∑ i, ∑ j, A i j * δ j * E j i * δ i := by
@@ -258,7 +261,7 @@ theorem schur_bound {M W C : Mat} (hM : IsUnit M.det) (hC : C.IsHermitian) {ε :
     conv_lhs => rw [hMJ]
     rw [conjTranspose_mul, hQh]
   obtain ⟨σ, hσdef⟩ : ∃ σ : Mat, σ = Jᴴ * J := ⟨_, rfl⟩
-  have hσ : σ.PosDef := hσdef ▸ posDef_cmul hJ
+  have hσ : σ.PosDef := hσdef ▸ posDef_conjTranspose_mul_self_of_isUnit ((Matrix.isUnit_iff_isUnit_det J).mp hJ)
   have hσP : σ = P * (Mᴴ * M) * P := by
     rw [hσdef, hJdef, conjTranspose_mul, hPh]; simp only [Matrix.mul_assoc]
   set V₂ : Mat := (hσ.1.eigenvectorUnitary : Mat) with hV₂
@@ -275,10 +278,10 @@ theorem schur_bound {M W C : Mat} (hM : IsUnit M.det) (hC : C.IsHermitian) {ε :
     intro u hu
     have hR1 : IsUnit (J * Jᴴ + u • (1 : Mat)).det :=
       (Matrix.isUnit_iff_isUnit_det _).mp
-        ((posDef_mulc hJ).add_posSemidef (PosSemidef.one.smul hu)).isUnit
+        ((posDef_mul_conjTranspose_self_of_isUnit ((Matrix.isUnit_iff_isUnit_det J).mp hJ)).add_posSemidef (PosSemidef.one.smul hu)).isUnit
     have hR2 : IsUnit (Jᴴ * J + u • (1 : Mat)).det :=
       (Matrix.isUnit_iff_isUnit_det _).mp
-        ((posDef_cmul hJ).add_posSemidef (PosSemidef.one.smul hu)).isUnit
+        ((posDef_conjTranspose_mul_self_of_isUnit ((Matrix.isUnit_iff_isUnit_det J).mp hJ)).add_posSemidef (PosSemidef.one.smul hu)).isUnit
     have hpt := push_through J u hR1 hR2
     rw [← hσdef] at hpt
     set R := Rqc.resolventAt (J * Jᴴ) u with hR
@@ -291,7 +294,7 @@ theorem schur_bound {M W C : Mat} (hM : IsUnit M.det) (hC : C.IsHermitian) {ε :
     have hres : Rqc.resolventAt σ u * σ = V₂ * diagonal δ * V₂ᴴ := by
       have hne : ∀ k, hσ.1.eigenvalues k + u ≠ 0 := fun k => by linarith [hlp k]
       rw [res_eig hσ.1 u hne]
-      conv_lhs => arg 2; rw [eig_self hσ.1]
+      conv_lhs => arg 2; rw [spec_eq hσ.1, Matrix.star_eq_conjTranspose]
       rw [← hV₂, ← hlam]
       calc V₂ * diagonal (fun k => (((lam k + u)⁻¹ : ℝ) : ℂ)) * V₂ᴴ
             * (V₂ * diagonal (fun i => (lam i : ℂ)) * V₂ᴴ)
@@ -415,16 +418,6 @@ theorem schur_bound {M W C : Mat} (hM : IsUnit M.det) (hC : C.IsHermitian) {ε :
 
 /-! ## The logarithm term -/
 
-theorem mlog_conjTranspose (X : Mat) : (mlog X)ᴴ = mlog X := by
-  by_cases hX : X.IsHermitian
-  · rw [mlog_eq_eig hX]; exact fr_conjTranspose _ _
-  · simp [mlog, hX]
-
-theorem frobSq_herm {W : Mat} (hW : Wᴴ = W) : (W * W).trace.re = Rqc.frobSq W := by
-  have h := Rqc.trace_conjTranspose_mul_self_eq W
-  rw [hW] at h
-  rw [h, Complex.ofReal_re]
-
 /-- **The logarithm term** (`route2_alt`, Proposition log, crude form):
 `‖Mᴴ(log(M(1+C)Mᴴ) − log(MMᴴ))M‖₂ ≤ (1−ε)⁻¹ √(re tr(ΓCΓC))`, `Γ = MᴴM`. -/
 theorem logterm_hs_le {M C : Mat} (hM : IsUnit M.det) (hC : C.IsHermitian) {ε : ℝ}
@@ -433,13 +426,12 @@ theorem logterm_hs_le {M C : Mat} (hM : IsUnit M.det) (hC : C.IsHermitian) {ε :
     Rqc.hs (Mᴴ * (mlog (M * (1 + C) * Mᴴ) - mlog (M * Mᴴ)) * M)
       ≤ (1 - ε)⁻¹ * Real.sqrt ((Mᴴ * M * C * (Mᴴ * M) * C).trace.re) := by
   have hε1' : 0 < 1 - ε := by linarith
-  have hMu : IsUnit M := (Matrix.isUnit_iff_isUnit_det M).mpr hM
   set W := Mᴴ * (mlog (M * (1 + C) * Mᴴ) - mlog (M * Mᴴ)) * M with hWdef
   have hWh : Wᴴ = W := by
     rw [hWdef]
     simp only [conjTranspose_mul, conjTranspose_conjTranspose, conjTranspose_sub, mlog_conjTranspose,
       Matrix.mul_assoc]
-  obtain ⟨a, ha, hpsd⟩ := exists_shift_psd (posDef_mulc hMu)
+  obtain ⟨a, ha, hpsd⟩ := exists_shift_psd (posDef_mul_conjTranspose_self_of_isUnit hM)
   have hc : 0 < (1 - ε) * a := mul_pos hε1' ha
   have hΩ : ∀ s ∈ Icc (0:ℝ) 1,
       (M * Mᴴ + s • (M * C * Mᴴ) - ((1 - ε) * a) • (1 : Mat)).PosSemidef := by
@@ -457,7 +449,7 @@ theorem logterm_hs_le {M C : Mat} (hM : IsUnit M.det) (hC : C.IsHermitian) {ε :
   have hsum : M * (1 + C) * Mᴴ = M * Mᴴ + M * C * Mᴴ := by
     simp only [Matrix.mul_add, Matrix.add_mul, Matrix.mul_one]
   have key := log_diff_eq_iint_conj W M hc hΩ
-  rw [← hsum, ← hWdef, frobSq_herm hWh] at key
+  rw [← hsum, ← hWdef, re_trace_mul_self_eq_frobSq hWh] at key
   have hbd : ∀ s ∈ Set.uIoc (0:ℝ) 1, ‖∫ u in Ioi (0:ℝ), Rqc.resolventPhi (M * W * Mᴴ) (M * Mᴴ) (M * C * Mᴴ) s u‖
       ≤ (1 - ε)⁻¹ * Rqc.hs W * Real.sqrt ((Mᴴ * M * C * (Mᴴ * M) * C).trace.re) := by
     intro s hs
@@ -477,6 +469,10 @@ theorem logterm_hs_le {M C : Mat} (hM : IsUnit M.det) (hC : C.IsHermitian) {ε :
 
 end
 
-end Rqc
+end SchurTest
 
 end
+
+#print axioms SchurTest.schur_weight_le
+#print axioms SchurTest.schur_bound
+#print axioms SchurTest.logterm_hs_le

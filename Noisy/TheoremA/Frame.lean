@@ -14,7 +14,6 @@ Plan `thmA_formal_plan.md`, §0 Decision 4 and §4 row `Frame`. For `σ ⪰ 0` w
 Loewner bounds (real scalars, `ε • 1` as in `NF`):
 * `herm_sq_bounds`: if `a ⪯ H ⪯ b` (`H` Hermitian) and `lo ≤ x² ≤ hi` on `[a, b]`, then `lo ⪯ H² ⪯ hi`;
 * `monC_bounds`: `‖B − 1‖ ≤ ε ≤ 1` (Loewner form) ⇒ `−3ε ⪯ C_B ⪯ 3ε`;
-* `sq_le_four`: `−2 ⪯ H ⪯ 2` ⇒ `H² ⪯ 4` (used for `B_s = 1 + s(B − 1)` in `Pathwise`);
 * `frame_monitor_bounds`: `−c ⪯ C ⪯ c` ⇒ `−cΓ ⪯ F† C F ⪯ cΓ`.
 
 `tr (PQ)ⁿ = tr (QP)ⁿ` is `Rqc.trace_pow_mul_comm` (`RqcLean/Matrix/Basic.lean`).
@@ -48,12 +47,6 @@ theorem monC_bounds {B : Mat} (hB : B.IsHermitian) {ε : ℝ} (hε : 0 ≤ ε) (
   · convert h1 using 1; rw [sub_smul, one_smul]; abel
   · convert h2 using 1; rw [add_smul, one_smul]; abel
 
-/-- `−2 ⪯ H ⪯ 2` ⇒ `H·H ⪯ 4` -/
-theorem sq_le_four {H : Mat} (hH : H.IsHermitian) (hlo : (H - (-2 : ℝ) • (1 : Mat)).PosSemidef)
-    (hhi : ((2 : ℝ) • (1 : Mat) - H).PosSemidef) : ((4 : ℝ) • (1 : Mat) - H * H).PosSemidef :=
-  (herm_sq_bounds hH hlo hhi (lo := 0) (hi := 4) (fun x hx1 hx2 => by
-    constructor <;> nlinarith)).2
-
 /-- **Frame form of the monitoring letter**: `−c ⪯ C ⪯ c` ⇒ `−cΓ ⪯ F† C F ⪯ cΓ` (`Γ = F† F`). -/
 theorem frame_monitor_bounds (F : Mat) {C : Mat} {c : ℝ} (hlo : (C + c • (1 : Mat)).PosSemidef)
     (hhi : (c • (1 : Mat) - C).PosSemidef) :
@@ -68,5 +61,4 @@ theorem frame_monitor_bounds (F : Mat) {C : Mat} {c : ℝ} (hlo : (C + c • (1 
 end NoisyA
 
 #print axioms NoisyA.monC_bounds
-#print axioms NoisyA.sq_le_four
 #print axioms NoisyA.frame_monitor_bounds

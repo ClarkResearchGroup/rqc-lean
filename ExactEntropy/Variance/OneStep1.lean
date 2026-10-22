@@ -94,17 +94,17 @@ theorem quad_comm_bound_R {C R : Mat} {ε : ℝ} (hε0 : 0 ≤ ε) (hC : Cᴴ = 
     (hup : (ε • (1 : Mat) - C).PosSemidef) (hlo : (ε • (1 : Mat) + C).PosSemidef)
     (hR : R ∈ unitaryGroup (Fin d) ℂ) (x : Fin d → ℂ) :
     |(star x ⬝ᵥ ((R * C * Rᴴ - C) *ᵥ x)).re| ≤ min (2 * ε * hs (R - 1)) (2 * ε) * Rqc.vecNormSq x := by
-  rw [min_mul_of_nonneg _ _ (nsq_nonneg x)]
+  rw [min_mul_of_nonneg _ _ (vecNormSq_nonneg x)]
   refine le_min ?_ ?_
   · exact (abs_re_quad_le _ x).trans
-      (mul_le_mul_of_nonneg_right (hs_conj_sub_le hε0 hC hup hlo hR) (nsq_nonneg x))
+      (mul_le_mul_of_nonneg_right (hs_conj_sub_le hε0 hC hup hlo hR) (vecNormSq_nonneg x))
   · have hRR : Rᴴᴴ * Rᴴ = 1 := by
       rw [conjTranspose_conjTranspose]; exact mem_unitaryGroup_iff.mp hR
     have e1 : (star x ⬝ᵥ ((R * C * Rᴴ) *ᵥ x)).re = (star (Rᴴ *ᵥ x) ⬝ᵥ (C *ᵥ (Rᴴ *ᵥ x))).re := by
       rw [← quad_congr, conjTranspose_conjTranspose]
     have h1 := abs_re_quad_C hup hlo (Rᴴ *ᵥ x)
     have h2 := abs_re_quad_C hup hlo x
-    rw [nsq_unitary hRR, ← e1] at h1
+    rw [vecNormSq_mulVec_of_isometry hRR, ← e1] at h1
     rw [re_quad_sub]
     have := abs_sub _ _ |>.trans (add_le_add h1 h2)
     linarith

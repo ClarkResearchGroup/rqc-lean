@@ -142,12 +142,12 @@ theorem Pk_Sm_props (hd : 0 < d) {B : Mat} (hB : IsUnit B.det) (k : ℕ) :
     IsSpectral (Pk B Rqc.vnEntropy k) ∧ Modulus (Pk B Rqc.vnEntropy k) (Real.log d) := by
   induction k with
   | zero =>
-    refine ⟨Sm_spectral, ?_⟩
+    refine ⟨isSpectral_vnEntropy, ?_⟩
     intro X Y a b hX ha hab h1 h2
     have hY : Y.PosDef := by
       have e : Y = a • X + (Y - a • X) := by abel
       rw [e]; exact (hX.smul ha).add_posSemidef h1
-    exact S_loewner_log hd hX hY ha hab h1 h2
+    exact vnEntropy_loewner_log hd hX hY ha hab h1 h2
   | succ k ih =>
     obtain ⟨hs, hm⟩ := ih
     rw [Pk_succ']

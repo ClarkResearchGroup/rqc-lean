@@ -5,6 +5,9 @@ import ExactEntropy.Tools.DetFloor
 import ExactEntropy.Tools.EulerMaclaurinKernel
 import ExactEntropy.Tools.PowerSumBounds
 import ExactEntropy.Tools.ConfluentWeights
+import ExactEntropy.Tools.PivotPerturbation
+import ExactEntropy.Tools.SchurTest
+import ExactEntropy.Tools.SqrtResolvent
 import ExactEntropy.CChannel.Zeta4
 import ExactEntropy.CChannel.Zeta4Proof
 import ExactEntropy.CChannel.Em2SqAlg

@@ -9,14 +9,13 @@ import RqcLean.Matrix.Klein
 # The two-sided Klein bound and `G = |∇_aff S|²` (plan §0(b))
 
 * `Gm X`: `G` of the normalised state `X / tr X`, `Σ ρᵢ² (log ρᵢ + S)²` with `ρᵢ = λᵢ/Σλ`
-  (`0` off the Hermitian matrices); `Gm_of_isHermitian` identifies it with `Pointwise.G` on the
+  (`0` off the Hermitian matrices); `vnGradSq_of_isHermitian` identifies it with `Pointwise.G` on the
   normalised eigenvalue vector (`normEig`), and `normEig_pos`, `normEig_sum` give the hypotheses of
-  the `Pointwise` bounds; `Sm_eq_Sent` is the matching statement for `Sm`.
-* `Gm_nonneg`, `Gm_spectral`;
-* `Gm_eq_specSum`: `Gm` through unnormalised spectral sums (for PD `X`), whence
-  `continuousOn_Gm` (on `specIn a b`, `0 < a`), `continuous_Gm_comp`, `continuous_Gm_X`.
-* `klein2`: for `X, X' ≻ 0`, `Sm X' − Sm X ≤ √(Gm X · affSq X (X' − X)) · tr X / tr X'`,
-  and `klein2_symm` (roles swapped).
+  the `Pointwise` bounds; `vnEntropy_eq_Sent` is the matching statement for `Sm`.
+* `vnGradSq_nonneg`, `isSpectral_vnGradSq`;
+* `vnGradSq_eq_specSum`: `Gm` through unnormalised spectral sums (for PD `X`), whence
+  `continuousOn_vnGradSq` (on `specIn a b`, `0 < a`), `continuous_vnGradSq_comp`, `continuous_Gm_X`.
+* `klein2`: for `X, X' ≻ 0`, `Sm X' − Sm X ≤ √(Gm X · affSq X (X' − X)) · tr X / tr X'`.
 * `mt_normEig` (`m̃ₙ = m̂ₙ/Zⁿ` for `l = normEig X`), `Gbar_nonneg`: the two facts about `Pointwise.mt`, `Pointwise.Gbar` that
   the pointwise splits of `Tier2` and `Route2` use.
 -/
@@ -38,7 +37,7 @@ local notation "Mat" => Matrix (Fin d) (Fin d) ℂ
 /-- `Gm` along the walk is continuous in the path -/
 theorem continuous_Gm_X (B : Mat) (hB : IsUnit B.det) (t : ℕ) :
     Continuous fun U => Rqc.vnGradSq (Walk.X B t U) :=
-  continuous_Gm_comp (Walk.winLo_pos B t) (Walk.continuous_X B t) (Walk.X_mem_specIn B hB t)
+  continuous_vnGradSq_comp (Walk.winLo_pos B t) (Walk.continuous_X B t) (Walk.X_mem_specIn B hB t)
 
 /-- with `l = normEig X`, `m̃ₙ = m̂ₙ / Zⁿ` (`m̂ₙ = tr Xⁿ / d`, `Z = tr X / d`) -/
 theorem mt_normEig {X : Mat} (hX : X.PosDef) (hd : 0 < d) (n : ℕ) :
