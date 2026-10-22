@@ -23,7 +23,7 @@ namespace Route2
 
 /-- pointwise threshold split at `z`: good event `Z ≥ z` (bound from `dG_pointwise` with
 `m̃ₙ = m̂ₙ/Zⁿ`), bad event `Z < z` (`dG ≤ dḠ`, `(Z-1)² ≥ (1-z)²`). -/
-theorem split_real (z d Z m2 m3 a g Gb : ℝ) (hz : 0 < z) (hz1 : z < 1) (hZ : 0 < Z)
+theorem split_real (z d Z m2 m3 a g Gb : ℝ) (hz : 0 < z) (hz1 : z < 1)
     (hm2 : 0 ≤ m2) (hm3 : 0 ≤ m3) (ha : 0 < a) (hGb : 0 ≤ Gb) (hd : 0 ≤ d)
     (hgood : z ≤ Z → g ≤ (1065 / 1000 : ℝ) * a + (2148 / 1000 : ℝ) * (m3 / Z ^ 3) / a
         + 2 * (m2 / Z ^ 2) * Real.log a ^ 2)
@@ -55,14 +55,14 @@ theorem split_real (z d Z m2 m3 a g Gb : ℝ) (hz : 0 < z) (hz1 : z < 1) (hZ : 0
     linarith
 
 /-- `z = 2/3`: constants `7.25 ≥ 2.148·27/8`, `4.5 = 2·(3/2)²`, `9 = (1-z)⁻²`. -/
-theorem split_real_23 (d Z m2 m3 a g Gb : ℝ) (hZ : 0 < Z)
+theorem split_real_23 (d Z m2 m3 a g Gb : ℝ)
     (hm2 : 0 ≤ m2) (hm3 : 0 ≤ m3) (ha : 0 < a) (hGb : 0 ≤ Gb) (hd : 0 ≤ d)
     (hgood : 2 / 3 ≤ Z → g ≤ (1065 / 1000 : ℝ) * a + (2148 / 1000 : ℝ) * (m3 / Z ^ 3) / a
         + 2 * (m2 / Z ^ 2) * Real.log a ^ 2)
     (hbad : g ≤ d * Gb) :
     g ≤ (1065 / 1000 : ℝ) * a + (29 / 4 : ℝ) * m3 / a + (9 / 2 : ℝ) * m2 * Real.log a ^ 2
         + 9 * d * Gb * (Z - 1) ^ 2 := by
-  have h := split_real (2 / 3) d Z m2 m3 a g Gb (by norm_num) (by norm_num) hZ hm2 hm3 ha hGb hd
+  have h := split_real (2 / 3) d Z m2 m3 a g Gb (by norm_num) (by norm_num) hm2 hm3 ha hGb hd
     hgood hbad
   have hlog : 0 ≤ Real.log a ^ 2 := sq_nonneg _
   have e1 : (2148 / 1000 : ℝ) * (m3 / (2 / 3) ^ 3) / a ≤ (29 / 4 : ℝ) * m3 / a := by
@@ -108,7 +108,7 @@ theorem dGm_split_z23 {d : ℕ} {X : Matrix (Fin d) (Fin d) ℂ} (hX : X.PosDef)
     exact div_nonneg (Finset.sum_nonneg fun j _ => by have := hp j; positivity) hdR.le
   have hGb := Variance.Gbar_nonneg hd
   rw [Rqc.vnGradSq_of_isHermitian hX.1]
-  refine split_real_23 d Z m2 m3 a _ _ hZ0 hm20 hm30 ha hGb hdR.le ?_ ?_
+  refine split_real_23 d Z m2 m3 a _ _ hm20 hm30 ha hGb hdR.le ?_ ?_
   · intro _
     have hpw := Variance.Pointwise.dG_pointwise hpos hsum a ha
     rw [Variance.mt_normEig hX hd0, Variance.mt_normEig hX hd0] at hpw
@@ -137,7 +137,7 @@ def finalBound (d Gb τ ε : ℝ) : ℝ :=
 
 /-! ## Numerical lemmas -/
 
-theorem inv_one_sub_le {ε : ℝ} (hε0 : 0 ≤ ε) (hε : ε ≤ 1 / 33) : 1 / (1 - ε) ≤ 33 / 32 := by
+theorem inv_one_sub_le {ε : ℝ} (hε : ε ≤ 1 / 33) : 1 / (1 - ε) ≤ 33 / 32 := by
   rw [div_le_iff₀ (by linarith)]; linarith
 
 theorem deltaEps_le {ε : ℝ} (hε0 : 0 ≤ ε) (hε : ε ≤ 1 / 33) : deltaEps ε ≤ 1 / 16 := by

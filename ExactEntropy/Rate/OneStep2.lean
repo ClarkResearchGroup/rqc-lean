@@ -863,7 +863,7 @@ private theorem os2_theta_core {a N P R e q ζ z : ℝ} (he2 : e ^ 2 ≤ 1 / 108
 satisfies `|t log θ_m + τ/d²| ≤ (τ(m−1)/d)·1.037ε² + (τ/d²)(1.002q + 0.008ε²)`
 (`d ≥ 16`, `ε ≤ 1/33`; `Ψ_m = ζ_m + E[u x_m]`, `P3`, `zeta_bounds`, `|log θ − (θ−1)| ≤ (θ−1)²` for
 `|θ − 1| ≤ 1/2`). -/
-theorem P3_theta (B : Matrix (Fin d) (Fin d) ℂ) (hB : IsUnit B.det)
+theorem P3_theta (B : Matrix (Fin d) (Fin d) ℂ)
     (htr : (Setting.stepMat B).trace.re = d) (hd : 16 ≤ d)
     (hε : Rqc.PowerSums.ε (Setting.stepC B) ≤ 1 / 33) (hp2 : 0 < Rqc.PowerSums.p (Setting.stepC B) 2)
     (t : ℕ) (m : ℕ) (hm : 3 ≤ m) (hmd : m ≤ d) :
@@ -875,7 +875,6 @@ theorem P3_theta (B : Matrix (Fin d) (Fin d) ℂ) (hB : IsUnit B.det)
       |t * Real.log (Psi B m / OneStep.zeta B m) + τ / (d : ℝ) ^ 2|
         ≤ τ * ((m : ℝ) - 1) / d * (1.037 * ε ^ 2) + τ / (d : ℝ) ^ 2 * (1.002 * q + 0.008 * ε ^ 2) := by
   intro κ τ ε q
-  clear hB
   set c := Setting.stepC B with hc
   have hc0 : ∑ i, c i = 0 := Setting.sum_stepC B htr
   have hε0 : 0 ≤ ε := norm_nonneg c

@@ -114,7 +114,7 @@ theorem isUnit_det_of_ε_lt_one (B : Matrix (Fin d) (Fin d) ℂ) (h : ε B < 1) 
 
 /-! ## Continuity and integrability of `S`; the variance `VarS` -/
 
-theorem continuous_S (B : Matrix (Fin d) (Fin d) ℂ) (hB : IsUnit B.det) (hd : 0 < d) (t : ℕ) :
+theorem continuous_S (B : Matrix (Fin d) (Fin d) ℂ) (hB : IsUnit B.det) (t : ℕ) :
     Continuous (S B t) := by
   have h := Variance.WinReg_Sm.continuous_X hB t
   convert h using 1
@@ -125,12 +125,12 @@ instance (t : ℕ) : IsProbabilityMeasure (pathMeasure (d := d) t) := by
   rw [pathMeasure_eq]; infer_instance
 
 /-- `S_t` has an integrable centred square on the path space (`S_t` is continuous on a compact space) -/
-theorem integrable_centred_sq (B : Matrix (Fin d) (Fin d) ℂ) (hB : IsUnit B.det) (hd : 0 < d) (t : ℕ) (m : ℝ) :
+theorem integrable_centred_sq (B : Matrix (Fin d) (Fin d) ℂ) (hB : IsUnit B.det) (t : ℕ) (m : ℝ) :
     Integrable (fun V => (S B t V - m) ^ 2) (pathMeasure t) := by
   rw [pathMeasure_eq]
-  exact Rqc.integrable_of_continuous _ (((continuous_S B hB hd t).sub continuous_const).pow 2)
+  exact Rqc.integrable_of_continuous _ (((continuous_S B hB t).sub continuous_const).pow 2)
 
-theorem VarS_eq (B : Matrix (Fin d) (Fin d) ℂ) (hB : IsUnit B.det) (hd : 0 < d) (t : ℕ) :
+theorem VarS_eq (B : Matrix (Fin d) (Fin d) ℂ) (hB : IsUnit B.det) (t : ℕ) :
     VarS B t = Variance.pvar t (Rqc.vnEntropy ∘ Walk.X B t) := by
   have hc : Continuous (Rqc.vnEntropy ∘ Walk.X B t) :=
     Variance.WinReg_Sm.continuous_X hB t

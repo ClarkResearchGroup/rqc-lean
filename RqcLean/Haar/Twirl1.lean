@@ -69,7 +69,7 @@ theorem integral_trace_conj (A X : Matrix (Fin d) (Fin d) ℂ) (hd : 0 < d) :
     simpa [twirl] using this
   simp_rw [htw]
   simp only [Matrix.one_apply, mul_ite, mul_one, mul_zero, ite_mul, zero_mul]
-  simp only [Finset.sum_ite_eq, Finset.mem_univ, if_true]
+  simp only [Finset.sum_ite_eq, Finset.mem_univ, ite_true]
   rw [← Finset.mul_sum]
   simp only [Matrix.trace, Matrix.diag]
   ring

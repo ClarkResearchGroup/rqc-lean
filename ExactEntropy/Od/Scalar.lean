@@ -315,7 +315,7 @@ theorem inv_one_sub_le (ε : ℝ) (hε : ε ≤ 1 / 33) : (1 - ε)⁻¹ ≤ 33 /
   have : 0 < 1 - ε := by linarith
   rw [inv_le_comm₀ this (by norm_num)]; linarith
 
-theorem beta2_le (ε : ℝ) (hε0 : 0 ≤ ε) (hε : ε ≤ 1 / 33) : 4 * ε / (1 - ε) ≤ 1 / 8 := by
+theorem beta2_le (ε : ℝ) (hε : ε ≤ 1 / 33) : 4 * ε / (1 - ε) ≤ 1 / 8 := by
   have : 0 < 1 - ε := by linarith
   rw [div_le_iff₀ this]; linarith
 
@@ -324,7 +324,7 @@ theorem cq_eq (ε : ℝ) (hε : ε ≤ 1 / 33) :
   have : 0 < 1 - ε := by linarith
   unfold cq; field_simp
 
-theorem cq_le (ε : ℝ) (hε0 : 0 ≤ ε) (hε : ε ≤ 1 / 33) : cq ε ≤ 3.257 := by
+theorem cq_le (ε : ℝ) (hε : ε ≤ 1 / 33) : cq ε ≤ 3.257 := by
   rw [cq_eq ε hε]
   have hu := inv_one_sub_le ε hε
   have hu0 : 0 ≤ (1 - ε)⁻¹ := inv_nonneg.mpr (by linarith)
@@ -345,7 +345,7 @@ theorem cq_ge (ε : ℝ) (hε0 : 0 ≤ ε) (hε : ε ≤ 1 / 33) : 3 ≤ cq ε :
 theorem b1_le (ε d : ℝ) (hε0 : 0 ≤ ε) (hε : ε ≤ 1 / 33) (hd : 16 ≤ d) : b1fn ε d ≤ 6.65 := by
   unfold b1fn
   have h1 : 0 < 1 - ε := by linarith
-  have hc := cq_le ε hε0 hε
+  have hc := cq_le ε hε
   have hc3 := cq_ge ε hε0 hε
   have h2 : 2 * ε / (1 - ε) ≤ 1 / 16 := by
     rw [div_le_iff₀ h1]; linarith
@@ -355,10 +355,10 @@ theorem b1_le (ε d : ℝ) (hε0 : 0 ≤ ε) (hε : ε ≤ 1 / 33) (hd : 16 ≤ 
   norm_num at this ⊢
   linarith
 
-theorem b3_le (ε : ℝ) (hε0 : 0 ≤ ε) (hε : ε ≤ 1 / 33) : b3fn ε ≤ 1.732 := by
+theorem b3_le (ε : ℝ) (hε : ε ≤ 1 / 33) : b3fn ε ≤ 1.732 := by
   unfold b3fn
   have h1 : 0 < 1 - ε := by linarith
-  have hc := cq_le ε hε0 hε
+  have hc := cq_le ε hε
   have hu := inv_one_sub_le ε hε
   have hu0 : 0 ≤ (1 - ε)⁻¹ := inv_nonneg.mpr h1.le
   have h2 : ((1 - ε)⁻¹) ^ 2 ≤ (33 / 32) ^ 2 := pow_le_pow_left₀ hu0 hu 2
@@ -386,7 +386,7 @@ theorem m3_poly_le (ε τ : ℝ) (hε0 : 0 ≤ ε) (hε : ε ≤ 1 / 33) (hτ : 
   nlinarith [mul_nonneg (sub_nonneg.mpr hb3) (by norm_num : (0:ℝ) ≤ 1),
     mul_nonneg (sub_nonneg.mpr hb) hτ]
 
-theorem betaH_le (ε : ℝ) (hε0 : 0 ≤ ε) (hε : ε ≤ 1 / 33) : betaH ε ≤ 3 / 8 * 1.01551 ^ 5 := by
+theorem betaH_le (ε : ℝ) (hε : ε ≤ 1 / 33) : betaH ε ≤ 3 / 8 * 1.01551 ^ 5 := by
   unfold betaH
   have h1 : 0 < 1 - ε := by linarith
   have hm : (1 / 1.01551 : ℝ) ≤ Real.sqrt (1 - ε) := by
@@ -401,7 +401,7 @@ theorem betaH_le (ε : ℝ) (hε0 : 0 ≤ ε) (hε : ε ≤ 1 / 33) : betaH ε �
 theorem gamma_le (ε d : ℝ) (hε0 : 0 ≤ ε) (hε : ε ≤ 1 / 33) (hd : 16 ≤ d) :
     gammaH ε d ≤ 0.4268 := by
   unfold gammaH
-  have hb := betaH_le ε hε0 hε
+  have hb := betaH_le ε hε
   have hb0 : 0 ≤ betaH ε := by unfold betaH; positivity
   have h3 : 1 / (4 * d) ≤ 1 / 64 := one_div_le_one_div_of_le (by norm_num) (by linarith)
   have := mul_le_mul hb (by linarith : 1 + ε / 2 ≤ 1 + 1 / 66) (by linarith) (by positivity)
@@ -467,7 +467,7 @@ theorem bracket_le (b3 ch : ℝ) (hb3 : b3 ≤ 1.732) (hch : 0.05602 ≤ ch) :
 /-- `√8 · Λ'(Γ, M) ≤ 2.04 √Γ` whenever `Γ ≥ 56.44` and `M ≤ (1-ε)⁻² Γ / 56.44`
 (`Route2.Lam'`). -/
 theorem kappa0_le (d ε Γ M : ℝ) (hd : 16 ≤ d) (hε0 : 0 ≤ ε) (hε : ε ≤ 1 / 33)
-    (hΓ : 56.44 ≤ Γ) (hM0 : 0 ≤ M) (hM : M * 56.44 ≤ Route2.bEps ε * Γ) :
+    (hΓ : 56.44 ≤ Γ) (hM : M * 56.44 ≤ Route2.bEps ε * Γ) :
     Real.sqrt 8 * Route2.Lam' d ε Γ M ≤ 2.04 * Real.sqrt Γ := by
   unfold Route2.Lam'
   have h1 : 0 < 1 - ε := by linarith

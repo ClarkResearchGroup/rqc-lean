@@ -28,7 +28,7 @@ theorem geom_le_arith {d : ℕ} (hd : 0 < d) (y : Fin d → ℝ) (hy : ∀ i, 0 
     (∏ i, y i) ^ (1 / (d : ℝ)) ≤ (∑ i, y i) / d := by
   have hd' : (0 : ℝ) < d := Nat.cast_pos.mpr hd
   have h := Real.geom_mean_le_arith_mean_weighted (univ : Finset (Fin d)) (fun _ => 1 / (d : ℝ)) y
-    (fun _ _ => by positivity) (by simp [Finset.sum_const, Finset.card_fin]; field_simp) (fun i _ => hy i)
+    (fun _ _ => by positivity) (by simp [Finset.sum_const]; field_simp) (fun i _ => hy i)
   rw [Real.finsetProd_rpow _ _ (fun i _ => hy i)] at h
   calc (∏ i, y i) ^ (1 / (d : ℝ)) ≤ ∑ i, 1 / (d : ℝ) * y i := h
     _ = (∑ i, y i) / d := by rw [← Finset.mul_sum]; ring

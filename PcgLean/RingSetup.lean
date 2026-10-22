@@ -138,7 +138,7 @@ lemma push_wallW' {k : ℕ} (p : ℝ) (w : Fin k → Bool) :
     rw [funext_iff]; rfl
   simp only [this]
 
-theorem ring_setup' {q : ℝ} (hq : 2 ≤ q) {k : ℕ} (hk : 1 ≤ k) :
+theorem ring_setup' {q : ℝ} (hq : 2 ≤ q) {k : ℕ} :
     WallSetup (piRing q k) (rhoW q k) wallW wallW' := by
   have h0 := xs_pos hq
   have h1 := xs_lt_one hq

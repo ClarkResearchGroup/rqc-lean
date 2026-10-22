@@ -32,7 +32,7 @@ private lemma mean3_reidx (k : ℕ) (f : ℕ → ℝ) :
 /-- the remainder sum: if `|e_m| ≤ z_m(x_m c + x_m²η̄²e^{x_mη̄}/2)` then
 `|Σ_m W_m e_m| ≤ c + η̄²/(2(1−η̄)²)` (`W_m x_m ≤ ξ`, (S1), (S2) with `λ = 1 − η̄`) -/
 private lemma mean3_rem_sum (d : ℕ) (hd : 2 ≤ d) (τ cc ηb : ℝ) (hτ : 0 < τ)
-    (hξ8 : τ / d ≤ 1 / 8) (hc : 0 ≤ cc) (hη0 : 0 ≤ ηb) (hη1 : ηb < 1) (e : ℕ → ℝ)
+    (hξ8 : τ / d ≤ 1 / 8) (hc : 0 ≤ cc) (hη1 : ηb < 1) (e : ℕ → ℝ)
     (he : ∀ m ∈ Finset.Icc 2 d, |e m| ≤ Rate.zB d τ m
       * (xm d τ m * cc + xm d τ m ^ 2 * ηb ^ 2 * exp (xm d τ m * ηb) / 2)) :
     |∑ m ∈ Finset.Icc 2 d, Rate.Wm d m * e m| ≤ cc + ηb ^ 2 / (2 * (1 - ηb) ^ 2) := by
@@ -77,9 +77,9 @@ private lemma mean3_rem_sum (d : ℕ) (hd : 2 ≤ d) (τ cc ηb : ℝ) (hτ : 0 
       rw [Rate.zB, hξ]; push_cast; ring_nf
     · refine Finset.sum_congr rfl fun j _ => ?_
       unfold xm; rw [hξ]; push_cast; ring_nf
-  have hS1 := sum_S1 hξ0 hξ8 one_pos le_rfl k
+  have hS1 := sum_S1 hξ0 one_pos k
   have hl : 0 < 1 - ηb := by linarith
-  have hS2 := sum_S2 hξ0 hξ8 hl (by linarith) k
+  have hS2 := sum_S2 hξ0 hl k
   have hS2' := mul_le_mul_of_nonneg_left hS2 (by positivity : (0 : ℝ) ≤ ηb ^ 2 / 2)
   have hS1' := mul_le_mul_of_nonneg_left hS1 hc
   calc |∑ m ∈ Finset.Icc 2 (k + 1), Rate.Wm (k + 1) m * e m|
@@ -167,7 +167,7 @@ theorem mean3_raw (hB : IsUnit B.det) (htr : (Setting.stepMat B).trace.re = d) (
   obtain ⟨hη0, -, hη⟩ := etab_le hd c hε hp2
   obtain ⟨hc0, -⟩ := cE_le hd c hε
   have hξ8 : τ / ((k + 1 : ℕ) : ℝ) ≤ 1 / 8 := by rw [div_le_iff₀ hD0]; linarith
-  have hR := mean3_rem_sum (k + 1) (by omega) τ (cE (k + 1) c) (etab (k + 1) c) hτpos hξ8 hc0 hη0
+  have hR := mean3_rem_sum (k + 1) (by omega) τ (cE (k + 1) c) (etab (k + 1) c) hτpos hξ8 hc0
     (by linarith) e hdr
   have h1ε : 0 < 1 - Rqc.PowerSums.ε c := by linarith
   have hA : |τ * (D - 1) / (2 * D ^ 2) * ϱ|
@@ -203,7 +203,7 @@ private lemma sq_div_one_sub_sq_mono {a b : ℝ} (ha0 : 0 ≤ a) (hab : a ≤ b)
 `2.1ε² ≤ 2.1ε/33`, valid since `ε ≤ 1/33`) reduces the middle term to the quadratic
 `(1+2.1ε)² ≤ 1.208(1-(117/110)ε)²`, itself easy since both sides are downward-monotone in `ε`. -/
 theorem mean3_scalar {ε q cc ξ : ℝ} (hε0 : 0 ≤ ε) (hε : ε ≤ 1 / 33) (hq0 : 0 ≤ q) (hq : q ≤ ε)
-    (hc0 : 0 ≤ cc) (hc : cc ≤ 2.1 * ε ^ 2) (hξ0 : 0 ≤ ξ) (hξ : ξ ≤ 1 / 8) :
+    (hc0 : 0 ≤ cc) (hc : cc ≤ 2.1 * ε ^ 2) (hξ : ξ ≤ 1 / 8) :
     cc + (q + cc) ^ 2 / (2 * (1 - (q + cc)) ^ 2) + ξ * ε ^ 2 / (12 * (1 - ε) ^ 3) ≤ 2.72 * ε ^ 2 := by
   set U := ε + 2.1 * ε ^ 2 with hUdef
   have hu0 : 0 ≤ q + cc := by linarith
@@ -258,7 +258,7 @@ theorem mean3 (hB : IsUnit B.det) (htr : (Setting.stepMat B).trace.re = d) (hd :
   have hq0 : 0 ≤ Rate2.qq (Setting.stepC B) := div_nonneg (abs_nonneg _) hp2.le
   have hq : Rate2.qq (Setting.stepC B) ≤ Rqc.PowerSums.ε (Setting.stepC B) :=
     (div_le_iff₀ hp2).mpr (Rqc.PowerSums.abs_p3_le _)
-  have hs := mean3_scalar (Rqc.PowerSums.eps_nonneg _) hε hq0 hq hc0 hc hξ0 hξ
+  have hs := mean3_scalar (Rqc.PowerSums.eps_nonneg _) hε hq0 hq hc0 hc hξ
   have e : Rqc.PowerSums.κ d (Setting.stepC B) * t / d * Rqc.PowerSums.ε (Setting.stepC B) ^ 2
       / (12 * (1 - Rqc.PowerSums.ε (Setting.stepC B)) ^ 3)
       = Rqc.PowerSums.κ d (Setting.stepC B) * t / d * Rqc.PowerSums.ε (Setting.stepC B) ^ 2

@@ -94,7 +94,7 @@ theorem kappa_le' (d Gb τ ε : ℝ) (hd : 16 ≤ d) (hτ : 0 ≤ τ) (hε0 : 0 
   have hd4 : 4 ≤ Real.sqrt d := by
     apply Real.le_sqrt_of_sq_le; nlinarith
   have hinv : 1 / Real.sqrt d ≤ 1 / 4 := one_div_le_one_div_of_le (by norm_num) hd4
-  have h1 := inv_one_sub_le hε0 hε
+  have h1 := inv_one_sub_le hε
   have h1' : 0 < 1 / (1 - ε) := by
     have : 0 < 1 - ε := by linarith
     positivity
@@ -257,7 +257,7 @@ theorem dGm_split_23 {X : Mat} (hX : X.PosDef) (hd : 2 ≤ d) (a : ℝ) (ha : 0 
     exact div_nonneg (Finset.sum_nonneg fun j _ => by have := hp j; positivity) hdR.le
   have hGb := Variance.Gbar_nonneg hd
   rw [Rqc.vnGradSq_of_isHermitian hX.1]
-  refine split_real (2 / 3) d Z m2 m3 a _ _ (by norm_num) (by norm_num) hZ0 hm20 hm30 ha hGb
+  refine split_real (2 / 3) d Z m2 m3 a _ _ (by norm_num) (by norm_num) hm20 hm30 ha hGb
     hdR.le ?_ ?_
   · intro _
     have hpw := Variance.Pointwise.dG_pointwise hpos hsum a ha
@@ -318,7 +318,7 @@ theorem int_LamSq_le (B : Mat) (hB : IsUnit B.det) (hd : 0 < d) {ε : ℝ} (hε0
   let τ : Fin 4 → ℝ := ![1, 2 * Real.sqrt (∫ V, g V ∂Walk.P t),
     Real.sqrt (∫ V, q V ∂Walk.P t), δ * Real.sqrt (∫ V, (d : ℝ) * q V ∂Walk.P t)]
   have key := Rqc.integral_le_sq_sum_of_integral_sq_le (Walk.P t) (Finset.univ : Finset (Fin 4)) y τ
-    (fun i _ => by fin_cases i <;> simp [τ] <;> positivity)
+    (fun i _ => by fin_cases i <;> simp [τ]; positivity)
     (fun i _ => by
       fin_cases i
       · simp [y]
@@ -375,7 +375,7 @@ theorem mink_two {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) (a b : Ω �
   have key := Rqc.integral_le_sq_sum_of_integral_sq_le μ (Finset.univ : Finset (Fin 2))
     (fun i x => ![Real.sqrt (a x), Real.sqrt (b x)] i)
     ![Real.sqrt (∫ x, a x ∂μ), Real.sqrt (∫ x, b x ∂μ)]
-    (fun i _ => by fin_cases i <;> simp <;> positivity)
+    (fun i _ => by fin_cases i <;> simp)
     (fun i _ => by
       fin_cases i
       · show Integrable (fun x => Real.sqrt (a x) ^ 2) μ
@@ -483,8 +483,7 @@ theorem p2_eq_trace (B : Mat) :
   have h1 := Rqc.trace_sq_eq_sum hA
   have h2 := Rqc.trace_re_eq_sum hA
   simp only [Setting.stepMat] at h1 h2
-  simp only [Complex.add_re, Complex.sub_re, smul_eq_mul, Complex.mul_re, Complex.natCast_re,
-    Complex.natCast_im]
+  simp only [Complex.add_re, Complex.sub_re, smul_eq_mul, Complex.mul_re, Complex.natCast_re]
   rw [h1, h2]
   have : ∀ i, ((Setting.stepMat_isHermitian B).eigenvalues i - 1) ^ 2
       = (Setting.stepMat_isHermitian B).eigenvalues i ^ 2
@@ -502,7 +501,7 @@ theorem trace_C_zero (B : Mat) (htr : (Bᴴ * B).trace.re = d) : (B * Bᴴ - 1).
 /-! ## The real-variable combination -/
 
 theorem combine_real (d t P IG IL Iq ε : ℝ) (hd : 0 < d) (ht : 0 ≤ t) (hP : 0 ≤ P)
-    (hIG : 0 ≤ IG) (hIq : 0 ≤ Iq) (hIL0 : 0 ≤ IL) (hε0 : 0 ≤ ε) (hε : ε ≤ 1 / 33)
+    (hIL0 : 0 ≤ IL) (hε0 : 0 ≤ ε) (hε : ε ≤ 1 / 33)
     (hIL : IL ≤ (1 + 2 * Real.sqrt IG + Real.sqrt Iq
       + deltaEps ε * Real.sqrt (d * Iq)) ^ 2) :
     t * (Real.sqrt (P * IG) + Real.sqrt (8 * ε ^ 2 / d * P * (1 - ε)⁻¹ ^ 4 * IL)) ^ 2

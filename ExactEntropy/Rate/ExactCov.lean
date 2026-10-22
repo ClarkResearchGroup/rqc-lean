@@ -169,7 +169,7 @@ theorem exactCov (hB : IsUnit B.det) (t : ℕ) {Ψ1' Ψ2' : ℝ}
     have hlt : (i : ℕ) + 3 - 1 < k + 2 := by omega
     show (if h : (i : ℕ) + 3 - 1 < k + 2
         then Rqc.Spectral.psi (labL (k + 2) ⟨(i : ℕ) + 3 - 1, h⟩ 1) (Bᴴ * B) else 0) = ψ i.succ.succ 1
-    rw [dif_pos hlt]
+    rw [dite_eq_left hlt]
     have hval : (⟨(i : ℕ) + 3 - 1, hlt⟩ : Fin (k + 2)) = i.succ.succ := by
       apply Fin.ext
       simp only [Fin.val_succ]
@@ -219,9 +219,9 @@ private theorem labL_sub_staircase {k : ℕ} (m : Fin (k + 1)) (n : ℝ) (j : Fi
       = (if j = 0 then (1 : ℝ) else 0) + (if j = m then n else 0) := by
   simp only [labL, lab1, shift]
   by_cases hj0 : j = 0
-  · rw [if_pos hj0, if_pos (show (j : ℕ) = 0 by simp [hj0])]
+  · rw [ite_eq_left hj0, ite_eq_left (show (j : ℕ) = 0 by simp [hj0])]
     ring
-  · rw [if_neg hj0, if_neg (show (j : ℕ) ≠ 0 from fun h => hj0 (Fin.ext h))]
+  · rw [ite_eq_right hj0, ite_eq_right (show (j : ℕ) ≠ 0 from fun h => hj0 (Fin.ext h))]
     ring
 
 private theorem ite_sum {k : ℕ} (c : Fin (k + 1)) (v : ℝ) :
@@ -286,12 +286,12 @@ theorem Lambda_labL {k : ℕ} (m : Fin (k + 1)) (n : ℝ) :
     ring
   rw [hlin, hquad]
   by_cases hm : m = 0
-  · rw [if_pos hm, if_pos hm.symm]
+  · rw [ite_eq_left hm, ite_eq_left hm.symm]
     subst hm
     simp only [Fin.val_zero, Nat.cast_zero]
     field_simp
     ring
-  · rw [if_neg hm, if_neg (Ne.symm hm)]
+  · rw [ite_eq_right hm, ite_eq_right (Ne.symm hm)]
     field_simp
     ring
 
@@ -305,7 +305,7 @@ theorem covB_eq_brownian {k : ℕ} (τ : ℝ) :
   have hED : Brownian.EDhatB (k + 2) τ = EulerMaclaurin.EDEM τ (k + 2) :=
     Brownian.ED_brownian (by omega) τ
   rw [hED]
-  have h10 : (1 : Fin (k + 2)) ≠ 0 := by simp [Fin.ext_iff, Fin.val_one, Fin.val_zero]
+  have h10 : (1 : Fin (k + 2)) ≠ 0 := by simp
   -- generic derivative of the `else`-branch quadratic (works for any `m`, including `m = 1`)
   have hgGen : ∀ m : Fin (k + 2), HasDerivAt (fun n : ℝ => (1 / ((k + 2 : ℕ) : ℝ))
       * (n * (n - 2 * (m : ℝ) - 1) / 2 - n * (n + 1) / (2 * ((k + 2 : ℕ) : ℝ)))) _ (1 : ℝ) :=
@@ -326,7 +326,7 @@ theorem covB_eq_brownian {k : ℕ} (τ : ℝ) :
           = fun n => Real.exp (τ * ((1 / ((k + 2 : ℕ) : ℝ))
               * (n * (n - 2 * (m : ℝ) - 1) / 2 - n * (n + 1) / (2 * ((k + 2 : ℕ) : ℝ))))) := by
         funext n
-        rw [Lambda_labL (k := k + 1) m n, if_neg hm]
+        rw [Lambda_labL (k := k + 1) m n, ite_eq_right hm]
       rw [hFm]
       exact ((hgGen m).const_mul τ).exp
   -- derivative of the `m = 0` exponential factor
@@ -336,7 +336,7 @@ theorem covB_eq_brownian {k : ℕ} (τ : ℝ) :
         = fun n => Real.exp (τ * (n * (n + 1) * (((k + 2 : ℕ) : ℝ) - 1)
             / (2 * ((k + 2 : ℕ) : ℝ) ^ 2))) := by
       funext n
-      rw [Lambda_labL (k := k + 1) (0 : Fin (k + 2)) n, if_pos rfl]
+      rw [Lambda_labL (k := k + 1) (0 : Fin (k + 2)) n, ite_eq_left rfl]
     have hg0 : HasDerivAt (fun n : ℝ => n * (n + 1) * (((k + 2 : ℕ) : ℝ) - 1)
         / (2 * ((k + 2 : ℕ) : ℝ) ^ 2)) _ (1 : ℝ) :=
       (((hasDerivAt_id' (x := (1 : ℝ))).mul
@@ -387,13 +387,13 @@ theorem covB_eq_brownian {k : ℕ} (τ : ℝ) :
   have hz0 : Real.exp (τ * Brownian.Lambda (k + 2)
         (fun j => labL (k + 2) (0 : Fin (k + 2)) 1 j - staircase (k + 2) j))
       = Real.exp (τ * (((k + 2 : ℕ) : ℝ) - 1) / ((k + 2 : ℕ) : ℝ) ^ 2) := by
-    rw [Lambda_labL (k := k + 1) (0 : Fin (k + 2)) 1, if_pos rfl]
+    rw [Lambda_labL (k := k + 1) (0 : Fin (k + 2)) 1, ite_eq_left rfl]
     congr 1
     ring
   have hz1 : Real.exp (τ * Brownian.Lambda (k + 2)
         (fun j => labL (k + 2) (1 : Fin (k + 2)) 1 j - staircase (k + 2) j))
       = Real.exp (-(τ * (((k + 2 : ℕ) : ℝ) + 1) / ((k + 2 : ℕ) : ℝ) ^ 2)) := by
-    rw [Lambda_labL (k := k + 1) (1 : Fin (k + 2)) 1, if_neg h10]
+    rw [Lambda_labL (k := k + 1) (1 : Fin (k + 2)) 1, ite_eq_right h10]
     congr 1
     have h1cast : ((1 : Fin (k + 2)) : ℝ) = 1 := by
       have hv : ((1 : Fin (k + 2)) : ℕ) = 1 := by
@@ -407,7 +407,7 @@ theorem covB_eq_brownian {k : ℕ} (τ : ℝ) :
       = Real.exp (-τ * (((i : ℕ) + 3 : ℝ) - 1) / ((k + 2 : ℕ) : ℝ))
         * Real.exp (-τ / ((k + 2 : ℕ) : ℝ) ^ 2) := by
     intro i
-    rw [Lambda_labL (k := k + 1) i.succ.succ 1, if_neg (Fin.succ_ne_zero i.succ),
+    rw [Lambda_labL (k := k + 1) i.succ.succ 1, ite_eq_right (Fin.succ_ne_zero i.succ),
       ← Real.exp_add]
     congr 1
     have hival : ((i.succ.succ : Fin (k + 2)) : ℝ) = (i : ℝ) + 2 := by

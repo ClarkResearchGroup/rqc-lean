@@ -229,7 +229,7 @@ variable {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasu
 /-- **Proposition 2.3**, abstract form (l. 180–188). On `𝒜ᶜ = {Z ≥ 1/2}`: `|r₃(ζ)| ≤ (2/3)|ζ|³`; on
 `𝒜`: `z₀ ≤ Z < 1/2`, `|log Z| ≤ Λ₀`, `|r₃| ≤ Λ₀ + 3/2`, `|Gζ³| ≤ L`; `E|ζ|³ ≤ √(Eζ² Eζ⁴)`,
 `E[√m̂₂|ζ|³] ≤ (Em̂₂²)^{1/4}(Eζ⁴)^{3/4}` (Hölder; e.g. Cauchy–Schwarz twice), `P(𝒜) ≤ 16Eζ⁴`. -/
-theorem mom_abstract (Z G m2 : Ω → ℝ) (hZm : Measurable Z) (hGm : Measurable G)
+theorem mom_abstract (Z G m2 : Ω → ℝ) (hZm : Measurable Z)
     (hm2m : Measurable m2) {z0 Λ0 : ℝ} (hz0 : 0 < z0) (hZb : ∀ ω, z0 ≤ Z ω)
     (hΛ : -Real.log z0 ≤ Λ0) (hΛ0 : 0 ≤ Λ0) (hmean : ∫ ω, Z ω ∂μ = 1) (hZi : Integrable Z μ)
     (hlog : Integrable (fun ω => Real.log (Z ω)) μ)
@@ -482,7 +482,7 @@ theorem mom_scalar (d τ ε Λ0 : ℝ) (hd : 16 ≤ d) (hτ : 0 ≤ τ) (hτd : 
     rw [hUb, hU']
     gcongr
   -- `𝒱`
-  have hV := FluctSimple.Vb_le d τ hd hτ hτd
+  have hV := FluctSimple.Vb_le d τ hd hτd
   have hV0 : 0 ≤ FluctSimple.Vb d τ := by
     unfold FluctSimple.Vb
     have hd2 : 0 < d ^ 2 := by positivity
@@ -590,7 +590,7 @@ theorem mom_bound {d : ℕ} (B : Matrix (Fin d) (Fin d) ℂ) (hB : IsUnit B.det)
     rw [Fluct.m2_eq]
     exact div_nonneg (Finset.sum_nonneg fun i _ => sq_nonneg _) (Nat.cast_nonneg d)
   have habs := mom_abstract (μ := Walk.P t) (Walk.Z B t) (fun U => Walk.Dhat B t U / Walk.Z B t U)
-    (Walk.m2 B t) hZc.measurable hGc.measurable hmc.measurable (Real.exp_pos _)
+    (Walk.m2 B t) hZc.measurable hmc.measurable (Real.exp_pos _)
     (Fluct.det_floor B hd0 hB t) (by rw [Real.log_exp]) hΛ0nn (Walk.EZ B hd0 hB htr t)
     (Walk.integrable_Z B hB t)
     (Walk.integrable_of_continuous_path (hZc.log fun U => (hZpos U).ne'))

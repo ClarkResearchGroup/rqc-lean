@@ -40,7 +40,7 @@ theorem cov3 {d : ℕ} (B : Matrix (Fin d) (Fin d) ℂ) (hB : IsUnit B.det)
   have hII := dII_q B hB htr hd hε hp2 t ht hτd
   have hg := g1_q B hB htr hd hε hp2 t ht hτd
   have hW := W2_q B hB htr hd hε hp2 t ht hτd
-  have hγ := bulk_gamma B hB htr hd hε hp2 t ht hτd
+  have hγ := bulk_gamma B htr hd hε hp2 t ht hτd
   set D : ℝ := ((k + 3 : ℕ) : ℝ) with hDdef
   have hD : (16 : ℝ) ≤ D := by rw [hDdef]; exact_mod_cast hd
   have hD2 : (0 : ℝ) < D ^ 2 := by positivity
@@ -86,7 +86,7 @@ theorem dz23 {d : ℕ} (B : Matrix (Fin d) (Fin d) ℂ) (hB : IsUnit B.det)
   have hII := dII_q B hB htr hd hε hp2 t ht hτd
   have hg := g1_q B hB htr hd hε hp2 t ht hτd
   have hW := W2_q B hB htr hd hε hp2 t ht hτd
-  have hβ := bulk_beta B hB htr hd hε hp2 t ht hτd
+  have hβ := bulk_beta B htr hd hε hp2 t ht hτd
   set D : ℝ := ((k + 3 : ℕ) : ℝ) with hDdef
   have hD : (16 : ℝ) ≤ D := by rw [hDdef]; exact_mod_cast hd
   have hD2 : (0 : ℝ) < D ^ 2 := by positivity

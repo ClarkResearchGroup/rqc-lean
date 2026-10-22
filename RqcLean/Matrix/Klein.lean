@@ -432,7 +432,7 @@ theorem Drel_le_log {ρ' ρ : Mat} (hρ' : ρ'.PosDef) (hρ : ρ.PosDef)
   rw [mlog_smul hρ hr] at hm
   have h := Rqc.re_trace_mul_nonneg hρ'.posSemidef hm
   unfold Drel
-  simp only [Matrix.mul_sub, Matrix.mul_add, Matrix.mul_smul, Matrix.mul_one, trace_sub,
+  simp only [Matrix.mul_sub, Matrix.mul_add, Matrix.mul_smul, trace_sub,
     trace_add, trace_smul, Complex.sub_re, Complex.add_re, Complex.real_smul,
     Complex.re_ofReal_mul, htr', mul_one] at h ⊢
   linarith
@@ -466,7 +466,7 @@ theorem vnEntropy_sub_eq_unnorm (hd : 0 < d) {X' X : Mat} (hX' : X'.PosDef) (hX 
     Rqc.vnEntropy X' - Rqc.vnEntropy X
       = -(((X'.trace.re)⁻¹ • X' - (X.trace.re)⁻¹ • X) * Rqc.vnEntropyL X).trace.re
         - Drel ((X'.trace.re)⁻¹ • X') ((X.trace.re)⁻¹ • X) := by
-  haveI : Nonempty (Fin d) := ⟨⟨0, hd⟩⟩
+  have : Nonempty (Fin d) := ⟨⟨0, hd⟩⟩
   have hT : ∀ Y : Mat, Y.PosDef → 0 < Y.trace.re := fun Y hY =>
     (Complex.pos_iff.mp hY.trace_pos).1
   have hT' := hT _ hX'

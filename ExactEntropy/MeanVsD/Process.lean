@@ -261,7 +261,7 @@ theorem mean_vs_D (hB : IsUnit B.det)
   have hκ0 := (Rqc.PowerSums.κ_pos (by omega) c hp2).le
   have hρ0 : 0 ≤ Rqc.PowerSums.ε c + Rqc.PowerSums.ε c ^ 2 / (1 - Rqc.PowerSums.ε c) :=
     add_nonneg hε0 (div_nonneg (sq_nonneg _) (by linarith))
-  have hcc := CleanFromExplicit.cPivot_le _ _ _ hε0 hε hκ0 (PowerSums.κ_le_eps hd c) hρ0 le_rfl
+  have hcc := CleanFromExplicit.cPivot_le _ _ _ hε hκ0 (PowerSums.κ_le_eps hd c) hρ0 le_rfl
   have he2 : Rqc.PowerSums.ε c ^ 2 ≤ (1 / 33) ^ 2 := pow_le_pow_left₀ hε0 hε 2
   have hηb1 : ηb < 1 := by
     change |Rqc.PowerSums.p c 3| / Rqc.PowerSums.p c 2

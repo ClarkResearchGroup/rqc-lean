@@ -18,7 +18,7 @@ theorem theoremVar2'_final : TheoremVar2'Final := by
   intro d B htr hd hε t τ
   have hB : IsUnit B.det := isUnit_det_of_ε_lt_one B (hε.trans_lt (by norm_num))
   show VarS B t ≤ _
-  rw [VarS_eq B hB (by omega) t]
+  rw [VarS_eq B hB t]
   refine (Route2.var_S_route2 hd B htr hε t).trans ?_
   rw [show Rqc.PowerSums.κ d (Setting.stepC B) * (t : ℝ) = τ from rfl,
     show Rqc.PowerSums.ε (Setting.stepC B) = ε B from rfl]

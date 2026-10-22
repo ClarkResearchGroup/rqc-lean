@@ -54,18 +54,17 @@ private theorem bulk_shift_le {d : ℕ} (hd : 3 ≤ d) (F : ℝ → ℝ) (hF : �
   · intro j _ _; exact hF j
 
 /-- (S1) over `m ∈ Icc 3 d` -/
-private theorem bulk_S1 {d : ℕ} (hd : 3 ≤ d) {ξ l : ℝ} (hξ : 0 < ξ) (hξ8 : ξ ≤ 1 / 8) (hl : 0 < l)
-    (hl1 : l ≤ 1) : ξ * ∑ m ∈ Icc 3 d, exp (-(l * ξ * ((m : ℝ) - 1))) ≤ 1 / l := by
+private theorem bulk_S1 {d : ℕ} (hd : 3 ≤ d) {ξ l : ℝ} (hξ : 0 < ξ) (hl : 0 < l) :
+    ξ * ∑ m ∈ Icc 3 d, exp (-(l * ξ * ((m : ℝ) - 1))) ≤ 1 / l := by
   have h := bulk_shift_le hd (fun y => exp (-(l * ξ * y))) (fun j => (exp_pos _).le)
-  exact (mul_le_mul_of_nonneg_left h hξ.le).trans (sum_S1 hξ hξ8 hl hl1 (d - 1))
+  exact (mul_le_mul_of_nonneg_left h hξ.le).trans (sum_S1 hξ hl (d - 1))
 
 /-- (S2) over `m ∈ Icc 3 d` -/
-private theorem bulk_S2 {d : ℕ} (hd : 3 ≤ d) {ξ l : ℝ} (hξ : 0 < ξ) (hξ8 : ξ ≤ 1 / 8) (hl : 0 < l)
-    (hl1 : l ≤ 1) :
+private theorem bulk_S2 {d : ℕ} (hd : 3 ≤ d) {ξ l : ℝ} (hξ : 0 < ξ) (hl : 0 < l) :
     ξ ^ 2 * ∑ m ∈ Icc 3 d, ((m : ℝ) - 1) * exp (-(l * ξ * ((m : ℝ) - 1))) ≤ 1 / l ^ 2 := by
   have h := bulk_shift_le hd (fun y => y * exp (-(l * ξ * y)))
     (fun j => mul_nonneg (Nat.cast_nonneg j) (exp_pos _).le)
-  exact (mul_le_mul_of_nonneg_left h (by positivity)).trans (sum_S2 hξ hξ8 hl hl1 (d - 1))
+  exact (mul_le_mul_of_nonneg_left h (by positivity)).trans (sum_S2 hξ hl (d - 1))
 
 set_option maxHeartbeats 400000 in
 /-- the pointwise bound of Prop. 6.1 (one `m`), in plain real variables:
@@ -381,7 +380,7 @@ theorem bulk_comparison {d : ℕ} (hd : 16 ≤ d) {τ q cc ηb qsv : ℝ} (hτ :
   have s3 : ∑ m ∈ Icc 3 d, 1.001 * Kν * (τ / d * exp (-((1 - νs) * (τ / d) * ((m : ℝ) - 1))))
       ≤ 1.001 * (Kν / (1 - νs)) := by
     rw [← Finset.mul_sum, ← Finset.mul_sum]
-    have := mul_le_mul_of_nonneg_left (bulk_S1 hd3 hξ0 hξ8 hl1 (by linarith))
+    have := mul_le_mul_of_nonneg_left (bulk_S1 hd3 hξ0 hl1)
       (by positivity : (0 : ℝ) ≤ 1.001 * Kν)
     rw [div_eq_mul_one_div Kν]; linarith
   have s4 : ∑ m ∈ Icc 3 d, 1.001 * (τ / (d : ℝ) ^ 2) * (q * KA + KB) * Rate.Wm d m
@@ -395,8 +394,8 @@ theorem bulk_comparison {d : ℕ} (hd : 16 ≤ d) {τ q cc ηb qsv : ℝ} (hτ :
           + τ / (d : ℝ) ^ 2 * (As * q + Bs) / (1 - ηb - νs)) := by
     rw [← Finset.mul_sum, Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.mul_sum,
       ← Finset.mul_sum, ← Finset.mul_sum]
-    have h1 := bulk_S2 hd3 hξ0 hξ8 hl2 (by linarith)
-    have h2 := bulk_S1 hd3 hξ0 hξ8 hl2 (by linarith)
+    have h1 := bulk_S2 hd3 hξ0 hl2
+    have h2 := bulk_S1 hd3 hξ0 hl2
     have h1' := mul_le_mul_of_nonneg_left h1 hνs0
     have h2' := mul_le_mul_of_nonneg_left h2 hr0
     rw [div_eq_mul_one_div νs, div_eq_mul_one_div (τ / (d : ℝ) ^ 2 * (As * q + Bs))]

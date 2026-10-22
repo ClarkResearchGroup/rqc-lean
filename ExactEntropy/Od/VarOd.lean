@@ -30,13 +30,13 @@ open Variance Route2
 def VS3 (d ε τ : ℝ) : ℝ := τ * Gam3 d τ * (1 + 2.04 * ε) ^ 2 / d ^ 2
 
 theorem od_scalar (d τ ε g m Γ M : ℝ) (hd : 16 ≤ d) (hτ : 0 ≤ τ) (hε0 : 0 ≤ ε)
-    (hε : ε ≤ 1 / 33) (_hg0 : 0 ≤ g) (hg : g ≤ Γ) (hm : m ≤ M) (hM0 : 0 ≤ M)
+    (hε : ε ≤ 1 / 33) (_hg0 : 0 ≤ g) (hg : g ≤ Γ) (hm : m ≤ M)
     (hΓ : 56.44 ≤ Γ) (hM : M * 56.44 ≤ bEps ε * Γ) :
     interBound' d τ ε g m ≤ τ * Γ * (1 + 2.04 * ε) ^ 2 / d ^ 2 := by
   have hd0 : 0 < d := by linarith
   have hΓ0 : 0 ≤ Γ := by linarith
   have hL := Lam'_mono d ε g m Γ M hd0 hε0 hε hg hm
-  have hk := kappa0_le d ε Γ M hd hε0 hε hΓ hM0 hM
+  have hk := kappa0_le d ε Γ M hd hε0 hε hΓ hM
   have hsg : Real.sqrt g ≤ Real.sqrt Γ := Real.sqrt_le_sqrt hg
   have hL0 := Lam'_nonneg d ε g m hε0 hε
   have h8 : 0 ≤ Real.sqrt 8 := Real.sqrt_nonneg _
@@ -115,7 +115,7 @@ theorem var_S_od (hd : 16 ≤ d) (B : Mat)
   rw [integral_const_mul] at hLam
   have hdel : Real.log ((1 + ε) / (1 - ε)) = deltaEps ε := rfl
   rw [hdel] at hLam
-  have hcomb := combine_real d t P IG IL Iq ε hdpos (Nat.cast_nonneg t) hP0 hIG0 hIq0 hIL0 hε0 hε
+  have hcomb := combine_real d t P IG IL Iq ε hdpos (Nat.cast_nonneg t) hP0 hIL0 hε0 hε
     hLam
   have hτ : (d : ℝ) * t * P = Rqc.PowerSums.κ d (Setting.stepC B) * t := by
     rw [hPdef, hp2]; unfold Rqc.PowerSums.κ; ring
@@ -142,7 +142,7 @@ theorem var_S_od (hd : 16 ≤ d) (B : Mat)
   calc pvar t (Rqc.vnEntropy ∘ Walk.X B t) ≤ _ := hS
     _ ≤ interBound' d τ ε (d * IG) (d * Iq) := hcomb
     _ ≤ τ * Gam3 d τ * (1 + 2.04 * ε) ^ 2 / d ^ 2 :=
-        od_scalar d τ ε _ _ _ _ hdR hτ0 hε0 hε (by positivity) hg hm (by positivity) hΓ hM
+        od_scalar d τ ε _ _ _ _ hdR hτ0 hε0 hε (by positivity) hg hm hΓ hM
     _ = VS3 d ε τ := rfl
 
 end Od

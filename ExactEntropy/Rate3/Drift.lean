@@ -42,7 +42,7 @@ theorem cE_le {d : ℕ} (hd : 16 ≤ d) (c : Fin d → ℝ) (hε : Rqc.PowerSums
   have hρ0 : 0 ≤ Rqc.PowerSums.ε c + Rate2.epsP c := by unfold Rate2.epsP; positivity
   refine ⟨?_, ?_⟩
   · unfold cE CleanFromExplicit.cPivot; positivity
-  · exact CleanFromExplicit.cPivot_le _ _ _ hε0 hε hκ0 (PowerSums.κ_le_eps hd c) hρ0
+  · exact CleanFromExplicit.cPivot_le _ _ _ hε hκ0 (PowerSums.κ_le_eps hd c) hρ0
       (by unfold Rate2.epsP; exact le_rfl)
 
 theorem etab_le {d : ℕ} (hd : 16 ≤ d) (c : Fin d → ℝ) (hε : Rqc.PowerSums.ε c ≤ 1 / 33)

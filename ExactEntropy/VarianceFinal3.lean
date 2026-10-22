@@ -16,7 +16,7 @@ theorem theoremVar3_final : TheoremVar3Final := by
   intro d B htr hd hε t
   have hB : IsUnit B.det := isUnit_det_of_ε_lt_one B (hε.trans_lt (by norm_num))
   show VarS B t ≤ _
-  rw [VarS_eq B hB (by omega) t]
+  rw [VarS_eq B hB t]
   exact Od.var_S_od hd B htr hε t
 
 end ExactEntropyStatement

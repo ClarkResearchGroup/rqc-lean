@@ -84,6 +84,7 @@ private theorem bi_facts :
 
 include hB htr hd hε hp2 ht hτd
 
+omit hB in
 set_option maxHeartbeats 1000000 in
 theorem bulk_gamma :
     ∑ m ∈ Icc 3 (k + 3), Rate.Wm (k + 3) m
@@ -108,7 +109,7 @@ theorem bulk_gamma :
         ≤ xm (k + 3) τ m * (1.037 * ε ^ 2) + τ / D ^ 2 * (1.002 * q + 0.008 * ε ^ 2) := by
     intro m hm
     obtain ⟨hm1, hm2⟩ := Finset.mem_Icc.mp hm
-    obtain ⟨hP, hz, hb⟩ := Rate.P3_theta B hB htr hd hε hp2 t m hm1 hm2
+    obtain ⟨hP, hz, hb⟩ := Rate.P3_theta B htr hd hε hp2 t m hm1 hm2
     refine ⟨div_pos hP hz, ?_⟩
     have e : (t : ℝ) * Real.log (Rate.thetaP B m) - (-τ / D ^ 2)
         = t * Real.log (Rate.Psi B m / OneStep.zeta B m) + τ / D ^ 2 := by
@@ -221,6 +222,7 @@ theorem bulk_gamma :
   rw [e3] at h1
   linarith
 
+omit hB in
 set_option maxHeartbeats 2000000 in
 theorem bulk_beta :
     ∑ m ∈ Icc 3 (k + 3), Rate.Wm (k + 3) m
@@ -248,7 +250,7 @@ theorem bulk_beta :
         ≤ xm (k + 3) τ m * (3.163 * ε ^ 2) + τ / D ^ 2 * (2.137 * q + 2.021 * κ) := by
     intro m hm
     obtain ⟨hm1, hm2⟩ := Finset.mem_Icc.mp hm
-    obtain ⟨hP, hz, hb⟩ := theta2_sharp B hB htr hd hε hp2 t m hm1 hm2
+    obtain ⟨hP, hz, hb⟩ := theta2_sharp B htr hd hε hp2 t m hm1 hm2
     refine ⟨div_pos hP hz, ?_⟩
     have e : (t : ℝ) * Real.log (theta2P B m) - τ * ((D - 3) / D ^ 2)
         = t * Real.log (Rate2.Psi2 B m / OneStep.zeta B m) - τ * (D - 3) / D ^ 2 := by
@@ -260,7 +262,7 @@ theorem bulk_beta :
         ≤ xm (k + 3) τ m * (3.175 * ε ^ 2) + τ / D ^ 2 * (2.173 * q + 2.86 * κ) := by
     intro m hm
     obtain ⟨hm1, hm2⟩ := Finset.mem_Icc.mp hm
-    obtain ⟨hP, hz, hb⟩ := theta11_sharp B hB htr hd hε hp2 t m hm1 hm2
+    obtain ⟨hP, hz, hb⟩ := theta11_sharp B htr hd hε hp2 t m hm1 hm2
     refine ⟨div_pos hP hz, ?_⟩
     have e : (t : ℝ) * Real.log (theta11P B m) - -(τ * ((D + 3) / D ^ 2))
         = t * Real.log (Rate2.Psi11 B m / OneStep.zeta B m) + τ * (D + 3) / D ^ 2 := by
@@ -272,7 +274,7 @@ theorem bulk_beta :
         ≤ xm (k + 3) τ m * (1.037 * ε ^ 2) + τ / D ^ 2 * (1.002 * q + 0.008 * ε ^ 2) := by
     intro m hm
     obtain ⟨hm1, hm2⟩ := Finset.mem_Icc.mp hm
-    obtain ⟨hP, hz, hb⟩ := Rate.P3_theta B hB htr hd hε hp2 t m hm1 hm2
+    obtain ⟨hP, hz, hb⟩ := Rate.P3_theta B htr hd hε hp2 t m hm1 hm2
     refine ⟨div_pos hP hz, ?_⟩
     have e : (t : ℝ) * Real.log (Rate.thetaP B m) - (-τ / D ^ 2)
         = t * Real.log (Rate.Psi B m / OneStep.zeta B m) + τ / D ^ 2 := by

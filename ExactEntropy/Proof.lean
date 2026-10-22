@@ -107,7 +107,7 @@ theorem theorem3 : ExactEntropyStatement.Theorem3 := by
   dsimp only at h1
   rw [hSeq, D_eq _ hκpos, φ_eq, g_eq]
   convert h1 using 3
-  all_goals first | rfl | (simp only [p_eq, κ_eq]; ring)
+  all_goals rfl
 
 /-! ## Theorem 3' (explicit remainder, `τ ≤ d/8`) -/
 
@@ -138,7 +138,7 @@ theorem theorem3' : ExactEntropyStatement.Theorem3' := by
   dsimp only at h1
   rw [hSeq, D_eq _ hκpos, φ_eq, g_eq, Rprime_eq]
   convert h1 using 3
-  all_goals first | rfl | (simp only [p_eq, κ_eq]; ring)
+  all_goals rfl
 
 /-! ## Theorem 4 (second order, all `τ`, `(1+τ)³log(2+τ)/d³` remainder) -/
 
@@ -154,6 +154,6 @@ theorem theorem4 : ExactEntropyStatement.Theorem4 := by
   dsimp only at h1
   rw [hSeq, D_eq _ hκpos, φ_eq, g_eq]
   convert h1 using 3
-  all_goals first | rfl | (simp only [p_eq, κ_eq]; ring)
+  all_goals rfl
 
 end ExactEntropyStatement

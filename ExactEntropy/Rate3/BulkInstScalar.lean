@@ -273,7 +273,7 @@ theorem bi_Sb_beta {d : ℕ} (hd : 16 ≤ d) {τ : ℝ} (hτ : 0 < τ) (hτd : �
   have hS2 : ξ ^ 2 * ∑ m ∈ Icc 4 d, ((m : ℝ) - 1) * exp (-(1 * ξ * ((m : ℝ) - 1))) ≤ 1 := by
     have h := bi_shift_le (a := 4) (d := d) (by norm_num) (by omega)
       (fun y => y * exp (-(1 * ξ * y))) (fun j => mul_nonneg (Nat.cast_nonneg j) (exp_pos _).le)
-    have h2 := sum_S2 hξ0 hξ8 one_pos le_rfl (d - 1)
+    have h2 := sum_S2 hξ0 one_pos (d - 1)
     have := mul_le_mul_of_nonneg_left h (by positivity : (0 : ℝ) ≤ ξ ^ 2)
     simp only [one_pow, div_one] at h2
     linarith
@@ -339,11 +339,11 @@ theorem bi_E1_beta {d : ℕ} (hd : 16 ≤ d) {τ : ℝ} (hτ : 0 < τ) (hτd : �
   have hS1 : ξ * ∑ m ∈ Icc 4 d, E m ≤ 1 / l := by
     have h := bi_shift_le (a := 4) (d := d) (by norm_num) (by omega)
       (fun y => exp (-(l * ξ * y))) (fun j => (exp_pos _).le)
-    exact (mul_le_mul_of_nonneg_left h hξ0.le).trans (sum_S1 hξ0 hξ8 hl hl1 (d - 1))
+    exact (mul_le_mul_of_nonneg_left h hξ0.le).trans (sum_S1 hξ0 hl (d - 1))
   have hS2 : ξ ^ 2 * ∑ m ∈ Icc 4 d, ((m : ℝ) - 1) * E m ≤ 1 / l ^ 2 := by
     have h := bi_shift_le (a := 4) (d := d) (by norm_num) (by omega)
       (fun y => y * exp (-(l * ξ * y))) (fun j => mul_nonneg (Nat.cast_nonneg j) (exp_pos _).le)
-    exact (mul_le_mul_of_nonneg_left h (by positivity)).trans (sum_S2 hξ0 hξ8 hl hl1 (d - 1))
+    exact (mul_le_mul_of_nonneg_left h (by positivity)).trans (sum_S2 hξ0 hl (d - 1))
   have hS4 : ξ ^ 2 * ∑ m ∈ Icc 4 d, E m / ((m : ℝ) - 1)
       ≤ 1 / 64 * Real.log (1 / (1 - exp (-(l / 8)))) := by
     have h := bi_shift_le (a := 4) (d := d) (by norm_num) (by omega)
@@ -443,11 +443,11 @@ theorem bi_E1_gamma {d : ℕ} (hd : 16 ≤ d) {τ : ℝ} (hτ : 0 < τ) (hτd : 
   have hS1 : ξ * ∑ m ∈ Icc 3 d, E m ≤ 1 / l := by
     have h := bi_shift_le (a := 3) (d := d) (by norm_num) (by omega)
       (fun y => exp (-(l * ξ * y))) (fun j => (exp_pos _).le)
-    exact (mul_le_mul_of_nonneg_left h hξ0.le).trans (sum_S1 hξ0 hξ8 hl hl1 (d - 1))
+    exact (mul_le_mul_of_nonneg_left h hξ0.le).trans (sum_S1 hξ0 hl (d - 1))
   have hS2 : ξ ^ 2 * ∑ m ∈ Icc 3 d, ((m : ℝ) - 1) * E m ≤ 1 / l ^ 2 := by
     have h := bi_shift_le (a := 3) (d := d) (by norm_num) (by omega)
       (fun y => y * exp (-(l * ξ * y))) (fun j => mul_nonneg (Nat.cast_nonneg j) (exp_pos _).le)
-    exact (mul_le_mul_of_nonneg_left h (by positivity)).trans (sum_S2 hξ0 hξ8 hl hl1 (d - 1))
+    exact (mul_le_mul_of_nonneg_left h (by positivity)).trans (sum_S2 hξ0 hl (d - 1))
   have hS4 : ξ ^ 2 * ∑ m ∈ Icc 3 d, E m / ((m : ℝ) - 1)
       ≤ 1 / 64 * Real.log (1 / (1 - exp (-(l / 8)))) := by
     have h := bi_shift_le (a := 3) (d := d) (by norm_num) (by omega)

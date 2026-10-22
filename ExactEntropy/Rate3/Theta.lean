@@ -165,7 +165,7 @@ private theorem th_core {a N κ e q D L ζ lam z C1 C2 C3 : ℝ}
   refine t1.trans ?_
   linarith [hy2, hXR, hX2, hR2, k1, k2]
 
-theorem theta2_sharp (hB : IsUnit B.det) (htr : (Setting.stepMat B).trace.re = d) (hd : 16 ≤ d)
+theorem theta2_sharp (htr : (Setting.stepMat B).trace.re = d) (hd : 16 ≤ d)
     (hε : Rqc.PowerSums.ε (Setting.stepC B) ≤ 1 / 33) (hp2 : 0 < Rqc.PowerSums.p (Setting.stepC B) 2)
     (t : ℕ) (m : ℕ) (hm : 3 ≤ m) (hmd : m ≤ d) :
     let κ := Rqc.PowerSums.κ d (Setting.stepC B)
@@ -176,7 +176,6 @@ theorem theta2_sharp (hB : IsUnit B.det) (htr : (Setting.stepMat B).trace.re = d
       |t * Real.log (Rate2.Psi2 B m / OneStep.zeta B m) - τ * ((d : ℝ) - 3) / (d : ℝ) ^ 2|
         ≤ xm d τ m * (3.163 * ε ^ 2) + τ / (d : ℝ) ^ 2 * (2.137 * q + 2.021 * κ) := by
   intro κ τ ε q
-  clear hB
   set c := Setting.stepC B with hc
   have hε0 : 0 ≤ ε := norm_nonneg c
   have hε1 : ε < 1 := by linarith
@@ -210,7 +209,7 @@ theorem theta2_sharp (hB : IsUnit B.det) (htr : (Setting.stepMat B).trace.re = d
     rw [e2, e1]; linarith
   obtain ⟨hg, -, hk, hl, hk111⟩ := Rate2.abs_deg3_le (c := c) (by omega) hp2
   have hqκ : 0 ≤ q * κ := mul_nonneg hq0 hκ0
-  have hb := Rate2.bulk2 B htr (by omega) hε hp2 m hm hmd
+  have hb := Rate2.bulk2 B htr (by omega) hε m hm hmd
   set PP := Rate2.Psi2 B m
   set lam : ℝ := κ * ((d : ℝ) - 3) / (d : ℝ) ^ 2 with hlam_def
   have hlam : |lam| ≤ 1 * κ / d := by
@@ -254,7 +253,7 @@ theorem theta2_sharp (hB : IsUnit B.det) (htr : (Setting.stepMat B).trace.re = d
   rw [e1, e2, abs_mul, Nat.abs_cast]
   exact mul_le_mul_of_nonneg_left hcore (Nat.cast_nonneg t)
 
-theorem theta11_sharp (hB : IsUnit B.det) (htr : (Setting.stepMat B).trace.re = d) (hd : 16 ≤ d)
+theorem theta11_sharp (htr : (Setting.stepMat B).trace.re = d) (hd : 16 ≤ d)
     (hε : Rqc.PowerSums.ε (Setting.stepC B) ≤ 1 / 33) (hp2 : 0 < Rqc.PowerSums.p (Setting.stepC B) 2)
     (t : ℕ) (m : ℕ) (hm : 4 ≤ m) (hmd : m ≤ d) :
     let κ := Rqc.PowerSums.κ d (Setting.stepC B)
@@ -265,7 +264,6 @@ theorem theta11_sharp (hB : IsUnit B.det) (htr : (Setting.stepMat B).trace.re = 
       |t * Real.log (Rate2.Psi11 B m / OneStep.zeta B m) + τ * ((d : ℝ) + 3) / (d : ℝ) ^ 2|
         ≤ xm d τ m * (3.175 * ε ^ 2) + τ / (d : ℝ) ^ 2 * (2.173 * q + 2.86 * κ) := by
   intro κ τ ε q
-  clear hB
   set c := Setting.stepC B with hc
   have hε0 : 0 ≤ ε := norm_nonneg c
   have hε1 : ε < 1 := by linarith

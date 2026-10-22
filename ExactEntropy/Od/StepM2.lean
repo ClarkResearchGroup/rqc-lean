@@ -422,7 +422,7 @@ theorem Em2n_le (B : Mat) (hd : 16 ≤ d) (htr : (Bᴴ * B).trace.re = d)
   refine h.trans ?_
   have hp := pow_le_exp (β := 4 * ε / (1 - ε)) (β' := 0.125) (by
     have : 0 < 1 - ε := by linarith
-    positivity) (by have := beta2_le ε hε0 hε; norm_num at this ⊢; linarith) hκ0 hdR t
+    positivity) (by have := beta2_le ε hε; norm_num at this ⊢; linarith) hκ0 hdR t
   have e : 1 + t * (κ / (1 - ε) ^ 2) = 1 + κ * t / (1 - ε) ^ 2 := by ring
   rw [e]
   have : 0 ≤ 1 + κ * t / (1 - ε) ^ 2 := by positivity

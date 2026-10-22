@@ -98,7 +98,7 @@ theorem continuousOn_qf {a b : ℝ} (ha : 0 < a) :
   intro X hX
   exact pow_ne_zero _ (Rqc.trace_re_pos hd (specIn_posDef ha hX)).ne'
 
-theorem abs_Lam0_le {g q δ M : ℝ} (hg0 : 0 ≤ g) (hg : g ≤ M) (hq0 : 0 ≤ q) (hq : q ≤ 1) :
+theorem abs_Lam0_le {g q δ M : ℝ} (hg : g ≤ M) (hq : q ≤ 1) :
     |Lam0 d g q δ| ≤ 1 + (2 * Real.sqrt M + 1) + |δ| * Real.sqrt d := by
   unfold Lam0
   have h1 : Real.sqrt q ≤ 1 := Real.sqrt_le_one.mpr hq
@@ -144,8 +144,8 @@ theorem WinReg_LamSq (ε : ℝ) : WinReg (LamSq (d := d) ε) := by
       nlinarith
     have hP := specIn_posDef ha hX
     have hg := (abs_le.mp (hM X hX)).2
-    have hL := abs_Lam0_le (d := d) (δ := Real.log ((1 + ε) / (1 - ε))) (vnGradSq_nonneg X) hg
-      (qf_nonneg hP.1) (qf_le_one hP hd)
+    have hL := abs_Lam0_le (d := d) (δ := Real.log ((1 + ε) / (1 - ε))) hg
+      (qf_le_one hP hd)
     unfold LamSq
     rw [abs_of_nonneg (sq_nonneg _), ← sq_abs]
     exact pow_le_pow_left₀ (abs_nonneg _) hL 2
@@ -328,6 +328,7 @@ theorem int_Phi_le (hd : 2 ≤ d) (hB : IsUnit B.det) (hG : IsUnit G.det) (hC0 :
     simp_rw [hz, integral_zero]
     rw [← hp0]; simp
 
+omit hε0 hC hup in
 theorem continuous_hsp (hB : IsUnit B.det) (hG : IsUnit G.det) (s : ℕ) :
     Continuous fun p : Rqc.UG d × (Fin s → Rqc.UG d) =>
       hs (pb B G s p.2 (DK B G C s p.2 p.1)) := by
@@ -356,7 +357,7 @@ theorem var_RR_le (hd : 2 ≤ d) (hB : IsUnit B.det) (hG : IsUnit G.det) (hC0 : 
   refine hPo.trans ?_
   set hsp : Rqc.UG d → (Fin s → Rqc.UG d) → ℝ :=
     fun u V => hs (pb B G s V (DK B G C s V u)) with hhsp
-  have hc : Continuous (Function.uncurry hsp) := continuous_hsp hε0 hε1 hC hup hlo hB hG s
+  have hc : Continuous (Function.uncurry hsp) := continuous_hsp hε1 hlo hB hG s
   have hc2 : Continuous (Function.uncurry fun u V => hsp u V ^ 2) := hc.pow 2
   have hGe : ∀ u, GammaR B G C ε s u = 2 * ε * ∫ V, hsp u V ∂Walk.P s := fun u => by
     unfold GammaR; simp only [hhsp, hs_pb]
@@ -461,7 +462,7 @@ theorem cvar_step_le_G (hd : 2 ≤ d) (hBB : B * Bᴴ = 1 + C) (hG : IsUnit G.de
     (fun u => (hR B G C s u - ∫ w, hR B G C s w ∂Rqc.haarU) ^ 2)
     (fun u => sq_nonneg _)
     (fun u => by
-      simp only [Fin.sum_univ_two, Fin.isValue, if_true, one_ne_zero, if_false]
+      simp only [Fin.sum_univ_two, Fin.isValue, ite_true, one_ne_zero, ite_false]
       rw [hint, hsplit]
       exact le_of_eq (by ring))
   simpa [Fin.sum_univ_two] using key

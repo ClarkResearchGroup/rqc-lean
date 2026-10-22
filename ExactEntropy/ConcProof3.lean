@@ -21,7 +21,7 @@ theorem theoremConc3 : TheoremConc3 := by
   intro d B htr hd hε hp2 t ht x hx
   have hB : IsUnit B.det := isUnit_det_of_ε_lt_one B (hε.trans_lt (by norm_num))
   exact Rqc.tail_le_of_mean_var (pathMeasure t)
-    (integrable_centred_sq B hB (by omega) t _) (theoremMeanAllTau d B htr hd hε hp2 t ht)
+    (integrable_centred_sq B hB t _) (theoremMeanAllTau d B htr hd hε hp2 t ht)
     (theoremVar3_final d B htr hd hε t) hx
 
 end ExactEntropyStatement

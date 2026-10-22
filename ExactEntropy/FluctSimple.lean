@@ -60,7 +60,7 @@ theorem exp_small : exp (1/100) ≤ 1.02 := by
   norm_num [Finset.sum_range_succ, Nat.factorial] at h
   linarith
 
-theorem Vb_le (d τ : ℝ) (hd : 16 ≤ d) (hτ : 0 ≤ τ) (hτd : τ ≤ d/8) :
+theorem Vb_le (d τ : ℝ) (hd : 16 ≤ d) (hτd : τ ≤ d/8) :
     Vb d τ ≤ 0.5667 * τ^2 / d^2 := by
   unfold Vb
   have hd0 : 0 < d := by linarith
@@ -121,7 +121,7 @@ theorem Phifl_simple (d τ ε Λ0 : ℝ) (hd : 16 ≤ d) (hτ : 0 ≤ τ) (hτd 
     ≤ (τ*(2.75 + 2.61*τ) + τ^2*(1.16*τ + 2.27*log (d/2))) / d + 2.84*τ^2*(1 + 0.41*τ)/d^2 := by
   have hd0 : 0 < d := by linarith
   have hd2 : 0 < d^2 := by positivity
-  have hV := Vb_le d τ hd hτ hτd
+  have hV := Vb_le d τ hd hτd
   have hV0 : 0 ≤ Vb d τ := by
     unfold Vb
     have h1' : 0 ≤ 1 - 1/d^2 := by

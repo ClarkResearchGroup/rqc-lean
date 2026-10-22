@@ -37,14 +37,14 @@ theorem theoremVar1 : TheoremVar1 := by
   have heig : ∀ i, |(isHermitian_conjTranspose_mul_self B).eigenvalues i - 1| ≤ ε B := fun i => by
     have h := norm_le_pi_norm (c B) i
     rwa [Real.norm_eq_abs] at h
-  rw [VarS_eq B hB (by omega) t]
+  rw [VarS_eq B hB t]
   exact Variance.var_S_tier1 hd ((PoincareU'_iff d).mp hP) B hε0 hε heig t
 
 /-- Tier 2 (Theorem B), from `Variance.var_S_tier2` (`ExactEntropy/Variance/Tier2.lean`). -/
 theorem theoremVar2 : TheoremVar2 := by
   intro d B htr hd hP hε t τ θτ
   have hB : IsUnit B.det := isUnit_det_of_ε_lt_one B (hε.trans_lt (by norm_num))
-  rw [VarS_eq B hB (by omega) t]
+  rw [VarS_eq B hB t]
   exact Variance.var_S_tier2 hd ((PoincareU'_iff d).mp hP) B htr hε t
 
 end ExactEntropyStatement

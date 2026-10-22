@@ -274,7 +274,7 @@ theorem vand_shift_staircase_one_succ {k : ℕ} (m : Fin k) :
   · intro h
     have := congrArg Fin.val h
     simp at this
-  · simp only [staircase, Fin.val_succ, Fin.coe_castSucc]
+  · simp only [staircase, Fin.val_succ, Fin.val_castSucc]
     push_cast
     ring
 
@@ -305,8 +305,8 @@ theorem staircase_succ_succ (j : Fin k) : staircase (k + 2) j.succ.succ = (k : �
 
 theorem prod_erase_eq_prod_ite (g : Fin (k + 2) → ℝ) (m : Fin (k + 2)) :
     ∏ j ∈ univ.erase m, g j = ∏ j, (if j = m then 1 else g j) := by
-  rw [← Finset.mul_prod_erase univ (fun j => if j = m then 1 else g j) (mem_univ m), if_pos rfl, one_mul]
-  exact Finset.prod_congr rfl fun j hj => (if_neg (mem_erase.mp hj).1).symm
+  rw [← Finset.mul_prod_erase univ (fun j => if j = m then 1 else g j) (mem_univ m), ite_eq_left rfl, one_mul]
+  exact Finset.prod_congr rfl fun j hj => (ite_eq_right (mem_erase.mp hj).1).symm
 
 theorem prod_telescope2 (k : ℕ) :
     ∏ j ∈ Finset.range k, (((j : ℝ) + 3) / ((j : ℝ) + 1)) = ((k : ℝ) + 1) * ((k : ℝ) + 2) / 2 := by
@@ -352,28 +352,28 @@ theorem vand_alpha1_shift :
       = (-2) * ∏ j : Fin k, ((j : ℝ) + 1) := by
     rw [prod_erase_eq_prod_ite, Fin.prod_univ_succ, Fin.prod_univ_succ]
     have e0 : (if (0 : Fin (k + 2)) = 1 then (1 : ℝ) else alpha1 k 1 - alpha1 k 0) = -2 := by
-      rw [if_neg (by simp), alpha1_one, alpha1_zero]; ring
+      rw [ite_eq_right (by simp), alpha1_one, alpha1_zero]; ring
     have e1 : (if (0 : Fin (k + 1)).succ = (1 : Fin (k + 2)) then (1 : ℝ)
         else alpha1 k 1 - alpha1 k (0 : Fin (k + 1)).succ) = 1 := by
-      rw [if_pos (by simp)]
+      rw [ite_eq_left (by simp)]
     have e2 : ∀ j : Fin k, (if j.succ.succ = (1 : Fin (k + 2)) then (1 : ℝ) else alpha1 k 1 - alpha1 k j.succ.succ)
         = (j : ℝ) + 1 := by
       intro j
-      rw [if_neg (Fin.succ_succ_ne_one j), alpha1_one, alpha1_succ_succ]; ring
+      rw [ite_eq_right (Fin.succ_succ_ne_one j), alpha1_one, alpha1_succ_succ]; ring
     rw [e0, e1, one_mul]
     simp_rw [e2]
   have hnum : ∏ j ∈ univ.erase (1 : Fin (k + 2)), (alpha1 k 1 + 1 - alpha1 k j)
       = (-1) * ∏ j : Fin k, ((j : ℝ) + 2) := by
     rw [prod_erase_eq_prod_ite, Fin.prod_univ_succ, Fin.prod_univ_succ]
     have e0 : (if (0 : Fin (k + 2)) = 1 then (1 : ℝ) else alpha1 k 1 + 1 - alpha1 k 0) = -1 := by
-      rw [if_neg (by simp), alpha1_one, alpha1_zero]; ring
+      rw [ite_eq_right (by simp), alpha1_one, alpha1_zero]; ring
     have e1 : (if (0 : Fin (k + 1)).succ = (1 : Fin (k + 2)) then (1 : ℝ)
         else alpha1 k 1 + 1 - alpha1 k (0 : Fin (k + 1)).succ) = 1 := by
-      rw [if_pos (by simp)]
+      rw [ite_eq_left (by simp)]
     have e2 : ∀ j : Fin k, (if j.succ.succ = (1 : Fin (k + 2)) then (1 : ℝ) else alpha1 k 1 + 1 - alpha1 k j.succ.succ)
         = (j : ℝ) + 2 := by
       intro j
-      rw [if_neg (Fin.succ_succ_ne_one j), alpha1_one, alpha1_succ_succ]; ring
+      rw [ite_eq_right (Fin.succ_succ_ne_one j), alpha1_one, alpha1_succ_succ]; ring
     rw [e0, e1, one_mul]
     simp_rw [e2]
   rw [hden, hnum, prod_succ_two] at h
@@ -399,18 +399,18 @@ theorem shift_two_one_eq :
 theorem vand_shift_staircase_two_ss (j : Fin k) :
     vand (shift (staircase (k + 2)) 2 j.succ.succ) = 0 := by
   apply vand_shift_eq_zero _ _ _ j.castSucc.castSucc
-  · intro h; have := congrArg Fin.val h; simp only [Fin.coe_castSucc, Fin.val_succ] at this; omega
+  · intro h; have := congrArg Fin.val h; simp only [Fin.val_castSucc, Fin.val_succ] at this; omega
   · rw [staircase_succ_succ]; simp [staircase]; ring
 
 /-- `m ≥ 2`: `δ + e_1 + e_m` is repeated (`δ_m + 1 = δ_{m−1}`) -/
 theorem vand_alpha1_shift_ss (j : Fin k) :
     vand (shift (alpha1 k) 1 j.succ.succ) = 0 := by
   apply vand_shift_eq_zero _ _ _ j.succ.castSucc
-  · intro h; have := congrArg Fin.val h; simp only [Fin.coe_castSucc, Fin.val_succ] at this; omega
+  · intro h; have := congrArg Fin.val h; simp only [Fin.val_castSucc, Fin.val_succ] at this; omega
   · rw [alpha1_succ_succ]
     have : j.succ.castSucc ≠ (0 : Fin (k + 2)) := by
       intro h; have := congrArg Fin.val h; simp at this
-    simp [alpha1, shift, staircase, this, Fin.val_succ]; ring
+    simp [alpha1, shift, staircase, Fin.val_succ]; ring
 
 /-! ## Pieri steps -/
 

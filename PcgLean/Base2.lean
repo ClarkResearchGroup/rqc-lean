@@ -165,7 +165,7 @@ lemma wallW'_eq_wallW (x : Cfg 1) : wallW' x = wallW x := by
 theorem base_case {q : ℝ} (hq : 2 ≤ q) {p : ℝ} (hp1 : 1 ≤ p) (hp2 : p ≤ 2) (h : Cfg 1 → ℝ) :
     lpN (piRing q 1) 2 (Aop q 1 h)
       ≤ min (xs q) (1 - xs q) ^ (-(2 - p) / p) * lpN (piRing q 1) p h := by
-  have hS := ring_setup' hq (k := 1) le_rfl
+  have hS := ring_setup' hq (k := 1)
   have hw : (wallW' : Cfg 1 → Fin 1 → Bool) = wallW := funext wallW'_eq_wallW
   have hA : Aop q 1 h = condE (piRing q 1) wallW h := by
     unfold Aop

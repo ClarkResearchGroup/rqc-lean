@@ -31,7 +31,7 @@ theorem star_mem {V : 𝕄} (hV : V ∈ unitaryGroup (Fin d) ℂ) : star V ∈ u
 
 /-- Tier-2 step bound: `A = 1 + C`, `−ε ⪯ C ⪯ ε`, `R` unitary:
 `affSq A (R A Rᴴ − A) ≤ (2 ε hs(R − 1)/(1−ε))²`. -/
-theorem affSq_step {C R : 𝕄} {ε : ℝ} (hε0 : 0 ≤ ε) (hε1 : ε < 1) (hC : Cᴴ = C)
+theorem affSq_step {C R : 𝕄} {ε : ℝ} (hε1 : ε < 1) (hC : Cᴴ = C)
     (hup : (ε • (1 : 𝕄) - C).PosSemidef) (hlo : (ε • (1 : 𝕄) + C).PosSemidef)
     (hR : R ∈ unitaryGroup (Fin d) ℂ) :
     affSq (1 + C) (R * (1 + C) * Rᴴ - (1 + C)) ≤ (2 * ε * hs (R - 1) / (1 - ε)) ^ 2 := by
@@ -85,12 +85,12 @@ theorem hs_conj_sub {u v : 𝕄} (hu : u ∈ unitaryGroup (Fin d) ℂ) :
     rw [Matrix.mul_sub, h1]; rfl
   rw [this, hs, frobSq_mul_left (star_mem hu), hs_sub_comm]; rfl
 
-theorem affSq_step_uv {C u v : 𝕄} {ε : ℝ} (hε0 : 0 ≤ ε) (hε1 : ε < 1) (hC : Cᴴ = C)
+theorem affSq_step_uv {C u v : 𝕄} {ε : ℝ} (hε1 : ε < 1) (hC : Cᴴ = C)
     (hup : (ε • (1 : 𝕄) - C).PosSemidef) (hlo : (ε • (1 : 𝕄) + C).PosSemidef)
     (hu : u ∈ unitaryGroup (Fin d) ℂ) (hv : v ∈ unitaryGroup (Fin d) ℂ) :
     affSq (1 + C) ((uᴴ * v) * (1 + C) * (uᴴ * v)ᴴ - (1 + C)) ≤
       (2 * ε * hs (u - v) / (1 - ε)) ^ 2 := by
-  have := affSq_step hε0 hε1 hC hup hlo (mul_mem (star_mem hu) hv)
+  have := affSq_step hε1 hC hup hlo (mul_mem (star_mem hu) hv)
   simp only [Matrix.star_eq_conjTranspose] at this
   rwa [hs_conj_sub hu] at this
 

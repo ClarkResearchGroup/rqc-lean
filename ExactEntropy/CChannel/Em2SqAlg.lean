@@ -114,8 +114,8 @@ theorem hsZ_sub (n : ℤ) (x y : ℝ) (Y : List ℝ) :
     hsZ n (x :: Y) - hsZ n (y :: Y) = (x - y) * hsZ (n - 1) (x :: y :: Y) := by
   unfold hsZ
   rcases lt_trichotomy n 0 with hn | rfl | hn
-  · rw [if_neg (not_le.mpr hn), if_neg (not_le.mpr hn), if_neg (not_le.mpr (by omega))]; ring
-  · rw [if_pos le_rfl, if_pos le_rfl, if_neg (by norm_num)]
+  · rw [ite_eq_right (not_le.mpr hn), ite_eq_right (not_le.mpr hn), ite_eq_right (not_le.mpr (by omega))]; ring
+  · rw [ite_eq_left le_rfl, ite_eq_left le_rfl, ite_eq_right (by norm_num)]
     simp [hsym_zero]
   · obtain ⟨m, hm⟩ : ∃ m : ℕ, n = (m : ℤ) + 1 := ⟨(n - 1).toNat, by omega⟩
     subst hm
@@ -123,7 +123,7 @@ theorem hsZ_sub (n : ℤ) (x y : ℝ) (Y : List ℝ) :
     have h2 : ((m : ℤ) + 1).toNat = m + 1 := by omega
     have h3 : (0 : ℤ) ≤ (m : ℤ) + 1 - 1 := by omega
     have h4 : ((m : ℤ) + 1 - 1).toNat = m := by omega
-    rw [if_pos h1, if_pos h1, if_pos h3, h2, h4]
+    rw [ite_eq_left h1, ite_eq_left h1, ite_eq_left h3, h2, h4]
     exact hsym_succ_sub m x y Y
 
 /-! ### Divided differences -/
@@ -191,7 +191,7 @@ theorem abs_dd_affine_pow_le (a b : ℝ) (hb : 0 ≤ b) (t r : ℕ) (M : ℝ) (h
     have hkey : |hsZ ((t : ℤ) - r) (List.map (fun z => a + b * z) (x :: ys))|
         ≤ (t.choose r : ℝ) * M ^ (t - r) := by
       unfold hsZ
-      rw [if_pos hnn, List.map_cons]
+      rw [ite_eq_left hnn, List.map_cons]
       have hmem : ∀ z ∈ (a + b * x) :: List.map (fun z => a + b * z) ys, |z| ≤ M := by
         intro z hz
         rw [List.mem_cons] at hz
@@ -214,7 +214,7 @@ theorem abs_dd_affine_pow_le (a b : ℝ) (hb : 0 ≤ b) (t r : ℕ) (M : ℝ) (h
       _ = (b * t) ^ r / r.factorial * M ^ t := by ring
   · have hneg : ¬ (0 : ℤ) ≤ (t : ℤ) - r := by omega
     have h0 : hsZ ((t : ℤ) - r) (List.map (fun z => a + b * z) (x :: ys)) = 0 := by
-      unfold hsZ; rw [if_neg hneg]
+      unfold hsZ; rw [ite_eq_right hneg]
     rw [h0, abs_zero, mul_zero]
     positivity
 

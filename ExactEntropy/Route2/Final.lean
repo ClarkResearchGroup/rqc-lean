@@ -219,7 +219,7 @@ theorem var_S_route2 (hd : 16 ≤ d) (B : Mat)
   rw [integral_const_mul] at hLam
   have hdel : Real.log ((1 + ε) / (1 - ε)) = deltaEps ε := rfl
   rw [hdel] at hLam
-  have hcomb := combine_real d t P IG IL Iq ε hdpos (Nat.cast_nonneg t) hP0 hIG0 hIq0 hIL0 hε0 hε
+  have hcomb := combine_real d t P IG IL Iq ε hdpos (Nat.cast_nonneg t) hP0 hIL0 hε0 hε
     hLam
   -- `τ = d t P = κ t`
   have hτ : (d : ℝ) * t * P = Rqc.PowerSums.κ d (Setting.stepC B) * t := by

@@ -169,7 +169,7 @@ lemma dv_lp {ν ρ f : X → ℝ} (hν : IsLaw ν) (hρ : ∀ x, 0 < ρ x) (hf :
 
 /-- Prop 4.3 (approximate tensorisation) from the two inequalities of Prop 4.2. -/
 theorem approx_tensor {P : Ω → ℝ} {ρ : X → ℝ} {W W' : Ω → X} (hS : WallSetup P ρ W W')
-    {L η Cb : ℝ} (hη : η < 1) (hCb : 0 ≤ Cb)
+    {L η Cb : ℝ} (hη : η < 1)
     (h₁ : ∀ μ, IsLaw μ →
       KL (push W' μ) ρ ≤ L + η * KL (push W μ) ρ + Cb * (KL μ P - KL (push W μ) ρ))
     (h₂ : ∀ μ, IsLaw μ →
@@ -366,7 +366,7 @@ theorem T_bound {P : Ω → ℝ} {ρ : X → ℝ} {W W' : Ω → X} (hS : WallSe
 /-- Composition: Prop 4.2's two inequalities ⇒ `‖T g‖₂ ≤ e^Δ ‖g‖_p` for `g > 0`,
 with the constants of Thm 1.1. -/
 theorem conjA_abstract {P : Ω → ℝ} {ρ : X → ℝ} {W W' : Ω → X} (hS : WallSetup P ρ W W')
-    {L η Cb : ℝ} (hη : η < 1) (hCb : 0 < Cb) (hL : 0 ≤ L)
+    {L η Cb : ℝ} (hη : η < 1) (hCb : 0 < Cb)
     (h₁ : ∀ μ, IsLaw μ →
       KL (push W' μ) ρ ≤ L + η * KL (push W μ) ρ + Cb * (KL μ P - KL (push W μ) ρ))
     (h₂ : ∀ μ, IsLaw μ →
@@ -381,7 +381,7 @@ theorem conjA_abstract {P : Ω → ℝ} {ρ : X → ℝ} {W W' : Ω → X} (hS :
     have : 0 < Cb / (1 - η) := div_pos hCb hε
     show 1 < 1 + Cb / (1 - η); linarith
   have hC0 : 0 < C := by linarith
-  have hAT := approx_tensor hS hη hCb.le h₁ h₂
+  have hAT := approx_tensor hS hη h₁ h₂
   have h2f := two_function hS hC1.le hAT
   have hp1 : 1 < 2 - 1 / C := by
     have : 1 / C < 1 := by rw [div_lt_one hC0]; exact hC1

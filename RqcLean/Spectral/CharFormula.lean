@@ -364,7 +364,7 @@ local macro "stepval" : tactic => `(tactic| (
 /-- `Δ(δ+(2))/Δ(δ) = d(d+1)/2` -/
 theorem r_A : vand (shift (staircase (k + 4)) 2 0) / vand (staircase (k + 4))
     = ((k : ℝ) + 4) * ((k : ℝ) + 5) / 2 := by
-  rw [ratio_step _ staircase_injective (fun j => by tailval) 2 2 (by norm_num) 0 (by simp only [val_zero', val_one', val_two', val_three]; try omega)
+  rw [ratio_step _ staircase_injective (fun j => by tailval) 2 2 (by norm_num) 0 (by simp only [val_zero']; try omega)
     (by simp [staircase_apply]; try linarith)]
   stepval
 
@@ -374,14 +374,14 @@ theorem A_inj : Function.Injective (shift (staircase (k + 4)) 2 0) :=
 /-- `Δ(δ+(2,2))/Δ(δ+(2)) = d(d−1)/6` -/
 theorem r_22 : vand (lab22 k) / vand (shift (staircase (k + 4)) 2 0)
     = ((k : ℝ) + 4) * ((k : ℝ) + 3) / 6 := by
-  rw [lab22, ratio_step _ A_inj (fun j => by tailval) 2 2 (by norm_num) 1 (by simp only [val_zero', val_one', val_two', val_three]; try omega)
+  rw [lab22, ratio_step _ A_inj (fun j => by tailval) 2 2 (by norm_num) 1 (by simp only [val_one']; try omega)
     (by simp (disch := omega) [shift_apply_val, staircase_apply, Nat.mod_eq_of_lt]; try linarith)]
   stepval
 
 /-- `Δ(δ+(2,1))/Δ(δ+(2)) = 2(d−1)/3` -/
 theorem r_B : vand (shift (shift (staircase (k + 4)) 2 0) 1 1) / vand (shift (staircase (k + 4)) 2 0)
     = 2 * ((k : ℝ) + 3) / 3 := by
-  rw [ratio_step _ A_inj (fun j => by tailval) 1 1 (by norm_num) 1 (by simp only [val_zero', val_one', val_two', val_three]; try omega)
+  rw [ratio_step _ A_inj (fun j => by tailval) 1 1 (by norm_num) 1 (by simp only [val_one']; try omega)
     (by simp (disch := omega) [shift_apply_val, staircase_apply, Nat.mod_eq_of_lt]; try linarith)]
   stepval
 
@@ -391,14 +391,14 @@ theorem B_inj : Function.Injective (shift (shift (staircase (k + 4)) 2 0) 1 1) :
 /-- `Δ(δ+(2,1,1))/Δ(δ+(2,1)) = 3(d−2)/8` -/
 theorem r_211 : vand (lab211 k) / vand (shift (shift (staircase (k + 4)) 2 0) 1 1)
     = 3 * ((k : ℝ) + 2) / 8 := by
-  rw [lab211, ratio_step _ B_inj (fun j => by tailval) 1 1 (by norm_num) 2 (by simp only [val_zero', val_one', val_two', val_three]; try omega)
+  rw [lab211, ratio_step _ B_inj (fun j => by tailval) 1 1 (by norm_num) 2 (by simp only [val_two']; try omega)
     (by simp (disch := omega) [shift_apply_val, staircase_apply, Nat.mod_eq_of_lt]; try linarith)]
   stepval
 
 /-- `Δ(δ+(4))/Δ(δ+(2)) = (d+2)(d+3)/12` -/
 theorem r_4 : vand (lab4 k) / vand (shift (staircase (k + 4)) 2 0)
     = ((k : ℝ) + 6) * ((k : ℝ) + 7) / 12 := by
-  rw [← id_00, ratio_step _ A_inj (fun j => by tailval) 2 2 (by norm_num) 0 (by simp only [val_zero', val_one', val_two', val_three]; try omega)
+  rw [← id_00, ratio_step _ A_inj (fun j => by tailval) 2 2 (by norm_num) 0 (by simp only [val_zero']; try omega)
     (by simp (disch := omega) [shift_apply_val, staircase_apply, Nat.mod_eq_of_lt]; try linarith)]
   stepval
 
@@ -409,13 +409,13 @@ theorem lab31_eq : lab31 k = shift (shift (shift (staircase (k + 4)) 2 0) 1 1) 1
 /-- `Δ(δ+(3,1))/Δ(δ+(2,1)) = 3(d+2)/8` -/
 theorem r_31 : vand (lab31 k) / vand (shift (shift (staircase (k + 4)) 2 0) 1 1)
     = 3 * ((k : ℝ) + 6) / 8 := by
-  rw [lab31_eq, ratio_step _ B_inj (fun j => by tailval) 1 1 (by norm_num) 0 (by simp only [val_zero', val_one', val_two', val_three]; try omega)
+  rw [lab31_eq, ratio_step _ B_inj (fun j => by tailval) 1 1 (by norm_num) 0 (by simp only [val_zero']; try omega)
     (by simp (disch := omega) [shift_apply_val, staircase_apply, Nat.mod_eq_of_lt]; try linarith)]
   stepval
 
 /-- `Δ(δ+(1))/Δ(δ) = d` -/
 theorem r_C : vand (shift (staircase (k + 4)) 1 0) / vand (staircase (k + 4)) = (k : ℝ) + 4 := by
-  rw [ratio_step _ staircase_injective (fun j => by tailval) 1 1 (by norm_num) 0 (by simp only [val_zero', val_one', val_two', val_three]; try omega)
+  rw [ratio_step _ staircase_injective (fun j => by tailval) 1 1 (by norm_num) 0 (by simp only [val_zero']; try omega)
     (by simp [staircase_apply]; try linarith)]
   stepval
 
@@ -425,7 +425,7 @@ theorem C_inj : Function.Injective (shift (staircase (k + 4)) 1 0) :=
 /-- `Δ(δ+(1,1))/Δ(δ+(1)) = (d−1)/2` -/
 theorem r_C1 : vand (shift (shift (staircase (k + 4)) 1 0) 1 1) / vand (shift (staircase (k + 4)) 1 0)
     = ((k : ℝ) + 3) / 2 := by
-  rw [ratio_step _ C_inj (fun j => by tailval) 1 1 (by norm_num) 1 (by simp only [val_zero', val_one', val_two', val_three]; try omega)
+  rw [ratio_step _ C_inj (fun j => by tailval) 1 1 (by norm_num) 1 (by simp only [val_one']; try omega)
     (by simp (disch := omega) [shift_apply_val, staircase_apply, Nat.mod_eq_of_lt]; try linarith)]
   stepval
 
@@ -435,7 +435,7 @@ theorem C1_inj : Function.Injective (shift (shift (staircase (k + 4)) 1 0) 1 1) 
 /-- `Δ(δ+(1,1,1))/Δ(δ+(1,1)) = (d−2)/3` -/
 theorem r_C2 : vand (shift (shift (shift (staircase (k + 4)) 1 0) 1 1) 1 2)
     / vand (shift (shift (staircase (k + 4)) 1 0) 1 1) = ((k : ℝ) + 2) / 3 := by
-  rw [ratio_step _ C1_inj (fun j => by tailval) 1 1 (by norm_num) 2 (by simp only [val_zero', val_one', val_two', val_three]; try omega)
+  rw [ratio_step _ C1_inj (fun j => by tailval) 1 1 (by norm_num) 2 (by simp only [val_two']; try omega)
     (by simp (disch := omega) [shift_apply_val, staircase_apply, Nat.mod_eq_of_lt]; try linarith)]
   stepval
 
@@ -445,7 +445,7 @@ theorem C2_inj : Function.Injective (shift (shift (shift (staircase (k + 4)) 1 0
 /-- `Δ(δ+(1⁴))/Δ(δ+(1,1,1)) = (d−3)/4` -/
 theorem r_1111 : vand (lab1111 k) / vand (shift (shift (shift (staircase (k + 4)) 1 0) 1 1) 1 2)
     = ((k : ℝ) + 1) / 4 := by
-  rw [lab1111, ratio_step _ C2_inj (fun j => by tailval) 1 1 (by norm_num) 3 (by simp only [val_zero', val_one', val_two', val_three]; try omega)
+  rw [lab1111, ratio_step _ C2_inj (fun j => by tailval) 1 1 (by norm_num) 3 (by simp only [val_three]; try omega)
     (by simp (disch := omega) [shift_apply_val, staircase_apply, Nat.mod_eq_of_lt]; try linarith)]
   stepval
 

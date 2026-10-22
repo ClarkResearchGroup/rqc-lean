@@ -149,7 +149,7 @@ theorem main_eps4 (hB : IsUnit B.det) (htr : (stepMat B).trace.re = d) (hd : 16 
   have hτ0 : 0 ≤ τ := mul_nonneg (Rqc.PowerSums.κ_pos (by omega) _ hp2).le (Nat.cast_nonneg t)
   have hq0 : 0 ≤ Rate2.qq (stepC B) := div_nonneg (abs_nonneg _) hp2.le
   have hqε : Rate2.qq (stepC B) ≤ ε := (div_le_iff₀ hp2).mpr (Rqc.PowerSums.abs_p3_le _)
-  have hab := Rate4.absorb4 d (Rate2.qq (stepC B)) ε τ 0 hdR hq0 hqε hτ0 le_rfl
+  have hab := Rate4.absorb4 d (Rate2.qq (stepC B)) ε τ 0 hdR hqε hτ0 le_rfl
   have hqdef' : |Rqc.PowerSums.p (stepC B) 3| / Rqc.PowerSums.p (stepC B) 2 = Rate2.qq (stepC B) := rfl
   rw [hqdef'] at h
   have hsplit : (Rate3.Pt τ ^ 2 * (1 + log d) ^ 2 / 2 + EulerMaclaurin.Ktilde τ) / (d : ℝ) ^ 4
@@ -203,7 +203,7 @@ theorem main_eps4_phi (hB : IsUnit B.det) (htr : (stepMat B).trace.re = d) (hd :
   have htri := abs_sub_le (∫ U, Fluct.S B t U ∂(Walk.P t))
     (log d - EulerMaclaurin.D τ - qs * Rate3.Phi τ d + Rate2.g τ / (d : ℝ) ^ 2)
     (log d - EulerMaclaurin.D τ + qs * Final.phiC τ + Rate2.g τ / (d : ℝ) ^ 2)
-  have hab := Rate4.absorb4 d q ε τ (τ / 2) hdR hq0 hqε hτ0.le (by linarith)
+  have hab := Rate4.absorb4 d q ε τ (τ / 2) hdR hqε hτ0.le (by linarith)
   have hsplit : ((Rate3.Pt τ * (1 + log d) + τ / 2) ^ 2 / 2 + EulerMaclaurin.Ktilde τ) / (d : ℝ) ^ 4
       = (Rate3.Pt τ * (1 + log d) + τ / 2) ^ 2 / (2 * (d : ℝ) ^ 4)
         + EulerMaclaurin.Ktilde τ / (d : ℝ) ^ 4 := by
