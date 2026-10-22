@@ -9,13 +9,14 @@ only `[propext, Classical.choice, Quot.sound]` under `#print axioms`.
 
 | Library | Folder | Content | Depends on |
 |---|---|---|---|
-| `RqcLean` (namespace `Rqc`) | `RqcLean/` (61 files, 21.0k lines) | The core. Haar integration on `U(d)` (twirls of degree 1 and 2 including the operator form, degree-3/4 moment tables, law of a Haar row, Poincaré inequality with constant `2/d`); Harish-Chandra's formula and spherical functions; matrix analysis (spectral frames, Loewner order, matrix logarithm, Klein's inequality, trace powers); Markov chains driven by i.i.d. gates; Kraus maps and effect chains; scalar analysis (entropy, KL, Gronwall, Euler–Maclaurin) | Mathlib |
-| `ExactEntropy` | `ExactEntropy/` (144 files, 38.6k lines) | Entropy of the random walk `W_t = U_t B ⋯ U_1 B`, `U_i` Haar on `U(d)`: mean to `O(1/d)` and to second order, variance, concentration, qualitative Theorem 1 | `RqcLean` |
-| `Noisy` | `Noisy/` (32 files, 12.4k lines) | Random compositions of a Kraus family (effect chain `X_s = Φ*(U_s† X_{s−1} U_s)`): exact second moments (Theorem P), purity bound (P′), noise-floor tail bound (N), Born/forced transfer; Theorem A (leading-order moment hierarchy) in `Noisy/TheoremA/` | `RqcLean`, `ExactEntropy/Statement.lean` (Mathlib-only: `U`, `haar`, `pathMeasure`), `ExactEntropy/HaarStep.lean` (two proof files) |
+| `RqcLean` (namespace `Rqc`) | `RqcLean/` (59 files, 17.4k lines) | The core, a library of Haar moments. Haar integration on `U(d)` with one conjugation API `cj U X = U X U†` (twirls of degree 1 and 2 including the operator form, degree-3/4 moment tables, law of a Haar row, Poincaré inequality with constant `2/d`); Harish-Chandra's formula, the master formula and spherical functions; matrix analysis (spectral frames, pivots and QR, Loewner order, matrix logarithm, Klein's inequality, trace powers); Markov chains driven by i.i.d. gates; Kraus maps and effect chains; scalar analysis (entropy, KL, Gronwall, Euler–Maclaurin) | Mathlib |
+| `ExactEntropy` | `ExactEntropy/` (154 files, 41.2k lines) | Entropy of the random walk `W_t = U_t B ⋯ U_1 B`, `U_i` Haar on `U(d)`: mean to `O(1/d)` and to second order, variance, concentration, qualitative Theorem 1. `Tools/` (10 files) holds the analysis that serves only this paper | `RqcLean` |
+| `Noisy` | `Noisy/` (34 files, 13.0k lines) | Random compositions of a Kraus family (effect chain `X_s = Φ*(U_s† X_{s−1} U_s)`): exact second moments (Theorem P), purity bound (P′), noise-floor tail bound (N), Born/forced transfer; Theorem A (leading-order moment hierarchy) in `Noisy/TheoremA/` (`Tools/`: polynomial matrices and Kraus noise bounds) | `RqcLean`, `ExactEntropy/Statement.lean` (Mathlib-only: `U`, `haar`, `pathMeasure`), `ExactEntropy/HaarStep.lean` (two proof files) |
 | `PcgLean` | `PcgLean/` (28 files, 5.5k lines) | The perfect-matching (PCG) ensemble: Bernoulli KL, Lemma R, the ring of `2k` sites, duality, Theorem 1.1 (`thm11`), and the unconditional `q = 2` certificate (`Cert/`, `thm11_q2`) | `RqcLean` (`Analysis/KL` only) |
 
 Each library has a root file (`RqcLean.lean`, `ExactEntropy.lean`, `Noisy.lean`, `PcgLean.lean`) that imports its
-modules. The libraries are declared in `lakefile.toml`; `lake build` builds all four.
+modules (directly, or through the top-level modules of `Noisy` and `PcgLean`). The libraries are declared in `lakefile.toml`; `lake build` builds all four. The counts include
+`RqcLean/Audit.lean` (58 modules plus the audit file); the four libraries total 275 files and 77.0k lines.
 
 Where to read next: `RqcLean/README.md` (using the core: conventions, module map, main results),
 `ExactEntropy/README.md` (layout of the entropy proofs), `INVENTORY.md` (post-refactor inventory, follow-up work and open
@@ -24,7 +25,10 @@ decisions), `CLAUDE.md` (working notes: Lean on this machine, build status, rule
 ## How they relate
 
 - **Projects import the core; the core imports no project.** `RqcLean` imports only Mathlib. Generic lemmas that a
-  project proves belong in `RqcLean`, project-specific ones stay in the project.
+  project proves belong in `RqcLean`, project-specific ones stay in the project. Machinery that serves a single paper
+  (the exponential kernel of the Euler–Maclaurin expansion, the determinant floor, the Schur test, the square-root
+  resolvent, polynomial matrices, Kraus noise bounds, ...) lives in the project's `Tools/` directory
+  (`ExactEntropy/Tools/`, `Noisy/TheoremA/Tools/`), not in the core.
 - **The libraries are otherwise independent.** `ExactEntropy` and `PcgLean` do not import each other or `Noisy`.
   `Noisy` reuses two `ExactEntropy` files: the Mathlib-only `ExactEntropy/Statement.lean` (the unitary group, Haar
   measure and path measure of the walk) and `ExactEntropy/HaarStep.lean` (the one-Kraus-operator walk step, used by
@@ -73,7 +77,8 @@ unless qualified.
 
 **RqcLean** (`Rqc`; `RqcLean/README.md` section 4 has the full list)
 - `Rqc.poincareU` (variance `≤ (2/d) ∫ Γ²` on `U(d)`, every `d`, no hypotheses), `Rqc.HC.harishChandra`
-  (Harish-Chandra's formula, every `d`), `Rqc.twirl2_operator` (degree-2 twirl of an arbitrary operator),
+  (Harish-Chandra's formula, every `d`) and its consequence `Rqc.Spectral.master` (`tr Xⁿ = Σₘ cₘ(n) ψ_{δ+neₘ}(X)`, no
+  hypothesis argument), `Rqc.twirl2_operator` (degree-2 twirl of an arbitrary operator),
   `Rqc.Chain.integral_chain` and `Rqc.Chain.var_telescope` (i.i.d. chains), `Rqc.klein` (Klein's inequality).
 
 ## Build
@@ -87,13 +92,14 @@ lake build RqcLean.Haar.Twirl2   # one module
 
 `lake` and `lean` come from elan (`lean-toolchain` selects `leanprover/lean4:v4.34.0-rc2`); `CLAUDE.md` says how they
 were installed on this machine and what to do when the network blocks the toolchain or the cache. The last full build
-(2026-10-21: 3646 jobs, 0 errors, 325 warnings, mostly deprecated Mathlib names and unused simp arguments) is described
-in `CLAUDE.md` and `INVENTORY.md`.
+(at `f37bec1`, end of wave W8: 3665 jobs, 0 errors, 324 warnings, mostly deprecated Mathlib names and unused simp
+arguments) is described in `CLAUDE.md` and `INVENTORY.md`.
 
 ## Checking axioms
 
 `lake build` prints a `#print axioms` line for every theorem that a source file asks about; each must read
-`[propext, Classical.choice, Quot.sound]` (or a subset). `RqcLean/Audit.lean` collects 290 such lines for the core.
+`[propext, Classical.choice, Quot.sound]` (or a subset; `Rqc.Chain.chain_split` prints `[propext, Quot.sound]`).
+`RqcLean/Audit.lean` collects 252 such lines for the core.
 To check a theorem without editing the repository, write a scratch file outside the repo and run it with the project
 environment:
 

@@ -1,11 +1,13 @@
 # `ExactEntropy` — entropy of the random walk `W_t = U_t B ⋯ U_1 B`
 
-`ExactEntropy` is a project library on top of the core `RqcLean` (namespace `Rqc`; `../RqcLean/README.md`): 144 files,
-38.6k lines. `U_i` are i.i.d. Haar on `U(d)`, `B` is a fixed `d × d` matrix with `tr B†B = d`, `X_t = W_t†W_t`, and the entropy
+`ExactEntropy` is a project library on top of the core `RqcLean` (namespace `Rqc`; `../RqcLean/README.md`): 154 files,
+41.2k lines, of which `Tools/` is 10 files and 2.9k lines. `U_i` are i.i.d. Haar on `U(d)`, `B` is a fixed `d × d` matrix with `tr B†B = d`, `X_t = W_t†W_t`, and the entropy
 `S_t` is that of the normalised spectrum of `X_t`. The library proves the mean of `S_t` to `O(1/d)` and to second order in
 `1/d`, bounds its variance, and derives concentration and the qualitative Theorem 1. Everything generic (Haar twirls,
 Harish-Chandra's formula, the Poincaré inequality, matrix analysis, i.i.d. chains, scalar analysis) is in the core; this
-library keeps the walk, the one-step pivot algebra, the Brownian comparison and the rate/variance towers.
+library keeps the walk, the one-step pivot algebra, the Brownian comparison, the rate/variance towers and, in `Tools/`, the
+analysis that serves only this paper (Euler–Maclaurin kernel, determinant floor, Chebyshev split, Schur test, square-root
+resolvent, ...; full list in the section "Tools" below).
 
 `Main.main_explicit` and `Main.main_clean` have **no classical hypotheses**: Harish-Chandra's formula is the core theorem
 `Rqc.HC.harishChandra` and the degree-four spherical values (AX5) are the theorem `CChannel.zeta4Facts`. Section names
@@ -39,14 +41,16 @@ On the process: `Main.main_clean`, `Main.main_explicit`, `Main.main_explicit_ful
 ## Dependencies: the spine and the leaf
 
 - **Spine.** `theorem1Lim → theoremConc3 → {theoremMeanAllTau, theoremVar3_final}`. Its import closure (`Theorem1Lim.lean`) is
-  117 modules, 65 here and 52 in the core, and contains no `Rate`, `Rate2`, `Rate3`, `Rate4` or `Final` module. It uses
-  `Walk/`, `Fluct/`, `CChannel/`, `Variance/` (9 of 12 files), `Route2/` (7 of 8; not `Route2/Final`), all of `Od/`, and the bridge
+  128 modules, 74 here and 54 in the core, and contains no `Rate`, `Rate2`, `Rate3`, `Rate4` or `Final` module. It uses
+  `Walk/`, `Fluct/`, `CChannel/`, 9 of the 10 `Tools/` files (not `DiagMomentClosedForms`), `Variance/` (9 of 12 files), `Route2/`
+  (7 of 8; not `Route2/Final`), all of `Od/`, and the bridge
   `Bridge.lean`, which holds the Statement-to-library lemmas (`pathMeasure_eq`, `S_eq`, `isUnit_det_of_ε_lt_one`, …) and imports no
   rate note.
-- **Leaf.** The rate notes and `Final/` (64 modules) are imported by `Proof.lean` (`Rate3.Main`, `Rate4.Main`, `Final.Main`), by
-  `ConcProof.lean` and `ConcProof2.lean` (`Final/Profiles`, whose closure is all 64) and by `Variance/Moments.lean` (`Rate2.OneStep3`,
-  15 rate modules), hence also by `Variance/Tier2`, `Route2/Final` and the proofs of `theoremVar2`, `theoremVar2_final`,
-  `theoremVar2'_final`. `Main.lean` (Theorems 1 and 2 on the process) and the spine use none.
+- **Leaf.** The rate notes and `Final/` (64 modules) are imported directly by `Proof.lean` (`Rate3.Main`, `Rate4.Main`,
+  `Final.Main`; closure all 64), by `ConcProof.lean` and `ConcProof2.lean` (`Final/Profiles` and, through `Proof.lean`, all 64) and by
+  `Variance/Moments.lean` (`Rate2.OneStep3`, 15 rate modules), hence also by `Variance/Tier2`, `Route2/Final` and the proofs of
+  `theoremVar2`, `theoremVar2_final`, `theoremVar2'_final`. `Main.lean` (Theorems 1 and 2 on the process) and the spine use none.
+  Most `Tools/` files are shared with the spine; only `Tools/DiagMomentClosedForms.lean` is used by the rate notes alone.
 - Generations of variance bounds: Tier 1/2 (`Variance/`, conditional on Poincaré), the θ-free bound (`Route2/`), the log-free bound
   (`Od/`). `theoremVar3_final` calls helper lemmas of the earlier generations but none of their theorems; see `../INVENTORY.md`
   for what is superseded.
@@ -133,11 +137,22 @@ The determinant floor, log-ratio bound and Chebyshev split are in `Tools/` (`Det
 - `Main.lean` — **Theorem 2** `Main.main_explicit` and **Theorem 1** `Main.main_clean`.
 
 ## Tools (`Tools/`)
-Matrix analysis that serves one argument of this library and is therefore not in the core (`RqcLean/Matrix/*` keeps the generic parts):
+Ten files, 2.9k lines, moved out of the core in W8 because each serves one argument of this library (`RqcLean/*` keeps the generic
+parts). They import only Mathlib and the core, so they could move again; the namespaces are the file names unless noted (`IncrementTraces` declares its names in the root namespace).
+- `Tools/EulerMaclaurinKernel.lean` (namespace `EulerMaclaurin`) — the exponential kernel `g(τ,u)`, `H`, `Φ`, `Γ`, `φ` and the bound
+  `|g⁗| ≤ τ⁵/5` (used by `EulerMaclaurin`, `EulerMaclaurinJ`, `Walk/Moments`, `Brownian/Model`, `Analysis/DClosedForm`, `Final/` and the rate notes).
+- `Tools/PowerSumBounds.lean` (namespace `PowerSums`) — `κ_le_eps`: `κ ≤ 1.004 ε²` for `d ≥ 16` (used by `Main`, `MeanVsD/Process`, `Od/MeanAllTau`, `Rate*`).
+- `Tools/ConfluentWeights.lean` (namespace `Spherical`) — the node-shift weights `cOne`, `Rfac` near `n = 1` and their derivatives
+  (used by `Walk/Moments`, `Brownian/Model`, `Rate/Master1`, `Rate2/Weights2`).
+- `Tools/DetFloor.lean` — `DetFloor.*` (determinant floor) and `LogRatioBound.*` (used by `Fluct/Scalar`, `Fluct/Process`).
+- `Tools/ChebSplit.lean` — `ChebSplit.*`, the Chebyshev split of the fluctuation channel, including `fluct` (used by `Fluct/Process`).
+- `Tools/IncrementTraces.lean` — the real traces `reTrCp`, `reTrCpCp`, `reTrCpSq` of `C′ = U C U†` and their Haar means (used by
+  `Route2/IncrTwirl`, `Od/StepM2`, `Od/StepMh`).
+- `Tools/DiagMomentClosedForms.lean` — the closed forms (in `p₂, p₃`) of the core diagonal moments (used by `Rate/OneStep2`).
 - `Tools/PivotPerturbation.lean` — the pivot of `1 + C` for a small Hermitian `C`: invertibility of `1 + C'`, the remainder bound
   `0 ≤ b†C'²(1+C')⁻¹b ≤ |C'b|²/(1−ε)` and the Schur-complement identity (used by `CChannel/PivotAlgebra.lean`).
 - `Tools/SchurTest.lean` — the Schur test for the logarithm term `hs(M†(log(M(1+C)M†) − log MM†)M) ≤ (1−ε)⁻¹ √re tr(ΓCΓC)`
-  (used by `Route2/Increment.lean`).
+  (used by `Route2/Increment.lean`, `Route2/StepVar.lean`).
 - `Tools/SqrtResolvent.lean` — `√y` as an integral of resolvents and Lemma R at `α = ½` (used by `Od/StepM2.lean`, `StepM3.lean`,
   `StepMh.lean`).
 
@@ -193,7 +208,7 @@ needed; those directories keep the lemmas that later notes still use.
 - `ExpPoly.lean` — exponential polynomials vanishing to third order (Lemma 4.3). `O3Data.lean` — Lemma 4.4 data (term lists) and the exact
   rational checks by `decide +kernel`. `O3Ident.lean` — the seven exponential-polynomial identities. `O3.lean` — the seven third-order bounds.
 - `BrownExp.lean` — the Brownian expansions, Corollary 4.5.
-- `HaarMoments3.lean` — `abs_deg3_le` (the degree-three moment tables are in `Rqc.DiagMoments`).
+- `HaarMoments3.lean` — `abs_deg3_le` with the rate-note constant `qq` (a wrapper of `Rqc.DiagMoments.abs_deg3_le`; the degree-three moment tables are in `Rqc.DiagMoments`).
 - `OneStep3.lean` — pivot forms, degree-three partition values, bulk labels (`bulk2`, `bulk11`). `Deriv3b.lean`, `Deriv3a.lean`, `Deriv3.lean` —
   Haar integration, scalar bounds and the derivative values with the label `e₁ + 2e₂` (`lem:deriv`). `Bulk.lean` — the Haar/pivot form of the
   bulk expansions (Lemma 5.2).

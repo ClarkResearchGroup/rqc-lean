@@ -1,8 +1,9 @@
 # RqcLean: core library for moments of Haar-random unitary circuits
 
-Guide for a mathematician who wants to *use* the library. Status: waves W1-W7 of the refactor are in (see `git log`);
-21.0k lines in 61 files (60 modules plus `Audit.lean`), no `sorry`, no `axiom`, no `native_decide`; every `#print axioms`
-output of the last full build (2026-10-21) is `[propext, Classical.choice, Quot.sound]` or a subset.
+Guide for a mathematician who wants to *use* the library. Status: waves W1-W8 of the refactor are in (see `git log`);
+17.4k lines in 59 files (58 modules plus `Audit.lean`), no `sorry`, no `axiom`, no `native_decide`; every `#print axioms`
+output of the last full build (at `f37bec1`, end of W8) is `[propext, Classical.choice, Quot.sound]` or a subset
+(`Rqc.Chain.chain_split` prints `[propext, Quot.sound]`).
 
 ## 1. What it is, and how to import it
 
@@ -13,7 +14,10 @@ Harish-Chandra's formula and the spherical functions, the Poincare inequality wi
 API for chains driven by i.i.d. gates, Kraus maps and effect chains, matrix analysis (spectral frames, Loewner order,
 matrix logarithm, Klein's inequality, von Neumann entropy, trace powers) and scalar analysis (entropy, relative entropy,
 Gronwall, Euler-Maclaurin, shifted Chebyshev, Cauchy-Schwarz and Minkowski for integrals). It depends only on Mathlib and
-never imports project files.
+never imports project files. Machinery that serves one paper is deliberately not here: the exponential kernel of the
+Euler-Maclaurin expansion, the determinant floor, the Chebyshev split, the Schur test, the square-root resolvent, the pivot
+perturbation estimates and the confluent weights are in `ExactEntropy/Tools/`; polynomial matrices and Kraus noise bounds are
+in `Noisy/TheoremA/Tools/`.
 
 ```lean
 import RqcLean                      -- everything except RqcLean.Audit
@@ -28,7 +32,7 @@ Build with `lake build RqcLean` (Mathlib `403547f`, Lean `v4.34.0-rc2`; see `../
 
 **Namespaces.** Everything is in `Rqc`. Names that would be too generic live in nested namespaces:
 `Rqc.Cubic` (degree-3 twirl), `Rqc.DiagMoments` (diagonal tables), `Rqc.HC` (Dirichlet row, secular map, Schur complement
-`schurC`, Harish-Chandra), `Rqc.Spherical` (alternants, `vand`, `staircase`, `shift`, alternant-form `psi`), `Rqc.Spectral`
+`schurC`, Harish-Chandra), `Rqc.Spherical` (alternants, `vand`, `staircase`, `shift`, `rpowSum`, `alternantPsi`), `Rqc.Spectral`
 (pivot-transform `psi`, `HarishChandra`, `master`), `Rqc.CharFormula`, `Rqc.PowerSums` (`p`, `ε`, `κ`), `Rqc.Poincare`
 (proof of the Poincare inequality), `Rqc.Chain`, `Rqc.LogConvex`,
 `Rqc.EulerMaclaurin`, `Rqc.LogTaylor`. Check the file header of a module for its namespace; `open Rqc.PowerSums` etc.
@@ -79,6 +83,8 @@ picture); the effect chain steps with Φ*. `twirl`, `twirl2g`, `twirl2` are
 degree 1, mixed degree 2, and the diagonal case `B = A`.
 
 ## 3. Module map
+
+Single-paper tools (`ChebSplit`, `DetFloor`, `SchurTest`, `SqrtResolvent`, `Poly`, ...) are not core modules; see section 1.
 
 ### Analysis (Mathlib only; scalar real analysis)
 | Module | Provides |
@@ -238,7 +244,7 @@ degree-2 twirl; no Weingarten calculus):
   `continuousOn_psi`, `psi_emLabel_one` (`ψ_{δ+e₁}(X) = tr X / d`).
 - **Harish-Chandra's formula** `Rqc.HC.harishChandra (d : ℕ) : Rqc.Spectral.HarishChandra d`, i.e. for a simple positive
   spectrum `y` and a label `α` with distinct entries, `Rqc.Spherical.alternantPsi α y = Rqc.Spectral.psi α (diag y)` where
-  `psi α y = (Δ(δ)/Δ(α)) a_α(y)/a_δ(y)`. It is proved, unconditionally (the structure `HarishChandra d` is declared in
+  `alternantPsi α y = (Δ(δ)/Δ(α)) a_α(y)/a_δ(y)`. It is proved, unconditionally (the structure `HarishChandra d` is declared in
   `Spectral/Psi.lean`, its proof is `Spectral/HarishChandra/Assembly.lean`). Its consequences in `Spectral/Master.lean` use it
   internally and take no `HarishChandra` argument.
 - `Rqc.Spectral.master (hX : X.PosDef) (n : ℝ)`: `tr Xⁿ = Σₘ cₘ(n) ψ_{δ+neₘ}(X)`, `cₘ(n) = Δ(δ+neₘ)/Δ(δ)` (`Spherical.cm`).
@@ -314,34 +320,36 @@ For a finite family `K : ι → M_d(ℂ)` (no trace preservation assumed): `krau
 
 ## 5. How the projects use the core, and the axioms check
 
-- **`ExactEntropy/`** (entropy of `W_t = U_t B ⋯ U_1 B`): 112 of its 144 files import the core, most often `Spectral.PowerSums`,
-  `Analysis.EulerMaclaurin`, `Matrix.SpecSum`, `Spectral.Alternant`, `Matrix.Klein`, `Spectral.Psi`, `Probability.Integrable`,
-  `Matrix.Frobenius`, `Spectral.Master`, `Spectral.HarishChandra.Assembly` and `Haar.DiagMoments`. The walk `Walk.X` is an `Rqc.Chain` of the step `B`
+- **`ExactEntropy/`** (entropy of `W_t = U_t B ⋯ U_1 B`): 114 of its 154 files import the core, most often `Spectral.PowerSums`
+  (61 files), `Matrix.SpecSum`, `Spectral.Master`, `Spectral.Alternant`, `Matrix.Klein`, `Matrix.Frobenius`, `Spectral.Psi`,
+  `Probability.Integrable` and `Haar.DiagMoments`; `Spectral.HarishChandra.Assembly` and `Analysis.EulerMaclaurin` are used by one or two files. The walk `Walk.X` is an `Rqc.Chain` of the step `B`
   with the newest gate first (`ExactEntropy/Walk/Chain.lean`, which also holds the newest-first recognition lemmas); `HaarTwirl.Ex` (`HaarStep.lean`) and `Variance.Pk`/`P1`/`cvar` are
   `Rqc.Chain.markovOpPow`/`markovOp`/`cvar` (by `rfl`), the single variance telescope `Variance.var_telescope`
   (`Variance/Telescope.lean`) is derived from `Rqc.Chain.var_telescope_sub`, and `Walk.mult` peels paths with
   `Rqc.integral_pi_cons`. The three concentration proofs use `Rqc.tail_le_of_mean_var`; `Haar/Twirl2Real` serves `Rate/ZStep`,
-  `Od/StepM2`, `Od/StepMh` and `Route2/IncrTwirl` (through `ExactEntropy/Tools/IncrementTraces.lean`); `Probability/{CauchySchwarz,Minkowski}` serve `Rate2/Cubic`, `Rate4/Holder`
+  `Od/StepM2` and `ExactEntropy/Tools/IncrementTraces.lean` (the entropy-increment traces, used by `Od/StepM2`, `Od/StepMh` and `Route2/IncrTwirl`); `Probability/{CauchySchwarz,Minkowski}` serve `Rate2/Cubic`, `Rate4/Holder`
   and `Route2`. Walk-specific material (the walk, the one-step pivot algebra, the Rate/Variance/Route2/Od towers) stays in the
   project. Its Statement files (`Statement.lean`, `*Statement*.lean`) are Mathlib-only and are bridged to the core as in section 2.
   The main theorems use the H-free consequences of `Rqc.HC.harishChandra` (no classical hypotheses); `Rqc.poincareU` is used in
   `Route2/StepVar.lean` and discharges the Statement-layer hypothesis `PoincareU'` in `ExactEntropy/PoincareBridge.lean`.
 - **`Noisy/`** (Kraus-family chain `X_s = Φ*(U_s† X_{s-1} U_s)`: Theorems P, P′, N, Born transfer, and Theorem A in
-  `Noisy/TheoremA/`): 16 of its 32 files import the core. The step, the chain and `Ek` of `Noisy/Statement.lean` are
+  `Noisy/TheoremA/`): 18 of its 34 files import the core. The step, the chain and `Ek` of `Noisy/Statement.lean` are
   `Rqc.krausAdj`, `Rqc.Chain.chain` and `Rqc.Chain.markovOpPow` (`effStep_eq_krausAdj`, `chain_eq_chain`, `Ek_eq_kernelPow` in
   `Noisy/ProofP.lean`), so `integral_chain`, the Markov step, restart and almost-sure nonvanishing come from `Circuit/Chain` and
-  `Channel/{Kraus,EffectChain}`. Theorem A uses `Analysis.{Gronwall,Moments}`, `Haar.Twirl2`, `Matrix.{Basic,Frame,Loewner,
-  SpecSum,TracePower}`, with `Channel.Kraus` entering in `Noisy/TheoremA/Pathwise.lean`; `Noisy/ProofN.lean` uses `Analysis.KL`.
+  `Channel/{Kraus,EffectChain}`. Theorem A uses `Analysis.{Gronwall,Moments,Entropy}`, `Haar.{Twirl2,Twirl2Real}`, `Matrix.{Basic,Frame,Loewner,
+  TracePower}`, with `Channel.Kraus` entering in `Noisy/TheoremA/Pathwise.lean`; `Noisy/ProofN.lean` uses `Analysis.KL`, and
+  `Noisy/TheoremA/Tools/NoiseBounds.lean` (Kraus noise bounds) sits on `Matrix.{Basic,TracePower}`.
 - **`PcgLean/`** (perfect-matching ensemble, Theorem 1.1, classical probability on a ring of bits) imports only `Analysis/KL`
   (Gibbs, Bernoulli KL, `x log(x/y)` identities, via `PcgLean/Imports.lean`); there is no mathematical dependency beyond these
   scalar facts. Its trust-base definitions (`klb`, `tilt`, `xs`, `beta`, `piRing`, `condE`, `Aop`) are unchanged and do not
   mention the core.
-- **Not yet consumed.** `twirl2_operator` (the operator-form degree-2 twirl) has no direct project user (the projects use its
-  product form `twirl2g_eq`), and no file relates the Haar twirls to `PCG.piRing`.
-- **Axioms.** `RqcLean/Audit.lean` (`import RqcLean`) contains 290 `#print axioms` lines for the headline results above
+- **Not yet consumed.** `twirl2_operator` (the operator-form degree-2 twirl) and its product form `twirl2g_eq` have no direct
+  project user: the projects use only the trace formulas derived from them (`integral_trace_XPYQ`, `integral_trace_mul_trace`,
+  `integral_trace_conj_sq` and the `Haar/Twirl2Real` corollaries). No file relates the Haar twirls to `PCG.piRing`.
+- **Axioms.** `RqcLean/Audit.lean` (`import RqcLean`) contains 252 `#print axioms` lines for the headline results above
   (`Rqc.poincareU`, `Rqc.HC.harishChandra`, `Rqc.twirl2_operator`, `Rqc.Chain.integral_chain`, `Rqc.klein`, the
   Kraus-map lemmas, ...). Each must print `[propext, Classical.choice, Quot.sound]` (or a subset); the commit message of every refactor
-  wave (W1-W7) records a green build, and the pre-refactor build is documented in `../INVENTORY.md`. `lake build RqcLean`
+  wave (W1-W8) records a green build, and the pre-refactor build is documented in `../INVENTORY.md`. `lake build RqcLean`
   builds `Audit.lean` and prints the lines (it is not imported by the umbrella `RqcLean.lean`). To check one theorem without
   editing the repo, write a scratch file with `import RqcLean` and `#print axioms Rqc.poincareU` and run `lake env lean <file>`.
   Rules: never add a global `axiom`; keep every headline theorem at these three axioms; when adding a core module, regenerate
