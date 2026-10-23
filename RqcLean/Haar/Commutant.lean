@@ -7,8 +7,8 @@ import RqcLean.Haar.Conj
 * special unitaries: `reflectU k` (sign flip), `permU σ` (permutation matrix), `phaseU k` (phase `i`),
   `rotU i j` (the rational rotation `(3/5, 4/5)`);
 * `eq_smul_one_of_comm_unitary`: a matrix commuting with every unitary is scalar;
-* `swapOp`, the swap operator on `ℂ^d ⊗ ℂ^d`; `integral_conj_invariant`, the left-translation principle
-  for entrywise Haar integrals;
+* `swapOp`, the swap operator on `ℂ^d ⊗ ℂ^d` (the left-translation principle `integral_conj_invariant`
+  for entrywise Haar integrals is in `RqcLean.Haar.MatrixIntegral`);
 * `support_of_invariant`, `eq_of_invariant`: a matrix commuting with every `V ⊗ V` is `x·1 + y·swapOp`.
 -/
 
@@ -152,38 +152,7 @@ theorem eq_smul_one_of_comm_unitary (M : Matrix (Fin d) (Fin d) ℂ)
     field_simp
   · rw [hoff i j hij, Matrix.smul_apply, Matrix.one_apply_ne hij, smul_zero]
 
-/-! ## Invariance of entrywise Haar integrals, and the swap operator -/
-
-/-- A general invariance principle: if `F(V U) = R F(U) R†` then the entrywise integral of `F`
-is fixed by conjugation with `R`. -/
-theorem integral_conj_invariant {ι : Type*} [Fintype ι] [DecidableEq ι]
-    (F : UG d → Matrix ι ι ℂ) (hF : Continuous F) (R : Matrix ι ι ℂ) (V : UG d)
-    (hcov : ∀ U, R * F U * star R = F (V * U)) :
-    R * (Matrix.of fun p q => ∫ U : UG d, F U p q ∂haarU) * star R
-      = Matrix.of fun p q => ∫ U : UG d, F U p q ∂haarU := by
-  ext p q
-  have hint : ∀ a b, Integrable (fun U : UG d => F U a b) haarU :=
-    fun a b => integrable_entry _ hF a b
-  calc (R * (Matrix.of fun p q => ∫ U : UG d, F U p q ∂haarU) * star R) p q
-      = ∑ b, (∑ a, R p a * ∫ U : UG d, F U a b ∂haarU) * star (R q b) := by
-        simp only [Matrix.mul_apply, Matrix.of_apply, Matrix.star_apply]
-    _ = ∫ U : UG d, ∑ b, (∑ a, R p a * F U a b) * star (R q b) ∂haarU := by
-        rw [integral_finsetSum]
-        · refine Finset.sum_congr rfl fun b _ => ?_
-          rw [integral_mul_const, integral_finsetSum]
-          · refine congrArg (· * _) (Finset.sum_congr rfl fun a _ => ?_)
-            rw [integral_const_mul]
-          · intro a _; exact (hint a b).const_mul _
-        · intro b _
-          exact (integrable_finsetSum _ fun a _ => (hint a b).const_mul _).mul_const _
-    _ = ∫ U : UG d, F (V * U) p q ∂haarU := by
-        refine integral_congr_ae (Filter.Eventually.of_forall fun U => ?_)
-        beta_reduce
-        rw [← hcov U]
-        simp only [Matrix.mul_apply, Matrix.star_apply]
-    _ = (Matrix.of fun p q => ∫ U : UG d, F U p q ∂haarU) p q := by
-        rw [integral_mul_left_eq_self (fun U : UG d => F U p q) V]
-        rfl
+/-! ## The swap operator -/
 
 /-- the swap operator on `ℂ^d ⊗ ℂ^d` -/
 def swapOp : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ :=

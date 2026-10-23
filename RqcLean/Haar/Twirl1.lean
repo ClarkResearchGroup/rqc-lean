@@ -1,5 +1,6 @@
 import RqcLean.Haar.Commutant
 import RqcLean.Haar.Conj
+import RqcLean.Haar.MatrixIntegral
 
 /-!
 # The degree-one Haar twirl

@@ -290,6 +290,7 @@ import RqcLean
 -- entrywise integrals over an arbitrary finite index type (Haar/MatrixIntegral)
 #print axioms Rqc.trace_integral_entrywise
 #print axioms Rqc.mul_integral_entrywise
+#print axioms Rqc.integral_conj_invariant
 
 -- general Weingarten calculus (Haar/Weingarten/Basic)
 #print axioms Rqc.Weingarten.tpow_mul
@@ -380,3 +381,31 @@ import RqcLean
 #print axioms Rqc.Weingarten.reindex_tpow_two_conj
 #print axioms Rqc.Weingarten.reindex_twirlK_two
 #print axioms Rqc.Weingarten.twirl2_operator_of_weingarten
+
+-- general Weingarten calculus (Haar/Weingarten/Degree3)
+#print axioms Rqc.Weingarten.numCycles_fin_three
+#print axioms Rqc.Weingarten.numCycles_fin_three_cases
+#print axioms Rqc.Weingarten.numCycles_of_isSwap
+#print axioms Rqc.Weingarten.numCycles_of_isThreeCycle
+#print axioms Rqc.Weingarten.gram_k3_apply
+#print axioms Rqc.Weingarten.wg3_one
+#print axioms Rqc.Weingarten.wg3_of_isSwap
+#print axioms Rqc.Weingarten.wg3_of_isThreeCycle
+#print axioms Rqc.Weingarten.sum_pow_cycles_mul_wg3
+#print axioms Rqc.Weingarten.Wg_k3_apply
+#print axioms Rqc.Weingarten.sum_wg3
+#print axioms Rqc.Weingarten.integral_prod_mul_prod_star_k3
+#print axioms Rqc.Weingarten.twirlK_k3
+#print axioms Rqc.Weingarten.integral_pow_three_mul_star_pow_three
+#print axioms Rqc.Weingarten.integral_norm_pow_six
+#print axioms Rqc.Weingarten.sum_wg3_inv_mul
+#print axioms Rqc.Weingarten.sum_idx_three
+#print axioms Rqc.Weingarten.univ_perm_fin_three
+#print axioms Rqc.Weingarten.sum_perm_fin_three
+#print axioms Rqc.Weingarten.card_stab_idx_three
+#print axioms Rqc.Weingarten.sum_triple_weighted
+#print axioms Rqc.Weingarten.trace_star_permOp_mul_tpow_diagonal
+#print axioms Rqc.Weingarten.integral_cj_diagonal_pow_three_eq_twirlK
+#print axioms Rqc.Weingarten.twirlK_k3_const_apply
+#print axioms Rqc.Weingarten.integral_cj_diagonal_pow_three
+#print axioms Rqc.Weingarten.E_diag_cube_of_weingarten

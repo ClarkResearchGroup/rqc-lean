@@ -31,6 +31,7 @@ import RqcLean.Haar.Twirl2Real
 import RqcLean.Haar.Twirl3
 import RqcLean.Haar.Weingarten.Basic
 import RqcLean.Haar.Weingarten.Degree2
+import RqcLean.Haar.Weingarten.Degree3
 import RqcLean.Haar.Weingarten.FirstFundamental
 import RqcLean.Haar.Weingarten.Formula
 import RqcLean.Haar.Weingarten.Gram

@@ -1,4 +1,3 @@
-import RqcLean.Haar.Commutant
 import RqcLean.Haar.MatrixIntegral
 import Mathlib.GroupTheory.Perm.Basic
 import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
