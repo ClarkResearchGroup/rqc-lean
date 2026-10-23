@@ -286,10 +286,7 @@ theorem zeta21_val (htr : (Setting.stepMat B).trace.re = d) (hd : 3 ≤ d)
     E_offdiag hc0 (by omega) h01, E_g3 hc0 (by omega) h01]
   have hD3 : (3 : ℝ) ≤ ((k + 3 : ℕ) : ℝ) := by exact_mod_cast (by omega : 3 ≤ k + 3)
   have h1 : ((k + 3 : ℕ) : ℝ) - 1 ≠ 0 := by intro h; linarith
-  have h1' : ((k + 3 : ℕ) : ℝ) + 1 ≠ 0 := by intro h; linarith
-  have h2' : ((k + 3 : ℕ) : ℝ) + 2 ≠ 0 := by intro h; linarith
   have hsq : ((k + 3 : ℕ) : ℝ) ^ 2 - 1 ≠ 0 := by intro h; nlinarith
-  have h0 : ((k + 3 : ℕ) : ℝ) ≠ 0 := by intro h; linarith
   simp only [integral_const, smul_eq_mul, probReal_univ, one_mul, Rqc.PowerSums.κ, omg, k3, h3,
     g3]
   field_simp
@@ -339,11 +336,6 @@ theorem zeta111_val (htr : (Setting.stepMat B).trace.re = d) (hd : 3 ≤ d)
     E_offdiag hc0 (by omega) h01, E_offdiag hc0 (by omega) h02, E_offdiag hc0 (by omega) h12,
     E_det3 hc0]
   have hD3 : (3 : ℝ) ≤ ((k + 3 : ℕ) : ℝ) := by exact_mod_cast (by omega : 3 ≤ k + 3)
-  have h1 : ((k + 3 : ℕ) : ℝ) - 1 ≠ 0 := by intro h; linarith
-  have h1' : ((k + 3 : ℕ) : ℝ) + 1 ≠ 0 := by intro h; linarith
-  have h2' : ((k + 3 : ℕ) : ℝ) - 2 ≠ 0 := by intro h; linarith
-  have hsq : ((k + 3 : ℕ) : ℝ) ^ 2 - 1 ≠ 0 := by intro h; nlinarith
-  have h0 : ((k + 3 : ℕ) : ℝ) ≠ 0 := by intro h; linarith
   simp only [integral_const, smul_eq_mul, probReal_univ, one_mul, Rqc.PowerSums.κ, omg]
   field_simp
   ring

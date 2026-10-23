@@ -237,8 +237,6 @@ private theorem cOne_prod_erase_two (k' : ℕ) (j : Fin k') :
     rw [← cOne_two k']
     unfold Spherical.cOne
     exact h1
-  have hj1 : ((j : ℝ) + 1) ≠ 0 := by positivity
-  have hj3 : ((j : ℝ) + 3) ≠ 0 := by positivity
   rw [← hprod]
   field_simp
   ring
@@ -266,26 +264,15 @@ private theorem cOne_shift_hasDerivAt (k' : ℕ) :
     refine Finset.prod_congr rfl fun i _ => ?_
     norm_num
   rw [hval, cOne_prod_erase_two k' j]
-  have hj1 : ((j : ℝ) + 1) ≠ 0 := by positivity
-  have hj3 : ((j : ℝ) + 3) ≠ 0 := by positivity
   field_simp
 
 /-- `Σ_{j<k+1} 1/(j+3) = H_{k+3} − 3/2` -/
 private theorem harm3 : ∑ j : Fin (k + 1), 1 / ((j : ℝ) + 3) = EulerMaclaurin.H (k + 3) - 3 / 2 := by
-  have h := EulerMaclaurin.sum_inv_add_two (k + 2)
-  rw [Fin.sum_univ_succ] at h
-  have heq : ∀ j : Fin (k + 1), 1 / (((j.succ : Fin (k + 2)) : ℝ) + 2) = 1 / ((j : ℝ) + 3) := by
-    intro j
-    rw [Fin.val_succ]
-    push_cast
-    ring_nf
-  simp only [Fin.val_zero] at h
-  rw [Finset.sum_congr rfl fun j _ => heq j] at h
-  norm_num at h
-  have hH3 : EulerMaclaurin.H (k + 2 + 1) = EulerMaclaurin.H (k + 3) := by norm_num
-  rw [hH3] at h
-  simp only [one_div]
-  linarith [h]
+  have h := EulerMaclaurin.sum_inv_add (k + 1) 2
+  rw [EulerMaclaurin.H_two, show k + 1 + 2 = k + 3 by ring] at h
+  rw [← h]
+  refine Finset.sum_congr rfl fun j _ => ?_
+  push_cast; ring_nf
 
 /-- `c^{1′}₁(1) = n_{(2)}(H_{d+1} − 3/2)` -/
 theorem hasDerivAt_c1_zero :
@@ -503,8 +490,6 @@ theorem hasDerivAt_c1_ss (i : Fin k) :
   have hcast : (((i : ℕ) + 3 : ℕ) : ℝ) - 2 = (i : ℝ) + 1 := by push_cast; ring
   rw [hcast]
   push_cast
-  have hi1 : ((i : ℝ) + 3) ≠ 0 := by positivity
-  have hi2 : ((i : ℝ) + 1) ≠ 0 := by positivity
   field_simp
   ring
 

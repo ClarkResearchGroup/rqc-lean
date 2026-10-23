@@ -48,7 +48,6 @@ theorem split_real (z d Z m2 m3 a g Gb : ℝ) (hz : 0 < z) (hz1 : z < 1)
     have hb : d * Gb ≤ d * Gb / (1 - z) ^ 2 * (Z - 1) ^ 2 := by
       rw [div_mul_eq_mul_div, le_div_iff₀ (by positivity)]
       exact mul_le_mul_of_nonneg_left hsq (by positivity)
-    have t1 : 0 ≤ (1065 / 1000 : ℝ) * a := by positivity
     have t3 : 0 ≤ (2148 / 1000 : ℝ) * (m3 / z ^ 3) / a := by positivity
     have t2 : 0 ≤ 2 * (m2 / z ^ 2) * Real.log a ^ 2 := by positivity
     linarith
@@ -135,6 +134,16 @@ def finalBound (d Gb τ ε : ℝ) : ℝ :=
 theorem inv_one_sub_le {ε : ℝ} (hε : ε ≤ 1 / 33) : 1 / (1 - ε) ≤ 33 / 32 := by
   rw [div_le_iff₀ (by linarith)]; linarith
 
+theorem bEps_nonneg (ε : ℝ) : 0 ≤ bEps ε := by unfold bEps; positivity
+
+/-- `(1-ε)⁻² ≤ (33/32)²` for `ε ≤ 1/33`. -/
+theorem bEps_le {ε : ℝ} (hε : ε ≤ 1 / 33) : bEps ε ≤ (33 / 32) ^ 2 := by
+  have h1 : 0 < 1 / (1 - ε) := by
+    have : 0 < 1 - ε := by linarith
+    positivity
+  rw [bEps, ← _root_.one_div_pow]
+  exact pow_le_pow_left₀ h1.le (inv_one_sub_le hε) 2
+
 theorem deltaEps_le {ε : ℝ} (hε0 : 0 ≤ ε) (hε : ε ≤ 1 / 33) : deltaEps ε ≤ 1 / 16 := by
   unfold deltaEps
   have h1 : 0 < 1 - ε := by linarith
@@ -179,9 +188,6 @@ theorem Gbar_explicit {d : ℕ} (hd : 2 ≤ d) :
   have h2' : 0 < Real.log 2 := Real.log_pos (by norm_num)
   have he := Variance.Pointwise.exp_neg_two_le
   have hsq : Real.log ((d : ℝ) - 1) ^ 2 ≤ Real.log d ^ 2 := pow_le_pow_left₀ hl0 hl1 2
-  have hl2 : Real.log 2 ^ 2 ≤ 0.6931471808 ^ 2 := pow_le_pow_left₀ h2'.le h2.le 2
-  have hm : Real.log 2 * Real.log ((d : ℝ) - 1) ≤ 0.6931471808 * Real.log d :=
-    mul_le_mul h2.le hl1 hl0 (by norm_num)
   nlinarith
 
 /-! ## Bounds on `𝒢` and `M₂` -/
@@ -199,7 +205,6 @@ theorem M2cal_le (d Gb τ : ℝ) (hd : 0 < d) (hτ : 0 ≤ τ) (hGb : 2 ≤ Gb) 
   have he13 : exp (τ / d) ≤ exp (3 * τ / d) :=
     exp_le_exp.mpr (by rw [div_le_div_iff_of_pos_right hd]; linarith)
   have he1 : 0 < exp (τ / d) := exp_pos _
-  have hL : 0 ≤ Real.log (1 + τ) ^ 2 := sq_nonneg _
   have hA : 2.25 * (1 + τ) * exp (τ / d) ≤ (1 + τ) * (1.065 + 13.267125 * exp (3 * τ / d)) / 2 := by
     nlinarith [mul_nonneg (by linarith : (0:ℝ) ≤ 1 + τ) (sub_nonneg.mpr he13),
       mul_nonneg (by linarith : (0:ℝ) ≤ 1 + τ) he1.le]

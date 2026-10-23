@@ -7,7 +7,8 @@ import ExactEntropy.Tools.EulerMaclaurinKernel
 # Rate note §6: scalar lemmas for `Rate/CovComp.lean` (harmonic numbers, exponential bounds)
 
 Helpers for `Rate/CovComp.lean` (the `Δ_I`, `Δ_II` bounds), kept separate for size:
-* harmonic numbers: `H (n+1) = H n + 1/(n+1)`, `3.3807 ≤ H_d ≤ 3.3808 + (d − 16)/17` for `d ≥ 16`;
+* harmonic numbers: `H 16` in closed form and `3.3807 ≤ H_d ≤ 3.3808 + (d − 16)/17` for `d ≥ 16` (from
+  `EulerMaclaurin.H_mono`, `EulerMaclaurin.H_add_le`);
 * exponential bounds: `|e^δ − 1| ≤ |δ|e^{|δ|}`, `(1 ± y)^t` against `e^{±ty}`;
 * the two parts of `Δ_II` in abstract form (`cc_DII1`, `cc_DII2`), used by the `Δ_II` bound's
   analogue in `Rate3.Boundary`.
@@ -24,35 +25,16 @@ namespace Rate
 theorem cc_H16 : EulerMaclaurin.H 16 = 2436559 / 720720 := by
   norm_num [EulerMaclaurin.H, Finset.sum_Icc_succ_top]
 
-theorem cc_H_le (j : ℕ) : EulerMaclaurin.H (16 + j) ≤ EulerMaclaurin.H 16 + (j : ℝ) / 17 := by
-  induction j with
-  | zero => simp
-  | succ n ih =>
-    rw [show 16 + (n + 1) = (16 + n) + 1 by omega, EulerMaclaurin.H_succ (16 + n)]
-    have hn : (0 : ℝ) ≤ n := n.cast_nonneg
-    have h1 : 1 / (((16 + n : ℕ) : ℝ) + 1) ≤ 1 / 17 := by
-      rw [div_le_div_iff₀ (by positivity) (by norm_num)]; push_cast; linarith
-    push_cast at h1 ⊢
-    linarith
-
-theorem cc_H_ge (j : ℕ) : EulerMaclaurin.H 16 ≤ EulerMaclaurin.H (16 + j) := by
-  induction j with
-  | zero => simp
-  | succ n ih =>
-    rw [show 16 + (n + 1) = (16 + n) + 1 by omega, EulerMaclaurin.H_succ (16 + n)]
-    have : 0 ≤ 1 / (((16 + n : ℕ) : ℝ) + 1) := by positivity
-    linarith
-
 /-- `3.3807 ≤ H_{k+2} ≤ 3.3808 + (k − 14)/17` for `k ≥ 14` -/
 theorem cc_H_bounds (k : ℕ) (hk : 14 ≤ k) :
     3.3807 ≤ EulerMaclaurin.H (k + 2) ∧
       EulerMaclaurin.H (k + 2) ≤ 3.3808 + ((k : ℝ) - 14) / 17 := by
   obtain ⟨j, rfl⟩ : ∃ j, k = 14 + j := ⟨k - 14, by omega⟩
   rw [show 14 + j + 2 = 16 + j by omega]
-  have h1 := cc_H_le j
-  have h2 := cc_H_ge j
+  have h1 := EulerMaclaurin.H_add_le 16 j
+  have h2 := EulerMaclaurin.H_mono 16 j
   rw [cc_H16] at h1 h2
-  push_cast
+  push_cast at h1 ⊢
   constructor
   · linarith
   · have : ((14 : ℝ) + j - 14) / 17 = (j : ℝ) / 17 := by ring
@@ -129,7 +111,6 @@ theorem cc_DII1 {N y P r : ℝ} {t : ℕ} (ht : 1 ≤ t) (hN : 0 ≤ N) (hy0 : 0
   have hBt : (1 + y) ^ t = Bp * (1 + y) := by
     rw [hBp, ← pow_succ]; congr 1; omega
   rw [hBt] at hlo hhi
-  have hB0 : 0 ≤ Bp := by positivity
   have hE0 : 0 < E := exp_pos _
   have ht0 : (0 : ℝ) ≤ t := t.cast_nonneg
   have hBE : Bp ≤ E := by nlinarith

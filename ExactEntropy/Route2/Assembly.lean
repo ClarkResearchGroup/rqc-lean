@@ -50,17 +50,15 @@ def interBound' (d τ ε g m : ℝ) : ℝ :=
 
 theorem Lam'_nonneg (d ε g m : ℝ) (hε0 : 0 ≤ ε) (hε : ε ≤ 1 / 33) : 0 ≤ Lam' d ε g m := by
   unfold Lam'
-  have h1 : 0 < 1 - ε := by linarith
   have : 0 ≤ deltaEps ε + 1 / Real.sqrt d := by
     have := deltaEps_nonneg hε0 hε; positivity
-  have : 0 ≤ bEps ε := by unfold bEps; positivity
+  have : 0 ≤ bEps ε := bEps_nonneg ε
   positivity
 
 theorem Lam'_mono (d ε g m G M : ℝ) (hd : 0 < d) (hε0 : 0 ≤ ε) (hε : ε ≤ 1 / 33)
     (hg : g ≤ G) (hm : m ≤ M) : Lam' d ε g m ≤ Lam' d ε G M := by
   unfold Lam'
-  have h1 : 0 < 1 - ε := by linarith
-  have hb : 0 ≤ bEps ε := by unfold bEps; positivity
+  have hb : 0 ≤ bEps ε := bEps_nonneg ε
   have hδ := deltaEps_nonneg hε0 hε
   have hc : 0 ≤ deltaEps ε + 1 / Real.sqrt d := by positivity
   have s1 : Real.sqrt (g / d) ≤ Real.sqrt (G / d) :=
@@ -70,56 +68,54 @@ theorem Lam'_mono (d ε g m G M : ℝ) (hd : 0 < d) (hε0 : 0 ≤ ε) (hε : ε 
   apply mul_le_mul_of_nonneg_left _ hb
   linarith
 
+/-- Crude bound for `Λ'`: for `d ≥ 16`, `0 ≤ ε ≤ 1/33`, `G ≥ 0`,
+`√8 Λ'(G, M) ≤ 2.8285 (33/32)² (1 + √G/2 + (5/16) √M)`
+(`bEps ε ≤ (33/32)²`, `δ ≤ 1/16`, `1/√d ≤ 1/4`, `√(G/d) ≤ √G/4`, `√8 ≤ 2.8285`).
+`kappa_le'` and `Od.kappa0_le` are the two ways of finishing from it. -/
+theorem sqrt8_Lam'_le (d ε G M : ℝ) (hd : 16 ≤ d) (hε0 : 0 ≤ ε) (hε : ε ≤ 1 / 33) (hG : 0 ≤ G) :
+    Real.sqrt 8 * Lam' d ε G M
+      ≤ 2.8285 * (33 / 32) ^ 2 * (1 + Real.sqrt G / 2 + 5 / 16 * Real.sqrt M) := by
+  have hb := bEps_le hε
+  have hb0 := bEps_nonneg ε
+  have hδ := deltaEps_le hε0 hε
+  have hδ0 := deltaEps_nonneg hε0 hε
+  have hd4 : 4 ≤ Real.sqrt d := Real.le_sqrt_of_sq_le (by nlinarith)
+  have hinv : 1 / Real.sqrt d ≤ 1 / 4 := one_div_le_one_div_of_le (by norm_num) hd4
+  have hsd : Real.sqrt (G / d) ≤ Real.sqrt G / 4 := by
+    rw [Real.sqrt_div hG]
+    exact div_le_div_of_nonneg_left (Real.sqrt_nonneg G) (by norm_num) hd4
+  have hM : (deltaEps ε + 1 / Real.sqrt d) * Real.sqrt M ≤ 5 / 16 * Real.sqrt M :=
+    mul_le_mul_of_nonneg_right (by linarith) (Real.sqrt_nonneg M)
+  have hin : 1 + 2 * Real.sqrt (G / d) + (deltaEps ε + 1 / Real.sqrt d) * Real.sqrt M
+      ≤ 1 + Real.sqrt G / 2 + 5 / 16 * Real.sqrt M := by linarith
+  have hin0 : 0 ≤ 1 + 2 * Real.sqrt (G / d) + (deltaEps ε + 1 / Real.sqrt d) * Real.sqrt M := by
+    positivity
+  have h8 : Real.sqrt 8 ≤ 2.8285 := by
+    rw [Real.sqrt_le_iff]; constructor <;> norm_num
+  unfold Lam'
+  calc Real.sqrt 8 * (bEps ε * (1 + 2 * Real.sqrt (G / d)
+        + (deltaEps ε + 1 / Real.sqrt d) * Real.sqrt M))
+      ≤ 2.8285 * ((33 / 32) ^ 2 * (1 + Real.sqrt G / 2 + 5 / 16 * Real.sqrt M)) :=
+        mul_le_mul h8 (mul_le_mul hb hin hin0 (by norm_num)) (mul_nonneg hb0 hin0) (by norm_num)
+    _ = _ := by ring
+
 theorem kappa_le' (d Gb τ ε : ℝ) (hd : 16 ≤ d) (hτ : 0 ≤ τ) (hε0 : 0 ≤ ε) (hε : ε ≤ 1 / 33)
     (hGb : 2 ≤ Gb) :
     Real.sqrt 8 * Lam' d ε (Gcal d Gb τ) (M2cal d τ) ≤ 3 * Real.sqrt (Gcal d Gb τ) := by
-  set G := Gcal d Gb τ with hGdef
-  set M := M2cal d τ
   have hd0 : 0 < d := by linarith
-  have hG14 : 14.33 ≤ G := Gcal_ge d Gb τ hd0 hτ (by linarith)
-  have hMG : M ≤ G / 2 := M2cal_le d Gb τ hd0 hτ hGb
-  set s := Real.sqrt G with hs
-  have hs0 : 3.78 ≤ s := by
-    rw [hs]; apply Real.le_sqrt_of_sq_le; norm_num; linarith
-  have hss : s ^ 2 = G := Real.sq_sqrt (by linarith)
-  have hsd : Real.sqrt (G / d) ≤ s / 4 := by
-    rw [Real.sqrt_le_iff]
-    refine ⟨by linarith, ?_⟩
-    rw [div_pow, hss, div_le_div_iff₀ hd0 (by norm_num)]
-    nlinarith
-  have hsM : Real.sqrt M ≤ 0.7072 * s := by
+  have hG14 : 14.33 ≤ Gcal d Gb τ := Gcal_ge d Gb τ hd0 hτ (by linarith)
+  have hMG : M2cal d τ ≤ Gcal d Gb τ / 2 := M2cal_le d Gb τ hd0 hτ hGb
+  have h := sqrt8_Lam'_le d ε (Gcal d Gb τ) (M2cal d τ) hd hε0 hε (by linarith)
+  set G := Gcal d Gb τ
+  set M := M2cal d τ
+  have hss : Real.sqrt G ^ 2 = G := Real.sq_sqrt (by linarith)
+  have hs0 : 3.78 ≤ Real.sqrt G := by
+    apply Real.le_sqrt_of_sq_le; norm_num; linarith
+  have hsM : Real.sqrt M ≤ 0.7072 * Real.sqrt G := by
     rw [Real.sqrt_le_iff]
     refine ⟨by positivity, ?_⟩
     rw [mul_pow, hss]; nlinarith
-  have hd4 : 4 ≤ Real.sqrt d := by
-    apply Real.le_sqrt_of_sq_le; nlinarith
-  have hinv : 1 / Real.sqrt d ≤ 1 / 4 := one_div_le_one_div_of_le (by norm_num) hd4
-  have h1 := inv_one_sub_le hε
-  have h1' : 0 < 1 / (1 - ε) := by
-    have : 0 < 1 - ε := by linarith
-    positivity
-  have hδ := deltaEps_le hε0 hε
-  have hδ0 := deltaEps_nonneg hε0 hε
-  have hsq : 1 / (1 - ε) ^ 2 ≤ (33 / 32) ^ 2 := by
-    rw [← _root_.one_div_pow]; exact pow_le_pow_left₀ h1'.le h1 2
-  have hb : bEps ε ≤ (33 / 32) ^ 2 := hsq
-  have T3 : (deltaEps ε + 1 / Real.sqrt d) * Real.sqrt M ≤ (1 / 16 + 1 / 4) * (0.7072 * s) :=
-    mul_le_mul (by linarith) hsM (Real.sqrt_nonneg _) (by norm_num)
-  have hin : 1 + 2 * Real.sqrt (G / d) + (deltaEps ε + 1 / Real.sqrt d) * Real.sqrt M
-      ≤ 0.9856 * s := by nlinarith
-  have hin0 : 0 ≤ 1 + 2 * Real.sqrt (G / d) + (deltaEps ε + 1 / Real.sqrt d) * Real.sqrt M := by
-    positivity
-  have hLam : Lam' d ε G M ≤ 1.0482 * s := by
-    unfold Lam'
-    calc bEps ε * (1 + 2 * Real.sqrt (G / d) + (deltaEps ε + 1 / Real.sqrt d) * Real.sqrt M)
-        ≤ (33 / 32) ^ 2 * (0.9856 * s) := mul_le_mul hb hin hin0 (by norm_num)
-      _ ≤ 1.0482 * s := by nlinarith
-  have h8 : Real.sqrt 8 ≤ 2.8285 := by
-    rw [Real.sqrt_le_iff]; constructor <;> norm_num
-  have hLam0 : 0 ≤ Lam' d ε G M := Lam'_nonneg d ε G M hε0 hε
-  calc Real.sqrt 8 * Lam' d ε G M ≤ 2.8285 * (1.0482 * s) :=
-        mul_le_mul h8 hLam hLam0 (by norm_num)
-    _ ≤ 3 * s := by nlinarith
+  nlinarith
 
 /-- **`route2_scalar'`**: if `g ≤ 𝒢(τ)` and `m ≤ M₂(τ)`, then `interBound' ≤ finalBound`. -/
 theorem route2_scalar' (d Gb τ ε g m : ℝ) (hd : 16 ≤ d) (hτ : 0 ≤ τ)
@@ -152,10 +148,8 @@ theorem route2_scalar' (d Gb τ ε g m : ℝ) (hd : 16 ≤ d) (hτ : 0 ≤ τ)
     exp_le_exp.mpr (by rw [div_le_div_iff_of_pos_right hd0]; linarith)
   have he3 : 1 ≤ exp (3 * τ / d) := one_le_exp (by positivity)
   have he1 : 0 < exp (τ / d) := exp_pos _
-  have hL : 0 ≤ Real.log (1 + τ) ^ 2 := sq_nonneg _
   have hτG : τ * G ≤ τ * (1 + τ) * exp (3 * τ / d) *
       (14.34 + 4.5 * Real.log (1 + τ) ^ 2 + 4.5 * Gb * τ / d) := by
-    have hGb0 : 0 ≤ Gb := by linarith
     have k1 : (1 + τ) * (1.065 + 13.267125 * exp (3 * τ / d))
         ≤ 14.34 * ((1 + τ) * exp (3 * τ / d)) := by
       nlinarith [mul_nonneg (by linarith : (0:ℝ) ≤ 1 + τ) (sub_nonneg.mpr he3),
@@ -508,7 +502,7 @@ theorem combine_real (d t P IG IL Iq ε : ℝ) (hd : 0 < d) (ht : 0 ≤ t) (hP :
   have hL00 : 0 ≤ L0 := by positivity
   have hsIL : Real.sqrt IL ≤ L0 := by
     rw [Real.sqrt_le_left hL00]; exact hIL
-  have hb : 0 ≤ bEps ε := by unfold bEps; positivity
+  have hb : 0 ≤ bEps ε := bEps_nonneg ε
   -- `Lam' = bEps · L0`
   have hLam : Lam' d ε (d * IG) (d * Iq) = bEps ε * L0 := by
     unfold Lam'

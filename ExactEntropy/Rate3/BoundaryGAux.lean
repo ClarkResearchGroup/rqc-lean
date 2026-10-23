@@ -310,7 +310,7 @@ theorem bg_H (k : ℕ) (hk : 16 ≤ k + 3) :
   have p3 : 0 ≤ 1 / ((k : ℝ) + 2 + 1) := by positivity
   have p2 : 0 ≤ 1 / ((k : ℝ) + 1 + 1) := by positivity
   -- `H_{d+2} ≤ 1.125 + log d`
-  have hL := rate3_H_le (k + 5)
+  have hL := EulerMaclaurin.H_le_one_add_log (k + 5)
   have hlog : Real.log ((k + 5 : ℕ) : ℝ) ≤ Real.log ((k : ℝ) + 3) + 1 / 8 := by
     have h1 : Real.log ((k + 5 : ℕ) : ℝ) - Real.log ((k : ℝ) + 3)
         = Real.log (((k : ℝ) + 5) / ((k : ℝ) + 3)) := by

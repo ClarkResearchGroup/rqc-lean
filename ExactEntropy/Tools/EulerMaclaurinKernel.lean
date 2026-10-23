@@ -17,6 +17,7 @@ import Mathlib.Analysis.Analytic.ChangeOrigin
 import Mathlib.Analysis.SpecialFunctions.Exponential
 import Mathlib.Analysis.SpecificLimits.Normed
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+import RqcLean.Analysis.Harmonic
 import RqcLean.Analysis.Monotone
 
 /-!
@@ -25,7 +26,9 @@ import RqcLean.Analysis.Monotone
 The real-variable objects behind `EulerMaclaurin.EDbound` (`ExactEntropy/EulerMaclaurin.lean`),
 built on the generic Euler–Maclaurin formula `Rqc.EulerMaclaurin.euler_maclaurin_eq/bound`:
 
-* `H d = Σ_{i=1}^d 1/i` (harmonic number), with `H_succ`, `sum_inv_add_two`;
+* `H d = Σ_{i=1}^d 1/i` (harmonic number), with `H_succ`, `H_one`, `H_two`, `H_three`, `H_le_one_add_log`, `H_mono`, `H_add_le`,
+  `sum_inv_add` (`Σ_{p<K} 1/(p+a+1) = H (K+a) − H a`) and `sum_inv_add_two` (`a = 1`); the proofs are the generic
+  harmonic-sum lemmas of `RqcLean/Analysis/Harmonic`;
 * `g`, `Φ`, `Γ`, `φ`, `sum_weights`, `Φ_pred`, `Φ_eq`, `Γ_eq`: the exact finite identities (1)–(4)
   for the kernel `g(τ,u) = (e^{−τu} − 1)/u` and `φ(x) = x/(1 − e^{−x})`;
 * `phi_tail`: `|φ(x) − 1 − x/2 − x²/12| ≤ (4/3)x⁴/720` for all `x > 0`
@@ -68,7 +71,6 @@ lemma sum_weights (r : ℝ) (d : ℕ) :
   apply sum_congr rfl
   intro j hj
   have hj1 : 1 ≤ j := (mem_Icc.mp hj).1
-  have hj0 : (j : ℝ) ≠ 0 := by positivity
   field_simp
 
 /-- Identity (2): `Φ_{d−1} = Φ_d − r^d/d`. -/
@@ -109,15 +111,12 @@ lemma Γ_add_one (r : ℝ) (N : ℕ) : Γ r N + 1 = ∑ i ∈ range (N + 1), r ^
 /-- Identity (4): `Γ_{d−1}/d = −1/d + (1 − e^{−τ}) φ(τ/d)/τ` (geometric sum). -/
 lemma Γ_eq (τ : ℝ) (d : ℕ) (hτ : 0 < τ) (hd : 1 ≤ d) :
     Γ (exp (-τ / d)) (d - 1) / d = -1 / d + (1 - exp (-τ)) * φ (τ / d) / τ := by
-  have hd0 : (d : ℝ) ≠ 0 := by positivity
   have hdpos : (0 : ℝ) < d := by positivity
   set r := exp (-τ / d) with hr
   have hr1 : r ≠ 1 := by
     rw [hr, Ne, exp_eq_one_iff]
     have : τ / d ≠ 0 := by positivity
     rw [neg_div]; exact neg_ne_zero.mpr this
-  have hr1' : r - 1 ≠ 0 := sub_ne_zero.mpr hr1
-  have hr1'' : 1 - r ≠ 0 := sub_ne_zero.mpr (Ne.symm hr1)
   have hrd : r ^ d = exp (-τ) := by
     rw [hr, ← exp_nat_mul]; congr 1; field_simp
   have hG : Γ r (d - 1) = (r ^ d - 1) / (r - 1) - 1 := by
@@ -489,15 +488,37 @@ theorem H_succ (n : ℕ) : H (n + 1) = H n + 1 / ((n : ℝ) + 1) := by
   rw [Finset.sum_Icc_succ_top (by omega)]
   push_cast; ring
 
+theorem H_one : H 1 = 1 := by simp [H]
+
+theorem H_two : H 2 = 3 / 2 := by
+  have h := H_succ 1
+  rw [H_one] at h; norm_num at h; linarith
+
+theorem H_three : H 3 = 11 / 6 := by
+  have h := H_succ 2
+  rw [H_two] at h; norm_num at h; linarith
+
+/-- `H_d ≤ 1 + log d`. -/
+theorem H_le_one_add_log (d : ℕ) : H d ≤ 1 + Real.log d := Rqc.sum_Icc_inv_le_one_add_log d
+
+/-- `H_N ≤ H_{N+j}`. -/
+theorem H_mono (N j : ℕ) : H N ≤ H (N + j) := Rqc.sum_Icc_inv_mono N j
+
+/-- `H_{N+j} ≤ H_N + j/(N+1)`. -/
+theorem H_add_le (N j : ℕ) : H (N + j) ≤ H N + (j : ℝ) / ((N : ℝ) + 1) := Rqc.sum_Icc_inv_add_le N j
+
+/-- `Σ_{p<K} 1/(p+a+1) = H_{K+a} − H_a`. -/
+theorem sum_inv_add (K a : ℕ) : ∑ p : Fin K, 1 / ((p : ℝ) + a + 1) = H (K + a) - H a :=
+  Rqc.sum_fin_inv_add K a
+
 /-- `Σ_{j<k} 1/(j+2) = H_{k+1} − 1`. -/
 theorem sum_inv_add_two (k : ℕ) :
     ∑ j : Fin k, 1 / ((j : ℝ) + 2) = H (k + 1) - 1 := by
-  induction k with
-  | zero => simp [H]
-  | succ n ih =>
-    rw [Fin.sum_univ_castSucc, H_succ (n + 1)]
-    simp only [Fin.val_castSucc, Fin.val_last]
-    rw [ih]; push_cast; ring
+  have h := sum_inv_add k 1
+  rw [H_one] at h
+  rw [← h]
+  refine Finset.sum_congr rfl fun j _ => ?_
+  push_cast; ring_nf
 
 end EulerMaclaurin
 

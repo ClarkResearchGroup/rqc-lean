@@ -2,6 +2,7 @@ import RqcLean.Analysis.Entropy
 import RqcLean.Analysis.EulerMaclaurin
 import RqcLean.Analysis.ExpLog
 import RqcLean.Analysis.Gronwall
+import RqcLean.Analysis.Harmonic
 import RqcLean.Analysis.KL
 import RqcLean.Analysis.LogTaylor
 import RqcLean.Analysis.MellinDeriv

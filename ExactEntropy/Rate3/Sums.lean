@@ -6,6 +6,7 @@ import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
+import RqcLean.Analysis.Harmonic
 import RqcLean.Analysis.Monotone
 import RqcLean.Analysis.Sums
 import ExactEntropy.Tools.EulerMaclaurinKernel
@@ -17,7 +18,7 @@ For `0 < ξ ≤ 1/8`, `0 < λ ≤ 1`, `N ∈ ℕ`:
 (S1) `ξΣ_{j=1}^N e^{−λξj} ≤ 1/λ`; (S2) `ξ²Σ j e^{−λξj} ≤ 1/λ²`; (S3) `Σ_{j=2}^{d−1} 1/j ≤ log d`;
 (S4) `ξ²Σ e^{−λξj}/j ≤ L_λ = (1/64)log(1/(1 − e^{−λ/8}))` (monotonicity of `ξ² log(1/(1−e^{−λξ}))` on
 `(0, 1/8]`: derivative `ξ(2log(1/(1−e^{−b})) − b/(e^b−1)) > 0`, `b = λξ ≤ 1/8`; `Σ_j yʲ/j = −log(1−y)`).
-(`sum_S1`, `sum_S2`, `sum_S3`, `sum_S4`; `rate3_H_le`: `H_D ≤ 1 + log D`, the harmonic bound behind (S3).)
+(`sum_S1`, `sum_S2`, `sum_S3`, `sum_S4`; (S3) is `Rqc.sum_Ioc_inv_le_log`, the tail of the harmonic series.)
 Weights: `W_m ≤ 1/(m−1)`, `W_m x_m ≤ ξ`, `W_m(m−1) ≤ 1` (`Wm_facts`), `Σ_{m=3}^d W_m ≤ log d` (`sum_Wm_le_log`).
 `Phi_q_identity`: `Σ_{m=2}^d W_m z_m x_m σ_m = (τ/d²)Σ_{j=1}^{d−1}(d−j)(dj−2)/(d²−4)e^{−τj/d}`.
 Template for (S1), (S2): `Rqc.sum_exp_neg_le`.
@@ -43,38 +44,6 @@ private theorem rate3_shift_sum {p q b : ℕ} (hpq : p = q + 1) (hb : 1 ≤ b) (
   · intro m hm; simp only [mem_Icc] at hm; omega
   · intro j hj; simp only [mem_Icc] at hj; omega
   · intro m _; rfl
-
-/-- `H D ≤ 1 + log D` (telescoping `log(n+1) − log n ≥ 1/(n+1)` via `one_sub_inv_le_log_of_pos`). -/
-theorem rate3_H_le (D : ℕ) : EulerMaclaurin.H D ≤ 1 + Real.log D := by
-  induction D with
-  | zero => simp [EulerMaclaurin.H]
-  | succ n ih =>
-    rcases Nat.eq_zero_or_pos n with hn0 | hnpos
-    · subst hn0; norm_num [EulerMaclaurin.H, Finset.sum_Icc_succ_top]
-    · have hn1 : (1:ℝ) ≤ (n:ℝ) := by exact_mod_cast hnpos
-      have hnpos' : (0:ℝ) < (n:ℝ) := by linarith
-      have hx : (0:ℝ) < ((n:ℝ) + 1) / n := by positivity
-      have hlog := Real.one_sub_inv_le_log_of_pos hx
-      rw [inv_div] at hlog
-      have hdiv : (1:ℝ) - (n:ℝ) / ((n:ℝ) + 1) = 1 / ((n:ℝ) + 1) := by
-        field_simp
-        ring
-      rw [hdiv, Real.log_div (by linarith) (by linarith)] at hlog
-      rw [EulerMaclaurin.H_succ n]
-      push_cast
-      linarith [ih, hlog]
-
-/-- `H D = 1 + Σ_{j=2}^D 1/j` for `D ≥ 1`. -/
-private theorem rate3_H_split (D : ℕ) (hD : 1 ≤ D) :
-    EulerMaclaurin.H D = 1 + ∑ j ∈ Icc 2 D, (1:ℝ) / j := by
-  induction D with
-  | zero => omega
-  | succ n ih =>
-    rcases Nat.eq_zero_or_pos n with hn0 | hnpos
-    · subst hn0; norm_num [EulerMaclaurin.H]
-    · rw [EulerMaclaurin.H_succ n, ih hnpos, Finset.sum_Icc_succ_top (by omega : 2 ≤ n + 1)]
-      push_cast
-      ring
 
 /-- `sinh x ≥ x` for `x ≥ 0` unfolded: `b ≤ e^{b/2} − e^{−b/2}`. -/
 private theorem rate3_sinh_ge (b : ℝ) (hb : 0 ≤ b) : b ≤ exp (b / 2) - exp (-(b / 2)) := by
@@ -123,7 +92,6 @@ private theorem rate3_sum_j_pow_identity (x : ℝ) (N : ℕ) :
 /-- `Σ_{j=1}^N j xʲ ≤ x/(1−x)²` for `0 < x < 1`. -/
 private theorem rate3_sum_j_pow_le (x : ℝ) (hx0 : 0 < x) (hx1 : x < 1) (N : ℕ) :
     ∑ j ∈ Icc 1 N, (j : ℝ) * x ^ j ≤ x / (1 - x) ^ 2 := by
-  have h1x : 0 < 1 - x := by linarith
   have hid := rate3_sum_j_pow_identity x N
   have hpow : (0:ℝ) < x ^ (N + 1) := pow_pos hx0 _
   have hNx : (N:ℝ) * x ≤ (N:ℝ) + 1 := by
@@ -179,17 +147,14 @@ theorem sum_S2 {ξ l : ℝ} (hξ : 0 < ξ) (hl : 0 < l) (N : ℕ) :
     _ = 1 / l ^ 2 := by rw [hbdef]; field_simp
 
 theorem sum_S3 (d : ℕ) (hd : 2 ≤ d) : ∑ j ∈ Icc 2 (d - 1), (1 : ℝ) / j ≤ Real.log d := by
-  have hD1 : 1 ≤ d - 1 := by omega
-  have hsplit := rate3_H_split (d - 1) hD1
-  have hHle := rate3_H_le (d - 1)
-  have hd1pos : (0:ℝ) < ((d - 1 : ℕ) : ℝ) := by
-    have : 0 < d - 1 := by omega
-    exact_mod_cast this
-  have hd1led : ((d - 1 : ℕ) : ℝ) ≤ (d:ℝ) := by
-    have : d - 1 ≤ d := by omega
-    exact_mod_cast this
-  have hlog_mono := Real.log_le_log hd1pos hd1led
-  linarith [hsplit, hHle, hlog_mono]
+  have h := Rqc.sum_Ioc_inv_le_log (k := 1) (m := d - 1) le_rfl (by omega)
+  have hI : Icc 2 (d - 1) = Ioc 1 (d - 1) := by
+    ext j; simp only [mem_Icc, mem_Ioc]; omega
+  have hd1 : (0 : ℝ) < ((d - 1 : ℕ) : ℝ) := by exact_mod_cast (by omega : 0 < d - 1)
+  have hd1d : ((d - 1 : ℕ) : ℝ) ≤ d := by exact_mod_cast Nat.sub_le d 1
+  rw [hI]
+  simp only [Nat.cast_one, Real.log_one, sub_zero] at h
+  exact h.trans (Real.log_le_log hd1 hd1d)
 
 /-- monotonicity fact behind (S4): `2 log(1/(1−e^{−b})) ≥ b/(e^b−1)` for `0 < b ≤ 1/8`. -/
 private theorem rate3_S4_deriv_nonneg {b : ℝ} (hb0 : 0 < b) (hb8 : b ≤ 1 / 8) :
@@ -281,7 +246,6 @@ theorem sum_S4 {ξ l : ℝ} (hξ : 0 < ξ) (hξ8 : ξ ≤ 1 / 8) (hl : 0 < l) (h
   set b := l * ξ with hbdef
   have hb0 : 0 < b := mul_pos hl hξ
   set c := l / 8 with hcdef
-  have hc0 : 0 < c := by rw [hcdef]; linarith
   have hc8 : c ≤ 1 / 8 := by rw [hcdef]; nlinarith
   have hbc : b ≤ c := by rw [hbdef, hcdef]; nlinarith
   set x := exp (-b) with hxdef
