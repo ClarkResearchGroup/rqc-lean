@@ -93,8 +93,6 @@ theorem real_zeroth {n : ℕ} {T T₀ ξ e a : ℝ} (hT₀ : 0 ≤ T₀) (he : 0
       rw [abs_neg, abs_mul, Nat.abs_cast]
       exact mul_le_mul_of_nonneg_left hξ (Nat.cast_nonneg n)
     have h2 : R2 n ξ ≤ 2 * CR n * e := by
-      have h3 : CR n * e * e ≤ CR n * e * (1 / 6) :=
-        mul_le_mul_of_nonneg_left he6 (mul_nonneg hCR he)
       nlinarith [mul_le_mul_of_nonneg_left hxi2 hCR, mul_nonneg hCR he]
     calc _ ≤ |-((n : ℝ) * ξ)| + |R2 n ξ| := abs_add_le _ _
       _ ≤ _ := by rw [abs_of_nonneg hR0]; linarith
@@ -106,13 +104,6 @@ theorem real_zeroth {n : ℕ} {T T₀ ξ e a : ℝ} (hT₀ : 0 ≤ T₀) (he : 0
 
 /-- the constant of the remainder bound -/
 def KR (n : ℕ) (a b : ℝ) : ℝ := b + 3 * n * a + 9 * CR n * (1 + a)
-
-theorem KR_nonneg (n : ℕ) {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) : 0 ≤ KR n a b := by
-  have := CR_nonneg n
-  unfold KR
-  have : 0 ≤ 3 * (n : ℝ) * a := by positivity
-  have : 0 ≤ 9 * CR n * (1 + a) := mul_nonneg (by positivity) (by linarith)
-  linarith
 
 /-- **remainder bound, real form**: `|T(1+ξ)^{-n} − T₀ − L_m − L_N + nT₀ξ| ≤ K e² T₀` -/
 theorem real_remainder {n : ℕ} {T T₀ Lm LN ξ e a b : ℝ} (hT₀ : 0 ≤ T₀) (he : 0 ≤ e)
@@ -156,14 +147,9 @@ theorem real_remainder {n : ℕ} {T T₀ Lm LN ξ e a b : ℝ} (hT₀ : 0 ≤ T�
 theorem pow4_le {ε η : ℝ} (hη : 0 ≤ η) (hη1 : η ≤ 1) :
     (ε + η) ^ 4 ≤ 8 * (ε ^ 4 + η ^ 2) := by
   have h1 : (ε + η) ^ 2 ≤ 2 * (ε ^ 2 + η ^ 2) := by nlinarith [sq_nonneg (ε - η)]
-  have h2 : (ε ^ 2 + η ^ 2) ^ 2 ≤ 2 * (ε ^ 4 + η ^ 4) := by nlinarith [sq_nonneg (ε ^ 2 - η ^ 2)]
   have h3 : η ^ 4 ≤ η ^ 2 := by
     have : η ^ 2 ≤ 1 := by nlinarith
     nlinarith [sq_nonneg η]
-  have h4 : (ε + η) ^ 4 ≤ (2 * (ε ^ 2 + η ^ 2)) ^ 2 := by
-    have := pow_le_pow_left₀ (sq_nonneg (ε + η)) h1 2
-    calc (ε + η) ^ 4 = ((ε + η) ^ 2) ^ 2 := by ring
-      _ ≤ _ := this
   nlinarith
 
 /-- the final bookkeeping: `x = 1/d²`, `T₀ = m̃_n`, `m2 = m̃_2`, `m2n = m̃_{2n}` -/
@@ -343,7 +329,6 @@ theorem integral_xi_sq_le_gen (hd : 2 ≤ d) {P C : Mat d} (hP : P.IsHermitian) 
   have hq := Rqc.trace_herm_sq_re_nonneg _ hP
   have hs := Rqc.trace_herm_sq_re_nonneg _ hC
   have hden := den_pos hd
-  have hdR : (2 : ℝ) ≤ d := by exact_mod_cast hd
   have hd2 : (0 : ℝ) < (d : ℝ) ^ 2 - 1 := by nlinarith
   rw [div_le_div_iff₀ hden hd2]
   have key : ((d : ℝ) * P.trace.re ^ 2 - (P * P).trace.re) * C.trace.re ^ 2
@@ -600,7 +585,6 @@ theorem core_sq (n : ℕ) (hn : 1 ≤ n) : ∃ C : ℝ, 0 ≤ C ∧
           / ((d : ℝ) * ((d : ℝ) ^ 2 - 1)) := by
       unfold Rates.vStar
       have hdm : (d : ℝ) ≠ 0 := by positivity
-      have hd2m : (d : ℝ) ^ 2 - 1 ≠ 0 := hd2.ne'
       field_simp
     rw [e, div_le_div_iff_of_pos_right (den_pos hd)]
     nlinarith
@@ -618,7 +602,6 @@ theorem core_sq (n : ℕ) (hn : 1 ≤ n) : ∃ C : ℝ, 0 ≤ C ∧
   -- rates
   have hv := Rates.vRate_nonneg (kraus B K) hd
   have hη₁ := Rates.eta1_le h hd0
-  have hη₁0 := Rates.eta1_nonneg K
   have hvB : Rates.vB B ≤ vRate (kraus B K) + 8 * (ε * η) + 2 * η ^ 2 := by
     have := (abs_le.1 (Rates.abs_vRate_sub_vB_le h hd hε1)).1
     linarith [mul_le_mul_of_nonneg_left hη₁ (by linarith : (0 : ℝ) ≤ 6 * ε + η), sq_nonneg η]
@@ -628,7 +611,6 @@ theorem core_sq (n : ℕ) (hn : 1 ≤ n) : ∃ C : ℝ, 0 ≤ C ∧
   have hvS0 : 0 ≤ Rates.vStar (kraus B K) := by
     unfold Rates.vStar
     exact div_nonneg (mul_nonneg (Nat.cast_nonneg d) (Rqc.trace_herm_sq_re_nonneg _ hCsH)) hd2.le
-  have hm2 : 0 ≤ mt 2 ρ := mt_nonneg' hρ htr hd0 (by norm_num)
   have h1 := mt_sq_le hρ htr hd0 hn
   have h2 := mt_sq_mul_le hρ htr hd0 hn
   have hI : ∫ U, Df (m + 1) B K ρ U ^ 2 ∂haarU

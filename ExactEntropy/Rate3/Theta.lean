@@ -21,8 +21,8 @@ the evaluated expressions of rate_note2 Lemma 5.2 at `d = 16`, `ε = 1/33` are `
 `2.17208` (slightly larger). The Lean constants are rounded up; `formal_checks/assemble3_lean.py` recomputes all of §6–§9
 with them (the only visible changes: `β` ε²-part `8.4257 → 8.426`, `ΔE[D̂ζ²]` ε²-part `9.946 → 9.947`; `b′ = 15.391`).
 
-These are sharper than `Rate2.bulk2_theta`/`bulk11_theta` (`3.18ε²`, `(2.2q + 2.9κ)`), which are **not needed** for
-`Main.main_eps2`. Proof: as `Rate2.bulk2_theta` from `Rate2.bulk2`/`bulk11` (l. rate_note2 503–507), keeping the
+These are sharper than the log forms `bulk2_theta`/`bulk11_theta` of rate note 2 (`3.18ε²`, `(2.2q + 2.9κ)`; not formalised, not
+needed for `Main.main_eps2`). Proof: from `Rate2.bulk2`/`bulk11` (l. rate_note2 503–507), keeping the
 unrounded `ν_μ`, `A_μ/ζ_*`, `2Λ̄²κ(1+A_μq/(Λ̄d))²/ζ_*²`.
 In the Lean proof (`th_core`) `A_μ = 2` (both `2|g₃|+|k₃|` and `2|g₃|+|k₁₁₁|+|l₃|` are `≤ 2qκ/d²` for `d ≥ 6`),
 `Λ̄₂ = 1`, `Λ̄₁₁ = 19/16`, `1/ζ_m ≤ 1.001`: `ν ≤ 3.1622ε², 3.1744ε²`, `A ≤ 2.002`, `B ≤ 2.0192κ, 2.8440κ`.
@@ -66,7 +66,6 @@ private theorem th_core {a N κ e q D L ζ lam z C1 C2 C3 : ℝ}
   have hqD : 2 * q * (1 / D) ≤ 1 / 264 := by
     have := mul_le_mul hq33 hiD hiD0 (by norm_num)
     linarith
-  have hqD0 : 0 ≤ 2 * q * (1 / D) := by positivity
   -- the two pieces of the error: X = |λ| + 2qa, R = 3ε'N
   obtain ⟨X, hX⟩ : ∃ X, X = w * (L + 2 * q * (1 / D)) := ⟨_, rfl⟩
   have hlX : |lam| + 2 * q * a ≤ X := by
@@ -178,7 +177,6 @@ theorem theta2_sharp (htr : (Setting.stepMat B).trace.re = d) (hd : 16 ≤ d)
   intro κ τ ε q
   set c := Setting.stepC B with hc
   have hε0 : 0 ≤ ε := norm_nonneg c
-  have hε1 : ε < 1 := by linarith
   have hq0 : 0 ≤ q := div_nonneg (abs_nonneg _) hp2.le
   have hqe : q ≤ ε := by
     show |Rqc.PowerSums.p c 3| / Rqc.PowerSums.p c 2 ≤ ε
@@ -265,7 +263,6 @@ theorem theta11_sharp (htr : (Setting.stepMat B).trace.re = d) (hd : 16 ≤ d)
   intro κ τ ε q
   set c := Setting.stepC B with hc
   have hε0 : 0 ≤ ε := norm_nonneg c
-  have hε1 : ε < 1 := by linarith
   have hq0 : 0 ≤ q := div_nonneg (abs_nonneg _) hp2.le
   have hqe : q ≤ ε := by
     show |Rqc.PowerSums.p c 3| / Rqc.PowerSums.p c 2 ≤ ε

@@ -337,33 +337,6 @@ theorem psi_labM11_eq (X : Matrix (Fin (k + 2)) (Fin (k + 2)) ℂ) (m : Fin (k +
   simp [Ne.symm hm0, Ne.symm hm1, hm0', hm1']
   ring
 
-/-- `ψ_{δ+(n+1)e₁+e₂}(X) = E_V π₀^{n+1} π₁` -/
-theorem psi_labM11_zero_eq (X : Matrix (Fin (k + 2)) (Fin (k + 2)) ℂ) (n : ℝ) :
-    Rqc.Spectral.psi (labM11 (k + 2) 0 n) X
-      = ∫ V, Rqc.pivots (Rqc.cj V X) 0 ^ (n + 1) * Rqc.pivots (Rqc.cj V X) 1
-          ∂Rqc.haarU := by
-  rw [Rqc.Spectral.psi_def]
-  congr 1
-  funext V
-  set p : Fin (k + 2) → ℝ := fun i => Rqc.pivots (Rqc.cj V X) i with hpdef
-  have h01 : (0 : Fin (k + 2)) ≠ 1 := by simp
-  have he : ∀ i, labM11 (k + 2) 0 n i - staircase (k + 2) i
-      = (if (i : ℕ) = 0 ∨ (i : ℕ) = 1 then 1 else 0) + (if i = 0 then n else 0) := by
-    intro i
-    simp only [labM11, lab11, shift, Rqc.partLabel, m2_getD_11]
-    ring
-  show ∏ i, p i ^ (labM11 (k + 2) 0 n i - staircase (k + 2) i) = p 0 ^ (n + 1) * p 1
-  rw [m2_prod_subset p _ {0, 1} (fun i hi => by
-      simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hi
-      have hi0 : ¬ ((i : ℕ) = 0 ∨ (i : ℕ) = 1) := by
-        rintro (h | h)
-        · exact hi.1 (Fin.ext h)
-        · exact hi.2 (Fin.ext (by simp [h]))
-      rw [he, ite_eq_right hi0, ite_eq_right hi.1, add_zero]),
-    Finset.prod_pair h01, he, he]
-  simp [Ne.symm h01]
-  exact Or.inl (by rw [add_comm (1 : ℝ) n])
-
 /-- `ψ_{δ+e₁+(n+1)e₂}(X) = E_V π₀ π₁^{n+1}` -/
 theorem psi_labM11_one_eq (X : Matrix (Fin (k + 2)) (Fin (k + 2)) ℂ) (n : ℝ) :
     Rqc.Spectral.psi (labM11 (k + 2) 1 n) X

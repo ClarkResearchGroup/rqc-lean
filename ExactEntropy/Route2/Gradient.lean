@@ -69,13 +69,6 @@ theorem push_posDef {B : Mat} (hB : IsUnit B.det) (k : ℕ) (V : Fin k → Rqc.U
     (hY : Y.PosDef) : (push B k V Y).PosDef :=
   hY.conjTranspose_mul_mul_same (mulVec_injective_of_isUnit (Walk.isUnit_W B hB k V))
 
-theorem continuous_push (B : Mat) (k : ℕ) :
-    Continuous fun p : Mat × (Fin k → Rqc.UG d) => push B k p.2 p.1 := by
-  unfold push
-  have hW : Continuous fun p : Mat × (Fin k → Rqc.UG d) => Walk.W B k p.2 :=
-    (Walk.continuous_W B k).comp continuous_snd
-  exact (hW.matrix_conjTranspose.matrix_mul continuous_fst).matrix_mul hW
-
 theorem continuous_push_left (B : Mat) (k : ℕ) (Y : Mat) :
     Continuous fun V : Fin k → Rqc.UG d => push B k V Y := by
   unfold push
@@ -115,10 +108,6 @@ theorem Pk_eq_integral {f : Mat → ℝ} (hf : WinReg f) {B : Mat} (hB : IsUnit 
 /-- the averaged pulled-back gradient `E_V[W_V gradS(W_Vᴴ Y W_V) W_Vᴴ]` (entrywise integrals) -/
 def gradPk (B : Mat) (k : ℕ) (Y : Mat) : Mat :=
   mint (Walk.P k) fun V => Walk.W B k V * gradS (push B k V Y) * (Walk.W B k V)ᴴ
-
-theorem gradPk_zero (B Y : Mat) : gradPk B 0 Y = gradS Y := by
-  ext i j
-  simp [gradPk, mint, push_zero, Walk.W, integral_const]
 
 theorem continuous_gradPk_integrand {B : Mat} (hB : IsUnit B.det) (k : ℕ) {Y : Mat}
     (hY : Y.PosDef) :

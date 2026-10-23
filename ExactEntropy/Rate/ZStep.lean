@@ -33,7 +33,7 @@ The step matrix appearing here is `BB† − 1` (spectrum `Setting.stepC Bᴴ`),
 * `xi_sq`: `Z² E_u ξ² = (κ/d²) μ₂`, `μ₂ = m̂₂ − Z²` (`Rqc.integral_trace_conj_sq`);
 * `xi_four`: `Z⁴ E_u ξ⁴ ≤ c_b h₄ μ₂²/d²` (diagonalise `M` and `BB† − 1`, Haar invariance on both sides,
   `Rqc.DiagMoments.diag4` with `K = λ − λ̄`, `Rqc.DiagMoments.m4diag_eq`, `p_stepC_conjTranspose`);
-* process forms `Z_zero`, `Z_cons`, `mu2`, `mu2_nonneg`, `mu2_le_m2`.
+* process forms `Z_zero`, `Z_cons`, `mu2`, `mu2_nonneg_le` (`0 ≤ μ₂ ≤ m₂`).
 Not formalised (not used): the note's `|ξ_s| ≤ ε`.
 -/
 
@@ -61,7 +61,6 @@ def mu2 (t : ℕ) (U : Fin t → UG d) : ℝ := Walk.m2 B t U - Walk.Z B t U ^ 2
 theorem Z_zero (hd : 0 < d) (U : Fin 0 → UG d) : Walk.Z B 0 U = 1 := by
   unfold Walk.Z
   rw [Walk.X_zero, Rqc.specSum_id Matrix.isHermitian_one, Matrix.trace_one]
-  have hd' : (d : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hd.ne'
   simp only [Fintype.card_fin, Complex.natCast_re]
   field_simp
 
@@ -86,7 +85,6 @@ theorem Z_cons (hd : 0 < d) (hB : IsUnit B.det) (t : ℕ) (u : UG d) (V : Fin t 
   rw [hsplit, Matrix.trace_add, Complex.add_re, htrN]
   have hxi : xi B u (Walk.X B t V) = ((B * Bᴴ - 1) * N).trace.re / (Walk.X B t V).trace.re := rfl
   rw [hxi]
-  have hbne : (Walk.X B t V).trace.re ≠ 0 := hMpos.ne'
   field_simp
   ring
 
@@ -208,7 +206,6 @@ theorem xi_sq (hd : 2 ≤ d) (htr : (Setting.stepMat B).trace.re = d)
   have hxival : ∀ u : UG d, xi B u M
       = ((B * Bᴴ - 1) * (star (u : Matrix (Fin d) (Fin d) ℂ) * M * (u : Matrix (Fin d) (Fin d) ℂ))).trace.re
         / M.trace.re := fun _ => rfl
-  have hM0' : M.trace.re ≠ 0 := hM0.ne'
   have hxisqint : ∫ u, xi B u M ^ 2 ∂haarU
       = (∫ u : UG d, ((((B * Bᴴ - 1) * (star (u : Matrix (Fin d) (Fin d) ℂ) * M
           * (u : Matrix (Fin d) (Fin d) ℂ))).trace.re) ^ 2) ∂haarU) * (M.trace.re)⁻¹ ^ 2 := by
@@ -217,12 +214,6 @@ theorem xi_sq (hd : 2 ≤ d) (htr : (Setting.stepMat B).trace.re = d)
   rw [hxisqint, Rqc.integral_re_trace_conj_sq (B * Bᴴ - 1) M hAHerm hM hd, hAtr0, Complex.zero_re,
     hAAre]
   unfold Rqc.PowerSums.κ
-  have hd0 : (d : ℝ) ≠ 0 := by
-    have : (0:ℕ) < d := by omega
-    exact_mod_cast this.ne'
-  have hd1 : (d : ℝ) ^ 2 - 1 ≠ 0 := by
-    have h2d : (2:ℝ) ≤ (d:ℝ) := by exact_mod_cast hd
-    nlinarith
   field_simp
   ring
 
@@ -280,7 +271,6 @@ theorem xi_four (hd : 4 ≤ d) (htr : (Setting.stepMat B).trace.re = d)
     rw [← pow_two]; exact e.symm
   set Zbar : ℝ := M.trace.re / ((k : ℝ) + 1) with hZbar
   set K : Fin (k + 1) → ℝ := fun i => hM.eigenvalues i - Zbar with hKdef
-  have hk1 : ((k : ℝ) + 1) ≠ 0 := by positivity
   have hSumK0 : ∑ i, K i = 0 := by
     simp only [hKdef, Finset.sum_sub_distrib, Finset.sum_const, Finset.card_univ,
       Fintype.card_fin, nsmul_eq_mul]

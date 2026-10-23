@@ -319,10 +319,6 @@ lemma iff_poly : IsPolyMat N f ↔ ∃ p : (Matrix m m ℂ)[X], p.natDegree ≤ 
     rw [hf, eval_eq_sum_range' (Nat.lt_succ_of_le hp)]
     exact sum_congr rfl fun k _ => mul_smul_one_pow _ _ _
 
-lemma mono (h : N ≤ N') (hf : IsPolyMat N f) : IsPolyMat N' f := by
-  obtain ⟨p, hp, hf⟩ := iff_poly.mp hf
-  exact iff_poly.mpr ⟨p, hp.trans h, hf⟩
-
 /-- **Products** (degrees add). -/
 lemma mul (hf : IsPolyMat N f) (hg : IsPolyMat N' g) : IsPolyMat (N + N') (fun s => f s * g s) := by
   obtain ⟨p, hp, hf⟩ := iff_poly.mp hf
@@ -330,9 +326,6 @@ lemma mul (hf : IsPolyMat N f) (hg : IsPolyMat N' g) : IsPolyMat (N + N') (fun s
   refine iff_poly.mpr ⟨p * q, natDegree_mul_le.trans (add_le_add hp hq), fun s => ?_⟩
   rw [hf, hg]
   exact (eval₂_mul_noncomm _ _ fun k => (Commute.one_right _).smul_right _).symm
-
-lemma const_mul (A : Matrix m m ℂ) (hf : IsPolyMat N f) : IsPolyMat N (fun s => A * f s) := by
-  simpa only [zero_add] using (const 0 A).mul hf
 
 lemma mul_const (A : Matrix m m ℂ) (hf : IsPolyMat N f) : IsPolyMat N (fun s => f s * A) :=
   (hf.mul (const 0 A) :)

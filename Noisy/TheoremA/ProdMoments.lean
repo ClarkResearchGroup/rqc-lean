@@ -86,14 +86,6 @@ theorem abs_dprod_le {a f g : α → ℝ} {s : Multiset α} (ha : ∀ k ∈ s, 0
   simp only [Function.comp, abs_mul, abs_of_nonneg hP]
   exact mul_le_mul_of_nonneg_right (hfg k hk) hP
 
-theorem dprod_mono {a f g : α → ℝ} {s : Multiset α} (ha : ∀ k ∈ s, 0 ≤ a k) (hfg : ∀ k ∈ s, f k ≤ g k) :
-    dprod a f s ≤ dprod a g s := by
-  unfold dprod
-  refine Multiset.sum_map_le_sum_map _ _ fun k hk => ?_
-  have hP : 0 ≤ ((s.erase k).map a).prod := Multiset.prod_nonneg fun x hx => by
-    obtain ⟨l, hl, rfl⟩ := Multiset.mem_map.mp hx; exact ha l (Multiset.mem_of_mem_erase hl)
-  exact mul_le_mul_of_nonneg_right (hfg k hk) hP
-
 /-- `∑ᵢ c a(kᵢ) ∏_{l≠i} a(k_l) = c r ∏ a` -/
 theorem dprod_self (a : α → ℝ) (c : ℝ) (s : Multiset α) :
     dprod a (fun k => c * a k) s = c * Multiset.card s * (s.map a).prod := by
@@ -253,7 +245,6 @@ theorem prodMoments (W : ℕ) : ∃ C : ℝ, 0 ≤ C ∧
   set γ := gRate (kraus B K) with hγ_def
   set Δ := Delta d v γ ε η with hΔ_def
   set Δ₂ := Delta2 d v ε η with hΔ₂_def
-  have hεη0 : 0 ≤ ε + η := by linarith
   have hεη1 : ε + η ≤ 1 := by linarith
   have hκ1 : ∀ k ∈ κ, 1 ≤ k := fun k hk => by have := hκ2 k hk; omega
   have hκW' : ∀ k ∈ κ, k ≤ W := fun k hk => (Multiset.le_sum_of_mem hk).trans hκW
@@ -385,7 +376,6 @@ theorem prodMoments (W : ℕ) : ∃ C : ℝ, 0 ≤ C ∧
       · rw [Multiset.map_cons, Multiset.sum_cons]
         have h1 := sum_map_pred_le (κ.erase k)
         have h2 := Multiset.sum_erase hk
-        have h3 := hκW' k hk
         omega
     have hA0 : 0 ≤ A := by linarith
     calc (∫ u, (mt k (effStep (kraus B K) u X) - mt k X) ^ 2 ∂haarU) / M k * ((κ.erase k).map M).prod
@@ -401,7 +391,6 @@ theorem prodMoments (W : ℕ) : ∃ C : ℝ, 0 ≤ C ∧
   have hπ : mtProd κ X ≤ m :=
     mtProd_le_mt_of_le hX hT κ hκ1 (by have := sum_map_pred_le κ; omega)
   have hπ0 : 0 ≤ mtProd κ X := mtProd_nonneg hX κ
-  have hm0 : 0 ≤ m := by linarith
   have hA0 : 0 ≤ A := by linarith
   have hT0 : 0 ≤ Cs' * Δ₂ * A ^ W * m := by positivity
   have hW0 : (0 : ℝ) ≤ W := Nat.cast_nonneg W

@@ -32,7 +32,6 @@ namespace Pointwise
 /-- `u² ≤ 4 e⁻² eᵘ` for `u ≥ 0`. -/
 theorem sq_le_four_exp (u : ℝ) (hu : 0 ≤ u) : u ^ 2 ≤ 4 * exp (-2) * exp u := by
   have h1 : u / 2 ≤ exp (u / 2 - 1) := by linarith [Real.add_one_le_exp (u / 2 - 1)]
-  have h2 : (u / 2) ^ 2 ≤ (exp (u / 2 - 1)) ^ 2 := pow_le_pow_left₀ (by linarith) h1 2
   have h3 : (exp (u / 2 - 1)) ^ 2 = exp u * exp (-2) := by
     rw [sq, ← Real.exp_add, ← Real.exp_add]; congr 1; ring
   nlinarith
@@ -264,7 +263,6 @@ theorem G_le_Gbar (hd : 2 ≤ d) : Rqc.sqLogVar l ≤ Gbar d := by
   set L := Real.log ((d : ℝ) - 1)
   set a := Real.log 2
   set q := 1 - p with hq
-  have hq0 : 0 ≤ q := by rw [hq]; linarith
   have hS2 : Sent l ^ 2 ≤ (a + q * L) ^ 2 := by
     apply pow_le_pow_left₀ hS0; linarith
   have e1 : p * (a + q * L) ^ 2 = p * a ^ 2 + 2 * a * L * (p * q) + L ^ 2 * (p * q ^ 2) := by ring
@@ -285,13 +283,8 @@ theorem G_le_Gbar (hd : 2 ≤ d) : Rqc.sqLogVar l ≤ Gbar d := by
 
 /-! ### The pointwise bound -/
 
-theorem mt_one : mt l 1 = 1 := by
-  rw [mt_eq_logConvex]
-  exact Rqc.LogConvex.momentMean_one (Rqc.dim_pos_of_sum_eq_one hpos hsum) (sum_mul_eq_dim hsum)
-
 theorem mt_pos (n : ℕ) : 0 < mt l n := by
   have hd := Rqc.dim_pos_of_sum_eq_one hpos hsum
-  have hd' : (0 : ℝ) < d := by exact_mod_cast hd
   have : Nonempty (Fin d) := ⟨⟨0, hd⟩⟩
   unfold mt
   have : 0 < ∑ i, ((d : ℝ) * l i) ^ n :=

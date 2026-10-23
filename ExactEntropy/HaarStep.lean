@@ -4,9 +4,8 @@ import RqcLean.Circuit.Chain
 /-!
 # The process `X_t = B† U_t† X_{t-1} U_t B` and its trace moments
 
-The walk part of the former `HaarTwirl.lean` (the Haar-measure content moved to `RqcLean/Haar/*`).
-The namespace is still `HaarTwirl` so that `HaarTwirl.step`, `HaarTwirl.Ex`, `HaarTwirl.zetaP`, … keep
-their names.
+The walk part of the Haar-twirl development (the Haar-measure content is in `RqcLean/Haar/*`).
+The namespace is `HaarTwirl`: `HaarTwirl.step`, `HaarTwirl.Ex`, `HaarTwirl.zetaP`, …
 
 `Ex B t f X` is `E f(X_t)` for the chain started at `X_0 = X`, with `t` independent Haar
 unitaries.  It is the `t`-fold Markov operator `Rqc.Chain.markovOpPow haarU (step B) t` of the one-step
@@ -101,7 +100,6 @@ theorem Ex_trace_sq (B : Matrix (Fin d) (Fin d) ℂ) (hd : 2 ≤ d) :
             + (zetaP (B * star B) ^ t + zetaM (B * star B) ^ t) / 2 * (X * X).trace := by
   set A := B * star B with hA
   -- the one-step coefficients and their relation to ζ±
-  have hd0 : (d : ℂ) ≠ 0 := by exact_mod_cast (by omega : d ≠ 0)
   have hd1 : (d : ℂ) + 1 ≠ 0 := by
     intro h; have : ((d : ℝ) + 1 : ℝ) = 0 := by exact_mod_cast h
     have : (2 : ℝ) ≤ d := by exact_mod_cast hd
@@ -156,10 +154,6 @@ theorem var_Z (B : Matrix (Fin d) (Fin d) ℂ) (hd : 2 ≤ d) (p2 : ℂ)
       = (d + 1) / (2 * d) * (1 + p2 / (d * (d + 1))) ^ t
         + (d - 1) / (2 * d) * (1 - p2 / (d * (d - 1))) ^ t - 1 := by
   have hd0 : (d : ℂ) ≠ 0 := by exact_mod_cast (by omega : d ≠ 0)
-  have hd1 : (d : ℂ) + 1 ≠ 0 := by
-    intro h; have : ((d : ℝ) + 1 : ℝ) = 0 := by exact_mod_cast h
-    have : (2 : ℝ) ≤ d := by exact_mod_cast hd
-    linarith
   have hd2 : (d : ℂ) - 1 ≠ 0 := by
     intro h; have : ((d : ℝ) - 1 : ℝ) = 0 := by exact_mod_cast h
     have : (2 : ℝ) ≤ d := by exact_mod_cast hd

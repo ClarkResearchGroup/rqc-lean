@@ -15,7 +15,7 @@ Route (pure alternant algebra, `d = k + 4`): with `L k a b c e = δ + (a,b,c,e,0
   node shift (`Rqc.Spherical.node_shift`) whose tail terms (`m ≥ 4`) vanish and whose head terms either have
   a repeated entry or are sorted by one to three transpositions;
 * together with `charformula22` (`p₂² a_δ`) these are eleven linear equations, solved degree by degree:
-  `a_{δ+μ} = s_μ(P) a_δ` (`alt_s4`, …);
+  `a_{δ+μ} = s_μ(P) a_δ` (`alt_schur`);
 * `ψ_{δ+μ}(y) = s_μ(P)/n_μ` with the Weyl dimensions `n_μ` of `CharFormula22`;
 * `P_n(1+c) = Σ_j C(n,j) p_j(c)`, `p₀ = d`, `p₁ = 0`, and a rational-function identity.
 -/

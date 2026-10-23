@@ -311,11 +311,6 @@ theorem ae_one_le_mt_chain (hd : 2 ≤ d) (K : ι → Mat d) (hL : (Lst K).trace
   filter_upwards [chain_trace_re_pos_ae hd K hL t] with V hV
   exact one_le_mt (chain_posSemidef K t 1 V Matrix.PosSemidef.one) hV hk
 
-theorem ae_one_le_mtProd_chain (hd : 2 ≤ d) (K : ι → Mat d) (hL : (Lst K).trace.re = d) (κ : Multiset ℕ)
-    (hκ : ∀ k ∈ κ, 1 ≤ k) (t : ℕ) : ∀ᵐ V ∂(pathMeasure t), 1 ≤ mtProd κ (chain K t 1 V) := by
-  filter_upwards [chain_trace_re_pos_ae hd K hL t] with V hV
-  exact one_le_mtProd (chain_posSemidef K t 1 V Matrix.PosSemidef.one) hV κ hκ
-
 /-! ## Tower property -/
 
 theorem Pstep_mtProd_nonneg (K : ι → Mat d) (κ : Multiset ℕ) {Y : Mat d} (hY : Y.PosSemidef) :
