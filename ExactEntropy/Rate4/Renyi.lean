@@ -110,35 +110,32 @@ theorem continuousOn_log_add_exp3 :
 /-- `u ↦ log(u + e³)⁴` is concave on `[0, ∞)` -/
 theorem concaveOn_logpow4 : ConcaveOn ℝ (Set.Ici 0) (fun u : ℝ => Real.log (u + exp 3) ^ 4) := by
   have hcont := continuousOn_log_add_exp3
+  have hpos : ∀ x : ℝ, 0 < x → 0 < x + exp 3 := fun x hx => by
+    have := Real.exp_pos (3:ℝ); linarith
+  have hL : ∀ x : ℝ, HasDerivAt (fun u : ℝ => u + exp 3) 1 x := fun x => (hasDerivAt_id x).add_const _
+  have hlog : ∀ x : ℝ, 0 < x →
+      HasDerivAt (fun u : ℝ => Real.log (u + exp 3)) (1 / (x + exp 3)) x :=
+    fun x hx => (hL x).log (hpos x hx).ne'
   refine Rqc.concaveOn_Ici_of_hasDerivAt2_nonpos (a := 0)
     (f := fun u => Real.log (u + exp 3) ^ 4)
     (f' := fun u => 4 * Real.log (u + exp 3) ^ 3 / (u + exp 3))
     (f'' := fun u => 4 * Real.log (u + exp 3) ^ 2 * (3 - Real.log (u + exp 3)) / (u + exp 3) ^ 2)
     (hcont.pow 4) ?_ ?_ ?_
   · intro x hx
-    have hpos : (0 : ℝ) < x + exp 3 := by have := Real.exp_pos (3:ℝ); linarith
-    have hL : HasDerivAt (fun u : ℝ => u + exp 3) 1 x := (hasDerivAt_id x).add_const _
-    have hlog : HasDerivAt (fun u : ℝ => Real.log (u + exp 3)) (1 / (x + exp 3)) x :=
-      hL.log hpos.ne'
-    convert hlog.fun_pow 4 using 1
+    convert (hlog x hx).fun_pow 4 using 1
     push_cast; ring
   · intro x hx
-    have hpos : (0 : ℝ) < x + exp 3 := by have := Real.exp_pos (3:ℝ); linarith
-    have hL : HasDerivAt (fun u : ℝ => u + exp 3) 1 x := (hasDerivAt_id x).add_const _
-    have hlog : HasDerivAt (fun u : ℝ => Real.log (u + exp 3)) (1 / (x + exp 3)) x :=
-      hL.log hpos.ne'
     have hnum : HasDerivAt (fun u : ℝ => 4 * Real.log (u + exp 3) ^ 3)
         (4 * ((3 : ℕ) * Real.log (x + exp 3) ^ (3 - 1) * (1 / (x + exp 3)))) x :=
-      (hlog.fun_pow 3).const_mul 4
-    convert hnum.div hL hpos.ne' using 1
+      ((hlog x hx).fun_pow 3).const_mul 4
+    convert hnum.div (hL x) (hpos x hx).ne' using 1
     push_cast; field_simp
   · intro x hx
-    have hpos : (0 : ℝ) < x + exp 3 := by have := Real.exp_pos (3:ℝ); linarith
     have hL3 : (3 : ℝ) ≤ Real.log (x + exp 3) := by
       have h1 : Real.log (exp 3) ≤ Real.log (x + exp 3) :=
         Real.log_le_log (Real.exp_pos 3) (by linarith)
       rwa [Real.log_exp] at h1
-    have hden : (0 : ℝ) < (x + exp 3) ^ 2 := by positivity
+    have hden : (0 : ℝ) < (x + exp 3) ^ 2 := by have := hpos x hx; positivity
     have hsq : (0:ℝ) ≤ Real.log (x + exp 3) ^ 2 := sq_nonneg _
     rw [div_nonpos_iff]
     right

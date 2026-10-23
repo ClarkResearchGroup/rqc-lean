@@ -2,7 +2,7 @@ import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.Convex.Deriv
 
 /-!
-# Sign of a function from the sign of its derivative
+# Monotonicity, sign and convexity from derivative signs
 
 One family of derivative-sign lemmas on half-lines and compact intervals, with `HasDerivAt` and
 `HasDerivWithinAt` variants:

@@ -16,6 +16,8 @@ import RqcLean.Spectral.PowerSums
 * `sqrt_E_LamSq_le`: Minkowski in `L²(Ω)` for `Λ₀`:
   `√E LamSq ≤ 1 + 2√(E Gm) + (δ + 1/√d) √(E[d qf])`.
 * the pointwise split at `z = 2/3` (`dGm_split_23`), `Gcal`, `M2cal` monotone in `τ`.
+* `sqrt8_Lam'_le`: `√8 Λ' ≤ 2.8285 (33/32)² (1 + √G/2 + (5/16)√M)` for `16 ≤ d`, `0 ≤ ε ≤ 1/33`, `0 ≤ G`
+  (the shared estimate behind `kappa_le'` and `Od.kappa0_le`);
 * `route2_scalar'`: the scalar corollary for the `Λ'` produced here (constant `3`).
 
 The moment inputs at time `t'` (`dint_Gm_le_23`, `int_dqf_le`, which need the degree-2 and -3 moment formulas of
@@ -25,7 +27,7 @@ The moment inputs at time `t'` (`dint_Gm_le_23`, `int_dqf_le`, which need the de
 **Deviation from `route2_alt.tex`.**  The pointwise bound available in `Increment.D_hs_le` has
 `(1-ε)⁻²` in front of every term (the note has `c_ε/(1-ε)` and `(1-ε)⁻¹` on two of them), so the
 `Λ*` of the note is replaced by `Lam' = (1-ε)⁻² (1 + 2√(g/d) + (δ + 1/√d)√m)`; the constant `3` of
-`Scalar.finalBound` still holds (`kappa_le'`: `√8 Lam' ≤ 2.965 √𝒢`).
+`Scalar.finalBound` still holds (`kappa_le'`: `√8 Lam' ≤ 3 √𝒢`).
 -/
 
 open Rqc
