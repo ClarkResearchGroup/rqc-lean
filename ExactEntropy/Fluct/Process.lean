@@ -166,7 +166,6 @@ theorem continuous_cbar : Continuous (cbar (d := d)) := by
 
 omit B in
 theorem cbar_sum (hd : 0 < d) (c : Fin d → ℝ) : ∑ i, cbar c i = 0 := by
-  have hd' : (d : ℝ) ≠ 0 := by exact_mod_cast hd.ne'
   simp only [cbar, Finset.sum_sub_distrib, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
     nsmul_eq_mul]
   field_simp
@@ -225,34 +224,16 @@ theorem psi_diag_eq (hd : 0 < d) {α : Fin d → ℝ}
   simp only [cbar_of_sum_zero hc0] at this
   exact this
 
-/-- `Σ c_i = 0` for `c = y_A − 1` when `tr A = d` -/
-theorem sum_stepC (htr : (stepMat B).trace.re = d) : ∑ i, stepC B i = 0 := by
-  have h := (stepMat_isHermitian B).trace_eq_sum_eigenvalues
-  have h2 : ∑ i, stepEig B i = d := by
-    rw [← htr, h]
-    simp [stepEig]
-  simp only [stepC, Finset.sum_sub_distrib, h2, Finset.sum_const, Finset.card_univ,
-    Fintype.card_fin, nsmul_eq_mul, mul_one, sub_self]
-
-/-- `ψ_α(A) = ψ_α(diag(1 + c))`, `c = y_A − 1` (unitary invariance) -/
-theorem psi_stepMat (α : Fin d → ℝ) :
-    Rqc.Spectral.psi α (stepMat B) = Rqc.Spectral.psi α (diagonal fun i => ((1 + stepC B i : ℝ) : ℂ)) := by
-  have e : (fun i => ((1 + stepC B i : ℝ) : ℂ)) = fun i => ((stepEig B i : ℝ) : ℂ) := by
-    funext i; simp [stepC]
-  rw [e]
-  have h := (stepMat_isHermitian B).spectral_theorem
-  rw [Unitary.conjStarAlgAut_apply] at h
-  conv_lhs => rw [h]
-  exact Rqc.Spectral.psi_conj α _ _
-
 theorem psi_stepMat_eq (hd : 0 < d) {α : Fin d → ℝ}
     (hα : Function.Injective α) (F : (Fin d → ℝ) → ℝ)
     (hAX : ∀ c : Fin d → ℝ, Function.Injective c → ‖c‖ < 1 → ∑ i, c i = 0 →
       Rqc.Spherical.alternantPsi α (fun i => 1 + c i) = F c)
     (hF : Continuous F) (htr : (stepMat B).trace.re = d) (hn : ‖stepC B‖ < 1) :
     Rqc.Spectral.psi α (stepMat B) = F (stepC B) := by
-  rw [psi_stepMat]
-  exact psi_diag_eq hd hα F hAX hF hn (sum_stepC B htr)
+  have e : (fun i => ((stepEig B i : ℝ) : ℂ)) = fun i => ((1 + stepC B i : ℝ) : ℂ) := by
+    funext i; simp [stepC]
+  rw [Setting.psi_stepMat, e]
+  exact psi_diag_eq hd hα F hAX hF hn (Setting.sum_stepC B htr)
 
 omit B in
 theorem injective_of_vand {α : Fin d → ℝ} (hv : Rqc.Spherical.vand α ≠ 0) : Function.Injective α :=

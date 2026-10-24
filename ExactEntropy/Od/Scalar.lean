@@ -166,7 +166,6 @@ theorem bern_step (w a H : ℝ) (hw : 0 < w) (hw1 : w ≤ 1) (hH : 0 < H) (ha : 
     have : w ^ 2 ≤ 1 := by nlinarith
     nlinarith
   have hb : a ≤ w * (1 - y) := by rw [hy]; nlinarith
-  have h1 : 0 < 1 - y := by linarith
   have h2 : (w * (1 - y)) ^ 2 ≥ a ^ 2 := pow_le_pow_left₀ ha.le hb 2
   have h3 : ((w * (1 - y)) ^ 2)⁻¹ ≤ (a ^ 2)⁻¹ := inv_anti₀ (by positivity) h2
   have h4 : 1 + 2 * y ≤ 1 / (1 - y) ^ 2 := by
@@ -185,7 +184,6 @@ theorem ode_step (u : ℕ → ℝ) (lam h : ℝ) (hlam : 1 ≤ lam) (hh0 : 0 < h
     (hpos : ∀ k, 0 < u k) (hle : ∀ k, u k ≤ 1)
     (hstep : ∀ k, u (k + 1) ≤ lam * u k - h * u k ^ 3) (t : ℕ) :
     u t ≤ lam ^ t / Real.sqrt (1 + 2 * h * t / lam) := by
-  have hl0 : 0 < lam := by linarith
   set H := h / lam with hH
   have hH0 : 0 < H := by positivity
   set v : ℕ → ℝ := fun k => u k / lam ^ k with hv
@@ -267,7 +265,6 @@ theorem inv_sqrt_taylor (ε ξ : ℝ) (hε1 : ε < 1) (hξ : |ξ| ≤ ε) :
     · have hb : 1 ≤ (m⁻¹) ^ 5 := one_le_pow₀ ((one_le_inv₀ hm).mpr hm1)
       have : (s + 2) / 2 ≤ 3 / 8 * (s * (s + 1) ^ 2) := by
         nlinarith [sq_nonneg (s - 1), mul_nonneg (sub_nonneg.mpr h) (sub_nonneg.mpr h)]
-      have h3 : 0 ≤ s * (s + 1) ^ 2 := by positivity
       nlinarith [mul_le_mul_of_nonneg_right hb (by positivity : (0:ℝ) ≤ 3 / 8 * (s * (s + 1) ^ 2))]
     · have hb : (s⁻¹) ^ 5 ≤ (m⁻¹) ^ 5 :=
         pow_le_pow_left₀ (by positivity) (inv_anti₀ hm hms) 5
@@ -311,9 +308,9 @@ def gammaH (ε d : ℝ) : ℝ := 1 / (4 * d) + betaH ε * (1 + ε / 2)
 /-- `c₁ = (1+ε)^{-3/2} (1 - 1/d) / 8` (`α = 1/2`) -/
 def c1H (ε d : ℝ) : ℝ := ((1 + ε) * Real.sqrt (1 + ε))⁻¹ * (1 - 1 / d) / 8
 
+/-- `(1 - ε)⁻¹ ≤ 33/32` for `ε ≤ 1/33` (`Route2.inv_one_sub_le`, spelled with `⁻¹`). -/
 theorem inv_one_sub_le (ε : ℝ) (hε : ε ≤ 1 / 33) : (1 - ε)⁻¹ ≤ 33 / 32 := by
-  have : 0 < 1 - ε := by linarith
-  rw [inv_le_comm₀ this (by norm_num)]; linarith
+  simpa only [one_div] using Route2.inv_one_sub_le hε
 
 theorem beta2_le (ε : ℝ) (hε : ε ≤ 1 / 33) : 4 * ε / (1 - ε) ≤ 1 / 8 := by
   have : 0 < 1 - ε := by linarith
@@ -374,7 +371,6 @@ theorem m3_poly_le (ε τ : ℝ) (hε0 : 0 ≤ ε) (hε : ε ≤ 1 / 33) (hτ : 
   have h1 : 0 < 1 - ε := by linarith
   have hc3 := cq_ge ε hε0 hε
   have hsq : (1 - ε) ^ 2 ≤ 1 := by nlinarith
-  have hsq0 : 0 < (1 - ε) ^ 2 := by positivity
   have hb : cq ε ≤ 2 * b3fn ε := by
     unfold b3fn
     rw [mul_div_assoc', le_div_iff₀ (by positivity)]
@@ -419,7 +415,6 @@ theorem c1_ge (ε d : ℝ) (hε0 : 0 ≤ ε) (hε : ε ≤ 1 / 33) (hd : 16 ≤ 
     positivity
   have h1 : (34 / 33 * 1.01504 : ℝ)⁻¹ ≤ ((1 + ε) * Real.sqrt (1 + ε))⁻¹ := inv_anti₀ hp0 hp
   have h3 : 1 / d ≤ 1 / 16 := one_div_le_one_div_of_le (by norm_num) hd
-  have h4 : 0 ≤ 1 / d := by positivity
   have := mul_le_mul h1 (by linarith : 15 / 16 ≤ 1 - 1 / d) (by norm_num) (by positivity)
   norm_num at this h1 ⊢
   linarith
@@ -427,12 +422,9 @@ theorem c1_ge (ε d : ℝ) (hε0 : 0 ≤ ε) (hε : ε ≤ 1 / 33) (hd : 16 ≤ 
 theorem lam_le (ε d κ : ℝ) (hε0 : 0 ≤ ε) (hε : ε ≤ 1 / 33) (hd : 16 ≤ d) (hκ0 : 0 ≤ κ)
     (hκ : κ ≤ 1.004 * ε ^ 2) : 1 + gammaH ε d * κ / d ≤ 1.00003 := by
   have hg := gamma_le ε d hε0 hε hd
-  have hg0 : 0 ≤ gammaH ε d := by unfold gammaH betaH; positivity
   have hd0 : 0 < d := by linarith
   have he2 : ε ^ 2 ≤ (1 / 33) ^ 2 := pow_le_pow_left₀ hε0 hε 2
   have hk : κ ≤ 1.004 * (1 / 33) ^ 2 := by linarith
-  have h1 : gammaH ε d * κ ≤ 0.4268 * (1.004 * (1 / 33) ^ 2) :=
-    mul_le_mul hg hk hκ0 (by norm_num)
   have h2 : gammaH ε d * κ / d ≤ 0.4268 * (1.004 * (1 / 33) ^ 2) / 16 := by
     rw [div_le_iff₀ hd0]
     have : (0:ℝ) ≤ 0.4268 * (1.004 * (1 / 33) ^ 2) / 16 := by positivity
@@ -454,7 +446,6 @@ theorem bracket_le (b3 ch : ℝ) (hb3 : b3 ≤ 1.732) (hch : 0.05602 ≤ ch) :
     have h2 : exp 2 = exp 1 ^ 2 := by rw [← Real.exp_nat_mul]; norm_num
     rw [h2]
     nlinarith
-  have he0 : 0 < exp (-2) := exp_pos _
   have hs : 0.23668 ≤ Real.sqrt ch := Real.le_sqrt_of_sq_le (by nlinarith)
   have h1 : 64 * exp (-2) / Real.sqrt ch ≤ 64 * 0.1353353 / 0.23668 := by
     apply div_le_div₀ (by norm_num) (by linarith) (by norm_num) hs
@@ -468,57 +459,20 @@ theorem bracket_le (b3 ch : ℝ) (hb3 : b3 ≤ 1.732) (hch : 0.05602 ≤ ch) :
 theorem kappa0_le (d ε Γ M : ℝ) (hd : 16 ≤ d) (hε0 : 0 ≤ ε) (hε : ε ≤ 1 / 33)
     (hΓ : 56.44 ≤ Γ) (hM : M * 56.44 ≤ Route2.bEps ε * Γ) :
     Real.sqrt 8 * Route2.Lam' d ε Γ M ≤ 2.04 * Real.sqrt Γ := by
-  unfold Route2.Lam'
-  have h1 : 0 < 1 - ε := by linarith
   have hΓ0 : 0 < Γ := by linarith
-  have hb : Route2.bEps ε ≤ (33 / 32) ^ 2 := by
-    unfold Route2.bEps
-    have := inv_one_sub_le ε hε
-    rw [one_div, ← inv_pow]
-    exact pow_le_pow_left₀ (inv_nonneg.mpr h1.le) this 2
-  have hb0 : 0 < Route2.bEps ε := by unfold Route2.bEps; positivity
-  have hδ0 := Route2.deltaEps_nonneg hε0 hε
-  have hδ : Route2.deltaEps ε ≤ 1 / 16 := by
-    unfold Route2.deltaEps
-    have h := Real.log_le_sub_one_of_pos (by positivity : 0 < (1 + ε) / (1 - ε))
-    have : (1 + ε) / (1 - ε) - 1 ≤ 1 / 16 := by
-      rw [div_sub_one h1.ne', div_le_iff₀ h1]; linarith
-    linarith
-  have hsd : 1 / Real.sqrt d ≤ 1 / 4 := by
-    apply one_div_le_one_div_of_le (by norm_num)
-    rw [show (4:ℝ) = Real.sqrt 16 by rw [show (16:ℝ) = 4 ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]]
-    exact Real.sqrt_le_sqrt hd
-  have hsG : Real.sqrt 56.44 ≤ Real.sqrt Γ := Real.sqrt_le_sqrt hΓ
-  have hsG0 : 0 < Real.sqrt Γ := Real.sqrt_pos.mpr hΓ0
-  have hs56 : 7.51 ≤ Real.sqrt 56.44 := Real.le_sqrt_of_sq_le (by norm_num)
-  -- √(g/d) = √Γ / √d
-  have e1 : Real.sqrt (Γ / d) = Real.sqrt Γ * (1 / Real.sqrt d) := by
-    rw [Real.sqrt_div hΓ0.le, div_eq_mul_one_div]
+  have h := Route2.sqrt8_Lam'_le d ε Γ M hd hε0 hε hΓ0.le
+  have hss : Real.sqrt Γ ^ 2 = Γ := Real.sq_sqrt hΓ0.le
+  have hs56 : 7.51 ≤ Real.sqrt Γ :=
+    le_trans (Real.le_sqrt_of_sq_le (by norm_num)) (Real.sqrt_le_sqrt hΓ)
   -- √M ≤ 0.1373 √Γ
   have hM2 : Real.sqrt M ≤ 0.1373 * Real.sqrt Γ := by
     apply Real.sqrt_le_iff.mpr
     refine ⟨by positivity, ?_⟩
-    rw [mul_pow, Real.sq_sqrt hΓ0.le]
-    have : Route2.bEps ε * Γ ≤ (33 / 32) ^ 2 * Γ := mul_le_mul_of_nonneg_right hb hΓ0.le
+    rw [mul_pow, hss]
+    have : Route2.bEps ε * Γ ≤ (33 / 32) ^ 2 * Γ :=
+      mul_le_mul_of_nonneg_right (Route2.bEps_le hε) hΓ0.le
     have h3 : 0.1373 ^ 2 * 56.44 ≥ (33 / 32 : ℝ) ^ 2 := by norm_num
     nlinarith
-  have h8 : Real.sqrt 8 ≤ 2.8285 := by
-    rw [Real.sqrt_le_iff]; constructor <;> norm_num
-  -- bound the bracket by c · √Γ
-  have hbr : 1 + 2 * Real.sqrt (Γ / d) + (Route2.deltaEps ε + 1 / Real.sqrt d) * Real.sqrt M
-      ≤ (0.1332 + 0.5 + 0.3125 * 0.1373) * Real.sqrt Γ := by
-    rw [e1]
-    have h5 : (Route2.deltaEps ε + 1 / Real.sqrt d) * Real.sqrt M
-        ≤ (1 / 16 + 1 / 4) * (0.1373 * Real.sqrt Γ) :=
-      mul_le_mul (by linarith) hM2 (Real.sqrt_nonneg _) (by norm_num)
-    have h6 : 2 * (Real.sqrt Γ * (1 / Real.sqrt d)) ≤ 2 * (Real.sqrt Γ * (1 / 4)) := by
-      have := mul_le_mul_of_nonneg_left hsd hsG0.le
-      linarith
-    nlinarith
-  have hbr0 : 0 ≤ 1 + 2 * Real.sqrt (Γ / d) + (Route2.deltaEps ε + 1 / Real.sqrt d) * Real.sqrt M := by
-    positivity
-  have := mul_le_mul hb hbr hbr0 (by norm_num)
-  have h9 := mul_le_mul h8 this (by positivity) (by norm_num)
   nlinarith
 
 end Od

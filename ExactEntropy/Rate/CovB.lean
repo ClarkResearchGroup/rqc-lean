@@ -1,4 +1,5 @@
 import ExactEntropy.Rate.ExactCov
+import RqcLean.Analysis.Harmonic
 import ExactEntropy.Tools.EulerMaclaurinKernel
 
 /-!
@@ -18,7 +19,7 @@ Proofs.
   `r = a⁻¹`, `r^d = e^{−τ}`, `e^α = a/b`, `e^{−α′} = a⁻¹/b`, `θ_B = b⁻¹`, and `field_simp; ring`
   (the identity holds with `a, b, x, d, e^{−τ}, H_d, σ` independent; cf. `checks/covB_reduce.py`).
 * `abs_sigmaCov_le`: `σ = −Σᵢ tᵢ`, `0 ≤ tᵢ ≤ min(τ/d, 1/i)`; for `τ > 1` split at `k = ⌊d/τ⌋₊ ≥ 8`,
-  `Σ_{i>k} 1/i ≤ log(d/k)` (`covB_harm_tail`) and `d/k ≤ (9/8)τ` (the note has `8/7`).
+  `Σ_{i>k} 1/i ≤ log(d/k)` (`Rqc.sum_Ioc_inv_le_log`) and `d/k ≤ (9/8)τ` (the note has `8/7`).
 -/
 
 open Real Finset
@@ -129,7 +130,6 @@ theorem covB_closed (d : ℕ) (hd : 2 ≤ d) (τ : ℝ) (hτ : 0 < τ) :
     have hexp : exp (-τ * ((m : ℝ) - 1) / D) = r ^ (m - 1) := by
       rw [hr, ← exp_nat_mul]; congr 1; push_cast [Nat.cast_sub (by omega : 1 ≤ m)]; ring
     rw [hexp]
-    have hm0 : (m : ℝ) ≠ 0 := by positivity
     have hm2 : (m : ℝ) - 2 ≠ 0 := by
       have : (3 : ℝ) ≤ m := by exact_mod_cast hm3
       linarith
@@ -139,7 +139,6 @@ theorem covB_closed (d : ℕ) (hd : 2 ≤ d) (τ : ℝ) (hτ : 0 < τ) :
     ring
   rw [hα, hα', hθ, hsum]
   -- the three sums
-  have hr0 : r ≠ 0 := by rw [hra]; positivity
   have hSAv : SA = a * (EulerMaclaurin.Φ r (k + 2) - r - r ^ 2 / 2) := by
     have h := covB_sumA r k
     rw [← hSA] at h
@@ -186,29 +185,9 @@ theorem covB_closed (d : ℕ) (hd : 2 ≤ d) (τ : ℝ) (hτ : 0 < τ) :
   clear_value SA SB SC x a b R r D
   subst hτx
   have hD1 : D - 1 ≠ 0 := by rw [hDk]; intro h; linarith [(k.cast_nonneg : (0:ℝ) ≤ k)]
-  have hD1' : D + 1 ≠ 0 := by linarith
   have ha1' : a - 1 ≠ 0 := by linarith
-  have ha2 : 1 - a⁻¹ ≠ 0 := by
-    rw [sub_ne_zero]; intro h; rw [eq_comm, inv_eq_one] at h; linarith
   field_simp
   ring
-
-/-- harmonic tail: `Σ_{i=k+1}^{k+n} 1/i ≤ log(k+n) − log k` -/
-private lemma covB_harm_tail (k n : ℕ) (hk : 1 ≤ k) :
-    ∑ i ∈ Ioc k (k + n), (1 : ℝ) / i ≤ log ((k + n : ℕ) : ℝ) - log k := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    rw [← add_assoc, sum_Ioc_succ_top (by omega)]
-    have hk0 : (0 : ℝ) < ((k + n : ℕ) : ℝ) := by
-      have : (1 : ℝ) ≤ k := by exact_mod_cast hk
-      push_cast; linarith [(n.cast_nonneg : (0 : ℝ) ≤ n)]
-    have hk1 : (0 : ℝ) < ((k + n + 1 : ℕ) : ℝ) := by push_cast at hk0 ⊢; linarith
-    have hlog := Real.log_le_sub_one_of_pos (div_pos hk0 hk1)
-    rw [Real.log_div hk0.ne' hk1.ne'] at hlog
-    have : ((k + n : ℕ) : ℝ) / ((k + n + 1 : ℕ) : ℝ) - 1 = -(1 / ((k + n + 1 : ℕ) : ℝ)) := by
-      field_simp; push_cast; ring
-    linarith
 
 /-- **Proposition covBbound**, `σ`: `|σ| ≤ 1.134 + log(1+τ)` (`|g_τ(u)| ≤ min(τ, 1/u)`, split at
 `k = ⌊d/τ⌋ ≥ 8`) -/
@@ -277,9 +256,7 @@ theorem abs_sigmaCov_le (d : ℕ) (hd : 16 ≤ d) (τ : ℝ) (hτ : 0 < τ) (hτ
             apply sum_le_sum; intro i hi
             apply htinv; rw [mem_Icc]; rw [mem_Ioc] at hi; omega
         _ ≤ log D - log k := by
-            obtain ⟨n, hn⟩ : ∃ n, d = k + n := ⟨d - k, by omega⟩
-            have := covB_harm_tail k n (by omega)
-            rw [hDdef, hn]; exact this
+            rw [hDdef]; exact Rqc.sum_Ioc_inv_le_log (by omega) (by omega)
     have h3 : log D - log k ≤ 1 / 8 + log (1 + τ) := by
       rw [← Real.log_div hD0.ne' hk0.ne']
       have hDk : D / k ≤ 9 / 8 * (1 + τ) := by

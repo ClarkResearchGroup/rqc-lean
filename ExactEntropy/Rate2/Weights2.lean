@@ -36,7 +36,7 @@ namespace Rate2
 
 variable {k : ℕ}
 
-/-! ## Helpers: products of affine factors, harmonic sums, the labels -/
+/-! ## Helpers: products of affine factors, the labels -/
 
 /-- `P_a^K(n) = ∏_{p<K} (n + p + a)/(p + a)` -/
 private def w2Pa (K a : ℕ) (n : ℝ) : ℝ := ∏ p : Fin K, (n + (p : ℝ) + a) / ((p : ℝ) + a)
@@ -51,20 +51,7 @@ private theorem w2Pa_one (K a : ℕ) (ha : 1 ≤ a) : w2Pa K a 1 = ((K : ℝ) + 
     simp only [Fin.val_castSucc, Fin.val_last]
     rw [ih]
     push_cast
-    have h1 : (a : ℝ) ≠ 0 := by positivity
-    have h2 : (K : ℝ) + a ≠ 0 := by positivity
     field_simp
-    ring
-
-private theorem w2_harm (K a : ℕ) :
-    ∑ p : Fin K, 1 / ((p : ℝ) + a + 1) = EulerMaclaurin.H (K + a) - EulerMaclaurin.H a := by
-  induction K with
-  | zero => simp
-  | succ K ih =>
-    rw [Fin.sum_univ_castSucc]
-    simp only [Fin.val_castSucc, Fin.val_last]
-    rw [ih, show K + 1 + a = (K + a) + 1 by ring, EulerMaclaurin.H_succ]
-    push_cast
     ring
 
 /-- logarithmic derivative of a finite product -/
@@ -95,12 +82,10 @@ private theorem w2Pa_hasDerivAt (K a : ℕ) (ha : 1 ≤ a) :
   rw [hfun]
   convert h using 1
   have hv : ∏ p : Fin K, (1 + (p : ℝ) + a) / ((p : ℝ) + a) = ((K : ℝ) + a) / a := w2Pa_one K a ha
-  rw [hv, ← w2_harm]
+  rw [hv, ← EulerMaclaurin.sum_inv_add]
   congr 1
   refine Finset.sum_congr rfl fun p _ => ?_
   have : (0 : ℝ) ≤ p := by positivity
-  have h1 : (p : ℝ) + a ≠ 0 := by linarith
-  have h2 : 1 + (p : ℝ) + a ≠ 0 := by linarith
   field_simp
   ring
 
@@ -109,17 +94,6 @@ private theorem w2_prod_erase_ite {n : ℕ} (g : Fin n → ℝ) (m : Fin n) :
   rw [← Finset.mul_prod_erase Finset.univ (fun j => if j = m then 1 else g j) (Finset.mem_univ m),
     ite_eq_left rfl, one_mul]
   exact Finset.prod_congr rfl fun j hj => (ite_eq_right (Finset.mem_erase.mp hj).1).symm
-
-private theorem w2_H1 : EulerMaclaurin.H 1 = 1 := by
-  simp [EulerMaclaurin.H]
-
-private theorem w2_H2 : EulerMaclaurin.H 2 = 3 / 2 := by
-  have h := EulerMaclaurin.H_succ 1
-  rw [w2_H1] at h; norm_num at h; linarith
-
-private theorem w2_H3 : EulerMaclaurin.H 3 = 11 / 6 := by
-  have h := EulerMaclaurin.H_succ 2
-  rw [w2_H2] at h; norm_num at h; linarith
 
 /-! label values, `d = k + 3` -/
 
@@ -193,7 +167,6 @@ private theorem w2_c2_eq (m : Fin (k + 3)) (n : ℝ) :
   have hN : vand (lab2 (k + 3)) / vand (staircase (k + 3))
       = (((k + 1 : ℕ) : ℝ) + 2) * (((k + 1 : ℕ) : ℝ) + 3) / 2 := Rqc.Spectral.n_two (k := k + 1)
   have hv : vand (lab2 (k + 3)) ≠ 0 := Matrix.det_vandermonde_ne_zero_iff.mpr w2_lab2_inj
-  have hδ : vand (staircase (k + 3)) ≠ 0 := Rqc.Spherical.vand_staircase_ne_zero
   unfold c2 labM2
   rw [← Rqc.Spherical.vand_shift_div _ w2_lab2_inj]
   have e : nW2 ((k + 3 : ℕ) : ℝ) = vand (lab2 (k + 3)) / vand (staircase (k + 3)) := by
@@ -207,7 +180,6 @@ private theorem w2_c11_eq (m : Fin (k + 3)) (n : ℝ) :
   have hN : vand (lab11 (k + 3)) / vand (staircase (k + 3))
       = (((k + 1 : ℕ) : ℝ) + 2) * (((k + 1 : ℕ) : ℝ) + 1) / 2 := Rqc.Spectral.n_one_one (k := k + 1)
   have hv : vand (lab11 (k + 3)) ≠ 0 := Matrix.det_vandermonde_ne_zero_iff.mpr w2_lab11_inj
-  have hδ : vand (staircase (k + 3)) ≠ 0 := Rqc.Spherical.vand_staircase_ne_zero
   unfold c11 labM11
   rw [← Rqc.Spherical.vand_shift_div _ w2_lab11_inj]
   have e : nW11 ((k + 3 : ℕ) : ℝ) = vand (lab11 (k + 3)) / vand (staircase (k + 3)) := by
@@ -336,7 +308,7 @@ theorem hasDerivAt_c2_zero :
   rw [show c2 (k + 3) 0 = fun n => nW2 ((k + 3 : ℕ) : ℝ) * w2Pa (k + 2) 3 n from
     funext w2_c2_zero_eq]
   convert (w2Pa_hasDerivAt (k + 2) 3 (by norm_num)).const_mul (nW2 ((k + 3 : ℕ) : ℝ)) using 1
-  rw [w2_H3, show k + 2 + 3 = k + 3 + 2 by ring]
+  rw [EulerMaclaurin.H_three, show k + 2 + 3 = k + 3 + 2 by ring]
   unfold nW2 nW3
   push_cast
   field_simp
@@ -356,7 +328,7 @@ theorem hasDerivAt_c2_one :
   have hA : HasDerivAt (fun n : ℝ => (3 - n) / 3) (-1 / 3) 1 :=
     ((hasDerivAt_id' (x := (1 : ℝ))).const_sub 3).div_const 3
   convert (hA.mul (w2Pa_hasDerivAt (k + 1) 1 le_rfl)).const_mul (nW2 ((k + 3 : ℕ) : ℝ)) using 1
-  rw [w2Pa_one _ _ le_rfl, w2_H1, show k + 3 - 1 = k + 1 + 1 by omega]
+  rw [w2Pa_one _ _ le_rfl, EulerMaclaurin.H_one, show k + 3 - 1 = k + 1 + 1 by omega]
   unfold nW2 nW21
   push_cast
   ring
@@ -380,8 +352,6 @@ theorem hasDerivAt_c2_ss (i : Fin (k + 1)) :
   unfold w2 nW2
   push_cast
   have h1 : (i : ℝ) + 1 ≠ 0 := by positivity
-  have h4 : (i : ℝ) + 4 ≠ 0 := by positivity
-  have h3 : (i : ℝ) + 3 + 1 ≠ 0 := by positivity
   have h2 : (i : ℝ) + 3 - 2 ≠ 0 := by
     rw [show (i : ℝ) + 3 - 2 = (i : ℝ) + 1 by ring]; exact h1
   field_simp
@@ -404,7 +374,7 @@ theorem hasDerivAt_c11_zero :
   have hA : HasDerivAt (fun n : ℝ => n + 1) 1 1 := (hasDerivAt_id' (x := (1 : ℝ))).add_const 1
   convert (hA.mul (w2Pa_hasDerivAt (k + 1) 3 (by norm_num))).const_mul
     (nW11 ((k + 3 : ℕ) : ℝ)) using 1
-  rw [w2Pa_one _ _ (by norm_num), w2_H3, show k + 1 + 3 = k + 3 + 1 by ring]
+  rw [w2Pa_one _ _ (by norm_num), EulerMaclaurin.H_three, show k + 1 + 3 = k + 3 + 1 by ring]
   unfold nW11 nW21
   push_cast
   field_simp
@@ -444,7 +414,7 @@ theorem hasDerivAt_c11_two :
   convert (hA3.mul (hA2.mul (w2Pa_hasDerivAt k 1 le_rfl))).const_mul
     (nW11 ((k + 3 : ℕ) : ℝ)) using 1
   simp only [Pi.mul_apply]
-  rw [w2Pa_one _ _ le_rfl, w2_H1, show k + 3 - 2 = k + 1 by omega]
+  rw [w2Pa_one _ _ le_rfl, EulerMaclaurin.H_one, show k + 3 - 2 = k + 1 by omega]
   unfold nW11 nW111
   push_cast
   ring
@@ -471,8 +441,6 @@ theorem hasDerivAt_c11_sss (i : Fin k) :
   unfold w11 nW11
   push_cast
   have h1 : (i : ℝ) + 1 ≠ 0 := by positivity
-  have h3 : (i : ℝ) + 3 ≠ 0 := by positivity
-  have h4 : (i : ℝ) + 4 ≠ 0 := by positivity
   have h2 : (i : ℝ) + 4 - 3 ≠ 0 := by
     rw [show (i : ℝ) + 4 - 3 = (i : ℝ) + 1 by ring]; exact h1
   field_simp

@@ -99,54 +99,43 @@ theorem Em2_le_sqrt (hd : 9 ≤ d) (hB : IsUnit B.det) (htr : (stepMat B).trace.
 
 end process
 
+/-- `u ↦ log(u + e³)` is continuous on `[0, ∞)` -/
+theorem continuousOn_log_add_exp3 :
+    ContinuousOn (fun u : ℝ => Real.log (u + exp 3)) (Set.Ici (0 : ℝ)) := by
+  refine ContinuousOn.log (by fun_prop) fun x hx => ?_
+  have hex : (0 : ℝ) < exp 3 := Real.exp_pos 3
+  have hx0 : (0 : ℝ) ≤ x := hx
+  linarith
+
 /-- `u ↦ log(u + e³)⁴` is concave on `[0, ∞)` -/
 theorem concaveOn_logpow4 : ConcaveOn ℝ (Set.Ici 0) (fun u : ℝ => Real.log (u + exp 3) ^ 4) := by
-  have hcont : ContinuousOn (fun u : ℝ => Real.log (u + exp 3)) (Set.Ici (0 : ℝ)) := by
-    have hcadd : Continuous fun u : ℝ => u + exp 3 := by fun_prop
-    apply ContinuousOn.log hcadd.continuousOn
-    intro x hx
-    have hex : (0 : ℝ) < exp 3 := Real.exp_pos 3
-    have hx0 : (0 : ℝ) ≤ x := hx
-    linarith
-  refine concaveOn_of_hasDerivWithinAt2_nonpos (convex_Ici (0:ℝ))
+  have hcont := continuousOn_log_add_exp3
+  have hpos : ∀ x : ℝ, 0 < x → 0 < x + exp 3 := fun x hx => by
+    have := Real.exp_pos (3:ℝ); linarith
+  have hL : ∀ x : ℝ, HasDerivAt (fun u : ℝ => u + exp 3) 1 x := fun x => (hasDerivAt_id x).add_const _
+  have hlog : ∀ x : ℝ, 0 < x →
+      HasDerivAt (fun u : ℝ => Real.log (u + exp 3)) (1 / (x + exp 3)) x :=
+    fun x hx => (hL x).log (hpos x hx).ne'
+  refine Rqc.concaveOn_Ici_of_hasDerivAt2_nonpos (a := 0)
     (f := fun u => Real.log (u + exp 3) ^ 4)
     (f' := fun u => 4 * Real.log (u + exp 3) ^ 3 / (u + exp 3))
     (f'' := fun u => 4 * Real.log (u + exp 3) ^ 2 * (3 - Real.log (u + exp 3)) / (u + exp 3) ^ 2)
     (hcont.pow 4) ?_ ?_ ?_
   · intro x hx
-    rw [interior_Ici] at hx ⊢
-    have hxpos : (0 : ℝ) < x := hx
-    have hpos : (0 : ℝ) < x + exp 3 := by have := Real.exp_pos (3:ℝ); linarith
-    have hL : HasDerivAt (fun u : ℝ => u + exp 3) 1 x := (hasDerivAt_id x).add_const _
-    have hlog : HasDerivAt (fun u : ℝ => Real.log (u + exp 3)) (1 / (x + exp 3)) x :=
-      hL.log hpos.ne'
-    have hraw := hlog.fun_pow 4
-    have := hraw.hasDerivWithinAt (s := Set.Ioi (0:ℝ))
-    convert this using 1
+    convert (hlog x hx).fun_pow 4 using 1
     push_cast; ring
   · intro x hx
-    rw [interior_Ici] at hx ⊢
-    have hxpos : (0 : ℝ) < x := hx
-    have hpos : (0 : ℝ) < x + exp 3 := by have := Real.exp_pos (3:ℝ); linarith
-    have hne : x + exp 3 ≠ 0 := hpos.ne'
-    have hL : HasDerivAt (fun u : ℝ => u + exp 3) 1 x := (hasDerivAt_id x).add_const _
-    have hlog : HasDerivAt (fun u : ℝ => Real.log (u + exp 3)) (1 / (x + exp 3)) x :=
-      hL.log hpos.ne'
     have hnum : HasDerivAt (fun u : ℝ => 4 * Real.log (u + exp 3) ^ 3)
         (4 * ((3 : ℕ) * Real.log (x + exp 3) ^ (3 - 1) * (1 / (x + exp 3)))) x :=
-      (hlog.fun_pow 3).const_mul 4
-    have hraw := (hnum.div hL hne).hasDerivWithinAt (s := Set.Ioi (0:ℝ))
-    convert hraw using 1
+      ((hlog x hx).fun_pow 3).const_mul 4
+    convert hnum.div (hL x) (hpos x hx).ne' using 1
     push_cast; field_simp
   · intro x hx
-    rw [interior_Ici] at hx
-    have hxpos : (0 : ℝ) < x := hx
-    have hpos : (0 : ℝ) < x + exp 3 := by have := Real.exp_pos (3:ℝ); linarith
     have hL3 : (3 : ℝ) ≤ Real.log (x + exp 3) := by
       have h1 : Real.log (exp 3) ≤ Real.log (x + exp 3) :=
         Real.log_le_log (Real.exp_pos 3) (by linarith)
       rwa [Real.log_exp] at h1
-    have hden : (0 : ℝ) < (x + exp 3) ^ 2 := by positivity
+    have hden : (0 : ℝ) < (x + exp 3) ^ 2 := by have := hpos x hx; positivity
     have hsq : (0:ℝ) ≤ Real.log (x + exp 3) ^ 2 := sq_nonneg _
     rw [div_nonpos_iff]
     right
@@ -159,13 +148,7 @@ theorem jensen_logpow4 {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsPr
     (m2 : Ω → ℝ) (hm2 : ∀ ω, 0 ≤ m2 ω) (hi : Integrable m2 μ)
     (hi4 : Integrable (fun ω => Real.log (m2 ω + exp 3) ^ 4) μ) :
     ∫ ω, Real.log (m2 ω + exp 3) ^ 4 ∂μ ≤ Real.log (∫ ω, m2 ω ∂μ + exp 3) ^ 4 := by
-  have hcont : ContinuousOn (fun u : ℝ => Real.log (u + exp 3)) (Set.Ici (0 : ℝ)) := by
-    have hcadd : Continuous fun u : ℝ => u + exp 3 := by fun_prop
-    apply ContinuousOn.log hcadd.continuousOn
-    intro x hx
-    have hex : (0 : ℝ) < exp 3 := Real.exp_pos 3
-    have hx0 : (0 : ℝ) ≤ x := hx
-    linarith
+  have hcont := continuousOn_log_add_exp3
   have hfs : ∀ᵐ ω ∂μ, m2 ω ∈ Set.Ici (0 : ℝ) := Filter.Eventually.of_forall hm2
   have hgi : Integrable ((fun u : ℝ => Real.log (u + exp 3) ^ 4) ∘ m2) μ := hi4
   have := concaveOn_logpow4.le_map_integral (hcont.pow 4) isClosed_Ici hfs hi hgi

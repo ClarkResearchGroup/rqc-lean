@@ -159,7 +159,6 @@ theorem dd_affine_pow (a b : ℝ) (t : ℕ) :
     have hxy : x ≠ y := by
       rintro rfl
       exact hnd.1 (by simp)
-    have hxy' : x - y ≠ 0 := sub_ne_zero.mpr hxy
     have hnd1 : (x :: ys).Nodup :=
       List.nodup_cons.mpr ⟨fun h => hnd.1 (List.mem_cons_of_mem _ h), hnd.2.2⟩
     have hnd2 : (y :: ys).Nodup := List.nodup_cons.mpr hnd.2
@@ -224,7 +223,6 @@ theorem divdiff_bound (κ d : ℝ) (hκ : 0 ≤ κ) (hd : 8 ≤ d) (hκd : 3 * �
     (g : ℝ → ℝ) (hg : g = fun x => (1 - 6 * κ / d ^ 2 + κ / d * x) ^ t)
     (L : List ℝ) (hL : L.length = r + 1) (hnd : L.Nodup) (h6 : ∀ z ∈ L, |z| ≤ 6) :
     |dd g L| ≤ (κ * t / d) ^ r / r.factorial * (1 + 6 * κ / d) ^ t := by
-  have hd0 : 0 < d := by linarith
   have hb : 0 ≤ κ / d := by positivity
   have hM1 : 1 ≤ 1 + 6 * κ / d := by
     have : 0 ≤ 6 * κ / d := by positivity
@@ -326,7 +324,6 @@ theorem theta_bound_aux (d ε κ p2 p3 p4 Θ D c1 c2 c3 cA cB cC : ℝ) (hd : 8 
     (hA : |c1| ≤ cA) (hB : |c2| ≤ cB) (hC : |c3| ≤ cC)
     (hkey : (cA + (cB + cC * d) * (1 / 33)) * (d * (d ^ 2 - 1)) ≤ 13 * D) :
     |Θ| ≤ 13 * κ * ε / d ^ 2 := by
-  have hd0 : 0 < d := by linarith
   have hd21 : 0 < d ^ 2 - 1 := by nlinarith
   have hpos : 0 < d * (d ^ 2 - 1) := by positivity
   have hcA : 0 ≤ cA := le_trans (abs_nonneg _) hA
@@ -355,7 +352,6 @@ theorem theta_bound_aux (d ε κ p2 p3 p4 Θ D c1 c2 c3 cA cB cC : ℝ) (hd : 8 
   have hrhs : 13 * κ * ε / d ^ 2 = 13 * (ε * p2) / (d * (d ^ 2 - 1)) := by
     rw [hκ]; field_simp
   rw [hΘ, abs_div, abs_of_pos hD, hrhs, div_le_div_iff₀ hD hpos]
-  have hεp : 0 ≤ ε * p2 := mul_nonneg hε0 hp2
   calc |c1 * p3 + c2 * p4 + c3 * p2 ^ 2| * (d * (d ^ 2 - 1))
       ≤ ((cA + cB * ε + cC * d * ε) * (ε * p2)) * (d * (d ^ 2 - 1)) := by gcongr
     _ = (ε * p2) * ((cA + cB * ε + cC * d * ε) * (d * (d ^ 2 - 1))) := by ring
@@ -450,16 +446,7 @@ theorem zeta_hat_close (d : ℝ) (hd : 8 ≤ d) (p2 p3 p4 ε κ : ℝ) (hε0 : 0
   have hd3 : 0 < d - 3 := by linarith
   have hdp1 : 0 < d + 1 := by linarith
   have hdp2 : 0 < d + 2 := by linarith
-  have hdp3 : 0 < d + 3 := by linarith
   have hd21 : 0 < d ^ 2 - 1 := by nlinarith
-  have hd0' : d ≠ 0 := hd0.ne'
-  have hd1' : d - 1 ≠ 0 := hd1.ne'
-  have hd2' : d - 2 ≠ 0 := hd2.ne'
-  have hd3' : d - 3 ≠ 0 := hd3.ne'
-  have hdp1' : d + 1 ≠ 0 := hdp1.ne'
-  have hdp2' : d + 2 ≠ 0 := hdp2.ne'
-  have hdp3' : d + 3 ≠ 0 := hdp3.ne'
-  have hd21' : d ^ 2 - 1 ≠ 0 := hd21.ne'
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
   · refine theta_bound_aux d ε κ p2 p3 p4 _ (d*(d+1)*(d+2)*(d+3)) (8*(d+3)) 6 3 (8*(d+3)) 6 3
       hd hε0 hε hp2 hp2ε hp3 hp4 hκ ?_ (by positivity) ?_ (by norm_num) (by norm_num) (key4 d hd)
@@ -532,7 +519,6 @@ theorem zetahat_sum_bound (κ d : ℝ) (hκ0 : 0 ≤ κ) (hd : 9 ≤ d) (hκd : 
     n4R d * g 6 - n31R d * g 2 + 2 * n22R d * g 0 - n211R d * g (-2) + n1111R d * g (-6)
       ≤ d ^ 2 * (1 + 6 * κ / d) ^ t
           * ((1 + κ * t) ^ 2 + 8 * (κ * t) ^ 3 / (3 * d) + 4 * (κ * t) ^ 4 / d ^ 2) := by
-  have hd0 : 0 < d := by linarith
   have hd8 : 8 ≤ d := by linarith
   obtain ⟨τ, hτ⟩ : ∃ τ, τ = κ * t := ⟨_, rfl⟩
   obtain ⟨E, hE⟩ : ∃ E, E = (1 + 6 * κ / d) ^ t := ⟨_, rfl⟩
@@ -700,7 +686,6 @@ theorem Em2sq_bound (d : ℝ) (hd : 9 ≤ d) (κ ε : ℝ) (hκ0 : 0 ≤ κ) (h�
       ≤ FluctSimple.Mb d (κ * t) ε := by
   obtain ⟨hz0, hz1, hz2, hz3, hz4⟩ := h0
   obtain ⟨hc0, hc1, hc2, hc3, hc4⟩ := hclose
-  have hd0 : 0 < d := by linarith
   have hε33 : ε ^ 2 ≤ 1 / 1089 := by
     have : ε ^ 2 ≤ (1/33) ^ 2 := pow_le_pow_left₀ hε0 hε 2
     linarith
@@ -729,7 +714,6 @@ theorem Em2sq_bound (d : ℝ) (hd : 9 ≤ d) (κ ε : ℝ) (hκ0 : 0 ≤ κ) (h�
   have hEexp : (1 + 6 * κ / d) ^ t ≤ exp (6 * τ / d) := by
     rw [hτ, show 6 * (κ * t) / d = t * (6 * κ / d) by ring, exp_nat_mul]
     exact pow_le_pow_left₀ (by positivity) (by linarith [add_one_le_exp (6 * κ / d)]) t
-  have hΦ : 0 ≤ (1 + τ) ^ 2 + 8 * τ ^ 3 / (3 * d) + 4 * τ ^ 4 / d ^ 2 := by positivity
   have hA' : d ^ 2 * (1 + 6 * κ / d) ^ t * ((1 + τ) ^ 2 + 8 * τ ^ 3 / (3 * d) + 4 * τ ^ 4 / d ^ 2)
       ≤ d ^ 2 * exp (6 * τ / d) * ((1 + τ) ^ 2 + 8 * τ ^ 3 / (3 * d) + 4 * τ ^ 4 / d ^ 2) := by
     gcongr

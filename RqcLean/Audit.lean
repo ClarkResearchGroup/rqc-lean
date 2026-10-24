@@ -7,6 +7,11 @@ import RqcLean
 #print axioms Rqc.log_one_add_ge_cubic
 #print axioms Rqc.abs_exp_neg_sub_one_le
 #print axioms Rqc.sum_exp_neg_le
+#print axioms Rqc.sum_Icc_inv_le_one_add_log
+#print axioms Rqc.sum_Ioc_inv_le_log
+#print axioms Rqc.sum_Icc_inv_mono
+#print axioms Rqc.sum_Icc_inv_add_le
+#print axioms Rqc.sum_fin_inv_add
 #print axioms Rqc.abs_mul_log_le
 #print axioms Rqc.sum_div_mul_log_div
 #print axioms Rqc.neg_Sent_le
@@ -31,6 +36,10 @@ import RqcLean
 #print axioms Rqc.monotoneOn_Icc_of_continuousOn_hasDerivAt_nonneg
 #print axioms Rqc.nonneg_of_deriv2_nonneg
 #print axioms Rqc.monotoneOn_Ici_of_hasDerivWithinAt_nonneg
+#print axioms Rqc.concaveOn_Ici_of_hasDerivAt2_nonpos
+#print axioms Rqc.convexOn_Ici_of_hasDerivAt2_nonneg
+#print axioms Rqc.concaveOn_Icc_of_hasDerivAt2_nonpos
+#print axioms Rqc.convexOn_Icc_of_hasDerivAt2_nonneg
 #print axioms Rqc.hasDerivAt_integral_mul_of_bounded
 #print axioms Rqc.hasDerivAt_integral_mul_rpow
 #print axioms Rqc.hasDerivAt_integral_mul_specSum_rpow
