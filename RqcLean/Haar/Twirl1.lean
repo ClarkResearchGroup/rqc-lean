@@ -1,15 +1,17 @@
 import RqcLean.Haar.Commutant
 import RqcLean.Haar.Conj
+import RqcLean.Haar.Index
 import RqcLean.Haar.MatrixIntegral
 
 /-!
 # The degree-one Haar twirl
 
-`twirl X = ∫ U X U† dU` (entrywise) equals `(tr X / d)·1`: the twirl is invariant under conjugation
-(`twirl_conj_invariant`, a case of `integral_conj_invariant`), the trace is preserved (`trace_twirl`), and a matrix
-commuting with all unitaries is scalar (`eq_smul_one_of_comm_unitary`).  Corollaries: `integral_trace_conj`
-(`E tr(A U† X U) = tr A tr X / d`), its `U X U†` form `integral_trace_mul_cj`, and the matrix-unit form
-`integral_conjV_apply` (`E (U† P U)_{ij}`).
+`twirl X = ∫ U X U† dU` (entrywise) equals `(tr X / d)·1`: this is the case `ι = Fin d` of the twirl for any finite
+index type (`twirlι_eq` in `RqcLean.Haar.Index`; `twirl_eq_twirlι` is `rfl`).  The twirl is invariant under
+conjugation (`twirl_conj_invariant`, a case of `integral_conj_invariant`), the trace is preserved (`trace_twirl`),
+and a matrix commuting with all unitaries is scalar (`eq_smul_one_of_comm_unitary`).  Corollaries:
+`integral_trace_conj` (`E tr(A U† X U) = tr A tr X / d`), its `U X U†` form `integral_trace_mul_cj`, and the
+matrix-unit form `integral_conjV_apply` (`E (U† P U)_{ij}`).
 -/
 
 open MeasureTheory Matrix Set
@@ -24,22 +26,23 @@ variable {d : ℕ}
 def twirl (X : Matrix (Fin d) (Fin d) ℂ) : Matrix (Fin d) (Fin d) ℂ :=
   Matrix.of fun i j => ∫ U : UG d, (cj U X) i j ∂haarU
 
+/-- `twirl` is `twirlι` at the index type `Fin d` -/
+theorem twirl_eq_twirlι (X : Matrix (Fin d) (Fin d) ℂ) : twirl X = twirlι (Fin d) X := rfl
+
 /-- invariance: `V (twirl X) V† = twirl X` for every unitary `V` -/
 theorem twirl_conj_invariant (X : Matrix (Fin d) (Fin d) ℂ) (V : UG d) :
     cj V (twirl X) = twirl X :=
-  integral_conj_invariant (fun U => cj U X) (continuous_cj X) V V fun U => cj_cj V U X
+  twirlι_conj_invariant X V
 
 /-- the trace of the twirl is the trace -/
-theorem trace_twirl (X : Matrix (Fin d) (Fin d) ℂ) : (twirl X).trace = X.trace := by
-  simp only [Matrix.trace, Matrix.diag, twirl, Matrix.of_apply]
-  rw [← integral_finsetSum _ (fun i _ => integrable_entry _ (continuous_cj X) i i)]
-  have : ∀ U : UG d, ∑ i, cj U X i i = X.trace := fun U => trace_cj U X
-  simp only [this, integral_const, probReal_univ, one_smul, Matrix.trace, Matrix.diag]
+theorem trace_twirl (X : Matrix (Fin d) (Fin d) ℂ) : (twirl X).trace = X.trace :=
+  trace_twirlι X
 
-theorem twirl_eq (X : Matrix (Fin d) (Fin d) ℂ) (hd : 0 < d) :
+/-- `∫ U X U† dU = (tr X / d) • 1` (`twirlι_eq` at `ι = Fin d`; the hypothesis `0 < d` is not needed) -/
+theorem twirl_eq (X : Matrix (Fin d) (Fin d) ℂ) (_hd : 0 < d) :
     twirl X = (X.trace / d) • (1 : Matrix (Fin d) (Fin d) ℂ) := by
-  rw [← trace_twirl X]
-  exact eq_smul_one_of_comm_unitary (twirl X) (twirl_conj_invariant X) hd
+  have := twirlι_eq (ι := Fin d) X
+  rwa [Fintype.card_fin] at this
 
 /-- `E_U tr(A U† X U) = tr A · tr X / d`: the martingale property of `Z = tr X / d`. -/
 theorem integral_trace_conj (A X : Matrix (Fin d) (Fin d) ℂ) (hd : 0 < d) :

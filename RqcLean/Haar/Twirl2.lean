@@ -1,3 +1,4 @@
+import RqcLean.Haar.Index
 import RqcLean.Haar.Twirl1
 import RqcLean.Haar.Conj
 import RqcLean.Haar.Commutant
@@ -12,8 +13,10 @@ import Mathlib.LinearAlgebra.Matrix.Hermitian
 Master statement (product form): for all `A B`, `d ≥ 2`,
 `∫ (U A U†) ⊗ (U B U†) dU = x·1 + y·swapOp` with `x = (d trA trB − tr AB)/(d(d²−1))`,
 `y = (d tr AB − trA trB)/(d(d²−1))` (`twirl2g_eq`, the case `X = A ⊗ B` of the operator form `twirl2_operator`;
-`twirl2_eq` is the case `B = A`, `twirl2_traceless` the traceless case).
-All trace formulas are corollaries:
+`twirl2_eq` is the case `B = A`, `twirl2_traceless` the traceless case).  These four are the `Fin d` forms of the
+statements for an arbitrary finite index type `ι` with `d = card ι` (`twirl2gι_eq`, `twirl2ι_eq`,
+`twirl2ι_traceless` for `twirl2gι`, `twirl2ι`, which are `twirl2g`, `twirl2` for `ι = Fin d` by `rfl`).
+All trace formulas (`Fin d`) are corollaries:
 
 * `U†PU` convention: `integral_trace_XPYQ` (`E tr(X U†PU Y U†QU)`), `integral_trace_mul_trace`
   (`E tr(X U†PU) tr(Y U†QU)`), and the one-line cases `integral_trace_conj_sq` (`E tr(A U†XU)²`),
@@ -33,17 +36,109 @@ namespace Rqc
 
 variable {d : ℕ}
 
-/-! ## The mixed degree-two twirl -/
+/-! ## The mixed degree-two twirl for any index type -/
+
+section Generic
+
+variable {ι : Type*} [Fintype ι] [DecidableEq ι]
+
+variable (ι) in
+/-- the mixed degree-two twirl `∫ (U A U†) ⊗ (U B U†) d haarι`, entrywise (`twirl2g A B = twirl2gι (Fin d) A B`
+by `rfl`) -/
+def twirl2gι (A B : Matrix ι ι ℂ) : Matrix (ι × ι) (ι × ι) ℂ :=
+  Matrix.of fun p q => ∫ U : UGι ι, (cjι U A ⊗ₖ cjι U B) p q ∂haarι ι
+
+theorem continuous_kron (A B : Matrix ι ι ℂ) :
+    Continuous fun U : UGι ι => cjι U A ⊗ₖ cjι U B := by
+  refine continuous_matrix fun p q => ?_
+  show Continuous fun U : UGι ι => cjι U A p.1 q.1 * cjι U B p.2 q.2
+  exact ((continuous_cjι A).matrix_elem _ _).mul ((continuous_cjι B).matrix_elem _ _)
+
+/-- **Mixed degree-two twirling identity** for any finite index type, `n = card ι ≥ 2`:
+`∫ (UAU†) ⊗ (UBU†) d haarι = x·1 + y·SWAP`, `x = (n trA trB − tr AB)/(n(n²−1))`,
+`y = (n tr AB − trA trB)/(n(n²−1))`.  This is the case `X = A ⊗ B` of `twirl2_operatorι`. -/
+theorem twirl2gι_eq (A B : Matrix ι ι ℂ) (hd : 2 ≤ Fintype.card ι) :
+    twirl2gι ι A B
+      = (((Fintype.card ι : ℂ) * (A.trace * B.trace) - (A * B).trace)
+          / ((Fintype.card ι : ℂ) * ((Fintype.card ι : ℂ) ^ 2 - 1))) • (1 : Matrix _ _ ℂ)
+        + (((Fintype.card ι : ℂ) * (A * B).trace - A.trace * B.trace)
+          / ((Fintype.card ι : ℂ) * ((Fintype.card ι : ℂ) ^ 2 - 1))) • swapOp := by
+  have hpt : ∀ U : UGι ι, cjι U A ⊗ₖ cjι U B = twirl2op_kk U * (A ⊗ₖ B) * (twirl2op_kk U)ᴴ := by
+    intro U
+    simp only [cjι, twirl2op_kk, Matrix.conjTranspose_kronecker,
+      Matrix.mul_kronecker_mul]
+  have h := twirl2_operatorι hd (A ⊗ₖ B)
+  have h2 : twirl2gι ι A B = Matrix.of fun p q => ∫ U : UGι ι,
+      (twirl2op_kk U * (A ⊗ₖ B) * (twirl2op_kk U)ᴴ) p q ∂haarι ι := by
+    unfold twirl2gι
+    simp only [hpt]
+  rw [h2]
+  change (Matrix.of fun p q => ∫ U : UGι ι,
+      (((U : Matrix ι ι ℂ) ⊗ₖ (U : Matrix ι ι ℂ)) * (A ⊗ₖ B) *
+        ((U : Matrix ι ι ℂ) ⊗ₖ (U : Matrix ι ι ℂ))ᴴ) p q ∂haarι ι) = _
+  rw [h, Matrix.trace_kronecker, twirl2op_trace_swapOp_mul_kronecker]
+  have hd0 : (Fintype.card ι : ℂ) ≠ 0 := natCast_ne_zero_of_two_le hd
+  have hd1 : (Fintype.card ι : ℂ) ^ 2 - 1 ≠ 0 := natCast_sq_sub_one_ne_zero hd
+  have e1 : (A.trace * B.trace - (A * B).trace / (Fintype.card ι : ℂ)) / ((Fintype.card ι : ℂ) ^ 2 - 1)
+      = ((Fintype.card ι : ℂ) * (A.trace * B.trace) - (A * B).trace)
+        / ((Fintype.card ι : ℂ) * ((Fintype.card ι : ℂ) ^ 2 - 1)) := by
+    field_simp
+  have e2 : ((A * B).trace - A.trace * B.trace / (Fintype.card ι : ℂ)) / ((Fintype.card ι : ℂ) ^ 2 - 1)
+      = ((Fintype.card ι : ℂ) * (A * B).trace - A.trace * B.trace)
+        / ((Fintype.card ι : ℂ) * ((Fintype.card ι : ℂ) ^ 2 - 1)) := by
+    field_simp
+  rw [e1, e2]
+
+variable (ι) in
+/-- the degree-two twirl `∫ (U X U†) ⊗ (U X U†) d haarι`, entrywise (the diagonal case `B = A` of `twirl2gι`;
+`twirl2 X = twirl2ι (Fin d) X` by `rfl`) -/
+def twirl2ι (X : Matrix ι ι ℂ) : Matrix (ι × ι) (ι × ι) ℂ :=
+  Matrix.of fun p q => ∫ U : UGι ι, (cjι U X ⊗ₖ cjι U X) p q ∂haarι ι
+
+theorem twirl2ι_eq_twirl2gι (X : Matrix ι ι ℂ) : twirl2ι ι X = twirl2gι ι X X := rfl
+
+/-- **Degree-two twirling identity** for any finite index type, `n = card ι ≥ 2`:
+`∫ (UXU†) ⊗ (UXU†) d haarι = x·1 + y·SWAP` with `x = (n (tr X)² − tr X²)/(n(n²−1))`,
+`y = (n tr X² − (tr X)²)/(n(n²−1))`. -/
+theorem twirl2ι_eq (X : Matrix ι ι ℂ) (hd : 2 ≤ Fintype.card ι) :
+    twirl2ι ι X
+      = (((Fintype.card ι : ℂ) * X.trace ^ 2 - (X * X).trace)
+          / ((Fintype.card ι : ℂ) * ((Fintype.card ι : ℂ) ^ 2 - 1))) • (1 : Matrix _ _ ℂ)
+        + (((Fintype.card ι : ℂ) * (X * X).trace - X.trace ^ 2)
+          / ((Fintype.card ι : ℂ) * ((Fintype.card ι : ℂ) ^ 2 - 1))) • swapOp := by
+  rw [twirl2ι_eq_twirl2gι, twirl2gι_eq X X hd]
+  simp only [sq]
+
+/-- **Traceless corollary.** If `tr C = 0` then the degree-two twirl of `C ⊗ C` is
+`(tr(C²)/(n²−1)) • (swapOp − (1/n) • 1)`, `n = card ι ≥ 2`. -/
+theorem twirl2ι_traceless (C : Matrix ι ι ℂ) (hd : 2 ≤ Fintype.card ι) (hC : C.trace = 0) :
+    twirl2ι ι C = ((C * C).trace / ((Fintype.card ι : ℂ) ^ 2 - 1)) •
+      (swapOp - ((1 : ℂ) / (Fintype.card ι : ℂ)) • (1 : Matrix (ι × ι) (ι × ι) ℂ)) := by
+  have hd0 : (Fintype.card ι : ℂ) ≠ 0 := natCast_ne_zero_of_two_le hd
+  have hd1 : (Fintype.card ι : ℂ) ^ 2 - 1 ≠ 0 := natCast_sq_sub_one_ne_zero hd
+  have e1 : ((Fintype.card ι : ℂ) * (0 * 0) - (C * C).trace)
+        / ((Fintype.card ι : ℂ) * ((Fintype.card ι : ℂ) ^ 2 - 1))
+      = -((C * C).trace / ((Fintype.card ι : ℂ) ^ 2 - 1) * (1 / (Fintype.card ι : ℂ))) := by
+    field_simp
+    ring
+  have e2 : ((Fintype.card ι : ℂ) * (C * C).trace - 0 * 0)
+        / ((Fintype.card ι : ℂ) * ((Fintype.card ι : ℂ) ^ 2 - 1))
+      = (C * C).trace / ((Fintype.card ι : ℂ) ^ 2 - 1) := by
+    field_simp
+    ring
+  rw [twirl2ι_eq_twirl2gι, twirl2gι_eq C C hd, hC, smul_sub, smul_smul, e1, e2, neg_smul]
+  abel
+
+end Generic
+
+/-! ## The `Fin d` forms -/
 
 /-- the mixed degree-two twirl `∫ (U A U†) ⊗ (U B U†) dU`, entrywise -/
 def twirl2g (A B : Matrix (Fin d) (Fin d) ℂ) : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ :=
   Matrix.of fun p q => ∫ U : UG d, (cj U A ⊗ₖ cj U B) p q ∂haarU
 
-theorem continuous_kron (A B : Matrix (Fin d) (Fin d) ℂ) :
-    Continuous fun U : UG d => cj U A ⊗ₖ cj U B := by
-  refine continuous_matrix fun p q => ?_
-  show Continuous fun U : UG d => cj U A p.1 q.1 * cj U B p.2 q.2
-  exact ((continuous_cj A).matrix_elem _ _).mul ((continuous_cj B).matrix_elem _ _)
+/-- `twirl2g` is `twirl2gι` at the index type `Fin d` -/
+theorem twirl2g_eq_twirl2gι (A B : Matrix (Fin d) (Fin d) ℂ) : twirl2g A B = twirl2gι (Fin d) A B := rfl
 
 /-- **Mixed degree-two twirling identity.** `∫ (UAU†) ⊗ (UBU†) dU = x·1 + y·SWAP`,
 `x = (d trA trB − tr AB)/(d(d²−1))`, `y = (d tr AB − trA trB)/(d(d²−1))`.
@@ -51,35 +146,17 @@ This is the case `X = A ⊗ B` of `twirl2_operator`. -/
 theorem twirl2g_eq (A B : Matrix (Fin d) (Fin d) ℂ) (hd : 2 ≤ d) :
     twirl2g A B = ((d * (A.trace * B.trace) - (A * B).trace) / (d * (d ^ 2 - 1))) • (1 : Matrix _ _ ℂ)
       + ((d * (A * B).trace - A.trace * B.trace) / (d * (d ^ 2 - 1))) • swapOp := by
-  have hpt : ∀ U : UG d, cj U A ⊗ₖ cj U B = twirl2op_kk U * (A ⊗ₖ B) * (twirl2op_kk U)ᴴ := by
-    intro U
-    simp only [cj, twirl2op_kk, Matrix.conjTranspose_kronecker,
-      Matrix.mul_kronecker_mul]
-  have h := twirl2_operator hd (A ⊗ₖ B)
-  have h2 : twirl2g A B = Matrix.of fun p q => ∫ U : UG d,
-      (twirl2op_kk U * (A ⊗ₖ B) * (twirl2op_kk U)ᴴ) p q ∂haarU := by
-    unfold twirl2g
-    simp only [hpt]
-  rw [h2]
-  change (Matrix.of fun p q => ∫ U : UG d,
-      (((U : Matrix (Fin d) (Fin d) ℂ) ⊗ₖ (U : Matrix (Fin d) (Fin d) ℂ)) * (A ⊗ₖ B) *
-        ((U : Matrix (Fin d) (Fin d) ℂ) ⊗ₖ (U : Matrix (Fin d) (Fin d) ℂ))ᴴ) p q ∂haarU) = _
-  rw [h, Matrix.trace_kronecker, twirl2op_trace_swapOp_mul_kronecker]
-  have hd0 : (d : ℂ) ≠ 0 := natCast_ne_zero_of_two_le hd
-  have hd1 : (d : ℂ) ^ 2 - 1 ≠ 0 := natCast_sq_sub_one_ne_zero hd
-  have e1 : (A.trace * B.trace - (A * B).trace / d) / ((d : ℂ) ^ 2 - 1)
-      = (d * (A.trace * B.trace) - (A * B).trace) / (d * (d ^ 2 - 1)) := by
-    field_simp
-  have e2 : ((A * B).trace - A.trace * B.trace / d) / ((d : ℂ) ^ 2 - 1)
-      = (d * (A * B).trace - A.trace * B.trace) / (d * (d ^ 2 - 1)) := by
-    field_simp
-  rw [e1, e2]
+  have h := twirl2gι_eq (ι := Fin d) A B (by rwa [Fintype.card_fin])
+  rwa [Fintype.card_fin] at h
 
 /-- the degree-two twirl `∫ (U X U†) ⊗ (U X U†) dU`, entrywise (the diagonal case `B = A` of `twirl2g`) -/
 def twirl2 (X : Matrix (Fin d) (Fin d) ℂ) : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ :=
   Matrix.of fun p q => ∫ U : UG d, (cj U X ⊗ₖ cj U X) p q ∂haarU
 
 theorem twirl2_eq_twirl2g (X : Matrix (Fin d) (Fin d) ℂ) : twirl2 X = twirl2g X X := rfl
+
+/-- `twirl2` is `twirl2ι` at the index type `Fin d` -/
+theorem twirl2_eq_twirl2ι (X : Matrix (Fin d) (Fin d) ℂ) : twirl2 X = twirl2ι (Fin d) X := rfl
 
 /-- **Degree-two twirling identity.** `∫ (UXU†) ⊗ (UXU†) dU = x·1 + y·SWAP` with
 `x = (d (tr X)² − tr X²)/(d(d²−1))`, `y = (d tr X² − (tr X)²)/(d(d²−1))`. -/
@@ -94,18 +171,8 @@ theorem twirl2_eq (X : Matrix (Fin d) (Fin d) ℂ) (hd : 2 ≤ d) :
 theorem twirl2_traceless (C : Matrix (Fin d) (Fin d) ℂ) (hd : 2 ≤ d) (hC : C.trace = 0) :
     twirl2 C = ((C * C).trace / ((d : ℂ) ^ 2 - 1)) •
       (swapOp - ((1 : ℂ) / d) • (1 : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ)) := by
-  have hd0 : (d : ℂ) ≠ 0 := natCast_ne_zero_of_two_le hd
-  have hd1 : (d : ℂ) ^ 2 - 1 ≠ 0 := natCast_sq_sub_one_ne_zero hd
-  have e1 : ((d : ℂ) * (0 * 0) - (C * C).trace) / (d * (d ^ 2 - 1))
-      = -((C * C).trace / ((d : ℂ) ^ 2 - 1) * (1 / d)) := by
-    field_simp
-    ring
-  have e2 : ((d : ℂ) * (C * C).trace - 0 * 0) / (d * (d ^ 2 - 1))
-      = (C * C).trace / ((d : ℂ) ^ 2 - 1) := by
-    field_simp
-    ring
-  rw [twirl2_eq_twirl2g, twirl2g_eq C C hd, hC, smul_sub, smul_smul, e1, e2, neg_smul]
-  abel
+  have h := twirl2ι_traceless (ι := Fin d) C (by rwa [Fintype.card_fin]) hC
+  rwa [Fintype.card_fin] at h
 
 /-! ## The two master trace integrals (`U†PU` convention) -/
 

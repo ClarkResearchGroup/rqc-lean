@@ -7,7 +7,9 @@ import Mathlib.LinearAlgebra.Matrix.Hermitian
 
 `cj U X = U X U†` (an `abbrev`) is the conjugation API of the core: the degree-one and degree-two twirls (`twirl`,
 `twirl2g`), the diagonal moment tables (`Rqc.Cubic.Ct c U = cj U (diag c)`) and the real-trace corollaries are all
-stated with it.
+stated with it.  `cjι U X` is the same expression for `U : UGι ι` on an arbitrary finite index type (`cj_eq_cjι` is
+`rfl`), with the three facts that the generic twirls need (`trace_cjι`, `cjι_cjι`, `continuous_cjι`); their `Fin d`
+forms `trace_cj`, `cj_cj`, `continuous_cj` are one-line corollaries.
 
 * multiplicativity and composition: `cj_mul`, `cj_cj`; linearity: `cj_add`, `cj_sub`, `cj_smul`, `cj_one`;
 * the trace is invariant (`trace_cj`); `cj` is continuous in `U` (`continuous_cj`, and `continuous_V` for the flipped
@@ -25,11 +27,37 @@ namespace Rqc
 
 variable {d : ℕ}
 
+/-! ## `U X U†` on an arbitrary index type -/
+
+section Generic
+
+variable {ι : Type*} [Fintype ι] [DecidableEq ι]
+
+/-- `U X U†` on an arbitrary index type (`cj U X = cjι U X` for `UG d`, by `rfl`) -/
+abbrev cjι (U : UGι ι) (X : Matrix ι ι ℂ) : Matrix ι ι ℂ :=
+  (U : Matrix ι ι ℂ) * X * (U : Matrix ι ι ℂ)ᴴ
+
+theorem trace_cjι (U : UGι ι) (X : Matrix ι ι ℂ) : (cjι U X).trace = X.trace := by
+  simp only [cjι]
+  rw [Matrix.trace_mul_cycle, conjTranspose_mul_self_of_mem_unitaryGroup U.2, Matrix.one_mul]
+
+theorem cjι_cjι (V W : UGι ι) (X : Matrix ι ι ℂ) : cjι V (cjι W X) = cjι (V * W) X := by
+  simp only [cjι, UnitaryGroup.mul_apply, Matrix.conjTranspose_mul, Matrix.mul_assoc]
+
+theorem continuous_cjι (X : Matrix ι ι ℂ) : Continuous fun U : UGι ι => cjι U X :=
+  (continuous_subtype_val.matrix_mul continuous_const).matrix_mul
+    continuous_subtype_val.matrix_conjTranspose
+
+end Generic
+
 /-! ## `U X U†` -/
 
 /-- `U X U†` -/
 abbrev cj (U : UG d) (X : Matrix (Fin d) (Fin d) ℂ) : Matrix (Fin d) (Fin d) ℂ :=
   (U : Matrix (Fin d) (Fin d) ℂ) * X * (U : Matrix (Fin d) (Fin d) ℂ)ᴴ
+
+/-- `cj` is `cjι` at the index type `Fin d` -/
+theorem cj_eq_cjι (U : UG d) (X : Matrix (Fin d) (Fin d) ℂ) : cj U X = cjι U X := rfl
 
 theorem cj_mul (U : UG d) (X Y : Matrix (Fin d) (Fin d) ℂ) : cj U X * cj U Y = cj U (X * Y) := by
   simp only [cj]
@@ -40,13 +68,12 @@ theorem cj_mul (U : UG d) (X Y : Matrix (Fin d) (Fin d) ℂ) : cj U X * cj U Y =
     _ = (U : Matrix (Fin d) (Fin d) ℂ) * (X * Y) * (U : Matrix (Fin d) (Fin d) ℂ)ᴴ := by
         rw [conjTranspose_mul_self_of_mem_unitaryGroup U.2, Matrix.mul_one]; simp only [Matrix.mul_assoc]
 
-theorem trace_cj (U : UG d) (X : Matrix (Fin d) (Fin d) ℂ) : (cj U X).trace = X.trace := by
-  simp only [cj]
-  rw [Matrix.trace_mul_cycle, conjTranspose_mul_self_of_mem_unitaryGroup U.2, Matrix.one_mul]
+theorem trace_cj (U : UG d) (X : Matrix (Fin d) (Fin d) ℂ) : (cj U X).trace = X.trace :=
+  trace_cjι U X
 
 theorem cj_cj (V W : UG d) (X : Matrix (Fin d) (Fin d) ℂ) :
-    cj V (cj W X) = cj (V * W) X := by
-  simp only [cj, UnitaryGroup.mul_apply, Matrix.conjTranspose_mul, Matrix.mul_assoc]
+    cj V (cj W X) = cj (V * W) X :=
+  cjι_cjι V W X
 
 theorem cj_add (U : UG d) (X Y : Matrix (Fin d) (Fin d) ℂ) : cj U (X + Y) = cj U X + cj U Y := by
   simp only [cj, Matrix.mul_add, Matrix.add_mul]
@@ -64,7 +91,7 @@ theorem cj_one (U : UG d) : cj U 1 = 1 := by
   exact mul_conjTranspose_self_of_mem_unitaryGroup U.2
 
 theorem continuous_cj (X : Matrix (Fin d) (Fin d) ℂ) : Continuous fun U : UG d => cj U X :=
-  (continuous_coe.matrix_mul continuous_const).matrix_mul continuous_coe.matrix_conjTranspose
+  continuous_cjι X
 
 theorem continuous_V (X : Matrix (Fin d) (Fin d) ℂ) :
     Continuous fun U : UG d => (U : Matrix (Fin d) (Fin d) ℂ)ᴴ * X * (U : Matrix (Fin d) (Fin d) ℂ) :=

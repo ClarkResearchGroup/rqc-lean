@@ -1,24 +1,28 @@
-import RqcLean.Haar.Twirl1
+import RqcLean.Haar.Commutant
+import RqcLean.Haar.Conj
+import RqcLean.Haar.MatrixIntegral
 import RqcLean.Matrix.Basic
 
 /-!
-# Haar measure on the unitary group of an arbitrary finite index type
+# The Haar layer for an arbitrary finite index type: transfer, invariance, degree-one twirl
 
-The `Fin d`-indexed API (`UG`, `haarU`, `cj`, `twirl`, ...) is kept as it is; this module adds the same objects for
+The `Fin d`-indexed API (`UG`, `haarU`, `cj`, `twirl`, ...) is the specialisation of the objects for
 `Matrix.unitaryGroup ι ℂ` with `[Fintype ι] [DecidableEq ι]`, so that tensor factors and registers can be used
-without reindexing by hand.
+without reindexing by hand.  The group `UGι ι`, its Haar probability measure `haarι ι` (with `haarU = haarι (Fin d)`
+by `rfl`) and their instances are in `RqcLean.Haar.Basic`, the conjugation `cjι U X = U X U†` in `RqcLean.Haar.Conj`.
+This module adds:
 
-* `UGι ι` (an `abbrev`, so that `UGι (Fin d) = UG d`), with compactness, nonemptiness and second countability;
-* `haarι ι := Measure.haarMeasure ⊤`, a Haar probability measure, left, right and inversion invariant
-  (`map_mul_right_of_haar_prob`, `inv_of_haar_prob`: any Haar probability measure on a compact group);
-  `haarU_eq_haarι : haarU = haarι (Fin d)` is `rfl`;
 * transfer along an equivalence `e : ι ≃ κ`: `reindexUG e : UGι ι ≃* UGι κ` (reindexing of the matrix) is a
   continuous isomorphism of topological groups (`continuous_reindexUG`, `reindexHomeo`) that carries `haarι ι` to
   `haarι κ` (`reindexUG_measurePreserving`, `map_reindexUG_haarι`); the integral transfer is
-  `integral_reindexUG` (`∫ g (reindexUG e U) d haarι ι = ∫ g d haarι κ`);
-* the degree-one twirl for any index type: `twirlι X = ∫ U X U† d haarι` (entrywise) satisfies
-  `twirlι_eq : twirlι X = (tr X / card ι) • 1`; `twirl_eq_twirlι` and `cj_eq_cjι` are `rfl` bridges to the
-  `Fin d` API.
+  `integral_reindexUG` (`∫ g (reindexUG e U) d haarι ι = ∫ g d haarι κ`), and `reindex_cjι` says that the conjugation
+  commutes with the reindexing;
+* the invariance principle for entrywise integrals, `integral_conj_invariantι` (the `U(ι)` form of
+  `integral_conj_invariant`);
+* the degree-one twirl for any index type: `twirlι X = ∫ U X U† d haarι` (entrywise) is invariant
+  (`twirlι_conj_invariant`), keeps the trace (`trace_twirlι`) and equals `(tr X / card ι) • 1` (`twirlι_eq`,
+  from `eq_smul_one_of_comm_unitaryι`).  `RqcLean.Haar.Twirl1` has the `rfl` bridge `twirl_eq_twirlι` and the `Fin d`
+  form `twirl_eq`, a corollary of `twirlι_eq`.
 -/
 
 open MeasureTheory Matrix Set
@@ -27,120 +31,7 @@ noncomputable section
 
 namespace Rqc
 
-variable (ι : Type*) [Fintype ι] [DecidableEq ι]
-
-/-- the unitary group of `ℂ^ι` as a type (`UGι (Fin d) = UG d`) -/
-abbrev UGι := Matrix.unitaryGroup ι ℂ
-
-variable {ι}
-
-/-! ## Compactness and second countability -/
-
-instance instCompactSpaceUGι : CompactSpace (UGι ι) := by
-  refine isCompact_iff_compactSpace.mp ?_
-  -- the unitary group is a closed subset of the compact set of matrices with all entries in the closed unit disc
-  let K : Set (Matrix ι ι ℂ) := {U | ∀ i j, U i j ∈ Metric.closedBall (0:ℂ) 1}
-  have hK : IsCompact K := by
-    have hK' : K = Set.pi Set.univ (fun _ : ι => Set.pi Set.univ
-        (fun _ : ι => Metric.closedBall (0:ℂ) 1)) := by
-      ext U
-      simp only [K, Set.mem_ofPred_eq]
-      constructor
-      · intro h; exact Set.mem_univ_pi.mpr fun i => Set.mem_univ_pi.mpr fun j => h i j
-      · intro h i j; exact Set.mem_univ_pi.mp (Set.mem_univ_pi.mp h i) j
-    rw [hK']
-    exact isCompact_univ_pi fun _ => isCompact_univ_pi fun _ => isCompact_closedBall _ _
-  refine hK.of_isClosed_subset (isClosed_unitary (R := Matrix ι ι ℂ)) ?_
-  intro U hU i j
-  rw [Metric.mem_closedBall, dist_zero_right]
-  exact entry_norm_bound_of_unitary hU i j
-
-instance instNonemptyUGι : Nonempty (UGι ι) := ⟨1⟩
-
-instance instSecondCountableMatrixι : SecondCountableTopology (Matrix ι ι ℂ) :=
-  inferInstanceAs (SecondCountableTopology (ι → ι → ℂ))
-
-instance instSecondCountableUGι : SecondCountableTopology (UGι ι) :=
-  TopologicalSpace.Subtype.secondCountableTopology _
-
-/-! ## Haar probability measures on compact groups: right and inversion invariance -/
-
-section CompactGroup
-
-variable {G : Type*} [Group G] [TopologicalSpace G] [IsTopologicalGroup G] [CompactSpace G]
-  [MeasurableSpace G] [BorelSpace G] (μ : Measure G) [Measure.IsHaarMeasure μ] [IsProbabilityMeasure μ]
-
-/-- a Haar probability measure on a compact group is right invariant (uniqueness of Haar measure) -/
-theorem map_mul_right_of_haar_prob (g₀ : G) : Measure.map (· * g₀) μ = μ := by
-  set ν := Measure.map (· * g₀) μ with hν
-  have hcont : Continuous (· * g₀ : G → G) := by fun_prop
-  have hmeas : Measurable (· * g₀ : G → G) := hcont.measurable
-  have hleft : Measure.IsMulLeftInvariant ν := by
-    constructor
-    intro h
-    have hcomm : (fun x : G => h * (x * g₀)) = (· * g₀) ∘ (h * ·) := by
-      funext x; simp [mul_assoc]
-    calc Measure.map (h * ·) ν
-        = Measure.map (h * ·) (Measure.map (· * g₀) μ) := by rw [hν]
-      _ = Measure.map ((h * ·) ∘ (· * g₀)) μ := by
-          rw [Measure.map_map (by fun_prop) hmeas]
-      _ = Measure.map (fun x => h * (x * g₀)) μ := rfl
-      _ = Measure.map ((· * g₀) ∘ (h * ·)) μ := by rw [hcomm]
-      _ = Measure.map (· * g₀) (Measure.map (h * ·) μ) := by
-          rw [Measure.map_map hmeas (by fun_prop)]
-      _ = Measure.map (· * g₀) μ := by
-          rw [Measure.IsMulLeftInvariant.map_mul_left_eq_self h]
-      _ = ν := hν.symm
-  have hprob : IsProbabilityMeasure ν := by
-    constructor
-    rw [hν, Measure.map_apply hmeas MeasurableSet.univ]
-    simp
-  have hsmul := Measure.isMulInvariant_eq_smul_of_compactSpace ν μ
-  have h1 : ν Set.univ = 1 := hprob.measure_univ
-  have h2 : μ Set.univ = 1 := measure_univ
-  rw [hsmul] at h1
-  simp only [Measure.smul_apply, ENNReal.smul_def, smul_eq_mul, h2, mul_one] at h1
-  rw [hsmul, ENNReal.coe_eq_one.mp h1, one_smul]
-
-/-- a Haar probability measure on a compact group is invariant under inversion -/
-theorem inv_of_haar_prob : μ.inv = μ := by
-  have : Measure.IsMulRightInvariant μ := ⟨fun g => map_mul_right_of_haar_prob μ g⟩
-  have hprob : μ.inv Set.univ = 1 := by
-    rw [Measure.inv_apply, Set.inv_univ]
-    exact measure_univ
-  have : IsFiniteMeasure μ.inv := ⟨by rw [hprob]; exact ENNReal.one_lt_top⟩
-  have hsmul := Measure.isMulInvariant_eq_smul_of_compactSpace μ.inv μ
-  have h1 := hprob
-  have h2 : μ Set.univ = 1 := measure_univ
-  rw [hsmul] at h1
-  simp only [Measure.smul_apply, ENNReal.smul_def, smul_eq_mul, h2, mul_one] at h1
-  rw [hsmul, ENNReal.coe_eq_one.mp h1, one_smul]
-
-end CompactGroup
-
-/-! ## The Haar probability measure `haarι` -/
-
-variable (ι) in
-/-- Haar measure on `U(ι)`, normalised to a probability measure (`haarU = haarι (Fin d)` by `rfl`). -/
-def haarι : Measure (UGι ι) := Measure.haarMeasure ⊤
-
-/-- `haarU` is `haarι` at the index type `Fin d` -/
-theorem haarU_eq_haarι (d : ℕ) : haarU (d := d) = haarι (Fin d) := rfl
-
-instance instIsHaarMeasureHaarι : Measure.IsHaarMeasure (haarι ι) := by
-  unfold haarι; infer_instance
-
-instance instIsProbabilityMeasureHaarι : IsProbabilityMeasure (haarι ι) :=
-  IsProbabilityMeasure.mk Measure.haarMeasure_self
-
-instance instIsMulLeftInvariantHaarι : Measure.IsMulLeftInvariant (haarι ι) := by
-  unfold haarι; infer_instance
-
-instance instIsMulRightInvariantHaarι : Measure.IsMulRightInvariant (haarι ι) :=
-  ⟨fun g => map_mul_right_of_haar_prob (haarι ι) g⟩
-
-instance instIsInvInvariantHaarι : Measure.IsInvInvariant (haarι ι) :=
-  ⟨inv_of_haar_prob (haarι ι)⟩
+variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
 /-! ## Transfer along an equivalence of index types -/
 
@@ -202,22 +93,23 @@ theorem integral_reindexUG {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E
 
 end Reindex
 
-/-! ## The degree-one twirl for any index type -/
+/-! ## Invariance of entrywise integrals and the degree-one twirl for any index type -/
 
-/-- `U X U†` on an arbitrary index type (`cj U X = cjι U X` for `UG d`) -/
-abbrev cjι (U : UGι ι) (X : Matrix ι ι ℂ) : Matrix ι ι ℂ :=
-  (U : Matrix ι ι ℂ) * X * (U : Matrix ι ι ℂ)ᴴ
-
-/-- `cjι` is `cj` at the index type `Fin d` -/
-theorem cj_eq_cjι {d : ℕ} (U : UG d) (X : Matrix (Fin d) (Fin d) ℂ) : cj U X = cjι U X := rfl
+/-- The invariance principle for the Haar measure of `U(ι)` (`integral_conj_invariant` for `ι = Fin d`): if
+`F(V U) = R F(U) R†` for a continuous `F`, then the entrywise integral of `F` over `haarι ι` is fixed by
+conjugation with `R`. -/
+theorem integral_conj_invariantι {κ : Type*} [Fintype κ]
+    (F : UGι ι → Matrix κ κ ℂ) (hF : Continuous F) (R : Matrix κ κ ℂ) (V : UGι ι)
+    (hcov : ∀ U, R * F U * Rᴴ = F (V * U)) :
+    R * (Matrix.of fun p q => ∫ U : UGι ι, F U p q ∂haarι ι) * Rᴴ
+      = Matrix.of fun p q => ∫ U : UGι ι, F U p q ∂haarι ι :=
+  integral_conj_invariant_of_integrable F
+    (fun a b => integrable_of_continuous (haarι ι) (hF.matrix_elem a b)) R V hcov
 
 variable (ι) in
-/-- the degree-one twirl `∫ U X U† d haarι`, defined entrywise -/
+/-- the degree-one twirl `∫ U X U† d haarι`, defined entrywise (`twirl X = twirlι (Fin d) X` by `rfl`) -/
 def twirlι (X : Matrix ι ι ℂ) : Matrix ι ι ℂ :=
   Matrix.of fun i j => ∫ U : UGι ι, (cjι U X) i j ∂haarι ι
-
-/-- `twirl` is `twirlι` at the index type `Fin d` -/
-theorem twirl_eq_twirlι {d : ℕ} (X : Matrix (Fin d) (Fin d) ℂ) : twirl X = twirlι (Fin d) X := rfl
 
 /-- reindexing commutes with conjugation by a unitary -/
 theorem reindex_cjι {κ : Type*} [Fintype κ] [DecidableEq κ] (e : ι ≃ κ) (U : UGι ι)
@@ -225,29 +117,22 @@ theorem reindex_cjι {κ : Type*} [Fintype κ] [DecidableEq κ] (e : ι ≃ κ) 
     Matrix.reindex e e (cjι U X) = cjι (reindexUG e U) (Matrix.reindex e e X) := by
   simp only [cjι, coe_reindexUG, reindex_mul_equiv, reindex_conjTranspose_equiv]
 
+/-- invariance: `V (twirlι X) V† = twirlι X` for every unitary `V` -/
+theorem twirlι_conj_invariant (X : Matrix ι ι ℂ) (V : UGι ι) : cjι V (twirlι ι X) = twirlι ι X :=
+  integral_conj_invariantι (fun U => cjι U X) (continuous_cjι X) V V fun U => cjι_cjι V U X
+
+/-- the trace of the twirl is the trace -/
+theorem trace_twirlι (X : Matrix ι ι ℂ) : (twirlι ι X).trace = X.trace := by
+  simp only [Matrix.trace, Matrix.diag, twirlι, Matrix.of_apply]
+  rw [← integral_finsetSum _ (fun i _ =>
+    integrable_of_continuous (haarι ι) ((continuous_cjι X).matrix_elem i i))]
+  have : ∀ U : UGι ι, ∑ i, cjι U X i i = X.trace := fun U => trace_cjι U X
+  simp only [this, integral_const, probReal_univ, one_smul, Matrix.trace, Matrix.diag]
+
 /-- The degree-one twirl on any finite index type: `∫ U X U† d haarι = (tr X / card ι) • 1`. -/
 theorem twirlι_eq (X : Matrix ι ι ℂ) :
     twirlι ι X = (X.trace / (Fintype.card ι : ℂ)) • (1 : Matrix ι ι ℂ) := by
-  ext p q
-  have hd : 0 < Fintype.card ι := Fintype.card_pos_iff.mpr ⟨p⟩
-  set e : ι ≃ Fin (Fintype.card ι) := Fintype.equivFin ι
-  have hcj : ∀ U : UGι ι, (cjι U X) p q
-      = (cj (reindexUG e U) (Matrix.reindex e e X)) (e p) (e q) := by
-    intro U
-    have h := congrFun (congrFun (reindex_cjι e U X) (e p)) (e q)
-    rw [Matrix.reindex_apply, Matrix.submatrix_apply, Equiv.symm_apply_apply,
-      Equiv.symm_apply_apply] at h
-    exact h
-  have h1 : twirlι ι X p q
-      = ∫ U : UGι ι, (cj (reindexUG e U) (Matrix.reindex e e X)) (e p) (e q) ∂haarι ι := by
-    simp only [twirlι, Matrix.of_apply, hcj]
-  rw [h1, integral_reindexUG e (fun V => (cj V (Matrix.reindex e e X)) (e p) (e q))]
-  have h2 := congrFun (congrFun (twirl_eq (Matrix.reindex e e X) hd) (e p)) (e q)
-  simp only [twirl, Matrix.of_apply] at h2
-  rw [show haarι (Fin (Fintype.card ι)) = haarU from rfl, h2, trace_reindex_equiv]
-  by_cases hpq : p = q
-  · subst hpq; simp
-  · have : e p ≠ e q := fun h => hpq (e.injective h)
-    simp [Matrix.one_apply_ne this, Matrix.one_apply_ne hpq]
+  rw [← trace_twirlι X]
+  exact eq_smul_one_of_comm_unitaryι (twirlι ι X) (twirlι_conj_invariant X)
 
 end Rqc

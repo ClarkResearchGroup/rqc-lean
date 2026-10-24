@@ -1,16 +1,18 @@
 import RqcLean.Analysis.MellinDeriv
-import RqcLean.Spectral.HarishChandra.Assembly
+import RqcLean.Spectral.Pieri
 
 /-!
 # The master formula and the spherical expansions of `tr X²`, `(tr X)²` and `(tr X²)²`
 
 Consequences of Harish-Chandra's formula (`Rqc.HC.harishChandra`) for positive definite matrices `X`:
 
-* `alt_ratio_eq_psi`: at simple spectrum, `a_α(y)/a_δ(y) = (Δ(α)/Δ(δ)) ψ_α(diag y)`;
 * `master_simple`, `master`: `tr Xⁿ = Σₘ cₘ(n) ψ_{δ+neₘ}(X)` for diagonal `X` with simple spectrum, and for
-  **every** `X ≻ 0` and real `n`;
+  **every** `X ≻ 0` and real `n`; the case `α = δ` of the Pieri rule `Rqc.Spectral.pieri_simple`, `Rqc.Spectral.pieri`
+  (`RqcLean.Spectral.Pieri`, which also has `alt_ratio_eq_psi`: at simple spectrum
+  `a_α(y)/a_δ(y) = (Δ(α)/Δ(δ)) ψ_α(diag y)`), because `altRatio δ = 1` and `cLab (δ + neₘ) = cₘ(n)`;
 * `deg2_simple`, `trace_sq_eq_psi`, `specSum_sq_eq_psi`: `(tr X)²` and `tr X²` through the labels `δ+(2)`, `δ+(1,1)`
-  (`d = k+2`; the first at simple spectrum);
+  (`d = k+2`; the first at simple spectrum); `trace_sq_eq_altRatio`: the same expansion of `(tr X)²` as the sum of the
+  alternant ratios `altRatio (δ+(2))`, `altRatio (δ+(1,1))`;
 * `deg4_simple`, `specSum_sq_sq_eq_psi`: `(tr X²)²` through the five partitions of `4` (`d = k+4`; the first at simple
   spectrum);
 * `continuous_pivot_cj`: the pivots `πₘ(V X V†)` are continuous in `V`;
@@ -24,7 +26,8 @@ Consequences of Harish-Chandra's formula (`Rqc.HC.harishChandra`) for positive d
 Proof pattern for the identities: at simple spectrum, an alternant identity (node shift,
 `charformula22`) divided by `a_δ(y) ≠ 0`, then Harish-Chandra label by label; extension to all
 positive `y` by continuity (`psi` is continuous, simple spectra are dense: `dense_injective`), and to
-all `X ≻ 0` by the spectral theorem and unitary invariance (`exists_diag`).
+all `X ≻ 0` by the spectral theorem and unitary invariance (`exists_diag`). For the master formula this
+density argument is that of `Rqc.Spectral.pieri`.
 -/
 
 open MeasureTheory Matrix Filter Topology
@@ -37,47 +40,24 @@ namespace Rqc.Spectral
 
 variable {d : ℕ}
 
-/-! ## Simple spectra -/
-
-/-- at simple spectrum, Harish-Chandra turns alternant ratios into `ψ`:
-`a_α(y)/a_δ(y) = (Δ(α)/Δ(δ)) ψ_α(diag y)` -/
-theorem alt_ratio_eq_psi {y : Fin d → ℝ} (hy : ∀ i, 0 < y i)
-    (hinj : Function.Injective y) {α : Fin d → ℝ} (hv : vand α ≠ 0) :
-    alternant y α / alternant y (staircase d)
-      = vand α / vand (staircase d) * psi α (diagonal fun i => (y i : ℂ)) := by
-  rw [← (Rqc.HC.harishChandra _).formula y hy hinj α (det_vandermonde_ne_zero_iff.1 hv)]
-  have := Rqc.Spherical.vand_staircase_ne_zero (d := d)
-  unfold Rqc.Spherical.alternantPsi
-  field_simp
-
 /-! ## The master formula -/
 
-/-- master formula on diagonal matrices with simple spectrum -/
+/-- master formula on diagonal matrices with simple spectrum: the case `α = δ` of `pieri_simple`
+(`altRatio δ = 1`, `cLab (δ + neₘ) = cₘ(n)`) -/
 theorem master_simple {y : Fin d → ℝ} (hy : ∀ i, 0 < y i)
     (hinj : Function.Injective y) (n : ℝ) :
     ∑ i, y i ^ n = ∑ m : Fin d, Rqc.Spherical.cm d m n
       * psi (shift (staircase d) n m) (diagonal fun i => (y i : ℂ)) := by
-  have h := Rqc.Spherical.master_pointwise y (staircase d) n hy
-  rw [div_self (alternant_staircase_ne_zero hinj), mul_one] at h
-  change ∑ i, y i ^ n = _ at h
-  rw [h]
-  refine Finset.sum_congr rfl fun m _ => ?_
-  change Rqc.Spherical.cm d m n * _ = _
-  by_cases hv : vand (shift (staircase d) n m) = 0
-  · simp [Rqc.Spherical.cm, hv]
-  · rw [(Rqc.HC.harishChandra _).formula y hy hinj _ (det_vandermonde_ne_zero_iff.1 hv)]
+  have h := pieri_simple hy hinj (staircase d) n
+  rwa [altRatio_staircase, mul_one] at h
 
 /-- **Master formula, pointwise**: for every `X ≻ 0` and real `n`,
-`tr Xⁿ = Σₘ cₘ(n) ψ_{δ+neₘ}(X)`, `cₘ(n) = Δ(δ+neₘ)/Δ(δ)` (`Rqc.Spherical.cm`). -/
+`tr Xⁿ = Σₘ cₘ(n) ψ_{δ+neₘ}(X)`, `cₘ(n) = Δ(δ+neₘ)/Δ(δ)` (`Rqc.Spherical.cm`); the case `α = δ` of `pieri`. -/
 theorem master {X : Matrix (Fin d) (Fin d) ℂ} (hX : X.PosDef) (n : ℝ) :
     specSum (fun x => x ^ n) X
       = ∑ m : Fin d, Rqc.Spherical.cm d m n * psi (shift (staircase d) n m) X := by
-  obtain ⟨y, hy, hspec, hpsi⟩ := exists_diag hX
-  rw [hspec]
-  simp_rw [hpsi]
-  exact eq_of_simple (continuousOn_sum_rpow n)
-    (continuousOn_finsetSum _ fun m _ => continuousOn_const.mul (continuousOn_psi_diag _))
-    (fun y hy hinj => master_simple hy hinj n) hy
+  have h := pieri hX (staircase d) n
+  rwa [altRatio_staircase, mul_one] at h
 
 /-! ## Degree two: `(tr X)²` and `tr X²` -/
 
@@ -119,6 +99,15 @@ theorem trace_sq_eq_psi {X : Matrix (Fin (k + 2)) (Fin (k + 2)) ℂ}
   exact eq_of_simple (f := fun y : Fin (k + 2) → ℝ => (∑ i, id (y i)) ^ 2)
     ((continuous_finsetSum _ fun i _ => continuous_apply i).pow 2).continuousOn
     (continuousOn_deg2_rhs _ _ _ _) (fun y hy hinj => (deg2_simple hy hinj).1) hy
+
+/-- **`(tr X)² = a_{δ+(2)}/a_δ + a_{δ+(1,1)}/a_δ`**, `d = k + 2` (`trace_sq_eq_psi` with the Weyl dimensions
+`n_{(2)} = d(d+1)/2`, `n_{(1,1)} = d(d−1)/2` written as `cLab`). -/
+theorem trace_sq_eq_altRatio {k : ℕ} {X : Matrix (Fin (k + 2)) (Fin (k + 2)) ℂ} (hX : X.PosDef) :
+    specSum id X ^ 2
+      = altRatio (Rqc.partLabel (k + 2) [2]) X + altRatio (Rqc.partLabel (k + 2) [1, 1]) X := by
+  rw [specSum_id hX.1, trace_sq_eq_psi hX]
+  unfold altRatio cLab
+  rw [n_two, n_one_one]
 
 /-- **`tr X²` through spherical functions**, `d = k + 2`:
 `tr X² = n_{(2)} ψ_{δ+(2)}(X) − n_{(1,1)} ψ_{δ+(1,1)}(X)`. -/
