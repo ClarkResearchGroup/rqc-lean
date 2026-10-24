@@ -40,7 +40,6 @@ private theorem EB_entropy_le_log {d : ℕ} (hd : 0 < d) (p : Fin d → ℝ)
     (hp0 : ∀ i, 0 ≤ p i) (hp1 : ∑ i, p i = 1) :
     ∑ i, Real.negMulLog (p i) ≤ Real.log d := by
   have hdR0 : (0 : ℝ) < (d : ℝ) := by exact_mod_cast hd
-  have hdne : (d : ℝ) ≠ 0 := hdR0.ne'
   have hw0 : ∀ i ∈ (Finset.univ : Finset (Fin d)), (0 : ℝ) ≤ 1 / (d : ℝ) :=
     fun i _ => by positivity
   have hw1 : ∑ _i : Fin d, (1 : ℝ) / (d : ℝ) = 1 := by

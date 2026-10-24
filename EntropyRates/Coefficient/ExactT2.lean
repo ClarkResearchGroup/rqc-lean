@@ -277,7 +277,6 @@ theorem Lambda_labM2 {k : ℕ} (m : Fin (k + 1)) (n : ℝ) :
       = if m = 0 then (n + 1) * (n + 2) * (((k + 1 : ℕ) : ℝ) - 1) / (2 * ((k + 1 : ℕ) : ℝ) ^ 2)
         else (1 / ((k + 1 : ℕ) : ℝ)) * (1 + n * (n - 2 * (m : ℝ) - 1) / 2
           - (n + 2) * (n + 1) / (2 * ((k + 1 : ℕ) : ℝ))) := by
-  have hd0 : ((k + 1 : ℕ) : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.succ_ne_zero k)
   unfold Brownian.Lambda
   simp only [et2_labM2_sub]
   by_cases hm : m = 0
@@ -307,7 +306,6 @@ theorem Lambda_labM11 {k : ℕ} (m : Fin (k + 2)) (n : ℝ) :
           - (n + 2) * (n + 1) / (2 * ((k + 2 : ℕ) : ℝ)))
         else (1 / ((k + 2 : ℕ) : ℝ)) * (-1 + n * (n - 2 * (m : ℝ) - 1) / 2
           - (n + 2) * (n + 1) / (2 * ((k + 2 : ℕ) : ℝ))) := by
-  have hd0 : ((k + 2 : ℕ) : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
   have h10 : (1 : Fin (k + 2)) ≠ 0 := by simp
   unfold Brownian.Lambda
   simp only [et2_labM11_sub]

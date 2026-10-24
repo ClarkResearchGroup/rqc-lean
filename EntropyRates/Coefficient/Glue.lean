@@ -67,7 +67,6 @@ theorem Rcoef_le (τ : ℝ) (hτ : 0 ≤ τ) : Rcoef τ ≤ 380 * (1 + τ) ^ 5 :
     have h1 : (0 : ℝ) ≤ 1 + 1.19 * τ := by linarith only [hτ]
     have h2 : (1 + 1.19 * τ) ^ 2 ≤ (1.19 * (1 + τ)) ^ 2 :=
       pow_le_pow_left₀ h1 (by linarith only []) 2
-    have hexpnn : (0 : ℝ) ≤ exp (3 / 4 : ℝ) := (exp_pos _).le
     calc exp (3 / 4 : ℝ) * (1 + 1.19 * τ) ^ 2
         ≤ 2.1171 * (1 + 1.19 * τ) ^ 2 := mul_le_mul_of_nonneg_right hexp34 (by positivity)
       _ ≤ 2.1171 * (1.19 * (1 + τ)) ^ 2 := mul_le_mul_of_nonneg_left h2 (by norm_num)
@@ -107,7 +106,6 @@ theorem Rcoef_le (τ : ℝ) (hτ : 0 ≤ τ) : Rcoef τ ≤ 380 * (1 + τ) ^ 5 :
     have hτ4 : τ ^ 4 ≤ (1 + τ) ^ 4 := pow_le_pow_left₀ hτ hτT 4
     have hfac : (1.84 + 0.2 * τ) ≤ 2.04 * (1 + τ) := by linarith only [hτ]
     have hfacnn : (0 : ℝ) ≤ 1.84 + 0.2 * τ := by linarith only [hτ]
-    have hτ4nn : (0 : ℝ) ≤ τ ^ 4 := by positivity
     have step : τ ^ 4 * (1.84 + 0.2 * τ) ≤ (1 + τ) ^ 4 * (2.04 * (1 + τ)) := by
       calc τ ^ 4 * (1.84 + 0.2 * τ) ≤ (1 + τ) ^ 4 * (1.84 + 0.2 * τ) :=
             mul_le_mul_of_nonneg_right hτ4 hfacnn

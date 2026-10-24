@@ -470,7 +470,6 @@ theorem E_Dhat (hB : IsUnit B.det)
   rw [hD, hE, hψ0, Moments_cm_zero_one]
   simp only [Moments_cm_succ_one, zero_mul, add_zero, one_pow, mul_one, Spherical.Rfac_one',
     EulerMaclaurin.sum_inv_add_two]
-  have hk : (k : ℝ) + 1 ≠ 0 := by positivity
   simp only [hψ, neg_mul, Finset.sum_neg_distrib]
   field_simp
   ring

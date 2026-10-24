@@ -26,10 +26,8 @@ lemma tilt_denom_pos {a p : ℝ} (ha : a ∈ Ioo (0:ℝ) 1) (hp : p ∈ Icc (0:�
   obtain ⟨ha0, ha1⟩ := ha
   obtain ⟨hp0, hp1⟩ := hp
   rcases le_total p (1/2) with h | h
-  · have h1 : 0 < (1 - a) * (1 - p) := mul_pos (by linarith) (by linarith)
-    nlinarith [mul_nonneg ha0.le hp0]
-  · have h2 : 0 < a * p := mul_pos ha0 (by linarith)
-    nlinarith [mul_nonneg (by linarith : (0:ℝ) ≤ 1 - a) (by linarith : (0:ℝ) ≤ 1 - p)]
+  · nlinarith [mul_nonneg ha0.le hp0]
+  · nlinarith [mul_nonneg (by linarith : (0:ℝ) ≤ 1 - a) (by linarith : (0:ℝ) ≤ 1 - p)]
 
 @[simp] lemma tilt_zero (a : ℝ) : tilt a 0 = 0 := by simp [tilt]
 

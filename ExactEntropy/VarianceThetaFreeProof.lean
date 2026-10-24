@@ -28,7 +28,6 @@ theorem theoremVar2'_final : TheoremVar2'Final := by
     unfold κ
     have : 0 ≤ (d : ℝ) ^ 2 - 1 := by nlinarith
     exact div_nonneg (mul_nonneg (by positivity) (Rqc.PowerSums.p2_nonneg _)) this
-  have hτ : 0 ≤ τ := mul_nonneg hκ (Nat.cast_nonneg t)
   have hG := ThetaFree.Gbar_explicit (d := d) (by omega)
   have hGb : 4.5 * Variance.Pointwise.Gbar d * τ / d
       ≤ τ / d * (4.6 + 1.56 * Real.log d + 0.667 * Real.log d ^ 2) := by
