@@ -58,6 +58,7 @@ theorem X_eq (B : Matrix (Fin d) (Fin d) ℂ) (t : ℕ) (V : Fin t → U d) :
     X B t V = Walk.X B t V := by
   unfold X Walk.X
   rw [W_eq B t V]
+  rfl
 
 /-- `IsHermitian.eigenvalues` depends only on the matrix, up to proof irrelevance. -/
 theorem eigenvalues_congr {M₁ M₂ : Matrix (Fin d) (Fin d) ℂ} (h : M₁ = M₂)

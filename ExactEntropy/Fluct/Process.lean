@@ -54,7 +54,6 @@ variable {d : ℕ} (B : Matrix (Fin d) (Fin d) ℂ)
 
 theorem isHermitian_X (t : ℕ) (U : Fin t → Rqc.UG d) : (Walk.X B t U).IsHermitian := by
   unfold Walk.X
-  rw [Matrix.star_eq_conjTranspose]
   exact Matrix.isHermitian_conjTranspose_mul_self _
 
 /-- the eigenvalues of `X_t` -/

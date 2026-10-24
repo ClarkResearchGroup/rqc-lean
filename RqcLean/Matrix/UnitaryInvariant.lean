@@ -7,6 +7,7 @@ import Mathlib.LinearAlgebra.UnitaryGroup
 import Mathlib.LinearAlgebra.Matrix.PosDef
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Topology.Instances.Matrix
+import RqcLean.Matrix.Adjoint
 
 /-!
 # Unitarily invariant functions of a matrix
@@ -41,18 +42,18 @@ theorem unitarily_similar_of_charpoly {X Y : Mat} (hX : X.IsHermitian) (hY : Y.I
   set D : Mat := diagonal (RCLike.ofReal ∘ hX.eigenvalues) with hD
   set P : Mat := (hX.eigenvectorUnitary : Mat)
   set R : Mat := (hY.eigenvectorUnitary : Mat)
-  have hXs : X = P * D * star P := by
+  have hXs : X = P * D * Pᴴ := by
     have := hX.spectral_theorem; rwa [Unitary.conjStarAlgAut_apply] at this
-  have hYs : Y = R * D * star R := by
+  have hYs : Y = R * D * Rᴴ := by
     have := hY.spectral_theorem; rw [Unitary.conjStarAlgAut_apply] at this
     rw [hD, he]; exact this
-  have hP : star P * P = 1 := Matrix.mem_unitaryGroup_iff'.mp hX.eigenvectorUnitary.2
-  refine ⟨R * star P, Submonoid.mul_mem _ hY.eigenvectorUnitary.2
+  have hP : Pᴴ * P = 1 := conjTranspose_mul_self_of_mem_unitaryGroup hX.eigenvectorUnitary.2
+  refine ⟨R * Pᴴ, Submonoid.mul_mem _ hY.eigenvectorUnitary.2
     (star hX.eigenvectorUnitary).2, ?_⟩
-  rw [← Matrix.star_eq_conjTranspose, star_mul, star_star, hYs, hXs]
-  calc R * D * star R = R * (star P * P) * D * (star P * P) * star R := by
+  rw [Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose, hYs, hXs]
+  calc R * D * Rᴴ = R * (Pᴴ * P) * D * (Pᴴ * P) * Rᴴ := by
         rw [hP, Matrix.mul_one, Matrix.mul_one]
-    _ = R * star P * (P * D * star P) * (P * star R) := by simp only [Matrix.mul_assoc]
+    _ = R * Pᴴ * (P * D * Pᴴ) * (P * Rᴴ) := by simp only [Matrix.mul_assoc]
 
 /-! ## Spectral functions -/
 
@@ -73,8 +74,7 @@ theorem IsSpectral.swap {f : Mat → ℝ} (hf : IsSpectral f) (M : Mat) :
 
 theorem isHermitian_conj_iff {Q : Mat} (hQ : Q ∈ Matrix.unitaryGroup (Fin d) ℂ) (X : Mat) :
     (Q * X * Qᴴ).IsHermitian ↔ X.IsHermitian := by
-  have hQ1 : Qᴴ * Q = 1 := by
-    rw [← Matrix.star_eq_conjTranspose]; exact Matrix.mem_unitaryGroup_iff'.mp hQ
+  have hQ1 : Qᴴ * Q = 1 := conjTranspose_mul_self_of_mem_unitaryGroup hQ
   constructor
   · intro h
     have h2 := isHermitian_conjTranspose_mul_mul Q h
@@ -88,8 +88,7 @@ theorem isHermitian_conj_iff {Q : Mat} (hQ : Q ∈ Matrix.unitaryGroup (Fin d) �
 
 theorem charpoly_conj_unitary {Q : Mat} (hQ : Q ∈ Matrix.unitaryGroup (Fin d) ℂ) (X : Mat) :
     (Q * X * Qᴴ).charpoly = X.charpoly := by
-  have hQ1 : Qᴴ * Q = 1 := by
-    rw [← Matrix.star_eq_conjTranspose]; exact Matrix.mem_unitaryGroup_iff'.mp hQ
+  have hQ1 : Qᴴ * Q = 1 := conjTranspose_mul_self_of_mem_unitaryGroup hQ
   rw [Matrix.mul_assoc, charpoly_mul_comm, Matrix.mul_assoc, hQ1, Matrix.mul_one]
 
 /-- `B Bᴴ` and `Bᴴ B` have the same eigenvalues -/

@@ -237,11 +237,11 @@ theorem exists_QR_upper (M : Matrix (Fin d) (Fin d) ℂ) :
   let Q : Matrix (Fin d) (Fin d) ℂ := of fun i j => (e j) i
   let R : Matrix (Fin d) (Fin d) ℂ := of fun j k => ⟪e j, v k⟫_ℂ
   have hQ : Q ∈ unitaryGroup (Fin d) ℂ := by
-    rw [mem_unitaryGroup_iff']
+    rw [mem_unitaryGroup_iff_conjTranspose_mul]
     ext j l
     have h := e.inner_eq_ite j l
     rw [EuclideanSpace.inner_eq_star_dotProduct] at h
-    simp only [Matrix.mul_apply, Matrix.star_apply, of_apply, Matrix.one_apply, Q]
+    simp only [Matrix.mul_apply, Matrix.conjTranspose_apply, of_apply, Matrix.one_apply, Q]
     rw [← h]
     simp only [dotProduct, Pi.star_apply]
     exact Finset.sum_congr rfl fun i _ => mul_comm _ _
@@ -278,22 +278,22 @@ theorem exists_QR (M : Matrix (Fin d) (Fin d) ℂ) (hM : IsUnit M.det) :
     simp only [φ, star_div₀, Complex.star_def, Complex.conj_ofReal]
     rw [div_mul_eq_mul_div, Complex.conj_mul', sq, mul_div_assoc, div_self (hn i), mul_one]
   have hD : diagonal φ ∈ unitaryGroup (Fin d) ℂ := by
-    rw [mem_unitaryGroup_iff', Matrix.star_eq_conjTranspose, diagonal_conjTranspose,
+    rw [mem_unitaryGroup_iff_conjTranspose_mul, diagonal_conjTranspose,
       diagonal_mul_diagonal, ← diagonal_one]
     congr 1
     funext i
     exact hφ i
   let D : Rqc.UG d := ⟨diagonal φ, hD⟩
-  have hsD : star (D : Matrix (Fin d) (Fin d) ℂ) = diagonal (star φ) := by
-    rw [Matrix.star_eq_conjTranspose, diagonal_conjTranspose]
-  refine ⟨Q * D, star (D : Matrix (Fin d) (Fin d) ℂ) * R, ?_, ?_, ?_⟩
+  have hsD : (D : Matrix (Fin d) (Fin d) ℂ)ᴴ = diagonal (star φ) := by
+    rw [diagonal_conjTranspose]
+  refine ⟨Q * D, (D : Matrix (Fin d) (Fin d) ℂ)ᴴ * R, ?_, ?_, ?_⟩
   · intro i j hij
     rw [hsD, diagonal_mul, hR hij, mul_zero]
   · intro i
     rw [hsD, diagonal_mul, Pi.star_apply, hφ' i]
     exact Complex.zero_lt_real.2 (norm_pos_iff.2 (hdiag i))
   · rw [UnitaryGroup.mul_apply, Matrix.mul_assoc, ← Matrix.mul_assoc (D : Matrix (Fin d) (Fin d) ℂ),
-      Matrix.mem_unitaryGroup_iff.mp D.2, Matrix.one_mul, hQR]
+      mul_conjTranspose_self_of_mem_unitaryGroup D.2, Matrix.one_mul, hQR]
 
 /-! ## The one-step functional `Φ(G) = ∏ᵢ πᵢ(G†G)^{sᵢ}` -/
 
@@ -317,8 +317,9 @@ theorem pivotPowProd_unitary_mul (s : Fin d → ℝ) (Q : Rqc.UG d) (G : Matrix 
     pivotPowProd s ((Q : Matrix (Fin d) (Fin d) ℂ) * G) = pivotPowProd s G := by
   unfold pivotPowProd
   have : ((Q : Matrix (Fin d) (Fin d) ℂ) * G)ᴴ * ((Q : Matrix (Fin d) (Fin d) ℂ) * G) = Gᴴ * G := by
-    rw [conjTranspose_mul, ← Matrix.star_eq_conjTranspose (Q : Matrix (Fin d) (Fin d) ℂ),
-      Matrix.mul_assoc, ← Matrix.mul_assoc (star _), Unitary.coe_star_mul_self, Matrix.one_mul]
+    rw [conjTranspose_mul, Matrix.mul_assoc, ← Matrix.mul_assoc (Q : Matrix (Fin d) (Fin d) ℂ)ᴴ,
+      conjTranspose_mul_self_of_mem_unitaryGroup Q.2,
+      Matrix.one_mul]
   rw [this]
 
 /-- `Φ_s(1) = 1` -/
@@ -336,15 +337,14 @@ theorem pivotPowProd_unitary (s : Fin d → ℝ) (Q : Rqc.UG d) :
 /-- `pivotTransform s (G†G) = E_V Φ(G V†)` -/
 theorem pivotTransform_eq (s : Fin d → ℝ) (G : Matrix (Fin d) (Fin d) ℂ) :
     pivotTransform s (Gᴴ * G) =
-      ∫ V : Rqc.UG d, pivotPowProd s (G * star (V : Matrix (Fin d) (Fin d) ℂ)) ∂Rqc.haarU := by
+      ∫ V : Rqc.UG d, pivotPowProd s (G * (V : Matrix (Fin d) (Fin d) ℂ)ᴴ) ∂Rqc.haarU := by
   unfold pivotTransform pivotPowProd
   congr 1
   funext V
   have : Rqc.cj V (Gᴴ * G) =
-      (G * star (V : Matrix (Fin d) (Fin d) ℂ))ᴴ * (G * star (V : Matrix (Fin d) (Fin d) ℂ)) := by
-    rw [conjTranspose_mul, Matrix.star_eq_conjTranspose (V : Matrix (Fin d) (Fin d) ℂ),
-      conjTranspose_conjTranspose]
-    simp only [Rqc.cj, Matrix.mul_assoc, Matrix.star_eq_conjTranspose]
+      (G * (V : Matrix (Fin d) (Fin d) ℂ)ᴴ)ᴴ * (G * (V : Matrix (Fin d) (Fin d) ℂ)ᴴ) := by
+    rw [conjTranspose_mul, conjTranspose_conjTranspose]
+    simp only [Rqc.cj, Matrix.mul_assoc]
   rw [this]
 
 /-- `pivotTransform s 1 = 1` -/
@@ -353,8 +353,8 @@ theorem pivotTransform_one (s : Fin d → ℝ) : pivotTransform s (1 : Matrix (F
   rw [Matrix.conjTranspose_one, Matrix.mul_one] at h
   rw [h]
   simp_rw [Matrix.one_mul]
-  have : ∀ V : Rqc.UG d, pivotPowProd s (star (V : Matrix (Fin d) (Fin d) ℂ)) = 1 := fun V => by
-    rw [← UnitaryGroup.inv_apply]; exact pivotPowProd_unitary s V⁻¹
+  have : ∀ V : Rqc.UG d, pivotPowProd s ((V : Matrix (Fin d) (Fin d) ℂ)ᴴ) = 1 := fun V => by
+    rw [← coe_inv_unitaryGroup]; exact pivotPowProd_unitary s V⁻¹
   simp [this]
 
 /-- `E_u Φ(N u) = pivotTransform s (N†N)` (inversion invariance) -/
@@ -363,7 +363,7 @@ theorem integral_pivotPowProd_mul (s : Fin d → ℝ) (N : Matrix (Fin d) (Fin d
       pivotTransform s (Nᴴ * N) := by
   rw [pivotTransform_eq,
     ← integral_inv_eq_self (fun u : Rqc.UG d => pivotPowProd s (N * (u : Matrix (Fin d) (Fin d) ℂ)))]
-  simp only [UnitaryGroup.inv_apply]
+  simp only [coe_inv_unitaryGroup]
 
 /-! ## Continuity and integrability -/
 
@@ -397,13 +397,13 @@ theorem continuous_pivotTransform_gram {Y : Type*} [TopologicalSpace Y] [FirstCo
     Continuous fun y => pivotTransform s ((F y)ᴴ * F y) := by
   simp_rw [pivotTransform_eq]
   have h := continuous_parametric_integral_of_continuous (μ := Rqc.haarU (d := d))
-    (f := fun y (V : Rqc.UG d) => pivotPowProd s (F y * star (V : Matrix (Fin d) (Fin d) ℂ)))
+    (f := fun y (V : Rqc.UG d) => pivotPowProd s (F y * (V : Matrix (Fin d) (Fin d) ℂ)ᴴ))
     ?_ isCompact_univ
   · simpa only [Measure.restrict_univ] using h
   · refine continuous_pivotPowProd s ((hF.comp continuous_fst).matrix_mul
       (Rqc.continuous_coe.comp continuous_snd).star) fun p => ?_
     simp only [Matrix.det_mul]
-    exact (hu p.1).mul (Rqc.isUnit_det_star_unitary p.2)
+    exact (hu p.1).mul (Rqc.isUnit_det_conjTranspose_unitary p.2)
 
 /-! ## The peeling step -/
 
@@ -417,50 +417,50 @@ theorem pivotTransform_peel (hB : IsUnit B.det) (s : Fin d → ℝ) (N : Matrix 
       pivotTransform s (Nᴴ * N) * pivotTransform s (Bᴴ * B) := by
   have inner : ∀ V : Rqc.UG d,
       ∫ u : Rqc.UG d, pivotPowProd s (N * ((u : Matrix (Fin d) (Fin d) ℂ) * B) *
-        star (V : Matrix (Fin d) (Fin d) ℂ)) ∂Rqc.haarU =
-      pivotPowProd s (B * star (V : Matrix (Fin d) (Fin d) ℂ)) * pivotTransform s (Nᴴ * N) := by
+        (V : Matrix (Fin d) (Fin d) ℂ)ᴴ) ∂Rqc.haarU =
+      pivotPowProd s (B * (V : Matrix (Fin d) (Fin d) ℂ)ᴴ) * pivotTransform s (Nᴴ * N) := by
     intro V
-    obtain ⟨Q, R, hR, hQR⟩ := exists_QR_upper (B * star (V : Matrix (Fin d) (Fin d) ℂ))
-    have hBV : IsUnit (B * star (V : Matrix (Fin d) (Fin d) ℂ)).det := by
-      rw [Matrix.det_mul]; exact hB.mul (Rqc.isUnit_det_star_unitary V)
+    obtain ⟨Q, R, hR, hQR⟩ := exists_QR_upper (B * (V : Matrix (Fin d) (Fin d) ℂ)ᴴ)
+    have hBV : IsUnit (B * (V : Matrix (Fin d) (Fin d) ℂ)ᴴ).det := by
+      rw [Matrix.det_mul]; exact hB.mul (Rqc.isUnit_det_conjTranspose_unitary V)
     have hRu : IsUnit R.det := by
       rw [hQR, Matrix.det_mul] at hBV
       exact isUnit_of_mul_isUnit_right hBV
     have h1 : ∀ u : Rqc.UG d, pivotPowProd s (N * ((u : Matrix (Fin d) (Fin d) ℂ) * B) *
-        star (V : Matrix (Fin d) (Fin d) ℂ)) =
+        (V : Matrix (Fin d) (Fin d) ℂ)ᴴ) =
         pivotPowProd s (N * ((u * Q : Rqc.UG d) : Matrix (Fin d) (Fin d) ℂ)) *
           ∏ i, (‖R i i‖ ^ 2) ^ s i := by
       intro u
-      have : N * ((u : Matrix (Fin d) (Fin d) ℂ) * B) * star (V : Matrix (Fin d) (Fin d) ℂ) =
+      have : N * ((u : Matrix (Fin d) (Fin d) ℂ) * B) * (V : Matrix (Fin d) (Fin d) ℂ)ᴴ =
           N * ((u * Q : Rqc.UG d) : Matrix (Fin d) (Fin d) ℂ) * R := by
         rw [Matrix.mul_assoc, Matrix.mul_assoc, hQR, UnitaryGroup.mul_apply, Matrix.mul_assoc,
           Matrix.mul_assoc]
       rw [this, pivotPowProd_mul_upper s _ R _ hR hRu]
       rw [Matrix.det_mul]
       exact hN.mul (Rqc.isUnit_det_unitary _)
-    have h2 : pivotPowProd s (B * star (V : Matrix (Fin d) (Fin d) ℂ)) = ∏ i, (‖R i i‖ ^ 2) ^ s i := by
+    have h2 : pivotPowProd s (B * (V : Matrix (Fin d) (Fin d) ℂ)ᴴ) = ∏ i, (‖R i i‖ ^ 2) ^ s i := by
       rw [hQR, pivotPowProd_mul_upper s _ R (Rqc.isUnit_det_unitary Q) hR hRu, pivotPowProd_unitary, one_mul]
     simp_rw [h1]
     rw [integral_mul_const,
       integral_mul_right_eq_self (fun u : Rqc.UG d => pivotPowProd s (N * (u : Matrix (Fin d) (Fin d) ℂ))) Q,
       integral_pivotPowProd_mul, h2, mul_comm]
   have hint : Integrable (Function.uncurry fun (u V : Rqc.UG d) =>
-      pivotPowProd s (N * ((u : Matrix (Fin d) (Fin d) ℂ) * B) * star (V : Matrix (Fin d) (Fin d) ℂ)))
+      pivotPowProd s (N * ((u : Matrix (Fin d) (Fin d) ℂ) * B) * (V : Matrix (Fin d) (Fin d) ℂ)ᴴ))
       (Rqc.haarU.prod Rqc.haarU) := by
     refine Rqc.integrable_of_continuous _ (continuous_pivotPowProd s ?_ fun p => ?_)
     · exact (continuous_const.matrix_mul ((Rqc.continuous_coe.comp continuous_fst).matrix_mul
         continuous_const)).matrix_mul (Rqc.continuous_coe.comp continuous_snd).star
     · simp only [Matrix.det_mul]
-      exact ((hN.mul ((Rqc.isUnit_det_unitary p.1).mul hB))).mul (Rqc.isUnit_det_star_unitary p.2)
+      exact ((hN.mul ((Rqc.isUnit_det_unitary p.1).mul hB))).mul (Rqc.isUnit_det_conjTranspose_unitary p.2)
   calc ∫ u : Rqc.UG d, pivotTransform s ((N * ((u : Matrix (Fin d) (Fin d) ℂ) * B))ᴴ *
         (N * ((u : Matrix (Fin d) (Fin d) ℂ) * B))) ∂Rqc.haarU
       = ∫ u : Rqc.UG d, ∫ V : Rqc.UG d, pivotPowProd s (N * ((u : Matrix (Fin d) (Fin d) ℂ) * B) *
-          star (V : Matrix (Fin d) (Fin d) ℂ)) ∂Rqc.haarU ∂Rqc.haarU := by
+          (V : Matrix (Fin d) (Fin d) ℂ)ᴴ) ∂Rqc.haarU ∂Rqc.haarU := by
         simp_rw [pivotTransform_eq]
     _ = ∫ V : Rqc.UG d, ∫ u : Rqc.UG d, pivotPowProd s (N * ((u : Matrix (Fin d) (Fin d) ℂ) * B) *
-          star (V : Matrix (Fin d) (Fin d) ℂ)) ∂Rqc.haarU ∂Rqc.haarU :=
+          (V : Matrix (Fin d) (Fin d) ℂ)ᴴ) ∂Rqc.haarU ∂Rqc.haarU :=
         integral_integral_swap hint
-    _ = ∫ V : Rqc.UG d, pivotPowProd s (B * star (V : Matrix (Fin d) (Fin d) ℂ)) *
+    _ = ∫ V : Rqc.UG d, pivotPowProd s (B * (V : Matrix (Fin d) (Fin d) ℂ)ᴴ) *
           pivotTransform s (Nᴴ * N) ∂Rqc.haarU := by
         simp_rw [inner]
     _ = _ := by rw [integral_mul_const, ← pivotTransform_eq, mul_comm]
@@ -685,18 +685,18 @@ theorem schurC_inv {M : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ} (hM : M.PosDef) 
 def embedU (U' : Rqc.UG k) : Rqc.UG (k + 1) :=
   ⟨(Matrix.fromBlocks (1 : Matrix (Fin 1) (Fin 1) ℂ) 0 0 (U' : Matrix (Fin k) (Fin k) ℂ)).submatrix
       (splitZero k) (splitZero k), by
-    rw [Matrix.mem_unitaryGroup_iff, Matrix.star_eq_conjTranspose, conjTranspose_submatrix,
+    rw [mem_unitaryGroup_iff_mul_conjTranspose, conjTranspose_submatrix,
       submatrix_mul_equiv, Matrix.fromBlocks_conjTranspose, Matrix.fromBlocks_multiply]
-    have hU' : (U' : Matrix (Fin k) (Fin k) ℂ) * (U' : Matrix (Fin k) (Fin k) ℂ)ᴴ = 1 := by
-      rw [← Matrix.star_eq_conjTranspose]; exact Matrix.mem_unitaryGroup_iff.mp U'.2
+    have hU' : (U' : Matrix (Fin k) (Fin k) ℂ) * (U' : Matrix (Fin k) (Fin k) ℂ)ᴴ = 1 :=
+      mul_conjTranspose_self_of_mem_unitaryGroup U'.2
     simp [hU']⟩
 
 theorem cj_embedU_eq (U' : Rqc.UG k) (M : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ)
     (hM : M.IsHermitian) :
     Rqc.cj (embedU U') M =
-      (Matrix.fromBlocks (blockA M) (blockB M * star (U' : Matrix (Fin k) (Fin k) ℂ))
+      (Matrix.fromBlocks (blockA M) (blockB M * (U' : Matrix (Fin k) (Fin k) ℂ)ᴴ)
           ((U' : Matrix (Fin k) (Fin k) ℂ) * (blockB M)ᴴ)
-          ((U' : Matrix (Fin k) (Fin k) ℂ) * blockD M * star (U' : Matrix (Fin k) (Fin k) ℂ))
+          ((U' : Matrix (Fin k) (Fin k) ℂ) * blockD M * (U' : Matrix (Fin k) (Fin k) ℂ)ᴴ)
         ).submatrix (splitZero k) (splitZero k) := by
   have hA : (embedU U' : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ) =
       (Matrix.fromBlocks (1 : Matrix (Fin 1) (Fin 1) ℂ) 0 0
@@ -707,13 +707,13 @@ theorem cj_embedU_eq (U' : Rqc.UG k) (M : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ
     have hcomp : (splitZero k).symm ∘ (splitZero k) = id :=
       funext fun x => (splitZero k).symm_apply_apply x
     rw [hcomp, Matrix.submatrix_id_id]
-  have hstar : star (embedU U' : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ) =
+  have hstar : (embedU U' : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ)ᴴ =
       (Matrix.fromBlocks (1 : Matrix (Fin 1) (Fin 1) ℂ) 0 0
-        (star (U' : Matrix (Fin k) (Fin k) ℂ))).submatrix (splitZero k) (splitZero k) := by
-    rw [hA, Matrix.star_eq_conjTranspose, conjTranspose_submatrix, Matrix.fromBlocks_conjTranspose]
-    simp [← Matrix.star_eq_conjTranspose]
+        ((U' : Matrix (Fin k) (Fin k) ℂ)ᴴ)).submatrix (splitZero k) (splitZero k) := by
+    rw [hA, conjTranspose_submatrix, Matrix.fromBlocks_conjTranspose]
+    simp
   show (embedU U' : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ) * M *
-      star (embedU U' : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ) = _
+      (embedU U' : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ)ᴴ = _
   rw [hstar, hA]
   conv_lhs => rw [hM']
   rw [submatrix_mul_equiv, submatrix_mul_equiv]
@@ -737,24 +737,24 @@ theorem schurC_cj_embedU {M : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ} (hM : M.Po
   have hblockA : blockA (Rqc.cj (embedU U') M) = blockA M := by
     ext i j; simp [blockA, hcj00]
   have hblockB : blockB (Rqc.cj (embedU U') M) =
-      blockB M * star (U' : Matrix (Fin k) (Fin k) ℂ) := by
+      blockB M * (U' : Matrix (Fin k) (Fin k) ℂ)ᴴ := by
     ext i j
     have hij : i = 0 := Subsingleton.elim i 0
     subst hij
     rw [cj_embedU_eq U' M hM.1]
     simp [blockB, Matrix.submatrix_apply]
   have hblockD : blockD (Rqc.cj (embedU U') M) =
-      (U' : Matrix (Fin k) (Fin k) ℂ) * blockD M * star (U' : Matrix (Fin k) (Fin k) ℂ) := by
+      (U' : Matrix (Fin k) (Fin k) ℂ) * blockD M * (U' : Matrix (Fin k) (Fin k) ℂ)ᴴ := by
     ext i j
     rw [cj_embedU_eq U' M hM.1]
     simp [blockD, Matrix.submatrix_apply]
   rw [← schurC_eq_block _ hcjHerm (hcj00 ▸ h00), hblockA, hblockB, hblockD]
   rw [← schurC_eq_block M hM.1 h00]
-  have hBH : (blockB M * star (U' : Matrix (Fin k) (Fin k) ℂ))ᴴ =
+  have hBH : (blockB M * (U' : Matrix (Fin k) (Fin k) ℂ)ᴴ)ᴴ =
       (U' : Matrix (Fin k) (Fin k) ℂ) * (blockB M)ᴴ := by
     rw [Matrix.conjTranspose_mul]
     congr 1
-    rw [← Matrix.star_eq_conjTranspose, star_star]
+    exact Matrix.conjTranspose_conjTranspose _
   rw [hBH]
   unfold Rqc.cj
   simp only [Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_assoc]

@@ -23,7 +23,6 @@ private theorem EB_eig_nonneg (t : ℕ) (U : Fin t → Rqc.UG d) (i : Fin d) :
     0 ≤ Fluct.eig B t U i := by
   have hPSD : (Walk.X B t U).PosSemidef := by
     unfold Walk.X
-    rw [Matrix.star_eq_conjTranspose]
     exact Matrix.posSemidef_conjTranspose_mul_self _
   exact hPSD.eigenvalues_nonneg i
 

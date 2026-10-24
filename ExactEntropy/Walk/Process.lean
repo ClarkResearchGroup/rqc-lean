@@ -38,7 +38,7 @@ def W : (t : ℕ) → (Fin t → Rqc.UG d) → Matrix (Fin d) (Fin d) ℂ
 
 /-- the process `X_t = W_t† W_t` -/
 def X (t : ℕ) (U : Fin t → Rqc.UG d) : Matrix (Fin d) (Fin d) ℂ :=
-  star (W B t U) * W B t U
+  (W B t U)ᴴ * W B t U
 
 /-- the path measure: product Haar measure on `U(d)^t` -/
 def P (t : ℕ) : Measure (Fin t → Rqc.UG d) := Measure.pi fun _ => Rqc.haarU
@@ -88,18 +88,17 @@ theorem isUnit_W (hB : IsUnit B.det) (t : ℕ) (U : Fin t → Rqc.UG d) : IsUnit
 
 theorem X_posDef (hB : IsUnit B.det) (t : ℕ) (U : Fin t → Rqc.UG d) : (X B t U).PosDef := by
   unfold X
-  rw [Matrix.star_eq_conjTranspose]
   exact Matrix.PosDef.conjTranspose_mul_self _ (mulVec_injective_of_isUnit (isUnit_W B hB t U))
 
 theorem det_X (t : ℕ) (U : Fin t → Rqc.UG d) : (X B t U).det = (Bᴴ * B).det ^ t := by
   induction t with
   | zero => simp
   | succ t ih =>
-    have hX : X B (t + 1) U = star ((U 0 : Matrix (Fin d) (Fin d) ℂ) * B) * X B t (Fin.tail U) *
+    have hX : X B (t + 1) U = ((U 0 : Matrix (Fin d) (Fin d) ℂ) * B)ᴴ * X B t (Fin.tail U) *
         ((U 0 : Matrix (Fin d) (Fin d) ℂ) * B) := by
-      simp only [X, W_succ, star_mul, Matrix.mul_assoc]
+      simp only [X, W_succ, Matrix.conjTranspose_mul, Matrix.mul_assoc]
     rw [hX, Matrix.det_mul, Matrix.det_mul, ih, pow_succ]
-    simp only [Matrix.star_eq_conjTranspose, Matrix.det_conjTranspose, Matrix.det_mul,
+    simp only [Matrix.det_conjTranspose, Matrix.det_mul,
       Matrix.conjTranspose_mul] at *
     have hu := Rqc.star_det_mul_det_eq_one (U 0)
     linear_combination (star B.det * B.det * (star B.det * B.det) ^ t) * hu
@@ -136,7 +135,7 @@ theorem normSq_le_W (hB : IsUnit B.det) (t : ℕ) (U : Fin t → Rqc.UG d) (x : 
 /-- the quadratic form of `X_t` is `|W_t x|²` -/
 theorem X_quad (t : ℕ) (U : Fin t → Rqc.UG d) (x : Fin d → ℂ) :
     (star x ⬝ᵥ (X B t U *ᵥ x)).re = ∑ i, ‖(W B t U *ᵥ x) i‖ ^ 2 := by
-  rw [X, ← Matrix.mulVec_mulVec, Matrix.star_eq_conjTranspose, Matrix.dotProduct_mulVec,
+  rw [X, ← Matrix.mulVec_mulVec, Matrix.dotProduct_mulVec,
     ← Matrix.star_mulVec, ← re_star_dotProduct_self]
 
 /-- **Spectral bounds**: `a |x|² ≤ x† X_t x ≤ b |x|²` with `a = ‖B⁻¹‖_F^{-2t}`, `b = ‖B‖_F^{2t}`. -/

@@ -26,8 +26,8 @@ variable {d : ℕ}
 /-- the reflection `diag(1, …, −1, …, 1)` (sign flip at `k`) is unitary -/
 def reflectU (k : Fin d) : UG d :=
   ⟨Matrix.diagonal fun i => if i = k then (-1 : ℂ) else 1, by
-    rw [Matrix.mem_unitaryGroup_iff]
-    rw [Matrix.star_eq_conjTranspose, Matrix.diagonal_conjTranspose, Matrix.diagonal_mul_diagonal]
+    rw [mem_unitaryGroup_iff_mul_conjTranspose]
+    rw [Matrix.diagonal_conjTranspose, Matrix.diagonal_mul_diagonal]
     ext i j
     simp only [Matrix.diagonal_apply, Matrix.one_apply]
     by_cases hij : i = j
@@ -38,13 +38,13 @@ def reflectU (k : Fin d) : UG d :=
 /-- a permutation matrix is unitary -/
 def permU (σ : Equiv.Perm (Fin d)) : UG d :=
   ⟨σ.permMatrix ℂ, by
-    rw [Matrix.mem_unitaryGroup_iff, Matrix.star_eq_conjTranspose, Matrix.conjTranspose_permMatrix,
+    rw [mem_unitaryGroup_iff_mul_conjTranspose, Matrix.conjTranspose_permMatrix,
       ← Matrix.permMatrix_mul, inv_mul_cancel, Matrix.permMatrix_one]⟩
 
 /-- the phase `diag(1, …, i, …, 1)` at position `k` -/
 def phaseU (k : Fin d) : UG d :=
   ⟨Matrix.diagonal fun i => if i = k then Complex.I else 1, by
-    rw [Matrix.mem_unitaryGroup_iff, Matrix.star_eq_conjTranspose, Matrix.diagonal_conjTranspose,
+    rw [mem_unitaryGroup_iff_mul_conjTranspose, Matrix.diagonal_conjTranspose,
       Matrix.diagonal_mul_diagonal]
     ext i j
     simp only [Matrix.diagonal_apply, Matrix.one_apply]
@@ -79,10 +79,10 @@ theorem rotM_row_other (i j : Fin d) (a : Fin d) (hai : a ≠ i) (haj : a ≠ j)
   simp [rotM, hai, haj]
 
 theorem rotM_unitary (i j : Fin d) (hij : i ≠ j) : rotM i j ∈ Matrix.unitaryGroup (Fin d) ℂ := by
-  rw [Matrix.mem_unitaryGroup_iff]
+  rw [mem_unitaryGroup_iff_mul_conjTranspose]
   ext a b
   rw [Matrix.mul_apply]
-  simp only [Matrix.star_apply]
+  simp only [Matrix.conjTranspose_apply]
   -- evaluate the sum over `k` using the three row descriptions
   by_cases hai : a = i
   · subst hai
@@ -125,7 +125,7 @@ theorem eq_smul_one_of_comm_unitary (M : Matrix (Fin d) (Fin d) ℂ)
   have hoff : ∀ i j, i ≠ j → M i j = 0 := by
     intro i j hij
     have hk := congrFun (congrFun (h (reflectU j)) i) j
-    simp only [cj, reflectU, Matrix.star_eq_conjTranspose, Matrix.diagonal_conjTranspose,
+    simp only [cj, reflectU, Matrix.diagonal_conjTranspose,
       Matrix.mul_diagonal, Matrix.diagonal_mul] at hk
     simp only [hij, ite_false, one_mul] at hk
     -- hk : -(M i j) = M i j  (up to `star`)
@@ -135,7 +135,7 @@ theorem eq_smul_one_of_comm_unitary (M : Matrix (Fin d) (Fin d) ℂ)
   have hdiag : ∀ i j, M i i = M j j := by
     intro i j
     have hk := congrFun (congrFun (h (permU (Equiv.swap i j))) i) i
-    simp only [cj, permU, Matrix.star_eq_conjTranspose, Matrix.conjTranspose_permMatrix,
+    simp only [cj, permU, Matrix.conjTranspose_permMatrix,
       Equiv.Perm.permMatrix, PEquiv.mul_toMatrix_toPEquiv, PEquiv.toMatrix_toPEquiv_mul,
       Matrix.submatrix_apply, id, Equiv.swap_inv, Equiv.symm_swap, Equiv.swap_apply_left] at hk
     exact hk.symm
@@ -163,9 +163,9 @@ def swapOp : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ :=
 /-- entry formula for conjugation by a diagonal `D ⊗ D` -/
 theorem conj_diag_apply (φ : Fin d → ℂ) (T : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ)
     (i j k l : Fin d) :
-    ((Matrix.diagonal φ ⊗ₖ Matrix.diagonal φ) * T * star (Matrix.diagonal φ ⊗ₖ Matrix.diagonal φ))
+    ((Matrix.diagonal φ ⊗ₖ Matrix.diagonal φ) * T * (Matrix.diagonal φ ⊗ₖ Matrix.diagonal φ)ᴴ)
       (i, j) (k, l) = φ i * φ j * T (i, j) (k, l) * (star (φ k) * star (φ l)) := by
-  rw [Matrix.diagonal_kronecker_diagonal, Matrix.star_eq_conjTranspose, Matrix.diagonal_conjTranspose,
+  rw [Matrix.diagonal_kronecker_diagonal, Matrix.diagonal_conjTranspose,
     Matrix.mul_diagonal, Matrix.diagonal_mul]
   simp [star_mul', mul_assoc]
 
@@ -181,9 +181,9 @@ theorem permMatrix_kronecker (σ : Equiv.Perm (Fin d)) :
 /-- entry formula for conjugation by a permutation `P_σ ⊗ P_σ` -/
 theorem conj_perm_apply (σ : Equiv.Perm (Fin d)) (T : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ)
     (p q : Fin d × Fin d) :
-    ((σ.permMatrix ℂ ⊗ₖ σ.permMatrix ℂ) * T * star (σ.permMatrix ℂ ⊗ₖ σ.permMatrix ℂ)) p q
+    ((σ.permMatrix ℂ ⊗ₖ σ.permMatrix ℂ) * T * (σ.permMatrix ℂ ⊗ₖ σ.permMatrix ℂ)ᴴ) p q
       = T (Equiv.prodCongr σ σ p) (Equiv.prodCongr σ σ q) := by
-  rw [permMatrix_kronecker, Matrix.star_eq_conjTranspose, Matrix.conjTranspose_permMatrix]
+  rw [permMatrix_kronecker, Matrix.conjTranspose_permMatrix]
   simp only [Equiv.Perm.permMatrix, PEquiv.mul_toMatrix_toPEquiv, PEquiv.toMatrix_toPEquiv_mul,
     Matrix.submatrix_apply, id, Equiv.Perm.inv_def, Equiv.symm_symm]
 
@@ -214,7 +214,7 @@ theorem phase_ne_one {a b : ℕ} (ha : a ≤ 3) (hb : b ≤ 3) (hab : a ≠ b) :
 pair up to order -/
 theorem support_of_invariant (T : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ)
     (h : ∀ V : UG d, ((V : Matrix (Fin d) (Fin d) ℂ) ⊗ₖ (V : Matrix (Fin d) (Fin d) ℂ)) * T *
-      star ((V : Matrix (Fin d) (Fin d) ℂ) ⊗ₖ (V : Matrix (Fin d) (Fin d) ℂ)) = T)
+      ((V : Matrix (Fin d) (Fin d) ℂ) ⊗ₖ (V : Matrix (Fin d) (Fin d) ℂ))ᴴ = T)
     {i j k l : Fin d} (h1 : (k, l) ≠ (i, j)) (h2 : (k, l) ≠ (j, i)) : T (i, j) (k, l) = 0 := by
   obtain ⟨m, hm⟩ := exists_cnt_ne h1 h2
   have hV := congrFun (congrFun (h (phaseU m)) (i, j)) (k, l)
@@ -249,7 +249,7 @@ theorem exists_perm_pair {i j i' j' : Fin d} (hij : i ≠ j) (hij' : i' ≠ j') 
 /-- the structure theorem: a matrix commuting with all `V ⊗ V` is `x·1 + y·SWAP` -/
 theorem eq_of_invariant (T : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ)
     (h : ∀ V : UG d, ((V : Matrix (Fin d) (Fin d) ℂ) ⊗ₖ (V : Matrix (Fin d) (Fin d) ℂ)) * T *
-      star ((V : Matrix (Fin d) (Fin d) ℂ) ⊗ₖ (V : Matrix (Fin d) (Fin d) ℂ)) = T)
+      ((V : Matrix (Fin d) (Fin d) ℂ) ⊗ₖ (V : Matrix (Fin d) (Fin d) ℂ))ᴴ = T)
     (hd : 2 ≤ d) :
     ∃ x y : ℂ, T = x • (1 : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ) + y • swapOp := by
   -- permutation symmetry
@@ -288,10 +288,10 @@ theorem eq_of_invariant (T : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ)
     have hV := congrFun (congrFun (h (rotU i₀ j₀ hij₀)) (i₀, i₀)) (i₀, i₀)
     simp only [rotU] at hV
     -- expand the entry of the conjugation
-    have hexp : ((rotM i₀ j₀ ⊗ₖ rotM i₀ j₀) * T * star (rotM i₀ j₀ ⊗ₖ rotM i₀ j₀)) (i₀, i₀) (i₀, i₀)
+    have hexp : ((rotM i₀ j₀ ⊗ₖ rotM i₀ j₀) * T * (rotM i₀ j₀ ⊗ₖ rotM i₀ j₀)ᴴ) (i₀, i₀) (i₀, i₀)
         = ∑ c, ∑ e, (∑ a, ∑ b, rotM i₀ j₀ i₀ a * rotM i₀ j₀ i₀ b * T (a, b) (c, e)) *
             (star (rotM i₀ j₀ i₀ c) * star (rotM i₀ j₀ i₀ e)) := by
-      simp only [Matrix.mul_apply, Fintype.sum_prod_type, Matrix.kronecker_apply, Matrix.star_apply,
+      simp only [Matrix.mul_apply, Fintype.sum_prod_type, Matrix.kronecker_apply, Matrix.conjTranspose_apply,
         star_mul']
     rw [hexp] at hV
     have hstar : ∀ b, star (rotM i₀ j₀ i₀ b) = rotM i₀ j₀ i₀ b := by

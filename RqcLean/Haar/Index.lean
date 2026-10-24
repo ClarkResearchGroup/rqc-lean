@@ -151,12 +151,12 @@ variable {κ : Type*} [Fintype κ] [DecidableEq κ]
 /-- reindexing preserves unitarity -/
 theorem reindex_mem_unitary (e : ι ≃ κ) {U : Matrix ι ι ℂ} (hU : U ∈ unitary (Matrix ι ι ℂ)) :
     Matrix.reindex e e U ∈ unitary (Matrix κ κ ℂ) := by
-  rw [Unitary.mem_iff] at hU ⊢
+  rw [mem_unitary_iff_conjTranspose] at hU ⊢
   obtain ⟨h1, h2⟩ := hU
   refine ⟨?_, ?_⟩
-  · rw [← reindex_star_equiv, ← reindex_mul_equiv, h1]
+  · rw [← reindex_conjTranspose_equiv, ← reindex_mul_equiv, h1]
     simp [Matrix.reindex_apply]
-  · rw [← reindex_star_equiv, ← reindex_mul_equiv, h2]
+  · rw [← reindex_conjTranspose_equiv, ← reindex_mul_equiv, h2]
     simp [Matrix.reindex_apply]
 
 /-- The group isomorphism `U(ι) ≃* U(κ)` given by reindexing a matrix along `e : ι ≃ κ`. -/
@@ -206,7 +206,7 @@ end Reindex
 
 /-- `U X U†` on an arbitrary index type (`cj U X = cjι U X` for `UG d`) -/
 abbrev cjι (U : UGι ι) (X : Matrix ι ι ℂ) : Matrix ι ι ℂ :=
-  (U : Matrix ι ι ℂ) * X * star (U : Matrix ι ι ℂ)
+  (U : Matrix ι ι ℂ) * X * (U : Matrix ι ι ℂ)ᴴ
 
 /-- `cjι` is `cj` at the index type `Fin d` -/
 theorem cj_eq_cjι {d : ℕ} (U : UG d) (X : Matrix (Fin d) (Fin d) ℂ) : cj U X = cjι U X := rfl
@@ -223,7 +223,7 @@ theorem twirl_eq_twirlι {d : ℕ} (X : Matrix (Fin d) (Fin d) ℂ) : twirl X = 
 theorem reindex_cjι {κ : Type*} [Fintype κ] [DecidableEq κ] (e : ι ≃ κ) (U : UGι ι)
     (X : Matrix ι ι ℂ) :
     Matrix.reindex e e (cjι U X) = cjι (reindexUG e U) (Matrix.reindex e e X) := by
-  simp only [cjι, coe_reindexUG, reindex_mul_equiv, reindex_star_equiv]
+  simp only [cjι, coe_reindexUG, reindex_mul_equiv, reindex_conjTranspose_equiv]
 
 /-- The degree-one twirl on any finite index type: `∫ U X U† d haarι = (tr X / card ι) • 1`. -/
 theorem twirlι_eq (X : Matrix ι ι ℂ) :

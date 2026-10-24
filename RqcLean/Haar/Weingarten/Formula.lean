@@ -13,7 +13,7 @@ rows `i, i'` and which with the columns `j, j'`: `Wg d k τ σ = Wg d k σ τ`.
 
 ## Main results
 
-(`trace_star_permOp_mul_single` and `twirlK_single_apply`, the pairing of `P_σ` with a matrix unit and the
+(`trace_conjTranspose_permOp_mul_single` and `twirlK_single_apply`, the pairing of `P_σ` with a matrix unit and the
 entries of the twirl of a matrix unit, need no `k ≤ d` and live in `Weingarten/Basic`.)
 
 * `twirlK_eq_sum_Wg` (**Weingarten formula**, `k ≤ d`);
@@ -35,12 +35,12 @@ variable {d k : ℕ}
 /-- **Weingarten formula.**  For `k ≤ d` the degree-`k` twirl of `X` is
 `Σ_τ (Σ_σ Wg d k τ σ * tr (P_σ† X)) • P_τ`. -/
 theorem twirlK_eq_sum_Wg (h : k ≤ d) (X : Matrix (Idx d k) (Idx d k) ℂ) :
-    twirlK k X = ∑ τ, (∑ σ, Wg d k τ σ * trace (star (permOp d σ) * X)) • permOp d τ := by
+    twirlK k X = ∑ τ, (∑ σ, Wg d k τ σ * trace ((permOp d σ)ᴴ * X)) • permOp d τ := by
   obtain ⟨c, hc⟩ := exists_eq_sum_permOp_of_le h (twirlK_inCommutant (d := d) k X)
-  set b : Equiv.Perm (Fin k) → ℂ := fun σ => trace (star (permOp d σ) * X) with hb
+  set b : Equiv.Perm (Fin k) → ℂ := fun σ => trace ((permOp d σ)ᴴ * X) with hb
   have h1 : gram d k *ᵥ c = b := by
     funext σ
-    have h2 := trace_star_permOp_mul_twirlK (d := d) σ X
+    have h2 := trace_conjTranspose_permOp_mul_twirlK (d := d) σ X
     rw [hc] at h2
     simp only [Matrix.mul_sum, Matrix.mul_smul, Matrix.trace_sum, Matrix.trace_smul,
       ← gram_apply, smul_eq_mul] at h2
@@ -62,7 +62,7 @@ theorem integral_prod_mul_prod_star (h : k ≤ d) (i j i' j' : Idx d k) :
       = ∑ σ : Equiv.Perm (Fin k), ∑ τ : Equiv.Perm (Fin k),
           (if i' = i ∘ ⇑τ then 1 else 0) * (if j' = j ∘ ⇑σ then 1 else 0) * Wg d k τ σ := by
   rw [← twirlK_single_apply, twirlK_eq_sum_Wg h]
-  simp only [Matrix.sum_apply, Matrix.smul_apply, trace_star_permOp_mul_single, permOp_apply,
+  simp only [Matrix.sum_apply, Matrix.smul_apply, trace_conjTranspose_permOp_mul_single, permOp_apply,
     smul_eq_mul]
   rw [Finset.sum_comm]
   refine Finset.sum_congr rfl fun σ _ => ?_

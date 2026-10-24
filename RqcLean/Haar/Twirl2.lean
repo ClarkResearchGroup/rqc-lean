@@ -51,19 +51,19 @@ This is the case `X = A ⊗ B` of `twirl2_operator`. -/
 theorem twirl2g_eq (A B : Matrix (Fin d) (Fin d) ℂ) (hd : 2 ≤ d) :
     twirl2g A B = ((d * (A.trace * B.trace) - (A * B).trace) / (d * (d ^ 2 - 1))) • (1 : Matrix _ _ ℂ)
       + ((d * (A * B).trace - A.trace * B.trace) / (d * (d ^ 2 - 1))) • swapOp := by
-  have hpt : ∀ U : UG d, cj U A ⊗ₖ cj U B = twirl2op_kk U * (A ⊗ₖ B) * star (twirl2op_kk U) := by
+  have hpt : ∀ U : UG d, cj U A ⊗ₖ cj U B = twirl2op_kk U * (A ⊗ₖ B) * (twirl2op_kk U)ᴴ := by
     intro U
-    simp only [cj, twirl2op_kk, Matrix.star_eq_conjTranspose, Matrix.conjTranspose_kronecker,
+    simp only [cj, twirl2op_kk, Matrix.conjTranspose_kronecker,
       Matrix.mul_kronecker_mul]
   have h := twirl2_operator hd (A ⊗ₖ B)
   have h2 : twirl2g A B = Matrix.of fun p q => ∫ U : UG d,
-      (twirl2op_kk U * (A ⊗ₖ B) * star (twirl2op_kk U)) p q ∂haarU := by
+      (twirl2op_kk U * (A ⊗ₖ B) * (twirl2op_kk U)ᴴ) p q ∂haarU := by
     unfold twirl2g
     simp only [hpt]
   rw [h2]
   change (Matrix.of fun p q => ∫ U : UG d,
       (((U : Matrix (Fin d) (Fin d) ℂ) ⊗ₖ (U : Matrix (Fin d) (Fin d) ℂ)) * (A ⊗ₖ B) *
-        star ((U : Matrix (Fin d) (Fin d) ℂ) ⊗ₖ (U : Matrix (Fin d) (Fin d) ℂ))) p q ∂haarU) = _
+        ((U : Matrix (Fin d) (Fin d) ℂ) ⊗ₖ (U : Matrix (Fin d) (Fin d) ℂ))ᴴ) p q ∂haarU) = _
   rw [h, Matrix.trace_kronecker, twirl2op_trace_swapOp_mul_kronecker]
   have hd0 : (d : ℂ) ≠ 0 := natCast_ne_zero_of_two_le hd
   have hd1 : (d : ℂ) ^ 2 - 1 ≠ 0 := natCast_sq_sub_one_ne_zero hd
@@ -148,17 +148,17 @@ theorem integral_sum_kron (A B : Matrix (Fin d) (Fin d) ℂ) (f : Fin d × Fin d
   rfl
 
 theorem trace_XPYQ_pt (X Y P Q : Matrix (Fin d) (Fin d) ℂ) (U : UG d) :
-    (X * (star (U : Matrix (Fin d) (Fin d) ℂ) * P * (U : Matrix (Fin d) (Fin d) ℂ)) * Y
-        * (star (U : Matrix (Fin d) (Fin d) ℂ) * Q * (U : Matrix (Fin d) (Fin d) ℂ))).trace
+    (X * ((U : Matrix (Fin d) (Fin d) ℂ)ᴴ * P * (U : Matrix (Fin d) (Fin d) ℂ)) * Y
+        * ((U : Matrix (Fin d) (Fin d) ℂ)ᴴ * Q * (U : Matrix (Fin d) (Fin d) ℂ))).trace
       = ∑ p : Fin d × Fin d, ∑ q : Fin d × Fin d,
           (cj U X ⊗ₖ cj U Y) p q * (P q.1 p.2 * Q q.2 p.1) := by
-  have h1 : (X * (star (U : Matrix (Fin d) (Fin d) ℂ) * P * (U : Matrix (Fin d) (Fin d) ℂ)) * Y
-        * (star (U : Matrix (Fin d) (Fin d) ℂ) * Q * (U : Matrix (Fin d) (Fin d) ℂ))).trace
+  have h1 : (X * ((U : Matrix (Fin d) (Fin d) ℂ)ᴴ * P * (U : Matrix (Fin d) (Fin d) ℂ)) * Y
+        * ((U : Matrix (Fin d) (Fin d) ℂ)ᴴ * Q * (U : Matrix (Fin d) (Fin d) ℂ))).trace
       = ((cj U X * P) * (cj U Y * Q)).trace := by
-    rw [show X * (star (U : Matrix (Fin d) (Fin d) ℂ) * P * (U : Matrix (Fin d) (Fin d) ℂ)) * Y
-          * (star (U : Matrix (Fin d) (Fin d) ℂ) * Q * (U : Matrix (Fin d) (Fin d) ℂ))
-        = (X * star (U : Matrix (Fin d) (Fin d) ℂ) * P * (U : Matrix (Fin d) (Fin d) ℂ) * Y
-          * star (U : Matrix (Fin d) (Fin d) ℂ) * Q) * (U : Matrix (Fin d) (Fin d) ℂ) by
+    rw [show X * ((U : Matrix (Fin d) (Fin d) ℂ)ᴴ * P * (U : Matrix (Fin d) (Fin d) ℂ)) * Y
+          * ((U : Matrix (Fin d) (Fin d) ℂ)ᴴ * Q * (U : Matrix (Fin d) (Fin d) ℂ))
+        = (X * (U : Matrix (Fin d) (Fin d) ℂ)ᴴ * P * (U : Matrix (Fin d) (Fin d) ℂ) * Y
+          * (U : Matrix (Fin d) (Fin d) ℂ)ᴴ * Q) * (U : Matrix (Fin d) (Fin d) ℂ) by
           simp only [Matrix.mul_assoc],
       Matrix.trace_mul_comm]
     simp only [cj, Matrix.mul_assoc]
@@ -175,8 +175,8 @@ theorem trace_XPYQ_pt (X Y P Q : Matrix (Fin d) (Fin d) ℂ) (U : UG d) :
 
 /-- **Master formula.** `E tr(X V Y W)` with `V = U†PU`, `W = U†QU`. -/
 theorem integral_trace_XPYQ (X Y P Q : Matrix (Fin d) (Fin d) ℂ) (hd : 2 ≤ d) :
-    ∫ U : UG d, (X * (star (U : Matrix (Fin d) (Fin d) ℂ) * P * (U : Matrix (Fin d) (Fin d) ℂ)) * Y
-        * (star (U : Matrix (Fin d) (Fin d) ℂ) * Q * (U : Matrix (Fin d) (Fin d) ℂ))).trace ∂haarU
+    ∫ U : UG d, (X * ((U : Matrix (Fin d) (Fin d) ℂ)ᴴ * P * (U : Matrix (Fin d) (Fin d) ℂ)) * Y
+        * ((U : Matrix (Fin d) (Fin d) ℂ)ᴴ * Q * (U : Matrix (Fin d) (Fin d) ℂ))).trace ∂haarU
       = (X.trace * Y.trace * (P * Q).trace + (X * Y).trace * (P.trace * Q.trace)) / ((d : ℂ) ^ 2 - 1)
         - ((X * Y).trace * (P * Q).trace + X.trace * Y.trace * (P.trace * Q.trace))
           / ((d : ℂ) * ((d : ℂ) ^ 2 - 1)) := by
@@ -195,30 +195,30 @@ theorem integral_trace_XPYQ (X Y P Q : Matrix (Fin d) (Fin d) ℂ) (hd : 2 ≤ d
   ring
 
 theorem trace_mul_trace_pt (X Y P Q : Matrix (Fin d) (Fin d) ℂ) (U : UG d) :
-    (X * (star (U : Matrix (Fin d) (Fin d) ℂ) * P * (U : Matrix (Fin d) (Fin d) ℂ))).trace
-      * (Y * (star (U : Matrix (Fin d) (Fin d) ℂ) * Q * (U : Matrix (Fin d) (Fin d) ℂ))).trace
+    (X * ((U : Matrix (Fin d) (Fin d) ℂ)ᴴ * P * (U : Matrix (Fin d) (Fin d) ℂ))).trace
+      * (Y * ((U : Matrix (Fin d) (Fin d) ℂ)ᴴ * Q * (U : Matrix (Fin d) (Fin d) ℂ))).trace
       = ∑ p : Fin d × Fin d, ∑ q : Fin d × Fin d,
           (cj U X ⊗ₖ cj U Y) p q * (P q.1 p.1 * Q q.2 p.2) := by
   have h1 : ∀ M : Matrix (Fin d) (Fin d) ℂ,
-      (M * (star (U : Matrix (Fin d) (Fin d) ℂ) * P * (U : Matrix (Fin d) (Fin d) ℂ))).trace
+      (M * ((U : Matrix (Fin d) (Fin d) ℂ)ᴴ * P * (U : Matrix (Fin d) (Fin d) ℂ))).trace
         = ∑ i, ∑ j, cj U M i j * P j i := by
     intro M
-    rw [show M * (star (U : Matrix (Fin d) (Fin d) ℂ) * P * (U : Matrix (Fin d) (Fin d) ℂ))
-        = (M * star (U : Matrix (Fin d) (Fin d) ℂ) * P) * (U : Matrix (Fin d) (Fin d) ℂ) by
+    rw [show M * ((U : Matrix (Fin d) (Fin d) ℂ)ᴴ * P * (U : Matrix (Fin d) (Fin d) ℂ))
+        = (M * (U : Matrix (Fin d) (Fin d) ℂ)ᴴ * P) * (U : Matrix (Fin d) (Fin d) ℂ) by
           simp only [Matrix.mul_assoc],
       Matrix.trace_mul_comm,
-      show (U : Matrix (Fin d) (Fin d) ℂ) * (M * star (U : Matrix (Fin d) (Fin d) ℂ) * P)
+      show (U : Matrix (Fin d) (Fin d) ℂ) * (M * (U : Matrix (Fin d) (Fin d) ℂ)ᴴ * P)
         = (cj U M) * P by simp only [cj, Matrix.mul_assoc]]
     simp only [Matrix.trace, Matrix.diag, Matrix.mul_apply]
   have h2 : ∀ M : Matrix (Fin d) (Fin d) ℂ,
-      (M * (star (U : Matrix (Fin d) (Fin d) ℂ) * Q * (U : Matrix (Fin d) (Fin d) ℂ))).trace
+      (M * ((U : Matrix (Fin d) (Fin d) ℂ)ᴴ * Q * (U : Matrix (Fin d) (Fin d) ℂ))).trace
         = ∑ i, ∑ j, cj U M i j * Q j i := by
     intro M
-    rw [show M * (star (U : Matrix (Fin d) (Fin d) ℂ) * Q * (U : Matrix (Fin d) (Fin d) ℂ))
-        = (M * star (U : Matrix (Fin d) (Fin d) ℂ) * Q) * (U : Matrix (Fin d) (Fin d) ℂ) by
+    rw [show M * ((U : Matrix (Fin d) (Fin d) ℂ)ᴴ * Q * (U : Matrix (Fin d) (Fin d) ℂ))
+        = (M * (U : Matrix (Fin d) (Fin d) ℂ)ᴴ * Q) * (U : Matrix (Fin d) (Fin d) ℂ) by
           simp only [Matrix.mul_assoc],
       Matrix.trace_mul_comm,
-      show (U : Matrix (Fin d) (Fin d) ℂ) * (M * star (U : Matrix (Fin d) (Fin d) ℂ) * Q)
+      show (U : Matrix (Fin d) (Fin d) ℂ) * (M * (U : Matrix (Fin d) (Fin d) ℂ)ᴴ * Q)
         = (cj U M) * Q by simp only [cj, Matrix.mul_assoc]]
     simp only [Matrix.trace, Matrix.diag, Matrix.mul_apply]
   rw [h1, h2, Finset.sum_mul_sum]
@@ -229,8 +229,8 @@ theorem trace_mul_trace_pt (X Y P Q : Matrix (Fin d) (Fin d) ℂ) (U : UG d) :
 
 /-- **Master formula.** `E tr(X U†PU) tr(Y U†QU)`. -/
 theorem integral_trace_mul_trace (X Y P Q : Matrix (Fin d) (Fin d) ℂ) (hd : 2 ≤ d) :
-    ∫ U : UG d, (X * (star (U : Matrix (Fin d) (Fin d) ℂ) * P * (U : Matrix (Fin d) (Fin d) ℂ))).trace
-        * (Y * (star (U : Matrix (Fin d) (Fin d) ℂ) * Q * (U : Matrix (Fin d) (Fin d) ℂ))).trace ∂haarU
+    ∫ U : UG d, (X * ((U : Matrix (Fin d) (Fin d) ℂ)ᴴ * P * (U : Matrix (Fin d) (Fin d) ℂ))).trace
+        * (Y * ((U : Matrix (Fin d) (Fin d) ℂ)ᴴ * Q * (U : Matrix (Fin d) (Fin d) ℂ))).trace ∂haarU
       = (((d : ℂ) * (P.trace * Q.trace) - (P * Q).trace) * (X.trace * Y.trace)
           + ((d : ℂ) * (P * Q).trace - P.trace * Q.trace) * (X * Y).trace)
         / ((d : ℂ) * ((d : ℂ) ^ 2 - 1)) := by
@@ -275,13 +275,13 @@ theorem integral_trace_cj_mul_trace (X Y P Q : Matrix (Fin d) (Fin d) ℂ) (hd :
 /-- `E_U tr(A U† X U)² = x_A (tr X)² + y_A tr X²` (Weingarten coefficients of `A`): the case
 `(X, Y, P, Q) = (A, A, X, X)` of `integral_trace_mul_trace`. -/
 theorem integral_trace_conj_sq (A X : Matrix (Fin d) (Fin d) ℂ) (hd : 2 ≤ d) :
-    ∫ U : UG d, (A * (star (U : Matrix (Fin d) (Fin d) ℂ) * X * (U : Matrix (Fin d) (Fin d) ℂ))).trace ^ 2 ∂haarU
+    ∫ U : UG d, (A * ((U : Matrix (Fin d) (Fin d) ℂ)ᴴ * X * (U : Matrix (Fin d) (Fin d) ℂ))).trace ^ 2 ∂haarU
       = ((d * A.trace ^ 2 - (A * A).trace) / (d * (d ^ 2 - 1))) * X.trace ^ 2
         + ((d * (A * A).trace - A.trace ^ 2) / (d * (d ^ 2 - 1))) * (X * X).trace := by
   have e : ∀ U : UG d,
-      (A * (star (U : Matrix (Fin d) (Fin d) ℂ) * X * (U : Matrix (Fin d) (Fin d) ℂ))).trace ^ 2
-        = (A * (star (U : Matrix (Fin d) (Fin d) ℂ) * X * (U : Matrix (Fin d) (Fin d) ℂ))).trace
-          * (A * (star (U : Matrix (Fin d) (Fin d) ℂ) * X * (U : Matrix (Fin d) (Fin d) ℂ))).trace :=
+      (A * ((U : Matrix (Fin d) (Fin d) ℂ)ᴴ * X * (U : Matrix (Fin d) (Fin d) ℂ))).trace ^ 2
+        = (A * ((U : Matrix (Fin d) (Fin d) ℂ)ᴴ * X * (U : Matrix (Fin d) (Fin d) ℂ))).trace
+          * (A * ((U : Matrix (Fin d) (Fin d) ℂ)ᴴ * X * (U : Matrix (Fin d) (Fin d) ℂ))).trace :=
     fun U => sq _
   simp_rw [e]
   rw [integral_trace_mul_trace A A X X hd]
@@ -292,8 +292,8 @@ theorem integral_trace_conj_sq (A X : Matrix (Fin d) (Fin d) ℂ) (hd : 2 ≤ d)
 
 /-- `E_U tr(A V A V)`, `V = U† X U`: the case `(X, Y, P, Q) = (A, A, X, X)` of `integral_trace_XPYQ`. -/
 theorem integral_trace_conj_AVAV (A X : Matrix (Fin d) (Fin d) ℂ) (hd : 2 ≤ d) :
-    ∫ U : UG d, (A * (star (U : Matrix (Fin d) (Fin d) ℂ) * X * (U : Matrix (Fin d) (Fin d) ℂ))
-        * A * (star (U : Matrix (Fin d) (Fin d) ℂ) * X * (U : Matrix (Fin d) (Fin d) ℂ))).trace ∂haarU
+    ∫ U : UG d, (A * ((U : Matrix (Fin d) (Fin d) ℂ)ᴴ * X * (U : Matrix (Fin d) (Fin d) ℂ))
+        * A * ((U : Matrix (Fin d) (Fin d) ℂ)ᴴ * X * (U : Matrix (Fin d) (Fin d) ℂ))).trace ∂haarU
       = ((d * A.trace ^ 2 - (A * A).trace) / (d * (d ^ 2 - 1))) * (X * X).trace
         + ((d * (A * A).trace - A.trace ^ 2) / (d * (d ^ 2 - 1))) * X.trace ^ 2 := by
   rw [integral_trace_XPYQ A A X X hd]

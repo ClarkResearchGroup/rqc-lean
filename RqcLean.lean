@@ -44,6 +44,7 @@ import RqcLean.Haar.Weingarten.Lie
 import RqcLean.Haar.Weingarten.Newton
 import RqcLean.Haar.Weingarten.Polarization
 import RqcLean.Haar.Weingarten.Torus
+import RqcLean.Matrix.Adjoint
 import RqcLean.Matrix.AffSq
 import RqcLean.Matrix.Basic
 import RqcLean.Matrix.Bicommutant

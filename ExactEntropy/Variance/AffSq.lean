@@ -26,16 +26,13 @@ variable {d : ℕ}
 
 local notation "𝕄" => Matrix (Fin d) (Fin d) ℂ
 
-theorem star_mem {V : 𝕄} (hV : V ∈ unitaryGroup (Fin d) ℂ) : star V ∈ unitaryGroup (Fin d) ℂ :=
-  Unitary.star_mem hV
-
 /-- Step bound for the moment variance bound: `A = 1 + C`, `−ε ⪯ C ⪯ ε`, `R` unitary:
 `affSq A (R A Rᴴ − A) ≤ (2 ε hs(R − 1)/(1−ε))²`. -/
 theorem affSq_step {C R : 𝕄} {ε : ℝ} (hε1 : ε < 1) (hC : Cᴴ = C)
     (hup : (ε • (1 : 𝕄) - C).PosSemidef) (hlo : (ε • (1 : 𝕄) + C).PosSemidef)
     (hR : R ∈ unitaryGroup (Fin d) ℂ) :
     affSq (1 + C) (R * (1 + C) * Rᴴ - (1 + C)) ≤ (2 * ε * hs (R - 1) / (1 - ε)) ^ 2 := by
-  have hR1 : R * star R = 1 := mem_unitaryGroup_iff.mp hR
+  have hR1 : R * Rᴴ = 1 := mul_conjTranspose_self_of_mem_unitaryGroup hR
   have hA : (1 + C)ᴴ = 1 + C := by rw [conjTranspose_add, conjTranspose_one, hC]
   have hE : (R * (1 + C) * Rᴴ - (1 + C))ᴴ = R * (1 + C) * Rᴴ - (1 + C) := by
     rw [conjTranspose_sub, conjTranspose_mul, conjTranspose_mul, conjTranspose_conjTranspose, hA]
@@ -48,14 +45,12 @@ theorem affSq_step {C R : 𝕄} {ε : ℝ} (hε1 : ε < 1) (hC : Cᴴ = C)
   have hA' : (1 + C).IsHermitian := hA
   have h := affSq_le_of_ge hA' h1ε hge hE
   -- diagonalise C
-  have hEeq : R * (1 + C) * Rᴴ - (1 + C) = ((R - 1) * C - C * (R - 1)) * star R := by
-    have : Rᴴ = star R := rfl
-    rw [this]
+  have hEeq : R * (1 + C) * Rᴴ - (1 + C) = ((R - 1) * C - C * (R - 1)) * Rᴴ := by
     simp only [Matrix.mul_add, Matrix.add_mul, Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_one,
       Matrix.one_mul, Matrix.mul_assoc, hR1]
     abel
   have hfE : Rqc.frobSq (R * (1 + C) * Rᴴ - (1 + C)) ≤ (2 * ε) ^ 2 * Rqc.frobSq (R - 1) := by
-    rw [hEeq, frobSq_mul_right (star_mem hR)]
+    rw [hEeq, frobSq_mul_right (conjTranspose_mem_unitaryGroup hR)]
     have hCe := spec_eq (show C.IsHermitian from hC)
     have hVu := (Matrix.IsHermitian.eigenvectorUnitary (show C.IsHermitian from hC)).2
     have hγ : ∀ i, |Matrix.IsHermitian.eigenvalues (show C.IsHermitian from hC) i| ≤ ε := by
@@ -80,18 +75,17 @@ theorem affSq_step {C R : 𝕄} {ε : ℝ} (hε1 : ε < 1) (hC : Cᴴ = C)
 /-- `hs(uᴴ v − 1) = hs(v − u)`, and the step bound in `u, v` form. -/
 theorem hs_conj_sub {u v : 𝕄} (hu : u ∈ unitaryGroup (Fin d) ℂ) :
     hs (uᴴ * v - 1) = hs (u - v) := by
-  have h1 : star u * u = 1 := mem_unitaryGroup_iff'.mp hu
-  have : uᴴ * v - 1 = star u * (v - u) := by
-    rw [Matrix.mul_sub, h1]; rfl
-  rw [this, hs, frobSq_mul_left (star_mem hu), hs_sub_comm]; rfl
+  have h1 : uᴴ * u = 1 := conjTranspose_mul_self_of_mem_unitaryGroup hu
+  have : uᴴ * v - 1 = uᴴ * (v - u) := by
+    rw [Matrix.mul_sub, h1]
+  rw [this, hs, frobSq_mul_left (conjTranspose_mem_unitaryGroup hu), hs_sub_comm]; rfl
 
 theorem affSq_step_uv {C u v : 𝕄} {ε : ℝ} (hε1 : ε < 1) (hC : Cᴴ = C)
     (hup : (ε • (1 : 𝕄) - C).PosSemidef) (hlo : (ε • (1 : 𝕄) + C).PosSemidef)
     (hu : u ∈ unitaryGroup (Fin d) ℂ) (hv : v ∈ unitaryGroup (Fin d) ℂ) :
     affSq (1 + C) ((uᴴ * v) * (1 + C) * (uᴴ * v)ᴴ - (1 + C)) ≤
       (2 * ε * hs (u - v) / (1 - ε)) ^ 2 := by
-  have := affSq_step hε1 hC hup hlo (mul_mem (star_mem hu) hv)
-  simp only [Matrix.star_eq_conjTranspose] at this
+  have := affSq_step hε1 hC hup hlo (mul_mem (conjTranspose_mem_unitaryGroup hu) hv)
   rwa [hs_conj_sub hu] at this
 
 end Variance

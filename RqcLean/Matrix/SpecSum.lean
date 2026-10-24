@@ -7,6 +7,7 @@ import Mathlib.Topology.ContinuousMap.Weierstrass
 import Mathlib.Topology.UniformSpace.UniformApproximation
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.MeasureTheory.Constructions.BorelSpace.Real
+import RqcLean.Matrix.Adjoint
 
 /-!
 # Continuity of spectral sums
@@ -75,12 +76,12 @@ theorem specSum_pow {X : Matrix (Fin d) (Fin d) ℂ} (hX : X.IsHermitian) (k : �
   rw [specSum_of_isHermitian hX]
   have hXk : X ^ k = (hX.eigenvectorUnitary : Matrix (Fin d) (Fin d) ℂ) *
       diagonal (fun i => ((hX.eigenvalues i : ℂ)) ^ k) *
-      star (hX.eigenvectorUnitary : Matrix (Fin d) (Fin d) ℂ) := by
+      (hX.eigenvectorUnitary : Matrix (Fin d) (Fin d) ℂ)ᴴ := by
     conv_lhs => rw [hX.spectral_theorem]
     rw [← map_pow, diagonal_pow, Unitary.conjStarAlgAut_apply]
     rfl
-  rw [hXk, trace_mul_comm, ← mul_assoc, Unitary.coe_star_mul_self, one_mul, trace_diagonal,
-    Complex.re_sum]
+  rw [hXk, trace_mul_comm, ← mul_assoc, conjTranspose_mul_self_of_mem_unitaryGroup hX.eigenvectorUnitary.2,
+    one_mul, trace_diagonal, Complex.re_sum]
   simp [← Complex.ofReal_pow]
 
 /-- For a polynomial `p`, `Σ p(λᵢ) = Re tr p(X)`. -/

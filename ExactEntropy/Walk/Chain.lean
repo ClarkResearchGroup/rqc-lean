@@ -102,7 +102,7 @@ variable {d : ℕ} (B : Matrix (Fin d) (Fin d) ℂ)
 theorem X_cons (t : ℕ) (u : UG d) (V : Fin t → UG d) :
     X B (t + 1) (Fin.cons u V) = HaarStep.step B u (X B t V) := by
   unfold X HaarStep.step
-  rw [W_cons, star_mul, star_mul]
+  rw [W_cons, Matrix.conjTranspose_mul, Matrix.conjTranspose_mul]
   simp only [Matrix.mul_assoc]
 
 /-- the walk is the `Rqc.Chain` of `step B` from `1` (read with the newest gate first) -/

@@ -107,17 +107,17 @@ theorem InCommutant.lieAct_comm_of_curve {Z : Matrix (Idx d k) (Idx d k) ℂ} (h
 `P` a self-adjoint idempotent, `X` skew-adjoint, `P X = X P = X` and `X² = -P`, the curve
 `1 + (cos t - 1) P + sin t X` is unitary -/
 theorem exists_unitary_curve_rot (P X : Matrix (Fin d) (Fin d) ℂ)
-    (hP : star P = P) (hPP : P * P = P) (hX : star X = -X) (hPX : P * X = X) (hXP : X * P = X)
+    (hP : Pᴴ = P) (hPP : P * P = P) (hX : Xᴴ = -X) (hPX : P * X = X) (hXP : X * P = X)
     (hXX : X * X = -P) :
     ∃ γ : ℝ → UG d, γ 0 = 1 ∧
       ∀ a b, HasDerivAt (fun t => (γ t : Matrix (Fin d) (Fin d) ℂ) a b) (X a b) 0 := by
   have key : ∀ c s : ℂ, star c = c → star s = s → c ^ 2 + s ^ 2 = 1 →
       (1 + (c - 1) • P + s • X) ∈ Matrix.unitaryGroup (Fin d) ℂ := by
     intro c s hc hs hcs
-    rw [Matrix.mem_unitaryGroup_iff]
-    have hstar : star (1 + (c - 1) • P + s • X) = 1 + (c - 1) • P - s • X := by
-      rw [star_add, star_add, star_one, star_smul, star_smul, star_sub, star_one, hc, hs, hP, hX,
-        smul_neg]
+    rw [mem_unitaryGroup_iff_mul_conjTranspose]
+    have hstar : (1 + (c - 1) • P + s • X)ᴴ = 1 + (c - 1) • P - s • X := by
+      rw [Matrix.conjTranspose_add, Matrix.conjTranspose_add, Matrix.conjTranspose_one,
+        Matrix.conjTranspose_smul, Matrix.conjTranspose_smul, star_sub, star_one, hc, hs, hP, hX, smul_neg]
       abel
     rw [hstar]
     simp only [add_mul, mul_add, sub_eq_add_neg, mul_neg, neg_mul, one_mul, mul_one, Matrix.smul_mul,
@@ -193,12 +193,12 @@ theorem InCommutant.lieAct_comm_single_of_ne {Z : Matrix (Idx d k) (Idx d k) ℂ
   set P : Matrix (Fin d) (Fin d) ℂ := Matrix.single a a 1 + Matrix.single b b 1 with hPdef
   set J : Matrix (Fin d) (Fin d) ℂ := Matrix.single b a 1 - Matrix.single a b 1 with hJdef
   set K : Matrix (Fin d) (Fin d) ℂ := Matrix.single a b 1 + Matrix.single b a 1 with hKdef
-  have hP : Star.star P = P := by
-    simp [hPdef, Matrix.star_eq_conjTranspose, star_add]
+  have hP : Pᴴ = P := by
+    simp [hPdef]
   have hPP : P * P = P := by
     simp [hPdef, add_mul, mul_add, hab, hba]
-  have hJ : Star.star J = -J := by
-    simp [hJdef, Matrix.star_eq_conjTranspose]
+  have hJ : Jᴴ = -J := by
+    simp [hJdef]
   have hPJ : P * J = J := by
     simp [hPdef, hJdef, add_mul, mul_sub, hab, hba]
   have hJP : J * P = J := by
@@ -207,10 +207,10 @@ theorem InCommutant.lieAct_comm_single_of_ne {Z : Matrix (Idx d k) (Idx d k) ℂ
   have hJJ : J * J = -P := by
     simp [hJdef, hPdef, sub_mul, mul_sub, hab, hba]
     abel
-  have hK : Star.star (Complex.I • K) = -(Complex.I • K) := by
-    have hKs : Star.star K = K := by
-      simp [hKdef, Matrix.star_eq_conjTranspose, add_comm]
-    rw [star_smul, hKs]
+  have hK : (Complex.I • K)ᴴ = -(Complex.I • K) := by
+    have hKs : Kᴴ = K := by
+      simp [hKdef, add_comm]
+    rw [Matrix.conjTranspose_smul, hKs]
     simp
   have hPK : P * (Complex.I • K) = Complex.I • K := by
     simp [hPdef, hKdef, add_mul, mul_add, hab, hba]

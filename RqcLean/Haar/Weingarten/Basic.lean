@@ -17,16 +17,16 @@ Weingarten formula for the twirl and the resulting formula for the moments.
 * `Idx d k := Fin k → Fin d` is the index set of `(ℂ^d)^{⊗k}`; operators on it are
   `Matrix (Idx d k) (Idx d k) ℂ`.
 * `tpow k A` is the `k`-fold Kronecker power, `(tpow k A) i j = ∏ m, A (i m) (j m)`; it is multiplicative
-  (`tpow_mul`), compatible with `1`, `star` and unitarity.  The unitary `U : UG d` enters through the
+  (`tpow_mul`), compatible with `1`, `ᴴ` and unitarity.  The unitary `U : UG d` enters through the
   coercion `(U : Matrix (Fin d) (Fin d) ℂ)`.
 * `permOp d σ` for `σ : Equiv.Perm (Fin k)` is the permutation operator
   `(permOp d σ) i j = if j = i ∘ σ then 1 else 0`.  Then `permOp d σ * permOp d τ = permOp d (σ * τ)`
-  (`permOp_mul`, with `(σ * τ) m = σ (τ m)`), `permOp d 1 = 1` and `star (permOp d σ) = permOp d σ⁻¹`
-  (`star_permOp`); `permOp d σ` commutes with every `tpow k A` (`permOp_mul_tpow`).
+  (`permOp_mul`, with `(σ * τ) m = σ (τ m)`), `permOp d 1 = 1` and `(permOp d σ)ᴴ = permOp d σ⁻¹`
+  (`conjTranspose_permOp`); `permOp d σ` commutes with every `tpow k A` (`permOp_mul_tpow`).
 * `InCommutant d k Z` says that `Z` commutes with `tpow k U` for every `U : UG d`.
-* `twirlK k X` is the entrywise Haar integral `∫ tpow k U * X * star (tpow k U) dU`
-  (`Matrix.of fun i j => ∫ U, (tpow k U * X * star (tpow k U)) i j ∂haarU`).
-* `gram d k σ τ = trace (star (permOp d σ) * permOp d τ)` (`gram_apply`; it equals
+* `twirlK k X` is the entrywise Haar integral `∫ tpow k U * X * (tpow k U)ᴴ dU`
+  (`Matrix.of fun i j => ∫ U, (tpow k U * X * (tpow k U)ᴴ) i j ∂haarU`).
+* `gram d k σ τ = trace ((permOp d σ)ᴴ * permOp d τ)` (`gram_apply`; it equals
   `d ^ #cycles(σ⁻¹ * τ)`), a matrix indexed by `Equiv.Perm (Fin k)`, and `Wg d k := (gram d k)⁻¹`
   (matrix inverse; the Weingarten matrix).  For `k ≤ d` the Gram matrix is invertible and `Wg d k` is
   its honest inverse; for `k > d` the permutation operators are linearly dependent (the antisymmetrizer
@@ -40,17 +40,17 @@ Weingarten formula for the twirl and the resulting formula for the moments.
 
 ## Main results of this module
 
-* `tpow_mul`, `tpow_one`, `star_tpow`, `star_tpow_mul_tpow`, `tpow_mul_star_tpow`,
+* `tpow_mul`, `tpow_one`, `conjTranspose_tpow`, `conjTranspose_tpow_mul_tpow`, `tpow_mul_conjTranspose_tpow`,
   `tpow_mem_unitaryGroup`, `tpow_unitary_mul`: algebra of `tpow`; `continuous_tpow`,
   `continuous_tpow_conj`: continuity in `U`;
-* `permOp_mul`, `permOp_one`, `star_permOp`, `permOp_mul_tpow`, `permOp_unitary_comm`,
+* `permOp_mul`, `permOp_one`, `conjTranspose_permOp`, `permOp_mul_tpow`, `permOp_unitary_comm`,
   `permOp_inCommutant`; `inCommutant_one` and closure of `InCommutant` under `+`, `-`, scalars, finite
-  sums and `star` (`InCommutant.add`, `.smul`, `.sub`, `inCommutant_sum`, `InCommutant.star`);
+  sums and `ᴴ` (`InCommutant.add`, `.smul`, `.sub`, `inCommutant_sum`, `InCommutant.conjTranspose`);
 * `twirlK_inCommutant`: the twirl lies in the commutant;
 * `twirlK_eq_self`: the twirl fixes the commutant;
 * `trace_mul_twirlK`: `trace (Y * twirlK k X) = trace (Y * X)` for `Y` in the commutant, and its case
-  `trace_star_permOp_mul_twirlK`;
-* `trace_star_permOp_mul_single`, `twirlK_single_apply`: the pairing of `P_σ` with a matrix unit, and the
+  `trace_conjTranspose_permOp_mul_twirlK`;
+* `trace_conjTranspose_permOp_mul_single`, `twirlK_single_apply`: the pairing of `P_σ` with a matrix unit, and the
   entries of the twirl of a matrix unit (the moments `∫ ∏ U (i m) (j m) * conj (U (i' m) (j' m))`);
 * `gram_eq_trace_permOp`, `trace_permOp`, `trace_permOp_inv`, `Wg_mul_gram`, `gram_mul_Wg` (the latter
   two assume `IsUnit (gram d k).det`; invertibility for `k ≤ d` is proved in a later module);
@@ -95,22 +95,22 @@ theorem tpow_one (k : ℕ) : tpow k (1 : Matrix (Fin d) (Fin d) ℂ) = 1 := by
     rw [ite_eq_right_iff.mpr (fun h' => absurd h' h)]
     exact Finset.prod_eq_zero (Finset.mem_univ m) (by simp [hm])
 
-theorem star_tpow (k : ℕ) (A : Matrix (Fin d) (Fin d) ℂ) : star (tpow k A) = tpow k (star A) := by
+theorem conjTranspose_tpow (k : ℕ) (A : Matrix (Fin d) (Fin d) ℂ) : (tpow k A)ᴴ = tpow k (Aᴴ) := by
   ext i j
-  simp only [tpow, Matrix.star_apply, Matrix.of_apply, star_prod]
+  simp only [tpow, Matrix.conjTranspose_apply, Matrix.of_apply, star_prod]
 
-theorem star_tpow_mul_tpow (k : ℕ) (U : UG d) :
-    star (tpow k (U : Matrix (Fin d) (Fin d) ℂ)) * tpow k (U : Matrix (Fin d) (Fin d) ℂ) = 1 := by
-  rw [star_tpow, ← tpow_mul, Matrix.mem_unitaryGroup_iff'.mp U.2, tpow_one]
+theorem conjTranspose_tpow_mul_tpow (k : ℕ) (U : UG d) :
+    (tpow k (U : Matrix (Fin d) (Fin d) ℂ))ᴴ * tpow k (U : Matrix (Fin d) (Fin d) ℂ) = 1 := by
+  rw [conjTranspose_tpow, ← tpow_mul, conjTranspose_mul_self_of_mem_unitaryGroup U.2, tpow_one]
 
-theorem tpow_mul_star_tpow (k : ℕ) (U : UG d) :
-    tpow k (U : Matrix (Fin d) (Fin d) ℂ) * star (tpow k (U : Matrix (Fin d) (Fin d) ℂ)) = 1 := by
-  rw [star_tpow, ← tpow_mul, Matrix.mem_unitaryGroup_iff.mp U.2, tpow_one]
+theorem tpow_mul_conjTranspose_tpow (k : ℕ) (U : UG d) :
+    tpow k (U : Matrix (Fin d) (Fin d) ℂ) * (tpow k (U : Matrix (Fin d) (Fin d) ℂ))ᴴ = 1 := by
+  rw [conjTranspose_tpow, ← tpow_mul, mul_conjTranspose_self_of_mem_unitaryGroup U.2, tpow_one]
 
 /-- `tpow k` of a unitary matrix is unitary -/
 theorem tpow_mem_unitaryGroup (k : ℕ) (U : UG d) :
     tpow k (U : Matrix (Fin d) (Fin d) ℂ) ∈ Matrix.unitaryGroup (Idx d k) ℂ :=
-  Matrix.mem_unitaryGroup_iff'.mpr (star_tpow_mul_tpow k U)
+  mem_unitaryGroup_iff_conjTranspose_mul.mpr (conjTranspose_tpow_mul_tpow k U)
 
 theorem tpow_unitary_mul (k : ℕ) (V U : UG d) :
     tpow k ((V * U : UG d) : Matrix (Fin d) (Fin d) ℂ)
@@ -125,7 +125,7 @@ theorem continuous_tpow (k : ℕ) :
 
 theorem continuous_tpow_conj (k : ℕ) (X : Matrix (Idx d k) (Idx d k) ℂ) :
     Continuous fun U : UG d =>
-      tpow k (U : Matrix (Fin d) (Fin d) ℂ) * X * star (tpow k (U : Matrix (Fin d) (Fin d) ℂ)) :=
+      tpow k (U : Matrix (Fin d) (Fin d) ℂ) * X * (tpow k (U : Matrix (Fin d) (Fin d) ℂ))ᴴ :=
   ((continuous_tpow k).matrix_mul continuous_const).matrix_mul (continuous_tpow k).matrix_conjTranspose
 
 /-! ## Permutation operators -/
@@ -151,9 +151,9 @@ theorem permOp_one (k : ℕ) : permOp d (1 : Equiv.Perm (Fin k)) = 1 := by
   ext i j
   simp [permOp_apply, Matrix.one_apply, eq_comm]
 
-theorem star_permOp {k : ℕ} (σ : Equiv.Perm (Fin k)) : star (permOp d σ) = permOp d σ⁻¹ := by
+theorem conjTranspose_permOp {k : ℕ} (σ : Equiv.Perm (Fin k)) : (permOp d σ)ᴴ = permOp d σ⁻¹ := by
   ext i j
-  simp only [Matrix.star_apply, permOp_apply]
+  simp only [Matrix.conjTranspose_apply, permOp_apply]
   have hiff : i = j ∘ σ ↔ j = i ∘ ⇑σ⁻¹ := by
     constructor
     · rintro rfl
@@ -228,16 +228,15 @@ theorem inCommutant_sum {k : ℕ} {ι : Type*} (s : Finset ι) (Z : ι → Matri
   rw [Finset.mul_sum, Finset.sum_mul]
   exact Finset.sum_congr rfl fun a ha => h a ha U
 
-/-- `star Z` is in the commutant when `Z` is.  (Inside declarations named `InCommutant.*`, a bare
-`star` resolves to this lemma; write `Star.star` for the matrix adjoint there.) -/
-theorem InCommutant.star {k : ℕ} {Z : Matrix (Idx d k) (Idx d k) ℂ} (hZ : InCommutant d k Z) :
-    InCommutant d k (Star.star Z) := fun U => by
-  have h : ∀ V : UG d, Star.star Z * Star.star (tpow k (V : Matrix (Fin d) (Fin d) ℂ))
-      = Star.star (tpow k (V : Matrix (Fin d) (Fin d) ℂ)) * Star.star Z := fun V => by
-    have := congrArg Star.star (hZ V)
-    rwa [star_mul, star_mul] at this
-  have h2 := h (Star.star U)
-  rw [Unitary.coe_star, star_tpow, star_star] at h2
+/-- `Zᴴ` is in the commutant when `Z` is. -/
+theorem InCommutant.conjTranspose {k : ℕ} {Z : Matrix (Idx d k) (Idx d k) ℂ} (hZ : InCommutant d k Z) :
+    InCommutant d k (Zᴴ) := fun U => by
+  have h : ∀ V : UG d, Zᴴ * (tpow k (V : Matrix (Fin d) (Fin d) ℂ))ᴴ
+      = (tpow k (V : Matrix (Fin d) (Fin d) ℂ))ᴴ * Zᴴ := fun V => by
+    have := congrArg Matrix.conjTranspose (hZ V)
+    rwa [Matrix.conjTranspose_mul, Matrix.conjTranspose_mul] at this
+  have h2 := h U⁻¹
+  rw [coe_inv_unitaryGroup, conjTranspose_tpow, Matrix.conjTranspose_conjTranspose] at h2
   exact h2.symm
 
 /-! ## The degree-`k` twirl -/
@@ -245,12 +244,12 @@ theorem InCommutant.star {k : ℕ} {Z : Matrix (Idx d k) (Idx d k) ℂ} (hZ : In
 /-- The degree-`k` Haar twirl `X ↦ ∫ U^{⊗k} X (U^{⊗k})† dU`, as an entrywise integral over `haarU`. -/
 def twirlK (k : ℕ) (X : Matrix (Idx d k) (Idx d k) ℂ) : Matrix (Idx d k) (Idx d k) ℂ :=
   Matrix.of fun i j => ∫ U : UG d,
-    (tpow k (U : Matrix (Fin d) (Fin d) ℂ) * X * star (tpow k (U : Matrix (Fin d) (Fin d) ℂ))) i j
+    (tpow k (U : Matrix (Fin d) (Fin d) ℂ) * X * (tpow k (U : Matrix (Fin d) (Fin d) ℂ))ᴴ) i j
       ∂haarU
 
 theorem twirlK_apply (k : ℕ) (X : Matrix (Idx d k) (Idx d k) ℂ) (i j : Idx d k) :
     twirlK k X i j = ∫ U : UG d,
-      (tpow k (U : Matrix (Fin d) (Fin d) ℂ) * X * star (tpow k (U : Matrix (Fin d) (Fin d) ℂ))) i j
+      (tpow k (U : Matrix (Fin d) (Fin d) ℂ) * X * (tpow k (U : Matrix (Fin d) (Fin d) ℂ))ᴴ) i j
         ∂haarU := rfl
 
 /-- the twirl is invariant under conjugation by every `U^{⊗k}`, i.e. lies in the commutant -/
@@ -259,14 +258,14 @@ theorem twirlK_inCommutant (k : ℕ) (X : Matrix (Idx d k) (Idx d k) ℂ) :
   intro V
   have hinv := integral_conj_invariant (d := d)
     (fun U : UG d => tpow k (U : Matrix (Fin d) (Fin d) ℂ) * X *
-      star (tpow k (U : Matrix (Fin d) (Fin d) ℂ)))
+      (tpow k (U : Matrix (Fin d) (Fin d) ℂ))ᴴ)
     (continuous_tpow_conj k X) (tpow k (V : Matrix (Fin d) (Fin d) ℂ)) V
-    (fun U => by simp only [tpow_unitary_mul, star_mul, Matrix.mul_assoc])
+    (fun U => by simp only [tpow_unitary_mul, Matrix.conjTranspose_mul, Matrix.mul_assoc])
   set R := tpow k (V : Matrix (Fin d) (Fin d) ℂ) with hR
   set T := twirlK k X with hT
-  have hinv' : R * T * star R = T := hinv
-  calc R * T = R * T * (star R * R) := by rw [hR, star_tpow_mul_tpow, Matrix.mul_one]
-    _ = (R * T * star R) * R := by simp only [Matrix.mul_assoc]
+  have hinv' : R * T * Rᴴ = T := hinv
+  calc R * T = R * T * (Rᴴ * R) := by rw [hR, conjTranspose_tpow_mul_tpow, Matrix.mul_one]
+    _ = (R * T * Rᴴ) * R := by simp only [Matrix.mul_assoc]
     _ = T * R := by rw [hinv']
 
 /-- the twirl fixes every element of the commutant -/
@@ -274,8 +273,8 @@ theorem twirlK_eq_self {k : ℕ} {Z : Matrix (Idx d k) (Idx d k) ℂ} (hZ : InCo
     twirlK k Z = Z := by
   ext i j
   have h : ∀ U : UG d, tpow k (U : Matrix (Fin d) (Fin d) ℂ) * Z *
-      star (tpow k (U : Matrix (Fin d) (Fin d) ℂ)) = Z := fun U => by
-    rw [hZ U, Matrix.mul_assoc, tpow_mul_star_tpow, Matrix.mul_one]
+      (tpow k (U : Matrix (Fin d) (Fin d) ℂ))ᴴ = Z := fun U => by
+    rw [hZ U, Matrix.mul_assoc, tpow_mul_conjTranspose_tpow, Matrix.mul_one]
   simp only [twirlK, Matrix.of_apply, h, integral_const, probReal_univ, one_smul]
 
 /-- `trace (Y * twirlK k X) = trace (Y * X)` for `Y` in the commutant -/
@@ -283,31 +282,31 @@ theorem trace_mul_twirlK {k : ℕ} {Y : Matrix (Idx d k) (Idx d k) ℂ} (hY : In
     (X : Matrix (Idx d k) (Idx d k) ℂ) : (Y * twirlK k X).trace = (Y * X).trace := by
   have hF := continuous_tpow_conj (d := d) k X
   change (Y * Matrix.of fun p q => ∫ U : UG d,
-    (tpow k (U : Matrix (Fin d) (Fin d) ℂ) * X * star (tpow k (U : Matrix (Fin d) (Fin d) ℂ))) p q
+    (tpow k (U : Matrix (Fin d) (Fin d) ℂ) * X * (tpow k (U : Matrix (Fin d) (Fin d) ℂ))ᴴ) p q
       ∂haarU).trace = _
   rw [mul_integral_entrywise Y hF, trace_integral_entrywise (continuous_const.matrix_mul hF)]
   have h : ∀ U : UG d, (Y * (tpow k (U : Matrix (Fin d) (Fin d) ℂ) * X *
-      star (tpow k (U : Matrix (Fin d) (Fin d) ℂ)))).trace = (Y * X).trace := fun U => by
+      (tpow k (U : Matrix (Fin d) (Fin d) ℂ))ᴴ)).trace = (Y * X).trace := fun U => by
     set R := tpow k (U : Matrix (Fin d) (Fin d) ℂ) with hR
-    calc (Y * (R * X * star R)).trace = (Y * R * X * star R).trace := by simp only [Matrix.mul_assoc]
-      _ = (R * Y * X * star R).trace := by rw [hR, ← hY U]
-      _ = (star R * (R * Y * X)).trace := Matrix.trace_mul_comm _ _
-      _ = (star R * R * Y * X).trace := by simp only [Matrix.mul_assoc]
-      _ = (Y * X).trace := by rw [hR, star_tpow_mul_tpow, Matrix.one_mul]
+    calc (Y * (R * X * Rᴴ)).trace = (Y * R * X * Rᴴ).trace := by simp only [Matrix.mul_assoc]
+      _ = (R * Y * X * Rᴴ).trace := by rw [hR, ← hY U]
+      _ = (Rᴴ * (R * Y * X)).trace := Matrix.trace_mul_comm _ _
+      _ = (Rᴴ * R * Y * X).trace := by simp only [Matrix.mul_assoc]
+      _ = (Y * X).trace := by rw [hR, conjTranspose_tpow_mul_tpow, Matrix.one_mul]
   simp only [h, integral_const, probReal_univ, one_smul]
 
-/-- `trace (star (permOp σ) * twirlK k X) = trace (star (permOp σ) * X)` -/
-theorem trace_star_permOp_mul_twirlK {k : ℕ} (σ : Equiv.Perm (Fin k))
+/-- `trace ((permOp σ)ᴴ * twirlK k X) = trace ((permOp σ)ᴴ * X)` -/
+theorem trace_conjTranspose_permOp_mul_twirlK {k : ℕ} (σ : Equiv.Perm (Fin k))
     (X : Matrix (Idx d k) (Idx d k) ℂ) :
-    (star (permOp d σ) * twirlK k X).trace = (star (permOp d σ) * X).trace := by
-  rw [star_permOp]
+    ((permOp d σ)ᴴ * twirlK k X).trace = ((permOp d σ)ᴴ * X).trace := by
+  rw [conjTranspose_permOp]
   exact trace_mul_twirlK (permOp_inCommutant σ⁻¹) X
 
 /-- the Hilbert–Schmidt pairing of `P_σ` with a matrix unit: `tr (P_σ† |j⟩⟨j'|) = [j' = j ∘ σ]` -/
-theorem trace_star_permOp_mul_single (σ : Equiv.Perm (Fin k)) (j j' : Idx d k) :
-    trace (star (permOp d σ) * Matrix.single j j' (1 : ℂ)) = if j' = j ∘ ⇑σ then 1 else 0 := by
+theorem trace_conjTranspose_permOp_mul_single (σ : Equiv.Perm (Fin k)) (j j' : Idx d k) :
+    trace ((permOp d σ)ᴴ * Matrix.single j j' (1 : ℂ)) = if j' = j ∘ ⇑σ then 1 else 0 := by
   rw [Matrix.trace_mul_single]
-  simp [Matrix.star_apply, permOp_apply]
+  simp [Matrix.conjTranspose_apply, permOp_apply]
 
 /-- the entries of the twirl of a matrix unit are the moments `∫ ∏ U (i m) (j m) * conj (U (i' m) (j' m))` -/
 theorem twirlK_single_apply (i i' j j' : Idx d k) :
@@ -316,17 +315,17 @@ theorem twirlK_single_apply (i i' j j' : Idx d k) :
           * ∏ m, star ((U : Matrix (Fin d) (Fin d) ℂ) (i' m) (j' m)) ∂haarU := by
   rw [twirlK_apply]
   refine integral_congr_ae (Filter.Eventually.of_forall fun U => ?_)
-  simp only [Matrix.mul_apply, Matrix.single_apply, tpow_apply, Matrix.star_apply, ite_and,
+  simp only [Matrix.mul_apply, Matrix.single_apply, tpow_apply, Matrix.conjTranspose_apply, ite_and,
     mul_ite, mul_one, mul_zero, Finset.sum_ite_eq, Finset.mem_univ, ite_true, ite_mul, zero_mul,
     star_prod]
 
 /-! ## The Gram matrix and the Weingarten matrix -/
 
 /-- the Gram matrix of the permutation operators for the Hilbert-Schmidt inner product,
-`gram d k σ τ = trace (star (permOp d σ) * permOp d τ) (= d ^ #cycles(σ⁻¹ * τ))`.  It is symmetric
+`gram d k σ τ = trace ((permOp d σ)ᴴ * permOp d τ) (= d ^ #cycles(σ⁻¹ * τ))`.  It is symmetric
 (`gram_symm`) and `gram d k (ρ * σ) (ρ * τ) = gram d k σ τ` (`gram_mul_left`). -/
 def gram (d k : ℕ) : Matrix (Equiv.Perm (Fin k)) (Equiv.Perm (Fin k)) ℂ :=
-  Matrix.of fun σ τ => (star (permOp d σ) * permOp d τ).trace
+  Matrix.of fun σ τ => ((permOp d σ)ᴴ * permOp d τ).trace
 
 /-- the Weingarten matrix `Wg d k := (gram d k)⁻¹` (Mathlib's matrix inverse).
 
@@ -344,11 +343,11 @@ def gram (d k : ℕ) : Matrix (Equiv.Perm (Fin k)) (Equiv.Perm (Fin k)) ℂ :=
 def Wg (d k : ℕ) : Matrix (Equiv.Perm (Fin k)) (Equiv.Perm (Fin k)) ℂ := (gram d k)⁻¹
 
 theorem gram_apply {k : ℕ} (σ τ : Equiv.Perm (Fin k)) :
-    gram d k σ τ = (star (permOp d σ) * permOp d τ).trace := rfl
+    gram d k σ τ = ((permOp d σ)ᴴ * permOp d τ).trace := rfl
 
 theorem gram_eq_trace_permOp {k : ℕ} (σ τ : Equiv.Perm (Fin k)) :
     gram d k σ τ = (permOp d (σ⁻¹ * τ)).trace := by
-  rw [gram_apply, star_permOp, permOp_mul]
+  rw [gram_apply, conjTranspose_permOp, permOp_mul]
 
 theorem trace_permOp {k : ℕ} (σ : Equiv.Perm (Fin k)) :
     (permOp d σ).trace = ((Finset.univ.filter fun i : Idx d k => i = i ∘ σ).card : ℂ) := by

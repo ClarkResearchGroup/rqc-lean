@@ -1,6 +1,7 @@
 import Mathlib.Analysis.Matrix.Spectrum
 import Mathlib.Analysis.Matrix.PosDef
 import Mathlib.Analysis.MeanInequalitiesPow
+import RqcLean.Matrix.Adjoint
 
 /-!
 # Trace powers of positive semidefinite matrices (Peierls, Minkowski, Hölder)
@@ -24,24 +25,24 @@ variable {d : ℕ}
 local notation "Mat" => Matrix (Fin d) (Fin d) ℂ
 
 theorem conj_diag_pow {V : Mat} (hV : V ∈ unitaryGroup (Fin d) ℂ) (D : Mat) (n : ℕ) :
-    (V * D * star V) ^ n = V * D ^ n * star V := by
-  have h1 : star V * V = 1 := mem_unitaryGroup_iff'.mp hV
-  have h2 : V * star V = 1 := mem_unitaryGroup_iff.mp hV
+    (V * D * Vᴴ) ^ n = V * D ^ n * Vᴴ := by
+  have h1 : Vᴴ * V = 1 := conjTranspose_mul_self_of_mem_unitaryGroup hV
+  have h2 : V * Vᴴ = 1 := mul_conjTranspose_self_of_mem_unitaryGroup hV
   induction n with
   | zero => simp [h2]
   | succ n ih =>
     rw [pow_succ, ih, pow_succ]
-    calc V * D ^ n * star V * (V * D * star V) = V * D ^ n * (star V * V) * D * star V := by
+    calc V * D ^ n * Vᴴ * (V * D * Vᴴ) = V * D ^ n * (Vᴴ * V) * D * Vᴴ := by
           simp only [Matrix.mul_assoc]
-      _ = V * (D ^ n * D) * star V := by rw [h1]; simp only [Matrix.mul_one, Matrix.mul_assoc]
+      _ = V * (D ^ n * D) * Vᴴ := by rw [h1]; simp only [Matrix.mul_one, Matrix.mul_assoc]
 
 /-- the quadratic form of `V diag(y) V†` in the coordinates `w = V† u` -/
 theorem quad_conj_diag (V : Mat) (y : Fin d → ℂ) (u : Fin d → ℂ) :
-    star u ⬝ᵥ ((V * diagonal y * star V) *ᵥ u)
-      = ∑ j, y j * (star (star V *ᵥ u) j * (star V *ᵥ u) j) := by
+    star u ⬝ᵥ ((V * diagonal y * Vᴴ) *ᵥ u)
+      = ∑ j, y j * (star (Vᴴ *ᵥ u) j * (Vᴴ *ᵥ u) j) := by
   rw [← mulVec_mulVec, ← mulVec_mulVec, dotProduct_mulVec]
-  have hs : star u ᵥ* V = star (star V *ᵥ u) := by
-    rw [star_mulVec, Matrix.star_eq_conjTranspose, conjTranspose_conjTranspose]
+  have hs : star u ᵥ* V = star (Vᴴ *ᵥ u) := by
+    rw [star_mulVec, conjTranspose_conjTranspose]
   rw [hs, dotProduct]
   refine Finset.sum_congr rfl fun j _ => ?_
   rw [mulVec_diagonal]
@@ -83,15 +84,15 @@ theorem peierls {Y : Mat} (hY : Y.PosSemidef) (u : Fin d → ℂ) {n : ℕ} (hn 
   set V : Mat := (hY.1.eigenvectorUnitary : Mat)
   have hV : V ∈ unitaryGroup (Fin d) ℂ := (hY.1.eigenvectorUnitary).2
   set lam := hY.1.eigenvalues
-  have hYeq : Y = V * diagonal (fun i => ((lam i : ℝ) : ℂ)) * star V := by
+  have hYeq : Y = V * diagonal (fun i => ((lam i : ℝ) : ℂ)) * Vᴴ := by
     conv_lhs => rw [Matrix.IsHermitian.spectral_theorem hY.1]
     rw [Unitary.conjStarAlgAut_apply]; rfl
-  have hYn : Y ^ n = V * diagonal (fun i => ((lam i ^ n : ℝ) : ℂ)) * star V := by
+  have hYn : Y ^ n = V * diagonal (fun i => ((lam i ^ n : ℝ) : ℂ)) * Vᴴ := by
     rw [hYeq, conj_diag_pow hV, diagonal_pow]; congr 2; ext i; push_cast; rfl
-  have h1 : (1 : Mat) = V * diagonal (fun _ => (1 : ℂ)) * star V := by
-    rw [diagonal_one, Matrix.mul_one, mem_unitaryGroup_iff.mp hV]
-  set w := star V *ᵥ u
-  have hq : ∀ y : Fin d → ℝ, (star u ⬝ᵥ ((V * diagonal (fun i => ((y i : ℝ) : ℂ)) * star V) *ᵥ u)).re
+  have h1 : (1 : Mat) = V * diagonal (fun _ => (1 : ℂ)) * Vᴴ := by
+    rw [diagonal_one, Matrix.mul_one, mul_conjTranspose_self_of_mem_unitaryGroup hV]
+  set w := Vᴴ *ᵥ u
+  have hq : ∀ y : Fin d → ℝ, (star u ⬝ᵥ ((V * diagonal (fun i => ((y i : ℝ) : ℂ)) * Vᴴ) *ᵥ u)).re
       = ∑ j, ‖w j‖ ^ 2 * y j := by
     intro y
     rw [quad_conj_diag, Complex.re_sum]
@@ -111,11 +112,11 @@ theorem trace_pow_eq_sum {X : Mat} (hX : X.IsHermitian) (n : ℕ) :
     (X ^ n).trace.re = ∑ i, hX.eigenvalues i ^ n := by
   set V : Mat := (hX.eigenvectorUnitary : Mat)
   have hV : V ∈ unitaryGroup (Fin d) ℂ := (hX.eigenvectorUnitary).2
-  have hXeq : X = V * diagonal (fun i => ((hX.eigenvalues i : ℝ) : ℂ)) * star V := by
+  have hXeq : X = V * diagonal (fun i => ((hX.eigenvalues i : ℝ) : ℂ)) * Vᴴ := by
     conv_lhs => rw [Matrix.IsHermitian.spectral_theorem hX]
     rw [Unitary.conjStarAlgAut_apply]; rfl
-  have e : X ^ n = (V * diagonal (fun i => ((hX.eigenvalues i : ℝ) : ℂ)) * star V) ^ n := by rw [← hXeq]
-  rw [e, conj_diag_pow hV, diagonal_pow, trace_mul_cycle, mem_unitaryGroup_iff'.mp hV, Matrix.one_mul,
+  have e : X ^ n = (V * diagonal (fun i => ((hX.eigenvalues i : ℝ) : ℂ)) * Vᴴ) ^ n := by rw [← hXeq]
+  rw [e, conj_diag_pow hV, diagonal_pow, trace_mul_cycle, conjTranspose_mul_self_of_mem_unitaryGroup hV, Matrix.one_mul,
     trace_diagonal, Complex.re_sum]
   refine Finset.sum_congr rfl fun i _ => ?_
   simp [← Complex.ofReal_pow]
@@ -132,8 +133,8 @@ theorem trace_cube_eq_sum {X : Mat} (hX : X.IsHermitian) :
 
 /-- diagonal entries of `V† Z V` are quadratic forms on the columns of `V` -/
 theorem diag_conj_eq_quad (V Z : Mat) (i : Fin d) :
-    (star V * Z * V) i i = star (fun k => V k i) ⬝ᵥ (Z *ᵥ fun k => V k i) := by
-  simp only [Matrix.mul_apply, dotProduct, mulVec, Matrix.star_apply, Pi.star_apply, Finset.sum_mul,
+    (Vᴴ * Z * V) i i = star (fun k => V k i) ⬝ᵥ (Z *ᵥ fun k => V k i) := by
+  simp only [Matrix.mul_apply, dotProduct, mulVec, Matrix.conjTranspose_apply, Pi.star_apply, Finset.sum_mul,
     Finset.mul_sum]
   rw [Finset.sum_comm]
   refine Finset.sum_congr rfl fun k _ => Finset.sum_congr rfl fun l _ => ?_
@@ -142,10 +143,10 @@ theorem diag_conj_eq_quad (V Z : Mat) (i : Fin d) :
 /-- **Peierls–Jensen, diagonal form**: in any orthonormal basis (columns of a unitary `V`),
 `((V†YV)ᵢᵢ)ⁿ ≤ (V†YⁿV)ᵢᵢ` for `Y ⪰ 0`. -/
 theorem peierls_diag {Y V : Mat} (hY : Y.PosSemidef) (hV : V ∈ unitaryGroup (Fin d) ℂ) (i : Fin d) {n : ℕ}
-    (hn : 1 ≤ n) : ((star V * Y * V) i i).re ^ n ≤ ((star V * Y ^ n * V) i i).re := by
+    (hn : 1 ≤ n) : ((Vᴴ * Y * V) i i).re ^ n ≤ ((Vᴴ * Y ^ n * V) i i).re := by
   have hu : (star (fun k => V k i) ⬝ᵥ (fun k => V k i)).re = 1 := by
     have := diag_conj_eq_quad V 1 i
-    rw [Matrix.mul_one, mem_unitaryGroup_iff'.mp hV, Matrix.one_mulVec] at this
+    rw [Matrix.mul_one, conjTranspose_mul_self_of_mem_unitaryGroup hV, Matrix.one_mulVec] at this
     rw [← this]; simp
   rw [diag_conj_eq_quad, diag_conj_eq_quad]
   have := peierls hY (fun k => V k i) hn
@@ -160,38 +161,38 @@ theorem trace_pow_mono {X Y : Mat} (hX : X.PosSemidef) (hXY : (Y - X).PosSemidef
   set V : Mat := (hX.1.eigenvectorUnitary : Mat)
   have hV : V ∈ unitaryGroup (Fin d) ℂ := (hX.1.eigenvectorUnitary).2
   set lam := hX.1.eigenvalues
-  have hXeq : X = V * diagonal (fun i => ((lam i : ℝ) : ℂ)) * star V := by
+  have hXeq : X = V * diagonal (fun i => ((lam i : ℝ) : ℂ)) * Vᴴ := by
     conv_lhs => rw [Matrix.IsHermitian.spectral_theorem hX.1]
     rw [Unitary.conjStarAlgAut_apply]; rfl
-  have h1 : star V * V = 1 := mem_unitaryGroup_iff'.mp hV
-  have hdiagX : ∀ i, ((star V * X * V) i i).re = lam i := by
+  have h1 : Vᴴ * V = 1 := conjTranspose_mul_self_of_mem_unitaryGroup hV
+  have hdiagX : ∀ i, ((Vᴴ * X * V) i i).re = lam i := by
     intro i
-    have : star V * X * V = diagonal (fun i => ((lam i : ℝ) : ℂ)) := by
+    have : Vᴴ * X * V = diagonal (fun i => ((lam i : ℝ) : ℂ)) := by
       rw [hXeq]
-      calc star V * (V * diagonal (fun i => ((lam i : ℝ) : ℂ)) * star V) * V
-          = (star V * V) * diagonal (fun i => ((lam i : ℝ) : ℂ)) * (star V * V) := by
+      calc Vᴴ * (V * diagonal (fun i => ((lam i : ℝ) : ℂ)) * Vᴴ) * V
+          = (Vᴴ * V) * diagonal (fun i => ((lam i : ℝ) : ℂ)) * (Vᴴ * V) := by
             simp only [Matrix.mul_assoc]
         _ = _ := by rw [h1, Matrix.one_mul, Matrix.mul_one]
     rw [this, diagonal_apply_eq, Complex.ofReal_re]
-  have hle : ∀ i, lam i ≤ ((star V * Y * V) i i).re := by
+  have hle : ∀ i, lam i ≤ ((Vᴴ * Y * V) i i).re := by
     intro i
-    have h0 : 0 ≤ (star V * (Y - X) * V) i i := by
+    have h0 : 0 ≤ (Vᴴ * (Y - X) * V) i i := by
       rw [diag_conj_eq_quad]; exact hXY.dotProduct_mulVec_nonneg _
-    have e : star V * (Y - X) * V = star V * Y * V - star V * X * V := by
+    have e : Vᴴ * (Y - X) * V = Vᴴ * Y * V - Vᴴ * X * V := by
       simp only [Matrix.mul_sub, Matrix.sub_mul]
     rw [e, Matrix.sub_apply] at h0
     have := (Complex.nonneg_iff.mp h0).1
     rw [Complex.sub_re, hdiagX] at this
     linarith
-  have htrY : (Y ^ n).trace.re = ∑ i, ((star V * Y ^ n * V) i i).re := by
+  have htrY : (Y ^ n).trace.re = ∑ i, ((Vᴴ * Y ^ n * V) i i).re := by
     rw [← Complex.re_sum]
     congr 1
-    rw [show (∑ i, (star V * Y ^ n * V) i i) = (star V * Y ^ n * V).trace from rfl, trace_mul_cycle,
-      mem_unitaryGroup_iff.mp hV, Matrix.one_mul]
+    rw [show (∑ i, (Vᴴ * Y ^ n * V) i i) = (Vᴴ * Y ^ n * V).trace from rfl, trace_mul_cycle,
+      mul_conjTranspose_self_of_mem_unitaryGroup hV, Matrix.one_mul]
   rw [trace_pow_eq_sum hX.1, htrY]
   refine Finset.sum_le_sum fun i _ => ?_
-  calc lam i ^ n ≤ ((star V * Y * V) i i).re ^ n := pow_le_pow_left₀ (hX.eigenvalues_nonneg i) (hle i) n
-    _ ≤ ((star V * Y ^ n * V) i i).re := peierls_diag hY hV i hn
+  calc lam i ^ n ≤ ((Vᴴ * Y * V) i i).re ^ n := pow_le_pow_left₀ (hX.eigenvalues_nonneg i) (hle i) n
+    _ ≤ ((Vᴴ * Y ^ n * V) i i).re := peierls_diag hY hV i hn
 
 end
 
@@ -247,30 +248,30 @@ theorem pow_sum_le_of_pow_le {ι : Type*} [Fintype ι] (a c b : ι → ℝ) (ha 
 
 /-- the trace in an orthonormal basis (columns of a unitary `V`) -/
 theorem trace_re_eq_sum_diag {V : Mat} (hV : V ∈ unitaryGroup (Fin d) ℂ) (Z : Mat) :
-    Z.trace.re = ∑ i, ((star V * Z * V) i i).re := by
+    Z.trace.re = ∑ i, ((Vᴴ * Z * V) i i).re := by
   rw [← Complex.re_sum]
   congr 1
-  rw [show (∑ i, (star V * Z * V) i i) = (star V * Z * V).trace from rfl, trace_mul_cycle,
-    mem_unitaryGroup_iff.mp hV, Matrix.one_mul]
+  rw [show (∑ i, (Vᴴ * Z * V) i i) = (Vᴴ * Z * V).trace from rfl, trace_mul_cycle,
+    mul_conjTranspose_self_of_mem_unitaryGroup hV, Matrix.one_mul]
 
 theorem diag_conj_re_nonneg {Q : Mat} (hQ : Q.PosSemidef) (V : Mat) (i : Fin d) :
-    0 ≤ ((star V * Q * V) i i).re := by
+    0 ≤ ((Vᴴ * Q * V) i i).re := by
   rw [diag_conj_eq_quad]; exact (Complex.nonneg_iff.mp (hQ.dotProduct_mulVec_nonneg _)).1
 
 /-- `V† Xᵏ V = diag(λᵏ)` for the eigenvector unitary `V` of a Hermitian `X` -/
 theorem conj_eigen_pow {X : Mat} (hX : X.IsHermitian) (k : ℕ) :
-    star (hX.eigenvectorUnitary : Mat) * X ^ k * (hX.eigenvectorUnitary : Mat)
+    (hX.eigenvectorUnitary : Mat)ᴴ * X ^ k * (hX.eigenvectorUnitary : Mat)
       = diagonal (fun i => ((hX.eigenvalues i ^ k : ℝ) : ℂ)) := by
   set V : Mat := (hX.eigenvectorUnitary : Mat)
   have hV : V ∈ unitaryGroup (Fin d) ℂ := (hX.eigenvectorUnitary).2
   set lam := hX.eigenvalues
-  have hXeq : X = V * diagonal (fun i => ((lam i : ℝ) : ℂ)) * star V := by
+  have hXeq : X = V * diagonal (fun i => ((lam i : ℝ) : ℂ)) * Vᴴ := by
     conv_lhs => rw [Matrix.IsHermitian.spectral_theorem hX]
     rw [Unitary.conjStarAlgAut_apply]; rfl
-  have h1 : star V * V = 1 := mem_unitaryGroup_iff'.mp hV
+  have h1 : Vᴴ * V = 1 := conjTranspose_mul_self_of_mem_unitaryGroup hV
   rw [hXeq, conj_diag_pow hV, diagonal_pow]
-  calc star V * (V * diagonal ((fun i => ((lam i : ℝ) : ℂ)) ^ k) * star V) * V
-      = (star V * V) * diagonal ((fun i => ((lam i : ℝ) : ℂ)) ^ k) * (star V * V) := by
+  calc Vᴴ * (V * diagonal ((fun i => ((lam i : ℝ) : ℂ)) ^ k) * Vᴴ) * V
+      = (Vᴴ * V) * diagonal ((fun i => ((lam i : ℝ) : ℂ)) ^ k) * (Vᴴ * V) := by
         simp only [Matrix.mul_assoc]
     _ = _ := by
         rw [h1, Matrix.one_mul, Matrix.mul_one]; congr 1; ext i; simp
@@ -278,13 +279,13 @@ theorem conj_eigen_pow {X : Mat} (hX : X.IsHermitian) (k : ℕ) :
 /-- `tr(Xᵏ Q) = ∑ᵢ λᵢᵏ (V†QV)ᵢᵢ` in the eigenbasis of a Hermitian `X` -/
 theorem trace_pow_mul_re {X : Mat} (hX : X.IsHermitian) (Q : Mat) (k : ℕ) :
     (X ^ k * Q).trace.re = ∑ i, hX.eigenvalues i ^ k *
-      ((star (hX.eigenvectorUnitary : Mat) * Q * (hX.eigenvectorUnitary : Mat)) i i).re := by
+      (((hX.eigenvectorUnitary : Mat)ᴴ * Q * (hX.eigenvectorUnitary : Mat)) i i).re := by
   set V : Mat := (hX.eigenvectorUnitary : Mat)
   have hV : V ∈ unitaryGroup (Fin d) ℂ := (hX.eigenvectorUnitary).2
   rw [trace_re_eq_sum_diag hV]
-  have e : star V * (X ^ k * Q) * V = (star V * X ^ k * V) * (star V * Q * V) := by
-    calc star V * (X ^ k * Q) * V = star V * X ^ k * (V * star V) * Q * V := by
-          rw [mem_unitaryGroup_iff.mp hV]; simp only [Matrix.mul_one, Matrix.mul_assoc]
+  have e : Vᴴ * (X ^ k * Q) * V = (Vᴴ * X ^ k * V) * (Vᴴ * Q * V) := by
+    calc Vᴴ * (X ^ k * Q) * V = Vᴴ * X ^ k * (V * Vᴴ) * Q * V := by
+          rw [mul_conjTranspose_self_of_mem_unitaryGroup hV]; simp only [Matrix.mul_one, Matrix.mul_assoc]
       _ = _ := by simp only [Matrix.mul_assoc]
   rw [e, conj_eigen_pow]
   refine Finset.sum_congr rfl fun i _ => ?_
@@ -310,8 +311,8 @@ theorem psd_minkowski {X Y : Mat} (hX : X.PosSemidef) (hY : Y.PosSemidef) {n : �
   have hS : (X + Y).PosSemidef := hX.add hY
   set V : Mat := (hS.1.eigenvectorUnitary : Mat)
   have hV : V ∈ unitaryGroup (Fin d) ℂ := (hS.1.eigenvectorUnitary).2
-  set x : Fin d → ℝ := fun j => ((star V * X * V) j j).re
-  set y : Fin d → ℝ := fun j => ((star V * Y * V) j j).re
+  set x : Fin d → ℝ := fun j => ((Vᴴ * X * V) j j).re
+  set y : Fin d → ℝ := fun j => ((Vᴴ * Y * V) j j).re
   have hx0 : ∀ j, 0 ≤ x j := fun j => diag_conj_re_nonneg hX V j
   have hy0 : ∀ j, 0 ≤ y j := fun j => diag_conj_re_nonneg hY V j
   have hμ : ∀ j, hS.1.eigenvalues j = x j + y j := by
@@ -325,7 +326,7 @@ theorem psd_minkowski {X Y : Mat} (hX : X.PosSemidef) (hY : Y.PosSemidef) {n : �
     rw [trace_pow_eq_sum hS.1]
     exact Finset.sum_congr rfl fun j _ => by rw [hμ, Real.rpow_natCast]
   have hle : ∀ (Z : Mat), Z.PosSemidef →
-      ∑ j, ((star V * Z * V) j j).re ^ (n : ℝ) ≤ (Z ^ n).trace.re := by
+      ∑ j, ((Vᴴ * Z * V) j j).re ^ (n : ℝ) ≤ (Z ^ n).trace.re := by
     intro Z hZ
     rw [trace_re_eq_sum_diag hV]
     exact Finset.sum_le_sum fun j _ => by rw [Real.rpow_natCast]; exact peierls_diag hZ hV j hn
@@ -369,10 +370,10 @@ theorem psd_holder_pow {P Q : Mat} (hP : P.PosSemidef) (hQ : Q.PosSemidef) {n : 
   have hV : V ∈ unitaryGroup (Fin d) ℂ := (hP.1.eigenvectorUnitary).2
   set lam := hP.1.eigenvalues
   have hl0 : ∀ j, 0 ≤ lam j := hP.eigenvalues_nonneg
-  have hq0 : ∀ j, 0 ≤ ((star V * Q * V) j j).re := diag_conj_re_nonneg hQ V
+  have hq0 : ∀ j, 0 ≤ ((Vᴴ * Q * V) j j).re := diag_conj_re_nonneg hQ V
   rw [trace_pow_mul_re hP.1 Q (n - 1), trace_pow_eq_sum hP.1 n]
-  calc (∑ j, lam j ^ (n - 1) * ((star V * Q * V) j j).re) ^ n
-      ≤ (∑ j, lam j ^ n) ^ (n - 1) * ∑ j, ((star V * Q * V) j j).re ^ n :=
+  calc (∑ j, lam j ^ (n - 1) * ((Vᴴ * Q * V) j j).re) ^ n
+      ≤ (∑ j, lam j ^ n) ^ (n - 1) * ∑ j, ((Vᴴ * Q * V) j j).re ^ n :=
         pow_sum_le_of_pow_le _ _ _ (fun j => mul_nonneg (pow_nonneg (hl0 j) _) (hq0 j))
           (fun j => pow_nonneg (hl0 j) _) (fun j => pow_nonneg (hq0 j) _) hn
           (fun j => le_of_eq (by ring))

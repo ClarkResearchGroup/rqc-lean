@@ -35,24 +35,21 @@ local notation "𝕄" => Matrix (Fin d) (Fin d) ℂ
 
 /-! ## Algebraic preliminaries -/
 
-theorem coe_inv_UG (U : UG d) : ((U⁻¹ : UG d) : 𝕄) = star (U : 𝕄) := by
-  rw [← Unitary.star_eq_inv, Unitary.coe_star]
-
-theorem star_exp_path {K : 𝕄} (hK : K.IsHermitian) (θ : ℝ) :
-    star (NormedSpace.exp ((θ : ℂ) • (Complex.I • K))) =
+theorem conjTranspose_exp_path {K : 𝕄} (hK : K.IsHermitian) (θ : ℝ) :
+    (NormedSpace.exp ((θ : ℂ) • (Complex.I • K)))ᴴ =
       NormedSpace.exp (((-θ : ℝ) : ℂ) • (Complex.I • K)) := by
-  have hs : star ((θ : ℂ) • (Complex.I • K)) = ((-θ : ℝ) : ℂ) • (Complex.I • K) := by
-    have : star K = K := hK
-    simp [star_smul, this, smul_neg]
-  rw [← hs, star_eq_conjTranspose, star_eq_conjTranspose]
+  have hs : ((θ : ℂ) • (Complex.I • K))ᴴ = ((-θ : ℝ) : ℂ) • (Complex.I • K) := by
+    have : Kᴴ = K := hK
+    simp [this, smul_neg]
+  rw [← hs]
   exact (Matrix.exp_conjTranspose _).symm
 
 /-- `V (U e^{iθK})⁻¹ = (V e^{−iθK}) Uᴴ` -/
 theorem mul_inv_pathUG (V U : UG d) {K : 𝕄} (hK : K.IsHermitian) (θ : ℝ) :
-    ((V * (pathUG U hK θ)⁻¹ : UG d) : 𝕄) = pathU (V : 𝕄) K (-θ) * star (U : 𝕄) := by
-  rw [Submonoid.coe_mul, coe_inv_UG, coe_pathUG]
+    ((V * (pathUG U hK θ)⁻¹ : UG d) : 𝕄) = pathU (V : 𝕄) K (-θ) * (U : 𝕄)ᴴ := by
+  rw [Submonoid.coe_mul, Rqc.coe_inv_unitaryGroup, coe_pathUG]
   unfold pathU
-  rw [star_mul, star_exp_path hK, Matrix.mul_assoc]
+  rw [Matrix.conjTranspose_mul, conjTranspose_exp_path hK, Matrix.mul_assoc]
 
 theorem mul_pathUG (W U : UG d) {K : 𝕄} (hK : K.IsHermitian) (s : ℝ) :
     W * pathUG U hK s = pathUG (W * U) hK s := by
@@ -72,11 +69,11 @@ theorem gSm_eq (g : UG d → ℝ) (n : ℕ) (U : UG d) :
 /-! ## The kernel along a path -/
 
 /-- `Re tr (V e^{−iθK} Uᴴ)` -/
-def trP (U V : UG d) (K : 𝕄) (θ : ℝ) : ℝ := (pathU (V : 𝕄) K (-θ) * star (U : 𝕄)).trace.re
+def trP (U V : UG d) (K : 𝕄) (θ : ℝ) : ℝ := (pathU (V : 𝕄) K (-θ) * (U : 𝕄)ᴴ).trace.re
 
 /-- its `θ`-derivative -/
 def trP' (U V : UG d) (K : 𝕄) (θ : ℝ) : ℝ :=
-  ((-(pathU (V : 𝕄) K (-θ) * (Complex.I • K))) * star (U : 𝕄)).trace.re
+  ((-(pathU (V : 𝕄) K (-θ) * (Complex.I • K))) * (U : 𝕄)ᴴ).trace.re
 
 theorem continuous_trP (U : UG d) (K : 𝕄) :
     Continuous fun p : ℝ × UG d => trP U p.2 K p.1 := by
@@ -107,12 +104,12 @@ theorem hasDerivAt_trP (U V : UG d) (K : 𝕄) (θ : ℝ) :
   have h1 : HasDerivAt (fun t : ℝ => pathU (V : 𝕄) K (-t))
       ((-1 : ℝ) • (pathU (V : 𝕄) K (-θ) * (Complex.I • K))) θ :=
     (hasDerivAt_pathU (V : 𝕄) K (-θ)).scomp θ (hasDerivAt_neg θ)
-  have h2 := (h1.mul_const (star (U : 𝕄)))
+  have h2 := (h1.mul_const ((U : 𝕄)ᴴ))
   have h3 := reTrCLM.hasFDerivAt.comp_hasDerivAt θ h2
   unfold trP trP'
   convert h3 using 1
   · rfl
-  · change _ = (((-1 : ℝ) • (pathU (V : 𝕄) K (-θ) * (Complex.I • K))) * star (U : 𝕄)).trace.re
+  · change _ = (((-1 : ℝ) • (pathU (V : 𝕄) K (-θ) * (Complex.I • K))) * (U : 𝕄)ᴴ).trace.re
     rw [neg_one_smul]
 
 end deriv
@@ -192,7 +189,7 @@ def cSm (g : UG d → ℝ) (n : ℕ) (U V : UG d) : ℝ :=
   n * mollifierBase (V * U⁻¹) ^ (n - 1) / (2 * d * Zn d n) * g V
 
 /-- the matrix `−i Uᴴ V` -/
-def mF (U V : UG d) : 𝕄 := -Complex.I • (star (U : 𝕄) * (V : 𝕄))
+def mF (U V : UG d) : 𝕄 := -Complex.I • ((U : 𝕄)ᴴ * (V : 𝕄))
 
 /-- `Ψ U = ∫ cSm U V • mF U V dV` (entrywise) -/
 def ΨSm (g : UG d → ℝ) (n : ℕ) (U : UG d) : 𝕄 :=
@@ -212,7 +209,7 @@ theorem continuous_cSm {g : UG d → ℝ} (hg : Continuous g) (n : ℕ) :
 theorem continuous_mF_entry (i j : Fin d) :
     Continuous fun p : UG d × UG d => mF p.1 p.2 i j := by
   unfold mF
-  have : Continuous fun p : UG d × UG d => -Complex.I • (star ((p.1 : UG d) : 𝕄) * ((p.2 : UG d) : 𝕄)) :=
+  have : Continuous fun p : UG d × UG d => -Complex.I • (((p.1 : UG d) : 𝕄)ᴴ * ((p.2 : UG d) : 𝕄)) :=
     ((((continuous_coe.comp continuous_fst).star).mul
       (continuous_coe.comp continuous_snd))).const_smul (-Complex.I)
   exact this.matrix_elem i j
@@ -295,7 +292,7 @@ theorem kF'_zero (g : UG d → ℝ) (n : ℕ) (U V : UG d) (K : 𝕄) :
   have h0 : pathU (V : 𝕄) K (-0) = V := by rw [neg_zero, pathU_zero]
   have e1 : trP U V K 0 / d = 2 * mollifierBase (V * U⁻¹) - 1 := by
     unfold trP mollifierBase
-    rw [h0, Submonoid.coe_mul, coe_inv_UG]
+    rw [h0, Submonoid.coe_mul, Rqc.coe_inv_unitaryGroup]
     ring
   have e2 : trP' U V K 0 = (mF U V * K).trace.re := by
     unfold trP' mF

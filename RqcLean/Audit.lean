@@ -310,9 +310,19 @@ import RqcLean
 #print axioms Rqc.HaarStep.Ex_trace_sq
 #print axioms Rqc.HaarStep.var_Z
 
+-- the adjoint of a matrix is spelled `ᴴ`: the unitary group in `ᴴ` form (Matrix/Adjoint)
+#print axioms Rqc.mem_unitaryGroup_iff_mul_conjTranspose
+#print axioms Rqc.mem_unitaryGroup_iff_conjTranspose_mul
+#print axioms Rqc.mem_unitary_iff_conjTranspose
+#print axioms Rqc.mul_conjTranspose_self_of_mem_unitaryGroup
+#print axioms Rqc.conjTranspose_mul_self_of_mem_unitaryGroup
+#print axioms Rqc.conjTranspose_mem_unitaryGroup
+#print axioms Rqc.coe_star_unitaryGroup
+#print axioms Rqc.coe_inv_unitaryGroup
+
 -- reindexing a matrix along an equivalence (Matrix/Basic)
 #print axioms Rqc.reindex_mul_equiv
-#print axioms Rqc.reindex_star_equiv
+#print axioms Rqc.reindex_conjTranspose_equiv
 #print axioms Rqc.trace_reindex_equiv
 
 -- the bicommutant theorem for unital star-closed subspaces of square matrices (Matrix/Bicommutant)
@@ -333,13 +343,13 @@ import RqcLean
 -- general Weingarten calculus (Haar/Weingarten/Basic)
 #print axioms Rqc.Weingarten.tpow_mul
 #print axioms Rqc.Weingarten.tpow_one
-#print axioms Rqc.Weingarten.star_permOp
+#print axioms Rqc.Weingarten.conjTranspose_permOp
 #print axioms Rqc.Weingarten.permOp_mul_tpow
-#print axioms Rqc.Weingarten.InCommutant.star
+#print axioms Rqc.Weingarten.InCommutant.conjTranspose
 #print axioms Rqc.Weingarten.twirlK_inCommutant
 #print axioms Rqc.Weingarten.twirlK_eq_self
 #print axioms Rqc.Weingarten.trace_mul_twirlK
-#print axioms Rqc.Weingarten.trace_star_permOp_mul_single
+#print axioms Rqc.Weingarten.trace_conjTranspose_permOp_mul_single
 #print axioms Rqc.Weingarten.twirlK_single_apply
 #print axioms Rqc.Weingarten.trace_permOp_inv
 #print axioms Rqc.Weingarten.gram_symm
@@ -439,7 +449,7 @@ import RqcLean
 
 -- general Weingarten calculus (Haar/Weingarten/AllDegrees)
 #print axioms Rqc.Weingarten.mul_mem_span_permOp
-#print axioms Rqc.Weingarten.star_mem_span_permOp
+#print axioms Rqc.Weingarten.conjTranspose_mem_span_permOp
 #print axioms Rqc.Weingarten.gram_mulVec_apply
 #print axioms Rqc.Weingarten.sum_smul_permOp_eq_of_gram_mulVec_eq
 #print axioms Rqc.Weingarten.mem_span_permOp
@@ -480,7 +490,7 @@ import RqcLean
 #print axioms Rqc.Weingarten.sum_perm_fin_three
 #print axioms Rqc.Weingarten.card_stab_idx_three
 #print axioms Rqc.Weingarten.sum_triple_weighted
-#print axioms Rqc.Weingarten.trace_star_permOp_mul_tpow_diagonal
+#print axioms Rqc.Weingarten.trace_conjTranspose_permOp_mul_tpow_diagonal
 #print axioms Rqc.Weingarten.integral_cj_diagonal_pow_three_eq_twirlK
 #print axioms Rqc.Weingarten.twirlK_k3_const_apply
 #print axioms Rqc.Weingarten.integral_cj_diagonal_pow_three
@@ -510,8 +520,8 @@ import RqcLean
 #print axioms Rqc.ptraceLeft_sum
 #print axioms Rqc.trace_ptraceRight
 #print axioms Rqc.trace_ptraceLeft
-#print axioms Rqc.ptraceRight_star
-#print axioms Rqc.ptraceLeft_star
+#print axioms Rqc.ptraceRight_conjTranspose
+#print axioms Rqc.ptraceLeft_conjTranspose
 #print axioms Rqc.ptraceRight_kronecker
 #print axioms Rqc.ptraceLeft_kronecker
 #print axioms Rqc.ptraceRight_kronecker_one_mul_mul
@@ -524,7 +534,7 @@ import RqcLean
 -- local gates on an n-site register (Circuit/Local)
 #print axioms Rqc.embedGate_mul
 #print axioms Rqc.embedGate_one
-#print axioms Rqc.star_embedGate
+#print axioms Rqc.conjTranspose_embedGate
 #print axioms Rqc.embedGate_mem_unitary
 #print axioms Rqc.embedUG
 #print axioms Rqc.embedGate_mul_embedGate_of_disjoint

@@ -37,10 +37,10 @@ noncomputable def pathU (U K : 𝕄) (θ : ℝ) : 𝕄 :=
 
 theorem exp_smul_I_mem_unitary {K : 𝕄} (hK : K.IsHermitian) (θ : ℝ) :
     exp ((θ : ℂ) • (Complex.I • K)) ∈ unitaryGroup (Fin d) ℂ := by
-  have hs : star ((θ : ℂ) • (Complex.I • K)) = -((θ : ℂ) • (Complex.I • K)) := by
-    have : star K = K := hK
-    simp [star_smul, this, smul_neg]
-  have hst : star (exp ((θ : ℂ) • (Complex.I • K))) = exp (-((θ : ℂ) • (Complex.I • K))) := by
+  have hs : ((θ : ℂ) • (Complex.I • K))ᴴ = -((θ : ℂ) • (Complex.I • K)) := by
+    have : Kᴴ = K := hK
+    simp [this, smul_neg]
+  have hst : (exp ((θ : ℂ) • (Complex.I • K)))ᴴ = exp (-((θ : ℂ) • (Complex.I • K))) := by
     rw [← hs]
     exact (Matrix.exp_conjTranspose _).symm
   have hcomm : Commute ((θ : ℂ) • (Complex.I • K)) (-((θ : ℂ) • (Complex.I • K))) :=
@@ -51,9 +51,8 @@ theorem exp_smul_I_mem_unitary {K : 𝕄} (hK : K.IsHermitian) (θ : ℝ) :
   have h2 : exp (-((θ : ℂ) • (Complex.I • K))) * exp ((θ : ℂ) • (Complex.I • K)) = 1 := by
     rw [← Matrix.exp_add_of_commute _ _ hcomm.symm, neg_add_cancel]
     simp
-  rw [mem_unitaryGroup_iff]
-  rw [star_eq_conjTranspose] at hst
-  rw [star_eq_conjTranspose, hst]
+  rw [mem_unitaryGroup_iff_mul_conjTranspose]
+  rw [hst]
   exact h1
 
 /-- `pathU` with a Hermitian generator, as an element of `UG d`. -/
@@ -76,7 +75,7 @@ theorem pathU_zero (U K : 𝕄) : pathU U K 0 = U := by
 
 theorem exp_conj_unitary {Q : 𝕄} (hQ : Q ∈ unitaryGroup (Fin d) ℂ) (X : 𝕄) :
     Q * exp X * Qᴴ = exp (Q * X * Qᴴ) := by
-  have h1 : Q * star Q = 1 := mem_unitaryGroup_iff.mp hQ
+  have h1 : Q * Qᴴ = 1 := mul_conjTranspose_self_of_mem_unitaryGroup hQ
   have h2 : Q⁻¹ = Qᴴ := Matrix.inv_eq_right_inv h1
   have := Matrix.exp_conj Q X (Matrix.isUnit_iff_isUnit_det _ |>.mpr
     (by simpa using (Matrix.isUnit_det_of_right_inverse h1)))
@@ -130,9 +129,9 @@ theorem hs_exp_sub_one_le {K : 𝕄} (hK : K.IsHermitian) (h : ℝ) :
   set V : 𝕄 := (Matrix.IsHermitian.eigenvectorUnitary hK : 𝕄) with hVdef
   have hV : V ∈ unitaryGroup (Fin d) ℂ := (Matrix.IsHermitian.eigenvectorUnitary hK).2
   set k : Fin d → ℝ := Matrix.IsHermitian.eigenvalues hK
-  have hKe : K = V * diagonal (fun i => ((k i : ℝ) : ℂ)) * star V := Rqc.spec_eq hK
+  have hKe : K = V * diagonal (fun i => ((k i : ℝ) : ℂ)) * Vᴴ := Rqc.spec_eq hK
   set w : Fin d → ℂ := fun i => Complex.I * ((h * k i : ℝ) : ℂ) with hw
-  have hX : (h : ℂ) • (Complex.I • K) = V * diagonal w * star V := by
+  have hX : (h : ℂ) • (Complex.I • K) = V * diagonal w * Vᴴ := by
     have hD : diagonal w = ((h : ℂ) * Complex.I) • diagonal (fun i => ((k i : ℝ) : ℂ)) := by
       rw [← diagonal_smul]
       congr 1
@@ -141,28 +140,28 @@ theorem hs_exp_sub_one_le {K : 𝕄} (hK : K.IsHermitian) (h : ℝ) :
       push_cast; ring
     rw [hD, Matrix.mul_smul, Matrix.smul_mul, ← hKe, smul_smul, mul_comm]
   have hM : exp ((h : ℂ) • (Complex.I • K)) - 1 =
-      V * diagonal (fun i => Complex.exp (w i) - 1) * star V := by
-    have h1 : V * exp (diagonal w) * star V = exp (V * diagonal w * star V) :=
+      V * diagonal (fun i => Complex.exp (w i) - 1) * Vᴴ := by
+    have h1 : V * exp (diagonal w) * Vᴴ = exp (V * diagonal w * Vᴴ) :=
       exp_conj_unitary hV _
     have h2 : exp (diagonal w) = diagonal (fun i => Complex.exp (w i)) := by
       rw [Matrix.exp_diagonal, Pi.exp_def]
       congr 1
       funext i
       rw [Complex.exp_eq_exp_ℂ]
-    have h3 : V * (1 : 𝕄) * star V = 1 := by
-      rw [Matrix.mul_one]; exact mem_unitaryGroup_iff.mp hV
+    have h3 : V * (1 : 𝕄) * Vᴴ = 1 := by
+      rw [Matrix.mul_one]; exact mul_conjTranspose_self_of_mem_unitaryGroup hV
     have h4 : diagonal (fun i => Complex.exp (w i) - 1) =
         diagonal (fun i => Complex.exp (w i)) - (1 : 𝕄) := by
       rw [← diagonal_one, ← diagonal_sub]
     rw [hX, ← h1, h2, h4, Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_one,
-      mem_unitaryGroup_iff.mp hV]
+      mul_conjTranspose_self_of_mem_unitaryGroup hV]
   have hF1 : Rqc.frobSq (exp ((h : ℂ) • (Complex.I • K)) - 1) =
       ∑ i, ‖Complex.exp (w i) - 1‖ ^ 2 := by
-    rw [hM, Rqc.frobSq_mul_right (Unitary.star_mem hV), Rqc.frobSq_mul_left hV,
+    rw [hM, Rqc.frobSq_mul_right (conjTranspose_mem_unitaryGroup hV), Rqc.frobSq_mul_left hV,
       frobSq_diagonal]
   have hF2 : Rqc.frobSq K = ∑ i, ‖((k i : ℝ) : ℂ)‖ ^ 2 := by
     conv_lhs => rw [hKe]
-    rw [Rqc.frobSq_mul_right (Unitary.star_mem hV), Rqc.frobSq_mul_left hV,
+    rw [Rqc.frobSq_mul_right (conjTranspose_mem_unitaryGroup hV), Rqc.frobSq_mul_left hV,
       frobSq_diagonal]
   have hle : ∑ i, ‖Complex.exp (w i) - 1‖ ^ 2 ≤ h ^ 2 * ∑ i, ‖((k i : ℝ) : ℂ)‖ ^ 2 := by
     rw [Finset.mul_sum]

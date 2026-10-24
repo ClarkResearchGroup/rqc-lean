@@ -39,7 +39,7 @@ def βF (d : ℕ) : ℂ := (Complex.I - 1) / d
 def Fmat (d : ℕ) : Matrix (Fin d) (Fin d) ℂ := Matrix.of fun j k => (if j = k then 1 else 0) + βF d
 
 theorem Fmat_unitary (hd : 0 < d) : Fmat d ∈ Matrix.unitaryGroup (Fin d) ℂ := by
-  rw [Matrix.mem_unitaryGroup_iff]
+  rw [mem_unitaryGroup_iff_mul_conjTranspose]
   have hdC : (d : ℂ) ≠ 0 := by exact_mod_cast hd.ne'
   have hs : star (βF d) = (-Complex.I - 1) / d := by
     unfold βF
@@ -51,7 +51,7 @@ theorem Fmat_unitary (hd : 0 < d) : Fmat d ∈ Matrix.unitaryGroup (Fin d) ℂ :
     rw [Complex.I_sq]
     ring
   ext j k
-  simp only [Fmat, Matrix.mul_apply, Matrix.star_apply, Matrix.of_apply, Matrix.one_apply, star_add,
+  simp only [Fmat, Matrix.mul_apply, Matrix.conjTranspose_apply, Matrix.of_apply, Matrix.one_apply, star_add,
     apply_ite star, star_one, star_zero, add_mul, mul_add, Finset.sum_add_distrib, ite_mul, one_mul,
     zero_mul, mul_ite, mul_one, mul_zero, Finset.sum_ite_eq, Finset.mem_univ, ite_true, Finset.sum_const,
     Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
@@ -105,7 +105,7 @@ theorem zpt_injective : Function.Injective zpt := by
 def Dmat (z : ℂ) : Matrix (Fin d) (Fin d) ℂ := Matrix.diagonal fun k => z ^ (k : ℕ)
 
 theorem Dmat_unitary (n : ℕ) : Dmat (d := d) (zpt n) ∈ Matrix.unitaryGroup (Fin d) ℂ := by
-  rw [Matrix.mem_unitaryGroup_iff', Dmat, Matrix.star_eq_conjTranspose, Matrix.diagonal_conjTranspose,
+  rw [Rqc.mem_unitaryGroup_iff_conjTranspose_mul, Dmat, Matrix.diagonal_conjTranspose,
     Matrix.diagonal_mul_diagonal]
   rw [← Matrix.diagonal_one]
   congr 1
@@ -159,9 +159,9 @@ theorem unitary_mulVec_ne_zero (v : UG d) {a : Fin d → ℂ} (ha : a ≠ 0) :
     (v : Matrix (Fin d) (Fin d) ℂ) *ᵥ a ≠ 0 := by
   intro h
   apply ha
-  have h2 := congrArg (fun w => (star (v : Matrix (Fin d) (Fin d) ℂ)) *ᵥ w) h
+  have h2 := congrArg (fun w => ((v : Matrix (Fin d) (Fin d) ℂ)ᴴ) *ᵥ w) h
   simp only [Matrix.mulVec_mulVec, Matrix.mulVec_zero] at h2
-  rwa [Matrix.UnitaryGroup.star_mul_self, Matrix.one_mulVec] at h2
+  rwa [Rqc.conjTranspose_mul_self_of_mem_unitaryGroup v.2, Matrix.one_mulVec] at h2
 
 theorem haar_mulVec_coord_eq_zero (hd : 0 < d) {a : Fin d → ℂ} (ha : a ≠ 0) (j : Fin d) :
     haarU {v : UG d | ((v : Matrix (Fin d) (Fin d) ℂ) *ᵥ a) j = 0} = 0 := by
@@ -214,22 +214,22 @@ theorem haar_mulVec_coord_eq_zero (hd : 0 < d) {a : Fin d → ℂ} (ha : a ≠ 0
 
 /-- `haar {u | (B† u A)_{ji} = 0} = 0` for unitaries `A, B` -/
 theorem haar_conj_entry_eq_zero (hd : 0 < d) (A B : UG d) (i j : Fin d) :
-    haarU {u : UG d | (star (B : Matrix (Fin d) (Fin d) ℂ) * (u : Matrix (Fin d) (Fin d) ℂ)
+    haarU {u : UG d | ((B : Matrix (Fin d) (Fin d) ℂ)ᴴ * (u : Matrix (Fin d) (Fin d) ℂ)
       * (A : Matrix (Fin d) (Fin d) ℂ)) j i = 0} = 0 := by
   set a : Fin d → ℂ := fun l => (A : Matrix (Fin d) (Fin d) ℂ) l i with ha
   have ha0 : a ≠ 0 := by
     intro h
-    have h1 := congrFun (congrFun (Matrix.UnitaryGroup.star_mul_self A) i) i
-    simp only [Matrix.mul_apply, Matrix.star_apply, Matrix.one_apply_eq] at h1
+    have h1 := congrFun (congrFun (Rqc.conjTranspose_mul_self_of_mem_unitaryGroup A.2) i) i
+    simp only [Matrix.mul_apply, Matrix.conjTranspose_apply, Matrix.one_apply_eq] at h1
     have : ∀ l, (A : Matrix (Fin d) (Fin d) ℂ) l i = 0 := fun l => congrFun h l
     simp [this] at h1
-  have e : {u : UG d | (star (B : Matrix (Fin d) (Fin d) ℂ) * (u : Matrix (Fin d) (Fin d) ℂ)
+  have e : {u : UG d | ((B : Matrix (Fin d) (Fin d) ℂ)ᴴ * (u : Matrix (Fin d) (Fin d) ℂ)
       * (A : Matrix (Fin d) (Fin d) ℂ)) j i = 0}
       = (fun u => star B * u) ⁻¹' {v : UG d | ((v : Matrix (Fin d) (Fin d) ℂ) *ᵥ a) j = 0} := by
     ext u
     show _ = 0 ↔ (((star B * u : UG d) : Matrix (Fin d) (Fin d) ℂ) *ᵥ a) j = 0
     rw [show ((star B * u : UG d) : Matrix (Fin d) (Fin d) ℂ)
-        = star (B : Matrix (Fin d) (Fin d) ℂ) * (u : Matrix (Fin d) (Fin d) ℂ) from rfl]
+        = (B : Matrix (Fin d) (Fin d) ℂ)ᴴ * (u : Matrix (Fin d) (Fin d) ℂ) from rfl]
     simp only [Matrix.mul_apply, Matrix.mulVec, dotProduct, ha]
   rw [e, measure_preimage_mul]
   exact haar_mulVec_coord_eq_zero hd ha0 j
@@ -239,36 +239,36 @@ theorem haar_conj_entry_eq_zero (hd : 0 < d) (A B : UG d) (i j : Fin d) :
 /-- `tr(L u† X u) = ∑ᵢⱼ λᵢ μⱼ |(B† u A)ⱼᵢ|²` (`L = A Λ A†`, `X = B M B†`) -/
 theorem trace_conj_eq_sum {L X : Matrix (Fin d) (Fin d) ℂ} (hL : L.IsHermitian) (hX : X.IsHermitian)
     (u : Matrix (Fin d) (Fin d) ℂ) :
-    (L * (star u * X * u)).trace.re
+    (L * (uᴴ * X * u)).trace.re
       = ∑ i, ∑ j, hL.eigenvalues i * hX.eigenvalues j
-          * ‖(star (hX.eigenvectorUnitary : Matrix (Fin d) (Fin d) ℂ) * u
+          * ‖((hX.eigenvectorUnitary : Matrix (Fin d) (Fin d) ℂ)ᴴ * u
               * (hL.eigenvectorUnitary : Matrix (Fin d) (Fin d) ℂ)) j i‖ ^ 2 := by
   set A : Matrix (Fin d) (Fin d) ℂ := (hL.eigenvectorUnitary : Matrix (Fin d) (Fin d) ℂ) with hA
   set B : Matrix (Fin d) (Fin d) ℂ := (hX.eigenvectorUnitary : Matrix (Fin d) (Fin d) ℂ) with hB
-  set W := star B * u * A with hW
+  set W := Bᴴ * u * A with hW
   set Λ := diagonal (fun i => (hL.eigenvalues i : ℂ)) with hΛ
   set M := diagonal (fun j => (hX.eigenvalues j : ℂ)) with hM
-  have hLs : A * Λ * star A = L := by
+  have hLs : A * Λ * Aᴴ = L := by
     conv_rhs => rw [hL.spectral_theorem]
     rfl
-  have hXs : B * M * star B = X := by
+  have hXs : B * M * Bᴴ = X := by
     conv_rhs => rw [hX.spectral_theorem]
     rfl
-  have key : (L * (star u * X * u)).trace = (Λ * star W * M * W).trace := by
-    calc (L * (star u * X * u)).trace = ((A * Λ * star A) * (star u * (B * M * star B) * u)).trace := by
+  have key : (L * (uᴴ * X * u)).trace = (Λ * Wᴴ * M * W).trace := by
+    calc (L * (uᴴ * X * u)).trace = ((A * Λ * Aᴴ) * (uᴴ * (B * M * Bᴴ) * u)).trace := by
           rw [hLs, hXs]
-      _ = (Λ * star W * M * W).trace := by
-          rw [hW, star_mul, star_mul, star_star]
+      _ = (Λ * Wᴴ * M * W).trace := by
+          rw [hW, Matrix.conjTranspose_mul, Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose]
           simp only [Matrix.mul_assoc]
           rw [Matrix.trace_mul_comm]
           simp only [Matrix.mul_assoc]
-  have hdiag : ∀ i, (Λ * star W * M * W) i i
+  have hdiag : ∀ i, (Λ * Wᴴ * M * W) i i
       = (hL.eigenvalues i : ℂ) * ∑ j, star (W j i) * ((hX.eigenvalues j : ℂ) * W j i) := by
     intro i
     rw [Matrix.mul_assoc, Matrix.mul_assoc, hΛ, Matrix.diagonal_mul, Matrix.mul_apply]
     congr 1
     refine Finset.sum_congr rfl fun j _ => ?_
-    rw [hM, Matrix.diagonal_mul, Matrix.star_apply]
+    rw [hM, Matrix.diagonal_mul, Matrix.conjTranspose_apply]
   rw [key]
   simp only [Matrix.trace, Matrix.diag, hdiag, Complex.re_sum]
   refine Finset.sum_congr rfl fun i _ => ?_
@@ -292,7 +292,7 @@ theorem exists_eigenvalue_pos {L : Matrix (Fin d) (Fin d) ℂ} (hL : L.PosSemide
 
 theorem haar_trace_conj_eq_zero (hd : 0 < d) {L X : Matrix (Fin d) (Fin d) ℂ} (hL : L.PosSemidef)
     (hX : X.PosSemidef) (hL0 : L ≠ 0) (hX0 : X ≠ 0) :
-    haarU {u : UG d | (L * (star (u : Matrix (Fin d) (Fin d) ℂ) * X * (u : Matrix (Fin d) (Fin d) ℂ))).trace
+    haarU {u : UG d | (L * ((u : Matrix (Fin d) (Fin d) ℂ)ᴴ * X * (u : Matrix (Fin d) (Fin d) ℂ))).trace
       = 0} = 0 := by
   obtain ⟨i0, hi0⟩ := exists_eigenvalue_pos hL hL0
   obtain ⟨j0, hj0⟩ := exists_eigenvalue_pos hX hX0
@@ -301,7 +301,7 @@ theorem haar_trace_conj_eq_zero (hd : 0 < d) {L X : Matrix (Fin d) (Fin d) ℂ} 
   simp only [Set.mem_ofPred_eq] at hu ⊢
   have h := trace_conj_eq_sum hL.1 hX.1 (u : Matrix (Fin d) (Fin d) ℂ)
   rw [hu, Complex.zero_re] at h
-  set W := star (hX.1.eigenvectorUnitary : Matrix (Fin d) (Fin d) ℂ) * (u : Matrix (Fin d) (Fin d) ℂ)
+  set W := (hX.1.eigenvectorUnitary : Matrix (Fin d) (Fin d) ℂ)ᴴ * (u : Matrix (Fin d) (Fin d) ℂ)
     * (hL.1.eigenvectorUnitary : Matrix (Fin d) (Fin d) ℂ) with hW
   have hterm : ∀ i j, 0 ≤ hL.1.eigenvalues i * hX.1.eigenvalues j * ‖W j i‖ ^ 2 := fun i j =>
     mul_nonneg (mul_nonneg (hL.eigenvalues_nonneg i) (hX.eigenvalues_nonneg j)) (sq_nonneg _)

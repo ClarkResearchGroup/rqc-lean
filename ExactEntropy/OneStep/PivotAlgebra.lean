@@ -26,7 +26,7 @@ Lemma `schur` of `exact_entropy_pivot.tex`. With `Ct := U diag(c) U†` (`|c_i| 
 All squared norms are written `∑ i, ‖x i‖ ^ 2`; quadratic forms `star x ⬝ᵥ A *ᵥ x`.
 -/
 
-open Rqc (colAbove colAbove_eq_mulVec_single continuous_schurPivot_cj sum_norm_sq_extendByZero sum_norm_sq_unitary_mulVec sum_norm_sq_nonneg sum_norm_sq_unitary_star_mulVec sum_norm_sq_single star_single_one sum_castLE_le topLeft_mulVec topLeft_one_add topLeft_quad extendByZero schurPivot topLeft)
+open Rqc (colAbove colAbove_eq_mulVec_single continuous_schurPivot_cj sum_norm_sq_extendByZero sum_norm_sq_unitary_mulVec sum_norm_sq_nonneg sum_norm_sq_unitary_conjTranspose_mulVec sum_norm_sq_single star_single_one sum_castLE_le topLeft_mulVec topLeft_one_add topLeft_quad extendByZero schurPivot topLeft)
 open PivotPerturbation (remainder_bounds det_one_add_ne_zero schurPivot_one_add_sub_one)
 open Matrix MeasureTheory
 
@@ -48,7 +48,7 @@ variable {d : ℕ} (U : Rqc.UG d) (c : Fin d → ℝ)
 
 lemma pivA_Ct_mulVec (x : Fin d → ℂ) :
     pivCt U c *ᵥ x = (U : Matrix (Fin d) (Fin d) ℂ) *ᵥ
-      (fun i => (c i : ℂ) * (star (U : Matrix (Fin d) (Fin d) ℂ) *ᵥ x) i) := by
+      (fun i => (c i : ℂ) * ((U : Matrix (Fin d) (Fin d) ℂ)ᴴ *ᵥ x) i) := by
   simp only [pivCt, Rqc.cj, ← mulVec_mulVec]
   congr 1
   ext i
@@ -57,10 +57,10 @@ lemma pivA_Ct_mulVec (x : Fin d → ℂ) :
 /-- `x† Ct x = Σ c_i |(U† x)_i|²` -/
 lemma pivA_quad_eq (x : Fin d → ℂ) :
     star x ⬝ᵥ pivCt U c *ᵥ x =
-      ((∑ i, c i * ‖(star (U : Matrix (Fin d) (Fin d) ℂ) *ᵥ x) i‖ ^ 2 : ℝ) : ℂ) := by
+      ((∑ i, c i * ‖((U : Matrix (Fin d) (Fin d) ℂ)ᴴ *ᵥ x) i‖ ^ 2 : ℝ) : ℂ) := by
   rw [pivA_Ct_mulVec, dotProduct_mulVec]
-  have : star x ᵥ* (U : Matrix (Fin d) (Fin d) ℂ) = star (star (U : Matrix (Fin d) (Fin d) ℂ) *ᵥ x) := by
-    rw [star_mulVec, star_eq_conjTranspose (U : Matrix (Fin d) (Fin d) ℂ), conjTranspose_conjTranspose]
+  have : star x ᵥ* (U : Matrix (Fin d) (Fin d) ℂ) = star ((U : Matrix (Fin d) (Fin d) ℂ)ᴴ *ᵥ x) := by
+    rw [star_mulVec, conjTranspose_conjTranspose]
   rw [this]
   simp only [dotProduct, Pi.star_apply, Complex.ofReal_sum, Complex.ofReal_mul, Complex.ofReal_pow]
   refine Finset.sum_congr rfl fun i _ => ?_
@@ -69,8 +69,7 @@ lemma pivA_quad_eq (x : Fin d → ℂ) :
 theorem pivA_Ct_isHermitian : Matrix.IsHermitian (pivCt U c) := by
   have hD : Matrix.IsHermitian (diagonal fun i => (c i : ℂ)) :=
     isHermitian_diagonal_of_self_adjoint _ (funext fun i => Complex.conj_ofReal _)
-  have := isHermitian_mul_mul_conjTranspose (U : Matrix (Fin d) (Fin d) ℂ) hD
-  rwa [← star_eq_conjTranspose] at this
+  exact isHermitian_mul_mul_conjTranspose (U : Matrix (Fin d) (Fin d) ℂ) hD
 
 theorem pivA_topLeft_isHermitian (k : ℕ) (hk : k ≤ d) :
     Matrix.IsHermitian (topLeft k hk (pivCt U c)) :=
@@ -81,7 +80,7 @@ variable {ε : ℝ}
 /-- `|Re x† Ct x| ≤ ε |x|²` -/
 theorem pivA_quad_re_le (hε : ∀ i, |c i| ≤ ε) (x : Fin d → ℂ) :
     |(star x ⬝ᵥ pivCt U c *ᵥ x).re| ≤ ε * ∑ i, ‖x i‖ ^ 2 := by
-  rw [pivA_quad_eq, Complex.ofReal_re, ← sum_norm_sq_unitary_star_mulVec U x, Finset.mul_sum]
+  rw [pivA_quad_eq, Complex.ofReal_re, ← sum_norm_sq_unitary_conjTranspose_mulVec U x, Finset.mul_sum]
   refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun i _ => ?_)
   rw [abs_mul, abs_pow, abs_norm]
   exact mul_le_mul_of_nonneg_right (hε i) (sq_nonneg _)
@@ -97,7 +96,7 @@ theorem pivA_quad_norm_le (hε : ∀ i, |c i| ≤ ε) (x : Fin d → ℂ) :
 /-- `|Ct x|² ≤ ε² |x|²` -/
 theorem pivA_mulVec_normSq_le (hε : ∀ i, |c i| ≤ ε) (x : Fin d → ℂ) :
     ∑ i, ‖(pivCt U c *ᵥ x) i‖ ^ 2 ≤ ε ^ 2 * ∑ i, ‖x i‖ ^ 2 := by
-  rw [pivA_Ct_mulVec, sum_norm_sq_unitary_mulVec, ← sum_norm_sq_unitary_star_mulVec U x, Finset.mul_sum]
+  rw [pivA_Ct_mulVec, sum_norm_sq_unitary_mulVec, ← sum_norm_sq_unitary_conjTranspose_mulVec U x, Finset.mul_sum]
   refine Finset.sum_le_sum fun i _ => ?_
   rw [norm_mul, mul_pow, Complex.norm_real, Real.norm_eq_abs]
   exact mul_le_mul_of_nonneg_right (pow_le_pow_left₀ (abs_nonneg _) (hε i) 2) (sq_nonneg _)
@@ -146,7 +145,7 @@ theorem pivA_cj_one_add :
     ext i
     simp
   rw [this, pivCt, Rqc.cj, Rqc.cj, Matrix.mul_add, Matrix.add_mul, Matrix.mul_one,
-    Matrix.mem_unitaryGroup_iff.mp U.2]
+    Rqc.mul_conjTranspose_self_of_mem_unitaryGroup U.2]
 
 end Ct
 

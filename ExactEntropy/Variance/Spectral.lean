@@ -31,26 +31,26 @@ local notation "Mat" => Matrix (Fin d) (Fin d) ℂ
 
 /-- the one-step map `K u Y = Bᴴ uᴴ Y u B` (the convention of `Walk.X_cons`) -/
 theorem step_eq (B : Mat) (u : Rqc.UG d) (Y : Mat) :
-    HaarStep.step B u Y = Bᴴ * star (u : Mat) * Y * (u : Mat) * B := by
-  unfold HaarStep.step; rw [Matrix.star_eq_conjTranspose]; simp only [Matrix.mul_assoc]
+    HaarStep.step B u Y = Bᴴ * (u : Mat)ᴴ * Y * (u : Mat) * B := by
+  unfold HaarStep.step; simp only [Matrix.mul_assoc]
 
 /-- Haar averaging over one step produces a spectral function (for *any* `f`: left invariance of
 Haar measure absorbs the conjugation). -/
 theorem isSpectral_P1 (f : Mat → ℝ) (B : Mat) :
-    IsSpectral (fun Y => ∫ u : Rqc.UG d, f (Bᴴ * star (u : Mat) * Y * (u : Mat) * B) ∂Rqc.haarU) := by
+    IsSpectral (fun Y => ∫ u : Rqc.UG d, f (Bᴴ * (u : Mat)ᴴ * Y * (u : Mat) * B) ∂Rqc.haarU) := by
   intro Q hQ X
   let q : Rqc.UG d := ⟨Q, hQ⟩
-  have hq : star (q : Mat) = Qᴴ := rfl
+  have hq : (q : Mat)ᴴ = Qᴴ := rfl
   have key : ∀ u : Rqc.UG d,
-      Bᴴ * star (u : Mat) * (Q * X * Qᴴ) * (u : Mat) * B
-        = Bᴴ * star ((star q * u : Rqc.UG d) : Mat) * X
+      Bᴴ * (u : Mat)ᴴ * (Q * X * Qᴴ) * (u : Mat) * B
+        = Bᴴ * ((star q * u : Rqc.UG d) : Mat)ᴴ * X
             * ((star q * u : Rqc.UG d) : Mat) * B := by
     intro u
-    simp only [Submonoid.coe_mul, Unitary.coe_star, star_mul, star_star, hq,
-      ← Matrix.star_eq_conjTranspose, Matrix.mul_assoc]
+    simp only [Submonoid.coe_mul, Rqc.coe_star_unitaryGroup, Matrix.conjTranspose_mul,
+      Matrix.conjTranspose_conjTranspose, hq, Matrix.mul_assoc]
   simp_rw [key]
   exact integral_mul_left_eq_self
-    (fun u : Rqc.UG d => f (Bᴴ * star (u : Mat) * X * (u : Mat) * B)) (star q)
+    (fun u : Rqc.UG d => f (Bᴴ * (u : Mat)ᴴ * X * (u : Mat) * B)) (star q)
 
 /-- `isSpectral_P1` with the one-step map written as `HaarStep.step` -/
 theorem isSpectral_P1_step (f : Mat → ℝ) (B : Mat) :

@@ -48,15 +48,14 @@ local notation "Mat" => Matrix (Fin d) (Fin d) ℂ
 /-! ## Congruence form of the step and spectral windows -/
 
 theorem step_eq_K (B : Mat) (u : Rqc.UG d) (N : Mat) :
-    HaarStep.step B u N = (Bᴴ * star (u : Mat)) * N * (Bᴴ * star (u : Mat))ᴴ := by
+    HaarStep.step B u N = (Bᴴ * (u : Mat)ᴴ) * N * (Bᴴ * (u : Mat)ᴴ)ᴴ := by
   rw [step_eq]
-  simp only [conjTranspose_mul, conjTranspose_conjTranspose, Matrix.star_eq_conjTranspose,
-    Matrix.mul_assoc]
+  simp only [conjTranspose_mul, conjTranspose_conjTranspose, Matrix.mul_assoc]
 
 theorem isUnit_K {B : Mat} (hB : IsUnit B.det) (u : Rqc.UG d) :
-    IsUnit (Bᴴ * star (u : Mat)).det := by
+    IsUnit (Bᴴ * (u : Mat)ᴴ).det := by
   rw [det_mul, det_conjTranspose]
-  exact hB.star.mul (isUnit_det_of_right_inverse (mem_unitaryGroup_iff'.mp u.2))
+  exact hB.star.mul (isUnit_det_of_right_inverse (conjTranspose_mul_self_of_mem_unitaryGroup u.2))
 
 theorem step_mem_specIn {B : Mat} (hB : IsUnit B.det) {a b : ℝ} (ha : 0 < a) {N : Mat}
     (hN : N ∈ Rqc.specIn a b) (u : Rqc.UG d) :
@@ -64,15 +63,14 @@ theorem step_mem_specIn {B : Mat} (hB : IsUnit B.det) {a b : ℝ} (ha : 0 < a) {
       Rqc.specIn (a / (Rqc.frobSq B⁻¹ + 1)) (max b 0 * Rqc.frobSq B) := by
   have hK : HaarStep.step B u N = ((u : Mat) * B)ᴴ * N * ((u : Mat) * B) := by
     rw [step_eq]
-    simp only [conjTranspose_mul, Matrix.star_eq_conjTranspose, Matrix.mul_assoc]
+    simp only [conjTranspose_mul, Matrix.mul_assoc]
   refine ⟨?_, fun x => ?_⟩
   · rw [hK]; exact isHermitian_conjTranspose_mul_mul _ hN.1
   rw [hK, quad_congr, re_dot_self]
   set y := ((u : Mat) * B) *ᵥ x
   obtain ⟨h1, h2⟩ := hN.2 y
   rw [re_dot_self] at h1 h2
-  have hu : (u : Mat)ᴴ * (u : Mat) = 1 := by
-    rw [← Matrix.star_eq_conjTranspose]; exact mem_unitaryGroup_iff'.mp u.2
+  have hu : (u : Mat)ᴴ * (u : Mat) = 1 := conjTranspose_mul_self_of_mem_unitaryGroup u.2
   have hy : Rqc.vecNormSq y = Rqc.vecNormSq (B *ᵥ x) := by
     simp only [y, ← mulVec_mulVec]; exact vecNormSq_mulVec_of_isometry hu _
   have hup : Rqc.vecNormSq (B *ᵥ x) ≤ Rqc.frobSq B * Rqc.vecNormSq x := Rqc.normSq_mulVec_le B x
@@ -353,10 +351,9 @@ theorem two_sided {Y : Mat} (hY : Y.PosDef) (s : ℕ) (u v : Rqc.UG d) :
       (Gᴴ * ((w : Mat) * (1 + C) * (w : Mat)ᴴ) * G).PosDef := by
     intro w
     have e : Gᴴ * ((w : Mat) * (1 + C) * (w : Mat)ᴴ) * G =
-        (Bᴴ * star (w : Mat) * G)ᴴ * (Bᴴ * star (w : Mat) * G) := by
+        (Bᴴ * (w : Mat)ᴴ * G)ᴴ * (Bᴴ * (w : Mat)ᴴ * G) := by
       rw [← hBB]
-      simp only [conjTranspose_mul, conjTranspose_conjTranspose, Matrix.star_eq_conjTranspose,
-        Matrix.mul_assoc]
+      simp only [conjTranspose_mul, conjTranspose_conjTranspose, Matrix.mul_assoc]
     rw [e]
     refine PosDef.conjTranspose_mul_self _ (mulVec_injective_iff_isUnit.2 ?_)
     rw [isUnit_iff_isUnit_det, det_mul]
@@ -373,11 +370,9 @@ theorem two_sided {Y : Mat} (hY : Y.PosDef) (s : ℕ) (u v : Rqc.UG d) :
         (Gᴴ * ((w' : Mat) * (1 + C) * (w' : Mat)ᴴ) * G - Gᴴ * ((w : Mat) * (1 + C) * (w : Mat)ᴴ) * G))
         ≤ 2 * ε * hs ((w : Mat) - (w' : Mat)) / (1 - ε) := by
     intro w w'
-    have hw1 : (w : Mat)ᴴ * (w : Mat) = 1 := by
-      rw [← Matrix.star_eq_conjTranspose]; exact mem_unitaryGroup_iff'.mp w.2
-    have hwdet : IsUnit ((w : Mat)ᴴ).det := by
-      rw [← Matrix.star_eq_conjTranspose]
-      exact isUnit_det_of_right_inverse (mem_unitaryGroup_iff'.mp w.2)
+    have hw1 : (w : Mat)ᴴ * (w : Mat) = 1 := conjTranspose_mul_self_of_mem_unitaryGroup w.2
+    have hwdet : IsUnit ((w : Mat)ᴴ).det :=
+      isUnit_det_of_right_inverse (conjTranspose_mul_self_of_mem_unitaryGroup w.2)
     have e1 := affSq_congr hGdet ((w : Mat) * (1 + C) * (w : Mat)ᴴ)
       ((w' : Mat) * (1 + C) * (w' : Mat)ᴴ - (w : Mat) * (1 + C) * (w : Mat)ᴴ)
     rw [conjTranspose_conjTranspose] at e1

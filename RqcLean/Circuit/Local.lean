@@ -14,7 +14,7 @@ the splitting.
 
 * `embedGate S G`, `embedCompl S N` (`1 ⊗ N`, an operator on the complement), with the entry formula
   `embedGate_apply'`: `embedGate S G x y = G (x|_S) (y|_S) · [x = y off S]`;
-* `embedGate_mul`, `embedGate_one`, `star_embedGate`, `embedGate_add`, `embedGate_smul`; unitarity
+* `embedGate_mul`, `embedGate_one`, `conjTranspose_embedGate`, `embedGate_add`, `embedGate_smul`; unitarity
   (`embedGate_mem_unitary`) and the group homomorphism `embedUG S : UGι (SiteReg S q) →* UGι (Reg n q)`;
 * gates on disjoint supports commute: `embedGate_mul_embedGate_of_disjoint` (entry formula of the product) and
   `embedGate_comm_of_disjoint`;
@@ -51,16 +51,16 @@ variable {ι κ : Type*} [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq
 `∫ ((U ⊗ 1) N (U ⊗ 1)†)_{(a,k),(a',l)} d haarι = (card ι)⁻¹ · δ_{a a'} · (ptraceLeft N)_{k l}`. -/
 theorem integral_kronecker_one_conj_apply (N : Matrix (ι × κ) (ι × κ) ℂ) (p r : ι × κ) :
     ∫ U : UGι ι, (((U : Matrix ι ι ℂ) ⊗ₖ (1 : Matrix κ κ ℂ)) * N *
-        star ((U : Matrix ι ι ℂ) ⊗ₖ (1 : Matrix κ κ ℂ))) p r ∂haarι ι =
+        ((U : Matrix ι ι ℂ) ⊗ₖ (1 : Matrix κ κ ℂ))ᴴ) p r ∂haarι ι =
       (Fintype.card ι : ℂ)⁻¹ * ((1 : Matrix ι ι ℂ) p.1 r.1 * ptraceLeft N p.2 r.2) := by
   obtain ⟨a, k⟩ := p
   obtain ⟨a', l⟩ := r
-  have hstar : ∀ U : UGι ι, star ((U : Matrix ι ι ℂ) ⊗ₖ (1 : Matrix κ κ ℂ)) =
-      star (U : Matrix ι ι ℂ) ⊗ₖ (1 : Matrix κ κ ℂ) := by
+  have hstar : ∀ U : UGι ι, ((U : Matrix ι ι ℂ) ⊗ₖ (1 : Matrix κ κ ℂ))ᴴ =
+      (U : Matrix ι ι ℂ)ᴴ ⊗ₖ (1 : Matrix κ κ ℂ) := by
     intro U
-    simp [Matrix.star_eq_conjTranspose, Matrix.conjTranspose_kronecker]
+    simp [Matrix.conjTranspose_kronecker]
   have hint : ∀ U : UGι ι, (((U : Matrix ι ι ℂ) ⊗ₖ (1 : Matrix κ κ ℂ)) * N *
-        star ((U : Matrix ι ι ℂ) ⊗ₖ (1 : Matrix κ κ ℂ))) (a, k) (a', l) =
+        ((U : Matrix ι ι ℂ) ⊗ₖ (1 : Matrix κ κ ℂ))ᴴ) (a, k) (a', l) =
       cjι U (Matrix.of fun i j => N (i, k) (j, l)) a a' := by
     intro U
     rw [hstar, kronecker_one_mul_mul_apply]
@@ -76,7 +76,7 @@ theorem integral_kronecker_one_conj_apply (N : Matrix (ι × κ) (ι × κ) ℂ)
 (entrywise integral). -/
 theorem integral_kronecker_one_conj (N : Matrix (ι × κ) (ι × κ) ℂ) :
     Matrix.of (fun p r => ∫ U : UGι ι, (((U : Matrix ι ι ℂ) ⊗ₖ (1 : Matrix κ κ ℂ)) * N *
-        star ((U : Matrix ι ι ℂ) ⊗ₖ (1 : Matrix κ κ ℂ))) p r ∂haarι ι) =
+        ((U : Matrix ι ι ℂ) ⊗ₖ (1 : Matrix κ κ ℂ))ᴴ) p r ∂haarι ι) =
       (Fintype.card ι : ℂ)⁻¹ • ((1 : Matrix ι ι ℂ) ⊗ₖ ptraceLeft N) := by
   ext p r
   rw [Matrix.of_apply, integral_kronecker_one_conj_apply, Matrix.smul_apply, kroneckerMap_apply,
@@ -165,12 +165,12 @@ theorem embedGate_mul (G H : Matrix (SiteReg S q) (SiteReg S q) ℂ) :
 theorem embedGate_one : embedGate S (1 : Matrix (SiteReg S q) (SiteReg S q) ℂ) = 1 := by
   simp [embedGate, Matrix.reindex_apply]
 
-theorem star_embedGate (G : Matrix (SiteReg S q) (SiteReg S q) ℂ) :
-    star (embedGate S G) = embedGate S (star G) := by
+theorem conjTranspose_embedGate (G : Matrix (SiteReg S q) (SiteReg S q) ℂ) :
+    (embedGate S G)ᴴ = embedGate S (Gᴴ) := by
   unfold embedGate
-  rw [← reindex_star_equiv]
+  rw [← reindex_conjTranspose_equiv]
   congr 1
-  simp [Matrix.star_eq_conjTranspose, Matrix.conjTranspose_kronecker]
+  simp [Matrix.conjTranspose_kronecker]
 
 theorem embedGate_add (G H : Matrix (SiteReg S q) (SiteReg S q) ℂ) :
     embedGate S (G + H) = embedGate S G + embedGate S H := by
@@ -186,11 +186,11 @@ theorem embedGate_smul (c : ℂ) (G : Matrix (SiteReg S q) (SiteReg S q) ℂ) :
 theorem embedGate_mem_unitary {U : Matrix (SiteReg S q) (SiteReg S q) ℂ}
     (hU : U ∈ unitary (Matrix (SiteReg S q) (SiteReg S q) ℂ)) :
     embedGate S U ∈ unitary (Matrix (Reg n q) (Reg n q) ℂ) := by
-  rw [Unitary.mem_iff] at hU ⊢
+  rw [mem_unitary_iff_conjTranspose] at hU ⊢
   obtain ⟨h1, h2⟩ := hU
   refine ⟨?_, ?_⟩
-  · rw [star_embedGate, embedGate_mul, h1, embedGate_one]
-  · rw [star_embedGate, embedGate_mul, h2, embedGate_one]
+  · rw [conjTranspose_embedGate, embedGate_mul, h1, embedGate_one]
+  · rw [conjTranspose_embedGate, embedGate_mul, h2, embedGate_one]
 
 /-- embedding the unitary group of the sites `S` into that of the register -/
 def embedUG : UGι (SiteReg S q) →* UGι (Reg n q) where
@@ -338,11 +338,10 @@ theorem ptraceSites_smul (c : ℂ) (M : Matrix (Reg n q) (Reg n q) ℂ) :
 /-- conjugating by a unitary on `S` does not change the partial trace over `S` -/
 theorem ptraceSites_embedGate_conj {U : Matrix (SiteReg S q) (SiteReg S q) ℂ}
     (hU : U ∈ unitary (Matrix (SiteReg S q) (SiteReg S q) ℂ)) (M : Matrix (Reg n q) (Reg n q) ℂ) :
-    ptraceSites S (embedGate S U * M * star (embedGate S U)) = ptraceSites S M := by
+    ptraceSites S (embedGate S U * M * (embedGate S U)ᴴ) = ptraceSites S M := by
   rw [ptraceSites, ptraceSites, reindex_mul_equiv, reindex_mul_equiv, reindex_embedGate,
-    reindex_star_equiv, reindex_embedGate, Matrix.star_eq_conjTranspose,
-    Matrix.conjTranspose_kronecker, Matrix.conjTranspose_one, ← Matrix.star_eq_conjTranspose]
-  exact ptraceLeft_kronecker_one_conj (Unitary.mem_iff.1 hU).1 _
+    reindex_conjTranspose_equiv, reindex_embedGate, Matrix.conjTranspose_kronecker, Matrix.conjTranspose_one]
+  exact ptraceLeft_kronecker_one_conj (mem_unitary_iff_conjTranspose.1 hU).1 _
 
 /-! ## The local Haar twirl -/
 
@@ -351,7 +350,7 @@ theorem ptraceSites_embedGate_conj {U : Matrix (SiteReg S q) (SiteReg S q) ℂ}
 def twirlSites (M : Matrix (Reg n q) (Reg n q) ℂ) : Matrix (Reg n q) (Reg n q) ℂ :=
   Matrix.of fun x y => ∫ U : UGι (SiteReg S q),
     (embedGate S (U : Matrix (SiteReg S q) (SiteReg S q) ℂ) * M *
-      star (embedGate S (U : Matrix (SiteReg S q) (SiteReg S q) ℂ))) x y ∂haarι (SiteReg S q)
+      (embedGate S (U : Matrix (SiteReg S q) (SiteReg S q) ℂ))ᴴ) x y ∂haarι (SiteReg S q)
 
 /-- **Local Haar twirl.**  Averaging a register operator over Haar-random unitaries on the sites `S` replaces it
 by the maximally mixed operator on `S` tensored with the partial trace over `S`:
@@ -361,14 +360,14 @@ theorem twirlSites_eq (M : Matrix (Reg n q) (Reg n q) ℂ) :
   ext x y
   have hint : ∀ U : UGι (SiteReg S q),
       (embedGate S (U : Matrix (SiteReg S q) (SiteReg S q) ℂ) * M *
-        star (embedGate S (U : Matrix (SiteReg S q) (SiteReg S q) ℂ))) x y =
+        (embedGate S (U : Matrix (SiteReg S q) (SiteReg S q) ℂ))ᴴ) x y =
       (((U : Matrix (SiteReg S q) (SiteReg S q) ℂ) ⊗ₖ (1 : Matrix (CompReg S q) (CompReg S q) ℂ)) *
         Matrix.reindex (splitReg S q) (splitReg S q) M *
-        star ((U : Matrix (SiteReg S q) (SiteReg S q) ℂ) ⊗ₖ
-          (1 : Matrix (CompReg S q) (CompReg S q) ℂ))) (splitReg S q x) (splitReg S q y) := by
+        ((U : Matrix (SiteReg S q) (SiteReg S q) ℂ) ⊗ₖ
+          (1 : Matrix (CompReg S q) (CompReg S q) ℂ))ᴴ) (splitReg S q x) (splitReg S q y) := by
     intro U
     refine (apply_eq_reindex_split S _ x y).trans ?_
-    rw [reindex_mul_equiv, reindex_mul_equiv, reindex_embedGate, reindex_star_equiv,
+    rw [reindex_mul_equiv, reindex_mul_equiv, reindex_embedGate, reindex_conjTranspose_equiv,
       reindex_embedGate]
   rw [twirlSites, Matrix.of_apply]
   simp only [hint]

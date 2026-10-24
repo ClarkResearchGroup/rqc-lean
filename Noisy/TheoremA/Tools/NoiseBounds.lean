@@ -65,12 +65,12 @@ theorem noise_pow_le {ι : Type*} [Fintype ι] (K : ι → Mat) {σ : Mat} (hσ 
   have hV : V ∈ unitaryGroup (Fin d) ℂ := (hN.1.eigenvectorUnitary).2
   set μ := hN.1.eigenvalues
   set Nn := ∑ i, K i * σ ^ n * (K i)ᴴ
-  have hstep : ∀ j, μ j ^ n ≤ η ^ (n - 1) * ((star V * Nn * V) j j).re := by
+  have hstep : ∀ j, μ j ^ n ≤ η ^ (n - 1) * ((Vᴴ * Nn * V) j j).re := by
     intro j
     set v : Fin d → ℂ := fun k => V k j
     have hvv : (star v ⬝ᵥ v).re = 1 := by
       have := diag_conj_eq_quad V 1 j
-      rw [Matrix.mul_one, mem_unitaryGroup_iff'.mp hV, Matrix.one_mulVec] at this
+      rw [Matrix.mul_one, conjTranspose_mul_self_of_mem_unitaryGroup hV, Matrix.one_mulVec] at this
       rw [← this]; simp
     set u : ι → Fin d → ℂ := fun i => (K i)ᴴ *ᵥ v
     have hμ : μ j = ∑ i, (star (u i) ⬝ᵥ (σ *ᵥ u i)).re := by
@@ -84,7 +84,7 @@ theorem noise_pow_le {ι : Type*} [Fintype ι] (K : ι → Mat) {σ : Mat} (hσ 
       simp only [Matrix.mul_one, Matrix.one_mulVec] at e
       rw [e] at this
       exact this
-    have hb : ∑ i, (star (u i) ⬝ᵥ ((σ ^ n) *ᵥ u i)).re = ((star V * Nn * V) j j).re := by
+    have hb : ∑ i, (star (u i) ⬝ᵥ ((σ ^ n) *ᵥ u i)).re = ((Vᴴ * Nn * V) j j).re := by
       rw [diag_conj_eq_quad, quad_kraus_sum]
     have hquad : ∀ (Y : Mat), Y.PosSemidef → ∀ i, 0 ≤ (star (u i) ⬝ᵥ (Y *ᵥ u i)).re :=
       fun Y hY i => (Complex.nonneg_iff.mp (hY.dotProduct_mulVec_nonneg (u i))).1
@@ -107,7 +107,7 @@ theorem noise_pow_le {ι : Type*} [Fintype ι] (K : ι → Mat) {σ : Mat} (hσ 
     rw [e]
     exact trace_mul_le_of_le (hσ.pow n) h₂
   calc (N ^ n).trace.re = ∑ j, μ j ^ n := trace_pow_eq_sum hN.1 n
-    _ ≤ ∑ j, η ^ (n - 1) * ((star V * Nn * V) j j).re := Finset.sum_le_sum fun j _ => hstep j
+    _ ≤ ∑ j, η ^ (n - 1) * ((Vᴴ * Nn * V) j j).re := Finset.sum_le_sum fun j _ => hstep j
     _ = η ^ (n - 1) * Nn.trace.re := by rw [← Finset.mul_sum, ← trace_re_eq_sum_diag hV]
     _ ≤ η ^ (n - 1) * (η * (σ ^ n).trace.re) := mul_le_mul_of_nonneg_left htrNn (pow_nonneg hη _)
     _ = η ^ n * (σ ^ n).trace.re := by

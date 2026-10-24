@@ -49,14 +49,12 @@ theorem hs_conj_sub_le {C R : Mat} {ε : ℝ} (hε0 : 0 ≤ ε) (hC : Cᴴ = C)
     (hup : (ε • (1 : Mat) - C).PosSemidef) (hlo : (ε • (1 : Mat) + C).PosSemidef)
     (hR : R ∈ unitaryGroup (Fin d) ℂ) :
     hs (R * C * Rᴴ - C) ≤ 2 * ε * hs (R - 1) := by
-  have hR1 : R * star R = 1 := mem_unitaryGroup_iff.mp hR
-  have hEeq : R * C * Rᴴ - C = ((R - 1) * C - C * (R - 1)) * star R := by
-    have : Rᴴ = star R := rfl
-    rw [this]
+  have hR1 : R * Rᴴ = 1 := mul_conjTranspose_self_of_mem_unitaryGroup hR
+  have hEeq : R * C * Rᴴ - C = ((R - 1) * C - C * (R - 1)) * Rᴴ := by
     simp only [Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_one, Matrix.one_mul, Matrix.mul_assoc, hR1]
     abel
   have hfE : Rqc.frobSq (R * C * Rᴴ - C) ≤ (2 * ε) ^ 2 * Rqc.frobSq (R - 1) := by
-    rw [hEeq, frobSq_mul_right (star_mem hR)]
+    rw [hEeq, frobSq_mul_right (conjTranspose_mem_unitaryGroup hR)]
     have hCe := spec_eq (show C.IsHermitian from hC)
     have hVu := (Matrix.IsHermitian.eigenvectorUnitary (show C.IsHermitian from hC)).2
     have hγ : ∀ i, |Matrix.IsHermitian.eigenvalues (show C.IsHermitian from hC) i| ≤ ε := by
@@ -99,7 +97,7 @@ theorem quad_comm_bound_R {C R : Mat} {ε : ℝ} (hε0 : 0 ≤ ε) (hC : Cᴴ = 
   · exact (abs_re_quad_le _ x).trans
       (mul_le_mul_of_nonneg_right (hs_conj_sub_le hε0 hC hup hlo hR) (vecNormSq_nonneg x))
   · have hRR : Rᴴᴴ * Rᴴ = 1 := by
-      rw [conjTranspose_conjTranspose]; exact mem_unitaryGroup_iff.mp hR
+      rw [conjTranspose_conjTranspose]; exact mul_conjTranspose_self_of_mem_unitaryGroup hR
     have e1 : (star x ⬝ᵥ ((R * C * Rᴴ) *ᵥ x)).re = (star (Rᴴ *ᵥ x) ⬝ᵥ (C *ᵥ (Rᴴ *ᵥ x))).re := by
       rw [← quad_congr, conjTranspose_conjTranspose]
     have h1 := abs_re_quad_C hup hlo (Rᴴ *ᵥ x)
@@ -116,8 +114,7 @@ theorem quad_comm_bound {C u v : Mat} {ε : ℝ} (hε0 : 0 ≤ ε) (hC : Cᴴ = 
     (hu : u ∈ unitaryGroup (Fin d) ℂ) (hv : v ∈ unitaryGroup (Fin d) ℂ) (x : Fin d → ℂ) :
     |(star x ⬝ᵥ (((uᴴ * v) * C * (uᴴ * v)ᴴ - C) *ᵥ x)).re| ≤
       min (2 * ε * hs (u - v)) (2 * ε) * Rqc.vecNormSq x := by
-  have := quad_comm_bound_R hε0 hC hup hlo (mul_mem (star_mem hu) hv) x
-  simp only [Matrix.star_eq_conjTranspose] at this
+  have := quad_comm_bound_R hε0 hC hup hlo (mul_mem (conjTranspose_mem_unitaryGroup hu) hv) x
   rwa [hs_conj_sub hu] at this
 
 /-! ## Loewner comparison -/
@@ -138,7 +135,7 @@ theorem loewner_A {C R : Mat} {ε : ℝ} (hε0 : 0 ≤ ε) (hε1 : ε < 1) (hC :
     show (1 + C)ᴴ = 1 + C
     rw [conjTranspose_add, conjTranspose_one, hC]
   have hRA : (R * (1 + C) * Rᴴ).IsHermitian := isHermitian_mul_mul_conjTranspose R hA
-  have hRR : R * Rᴴ = 1 := mem_unitaryGroup_iff.mp hR
+  have hRR : R * Rᴴ = 1 := mul_conjTranspose_self_of_mem_unitaryGroup hR
   have hRAe : R * (1 + C) * Rᴴ = 1 + R * C * Rᴴ := by
     rw [Matrix.mul_add, Matrix.add_mul, Matrix.mul_one, hRR]
   have hAq : ∀ x, (1 - ε) * Rqc.vecNormSq x ≤ (star x ⬝ᵥ ((1 + C) *ᵥ x)).re := by
@@ -178,11 +175,11 @@ theorem step_loewner {C u v : Mat} {ε : ℝ} (hε0 : 0 ≤ ε) (hε1 : ε < 1) 
         (1 - min (2 * ε * hs (u - v)) (2 * ε) / (1 - ε)) • (K * (u * (1 + C) * uᴴ) * Kᴴ)).PosSemidef ∧
     ((1 + min (2 * ε * hs (u - v)) (2 * ε) / (1 - ε)) • (K * (u * (1 + C) * uᴴ) * Kᴴ) -
         K * (v * (1 + C) * vᴴ) * Kᴴ).PosSemidef := by
-  have hR : uᴴ * v ∈ unitaryGroup (Fin d) ℂ := mul_mem (star_mem hu) hv
+  have hR : uᴴ * v ∈ unitaryGroup (Fin d) ℂ := mul_mem (conjTranspose_mem_unitaryGroup hu) hv
   have hL := loewner_A hε0 hε1 hC hup hlo hR
   rw [hs_conj_sub hu] at hL
   set A := (1 + C) with hAdef
-  have huu : u * uᴴ = 1 := mem_unitaryGroup_iff.mp hu
+  have huu : u * uᴴ = 1 := mul_conjTranspose_self_of_mem_unitaryGroup hu
   have c1 : ∀ X : Mat, u * (uᴴ * X) = X := fun X => by rw [← Matrix.mul_assoc, huu, Matrix.one_mul]
   have key : ∀ c : ℝ, (K * u) * ((uᴴ * v) * A * (uᴴ * v)ᴴ - c • A) * (K * u)ᴴ =
       K * (v * A * vᴴ) * Kᴴ - c • (K * (u * A * uᴴ) * Kᴴ) := by
@@ -202,15 +199,13 @@ theorem step_loewner {C u v : Mat} {ε : ℝ} (hε0 : 0 ≤ ε) (hε1 : ε < 1) 
 /-- `F (step B u Y) = F (Gᴴ (u A uᴴ) G)` for spectral `F`, `Y = G Gᴴ`, `A = B Bᴴ`. -/
 theorem step_swap {F : Mat → ℝ} (hF : IsSpectral F) (B G : Mat) (u : Rqc.UG d) :
     F (HaarStep.step B u (G * Gᴴ)) = F (Gᴴ * ((u : Mat) * (B * Bᴴ) * (u : Mat)ᴴ) * G) := by
-  have h := hF.swap (Bᴴ * star (u : Mat) * G)
-  have e1 : HaarStep.step B u (G * Gᴴ) = (Bᴴ * star (u : Mat) * G) * (Bᴴ * star (u : Mat) * G)ᴴ := by
+  have h := hF.swap (Bᴴ * (u : Mat)ᴴ * G)
+  have e1 : HaarStep.step B u (G * Gᴴ) = (Bᴴ * (u : Mat)ᴴ * G) * (Bᴴ * (u : Mat)ᴴ * G)ᴴ := by
     rw [step_eq]
-    simp only [conjTranspose_mul, conjTranspose_conjTranspose, Matrix.star_eq_conjTranspose,
-      Matrix.mul_assoc]
-  have e2 : (Bᴴ * star (u : Mat) * G)ᴴ * (Bᴴ * star (u : Mat) * G) =
+    simp only [conjTranspose_mul, conjTranspose_conjTranspose, Matrix.mul_assoc]
+  have e2 : (Bᴴ * (u : Mat)ᴴ * G)ᴴ * (Bᴴ * (u : Mat)ᴴ * G) =
       Gᴴ * ((u : Mat) * (B * Bᴴ) * (u : Mat)ᴴ) * G := by
-    simp only [conjTranspose_mul, conjTranspose_conjTranspose, Matrix.star_eq_conjTranspose,
-      Matrix.mul_assoc]
+    simp only [conjTranspose_mul, conjTranspose_conjTranspose, Matrix.mul_assoc]
   rw [e1, h, e2]
 
 /-! ## The Lipschitz bound -/
@@ -284,15 +279,14 @@ theorem g_lipschitz {F : Mat → ℝ} (hF : IsSpectral F) {M : ℝ} (hM : 0 ≤ 
     exact lt_irrefl _ hdet
   have hXpd : (Gᴴ * ((u : Mat) * (1 + C) * (u : Mat)ᴴ) * G).PosDef := by
     have e : Gᴴ * ((u : Mat) * (1 + C) * (u : Mat)ᴴ) * G =
-        (Bᴴ * star (u : Mat) * G)ᴴ * (Bᴴ * star (u : Mat) * G) := by
+        (Bᴴ * (u : Mat)ᴴ * G)ᴴ * (Bᴴ * (u : Mat)ᴴ * G) := by
       rw [← hBB]
-      simp only [conjTranspose_mul, conjTranspose_conjTranspose, Matrix.star_eq_conjTranspose,
-        Matrix.mul_assoc]
+      simp only [conjTranspose_mul, conjTranspose_conjTranspose, Matrix.mul_assoc]
     rw [e]
     refine PosDef.conjTranspose_mul_self _ (mulVec_injective_iff_isUnit.2 ?_)
     rw [isUnit_iff_isUnit_det, det_mul, det_mul, det_conjTranspose]
-    have hu1 : IsUnit (star (u : Mat)).det :=
-      isUnit_det_of_right_inverse (mem_unitaryGroup_iff'.mp u.2)
+    have hu1 : IsUnit ((u : Mat)ᴴ).det :=
+      isUnit_det_of_right_inverse (conjTranspose_mul_self_of_mem_unitaryGroup u.2)
     exact (hAdet.star.mul hu1).mul hG
   have hab : 1 - η ≤ 1 + η := by linarith
   have h := hmod _ _ (1 - η) (1 + η) hXpd (by linarith) hab hL.1 hL.2
@@ -303,15 +297,15 @@ theorem g_lipschitz {F : Mat → ℝ} (hF : IsSpectral F) {M : ℝ} (hM : 0 ≤ 
 /-- **`g_phase`**: `step B (z u) Y = step B u Y` for `|z| = 1`, hence `g (z u) = g u`. -/
 theorem step_phase (B Y : Mat) {z : ℂ} (hz : star z * z = 1) (u w : Rqc.UG d)
     (hw : (w : Mat) = z • (u : Mat)) : HaarStep.step B w Y = HaarStep.step B u Y := by
-  rw [step_eq, step_eq, hw, star_smul]
+  rw [step_eq, step_eq, hw, Matrix.conjTranspose_smul]
   simp only [Matrix.smul_mul, Matrix.mul_smul, smul_smul, mul_comm z, hz, one_smul]
 
 /-- two unitaries proportional by `z` have `|z| = 1` (`d > 0`) -/
 theorem star_mul_self_of_smul {u v : Rqc.UG d} {z : ℂ} (hd : 0 < d)
     (h : (v : Mat) = z • (u : Mat)) : star z * z = 1 := by
-  have hv : star (v : Mat) * (v : Mat) = 1 := mem_unitaryGroup_iff'.mp v.2
-  have hu : star (u : Mat) * (u : Mat) = 1 := mem_unitaryGroup_iff'.mp u.2
-  rw [h, star_smul, Matrix.smul_mul, Matrix.mul_smul, smul_smul, hu] at hv
+  have hv : (v : Mat)ᴴ * (v : Mat) = 1 := conjTranspose_mul_self_of_mem_unitaryGroup v.2
+  have hu : (u : Mat)ᴴ * (u : Mat) = 1 := conjTranspose_mul_self_of_mem_unitaryGroup u.2
+  rw [h, Matrix.conjTranspose_smul, Matrix.smul_mul, Matrix.mul_smul, smul_smul, hu] at hv
   have := congrFun (congrFun hv ⟨0, hd⟩) ⟨0, hd⟩
   simpa using this
 

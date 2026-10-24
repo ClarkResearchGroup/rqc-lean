@@ -37,7 +37,7 @@ The cycle count of a permutation of `Fin 3` is `3` for the identity, `2` for a t
   diagonal entry of `U diag(c) U†` for arbitrary complex `c`, `integral_cj_diagonal_pow_three`,
   `∫ ((U diag(c) U†)_{xx})³ dU = (p₁³ + 3 p₁ p₂ + 2 p₃) / (d (d + 1) (d + 2))` (through
   `integral_cj_diagonal_pow_three_eq_twirlK`, `twirlK_k3_const_apply`,
-  `trace_star_permOp_mul_tpow_diagonal` and the finite sums `univ_perm_fin_three`, `sum_perm_fin_three`,
+  `trace_conjTranspose_permOp_mul_tpow_diagonal` and the finite sums `univ_perm_fin_three`, `sum_perm_fin_three`,
   `sum_idx_three`, `card_stab_idx_three`, `sum_triple_weighted`), and `E_diag_cube_of_weingarten`, the
   statement of `Rqc.Cubic.E_diag_cube` (`E (C̃_kk)³ = 2 p₃ / (d (d + 1) (d + 2))` for `Σ c = 0`) rederived
   from it.
@@ -266,7 +266,7 @@ theorem integral_prod_mul_prod_star_k3 (hd : 3 ≤ d) (i j i' j' : Idx d 3) :
 out through `wg3`, `twirlK 3 X = Σ_τ (Σ_σ wg3 (σ⁻¹ τ) tr (P_σ† X)) • P_τ`. -/
 theorem twirlK_k3 (hd : 3 ≤ d) (X : Matrix (Idx d 3) (Idx d 3) ℂ) :
     twirlK 3 X = ∑ τ : Equiv.Perm (Fin 3),
-      (∑ σ : Equiv.Perm (Fin 3), wg3 d (σ⁻¹ * τ) * trace (star (permOp d σ) * X)) • permOp d τ := by
+      (∑ σ : Equiv.Perm (Fin 3), wg3 d (σ⁻¹ * τ) * trace ((permOp d σ)ᴴ * X)) • permOp d τ := by
   rw [twirlK_eq_sum_Wg hd]
   refine Finset.sum_congr rfl fun τ _ => ?_
   congr 1
@@ -374,10 +374,10 @@ theorem sum_triple_weighted (c : Fin d → ℂ) :
   ring
 
 /-- `tr (P_σ† (diag c)^{⊗k}) = ∑_{i = i ∘ σ⁻¹} ∏_m c (i m)` -/
-theorem trace_star_permOp_mul_tpow_diagonal {k : ℕ} (σ : Equiv.Perm (Fin k)) (c : Fin d → ℂ) :
-    trace (star (permOp d σ) * tpow k (Matrix.diagonal c))
+theorem trace_conjTranspose_permOp_mul_tpow_diagonal {k : ℕ} (σ : Equiv.Perm (Fin k)) (c : Fin d → ℂ) :
+    trace ((permOp d σ)ᴴ * tpow k (Matrix.diagonal c))
       = ∑ i : Idx d k, if i ∘ ⇑σ⁻¹ = i then ∏ m, c (i m) else 0 := by
-  rw [star_permOp, Matrix.trace]
+  rw [conjTranspose_permOp, Matrix.trace]
   simp only [Matrix.diag, Matrix.mul_apply, permOp_apply]
   refine Finset.sum_congr rfl fun i _ => ?_
   rw [Finset.sum_eq_single (i ∘ ⇑σ⁻¹)]
@@ -400,13 +400,13 @@ theorem integral_cj_diagonal_pow_three_eq_twirlK (c : Fin d → ℂ) (x : Fin d)
   rw [twirlK_apply]
   refine integral_congr_ae (Filter.Eventually.of_forall fun U => ?_)
   beta_reduce
-  rw [star_tpow, ← tpow_mul, ← tpow_mul, tpow_apply, Finset.prod_const, Finset.card_univ,
+  rw [conjTranspose_tpow, ← tpow_mul, ← tpow_mul, tpow_apply, Finset.prod_const, Finset.card_univ,
     Fintype.card_fin]
 
 /-- the `(xxx, xxx)` entry of the degree-three twirl -/
 theorem twirlK_k3_const_apply (hd : 3 ≤ d) (X : Matrix (Idx d 3) (Idx d 3) ℂ) (x : Fin d) :
     twirlK 3 X (fun _ => x) (fun _ => x)
-      = (1 / ((d : ℂ) * (d + 1) * (d + 2))) * ∑ σ, trace (star (permOp d σ) * X) := by
+      = (1 / ((d : ℂ) * (d + 1) * (d + 2))) * ∑ σ, trace ((permOp d σ)ᴴ * X) := by
   rw [twirlK_k3 hd]
   simp only [Matrix.sum_apply, Matrix.smul_apply, permOp_apply, smul_eq_mul, Function.comp_def,
     ite_true, mul_one]
@@ -422,7 +422,7 @@ theorem integral_cj_diagonal_pow_three (hd : 3 ≤ d) (c : Fin d → ℂ) (x : F
       = ((∑ a, c a) ^ 3 + 3 * (∑ a, c a) * (∑ a, c a ^ 2) + 2 * ∑ a, c a ^ 3)
           / ((d : ℂ) * (d + 1) * (d + 2)) := by
   rw [integral_cj_diagonal_pow_three_eq_twirlK, twirlK_k3_const_apply hd]
-  simp only [trace_star_permOp_mul_tpow_diagonal]
+  simp only [trace_conjTranspose_permOp_mul_tpow_diagonal]
   rw [Finset.sum_comm]
   have h1 : ∀ i : Idx d 3, ∑ σ : Equiv.Perm (Fin 3), (if i ∘ ⇑σ⁻¹ = i then ∏ m, c (i m) else 0)
       = (∏ m, c (i m)) * ∑ σ : Equiv.Perm (Fin 3), if i ∘ ⇑σ = i then (1 : ℂ) else 0 := by

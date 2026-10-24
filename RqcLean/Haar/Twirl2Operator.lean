@@ -118,24 +118,24 @@ theorem twirl2op_continuous_kk : Continuous fun U : UG d => twirl2op_kk U := by
 theorem twirl2op_kk_mul (V U : UG d) : twirl2op_kk (V * U) = twirl2op_kk V * twirl2op_kk U := by
   simp only [twirl2op_kk, Submonoid.coe_mul, Matrix.mul_kronecker_mul]
 
-theorem twirl2op_star_kk_mul_kk (U : UG d) : star (twirl2op_kk U) * twirl2op_kk U = 1 :=
-  (Unitary.mem_iff.mp (Matrix.kronecker_mem_unitary U.2 U.2)).1
+theorem twirl2op_conjTranspose_kk_mul_kk (U : UG d) : (twirl2op_kk U)ᴴ * twirl2op_kk U = 1 :=
+  (mem_unitary_iff_conjTranspose.mp (Matrix.kronecker_mem_unitary U.2 U.2)).1
 
 theorem twirl2op_continuous_kk_conj (X : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ) :
-    Continuous fun U : UG d => twirl2op_kk U * X * star (twirl2op_kk U) :=
+    Continuous fun U : UG d => twirl2op_kk U * X * (twirl2op_kk U)ᴴ :=
   (twirl2op_continuous_kk.matrix_mul continuous_const).matrix_mul twirl2op_continuous_kk.matrix_conjTranspose
 
 theorem twirl2op_swapOp_mul_kk (U : UG d) : swapOp * twirl2op_kk U = twirl2op_kk U * swapOp := by
   simp only [twirl2op_kk, twirl2op_swapOp_mul_kronecker]
 
 theorem twirl2op_trace_swapOp_mul_kk_conj (X : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ) (U : UG d) :
-    (swapOp * (twirl2op_kk U * X * star (twirl2op_kk U))).trace = (swapOp * X).trace := by
+    (swapOp * (twirl2op_kk U * X * (twirl2op_kk U)ᴴ)).trace = (swapOp * X).trace := by
   rw [← Matrix.mul_assoc, ← Matrix.mul_assoc, twirl2op_swapOp_mul_kk, Matrix.mul_assoc (twirl2op_kk U) swapOp X,
-    Matrix.trace_mul_cycle, twirl2op_star_kk_mul_kk, Matrix.one_mul]
+    Matrix.trace_mul_cycle, twirl2op_conjTranspose_kk_mul_kk, Matrix.one_mul]
 
 theorem twirl2op_trace_kk_conj (X : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ) (U : UG d) :
-    (twirl2op_kk U * X * star (twirl2op_kk U)).trace = X.trace := by
-  rw [Matrix.trace_mul_cycle, twirl2op_star_kk_mul_kk, Matrix.one_mul]
+    (twirl2op_kk U * X * (twirl2op_kk U)ᴴ).trace = X.trace := by
+  rw [Matrix.trace_mul_cycle, twirl2op_conjTranspose_kk_mul_kk, Matrix.one_mul]
 
 /-! ## The operator form of the degree-two twirl -/
 
@@ -146,19 +146,19 @@ the integral is entrywise over the Haar probability measure `haarU`. -/
 theorem twirl2_operator (hd : 2 ≤ d) (X : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ) :
     (Matrix.of fun p q => ∫ U : UG d,
         (((U : Matrix (Fin d) (Fin d) ℂ) ⊗ₖ (U : Matrix (Fin d) (Fin d) ℂ)) * X *
-          star ((U : Matrix (Fin d) (Fin d) ℂ) ⊗ₖ (U : Matrix (Fin d) (Fin d) ℂ))) p q ∂haarU)
+          ((U : Matrix (Fin d) (Fin d) ℂ) ⊗ₖ (U : Matrix (Fin d) (Fin d) ℂ))ᴴ) p q ∂haarU)
       = ((X.trace - (swapOp * X).trace / d) / ((d : ℂ) ^ 2 - 1)) •
           (1 : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ)
         + (((swapOp * X).trace - X.trace / d) / ((d : ℂ) ^ 2 - 1)) • swapOp := by
-  have hF : Continuous fun U : UG d => twirl2op_kk U * X * star (twirl2op_kk U) := twirl2op_continuous_kk_conj X
-  change (Matrix.of fun p q => ∫ U : UG d, (twirl2op_kk U * X * star (twirl2op_kk U)) p q ∂haarU) = _
+  have hF : Continuous fun U : UG d => twirl2op_kk U * X * (twirl2op_kk U)ᴴ := twirl2op_continuous_kk_conj X
+  change (Matrix.of fun p q => ∫ U : UG d, (twirl2op_kk U * X * (twirl2op_kk U)ᴴ) p q ∂haarU) = _
   set T : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ :=
-    Matrix.of fun p q => ∫ U : UG d, (twirl2op_kk U * X * star (twirl2op_kk U)) p q ∂haarU with hT
+    Matrix.of fun p q => ∫ U : UG d, (twirl2op_kk U * X * (twirl2op_kk U)ᴴ) p q ∂haarU with hT
   -- `T` is `V ⊗ V`-invariant
   have hinv : ∀ V : UG d, ((V : Matrix (Fin d) (Fin d) ℂ) ⊗ₖ (V : Matrix (Fin d) (Fin d) ℂ)) * T *
-      star ((V : Matrix (Fin d) (Fin d) ℂ) ⊗ₖ (V : Matrix (Fin d) (Fin d) ℂ)) = T := fun V =>
-    integral_conj_invariant (fun U => twirl2op_kk U * X * star (twirl2op_kk U)) hF (twirl2op_kk V) V fun U => by
-      simp only [twirl2op_kk_mul, star_mul, Matrix.mul_assoc]
+      ((V : Matrix (Fin d) (Fin d) ℂ) ⊗ₖ (V : Matrix (Fin d) (Fin d) ℂ))ᴴ = T := fun V =>
+    integral_conj_invariant (fun U => twirl2op_kk U * X * (twirl2op_kk U)ᴴ) hF (twirl2op_kk V) V fun U => by
+      simp only [twirl2op_kk_mul, Matrix.conjTranspose_mul, Matrix.mul_assoc]
   obtain ⟨x, y, hxy⟩ := eq_of_invariant T hinv hd
   -- the two trace identities
   have hT1 : T.trace = X.trace := by

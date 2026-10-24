@@ -158,16 +158,16 @@ theorem trace_sandwich (W C P V D : Mat) :
 theorem frobSq_sandwich_le {V : Mat} (hV : V ∈ unitaryGroup (Fin d) ℂ) (g : Fin d → ℝ) {κ : ℝ}
     (hκ0 : 0 ≤ κ) (hκ : ∀ i, g i ^ 2 ≤ κ) (W : Mat) :
     Rqc.frobSq (Rqc.conjDiag V g * W * Rqc.conjDiag V g) ≤ κ ^ 2 * Rqc.frobSq W := by
-  have h1 : star V * V = 1 := mem_unitaryGroup_iff'.mp hV
-  set B : Mat := star V * W * V with hB
+  have h1 : Vᴴ * V = 1 := conjTranspose_mul_self_of_mem_unitaryGroup hV
+  set B : Mat := Vᴴ * W * V with hB
   have e : Rqc.conjDiag V g * W * Rqc.conjDiag V g
-      = V * (diagonal (fun i => ((g i : ℝ) : ℂ)) * B * diagonal (fun i => ((g i : ℝ) : ℂ))) * star V := by
+      = V * (diagonal (fun i => ((g i : ℝ) : ℂ)) * B * diagonal (fun i => ((g i : ℝ) : ℂ))) * Vᴴ := by
     unfold Rqc.conjDiag
     simp only [hB, Matrix.mul_assoc]
   have hWB : Rqc.frobSq B = Rqc.frobSq W := by
-    rw [hB, Matrix.mul_assoc, Rqc.frobSq_mul_left (Unitary.star_mem hV),
+    rw [hB, Matrix.mul_assoc, Rqc.frobSq_mul_left (conjTranspose_mem_unitaryGroup hV),
       Rqc.frobSq_mul_right hV]
-  rw [e, Rqc.frobSq_mul_right (Unitary.star_mem hV), Rqc.frobSq_mul_left hV, ← hWB]
+  rw [e, Rqc.frobSq_mul_right (conjTranspose_mem_unitaryGroup hV), Rqc.frobSq_mul_left hV, ← hWB]
   unfold Rqc.frobSq
   rw [Finset.mul_sum]
   refine Finset.sum_le_sum fun i _ => ?_
@@ -294,7 +294,7 @@ theorem schur_bound {M W C : Mat} (hM : IsUnit M.det) (hC : C.IsHermitian) {ε :
     have hres : Rqc.resolventAt σ u * σ = V₂ * diagonal δ * V₂ᴴ := by
       have hne : ∀ k, hσ.1.eigenvalues k + u ≠ 0 := fun k => by linarith [hlp k]
       rw [res_eig hσ.1 u hne]
-      conv_lhs => arg 2; rw [spec_eq hσ.1, Matrix.star_eq_conjTranspose]
+      conv_lhs => arg 2; rw [spec_eq hσ.1]
       rw [← hV₂, ← hlam]
       calc V₂ * diagonal (fun k => (((lam k + u)⁻¹ : ℝ) : ℂ)) * V₂ᴴ
             * (V₂ * diagonal (fun i => (lam i : ℂ)) * V₂ᴴ)
@@ -362,7 +362,7 @@ theorem schur_bound {M W C : Mat} (hM : IsUnit M.det) (hC : C.IsHermitian) {ε :
       change Rqc.frobSq A = _
       rw [hA, show V₂ᴴ * Q * W * Q * V₂ = V₂ᴴ * (Q * W * Q) * V₂ by simp only [Matrix.mul_assoc],
         Rqc.frobSq_mul_right hV₂u]
-      exact Rqc.frobSq_mul_left (Unitary.star_mem hV₂u) _
+      exact Rqc.frobSq_mul_left (conjTranspose_mem_unitaryGroup hV₂u) _
     rw [e, hQdef, isqP]
     refine frobSq_sandwich_le hC.eigenvectorUnitary.2 _ (inv_nonneg.2 hε1'.le) (fun i => ?_) W
     rw [inv_pow, Real.sq_sqrt (hpp i).le]

@@ -1251,7 +1251,7 @@ open scoped ENNReal
 theorem Ct_zero_zero (k : ℕ) (c : Fin (k + 1) → ℝ) (U : Rqc.UG (k + 1)) :
     (Rqc.Cubic.Ct c U 0 0).re = ∑ j, c j * Rqc.HC.rowNormSq U j := by
   simp only [Rqc.Cubic.Ct, Rqc.cj, Rqc.Cubic.Dm, Matrix.mul_apply,
-    Matrix.star_apply, Complex.re_sum]
+    Matrix.conjTranspose_apply, Complex.re_sum]
   refine Finset.sum_congr rfl fun j _ => ?_
   simp only [Matrix.diagonal_apply, mul_ite, mul_zero, Finset.sum_ite_eq', Finset.mem_univ, ite_true,
     Rqc.HC.rowNormSq, Complex.normSq_apply, Complex.mul_re, Complex.mul_im, Complex.ofReal_re,
