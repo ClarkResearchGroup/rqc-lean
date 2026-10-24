@@ -2,14 +2,14 @@
 
 Guide for a mathematician who wants to *use* the library. Status: waves W1-W8 of the refactor and the later additions (the
 degree-`k` Weingarten calculus with its explicit degree-3 case, the merge of the derivative inductions, the lint and polish rounds,
-wave A, wave B units `lgate` and `wgall`) are in (see `git log`); 22.2k lines in 77 files (76 modules plus `Audit.lean`), no `sorry`, no `axiom`, no `native_decide`; every
-`#print axioms` output of the last full build (at `4230a33`) is `[propext, Classical.choice, Quot.sound]` or a subset
+wave A, wave B units `lgate` and `wgall`, and `Spectral/PartitionPivots`, cut out of the rate notes when they became the library `EntropyRates`) are in (see `git log`); 22.5k lines in 78 files (77 modules plus `Audit.lean`), no `sorry`, no `axiom`, no `native_decide`; every
+`#print axioms` output of the last full build (at `c9841b5`) is `[propext, Classical.choice, Quot.sound]` or a subset
 (`Rqc.Chain.chain_split` prints `[propext, Quot.sound]`, `Rqc.Weingarten.canonIdx_injective` prints no axioms).
 
 ## 1. What it is, and how to import it
 
-`RqcLean` (namespace `Rqc`) collects the project-independent mathematics extracted from the three project libraries in
-this repository (`ExactEntropy`, `Noisy`, `PcgLean`): Haar integration on `U(d)` (twirls of degree 1 and 2, including the
+`RqcLean` (namespace `Rqc`) collects the project-independent mathematics extracted from the project libraries in
+this repository (`ExactEntropy`, `EntropyRates`, `Noisy`, `PcgLean`): Haar integration on `U(d)` (twirls of degree 1 and 2, including the
 operator form and the real/Hermitian corollaries, the degree-3/4 moment tables of `U diag(c) U†`, the law of a Haar row,
 the general degree-`k` Weingarten calculus (first fundamental theorem and Gram-system forms of the Weingarten and moment formulas for every `k` and `d`, the Weingarten matrix `Wg` for `k ≤ d`, written out for `k ≤ 3`), Harish-Chandra's formula and the spherical functions, the Poincare
 inequality with constant `2/d`), the Haar measure on `U(ι)` for any finite index type with its degree-1 twirl, partial traces
@@ -194,6 +194,7 @@ Single-paper tools (`ChebSplit`, `DetFloor`, `SchurTest`, `SqrtResolvent`, `Poly
 | `Spectral/CharFormula` | `p₂² = s₄ - s₃₁ + 2s₂₂ - s₂₁₁ + s₁₁₁₁` as alternants; Weyl dimensions `n_μ` |
 | `Spectral/Psi` | `psi` as a pivot transform, the statement `HarishChandra d`, density of simple spectra (`eq_of_simple`, `exists_diag`), degree-2 alternant identities |
 | `Spectral/Master` | consequences of `harishChandra`: `alt_ratio_eq_psi`, `master`, degree-2 and degree-4 spherical expansions; the label derivative `hasDerivAt_psi_shift_gen` (`n ↦ ψ_{α+neₘ}(X)` at any `n₀`, via `hasDerivAt_integral_mul_rpow`), with `continuous_pivot_cj`, `prod_rpow_shift_sub` (positive pivots), `prod_rpow_shift_sub_erase` (any real `p`: shifting the label at `m` changes only the `m`-th factor), `psi_shift_eq_integral` |
+| `Spectral/PartitionPivots` | the labels `lab2`, `lab11`, `labM2`, `labM11` (`δ + (2)`, `δ + (1,1)` and their shifts `+ n eₘ`), the identities `labM2_zero_one`, `labM2_one_one`, `labM11_zero_one`, `labM11_two_one` (the labels one step above `(3)`, `(2,1)`, `(1³)`) and the pivot forms `psi_labM2_eq`, `psi_labM2_zero_eq`, `psi_labM11_eq`, `psi_labM11_one_eq` of `ψ` at these labels (used by `EntropyRates/Coefficient/*` and `ExactEntropy/OneStep/Zeta3`) |
 
 ### Spectral/HarishChandra (proof of `Rqc.HC.harishChandra`)
 | Module | Provides |
@@ -447,16 +448,16 @@ For a finite family `K : ι → M_d(ℂ)` (no trace preservation assumed): `krau
 
 ## 5. How the projects use the core, and the axioms check
 
-- **`ExactEntropy/`** (entropy of `W_t = U_t B ⋯ U_1 B`): 118 of its 153 files import the core, most often `Spectral.PowerSums`
-  (61 files), `Matrix.SpecSum`, `Spectral.Master`, `Spectral.Alternant`, `Matrix.Klein`, `Matrix.Frobenius`, `Spectral.Psi`,
-  `Probability.Integrable` and `Haar.DiagMoments`; `Spectral.HarishChandra.Assembly` and `Analysis.EulerMaclaurin` are used by one or two files; the label and moment derivatives of `Walk/Moments`, `Covariance/Master1` and `Coefficient/Master2` are short corollaries of `Rqc.hasDerivAt_integral_mul_rpow` (label derivatives) and `Rqc.hasDerivAt_integral_mul_specSum_rpow` (`E`-derivatives); `Rqc.Spectral.hasDerivAt_psi_shift_gen` is used by `Coefficient/ExactT2` and `Coefficient/Deriv3`; the harmonic-number bounds of `Analysis/Harmonic` enter through `Tools/EulerMaclaurinKernel` (`EulerMaclaurin.H_le_one_add_log`, `H_mono`, `H_add_le`, `sum_inv_add`) and in `Covariance/CovB`, `FirstOrderTerm/Sums`, and the second-order convexity lemmas of `Analysis/Monotone` serve `AllTau/Renyi` (`concaveOn_logpow4`). The walk `Walk.X` is an `Rqc.Chain` of the step `B`
-  with the newest gate first (`ExactEntropy/Walk/Chain.lean`, which also holds the newest-first recognition lemmas); `HaarTwirl.Ex` (`HaarStep.lean`) and `Variance.Pk`/`P1`/`cvar` are
+- **`ExactEntropy/` and `EntropyRates/`** (entropy of `W_t = U_t B ⋯ U_1 B`; `EntropyRates` is the leaf library of the second-order results): 121 of their 156 files (70 of 91 and 51 of 65) import the core, most often `Spectral.PowerSums`
+  (64 files), `Matrix.SpecSum`, `Spectral.Master`, `Spectral.Alternant`, `Matrix.Klein`, `Matrix.Frobenius`, `Spectral.Psi`,
+  `Probability.Integrable` and `Haar.DiagMoments`; `Spectral.PartitionPivots` is used by six files (`OneStep/Zeta3` and five of `Coefficient/`); `Spectral.HarishChandra.Assembly` and `Analysis.EulerMaclaurin` are used by one or two files; the label and moment derivatives of `Walk/Moments`, `Covariance/Master1` and `Coefficient/Master2` are short corollaries of `Rqc.hasDerivAt_integral_mul_rpow` (label derivatives) and `Rqc.hasDerivAt_integral_mul_specSum_rpow` (`E`-derivatives); `Rqc.Spectral.hasDerivAt_psi_shift_gen` is used by `Coefficient/ExactT2` and `Coefficient/Deriv3`; the harmonic-number bounds of `Analysis/Harmonic` enter through `Tools/EulerMaclaurinKernel` (`EulerMaclaurin.H_le_one_add_log`, `H_mono`, `H_add_le`, `sum_inv_add`) and in `Covariance/CovB`, `FirstOrderTerm/Sums`, and the second-order convexity lemmas of `Analysis/Monotone` serve `AllTau/Renyi` (`concaveOn_logpow4`). The walk `Walk.X` is an `Rqc.Chain` of the step `B`
+  with the newest gate first (`ExactEntropy/Walk/Chain.lean`, which also holds the newest-first recognition lemmas); `HaarStep.Ex` (`ExactEntropy/HaarStep.lean`) and `Variance.Pk`/`P1`/`cvar` are
   `Rqc.Chain.markovOpPow`/`markovOp`/`cvar` (by `rfl`), the single variance telescope `Variance.var_telescope`
   (`Variance/Telescope.lean`) is derived from `Rqc.Chain.var_telescope_sub`, and `Walk.mult` peels paths with
   `Rqc.integral_pi_cons`. The three concentration proofs use `Rqc.tail_le_of_mean_var`; `Haar/Twirl2Real` serves `Covariance/ZStep`,
   `LogFree/StepM2` and `ExactEntropy/Tools/IncrementTraces.lean` (the entropy-increment traces, used by `LogFree/StepM2`, `LogFree/StepMh` and `ThetaFree/IncrTwirl`); `Probability/{CauchySchwarz,Minkowski}` serve `Coefficient/Decomposition`, `AllTau/Holder`
-  and `Route2`. Walk-specific material (the walk, the one-step pivot algebra, the Rate/Variance/Route2/Od towers) stays in the
-  project. Its Statement files (`Statement.lean`, `*Statement*.lean`) are Mathlib-only and are bridged to the core as in section 2.
+  and `ThetaFree`. Walk-specific material (the walk, the one-step pivot algebra, the Covariance/Coefficient/FirstOrderTerm/AllTau rate notes, the Variance/ThetaFree/LogFree towers) stays in the
+  projects. Its Statement files (`Statement.lean`, `*Statement*.lean`) are Mathlib-only and are bridged to the core as in section 2.
   The main theorems use the H-free consequences of `Rqc.HC.harishChandra` (no classical hypotheses); `Rqc.poincareU` is used in
   `ThetaFree/StepVar.lean` and discharges the Statement-layer hypothesis `PoincareU'` in `ExactEntropy/PoincareBridge.lean`.
 - **`Noisy/`** (Kraus-family chain `X_s = Φ*(U_s† X_{s-1} U_s)`: Theorems P, P′, N, Born transfer, and Theorem A in
@@ -474,10 +475,10 @@ For a finite family `K : ι → M_d(ℂ)` (no trace preservation assumed): `krau
   project user: the projects use only the trace formulas derived from them (`integral_trace_XPYQ`, `integral_trace_mul_trace`,
   `integral_trace_conj_sq` and the `Haar/Twirl2Real` corollaries). The same holds for the whole `Rqc.Weingarten` calculus (no
   project file imports `Haar/Weingarten/*`) and for `Haar/Index`, `Matrix/PartialTrace` and `Circuit/Local`. No file relates the Haar twirls to `PCG.piRing`.
-- **Axioms.** `RqcLean/Audit.lean` (`import RqcLean`) contains 471 `#print axioms` lines for the headline results above
+- **Axioms.** `RqcLean/Audit.lean` (`import RqcLean`) contains 475 `#print axioms` lines for the headline results above
   (`Rqc.poincareU`, `Rqc.HC.harishChandra`, `Rqc.twirl2_operator`, `Rqc.Weingarten.twirlK_eq_sum_Wg`, `Rqc.Weingarten.exists_eq_sum_permOp`, `Rqc.Chain.integral_chain`, `Rqc.klein`, the
   Kraus-map lemmas, ...). Each must print `[propext, Classical.choice, Quot.sound]` (or a subset); the commit message of every refactor
-  wave (W1-W8) records a green build, the last full build (at `4230a33`) is described in `../CLAUDE.md` and `../INVENTORY.md`, and the pre-refactor build is documented there too. `lake build RqcLean`
+  wave (W1-W8) records a green build, the last full build (at `c9841b5`) is described in `../CLAUDE.md` and `../INVENTORY.md`, and the pre-refactor build is documented there too. `lake build RqcLean`
   builds `Audit.lean` and prints the lines (it is not imported by the umbrella `RqcLean.lean`). To check one theorem without
   editing the repo, write a scratch file with `import RqcLean` and `#print axioms Rqc.poincareU` and run `lake env lean <file>`.
   Rules: never add a global `axiom`; keep every headline theorem at these three axioms; when adding a core module, regenerate
