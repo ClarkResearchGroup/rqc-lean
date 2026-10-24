@@ -6,7 +6,7 @@ The restructuring (owner decisions 1 to 3 of 2026-10-24, `INVENTORY.md` items 11
 2. **R1 (`47dd99e`): content-based module paths** (126 `git mv`, paths and import lines only).
 3. **R2 (`c9841b5`): content-based namespaces and declaration names** (no path changes).
 
-Headline theorem names and the namespaces `ExactEntropyStatement`, `NoisyStatement`, `NoisyA`, `PCG`, `Rqc` are unchanged; so are all theorem statements (the Statement files differ from `976ea26` in import lines and docstrings only). `HeadlineAudit.expected` is reproduced byte for byte. Paths below are relative to the repository root; "old" is the tree at `976ea26`, the last commit before the restructuring. Names inside the wave history of `INVENTORY.md` are old names.
+Headline theorem names and the namespaces `ExactEntropyStatement`, `NoisyStatement`, `NoisyA`, `PCG`, `Rqc` are unchanged; so are all theorem statements (the Statement files differ from `976ea26` in import lines and docstrings only). `HeadlineAudit.expected` is reproduced byte for byte. Paths below are relative to the repository root; "old" is the tree at `976ea26`, the last commit before the restructuring. Names inside the wave history of `INVENTORY.md` are old names. Sections 1 to 6 describe the restructuring; **section 7** records the renames of wave C (`4c9e275` to `d6861ac`, later the same day), which moved `HaarStep` to the core and changed 18 lemma names and the master-formula lemmas of the rate notes; the names of the other sections are those of the restructuring (`HaarStep` below is `ExactEntropy/HaarStep`, now `Rqc.HaarStep`).
 
 ## 1. Libraries
 
@@ -214,7 +214,7 @@ One file per theorem family, named after its content; the table that gives, for 
 | `MeanVsD` | `MeanChannel` | `ExactEntropy/MeanChannel/Process` |
 | `Core` | `Fluct` | `ExactEntropy/Fluct/Scalar` |
 | `FluctGlue` | `Fluct` | `ExactEntropy/Fluct/Scalar` |
-| `HaarTwirl` | `HaarStep` | `ExactEntropy/HaarStep` |
+| `HaarTwirl` | `HaarStep` (since wave C `Rqc.HaarStep`, section 7) | `ExactEntropy/HaarStep` (since wave C `RqcLean/Channel/HaarStep`) |
 | `Rate2.O3` | `Coefficient.ThirdOrder` | `EntropyRates/Coefficient/{ThirdOrder, ThirdOrderData, ThirdOrderIdent}` |
 | `Rate2` | `Coefficient` | `EntropyRates/Coefficient/` |
 | `Rate3` | `FirstOrderTerm` | `EntropyRates/FirstOrderTerm/` |
@@ -286,3 +286,61 @@ Every other declaration keeps its name; the namespace prefixes of section 4 appl
 ## 6. Wording
 
 Docstrings and comments use "moment variance bound" and "`log²` variance bound" (files `Variance/MomentBound`, `Variance/LogSqBound`) for what used to be "Tier 2" and "Tier 1", and "rate note k" for the provenance of a file of `EntropyRates` (`Covariance`: rate note 1, `Coefficient`: 2, `FirstOrderTerm`: 3, `AllTau`: 4); the `writeups/` and `notes/` files they cite are in the source repository `random_channel_compositions`.
+
+## 7. Wave C (2026-10-24, `4c9e275` to `d6861ac`)
+
+Three units on the tree of the restructuring (`5857431`): `heart` (no `maxHeartbeats` override: no renames), `misc` (`HaarStep` to the core, κ and `δD`/`K` duplicates, the Pieri rule) and `adj` (one spelling `ᴴ` for the adjoint of a matrix). Headline theorem names, Statement-file declarations and the `PcgLean` trust base are unchanged (`HeadlineAudit.lean` and `HeadlineAudit.expected` did not change). None of the names of 7.2 occurs in the root `Audit.lean`; the audit lines of `RqcLean/Audit.lean` follow the renames, and the `HaarStep` lines moved from the root `Audit.lean` to `RqcLean/Audit.lean` (`var_Z`). `INVENTORY.md` items 1, 7, 10, 14, 17 have the details.
+
+### 7.1 Modules
+
+| old | new |
+|---|---|
+| `ExactEntropy/HaarStep.lean` (namespace `HaarStep`) | `RqcLean/Channel/HaarStep.lean` (module `RqcLean.Channel.HaarStep`, namespace `Rqc.HaarStep`; declarations unchanged: `step`, `Ex`, `Ex_zero`, `Ex_succ`, `Ex_const_mul`, `trace_step`, `trace_step_sq`, `zetaP`, `zetaM`, `Ex_trace`, `Ex_trace_sq`, `var_Z`) |
+| `import ExactEntropy.HaarStep` (in the `Variance/`, `ThetaFree/`, `LogFree/`, `Walk/` files that use it, in `EntropyRates/Covariance/ZStep`, `Noisy/SingleKrausProof`; `ExactEntropy.lean` lost the line) | `import RqcLean.Channel.HaarStep`; `Noisy/ExactMomentsProof` imports `RqcLean.Haar.Twirl2` and `RqcLean.Circuit.Chain` instead |
+| `HaarStep.<name>` in `ExactEntropy`, `EntropyRates`, `Noisy` (`open Rqc` makes the short form resolve; `LogFree/Normalised` writes `Rqc.HaarStep.step`) | `Rqc.HaarStep.<name>` |
+
+New modules without an old path: `RqcLean/Matrix/Adjoint` (Mathlib only; eight lemmas), `RqcLean/Spectral/Pieri` (`cLab`, `altRatio`, `altRatio_diag`, `altRatio_staircase`, `pieri_simple`, `pieri`, `specSum_id_eq_altRatio`, `trace_sq_eq_altRatio`). `RqcLean.lean` was regenerated (80 imports). New declarations in existing modules: `Rqc.HaarStep.step_eq_krausAdj`, `Rqc.PowerSums.{κ_le_sq_div, κ_le_mul, κ_le_four_thirds}`, `Variance.m3_tail` (split off `m3_core`), `PCG.Cert.{logTbl0, …, logTbl7}` (`logTbl` is their concatenation), `Covariance.lab1_eq_shift`, `ExactEntropyStatement.δD_eq`, `Walk.{E_altRatio_trace_rpow, hasDerivAt_E_mul_trace_rpow, hasDerivAt_E_trace_pow_mul_trace_rpow, abs_specSum_id_X_le}`.
+
+### 7.2 Adjoint: lemmas about the adjoint of a matrix are `conjTranspose_*`, not `star_*` (`adj`, 18 names, statements unchanged up to the spelling `star M` / `Mᴴ`)
+
+| old | new |
+|---|---|
+| `Rqc.star_embedGate` (`Circuit/Local`; namespace `Rqc`) | `Rqc.conjTranspose_embedGate` |
+| `Rqc.Weingarten.star_tpow` | `Rqc.Weingarten.conjTranspose_tpow` |
+| `Rqc.Weingarten.star_tpow_mul_tpow` | `Rqc.Weingarten.conjTranspose_tpow_mul_tpow` |
+| `Rqc.Weingarten.tpow_mul_star_tpow` | `Rqc.Weingarten.tpow_mul_conjTranspose_tpow` |
+| `Rqc.Weingarten.star_permOp` | `Rqc.Weingarten.conjTranspose_permOp` |
+| `Rqc.Weingarten.InCommutant.star` | `Rqc.Weingarten.InCommutant.conjTranspose` |
+| `Rqc.Weingarten.trace_star_permOp_mul_twirlK` | `Rqc.Weingarten.trace_conjTranspose_permOp_mul_twirlK` |
+| `Rqc.Weingarten.trace_star_permOp_mul_single` | `Rqc.Weingarten.trace_conjTranspose_permOp_mul_single` |
+| `Rqc.Weingarten.trace_star_permOp_mul_tpow_diagonal` | `Rqc.Weingarten.trace_conjTranspose_permOp_mul_tpow_diagonal` |
+| `Rqc.Weingarten.star_mem_span_permOp` | `Rqc.Weingarten.conjTranspose_mem_span_permOp` |
+| `Rqc.Poincare.star_exp_path` | `Rqc.Poincare.conjTranspose_exp_path` |
+| `Rqc.ptraceRight_star` | `Rqc.ptraceRight_conjTranspose` |
+| `Rqc.ptraceLeft_star` | `Rqc.ptraceLeft_conjTranspose` |
+| `Rqc.reindex_star_equiv` | `Rqc.reindex_conjTranspose_equiv` |
+| `Rqc.twirl2op_star_kk_mul_kk` (`Haar/Twirl2Operator`) | `Rqc.twirl2op_conjTranspose_kk_mul_kk` |
+| `Rqc.isHermitian_star_mul_mul` (`Haar/Twirl2Real`; a special case of Mathlib's `Matrix.isHermitian_conjTranspose_mul_mul`) | `Rqc.isHermitian_conjTranspose_mul_mul_ug` |
+| `Rqc.sum_norm_sq_unitary_star_mulVec` (`Matrix/Pivot`) | `Rqc.sum_norm_sq_unitary_conjTranspose_mulVec` |
+| `Rqc.isUnit_det_star_unitary` (`Haar/Basic`) | `Rqc.isUnit_det_conjTranspose_unitary` |
+
+Kept on purpose, because the statement is about scalar `star`: `star_det_mul_det_eq_one`, `Ct_star`, `star_mul_self_eq`, `star_dotProduct_self_eq`, `star_single_one`, `star_mul_self_of_smul`, `integral_prod_mul_prod_star*`, `integral_mul_star_k1`, `integral_pow_three_mul_star_pow_three`.
+
+Two local lemmas were deleted for the new core module `Matrix/Adjoint`:
+
+| old | new |
+|---|---|
+| `Variance.star_mem` (`Variance/AffSq`) | `Rqc.conjTranspose_mem_unitaryGroup` |
+| `Rqc.Poincare.coe_inv_UG` (`Haar/Poincare/Smooth`) | `Rqc.coe_inv_unitaryGroup` |
+
+The other six lemmas of `Matrix/Adjoint` are `mem_unitaryGroup_iff_mul_conjTranspose`, `mem_unitaryGroup_iff_conjTranspose_mul`, `mem_unitary_iff_conjTranspose`, `mul_conjTranspose_self_of_mem_unitaryGroup`, `conjTranspose_mul_self_of_mem_unitaryGroup`, `coe_star_unitaryGroup` (all `Rqc.`; they restate Mathlib's `Matrix.mem_unitaryGroup_iff`, `Matrix.mem_unitaryGroup_iff'`, `Unitary.mem_iff`, `Unitary.mul_star_self_of_mem`, `Unitary.star_mul_self_of_mem`, `Unitary.coe_star` with `ᴴ`).
+
+### 7.3 Duplicates merged and master formulas (`misc`)
+
+| old | new |
+|---|---|
+| `OneStep.kappa_le` | `Rqc.PowerSums.κ_le_four_thirds` (core; deleted) |
+| `CleanFromExplicit.deltaD`, `CleanFromExplicit.Kem` | `EulerMaclaurin.δD`, `EulerMaclaurin.K` (deleted) |
+| `CleanFromExplicit.abs_deltaD_le`, `CleanFromExplicit.Kem_le` | `CleanFromExplicit.abs_δD_le`, `CleanFromExplicit.K_le` |
+| `Main.Main_δD`, `Main.Main_K` | deleted (no longer needed) |
+| `Covariance.master1_simple`, `Covariance.master1_pointwise`, `Covariance.sum_mul_alternant_staircase`; `Coefficient.master2_simple`, `Coefficient.master2_pointwise`, `Coefficient.sum_sq_mul_alternant_staircase` | deleted; `Rqc.Spectral.pieri` (+ `pieri_simple`, `altRatio_diag`, `specSum_id_eq_altRatio`, `trace_sq_eq_altRatio`) and the core `Rqc.Spherical.sum_mul_alternant_staircase`, `sum_sq_mul_alternant_staircase`; `Covariance.master1`, `Coefficient.master2` keep their names and statements |

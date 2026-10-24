@@ -2,8 +2,8 @@
 
 `EntropyRates` is a **leaf library**: it imports `RqcLean` (the core, namespace `Rqc`; `../RqcLean/README.md`) and `ExactEntropy`
 (`../ExactEntropy/README.md`), and nothing imports it except the two audit files `Audit.lean` and `HeadlineAudit.lean`
-(`grep -rn "import EntropyRates" RqcLean ExactEntropy Noisy PcgLean` is empty). It has 65 files and 19.4k lines
-(the root file `EntropyRates.lean` is not counted); its import closure is 196 modules, 65 here, 72 in `ExactEntropy` and 59 in the core.
+(`grep -rn "import EntropyRates" RqcLean ExactEntropy Noisy PcgLean` is empty). It has 65 files and 19.3k lines
+(the root file `EntropyRates.lean` is not counted); its import closure is 199 modules, 65 here, 71 in `ExactEntropy` and 63 in the core.
 
 It holds everything that goes beyond the `O(1/d)` mean of `ExactEntropy`: four notes that refine the error term of
 `Main.main_clean` to second order in `1/d` (the "rate notes"), the closed-form profiles `φ(τ)` and `g(τ)`, the proofs of Theorems 3,
@@ -52,7 +52,7 @@ provenance; the notes themselves (`notes/rate_note*/`) and the formalisation pla
 | top level | `ExactEntropyStatement` | 3 | `Proof.lean`, `ConcProof.lean`, `ConcThetaFreeProof.lean` (the leaf reopens the Statement namespace) |
 
 ### `Covariance/` — rate note 1: parts still supplying `Coefficient` and `FirstOrderTerm`
-- `Defs.lean` — scalar definitions. `Master1.lean` — the master formula with base label `δ + e₁` (`lem:master1`, `lem:weights1`).
+- `Defs.lean` — scalar definitions. `Master1.lean` — the master formula with base label `δ + e₁` (`lem:master1`, `lem:weights1`): `master1` is a short corollary of the core Pieri rule `Rqc.Spectral.pieri` (`RqcLean/Spectral/Pieri.lean`; the weight `tr X` is `Rqc.Spectral.specSum_id_eq_altRatio`), `E_master1` and `hasDerivAt_E_master1` follow from `Walk.E_sum_psi` and `Walk.hasDerivAt_E_trace_pow_mul_trace_rpow`.
 - `ExactCov.lean` — the covariance exactly (`prop:exactcov`) and the Brownian covariance (`def:covB`).
 - `CovB.lean` — the Brownian covariance, closed form (`prop:covBclosed`) and the `σ` bound used by `Coefficient/BrownianExpansions`.
 - `CovCompScalar.lean`, `CovComp.lean` — harmonic-number and exponential bounds; the covariance split `covComp_split` and the `Δ_I` bound
@@ -65,7 +65,7 @@ provenance; the notes themselves (`notes/rate_note*/`) and the formalisation pla
 - `KBound.lean` — `K_le_rate`, the `K(τ)` bound used by `Coefficient/Glue`.
 
 ### `Coefficient/` — rate note 2: the exact `d⁻²` coefficient `g(τ)`
-- `Defs.lean` — scalar definitions. `Master2.lean` — the master formula with base `p₁²` (`lem:master2`); the label identities and pivot forms it uses are the core module `RqcLean/Spectral/PartitionPivots`. `Weights2.lean` — the weights at `n = 1`.
+- `Defs.lean` — scalar definitions. `Master2.lean` — the master formula with base `p₁²` (`lem:master2`): `master2` is a short corollary of `Rqc.Spectral.pieri` for the two base labels `δ+(2)`, `δ+(1,1)` (`Rqc.Spectral.trace_sq_eq_altRatio`); the label identities and pivot forms it uses are the core module `RqcLean/Spectral/PartitionPivots`. `Weights2.lean` — the weights at `n = 1`.
 - `ExactT2.lean` — the exact `E[D̂ Z²]` (`prop:T2`) and its Brownian value. `BrownianClosedForms.lean` — Brownian closed forms (`prop:closed`).
 - `ExpPoly.lean` — exponential polynomials vanishing to third order (Lemma 4.3). `ThirdOrderData.lean` — Lemma 4.4 data (term lists) and the exact
   rational checks by `decide +kernel`. `ThirdOrderIdent.lean` — the seven exponential-polynomial identities. `ThirdOrder.lean` — the seven third-order bounds.
@@ -100,7 +100,7 @@ needed; their directories keep the lemmas that later notes still use.
 
 ## What the leaf takes from `ExactEntropy`
 
-33 `ExactEntropy` modules are imported directly. The most used are the analysis `Tools/EulerMaclaurinKernel` (17 files) and
+32 `ExactEntropy` modules are imported directly. The most used are the analysis `Tools/EulerMaclaurinKernel` (17 files) and
 `Tools/PowerSumBounds` (9), `EulerMaclaurin`, the pivot lemmas `OneStep/Pivots` (formerly `Rate/PivotBasic`) and the degree-three partition values `OneStep/Zeta3`, and the
 process: `Setting`, `Walk/{Process, Chain, Moments, GramSchmidt}`, `Fluct/{Process, VarZ}`, `MeanChannel/Process`, `Brownian/Model`, `Main`, `Bridge`. The concentration proofs also import the
 variance proofs `VarianceConditionalProof`, `VarianceUnconditionalProof`, `VarianceThetaFreeProof`. The modules that `ExactEntropy` needs from the old rate directories (`OneStep/Pivots`,

@@ -5,9 +5,10 @@ commit `bfe52a0`, the work that followed on 2026-10-22 up to `0c07e7a` (merge of
 the general Weingarten calculus and their follow-up rounds; see "After W8" below), and wave A with the owner decisions of
 2026-10-24 up to `c71494d` (see "Wave A and the owner decisions" below), the first two units of wave B, `lgate` (`2fb910a`, see "Wave B, unit
 `lgate`" below) and `wgall` (merged in `4230a33`, see "Wave B, unit `wgall`" below), and the restructuring of 2026-10-24 (the fifth
-library `EntropyRates`, content-based names; `3bd27f5` to `c9841b5`, see "Restructuring of 2026-10-24" below). Counts come from the working tree and the last
-full build (at `c9841b5`); per-directory descriptions come from module docstrings. Names in the wave sections below are those of their
-time; `docs/RENAMES.md` maps the module paths and namespaces that the restructuring changed. See `README.md` for the overview and
+library `EntropyRates`, content-based names; `3bd27f5` to `c9841b5`, see "Restructuring of 2026-10-24" below), and wave C (`4c9e275` to `d6861ac`: one spelling `ᴴ` for the
+adjoint of a matrix, no `maxHeartbeats` override, `HaarStep` in the core, the Pieri rule for an arbitrary base label; see "Wave C" below). Counts come from the working tree and the last
+full build (at `d6861ac`); per-directory descriptions come from module docstrings. Names in the wave sections below are those of their
+time; `docs/RENAMES.md` maps the module paths and namespaces that the restructuring changed and (section 7) the renames of wave C. See `README.md` for the overview and
 `CLAUDE.md` for working notes.
 
 ## Summary
@@ -16,11 +17,11 @@ time; `docs/RENAMES.md` maps the module paths and namespaces that the restructur
   generations of results: a core theorem, four rate notes, three variance bounds, three concentration theorems, then the
   noisy-channel theorems) and `PcgLean` (27 files, 5.7k lines). Both built on Mathlib `403547f` (287 warnings, 598
   `#print axioms` outputs, all standard).
-- **Now: five libraries.** The core `RqcLean` (78 files including `Audit.lean`, 22.5k lines, namespace `Rqc`: moments of Haar-random
-  unitary circuits) and four project libraries: `ExactEntropy` (91 files, 20.5k lines, of which `Tools/` is 9 files and 2.8k
-  lines), `EntropyRates` (65 files, 19.4k lines, the leaf library of the second-order results; `Tools/` is 1 file),
+- **Now: five libraries.** The core `RqcLean` (81 files including `Audit.lean`, 22.9k lines, namespace `Rqc`: moments of Haar-random
+  unitary circuits) and four project libraries: `ExactEntropy` (90 files, 20.3k lines, of which `Tools/` is 9 files and 2.8k
+  lines), `EntropyRates` (65 files, 19.3k lines, the leaf library of the second-order results; `Tools/` is 1 file),
   `Noisy` (34 files, 12.7k lines, of which `TheoremA/Tools/` is 2 files and 0.6k lines), `PcgLean` (28 files, 5.5k lines).
-  Together 296 files and 80.5k lines (baseline: 240 files, 77.1k lines). Projects import the core; the core imports only Mathlib.
+  Together 298 files and 80.6k lines (baseline: 240 files, 77.1k lines). Projects import the core; the core imports only Mathlib.
   W8 trimmed the core by 3.6k lines to generic content: single-paper machinery went back to the projects' `Tools/` directories.
   After W8 the core grew by 2.3k lines and 9 files (the 7 modules of `Haar/Weingarten/`, 1.8k lines, plus `Analysis/MellinDeriv` and
   `Matrix/SpecSumDeriv`); `ExactEntropy` lost one file (`Analysis/DiffUnderIntegral`). Wave A (`4c98686` to `c71494d`) added two
@@ -34,15 +35,19 @@ time; `docs/RENAMES.md` maps the module paths and namespaces that the restructur
   library `EntropyRates` (`ExactEntropy` 153 to 91 files, 39.9k to 20.5k lines), cut the three dependencies that tied the rest of `ExactEntropy` to them (one new core module,
   `Spectral/PartitionPivots`, 216 lines; two new `ExactEntropy` modules, `OneStep/Zeta3` and `MainCleanAll`; the new leaf module `EntropyRates/Proof`), and gave
   history-named modules, namespaces and Statement files content-based names.
-- **Verification (at `c9841b5`).** `lake build` of all five libraries: 3690 jobs, 0 errors, 0 warnings (the last warning, the unused
+  Wave C (`4c9e275` to `d6861ac`; section "Wave C") respelled the adjoint of a matrix as `ᴴ` in four of the five libraries (`PcgLean` has no matrix adjoint; item 17; new core module `Matrix/Adjoint`, 63 lines, and 18 lemma
+  renames), removed every `maxHeartbeats` override (17 files; item 14), moved `ExactEntropy/HaarStep.lean` to the core as `Channel/HaarStep` (198 lines; `Noisy` now imports only
+  `ExactEntropy/Statement.lean`; item 10), derived the master formulas of base δ+e₁ and δ+(2), δ+(1,1) (`master1`, `master2`) and the process-level formula for an arbitrary base label from one statement, the new core module `Spectral/Pieri` (108 lines; item 1; base δ, `Spectral.master`, is its special case but keeps its own proof), and merged the κ and
+  `δD`/`K` duplicates (item 7). The core grew by three files and 0.4k lines, `ExactEntropy` lost a file and 0.2k lines, and `EntropyRates` is 0.1k lines shorter.
+- **Verification (at `d6861ac`).** `lake build` of all five libraries: 3692 jobs, 0 errors, 0 warnings (the last warning, the unused
   hypothesis `hv` of `statSup_super` in the protected `Noisy/TheoremA/Hierarchy.lean`, was removed on 2026-10-24, see owner decision 2;
-  it was 276 warnings at `f37bec1`, mostly deprecated Mathlib names and unused simp arguments; the build at `c71494d` had 3676 jobs and 801 outputs, 382 + 419, the one at `2fb910a` 3679 jobs and 850, 431 + 419, and the one at `4230a33` 3684 jobs and 890, 471 + 419), with 475 `#print axioms` outputs from
-  `RqcLean/Audit.lean`; `lake build Audit` (3669 jobs) adds the 427 of the root `Audit.lean`. All 902 are
+  it was 276 warnings at `f37bec1`, mostly deprecated Mathlib names and unused simp arguments; the build at `c71494d` had 3676 jobs and 801 outputs, 382 + 419, the one at `2fb910a` 3679 jobs and 850, 431 + 419, the one at `4230a33` 3684 jobs and 890, 471 + 419, and the one at `c9841b5` 3690 jobs and 902, 475 + 427), with 496 `#print axioms` outputs from
+  `RqcLean/Audit.lean`; `lake build Audit` (3671 jobs) adds the 429 of the root `Audit.lean`. All 925 are
   `[propext, Classical.choice, Quot.sound]` except `Rqc.Chain.chain_split`, which prints the subset `[propext, Quot.sound]`, and
   `Rqc.Weingarten.canonIdx_injective`, which prints no axioms. No `sorry`, `axiom`, `native_decide` or `opaque` in code. The 42 headline
-  theorems (the names of `README.md` except `poincareU'`, which the root `Audit.lean` audits) are unchanged in name, statement and axioms: `lake build HeadlineAudit` (3669 jobs, non-default)
-  prints their 42 `#print axioms` lines and 3 `#check` lines (`HeadlineAudit.lean`, which imports `EntropyRates`), and at `c9841b5` the output is identical to
-  `HeadlineAudit.expected`, which was recorded before the refactor (2026-10-19) and reproduced after every wave and after each of the four commits of the restructuring.
+  theorems (the names of `README.md` except `poincareU'`, which the root `Audit.lean` audits) are unchanged in name, statement and axioms: `lake build HeadlineAudit` (3671 jobs, non-default)
+  prints their 42 `#print axioms` lines and 3 `#check` lines (`HeadlineAudit.lean`, which imports `EntropyRates`), and at `d6861ac` the output is identical to
+  `HeadlineAudit.expected`, which was recorded before the refactor (2026-10-19) and reproduced after every wave, after each of the four commits of the restructuring and after wave C.
 - **Audit surface.** The 12 `*Statement*.lean` files (ten in `ExactEntropy/`, `Noisy/Statement.lean`,
   `Noisy/TheoremA/Statement.lean`) and `Noisy/TheoremA/Hierarchy.lean` have the same declarations as at the pre-refactor baseline `bfe52a0`
   (checked on 2026-10-24 by comparing the files with comments, docstrings and `import` lines removed; the Noisy files at their old paths
@@ -60,52 +65,55 @@ time; `docs/RENAMES.md` maps the module paths and namespaces that the restructur
   the other proof and neighbour file names in the docstrings follow the renames, "Tier 1" and "Tier 2" read "`log²` bound" and "moment bound" in `VarianceConditionalStatement.lean`,
   `VarianceUnconditionalStatement.lean` and `ConcStatement.lean`, and `HaarTwirl` is `HaarStep` in two lines of `Noisy/Statement.lean`. The `Prop` names and the namespaces `ExactEntropyStatement`, `NoisyStatement`, `NoisyA` did not change.
   Nothing else touched these files and not the `PcgLean` trust base (`Basic`,
-  `RingDefs`, `ThmDefs`). The core definitions that
+  `RingDefs`, `ThmDefs`); wave C changed none of the 13 audit files (their sha256 sums are unchanged), although the docstring of `Noisy/Statement.lean` (lines 12 and 14) still says `HaarStep.step B` and `HaarStep.Ex`, which are `Rqc.HaarStep.step` and `Rqc.HaarStep.Ex` now (item 10). The core definitions that
   the Statement files bridge to by `rfl` (`haarU`, `frobSq`, `hs`, `PoincareU`) keep their bodies (the docstrings of the four declarations no longer mention the Statement layer; the headers of
   `Matrix/Frobenius` and `Haar/Poincare/Defs` say only that downstream statement files compare the bodies and that they must not change).
 - **Spine decoupled.** `ExactEntropyStatement.theorem1Lim` and `theoremConc3` do not import the rate notes: the import closure of
-  `ExactEntropy.Theorem1Lim` fell from 191 to 117 modules in W6b, was 128 at `f37bec1` and 129 at `0c07e7a`, and is 130 now (73 here,
-  including all 9 `Tools/` files, and 57 in the core); it contains no module of `EntropyRates` (before the restructuring: no `Rate*` or `Final/` module). The merge of the derivative
+  `ExactEntropy.Theorem1Lim` fell from 191 to 117 modules in W6b, was 128 at `f37bec1`, 129 at `0c07e7a` and 130 before wave C, and is 133 now (72 here,
+  including all 9 `Tools/` files, and 61 in the core); it contains no module of `EntropyRates` (before the restructuring: no `Rate*` or `Final/` module). The merge of the derivative
   inductions removed `ExactEntropy/Analysis/DiffUnderIntegral` from it and added `Analysis/MellinDeriv` and `Matrix/SpecSumDeriv`; wave A
-  added `Analysis/Harmonic` (through `Tools/EulerMaclaurinKernel`); the Weingarten modules and the seven new modules of wave B (`lgate`: three, `wgall`: four) are not in it.
+  added `Analysis/Harmonic` (through `Tools/EulerMaclaurinKernel`); wave C swapped `ExactEntropy/HaarStep` for the core modules `Channel/HaarStep` and `Channel/Kraus` and added `Matrix/Adjoint` and `Spectral/Pieri`; the Weingarten modules and the seven new modules of wave B (`lgate`: three, `wgall`: four) are not in it.
 - **Leaf library.** After the split no module of `ExactEntropy` reaches `EntropyRates` (the first used to reach 64 rate-family modules from
   `Proof.lean`, the concentration proofs and, through `Variance/Moments`, three variance proofs). Import closures, before and after: `ExactEntropy.Proof`
   (Theorems 1, 2) 157 (109 + 48 in the core) to 90 (45 + 45); `VarianceConditionalProof` (`theoremVar1`, `theoremVar2`) 109 to 87, `VarianceUnconditionalProof` 119 to 97,
   `VarianceThetaFreeProof` 129 to 107; `ConcProof` 176 and `ConcThetaFreeProof` 192 to 180 and 196, now in `EntropyRates` (the four extra modules are `OneStep/Pivots`, `OneStep/Zeta3`,
   `Spectral/PartitionPivots`, `EntropyRates/Proof`); `ExactEntropy` as a whole 150 modules (91 + 59 in the core), `EntropyRates` 196 (65 + 72 in `ExactEntropy` + 59 in the core).
-  `maxHeartbeats` overrides: 2 files in `ExactEntropy`, 11 in `EntropyRates` (13 in `ExactEntropy` before).
+  Wave C added three modules to each of these closures (`Matrix/Adjoint`, `Spectral/Pieri`, and `Channel/HaarStep` with `Channel/Kraus` in place of `ExactEntropy/HaarStep`): now `ExactEntropy.Proof` 93 (44 + 49), `VarianceConditionalProof` 90,
+  `VarianceUnconditionalProof` 100, `VarianceThetaFreeProof` 110, `ConcProof` 183, `ConcThetaFreeProof` 199, `ExactEntropy` as a whole 153 modules (90 + 63 in the core), `EntropyRates` 199 (65 + 71 in `ExactEntropy` + 63 in the core), `Noisy` 61
+  (34 + 26 in the core + `ExactEntropy.Statement`); the root files are not counted, the start module is.
+  `maxHeartbeats` overrides: none (2 files in `ExactEntropy`, 11 in `EntropyRates`, 1 in the core and 3 in `PcgLean` before wave C; 13 in `ExactEntropy` before the split; item 14).
 
 ## Layout
 
-### `RqcLean/` (core; 78 files, 22.5k lines; `RqcLean/README.md` has the module map and main results)
+### `RqcLean/` (core; 81 files, 22.9k lines; `RqcLean/README.md` has the module map and main results)
 
 | directory | files / lines | content |
 |---|---|---|
 | `Analysis/` | 11 / 1.7k | `ExpLog`, `LogTaylor` (log-Taylor bounds), `Sums`, `Entropy`, `KL`, `Gronwall`, `Moments` (log-convexity), `Monotone` (derivative-sign lemmas, first and second order), `Harmonic` (harmonic-number bounds, Mathlib only), `MellinDeriv` (differentiation of `n ↦ ∫ F gⁿ`, Mathlib only), `EulerMaclaurin` (generic formula) |
 | `Probability/` | 5 / 0.3k | `Integrable`, `Path` (i.i.d. path measures), `Tail` (shifted Chebyshev), `CauchySchwarz`, `Minkowski` |
-| `Matrix/` | 16 / 5.4k | `Basic`, `Bicommutant` (finite-dimensional bicommutant theorem), `Frobenius`, `SpecSum`, `SpecSumDeriv` (differentiation of `n ↦ E[F tr Mⁿ]`), `PartialTrace` (partial traces on `ι × κ`, Mathlib only), `UnitaryInvariant`, `Frame`, `Loewner`, `TracePower`, `AffSq`, `Log`, `Klein`, `EntropyGrad`, `Pivot`, `Cholesky` |
+| `Matrix/` | 17 / 5.5k | `Adjoint` (the Mathlib unitary-group facts in `ᴴ` form, Mathlib only), `Basic`, `Bicommutant` (finite-dimensional bicommutant theorem), `Frobenius`, `SpecSum`, `SpecSumDeriv` (differentiation of `n ↦ E[F tr Mⁿ]`), `PartialTrace` (partial traces on `ι × κ`, Mathlib only), `UnitaryInvariant`, `Frame`, `Loewner`, `TracePower`, `AffSq`, `Log`, `Klein`, `EntropyGrad`, `Pivot`, `Cholesky` |
 | `Haar/` | 30 / 9.5k | `Basic` (`UG`, `haarU`), `Conj`, `MatrixIntegral`, `Commutant`, `Twirl1`, `Index` (`UGι`, `haarι`, `reindexUG`, `twirlι_eq`: the layer for any finite index type), `Twirl2`, `Twirl2Operator`, `Twirl2Real`, `Twirl3`, `DiagMoments`, `RowDirichlet`, `Poincare/` (7 files: `Rqc.poincareU`) and `Weingarten/` (11 files, 2.9k lines: `Basic`, `Gram`, `Torus`, `Lie`, `FirstFundamental`, `Formula`, `Degree2`, `Degree3`, `Polarization`, `Newton`, `AllDegrees`; namespace `Rqc.Weingarten`, the degree-`k` calculus: first fundamental theorem and Gram-system formulas for all `k`, `d`, the `Wg` forms for `k ≤ d`, `Wg` written out for `k ≤ 3`) |
-| `Spectral/` | 11 / 3.7k | `PowerSums`, `Alternant`, `Labels`, `CharFormula`, `Psi`, `Master`, `PartitionPivots` (labels and pivot forms of `ψ` one step above the partitions `(2)`, `(1,1)`; cut out of the rate notes), and `HarishChandra/` (4 files: `Rqc.HC.harishChandra`) |
+| `Spectral/` | 12 / 3.8k | `PowerSums`, `Alternant`, `Labels`, `CharFormula`, `Psi`, `Master`, `Pieri` (the Pieri rule for power sums with an arbitrary base label; `Master` is its case `α = δ`), `PartitionPivots` (labels and pivot forms of `ψ` one step above the partitions `(2)`, `(1,1)`; cut out of the rate notes), and `HarishChandra/` (4 files: `Rqc.HC.harishChandra`) |
 | `Circuit/` | 2 / 0.9k | `Chain`: Markov chains driven by i.i.d. gates (Markov operator powers, tower, Doob variance telescope); `Local`: gates on a subset of the sites of an `n`-site register, partial traces over sites, the local Haar twirl |
-| `Channel/` | 2 / 0.4k | `Kraus` (`krausMap`, `krausAdj`, Choi purity), `EffectChain` (restart, almost-sure invariance) |
-| `Audit.lean` | 527 lines | 475 `#print axioms` lines for the core headline results |
+| `Channel/` | 3 / 0.6k | `Kraus` (`krausMap`, `krausAdj`, Choi purity), `EffectChain` (restart, almost-sure invariance), `HaarStep` (the Haar-twirled step of one Kraus operator and its trace moments, namespace `Rqc.HaarStep`; from `ExactEntropy/HaarStep.lean`) |
+| `Audit.lean` | 552 lines | 496 `#print axioms` lines for the core headline results |
 
-### `ExactEntropy/` (91 files, 20.5k lines; `ExactEntropy/README.md` has the section-by-section map)
+### `ExactEntropy/` (90 files, 20.3k lines; `ExactEntropy/README.md` has the section-by-section map)
 
 Entropy of the walk `W_t = U_t B ⋯ U_1 B`. Spine: `theorem1Lim → theoremConc3 → {theoremMeanAllTau, theoremVar3_final}`. Proves Theorems 1 and 2,
 the three variance bounds, `theoremConc3` and `theorem1Lim`; the Statement files of Theorems 3, 3′, 4, `Conc`, `Conc2` are here, their proofs are in `EntropyRates`.
 
 | directory / files | files / lines | content |
 |---|---|---|
-| top level (31 files) | 31 / 2.8k | the ten Statement files; `Proof.lean` (Theorems 1 and 2), `Bridge.lean` (Statement-to-library lemmas), `Main.lean` (Theorems 1 and 2 on the process), `MainCleanAll` (Theorem 1 for all `τ`), `Setting`, `HaarStep` (walk step and trace moments), `CleanFromExplicit`, `EulerMaclaurin`, `EulerMaclaurinJ`, `EntropyIdentity`, `MeanChannel`, `FluctSimple`, `VarZBound`, the `*Proof` files of the variance, concentration (`ConcLogFreeProof`) and mean theorems, `Theorem1Lim`, `PoincareBridge` |
+| top level (30 files) | 30 / 2.6k | the ten Statement files; `Proof.lean` (Theorems 1 and 2), `Bridge.lean` (Statement-to-library lemmas), `Main.lean` (Theorems 1 and 2 on the process), `MainCleanAll` (Theorem 1 for all `τ`), `Setting`, `CleanFromExplicit`, `EulerMaclaurin`, `EulerMaclaurinJ`, `EntropyIdentity`, `MeanChannel`, `FluctSimple`, `VarZBound`, the `*Proof` files of the variance, concentration (`ConcLogFreeProof`) and mean theorems, `Theorem1Lim`, `PoincareBridge` |
 | `Walk/`, `Brownian/`, `MeanChannel/`, `Fluct/`, `Analysis/` | 4+1+1+4+2 / 2.6k | the walk as an `Rqc.Chain`, exact moments, Brownian comparison, mean and fluctuation channels (`Fluct/EntropyBounds`: `0 ≤ S_t ≤ log d`), `D` in closed form and its elementary bounds (`Analysis/{DClosedForm, DBounds}`) |
 | `OneStep/` | 9 / 2.5k | one-step pivot algebra (`PivotAlgebra`, `PivotRel`, `PivotM1`, `Rel`, `Pivots`), the degree-three partition values (`Zeta3`), Lemma m2 (`Em2SqAlg`), `Zeta4`/`Zeta4Proof` (the degree-four spherical values) |
-| `Variance/` | 12 / 3.2k | the `log²` and moment variance bounds, conditional on a Poincaré inequality (`Telescope`, `AffSq`, `Klein2`, `Pointwise`, `LipschitzStep`, `UpperGrad`, `ExpectedGradient`, `LogSqBound`, `MomentBound`, `Moments`, `MomentsScalar`, `Spectral`) |
+| `Variance/` | 12 / 3.1k | the `log²` and moment variance bounds, conditional on a Poincaré inequality (`Telescope`, `AffSq`, `Klein2`, `Pointwise`, `LipschitzStep`, `UpperGrad`, `ExpectedGradient`, `LogSqBound`, `MomentBound`, `Moments`, `MomentsScalar`, `Spectral`) |
 | `ThetaFree/` | 8 / 3.1k | θ-free variance bound (`Gradient`, `IncrTwirl`, `Increment`, `RUpperGrad`, `StepVar`, `Scalar`, `Assembly`, `VarianceBound`) |
 | `Tools/` | 9 / 2.8k | single-paper analysis moved out of the core in W8 (imports only Mathlib and the core): `EulerMaclaurinKernel` (`H` with its harmonic-number bounds, `g`, `Φ`, `Γ`, `φ`, `\|g⁗\| ≤ τ⁵/5`), `PowerSumBounds` (`κ ≤ 1.004 ε²`), `ConfluentWeights` (`cOne`, `Rfac` near `n = 1`), `DetFloor` (determinant floor, log-ratio bound), `ChebSplit`, `IncrementTraces` (`reTrCp`, `reTrCpCp`, `reTrCpSq`), `PivotPerturbation` (pivot of `1 + C`), `SchurTest` (Schur test for the logarithm term), `SqrtResolvent` (`√y` as a resolvent integral, Lemma R at `α = ½`) |
 | `LogFree/` | 10 / 3.5k | log-free variance bound, mean for all `τ` (`Scalar`, `Renyi`, `Normalised`, `StepM2`, `StepM3`, `StepMh`, `Moments`, `VarianceBound`, `MeanIdentity`, `MeanAllTau`) |
 
-### `EntropyRates/` (65 files, 19.4k lines; `EntropyRates/README.md` has the layout and the list of results)
+### `EntropyRates/` (65 files, 19.3k lines; `EntropyRates/README.md` has the layout and the list of results)
 
 Leaf library (imports `RqcLean` and `ExactEntropy`; imported only by `Audit.lean` and `HeadlineAudit.lean`): the mean entropy to second order, the four rate
 notes behind it, and the concentration bounds that need it. Proves Theorems 3, 3′ and 4 and `theoremConc`, `theoremConc2` (Statement files in `ExactEntropy/`) and the
@@ -114,17 +122,17 @@ stand-alone statements `Main.main_eps2_envelope`, `Main.fluct_eps2`, `Main.main_
 | directory / files | files / lines | content |
 |---|---|---|
 | top level (3 files) | 3 / 0.2k | `Proof` (`theorem3`, `theorem3'`, `theorem4`), `ConcProof` (`theoremConc`), `ConcThetaFreeProof` (`theoremConc2`) |
-| `Covariance/` | 12 / 4.3k | rate note 1: the covariance `Cov(D̂, Z)` exactly and in the Brownian model, the master formula with base label `δ + e₁`, `K(τ)` bound, one step of `Z`, fourth moment of `ζ` (`Defs`, `Master1`, `ExactCov`, `CovB`, `CovComp`, `CovCompScalar`, `Diag4`, `ZStep`, `PivotMoments`, `Zeta4Moment`, `LogRatioBound`, `KBound`) |
-| `Coefficient/` | 20 / 6.2k | rate note 2: the exact `d⁻²` coefficient `g(τ)` (`Master2`, `Weights2`, `ExactT2`, `BrownianClosedForms`, `ExpPoly`, `ThirdOrder{,Data,Ident}`, `BrownianExpansions`, `HaarMoments3`, `BulkLabels`, `Deriv3{,Scalar,Haar}`, `Bulk`, `BrownianComparison{,Bulk}`, `Decomposition`, `Glue`) |
-| `FirstOrderTerm/` | 15 / 5.7k | rate note 3: the first-order term `(p₃/p₂) φ(τ)` with the `d⁻²` coefficient (`Main.main_eps2`, `main_eps2_envelope`, `fluct_eps2`) |
+| `Covariance/` | 12 / 4.2k | rate note 1: the covariance `Cov(D̂, Z)` exactly and in the Brownian model, the master formula with base label `δ + e₁` (a corollary of `Rqc.Spectral.pieri`), `K(τ)` bound, one step of `Z`, fourth moment of `ζ` (`Defs`, `Master1`, `ExactCov`, `CovB`, `CovComp`, `CovCompScalar`, `Diag4`, `ZStep`, `PivotMoments`, `Zeta4Moment`, `LogRatioBound`, `KBound`) |
+| `Coefficient/` | 20 / 6.1k | rate note 2: the exact `d⁻²` coefficient `g(τ)` (`Master2`, a corollary of `Rqc.Spectral.pieri`; `Weights2`, `ExactT2`, `BrownianClosedForms`, `ExpPoly`, `ThirdOrder{,Data,Ident}`, `BrownianExpansions`, `HaarMoments3`, `BulkLabels`, `Deriv3{,Scalar,Haar}`, `Bulk`, `BrownianComparison{,Bulk}`, `Decomposition`, `Glue`) |
+| `FirstOrderTerm/` | 15 / 5.6k | rate note 3: the first-order term `(p₃/p₂) φ(τ)` with the `d⁻²` coefficient (`Main.main_eps2`, `main_eps2_envelope`, `fluct_eps2`) |
 | `AllTau/` | 11 / 2.3k | rate note 4: all `τ` at second order (`Main.main_eps4`, `main_eps4_envelope`) |
 | `Profiles/` | 3 / 0.8k | the closed-form profiles `φ(τ)`, `g(τ)` (`PhiG`), finite-`d` gap (`PhiGap`), final forms for all `τ` (`Main`) |
 | `Tools/` | 1 / 0.1k | `DiagMomentClosedForms` (closed forms of the core diagonal moments; used by `Covariance/PivotMoments` only) |
 
 ### `Noisy/` (34 files, 12.7k lines)
 
-Kraus-family effect chain `X_s = Φ*(U_s† X_{s−1} U_s)`. It imports the core, the Mathlib-only `ExactEntropy/Statement.lean`
-(`U`, `haar`, `pathMeasure`) and `ExactEntropy/HaarStep.lean` (from `ExactMomentsProof.lean` and `SingleKrausProof.lean`).
+Kraus-family effect chain `X_s = Φ*(U_s† X_{s−1} U_s)`. It imports the core and, from `ExactEntropy`, only the Mathlib-only `ExactEntropy/Statement.lean`
+(`U`, `haar`, `pathMeasure`); the one-Kraus-operator step that `SingleKrausProof.lean` checks against is the core module `Channel/HaarStep` (until wave C `ExactEntropy/HaarStep.lean`).
 
 | files | lines | content |
 |---|---|---|
@@ -162,7 +170,7 @@ copies), `trace_pow_mul_comm`, the Hermitian-trace-is-real family, `re_trace_mul
 **W2 (`a4f79e4`, `c1e141b`): Haar core and i.i.d. paths.** `Haar/{Basic, Conj, MatrixIntegral, Commutant, Twirl1, Twirl2}` (Haar
 measure and all its invariance instances, one conjugation API `cj`, entrywise integrals, special unitaries and commutants,
 degree-1 and mixed degree-2 twirls with their trace corollaries) and `Probability/Path` (`integral_pi_cons`, `splitPath`). The
-walk-specific part of `HaarTwirl` became `ExactEntropy/HaarStep.lean`; `HaarTwirl`, `NoisyA/Twirl2` and `PoincareProof/TwirlReal`
+walk-specific part of `HaarTwirl` became `ExactEntropy/HaarStep.lean` (since wave C the core module `Channel/HaarStep`); `HaarTwirl`, `NoisyA/Twirl2` and `PoincareProof/TwirlReal`
 were deleted. Then `Haar/Twirl2Operator` (the degree-2 twirl of an arbitrary operator on `ℂ^d ⊗ ℂ^d`, with the product and
 traceless forms as corollaries) and `Circuit/Chain` (chains driven by i.i.d. gates: Markov operator, `integral_chain`, tower, exact Doob
 variance telescope), designed to cover both the walk step and Kraus effect chains.
@@ -254,7 +262,7 @@ polynomials, the scalar recursions of `Analysis/Gronwall`, `momentMean` and its 
 (`nonneg_of_deriv_nonneg`) and `Spectral/Master` (`alt_ratio_eq_psi`, `master`, the degree-2 and degree-4 spherical expansions,
 cut out of `Spectral/Psi` and using the proved `Rqc.HC.harishChandra`, so they take no `HarishChandra d` argument, nor do their
 users in `ExactEntropy`). The Pieri steps `sum_mul_alternant_staircase` and `sum_sq_mul_alternant_staircase` live in `Spectral/Alternant`
-and are used by `Rate/Master1` and `Rate2/Master2`. `Analysis/KL` gained the bridge to Mathlib's `InformationTheory.klFun`
+and were used by `Rate/Master1` and `Rate2/Master2` (through project wrappers, which wave C deleted in favour of `Spectral/Pieri`: item 1). `Analysis/KL` gained the bridge to Mathlib's `InformationTheory.klFun`
 (`mul_klFun_div`, `klBern_eq_klFun`). Renames: `Spherical.psi` to `alternantPsi`, `powerSum` to `rpowSum`, `HC.phi` to
 `secularPhi`, `LogConvex.mt` to `momentMean`. Duplicates removed: B6–B9, B17 (partly), P2, P4–P7, K4, K7.
 
@@ -305,7 +313,7 @@ files and the `PcgLean` trust base unchanged.
   `integral_prod_mul_prod_star`, the cases `k = 1, 2`, the symmetry of `Wg`, and a bridge to the `Fin d × Fin d` operator API that gives a
   second proof of `twirl2_operator` (`twirl2_operator_of_weingarten`). Generic lemmas it needed went to their topic modules:
   `trace_integral_entrywise`, `mul_integral_entrywise` (`Haar/MatrixIntegral`; `mint_mul_left` and `trace_mint` are now their `Fin d`
-  cases), `reindex_mul_equiv`, `reindex_star_equiv`, `trace_reindex_equiv` (`Matrix/Basic`). The first fundamental theorem and the
+  cases), `reindex_mul_equiv`, `reindex_conjTranspose_equiv` (then `reindex_star_equiv`), `trace_reindex_equiv` (`Matrix/Basic`). The first fundamental theorem and the
   formulas carried `k ≤ d` at that point (lifted for the first fundamental theorem and the Gram-system forms by wave B, unit `wgall`); nothing in a project uses the calculus yet.
 
 **Wave A and the owner decisions (2026-10-23/24, `4c98686` to `c71494d`): headline audit, degree 3, duplicates, dead code.** Three units on
@@ -373,7 +381,7 @@ headline output is identical to `HeadlineAudit.expected`. No protected file touc
   linear independence of the permutation operators), `gram_mulVec_apply`, `sum_smul_permOp_eq_of_gram_mulVec_eq` (`∑ c τ • P_τ` depends on `c` only through
   `gram d k *ᵥ c`), and the formulas `twirlK_eq_sum_of_gram_mulVec_eq`, `integral_prod_mul_prod_star_of_gram_mulVec_eq` with solvability `exists_gram_mulVec_eq`,
   `exists_gram_mulVec_eq_indicator`.
-- *Moves and docstrings.* `trace_star_permOp_mul_single` and `twirlK_single_apply` (free of `k ≤ d`) moved from `Weingarten/Formula` to `Weingarten/Basic`
+- *Moves and docstrings.* `trace_conjTranspose_permOp_mul_single` (then `trace_star_permOp_mul_single`) and `twirlK_single_apply` (free of `k ≤ d`) moved from `Weingarten/Formula` to `Weingarten/Basic`
   (names, statements and namespace unchanged; their audit lines moved with them). The docstrings of `Weingarten/{Basic, FirstFundamental}` say that the
   all-degrees results are in `Weingarten/AllDegrees`; that of `Weingarten/Formula` says that the two pairing lemmas live in `Weingarten/Basic`; no definition and no statement of the stable-range files changed.
 - *Design decisions.* The stable-range results (`exists_eq_sum_permOp_of_le`, `twirlK_eq_sum_Wg`, `integral_prod_mul_prod_star`, `Wg_mul_gram_of_le`) stay as they are, and
@@ -424,12 +432,25 @@ axiom lists, and `HeadlineAudit.lean` reproduced `HeadlineAudit.expected` byte f
 - *Left.* The optional renames of block `OPT` of the rename map (`Variance/Klein2`, `PcgLean/Cert/MSound`, `Cert/QSound`) were not done; headline
   names with "Final" (`theoremVar2_final`, the `Prop`s `TheoremVar2'Final`, ...) are unchanged on purpose (decision 2 did not cover headline theorems).
 
+**Wave C (2026-10-24, `4c9e275` to `d6861ac`, units `heart`, `misc`, `adj`): no heartbeat overrides, `HaarStep` in the core, the Pieri rule, one spelling for the adjoint.** Three units on the
+`5857431` tree (the docs of the restructuring) in parallel, merged into the session branch (`heart` by fast-forward, `misc` in `ee16b5b`, `adj` in `d6861ac`; the two textual conflicts of the last merge, the one-line
+`effStep_unit` of `misc` in `Noisy/SingleKrausProof.lean` and adjacent additions in `RqcLean/Audit.lean`, were resolved by taking `misc`'s term proof and keeping both blocks of audit lines; `Channel/HaarStep`, which `misc` added to the core, was respelled with `ᴴ` in the merge commit). Full `lake build` (3692 jobs), `lake build Audit` and `lake build HeadlineAudit` (3671 jobs each): 0 errors, 0 warnings; the 496 + 429 `#print axioms` lines are standard except the two
+known ones; the headline output is identical to `HeadlineAudit.expected`; the sha256 sums of the 13 audit files are unchanged; no `sorry`, `axiom`, `native_decide`, `maxHeartbeats`, `private` or inline `#print axioms` was added; `Rqc.haarU`, `frobSq`, `hs`, `PoincareU` and the `PcgLean` trust base keep their bodies.
+- *`heart`* (`4c9e275`; fix round `04aea2a`; item 14). 17 files lost their `set_option maxHeartbeats` lines (1 in the core, 2 in `ExactEntropy`, 11 in `EntropyRates`, 3 in `PcgLean/Cert`); new declarations `Variance.m3_tail` and
+  `PCG.Cert.logTbl0 … logTbl7`; the docstring sentence about the two overrides in `Haar/DiagMoments` was removed.
+- *`misc`* (`eaaec02`; fix round `a433996`; items 10, 7, 1). `ExactEntropy/HaarStep.lean` is `RqcLean/Channel/HaarStep.lean` (+ `step_eq_krausAdj`), so `Noisy` imports only `ExactEntropy/Statement.lean`; `Rqc.PowerSums.κ_le_sq_div`,
+  `κ_le_mul`, `κ_le_four_thirds` replace `OneStep.kappa_le`; `CleanFromExplicit` uses `EulerMaclaurin.δD`, `K` (`deltaD`, `Kem`, `Main_δD`, `Main_K` deleted); new core module `Spectral/Pieri` with `Walk.E_altRatio_trace_rpow` on the
+  process side, `Covariance.master1` and `Coefficient.master2` as short corollaries. Counts of the unit: `RqcLean` 78 → 80 files (+ `Channel/HaarStep`, `Spectral/Pieri`), `ExactEntropy` 91 → 90; 13 new `#print axioms` lines in `RqcLean/Audit.lean` (4 `PowerSums`, 5 `Spectral`, 4 `HaarStep`), the root `Audit.lean` lost
+  `HaarStep.var_Z` and gained `Walk.E_altRatio_trace_rpow`, `Walk.hasDerivAt_E_mul_trace_rpow`, `Walk.hasDerivAt_E_trace_pow_mul_trace_rpow`.
+- *`adj`* (`25acd24`; `d869a92` adapts six files of the other units that the rewrite breaks; fix round `208b555`; item 17). New core module `Matrix/Adjoint` (+ 8 audit lines), 18 lemma renames (`docs/RENAMES.md` section 7.2), 593 sites respelled, the local
+  `Variance.star_mem` and `Rqc.Poincare.coe_inv_UG` deleted for the core lemmas; 9 of the 18 renamed lemmas have an audit line, which changed name only. The rule is in `CLAUDE.md` (core conventions) and `RqcLean/README.md` section 2.
+
 ## Remaining duplication and follow-up work
 
 Names are current (`docs/RENAMES.md`); declarations that no longer exist are listed under the names they had (`Covariance`, `Coefficient`, `FirstOrderTerm`, `AllTau` were `Rate`, `Rate2`, `Rate3`, `Rate4`; `ThetaFree` was `Route2`, `LogFree` was `Od`, `OneStep` was `CChannel`).
 
 Mathematics
-1. **Pieri unification of the ψ-derivative inductions (done).** The algebraic Pieri steps and the master formula for
+1. **Pieri unification of the ψ-derivative inductions (done; last step in wave C, `eaaec02`).** The algebraic Pieri steps and the master formula for
    base `δ` (`Rqc.Spectral.master`) are in the core and `Covariance/Master1`, `Coefficient/Master2` use them. The dominated differentiation
    of `n ↦ ψ_{α+neₘ}(X) = E_V G_α πₘⁿ` and of `n ↦ E[F · tr Xⁿ]` is in the core as well: `Rqc.hasDerivAt_integral_mul_rpow`
    (`Analysis/MellinDeriv`, Mathlib only), `Rqc.hasDerivAt_integral_mul_specSum_rpow` (`Matrix/SpecSumDeriv`) and
@@ -437,8 +458,21 @@ Mathematics
    `Walk.hasDerivAt_psi_first`, `Covariance.hasDerivAt_psi_labL{,_zero}`, `Walk.hasDerivAt_E_trace_rpow`, `Covariance.hasDerivAt_E_master1` and
    `Coefficient.hasDerivAt_E_master2` are short corollaries (weights `1`, `tr`, `tr²`); the domination bounds `HFDischarge.*` and
    `Rate.hfd_bound_deriv2` and the file `ExactEntropy/Analysis/DiffUnderIntegral` are gone. The derivative-sign boilerplate (review ID
-   P11) is merged too: `Analysis/Monotone` holds the family and its eight inline copies are replaced (section "After W8"). Still open: one
-   statement of `E_trace_rpow`, `E_master1`, `E_master2` (the exact `E[F · tr Xⁿ]` formulas on the process) for an arbitrary base label.
+   P11) is merged too: `Analysis/Monotone` holds the family and its eight inline copies are replaced (section "After W8"). Wave C: the three
+   master formulas are instances of one statement, the **Pieri rule for power sums with an arbitrary base label**, the new core module `Spectral/Pieri` (namespace `Rqc.Spectral`, imports `Spectral/Master`):
+   `cLab α = Δ(α)/Δ(δ)`, `altRatio α X = cLab α · ψ_α(X)` (the alternant ratio `a_α/a_δ` extended from simple spectra to every `X ≻ 0`; `altRatio_diag`, `altRatio_staircase`), `pieri`
+   (`specSum (x ↦ xⁿ) X * altRatio α X = ∑ m, altRatio (shift α n m) X`, every label `α`, every real `n`; `pieri_simple` for simple spectra, then density and continuity by `eq_of_simple`) and the two weights
+   `specSum_id_eq_altRatio` (`tr X = altRatio (δ+e₁) X`) and `trace_sq_eq_altRatio` (`(tr X)² = altRatio (δ+(2)) X + altRatio (δ+(1,1)) X`); `cLab (shift δ n m) = Spherical.cm d m n`
+   is `rfl`, so base `δ` is `Rqc.Spectral.master`. `Covariance.master1` and `Coefficient.master2` (`lem:master1`, `lem:master2`) are now short corollaries; deleted from `EntropyRates`:
+   `Covariance.{sum_mul_alternant_staircase, master1_pointwise, master1_simple}` and `Coefficient.{sum_sq_mul_alternant_staircase, master2_pointwise, master2_simple}` (the three density arguments are one);
+   new `Covariance.lab1_eq_shift`. On the process (`ExactEntropy/Walk/Moments`): `Walk.E_altRatio_trace_rpow` (`E[altRatio α (X_t) · tr X_tⁿ] = ∑ m, cLab (α+neₘ) ψ_{α+neₘ}(A)^t` for an arbitrary base label,
+   from `pieri` and `E_sum_psi`), of which `E_trace_rpow` is the case `α = δ`; `E_master1`, `E_master2` stay as the `master1`/`master2` + `E_sum_psi` arguments they were. Derivative level: one lemma
+   `Walk.hasDerivAt_E_mul_trace_rpow` (any bounded measurable weight `F` of the path, any `n₀`) and `Walk.hasDerivAt_E_trace_pow_mul_trace_rpow` (weight `(tr X_t)^j`, `n = 1`); `Walk.hasDerivAt_E_trace_rpow` (`j = 0`),
+   `Covariance.hasDerivAt_E_master1` (`j = 1`) and `Coefficient.hasDerivAt_E_master2` (`j = 2`) are one-line corollaries; new `Walk.abs_specSum_id_X_le`. The statements of `E_trace_rpow`, `E_master1`, `E_master2`, `master1`,
+   `master2` and the three `hasDerivAt_*` did not change. Not done: (a) `Rqc.Spectral.master` / `master_simple` (`Spectral/Master`) are the case `α = δ` of `pieri` and could be rederived from it (about 20 lines; recipe: move
+   `cLab`, `altRatio`, `altRatio_diag`, `pieri_simple`, `pieri` into `Spectral/Master.lean` and prove `master` by `simpa [altRatio_staircase] using pieri hX (staircase d) n`); (b) `Walk.hasDerivAt_psi_shift`,
+   `hasDerivAt_psi_first` (base `δ`, `n₀ = 1`) are the case `α = δ` of `hasDerivAt_psi_shift_gen`, but rederiving them needs `∏ᵢ pᵢ^{(δ+n₀eₘ)ᵢ−δᵢ} = pₘ^{n₀}` and is no shorter than their 5-line proofs; (c) a process-level lemma
+   `∫ W(X_t) · tr X_tⁿ = …` for a weight given by `W X = ∑ⱼ altRatio αⱼ X` would make `E_master1`, `E_master2` instances of it, but each instance is no shorter than the present proofs (6 and about 12 lines).
 2. **Generalise the Haar core from `Fin d` to any `Fintype` index type (partly done 2026-10-24, `2fb910a`).** `Haar/Index` has `UGι ι`, `haarι ι` (invariance,
    `reindexUG` / `integral_reindexUG`) and the degree-1 twirl `twirlι_eq` for any finite index type, with `rfl` bridges to the `Fin d` API (`haarU_eq_haarι`,
    `cj_eq_cjι`, `twirl_eq_twirlι`). Still `Fin d`-indexed: `cj` (`cjι` is its index-generic copy), `mint`, `integral_conj_invariant`,
@@ -477,13 +511,13 @@ Mathematics
    kept on purpose (`ExactEntropyStatement.sT_eq` and `MT_eq`, `NoisyStatement.purity_eq_choiPurity`, `NoisyA.Pstep_eq_markovOp`,
    `Coefficient.ThirdOrder.check_E0_tight`, `PCG.conjA_ring_of_cert`, together with `PCG.conjA_ring`, which only it uses; deleting them is safe) and four
    are left in place because they lie in files that other units were editing: `OneStep.sum_chi_nR`, `Coefficient.pf_w2`, `Coefficient.pf_w11`,
-   `Setting.stepC_def` (open: they can be deleted). `HaarStep.Ex_zero` and `NoisyStatement.Ek_zero` are used only as `simp` arguments and stay. In
+   `Setting.stepC_def` (open: they can be deleted). `Rqc.HaarStep.Ex_zero` and `NoisyStatement.Ek_zero` are used only as `simp` arguments and stay. In
    the core, 61 declarations have no reference outside `RqcLean/Audit.lean` (at `4c98686`; the degree-3 and second-order additions of wave A are not counted); none looks like a project leftover (the Kraus algebra lemmas
    `krausMap_neg/sub/smul/option`, `krausAdj_neg/sub`, `conjTranspose_krausMap/krausAdj`, `isHermitian_krausMap_one`, `isHermitian_krausAdj_one` and
    `Weingarten.numCycles_eq_fintype_card` are the only ones that no docstring or README mentions). The full list was not committed; rerun the analysis when needed.
 
 Duplicates that survived (checked against `f37bec1`; merged on 2026-10-23, `2fd5298` and `76558e1`)
-7. **Surviving duplicates: merged, two left.**
+7. **Surviving duplicates: all merged (the last two in wave C, `eaaec02`).**
    - Merged. `Fluct.sum_stepC` and `Fluct.psi_stepMat` are deleted (`Setting.sum_stepC` and `Setting.psi_stepMat` are the single proofs;
      `Fluct.psi_stepMat_eq` converts the diagonal form with a 4-line local lemma). `LogFree.inv_one_sub_le` is a one-line corollary of
      `ThetaFree.inv_one_sub_le`, which stays in `ThetaFree/Scalar`: it is a constant-specific helper (`33/32 = 1/(1-1/33)`) and a core lemma would only
@@ -494,14 +528,13 @@ Duplicates that survived (checked against `f37bec1`; merged on 2026-10-23, `2fd5
      project wrappers in `Tools/EulerMaclaurinKernel` (`EulerMaclaurin.H_le_one_add_log`, `H_mono`, `H_add_le`, `sum_inv_add`) and the elementary
      values `H_one`, `H_two`, `H_three` (from `H_succ`), and the deleted copies `Rate3.rate3_H_le`, `rate3_H_split`, `Rate.covB_harm_tail`, `Rate.cc_H_le`, `cc_H_ge`, `Rate2.w2_harm`, `w2_H1`,
      `w2_H2`, `w2_H3` (`Rate.harm3` is a 5-line corollary now).
-   - Left (open). (a) `OneStep.kappa_le` (`κ ≤ (4/3) ε²`, in `OneStep/Em2SqAlg`, used once, in `Fluct/Process`) is the same family as `Rqc.PowerSums.κ_le_two`
-     (core) and `PowerSums.κ_le_eps` (`ExactEntropy/Tools/PowerSumBounds`); one lemma `κ ≤ d²/(d²-1) ε²` in `Spectral/PowerSums.lean` would give all
-     three, but needs both files. (b) `CleanFromExplicit.deltaD`/`Kem` equal `EulerMaclaurin.δD`/`K` (the third copy in `Statement.lean` is
-     deliberate). They have to stay literal bodies while `Main.lean` (`Main_δD`, `Main_K`), `Proof.lean` (`K_eq`, `RHSsimple_eq`) and
-     `LogFree/MeanAllTau.lean` unfold them (with `Kem τ := EulerMaclaurin.K τ` the proof of `Main_K` fails). Recipe: `CleanFromExplicit` imports
-     `ExactEntropy.EulerMaclaurin`, drops `deltaD` and `Kem` and states `RHS`, `abs_deltaD_le`, `Kem_le`, `analytic_terms` with
-     `EulerMaclaurin.δD` and `K`; `Main.lean` loses `Main_δD`, `Main_K` and their `rw`; `Proof.lean` proves `K_eq` and `RHSsimple_eq` from
-     `EulerMaclaurin.K`, `δD`; `LogFree/MeanAllTau.lean` drops `rw [Main.Main_δD]`.
+   - Merged in wave C. (a) One core estimate `Rqc.PowerSums.κ_le_sq_div : κ d c ≤ d²/(d²−1) · ε c ^ 2` (`2 ≤ d`, `Spectral/PowerSums`) with `κ_le_mul` (`κ ≤ C ε²` for every `C ≥ d²/(d²−1)`); `κ_le_four_thirds`
+     (new, `κ ≤ (4/3) ε²`) and `κ_le_two` are its corollaries (four audit lines). `PowerSums.κ_le_eps` (`κ ≤ 1.004 ε²` for `d ≥ 16`, `ExactEntropy/Tools/PowerSumBounds`) stays as a short case of `κ_le_mul`, because
+     the constant `1.004` is specific to the entropy-walk theorems. `OneStep.kappa_le` (`OneStep/Em2SqAlg`) is deleted; its single use in `Fluct/Process` is `Rqc.PowerSums.κ_le_four_thirds`.
+     (b) `CleanFromExplicit.deltaD` and `Kem` are gone: `CleanFromExplicit` imports `ExactEntropy.EulerMaclaurin` and states `RHS` (hence `RHSp`), `abs_δD_le`, `K_le`, `analytic_terms` with `EulerMaclaurin.δD` and `K`
+     (renames inside the file: `abs_deltaD_le` → `abs_δD_le`, `Kem_le` → `K_le`); `Main.Main_δD` and `Main.Main_K` and the `rw` of `main_explicit` that used them are deleted; `LogFree/MeanAllTau` uses `abs_δD_le`;
+     `ExactEntropy/Proof.lean` has the new bridge `ExactEntropyStatement.δD_eq` (`rfl`); the existing bridges `K_eq` and `RHSsimple_eq` keep their statements and are now proved from `EulerMaclaurin.K` and `δD_eq`. The copies of `δD` and `K` in `Statement.lean` stay (deliberate). The module docstring of `CleanFromExplicit`,
+     which named four declarations that no longer exist, was rewritten.
    - Not duplicates, kept: one-off numerical expansions of `H_succ` (`Coefficient/BrownianClosedForms`: `hH1`, `hH2`, `hH1m`, `hH2m`; `Covariance/CovComp.cc_H_facts`;
      `FirstOrderTerm/BoundaryGAux.bg_H`; `FirstOrderTerm/BulkInstScalar`: `bi_harm3`, `bi_harm4`; `FirstOrderTerm/Sums.sum_Wm_le_log`).
 8. (Resolved.) `EulerMaclaurin.EDbound` and `EDbound_tilde` (`EulerMaclaurinJ.lean`) are corollaries of one proof, `EulerMaclaurin.EDbound_of_integral_bound`, for any bound `M` of `∫₀¹ |g⁗|` (`M = τ⁵/5` and `M = J(τ)`).
@@ -511,9 +544,15 @@ Duplicates that survived (checked against `f37bec1`; merged on 2026-10-23, `2fd5
    `TheoremVar1Final` is the only bound valid for `d ≥ 2` without trace normalisation.
 
 Structure and hygiene
-10. **`Noisy` still imports `ExactEntropy.HaarStep`** (`ExactMomentsProof.lean`, `SingleKrausProof.lean`: the one-Kraus-operator consistency check
-    `Ek_unit`, `Ex_trace_sq_of_P`). Moving the step to the core or detaching `SingleKrausProof` would leave `ExactEntropy/Statement.lean`
-    as the only link; a shared Mathlib-only Statement module for `U`, `haar`, `pathMeasure` would remove that too.
+10. **`Noisy` imports one `ExactEntropy` module (partly done 2026-10-24, wave C, `eaaec02`).** `ExactEntropy/HaarStep.lean` mentioned no `ExactEntropy` object (the Haar-twirled step `X ↦ B† U† X U B` of one Kraus
+    operator `B`, its Markov operator `Ex` and the trace moments), so the whole file moved to the core with `git mv`: `RqcLean/Channel/HaarStep.lean` (module `RqcLean.Channel.HaarStep`, imports `Haar/Twirl2`, `Circuit/Chain`,
+    `Channel/Kraus`; namespace `Rqc.HaarStep`; declarations, statements and proofs unchanged, plus `step_eq_krausAdj : step B U X = krausAdj (fun _ : Unit => B) (Uᴴ * X * U)`; four new audit lines in `RqcLean/Audit.lean`,
+    the root `Audit.lean` lost `HaarStep.var_Z`). The `ExactEntropy` files that use `HaarStep.step` keep writing `HaarStep.step` (they `open Rqc`; `LogFree/Normalised` writes `Rqc.HaarStep.step`) and import `RqcLean.Channel.HaarStep`;
+    `Noisy/ExactMomentsProof` imports `Haar/Twirl2` and `Circuit/Chain` instead, `Noisy/SingleKrausProof` imports `Channel/HaarStep` (its `effStep_unit` is `(HaarStep.step_eq_krausAdj B u X).symm`). Now
+    `grep -rn '^import ExactEntropy' Noisy Noisy.lean` has the single hit `Noisy/Statement.lean:1`, and the import closure of `Noisy` (61 modules) contains one `ExactEntropy` module, `ExactEntropy.Statement`.
+    **Remaining step (open, needs an owner decision, see "Owner decisions" 5):** a shared Mathlib-only Statement module for `U`, `haar`, `pathMeasure` (defined in `ExactEntropy/Statement.lean` now) that both `ExactEntropy/Statement.lean`
+    and `Noisy/Statement.lean` import would remove the last `Noisy` → `ExactEntropy` import; it changes protected Statement files. Also open: the docstring of `Noisy/Statement.lean` (lines 12 and 14) still names `HaarStep.step B` and
+    `HaarStep.Ex`, which are `Rqc.HaarStep.step` and `Rqc.HaarStep.Ex`; not edited because of the Statement-file hash.
 11. **Rate notes as a leaf library (done 2026-10-24, owner decisions 1 and 3; commits `3bd27f5` and `2d97cd2`).** The spine no longer needs them, so
     `Rate*`, `Final`, `Proof.lean` (Theorems 3, 3′, 4), `ConcProof{,2}.lean` and `Tools/DiagMomentClosedForms` (64 modules) are the fifth library `EntropyRates`
     (`Covariance/`, `Coefficient/`, `FirstOrderTerm/`, `AllTau/`, `Profiles/`; 65 modules with `EntropyRates/Proof.lean`), and every stated theorem stays: `theoremConc`
@@ -526,13 +565,18 @@ Structure and hygiene
     (item 24) was removed on 2026-10-24.
 13. **`#print axioms` lines in sources (done).** On 2026-10-22, when merging the Phase 2 cleanup from `main` (`5d41f63`), the 427
     project lines, with the three PcgLean headline theorems (430 lines at the merge), moved into the root `Audit.lean` (`lake build Audit`,
-    non-default); the derivative merge added 4 and `c30d589` removed 15 repeated lines, so it has 419 distinct lines; the core keeps
-    `RqcLean/Audit.lean` (471 `#print axioms` lines now). The 42-line headline audit is recorded in the repo too (2026-10-23, `4c98686`):
+    non-default); the derivative merge added 4 and `c30d589` removed 15 repeated lines, so it had 419 distinct lines (427 after the restructuring, 429 now); the core keeps
+    `RqcLean/Audit.lean` (496 `#print axioms` lines now). The 42-line headline audit is recorded in the repo too (2026-10-23, `4c98686`):
     `HeadlineAudit.lean` (42 `#print axioms` lines and the `#check` of `theorem1Lim`, `thm11_q2` and `theoremA_b`) with `HeadlineAudit.expected`, the
     output recorded before the refactor; `lake build HeadlineAudit` (non-default `lean_lib`) prints it and a `diff` against the expected file
     must be empty (the procedure is in the docstring of `HeadlineAudit.lean`).
-14. **`maxHeartbeats` overrides:** 2 files in `ExactEntropy/` (`Variance/MomentsScalar`, `Variance/MomentBound`) and 11 in `EntropyRates/` (13 in `ExactEntropy/` before the split), three in `PcgLean/Cert/` (seven uses of `maxHeartbeats 0`), one in
-    the core (`Haar/DiagMoments`, two overrides of `1000000`).
+14. **`maxHeartbeats` overrides (done 2026-10-24, wave C, `4c9e275`; fix round `04aea2a`).** No `set_option maxHeartbeats` remains anywhere in the repository (17 files had one: `Haar/DiagMoments` in the core, `Variance/MomentsScalar` and
+    `Variance/MomentBound` in `ExactEntropy`, 11 files of `EntropyRates/{FirstOrderTerm, Coefficient, Covariance}`, `PcgLean/Cert/{Run, Table, LogValid}`); every declaration compiles under the default 200000, the `decide +kernel` checks of `PcgLean/Cert` included
+    (the one option left is `set_option maxRecDepth 100000` in `PcgLean/Cert/LogValid`). Technique: the expensive steps were `linarith` / `nlinarith` calls in contexts with dozens of hypotheses (`nlinarith` multiplies all pairs of them), so they now name
+    the hypotheses they use (`linarith only [...]`, `nlinarith only [...]`, or explicit product hints; the used hypotheses were found with a throwaway tracker tactic, and the fix round deduplicated 63 hint lists); `Variance.m3_core` is split into
+    `m3_core` and the new `m3_tail`; the 255-entry list literal `logTbl` of `PcgLean/Cert/Table`, whose elaboration cost grows faster than its length, is split into `logTbl0 … logTbl7` of 32 entries (the last of 31) with `logTbl := logTbl0 ++ … ++ logTbl7` (the same list).
+    In these files no declaration needs more than 136k heartbeats now (the worst before: `varZ_VB` 1.2M, `bg_zetas` 0.76M, `dII_q_aux` 0.74M); the closest to the limit are `diag4_scalar` 136k, `dGm_split` 120k, `dII_q_aux` 115k, `bulk_beta` 113k, the first candidates if Mathlib moves.
+    `PcgLean/Basic`, `RingDefs`, `ThmDefs` untouched; `Table.lean` is data validated by `LogValid`.
 15. **Stale text outside the files edited in W7b and W8 (mostly done, 2026-10-23/24).** Fixed (docstrings and comments only, no code): the
     module docstrings of `ExactEntropy/OneStep/Zeta4` (no more `SchurFacts`, `Em2Sq.lean`, `FluctGlue.lean`), `OneStep/PivotM1` (the list of
     main results named `m1P_hasDerivAt` and `m1P_rel_model`, which do not exist), `OneStep/PivotRel`, `OneStep/Zeta4Proof` (`alt_s4` to
@@ -542,10 +586,9 @@ Structure and hygiene
     owner decision 2 (`c71494d`) the audit files are fixed too: `ExactEntropy/VarianceUnconditionalStatement.lean` names
     `RqcLean/Haar/Poincare/Main.lean`, `Noisy/TheoremA/Statement.lean` and the header of `Noisy/TheoremA/Hierarchy.lean` name
     `Noisy/TheoremA/Hierarchy.lean` (the namespace of the file is still `NoisyA`). A scan of every comment and docstring for `*.lean` paths and
-    module names that do not exist now finds nothing else. Left open: three docstrings that name declarations that no longer exist,
-    `EntropyRates/FirstOrderTerm/Boundary.lean:14` (`Coefficient.abs_GA_le`) and `:33` (`Coefficient.abs_GA_le/GB/GC_le`, i.e. the removed lemmas `abs_GA_le`, `abs_GB_le`, `abs_GC_le`), `ExactEntropy/CleanFromExplicit.lean:22` (`clean_from_explicit`,
-    `clean_from_explicit_33`, `c_bound_33`, `C_terms_33`) and `ExactEntropy/ThetaFree/Assembly.lean:16` (`sqrt_E_LamSq_le`; the lemma is
-    `int_LamSq_le`), and history paragraphs that narrate removed declarations in the past tense (accurate, but history: `Coefficient/BulkLabels`,
+    module names that do not exist now finds nothing else. Left open: docstrings that name declarations that no longer exist,
+    `EntropyRates/FirstOrderTerm/Boundary.lean:14` (`Coefficient.abs_GA_le`) and `:33` (`Coefficient.abs_GA_le/GB/GC_le`, i.e. the removed lemmas `abs_GA_le`, `abs_GB_le`, `abs_GC_le`) and `ExactEntropy/ThetaFree/Assembly.lean:16` (`sqrt_E_LamSq_le`; the lemma is
+    `int_LamSq_le`) (`ExactEntropy/CleanFromExplicit.lean:22`, which named `clean_from_explicit`, `clean_from_explicit_33`, `c_bound_33`, `C_terms_33`, was rewritten in wave C: item 7), and history paragraphs that narrate removed declarations in the past tense (accurate, but history: `Coefficient/BulkLabels`,
     `Coefficient/BrownianComparison`, `Coefficient/BrownianComparisonBulk`, `Coefficient/Glue`).
 16. **Naming (done 2026-10-24, owner decision 2; commits `47dd99e` and `c9841b5`, map in `docs/RENAMES.md`).** W8 had given the core's colliding or historic identifiers descriptive
     names; the projects still had `Route2`, `Od`, `Final`, `Rate*`, `VarianceStatementFinal2/3` and `ConcStatement2/3`, namespaces `Core` and `FluctGlue` that did not match their paths,
@@ -555,11 +598,17 @@ Structure and hygiene
     merged into `Fluct`, and `Ek_eq_markovOpPow`, `P1_eq_markovOp`, `Pstep_eq_markovOp` carry the Markov-operator spelling. Headline theorem names were not part of the decision and did not change; the Statement-file list in
     `CLAUDE.md` follows the renames. Left, deliberately: "Final" in the headline names (`theoremVar2_final`, `TheoremVar2'Final`, ...), and the optional renames of the rename map's block `OPT` (`Variance/Klein2`,
     `PcgLean/Cert/MSound`, `Cert/QSound`).
-17. **`star` against `ᴴ`.** The adjoint of a matrix is spelled both ways: `star M` in `Haar/` (`cj U X = U * X * star U`),
-    `Spectral/` and about half of `Matrix/`, `Mᴴ` in `Channel/`, the other half of `Matrix/` and the projects' bridges
-    (`effStep K u X = krausAdj K (uᴴ * X * u)`). The two are equal by `Matrix.star_eq_conjTranspose`, which proofs apply on 107 lines
-    (71 in the core, 28 in `ExactEntropy`, 2 in `EntropyRates`, 6 in `Noisy`). Pick one normal form; the bodies of `haarU`, `frobSq`, `hs` and
-    `PoincareU` must stay as they are.
+17. **`star` against `ᴴ` (done 2026-10-24, wave C, `25acd24`, `d869a92`, `208b555`).** One spelling: the adjoint of a matrix is `Mᴴ` in statements, definitions and proofs; `star` stays for scalars, vectors and unitary-group elements
+    as such (rule: `CLAUDE.md` core conventions, `RqcLean/README.md` section 2, the docstring of `Matrix/Adjoint`). Measured on the elaborated types of all theorems and the types and values of all definitions of the five libraries, before the change:
+    196 matrix `star` against 693 `ᴴ` (core 134 / 143, `ExactEntropy` 30 / 425, `EntropyRates` 1 / 12, `Noisy` 31 / 113, `PcgLean` 0 / 0; in the core `Haar/` 81 / 6, `Matrix/` 38 / 108, `Spectral/` 9 / 0, `Circuit/` 6 / 0, `Channel/` 0 / 29);
+    `Matrix.star_eq_conjTranspose` was used 110 times on 107 lines (71 core, 28 `ExactEntropy`, 2 `EntropyRates`, 6 `Noisy`), 84 times to turn `star` into `ᴴ` for Mathlib's `IsHermitian` / `PosDef` / `conjTranspose_*` API and 26 times to turn `ᴴ` into `star` for
+    Mathlib's unitary lemmas. Now 9 against 887: the 8 `star B` of the statement of the headline theorem `NoisyStatement.Ex_trace_sq_of_P` (`Noisy/SingleKrausProof.lean`) and the 1 of the frozen `ExactEntropy/Statement.lean`; at source level
+    (proofs included) 12 matrix `star` are left, 9 in `Noisy/SingleKrausProof.lean`, 2 in `EntropyRates/Covariance/Zeta4Moment.lean` and 1 in the Statement file. The 593 sites were rewritten mechanically (elaboration-based tool, then the build); the lemma is used
+    4 times (all in `Noisy/SingleKrausProof.lean`, the proof of `Ex_trace_sq_of_P`). New core module `Matrix/Adjoint` (Mathlib only, eight lemmas with audit lines): the Mathlib unitary-group facts in `ᴴ` form (`mem_unitaryGroup_iff_mul_conjTranspose`, `..._conjTranspose_mul`,
+    `mem_unitary_iff_conjTranspose`, `mul_conjTranspose_self_of_mem_unitaryGroup`, `conjTranspose_mul_self_of_mem_unitaryGroup`, `conjTranspose_mem_unitaryGroup`, `coe_star_unitaryGroup`, `coe_inv_unitaryGroup`); it replaces the local
+    `Variance.star_mem` and `Rqc.Poincare.coe_inv_UG`. 18 declarations changed from `star_*` to `conjTranspose_*` names (`docs/RENAMES.md` section 7.2; statements unchanged up to the spelling `star M` / `Mᴴ`; `star_*` names stay for scalar `star`).
+    Bodies: `cj U X` is `U * X * (↑U)ᴴ` (spelling only), `haarU`, `frobSq`, `hs`, `PoincareU` and the Statement files are untouched, and the Statement bridges compile unchanged except `ExactEntropy/Bridge.lean` `X_eq`, which needs an explicit `rfl` because `Walk.X` is
+    `Wᴴ * W` and the Statement says `star W * W`. Left on purpose: the frozen `star` of `ExactEntropy/Statement.lean` and the statement of `Ex_trace_sq_of_P` (with the 4 uses of the lemma in its proof); the 2 `star` of `Zeta4Moment` (a `star` of a coerced unitary) were not touched.
 18. **Provenance.** Locate PcgLean's origin project ("Perfect Matching 2-designs") and check whether it has moved on since the import.
 19. **Weingarten for `d < k` (done 2026-10-24, wave B unit `wgall`, `4230a33`).** The first fundamental theorem holds for every `k` and `d` (`Weingarten/AllDegrees`:
     `exists_eq_sum_permOp`, `mem_span_permOp`, `inCommutant_iff_mem_span`), proved without linear independence: `InCommutant.tpow_comm` (`Weingarten/Newton`, slot
@@ -598,7 +647,7 @@ Structure and hygiene
 
 ## Owner decisions
 
-All four were decided by the owner on 2026-10-24.
+Decisions 1 to 4 were taken by the owner on 2026-10-24; decision 5 is open.
 
 1. **Which results stay as stated theorems?** Decided: every stated theorem stays. The conditional `theoremVar1`/`theoremVar2`,
    `theoremVar2_final`, `theoremConc`, `theoremConc2` and the stand-alone rate-note statements (`main_eps2_envelope`, `fluct_eps2`,
@@ -614,3 +663,6 @@ All four were decided by the owner on 2026-10-24.
 4. **Remote and publication.** Decided: `claude/*` feature branches may be pushed to `origin`
    (`https://github.com/ClarkResearchGroup/rqc-lean`) without asking (recorded in the Rules of `CLAUDE.md`); `main` is touched only when the
    owner asks for it in the session. The session branch `claude/busy-hopper-dk61jb` is on `origin`; when it goes to `main` is the owner's call.
+5. **Shared Statement module for `U`, `haar`, `pathMeasure` (open).** The last import of a project by another, `Noisy/Statement.lean` importing `ExactEntropy/Statement.lean` for the unitary group, Haar measure and path
+   measure of the walk, would go if both Statement files imported a new Mathlib-only module that holds those three definitions (item 10). That moves definitions out of `ExactEntropy/Statement.lean` and changes the import
+   lines of `Noisy/Statement.lean`, i.e. it edits two files of the audit surface, so it needs the owner's go-ahead; nothing else depends on it.
