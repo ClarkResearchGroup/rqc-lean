@@ -1,6 +1,6 @@
 import ExactEntropy.Setting
-import ExactEntropy.CChannel.PivotRel
-import ExactEntropy.CChannel.PivotM1
+import ExactEntropy.OneStep.PivotRel
+import ExactEntropy.OneStep.PivotM1
 import RqcLean.Spectral.Alternant
 import RqcLean.Spectral.PowerSums
 import RqcLean.Spectral.Psi

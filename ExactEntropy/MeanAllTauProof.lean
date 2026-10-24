@@ -1,7 +1,7 @@
-import ExactEntropy.MeanStatementAllTau
+import ExactEntropy.MeanAllTauStatement
 import ExactEntropy.Bridge
-import ExactEntropy.VarianceFinal3
-import ExactEntropy.Od.MeanAllTau
+import ExactEntropy.VarianceLogFreeProof
+import ExactEntropy.LogFree.MeanAllTau
 import RqcLean.Matrix.Klein
 import RqcLean.Spectral.PowerSums
 

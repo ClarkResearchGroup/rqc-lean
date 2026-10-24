@@ -1,5 +1,5 @@
 import ExactEntropy.Theorem1LimStatement
-import ExactEntropy.ConcProof3
+import ExactEntropy.ConcLogFreeProof
 
 /-!
 # Proof of `Theorem1Lim` (qualitative Theorem 1)

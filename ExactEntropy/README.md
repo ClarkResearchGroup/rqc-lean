@@ -36,19 +36,19 @@ All are stated in terms of Mathlib only, in the Statement files below (namespace
 `ExactEntropyStatement.poincareU'` (`PoincareBridge.lean`) proves the Statement-side hypothesis `PoincareU'` from the core
 theorem `Rqc.poincareU`; `PoincareU'_iff : PoincareU' d ↔ Rqc.PoincareU d` is `Iff.rfl` (`VarianceProof.lean`).
 On the process: `Main.main_clean`, `Main.main_explicit`, `Main.main_explicit_full` (`Main.lean`; Theorem 1 and Theorem 2 with the
-`O(1/d)` error term), `Main.main_eps2`, `Main.main_eps2_envelope`, `Main.fluct_eps2` (`Rate3/Main.lean`, in the namespace `Main`; rate note 3).
+`O(1/d)` error term), `Main.main_eps2`, `Main.main_eps2_envelope`, `Main.fluct_eps2` (`FirstOrderTerm/Main.lean`, in the namespace `Main`; rate note 3).
 
 ## Dependencies: the spine and the leaf
 
 - **Spine.** `theorem1Lim → theoremConc3 → {theoremMeanAllTau, theoremVar3_final}`. Its import closure (`Theorem1Lim.lean`) is
   130 modules, 73 here and 57 in the core, and contains no `Rate`, `Rate2`, `Rate3`, `Rate4` or `Final` module. It uses
   `Walk/`, `Fluct/`, `CChannel/`, 9 of the 10 `Tools/` files (not `DiagMomentClosedForms`), `Variance/` (9 of 12 files), `Route2/`
-  (7 of 8; not `Route2/Final`), all of `Od/`, and the bridge
+  (7 of 8; not `ThetaFree/VarianceBound`), all of `Od/`, and the bridge
   `Bridge.lean`, which holds the Statement-to-library lemmas (`pathMeasure_eq`, `S_eq`, `isUnit_det_of_ε_lt_one`, …) and imports no
   rate note.
 - **Leaf.** The rate notes and `Final/` (64 modules) are imported directly by `Proof.lean` (`Rate3.Main`, `Rate4.Main`,
-  `Final.Main`; closure all 64), by `ConcProof.lean` and `ConcProof2.lean` (`Final/Profiles` and, through `Proof.lean`, all 64) and by
-  `Variance/Moments.lean` (`Rate2.OneStep3`, 15 rate modules), hence also by `Variance/Tier2`, `Route2/Final` and the proofs of
+  `Final.Main`; closure all 64), by `ConcProof.lean` and `ConcProof2.lean` (`Profiles/PhiG` and, through `Proof.lean`, all 64) and by
+  `Variance/Moments.lean` (`Rate2.OneStep3`, 15 rate modules), hence also by `Variance/MomentBound`, `ThetaFree/VarianceBound` and the proofs of
   `theoremVar2`, `theoremVar2_final`, `theoremVar2'_final`. `Main.lean` (Theorems 1 and 2 on the process) and the spine use none.
   Most `Tools/` files are shared with the spine; only `Tools/DiagMomentClosedForms.lean` is used by the rate notes alone.
   Owner decisions 1 and 3 of 2026-10-24 move this leaf into a fifth library, every stated theorem staying (planned, not yet done; `../INVENTORY.md` item 11).
@@ -74,8 +74,8 @@ Schur-complement pivots in `RqcLean/Matrix/Cholesky.lean` and the Dirichlet law 
 The statement `Rqc.Spectral.HarishChandra d` is declared in `RqcLean/Spectral/Psi.lean`; its consequences (`Rqc.Spectral.master`, the
 degree-two and degree-four expansions) are in `RqcLean/Spectral/Master.lean` and take no `HarishChandra` argument. Here:
 - `Tools/ConfluentWeights.lean` — the node-shift weights `cOne`, `Rfac` near `n = 1` and their derivatives (`Spherical.cm_succ_hasDerivAt`, …).
-- `CChannel/Zeta4.lean` — the structure `Zeta4Facts d` (AX5: the five `ζ_μ`, `μ ⊢ 4`).
-- `CChannel/Zeta4Proof.lean` — `zeta4Facts : ∀ d, Zeta4Facts d` by Pieri/Murnaghan–Nakayama node shifts.
+- `OneStep/Zeta4.lean` — the structure `Zeta4Facts d` (AX5: the five `ζ_μ`, `μ ⊢ 4`).
+- `OneStep/Zeta4Proof.lean` — `zeta4Facts : ∀ d, Zeta4Facts d` by Pieri/Murnaghan–Nakayama node shifts.
 
 ## §0 Setting and main results (`sec:setting`)
 - `Setting.lean` — the step matrix `A = B†B` (`stepMat`), `c = spec(A) − 1` (`stepC`), and its scalars. The scalars
@@ -97,7 +97,7 @@ All in the core: alternants and `master_pointwise` (`RqcLean/Spectral/Alternant.
 - `Walk/Chain.lean` — `Walk.X` is the `Rqc.Chain` of the step `B`, newest gate first (`X_cons`, `X_eq_chain`, `integral_X_eq_chain`).
   The same file proves the general newest-first lemmas (`Chain.eq_chain_comp_rev`, `Chain.integral_eq_chain`, `Chain.ChainIntegrable.of_continuous_process`).
 - `Tools/IncrementTraces.lean` — the real traces `reTrCp`, `reTrCpCp`, `reTrCpSq` of `C′ = U C U†` and their Haar means (from the core degree-1/2 twirls).
-- `Tools/DiagMomentClosedForms.lean` — the closed forms (in `p₂, p₃`) of the core diagonal moments `Rqc.DiagMoments.E_uw`, `E_k3`, `E_g3`, `E_diag_colAbove` used by `Rate/OneStep2`.
+- `Tools/DiagMomentClosedForms.lean` — the closed forms (in `p₂, p₃`) of the core diagonal moments `Rqc.DiagMoments.E_uw`, `E_k3`, `E_g3`, `E_diag_colAbove` used by `Covariance/PivotMoments`.
 - `Walk/GramSchmidt.lean` — Theorem mult via the Gram–Schmidt (Iwasawa) walk (pivots, QR and the peeling step `pivotTransform_peel` are in
   `RqcLean/Matrix/Cholesky.lean`).
 - `Walk/Moments.lean` — exact moments `E Z`, `E Z²`, `E m̂₂`, `E m̂₂²` (`Em2sq_exact`), `E D̂` (`cor:moments`, `cor:ED`, `lem:det`),
@@ -105,21 +105,21 @@ All in the core: alternants and `master_pointwise` (`RqcLean/Spectral/Alternant.
 
 ## §3 One step (`sec:onestep`)
 The Haar moments of degree ≤ 3 are `Rqc.Cubic.*` (`RqcLean/Haar/Twirl3.lean`) and `Rqc.DiagMoments.*` (`RqcLean/Haar/DiagMoments.lean`).
-- `CChannel/PivotAlgebra.lean` — deterministic algebra of the pivot of `U diag(1+c) U†` (Lemma `schur`).
-- `CChannel/PivotRel.lean` — Proposition `relnew` (per-step eigenvalue via the pivot formula), `ρmP`.
-- `CChannel/PivotM1.lean` — the label `m = 1` (`m1P_rel`, `ρ₁P`, `ρ₁P_term`).
+- `OneStep/PivotAlgebra.lean` — deterministic algebra of the pivot of `U diag(1+c) U†` (Lemma `schur`).
+- `OneStep/PivotRel.lean` — Proposition `relnew` (per-step eigenvalue via the pivot formula), `ρmP`.
+- `OneStep/PivotM1.lean` — the label `m = 1` (`m1P_rel`, `ρ₁P`, `ρ₁P_term`).
 - `OneStep/Rel.lean` — `prop:rel` and `lem:m1` on the concrete process.
 
 ## §4 The Brownian model (`sec:brownian`)
 - `EulerMaclaurin.lean` — `EDEM`, `D(τ)`, `δD`, `K(τ)`, `EDbound_of_integral_bound` (one proof for any bound `M` of `∫₀¹ |g⁗|`), `EDbound` (`M = τ⁵/5`); the generic Euler–Maclaurin formula is in `RqcLean/Analysis/EulerMaclaurin.lean`,
   the exponential kernel `g(τ,u)`, `H`, `Φ`, `Γ`, `φ` and the bound `|g⁗| ≤ τ⁵/5` are in `Tools/EulerMaclaurinKernel.lean`.
-- `EulerMaclaurinJ.lean` — `Jt`, `Ktilde` (`K̃ ≤ K`) and `EDbound_tilde` (`M = J(τ)`), the sharper expansion used by `Od/MeanAllTau.lean`; it imports
+- `EulerMaclaurinJ.lean` — `Jt`, `Ktilde` (`K̃ ≤ K`) and `EDbound_tilde` (`M = J(τ)`), the sharper expansion used by `LogFree/MeanAllTau.lean`; it imports
   nothing from the rate notes.
 - `Brownian/Model.lean` — the exactly solvable Brownian comparison (`ED_brownian`, `EDhatB`).
 
 ## §5 Mean channel = distance to the Brownian model (`sec:mean`)
 - `MeanChannel.lean` — Lemma mean (multiplicative form), analytic core (scalar lemmas in `RqcLean/Analysis/{ExpLog,Sums}.lean`).
-- `MeanVsD/Process.lean` — `prop:mean-vs-D`, `cor:meansimple` on the process (`MeanVsD.mean_vs_D`).
+- `MeanChannel/Process.lean` — `prop:mean-vs-D`, `cor:meansimple` on the process (`MeanVsD.mean_vs_D`).
 
 ## §6 Fluctuation channel (`sec:fluct`)
 The determinant floor, log-ratio bound and Chebyshev split are in `Tools/` (`DetFloor.lean`: `DetFloor.*`, `LogRatioBound.*`;
@@ -127,7 +127,7 @@ The determinant floor, log-ratio bound and Chebyshev split are in `Tools/` (`Det
 `Rqc.log_one_add_ge_cubic` (`RqcLean/Analysis/LogTaylor.lean`).
 - `EntropyIdentity.lean` — `S = log d + log Z − D̂/Z` (`thm:entropy`), `|D̂|` bounds (generic pieces in `RqcLean/Analysis/Entropy.lean`).
 - `VarZBound.lean` — `Var Z ≤ τ²/(2d²) e^{τ/d}` (Corollary VarZ).
-- `CChannel/Em2SqAlg.lean` — Lemma m2 Steps 1–3 (real algebra for `E m̂₂² ≤ ℳ`).
+- `OneStep/Em2SqAlg.lean` — Lemma m2 Steps 1–3 (real algebra for `E m̂₂² ≤ ℳ`).
 - `FluctSimple.lean` — `Vb`, `Mb`, `LA`, `Phifl_simple` (Corollary Phiflsimple).
 - `Fluct/Scalar.lean` — scalar glue: `Core.geom_le_arith`, `FluctGlue.Λ0_le`, `FluctGlue.V_le_Vb`, `CChannel.zeta_nonneg_of_close`.
 - `Fluct/Process.lean` — the fluctuation channel on the process (`Fluct.core`, `Fluct.core_simple`, `Em2sq_le_process`).
@@ -142,20 +142,20 @@ parts). They import only Mathlib and the core, so they could move again; the nam
 - `Tools/EulerMaclaurinKernel.lean` (namespace `EulerMaclaurin`) — the exponential kernel `g(τ,u)`, `H`, `Φ`, `Γ`, `φ` and the bound
   `|g⁗| ≤ τ⁵/5` (used by `EulerMaclaurin`, `EulerMaclaurinJ`, `Walk/Moments`, `Brownian/Model`, `Analysis/DClosedForm`, `Final/` and the rate notes), and the
   harmonic-number bounds for `H` (wrappers `H_le_one_add_log`, `H_mono`, `H_add_le`, `sum_inv_add` of the core module
-  `RqcLean/Analysis/Harmonic.lean`, and the elementary values `H_one`, `H_two`, `H_three`; used by `Rate/CovCompT`, `Rate/Master1`, `Rate2/Weights2`, `Rate3/BoundaryGAux`; `Rate/CovB` and `Rate3/Sums` use the core lemmas directly).
-- `Tools/PowerSumBounds.lean` (namespace `PowerSums`) — `κ_le_eps`: `κ ≤ 1.004 ε²` for `d ≥ 16` (used by `Main`, `MeanVsD/Process`, `Od/MeanAllTau`, `Rate*`).
+  `RqcLean/Analysis/Harmonic.lean`, and the elementary values `H_one`, `H_two`, `H_three`; used by `Covariance/CovCompScalar`, `Covariance/Master1`, `Coefficient/Weights2`, `FirstOrderTerm/BoundaryGAux`; `Covariance/CovB` and `FirstOrderTerm/Sums` use the core lemmas directly).
+- `Tools/PowerSumBounds.lean` (namespace `PowerSums`) — `κ_le_eps`: `κ ≤ 1.004 ε²` for `d ≥ 16` (used by `Main`, `MeanChannel/Process`, `LogFree/MeanAllTau`, `Rate*`).
 - `Tools/ConfluentWeights.lean` (namespace `Spherical`) — the node-shift weights `cOne`, `Rfac` near `n = 1` and their derivatives
-  (used by `Walk/Moments`, `Brownian/Model`, `Rate/Master1`, `Rate2/Weights2`).
+  (used by `Walk/Moments`, `Brownian/Model`, `Covariance/Master1`, `Coefficient/Weights2`).
 - `Tools/DetFloor.lean` — `DetFloor.*` (determinant floor) and `LogRatioBound.*` (used by `Fluct/Scalar`, `Fluct/Process`).
 - `Tools/ChebSplit.lean` — `ChebSplit.*`, the Chebyshev split of the fluctuation channel, including `fluct` (used by `Fluct/Process`).
 - `Tools/IncrementTraces.lean` — the real traces `reTrCp`, `reTrCpCp`, `reTrCpSq` of `C′ = U C U†` and their Haar means (used by
-  `Route2/IncrTwirl`, `Od/StepM2`, `Od/StepMh`).
-- `Tools/DiagMomentClosedForms.lean` — the closed forms (in `p₂, p₃`) of the core diagonal moments (used by `Rate/OneStep2`).
+  `ThetaFree/IncrTwirl`, `LogFree/StepM2`, `LogFree/StepMh`).
+- `Tools/DiagMomentClosedForms.lean` — the closed forms (in `p₂, p₃`) of the core diagonal moments (used by `Covariance/PivotMoments`).
 - `Tools/PivotPerturbation.lean` — the pivot of `1 + C` for a small Hermitian `C`: invertibility of `1 + C'`, the remainder bound
-  `0 ≤ b†C'²(1+C')⁻¹b ≤ |C'b|²/(1−ε)` and the Schur-complement identity (used by `CChannel/PivotAlgebra.lean`).
+  `0 ≤ b†C'²(1+C')⁻¹b ≤ |C'b|²/(1−ε)` and the Schur-complement identity (used by `OneStep/PivotAlgebra.lean`).
 - `Tools/SchurTest.lean` — the Schur test for the logarithm term `hs(M†(log(M(1+C)M†) − log MM†)M) ≤ (1−ε)⁻¹ √re tr(ΓCΓC)`
-  (used by `Route2/Increment.lean`, `Route2/StepVar.lean`).
-- `Tools/SqrtResolvent.lean` — `√y` as an integral of resolvents and Lemma R at `α = ½` (used by `Od/StepM2.lean`, `StepM3.lean`,
+  (used by `ThetaFree/Increment.lean`, `ThetaFree/StepVar.lean`).
+- `Tools/SqrtResolvent.lean` — `√y` as an integral of resolvents and Lemma R at `α = ½` (used by `LogFree/StepM2.lean`, `StepM3.lean`,
   `StepMh.lean`).
 
 ## Variance of `S_t`

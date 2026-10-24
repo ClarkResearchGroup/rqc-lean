@@ -1,5 +1,5 @@
 import ExactEntropy.Statement
-import ExactEntropy.VarianceStatement
+import ExactEntropy.VarianceConditionalStatement
 import ExactEntropy.Analysis.DClosedForm
 import ExactEntropy.Fluct.Process
 import ExactEntropy.Setting

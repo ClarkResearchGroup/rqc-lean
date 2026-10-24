@@ -4,7 +4,7 @@ import RqcLean.Haar.DiagMoments
 # Closed forms of the degree-two and degree-three diagonal moments
 
 The moments of `C̃ = U diag(c) U†` in `Rqc.DiagMoments` are stated with the named constants `g3`, `k3`, `l3` and
-`κ`.  The rate-note computations of `Rate/OneStep2` use the same moments with the values written out in
+`κ`.  The rate-note computations of `Covariance/PivotMoments` use the same moments with the values written out in
 `p₂ = Rqc.PowerSums.p c 2` and `p₃ = Rqc.PowerSums.p c 3`; this file derives those forms.  All declarations are in
 the namespace `DiagMomentClosedForms`.
 -/

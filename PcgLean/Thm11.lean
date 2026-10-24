@@ -1,8 +1,8 @@
 import PcgLean.ThmDefs
 import PcgLean.RingMain
-import PcgLean.TboundAll
-import PcgLean.BT
-import PcgLean.Base2
+import PcgLean.TBoundSigned
+import PcgLean.OperatorBound
+import PcgLean.BaseCase
 
 /-!
 # Theorem 1.1 (Conjecture A) as stated in `pcg_conjA_proof`: for every even `ℓ = 2k ≥ 2`,

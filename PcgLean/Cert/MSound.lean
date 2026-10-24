@@ -1,5 +1,5 @@
 import PcgLean.Cert.Spec
-import PcgLean.LemmaR
+import PcgLean.TwoBitReduction
 import PcgLean.CondKL
 open Real Set
 namespace PCG.Cert

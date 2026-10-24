@@ -449,22 +449,22 @@ For a finite family `K : ι → M_d(ℂ)` (no trace preservation assumed): `krau
 
 - **`ExactEntropy/`** (entropy of `W_t = U_t B ⋯ U_1 B`): 118 of its 153 files import the core, most often `Spectral.PowerSums`
   (61 files), `Matrix.SpecSum`, `Spectral.Master`, `Spectral.Alternant`, `Matrix.Klein`, `Matrix.Frobenius`, `Spectral.Psi`,
-  `Probability.Integrable` and `Haar.DiagMoments`; `Spectral.HarishChandra.Assembly` and `Analysis.EulerMaclaurin` are used by one or two files; the label and moment derivatives of `Walk/Moments`, `Rate/Master1` and `Rate2/Master2` are short corollaries of `Rqc.hasDerivAt_integral_mul_rpow` (label derivatives) and `Rqc.hasDerivAt_integral_mul_specSum_rpow` (`E`-derivatives); `Rqc.Spectral.hasDerivAt_psi_shift_gen` is used by `Rate2/ExactT2` and `Rate2/Deriv3`; the harmonic-number bounds of `Analysis/Harmonic` enter through `Tools/EulerMaclaurinKernel` (`EulerMaclaurin.H_le_one_add_log`, `H_mono`, `H_add_le`, `sum_inv_add`) and in `Rate/CovB`, `Rate3/Sums`, and the second-order convexity lemmas of `Analysis/Monotone` serve `Rate4/Renyi` (`concaveOn_logpow4`). The walk `Walk.X` is an `Rqc.Chain` of the step `B`
+  `Probability.Integrable` and `Haar.DiagMoments`; `Spectral.HarishChandra.Assembly` and `Analysis.EulerMaclaurin` are used by one or two files; the label and moment derivatives of `Walk/Moments`, `Covariance/Master1` and `Coefficient/Master2` are short corollaries of `Rqc.hasDerivAt_integral_mul_rpow` (label derivatives) and `Rqc.hasDerivAt_integral_mul_specSum_rpow` (`E`-derivatives); `Rqc.Spectral.hasDerivAt_psi_shift_gen` is used by `Coefficient/ExactT2` and `Coefficient/Deriv3`; the harmonic-number bounds of `Analysis/Harmonic` enter through `Tools/EulerMaclaurinKernel` (`EulerMaclaurin.H_le_one_add_log`, `H_mono`, `H_add_le`, `sum_inv_add`) and in `Covariance/CovB`, `FirstOrderTerm/Sums`, and the second-order convexity lemmas of `Analysis/Monotone` serve `AllTau/Renyi` (`concaveOn_logpow4`). The walk `Walk.X` is an `Rqc.Chain` of the step `B`
   with the newest gate first (`ExactEntropy/Walk/Chain.lean`, which also holds the newest-first recognition lemmas); `HaarTwirl.Ex` (`HaarStep.lean`) and `Variance.Pk`/`P1`/`cvar` are
   `Rqc.Chain.markovOpPow`/`markovOp`/`cvar` (by `rfl`), the single variance telescope `Variance.var_telescope`
   (`Variance/Telescope.lean`) is derived from `Rqc.Chain.var_telescope_sub`, and `Walk.mult` peels paths with
-  `Rqc.integral_pi_cons`. The three concentration proofs use `Rqc.tail_le_of_mean_var`; `Haar/Twirl2Real` serves `Rate/ZStep`,
-  `Od/StepM2` and `ExactEntropy/Tools/IncrementTraces.lean` (the entropy-increment traces, used by `Od/StepM2`, `Od/StepMh` and `Route2/IncrTwirl`); `Probability/{CauchySchwarz,Minkowski}` serve `Rate2/Cubic`, `Rate4/Holder`
+  `Rqc.integral_pi_cons`. The three concentration proofs use `Rqc.tail_le_of_mean_var`; `Haar/Twirl2Real` serves `Covariance/ZStep`,
+  `LogFree/StepM2` and `ExactEntropy/Tools/IncrementTraces.lean` (the entropy-increment traces, used by `LogFree/StepM2`, `LogFree/StepMh` and `ThetaFree/IncrTwirl`); `Probability/{CauchySchwarz,Minkowski}` serve `Coefficient/Decomposition`, `AllTau/Holder`
   and `Route2`. Walk-specific material (the walk, the one-step pivot algebra, the Rate/Variance/Route2/Od towers) stays in the
   project. Its Statement files (`Statement.lean`, `*Statement*.lean`) are Mathlib-only and are bridged to the core as in section 2.
   The main theorems use the H-free consequences of `Rqc.HC.harishChandra` (no classical hypotheses); `Rqc.poincareU` is used in
-  `Route2/StepVar.lean` and discharges the Statement-layer hypothesis `PoincareU'` in `ExactEntropy/PoincareBridge.lean`.
+  `ThetaFree/StepVar.lean` and discharges the Statement-layer hypothesis `PoincareU'` in `ExactEntropy/PoincareBridge.lean`.
 - **`Noisy/`** (Kraus-family chain `X_s = Φ*(U_s† X_{s-1} U_s)`: Theorems P, P′, N, Born transfer, and Theorem A in
   `Noisy/TheoremA/`): 19 of its 34 files import the core. The step, the chain and `Ek` of `Noisy/Statement.lean` are
   `Rqc.krausAdj`, `Rqc.Chain.chain` and `Rqc.Chain.markovOpPow` (`effStep_eq_krausAdj`, `chain_eq_chain`, `Ek_eq_kernelPow` in
-  `Noisy/ProofP.lean`), so `integral_chain`, the Markov step, restart and almost-sure nonvanishing come from `Circuit/Chain` and
+  `Noisy/ExactMomentsProof.lean`), so `integral_chain`, the Markov step, restart and almost-sure nonvanishing come from `Circuit/Chain` and
   `Channel/{Kraus,EffectChain}`. Theorem A uses `Analysis.{Gronwall,Moments,Entropy,Monotone}`, `Haar.{Twirl2,Twirl2Real}`, `Matrix.{Basic,Frame,Loewner,
-  TracePower}`, with `Channel.Kraus` entering in `Noisy/TheoremA/Pathwise.lean`; `Noisy/ProofN.lean` uses `Analysis.KL`, and
+  TracePower}`, with `Channel.Kraus` entering in `Noisy/TheoremA/Pathwise.lean`; `Noisy/NoiseFloorProof.lean` uses `Analysis.KL`, and
   `Noisy/TheoremA/Tools/NoiseBounds.lean` (Kraus noise bounds) sits on `Matrix.{Basic,TracePower}`.
 - **`PcgLean/`** (perfect-matching ensemble, Theorem 1.1, classical probability on a ring of bits) imports only `Analysis/KL`
   (Gibbs, Bernoulli KL, `x log(x/y)` identities) and `Analysis/Monotone` (the derivative-sign lemmas used by `Cert/QSound`), both

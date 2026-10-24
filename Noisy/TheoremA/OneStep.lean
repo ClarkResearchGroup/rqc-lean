@@ -1,8 +1,8 @@
 import Noisy.TheoremA.Pathwise
-import Noisy.TheoremA.Step2
+import Noisy.TheoremA.HaarExpectations
 import Noisy.TheoremA.Normalise
-import Noisy.ProofN
-import Noisy.ProofP
+import Noisy.NoiseFloorProof
+import Noisy.ExactMomentsProof
 import RqcLean.Matrix.Loewner
 import RqcLean.Matrix.TracePower
 

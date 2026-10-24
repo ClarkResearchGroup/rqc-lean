@@ -1,5 +1,5 @@
 import ExactEntropy.Setting
-import ExactEntropy.CChannel.PivotAlgebra
+import ExactEntropy.OneStep.PivotAlgebra
 import ExactEntropy.Walk.Moments
 import RqcLean.Haar.Twirl3
 import RqcLean.Matrix.Cholesky
@@ -10,8 +10,8 @@ import RqcLean.Spectral.PowerSums
 # Rate notes: the pivots `π_m(I + C̃)` of `V diag(y_A) V†`
 
 The pivot functional `piv c m = π_m(I + U diag(c) U†)` (0-indexed `m`) and the facts about it shared by the
-files `OneStep/Zeta3` and, in the library `EntropyRates`, `EntropyRates/Rate/OneStep2`, `EntropyRates/Rate2/OneStep3`,
-`EntropyRates/Rate2/Bulk`, `EntropyRates/Rate2/Deriv3`, `EntropyRates/Rate2/Deriv3b`:
+files `OneStep/Zeta3` and, in the library `EntropyRates`, `EntropyRates/Covariance/PivotMoments`, `EntropyRates/Coefficient/BulkLabels`,
+`EntropyRates/Coefficient/Bulk`, `EntropyRates/Coefficient/Deriv3`, `EntropyRates/Coefficient/Deriv3Haar`:
 
 * `continuous_piv`: `U ↦ π_m(I + C̃)` is continuous (`‖c‖∞ < 1`);
 * `schurPivot_one`, `piv_one`: the second pivot `π₁(M) = Re(M₁₁ − conj(M₀₁) M₀₀⁻¹ M₀₁)` and

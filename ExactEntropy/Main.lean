@@ -1,9 +1,9 @@
 import ExactEntropy.Fluct.Process
 import RqcLean.Spectral.Master
 import ExactEntropy.Tools.PowerSumBounds
-import ExactEntropy.MeanVsD.Process
+import ExactEntropy.MeanChannel.Process
 import ExactEntropy.CleanFromExplicit
-import ExactEntropy.CChannel.Zeta4Proof
+import ExactEntropy.OneStep.Zeta4Proof
 import RqcLean.Spectral.Labels
 import RqcLean.Spectral.PowerSums
 import RqcLean.Spectral.Psi
@@ -17,7 +17,7 @@ The monitored process: `U₁,…,U_t` i.i.d. Haar on `U(d)` (`Walk.P t`), `W_t =
 `ε = ‖c‖∞`, `p_j = Σ c_i^j`, `κ = d p₂/(d²−1)`, `τ = κ t`, `q = |p₃|/p₂`.
 
 No classical inputs are assumed: Harish-Chandra's formula is `Rqc.HC.harishChandra` (`RqcLean/Spectral/HarishChandra/`, proved by the
-Gelfand–Tsetlin/Dixon–Anderson induction) and AX5 is `CChannel.zeta4Facts` (CChannel/Zeta4Proof.lean).
+Gelfand–Tsetlin/Dixon–Anderson induction) and AX5 is `CChannel.zeta4Facts` (OneStep/Zeta4Proof.lean).
 
 `D` is `EulerMaclaurin.D τ = −∫₀¹ (e^{−τu} − 1)/u du − 1 + (1 − e^{−τ})/τ` (equal to the paper's
 `γ + log τ + E₁(τ) − 1 + (1 − e^{−τ})/τ` for τ > 0: `DClosedForm.D_eq`).

@@ -1,0 +1,545 @@
+import ExactEntropy.ThetaFree.StepVar
+import RqcLean.Spectral.Master
+import RqcLean.Matrix.SpecSum
+import RqcLean.Probability.Minkowski
+import RqcLean.Matrix.Frobenius
+import RqcLean.Matrix.Klein
+import RqcLean.Matrix.Loewner
+import RqcLean.Spectral.PowerSums
+
+/-!
+# Assembly of the θ-free variance bound (route2 plan, row `Assembly`)
+
+* Minkowski in `L²(μ)` for a finite family: `Rqc.integral_le_sq_sum_of_integral_sq_le` (`RqcLean.Probability.Minkowski`).
+* `pvar_le_steps`: telescope (`var_telescope_W`) + `cvar_step_le` + Minkowski on each term + tower
+  (`tower_W`):  `Var S_t ≤ t (√(P E Gm(X_{t-1})) + √(8ε²/d P (1-ε)⁻⁴ E LamSq(X_{t-1})))²`.
+* `sqrt_E_LamSq_le`: Minkowski in `L²(Ω)` for `Λ₀`:
+  `√E LamSq ≤ 1 + 2√(E Gm) + (δ + 1/√d) √(E[d qf])`.
+* the pointwise split at `z = 2/3` (`dGm_split_23`), `Gcal`, `M2cal` monotone in `τ`.
+* `sqrt8_Lam'_le`: `√8 Λ' ≤ 2.8285 (33/32)² (1 + √G/2 + (5/16)√M)` for `16 ≤ d`, `0 ≤ ε ≤ 1/33`, `0 ≤ G`
+  (the shared estimate behind `kappa_le'` and `Od.kappa0_le`);
+* `route2_scalar'`: the scalar corollary for the `Λ'` produced here (constant `3`).
+
+The moment inputs at time `t'` (`dint_Gm_le_23`, `int_dqf_le`, which need the degree-2 and -3 moment formulas of
+`Variance/Moments.lean`) and the main theorem `var_S_route2` (`Var S_t ≤ finalBound d Ḡ_d τ ε`) are in
+`ThetaFree/VarianceBound.lean`; the rest of this file is used by `LogFree/*` and does not depend on the rate notes.
+
+**Deviation from `route2_alt.tex`.**  The pointwise bound available in `Increment.D_hs_le` has
+`(1-ε)⁻²` in front of every term (the note has `c_ε/(1-ε)` and `(1-ε)⁻¹` on two of them), so the
+`Λ*` of the note is replaced by `Lam' = (1-ε)⁻² (1 + 2√(g/d) + (δ + 1/√d)√m)`; the constant `3` of
+`Scalar.finalBound` still holds (`kappa_le'`: `√8 Lam' ≤ 3 √𝒢`).
+-/
+
+open Rqc
+open MeasureTheory Matrix Real
+open scoped ComplexOrder
+
+noncomputable section
+
+namespace Route2
+
+open Variance
+
+/-! ## Scalar part -/
+
+/-- `Λ'(g, m) = (1-ε)⁻² (1 + 2√(g/d) + (δ + 1/√d) √m)` -/
+def Lam' (d ε g m : ℝ) : ℝ :=
+  bEps ε * (1 + 2 * Real.sqrt (g / d) + (deltaEps ε + 1 / Real.sqrt d) * Real.sqrt m)
+
+/-- `τ/d² (√g + √8 ε Λ'(g, m))²` -/
+def interBound' (d τ ε g m : ℝ) : ℝ :=
+  τ / d ^ 2 * (Real.sqrt g + Real.sqrt 8 * ε * Lam' d ε g m) ^ 2
+
+theorem Lam'_nonneg (d ε g m : ℝ) (hε0 : 0 ≤ ε) (hε : ε ≤ 1 / 33) : 0 ≤ Lam' d ε g m := by
+  unfold Lam'
+  have : 0 ≤ deltaEps ε + 1 / Real.sqrt d := by
+    have := deltaEps_nonneg hε0 hε; positivity
+  have : 0 ≤ bEps ε := bEps_nonneg ε
+  positivity
+
+theorem Lam'_mono (d ε g m G M : ℝ) (hd : 0 < d) (hε0 : 0 ≤ ε) (hε : ε ≤ 1 / 33)
+    (hg : g ≤ G) (hm : m ≤ M) : Lam' d ε g m ≤ Lam' d ε G M := by
+  unfold Lam'
+  have hb : 0 ≤ bEps ε := bEps_nonneg ε
+  have hδ := deltaEps_nonneg hε0 hε
+  have hc : 0 ≤ deltaEps ε + 1 / Real.sqrt d := by positivity
+  have s1 : Real.sqrt (g / d) ≤ Real.sqrt (G / d) :=
+    Real.sqrt_le_sqrt (div_le_div_of_nonneg_right hg hd.le)
+  have s2 : Real.sqrt m ≤ Real.sqrt M := Real.sqrt_le_sqrt hm
+  have := mul_le_mul_of_nonneg_left s2 hc
+  apply mul_le_mul_of_nonneg_left _ hb
+  linarith
+
+/-- Crude bound for `Λ'`: for `d ≥ 16`, `0 ≤ ε ≤ 1/33`, `G ≥ 0`,
+`√8 Λ'(G, M) ≤ 2.8285 (33/32)² (1 + √G/2 + (5/16) √M)`
+(`bEps ε ≤ (33/32)²`, `δ ≤ 1/16`, `1/√d ≤ 1/4`, `√(G/d) ≤ √G/4`, `√8 ≤ 2.8285`).
+`kappa_le'` and `Od.kappa0_le` are the two ways of finishing from it. -/
+theorem sqrt8_Lam'_le (d ε G M : ℝ) (hd : 16 ≤ d) (hε0 : 0 ≤ ε) (hε : ε ≤ 1 / 33) (hG : 0 ≤ G) :
+    Real.sqrt 8 * Lam' d ε G M
+      ≤ 2.8285 * (33 / 32) ^ 2 * (1 + Real.sqrt G / 2 + 5 / 16 * Real.sqrt M) := by
+  have hb := bEps_le hε
+  have hb0 := bEps_nonneg ε
+  have hδ := deltaEps_le hε0 hε
+  have hδ0 := deltaEps_nonneg hε0 hε
+  have hd4 : 4 ≤ Real.sqrt d := Real.le_sqrt_of_sq_le (by nlinarith)
+  have hinv : 1 / Real.sqrt d ≤ 1 / 4 := one_div_le_one_div_of_le (by norm_num) hd4
+  have hsd : Real.sqrt (G / d) ≤ Real.sqrt G / 4 := by
+    rw [Real.sqrt_div hG]
+    exact div_le_div_of_nonneg_left (Real.sqrt_nonneg G) (by norm_num) hd4
+  have hM : (deltaEps ε + 1 / Real.sqrt d) * Real.sqrt M ≤ 5 / 16 * Real.sqrt M :=
+    mul_le_mul_of_nonneg_right (by linarith) (Real.sqrt_nonneg M)
+  have hin : 1 + 2 * Real.sqrt (G / d) + (deltaEps ε + 1 / Real.sqrt d) * Real.sqrt M
+      ≤ 1 + Real.sqrt G / 2 + 5 / 16 * Real.sqrt M := by linarith
+  have hin0 : 0 ≤ 1 + 2 * Real.sqrt (G / d) + (deltaEps ε + 1 / Real.sqrt d) * Real.sqrt M := by
+    positivity
+  have h8 : Real.sqrt 8 ≤ 2.8285 := by
+    rw [Real.sqrt_le_iff]; constructor <;> norm_num
+  unfold Lam'
+  calc Real.sqrt 8 * (bEps ε * (1 + 2 * Real.sqrt (G / d)
+        + (deltaEps ε + 1 / Real.sqrt d) * Real.sqrt M))
+      ≤ 2.8285 * ((33 / 32) ^ 2 * (1 + Real.sqrt G / 2 + 5 / 16 * Real.sqrt M)) :=
+        mul_le_mul h8 (mul_le_mul hb hin hin0 (by norm_num)) (mul_nonneg hb0 hin0) (by norm_num)
+    _ = _ := by ring
+
+theorem kappa_le' (d Gb τ ε : ℝ) (hd : 16 ≤ d) (hτ : 0 ≤ τ) (hε0 : 0 ≤ ε) (hε : ε ≤ 1 / 33)
+    (hGb : 2 ≤ Gb) :
+    Real.sqrt 8 * Lam' d ε (Gcal d Gb τ) (M2cal d τ) ≤ 3 * Real.sqrt (Gcal d Gb τ) := by
+  have hd0 : 0 < d := by linarith
+  have hG14 : 14.33 ≤ Gcal d Gb τ := Gcal_ge d Gb τ hd0 hτ (by linarith)
+  have hMG : M2cal d τ ≤ Gcal d Gb τ / 2 := M2cal_le d Gb τ hd0 hτ hGb
+  have h := sqrt8_Lam'_le d ε (Gcal d Gb τ) (M2cal d τ) hd hε0 hε (by linarith)
+  set G := Gcal d Gb τ
+  set M := M2cal d τ
+  have hss : Real.sqrt G ^ 2 = G := Real.sq_sqrt (by linarith)
+  have hs0 : 3.78 ≤ Real.sqrt G := by
+    apply Real.le_sqrt_of_sq_le; norm_num; linarith
+  have hsM : Real.sqrt M ≤ 0.7072 * Real.sqrt G := by
+    rw [Real.sqrt_le_iff]
+    refine ⟨by positivity, ?_⟩
+    rw [mul_pow, hss]; nlinarith
+  nlinarith
+
+/-- **`route2_scalar'`**: if `g ≤ 𝒢(τ)` and `m ≤ M₂(τ)`, then `interBound' ≤ finalBound`. -/
+theorem route2_scalar' (d Gb τ ε g m : ℝ) (hd : 16 ≤ d) (hτ : 0 ≤ τ)
+    (hε0 : 0 ≤ ε) (hε : ε ≤ 1 / 33) (hGb : 2 ≤ Gb)
+    (hg : g ≤ Gcal d Gb τ) (hm : m ≤ M2cal d τ) :
+    interBound' d τ ε g m ≤ finalBound d Gb τ ε := by
+  have hd0 : 0 < d := by linarith
+  set G := Gcal d Gb τ with hGdef
+  have hG14 : 14.33 ≤ G := Gcal_ge d Gb τ hd0 hτ (by linarith)
+  have hs2 : Real.sqrt G ^ 2 = G := Real.sq_sqrt (by linarith)
+  have hk := kappa_le' d Gb τ ε hd hτ hε0 hε hGb
+  have hLm := Lam'_mono d ε g m G (M2cal d τ) hd0 hε0 hε hg hm
+  have hsg : Real.sqrt g ≤ Real.sqrt G := Real.sqrt_le_sqrt hg
+  have hX : Real.sqrt g + Real.sqrt 8 * ε * Lam' d ε g m ≤ Real.sqrt G * (1 + 3 * ε) := by
+    have : Real.sqrt 8 * ε * Lam' d ε g m ≤ ε * (3 * Real.sqrt G) := by
+      have h8 : 0 ≤ Real.sqrt 8 := Real.sqrt_nonneg _
+      calc Real.sqrt 8 * ε * Lam' d ε g m = ε * (Real.sqrt 8 * Lam' d ε g m) := by ring
+        _ ≤ ε * (Real.sqrt 8 * Lam' d ε G (M2cal d τ)) :=
+            mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hLm h8) hε0
+        _ ≤ ε * (3 * Real.sqrt G) := mul_le_mul_of_nonneg_left hk hε0
+    nlinarith
+  have hX0 : 0 ≤ Real.sqrt g + Real.sqrt 8 * ε * Lam' d ε g m := by
+    have := Lam'_nonneg d ε g m hε0 hε
+    positivity
+  have hX2 : (Real.sqrt g + Real.sqrt 8 * ε * Lam' d ε g m) ^ 2 ≤ G * (1 + 3 * ε) ^ 2 := by
+    calc _ ≤ (Real.sqrt G * (1 + 3 * ε)) ^ 2 := pow_le_pow_left₀ hX0 hX 2
+      _ = G * (1 + 3 * ε) ^ 2 := by rw [mul_pow, hs2]
+  -- τ G bound (as in `route2_scalar`)
+  have he13 : exp (τ / d) ≤ exp (3 * τ / d) :=
+    exp_le_exp.mpr (by rw [div_le_div_iff_of_pos_right hd0]; linarith)
+  have he3 : 1 ≤ exp (3 * τ / d) := one_le_exp (by positivity)
+  have he1 : 0 < exp (τ / d) := exp_pos _
+  have hτG : τ * G ≤ τ * (1 + τ) * exp (3 * τ / d) *
+      (14.34 + 4.5 * Real.log (1 + τ) ^ 2 + 4.5 * Gb * τ / d) := by
+    have k1 : (1 + τ) * (1.065 + 13.267125 * exp (3 * τ / d))
+        ≤ 14.34 * ((1 + τ) * exp (3 * τ / d)) := by
+      nlinarith [mul_nonneg (by linarith : (0:ℝ) ≤ 1 + τ) (sub_nonneg.mpr he3),
+        mul_nonneg (by linarith : (0:ℝ) ≤ 1 + τ) (by linarith : (0:ℝ) ≤ exp (3 * τ / d))]
+    have k2 : (1 + τ) * (4.5 * exp (τ / d) * Real.log (1 + τ) ^ 2)
+        ≤ 4.5 * Real.log (1 + τ) ^ 2 * ((1 + τ) * exp (3 * τ / d)) := by
+      have := mul_le_mul_of_nonneg_right he13
+        (by positivity : 0 ≤ 4.5 * Real.log (1 + τ) ^ 2 * (1 + τ))
+      nlinarith
+    have k3 : τ * (4.5 * Gb * τ ^ 2 * exp (τ / d) / d)
+        ≤ τ * (1 + τ) * exp (3 * τ / d) * (4.5 * Gb * τ / d) := by
+      have e : τ * (4.5 * Gb * τ ^ 2 * exp (τ / d) / d)
+          = (4.5 * Gb / d) * τ ^ 2 * (τ * exp (τ / d)) := by ring
+      have e' : τ * (1 + τ) * exp (3 * τ / d) * (4.5 * Gb * τ / d)
+          = (4.5 * Gb / d) * τ ^ 2 * (( 1 + τ) * exp (3 * τ / d)) := by ring
+      rw [e, e']
+      apply mul_le_mul_of_nonneg_left _ (by positivity)
+      exact mul_le_mul (show τ ≤ 1 + τ by linarith) he13 he1.le (by linarith)
+    have eG : τ * G = τ * ((1 + τ) * (1.065 + 13.267125 * exp (3 * τ / d))
+        + (1 + τ) * (4.5 * exp (τ / d) * Real.log (1 + τ) ^ 2))
+        + τ * (4.5 * Gb * τ ^ 2 * exp (τ / d) / d) := by
+      rw [hGdef]; unfold Gcal; ring
+    rw [eG]
+    have := mul_le_mul_of_nonneg_left (add_le_add k1 k2) hτ
+    nlinarith
+  unfold interBound' finalBound
+  have hd2 : 0 < d ^ 2 := by positivity
+  calc τ / d ^ 2 * (Real.sqrt g + Real.sqrt 8 * ε * Lam' d ε g m) ^ 2
+      ≤ τ / d ^ 2 * (G * (1 + 3 * ε) ^ 2) :=
+        mul_le_mul_of_nonneg_left hX2 (by positivity)
+    _ = (τ * G) / d ^ 2 * (1 + 3 * ε) ^ 2 := by ring
+    _ ≤ _ := by
+        rw [show τ * (1 + τ) / d ^ 2 * exp (3 * τ / d) *
+            (14.34 + 4.5 * Real.log (1 + τ) ^ 2 + 4.5 * Gb * τ / d) * (1 + 3 * ε) ^ 2
+          = (τ * (1 + τ) * exp (3 * τ / d) *
+            (14.34 + 4.5 * Real.log (1 + τ) ^ 2 + 4.5 * Gb * τ / d)) / d ^ 2 * (1 + 3 * ε) ^ 2
+          by ring]
+        exact mul_le_mul_of_nonneg_right (div_le_div_of_nonneg_right hτG hd2.le) (by positivity)
+
+theorem Gcal_mono (d Gb τ₁ τ₂ : ℝ) (hd : 0 < d) (hGb : 0 ≤ Gb) (h0 : 0 ≤ τ₁) (h : τ₁ ≤ τ₂) :
+    Gcal d Gb τ₁ ≤ Gcal d Gb τ₂ := by
+  unfold Gcal
+  have hl1 : 0 ≤ Real.log (1 + τ₁) := Real.log_nonneg (by linarith)
+  have hl : Real.log (1 + τ₁) ≤ Real.log (1 + τ₂) := Real.log_le_log (by linarith) (by linarith)
+  have : 0 ≤ 1 + τ₂ := by linarith
+  gcongr
+
+theorem M2cal_mono (d τ₁ τ₂ : ℝ) (hd : 0 < d) (h0 : 0 ≤ τ₁) (h : τ₁ ≤ τ₂) :
+    M2cal d τ₁ ≤ M2cal d τ₂ := by
+  unfold M2cal
+  gcongr
+
+/-- pointwise split for `m̃₂ = m̂₂/Z²` at `z = 2/3` -/
+theorem mt2_split (Z m D : ℝ) (hZ : 0 < Z) (hm : 0 ≤ m) (hD : m / Z ^ 2 ≤ D) :
+    m / Z ^ 2 ≤ 2.25 * m + 9 * D * (Z - 1) ^ 2 := by
+  have hD0 : 0 ≤ D := le_trans (by positivity) hD
+  by_cases hz : 2 / 3 ≤ Z
+  · have h1 : m / Z ^ 2 ≤ m / (2 / 3) ^ 2 :=
+      div_le_div_of_nonneg_left hm (by positivity) (pow_le_pow_left₀ (by norm_num) hz 2)
+    have : m / (2 / 3 : ℝ) ^ 2 = 2.25 * m := by norm_num; ring
+    have h9 : 0 ≤ 9 * D * (Z - 1) ^ 2 := by positivity
+    linarith
+  · push Not at hz
+    have hsq : (1 : ℝ) ≤ 9 * (Z - 1) ^ 2 := by nlinarith
+    have : D ≤ 9 * D * (Z - 1) ^ 2 := by nlinarith
+    nlinarith
+
+/-! ## Moment inputs at `z = 2/3` -/
+
+variable {d : ℕ}
+
+local notation "Mat" => Matrix (Fin d) (Fin d) ℂ
+
+/-- `dGm_split` at `z = 2/3` with the exact constant `2.148·(3/2)³` -/
+theorem dGm_split_23 {X : Mat} (hX : X.PosDef) (hd : 2 ≤ d) (a : ℝ) (ha : 0 < a) :
+    (d : ℝ) * Rqc.vnGradSq X ≤ (1065 / 1000 : ℝ) * a
+        + (2148 / 1000 : ℝ) * ((Rqc.specSum (fun x => x ^ 3) X / d) / (2 / 3) ^ 3) / a
+        + 2 * ((Rqc.specSum (fun x => x ^ 2) X / d) / (2 / 3) ^ 2) * Real.log a ^ 2
+        + d * Pointwise.Gbar d / (1 - 2 / 3) ^ 2 * (Rqc.specSum id X / d - 1) ^ 2 := by
+  have hd0 : 0 < d := by omega
+  have hdR : (0 : ℝ) < d := by exact_mod_cast hd0
+  set l := Rqc.normEig hX.1
+  have hpos : ∀ i, 0 < l i := Rqc.normEig_pos hX
+  have hsum : ∑ i, l i = 1 := Rqc.normEig_sum hX hd0
+  have hp := hX.eigenvalues_pos
+  set Z := Rqc.specSum id X / d with hZ
+  set m2 := Rqc.specSum (fun x => x ^ 2) X / d with hm2
+  set m3 := Rqc.specSum (fun x => x ^ 3) X / d with hm3
+  have hm20 : 0 ≤ m2 := by
+    rw [hm2, Rqc.specSum_of_isHermitian hX.1]
+    exact div_nonneg (Finset.sum_nonneg fun j _ => by have := hp j; positivity) hdR.le
+  have hm30 : 0 ≤ m3 := by
+    rw [hm3, Rqc.specSum_of_isHermitian hX.1]
+    exact div_nonneg (Finset.sum_nonneg fun j _ => by have := hp j; positivity) hdR.le
+  have hGb := Variance.Gbar_nonneg hd
+  rw [Rqc.vnGradSq_of_isHermitian hX.1]
+  refine split_real (2 / 3) d Z m2 m3 a _ _ (by norm_num) (by norm_num) hm20 hm30 ha hGb
+    hdR.le ?_ ?_
+  · intro _
+    have hpw := Variance.Pointwise.dG_pointwise hpos hsum a ha
+    rw [Variance.mt_normEig hX hd0, Variance.mt_normEig hX hd0] at hpw
+    rw [← hZ, ← hm2, ← hm3] at hpw
+    exact hpw
+  · exact mul_le_mul_of_nonneg_left (Variance.Pointwise.G_le_Gbar hpos hsum hd) hdR.le
+
+theorem WinReg_qf : WinReg (qf (d := d)) := by
+  intro a b ha
+  refine ⟨continuousOn_qf ha, 1, fun X hX => ?_⟩
+  rcases Nat.eq_zero_or_pos d with hd | hd
+  · subst hd; simp [qf, Matrix.trace]
+  have hP := specIn_posDef ha hX
+  rw [abs_of_nonneg (qf_nonneg hP.1)]
+  exact qf_le_one hP hd
+
+/-- `d·qf X = m̂₂ / Z²` -/
+theorem dqf_eq {X : Mat} (hX : X.IsHermitian) :
+    (d : ℝ) * qf X = (Rqc.specSum (fun x => x ^ 2) X / d) / (Rqc.specSum id X / d) ^ 2 := by
+  rcases Nat.eq_zero_or_pos d with hd | hd
+  · subst hd; simp [qf, Matrix.trace]
+  have hdR : (0 : ℝ) < d := by exact_mod_cast hd
+  rw [Rqc.specSum_pow hX 2, Rqc.specSum_id hX, pow_two X]
+  unfold qf
+  by_cases h0 : X.trace.re = 0
+  · rw [h0]; simp
+  field_simp
+
+/-! ## Minkowski for `Λ₀` in `L²(Ω)` -/
+
+theorem int_LamSq_le (B : Mat) (hB : IsUnit B.det) (hd : 0 < d) {ε : ℝ} (hε0 : 0 ≤ ε)
+    (hε1 : ε < 1) (t : ℕ) :
+    ∫ V, LamSq ε (Walk.X B t V) ∂Walk.P t
+      ≤ (1 + 2 * Real.sqrt (∫ V, Rqc.vnGradSq (Walk.X B t V) ∂Walk.P t)
+          + Real.sqrt (∫ V, qf (Walk.X B t V) ∂Walk.P t)
+          + Real.log ((1 + ε) / (1 - ε)) * Real.sqrt (∫ V, (d : ℝ) * qf (Walk.X B t V) ∂Walk.P t))
+          ^ 2 := by
+  set δ := Real.log ((1 + ε) / (1 - ε)) with hδdef
+  have hδ : 0 ≤ δ := (r_facts hε0 hε1).2.2
+  set g : (Fin t → Rqc.UG d) → ℝ := fun V => Rqc.vnGradSq (Walk.X B t V)
+  set q : (Fin t → Rqc.UG d) → ℝ := fun V => qf (Walk.X B t V)
+  have hgc : Continuous g := (WinReg_Gm (d := d)).continuous_X hB t
+  have hqc : Continuous q := (WinReg_qf (d := d)).continuous_X hB t
+  have hg0 : ∀ V, 0 ≤ g V := fun V => vnGradSq_nonneg _
+  have hq0 : ∀ V, 0 ≤ q V := fun V => qf_nonneg (Walk.X_posDef B hB t V).1
+  have hq1 : ∀ V, q V ≤ 1 := fun V => qf_le_one (Walk.X_posDef B hB t V) hd
+  have hdR : (0 : ℝ) ≤ d := Nat.cast_nonneg d
+  have Ig := Walk.integrable_of_continuous_path hgc
+  have Iq := Walk.integrable_of_continuous_path hqc
+  have Ig0 : 0 ≤ ∫ V, g V ∂Walk.P t := integral_nonneg hg0
+  have Iq0 : 0 ≤ ∫ V, q V ∂Walk.P t := integral_nonneg hq0
+  have Idq0 : 0 ≤ ∫ V, (d : ℝ) * q V ∂Walk.P t := integral_nonneg fun V => by
+    have := hq0 V; positivity
+  let y : Fin 4 → (Fin t → Rqc.UG d) → ℝ := fun i V =>
+    ![1, 2 * (Real.sqrt (g V) * Real.sqrt (q V)), Real.sqrt (q V),
+      δ * Real.sqrt ((d : ℝ) * q V)] i
+  let τ : Fin 4 → ℝ := ![1, 2 * Real.sqrt (∫ V, g V ∂Walk.P t),
+    Real.sqrt (∫ V, q V ∂Walk.P t), δ * Real.sqrt (∫ V, (d : ℝ) * q V ∂Walk.P t)]
+  have key := Rqc.integral_le_sq_sum_of_integral_sq_le (Walk.P t) (Finset.univ : Finset (Fin 4)) y τ
+    (fun i _ => by
+      fin_cases i <;> simp [τ]
+      all_goals positivity)
+    (fun i _ => by
+      fin_cases i
+      · simp [y]
+      · exact Walk.integrable_of_continuous_path
+          ((continuous_const.mul ((hgc.sqrt).mul (hqc.sqrt))).pow 2)
+      · exact Walk.integrable_of_continuous_path ((hqc.sqrt).pow 2)
+      · exact Walk.integrable_of_continuous_path
+          ((continuous_const.mul ((continuous_const.mul hqc).sqrt)).pow 2))
+    (fun i _ => by
+      fin_cases i
+      · simp [y, τ]
+      · show ∫ V, (2 * (Real.sqrt (g V) * Real.sqrt (q V))) ^ 2 ∂Walk.P t
+          ≤ (2 * Real.sqrt (∫ V, g V ∂Walk.P t)) ^ 2
+        have e : ∀ V, (2 * (Real.sqrt (g V) * Real.sqrt (q V))) ^ 2 = 4 * (g V * q V) := fun V => by
+          rw [mul_pow, mul_pow, Real.sq_sqrt (hg0 V), Real.sq_sqrt (hq0 V)]; ring
+        simp_rw [e]
+        rw [mul_pow, Real.sq_sqrt Ig0, integral_const_mul]
+        have : ∫ V, g V * q V ∂Walk.P t ≤ ∫ V, g V ∂Walk.P t :=
+          integral_mono (Walk.integrable_of_continuous_path (hgc.mul hqc)) Ig fun V => by
+            have := mul_le_mul_of_nonneg_left (hq1 V) (hg0 V); simpa using this
+        linarith
+      · show ∫ V, Real.sqrt (q V) ^ 2 ∂Walk.P t ≤ Real.sqrt (∫ V, q V ∂Walk.P t) ^ 2
+        simp_rw [Real.sq_sqrt (hq0 _)]
+        rw [Real.sq_sqrt Iq0]
+      · show ∫ V, (δ * Real.sqrt ((d : ℝ) * q V)) ^ 2 ∂Walk.P t
+          ≤ (δ * Real.sqrt (∫ V, (d : ℝ) * q V ∂Walk.P t)) ^ 2
+        have e : ∀ V, (δ * Real.sqrt ((d : ℝ) * q V)) ^ 2 = δ ^ 2 * ((d : ℝ) * q V) := fun V => by
+          rw [mul_pow, Real.sq_sqrt (by have := hq0 V; positivity)]
+        simp_rw [e]
+        rw [integral_const_mul, mul_pow, Real.sq_sqrt Idq0])
+    (fun V => LamSq ε (Walk.X B t V)) (fun V => sq_nonneg _)
+    (fun V => by
+      simp only [Fin.sum_univ_four, y, Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one,
+        Matrix.cons_val_two, Matrix.cons_val_three, Matrix.tail_cons, Matrix.head_cons]
+      unfold LamSq Lam0
+      apply le_of_eq
+      congr 1
+      ring)
+  simpa [Fin.sum_univ_four, τ] using key
+
+/-! ## Summing the steps -/
+
+theorem Pk_nonneg {f : Mat → ℝ} (hf : WinReg f) (hf0 : ∀ X : Mat, X.PosDef → 0 ≤ f X)
+    {B : Mat} (hB : IsUnit B.det) (k : ℕ) {Y : Mat} (hY : Y.PosDef) : 0 ≤ Pk B f k Y := by
+  rw [Pk_eq_integral hf hB k hY]
+  exact integral_nonneg fun V => hf0 _ (push_posDef hB k V hY)
+
+theorem mink_two {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) (a b : Ω → ℝ)
+    (ha0 : ∀ x, 0 ≤ a x) (hb0 : ∀ x, 0 ≤ b x) (ha : Integrable a μ) (hb : Integrable b μ) :
+    ∫ x, (Real.sqrt (a x) + Real.sqrt (b x)) ^ 2 ∂μ
+      ≤ (Real.sqrt (∫ x, a x ∂μ) + Real.sqrt (∫ x, b x ∂μ)) ^ 2 := by
+  have Ia : 0 ≤ ∫ x, a x ∂μ := integral_nonneg ha0
+  have Ib : 0 ≤ ∫ x, b x ∂μ := integral_nonneg hb0
+  have key := Rqc.integral_le_sq_sum_of_integral_sq_le μ (Finset.univ : Finset (Fin 2))
+    (fun i x => ![Real.sqrt (a x), Real.sqrt (b x)] i)
+    ![Real.sqrt (∫ x, a x ∂μ), Real.sqrt (∫ x, b x ∂μ)]
+    (fun i _ => by fin_cases i <;> simp)
+    (fun i _ => by
+      fin_cases i
+      · show Integrable (fun x => Real.sqrt (a x) ^ 2) μ
+        simp_rw [Real.sq_sqrt (ha0 _)]; exact ha
+      · show Integrable (fun x => Real.sqrt (b x) ^ 2) μ
+        simp_rw [Real.sq_sqrt (hb0 _)]; exact hb)
+    (fun i _ => by
+      fin_cases i
+      · show ∫ x, Real.sqrt (a x) ^ 2 ∂μ ≤ Real.sqrt (∫ x, a x ∂μ) ^ 2
+        simp_rw [Real.sq_sqrt (ha0 _)]; rw [Real.sq_sqrt Ia]
+      · show ∫ x, Real.sqrt (b x) ^ 2 ∂μ ≤ Real.sqrt (∫ x, b x ∂μ) ^ 2
+        simp_rw [Real.sq_sqrt (hb0 _)]; rw [Real.sq_sqrt Ib])
+    (fun x => (Real.sqrt (a x) + Real.sqrt (b x)) ^ 2) (fun x => sq_nonneg _)
+    (fun x => by simp [Fin.sum_univ_two])
+  simpa [Fin.sum_univ_two] using key
+
+section steps
+
+variable {B C : Matrix (Fin d) (Fin d) ℂ} {ε : ℝ}
+variable (hε0 : 0 ≤ ε) (hε1 : ε < 1) (hC : Cᴴ = C)
+    (hup : (ε • (1 : Matrix (Fin d) (Fin d) ℂ) - C).PosSemidef)
+    (hlo : (ε • (1 : Matrix (Fin d) (Fin d) ℂ) + C).PosSemidef)
+include hε0 hε1 hC hup hlo
+
+/-- **Sum over the steps**: `Var S_t ≤ t (√(P E Gm(X_{t-1})) + √(K E LamSq(X_{t-1})))²`,
+`P = p₂/(d²−1)`, `K = 8ε²/d · P (1-ε)⁻⁴`. -/
+theorem pvar_le_steps (hd : 2 ≤ d) (hBB : B * Bᴴ = 1 + C) (hC0 : C.trace = 0) (t : ℕ) :
+    pvar t (Rqc.vnEntropy ∘ Walk.X B t)
+      ≤ t * (Real.sqrt ((C * C).trace.re / ((d : ℝ) ^ 2 - 1)
+              * ∫ V, Rqc.vnGradSq (Walk.X B (t - 1) V) ∂Walk.P (t - 1))
+          + Real.sqrt (8 * ε ^ 2 / d * ((C * C).trace.re / ((d : ℝ) ^ 2 - 1)) * (1 - ε)⁻¹ ^ 4
+              * ∫ V, LamSq ε (Walk.X B (t - 1) V) ∂Walk.P (t - 1))) ^ 2 := by
+  have hB := isUnit_det_of_BB hε1 hBB hlo
+  rw [var_telescope_W WinReg_Sm hB t]
+  set P := (C * C).trace.re / ((d : ℝ) ^ 2 - 1) with hPdef
+  set K := 8 * ε ^ 2 / d * P * (1 - ε)⁻¹ ^ 4 with hKdef
+  have hP0 : 0 ≤ P := by
+    have h := Rqc.trace_conjTranspose_mul_self_eq C
+    rw [hC] at h
+    have hd1 : (0 : ℝ) ≤ (d : ℝ) ^ 2 - 1 := by
+      have : (2 : ℝ) ≤ d := by exact_mod_cast hd
+      nlinarith
+    rw [hPdef, h, Complex.ofReal_re]; exact div_nonneg (Rqc.frobSq_nonneg _) hd1
+  have hK0 : 0 ≤ K := by
+    have : 0 < 1 - ε := by linarith
+    rw [hKdef]; positivity
+  have hterm : ∀ j ∈ Finset.range t,
+      ∫ V, cvar B (Pk B Rqc.vnEntropy (t - 1 - j)) (Walk.X B j V) ∂Walk.P j
+        ≤ (Real.sqrt (P * ∫ V, Rqc.vnGradSq (Walk.X B (t - 1) V) ∂Walk.P (t - 1))
+          + Real.sqrt (K * ∫ V, LamSq ε (Walk.X B (t - 1) V) ∂Walk.P (t - 1))) ^ 2 := by
+    intro j hj
+    have hj' : j < t := Finset.mem_range.mp hj
+    set s := t - 1 - j with hs
+    have hjs : j + s = t - 1 := by omega
+    have hcont1 : Continuous fun V => cvar B (Pk B Rqc.vnEntropy s) (Walk.X B j V) := by
+      have hw : WinReg (cvar B (Pk B Rqc.vnEntropy s)) :=
+        ((WinReg_Sm.Pkstep hB _).sq.P1step hB).sub ((WinReg_Sm.Pkstep hB _).P1step hB).sq
+      exact hw.continuous_X hB j
+    have hAc : Continuous fun V => P * Pk B Rqc.vnGradSq s (Walk.X B j V) :=
+      continuous_const.mul (((WinReg_Gm (d := d)).Pkstep hB s).continuous_X hB j)
+    have hLc : Continuous fun V => K * Pk B (LamSq ε) s (Walk.X B j V) :=
+      continuous_const.mul (((WinReg_LamSq (d := d) ε).Pkstep hB s).continuous_X hB j)
+    have hA0 : ∀ V, 0 ≤ P * Pk B Rqc.vnGradSq s (Walk.X B j V) := fun V =>
+      mul_nonneg hP0 (Pk_nonneg WinReg_Gm (fun X _ => vnGradSq_nonneg X) hB s (Walk.X_posDef B hB j V))
+    have hL0 : ∀ V, 0 ≤ K * Pk B (LamSq ε) s (Walk.X B j V) := fun V =>
+      mul_nonneg hK0 (Pk_nonneg (WinReg_LamSq ε) (fun X _ => sq_nonneg _) hB s
+        (Walk.X_posDef B hB j V))
+    have hsq : Continuous fun V => (Real.sqrt (P * Pk B Rqc.vnGradSq s (Walk.X B j V))
+        + Real.sqrt (K * Pk B (LamSq ε) s (Walk.X B j V))) ^ 2 :=
+      ((hAc.sqrt).add (hLc.sqrt)).pow 2
+    calc ∫ V, cvar B (Pk B Rqc.vnEntropy s) (Walk.X B j V) ∂Walk.P j
+        ≤ ∫ V, (Real.sqrt (P * Pk B Rqc.vnGradSq s (Walk.X B j V))
+            + Real.sqrt (K * Pk B (LamSq ε) s (Walk.X B j V))) ^ 2 ∂Walk.P j :=
+          integral_mono (Walk.integrable_of_continuous_path hcont1)
+            (Walk.integrable_of_continuous_path hsq) fun V =>
+            cvar_step_le hε0 hε1 hC hup hlo hd hBB hC0 (Walk.X_posDef B hB j V) s
+      _ ≤ (Real.sqrt (∫ V, P * Pk B Rqc.vnGradSq s (Walk.X B j V) ∂Walk.P j)
+            + Real.sqrt (∫ V, K * Pk B (LamSq ε) s (Walk.X B j V) ∂Walk.P j)) ^ 2 :=
+          mink_two _ _ _ hA0 hL0 (Walk.integrable_of_continuous_path hAc)
+            (Walk.integrable_of_continuous_path hLc)
+      _ = _ := by
+          rw [integral_const_mul, integral_const_mul, ← tower_W WinReg_Gm hB,
+            ← tower_W (WinReg_LamSq ε) hB, hjs]
+  calc ∑ j ∈ Finset.range t, ∫ V, cvar B (Pk B Rqc.vnEntropy (t - 1 - j)) (Walk.X B j V) ∂Walk.P j
+      ≤ ∑ _j ∈ Finset.range t, (Real.sqrt (P * ∫ V, Rqc.vnGradSq (Walk.X B (t - 1) V) ∂Walk.P (t - 1))
+          + Real.sqrt (K * ∫ V, LamSq ε (Walk.X B (t - 1) V) ∂Walk.P (t - 1))) ^ 2 :=
+        Finset.sum_le_sum hterm
+    _ = _ := by rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul]
+
+end steps
+
+/-! ## Glue: `p₂` and `tr C` for `C = B Bᴴ − 1` -/
+
+theorem p2_eq_trace (B : Mat) :
+    ((B * Bᴴ - 1) * (B * Bᴴ - 1)).trace.re = Rqc.PowerSums.p (Setting.stepC B) 2 := by
+  have hA := Setting.stepMat_isHermitian B
+  have e : (B * Bᴴ - 1) * (B * Bᴴ - 1) = B * Bᴴ * (B * Bᴴ) - (2 : ℂ) • (B * Bᴴ) + 1 := by
+    rw [two_smul]; noncomm_ring
+  have e1 : (B * Bᴴ * (B * Bᴴ)).trace = (Bᴴ * B * (Bᴴ * B)).trace := by
+    rw [show B * Bᴴ * (B * Bᴴ) = B * (Bᴴ * B * Bᴴ) by simp only [Matrix.mul_assoc], trace_mul_comm]
+    simp only [Matrix.mul_assoc]
+  have e2 : (B * Bᴴ).trace = (Bᴴ * B).trace := trace_mul_comm _ _
+  rw [e, trace_add, trace_sub, trace_smul, e1, e2, trace_one, Fintype.card_fin]
+  unfold Rqc.PowerSums.p Setting.stepC Setting.stepEig
+  have h1 := Rqc.trace_sq_eq_sum hA
+  have h2 := Rqc.trace_re_eq_sum hA
+  simp only [Setting.stepMat] at h1 h2
+  simp only [Complex.add_re, Complex.sub_re, smul_eq_mul, Complex.mul_re, Complex.natCast_re]
+  rw [h1, h2]
+  have : ∀ i, ((Setting.stepMat_isHermitian B).eigenvalues i - 1) ^ 2
+      = (Setting.stepMat_isHermitian B).eigenvalues i ^ 2
+        - 2 * (Setting.stepMat_isHermitian B).eigenvalues i + 1 := fun i => by ring
+  simp_rw [this]
+  rw [Finset.sum_add_distrib, Finset.sum_sub_distrib, ← Finset.mul_sum]
+  simp
+
+theorem trace_C_zero (B : Mat) (htr : (Bᴴ * B).trace.re = d) : (B * Bᴴ - 1).trace = 0 := by
+  have h := Rqc.trace_conjTranspose_mul_self_eq B
+  rw [trace_sub, trace_mul_comm, h, trace_one, Fintype.card_fin]
+  rw [h, Complex.ofReal_re] at htr
+  rw [htr]; push_cast; ring
+
+/-! ## The real-variable combination -/
+
+theorem combine_real (d t P IG IL Iq ε : ℝ) (hd : 0 < d) (ht : 0 ≤ t) (hP : 0 ≤ P)
+    (hIL0 : 0 ≤ IL) (hε0 : 0 ≤ ε) (hε : ε ≤ 1 / 33)
+    (hIL : IL ≤ (1 + 2 * Real.sqrt IG + Real.sqrt Iq
+      + deltaEps ε * Real.sqrt (d * Iq)) ^ 2) :
+    t * (Real.sqrt (P * IG) + Real.sqrt (8 * ε ^ 2 / d * P * (1 - ε)⁻¹ ^ 4 * IL)) ^ 2
+      ≤ interBound' d (d * t * P) ε (d * IG) (d * Iq) := by
+  have hδ := deltaEps_nonneg hε0 hε
+  set L0 := 1 + 2 * Real.sqrt IG + Real.sqrt Iq + deltaEps ε * Real.sqrt (d * Iq) with hL0
+  have hL00 : 0 ≤ L0 := by positivity
+  have hsIL : Real.sqrt IL ≤ L0 := by
+    rw [Real.sqrt_le_left hL00]; exact hIL
+  have hb : 0 ≤ bEps ε := bEps_nonneg ε
+  -- `Lam' = bEps · L0`
+  have hLam : Lam' d ε (d * IG) (d * Iq) = bEps ε * L0 := by
+    unfold Lam'
+    rw [hL0, show d * IG / d = IG by field_simp, Real.sqrt_mul hd.le Iq]
+    congr 1
+    field_simp
+    ring
+  -- the two square roots
+  have ha : Real.sqrt (P * IG) = Real.sqrt P / Real.sqrt d * (Real.sqrt d * Real.sqrt IG) := by
+    rw [Real.sqrt_mul hP]; field_simp
+  have hbq : Real.sqrt (8 * ε ^ 2 / d * P * (1 - ε)⁻¹ ^ 4 * IL)
+      = Real.sqrt P / Real.sqrt d * (Real.sqrt 8 * ε * bEps ε * Real.sqrt IL) := by
+    have hnn : 0 ≤ Real.sqrt P / Real.sqrt d * (Real.sqrt 8 * ε * bEps ε * Real.sqrt IL) := by
+      positivity
+    rw [← Real.sqrt_sq hnn]
+    congr 1
+    rw [mul_pow, div_pow, mul_pow, mul_pow, mul_pow, Real.sq_sqrt hP, Real.sq_sqrt hd.le,
+      Real.sq_sqrt (by norm_num : (0:ℝ) ≤ 8), Real.sq_sqrt hIL0]
+    unfold bEps
+    field_simp
+  rw [ha, hbq, ← mul_add, mul_pow, div_pow, Real.sq_sqrt hP, Real.sq_sqrt hd.le]
+  unfold interBound'
+  rw [hLam, Real.sqrt_mul hd.le IG]
+  have hX0 : 0 ≤ Real.sqrt d * Real.sqrt IG + Real.sqrt 8 * ε * bEps ε * Real.sqrt IL := by
+    positivity
+  have hX : Real.sqrt d * Real.sqrt IG + Real.sqrt 8 * ε * bEps ε * Real.sqrt IL
+      ≤ Real.sqrt d * Real.sqrt IG + Real.sqrt 8 * ε * (bEps ε * L0) := by
+    have : Real.sqrt 8 * ε * bEps ε * Real.sqrt IL ≤ Real.sqrt 8 * ε * bEps ε * L0 :=
+      mul_le_mul_of_nonneg_left hsIL (by positivity)
+    linarith
+  have hX2 := pow_le_pow_left₀ hX0 hX 2
+  have e : d * t * P / d ^ 2 = t * (P / d) := by field_simp
+  rw [e, mul_assoc t]
+  refine mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left ?_ (div_nonneg hP hd.le)) ht
+  convert hX2 using 3
+
+end Route2
+

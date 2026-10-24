@@ -41,7 +41,7 @@ working notes.
   `Noisy/TheoremA/Statement.lean`) and `Noisy/TheoremA/Hierarchy.lean` are byte-identical to the baseline except for the following
   edits (no definition and no headline statement changed). The two Noisy Statement files changed in module paths after the move to
   `Noisy/` (two import lines and three docstring path mentions); `Hierarchy.lean` lost its three `#print axioms` lines in the Audit move.
-  With the owner's approval of 2026-10-24 (decision 2) the stale docstring path of `ExactEntropy/VarianceStatementFinal.lean` (one line)
+  With the owner's approval of 2026-10-24 (decision 2) the stale docstring path of `ExactEntropy/VarianceUnconditionalStatement.lean` (one line)
   and one more docstring path of `Noisy/TheoremA/Statement.lean` were corrected, and so was the header of `Hierarchy.lean`; its helper
   lemma `NoisyA.statSup_super` lost the unused hypothesis `hv : 0 ≤ v` (so it is slightly stronger; the two call sites in `Hierarchy.lean`
   and `HierODE.lean` changed). W8 and the other commits touched none of these files and not the `PcgLean` trust base (`Basic`,
@@ -100,7 +100,7 @@ Kraus-family effect chain `X_s = Φ*(U_s† X_{s−1} U_s)`. It imports the core
 
 For the ring of `2k` bits with i.i.d. Bernoulli(`x_*`), `x_* = (q−1)/(2q)`, the operator `A = P_M P_{M'}` (conditional
 expectation onto the XORs of even pairs, then of odd pairs) satisfies `‖A h‖_{L²} ≤ B ‖h‖_{L^p}` for every ring size and every
-`h`. `thm11` assumes the two two-bit inequalities (`J1`, `J2`); `thm11_q2` (`Cert/Final.lean`) is unconditional for `q = 2`:
+`h`. `thm11` assumes the two two-bit inequalities (`J1`, `J2`); `thm11_q2` (`Cert/Thm11Q2.lean`) is unconditional for `q = 2`:
 `J1`/`J2` are proved by a branch-and-bound over exact rationals with a log table, run by `decide +kernel`.
 Layers: `Basic` (KL, tilt, parameters) → `LemmaR` (3-variable to 2-variable reduction), `Local` (4-site local lemma, 0.8k lines),
 `Duality` (two-function bound ⇒ operator bound), `CondKL`, `Scalar` (shared scalar facts, on top of the core's `Analysis/KL`; `Cert/QSound` also uses `Analysis/Monotone`) →
@@ -347,7 +347,7 @@ headline output is identical to `HeadlineAudit.expected`. No protected file touc
 
 Mathematics
 1. **Pieri unification of the ψ-derivative inductions (done).** The algebraic Pieri steps and the master formula for
-   base `δ` (`Rqc.Spectral.master`) are in the core and `Rate/Master1`, `Rate2/Master2` use them. The dominated differentiation
+   base `δ` (`Rqc.Spectral.master`) are in the core and `Covariance/Master1`, `Coefficient/Master2` use them. The dominated differentiation
    of `n ↦ ψ_{α+neₘ}(X) = E_V G_α πₘⁿ` and of `n ↦ E[F · tr Xⁿ]` is in the core as well: `Rqc.hasDerivAt_integral_mul_rpow`
    (`Analysis/MellinDeriv`, Mathlib only), `Rqc.hasDerivAt_integral_mul_specSum_rpow` (`Matrix/SpecSumDeriv`) and
    `Rqc.Spectral.hasDerivAt_psi_shift_gen` (any base label, any `n₀`; `Spectral/Master`). `Walk.hasDerivAt_psi_shift`,
@@ -403,7 +403,7 @@ Duplicates that survived (checked against `f37bec1`; merged on 2026-10-23, `2fd5
 7. **Surviving duplicates: merged, two left.**
    - Merged. `Fluct.sum_stepC` and `Fluct.psi_stepMat` are deleted (`Setting.sum_stepC` and `Setting.psi_stepMat` are the single proofs;
      `Fluct.psi_stepMat_eq` converts the diagonal form with a 4-line local lemma). `Od.inv_one_sub_le` is a one-line corollary of
-     `Route2.inv_one_sub_le`, which stays in `Route2/Scalar`: it is a constant-specific helper (`33/32 = 1/(1-1/33)`) and a core lemma would only
+     `Route2.inv_one_sub_le`, which stays in `ThetaFree/Scalar`: it is a constant-specific helper (`33/32 = 1/(1-1/33)`) and a core lemma would only
      be a case of `one_div_le_one_div_of_le`; `Route2.bEps_nonneg` and `Route2.bEps_le` were added for the two places that proved the latter inline.
      `Route2.kappa_le'` and `Od.kappa0_le` do not imply each other (different hypotheses) but shared one estimate of `Λ'`, now
      `Route2.sqrt8_Lam'_le`; both are short finishes from it (about 40 lines fewer). The harmonic-number bounds are one family now: the core module
@@ -415,12 +415,12 @@ Duplicates that survived (checked against `f37bec1`; merged on 2026-10-23, `2fd5
      (core) and `PowerSums.κ_le_eps` (`ExactEntropy/Tools/PowerSumBounds`); one lemma `κ ≤ d²/(d²-1) ε²` in `Spectral/PowerSums.lean` would give all
      three, but needs both files. (b) `CleanFromExplicit.deltaD`/`Kem` equal `EulerMaclaurin.δD`/`K` (the third copy in `Statement.lean` is
      deliberate). They have to stay literal bodies while `Main.lean` (`Main_δD`, `Main_K`), `Proof.lean` (`K_eq`, `RHSsimple_eq`) and
-     `Od/MeanAllTau.lean` unfold them (with `Kem τ := EulerMaclaurin.K τ` the proof of `Main_K` fails). Recipe: `CleanFromExplicit` imports
+     `LogFree/MeanAllTau.lean` unfold them (with `Kem τ := EulerMaclaurin.K τ` the proof of `Main_K` fails). Recipe: `CleanFromExplicit` imports
      `ExactEntropy.EulerMaclaurin`, drops `deltaD` and `Kem` and states `RHS`, `abs_deltaD_le`, `Kem_le`, `analytic_terms` with
      `EulerMaclaurin.δD` and `K`; `Main.lean` loses `Main_δD`, `Main_K` and their `rw`; `Proof.lean` proves `K_eq` and `RHSsimple_eq` from
-     `EulerMaclaurin.K`, `δD`; `Od/MeanAllTau.lean` drops `rw [Main.Main_δD]`.
-   - Not duplicates, kept: one-off numerical expansions of `H_succ` (`Rate2/Brown2`: `hH1`, `hH2`, `hH1m`, `hH2m`; `Rate/CovComp.cc_H_facts`;
-     `Rate3/BoundaryGAux.bg_H`; `Rate3/BulkInstScalar`: `bi_harm3`, `bi_harm4`; `Rate3/Sums.sum_Wm_le_log`).
+     `EulerMaclaurin.K`, `δD`; `LogFree/MeanAllTau.lean` drops `rw [Main.Main_δD]`.
+   - Not duplicates, kept: one-off numerical expansions of `H_succ` (`Coefficient/BrownianClosedForms`: `hH1`, `hH2`, `hH1m`, `hH2m`; `Covariance/CovComp.cc_H_facts`;
+     `FirstOrderTerm/BoundaryGAux.bg_H`; `FirstOrderTerm/BulkInstScalar`: `bi_harm3`, `bi_harm4`; `FirstOrderTerm/Sums.sum_Wm_le_log`).
 8. (Resolved.) `EulerMaclaurin.EDbound` and `EDbound_tilde` (`EulerMaclaurinJ.lean`) are corollaries of one proof, `EulerMaclaurin.EDbound_of_integral_bound`, for any bound `M` of `∫₀¹ |g⁗|` (`M = τ⁵/5` and `M = J(τ)`).
 9. Superseded variance generations stay imported (owner decision 1): Tier 1/2 and `theoremVar2_final` (`Variance/`), the θ-free
    bound `theoremVar2'_final` (`Route2/`), the log-free bound `theoremVar3_final` (`Od/`). `Od.var_S_od` is a near copy of
@@ -433,7 +433,7 @@ Structure and hygiene
     as the only link; a shared Mathlib-only Statement module for `U`, `haar`, `pathMeasure` would remove that too.
 11. **Rate notes as a leaf library (decided 2026-10-24, owner decisions 1 and 3; planned, not yet done).** The spine no longer needs them, so
     `Rate*`, `Final`, `Proof.lean` (and the `Rate2.OneStep3` dependency of `Variance/Moments`, which also pulls them into Tier 2 and
-    `Route2/Final`) become a fifth library, and every stated theorem stays. Of the ten `ExactEntropy/Tools/` files only
+    `ThetaFree/VarianceBound`) become a fifth library, and every stated theorem stays. Of the ten `ExactEntropy/Tools/` files only
     `DiagMomentClosedForms` is used by the rate notes alone; the other nine are in the spine closure.
 12. **Linter warnings** (done: 276 at `f37bec1`, 0 now). Cleared by `478a13c` and two follow-ups (section "After W8"); the last warning
     (item 24) was removed on 2026-10-24.
@@ -447,22 +447,22 @@ Structure and hygiene
 14. **`maxHeartbeats` overrides:** 13 files in `ExactEntropy/`, three in `PcgLean/Cert/` (seven uses of `maxHeartbeats 0`), one in
     the core (`Haar/DiagMoments`, two overrides of `1000000`).
 15. **Stale text outside the files edited in W7b and W8 (mostly done, 2026-10-23/24).** Fixed (docstrings and comments only, no code): the
-    module docstrings of `ExactEntropy/CChannel/Zeta4` (no more `SchurFacts`, `Em2Sq.lean`, `FluctGlue.lean`), `CChannel/PivotM1` (the list of
-    main results named `m1P_hasDerivAt` and `m1P_rel_model`, which do not exist), `CChannel/PivotRel`, `CChannel/Zeta4Proof` (`alt_s4` to
-    `alt_schur`), `Rate2/Cubic` (`Mb_le_MT` uses `cub_bracket_le`), `Rate2/O3` (`ExpPoly.check_spec`, `abs_eval_le` and `O3Data.check_*` are
-    proved, nothing is open), `Brownian/Model`, `Fluct/Scalar`, `Main`, `Rate/ZStep`, `Rate3/Theta`, `Rate3/Regroup`, `EulerMaclaurinJ`
+    module docstrings of `ExactEntropy/OneStep/Zeta4` (no more `SchurFacts`, `Em2Sq.lean`, `FluctGlue.lean`), `OneStep/PivotM1` (the list of
+    main results named `m1P_hasDerivAt` and `m1P_rel_model`, which do not exist), `OneStep/PivotRel`, `OneStep/Zeta4Proof` (`alt_s4` to
+    `alt_schur`), `Coefficient/Decomposition` (`Mb_le_MT` uses `cub_bracket_le`), `Coefficient/ThirdOrder` (`ExpPoly.check_spec`, `abs_eval_le` and `O3Data.check_*` are
+    proved, nothing is open), `Brownian/Model`, `Fluct/Scalar`, `Main`, `Covariance/ZStep`, `FirstOrderTerm/Theta`, `FirstOrderTerm/Regroup`, `EulerMaclaurinJ`
     and `HaarStep` (history clauses about files that no longer exist), and the `lakefile.toml` comment ("unvalidated"). Under
-    owner decision 2 (`c71494d`) the audit files are fixed too: `ExactEntropy/VarianceStatementFinal.lean` names
+    owner decision 2 (`c71494d`) the audit files are fixed too: `ExactEntropy/VarianceUnconditionalStatement.lean` names
     `RqcLean/Haar/Poincare/Main.lean`, `Noisy/TheoremA/Statement.lean` and the header of `Noisy/TheoremA/Hierarchy.lean` name
     `Noisy/TheoremA/Hierarchy.lean` (the namespace of the file is still `NoisyA`). A scan of every comment and docstring for `*.lean` paths and
     module names that do not exist now finds nothing else. Left open: three docstrings that name declarations that no longer exist,
     `ExactEntropy/Rate3/Boundary.lean:14` (`Rate2.abs_GA_le`) and `:33` (`Rate2.abs_GA_le/GB/GC_le`, i.e. the removed lemmas `abs_GA_le`, `abs_GB_le`, `abs_GC_le`), `ExactEntropy/CleanFromExplicit.lean:22` (`clean_from_explicit`,
-    `clean_from_explicit_33`, `c_bound_33`, `C_terms_33`) and `ExactEntropy/Route2/Assembly.lean:16` (`sqrt_E_LamSq_le`; the lemma is
-    `int_LamSq_le`), and history paragraphs that narrate removed declarations in the past tense (accurate, but history: `Rate2/OneStep3`,
-    `Rate2/Comp2`, `Rate2/Comp2Bulk`, `Rate2/Main`).
+    `clean_from_explicit_33`, `c_bound_33`, `C_terms_33`) and `ExactEntropy/ThetaFree/Assembly.lean:16` (`sqrt_E_LamSq_le`; the lemma is
+    `int_LamSq_le`), and history paragraphs that narrate removed declarations in the past tense (accurate, but history: `Coefficient/BulkLabels`,
+    `Coefficient/BrownianComparison`, `Coefficient/BrownianComparisonBulk`, `Coefficient/Glue`).
 16. **Naming.** W8 gave the core's colliding or historic identifiers descriptive names, but `Route2`, `Od`, `Final`, `Rate*`,
     `VarianceFinal2/3` and `ConcStatement2/3` still describe history, not content; the namespaces `Core` and `FluctGlue`
-    (`Fluct/Scalar.lean`) do not match their paths; `PcgLean/Top.lean` shares
+    (`Fluct/Scalar.lean`) do not match their paths; `PcgLean/Thm11OfCert.lean` shares
     its name with the operator `PCG.Top`, `Base2` holds `condE` facts and `BT` is an operator bound; `NoisyStatement.Ek_eq_kernelPow` keeps
     the old `kernelPow` spelling. Renaming a Statement file or a headline theorem is an audit-surface change. On 2026-10-24 (decision 2) the owner
     allowed renaming the history-named Statement files and fixing the `kernelPow` spelling (`NoisyStatement.Ek_eq_kernelPow`); renaming headline theorems was
@@ -492,14 +492,14 @@ Structure and hygiene
     statement unchanged; users `Haar/Twirl1`, `Haar/Twirl2Operator`, `Weingarten/Basic`), and `Weingarten/Basic` no longer imports `Haar/Commutant`.
 22. **Dead sign and non-zero local facts (partly done, 2026-10-23).** Method: delete one `have` at a time, recompile the file against the built
     oleans, keep the deletion when the file still compiles (15 to 90 s per candidate; the survivors are used implicitly by
-    `linarith`/`positivity`/`field_simp`). Done: 92 facts deleted in 18 files (222 kept) by the dead-code unit (`Rate2/Deriv3b`, `CChannel/PivotM1`,
-    `CChannel/PivotRel`, `Fluct/Scalar`, `Rate3/Regroup`, `Noisy/TheoremA/Rates`, ...); 68 more in 12 of the 13 files tried (252 candidates, 184 kept) by the
-    duplicates unit (`CChannel/Em2SqAlg` 16, including the `hd1'`..`hd21'` block, `Rate2/Weights2` 10, `Rate2/OneStep3` 8, `Od/Scalar` 8,
-    `Rate/Master1` 6, ...); 3 in the review nits of `c71494d`; and the 111 `have`s of `Haar/{Commutant, MatrixIntegral, Twirl1}`,
-    `Weingarten/Basic` and the new `Degree3` were tested (one dead fact, in `Degree3`, deleted before the commit). Open: `Rate3/BoundaryGAux`
+    `linarith`/`positivity`/`field_simp`). Done: 92 facts deleted in 18 files (222 kept) by the dead-code unit (`Coefficient/Deriv3Haar`, `OneStep/PivotM1`,
+    `OneStep/PivotRel`, `Fluct/Scalar`, `FirstOrderTerm/Regroup`, `Noisy/TheoremA/Rates`, ...); 68 more in 12 of the 13 files tried (252 candidates, 184 kept) by the
+    duplicates unit (`OneStep/Em2SqAlg` 16, including the `hd1'`..`hd21'` block, `Coefficient/Weights2` 10, `Coefficient/BulkLabels` 8, `LogFree/Scalar` 8,
+    `Covariance/Master1` 6, ...); 3 in the review nits of `c71494d`; and the 111 `have`s of `Haar/{Commutant, MatrixIntegral, Twirl1}`,
+    `Weingarten/Basic` and the new `Degree3` were tested (one dead fact, in `Degree3`, deleted before the commit). Open: `FirstOrderTerm/BoundaryGAux`
     (48 candidates, untested) and the rest of the tree: after the dead-code unit about 2000 more `have h…` facts whose name occurs once in their
-    declaration remained (largest: `Rate3/BulkInstScalar` 69, `Rate/OneStep2` 59, `Variance/MomentsScalar` 52, `Noisy/TheoremA/Product` 45,
-    `Rate2/Deriv3a` 42, `Haar/DiagMoments` 40, `Rate3/Boundary` 36, `Final/PhiGap` 34); at the observed rate perhaps a third are dead. Facts that
+    declaration remained (largest: `FirstOrderTerm/BulkInstScalar` 69, `Covariance/PivotMoments` 59, `Variance/MomentsScalar` 52, `Noisy/TheoremA/ProductHierarchy` 45,
+    `Coefficient/Deriv3Scalar` 42, `Haar/DiagMoments` 40, `FirstOrderTerm/Boundary` 36, `Profiles/PhiGap` 34); at the observed rate perhaps a third are dead. Facts that
     start a bullet (`· have …`) were not tried.
 23. **Second-order derivative signs (done 2026-10-23, `2fd5298`).** `Analysis/Monotone` has the second-order family
     `concaveOn_Ici_of_hasDerivAt2_nonpos`, `convexOn_Ici_of_hasDerivAt2_nonneg`, `concaveOn_Icc_of_hasDerivAt2_nonpos`,
@@ -518,7 +518,7 @@ All four were decided by the owner on 2026-10-24.
    `main_eps4`, `main_eps4_envelope`) are kept, as are Theorems 3, 3′ and 4; the rate notes move to a leaf library (decision 3, item 11).
    Status: planned, not yet done.
 2. **Statement-file edits.** Decided: the audit files may be edited. Done: the stale docstring paths of
-   `ExactEntropy/VarianceStatementFinal.lean` and `Noisy/TheoremA/Statement.lean` and the header of `Noisy/TheoremA/Hierarchy.lean` (item 15),
+   `ExactEntropy/VarianceUnconditionalStatement.lean` and `Noisy/TheoremA/Statement.lean` and the header of `Noisy/TheoremA/Hierarchy.lean` (item 15),
    and `statSup_super` lost its unused hypothesis `hv` (item 24); no headline theorem and no Statement-file statement changed. Planned, not yet
    done: history-named modules, namespaces and Statement files (`Route2`, `Od`, `Final`, `Rate*`, `VarianceStatementFinal2/3`,
    `ConcStatement2/3`, the namespaces `Core` and `FluctGlue`, ...) get content-based names, and the `kernelPow` spelling of `NoisyStatement.Ek_eq_kernelPow` is fixed (item 16).

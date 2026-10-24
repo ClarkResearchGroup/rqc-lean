@@ -1,9 +1,9 @@
 import ExactEntropy.ConcStatement
 import ExactEntropy.Bridge
 import EntropyRates.Proof
-import ExactEntropy.VarianceProof
-import ExactEntropy.VarianceFinal
-import EntropyRates.Final.Profiles
+import ExactEntropy.VarianceConditionalProof
+import ExactEntropy.VarianceUnconditionalProof
+import EntropyRates.Profiles.PhiG
 import RqcLean.Spectral.PowerSums
 import RqcLean.Probability.Integrable
 import RqcLean.Probability.Tail

@@ -1,4 +1,4 @@
-import PcgLean.RingLemma41
+import PcgLean.RingChainBounds
 import PcgLean.RingLocalAvg
 import PcgLean.RingRotate
 

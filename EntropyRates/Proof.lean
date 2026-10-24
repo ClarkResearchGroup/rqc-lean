@@ -1,9 +1,9 @@
 import ExactEntropy.Statement
 import ExactEntropy.Bridge
 import ExactEntropy.Proof
-import EntropyRates.Rate3.Main
-import EntropyRates.Rate4.Main
-import EntropyRates.Final.Main
+import EntropyRates.FirstOrderTerm.Main
+import EntropyRates.AllTau.Main
+import EntropyRates.Profiles.Main
 import RqcLean.Spectral.PowerSums
 
 /-!
@@ -12,9 +12,9 @@ import RqcLean.Spectral.PowerSums
 `ExactEntropyStatement.theorem3`, `theorem3'` and `theorem4` are the proofs of the propositions `Theorem3`, `Theorem3'`,
 `Theorem4` stated in `ExactEntropy/Statement.lean` (the leaf library reopens the namespace `ExactEntropyStatement`).
 `theorem3` (all `t ≥ 1`, closed-form limiting profile `φ`) is proved from `Main.main_eps2_all`, and `theorem3'`
-(explicit remainder `R′(τ)/d³`, `τ ≤ d/8`) from `Main.main_eps2_phi` (`EntropyRates/Final/Main.lean`). `theorem4`
+(explicit remainder `R′(τ)/d³`, `τ ≤ d/8`) from `Main.main_eps2_phi` (`EntropyRates/Profiles/Main.lean`). `theorem4`
 (all `t ≥ 1`, second order, `(1+τ)³log(2+τ)/d³` remainder) is proved from `Main.main_eps4_all`
-(`EntropyRates/Rate4/Main.lean`). Theorems 1 and 2 are proved in `ExactEntropy/Proof.lean`, which this file imports
+(`EntropyRates/AllTau/Main.lean`). Theorems 1 and 2 are proved in `ExactEntropy/Proof.lean`, which this file imports
 for `K_eq`.
 
 The bridging lemmas of `ExactEntropy/Bridge.lean` connect the objects of `Statement.lean` to the library; the lemmas

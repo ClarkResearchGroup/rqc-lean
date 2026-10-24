@@ -33,7 +33,7 @@ decisions), `CLAUDE.md` (working notes: Lean on this machine, build status, rule
 - **The libraries are otherwise independent.** `ExactEntropy` and `PcgLean` do not import each other or `Noisy`.
   `Noisy` reuses two `ExactEntropy` files: the Mathlib-only `ExactEntropy/Statement.lean` (the unitary group, Haar
   measure and path measure of the walk) and `ExactEntropy/HaarStep.lean` (the one-Kraus-operator walk step, used by
-  `Noisy/ProofP.lean` and `Noisy/ProofUnit.lean`).
+  `Noisy/ExactMomentsProof.lean` and `Noisy/SingleKrausProof.lean`).
 - **Statement files are the audit surface.** A project states its headline theorems in `*Statement*.lean` files that
   import only Mathlib (or other Statement files) and define every object from scratch, so a reader checks what is proved
   by reading one Mathlib-only file and running `#print axioms`. The proofs bridge to the core, mostly by `rfl`

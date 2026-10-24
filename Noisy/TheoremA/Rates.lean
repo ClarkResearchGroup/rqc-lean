@@ -1,5 +1,5 @@
 import Noisy.TheoremA.Statement
-import Noisy.ProofIneq
+import Noisy.PurityBoundProof
 import Mathlib.Analysis.Matrix.Order
 import RqcLean.Matrix.Basic
 import RqcLean.Matrix.Loewner

@@ -1,4 +1,4 @@
-import Noisy.ProofNzero
+import Noisy.ChainNonzeroProof
 import Noisy.TheoremA.Statement
 import RqcLean.Analysis.Moments
 import RqcLean.Matrix.Loewner

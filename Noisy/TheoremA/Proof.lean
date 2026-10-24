@@ -1,5 +1,5 @@
-import Noisy.TheoremA.ProofA
-import Noisy.TheoremA.ProofEntropy
+import Noisy.TheoremA.MomentProof
+import Noisy.TheoremA.EntropyProof
 import Noisy.TheoremA.MuExists
 
 /-!

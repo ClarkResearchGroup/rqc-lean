@@ -17,7 +17,7 @@ import RqcLean.Matrix.Klein
   `continuousOn_vnGradSq` (on `specIn a b`, `0 < a`), `continuous_vnGradSq_comp`, `continuous_Gm_X`.
 * `klein2`: for `X, X' ≻ 0`, `Sm X' − Sm X ≤ √(Gm X · affSq X (X' − X)) · tr X / tr X'`.
 * `mt_normEig` (`m̃ₙ = m̂ₙ/Zⁿ` for `l = normEig X`), `Gbar_nonneg`: the two facts about `Pointwise.mt`, `Pointwise.Gbar` that
-  the pointwise splits of `Tier2` and `Route2` use.
+  the pointwise splits of `MomentBound` and `ThetaFree` use.
 -/
 
 /-! **W3**: Everything except `continuous_Gm_X` moved to `RqcLean.Matrix.Klein` (W3). -/

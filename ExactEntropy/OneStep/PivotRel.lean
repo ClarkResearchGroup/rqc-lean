@@ -1,0 +1,288 @@
+import ExactEntropy.OneStep.PivotAlgebra
+import RqcLean.Haar.Twirl3
+import RqcLean.Analysis.LogTaylor
+import Mathlib.MeasureTheory.Integral.DominatedConvergence
+import RqcLean.Spectral.Alternant
+import RqcLean.Spectral.PowerSums
+
+/-!
+# Proposition `relnew` of `exact_entropy_pivot.tex` (the per-step eigenvalue via the pivot formula)
+
+With `y` the spectrum (`c = y − 1`, `Σ c = 0`, `ε = ‖c‖ ≤ 1/33`) and `2 ≤ m ≤ d`:
+
+* `zetaP y m := E_U π_{m−1}(U diag(y) U†)` (0-indexed Cholesky pivot, Haar measure on `U(d)`);
+* `pivot_rel`: `zetaP y m − 1 = −(κ(m−1)/d)(1 + η')`, `|η'| ≤ ρmP d m c` with
+  `ρmP = |p₃|/p₂ · σ_m + ε²/(1−ε)`, `σ_m = (d(m−1)−2)/(d²−4)` (integrate Lemma `schur`(ii),
+  `E C̃_kk = 0`, `E|b|² = κ(m−1)/d`, `E b†C'b = E₃`, `0 ≤ E R ≤ ε²/(1−ε) E|b|²`);
+* `pivot_rel_log`: the log form; `ρmP_le`, `κρP_le_half`: the scalar bounds.
+
+The scalar bounds on `p`, `ε`, `κ` are in `RqcLean/Spectral/PowerSums.lean` (`Rqc.PowerSums`).
+-/
+
+open Rqc (colAbove schurPivot topLeft)
+open Rqc.PowerSums
+open Matrix MeasureTheory Rqc.Spherical Filter Topology
+
+namespace CChannel
+
+noncomputable section
+
+/-! ## The pivot mean `ζ_m` -/
+
+/-- `ζ_m = E_U π_{m−1}(U diag(y) U†)` (paper's `m` 1-indexed; `0` when `m − 1 ≥ d`) -/
+def zetaP {d : ℕ} (y : Fin d → ℝ) (m : ℕ) : ℝ :=
+  if h : m - 1 < d then
+    ∫ U, schurPivot (m - 1) h (Rqc.cj U (diagonal fun i => (y i : ℂ))) ∂Rqc.haarU
+  else 0
+
+theorem zetaP_eq {d : ℕ} (y : Fin d → ℝ) (m : ℕ) (h : m - 1 < d) :
+    zetaP y m =
+      ∫ U, schurPivot (m - 1) h (Rqc.cj U (diagonal fun i => (y i : ℂ))) ∂Rqc.haarU :=
+  by simp only [zetaP, h, dite_true]
+
+theorem pivR_diag_y {d : ℕ} (y : Fin d → ℝ) :
+    (diagonal fun i => (y i : ℂ)) = diagonal fun i => ((1 + (y i - 1) : ℝ) : ℂ) := by
+  congr 1
+  funext i
+  congr 1
+  ring
+
+/-- `zetaP` in the `1 + C̃` form -/
+theorem zetaP_eq_one_add {d : ℕ} (y : Fin d → ℝ) (m : ℕ) (h : m - 1 < d) :
+    zetaP y m = ∫ U, schurPivot (m - 1) h (1 + pivCt U (fun i => y i - 1)) ∂Rqc.haarU := by
+  rw [zetaP_eq y m h, pivR_diag_y]
+  refine integral_congr_ae (ae_of_all _ fun U => ?_)
+  simp only
+  rw [pivA_cj_one_add]
+
+variable {d : ℕ}
+
+/-! ## Target 2: Proposition relnew -/
+
+/-- `ρ_m = |p₃|/p₂ · (d(m−1)−2)/(d²−4) + ε²/(1−ε)` (eq:rhonew) -/
+def ρmP (d m : ℕ) (c : Fin d → ℝ) : ℝ :=
+  |p c 3| / p c 2 * ((d * ((m : ℝ) - 1) - 2) / ((d : ℝ) ^ 2 - 4)) + ε c ^ 2 / (1 - ε c)
+
+/-- the integrated identity with the remainder `G = −E R ∈ [−ε²/(1−ε) E|b|², 0]` -/
+theorem pivR_integrated (c : Fin d → ℝ) (hc0 : ∑ i, c i = 0) (hd : 3 ≤ d) (hε : ε c ≤ 1 / 33)
+    (k : ℕ) (hk : k < d) :
+    ∃ G : ℝ, -(ε c ^ 2 / (1 - ε c)) * (k * p c 2 / ((d : ℝ) ^ 2 - 1)) ≤ G ∧ G ≤ 0 ∧
+      (∫ U, schurPivot k hk (1 + pivCt U c) ∂Rqc.haarU) - 1 =
+        -(k * p c 2 / ((d : ℝ) ^ 2 - 1))
+          + k * (d * k - 2) * p c 3 / (((d : ℝ) - 2) * (d - 1) * (d + 1) * (d + 2)) + G := by
+  have hεc := Rqc.PowerSums.abs_le_eps c
+  have hε1 : ε c < 1 := by linarith
+  set K := ε c ^ 2 / (1 - ε c) with hK
+  -- the pieces
+  set π : Rqc.UG d → ℝ := fun U => schurPivot k hk (1 + pivCt U c) with hπ
+  set a : Rqc.UG d → ℝ := fun U => (pivCt U c ⟨k, hk⟩ ⟨k, hk⟩).re with ha
+  set B : Rqc.UG d → ℝ := fun U => ∑ i, ‖colAbove k hk (pivCt U c) i‖ ^ 2 with hB
+  set Q : Rqc.UG d → ℝ := fun U => (star (colAbove k hk (pivCt U c)) ⬝ᵥ
+      topLeft k hk.le (pivCt U c) *ᵥ colAbove k hk (pivCt U c)).re with hQ
+  -- integrability
+  have hM : Continuous fun U : Rqc.UG d => pivCt U c :=
+    Rqc.continuous_cj _
+  have hπi : Integrable π Rqc.haarU := by
+    have := pivA_integrable_schurPivot c hεc hε1 k hk
+    simp only [pivA_cj_one_add] at this
+    exact this
+  have hai : Integrable a Rqc.haarU :=
+    Rqc.integrable_haarU_of_continuous _ (Complex.continuous_re.comp (hM.matrix_elem _ _))
+  have hb : Continuous fun U : Rqc.UG d => colAbove k hk (pivCt U c) :=
+    continuous_pi fun i => hM.matrix_elem _ _
+  have hBi : Integrable B Rqc.haarU :=
+    Rqc.integrable_haarU_of_continuous _ (continuous_finsetSum _ fun i _ =>
+      ((continuous_apply i).comp hb).norm.pow 2)
+  have hT : Continuous fun U : Rqc.UG d => topLeft k hk.le (pivCt U c) :=
+    continuous_matrix fun i j => hM.matrix_elem _ _
+  have hQi : Integrable Q Rqc.haarU :=
+    Rqc.integrable_haarU_of_continuous _
+      (Complex.continuous_re.comp (hb.star.dotProduct (hT.matrix_mulVec hb)))
+  -- the integrals
+  have Ea : ∫ U, a U ∂Rqc.haarU = 0 := Rqc.Cubic.E_diag hc0 ⟨k, hk⟩
+  have EB : ∫ U, B U ∂Rqc.haarU = k * p c 2 / ((d : ℝ) ^ 2 - 1) :=
+    Rqc.Cubic.E_colAbove_normSq hc0 k hk
+  have EQ : ∫ U, Q U ∂Rqc.haarU
+      = k * (d * k - 2) * p c 3 / (((d : ℝ) - 2) * (d - 1) * (d + 1) * (d + 2)) :=
+    Rqc.Cubic.E_bCb hc0 hd k hk
+  -- the pointwise remainder
+  set g : Rqc.UG d → ℝ := fun U => π U - 1 - (a U - B U + Q U) with hg
+  have hgi : Integrable g Rqc.haarU :=
+    (hπi.sub (integrable_const 1)).sub ((hai.sub hBi).add hQi)
+  have hgb : ∀ U, -K * B U ≤ g U ∧ g U ≤ 0 := by
+    intro U
+    have hid := pivA_pivot_identity U c hεc hε1 k hk
+    obtain ⟨hR0, hR1⟩ := pivA_R_bounds U c hεc hε1 k hk
+    simp only [hg, hπ, ha, hB, hQ]
+    constructor <;> linarith
+  have hint : ∫ U, g U ∂Rqc.haarU
+      = (∫ U, π U ∂Rqc.haarU) - 1 - ((∫ U, a U ∂Rqc.haarU) - ∫ U, B U ∂Rqc.haarU
+          + ∫ U, Q U ∂Rqc.haarU) := by
+    have h1 : Integrable (fun U => π U - 1) Rqc.haarU := hπi.sub (integrable_const 1)
+    have h2 : Integrable (fun U => a U - B U) Rqc.haarU := hai.sub hBi
+    have h3 : Integrable (fun U => a U - B U + Q U) Rqc.haarU := h2.add hQi
+    simp only [hg]
+    rw [integral_sub h1 h3, integral_sub hπi (integrable_const 1), integral_add h2 hQi,
+      integral_sub hai hBi, integral_const]
+    simp
+  refine ⟨∫ U, g U ∂Rqc.haarU, ?_, ?_, ?_⟩
+  · have := integral_mono (hBi.const_mul (-K)) hgi (fun U => (hgb U).1)
+    rw [integral_const_mul, EB] at this
+    exact this
+  · exact integral_nonpos fun U => (hgb U).2
+  · rw [hint, Ea, EB, EQ]
+    ring
+
+/-- **Proposition relnew, (eq:relnew)/(eq:rhonew).** `ζ_m − 1 = −(κ(m−1)/d)(1 + η')`, `|η'| ≤ ρ_m` -/
+theorem pivot_rel (y : Fin d → ℝ) (hd : 3 ≤ d) (m : ℕ) (hm : 2 ≤ m) (hmd : m ≤ d)
+    (hc0 : ∑ i, (y i - 1) = 0) (hp2 : 0 < p (fun i => y i - 1) 2)
+    (hε : ε (fun i => y i - 1) ≤ 1 / 33) :
+    ∃ η' : ℝ, |η'| ≤ ρmP d m (fun i => y i - 1) ∧
+      zetaP y m - 1 = -(κ d (fun i => y i - 1) * ((m : ℝ) - 1) / d) * (1 + η') := by
+  have hk : m - 1 < d := by omega
+  obtain ⟨G, hG1, hG2, hI⟩ := pivR_integrated (fun i => y i - 1) hc0 hd hε (m - 1) hk
+  rw [← zetaP_eq_one_add y m hk] at hI
+  set c : Fin d → ℝ := fun i => y i - 1 with hc
+  have hmc : ((m - 1 : ℕ) : ℝ) = (m : ℝ) - 1 := by
+    rw [Nat.cast_sub (by omega), Nat.cast_one]
+  rw [hmc] at hG1 hI
+  have hd' : (3 : ℝ) ≤ d := by exact_mod_cast hd
+  have hm' : (2 : ℝ) ≤ m := by exact_mod_cast hm
+  have hd21 : (0 : ℝ) < (d : ℝ) ^ 2 - 1 := by nlinarith
+  have hd24 : (0 : ℝ) < (d : ℝ) ^ 2 - 4 := by nlinarith
+  set A := κ d c * ((m : ℝ) - 1) / d with hA
+  have hAeq : A = ((m : ℝ) - 1) * p c 2 / ((d : ℝ) ^ 2 - 1) := by
+    rw [hA]; unfold κ; field_simp
+  have hApos : 0 < A := by
+    rw [hAeq]; apply div_pos (mul_pos (by linarith) hp2) hd21
+  set σ := ((d : ℝ) * ((m : ℝ) - 1) - 2) / ((d : ℝ) ^ 2 - 4) with hσ
+  have hσ0 : 0 ≤ σ := div_nonneg (by nlinarith) hd24.le
+  set s := p c 3 / p c 2 * σ with hs
+  have hE3 : ((m : ℝ) - 1) * (d * ((m : ℝ) - 1) - 2) * p c 3
+      / (((d : ℝ) - 2) * (d - 1) * (d + 1) * (d + 2)) = A * s := by
+    rw [hAeq, hs, hσ]
+    have h1 : (d : ℝ) - 2 ≠ 0 := by linarith
+    have h2 : (d : ℝ) - 1 ≠ 0 := by linarith
+    field_simp
+    ring
+  rw [← hAeq] at hG1
+  rw [hE3, ← hAeq] at hI
+  refine ⟨-s - G / A, ?_, ?_⟩
+  · have hsabs : |s| = |p c 3| / p c 2 * σ := by
+      rw [hs, abs_mul, abs_div, abs_of_pos hp2, abs_of_nonneg hσ0]
+    have hGA : |G / A| ≤ ε c ^ 2 / (1 - ε c) := by
+      rw [abs_div, abs_of_pos hApos, div_le_iff₀ hApos, abs_of_nonpos hG2]
+      linarith
+    have := abs_sub (-s) (G / A)
+    rw [abs_neg] at this
+    unfold ρmP
+    rw [← hσ]
+    linarith
+  · rw [hI]
+    field_simp
+    ring
+
+/-- **Proposition relnew, (eq:lognew).** If moreover `κ(1 + ρ_m) ≤ 1/2`, then `ζ_m > 0` and
+`log ζ_m = −(κ(m−1)/d)(1 + η)` with `|η| ≤ ρ_m + κ(1 + ρ_m)²`. -/
+theorem pivot_rel_log (y : Fin d → ℝ) (hd : 3 ≤ d) (m : ℕ) (hm : 2 ≤ m) (hmd : m ≤ d)
+    (hc0 : ∑ i, (y i - 1) = 0) (hp2 : 0 < p (fun i => y i - 1) 2)
+    (hε : ε (fun i => y i - 1) ≤ 1 / 33)
+    (hκ : κ d (fun i => y i - 1) * (1 + ρmP d m (fun i => y i - 1)) ≤ 1 / 2) :
+    0 < zetaP y m ∧
+    ∃ η : ℝ, |η| ≤ ρmP d m (fun i => y i - 1) + κ d (fun i => y i - 1) *
+        (1 + ρmP d m (fun i => y i - 1)) ^ 2 ∧
+      Real.log (zetaP y m) = -(κ d (fun i => y i - 1) * ((m : ℝ) - 1) / d) * (1 + η) := by
+  obtain ⟨η', hη', hy⟩ := pivot_rel y hd m hm hmd hc0 hp2 hε
+  set c : Fin d → ℝ := fun i => y i - 1 with hc
+  have hκpos := Rqc.PowerSums.κ_pos (by omega) c hp2
+  have hd0 : (0 : ℝ) < d := by exact_mod_cast (show 0 < d by omega)
+  have hmd' : (m : ℝ) ≤ d := by exact_mod_cast hmd
+  have hm' : (2 : ℝ) ≤ m := by exact_mod_cast hm
+  set a := κ d c * ((m : ℝ) - 1) / d with ha_def
+  have ha : 0 < a := div_pos (mul_pos hκpos (by linarith)) hd0
+  have haκ : a ≤ κ d c := by
+    rw [ha_def, div_le_iff₀ hd0]
+    nlinarith
+  have hρ0 : 0 ≤ ρmP d m c := (abs_nonneg _).trans hη'
+  set y' := zetaP y m - 1 with hy'_def
+  have hz : zetaP y m = 1 + y' := by rw [hy'_def]; ring
+  have hyabs : |y'| ≤ a * (1 + ρmP d m c) := by
+    rw [hy, abs_mul, abs_neg, abs_of_pos ha]
+    have : |1 + η'| ≤ 1 + ρmP d m c := (abs_add_le _ _).trans (by rw [abs_one]; linarith)
+    exact mul_le_mul_of_nonneg_left this ha.le
+  have hy12 : |y'| ≤ 1 / 2 :=
+    hyabs.trans ((mul_le_mul_of_nonneg_right haκ (by linarith)).trans hκ)
+  have hy1 : -1 / 2 ≤ y' := by have := (abs_le.mp hy12).1; linarith
+  have hpos : 0 < 1 + y' := by have := (abs_le.mp hy12).1; linarith
+  rw [hz]
+  refine ⟨hpos, ?_⟩
+  have hr := Rqc.abs_log_one_add_sub_le_sq y' hy1
+  set r := Real.log (1 + y') - y' with hr_def
+  have hr2 : |r| ≤ a * (κ d c * (1 + ρmP d m c) ^ 2) := by
+    calc |r| ≤ y' ^ 2 := hr
+      _ = |y'| ^ 2 := (sq_abs y').symm
+      _ ≤ (a * (1 + ρmP d m c)) ^ 2 := by gcongr
+      _ = a * (a * (1 + ρmP d m c) ^ 2) := by ring
+      _ ≤ a * (κ d c * (1 + ρmP d m c) ^ 2) := by gcongr
+  refine ⟨η' - r / a, ?_, ?_⟩
+  · have h1 : |η' - r / a| ≤ |η'| + |r / a| := by
+      rw [sub_eq_add_neg, ← abs_neg (r / a)]
+      exact abs_add_le _ _
+    have h2 : |r / a| ≤ κ d c * (1 + ρmP d m c) ^ 2 := by
+      rw [abs_div, abs_of_pos ha, div_le_iff₀ ha]
+      linarith
+    linarith
+  · have hlog : Real.log (1 + y') = y' + r := by rw [hr_def]; ring
+    rw [hlog, hy]
+    field_simp
+    ring
+
+/-! ## Target 4: scalar bounds on `ρmP` -/
+
+/-- `σ_m = (d(m−1)−2)/(d²−4) ∈ [0, 1]` for `2 ≤ m ≤ d`, `d ≥ 3` -/
+theorem pivR_sigma_mem (hd : 3 ≤ d) (m : ℕ) (hm : 2 ≤ m) (hmd : m ≤ d) :
+    0 ≤ ((d : ℝ) * ((m : ℝ) - 1) - 2) / ((d : ℝ) ^ 2 - 4) ∧
+      ((d : ℝ) * ((m : ℝ) - 1) - 2) / ((d : ℝ) ^ 2 - 4) ≤ 1 := by
+  have hd' : (3 : ℝ) ≤ d := by exact_mod_cast hd
+  have hm' : (2 : ℝ) ≤ m := by exact_mod_cast hm
+  have hmd' : (m : ℝ) ≤ d := by exact_mod_cast hmd
+  have hd24 : (0 : ℝ) < (d : ℝ) ^ 2 - 4 := by nlinarith
+  refine ⟨div_nonneg (by nlinarith) hd24.le, ?_⟩
+  rw [div_le_one hd24]
+  nlinarith
+
+/-- `ρ_m ≤ ε + ε²/(1−ε)` -/
+theorem ρmP_le (hd : 3 ≤ d) (m : ℕ) (hm : 2 ≤ m) (hmd : m ≤ d) (c : Fin d → ℝ) :
+    ρmP d m c ≤ ε c + ε c ^ 2 / (1 - ε c) := by
+  obtain ⟨hσ0, hσ1⟩ := pivR_sigma_mem hd m hm hmd
+  have hq : |p c 3| / p c 2 ≤ ε c :=
+    div_le_of_le_mul₀ (Rqc.PowerSums.p2_nonneg c) (Rqc.PowerSums.eps_nonneg c) (Rqc.PowerSums.abs_p3_le c)
+  have hq0 : 0 ≤ |p c 3| / p c 2 := div_nonneg (abs_nonneg _) (Rqc.PowerSums.p2_nonneg c)
+  unfold ρmP
+  have : |p c 3| / p c 2 * (((d : ℝ) * ((m : ℝ) - 1) - 2) / ((d : ℝ) ^ 2 - 4)) ≤ ε c :=
+    (mul_le_of_le_one_right hq0 hσ1).trans hq
+  linarith
+
+/-- `κ(1 + ρ_m) ≤ 1/2` for `d ≥ 3`, `ε ≤ 1/33` -/
+theorem κρP_le_half (hd : 3 ≤ d) (m : ℕ) (hm : 2 ≤ m) (hmd : m ≤ d) (c : Fin d → ℝ)
+    (hε : ε c ≤ 1 / 33) : κ d c * (1 + ρmP d m c) ≤ 1 / 2 := by
+  have hε0 := Rqc.PowerSums.eps_nonneg c
+  have hρ := ρmP_le hd m hm hmd c
+  have hκ := Rqc.PowerSums.κ_le_two (by omega) c
+  have hκ0 : 0 ≤ κ d c := by
+    have hd' : (3 : ℝ) ≤ d := by exact_mod_cast hd
+    unfold κ
+    exact div_nonneg (mul_nonneg (by linarith) (Rqc.PowerSums.p2_nonneg c)) (by nlinarith)
+  have hK : ε c ^ 2 / (1 - ε c) ≤ 1 := by
+    rw [div_le_one (by linarith)]; nlinarith
+  have hκs : κ d c ≤ 1 / 8 := by nlinarith
+  have hρ0 : 0 ≤ 1 + ρmP d m c ∨ 1 + ρmP d m c < 0 := le_or_gt _ _
+  rcases hρ0 with h | h
+  · calc κ d c * (1 + ρmP d m c) ≤ 1 / 8 * 3 := by
+          apply mul_le_mul hκs (by linarith) h (by norm_num)
+      _ ≤ 1 / 2 := by norm_num
+  · nlinarith
+
+end
+
+end CChannel
