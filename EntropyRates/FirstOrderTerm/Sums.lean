@@ -136,7 +136,6 @@ theorem sum_S2 {ξ l : ℝ} (hξ : 0 < ξ) (hl : 0 < l) (N : ℕ) :
   have hSle := rate3_sum_j_pow_le x hx0 hx1 N
   have hkey : b ^ 2 * x ≤ (1 - x) ^ 2 := by rw [hxdef]; exact rate3_sq_mul_exp_le_one b hb
   have hb2 : (0:ℝ) < b ^ 2 := by positivity
-  have h1xpos : (0:ℝ) < 1 - x := by linarith
   have h1x2 : (0:ℝ) < (1 - x) ^ 2 := by positivity
   have hfrac : x / (1 - x) ^ 2 ≤ 1 / b ^ 2 := by
     rw [div_le_div_iff₀ h1x2 hb2]
@@ -300,11 +299,9 @@ theorem Wm_facts (d m : ℕ) (hm : 2 ≤ m) (hmd : m ≤ d) (τ : ℝ) (hτ : 0 
       ∧ Covariance.Wm d m * ((m : ℝ) - 1) ≤ 1 := by
   have hm2 : (2:ℝ) ≤ (m:ℝ) := by exact_mod_cast hm
   have hmd' : (m:ℝ) ≤ (d:ℝ) := by exact_mod_cast hmd
-  have hd2 : (2:ℝ) ≤ (d:ℝ) := le_trans hm2 hmd'
   have hm1pos : (0:ℝ) < (m:ℝ) - 1 := by linarith
   have hdpos : (0:ℝ) < (d:ℝ) := by linarith
   have hnum_nonneg : (0:ℝ) ≤ (d:ℝ) - m + 1 := by linarith
-  have hnum_le : (d:ℝ) - m + 1 ≤ d := by linarith
   have hW_eq : Covariance.Wm d m = ((d:ℝ) - m + 1) / ((d:ℝ) * ((m:ℝ) - 1)) := rfl
   have hW4 : Covariance.Wm d m * ((m:ℝ) - 1) = ((d:ℝ) - m + 1) / d := by
     rw [hW_eq]; field_simp

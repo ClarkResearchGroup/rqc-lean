@@ -208,7 +208,6 @@ theorem SN_succ (K : ι → Matrix (Fin d) (Fin d) ℂ) (hd : 2 ≤ d) (hL : (Ls
   rw [pow_succ'] at a1 a2
   simp only [Matrix.mul_apply, Fin.sum_univ_two] at a1 a2
   rw [a1, a2, b1, b2, h00, h01, h10, h11, uK_eq K hL, wK_eq K hd hL, w'K_eq K hd hL, rK_eq K hd]
-  have hd0 := natCast_ne_zero_of_two_le hd
   have hd1 := natCast_sq_sub_one_ne_zero hd
   unfold epsK phat
   push_cast
@@ -289,7 +288,6 @@ theorem theoremPineq : TheoremPineq := by
     intro t
     rw [hy, hy]
     have hSt := hSpos t
-    have hSt1 := hSpos (t + 1)
     have hle : S t ≤ S (t + 1) := by rw [(hrec t).1]; nlinarith [hNn t]
     calc Nn (t + 1) / S (t + 1) ≤ Nn (t + 1) / S t :=
           div_le_div_of_nonneg_left (hNn (t + 1)) hSt hle
@@ -302,10 +300,6 @@ theorem theoremPineq : TheoremPineq := by
   · rw [hy]; exact div_nonneg (hNn t) (hSpos t).le
   · rw [hy, hy, (hrec t).1, (hrec t).2]
     have := (hSpos t).ne'
-    have h1 : 0 < 1 + epsK K * (Nn t / S t) := by
-      have : 0 ≤ Nn t / S t := div_nonneg (hNn t) (hSpos t).le
-      nlinarith
-    have h2 : S t + epsK K * Nn t ≠ 0 := by nlinarith [hNn t, hSpos t]
     field_simp
   · induction t with
     | zero => simp

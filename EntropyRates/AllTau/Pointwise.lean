@@ -29,7 +29,6 @@ theorem pt_cub_hasDerivAt_r3 {x : ℝ} (hx : 0 < 1 + x) :
     simpa using this
   have := (hl.sub (hasDerivAt_id' x)).add ((hasDerivAt_pow 2 x).div_const 2)
   convert this using 1
-  have h1 : (1 : ℝ) + x ≠ 0 := hx.ne'
   rw [show ((2 : ℕ) : ℝ) * x ^ (2 - 1) / 2 = x by norm_num]
   field_simp
   ring
@@ -121,7 +120,6 @@ theorem r3_pointwise (Z : ℝ) (hZ : 0 < Z) :
       rcases le_or_gt (1 / 2) (1 + z) with hZhalf | hZhalf
       · -- `1/2 ≤ Z < 1`: `r3 ≥ z³/(2(1+z))` gives `-r3 ≤ (-z)³ ≤ (-z)³(1 + 2L)`
         have hge := pt_r3_ge hzgt hz0.le
-        have h1z : 0 < 1 + z := by linarith
         have hc3 : 0 ≤ (-z) ^ 3 := pow_nonneg (by linarith) 3
         have hL0 : 0 ≤ -Real.log (1 + z) := by linarith
         have heq : z ^ 3 / (2 * (1 + z)) = -((-z) ^ 3 * (2 * (1 + z))⁻¹) := by
@@ -129,12 +127,8 @@ theorem r3_pointwise (Z : ℝ) (hZ : 0 < Z) :
         rw [heq] at hge
         have hinvle : (2 * (1 + z))⁻¹ ≤ 1 := by
           rw [inv_le_one_iff₀]; right; linarith
-        have h3 : (-z) ^ 3 * (2 * (1 + z))⁻¹ ≤ (-z) ^ 3 * 1 :=
-          mul_le_mul_of_nonneg_left hinvle hc3
         nlinarith [mul_nonneg hc3 hL0]
       · -- `0 < Z < 1/2`: use the log bound `-log Z ≤ c/(1-c)`, `c = -z`
-        have hc1 : (1 : ℝ) / 2 < -z := by linarith
-        have hcupper : -z < 1 := by linarith
         have hc3 : 0 ≤ (-z) ^ 3 := pow_nonneg (by linarith) 3
         have hZpos : 0 < 1 + z := by linarith
         have hcompl : 1 - -z = 1 + z := by ring

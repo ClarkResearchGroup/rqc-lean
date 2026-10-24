@@ -63,7 +63,6 @@ private lemma mean3_rem_sum (d : ℕ) (hd : 2 ≤ d) (τ cc ηb : ℝ) (hτ : 0 
     have h3 : (Covariance.Wm d m * xm d τ m) * xm d τ m * exp (-((1 - ηb) * xm d τ m))
         ≤ ξ * xm d τ m * exp (-((1 - ηb) * xm d τ m)) :=
       mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hWx hx0) (exp_pos _).le
-    have h4 := mul_le_mul_of_nonneg_left h3 (by positivity : (0 : ℝ) ≤ ηb ^ 2 / 2)
     nlinarith
   obtain ⟨k, rfl⟩ : ∃ k, d = k + 1 := ⟨d - 1, by omega⟩
   have hS : ∑ m ∈ Finset.Icc 2 (k + 1), (ξ * cc * Covariance.zB (k + 1) τ m
@@ -184,7 +183,6 @@ theorem mean3_raw (hB : IsUnit B.det) (htr : (Setting.stepMat B).trace.re = d) (
 `(b-a)(a+b-2ab)`, both factors nonnegative. -/
 private lemma sq_div_one_sub_sq_mono {a b : ℝ} (ha0 : 0 ≤ a) (hab : a ≤ b) (hb1 : b < 1) :
     a ^ 2 / (2 * (1 - a) ^ 2) ≤ b ^ 2 / (2 * (1 - b) ^ 2) := by
-  have ha1 : a < 1 := lt_of_le_of_lt hab hb1
   have h1a : (0 : ℝ) < 1 - a := by linarith
   have h1b : (0 : ℝ) < 1 - b := by linarith
   rw [div_le_div_iff₀ (by positivity) (by positivity)]
@@ -245,7 +243,6 @@ theorem mean3 (hB : IsUnit B.det) (htr : (Setting.stepMat B).trace.re = d) (hd :
   obtain ⟨hc0, hc⟩ := cE_le hd (Setting.stepC B) hε
   have hdR : (16 : ℝ) ≤ d := by exact_mod_cast hd
   have hd0 : (0 : ℝ) < d := by linarith
-  have hκ0 := (Rqc.PowerSums.κ_pos (by omega) _ hp2).le
   have hξ : Rqc.PowerSums.κ d (Setting.stepC B) * t / d ≤ 1 / 8 := by
     rw [div_le_iff₀ hd0]; linarith
   have hq0 : 0 ≤ Coefficient.qq (Setting.stepC B) := div_nonneg (abs_nonneg _) hp2.le

@@ -51,13 +51,8 @@ theorem K_le_rate (τ : ℝ) (hτ : 0 ≤ τ) : EulerMaclaurin.K τ ≤ τ ^ 4 *
   have hQle : rate_Q τ ≤ τ ^ 4 / 24 := rate_Q_le hτ
   have hfeq : 6 - Real.exp (-τ) * (6 + 6 * τ + 3 * τ ^ 2 + τ ^ 3) = 6 * rate_Q τ := by
     unfold rate_Q; ring
-  have hf_nonneg : 0 ≤ 6 - Real.exp (-τ) * (6 + 6 * τ + 3 * τ ^ 2 + τ ^ 3) := by
-    rw [hfeq]; linarith
-  have hf_le : 6 - Real.exp (-τ) * (6 + 6 * τ + 3 * τ ^ 2 + τ ^ 3) ≤ τ ^ 4 / 4 := by
-    rw [hfeq]; linarith
   have habs : |6 - τ ^ 4 / 4 - Real.exp (-τ) * (6 + 6 * τ + 3 * τ ^ 2 + τ ^ 3)| ≤ τ ^ 4 / 4 := by
     rw [abs_le]; constructor <;> linarith
-  have he1 : Real.exp (-τ) ≤ 1 := Real.exp_le_one_iff.mpr (by linarith)
   have h1e : 1 - Real.exp (-τ) ≤ τ := by
     have := Real.add_one_le_exp (-τ); linarith
   have hτ3 : 0 ≤ τ ^ 3 := by positivity

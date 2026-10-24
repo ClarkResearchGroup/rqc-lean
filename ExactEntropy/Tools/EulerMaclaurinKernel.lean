@@ -111,7 +111,6 @@ lemma Γ_add_one (r : ℝ) (N : ℕ) : Γ r N + 1 = ∑ i ∈ range (N + 1), r ^
 /-- Identity (4): `Γ_{d−1}/d = −1/d + (1 − e^{−τ}) φ(τ/d)/τ` (geometric sum). -/
 lemma Γ_eq (τ : ℝ) (d : ℕ) (hτ : 0 < τ) (hd : 1 ≤ d) :
     Γ (exp (-τ / d)) (d - 1) / d = -1 / d + (1 - exp (-τ)) * φ (τ / d) / τ := by
-  have hdpos : (0 : ℝ) < d := by positivity
   set r := exp (-τ / d) with hr
   have hr1 : r ≠ 1 := by
     rw [hr, Ne, exp_eq_one_iff]

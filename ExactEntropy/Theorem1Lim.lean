@@ -21,7 +21,6 @@ namespace ExactEntropyStatement
 
 theorem Vb_le_lim (d x : ℝ) (hd : 16 ≤ d) (hx0 : 0 ≤ x) (hx1 : x ≤ 1) :
     Vb d (x * d) ≤ Real.exp 1 / 2 * x ^ 2 := by
-  have hd0 : 0 < d := by linarith
   unfold Vb
   have e1 : (x * d) ^ 2 / (2 * d ^ 2) = x ^ 2 / 2 := by field_simp
   have h2 : x * d * (d - 1) / d ^ 2 ≤ 1 := by
@@ -30,8 +29,6 @@ theorem Vb_le_lim (d x : ℝ) (hd : 16 ≤ d) (hx0 : 0 ≤ x) (hx1 : x ≤ 1) :
   have h3 : 1 - 1 / d ^ 2 ≤ 1 := by
     have : 0 ≤ 1 / d ^ 2 := by positivity
     linarith
-  have h30 : 0 ≤ 1 - 1 / d ^ 2 := by
-    rw [sub_nonneg, div_le_one (by positivity)]; nlinarith
   rw [e1]
   have := mul_le_mul h3 hE (Real.exp_pos _).le (by norm_num)
   have hx2 : 0 ≤ x ^ 2 / 2 := by positivity
@@ -45,7 +42,6 @@ def gLim (x y : ℝ) : ℝ := 2 * 56.44 * Real.exp 7 * (x * y + x ^ 2)
 
 theorem VS3_le_lim (d x ε : ℝ) (hd : 16 ≤ d) (hx0 : 0 ≤ x) (hx1 : x ≤ 1) (hε0 : 0 ≤ ε)
     (hε : ε ≤ 1 / 33) : VS3 d ε (x * d) ≤ gLim x d⁻¹ := by
-  have hd0 : 0 < d := by linarith
   unfold VS3 Gam3 gLim
   set E := Real.exp (6.65 * (x * d) / d) with hEdef
   have hE : E ≤ Real.exp 7 := by
@@ -71,14 +67,8 @@ def fLim (x y ε : ℝ) : ℝ :=
 
 theorem betaOd_le_lim (d x ε : ℝ) (hd : 16 ≤ d) (hx0 : 0 ≤ x) (hx1 : x ≤ 1) (hε0 : 0 ≤ ε)
     (hε : ε ≤ 1 / 33) : betaOd d ε (x * d) ≤ fLim x d⁻¹ ε := by
-  have hd0 : 0 < d := by linarith
   have hVb := Vb_le_lim d x hd hx0 hx1
   have hVS := VS3_le_lim d x ε hd hx0 hx1 hε0 hε
-  have hVb0 : 0 ≤ Vb d (x * d) := by
-    unfold Vb
-    have : 0 ≤ 1 - 1 / d ^ 2 := by
-      rw [sub_nonneg, div_le_one (by positivity)]; nlinarith
-    positivity
   have hVS0 : 0 ≤ VS3 d ε (x * d) := by unfold VS3 Gam3; positivity
   have hs : √(Vb d (x * d) * VS3 d ε (x * d)) ≤ √(Real.exp 1 / 2 * x ^ 2 * gLim x d⁻¹) :=
     Real.sqrt_le_sqrt (mul_le_mul hVb hVS hVS0 (by positivity))

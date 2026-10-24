@@ -307,7 +307,6 @@ theorem zeta111_val (htr : (Setting.stepMat B).trace.re = d) (hd : 3 ≤ d)
     E_uw hc0 (by omega) h01, E_uw hc0 (by omega) h02, E_uw hc0 (by omega) h12,
     E_offdiag hc0 (by omega) h01, E_offdiag hc0 (by omega) h02, E_offdiag hc0 (by omega) h12,
     E_det3 hc0]
-  have hD3 : (3 : ℝ) ≤ ((k + 3 : ℕ) : ℝ) := by exact_mod_cast (by omega : 3 ≤ k + 3)
   simp only [integral_const, smul_eq_mul, probReal_univ, one_mul, Rqc.PowerSums.κ, omg]
   field_simp
   ring

@@ -193,8 +193,7 @@ theorem loc_step1_split (hw : ∀ a b c d, 0 ≤ w6 a b c d) (a : Bool) :
       unfold cnd; rw [hF1z, div_zero]
     have hLHS0 : cnd w6 XOR F = 0 := by unfold cnd; rw [hA, div_zero]
     rw [hLHS0, hS0, hT0, hT1]; ring
-  · have hApos : 0 < pr w6 F := lt_of_le_of_ne (loc_pr_nonneg hw F) (Ne.symm hA)
-    apply mul_left_cancel₀ hA
+  · apply mul_left_cancel₀ hA
     have key1 := loc_pr_mul_cnd hw XOR F
     have keyB0 := loc_pr_mul_one_sub_cnd hw Y1 F
     have keyB1 := loc_pr_mul_cnd hw Y1 F
@@ -363,8 +362,7 @@ theorem loc_totprob_split (hw : ∀ a b c d, 0 ≤ w8 a b c d) (F : Bool → Boo
     have hT1 : cnd w8 (fun _ _ y2 _ => y2) (fun a b c d => F a b c d && (xor c d)) = 0 := by
       unfold cnd; rw [hG1z, div_zero]
     rw [hLHS0, hS0, hT0, hT1]; ring
-  · have hApos : 0 < pr w8 F := lt_of_le_of_ne (loc_pr_nonneg hw F) (Ne.symm hA)
-    apply mul_left_cancel₀ hA
+  · apply mul_left_cancel₀ hA
     have key1 := loc_pr_mul_cnd hw (fun _ _ y2 _ => y2) F
     have keyB0 := loc_pr_mul_one_sub_cnd hw (fun _ _ y2 y3 => xor y2 y3) F
     have keyB1 := loc_pr_mul_cnd hw (fun _ _ y2 y3 => xor y2 y3) F
@@ -539,8 +537,7 @@ theorem loc_klb_scale (x y κ : ℝ) (hx : 0 ≤ x) (hy : 0 ≤ y) (hκ0 : κ �
   · have hx0 : x = 0 := by linarith [hxy]
     have hy0 : y = 0 := by linarith [hxy]
     simp [hx0, hy0]
-  · have hs : y / (x + y) = y / (x + y) := rfl
-    have h1s : 1 - y / (x + y) = x / (x + y) := by field_simp; ring
+  · have h1s : 1 - y / (x + y) = x / (x + y) := by field_simp; ring
     unfold klb
     rw [h1s]
     have e1 : (x + y) * (y / (x + y) * Real.log (y / (x + y) / κ)) =

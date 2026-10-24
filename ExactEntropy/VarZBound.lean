@@ -42,15 +42,11 @@ theorem varZ_bound (d : ℝ) (hd : 2 ≤ d) (p2 : ℝ) (hp0 : 0 ≤ p2) (hp : p2
   clear_value τ
   have hd0 : 0 < d := by linarith
   have hd1 : 0 < d - 1 := by linarith
-  have hd1' : 0 < d + 1 := by linarith
   have hd2 : 0 < d ^ 2 - 1 := by nlinarith
-  have hdne : d ≠ 0 := hd0.ne'
-  have hd2ne : d ^ 2 - 1 ≠ 0 := hd2.ne'
   have hτ0 : 0 ≤ τ := by
     rw [hτ]; exact div_nonneg (by positivity) hd2.le
   -- the two exponents
   have ha0 : 0 ≤ p2 / (d * (d + 1)) := by positivity
-  have hb0 : 0 ≤ p2 / (d * (d - 1)) := div_nonneg hp0 (by positivity)
   have hb1 : p2 / (d * (d - 1)) ≤ 1 := by
     rw [div_le_one (by positivity)]; exact hp
   have hα : (t : ℝ) * (p2 / (d * (d + 1))) = τ * (d - 1) / d ^ 2 := by

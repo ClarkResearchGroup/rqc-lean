@@ -193,7 +193,6 @@ theorem pivA_R_bounds (hε : ∀ i, |c i| ≤ ε) (hε1 : ε < 1) (k : ℕ) (hk 
 theorem pivA_schurPivot_mem' (hε : ∀ i, |c i| ≤ ε) (hε4 : ε ≤ 1 / 4) (k : ℕ) (hk : k < d) :
     1 - 2 * ε ≤ schurPivot k hk (1 + pivCt U c) ∧ schurPivot k hk (1 + pivCt U c) ≤ 1 + ε := by
   have hε1 : ε < 1 := by linarith
-  have hε0 : 0 ≤ ε := (abs_nonneg _).trans (hε ⟨k, hk⟩)
   have hid := pivA_pivot_identity U c hε hε1 k hk
   have ha := abs_le.1 (pivA_diag_re_le U c hε ⟨k, hk⟩)
   have hB := pivA_colAbove_normSq_le U c hε k hk
@@ -205,15 +204,12 @@ theorem pivA_schurPivot_mem' (hε : ∀ i, |c i| ≤ ε) (hε4 : ε ≤ 1 / 4) (
   have hR2 := hR1.trans (mul_le_mul_of_nonneg_right hc hB0)
   have hεB : ε * ∑ i, ‖colAbove k hk (pivCt U c) i‖ ^ 2 ≤
       1 / 4 * ∑ i, ‖colAbove k hk (pivCt U c) i‖ ^ 2 := mul_le_mul_of_nonneg_right hε4 hB0
-  have hεB' : ε * ∑ i, ‖colAbove k hk (pivCt U c) i‖ ^ 2 ≤
-      ∑ i, ‖colAbove k hk (pivCt U c) i‖ ^ 2 := by linarith
   have hε2 : ε ^ 2 ≤ ε / 4 := by nlinarith
   constructor <;> linarith
 
 /-- **the pivot interval**: `1 − 2ε ≤ π_k(1 + Ct) ≤ 1 + 2ε` for `ε ≤ 1/4` -/
 theorem pivA_schurPivot_mem (hε : ∀ i, |c i| ≤ ε) (hε4 : ε ≤ 1 / 4) (k : ℕ) (hk : k < d) :
     1 - 2 * ε ≤ schurPivot k hk (1 + pivCt U c) ∧ schurPivot k hk (1 + pivCt U c) ≤ 1 + 2 * ε := by
-  have hε0 : 0 ≤ ε := (abs_nonneg _).trans (hε ⟨k, hk⟩)
   obtain ⟨h1, h2⟩ := pivA_schurPivot_mem' U c hε hε4 k hk
   exact ⟨h1, by linarith⟩
 

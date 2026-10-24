@@ -230,8 +230,6 @@ private theorem bulk_point {ι : Type*} [Fintype ι]
       linarith only [this, show exp (-((1 - ηb) * (ξ * j))) * (cc + ξ * j * ηb ^ 2 / 2)
         = exp (-((1 - ηb) * (ξ * j))) * cc
           + exp (-((1 - ηb) * (ξ * j))) * (ξ * j * ηb ^ 2 / 2) by ring]
-    have h4 : 0 ≤ exp (-(ξ * j)) * cc + exp (-((1 - ηb) * (ξ * j))) * (ξ * j * ηb ^ 2 / 2) := by
-      positivity
     calc W * (|ζ - exp (-(ξ * j)) * (1 + qsv * (ξ * j) * σ)| * |BB|)
         ≤ W * ((ξ * j) * (exp (-(ξ * j)) * cc
             + exp (-((1 - ηb) * (ξ * j))) * (ξ * j * ηb ^ 2 / 2)) * b) :=
@@ -321,7 +319,6 @@ theorem bulk_comparison {d : ℕ} (hd : 16 ≤ d) {τ q cc ηb qsv : ℝ} (hτ :
   have hd3 : 3 ≤ d := by omega
   have hd0 : (0 : ℝ) < d := by linarith
   have hξ0 : 0 < τ / (d : ℝ) := div_pos hτ hd0
-  have hξ8 : τ / (d : ℝ) ≤ 1 / 8 := by rw [div_le_iff₀ hd0]; linarith
   have hη0 : 0 ≤ ηb := by rw [hηb]; linarith
   obtain ⟨i0⟩ := ‹Nonempty ι›
   have hνs0 : 0 ≤ νs := le_trans (hnu i0).1 (hnu i0).2

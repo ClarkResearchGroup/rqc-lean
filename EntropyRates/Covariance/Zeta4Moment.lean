@@ -558,8 +558,6 @@ theorem zeta4 (hd : 16 ≤ d) (hB : IsUnit B.det) (htr : (Setting.stepMat B).tra
     · have hmin1 : min (k + 1) t = t := by omega
       have hmin0 : min k t = t := by omega
       rw [hmin1, hmin0]
-      have h0 : 0 ≤ ∫ U, (Walk.Z B t U - 1) ^ 4 ∂Walk.P t := by
-        apply integral_nonneg; intro U; positivity
       nlinarith only [hA0, hBc0, Real.sqrt_nonneg (∫ U, (Walk.Z B t U - 1) ^ 4 ∂Walk.P t)]
   have hbihari := bihari A Bc hA0 hBc0 w hw0 (fun k => ⟨hwnonneg (k + 1), hwrec k⟩) t
   have hwt : w t = ∫ U, (Walk.Z B t U - 1) ^ 4 ∂Walk.P t := by
