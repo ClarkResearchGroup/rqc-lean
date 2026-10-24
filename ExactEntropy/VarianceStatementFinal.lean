@@ -8,7 +8,7 @@ conventions: `U d`, `haar`, `pathMeasure`, the walk entropy `S B t`, `ε B = max
 eigenvalues of `Bᴴ B − 1`) and `κ B`.  The variance of `S_t` under the path measure is written out.
 
 These are `TheoremVar1` / `TheoremVar2` of `ExactEntropy/VarianceStatement.lean` with the Poincaré
-hypothesis `PoincareU' d` removed; it is proved in `ExactEntropy/PoincareProof/Main.lean`.
+hypothesis `PoincareU' d` removed; it is proved in `RqcLean/Haar/Poincare/Main.lean`.
 Proofs: `ExactEntropyStatement.theoremVar1_final`, `theoremVar2_final` in
 `ExactEntropy/VarianceFinal.lean`.
 -/

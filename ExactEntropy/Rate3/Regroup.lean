@@ -19,8 +19,8 @@ For `d = k + 3` (the process brackets need `Rate.thetaP`, `Rate2.Psi2`, …):
   `V_m = ρ₁W_m`) — scalar algebra;
 * **`regroup_cov`**, **`regroup_dz2`** (Lemma 5.1). Proof: `Rate.covComp_split` with `Rate.ΔIII`'s definition
   (`Ψ_m = ζ_mθ_m`, `ζ_m > 0` from `OneStep.rel_log`) and `ΔIV = −d²t(g₁ − κ(d−1)/(2d²))`; `Rate2.T2_split` with
-  `GD2`, `GD11` rewritten by `w2_eq`, `w11_eq`, `Ψ^{(2)}_m = ζ_mθ^{(2)}_m` (positivity from
-  `Rate3.theta2_sharp`); `MeanVsD.gap` for `ΔT₀` (reindex `j = m − 1`, `Process_reindex`).
+  `GD2`, `GD11` rewritten by `w2_eq`, `w11_eq`, `Ψ^{(2)}_m = ζ_mθ^{(2)}_m` (`ζ_m ≠ 0` from
+  `OneStep.rel_log`); `MeanVsD.gap` for `ΔT₀` (reindex `j = m − 1`, `Process_reindex`).
 -/
 
 open MeasureTheory Finset Real

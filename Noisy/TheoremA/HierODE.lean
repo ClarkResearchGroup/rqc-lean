@@ -364,7 +364,7 @@ theorem IsHier.le_stat (hv : 0 ≤ v) (hγ : 0 ≤ γ) (hm : IsHier v γ m) {θ�
   refine hm.le_of_super hv hγ (S := fun n _ => statSup (1 + 1 / θ₀) n) (S' := fun _ _ => 0)
     (fun n s _ => hasDerivWithinAt_const s _ _) (fun n _ _ => one_le_statSup hρ1 n) ?_
   intro n s _
-  have := statSup_super hv hγ hθ hvγ n
+  have := statSup_super hγ hθ hvγ n
   nlinarith
 
 /-! ## Lemma 9(2): noiseless comparison -/

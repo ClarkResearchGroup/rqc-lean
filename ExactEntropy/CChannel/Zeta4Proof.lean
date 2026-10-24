@@ -290,7 +290,6 @@ theorem zeta4Facts (d : ℕ) : Zeta4Facts d := by
   obtain ⟨e1, e2, e3, e4⟩ := sum_one_add_pow c hc0
   simp only [y] at h4 h31 h22 h211 h1111
   simp only [e1, e2, e3, e4, L_zero] at h4 h31 h22 h211 h1111
-  have k0 : (0 : ℝ) ≤ k := Nat.cast_nonneg k
   have d0 : (k : ℝ) + 4 ≠ 0 := by positivity
   have d1 : (k : ℝ) + 4 + 1 ≠ 0 := by positivity
   have d2 : (k : ℝ) + 4 + 2 ≠ 0 := by positivity

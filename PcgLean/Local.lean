@@ -665,9 +665,6 @@ theorem loc_step2 {q : ℝ} (hq : 2 ≤ q) (hw : ∀ a b c d, 0 ≤ w11 a b c d)
     rw [Fintype.sum_bool, hpTrue, hpFalse, hcndTrue, hcndFalse]
     ring
   -- bridges for the cA/bA side
-  have brXor : (fun y0 y1 (_ : Bool) (_ : Bool) => (!y0) && y1 || y0 && (!y1))
-      = (fun y0 y1 (_ : Bool) (_ : Bool) => xor y0 y1) := by
-    funext y0 y1 c d; cases y0 <;> cases y1 <;> decide
   have hxorSum : pr w11 (fun y0 y1 (_ : Bool) (_ : Bool) => xor y0 y1) = m01 + m10 := by
     have h := loc_pr_add_disjoint (w6 := w11)
       (fun y0 y1 (_ : Bool) (_ : Bool) => (!y0) && y1)
@@ -682,9 +679,6 @@ theorem loc_step2 {q : ℝ} (hq : 2 ≤ q) (hw : ∀ a b c d, 0 ≤ w11 a b c d)
     funext y0 y1 c d; cases (xor y0 y1) <;> decide
   have hxorTrueSum : pr w11 (fun y0 y1 (_ : Bool) (_ : Bool) => (xor y0 y1) == true) = m01 + m10 := by
     rw [brXorTrue]; exact hxorSum
-  have brXorFalse : (fun y0 y1 (_ : Bool) (_ : Bool) => (!y0) && (!y1) || y0 && y1)
-      = (fun y0 y1 (_ : Bool) (_ : Bool) => (xor y0 y1) == false) := by
-    funext y0 y1 c d; cases y0 <;> cases y1 <;> decide
   have hxorFalseSum : pr w11 (fun y0 y1 (_ : Bool) (_ : Bool) => (xor y0 y1) == false) = m00 + m11v := by
     have h := loc_pr_add_disjoint (w6 := w11)
       (fun y0 y1 (_ : Bool) (_ : Bool) => (!y0) && (!y1))

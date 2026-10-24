@@ -30,7 +30,7 @@ scale invariant). Consequently, writing `L = Lst (kraus B K) = ∑_α K_α† K_
   `ε, η` arbitrary upper bounds in Loewner form (equivalent to the tex's exact values: the hypotheses of Theorem A
   are monotone in `ε, η`).
 * `IsHier v γ m`: `m n s = m_n(s)` solves `ṁ_n = v 𝖠_n(m) + γ 𝖡_n(m)`, `m_0 = m_1 ≡ 1`, `m_n(0) = 1` on `[0, ∞)`
-  (`hA`, `hB` of `NoisyA/Hierarchy.lean`). A family `m τ l` of such solutions with rates `(τ, l)` gives
+  (`hA`, `hB` of `Noisy/TheoremA/Hierarchy.lean`). A family `m τ l` of such solutions with rates `(τ, l)` gives
   `m_k(τ, λ) = m τ l k 1` (scaling, tex §1.3). `HierExists`: such a family exists.
 
 **Statements.**

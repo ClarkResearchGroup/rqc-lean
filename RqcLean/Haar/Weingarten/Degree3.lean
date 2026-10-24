@@ -142,6 +142,7 @@ theorem wg3_of_isThreeCycle {π : Equiv.Perm (Fin 3)} (h : π.IsThreeCycle) (d :
     wg3 d π = 2 / ((d : ℂ) * ((d : ℂ) ^ 2 - 1) * ((d : ℂ) ^ 2 - 4)) := by
   simp [wg3, numCycles_of_isThreeCycle h]
 
+/-- `d² - 4 ≠ 0` in `ℂ` for `d ≥ 3` (a denominator of `wg3`) -/
 theorem natCast_sq_sub_four_ne_zero (hd : 3 ≤ d) : (d : ℂ) ^ 2 - 4 ≠ 0 := by
   intro h0
   have : ((d : ℝ) ^ 2 - 4 : ℝ) = 0 := by exact_mod_cast h0

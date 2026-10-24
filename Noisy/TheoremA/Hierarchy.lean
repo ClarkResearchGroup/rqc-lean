@@ -2,7 +2,7 @@ import Mathlib.Combinatorics.Enumerative.Catalan.Basic
 import Mathlib.Analysis.SpecialFunctions.Exp
 
 /-!
-# NoisyA/Hierarchy: the moment hierarchy of Theorem A, Euler form (`moment_theorem.tex` §1.3, Lemma 9(1)–(3))
+# Noisy/TheoremA/Hierarchy: the moment hierarchy of Theorem A, Euler form (`moment_theorem.tex` §1.3, Lemma 9(1)–(3))
 
 The hierarchy `ṁ_n = v 𝖠_n(m) + γ 𝖡_n(m)`, `m_n(0) = 1`, with
 `𝖠_n(m) = (n/2) ∑_{j=1}^{n-1} m_j m_{n-j}` and `𝖡_n(m) = -n (m_n - m_{n-1})`,
@@ -216,7 +216,7 @@ theorem one_le_statSup {ρ : ℝ} (hρ : 1 ≤ ρ) (n : ℕ) : 1 ≤ statSup ρ 
   nlinarith
 
 /-- the supersolution inequality `v 𝖠_n(S) ≤ γ n (S_n − S_{n−1})` for `θ₀ v ≤ 2γ`, `ρ = 1 + 1/θ₀` -/
-theorem statSup_super {v γ θ₀ : ℝ} (hv : 0 ≤ v) (hγ : 0 ≤ γ) (hθ : 0 < θ₀) (hvγ : θ₀ * v ≤ 2 * γ) (n : ℕ) :
+theorem statSup_super {v γ θ₀ : ℝ} (hγ : 0 ≤ γ) (hθ : 0 < θ₀) (hvγ : θ₀ * v ≤ 2 * γ) (n : ℕ) :
     v * hA (statSup (1 + 1 / θ₀)) n ≤ γ * n * (statSup (1 + 1 / θ₀) n - statSup (1 + 1 / θ₀) (n - 1)) := by
   set ρ := 1 + 1 / θ₀ with hρ
   match n with
@@ -275,7 +275,7 @@ theorem eul_le_stat {v γ θ₀ : ℝ} (hv : 0 ≤ v) (hγ : 0 ≤ γ) (hθ : 0 
     have h2 := ih (n - 1) (by omega)
     have hA' : hA m n ≤ hA S n :=
       hA_mono (fun j hj1 hj2 => eul_nonneg hv hγ hW t (by omega)) (fun j hj1 hj2 => ih j (by omega))
-    have hsup := statSup_super hv hγ hθ hvγ n
+    have hsup := statSup_super hγ hθ hvγ n
     nlinarith [mul_le_mul_of_nonneg_left h1 hg, mul_le_mul_of_nonneg_left h2 hγn0,
       mul_le_mul_of_nonneg_left hA' hv]
 
