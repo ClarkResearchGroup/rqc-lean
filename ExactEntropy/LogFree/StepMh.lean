@@ -30,13 +30,13 @@ open scoped ComplexOrder
 
 noncomputable section
 
-namespace Od
+namespace LogFree
 
 variable {d : ℕ}
 
 local notation "Mat" => Matrix (Fin d) (Fin d) ℂ
 
-open Route2
+open ThetaFree
 
 /-! ## Twirl glue (`tr C = 0`) -/
 
@@ -675,8 +675,8 @@ theorem Emhn_le (B : Mat) (hd : 16 ≤ d) (htr : (Bᴴ * B).trace.re = d)
   set C : Mat := B * Bᴴ - 1 with hCdef
   have hBB : B * Bᴴ = 1 + C := by rw [hCdef]; abel
   have hlw : (C + ε • (1 : Mat)).PosSemidef := by rw [add_comm]; exact hlw'
-  have hC0 : C.trace = 0 := Route2.trace_C_zero B htr
-  have hp2 : (C * C).trace.re = Rqc.PowerSums.p (Setting.stepC B) 2 := Route2.p2_eq_trace B
+  have hC0 : C.trace = 0 := ThetaFree.trace_C_zero B htr
+  have hp2 : (C * C).trace.re = Rqc.PowerSums.p (Setting.stepC B) 2 := ThetaFree.p2_eq_trace B
   have h := Emhn_le_abs hε0 hε1 hC hBB hlw hup hC0 (by omega) hB t
   have hκe : (d : ℝ) * (C * C).trace.re / ((d : ℝ) ^ 2 - 1) = Rqc.PowerSums.κ d (Setting.stepC B) := by
     rw [hp2]; rfl
@@ -735,4 +735,4 @@ theorem Emhn_le (B : Mat) (hd : 16 ≤ d) (htr : (Bᴴ * B).trace.re = d)
         div_le_div_of_nonneg_left (by positivity) hs1 hs2
     _ ≤ _ := div_le_div_of_nonneg_right hnum hs1.le
 
-end Od
+end LogFree

@@ -21,11 +21,11 @@ open Real
 
 noncomputable section
 
-namespace Rate2.O3
+namespace Coefficient.ThirdOrder
 
 set_option maxHeartbeats 4000000
 
-open Rate2.ExpPoly
+open Coefficient.ExpPoly
 
 /-! ## The pieces `F` and targets `P` -/
 
@@ -146,4 +146,4 @@ theorem id_E1 (ξ ι : ℝ) (hξ : 0 < ξ) (hι : 0 < ι) :
   have hA1 : exp ξ - 1 ≠ 0 := by have := Real.add_one_lt_exp hξ.ne'; linarith
   o3_finish
 
-end Rate2.O3
+end Coefficient.ThirdOrder

@@ -16,10 +16,10 @@ import RqcLean.Haar.Twirl3
 /-!
 # Rate note §5: one step, the values `E[π₁ π_mⁿ]` (Lemmas P1, P2, P3)
 
-`C̃ = U diag(c) U†` (`Rqc.Cubic.Ct`, `CChannel.pivCt`), `u = C̃₁₁` (`CChannel.pm1u c U`),
+`C̃ = U diag(c) U†` (`Rqc.Cubic.Ct`, `OneStep.pivCt`), `u = C̃₁₁` (`OneStep.pm1u c U`),
 `π_m(I + C̃) = Rqc.schurPivot m _ (1 + pivCt U c)` (`piv`, 0-indexed `m`), `x_m = π_m − 1`.
-Statements are in the Haar/pivot form of the `CChannel` files; bridges connect them to the labels
-`labL` of `Rate.Master1` on the process (`A = Bᴴ B`, `c = Setting.stepC B`).
+Statements are in the Haar/pivot form of the `OneStep` pivot files; bridges connect them to the labels
+`labL` of `Covariance.Master1` on the process (`A = Bᴴ B`, `c = Setting.stepC B`).
 
 * `P1` (`lem:P1`): `|Ψ₁′ − (3/2) y| ≤ y r₁`, `Ψ₁′ = E[(1+u)² log(1+u)]`;
 * `P2` (`lem:P2`): `|Ψ₂′ + (κ/2d)(1 + 3/d)| ≤ (κ/d) r₂`, `Ψ₂′ = E[(1+u) π₂ log π₂]`;
@@ -30,7 +30,7 @@ Statements are in the Haar/pivot form of the `CChannel` files; bridges connect t
   evaluates them; only the evaluated bounds are used downstream);
 * bridges `hasDerivAt_Psi1'`, `hasDerivAt_Psi2'`, `Psi_eq_integral`, `zeta_eq_integral`,
   and `zeta_bounds` (`ζ_* ≤ ζ_m ≤ 1`, `1 − ζ_m ≤ 1.04 κ(m−1)/d`, from `OneStep.rel`);
-* `ρ₁P_term_q`: the `q`-form of `CChannel.ρ₁P_term` (`τ(d−1)ρ₁/(2d²) ≤ τq/(3d²) + τε²/(10d)`), used in
+* `ρ₁P_term_q`: the `q`-form of `OneStep.ρ₁P_term` (`τ(d−1)ρ₁/(2d²) ≤ τq/(3d²) + τε²/(10d)`), used in
   `Δ_IV` and in the mean channel of Theorem A (the existing `ρ₁P_term` has `τε/d²` instead of `τq/(3d²)`).
 -/
 
@@ -41,7 +41,9 @@ open Rqc.Spherical (staircase shift)
 
 noncomputable section
 
-namespace Rate
+namespace Covariance
+
+open OneStep (piv continuous_piv piv_one cj_stepEig)
 
 variable {d : ℕ}
 
@@ -166,10 +168,10 @@ private theorem os2F_bounds {e u : ℝ} (he : e < 1) (hu : |u| ≤ e) :
 
 /-- **Lemma P1**: `|E[(1+u)² log(1+u)] − (3/2) y| ≤ y r₁`, `y = p₂/(d(d+1))`,
 `r₁ = 2q/(3(d+2)) + ε²/(12(1−ε)²)`. Proof: Taylor to order 3 with the remainder
-`|R| ≤ u⁴/(12(1−ε)²)`, `E u = 0`, `E u² = y`, `E u³ = h₃` (template: `CChannel.m1P_rel`). -/
+`|R| ≤ u⁴/(12(1−ε)²)`, `E u = 0`, `E u² = y`, `E u³ = h₃` (template: `OneStep.m1P_rel`). -/
 theorem P1 {k : ℕ} (hd : 3 ≤ k + 1) (c : Fin (k + 1) → ℝ) (hc0 : ∑ i, c i = 0)
     (hε : Rqc.PowerSums.ε c ≤ 1 / 33) (hp2 : 0 < Rqc.PowerSums.p c 2) :
-    |∫ U, (1 + CChannel.pm1u c U) ^ 2 * Real.log (1 + CChannel.pm1u c U) ∂haarU
+    |∫ U, (1 + OneStep.pm1u c U) ^ 2 * Real.log (1 + OneStep.pm1u c U) ∂haarU
         - 3 / 2 * yP (k + 1) c|
       ≤ yP (k + 1) c * r1 ((k + 1 : ℕ) : ℝ) (|Rqc.PowerSums.p c 3| / Rqc.PowerSums.p c 2) (Rqc.PowerSums.ε c) := by
   set D : ℝ := ((k + 1 : ℕ) : ℝ) with hD
@@ -177,9 +179,9 @@ theorem P1 {k : ℕ} (hd : 3 ≤ k + 1) (c : Fin (k + 1) → ℝ) (hc0 : ∑ i, 
   set e := Rqc.PowerSums.ε c with he
   have he0 : 0 ≤ e := norm_nonneg c
   have he1 : e < 1 := by linarith
-  set u := CChannel.pm1u c with hu
-  have hc1 : Continuous u := CChannel.pm1u_continuous c
-  have hub : ∀ U, |u U| ≤ e := CChannel.pm1u_abs_le c
+  set u := OneStep.pm1u c with hu
+  have hc1 : Continuous u := OneStep.pm1u_continuous c
+  have hub : ∀ U, |u U| ≤ e := OneStep.pm1u_abs_le c
   have hy : yP (k + 1) c = Rqc.PowerSums.p c 2 / (D * (D + 1)) := rfl
   have hypos : 0 < yP (k + 1) c := by rw [hy]; positivity
   have hE1 : ∫ U, u U ∂haarU = 0 := Rqc.Cubic.E_diag hc0 0
@@ -268,10 +270,10 @@ private theorem os2_P2_pt {e u w C : ℝ} (he0 : 0 ≤ e) (he : e ≤ 1 / 33) (h
   have hx1 : x ≤ e := by linarith
   have hx2 : -(2 * e) ≤ x := by linarith
   have hxa : |x| ≤ 2 * e := abs_le.2 ⟨hx2, by linarith⟩
-  obtain ⟨hF0, hF1⟩ := CChannel.pm1F_bounds (by linarith : 2 * e < 1) hxa
-  set F := CChannel.pm1F x with hF
+  obtain ⟨hF0, hF1⟩ := OneStep.pm1F_bounds (by linarith : 2 * e < 1) hxa
+  set F := OneStep.pm1F x with hF
   have hlog : (1 + x) * Real.log (1 + x) = x + x ^ 2 / 2 - x ^ 3 / 6 + F := by
-    rw [hF, CChannel.pm1F]; ring
+    rw [hF, OneStep.pm1F]; ring
   rw [hlog]
   have hid : (1 + u) * (x + x ^ 2 / 2 - x ^ 3 / 6 + F)
         - (w + u * w - C + w ^ 2 / 2 + u * w ^ 2 / 2 - w ^ 3 / 6 - w * C)
@@ -349,10 +351,10 @@ private theorem os2_P2_pt {e u w C : ℝ} (he0 : 0 ≤ e) (he : e ≤ 1 / 33) (h
 
 /-- **Lemma P2**: `|E[(1+u) π₂ log π₂] + (κ/(2d))(1 + 3/d)| ≤ (κ/d) r₂`, `r₂ = 3.41ε² + 1.4q/d`
 (`d ≥ 16`, `ε ≤ 1/33`). Main terms cancel exactly: `E x + E[ux] = −κ/d − κ/d²`
-(`CChannel.pivot_rel`-type integration of `pivA_pivot_identity` at `k = 1`, `E₃(2) = g₃`). -/
+(`OneStep.pivot_rel`-type integration of `pivA_pivot_identity` at `k = 1`, `E₃(2) = g₃`). -/
 theorem P2 {k : ℕ} (hd : 16 ≤ k + 2) (c : Fin (k + 2) → ℝ) (hc0 : ∑ i, c i = 0)
     (hε : Rqc.PowerSums.ε c ≤ 1 / 33) (hp2 : 0 < Rqc.PowerSums.p c 2) :
-    |∫ U, (1 + CChannel.pm1u c U) * (piv c 1 (by omega) U * Real.log (piv c 1 (by omega) U)) ∂haarU
+    |∫ U, (1 + OneStep.pm1u c U) * (piv c 1 (by omega) U * Real.log (piv c 1 (by omega) U)) ∂haarU
         + Rqc.PowerSums.κ (k + 2) c / (2 * ((k + 2 : ℕ) : ℝ)) * (1 + 3 / ((k + 2 : ℕ) : ℝ))|
       ≤ Rqc.PowerSums.κ (k + 2) c / ((k + 2 : ℕ) : ℝ)
           * r2 ((k + 2 : ℕ) : ℝ) (|Rqc.PowerSums.p c 3| / Rqc.PowerSums.p c 2) (Rqc.PowerSums.ε c) := by
@@ -372,13 +374,13 @@ theorem P2 {k : ℕ} (hd : 16 ≤ k + 2) (c : Fin (k + 2) → ℝ) (hc0 : ∑ i,
   have hCc : Continuous C := (Rqc.Cubic.continuous_Ct_apply c 0 1).norm.pow 2
   have hπc : Continuous π := continuous_piv c hε1 1 (by omega)
   have hπpos : ∀ U, 0 < π U := fun U => by
-    have := (CChannel.pivA_schurPivot_mem U c hεc (by linarith) 1 (by omega)).1
+    have := (OneStep.pivA_schurPivot_mem U c hεc (by linarith) 1 (by omega)).1
     change 1 - 2 * e ≤ π U at this
     linarith
-  have hub : ∀ U, |u U| ≤ e := fun U => CChannel.pivA_diag_re_le U c hεc 0
-  have hwb : ∀ U, |w U| ≤ e := fun U => CChannel.pivA_diag_re_le U c hεc 1
+  have hub : ∀ U, |u U| ≤ e := fun U => OneStep.pivA_diag_re_le U c hεc 0
+  have hwb : ∀ U, |w U| ≤ e := fun U => OneStep.pivA_diag_re_le U c hεc 1
   have hCb : ∀ U, C U ≤ e ^ 2 := fun U => by
-    have := CChannel.pivA_colAbove_normSq_le U c hεc 1 (by omega)
+    have := OneStep.pivA_colAbove_normSq_le U c hεc 1 (by omega)
     simpa [Rqc.colAbove] using this
   have hC0 : ∀ U, 0 ≤ C U := fun U => sq_nonneg _
   -- the integrand, the main part, the remainder
@@ -511,7 +513,7 @@ theorem P2 {k : ℕ} (hd : 16 ≤ k + 2) (c : Fin (k + 2) → ℝ) (hc0 : ∑ i,
 /-- **Lemma P3**, first part: for the note's `m ≥ 3` (Lean `2 ≤ m < d`),
 `E[u x_m] = −κ/d² + e_m` with `|e_m| ≤ qκ/(d(d+2)) + ε²/(1−ε) · κ(m−1)/d` (Lean: `κ m/d`).
 Uses `E[u C̃_mm] = −κ/d²` (`E_diag_mul_diag`), `E[u|b_m|²] = g₃ + (m−2)l₃` (`E_u_colAbove`),
-`|u b†C′b| ≤ ε²|b|²`, `|u R| ≤ ε³/(1−ε) |b|²` (`CChannel.pivA_pivot_identity`, `pivA_R_bounds`). -/
+`|u b†C′b| ≤ ε²|b|²`, `|u R| ≤ ε³/(1−ε) |b|²` (`OneStep.pivA_pivot_identity`, `pivA_R_bounds`). -/
 theorem P3 (c : Fin d → ℝ) (hd : 3 ≤ d) (hc0 : ∑ i, c i = 0) (hε : Rqc.PowerSums.ε c ≤ 1 / 33)
     (hp2 : 0 < Rqc.PowerSums.p c 2) (m : ℕ) (hm : 2 ≤ m) (hmd : m < d) :
     |∫ U, (Rqc.Cubic.Ct c U ⟨0, by omega⟩ ⟨0, by omega⟩).re * (piv c m hmd U - 1) ∂haarU
@@ -545,18 +547,18 @@ theorem P3 (c : Fin d → ℝ) (hd : 3 ≤ d) (hc0 : ∑ i, c i = 0) (hε : Rqc.
   -- pointwise bound
   have hgb : ∀ U, |g U| ≤ K * B U := by
     intro U
-    have hid := CChannel.pivA_pivot_identity U c hεc hε1 m hmd
-    obtain ⟨hR0, hR1⟩ := CChannel.pivA_R_bounds U c hεc hε1 m hmd
-    have hQ := CChannel.pivA_topLeft_quad_re_le U c m hmd.le hεc
-      (Rqc.colAbove m hmd (CChannel.pivCt U c))
-    have hu1 : |u U| ≤ e := CChannel.pivA_diag_re_le U c hεc z
+    have hid := OneStep.pivA_pivot_identity U c hεc hε1 m hmd
+    obtain ⟨hR0, hR1⟩ := OneStep.pivA_R_bounds U c hεc hε1 m hmd
+    have hQ := OneStep.pivA_topLeft_quad_re_le U c m hmd.le hεc
+      (Rqc.colAbove m hmd (OneStep.pivCt U c))
+    have hu1 : |u U| ≤ e := OneStep.pivA_diag_re_le U c hεc z
     have hB0 : 0 ≤ B U := Rqc.sum_norm_sq_nonneg _
-    set Q := (star (Rqc.colAbove m hmd (CChannel.pivCt U c)) ⬝ᵥ
-      Rqc.topLeft m hmd.le (CChannel.pivCt U c) *ᵥ Rqc.colAbove m hmd (CChannel.pivCt U c)).re
-    set R := (star (Rqc.colAbove m hmd (CChannel.pivCt U c)) ⬝ᵥ
-      (Rqc.topLeft m hmd.le (CChannel.pivCt U c) * Rqc.topLeft m hmd.le (CChannel.pivCt U c) *
-        (1 + Rqc.topLeft m hmd.le (CChannel.pivCt U c))⁻¹) *ᵥ
-        Rqc.colAbove m hmd (CChannel.pivCt U c)).re
+    set Q := (star (Rqc.colAbove m hmd (OneStep.pivCt U c)) ⬝ᵥ
+      Rqc.topLeft m hmd.le (OneStep.pivCt U c) *ᵥ Rqc.colAbove m hmd (OneStep.pivCt U c)).re
+    set R := (star (Rqc.colAbove m hmd (OneStep.pivCt U c)) ⬝ᵥ
+      (Rqc.topLeft m hmd.le (OneStep.pivCt U c) * Rqc.topLeft m hmd.le (OneStep.pivCt U c) *
+        (1 + Rqc.topLeft m hmd.le (OneStep.pivCt U c))⁻¹) *ᵥ
+        Rqc.colAbove m hmd (OneStep.pivCt U c)).re
     have hid' : π U - 1 = a U - B U + Q - R := hid
     have hQ' : |Q| ≤ e * B U := hQ
     have hR1' : R ≤ e ^ 2 / (1 - e) * B U := hR1
@@ -638,10 +640,10 @@ section process
 variable (B : Matrix (Fin d) (Fin d) ℂ)
 
 /-- `ζ_m = E π_{m−1}(I + C̃)` for `1 ≤ m ≤ d` (1-indexed; `OneStep.zeta_eq_zetaP`,
-`CChannel.zetaP_eq_one_add`) -/
+`OneStep.zetaP_eq_one_add`) -/
 theorem zeta_eq_integral (m : ℕ) (hm : 1 ≤ m) (hmd : m ≤ d) :
     OneStep.zeta B m = ∫ U, piv (Setting.stepC B) (m - 1) (by omega) U ∂haarU := by
-  rw [OneStep.zeta_eq_zetaP, CChannel.zetaP_eq_one_add _ _ (by omega)]
+  rw [OneStep.zeta_eq_zetaP, OneStep.zetaP_eq_one_add _ _ (by omega)]
   rfl
 
 /-- `Ψ_m = E[(1+u) π_{m−1}(I + C̃)]` for `2 ≤ m ≤ d` (1-indexed; `psi_labL_eq`, `Setting.psi_stepMat`) -/
@@ -662,7 +664,7 @@ theorem Psi_eq_integral (m : ℕ) (hm : 2 ≤ m) (hmd : m ≤ d) :
   rw [cj_stepEig]
   congr 1
   · rw [show (0 : Fin (k + 1)) = ⟨0, Nat.succ_pos k⟩ from rfl, Rqc.pivots_zero_of_pos]
-    simp [Rqc.Cubic.Ct, Rqc.Cubic.Dm, CChannel.pivCt]
+    simp [Rqc.Cubic.Ct, Rqc.Cubic.Dm, OneStep.pivCt]
 
 /-- the one-step bounds on `ζ_m` used in §6 (from `OneStep.rel`): for `2 ≤ m ≤ d`,
 `1 − 1.04κ ≤ ζ_m ≤ 1` and `1 − ζ_m ≤ 1.04 κ(m−1)/d` -/
@@ -672,7 +674,7 @@ theorem zeta_bounds (htr : (Setting.stepMat B).trace.re = d) (hd : 3 ≤ d)
     1 - 1.04 * Rqc.PowerSums.κ d (Setting.stepC B) ≤ OneStep.zeta B m ∧ OneStep.zeta B m ≤ 1 ∧
       1 - OneStep.zeta B m ≤ 1.04 * Rqc.PowerSums.κ d (Setting.stepC B) * ((m : ℝ) - 1) / d := by
   obtain ⟨η', hη', hz⟩ := OneStep.rel B htr hd m hm hmd hε hp2
-  have hρ := CChannel.ρmP_le hd m hm hmd (Setting.stepC B)
+  have hρ := OneStep.ρmP_le hd m hm hmd (Setting.stepC B)
   have hε0 : 0 ≤ Rqc.PowerSums.ε (Setting.stepC B) := norm_nonneg _
   have hK : Rqc.PowerSums.ε (Setting.stepC B) ^ 2 / (1 - Rqc.PowerSums.ε (Setting.stepC B)) ≤ 1 / 1000 := by
     rw [div_le_iff₀ (by linarith)]; nlinarith
@@ -698,12 +700,12 @@ variable {k : ℕ} (B : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ)
 
 /-- `Ψ₁′ = E[(1+u)² log(1+u)]` for the step matrix -/
 def Psi1' : ℝ :=
-  ∫ U, (1 + CChannel.pm1u (Setting.stepC B) U) ^ 2 * Real.log (1 + CChannel.pm1u (Setting.stepC B) U)
+  ∫ U, (1 + OneStep.pm1u (Setting.stepC B) U) ^ 2 * Real.log (1 + OneStep.pm1u (Setting.stepC B) U)
     ∂haarU
 
 /-- `g₁ = E[(1+u) log(1+u)]` for the step matrix (`OneStep.g1_hasDerivAt`) -/
 def g1 : ℝ :=
-  ∫ U, (1 + CChannel.pm1u (Setting.stepC B) U) * Real.log (1 + CChannel.pm1u (Setting.stepC B) U)
+  ∫ U, (1 + OneStep.pm1u (Setting.stepC B) U) * Real.log (1 + OneStep.pm1u (Setting.stepC B) U)
     ∂haarU
 
 /-- `∂_n ψ_{δ+(n+1)e₁}(A)|_{n=1} = Ψ₁′` (`hasDerivAt_psi_labL_zero`, `OneStep.g1_hasDerivAt`) -/
@@ -715,7 +717,7 @@ theorem hasDerivAt_Psi1' (hB : IsUnit B.det) :
     funext fun n => Setting.psi_stepMat B _
   rw [e]
   have hp : ∀ V : UG (k + 1), Rqc.pivots (cj V (diagonal fun i => (Setting.stepEig B i : ℂ))) 0
-      = 1 + CChannel.pm1u (Setting.stepC B) V := fun V => by
+      = 1 + OneStep.pm1u (Setting.stepC B) V := fun V => by
     rw [show (0 : Fin (k + 1)) = ⟨0, Nat.succ_pos k⟩ from rfl, Rqc.pivots_zero_of_pos]
     exact OneStep.entry_eq_one_add_u B V
   simp_rw [hp] at h
@@ -729,7 +731,7 @@ variable {k : ℕ} (B : Matrix (Fin (k + 2)) (Fin (k + 2)) ℂ)
 
 /-- `Ψ₂′ = E[(1+u) π₂ log π₂]` for the step matrix (`π₂` = Lean pivot `1`) -/
 def Psi2' : ℝ :=
-  ∫ U, (1 + CChannel.pm1u (Setting.stepC B) U)
+  ∫ U, (1 + OneStep.pm1u (Setting.stepC B) U)
       * (piv (Setting.stepC B) 1 (by omega) U * Real.log (piv (Setting.stepC B) 1 (by omega) U)) ∂haarU
 
 /-- `∂_n ψ_{δ+e₁+ne₂}(A)|_{n=1} = Ψ₂′` (`hasDerivAt_psi_labL`, `Setting.psi_stepMat`) -/
@@ -742,7 +744,7 @@ theorem hasDerivAt_Psi2' (hB : IsUnit B.det) :
     funext fun n => Setting.psi_stepMat B _
   rw [e]
   have hp : ∀ V : UG (k + 2), Rqc.pivots (cj V (diagonal fun i => (Setting.stepEig B i : ℂ))) 0
-      = 1 + CChannel.pm1u (Setting.stepC B) V := fun V => by
+      = 1 + OneStep.pm1u (Setting.stepC B) V := fun V => by
     rw [show (0 : Fin (k + 2)) = ⟨0, Nat.succ_pos (k + 1)⟩ from rfl, Rqc.pivots_zero_of_pos]
     exact OneStep.entry_eq_one_add_u B V
   have hp1 : ∀ V : UG (k + 2), Rqc.pivots (cj V (diagonal fun i => (Setting.stepEig B i : ℂ))) 1
@@ -971,10 +973,10 @@ theorem P3_theta (B : Matrix (Fin d) (Fin d) ℂ)
 
 /-! ## The `m = 1` term in `q`-form -/
 
-/-- `τ(d−1)ρ₁/(2d²) ≤ τq/(3d²) + τε²/(10d)` (`ρ₁ = CChannel.ρ₁P`; `ε ≤ 1/33`) -/
+/-- `τ(d−1)ρ₁/(2d²) ≤ τq/(3d²) + τε²/(10d)` (`ρ₁ = OneStep.ρ₁P`; `ε ≤ 1/33`) -/
 theorem ρ₁P_term_q (hd : 1 ≤ d) (c : Fin d → ℝ) (hε : Rqc.PowerSums.ε c ≤ 1 / 33)
     (hp2 : 0 < Rqc.PowerSums.p c 2) {τ : ℝ} (hτ : 0 ≤ τ) :
-    τ * ((d : ℝ) - 1) * CChannel.ρ₁P d c / (2 * (d : ℝ) ^ 2)
+    τ * ((d : ℝ) - 1) * OneStep.ρ₁P d c / (2 * (d : ℝ) ^ 2)
       ≤ τ * (|Rqc.PowerSums.p c 3| / Rqc.PowerSums.p c 2) / (3 * (d : ℝ) ^ 2)
         + τ * Rqc.PowerSums.ε c ^ 2 / (10 * d) := by
   have hd' : (1 : ℝ) ≤ d := by exact_mod_cast hd
@@ -984,7 +986,7 @@ theorem ρ₁P_term_q (hd : 1 ≤ d) (c : Fin d → ℝ) (hε : Rqc.PowerSums.ε
   have hq0 : 0 ≤ q := div_nonneg (abs_nonneg _) hp2.le
   set a : ℝ := 2 * q / (3 * (d + 2)) with ha
   set X : ℝ := e ^ 2 / (6 * (1 - e) ^ 3) with hX
-  have hρ : CChannel.ρ₁P d c = a + X := rfl
+  have hρ : OneStep.ρ₁P d c = a + X := rfl
   have h1e : (32 / 33 : ℝ) ≤ 1 - e := by linarith
   have hX5 : X ≤ e ^ 2 / 5 := by
     rw [hX]
@@ -1016,4 +1018,4 @@ theorem ρ₁P_term_q (hd : 1 ≤ d) (c : Fin d → ℝ) (hε : Rqc.PowerSums.ε
     nlinarith
   linarith
 
-end Rate
+end Covariance

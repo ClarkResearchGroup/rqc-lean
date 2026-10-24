@@ -14,6 +14,8 @@ Proof of `NoisyStatement.TheoremN2`:
   `master_sets` for the start `Y = X_m(V₁)` (or empty if `tr Y = 0`), bounded uniformly by the worst case
   `y₀(Y) ≤ d − 1`;
 * `t < k`: Theorem N(1) explicit, by monotonicity.
+
+Headline label: `NoisyStatement.theoremN2` (the file-to-label table is in `Noisy/Proof.lean`).
 -/
 
 open Matrix MeasureTheory Rqc

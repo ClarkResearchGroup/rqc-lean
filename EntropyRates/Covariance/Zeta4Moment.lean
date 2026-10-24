@@ -17,9 +17,9 @@ import RqcLean.Haar.DiagMoments
   (Fubini `Rqc.integral_pi_cons`, `Z_cons`, `Zstep`, `4|ζZξ||Z²ξ²| ≤ ½ζ²Z²ξ² + 8Z⁴ξ⁴` pointwise);
 * `Mb_mono`, `Emu2sq_le`: `E μ₂(s)² ≤ E m̂₂(s)² ≤ ℳ(κs) ≤ ℳ(κt)` for `s ≤ t` (`Fluct.Em2sq_le_process`);
 * `zeta4_rec`: `u_{s+1} ≤ u_s + A√u_s + B`, `A = 6.5κ√ℳ/d²`, `B = 9c_b h₄ ℳ/d²` (Cauchy–Schwarz);
-* `zeta4` (`prop:zeta4`): `E ζ_t⁴ ≤ U = (3.25τ + 12.3ε√τ)² ℳ/d⁴` (`Rate.Ub`).
+* `zeta4` (`prop:zeta4`): `E ζ_t⁴ ≤ U = (3.25τ + 12.3ε√τ)² ℳ/d⁴` (`Covariance.Ub`).
 
-Deviation: the recursion starts at `s = 0` (`Z₀ = 1`, `Rate.Z_zero`) with `k = t` Bihari steps; the
+Deviation: the recursion starts at `s = 0` (`Z₀ = 1`, `Covariance.Z_zero`) with `k = t` Bihari steps; the
 note starts at `s = 1` (`Z₁ = 1`) with `k = t − 1` and then bounds `t − 1 ≤ t`. Same final bound.
 -/
 
@@ -28,7 +28,7 @@ open MeasureTheory Matrix Rqc Real
 
 noncomputable section
 
-namespace Rate
+namespace Covariance
 
 /-- **Lemma bihari** (discrete Bihari inequality) -/
 theorem bihari (A B : ℝ) (hA : 0 ≤ A) (hB : 0 ≤ B) (w : ℕ → ℝ) (h0 : w 0 = 0)
@@ -375,7 +375,7 @@ theorem Emu2sq_le (hd : 9 ≤ d) (hB : IsUnit B.det) (htr : (Setting.stepMat B).
     integral_mono hintmu2 hintm2 hstep
   have h2 : (∫ U, Walk.m2 B s U ^ 2 ∂Walk.P s)
       ≤ FluctSimple.Mb d (Rqc.PowerSums.κ d c * s) (Rqc.PowerSums.ε c) :=
-    Fluct.Em2sq_le_process B (CChannel.zeta4Facts d) hd hB htr hε s
+    Fluct.Em2sq_le_process B (OneStep.zeta4Facts d) hd hB htr hε s
   have h3 : FluctSimple.Mb d (Rqc.PowerSums.κ d c * s) (Rqc.PowerSums.ε c)
       ≤ FluctSimple.Mb d (Rqc.PowerSums.κ d c * t) (Rqc.PowerSums.ε c) := by
     have hd0' : (0:ℝ) < d := by exact_mod_cast hd0
@@ -653,4 +653,4 @@ theorem zeta4 (hd : 16 ≤ d) (hB : IsUnit B.det) (htr : (Setting.stepMat B).tra
     have := Real.sqrt_nonneg (√2 * Bc * (t : ℝ)); linarith [hXnonneg]
   exact pow_le_pow_left₀ hLHSnonneg hinner 2
 
-end Rate
+end Covariance

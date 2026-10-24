@@ -11,14 +11,14 @@ import RqcLean.Spectral.PowerSums
 Scalar lemmas (`bg_pow`: rate_note2 Lemma 6.1 with an error bound; `bg_delta`; `bg_deriv`: the split
 `tζ^{t−1}Φ − τℓe^{τL} = tζ^{t−1}(Φ − κℓ) + τℓ(ζ^{t−1} − e^{τL})`; `bg_GA_scalar`, `bg_GB_scalar`: one group
 evaluated; `bg_H`: harmonic weights; `bg_dims`: Weyl dimensions) and `bg_zetas` (the three partition values
-of `d = k + 3` from `Rate2.zeta_deg3_err`).
+of `d = k + 3` from `Coefficient.zeta_deg3_err`).
 -/
 
 open Real
 
 noncomputable section
 
-namespace Rate3
+namespace FirstOrderTerm
 
 /-! ## Scalar helpers -/
 
@@ -34,7 +34,7 @@ theorem bg_pow {ζ κ L Eb δb : ℝ} (t : ℕ) (hE : |ζ - (1 + κ * L)| ≤ Eb
   set e := ζ - (1 + κ * L) with he
   have hζ : ζ = 1 + κ * L + e := by rw [he]; ring
   have he0 : 0 ≤ |e| := abs_nonneg e
-  have h := Rate2.pow_sub_exp_le (κ := κ) (L := L) (e := e) t (by linarith)
+  have h := Coefficient.pow_sub_exp_le (κ := κ) (L := L) (e := e) t (by linarith)
   rw [← hζ] at h
   have ht0 : (0 : ℝ) ≤ t := Nat.cast_nonneg t
   have h1 : (|κ * L| + |e|) ^ 2 ≤ (|κ * L| + Eb) ^ 2 :=
@@ -283,7 +283,7 @@ theorem bg_H (k : ℕ) (hk : 16 ≤ k + 3) :
       ∧ 0 ≤ EulerMaclaurin.H (k + 3 - 2) - 5 / 2
       ∧ EulerMaclaurin.H (k + 3 - 2) - 5 / 2 ≤ 1.125 + Real.log ((k + 3 : ℕ) : ℝ)
       ∧ EulerMaclaurin.H (k + 3 - 2) - 5 / 2 ≤ 0.1354 * ((k + 3 : ℕ) : ℝ) := by
-  obtain ⟨hlo, hhi⟩ := Rate.cc_H_bounds (k + 3) (by omega)
+  obtain ⟨hlo, hhi⟩ := Covariance.cc_H_bounds (k + 3) (by omega)
   rw [show k + 3 - 1 = k + 2 by omega, show k + 3 - 2 = k + 1 by omega,
     show k + 3 + 1 = k + 4 by omega]
   rw [show k + 3 + 2 = k + 5 by omega] at hlo hhi ⊢
@@ -324,20 +324,20 @@ theorem bg_H (k : ℕ) (hk : 16 ≤ k + 3) :
 
 /-- the Weyl dimensions against `d³` (`d ≥ 16`) -/
 theorem bg_dims {D : ℝ} (hD : 16 ≤ D) :
-    0 ≤ Rate2.nW3 D ∧ Rate2.nW3 D ≤ 0.1993 * D ^ 3 ∧ Rate2.nW3 D * 2 ≤ 0.3986 * D ^ 3
-      ∧ 0 ≤ Rate2.nW21 D ∧ Rate2.nW21 D ≤ 1 / 3 * D ^ 3 ∧ Rate2.nW21 D * 1 ≤ 1 / 3 * D ^ 3
-      ∧ 0 ≤ Rate2.nW111 D ∧ Rate2.nW111 D ≤ 1 / 6 * D ^ 3
-      ∧ Rate2.nW111 D * (2 * (D + 1) / (D - 2)) ≤ 1 / 3 * D ^ 3
-      ∧ 0 ≤ Rate2.nW11 D * (D / 2) ∧ Rate2.nW11 D * (D / 2) ≤ 1 / 4 * D ^ 3 := by
-  unfold Rate2.nW3 Rate2.nW21 Rate2.nW111 Rate2.nW11
+    0 ≤ Coefficient.nW3 D ∧ Coefficient.nW3 D ≤ 0.1993 * D ^ 3 ∧ Coefficient.nW3 D * 2 ≤ 0.3986 * D ^ 3
+      ∧ 0 ≤ Coefficient.nW21 D ∧ Coefficient.nW21 D ≤ 1 / 3 * D ^ 3 ∧ Coefficient.nW21 D * 1 ≤ 1 / 3 * D ^ 3
+      ∧ 0 ≤ Coefficient.nW111 D ∧ Coefficient.nW111 D ≤ 1 / 6 * D ^ 3
+      ∧ Coefficient.nW111 D * (2 * (D + 1) / (D - 2)) ≤ 1 / 3 * D ^ 3
+      ∧ 0 ≤ Coefficient.nW11 D * (D / 2) ∧ Coefficient.nW11 D * (D / 2) ≤ 1 / 4 * D ^ 3 := by
+  unfold Coefficient.nW3 Coefficient.nW21 Coefficient.nW111 Coefficient.nW11
   have hD0 : 0 < D := by linarith
-  have h3 : Rate2.nW3 D ≤ 0.1993 * D ^ 3 := by
-    unfold Rate2.nW3
+  have h3 : Coefficient.nW3 D ≤ 0.1993 * D ^ 3 := by
+    unfold Coefficient.nW3
     rw [div_le_iff₀ (by norm_num)]
     have h1 : 0 ≤ 0.1958 * D ^ 2 - 3 * D - 2 := by
       nlinarith [mul_nonneg (by linarith : (0 : ℝ) ≤ D - 16) (by linarith : (0 : ℝ) ≤ D + 0.6782)]
     nlinarith [mul_nonneg hD0.le h1]
-  unfold Rate2.nW3 at h3
+  unfold Coefficient.nW3 at h3
   have e : D * (D - 1) * (D - 2) / 6 * (2 * (D + 1) / (D - 2)) = D * (D ^ 2 - 1) / 3 := by
     have : D - 2 ≠ 0 := by intro h; linarith
     field_simp; ring
@@ -367,55 +367,55 @@ section process
 variable {k : ℕ} (B : Matrix (Fin (k + 3)) (Fin (k + 3)) ℂ)
   (htr : (Setting.stepMat B).trace.re = (k + 3 : ℕ)) (hd : 16 ≤ k + 3)
   (hε : Rqc.PowerSums.ε (Setting.stepC B) ≤ 1 / 33) (hp2 : 0 < Rqc.PowerSums.p (Setting.stepC B) 2)
-  (t : ℕ) (hτd : Rate2.tau3 B t ≤ ((k + 3 : ℕ) : ℝ) / 8)
+  (t : ℕ) (hτd : Coefficient.tau3 B t ≤ ((k + 3 : ℕ) : ℝ) / 8)
 include htr hd hε hp2 hτd
 
 set_option maxHeartbeats 1600000 in
 /-- the three partition values: powers, distance to `1`, lower bounds, and the Brownian exponentials -/
 theorem bg_zetas :
     (∃ Δ : ℝ, 0 ≤ Δ ∧ Δ ≤ 1 / (1 - 0.0007) * (Rqc.PowerSums.κ (k + 3) (Setting.stepC B) * t
-          / ((k + 3 : ℕ) : ℝ) ^ 2 * (2 * Rate2.qq (Setting.stepC B)
+          / ((k + 3 : ℕ) : ℝ) ^ 2 * (2 * Coefficient.qq (Setting.stepC B)
             + 9 * Rqc.PowerSums.κ (k + 3) (Setting.stepC B))) ∧ Δ ≤ 0.0008
-        ∧ |Rate2.zeta3 B ^ t - exp (Rqc.PowerSums.κ (k + 3) (Setting.stepC B) * t
-            * Rate2.Lam3 ((k + 3 : ℕ) : ℝ))|
-          ≤ exp (Rqc.PowerSums.κ (k + 3) (Setting.stepC B) * t * Rate2.Lam3 ((k + 3 : ℕ) : ℝ)) * Δ)
+        ∧ |OneStep.zeta3 B ^ t - exp (Rqc.PowerSums.κ (k + 3) (Setting.stepC B) * t
+            * Coefficient.Lam3 ((k + 3 : ℕ) : ℝ))|
+          ≤ exp (Rqc.PowerSums.κ (k + 3) (Setting.stepC B) * t * Coefficient.Lam3 ((k + 3 : ℕ) : ℝ)) * Δ)
     ∧ (∃ Δ : ℝ, 0 ≤ Δ ∧ Δ ≤ 1 / (1 - 0.0007) * (Rqc.PowerSums.κ (k + 3) (Setting.stepC B) * t
-          / ((k + 3 : ℕ) : ℝ) ^ 2 * (1 * Rate2.qq (Setting.stepC B)
+          / ((k + 3 : ℕ) : ℝ) ^ 2 * (1 * Coefficient.qq (Setting.stepC B)
             + 0.036 * Rqc.PowerSums.κ (k + 3) (Setting.stepC B))) ∧ Δ ≤ 0.0008
-        ∧ |Rate2.zeta21 B ^ t - exp (Rqc.PowerSums.κ (k + 3) (Setting.stepC B) * t
-            * Rate2.Lam21 ((k + 3 : ℕ) : ℝ))|
-          ≤ exp (Rqc.PowerSums.κ (k + 3) (Setting.stepC B) * t * Rate2.Lam21 ((k + 3 : ℕ) : ℝ)) * Δ)
+        ∧ |OneStep.zeta21 B ^ t - exp (Rqc.PowerSums.κ (k + 3) (Setting.stepC B) * t
+            * Coefficient.Lam21 ((k + 3 : ℕ) : ℝ))|
+          ≤ exp (Rqc.PowerSums.κ (k + 3) (Setting.stepC B) * t * Coefficient.Lam21 ((k + 3 : ℕ) : ℝ)) * Δ)
     ∧ (∃ Δ : ℝ, 0 ≤ Δ ∧ Δ ≤ 1 / (1 - 0.0007) * (Rqc.PowerSums.κ (k + 3) (Setting.stepC B) * t
           / ((k + 3 : ℕ) : ℝ) ^ 2 * (2 * (((k + 3 : ℕ) : ℝ) + 1) / (((k + 3 : ℕ) : ℝ) - 2)
-            * Rate2.qq (Setting.stepC B) + 10.2 * Rqc.PowerSums.κ (k + 3) (Setting.stepC B)))
+            * Coefficient.qq (Setting.stepC B) + 10.2 * Rqc.PowerSums.κ (k + 3) (Setting.stepC B)))
         ∧ Δ ≤ 0.0008
-        ∧ |Rate2.zeta111 B ^ t - exp (Rqc.PowerSums.κ (k + 3) (Setting.stepC B) * t
-            * Rate2.Lam111 ((k + 3 : ℕ) : ℝ))|
-          ≤ exp (Rqc.PowerSums.κ (k + 3) (Setting.stepC B) * t * Rate2.Lam111 ((k + 3 : ℕ) : ℝ)) * Δ)
-    ∧ 1 ≤ Rate2.zeta3 B ∧ |1 - Rate2.zeta3 B| ≤ 3 * Rqc.PowerSums.κ (k + 3) (Setting.stepC B) / ((k + 3 : ℕ) : ℝ)
-    ∧ 0.9999 ≤ Rate2.zeta21 B
-    ∧ |1 - Rate2.zeta21 B| ≤ 0.2 * Rqc.PowerSums.κ (k + 3) (Setting.stepC B) / ((k + 3 : ℕ) : ℝ)
-    ∧ 0.9998 ≤ Rate2.zeta111 B
-    ∧ |1 - Rate2.zeta111 B| ≤ 3.2 * Rqc.PowerSums.κ (k + 3) (Setting.stepC B) / ((k + 3 : ℕ) : ℝ)
-    ∧ exp (Rqc.PowerSums.κ (k + 3) (Setting.stepC B) * t * Rate2.Lam3 ((k + 3 : ℕ) : ℝ)) ≤ 1.4557
-    ∧ exp (Rqc.PowerSums.κ (k + 3) (Setting.stepC B) * t * Rate2.Lam21 ((k + 3 : ℕ) : ℝ)) ≤ 1
-    ∧ exp (Rqc.PowerSums.κ (k + 3) (Setting.stepC B) * t * Rate2.Lam111 ((k + 3 : ℕ) : ℝ)) ≤ 1 := by
+        ∧ |OneStep.zeta111 B ^ t - exp (Rqc.PowerSums.κ (k + 3) (Setting.stepC B) * t
+            * Coefficient.Lam111 ((k + 3 : ℕ) : ℝ))|
+          ≤ exp (Rqc.PowerSums.κ (k + 3) (Setting.stepC B) * t * Coefficient.Lam111 ((k + 3 : ℕ) : ℝ)) * Δ)
+    ∧ 1 ≤ OneStep.zeta3 B ∧ |1 - OneStep.zeta3 B| ≤ 3 * Rqc.PowerSums.κ (k + 3) (Setting.stepC B) / ((k + 3 : ℕ) : ℝ)
+    ∧ 0.9999 ≤ OneStep.zeta21 B
+    ∧ |1 - OneStep.zeta21 B| ≤ 0.2 * Rqc.PowerSums.κ (k + 3) (Setting.stepC B) / ((k + 3 : ℕ) : ℝ)
+    ∧ 0.9998 ≤ OneStep.zeta111 B
+    ∧ |1 - OneStep.zeta111 B| ≤ 3.2 * Rqc.PowerSums.κ (k + 3) (Setting.stepC B) / ((k + 3 : ℕ) : ℝ)
+    ∧ exp (Rqc.PowerSums.κ (k + 3) (Setting.stepC B) * t * Coefficient.Lam3 ((k + 3 : ℕ) : ℝ)) ≤ 1.4557
+    ∧ exp (Rqc.PowerSums.κ (k + 3) (Setting.stepC B) * t * Coefficient.Lam21 ((k + 3 : ℕ) : ℝ)) ≤ 1
+    ∧ exp (Rqc.PowerSums.κ (k + 3) (Setting.stepC B) * t * Coefficient.Lam111 ((k + 3 : ℕ) : ℝ)) ≤ 1 := by
   have hκ0 : 0 < Rqc.PowerSums.κ (k + 3) (Setting.stepC B) := Rqc.PowerSums.κ_pos (by omega) _ hp2
   have hκε : Rqc.PowerSums.κ (k + 3) (Setting.stepC B) ≤ 1.004 * Rqc.PowerSums.ε (Setting.stepC B) ^ 2 :=
     PowerSums.κ_le_eps hd _
   have hε0 : 0 ≤ Rqc.PowerSums.ε (Setting.stepC B) := norm_nonneg _
-  have hq0 : 0 ≤ Rate2.qq (Setting.stepC B) := div_nonneg (abs_nonneg _) hp2.le
-  have hqε : Rate2.qq (Setting.stepC B) ≤ Rqc.PowerSums.ε (Setting.stepC B) := by
-    unfold Rate2.qq; rw [div_le_iff₀ hp2]; exact Rqc.PowerSums.abs_p3_le _
-  obtain ⟨e3, e21, e111⟩ := Rate2.zeta_deg3_err B htr (by omega) (by linarith) hp2
+  have hq0 : 0 ≤ Coefficient.qq (Setting.stepC B) := div_nonneg (abs_nonneg _) hp2.le
+  have hqε : Coefficient.qq (Setting.stepC B) ≤ Rqc.PowerSums.ε (Setting.stepC B) := by
+    unfold Coefficient.qq; rw [div_le_iff₀ hp2]; exact Rqc.PowerSums.abs_p3_le _
+  obtain ⟨e3, e21, e111⟩ := Coefficient.zeta_deg3_err B htr (by omega) (by linarith) hp2
   have hD16 : (16 : ℝ) ≤ ((k + 3 : ℕ) : ℝ) := by exact_mod_cast hd
   have hτd' : Rqc.PowerSums.κ (k + 3) (Setting.stepC B) * t ≤ ((k + 3 : ℕ) : ℝ) / 8 := hτd
   have ht0 : (0 : ℝ) ≤ t := Nat.cast_nonneg t
-  unfold Rate2.Lam3 Rate2.Lam21 Rate2.Lam111 at *
-  generalize Rate2.zeta3 B = z3 at *
-  generalize Rate2.zeta21 B = z21 at *
-  generalize Rate2.zeta111 B = z111 at *
-  generalize Rate2.qq (Setting.stepC B) = q at *
+  unfold Coefficient.Lam3 Coefficient.Lam21 Coefficient.Lam111 at *
+  generalize OneStep.zeta3 B = z3 at *
+  generalize OneStep.zeta21 B = z21 at *
+  generalize OneStep.zeta111 B = z111 at *
+  generalize Coefficient.qq (Setting.stepC B) = q at *
   generalize Rqc.PowerSums.ε (Setting.stepC B) = ε at *
   generalize Rqc.PowerSums.κ (k + 3) (Setting.stepC B) = κ at *
   generalize ((k + 3 : ℕ) : ℝ) = D at *
@@ -611,4 +611,4 @@ theorem bg_M {E ζ cE ζ0 : ℝ} (hE0 : 0 ≤ E) (hE : E ≤ cE) (hζ0 : 0 < ζ0
     E / ζ ≤ cE / ζ0 :=
   div_le_div₀ (hE0.trans hE) hE hζ0 hζ
 
-end Rate3
+end FirstOrderTerm

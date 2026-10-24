@@ -6,7 +6,7 @@ import RqcLean.Analysis.Entropy
 /-!
 # Noisy/TheoremA/SpectralConvergence: moments in `L²` ⇒ convergence of spectral statistics, in particular the entropy
 
-Module `Lemma12` of the Theorem A plan (`writeups/noisy/thmA_formal_plan.md`, §4; math: `moment_theorem.tex`,
+Module `Lemma12` (this file) of the Theorem A plan (`writeups/noisy/thmA_formal_plan.md`, §4; math: `moment_theorem.tex`,
 Lemma 12). Everything is stated for a *finite list* `x : Fin d → ℝ` of nonnegative numbers (the eigenvalues of
 `d X / tr X`) and a probability measure `μ` on `ℝ` supported in `[0, R]`
 (`μ (Iio 0) = 0`, `μ (Ioi R) = 0`), with `m_k = ∫ y^k dμ`.
@@ -40,7 +40,7 @@ noncomputable section
 
 namespace NoisyA
 
-namespace Lemma12
+namespace SpectralConvergence
 
 /-! ## 1. Entropy identity -/
 
@@ -531,7 +531,7 @@ theorem measure_Ioi_eq_zero_of_moments {μ : Measure ℝ} [IsProbabilityMeasure 
 theorem mt_one_of_pos {d : ℕ} {X : Mat d} (hT : 0 < X.trace.re) : mt 1 X = 1 := by
   simp [mt, hT.ne']
 
-end Lemma12
+end SpectralConvergence
 
 end NoisyA
 

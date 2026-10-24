@@ -23,7 +23,7 @@ open MeasureTheory Real
 
 noncomputable section
 
-namespace Rate4
+namespace AllTau
 
 section abstract
 
@@ -285,4 +285,4 @@ theorem cubic_abstract (hint : ∀ f : Ω → ℝ, Continuous f → Integrable f
 
 end cubic
 
-end Rate4
+end AllTau

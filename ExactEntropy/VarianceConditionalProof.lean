@@ -7,14 +7,14 @@ import RqcLean.Matrix.Klein
 import RqcLean.Haar.Poincare.Defs
 
 /-!
-# Proof of the variance bounds (Tier 1 and Tier 2)
+# Proof of the variance bounds (the `log²` bound and the moment bound)
 
 `ExactEntropyStatement.theoremVar1 : ExactEntropyStatement.TheoremVar1`
-(`ExactEntropy/VarianceConditionalStatement.lean`), from the library theorem `Variance.var_S_tier1`
+(`ExactEntropy/VarianceConditionalStatement.lean`), from the library theorem `Variance.var_S_logSq`
 (`ExactEntropy/Variance/LogSqBound.lean`).  Bridges:
 * `hs ↔ Rqc.hs`, `PoincareU' ↔ Rqc.PoincareU` (both definitional);
 * `VarS B t = Variance.pvar t (Sm ∘ Walk.X B t)` (`VarS_eq`, `ExactEntropy/Bridge.lean`);
-* `ε B ≤ 1/33` gives the eigenvalue bounds `|λᵢ(Bᴴ B) − 1| ≤ ε B` used by `var_S_tier1`.
+* `ε B ≤ 1/33` gives the eigenvalue bounds `|λᵢ(Bᴴ B) − 1| ≤ ε B` used by `var_S_logSq`.
 -/
 
 open Matrix MeasureTheory Real
@@ -38,13 +38,13 @@ theorem theoremVar1 : TheoremVar1 := by
     have h := norm_le_pi_norm (c B) i
     rwa [Real.norm_eq_abs] at h
   rw [VarS_eq B hB t]
-  exact Variance.var_S_tier1 hd ((PoincareU'_iff d).mp hP) B hε0 hε heig t
+  exact Variance.var_S_logSq hd ((PoincareU'_iff d).mp hP) B hε0 hε heig t
 
-/-- Tier 2 (Theorem B), from `Variance.var_S_tier2` (`ExactEntropy/Variance/MomentBound.lean`). -/
+/-- Moment bound (Theorem B), from `Variance.var_S_moment` (`ExactEntropy/Variance/MomentBound.lean`). -/
 theorem theoremVar2 : TheoremVar2 := by
   intro d B htr hd hP hε t τ θτ
   have hB : IsUnit B.det := isUnit_det_of_ε_lt_one B (hε.trans_lt (by norm_num))
   rw [VarS_eq B hB t]
-  exact Variance.var_S_tier2 hd ((PoincareU'_iff d).mp hP) B htr hε t
+  exact Variance.var_S_moment hd ((PoincareU'_iff d).mp hP) B htr hε t
 
 end ExactEntropyStatement

@@ -13,10 +13,10 @@ import RqcLean.Spectral.PowerSums
 # Rate note 2, §2: the exact decomposition and the moment errors (l. 145–193)
 
 * `decomp2` (**Lemma 2.1**): `E S_t − log d = E log Z − (T₂ − 3Cov(D̂,Z)) + E[Gζ³]`, `G = D̂/Z`
-  (pointwise `1/Z = 1 − ζ + ζ² − ζ³/Z` and `1 − ζ + ζ² = 3 − 3Z + Z²`; `Cov = Rate.covDZ`, whose
+  (pointwise `1/Z = 1 − ζ + ζ² − ζ³/Z` and `1 − ζ + ζ² = 3 − 3Z + Z²`; `Cov = Covariance.covDZ`, whose
   definition `E[D̂Z] − E D̂` makes the identity hold without `E Z = 1`);
 * `G_upper`, `G_good` (**Lemma 2.2**, good event): Jensen `G ≤ log(m̂₂/Z)`, and on `{Z ≥ 1/2}`
-  `−2/e ≤ G ≤ 2√2 m̂₂^{1/2}`; the bad-event bound `|G| ≤ d(1+Λ₀)` is `Rate.abs_G_le_of_small`;
+  `−2/e ≤ G ≤ 2√2 m̂₂^{1/2}`; the bad-event bound `|G| ≤ d(1+Λ₀)` is `Covariance.abs_G_le_of_small`;
 * `mom_abstract` (**Prop. 2.3**, abstract probability space): with `r₃ = log(1+ζ) − ζ + ζ²/2`,
   `|E log Z + Eζ²/2| + |E[Gζ³]| ≤ (2/3 + 2/e)√(𝒱𝒰) + 2√2 ℳ^{1/4}𝒰^{3/4} + 16(L + Λ₀ + 3/2)𝒰`
   (`ℳ^{1/4} = √√ℳ`, `𝒰^{3/4} = √𝒰 √√𝒰`); Cauchy–Schwarz, Hölder `(4, 4/3)`, Markov `P(𝒜) ≤ 16𝒰`;
@@ -31,7 +31,7 @@ open MeasureTheory ProbabilityTheory Matrix Real
 
 noncomputable section
 
-namespace Rate2
+namespace Coefficient
 
 /-! ## Lemma 2.1 -/
 
@@ -42,7 +42,7 @@ variable {d : ℕ} (B : Matrix (Fin d) (Fin d) ℂ)
 /-- **Lemma 2.1** (decomposition) -/
 theorem decomp2 (hd : 0 < d) (hB : IsUnit B.det) (t : ℕ) :
     ∫ U, Fluct.S B t U ∂Walk.P t - Real.log d
-      = ∫ U, Real.log (Walk.Z B t U) ∂Walk.P t - (T2 B t - 3 * Rate.covDZ B t)
+      = ∫ U, Real.log (Walk.Z B t U) ∂Walk.P t - (T2 B t - 3 * Covariance.covDZ B t)
         + ∫ U, Walk.Dhat B t U / Walk.Z B t U * (Walk.Z B t U - 1) ^ 3 ∂Walk.P t := by
   have hZpos : ∀ U, 0 < Walk.Z B t U := Fluct.Z_pos B hd hB t
   have hZne : ∀ U, Walk.Z B t U ≠ 0 := fun U => (hZpos U).ne'
@@ -90,7 +90,7 @@ theorem decomp2 (hd : 0 < d) (hB : IsUnit B.det) (t : ℕ) :
       integral_add h33 hDZ2i, integral_sub h3 h3', integral_const_mul, integral_const_mul]
     rfl
   rw [hS, hdiv]
-  unfold Rate.covDZ
+  unfold Covariance.covDZ
   ring
 
 /-! ## Lemma 2.2 -/
@@ -188,12 +188,12 @@ private theorem cub_r3_le (z : ℝ) (hz : -1 / 2 ≤ z) :
   rcases le_total 0 z with h | h
   · have hlo : 0 ≤ Real.log (1 + z) - z + z ^ 2 / 2 := by
       refine Rqc.nonneg_Ici_of_hasDerivAt_nonneg (f := fun y => Real.log (1 + y) - y + y ^ 2 / 2)
-        (f' := fun x => x ^ 2 / (1 + x)) (fun x hx => Rate4.pt_cub_hasDerivAt_r3 (by linarith))
+        (f' := fun x => x ^ 2 / (1 + x)) (fun x hx => AllTau.pt_cub_hasDerivAt_r3 (by linarith))
         (fun x hx => by positivity) (by simp) h
     have hhi : 0 ≤ z ^ 3 / 3 - (Real.log (1 + z) - z + z ^ 2 / 2) := by
       refine Rqc.nonneg_Ici_of_hasDerivAt_nonneg (f := fun y => y ^ 3 / 3 - (Real.log (1 + y) - y + y ^ 2 / 2))
         (f' := fun x => x ^ 2 - x ^ 2 / (1 + x)) (fun x hx => ?_) (fun x hx => ?_) (by simp) h
-      · have := ((hasDerivAt_pow 3 x).div_const 3).sub (Rate4.pt_cub_hasDerivAt_r3 (by linarith))
+      · have := ((hasDerivAt_pow 3 x).div_const 3).sub (AllTau.pt_cub_hasDerivAt_r3 (by linarith))
         convert this using 1
         push_cast; ring
       · have : x ^ 2 / (1 + x) ≤ x ^ 2 := div_le_self (sq_nonneg x) (by linarith)
@@ -202,7 +202,7 @@ private theorem cub_r3_le (z : ℝ) (hz : -1 / 2 ≤ z) :
     nlinarith [pow_nonneg h 3]
   · have hup : 0 ≤ -(Real.log (1 + z) - z + z ^ 2 / 2) := by
       refine Rqc.nonneg_Icc_of_hasDerivAt_nonpos (a := -1 / 2) (f := fun y => -(Real.log (1 + y) - y + y ^ 2 / 2))
-        (f' := fun x => -(x ^ 2 / (1 + x))) (fun x hx _ => (Rate4.pt_cub_hasDerivAt_r3 (by linarith)).neg)
+        (f' := fun x => -(x ^ 2 / (1 + x))) (fun x hx _ => (AllTau.pt_cub_hasDerivAt_r3 (by linarith)).neg)
         (fun x hx _ => ?_) (by simp) hz h
       have : 0 ≤ x ^ 2 / (1 + x) := div_nonneg (sq_nonneg x) (by linarith)
       linarith
@@ -211,7 +211,7 @@ private theorem cub_r3_le (z : ℝ) (hz : -1 / 2 ≤ z) :
         (f := fun y => (Real.log (1 + y) - y + y ^ 2 / 2) - 2 / 3 * y ^ 3)
         (f' := fun x => x ^ 2 / (1 + x) - 2 * x ^ 2) (fun x hx _ => ?_) (fun x hx hx0 => ?_)
         (by simp) hz h
-      · have := (Rate4.pt_cub_hasDerivAt_r3 (by linarith)).sub ((hasDerivAt_pow 3 x).const_mul (2 / 3))
+      · have := (AllTau.pt_cub_hasDerivAt_r3 (by linarith)).sub ((hasDerivAt_pow 3 x).const_mul (2 / 3))
         convert this using 1
         push_cast; ring
       · have h1 : 0 < 1 + x := by linarith
@@ -449,9 +449,9 @@ set_option maxHeartbeats 1000000 in
 `(2/3 + 2/e)·0.7528 ≤ 1.06`, `2√2 ≤ 2.83` -/
 theorem mom_scalar (d τ ε Λ0 : ℝ) (hd : 16 ≤ d) (hτ : 0 ≤ τ) (hτd : τ ≤ d / 8) (hε0 : 0 ≤ ε)
     (hε : ε ≤ 1 / 33) (hΛ0 : 0 ≤ Λ0) (hΛ : Λ0 ≤ 0.511 * τ) :
-    (2 / 3 + 2 / exp 1) * √(FluctSimple.Vb d τ * Rate.Ub d τ ε)
-        + 2 * √2 * √(√(FluctSimple.Mb d τ ε)) * (√(Rate.Ub d τ ε) * √(√(Rate.Ub d τ ε)))
-        + 16 * (d * (1 + Λ0) + Λ0 + 3 / 2) * Rate.Ub d τ ε
+    (2 / 3 + 2 / exp 1) * √(FluctSimple.Vb d τ * Covariance.Ub d τ ε)
+        + 2 * √2 * √(√(FluctSimple.Mb d τ ε)) * (√(Covariance.Ub d τ ε) * √(√(Covariance.Ub d τ ε)))
+        + 16 * (d * (1 + Λ0) + Λ0 + 3 / 2) * Covariance.Ub d τ ε
       ≤ Rm τ / d ^ 3 := by
   have hd0 : 0 < d := by linarith
   have hsτ : 0 ≤ √τ := Real.sqrt_nonneg _
@@ -466,22 +466,22 @@ theorem mom_scalar (d τ ε Λ0 : ℝ) (hd : 16 ≤ d) (hτ : 0 ≤ τ) (hτd : 
   have hM0 : 0 ≤ M := by rw [hM]; unfold FluctSimple.Mb; positivity
   have hMT : M ≤ T := Mb_le_MT d τ ε hd hτ hτd hε0 hε
   have hT0 : 0 ≤ T := hM0.trans hMT
-  have hUb : Rate.Ub d τ ε = a ^ 2 * M / d ^ 4 := rfl
-  have hU0 : 0 ≤ Rate.Ub d τ ε := by rw [hUb]; positivity
+  have hUb : Covariance.Ub d τ ε = a ^ 2 * M / d ^ 4 := rfl
+  have hU0 : 0 ≤ Covariance.Ub d τ ε := by rw [hUb]; positivity
   set U' := s ^ 2 * T / d ^ 4 with hU'
-  have hUU' : Rate.Ub d τ ε ≤ U' := by
+  have hUU' : Covariance.Ub d τ ε ≤ U' := by
     rw [hUb, hU']
     gcongr
   -- `𝒱`
   have hV := FluctSimple.Vb_le d τ hd hτd
   -- term 1
-  have hT1a : √(FluctSimple.Vb d τ * Rate.Ub d τ ε) ≤ 0.7528 * τ * s * √T / d ^ 3 := by
+  have hT1a : √(FluctSimple.Vb d τ * Covariance.Ub d τ ε) ≤ 0.7528 * τ * s * √T / d ^ 3 := by
     rw [Real.sqrt_le_iff]
     refine ⟨by positivity, ?_⟩
     have e1 : (0.7528 * τ * s * √T / d ^ 3) ^ 2 = 0.7528 ^ 2 * (τ ^ 2 * s ^ 2 * T / d ^ 6) := by
       rw [div_pow, mul_pow, mul_pow, mul_pow, Real.sq_sqrt hT0]; ring
-    have e2 : FluctSimple.Vb d τ * Rate.Ub d τ ε ≤ 0.5667 * (τ ^ 2 * s ^ 2 * T / d ^ 6) := by
-      calc FluctSimple.Vb d τ * Rate.Ub d τ ε ≤ (0.5667 * τ ^ 2 / d ^ 2) * U' :=
+    have e2 : FluctSimple.Vb d τ * Covariance.Ub d τ ε ≤ 0.5667 * (τ ^ 2 * s ^ 2 * T / d ^ 6) := by
+      calc FluctSimple.Vb d τ * Covariance.Ub d τ ε ≤ (0.5667 * τ ^ 2 / d ^ 2) * U' :=
             mul_le_mul hV hUU' hU0 (by positivity)
         _ = 0.5667 * (τ ^ 2 * s ^ 2 * T / d ^ 6) := by
             rw [hU']; field_simp
@@ -490,10 +490,10 @@ theorem mom_scalar (d τ ε Λ0 : ℝ) (hd : 16 ≤ d) (hτ : 0 ≤ τ) (hτd : 
   have he : (2 : ℝ) / exp 1 ≤ 0.7358 := by
     rw [div_le_iff₀ (exp_pos 1)]; linarith [Real.exp_one_gt_d9]
   have hc0 : 0 ≤ 2 / 3 + 2 / exp 1 := by positivity
-  have hT1 : (2 / 3 + 2 / exp 1) * √(FluctSimple.Vb d τ * Rate.Ub d τ ε)
+  have hT1 : (2 / 3 + 2 / exp 1) * √(FluctSimple.Vb d τ * Covariance.Ub d τ ε)
       ≤ 1.06 * τ * s * √T / d ^ 3 := by
     have hX : 0 ≤ τ * s * √T / d ^ 3 := by positivity
-    calc (2 / 3 + 2 / exp 1) * √(FluctSimple.Vb d τ * Rate.Ub d τ ε)
+    calc (2 / 3 + 2 / exp 1) * √(FluctSimple.Vb d τ * Covariance.Ub d τ ε)
         ≤ (2 / 3 + 2 / exp 1) * (0.7528 * τ * s * √T / d ^ 3) :=
           mul_le_mul_of_nonneg_left hT1a hc0
       _ = ((2 / 3 + 2 / exp 1) * 0.7528) * (τ * s * √T / d ^ 3) := by ring
@@ -501,7 +501,7 @@ theorem mom_scalar (d τ ε Λ0 : ℝ) (hd : 16 ≤ d) (hτ : 0 ≤ τ) (hτd : 
           apply mul_le_mul_of_nonneg_right _ hX; nlinarith
       _ = 1.06 * τ * s * √T / d ^ 3 := by ring
   -- term 2
-  have hT2a : √(√M) * (√(Rate.Ub d τ ε) * √(√(Rate.Ub d τ ε))) ≤ √(√T) * (√U' * √(√U')) := by
+  have hT2a : √(√M) * (√(Covariance.Ub d τ ε) * √(√(Covariance.Ub d τ ε))) ≤ √(√T) * (√U' * √(√U')) := by
     gcongr
   have hT2b : √(√T) * (√U' * √(√U')) = s * √s * T / d ^ 3 := by
     set m := √(√T) with hm
@@ -520,22 +520,22 @@ theorem mom_scalar (d τ ε Λ0 : ℝ) (hd : 16 ≤ d) (hτ : 0 ≤ τ) (hτd : 
   have h2s : 2 * √2 ≤ 2.83 := by
     have : √2 ≤ 1.415 := by rw [Real.sqrt_le_left (by norm_num)]; norm_num
     linarith
-  have hT2 : 2 * √2 * √(√M) * (√(Rate.Ub d τ ε) * √(√(Rate.Ub d τ ε)))
+  have hT2 : 2 * √2 * √(√M) * (√(Covariance.Ub d τ ε) * √(√(Covariance.Ub d τ ε)))
       ≤ 2.83 * (s * √s) * T / d ^ 3 := by
-    have hX : 0 ≤ √(√M) * (√(Rate.Ub d τ ε) * √(√(Rate.Ub d τ ε))) := by positivity
-    calc 2 * √2 * √(√M) * (√(Rate.Ub d τ ε) * √(√(Rate.Ub d τ ε)))
-        = 2 * √2 * (√(√M) * (√(Rate.Ub d τ ε) * √(√(Rate.Ub d τ ε)))) := by ring
+    have hX : 0 ≤ √(√M) * (√(Covariance.Ub d τ ε) * √(√(Covariance.Ub d τ ε))) := by positivity
+    calc 2 * √2 * √(√M) * (√(Covariance.Ub d τ ε) * √(√(Covariance.Ub d τ ε)))
+        = 2 * √2 * (√(√M) * (√(Covariance.Ub d τ ε) * √(√(Covariance.Ub d τ ε)))) := by ring
       _ ≤ 2.83 * (s * √s * T / d ^ 3) := by
           apply mul_le_mul h2s (hT2a.trans hT2b.le) hX (by norm_num)
       _ = 2.83 * (s * √s) * T / d ^ 3 := by ring
   -- term 3
-  have hT3 : 16 * (d * (1 + Λ0) + Λ0 + 3 / 2) * Rate.Ub d τ ε
+  have hT3 : 16 * (d * (1 + Λ0) + Λ0 + 3 / 2) * Covariance.Ub d τ ε
       ≤ (17.5 + 8.7 * τ) * s ^ 2 * T / d ^ 3 := by
     have hc : 0 ≤ 16 * (d * (1 + Λ0) + Λ0 + 3 / 2) := by positivity
     have hk : 16 * (d * (1 + Λ0) + Λ0 + 3 / 2) ≤ (17.5 + 8.7 * τ) * d := by
       nlinarith [mul_le_mul_of_nonneg_left hΛ hd0.le, mul_nonneg (by linarith : 0 ≤ d - 16)
         (by linarith : 0 ≤ Λ0 + 3 / 2)]
-    calc 16 * (d * (1 + Λ0) + Λ0 + 3 / 2) * Rate.Ub d τ ε
+    calc 16 * (d * (1 + Λ0) + Λ0 + 3 / 2) * Covariance.Ub d τ ε
         ≤ 16 * (d * (1 + Λ0) + Λ0 + 3 / 2) * U' := mul_le_mul_of_nonneg_left hUU' hc
       _ = 16 * (d * (1 + Λ0) + Λ0 + 3 / 2) * (s ^ 2 * T) / d ^ 4 := by rw [hU']; ring
       _ ≤ (17.5 + 8.7 * τ) * d * (s ^ 2 * T) / d ^ 4 := by
@@ -583,12 +583,12 @@ theorem mom_bound {d : ℕ} (B : Matrix (Fin d) (Fin d) ℂ) (hB : IsUnit B.det)
     (Walk.integrable_of_continuous_path (hGc.mul ((hZc.sub continuous_const).pow 3)))
     (Walk.integrable_of_continuous_path (hmc.pow 2)) hm2nn
     (fun U hU => G_good B hd0 hB t U hU) _ (mul_nonneg (Nat.cast_nonneg d) (by linarith))
-    (fun U hU => Rate.abs_G_le_of_small B hd0 hB t U hU)
+    (fun U hU => Covariance.abs_G_le_of_small B hd0 hB t U hU)
     _ _ _ (Fluct.intZsq_le B (by omega) hB htr (hε.trans (by norm_num)) t)
-    (Rate.zeta4 B hd hB htr hε t)
-    (Fluct.Em2sq_le_process B (CChannel.zeta4Facts d) (by omega) hB htr hε t)
+    (Covariance.zeta4 B hd hB htr hε t)
+    (Fluct.Em2sq_le_process B (OneStep.zeta4Facts d) (by omega) hB htr hε t)
   have hdR : (16 : ℝ) ≤ d := by exact_mod_cast hd
   have hsc := mom_scalar d τ ε Λ0 hdR hτ0 hτd hε0 hε hΛ0nn hΛ0le
   exact habs.trans hsc
 
-end Rate2
+end Coefficient

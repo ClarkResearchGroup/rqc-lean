@@ -5,7 +5,7 @@ import ExactEntropy.MeanAllTauStatement
 # Concentration of `S_t` with the log-free bounds (self-contained statement)
 
 Imports only `ExactEntropy/Statement.lean` and `ExactEntropy/MeanAllTauStatement.lean` (which imports
-only `Statement.lean` and `VarianceStatementFinal3.lean`).  `od_note.tex`, Theorem conc: for
+only `Statement.lean` and `VarianceLogFreeStatement.lean`).  `od_note.tex`, Theorem conc: for
 `16 ≤ d`, `ε ≤ 1/33`, `p₂ > 0`, `t ≥ 1`, `τ = κ t` and `x > β = betaOd d ε τ`,
 
   `P(|S_t − (log d − D(τ))| ≥ x) ≤ VS3 d ε τ / (x − β)²`.

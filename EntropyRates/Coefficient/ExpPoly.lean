@@ -29,7 +29,7 @@ open Real Finset
 
 noncomputable section
 
-namespace Rate2.ExpPoly
+namespace Coefficient.ExpPoly
 
 /-- one term `c ξ^a ι^b e^{ξ(al + be·ι)}` -/
 structure Term where
@@ -442,4 +442,4 @@ theorem abs_eval_le {l : List Term} {k : ℕ} (N K : ℕ) {ρ : ℚ}
   rw [abs_le]
   constructor <;> linarith
 
-end Rate2.ExpPoly
+end Coefficient.ExpPoly

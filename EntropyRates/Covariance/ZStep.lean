@@ -18,7 +18,7 @@ import RqcLean.Haar.Twirl2Real
 
 **Which step is peeled.** In Lean `W_{t+1}(U) = W_t(Fin.tail U) · (U 0 · B)` (`Walk.W_succ`): the
 coordinate `U 0` is the *first* (oldest) step, applied first, and `X_{t+1}(cons u V) =
-B† u† X_t(V) u B = HaarTwirl.step B u (X_t V)` (`Walk.X_cons`). Hence
+B† u† X_t(V) u B = HaarStep.step B u (X_t V)` (`Walk.X_cons`). Hence
 `Z_{t+1}(cons u V) = Z_t(V)(1 + ξ(u, X_t V))`, `ξ(u, M) = tr((BB† − 1) u†Mu)/tr M` (`Z_cons`), and by
 Fubini on `Measure.pi` (`Rqc.integral_pi_cons`, template: the proof of `Walk.mult`) all conditional moments
 are Haar integrals over `u` with `M = X_t(V)` frozen. This is the note's martingale step read in
@@ -43,7 +43,7 @@ open scoped ComplexOrder
 
 noncomputable section
 
-namespace Rate
+namespace Covariance
 
 variable {d : ℕ} (B : Matrix (Fin d) (Fin d) ℂ)
 
@@ -75,7 +75,7 @@ theorem Z_cons (hd : 0 < d) (hB : IsUnit B.det) (t : ℕ) (u : UG d) (V : Fin t 
     refine Finset.sum_pos (fun i _ => ?_) Finset.univ_nonempty
     simpa using hPD.eigenvalues_pos i
   unfold Walk.Z
-  rw [Rqc.specSum_id hPD1.1, Rqc.specSum_id hPD.1, Walk.X_cons B t u V, HaarTwirl.trace_step]
+  rw [Rqc.specSum_id hPD1.1, Rqc.specSum_id hPD.1, Walk.X_cons B t u V, HaarStep.trace_step]
   set N : Matrix (Fin d) (Fin d) ℂ :=
     star (u : Matrix (Fin d) (Fin d) ℂ) * Walk.X B t V * (u : Matrix (Fin d) (Fin d) ℂ) with hNdef
   have htrN : N.trace = (Walk.X B t V).trace := by
@@ -457,4 +457,4 @@ theorem continuous_mu2 (hB : IsUnit B.det) (t : ℕ) : Continuous (mu2 B t) := b
   unfold mu2
   exact (Walk.continuous_m2 B hB t).sub ((Walk.continuous_Z B hB t).pow 2)
 
-end Rate
+end Covariance

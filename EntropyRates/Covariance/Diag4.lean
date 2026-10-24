@@ -14,7 +14,7 @@ open MeasureTheory Rqc
 
 noncomputable section
 
-namespace Rate
+namespace Covariance
 
 variable {d : ℕ} {c : Fin d → ℝ}
 
@@ -33,4 +33,4 @@ theorem cb_le (d : ℝ) (hd : 16 ≤ d) : 0 ≤ fourthMomentConst d ∧ fourthMo
   · rw [div_le_iff₀ hden]
     nlinarith [sq_nonneg (d - 16), hd]
 
-end Rate
+end Covariance

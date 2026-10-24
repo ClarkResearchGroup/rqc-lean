@@ -23,7 +23,7 @@ open scoped ComplexOrder
 
 noncomputable section
 
-namespace Od
+namespace LogFree
 
 variable {d : ℕ}
 
@@ -170,4 +170,4 @@ theorem EdG_le (B : Mat) (hd : 16 ≤ d) (htr : (Bᴴ * B).trace.re = d)
       = (867 / 100 : ℝ) * a ^ (3 / 2 : ℝ) * ∫ V, mhn (Walk.X B t V) ∂Walk.P t := rfl
   linarith
 
-end Od
+end LogFree

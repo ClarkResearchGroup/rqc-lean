@@ -14,7 +14,7 @@ import RqcLean.Haar.DiagMoments
 |---|---|---|---|---|
 | (2) | `3.163ε²` | `2.137` | `2.021κ` | `theta2_sharp` (new) |
 | (11) | `3.175ε²` | `2.173` | `2.86κ` | `theta11_sharp` (new) |
-| (1) | `1.037ε²` | `1.002` | `0.008ε²` | `Rate.P3_theta` (proved) |
+| (1) | `1.037ε²` | `1.002` | `0.008ε²` | `Covariance.P3_theta` (proved) |
 
 **Deviation (paper slip, harmless):** the note's table (and `assemble3.py`) has `3.162`, `2.136`, `2.02κ`, `2.172`;
 the evaluated expressions of rate_note2 Lemma 5.2 at `d = 16`, `ε = 1/33` are `3.16206`, `2.13605`, `2.02007κ`,
@@ -22,7 +22,7 @@ the evaluated expressions of rate_note2 Lemma 5.2 at `d = 16`, `ε = 1/33` are `
 with them (the only visible changes: `β` ε²-part `8.4257 → 8.426`, `ΔE[D̂ζ²]` ε²-part `9.946 → 9.947`; `b′ = 15.391`).
 
 These are sharper than the log forms `bulk2_theta`/`bulk11_theta` of rate note 2 (`3.18ε²`, `(2.2q + 2.9κ)`; not formalised, not
-needed for `Main.main_eps2`). Proof: from `Rate2.bulk2`/`bulk11` (l. rate_note2 503–507), keeping the
+needed for `Main.main_eps2`). Proof: from `Coefficient.bulk2`/`bulk11` (l. rate_note2 503–507), keeping the
 unrounded `ν_μ`, `A_μ/ζ_*`, `2Λ̄²κ(1+A_μq/(Λ̄d))²/ζ_*²`.
 In the Lean proof (`th_core`) `A_μ = 2` (both `2|g₃|+|k₃|` and `2|g₃|+|k₁₁₁|+|l₃|` are `≤ 2qκ/d²` for `d ≥ 6`),
 `Λ̄₂ = 1`, `Λ̄₁₁ = 19/16`, `1/ζ_m ≤ 1.001`: `ν ≤ 3.1622ε², 3.1744ε²`, `A ≤ 2.002`, `B ≤ 2.0192κ, 2.8440κ`.
@@ -32,7 +32,7 @@ open Real
 
 noncomputable section
 
-namespace Rate3
+namespace FirstOrderTerm
 
 variable {d : ℕ} (B : Matrix (Fin d) (Fin d) ℂ)
 
@@ -170,9 +170,9 @@ theorem theta2_sharp (htr : (Setting.stepMat B).trace.re = d) (hd : 16 ≤ d)
     let κ := Rqc.PowerSums.κ d (Setting.stepC B)
     let τ := κ * t
     let ε := Rqc.PowerSums.ε (Setting.stepC B)
-    let q := Rate2.qq (Setting.stepC B)
-    0 < Rate2.Psi2 B m ∧ 0 < OneStep.zeta B m ∧
-      |t * Real.log (Rate2.Psi2 B m / OneStep.zeta B m) - τ * ((d : ℝ) - 3) / (d : ℝ) ^ 2|
+    let q := Coefficient.qq (Setting.stepC B)
+    0 < Coefficient.Psi2 B m ∧ 0 < OneStep.zeta B m ∧
+      |t * Real.log (Coefficient.Psi2 B m / OneStep.zeta B m) - τ * ((d : ℝ) - 3) / (d : ℝ) ^ 2|
         ≤ xm d τ m * (3.163 * ε ^ 2) + τ / (d : ℝ) ^ 2 * (2.137 * q + 2.021 * κ) := by
   intro κ τ ε q
   set c := Setting.stepC B with hc
@@ -188,26 +188,26 @@ theorem theta2_sharp (htr : (Setting.stepMat B).trace.re = d) (hd : 16 ≤ d)
   have hD0 : (0 : ℝ) < d := by linarith
   have hm3 : (3 : ℝ) ≤ m := by exact_mod_cast (show 3 ≤ m by omega)
   have hmd' : (m : ℝ) ≤ d := by exact_mod_cast hmd
-  obtain ⟨hz1, hz2, hz3⟩ := Rate.zeta_bounds B htr (by omega) hε hp2 m (by omega) hmd
+  obtain ⟨hz1, hz2, hz3⟩ := Covariance.zeta_bounds B htr (by omega) hε hp2 m (by omega) hmd
   have hN0 : 0 ≤ κ * ((m : ℝ) - 1) / d := by
     have : 0 ≤ (m : ℝ) - 1 := by linarith
     positivity
   have hN : κ * ((m : ℝ) - 1) / d ≤ κ := by
     rw [div_le_iff₀ hD0]; exact mul_le_mul_of_nonneg_left (by linarith) hκ0
-  have hR : 3 * Rate2.epsP c * Rqc.DiagMoments.omg d c * ((m : ℝ) - 1)
+  have hR : 3 * Coefficient.epsP c * Rqc.DiagMoments.omg d c * ((m : ℝ) - 1)
       ≤ 3 * (33 / 32 * ε ^ 2) * (κ * ((m : ℝ) - 1) / d) := by
-    have h1 : Rate2.epsP c ≤ 33 / 32 * ε ^ 2 := by
+    have h1 : Coefficient.epsP c ≤ 33 / 32 * ε ^ 2 := by
       show ε ^ 2 / (1 - ε) ≤ _
       rw [div_le_iff₀ (by linarith)]; nlinarith
     have e1 : Rqc.DiagMoments.omg d c * ((m : ℝ) - 1) = κ * ((m : ℝ) - 1) / d := by
       show κ / d * _ = _; ring
     have := mul_le_mul_of_nonneg_right h1 hN0
-    have e2 : 3 * Rate2.epsP c * Rqc.DiagMoments.omg d c * ((m : ℝ) - 1)
-        = 3 * (Rate2.epsP c * (Rqc.DiagMoments.omg d c * ((m : ℝ) - 1))) := by ring
+    have e2 : 3 * Coefficient.epsP c * Rqc.DiagMoments.omg d c * ((m : ℝ) - 1)
+        = 3 * (Coefficient.epsP c * (Rqc.DiagMoments.omg d c * ((m : ℝ) - 1))) := by ring
     rw [e2, e1]; linarith
-  obtain ⟨hg, -, hk, hl, hk111⟩ := Rate2.abs_deg3_le (c := c) (by omega) hp2
-  have hb := Rate2.bulk2 B htr (by omega) hε m hm hmd
-  set PP := Rate2.Psi2 B m
+  obtain ⟨hg, -, hk, hl, hk111⟩ := Coefficient.abs_deg3_le (c := c) (by omega) hp2
+  have hb := Coefficient.bulk2 B htr (by omega) hε m hm hmd
+  set PP := Coefficient.Psi2 B m
   set lam : ℝ := κ * ((d : ℝ) - 3) / (d : ℝ) ^ 2 with hlam_def
   have hlam : |lam| ≤ 1 * κ / d := by
     have hd3 : (0 : ℝ) ≤ (d : ℝ) - 3 := by linarith
@@ -256,9 +256,9 @@ theorem theta11_sharp (htr : (Setting.stepMat B).trace.re = d) (hd : 16 ≤ d)
     let κ := Rqc.PowerSums.κ d (Setting.stepC B)
     let τ := κ * t
     let ε := Rqc.PowerSums.ε (Setting.stepC B)
-    let q := Rate2.qq (Setting.stepC B)
-    0 < Rate2.Psi11 B m ∧ 0 < OneStep.zeta B m ∧
-      |t * Real.log (Rate2.Psi11 B m / OneStep.zeta B m) + τ * ((d : ℝ) + 3) / (d : ℝ) ^ 2|
+    let q := Coefficient.qq (Setting.stepC B)
+    0 < Coefficient.Psi11 B m ∧ 0 < OneStep.zeta B m ∧
+      |t * Real.log (Coefficient.Psi11 B m / OneStep.zeta B m) + τ * ((d : ℝ) + 3) / (d : ℝ) ^ 2|
         ≤ xm d τ m * (3.175 * ε ^ 2) + τ / (d : ℝ) ^ 2 * (2.173 * q + 2.86 * κ) := by
   intro κ τ ε q
   set c := Setting.stepC B with hc
@@ -274,26 +274,26 @@ theorem theta11_sharp (htr : (Setting.stepMat B).trace.re = d) (hd : 16 ≤ d)
   have hD0 : (0 : ℝ) < d := by linarith
   have hm3 : (3 : ℝ) ≤ m := by exact_mod_cast (show 3 ≤ m by omega)
   have hmd' : (m : ℝ) ≤ d := by exact_mod_cast hmd
-  obtain ⟨hz1, hz2, hz3⟩ := Rate.zeta_bounds B htr (by omega) hε hp2 m (by omega) hmd
+  obtain ⟨hz1, hz2, hz3⟩ := Covariance.zeta_bounds B htr (by omega) hε hp2 m (by omega) hmd
   have hN0 : 0 ≤ κ * ((m : ℝ) - 1) / d := by
     have : 0 ≤ (m : ℝ) - 1 := by linarith
     positivity
   have hN : κ * ((m : ℝ) - 1) / d ≤ κ := by
     rw [div_le_iff₀ hD0]; exact mul_le_mul_of_nonneg_left (by linarith) hκ0
-  have hR : 3 * Rate2.epsP c * Rqc.DiagMoments.omg d c * ((m : ℝ) - 1)
+  have hR : 3 * Coefficient.epsP c * Rqc.DiagMoments.omg d c * ((m : ℝ) - 1)
       ≤ 3 * (33 / 32 * ε ^ 2) * (κ * ((m : ℝ) - 1) / d) := by
-    have h1 : Rate2.epsP c ≤ 33 / 32 * ε ^ 2 := by
+    have h1 : Coefficient.epsP c ≤ 33 / 32 * ε ^ 2 := by
       show ε ^ 2 / (1 - ε) ≤ _
       rw [div_le_iff₀ (by linarith)]; nlinarith
     have e1 : Rqc.DiagMoments.omg d c * ((m : ℝ) - 1) = κ * ((m : ℝ) - 1) / d := by
       show κ / d * _ = _; ring
     have := mul_le_mul_of_nonneg_right h1 hN0
-    have e2 : 3 * Rate2.epsP c * Rqc.DiagMoments.omg d c * ((m : ℝ) - 1)
-        = 3 * (Rate2.epsP c * (Rqc.DiagMoments.omg d c * ((m : ℝ) - 1))) := by ring
+    have e2 : 3 * Coefficient.epsP c * Rqc.DiagMoments.omg d c * ((m : ℝ) - 1)
+        = 3 * (Coefficient.epsP c * (Rqc.DiagMoments.omg d c * ((m : ℝ) - 1))) := by ring
     rw [e2, e1]; linarith
-  obtain ⟨hg, -, hk, hl, hk111⟩ := Rate2.abs_deg3_le (c := c) (by omega) hp2
-  have hb := Rate2.bulk11 B htr (by omega) hε hp2 m hm hmd
-  set PP := Rate2.Psi11 B m
+  obtain ⟨hg, -, hk, hl, hk111⟩ := Coefficient.abs_deg3_le (c := c) (by omega) hp2
+  have hb := Coefficient.bulk11 B htr (by omega) hε hp2 m hm hmd
+  set PP := Coefficient.Psi11 B m
   set lam : ℝ := -(κ * ((d : ℝ) + 3) / (d : ℝ) ^ 2) with hlam_def
   have hlam : |lam| ≤ 19 / 16 * κ / d := by
     rw [hlam_def, abs_neg, abs_of_nonneg (by positivity)]
@@ -305,7 +305,7 @@ theorem theta11_sharp (htr : (Setting.stepMat B).trace.re = d) (hd : 16 ≤ d)
   have hzb : |PP - OneStep.zeta B m - lam| ≤ 2 * q * (κ / (d : ℝ) ^ 2)
       + 3 * (33 / 32 * ε ^ 2) * (κ * ((m : ℝ) - 1) / d) := by
     have hb' : |PP - OneStep.zeta B m - lam| ≤ 2 * |Rqc.DiagMoments.g3 d c| + |Rqc.DiagMoments.k111 d c| + |Rqc.DiagMoments.l3 d c|
-        + 3 * Rate2.epsP c * Rqc.DiagMoments.omg d c * ((m : ℝ) - 1) := by
+        + 3 * Coefficient.epsP c * Rqc.DiagMoments.omg d c * ((m : ℝ) - 1) := by
       rw [hlam_def, sub_neg_eq_add]; exact hb
     refine hb'.trans ?_
     have hA : 2 * |Rqc.DiagMoments.g3 d c| + |Rqc.DiagMoments.k111 d c| + |Rqc.DiagMoments.l3 d c| ≤ 2 * q * (κ / (d : ℝ) ^ 2) := by
@@ -341,4 +341,4 @@ theorem theta11_sharp (htr : (Setting.stepMat B).trace.re = d) (hd : 16 ≤ d)
   rw [e1, e2, abs_mul, Nat.abs_cast]
   exact mul_le_mul_of_nonneg_left hcore (Nat.cast_nonneg t)
 
-end Rate3
+end FirstOrderTerm

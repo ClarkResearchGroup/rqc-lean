@@ -10,11 +10,11 @@ import RqcLean.Haar.Twirl3
 
 Helper file for `Coefficient/BulkLabels.lean` (`bulk2`, `bulk11`). Everything is stated for a general
 `c : Fin d → ℝ` with `Σ c = 0`, `ε < 1`, `C̃ = Rqc.Cubic.Ct c U`, the 0-indexed pivot
-`π = Rate.piv c k` (`k` = the note's `m − 1`), `u = C̃₀₀`, `w = C̃₁₁`, `a = C̃_kk`,
+`π = OneStep.piv c k` (`k` = the note's `m − 1`), `u = C̃₀₀`, `w = C̃₁₁`, `a = C̃_kk`,
 `B = |b_k|² = Σ_{i<k} |C̃_ik|²`, `x = π − 1`:
 
 * `Rqc.DiagMoments.E_diag_colAbove`: `E[C̃_jj B] = g₃ + (k−1) l₃` for `j < k`;
-* `bulk_pt`: `|x − a + B| ≤ ε/(1−ε) · B`, `|x − a| ≤ B/(1−ε)` (`CChannel.pivA_pivot_identity`);
+* `bulk_pt`: `|x − a + B| ≤ ε/(1−ε) · B`, `|x − a| ≤ B/(1−ε)` (`OneStep.pivA_pivot_identity`);
 * `bulk2_core`: `|E[(1+u)²π] − Eπ − κ(d−3)/d²| ≤ 2|g₃| + |k₃| + 3ε'ωk`;
 * `bulk11_core`: `|E[((1+u)(1+w) − |C̃₀₁|²)π] − Eπ + κ(d+3)/d²| ≤ 2|g₃| + |k₁₁₁| + |l₃| + 3ε'ωk`.
 -/
@@ -24,7 +24,7 @@ open MeasureTheory Matrix Rqc Real
 
 noncomputable section
 
-namespace Rate2
+namespace Coefficient
 
 variable {d : ℕ}
 
@@ -50,41 +50,41 @@ theorem bulk_abs_g3_l3 (c : Fin d → ℝ) (hd : 3 ≤ d) (k : ℕ) (hk1 : 1 ≤
 /-- pointwise Schur-complement bounds: with `x = π_k − 1`, `a = C̃_kk`, `B = |b_k|²`,
 `|x − a + B| ≤ ε/(1−ε) B` and `|x − a| ≤ B/(1−ε)` -/
 theorem bulk_pt (c : Fin d → ℝ) (hε : Rqc.PowerSums.ε c < 1) (k : ℕ) (hk : k < d) (U : UG d) :
-    |Rate.piv c k hk U - 1 - (Rqc.Cubic.Ct c U ⟨k, hk⟩ ⟨k, hk⟩).re
+    |OneStep.piv c k hk U - 1 - (Rqc.Cubic.Ct c U ⟨k, hk⟩ ⟨k, hk⟩).re
         + ∑ i, ‖Rqc.colAbove k hk (Rqc.Cubic.Ct c U) i‖ ^ 2|
       ≤ Rqc.PowerSums.ε c / (1 - Rqc.PowerSums.ε c) * ∑ i, ‖Rqc.colAbove k hk (Rqc.Cubic.Ct c U) i‖ ^ 2
-    ∧ |Rate.piv c k hk U - 1 - (Rqc.Cubic.Ct c U ⟨k, hk⟩ ⟨k, hk⟩).re|
+    ∧ |OneStep.piv c k hk U - 1 - (Rqc.Cubic.Ct c U ⟨k, hk⟩ ⟨k, hk⟩).re|
       ≤ (∑ i, ‖Rqc.colAbove k hk (Rqc.Cubic.Ct c U) i‖ ^ 2) / (1 - Rqc.PowerSums.ε c) := by
   have hεc := Rqc.PowerSums.abs_le_eps c
   have hε0 := Rqc.PowerSums.eps_nonneg c
   set e := Rqc.PowerSums.ε c with he
-  have hid := CChannel.pivA_pivot_identity U c hεc hε k hk
-  obtain ⟨hR0, hR1⟩ := CChannel.pivA_R_bounds U c hεc hε k hk
-  have hQ := abs_le.1 (CChannel.pivA_topLeft_quad_re_le U c k hk.le hεc
-    (Rqc.colAbove k hk (CChannel.pivCt U c)))
-  have hB0 : 0 ≤ ∑ i, ‖Rqc.colAbove k hk (CChannel.pivCt U c) i‖ ^ 2 :=
+  have hid := OneStep.pivA_pivot_identity U c hεc hε k hk
+  obtain ⟨hR0, hR1⟩ := OneStep.pivA_R_bounds U c hεc hε k hk
+  have hQ := abs_le.1 (OneStep.pivA_topLeft_quad_re_le U c k hk.le hεc
+    (Rqc.colAbove k hk (OneStep.pivCt U c)))
+  have hB0 : 0 ≤ ∑ i, ‖Rqc.colAbove k hk (OneStep.pivCt U c) i‖ ^ 2 :=
     Rqc.sum_norm_sq_nonneg _
-  change |Rate.piv c k hk U - 1 - (CChannel.pivCt U c ⟨k, hk⟩ ⟨k, hk⟩).re
-        + ∑ i, ‖Rqc.colAbove k hk (CChannel.pivCt U c) i‖ ^ 2| ≤ _ ∧
-      |Rate.piv c k hk U - 1 - (CChannel.pivCt U c ⟨k, hk⟩ ⟨k, hk⟩).re| ≤ _
-  set B := ∑ i, ‖Rqc.colAbove k hk (CChannel.pivCt U c) i‖ ^ 2 with hB
-  set Q := (star (Rqc.colAbove k hk (CChannel.pivCt U c)) ⬝ᵥ
-    Rqc.topLeft k hk.le (CChannel.pivCt U c) *ᵥ Rqc.colAbove k hk (CChannel.pivCt U c)).re
-  set R := (star (Rqc.colAbove k hk (CChannel.pivCt U c)) ⬝ᵥ
-    (Rqc.topLeft k hk.le (CChannel.pivCt U c) * Rqc.topLeft k hk.le (CChannel.pivCt U c) *
-      (1 + Rqc.topLeft k hk.le (CChannel.pivCt U c))⁻¹) *ᵥ
-      Rqc.colAbove k hk (CChannel.pivCt U c)).re
-  have hid' : Rate.piv c k hk U - 1 = (CChannel.pivCt U c ⟨k, hk⟩ ⟨k, hk⟩).re - B + Q - R := hid
+  change |OneStep.piv c k hk U - 1 - (OneStep.pivCt U c ⟨k, hk⟩ ⟨k, hk⟩).re
+        + ∑ i, ‖Rqc.colAbove k hk (OneStep.pivCt U c) i‖ ^ 2| ≤ _ ∧
+      |OneStep.piv c k hk U - 1 - (OneStep.pivCt U c ⟨k, hk⟩ ⟨k, hk⟩).re| ≤ _
+  set B := ∑ i, ‖Rqc.colAbove k hk (OneStep.pivCt U c) i‖ ^ 2 with hB
+  set Q := (star (Rqc.colAbove k hk (OneStep.pivCt U c)) ⬝ᵥ
+    Rqc.topLeft k hk.le (OneStep.pivCt U c) *ᵥ Rqc.colAbove k hk (OneStep.pivCt U c)).re
+  set R := (star (Rqc.colAbove k hk (OneStep.pivCt U c)) ⬝ᵥ
+    (Rqc.topLeft k hk.le (OneStep.pivCt U c) * Rqc.topLeft k hk.le (OneStep.pivCt U c) *
+      (1 + Rqc.topLeft k hk.le (OneStep.pivCt U c))⁻¹) *ᵥ
+      Rqc.colAbove k hk (OneStep.pivCt U c)).re
+  have hid' : OneStep.piv c k hk U - 1 = (OneStep.pivCt U c ⟨k, hk⟩ ⟨k, hk⟩).re - B + Q - R := hid
   rw [hid']
   have h1e : 0 < 1 - e := by linarith
   have hK : e ^ 2 / (1 - e) * B = e * B * (e / (1 - e)) := by field_simp
   have hKe : e / (1 - e) * B = e * B + e ^ 2 / (1 - e) * B := by field_simp; ring
   have hK1 : B / (1 - e) = B + e * B + e ^ 2 / (1 - e) * B := by field_simp; ring
   constructor
-  · rw [show (CChannel.pivCt U c ⟨k, hk⟩ ⟨k, hk⟩).re - B + Q - R - (CChannel.pivCt U c ⟨k, hk⟩ ⟨k, hk⟩).re
+  · rw [show (OneStep.pivCt U c ⟨k, hk⟩ ⟨k, hk⟩).re - B + Q - R - (OneStep.pivCt U c ⟨k, hk⟩ ⟨k, hk⟩).re
         + B = Q - R by ring, hKe, abs_le]
     constructor <;> linarith
-  · rw [show (CChannel.pivCt U c ⟨k, hk⟩ ⟨k, hk⟩).re - B + Q - R - (CChannel.pivCt U c ⟨k, hk⟩ ⟨k, hk⟩).re
+  · rw [show (OneStep.pivCt U c ⟨k, hk⟩ ⟨k, hk⟩).re - B + Q - R - (OneStep.pivCt U c ⟨k, hk⟩ ⟨k, hk⟩).re
         = -B + Q - R by ring, hK1, abs_le]
     constructor <;> linarith
 
@@ -93,16 +93,16 @@ for `|f| ≤ ε²`, `|E[f(x − a)]| ≤ ε'κk/d` -/
 theorem bulk_rem {c : Fin d → ℝ} (hc0 : ∑ i, c i = 0) (hε : Rqc.PowerSums.ε c < 1) (k : ℕ) (hk : k < d)
     {f : UG d → ℝ} (hf : Continuous f) :
     ((∀ U, |f U| ≤ Rqc.PowerSums.ε c) →
-      |∫ U, f U * (Rate.piv c k hk U - 1 - (Rqc.Cubic.Ct c U ⟨k, hk⟩ ⟨k, hk⟩).re
+      |∫ U, f U * (OneStep.piv c k hk U - 1 - (Rqc.Cubic.Ct c U ⟨k, hk⟩ ⟨k, hk⟩).re
         + ∑ i, ‖Rqc.colAbove k hk (Rqc.Cubic.Ct c U) i‖ ^ 2) ∂haarU|
         ≤ epsP c * (Rqc.PowerSums.κ d c / d) * k)
     ∧ ((∀ U, |f U| ≤ Rqc.PowerSums.ε c ^ 2) →
-      |∫ U, f U * (Rate.piv c k hk U - 1 - (Rqc.Cubic.Ct c U ⟨k, hk⟩ ⟨k, hk⟩).re) ∂haarU|
+      |∫ U, f U * (OneStep.piv c k hk U - 1 - (Rqc.Cubic.Ct c U ⟨k, hk⟩ ⟨k, hk⟩).re) ∂haarU|
         ≤ epsP c * (Rqc.PowerSums.κ d c / d) * k) := by
   have hε0 := Rqc.PowerSums.eps_nonneg c
   set e := Rqc.PowerSums.ε c with he
   have h1e : 0 < 1 - e := by linarith
-  have hπc := Rate.continuous_piv c hε k hk
+  have hπc := OneStep.continuous_piv c hε k hk
   set B : UG d → ℝ := fun U => ∑ i, ‖Rqc.colAbove k hk (Rqc.Cubic.Ct c U) i‖ ^ 2 with hBdef
   have hBc : Continuous B := continuous_finsetSum _ fun i _ =>
     (Rqc.Cubic.continuous_Ct_apply c _ _).norm.pow 2
@@ -123,7 +123,7 @@ theorem bulk_rem {c : Fin d → ℝ} (hc0 : ∑ i, c i = 0) (hε : Rqc.PowerSums
     exact integral_mono (Rqc.integrable_haarU_of_continuous _ hg).abs (Rqc.integrable_haarU_of_continuous _ (hBc.const_mul _)) hgb
   constructor
   · intro hfb
-    have := key (fun U => f U * (Rate.piv c k hk U - 1 - (Rqc.Cubic.Ct c U ⟨k, hk⟩ ⟨k, hk⟩).re
+    have := key (fun U => f U * (OneStep.piv c k hk U - 1 - (Rqc.Cubic.Ct c U ⟨k, hk⟩ ⟨k, hk⟩).re
         + ∑ i, ‖Rqc.colAbove k hk (Rqc.Cubic.Ct c U) i‖ ^ 2))
       (Continuous.mul hf (Continuous.add (Continuous.sub (Continuous.sub hπc continuous_const) hac) hBc))
       fun U => by
@@ -133,7 +133,7 @@ theorem bulk_rem {c : Fin d → ℝ} (hc0 : ∑ i, c i = 0) (hε : Rqc.PowerSums
       unfold epsP; rw [← he]; field_simp
     linarith [mul_assoc (epsP c) (Rqc.PowerSums.κ d c / d) k]
   · intro hfb
-    have := key (fun U => f U * (Rate.piv c k hk U - 1 - (Rqc.Cubic.Ct c U ⟨k, hk⟩ ⟨k, hk⟩).re))
+    have := key (fun U => f U * (OneStep.piv c k hk U - 1 - (Rqc.Cubic.Ct c U ⟨k, hk⟩ ⟨k, hk⟩).re))
       (Continuous.mul hf (Continuous.sub (Continuous.sub hπc continuous_const) hac)) fun U => by
       simp only [hBdef]
       rw [abs_mul]
@@ -144,7 +144,7 @@ theorem bulk_rem {c : Fin d → ℝ} (hc0 : ∑ i, c i = 0) (hε : Rqc.PowerSums
 /-- column norms: `Σ_i |C̃_ij|² ≤ ε²` -/
 theorem bulk_col_sq (c : Fin d → ℝ) (U : UG d) (j : Fin d) :
     ∑ i, ‖Rqc.Cubic.Ct c U i j‖ ^ 2 ≤ Rqc.PowerSums.ε c ^ 2 := by
-  have h := CChannel.pivA_mulVec_normSq_le U c (Rqc.PowerSums.abs_le_eps c) (Pi.single j 1)
+  have h := OneStep.pivA_mulVec_normSq_le U c (Rqc.PowerSums.abs_le_eps c) (Pi.single j 1)
   rw [mulVec_single_one, Rqc.sum_norm_sq_single, mul_one] at h
   exact h
 
@@ -152,8 +152,8 @@ theorem bulk_col_sq (c : Fin d → ℝ) (U : UG d) (j : Fin d) :
 `|E[(1+u)²π] − Eπ − κ(d−3)/d²| ≤ 2|g₃| + |k₃| + 3ε'ωk` -/
 theorem bulk2_core {c : Fin d → ℝ} (hc0 : ∑ i, c i = 0) (hd : 3 ≤ d) (hε : Rqc.PowerSums.ε c < 1)
     (k : ℕ) (hk1 : 1 ≤ k) (hk : k < d) :
-    |(∫ U, (1 + (Rqc.Cubic.Ct c U ⟨0, by omega⟩ ⟨0, by omega⟩).re) ^ 2 * Rate.piv c k hk U ∂haarU)
-        - (∫ U, Rate.piv c k hk U ∂haarU) - Rqc.PowerSums.κ d c * ((d : ℝ) - 3) / (d : ℝ) ^ 2|
+    |(∫ U, (1 + (Rqc.Cubic.Ct c U ⟨0, by omega⟩ ⟨0, by omega⟩).re) ^ 2 * OneStep.piv c k hk U ∂haarU)
+        - (∫ U, OneStep.piv c k hk U ∂haarU) - Rqc.PowerSums.κ d c * ((d : ℝ) - 3) / (d : ℝ) ^ 2|
       ≤ 2 * |g3 d c| + |k3 d c| + 3 * epsP c * omg d c * k := by
   have hε0 := Rqc.PowerSums.eps_nonneg c
   set z : Fin d := ⟨0, by omega⟩ with hz
@@ -166,38 +166,38 @@ theorem bulk2_core {c : Fin d → ℝ} (hc0 : ∑ i, c i = 0) (hd : 3 ≤ d) (h�
     Complex.continuous_re.comp (Rqc.Cubic.continuous_Ct_apply c _ _)
   have hBc : Continuous fun U : UG d => ∑ i, ‖Rqc.colAbove k hk (Rqc.Cubic.Ct c U) i‖ ^ 2 :=
     continuous_finsetSum _ fun i _ => (Rqc.Cubic.continuous_Ct_apply c _ _).norm.pow 2
-  have hπc := Rate.continuous_piv c hε k hk
+  have hπc := OneStep.continuous_piv c hε k hk
   have hub : ∀ U : UG d, |(Rqc.Cubic.Ct c U z z).re| ≤ Rqc.PowerSums.ε c := fun U =>
-    CChannel.pivA_diag_re_le U c (Rqc.PowerSums.abs_le_eps c) z
+    OneStep.pivA_diag_re_le U c (Rqc.PowerSums.abs_le_eps c) z
   have E1 := (bulk_rem hc0 hε k hk huc).1 hub
   have E2 := (bulk_rem hc0 hε k hk (f := fun U => (Rqc.Cubic.Ct c U z z).re ^ 2)
     (by fun_prop)).2 fun U => by
     rw [abs_pow]; exact pow_le_pow_left₀ (abs_nonneg _) (hub U) 2
-  set r1 := ∫ U, (Rqc.Cubic.Ct c U z z).re * (Rate.piv c k hk U - 1 - (Rqc.Cubic.Ct c U K K).re
+  set r1 := ∫ U, (Rqc.Cubic.Ct c U z z).re * (OneStep.piv c k hk U - 1 - (Rqc.Cubic.Ct c U K K).re
         + ∑ i, ‖Rqc.colAbove k hk (Rqc.Cubic.Ct c U) i‖ ^ 2) ∂haarU with hr1
-  set r2 := ∫ U, (Rqc.Cubic.Ct c U z z).re ^ 2 * (Rate.piv c k hk U - 1 - (Rqc.Cubic.Ct c U K K).re)
+  set r2 := ∫ U, (Rqc.Cubic.Ct c U z z).re ^ 2 * (OneStep.piv c k hk U - 1 - (Rqc.Cubic.Ct c U K K).re)
       ∂haarU with hr2
-  have hdec : (∫ U, (1 + (Rqc.Cubic.Ct c U z z).re) ^ 2 * Rate.piv c k hk U ∂haarU)
-        - (∫ U, Rate.piv c k hk U ∂haarU)
+  have hdec : (∫ U, (1 + (Rqc.Cubic.Ct c U z z).re) ^ 2 * OneStep.piv c k hk U ∂haarU)
+        - (∫ U, OneStep.piv c k hk U ∂haarU)
       = 2 * (∫ U, (Rqc.Cubic.Ct c U z z).re ∂haarU) + (∫ U, (Rqc.Cubic.Ct c U z z).re ^ 2 ∂haarU)
         + 2 * ((∫ U, (Rqc.Cubic.Ct c U z z).re * (Rqc.Cubic.Ct c U K K).re ∂haarU)
           - (∫ U, (Rqc.Cubic.Ct c U z z).re
               * ∑ i, ‖Rqc.colAbove k hk (Rqc.Cubic.Ct c U) i‖ ^ 2 ∂haarU) + r1)
         + ((∫ U, (Rqc.Cubic.Ct c U z z).re ^ 2 * (Rqc.Cubic.Ct c U K K).re ∂haarU) + r2) := by
-    have hpt : ∀ U, (1 + (Rqc.Cubic.Ct c U z z).re) ^ 2 * Rate.piv c k hk U - Rate.piv c k hk U
+    have hpt : ∀ U, (1 + (Rqc.Cubic.Ct c U z z).re) ^ 2 * OneStep.piv c k hk U - OneStep.piv c k hk U
         = 2 * (Rqc.Cubic.Ct c U z z).re + (Rqc.Cubic.Ct c U z z).re ^ 2
           + 2 * ((Rqc.Cubic.Ct c U z z).re * (Rqc.Cubic.Ct c U K K).re
             - (Rqc.Cubic.Ct c U z z).re * ∑ i, ‖Rqc.colAbove k hk (Rqc.Cubic.Ct c U) i‖ ^ 2
-            + (Rqc.Cubic.Ct c U z z).re * (Rate.piv c k hk U - 1 - (Rqc.Cubic.Ct c U K K).re
+            + (Rqc.Cubic.Ct c U z z).re * (OneStep.piv c k hk U - 1 - (Rqc.Cubic.Ct c U K K).re
               + ∑ i, ‖Rqc.colAbove k hk (Rqc.Cubic.Ct c U) i‖ ^ 2))
           + ((Rqc.Cubic.Ct c U z z).re ^ 2 * (Rqc.Cubic.Ct c U K K).re
-            + (Rqc.Cubic.Ct c U z z).re ^ 2 * (Rate.piv c k hk U - 1 - (Rqc.Cubic.Ct c U K K).re)) :=
+            + (Rqc.Cubic.Ct c U z z).re ^ 2 * (OneStep.piv c k hk U - 1 - (Rqc.Cubic.Ct c U K K).re)) :=
       fun U => by ring
     rw [hr1, hr2, ← integral_sub (Rqc.integrable_haarU_of_continuous _ (by fun_prop)) (Rqc.integrable_haarU_of_continuous _ hπc),
       integral_congr_ae (ae_of_all _ hpt)]
     simp (disch := exact Rqc.integrable_haarU_of_continuous _ (by fun_prop)) only [integral_add, integral_sub, integral_const_mul]
-  change |(∫ U, (1 + (Rqc.Cubic.Ct c U z z).re) ^ 2 * Rate.piv c k hk U ∂haarU)
-        - (∫ U, Rate.piv c k hk U ∂haarU) - _| ≤ _
+  change |(∫ U, (1 + (Rqc.Cubic.Ct c U z z).re) ^ 2 * OneStep.piv c k hk U ∂haarU)
+        - (∫ U, OneStep.piv c k hk U ∂haarU) - _| ≤ _
   rw [hdec, Rqc.Cubic.E_diag hc0, Rqc.Cubic.E_diag_sq hc0 (by omega), E_uw hc0 (by omega) hzK,
     E_diag_colAbove hc0 hd k hk 0 (by omega), E_k3 hc0 hd hzK]
   have hG := bulk_abs_g3_l3 c hd k hk1 hk
@@ -228,8 +228,8 @@ theorem bulk11_core {c : Fin d → ℝ} (hc0 : ∑ i, c i = 0) (hd : 3 ≤ d) (h
     (k : ℕ) (hk2 : 2 ≤ k) (hk : k < d) :
     |(∫ U, ((1 + (Rqc.Cubic.Ct c U ⟨0, by omega⟩ ⟨0, by omega⟩).re)
           * (1 + (Rqc.Cubic.Ct c U ⟨1, by omega⟩ ⟨1, by omega⟩).re)
-          - ‖Rqc.Cubic.Ct c U ⟨0, by omega⟩ ⟨1, by omega⟩‖ ^ 2) * Rate.piv c k hk U ∂haarU)
-        - (∫ U, Rate.piv c k hk U ∂haarU) + Rqc.PowerSums.κ d c * ((d : ℝ) + 3) / (d : ℝ) ^ 2|
+          - ‖Rqc.Cubic.Ct c U ⟨0, by omega⟩ ⟨1, by omega⟩‖ ^ 2) * OneStep.piv c k hk U ∂haarU)
+        - (∫ U, OneStep.piv c k hk U ∂haarU) + Rqc.PowerSums.κ d c * ((d : ℝ) + 3) / (d : ℝ) ^ 2|
       ≤ 2 * |g3 d c| + |k111 d c| + |l3 d c| + 3 * epsP c * omg d c * k := by
   have hε0 := Rqc.PowerSums.eps_nonneg c
   set z : Fin d := ⟨0, by omega⟩ with hz
@@ -251,11 +251,11 @@ theorem bulk11_core {c : Fin d → ℝ} (hc0 : ∑ i, c i = 0) (hd : 3 ≤ d) (h
     (Rqc.Cubic.continuous_Ct_apply c _ _).norm.pow 2
   have hBc : Continuous fun U : UG d => ∑ i, ‖Rqc.colAbove k hk (Rqc.Cubic.Ct c U) i‖ ^ 2 :=
     continuous_finsetSum _ fun i _ => (Rqc.Cubic.continuous_Ct_apply c _ _).norm.pow 2
-  have hπc := Rate.continuous_piv c hε k hk
+  have hπc := OneStep.continuous_piv c hε k hk
   have hub : ∀ U : UG d, |(Rqc.Cubic.Ct c U z z).re| ≤ Rqc.PowerSums.ε c := fun U =>
-    CChannel.pivA_diag_re_le U c (Rqc.PowerSums.abs_le_eps c) z
+    OneStep.pivA_diag_re_le U c (Rqc.PowerSums.abs_le_eps c) z
   have hwb : ∀ U : UG d, |(Rqc.Cubic.Ct c U o o).re| ≤ Rqc.PowerSums.ε c := fun U =>
-    CChannel.pivA_diag_re_le U c (Rqc.PowerSums.abs_le_eps c) o
+    OneStep.pivA_diag_re_le U c (Rqc.PowerSums.abs_le_eps c) o
   -- `|uw − |c|²| ≤ ε²` from the column norms of columns `0` and `1`
   have hvb : ∀ U : UG d, |(Rqc.Cubic.Ct c U z z).re * (Rqc.Cubic.Ct c U o o).re
       - ‖Rqc.Cubic.Ct c U z o‖ ^ 2| ≤ Rqc.PowerSums.ε c ^ 2 := by
@@ -283,15 +283,15 @@ theorem bulk11_core {c : Fin d → ℝ} (hc0 : ∑ i, c i = 0) (hd : 3 ≤ d) (h
   have E1w := (bulk_rem hc0 hε k hk hwc).1 hwb
   have E2 := (bulk_rem hc0 hε k hk (f := fun U => (Rqc.Cubic.Ct c U z z).re * (Rqc.Cubic.Ct c U o o).re
       - ‖Rqc.Cubic.Ct c U z o‖ ^ 2) (by fun_prop)).2 hvb
-  set r1 := ∫ U, (Rqc.Cubic.Ct c U z z).re * (Rate.piv c k hk U - 1 - (Rqc.Cubic.Ct c U K K).re
+  set r1 := ∫ U, (Rqc.Cubic.Ct c U z z).re * (OneStep.piv c k hk U - 1 - (Rqc.Cubic.Ct c U K K).re
         + ∑ i, ‖Rqc.colAbove k hk (Rqc.Cubic.Ct c U) i‖ ^ 2) ∂haarU with hr1
-  set r1' := ∫ U, (Rqc.Cubic.Ct c U o o).re * (Rate.piv c k hk U - 1 - (Rqc.Cubic.Ct c U K K).re
+  set r1' := ∫ U, (Rqc.Cubic.Ct c U o o).re * (OneStep.piv c k hk U - 1 - (Rqc.Cubic.Ct c U K K).re
         + ∑ i, ‖Rqc.colAbove k hk (Rqc.Cubic.Ct c U) i‖ ^ 2) ∂haarU with hr1'
   set r2 := ∫ U, ((Rqc.Cubic.Ct c U z z).re * (Rqc.Cubic.Ct c U o o).re - ‖Rqc.Cubic.Ct c U z o‖ ^ 2)
-      * (Rate.piv c k hk U - 1 - (Rqc.Cubic.Ct c U K K).re) ∂haarU with hr2
+      * (OneStep.piv c k hk U - 1 - (Rqc.Cubic.Ct c U K K).re) ∂haarU with hr2
   have hdec : (∫ U, ((1 + (Rqc.Cubic.Ct c U z z).re) * (1 + (Rqc.Cubic.Ct c U o o).re)
-          - ‖Rqc.Cubic.Ct c U z o‖ ^ 2) * Rate.piv c k hk U ∂haarU)
-        - (∫ U, Rate.piv c k hk U ∂haarU)
+          - ‖Rqc.Cubic.Ct c U z o‖ ^ 2) * OneStep.piv c k hk U ∂haarU)
+        - (∫ U, OneStep.piv c k hk U ∂haarU)
       = (∫ U, (Rqc.Cubic.Ct c U z z).re ∂haarU) + (∫ U, (Rqc.Cubic.Ct c U o o).re ∂haarU)
         + ((∫ U, (Rqc.Cubic.Ct c U z z).re * (Rqc.Cubic.Ct c U o o).re ∂haarU)
           - (∫ U, ‖Rqc.Cubic.Ct c U z o‖ ^ 2 ∂haarU))
@@ -305,28 +305,28 @@ theorem bulk11_core {c : Fin d → ℝ} (hc0 : ∑ i, c i = 0) (hd : 3 ≤ d) (h
               ∂haarU)
             - (∫ U, (Rqc.Cubic.Ct c U K K).re * ‖Rqc.Cubic.Ct c U z o‖ ^ 2 ∂haarU)) + r2) := by
     have hpt : ∀ U, ((1 + (Rqc.Cubic.Ct c U z z).re) * (1 + (Rqc.Cubic.Ct c U o o).re)
-          - ‖Rqc.Cubic.Ct c U z o‖ ^ 2) * Rate.piv c k hk U - Rate.piv c k hk U
+          - ‖Rqc.Cubic.Ct c U z o‖ ^ 2) * OneStep.piv c k hk U - OneStep.piv c k hk U
         = (Rqc.Cubic.Ct c U z z).re + (Rqc.Cubic.Ct c U o o).re
           + ((Rqc.Cubic.Ct c U z z).re * (Rqc.Cubic.Ct c U o o).re - ‖Rqc.Cubic.Ct c U z o‖ ^ 2)
           + ((Rqc.Cubic.Ct c U z z).re * (Rqc.Cubic.Ct c U K K).re
             - (Rqc.Cubic.Ct c U z z).re * ∑ i, ‖Rqc.colAbove k hk (Rqc.Cubic.Ct c U) i‖ ^ 2
-            + (Rqc.Cubic.Ct c U z z).re * (Rate.piv c k hk U - 1 - (Rqc.Cubic.Ct c U K K).re
+            + (Rqc.Cubic.Ct c U z z).re * (OneStep.piv c k hk U - 1 - (Rqc.Cubic.Ct c U K K).re
               + ∑ i, ‖Rqc.colAbove k hk (Rqc.Cubic.Ct c U) i‖ ^ 2))
           + ((Rqc.Cubic.Ct c U o o).re * (Rqc.Cubic.Ct c U K K).re
             - (Rqc.Cubic.Ct c U o o).re * ∑ i, ‖Rqc.colAbove k hk (Rqc.Cubic.Ct c U) i‖ ^ 2
-            + (Rqc.Cubic.Ct c U o o).re * (Rate.piv c k hk U - 1 - (Rqc.Cubic.Ct c U K K).re
+            + (Rqc.Cubic.Ct c U o o).re * (OneStep.piv c k hk U - 1 - (Rqc.Cubic.Ct c U K K).re
               + ∑ i, ‖Rqc.colAbove k hk (Rqc.Cubic.Ct c U) i‖ ^ 2))
           + (((Rqc.Cubic.Ct c U z z).re * (Rqc.Cubic.Ct c U o o).re * (Rqc.Cubic.Ct c U K K).re
               - (Rqc.Cubic.Ct c U K K).re * ‖Rqc.Cubic.Ct c U z o‖ ^ 2)
             + ((Rqc.Cubic.Ct c U z z).re * (Rqc.Cubic.Ct c U o o).re - ‖Rqc.Cubic.Ct c U z o‖ ^ 2)
-              * (Rate.piv c k hk U - 1 - (Rqc.Cubic.Ct c U K K).re)) :=
+              * (OneStep.piv c k hk U - 1 - (Rqc.Cubic.Ct c U K K).re)) :=
       fun U => by ring
     rw [hr1, hr1', hr2, ← integral_sub (Rqc.integrable_haarU_of_continuous _ (by fun_prop)) (Rqc.integrable_haarU_of_continuous _ hπc),
       integral_congr_ae (ae_of_all _ hpt)]
     simp (disch := exact Rqc.integrable_haarU_of_continuous _ (by fun_prop)) only [integral_add, integral_sub]
   change |(∫ U, ((1 + (Rqc.Cubic.Ct c U z z).re) * (1 + (Rqc.Cubic.Ct c U o o).re)
-          - ‖Rqc.Cubic.Ct c U z o‖ ^ 2) * Rate.piv c k hk U ∂haarU)
-        - (∫ U, Rate.piv c k hk U ∂haarU) + _| ≤ _
+          - ‖Rqc.Cubic.Ct c U z o‖ ^ 2) * OneStep.piv c k hk U ∂haarU)
+        - (∫ U, OneStep.piv c k hk U ∂haarU) + _| ≤ _
   rw [hdec, Rqc.Cubic.E_diag hc0, Rqc.Cubic.E_diag hc0, E_uw hc0 (by omega) hzo,
     E_offdiag hc0 (by omega) hzo, E_uw hc0 (by omega) hzK, E_uw hc0 (by omega) hoK,
     E_diag_colAbove hc0 hd k hk 0 (by omega), E_diag_colAbove hc0 hd k hk 1 (by omega),
@@ -354,4 +354,4 @@ theorem bulk11_core {c : Fin d → ℝ} (hc0 : ∑ i, c i = 0) (hd : 3 ≤ d) (h
   rw [abs_mul, abs_neg, abs_two]
   nlinarith
 
-end Rate2
+end Coefficient

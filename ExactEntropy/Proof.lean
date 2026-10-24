@@ -20,7 +20,7 @@ Every object of `Statement.lean` is a literal (mostly `rfl`-equal) re-statement 
 object; the bridging lemmas (`pathMeasure_eq`, `S_eq`, `D_eq`, `ε_eq`, `κ_eq`, `isUnit_det_of_ε_lt_one`, ...) are in
 `ExactEntropy/Bridge.lean`.
 * no classical hypotheses: `Main.main_clean` uses the theorems `Rqc.HC.harishChandra` (Harish-Chandra's formula) and
-  `CChannel.zeta4Facts` (AX5) internally.
+  `OneStep.zeta4Facts` (AX5) internally.
 -/
 
 open Matrix MeasureTheory Real

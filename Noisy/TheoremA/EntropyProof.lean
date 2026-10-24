@@ -10,10 +10,10 @@ import Noisy.TheoremA.Rates
 * `entropy_core`: for a fixed `R > 0` and `δ > 0`, if for every `k ≥ 2` and `η' > 0` the `L²` distance
   `E (m̃_k(X_t) − m_k(vt, γt))²` is eventually (in `n`) `≤ η'` for all `t` with `Cond n t`, and for all such `(n, t)` the law
   `μ_{vt,γt}` is a probability measure on `[0, R]` with moments `m_k(vt, γt)` (and `m_1 = 1`), then the entropy
-  statement holds eventually, for all `t` with `Cond n t`. (`Lemma12.entropy_prob` with finitely many moments `k ≤ K`,
+  statement holds eventually, for all `t` with `Cond n t`. (`SpectralConvergence.entropy_prob` with finitely many moments `k ≤ K`,
   combined with `Filter.eventually_all_finset`; `k = 1` is trivial, `m̃_1 = 1`.)
 * The uniform radius `R` comes from the hierarchy bounds: `R = 4 (1 + 1/θ₀)` in case (b) (`IsHier.le_stat`),
-  `R = 4 e^T` in case (a) (`IsHier.le_four_exp`), via `Lemma12.measure_Ioi_eq_zero_of_moments`.
+  `R = 4 e^T` in case (a) (`IsHier.le_four_exp`), via `SpectralConvergence.measure_Ioi_eq_zero_of_moments`.
 -/
 
 open Matrix MeasureTheory Filter Topology
@@ -47,7 +47,7 @@ theorem entropy_core {R : ℝ} (hR : 0 < R) {δ : ℝ} (hδ : 0 < δ)
         (pathMeasure t {V | δ ≤ |vNE (chain (kraus (B n) (K n)) t 1 V)
             - (Real.log (d n) - ∫ x, x * Real.log x
                 ∂(μ (vRate (kraus (B n) (K n)) * t) (gRate (kraus (B n) (K n)) * t)))|}).toReal ≤ δ := by
-  obtain ⟨Kb, η', hη', H⟩ := Lemma12.entropy_prob hR hδ
+  obtain ⟨Kb, η', hη', H⟩ := SpectralConvergence.entropy_prob hR hδ
   have hev : ∀ᶠ n in atTop, ∀ k ∈ Finset.Icc 2 Kb, ∀ t : ℕ, Cond n t →
       ∫ V, (mt k (chain (kraus (B n) (K n)) t 1 V)
             - m (vRate (kraus (B n) (K n)) * t) (gRate (kraus (B n) (K n)) * t) k 1) ^ 2
@@ -69,7 +69,7 @@ theorem entropy_core {R : ℝ} (hR : 0 < R) {δ : ℝ} (hδ : 0 < δ)
     · have : ∀ᵐ V ∂(pathMeasure t), (mt 1 (chain (kraus (B n) (K n)) t 1 V)
           - m (vRate (kraus (B n) (K n)) * t) (gRate (kraus (B n) (K n)) * t) 1 1) ^ 2 = 0 := by
         filter_upwards [hae] with V hV
-        rw [Lemma12.mt_one_of_pos hV, hm1]; simp
+        rw [SpectralConvergence.mt_one_of_pos hV, hm1]; simp
       rw [integral_congr_ae this]
       simpa using hη'.le
     · exact hn k (Finset.mem_Icc.2 ⟨hk2, hkK⟩) t ht
@@ -96,7 +96,7 @@ theorem entropy_b_of_moments (h : TheoremA_b) : TheoremA_entropy_b := by
       linarith
     have := hp
     refine ⟨hp, h0, ?_, hmom, hhier.2.2.1 1⟩
-    refine Lemma12.measure_Ioi_eq_zero_of_moments (A := 1) h0 hR.le hmom
+    refine SpectralConvergence.measure_Ioi_eq_zero_of_moments (A := 1) h0 hR.le hmom
       (fun k => hhier.one_le hτ hl k 1 zero_le_one) (fun k => ?_)
     refine (hhier.le_stat hτ hl hθ₀ hθ' k 1 zero_le_one).trans ?_
     unfold statSup
@@ -127,7 +127,7 @@ theorem entropy_a_of_moments (h : TheoremA_a) : TheoremA_entropy_a := by
     have hτT : vRate (kraus (B n) (K n)) * t * 1 ≤ T := by linarith
     have := hp
     refine ⟨hp, h0, ?_, hmom, hhier.2.2.1 1⟩
-    refine Lemma12.measure_Ioi_eq_zero_of_moments (A := 1) h0 hR.le hmom
+    refine SpectralConvergence.measure_Ioi_eq_zero_of_moments (A := 1) h0 hR.le hmom
       (fun k => hhier.one_le hτ hl k 1 zero_le_one) (fun k => ?_)
     refine (hhier.le_four_exp hτ hl zero_le_one hτT k).trans ?_
     calc (4 : ℝ) ^ (k - 1) * Real.exp (k * T) ≤ 4 ^ k * Real.exp (k * T) :=

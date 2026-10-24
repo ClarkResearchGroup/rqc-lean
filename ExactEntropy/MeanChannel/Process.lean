@@ -20,12 +20,12 @@ Structure (blueprint §5): with `τ = κ t`,
   `E D̂_t − D(τ) = (E D̂_t − E_{ν_{τ,d}} D̂) + (EDEM(τ,d) − D(τ))`,
 
 using `E_{ν_{τ,d}} D̂ = EDEM(τ,d)` (`Brownian.ED_brownian`, `thm:ED-brownian`).
-* `MeanVsD.gap` — the display of §5: `E D̂_t − E_ν D̂ = t[g₁ − κ(d−1)/(2d²)]
+* `MeanChannel.gap` — the display of §5: `E D̂_t − E_ν D̂ = t[g₁ − κ(d−1)/(2d²)]
   − (1/d) Σ_{j=1}^{d−1} ((d−j)/j)[ζ_{j+1}^t − e^{−τj/d}]` (`Walk.E_Dhat` against `Brownian.ED_brownian`);
-* `MeanVsD.comparison` — the first bracket: `lem:m1` (`OneStep.m1`), `prop:rel` (`OneStep.rel_log`),
+* `MeanChannel.comparison` — the first bracket: `lem:m1` (`OneStep.m1`), `prop:rel` (`OneStep.rel_log`),
   `lem:mean` (`MeanChannel.mean_channel`);
-* `MeanVsD.mean_vs_D_gen` — `prop:mean-vs-D` (second bracket: `EulerMaclaurin.EDbound`);
-* `MeanVsD.mean_vs_D` — with `η̄ := q + cPivot(ε, κ, ε + ε²/(1−ε))` (`cor:meansimple`).
+* `MeanChannel.mean_vs_D_gen` — `prop:mean-vs-D` (second bracket: `EulerMaclaurin.EDbound`);
+* `MeanChannel.mean_vs_D` — with `η̄ := q + cPivot(ε, κ, ε + ε²/(1−ε))` (`cor:meansimple`).
 -/
 
 open Matrix MeasureTheory Finset
@@ -33,7 +33,7 @@ open Rqc.Spherical (staircase shift)
 
 noncomputable section
 
-namespace MeanVsD
+namespace MeanChannel
 
 theorem Process_reindex (k : ℕ) (F : ℕ → ℝ) :
     ∑ i : Fin k, F ((i : ℕ) + 1) = ∑ j ∈ Icc 1 k, F j := by
@@ -95,15 +95,15 @@ theorem comparison (hB : IsUnit B.det)
     (hε : Rqc.PowerSums.ε (Setting.stepC B) ≤ 1 / 33) (hp2 : 0 < Rqc.PowerSums.p (Setting.stepC B) 2)
     (t : ℕ) (ht : 1 ≤ t) (ηb : ℝ)
     (hηb : ∀ m, 2 ≤ m → m ≤ k + 1 →
-      CChannel.ρmP (k + 1) m (Setting.stepC B)
-        + Rqc.PowerSums.κ (k + 1) (Setting.stepC B) * (1 + CChannel.ρmP (k + 1) m (Setting.stepC B)) ^ 2
+      OneStep.ρmP (k + 1) m (Setting.stepC B)
+        + Rqc.PowerSums.κ (k + 1) (Setting.stepC B) * (1 + OneStep.ρmP (k + 1) m (Setting.stepC B)) ^ 2
         ≤ ηb)
     (hηb1 : ηb < 1) :
     |∫ U, Walk.Dhat B t U ∂(Walk.P t)
         - Brownian.EDhatB (k + 1) (Rqc.PowerSums.κ (k + 1) (Setting.stepC B) * t)|
       ≤ ηb / (1 - ηb)
         + Rqc.PowerSums.κ (k + 1) (Setting.stepC B) * t * (((k + 1 : ℕ) : ℝ) - 1)
-            * CChannel.ρ₁P (k + 1) (Setting.stepC B) / (2 * ((k + 1 : ℕ) : ℝ) ^ 2) := by
+            * OneStep.ρ₁P (k + 1) (Setting.stepC B) / (2 * ((k + 1 : ℕ) : ℝ) ^ 2) := by
   set c := Setting.stepC B with hc
   set κ0 := Rqc.PowerSums.κ (k + 1) c with hκ0
   set τ := κ0 * t with hτ
@@ -144,14 +144,14 @@ theorem comparison (hB : IsUnit B.det)
     (fun j hj => (hη j (Finset.mem_Icc.1 hj).1 (by have := (Finset.mem_Icc.1 hj).2; omega)).1)
   -- the `m = 1` term
   have hc1 : |(t : ℝ) * (g₁ - κ0 * (d - 1) / (2 * d ^ 2))|
-      ≤ τ * (d - 1) * CChannel.ρ₁P (k + 1) c / (2 * d ^ 2) := by
+      ≤ τ * (d - 1) * OneStep.ρ₁P (k + 1) c / (2 * d ^ 2) := by
     have e : (t : ℝ) * (g₁ - κ0 * (d - 1) / (2 * d ^ 2)) = τ * (d - 1) / (2 * d ^ 2) * η₁ := by
       rw [hg, hτ]; ring
     have hd1 : (1 : ℝ) ≤ d := by rw [hd_def]; push_cast; linarith [(k.cast_nonneg : (0 : ℝ) ≤ k)]
     have h0 : 0 ≤ τ * (d - 1) / (2 * d ^ 2) := div_nonneg (mul_nonneg hτpos.le (by linarith))
       (by positivity)
     rw [e, abs_mul, abs_of_nonneg h0]
-    calc τ * (d - 1) / (2 * d ^ 2) * |η₁| ≤ τ * (d - 1) / (2 * d ^ 2) * CChannel.ρ₁P (k + 1) c :=
+    calc τ * (d - 1) / (2 * d ^ 2) * |η₁| ≤ τ * (d - 1) / (2 * d ^ 2) * OneStep.ρ₁P (k + 1) c :=
           mul_le_mul_of_nonneg_left hη₁ h0
       _ = _ := by ring
   refine (abs_sub _ _).trans ?_
@@ -163,26 +163,26 @@ end process
 `ρ_m + κ(1+ρ_m)² ≤ η̄` for `2 ≤ m ≤ d` (`cor:meansimple`) -/
 theorem ηb_le {d : ℕ} (hd : 3 ≤ d) (c : Fin d → ℝ) (hε : Rqc.PowerSums.ε c ≤ 1 / 33)
     (hp2 : 0 < Rqc.PowerSums.p c 2) (m : ℕ) (hm : 2 ≤ m) (hmd : m ≤ d) :
-    CChannel.ρmP d m c + Rqc.PowerSums.κ d c * (1 + CChannel.ρmP d m c) ^ 2
+    OneStep.ρmP d m c + Rqc.PowerSums.κ d c * (1 + OneStep.ρmP d m c) ^ 2
       ≤ |Rqc.PowerSums.p c 3| / Rqc.PowerSums.p c 2
         + CleanFromExplicit.cPivot (Rqc.PowerSums.ε c) (Rqc.PowerSums.κ d c)
             (Rqc.PowerSums.ε c + Rqc.PowerSums.ε c ^ 2 / (1 - Rqc.PowerSums.ε c)) := by
-  obtain ⟨hσ0, hσ1⟩ := CChannel.pivR_sigma_mem hd m hm hmd
+  obtain ⟨hσ0, hσ1⟩ := OneStep.pivR_sigma_mem hd m hm hmd
   have hε0 := Rqc.PowerSums.eps_nonneg c
   have hq0 : 0 ≤ |Rqc.PowerSums.p c 3| / Rqc.PowerSums.p c 2 := div_nonneg (abs_nonneg _) hp2.le
   have hκ0 := (Rqc.PowerSums.κ_pos (by omega) c hp2).le
-  have hρ0 : 0 ≤ CChannel.ρmP d m c := by
-    unfold CChannel.ρmP
+  have hρ0 : 0 ≤ OneStep.ρmP d m c := by
+    unfold OneStep.ρmP
     have := mul_nonneg hq0 hσ0
     have : 0 ≤ Rqc.PowerSums.ε c ^ 2 / (1 - Rqc.PowerSums.ε c) := div_nonneg (sq_nonneg _) (by linarith)
     linarith
-  have hρ1 : CChannel.ρmP d m c
+  have hρ1 : OneStep.ρmP d m c
       ≤ |Rqc.PowerSums.p c 3| / Rqc.PowerSums.p c 2 + Rqc.PowerSums.ε c ^ 2 / (1 - Rqc.PowerSums.ε c) := by
-    unfold CChannel.ρmP
+    unfold OneStep.ρmP
     have := mul_le_of_le_one_right hq0 hσ1
     linarith
-  have hρ2 := CChannel.ρmP_le hd m hm hmd c
-  have hsq : (1 + CChannel.ρmP d m c) ^ 2
+  have hρ2 := OneStep.ρmP_le hd m hm hmd c
+  have hsq : (1 + OneStep.ρmP d m c) ^ 2
       ≤ (1 + (Rqc.PowerSums.ε c + Rqc.PowerSums.ε c ^ 2 / (1 - Rqc.PowerSums.ε c))) ^ 2 :=
     pow_le_pow_left₀ (by linarith) (by linarith) 2
   have := mul_le_mul_of_nonneg_left hsq hκ0
@@ -200,14 +200,14 @@ theorem mean_vs_D_gen (hB : IsUnit B.det)
     (hε : Rqc.PowerSums.ε (Setting.stepC B) ≤ 1 / 33) (hp2 : 0 < Rqc.PowerSums.p (Setting.stepC B) 2)
     (t : ℕ) (ht : 1 ≤ t) (ηb : ℝ)
     (hηb : ∀ m, 2 ≤ m → m ≤ d →
-      CChannel.ρmP d m (Setting.stepC B)
-        + Rqc.PowerSums.κ d (Setting.stepC B) * (1 + CChannel.ρmP d m (Setting.stepC B)) ^ 2 ≤ ηb)
+      OneStep.ρmP d m (Setting.stepC B)
+        + Rqc.PowerSums.κ d (Setting.stepC B) * (1 + OneStep.ρmP d m (Setting.stepC B)) ^ 2 ≤ ηb)
     (hηb1 : ηb < 1) :
     |∫ U, Walk.Dhat B t U ∂(Walk.P t) - EulerMaclaurin.D (Rqc.PowerSums.κ d (Setting.stepC B) * t)|
       ≤ |EulerMaclaurin.δD (Rqc.PowerSums.κ d (Setting.stepC B) * t)| / (d : ℝ) ^ 2
         + EulerMaclaurin.K (Rqc.PowerSums.κ d (Setting.stepC B) * t) / (d : ℝ) ^ 4
         + ηb / (1 - ηb)
-        + Rqc.PowerSums.κ d (Setting.stepC B) * t * ((d : ℝ) - 1) * CChannel.ρ₁P d (Setting.stepC B)
+        + Rqc.PowerSums.κ d (Setting.stepC B) * t * ((d : ℝ) - 1) * OneStep.ρ₁P d (Setting.stepC B)
             / (2 * (d : ℝ) ^ 2) := by
   obtain ⟨k, rfl⟩ : ∃ k, d = k + 1 := ⟨d - 1, by omega⟩
   set τ := Rqc.PowerSums.κ (k + 1) (Setting.stepC B) * t with hτ
@@ -252,7 +252,7 @@ theorem mean_vs_D (hB : IsUnit B.det)
             + Rqc.PowerSums.ε (Setting.stepC B) ^ 2 / (1 - Rqc.PowerSums.ε (Setting.stepC B)))
     |∫ U, Walk.Dhat B t U ∂(Walk.P t) - EulerMaclaurin.D τ|
       ≤ |EulerMaclaurin.δD τ| / (d : ℝ) ^ 2 + EulerMaclaurin.K τ / (d : ℝ) ^ 4 + ηb / (1 - ηb)
-        + τ * ((d : ℝ) - 1) * CChannel.ρ₁P d (Setting.stepC B) / (2 * (d : ℝ) ^ 2) := by
+        + τ * ((d : ℝ) - 1) * OneStep.ρ₁P d (Setting.stepC B) / (2 * (d : ℝ) ^ 2) := by
   intro τ ηb
   set c := Setting.stepC B with hc
   have hε0 := Rqc.PowerSums.eps_nonneg c
@@ -271,6 +271,6 @@ theorem mean_vs_D (hB : IsUnit B.det)
   exact mean_vs_D_gen B hB htr (by omega) hε hp2 t ht ηb
     (fun m hm hmd => ηb_le (by omega) c hε hp2 m hm hmd) hηb1
 
-end MeanVsD
+end MeanChannel
 
 end

@@ -25,16 +25,16 @@ All are stated in terms of Mathlib only, in the Statement files below (namespace
 | `theorem1` — `\|E S_t − (log d − D(τ))\| ≤ \|p₃\|/p₂ + 3.4 ε² + (1+τ)³ log d / d` | `Statement.lean` | `Proof.lean` (from `Main.main_clean`, `DClosedForm.D_eq`) |
 | `theorem2` — explicit form, with the `τ ≤ d/8` simplification `RHSsimple` | `Statement.lean` | `Proof.lean` (from `Main.main_explicit`) |
 | `theorem3`, `theorem3'`, `theorem4` — second order: exact `g(τ)/d²` coefficient and `(p₃/p₂) φ(τ)` term; explicit remainder for `τ ≤ d/8` (3′); all `τ` (4) | `Statement.lean` | `Proof.lean` (from `Rate3`, `Rate4`, `Final`) |
-| `theoremMeanAllTau` — mean for all `τ`, log-free offset `betaOd` | `MeanStatementAllTau.lean` | `MeanAllTauProof.lean` (`Od/`) |
-| `theoremVar1`, `theoremVar2` — variance, conditional on `PoincareU'` | `VarianceStatement.lean` | `VarianceProof.lean` (`Variance/`) |
-| `theoremVar1_final`, `theoremVar2_final` — the same without the hypothesis | `VarianceStatementFinal.lean` | `VarianceFinal.lean`, `PoincareBridge.lean` |
-| `theoremVar2'_final` — θ-free variance bound | `VarianceStatementFinal2.lean` | `VarianceFinal2.lean` (`Route2/`) |
-| `theoremVar3_final` — log-free variance bound | `VarianceStatementFinal3.lean` | `VarianceFinal3.lean` (`Od/`) |
+| `theoremMeanAllTau` — mean for all `τ`, log-free offset `betaOd` | `MeanAllTauStatement.lean` | `MeanAllTauProof.lean` (`Od/`) |
+| `theoremVar1`, `theoremVar2` — variance, conditional on `PoincareU'` | `VarianceConditionalStatement.lean` | `VarianceConditionalProof.lean` (`Variance/`) |
+| `theoremVar1_final`, `theoremVar2_final` — the same without the hypothesis | `VarianceUnconditionalStatement.lean` | `VarianceUnconditionalProof.lean`, `PoincareBridge.lean` |
+| `theoremVar2'_final` — θ-free variance bound | `VarianceThetaFreeStatement.lean` | `VarianceThetaFreeProof.lean` (`Route2/`) |
+| `theoremVar3_final` — log-free variance bound | `VarianceLogFreeStatement.lean` | `VarianceLogFreeProof.lean` (`Od/`) |
 | `theoremConc`, `theoremConc2`, `theoremConc3` — `P(\|S_t − (log d − D(τ))\| ≥ x) ≤ V/(x−β)²` with the three variance bounds | `ConcStatement{,2,3}.lean` | `ConcProof{,2,3}.lean` |
 | `theorem1Lim` — `S_{t_n} − (log d_n − D(τ_n)) → 0` in probability if `d_n → ∞`, `ε_n → 0`, `τ_n/d_n → 0` | `Theorem1LimStatement.lean` | `Theorem1Lim.lean` |
 
 `ExactEntropyStatement.poincareU'` (`PoincareBridge.lean`) proves the Statement-side hypothesis `PoincareU'` from the core
-theorem `Rqc.poincareU`; `PoincareU'_iff : PoincareU' d ↔ Rqc.PoincareU d` is `Iff.rfl` (`VarianceProof.lean`).
+theorem `Rqc.poincareU`; `PoincareU'_iff : PoincareU' d ↔ Rqc.PoincareU d` is `Iff.rfl` (`VarianceConditionalProof.lean`).
 On the process: `Main.main_clean`, `Main.main_explicit`, `Main.main_explicit_full` (`Main.lean`; Theorem 1 and Theorem 2 with the
 `O(1/d)` error term), `Main.main_eps2`, `Main.main_eps2_envelope`, `Main.fluct_eps2` (`FirstOrderTerm/Main.lean`, in the namespace `Main`; rate note 3).
 
@@ -47,7 +47,7 @@ On the process: `Main.main_clean`, `Main.main_explicit`, `Main.main_explicit_ful
   `Bridge.lean`, which holds the Statement-to-library lemmas (`pathMeasure_eq`, `S_eq`, `isUnit_det_of_ε_lt_one`, …) and imports no
   rate note.
 - **Leaf.** The rate notes and `Final/` (64 modules) are imported directly by `Proof.lean` (`Rate3.Main`, `Rate4.Main`,
-  `Final.Main`; closure all 64), by `ConcProof.lean` and `ConcProof2.lean` (`Profiles/PhiG` and, through `Proof.lean`, all 64) and by
+  `Final.Main`; closure all 64), by `ConcProof.lean` and `ConcThetaFreeProof.lean` (`Profiles/PhiG` and, through `Proof.lean`, all 64) and by
   `Variance/Moments.lean` (`Rate2.OneStep3`, 15 rate modules), hence also by `Variance/MomentBound`, `ThetaFree/VarianceBound` and the proofs of
   `theoremVar2`, `theoremVar2_final`, `theoremVar2'_final`. `Main.lean` (Theorems 1 and 2 on the process) and the spine use none.
   Most `Tools/` files are shared with the spine; only `Tools/DiagMomentClosedForms.lean` is used by the rate notes alone.
@@ -60,7 +60,7 @@ On the process: `Main.main_clean`, `Main.main_explicit`, `Main.main_explicit_ful
 - `Statement.lean` — **imports only Mathlib.** Self-contained definitions of the process, entropy, scalars and `D(τ)` in the closed
   form `γ + log τ + E₁(τ) − 1 + (1 − e^{−τ})/τ`, and the propositions `Theorem1`, `Theorem2`, `Theorem3`, `Theorem3'`, `Theorem4`
   (no hypotheses beyond the scalar ones displayed there).
-- The other nine Statement files (`ConcStatement*.lean`, `MeanStatementAllTau.lean`, `Theorem1LimStatement.lean`,
+- The other nine Statement files (`ConcStatement*.lean`, `MeanAllTauStatement.lean`, `Theorem1LimStatement.lean`,
   `VarianceStatement*.lean`) import only `Statement.lean` and one another; they are the audit surface for the table above.
 - `Bridge.lean` — the Statement ↔ library bridging lemmas (`pathMeasure_eq`, `S_eq`, `D_eq`, `ε_eq`, `κ_eq`,
   `isUnit_det_of_ε_lt_one`, `continuous_S`, `VarS_eq`, `haar_eq`, …; `rfl` except `W`, eigenvalue proof-irrelevance, and `D`).
@@ -129,7 +129,7 @@ The determinant floor, log-ratio bound and Chebyshev split are in `Tools/` (`Det
 - `VarZBound.lean` — `Var Z ≤ τ²/(2d²) e^{τ/d}` (Corollary VarZ).
 - `OneStep/Em2SqAlg.lean` — Lemma m2 Steps 1–3 (real algebra for `E m̂₂² ≤ ℳ`).
 - `FluctSimple.lean` — `Vb`, `Mb`, `LA`, `Phifl_simple` (Corollary Phiflsimple).
-- `Fluct/Scalar.lean` — scalar glue: `Core.geom_le_arith`, `FluctGlue.Λ0_le`, `FluctGlue.V_le_Vb`, `CChannel.zeta_nonneg_of_close`.
+- `Fluct/Scalar.lean` — scalar glue: `Core.geom_le_arith`, `FluctGlue.Λ0_le`, `FluctGlue.V_le_Vb`, `Fluct.zeta_nonneg_of_close`.
 - `Fluct/Process.lean` — the fluctuation channel on the process (`Fluct.core`, `Fluct.core_simple`, `Em2sq_le_process`).
 - `Fluct/VarZ.lean` — `Fluct.intZsq_le`: `E (Z_t − 1)² ≤ Vb`.
 
@@ -162,15 +162,15 @@ parts). They import only Mathlib and the core, so they could move again; the nam
 
 Three generations, each stated in its own Statement file (see the table above). The Poincaré inequality on `U(d)` with constant `2/d`
 is `Rqc.poincareU` in the core (`RqcLean/Haar/Poincare/*`, geodesic coupling, no hypotheses).
-- **Tier 1/2** (`Variance/`, `VarianceStatement.lean`, `VarianceProof.lean`): `Telescope` (the walk is an `Rqc.Chain`; one
+- **Tier 1/2** (`Variance/`, `VarianceConditionalStatement.lean`, `VarianceConditionalProof.lean`): `Telescope` (the walk is an `Rqc.Chain`; one
   `Variance.var_telescope`), `Spectral`, `AffSq`, `Klein2`, `Pointwise` (pointwise bounds on the entropy gradient), `OneStep1`
   (one-step Loewner comparison), `UpperGrad` (upper gradient of `u ↦ P^s S (step B u Y)`), `PropA` (`Var S_t ≤ 8tε²/((1−ε)²d) · E G(X_t)`),
-  `Tier1` (`Var S_t ≤ 138 t ε² log² d / d`), `Tier2`, `Moments`, `MomentsScalar`. `VarianceFinal.lean` removes the Poincaré hypothesis
+  `Tier1` (`Var S_t ≤ 138 t ε² log² d / d`), `Tier2`, `Moments`, `MomentsScalar`. `VarianceUnconditionalProof.lean` removes the Poincaré hypothesis
   using `PoincareBridge.lean`. `TheoremVar1Final` is the only bound valid for `d ≥ 2` without trace normalisation.
-- **θ-free** (`Route2/`, `VarianceStatementFinal2.lean`, `VarianceFinal2.lean`): `Gradient`, `IncrTwirl`, `Increment`, `RUpperGrad`,
+- **θ-free** (`Route2/`, `VarianceThetaFreeStatement.lean`, `VarianceThetaFreeProof.lean`): `Gradient`, `IncrTwirl`, `Increment`, `RUpperGrad`,
   `StepVar` (one martingale step, uses `Rqc.poincareU`), `Scalar`, `Assembly`, and `Final` (the moment inputs and the main theorem; it uses
   the rate notes).
-- **Log-free** (`Od/`, `VarianceStatementFinal3.lean`, `VarianceFinal3.lean`): `Scalar`, `Renyi` (Rényi sandwich, pointwise bound on `dG`),
+- **Log-free** (`Od/`, `VarianceLogFreeStatement.lean`, `VarianceLogFreeProof.lean`): `Scalar`, `Renyi` (Rényi sandwich, pointwise bound on `dG`),
   `Normalised`, `StepM2`, `StepM3`, `StepMh` (normalised moments `m̃₂`, `m̃₃`, `m̃_{1/2}` along the walk), `Moments`
   (`E[d G(ρ_t)] ≤ Γ(τ) = 56.44 (1+τ) e^{6.65 τ/d}`), `VarOd` (the variance bound), `MeanId`, `MeanAllTau` (the mean for all `τ`).
   `TheoremVar2'Final` (Route2) is better for `τ ≲ 20`, `TheoremVar3Final` (Od) beyond; they are incomparable.

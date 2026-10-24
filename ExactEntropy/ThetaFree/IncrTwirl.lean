@@ -5,7 +5,7 @@ open MeasureTheory Matrix Rqc
 
 noncomputable section
 
-namespace Route2
+namespace ThetaFree
 
 variable {d : ℕ}
 
@@ -196,5 +196,5 @@ theorem EU_D_sq_le (hd : 2 ≤ d) (M Y₀ C : Mat)
     _ ≤ κ ^ 2 * (s * Lam0 d Gb q δ) ^ 2 := mul_le_mul_of_nonneg_left hSum2 (by positivity)
     _ = _ := hfin
 
-end Route2
+end ThetaFree
 

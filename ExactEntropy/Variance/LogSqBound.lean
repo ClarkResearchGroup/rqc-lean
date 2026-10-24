@@ -12,7 +12,7 @@ import RqcLean.Matrix.Loewner
 import RqcLean.Matrix.UnitaryInvariant
 
 /-!
-# Tier 1 variance bound: `Var S_t ≤ 138 t ε² log² d / d`
+# The `log²` variance bound: `Var S_t ≤ 138 t ε² log² d / d`
 
 Setting: `A = Bᴴ B` with eigenvalues in `[1 − ε, 1 + ε]`, `0 ≤ ε ≤ 1/33`, `2 ≤ d`, `PoincareU d`.
 
@@ -24,7 +24,7 @@ Setting: `A = Bᴴ B` with eigenvalues in `[1 − ε, 1 + ε]`, `0 ≤ ε ≤ 1/
 * `Modulus F M` is the Loewner modulus `X ≻ 0, aX ⪯ Y ⪯ bX ⇒ |F X − F Y| ≤ (b/a − a/b)·M`;
   `modulus_P1` (congruence preserves the sandwich, then integrate), `Pk_Sm_props` (the iterates
   `Pk Sm k` are spectral and have the modulus `M = log d`).
-* `var_S_tier1`: telescope, then each conditional variance is the Haar variance of
+* `var_S_logSq`: telescope, then each conditional variance is the Haar variance of
   `g u = Pk Sm s (step B u Y)` (Lipschitz by `g_lipschitz` with `M = log d`, phase invariant by
   `g_phase`), bounded by `PoincareU_lip`; numerics `(2/d) L² ≤ 138 ε² log² d / d`.
 * Reconciliation of `Bᴴ B` (walk, `ε`) vs `B Bᴴ` (`g_lipschitz`): the two have the same
@@ -83,19 +83,19 @@ theorem walk_setup {B : Mat} {ε : ℝ} (hε1 : ε < 1)
 /-! ## One step on windows and on the Loewner order -/
 
 theorem step_conj (B : Mat) (u : UG d) (Z : Mat) :
-    HaarTwirl.step B u Z = ((u : Mat) * B)ᴴ * Z * ((u : Mat) * B) := by
+    HaarStep.step B u Z = ((u : Mat) * B)ᴴ * Z * ((u : Mat) * B) := by
   rw [step_eq]
   simp only [conjTranspose_mul, Matrix.star_eq_conjTranspose, Matrix.mul_assoc]
 
-theorem step_psd {B Z : Mat} (hZ : Z.PosSemidef) (u : UG d) : (HaarTwirl.step B u Z).PosSemidef := by
+theorem step_psd {B Z : Mat} (hZ : Z.PosSemidef) (u : UG d) : (HaarStep.step B u Z).PosSemidef := by
   rw [step_conj]; exact hZ.conjTranspose_mul_mul_same _
 
 theorem step_sub_smul (B Y X : Mat) (u : UG d) (a : ℝ) :
-    HaarTwirl.step B u (Y - a • X) = HaarTwirl.step B u Y - a • HaarTwirl.step B u X := by
+    HaarStep.step B u (Y - a • X) = HaarStep.step B u Y - a • HaarStep.step B u X := by
   simp only [step_eq, Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_smul, Matrix.smul_mul]
 
 theorem step_smul_sub (B Y X : Mat) (u : UG d) (b : ℝ) :
-    HaarTwirl.step B u (b • X - Y) = b • HaarTwirl.step B u X - HaarTwirl.step B u Y := by
+    HaarStep.step B u (b • X - Y) = b • HaarStep.step B u X - HaarStep.step B u Y := by
   simp only [step_eq, Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_smul, Matrix.smul_mul]
 
 /-! ## The Loewner modulus is preserved by `P1` -/
@@ -112,25 +112,25 @@ theorem modulus_P1 {F : Mat → ℝ} {M : ℝ} (hmod : Modulus F M) (hFc : WinRe
     have e : Y = a • X + (Y - a • X) := by abel
     rw [e]; exact (hX.smul ha).add_posSemidef h1
   set K := (b / a - a / b) * M
-  have hpt : ∀ u : UG d, |F (HaarTwirl.step B u X) - F (HaarTwirl.step B u Y)| ≤ K := by
+  have hpt : ∀ u : UG d, |F (HaarStep.step B u X) - F (HaarStep.step B u Y)| ≤ K := by
     intro u
     refine hmod _ _ a b (step_posDef hB hX u) ha hab ?_ ?_
     · rw [← step_sub_smul]; exact step_psd h1 u
     · rw [← step_smul_sub]; exact step_psd h2 u
-  have iX : Integrable (fun u : UG d => F (HaarTwirl.step B u X)) haarU :=
+  have iX : Integrable (fun u : UG d => F (HaarStep.step B u X)) haarU :=
     Rqc.integrable_of_continuous _ (hFc.continuous_comp_posDef hB hX)
-  have iY : Integrable (fun u : UG d => F (HaarTwirl.step B u Y)) haarU :=
+  have iY : Integrable (fun u : UG d => F (HaarStep.step B u Y)) haarU :=
     Rqc.integrable_of_continuous _ (hFc.continuous_comp_posDef hB hY)
   unfold P1
   rw [abs_le]
   constructor
-  · have h : ∫ u, F (HaarTwirl.step B u Y) ∂haarU ≤ ∫ u, (F (HaarTwirl.step B u X) + K) ∂haarU :=
+  · have h : ∫ u, F (HaarStep.step B u Y) ∂haarU ≤ ∫ u, (F (HaarStep.step B u X) + K) ∂haarU :=
       integral_mono iY (iX.add (integrable_const K)) fun u => by
         have := (abs_le.mp (hpt u)).1; linarith
     rw [integral_add iX (integrable_const K), integral_const] at h
     simp only [probReal_univ, one_smul] at h
     linarith
-  · have h : ∫ u, F (HaarTwirl.step B u X) ∂haarU ≤ ∫ u, (F (HaarTwirl.step B u Y) + K) ∂haarU :=
+  · have h : ∫ u, F (HaarStep.step B u X) ∂haarU ≤ ∫ u, (F (HaarStep.step B u Y) + K) ∂haarU :=
       integral_mono iX (iY.add (integrable_const K)) fun u => by
         have := (abs_le.mp (hpt u)).2; linarith
     rw [integral_add iY (integrable_const K), integral_const] at h
@@ -155,7 +155,7 @@ theorem Pk_Sm_props (hd : 0 < d) {B : Mat} (hB : IsUnit B.det) (k : ℕ) :
 
 /-! ## The numerical constant -/
 
-theorem tier1_numeric {ε M : ℝ} (hε0 : 0 ≤ ε) (hε : ε ≤ 1 / 33) :
+theorem logSq_numeric {ε M : ℝ} (hε0 : 0 ≤ ε) (hε : ε ≤ 1 / 33) :
     2 * (8 * ε * M / ((1 - ε) * (1 - (2 * ε / (1 - ε)) ^ 2))) ^ 2 ≤ 138 * ε ^ 2 * M ^ 2 := by
   have h1ε : 32 / 33 ≤ 1 - ε := by linarith
   have h1εp : 0 < 1 - ε := by linarith
@@ -174,11 +174,11 @@ theorem tier1_numeric {ε M : ℝ} (hε0 : 0 ≤ ε) (hε : ε ≤ 1 / 33) :
   have hx : 0 ≤ ε ^ 2 * M ^ 2 := by positivity
   nlinarith [mul_le_mul_of_nonneg_left hD2 hx]
 
-/-! ## The Tier 1 variance bound -/
+/-! ## The `log²` variance bound -/
 
-/-- **Tier 1** (library form): if the eigenvalues of `Bᴴ B` lie in `[1 − ε, 1 + ε]` with
+/-- **`log²` variance bound** (library form): if the eigenvalues of `Bᴴ B` lie in `[1 − ε, 1 + ε]` with
 `0 ≤ ε ≤ 1/33`, `2 ≤ d` and `PoincareU d`, then `Var S_t ≤ 138 t ε² log² d / d`. -/
-theorem var_S_tier1 (hd : 2 ≤ d) (hP : PoincareU d) (B : Mat) {ε : ℝ} (hε0 : 0 ≤ ε)
+theorem var_S_logSq (hd : 2 ≤ d) (hP : PoincareU d) (B : Mat) {ε : ℝ} (hε0 : 0 ≤ ε)
     (hε : ε ≤ 1 / 33)
     (heig : ∀ i, |(isHermitian_conjTranspose_mul_self B).eigenvalues i - 1| ≤ ε) (t : ℕ) :
     pvar t (Rqc.vnEntropy ∘ Walk.X B t) ≤ 138 * t * ε ^ 2 * Real.log d ^ 2 / d := by
@@ -196,7 +196,7 @@ theorem var_S_tier1 (hd : 2 ≤ d) (hP : PoincareU d) (B : Mat) {ε : ℝ} (hε0
       0 ≤ cvar B (Pk B Rqc.vnEntropy s) Y ∧ cvar B (Pk B Rqc.vnEntropy s) Y ≤ 2 / (d : ℝ) * L ^ 2 := by
     intro s Y hY
     obtain ⟨hs, hm⟩ := Pk_Sm_props hd0 hB s
-    set g : UG d → ℝ := fun u => Pk B Rqc.vnEntropy s (HaarTwirl.step B u Y)
+    set g : UG d → ℝ := fun u => Pk B Rqc.vnEntropy s (HaarStep.step B u Y)
     have hg : Continuous g := (WinReg_Sm.Pkstep hB s).continuous_comp_posDef hB hY
     have he : cvar B (Pk B Rqc.vnEntropy s) Y = ∫ u, (g u - ∫ w, g w ∂haarU) ^ 2 ∂haarU := by
       unfold cvar P1
@@ -225,7 +225,7 @@ theorem var_S_tier1 (hd : 2 ≤ d) (hP : PoincareU d) (B : Mat) {ε : ℝ} (hε0
     _ ≤ t * (138 * ε ^ 2 * Real.log d ^ 2) / d := by
         refine div_le_div_of_nonneg_right ?_ hdR.le
         refine mul_le_mul_of_nonneg_left ?_ (Nat.cast_nonneg t)
-        exact tier1_numeric hε0 hε
+        exact logSq_numeric hε0 hε
     _ = 138 * t * ε ^ 2 * Real.log d ^ 2 / d := by ring
 
 end Variance

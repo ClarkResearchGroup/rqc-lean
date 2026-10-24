@@ -23,7 +23,7 @@ open Matrix Rqc
 
 noncomputable section
 
-namespace Rate
+namespace OneStep
 
 section pivots
 
@@ -31,13 +31,13 @@ variable {d : ℕ}
 
 /-- the pivot `π_m(I + C̃)` of `I + U diag(c) U†` (0-indexed `m`) -/
 abbrev piv (c : Fin d → ℝ) (m : ℕ) (hm : m < d) (U : UG d) : ℝ :=
-  Rqc.schurPivot m hm (1 + CChannel.pivCt U c)
+  Rqc.schurPivot m hm (1 + OneStep.pivCt U c)
 
 /-- `U ↦ π_m(I + C̃)` is continuous -/
 theorem continuous_piv (c : Fin d → ℝ) (hε : Rqc.PowerSums.ε c < 1) (m : ℕ) (hm : m < d) :
     Continuous (piv c m hm) := by
-  have := CChannel.pivA_continuous_schurPivot c (Rqc.PowerSums.abs_le_eps c) hε m hm
-  simp only [CChannel.pivA_cj_one_add] at this
+  have := OneStep.pivA_continuous_schurPivot c (Rqc.PowerSums.abs_le_eps c) hε m hm
+  simp only [OneStep.pivA_cj_one_add] at this
   exact this
 
 /-- the second pivot explicitly: `π₁(M) = Re(M₁₁ − conj(M₀₁) M₀₀⁻¹ M₀₁)` -/
@@ -56,12 +56,12 @@ theorem piv_one {k : ℕ} (c : Fin (k + 2) → ℝ) (U : UG (k + 2)) :
       - ‖Rqc.Cubic.Ct c U 0 1‖ ^ 2 / (1 + (Rqc.Cubic.Ct c U 0 0).re) := by
   unfold piv
   rw [schurPivot_one]
-  have h00 : (1 + CChannel.pivCt U c) 0 0 = (((1 + (Rqc.Cubic.Ct c U 0 0).re : ℝ)) : ℂ) := by
+  have h00 : (1 + OneStep.pivCt U c) 0 0 = (((1 + (Rqc.Cubic.Ct c U 0 0).re : ℝ)) : ℂ) := by
     rw [Matrix.add_apply, Matrix.one_apply_eq, Complex.ofReal_add, Complex.ofReal_one,
       Rqc.Cubic.Ct_diag_real]
-  have h01 : (1 + CChannel.pivCt U c) 0 1 = Rqc.Cubic.Ct c U 0 1 := by
+  have h01 : (1 + OneStep.pivCt U c) 0 1 = Rqc.Cubic.Ct c U 0 1 := by
     rw [Matrix.add_apply, Matrix.one_apply_ne (by simp), zero_add]
-  have h11 : (1 + CChannel.pivCt U c) 1 1 = 1 + Rqc.Cubic.Ct c U 1 1 := by
+  have h11 : (1 + OneStep.pivCt U c) 1 1 = 1 + Rqc.Cubic.Ct c U 1 1 := by
     rw [Matrix.add_apply, Matrix.one_apply_eq]
   rw [h00, h01, h11]
   have hs : star (Rqc.Cubic.Ct c U 0 1) * (((1 + (Rqc.Cubic.Ct c U 0 0).re : ℝ)) : ℂ)⁻¹
@@ -83,8 +83,8 @@ theorem diag_stepEig :
 
 /-- `V diag(y_A) V† = I + C̃` -/
 theorem cj_stepEig (V : UG d) :
-    cj V (diagonal fun i => (Setting.stepEig B i : ℂ)) = 1 + CChannel.pivCt V (Setting.stepC B) := by
-  rw [diag_stepEig, CChannel.pivA_cj_one_add]
+    cj V (diagonal fun i => (Setting.stepEig B i : ℂ)) = 1 + OneStep.pivCt V (Setting.stepC B) := by
+  rw [diag_stepEig, OneStep.pivA_cj_one_add]
 
 end pivots
 
@@ -93,6 +93,6 @@ theorem pivots_zero_stepEig {k : ℕ} (B : Matrix (Fin (k + 1)) (Fin (k + 1)) �
     Rqc.pivots (cj V (diagonal fun i => (Setting.stepEig B i : ℂ))) 0
       = 1 + (Rqc.Cubic.Ct (Setting.stepC B) V ⟨0, by omega⟩ ⟨0, by omega⟩).re := by
   rw [cj_stepEig, show (0 : Fin (k + 1)) = ⟨0, Nat.succ_pos k⟩ from rfl, Rqc.pivots_zero_of_pos]
-  simp [Rqc.Cubic.Ct, Rqc.Cubic.Dm, CChannel.pivCt]
+  simp [Rqc.Cubic.Ct, Rqc.Cubic.Dm, OneStep.pivCt]
 
-end Rate
+end OneStep

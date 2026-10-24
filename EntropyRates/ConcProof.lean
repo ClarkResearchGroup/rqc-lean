@@ -13,7 +13,7 @@ import RqcLean.Probability.Tail
 
 From `theorem4` (mean, second order) and `theoremVar2_final` (variance) by Chebyshev:
 * `|E S_t − (log d − D(τ))| ≤ β`, using `|p₃| ≤ ε p₂` (`Rqc.PowerSums.abs_p3_le`), `0 ≤ φ ≤ 1/5`
-  (`Final.phiC_nonneg`, `Final.phiC_le`) and `0 ≤ g(τ) ≤ (11/24)(1+τ)²` (`Final.g_nonneg`, `Final.g_le`);
+  (`Profiles.phiC_nonneg`, `Profiles.phiC_le`) and `0 ≤ g(τ) ≤ (11/24)(1+τ)²` (`Profiles.g_nonneg`, `Profiles.g_le`);
 * the shifted Chebyshev inequality `Rqc.tail_le_of_mean_var`, whose integrability hypothesis on `(S − E S)²` holds
   because `S` is continuous on the compact path space (`integrable_centred_sq`, `ExactEntropy/Bridge.lean`).
 -/
@@ -39,10 +39,10 @@ theorem mean_offset_le (d : ℕ) (B : Matrix (Fin d) (Fin d) ℂ) (htr : (Bᴴ *
   set m := ∫ V, S B t V ∂pathMeasure t with hm
   have hdpos : (0 : ℝ) < d := by exact_mod_cast (show 0 < d by omega)
   have hp3 : |p B 3| ≤ ε B * p B 2 := Rqc.PowerSums.abs_p3_le (Setting.stepC B)
-  have hφ0 : 0 ≤ φ τ := Final.phiC_nonneg τ hκpos
-  have hφ1 : φ τ ≤ 1 / 5 := Final.phiC_le τ hκpos
-  have hg0 : 0 ≤ g τ := Final.g_nonneg τ hκpos.le
-  have hg1 : g τ ≤ 11 / 24 * (1 + τ) ^ 2 := Final.g_le τ hκpos.le
+  have hφ0 : 0 ≤ φ τ := Profiles.phiC_nonneg τ hκpos
+  have hφ1 : φ τ ≤ 1 / 5 := Profiles.phiC_le τ hκpos
+  have hg0 : 0 ≤ g τ := Profiles.g_nonneg τ hκpos.le
+  have hg1 : g τ ≤ 11 / 24 * (1 + τ) ^ 2 := Profiles.g_le τ hκpos.le
   have hq : |p B 3 / p B 2 * φ τ| ≤ ε B / 5 := by
     rw [abs_mul, abs_div, abs_of_pos hp2, abs_of_nonneg hφ0]
     have h1 : |p B 3| / p B 2 ≤ ε B := (div_le_iff₀ hp2).2 hp3

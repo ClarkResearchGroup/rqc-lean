@@ -21,12 +21,12 @@ set_option maxHeartbeats 1000000
 
 noncomputable section
 
-namespace Rate3
+namespace FirstOrderTerm
 
 variable (d : ℕ) (τ : ℝ)
 
 theorem B0_eq :
-    B0 d τ = (1 - Rate.thetaB d τ) ^ 2 + Rate.thetaB d τ ^ 2 * Rate2.VBf d (τ / d) := by
+    B0 d τ = (1 - Covariance.thetaB d τ) ^ 2 + Covariance.thetaB d τ ^ 2 * Coefficient.VBf d (τ / d) := by
   have key1 : Real.exp (-τ / (d:ℝ) ^ 2) ^ 2 * Real.exp (τ / (d:ℝ) * ((d:ℝ) - 1) / (d:ℝ))
       = Real.exp (τ * (((d:ℝ) - 3) / (d:ℝ) ^ 2)) := by
     rw [sq, ← Real.exp_add, ← Real.exp_add]
@@ -37,7 +37,7 @@ theorem B0_eq :
     rw [sq, ← Real.exp_add, ← Real.exp_add]
     congr 1
     ring
-  unfold B0 P2 P11 Rate2.Theta2B Rate2.Theta11B Rate.thetaB Rate2.VBf
+  unfold B0 P2 P11 Coefficient.Theta2B Coefficient.Theta11B Covariance.thetaB Coefficient.VBf
   rw [← key1, ← key2]
   ring
 
@@ -51,7 +51,7 @@ private lemma exp_le_cubic (a : ℝ) (ha0 : 0 ≤ a) (ha1 : a ≤ 1) :
 /-- `V_B ≤ 0.55 x²` for `D ≥ 16`, `0 ≤ x ≤ 1/8` (v2 Cor. 47's argument: Taylor-expand both
 exponentials around the matched linear term `P₂α = P₁₁α′`, which cancels exactly). -/
 private lemma VBf_le (D x : ℝ) (hD : 16 ≤ D) (hx0 : 0 ≤ x) (hx1 : x ≤ 1 / 8) :
-    Rate2.VBf D x ≤ 0.55 * x ^ 2 := by
+    Coefficient.VBf D x ≤ 0.55 * x ^ 2 := by
   have hD0 : (0:ℝ) < D := by linarith
   have ha0 : 0 ≤ x * (D - 1) / D := by apply div_nonneg (by nlinarith) hD0.le
   have ha_le : x * (D - 1) / D ≤ x := by rw [div_le_iff₀ hD0]; nlinarith
@@ -69,10 +69,10 @@ private lemma VBf_le (D x : ℝ) (hD : 16 ≤ D) (hx0 : 0 ≤ x) (hx1 : x ≤ 1 
       (D + 1) / (2 * D) * (x * (D - 1) / D) - (D - 1) / (2 * D) * (x * (D + 1) / D) = 0 := by
     field_simp; ring
   have hcancel2 : (D + 1) / (2 * D) + (D - 1) / (2 * D) = 1 := by field_simp; ring
-  have step : Rate2.VBf D x ≤
+  have step : Coefficient.VBf D x ≤
       (D + 1) / (2 * D) * ((x * (D - 1) / D) ^ 2 / 2 + (2 / 9) * (x * (D - 1) / D) ^ 3)
         + (D - 1) / (2 * D) * ((x * (D + 1) / D) ^ 2 / 2) := by
-    unfold Rate2.VBf
+    unfold Coefficient.VBf
     nlinarith [mul_le_mul_of_nonneg_left hexpa hP2_0, mul_le_mul_of_nonneg_left hexpb hP11_0,
                hcancel1, hcancel2]
   have hf : (D + 1) * (D - 1) ^ 2 / (2 * D ^ 3) ≤ 1 / 2 := by
@@ -94,7 +94,7 @@ private lemma VBf_le (D x : ℝ) (hD : 16 ≤ D) (hx0 : 0 ≤ x) (hx1 : x ≤ 1 
     nlinarith [mul_le_mul_of_nonneg_left hf (sq_nonneg x)]
   have hb3 : x ^ 2 * ((D - 1) * (D + 1) ^ 2 / (2 * D ^ 3)) / 2 ≤ x ^ 2 * 0.53 / 2 := by
     nlinarith [mul_le_mul_of_nonneg_left hg (sq_nonneg x)]
-  calc Rate2.VBf D x ≤
+  calc Coefficient.VBf D x ≤
       (D + 1) / (2 * D) * ((x * (D - 1) / D) ^ 2 / 2)
         + (D + 1) / (2 * D) * ((2 / 9) * (x * (D - 1) / D) ^ 3)
         + (D - 1) / (2 * D) * ((x * (D + 1) / D) ^ 2 / 2) := by nlinarith [step]
@@ -114,7 +114,7 @@ theorem B0_bounds : 0 ≤ B0 d τ ∧ B0 d τ ≤ 0.571 * τ ^ 2 / (d : ℝ) ^ 2
   have hDreal : (16:ℝ) ≤ (d:ℝ) := by exact_mod_cast hd
   have hxnn : 0 ≤ τ / (d:ℝ) := by positivity
   have hx18 : τ / (d:ℝ) ≤ 1 / 8 := by rw [div_le_iff₀ hD0]; linarith
-  have hVB0 : 0 ≤ Rate2.VBf d (τ / d) := by
+  have hVB0 : 0 ≤ Coefficient.VBf d (τ / d) := by
     have e1 : Real.exp (τ / (d:ℝ) * ((d:ℝ) - 1) / (d:ℝ)) ≥ 1 + τ / (d:ℝ) * ((d:ℝ) - 1) / (d:ℝ) := by
       have := Real.add_one_le_exp (τ / (d:ℝ) * ((d:ℝ) - 1) / (d:ℝ))
       linarith
@@ -122,7 +122,7 @@ theorem B0_bounds : 0 ≤ B0 d τ ∧ B0 d τ ≤ 0.571 * τ ^ 2 / (d : ℝ) ^ 2
         Real.exp (-(τ / (d:ℝ) * ((d:ℝ) + 1) / (d:ℝ))) ≥ 1 - τ / (d:ℝ) * ((d:ℝ) + 1) / (d:ℝ) := by
       have := Real.add_one_le_exp (-(τ / (d:ℝ) * ((d:ℝ) + 1) / (d:ℝ)))
       linarith
-    unfold Rate2.VBf
+    unfold Coefficient.VBf
     have hcancel1 : ((d:ℝ) + 1) / (2 * (d:ℝ)) * (τ / (d:ℝ) * ((d:ℝ) - 1) / (d:ℝ))
         - ((d:ℝ) - 1) / (2 * (d:ℝ)) * (τ / (d:ℝ) * ((d:ℝ) + 1) / (d:ℝ)) = 0 := by
       field_simp; ring
@@ -133,29 +133,29 @@ theorem B0_bounds : 0 ≤ B0 d τ ∧ B0 d τ ≤ 0.571 * τ ^ 2 / (d : ℝ) ^ 2
       apply div_nonneg (by linarith) (by positivity)
     nlinarith [mul_le_mul_of_nonneg_left e1 hP2_0, mul_le_mul_of_nonneg_left e2 hP11_0,
                hcancel1, hcancel2]
-  have hVBle : Rate2.VBf d (τ / d) ≤ 0.55 * (τ / (d:ℝ)) ^ 2 :=
+  have hVBle : Coefficient.VBf d (τ / d) ≤ 0.55 * (τ / (d:ℝ)) ^ 2 :=
     VBf_le (d:ℝ) (τ / d) hDreal hxnn hx18
   have hnegdiv : -τ / (d:ℝ) ^ 2 = -(τ / (d:ℝ) ^ 2) := by ring
-  have hthetaB1 : Rate.thetaB d τ ≤ 1 := by
-    unfold Rate.thetaB
+  have hthetaB1 : Covariance.thetaB d τ ≤ 1 := by
+    unfold Covariance.thetaB
     rw [hnegdiv, show (1:ℝ) = Real.exp 0 from Real.exp_zero.symm]
     apply Real.exp_le_exp.mpr
     have : 0 ≤ τ / (d:ℝ) ^ 2 := by positivity
     linarith
-  have hthetaB0 : 0 < Rate.thetaB d τ := by unfold Rate.thetaB; exact Real.exp_pos _
-  have hthetaB_ge : 1 - τ / (d:ℝ) ^ 2 ≤ Rate.thetaB d τ := by
-    unfold Rate.thetaB
+  have hthetaB0 : 0 < Covariance.thetaB d τ := by unfold Covariance.thetaB; exact Real.exp_pos _
+  have hthetaB_ge : 1 - τ / (d:ℝ) ^ 2 ≤ Covariance.thetaB d τ := by
+    unfold Covariance.thetaB
     rw [hnegdiv]
     have := Real.add_one_le_exp (-(τ / (d:ℝ) ^ 2))
     linarith
   refine ⟨?_, ?_⟩
-  · nlinarith [sq_nonneg (1 - Rate.thetaB d τ), sq_nonneg (Rate.thetaB d τ), hVB0,
-               mul_nonneg (sq_nonneg (Rate.thetaB d τ)) hVB0]
-  · have h1 : (1 - Rate.thetaB d τ) ^ 2 ≤ (τ / (d:ℝ) ^ 2) ^ 2 := by
+  · nlinarith [sq_nonneg (1 - Covariance.thetaB d τ), sq_nonneg (Covariance.thetaB d τ), hVB0,
+               mul_nonneg (sq_nonneg (Covariance.thetaB d τ)) hVB0]
+  · have h1 : (1 - Covariance.thetaB d τ) ^ 2 ≤ (τ / (d:ℝ) ^ 2) ^ 2 := by
       nlinarith [hthetaB_ge, hthetaB1]
-    have h2 : Rate.thetaB d τ ^ 2 ≤ 1 := by nlinarith [hthetaB1, hthetaB0.le]
-    have h3 : Rate.thetaB d τ ^ 2 * Rate2.VBf d (τ / d) ≤ 0.55 * (τ / (d:ℝ)) ^ 2 := by
-      have hle : Rate.thetaB d τ ^ 2 * Rate2.VBf d (τ / d) ≤ 1 * Rate2.VBf d (τ / d) :=
+    have h2 : Covariance.thetaB d τ ^ 2 ≤ 1 := by nlinarith [hthetaB1, hthetaB0.le]
+    have h3 : Covariance.thetaB d τ ^ 2 * Coefficient.VBf d (τ / d) ≤ 0.55 * (τ / (d:ℝ)) ^ 2 := by
+      have hle : Covariance.thetaB d τ ^ 2 * Coefficient.VBf d (τ / d) ≤ 1 * Coefficient.VBf d (τ / d) :=
         mul_le_mul_of_nonneg_right h2 hVB0
       linarith [hVBle]
     have hd2 : (256:ℝ) ≤ (d:ℝ) ^ 2 := by nlinarith [hDreal]
@@ -166,7 +166,7 @@ theorem B0_bounds : 0 ≤ B0 d τ ∧ B0 d τ ≤ 0.571 * τ ^ 2 / (d : ℝ) ^ 2
     have h5 : 0.55 * (τ / (d:ℝ)) ^ 2 = 0.55 * τ ^ 2 / (d:ℝ) ^ 2 := by ring
     have hnum : (0.55:ℝ) + 1 / 256 ≤ 0.571 := by norm_num
     have hqnn : (0:ℝ) ≤ τ ^ 2 / (d:ℝ) ^ 2 := by positivity
-    calc (1 - Rate.thetaB d τ) ^ 2 + Rate.thetaB d τ ^ 2 * Rate2.VBf d (τ / d)
+    calc (1 - Covariance.thetaB d τ) ^ 2 + Covariance.thetaB d τ ^ 2 * Coefficient.VBf d (τ / d)
         ≤ (τ / (d:ℝ) ^ 2) ^ 2 + 0.55 * (τ / (d:ℝ)) ^ 2 := by linarith [h1, h3]
       _ ≤ (1 / 256) * τ ^ 2 / (d:ℝ) ^ 2 + 0.55 * τ ^ 2 / (d:ℝ) ^ 2 := by linarith [h4, h5]
       _ = (0.55 + 1 / 256) * (τ ^ 2 / (d:ℝ) ^ 2) := by ring
@@ -175,8 +175,8 @@ theorem B0_bounds : 0 ≤ B0 d τ ∧ B0 d τ ≤ 0.571 * τ ^ 2 / (d : ℝ) ^ 2
 
 omit hd hτd in
 /-- `θ_B ≤ 1` for `τ ≥ 0`. -/
-private lemma thetaB_le_one : Rate.thetaB d τ ≤ 1 := by
-  unfold Rate.thetaB
+private lemma thetaB_le_one : Covariance.thetaB d τ ≤ 1 := by
+  unfold Covariance.thetaB
   rw [show (1:ℝ) = Real.exp 0 from Real.exp_zero.symm]
   apply Real.exp_le_exp.mpr
   have heq : -τ / (d:ℝ) ^ 2 = -(τ / (d:ℝ) ^ 2) := by ring
@@ -186,12 +186,12 @@ private lemma thetaB_le_one : Rate.thetaB d τ ≤ 1 := by
 
 omit hd hτ hτd in
 /-- `θ_B > 0`. -/
-private lemma thetaB_pos : 0 < Rate.thetaB d τ := by unfold Rate.thetaB; exact Real.exp_pos _
+private lemma thetaB_pos : 0 < Covariance.thetaB d τ := by unfold Covariance.thetaB; exact Real.exp_pos _
 
 omit hd hτ hτd in
 /-- `1 - τ/d² ≤ θ_B`. -/
-private lemma thetaB_ge : 1 - τ / (d:ℝ) ^ 2 ≤ Rate.thetaB d τ := by
-  unfold Rate.thetaB
+private lemma thetaB_ge : 1 - τ / (d:ℝ) ^ 2 ≤ Covariance.thetaB d τ := by
+  unfold Covariance.thetaB
   have heq : -τ / (d:ℝ) ^ 2 = -(τ / (d:ℝ) ^ 2) := by ring
   rw [heq]
   have h := Real.add_one_le_exp (-(τ / (d:ℝ) ^ 2))
@@ -241,22 +241,22 @@ private lemma P2_exp_le (D : ℝ) (hD : 16 ≤ D) :
 
 theorem betaB_three : -0.917 ≤ betaB d τ 3 ∧ betaB d τ 3 ≤ -0.743 := by
   have hDreal : (16:ℝ) ≤ (d:ℝ) := by exact_mod_cast hd
-  have hbetaB3 : betaB d τ 3 = P2 d * (3/2) * Rate2.Theta2B d τ - 2 * (4/3) * Rate.thetaB d τ + 1 := by
+  have hbetaB3 : betaB d τ 3 = P2 d * (3/2) * Coefficient.Theta2B d τ - 2 * (4/3) * Covariance.thetaB d τ + 1 := by
     unfold betaB rho2 rho1
     norm_num
   rw [hbetaB3]
   have hP2gt : (1/2 : ℝ) < P2 (d:ℝ) := by unfold P2; rw [lt_div_iff₀ (by positivity)]; nlinarith
   have hP2le : P2 (d:ℝ) ≤ 17/32 := by unfold P2; rw [div_le_iff₀ (by positivity)]; nlinarith
-  have hTheta2_ge1 : (1:ℝ) ≤ Rate2.Theta2B d τ := by
-    unfold Rate2.Theta2B
+  have hTheta2_ge1 : (1:ℝ) ≤ Coefficient.Theta2B d τ := by
+    unfold Coefficient.Theta2B
     rw [show (1:ℝ) = Real.exp 0 from Real.exp_zero.symm]
     apply Real.exp_le_exp.mpr
     have : (0:ℝ) ≤ τ * (((d:ℝ) - 3) / (d:ℝ)^2) := by
       apply mul_nonneg hτ
       apply div_nonneg (by linarith) (by positivity)
     linarith
-  have hTheta2_leD : Rate2.Theta2B d τ ≤ Real.exp (((d:ℝ) - 3) / (8 * (d:ℝ))) := by
-    unfold Rate2.Theta2B
+  have hTheta2_leD : Coefficient.Theta2B d τ ≤ Real.exp (((d:ℝ) - 3) / (8 * (d:ℝ))) := by
+    unfold Coefficient.Theta2B
     apply Real.exp_le_exp.mpr
     have hdm3 : (0:ℝ) ≤ (d:ℝ) - 3 := by linarith
     have h1 : τ * (((d:ℝ) - 3) / (d:ℝ)^2) ≤ ((d:ℝ)/8) * (((d:ℝ) - 3) / (d:ℝ)^2) :=
@@ -265,8 +265,8 @@ theorem betaB_three : -0.917 ≤ betaB d τ 3 ∧ betaB d τ 3 ≤ -0.743 := by
       field_simp
     linarith [h1, h2.le, h2.ge]
   have hthetaB_le1 := thetaB_le_one d τ hτ
-  have hthetaB_geD : Real.exp (-(1 / (8 * (d:ℝ)))) ≤ Rate.thetaB d τ := by
-    unfold Rate.thetaB
+  have hthetaB_geD : Real.exp (-(1 / (8 * (d:ℝ)))) ≤ Covariance.thetaB d τ := by
+    unfold Covariance.thetaB
     apply Real.exp_le_exp.mpr
     have heq : -τ / (d:ℝ)^2 = -(τ / (d:ℝ)^2) := by ring
     rw [heq]
@@ -279,8 +279,8 @@ theorem betaB_three : -0.917 ≤ betaB d τ 3 ∧ betaB d τ 3 ≤ -0.743 := by
   · nlinarith [mul_le_mul_of_nonneg_left hTheta2_ge1 (by linarith : (0:ℝ) ≤ P2 (d:ℝ) * (3/2)),
                mul_le_mul_of_nonneg_left hthetaB_le1 (by norm_num : (0:ℝ) ≤ 2 * (4/3 : ℝ)),
                hP2gt]
-  · have hjoint : P2 (d:ℝ) * Rate2.Theta2B d τ ≤ (17/32) * Real.exp (13/128) := by
-      calc P2 (d:ℝ) * Rate2.Theta2B d τ ≤ P2 (d:ℝ) * Real.exp (((d:ℝ) - 3) / (8 * (d:ℝ))) := by
+  · have hjoint : P2 (d:ℝ) * Coefficient.Theta2B d τ ≤ (17/32) * Real.exp (13/128) := by
+      calc P2 (d:ℝ) * Coefficient.Theta2B d τ ≤ P2 (d:ℝ) * Real.exp (((d:ℝ) - 3) / (8 * (d:ℝ))) := by
             apply mul_le_mul_of_nonneg_left hTheta2_leD
             unfold P2; positivity
         _ = ((d:ℝ) + 1) / (2 * (d:ℝ)) * Real.exp (((d:ℝ) - 3) / (8 * (d:ℝ))) := rfl
@@ -315,8 +315,8 @@ theorem betaB_bound (m : ℕ) (hm : 4 ≤ m) :
   have hm3 : (0:ℝ) < (m:ℝ) - 3 := by linarith
   have hm1 : (0:ℝ) < (m:ℝ) + 1 := by linarith
   have hsplit : betaB d τ m = B0 d τ +
-      (P2 d * (rho2 m - 1) * Rate2.Theta2B d τ + P11 d * (rho11 m - 1) * Rate2.Theta11B d τ
-        - 2 * (rho1 m - 1) * Rate.thetaB d τ) := by
+      (P2 d * (rho2 m - 1) * Coefficient.Theta2B d τ + P11 d * (rho11 m - 1) * Coefficient.Theta11B d τ
+        - 2 * (rho1 m - 1) * Covariance.thetaB d τ) := by
     unfold betaB B0
     rw [ite_eq_left hm]
     ring
@@ -334,8 +334,8 @@ theorem betaB_bound (m : ℕ) (hm : 4 ≤ m) :
     unfold P11; rw [div_le_iff₀ (by positivity : (0:ℝ) < 2*(d:ℝ))]; linarith
   have hdm3 : (0:ℝ) ≤ (d:ℝ) - 3 := by linarith
   have hfrac0 : (0:ℝ) ≤ ((d:ℝ)-3)/(d:ℝ)^2 := div_nonneg hdm3 (by positivity)
-  have hTheta2_le : Rate2.Theta2B d τ ≤ Real.exp (1/8) := by
-    unfold Rate2.Theta2B
+  have hTheta2_le : Coefficient.Theta2B d τ ≤ Real.exp (1/8) := by
+    unfold Coefficient.Theta2B
     apply Real.exp_le_exp.mpr
     have step1 : τ * (((d:ℝ)-3)/(d:ℝ)^2) ≤ ((d:ℝ)/8) * (((d:ℝ)-3)/(d:ℝ)^2) :=
       mul_le_mul_of_nonneg_right hτd hfrac0
@@ -343,9 +343,9 @@ theorem betaB_bound (m : ℕ) (hm : 4 ≤ m) :
       rw [div_mul_div_comm, div_le_div_iff₀ (by positivity) (by norm_num)]
       nlinarith
     linarith
-  have hTheta11_0 : 0 ≤ Rate2.Theta11B d τ := (Real.exp_pos _).le
-  have hTheta11_le1 : Rate2.Theta11B d τ ≤ 1 := by
-    unfold Rate2.Theta11B
+  have hTheta11_0 : 0 ≤ Coefficient.Theta11B d τ := (Real.exp_pos _).le
+  have hTheta11_le1 : Coefficient.Theta11B d τ ≤ 1 := by
+    unfold Coefficient.Theta11B
     rw [show (1:ℝ) = Real.exp 0 from Real.exp_zero.symm]
     apply Real.exp_le_exp.mpr
     have : (0:ℝ) ≤ τ * (((d:ℝ)+3)/(d:ℝ)^2) := by positivity
@@ -368,26 +368,26 @@ theorem betaB_bound (m : ℕ) (hm : 4 ≤ m) :
       field_simp; ring
     have hnn : (0:ℝ) ≤ ((m:ℝ)-4) / ((m:ℝ)-2) := div_nonneg (by linarith) (by linarith)
     linarith [heq, hnn]
-  set B1 := P2 (d:ℝ) * (rho2 m - 1) * Rate2.Theta2B d τ + P11 (d:ℝ) * (rho11 m - 1) * Rate2.Theta11B d τ
-      - 2 * (rho1 m - 1) * Rate.thetaB d τ with hB1_def
+  set B1 := P2 (d:ℝ) * (rho2 m - 1) * Coefficient.Theta2B d τ + P11 (d:ℝ) * (rho11 m - 1) * Coefficient.Theta11B d τ
+      - 2 * (rho1 m - 1) * Covariance.thetaB d τ with hB1_def
   have hm2sq : (0:ℝ) < (m:ℝ)^2 := by positivity
   have hB1_upper : B1 ≤ 5.93 / (m:ℝ)^2 := by
     have hexp18 := FluctSimple.exp_eighth
-    have hTheta2_0 : 0 ≤ Rate2.Theta2B d τ := (Real.exp_pos _).le
-    have t1 : P2 (d:ℝ) * (rho2 m - 1) * Rate2.Theta2B d τ ≤ (17/32) * (rho2 m -1) * Real.exp (1/8) := by
+    have hTheta2_0 : 0 ≤ Coefficient.Theta2B d τ := (Real.exp_pos _).le
+    have t1 : P2 (d:ℝ) * (rho2 m - 1) * Coefficient.Theta2B d τ ≤ (17/32) * (rho2 m -1) * Real.exp (1/8) := by
       have hh : P2 (d:ℝ) * (rho2 m - 1) ≤ (17/32) * (rho2 m -1) :=
         mul_le_mul_of_nonneg_right hP2_le ha0
-      calc P2 (d:ℝ) * (rho2 m - 1) * Rate2.Theta2B d τ
-          ≤ (17/32) * (rho2 m -1) * Rate2.Theta2B d τ := mul_le_mul_of_nonneg_right hh hTheta2_0
+      calc P2 (d:ℝ) * (rho2 m - 1) * Coefficient.Theta2B d τ
+          ≤ (17/32) * (rho2 m -1) * Coefficient.Theta2B d τ := mul_le_mul_of_nonneg_right hh hTheta2_0
         _ ≤ (17/32) * (rho2 m -1) * Real.exp (1/8) :=
             mul_le_mul_of_nonneg_left hTheta2_le (by positivity)
-    have t2 : P11 (d:ℝ) * (rho11 m -1) * Rate2.Theta11B d τ ≤ (1/2) * (rho11 m - 1) * 1 := by
+    have t2 : P11 (d:ℝ) * (rho11 m -1) * Coefficient.Theta11B d τ ≤ (1/2) * (rho11 m - 1) * 1 := by
       have hh : P11 (d:ℝ) * (rho11 m - 1) ≤ (1/2) * (rho11 m -1) :=
         mul_le_mul_of_nonneg_right hP11_le hb0
-      calc P11 (d:ℝ) * (rho11 m - 1) * Rate2.Theta11B d τ
-          ≤ (1/2) * (rho11 m -1) * Rate2.Theta11B d τ := mul_le_mul_of_nonneg_right hh hTheta11_0
+      calc P11 (d:ℝ) * (rho11 m - 1) * Coefficient.Theta11B d τ
+          ≤ (1/2) * (rho11 m -1) * Coefficient.Theta11B d τ := mul_le_mul_of_nonneg_right hh hTheta11_0
         _ ≤ (1/2) * (rho11 m -1) * 1 := mul_le_mul_of_nonneg_left hTheta11_le1 (by positivity)
-    have t3 : 0 ≤ 2 * (rho1 m -1) * Rate.thetaB d τ :=
+    have t3 : 0 ≤ 2 * (rho1 m -1) * Covariance.thetaB d τ :=
       mul_nonneg (by linarith [he0]) (thetaB_pos d τ).le
     have hsum : B1 ≤ (17/32) * (rho2 m -1) * Real.exp (1/8) + (1/2) * (rho11 m -1) * 1 := by
       rw [hB1_def]; linarith [t1, t2, t3]
@@ -407,11 +407,11 @@ theorem betaB_bound (m : ℕ) (hm : 4 ≤ m) :
       rw [heq]; exact hscaled
     linarith [hsum, hfinal]
   have hB1_lower : -(5.93 / (m:ℝ)^2) ≤ B1 := by
-    have t1 : 0 ≤ P2 (d:ℝ) * (rho2 m - 1) * Rate2.Theta2B d τ :=
+    have t1 : 0 ≤ P2 (d:ℝ) * (rho2 m - 1) * Coefficient.Theta2B d τ :=
       mul_nonneg (mul_nonneg hP2_0 ha0) (Real.exp_pos _).le
-    have t2 : 0 ≤ P11 (d:ℝ) * (rho11 m - 1) * Rate2.Theta11B d τ :=
+    have t2 : 0 ≤ P11 (d:ℝ) * (rho11 m - 1) * Coefficient.Theta11B d τ :=
       mul_nonneg (mul_nonneg hP11_0 hb0) hTheta11_0
-    have t3 : 2 * (rho1 m - 1) * Rate.thetaB d τ ≤ 2 * (rho1 m -1) * 1 :=
+    have t3 : 2 * (rho1 m - 1) * Covariance.thetaB d τ ≤ 2 * (rho1 m -1) * 1 :=
       mul_le_mul_of_nonneg_left hthetaB_le1 (by linarith [he0])
     rw [he_eq] at t3
     have hfinal : 2 * (1 / ((m:ℝ)*((m:ℝ)-2))) * 1 ≤ 5.93/(m:ℝ)^2 := by
@@ -444,4 +444,4 @@ theorem gammaB_bound (m : ℕ) (hm : 3 ≤ m) :
   · nlinarith [mul_nonneg hem0 hpos.le]
   · nlinarith [mul_le_mul_of_nonneg_left hle1 hem0]
 
-end Rate3
+end FirstOrderTerm

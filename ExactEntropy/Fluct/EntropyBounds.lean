@@ -14,7 +14,7 @@ The von Neumann entropy of `ρ_t = X_t / tr X_t` lies in `[0, log d]` pointwise 
 open MeasureTheory Real
 open scoped ComplexOrder
 
-namespace Final
+namespace EntropyBounds
 
 variable {d : ℕ} (B : Matrix (Fin d) (Fin d) ℂ)
 
@@ -121,4 +121,4 @@ theorem integral_S_le_log (t : ℕ) : ∫ U, Fluct.S B t U ∂(Walk.P t) ≤ Rea
       simp
     · exact Real.log_nonneg (by exact_mod_cast hdpos)
 
-end Final
+end EntropyBounds

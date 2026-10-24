@@ -9,9 +9,9 @@ This file imports only `ExactEntropy/Statement.lean` (which imports only Mathlib
 
 **Setting.** `Φ(X) = ∑ᵢ Kᵢ X Kᵢ†` for an arbitrary finite Kraus family `K : ι → M_d(ℂ)` (no trace
 preservation), `Φ*(X) = ∑ᵢ Kᵢ† X Kᵢ`. The *effect chain* is `X_s = Φ*(U_s† X_{s−1} U_s)` with `U_s` i.i.d. Haar
-(`effStep`; for one Kraus operator `B` this is `HaarTwirl.step B`). `L = Φ*(1)`, `L' = Φ(1)`.
+(`effStep`; for one Kraus operator `B` this is `HaarStep.step B`). `L = Φ*(1)`, `L' = Φ(1)`.
 
-* `Ek K t f X` is `E f(X_t)` for the chain started at `X_0 = X` (Markov form, as `HaarTwirl.Ex`).
+* `Ek K t f X` is `E f(X_t)` for the chain started at `X_0 = X` (Markov form, as `HaarStep.Ex`).
 * `chain K t X V` is `X_t` as a function of the path `V : Fin t → U(d)` (`V 0` is the first step).
 
 **Theorem P** (`TheoremP`, blueprint `exact_purity.tex`, Theorem 1): for every `t` and every `X`,

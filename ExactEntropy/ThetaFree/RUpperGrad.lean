@@ -39,7 +39,7 @@ open scoped ComplexOrder
 
 noncomputable section
 
-namespace Route2
+namespace ThetaFree
 
 open Variance
 
@@ -542,9 +542,9 @@ theorem RR_phase (s : ℕ) (u v : Rqc.UG d) (z : ℂ) (h : (v : Mat) = z • (u 
 
 /-- bridge: with `Y = G Gᴴ` and `B Bᴴ = 1 + C`, `h(u) = P^s S (step B u Y)` -/
 theorem hR_eq_step (hBB : B * Bᴴ = 1 + C) (s : ℕ) (u : Rqc.UG d) :
-    hR B G C s u = Pk B Rqc.vnEntropy s (HaarTwirl.step B u (G * Gᴴ)) := by
+    hR B G C s u = Pk B Rqc.vnEntropy s (HaarStep.step B u (G * Gᴴ)) := by
   rw [step_swap (IsSpectral.Pk isSpectral_vnEntropy B s), hBB]; rfl
 
 end main
 
-end Route2
+end ThetaFree

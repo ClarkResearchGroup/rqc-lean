@@ -14,7 +14,7 @@ import RqcLean.Spectral.PowerSums
 * `bulk_gamma`: `Σ_{m≥3} W_m|ζ_m^tγ_m − z_mγ_m^B| ≤ (τq/d²)(0.508 + 2.354 log d + 0.508τ) + 1.692ε²`.
 
 Proof: `bulk_comparison` with `ι = Fin 3` (β: `c = (P₂ρ₂, 1_{m≥4}P₁₁ρ₁₁, −2ρ₁)`, `c₀ = 1`, `Θ = (Θ₂, Θ₁₁, θ_B)`) resp.
-`ι = Unit` (γ: `c = ρ₁`, `c₀ = −1`), the ratio lemmas `theta2_sharp`, `theta11_sharp`, `Rate.P3_theta`
+`ι = Unit` (γ: `c = ρ₁`, `c₀ = −1`), the ratio lemmas `theta2_sharp`, `theta11_sharp`, `Covariance.P3_theta`
 (`θ^t = e^{t log θ}`), `drift`, `betaB_three`/`betaB_bound` resp. `gammaB_bound` for `b(m)`, and the scalar evaluation
 of `Q₁, Q₂, E₁, E₂, E₄` at the worst case (`d = 16`, `ξ = 1/8`, `ε = 1/33`; sups `P₂ ≤ 17/32`, `P₁₁ ≤ 1/2`):
 `formal_checks/assemble3_lean.py` (`K_A = 5.428`, `K_ν = 6.9994ε²`, `K_Θ = 3.7224`, `C₁ = 5.9264`; β: `2.4496`,
@@ -34,45 +34,45 @@ open Real Finset
 
 noncomputable section
 
-namespace Rate3
+namespace FirstOrderTerm
 
 section process
 
 variable {k : ℕ} (B : Matrix (Fin (k + 3)) (Fin (k + 3)) ℂ) (hB : IsUnit B.det)
   (htr : (Setting.stepMat B).trace.re = (k + 3 : ℕ)) (hd : 16 ≤ k + 3)
   (hε : Rqc.PowerSums.ε (Setting.stepC B) ≤ 1 / 33) (hp2 : 0 < Rqc.PowerSums.p (Setting.stepC B) 2)
-  (t : ℕ) (ht : 1 ≤ t) (hτd : Rate2.tau3 B t ≤ ((k + 3 : ℕ) : ℝ) / 8)
+  (t : ℕ) (ht : 1 ≤ t) (hτd : Coefficient.tau3 B t ≤ ((k + 3 : ℕ) : ℝ) / 8)
 
 include hd hp2 ht hτd in
 private theorem bi_facts :
-    0 < Rate2.tau3 B t ∧ 0 < Rqc.PowerSums.κ (k + 3) (Setting.stepC B)
-      ∧ 0 ≤ Rqc.PowerSums.ε (Setting.stepC B) ∧ 0 ≤ Rate2.qq (Setting.stepC B)
-      ∧ Rate2.qq (Setting.stepC B) ≤ Rqc.PowerSums.ε (Setting.stepC B)
+    0 < Coefficient.tau3 B t ∧ 0 < Rqc.PowerSums.κ (k + 3) (Setting.stepC B)
+      ∧ 0 ≤ Rqc.PowerSums.ε (Setting.stepC B) ∧ 0 ≤ Coefficient.qq (Setting.stepC B)
+      ∧ Coefficient.qq (Setting.stepC B) ≤ Rqc.PowerSums.ε (Setting.stepC B)
       ∧ Rqc.PowerSums.κ (k + 3) (Setting.stepC B) ≤ 1.004 * Rqc.PowerSums.ε (Setting.stepC B) ^ 2
-      ∧ Rate2.tau3 B t / ((k + 3 : ℕ) : ℝ) ^ 2 ≤ 1 / 128
-      ∧ Rate2.tau3 B t / ((k + 3 : ℕ) : ℝ) / ((k + 3 : ℕ) : ℝ) ≤ 1 / 128
-      ∧ Rate2.tau3 B t / ((k + 3 : ℕ) : ℝ) ≤ 1 / 8
-      ∧ Rate2.tau3 B t / ((k + 3 : ℕ) : ℝ) ^ 2 * Real.log ((k + 3 : ℕ) : ℝ) ≤ 1 / 8 * 0.1732868
+      ∧ Coefficient.tau3 B t / ((k + 3 : ℕ) : ℝ) ^ 2 ≤ 1 / 128
+      ∧ Coefficient.tau3 B t / ((k + 3 : ℕ) : ℝ) / ((k + 3 : ℕ) : ℝ) ≤ 1 / 128
+      ∧ Coefficient.tau3 B t / ((k + 3 : ℕ) : ℝ) ≤ 1 / 8
+      ∧ Coefficient.tau3 B t / ((k + 3 : ℕ) : ℝ) ^ 2 * Real.log ((k + 3 : ℕ) : ℝ) ≤ 1 / 8 * 0.1732868
       ∧ 0 ≤ Real.log ((k + 3 : ℕ) : ℝ) := by
   set c := Setting.stepC B with hc
   have hκ0 : 0 < Rqc.PowerSums.κ (k + 3) c := Rqc.PowerSums.κ_pos (by omega) c hp2
   have htR : (1 : ℝ) ≤ t := by exact_mod_cast ht
-  have hτ0 : 0 < Rate2.tau3 B t := by
+  have hτ0 : 0 < Coefficient.tau3 B t := by
     show 0 < Rqc.PowerSums.κ (k + 3) c * t
     exact mul_pos hκ0 (by linarith)
   have hdR : (16 : ℝ) ≤ ((k + 3 : ℕ) : ℝ) := by exact_mod_cast hd
   have hd0 : (0 : ℝ) < ((k + 3 : ℕ) : ℝ) := by linarith
-  have hξ : Rate2.tau3 B t / ((k + 3 : ℕ) : ℝ) ≤ 1 / 8 := by rw [div_le_iff₀ hd0]; linarith
-  have hξ0 : 0 ≤ Rate2.tau3 B t / ((k + 3 : ℕ) : ℝ) := by positivity
-  have h2 : Rate2.tau3 B t / ((k + 3 : ℕ) : ℝ) ^ 2
-      = Rate2.tau3 B t / ((k + 3 : ℕ) : ℝ) / ((k + 3 : ℕ) : ℝ) := by ring
-  have h3 : Rate2.tau3 B t / ((k + 3 : ℕ) : ℝ) / ((k + 3 : ℕ) : ℝ) ≤ 1 / 128 := by
+  have hξ : Coefficient.tau3 B t / ((k + 3 : ℕ) : ℝ) ≤ 1 / 8 := by rw [div_le_iff₀ hd0]; linarith
+  have hξ0 : 0 ≤ Coefficient.tau3 B t / ((k + 3 : ℕ) : ℝ) := by positivity
+  have h2 : Coefficient.tau3 B t / ((k + 3 : ℕ) : ℝ) ^ 2
+      = Coefficient.tau3 B t / ((k + 3 : ℕ) : ℝ) / ((k + 3 : ℕ) : ℝ) := by ring
+  have h3 : Coefficient.tau3 B t / ((k + 3 : ℕ) : ℝ) / ((k + 3 : ℕ) : ℝ) ≤ 1 / 128 := by
     rw [div_le_iff₀ hd0]
-    calc Rate2.tau3 B t / ((k + 3 : ℕ) : ℝ) ≤ 1 / 8 := hξ
+    calc Coefficient.tau3 B t / ((k + 3 : ℕ) : ℝ) ≤ 1 / 8 := hξ
       _ ≤ 1 / 128 * ((k + 3 : ℕ) : ℝ) := by linarith
   have hlog0 : 0 ≤ Real.log ((k + 3 : ℕ) : ℝ) := Real.log_nonneg (by linarith)
-  have h4 : Rate2.tau3 B t / ((k + 3 : ℕ) : ℝ) ^ 2 * Real.log ((k + 3 : ℕ) : ℝ)
-      = Rate2.tau3 B t / ((k + 3 : ℕ) : ℝ) * (Real.log ((k + 3 : ℕ) : ℝ) / ((k + 3 : ℕ) : ℝ)) := by
+  have h4 : Coefficient.tau3 B t / ((k + 3 : ℕ) : ℝ) ^ 2 * Real.log ((k + 3 : ℕ) : ℝ)
+      = Coefficient.tau3 B t / ((k + 3 : ℕ) : ℝ) * (Real.log ((k + 3 : ℕ) : ℝ) / ((k + 3 : ℕ) : ℝ)) := by
     ring
   have hL := bi_logd_div hdR
   have hL0 : 0 ≤ Real.log ((k + 3 : ℕ) : ℝ) / ((k + 3 : ℕ) : ℝ) := by positivity
@@ -87,32 +87,32 @@ include hB htr hd hε hp2 ht hτd
 omit hB in
 set_option maxHeartbeats 1000000 in
 theorem bulk_gamma :
-    ∑ m ∈ Icc 3 (k + 3), Rate.Wm (k + 3) m
+    ∑ m ∈ Icc 3 (k + 3), Covariance.Wm (k + 3) m
         * |OneStep.zeta B m ^ t * gammaP B t m
-            - Rate.zB (k + 3) (Rate2.tau3 B t) m * gammaB (k + 3) (Rate2.tau3 B t) m|
-      ≤ Rate2.tau3 B t * Rate2.qq (Setting.stepC B) / ((k + 3 : ℕ) : ℝ) ^ 2
-          * (0.508 + 2.354 * Real.log ((k + 3 : ℕ) : ℝ) + 0.508 * Rate2.tau3 B t)
+            - Covariance.zB (k + 3) (Coefficient.tau3 B t) m * gammaB (k + 3) (Coefficient.tau3 B t) m|
+      ≤ Coefficient.tau3 B t * Coefficient.qq (Setting.stepC B) / ((k + 3 : ℕ) : ℝ) ^ 2
+          * (0.508 + 2.354 * Real.log ((k + 3 : ℕ) : ℝ) + 0.508 * Coefficient.tau3 B t)
         + 1.692 * Rqc.PowerSums.ε (Setting.stepC B) ^ 2 := by
   obtain ⟨hτ0, hκ0, hε0, hq0, hqε, hκε, ht2, ht2', hξ8, htl, hlog0⟩ :=
     bi_facts B hd hp2 t ht hτd
   set c := Setting.stepC B with hc
-  set τ := Rate2.tau3 B t with hτdef
+  set τ := Coefficient.tau3 B t with hτdef
   set ε := Rqc.PowerSums.ε c with hεdef
-  set q := Rate2.qq c with hqdef
+  set q := Coefficient.qq c with hqdef
   set D : ℝ := ((k + 3 : ℕ) : ℝ) with hDdef
   obtain ⟨hc0, hcle⟩ := cE_le hd c hε
   obtain ⟨hη0, hηle, hη1⟩ := etab_le hd c hε hp2
   have he2 : ε ^ 2 ≤ 1 / 1089 := by nlinarith
-  have hθ : ∀ m ∈ Icc 3 (k + 3), 0 < Rate.thetaP B m ∧
-      |(t : ℝ) * Real.log (Rate.thetaP B m) - (-τ / D ^ 2)|
+  have hθ : ∀ m ∈ Icc 3 (k + 3), 0 < Covariance.thetaP B m ∧
+      |(t : ℝ) * Real.log (Covariance.thetaP B m) - (-τ / D ^ 2)|
         ≤ xm (k + 3) τ m * (1.037 * ε ^ 2) + τ / D ^ 2 * (1.002 * q + 0.008 * ε ^ 2) := by
     intro m hm
     obtain ⟨hm1, hm2⟩ := Finset.mem_Icc.mp hm
-    obtain ⟨hP, hz, hb⟩ := Rate.P3_theta B htr hd hε hp2 t m hm1 hm2
+    obtain ⟨hP, hz, hb⟩ := Covariance.P3_theta B htr hd hε hp2 t m hm1 hm2
     refine ⟨div_pos hP hz, ?_⟩
-    have e : (t : ℝ) * Real.log (Rate.thetaP B m) - (-τ / D ^ 2)
-        = t * Real.log (Rate.Psi B m / OneStep.zeta B m) + τ / D ^ 2 := by
-      simp only [Rate.thetaP]; ring
+    have e : (t : ℝ) * Real.log (Covariance.thetaP B m) - (-τ / D ^ 2)
+        = t * Real.log (Covariance.Psi B m / OneStep.zeta B m) + τ / D ^ 2 := by
+      simp only [Covariance.thetaP]; ring
     rw [e]
     exact hb
   have hl2 : 0 < 1 - etab (k + 3) c - 1.037 * ε ^ 2 := by nlinarith
@@ -127,9 +127,9 @@ theorem bulk_gamma :
     have h2 : 0 < (m : ℝ) * ((m : ℝ) - 2) := by nlinarith
     refine ⟨by positivity, ?_⟩
     rw [div_le_iff₀ h2]; nlinarith
-  have hθB0 : 0 ≤ Rate.thetaB (k + 3) τ := (exp_pos _).le
-  have hθB1 : Rate.thetaB (k + 3) τ ≤ 1 := by
-    unfold Rate.thetaB; rw [exp_le_one_iff]
+  have hθB0 : 0 ≤ Covariance.thetaB (k + 3) τ := (exp_pos _).le
+  have hθB1 : Covariance.thetaB (k + 3) τ ≤ 1 := by
+    unfold Covariance.thetaB; rw [exp_le_one_iff]
     have : 0 ≤ τ / D ^ 2 := by positivity
     rw [neg_div]; linarith
   have H := bulk_comparison (d := k + 3) hd hτ0 hτd hq0 (qsv := qs c) (le_of_eq (abs_qs c)) hc0
@@ -137,10 +137,10 @@ theorem bulk_gamma :
     (fun m hm => drift B htr hd hε hp2 t m (by have := (Finset.mem_Icc.mp hm).1; omega)
       (Finset.mem_Icc.mp hm).2)
     (ι := Unit) (fun _ m => rho1 m) (fun _ => -1)
-    (fun _ m => Rate.thetaB (k + 3) τ * exp ((t : ℝ) * Real.log (Rate.thetaP B m) - (-τ / D ^ 2)))
-    (fun _ => Rate.thetaB (k + 3) τ) (fun _ => 1.037 * ε ^ 2) (fun _ => 1.002)
+    (fun _ m => Covariance.thetaB (k + 3) τ * exp ((t : ℝ) * Real.log (Covariance.thetaP B m) - (-τ / D ^ 2)))
+    (fun _ => Covariance.thetaB (k + 3) τ) (fun _ => 1.037 * ε ^ 2) (fun _ => 1.002)
     (fun _ => 0.008 * ε ^ 2)
-    (fun _ m => (t : ℝ) * Real.log (Rate.thetaP B m) - (-τ / D ^ 2)) (fun _ => hθB0)
+    (fun _ m => (t : ℝ) * Real.log (Covariance.thetaP B m) - (-τ / D ^ 2)) (fun _ => hθB0)
     (fun _ _ _ => rfl) (fun _ m hm => (hθ m hm).2) (νs := 1.037 * ε ^ 2) (As := 1.002)
     (Bs := 0.008 * ε ^ 2) (fun _ => ⟨by positivity, le_rfl⟩) (fun _ => ⟨by norm_num, le_rfl⟩)
     (fun _ => ⟨by positivity, le_rfl⟩) hsmall hl2 (bGammaInst (k + 3) τ) ?hb
@@ -182,19 +182,19 @@ theorem bulk_gamma :
     have := mul_le_mul (hrho m hm).2 hθB1 hθB0 (by norm_num)
     linarith
   -- the left sides agree
-  have hL : ∑ m ∈ Icc 3 (k + 3), Rate.Wm (k + 3) m
-        * |OneStep.zeta B m ^ t * gammaP B t m - Rate.zB (k + 3) τ m * gammaB (k + 3) τ m|
-      = ∑ m ∈ Icc 3 (k + 3), Rate.Wm (k + 3) m
-        * |OneStep.zeta B m ^ t * (∑ _i : Unit, rho1 m * (Rate.thetaB (k + 3) τ
-              * exp ((t : ℝ) * Real.log (Rate.thetaP B m) - (-τ / D ^ 2))) + -1)
-            - Rate.zB (k + 3) τ m * (∑ _i : Unit, rho1 m * Rate.thetaB (k + 3) τ + -1)| := by
+  have hL : ∑ m ∈ Icc 3 (k + 3), Covariance.Wm (k + 3) m
+        * |OneStep.zeta B m ^ t * gammaP B t m - Covariance.zB (k + 3) τ m * gammaB (k + 3) τ m|
+      = ∑ m ∈ Icc 3 (k + 3), Covariance.Wm (k + 3) m
+        * |OneStep.zeta B m ^ t * (∑ _i : Unit, rho1 m * (Covariance.thetaB (k + 3) τ
+              * exp ((t : ℝ) * Real.log (Covariance.thetaP B m) - (-τ / D ^ 2))) + -1)
+            - Covariance.zB (k + 3) τ m * (∑ _i : Unit, rho1 m * Covariance.thetaB (k + 3) τ + -1)| := by
     apply Finset.sum_congr rfl
     intro m hm
     simp only [Finset.univ_unique, Finset.sum_singleton]
     have hp := bi_pow_eq (hθ m hm).1 t (-τ / D ^ 2)
     unfold gammaP gammaB
     rw [hp]
-    simp only [Rate.thetaB, sub_eq_add_neg]
+    simp only [Covariance.thetaB, sub_eq_add_neg]
     rfl
   rw [hL]
   refine H.trans ?_
@@ -207,9 +207,9 @@ theorem bulk_gamma :
   have hP : 0 ≤ q * (τ / D ^ 2) := by positivity
   have h1 := mul_le_mul_of_nonneg_left hSb hP
   have h2 : 0 ≤ q * (τ / D ^ 2) * Real.log D := by positivity
-  have e1 : q * (1.016 * (τ / D ^ 2) * ∑ m ∈ Icc 3 (k + 3), ((m : ℝ) - 1) * Rate.zB (k + 3) τ m
+  have e1 : q * (1.016 * (τ / D ^ 2) * ∑ m ∈ Icc 3 (k + 3), ((m : ℝ) - 1) * Covariance.zB (k + 3) τ m
         * bGammaInst (k + 3) τ m + 1.001 * (4 / 3 * 1.002) * (τ / D ^ 2) * Real.log D)
-      = 1.016 * (q * (τ / D ^ 2) * ∑ m ∈ Icc 3 (k + 3), ((m : ℝ) - 1) * Rate.zB (k + 3) τ m
+      = 1.016 * (q * (τ / D ^ 2) * ∑ m ∈ Icc 3 (k + 3), ((m : ℝ) - 1) * Covariance.zB (k + 3) τ m
         * bGammaInst (k + 3) τ m) + 1.001 * (4 / 3 * 1.002) * (q * (τ / D ^ 2) * Real.log D) := by ring
   have e2 : τ * q / D ^ 2 * (0.508 + 2.354 * Real.log D + 0.508 * τ)
       = 0.508 * (q * (τ / D ^ 2)) + 2.354 * (q * (τ / D ^ 2) * Real.log D)
@@ -224,18 +224,18 @@ theorem bulk_gamma :
 omit hB in
 set_option maxHeartbeats 2000000 in
 theorem bulk_beta :
-    ∑ m ∈ Icc 3 (k + 3), Rate.Wm (k + 3) m
+    ∑ m ∈ Icc 3 (k + 3), Covariance.Wm (k + 3) m
         * |OneStep.zeta B m ^ t * betaP B t m
-            - Rate.zB (k + 3) (Rate2.tau3 B t) m * betaB (k + 3) (Rate2.tau3 B t) m|
-      ≤ Rate2.tau3 B t * Rate2.qq (Setting.stepC B) / ((k + 3 : ℕ) : ℝ) ^ 2
+            - Covariance.zB (k + 3) (Coefficient.tau3 B t) m * betaB (k + 3) (Coefficient.tau3 B t) m|
+      ≤ Coefficient.tau3 B t * Coefficient.qq (Setting.stepC B) / ((k + 3 : ℕ) : ℝ) ^ 2
           * (2.45 + 11.46 * Real.log ((k + 3 : ℕ) : ℝ))
         + 8.426 * Rqc.PowerSums.ε (Setting.stepC B) ^ 2 := by
   obtain ⟨hτ0, hκ0, hε0, hq0, hqε, hκε, ht2, ht2', hξ8, htl, hlog0⟩ :=
     bi_facts B hd hp2 t ht hτd
   set c := Setting.stepC B with hc
-  set τ := Rate2.tau3 B t with hτdef
+  set τ := Coefficient.tau3 B t with hτdef
   set ε := Rqc.PowerSums.ε c with hεdef
-  set q := Rate2.qq c with hqdef
+  set q := Coefficient.qq c with hqdef
   set κ := Rqc.PowerSums.κ (k + 3) c with hκdef
   set D : ℝ := ((k + 3 : ℕ) : ℝ) with hDdef
   obtain ⟨hc0, hcle⟩ := cE_le hd c hε
@@ -250,7 +250,7 @@ theorem bulk_beta :
     obtain ⟨hP, hz, hb⟩ := theta2_sharp B htr hd hε hp2 t m hm1 hm2
     refine ⟨div_pos hP hz, ?_⟩
     have e : (t : ℝ) * Real.log (theta2P B m) - τ * ((D - 3) / D ^ 2)
-        = t * Real.log (Rate2.Psi2 B m / OneStep.zeta B m) - τ * (D - 3) / D ^ 2 := by
+        = t * Real.log (Coefficient.Psi2 B m / OneStep.zeta B m) - τ * (D - 3) / D ^ 2 := by
       simp only [theta2P]; ring
     rw [e]
     exact hb
@@ -262,20 +262,20 @@ theorem bulk_beta :
     obtain ⟨hP, hz, hb⟩ := theta11_sharp B htr hd hε hp2 t m hm1 hm2
     refine ⟨div_pos hP hz, ?_⟩
     have e : (t : ℝ) * Real.log (theta11P B m) - -(τ * ((D + 3) / D ^ 2))
-        = t * Real.log (Rate2.Psi11 B m / OneStep.zeta B m) + τ * (D + 3) / D ^ 2 := by
+        = t * Real.log (Coefficient.Psi11 B m / OneStep.zeta B m) + τ * (D + 3) / D ^ 2 := by
       simp only [theta11P]; ring
     rw [e]
     exact hb
-  have hθ1 : ∀ m ∈ Icc 3 (k + 3), 0 < Rate.thetaP B m ∧
-      |(t : ℝ) * Real.log (Rate.thetaP B m) - (-τ / D ^ 2)|
+  have hθ1 : ∀ m ∈ Icc 3 (k + 3), 0 < Covariance.thetaP B m ∧
+      |(t : ℝ) * Real.log (Covariance.thetaP B m) - (-τ / D ^ 2)|
         ≤ xm (k + 3) τ m * (1.037 * ε ^ 2) + τ / D ^ 2 * (1.002 * q + 0.008 * ε ^ 2) := by
     intro m hm
     obtain ⟨hm1, hm2⟩ := Finset.mem_Icc.mp hm
-    obtain ⟨hP, hz, hb⟩ := Rate.P3_theta B htr hd hε hp2 t m hm1 hm2
+    obtain ⟨hP, hz, hb⟩ := Covariance.P3_theta B htr hd hε hp2 t m hm1 hm2
     refine ⟨div_pos hP hz, ?_⟩
-    have e : (t : ℝ) * Real.log (Rate.thetaP B m) - (-τ / D ^ 2)
-        = t * Real.log (Rate.Psi B m / OneStep.zeta B m) + τ / D ^ 2 := by
-      simp only [Rate.thetaP]; ring
+    have e : (t : ℝ) * Real.log (Covariance.thetaP B m) - (-τ / D ^ 2)
+        = t * Real.log (Covariance.Psi B m / OneStep.zeta B m) + τ / D ^ 2 := by
+      simp only [Covariance.thetaP]; ring
     rw [e]
     exact hb
   have hl2 : 0 < 1 - etab (k + 3) c - 3.175 * ε ^ 2 := by nlinarith
@@ -290,16 +290,16 @@ theorem bulk_beta :
     (ι := Fin 3)
     (fun i m => ![P2 D * rho2 m, if 4 ≤ m then P11 D * rho11 m else 0, -2 * rho1 m] i)
     (fun _ => 1)
-    (fun i m => ![Rate2.Theta2B (k + 3) τ, Rate2.Theta11B (k + 3) τ, Rate.thetaB (k + 3) τ] i
+    (fun i m => ![Coefficient.Theta2B (k + 3) τ, Coefficient.Theta11B (k + 3) τ, Covariance.thetaB (k + 3) τ] i
       * exp (![(t : ℝ) * Real.log (theta2P B m) - τ * ((D - 3) / D ^ 2),
           if 4 ≤ m then (t : ℝ) * Real.log (theta11P B m) - -(τ * ((D + 3) / D ^ 2)) else 0,
-          (t : ℝ) * Real.log (Rate.thetaP B m) - (-τ / D ^ 2)] i))
-    ![Rate2.Theta2B (k + 3) τ, Rate2.Theta11B (k + 3) τ, Rate.thetaB (k + 3) τ]
+          (t : ℝ) * Real.log (Covariance.thetaP B m) - (-τ / D ^ 2)] i))
+    ![Coefficient.Theta2B (k + 3) τ, Coefficient.Theta11B (k + 3) τ, Covariance.thetaB (k + 3) τ]
     ![3.163 * ε ^ 2, 3.175 * ε ^ 2, 1.037 * ε ^ 2] ![2.137, 2.173, 1.002]
     ![2.021 * κ, 2.86 * κ, 0.008 * ε ^ 2]
     (fun i m => ![(t : ℝ) * Real.log (theta2P B m) - τ * ((D - 3) / D ^ 2),
           if 4 ≤ m then (t : ℝ) * Real.log (theta11P B m) - -(τ * ((D + 3) / D ^ 2)) else 0,
-          (t : ℝ) * Real.log (Rate.thetaP B m) - (-τ / D ^ 2)] i)
+          (t : ℝ) * Real.log (Covariance.thetaP B m) - (-τ / D ^ 2)] i)
     ?hΘ (fun _ _ _ => rfl) ?hεν (νs := 3.175 * ε ^ 2) (As := 2.173) (Bs := 2.9 * ε ^ 2)
     ?hnu ?hA ?hBc hsmall hl2 (bBetaInst (k + 3) τ) ?hb
     (KA := 5.428) (Kν := 6.9995 * ε ^ 2) (KB := 3.638 * ε ^ 2) (KΘ := 3.7224) ?hKA ?hKν ?hKB ?hKΘ
@@ -332,12 +332,12 @@ theorem bulk_beta :
     intro m hm
     obtain ⟨hm1, -⟩ := Finset.mem_Icc.mp hm
     rw [Fin.sum_univ_three]
-    show |P2 D * rho2 m * Rate2.Theta2B (k + 3) τ
-        + (if 4 ≤ m then P11 D * rho11 m else 0) * Rate2.Theta11B (k + 3) τ
-        + -2 * rho1 m * Rate.thetaB (k + 3) τ + 1| ≤ bBetaInst (k + 3) τ m
-    have e : P2 D * rho2 m * Rate2.Theta2B (k + 3) τ
-        + (if 4 ≤ m then P11 D * rho11 m else 0) * Rate2.Theta11B (k + 3) τ
-        + -2 * rho1 m * Rate.thetaB (k + 3) τ + 1 = betaB (k + 3) τ m := by
+    show |P2 D * rho2 m * Coefficient.Theta2B (k + 3) τ
+        + (if 4 ≤ m then P11 D * rho11 m else 0) * Coefficient.Theta11B (k + 3) τ
+        + -2 * rho1 m * Covariance.thetaB (k + 3) τ + 1| ≤ bBetaInst (k + 3) τ m
+    have e : P2 D * rho2 m * Coefficient.Theta2B (k + 3) τ
+        + (if 4 ≤ m then P11 D * rho11 m else 0) * Coefficient.Theta11B (k + 3) τ
+        + -2 * rho1 m * Covariance.thetaB (k + 3) τ + 1 = betaB (k + 3) τ m := by
       unfold betaB; split_ifs <;> ring
     rw [e]
     rcases Nat.lt_or_ge m 4 with h4 | h4
@@ -379,31 +379,31 @@ theorem bulk_beta :
     intro m hm
     obtain ⟨hm1, hm2⟩ := Finset.mem_Icc.mp hm
     rw [Fin.sum_univ_three, Fin.sum_univ_three]
-    show _ = Rate.Wm (k + 3) m * |OneStep.zeta B m ^ t * (P2 D * rho2 m * (Rate2.Theta2B (k + 3) τ
+    show _ = Covariance.Wm (k + 3) m * |OneStep.zeta B m ^ t * (P2 D * rho2 m * (Coefficient.Theta2B (k + 3) τ
           * exp ((t : ℝ) * Real.log (theta2P B m) - τ * ((D - 3) / D ^ 2)))
-        + (if 4 ≤ m then P11 D * rho11 m else 0) * (Rate2.Theta11B (k + 3) τ
+        + (if 4 ≤ m then P11 D * rho11 m else 0) * (Coefficient.Theta11B (k + 3) τ
           * exp (if 4 ≤ m then (t : ℝ) * Real.log (theta11P B m) - -(τ * ((D + 3) / D ^ 2)) else 0))
-        + -2 * rho1 m * (Rate.thetaB (k + 3) τ
-          * exp ((t : ℝ) * Real.log (Rate.thetaP B m) - (-τ / D ^ 2))) + 1)
-      - Rate.zB (k + 3) τ m * (P2 D * rho2 m * Rate2.Theta2B (k + 3) τ
-        + (if 4 ≤ m then P11 D * rho11 m else 0) * Rate2.Theta11B (k + 3) τ
-        + -2 * rho1 m * Rate.thetaB (k + 3) τ + 1)|
-    have eB : betaB (k + 3) τ m = P2 D * rho2 m * Rate2.Theta2B (k + 3) τ
-        + (if 4 ≤ m then P11 D * rho11 m else 0) * Rate2.Theta11B (k + 3) τ
-        + -2 * rho1 m * Rate.thetaB (k + 3) τ + 1 := by
+        + -2 * rho1 m * (Covariance.thetaB (k + 3) τ
+          * exp ((t : ℝ) * Real.log (Covariance.thetaP B m) - (-τ / D ^ 2))) + 1)
+      - Covariance.zB (k + 3) τ m * (P2 D * rho2 m * Coefficient.Theta2B (k + 3) τ
+        + (if 4 ≤ m then P11 D * rho11 m else 0) * Coefficient.Theta11B (k + 3) τ
+        + -2 * rho1 m * Covariance.thetaB (k + 3) τ + 1)|
+    have eB : betaB (k + 3) τ m = P2 D * rho2 m * Coefficient.Theta2B (k + 3) τ
+        + (if 4 ≤ m then P11 D * rho11 m else 0) * Coefficient.Theta11B (k + 3) τ
+        + -2 * rho1 m * Covariance.thetaB (k + 3) τ + 1 := by
       unfold betaB; split_ifs <;> ring
-    have eP : betaP B t m = P2 D * rho2 m * (Rate2.Theta2B (k + 3) τ
+    have eP : betaP B t m = P2 D * rho2 m * (Coefficient.Theta2B (k + 3) τ
           * exp ((t : ℝ) * Real.log (theta2P B m) - τ * ((D - 3) / D ^ 2)))
-        + (if 4 ≤ m then P11 D * rho11 m else 0) * (Rate2.Theta11B (k + 3) τ
+        + (if 4 ≤ m then P11 D * rho11 m else 0) * (Coefficient.Theta11B (k + 3) τ
           * exp (if 4 ≤ m then (t : ℝ) * Real.log (theta11P B m) - -(τ * ((D + 3) / D ^ 2)) else 0))
-        + -2 * rho1 m * (Rate.thetaB (k + 3) τ
-          * exp ((t : ℝ) * Real.log (Rate.thetaP B m) - (-τ / D ^ 2))) + 1 := by
+        + -2 * rho1 m * (Covariance.thetaB (k + 3) τ
+          * exp ((t : ℝ) * Real.log (Covariance.thetaP B m) - (-τ / D ^ 2))) + 1 := by
       unfold betaP
-      rw [bi_pow_eq' (hθ2 m hm).1 t (a := τ * ((D - 3) / D ^ 2)) (Θ := Rate2.Theta2B (k + 3) τ) rfl,
-        bi_pow_eq' (hθ1 m hm).1 t (a := -τ / D ^ 2) (Θ := Rate.thetaB (k + 3) τ) rfl]
+      rw [bi_pow_eq' (hθ2 m hm).1 t (a := τ * ((D - 3) / D ^ 2)) (Θ := Coefficient.Theta2B (k + 3) τ) rfl,
+        bi_pow_eq' (hθ1 m hm).1 t (a := -τ / D ^ 2) (Θ := Covariance.thetaB (k + 3) τ) rfl]
       split_ifs with h4
       · rw [bi_pow_eq' (hθ11 m (Finset.mem_Icc.mpr ⟨h4, hm2⟩)).1 t (a := -(τ * ((D + 3) / D ^ 2)))
-          (Θ := Rate2.Theta11B (k + 3) τ) rfl]
+          (Θ := Coefficient.Theta11B (k + 3) τ) rfl]
         ring
       · ring
     rw [eB, eP]
@@ -415,9 +415,9 @@ theorem bulk_beta :
     have hP : 0 ≤ q * (τ / D ^ 2) := by positivity
     have h1 := mul_le_mul_of_nonneg_left hSb hP
     have h2 : 0 ≤ q * (τ / D ^ 2) * Real.log D := by positivity
-    have e1 : q * (1.016 * (τ / D ^ 2) * ∑ m ∈ Icc 3 (k + 3), ((m : ℝ) - 1) * Rate.zB (k + 3) τ m
+    have e1 : q * (1.016 * (τ / D ^ 2) * ∑ m ∈ Icc 3 (k + 3), ((m : ℝ) - 1) * Covariance.zB (k + 3) τ m
           * bBetaInst (k + 3) τ m + 1.001 * 5.428 * (τ / D ^ 2) * Real.log D)
-        = 1.016 * (q * (τ / D ^ 2) * ∑ m ∈ Icc 3 (k + 3), ((m : ℝ) - 1) * Rate.zB (k + 3) τ m
+        = 1.016 * (q * (τ / D ^ 2) * ∑ m ∈ Icc 3 (k + 3), ((m : ℝ) - 1) * Covariance.zB (k + 3) τ m
           * bBetaInst (k + 3) τ m) + 1.001 * 5.428 * (q * (τ / D ^ 2) * Real.log D) := by ring
     have e2 : τ * q / D ^ 2 * (2.45 + 11.46 * Real.log D)
         = 2.45 * (q * (τ / D ^ 2)) + 11.46 * (q * (τ / D ^ 2) * Real.log D) := by ring
@@ -428,4 +428,4 @@ theorem bulk_beta :
     linarith
 
 end process
-end Rate3
+end FirstOrderTerm

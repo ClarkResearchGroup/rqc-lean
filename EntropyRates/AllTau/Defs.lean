@@ -5,7 +5,7 @@ import EntropyRates.FirstOrderTerm.Defs
 # Rate note 4 (`notes/rate_note4/rate_note4.tex`): scalar definitions
 
 The expansion of rate note 3 with the remainder `R₄(τ)/d³ + (P(τ)²(1+log d)²/2 + K̃(τ))/d⁴` in place of
-`R′(τ)/d³`. Definitions only (namespace `Rate4`); `Rate2.sT`, `Rate2.ellT`, `Rate3.Pt` are reused.
+`R′(τ)/d³`. Definitions only (namespace `AllTau`); `Coefficient.sT`, `Coefficient.ellT`, `FirstOrderTerm.Pt` are reused.
 
 * (`Jt` and `Ktilde` live in `ExactEntropy/EulerMaclaurinJ.lean`, namespace `EulerMaclaurin`);
 * `yT` (`s_τ(1 + 1.19τ)`), `Lam` (Lean form of `Λ(τ)`), `Rc` (Lean form of `R_c`), `R4` (eq. (R4), l. 93).
@@ -22,10 +22,10 @@ open Real
 
 noncomputable section
 
-namespace Rate4
+namespace AllTau
 
 /-- `y(τ) = s_τ (1 + 1.19τ)`, so that `s_τ^{3/2} M_τ^{3/4} = e^{9/16} y^{3/2}` -/
-def yT (τ : ℝ) : ℝ := Rate2.sT τ * (1 + 1.19 * τ)
+def yT (τ : ℝ) : ℝ := Coefficient.sT τ * (1 + 1.19 * τ)
 
 /-- Lean form of `Λ(τ)`: `1 + 3·0.63 + log(21.6 + 1.74τ)` -/
 def Lam (τ : ℝ) : ℝ := 2.89 + log (21.6 + 1.74 * τ)
@@ -35,6 +35,6 @@ def Rc (τ : ℝ) : ℝ := 1.76 * (yT τ * √(yT τ)) * Lam τ
 
 /-- eq. (R4): `R₄ = 0.084T³ + [(0.635ℓ_τ + 3.840)T³ + τ³] + R_c` -/
 def R4 (τ : ℝ) : ℝ :=
-  0.084 * (1 + τ) ^ 3 + ((0.635 * Rate2.ellT τ + 3.840) * (1 + τ) ^ 3 + τ ^ 3) + Rc τ
+  0.084 * (1 + τ) ^ 3 + ((0.635 * Coefficient.ellT τ + 3.840) * (1 + τ) ^ 3 + τ ^ 3) + Rc τ
 
-end Rate4
+end AllTau

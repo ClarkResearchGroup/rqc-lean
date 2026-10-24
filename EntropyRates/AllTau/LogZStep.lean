@@ -8,7 +8,7 @@ import RqcLean.Spectral.PowerSums
 # Rate note 4, Lemma 3.2 (l. 197–227): one step of `log Z`
 
 `ℓ(u, M) = log(1 + ξ(u, M))` (`ell`), `a(M) = E_u ℓ(u, M)` (`aell`), `Δ = ℓ − a`. With `M = X_t(V)` frozen
-(`1 + ξ(u, X_t V) = Z_{t+1}(cons u V)/Z_t(V) > 0` by `Rate.Z_cons`), `|ξ| ≤ ε` (`xi_abs_le_X`), `E_u ξ = 0`,
+(`1 + ξ(u, X_t V) = Z_{t+1}(cons u V)/Z_t(V) > 0` by `Covariance.Z_cons`), `|ξ| ≤ ε` (`xi_abs_le_X`), `E_u ξ = 0`,
 `E_u ξ² ≤ κ/d` (`xi_sq_int_le`):
 * `ell_abs_le`: `|ℓ| ≤ ε/(1 − ε)` (`|log(1+u)| ≤ |u|/(1−|u|)`), hence `|a| ≤ ε/(1−ε)` (`abs_aell_le`);
 * `aell_nonpos`, `aell_ge` (drift, l. 209–210): `−(κ/d)/(2(1−ε)²) ≤ a ≤ 0`
@@ -21,19 +21,19 @@ open MeasureTheory Matrix Rqc
 
 noncomputable section
 
-namespace Rate4
+namespace AllTau
 
 variable {d : ℕ} (B : Matrix (Fin d) (Fin d) ℂ)
 
 /-- `ℓ(u, M) = log(1 + ξ(u, M))` -/
-def ell (u : UG d) (M : Matrix (Fin d) (Fin d) ℂ) : ℝ := Real.log (1 + Rate.xi B u M)
+def ell (u : UG d) (M : Matrix (Fin d) (Fin d) ℂ) : ℝ := Real.log (1 + Covariance.xi B u M)
 
 /-- `a(M) = E_u log(1 + ξ(u, M))` -/
 def aell (M : Matrix (Fin d) (Fin d) ℂ) : ℝ := ∫ u, ell B u M ∂haarU
 
 /-- joint continuity of `(u, V) ↦ ξ(u, X_t V)` -/
 theorem lzs_continuous_xi_X (hd : 0 < d) (hB : IsUnit B.det) (t : ℕ) :
-    Continuous fun p : UG d × (Fin t → UG d) => Rate.xi B p.1 (Walk.X B t p.2) := by
+    Continuous fun p : UG d × (Fin t → UG d) => Covariance.xi B p.1 (Walk.X B t p.2) := by
   have hcoe1 : Continuous (fun p : UG d × (Fin t → UG d) =>
       (p.1 : Matrix (Fin d) (Fin d) ℂ)) := Rqc.continuous_coe.comp continuous_fst
   have hX2 : Continuous (fun p : UG d × (Fin t → UG d) => Walk.X B t p.2) :=
@@ -77,8 +77,8 @@ theorem lzs_log_ge {x e : ℝ} (hx : |x| ≤ e) (he : e < 1) :
 
 /-- `1 + ξ(u, X_t V) > 0` -/
 theorem one_add_xi_pos (hd : 0 < d) (hB : IsUnit B.det) (t : ℕ) (V : Fin t → UG d) (u : UG d) :
-    0 < 1 + Rate.xi B u (Walk.X B t V) := by
-  have h := Rate.Z_cons B hd hB t u V
+    0 < 1 + Covariance.xi B u (Walk.X B t V) := by
+  have h := Covariance.Z_cons B hd hB t u V
   have h1 := Fluct.Z_pos B hd hB (t + 1) (Fin.cons u V)
   have h0 := Fluct.Z_pos B hd hB t V
   rw [h] at h1
@@ -108,7 +108,7 @@ theorem lzs_continuous_ell_u (hd : 0 < d) (hB : IsUnit B.det) (t : ℕ) (V : Fin
 
 /-- `u ↦ ξ(u, X_t V)` is continuous -/
 theorem lzs_continuous_xi_u (hd : 0 < d) (hB : IsUnit B.det) (t : ℕ) (V : Fin t → UG d) :
-    Continuous (fun u : UG d => Rate.xi B u (Walk.X B t V)) := by
+    Continuous (fun u : UG d => Covariance.xi B u (Walk.X B t V)) := by
   have h0 := (lzs_continuous_xi_X B hd hB t).comp (Continuous.prodMk_left (X := UG d) V)
   exact h0
 
@@ -136,7 +136,7 @@ theorem aell_nonpos (hd : 0 < d) (hB : IsUnit B.det) (htr : (Setting.stepMat B).
     (t : ℕ) (V : Fin t → UG d) :
     aell B (Walk.X B t V) ≤ 0 := by
   unfold aell
-  rw [← Rate.xi_mean B hd htr (Walk.X B t V)]
+  rw [← Covariance.xi_mean B hd htr (Walk.X B t V)]
   refine integral_mono (Rqc.integrable_of_continuous haarU (lzs_continuous_ell_u B hd hB t V))
     (Rqc.integrable_of_continuous haarU (lzs_continuous_xi_u B hd hB t V)) (fun u => ?_)
   have hpos := one_add_xi_pos B hd hB t V u
@@ -154,11 +154,11 @@ theorem aell_ge (hd : 4 ≤ d) (hB : IsUnit B.det) (htr : (Setting.stepMat B).tr
   set c : ℝ := 2 * (1 - e) ^ 2 with hc
   have he1 : 0 < 1 - e := by linarith
   have hc0 : 0 < c := by rw [hc]; positivity
-  have hI1 : Integrable (fun u => Rate.xi B u (Walk.X B t V)) haarU :=
+  have hI1 : Integrable (fun u => Covariance.xi B u (Walk.X B t V)) haarU :=
     Rqc.integrable_of_continuous haarU (lzs_continuous_xi_u B hd0 hB t V)
-  have hI2 : Integrable (fun u => Rate.xi B u (Walk.X B t V) ^ 2) haarU :=
+  have hI2 : Integrable (fun u => Covariance.xi B u (Walk.X B t V) ^ 2) haarU :=
     Rqc.integrable_of_continuous haarU ((lzs_continuous_xi_u B hd0 hB t V).pow 2)
-  have hlow : ∫ u, (Rate.xi B u (Walk.X B t V) - Rate.xi B u (Walk.X B t V) ^ 2 / c) ∂haarU
+  have hlow : ∫ u, (Covariance.xi B u (Walk.X B t V) - Covariance.xi B u (Walk.X B t V) ^ 2 / c) ∂haarU
       ≤ aell B (Walk.X B t V) := by
     unfold aell
     have hL : Integrable (fun u => ell B u (Walk.X B t V)) haarU :=
@@ -166,9 +166,9 @@ theorem aell_ge (hd : 4 ≤ d) (hB : IsUnit B.det) (htr : (Setting.stepMat B).tr
     refine integral_mono (hI1.sub (hI2.div_const c)) hL (fun u => ?_)
     simp only [ell]
     exact lzs_log_ge (xi_abs_le_X B hd0 hB t V u) hε
-  rw [integral_sub hI1 (hI2.div_const c), integral_div, Rate.xi_mean B hd0 htr] at hlow
+  rw [integral_sub hI1 (hI2.div_const c), integral_div, Covariance.xi_mean B hd0 htr] at hlow
   have hsq := xi_sq_int_le B hd hB htr t V
-  have : (∫ u, Rate.xi B u (Walk.X B t V) ^ 2 ∂haarU) / c
+  have : (∫ u, Covariance.xi B u (Walk.X B t V) ^ 2 ∂haarU) / c
       ≤ Rqc.PowerSums.κ d (Setting.stepC B) / d / c := div_le_div_of_nonneg_right hsq hc0.le
   linarith
 
@@ -187,7 +187,7 @@ theorem integral_Delta_sq_le (hd : 4 ≤ d) (hB : IsUnit B.det)
     Rqc.integrable_of_continuous haarU (lzs_continuous_ell_u B hd0 hB t V)
   have hL2 : Integrable (fun u => ell B u (Walk.X B t V) ^ 2) haarU :=
     Rqc.integrable_of_continuous haarU ((lzs_continuous_ell_u B hd0 hB t V).pow 2)
-  have hX2 : Integrable (fun u => Rate.xi B u (Walk.X B t V) ^ 2) haarU :=
+  have hX2 : Integrable (fun u => Covariance.xi B u (Walk.X B t V) ^ 2) haarU :=
     Rqc.integrable_of_continuous haarU ((lzs_continuous_xi_u B hd0 hB t V).pow 2)
   have hA : Integrable (fun u => ell B u (Walk.X B t V) ^ 2 - 2 * a * ell B u (Walk.X B t V))
       haarU := hL2.sub (hL1.const_mul (2 * a))
@@ -203,7 +203,7 @@ theorem integral_Delta_sq_le (hd : 4 ≤ d) (hB : IsUnit B.det)
     have : ∫ u, ell B u (Walk.X B t V) ∂haarU = a := rfl
     rw [this]; ring
   -- `ℓ² ≤ ξ²/(1−ε)²`
-  have hpt : ∀ u, ell B u (Walk.X B t V) ^ 2 ≤ Rate.xi B u (Walk.X B t V) ^ 2 / (1 - e) ^ 2 := by
+  have hpt : ∀ u, ell B u (Walk.X B t V) ^ 2 ≤ Covariance.xi B u (Walk.X B t V) ^ 2 / (1 - e) ^ 2 := by
     intro u
     have h := Rqc.abs_log_one_add_le (xi_abs_le_X B hd0 hB t V u) hε
     have h0 : 0 ≤ |ell B u (Walk.X B t V)| := abs_nonneg _
@@ -213,9 +213,9 @@ theorem integral_Delta_sq_le (hd : 4 ≤ d) (hB : IsUnit B.det)
   have hmono := integral_mono hL2 (hX2.div_const _) hpt
   rw [integral_div] at hmono
   have hsq := xi_sq_int_le B hd hB htr t V
-  have : (∫ u, Rate.xi B u (Walk.X B t V) ^ 2 ∂haarU) / (1 - e) ^ 2
+  have : (∫ u, Covariance.xi B u (Walk.X B t V) ^ 2 ∂haarU) / (1 - e) ^ 2
       ≤ Rqc.PowerSums.κ d (Setting.stepC B) / d / (1 - e) ^ 2 := div_le_div_of_nonneg_right hsq hc0.le
   rw [hvar]
   nlinarith [sq_nonneg a]
 
-end Rate4
+end AllTau

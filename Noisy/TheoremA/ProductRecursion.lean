@@ -7,7 +7,7 @@ import RqcLean.Analysis.Moments
 /-!
 # Noisy/TheoremA/ProductRecursion: Lemma 7 of `moment_theorem.tex` (product moments) and the chain recursion (eq:rec)
 
-Module `ProdMoments` of the Theorem A plan (`writeups/noisy/thmA_formal_plan.md`, §4).
+Module `ProdMoments` (this file) of the Theorem A plan (`writeups/noisy/thmA_formal_plan.md`, §4).
 
 Notation: `X' = effStep (kraus B K) u X` (one step of the effect chain), `v = vRate (kraus B K)`,
 `γ = gRate (kraus B K)`, `mtProd κ X = ∏_{k ∈ κ} m̃_k(X)`, `Lop v γ` the operator `𝓛` of (eq:Lop),
@@ -41,7 +41,7 @@ noncomputable section
 
 namespace NoisyA
 
-namespace ProdMoments
+namespace ProductRecursion
 
 open NoisyStatement (effStep chain effStep_posSemidef chain_posSemidef continuous_effStep_comp)
 open ExactEntropyStatement (pathMeasure haar)
@@ -478,6 +478,6 @@ theorem chain_rec (W : ℕ) : ∃ C : ℝ, 0 ≤ C ∧
         exact hmain B K _ hd h hεη (chain_posSemidef _ t 1 V PosSemidef.one) hV κ hκ2 hκW
     _ = c * ∫ V, mt (2 * W + 1) (chain (kraus B K) t 1 V) ∂(pathMeasure t) := integral_const_mul _ _
 
-end ProdMoments
+end ProductRecursion
 
 end NoisyA

@@ -9,10 +9,10 @@ import RqcLean.Matrix.Loewner
 import RqcLean.Matrix.UnitaryInvariant
 
 /-!
-# One-step Loewner comparison and the Lipschitz bound (Tier 1, step 3)
+# One-step Loewner comparison and the Lipschitz bound (`log²` variance bound, step 3)
 
 Setting: `B Bᴴ = A = 1 + C`, `C` Hermitian with `−ε ⪯ C ⪯ ε` (explicit `PosSemidef` hypotheses
-as in `AffSq`), and `g u = F (HaarTwirl.step B u Y) = F (Bᴴ uᴴ Y u B)` for a spectral `F`.
+as in `AffSq`), and `g u = F (HaarStep.step B u Y) = F (Bᴴ uᴴ Y u B)` for a spectral `F`.
 
 * `Rqc.abs_re_quad_le` : `|re ⟨x, E x⟩| ≤ hs E · ‖x‖²` (Cauchy–Schwarz; core, `RqcLean/Matrix/Loewner.lean`);
 * `quad_comm_bound` : for `R = uᴴ v`, `|re ⟨x, (R C Rᴴ − C) x⟩| ≤ min (2ε hs(u − v)) (2ε) · ‖x‖²`;
@@ -201,9 +201,9 @@ theorem step_loewner {C u v : Mat} {ε : ℝ} (hε0 : 0 ≤ ε) (hε1 : ε < 1) 
 
 /-- `F (step B u Y) = F (Gᴴ (u A uᴴ) G)` for spectral `F`, `Y = G Gᴴ`, `A = B Bᴴ`. -/
 theorem step_swap {F : Mat → ℝ} (hF : IsSpectral F) (B G : Mat) (u : Rqc.UG d) :
-    F (HaarTwirl.step B u (G * Gᴴ)) = F (Gᴴ * ((u : Mat) * (B * Bᴴ) * (u : Mat)ᴴ) * G) := by
+    F (HaarStep.step B u (G * Gᴴ)) = F (Gᴴ * ((u : Mat) * (B * Bᴴ) * (u : Mat)ᴴ) * G) := by
   have h := hF.swap (Bᴴ * star (u : Mat) * G)
-  have e1 : HaarTwirl.step B u (G * Gᴴ) = (Bᴴ * star (u : Mat) * G) * (Bᴴ * star (u : Mat) * G)ᴴ := by
+  have e1 : HaarStep.step B u (G * Gᴴ) = (Bᴴ * star (u : Mat) * G) * (Bᴴ * star (u : Mat) * G)ᴴ := by
     rw [step_eq]
     simp only [conjTranspose_mul, conjTranspose_conjTranspose, Matrix.star_eq_conjTranspose,
       Matrix.mul_assoc]
@@ -250,7 +250,7 @@ theorem g_lipschitz {F : Mat → ℝ} (hF : IsSpectral F) {M : ℝ} (hM : 0 ≤ 
     {B C : Mat} {ε : ℝ} (hε0 : 0 ≤ ε) (hε3 : 3 * ε < 1) (hC : Cᴴ = C) (hBB : B * Bᴴ = 1 + C)
     (hup : (ε • (1 : Mat) - C).PosSemidef) (hlo : (ε • (1 : Mat) + C).PosSemidef)
     {Y : Mat} (hY : Y.PosDef) (u v : Rqc.UG d) :
-    |F (HaarTwirl.step B u Y) - F (HaarTwirl.step B v Y)| ≤
+    |F (HaarStep.step B u Y) - F (HaarStep.step B v Y)| ≤
       8 * ε * M / ((1 - ε) * (1 - (2 * ε / (1 - ε)) ^ 2)) * hs ((u : Mat) - (v : Mat)) := by
   have hε1 : ε < 1 := by linarith
   have h1ε : 0 < 1 - ε := by linarith
@@ -302,7 +302,7 @@ theorem g_lipschitz {F : Mat → ℝ} (hF : IsSpectral F) {M : ℝ} (hM : 0 ≤ 
 
 /-- **`g_phase`**: `step B (z u) Y = step B u Y` for `|z| = 1`, hence `g (z u) = g u`. -/
 theorem step_phase (B Y : Mat) {z : ℂ} (hz : star z * z = 1) (u w : Rqc.UG d)
-    (hw : (w : Mat) = z • (u : Mat)) : HaarTwirl.step B w Y = HaarTwirl.step B u Y := by
+    (hw : (w : Mat) = z • (u : Mat)) : HaarStep.step B w Y = HaarStep.step B u Y := by
   rw [step_eq, step_eq, hw, star_smul]
   simp only [Matrix.smul_mul, Matrix.mul_smul, smul_smul, mul_comm z, hz, one_smul]
 
@@ -316,7 +316,7 @@ theorem star_mul_self_of_smul {u v : Rqc.UG d} {z : ℂ} (hd : 0 < d)
   simpa using this
 
 theorem g_phase (F : Mat → ℝ) (B Y : Mat) {z : ℂ} (hz : star z * z = 1) (u w : Rqc.UG d)
-    (hw : (w : Mat) = z • (u : Mat)) : F (HaarTwirl.step B w Y) = F (HaarTwirl.step B u Y) := by
+    (hw : (w : Mat) = z • (u : Mat)) : F (HaarStep.step B w Y) = F (HaarStep.step B u Y) := by
   rw [step_phase B Y hz u w hw]
 
 end Variance

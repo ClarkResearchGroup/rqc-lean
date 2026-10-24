@@ -28,7 +28,7 @@ open Real Finset
 
 noncomputable section
 
-namespace Rate3
+namespace FirstOrderTerm
 
 /-! ## Helper lemmas -/
 
@@ -296,8 +296,8 @@ theorem sum_S4 {ξ l : ℝ} (hξ : 0 < ξ) (hξ8 : ξ ≤ 1 / 8) (hl : 0 < l) (h
   exact div_le_div_of_nonneg_right hpsi hl2.le
 
 theorem Wm_facts (d m : ℕ) (hm : 2 ≤ m) (hmd : m ≤ d) (τ : ℝ) (hτ : 0 ≤ τ) :
-    0 ≤ Rate.Wm d m ∧ Rate.Wm d m ≤ 1 / ((m : ℝ) - 1) ∧ Rate.Wm d m * xm d τ m ≤ τ / d
-      ∧ Rate.Wm d m * ((m : ℝ) - 1) ≤ 1 := by
+    0 ≤ Covariance.Wm d m ∧ Covariance.Wm d m ≤ 1 / ((m : ℝ) - 1) ∧ Covariance.Wm d m * xm d τ m ≤ τ / d
+      ∧ Covariance.Wm d m * ((m : ℝ) - 1) ≤ 1 := by
   have hm2 : (2:ℝ) ≤ (m:ℝ) := by exact_mod_cast hm
   have hmd' : (m:ℝ) ≤ (d:ℝ) := by exact_mod_cast hmd
   have hd2 : (2:ℝ) ≤ (d:ℝ) := le_trans hm2 hmd'
@@ -305,13 +305,13 @@ theorem Wm_facts (d m : ℕ) (hm : 2 ≤ m) (hmd : m ≤ d) (τ : ℝ) (hτ : 0 
   have hdpos : (0:ℝ) < (d:ℝ) := by linarith
   have hnum_nonneg : (0:ℝ) ≤ (d:ℝ) - m + 1 := by linarith
   have hnum_le : (d:ℝ) - m + 1 ≤ d := by linarith
-  have hW_eq : Rate.Wm d m = ((d:ℝ) - m + 1) / ((d:ℝ) * ((m:ℝ) - 1)) := rfl
-  have hW4 : Rate.Wm d m * ((m:ℝ) - 1) = ((d:ℝ) - m + 1) / d := by
+  have hW_eq : Covariance.Wm d m = ((d:ℝ) - m + 1) / ((d:ℝ) * ((m:ℝ) - 1)) := rfl
+  have hW4 : Covariance.Wm d m * ((m:ℝ) - 1) = ((d:ℝ) - m + 1) / d := by
     rw [hW_eq]; field_simp
-  have hW2 : Rate.Wm d m ≤ 1 / ((m:ℝ) - 1) := by
+  have hW2 : Covariance.Wm d m ≤ 1 / ((m:ℝ) - 1) := by
     rw [hW_eq, div_le_div_iff₀ (mul_pos hdpos hm1pos) hm1pos]
     nlinarith
-  have hW3eq : Rate.Wm d m * xm d τ m = τ * (((d:ℝ) - m + 1) / d) / d := by
+  have hW3eq : Covariance.Wm d m * xm d τ m = τ * (((d:ℝ) - m + 1) / d) / d := by
     rw [hW_eq]; unfold xm; field_simp
   refine ⟨div_nonneg hnum_nonneg (mul_pos hdpos hm1pos).le, hW2, ?_, ?_⟩
   · rw [hW3eq]
@@ -321,11 +321,11 @@ theorem Wm_facts (d m : ℕ) (hm : 2 ≤ m) (hmd : m ≤ d) (τ : ℝ) (hτ : 0 
     exact div_le_div_of_nonneg_right h6 hdpos.le
   · rw [hW4, div_le_one hdpos]; linarith
 
-theorem sum_Wm_le_log (d : ℕ) (hd : 3 ≤ d) : ∑ m ∈ Icc 3 d, Rate.Wm d m ≤ Real.log d := by
+theorem sum_Wm_le_log (d : ℕ) (hd : 3 ≤ d) : ∑ m ∈ Icc 3 d, Covariance.Wm d m ≤ Real.log d := by
   have hdR : (0:ℝ) < (d:ℝ) := by
     have : (0:ℕ) < d := by omega
     exact_mod_cast this
-  have hterm : ∀ m ∈ Icc 3 d, Rate.Wm d m = (fun j : ℕ => (1:ℝ) / (j:ℝ) - 1 / (d:ℝ)) (m - 1) := by
+  have hterm : ∀ m ∈ Icc 3 d, Covariance.Wm d m = (fun j : ℕ => (1:ℝ) / (j:ℝ) - 1 / (d:ℝ)) (m - 1) := by
     intro m hm
     simp only [mem_Icc] at hm
     have hm3 : (3:ℝ) ≤ (m:ℝ) := by exact_mod_cast hm.1
@@ -333,9 +333,9 @@ theorem sum_Wm_le_log (d : ℕ) (hd : 3 ≤ d) : ∑ m ∈ Icc 3 d, Rate.Wm d m 
     have hcast : ((m - 1 : ℕ):ℝ) = (m:ℝ) - 1 := by
       rw [Nat.cast_sub hm1]; norm_num
     have hm1pos : (0:ℝ) < (m:ℝ) - 1 := by linarith
-    show Rate.Wm d m = (1:ℝ) / ((m-1:ℕ):ℝ) - 1 / (d:ℝ)
+    show Covariance.Wm d m = (1:ℝ) / ((m-1:ℕ):ℝ) - 1 / (d:ℝ)
     rw [hcast]
-    unfold Rate.Wm
+    unfold Covariance.Wm
     field_simp [hm1pos.ne', hdR.ne']
     ring
   rw [Finset.sum_congr rfl hterm,
@@ -361,7 +361,7 @@ theorem sum_Wm_le_log (d : ℕ) (hd : 3 ≤ d) : ∑ m ∈ Icc 3 d, Rate.Wm d m 
 
 /-- the `q_s`-part of the mean channel is `Φ`'s bulk term (reindex `j = m − 1`) -/
 theorem Phi_q_identity (d : ℕ) (hd : 3 ≤ d) (τ : ℝ) :
-    ∑ m ∈ Icc 2 d, Rate.Wm d m * Rate.zB d τ m * xm d τ m * sig d m
+    ∑ m ∈ Icc 2 d, Covariance.Wm d m * Covariance.zB d τ m * xm d τ m * sig d m
       = τ / (d : ℝ) ^ 2 * ∑ j ∈ Icc 1 (d - 1),
           ((d : ℝ) - j) * (((d : ℝ) * j - 2) / ((d : ℝ) ^ 2 - 4)) * exp (-τ * j / d) := by
   have hdR : (0:ℝ) < (d:ℝ) := by
@@ -370,7 +370,7 @@ theorem Phi_q_identity (d : ℕ) (hd : 3 ≤ d) (τ : ℝ) :
   have hd24 : (0:ℝ) < (d:ℝ) ^ 2 - 4 := by
     have : (3:ℝ) ≤ (d:ℝ) := by exact_mod_cast hd
     nlinarith
-  have hterm : ∀ m ∈ Icc 2 d, Rate.Wm d m * Rate.zB d τ m * xm d τ m * sig d m
+  have hterm : ∀ m ∈ Icc 2 d, Covariance.Wm d m * Covariance.zB d τ m * xm d τ m * sig d m
       = (fun j : ℕ => τ / (d:ℝ)^2 * (((d:ℝ) - j) * (((d:ℝ) * j - 2) / ((d:ℝ)^2 - 4))
           * exp (-τ * j / d))) (m - 1) := by
     intro m hm
@@ -382,7 +382,7 @@ theorem Phi_q_identity (d : ℕ) (hd : 3 ≤ d) (τ : ℝ) :
       rw [Nat.cast_sub h1m]; norm_num
     simp only
     rw [hcast]
-    unfold Rate.Wm Rate.zB xm sig
+    unfold Covariance.Wm Covariance.zB xm sig
     field_simp [hdR.ne', hm1pos.ne', hd24.ne']
     ring
   rw [Finset.sum_congr rfl hterm,
@@ -391,4 +391,4 @@ theorem Phi_q_identity (d : ℕ) (hd : 3 ≤ d) (τ : ℝ) :
           * exp (-τ * j / d)))]
   rw [← Finset.mul_sum]
 
-end Rate3
+end FirstOrderTerm

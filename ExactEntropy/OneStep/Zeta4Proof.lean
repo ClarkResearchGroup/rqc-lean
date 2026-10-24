@@ -5,7 +5,7 @@ import RqcLean.Spectral.CharFormula
 import RqcLean.Spectral.PowerSums
 
 /-!
-# AX5 discharged: `CChannel.zeta4Facts`
+# AX5 discharged: `OneStep.zeta4Facts`
 
 `ψ_{δ+μ}(y) = s_μ(y)/s_μ(1^d)` for the five partitions `μ ⊢ 4`, with `s_μ` written in power sums, and
 then `y = 1 + c`.
@@ -24,7 +24,7 @@ open Rqc.PowerSums
 open Rqc.CharFormula
 open Rqc.Spherical Finset
 
-namespace CChannel
+namespace OneStep
 namespace Zeta4Proof
 
 variable {k : ℕ}
@@ -327,4 +327,4 @@ theorem zeta4Facts (d : ℕ) : Zeta4Facts d := by
     field_simp
     ring
 
-end CChannel
+end OneStep

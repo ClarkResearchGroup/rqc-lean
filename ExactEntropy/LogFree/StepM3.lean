@@ -22,13 +22,13 @@ open scoped ComplexOrder
 
 noncomputable section
 
-namespace Od
+namespace LogFree
 
 variable {d : ℕ}
 
 local notation "Mat" => Matrix (Fin d) (Fin d) ℂ
 
-open Route2
+open ThetaFree
 
 /-! ## Pathwise facts -/
 
@@ -412,4 +412,4 @@ theorem Em3n_le (B : Mat) (hd : 16 ≤ d) (htr : (Bᴴ * B).trace.re = d)
 
 end walk
 
-end Od
+end LogFree

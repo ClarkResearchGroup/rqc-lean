@@ -1,7 +1,7 @@
 import ExactEntropy.Statement
 
 /-!
-# Statement of the Tier 1 variance bound (self-contained)
+# Statement of the variance bounds conditional on a Poincaré inequality (self-contained)
 
 This file imports **only** `ExactEntropy/Statement.lean` (which imports only Mathlib) and uses its
 conventions: `U d` (the unitary group), `haar`, `pathMeasure`, the walk entropy `S B t`, and
@@ -46,13 +46,13 @@ def PoincareU' (d : ℕ) : Prop :=
 def VarS (B : Matrix (Fin d) (Fin d) ℂ) (t : ℕ) : ℝ :=
   ∫ V, (S B t V - ∫ W, S B t W ∂pathMeasure t) ^ 2 ∂pathMeasure t
 
-/-- **Theorem Var1 (Tier 1).** For `2 ≤ d`, the Poincaré hypothesis on `U(d)`, and `‖C‖ ≤ 1/33`:
+/-- **Theorem Var1 (`log²` bound).** For `2 ≤ d`, the Poincaré hypothesis on `U(d)`, and `‖C‖ ≤ 1/33`:
 `Var S_t ≤ 138 t ε² log² d / d` for every `t` (no trace normalisation needed). -/
 def TheoremVar1 : Prop :=
   ∀ (d : ℕ) (B : Matrix (Fin d) (Fin d) ℂ), 2 ≤ d → PoincareU' d → ε B ≤ 1 / 33 →
     ∀ t : ℕ, VarS B t ≤ 138 * t * ε B ^ 2 * Real.log d ^ 2 / d
 
-/-- **Theorem Var2 (Tier 2; `variance_note.tex` Theorem B, eq. (Bsimple)).** For `tr(BᴴB) = d`,
+/-- **Theorem Var2 (moment bound; `variance_note.tex` Theorem B, eq. (Bsimple)).** For `tr(BᴴB) = d`,
 `16 ≤ d`, the Poincaré hypothesis on `U(d)` and `‖C‖ ≤ 1/33`, with `τ = κ t` and
 `θτ = d²ε²t/(d²−1)`:
 `Var S_t ≤ θτ(1+τ)/d² · e^{3τ/d} · (277 + 68.1 log²(1+τ) + (τ/d)(17.4 + 5.9 log d + 2.53 log² d))`

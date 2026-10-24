@@ -12,12 +12,12 @@ import RqcLean.Haar.Twirl3
 /-!
 # Rate note 2, §5: derivative values and the label `e₁ + 2e₂` (`lem:deriv`, l. 510–582)
 
-For `d = k + 3`, `c = stepC B`, `u = C̃₀₀`, `π_m = Rate.piv c m`:
+For `d = k + 3`, `c = stepC B`, `u = C̃₀₀`, `π_m = OneStep.piv c m`:
 * `PhiA = E[(1+u)³ log(1+u)]` (`Φ_a`, label `δ + (n+2)e₁`), `PhiB = E[(1+u)² π₁ log π₁]` (`Φ_b`,
   `δ + 2e₁ + ne₂`), `PhiC = E[(1+u)² π₁ log(1+u)]` (`Φ_c`, `δ + (n+1)e₁ + e₂`),
   `PhiD = E[(1+u) π₁ π₂ log π₂]` (`Φ_d`, `δ + e₁ + e₂ + ne₃`), and `Ψ_e = Psi11 B 2 = E[(1+u)π₁²]`;
 * `hasDerivAt_PhiA … PhiD`: these are the `n`-derivatives at `1` (from `Rqc.Spectral.hasDerivAt_psi_shift_gen`
-  or the pivot forms `psi_labM2_eq` …, plus `Setting.psi_stepMat`; template `Rate.hasDerivAt_Psi2'`);
+  or the pivot forms `psi_labM2_eq` …, plus `Setting.psi_stepMat`; template `Covariance.hasDerivAt_Psi2'`);
 * **Lemma 5.3**: `PhiA_bound … PsiE_bound` (third-order expansions with `ε²ω` remainders) and
   `brackets_le` (the bracketed third-order terms are `≤ 3.67, 2.6, 1.87, 4.9, 1.9` times `qκ/d²`).
 
@@ -36,7 +36,7 @@ open Rqc.Spectral (lab2 lab11 labM2 labM11 psi_labM11_one_eq)
 
 noncomputable section
 
-namespace Rate2
+namespace Coefficient
 
 variable {k : ℕ} (B : Matrix (Fin (k + 3)) (Fin (k + 3)) ℂ)
 
@@ -48,18 +48,18 @@ def PhiA : ℝ :=
 /-- `Φ_b = E[π₀² π₁ log π₁]` -/
 def PhiB : ℝ :=
   ∫ U, (1 + (Rqc.Cubic.Ct (Setting.stepC B) U 0 0).re) ^ 2
-    * (Rate.piv (Setting.stepC B) 1 (by omega) U * Real.log (Rate.piv (Setting.stepC B) 1 (by omega) U))
+    * (OneStep.piv (Setting.stepC B) 1 (by omega) U * Real.log (OneStep.piv (Setting.stepC B) 1 (by omega) U))
     ∂haarU
 
 /-- `Φ_c = E[π₀² π₁ log π₀]` -/
 def PhiC : ℝ :=
-  ∫ U, (1 + (Rqc.Cubic.Ct (Setting.stepC B) U 0 0).re) ^ 2 * Rate.piv (Setting.stepC B) 1 (by omega) U
+  ∫ U, (1 + (Rqc.Cubic.Ct (Setting.stepC B) U 0 0).re) ^ 2 * OneStep.piv (Setting.stepC B) 1 (by omega) U
     * Real.log (1 + (Rqc.Cubic.Ct (Setting.stepC B) U 0 0).re) ∂haarU
 
 /-- `Φ_d = E[π₀ π₁ π₂ log π₂]` -/
 def PhiD : ℝ :=
-  ∫ U, (1 + (Rqc.Cubic.Ct (Setting.stepC B) U 0 0).re) * Rate.piv (Setting.stepC B) 1 (by omega) U
-    * (Rate.piv (Setting.stepC B) 2 (by omega) U * Real.log (Rate.piv (Setting.stepC B) 2 (by omega) U))
+  ∫ U, (1 + (Rqc.Cubic.Ct (Setting.stepC B) U 0 0).re) * OneStep.piv (Setting.stepC B) 1 (by omega) U
+    * (OneStep.piv (Setting.stepC B) 2 (by omega) U * Real.log (OneStep.piv (Setting.stepC B) 2 (by omega) U))
     ∂haarU
 
 /-! ## The `n`-derivatives -/
@@ -99,19 +99,19 @@ private theorem d3_exp_D (i : Fin (k + 3)) :
   rcases i with ⟨_ | _ | _ | i, hi⟩ <;>
     simp [Fin.ext_iff, Nat.mod_eq_of_lt (by omega : 2 < k + 3)]
 
-/-- pivots of `V diag(y_A) V†`: `π₀ = 1 + u`, `π_m = Rate.piv` -/
+/-- pivots of `V diag(y_A) V†`: `π₀ = 1 + u`, `π_m = OneStep.piv` -/
 private theorem d3_piv_zero (V : UG (k + 3)) :
     Rqc.pivots (cj V (diagonal fun i => (Setting.stepEig B i : ℂ))) 0
       = 1 + (Rqc.Cubic.Ct (Setting.stepC B) V 0 0).re :=
-  Rate.pivots_zero_stepEig B V
+  OneStep.pivots_zero_stepEig B V
 
 private theorem d3_piv_m (V : UG (k + 3)) (m : ℕ) (hm : m < k + 3) :
     Rqc.pivots (cj V (diagonal fun i => (Setting.stepEig B i : ℂ))) ⟨m, hm⟩
-      = Rate.piv (Setting.stepC B) m hm V := by
+      = OneStep.piv (Setting.stepC B) m hm V := by
   have hdiag : (diagonal fun i => (Setting.stepEig B i : ℂ))
       = diagonal fun i => ((1 + Setting.stepC B i : ℝ) : ℂ) := by
     congr 1; funext i; simp [Setting.stepC]
-  rw [hdiag, CChannel.pivA_cj_one_add]
+  rw [hdiag, OneStep.pivA_cj_one_add]
   rfl
 
 private theorem d3_setup (hB : IsUnit B.det) (α : Fin (k + 3) → ℝ) (m : Fin (k + 3)) :
@@ -243,7 +243,7 @@ theorem PsiE_bound :
         - (k3 (k + 3) (Setting.stepC B) - 2 * g3 (k + 3) (Setting.stepC B))|
       ≤ 7.4 * Rqc.PowerSums.ε (Setting.stepC B) ^ 2 * omg (k + 3) (Setting.stepC B) := by
   have e1 : Psi11 B 2 = ∫ U, (1 + (Rqc.Cubic.Ct (Setting.stepC B) U 0 0).re)
-      * Rate.piv (Setting.stepC B) 1 (by omega) U ^ 2 ∂haarU := by
+      * OneStep.piv (Setting.stepC B) 1 (by omega) U ^ 2 ∂haarU := by
     unfold Psi11
     rw [dite_eq_left (by omega)]
     rw [show (⟨2 - 1, by omega⟩ : Fin (k + 3)) = 1 from rfl, Setting.psi_stepMat,
@@ -326,4 +326,4 @@ theorem brackets_le {d : ℕ} (c : Fin d → ℝ) (hd : 16 ≤ d) (hp2 : 0 < Rqc
     · rw [le_div_iff₀ (by linarith)]; nlinarith
     · rw [div_le_iff₀ (by linarith)]; nlinarith
 
-end Rate2
+end Coefficient

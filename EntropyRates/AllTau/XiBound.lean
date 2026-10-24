@@ -10,14 +10,14 @@ import RqcLean.Spectral.PowerSums
 # Rate note 4, Lemma 3.1 (one step of `Z`, l. 183–195): `|ξ| ≤ ε` and `E_u ξ² ≤ κ/d`
 
 In the Lean idiom of `Covariance/ZStep.lean` (Fubini peeling the oldest coordinate): `Z_{t+1}(cons u V) =
-Z_t(V)(1 + ξ(u, X_t V))` (`Rate.Z_cons`), `ξ(u, M) = tr((BB† − 1)u†Mu)/tr M` (`Rate.xi`), `E_u ξ = 0` and
-`Z² E_u ξ² = (κ/d²) μ₂` (`Rate.Zstep`). New here:
+Z_t(V)(1 + ξ(u, X_t V))` (`Covariance.Z_cons`), `ξ(u, M) = tr((BB† − 1)u†Mu)/tr M` (`Covariance.xi`), `E_u ξ = 0` and
+`Z² E_u ξ² = (κ/d²) μ₂` (`Covariance.Zstep`). New here:
 * `eps_conjTranspose`: `ε(stepC Bᴴ) = ε(stepC B)` (`BB†` and `B†B` have the same characteristic polynomial,
   `Matrix.charpoly_mul_comm`; eigenvalues = roots, `Matrix.IsHermitian.roots_charpoly_eq_eigenvalues`);
 * `xi_abs_le` (the `|ξ_s| ≤ ε` of Lemma 3.1, not formalised in `Covariance/ZStep.lean`): for `M ⪰ 0` with `tr M > 0`,
   `|tr(K N)| ≤ ‖K‖ tr N` for `N = u†Mu ⪰ 0`, `K = BB† − 1` Hermitian with spectrum `stepC Bᴴ`;
 * `mu2_le_purity`: `μ₂ ≤ (d − 1)Z²` (eigenvalues `≥ 0`: `Σλᵢ² ≤ (Σλᵢ)²`);
-* `xi_sq_int_le`: `E_u ξ(u, X_t V)² ≤ κ(d−1)/d² ≤ κ/d` (from `Rate.Zstep` and `mu2_le_purity`).
+* `xi_sq_int_le`: `E_u ξ(u, X_t V)² ≤ κ(d−1)/d² ≤ κ/d` (from `Covariance.Zstep` and `mu2_le_purity`).
 -/
 
 open MeasureTheory Matrix Rqc
@@ -25,7 +25,7 @@ open scoped ComplexOrder
 
 noncomputable section
 
-namespace Rate4
+namespace AllTau
 
 variable {d : ℕ} (B : Matrix (Fin d) (Fin d) ℂ)
 
@@ -57,7 +57,7 @@ theorem eps_conjTranspose : Rqc.PowerSums.ε (Setting.stepC Bᴴ) = Rqc.PowerSum
 
 /-- `|ξ(u, M)| ≤ ε` for `M ⪰ 0`, `tr M > 0` -/
 theorem xi_abs_le {M : Matrix (Fin d) (Fin d) ℂ} (hM : M.PosSemidef) (hM0 : 0 < M.trace.re)
-    (u : UG d) : |Rate.xi B u M| ≤ Rqc.PowerSums.ε (Setting.stepC B) := by
+    (u : UG d) : |Covariance.xi B u M| ≤ Rqc.PowerSums.ε (Setting.stepC B) := by
   rw [← eps_conjTranspose B]
   set ε := Rqc.PowerSums.ε (Setting.stepC Bᴴ) with hε
   have hH := Setting.stepMat_isHermitian Bᴴ
@@ -88,7 +88,7 @@ theorem xi_abs_le {M : Matrix (Fin d) (Fin d) ℂ} (hM : M.PosSemidef) (hM0 : 0 
       hM.conjTranspose_mul_mul_same (u : Matrix (Fin d) (Fin d) ℂ)
   have htrN : N.trace.re = M.trace.re := by
     rw [hN, Matrix.trace_mul_cycle, Matrix.mem_unitaryGroup_iff.mp u.2, Matrix.one_mul]
-  have hxi : Rate.xi B u M = ((B * Bᴴ - 1) * N).trace.re / M.trace.re := rfl
+  have hxi : Covariance.xi B u M = ((B * Bᴴ - 1) * N).trace.re / M.trace.re := rfl
   rw [hxi, abs_div, abs_of_pos hM0, div_le_iff₀ hM0, ← htrN]
   exact Rqc.abs_re_trace_mul_le_of_bounds hlo hhi hNpsd
 
@@ -102,12 +102,12 @@ theorem xib_trace_pos (hd : 0 < d) (hB : IsUnit B.det) (t : ℕ) (V : Fin t → 
 
 /-- process form: `|ξ(u, X_t V)| ≤ ε` -/
 theorem xi_abs_le_X (hd : 0 < d) (hB : IsUnit B.det) (t : ℕ) (V : Fin t → UG d) (u : UG d) :
-    |Rate.xi B u (Walk.X B t V)| ≤ Rqc.PowerSums.ε (Setting.stepC B) :=
+    |Covariance.xi B u (Walk.X B t V)| ≤ Rqc.PowerSums.ε (Setting.stepC B) :=
   xi_abs_le B (Walk.X_posDef B hB t V).posSemidef (xib_trace_pos B hd hB t V) u
 
 /-- `μ₂ ≤ (d − 1) Z²` (purity bound, l. 193–194) -/
 theorem mu2_le_purity (hd : 0 < d) (hB : IsUnit B.det) (t : ℕ) (U : Fin t → UG d) :
-    Rate.mu2 B t U ≤ ((d : ℝ) - 1) * Walk.Z B t U ^ 2 := by
+    Covariance.mu2 B t U ≤ ((d : ℝ) - 1) * Walk.Z B t U ^ 2 := by
   have hPD := Walk.X_posDef B hB t U
   have hZ : Walk.Z B t U = (∑ i, hPD.1.eigenvalues i) / d := by
     unfold Walk.Z
@@ -119,7 +119,7 @@ theorem mu2_le_purity (hd : 0 < d) (hB : IsUnit B.det) (t : ℕ) (U : Fin t → 
   have hsq : ∑ i, hPD.1.eigenvalues i ^ 2 ≤ (∑ i, hPD.1.eigenvalues i) ^ 2 :=
     Finset.sum_sq_le_sq_sum_of_nonneg (fun i _ => (hPD.eigenvalues_pos i).le)
   have hd' : (0 : ℝ) < d := by exact_mod_cast hd
-  unfold Rate.mu2
+  unfold Covariance.mu2
   rw [hm2, hZ]
   have key : (∑ i, hPD.1.eigenvalues i ^ 2) / d ≤ (d : ℝ) * ((∑ i, hPD.1.eigenvalues i) / d) ^ 2 := by
     have e : (d : ℝ) * ((∑ i, hPD.1.eigenvalues i) / d) ^ 2 = (∑ i, hPD.1.eigenvalues i) ^ 2 / d := by
@@ -131,23 +131,23 @@ theorem mu2_le_purity (hd : 0 < d) (hB : IsUnit B.det) (t : ℕ) (U : Fin t → 
 /-- `E_u ξ(u, X_t V)² ≤ κ/d` -/
 theorem xi_sq_int_le (hd : 4 ≤ d) (hB : IsUnit B.det) (htr : (Setting.stepMat B).trace.re = d)
     (t : ℕ) (V : Fin t → UG d) :
-    ∫ u, Rate.xi B u (Walk.X B t V) ^ 2 ∂haarU ≤ Rqc.PowerSums.κ d (Setting.stepC B) / d := by
+    ∫ u, Covariance.xi B u (Walk.X B t V) ^ 2 ∂haarU ≤ Rqc.PowerSums.κ d (Setting.stepC B) / d := by
   have hd0 : 0 < d := by omega
   have hZ := Fluct.Z_pos B hd0 hB t V
-  have hstep := (Rate.Zstep B hd hB htr t V).2.1
+  have hstep := (Covariance.Zstep B hd hB htr t V).2.1
   have hpur := mu2_le_purity B hd0 hB t V
   have hd' : (4 : ℝ) ≤ d := by exact_mod_cast hd
   have hκ : 0 ≤ Rqc.PowerSums.κ d (Setting.stepC B) := by
     unfold Rqc.PowerSums.κ
     exact div_nonneg (mul_nonneg (by positivity) (Rqc.PowerSums.p2_nonneg _)) (by nlinarith)
-  set I := ∫ u, Rate.xi B u (Walk.X B t V) ^ 2 ∂haarU
+  set I := ∫ u, Covariance.xi B u (Walk.X B t V) ^ 2 ∂haarU
   set κ := Rqc.PowerSums.κ d (Setting.stepC B)
   set Z := Walk.Z B t V
   have hZ2 : 0 < Z ^ 2 := by positivity
   -- `Z² I = κ/d² μ₂ ≤ κ/d² (d−1) Z² ≤ Z² κ/d`
   have h1 : Z ^ 2 * I ≤ Z ^ 2 * (κ / d) := by
     rw [hstep]
-    have h2 : κ / (d : ℝ) ^ 2 * Rate.mu2 B t V ≤ κ / (d : ℝ) ^ 2 * (((d : ℝ) - 1) * Z ^ 2) :=
+    have h2 : κ / (d : ℝ) ^ 2 * Covariance.mu2 B t V ≤ κ / (d : ℝ) ^ 2 * (((d : ℝ) - 1) * Z ^ 2) :=
       mul_le_mul_of_nonneg_left hpur (by positivity)
     refine h2.trans (le_of_sub_nonneg ?_)
     have : Z ^ 2 * (κ / d) - κ / (d : ℝ) ^ 2 * (((d : ℝ) - 1) * Z ^ 2) = κ * Z ^ 2 / (d : ℝ) ^ 2 := by
@@ -155,4 +155,4 @@ theorem xi_sq_int_le (hd : 4 ≤ d) (hB : IsUnit B.det) (htr : (Setting.stepMat 
     rw [this]; positivity
   exact le_of_mul_le_mul_left h1 hZ2
 
-end Rate4
+end AllTau

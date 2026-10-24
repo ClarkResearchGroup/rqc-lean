@@ -19,10 +19,10 @@ open Real Finset
 
 noncomputable section
 
-namespace Rate3
+namespace FirstOrderTerm
 
 private theorem sum_abs_W {d : ℕ} (τ : ℝ) (hτ : 0 ≤ τ) (f : ℕ → ℝ) :
-    |∑ m ∈ Icc 3 d, Rate.Wm d m * f m| ≤ ∑ m ∈ Icc 3 d, Rate.Wm d m * |f m| := by
+    |∑ m ∈ Icc 3 d, Covariance.Wm d m * f m| ≤ ∑ m ∈ Icc 3 d, Covariance.Wm d m * |f m| := by
   refine (abs_sum_le_sum_abs _ _).trans (le_of_eq (sum_congr rfl fun m hm => ?_))
   rw [mem_Icc] at hm
   rw [abs_mul, abs_of_nonneg (Wm_facts d m (by omega) hm.2 τ hτ).1]
@@ -31,7 +31,7 @@ theorem cov3 {d : ℕ} (B : Matrix (Fin d) (Fin d) ℂ) (hB : IsUnit B.det)
     (htr : (Setting.stepMat B).trace.re = d) (hd : 16 ≤ d)
     (hε : Rqc.PowerSums.ε (Setting.stepC B) ≤ 1 / 33) (hp2 : 0 < Rqc.PowerSums.p (Setting.stepC B) 2)
     (t : ℕ) (ht : 1 ≤ t) (hτd : Rqc.PowerSums.κ d (Setting.stepC B) * t ≤ (d : ℝ) / 8) :
-    |dCov B t| ≤ Rqc.PowerSums.κ d (Setting.stepC B) * t * Rate2.qq (Setting.stepC B) / (d : ℝ) ^ 2
+    |dCov B t| ≤ Rqc.PowerSums.κ d (Setting.stepC B) * t * Coefficient.qq (Setting.stepC B) / (d : ℝ) ^ 2
         * (2.93 + 2.36 * Real.log d + 0.51 * (Rqc.PowerSums.κ d (Setting.stepC B) * t))
       + 2.222 * Rqc.PowerSums.ε (Setting.stepC B) ^ 2 := by
   obtain ⟨k, rfl⟩ : ∃ k, d = k + 3 := ⟨d - 3, by omega⟩
@@ -45,21 +45,21 @@ theorem cov3 {d : ℕ} (B : Matrix (Fin d) (Fin d) ℂ) (hB : IsUnit B.det)
   have hD : (16 : ℝ) ≤ D := by rw [hDdef]; exact_mod_cast hd
   have hD2 : (0 : ℝ) < D ^ 2 := by positivity
   have hκ0 := (Rqc.PowerSums.κ_pos (by omega) (Setting.stepC B) hp2).le
-  set τ := Rate2.tau3 B t with hτdef
+  set τ := Coefficient.tau3 B t with hτdef
   have hτ0 : 0 ≤ τ := mul_nonneg hκ0 (Nat.cast_nonneg t)
-  set q := Rate2.qq (Setting.stepC B)
+  set q := Coefficient.qq (Setting.stepC B)
   have hq0 : 0 ≤ q := div_nonneg (abs_nonneg _) hp2.le
   set ε := Rqc.PowerSums.ε (Setting.stepC B)
   set X := τ * q / D ^ 2 with hX
   have hX0 : 0 ≤ X := by positivity
   have hL : 0 ≤ Real.log D := Real.log_nonneg (by linarith)
   have hS := sum_abs_W (d := k + 3) τ hτ0 (fun m => OneStep.zeta B m ^ t * gammaP B t m
-      - Rate.zB (k + 3) τ m * gammaB (k + 3) τ m)
-  have hI' : |Rate.ΔI B t| / D ^ 2 ≤ 0.01707 * ε ^ 2 := by
+      - Covariance.zB (k + 3) τ m * gammaB (k + 3) τ m)
+  have hI' : |Covariance.ΔI B t| / D ^ 2 ≤ 0.01707 * ε ^ 2 := by
     rw [div_le_iff₀ hD2]; linarith
-  have hII' : |Rate.ΔII B t| / D ^ 2 ≤ X * 1.081 + 0.2297 * ε ^ 2 := by
+  have hII' : |Covariance.ΔII B t| / D ^ 2 ≤ X * 1.081 + 0.2297 * ε ^ 2 := by
     rw [div_le_iff₀ hD2]; linarith
-  have hsplit : |(Rate.ΔI B t + Rate.ΔII B t) / D ^ 2| ≤ |Rate.ΔI B t| / D ^ 2 + |Rate.ΔII B t| / D ^ 2 := by
+  have hsplit : |(Covariance.ΔI B t + Covariance.ΔII B t) / D ^ 2| ≤ |Covariance.ΔI B t| / D ^ 2 + |Covariance.ΔII B t| / D ^ 2 := by
     rw [abs_div, abs_of_pos hD2, ← add_div]
     exact div_le_div_of_nonneg_right (abs_add_le _ _) hD2.le
   rw [hr]
@@ -72,7 +72,7 @@ theorem dz23 {d : ℕ} (B : Matrix (Fin d) (Fin d) ℂ) (hB : IsUnit B.det)
     (htr : (Setting.stepMat B).trace.re = d) (hd : 16 ≤ d)
     (hε : Rqc.PowerSums.ε (Setting.stepC B) ≤ 1 / 33) (hp2 : 0 < Rqc.PowerSums.p (Setting.stepC B) 2)
     (t : ℕ) (ht : 1 ≤ t) (hτd : Rqc.PowerSums.κ d (Setting.stepC B) * t ≤ (d : ℝ) / 8) :
-    |dZ2 B t| ≤ Rqc.PowerSums.κ d (Setting.stepC B) * t * Rate2.qq (Setting.stepC B) / (d : ℝ) ^ 2
+    |dZ2 B t| ≤ Rqc.PowerSums.κ d (Setting.stepC B) * t * Coefficient.qq (Setting.stepC B) / (d : ℝ) ^ 2
         * (12.08 + 13.12 * Real.log d)
       + 9.947 * Rqc.PowerSums.ε (Setting.stepC B) ^ 2 := by
   obtain ⟨k, rfl⟩ : ∃ k, d = k + 3 := ⟨d - 3, by omega⟩
@@ -90,29 +90,29 @@ theorem dz23 {d : ℕ} (B : Matrix (Fin d) (Fin d) ℂ) (hB : IsUnit B.det)
   have hD2 : (0 : ℝ) < D ^ 2 := by positivity
   have hD3 : (0 : ℝ) < D ^ 3 := by positivity
   have hκ0 := (Rqc.PowerSums.κ_pos (by omega) (Setting.stepC B) hp2).le
-  set τ := Rate2.tau3 B t with hτdef
+  set τ := Coefficient.tau3 B t with hτdef
   have hτ0 : 0 ≤ τ := mul_nonneg hκ0 (Nat.cast_nonneg t)
-  set q := Rate2.qq (Setting.stepC B)
+  set q := Coefficient.qq (Setting.stepC B)
   have hq0 : 0 ≤ q := div_nonneg (abs_nonneg _) hp2.le
   set ε := Rqc.PowerSums.ε (Setting.stepC B)
   set X := τ * q / D ^ 2 with hX
   have hX0 : 0 ≤ X := by positivity
   have hL : 0 ≤ Real.log D := Real.log_nonneg (by linarith)
   have hS := sum_abs_W (d := k + 3) τ hτ0 (fun m => OneStep.zeta B m ^ t * betaP B t m
-      - Rate.zB (k + 3) τ m * betaB (k + 3) τ m)
-  have hG : |(Rate2.GA B t + Rate2.GB B t + Rate2.GC B t) / D ^ 3|
+      - Covariance.zB (k + 3) τ m * betaB (k + 3) τ m)
+  have hG : |(Coefficient.GA B t + Coefficient.GB B t + Coefficient.GC B t) / D ^ 3|
       ≤ X * (1.652 * (1.118 + Real.log D)) + 0.1164 * ε ^ 2 + (X * 3.727 + 0.3931 * ε ^ 2)
         + (X * 0.551 + 0.2346 * ε ^ 2) := by
     rw [abs_div, abs_of_pos hD3, div_le_iff₀ hD3]
-    have := abs_add_le (Rate2.GA B t + Rate2.GB B t) (Rate2.GC B t)
-    have := abs_add_le (Rate2.GA B t) (Rate2.GB B t)
+    have := abs_add_le (Coefficient.GA B t + Coefficient.GB B t) (Coefficient.GC B t)
+    have := abs_add_le (Coefficient.GA B t) (Coefficient.GB B t)
     nlinarith
-  have hI' : |Rate.ΔI B t| / D ^ 2 ≤ 0.01707 * ε ^ 2 := by
+  have hI' : |Covariance.ΔI B t| / D ^ 2 ≤ 0.01707 * ε ^ 2 := by
     rw [div_le_iff₀ hD2]; linarith
-  have hII' : |Rate.ΔII B t| / D ^ 2 ≤ X * 1.081 + 0.2297 * ε ^ 2 := by
+  have hII' : |Covariance.ΔII B t| / D ^ 2 ≤ X * 1.081 + 0.2297 * ε ^ 2 := by
     rw [div_le_iff₀ hD2]; linarith
-  have hsplit : |2 * ((Rate.ΔI B t + Rate.ΔII B t) / D ^ 2)|
-      ≤ 2 * (|Rate.ΔI B t| / D ^ 2 + |Rate.ΔII B t| / D ^ 2) := by
+  have hsplit : |2 * ((Covariance.ΔI B t + Covariance.ΔII B t) / D ^ 2)|
+      ≤ 2 * (|Covariance.ΔI B t| / D ^ 2 + |Covariance.ΔII B t| / D ^ 2) := by
     rw [abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 2), abs_div, abs_of_pos hD2, ← add_div]
     exact mul_le_mul_of_nonneg_left (div_le_div_of_nonneg_right (abs_add_le _ _) hD2.le)
       (by norm_num)
@@ -123,4 +123,4 @@ theorem dz23 {d : ℕ} (B : Matrix (Fin d) (Fin d) ℂ) (hB : IsUnit B.det)
   refine (tri _ _ _ _ _).trans ?_
   nlinarith [hG, hsplit, hI', hII', hg, hW, hβ, hS]
 
-end Rate3
+end FirstOrderTerm

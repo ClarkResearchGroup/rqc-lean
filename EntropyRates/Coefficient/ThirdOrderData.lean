@@ -23,9 +23,9 @@ The checks `check_*` (vanishing identities, radius condition, `C ≤ C_F` with `
 `native_decide`, standard axioms). The identities (i) are in `ThirdOrderIdent.lean`.
 -/
 
-namespace Rate2.O3
+namespace Coefficient.ThirdOrder
 
-open Rate2.ExpPoly
+open Coefficient.ExpPoly
 
 -- VB: k = 0, 6 terms, C = 0.167081
 def lVB : List Term :=
@@ -230,4 +230,4 @@ theorem check_E1 : check 1 8 30 (3 / 16) (670 / 1000) lE1 = true := by decide +k
 /-- sanity: the check is not vacuous (`C_{E₀} = 1.8559… > 1.855`) -/
 theorem check_E0_tight : check 1 8 30 (3 / 16) (1855 / 1000) lE0 = false := by decide +kernel
 
-end Rate2.O3
+end Coefficient.ThirdOrder

@@ -10,10 +10,10 @@ import RqcLean.Spectral.Psi
 /-!
 # o(d) upgrade: the mean for all `τ`, log-free
 
-* `Od.mean_vs_D_gen_tilde`: `MeanVsD.mean_vs_D_gen` with the Euler–Maclaurin constant `K` replaced by `K̃`
+* `LogFree.mean_vs_D_gen_tilde`: `MeanChannel.mean_vs_D_gen` with the Euler–Maclaurin constant `K` replaced by `K̃`
   (`EulerMaclaurin.EDbound_tilde`, valid for all `τ > 0`).
-* `Od.ED_all_tau`: `|E D̂ − D(τ)| ≤ (τ²+10τ+2)/(24d²) + (τ⁴/1440 + τ³/540)/d⁴ + 1.11ε + τε/d² + τε²/(10d)`.
-* `Od.mean_all_tau`: combined with `Od.mean_offset_le'`, `Fluct.varZ_le` (via `Fluct.intZsq_le`) and a hypothesis
+* `LogFree.ED_all_tau`: `|E D̂ − D(τ)| ≤ (τ²+10τ+2)/(24d²) + (τ⁴/1440 + τ³/540)/d⁴ + 1.11ε + τε/d² + τε²/(10d)`.
+* `LogFree.mean_all_tau`: combined with `LogFree.mean_offset_le'`, `Fluct.varZ_le` (via `Fluct.intZsq_le`) and a hypothesis
   `Var S ≤ VS`:
   `|E S − (log d − D(τ))| ≤ Vb + √(Vb · VS) + (same six terms)`.
 -/
@@ -22,24 +22,24 @@ open MeasureTheory Real Matrix Setting
 
 noncomputable section
 
-namespace Od
+namespace LogFree
 
 variable {d : ℕ} (B : Matrix (Fin d) (Fin d) ℂ)
 
-/-- `MeanVsD.mean_vs_D_gen` with `K̃` in place of `K`. -/
+/-- `MeanChannel.mean_vs_D_gen` with `K̃` in place of `K`. -/
 theorem mean_vs_D_gen_tilde (hB : IsUnit B.det)
     (htr : (Setting.stepMat B).trace.re = d) (hd : 3 ≤ d)
     (hε : Rqc.PowerSums.ε (Setting.stepC B) ≤ 1 / 33) (hp2 : 0 < Rqc.PowerSums.p (Setting.stepC B) 2)
     (t : ℕ) (ht : 1 ≤ t) (ηb : ℝ)
     (hηb : ∀ m, 2 ≤ m → m ≤ d →
-      CChannel.ρmP d m (Setting.stepC B)
-        + Rqc.PowerSums.κ d (Setting.stepC B) * (1 + CChannel.ρmP d m (Setting.stepC B)) ^ 2 ≤ ηb)
+      OneStep.ρmP d m (Setting.stepC B)
+        + Rqc.PowerSums.κ d (Setting.stepC B) * (1 + OneStep.ρmP d m (Setting.stepC B)) ^ 2 ≤ ηb)
     (hηb1 : ηb < 1) :
     |∫ U, Walk.Dhat B t U ∂(Walk.P t) - EulerMaclaurin.D (Rqc.PowerSums.κ d (Setting.stepC B) * t)|
       ≤ |EulerMaclaurin.δD (Rqc.PowerSums.κ d (Setting.stepC B) * t)| / (d : ℝ) ^ 2
         + EulerMaclaurin.Ktilde (Rqc.PowerSums.κ d (Setting.stepC B) * t) / (d : ℝ) ^ 4
         + ηb / (1 - ηb)
-        + Rqc.PowerSums.κ d (Setting.stepC B) * t * ((d : ℝ) - 1) * CChannel.ρ₁P d (Setting.stepC B)
+        + Rqc.PowerSums.κ d (Setting.stepC B) * t * ((d : ℝ) - 1) * OneStep.ρ₁P d (Setting.stepC B)
             / (2 * (d : ℝ) ^ 2) := by
   obtain ⟨k, rfl⟩ : ∃ k, d = k + 1 := ⟨d - 1, by omega⟩
   set τ := Rqc.PowerSums.κ (k + 1) (Setting.stepC B) * t with hτ
@@ -47,7 +47,7 @@ theorem mean_vs_D_gen_tilde (hB : IsUnit B.det)
     Rqc.PowerSums.κ_pos (by omega) _ hp2
   have ht1 : (1 : ℝ) ≤ t := by exact_mod_cast ht
   have hτpos : 0 < τ := by positivity
-  have h1 := MeanVsD.comparison B hB htr hd hε hp2 t ht ηb hηb hηb1
+  have h1 := MeanChannel.comparison B hB htr hd hε hp2 t ht ηb hηb hηb1
   rw [Brownian.ED_brownian (by omega)] at h1
   have h2 := EulerMaclaurin.EDbound_tilde τ hτpos (k + 1) (by omega)
   have hdpos : (0 : ℝ) < ((k + 1 : ℕ) : ℝ) := by positivity
@@ -98,11 +98,11 @@ theorem ED_all_tau (hB : IsUnit B.det) (htr : (stepMat B).trace.re = d) (hd : 16
   have he2 : ε ^ 2 ≤ (1 / 33) ^ 2 := pow_le_pow_left₀ hε0 hε 2
   have hηb1 : q + cc < 1 := by nlinarith
   have hmain := mean_vs_D_gen_tilde B hB htr (by omega) hε hp2 t ht (q + cc)
-    (fun m hm hmd => MeanVsD.ηb_le (by omega) c hε hp2 m hm hmd) hηb1
+    (fun m hm hmd => MeanChannel.ηb_le (by omega) c hε hp2 m hm hmd) hηb1
   rw [Main.Main_δD] at hmain
   have hsmall : q + cc ≤ 1 / 11 := by nlinarith
   have h3 := Main.Main_frac_le _ hsmall
-  have h4 := CChannel.ρ₁P_term (d := d) (by omega) c hε hp2 hτ0
+  have h4 := OneStep.ρ₁P_term (d := d) (by omega) c hε hp2 hτ0
   have h5 := CleanFromExplicit.abs_deltaD_le τ hτ0
   have h6 := EulerMaclaurin.Ktilde_le τ hτ0
   have h7 : |CleanFromExplicit.deltaD τ| / (d : ℝ) ^ 2 ≤ (τ ^ 2 + 10 * τ + 2) / (24 * (d : ℝ) ^ 2) := by
@@ -146,4 +146,4 @@ theorem mean_all_tau (hB : IsUnit B.det) (htr : (stepMat B).trace.re = d) (hd : 
   rw [heq]
   linarith
 
-end Od
+end LogFree

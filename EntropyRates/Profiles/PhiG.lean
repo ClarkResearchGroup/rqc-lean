@@ -8,12 +8,12 @@ import ExactEntropy.Tools.EulerMaclaurinKernel
 # The first-order profile `φ(τ)` and the `d⁻²` coefficient `g(τ)`
 
 `φ(τ) = [τ(1 + e^{−τ}) − 2(1 − e^{−τ})]/τ² = τ ∫₀¹ x(1−x) e^{−τx} dx` is the `d → ∞` limit of the finite-`d`
-profile `φ_d(τ) = −Rate3.Phi τ d` (see `Profiles/PhiGap.lean`).
+profile `φ_d(τ) = −FirstOrderTerm.Phi τ d` (see `Profiles/PhiGap.lean`).
 -/
 
 open Real
 
-namespace Final
+namespace Profiles
 
 /-- `φ(τ) = [τ(1 + e^{−τ}) − 2(1 − e^{−τ})]/τ²` -/
 noncomputable def phiC (τ : ℝ) : ℝ := (τ * (1 + exp (-τ)) - 2 * (1 - exp (-τ))) / τ ^ 2
@@ -118,20 +118,20 @@ theorem phiC_le (τ : ℝ) (hτ : 0 < τ) : phiC τ ≤ 1 / 5 := by
   have hg := phiC_g_nonneg hτ.le
   nlinarith [hg]
 
-/-! ## `Rate2.g`: nonnegativity and the `(1+τ)²` upper bound -/
+/-! ## `Coefficient.g`: nonnegativity and the `(1+τ)²` upper bound -/
 
-theorem g_nonneg (τ : ℝ) (hτ : 0 ≤ τ) : 0 ≤ Rate2.g τ := by
-  unfold Rate2.g
+theorem g_nonneg (τ : ℝ) (hτ : 0 ≤ τ) : 0 ≤ Coefficient.g τ := by
+  unfold Coefficient.g
   have h : 1 - τ ≤ exp (-τ) := by
     have := Real.add_one_le_exp (-τ)
     linarith
   nlinarith [h, sq_nonneg τ]
 
-theorem g_le (τ : ℝ) (hτ : 0 ≤ τ) : Rate2.g τ ≤ 11 / 24 * (1 + τ) ^ 2 := by
-  unfold Rate2.g
+theorem g_le (τ : ℝ) (hτ : 0 ≤ τ) : Coefficient.g τ ≤ 11 / 24 * (1 + τ) ^ 2 := by
+  unfold Coefficient.g
   have h : exp (-τ) ≤ 1 := by
     have : exp (-τ) ≤ exp 0 := exp_le_exp.mpr (by linarith)
     simpa using this
   nlinarith [h]
 
-end Final
+end Profiles

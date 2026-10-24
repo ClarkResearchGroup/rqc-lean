@@ -23,7 +23,7 @@ open Rqc (colAbove schurPivot topLeft)
 open Rqc.PowerSums
 open Matrix MeasureTheory Rqc.Spherical Filter Topology
 
-namespace CChannel
+namespace OneStep
 
 noncomputable section
 
@@ -285,4 +285,4 @@ theorem κρP_le_half (hd : 3 ≤ d) (m : ℕ) (hm : 2 ≤ m) (hmd : m ≤ d) (c
 
 end
 
-end CChannel
+end OneStep

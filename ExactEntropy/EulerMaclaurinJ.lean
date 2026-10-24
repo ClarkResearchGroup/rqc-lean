@@ -14,7 +14,7 @@ for any bound `M` of `∫₀¹ |g⁗|`) with `M = J(τ)` then gives `K̃(τ)/d�
   `Ktilde_le_K`, `EDbound_tilde`.
 
 The file imports nothing from the rate notes; the mean-value theorem
-`Od.mean_all_tau` uses it.
+`LogFree.mean_all_tau` uses it.
 -/
 
 open Real

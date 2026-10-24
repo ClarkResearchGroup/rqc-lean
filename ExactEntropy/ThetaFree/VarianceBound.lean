@@ -9,7 +9,7 @@ import RqcLean.Spectral.PowerSums
 
 * `dint_Gm_le_23`, `int_dqf_le`: `E[d G(ρ_t)] ≤ 𝒢(τ)` and `E m̃₂(ρ_t) ≤ M₂(τ)` at `z = 2/3`, `τ = κ t`
   (from the exact moments `Variance.Em2_le`, `Variance.Em3_le`, `Fluct.intZsq_le` and `Variance.Vb_le_simple`);
-* `var_S_route2`: `Var S_t ≤ finalBound d Ḡ_d τ ε` (`route2_alt.tex`, Theorem `final`, constant `3`).
+* `var_S_thetaFree`: `Var S_t ≤ finalBound d Ḡ_d τ ε` (`route2_alt.tex`, Theorem `final`, constant `3`).
 
 Split off `ThetaFree/Assembly.lean` so that the part of the assembly used by `LogFree/*` does not import
 `Variance/Moments.lean` (and with it the degree-3 partition-function values of the rate notes).
@@ -21,7 +21,7 @@ open scoped ComplexOrder
 
 noncomputable section
 
-namespace Route2
+namespace ThetaFree
 
 open Variance
 
@@ -181,7 +181,7 @@ theorem int_dqf_le (B : Mat) (hd : 16 ≤ d) (hB : IsUnit B.det)
 /-- **θ-free variance bound** (`route2_alt.tex`, Theorem `final`, constant `3`): for
 `tr BᴴB = d`, `d ≥ 16`, `ε ≤ 1/33` and every `t`, with `τ = κ t`,
 `Var S_t ≤ τ(1+τ)/d² e^{3τ/d} [14.34 + 4.5 log²(1+τ) + 4.5 Ḡ_d τ/d] (1+3ε)²`. -/
-theorem var_S_route2 (hd : 16 ≤ d) (B : Mat)
+theorem var_S_thetaFree (hd : 16 ≤ d) (B : Mat)
     (htr : (Bᴴ * B).trace.re = d) (hε : Rqc.PowerSums.ε (Setting.stepC B) ≤ 1 / 33) (t : ℕ) :
     pvar t (Rqc.vnEntropy ∘ Walk.X B t) ≤
       finalBound d (Pointwise.Gbar d) (Rqc.PowerSums.κ d (Setting.stepC B) * t)
@@ -244,6 +244,6 @@ theorem var_S_route2 (hd : 16 ≤ d) (B : Mat)
   calc pvar t (Rqc.vnEntropy ∘ Walk.X B t) ≤ _ := hS
     _ ≤ interBound' d τ ε (d * IG) (d * Iq) := hcomb
     _ ≤ finalBound d (Pointwise.Gbar d) τ ε :=
-        route2_scalar' d _ τ ε _ _ hdR hτ0 hε0 hε hGb2 hg hm
+        assembly_scalar' d _ τ ε _ _ hdR hτ0 hε0 hε hGb2 hg hm
 
-end Route2
+end ThetaFree

@@ -15,7 +15,7 @@ Under `d ≥ 16`, `0 < τ ≤ d/8` (so `ξ = τ/d ≤ 1/8`, `ι = 1/d ≤ 1/16`)
 Closed forms: `D_eq_Ein` (`D = Ein − 1 + (1 − e^{−τ})/τ`), `cfun_div`, `D_div` (`c(τ)/d²` and `τ²D(τ)/(2d²)` in the
 variables `ξ = τ/d`, `ι = 1/d`).
 
-Inputs: `O3.o3_*` (Lemma 4.4), `Rate.covB_closed`, `dz2B_closed` (Prop. 4.1), `Rate.abs_sigmaCov_le`
+Inputs: `ThirdOrder.o3_*` (Lemma 4.4), `Covariance.covB_closed`, `dz2B_closed` (Prop. 4.1), `Covariance.abs_sigmaCov_le`
 (`|σ| ≤ ℓ_τ`), and the new `sigma_add_Ein` (`0 ≤ σ + Ein ≤ τ/d`: right Riemann sum of the increasing
 `g_τ`, l. 423–424; monotonicity by `Rqc.monotoneOn_Icc_of_continuousOn_hasDerivAt_nonneg`). The bridges
 `FVB_eq`, `FK_eq`, `FE0c_eq`, `FE1c_eq`, `FK2_eq`, `FE0_eq`, `FE1_eq` identify the `(ξ, ι)` pieces at `(τ/d, 1/d)`.
@@ -26,7 +26,7 @@ open Real
 
 noncomputable section
 
-namespace Rate2
+namespace Coefficient
 
 /-! ## `Ein`, `c`, `D` in the variables `(ξ, ι)` -/
 
@@ -52,7 +52,7 @@ theorem D_div (d : ℕ) (hd : 1 ≤ d) (τ : ℝ) (hτ : τ ≠ 0) :
 `g_τ` is increasing (`g_τ′(v) = v⁻²[1 − e^{−τv}(1+τv)] ≥ 0`), so `0 ≤ σ − ∫₀¹g_τ ≤ (g_τ(1) − g_τ(0))/d
 = (e^{−τ} − 1 + τ)/d ≤ τ/d` (l. 423–424). -/
 theorem sigma_add_Ein (d : ℕ) (hd : 1 ≤ d) (τ : ℝ) (hτ : 0 < τ) :
-    0 ≤ Rate.sigmaCov d τ + Ein τ ∧ Rate.sigmaCov d τ + Ein τ ≤ τ / d := by
+    0 ≤ Covariance.sigmaCov d τ + Ein τ ∧ Covariance.sigmaCov d τ + Ein τ ≤ τ / d := by
   have hD0 : (0 : ℝ) < (d : ℝ) := by
     have : (1 : ℝ) ≤ (d : ℝ) := by exact_mod_cast hd
     linarith
@@ -112,11 +112,11 @@ theorem sigma_add_Ein (d : ℕ) (hd : 1 ≤ d) (τ : ℝ) (hτ : 0 < τ) :
   -- `sumR = d · σ` (reindex `range d` shifted by one to `Icc 1 d`)
   have hIccIco : Finset.Icc 1 d = Finset.Ico 1 (d + 1) := by
     ext x; simp only [Finset.mem_Icc, Finset.mem_Ico]; omega
-  have hshift : sumR = (d : ℝ) * Rate.sigmaCov d τ := by
+  have hshift : sumR = (d : ℝ) * Covariance.sigmaCov d τ := by
     rw [hsumRdef]
-    have heq : (d : ℝ) * Rate.sigmaCov d τ
+    have heq : (d : ℝ) * Covariance.sigmaCov d τ
         = ∑ i ∈ Finset.Icc 1 d, EulerMaclaurin.g τ ((i : ℝ) / (d : ℝ)) := by
-      unfold Rate.sigmaCov
+      unfold Covariance.sigmaCov
       rw [← mul_assoc, mul_one_div_cancel hDne, one_mul]
     rw [heq, hIccIco, Finset.sum_Ico_eq_sum_range]
     apply Finset.sum_congr rfl
@@ -126,16 +126,16 @@ theorem sigma_add_Ein (d : ℕ) (hd : 1 ≤ d) (τ : ℝ) (hτ : 0 < τ) :
     ring
   rw [hshift] at htel hIntLeSum
   -- assemble the two bounds from `hSumLeInt`, `hIntLeSum`, `htel`
-  have hExpand : (d : ℝ) * (Rate.sigmaCov d τ + Ein τ)
-      = (d : ℝ) * Rate.sigmaCov d τ + (d : ℝ) * Ein τ := by ring
+  have hExpand : (d : ℝ) * (Covariance.sigmaCov d τ + Ein τ)
+      = (d : ℝ) * Covariance.sigmaCov d τ + (d : ℝ) * Ein τ := by ring
   refine ⟨?_, ?_⟩
   · by_contra h
     push Not at h
-    have hneg : (d : ℝ) * (Rate.sigmaCov d τ + Ein τ) < 0 := mul_neg_of_pos_of_neg hD0 h
+    have hneg : (d : ℝ) * (Covariance.sigmaCov d τ + Ein τ) < 0 := mul_neg_of_pos_of_neg hD0 h
     rw [hExpand] at hneg
     linarith [hIntLeSum]
   · have hexple : exp (-τ) ≤ 1 := exp_le_one_iff.2 (by linarith)
-    have hfin : (d : ℝ) * (Rate.sigmaCov d τ + Ein τ) ≤ τ := by
+    have hfin : (d : ℝ) * (Covariance.sigmaCov d τ + Ein τ) ≤ τ := by
       rw [hExpand]
       linarith [hSumLeInt, htel, hexple]
     rw [le_div_iff₀' hD0]
@@ -147,26 +147,26 @@ section bridges
 
 variable (d : ℕ) (τ : ℝ)
 
-theorem FVB_eq : O3.FVB (τ / d) (1 / d) = VBf d (τ / d) := by
-  unfold O3.FVB; rw [one_div_one_div]
+theorem FVB_eq : ThirdOrder.FVB (τ / d) (1 / d) = VBf d (τ / d) := by
+  unfold ThirdOrder.FVB; rw [one_div_one_div]
 
-theorem FK_eq : O3.FK (τ / d) (1 / d) = Rate.Kcov d τ / (d : ℝ) ^ 2 := by
-  unfold O3.FK; rw [one_div_one_div, ← Kcov_eq]; ring
+theorem FK_eq : ThirdOrder.FK (τ / d) (1 / d) = Covariance.Kcov d τ / (d : ℝ) ^ 2 := by
+  unfold ThirdOrder.FK; rw [one_div_one_div, ← Kcov_eq]; ring
 
-theorem FE0c_eq : O3.FE0c (τ / d) (1 / d) = Rate.E0cov d τ / (d : ℝ) ^ 2 := by
-  unfold O3.FE0c; rw [one_div_one_div, ← E0cov_eq]; ring
+theorem FE0c_eq : ThirdOrder.FE0c (τ / d) (1 / d) = Covariance.E0cov d τ / (d : ℝ) ^ 2 := by
+  unfold ThirdOrder.FE0c; rw [one_div_one_div, ← E0cov_eq]; ring
 
-theorem FE1c_eq : O3.FE1c (τ / d) (1 / d) = Rate.E1cov d τ / (d : ℝ) ^ 2 := by
-  unfold O3.FE1c; rw [one_div_one_div, ← E1cov_eq]; ring
+theorem FE1c_eq : ThirdOrder.FE1c (τ / d) (1 / d) = Covariance.E1cov d τ / (d : ℝ) ^ 2 := by
+  unfold ThirdOrder.FE1c; rw [one_div_one_div, ← E1cov_eq]; ring
 
-theorem FK2_eq : O3.FK2 (τ / d) (1 / d) = K2f d (τ / d) := by
-  unfold O3.FK2; rw [one_div_one_div]
+theorem FK2_eq : ThirdOrder.FK2 (τ / d) (1 / d) = K2f d (τ / d) := by
+  unfold ThirdOrder.FK2; rw [one_div_one_div]
 
-theorem FE0_eq : O3.FE0 (τ / d) (1 / d) = E0f d (τ / d) := by
-  unfold O3.FE0; rw [one_div_one_div]
+theorem FE0_eq : ThirdOrder.FE0 (τ / d) (1 / d) = E0f d (τ / d) := by
+  unfold ThirdOrder.FE0; rw [one_div_one_div]
 
-theorem FE1_eq : O3.FE1 (τ / d) (1 / d) = E1f d (τ / d) := by
-  unfold O3.FE1; rw [one_div_one_div]
+theorem FE1_eq : ThirdOrder.FE1 (τ / d) (1 / d) = E1f d (τ / d) := by
+  unfold ThirdOrder.FE1; rw [one_div_one_div]
 
 end bridges
 
@@ -192,7 +192,7 @@ private theorem cube : (τ / d + 1 / d) ^ 3 = (1 + τ) ^ 3 / (d : ℝ) ^ 3 := by
 
 theorem VB_bound : |VBf d (τ / d) - τ ^ 2 / (2 * (d : ℝ) ^ 2)| ≤ 0.168 * (1 + τ) ^ 3 / (d : ℝ) ^ 3 := by
   obtain ⟨h1, h2, h3, h4⟩ := box d hd τ hτ hτd
-  have h := O3.o3_VB h1 h2 h3 h4
+  have h := ThirdOrder.o3_VB h1 h2 h3 h4
   rw [FVB_eq d τ, cube d hd τ] at h
   have e : (τ / d) ^ 2 / 2 = τ ^ 2 / (2 * (d : ℝ) ^ 2) := by ring
   rw [e] at h
@@ -200,34 +200,34 @@ theorem VB_bound : |VBf d (τ / d) - τ ^ 2 / (2 * (d : ℝ) ^ 2)| ≤ 0.168 * (
     _ = _ := by ring
 
 theorem covB_bound :
-    |Rate.covB d τ - cfun τ / (d : ℝ) ^ 2|
+    |Covariance.covB d τ - cfun τ / (d : ℝ) ^ 2|
       ≤ ((0.168 * ellT τ + 1.314) * (1 + τ) ^ 3 + τ ^ 3 / 2) / (d : ℝ) ^ 3 := by
   obtain ⟨h1, h2, h3, h4⟩ := box d hd τ hτ hτd
   have hdR : (16 : ℝ) ≤ d := by exact_mod_cast hd
   have hd0 : (0 : ℝ) < d := by linarith
-  have hK := O3.o3_K h1 h2 h3 h4
-  have hE0 := O3.o3_E0c h1 h2 h3 h4
-  have hE1 := O3.o3_E1c h1 h2 h3 h4
+  have hK := ThirdOrder.o3_K h1 h2 h3 h4
+  have hE0 := ThirdOrder.o3_E0c h1 h2 h3 h4
+  have hE1 := ThirdOrder.o3_E1c h1 h2 h3 h4
   rw [FK_eq d τ, cube d hd τ] at hK
   rw [FE0c_eq d τ, cube d hd τ] at hE0
   rw [FE1c_eq d τ, cube d hd τ] at hE1
-  have hc := Rate.covB_closed d (by omega) τ hτ
-  have hσ : |Rate.sigmaCov d τ| ≤ ellT τ := Rate.abs_sigmaCov_le d hd τ hτ hτd
+  have hc := Covariance.covB_closed d (by omega) τ hτ
+  have hσ : |Covariance.sigmaCov d τ| ≤ ellT τ := Covariance.abs_sigmaCov_le d hd τ hτ hτd
   obtain ⟨hSE0, hSE1⟩ := sigma_add_Ein d (by omega) τ hτ
   have hcf := cfun_div d (by omega) τ
-  set s := Rate.sigmaCov d τ
+  set s := Covariance.sigmaCov d τ
   set E := Ein τ
   set u := exp (-τ) with hu
   have hu0 : 0 < u := exp_pos _
   have hu1 : u ≤ 1 := exp_le_one_iff.2 (by linarith)
-  set X := Rate.Kcov d τ / (d : ℝ) ^ 2
-  set Y0 := Rate.E0cov d τ / (d : ℝ) ^ 2
-  set Y1 := Rate.E1cov d τ / (d : ℝ) ^ 2
-  have hcov : Rate.covB d τ = X * s + Y0 + u * Y1 := by
+  set X := Covariance.Kcov d τ / (d : ℝ) ^ 2
+  set Y0 := Covariance.E0cov d τ / (d : ℝ) ^ 2
+  set Y1 := Covariance.E1cov d τ / (d : ℝ) ^ 2
+  have hcov : Covariance.covB d τ = X * s + Y0 + u * Y1 := by
     have hd2 : (d : ℝ) ^ 2 ≠ 0 := by positivity
-    have : Rate.covB d τ = ((d : ℝ) ^ 2 * Rate.covB d τ) / (d : ℝ) ^ 2 := by field_simp
+    have : Covariance.covB d τ = ((d : ℝ) ^ 2 * Covariance.covB d τ) / (d : ℝ) ^ 2 := by field_simp
     rw [this, hc]; simp only [X, Y0, Y1]; field_simp
-  have key : Rate.covB d τ - cfun τ / (d : ℝ) ^ 2
+  have key : Covariance.covB d τ - cfun τ / (d : ℝ) ^ 2
       = (X - -((τ / d) ^ 2 / 2)) * s - (τ / d) ^ 2 / 2 * (s + E)
         + (Y0 - ((τ / d) ^ 2 / 4 + τ / d * (1 / d) - (1 / (d : ℝ)) ^ 2 / 2))
         + u * (Y1 - ((1 / (d : ℝ)) ^ 2 - τ / d * (1 / d)) / 2) := by
@@ -268,17 +268,17 @@ theorem dz2B_bound :
   obtain ⟨h1, h2, h3, h4⟩ := box d hd τ hτ hτd
   have hdR : (16 : ℝ) ≤ d := by exact_mod_cast hd
   have hd0 : (0 : ℝ) < d := by linarith
-  have hK := O3.o3_K2 h1 h2 h3 h4
-  have hE0 := O3.o3_E0 h1 h2 h3 h4
-  have hE1 := O3.o3_E1 h1 h2 h3 h4
+  have hK := ThirdOrder.o3_K2 h1 h2 h3 h4
+  have hE0 := ThirdOrder.o3_E0 h1 h2 h3 h4
+  have hE1 := ThirdOrder.o3_E1 h1 h2 h3 h4
   rw [FK2_eq d τ, cube d hd τ] at hK
   rw [FE0_eq d τ, cube d hd τ] at hE0
   rw [FE1_eq d τ, cube d hd τ] at hE1
   have hc := dz2B_closed d (by omega) τ hτ
-  have hσ : |Rate.sigmaCov d τ| ≤ ellT τ := Rate.abs_sigmaCov_le d hd τ hτ hτd
+  have hσ : |Covariance.sigmaCov d τ| ≤ ellT τ := Covariance.abs_sigmaCov_le d hd τ hτ hτd
   obtain ⟨hSE0, hSE1⟩ := sigma_add_Ein d (by omega) τ hτ
   have hDd := D_div d (by omega) τ hτ.ne'
-  set s := Rate.sigmaCov d τ
+  set s := Covariance.sigmaCov d τ
   set E := Ein τ
   set u := exp (-τ) with hu
   have hu0 : 0 < u := exp_pos _
@@ -333,4 +333,4 @@ theorem EDEM_bound :
 
 end cor
 
-end Rate2
+end Coefficient

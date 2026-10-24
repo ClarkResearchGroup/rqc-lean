@@ -28,7 +28,7 @@ The random variables of `ChebSplit.fluct` are instantiated on the monitored proc
 * `det_floor`, `Λ0_nonneg` (`lem:det-floor`): `Z ≥ z₀ = (det A)^{t/d}` surely, `Λ₀ = −log z₀ ≥ 0`;
 * `abs_Dhat_le`, `abs_Dhat_le_LA` (`lem:LA`): `|D̂| ≤ m̂₂ + e⁻¹`, and `|D̂| ≤ L_𝒜 Z` on `{Z < 1/2}`;
 * `zeta4_psi` (`thm:ax5` for `A = B†B`): the five AX5 values of `ζ_μ = ψ_{δ+μ}(A)` —
-  transported from the alternant form (`CChannel.Zeta4Facts`) by Harish-Chandra at simple spectrum
+  transported from the alternant form (`OneStep.Zeta4Facts`) by Harish-Chandra at simple spectrum
   and extended by continuity, so **no simple-spectrum hypothesis on `A`** is needed;
 * `Em2sq_le_process` (`lem:m2`): `E m̂₂² ≤ ℳ = FluctSimple.Mb d τ ε`;
 * `core` (`prop:fluct` / `thm:core`): `|E S − (log d − E D̂)| ≤ 2√V(√ℳ+e⁻¹) + (5+4Λ₀+4L_𝒜)V`,
@@ -36,7 +36,7 @@ The random variables of `ChebSplit.fluct` are instantiated on the monitored proc
 * `core_simple` (`cor:Phiflsimple`): the explicit fluctuation terms of eq:mainsimple for `d ≥ 16`,
   `ε ≤ 1/33`, `τ ≤ d/8`.
 
-Hypotheses are only `CChannel.Zeta4Facts d`, `B` invertible,
+Hypotheses are only `OneStep.Zeta4Facts d`, `B` invertible,
 `tr A = d` and scalar conditions on `c = y_A − 1` (`Setting.stepC B`).
 -/
 
@@ -103,7 +103,7 @@ theorem det_floor (hd : 0 < d) (hB : IsUnit B.det) (t : ℕ) (U : Fin t → Rqc.
     Real.exp ((t : ℝ) / d * Real.log (stepMat B).det.re) ≤ Walk.Z B t U := by
   have hpos := eig_pos B hB t U
   have hprod : 0 < ∏ i, eig B t U i := Finset.prod_pos fun i _ => hpos i
-  have h := Core.geom_le_arith hd (eig B t U) fun i => (hpos i).le
+  have h := Fluct.geom_le_arith hd (eig B t U) fun i => (hpos i).le
   rw [Z_eq]
   refine le_trans (le_of_eq ?_) h
   rw [Real.rpow_def_of_pos hprod, Real.log_prod (fun i _ => (hpos i).ne'), sum_log_eig B hB]
@@ -242,7 +242,7 @@ theorem injective_of_vand {α : Fin d → ℝ} (hv : Rqc.Spherical.vand α ≠ 0
 /-- **AX5 for the step matrix** (`thm:ax5`, all five values): for `A = B†B` with `tr A = d`,
 `‖c‖ < 1` (`c = y_A − 1`), `d ≥ 4`, the spherical functions `ζ_μ = ψ_{δ+μ}(A)` (pivot transform)
 take the AX5 values. No simple-spectrum hypothesis on `A`. -/
-theorem zeta4_psi (H4 : CChannel.Zeta4Facts d) (hd : 4 ≤ d)
+theorem zeta4_psi (H4 : OneStep.Zeta4Facts d) (hd : 4 ≤ d)
     (htr : (stepMat B).trace.re = d) (hn : ‖stepC B‖ < 1) :
     Rqc.Spectral.psi (Rqc.partLabel d [4]) (stepMat B)
         = 1 + 12 * (Rqc.PowerSums.p (stepC B) 2 / 2) / (d * (d + 1))
@@ -301,8 +301,8 @@ theorem zeta4_psi (H4 : CChannel.Zeta4Facts d) (hd : 4 ≤ d)
 
 /-- **Lemma m2, eq. (Em2sq), on the process** (`lem:m2`): for `d ≥ 9`, `tr A = d`, `ε ≤ 1/33`,
 `E m̂₂² ≤ ℳ = FluctSimple.Mb d τ ε`, `τ = κ t`. (Exact formula `Walk.Em2sq_exact`, AX5 values
-`zeta4_psi`, scalar Steps 1–3 `CChannel.zeta_hat_close`, `CChannel.Em2sq_bound`.) -/
-theorem Em2sq_le_process (H4 : CChannel.Zeta4Facts d) (hd : 9 ≤ d)
+`zeta4_psi`, scalar Steps 1–3 `OneStep.zeta_hat_close`, `OneStep.Em2sq_bound`.) -/
+theorem Em2sq_le_process (H4 : OneStep.Zeta4Facts d) (hd : 9 ≤ d)
     (hB : IsUnit B.det) (htr : (stepMat B).trace.re = d)
     (hε : Rqc.PowerSums.ε (stepC B) ≤ 1 / 33) (t : ℕ) :
     ∫ U, Walk.m2 B t U ^ 2 ∂Walk.P t
@@ -319,7 +319,7 @@ theorem Em2sq_le_process (H4 : CChannel.Zeta4Facts d) (hd : 9 ≤ d)
   have hD8 : 8 ≤ D := by linarith
   have hκ : Rqc.PowerSums.κ (k + 4) c = D * Rqc.PowerSums.p c 2 / (D ^ 2 - 1) := rfl
   have hκε : Rqc.PowerSums.κ (k + 4) c ≤ (4 / 3) * Rqc.PowerSums.ε c ^ 2 :=
-    CChannel.kappa_le D (Rqc.PowerSums.p c 2) (Rqc.PowerSums.ε c) (Rqc.PowerSums.κ (k + 4) c) (by linarith)
+    OneStep.kappa_le D (Rqc.PowerSums.p c 2) (Rqc.PowerSums.ε c) (Rqc.PowerSums.κ (k + 4) c) (by linarith)
       (Rqc.PowerSums.p2_le c) hκ
   have hκ0 : 0 ≤ Rqc.PowerSums.κ (k + 4) c := by
     rw [hκ]
@@ -330,7 +330,7 @@ theorem Em2sq_le_process (H4 : CChannel.Zeta4Facts d) (hd : 9 ≤ d)
     linarith
   -- Step 1: the five `ζ_μ` are close to `ζ̂_μ`
   obtain ⟨h4, h31, h22, h211, h1111⟩ :=
-    CChannel.zeta_hat_close D hD8 (Rqc.PowerSums.p c 2) (Rqc.PowerSums.p c 3) (Rqc.PowerSums.p c 4)
+    OneStep.zeta_hat_close D hD8 (Rqc.PowerSums.p c 2) (Rqc.PowerSums.p c 3) (Rqc.PowerSums.p c 4)
       (Rqc.PowerSums.ε c) (Rqc.PowerSums.κ (k + 4) c) hε0 hε (Rqc.PowerSums.p2_nonneg c)
       (Rqc.PowerSums.p2_le c) (Rqc.PowerSums.abs_p3_le c) (Rqc.PowerSums.abs_p4_le c) hκ
   have e1111' : Rqc.Spectral.psi (Rqc.partLabel (k + 4) [1, 1, 1, 1]) (stepMat B)
@@ -344,13 +344,13 @@ theorem Em2sq_le_process (H4 : CChannel.Zeta4Facts d) (hd : 9 ≤ d)
   rw [← e211] at h211
   rw [← e1111'] at h1111
   -- positivity of the five `ζ_μ`
-  have hz4 := CChannel.zeta_nonneg_of_close D _ _ _ 6 hD9 hκ0 hκ1 hε0 hε (by norm_num) h4
-  have hz31 := CChannel.zeta_nonneg_of_close D _ _ _ 2 hD9 hκ0 hκ1 hε0 hε (by norm_num) h31
-  have hz22 := CChannel.zeta_nonneg_of_close D _ _ _ 0 hD9 hκ0 hκ1 hε0 hε (by norm_num) h22
-  have hz211 := CChannel.zeta_nonneg_of_close D _ _ _ (-2) hD9 hκ0 hκ1 hε0 hε (by norm_num) h211
-  have hz1111 := CChannel.zeta_nonneg_of_close D _ _ _ (-6) hD9 hκ0 hκ1 hε0 hε (by norm_num) h1111
+  have hz4 := Fluct.zeta_nonneg_of_close D _ _ _ 6 hD9 hκ0 hκ1 hε0 hε (by norm_num) h4
+  have hz31 := Fluct.zeta_nonneg_of_close D _ _ _ 2 hD9 hκ0 hκ1 hε0 hε (by norm_num) h31
+  have hz22 := Fluct.zeta_nonneg_of_close D _ _ _ 0 hD9 hκ0 hκ1 hε0 hε (by norm_num) h22
+  have hz211 := Fluct.zeta_nonneg_of_close D _ _ _ (-2) hD9 hκ0 hκ1 hε0 hε (by norm_num) h211
+  have hz1111 := Fluct.zeta_nonneg_of_close D _ _ _ (-6) hD9 hκ0 hκ1 hε0 hε (by norm_num) h1111
   -- Steps 1–3 assembled
-  have hbound := CChannel.Em2sq_bound D hD9 (Rqc.PowerSums.κ (k + 4) c) (Rqc.PowerSums.ε c) hκ0 hε0 hε hκε t
+  have hbound := OneStep.Em2sq_bound D hD9 (Rqc.PowerSums.κ (k + 4) c) (Rqc.PowerSums.ε c) hκ0 hε0 hε hκε t
     _ _ _ _ _ ⟨hz4, hz31, hz22, hz211, hz1111⟩ ⟨h4, h31, h22, h211, h1111⟩
   -- the exact formula
   rw [Walk.Em2sq_exact B hB t]
@@ -504,7 +504,7 @@ theorem log_det_stepMat (hB : IsUnit B.det) :
 theorem Λ0_le_process (hd : 2 ≤ d) (hB : IsUnit B.det) (htr : (stepMat B).trace.re = d)
     (hε : Rqc.PowerSums.ε (stepC B) ≤ 1 / 33) (t : ℕ) :
     -((t : ℝ) / d * Real.log (stepMat B).det.re) ≤ 0.511 * (Rqc.PowerSums.κ d (stepC B) * t) := by
-  have h := FluctGlue.Λ0_le hd (stepC B) (sum_stepC B htr) hε t
+  have h := Fluct.Λ0_le hd (stepC B) (sum_stepC B htr) hε t
   rw [log_det_stepMat B hB]
   unfold Rqc.PowerSums.κ Rqc.PowerSums.p
   linarith
@@ -513,7 +513,7 @@ theorem Λ0_le_process (hd : 2 ≤ d) (hB : IsUnit B.det) (htr : (stepMat B).tra
 fluctuation terms of eq:mainsimple): for `d ≥ 16`, `B` invertible, `tr A = d`, `ε ≤ 1/33` and
 `τ = κ t ≤ d/8`,
 `|E S_t − (log d − E D̂_t)| ≤ [τ(2.75+2.61τ) + τ²(1.16τ + 2.27 log(d/2))]/d + 2.84τ²(1+0.41τ)/d²`. -/
-theorem core_simple (H4 : CChannel.Zeta4Facts d) (hd : 16 ≤ d)
+theorem core_simple (H4 : OneStep.Zeta4Facts d) (hd : 16 ≤ d)
     (hB : IsUnit B.det) (htr : (stepMat B).trace.re = d)
     (hε : Rqc.PowerSums.ε (stepC B) ≤ 1 / 33) (t : ℕ)
     (hτd : Rqc.PowerSums.κ d (stepC B) * t ≤ (d : ℝ) / 8) :

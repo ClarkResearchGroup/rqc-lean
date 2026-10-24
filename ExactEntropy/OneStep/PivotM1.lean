@@ -27,7 +27,7 @@ For `m = 1` the pivot is `π₀(M) = M₀₀` (empty block); put `u = Re (U diag
 open Rqc.PowerSums
 open Matrix MeasureTheory Rqc.Spherical Rqc Filter Topology
 
-namespace CChannel
+namespace OneStep
 
 noncomputable section
 
@@ -288,4 +288,4 @@ theorem ρ₁P_term {d : ℕ} (hd : 1 ≤ d) (c : Fin d → ℝ) (hε : ε c ≤
 
 end
 
-end CChannel
+end OneStep

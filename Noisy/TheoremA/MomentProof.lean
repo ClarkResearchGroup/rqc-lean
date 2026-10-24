@@ -8,11 +8,11 @@ Plan `writeups/noisy/thmA_formal_plan.md`, §4 rows `Prop11`, `Statement/Proof`;
 
 * `bound_b`, `bound_a` (one system, explicit thresholds): with `S = errScale = (Δ + Δ₂)/(v + γ) + (v + γ)`,
   `E (m̃_k(X_t) − m_k(vt, γt))² ≤ A · S` for all `t` (resp. all `t` with `(v + γ) t ≤ T`). Proof:
-  `E (m̃_k − a)² = X_{k,k} − 2a X_k + (eul_k − a)²` (`Prop11.integral_sq_sub_eq`, `q_{k,k} = q_k²`), Proposition 11
-  (`Prop11.prop11_b/_a` with `W = 2k`) for `X_{k,k}`, `X_k`, the bridge `|eul_k − m_k| ≤ C (v + γ)`
+  `E (m̃_k − a)² = X_{k,k} − 2a X_k + (eul_k − a)²` (`ChainVsEuler.integral_sq_sub_eq`, `q_{k,k} = q_k²`), Proposition 11
+  (`ChainVsEuler.prop11_b/_a` with `W = 2k`) for `X_{k,k}`, `X_k`, the bridge `|eul_k − m_k| ≤ C (v + γ)`
   (`bridge_b/_a_family_moment`) and `eul_k ≤ M` (`eul_le_stat`, `eul_le_noiseless_exp`).
 * `limits`: under `d → ∞`, `ε, η → 0`, `0 < v + γ` and (H): `v + γ → 0` (`v ≤ (4/3)(3ε + η)²`, `γ ≤ η`) and
-  `S → 0` (`S ≤ 3 (ε³ + εη + η²)/(v + γ) + 2/d + (v + γ)`, `Prop11.errScale_le`).
+  `S → 0` (`S ≤ 3 (ε³ + εη + η²)/(v + γ) + 2/d + (v + γ)`, `ChainVsEuler.errScale_le`).
 * `theoremA_b`, `theoremA_a`: eventually all thresholds hold (`ε + η ≤ 1/6`, `η ≤ c`, `γ·2k ≤ 1`, `v + γ ≤ 1`,
   `Δ ≤ c γ` from `Δ ≤ S (v + γ) ≤ S (1 + 2/θ₀) γ`, resp. `Δ ≤ v + γ` from `S ≤ 1`), and `A S ≤ δ`.
 -/
@@ -22,11 +22,11 @@ open scoped ComplexOrder
 
 noncomputable section
 
-namespace NoisyA.ProofA
+namespace NoisyA.MomentProof
 
 open ExactEntropyStatement (pathMeasure)
 open NoisyStatement (chain)
-open Prop11 (errScale Xc)
+open ChainVsEuler (errScale Xc)
 
 universe u
 
@@ -80,7 +80,7 @@ theorem bound_b {k : ℕ} (hk : 2 ≤ k) {θ₀ : ℝ} (hθ : 0 < θ₀) : ∃ A
       ∀ t : ℕ, ∫ V, (mt k (chain (kraus B K) t 1 V)
             - m (vRate (kraus B K) * t) (gRate (kraus B K) * t) k 1) ^ 2 ∂(pathMeasure t)
           ≤ A * errScale d (vRate (kraus B K)) (gRate (kraus B K)) ε η := by
-  obtain ⟨A, c, hA0, hc0, hP⟩ := Prop11.prop11_b.{u} (2 * k) hθ
+  obtain ⟨A, c, hA0, hc0, hP⟩ := ChainVsEuler.prop11_b.{u} (2 * k) hθ
   set C := |bridgeCb k θ₀| with hC_def
   set M := statSup (1 + 1 / θ₀) k with hM_def
   have hC0 : 0 ≤ C := abs_nonneg _
@@ -111,9 +111,9 @@ theorem bound_b {k : ℕ} (hk : 2 ≤ k) {θ₀ : ℝ} (hθ : 0 < θ₀) : ∃ A
   have hbr := bridge_b_family_moment hmf hv0 hγ hθ hθv hk hWk hvγ1 t
   have he1 : 1 ≤ eul v γ t k := (eul_basic hv0 hγ0 hWk t).1 k le_rfl
   have heM : eul v γ t k ≤ M := eul_le_stat hv0 hγ0 hθ hθv hWk t k le_rfl
-  rw [Prop11.integral_sq_sub_eq (kraus B K) (by omega) v γ t]
+  rw [ChainVsEuler.integral_sq_sub_eq (kraus B K) (by omega) v γ t]
   exact final_bound hC0 (by linarith) hvγ1
-    (Prop11.vg_le_errScale hv0 hγ0 hε0 hη0) hX2 hX1 (by linarith) heM
+    (ChainVsEuler.vg_le_errScale hv0 hγ0 hε0 hη0) hX2 hX1 (by linarith) heM
     (hbr.trans (mul_le_mul_of_nonneg_right (le_abs_self _) (by linarith)))
 
 /-! ## One system, case (a) -/
@@ -129,7 +129,7 @@ theorem bound_a {k : ℕ} (hk : 2 ≤ k) {T : ℝ} (hT : 0 ≤ T) : ∃ A : ℝ,
         ∫ V, (mt k (chain (kraus B K) t 1 V)
             - m (vRate (kraus B K) * t) (gRate (kraus B K) * t) k 1) ^ 2 ∂(pathMeasure t)
           ≤ A * errScale d (vRate (kraus B K)) (gRate (kraus B K)) ε η := by
-  obtain ⟨A, hA0, hP⟩ := Prop11.prop11_a.{u} (2 * k) hT
+  obtain ⟨A, hA0, hP⟩ := ChainVsEuler.prop11_a.{u} (2 * k) hT
   set C := |bridgeCa k T| with hC_def
   set M : ℝ := 4 ^ (k - 1) * Real.exp (k * T) with hM_def
   have hC0 : 0 ≤ C := abs_nonneg _
@@ -154,9 +154,9 @@ theorem bound_a {k : ℕ} (hk : 2 ≤ k) {T : ℝ} (hT : 0 ≤ T) : ∃ A : ℝ,
   have hbr := bridge_a_family_moment hmf hv0 hγ0 hk hWk hvγ1 ht
   have he1 : 1 ≤ eul v γ t k := (eul_basic hv0 hγ0 hWk t).1 k le_rfl
   have heM : eul v γ t k ≤ M := eul_le_noiseless_exp hv0 hγ0 hWk hvt le_rfl
-  rw [Prop11.integral_sq_sub_eq (kraus B K) (by omega) v γ t]
+  rw [ChainVsEuler.integral_sq_sub_eq (kraus B K) (by omega) v γ t]
   exact final_bound hC0 (by linarith) hvγ1
-    (Prop11.vg_le_errScale hv0 hγ0 hε0 hη0) hX2 hX1 (by linarith) heM
+    (ChainVsEuler.vg_le_errScale hv0 hγ0 hε0 hη0) hX2 hX1 (by linarith) heM
     (hbr.trans (mul_le_mul_of_nonneg_right (le_abs_self _) (by linarith)))
 
 /-! ## Limits along the sequence -/
@@ -193,12 +193,12 @@ theorem limits {d : ℕ → ℕ} {ι : ℕ → Type u} [∀ n, Fintype (ι n)] {
   refine squeeze_zero' (Eventually.of_forall fun n => ?_) ?_ hlim
   · have h := hNF n
     have hd0 : 0 < d n := by have := hd n; omega
-    exact Prop11.errScale_nonneg (Rates.vRate_nonneg _ (hd n)) (Rates.gRate_nonneg h (hd n))
+    exact ChainVsEuler.errScale_nonneg (Rates.vRate_nonneg _ (hd n)) (Rates.gRate_nonneg h (hd n))
       (Rates.eps_nonneg h hd0) (Rates.eta_nonneg h hd0)
   · filter_upwards [hε1] with n hn
     have h := hNF n
     have hd0 : 0 < d n := by have := hd n; omega
-    exact Prop11.errScale_le (by have := hd n; omega) (Rates.vRate_nonneg _ (hd n))
+    exact ChainVsEuler.errScale_le (by have := hd n; omega) (Rates.vRate_nonneg _ (hd n))
       (Rates.gRate_nonneg h (hd n)) (Rates.eps_nonneg h hd0) hn.le (Rates.eta_nonneg h hd0) (hpos n)
 
 /-- eventual thresholds on `γ · 2k` and `v + γ` from `v + γ < 1/(2k+1)` -/
@@ -236,9 +236,9 @@ theorem theoremA_b : TheoremA_b := by
   set v := vRate (kraus (B n) (K n)) with hv_def
   set γ := gRate (kraus (B n) (K n)) with hγ_def
   set S := errScale (d n) v γ (ε n) (η n) with hS_def
-  have hS0 : 0 ≤ S := Prop11.errScale_nonneg hv0 hγ0 hε0 hη0
+  have hS0 : 0 ≤ S := ChainVsEuler.errScale_nonneg hv0 hγ0 hε0 hη0
   have hΔ : Rates.Delta (d n) v γ (ε n) (η n) ≤ c * γ := by
-    have hDD := Prop11.Delta_le_errScale (d := d n) hv0 hε0 hη0 (hpos n) (γ := γ)
+    have hDD := ChainVsEuler.Delta_le_errScale (d := d n) hv0 hε0 hη0 (hpos n) (γ := γ)
     have hD2 := Rates.Delta2_nonneg (d := d n) hv0 hε0 hη0
     have hvρ : v + γ ≤ ρ * γ := by
       have : v ≤ 2 * γ / θ₀ := by rw [le_div_iff₀ hθ]; linarith [hθv n]
@@ -277,9 +277,9 @@ theorem theoremA_a : TheoremA_a := by
   set v := vRate (kraus (B n) (K n)) with hv_def
   set γ := gRate (kraus (B n) (K n)) with hγ_def
   set S := errScale (d n) v γ (ε n) (η n) with hS_def
-  have hS0 : 0 ≤ S := Prop11.errScale_nonneg hv0 hγ0 hε0 hη0
+  have hS0 : 0 ≤ S := ChainVsEuler.errScale_nonneg hv0 hγ0 hε0 hη0
   have hΔ : Rates.Delta (d n) v γ (ε n) (η n) ≤ v + γ := by
-    have hDD := Prop11.Delta_le_errScale (d := d n) hv0 hε0 hη0 (hpos n) (γ := γ)
+    have hDD := ChainVsEuler.Delta_le_errScale (d := d n) hv0 hε0 hη0 (hpos n) (γ := γ)
     have hD2 := Rates.Delta2_nonneg (d := d n) hv0 hε0 hη0
     have : S * (v + γ) ≤ 1 * (v + γ) := mul_le_mul_of_nonneg_right h4.le (hpos n).le
     linarith
@@ -290,6 +290,6 @@ theorem theoremA_a : TheoremA_a := by
     nlinarith
   exact hb.trans hAS
 
-end NoisyA.ProofA
+end NoisyA.MomentProof
 
 end

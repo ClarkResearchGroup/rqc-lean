@@ -47,7 +47,7 @@ open scoped ComplexOrder
 
 noncomputable section
 
-namespace NoisyA.Step2
+namespace NoisyA.HaarExpectations
 
 open NoisyStatement (Lst)
 open NoisyA.Rates (eta1 vB sK gEff)
@@ -546,4 +546,4 @@ theorem mt_eq_mtr (X : Mat d) {k : ℕ} (hk : 1 ≤ k) (hd : 0 < d) :
     pow_succ (d : ℝ) j]
   field_simp
 
-end NoisyA.Step2
+end NoisyA.HaarExpectations

@@ -6,8 +6,8 @@ import RqcLean.Spectral.PowerSums
 /-!
 # Proof of the θ-free variance bound `TheoremVar2'Final`
 
-`Route2.var_S_route2` (`ExactEntropy/ThetaFree/VarianceBound.lean`) gives the bound with
-`4.5 Ḡ_d τ/d`; `Route2.Gbar_explicit` gives `4.5 Ḡ_d ≤ 0.667 log² d + 1.56 log d + 4.6`.
+`ThetaFree.var_S_thetaFree` (`ExactEntropy/ThetaFree/VarianceBound.lean`) gives the bound with
+`4.5 Ḡ_d τ/d`; `ThetaFree.Gbar_explicit` gives `4.5 Ḡ_d ≤ 0.667 log² d + 1.56 log d + 4.6`.
 -/
 
 open Real
@@ -19,17 +19,17 @@ theorem theoremVar2'_final : TheoremVar2'Final := by
   have hB : IsUnit B.det := isUnit_det_of_ε_lt_one B (hε.trans_lt (by norm_num))
   show VarS B t ≤ _
   rw [VarS_eq B hB t]
-  refine (Route2.var_S_route2 hd B htr hε t).trans ?_
+  refine (ThetaFree.var_S_thetaFree hd B htr hε t).trans ?_
   rw [show Rqc.PowerSums.κ d (Setting.stepC B) * (t : ℝ) = τ from rfl,
     show Rqc.PowerSums.ε (Setting.stepC B) = ε B from rfl]
-  unfold Route2.finalBound
+  unfold ThetaFree.finalBound
   have hdR : (16 : ℝ) ≤ d := by exact_mod_cast hd
   have hκ : 0 ≤ κ B := by
     unfold κ
     have : 0 ≤ (d : ℝ) ^ 2 - 1 := by nlinarith
     exact div_nonneg (mul_nonneg (by positivity) (Rqc.PowerSums.p2_nonneg _)) this
   have hτ : 0 ≤ τ := mul_nonneg hκ (Nat.cast_nonneg t)
-  have hG := Route2.Gbar_explicit (d := d) (by omega)
+  have hG := ThetaFree.Gbar_explicit (d := d) (by omega)
   have hGb : 4.5 * Variance.Pointwise.Gbar d * τ / d
       ≤ τ / d * (4.6 + 1.56 * Real.log d + 0.667 * Real.log d ^ 2) := by
     have e : 4.5 * Variance.Pointwise.Gbar d * τ / d = τ / d * (4.5 * Variance.Pointwise.Gbar d) := by

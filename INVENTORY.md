@@ -87,14 +87,14 @@ Entropy of the walk `W_t = U_t B ⋯ U_1 B`. Spine: `theorem1Lim → theoremConc
 ### `Noisy/` (34 files, 12.7k lines)
 
 Kraus-family effect chain `X_s = Φ*(U_s† X_{s−1} U_s)`. It imports the core, the Mathlib-only `ExactEntropy/Statement.lean`
-(`U`, `haar`, `pathMeasure`) and `ExactEntropy/HaarStep.lean` (from `ProofP.lean` and `ProofUnit.lean`).
+(`U`, `haar`, `pathMeasure`) and `ExactEntropy/HaarStep.lean` (from `ExactMomentsProof.lean` and `SingleKrausProof.lean`).
 
 | files | lines | content |
 |---|---|---|
 | `Statement.lean` | 0.3k | definitions and statements of Theorems P, P′, N(1), N(2), Corollary N, `ChainNonzero` (audit surface; imports only Mathlib and `ExactEntropy/Statement.lean`) |
-| `ProofP`, `ProofIneq`, `ProofN`, `ProofN2`, `ProofNunif`, `ProofNcor`, `ProofNzero`, `ProofUnit`, `Proof` | 2.2k | exact second moments, one-sided purity bound, noise-floor bound (start `1`, arbitrary start, uniform in `t` by restart), corollaries, single-Kraus consistency check with the walk |
+| `ExactMomentsProof`, `PurityBoundProof`, `NoiseFloorProof`, `NoiseFloorStartProof`, `NoiseFloorUniformProof`, `NoiseDominatedProof`, `ChainNonzeroProof`, `SingleKrausProof`, `Proof` | 2.2k | exact second moments, one-sided purity bound, noise-floor bound (start `1`, arbitrary start, uniform in `t` by restart), corollaries, single-Kraus consistency check with the walk |
 | `BornTransfer.lean` | 0.4k | Born versus forced measure transfer: its own statements (`BornTransferProb/TV/Explicit/Crude`) and proofs |
-| `TheoremA/` (21 files) + `TheoremA/Tools/` (2 files, `PolyMat`, `NoiseBounds`) | 9.2k + 0.6k | Theorem A: `Statement`, `Hierarchy` (Mathlib-only definitions), `HierODE`, `Bridge`, `MuExists` (hierarchy and limiting laws), `Rates`, `Frame`, `Pathwise`, `Step2`, `OneStep`, `Normalise`, `Fluct`, `ChainMarkov`, `Apriori`, `ProdMoments`, `Product`, `Prop11`, `Lemma12`, `ProofA`, `ProofEntropy`, `Proof` |
+| `TheoremA/` (21 files) + `TheoremA/Tools/` (2 files, `PolyMat`, `NoiseBounds`) | 9.2k + 0.6k | Theorem A: `Statement`, `Hierarchy` (Mathlib-only definitions), `HierODE`, `Bridge`, `MuExists` (hierarchy and limiting laws), `Rates`, `Frame`, `Pathwise`, `Step2`, `OneStep`, `Normalise`, `Fluct`, `ChainMarkov`, `Apriori`, `ProductRecursion`, `Product`, `ChainVsEuler`, `SpectralConvergence`, `MomentProof`, `EntropyProof`, `Proof` |
 
 ### `PcgLean/` (28 files, 5.5k lines)
 
@@ -102,9 +102,9 @@ For the ring of `2k` bits with i.i.d. Bernoulli(`x_*`), `x_* = (q−1)/(2q)`, th
 expectation onto the XORs of even pairs, then of odd pairs) satisfies `‖A h‖_{L²} ≤ B ‖h‖_{L^p}` for every ring size and every
 `h`. `thm11` assumes the two two-bit inequalities (`J1`, `J2`); `thm11_q2` (`Cert/Thm11Q2.lean`) is unconditional for `q = 2`:
 `J1`/`J2` are proved by a branch-and-bound over exact rationals with a log table, run by `decide +kernel`.
-Layers: `Basic` (KL, tilt, parameters) → `LemmaR` (3-variable to 2-variable reduction), `Local` (4-site local lemma, 0.8k lines),
+Layers: `Basic` (KL, tilt, parameters) → `TwoBitReduction` (3-variable to 2-variable reduction), `Local` (4-site local lemma, 0.8k lines),
 `Duality` (two-function bound ⇒ operator bound), `CondKL`, `Scalar` (shared scalar facts, on top of the core's `Analysis/KL`; `Cert/QSound` also uses `Analysis/Monotone`) →
-`Ring*` (the ring) → `TboundAll`/`BT`/`Base2`/`Thm11`/`Top` → `Cert/` (8 files, 1.8k lines, the `q = 2` certificate).
+`Ring*` (the ring) → `TBoundSigned`/`BT`/`BaseCase`/`Thm11`/`Top` → `Cert/` (8 files, 1.8k lines, the `q = 2` certificate).
 To believe `thm11_q2` a reader needs the trust-base definitions in `Basic.lean` (`klb`, `tilt`, `xs`, `beta`, `rr`, `J1`, `J2`),
 `RingDefs.lean` (`Cfg`, `bern`, `piRing`, `rhoW`, `wallW`, `wallW'`, `Lbeta`) and `ThmDefs.lean` (`lpN`, `condE`, `Aop`), which the
 refactor left unchanged. `PcgLean` has no Statement file.
@@ -391,7 +391,7 @@ Mathematics
    base `4c98686`), namely 5 stand-alone results of owner decision 1 (`theoremConc`, `theoremConc2`, `main_eps2_envelope`, `fluct_eps2`,
    `main_eps4_envelope`), 20 headline theorems and Statement-file objects, 33 with an audit line, 7 `@[simp]` lemmas and instances, 3 named in a
    README, 25 listed in their module docstring, and 10 with no keep reason. Of these ten, six are bridge, sanity or stand-alone statements
-   kept on purpose (`ExactEntropyStatement.sT_eq` and `MT_eq`, `NoisyStatement.purity_eq_choiPurity`, `NoisyA.Pstep_eq_kernel`,
+   kept on purpose (`ExactEntropyStatement.sT_eq` and `MT_eq`, `NoisyStatement.purity_eq_choiPurity`, `NoisyA.Pstep_eq_markovOp`,
    `Rate2.O3.check_E0_tight`, `PCG.conjA_ring_of_cert`, together with `PCG.conjA_ring`, which only it uses; deleting them is safe) and four
    are left in place because they lie in files that other units were editing: `CChannel.sum_chi_nR`, `Rate2.pf_w2`, `Rate2.pf_w11`,
    `Setting.stepC_def` (open: they can be deleted). `HaarTwirl.Ex_zero` and `NoisyStatement.Ek_zero` are used only as `simp` arguments and stay. In
@@ -423,13 +423,13 @@ Duplicates that survived (checked against `f37bec1`; merged on 2026-10-23, `2fd5
      `FirstOrderTerm/BoundaryGAux.bg_H`; `FirstOrderTerm/BulkInstScalar`: `bi_harm3`, `bi_harm4`; `FirstOrderTerm/Sums.sum_Wm_le_log`).
 8. (Resolved.) `EulerMaclaurin.EDbound` and `EDbound_tilde` (`EulerMaclaurinJ.lean`) are corollaries of one proof, `EulerMaclaurin.EDbound_of_integral_bound`, for any bound `M` of `∫₀¹ |g⁗|` (`M = τ⁵/5` and `M = J(τ)`).
 9. Superseded variance generations stay imported (owner decision 1): Tier 1/2 and `theoremVar2_final` (`Variance/`), the θ-free
-   bound `theoremVar2'_final` (`Route2/`), the log-free bound `theoremVar3_final` (`Od/`). `Od.var_S_od` is a near copy of
-   `Route2.var_S_route2` with different moment inputs; `TheoremVar2'Final` is better for `τ ≲ 20`, `TheoremVar3Final` beyond,
+   bound `theoremVar2'_final` (`Route2/`), the log-free bound `theoremVar3_final` (`Od/`). `Od.var_S_logFree` is a near copy of
+   `Route2.var_S_thetaFree` with different moment inputs; `TheoremVar2'Final` is better for `τ ≲ 20`, `TheoremVar3Final` beyond,
    `TheoremVar1Final` is the only bound valid for `d ≥ 2` without trace normalisation.
 
 Structure and hygiene
-10. **`Noisy` still imports `ExactEntropy.HaarStep`** (`ProofP.lean`, `ProofUnit.lean`: the one-Kraus-operator consistency check
-    `Ek_unit`, `Ex_trace_sq_of_P`). Moving the step to the core or detaching `ProofUnit` would leave `ExactEntropy/Statement.lean`
+10. **`Noisy` still imports `ExactEntropy.HaarStep`** (`ExactMomentsProof.lean`, `SingleKrausProof.lean`: the one-Kraus-operator consistency check
+    `Ek_unit`, `Ex_trace_sq_of_P`). Moving the step to the core or detaching `SingleKrausProof` would leave `ExactEntropy/Statement.lean`
     as the only link; a shared Mathlib-only Statement module for `U`, `haar`, `pathMeasure` would remove that too.
 11. **Rate notes as a leaf library (decided 2026-10-24, owner decisions 1 and 3; planned, not yet done).** The spine no longer needs them, so
     `Rate*`, `Final`, `Proof.lean` (and the `Rate2.OneStep3` dependency of `Variance/Moments`, which also pulls them into Tier 2 and
@@ -461,11 +461,11 @@ Structure and hygiene
     `int_LamSq_le`), and history paragraphs that narrate removed declarations in the past tense (accurate, but history: `Coefficient/BulkLabels`,
     `Coefficient/BrownianComparison`, `Coefficient/BrownianComparisonBulk`, `Coefficient/Glue`).
 16. **Naming.** W8 gave the core's colliding or historic identifiers descriptive names, but `Route2`, `Od`, `Final`, `Rate*`,
-    `VarianceFinal2/3` and `ConcStatement2/3` still describe history, not content; the namespaces `Core` and `FluctGlue`
+    `VarianceThetaFreeProof/3` and `ConcThetaFreeStatement/3` still describe history, not content; the namespaces `Core` and `FluctGlue`
     (`Fluct/Scalar.lean`) do not match their paths; `PcgLean/Thm11OfCert.lean` shares
-    its name with the operator `PCG.Top`, `Base2` holds `condE` facts and `BT` is an operator bound; `NoisyStatement.Ek_eq_kernelPow` keeps
+    its name with the operator `PCG.Top`, `BaseCase` holds `condE` facts and `BT` is an operator bound; `NoisyStatement.Ek_eq_markovOpPow` keeps
     the old `kernelPow` spelling. Renaming a Statement file or a headline theorem is an audit-surface change. On 2026-10-24 (decision 2) the owner
-    allowed renaming the history-named Statement files and fixing the `kernelPow` spelling (`NoisyStatement.Ek_eq_kernelPow`); renaming headline theorems was
+    allowed renaming the history-named Statement files and fixing the `kernelPow` spelling (`NoisyStatement.Ek_eq_markovOpPow`); renaming headline theorems was
     not part of the decision. History-named modules, namespaces and Statement files get content-based names (planned, not yet done; the Statement-file
     lists in `CLAUDE.md`, `README.md` and the audit files have to follow each rename).
 17. **`star` against `ᴴ`.** The adjoint of a matrix is spelled both ways: `star M` in `Haar/` (`cj U X = U * X * star U`),
@@ -520,8 +520,8 @@ All four were decided by the owner on 2026-10-24.
 2. **Statement-file edits.** Decided: the audit files may be edited. Done: the stale docstring paths of
    `ExactEntropy/VarianceUnconditionalStatement.lean` and `Noisy/TheoremA/Statement.lean` and the header of `Noisy/TheoremA/Hierarchy.lean` (item 15),
    and `statSup_super` lost its unused hypothesis `hv` (item 24); no headline theorem and no Statement-file statement changed. Planned, not yet
-   done: history-named modules, namespaces and Statement files (`Route2`, `Od`, `Final`, `Rate*`, `VarianceStatementFinal2/3`,
-   `ConcStatement2/3`, the namespaces `Core` and `FluctGlue`, ...) get content-based names, and the `kernelPow` spelling of `NoisyStatement.Ek_eq_kernelPow` is fixed (item 16).
+   done: history-named modules, namespaces and Statement files (`Route2`, `Od`, `Final`, `Rate*`, `VarianceThetaFreeStatement/3`,
+   `ConcThetaFreeStatement/3`, the namespaces `Core` and `FluctGlue`, ...) get content-based names, and the `kernelPow` spelling of `NoisyStatement.Ek_eq_markovOpPow` is fixed (item 16).
 3. **Unit of reuse.** Decided together with decision 1: the rate notes are split off into a fifth, leaf library (item 11). Status: planned, not
    yet done.
 4. **Remote and publication.** Decided: `claude/*` feature branches may be pushed to `origin`

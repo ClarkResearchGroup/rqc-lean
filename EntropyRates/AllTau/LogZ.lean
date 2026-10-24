@@ -8,7 +8,7 @@ import RqcLean.Spectral.PowerSums
 # Rate note 4, Lemma 3.2 (l. 197–227): the fourth moment of `log Z`
 
 Drift/martingale split in the Lean idiom of `Covariance/Zeta4Moment.lean` (no filtration: recursion on `t` peeling the
-oldest coordinate, `Rqc.integral_pi_cons`, `Rate.Z_cons`, `Rate.Z_zero`):
+oldest coordinate, `Rqc.integral_pi_cons`, `Covariance.Z_cons`, `Covariance.Z_zero`):
 `drift (t+1) (cons u V) = drift t V + a(X_t V)`, `mart (t+1) (cons u V) = mart t V + (ℓ(u, X_t V) − a(X_t V))`,
 so `log Z_t = drift_t + mart_t` (`logZ_eq`), `|drift_t| ≤ c₀ t κ/d` (`abs_drift_le`), and with
 `v = (κ/d)/(1−ε)²`, `b = 2ε/(1−ε)`:
@@ -27,7 +27,7 @@ open MeasureTheory Matrix Rqc
 
 noncomputable section
 
-namespace Rate4
+namespace AllTau
 
 variable {d : ℕ} (B : Matrix (Fin d) (Fin d) ℂ)
 
@@ -58,14 +58,14 @@ theorem logZ_eq (hd : 0 < d) (hB : IsUnit B.det) (t : ℕ) (U : Fin t → UG d) 
   induction t with
   | zero =>
     intro U
-    rw [Rate.Z_zero B hd U, Real.log_one]
+    rw [Covariance.Z_zero B hd U, Real.log_one]
     simp only [drift, mart, add_zero]
   | succ t ih =>
     intro U
     obtain ⟨u, V, rfl⟩ : ∃ u V, U = Fin.cons u V := ⟨U 0, Fin.tail U, (Fin.cons_self_tail U).symm⟩
-    rw [Rate.Z_cons B hd hB t u V, Real.log_mul (Fluct.Z_pos B hd hB t V).ne'
+    rw [Covariance.Z_cons B hd hB t u V, Real.log_mul (Fluct.Z_pos B hd hB t V).ne'
       (one_add_xi_pos B hd hB t V u).ne', ih V, drift_cons, mart_cons]
-    have hl : ell B u (Walk.X B t V) = Real.log (1 + Rate.xi B u (Walk.X B t V)) := rfl
+    have hl : ell B u (Walk.X B t V) = Real.log (1 + Covariance.xi B u (Walk.X B t V)) := rfl
     rw [hl]
     ring
 
@@ -412,4 +412,4 @@ theorem logZ_four_le (hd : 16 ≤ d) (hB : IsUnit B.det) (htr : (Setting.stepMat
   norm_num at hW2 hW4 hβW ⊢
   nlinarith
 
-end Rate4
+end AllTau

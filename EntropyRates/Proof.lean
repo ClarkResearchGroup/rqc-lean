@@ -32,9 +32,9 @@ variable {d : ℕ}
 
 /-! ## Theorem 3 -/
 
-theorem g_eq (τ : ℝ) : g τ = Rate2.g τ := rfl
+theorem g_eq (τ : ℝ) : g τ = Coefficient.g τ := rfl
 
-theorem φ_eq (τ : ℝ) : φ τ = Final.phiC τ := rfl
+theorem φ_eq (τ : ℝ) : φ τ = Profiles.phiC τ := rfl
 
 theorem theorem3 : ExactEntropyStatement.Theorem3 := by
   intro d B htr hd hε hp2 t ht
@@ -52,19 +52,19 @@ theorem theorem3 : ExactEntropyStatement.Theorem3 := by
 
 /-! ## Theorem 3' (explicit remainder, `τ ≤ d/8`) -/
 
-theorem ellT_eq (τ : ℝ) : ellT τ = Rate2.ellT τ := rfl
-theorem sT_eq (τ : ℝ) : sT τ = Rate2.sT τ := rfl
-theorem MT_eq (τ : ℝ) : MT τ = Rate2.MT τ := rfl
-theorem Rm_eq (τ : ℝ) : Rm τ = Rate2.Rm τ := rfl
+theorem ellT_eq (τ : ℝ) : ellT τ = Coefficient.ellT τ := rfl
+theorem sT_eq (τ : ℝ) : sT τ = Coefficient.sT τ := rfl
+theorem MT_eq (τ : ℝ) : MT τ = Coefficient.MT τ := rfl
+theorem Rm_eq (τ : ℝ) : Rm τ = Coefficient.Rm τ := rfl
 
-theorem Rcoef_eq (τ : ℝ) : Rcoef τ = Rate2.Rcoef τ := by
-  unfold Rcoef Rate2.Rcoef
+theorem Rcoef_eq (τ : ℝ) : Rcoef τ = Coefficient.Rcoef τ := by
+  unfold Rcoef Coefficient.Rcoef
   rw [K_eq, ellT_eq, Rm_eq]
 
-theorem Pt_eq (τ : ℝ) : Pt τ = Rate3.Pt τ := rfl
+theorem Pt_eq (τ : ℝ) : Pt τ = FirstOrderTerm.Pt τ := rfl
 
-theorem Rprime_eq (τ : ℝ) : Rprime τ = Rate3.Rprime τ := by
-  unfold Rprime Rate3.Rprime
+theorem Rprime_eq (τ : ℝ) : Rprime τ = FirstOrderTerm.Rprime τ := by
+  unfold Rprime FirstOrderTerm.Rprime
   rw [Rcoef_eq, Pt_eq]
 
 theorem theorem3' : ExactEntropyStatement.Theorem3' := by

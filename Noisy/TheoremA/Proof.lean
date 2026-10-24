@@ -17,9 +17,9 @@ Statements: `Noisy/TheoremA/Statement.lean` (blueprint `writeups/noisy/moment_th
 
 namespace NoisyA
 
-theorem theoremA_b : TheoremA_b := ProofA.theoremA_b
-theorem theoremA_a : TheoremA_a := ProofA.theoremA_a
-theorem theoremA_entropy_b : TheoremA_entropy_b := entropy_b_of_moments ProofA.theoremA_b
-theorem theoremA_entropy_a : TheoremA_entropy_a := entropy_a_of_moments ProofA.theoremA_a
+theorem theoremA_b : TheoremA_b := MomentProof.theoremA_b
+theorem theoremA_a : TheoremA_a := MomentProof.theoremA_a
+theorem theoremA_entropy_b : TheoremA_entropy_b := entropy_b_of_moments MomentProof.theoremA_b
+theorem theoremA_entropy_a : TheoremA_entropy_a := entropy_a_of_moments MomentProof.theoremA_a
 
 end NoisyA

@@ -17,7 +17,7 @@ open Real Finset
 
 noncomputable section
 
-namespace Rate3
+namespace FirstOrderTerm
 
 /-! ## Scalar helpers -/
 
@@ -228,26 +228,26 @@ def bBetaInst (d : ℕ) (τ : ℝ) (m : ℕ) : ℝ :=
 def bGammaInst (d : ℕ) (τ : ℝ) (m : ℕ) : ℝ := 1 / ((m : ℝ) * ((m : ℝ) - 2)) + τ / (d : ℝ) ^ 2
 
 theorem bi_zB_eq (d : ℕ) (τ : ℝ) (m : ℕ) :
-    Rate.zB d τ m = exp (-(1 * (τ / d) * ((m : ℝ) - 1))) := by
-  unfold Rate.zB; congr 1; ring
+    Covariance.zB d τ m = exp (-(1 * (τ / d) * ((m : ℝ) - 1))) := by
+  unfold Covariance.zB; congr 1; ring
 
 theorem bi_xm_eq (d : ℕ) (τ : ℝ) (m : ℕ) : xm d τ m = τ / d * ((m : ℝ) - 1) := by
   unfold xm; ring
 
 /-- `Σ_{m≥3} (m−1)z_m b(m) ≤ 2·0.917 + 0.571 + 5.93 log d` -/
 theorem bi_Sb_beta {d : ℕ} (hd : 16 ≤ d) {τ : ℝ} (hτ : 0 < τ) (hτd : τ ≤ d / 8) :
-    ∑ m ∈ Icc 3 d, ((m : ℝ) - 1) * Rate.zB d τ m * bBetaInst d τ m ≤ 2.405 + 5.93 * Real.log d := by
+    ∑ m ∈ Icc 3 d, ((m : ℝ) - 1) * Covariance.zB d τ m * bBetaInst d τ m ≤ 2.405 + 5.93 * Real.log d := by
   have hd0 : (0 : ℝ) < d := by linarith
   set ξ := τ / (d : ℝ) with hξ
   have hξ0 : 0 < ξ := div_pos hτ hd0
   have hξ8 : ξ ≤ 1 / 8 := by rw [hξ, div_le_iff₀ hd0]; linarith
   rw [bi_split3 (by omega)]
   have h3 : ((3 : ℕ) : ℝ) - 1 = 2 := by norm_num
-  have t3 : (((3 : ℕ) : ℝ) - 1) * Rate.zB d τ 3 * bBetaInst d τ 3 ≤ 1.834 := by
+  have t3 : (((3 : ℕ) : ℝ) - 1) * Covariance.zB d τ 3 * bBetaInst d τ 3 ≤ 1.834 := by
     rw [h3, bi_zB_eq, show bBetaInst d τ 3 = 0.917 by simp [bBetaInst]]
     have := Real.exp_le_one_iff.2 (neg_nonpos.2 (by positivity : (0 : ℝ) ≤ 1 * ξ * 2))
     nlinarith
-  have key : ∀ m ∈ Icc 4 d, ((m : ℝ) - 1) * Rate.zB d τ m * bBetaInst d τ m
+  have key : ∀ m ∈ Icc 4 d, ((m : ℝ) - 1) * Covariance.zB d τ m * bBetaInst d τ m
       ≤ 0.571 * (ξ ^ 2 * (((m : ℝ) - 1) * exp (-(1 * ξ * ((m : ℝ) - 1))))) + 5.93 * (1 / ((m : ℝ) - 1)) := by
     intro m hm
     have hm' := (Finset.mem_Icc.mp hm).1
@@ -357,11 +357,11 @@ theorem bi_E1_beta {d : ℕ} (hd : 16 ≤ d) {τ : ℝ} (hτ : 0 < τ) (hτd : �
 
 /-- `Σ_{m≥3} (m−1)z_m b(m) ≤ log d + 1/2 + τ/2` for `γ` -/
 theorem bi_Sb_gamma {d : ℕ} (hd : 16 ≤ d) {τ : ℝ} (hτ : 0 < τ) :
-    ∑ m ∈ Icc 3 d, ((m : ℝ) - 1) * Rate.zB d τ m * bGammaInst d τ m
+    ∑ m ∈ Icc 3 d, ((m : ℝ) - 1) * Covariance.zB d τ m * bGammaInst d τ m
       ≤ Real.log d + 1 / 2 + τ / 2 := by
   have hdR : (16 : ℝ) ≤ d := by exact_mod_cast hd
   have hd0 : (0 : ℝ) < d := by linarith
-  have key : ∀ m ∈ Icc 3 d, ((m : ℝ) - 1) * Rate.zB d τ m * bGammaInst d τ m
+  have key : ∀ m ∈ Icc 3 d, ((m : ℝ) - 1) * Covariance.zB d τ m * bGammaInst d τ m
       ≤ ((m : ℝ) - 1) / ((m : ℝ) * ((m : ℝ) - 2)) + τ / (d : ℝ) ^ 2 * ((m : ℝ) - 1) := by
     intro m hm
     have hm' := (Finset.mem_Icc.mp hm).1
@@ -671,9 +671,9 @@ theorem bi_Kbeta {d : ℕ} (hd : 16 ≤ d) {τ : ℝ} (hτ : 0 ≤ τ) (hτd : �
     (hm : 3 ≤ m) {w0 w1 w2 K : ℝ} (hw0 : 0 ≤ w0) (hw1 : 0 ≤ w1) (hw2 : 0 ≤ w2)
     (h3 : 17 / 32 * (3 / 2) * 1.13315 * w0 + 8 / 3 * w2 ≤ K)
     (h4 : 17 / 32 * (6 / 5) * 1.13315 * w0 + 3 / 4 * w1 + 9 / 4 * w2 ≤ K) :
-    |P2 (d : ℝ) * rho2 m| * Rate2.Theta2B d τ * w0
-        + |(if 4 ≤ m then P11 (d : ℝ) * rho11 m else 0)| * Rate2.Theta11B d τ * w1
-        + |-2 * rho1 m| * Rate.thetaB d τ * w2 ≤ K := by
+    |P2 (d : ℝ) * rho2 m| * Coefficient.Theta2B d τ * w0
+        + |(if 4 ≤ m then P11 (d : ℝ) * rho11 m else 0)| * Coefficient.Theta11B d τ * w1
+        + |-2 * rho1 m| * Covariance.thetaB d τ * w2 ≤ K := by
   have hdR : (16 : ℝ) ≤ d := by exact_mod_cast hd
   have hd0 : (0 : ℝ) < d := by linarith
   have hmR : (3 : ℝ) ≤ m := by exact_mod_cast hm
@@ -686,7 +686,7 @@ theorem bi_Kbeta {d : ℕ} (hd : 16 ≤ d) {τ : ℝ} (hτ : 0 ≤ τ) (hτd : �
     · have : 0 ≤ (d : ℝ) - 1 := by linarith
       positivity
     · rw [div_le_iff₀ (by positivity)]; linarith
-  have hΘ2 : 0 ≤ Rate2.Theta2B d τ ∧ Rate2.Theta2B d τ ≤ 1.13315 := by
+  have hΘ2 : 0 ≤ Coefficient.Theta2B d τ ∧ Coefficient.Theta2B d τ ≤ 1.13315 := by
     refine ⟨(exp_pos _).le, le_trans (exp_le_exp.mpr ?_) bi_exp_eighth⟩
     have h1 : τ * (((d : ℝ) - 3) / (d : ℝ) ^ 2) ≤ τ / d := by
       rw [show τ / (d : ℝ) = τ * ((d : ℝ) / (d : ℝ) ^ 2) by field_simp]
@@ -694,14 +694,14 @@ theorem bi_Kbeta {d : ℕ} (hd : 16 ≤ d) {τ : ℝ} (hτ : 0 ≤ τ) (hτd : �
       exact div_le_div_of_nonneg_right (by linarith) (by positivity)
     have h2 : τ / (d : ℝ) ≤ 1 / 8 := by rw [div_le_iff₀ hd0]; linarith
     linarith
-  have hΘ11 : 0 ≤ Rate2.Theta11B d τ ∧ Rate2.Theta11B d τ ≤ 1 := by
+  have hΘ11 : 0 ≤ Coefficient.Theta11B d τ ∧ Coefficient.Theta11B d τ ≤ 1 := by
     refine ⟨(exp_pos _).le, ?_⟩
-    unfold Rate2.Theta11B; rw [exp_le_one_iff]
+    unfold Coefficient.Theta11B; rw [exp_le_one_iff]
     have : 0 ≤ τ * (((d : ℝ) + 3) / (d : ℝ) ^ 2) := by positivity
     linarith
-  have hθB : 0 ≤ Rate.thetaB d τ ∧ Rate.thetaB d τ ≤ 1 := by
+  have hθB : 0 ≤ Covariance.thetaB d τ ∧ Covariance.thetaB d τ ≤ 1 := by
     refine ⟨(exp_pos _).le, ?_⟩
-    unfold Rate.thetaB; rw [exp_le_one_iff]
+    unfold Covariance.thetaB; rw [exp_le_one_iff]
     have : 0 ≤ τ / (d : ℝ) ^ 2 := by positivity
     rw [neg_div]; linarith
   have hr1 : 0 ≤ rho1 m := by
@@ -755,4 +755,4 @@ theorem bi_pow_eq' {θ : ℝ} (hθ : 0 < θ) (t : ℕ) {a Θ : ℝ} (hΘ : Θ = 
 
 /-! ## The process instances -/
 
-end Rate3
+end FirstOrderTerm

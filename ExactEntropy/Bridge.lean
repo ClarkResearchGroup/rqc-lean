@@ -13,9 +13,9 @@ import RqcLean.Spectral.PowerSums
 /-!
 # Bridge: the self-contained statements versus the libraries
 
-Every object of the `*Statement*.lean` files (`ExactEntropy/Statement.lean`, `VarianceStatement.lean`, ...) is a
+Every object of the `*Statement*.lean` files (`ExactEntropy/Statement.lean`, `VarianceConditionalStatement.lean`, ...) is a
 literal (mostly `rfl`-equal) re-statement of a library object.  This module records the correspondence once, for all
-proofs that follow (`Proof`, `ConcProof*`, `VarianceProof`, `VarianceFinal*`, `MeanAllTauProof`, `Theorem1Lim`);
+proofs that follow (`Proof`, `Conc*Proof`, `Variance*Proof`, `MeanAllTauProof`, `Theorem1Lim`);
 it imports no rate note.
 
 * `U d ↔ Rqc.UG d`, `haar ↔ Rqc.haarU`, `pathMeasure ↔ Walk.P` (`haar_eq`, `pathMeasure_eq`, and the

@@ -43,7 +43,7 @@ open scoped ComplexOrder
 
 noncomputable section
 
-namespace Rate
+namespace Covariance
 
 variable {d : ℕ}
 
@@ -561,4 +561,4 @@ theorem hasDerivAt_psi_labL_zero {X : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ} (h
 
 end pivot
 
-end Rate
+end Covariance

@@ -11,14 +11,14 @@ Helpers for `Covariance/CovComp.lean` (the `Δ_I`, `Δ_II` bounds), kept separat
   `EulerMaclaurin.H_mono`, `EulerMaclaurin.H_add_le`);
 * exponential bounds: `|e^δ − 1| ≤ |δ|e^{|δ|}`, `(1 ± y)^t` against `e^{±ty}`;
 * the two parts of `Δ_II` in abstract form (`cc_DII1`, `cc_DII2`), used by the `Δ_II` bound's
-  analogue in `Rate3.Boundary`.
+  analogue in `FirstOrderTerm.Boundary`.
 -/
 
 open Real Finset
 
 noncomputable section
 
-namespace Rate
+namespace Covariance
 
 /-! ## Harmonic numbers -/
 
@@ -180,4 +180,4 @@ theorem cc_DII2 {N y P K R M : ℝ} {t : ℕ} (ht : 1 ≤ t) (hN : 0 ≤ N) (hy0
     calc E * |P + K| ≤ 1 * |P + K| := mul_le_mul_of_nonneg_right hE1 (abs_nonneg _)
       _ ≤ R := by rw [one_mul]; exact hPK
 
-end Rate
+end Covariance

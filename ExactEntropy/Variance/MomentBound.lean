@@ -10,7 +10,7 @@ import RqcLean.Spectral.PowerSums
 import RqcLean.Haar.Poincare.Defs
 
 /-!
-# Tier 2: Theorem B of `variance_note.tex` (eq. (Bsimple))
+# The moment variance bound: Theorem B of `variance_note.tex` (eq. (Bsimple))
 
 * (`mt_normEig`: with `l = normEig X`, `m̃ₙ = m̂ₙ / Zⁿ`, and `Gbar_nonneg` are in `Variance/Klein2.lean`.)
 * `dGm_split`: the threshold split at `Z = 1/2` done **pointwise**:
@@ -18,8 +18,8 @@ import RqcLean.Haar.Poincare.Defs
   (on `Z ≥ 1/2` Lemma pointwise with `m̃ₙ ≤ 2ⁿ m̂ₙ`; on `Z < 1/2`, `G ≤ Ḡ_d` and `(Z−1)² ≥ 1/4`,
   i.e. Chebyshev in pointwise form).
 * `dint_Gm_le`: integrated, with `E(Z − 1)² ≤ 𝒱 = FluctSimple.Vb` (`Fluct.intZsq_le`).
-* `tier2_scalar`: the real-arithmetic assembly (constants 277, 68.1, 17.4, 5.9, 2.53).
-* `var_S_tier2`: Theorem B, (Bsimple).
+* `moment_scalar`: the real-arithmetic assembly (constants 277, 68.1, 17.4, 5.9, 2.53).
+* `var_S_moment`: Theorem B, (Bsimple).
 -/
 
 open Rqc
@@ -194,7 +194,7 @@ theorem Gbar_const (d : ℝ) (hd : 2 ≤ d) :
 
 set_option maxHeartbeats 2000000 in
 /-- **Assembly of (Bsimple)** from the pieces (pure real arithmetic). -/
-theorem tier2_scalar (d τ ε t I E2 E3 Vz G : ℝ) (hd : 16 ≤ d) (hτ : 0 ≤ τ)
+theorem moment_scalar (d τ ε t I E2 E3 Vz G : ℝ) (hd : 16 ≤ d) (hτ : 0 ≤ τ)
     (hε : ε ≤ 1 / 33) (ht : 0 ≤ t)
     (hI : d * I ≤ (1065 / 1000 : ℝ) * (1 + τ) + (2148 / 1000 : ℝ) * 8 * E3 / (1 + τ)
       + 8 * E2 * Real.log (1 + τ) ^ 2 + 4 * d * G * Vz)
@@ -306,7 +306,7 @@ theorem tier2_scalar (d τ ε t I E2 E3 Vz G : ℝ) (hd : 16 ≤ d) (hτ : 0 ≤
 /-- **Theorem B, eq. (Bsimple)**: for `tr(BᴴB) = d`, `16 ≤ d`, the Poincaré hypothesis and
 `ε ≤ 1/33`, with `τ = κ t` and `θτ = d²ε²t/(d²−1)`,
 `Var S_t ≤ θτ(1+τ)/d² · e^{3τ/d} · (277 + 68.1 log²(1+τ) + τ/d (17.4 + 5.9 log d + 2.53 log² d))`. -/
-theorem var_S_tier2 (hd : 16 ≤ d) (hP : PoincareU d) (B : Mat)
+theorem var_S_moment (hd : 16 ≤ d) (hP : PoincareU d) (B : Mat)
     (htr : (Bᴴ * B).trace.re = d) (hε : Rqc.PowerSums.ε (Setting.stepC B) ≤ 1 / 33) (t : ℕ) :
     pvar t (Rqc.vnEntropy ∘ Walk.X B t) ≤
       (d : ℝ) ^ 2 * Rqc.PowerSums.ε (Setting.stepC B) ^ 2 * t / ((d : ℝ) ^ 2 - 1)
@@ -324,7 +324,7 @@ theorem var_S_tier2 (hd : 16 ≤ d) (hP : PoincareU d) (B : Mat)
   have heig : ∀ i, |(isHermitian_conjTranspose_mul_self B).eigenvalues i - 1| ≤ ε := fun i => by
     have h := norm_le_pi_norm (Setting.stepC B) i
     rwa [Real.norm_eq_abs] at h
-  -- glue as in `var_S_tier1` (`walk_setup`): `B` invertible, `B Bᴴ = 1 + C`, `−ε ⪯ C ⪯ ε`
+  -- glue as in `var_S_logSq` (`walk_setup`): `B` invertible, `B Bᴴ = 1 + C`, `−ε ⪯ C ⪯ ε`
   obtain ⟨hB, hC, hup, hlw⟩ := walk_setup (by linarith) heig
   set C : Mat := B * Bᴴ - 1 with hCdef
   have hBB : B * Bᴴ = 1 + C := by rw [hCdef]; abel
@@ -340,7 +340,7 @@ theorem var_S_tier2 (hd : 16 ≤ d) (hP : PoincareU d) (B : Mat)
   have hE2 := Em2_le B (by omega) hB htr (by linarith) t
   have hE3 := Em3_le B hd hB htr hε t
   have hG0 := Gbar_nonneg (d := d) (by omega)
-  have hsc := tier2_scalar (d : ℝ) τ ε t (∫ V, Rqc.vnGradSq (Walk.X B t V) ∂Walk.P t)
+  have hsc := moment_scalar (d : ℝ) τ ε t (∫ V, Rqc.vnGradSq (Walk.X B t V) ∂Walk.P t)
     (∫ V, Walk.m2 B t V ∂Walk.P t) (∫ V, m3 B t V ∂Walk.P t)
     (FluctSimple.Vb d τ) (Pointwise.Gbar d) hdR hτ hε (Nat.cast_nonneg t) hI hE2 hE3 le_rfl hG0
     le_rfl

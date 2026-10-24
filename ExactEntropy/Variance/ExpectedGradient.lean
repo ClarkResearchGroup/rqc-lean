@@ -59,7 +59,7 @@ theorem WinReg_Gm : WinReg (Rqc.vnGradSq (d := d)) := by
 
 theorem integral_X_succ_W {g : Mat → ℝ} (hg : WinReg g) {B : Mat} (hB : IsUnit B.det) (t : ℕ) :
     ∫ V, g (Walk.X B (t + 1) V) ∂Walk.P (t + 1)
-      = ∫ V, ∫ u, g (HaarTwirl.step B u (Walk.X B t V)) ∂Rqc.haarU ∂Walk.P t :=
+      = ∫ V, ∫ u, g (HaarStep.step B u (Walk.X B t V)) ∂Rqc.haarU ∂Walk.P t :=
   integral_X_succ (hg.continuous_X hB) t
 
 theorem tower_W {f : Mat → ℝ} (hf : WinReg f) {B : Mat} (hB : IsUnit B.det) (s j : ℕ) :
@@ -88,7 +88,7 @@ theorem Pk_mono {f g : Mat → ℝ} (hf : WinReg f) (hg : WinReg g) {B : Mat} (h
 
 theorem P1_sq_le {f : Mat → ℝ} (hf : WinReg f) {B : Mat} (hB : IsUnit B.det) {X : Mat}
     (hX : X.PosDef) : P1 B f X ^ 2 ≤ P1 B (fun Y => f Y ^ 2) X :=
-  Chain.markovOp_sq_le Rqc.haarU (HaarTwirl.step B) (integrable_comp_step hf hB hX)
+  Chain.markovOp_sq_le Rqc.haarU (HaarStep.step B) (integrable_comp_step hf hB hX)
     (integrable_comp_step hf.sq hB hX)
 
 theorem Pk_sq_le {f : Mat → ℝ} (hf : WinReg f) {B : Mat} (hB : IsUnit B.det) (k : ℕ) {X : Mat}
@@ -125,18 +125,18 @@ theorem cvar_le (hd : 0 < d) (hP : PoincareU d) {Y : Mat} (hY : Y.PosDef) (s : �
   have hg := continuous_g hB hY s
   have hΓ := continuous_Gamma_g hB hY s κ
   have hph : ∀ (u v : Rqc.UG d) (z : ℂ), (v : Mat) = z • (u : Mat) →
-      Pk B Rqc.vnEntropy s (HaarTwirl.step B v Y) = Pk B Rqc.vnEntropy s (HaarTwirl.step B u Y) :=
+      Pk B Rqc.vnEntropy s (HaarStep.step B v Y) = Pk B Rqc.vnEntropy s (HaarStep.step B u Y) :=
     fun u v z h => g_phase _ B Y (star_mul_self_of_smul hd h) u v h
   have hPo := hP _ _ hg hΓ hph (g_upperGrad hε0 hε3 hC hBB hup hlo hY s)
-  have hcv : cvar B (Pk B Rqc.vnEntropy s) Y = ∫ u, (Pk B Rqc.vnEntropy s (HaarTwirl.step B u Y)
-      - ∫ w, Pk B Rqc.vnEntropy s (HaarTwirl.step B w Y) ∂Rqc.haarU) ^ 2 ∂Rqc.haarU := by
+  have hcv : cvar B (Pk B Rqc.vnEntropy s) Y = ∫ u, (Pk B Rqc.vnEntropy s (HaarStep.step B u Y)
+      - ∫ w, Pk B Rqc.vnEntropy s (HaarStep.step B w Y) ∂Rqc.haarU) ^ 2 ∂Rqc.haarU := by
     unfold cvar P1
     rw [Rqc.sq_integral_sub _ (Rqc.integrable_of_continuous _ hg)
       (Rqc.integrable_of_continuous _ (hg.pow 2))]
   rw [hcv]
   refine hPo.trans ?_
   have hGm := (WinReg_Gm (d := d)).Pkstep hB s
-  have hint : ∫ u, (κ * GammaF B s (HaarTwirl.step B u Y)) ^ 2 ∂Rqc.haarU
+  have hint : ∫ u, (κ * GammaF B s (HaarStep.step B u Y)) ^ 2 ∂Rqc.haarU
       ≤ κ ^ 2 * Pk B Rqc.vnGradSq (s + 1) Y := by
     rw [Pk_succ', P1, ← integral_const_mul]
     refine integral_mono (Rqc.integrable_of_continuous _ (hΓ.pow 2))
@@ -145,7 +145,7 @@ theorem cvar_le (hd : 0 < d) (hP : PoincareU d) {Y : Mat} (hY : Y.PosDef) (s : �
     rw [mul_pow]
     exact mul_le_mul_of_nonneg_left (GammaF_sq_le hB s (step_posDef hB hY u)) (sq_nonneg _)
   have h2d : 0 ≤ 2 / (d : ℝ) := by positivity
-  calc 2 / (d : ℝ) * ∫ u, (κ * GammaF B s (HaarTwirl.step B u Y)) ^ 2 ∂Rqc.haarU
+  calc 2 / (d : ℝ) * ∫ u, (κ * GammaF B s (HaarStep.step B u Y)) ^ 2 ∂Rqc.haarU
       ≤ 2 / (d : ℝ) * (κ ^ 2 * Pk B Rqc.vnGradSq (s + 1) Y) := mul_le_mul_of_nonneg_left hint h2d
     _ = _ := by ring
 

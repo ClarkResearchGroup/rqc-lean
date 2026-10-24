@@ -14,15 +14,15 @@ import RqcLean.Spectral.Psi
 # Rate note 2, §3: the exact `E[D̂ Z²]` (`prop:T2`, l. 243–271) and its Brownian value (`def:brownian`, l. 273–292)
 
 * `T2 B t = E[D̂ Z²]` (the note's `T₂`);
-* one-step values (the note's 1-indexed `m`, as `Rate.Psi`): `Psi2 B m = Ψ^{(2)}_m = ψ_{δ+(2)+e_m}(A)`,
+* one-step values (the note's 1-indexed `m`, as `Covariance.Psi`): `Psi2 B m = Ψ^{(2)}_m = ψ_{δ+(2)+e_m}(A)`,
   `Psi11 B m = Ψ^{(11)}_m = ψ_{δ+(1,1)+e_m}(A)` (so `Ψ_e = Psi11 B 2`), and the partition values
   `zeta3 = ζ_{(3)}`, `zeta21 = ζ_{(2,1)}`, `zeta111 = ζ_{(1³)}` (defined in `OneStep/Zeta3`);
 * `exactT2` (**Prop. 3.3**): `d³ T₂ = Σ_{μ,m} c^{μ′}_m (Ψ^μ_m)^t + t[n₃ζ₃^{t−1}Φ_a + n₂₁ζ₂₁^{t−1}(Φ_b+Φ_c)
   + n₁₁₁ζ₁₁₁^{t−1}Φ_d]`, with the derivative values `Φ_•` passed as `HasDerivAt` hypotheses (as in
-  `Rate.exactCov`); `d = k + 3`;
+  `Covariance.exactCov`); `d = k + 3`;
 * `T2B d τ` (**Def. 3.5**, the Brownian `T₂^B`), written out as the explicit sum: `ψ_L(A)^t ↦ e^{τΛ(L−δ)}`,
-  `tψ^{t−1}∂ψ ↦ τ∂Λ e^{τΛ}`, with `Λ`, `ℓ` from `Rate2.Defs` and the bulk values
-  `e^{τΛ(2e₁+e_m)} = z_m Θ₂`, `e^{τΛ(e₁+e₂+e_m)} = z_m Θ₁₁` (`z_m = Rate.zB`);
+  `tψ^{t−1}∂ψ ↦ τ∂Λ e^{τΛ}`, with `Λ`, `ℓ` from `Coefficient.Defs` and the bulk values
+  `e^{τΛ(2e₁+e_m)} = z_m Θ₂`, `e^{τΛ(e₁+e₂+e_m)} = z_m Θ₁₁` (`z_m = Covariance.zB`);
 * `Lambda_labM2`, `Lambda_labM11`: `Brownian.Lambda` at the new labels (generic `n`), and
   `T2B_eq_brownian` (optional: `T2B` is the Brownian substitution of `E_master2`'s `n`-derivative).
 
@@ -37,7 +37,9 @@ open scoped ComplexOrder
 
 noncomputable section
 
-namespace Rate2
+namespace Coefficient
+
+open OneStep (zeta3 zeta21 zeta111)
 
 section defs
 
@@ -74,7 +76,7 @@ variable {k : ℕ} (B : Matrix (Fin (k + 3)) (Fin (k + 3)) ℂ)
 `E_master2` + `hasDerivAt_E_master2` and `HasDerivAt.unique`; the product rule on each
 `c^μ_m(n) ψ(n)^t` with `Weights2` (only the four partition labels have `c(1) ≠ 0`; elsewhere `ψ` is
 differentiable by `Rqc.Spectral.hasDerivAt_psi_shift_gen`); label identities `labM2_zero_one` etc.; reindex
-`Fin` to `Icc 3 d`, `Icc 4 d` (`MeanVsD.Process_reindex`). Template `Rate.exactCov`. -/
+`Fin` to `Icc 3 d`, `Icc 4 d` (`MeanChannel.Process_reindex`). Template `Covariance.exactCov`. -/
 theorem exactT2 (hB : IsUnit B.det) (t : ℕ)
     {Φa Φb Φc Φd : ℝ}
     (ha : HasDerivAt (fun n => Rqc.Spectral.psi (labM2 (k + 3) 0 n) (Setting.stepMat B)) Φa 1)
@@ -229,11 +231,11 @@ def T2B (d : ℕ) (τ : ℝ) : ℝ :=
   (1 / D ^ 3) *
     (nW3 D * (EulerMaclaurin.H (d + 2) - 11 / 6) * exp (τ * Lam3 D)
       + nW21 D * (EulerMaclaurin.H (d - 1) - 3 / 2) * exp (τ * Lam21 D)
-      + ∑ m ∈ Icc 3 d, w2 d m * (Rate.zB d τ m * Theta2B d τ)
+      + ∑ m ∈ Icc 3 d, w2 d m * (Covariance.zB d τ m * Theta2B d τ)
       + nW21 D * (EulerMaclaurin.H (d + 1) - 4 / 3) * exp (τ * Lam21 D)
       - nW11 D * (D / 2) * exp (τ * LamE D)
       + nW111 D * (EulerMaclaurin.H (d - 2) - 5 / 2) * exp (τ * Lam111 D)
-      + ∑ m ∈ Icc 4 d, w11 d m * (Rate.zB d τ m * Theta11B d τ)
+      + ∑ m ∈ Icc 4 d, w11 d m * (Covariance.zB d τ m * Theta11B d τ)
       + τ * (nW3 D * ellA D * exp (τ * Lam3 D) + nW21 D * (ellB D + ellC D) * exp (τ * Lam21 D)
         + nW111 D * ellD D * exp (τ * Lam111 D)))
 
@@ -372,7 +374,7 @@ private theorem et2_term (τ D b c V L c' : ℝ) {cf g : ℝ → ℝ} (hc : HasD
   exact hc.mul ((hq.const_mul τ).exp)
 
 /-- (optional, not on the critical path) `T2B` is the Brownian substitution of the label sum:
-`d³ T₂^B = ∂_n|₁ Σ_{μ,m} c^μ_m(n) e^{τΛ(δ+μ+ne_m−δ)}` (template `Rate.covB_eq_brownian`) -/
+`d³ T₂^B = ∂_n|₁ Σ_{μ,m} c^μ_m(n) e^{τΛ(δ+μ+ne_m−δ)}` (template `Covariance.covB_eq_brownian`) -/
 theorem T2B_eq_brownian {k : ℕ} (τ : ℝ) :
     ((k + 3 : ℕ) : ℝ) ^ 3 * T2B (k + 3) τ
       = deriv (fun n => ∑ m : Fin (k + 3), c2 (k + 3) m n
@@ -482,24 +484,24 @@ theorem T2B_eq_brownian {k : ℕ} (τ : ℝ) :
   rw [hRHS.deriv]
   -- the bulk values
   have hzS2 : ∀ i : Fin (k + 1), exp (τ * ((1 / D) * ((1 + -(2 * ((i.succ.succ : Fin (k + 3)) : ℝ)
-      + 1) + 2) / 2 - 3 / D))) = Rate.zB (k + 3) τ ((i : ℕ) + 3) * Theta2B (k + 3) τ := by
+      + 1) + 2) / 2 - 3 / D))) = Covariance.zB (k + 3) τ ((i : ℕ) + 3) * Theta2B (k + 3) τ := by
     intro i
-    rw [Rate.zB, Theta2B, ← exp_add, cS i]
+    rw [Covariance.zB, Theta2B, ← exp_add, cS i]
     congr 1; rw [← hDdef]; push_cast; field_simp; ring
   have hzS11 : ∀ i : Fin k, exp (τ * ((1 / D) * ((1 + -(2 * ((i.succ.succ.succ : Fin (k + 3)) : ℝ)
-      + 1) + -2) / 2 - 3 / D))) = Rate.zB (k + 3) τ ((i : ℕ) + 4) * Theta11B (k + 3) τ := by
+      + 1) + -2) / 2 - 3 / D))) = Covariance.zB (k + 3) τ ((i : ℕ) + 4) * Theta11B (k + 3) τ := by
     intro i
-    rw [Rate.zB, Theta11B, ← exp_add, cSS i]
+    rw [Covariance.zB, Theta11B, ← exp_add, cSS i]
     congr 1; rw [← hDdef]; push_cast; field_simp; ring
   simp only [c2_zero_one, c2_one_one, c2_ss_one, c11_zero_one, c11_one_one, c11_two_one,
     c11_sss_one, zero_mul, add_zero, hzS2, hzS11]
   have hS2 := et2_reindex (k + 1) 3
-    (fun m => w2 (k + 3) m * (Rate.zB (k + 3) τ m * Theta2B (k + 3) τ)) (top := k + 3) (by omega)
+    (fun m => w2 (k + 3) m * (Covariance.zB (k + 3) τ m * Theta2B (k + 3) τ)) (top := k + 3) (by omega)
   have hS11 := et2_reindex k 4
-    (fun m => w11 (k + 3) m * (Rate.zB (k + 3) τ m * Theta11B (k + 3) τ)) (top := k + 3) (by omega)
+    (fun m => w11 (k + 3) m * (Covariance.zB (k + 3) τ m * Theta11B (k + 3) τ)) (top := k + 3) (by omega)
   rw [hS2, hS11]
   simp only [T2B]
   rw [← hDdef, ← mul_assoc, mul_one_div_cancel (pow_ne_zero 3 hD), one_mul]
   ring
 
-end Rate2
+end Coefficient

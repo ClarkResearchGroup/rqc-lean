@@ -22,11 +22,11 @@ open Real Finset
 
 noncomputable section
 
-namespace Rate3
+namespace FirstOrderTerm
 
 /-! ## Helpers -/
 
-/-- reordering a sum along `m ↦ m − 1` (copy of the private `Rate3.rate3_shift_sum` of `Sums.lean`) -/
+/-- reordering a sum along `m ↦ m − 1` (copy of the private `FirstOrderTerm.rate3_shift_sum` of `Sums.lean`) -/
 private theorem bulk_shift_sum {p q b : ℕ} (hpq : p = q + 1) (hb : 1 ≤ b) (f : ℕ → ℝ) :
     ∑ m ∈ Icc p b, f (m - 1) = ∑ j ∈ Icc q (b - 1), f j := by
   subst hpq
@@ -145,7 +145,7 @@ private theorem bulk_point {ι : Type*} [Fintype ι]
     rw [hdiff]
     refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun i _ => ?_)
     rw [abs_mul, abs_mul, abs_of_nonneg (hΘ i)]
-    exact mul_le_mul_of_nonneg_left (Rate.cc_exp_sub_one _) (hsnn i)
+    exact mul_le_mul_of_nonneg_left (Covariance.cc_exp_sub_one _) (hsnn i)
   have hzD0 : exp (-(ξ * j)) * |B - BB|
       ≤ ∑ i, |c i| * Θ i * (1.001 * E * (ξ * j * nu i + t2 * (A i * q + Bc i))) := by
     calc exp (-(ξ * j)) * |B - BB|
@@ -296,9 +296,9 @@ theorem bulk_comparison {d : ℕ} (hd : 16 ≤ d) {τ q cc ηb qsv : ℝ} (hτ :
     (hηb1 : ηb ≤ 0.0323)
     (ζt : ℕ → ℝ)
     (hdrift : ∀ m ∈ Icc 3 d,
-      |ζt m - Rate.zB d τ m * (1 + qsv * xm d τ m * sig d m)|
-          ≤ Rate.zB d τ m * (xm d τ m * cc + xm d τ m ^ 2 * ηb ^ 2 * exp (xm d τ m * ηb) / 2)
-        ∧ |ζt m - Rate.zB d τ m| ≤ Rate.zB d τ m * xm d τ m * ηb * exp (xm d τ m * ηb))
+      |ζt m - Covariance.zB d τ m * (1 + qsv * xm d τ m * sig d m)|
+          ≤ Covariance.zB d τ m * (xm d τ m * cc + xm d τ m ^ 2 * ηb ^ 2 * exp (xm d τ m * ηb) / 2)
+        ∧ |ζt m - Covariance.zB d τ m| ≤ Covariance.zB d τ m * xm d τ m * ηb * exp (xm d τ m * ηb))
     {ι : Type*} [Fintype ι] [Nonempty ι] (c : ι → ℕ → ℝ) (c0 : ℕ → ℝ) (T : ι → ℕ → ℝ) (Θ nu A Bc : ι → ℝ)
     (εν : ι → ℕ → ℝ) (hΘ : ∀ i, 0 ≤ Θ i)
     (hT : ∀ i, ∀ m ∈ Icc 3 d, T i m = Θ i * exp (εν i m))
@@ -312,9 +312,9 @@ theorem bulk_comparison {d : ℕ} (hd : 16 ≤ d) {τ q cc ηb qsv : ℝ} (hτ :
     (hKν : ∀ m ∈ Icc 3 d, ∑ i, |c i m| * Θ i * nu i ≤ Kν)
     (hKB : ∀ m ∈ Icc 3 d, ∑ i, |c i m| * Θ i * Bc i ≤ KB)
     (hKΘ : ∀ m ∈ Icc 3 d, ∑ i, |c i m| * Θ i ≤ KΘ) :
-    ∑ m ∈ Icc 3 d, Rate.Wm d m
-        * |ζt m * (∑ i, c i m * T i m + c0 m) - Rate.zB d τ m * (∑ i, c i m * Θ i + c0 m)|
-      ≤ q * (1.016 * (τ / (d : ℝ) ^ 2) * ∑ m ∈ Icc 3 d, ((m : ℝ) - 1) * Rate.zB d τ m * b m
+    ∑ m ∈ Icc 3 d, Covariance.Wm d m
+        * |ζt m * (∑ i, c i m * T i m + c0 m) - Covariance.zB d τ m * (∑ i, c i m * Θ i + c0 m)|
+      ≤ q * (1.016 * (τ / (d : ℝ) ^ 2) * ∑ m ∈ Icc 3 d, ((m : ℝ) - 1) * Covariance.zB d τ m * b m
           + 1.001 * KA * (τ / (d : ℝ) ^ 2) * Real.log d)
         + ∑ m ∈ Icc 3 d, τ / d * exp (-((1 - ηb) * xm d τ m)) * (cc + xm d τ m * ηb ^ 2 / 2) * b m
         + 1.001 * (Kν / (1 - νs) + τ / (d : ℝ) ^ 2 * Real.log d * KB)
@@ -342,12 +342,12 @@ theorem bulk_comparison {d : ℕ} (hd : 16 ≤ d) {τ q cc ηb qsv : ℝ} (hτ :
     mul_nonneg (hsnn i 3) (hBc i).1) (hKB 3 hm3)
   have hKΘ0 : 0 ≤ KΘ := le_trans (Finset.sum_nonneg fun i _ => hsnn i 3) (hKΘ 3 hm3)
   -- the pointwise bound
-  have key : ∀ m ∈ Icc 3 d, Rate.Wm d m
-        * |ζt m * (∑ i, c i m * T i m + c0 m) - Rate.zB d τ m * (∑ i, c i m * Θ i + c0 m)|
-      ≤ q * (1.016 * (τ / (d : ℝ) ^ 2) * (((m : ℝ) - 1) * Rate.zB d τ m * b m))
+  have key : ∀ m ∈ Icc 3 d, Covariance.Wm d m
+        * |ζt m * (∑ i, c i m * T i m + c0 m) - Covariance.zB d τ m * (∑ i, c i m * Θ i + c0 m)|
+      ≤ q * (1.016 * (τ / (d : ℝ) ^ 2) * (((m : ℝ) - 1) * Covariance.zB d τ m * b m))
         + τ / d * exp (-((1 - ηb) * xm d τ m)) * (cc + xm d τ m * ηb ^ 2 / 2) * b m
         + 1.001 * Kν * (τ / d * exp (-((1 - νs) * (τ / d) * ((m : ℝ) - 1))))
-        + 1.001 * (τ / (d : ℝ) ^ 2) * (q * KA + KB) * Rate.Wm d m
+        + 1.001 * (τ / (d : ℝ) ^ 2) * (q * KA + KB) * Covariance.Wm d m
         + 1.001 * ηb * KΘ * (νs * ((τ / d) ^ 2 * (((m : ℝ) - 1)
               * exp (-((1 - ηb - νs) * (τ / d) * ((m : ℝ) - 1)))))
             + τ / (d : ℝ) ^ 2 * (As * q + Bs) * (τ / d * exp (-((1 - ηb - νs) * (τ / d) * ((m : ℝ) - 1))))) := by
@@ -358,12 +358,12 @@ theorem bulk_comparison {d : ℕ} (hd : 16 ≤ d) {τ q cc ηb qsv : ℝ} (hτ :
     obtain ⟨hσ0, -, hσ⟩ := sig_bounds d m hd (by omega) hm'.2
     obtain ⟨hdr1, hdr2⟩ := hdrift m hm
     have hx : xm d τ m = τ / d * ((m : ℝ) - 1) := by unfold xm; ring
-    have hz : Rate.zB d τ m = exp (-xm d τ m) := by unfold Rate.zB xm; congr 1; ring
+    have hz : Covariance.zB d τ m = exp (-xm d τ m) := by unfold Covariance.zB xm; congr 1; ring
     have hdiff : (∑ i, c i m * T i m + c0 m) - (∑ i, c i m * Θ i + c0 m)
         = ∑ i, c i m * Θ i * (exp (εν i m) - 1) := by
       rw [add_sub_add_right_eq_sub, ← Finset.sum_sub_distrib]
       apply Finset.sum_congr rfl; intro i _; rw [hT i m hm]; ring
-    have hWm' : Rate.Wm d m * ((m : ℝ) - 1) ≤ 1 := hWm
+    have hWm' : Covariance.Wm d m * ((m : ℝ) - 1) ≤ 1 := hWm
     have hσ' : sig d m ≤ 1.016 * ((m : ℝ) - 1) / d := hσ
     exact bulk_point (fun i => c i m) Θ nu A Bc (fun i => εν i m) hd0 hξ0 (by field_simp)
       (by linarith) hx hz hW0 hWx hWm' hσ0 hσ' hdr1 hdr2 (hb m hm) hdiff hΘ
@@ -372,8 +372,8 @@ theorem bulk_comparison {d : ℕ} (hd : 16 ≤ d) {τ q cc ηb qsv : ℝ} (hτ :
   -- summing
   have hsum := Finset.sum_le_sum key
   simp only [Finset.sum_add_distrib] at hsum
-  have s1 : ∑ m ∈ Icc 3 d, q * (1.016 * (τ / (d : ℝ) ^ 2) * (((m : ℝ) - 1) * Rate.zB d τ m * b m))
-      = q * (1.016 * (τ / (d : ℝ) ^ 2) * ∑ m ∈ Icc 3 d, ((m : ℝ) - 1) * Rate.zB d τ m * b m) := by
+  have s1 : ∑ m ∈ Icc 3 d, q * (1.016 * (τ / (d : ℝ) ^ 2) * (((m : ℝ) - 1) * Covariance.zB d τ m * b m))
+      = q * (1.016 * (τ / (d : ℝ) ^ 2) * ∑ m ∈ Icc 3 d, ((m : ℝ) - 1) * Covariance.zB d τ m * b m) := by
     simp only [Finset.mul_sum]
   have s3 : ∑ m ∈ Icc 3 d, 1.001 * Kν * (τ / d * exp (-((1 - νs) * (τ / d) * ((m : ℝ) - 1))))
       ≤ 1.001 * (Kν / (1 - νs)) := by
@@ -381,7 +381,7 @@ theorem bulk_comparison {d : ℕ} (hd : 16 ≤ d) {τ q cc ηb qsv : ℝ} (hτ :
     have := mul_le_mul_of_nonneg_left (bulk_S1 hd3 hξ0 hl1)
       (by positivity : (0 : ℝ) ≤ 1.001 * Kν)
     rw [div_eq_mul_one_div Kν]; linarith
-  have s4 : ∑ m ∈ Icc 3 d, 1.001 * (τ / (d : ℝ) ^ 2) * (q * KA + KB) * Rate.Wm d m
+  have s4 : ∑ m ∈ Icc 3 d, 1.001 * (τ / (d : ℝ) ^ 2) * (q * KA + KB) * Covariance.Wm d m
       ≤ 1.001 * (τ / (d : ℝ) ^ 2) * (q * KA + KB) * Real.log d := by
     rw [← Finset.mul_sum]
     exact mul_le_mul_of_nonneg_left (sum_Wm_le_log d hd3) (by positivity)
@@ -401,4 +401,4 @@ theorem bulk_comparison {d : ℕ} (hd : 16 ≤ d) {τ q cc ηb qsv : ℝ} (hτ :
   rw [s1] at hsum
   nlinarith [s3, s4, s5, hsum]
 
-end Rate3
+end FirstOrderTerm

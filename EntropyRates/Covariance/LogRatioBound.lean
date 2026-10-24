@@ -13,7 +13,7 @@ open MeasureTheory ProbabilityTheory Matrix Real
 
 noncomputable section
 
-namespace Rate
+namespace Covariance
 
 variable {d : ℕ} (B : Matrix (Fin d) (Fin d) ℂ)
 
@@ -91,4 +91,4 @@ theorem abs_G_le_of_small (hd : 0 < d) (hB : IsUnit B.det) (t : ℕ) (U : Fin t 
   have h := abs_G_le B hd hB t U
   nlinarith [h, mul_lt_mul_of_pos_left hZ hd0]
 
-end Rate
+end Covariance

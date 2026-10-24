@@ -5,7 +5,7 @@ import RqcLean.Circuit.Chain
 # The process `X_t = B† U_t† X_{t-1} U_t B` and its trace moments
 
 The walk part of the Haar-twirl development (the Haar-measure content is in `RqcLean/Haar/*`).
-The namespace is `HaarTwirl`: `HaarTwirl.step`, `HaarTwirl.Ex`, `HaarTwirl.zetaP`, …
+The namespace is `HaarStep`: `HaarStep.step`, `HaarStep.Ex`, `HaarStep.zetaP`, …
 
 `Ex B t f X` is `E f(X_t)` for the chain started at `X_0 = X`, with `t` independent Haar
 unitaries.  It is the `t`-fold Markov operator `Rqc.Chain.markovOpPow haarU (step B) t` of the one-step
@@ -18,7 +18,7 @@ open MeasureTheory Matrix Rqc
 
 noncomputable section
 
-namespace HaarTwirl
+namespace HaarStep
 
 variable {d : ℕ}
 
@@ -171,4 +171,4 @@ theorem var_Z (B : Matrix (Fin d) (Fin d) ℂ) (hd : 2 ≤ d) (p2 : ℂ)
   field_simp
   ring
 
-end HaarTwirl
+end HaarStep

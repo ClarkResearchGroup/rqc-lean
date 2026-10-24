@@ -8,7 +8,7 @@ import RqcLean.Spectral.Psi
 
 The monitored process `Walk.X B t` is driven by a fixed invertible `B`. Its one-step matrix is
 `A = Bᴴ B` (same spectrum as the paper's `B B†`), normalised by `tr A = d`. We write `y_A` for the
-eigenvalues of `A`, `c = y_A − 1` for those of `C = A − I`, and use the scalar statistics of `CChannel.Defs`:
+eigenvalues of `A`, `c = y_A − 1` for those of `C = A − I`, and use the scalar statistics of `OneStep.Defs`:
 `ε = ‖c‖∞`, `p_j = Σ c_i^j`, `κ = d p₂/(d²−1)`.
 -/
 

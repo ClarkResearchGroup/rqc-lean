@@ -30,13 +30,13 @@ open scoped ComplexOrder
 
 noncomputable section
 
-namespace Od
+namespace LogFree
 
 variable {d : ℕ}
 
 local notation "Mat" => Matrix (Fin d) (Fin d) ℂ
 
-open Route2
+open ThetaFree
 
 /-! ## Pathwise facts -/
 
@@ -313,7 +313,7 @@ end onestep
 section walk
 
 /-- the repo's standing hypotheses produce `C = B Bᴴ − 1` with the one-step hypotheses
-(`Variance.walk_setup`, as in `Route2.var_S_route2`) -/
+(`Variance.walk_setup`, as in `ThetaFree.var_S_thetaFree`) -/
 theorem setupC (B : Mat) (htr : (Bᴴ * B).trace.re = d)
     (hε1 : Rqc.PowerSums.ε (Setting.stepC B) < 1) :
     ∃ C : Mat, B * Bᴴ = 1 + C ∧ C.IsHermitian ∧ C.trace = 0
@@ -430,4 +430,4 @@ theorem Em2n_le (B : Mat) (hd : 16 ≤ d) (htr : (Bᴴ * B).trace.re = d)
 
 end walk
 
-end Od
+end LogFree

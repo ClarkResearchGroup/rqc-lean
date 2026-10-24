@@ -23,7 +23,7 @@ Plan `thmA_formal_plan.md`, §0, §4 row `OneStep`. Convention of `Noisy/Theorem
   here `Φ_eff(1)`); so `m̃_n(ρ') = T (1 + ξ)^{-n}`, `T = d^{n−1} tr Φ*(σ)ⁿ` (`mt_effStep_eq`);
 * Step 3 (`NoisyA.step3_bound`) with `C = C_*`, `A = C_B / 2` (so `L_mon = d^{n−1} monC1`), `δ = 3ε + η`,
   `K = 1 + C_zeroth`, `B = C_first (ε² + η) m̃_n` (pathwise bounds of `Pathwise`); `|tr(C_* C_B)|` by AM–GM;
-* Steps 1–2: `pathwise_step1` integrated, then `Step2.abs_integral_step2_pathwise_sub_le`;
+* Steps 1–2: `pathwise_step1` integrated, then `HaarExpectations.abs_integral_step2_pathwise_sub_le`;
 * Step 4: `v_B → v` (`abs_vRate_sub_vB_le`), `γ_eff → γ` (`abs_gEff_sub_gRate_le'`), `v_* ≤ v + 50(ε³+εη+η²)`.
 -/
 
@@ -37,7 +37,7 @@ namespace NoisyA.OneStep
 open NoisyStatement (effStep Lst Lfw)
 open ExactEntropyStatement (U haar)
 open NoisyA.Rates (eta1 vB vStar gEff)
-open NoisyA.Step2 (sg mtr)
+open NoisyA.HaarExpectations (sg mtr)
 
 variable {d : ℕ} {ι : Type*} [Fintype ι]
 
@@ -89,7 +89,7 @@ theorem hB_congr {m m' : ℕ → ℝ} (h : ∀ k, 1 ≤ k → m k = m' k) {n : �
 /-- `mtr ρ k = mt k ρ` for `tr ρ = 1`, `k ≥ 1` -/
 theorem mtr_eq_mt {ρ : Mat d} (htr : ρ.trace = 1) (hd : 0 < d) {k : ℕ} (hk : 1 ≤ k) :
     mtr ρ k = mt k ρ := by
-  rw [Step2.mt_eq_mtr ρ hk hd, htr, Complex.one_re, inv_one, one_smul]
+  rw [HaarExpectations.mt_eq_mtr ρ hk hd, htr, Complex.one_re, inv_one, one_smul]
 
 /-- the final bookkeeping step -/
 theorem comb_le {a b c x y z C : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y) (hz : 0 ≤ z) (ha : a ≤ C) (hb : b ≤ C)
@@ -283,12 +283,12 @@ theorem oneStep_rho (n : ℕ) (hn : 2 ≤ n) : ∃ C : ℝ, 0 ≤ C ∧
     rw [e, mul_one] at a
     exact a
   -- `A = C_B / 2`, `L_mon = d^{n−1} monC1`
-  have hCBh : (B * B - 1).IsHermitian := Step2.isHermitian_CB h.herm
+  have hCBh : (B * B - 1).IsHermitian := HaarExpectations.isHermitian_CB h.herm
   have hAh : ((2⁻¹ : ℝ) • (B * B - 1)).IsHermitian := hCBh.smul (IsSelfAdjoint.all _)
   have hlmon : ∀ U : UG d, lmon n ρ ((2⁻¹ : ℝ) • (B * B - 1)) U
       = (d : ℝ) ^ (n - 1) * monC1 n (sg U ρ) (B * B - 1) := by
     intro U
-    unfold lmon monC1 Step2.sg
+    unfold lmon monC1 HaarExpectations.sg
     rw [Matrix.smul_mul, Matrix.trace_smul, Complex.smul_re, smul_eq_mul,
       Matrix.trace_mul_comm (B * B - 1)]
     ring
@@ -315,9 +315,9 @@ theorem oneStep_rho (n : ℕ) (hn : 2 ≤ n) : ∃ C : ℝ, 0 ≤ C ∧
             (sg U ρ ^ (a + 1) * (B * B - 1) * sg U ρ ^ (n - 1 - a) * (B * B - 1)).trace.re
         + (n : ℝ) * (sg U ρ ^ (n - 1) * ∑ i, (K i)ᴴ * sg U ρ * K i).trace.re) := ⟨_, fun U => rfl⟩
   have hPi : Integrable P haarU := by
-    refine (Step2.integrable_step2 B ρ K n).re.congr (ae_of_all _ fun U => ?_)
+    refine (HaarExpectations.integrable_step2 B ρ K n).re.congr (ae_of_all _ fun U => ?_)
     simp only [RCLike.re_to_complex]
-    rw [hPdef U, Step2.re_coeffs]
+    rw [hPdef U, HaarExpectations.re_coeffs]
   have hpw1 : ∀ U, |T U - mt n ρ - P U| ≤ C1 * (ε ^ 3 + ε * η + η ^ 2) * mt n ρ := by
     intro U
     have a := h1 B K (sg U ρ) hP (hσ U) hε0 hε1 hη0 hη1
@@ -336,12 +336,12 @@ theorem oneStep_rho (n : ℕ) (hn : 2 ≤ n) : ∃ C : ℝ, 0 ≤ C ∧
       simp
     rw [e]
     exact Rqc.abs_integral_le_const hpw1
-  have hE2 := Step2.abs_integral_step2_pathwise_sub_le h.herm h.norm hρ htr hd hn
+  have hE2 := HaarExpectations.abs_integral_step2_pathwise_sub_le h.herm h.norm hρ htr hd hn
   simp only [← hPdef] at hE2
   -- `mtr ↔ mt`, bounds on `𝖠_n`, `𝖡_n`
   have hmm : ∀ k, 1 ≤ k → mtr ρ k = mt k ρ := fun k hk => mtr_eq_mt htr hd0 hk
-  obtain ⟨hM0, hMmul⟩ := Step2.mtr_props hρ htr hd0
-  have hAle : hA (mtr ρ) n ≤ (n : ℝ) * ((n : ℝ) - 1) / 2 * mtr ρ n := Step2.hA_le_of (hMmul n)
+  obtain ⟨hM0, hMmul⟩ := HaarExpectations.mtr_props hρ htr hd0
+  have hAle : hA (mtr ρ) n ≤ (n : ℝ) * ((n : ℝ) - 1) / 2 * mtr ρ n := HaarExpectations.hA_le_of (hMmul n)
   have hAnn : 0 ≤ hA (mtr ρ) n := hA_nonneg fun j _ _ => hM0 j
   rw [hA_congr hmm n, hmm n hn1] at hAle
   rw [hA_congr hmm n] at hAnn

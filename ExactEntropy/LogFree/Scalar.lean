@@ -17,7 +17,7 @@ open Real Finset
 
 noncomputable section
 
-namespace Od
+namespace LogFree
 
 /-! ## Lemma `lem:scalar` -/
 
@@ -308,9 +308,9 @@ def gammaH (ε d : ℝ) : ℝ := 1 / (4 * d) + betaH ε * (1 + ε / 2)
 /-- `c₁ = (1+ε)^{-3/2} (1 - 1/d) / 8` (`α = 1/2`) -/
 def c1H (ε d : ℝ) : ℝ := ((1 + ε) * Real.sqrt (1 + ε))⁻¹ * (1 - 1 / d) / 8
 
-/-- `(1 - ε)⁻¹ ≤ 33/32` for `ε ≤ 1/33` (`Route2.inv_one_sub_le`, spelled with `⁻¹`). -/
+/-- `(1 - ε)⁻¹ ≤ 33/32` for `ε ≤ 1/33` (`ThetaFree.inv_one_sub_le`, spelled with `⁻¹`). -/
 theorem inv_one_sub_le (ε : ℝ) (hε : ε ≤ 1 / 33) : (1 - ε)⁻¹ ≤ 33 / 32 := by
-  simpa only [one_div] using Route2.inv_one_sub_le hε
+  simpa only [one_div] using ThetaFree.inv_one_sub_le hε
 
 theorem beta2_le (ε : ℝ) (hε : ε ≤ 1 / 33) : 4 * ε / (1 - ε) ≤ 1 / 8 := by
   have : 0 < 1 - ε := by linarith
@@ -455,12 +455,12 @@ theorem bracket_le (b3 ch : ℝ) (hb3 : b3 ≤ 1.732) (hch : 0.05602 ≤ ch) :
   nlinarith
 
 /-- `√8 · Λ'(Γ, M) ≤ 2.04 √Γ` whenever `Γ ≥ 56.44` and `M ≤ (1-ε)⁻² Γ / 56.44`
-(`Route2.Lam'`). -/
+(`ThetaFree.Lam'`). -/
 theorem kappa0_le (d ε Γ M : ℝ) (hd : 16 ≤ d) (hε0 : 0 ≤ ε) (hε : ε ≤ 1 / 33)
-    (hΓ : 56.44 ≤ Γ) (hM : M * 56.44 ≤ Route2.bEps ε * Γ) :
-    Real.sqrt 8 * Route2.Lam' d ε Γ M ≤ 2.04 * Real.sqrt Γ := by
+    (hΓ : 56.44 ≤ Γ) (hM : M * 56.44 ≤ ThetaFree.bEps ε * Γ) :
+    Real.sqrt 8 * ThetaFree.Lam' d ε Γ M ≤ 2.04 * Real.sqrt Γ := by
   have hΓ0 : 0 < Γ := by linarith
-  have h := Route2.sqrt8_Lam'_le d ε Γ M hd hε0 hε hΓ0.le
+  have h := ThetaFree.sqrt8_Lam'_le d ε Γ M hd hε0 hε hΓ0.le
   have hss : Real.sqrt Γ ^ 2 = Γ := Real.sq_sqrt hΓ0.le
   have hs56 : 7.51 ≤ Real.sqrt Γ :=
     le_trans (Real.le_sqrt_of_sq_le (by norm_num)) (Real.sqrt_le_sqrt hΓ)
@@ -469,10 +469,10 @@ theorem kappa0_le (d ε Γ M : ℝ) (hd : 16 ≤ d) (hε0 : 0 ≤ ε) (hε : ε 
     apply Real.sqrt_le_iff.mpr
     refine ⟨by positivity, ?_⟩
     rw [mul_pow, hss]
-    have : Route2.bEps ε * Γ ≤ (33 / 32) ^ 2 * Γ :=
-      mul_le_mul_of_nonneg_right (Route2.bEps_le hε) hΓ0.le
+    have : ThetaFree.bEps ε * Γ ≤ (33 / 32) ^ 2 * Γ :=
+      mul_le_mul_of_nonneg_right (ThetaFree.bEps_le hε) hΓ0.le
     have h3 : 0.1373 ^ 2 * 56.44 ≥ (33 / 32 : ℝ) ^ 2 := by norm_num
     nlinarith
   nlinarith
 
-end Od
+end LogFree

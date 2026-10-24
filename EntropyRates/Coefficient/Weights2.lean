@@ -23,8 +23,8 @@ For `d = k + 3` (0-indexed; the note's `m` is Lean's `m + 1`), with `D = d` as a
 
 Proof pattern (l. 231–239): with `β = δ + μ`, `c^μ_m(n) = n_μ ∏_{j≠m} (β_m + n − β_j)/(β_m − β_j)`
 (`Rqc.Spherical.vand_shift_div`); logarithmic derivatives are harmonic sums; at a zero value the factor
-`j = m − 1` is `(n − 1)/(−1)` and the rest telescopes. Templates: `Rate.c1_zero_one`,
-`Rate.hasDerivAt_c1_zero`, `Rate.c1_ss_one`, `Rate.hasDerivAt_c1_ss` (Master1 l. 200–330),
+`j = m − 1` is `(n − 1)/(−1)` and the rest telescopes. Templates: `Covariance.c1_zero_one`,
+`Covariance.hasDerivAt_c1_zero`, `Covariance.c1_ss_one`, `Covariance.hasDerivAt_c1_ss` (Master1 l. 200–330),
 `Spherical.cm_succ_hasDerivAt`, `Spherical.cOne_hasDerivAt`. Checked numerically in
 `notes/rate_note2/formal_checks/check_weights2.py` (Lean 0-indexed form).
 -/
@@ -34,7 +34,7 @@ open Rqc.Spectral (lab2 lab11 labM2 labM11)
 
 noncomputable section
 
-namespace Rate2
+namespace Coefficient
 
 variable {k : ℕ}
 
@@ -448,4 +448,4 @@ theorem hasDerivAt_c11_sss (i : Fin k) :
   field_simp
   ring
 
-end Rate2
+end Coefficient

@@ -15,7 +15,7 @@ import ExactEntropy.Tools.EulerMaclaurinKernel
 * (C) `GC`: the label `e₁ + 2e₂`, `−n₁₁(d/2)(Ψ_e^t − e^{τΛ(e₁+2e₂)})`;
 * (D) `GD2`, `GD11` (`BrownianComparisonBulk.lean`).
 
-`pow_sub_exp_le` is Lemma 6.1, used by `Rate3.BoundaryGAux`. `T2_split` and the groups `GA`, `GB`,
+`pow_sub_exp_le` is Lemma 6.1, used by `FirstOrderTerm.BoundaryGAux`. `T2_split` and the groups `GA`, `GB`,
 `GC` are used by rate note 3's sharper boundary-group bounds (`FirstOrderTerm/BoundaryG.lean`). The
 second-order group bounds `abs_GA_le`, `abs_GB_le`, `abs_GC_le` and the glue `comp2`, `compT`
 (the `O(q + ε²)` route of `Main.main_coeff`) were superseded and removed.
@@ -25,12 +25,14 @@ open MeasureTheory Matrix Finset Real
 
 noncomputable section
 
-namespace Rate2
+namespace Coefficient
+
+open OneStep (zeta3 zeta21 zeta111)
 
 /-- **Lemma 6.1** (powers): if `v = 1 + κL + e` with `|κL| + |e| ≤ 1/2`, then
 `|v^t − e^{τL}| ≤ e^{τL} δ e^δ`, `τ = κt`, `δ = t(|e| + (|κL| + |e|)²)` (l. 587–593:
 `|log v − (v−1)| ≤ (v−1)²` for `|v − 1| ≤ 1/2` (`Rqc.abs_log_one_add_sub_le_sq`), `|e^a − e^b| ≤ e^b|a−b|e^{|a−b|}`
-(`Rate.cc_exp_sub_one`)) -/
+(`Covariance.cc_exp_sub_one`)) -/
 theorem pow_sub_exp_le {κ L e : ℝ} (t : ℕ) (h : |κ * L| + |e| ≤ 1 / 2) :
     |(1 + κ * L + e) ^ t - exp (κ * t * L)|
       ≤ exp (κ * t * L) * (t * (|e| + (|κ * L| + |e|) ^ 2))
@@ -81,7 +83,7 @@ theorem pow_sub_exp_le {κ L e : ℝ} (t : ℕ) (h : |κ * L| + |e| ≤ 1 / 2) :
   have hexpabs : |exp ((t : ℝ) * log (1 + (κ * L + e)) - κ * (t : ℝ) * L) - 1|
       ≤ |(t : ℝ) * log (1 + (κ * L + e)) - κ * (t : ℝ) * L|
         * exp |(t : ℝ) * log (1 + (κ * L + e)) - κ * (t : ℝ) * L| :=
-    Rate.cc_exp_sub_one _
+    Covariance.cc_exp_sub_one _
   have hmono : |(t : ℝ) * log (1 + (κ * L + e)) - κ * (t : ℝ) * L|
         * exp |(t : ℝ) * log (1 + (κ * L + e)) - κ * (t : ℝ) * L|
       ≤ δ * exp δ :=
@@ -134,12 +136,12 @@ theorem T2_split (hB : IsUnit B.det) (t : ℕ) :
   have hD : ((k + 3 : ℕ) : ℝ) ≠ 0 := by positivity
   have hs2 : GD2 B t = ∑ m ∈ Icc 3 (k + 3), w2 (k + 3) m * Psi2 B m ^ t
       - ∑ m ∈ Icc 3 (k + 3), w2 (k + 3) m
-          * (Rate.zB (k + 3) (tau3 B t) m * Theta2B (k + 3) (tau3 B t)) := by
+          * (Covariance.zB (k + 3) (tau3 B t) m * Theta2B (k + 3) (tau3 B t)) := by
     unfold GD2; rw [← Finset.sum_sub_distrib]
     exact Finset.sum_congr rfl fun m _ => by ring
   have hs11 : GD11 B t = ∑ m ∈ Icc 4 (k + 3), w11 (k + 3) m * Psi11 B m ^ t
       - ∑ m ∈ Icc 4 (k + 3), w11 (k + 3) m
-          * (Rate.zB (k + 3) (tau3 B t) m * Theta11B (k + 3) (tau3 B t)) := by
+          * (Covariance.zB (k + 3) (tau3 B t) m * Theta11B (k + 3) (tau3 B t)) := by
     unfold GD11; rw [← Finset.sum_sub_distrib]
     exact Finset.sum_congr rfl fun m _ => by ring
   have hTB : ((k + 3 : ℕ) : ℝ) ^ 3 * T2B (k + 3) (tau3 B t)
@@ -148,14 +150,14 @@ theorem T2_split (hB : IsUnit B.det) (t : ℕ) :
         + nW21 ((k + 3 : ℕ) : ℝ) * (EulerMaclaurin.H (k + 3 - 1) - 3 / 2)
           * exp (tau3 B t * Lam21 ((k + 3 : ℕ) : ℝ))
         + ∑ m ∈ Icc 3 (k + 3), w2 (k + 3) m
-          * (Rate.zB (k + 3) (tau3 B t) m * Theta2B (k + 3) (tau3 B t))
+          * (Covariance.zB (k + 3) (tau3 B t) m * Theta2B (k + 3) (tau3 B t))
         + nW21 ((k + 3 : ℕ) : ℝ) * (EulerMaclaurin.H (k + 3 + 1) - 4 / 3)
           * exp (tau3 B t * Lam21 ((k + 3 : ℕ) : ℝ))
         - nW11 ((k + 3 : ℕ) : ℝ) * (((k + 3 : ℕ) : ℝ) / 2) * exp (tau3 B t * LamE ((k + 3 : ℕ) : ℝ))
         + nW111 ((k + 3 : ℕ) : ℝ) * (EulerMaclaurin.H (k + 3 - 2) - 5 / 2)
           * exp (tau3 B t * Lam111 ((k + 3 : ℕ) : ℝ))
         + ∑ m ∈ Icc 4 (k + 3), w11 (k + 3) m
-          * (Rate.zB (k + 3) (tau3 B t) m * Theta11B (k + 3) (tau3 B t))
+          * (Covariance.zB (k + 3) (tau3 B t) m * Theta11B (k + 3) (tau3 B t))
         + tau3 B t * (nW3 ((k + 3 : ℕ) : ℝ) * ellA ((k + 3 : ℕ) : ℝ)
             * exp (tau3 B t * Lam3 ((k + 3 : ℕ) : ℝ))
           + nW21 ((k + 3 : ℕ) : ℝ) * (ellB ((k + 3 : ℕ) : ℝ) + ellC ((k + 3 : ℕ) : ℝ))
@@ -171,4 +173,4 @@ theorem T2_split (hB : IsUnit B.det) (t : ℕ) :
 
 end groups
 
-end Rate2
+end Coefficient

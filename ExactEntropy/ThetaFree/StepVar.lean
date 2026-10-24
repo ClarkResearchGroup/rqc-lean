@@ -39,7 +39,7 @@ open scoped ComplexOrder
 
 noncomputable section
 
-namespace Route2
+namespace ThetaFree
 
 open Variance
 
@@ -480,4 +480,4 @@ theorem cvar_step_le (hd : 2 ≤ d) (hBB : B * Bᴴ = 1 + C) (hC0 : C.trace = 0)
 
 end rem
 
-end Route2
+end ThetaFree

@@ -12,6 +12,8 @@ Proof of `NoisyStatement.TheoremN1start` and `NoisyStatement.TheoremN1startExpli
   events (this form is reused by the restart argument for N(2));
 * `event_incl`: on the complement of the Chebyshev event, `log d − S ≥ log(1+u)` forces `N ≥ u (1−s)² (tr Y)²`;
 * `WyFrom_bounds`: the real recursion bounds `ŷ_t ≤ (ȳ + p^t y₀) e^Γ`, `W_t ≤ e^Γ`, `Γ = ε (t ȳ + y₀/(1−p))`.
+
+Headline labels: `NoisyStatement.theoremN1start`, `NoisyStatement.theoremN1startExplicit` (the file-to-label table is in `Noisy/Proof.lean`).
 -/
 
 open Matrix MeasureTheory Rqc

@@ -9,7 +9,7 @@ import RqcLean.Matrix.Klein
   real inequality; `dGm_split_z23`: the matrix-level pointwise split at `z = 2/3`
   (`m̃ₙ ≤ z⁻ⁿ m̂ₙ` on `{Z ≥ z}`, bad-event weight `(1-z)⁻²`).
 * `Gcal`, `M2cal`: the functions `𝒢`, `M₂` of `route2_alt.tex`; the `Λ` of the note and the final scalar
-  corollary are `Lam'`, `kappa_le'`, `route2_scalar'` in `ThetaFree/Assembly.lean`.
+  corollary are `Lam'`, `kappa_le'`, `assembly_scalar'` in `ThetaFree/Assembly.lean`.
 -/
 
 open Real
@@ -17,7 +17,7 @@ open scoped ComplexOrder
 
 noncomputable section
 
-namespace Route2
+namespace ThetaFree
 
 /-! ## Threshold split, real form -/
 
@@ -217,4 +217,4 @@ theorem M2cal_le (d Gb τ : ℝ) (hd : 0 < d) (hτ : 0 ≤ τ) (hGb : 2 ≤ Gb) 
   have hC : 0 ≤ (1 + τ) * (4.5 * exp (τ / d) * Real.log (1 + τ) ^ 2) := by positivity
   nlinarith
 
-end Route2
+end ThetaFree

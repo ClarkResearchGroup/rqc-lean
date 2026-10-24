@@ -23,7 +23,7 @@ within `1/(n+1)` of `m_k(τ, λ)` for all `k ≤ 2n`; a cluster point of the emp
    `(ε³ + εη + η²)/(v + γ) ≤ 6ε + 4(v + γ)`. For `τ = λ = 0` the family for `(1, 0)` is used with `t = 0`.
 3. `lists_of_theoremA`: from `TheoremA_a` (with `T = τ + λ`), `E ∑_{2 ≤ k ≤ 2n} (m̃_k(X_t) − m_k(τ,λ))²` is small for
    some index; a path avoiding the null set `{tr X_t = 0}` with the sum below its mean
-   (`exists_notMem_null_le_integral`) gives the list `x = specVec X_t` (`Lemma12.mt_eq_sum`; `k = 0, 1` exact).
+   (`exists_notMem_null_le_integral`) gives the list `x = specVec X_t` (`SpectralConvergence.mt_eq_sum`; `k = 0, 1` exact).
 4. `muExists`: assembly, with `m_k(τ, λ) ≤ 4^{k−1} e^{k(τ+λ)} ≤ (4e^{τ+λ})^k` (`IsHier.le_four_exp`).
 -/
 
@@ -577,17 +577,17 @@ theorem lists_of_theoremA (hA : TheoremA_a) (m : ℝ → ℝ → ℕ → ℝ →
     NoisyStatement.chain_posSemidef _ (t j) 1 V Matrix.PosSemidef.one
   have hd0 : 0 < d j := by have := hd j; omega
   have hd0' : (0 : ℝ) < d j := by exact_mod_cast hd0
-  refine ⟨d j, hd0, Lemma12.specVec (chain (kraus (B j) (K j)) (t j) 1 V), fun i => ?_, fun k hk' => ?_⟩
-  · rw [Lemma12.specVec_eq hPSD.1]; exact eigNorm_nonneg hPSD i
+  refine ⟨d j, hd0, SpectralConvergence.specVec (chain (kraus (B j) (K j)) (t j) 1 V), fun i => ?_, fun k hk' => ?_⟩
+  · rw [SpectralConvergence.specVec_eq hPSD.1]; exact eigNorm_nonneg hPSD i
   · have hn1 : (0 : ℝ) < 1 / ((n : ℝ) + 1) := by positivity
     rcases k with _ | _ | k
     · simp only [pow_zero, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul,
         mul_one, div_self hd0'.ne', (hm τ l hτ hl).2.1 1, sub_self, abs_zero]
       exact hn1.le
-    · rw [zero_add, ← Lemma12.mt_eq_sum hPSD hT le_rfl, Lemma12.mt_one_of_pos hT,
+    · rw [zero_add, ← SpectralConvergence.mt_eq_sum hPSD hT le_rfl, SpectralConvergence.mt_one_of_pos hT,
         (hm τ l hτ hl).2.2.1 1, sub_self, abs_zero]
       exact hn1.le
-    · rw [← Lemma12.mt_eq_sum hPSD hT (by omega)]
+    · rw [← SpectralConvergence.mt_eq_sum hPSD hT (by omega)]
       have hmem : k + 2 ∈ Finset.Icc 2 (2 * n) := Finset.mem_Icc.2 ⟨by omega, hk'⟩
       have hsq : (mt (k + 2) (chain (kraus (B j) (K j)) (t j) 1 V) - m τ l (k + 2) 1) ^ 2
           ≤ (1 / ((n : ℝ) + 1)) ^ 2 := by
@@ -609,7 +609,7 @@ theorem muExists : MuExists := by
       have := Real.add_one_le_exp (τ + l)
       linarith
     refine exists_measure_of_lists hR (fun k => ?_)
-      (lists_of_theoremA ProofA.theoremA_a m hm τ l hτ hl)
+      (lists_of_theoremA MomentProof.theoremA_a m hm τ l hτ hl)
     have hhier := hm τ l hτ hl
     refine (hhier.le_four_exp hτ hl zero_le_one (by linarith : τ * 1 ≤ τ + l) k).trans ?_
     calc (4 : ℝ) ^ (k - 1) * Real.exp (k * (τ + l)) ≤ 4 ^ k * Real.exp (k * (τ + l)) :=

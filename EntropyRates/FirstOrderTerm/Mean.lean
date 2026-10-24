@@ -8,7 +8,7 @@ import RqcLean.Spectral.PowerSums
 # Rate note 3, §4: the mean channel with its exact first-order term (`prop:mean`, l. 178–190)
 
 `E D̂_t − EDEM = q_sΦ(τ,d) + r₀`, `|r₀| ≤ c(ε) + η̄²/(2(1−η̄)²) + ξε²/(12(1−ε)³) ≤ 2.72ε²`.
-Proof of `mean3_raw`: `MeanVsD.gap` (`E D̂ − EDhatB = t(g₁ − κ(d−1)/(2d²)) − (1/d)Σ_j ((d−j)/j)(ζ_{j+1}^t − e^{−τj/d})`,
+Proof of `mean3_raw`: `MeanChannel.gap` (`E D̂ − EDhatB = t(g₁ − κ(d−1)/(2d²)) − (1/d)Σ_j ((d−j)/j)(ζ_{j+1}^t − e^{−τj/d})`,
 note `(1/d)(d−j)/j = W_{j+1}`), `Brownian.ED_brownian`, `g1_exact` (the `q_s` part is `Φ`'s first term),
 `drift` (the `q_s x_mσ_m` part is `Φ`'s bulk term by `Phi_q_identity`), and for the remainders `W_m x_m ≤ ξ`,
 `W_m x_m² ≤ ξ²(m−1)`, (S1), (S2) with `λ = 1 − η̄` (helper `mean3_rem_sum`). All proved
@@ -19,7 +19,7 @@ open MeasureTheory Real
 
 noncomputable section
 
-namespace Rate3
+namespace FirstOrderTerm
 
 variable {d : ℕ} (B : Matrix (Fin d) (Fin d) ℂ)
 
@@ -33,40 +33,40 @@ private lemma mean3_reidx (k : ℕ) (f : ℕ → ℝ) :
 `|Σ_m W_m e_m| ≤ c + η̄²/(2(1−η̄)²)` (`W_m x_m ≤ ξ`, (S1), (S2) with `λ = 1 − η̄`) -/
 private lemma mean3_rem_sum (d : ℕ) (hd : 2 ≤ d) (τ cc ηb : ℝ) (hτ : 0 < τ)
     (hξ8 : τ / d ≤ 1 / 8) (hc : 0 ≤ cc) (hη1 : ηb < 1) (e : ℕ → ℝ)
-    (he : ∀ m ∈ Finset.Icc 2 d, |e m| ≤ Rate.zB d τ m
+    (he : ∀ m ∈ Finset.Icc 2 d, |e m| ≤ Covariance.zB d τ m
       * (xm d τ m * cc + xm d τ m ^ 2 * ηb ^ 2 * exp (xm d τ m * ηb) / 2)) :
-    |∑ m ∈ Finset.Icc 2 d, Rate.Wm d m * e m| ≤ cc + ηb ^ 2 / (2 * (1 - ηb) ^ 2) := by
+    |∑ m ∈ Finset.Icc 2 d, Covariance.Wm d m * e m| ≤ cc + ηb ^ 2 / (2 * (1 - ηb) ^ 2) := by
   have hd0 : (0 : ℝ) < d := by exact_mod_cast (show 0 < d by omega)
   set ξ := τ / (d : ℝ) with hξ
   have hξ0 : 0 < ξ := div_pos hτ hd0
-  have hterm : ∀ m ∈ Finset.Icc 2 d, |Rate.Wm d m * e m|
-      ≤ ξ * cc * Rate.zB d τ m
+  have hterm : ∀ m ∈ Finset.Icc 2 d, |Covariance.Wm d m * e m|
+      ≤ ξ * cc * Covariance.zB d τ m
         + ηb ^ 2 / 2 * (ξ * xm d τ m * exp (-((1 - ηb) * xm d τ m))) := by
     intro m hm
     obtain ⟨hm2, hmd⟩ := Finset.mem_Icc.1 hm
     obtain ⟨hW0, -, hWx, -⟩ := Wm_facts d m hm2 hmd τ hτ.le
     have hm' : (2 : ℝ) ≤ m := by exact_mod_cast hm2
     have hx0 : 0 ≤ xm d τ m := by unfold xm; exact div_nonneg (mul_nonneg hτ.le (by linarith)) hd0.le
-    have hz0 : 0 ≤ Rate.zB d τ m := (exp_pos _).le
-    have hze : Rate.zB d τ m * exp (xm d τ m * ηb) = exp (-((1 - ηb) * xm d τ m)) := by
-      rw [Rate.zB, ← exp_add]; congr 1; unfold xm; ring
+    have hz0 : 0 ≤ Covariance.zB d τ m := (exp_pos _).le
+    have hze : Covariance.zB d τ m * exp (xm d τ m * ηb) = exp (-((1 - ηb) * xm d τ m)) := by
+      rw [Covariance.zB, ← exp_add]; congr 1; unfold xm; ring
     rw [abs_mul, abs_of_nonneg hW0]
     have h1 := mul_le_mul_of_nonneg_left (he m hm) hW0
-    have e1 : Rate.Wm d m * (Rate.zB d τ m
+    have e1 : Covariance.Wm d m * (Covariance.zB d τ m
         * (xm d τ m * cc + xm d τ m ^ 2 * ηb ^ 2 * exp (xm d τ m * ηb) / 2))
-        = (Rate.Wm d m * xm d τ m) * (cc * Rate.zB d τ m)
-          + ηb ^ 2 / 2 * ((Rate.Wm d m * xm d τ m) * xm d τ m
-            * (Rate.zB d τ m * exp (xm d τ m * ηb))) := by ring
+        = (Covariance.Wm d m * xm d τ m) * (cc * Covariance.zB d τ m)
+          + ηb ^ 2 / 2 * ((Covariance.Wm d m * xm d τ m) * xm d τ m
+            * (Covariance.zB d τ m * exp (xm d τ m * ηb))) := by ring
     rw [e1, hze] at h1
-    have h2 : (Rate.Wm d m * xm d τ m) * (cc * Rate.zB d τ m) ≤ ξ * (cc * Rate.zB d τ m) :=
+    have h2 : (Covariance.Wm d m * xm d τ m) * (cc * Covariance.zB d τ m) ≤ ξ * (cc * Covariance.zB d τ m) :=
       mul_le_mul_of_nonneg_right hWx (mul_nonneg hc hz0)
-    have h3 : (Rate.Wm d m * xm d τ m) * xm d τ m * exp (-((1 - ηb) * xm d τ m))
+    have h3 : (Covariance.Wm d m * xm d τ m) * xm d τ m * exp (-((1 - ηb) * xm d τ m))
         ≤ ξ * xm d τ m * exp (-((1 - ηb) * xm d τ m)) :=
       mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hWx hx0) (exp_pos _).le
     have h4 := mul_le_mul_of_nonneg_left h3 (by positivity : (0 : ℝ) ≤ ηb ^ 2 / 2)
     nlinarith
   obtain ⟨k, rfl⟩ : ∃ k, d = k + 1 := ⟨d - 1, by omega⟩
-  have hS : ∑ m ∈ Finset.Icc 2 (k + 1), (ξ * cc * Rate.zB (k + 1) τ m
+  have hS : ∑ m ∈ Finset.Icc 2 (k + 1), (ξ * cc * Covariance.zB (k + 1) τ m
         + ηb ^ 2 / 2 * (ξ * xm (k + 1) τ m * exp (-((1 - ηb) * xm (k + 1) τ m))))
       = cc * (ξ * ∑ j ∈ Finset.Icc 1 k, exp (-(1 * ξ * j)))
         + ηb ^ 2 / 2 * (ξ ^ 2 * ∑ j ∈ Finset.Icc 1 k, (j : ℝ) * exp (-((1 - ηb) * ξ * j))) := by
@@ -74,7 +74,7 @@ private lemma mean3_rem_sum (d : ℕ) (hd : 2 ≤ d) (τ cc ηb : ℝ) (hτ : 0 
     simp only [Finset.mul_sum]
     congr 1
     · refine Finset.sum_congr rfl fun j _ => ?_
-      rw [Rate.zB, hξ]; push_cast; ring_nf
+      rw [Covariance.zB, hξ]; push_cast; ring_nf
     · refine Finset.sum_congr rfl fun j _ => ?_
       unfold xm; rw [hξ]; push_cast; ring_nf
   have hS1 := sum_S1 hξ0 one_pos k
@@ -82,8 +82,8 @@ private lemma mean3_rem_sum (d : ℕ) (hd : 2 ≤ d) (τ cc ηb : ℝ) (hτ : 0 
   have hS2 := sum_S2 hξ0 hl k
   have hS2' := mul_le_mul_of_nonneg_left hS2 (by positivity : (0 : ℝ) ≤ ηb ^ 2 / 2)
   have hS1' := mul_le_mul_of_nonneg_left hS1 hc
-  calc |∑ m ∈ Finset.Icc 2 (k + 1), Rate.Wm (k + 1) m * e m|
-      ≤ ∑ m ∈ Finset.Icc 2 (k + 1), |Rate.Wm (k + 1) m * e m| := Finset.abs_sum_le_sum_abs _ _
+  calc |∑ m ∈ Finset.Icc 2 (k + 1), Covariance.Wm (k + 1) m * e m|
+      ≤ ∑ m ∈ Finset.Icc 2 (k + 1), |Covariance.Wm (k + 1) m * e m| := Finset.abs_sum_le_sum_abs _ _
     _ ≤ _ := Finset.sum_le_sum hterm
     _ = _ := hS
     _ ≤ cc * (1 / 1) + ηb ^ 2 / 2 * (1 / (1 - ηb) ^ 2) := add_le_add hS1' hS2'
@@ -102,10 +102,10 @@ theorem mean3_raw (hB : IsUnit B.det) (htr : (Setting.stepMat B).trace.re = d) (
   obtain ⟨k, rfl⟩ : ∃ k, d = k + 1 := ⟨d - 1, by omega⟩
   have hd3 : 3 ≤ k + 1 := by omega
   -- the gap formula, `E_ν D̂ = EDEM`
-  have hg := MeanVsD.gap B hB htr t (OneStep.g1_hasDerivAt B hB)
+  have hg := MeanChannel.gap B hB htr t (OneStep.g1_hasDerivAt B hB)
   rw [Brownian.ED_brownian (by omega)] at hg
-  have hg1r : (∫ U, (1 + CChannel.pm1u (Setting.stepC B) U)
-      * Real.log (1 + CChannel.pm1u (Setting.stepC B) U) ∂Rqc.haarU) = Rate.g1 B := rfl
+  have hg1r : (∫ U, (1 + OneStep.pm1u (Setting.stepC B) U)
+      * Real.log (1 + OneStep.pm1u (Setting.stepC B) U) ∂Rqc.haarU) = Covariance.g1 B := rfl
   rw [hg1r] at hg
   obtain ⟨ϱ, hϱ0, hϱ1, hg1⟩ := g1_exact B htr hd3 hε hp2
   set c : Fin (k + 1) → ℝ := Setting.stepC B with hc
@@ -119,37 +119,37 @@ theorem mean3_raw (hB : IsUnit B.det) (htr : (Setting.stepMat B).trace.re = d) (
   -- the sum in `W_m` form
   have hsum : 1 / D * ∑ j ∈ Finset.Icc 1 (k + 1 - 1), (D - j) / j
         * (OneStep.zeta B (j + 1) ^ t - Real.exp (-(κ0 * t * j / D)))
-      = ∑ m ∈ Finset.Icc 2 (k + 1), Rate.Wm (k + 1) m * (OneStep.zeta B m ^ t - Rate.zB (k + 1) τ m) := by
+      = ∑ m ∈ Finset.Icc 2 (k + 1), Covariance.Wm (k + 1) m * (OneStep.zeta B m ^ t - Covariance.zB (k + 1) τ m) := by
     rw [Nat.add_sub_cancel, Finset.mul_sum, ← mean3_reidx k]
     refine Finset.sum_congr rfl fun j hj => ?_
-    have ez : Real.exp (-(κ0 * t * j / D)) = Rate.zB (k + 1) τ (j + 1) := by
-      rw [Rate.zB, hτ, hD]; congr 1; push_cast; ring
-    rw [ez, Rate.Wm, hD]
+    have ez : Real.exp (-(κ0 * t * j / D)) = Covariance.zB (k + 1) τ (j + 1) := by
+      rw [Covariance.zB, hτ, hD]; congr 1; push_cast; ring
+    rw [ez, Covariance.Wm, hD]
     push_cast
     rw [show (j : ℝ) + 1 - 1 = j by ring]
     field_simp
     ring
   -- the drift, termwise
   set e : ℕ → ℝ := fun m => OneStep.zeta B m ^ t
-    - Rate.zB (k + 1) τ m * (1 + qs c * xm (k + 1) τ m * sig (k + 1) m) with he
-  have hdr : ∀ m ∈ Finset.Icc 2 (k + 1), |e m| ≤ Rate.zB (k + 1) τ m
+    - Covariance.zB (k + 1) τ m * (1 + qs c * xm (k + 1) τ m * sig (k + 1) m) with he
+  have hdr : ∀ m ∈ Finset.Icc 2 (k + 1), |e m| ≤ Covariance.zB (k + 1) τ m
       * (xm (k + 1) τ m * cE (k + 1) c + xm (k + 1) τ m ^ 2 * etab (k + 1) c ^ 2
         * exp (xm (k + 1) τ m * etab (k + 1) c) / 2) := by
     intro m hm
     obtain ⟨hm2, hmd⟩ := Finset.mem_Icc.1 hm
     exact (drift B htr hd hε hp2 t m hm2 hmd).1
-  have hsplit : ∑ m ∈ Finset.Icc 2 (k + 1), Rate.Wm (k + 1) m
-        * (OneStep.zeta B m ^ t - Rate.zB (k + 1) τ m)
-      = qs c * ∑ m ∈ Finset.Icc 2 (k + 1), Rate.Wm (k + 1) m * Rate.zB (k + 1) τ m
+  have hsplit : ∑ m ∈ Finset.Icc 2 (k + 1), Covariance.Wm (k + 1) m
+        * (OneStep.zeta B m ^ t - Covariance.zB (k + 1) τ m)
+      = qs c * ∑ m ∈ Finset.Icc 2 (k + 1), Covariance.Wm (k + 1) m * Covariance.zB (k + 1) τ m
           * xm (k + 1) τ m * sig (k + 1) m
-        + ∑ m ∈ Finset.Icc 2 (k + 1), Rate.Wm (k + 1) m * e m := by
+        + ∑ m ∈ Finset.Icc 2 (k + 1), Covariance.Wm (k + 1) m * e m := by
     rw [Finset.mul_sum, ← Finset.sum_add_distrib]
     refine Finset.sum_congr rfl fun m _ => ?_
     rw [he]; ring
   rw [hsplit, Phi_q_identity (k + 1) hd3 τ] at hsum
   -- the exact identity for the remainder
   have hid : ∫ U, Walk.Dhat B t U ∂(Walk.P t) - EulerMaclaurin.EDEM τ (k + 1) - qs c * Phi τ (k + 1)
-      = τ * (D - 1) / (2 * D ^ 2) * ϱ - ∑ m ∈ Finset.Icc 2 (k + 1), Rate.Wm (k + 1) m * e m := by
+      = τ * (D - 1) / (2 * D ^ 2) * ϱ - ∑ m ∈ Finset.Icc 2 (k + 1), Covariance.Wm (k + 1) m * e m := by
     set S := ∑ j ∈ Finset.Icc 1 (k + 1 - 1), (D - j) * ((D * j - 2) / (D ^ 2 - 4))
       * Real.exp (-τ * j / D) with hS
     rw [hg, hsum, hg1]
@@ -175,8 +175,8 @@ theorem mean3_raw (hB : IsUnit B.det) (htr : (Setting.stepMat B).trace.re = d) (
       _ ≤ τ / (2 * D) * (Rqc.PowerSums.ε c ^ 2 / (6 * (1 - Rqc.PowerSums.ε c) ^ 3)) :=
           mul_le_mul_of_nonneg_left hϱ1 (by positivity)
       _ = _ := by field_simp; ring
-  calc |τ * (D - 1) / (2 * D ^ 2) * ϱ - ∑ m ∈ Finset.Icc 2 (k + 1), Rate.Wm (k + 1) m * e m|
-      ≤ |τ * (D - 1) / (2 * D ^ 2) * ϱ| + |∑ m ∈ Finset.Icc 2 (k + 1), Rate.Wm (k + 1) m * e m| :=
+  calc |τ * (D - 1) / (2 * D ^ 2) * ϱ - ∑ m ∈ Finset.Icc 2 (k + 1), Covariance.Wm (k + 1) m * e m|
+      ≤ |τ * (D - 1) / (2 * D ^ 2) * ϱ| + |∑ m ∈ Finset.Icc 2 (k + 1), Covariance.Wm (k + 1) m * e m| :=
         abs_sub _ _
     _ ≤ _ := by rw [hD] at hA; linarith
 
@@ -248,8 +248,8 @@ theorem mean3 (hB : IsUnit B.det) (htr : (Setting.stepMat B).trace.re = d) (hd :
   have hκ0 := (Rqc.PowerSums.κ_pos (by omega) _ hp2).le
   have hξ : Rqc.PowerSums.κ d (Setting.stepC B) * t / d ≤ 1 / 8 := by
     rw [div_le_iff₀ hd0]; linarith
-  have hq0 : 0 ≤ Rate2.qq (Setting.stepC B) := div_nonneg (abs_nonneg _) hp2.le
-  have hq : Rate2.qq (Setting.stepC B) ≤ Rqc.PowerSums.ε (Setting.stepC B) :=
+  have hq0 : 0 ≤ Coefficient.qq (Setting.stepC B) := div_nonneg (abs_nonneg _) hp2.le
+  have hq : Coefficient.qq (Setting.stepC B) ≤ Rqc.PowerSums.ε (Setting.stepC B) :=
     (div_le_iff₀ hp2).mpr (Rqc.PowerSums.abs_p3_le _)
   have hs := mean3_scalar (Rqc.PowerSums.eps_nonneg _) hε hq0 hq hc0 hc hξ
   have e : Rqc.PowerSums.κ d (Setting.stepC B) * t / d * Rqc.PowerSums.ε (Setting.stepC B) ^ 2
@@ -259,4 +259,4 @@ theorem mean3 (hB : IsUnit B.det) (htr : (Setting.stepMat B).trace.re = d) (hd :
   unfold etab at h
   linarith
 
-end Rate3
+end FirstOrderTerm

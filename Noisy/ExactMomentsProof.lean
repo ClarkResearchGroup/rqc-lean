@@ -15,9 +15,11 @@ of `exact_purity.tex`:
   `Ek K t = Rqc.Chain.markovOpPow haar (effStep K) t`;
 * L2 Kraus algebra `trace_effStep`, `trace_effStep_sq`, `sum_trace_KK`, `sum_trace_mul_trace`;
 * one-step integrals `integral_trace_effStep_sq`, `integral_trace_effStep_sq'`;
-* L3 the induction `Ek_moments` (as `HaarTwirl.Ex_trace_sq`), first moment `Ek_trace`.
-* single Kraus operator: `Ek_unit` (`Ek` is `HaarTwirl.Ex`) and `Ex_trace_sq_of_P` (`HaarTwirl.Ex_trace_sq`
+* L3 the induction `Ek_moments` (as `HaarStep.Ex_trace_sq`), first moment `Ek_trace`.
+* single Kraus operator: `Ek_unit` (`Ek` is `HaarStep.Ex`) and `Ex_trace_sq_of_P` (`HaarStep.Ex_trace_sq`
   rederived from Theorem P).
+
+Headline label: `NoisyStatement.theoremP` (the file-to-label table is in `Noisy/Proof.lean`).
 -/
 
 open Matrix MeasureTheory Rqc
@@ -75,12 +77,12 @@ theorem chain_eq_chain (K : ι → Matrix (Fin d) (Fin d) ℂ) :
   | t + 1, _, _ => chain_eq_chain K t _ _
 
 /-- `Ek` is the iterated Markov operator of the effect step (first step outermost) -/
-theorem Ek_eq_kernelPow (K : ι → Matrix (Fin d) (Fin d) ℂ) (f : Matrix (Fin d) (Fin d) ℂ → ℂ) :
+theorem Ek_eq_markovOpPow (K : ι → Matrix (Fin d) (Fin d) ℂ) (f : Matrix (Fin d) (Fin d) ℂ → ℂ) :
     ∀ (t : ℕ) (X : Matrix (Fin d) (Fin d) ℂ), Ek K t f X = Chain.markovOpPow haarU (effStep K) t f X
   | 0, _ => rfl
   | t + 1, X => by
     rw [Chain.markovOpPow_succ']
-    exact integral_congr_ae (ae_of_all _ fun u => Ek_eq_kernelPow K f t _)
+    exact integral_congr_ae (ae_of_all _ fun u => Ek_eq_markovOpPow K f t _)
 
 /-- Weingarten coefficients `x(X) = (d (tr X)² − tr X²)/(d(d²−1))` -/
 def xW (X : Matrix (Fin d) (Fin d) ℂ) : ℂ := (d * X.trace ^ 2 - (X * X).trace) / (d * (d ^ 2 - 1))

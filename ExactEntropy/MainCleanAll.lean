@@ -7,8 +7,8 @@ import RqcLean.Spectral.PowerSums
 # `main_clean_all`: the clean first-order bound for all `τ`
 
 `Main.main_clean_all` is `Main.main_clean` without the hypothesis `τ ≤ d/8`. For `τ > d/8` the right-hand side
-exceeds the trivial bound from `0 ≤ S_t ≤ log d` (`Final.integral_S_nonneg`, `Final.integral_S_le_log`,
-`ExactEntropy/Fluct/EntropyBounds.lean`) and `0 ≤ D(τ) ≤ log(1+τ)` (`Final.D_nonneg`, `Final.D_le_log`,
+exceeds the trivial bound from `0 ≤ S_t ≤ log d` (`EntropyBounds.integral_S_nonneg`, `EntropyBounds.integral_S_le_log`,
+`ExactEntropy/Fluct/EntropyBounds.lean`) and `0 ≤ D(τ) ≤ log(1+τ)` (`DBounds.D_nonneg`, `DBounds.D_le_log`,
 `ExactEntropy/Analysis/DBounds.lean`) (notes/derivations/all_tau/all_tau.tex). It is used by `theorem1`
 (`ExactEntropy/Proof.lean`).
 -/
@@ -36,10 +36,10 @@ theorem main_clean_all
   · push Not at hτd
     have hq0 : 0 ≤ |Rqc.PowerSums.p (stepC B) 3| / Rqc.PowerSums.p (stepC B) 2 := div_nonneg (abs_nonneg _) hp2.le
     have hε2 : 0 ≤ (3.4 : ℝ) * ε ^ 2 := by positivity
-    have hES0 : 0 ≤ ∫ U, Fluct.S B t U ∂(Walk.P t) := Final.integral_S_nonneg B t
-    have hESlog : (∫ U, Fluct.S B t U ∂(Walk.P t)) ≤ log d := Final.integral_S_le_log B t
-    have hDnn : 0 ≤ EulerMaclaurin.D τ := Final.D_nonneg τ hτ0
-    have hDlog : EulerMaclaurin.D τ ≤ log (1 + τ) := Final.D_le_log τ hτ0
+    have hES0 : 0 ≤ ∫ U, Fluct.S B t U ∂(Walk.P t) := EntropyBounds.integral_S_nonneg B t
+    have hESlog : (∫ U, Fluct.S B t U ∂(Walk.P t)) ≤ log d := EntropyBounds.integral_S_le_log B t
+    have hDnn : 0 ≤ EulerMaclaurin.D τ := DBounds.D_nonneg τ hτ0
+    have hDlog : EulerMaclaurin.D τ ≤ log (1 + τ) := DBounds.D_le_log τ hτ0
     -- `mainFinal_`-prefixed local facts: (1+τ)³ ≥ d for τ ≥ d/8, d ≥ 16 (an elementary cubic bound)
     have mainFinal_hcubic : ((8 : ℝ) + d) ^ 3 ≥ 512 * d := by
       nlinarith [sq_nonneg ((d : ℝ) - 16), mul_nonneg (by linarith : (0 : ℝ) ≤ (d : ℝ) - 16)

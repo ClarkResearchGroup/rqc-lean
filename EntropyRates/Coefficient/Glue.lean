@@ -9,7 +9,7 @@ import RqcLean.Spectral.PowerSums
 # Rate note 2, §7: proof of Theorem 1 and Corollary 1.3 (l. 94–130, 637–667)
 
 * `varZ_VB`: `|Var Z − V_B| ≤ 0.0046ε²` (l. 648–650; `Var Z = ((d+1)/(2d))(1+y)^t + ((d−1)/(2d))(1−y′)^t − 1`,
-  `Rate.cc_pow_plus`, `Rate.cc_pow_minus`);
+  `Covariance.cc_pow_plus`, `Covariance.cc_pow_minus`);
 * `g_eq`, `ffun_eq`: `g = f − δD`, `f = c − τ²/4 − (τ²/2)D` (eq. (g); `τ ≠ 0`);
 * `Rcoef_le`: `R(τ) ≤ 380(1+τ)⁵` (envelope, l. 660–667).
 
@@ -22,7 +22,7 @@ open MeasureTheory Real Setting
 
 noncomputable section
 
-namespace Rate2
+namespace Coefficient
 
 /-- eq. (g): `g = f − δD` -/
 theorem g_eq (τ : ℝ) : g τ = ffun τ - EulerMaclaurin.δD τ := by
@@ -36,7 +36,7 @@ theorem ffun_eq (τ : ℝ) (hτ : τ ≠ 0) :
 set_option maxHeartbeats 4000000 in
 /-- the envelope (l. 660–667): with `T = 1+τ`, `log(1+τ) ≤ τ`, `s_τ² ≤ 11.92τT`, `s_τ ≤ 3.44T`,
 `M_τ ≤ 2.998T²`, `√M_τ ≤ 1.732T`, `τ(17.5+8.7τ) ≤ 8.71T²`, `K(τ)/16 ≤ 0.0002T⁵`
-(`Rate.K_le_rate`): `R ≤ (312 + 54.2 + 6.4 + 6.28 + 0.0002)T⁵ ≤ 380T⁵`. Numerically `R ≤ 278T⁵`. -/
+(`Covariance.K_le_rate`): `R ≤ (312 + 54.2 + 6.4 + 6.28 + 0.0002)T⁵ ≤ 380T⁵`. Numerically `R ≤ 278T⁵`. -/
 theorem Rcoef_le (τ : ℝ) (hτ : 0 ≤ τ) : Rcoef τ ≤ 380 * (1 + τ) ^ 5 := by
   have hT1 : (1 : ℝ) ≤ 1 + τ := by linarith
   have hτT : τ ≤ 1 + τ := by linarith
@@ -103,7 +103,7 @@ theorem Rcoef_le (τ : ℝ) (hτ : 0 ≤ τ) : Rcoef τ ≤ 380 * (1 + τ) ^ 5 :
       nlinarith [hT3le5, hT4le5]
     linarith [step1, step2, step3, hτ3le5]
   -- Term 3: `K(τ)/16 ≤ 0.001(1+τ)⁵`
-  have hK := Rate.K_le_rate τ hτ
+  have hK := Covariance.K_le_rate τ hτ
   have hP3 : EulerMaclaurin.K τ / 16 ≤ 0.001 * (1 + τ) ^ 5 := by
     have hτ4 : τ ^ 4 ≤ (1 + τ) ^ 4 := pow_le_pow_left₀ hτ hτT 4
     have hfac : (1.84 + 0.2 * τ) ≤ 2.04 * (1 + τ) := by linarith
@@ -271,7 +271,7 @@ theorem varZ_VB (hB : IsUnit B.det) (htr : (stepMat B).trace.re = d) (hd : 16 �
   have heA' : exp (-α') ≤ 1 := Real.exp_le_one_iff.2 (by linarith)
   -- the `(1±y)^t` vs `e^{±ty}` comparisons
   have hΔ1 : |(1 + y) ^ t - exp α| ≤ exp α * y * α / 2 := by
-    have hplus := Rate.cc_pow_plus hy0 hyle1 t
+    have hplus := Covariance.cc_pow_plus hy0 hyle1 t
     rw [hty] at hplus
     obtain ⟨hlo, hhi⟩ := hplus
     have h3 : (t : ℝ) * (y ^ 2 / 2) = α * y / 2 := by
@@ -281,7 +281,7 @@ theorem varZ_VB (hB : IsUnit B.det) (htr : (stepMat B).trace.re = d) (hd : 16 �
     rw [abs_sub_comm, abs_of_nonneg (by linarith [hhi])]
     nlinarith [hlo]
   have hΔ2 : |(1 - y') ^ t - exp (-α')| ≤ exp (-α') * y' * (1 + y') * α' / 2 := by
-    have hminus := Rate.cc_pow_minus hy'0 hy'lehalf t
+    have hminus := Covariance.cc_pow_minus hy'0 hy'lehalf t
     rw [hty'] at hminus
     obtain ⟨hlo, hhi⟩ := hminus
     have h3 : (t : ℝ) * (y' ^ 2 * (1 + y') / 2) = α' * y' * (1 + y') / 2 := by
@@ -348,4 +348,4 @@ theorem varZ_VB (hB : IsUnit B.det) (htr : (stepMat B).trace.re = d) (hd : 16 �
         add_le_add hb1 hb2
     _ ≤ 0.0046 * ε ^ 2 := by linarith [hT1, hT2]
 
-end Rate2
+end Coefficient

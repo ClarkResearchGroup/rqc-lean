@@ -12,20 +12,20 @@ Functions of a real `D` (`= d`) and `x` (`= ξ = τ/d`), with `a = e^x`, `b = e^
 * `N0`, `N1`, `E0f = N0/(36D³a³b³(a−1))`, `E1f = N1/(6D³a³b³(a−1))` (appendix A; the Lean text of
   `N0`, `N1` is generated from `checks/brown_forms.py` by `formal_checks/gen_brown_lean.py`, which
   re-parses it and checks exact equality);
-* the covariance pieces with real `D`: `KcovR`, `JcovR`, `E0covR`, `E1covR` (`Rate.Kcov d τ =
+* the covariance pieces with real `D`: `KcovR`, `JcovR`, `E0covR`, `E1covR` (`Covariance.Kcov d τ =
   KcovR d (τ/d)` etc. by `rfl`: `Kcov_eq` …);
 * `dz2B d τ = T₂^B − 2Cov_B − EDEM` (`E_B[D̂ζ²]`), `calTB d τ = T₂^B − 3Cov_B` (`𝒯_B`).
 
 Main statements: `dz2B_closed` (**Prop. 4.1**, the computer-algebra identity: `E_B[D̂ζ²] = K₂σ + E₀ +
 e^{−τ}E₁`), `Kcov_div_sq` (`ι²K = −V_B`), `calTB_eq` (`𝒯_B = EDEM − Cov_B + E_B[D̂ζ²]`, proved).
-The covariance part `d²Cov_B = Kσ + E₀ᶜ + e^{−τ}E₁ᶜ` is `Rate.covB_closed`.
+The covariance part `d²Cov_B = Kσ + E₀ᶜ + e^{−τ}E₁ᶜ` is `Covariance.covB_closed`.
 -/
 
 open Real Finset
 
 noncomputable section
 
-namespace Rate2
+namespace Coefficient
 
 /-! ## The closed forms -/
 
@@ -67,17 +67,17 @@ def E0f (D x : ℝ) : ℝ :=
   let a := exp x; let b := exp (x / D)
   N0 D x / (36 * D ^ 3 * a ^ 3 * b ^ 3 * (a - 1))
 
-/-- `J = Dβ/(bA₁)` with real `D` (`Rate.Jcov`) -/
+/-- `J = Dβ/(bA₁)` with real `D` (`Covariance.Jcov`) -/
 def JcovR (D x : ℝ) : ℝ :=
   let a := exp x; let b := exp (x / D)
   D * (b - 1) / (b * (a - 1))
 
-/-- `K = (D/(2ab))[−DA₁² + 2Daβ − A₁(a+1)]` with real `D` (`Rate.Kcov`) -/
+/-- `K = (D/(2ab))[−DA₁² + 2Daβ − A₁(a+1)]` with real `D` (`Covariance.Kcov`) -/
 def KcovR (D x : ℝ) : ℝ :=
   let a := exp x; let b := exp (x / D)
   D / (2 * a * b) * (-D * (a - 1) ^ 2 + 2 * D * a * (b - 1) - (a - 1) * (a + 1))
 
-/-- `E₀ᶜ` with real `D` (`Rate.E0cov`) -/
+/-- `E₀ᶜ` with real `D` (`Covariance.E0cov`) -/
 def E0covR (D x : ℝ) : ℝ :=
   let a := exp x; let b := exp (x / D)
   let A1 := a - 1; let β := b - 1
@@ -85,29 +85,29 @@ def E0covR (D x : ℝ) : ℝ :=
       + 2 * D * x * (A1 + a * β) - D * A1 ^ 2 - 3 * x * A1 * (a + 1) + 2) / (4 * a * b)
     - JcovR D x
 
-/-- `E₁ᶜ` with real `D` (`Rate.E1cov`) -/
+/-- `E₁ᶜ` with real `D` (`Covariance.E1cov`) -/
 def E1covR (D x : ℝ) : ℝ :=
   let a := exp x; let b := exp (x / D)
   JcovR D x - D * (a - 1) / (2 * a * b) - 1 / (2 * a * b)
 
-theorem Kcov_eq (d : ℕ) (τ : ℝ) : Rate.Kcov d τ = KcovR d (τ / d) := rfl
+theorem Kcov_eq (d : ℕ) (τ : ℝ) : Covariance.Kcov d τ = KcovR d (τ / d) := rfl
 
-theorem E0cov_eq (d : ℕ) (τ : ℝ) : Rate.E0cov d τ = E0covR d (τ / d) := rfl
+theorem E0cov_eq (d : ℕ) (τ : ℝ) : Covariance.E0cov d τ = E0covR d (τ / d) := rfl
 
-theorem E1cov_eq (d : ℕ) (τ : ℝ) : Rate.E1cov d τ = E1covR d (τ / d) := by
-  unfold Rate.E1cov E1covR JcovR Rate.Jcov; rfl
+theorem E1cov_eq (d : ℕ) (τ : ℝ) : Covariance.E1cov d τ = E1covR d (τ / d) := by
+  unfold Covariance.E1cov E1covR JcovR Covariance.Jcov; rfl
 
 /-! ## The Brownian quantities -/
 
 /-- `E_B[D̂ζ²] = T₂^B − 2Cov_B − T₀^B` with `T₀^B = EDEM` (Def. 3.5) -/
-def dz2B (d : ℕ) (τ : ℝ) : ℝ := T2B d τ - 2 * Rate.covB d τ - EulerMaclaurin.EDEM τ d
+def dz2B (d : ℕ) (τ : ℝ) : ℝ := T2B d τ - 2 * Covariance.covB d τ - EulerMaclaurin.EDEM τ d
 
 /-- `𝒯_B = T₂^B − 3Cov_B` -/
-def calTB (d : ℕ) (τ : ℝ) : ℝ := T2B d τ - 3 * Rate.covB d τ
+def calTB (d : ℕ) (τ : ℝ) : ℝ := T2B d τ - 3 * Covariance.covB d τ
 
 /-- `𝒯_B = EDEM − Cov_B + E_B[D̂ζ²]` -/
 theorem calTB_eq (d : ℕ) (τ : ℝ) :
-    calTB d τ = EulerMaclaurin.EDEM τ d - Rate.covB d τ + dz2B d τ := by
+    calTB d τ = EulerMaclaurin.EDEM τ d - Covariance.covB d τ + dz2B d τ := by
   unfold calTB dz2B; ring
 
 /-! ## Prop. 4.1 -/
@@ -125,9 +125,9 @@ theorem pf_w11 (D m : ℝ) (h1 : m ≠ 0) (h2 : m - 3 ≠ 0) :
 
 /-- `ι²K = −V_B` (the `σ`-coefficient of `Cov_B`; `prop41_exact.py` (a)) -/
 theorem Kcov_div_sq (d : ℕ) (hd : 1 ≤ d) (τ : ℝ) :
-    Rate.Kcov d τ / (d : ℝ) ^ 2 = -VBf d (τ / d) := by
+    Covariance.Kcov d τ / (d : ℝ) ^ 2 = -VBf d (τ / d) := by
   have hd0 : (d : ℝ) ≠ 0 := by positivity
-  unfold Rate.Kcov VBf
+  unfold Covariance.Kcov VBf
   simp only
   have e1 : τ / d * (d - 1) / d = τ / d - τ / d / d := by field_simp
   have e2 : τ / d * (d + 1) / d = τ / d + τ / d / d := by field_simp
@@ -213,25 +213,25 @@ private lemma b2_Φ_down (r : ℝ) (N : ℕ) :
   rw [b2_Φ_succ]; ring
 
 /-- **Proposition 4.1** (closed form; the note's computer-algebra step): for `d ≥ 4`, `τ > 0`,
-`E_B[D̂ζ²] = K₂σ + E₀ + e^{−τ}E₁` with `σ = Rate.sigmaCov d τ = (1/d)Σ_{i≤d} g_τ(i/d)`.
-Proof (after `checks/brown_T2_reduce.py`, l. 309–322): `d = k + 4`; `Cov_B` by `Rate.covB_closed`;
+`E_B[D̂ζ²] = K₂σ + E₀ + e^{−τ}E₁` with `σ = Covariance.sigmaCov d τ = (1/d)Σ_{i≤d} g_τ(i/d)`.
+Proof (after `checks/brown_T2_reduce.py`, l. 309–322): `d = k + 4`; `Cov_B` by `Covariance.covB_closed`;
 the two bulk sums are split termwise by the partial fractions of `pf_w2`, `pf_w11` into
 `S(j, m₀) = Σ_{m=m₀}^d r^{m−1}/(m+j)` and `G(m₀) = Σ_{m=m₀}^d r^{m−1}` (`b2_sumA` … `b2_geomB`, by
-induction), expressed through `Φ_d(r)` (`r = a⁻¹`, `r^d = e^{−τ}`); `EDEM` as in `Rate.covB_closed`;
+induction), expressed through `Φ_d(r)` (`r = a⁻¹`, `r^d = e^{−τ}`); `EDEM` as in `Covariance.covB_closed`;
 `H_{d±j} = H_d ± rational`, `Φ_d(r) = H_d + σ`; then `field_simp; ring` with the independent atoms
 `a = e^{τ/d}`, `b = e^{τ/d²}`, `e^{−τ}`, `ξ`, `d`, `H_d`, `σ`. Checked exactly (`checks/prop41_exact.py` (b),
 `d = 4..16`) and numerically (`formal_checks/check_T2B.py`, Lean-form). -/
 theorem dz2B_closed (d : ℕ) (hd : 4 ≤ d) (τ : ℝ) (hτ : 0 < τ) :
-    dz2B d τ = K2f d (τ / d) * Rate.sigmaCov d τ + E0f d (τ / d) + exp (-τ) * E1f d (τ / d) := by
+    dz2B d τ = K2f d (τ / d) * Covariance.sigmaCov d τ + E0f d (τ / d) + exp (-τ) * E1f d (τ / d) := by
   obtain ⟨k, rfl⟩ : ∃ k, d = k + 4 := ⟨d - 4, by omega⟩
   have hD0 : (0 : ℝ) < ((k + 4 : ℕ) : ℝ) := by positivity
-  have hcov := Rate.covB_closed (k + 4) (by omega) τ hτ
-  have hcov' : Rate.covB (k + 4) τ = (Rate.Kcov (k + 4) τ * Rate.sigmaCov (k + 4) τ
-      + Rate.E0cov (k + 4) τ + exp (-τ) * Rate.E1cov (k + 4) τ) / ((k + 4 : ℕ) : ℝ) ^ 2 := by
+  have hcov := Covariance.covB_closed (k + 4) (by omega) τ hτ
+  have hcov' : Covariance.covB (k + 4) τ = (Covariance.Kcov (k + 4) τ * Covariance.sigmaCov (k + 4) τ
+      + Covariance.E0cov (k + 4) τ + exp (-τ) * Covariance.E1cov (k + 4) τ) / ((k + 4 : ℕ) : ℝ) ^ 2 := by
     rw [← hcov]; field_simp
   unfold dz2B T2B
   rw [hcov']
-  simp only [Rate.Kcov, Rate.E0cov, Rate.E1cov, Rate.Jcov, K2f, EZ3f, VBf, E0f, E1f, N0, N1]
+  simp only [Covariance.Kcov, Covariance.E0cov, Covariance.E1cov, Covariance.Jcov, K2f, EZ3f, VBf, E0f, E1f, N0, N1]
   set D : ℝ := ((k + 4 : ℕ) : ℝ) with hD
   have hDk : D = (k : ℝ) + 4 := by rw [hD]; push_cast; ring
   set x := τ / D with hx
@@ -284,8 +284,8 @@ theorem dz2B_closed (d : ℕ) (hd : 4 ≤ d) (τ : ℝ) (hτ : 0 < τ) :
   have hΘ11 : Theta11B (k + 4) τ = 1 / (a * b ^ 3) := by
     unfold Theta11B; rw [← hD, ha, hb, one_div, ← exp_nat_mul, ← exp_add, ← exp_neg]; congr 1
     rw [hτx]; push_cast; field_simp
-  have hz : ∀ m : ℕ, 1 ≤ m → Rate.zB (k + 4) τ m = r ^ (m - 1) := fun m hm => by
-    unfold Rate.zB; rw [← hD, hr, ← exp_nat_mul]; congr 1
+  have hz : ∀ m : ℕ, 1 ≤ m → Covariance.zB (k + 4) τ m = r ^ (m - 1) := fun m hm => by
+    unfold Covariance.zB; rw [← hD, hr, ← exp_nat_mul]; congr 1
     push_cast [Nat.cast_sub hm]; ring
   rw [e3, e21, eE, e111, f3, f21, f111, f1, f1']
   -- the bulk sums
@@ -295,7 +295,7 @@ theorem dz2B_closed (d : ℕ) (hd : 4 ≤ d) (τ : ℝ) (hτ : 0 < τ) :
   set SA' := ∑ m ∈ Icc 4 (k + 4), r ^ (m - 1) / (m : ℝ) with hSA'
   set SB' := ∑ m ∈ Icc 4 (k + 4), r ^ (m - 1) / ((m : ℝ) - 3) with hSB'
   set SC' := ∑ m ∈ Icc 4 (k + 4), r ^ (m - 1) with hSC'
-  have hsum2 : ∑ m ∈ Icc 3 (k + 4), w2 (k + 4) m * (Rate.zB (k + 4) τ m * Theta2B (k + 4) τ)
+  have hsum2 : ∑ m ∈ Icc 3 (k + 4), w2 (k + 4) m * (Covariance.zB (k + 4) τ m * Theta2B (k + 4) τ)
       = -nW2 D * (1 / 3) * ((D + 2) * SA + 2 * (D - 1) * SB - 3 * SC) * (a / b ^ 3) := by
     rw [hSA, hSB, hSC]
     simp only [mul_sum, sum_mul, ← sum_add_distrib, ← sum_sub_distrib]
@@ -311,7 +311,7 @@ theorem dz2B_closed (d : ℕ) (hd : 4 ≤ d) (τ : ℝ) (hτ : 0 < τ) :
     rw [← hD]
     field_simp
     ring
-  have hsum11 : ∑ m ∈ Icc 4 (k + 4), w11 (k + 4) m * (Rate.zB (k + 4) τ m * Theta11B (k + 4) τ)
+  have hsum11 : ∑ m ∈ Icc 4 (k + 4), w11 (k + 4) m * (Covariance.zB (k + 4) τ m * Theta11B (k + 4) τ)
       = -nW11 D * (1 / 3) * (2 * (D + 1) * SA' + (D - 2) * SB' - 3 * SC') * (1 / (a * b ^ 3)) := by
     rw [hSA', hSB', hSC']
     simp only [mul_sum, sum_mul, ← sum_add_distrib, ← sum_sub_distrib]
@@ -374,7 +374,7 @@ theorem dz2B_closed (d : ℕ) (hd : 4 ≤ d) (τ : ℝ) (hτ : 0 < τ) :
   have hH2m : EulerMaclaurin.H (k + 4 - 2) = EulerMaclaurin.H (k + 4) - 1 / D - 1 / (D - 1) := by
     rw [show k + 4 - 2 = k + 2 by omega, show EulerMaclaurin.H (k + 4) = EulerMaclaurin.H (k + 2 + 1 + 1)
       from rfl, EulerMaclaurin.H_succ (k + 2 + 1), EulerMaclaurin.H_succ (k + 2), hD]; push_cast; ring
-  -- EDEM (as in `Rate.covB_closed`)
+  -- EDEM (as in `Covariance.covB_closed`)
   have hΓ : EulerMaclaurin.Γ r (k + 4 - 1) = (r - R) / (1 - r) := by
     have h1 := EulerMaclaurin.Γ_add_one r (k + 4 - 1)
     rw [show k + 4 - 1 + 1 = k + 4 by omega, geom_sum_eq hr1, hrR] at h1
@@ -389,11 +389,11 @@ theorem dz2B_closed (d : ℕ) (hd : 4 ≤ d) (τ : ℝ) (hτ : 0 < τ) :
     unfold EulerMaclaurin.EDEM
     rw [sum_congr rfl (fun j _ => by rw [hexp j]), EulerMaclaurin.sum_weights,
       EulerMaclaurin.Φ_pred _ _ (by omega), hrR]
-  have hΦ : EulerMaclaurin.Φ r (k + 4) = EulerMaclaurin.H (k + 4) + Rate.sigmaCov (k + 4) τ :=
+  have hΦ : EulerMaclaurin.Φ r (k + 4) = EulerMaclaurin.H (k + 4) + Covariance.sigmaCov (k + 4) τ :=
     EulerMaclaurin.Φ_eq τ (k + 4) (by omega)
   rw [hSAv, hSBv, hSCv, hSA'v, hSB'v, hSC'v, hH2, hH1, hH1m, hH2m, hED, hΓ, hΦ, hra]
   generalize EulerMaclaurin.H (k + 4) = h
-  generalize Rate.sigmaCov (k + 4) τ = s
+  generalize Covariance.sigmaCov (k + 4) τ = s
   clear_value SA SB SC SA' SB' SC' r R a b x D
   subst hτx
   have hDk' : (4 : ℝ) ≤ D := by rw [hDk]; linarith [(k.cast_nonneg : (0:ℝ) ≤ k)]
@@ -409,4 +409,4 @@ theorem dz2B_closed (d : ℕ) (hd : 4 ≤ d) (τ : ℝ) (hτ : 0 < τ) :
   ring
 
 
-end Rate2
+end Coefficient

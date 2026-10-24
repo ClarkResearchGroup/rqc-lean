@@ -21,7 +21,7 @@ We show `0 ≤ D(τ) ≤ log(1 + τ)` for `τ > 0` (route: `D′(τ) = (τ + e^{
 
 open Real
 
-namespace Final
+namespace DBounds
 
 /-! ## Derivative of `EulerMaclaurin.g` in `τ` -/
 
@@ -279,4 +279,4 @@ theorem D_le_log (τ : ℝ) (hτ : 0 < τ) : EulerMaclaurin.D τ ≤ Real.log (1
   simp only at hfin
   linarith [hfin]
 
-end Final
+end DBounds

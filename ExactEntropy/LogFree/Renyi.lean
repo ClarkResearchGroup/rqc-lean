@@ -2,7 +2,7 @@ import ExactEntropy.Variance.Pointwise
 import RqcLean.Analysis.Entropy
 
 /-!
-# Od: Rényi sandwich and the pointwise bound `d G ≤ K₁ a + K₂ m̃₃/a + K₃ a^{3/2} m̃_{1/2}`
+# Log-free variance: Rényi sandwich and the pointwise bound `d G ≤ K₁ a + K₂ m̃₃/a + K₃ a^{3/2} m̃_{1/2}`
 
 `mh l = (1/d) ∑ √(d l i)`.  With `c = log d - Sent l`:
 * `renyi_lower : -2 log (mh l) ≤ c`, `renyi_upper : c ≤ log (Variance.Pointwise.mt l 2)`;
@@ -13,7 +13,7 @@ import RqcLean.Analysis.Entropy
 open Rqc
 open Real Finset
 
-namespace Od
+namespace LogFree
 
 open Variance.Pointwise
 
@@ -240,4 +240,4 @@ theorem dG_le_P (a : ℝ) (ha : 0 < a) :
   nlinarith [h0, hcen, a1, a2]
 
 end
-end Od
+end LogFree

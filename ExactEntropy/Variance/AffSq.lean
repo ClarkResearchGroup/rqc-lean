@@ -29,7 +29,7 @@ local notation "𝕄" => Matrix (Fin d) (Fin d) ℂ
 theorem star_mem {V : 𝕄} (hV : V ∈ unitaryGroup (Fin d) ℂ) : star V ∈ unitaryGroup (Fin d) ℂ :=
   Unitary.star_mem hV
 
-/-- Tier-2 step bound: `A = 1 + C`, `−ε ⪯ C ⪯ ε`, `R` unitary:
+/-- Step bound for the moment variance bound: `A = 1 + C`, `−ε ⪯ C ⪯ ε`, `R` unitary:
 `affSq A (R A Rᴴ − A) ≤ (2 ε hs(R − 1)/(1−ε))²`. -/
 theorem affSq_step {C R : 𝕄} {ε : ℝ} (hε1 : ε < 1) (hC : Cᴴ = C)
     (hup : (ε • (1 : 𝕄) - C).PosSemidef) (hlo : (ε • (1 : 𝕄) + C).PosSemidef)

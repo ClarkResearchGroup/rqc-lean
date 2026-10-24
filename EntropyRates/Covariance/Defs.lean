@@ -21,7 +21,7 @@ open Real
 
 noncomputable section
 
-namespace Rate
+namespace Covariance
 
 /-- eq. (U): `U = (3.25 τ + 12.3 ε √τ)² ℳ / d⁴`, `ℳ = FluctSimple.Mb d τ ε` -/
 def Ub (d τ ε : ℝ) : ℝ := (3.25 * τ + 12.3 * ε * √τ) ^ 2 * FluctSimple.Mb d τ ε / d ^ 4
@@ -32,4 +32,4 @@ def r1 (d q ε : ℝ) : ℝ := 2 * q / (3 * (d + 2)) + ε ^ 2 / (12 * (1 - ε) ^
 /-- Lemma P2: `r₂ = 3.41 ε² + 1.4 q/d` -/
 def r2 (d q ε : ℝ) : ℝ := 3.41 * ε ^ 2 + 1.4 * q / d
 
-end Rate
+end Covariance

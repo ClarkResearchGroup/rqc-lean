@@ -9,7 +9,7 @@ import RqcLean.Spectral.PowerSums
 
 * `absorb` (AM–GM, l. 392–395): `q(τ/d²)(15.01 + 15.48 log d + 0.51τ) ≤ ε²/2 + 0.445P(τ)²/d³` for `q ≤ ε`, `d ≥ 16`, `τ ≥ 0`
   (`τ(15.01 + 15.48L + 0.51τ) ≤ P(τ)(1+L)`, `(1+log d)²/d ≤ 0.8895` decreasing for `d ≥ e`);
-* `Rprime_le`: `R′(τ) ≤ 490(1+τ)⁵` (**proved** from `Rate2.Rcoef_le`: `P ≤ 15.5(1+τ)²`, `380 + 0.445·15.5² ≤ 490`);
+* `Rprime_le`: `R′(τ) ≤ 490(1+τ)⁵` (**proved** from `Coefficient.Rcoef_le`: `P ≤ 15.5(1+τ)²`, `380 + 0.445·15.5² ≤ 490`);
 * **`Main.main_eps2`** (Theorem 1): `|E S_t − (log d − D(τ) − q_sΦ(τ,d) + g(τ)/d²)| ≤ 15.4ε² + R′(τ)/d³`, `q_s = p₃/p₂`;
 * `Main.main_eps2_envelope`: the same with `490(1+τ)⁵/d³`;
 * `Main.fluct_eps2` (Corollary 1.2): `|F − f(τ)/d²| ≤ 18.2ε² + (R′(τ) + K(τ)/16)/d³`.
@@ -21,7 +21,7 @@ open MeasureTheory Real Setting
 
 noncomputable section
 
-namespace Rate3
+namespace FirstOrderTerm
 
 /-- `log 16 < 2.7725887232` (from `Real.log_two_lt_d9`, `log 16 = 4 log 2`). -/
 private lemma log16_bound : Real.log 16 < 2.7725887232 := by
@@ -96,7 +96,7 @@ theorem absorb (d q ε τ : ℝ) (hd : 16 ≤ d) (hq : q ≤ ε) (hτ : 0 ≤ τ
 
 /-- the envelope `R′(τ) ≤ 490(1+τ)⁵` -/
 theorem Rprime_le (τ : ℝ) (hτ : 0 ≤ τ) : Rprime τ ≤ 490 * (1 + τ) ^ 5 := by
-  have hR := Rate2.Rcoef_le τ hτ
+  have hR := Coefficient.Rcoef_le τ hτ
   have hP0 : 0 ≤ Pt τ := by unfold Pt; positivity
   have hP : Pt τ ≤ 15.5 * (1 + τ) ^ 2 := by unfold Pt; nlinarith
   have hT : (1 : ℝ) ≤ 1 + τ := by linarith
@@ -107,7 +107,7 @@ theorem Rprime_le (τ : ℝ) (hτ : 0 ≤ τ) : Rprime τ ≤ 490 * (1 + τ) ^ 5
   unfold Rprime
   nlinarith
 
-end Rate3
+end FirstOrderTerm
 
 namespace Main
 
@@ -121,51 +121,51 @@ theorem main_eps2 (hB : IsUnit B.det) (htr : (stepMat B).trace.re = d) (hd : 16 
     let τ := Rqc.PowerSums.κ d (stepC B) * t
     let qs := Rqc.PowerSums.p (stepC B) 3 / Rqc.PowerSums.p (stepC B) 2
     |∫ U, Fluct.S B t U ∂(Walk.P t)
-        - (log d - EulerMaclaurin.D τ - qs * Rate3.Phi τ d + Rate2.g τ / (d : ℝ) ^ 2)|
-      ≤ 15.4 * ε ^ 2 + Rate3.Rprime τ / (d : ℝ) ^ 3 := by
+        - (log d - EulerMaclaurin.D τ - qs * FirstOrderTerm.Phi τ d + Coefficient.g τ / (d : ℝ) ^ 2)|
+      ≤ 15.4 * ε ^ 2 + FirstOrderTerm.Rprime τ / (d : ℝ) ^ 3 := by
   intro ε τ qs
   have hdR : (16 : ℝ) ≤ d := by exact_mod_cast hd
   have hκ := Rqc.PowerSums.κ_pos (by omega) _ hp2
   have hτ : 0 < τ := mul_pos hκ (by exact_mod_cast ht)
-  set q := Rate2.qq (stepC B) with hqdef
+  set q := Coefficient.qq (stepC B) with hqdef
   have hqε : q ≤ ε := (div_le_iff₀ hp2).mpr (Rqc.PowerSums.abs_p3_le _)
   -- the parts
-  have hdec := Rate2.decomp2 B (by omega) hB t
-  have hmom := Rate2.mom_bound B hB htr hd hε hp2 t hτd
-  have hreg := Rate3.regroup_T B t
-  have hmean := Rate3.mean3 B hB htr hd hε hp2 t ht hτd
-  have hcov := Rate3.cov3 B hB htr hd hε hp2 t ht hτd
-  have hdz := Rate3.dz23 B hB htr hd hε hp2 t ht hτd
-  have hcal := Rate2.calTB_eq d τ
-  have hvar := Rate2.varZ_VB B hB htr hd hε hp2 t ht hτd
-  have hVB := Rate2.VB_bound d hd τ hτ hτd
-  have hcovB := Rate2.covB_bound d hd τ hτ hτd
-  have hdzB := Rate2.dz2B_bound d hd τ hτ hτd
-  have hEM := Rate2.EDEM_bound d hd τ hτ
-  have hg := Rate2.g_eq τ
-  have hf := Rate2.ffun_eq τ hτ.ne'
-  have hab := Rate3.absorb d q ε τ hdR hqε hτ.le
-  have hqs : Rate3.qs (stepC B) = qs := rfl
+  have hdec := Coefficient.decomp2 B (by omega) hB t
+  have hmom := Coefficient.mom_bound B hB htr hd hε hp2 t hτd
+  have hreg := FirstOrderTerm.regroup_T B t
+  have hmean := FirstOrderTerm.mean3 B hB htr hd hε hp2 t ht hτd
+  have hcov := FirstOrderTerm.cov3 B hB htr hd hε hp2 t ht hτd
+  have hdz := FirstOrderTerm.dz23 B hB htr hd hε hp2 t ht hτd
+  have hcal := Coefficient.calTB_eq d τ
+  have hvar := Coefficient.varZ_VB B hB htr hd hε hp2 t ht hτd
+  have hVB := Coefficient.VB_bound d hd τ hτ hτd
+  have hcovB := Coefficient.covB_bound d hd τ hτ hτd
+  have hdzB := Coefficient.dz2B_bound d hd τ hτ hτd
+  have hEM := Coefficient.EDEM_bound d hd τ hτ
+  have hg := Coefficient.g_eq τ
+  have hf := Coefficient.ffun_eq τ hτ.ne'
+  have hab := FirstOrderTerm.absorb d q ε τ hdR hqε hτ.le
+  have hqs : FirstOrderTerm.qs (stepC B) = qs := rfl
   rw [hqs] at hmean
   -- names
   set ES := ∫ U, Fluct.S B t U ∂(Walk.P t)
   set L := ∫ U, Real.log (Walk.Z B t U) ∂Walk.P t
   set V := ∫ U, (Walk.Z B t U - 1) ^ 2 ∂Walk.P t
   set Gc := ∫ U, Walk.Dhat B t U / Walk.Z B t U * (Walk.Z B t U - 1) ^ 3 ∂Walk.P t
-  set VB := Rate2.VBf d (τ / d)
+  set VB := Coefficient.VBf d (τ / d)
   set EM := EulerMaclaurin.EDEM τ d
-  set CB := Rate.covB d τ
-  set DZ := Rate2.dz2B d τ
+  set CB := Covariance.covB d τ
+  set DZ := Coefficient.dz2B d τ
   set Dτ := EulerMaclaurin.D τ
   set δ := EulerMaclaurin.δD τ
-  set cf := Rate2.cfun τ
-  set a0 := Rate3.dT0 B t
-  set a1 := Rate3.dZ2 B t
-  set a2 := Rate3.dCov B t
-  set Φ := Rate3.Phi τ d
+  set cf := Coefficient.cfun τ
+  set a0 := FirstOrderTerm.dT0 B t
+  set a1 := FirstOrderTerm.dZ2 B t
+  set a2 := FirstOrderTerm.dCov B t
+  set Φ := FirstOrderTerm.Phi τ d
   have ha0 : a0 = ∫ U, Walk.Dhat B t U ∂(Walk.P t) - EM := rfl
   -- the identity (eq. (err))
-  have key : ES - (log d - Dτ - qs * Φ + Rate2.g τ / (d : ℝ) ^ 2)
+  have key : ES - (log d - Dτ - qs * Φ + Coefficient.g τ / (d : ℝ) ^ 2)
       = -((V - VB) / 2) - (VB - τ ^ 2 / (2 * (d : ℝ) ^ 2)) / 2 - (a0 - qs * Φ) - a1 + a2
         - (EM - Dτ - δ / (d : ℝ) ^ 2) + (CB - cf / (d : ℝ) ^ 2)
         - (DZ - τ ^ 2 * Dτ / (2 * (d : ℝ) ^ 2)) + (L + V / 2) + Gc := by
@@ -183,7 +183,7 @@ theorem main_eps2 (hB : IsUnit B.det) (htr : (stepMat B).trace.re = d) (hd : 16 
     rw [abs_div, abs_of_pos (by norm_num : (0 : ℝ) < 2), div_le_iff₀ (by norm_num : (0 : ℝ) < 2)]
     calc |VB - τ ^ 2 / (2 * (d : ℝ) ^ 2)| ≤ 0.168 * (1 + τ) ^ 3 / (d : ℝ) ^ 3 := hVB
       _ = 0.084 * (1 + τ) ^ 3 / (d : ℝ) ^ 3 * 2 := by ring
-  have hmom' : |L + V / 2| + |Gc| ≤ Rate2.Rm τ / (d : ℝ) ^ 3 := hmom
+  have hmom' : |L + V / 2| + |Gc| ≤ Coefficient.Rm τ / (d : ℝ) ^ 3 := hmom
   have tri : ∀ a b c e f g h i j k : ℝ,
       |-a - b - c - e + f - g + h - i + j + k|
         ≤ |a| + |b| + |c| + |e| + |f| + |g| + |h| + |i| + |j| + |k| := by
@@ -202,12 +202,12 @@ theorem main_eps2 (hB : IsUnit B.det) (htr : (stepMat B).trace.re = d) (hd : 16 
   have h10 := tri ((V - VB) / 2) ((VB - τ ^ 2 / (2 * (d : ℝ) ^ 2)) / 2) (a0 - qs * Φ) a1 a2
     (EM - Dτ - δ / (d : ℝ) ^ 2) (CB - cf / (d : ℝ) ^ 2) (DZ - τ ^ 2 * Dτ / (2 * (d : ℝ) ^ 2))
     (L + V / 2) Gc
-  have hR : Rate3.Rprime τ / (d : ℝ) ^ 3
+  have hR : FirstOrderTerm.Rprime τ / (d : ℝ) ^ 3
       = 0.084 * (1 + τ) ^ 3 / (d : ℝ) ^ 3 + EulerMaclaurin.K τ / (16 * (d : ℝ) ^ 3)
-        + ((0.168 * Rate2.ellT τ + 1.314) * (1 + τ) ^ 3 + τ ^ 3 / 2) / (d : ℝ) ^ 3
-        + ((0.467 * Rate2.ellT τ + 2.526) * (1 + τ) ^ 3 + τ ^ 3 / 2) / (d : ℝ) ^ 3
-        + Rate2.Rm τ / (d : ℝ) ^ 3 + 0.445 * Rate3.Pt τ ^ 2 / (d : ℝ) ^ 3 := by
-    unfold Rate3.Rprime Rate2.Rcoef; field_simp; ring
+        + ((0.168 * Coefficient.ellT τ + 1.314) * (1 + τ) ^ 3 + τ ^ 3 / 2) / (d : ℝ) ^ 3
+        + ((0.467 * Coefficient.ellT τ + 2.526) * (1 + τ) ^ 3 + τ ^ 3 / 2) / (d : ℝ) ^ 3
+        + Coefficient.Rm τ / (d : ℝ) ^ 3 + 0.445 * FirstOrderTerm.Pt τ ^ 2 / (d : ℝ) ^ 3 := by
+    unfold FirstOrderTerm.Rprime Coefficient.Rcoef; field_simp; ring
   have hqq : q * (τ / (d : ℝ) ^ 2 * (15.01 + 15.48 * Real.log d + 0.51 * τ))
       = τ * q / (d : ℝ) ^ 2 * (2.93 + 2.36 * Real.log d + 0.51 * τ)
         + τ * q / (d : ℝ) ^ 2 * (12.08 + 13.12 * Real.log d) := by ring
@@ -224,13 +224,13 @@ theorem main_eps2_envelope (hB : IsUnit B.det) (htr : (stepMat B).trace.re = d) 
     let τ := Rqc.PowerSums.κ d (stepC B) * t
     let qs := Rqc.PowerSums.p (stepC B) 3 / Rqc.PowerSums.p (stepC B) 2
     |∫ U, Fluct.S B t U ∂(Walk.P t)
-        - (log d - EulerMaclaurin.D τ - qs * Rate3.Phi τ d + Rate2.g τ / (d : ℝ) ^ 2)|
+        - (log d - EulerMaclaurin.D τ - qs * FirstOrderTerm.Phi τ d + Coefficient.g τ / (d : ℝ) ^ 2)|
       ≤ 15.4 * ε ^ 2 + 490 * (1 + τ) ^ 5 / (d : ℝ) ^ 3 := by
   intro ε τ qs
   have h := main_eps2 B hB htr hd hε hp2 t ht hτd
   simp only at h
   have hτ0 : 0 ≤ τ := mul_nonneg (Rqc.PowerSums.κ_pos (by omega) _ hp2).le (Nat.cast_nonneg t)
-  have hR := Rate3.Rprime_le τ hτ0
+  have hR := FirstOrderTerm.Rprime_le τ hτ0
   have := div_le_div_of_nonneg_right hR (by positivity : (0 : ℝ) ≤ (d : ℝ) ^ 3)
   linarith
 
@@ -241,33 +241,33 @@ theorem fluct_eps2 (hB : IsUnit B.det) (htr : (stepMat B).trace.re = d) (hd : 16
     let ε := Rqc.PowerSums.ε (stepC B)
     let τ := Rqc.PowerSums.κ d (stepC B) * t
     |∫ U, Fluct.S B t U ∂(Walk.P t) - (log d - ∫ U, Walk.Dhat B t U ∂(Walk.P t))
-        - Rate2.ffun τ / (d : ℝ) ^ 2|
-      ≤ 18.2 * ε ^ 2 + (Rate3.Rprime τ + EulerMaclaurin.K τ / 16) / (d : ℝ) ^ 3 := by
+        - Coefficient.ffun τ / (d : ℝ) ^ 2|
+      ≤ 18.2 * ε ^ 2 + (FirstOrderTerm.Rprime τ + EulerMaclaurin.K τ / 16) / (d : ℝ) ^ 3 := by
   intro ε τ
   have h1 := main_eps2 B hB htr hd hε hp2 t ht hτd
   simp only at h1
   have hτ : 0 < τ := mul_pos (Rqc.PowerSums.κ_pos (by omega) _ hp2) (by exact_mod_cast ht)
-  have h2 := Rate2.EDEM_bound d hd τ hτ
-  have h3 := Rate3.mean3 B hB htr hd hε hp2 t ht hτd
-  have hqs : Rate3.qs (stepC B) = Rqc.PowerSums.p (stepC B) 3 / Rqc.PowerSums.p (stepC B) 2 := rfl
+  have h2 := Coefficient.EDEM_bound d hd τ hτ
+  have h3 := FirstOrderTerm.mean3 B hB htr hd hε hp2 t ht hτd
+  have hqs : FirstOrderTerm.qs (stepC B) = Rqc.PowerSums.p (stepC B) 3 / Rqc.PowerSums.p (stepC B) 2 := rfl
   rw [hqs] at h3
-  have hg := Rate2.g_eq τ
+  have hg := Coefficient.g_eq τ
   set ES := ∫ U, Fluct.S B t U ∂(Walk.P t)
   set ED := ∫ U, Walk.Dhat B t U ∂(Walk.P t)
   set EM := EulerMaclaurin.EDEM τ d
-  set Φ := Rate3.Phi τ d
+  set Φ := FirstOrderTerm.Phi τ d
   set qs := Rqc.PowerSums.p (stepC B) 3 / Rqc.PowerSums.p (stepC B) 2
-  have key : ES - (log d - ED) - Rate2.ffun τ / (d : ℝ) ^ 2
-      = (ES - (log d - EulerMaclaurin.D τ - qs * Φ + Rate2.g τ / (d : ℝ) ^ 2))
+  have key : ES - (log d - ED) - Coefficient.ffun τ / (d : ℝ) ^ 2
+      = (ES - (log d - EulerMaclaurin.D τ - qs * Φ + Coefficient.g τ / (d : ℝ) ^ 2))
         + (EM - EulerMaclaurin.D τ - EulerMaclaurin.δD τ / (d : ℝ) ^ 2) + (ED - EM - qs * Φ) := by
     rw [hg]; ring
   rw [key]
-  have t3 := abs_add_le (ES - (log d - EulerMaclaurin.D τ - qs * Φ + Rate2.g τ / (d : ℝ) ^ 2)
+  have t3 := abs_add_le (ES - (log d - EulerMaclaurin.D τ - qs * Φ + Coefficient.g τ / (d : ℝ) ^ 2)
     + (EM - EulerMaclaurin.D τ - EulerMaclaurin.δD τ / (d : ℝ) ^ 2)) (ED - EM - qs * Φ)
-  have t2 := abs_add_le (ES - (log d - EulerMaclaurin.D τ - qs * Φ + Rate2.g τ / (d : ℝ) ^ 2))
+  have t2 := abs_add_le (ES - (log d - EulerMaclaurin.D τ - qs * Φ + Coefficient.g τ / (d : ℝ) ^ 2))
     (EM - EulerMaclaurin.D τ - EulerMaclaurin.δD τ / (d : ℝ) ^ 2)
-  have hsplit : (Rate3.Rprime τ + EulerMaclaurin.K τ / 16) / (d : ℝ) ^ 3
-      = Rate3.Rprime τ / (d : ℝ) ^ 3 + EulerMaclaurin.K τ / (16 * (d : ℝ) ^ 3) := by
+  have hsplit : (FirstOrderTerm.Rprime τ + EulerMaclaurin.K τ / 16) / (d : ℝ) ^ 3
+      = FirstOrderTerm.Rprime τ / (d : ℝ) ^ 3 + EulerMaclaurin.K τ / (16 * (d : ℝ) ^ 3) := by
     field_simp
   have he2 : 0 ≤ ε ^ 2 := sq_nonneg _
   linarith

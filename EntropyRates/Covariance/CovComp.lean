@@ -13,7 +13,7 @@ import RqcLean.Spectral.Psi
 /-!
 # Rate note §6: comparison of the covariances
 
-`d² (Cov − Cov_B) = Δ_I + Δ_II + Δ_III + Δ_IV` (`covComp_split`, used by `Rate3.regroup_cov`)
+`d² (Cov − Cov_B) = Δ_I + Δ_II + Δ_III + Δ_IV` (`covComp_split`, used by `FirstOrderTerm.regroup_cov`)
 with (note's 1-indexed `m`)
 * `Δ_I  = c^{1′}₁(1)[ζ_{(2)}^t − e^α] + c^{1′}₂(1)[ζ_{(1,1)}^t − e^{−α′}]`,
 * `Δ_II = n_{(2)}[t ζ_{(2)}^{t−1} Ψ₁′ − (3/2) α e^α] + n_{(1,1)}[t ζ_{(1,1)}^{t−1} Ψ₂′ + (τ/2d)(1+3/d) e^{−α′}]`,
@@ -21,11 +21,11 @@ with (note's 1-indexed `m`)
 * `Δ_IV = −d²(t g₁ − α/2)`,
 where `ζ_{(2)} = 1 + y`, `ζ_{(1,1)} = 1 − y′` (`Fluct.zeta2_stepMat`, `Fluct.zeta11_stepMat`),
 `W_m = (d−m+1)/(d(m−1))`, `V_m = W_m(1 + 1/(m(m−2)))`, `z_m = e^{−τ(m−1)/d}`, `θ_B = e^{−τ/d²}`,
-`θ_m = Ψ_m/ζ_m` (`thetaP`, used by `Rate3.Regroup`).
+`θ_m = Ψ_m/ζ_m` (`thetaP`, used by `FirstOrderTerm.Regroup`).
 
 `abs_ΔI_le`: `|Δ_I|/d² ≤ 0.017 κ` (`(1+y)e^{−y} ≥ 1 − y²/2` via `Real.exp_bound`,
 `(1−y′)e^{y′} ≥ 1 − y′²(1+y′)/2`, `0 ≤ H_{d+1} − 3/2, H_{d−1} − 2 ≤ 0.2152 d`); used by
-`Rate3.Boundary`. `covComp_split` needs `tr A = d` (it uses `Walk.E_Dhat`).
+`FirstOrderTerm.Boundary`. `covComp_split` needs `tr A = d` (it uses `Walk.E_Dhat`).
 
 The scalar lemmas (sums, exponential bounds) are in `Covariance/CovCompScalar.lean`.
 -/
@@ -35,7 +35,7 @@ open Rqc.Spherical (staircase shift)
 
 noncomputable section
 
-namespace Rate
+namespace Covariance
 
 /-! ## Brownian ingredients -/
 
@@ -210,8 +210,8 @@ theorem covComp_split (hB : IsUnit B.det) (htr : (Setting.stepMat B).trace.re = 
   unfold ΔI ΔII ΔIII ΔIV
   rw [mul_sub (((k + 2 : ℕ) : ℝ) ^ 2) _ _]
   simp only [mul_sub, sum_sub_distrib]
-  have hg : (∫ U, (1 + CChannel.pm1u (Setting.stepC B) U)
-      * Real.log (1 + CChannel.pm1u (Setting.stepC B) U) ∂Rqc.haarU) = g1 B := rfl
+  have hg : (∫ U, (1 + OneStep.pm1u (Setting.stepC B) U)
+      * Real.log (1 + OneStep.pm1u (Setting.stepC B) U) ∂Rqc.haarU) = g1 B := rfl
   rw [hg]
   ring
 
@@ -392,4 +392,4 @@ theorem abs_ΔI_le :
 
 end process
 
-end Rate
+end Covariance

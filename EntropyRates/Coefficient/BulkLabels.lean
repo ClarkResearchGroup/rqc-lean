@@ -14,11 +14,11 @@ import RqcLean.Haar.Twirl3
 # Rate note 2, §5: one step — pivot forms, degree-three error form, bulk labels (l. 449–508)
 
 Notation (l. 451–457): `U` Haar, `C̃ = UCU†`, `u = C̃₀₀`, `w = C̃₁₁`, `c = C̃₀₁` (0-indexed), pivots
-`π_m = Rate.piv c m` of `I + C̃`, `x_m = π_m − 1`; `y = Rqc.DiagMoments.yP = κ(d−1)/d²`, `ω = κ/d`, `ε' = ε²/(1−ε)`.
+`π_m = OneStep.piv c m` of `I + C̃`, `x_m = π_m − 1`; `y = Rqc.DiagMoments.yP = κ(d−1)/d²`, `ω = κ/d`, `ε' = ε²/(1−ε)`.
 
 * pivot forms on the step matrix: `Psi2_eq_integral` (`Ψ^{(2)}_m = E[(1+u)²π_{m−1}]`),
   `Psi11_eq_integral` (`Ψ^{(11)}_m = E[(1+u)π₁π_{m−1}]`, so `Ψ_e = E[(1+u)π₁²]`)
-  (templates `Rate.Psi_eq_integral`, `Rqc.Spectral.psi_labM2_eq`, …);
+  (templates `Covariance.Psi_eq_integral`, `Rqc.Spectral.psi_labM2_eq`, …);
 * **Lemma 5.1** (`lem:deg3`), error form: `zeta_deg3_err`; the pivot forms, the pivot algebra and the closed
   forms of `ζ₍₃₎, ζ₍₂,₁₎, ζ₍₁³₎` (`zeta3_eq_integral`, `piv_prod_three`, `zeta3_val`, …) are in
   `OneStep/Zeta3`;
@@ -29,7 +29,7 @@ The Haar/pivot-form cores of `bulk2`, `bulk11` (`bulk2_core`, `bulk11_core`: col
 `E[C̃_jj|b_k|²] = g₃ + (k−1)l₃`, the Schur remainders `|x − a + B| ≤ εB/(1−ε)`, `|x − a| ≤ B/(1−ε)`, and
 `|uw − |c|²| ≤ ε²` from the column norms) are in `Coefficient/Bulk.lean`. The log forms `bulk2_theta`,
 `bulk11_theta` (superseded second-order route of `Main.main_coeff`; not needed for `Main.main_eps2`,
-replaced by `Rate3.theta2_sharp`/`theta11_sharp`) were left sorried and have been removed.
+replaced by `FirstOrderTerm.theta2_sharp`/`theta11_sharp`) were left sorried and have been removed.
 -/
 
 open Rqc.DiagMoments (E_det3 E_g3 E_h3 E_k3 E_offdiag E_uw det3 g3 h3 k111 k3 l3 omg)
@@ -39,7 +39,9 @@ open Rqc.Spectral (psi_labM2_eq psi_labM11_eq psi_labM11_one_eq)
 
 noncomputable section
 
-namespace Rate2
+namespace Coefficient
+
+open OneStep (zeta3 zeta21 zeta111 zeta3_eq_integral zeta21_eq_integral zeta111_eq_integral piv_zero piv_prod_two piv_prod_three zeta3_val zeta21_val zeta111_val)
 
 section bridges
 
@@ -47,7 +49,7 @@ variable {d : ℕ} (B : Matrix (Fin d) (Fin d) ℂ)
 
 theorem Psi2_eq_integral (m : ℕ) (hm : 2 ≤ m) (hmd : m ≤ d) :
     Psi2 B m = ∫ U, (1 + (Rqc.Cubic.Ct (Setting.stepC B) U ⟨0, by omega⟩ ⟨0, by omega⟩).re) ^ 2
-        * Rate.piv (Setting.stepC B) (m - 1) (by omega) U ∂haarU := by
+        * OneStep.piv (Setting.stepC B) (m - 1) (by omega) U ∂haarU := by
   obtain ⟨k, rfl⟩ : ∃ k, d = k + 1 := ⟨d - 1, by omega⟩
   have h : m - 1 < k + 1 := by omega
   unfold Psi2
@@ -57,13 +59,13 @@ theorem Psi2_eq_integral (m : ℕ) (hm : 2 ≤ m) (hmd : m ≤ d) :
   rw [Setting.psi_stepMat, psi_labM2_eq _ _ hne]
   refine integral_congr_ae (ae_of_all _ fun V => ?_)
   simp only [Real.rpow_one]
-  rw [Rate.pivots_zero_stepEig, Rate.cj_stepEig]
+  rw [OneStep.pivots_zero_stepEig, OneStep.cj_stepEig]
   rfl
 
 theorem Psi11_eq_integral (m : ℕ) (hm : 2 ≤ m) (hmd : m ≤ d) :
     Psi11 B m = ∫ U, (1 + (Rqc.Cubic.Ct (Setting.stepC B) U ⟨0, by omega⟩ ⟨0, by omega⟩).re)
-        * Rate.piv (Setting.stepC B) 1 (by omega) U
-        * Rate.piv (Setting.stepC B) (m - 1) (by omega) U ∂haarU := by
+        * OneStep.piv (Setting.stepC B) 1 (by omega) U
+        * OneStep.piv (Setting.stepC B) (m - 1) (by omega) U ∂haarU := by
   obtain ⟨k, rfl⟩ : ∃ k, d = k + 2 := ⟨d - 2, by omega⟩
   have h : m - 1 < k + 2 := by omega
   unfold Psi11
@@ -73,13 +75,13 @@ theorem Psi11_eq_integral (m : ℕ) (hm : 2 ≤ m) (hmd : m ≤ d) :
     rw [show (⟨2 - 1, h⟩ : Fin (k + 2)) = 1 from rfl, Setting.psi_stepMat, psi_labM11_one_eq]
     refine integral_congr_ae (ae_of_all _ fun V => ?_)
     dsimp only
-    rw [Rate.pivots_zero_stepEig, show (1 : ℝ) + 1 = ((2 : ℕ) : ℝ) by norm_num, Real.rpow_natCast, Rate.cj_stepEig]
+    rw [OneStep.pivots_zero_stepEig, show (1 : ℝ) + 1 = ((2 : ℕ) : ℝ) by norm_num, Real.rpow_natCast, OneStep.cj_stepEig]
     rw [pow_two, ← mul_assoc]
     rfl
   · rw [Setting.psi_stepMat, psi_labM11_eq _ _ (by show 2 ≤ m - 1; omega)]
     refine integral_congr_ae (ae_of_all _ fun V => ?_)
     simp only [Real.rpow_one]
-    rw [Rate.pivots_zero_stepEig, Rate.cj_stepEig]
+    rw [OneStep.pivots_zero_stepEig, OneStep.cj_stepEig]
     rfl
 
 end bridges
@@ -149,8 +151,8 @@ section bulk
 variable {d : ℕ} (B : Matrix (Fin d) (Fin d) ℂ)
 
 /-- `Ψ^{(2)}_m − ζ_m = λ₂ + e^{(2)}_m`, `λ₂ = κ(d−3)/d²`, `|e^{(2)}_m| ≤ 2|g₃| + |k₃| + 3ε'ω(m−1)`
-(`3 ≤ m ≤ d`, note's 1-indexed `m`; l. 495–497: `E[ux_m]` from `Rate.P3`, `E[u²x_m]` via the pivot
-identity `CChannel.pivA_pivot_identity`) -/
+(`3 ≤ m ≤ d`, note's 1-indexed `m`; l. 495–497: `E[ux_m]` from `Covariance.P3`, `E[u²x_m]` via the pivot
+identity `OneStep.pivA_pivot_identity`) -/
 theorem bulk2 (htr : (Setting.stepMat B).trace.re = d) (hd : 3 ≤ d)
     (hε : Rqc.PowerSums.ε (Setting.stepC B) ≤ 1 / 33)
     (m : ℕ) (hm : 3 ≤ m) (hmd : m ≤ d) :
@@ -158,7 +160,7 @@ theorem bulk2 (htr : (Setting.stepMat B).trace.re = d) (hd : 3 ≤ d)
       ≤ 2 * |g3 d (Setting.stepC B)| + |k3 d (Setting.stepC B)|
         + 3 * epsP (Setting.stepC B) * omg d (Setting.stepC B) * ((m : ℝ) - 1) := by
   have hc0 := Setting.sum_stepC B htr
-  rw [Psi2_eq_integral B m (by omega) hmd, Rate.zeta_eq_integral B m (by omega) hmd]
+  rw [Psi2_eq_integral B m (by omega) hmd, Covariance.zeta_eq_integral B m (by omega) hmd]
   have h := bulk2_core hc0 hd (by linarith) (m - 1) (by omega) (by omega)
   rwa [Nat.cast_sub (by omega : 1 ≤ m), Nat.cast_one] at h
 
@@ -172,12 +174,12 @@ theorem bulk11 (htr : (Setting.stepMat B).trace.re = d) (hd : 4 ≤ d)
       ≤ 2 * |g3 d (Setting.stepC B)| + |k111 d (Setting.stepC B)| + |l3 d (Setting.stepC B)|
         + 3 * epsP (Setting.stepC B) * omg d (Setting.stepC B) * ((m : ℝ) - 1) := by
   have hc0 := Setting.sum_stepC B htr
-  rw [Psi11_eq_integral B m (by omega) hmd, Rate.zeta_eq_integral B m (by omega) hmd]
+  rw [Psi11_eq_integral B m (by omega) hmd, Covariance.zeta_eq_integral B m (by omega) hmd]
   have h := bulk11_core hc0 (by omega) (by linarith) (m - 1) (by omega) (by omega)
   rw [Nat.cast_sub (by omega : 1 ≤ m), Nat.cast_one] at h
   obtain ⟨k, rfl⟩ : ∃ k, d = k + 3 := ⟨d - 3, by omega⟩
   have hpt : ∀ U : UG (k + 3), (1 + (Rqc.Cubic.Ct (Setting.stepC B) U ⟨0, by omega⟩ ⟨0, by omega⟩).re)
-        * Rate.piv (Setting.stepC B) 1 (by omega) U
+        * OneStep.piv (Setting.stepC B) 1 (by omega) U
       = (1 + (Rqc.Cubic.Ct (Setting.stepC B) U ⟨0, by omega⟩ ⟨0, by omega⟩).re)
           * (1 + (Rqc.Cubic.Ct (Setting.stepC B) U ⟨1, by omega⟩ ⟨1, by omega⟩).re)
         - ‖Rqc.Cubic.Ct (Setting.stepC B) U ⟨0, by omega⟩ ⟨1, by omega⟩‖ ^ 2 := fun U => by
@@ -189,4 +191,4 @@ theorem bulk11 (htr : (Setting.stepMat B).trace.re = d) (hd : 4 ≤ d)
 
 end bulk
 
-end Rate2
+end Coefficient

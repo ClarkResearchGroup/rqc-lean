@@ -5,8 +5,8 @@ import Noisy.TheoremA.EulerVsExact
 /-!
 # Noisy/TheoremA/ChainVsEuler: Proposition 11 of `moment_theorem.tex` (discrete form: chain versus Euler scheme)
 
-Plan `writeups/noisy/thmA_formal_plan.md`, §4 row `Prop11`. Notation: `v = vRate (kraus B K)`,
-`γ = gRate (kraus B K)`, `Q_κ(t) = E π_κ(X_t)` (`ProdMoments.Q`, chain started at `X_0 = 1`),
+Plan `writeups/noisy/thmA_formal_plan.md`, §4 row `Prop11` (this file). Notation: `v = vRate (kraus B K)`,
+`γ = gRate (kraus B K)`, `Q_κ(t) = E π_κ(X_t)` (`ProductRecursion.Q`, chain started at `X_0 = 1`),
 `Δ = ε³ + εη + η² + (v + γ)/d` (`Delta`), `Δ₂ = ε⁴ + η² + (v + εη + η²)/d²` (`Delta2`).
 
 The comparison variable is `X_κ(t) = Q_κ(t) − π_κ(eul v γ t)` (`Xc`). By `chain_rec` and `eul_prod_step` it satisfies
@@ -29,11 +29,11 @@ open scoped ComplexOrder
 
 noncomputable section
 
-namespace NoisyA.Prop11
+namespace NoisyA.ChainVsEuler
 
 open ExactEntropyStatement (pathMeasure)
 open NoisyStatement (chain)
-open ProdMoments (Q)
+open ProductRecursion (Q)
 open NoisyA.Rates (Delta Delta_nonneg Delta2 Delta2_nonneg)
 
 universe u
@@ -154,7 +154,7 @@ theorem integral_sq_sub (K : ι → Mat d) {k : ℕ} (hk : 1 ≤ k) (t : ℕ) (a
   have hi : Integrable (fun V => mt k (chain K t 1 V)) (pathMeasure t) :=
     integrable_mt_chain K PosSemidef.one hk t
   have hi2 : Integrable (fun V => mtProd {k, k} (chain K t 1 V)) (pathMeasure t) :=
-    ProdMoments.integrable_mtProd_chain_any K PosSemidef.one _ t
+    ProductRecursion.integrable_mtProd_chain_any K PosSemidef.one _ t
   have e : ∀ V, (mt k (chain K t 1 V) - a) ^ 2
       = mtProd {k, k} (chain K t 1 V) - 2 * a * mt k (chain K t 1 V) + a ^ 2 := by
     intro V; simp only [mtProd, Multiset.insert_eq_cons, Multiset.map_cons, Multiset.map_singleton,
@@ -240,7 +240,7 @@ theorem prop11_b (W : ℕ) {θ₀ : ℝ} (hθ : 0 < θ₀) : ∃ A c : ℝ, 0 �
       ∀ t : ℕ, ∀ κ ∈ PW W,
         |Xc (kraus B K) (vRate (kraus B K)) (gRate (kraus B K)) t κ|
           ≤ A * errScale d (vRate (kraus B K)) (gRate (kraus B K)) ε η := by
-  obtain ⟨Cw, hCw0, hrec⟩ := ProdMoments.chain_rec.{u} W
+  obtain ⟨Cw, hCw0, hrec⟩ := ProductRecursion.chain_rec.{u} W
   obtain ⟨c, hc0, hap⟩ := Apriori.apriori_b'.{u} (2 * W + 1) (by omega) θ₀ hθ
   set Ma := Apriori.boundB θ₀ (2 * W + 1) with hMa_def
   set Me := statSup (1 + 1 / θ₀) W with hMe_def
@@ -352,7 +352,7 @@ theorem prop11_a (W : ℕ) {T : ℝ} (hT : 0 ≤ T) : ∃ A : ℝ, 0 ≤ A ∧
       ∀ t : ℕ, (vRate (kraus B K) + gRate (kraus B K)) * t ≤ T → ∀ κ ∈ PW W,
         |Xc (kraus B K) (vRate (kraus B K)) (gRate (kraus B K)) t κ|
           ≤ A * errScale d (vRate (kraus B K)) (gRate (kraus B K)) ε η := by
-  obtain ⟨Cw, hCw0, hrec⟩ := ProdMoments.chain_rec.{u} W
+  obtain ⟨Cw, hCw0, hrec⟩ := ProductRecursion.chain_rec.{u} W
   obtain ⟨Ma₀, hap⟩ := Apriori.apriori_a'.{u} (2 * W + 1) (by omega) T hT
   set Ma := max Ma₀ 0 with hMa_def
   set Me : ℝ := 4 ^ (W - 1) * Real.exp (W * T) with hMe_def
@@ -427,6 +427,6 @@ theorem prop11_a (W : ℕ) {T : ℝ} (hT : 0 ≤ T) : ∃ A : ℝ, 0 ≤ A ∧
         mul_le_mul htr hexp (Real.exp_pos _).le (by positivity)
     _ = T * G * (Cw * Ma + eulErrC W Me) * errScale d v γ ε η := by ring
 
-end NoisyA.Prop11
+end NoisyA.ChainVsEuler
 
 end

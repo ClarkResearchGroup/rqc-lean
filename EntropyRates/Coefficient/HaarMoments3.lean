@@ -6,7 +6,7 @@ import RqcLean.Haar.DiagMoments
 /-!
 # Rate note 2, §5: sizes of the degree-three moments (l. 465–466)
 
-The degree-three Haar moments of `C̃ = U diag(c) U†` in the notation of `Rate2.Defs` (`E_h3`, `E_k3`, `E_g3`, `E_l3`, `E_uw`,
+The degree-three Haar moments of `C̃ = U diag(c) U†` in the notation of `Coefficient.Defs` (`E_h3`, `E_k3`, `E_g3`, `E_l3`, `E_uw`,
 `E_offdiag`, `E_f3`, `E_k111`, `E_det3`, `det3`) and the constants `h3 … k111`, `omg` are in
 `RqcLean/Haar/DiagMoments.lean` (namespace `Rqc.DiagMoments`). This file keeps the sizes
 `|g₃| ≤ qκ/(d(d+2))`, `|h₃| ≤ 2qκ(d−1)/(d²(d+2))`, `|k₃| ≤ 2qκ/(d²(d+2))`, `|l₃| ≤ 2qκ/(d(d+2)(d−2))`,
@@ -19,7 +19,7 @@ open MeasureTheory Matrix Rqc
 
 noncomputable section
 
-namespace Rate2
+namespace Coefficient
 
 variable {d : ℕ} {c : Fin d → ℝ}
 
@@ -36,4 +36,4 @@ theorem abs_deg3_le (hd : 3 ≤ d) (hp2 : 0 < Rqc.PowerSums.p c 2) :
       ∧ |k111 d c| ≤ 4 * qq c * Rqc.PowerSums.κ d c / ((d : ℝ) ^ 2 * ((d : ℝ) + 2) * ((d : ℝ) - 2)) :=
   Rqc.DiagMoments.abs_deg3_le hd hp2
 
-end Rate2
+end Coefficient

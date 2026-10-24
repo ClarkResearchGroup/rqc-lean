@@ -10,7 +10,7 @@ With `x = τ/d`, `a = eˣ`, `A₁ = a − 1`, `b = e^{x/d}`, `β = b − 1`, `J 
 
 * `covB_closed`: `d² Cov_B = K σ + E₀ + e^{−τ} E₁` (`τ > 0`, `d ≥ 2`; deviation: the note has no
   explicit `τ > 0`, but `J` divides by `A₁ = e^{τ/d} − 1`);
-* `abs_sigmaCov_le` (`d ≥ 16`, `0 < τ ≤ d/8`): `|σ| ≤ 1.134 + log(1+τ)`, used by `Rate2.BrownExp`.
+* `abs_sigmaCov_le` (`d ≥ 16`, `0 < τ ≤ d/8`): `|σ| ≤ 1.134 + log(1+τ)`, used by `Coefficient.BrownianExpansions`.
 
 Proofs.
 * `covB_closed`: partial fractions `j(d−j)/((j−1)(j+1)) = ½[(d+1)/(j+1) + (d−1)/(j−1) − 2]` split the
@@ -26,7 +26,7 @@ open Real Finset
 
 noncomputable section
 
-namespace Rate
+namespace Covariance
 
 /-- `σ = (1/d) Σ_{i=1}^d g_τ(i/d)` -/
 def sigmaCov (d : ℕ) (τ : ℝ) : ℝ := (1 / (d : ℝ)) * ∑ i ∈ Icc 1 d, EulerMaclaurin.g τ (i / d)
@@ -270,4 +270,4 @@ theorem abs_sigmaCov_le (d : ℕ) (hd : 16 ≤ d) (τ : ℝ) (hτ : 0 < τ) (hτ
             linarith
     linarith
 
-end Rate
+end Covariance

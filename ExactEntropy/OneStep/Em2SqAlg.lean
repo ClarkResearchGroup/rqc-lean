@@ -35,7 +35,7 @@ factors of `d`"; what is actually used (and proved here) is `|λ₃| ≤ 16 d⁴
 
 open Real Finset
 
-namespace CChannel
+namespace OneStep
 
 /-! ### Complete homogeneous symmetric polynomials -/
 
@@ -728,4 +728,4 @@ theorem Em2sq_bound (d : ℝ) (hd : 9 ≤ d) (κ ε : ℝ) (hκ0 : 0 ≤ κ) (h�
   rw [hid]
   linarith
 
-end CChannel
+end OneStep

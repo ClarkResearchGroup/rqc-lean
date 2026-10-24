@@ -7,7 +7,7 @@ import RqcLean.Spectral.Labels
 
 `Zeta4Facts d` bundles the five ζ_μ identities (**AX5**, field `zeta_four`: the values of `ψ_{δ+μ}(1+c)` for
 the five partitions `μ ⊢ 4`) that the fluctuation channel (`Fluct/Process.lean`, `Fluct.zeta4_psi`) uses as its
-only classical input.  The structure is proved outright as `CChannel.zeta4Facts` in `OneStep/Zeta4Proof.lean`;
+only classical input.  The structure is proved outright as `OneStep.zeta4Facts` in `OneStep/Zeta4Proof.lean`;
 the accessors `Zeta4Facts.zeta_4`, `zeta_31`, `zeta_22`, `zeta_211`, `zeta_1111` give the five identities one by one.
 -/
 
@@ -15,9 +15,9 @@ open Rqc (partLabel)
 open Rqc.PowerSums
 open Rqc.Spherical Finset
 
-namespace CChannel
+namespace OneStep
 
-/-- **AX5** (Lemma m2, Step 1; proved as `CChannel.zeta4Facts`):
+/-- **AX5** (Lemma m2, Step 1; proved as `OneStep.zeta4Facts`):
 `ζ_μ := ψ_{δ+μ}(1+c)`, `p_j = p c j`; the five identities of plan 2.14, valid for `d ≥ 4`
 (so that `(1⁴)` fits), `c` injective, `‖c‖ < 1`, `Σ c = 0`. -/
 structure Zeta4Facts (d : ℕ) : Prop where
@@ -86,4 +86,4 @@ theorem zeta_1111 (H : Zeta4Facts d) (c : Fin d → ℝ) (hd : 4 ≤ d) (hc : Fu
 end Zeta4Facts
 
 
-end CChannel
+end OneStep

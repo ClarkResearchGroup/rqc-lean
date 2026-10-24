@@ -17,11 +17,11 @@ import RqcLean.Spectral.PowerSums
   `√E LamSq ≤ 1 + 2√(E Gm) + (δ + 1/√d) √(E[d qf])`.
 * the pointwise split at `z = 2/3` (`dGm_split_23`), `Gcal`, `M2cal` monotone in `τ`.
 * `sqrt8_Lam'_le`: `√8 Λ' ≤ 2.8285 (33/32)² (1 + √G/2 + (5/16)√M)` for `16 ≤ d`, `0 ≤ ε ≤ 1/33`, `0 ≤ G`
-  (the shared estimate behind `kappa_le'` and `Od.kappa0_le`);
-* `route2_scalar'`: the scalar corollary for the `Λ'` produced here (constant `3`).
+  (the shared estimate behind `kappa_le'` and `LogFree.kappa0_le`);
+* `assembly_scalar'`: the scalar corollary for the `Λ'` produced here (constant `3`).
 
 The moment inputs at time `t'` (`dint_Gm_le_23`, `int_dqf_le`, which need the degree-2 and -3 moment formulas of
-`Variance/Moments.lean`) and the main theorem `var_S_route2` (`Var S_t ≤ finalBound d Ḡ_d τ ε`) are in
+`Variance/Moments.lean`) and the main theorem `var_S_thetaFree` (`Var S_t ≤ finalBound d Ḡ_d τ ε`) are in
 `ThetaFree/VarianceBound.lean`; the rest of this file is used by `LogFree/*` and does not depend on the rate notes.
 
 **Deviation from `route2_alt.tex`.**  The pointwise bound available in `Increment.D_hs_le` has
@@ -36,7 +36,7 @@ open scoped ComplexOrder
 
 noncomputable section
 
-namespace Route2
+namespace ThetaFree
 
 open Variance
 
@@ -73,7 +73,7 @@ theorem Lam'_mono (d ε g m G M : ℝ) (hd : 0 < d) (hε0 : 0 ≤ ε) (hε : ε 
 /-- Crude bound for `Λ'`: for `d ≥ 16`, `0 ≤ ε ≤ 1/33`, `G ≥ 0`,
 `√8 Λ'(G, M) ≤ 2.8285 (33/32)² (1 + √G/2 + (5/16) √M)`
 (`bEps ε ≤ (33/32)²`, `δ ≤ 1/16`, `1/√d ≤ 1/4`, `√(G/d) ≤ √G/4`, `√8 ≤ 2.8285`).
-`kappa_le'` and `Od.kappa0_le` are the two ways of finishing from it. -/
+`kappa_le'` and `LogFree.kappa0_le` are the two ways of finishing from it. -/
 theorem sqrt8_Lam'_le (d ε G M : ℝ) (hd : 16 ≤ d) (hε0 : 0 ≤ ε) (hε : ε ≤ 1 / 33) (hG : 0 ≤ G) :
     Real.sqrt 8 * Lam' d ε G M
       ≤ 2.8285 * (33 / 32) ^ 2 * (1 + Real.sqrt G / 2 + 5 / 16 * Real.sqrt M) := by
@@ -119,8 +119,8 @@ theorem kappa_le' (d Gb τ ε : ℝ) (hd : 16 ≤ d) (hτ : 0 ≤ τ) (hε0 : 0 
     rw [mul_pow, hss]; nlinarith
   nlinarith
 
-/-- **`route2_scalar'`**: if `g ≤ 𝒢(τ)` and `m ≤ M₂(τ)`, then `interBound' ≤ finalBound`. -/
-theorem route2_scalar' (d Gb τ ε g m : ℝ) (hd : 16 ≤ d) (hτ : 0 ≤ τ)
+/-- **`assembly_scalar'`**: if `g ≤ 𝒢(τ)` and `m ≤ M₂(τ)`, then `interBound' ≤ finalBound`. -/
+theorem assembly_scalar' (d Gb τ ε g m : ℝ) (hd : 16 ≤ d) (hτ : 0 ≤ τ)
     (hε0 : 0 ≤ ε) (hε : ε ≤ 1 / 33) (hGb : 2 ≤ Gb)
     (hg : g ≤ Gcal d Gb τ) (hm : m ≤ M2cal d τ) :
     interBound' d τ ε g m ≤ finalBound d Gb τ ε := by
@@ -541,5 +541,5 @@ theorem combine_real (d t P IG IL Iq ε : ℝ) (hd : 0 < d) (ht : 0 ≤ t) (hP :
   refine mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left ?_ (div_nonneg hP hd.le)) ht
   convert hX2 using 3
 
-end Route2
+end ThetaFree
 

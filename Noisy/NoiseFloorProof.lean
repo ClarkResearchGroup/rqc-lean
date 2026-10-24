@@ -9,13 +9,15 @@ Proof of `NoisyStatement.TheoremN1` and `NoisyStatement.TheoremN1explicit`:
 
 * path space: joint continuity of `chain` (`continuous_chain`), positivity (`chain_posSemidef`), and the bridge
   `integral_chain : ∫ f(X_t) dP_t = Ek K t f X` for continuous `f`: `chain K` is `Rqc.Chain.chain (effStep K)` and
-  `Ek K t` is `Rqc.Chain.markovOpPow haarU (effStep K) t` (`chain_eq_chain`, `Ek_eq_kernelPow` in `ProofP`), so the
+  `Ek K t` is `Rqc.Chain.markovOpPow haarU (effStep K) t` (`chain_eq_chain`, `Ek_eq_markovOpPow` in `ExactMomentsProof`), so the
   core's `Rqc.Chain.integral_chain_of_continuous` applies (all Fubini steps for `Measure.pi` of `haarU` live in
   `Rqc.Chain` and `Rqc.integral_pi_cons`);
 * `Wy_eq`: `E (tr X_t)² = d² W_t`, `E[d tr X_t² − (tr X_t)²] = d² ŷ_t` (from `SN_succ`);
 * `log_d_sub_vNE_le`: `log d − S(X/tr X) ≤ log(d tr X²/(tr X)²)` for `X ⪰ 0`, `tr X > 0` (`S ≥ S₂`, Jensen via
   `log x ≤ x − 1`; zero eigenvalues allowed);
 * Markov for `N(X_t)` and for `(Z_t − 1)²` (Chebyshev), and the inclusion of events.
+
+Headline labels: `NoisyStatement.theoremN1`, `NoisyStatement.theoremN1explicit` (the file-to-label table is in `Noisy/Proof.lean`).
 -/
 
 open Matrix MeasureTheory Rqc
@@ -55,7 +57,7 @@ theorem chain_posSemidef (K : ι → Matrix (Fin d) (Fin d) ℂ) (t : ℕ) (X : 
 theorem integral_chain (K : ι → Matrix (Fin d) (Fin d) ℂ) (f : Matrix (Fin d) (Fin d) ℂ → ℂ)
     (hf : Continuous f) (t : ℕ) (X : Matrix (Fin d) (Fin d) ℂ) :
     ∫ V, f (chain K t X V) ∂(pathMeasure t) = Ek K t f X := by
-  simp_rw [chain_eq_chain, Ek_eq_kernelPow]
+  simp_rw [chain_eq_chain, Ek_eq_markovOpPow]
   exact Chain.integral_chain_of_continuous (μ := haarU) (continuous_effStep_pair K) hf X t
 
 /-- real-valued version of the bridge -/

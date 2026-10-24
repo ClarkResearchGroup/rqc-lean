@@ -30,7 +30,7 @@ open Rqc (colAbove colAbove_eq_mulVec_single continuous_schurPivot_cj sum_norm_s
 open PivotPerturbation (remainder_bounds det_one_add_ne_zero schurPivot_one_add_sub_one)
 open Matrix MeasureTheory
 
-namespace CChannel
+namespace OneStep
 
 noncomputable section
 
@@ -245,4 +245,4 @@ end integrability
 
 end
 
-end CChannel
+end OneStep

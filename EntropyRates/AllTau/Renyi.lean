@@ -10,7 +10,7 @@ import RqcLean.Spectral.PowerSums
 l. 290–291)
 
 * `logd_sub_S_le` (**Lemma 3.4(a)**, Rényi-2 bound): `log d − S_t ≤ log(m̂₂/Z²)` surely (finite Jensen on the
-  eigenvalues, or `Rate2.G_upper` + `Fluct.entropy_identity`); with `Final.S_le_log`, `0 ≤ log d − S_t`;
+  eigenvalues, or `Coefficient.G_upper` + `Fluct.entropy_identity`); with `EntropyBounds.S_le_log`, `0 ≤ log d − S_t`;
 * `G_sandwich`: the form used downstream, `log Z ≤ G ≤ log m̂₂ − log Z`, `G = D̂/Z`;
 * `concaveOn_logpow4`: `u ↦ log(u + e³)⁴` is concave on `[0, ∞)` (`h'' = 4L²(3 − L)/(u+e³)² ≤ 0`, `L = log(u+e³) ≥ 3`);
 * `jensen_logpow4` (Lemma 3.4(b), Lean form): `E log(m̂₂ + e³)⁴ ≤ log(E m̂₂ + e³)⁴` (`ConcaveOn.le_map_integral`);
@@ -22,7 +22,7 @@ open MeasureTheory Real Setting ProbabilityTheory
 
 noncomputable section
 
-namespace Rate4
+namespace AllTau
 
 section process
 
@@ -41,7 +41,7 @@ theorem logd_sub_S_le (hd : 0 < d) (hB : IsUnit B.det) (t : ℕ) (U : Fin t → 
     Real.log d - Fluct.S B t U ≤ Real.log (Walk.m2 B t U / Walk.Z B t U ^ 2) := by
   have hZpos := Fluct.Z_pos B hd hB t U
   have hm2pos := rn_m2_pos B hd hB t U
-  have hGupper := Rate2.G_upper B hd hB t U
+  have hGupper := Coefficient.G_upper B hd hB t U
   have hei := Fluct.entropy_identity B hd hB t U
   have hlogdiv : Real.log (Walk.m2 B t U / Walk.Z B t U)
       = Real.log (Walk.m2 B t U) - Real.log (Walk.Z B t U) :=
@@ -60,9 +60,9 @@ theorem G_sandwich (hd : 0 < d) (hB : IsUnit B.det) (t : ℕ) (U : Fin t → Rqc
       ∧ Walk.Dhat B t U / Walk.Z B t U ≤ Real.log (Walk.m2 B t U) - Real.log (Walk.Z B t U) := by
   have hZpos := Fluct.Z_pos B hd hB t U
   have hm2pos := rn_m2_pos B hd hB t U
-  have hSle := Final.S_le_log B t U
+  have hSle := EntropyBounds.S_le_log B t U
   have hei := Fluct.entropy_identity B hd hB t U
-  have hGupper := Rate2.G_upper B hd hB t U
+  have hGupper := Coefficient.G_upper B hd hB t U
   have hlogdiv : Real.log (Walk.m2 B t U / Walk.Z B t U)
       = Real.log (Walk.m2 B t U) - Real.log (Walk.Z B t U) :=
     Real.log_div hm2pos.ne' hZpos.ne'
@@ -74,7 +74,7 @@ theorem Em2_le_sqrt (hd : 9 ≤ d) (hB : IsUnit B.det) (htr : (stepMat B).trace.
     (hε : Rqc.PowerSums.ε (stepC B) ≤ 1 / 33) (t : ℕ) :
     ∫ U, Walk.m2 B t U ∂Walk.P t
       ≤ √(FluctSimple.Mb d (Rqc.PowerSums.κ d (stepC B) * t) (Rqc.PowerSums.ε (stepC B))) := by
-  have hM := Fluct.Em2sq_le_process B (CChannel.zeta4Facts d) hd hB htr hε t
+  have hM := Fluct.Em2sq_le_process B (OneStep.zeta4Facts d) hd hB htr hε t
   have hmc := Walk.continuous_m2 B hB t
   have hi2 : Integrable (fun U => Walk.m2 B t U ^ 2) (Walk.P t) :=
     Walk.integrable_of_continuous_path (hmc.pow 2)
@@ -154,4 +154,4 @@ theorem jensen_logpow4 {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsPr
   have := concaveOn_logpow4.le_map_integral (hcont.pow 4) isClosed_Ici hfs hi hgi
   exact this
 
-end Rate4
+end AllTau

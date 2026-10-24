@@ -9,7 +9,7 @@ import ExactEntropy.Tools.EulerMaclaurinKernel
 
 The second-order expansion `E S_t = log d − D(τ) + g(τ)/d² + O(q + ε² + R(τ)/d³)`.
 Everything here is a definition (no lemmas), so that the other `Coefficient/*` files can state their
-results without importing each other. Namespace `Rate2` (the rate note's `Rate` is reused, not changed).
+results without importing each other. Namespace `Coefficient` (the namespace `Covariance` of rate note 1 is reused, not changed).
 
 * §1 (l. 83–103): `Ein`, `cfun` (`c(τ)`), `ffun` (`f(τ)`), `g` (`g(τ)`), `ellT` (`ℓ_τ`), `sT` (`s_τ`),
   `MT` (`M_τ`), `Rm` (`R_m(τ)`, Prop. 2.3), `Rcoef` (`R(τ)`, Theorem 1);
@@ -25,7 +25,7 @@ open Real
 
 noncomputable section
 
-namespace Rate2
+namespace Coefficient
 
 /-! ## §1: the functions of `τ` -/
 
@@ -41,7 +41,7 @@ def ffun (τ : ℝ) : ℝ := (τ ^ 2 + τ - 1 + exp (-τ)) / 2
 /-- `g(τ) = (11τ² + 22τ − 10 + 10e^{−τ})/24`, the `d⁻²` coefficient (eq. (g)) -/
 def g (τ : ℝ) : ℝ := (11 * τ ^ 2 + 22 * τ - 10 + 10 * exp (-τ)) / 24
 
-/-- `ℓ_τ = 1.134 + log(1+τ)` (the bound for `|σ|`, `Rate.abs_sigmaCov_le`) -/
+/-- `ℓ_τ = 1.134 + log(1+τ)` (the bound for `|σ|`, `Covariance.abs_sigmaCov_le`) -/
 def ellT (τ : ℝ) : ℝ := 1.134 + log (1 + τ)
 
 /-- `s_τ = 3.25τ + 0.373√τ` -/
@@ -106,4 +106,4 @@ def epsP {d : ℕ} (c : Fin d → ℝ) : ℝ := Rqc.PowerSums.ε c ^ 2 / (1 - Rq
 /-- `q = |p₃|/p₂` -/
 def qq {d : ℕ} (c : Fin d → ℝ) : ℝ := |Rqc.PowerSums.p c 3| / Rqc.PowerSums.p c 2
 
-end Rate2
+end Coefficient

@@ -2,14 +2,16 @@ import Noisy.ExactMomentsProof
 import ExactEntropy.HaarStep
 
 /-!
-# Theorem P for a single Kraus operator recovers `HaarTwirl.Ex_trace_sq`
+# Theorem P for a single Kraus operator recovers `HaarStep.Ex_trace_sq`
 
-For `ι = Unit`, `K = fun _ => B`: `Ek K = HaarTwirl.Ex B` (`Ek_unit`), the transfer matrix is
-`[[α, β], [β, α]]` with `α ± β = ζ±` (`HaarTwirl.zetaP`, `zetaM` of `A = BB†`), and Theorem P gives back the closed
-form of `HaarTwirl.Ex_trace_sq` (`Ex_trace_sq_of_P`, proved here from `Ek_moments` alone).
+For `ι = Unit`, `K = fun _ => B`: `Ek K = HaarStep.Ex B` (`Ek_unit`), the transfer matrix is
+`[[α, β], [β, α]]` with `α ± β = ζ±` (`HaarStep.zetaP`, `zetaM` of `A = BB†`), and Theorem P gives back the closed
+form of `HaarStep.Ex_trace_sq` (`Ex_trace_sq_of_P`, proved here from `Ek_moments` alone).
+
+Headline label: `NoisyStatement.Ex_trace_sq_of_P` (the file-to-label table is in `Noisy/Proof.lean`).
 -/
 
-open Matrix MeasureTheory Rqc HaarTwirl
+open Matrix MeasureTheory Rqc HaarStep
 
 noncomputable section
 
@@ -20,20 +22,20 @@ open ExactEntropyStatement (U haar pathMeasure)
 variable {d : ℕ}
 
 theorem effStep_unit (B : Matrix (Fin d) (Fin d) ℂ) (u : UG d) (X : Matrix (Fin d) (Fin d) ℂ) :
-    effStep (fun _ : Unit => B) u X = HaarTwirl.step B u X := by
-  unfold effStep HaarTwirl.step
+    effStep (fun _ : Unit => B) u X = HaarStep.step B u X := by
+  unfold effStep HaarStep.step
   rw [Fintype.sum_unique]
   rfl
 
 theorem Ek_unit (B : Matrix (Fin d) (Fin d) ℂ) :
     ∀ (t : ℕ) (f : Matrix (Fin d) (Fin d) ℂ → ℂ) (X : Matrix (Fin d) (Fin d) ℂ),
-      Ek (fun _ : Unit => B) t f X = HaarTwirl.Ex B t f X := by
+      Ek (fun _ : Unit => B) t f X = HaarStep.Ex B t f X := by
   intro t
   induction t with
   | zero => intro f X; rfl
   | succ t ih =>
     intro f X
-    rw [Ek_succ, HaarTwirl.Ex_succ]
+    rw [Ek_succ, HaarStep.Ex_succ]
     simp_rw [effStep_unit, ih]
 
 /-- the `2×2` symmetric matrix `[[α, β], [β, α]]` has `t`-th power `½[[P^t+Q^t, P^t−Q^t], [P^t−Q^t, P^t+Q^t]]`,

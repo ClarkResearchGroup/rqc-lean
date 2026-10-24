@@ -15,9 +15,9 @@ open Real
 
 noncomputable section
 
-namespace Rate2.O3
+namespace Coefficient.ThirdOrder
 
-open Rate2.ExpPoly
+open Coefficient.ExpPoly
 
 /-- **Lemma 4.4, consequence** (generic in the piece) -/
 theorem o3_of {F P : ℝ → ℝ → ℝ} {l : List Term} {k : ℕ} (hk : k ≤ 1) {Cf : ℚ}
@@ -87,4 +87,4 @@ theorem o3_E1 : |FE1 ξ ι - -(ξ * ι / 2)| ≤ 0.670 * (ξ + ι) ^ 3 := by
 
 end pieces
 
-end Rate2.O3
+end Coefficient.ThirdOrder

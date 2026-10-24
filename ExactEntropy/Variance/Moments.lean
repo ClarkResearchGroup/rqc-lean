@@ -10,7 +10,7 @@ import RqcLean.Spectral.Master
 import RqcLean.Haar.DiagMoments
 
 /-!
-# Exact process moments `E m̂₂`, `E m̂₃` and their scalar bounds (variance plan, Tier 2, "Moments")
+# Exact process moments `E m̂₂`, `E m̂₃` and their scalar bounds (variance plan, moment bound, "Moments")
 
 For `B` invertible, `A = Bᴴ B` (`Setting.stepMat`), `tr A = d`, `c = spec A − 1`, `p_j = Σ cᵢʲ`,
 `ε = ‖c‖∞`, `κ = d p₂/(d²−1)`, `τ = κ t`:
@@ -271,8 +271,8 @@ theorem integrable_m3 (hB : IsUnit B.det) (t : ℕ) : Integrable (m3 B t) (Walk.
 /-- **Exact `E m̂₃`**: `E m̂₃ = (1/d)(n₃ ζ₍₃₎^t − n₂₁ ζ₍₂,₁₎^t + n₁₁₁ ζ₍₁³₎^t)`. -/
 theorem Em3_exact (hd : 3 ≤ d) (hB : IsUnit B.det) (t : ℕ) :
     ∫ U, m3 B t U ∂Walk.P t
-      = (1 / d) * (n3 d * Rate2.zeta3 B ^ t - n21 d * Rate2.zeta21 B ^ t
-          + n111 d * Rate2.zeta111 B ^ t) := by
+      = (1 / d) * (n3 d * OneStep.zeta3 B ^ t - n21 d * OneStep.zeta21 B ^ t
+          + n111 d * OneStep.zeta111 B ^ t) := by
   obtain ⟨k, rfl⟩ : ∃ k, d = k + 3 := ⟨d - 3, by omega⟩
   have hc : ((k + 3 : ℕ) : ℝ) = (k : ℝ) + 3 := by push_cast; ring
   have hpt : ∀ U, m3 B t U = ∑ i : Fin 3,
@@ -287,7 +287,7 @@ theorem Em3_exact (hd : 3 ≤ d) (hB : IsUnit B.det) (t : ℕ) :
   simp_rw [hpt]
   rw [Walk.E_sum_psi B hB t]
   simp only [Fin.sum_univ_three, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
-    Matrix.head_cons, Matrix.tail_cons, hc, Rate2.zeta3, Rate2.zeta21, Rate2.zeta111]
+    Matrix.head_cons, Matrix.tail_cons, hc, OneStep.zeta3, OneStep.zeta21, OneStep.zeta111]
   ring
 
 /-- `E m̂₃ = Em3scalar d p₂ p₃ t` (the degree-three values of `OneStep/Zeta3`, `ζ_μ = 1 + a_μ`). -/
@@ -302,12 +302,12 @@ theorem Em3_value (hd : 3 ≤ d) (hB : IsUnit B.det)
   have h2 : (d : ℝ) - 2 ≠ 0 := by intro h; linarith
   have h2' : (d : ℝ) + 2 ≠ 0 := by intro h; linarith
   have hsq : (d : ℝ) ^ 2 - 1 ≠ 0 := by intro h; nlinarith
-  have z3 : Rate2.zeta3 B = 1 + a3 d (Rqc.PowerSums.p (stepC B) 2) (Rqc.PowerSums.p (stepC B) 3) := by
-    rw [Rate2.zeta3_val B htr hd]; simp only [Rqc.DiagMoments.yP, Rqc.DiagMoments.h3, a3]; ring
-  have z21 : Rate2.zeta21 B = 1 + a21 d (Rqc.PowerSums.p (stepC B) 2) (Rqc.PowerSums.p (stepC B) 3) := by
-    rw [Rate2.zeta21_val B htr hd hε]; simp only [Rqc.PowerSums.κ, a21]; field_simp; ring
-  have z111 : Rate2.zeta111 B = 1 + a111 d (Rqc.PowerSums.p (stepC B) 2) (Rqc.PowerSums.p (stepC B) 3) := by
-    rw [Rate2.zeta111_val B htr hd hε]; simp only [Rqc.PowerSums.κ, a111]; field_simp; ring
+  have z3 : OneStep.zeta3 B = 1 + a3 d (Rqc.PowerSums.p (stepC B) 2) (Rqc.PowerSums.p (stepC B) 3) := by
+    rw [OneStep.zeta3_val B htr hd]; simp only [Rqc.DiagMoments.yP, Rqc.DiagMoments.h3, a3]; ring
+  have z21 : OneStep.zeta21 B = 1 + a21 d (Rqc.PowerSums.p (stepC B) 2) (Rqc.PowerSums.p (stepC B) 3) := by
+    rw [OneStep.zeta21_val B htr hd hε]; simp only [Rqc.PowerSums.κ, a21]; field_simp; ring
+  have z111 : OneStep.zeta111 B = 1 + a111 d (Rqc.PowerSums.p (stepC B) 2) (Rqc.PowerSums.p (stepC B) 3) := by
+    rw [OneStep.zeta111_val B htr hd hε]; simp only [Rqc.PowerSums.κ, a111]; field_simp; ring
   rw [Em3_exact B hd hB t, z3, z21, z111, Em3scalar]
 
 /-- **`E m̂₃ ≤ 1.83 (1+τ)² e^{3τ/d}`**, `τ = κ t`, for `d ≥ 16`, `tr A = d`, `ε ≤ 1/33`. -/

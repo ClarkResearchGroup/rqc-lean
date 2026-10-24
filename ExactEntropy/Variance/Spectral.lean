@@ -12,7 +12,7 @@ import RqcLean.Matrix.UnitaryInvariant
 * `IsSpectral f`: `f (Q X Qᴴ) = f X` for every unitary `Q` and every matrix `X`;
   `IsSpectral.eq_of_charpoly` (Hermitian `X, Y` with equal charpoly have equal `f`),
   `IsSpectral.swap : f (M Mᴴ) = f (Mᴴ M)`, and `isSpectral_P1_step`: `Y ↦ ∫ f (K u Y) du` is spectral,
-  where `K u Y = Bᴴ uᴴ Y u B = HaarTwirl.step B u Y` is the one-step map of `Walk.X_cons`;
+  where `K u Y = Bᴴ uᴴ Y u B = HaarStep.step B u Y` is the one-step map of `Walk.X_cons`;
 * `S_eq_Sm : Fluct.S B t U = vnEntropy (Walk.X B t U)`: the bridge to the von Neumann entropy `Rqc.vnEntropy` of the core.
 -/
 
@@ -31,8 +31,8 @@ local notation "Mat" => Matrix (Fin d) (Fin d) ℂ
 
 /-- the one-step map `K u Y = Bᴴ uᴴ Y u B` (the convention of `Walk.X_cons`) -/
 theorem step_eq (B : Mat) (u : Rqc.UG d) (Y : Mat) :
-    HaarTwirl.step B u Y = Bᴴ * star (u : Mat) * Y * (u : Mat) * B := by
-  unfold HaarTwirl.step; rw [Matrix.star_eq_conjTranspose]; simp only [Matrix.mul_assoc]
+    HaarStep.step B u Y = Bᴴ * star (u : Mat) * Y * (u : Mat) * B := by
+  unfold HaarStep.step; rw [Matrix.star_eq_conjTranspose]; simp only [Matrix.mul_assoc]
 
 /-- Haar averaging over one step produces a spectral function (for *any* `f`: left invariance of
 Haar measure absorbs the conjugation). -/
@@ -52,12 +52,12 @@ theorem isSpectral_P1 (f : Mat → ℝ) (B : Mat) :
   exact integral_mul_left_eq_self
     (fun u : Rqc.UG d => f (Bᴴ * star (u : Mat) * X * (u : Mat) * B)) (star q)
 
-/-- `isSpectral_P1` with the one-step map written as `HaarTwirl.step` -/
+/-- `isSpectral_P1` with the one-step map written as `HaarStep.step` -/
 theorem isSpectral_P1_step (f : Mat → ℝ) (B : Mat) :
-    IsSpectral (fun Y => ∫ u : Rqc.UG d, f (HaarTwirl.step B u Y) ∂Rqc.haarU) := by
+    IsSpectral (fun Y => ∫ u : Rqc.UG d, f (HaarStep.step B u Y) ∂Rqc.haarU) := by
   simp_rw [step_eq]; exact isSpectral_P1 f B
 
-/-- bridge to the process entropy used by the `Fluct`/`Rate` lemmas -/
+/-- bridge to the process entropy used by the `Fluct` lemmas -/
 theorem S_eq_Sm (B : Mat) (t : ℕ) (U : Fin t → Rqc.UG d) :
     Fluct.S B t U = Rqc.vnEntropy (Walk.X B t U) := by
   rw [vnEntropy_of_isHermitian (Fluct.isHermitian_X B t U)]

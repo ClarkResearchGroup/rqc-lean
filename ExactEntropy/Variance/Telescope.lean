@@ -6,7 +6,7 @@ import RqcLean.Probability.Integrable
 
 The walk `X_t` is an `Rqc.Chain` (`Walk/Chain.lean`): `G = U(d)`, `μ = haarU`, `φ = step B`.  With
 `step B u Y = Bᴴ uᴴ Y u B` this file names its Markov operator in the notation of the variance tower:
-* `P1 B f Y = ∫ f (step B u Y) du` (`= Chain.markovOp haarU (step B) f Y`, `P1_eq_kernel`);
+* `P1 B f Y = ∫ f (step B u Y) du` (`= Chain.markovOp haarU (step B) f Y`, `P1_eq_markovOp`);
 * `Pk B f k = P^k f` (`= Chain.markovOpPow haarU (step B) k f`; `Pk_succ`: first step innermost,
   `Pk_succ'`: last step outermost);
 * `cvar B f Y`, the variance of one step from `Y` (`= Chain.cvar`, `cvar_eq`);
@@ -33,26 +33,26 @@ variable {d : ℕ} (B : Matrix (Fin d) (Fin d) ℂ)
 
 /-- `P f (Y) = ∫ f (Bᴴ uᴴ Y u B) du` -/
 def P1 (f : Matrix (Fin d) (Fin d) ℂ → ℝ) (Y : Matrix (Fin d) (Fin d) ℂ) : ℝ :=
-  ∫ u, f (HaarTwirl.step B u Y) ∂haarU
+  ∫ u, f (HaarStep.step B u Y) ∂haarU
 
 /-- `P^k f` -/
 def Pk (f : Matrix (Fin d) (Fin d) ℂ → ℝ) (k : ℕ) : Matrix (Fin d) (Fin d) ℂ → ℝ :=
-  Chain.markovOpPow haarU (HaarTwirl.step B) k f
+  Chain.markovOpPow haarU (HaarStep.step B) k f
 
 /-- conditional variance of one step from `Y` -/
 def cvar (f : Matrix (Fin d) (Fin d) ℂ → ℝ) (Y : Matrix (Fin d) (Fin d) ℂ) : ℝ :=
-  ∫ u, f (HaarTwirl.step B u Y) ^ 2 ∂haarU - (P1 B f Y) ^ 2
+  ∫ u, f (HaarStep.step B u Y) ^ 2 ∂haarU - (P1 B f Y) ^ 2
 
 omit B in
 /-- variance of `h` under the path measure -/
 def pvar (t : ℕ) (h : (Fin t → UG d) → ℝ) : ℝ :=
   ∫ V, h V ^ 2 ∂Walk.P t - (∫ V, h V ∂Walk.P t) ^ 2
 
-theorem P1_eq_kernel (f : Matrix (Fin d) (Fin d) ℂ → ℝ) :
-    P1 B f = Chain.markovOp haarU (HaarTwirl.step B) f := rfl
+theorem P1_eq_markovOp (f : Matrix (Fin d) (Fin d) ℂ → ℝ) :
+    P1 B f = Chain.markovOp haarU (HaarStep.step B) f := rfl
 
 theorem cvar_eq (f : Matrix (Fin d) (Fin d) ℂ → ℝ) :
-    cvar B f = Chain.cvar haarU (HaarTwirl.step B) f := rfl
+    cvar B f = Chain.cvar haarU (HaarStep.step B) f := rfl
 
 variable {B}
 
@@ -74,7 +74,7 @@ theorem pvar_eq {t : ℕ} {h : (Fin t → UG d) → ℝ} (hh : Continuous h) :
 theorem integral_X_succ {g : Matrix (Fin d) (Fin d) ℂ → ℝ}
     (hg : ∀ t, Continuous fun V => g (Walk.X B t V)) (t : ℕ) :
     ∫ V, g (Walk.X B (t + 1) V) ∂Walk.P (t + 1)
-      = ∫ V, ∫ u, g (HaarTwirl.step B u (Walk.X B t V)) ∂haarU ∂Walk.P t := by
+      = ∫ V, ∫ u, g (HaarStep.step B u (Walk.X B t V)) ∂haarU ∂Walk.P t := by
   rw [Walk.integral_X_eq_chain B g (t + 1),
     Chain.integral_chain_succ (Walk.chainIntegrable_of_continuous_X B hg (t + 1))]
   exact (Walk.integral_X_eq_chain B (P1 B g) t).symm
@@ -98,8 +98,8 @@ theorem var_telescope {f : Matrix (Fin d) (Fin d) ℂ → ℝ}
   have e1 := Walk.integral_X_eq_chain B (fun y => f y ^ 2) t
   have e2 := Walk.integral_X_eq_chain B f t
   have e3 : ∀ j, ∫ V, cvar B (Pk B f (t - 1 - j)) (Walk.X B j V) ∂Walk.P j
-      = ∫ g, Chain.cvar haarU (HaarTwirl.step B) (Chain.markovOpPow haarU (HaarTwirl.step B) (t - 1 - j) f)
-          (Chain.chain (HaarTwirl.step B) 1 j g) ∂(Measure.pi fun _ : Fin j => haarU) :=
+      = ∫ g, Chain.cvar haarU (HaarStep.step B) (Chain.markovOpPow haarU (HaarStep.step B) (t - 1 - j) f)
+          (Chain.chain (HaarStep.step B) 1 j g) ∂(Measure.pi fun _ : Fin j => haarU) :=
     fun j => Walk.integral_X_eq_chain B (cvar B (Pk B f (t - 1 - j))) j
   simp_rw [e3]
   rw [← h]

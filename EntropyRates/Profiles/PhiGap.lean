@@ -3,7 +3,7 @@ import EntropyRates.Profiles.PhiG
 /-!
 # Finite-`d` versus limiting first-order profile
 
-`φ_d(τ) = −Rate3.Phi τ d = τ(d−1)/(3d²(d+2)) + (τ/d²) Σ_{j=1}^{d−1} (d−j)(dj−2)/(d²−4) e^{−τj/d}`.
+`φ_d(τ) = −FirstOrderTerm.Phi τ d = τ(d−1)/(3d²(d+2)) + (τ/d²) Σ_{j=1}^{d−1} (d−j)(dj−2)/(d²−4) e^{−τj/d}`.
 Main result: `|φ_d(τ) − φ(τ)| ≤ τ/(2d²)` for `d ≥ 16`, `τ > 0`
 (proof: notes/derivations/phi_gap/phi_gap.tex, with sharper/simpler constants below).
 
@@ -26,7 +26,7 @@ Write `D = d`, `h = 1/D`, `w_j = e^{−τ j/D}`, `f(x) = x(1−x)e^{−τx}`, `S
 
 open Real Finset
 
-namespace Final
+namespace Profiles
 
 namespace PhiGap
 
@@ -395,7 +395,7 @@ lemma phi_identity (τ : ℝ) (n : ℕ) (hn : 2 ≤ n) :
 end PhiGap
 
 theorem abs_Phi_add_phiC_le (d : ℕ) (hd : 16 ≤ d) (τ : ℝ) (hτ : 0 < τ) :
-    |Rate3.Phi τ d + phiC τ| ≤ τ / (2 * (d : ℝ) ^ 2) := by
+    |FirstOrderTerm.Phi τ d + phiC τ| ≤ τ / (2 * (d : ℝ) ^ 2) := by
   obtain ⟨n, rfl⟩ : ∃ n, d = n + 1 := ⟨d - 1, by omega⟩
   have hn : 15 ≤ n := by omega
   have hPhi := PhiGap.phi_identity τ n (by omega)
@@ -403,7 +403,7 @@ theorem abs_Phi_add_phiC_le (d : ℕ) (hd : 16 ≤ d) (τ : ℝ) (hτ : 0 < τ) 
   have hSw := PhiGap.Sw_nonneg hτ n (by omega)
   have hQl := PhiGap.sumB_sub_Sw_ge hτ n
   rw [PhiGap.sum_Icc_B] at hQl
-  unfold Rate3.Phi
+  unfold FirstOrderTerm.Phi
   simp only [Nat.add_sub_cancel]
   push_cast
   rw [hPhi]
@@ -457,4 +457,4 @@ theorem abs_Phi_add_phiC_le (d : ℕ) (hd : 16 ≤ d) (τ : ℝ) (hτ : 0 < τ) 
         mul_le_mul_of_nonneg_left habs (by positivity)
     _ = τ / (2 * D ^ 2) := by field_simp
 
-end Final
+end Profiles

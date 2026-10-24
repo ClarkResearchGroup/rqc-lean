@@ -68,7 +68,7 @@ theorem chain_succ_last (K : ι → Mat d) (t : ℕ) (X : Mat d) (V : Fin (t + 1
 def Pstep (K : ι → Mat d) (f : Mat d → ℝ) (Y : Mat d) : ℝ := ∫ u, f (effStep K u Y) ∂haarU
 
 /-- `Pstep` is the Markov operator `Rqc.Chain.markovOp` of the effect step -/
-theorem Pstep_eq_kernel (K : ι → Mat d) : Pstep K = Chain.markovOp haarU (effStep K) := rfl
+theorem Pstep_eq_markovOp (K : ι → Mat d) : Pstep K = Chain.markovOp haarU (effStep K) := rfl
 
 theorem measurable_effStep_pair (K : ι → Mat d) :
     Measurable fun p : Mat d × UG d => effStep K p.2 p.1 :=

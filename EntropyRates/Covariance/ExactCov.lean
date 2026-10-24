@@ -32,7 +32,7 @@ open scoped ComplexOrder
 
 noncomputable section
 
-namespace Rate
+namespace Covariance
 
 variable {d : ℕ} (B : Matrix (Fin d) (Fin d) ℂ)
 
@@ -101,7 +101,7 @@ variable {k : ℕ} (B : Matrix (Fin (k + 2)) (Fin (k + 2)) ℂ)
 
 /-- **Proposition exactcov** (`d = k + 2`). The note's 1-indexed labels: `m = 1, 2` carry the
 weights `n_{(2)}(H_{d+1} − 3/2)`, `n_{(1,1)}(H_{d−1} − 2)`; `m ≥ 3` carry `w1 d m`
-(`lem:weights1`, `Rate.hasDerivAt_c1_*`). Proof: `Dhat_mul_Z`, `hasDerivAt_E_master1`,
+(`lem:weights1`, `Covariance.hasDerivAt_c1_*`). Proof: `Dhat_mul_Z`, `hasDerivAt_E_master1`,
 `E_master1`, the weights, and `HasDerivAt.unique` (template: `Walk.E_Dhat`). -/
 theorem exactCov (hB : IsUnit B.det) (t : ℕ) {Ψ1' Ψ2' : ℝ}
     (h1 : HasDerivAt (fun n => Rqc.Spectral.psi (labL (k + 2) 0 n) (Bᴴ * B)) Ψ1' 1)
@@ -462,4 +462,4 @@ theorem covB_eq_brownian {k : ℕ} (τ : ℝ) :
   field_simp
   ring
 
-end Rate
+end Covariance

@@ -19,14 +19,14 @@ noncomputable section
 
 namespace ExactEntropyStatement
 
-/-- **Theorem Var1 (Tier 1), unconditional.** For `2 ≤ d` and `‖C‖ ≤ 1/33`:
+/-- **Theorem Var1 (`log²` bound), unconditional.** For `2 ≤ d` and `‖C‖ ≤ 1/33`:
 `Var S_t ≤ 138 t ε² log² d / d` for every `t`. -/
 def TheoremVar1Final : Prop :=
   ∀ (d : ℕ) (B : Matrix (Fin d) (Fin d) ℂ), 2 ≤ d → ε B ≤ 1 / 33 → ∀ t : ℕ,
     ∫ V, (S B t V - ∫ W, S B t W ∂pathMeasure t) ^ 2 ∂pathMeasure t
       ≤ 138 * t * ε B ^ 2 * Real.log d ^ 2 / d
 
-/-- **Theorem Var2 (Tier 2), unconditional.** For `tr(BᴴB) = d`, `16 ≤ d` and `‖C‖ ≤ 1/33`,
+/-- **Theorem Var2 (moment bound), unconditional.** For `tr(BᴴB) = d`, `16 ≤ d` and `‖C‖ ≤ 1/33`,
 with `τ = κ t` and `θτ = d²ε²t/(d²−1)`:
 `Var S_t ≤ θτ(1+τ)/d² · e^{3τ/d} · (277 + 68.1 log²(1+τ) + (τ/d)(17.4 + 5.9 log d + 2.53 log² d))`. -/
 def TheoremVar2Final : Prop :=

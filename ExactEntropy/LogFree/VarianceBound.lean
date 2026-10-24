@@ -7,12 +7,12 @@ import RqcLean.Spectral.PowerSums
 /-!
 # LogFree/VarianceBound: the log-free variance bound (`od_note.tex`, Theorem var)
 
-* `od_scalar`: `g ≤ Γ`, `m ≤ M`, `Γ ≥ 56.44`, `56.44 M ≤ (1-ε)⁻² Γ` ⇒
+* `scalar_bound`: `g ≤ Γ`, `m ≤ M`, `Γ ≥ 56.44`, `56.44 M ≤ (1-ε)⁻² Γ` ⇒
   `interBound' d τ ε g m ≤ τ Γ (1 + 2.04 ε)²/d²` (`Lam'_mono`, `Scalar.kappa0_le`);
-* **`var_S_od`**: for `tr BᴴB = d`, `16 ≤ d`, `ε ≤ 1/33` and every `t`, with `τ = κ t`,
+* **`var_S_logFree`**: for `tr BᴴB = d`, `16 ≤ d`, `ε ≤ 1/33` and every `t`, with `τ = κ t`,
   `Var S_t ≤ τ Γ(τ) (1 + 2.04 ε)²/d²`, `Γ(τ) = 56.44 (1+τ) e^{6.65 τ/d}`.
 
-A copy of `Route2.var_S_route2` with the moment inputs replaced by `Od.EdG_le` and `Od.Em2n_le`.
+A copy of `ThetaFree.var_S_thetaFree` with the moment inputs replaced by `LogFree.EdG_le` and `LogFree.Em2n_le`.
 The ε-constant is `2.04` (not the note's `2.01`), see `od_formal_plan.md` §0.2.
 -/
 
@@ -22,14 +22,14 @@ open scoped ComplexOrder
 
 noncomputable section
 
-namespace Od
+namespace LogFree
 
-open Variance Route2
+open Variance ThetaFree
 
 /-- `V_S(τ) = τ Γ(τ) (1 + 2.04 ε)²/d²` -/
 def VS3 (d ε τ : ℝ) : ℝ := τ * Gam3 d τ * (1 + 2.04 * ε) ^ 2 / d ^ 2
 
-theorem od_scalar (d τ ε g m Γ M : ℝ) (hd : 16 ≤ d) (hτ : 0 ≤ τ) (hε0 : 0 ≤ ε)
+theorem scalar_bound (d τ ε g m Γ M : ℝ) (hd : 16 ≤ d) (hτ : 0 ≤ τ) (hε0 : 0 ≤ ε)
     (hε : ε ≤ 1 / 33) (hg : g ≤ Γ) (hm : m ≤ M)
     (hΓ : 56.44 ≤ Γ) (hM : M * 56.44 ≤ bEps ε * Γ) :
     interBound' d τ ε g m ≤ τ * Γ * (1 + 2.04 * ε) ^ 2 / d ^ 2 := by
@@ -82,7 +82,7 @@ theorem m2_to_M (d τ' τ ε : ℝ) (hd : 0 < d) (h0 : 0 ≤ τ') (h : τ' ≤ �
   linarith
 
 /-- **log-free variance bound**: `Var S_t ≤ τ Γ(τ) (1 + 2.04 ε)²/d²`, `τ = κ t`. -/
-theorem var_S_od (hd : 16 ≤ d) (B : Mat)
+theorem var_S_logFree (hd : 16 ≤ d) (B : Mat)
     (htr : (Bᴴ * B).trace.re = d) (hε : Rqc.PowerSums.ε (Setting.stepC B) ≤ 1 / 33) (t : ℕ) :
     pvar t (Rqc.vnEntropy ∘ Walk.X B t) ≤
       VS3 d (Rqc.PowerSums.ε (Setting.stepC B)) (Rqc.PowerSums.κ d (Setting.stepC B) * t) := by
@@ -139,7 +139,7 @@ theorem var_S_od (hd : 16 ≤ d) (B : Mat)
   calc pvar t (Rqc.vnEntropy ∘ Walk.X B t) ≤ _ := hS
     _ ≤ interBound' d τ ε (d * IG) (d * Iq) := hcomb
     _ ≤ τ * Gam3 d τ * (1 + 2.04 * ε) ^ 2 / d ^ 2 :=
-        od_scalar d τ ε _ _ _ _ hdR hτ0 hε0 hε hg hm hΓ hM
+        scalar_bound d τ ε _ _ _ _ hdR hτ0 hε0 hε hg hm hΓ hM
     _ = VS3 d ε τ := rfl
 
-end Od
+end LogFree

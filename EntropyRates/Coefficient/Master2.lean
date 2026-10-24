@@ -31,7 +31,7 @@ The label identities `labM2_zero_one = δ+(3)`, `labM2_one_one = labM11_zero_one
 `labM11_two_one = δ+(1³)` and the pivot forms of the new labels (`psi_labM2_eq`, …) are in
 `Rqc.Spectral` (`RqcLean/Spectral/PartitionPivots.lean`).
 
-Templates: `Rate.Master1` (the base-`p₁` version: `sum_mul_alternant_staircase`, `master1_pointwise`,
+Templates: `Covariance.Master1` (the base-`p₁` version: `sum_mul_alternant_staircase`, `master1_pointwise`,
 `master1_simple`, `master1`, `E_master1`, `hasDerivAt_E_master1`, `psi_labL_eq`, `hasDerivAt_psi_labL`).
 -/
 
@@ -43,7 +43,7 @@ open Rqc.Spectral (lab2 lab11 labM2 labM11)
 
 noncomputable section
 
-namespace Rate2
+namespace Coefficient
 
 variable {d : ℕ}
 
@@ -108,7 +108,7 @@ theorem master2_simple (hd : 2 ≤ d) {y : Fin d → ℝ}
   rw [← Finset.sum_div, ← Finset.sum_div, ← add_div, ← h, mul_div_cancel_right₀ _ hδ]
 
 /-- **Lemma master2** (l. 204–216): `(tr X)² tr Xⁿ = Σ_{μ,m} c^μ_m(n) ψ_{δ+μ+ne_m}(X)`, `X ≻ 0`, `n ∈ ℝ`
-(density + continuity, `Rqc.Spectral.eq_of_simple`, as `Rate.master1`) -/
+(density + continuity, `Rqc.Spectral.eq_of_simple`, as `Covariance.master1`) -/
 theorem master2 (hd : 2 ≤ d) {X : Matrix (Fin d) (Fin d) ℂ}
     (hX : X.PosDef) (n : ℝ) :
     Rqc.specSum id X ^ 2 * Rqc.specSum (fun x => x ^ n) X
@@ -155,7 +155,7 @@ theorem E_master2 (hd : 2 ≤ d) (hB : IsUnit B.det) (t : ℕ) (n : ℝ) :
   rfl
 
 /-- `∂_n E[(tr X_t)² tr X_tⁿ]|_{n=1} = E[(tr X_t)² tr X_t log X_t]` (`Rqc.hasDerivAt_integral_mul_specSum_rpow`
-with the weight `(tr X_t)² ≤ (d·winHi)²`; template `Rate.hasDerivAt_E_master1`) -/
+with the weight `(tr X_t)² ≤ (d·winHi)²`; template `Covariance.hasDerivAt_E_master1`) -/
 theorem hasDerivAt_E_master2 (hB : IsUnit B.det) (t : ℕ) :
     HasDerivAt
       (fun n : ℝ => ∫ U, Rqc.specSum id (Walk.X B t U) ^ 2
@@ -172,7 +172,7 @@ theorem hasDerivAt_E_master2 (hB : IsUnit B.det) (t : ℕ) :
         (Rqc.abs_specSum_id_le (Walk.winLo_pos B t).le (Walk.X_mem_specIn B hB t U)) 2) 1
   simpa only [Real.rpow_one] using h
 
-/-- `d³ D̂ Z² = (tr X)² · tr X log X` (definitions of `Walk.Dhat`, `Walk.Z`; template `Rate.Dhat_mul_Z`) -/
+/-- `d³ D̂ Z² = (tr X)² · tr X log X` (definitions of `Walk.Dhat`, `Walk.Z`; template `Covariance.Dhat_mul_Z`) -/
 theorem Dhat_mul_Zsq (t : ℕ) (U : Fin t → Rqc.UG d) :
     (d : ℝ) ^ 3 * (Walk.Dhat B t U * Walk.Z B t U ^ 2)
       = Rqc.specSum id (Walk.X B t U) ^ 2
@@ -186,4 +186,4 @@ theorem Dhat_mul_Zsq (t : ℕ) (U : Fin t → Rqc.UG d) :
 
 end process
 
-end Rate2
+end Coefficient

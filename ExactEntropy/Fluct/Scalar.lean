@@ -9,17 +9,17 @@ import Mathlib.LinearAlgebra.Vandermonde -- W4a: keeps the import closure of the
 /-!
 # Scalar glue for the fluctuation channel (blueprint §6)
 
-Pure real-variable lemmas used by `Fluct/Process.lean` (namespaces `Core`, `FluctGlue`, `CChannel`):
+Pure real-variable lemmas used by `Fluct/Process.lean` (namespace `Fluct`):
 
-* `Core.geom_le_arith` — AM–GM `(∏ y_i)^{1/d} ≤ (Σ y_i)/d` (determinant floor `lem:det-floor`);
-* `FluctGlue.Λ0_le` — `-(t/d) Σ log(1+c_i) ≤ 0.511 τ` for `Σ c = 0`, `ε ≤ 1/33`;
-* `FluctGlue.V_le_Vb` — the closed form of `Var Z` is at most `FluctSimple.Vb d τ`;
-* `CChannel.zeta_nonneg_of_close` — `ζ ≥ 0` whenever `|ζ − ζ̂| ≤ 13κε/d²` (Lemma m2, Step 1).
+* `Fluct.geom_le_arith` — AM–GM `(∏ y_i)^{1/d} ≤ (Σ y_i)/d` (determinant floor `lem:det-floor`);
+* `Fluct.Λ0_le` — `-(t/d) Σ log(1+c_i) ≤ 0.511 τ` for `Σ c = 0`, `ε ≤ 1/33`;
+* `Fluct.V_le_Vb` — the closed form of `Var Z` is at most `FluctSimple.Vb d τ`;
+* `Fluct.zeta_nonneg_of_close` — `ζ ≥ 0` whenever `|ζ − ζ̂| ≤ 13κε/d²` (Lemma m2, Step 1).
 -/
 
 open Real Finset
 
-namespace Core
+namespace Fluct
 
 
 /-- AM–GM for positive vectors: `(∏ y_i)^{1/d} ≤ (Σ y_i)/d`. -/
@@ -31,10 +31,7 @@ theorem geom_le_arith {d : ℕ} (hd : 0 < d) (y : Fin d → ℝ) (hy : ∀ i, 0 
   calc (∏ i, y i) ^ (1 / (d : ℝ)) ≤ ∑ i, 1 / (d : ℝ) * y i := h
     _ = (∑ i, y i) / d := by rw [← Finset.mul_sum]; ring
 
-
-end Core
-
-namespace FluctGlue
+section DetFloor
 
 open Rqc.PowerSums
 
@@ -78,7 +75,7 @@ theorem Λ0_le {d : ℕ} (hd2 : 2 ≤ d) (c : Fin d → ℝ) (hc0 : ∑ i, c i =
   rw [div_le_div_iff₀ hd0 (by positivity)]
   nlinarith [hkey2]
 
-/-! ## Target 1: `Core.core`'s `V` (in `S, Q` form, `S = d`, `Q = d + p₂`) is at most `Vb d τ`. -/
+/-! ## Target 1: `Fluct.core`'s `V` (in `S, Q` form, `S = d`, `Q = d + p₂`) is at most `Vb d τ`. -/
 
 theorem V_le_Vb (d : ℝ) (hd2 : 2 ≤ d) (p2 : ℝ) (hp0 : 0 ≤ p2) (hp2d : p2 ≤ d * (d - 1)) (t : ℕ) :
     let τ := (t:ℝ) * d * p2 / (d^2 - 1)
@@ -94,10 +91,7 @@ theorem V_le_Vb (d : ℝ) (hd2 : 2 ≤ d) (p2 : ℝ) (hp0 : 0 ≤ p2) (hp2d : p2
   rw [heq1, heq2]
   exact h
 
-
-end FluctGlue
-
-namespace CChannel
+end DetFloor
 
 /-! ## Positivity of `ζ_μ` from Step 1 -/
 
@@ -119,4 +113,4 @@ theorem zeta_nonneg_of_close (d κ ε ζ cμ : ℝ) (hd : 9 ≤ d) (hκ0 : 0 ≤
   nlinarith
 
 
-end CChannel
+end Fluct

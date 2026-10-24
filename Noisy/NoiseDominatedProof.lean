@@ -9,6 +9,8 @@ Proof of `NoisyStatement.CorollaryN`. Fix `x, δ > 0`, put `u = eˣ − 1` (so `
 `ρ = v♯/((d+1)(1−p))`. By Theorem N(2) the probability is at most
 `F_n = (ȳ_n + c) e^{Γ'_n}/((1/2)² u) + (e^{Γ'_n} − 1)/(1/2)²`, `Γ'_n = ρ_n (1 + ȳ_n (2 + log(1/c)))`, for all `t`,
 and `F_n → 4c/u ≤ δ/2 < δ`.
+
+Headline label: `NoisyStatement.corollaryN` (the file-to-label table is in `Noisy/Proof.lean`).
 -/
 
 open Matrix MeasureTheory Rqc Filter Topology

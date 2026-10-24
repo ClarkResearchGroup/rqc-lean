@@ -36,7 +36,7 @@ exactly the integrand of `jensen_N` with `Y := push V N₀`, `Y′ := push V N�
   `C′ = cj U C`, the hypothesis `hD` of `IncrTwirl.EU_D_sq_le`; together with `trace_Gam`,
   `Y0_isHermitian`, `trace_Y0`, `trace_Y0_sq`, `trace_Gam_sq`, `q_le_one`.
 
-*Import note.* `IncrTwirl` and `Gradient` both declare `Route2.continuous_trace_re`, so they cannot be
+*Import note.* `IncrTwirl` and `Gradient` both declare `ThetaFree.continuous_trace_re`, so they cannot be
 imported together; this file therefore does not import `IncrTwirl`, and `D_hs_le` is stated for a
 general Hermitian `C′` with `ptBound` unfolded.  With `C′ = cj U C` its right side is definitionally
 `ptBound ((Mfr F)ᴴ * Mfr F) (Y0 F) C q G δ ε U ^ 2` (checked against a verbatim copy of the
@@ -49,7 +49,7 @@ open scoped ComplexOrder
 
 noncomputable section
 
-namespace Route2
+namespace ThetaFree
 
 variable {d : ℕ}
 
@@ -620,4 +620,4 @@ theorem D_hs_le (hd : 0 < d) {F C' : Mat} (hF : IsUnit F.det) (hC : C'.IsHermiti
   rw [Nw_eq_frobSq_Dinc, ← Rqc.hs_sq]
   exact pow_le_pow_left₀ (Rqc.hs_nonneg _) (hs_Dinc_le hd hF hC hε0 hε1 hlo hhi) 2
 
-end Route2
+end ThetaFree

@@ -25,7 +25,7 @@ Contents:
   `m2n_swap` etc. (`f (F Fᴴ) = f (Fᴴ F)`);
 * bounds for `X ≻ 0`: `1 ≤ m2n ≤ d`, `m2n² ≤ m3n ≤ d²`, `0 < mhn ≤ 1`;
 * regularity: `continuousOn_m2n/m3n/mhn` on `specIn a b` (`0 < a`), `WinReg_m2n/m3n/mhn`;
-* the frame (Route2 `Increment`): `Γ = (Mfr F)ᴴ Mfr F`, `a = re tr(Γ C′)`:
+* the frame (`ThetaFree/Increment`): `Γ = (Mfr F)ᴴ Mfr F`, `a = re tr(Γ C′)`:
   `m2n_step : m2n (Fᴴ(1+C′)F) = d re tr((Γ(1+C′))²)/(1+a)²`,
   `m3n_step : m3n (Fᴴ(1+C′)F) = d² re tr((Γ(1+C′))³)/(1+a)³`,
   `m2n_frame`, `m3n_frame` (the `C′ = 0` case, `m̃_n(ρ) = d^{n−1} tr Γⁿ`), and the centred forms
@@ -40,7 +40,7 @@ open scoped ComplexOrder
 
 noncomputable section
 
-namespace Od
+namespace LogFree
 
 variable {d : ℕ}
 
@@ -49,7 +49,7 @@ local notation "Mat" => Matrix (Fin d) (Fin d) ℂ
 /-! ## Definitions -/
 
 /-- `m̃₂(X/tr X) = d tr X²/(tr X)²` -/
-def m2n (X : Mat) : ℝ := (d : ℝ) * Route2.qf X
+def m2n (X : Mat) : ℝ := (d : ℝ) * ThetaFree.qf X
 
 /-- `m̃₃(X/tr X) = d² tr X³/(tr X)³` -/
 def m3n (X : Mat) : ℝ := (d : ℝ) ^ 2 * (X * X * X).trace.re / X.trace.re ^ 3
@@ -58,7 +58,7 @@ def m3n (X : Mat) : ℝ := (d : ℝ) ^ 2 * (X * X * X).trace.re / X.trace.re ^ 3
 def mhn (X : Mat) : ℝ := Rqc.specSum Real.sqrt X / Real.sqrt ((d : ℝ) * X.trace.re)
 
 theorem m2n_def (X : Mat) : m2n X = (d : ℝ) * (X * X).trace.re / X.trace.re ^ 2 := by
-  unfold m2n Route2.qf; ring
+  unfold m2n ThetaFree.qf; ring
 
 /-! ## Eigenvalue forms -/
 
@@ -138,7 +138,7 @@ theorem specSum_spectral (f : ℝ → ℝ) : Rqc.IsSpectral (Rqc.specSum (d := d
     simp [Rqc.specSum, hX, hY]
 
 theorem m2n_spectral : Rqc.IsSpectral (m2n (d := d)) := by
-  intro Q hQ X; unfold m2n; rw [Route2.qf_spectral Q hQ X]
+  intro Q hQ X; unfold m2n; rw [ThetaFree.qf_spectral Q hQ X]
 
 theorem m3n_spectral : Rqc.IsSpectral (m3n (d := d)) := by
   intro Q hQ X
@@ -179,10 +179,10 @@ private theorem sum_pos' : 0 < ∑ i, hX.1.eigenvalues i :=
 
 omit hd in
 theorem m2n_nonneg : 0 ≤ m2n X :=
-  mul_nonneg (Nat.cast_nonneg _) (Route2.qf_nonneg hX.1)
+  mul_nonneg (Nat.cast_nonneg _) (ThetaFree.qf_nonneg hX.1)
 
 theorem m2n_le : m2n X ≤ d :=
-  mul_le_of_le_one_right (Nat.cast_nonneg _) (Route2.qf_le_one hX hd)
+  mul_le_of_le_one_right (Nat.cast_nonneg _) (ThetaFree.qf_le_one hX hd)
 
 theorem one_le_m2n : 1 ≤ m2n X := by
   rw [m2n_def, Rqc.trace_sq_eq_sum hX.1, Rqc.trace_re_eq_sum hX.1]
@@ -265,7 +265,7 @@ end bounds
 
 theorem continuousOn_m2n {a b : ℝ} (ha : 0 < a) :
     ContinuousOn (m2n (d := d)) (Rqc.specIn a b) :=
-  continuousOn_const.mul (Route2.continuousOn_qf ha)
+  continuousOn_const.mul (ThetaFree.continuousOn_qf ha)
 
 theorem continuous_trace_cube_re : Continuous fun X : Mat => (X * X * X).trace.re :=
   Complex.continuous_re.comp
@@ -346,7 +346,7 @@ theorem trace_add_cube (A K : Mat) :
 
 section frame
 
-open Route2
+open ThetaFree
 
 variable {F : Matrix (Fin d) (Fin d) ℂ}
 
@@ -518,14 +518,14 @@ theorem exists_frame {Y : Mat} (hY : Y.PosDef) : ∃ F : Mat, IsUnit F.det ∧ Y
 `C′ = cj u C = u C uᴴ` -/
 theorem spectral_step_frame {f : Mat → ℝ} (hf : Rqc.IsSpectral f) {B C : Mat}
     (hBB : B * Bᴴ = 1 + C) (F : Mat) (u : Rqc.UG d) :
-    f (HaarTwirl.step B u (F * Fᴴ)) = f (Fᴴ * (1 + Rqc.cj u C) * F) := by
+    f (HaarStep.step B u (F * Fᴴ)) = f (Fᴴ * (1 + Rqc.cj u C) * F) := by
   set J := Fᴴ * (u : Mat) * B
-  have h1 : HaarTwirl.step B u (F * Fᴴ) = Jᴴ * J := by
+  have h1 : HaarStep.step B u (F * Fᴴ) = Jᴴ * J := by
     rw [Variance.step_eq]
     simp only [J, conjTranspose_mul, conjTranspose_conjTranspose, Matrix.star_eq_conjTranspose,
       Matrix.mul_assoc]
   have h2 : J * Jᴴ = Fᴴ * (1 + Rqc.cj u C) * F := by
-    rw [Route2.cj_eq_Cu, ← Route2.unitary_one_add, ← hBB]
+    rw [ThetaFree.cj_eq_Cu, ← ThetaFree.unitary_one_add, ← hBB]
     simp only [J, conjTranspose_mul, conjTranspose_conjTranspose, Matrix.mul_assoc]
   rw [h1, ← hf.swap, h2]
 
@@ -535,4 +535,4 @@ theorem P1_frame {f : Mat → ℝ} (hf : Rqc.IsSpectral f) {B C : Mat}
   unfold Variance.P1
   exact integral_congr_ae (Filter.Eventually.of_forall fun u => spectral_step_frame hf hBB F u)
 
-end Od
+end LogFree

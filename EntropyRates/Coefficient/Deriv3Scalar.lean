@@ -5,7 +5,7 @@ import RqcLean.Analysis.Monotone
 # Helpers for `Coefficient/Deriv3.lean`, part a: scalar bounds (Lemma 5.3 of rate_note2, l. 510–582)
 
 * one-variable Taylor bounds: `d3_taylorA` (`(1+u)³log(1+u)`, `0 ≤ R ≤ u⁴/(4(1−e))`), `d3_taylor2`
-  (`(1+u)²log(1+u)`, `−u⁴/(12(1−e)²) ≤ R ≤ 0`); `(1+x)log(1+x)` is `CChannel.pm1F_bounds`;
+  (`(1+u)²log(1+u)`, `−u⁴/(12(1−e)²) ≤ R ≤ 0`); `(1+x)log(1+x)` is `OneStep.pm1F_bounds`;
 * scalar pointwise bounds (all variables real, `e ≤ 1/33`): `d3_ptA`, `d3_ptB`, `d3_ptC`, `d3_ptE`,
   `d3_ptD` — the integrand minus an explicit degree-`≤ 3` polynomial is bounded by `e²` times a
   degree-2 expression (`u = C̃₀₀`, `w = C̃₁₁`, `s = C̃₂₂`, `a = |C̃₀₁|²`, `b = |C̃₀₂|² + |C̃₁₂|²`,
@@ -14,7 +14,7 @@ import RqcLean.Analysis.Monotone
 
 open MeasureTheory Matrix Rqc Real
 noncomputable section
-namespace Rate2
+namespace Coefficient
 
 macro "d3conv" : tactic => `(tactic| first | rfl | (funext y; simp; done) | (funext y; simp; ring1) | ring1 | (simp only [Pi.pow_apply]; field_simp; ring1) | (simp only [Pi.pow_apply]; field_simp; done) | (field_simp; ring1) | (field_simp; done) | (simp; ring1) | (simp; done) | (simp; field_simp; ring1))
 
@@ -306,7 +306,7 @@ theorem d3_ptC {e u w a : ℝ} (he : e ≤ 1 / 33) (hu : |u| ≤ e) (hw : |w| �
   have he0 : 0 ≤ e := (abs_nonneg u).trans hu
   have h1u : 0 < 1 + u := by linarith [(abs_le.1 hu).1]
   obtain ⟨hR2a, hR2b⟩ := d3_taylor2 (by linarith : e < 1) hu
-  obtain ⟨hF1a, hF1b⟩ := CChannel.pm1F_bounds (by linarith : e < 1) hu
+  obtain ⟨hF1a, hF1b⟩ := OneStep.pm1F_bounds (by linarith : e < 1) hu
   have t1 := d3_C_t1 he hu hw hR2a hR2b
   have t3 := d3_C_t3 he hu ha hF1a hF1b
   have t2 : |u ^ 3 * w / 3| ≤ 1 / 3 * (e ^ 2 * u ^ 2) := by
@@ -319,10 +319,10 @@ theorem d3_ptC {e u w a : ℝ} (he : e ≤ 1 / 33) (hu : |u| ≤ e) (hw : |w| �
   have hid : (1 + u) ^ 2 * (1 + w - a / (1 + u)) * Real.log (1 + u)
         - (u + 3 / 2 * u ^ 2 + u ^ 3 / 3 + u * w + 3 / 2 * (u ^ 2 * w) - u * a)
       = (1 + w) * ((1 + u) ^ 2 * Real.log (1 + u) - u - 3 / 2 * u ^ 2 - u ^ 3 / 3)
-        + u ^ 3 * w / 3 - a * (u ^ 2 / 2 - u ^ 3 / 6 + CChannel.pm1F u) := by
+        + u ^ 3 * w / 3 - a * (u ^ 2 / 2 - u ^ 3 / 6 + OneStep.pm1F u) := by
     have : (1 + u) ^ 2 * (1 + w - a / (1 + u)) = (1 + w) * (1 + u) ^ 2 - a * (1 + u) := by
       field_simp
-    rw [this, CChannel.pm1F]; ring
+    rw [this, OneStep.pm1F]; ring
   rw [hid]
   have hsum := (abs_sub _ _).trans (add_le_add (abs_add_le _ _) le_rfl)
     |>.trans (add_le_add (add_le_add t1 t2) t3)
@@ -424,22 +424,22 @@ theorem d3_B_cubic {e u w δ : ℝ} (he : e ≤ 1 / 33) (hu : |u| ≤ e) (hw : |
 
 /-- the `(1+x)log(1+x)` remainder at `x = v/(1+u)`: `0 ≤ (1+u)²F(x) ≤ 0.0972 e² v²` -/
 theorem d3_B_rem {e u v : ℝ} (he : e ≤ 1 / 33) (hu : |u| ≤ e) (hv : |v| ≤ 34 / 33 * e) :
-    0 ≤ (1 + u) ^ 2 * CChannel.pm1F (v / (1 + u))
-      ∧ (1 + u) ^ 2 * CChannel.pm1F (v / (1 + u)) ≤ 0.09722 * (e ^ 2 * v ^ 2) := by
+    0 ≤ (1 + u) ^ 2 * OneStep.pm1F (v / (1 + u))
+      ∧ (1 + u) ^ 2 * OneStep.pm1F (v / (1 + u)) ≤ 0.09722 * (e ^ 2 * v ^ 2) := by
   have he0 : 0 ≤ e := (abs_nonneg u).trans hu
   obtain ⟨hu1, hu2⟩ := abs_le.1 hu
   have h1u : 0 < 1 + u := by linarith
   have hx : |v / (1 + u)| ≤ 17 / 16 * e := by
     rw [abs_div, abs_of_pos h1u, div_le_iff₀ h1u]
     nlinarith [mul_nonneg he0 (by linarith : (0 : ℝ) ≤ u + e)]
-  obtain ⟨hF0, hF1⟩ := CChannel.pm1F_bounds (by linarith : 17 / 16 * e < 1) hx
+  obtain ⟨hF0, hF1⟩ := OneStep.pm1F_bounds (by linarith : 17 / 16 * e < 1) hx
   refine ⟨mul_nonneg (sq_nonneg _) hF0, ?_⟩
   set x := v / (1 + u) with hxdef
   have hx2 : x ^ 2 ≤ (17 / 16 * e) ^ 2 := by
     rw [← sq_abs]; exact pow_le_pow_left₀ (abs_nonneg _) hx 2
   have hvx : (1 + u) ^ 2 * x ^ 2 = v ^ 2 := by rw [hxdef]; field_simp
   have h12 : 0 < 12 * (1 - 17 / 16 * e) := by linarith
-  calc (1 + u) ^ 2 * CChannel.pm1F x ≤ (1 + u) ^ 2 * (x ^ 4 / (12 * (1 - 17 / 16 * e))) :=
+  calc (1 + u) ^ 2 * OneStep.pm1F x ≤ (1 + u) ^ 2 * (x ^ 4 / (12 * (1 - 17 / 16 * e))) :=
         mul_le_mul_of_nonneg_left hF1 (sq_nonneg _)
     _ = v ^ 2 * x ^ 2 / (12 * (1 - 17 / 16 * e)) := by rw [← hvx]; ring
     _ ≤ v ^ 2 * (17 / 16 * e) ^ 2 / (12 * (1 - 17 / 16 * e)) :=
@@ -464,13 +464,13 @@ theorem d3_ptB {e u w a : ℝ} (he : e ≤ 1 / 33) (hu : |u| ≤ e) (hw : |w| �
   rw [hx]
   have hF : (1 + (w + δ) / (1 + u)) * Real.log (1 + (w + δ) / (1 + u))
       = (w + δ) / (1 + u) + ((w + δ) / (1 + u)) ^ 2 / 2 - ((w + δ) / (1 + u)) ^ 3 / 6
-        + CChannel.pm1F ((w + δ) / (1 + u)) := by rw [CChannel.pm1F]; ring
+        + OneStep.pm1F ((w + δ) / (1 + u)) := by rw [OneStep.pm1F]; ring
   rw [hF]
   have hid : (1 + u) ^ 2 * ((w + δ) / (1 + u) + ((w + δ) / (1 + u)) ^ 2 / 2
-        - ((w + δ) / (1 + u)) ^ 3 / 6 + CChannel.pm1F ((w + δ) / (1 + u)))
+        - ((w + δ) / (1 + u)) ^ 3 / 6 + OneStep.pm1F ((w + δ) / (1 + u)))
         - (w + 2 * (u * w) - a + u ^ 2 * w - u * a + w ^ 2 / 2 + w ^ 2 * u - w * a - w ^ 3 / 6)
       = δ ^ 2 / 2 - ((w + δ) ^ 3 / (1 + u) - w ^ 3) / 6
-        + (1 + u) ^ 2 * CChannel.pm1F ((w + δ) / (1 + u)) := by
+        + (1 + u) ^ 2 * OneStep.pm1F ((w + δ) / (1 + u)) := by
     rw [hδdef]; field_simp; ring
   rw [hid]
   have hc := d3_B_cubic he hu hw hδ
@@ -486,9 +486,9 @@ theorem d3_ptB {e u w a : ℝ} (he : e ≤ 1 / 33) (hu : |u| ≤ e) (hw : |w| �
     refine mul_le_mul_of_nonneg_left (hv2.trans ?_) (sq_nonneg e)
     nlinarith
   have h1 : |δ ^ 2 / 2 - ((w + δ) ^ 3 / (1 + u) - w ^ 3) / 6
-        + (1 + u) ^ 2 * CChannel.pm1F ((w + δ) / (1 + u))|
+        + (1 + u) ^ 2 * OneStep.pm1F ((w + δ) / (1 + u))|
       ≤ δ ^ 2 / 2 + |(w + δ) ^ 3 / (1 + u) - w ^ 3| / 6
-        + (1 + u) ^ 2 * CChannel.pm1F ((w + δ) / (1 + u)) := by
+        + (1 + u) ^ 2 * OneStep.pm1F ((w + δ) / (1 + u)) := by
     refine (abs_add_le _ _).trans ?_
     rw [abs_of_nonneg hr0]
     refine add_le_add ((abs_sub _ _).trans ?_) le_rfl
@@ -560,12 +560,12 @@ theorem d3_D_cub {e s β b x δ2 : ℝ} (he0 : 0 ≤ e) (hs : |s| ≤ e) (hβ0 :
 /-- the `(1+x)log(1+x)` remainder of `Φ_d` -/
 theorem d3_D_rem {e x D2 : ℝ} (he : e ≤ 1 / 33) (hx : |x| ≤ 33 / 32 * e)
     (hD : |D2| ≤ (34 / 33) ^ 2) :
-    |D2 * CChannel.pm1F x| ≤ 0.09712 * (e ^ 2 * x ^ 2) := by
-  obtain ⟨hF0, hF1⟩ := CChannel.pm1F_bounds (by linarith : 33 / 32 * e < 1) hx
+    |D2 * OneStep.pm1F x| ≤ 0.09712 * (e ^ 2 * x ^ 2) := by
+  obtain ⟨hF0, hF1⟩ := OneStep.pm1F_bounds (by linarith : 33 / 32 * e < 1) hx
   have hx2 : x ^ 2 ≤ (33 / 32 * e) ^ 2 := by
     rw [← sq_abs]; exact pow_le_pow_left₀ (abs_nonneg _) hx 2
   have h12 : 0 < 12 * (1 - 33 / 32 * e) := by linarith
-  have hF2 : CChannel.pm1F x ≤ 0.09149 * (e ^ 2 * x ^ 2) := by
+  have hF2 : OneStep.pm1F x ≤ 0.09149 * (e ^ 2 * x ^ 2) := by
     refine hF1.trans ?_
     rw [div_le_iff₀ h12]
     have h4 : x ^ 4 ≤ (33 / 32 * e) ^ 2 * x ^ 2 := by
@@ -631,13 +631,13 @@ theorem d3_ptD {e u w s a b Q R : ℝ} (he : e ≤ 1 / 33) (hu : |u| ≤ e) (hw 
   rw [hD2]
   have hD2b : |1 + δ2| ≤ (34 / 33) ^ 2 := by
     refine (abs_add_le _ _).trans ?_; rw [abs_one]; nlinarith
-  have hF : (1 + x) * Real.log (1 + x) = x + x ^ 2 / 2 - x ^ 3 / 6 + CChannel.pm1F x := by
-    rw [CChannel.pm1F]; ring
+  have hF : (1 + x) * Real.log (1 + x) = x + x ^ 2 / 2 - x ^ 3 / 6 + OneStep.pm1F x := by
+    rw [OneStep.pm1F]; ring
   rw [hF]
-  have hid : (1 + δ2) * (x + x ^ 2 / 2 - x ^ 3 / 6 + CChannel.pm1F x) - (1 + δ2) * x
+  have hid : (1 + δ2) * (x + x ^ 2 / 2 - x ^ 3 / 6 + OneStep.pm1F x) - (1 + δ2) * x
         - ((s ^ 2 - 2 * (s * b) + (s ^ 2 * u + s ^ 2 * w)) / 2 - s ^ 3 / 6)
       = (-2 * s * (β - b) + β ^ 2 + δ * s ^ 2 - 2 * δ2 * s * β + δ2 * β ^ 2) / 2
-        - (δ2 * x ^ 3 - β * (x ^ 2 + x * s + s ^ 2)) / 6 + (1 + δ2) * CChannel.pm1F x := by
+        - (δ2 * x ^ 3 - β * (x ^ 2 + x * s + s ^ 2)) / 6 + (1 + δ2) * OneStep.pm1F x := by
     rw [hxdef, hδ2def]; ring
   rw [hid]
   have t1 := d3_D_rho he0 he hs hβ0 hβ1 hβe hβb hδ hδ2
@@ -646,7 +646,7 @@ theorem d3_ptD {e u w s a b Q R : ℝ} (he : e ≤ 1 / 33) (hu : |u| ≤ e) (hw 
   have hx2 : e ^ 2 * x ^ 2 ≤ e ^ 2 * (s ^ 2 + 65 / 1024 * b) :=
     mul_le_mul_of_nonneg_left (d3_D_x2 he0 he hs hβ0 hβ1 hβe) (sq_nonneg e)
   have hsum : |(-2 * s * (β - b) + β ^ 2 + δ * s ^ 2 - 2 * δ2 * s * β + δ2 * β ^ 2) / 2
-        - (δ2 * x ^ 3 - β * (x ^ 2 + x * s + s ^ 2)) / 6 + (1 + δ2) * CChannel.pm1F x|
+        - (δ2 * x ^ 3 - β * (x ^ 2 + x * s + s ^ 2)) / 6 + (1 + δ2) * OneStep.pm1F x|
       ≤ e ^ 2 * (7.379 * b + s ^ 2) / 2 + e ^ 2 * (67 / 32 * x ^ 2 + 3.2903 * b) / 6
         + 0.09712 * (e ^ 2 * x ^ 2) := by
     refine (abs_add_le _ _).trans (add_le_add ((abs_sub _ _).trans (add_le_add ?_ ?_)) t3)
@@ -657,4 +657,4 @@ theorem d3_ptD {e u w s a b Q R : ℝ} (he : e ≤ 1 / 33) (hu : |u| ≤ e) (hw 
   have := mul_nonneg (sq_nonneg e) (sq_nonneg s)
   linarith
 
-end Rate2
+end Coefficient

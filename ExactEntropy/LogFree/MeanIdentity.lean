@@ -7,20 +7,20 @@ import ExactEntropy.Walk.Moments
 
 For the monitored process (`Walk.P t`, `Walk.Z`, `Walk.Dhat`, `Fluct.S`) with `S = log d + log Z − D̂/Z`:
 
-* `Od.mean_identity`:  `E S = log d − E D̂ + E[Z log Z] + ∫ (Z − 1)(E S − S)`
+* `LogFree.mean_identity`:  `E S = log d − E D̂ + E[Z log Z] + ∫ (Z − 1)(E S − S)`
   (the last term is `Cov(Z, log d − S)`);
-* `Od.mean_offset_le`: `|E S − (log d − E D̂)| ≤ E(Z−1)² + √(E(Z−1)² · Var S)`, `Var S = pvar t (Fluct.S B t)`;
-* `Od.mean_offset_le'`: the same with `E(Z−1)² ≤ Vz`, `Var S ≤ VS` supplied.
+* `LogFree.mean_offset_le`: `|E S − (log d − E D̂)| ≤ E(Z−1)² + √(E(Z−1)² · Var S)`, `Var S = pvar t (Fluct.S B t)`;
+* `LogFree.mean_offset_le'`: the same with `E(Z−1)² ≤ Vz`, `Var S ≤ VS` supplied.
 
-The measure-theoretic core is proved for an abstract probability space (`Od.abstract_identity`,
-`Od.abstract_offset_le`), using `z − 1 ≤ z log z ≤ z (z − 1)` and Cauchy–Schwarz via the discriminant.
+The measure-theoretic core is proved for an abstract probability space (`LogFree.abstract_identity`,
+`LogFree.abstract_offset_le`), using `z − 1 ≤ z log z ≤ z (z − 1)` and Cauchy–Schwarz via the discriminant.
 -/
 
 open MeasureTheory Real Matrix
 
 noncomputable section
 
-namespace Od
+namespace LogFree
 
 section abstract
 
@@ -231,4 +231,4 @@ theorem mean_offset_le' (hd : 0 < d) (hB : IsUnit B.det) (htr : (Bᴴ * B).trace
 
 end walk
 
-end Od
+end LogFree

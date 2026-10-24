@@ -4,7 +4,7 @@ import ExactEntropy.Statement
 # Concentration of `S_t` around the leading profile (self-contained statement)
 
 This file imports **only** `ExactEntropy/Statement.lean`.  Combining the second-order mean
-estimate `Theorem4` with the Tier-2 variance bound `TheoremVar2Final` via Chebyshev's inequality:
+estimate `Theorem4` with the moment variance bound `TheoremVar2Final` via Chebyshev's inequality:
 with `τ = κ t`,
 
   `P(|S_t − (log d − D(τ))| ≥ x) ≤ V / (x − β)²`   for every `x > β`,

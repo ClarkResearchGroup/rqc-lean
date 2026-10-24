@@ -13,7 +13,7 @@ import RqcLean.Haar.Twirl3
 
 For the step matrix `A = Setting.stepMat B` the values `ζ_μ = ψ_{δ+μ}(A)` (`Rqc.Spectral.psi`) at the
 degree-three partitions `μ = (3), (2,1), (1³)`, as pivot integrals and in closed form. Notation (l. 451–457):
-`U` Haar, `C̃ = UCU†`, `u = C̃₀₀`, `w = C̃₁₁`, `c = C̃₀₁` (0-indexed), pivots `π_m = Rate.piv c m` of
+`U` Haar, `C̃ = UCU†`, `u = C̃₀₀`, `w = C̃₁₁`, `c = C̃₀₁` (0-indexed), pivots `π_m = OneStep.piv c m` of
 `I + C̃`; `y = Rqc.DiagMoments.yP = κ(d−1)/d²`.
 
 * the definitions `zeta3`, `zeta21`, `zeta111`;
@@ -36,7 +36,7 @@ open Rqc.Spectral (labM2_zero_one labM2_one_one labM11_two_one psi_labM2_eq psi_
 
 noncomputable section
 
-namespace Rate2
+namespace OneStep
 
 section bridges
 
@@ -59,29 +59,29 @@ theorem zeta3_eq_integral (hd : 1 ≤ d) :
   rw [← labM2_zero_one, Setting.psi_stepMat, psi_labM2_zero_eq]
   refine integral_congr_ae (ae_of_all _ fun V => ?_)
   dsimp only
-  rw [Rate.pivots_zero_stepEig, show (1 : ℝ) + 2 = ((3 : ℕ) : ℝ) by norm_num, Real.rpow_natCast]
+  rw [OneStep.pivots_zero_stepEig, show (1 : ℝ) + 2 = ((3 : ℕ) : ℝ) by norm_num, Real.rpow_natCast]
 
 theorem zeta21_eq_integral (hd : 2 ≤ d) :
     zeta21 B = ∫ U, (1 + (Rqc.Cubic.Ct (Setting.stepC B) U ⟨0, by omega⟩ ⟨0, by omega⟩).re) ^ 2
-        * Rate.piv (Setting.stepC B) 1 (by omega) U ∂haarU := by
+        * OneStep.piv (Setting.stepC B) 1 (by omega) U ∂haarU := by
   obtain ⟨k, rfl⟩ : ∃ k, d = k + 2 := ⟨d - 2, by omega⟩
   unfold zeta21
   rw [← labM2_one_one, Setting.psi_stepMat, psi_labM2_eq _ _ (by simp)]
   refine integral_congr_ae (ae_of_all _ fun V => ?_)
   simp only [Real.rpow_one]
-  rw [Rate.pivots_zero_stepEig, Rate.cj_stepEig]
+  rw [OneStep.pivots_zero_stepEig, OneStep.cj_stepEig]
   rfl
 
 theorem zeta111_eq_integral (hd : 3 ≤ d) :
     zeta111 B = ∫ U, (1 + (Rqc.Cubic.Ct (Setting.stepC B) U ⟨0, by omega⟩ ⟨0, by omega⟩).re)
-        * Rate.piv (Setting.stepC B) 1 (by omega) U * Rate.piv (Setting.stepC B) 2 (by omega) U
+        * OneStep.piv (Setting.stepC B) 1 (by omega) U * OneStep.piv (Setting.stepC B) 2 (by omega) U
       ∂haarU := by
   obtain ⟨k, rfl⟩ : ∃ k, d = k + 3 := ⟨d - 3, by omega⟩
   unfold zeta111
   rw [← labM11_two_one, Setting.psi_stepMat, psi_labM11_eq _ _ (by show 2 ≤ 2 % (k + 3); rw [Nat.mod_eq_of_lt (by omega)])]
   refine integral_congr_ae (ae_of_all _ fun V => ?_)
   simp only [Real.rpow_one]
-  rw [Rate.pivots_zero_stepEig, Rate.cj_stepEig]
+  rw [OneStep.pivots_zero_stepEig, OneStep.cj_stepEig]
   rfl
 
 end bridges
@@ -108,29 +108,29 @@ private theorem os3_schurPivot_two {k : ℕ} (M : Matrix (Fin (k + 3)) (Fin (k +
 
 variable {k : ℕ} (c : Fin (k + 3) → ℝ) (U : UG (k + 3))
 
-theorem piv_zero : Rate.piv c 0 (by omega) U = 1 + (Rqc.Cubic.Ct c U 0 0).re := by
-  simp [Rate.piv, Rqc.schurPivot, dotProduct, CChannel.pivCt, Rqc.Cubic.Ct, Rqc.Cubic.Dm]
+theorem piv_zero : OneStep.piv c 0 (by omega) U = 1 + (Rqc.Cubic.Ct c U 0 0).re := by
+  simp [OneStep.piv, Rqc.schurPivot, dotProduct, OneStep.pivCt, Rqc.Cubic.Ct, Rqc.Cubic.Dm]
 
 /-- `1 + u > 0` for `ε < 1` -/
 private theorem os3_one_add_u_pos {d : ℕ} (c : Fin d → ℝ) (U : UG d) (hε : Rqc.PowerSums.ε c < 1)
     (j : Fin d) : 0 < 1 + (Rqc.Cubic.Ct c U j j).re := by
-  have := CChannel.pivA_diag_re_le U c (Rqc.PowerSums.abs_le_eps c) j
+  have := OneStep.pivA_diag_re_le U c (Rqc.PowerSums.abs_le_eps c) j
   have h := (abs_le.1 this).1
-  change 0 < 1 + (CChannel.pivCt U c j j).re
+  change 0 < 1 + (OneStep.pivCt U c j j).re
   linarith
 
 /-- `Δ₂ = π₀π₁ = (1+u)(1+w) − |c|²` (so `(1+u)x₁ = w + uw − |c|²`, l. 525) -/
 theorem piv_prod_two (hε : Rqc.PowerSums.ε c < 1) :
-    Rate.piv c 0 (by omega) U * Rate.piv c 1 (by omega) U
+    OneStep.piv c 0 (by omega) U * OneStep.piv c 1 (by omega) U
       = (1 + (Rqc.Cubic.Ct c U 0 0).re) * (1 + (Rqc.Cubic.Ct c U 1 1).re)
         - ‖Rqc.Cubic.Ct c U 0 1‖ ^ 2 := by
   have hu := os3_one_add_u_pos c U hε 0
-  rw [piv_zero, Rate.piv_one]
+  rw [piv_zero, OneStep.piv_one]
   field_simp
 
 /-- `Δ₃ = π₀π₁π₂ = 1 + Σ_{i<3} C̃_ii + Σ_{i<j<3}(C̃_iiC̃_jj − |C̃_ij|²) + det C̃_{[3]}` (l. 476) -/
 theorem piv_prod_three (hε : Rqc.PowerSums.ε c < 1) :
-    Rate.piv c 0 (by omega) U * Rate.piv c 1 (by omega) U * Rate.piv c 2 (by omega) U
+    OneStep.piv c 0 (by omega) U * OneStep.piv c 1 (by omega) U * OneStep.piv c 2 (by omega) U
       = 1 + ((Rqc.Cubic.Ct c U 0 0).re + (Rqc.Cubic.Ct c U 1 1).re + (Rqc.Cubic.Ct c U 2 2).re)
         + ((Rqc.Cubic.Ct c U 0 0).re * (Rqc.Cubic.Ct c U 1 1).re - ‖Rqc.Cubic.Ct c U 0 1‖ ^ 2
           + (Rqc.Cubic.Ct c U 0 0).re * (Rqc.Cubic.Ct c U 2 2).re - ‖Rqc.Cubic.Ct c U 0 2‖ ^ 2
@@ -146,11 +146,11 @@ theorem piv_prod_three (hε : Rqc.PowerSums.ε c < 1) :
   set z := Rqc.Cubic.Ct c U 1 2
   have hx : Rqc.Cubic.Ct c U 1 0 = star x := (Rqc.Cubic.Ct_star c U 0 1).symm
   have hy : Rqc.Cubic.Ct c U 2 0 = star y := (Rqc.Cubic.Ct_star c U 0 2).symm
-  have hMd : ∀ i : Fin (k + 3), (1 + CChannel.pivCt U c) i i
+  have hMd : ∀ i : Fin (k + 3), (1 + OneStep.pivCt U c) i i
       = ((1 + (Rqc.Cubic.Ct c U i i).re : ℝ) : ℂ) := fun i => by
     rw [Matrix.add_apply, Matrix.one_apply_eq, Complex.ofReal_add, Complex.ofReal_one,
       Rqc.Cubic.Ct_diag_real]
-  have hMo : ∀ i j : Fin (k + 3), i ≠ j → (1 + CChannel.pivCt U c) i j = Rqc.Cubic.Ct c U i j :=
+  have hMo : ∀ i j : Fin (k + 3), i ≠ j → (1 + OneStep.pivCt U c) i j = Rqc.Cubic.Ct c U i j :=
     fun i j h => by rw [Matrix.add_apply, Matrix.one_apply_ne h, zero_add]
   have h01 : (0 : Fin (k + 3)) ≠ 1 := by
     intro h; have := congrArg Fin.val h; simp at this
@@ -161,29 +161,29 @@ theorem piv_prod_three (hε : Rqc.PowerSums.ε c < 1) :
     intro h; have := congrArg Fin.val h
     simp only [Fin.val_one, Fin.val_two] at this; omega
   set D := (1 + a) * (1 + b) - ‖x‖ ^ 2 with hD
-  have hdet : (1 + CChannel.pivCt U c) 0 0 * (1 + CChannel.pivCt U c) 1 1
-      - (1 + CChannel.pivCt U c) 0 1 * (1 + CChannel.pivCt U c) 1 0 = ((D : ℝ) : ℂ) := by
+  have hdet : (1 + OneStep.pivCt U c) 0 0 * (1 + OneStep.pivCt U c) 1 1
+      - (1 + OneStep.pivCt U c) 0 1 * (1 + OneStep.pivCt U c) 1 0 = ((D : ℝ) : ℂ) := by
     rw [hMd, hMd, hMo _ _ h01, hMo _ _ h01.symm, hx, hD, Complex.star_def, Complex.mul_conj',
       ← Complex.ofReal_pow]
     push_cast; ring
   have hDne : D ≠ 0 := by
-    have h := CChannel.pivA_det_topLeft_ne_zero U c (Rqc.PowerSums.abs_le_eps c) hε 2 (by omega)
+    have h := OneStep.pivA_det_topLeft_ne_zero U c (Rqc.PowerSums.abs_le_eps c) hε 2 (by omega)
     have e0 : (Fin.castLE (by omega : 2 ≤ k + 3) (0 : Fin 2)) = 0 := by ext; simp
     have e1 : (Fin.castLE (by omega : 2 ≤ k + 3) (1 : Fin 2)) = 1 := by ext; simp
     rw [← Rqc.topLeft_one_add, Matrix.det_fin_two] at h
     simp only [Rqc.topLeft, e0, e1] at h
     rw [hdet] at h
     exact_mod_cast h
-  have hp2 : Rate.piv c 2 (by omega) U = 1 + e - D⁻¹ * ((1 + b) * ‖y‖ ^ 2 + (1 + a) * ‖z‖ ^ 2
+  have hp2 : OneStep.piv c 2 (by omega) U = 1 + e - D⁻¹ * ((1 + b) * ‖y‖ ^ 2 + (1 + a) * ‖z‖ ^ 2
       - 2 * (x * z * star y).re) := by
-    have m00 : (1 + CChannel.pivCt U c) 0 0 = ((1 + a : ℝ) : ℂ) := hMd 0
-    have m11 : (1 + CChannel.pivCt U c) 1 1 = ((1 + b : ℝ) : ℂ) := hMd 1
-    have m22 : (1 + CChannel.pivCt U c) 2 2 = ((1 + e : ℝ) : ℂ) := hMd 2
-    have m01 : (1 + CChannel.pivCt U c) 0 1 = x := hMo _ _ h01
-    have m10 : (1 + CChannel.pivCt U c) 1 0 = star x := (hMo _ _ h01.symm).trans hx
-    have m02 : (1 + CChannel.pivCt U c) 0 2 = y := hMo _ _ h02
-    have m12 : (1 + CChannel.pivCt U c) 1 2 = z := hMo _ _ h12
-    unfold Rate.piv
+    have m00 : (1 + OneStep.pivCt U c) 0 0 = ((1 + a : ℝ) : ℂ) := hMd 0
+    have m11 : (1 + OneStep.pivCt U c) 1 1 = ((1 + b : ℝ) : ℂ) := hMd 1
+    have m22 : (1 + OneStep.pivCt U c) 2 2 = ((1 + e : ℝ) : ℂ) := hMd 2
+    have m01 : (1 + OneStep.pivCt U c) 0 1 = x := hMo _ _ h01
+    have m10 : (1 + OneStep.pivCt U c) 1 0 = star x := (hMo _ _ h01.symm).trans hx
+    have m02 : (1 + OneStep.pivCt U c) 0 2 = y := hMo _ _ h02
+    have m12 : (1 + OneStep.pivCt U c) 1 2 = z := hMo _ _ h12
+    unfold OneStep.piv
     rw [os3_schurPivot_two, hdet, Ring.inverse_eq_inv', ← Complex.ofReal_inv, m00, m11, m22, m01, m10,
       m02, m12]
     simp only [Complex.sub_re, Complex.ofReal_re, Complex.add_re,
@@ -232,7 +232,7 @@ theorem zeta21_val (htr : (Setting.stepMat B).trace.re = d) (hd : 3 ≤ d)
   obtain ⟨k, rfl⟩ : ∃ k, d = k + 3 := ⟨d - 3, by omega⟩
   set c := Setting.stepC B with hc
   have hpt : ∀ U : UG (k + 3), (1 + (Rqc.Cubic.Ct c U ⟨0, by omega⟩ ⟨0, by omega⟩).re) ^ 2
-        * Rate.piv c 1 (by omega) U
+        * OneStep.piv c 1 (by omega) U
       = 1 + (2 * (Rqc.Cubic.Ct c U 0 0).re + ((Rqc.Cubic.Ct c U 0 0).re ^ 2
         + ((Rqc.Cubic.Ct c U 1 1).re + (2 * ((Rqc.Cubic.Ct c U 0 0).re * (Rqc.Cubic.Ct c U 1 1).re)
         + ((Rqc.Cubic.Ct c U 0 0).re ^ 2 * (Rqc.Cubic.Ct c U 1 1).re
@@ -240,7 +240,7 @@ theorem zeta21_val (htr : (Setting.stepMat B).trace.re = d) (hd : 3 ≤ d)
     intro U
     have h2 := piv_prod_two c U hε
     rw [piv_zero] at h2
-    change (1 + (Rqc.Cubic.Ct c U 0 0).re) ^ 2 * Rate.piv c 1 (by omega) U = _
+    change (1 + (Rqc.Cubic.Ct c U 0 0).re) ^ 2 * OneStep.piv c 1 (by omega) U = _
     rw [pow_two, mul_assoc, h2]
     ring
   simp_rw [hpt]
@@ -274,7 +274,7 @@ theorem zeta111_val (htr : (Setting.stepMat B).trace.re = d) (hd : 3 ≤ d)
   obtain ⟨k, rfl⟩ : ∃ k, d = k + 3 := ⟨d - 3, by omega⟩
   set c := Setting.stepC B with hc
   have hpt : ∀ U : UG (k + 3), (1 + (Rqc.Cubic.Ct c U ⟨0, by omega⟩ ⟨0, by omega⟩).re)
-        * Rate.piv c 1 (by omega) U * Rate.piv c 2 (by omega) U
+        * OneStep.piv c 1 (by omega) U * OneStep.piv c 2 (by omega) U
       = 1 + ((Rqc.Cubic.Ct c U 0 0).re + (Rqc.Cubic.Ct c U 1 1).re + (Rqc.Cubic.Ct c U 2 2).re)
         + ((Rqc.Cubic.Ct c U 0 0).re * (Rqc.Cubic.Ct c U 1 1).re - ‖Rqc.Cubic.Ct c U 0 1‖ ^ 2
           + (Rqc.Cubic.Ct c U 0 0).re * (Rqc.Cubic.Ct c U 2 2).re - ‖Rqc.Cubic.Ct c U 0 2‖ ^ 2
@@ -314,4 +314,4 @@ theorem zeta111_val (htr : (Setting.stepMat B).trace.re = d) (hd : 3 ≤ d)
 
 end deg3
 
-end Rate2
+end OneStep

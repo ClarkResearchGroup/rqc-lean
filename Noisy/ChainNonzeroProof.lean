@@ -15,6 +15,8 @@ import Mathlib.Algebra.Polynomial.Roots
   `tr Φ*(u†Xu) = tr(L' u† X u) = ∑ᵢⱼ λᵢ μⱼ |(B† u A)ⱼᵢ|²`, so the set lies in `{u | (B† u A)_{j₀ i₀} = 0}`.
 * `measure_chain_eq_zero_aux`: induction on `t` is `Rqc.Chain.ae_chain_mem` for the invariant cone of positive
   semidefinite matrices and the measurable set `{X ≠ 0}`.
+
+Headline labels: `NoisyStatement.chainNonzero`, `NoisyStatement.theoremN2'`, `NoisyStatement.corollaryN'` (the file-to-label table is in `Noisy/Proof.lean`).
 -/
 
 open Matrix MeasureTheory Rqc Filter Topology Polynomial

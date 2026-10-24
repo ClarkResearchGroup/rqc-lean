@@ -42,7 +42,7 @@ open scoped ComplexOrder
 
 noncomputable section
 
-namespace Route2
+namespace ThetaFree
 
 open Variance
 
@@ -60,7 +60,7 @@ theorem push_zero (B : Mat) (V : Fin 0 → Rqc.UG d) (Y : Mat) : push B 0 V Y = 
   simp [push, Walk.W]
 
 theorem push_cons (B : Mat) (k : ℕ) (u : Rqc.UG d) (V : Fin k → Rqc.UG d) (Y : Mat) :
-    push B (k + 1) (Fin.cons u V) Y = HaarTwirl.step B u (push B k V Y) := by
+    push B (k + 1) (Fin.cons u V) Y = HaarStep.step B u (push B k V Y) := by
   unfold push
   rw [Walk.W_cons, step_eq]
   simp only [conjTranspose_mul, Matrix.star_eq_conjTranspose, Matrix.mul_assoc]
@@ -98,9 +98,9 @@ theorem Pk_eq_integral {f : Mat → ℝ} (hf : WinReg f) {B : Mat} (hB : IsUnit 
     exact (hf a' b' ha').1.comp_continuous (continuous_push_left B s Y) fun U => hm Y hab U
   have h0 : ∀ V : Fin 0 → Rqc.UG d, push B 0 V Y = Y := fun V => push_zero B V Y
   have hs : ∀ (t : ℕ) (u : Rqc.UG d) (V : Fin t → Rqc.UG d),
-      push B (t + 1) (Fin.cons u V) Y = HaarTwirl.step B u (push B t V Y) :=
+      push B (t + 1) (Fin.cons u V) Y = HaarStep.step B u (push B t V Y) :=
     fun t u V => push_cons B t u V Y
-  show Chain.markovOpPow Rqc.haarU (HaarTwirl.step B) k f Y = _
+  show Chain.markovOpPow Rqc.haarU (HaarStep.step B) k f Y = _
   rw [← Chain.integral_chain
     (Chain.ChainIntegrable.of_continuous_process (X := fun t V => push B t V Y) h0 hs hc) k]
   exact (Chain.integral_eq_chain (X := fun t V => push B t V Y) h0 hs f k).symm
@@ -199,4 +199,4 @@ theorem EU_swap (k : ℕ) {Φ : Rqc.UG d → (Fin k → Rqc.UG d) → ℝ}
     ∫ u, ∫ V, Φ u V ∂Walk.P k ∂Rqc.haarU = ∫ V, ∫ u, Φ u V ∂Rqc.haarU ∂Walk.P k :=
   integral_integral_swap (hΦ.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _))
 
-end Route2
+end ThetaFree

@@ -11,7 +11,7 @@ import RqcLean.Haar.DiagMoments
 # Rate note 3, §7: the boundary terms in `q(τ/d²)K + bε²` form (l. 321–352)
 
 `d = k + 3`, `D = d`, `τ = tau3 B t`, `q = |p₃|/p₂`. Restatements of rate_note2 Prop. 6.2 (A)–(C)
-(`Rate2.abs_GA_le` …) and rate note Prop. 6.1 (`Δ_I`, `Δ_II`, `Δ_IV`; cf. `Rate.abs_ΔI_le`) keeping the
+(`Coefficient.abs_GA_le` …) and rate note Prop. 6.1 (`Δ_I`, `Δ_II`, `Δ_IV`; cf. `Covariance.abs_ΔI_le`) keeping the
 factor `τ/d²`:
 
 | term | `q`-part (units `τq/d²`) | `ε²`-part | Lean |
@@ -19,7 +19,7 @@ factor `τ/d²`:
 | `G_A/d³` | `1.652(1.118 + log d)` | `0.1164` | `GA_q` |
 | `G_B/d³` | `3.727` | `0.3931` | `GB_q` |
 | `G_C/d³` | `0.551` | `0.2346` | `GC_q` |
-| `Δ_I/d²` | `0` | `0.01707` | `dI_q` (**proved** from `Rate.abs_ΔI_le`) |
+| `Δ_I/d²` | `0` | `0.01707` | `dI_q` (**proved** from `Covariance.abs_ΔI_le`) |
 | `Δ_II/d²` | `1.081` | `0.2297` | `dII_q` |
 | `t(g₁ − κ(d−1)/(2d²))` | `1/3` | `0.01143` | `g1_q` |
 | `W₂(ζ₂^t − z₂)` | `1` | `0.2714` | `W2_q` |
@@ -30,14 +30,14 @@ note's `0.2345` (`G_C`) and `0.2296` (`Δ_II`) were rounded down (`0.234515`, `0
 Proofs: `GA_q`, `GB_q`, `GC_q` are in `FirstOrderTerm/BoundaryG.lean` (imported; the chains of rate_note2 Prop. 6.2
 with `ξ/d = τ/d²` kept symbolic); `dII_q` follows the rate note's `Δ_II` bound with the `q`-terms of `r₁`, `r₂`
 kept as `τq/d²` (`dII_q_aux`, stated for `k + 2`); `g1_q` from `g1_exact`; `W2_q` from `drift` at `m = 2`
-(`W₂x₂σ₂ = τ/(d(d+2))`). None of `Rate2.abs_GA_le/GB/GC_le` is needed for `Main.main_eps2`.
+(`W₂x₂σ₂ = τ/(d(d+2))`). None of `Coefficient.abs_GA_le/GB/GC_le` is needed for `Main.main_eps2`.
 -/
 
 open Real
 
 noncomputable section
 
-namespace Rate3
+namespace FirstOrderTerm
 
 section dII
 
@@ -49,9 +49,9 @@ set_option maxHeartbeats 800000 in
 theorem dII_q_aux (hB : IsUnit B.det) (htr : (Setting.stepMat B).trace.re = (k + 2 : ℕ))
     (hd : 16 ≤ k + 2) (hε : Rqc.PowerSums.ε (Setting.stepC B) ≤ 1 / 33)
     (hp2 : 0 < Rqc.PowerSums.p (Setting.stepC B) 2) (t : ℕ) (ht : 1 ≤ t)
-    (hτd : Rate.tauB B t ≤ ((k + 2 : ℕ) : ℝ) / 8) :
-    |Rate.ΔII B t| ≤ ((k + 2 : ℕ) : ℝ) ^ 2
-      * (Rate.tauB B t * Rate2.qq (Setting.stepC B) / ((k + 2 : ℕ) : ℝ) ^ 2 * 1.081
+    (hτd : Covariance.tauB B t ≤ ((k + 2 : ℕ) : ℝ) / 8) :
+    |Covariance.ΔII B t| ≤ ((k + 2 : ℕ) : ℝ) ^ 2
+      * (Covariance.tauB B t * Coefficient.qq (Setting.stepC B) / ((k + 2 : ℕ) : ℝ) ^ 2 * 1.081
         + 0.2297 * Rqc.PowerSums.ε (Setting.stepC B) ^ 2) := by
   have hκ0 : 0 < Rqc.PowerSums.κ (k + 2) (Setting.stepC B) := Rqc.PowerSums.κ_pos (by omega) _ hp2
   have hκε : Rqc.PowerSums.κ (k + 2) (Setting.stepC B) ≤ 1.004 * Rqc.PowerSums.ε (Setting.stepC B) ^ 2 :=
@@ -62,17 +62,17 @@ theorem dII_q_aux (hB : IsUnit B.det) (htr : (Setting.stepMat B).trace.re = (k +
   have hqε : |Rqc.PowerSums.p (Setting.stepC B) 3| / Rqc.PowerSums.p (Setting.stepC B) 2
       ≤ Rqc.PowerSums.ε (Setting.stepC B) := by rw [div_le_iff₀ hp2]; exact Rqc.PowerSums.abs_p3_le _
   have hc0 : ∑ i, Setting.stepC B i = 0 := Setting.sum_stepC B htr
-  have hP1 : |Rate.Psi1' B - 3 / 2 * Rqc.DiagMoments.yP (k + 2) (Setting.stepC B)|
-      ≤ Rqc.DiagMoments.yP (k + 2) (Setting.stepC B) * Rate.r1 ((k + 2 : ℕ) : ℝ)
+  have hP1 : |Covariance.Psi1' B - 3 / 2 * Rqc.DiagMoments.yP (k + 2) (Setting.stepC B)|
+      ≤ Rqc.DiagMoments.yP (k + 2) (Setting.stepC B) * Covariance.r1 ((k + 2 : ℕ) : ℝ)
           (|Rqc.PowerSums.p (Setting.stepC B) 3| / Rqc.PowerSums.p (Setting.stepC B) 2)
           (Rqc.PowerSums.ε (Setting.stepC B)) :=
-    Rate.P1 (k := k + 1) (by omega) (Setting.stepC B) hc0 hε hp2
-  have hP2 : |Rate.Psi2' B + Rqc.PowerSums.κ (k + 2) (Setting.stepC B) / (2 * ((k + 2 : ℕ) : ℝ))
+    Covariance.P1 (k := k + 1) (by omega) (Setting.stepC B) hc0 hε hp2
+  have hP2 : |Covariance.Psi2' B + Rqc.PowerSums.κ (k + 2) (Setting.stepC B) / (2 * ((k + 2 : ℕ) : ℝ))
         * (1 + 3 / ((k + 2 : ℕ) : ℝ))|
-      ≤ Rqc.PowerSums.κ (k + 2) (Setting.stepC B) / ((k + 2 : ℕ) : ℝ) * Rate.r2 ((k + 2 : ℕ) : ℝ)
+      ≤ Rqc.PowerSums.κ (k + 2) (Setting.stepC B) / ((k + 2 : ℕ) : ℝ) * Covariance.r2 ((k + 2 : ℕ) : ℝ)
           (|Rqc.PowerSums.p (Setting.stepC B) 3| / Rqc.PowerSums.p (Setting.stepC B) 2)
           (Rqc.PowerSums.ε (Setting.stepC B)) :=
-    Rate.P2 hd (Setting.stepC B) hc0 hε hp2
+    Covariance.P2 hd (Setting.stepC B) hc0 hε hp2
   have hz2 : Walk.zeta2 B = 1 + Rqc.PowerSums.p (Setting.stepC B) 2
       / (((k + 2 : ℕ) : ℝ) * (((k + 2 : ℕ) : ℝ) + 1)) :=
     Fluct.zeta2_stepMat B (by omega) hB htr
@@ -81,21 +81,21 @@ theorem dII_q_aux (hB : IsUnit B.det) (htr : (Setting.stepMat B).trace.re = (k +
     Fluct.zeta11_stepMat B (by omega) hB htr
   have hκp : Rqc.PowerSums.κ (k + 2) (Setting.stepC B) = ((k + 2 : ℕ) : ℝ)
       * Rqc.PowerSums.p (Setting.stepC B) 2 / (((k + 2 : ℕ) : ℝ) ^ 2 - 1) := rfl
-  have hn2 : Rate.n2 k = ((k + 2 : ℕ) : ℝ) * (((k + 2 : ℕ) : ℝ) + 1) / 2 := by
-    unfold Rate.n2; push_cast; ring
-  have hn11 : Rate.n11 k = ((k + 2 : ℕ) : ℝ) * (((k + 2 : ℕ) : ℝ) - 1) / 2 := by
-    unfold Rate.n11; push_cast; ring
+  have hn2 : Covariance.n2 k = ((k + 2 : ℕ) : ℝ) * (((k + 2 : ℕ) : ℝ) + 1) / 2 := by
+    unfold Covariance.n2; push_cast; ring
+  have hn11 : Covariance.n11 k = ((k + 2 : ℕ) : ℝ) * (((k + 2 : ℕ) : ℝ) - 1) / 2 := by
+    unfold Covariance.n11; push_cast; ring
   have hD16 : (16 : ℝ) ≤ ((k + 2 : ℕ) : ℝ) := by exact_mod_cast hd
   have hτd' : Rqc.PowerSums.κ (k + 2) (Setting.stepC B) * t ≤ ((k + 2 : ℕ) : ℝ) / 8 := hτd
   have ht0 : (0 : ℝ) ≤ t := Nat.cast_nonneg t
   have ht1 : (1 : ℝ) ≤ t := by exact_mod_cast ht
-  unfold Rqc.DiagMoments.yP Rate.r1 at hP1
-  unfold Rate.r2 at hP2
-  unfold Rate.ΔII Rate.alphaB Rate.alphaB' Rate.tauB Rate2.qq
+  unfold Rqc.DiagMoments.yP Covariance.r1 at hP1
+  unfold Covariance.r2 at hP2
+  unfold Covariance.ΔII Covariance.alphaB Covariance.alphaB' Covariance.tauB Coefficient.qq
   rw [hz2, hz11, hn2, hn11]
   clear hz2 hz11 hn2 hn11 hc0 hτd
-  generalize Rate.Psi1' B = P at *
-  generalize Rate.Psi2' B = P' at *
+  generalize Covariance.Psi1' B = P at *
+  generalize Covariance.Psi2' B = P' at *
   generalize |Rqc.PowerSums.p (Setting.stepC B) 3| / Rqc.PowerSums.p (Setting.stepC B) 2 = q at *
   generalize Rqc.PowerSums.ε (Setting.stepC B) = ε at *
   generalize Rqc.PowerSums.p (Setting.stepC B) 2 = p at *
@@ -174,8 +174,8 @@ theorem dII_q_aux (hB : IsUnit B.det) (htr : (Setting.stepMat B).trace.re = (k +
       exact mul_le_mul_of_nonneg_left (by linarith) hsκ
     linarith
   -- the two parts
-  have part1 := Rate.cc_DII1 (N := D * (D + 1) / 2) ht (by positivity) hy0 hy1 hP1
-  have part2 := Rate.cc_DII2 (N := D * (D - 1) / 2) ht
+  have part1 := Covariance.cc_DII1 (N := D * (D + 1) / 2) ht (by positivity) hy0 hy1 hP1
+  have part2 := Covariance.cc_DII2 (N := D * (D - 1) / 2) ht
     (div_nonneg (mul_nonneg hD0.le (by linarith)) (by norm_num)) hy'0 (by linarith) hty' hP2 hPM
   have hE : Real.exp (t * y) ≤ 1.1333 :=
     (Real.exp_le_exp.2 hty).trans (by simpa using FluctSimple.exp_eighth)
@@ -283,31 +283,31 @@ end dII
 variable {k : ℕ} (B : Matrix (Fin (k + 3)) (Fin (k + 3)) ℂ) (hB : IsUnit B.det)
   (htr : (Setting.stepMat B).trace.re = (k + 3 : ℕ)) (hd : 16 ≤ k + 3)
   (hε : Rqc.PowerSums.ε (Setting.stepC B) ≤ 1 / 33) (hp2 : 0 < Rqc.PowerSums.p (Setting.stepC B) 2)
-  (t : ℕ) (ht : 1 ≤ t) (hτd : Rate2.tau3 B t ≤ ((k + 3 : ℕ) : ℝ) / 8)
+  (t : ℕ) (ht : 1 ≤ t) (hτd : Coefficient.tau3 B t ≤ ((k + 3 : ℕ) : ℝ) / 8)
 include hB htr hd hε hp2 ht hτd
 
 theorem dI_q :
-    |Rate.ΔI B t| ≤ ((k + 3 : ℕ) : ℝ) ^ 2 * (0.01707 * Rqc.PowerSums.ε (Setting.stepC B) ^ 2) := by
-  have h := Rate.abs_ΔI_le (k := k + 1) B hB htr hd hε hp2 t ht hτd
+    |Covariance.ΔI B t| ≤ ((k + 3 : ℕ) : ℝ) ^ 2 * (0.01707 * Rqc.PowerSums.ε (Setting.stepC B) ^ 2) := by
+  have h := Covariance.abs_ΔI_le (k := k + 1) B hB htr hd hε hp2 t ht hτd
   have hκ := PowerSums.κ_le_eps hd (Setting.stepC B)
   have hD : (0 : ℝ) ≤ ((k + 3 : ℕ) : ℝ) ^ 2 := by positivity
   refine h.trans (mul_le_mul_of_nonneg_left ?_ hD)
   nlinarith
 
 theorem dII_q :
-    |Rate.ΔII B t| ≤ ((k + 3 : ℕ) : ℝ) ^ 2
-      * (Rate2.tau3 B t * Rate2.qq (Setting.stepC B) / ((k + 3 : ℕ) : ℝ) ^ 2 * 1.081
+    |Covariance.ΔII B t| ≤ ((k + 3 : ℕ) : ℝ) ^ 2
+      * (Coefficient.tau3 B t * Coefficient.qq (Setting.stepC B) / ((k + 3 : ℕ) : ℝ) ^ 2 * 1.081
         + 0.2297 * Rqc.PowerSums.ε (Setting.stepC B) ^ 2) :=
   dII_q_aux (k := k + 1) B hB htr hd hε hp2 t ht hτd
 
 set_option linter.unusedSectionVars false in
 theorem g1_q :
-    |t * (Rate.g1 B - Rqc.PowerSums.κ (k + 3) (Setting.stepC B) * (((k + 3 : ℕ) : ℝ) - 1)
+    |t * (Covariance.g1 B - Rqc.PowerSums.κ (k + 3) (Setting.stepC B) * (((k + 3 : ℕ) : ℝ) - 1)
         / (2 * ((k + 3 : ℕ) : ℝ) ^ 2))|
-      ≤ Rate2.tau3 B t * Rate2.qq (Setting.stepC B) / ((k + 3 : ℕ) : ℝ) ^ 2 * (1 / 3)
+      ≤ Coefficient.tau3 B t * Coefficient.qq (Setting.stepC B) / ((k + 3 : ℕ) : ℝ) ^ 2 * (1 / 3)
         + 0.01143 * Rqc.PowerSums.ε (Setting.stepC B) ^ 2 := by
   obtain ⟨ϱ, hϱ0, hϱ1, hg⟩ := g1_exact (k := k + 2) B htr (by omega) hε hp2
-  have hg' : Rate.g1 B = Rqc.PowerSums.κ (k + 3) (Setting.stepC B) * (((k + 3 : ℕ) : ℝ) - 1)
+  have hg' : Covariance.g1 B = Rqc.PowerSums.κ (k + 3) (Setting.stepC B) * (((k + 3 : ℕ) : ℝ) - 1)
       / (2 * ((k + 3 : ℕ) : ℝ) ^ 2)
       * (1 - 2 * qs (Setting.stepC B) / (3 * (((k + 3 : ℕ) : ℝ) + 2)) + ϱ) := hg
   have hqa := abs_qs (Setting.stepC B)
@@ -317,7 +317,7 @@ theorem g1_q :
   have hτd' : Rqc.PowerSums.κ (k + 3) (Setting.stepC B) * t ≤ ((k + 3 : ℕ) : ℝ) / 8 := hτd
   have ht0 : (0 : ℝ) ≤ t := Nat.cast_nonneg t
   rw [hg']
-  unfold Rate2.tau3
+  unfold Coefficient.tau3
   rw [← hqa]
   clear hg hg' hqa hτd
   generalize qs (Setting.stepC B) = Q at *
@@ -359,8 +359,8 @@ theorem g1_q :
 set_option linter.unusedSectionVars false in
 set_option maxHeartbeats 800000 in
 theorem W2_q :
-    |Rate.Wm (k + 3) 2 * (OneStep.zeta B 2 ^ t - Rate.zB (k + 3) (Rate2.tau3 B t) 2)|
-      ≤ Rate2.tau3 B t * Rate2.qq (Setting.stepC B) / ((k + 3 : ℕ) : ℝ) ^ 2
+    |Covariance.Wm (k + 3) 2 * (OneStep.zeta B 2 ^ t - Covariance.zB (k + 3) (Coefficient.tau3 B t) 2)|
+      ≤ Coefficient.tau3 B t * Coefficient.qq (Setting.stepC B) / ((k + 3 : ℕ) : ℝ) ^ 2
         + 0.2714 * Rqc.PowerSums.ε (Setting.stepC B) ^ 2 := by
   have h1 := (drift B htr hd hε hp2 t 2 le_rfl (by omega)).1
   have hqa := abs_qs (Setting.stepC B)
@@ -372,12 +372,12 @@ theorem W2_q :
   have hτd' : Rqc.PowerSums.κ (k + 3) (Setting.stepC B) * t ≤ ((k + 3 : ℕ) : ℝ) / 8 := hτd
   have ht0 : (0 : ℝ) ≤ t := Nat.cast_nonneg t
   have hτ0' : 0 ≤ Rqc.PowerSums.κ (k + 3) (Setting.stepC B) * (t : ℝ) := by positivity
-  have ez : Rate.zB (k + 3) (Rqc.PowerSums.κ (k + 3) (Setting.stepC B) * t) 2
+  have ez : Covariance.zB (k + 3) (Rqc.PowerSums.κ (k + 3) (Setting.stepC B) * t) 2
       = exp (-(Rqc.PowerSums.κ (k + 3) (Setting.stepC B) * t / ((k + 3 : ℕ) : ℝ))) := by
-    unfold Rate.zB; congr 1; push_cast; ring
-  unfold Rate2.tau3
+    unfold Covariance.zB; congr 1; push_cast; ring
+  unfold Coefficient.tau3
   unfold xm sig at h1
-  unfold Rate.Wm
+  unfold Covariance.Wm
   rw [← hqa]
   rw [ez] at h1 ⊢
   simp only [Nat.cast_ofNat] at h1 ⊢
@@ -450,4 +450,4 @@ theorem W2_q :
           + z * (|Q| * x * (1 / (D + 2)))) := mul_le_mul_of_nonneg_left habs hW0
     _ ≤ τ * |Q| / D ^ 2 + 0.2714 * ε ^ 2 := by rw [mul_add]; linarith
 
-end Rate3
+end FirstOrderTerm

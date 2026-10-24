@@ -8,6 +8,8 @@ Proof of `NoisyStatement.TheoremPineq`: positivity (`Ek_nonneg`: `E f(X_t) ≥ 0
 `f ≥ 0` on Hermitian matrices), linearity of `Ek` on `span{(tr Y)², tr Y²}` (`Ek_lin2`), the exact recursion in
 the basis `(σ, N) = ((tr X)², d tr X² − (tr X)²)` (`SN_succ`), `p ≤ 1` (`purity_le_one`, i.e. `Rqc.choiPurity_le_one`:
 Cauchy–Schwarz for the Gram matrix `tr Kᵢ†Kⱼ`), and the real algebra of the one-sided bound.
+
+Headline label: `NoisyStatement.theoremPineq` (the file-to-label table is in `Noisy/Proof.lean`).
 -/
 
 open Matrix MeasureTheory Rqc

@@ -2,15 +2,15 @@ import ExactEntropy.EulerMaclaurin
 import ExactEntropy.Tools.EulerMaclaurinKernel
 
 /-!
-# Rate note §8: the `K(τ)` bound used by `Rate2.Main`
+# Rate note §8: the `K(τ)` bound used by `Coefficient.Glue`
 
 * `K_le_rate`: `K(τ) ≤ τ⁴(1.84 + 0.2τ)/720` (`6 − e^{−τ}(6+6τ+3τ²+τ³) = 6 P[Poisson(τ) ≥ 4] ∈ [0, τ⁴/4]`),
-  used by `Rate2.Main`.
+  used by `Coefficient.Glue`.
 -/
 
 noncomputable section
 
-namespace Rate
+namespace Covariance
 
 /-- the Poisson-tail remainder `1 - e^{-s}(1+s+s²/2+s³/6)`, used for `K_le_rate`
 (analogous to `EulerMaclaurin.R`, one Taylor order lower). -/
@@ -71,4 +71,4 @@ theorem K_le_rate (τ : ℝ) (hτ : 0 ≤ τ) : EulerMaclaurin.K τ ≤ τ ^ 4 *
   have heq : (1:ℝ) / 720 * (τ ^ 4 * (1.84 + 0.2 * τ)) = τ ^ 4 * (1.84 + 0.2 * τ) / 720 := by ring
   linarith [hstep, heq]
 
-end Rate
+end Covariance

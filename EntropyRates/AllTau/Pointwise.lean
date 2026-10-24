@@ -14,9 +14,9 @@ import RqcLean.Analysis.Monotone
 
 open Real
 
-namespace Rate4
+namespace AllTau
 
-/-! ### Scalar helpers (shared with `Rate2.Cubic`)
+/-! ### Scalar helpers (shared with `Coefficient.Cubic`)
 
 The derivative-sign lemmas are the core `Rqc.nonneg_Ici_of_hasDerivAt_nonneg` and
 `Rqc.nonneg_Icc_of_hasDerivAt_nonpos` (`RqcLean/Analysis/Monotone.lean`). -/
@@ -203,4 +203,4 @@ theorem cubic_pointwise (Z m2 Y : ℝ) (hZ : 0 < Z) (hm2 : 0 ≤ m2) (hY0 : 0 �
     nlinarith [mul_le_mul_of_nonneg_left hcoef hcube0]
   linarith [htri, hstep1, hstep2]
 
-end Rate4
+end AllTau
