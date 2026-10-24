@@ -17,15 +17,15 @@ Weingarten formula for the twirl and the resulting formula for the moments.
 * `Idx d k := Fin k → Fin d` is the index set of `(ℂ^d)^{⊗k}`; operators on it are
   `Matrix (Idx d k) (Idx d k) ℂ`.
 * `tpow k A` is the `k`-fold Kronecker power, `(tpow k A) i j = ∏ m, A (i m) (j m)`; it is multiplicative
-  (`tpow_mul`), compatible with `1`, `star` and unitarity.  The unitary `U : UG d` enters through the
+  (`tpow_mul`), compatible with `1`, `ᴴ` and unitarity.  The unitary `U : UG d` enters through the
   coercion `(U : Matrix (Fin d) (Fin d) ℂ)`.
 * `permOp d σ` for `σ : Equiv.Perm (Fin k)` is the permutation operator
   `(permOp d σ) i j = if j = i ∘ σ then 1 else 0`.  Then `permOp d σ * permOp d τ = permOp d (σ * τ)`
-  (`permOp_mul`, with `(σ * τ) m = σ (τ m)`), `permOp d 1 = 1` and `star (permOp d σ) = permOp d σ⁻¹`
+  (`permOp_mul`, with `(σ * τ) m = σ (τ m)`), `permOp d 1 = 1` and `(permOp d σ)ᴴ = permOp d σ⁻¹`
   (`conjTranspose_permOp`); `permOp d σ` commutes with every `tpow k A` (`permOp_mul_tpow`).
 * `InCommutant d k Z` says that `Z` commutes with `tpow k U` for every `U : UG d`.
 * `twirlK k X` is the entrywise Haar integral `∫ tpow k U * X * (tpow k U)ᴴ dU`
-  (`Matrix.of fun i j => ∫ U, (tpow k U * X * star (tpow k U)) i j ∂haarU`).
+  (`Matrix.of fun i j => ∫ U, (tpow k U * X * (tpow k U)ᴴ) i j ∂haarU`).
 * `gram d k σ τ = trace ((permOp d σ)ᴴ * permOp d τ)` (`gram_apply`; it equals
   `d ^ #cycles(σ⁻¹ * τ)`), a matrix indexed by `Equiv.Perm (Fin k)`, and `Wg d k := (gram d k)⁻¹`
   (matrix inverse; the Weingarten matrix).  For `k ≤ d` the Gram matrix is invertible and `Wg d k` is
@@ -110,7 +110,7 @@ theorem tpow_mul_conjTranspose_tpow (k : ℕ) (U : UG d) :
 /-- `tpow k` of a unitary matrix is unitary -/
 theorem tpow_mem_unitaryGroup (k : ℕ) (U : UG d) :
     tpow k (U : Matrix (Fin d) (Fin d) ℂ) ∈ Matrix.unitaryGroup (Idx d k) ℂ :=
-  Matrix.mem_unitaryGroup_iff'.mpr (conjTranspose_tpow_mul_tpow k U)
+  mem_unitaryGroup_iff_conjTranspose_mul.mpr (conjTranspose_tpow_mul_tpow k U)
 
 theorem tpow_unitary_mul (k : ℕ) (V U : UG d) :
     tpow k ((V * U : UG d) : Matrix (Fin d) (Fin d) ℂ)

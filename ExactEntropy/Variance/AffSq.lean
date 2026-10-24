@@ -46,8 +46,6 @@ theorem affSq_step {C R : 𝕄} {ε : ℝ} (hε1 : ε < 1) (hC : Cᴴ = C)
   have h := affSq_le_of_ge hA' h1ε hge hE
   -- diagonalise C
   have hEeq : R * (1 + C) * Rᴴ - (1 + C) = ((R - 1) * C - C * (R - 1)) * Rᴴ := by
-    have : Rᴴ = Rᴴ := rfl
-    rw [this]
     simp only [Matrix.mul_add, Matrix.add_mul, Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_one,
       Matrix.one_mul, Matrix.mul_assoc, hR1]
     abel

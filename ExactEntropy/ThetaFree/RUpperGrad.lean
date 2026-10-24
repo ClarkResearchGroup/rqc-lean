@@ -114,8 +114,7 @@ theorem abs_pair_le {C : Mat} {ε : ℝ} (hε0 : 0 ≤ ε) (hC : Cᴴ = C)
   refine (abs_re_trace_mul_le _ _).trans ?_
   have hsM : hs ((u : Mat) * (P * C - C * P) * (v : Mat)ᴴ) = hs (P * C - C * P) := by
     unfold hs
-    have hvs : (v : Mat)ᴴ = (v : Mat)ᴴ := rfl
-    rw [hvs, frobSq_mul_right (conjTranspose_mem_unitaryGroup v.2), frobSq_mul_left u.2]
+    rw [frobSq_mul_right (conjTranspose_mem_unitaryGroup v.2), frobSq_mul_left u.2]
   have hP : hs P = hs ((v : Mat) - (u : Mat)) := by
     rw [hs_conj_sub u.2, hs_sub_comm]
   rw [hsM]

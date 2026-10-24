@@ -51,8 +51,6 @@ theorem hs_conj_sub_le {C R : Mat} {ε : ℝ} (hε0 : 0 ≤ ε) (hC : Cᴴ = C)
     hs (R * C * Rᴴ - C) ≤ 2 * ε * hs (R - 1) := by
   have hR1 : R * Rᴴ = 1 := mul_conjTranspose_self_of_mem_unitaryGroup hR
   have hEeq : R * C * Rᴴ - C = ((R - 1) * C - C * (R - 1)) * Rᴴ := by
-    have : Rᴴ = Rᴴ := rfl
-    rw [this]
     simp only [Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_one, Matrix.one_mul, Matrix.mul_assoc, hR1]
     abel
   have hfE : Rqc.frobSq (R * C * Rᴴ - C) ≤ (2 * ε) ^ 2 * Rqc.frobSq (R - 1) := by
