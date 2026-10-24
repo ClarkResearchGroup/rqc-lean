@@ -25,8 +25,8 @@ product-measure or independence machinery.
   `ζ± = zetaP A, zetaM A` (`s = (tr X)²`, `q = tr X²`);
 * `var_Z`: `Var Z_t` for `Z_t = tr X_t / d`, `X_0 = 1`, `tr A = d`.
 
-`NoisyStatement.Ex_trace_sq_of_P` (`Noisy/SingleKrausProof.lean`) rederives `Ex_trace_sq` from the Theorem P of
-`Noisy` for one Kraus operator; `ExactEntropy` takes `step` as the step of the monitored process (`Walk.X_cons`).
+`step` is the step of the Haar-twirled walk with a fixed effect operator `B`; `Ex_trace_sq` is the target of
+a consistency check from the exact moment formulas for a general Kraus family with one operator.
 -/
 
 open MeasureTheory Matrix
@@ -47,8 +47,8 @@ def step (B : Matrix (Fin d) (Fin d) ℂ) (U : UG d) (X : Matrix (Fin d) (Fin d)
 theorem step_eq_krausAdj (B : Matrix (Fin d) (Fin d) ℂ) (U : UG d) (X : Matrix (Fin d) (Fin d) ℂ) :
     step B U X = krausAdj (fun _ : Unit => B)
       ((U : Matrix (Fin d) (Fin d) ℂ)ᴴ * X * (U : Matrix (Fin d) (Fin d) ℂ)) := by
-  unfold step krausAdj
-  rw [Fintype.sum_unique]
+  unfold krausAdj
+  refine Eq.trans ?_ (Fintype.sum_unique (ι := Unit) (M := Matrix (Fin d) (Fin d) ℂ) _).symm
   rfl
 
 /-- `E f(X_t)`, `X_0 = X`: the `t`-fold Markov operator of `step B` under Haar measure -/

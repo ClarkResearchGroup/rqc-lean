@@ -1,11 +1,8 @@
 import EntropyRates.Covariance.Master1
-import RqcLean.Matrix.SpecSumDeriv
 import EntropyRates.Coefficient.Defs
 import RqcLean.Matrix.SpecSum
 import RqcLean.Matrix.Frobenius
-import RqcLean.Probability.Integrable
 import RqcLean.Matrix.Cholesky
-import RqcLean.Spectral.Alternant
 import RqcLean.Spectral.Labels
 import RqcLean.Spectral.Psi
 import RqcLean.Spectral.Master
@@ -38,10 +35,10 @@ Template: `Covariance.Master1` (the base-`p₁` version: `master1`, `E_master1`,
 -/
 
 open MeasureTheory Matrix Filter Topology
-open Rqc.Spherical (staircase shift vand alternant)
+open Rqc.Spherical (staircase vand)
 open scoped ComplexOrder
 
-open Rqc.Spectral (lab2 lab11 labM2 labM11)
+open Rqc.Spectral (labM2 labM11)
 
 noncomputable section
 
