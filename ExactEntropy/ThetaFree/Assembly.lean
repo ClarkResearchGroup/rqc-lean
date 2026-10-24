@@ -13,7 +13,7 @@ import RqcLean.Spectral.PowerSums
 * Minkowski in `L²(μ)` for a finite family: `Rqc.integral_le_sq_sum_of_integral_sq_le` (`RqcLean.Probability.Minkowski`).
 * `pvar_le_steps`: telescope (`var_telescope_W`) + `cvar_step_le` + Minkowski on each term + tower
   (`tower_W`):  `Var S_t ≤ t (√(P E Gm(X_{t-1})) + √(8ε²/d P (1-ε)⁻⁴ E LamSq(X_{t-1})))²`.
-* `sqrt_E_LamSq_le`: Minkowski in `L²(Ω)` for `Λ₀`:
+* `int_LamSq_le`: Minkowski in `L²(Ω)` for `Λ₀`:
   `√E LamSq ≤ 1 + 2√(E Gm) + (δ + 1/√d) √(E[d qf])`.
 * the pointwise split at `z = 2/3` (`dGm_split_23`), `Gcal`, `M2cal` monotone in `τ`.
 * `sqrt8_Lam'_le`: `√8 Λ' ≤ 2.8285 (33/32)² (1 + √G/2 + (5/16)√M)` for `16 ≤ d`, `0 ≤ ε ≤ 1/33`, `0 ≤ G`

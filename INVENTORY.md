@@ -606,7 +606,7 @@ Structure and hygiene
     `m3_core` and the new `m3_tail`; the 255-entry list literal `logTbl` of `PcgLean/Cert/Table`, whose elaboration cost grows faster than its length, is split into `logTbl0 … logTbl7` of 32 entries (the last of 31) with `logTbl := logTbl0 ++ … ++ logTbl7` (the same list).
     In these files no declaration needs more than 136k heartbeats now (the worst before: `varZ_VB` 1.2M, `bg_zetas` 0.76M, `dII_q_aux` 0.74M); the closest to the limit are `diag4_scalar` 136k, `dGm_split` 120k, `dII_q_aux` 115k, `bulk_beta` 113k, the first candidates if Mathlib moves.
     `PcgLean/Basic`, `RingDefs`, `ThmDefs` untouched; `Table.lean` is data validated by `LogValid`.
-15. **Stale text outside the files edited in W7b and W8 (mostly done, 2026-10-23/24).** Fixed (docstrings and comments only, no code): the
+15. **Stale text outside the files edited in W7b and W8 (done, 2026-10-23/24).** Fixed (docstrings and comments only, no code): the
     module docstrings of `ExactEntropy/OneStep/Zeta4` (no more `SchurFacts`, `Em2Sq.lean`, `FluctGlue.lean`), `OneStep/PivotM1` (the list of
     main results named `m1P_hasDerivAt` and `m1P_rel_model`, which do not exist), `OneStep/PivotRel`, `OneStep/Zeta4Proof` (`alt_s4` to
     `alt_schur`), `Coefficient/Decomposition` (`Mb_le_MT` uses `cub_bracket_le`), `Coefficient/ThirdOrder` (`ExpPoly.check_spec`, `abs_eval_le` and `O3Data.check_*` are
@@ -615,10 +615,7 @@ Structure and hygiene
     owner decision 2 (`c71494d`) the audit files are fixed too: `ExactEntropy/VarianceUnconditionalStatement.lean` names
     `RqcLean/Haar/Poincare/Main.lean`, `Noisy/TheoremA/Statement.lean` and the header of `Noisy/TheoremA/Hierarchy.lean` name
     `Noisy/TheoremA/Hierarchy.lean` (the namespace of the file is still `NoisyA`). A scan of every comment and docstring for `*.lean` paths and
-    module names that do not exist now finds nothing else. Left open: docstrings that name declarations that no longer exist,
-    `EntropyRates/FirstOrderTerm/Boundary.lean:14` (`Coefficient.abs_GA_le`) and `:33` (`Coefficient.abs_GA_le/GB/GC_le`, i.e. the removed lemmas `abs_GA_le`, `abs_GB_le`, `abs_GC_le`) and `ExactEntropy/ThetaFree/Assembly.lean:16` (`sqrt_E_LamSq_le`; the lemma is
-    `int_LamSq_le`) (`ExactEntropy/CleanFromExplicit.lean:22`, which named `clean_from_explicit`, `clean_from_explicit_33`, `c_bound_33`, `C_terms_33`, was rewritten in wave C: item 7), and history paragraphs that narrate removed declarations in the past tense (accurate, but history: `Coefficient/BulkLabels`,
-    `Coefficient/BrownianComparison`, `Coefficient/BrownianComparisonBulk`, `Coefficient/Glue`).
+    module names that do not exist now finds nothing else. The last docstrings that named declarations which no longer exist were fixed after wave D: `EntropyRates/FirstOrderTerm/Boundary.lean:14` and `:33` (the removed `abs_GA_le`, `abs_GB_le`, `abs_GC_le`; the text now names the paper's `|G_A|`, `|G_B|`, `|G_C|` bounds) and `ExactEntropy/ThetaFree/Assembly.lean:16` (`sqrt_E_LamSq_le` is `int_LamSq_le`); `ExactEntropy/CleanFromExplicit.lean:22` was rewritten in wave C (item 7). Kept on purpose: history paragraphs that narrate removed declarations in the past tense (accurate, but history: `Coefficient/BulkLabels`, `Coefficient/BrownianComparison`, `Coefficient/BrownianComparisonBulk`, `Coefficient/Glue`).
 16. **Naming (done 2026-10-24, owner decision 2; commits `47dd99e` and `c9841b5`, map in `docs/RENAMES.md`).** W8 had given the core's colliding or historic identifiers descriptive
     names; the projects still had `Route2`, `Od`, `Final`, `Rate*`, `VarianceStatementFinal2/3` and `ConcStatement2/3`, namespaces `Core` and `FluctGlue` that did not match their paths,
     `PcgLean/Top.lean` that shared its name with the operator `PCG.Top`, `Base2` that held `condE` facts, `BT` that was an operator bound, and the `kernelPow` spelling in

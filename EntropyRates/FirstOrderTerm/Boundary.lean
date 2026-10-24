@@ -11,7 +11,7 @@ import RqcLean.Haar.DiagMoments
 # Rate note 3, §7: the boundary terms in `q(τ/d²)K + bε²` form (l. 321–352)
 
 `d = k + 3`, `D = d`, `τ = tau3 B t`, `q = |p₃|/p₂`. Restatements of rate_note2 Prop. 6.2 (A)–(C)
-(`Coefficient.abs_GA_le` …) and rate note Prop. 6.1 (`Δ_I`, `Δ_II`, `Δ_IV`; cf. `Covariance.abs_ΔI_le`) keeping the
+(the paper's `|G_A|`, `|G_B|`, `|G_C|` bounds) and rate note Prop. 6.1 (`Δ_I`, `Δ_II`, `Δ_IV`; cf. `Covariance.abs_ΔI_le`) keeping the
 factor `τ/d²`:
 
 | term | `q`-part (units `τq/d²`) | `ε²`-part | Lean |
@@ -30,7 +30,7 @@ note's `0.2345` (`G_C`) and `0.2296` (`Δ_II`) were rounded down (`0.234515`, `0
 Proofs: `GA_q`, `GB_q`, `GC_q` are in `FirstOrderTerm/BoundaryG.lean` (imported; the chains of rate_note2 Prop. 6.2
 with `ξ/d = τ/d²` kept symbolic); `dII_q` follows the rate note's `Δ_II` bound with the `q`-terms of `r₁`, `r₂`
 kept as `τq/d²` (`dII_q_aux`, stated for `k + 2`); `g1_q` from `g1_exact`; `W2_q` from `drift` at `m = 2`
-(`W₂x₂σ₂ = τ/(d(d+2))`). None of `Coefficient.abs_GA_le/GB/GC_le` is needed for `Main.main_eps2`.
+(`W₂x₂σ₂ = τ/(d(d+2))`). None of the paper's `|G_A|`, `|G_B|`, `|G_C|` bounds (Prop. 6.2) is needed for `Main.main_eps2`; their former Lean versions were removed as unused.
 -/
 
 open Real
