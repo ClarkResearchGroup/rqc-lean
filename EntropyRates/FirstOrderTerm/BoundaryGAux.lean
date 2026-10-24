@@ -33,7 +33,6 @@ theorem bg_pow {ζ κ L Eb δb : ℝ} (t : ℕ) (hE : |ζ - (1 + κ * L)| ≤ Eb
     |ζ ^ t - exp (κ * t * L)| ≤ exp (κ * t * L) * (δb * exp δb) := by
   set e := ζ - (1 + κ * L) with he
   have hζ : ζ = 1 + κ * L + e := by rw [he]; ring
-  have he0 : 0 ≤ |e| := abs_nonneg e
   have h := Coefficient.pow_sub_exp_le (κ := κ) (L := L) (e := e) t (by linarith)
   rw [← hζ] at h
   have ht0 : (0 : ℝ) ≤ t := Nat.cast_nonneg t
@@ -166,18 +165,10 @@ theorem bg_GB_scalar {n M Δ P Lb O τ D q κ ε cn cnq cM c r lb aq aκ o fe : 
       ≤ D ^ 3 * (τ * q / D ^ 2 * (cM * (cn * 1.0008 * c + cnq * lb / 8 * fe))
         + ε ^ 2 * (cM * cn * (1.0008 * r / 8 + lb / 8 * (fe * aκ * 1.004 / 128 + o * 1.004 / 16)))) := by
   have hD0 : 0 < D := by linarith only [hD]
-  have hs0 : 0 ≤ τ / D := by positivity
   have hs : τ / D ≤ 1 / 8 := by rw [div_le_iff₀ hD0]; linarith only [hτ]
-  have hu0 : 0 ≤ τ / D ^ 2 := by positivity
   have hu : τ / D ^ 2 ≤ 1 / 128 := by
     rw [div_le_iff₀ (by positivity)]; nlinarith only [hD, hτ]
-  have hsq : 0 ≤ τ * q / D ^ 2 := by positivity
   have hε2 : 0 ≤ ε ^ 2 := sq_nonneg ε
-  have hcn0 : 0 ≤ cn := by
-    rcases le_or_gt 0 cn with h | h
-    · exact h
-    · have : cn * D ^ 3 < 0 := mul_neg_of_neg_of_pos h (by positivity)
-      linarith only [hn0, hn, this]
   have hcnq0 : 0 ≤ cnq := by
     rcases le_or_gt 0 cnq with h | h
     · exact h
@@ -414,7 +405,6 @@ theorem bg_zetas :
   obtain ⟨e3, e21, e111⟩ := Coefficient.zeta_deg3_err B htr (by omega) (by linarith only [hε]) hp2
   have hD16 : (16 : ℝ) ≤ ((k + 3 : ℕ) : ℝ) := by exact_mod_cast hd
   have hτd' : Rqc.PowerSums.κ (k + 3) (Setting.stepC B) * t ≤ ((k + 3 : ℕ) : ℝ) / 8 := hτd
-  have ht0 : (0 : ℝ) ≤ t := Nat.cast_nonneg t
   unfold Coefficient.Lam3 Coefficient.Lam21 Coefficient.Lam111 at *
   generalize OneStep.zeta3 B = z3 at *
   generalize OneStep.zeta21 B = z21 at *
@@ -474,7 +464,6 @@ theorem bg_zetas :
     (aκ := 0.036) t hD16 hκ0.le hτd' e21' s21 a21 (by nlinarith only [hε, hqε, hκ0, hκε, hε2]) (by positivity) (by norm_num)
   -- (1³)
   set aq := 2 * (D + 1) / (D - 2) with haq
-  have haq0 : 0 ≤ aq := by positivity
   have haq1 : aq ≤ 17 / 7 := by rw [haq, div_le_iff₀ hD2]; linarith only [hD16]
   have hL111 : |-(3 * (D + 1)) / D ^ 2| = 3 * (D + 1) / D ^ 2 := by
     rw [neg_div, abs_neg, abs_of_nonneg (by positivity)]
