@@ -164,7 +164,6 @@ lemma xi_facts {τ : ℝ} (hτ : 1 < τ) : 0 ≤ xi τ ∧ xi τ ≤ 1 ∧
   set s := √(τ ^ 2 + 8) with hs_def
   have hs0 : 0 ≤ s := Real.sqrt_nonneg _
   have hs2 : s ^ 2 = τ ^ 2 + 8 := Real.sq_sqrt (by positivity)
-  have hτ0 : 0 < τ := by linarith
   have h2τ : 0 < 2 * τ := by linarith
   have hξ : 2 * τ * xi τ = τ + 4 - s := by unfold xi; rw [← hs_def]; field_simp
   have hsτ : τ ≤ s := by nlinarith
@@ -351,7 +350,6 @@ lemma sumB_sub_Sw_ge {τ : ℝ} (hτ : 0 < τ) (n : ℕ) :
       ∑ j ∈ Icc 1 n, ((n : ℝ) + 1 - j) * ((n : ℝ) + 1 - 2 * j) *
         exp (-τ * j / ((n : ℝ) + 1)) := by
   set D : ℝ := (n : ℝ) + 1 with hD_def
-  have hD : 0 < D := by positivity
   rw [← sum_sub_distrib, ← sum_Icc_sq, mul_sum]
   apply sum_le_sum
   intro j _
@@ -379,7 +377,6 @@ lemma phi_identity (τ : ℝ) (n : ℕ) (hn : 2 ≤ n) :
   have hn' : (2 : ℝ) ≤ n := by exact_mod_cast hn
   have hD : 0 < D := by positivity
   have hD4 : D ^ 2 - 4 ≠ 0 := by nlinarith
-  have hD2 : D + 2 ≠ 0 := by linarith
   have hterm : ∀ j ∈ Icc 1 n, τ / D ^ 2 * ((D - j) * ((D * j - 2) / (D ^ 2 - 4)) *
       exp (-τ * j / D)) = τ / D * f τ (j / D) - τ / (D ^ 2 - 4) * (2 / D ^ 3) *
         ((D - j) * (D - 2 * j) * exp (-τ * j / D)) := by
@@ -412,7 +409,6 @@ theorem abs_Phi_add_phiC_le (d : ℕ) (hd : 16 ≤ d) (τ : ℝ) (hτ : 0 < τ) 
   set Sw := ∑ j ∈ Icc 1 n, (D - j) * (D - 2 * j) * exp (-τ * j / D)
   have hn' : (15 : ℝ) ≤ n := by exact_mod_cast hn
   have hD16 : 16 ≤ D := by linarith
-  have hD : 0 < D := by linarith
   have hD4 : 0 < D ^ 2 - 4 := by nlinarith
   set a := D ^ 2 * (Sf / D - phiC τ / τ) with ha
   set Q := 2 / D ^ 3 * (D * (D - 1) * (D - 2) / 6 - Sw) with hQ
@@ -442,7 +438,6 @@ theorem abs_Phi_add_phiC_le (d : ℕ) (hd : 16 ≤ d) (τ : ℝ) (hτ : 0 < τ) 
     have h3 : 2 / D * (-(1 / 4) * ((D - 1) * D * (2 * D - 1) / 6)) =
         -((D - 1) * (2 * D - 1)) / 12 := by field_simp; ring
     nlinarith
-  have hτ0 : τ ≠ 0 := hτ.ne'
   have hX : -(τ * Sf / D + τ / (D ^ 2 - 4) * Q) + phiC τ =
       -(τ / D ^ 2 * (a + Q * D ^ 2 / (D ^ 2 - 4))) := by
     rw [ha]; field_simp; ring
