@@ -214,9 +214,6 @@ theorem theta2_sharp (htr : (Setting.stepMat B).trace.re = d) (hd : 16 ≤ d)
     have hl0 : 0 ≤ lam := by rw [hlam_def]; positivity
     rw [abs_of_nonneg hl0]
     rw [hlam_def, div_le_div_iff₀ (by positivity) hD0]
-    have : κ * ((d : ℝ) - 3) * d ≤ κ * d * d := by
-      apply mul_le_mul_of_nonneg_right _ hD0.le
-      exact mul_le_mul_of_nonneg_left (by linarith) hκ0
     nlinarith
   have hzb : |PP - OneStep.zeta B m - lam| ≤ 2 * q * (κ / (d : ℝ) ^ 2)
       + 3 * (33 / 32 * ε ^ 2) * (κ * ((m : ℝ) - 1) / d) := by

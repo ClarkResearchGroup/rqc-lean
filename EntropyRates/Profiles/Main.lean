@@ -78,7 +78,6 @@ theorem main_eps2_all (hB : IsUnit B.det) (htr : (stepMat B).trace.re = d) (hd :
     simp only at h
     have hamgm_key : ε ^ 2 / 2 + τ ^ 2 / (8 * (d : ℝ) ^ 4) - τ * ε / (2 * (d : ℝ) ^ 2)
         = (2 * ε * (d : ℝ) ^ 2 - τ) ^ 2 / (8 * (d : ℝ) ^ 4) := by
-      have hdne : (d : ℝ) ≠ 0 := hd0.ne'
       field_simp
       ring
     have hamgm : τ * ε / (2 * (d : ℝ) ^ 2) ≤ ε ^ 2 / 2 + τ ^ 2 / (8 * (d : ℝ) ^ 4) := by

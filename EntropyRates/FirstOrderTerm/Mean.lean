@@ -249,10 +249,6 @@ theorem mean3 (hB : IsUnit B.det) (htr : (Setting.stepMat B).trace.re = d) (hd :
   have hq : Coefficient.qq (Setting.stepC B) ≤ Rqc.PowerSums.ε (Setting.stepC B) :=
     (div_le_iff₀ hp2).mpr (Rqc.PowerSums.abs_p3_le _)
   have hs := mean3_scalar (Rqc.PowerSums.eps_nonneg _) hε hq0 hq hc0 hc hξ
-  have e : Rqc.PowerSums.κ d (Setting.stepC B) * t / d * Rqc.PowerSums.ε (Setting.stepC B) ^ 2
-      / (12 * (1 - Rqc.PowerSums.ε (Setting.stepC B)) ^ 3)
-      = Rqc.PowerSums.κ d (Setting.stepC B) * t / d * Rqc.PowerSums.ε (Setting.stepC B) ^ 2
-      / (12 * (1 - Rqc.PowerSums.ε (Setting.stepC B)) ^ 3) := rfl
   unfold etab at h
   linarith
 

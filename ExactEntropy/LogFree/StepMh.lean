@@ -538,8 +538,6 @@ theorem P1_mhn_le {B C : Mat} {ε : ℝ} (hε0 : 0 ≤ ε) (hε1 : ε < 1) (hC :
     have hdR : (2 : ℝ) ≤ d := by exact_mod_cast hd
     have : 0 ≤ 1 - 1 / (d : ℝ) := by
       rw [sub_nonneg, div_le_one (by linarith)]; linarith
-    have := Real.sqrt_nonneg (1 + ε)
-    have : 0 ≤ ((1 + ε) * √(1 + ε))⁻¹ := inv_nonneg.2 (by positivity)
     positivity
   -- Lemma N
   have hρ' : (Fᴴ * F).PosDef := by simpa using hρ

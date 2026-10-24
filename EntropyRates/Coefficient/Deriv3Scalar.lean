@@ -57,13 +57,11 @@ private theorem d3_plog_le {e x : ℝ} (he : e < 1) (he0 : 0 ≤ e) (hx : -e ≤
       (f1 := fun y => y / (1 - e) - Real.log (1 + y))
       (f2 := fun y => 1 / (1 - e) - 1 / (1 + y)) ?_ ?_ ?_ (by simp) (by simp) hx
     · intro y hy
-      have := (hpos y hy).ne'
       have := ((hasDerivAt_pow 2 y).div_const (2 * (1 - e))).sub
         ((d3_hpl1 (hpos y hy)).sub (hasDerivAt_id' y))
       convert this using 1
       all_goals d3conv
     · intro y hy
-      have := (hpos y hy).ne'
       have := ((hasDerivAt_id' y).div_const (1 - e)).sub (d3_hlog (hpos y hy))
       convert this using 1
     · intro y hy
@@ -82,13 +80,11 @@ private theorem d3_sub_log_le {e x : ℝ} (he : e < 1) (he0 : 0 ≤ e) (hx : -e 
       (f1 := fun y => y / (1 - e) ^ 2 - (1 - 1 / (1 + y)))
       (f2 := fun y => 1 / (1 - e) ^ 2 - 1 / (1 + y) ^ 2) ?_ ?_ ?_ (by simp) (by simp) hx
     · intro y hy
-      have := (hpos y hy).ne'
       have := ((hasDerivAt_pow 2 y).div_const (2 * (1 - e) ^ 2)).sub
         ((hasDerivAt_id' y).sub (d3_hlog (hpos y hy)))
       convert this using 1
       all_goals d3conv
     · intro y hy
-      have := (hpos y hy).ne'
       have h1 : HasDerivAt (fun z => 1 + z) 1 y := (hasDerivAt_id' y).const_add 1
       have := ((hasDerivAt_id' y).div_const ((1 - e) ^ 2)).sub
         ((hasDerivAt_const y (1 : ℝ)).sub (h1.inv (hpos y hy).ne'))
@@ -264,11 +260,9 @@ theorem d3_C_t3 {e u a F1 : ℝ} (he : e ≤ 1 / 33) (hu : |u| ≤ e) (ha : 0 �
   have hF1e : F1 ≤ e ^ 2 * (1 / 11000) := by
     refine hF1.trans ?_
     rw [div_le_iff₀ (by linarith)]
-    have : e ^ 2 * u ^ 2 ≤ e ^ 2 * e ^ 2 := mul_le_mul_of_nonneg_left hue2 (sq_nonneg e)
     nlinarith
   have hin : |u ^ 2 / 2 - u ^ 3 / 6 + F1| ≤ 0.5052 * e ^ 2 := by
     have := sq_nonneg u
-    have := sq_nonneg e
     rw [abs_le]; constructor <;> linarith
   calc a * |u ^ 2 / 2 - u ^ 3 / 6 + F1| ≤ a * (0.5052 * e ^ 2) := mul_le_mul_of_nonneg_left hin ha
     _ = 0.5052 * (e ^ 2 * a) := by ring
@@ -484,7 +478,6 @@ theorem d3_ptB {e u w a : ℝ} (he : e ≤ 1 / 33) (hu : |u| ≤ e) (hw : |w| �
   have k : (34 / 33 * e) ^ 2 = 1156 / 1089 * e ^ 2 := by ring
   rw [k] at hc
   have := mul_nonneg (sq_nonneg e) hδ0
-  have := mul_nonneg (sq_nonneg e) (sq_nonneg w)
   linarith
 
 /-- the quadratic-term remainder `ρ′` of `Φ_d` -/
@@ -499,7 +492,6 @@ theorem d3_D_rho {e s β b δ δ2 : ℝ} (he0 : 0 ≤ e) (he : e ≤ 1 / 33) (hs
     have := mul_le_mul hs hβb (abs_nonneg _) he0
     nlinarith
   have t2 : β ^ 2 ≤ 1089 / 1024 * (e ^ 2 * b) := by
-    have := mul_le_mul hβ1 hβe hβ0 (by positivity)
     nlinarith
   have t3 : |δ * s ^ 2| ≤ e ^ 2 * s ^ 2 := by
     rw [abs_mul, abs_of_nonneg (sq_nonneg s)]; exact mul_le_mul_of_nonneg_right hδ (sq_nonneg s)
@@ -537,7 +529,6 @@ theorem d3_D_cub {e s β b x δ2 : ℝ} (he0 : 0 ≤ e) (hs : |s| ≤ e) (hβ0 :
     nlinarith [sq_nonneg (x - s)]
   have t2 : |β * (x ^ 2 + x * s + s ^ 2)| ≤ 3.2903 * (e ^ 2 * b) := by
     rw [abs_mul, abs_of_nonneg hβ0]
-    have := mul_le_mul hβ1 hq (abs_nonneg _) (by positivity)
     nlinarith [mul_nonneg (sq_nonneg e) hb0]
   have := (abs_sub _ _).trans (add_le_add t1 t2)
   linarith
@@ -556,7 +547,6 @@ theorem d3_D_rem {e x D2 : ℝ} (he : e ≤ 1 / 33) (hx : |x| ≤ 33 / 32 * e)
     have := mul_nonneg (sq_nonneg e) (sq_nonneg x)
     nlinarith [mul_nonneg this (by linarith : (0 : ℝ) ≤ 1 / 33 - e)]
   rw [abs_mul, abs_of_nonneg hF0]
-  have := mul_le_mul hD hF2 hF0 (by positivity)
   nlinarith [mul_nonneg (sq_nonneg e) (sq_nonneg x)]
 
 theorem d3_D_x2 {e s β b : ℝ} (he0 : 0 ≤ e) (he : e ≤ 1 / 33) (hs : |s| ≤ e) (hβ0 : 0 ≤ β)
@@ -630,7 +620,6 @@ theorem d3_ptD {e u w s a b Q R : ℝ} (he : e ≤ 1 / 33) (hu : |u| ≤ e) (hw 
     · rw [abs_div, abs_two]; linarith
     · rw [abs_div, abs_of_pos (by norm_num : (0 : ℝ) < 6)]; linarith
   refine hsum.trans ?_
-  have := mul_nonneg (sq_nonneg e) hb0
   have := mul_nonneg (sq_nonneg e) (sq_nonneg s)
   linarith
 

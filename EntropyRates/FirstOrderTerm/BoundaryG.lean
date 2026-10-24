@@ -164,7 +164,6 @@ theorem GB_q :
             + 3 / 2 * Rqc.DiagMoments.k3 (k + 3) (Setting.stepC B) - Rqc.DiagMoments.g3 (k + 3) (Setting.stepC B)))
           (Rqc.DiagMoments.h3 (k + 3) (Setting.stepC B) / 3
             + 3 / 2 * Rqc.DiagMoments.k3 (k + 3) (Setting.stepC B) - Rqc.DiagMoments.g3 (k + 3) (Setting.stepC B))
-    have e2 : ε ^ 2 * (κ / D) = ε ^ 2 * (κ / D) := rfl
     linarith only [b2, b3, hBb, hCb, h1, h2]
   have P111 : |Coefficient.PhiD B - κ * Coefficient.ellD D| ≤ 4.9 * (q * κ / D ^ 2) + 9.9 * ε ^ 2 * (κ / D) := by
     have e : Coefficient.PhiD B - κ * Coefficient.ellD D

@@ -231,7 +231,6 @@ theorem dII_q_aux (hB : IsUnit B.det) (htr : (Setting.stepMat B).trace.re = (k +
       _ ≤ D ^ 2 / 16 := by linarith only [hκ0, hκε, hD16, hε2]
   have hyy : y' / (1 - y') ≤ 1.001 * (17 / 16 * (κ / 16)) := by
     rw [div_le_iff₀ (by linarith only [hκ0, hκε, hε2, hsκ16, hy'κ])]
-    have h1 : y' ≤ 17 / 16 * (κ / 16) := hy'κ.trans (by linarith only [hsκ16])
     have h2 : 0 ≤ 17 / 16 * (κ / 16) := by positivity
     have h3 : 1 ≤ 1.001 * (1 - y') := by linarith only [hκ0, hκε, hε2, hsκ16, hy'κ]
     have h4 := le_mul_of_one_le_right h2 h3

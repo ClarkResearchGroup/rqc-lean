@@ -114,7 +114,6 @@ theorem cc_DII1 {N y P r : ℝ} {t : ℕ} (ht : 1 ≤ t) (hN : 0 ≤ N) (hy0 : 0
   have ht0 : (0 : ℝ) ≤ t := t.cast_nonneg
   have hBE : Bp ≤ E := by nlinarith
   have hEB : E - Bp ≤ E * (y * (1 + t * y / 2)) := by
-    have h1 : E - Bp ≤ (E - Bp) * (1 + y) := by nlinarith
     nlinarith
   have hBabs : |Bp - E| ≤ E * (y * (1 + t * y / 2)) := by
     rw [abs_sub_comm, abs_of_nonneg (by linarith)]; exact hEB

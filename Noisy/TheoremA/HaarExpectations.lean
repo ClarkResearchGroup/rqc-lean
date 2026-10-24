@@ -280,7 +280,6 @@ theorem integral_cN (K : ι → Mat d) (hρ : ρ.IsHermitian) (htr : ρ.trace = 
     unfold sK
     rw [Finset.mul_sum, Complex.ofReal_sum]
     refine Finset.sum_congr rfl fun i _ => ?_
-    have hdC : (d : ℂ) ≠ 0 := by exact_mod_cast hdR
     rw [trace_conjTranspose, show star (K i).trace = (starRingEnd ℂ) (K i).trace from rfl,
       Complex.mul_conj, Complex.normSq_eq_norm_sq, norm_div, Complex.norm_natCast]
     push_cast

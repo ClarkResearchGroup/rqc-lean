@@ -85,7 +85,6 @@ theorem errScale_le {d : ℕ} {v γ ε η : ℝ} (hd : 1 ≤ d) (hv : 0 ≤ v) (
     rw [← add_div, e]; linarith
   have hsum : ε ^ 3 + ε * η + η ^ 2 + (v + γ) / d + (ε ^ 4 + η ^ 2 + (v + ε * η + η ^ 2) / (d : ℝ) ^ 2)
       ≤ 3 * (ε ^ 3 + ε * η + η ^ 2) + 2 * ((v + γ) / d) := by
-    have : 0 ≤ ε * η := by positivity
     have : 0 ≤ ε ^ 3 := by positivity
     nlinarith
   have hfin : (ε ^ 3 + ε * η + η ^ 2 + (v + γ) / d + (ε ^ 4 + η ^ 2 + (v + ε * η + η ^ 2) / (d : ℝ) ^ 2))
@@ -259,7 +258,6 @@ theorem prop11_b (W : ℕ) {θ₀ : ℝ} (hθ : 0 < θ₀) : ∃ A c : ℝ, 0 �
     rcases hγ0.lt_or_eq with hlt | heq
     · exact hlt
     · exfalso
-      have : θ₀ * v ≤ 0 := by rw [← heq] at hθv; linarith
       have : v ≤ 0 := by
         by_contra hc; have := mul_pos hθ (not_le.mp hc); linarith
       linarith
@@ -378,7 +376,6 @@ theorem prop11_a (W : ℕ) {T : ℝ} (hT : 0 ≤ T) : ∃ A : ℝ, 0 ≤ A ∧
       have : (s : ℝ) ≤ t := by exact_mod_cast hs.le
       nlinarith
     have hvs : v * s ≤ T := by
-      have : (0 : ℝ) ≤ γ * s := by positivity
       nlinarith
     exact abs_res_le (hrec B K hd h hεη) hCw0 hd h hW hvγ1
       (eul_le_noiseless_exp hv0 hγ0 hW hvs le_rfl)

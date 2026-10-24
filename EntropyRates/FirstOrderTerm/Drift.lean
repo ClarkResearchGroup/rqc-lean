@@ -95,7 +95,6 @@ theorem drift_exp_taylor2 (s : ℝ) : |exp s - 1 - s| ≤ s ^ 2 * exp |s| / 2 :=
         · funext z; simp
         · norm_num [id]; try ring)
       (fun x hx => by have : (0 : ℝ) < x := hx; positivity) (by simp) (by simp) hs
-    have h3 : 0 ≤ s ^ 2 * exp s / 2 - (exp s - 1 - s) := this
     linarith
   · have hy : 0 ≤ -s := by linarith
     have := Rqc.nonneg_of_deriv2_nonneg (a := 0) le_rfl
@@ -377,7 +376,6 @@ theorem g1_exact {k : ℕ} (B : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ)
         - (1 / 6 : ℝ) * OneStep.pm1u c U ^ 3) Rqc.haarU := i12.sub i3
     rw [integral_add i123 i4, integral_sub i12 i3, integral_add i1 i2,
       integral_const_mul, integral_const_mul, hE1, hE2, hE3, ← hB]
-    have hd0 : (d : ℝ) ≠ 0 := by positivity
     field_simp
     ring
   refine ⟨Bi / A, div_nonneg hB0 hApos.le, ?_, ?_⟩

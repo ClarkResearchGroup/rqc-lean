@@ -330,11 +330,8 @@ private theorem os2_P2_pt {e u w C : ℝ} (he0 : 0 ≤ e) (he : e ≤ 1 / 33) (h
       have := mul_le_mul_of_nonneg_right he hC0; linarith
     have h4 : C * C ≤ C * (1 / 1089) := by
       have : C ≤ 1 / 1089 := by
-        have := mul_le_mul_of_nonneg_left he he0
-        have : e ^ 2 ≤ 1 / 1089 := by nlinarith
         linarith
       exact mul_le_mul_of_nonneg_left this hC0
-    have : x ^ 2 = w ^ 2 - 2 * (w * s) + s ^ 2 := by rw [hx]; ring
     linarith
   have hex := mul_le_mul_of_nonneg_left hxsq (sq_nonneg e)
   have habs := abs_le.1 t3
@@ -456,12 +453,6 @@ theorem P2 {k : ℕ} (hd : 16 ≤ k + 2) (c : Fin (k + 2) → ℝ) (hc0 : ∑ i,
       + Rqc.PowerSums.κ (k + 2) c / (2 * D) * (1 + 3 / D)
       = -(Rqc.PowerSums.p c 3 * (2 * (2 * D + 1) / (3 * (D + 2))) * (K / Rqc.PowerSums.p c 2) / D) := by
     rw [hκ, hK]
-    have : D ≠ 0 := by positivity
-    have : D - 1 ≠ 0 := hD1.ne'
-    have : D + 1 ≠ 0 := by positivity
-    have : D + 2 ≠ 0 := by positivity
-    have : D ^ 2 - 1 ≠ 0 := hD21.ne'
-    have : Rqc.PowerSums.p c 2 ≠ 0 := hp2.ne'
     field_simp
     ring
   have hQb : |Rqc.PowerSums.p c 3 * (2 * (2 * D + 1) / (3 * (D + 2))) * (K / Rqc.PowerSums.p c 2) / D|
@@ -477,7 +468,6 @@ theorem P2 {k : ℕ} (hd : 16 ≤ k + 2) (c : Fin (k + 2) → ℝ) (hc0 : ∑ i,
     gcongr
   have hy : Rqc.PowerSums.p c 2 / (D * (D + 1)) ≤ K := by
     rw [hK]
-    have : D * (D + 1) = (D ^ 2 - 1) + (D + 1) := by ring
     exact div_le_div_of_nonneg_left hp2.le hD21 (by linarith)
   have he2 : 0 ≤ e ^ 2 := sq_nonneg e
   have hρ3 : e ^ 2 * (2 * K + Rqc.PowerSums.p c 2 / (D * (D + 1))) ≤ 3 * e ^ 2 * K := by
@@ -816,7 +806,6 @@ private theorem os2_theta_core {a N P R e q ζ z : ℝ} (he2 : e ^ 2 ≤ 1 / 108
     linarith
   have hR2 : R ^ 2 ≤ 0.000002 * (e ^ 2 * N) := by
     have h1 : R ^ 2 ≤ (33 / 32 * e ^ 2 * N) ^ 2 := pow_le_pow_left₀ hR0 hR 2
-    have h2 : (33 / 32 * e ^ 2 * N) ^ 2 = (e ^ 2 * N) * ((33 / 32) ^ 2 * (e ^ 2 * N)) := by ring
     have h3 : (33 / 32) ^ 2 * (e ^ 2 * N) ≤ 0.000002 := by linarith
     have := mul_le_mul_of_nonneg_left h3 (mul_nonneg he20 hN0)
     linarith
@@ -832,13 +821,9 @@ private theorem os2_theta_core {a N P R e q ζ z : ℝ} (he2 : e ^ 2 ≤ 1 / 108
       + 4 * (0.00001 * (q * a)) + 4 * (0.000002 * (e ^ 2 * N))) := by
     have : z ^ 2 ≤ 2 * (a * (1.004 * e ^ 2 / 256)) + 4 * (0.00001 * (q * a))
         + 4 * (0.000002 * (e ^ 2 * N)) := by linarith
-    have := mul_le_mul_of_nonneg_left this (by norm_num : (0 : ℝ) ≤ 1.002001)
     linarith
   have k2 : |y + a| ≤ (q * a + 33 / 32 * e ^ 2 * N) * (1001 / 1000)
       + 1.04 * (N * (1.004 * e ^ 2 / 256)) * (1001 / 1000) := by
-    have : (P + R) * (1001 / 1000) ≤ (q * a + 33 / 32 * e ^ 2 * N) * (1001 / 1000) := by
-      have := add_le_add hP hR; linarith
-    have e1 : a * (1.04 * N) * (1001 / 1000) = 1.04 * (a * N) * (1001 / 1000) := by ring
     linarith
   have n1 : 0 ≤ e ^ 2 * N := mul_nonneg he20 hN0
   have n2 : 0 ≤ q * a := mul_nonneg hq0 ha0
@@ -927,7 +912,6 @@ theorem P3_theta (B : Matrix (Fin d) (Fin d) ℂ)
       apply mul_le_mul_of_nonneg_left _ hq0
       exact div_le_div_of_nonneg_left hκ0 (by positivity) (by nlinarith))
     (by
-      have : 0 < 1 - ε := by linarith
       have : 0 ≤ (m : ℝ) - 1 := by linarith
       positivity)
     (by
@@ -974,7 +958,6 @@ theorem ρ₁P_term_q (hd : 1 ≤ d) (c : Fin d → ℝ) (hε : Rqc.PowerSums.ε
   have hX5 : X ≤ e ^ 2 / 5 := by
     rw [hX]
     apply div_le_div_of_nonneg_left (sq_nonneg _) (by norm_num)
-    have : (32 / 33 : ℝ) ^ 3 ≤ (1 - e) ^ 3 := pow_le_pow_left₀ (by norm_num) h1e 3
     nlinarith
   have hX0 : 0 ≤ X := by
     rw [hX]; have : 0 < 1 - e := by linarith

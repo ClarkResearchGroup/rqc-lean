@@ -256,7 +256,6 @@ theorem bi_Sb_beta {d : ℕ} (hd : 16 ≤ d) {τ : ℝ} (hτ : 0 < τ) (hτd : �
       rw [mul_div_assoc', div_le_iff₀ (by positivity),
         show 5.93 * (1 / ((m : ℝ) - 1)) * (m : ℝ) ^ 2 = 5.93 * (m : ℝ) ^ 2 / ((m : ℝ) - 1) by ring,
         le_div_iff₀ hy]
-      have : ((m : ℝ) - 1) ^ 2 ≤ (m : ℝ) ^ 2 := by nlinarith
       nlinarith [mul_le_mul_of_nonneg_left hE (by positivity : (0 : ℝ) ≤ ((m : ℝ) - 1) ^ 2)]
     nlinarith
   have hsum := Finset.sum_le_sum key
@@ -457,8 +456,7 @@ theorem bi_eta_sq {ε ηb : ℝ} (hε0 : 0 ≤ ε) (hε : ε ≤ 1 / 33) (hη0 :
   have h1 : ε + 2.1 * ε ^ 2 ≤ 1.0636364 * ε := by nlinarith
   have h2 : ηb ≤ 1.0636364 * ε := by linarith
   constructor
-  · have := mul_le_mul h2 h2 hη0 (by positivity)
-    nlinarith
+  · nlinarith
   · nlinarith
 
 theorem bi_exp_small {x : ℝ} (hx0 : 0 ≤ x) (hx : x ≤ 0.0009) : exp x ≤ 1.001 := by
@@ -485,7 +483,6 @@ theorem bi_num_E1_beta {ε cc ηb ξ : ℝ} (hε0 : 0 ≤ ε) (hε : ε ≤ 1 / 
       ≤ 2 * (1 / 8) ^ 2 * 0.917 + 0.571 * (1 / 8) ^ 2 / 0.96776 ^ 2 + 5.93 * 0.03396 := by
     gcongr
   have hX1' : 0 ≤ ξ * 0.917 + 0.571 * ξ ^ 2 / (1 - ηb) + ξ * 5.93 * 0.28402 := by
-    have : 0 < 1 - ηb := by linarith
     positivity
   have hLn : 0 ≤ 1 / 64 * Real.log (1 / (1 - exp (-((1 - ηb) / 8)))) := by
     have h1 : 0 < exp (-((1 - ηb) / 8)) := exp_pos _
@@ -522,7 +519,6 @@ theorem bi_num_E24_beta {ε q ηb t2 LD : ℝ} (hε0 : 0 ≤ ε) (hε : ε ≤ 1
   have b1 : ηb * (3.175 * ε ^ 2 / (1 - ηb - 3.175 * ε ^ 2) ^ 2)
       ≤ 0.03224 * 3.175 * ε ^ 2 / 0.9648445 ^ 2 := by
     rw [mul_div_assoc']
-    have := mul_le_mul_of_nonneg_right hη1 (by positivity : (0 : ℝ) ≤ 3.175 * ε ^ 2)
     calc ηb * (3.175 * ε ^ 2) / (1 - ηb - 3.175 * ε ^ 2) ^ 2
         ≤ 0.03224 * (3.175 * ε ^ 2) / 0.9648445 ^ 2 := by
           gcongr
@@ -562,7 +558,6 @@ theorem bi_num_E1_gamma {ε cc ηb ξ t2 : ℝ} (hε0 : 0 ≤ ε) (hε : ε ≤ 
   have hX2 : 4 / 3 * (1 / 64 * Real.log (1 / (1 - exp (-((1 - ηb) / 8))))) + t2 / (1 - ηb) ^ 2
       ≤ 4 / 3 * 0.03396 + 1 / 128 / 0.96776 ^ 2 := by gcongr
   have hX1' : 0 ≤ ξ * (3 / 4) + t2 / (1 - ηb) := by
-    have : 0 < 1 - ηb := by linarith
     positivity
   have hLn : 0 ≤ 1 / 64 * Real.log (1 / (1 - exp (-((1 - ηb) / 8)))) := by
     have h1 : 0 < exp (-((1 - ηb) / 8)) := exp_pos _
