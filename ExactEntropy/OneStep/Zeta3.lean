@@ -23,7 +23,7 @@ degree-three partitions `μ = (3), (2,1), (1³)`, as pivot integrals and in clos
 * pivot algebra: `piv_zero` (`π₀ = 1 + u`), `piv_prod_two` (`π₀π₁ = Δ₂ = (1+u)(1+w) − |c|²`),
   `piv_prod_three` (`π₀π₁π₂ = Δ₃ = 1 + Σ C̃_ii + Σ_{i<j}(C̃_iiC̃_jj − |C̃_ij|²) + det C̃_{[3]}`);
 * **Lemma 5.1** (`lem:deg3`): `zeta3_val`, `zeta21_val`, `zeta111_val` (the error form `zeta_deg3_err` is in
-  `Rate2/OneStep3`).
+  `EntropyRates/Rate2/OneStep3`).
 
 These are the values the variance moments (`Variance/Moments`) need from the rate notes; they depend only
 on `OneStep/Pivots` and the core, not on the covariance and coefficient files of the leaf.

@@ -13,7 +13,7 @@ with `τ = κ t`,
 
 Unlike `VB`, `VB2` does not contain `θτ = d²ε²t/(d²−1)`: it is small as soon as
 `τ(1+τ)(1 + log²(1+τ)) e^{3τ/d} / d² → 0`, for every spectrum of `C`.
-Proof: `ExactEntropyStatement.theoremConc2` in `ExactEntropy/ConcProof2.lean`.
+Proof: `ExactEntropyStatement.theoremConc2` in `EntropyRates/ConcProof2.lean` (library `EntropyRates`).
 -/
 
 open Matrix MeasureTheory Real

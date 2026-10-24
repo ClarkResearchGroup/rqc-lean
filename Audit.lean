@@ -1,15 +1,49 @@
 import ExactEntropy
+import EntropyRates
 import Noisy
 import PcgLean
 
 /-!
 # Axiom audit (projects)
 
-`lake build Audit` prints the axioms of every project theorem that used to carry a `#print axioms` line
-in its own file, plus the PcgLean headline theorems. Every report should read
+`lake build Audit` prints the axioms of every project theorem (`ExactEntropy`, `EntropyRates`, `Noisy`) that used to
+carry a `#print axioms` line in its own file, plus the PcgLean headline theorems. Every report should read
 `[propext, Classical.choice, Quot.sound]` (or a subset). The core library has its own audit file
 `RqcLean/Audit.lean`, which `lake build RqcLean` compiles.
 -/
+
+-- EntropyRates/ConcProof.lean
+#print axioms ExactEntropyStatement.theoremConc
+
+-- EntropyRates/ConcProof2.lean
+#print axioms ExactEntropyStatement.theoremConc2
+
+-- EntropyRates/Final/Main.lean
+#print axioms Main.main_eps2_phi
+#print axioms Main.main_eps2_all
+
+-- EntropyRates/Proof.lean
+#print axioms ExactEntropyStatement.theorem3
+#print axioms ExactEntropyStatement.theorem3'
+#print axioms ExactEntropyStatement.theorem4
+
+-- EntropyRates/Rate/Master1.lean
+#print axioms Rate.hasDerivAt_E_master1
+#print axioms Rate.hasDerivAt_psi_labL
+#print axioms Rate.hasDerivAt_psi_labL_zero
+
+-- EntropyRates/Rate2/Master2.lean
+#print axioms Rate2.hasDerivAt_E_master2
+
+-- EntropyRates/Rate3/Main.lean
+#print axioms Main.main_eps2
+#print axioms Main.main_eps2_envelope
+#print axioms Main.fluct_eps2
+
+-- EntropyRates/Rate4/Main.lean
+#print axioms Main.main_eps4
+#print axioms Main.main_eps4_envelope
+#print axioms Main.main_eps4_all
 
 -- ExactEntropy/Analysis/DClosedForm.lean
 #print axioms DClosedForm.D_eq
@@ -46,12 +80,6 @@ in its own file, plus the PcgLean headline theorems. Every report should read
 -- ExactEntropy/CleanFromExplicit.lean
 #print axioms CleanFromExplicit.cPivot_le
 #print axioms CleanFromExplicit.clean_pivot
-
--- ExactEntropy/ConcProof.lean
-#print axioms ExactEntropyStatement.theoremConc
-
--- ExactEntropy/ConcProof2.lean
-#print axioms ExactEntropyStatement.theoremConc2
 
 -- ExactEntropy/ConcProof3.lean
 #print axioms ExactEntropyStatement.theoremConc3
@@ -106,6 +134,9 @@ in its own file, plus the PcgLean headline theorems. Every report should read
 #print axioms Main.main_explicit
 #print axioms Main.main_explicit_full
 #print axioms Main.main_clean
+
+-- ExactEntropy/MainCleanAll.lean
+#print axioms Main.main_clean_all
 
 -- ExactEntropy/MeanAllTauProof.lean
 #print axioms ExactEntropyStatement.theoremMeanAllTau
@@ -203,20 +234,6 @@ in its own file, plus the PcgLean headline theorems. Every report should read
 -- ExactEntropy/Proof.lean
 #print axioms ExactEntropyStatement.theorem1
 #print axioms ExactEntropyStatement.theorem2
-#print axioms ExactEntropyStatement.theorem3
-#print axioms ExactEntropyStatement.theorem3'
-#print axioms ExactEntropyStatement.theorem4
-
--- ExactEntropy/Rate/Master1.lean
-#print axioms Rate.hasDerivAt_E_master1
-#print axioms Rate.hasDerivAt_psi_labL
-#print axioms Rate.hasDerivAt_psi_labL_zero
-
--- ExactEntropy/Rate2/Master2.lean
-#print axioms Rate2.hasDerivAt_E_master2
-
--- ExactEntropy/Rate3/Main.lean
-#print axioms Main.main_eps2
 
 -- ExactEntropy/Route2/Final.lean
 #print axioms Route2.var_S_route2

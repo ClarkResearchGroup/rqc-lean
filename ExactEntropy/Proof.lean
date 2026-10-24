@@ -2,25 +2,23 @@ import ExactEntropy.Statement
 import ExactEntropy.Bridge
 import ExactEntropy.Main
 import ExactEntropy.MainCleanAll
-import ExactEntropy.Rate3.Main
-import ExactEntropy.Rate4.Main
-import ExactEntropy.Final.Main
 import RqcLean.Spectral.PowerSums
 
 /-!
-# Proofs of Theorems 1, 2, 3, 3' and 4
+# Proofs of Theorems 1 and 2
 
 `ExactEntropyStatement.theorem1 : ExactEntropyStatement.Theorem1` (`ExactEntropy/Statement.lean`),
 proved for all `t ≥ 1` from the library theorem `Main.main_clean_all` (`ExactEntropy/MainCleanAll.lean`) plus the
 closed form of `EulerMaclaurin.D` (`DClosedForm.D_eq`, `ExactEntropy/Analysis/DClosedForm.lean`).
-`theorem3` (all `t ≥ 1`, closed-form limiting profile `φ`) is proved from `Main.main_eps2_all`, and `theorem3'`
-(explicit remainder `R′(τ)/d³`, `τ ≤ d/8`) from `Main.main_eps2_phi`. `theorem4` (all `t ≥ 1`, second order,
-`(1+τ)³log(2+τ)/d³` remainder) is proved from `Main.main_eps4_all` (`ExactEntropy/Rate4/Main.lean`).
+`theorem2` (explicit bounds, with the simplified form for `τ ≤ d/8`) is proved from `Main.main_explicit_full` and
+`Main.main_explicit`.
+
+Theorems 3, 3' and 4 (the second-order rate notes) are proved in `EntropyRates/Proof.lean`, which imports this file
+for `K_eq`.
 
 Every object of `Statement.lean` is a literal (mostly `rfl`-equal) re-statement of a library
 object; the bridging lemmas (`pathMeasure_eq`, `S_eq`, `D_eq`, `ε_eq`, `κ_eq`, `isUnit_det_of_ε_lt_one`, ...) are in
-`ExactEntropy/Bridge.lean`, and the lemmas relating the profile functions of `Statement.lean` to those of the rate notes
-are below.
+`ExactEntropy/Bridge.lean`.
 * no classical hypotheses: `Main.main_clean` uses the theorems `Rqc.HC.harishChandra` (Harish-Chandra's formula) and
   `CChannel.zeta4Facts` (AX5) internally.
 -/
@@ -89,72 +87,5 @@ theorem theorem2 : ExactEntropyStatement.Theorem2 := by
     dsimp only at h1
     rw [hSeq, D_eq _ hκpos, RHSsimple_eq]
     exact h1
-
-/-! ## Theorem 3 -/
-
-theorem g_eq (τ : ℝ) : g τ = Rate2.g τ := rfl
-
-theorem φ_eq (τ : ℝ) : φ τ = Final.phiC τ := rfl
-
-theorem theorem3 : ExactEntropyStatement.Theorem3 := by
-  intro d B htr hd hε hp2 t ht
-  have hB : IsUnit B.det := isUnit_det_of_ε_lt_one B (hε.trans_lt (by norm_num))
-  have hκpos : 0 < κ B * (t : ℝ) :=
-    mul_pos (Rqc.PowerSums.κ_pos (by omega) (Setting.stepC B) hp2) (by exact_mod_cast ht)
-  have hSeq : (∫ V, S B t V ∂(pathMeasure t)) = ∫ V, Fluct.S B t V ∂(Walk.P t) := by
-    rw [pathMeasure_eq]
-    exact integral_congr_ae (Filter.Eventually.of_forall (S_eq B t))
-  have h1 := Main.main_eps2_all B hB htr hd hε hp2 t ht
-  dsimp only at h1
-  rw [hSeq, D_eq _ hκpos, φ_eq, g_eq]
-  convert h1 using 3
-  all_goals rfl
-
-/-! ## Theorem 3' (explicit remainder, `τ ≤ d/8`) -/
-
-theorem ellT_eq (τ : ℝ) : ellT τ = Rate2.ellT τ := rfl
-theorem sT_eq (τ : ℝ) : sT τ = Rate2.sT τ := rfl
-theorem MT_eq (τ : ℝ) : MT τ = Rate2.MT τ := rfl
-theorem Rm_eq (τ : ℝ) : Rm τ = Rate2.Rm τ := rfl
-
-theorem Rcoef_eq (τ : ℝ) : Rcoef τ = Rate2.Rcoef τ := by
-  unfold Rcoef Rate2.Rcoef
-  rw [K_eq, ellT_eq, Rm_eq]
-
-theorem Pt_eq (τ : ℝ) : Pt τ = Rate3.Pt τ := rfl
-
-theorem Rprime_eq (τ : ℝ) : Rprime τ = Rate3.Rprime τ := by
-  unfold Rprime Rate3.Rprime
-  rw [Rcoef_eq, Pt_eq]
-
-theorem theorem3' : ExactEntropyStatement.Theorem3' := by
-  intro d B htr hd hε hp2 t ht hτd
-  have hB : IsUnit B.det := isUnit_det_of_ε_lt_one B (hε.trans_lt (by norm_num))
-  have hκpos : 0 < κ B * (t : ℝ) :=
-    mul_pos (Rqc.PowerSums.κ_pos (by omega) (Setting.stepC B) hp2) (by exact_mod_cast ht)
-  have hSeq : (∫ V, S B t V ∂(pathMeasure t)) = ∫ V, Fluct.S B t V ∂(Walk.P t) := by
-    rw [pathMeasure_eq]
-    exact integral_congr_ae (Filter.Eventually.of_forall (S_eq B t))
-  have h1 := Main.main_eps2_phi B hB htr hd hε hp2 t ht hτd
-  dsimp only at h1
-  rw [hSeq, D_eq _ hκpos, φ_eq, g_eq, Rprime_eq]
-  convert h1 using 3
-  all_goals rfl
-
-/-! ## Theorem 4 (second order, all `τ`, `(1+τ)³log(2+τ)/d³` remainder) -/
-
-theorem theorem4 : ExactEntropyStatement.Theorem4 := by
-  intro d B htr hd hε hp2 t ht
-  have hB : IsUnit B.det := isUnit_det_of_ε_lt_one B (hε.trans_lt (by norm_num))
-  have hκpos : 0 < κ B * (t : ℝ) :=
-    mul_pos (Rqc.PowerSums.κ_pos (by omega) (Setting.stepC B) hp2) (by exact_mod_cast ht)
-  have hSeq : (∫ V, S B t V ∂(pathMeasure t)) = ∫ V, Fluct.S B t V ∂(Walk.P t) := by
-    rw [pathMeasure_eq]
-    exact integral_congr_ae (Filter.Eventually.of_forall (S_eq B t))
-  have h1 := Main.main_eps4_all B hB htr hd hε hp2 t ht
-  dsimp only at h1
-  rw [hSeq, D_eq _ hκpos, φ_eq, g_eq]
-  convert h1 using 3
-  all_goals rfl
 
 end ExactEntropyStatement

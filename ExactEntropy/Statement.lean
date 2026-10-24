@@ -19,10 +19,12 @@ This file imports **only Mathlib**. It defines from scratch every object appeari
 all `τ`, with a `(1+τ)³log(2+τ)/d³` remainder), and states them as propositions `Theorem1`, `Theorem2`,
 `Theorem3`, `Theorem3'`, `Theorem4`. `Theorem1`, `Theorem3` and `Theorem4` hold for all `t ≥ 1` (no `τ ≤ d/8`
 hypothesis), with `Theorem3` and `Theorem4` using the closed-form limiting profile `φ(τ)` in place of the
-finite-`d` `φ_d(τ)`. The proofs are in `ExactEntropy/Proof.lean` (`ExactEntropyStatement.theorem1 : Theorem1`,
-etc.), which connect these definitions to the library. To check what has been proved, it suffices to read this
-file and to run `#print axioms ExactEntropyStatement.theorem1` (and likewise for `theorem2`, `theorem3`,
-`theorem3'`, `theorem4`).
+finite-`d` `φ_d(τ)`. The proofs of Theorems 1 and 2 are in `ExactEntropy/Proof.lean`
+(`ExactEntropyStatement.theorem1 : Theorem1`, `theorem2`) and those of Theorems 3, 3' and 4 in
+`EntropyRates/Proof.lean` (library `EntropyRates`, which imports `ExactEntropy`); they connect these definitions to
+the library. To check what has been proved, it suffices to read this file and to run
+`#print axioms ExactEntropyStatement.theorem1` (and likewise for `theorem2`, and, with the library `EntropyRates`
+imported, for `theorem3`, `theorem3'`, `theorem4`).
 
 Invertibility of `B` is not assumed: it follows from `‖C‖ < 1`.
 

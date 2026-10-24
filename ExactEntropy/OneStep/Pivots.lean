@@ -10,7 +10,8 @@ import RqcLean.Spectral.PowerSums
 # Rate notes: the pivots `π_m(I + C̃)` of `V diag(y_A) V†`
 
 The pivot functional `piv c m = π_m(I + U diag(c) U†)` (0-indexed `m`) and the facts about it shared by the
-one-step files `OneStep/Zeta3`, `Rate/OneStep2`, `Rate2/OneStep3`, `Rate2/Bulk`, `Rate2/Deriv3`, `Rate2/Deriv3b`:
+files `OneStep/Zeta3` and, in the library `EntropyRates`, `EntropyRates/Rate/OneStep2`, `EntropyRates/Rate2/OneStep3`,
+`EntropyRates/Rate2/Bulk`, `EntropyRates/Rate2/Deriv3`, `EntropyRates/Rate2/Deriv3b`:
 
 * `continuous_piv`: `U ↦ π_m(I + C̃)` is continuous (`‖c‖∞ < 1`);
 * `schurPivot_one`, `piv_one`: the second pivot `π₁(M) = Re(M₁₁ − conj(M₀₁) M₀₀⁻¹ M₀₁)` and

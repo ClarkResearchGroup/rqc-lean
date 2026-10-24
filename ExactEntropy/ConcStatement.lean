@@ -11,7 +11,7 @@ with `τ = κ t`,
 
 where `β` bounds `|E S_t − (log d − D(τ))|` (using `|p₃|/p₂ ≤ ε`, `0 ≤ φ ≤ 1/5`,
 `0 ≤ g(τ) ≤ (11/24)(1+τ)²`) and `V` is the right-hand side of `TheoremVar2Final`.
-Proof: `ExactEntropyStatement.theoremConc` in `ExactEntropy/ConcProof.lean`.
+Proof: `ExactEntropyStatement.theoremConc` in `EntropyRates/ConcProof.lean` (library `EntropyRates`).
 -/
 
 open Matrix MeasureTheory Real

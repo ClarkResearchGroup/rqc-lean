@@ -1,4 +1,5 @@
 import ExactEntropy
+import EntropyRates
 import PcgLean
 import Noisy
 
@@ -6,7 +7,8 @@ import Noisy
 # Headline audit: the 42 headline theorems
 
 The 42 headline theorems of the projects (list and informal statements: `README.md`) with their axioms, and the
-statements of three of them.  Every `#print axioms` line must read `[propext, Classical.choice, Quot.sound]`.
+statements of three of them.  `theorem3`, `theorem3'`, `theorem4`, `theoremConc` and `theoremConc2` are proved in
+`EntropyRates`, hence the import.  Every `#print axioms` line must read `[propext, Classical.choice, Quot.sound]`.
 The Statement files fix the statements of the other 39 (they are the audit surface, see `CLAUDE.md`).
 
 This file is a non-default target (`lake build HeadlineAudit`).  To compare against the recorded output, run
