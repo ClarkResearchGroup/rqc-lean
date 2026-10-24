@@ -1,12 +1,13 @@
 import Noisy.ExactMomentsProof
-import ExactEntropy.HaarStep
+import RqcLean.Channel.HaarStep
 
 /-!
-# Theorem P for a single Kraus operator recovers `HaarStep.Ex_trace_sq`
+# Theorem P for a single Kraus operator recovers `Rqc.HaarStep.Ex_trace_sq`
 
-For `ι = Unit`, `K = fun _ => B`: `Ek K = HaarStep.Ex B` (`Ek_unit`), the transfer matrix is
-`[[α, β], [β, α]]` with `α ± β = ζ±` (`HaarStep.zetaP`, `zetaM` of `A = BB†`), and Theorem P gives back the closed
-form of `HaarStep.Ex_trace_sq` (`Ex_trace_sq_of_P`, proved here from `Ek_moments` alone).
+For `ι = Unit`, `K = fun _ => B`: `Ek K = Rqc.HaarStep.Ex B` (`Ek_unit`), the transfer matrix is
+`[[α, β], [β, α]]` with `α ± β = ζ±` (`Rqc.HaarStep.zetaP`, `zetaM` of `A = BB†`), and Theorem P gives back the closed
+form of `Rqc.HaarStep.Ex_trace_sq` (`Ex_trace_sq_of_P`, proved here from `Ek_moments` alone; the core
+`RqcLean/Channel/HaarStep.lean` proves the same formula directly).
 
 Headline label: `NoisyStatement.Ex_trace_sq_of_P` (the file-to-label table is in `Noisy/Proof.lean`).
 -/
@@ -22,10 +23,8 @@ open ExactEntropyStatement (U haar pathMeasure)
 variable {d : ℕ}
 
 theorem effStep_unit (B : Matrix (Fin d) (Fin d) ℂ) (u : UG d) (X : Matrix (Fin d) (Fin d) ℂ) :
-    effStep (fun _ : Unit => B) u X = HaarStep.step B u X := by
-  unfold effStep HaarStep.step
-  rw [Fintype.sum_unique]
-  rfl
+    effStep (fun _ : Unit => B) u X = HaarStep.step B u X :=
+  (HaarStep.step_eq_krausAdj B u X).symm
 
 theorem Ek_unit (B : Matrix (Fin d) (Fin d) ℂ) :
     ∀ (t : ℕ) (f : Matrix (Fin d) (Fin d) ℂ → ℂ) (X : Matrix (Fin d) (Fin d) ℂ),

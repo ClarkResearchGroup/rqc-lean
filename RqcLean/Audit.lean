@@ -151,6 +151,10 @@ import RqcLean
 #print axioms Rqc.Spherical.vand_shift_mul
 #print axioms Rqc.emLabel_eq_shift
 #print axioms Rqc.PowerSums.abs_p4_le
+#print axioms Rqc.PowerSums.κ_le_sq_div
+#print axioms Rqc.PowerSums.κ_le_mul
+#print axioms Rqc.PowerSums.κ_le_four_thirds
+#print axioms Rqc.PowerSums.κ_le_two
 #print axioms Rqc.CharFormula.charformula22
 #print axioms Rqc.CharFormula.nμ_closed_forms
 #print axioms Rqc.Spectral.psi_staircase
@@ -164,6 +168,11 @@ import RqcLean
 #print axioms Rqc.Spectral.trace_sq_eq_psi
 #print axioms Rqc.Spectral.specSum_sq_eq_psi
 #print axioms Rqc.Spectral.specSum_sq_sq_eq_psi
+#print axioms Rqc.Spectral.altRatio_diag
+#print axioms Rqc.Spectral.altRatio_staircase
+#print axioms Rqc.Spectral.pieri
+#print axioms Rqc.Spectral.specSum_id_eq_altRatio
+#print axioms Rqc.Spectral.trace_sq_eq_altRatio
 #print axioms Rqc.Spectral.prod_rpow_shift_sub_erase
 #print axioms Rqc.Spectral.hasDerivAt_psi_shift_gen
 #print axioms Rqc.Spectral.psi_labM2_eq
@@ -294,6 +303,12 @@ import RqcLean
 #print axioms Rqc.trace_krausAdj_mul_self
 #print axioms Rqc.trace_krausMap_mul
 #print axioms Rqc.trace_krausMap_one
+
+-- the Haar-twirled step of one Kraus operator (Channel/HaarStep)
+#print axioms Rqc.HaarStep.step_eq_krausAdj
+#print axioms Rqc.HaarStep.Ex_trace
+#print axioms Rqc.HaarStep.Ex_trace_sq
+#print axioms Rqc.HaarStep.var_Z
 
 -- reindexing a matrix along an equivalence (Matrix/Basic)
 #print axioms Rqc.reindex_mul_equiv

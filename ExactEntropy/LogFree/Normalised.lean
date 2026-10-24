@@ -3,7 +3,7 @@ import ExactEntropy.Variance.ExpectedGradient
 import RqcLean.Matrix.SpecSum
 import RqcLean.Matrix.Frobenius
 import RqcLean.Matrix.Basic
-import ExactEntropy.HaarStep
+import RqcLean.Channel.HaarStep
 import RqcLean.Matrix.Frame
 import RqcLean.Matrix.Klein
 import RqcLean.Matrix.Loewner
@@ -518,9 +518,9 @@ theorem exists_frame {Y : Mat} (hY : Y.PosDef) : ∃ F : Mat, IsUnit F.det ∧ Y
 `C′ = cj u C = u C uᴴ` -/
 theorem spectral_step_frame {f : Mat → ℝ} (hf : Rqc.IsSpectral f) {B C : Mat}
     (hBB : B * Bᴴ = 1 + C) (F : Mat) (u : Rqc.UG d) :
-    f (HaarStep.step B u (F * Fᴴ)) = f (Fᴴ * (1 + Rqc.cj u C) * F) := by
+    f (Rqc.HaarStep.step B u (F * Fᴴ)) = f (Fᴴ * (1 + Rqc.cj u C) * F) := by
   set J := Fᴴ * (u : Mat) * B
-  have h1 : HaarStep.step B u (F * Fᴴ) = Jᴴ * J := by
+  have h1 : Rqc.HaarStep.step B u (F * Fᴴ) = Jᴴ * J := by
     rw [Variance.step_eq]
     simp only [J, conjTranspose_mul, conjTranspose_conjTranspose, Matrix.star_eq_conjTranspose,
       Matrix.mul_assoc]

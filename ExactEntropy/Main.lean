@@ -35,12 +35,6 @@ theorem Main_frac_le (η : ℝ) (h : η ≤ 1 / 11) : η / (1 - η) ≤ η + 1.1
   rw [div_le_iff₀ h1]
   nlinarith [mul_nonneg (sq_nonneg η) (by linarith : (0:ℝ) ≤ 0.1 - 1.1 * η)]
 
-theorem Main_δD (τ : ℝ) : EulerMaclaurin.δD τ = CleanFromExplicit.deltaD τ := by
-  unfold EulerMaclaurin.δD CleanFromExplicit.deltaD; rfl
-
-theorem Main_K (τ : ℝ) : EulerMaclaurin.K τ = CleanFromExplicit.Kem τ := by
-  unfold EulerMaclaurin.K CleanFromExplicit.Kem; ring
-
 /-- **Theorem 2** (explicit form). -/
 theorem main_explicit
     (hB : IsUnit B.det) (htr : (stepMat B).trace.re = d) (hd : 16 ≤ d)
@@ -60,7 +54,6 @@ theorem main_explicit
   have h1 := Fluct.core_simple B (OneStep.zeta4Facts d) hd hB htr hε t hτd
   have h2 := MeanChannel.mean_vs_D B hB htr hd hε hp2 t ht
   simp only at h1 h2
-  rw [Main_δD, Main_K] at h2
   set ε := Rqc.PowerSums.ε (stepC B) with hεdef
   set κ := Rqc.PowerSums.κ d (stepC B) with hκdef
   set τ := κ * (t : ℝ) with hτdef

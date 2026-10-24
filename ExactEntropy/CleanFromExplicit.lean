@@ -4,6 +4,7 @@ import Mathlib.Analysis.Complex.Exponential
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.FieldSimp
+import ExactEntropy.EulerMaclaurin
 
 /-!
 # Theorem 1 from Theorem 2 of `exact_entropy_critical.tex` (the half-page of arithmetic)
@@ -15,18 +16,19 @@ Theorem 2 (explicit form, eq:mainsimple) gives, for `tr A = d`, `ε ≤ 1/33`, `
 with `q = |p₃|/p₂ ≤ ε`, `c = c(ε)` the ‖C‖-channel constant, and
 
   RHS = |δD(τ)|/d² + K(τ)/d⁴ + (q + c) + 1.1 (q + c)² + τ ε / d²
-        + (τ(2.75 + 2.61 τ) + τ²(1.16 τ + 2.27 log(d/2)))/d + 2.84 τ²(1 + 0.41 τ)/d².
+        + (τ(2.75 + 2.61 τ) + τ²(1.16 τ + 2.27 log(d/2)))/d + 2.84 τ²(1 + 0.41 τ)/d²,
 
-Theorem 1 says the right-hand side is at most `q + 15 ε² + (1+τ)³ log d / d` when
-`ε ≤ 1/100` (and with `76 ε²` for `ε ≤ 1/33`).  This file proves exactly that implication
-(`clean_from_explicit`, resp. `clean_from_explicit_33` via `c_bound_33`/`C_terms_33`), in two halves:
+where `δD`, `K` are `EulerMaclaurin.δD`, `EulerMaclaurin.K` (`ExactEntropy/EulerMaclaurin.lean`; the Mathlib-only
+copies in `ExactEntropy/Statement.lean` are bridged to them in `ExactEntropy/Proof.lean`).
+Theorem 1 says the right-hand side is at most `q + 15 ε² + (1+τ)³ log d / d` when `ε ≤ 1/100`; on the pivot route
+used here (`cPivot`, `RHSp`) the sharper form `q + 3.4 ε² + (1+τ)³ log d / d` holds for `ε ≤ 1/33`.
+This file proves that implication in two halves:
 
-* `c_bound`: the ‖C‖-channel constant `c(ε)` is at most `11.1 ε²` for `ε ≤ 1/100`, given the
-  four numerical inputs of the paper (the values of `Σ₆` and `max 𝒯` at `ε = 1/100`, scaled
-  by `ε⁴`; `κ ≤ 1.004 ε²`; `ρ ≤ 0.04`), and then `(q + c) + 1.1 (q + c)² ≤ q + 12.5 ε²`
-  (the paper writes `η̄/(1-η̄) ≤ η̄ + 1.1 η̄²`, which is where the `1.1` comes from; here we start
-  from eq:mainsimple, which already contains it).
-* `analytic_terms`: every other term summed is at most `(1+τ)³ log d / d`.
+* `cPivot_le`: the ‖C‖-channel constant `cPivot ε κ ρ = ε²/(1−ε) + κ(1+ρ)²` is at most `2.1 ε²` for `ε ≤ 1/33`, given
+  `κ ≤ 1.004 ε²` and `ρ ≤ ε + ε²/(1−ε)`;
+* `analytic_terms`: every other term of `RHS` summed is at most `(1+τ)³ log d / d` (`abs_δD_le`, `K_le`,
+  `log_sixteen`, `poly_final`), and `clean_pivot` assembles the two for `RHSp` (the paper's `RHS` plus the `m = 1`
+  remainder `τε²/(10d)`).
 
 Only real-number facts are used: `0 < exp(−τ) ≤ 1`, `log` is monotone, and a Taylor bound
 for `exp` on `[0,1]` (to get `log 16 ≥ 2.77`).
@@ -38,16 +40,9 @@ namespace CleanFromExplicit
 
 noncomputable section
 
-/-- `δD(τ) = (τ² − 10τ − 2 + 2e^{−τ})/24` -/
-def deltaD (τ : ℝ) : ℝ := (τ^2 - 10*τ - 2 + 2*exp (-τ)) / 24
-
-/-- `K(τ)`, the Euler–Maclaurin constant (eq:Ktau). -/
-def Kem (τ : ℝ) : ℝ :=
-  (|6 - τ^4/4 - exp (-τ) * (6 + 6*τ + 3*τ^2 + τ^3)| + τ^5/5 + (4/3)*(1 - exp (-τ))*τ^3) / 720
-
 /-- The right-hand side of eq:mainsimple (Theorem 2, explicit form). -/
 def RHS (d τ ε q c : ℝ) : ℝ :=
-  |deltaD τ| / d^2 + Kem τ / d^4 + (q + c) + 1.1 * (q + c)^2 + τ * ε / d^2
+  |EulerMaclaurin.δD τ| / d^2 + EulerMaclaurin.K τ / d^4 + (q + c) + 1.1 * (q + c)^2 + τ * ε / d^2
   + (τ * (2.75 + 2.61*τ) + τ^2 * (1.16*τ + 2.27 * log (d/2))) / d
   + 2.84 * τ^2 * (1 + 0.41*τ) / d^2
 
@@ -56,17 +51,17 @@ def RHS (d τ ε q c : ℝ) : ℝ :=
 theorem exp_neg_pos (τ : ℝ) : 0 < exp (-τ) := exp_pos _
 
 /-- `|δD(τ)| ≤ (τ² + 10τ + 2)/24`. -/
-theorem abs_deltaD_le (τ : ℝ) (hτ : 0 ≤ τ) : |deltaD τ| ≤ (τ^2 + 10*τ + 2) / 24 := by
-  unfold deltaD
+theorem abs_δD_le (τ : ℝ) (hτ : 0 ≤ τ) : |EulerMaclaurin.δD τ| ≤ (τ^2 + 10*τ + 2) / 24 := by
+  unfold EulerMaclaurin.δD
   have h0 := exp_neg_pos τ
   have h1 : exp (-τ) ≤ 1 := Real.exp_le_one_iff.2 (by linarith)
   rw [abs_le]
   constructor <;> nlinarith
 
 /-- A crude polynomial bound on `K(τ)` (using only `0 < e^{−τ} ≤ 1`). -/
-theorem Kem_le (τ : ℝ) (hτ : 0 ≤ τ) :
-    Kem τ ≤ (12 + 6*τ + 3*τ^2 + τ^3 + τ^4/4 + τ^5/5) / 720 + (4/3)*τ^3 / 720 := by
-  unfold Kem
+theorem K_le (τ : ℝ) (hτ : 0 ≤ τ) :
+    EulerMaclaurin.K τ ≤ (12 + 6*τ + 3*τ^2 + τ^3 + τ^4/4 + τ^5/5) / 720 + (4/3)*τ^3 / 720 := by
+  unfold EulerMaclaurin.K
   have h0 := exp_neg_pos τ
   have h1 : exp (-τ) ≤ 1 := Real.exp_le_one_iff.2 (by linarith)
   have hpoly : 0 ≤ 6 + 6*τ + 3*τ^2 + τ^3 := by positivity
@@ -106,7 +101,7 @@ theorem poly_final (τ L : ℝ) (hτ : 0 ≤ τ) (hL : 2.77 ≤ L) :
 `(1+τ)³ log d / d`, for `d ≥ 16`, `0 ≤ τ ≤ d/8`, `ε ≤ 1/33`. -/
 theorem analytic_terms (d τ ε : ℝ) (hd : 16 ≤ d) (hτ : 0 ≤ τ) (hτd : τ ≤ d/8)
     (hε : ε ≤ 1/33) :
-    |deltaD τ| / d^2 + Kem τ / d^4 + τ * ε / d^2
+    |EulerMaclaurin.δD τ| / d^2 + EulerMaclaurin.K τ / d^4 + τ * ε / d^2
     + (τ * (2.75 + 2.61*τ) + τ^2 * (1.16*τ + 2.27 * log (d/2))) / d
     + 2.84 * τ^2 * (1 + 0.41*τ) / d^2
     ≤ (1+τ)^3 * log d / d := by
@@ -116,17 +111,17 @@ theorem analytic_terms (d τ ε : ℝ) (hd : 16 ≤ d) (hτ : 0 ≤ τ) (hτd : 
   have hL : 2.77 ≤ log d := le_trans log_sixteen (log_le_log (by norm_num) hd)
   have hL2 : log (d/2) ≤ log d := log_le_log (by positivity) (by linarith)
   -- (1) the d⁻² and d⁻⁴ terms, bounded by polynomials over d²
-  have hδ := abs_deltaD_le τ hτ
-  have hK := Kem_le τ hτ
+  have hδ := abs_δD_le τ hτ
+  have hK := K_le τ hτ
   -- K/d⁴ ≤ [(12 + 6τ + 3τ² + τ³) /256 + τ³/32·(1/8)... ] we do it directly:
   -- since d ≥ 16 and τ ≤ d/8: τ⁴/d⁴ ≤ τ³/(8 d³) ≤ τ³/(128 d²), τ⁵/d⁴ ≤ τ³/(64 d²),
   -- and (12 + 6τ + 3τ² + τ³)/d⁴ ≤ (12 + 6τ + 3τ² + τ³)/(256 d²).
   have hτ3 : 0 ≤ τ^3 := by positivity
   have hτd' : 8*τ ≤ d := by linarith
-  have hK2 : Kem τ / d^4 ≤ 1e-3 * (1+τ)^3 / d^2 := by
+  have hK2 : EulerMaclaurin.K τ / d^4 ≤ 1e-3 * (1+τ)^3 / d^2 := by
     rw [div_le_div_iff₀ hd4 hd2]
     have hd2' : 256 ≤ d^2 := by nlinarith
-    have hK' : Kem τ ≤ (12 + 6*τ + 3*τ^2 + τ^3 + τ^4/4 + τ^5/5) / 720 + (4/3)*τ^3 / 720 := hK
+    have hK' : EulerMaclaurin.K τ ≤ (12 + 6*τ + 3*τ^2 + τ^3 + τ^4/4 + τ^5/5) / 720 + (4/3)*τ^3 / 720 := hK
     have hτ4 : τ^4 ≤ τ^3 * d / 8 := by nlinarith
     have hτ5 : τ^5 ≤ τ^3 * d^2 / 64 := by nlinarith [pow_nonneg hτ 3, sq_nonneg τ]
     have hcube : 0 ≤ (1+τ)^3 := by positivity
@@ -135,7 +130,7 @@ theorem analytic_terms (d τ ε : ℝ) (hd : 16 ≤ d) (hτ : 0 ≤ τ) (hτd : 
   have hε' : τ * ε / d^2 ≤ (τ / 33) / d^2 := by
     apply div_le_div_of_nonneg_right _ hd2.le
     nlinarith
-  have hδ' : |deltaD τ| / d^2 ≤ ((τ^2 + 10*τ + 2) / 24) / d^2 :=
+  have hδ' : |EulerMaclaurin.δD τ| / d^2 ≤ ((τ^2 + 10*τ + 2) / 24) / d^2 :=
     div_le_div_of_nonneg_right hδ hd2.le
   -- (2) collect the d⁻² terms: ≤ 2.9 (1+τ)³ / d² ≤ 0.19 (1+τ)³ / d
   have hsum2 : ((τ^2 + 10*τ + 2) / 24) / d^2 + 1e-3 * (1+τ)^3 / d^2 + (τ / 33) / d^2

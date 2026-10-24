@@ -10,7 +10,9 @@ For `c : Fin d → ℝ` (for example the eigenvalues of a Hermitian matrix, or o
 * `p c j = Σ_i c_i^j`, `ε c = ‖c‖` (sup norm), `κ d c = d p₂/(d²−1)` (the constant of the Haar second moment
   `E |(U diag(c) U†)_{ij}|² = p₂/(d²−1)` for `i ≠ j` when `Σ c = 0`);
 * the elementary bounds `|c_i| ≤ ε`, `0 ≤ ε`, `0 ≤ p₂ ≤ d ε²`, `|p₃| ≤ ε p₂`, `|p₄| ≤ ε² p₂`;
-* `κ` bounds: `0 < κ` (`2 ≤ d`, `p₂ > 0`), `0 ≤ κ` (`2 ≤ d`), `κ ≤ 2 ε²` (`2 ≤ d`).
+* `κ` bounds: `0 < κ` (`2 ≤ d`, `p₂ > 0`), `0 ≤ κ` (`2 ≤ d`), and from the one estimate `κ ≤ d²/(d²−1) ε²`
+  (`κ_le_sq_div`; `κ_le_mul` for any constant `C ≥ d²/(d²−1)`) the corollaries `κ ≤ (4/3) ε²` (`κ_le_four_thirds`)
+  and `κ ≤ 2 ε²` (`κ_le_two`), both for `2 ≤ d`.
 
 The short names `p`, `ε`, `κ` live in the nested namespace `Rqc.PowerSums` (flattened into `Rqc` they would
 shadow Mathlib and Lean core names such as the root `p`); downstream files write `open Rqc.PowerSums` or qualify.
@@ -75,15 +77,31 @@ theorem κ_nonneg {d : ℕ} (hd : 2 ≤ d) (c : Fin d → ℝ) : 0 ≤ κ d c :=
   unfold κ
   exact div_nonneg (mul_nonneg (by linarith) (p2_nonneg c)) (by nlinarith)
 
-/-- `κ ≤ 2 ε²` for `d ≥ 2` -/
-theorem κ_le_two {d : ℕ} (hd : 2 ≤ d) (c : Fin d → ℝ) : κ d c ≤ 2 * ε c ^ 2 := by
+/-- **`κ ≤ d²/(d²−1) · ε²`** for `d ≥ 2`: the sharp form of the bounds on `κ` (it is `p₂ ≤ d ε²` divided by `d²−1`). -/
+theorem κ_le_sq_div {d : ℕ} (hd : 2 ≤ d) (c : Fin d → ℝ) :
+    κ d c ≤ (d : ℝ) ^ 2 / ((d : ℝ) ^ 2 - 1) * ε c ^ 2 := by
   have hd' : (2 : ℝ) ≤ (d : ℝ) := by exact_mod_cast hd
-  have hp2le := p2_le c
-  have hesq : (0 : ℝ) ≤ ε c ^ 2 := sq_nonneg _
   have hd21 : (0 : ℝ) < (d : ℝ) ^ 2 - 1 := by nlinarith
   unfold κ
+  rw [div_mul_eq_mul_div]
+  exact div_le_div_of_nonneg_right
+    (by nlinarith [mul_le_mul_of_nonneg_left (p2_le c) (by linarith : (0 : ℝ) ≤ (d : ℝ))]) hd21.le
+
+/-- `κ ≤ C ε²` for every constant `C ≥ d²/(d²−1)` (`d ≥ 2`). -/
+theorem κ_le_mul {d : ℕ} (hd : 2 ≤ d) (c : Fin d → ℝ) {C : ℝ}
+    (hC : (d : ℝ) ^ 2 / ((d : ℝ) ^ 2 - 1) ≤ C) : κ d c ≤ C * ε c ^ 2 :=
+  (κ_le_sq_div hd c).trans (mul_le_mul_of_nonneg_right hC (sq_nonneg _))
+
+/-- `κ ≤ (4/3) ε²` for `d ≥ 2` -/
+theorem κ_le_four_thirds {d : ℕ} (hd : 2 ≤ d) (c : Fin d → ℝ) : κ d c ≤ 4 / 3 * ε c ^ 2 := by
+  have hd' : (2 : ℝ) ≤ (d : ℝ) := by exact_mod_cast hd
+  have hd21 : (0 : ℝ) < (d : ℝ) ^ 2 - 1 := by nlinarith
+  refine κ_le_mul hd c ?_
   rw [div_le_iff₀ hd21]
-  nlinarith [mul_le_mul_of_nonneg_left hp2le (by linarith : (0 : ℝ) ≤ (d : ℝ)),
-    mul_nonneg hesq (by nlinarith : (0 : ℝ) ≤ (d : ℝ) ^ 2 - 2)]
+  nlinarith
+
+/-- `κ ≤ 2 ε²` for `d ≥ 2` -/
+theorem κ_le_two {d : ℕ} (hd : 2 ≤ d) (c : Fin d → ℝ) : κ d c ≤ 2 * ε c ^ 2 :=
+  (κ_le_four_thirds hd c).trans (mul_le_mul_of_nonneg_right (by norm_num) (sq_nonneg _))
 
 end Rqc.PowerSums

@@ -1,24 +1,39 @@
 import RqcLean.Haar.Twirl2
 import RqcLean.Circuit.Chain
+import RqcLean.Channel.Kraus
 
 /-!
-# The process `X_t = B† U_t† X_{t-1} U_t B` and its trace moments
+# The Haar-twirled step `X ↦ B† U† X U B` and its trace moments
 
-The walk part of the Haar-twirl development (the Haar-measure content is in `RqcLean/Haar/*`).
-The namespace is `HaarStep`: `HaarStep.step`, `HaarStep.Ex`, `HaarStep.zetaP`, …
+The effect chain of a single Kraus operator `B` (the special case `K = fun _ : Unit => B` of
+`RqcLean/Channel/Kraus`, `step_eq_krausAdj`) under independent Haar unitaries `U`; the Haar-measure content is in
+`RqcLean/Haar/*`. The namespace is `Rqc.HaarStep`: `step`, `Ex`, `zetaP`, `zetaM`, …
 
 `Ex B t f X` is `E f(X_t)` for the chain started at `X_0 = X`, with `t` independent Haar
 unitaries.  It is the `t`-fold Markov operator `Rqc.Chain.markovOpPow haarU (step B) t` of the one-step
-map `step B` (the walk is an `Rqc.Chain` with `G = UG d`, `μ = haarU`, `φ = step B`); the moment
+map `step B` (the chain has `G = UG d`, `μ = haarU`, `φ = step B`); the moment
 recursion below follows from the one-step twirl identities by plain induction (`Ex_succ`), with no
 product-measure or independence machinery.
+
+## Results
+* `step_eq_krausAdj`: `step B U X = Φ*(U† X U)` for the Kraus family `fun _ : Unit => B`;
+* `Ex_zero`, `Ex_succ`, `Ex_const_mul`: the recursion `E f(X_{t+1}) = ∫ E f(X_t) at step B U X dU`;
+* `trace_step`, `trace_step_sq`: `tr (step B U X) = tr (A U† X U)` and `tr (step B U X)² = tr (A V A V)`,
+  `A = B B†`, `V = U† X U`;
+* `Ex_trace` (`2 ≤ d`): `E tr X_t = (tr A / d)^t tr X_0`;
+* `Ex_trace_sq` (`2 ≤ d`): the pair `(E (tr X_t)², E tr X_t²)` is `½[(s+q) ζ₊^t ± (s−q) ζ₋^t]` with
+  `ζ± = zetaP A, zetaM A` (`s = (tr X)²`, `q = tr X²`);
+* `var_Z`: `Var Z_t` for `Z_t = tr X_t / d`, `X_0 = 1`, `tr A = d`.
+
+`NoisyStatement.Ex_trace_sq_of_P` (`Noisy/SingleKrausProof.lean`) rederives `Ex_trace_sq` from the Theorem P of
+`Noisy` for one Kraus operator; `ExactEntropy` takes `step` as the step of the monitored process (`Walk.X_cons`).
 -/
 
-open MeasureTheory Matrix Rqc
+open MeasureTheory Matrix
 
 noncomputable section
 
-namespace HaarStep
+namespace Rqc.HaarStep
 
 variable {d : ℕ}
 
@@ -26,6 +41,15 @@ variable {d : ℕ}
 def step (B : Matrix (Fin d) (Fin d) ℂ) (U : UG d) (X : Matrix (Fin d) (Fin d) ℂ) :
     Matrix (Fin d) (Fin d) ℂ :=
   star B * (star (U : Matrix (Fin d) (Fin d) ℂ) * X * (U : Matrix (Fin d) (Fin d) ℂ)) * B
+
+/-- the step is the effect step `X ↦ Φ*(U† X U)` of the one-operator Kraus family `fun _ : Unit => B`
+(`Rqc.krausAdj`) -/
+theorem step_eq_krausAdj (B : Matrix (Fin d) (Fin d) ℂ) (U : UG d) (X : Matrix (Fin d) (Fin d) ℂ) :
+    step B U X = krausAdj (fun _ : Unit => B)
+      ((U : Matrix (Fin d) (Fin d) ℂ)ᴴ * X * (U : Matrix (Fin d) (Fin d) ℂ)) := by
+  unfold step krausAdj
+  rw [Fintype.sum_unique]
+  rfl
 
 /-- `E f(X_t)`, `X_0 = X`: the `t`-fold Markov operator of `step B` under Haar measure -/
 noncomputable def Ex (B : Matrix (Fin d) (Fin d) ℂ) (t : ℕ) (f : Matrix (Fin d) (Fin d) ℂ → ℂ)
@@ -171,4 +195,4 @@ theorem var_Z (B : Matrix (Fin d) (Fin d) ℂ) (hd : 2 ≤ d) (p2 : ℂ)
   field_simp
   ring
 
-end HaarStep
+end Rqc.HaarStep

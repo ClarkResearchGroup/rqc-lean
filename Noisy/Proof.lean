@@ -29,6 +29,6 @@ The statements are in `Noisy/Statement.lean` (self-contained; imports only
   `NoisyStatement.corollaryN' : CorollaryN'` (`Noisy/ChainNonzeroProof.lean`): `P(X_t = 0) = 0`, hence N(2) and the
   corollary for the plain events (no restriction to `{tr X_t > 0}`).
 
-`NoisyStatement.Ex_trace_sq_of_P` (`Noisy/SingleKrausProof.lean`) rederives `HaarStep.Ex_trace_sq` (one Kraus operator)
-from Theorem P.
+`NoisyStatement.Ex_trace_sq_of_P` (`Noisy/SingleKrausProof.lean`) rederives the core formula `Rqc.HaarStep.Ex_trace_sq`
+(`RqcLean/Channel/HaarStep.lean`, one Kraus operator) from Theorem P.
 -/

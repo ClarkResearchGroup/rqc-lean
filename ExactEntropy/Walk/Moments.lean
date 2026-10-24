@@ -1,5 +1,6 @@
 import RqcLean.Spectral.Psi
 import RqcLean.Spectral.Master
+import RqcLean.Spectral.Pieri
 import ExactEntropy.Tools.ConfluentWeights
 import ExactEntropy.EulerMaclaurin
 import RqcLean.Analysis.MellinDeriv
@@ -31,15 +32,21 @@ we prove:
   (`integrable_of_continuous_path` for continuous functions of the path, then `integrable_Z`, `integrable_Z_sq`,
   `integrable_Dhat`, `integrable_psi_X`);
 * `E_psi`, `E_sum_psi`: `E ψ_α(X_t) = ψ_α(A)^t` (Theorem mult in `psi` form), and its linear combinations;
-* `E_trace_rpow` (`cor:moments`(i)): `E tr X_tⁿ = Σₘ cₘ(n) ψ_{δ+neₘ}(A)^t`, every real `n`;
+* `E_altRatio_trace_rpow`: `E[altRatio α (X_t) · tr X_tⁿ] = Σₘ cLab(α+neₘ) ψ_{α+neₘ}(A)^t` for an **arbitrary base
+  label** `α` (`Rqc.Spectral.pieri` and `E_sum_psi`; `altRatio α` is the Schur function `a_α/a_δ`);
+* `E_trace_rpow` (`cor:moments`(i)): `E tr X_tⁿ = Σₘ cₘ(n) ψ_{δ+neₘ}(A)^t`, every real `n` (the base label `δ`, where
+  `altRatio δ = 1`; the weights `tr X_t` and `(tr X_t)²` are the base labels `δ + e₁` and `δ + (2)`, `δ + (1,1)`:
+  `Covariance.E_master1`, `Coefficient.E_master2` in `EntropyRates`);
 * `Z_eq_psi`, `EZ`, `Z_sq_eq`, `EZsq`, `varZ`, `m2_sq_eq`, `Em2sq_exact`, `zeta2_eq`, `zeta11_eq`
   (`cor:moments`(ii)–(v); `zeta2`, `zeta11`, `zetaμ` are the `ψ`-values at the partition labels);
 * `Moments_psi_shift`: `ψ_{δ+neₘ}(X) = E_V πₘ(V X V†)ⁿ` (a corollary of `Rqc.Spectral.prod_rpow_shift_sub_erase`);
   `hasDerivAt_psi_shift`, `hasDerivAt_psi_first`: `n ↦ ψ_{δ+neₘ}(X)` is differentiable at `n = 1`
   with derivative `E_V πₘ log πₘ` (`π₀(V A V†) = (V A V†)₀₀`); a corollary of the core
   `Rqc.hasDerivAt_integral_mul_rpow`;
-* `hasDerivAt_E_trace_rpow`: differentiation of `n ↦ E tr X_tⁿ` under `E` at `n = 1`; a corollary of the core
-  `Rqc.hasDerivAt_integral_mul_specSum_rpow` (weight `1`);
+* `hasDerivAt_E_mul_trace_rpow`: differentiation of `n ↦ E[F · tr X_tⁿ]` under `E` for a bounded measurable weight `F` of
+  the path (the core `Rqc.hasDerivAt_integral_mul_specSum_rpow` with the spectral window of `X_t`);
+  `hasDerivAt_E_trace_pow_mul_trace_rpow`: the weights `(tr X_t)^j` at `n = 1`, and `hasDerivAt_E_trace_rpow`: the case
+  `j = 0`, `n ↦ E tr X_tⁿ` (`j = 1, 2` are `Covariance.hasDerivAt_E_master1`, `Coefficient.hasDerivAt_E_master2`);
 * `Moments_cast2`, `Moments_cm_succ_one`, `Moments_cm_zero_one`: the cast identity `((k + 2 : ℕ) : ℝ) = k + 2`
   and the values `cm (k+1) i.succ 1 = 0`, `cm (k+1) 0 1 = k + 1` of the spherical coefficients used in `Z_sq_eq`
   and `E_Dhat`;
@@ -166,14 +173,24 @@ theorem E_sum_psi (hB : IsUnit B.det) (t : ℕ) {ι : Type*} (s : Finset ι) (c 
   refine Finset.sum_congr rfl fun i _ => ?_
   rw [integral_const_mul, E_psi B hB]
 
-/-- **`cor:moments`(i)**: `E tr X_tⁿ = Σₘ cₘ(n) ψ_{δ+neₘ}(A)^t` for every real `n`. -/
+/-- **`E[s_α(X_t) · tr X_tⁿ]` for an arbitrary base label `α`**: the Pieri rule `Rqc.Spectral.pieri`
+(`tr Xⁿ · altRatio α X = Σₘ cLab(α+neₘ) ψ_{α+neₘ}(X)`) and multiplicativity `E_sum_psi`. -/
+theorem E_altRatio_trace_rpow (hB : IsUnit B.det) (α : Fin d → ℝ) (t : ℕ) (n : ℝ) :
+    ∫ U, Rqc.Spectral.altRatio α (X B t U) * Rqc.specSum (fun x => x ^ n) (X B t U) ∂P t
+      = ∑ m, Rqc.Spectral.cLab (shift α n m) * Rqc.Spectral.psi (shift α n m) (Bᴴ * B) ^ t := by
+  have h : (fun U => Rqc.Spectral.altRatio α (X B t U) * Rqc.specSum (fun x => x ^ n) (X B t U))
+      = fun U => ∑ m, Rqc.Spectral.cLab (shift α n m) * Rqc.Spectral.psi (shift α n m) (X B t U) :=
+    funext fun U => (mul_comm _ _).trans (Rqc.Spectral.pieri (X_posDef B hB t U) α n)
+  rw [h, E_sum_psi B hB t]
+
+/-- **`cor:moments`(i)**: `E tr X_tⁿ = Σₘ cₘ(n) ψ_{δ+neₘ}(A)^t` for every real `n` (`E_altRatio_trace_rpow` for
+the base label `δ`, where `altRatio δ = 1`). -/
 theorem E_trace_rpow (hB : IsUnit B.det) (t : ℕ) (n : ℝ) :
     ∫ U, Rqc.specSum (fun x => x ^ n) (X B t U) ∂P t
       = ∑ m, Rqc.Spherical.cm d m n * Rqc.Spectral.psi (shift (staircase d) n m) (Bᴴ * B) ^ t := by
-  have h : (fun U => Rqc.specSum (fun x => x ^ n) (X B t U))
-      = fun U => ∑ m, Rqc.Spherical.cm d m n * Rqc.Spectral.psi (shift (staircase d) n m) (X B t U) :=
-    funext fun U => Rqc.Spectral.master (X_posDef B hB t U) n
-  rw [h, E_sum_psi B hB t]
+  have h := E_altRatio_trace_rpow B hB (staircase d) t n
+  simp only [Rqc.Spectral.altRatio_staircase, one_mul] at h
+  exact h
 
 /-! ## `cor:moments`(ii): `E Z = 1` -/
 
@@ -343,15 +360,42 @@ theorem hasDerivAt_psi_first (hd : 0 < d) {X : Matrix (Fin d) (Fin d) ℂ} (hX :
 
 /-! ## Differentiation under `E` -/
 
-/-- **`∂_n E tr X_tⁿ |_{n=1} = E tr X_t log X_t`** (`Rqc.hasDerivAt_integral_mul_specSum_rpow` with the weight
-`1`; the spectrum of `X_t` lies surely in `[winLo, winHi]`, `winLo > 0`). -/
+/-- the trace of `X_t` is bounded: `|tr X_t| ≤ d · winHi` -/
+theorem abs_specSum_id_X_le (hB : IsUnit B.det) (t : ℕ) (U : Fin t → Rqc.UG d) :
+    |Rqc.specSum id (X B t U)| ≤ d * winHi B t :=
+  Rqc.abs_specSum_id_le (winLo_pos B t).le (X_mem_specIn B hB t U)
+
+/-- **`∂_n E[F · tr X_tⁿ] = E[F · tr (X_tⁿ log X_t)]`** for a bounded measurable weight `F` of the path, at every
+`n₀` (`Rqc.hasDerivAt_integral_mul_specSum_rpow`; the spectrum of `X_t` lies surely in `[winLo, winHi]`,
+`winLo > 0`). -/
+theorem hasDerivAt_E_mul_trace_rpow (hB : IsUnit B.det) (t : ℕ) {F : (Fin t → Rqc.UG d) → ℝ} {C : ℝ}
+    (hF : AEStronglyMeasurable F (P t)) (hFC : ∀ᵐ U ∂P t, |F U| ≤ C) (n₀ : ℝ) :
+    HasDerivAt (fun n : ℝ => ∫ U, F U * Rqc.specSum (fun x => x ^ n) (X B t U) ∂P t)
+      (∫ U, F U * Rqc.specSum (fun x => x ^ n₀ * Real.log x) (X B t U) ∂P t) n₀ :=
+  Rqc.hasDerivAt_integral_mul_specSum_rpow (μ := P t) (winLo_pos B t) (continuous_X B t)
+    (X_mem_specIn B hB t) hF hFC n₀
+
+/-- **`∂_n E[(tr X_t)^j · tr X_tⁿ]|_{n=1} = E[(tr X_t)^j · tr X_t log X_t]`**: the weights `1, tr, tr²`
+(`j = 0, 1, 2`) of `hasDerivAt_E_trace_rpow`, `Covariance.hasDerivAt_E_master1`,
+`Coefficient.hasDerivAt_E_master2`; the weight is bounded by `(d · winHi)^j` (`abs_specSum_id_X_le`). -/
+theorem hasDerivAt_E_trace_pow_mul_trace_rpow (hB : IsUnit B.det) (t j : ℕ) :
+    HasDerivAt
+      (fun n : ℝ => ∫ U, Rqc.specSum id (X B t U) ^ j
+          * Rqc.specSum (fun x => x ^ n) (X B t U) ∂P t)
+      (∫ U, Rqc.specSum id (X B t U) ^ j
+          * Rqc.specSum (fun x => x * Real.log x) (X B t U) ∂P t) 1 := by
+  have h := hasDerivAt_E_mul_trace_rpow B hB t (F := fun U => Rqc.specSum id (X B t U) ^ j)
+    (C := (d * winHi B t) ^ j) ((continuous_specSum_X B hB t continuousOn_id).pow j).aestronglyMeasurable
+    (Eventually.of_forall fun U => by
+      rw [abs_pow]
+      exact pow_le_pow_left₀ (abs_nonneg _) (abs_specSum_id_X_le B hB t U) j) 1
+  simpa only [Real.rpow_one] using h
+
+/-- **`∂_n E tr X_tⁿ |_{n=1} = E tr X_t log X_t`** (the weight `1`, i.e. `j = 0`). -/
 theorem hasDerivAt_E_trace_rpow (hB : IsUnit B.det) (t : ℕ) :
     HasDerivAt (fun n : ℝ => ∫ U, Rqc.specSum (fun x => x ^ n) (X B t U) ∂P t)
       (∫ U, Rqc.specSum (fun x => x * Real.log x) (X B t U) ∂P t) 1 := by
-  have h := Rqc.hasDerivAt_integral_mul_specSum_rpow (μ := P t) (winLo_pos B t) (continuous_X B t)
-    (X_mem_specIn B hB t) (F := fun _ => (1 : ℝ)) aestronglyMeasurable_const
-    (Eventually.of_forall fun _ => by simp : ∀ᵐ _ ∂P t, |(1 : ℝ)| ≤ 1) 1
-  simpa only [one_mul, Real.rpow_one] using h
+  simpa only [pow_zero, one_mul] using hasDerivAt_E_trace_pow_mul_trace_rpow B hB t 0
 
 /-! ## `cor:ED`: `E D̂` exactly (`d = k + 1`) -/
 

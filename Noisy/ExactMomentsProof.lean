@@ -1,4 +1,5 @@
-import ExactEntropy.HaarStep
+import RqcLean.Haar.Twirl2
+import RqcLean.Circuit.Chain
 import Noisy.Statement
 import RqcLean.Channel.EffectChain
 
@@ -15,8 +16,8 @@ of `exact_purity.tex`:
   `Ek K t = Rqc.Chain.markovOpPow haar (effStep K) t`;
 * L2 Kraus algebra `trace_effStep`, `trace_effStep_sq`, `sum_trace_KK`, `sum_trace_mul_trace`;
 * one-step integrals `integral_trace_effStep_sq`, `integral_trace_effStep_sq'`;
-* L3 the induction `Ek_moments` (as `HaarStep.Ex_trace_sq`), first moment `Ek_trace`.
-* single Kraus operator: `Ek_unit` (`Ek` is `HaarStep.Ex`) and `Ex_trace_sq_of_P` (`HaarStep.Ex_trace_sq`
+* L3 the induction `Ek_moments` (as `Rqc.HaarStep.Ex_trace_sq`), first moment `Ek_trace`.
+* single Kraus operator: `Ek_unit` (`Ek` is `Rqc.HaarStep.Ex`) and `Ex_trace_sq_of_P` (`Rqc.HaarStep.Ex_trace_sq`
   rederived from Theorem P).
 
 Headline label: `NoisyStatement.theoremP` (the file-to-label table is in `Noisy/Proof.lean`).

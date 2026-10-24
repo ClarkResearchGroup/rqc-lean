@@ -1,6 +1,6 @@
 import ExactEntropy.Fluct.Process
 import RqcLean.Matrix.SpecSum
-import ExactEntropy.HaarStep
+import RqcLean.Channel.HaarStep
 import RqcLean.Matrix.Klein
 import RqcLean.Matrix.UnitaryInvariant
 

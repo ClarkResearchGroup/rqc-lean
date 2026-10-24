@@ -3,7 +3,7 @@ import ExactEntropy.Variance.LipschitzStep
 import RqcLean.Matrix.Frobenius
 import RqcLean.Matrix.SpecSum
 import RqcLean.Probability.Integrable
-import ExactEntropy.HaarStep
+import RqcLean.Channel.HaarStep
 import RqcLean.Analysis.Entropy
 import RqcLean.Matrix.AffSq
 import RqcLean.Matrix.Frame

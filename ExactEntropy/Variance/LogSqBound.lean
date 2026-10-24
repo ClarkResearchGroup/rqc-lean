@@ -5,7 +5,7 @@ import ExactEntropy.Variance.Telescope
 import ExactEntropy.Walk.Moments
 import RqcLean.Matrix.SpecSum
 import RqcLean.Probability.Integrable
-import ExactEntropy.HaarStep
+import RqcLean.Channel.HaarStep
 import RqcLean.Matrix.Frame
 import RqcLean.Matrix.Klein
 import RqcLean.Matrix.Loewner
