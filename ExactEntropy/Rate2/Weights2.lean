@@ -3,6 +3,7 @@ import ExactEntropy.Tools.ConfluentWeights
 import ExactEntropy.Tools.EulerMaclaurinKernel
 import RqcLean.Spectral.Alternant
 import RqcLean.Spectral.Labels
+import RqcLean.Spectral.PartitionPivots
 import RqcLean.Spectral.Psi
 
 /-!
@@ -29,6 +30,7 @@ Proof pattern (l. 231–239): with `β = δ + μ`, `c^μ_m(n) = n_μ ∏_{j≠m}
 -/
 
 open Rqc.Spherical (staircase shift vand)
+open Rqc.Spectral (lab2 lab11 labM2 labM11)
 
 noncomputable section
 

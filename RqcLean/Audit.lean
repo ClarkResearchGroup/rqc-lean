@@ -166,6 +166,10 @@ import RqcLean
 #print axioms Rqc.Spectral.specSum_sq_sq_eq_psi
 #print axioms Rqc.Spectral.prod_rpow_shift_sub_erase
 #print axioms Rqc.Spectral.hasDerivAt_psi_shift_gen
+#print axioms Rqc.Spectral.psi_labM2_eq
+#print axioms Rqc.Spectral.psi_labM2_zero_eq
+#print axioms Rqc.Spectral.psi_labM11_eq
+#print axioms Rqc.Spectral.psi_labM11_one_eq
 #print axioms Rqc.HC.integral_box_det
 #print axioms Rqc.HC.det_telescope
 #print axioms Rqc.HC.integral_box_det_rpow

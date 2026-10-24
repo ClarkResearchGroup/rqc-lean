@@ -1,7 +1,7 @@
 import ExactEntropy.Rate.Defs
 import ExactEntropy.Tools.PowerSumBounds
 import ExactEntropy.Rate.Master1
-import ExactEntropy.Rate.PivotBasic
+import ExactEntropy.OneStep.Pivots
 import ExactEntropy.Tools.DiagMomentClosedForms
 import ExactEntropy.OneStep.Rel
 import RqcLean.Analysis.LogTaylor

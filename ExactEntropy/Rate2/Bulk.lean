@@ -1,5 +1,5 @@
 import ExactEntropy.Rate2.HaarMoments3
-import ExactEntropy.Rate.PivotBasic
+import ExactEntropy.OneStep.Pivots
 import RqcLean.Matrix.Pivot
 import RqcLean.Spectral.PowerSums
 import RqcLean.Haar.DiagMoments

@@ -69,7 +69,7 @@ in its own file, plus the PcgLean headline theorems. Every report should read
 -- ExactEntropy/EulerMaclaurinJ.lean
 #print axioms EulerMaclaurin.EDbound_tilde
 
--- ExactEntropy/Final/EntropyBounds.lean
+-- ExactEntropy/Fluct/EntropyBounds.lean
 #print axioms Final.S_nonneg
 #print axioms Final.S_le_log
 #print axioms Final.integral_S_nonneg

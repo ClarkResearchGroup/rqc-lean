@@ -37,13 +37,15 @@ import ExactEntropy.Fluct.Scalar
 import ExactEntropy.Fluct.Process
 import ExactEntropy.Fluct.VarZ
 import ExactEntropy.Main
+import ExactEntropy.MainCleanAll
 import ExactEntropy.Statement
 import ExactEntropy.Bridge
 import ExactEntropy.Proof
 import ExactEntropy.Rate.Defs
 import ExactEntropy.Rate.Master1
 import ExactEntropy.Rate.OneStep2
-import ExactEntropy.Rate.PivotBasic
+import ExactEntropy.OneStep.Pivots
+import ExactEntropy.OneStep.Zeta3
 import ExactEntropy.Rate.ExactCov
 import ExactEntropy.Rate.CovB
 import ExactEntropy.Rate.CovCompT
@@ -88,8 +90,8 @@ import ExactEntropy.Rate3.Main
 import ExactEntropy.Rate3.BoundaryGAux
 import ExactEntropy.Rate3.BoundaryG
 import ExactEntropy.Rate3.BulkInstScalar
-import ExactEntropy.Final.EntropyBounds
-import ExactEntropy.Final.DBounds
+import ExactEntropy.Fluct.EntropyBounds
+import ExactEntropy.Analysis.DBounds
 import ExactEntropy.Final.Profiles
 import ExactEntropy.Final.PhiGap
 import ExactEntropy.Final.Main

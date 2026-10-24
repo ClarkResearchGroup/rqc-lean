@@ -1,5 +1,5 @@
 import ExactEntropy.Fluct.Process
-import ExactEntropy.Rate2.OneStep3
+import ExactEntropy.OneStep.Zeta3
 import ExactEntropy.Variance.MomentsScalar
 import RqcLean.Matrix.SpecSum
 import RqcLean.Spectral.Alternant
@@ -290,7 +290,7 @@ theorem Em3_exact (hd : 3 ≤ d) (hB : IsUnit B.det) (t : ℕ) :
     Matrix.head_cons, Matrix.tail_cons, hc, Rate2.zeta3, Rate2.zeta21, Rate2.zeta111]
   ring
 
-/-- `E m̂₃ = Em3scalar d p₂ p₃ t` (Rate2 Lemma 5.1 values `ζ_μ = 1 + a_μ`). -/
+/-- `E m̂₃ = Em3scalar d p₂ p₃ t` (the degree-three values of `OneStep/Zeta3`, `ζ_μ = 1 + a_μ`). -/
 theorem Em3_value (hd : 3 ≤ d) (hB : IsUnit B.det)
     (htr : (stepMat B).trace.re = d) (hε : Rqc.PowerSums.ε (stepC B) < 1) (t : ℕ) :
     ∫ U, m3 B t U ∂Walk.P t

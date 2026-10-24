@@ -1,8 +1,9 @@
 import ExactEntropy.Rate2.Deriv3b
-import ExactEntropy.Rate.PivotBasic
+import ExactEntropy.OneStep.Pivots
 import RqcLean.Matrix.Cholesky
 import RqcLean.Spectral.Alternant
 import RqcLean.Spectral.Labels
+import RqcLean.Spectral.PartitionPivots
 import RqcLean.Spectral.PowerSums
 import RqcLean.Spectral.Psi
 import RqcLean.Haar.DiagMoments
@@ -23,7 +24,7 @@ For `d = k + 3`, `c = stepC B`, `u = C̃₀₀`, `π_m = Rate.piv c m`:
 Proofs: the derivatives from `Rqc.Spectral.hasDerivAt_psi_shift_gen` (the pivot transform at `n = 1` is
 evaluated with `d3_prod`); the bounds of Lemma 5.3 are `Deriv3b.d3_asmA … d3_asmE` (pointwise Taylor
 bounds of `Deriv3a` integrated against the Haar moments); `Ψ_e = E[(1+u)π₁²]` via
-`Master2.psi_labM11_one_eq`.
+`Rqc.Spectral.psi_labM11_one_eq`.
 
 `κℓ_•` are the Brownian values `Rqc.PowerSums.κ * ellA D` etc. (`κℓ_a = 5y/2`).
 -/
@@ -31,6 +32,7 @@ bounds of `Deriv3a` integrated against the Haar moments); `Ψ_e = E[(1+u)π₁²
 open Rqc.DiagMoments (g3 h3 k3 omg)
 open MeasureTheory Matrix Rqc Real
 open Rqc.Spherical (staircase shift)
+open Rqc.Spectral (lab2 lab11 labM2 labM11 psi_labM11_one_eq)
 
 noncomputable section
 

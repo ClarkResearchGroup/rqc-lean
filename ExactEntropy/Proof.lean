@@ -1,6 +1,7 @@
 import ExactEntropy.Statement
 import ExactEntropy.Bridge
 import ExactEntropy.Main
+import ExactEntropy.MainCleanAll
 import ExactEntropy.Rate3.Main
 import ExactEntropy.Rate4.Main
 import ExactEntropy.Final.Main
@@ -10,7 +11,7 @@ import RqcLean.Spectral.PowerSums
 # Proofs of Theorems 1, 2, 3, 3' and 4
 
 `ExactEntropyStatement.theorem1 : ExactEntropyStatement.Theorem1` (`ExactEntropy/Statement.lean`),
-proved for all `t ≥ 1` from the library theorem `Main.main_clean_all` (`ExactEntropy/Final/Main.lean`) plus the
+proved for all `t ≥ 1` from the library theorem `Main.main_clean_all` (`ExactEntropy/MainCleanAll.lean`) plus the
 closed form of `EulerMaclaurin.D` (`DClosedForm.D_eq`, `ExactEntropy/Analysis/DClosedForm.lean`).
 `theorem3` (all `t ≥ 1`, closed-form limiting profile `φ`) is proved from `Main.main_eps2_all`, and `theorem3'`
 (explicit remainder `R′(τ)/d³`, `τ ≤ d/8`) from `Main.main_eps2_phi`. `theorem4` (all `t ≥ 1`, second order,

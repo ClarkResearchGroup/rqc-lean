@@ -2,7 +2,7 @@ import Mathlib.Analysis.Convex.Integral
 import RqcLean.Spectral.Master
 import Mathlib.Analysis.Convex.Deriv
 import ExactEntropy.Rate2.Cubic
-import ExactEntropy.Final.EntropyBounds
+import ExactEntropy.Fluct.EntropyBounds
 import RqcLean.Spectral.PowerSums
 
 /-!

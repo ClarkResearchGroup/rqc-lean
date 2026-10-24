@@ -1,5 +1,5 @@
 import ExactEntropy.Rate2.Deriv3a
-import ExactEntropy.Rate.PivotBasic
+import ExactEntropy.OneStep.Pivots
 import RqcLean.Matrix.Pivot
 import RqcLean.Spectral.PowerSums
 import RqcLean.Haar.DiagMoments
@@ -14,7 +14,7 @@ For `c : Fin (k+3) → ℝ` with `Σ c = 0`, `ε ≤ 1/33`, `C̃ = Rqc.Cubic.Ct 
   `Rate.piv_one` (`π₁ = 1 + w − |c|²/(1+u)`), `d3_D_pivot` (`π₂ = 1 + (s − b + Q − R)`, pivot identity);
 * the five integral bounds `d3_asmA`, `d3_asmB`, `d3_asmC`, `d3_asmD`, `d3_asmE`: the pointwise bounds
   of `Deriv3a` integrated against the degree-`≤ 3` moments of `HaarMoments3` (`E_h3`, `E_k3`, `E_g3`,
-  `E_uw`, `E_offdiag`, `E_det3`). `d3_asmD` uses `OneStep3.piv_prod_three`
+  `E_uw`, `E_offdiag`, `E_det3`). `d3_asmD` uses `piv_prod_three` (`OneStep/Zeta3`)
   (`Δ₂x₂ = Δ₃ − Δ₂`).
 -/
 

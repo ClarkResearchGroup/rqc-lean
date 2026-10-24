@@ -1,4 +1,5 @@
 import ExactEntropy.Rate2.Weights2
+import ExactEntropy.OneStep.Zeta3
 import ExactEntropy.Rate.CovComp
 import ExactEntropy.Brownian.Model
 import ExactEntropy.Tools.EulerMaclaurinKernel
@@ -6,6 +7,7 @@ import RqcLean.Matrix.SpecSum
 import RqcLean.Matrix.Cholesky
 import RqcLean.Spectral.Alternant
 import RqcLean.Spectral.Labels
+import RqcLean.Spectral.PartitionPivots
 import RqcLean.Spectral.Psi
 
 /-!
@@ -14,7 +16,7 @@ import RqcLean.Spectral.Psi
 * `T2 B t = E[D̂ Z²]` (the note's `T₂`);
 * one-step values (the note's 1-indexed `m`, as `Rate.Psi`): `Psi2 B m = Ψ^{(2)}_m = ψ_{δ+(2)+e_m}(A)`,
   `Psi11 B m = Ψ^{(11)}_m = ψ_{δ+(1,1)+e_m}(A)` (so `Ψ_e = Psi11 B 2`), and the partition values
-  `zeta3 = ζ_{(3)}`, `zeta21 = ζ_{(2,1)}`, `zeta111 = ζ_{(1³)}`;
+  `zeta3 = ζ_{(3)}`, `zeta21 = ζ_{(2,1)}`, `zeta111 = ζ_{(1³)}` (defined in `OneStep/Zeta3`);
 * `exactT2` (**Prop. 3.3**): `d³ T₂ = Σ_{μ,m} c^{μ′}_m (Ψ^μ_m)^t + t[n₃ζ₃^{t−1}Φ_a + n₂₁ζ₂₁^{t−1}(Φ_b+Φ_c)
   + n₁₁₁ζ₁₁₁^{t−1}Φ_d]`, with the derivative values `Φ_•` passed as `HasDerivAt` hypotheses (as in
   `Rate.exactCov`); `d = k + 3`;
@@ -30,6 +32,7 @@ Conventions: `D = ((k+3 : ℕ) : ℝ)`; `H (k+3+2)` etc. are written exactly as 
 
 open MeasureTheory Matrix Finset Real
 open Rqc.Spherical (staircase shift)
+open Rqc.Spectral (lab2 lab11 labM2 labM11 labM2_zero_one labM2_one_one labM11_zero_one labM11_two_one)
 open scoped ComplexOrder
 
 noncomputable section
@@ -50,15 +53,6 @@ def Psi2 (m : ℕ) : ℝ :=
 /-- `Ψ^{(11)}_m = ψ_{δ+(1,1)+e_m}(A)` (1-indexed `m`; `Ψ_e = Psi11 B 2`) -/
 def Psi11 (m : ℕ) : ℝ :=
   if h : m - 1 < d then Rqc.Spectral.psi (labM11 d ⟨m - 1, h⟩ 1) (Setting.stepMat B) else 0
-
-/-- `ζ_{(3)} = ψ_{δ+(3)}(A)` -/
-def zeta3 : ℝ := Rqc.Spectral.psi (Rqc.partLabel d [3]) (Setting.stepMat B)
-
-/-- `ζ_{(2,1)} = ψ_{δ+(2,1)}(A)` -/
-def zeta21 : ℝ := Rqc.Spectral.psi (Rqc.partLabel d [2, 1]) (Setting.stepMat B)
-
-/-- `ζ_{(1³)} = ψ_{δ+(1,1,1)}(A)` -/
-def zeta111 : ℝ := Rqc.Spectral.psi (Rqc.partLabel d [1, 1, 1]) (Setting.stepMat B)
 
 end defs
 

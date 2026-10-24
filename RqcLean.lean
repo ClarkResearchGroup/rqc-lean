@@ -72,6 +72,7 @@ import RqcLean.Spectral.HarishChandra.Peel
 import RqcLean.Spectral.HarishChandra.Secular
 import RqcLean.Spectral.Labels
 import RqcLean.Spectral.Master
+import RqcLean.Spectral.PartitionPivots
 import RqcLean.Spectral.PowerSums
 import RqcLean.Spectral.Psi
 
