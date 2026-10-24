@@ -1,9 +1,9 @@
 # RqcLean: core library for moments of Haar-random unitary circuits
 
 Guide for a mathematician who wants to *use* the library. Status: waves W1-W8 of the refactor and the later additions (the
-degree-`k` Weingarten calculus, the merge of the derivative inductions, the lint and polish rounds) are in (see `git log`);
-19.7k lines in 68 files (67 modules plus `Audit.lean`), no `sorry`, no `axiom`, no `native_decide`; every `#print axioms`
-output of the last full build (at `0c07e7a`) is `[propext, Classical.choice, Quot.sound]` or a subset
+degree-`k` Weingarten calculus with its explicit degree-3 case, the merge of the derivative inductions, the lint and polish rounds,
+wave A, wave B unit `lgate`) are in (see `git log`); 21.4k lines in 73 files (72 modules plus `Audit.lean`), no `sorry`, no `axiom`, no `native_decide`; every
+`#print axioms` output of the last full build (at `2fb910a`) is `[propext, Classical.choice, Quot.sound]` or a subset
 (`Rqc.Chain.chain_split` prints `[propext, Quot.sound]`, `Rqc.Weingarten.canonIdx_injective` prints no axioms).
 
 ## 1. What it is, and how to import it
@@ -11,11 +11,12 @@ output of the last full build (at `0c07e7a`) is `[propext, Classical.choice, Quo
 `RqcLean` (namespace `Rqc`) collects the project-independent mathematics extracted from the three project libraries in
 this repository (`ExactEntropy`, `Noisy`, `PcgLean`): Haar integration on `U(d)` (twirls of degree 1 and 2, including the
 operator form and the real/Hermitian corollaries, the degree-3/4 moment tables of `U diag(c) U†`, the law of a Haar row,
-the general degree-`k` Weingarten calculus for `k ≤ d`, Harish-Chandra's formula and the spherical functions, the Poincare
-inequality with constant `2/d`), a generic Markov-chain
+the general degree-`k` Weingarten calculus for `k ≤ d` (written out for `k ≤ 3`), Harish-Chandra's formula and the spherical functions, the Poincare
+inequality with constant `2/d`), the Haar measure on `U(ι)` for any finite index type with its degree-1 twirl, partial traces
+and local gates on an `n`-site register (`Haar/Index`, `Matrix/PartialTrace`, `Circuit/Local`), a generic Markov-chain
 API for chains driven by i.i.d. gates, Kraus maps and effect chains, matrix analysis (spectral frames, Loewner order,
 matrix logarithm, Klein's inequality, von Neumann entropy, trace powers) and scalar analysis (entropy, relative entropy,
-Gronwall, Euler-Maclaurin, shifted Chebyshev, Cauchy-Schwarz and Minkowski for integrals). It depends only on Mathlib and
+Gronwall, Euler-Maclaurin, harmonic sums, derivative-sign and convexity lemmas, shifted Chebyshev, Cauchy-Schwarz and Minkowski for integrals). It depends only on Mathlib and
 never imports project files. Machinery that serves one paper is deliberately not here: the exponential kernel of the
 Euler-Maclaurin expansion, the determinant floor, the Chebyshev split, the Schur test, the square-root resolvent, the pivot
 perturbation estimates and the confluent weights are in `ExactEntropy/Tools/`; polynomial matrices and Kraus noise bounds are
@@ -40,10 +41,14 @@ Build with `lake build RqcLean` (Mathlib `403547f`, Lean `v4.34.0-rc2`; see `../
 `Rqc.LogConvex`, `Rqc.EulerMaclaurin`, `Rqc.LogTaylor`. Check the file header of a module for its namespace; `open Rqc.PowerSums` etc.
 
 **Objects.**
-- `UG d := Matrix.unitaryGroup (Fin d) ℂ` (an `abbrev`, `d` explicit). Matrices are `Matrix (Fin d) (Fin d) ℂ`, always
-  indexed by `Fin d`; operators on `ℂ^d ⊗ ℂ^d` are `Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ` with Kronecker product `⊗ₖ`
+- `UG d := Matrix.unitaryGroup (Fin d) ℂ` (an `abbrev`, `d` explicit). Matrices are `Matrix (Fin d) (Fin d) ℂ`, indexed
+  by `Fin d` (the exceptions are `Haar/Index`, `Matrix/PartialTrace` and `Circuit/Local`, section 4.13); operators on `ℂ^d ⊗ ℂ^d` are `Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ` with Kronecker product `⊗ₖ`
   and `swapOp` for SWAP. A unitary enters formulas through the coercion `(U : Matrix (Fin d) (Fin d) ℂ)`.
 - `haarU : Measure (UG d)` is the Haar *probability* measure (`d` implicit; write `haarU (d := d)` if inference fails).
+- **Any finite index type.** `Haar/Index` adds `UGι ι` (`UGι (Fin d) = UG d`), `haarι ι`, `cjι` and `twirlι` for `[Fintype ι] [DecidableEq ι]`; on
+  `Fin d` they are `rfl`-equal to `UG`, `haarU`, `cj` and `twirl` (`haarU_eq_haarι`, `cj_eq_cjι`, `twirl_eq_twirlι`), and the `Fin d` API is unchanged (the
+  instances `instCompactSpaceUGι`, `instNonemptyUGι`, `instSecondCountableUGι`, `instSecondCountableMatrixι` overlap those of `Haar/Basic`; all are `Prop`-valued).
+  The complement of a set of sites `S` is the subtype `{i // i ∉ S}`, not `Sᶜ`. Matrix-valued Haar integrals are entrywise, as for `twirl`.
 - `cj U X = U * X * star U` (`U X U†`, an `abbrev`) is the one conjugation API: `twirl`, `twirl2g`, `Cubic.Ct c U = cj U (diag c)`
   and the trace corollaries are all stated with it.
 - **V-form and `cj`-form.** The master trace formulas are stated twice: for `star U * X * U` (`U† X U`, the V-form:
@@ -59,8 +64,8 @@ Build with `lake build RqcLean` (Mathlib `403547f`, Lean `v4.34.0-rc2`; see `../
   Hermitian matrices; division by zero is `0` (e.g. `Rqc.Spherical.alternantPsi` at repeated labels).
 - `Mat` and `𝕄` in module headers are local notations, not exported.
 
-**Hypotheses on `d`.** Degree 1 needs `0 < d`; degree 2 needs `2 ≤ d` (`hd : 2 ≤ d`); the degree-3 table `3 ≤ d`; `diag4`
-needs `4 ≤ d`; the Weingarten and moment formulas of degree `k` need `k ≤ d` (`h : k ≤ d`). `harishChandra`, `master` and
+**Hypotheses on `d`.** Degree 1 needs `0 < d`; degree 2 needs `2 ≤ d` (`hd : 2 ≤ d`); the degree-3 table and the explicit degree-3 Weingarten function
+`3 ≤ d`; `diag4` needs `4 ≤ d`; the Weingarten and moment formulas of degree `k` need `k ≤ d` (`h : k ≤ d`). `harishChandra`, `master` and
 `poincareU` hold for every `d`; the Dirichlet statements are for `U(k+1)` and the degree-2/degree-4 spherical expansions for
 `d = k + 2` / `k + 4`.
 
@@ -86,7 +91,8 @@ round. `Rqc.krausMap K X = ∑ Kᵢ X Kᵢ†` is Φ (Schrödinger picture) and 
 picture); the effect chain steps with Φ*. `twirl`, `twirl2g`, `twirl2` are
 degree 1, mixed degree 2, and the diagonal case `B = A`. `Rqc.Weingarten.Wg d k` is Mathlib's matrix inverse `(gram d k)⁻¹`:
 a Weingarten matrix only for `k ≤ d`, the junk value `0` for `k > d`, where `gram d k` is singular (a mathematical fact, not proved in the library). `Rqc.Weingarten.twirlK k X`
-acts on `Matrix (Fin k → Fin d) (Fin k → Fin d) ℂ`; `Weingarten/Degree2` translates to the `Fin d × Fin d` operators of `twirl2_operator`.
+acts on `Matrix (Fin k → Fin d) (Fin k → Fin d) ℂ`; `Weingarten/Degree2` translates to the `Fin d × Fin d` operators of `twirl2_operator`; `Weingarten/Degree3` writes
+`Wg d 3` out as `wg3 d (σ⁻¹ * τ)` (`3 ≤ d`).
 
 ## 3. Module map
 
@@ -98,12 +104,13 @@ Single-paper tools (`ChebSplit`, `DetFloor`, `SchurTest`, `SqrtResolvent`, `Poly
 | `Analysis/ExpLog` | elementary exponential inequalities: `e^{-x} ≤ 1 - x + x²/2`, `(1+x)^t ≤ e^{tx}`, `\|e^{-u} - 1\| ≤ \|u\|e^{\|u\|}` |
 | `Analysis/LogTaylor` | `\|log(1+u) - u\| ≤ u²` (`abs_log_one_add_sub_le_sq`); `\|log(1+x)\| ≤ \|x\|/(1-e)` (`abs_log_one_add_le`); `log(1+x) ≥ x - x²/2 - \|x\|³/(3(1-\|x\|))` (`log_one_add_ge_cubic`) |
 | `Analysis/Sums` | geometric sums `Σ_{j≤N} e^{-aj} ≤ 1/a` |
+| `Analysis/Harmonic` | (Mathlib only) partial sums of the harmonic series as `Finset.Icc` sums over `ℝ`: `sum_Icc_inv_le_one_add_log` (`H_n ≤ 1 + log n`), `sum_Ioc_inv_le_log` (`Σ_{i=k+1}^m 1/i ≤ log m - log k`), `sum_Icc_inv_mono`, `sum_Icc_inv_add_le` (`H_N ≤ H_{N+j} ≤ H_N + j/(N+1)`), `sum_fin_inv_add` (`Σ_{p<K} 1/(p+a+1) = H_{K+a} - H_a`) |
 | `Analysis/Entropy` | Shannon entropy `Sent`, `sqLogVar`, Gibbs and pointwise Klein inequalities, `\|x log x\| ≤ x² + e⁻¹`, `Σ (λᵢ/T) log(λᵢ/T) = (Σ λᵢ log λᵢ)/T - log T` |
 | `Analysis/KL` | scalar and finite-sum relative entropy: `x log(x/y)` identities, pointwise Gibbs `x - y ≤ x log(x/y)`, Bernoulli `klBern` with `klBern_nonneg`, bridge to Mathlib's `InformationTheory.klFun` (`mul_klFun_div`, `klBern_eq_klFun`), finite Gibbs, `Σ μ log μ ≤ log Σ μ²` |
 | `Analysis/Gronwall` | scalar recursions (`rec_stat`, `contr_le`, `rec_growth`) and triangular discrete Gronwall lemmas (abstract and linear-system forms) |
 | `Analysis/Moments` | `momentMean x k = (1/d)Σ xᵢᵏ`: monotonicity and log-convexity from Chebyshev's sum inequality |
 | `Analysis/EulerMaclaurin` | Euler-Maclaurin with two Bernoulli terms on `[0,1]` (`euler_maclaurin_eq`, `euler_maclaurin_bound`), scaled Bernoulli polynomials `scaledBernoulli1..4` |
-| `Analysis/Monotone` | derivative-sign lemmas with `HasDerivAt` and `HasDerivWithinAt` variants: monotone on `[a,∞)`, `(a,∞)` or `[a,b]` (`monotoneOn_Ici_of_hasDerivWithinAt_nonneg`, `monotoneOn_Ici_of_hasDerivAt_nonneg`, `monotoneOn_Ioi_of_hasDerivAt_nonneg`, `monotoneOn_Icc_of_continuousOn_hasDerivAt_nonneg`, `monotoneOn_Icc_of_hasDerivAt_nonneg`), `antitoneOn_Icc_of_hasDerivAt_nonpos`; sign of `f` from `f a = 0` and `f' ≥ 0` (`nonneg_Ici_of_hasDerivAt_nonneg`, `nonneg_Icc_of_hasDerivAt_nonneg`) or `f b = 0` and `f' ≤ 0` (`nonneg_Icc_of_hasDerivAt_nonpos`); `nonneg_of_deriv_nonneg` (`f 0 = 0`, `f' ≥ 0` on `[0,∞)` ⇒ `f ≥ 0` there), `nonneg_of_deriv2_nonneg` (second order, `f 0 = f' 0 = 0`, `f'' ≥ 0` on `(a,∞)`) |
+| `Analysis/Monotone` | derivative-sign and convexity lemmas with `HasDerivAt` and `HasDerivWithinAt` variants: monotone on `[a,∞)`, `(a,∞)` or `[a,b]` (`monotoneOn_Ici_of_hasDerivWithinAt_nonneg`, `monotoneOn_Ici_of_hasDerivAt_nonneg`, `monotoneOn_Ioi_of_hasDerivAt_nonneg`, `monotoneOn_Icc_of_continuousOn_hasDerivAt_nonneg`, `monotoneOn_Icc_of_hasDerivAt_nonneg`), `antitoneOn_Icc_of_hasDerivAt_nonpos`; sign of `f` from `f a = 0` and `f' ≥ 0` (`nonneg_Ici_of_hasDerivAt_nonneg`, `nonneg_Icc_of_hasDerivAt_nonneg`) or `f b = 0` and `f' ≤ 0` (`nonneg_Icc_of_hasDerivAt_nonpos`); `nonneg_of_deriv_nonneg` (`f 0 = 0`, `f' ≥ 0` on `[0,∞)` ⇒ `f ≥ 0` there), `nonneg_of_deriv2_nonneg` (second order, `f 0 = f' 0 = 0`, `f'' ≥ 0` on `(a,∞)`); second-order convexity: `concaveOn_Ici_of_hasDerivAt2_nonpos`, `convexOn_Ici_of_hasDerivAt2_nonneg` (`f` continuous on `[a,∞)`, `HasDerivAt f (f' x) x` and `HasDerivAt f' (f'' x) x` for `x > a`, sign of `f''`) and `concaveOn_Icc_of_hasDerivAt2_nonpos`, `convexOn_Icc_of_hasDerivAt2_nonneg` (the same on `[a,b]`) |
 | `Analysis/MellinDeriv` | (Mathlib only, scalar results only) dominated differentiation of `n ↦ ∫ F gⁿ`: `exists_bound_rpow_log`, `abs_log_le_of_mem_Icc`, `hasDerivAt_integral_mul_of_bounded` (abstract form), `hasDerivAt_integral_mul_rpow` (compact space, continuous `F`, positive continuous `g`, every `n₀`); the spectral-sum form `n ↦ ∫ F · tr Mⁿ` is `Matrix/SpecSumDeriv` |
 
 ### Probability
@@ -130,6 +137,7 @@ Single-paper tools (`ChebSplit`, `DetFloor`, `SchurTest`, `SqrtResolvent`, `Poly
 | `Matrix/Log` | `mlog`, resolvent `(H + u)⁻¹`, `log x = ∫₀^∞ (1/(1+u) - 1/(x+u)) du`, matrix path formula |
 | `Matrix/Klein` | von Neumann entropy `vnEntropy`, `vnGradSq`, Klein's inequality, `Drel`, two-sided Klein bound `klein2`, Loewner modulus `vnEntropy_loewner_log` |
 | `Matrix/EntropyGrad` | gradient `gradS` of the entropy, sandwich norm `sandwichNormSq`, Klein's inequality in gradient form `klein_grad`, Jensen for entrywise matrix integrals |
+| `Matrix/PartialTrace` | (Mathlib only) partial traces on a bipartite index `ι × κ`: `ptraceRight` (trace out the right factor) and `ptraceLeft`; linearity, `trace_ptraceRight`, `ptraceRight_star`, `ptraceRight_kronecker : ptraceRight (A ⊗ₖ B) = tr B • A`, `ptraceRight_kronecker_one_mul_mul : ptraceRight ((A ⊗ₖ 1) * M * (A' ⊗ₖ 1)) = A * ptraceRight M * A'`, `trace_kronecker_one_mul`, entry formulas `kronecker_one_mul_apply` and relatives, `ptraceLeft_kronecker_one_conj` (the trace over the left factor ignores conjugation by `A ⊗ 1` with `A' A = 1`); each statement has its mirror for `ptraceLeft` (Mathlib has no partial trace at the pinned revision) |
 | `Matrix/Pivot` | top-left blocks `topLeft`, `colAbove`, Schur pivot `schurPivot`, extension by zero from the block, continuity of `U ↦ π_k(U D U†)` |
 | `Matrix/Cholesky` | `pivots` as minor ratios, QR (`exists_QR`), `pivotTransform`, Haar peeling `pivotTransform_peel`, Schur complement `HC.schurC` |
 
@@ -138,9 +146,10 @@ Single-paper tools (`ChebSplit`, `DetFloor`, `SchurTest`, `SqrtResolvent`, `Poly
 |---|---|
 | `Haar/Basic` | `UG`, `haarU` and all invariance instances, integrability, determinants of unitaries |
 | `Haar/Conj` | `cj`: multiplicativity, linearity, trace invariance, continuity, positivity and Hermiticity, the inversion bridge `integral_cj_comp` to `U† X U` |
-| `Haar/MatrixIntegral` | `mint` and its linearity lemmas (`mint_mul_left`, `trace_mint`); for any finite index type, `trace_integral_entrywise` (`tr ∫ G = ∫ tr G`) and `mul_integral_entrywise` (`A * ∫ G = ∫ A * G`), of which the two `mint` lemmas are the `Fin d` cases |
-| `Haar/Commutant` | special unitaries (`reflectU`, `permU`, `phaseU`, `rotU`), scalar commutant, commutant of `U ⊗ U`, `integral_conj_invariant` (generic in the index type; `Weingarten/Basic` imports this module for it) |
+| `Haar/MatrixIntegral` | `mint` and its linearity lemmas (`mint_mul_left`, `trace_mint`); for any finite index type, `trace_integral_entrywise` (`tr ∫ G = ∫ tr G`) and `mul_integral_entrywise` (`A * ∫ G = ∫ A * G`), of which the two `mint` lemmas are the `Fin d` cases; `integral_conj_invariant` (left-translation principle: if `R F(U) R† = F(V U)` for all `U`, the entrywise Haar integral `I` of `F` is fixed under conjugation by `R`, `R I R† = I` (so it commutes with `R` when `R` is unitary); any finite index type; used by `Twirl1`, `Twirl2Operator` and `Weingarten/Basic`) |
+| `Haar/Commutant` | special unitaries (`reflectU`, `permU`, `phaseU`, `rotU`), scalar commutant, commutant of `U ⊗ U` (`swapOp`, `support_of_invariant`, `eq_of_invariant`) |
 | `Haar/Twirl1` | degree-1 twirl `∫ U X U†` |
+| `Haar/Index` | the Haar layer for any finite index type (imports `Haar/Twirl1`, `Matrix/Basic`): `UGι ι`, `haarι ι` (`haarU_eq_haarι` is `rfl`), left, right and inversion invariance (`map_mul_right_of_haar_prob`, `inv_of_haar_prob` for any Haar probability measure on a compact group), `reindexUG e : UGι ι ≃* UGι κ` (continuous) with `map_reindexUG_haarι`, `reindexUG_measurePreserving`, `integral_reindexUG`, `cjι`, `twirlι` (`rfl` bridges `cj_eq_cjι`, `twirl_eq_twirlι`) and `twirlι_eq : twirlι ι X = (tr X / card ι) • 1` (no positivity hypothesis) |
 | `Haar/Twirl2Operator` | degree-2 twirl of an arbitrary operator on `ℂ^d ⊗ ℂ^d`, `twirl2_operator`, by the commutant argument (`eq_of_invariant`); a second, independent proof from the Weingarten formula is `twirl2_operator_of_weingarten` in `Weingarten/Degree2` |
 | `Haar/Twirl2` | degree-2 twirl in product form (`twirl2g_eq`, `twirl2_eq`, the case `X = A ⊗ B` of the operator form) and the master trace integrals in the `U† X U` and `U X U†` conventions |
 | `Haar/Twirl2Real` | real and Hermitian corollaries of degrees 1 and 2 (`integral_re_trace_conj*`, `integral_trace_conj_sq_real`, `trace_herm_sq_re_nonneg`) |
@@ -158,6 +167,7 @@ Single-paper tools (`ChebSplit`, `DetFloor`, `SchurTest`, `SqrtResolvent`, `Poly
 | `Weingarten/FirstFundamental` | first fundamental theorem for `k ≤ d` (`exists_eq_sum_permOp_of_le`, `mem_span_permOp_of_le`, `inCommutant_iff_mem_span_of_le`): a commutant element vanishing on injective rows is zero (`inCommutant_eq_zero_of_injective_rows`, induction on `k - #range i`) |
 | `Weingarten/Formula` | the Weingarten formula `twirlK_eq_sum_Wg` and the moment formula `integral_prod_mul_prod_star` (`k ≤ d`); the cases `integral_mul_star_k1`, `integral_prod_mul_prod_star_k2` |
 | `Weingarten/Degree2` | bridge to the `Fin d × Fin d` operator API: `idxTwoEquiv`, `reindex_tpow_two` (`= A ⊗ₖ A`), `reindex_permOp_swap` (`= swapOp`), `reindex_permOp_one`, `reindex_twirlK_two`, and `twirl2_operator_of_weingarten` (a second proof of `twirl2_operator`) |
+| `Weingarten/Degree3` | the case `k = 3` written out (`3 ≤ d`): `cycles3`, `numCycles_fin_three` (`numCycles` on `Perm (Fin 3)`), `gram_k3_apply` (`d³`, `d²`, `d`), `wg3` and `Wg_k3_apply : Wg d 3 σ τ = wg3 d (σ⁻¹ * τ)`, `sum_wg3`, `integral_prod_mul_prod_star_k3`, `twirlK_k3`; the sixth moment of an entry (`integral_norm_pow_six`) and a cross-check against `Haar/Twirl3` (`integral_cj_diagonal_pow_three`, `E_diag_cube_of_weingarten`) |
 
 ### Haar/Poincare (all in `Rqc.Poincare` except the statement and the headline)
 | Module | Provides |
@@ -192,6 +202,7 @@ Single-paper tools (`ChebSplit`, `DetFloor`, `SchurTest`, `SqrtResolvent`, `Poly
 | Module | Provides |
 |---|---|
 | `Circuit/Chain` | chains `x ↦ φ(g, x)` driven by i.i.d. gates: Markov operator and its powers (`markovOp`, `markovOpPow`), `integral_chain`, `tower`, Doob variance telescope, linearity and Jensen for the Markov operator, integrability criteria, invariance of path integrals under `Fin.rev` (`integral_comp_rev`) |
+| `Circuit/Local` | local gates on an `n`-site register (imports `Haar/Index`, `Matrix/PartialTrace`): `Reg n q`, `SiteReg S q`, `CompReg S q`, `splitReg`; `embedGate S G` (`G ⊗ 1`), `embedCompl S N` (`1 ⊗ N`), `embedGate_mul/one/add/smul`, `star_embedGate`, `embedGate_mem_unitary`, `embedUG S : UGι (SiteReg S q) →* UGι (Reg n q)`, `embedGate_comm_of_disjoint`; `ptraceCompl S M`, `ptraceSites S M` with `trace_ptrace*`, `ptraceCompl_embedGate_mul_mul`, `ptraceSites_embedGate_conj`; the local Haar twirl `integral_kronecker_one_conj`, `twirlSites_eq`, `ptraceSites_twirlSites` |
 | `Channel/Kraus` | `krausMap` (Φ) and `krausAdj` (Φ*) of a finite Kraus family, trace duality, Hermitian/PSD preservation, continuity, the effect step `X ↦ Φ*(U† X U)`, second moments of the trace, Choi purity |
 | `Channel/EffectChain` | restart (`chain_split`) and almost-sure invariance (`ae_chain_mem`) for `Rqc.Chain.chain` of an arbitrary step map |
 
@@ -204,8 +215,8 @@ Single-paper tools (`ChebSplit`, `DetFloor`, `SchurTest`, `SqrtResolvent`, `Poly
   `IsMulRightInvariant`, `IsInvInvariant`; `haarU_map_mul_right g₀ : map (· * g₀) haarU = haarU`; `UG d` is compact and
   second countable. Integrability: `integrable_haarU_of_continuous`, `integrable_entry`, `integral_re_haarU`.
 - `eq_smul_one_of_comm_unitary`: a matrix commuting with every unitary is a scalar.
-- `eq_of_invariant` (`2 ≤ d`): `T` commuting with all `V ⊗ V` ⇒ `T = x·1 + y·swapOp`. `integral_conj_invariant`: if
-  `R F(U) R† = F(VU)` then the entrywise integral of `F` commutes with `R`.
+- `eq_of_invariant` (`2 ≤ d`): `T` commuting with all `V ⊗ V` ⇒ `T = x·1 + y·swapOp`. `integral_conj_invariant` (in `Haar/MatrixIntegral`, any finite
+  index type): if `R F(U) R† = F(VU)` then the entrywise integral `I` of `F` satisfies `R I R† = I` (it commutes with `R` when `R` is unitary).
 
 ### 4.2 Degree-1 twirl (`Haar/Twirl1`)
 - `twirl_eq` (`0 < d`): `∫ U X U† dU = (tr X / d)·1`. `trace_twirl`, `twirl_conj_invariant`.
@@ -238,7 +249,8 @@ Single-paper tools (`ChebSplit`, `DetFloor`, `SchurTest`, `SqrtResolvent`, `Poly
 
 ### 4.4 Degree-3 moments (`Haar/Twirl3`, `Haar/DiagMoments`)
 Assume `Σ cᵢ = 0`. `Rqc.Cubic` (proved by invariance under phases, permutations and one rational rotation, plus the
-degree-2 twirl; no Weingarten calculus, and section 4.5 does not rederive them):
+degree-2 twirl, without the Weingarten calculus; section 4.5 rederives `E_diag_cube` from the explicit degree-3 Weingarten function
+(`E_diag_cube_of_weingarten`) and none of the other statements):
 - `E_diag`: `E C̃_kk = 0`. `E_diag_sq` (`2 ≤ d`): `E C̃_kk² = p₂/(d(d+1))`. `E_offdiag_sq` (`2 ≤ d`, `i ≠ k`):
   `E |C̃_ik|² = p₂/(d²-1)`. `E_diag_cube` (`3 ≤ d`): `E C̃_kk³ = 2p₃/(d(d+1)(d+2))`.
 - `E_colAbove_normSq`: `E Σ_{i<k} |C̃_ik|² = k p₂/(d²-1)`. `E_bCb` (`3 ≤ d`): `E b†C'b = k(dk-2)p₃/((d-2)(d-1)(d+1)(d+2))`
@@ -252,7 +264,7 @@ degree-2 twirl; no Weingarten calculus, and section 4.5 does not rederive them):
 `E (Σ Kᵢ C̃ᵢᵢ)⁴ ≤ c_b · h₄ · (Σ Kᵢ²)²`, `c_b = 3(d²-3d+3)/((d-2)(d-3))` (`fourthMomentConst`); relations `dm4_rel1`..`dm4_rel3`.
 
 ### 4.5 Weingarten calculus (`Haar/Weingarten/*`, namespace `Rqc.Weingarten`), `k ≤ d`
-The degree-`k` Haar calculus for arbitrary `k`, not only `k = 1, 2, 3`: the commutant of `{U^{⊗k}}` is spanned by the
+The degree-`k` Haar calculus for arbitrary `k`, not only `k = 1, 2, 3` (the cases up to `k = 3` are also written out): the commutant of `{U^{⊗k}}` is spanned by the
 permutation operators (first fundamental theorem), and the twirl and the moments `E ∏ U_{i_m j_m} conj(U_{i'_m j'_m})` are given by the
 Weingarten matrix `Wg d k = (gram d k)⁻¹`. It generalises `Haar/Twirl1` (`k = 1`) and `Haar/Twirl2Operator` (`k = 2`).
 
@@ -288,6 +300,14 @@ Weingarten matrix `Wg d k = (gram d k)⁻¹`. It generalises `Haar/Twirl1` (`k =
   `integral_mul_star_k1`: `∫ U i j * star (U i' j') dU = [i' = i] [j' = j] / d`.
 - **`k = 2`** (`2 ≤ d`): `gram_k2_apply` (`d²` on the diagonal, `d` off it; all `d`), `Wg_k2_apply` (`1/(d²-1)` on the diagonal,
   `-1/(d (d²-1))` off it), `integral_prod_mul_prod_star_k2` (the degree-2 moment formula with `Wg d 2` written out).
+- **`k = 3`** (`Weingarten/Degree3`, `3 ≤ d`): `numCycles` of a permutation of `Fin 3` is `3`, `2`, `1` for the identity, a transposition, a
+  3-cycle (`numCycles_fin_three_cases`); `gram_k3_apply` (`d³`, `d²`, `d`, all `d`); `Wg_k3_apply : Wg d 3 σ τ = wg3 d (σ⁻¹ * τ)` with
+  `wg3 d 1 = (d²-2)/(d (d²-1)(d²-4))`, `wg3 d (transposition) = -1/((d²-1)(d²-4))`, `wg3 d (3-cycle) = 2/(d (d²-1)(d²-4))` (at `d = 3`: `7/120`, `-1/40`,
+  `1/60`); `sum_wg3 : ∑_π wg3 d π = 1/(d (d+1)(d+2))`; `integral_prod_mul_prod_star_k3` (the degree-3 moment formula with `Wg d 3` written
+  out) and `twirlK_k3` (the operator form of the degree-3 twirl). Checks: `integral_norm_pow_six : ∫ ‖U a b‖⁶ = 6/(d (d+1)(d+2))`;
+  `integral_cj_diagonal_pow_three : ∫ ((U diag(c) U†)ₓₓ)³ = (p₁³ + 3 p₁ p₂ + 2 p₃)/(d (d+1)(d+2))` for arbitrary complex `c`, `p_j = Σ cᵢʲ`;
+  `E_diag_cube_of_weingarten`, the statement of `Rqc.Cubic.E_diag_cube` (`E C̃_kk³ = 2p₃/(d(d+1)(d+2))` for `Σ c = 0`, `3 ≤ d`)
+  derived from `twirlK_k3`, a second proof (the first, by invariance, is in `Haar/Twirl3`).
 - **Bridge to the degree-2 operator API** (`Weingarten/Degree2`, `e = idxTwoEquiv d : Idx d 2 ≃ Fin d × Fin d`, `i ↦ (i 0, i 1)`):
   `reindex_tpow_two : reindex e e (tpow 2 A) = A ⊗ₖ A`, `reindex_permOp_swap : reindex e e (permOp d (swap 0 1)) = swapOp`,
   `reindex_permOp_one`, `reindex_twirlK_two`, and `twirl2_operator_of_weingarten (2 ≤ d)`: the statement of `twirl2_operator`
@@ -302,8 +322,9 @@ Mathlib's junk value `0`, not a Weingarten function (a mathematical fact, not pr
 `integral_prod_mul_prod_star` all carry `k ≤ d`, and nothing is claimed for `d < k` (the theorem itself is true for all `k`; only the proof
 given here is the stable-range one; `gram_symm`, `Wg_symm`, `gram_mul_left`, `Wg_mul_left`, `Wg_apply_eq_Wg_one` and `gram_eq_pow_numCycles` hold for all
 `d`, `k`). Not included either: asymptotics and combinatorial expansions of `Wg` (genus expansion, Möbius function of the non-crossing
-partitions), the orthogonal and symplectic groups, and the case `k = 3`: it is not stated in operator form here, and the moments of
-`Haar/Twirl3` and `Haar/DiagMoments` (section 4.4) are proved separately, not rederived from this calculus.
+partitions), the orthogonal and symplectic groups, the explicit Weingarten function for `k ≥ 4`, and, apart from `E_diag_cube`, the moments of
+`Haar/Twirl3` and `Haar/DiagMoments` (section 4.4), which are proved separately and not rederived from this calculus (the off-diagonal degree-3 tables of
+`DiagMoments` were not cross-checked against the `k = 3` formula).
 
 ### 4.6 Law of a Haar row (`Haar/RowDirichlet`, namespace `Rqc.HC`)
 - `map_rowNormSq_haar`: for `V` Haar on `U(k+1)`, `w = (|V₀ᵢ|²)ᵢ` is Dirichlet(1,…,1): its law is the image of `k!·Lebesgue`
@@ -389,13 +410,26 @@ For a finite family `K : ι → M_d(ℂ)` (no trace preservation assumed): `krau
 `tail_le_of_mean_var` (shifted Chebyshev), `cauchy_schwarz_nonneg`, `integral_le_sq_sum_of_integral_sq_le` (Minkowski in `L²`); `abs_log_one_add_sub_le_sq`, `abs_log_one_add_le`, `log_one_add_ge_cubic`; `exp_neg_le_one_sub_add_sq_half`, `abs_exp_neg_sub_one_le`, `sum_exp_neg_le`;
 `rec_stat`, `rec_growth`, `tri_gronwall_unif`, `tri_gronwall_fin`, `tri_gronwall_linear_unif`; `LogConvex.momentMean_mul_le`, `LogConvex.prod_momentMean_le`
 (anchored log-convexity `∏ m̃_{kᵢ} ≤ m̃_{1+Σ(kᵢ-1)}`); `EulerMaclaurin.euler_maclaurin_eq`, `euler_maclaurin_bound`
-(remainder `≤ n⁻⁴/720 ∫|f⁗|`); derivative signs (`Analysis/Monotone`): `monotoneOn_Icc_of_hasDerivAt_nonneg`, `monotoneOn_Ioi_of_hasDerivAt_nonneg`, `nonneg_Ici_of_hasDerivAt_nonneg`, `nonneg_Icc_of_hasDerivAt_nonneg`, `nonneg_Icc_of_hasDerivAt_nonpos`, `nonneg_of_deriv2_nonneg`; differentiation of Mellin-type moments under the integral: `hasDerivAt_integral_mul_rpow` (`Analysis/MellinDeriv`, Mathlib only: `d/dn E[F gⁿ] = E[F gⁿ log g]`) and its spectral-sum form `hasDerivAt_integral_mul_specSum_rpow` (`Matrix/SpecSumDeriv`: `d/dn E[F tr Mⁿ] = E[F tr (Mⁿ log M)]`).
+(remainder `≤ n⁻⁴/720 ∫|f⁗|`); derivative signs (`Analysis/Monotone`): `monotoneOn_Icc_of_hasDerivAt_nonneg`, `monotoneOn_Ioi_of_hasDerivAt_nonneg`, `nonneg_Ici_of_hasDerivAt_nonneg`, `nonneg_Icc_of_hasDerivAt_nonneg`, `nonneg_Icc_of_hasDerivAt_nonpos`, `nonneg_of_deriv2_nonneg`, and the second-order `concaveOn_Ici_of_hasDerivAt2_nonpos`, `convexOn_Ici_of_hasDerivAt2_nonneg`, `concaveOn_Icc_of_hasDerivAt2_nonpos`, `convexOn_Icc_of_hasDerivAt2_nonneg`; harmonic sums (`Analysis/Harmonic`): `sum_Icc_inv_le_one_add_log`, `sum_Ioc_inv_le_log`; differentiation of Mellin-type moments under the integral: `hasDerivAt_integral_mul_rpow` (`Analysis/MellinDeriv`, Mathlib only: `d/dn E[F gⁿ] = E[F gⁿ log g]`) and its spectral-sum form `hasDerivAt_integral_mul_specSum_rpow` (`Matrix/SpecSumDeriv`: `d/dn E[F tr Mⁿ] = E[F tr (Mⁿ log M)]`).
+
+### 4.13 Haar measure on `U(ι)`, partial traces and local gates (`Haar/Index`, `Matrix/PartialTrace`, `Circuit/Local`)
+`ι` is any finite index type. An `n`-site register of local dimension `q` has the basis `Reg n q := Fin n → Fin q`; for `S : Finset (Fin n)`,
+`SiteReg S q := S → Fin q` and the complement is `CompReg S q := {i // i ∉ S} → Fin q`.
+- `twirlι_eq`: `∫ U X U† d haarι = (tr X / card ι) • 1` for every finite `ι` (no positivity hypothesis; transfer from `twirl_eq`).
+- `map_reindexUG_haarι` / `integral_reindexUG`: for `e : ι ≃ κ`, `reindexUG e : UGι ι ≃* UGι κ` carries `haarι ι` to `haarι κ`, so
+  `∫ g (reindexUG e U) ∂haarι ι = ∫ g ∂haarι κ`.
+- `ptraceRight_kronecker : ptraceRight (A ⊗ₖ B) = tr B • A` and `ptraceRight ((A ⊗ₖ 1) * M * (A' ⊗ₖ 1)) = A * ptraceRight M * A'` (mirrors for `ptraceLeft`).
+- `embedGate S G` is `G ⊗ 1` on `SiteReg S q × CompReg S q`, pulled back along `splitReg`; `embedGate_mem_unitary` and `embedUG` make it a
+  homomorphism of unitary groups, and `embedGate_comm_of_disjoint`: gates on disjoint sets of sites commute.
+- `twirlSites_eq` (local Haar twirl): `∫ G M G† d haarι (SiteReg S q) = (q ^ |S|)⁻¹ • embedCompl S (ptraceSites S M)`, the maximally mixed operator on `S`
+  tensored with the partial trace over `S`; `ptraceSites_twirlSites` (`0 < q`): the twirl on `S` keeps the partial trace over `S`.
+- Not in the core: brickwork layers (a circuit as a product of embedded gates on ordered sites), the degree-2 local twirl, positivity of the partial trace.
 
 ## 5. How the projects use the core, and the axioms check
 
-- **`ExactEntropy/`** (entropy of `W_t = U_t B ⋯ U_1 B`): 117 of its 153 files import the core, most often `Spectral.PowerSums`
+- **`ExactEntropy/`** (entropy of `W_t = U_t B ⋯ U_1 B`): 118 of its 153 files import the core, most often `Spectral.PowerSums`
   (61 files), `Matrix.SpecSum`, `Spectral.Master`, `Spectral.Alternant`, `Matrix.Klein`, `Matrix.Frobenius`, `Spectral.Psi`,
-  `Probability.Integrable` and `Haar.DiagMoments`; `Spectral.HarishChandra.Assembly` and `Analysis.EulerMaclaurin` are used by one or two files; the label and moment derivatives of `Walk/Moments`, `Rate/Master1` and `Rate2/Master2` are short corollaries of `Rqc.hasDerivAt_integral_mul_rpow` (label derivatives) and `Rqc.hasDerivAt_integral_mul_specSum_rpow` (`E`-derivatives); `Rqc.Spectral.hasDerivAt_psi_shift_gen` is used by `Rate2/ExactT2` and `Rate2/Deriv3`. The walk `Walk.X` is an `Rqc.Chain` of the step `B`
+  `Probability.Integrable` and `Haar.DiagMoments`; `Spectral.HarishChandra.Assembly` and `Analysis.EulerMaclaurin` are used by one or two files; the label and moment derivatives of `Walk/Moments`, `Rate/Master1` and `Rate2/Master2` are short corollaries of `Rqc.hasDerivAt_integral_mul_rpow` (label derivatives) and `Rqc.hasDerivAt_integral_mul_specSum_rpow` (`E`-derivatives); `Rqc.Spectral.hasDerivAt_psi_shift_gen` is used by `Rate2/ExactT2` and `Rate2/Deriv3`; the harmonic-number bounds of `Analysis/Harmonic` enter through `Tools/EulerMaclaurinKernel` (`EulerMaclaurin.H_le_one_add_log`, `H_mono`, `H_add_le`, `sum_inv_add`) and in `Rate/CovB`, `Rate3/Sums`, and the second-order convexity lemmas of `Analysis/Monotone` serve `Rate4/Renyi` (`concaveOn_logpow4`). The walk `Walk.X` is an `Rqc.Chain` of the step `B`
   with the newest gate first (`ExactEntropy/Walk/Chain.lean`, which also holds the newest-first recognition lemmas); `HaarTwirl.Ex` (`HaarStep.lean`) and `Variance.Pk`/`P1`/`cvar` are
   `Rqc.Chain.markovOpPow`/`markovOp`/`cvar` (by `rfl`), the single variance telescope `Variance.var_telescope`
   (`Variance/Telescope.lean`) is derived from `Rqc.Chain.var_telescope_sub`, and `Walk.mult` peels paths with
@@ -419,11 +453,11 @@ For a finite family `K : ι → M_d(ℂ)` (no trace preservation assumed): `krau
 - **Not yet consumed.** `twirl2_operator` (the operator-form degree-2 twirl) and its product form `twirl2g_eq` have no direct
   project user: the projects use only the trace formulas derived from them (`integral_trace_XPYQ`, `integral_trace_mul_trace`,
   `integral_trace_conj_sq` and the `Haar/Twirl2Real` corollaries). The same holds for the whole `Rqc.Weingarten` calculus (no
-  project file imports `Haar/Weingarten/*`). No file relates the Haar twirls to `PCG.piRing`.
-- **Axioms.** `RqcLean/Audit.lean` (`import RqcLean`) contains 346 `#print axioms` lines for the headline results above
+  project file imports `Haar/Weingarten/*`) and for `Haar/Index`, `Matrix/PartialTrace` and `Circuit/Local`. No file relates the Haar twirls to `PCG.piRing`.
+- **Axioms.** `RqcLean/Audit.lean` (`import RqcLean`) contains 431 `#print axioms` lines for the headline results above
   (`Rqc.poincareU`, `Rqc.HC.harishChandra`, `Rqc.twirl2_operator`, `Rqc.Weingarten.twirlK_eq_sum_Wg`, `Rqc.Chain.integral_chain`, `Rqc.klein`, the
   Kraus-map lemmas, ...). Each must print `[propext, Classical.choice, Quot.sound]` (or a subset); the commit message of every refactor
-  wave (W1-W8) records a green build, the last full build (at `0c07e7a`) is described in `../CLAUDE.md`, and the pre-refactor build is documented in `../INVENTORY.md`. `lake build RqcLean`
+  wave (W1-W8) records a green build, the last full build (at `2fb910a`) is described in `../CLAUDE.md`, and the pre-refactor build is documented in `../INVENTORY.md`. `lake build RqcLean`
   builds `Audit.lean` and prints the lines (it is not imported by the umbrella `RqcLean.lean`). To check one theorem without
   editing the repo, write a scratch file with `import RqcLean` and `#print axioms Rqc.poincareU` and run `lake env lean <file>`.
   Rules: never add a global `axiom`; keep every headline theorem at these three axioms; when adding a core module, regenerate

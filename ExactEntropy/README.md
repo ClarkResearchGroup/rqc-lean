@@ -1,7 +1,7 @@
 # `ExactEntropy` — entropy of the random walk `W_t = U_t B ⋯ U_1 B`
 
 `ExactEntropy` is a project library on top of the core `RqcLean` (namespace `Rqc`; `../RqcLean/README.md`): 153 files,
-40.3k lines, of which `Tools/` is 10 files and 2.8k lines. `U_i` are i.i.d. Haar on `U(d)`, `B` is a fixed `d × d` matrix with `tr B†B = d`, `X_t = W_t†W_t`, and the entropy
+39.9k lines, of which `Tools/` is 10 files and 2.8k lines. `U_i` are i.i.d. Haar on `U(d)`, `B` is a fixed `d × d` matrix with `tr B†B = d`, `X_t = W_t†W_t`, and the entropy
 `S_t` is that of the normalised spectrum of `X_t`. The library proves the mean of `S_t` to `O(1/d)` and to second order in
 `1/d`, bounds its variance, and derives concentration and the qualitative Theorem 1. Everything generic (Haar twirls,
 Harish-Chandra's formula, the Poincaré inequality, matrix analysis, i.i.d. chains, scalar analysis) is in the core; this
@@ -41,7 +41,7 @@ On the process: `Main.main_clean`, `Main.main_explicit`, `Main.main_explicit_ful
 ## Dependencies: the spine and the leaf
 
 - **Spine.** `theorem1Lim → theoremConc3 → {theoremMeanAllTau, theoremVar3_final}`. Its import closure (`Theorem1Lim.lean`) is
-  129 modules, 73 here and 56 in the core, and contains no `Rate`, `Rate2`, `Rate3`, `Rate4` or `Final` module. It uses
+  130 modules, 73 here and 57 in the core, and contains no `Rate`, `Rate2`, `Rate3`, `Rate4` or `Final` module. It uses
   `Walk/`, `Fluct/`, `CChannel/`, 9 of the 10 `Tools/` files (not `DiagMomentClosedForms`), `Variance/` (9 of 12 files), `Route2/`
   (7 of 8; not `Route2/Final`), all of `Od/`, and the bridge
   `Bridge.lean`, which holds the Statement-to-library lemmas (`pathMeasure_eq`, `S_eq`, `isUnit_det_of_ε_lt_one`, …) and imports no
@@ -51,6 +51,7 @@ On the process: `Main.main_clean`, `Main.main_explicit`, `Main.main_explicit_ful
   `Variance/Moments.lean` (`Rate2.OneStep3`, 15 rate modules), hence also by `Variance/Tier2`, `Route2/Final` and the proofs of
   `theoremVar2`, `theoremVar2_final`, `theoremVar2'_final`. `Main.lean` (Theorems 1 and 2 on the process) and the spine use none.
   Most `Tools/` files are shared with the spine; only `Tools/DiagMomentClosedForms.lean` is used by the rate notes alone.
+  Owner decisions 1 and 3 of 2026-10-24 move this leaf into a fifth library, every stated theorem staying (planned, not yet done; `../INVENTORY.md` item 11).
 - Generations of variance bounds: Tier 1/2 (`Variance/`, conditional on Poincaré), the θ-free bound (`Route2/`), the log-free bound
   (`Od/`). `theoremVar3_final` calls helper lemmas of the earlier generations but none of their theorems; see `../INVENTORY.md`
   for what is superseded.
@@ -139,7 +140,9 @@ The determinant floor, log-ratio bound and Chebyshev split are in `Tools/` (`Det
 Ten files, 2.8k lines, moved out of the core in W8 because each serves one argument of this library (`RqcLean/*` keeps the generic
 parts). They import only Mathlib and the core, so they could move again; the namespaces are the file names unless noted (`IncrementTraces` declares its names in the root namespace).
 - `Tools/EulerMaclaurinKernel.lean` (namespace `EulerMaclaurin`) — the exponential kernel `g(τ,u)`, `H`, `Φ`, `Γ`, `φ` and the bound
-  `|g⁗| ≤ τ⁵/5` (used by `EulerMaclaurin`, `EulerMaclaurinJ`, `Walk/Moments`, `Brownian/Model`, `Analysis/DClosedForm`, `Final/` and the rate notes).
+  `|g⁗| ≤ τ⁵/5` (used by `EulerMaclaurin`, `EulerMaclaurinJ`, `Walk/Moments`, `Brownian/Model`, `Analysis/DClosedForm`, `Final/` and the rate notes), and the
+  harmonic-number bounds for `H` (wrappers `H_le_one_add_log`, `H_mono`, `H_add_le`, `sum_inv_add` of the core module
+  `RqcLean/Analysis/Harmonic.lean`, and the elementary values `H_one`, `H_two`, `H_three`; used by `Rate/CovCompT`, `Rate/Master1`, `Rate2/Weights2`, `Rate3/BoundaryGAux`; `Rate/CovB` and `Rate3/Sums` use the core lemmas directly).
 - `Tools/PowerSumBounds.lean` (namespace `PowerSums`) — `κ_le_eps`: `κ ≤ 1.004 ε²` for `d ≥ 16` (used by `Main`, `MeanVsD/Process`, `Od/MeanAllTau`, `Rate*`).
 - `Tools/ConfluentWeights.lean` (namespace `Spherical`) — the node-shift weights `cOne`, `Rfac` near `n = 1` and their derivatives
   (used by `Walk/Moments`, `Brownian/Model`, `Rate/Master1`, `Rate2/Weights2`).
