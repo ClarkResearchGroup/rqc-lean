@@ -411,7 +411,6 @@ private theorem cub_bracket_le (d τ ε : ℝ) (hd : 16 ≤ d) (hτ : 0 ≤ τ) 
   have hexp2 : Real.exp (13 * τ * ε / d ^ 2) ≤ 1.02 := by
     refine le_trans (Real.exp_le_exp.mpr ?_) FluctSimple.exp_small
     rw [div_le_iff₀ hd2]
-    have : τ * ε ≤ d / 8 * (1 / 33) := mul_le_mul hτd hε hε0 (by linarith)
     nlinarith
   have hA : 8 * τ ^ 3 / (3 * d) ≤ τ ^ 2 / 3 := by
     rw [div_le_div_iff₀ (by positivity) (by norm_num)]

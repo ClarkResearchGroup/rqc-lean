@@ -404,8 +404,6 @@ theorem prodMoments (W : ℕ) : ∃ C : ℝ, 0 ≤ C ∧
         · exact mul_le_mul (mul_le_mul_of_nonneg_left hcard (by positivity)) hπ hπ0 (by positivity)
     _ ≤ (W * Co' + W ^ 2 * Cs' * A ^ W) * (Δ + Δ₂) * m := by
         have hx : 0 ≤ W * Co' * Δ₂ * m + W ^ 2 * Cs' * A ^ W * Δ * m := by positivity
-        have e : (W * Co' + W ^ 2 * Cs' * A ^ W) * (Δ + Δ₂) * m = W * (W * (Cs' * Δ₂ * A ^ W * m))
-            + Co' * Δ * W * m + (W * Co' * Δ₂ * m + W ^ 2 * Cs' * A ^ W * Δ * m) := by ring
         linarith
 
 /-! ## Along the chain: the linear recursion (eq:rec) -/

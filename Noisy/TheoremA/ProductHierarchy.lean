@@ -602,7 +602,6 @@ theorem offTerms_abs_sum_le {v γ : ℝ} (hv : 0 ≤ v) (hγ : 0 ≤ γ) {W : �
     _ = (v + γ) * κ.sum * κ.sum := by
         rw [Multiset.sum_map_mul_left, Nat.cast_multiset_sum]
     _ ≤ (v + γ) * W * W := by
-        have : 0 ≤ v + γ := by linarith
         gcongr
     _ = W ^ 2 * (v + γ) := by ring
 

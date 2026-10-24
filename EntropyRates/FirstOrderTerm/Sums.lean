@@ -348,9 +348,6 @@ theorem sum_Wm_le_log (d : ℕ) (hd : 3 ≤ d) : ∑ m ∈ Icc 3 d, Covariance.W
   have hS3 := sum_S3 d (by omega)
   have hnn : (0:ℝ) ≤ ((d:ℝ) - 2) / d := by
     apply div_nonneg _ hdR.le
-    have : (2:ℝ) ≤ (d:ℝ) := by
-      have : (2:ℕ) ≤ d := by omega
-      exact_mod_cast this
     linarith
   have hh : ((d:ℝ) - 2) * (1/(d:ℝ)) = ((d:ℝ) - 2) / d := by ring
   rw [hh]

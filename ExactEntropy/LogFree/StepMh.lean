@@ -312,7 +312,6 @@ theorem int_mhn_frame_le {M C : Mat} (hρ : (M * Mᴴ).PosDef) (hN : (Mᴴ * M).
     refine Finset.sum_congr rfl fun i _ => ?_
     simp only [diagonal_apply_eq, Complex.ofReal_re]
     have hsq : √(l i) * √(l i) = l i := Real.mul_self_sqrt (hl i).le
-    have : 0 < √(l i) := Real.sqrt_pos.2 (hl i)
     calc l i * (√(l i))⁻¹ = √(l i) * √(l i) * (√(l i))⁻¹ := by rw [hsq]
       _ = √(l i) := by field_simp
   -- the integrand pieces
@@ -571,8 +570,6 @@ theorem Emhn_le_abs {B C : Mat} {ε : ℝ} (hε0 : 0 ≤ ε) (hε1 : ε < 1) (hC
     unfold c1H
     have : 0 ≤ 1 - 1 / (d : ℝ) := by
       rw [sub_nonneg, div_le_one (by linarith)]; linarith
-    have := Real.sqrt_nonneg (1 + ε)
-    have : 0 ≤ ((1 + ε) * √(1 + ε))⁻¹ := inv_nonneg.2 (by positivity)
     positivity
   have hγ : 0 ≤ gammaH ε d := by unfold gammaH betaH; positivity
   set lam := 1 + gammaH ε d * κ / d with hlam

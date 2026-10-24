@@ -316,8 +316,6 @@ theorem schur_bound {M W C : Mat} (hM : IsUnit M.det) (hC : C.IsHermitian) {ε :
       simp only [hδ]; push_cast; ring
     rw [e2, Complex.re_mul_ofReal]
     congr 1
-    have : 0 < lam i + u := by linarith
-    have : 0 < lam j + u := by linarith
     field_simp
   -- integrate term by term
   set w : Fin d → Fin d → ℝ := fun i j => ∫ u in Ioi (0:ℝ), lam i * lam j / ((lam i + u) * (lam j + u))

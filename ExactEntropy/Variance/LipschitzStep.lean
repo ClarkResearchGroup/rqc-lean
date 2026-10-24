@@ -222,7 +222,6 @@ theorem ratio_bound {η ε h M : ℝ} (hM : 0 ≤ M) (hη0 : 0 ≤ η) (hε0 : 0
   have hD : 0 < 1 - ηm ^ 2 := by nlinarith
   have e : (1 + η) / (1 - η) - (1 - η) / (1 + η) = 4 * η / (1 - η ^ 2) := by
     have : (1 - η) ≠ 0 := by linarith
-    have : (1 + η) ≠ 0 := by linarith
     have : (1 - η ^ 2) ≠ 0 := by nlinarith
     field_simp; ring
   rw [e]

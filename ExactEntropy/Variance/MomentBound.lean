@@ -233,7 +233,6 @@ theorem moment_scalar (d τ ε t I E2 E3 Vz G : ℝ) (hd : 16 ≤ d) (hτ : 0 �
     refine h4.trans (le_of_eq_of_le e ?_)
     have hGd : 2 * G / d ≤ 2 * Gb / d := div_le_div_of_nonneg_right (by linarith) hd0.le
     exact mul_le_mul hGd hτ2 (by positivity) (by
-      have : 0 ≤ G := hG0
       have : 0 ≤ Gb := hG0.trans hG
       positivity)
   set Q := (1065 / 1000 : ℝ) + (2148 / 1000 : ℝ) * 8 * (183 / 100) + 8 * L + τ / d * (2 * Gb)
@@ -274,7 +273,6 @@ theorem moment_scalar (d τ ε t I E2 E3 Vz G : ℝ) (hd : 16 ≤ d) (hτ : 0 �
   have hQ0 : 0 ≤ Q := by
     have : 0 ≤ Gb := hG0.trans hG
     positivity
-  have hθ0 : 0 ≤ θτ := by positivity
   calc 8 * t * ε ^ 2 / ((1 - ε) ^ 2 * d) * I
       = 8 * t * ε ^ 2 / (1 - ε) ^ 2 / d ^ 2 * (d * I) := by field_simp
     _ ≤ 8 * t * ε ^ 2 / (1 - ε) ^ 2 / d ^ 2 * (((1 + τ) * e3) * Q) :=

@@ -346,7 +346,6 @@ theorem pow_le_exp {β β' κ d : ℝ} (hβ : 0 ≤ β) (hββ : β ≤ β') (h�
 
 theorem m2n_one (hd : 0 < d) : m2n (1 : Mat) = 1 := by
   rw [m2n_def, Matrix.mul_one, trace_one, Fintype.card_fin]
-  have : (d : ℝ) ≠ 0 := by exact_mod_cast hd.ne'
   simp only [Complex.natCast_re]
   field_simp
 

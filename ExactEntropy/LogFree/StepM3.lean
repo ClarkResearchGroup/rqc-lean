@@ -315,7 +315,6 @@ theorem iter_quad {u w : ℕ → ℝ} {lam c κ' b : ℝ} (hlam : 1 ≤ lam) (hc
 theorem m3n_one (hd : 0 < d) : m3n (1 : Mat) = 1 := by
   unfold m3n
   rw [Matrix.mul_one, Matrix.mul_one, trace_one, Fintype.card_fin]
-  have : (d : ℝ) ≠ 0 := by exact_mod_cast hd.ne'
   simp only [Complex.natCast_re]
   field_simp
 

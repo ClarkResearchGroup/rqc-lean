@@ -124,7 +124,6 @@ theorem real_remainder {n : ℕ} {T T₀ Lm LN ξ e a b : ℝ} (hT₀ : 0 ≤ T�
       calc |T| = |(T - T₀) + T₀| := by rw [sub_add_cancel]
         _ ≤ _ := abs_add_le _ _
     have h2 : a * e * T₀ ≤ a * T₀ := by
-      have : e ≤ 1 := by linarith
       nlinarith [mul_nonneg ha hT₀]
     rw [abs_of_nonneg hT₀] at h1; linarith
   have hxi2 : ξ ^ 2 ≤ (3 * e) ^ 2 := sq_le_of_abs_le' hξ
@@ -430,7 +429,6 @@ theorem core_pathwise (n : ℕ) (hn : 1 ≤ n) : ∃ C : ℝ, 0 ≤ C ∧
   obtain ⟨a, b, ha, hb, hpt⟩ := pointwise n hn
   refine ⟨2 ^ n * a + 3 * n + 2 * CR n, ?_, ?_⟩
   · have := CR_nonneg n
-    have : 0 ≤ (2 : ℝ) ^ n * a := mul_nonneg (by positivity) ha
     positivity
   intro d ι _ B K ε η h hd hεη ρ hρ htr U
   obtain ⟨h1, -, h3, -, -⟩ := hpt B K h hd hεη ρ hρ htr U

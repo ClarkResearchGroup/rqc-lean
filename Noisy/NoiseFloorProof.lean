@@ -129,7 +129,6 @@ theorem log_d_sub_vNE_le {Y : Matrix (Fin d) (Fin d) ℂ} (hY : Y.PosSemidef) (h
     rw [← hmsq]; exact Rqc.sum_sq_pos_of_sum_eq_one μ hμ1
   rw [show (d : ℝ) * (Y * Y).trace.re / T ^ 2 = d * ((Y * Y).trace.re / T ^ 2) by ring,
     Real.log_mul hd'.ne' hq.ne']
-  have : -∑ i, lam i / T * Real.log (lam i / T) = -∑ i, μ i * Real.log (μ i) := rfl
   linarith
 
 /-! ## Theorem N(1) -/

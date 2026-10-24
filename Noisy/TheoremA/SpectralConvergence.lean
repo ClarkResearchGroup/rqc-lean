@@ -163,7 +163,6 @@ theorem approx_det {f : ℝ → ℝ} (hf : ContinuousOn f (Set.Ici 0)) {C : ℝ}
         have h2 : y ^ (q + 2 * j) / (R + 1) ^ (2 * j) = y ^ q * (y / (R + 1)) ^ (2 * j) := by
           rw [div_pow, pow_add]; ring
         rw [h2]
-        have : 0 ≤ y ^ q := by positivity
         nlinarith
       have hsum : |f y - P.eval y| ≤ Cp * y ^ q := by
         calc |f y - P.eval y| ≤ |f y| + |P.eval y| := abs_sub _ _
@@ -345,7 +344,6 @@ theorem prob_approx {f : ℝ → ℝ} (hf : ContinuousOn f (Set.Ici 0)) {C : ℝ
   have hsub : {ω | δ ≤ |(∑ i, f (x ω i)) / d - ∫ y, f y ∂μ|}
       ≤ᵐ[P] ⋃ k ∈ Finset.Icc 1 K, {ω | a ≤ |M k ω - ∫ y, y ^ k ∂μ|} := by
     filter_upwards [hgood] with ω hω hS
-    have hS : δ ≤ |(∑ i, f (x ω i)) / d - ∫ y, f y ∂μ| := hS
     have hH := H d hd (x ω) hω.1 μ h0 hR'
     by_contra hnot
     simp only [Set.mem_iUnion, Set.mem_ofPred_eq, not_exists, not_le] at hnot

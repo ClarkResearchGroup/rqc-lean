@@ -129,7 +129,6 @@ theorem centring (m2 m3 mh a c : ℝ) (ha : 0 < a) (hm2 : 0 < m2) (hmh : 0 < mh)
     have h3 := h1.trans (log_sq_le _ hw)
     have e : 2 * m2 * (4 * exp (-2) * (m2 / a)) = 8 * exp (-2) * (m2 ^ 2 / a) := by field_simp; ring
     have h5 : m2 ^ 2 / a ≤ m3 / a := div_le_div_of_nonneg_right h23 ha.le
-    have := mul_le_mul_of_nonneg_left h5 (by positivity : (0 : ℝ) ≤ 8 * exp (-2))
     nlinarith
   · set w := Real.sqrt a * mh with hwdef
     have hlw : Real.log w = Real.log a / 2 + Real.log mh := by
@@ -139,7 +138,6 @@ theorem centring (m2 m3 mh a c : ℝ) (ha : 0 < a) (hm2 : 0 < m2) (hmh : 0 < mh)
     have hw1 : 1 < w := by
       have : 0 < Real.log w := by linarith
       exact (Real.log_pos_iff hw0.le).1 this
-    have h1 : (Real.log a - c) ^ 2 ≤ (2 * Real.log w) ^ 2 := pow_le_pow_left₀ hpos'.le hup 2
     have h2 := log_sq_le_sqrt w hw1.le
     have h3 : (Real.log a - c) ^ 2 ≤ 64 * exp (-2) * Real.sqrt w := by nlinarith
     have h4 := mul_le_mul_of_nonneg_left h3 (by positivity : (0 : ℝ) ≤ 2 * m2)
@@ -152,8 +150,6 @@ theorem centring (m2 m3 mh a c : ℝ) (ha : 0 < a) (hm2 : 0 < m2) (hmh : 0 < mh)
       have : 0 ≤ a * (m2 / a - v) ^ 2 := by positivity
       linarith
     have h5 : m2 ^ 2 / a ≤ m3 / a := div_le_div_of_nonneg_right h23 ha.le
-    have e : 2 * m2 * (64 * exp (-2) * v) = 128 * exp (-2) * (m2 * v) := by ring
-    have := mul_le_mul_of_nonneg_left key (by positivity : (0 : ℝ) ≤ 128 * exp (-2))
     nlinarith
 
 section

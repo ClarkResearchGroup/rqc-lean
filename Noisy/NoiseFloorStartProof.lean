@@ -41,7 +41,6 @@ theorem WyFrom_eq (K : ι → Matrix (Fin d) (Fin d) ℂ) (hd : 2 ≤ d) (hL : (
     simp only [Ek_zero, WyFrom]
     have hy : Y.trace.re ^ 2 * yInit Y = d * (Y * Y).trace.re - Y.trace.re ^ 2 := by
       unfold yInit
-      have : Y.trace.re ^ 2 ≠ 0 := pow_ne_zero 2 hτ
       field_simp
     constructor
     · conv_lhs => rw [h1]

@@ -128,7 +128,6 @@ lemma Dp_bounds (hT : TableOK) {a : ℚ} (h0 : 0 < a) (h1 : a < 1) (hr : RefOK a
   have hra := RefOK_real hr
   have hrb := RefOK_real' hr'
   have hg0 : (0:ℝ) < (k:ℝ) / 256 := by
-    have : (1:ℝ) ≤ k := by exact_mod_cast hk1
     positivity
   have hg1 : (0:ℝ) < 1 - (k:ℝ) / 256 := by
     have : (k:ℝ) ≤ 255 := by exact_mod_cast hk2
@@ -172,20 +171,16 @@ lemma Tr_le_klb (hT : TableOK) {a : ℚ} (h0 : 0 < a) (h1 : a < 1) (hr : RefOK a
   have h4 := klb_nonneg hy hg
   unfold Tr
   split_ifs with h
-  · have := mul_le_mul_of_nonneg_left hP.1 (sub_nonneg.mpr h)
-    nlinarith
+  · nlinarith
   · have h' : y - (k:ℝ) / 256 ≤ 0 := by linarith [not_le.mp h]
-    have := mul_le_mul_of_nonpos_left hP.2 h'
     nlinarith
 
 lemma Tr_eq_min (D g L H z : ℝ) (hLH : L ≤ H) :
     Tr D g L H z = min (D + (z - g) * L) (D + (z - g) * H) := by
   unfold Tr
   split_ifs with h
-  · have : 0 ≤ z - g := by linarith
-    rw [min_eq_left]; nlinarith
-  · have : z - g ≤ 0 := by linarith [not_le.mp h]
-    rw [min_eq_right]; nlinarith
+  · rw [min_eq_left]; nlinarith
+  · rw [min_eq_right]; nlinarith
 
 lemma lin_ge (c m g lo hi y : ℝ) (hlo : lo ≤ y) (hy : y ≤ hi) :
     min (c + (lo - g) * m) (c + (hi - g) * m) ≤ c + (y - g) * m := by
@@ -295,7 +290,6 @@ lemma chordUp_ge (hT : TableOK) {a : ℚ} (h0 : 0 < a) (h1 : a < 1) (hr : RefOK 
     have hl0 : (0:ℝ) ≤ l := by rw [hl']; linarith
     have hl1 : (l:ℝ) ≤ 1 := by rw [hl']; linarith
     have hg1 : ((k:ℝ) / 256) ∈ Icc (0:ℝ) 1 := by
-      have : (k:ℝ) ≤ 255 := by exact_mod_cast hk255
       constructor <;> [positivity; linarith]
     have hg2 : (((k + 1 : ℕ) : ℝ) / 256) ∈ Icc (0:ℝ) 1 := by
       have : (k:ℝ) ≤ 255 := by exact_mod_cast hk255

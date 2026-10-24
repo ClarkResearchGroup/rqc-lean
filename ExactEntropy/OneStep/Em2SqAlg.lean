@@ -330,7 +330,6 @@ theorem theta_bound_aux (d ε κ p2 p3 p4 Θ D c1 c2 c3 cA cB cC : ℝ) (hd : 8 
   have hcB : 0 ≤ cB := le_trans (abs_nonneg _) hB
   have hcC : 0 ≤ cC := le_trans (abs_nonneg _) hC
   have hp22 : p2 ^ 2 ≤ d * ε ^ 2 * p2 := by
-    have := mul_le_mul_of_nonneg_left hp2ε hp2
     nlinarith
   have hN : |c1 * p3 + c2 * p4 + c3 * p2 ^ 2| ≤ cA * |p3| + cB * |p4| + cC * p2 ^ 2 := by
     calc |c1 * p3 + c2 * p4 + c3 * p2 ^ 2| ≤ |c1 * p3 + c2 * p4| + |c3 * p2 ^ 2| := abs_add_le _ _

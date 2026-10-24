@@ -121,7 +121,6 @@ theorem drift_exp_taylor2 (s : ℝ) : |exp s - 1 - s| ≤ s ^ 2 * exp |s| / 2 :=
     have h2 : s ^ 2 / 2 ≤ s ^ 2 * exp |s| / 2 := by
       have := mul_le_mul_of_nonneg_left h1 (sq_nonneg s)
       linarith
-    have : (-s) ^ 2 = s ^ 2 := by ring
     linarith
 
 end scalar
@@ -217,7 +216,6 @@ theorem zeta_log_drift (htr : (Setting.stepMat B).trace.re = d) (hd : 3 ≤ d)
     exact mul_le_mul_of_nonneg_left hη ha.le
   have hy12 : |y| ≤ 1 / 2 := by
     refine hyabs.trans ?_
-    have : 1 + ρ ≤ 2 := by linarith
     nlinarith
   have hy1 : -1 / 2 ≤ y := by have := (abs_le.mp hy12).1; linarith
   have hpos : 0 < 1 + y := by linarith

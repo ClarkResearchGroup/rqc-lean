@@ -188,7 +188,6 @@ theorem rate_diff_le (hd : 2 ≤ d) {X Y M : ℝ} (hM : 0 ≤ M) (h : |X - Y| �
       nlinarith [mul_nonneg hM (by nlinarith : (0 : ℝ) ≤ (d : ℝ) ^ 2 - 4)]
 
 theorem eta1_mul (K : ι → Mat d) (hd : 0 < d) : (Lst K).trace.re = eta1 K * d := by
-  have : (d : ℝ) ≠ 0 := by positivity
   unfold eta1; field_simp
 
 /-- `|v − v_B| ≤ (4/3)(6ε + η) η₁` (Lemma 0(a), first display; `ε ≤ 1`, `d ≥ 2`) -/

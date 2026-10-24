@@ -84,8 +84,6 @@ theorem absorb (d q ε τ : ℝ) (hd : 16 ≤ d) (hq : q ≤ ε) (hτ : 0 ≤ τ
     have hrhs : 0.89 * Pt τ ^ 2 / d ^ 3 = Pt τ ^ 2 * (0.89 * d) / d ^ 4 := by field_simp
     rw [hrhs]
     have hlog := log_sq_bound d hd
-    have : Pt τ ^ 2 * (1 + L) ^ 2 ≤ Pt τ ^ 2 * (0.89 * d) :=
-      mul_le_mul_of_nonneg_left hlog (sq_nonneg (Pt τ))
     gcongr
   have hqA : q * A ≤ ε * A := mul_le_mul_of_nonneg_right hq hA0
   have hAMGM : ε * A ≤ ε ^ 2 / 2 + A ^ 2 / 2 := by nlinarith [sq_nonneg (ε - A)]

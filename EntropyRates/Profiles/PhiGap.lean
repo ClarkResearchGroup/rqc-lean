@@ -171,8 +171,7 @@ lemma xi_facts {τ : ℝ} (hτ : 1 < τ) : 0 ≤ xi τ ∧ xi τ ≤ 1 ∧
       (2 * τ * x - τ - 4 + s) * (2 * τ * x - τ - 4 - s) := by
     intro x; nlinarith [hs2]
   refine ⟨?_, ?_, ?_, ?_⟩
-  · have : 0 ≤ 2 * τ * xi τ := by rw [hξ]; nlinarith
-    by_contra h; push Not at h; nlinarith
+  · by_contra h; push Not at h; nlinarith
   · by_contra h; push Not at h
     have : 2 * τ < 2 * τ * xi τ := by nlinarith
     rw [hξ] at this; nlinarith
@@ -180,14 +179,12 @@ lemma xi_facts {τ : ℝ} (hτ : 1 < τ) : 0 ≤ xi τ ∧ xi τ ≤ 1 ∧
     unfold f2
     apply mul_nonpos_of_nonpos_of_nonneg _ (exp_pos _).le
     have hA : 2 * τ * x - τ - 4 + s ≤ 0 := by nlinarith [mul_le_mul_of_nonneg_left hx h2τ.le]
-    have := hq x
     nlinarith [mul_nonneg_of_nonpos_of_nonpos hA (by linarith : 2 * τ * x - τ - 4 - s ≤ 0)]
   · intro x hx hx1
     unfold f2
     apply mul_nonneg _ (exp_pos _).le
     have hA : 0 ≤ 2 * τ * x - τ - 4 + s := by nlinarith [mul_le_mul_of_nonneg_left hx h2τ.le]
     have hB : 2 * τ * x - τ - 4 - s ≤ 0 := by nlinarith
-    have := hq x
     nlinarith [mul_nonpos_of_nonneg_of_nonpos hA hB]
 
 /-- `∫₀¹ max(f'',0) ≤ 1` and `∫₀¹ min(f'',0) ≥ −2` -/
@@ -297,14 +294,12 @@ lemma trap_bounds {τ : ℝ} (hτ : 0 < τ) (n : ℕ) :
       apply sum_le_sum; intro i _
       have := cell_lower τ (x i) (x (i + 1)) (hmono i)
       rwa [hstep] at this
-    have := mul_le_mul_of_nonneg_left hlow (sq_nonneg D)
     nlinarith
   · have hup : Sf / D - phiC τ / τ ≤ (1 / D) ^ 2 / 8 * ∫ t in (0:ℝ)..1, max (f2 τ t) 0 := by
       rw [hcells, ← hint _ (by fun_prop), mul_sum]
       apply sum_le_sum; intro i _
       have := cell_upper τ (x i) (x (i + 1)) (hmono i)
       rwa [hstep] at this
-    have := mul_le_mul_of_nonneg_left hup (sq_nonneg D)
     nlinarith
 
 /-! ### The correction term `Q` -/

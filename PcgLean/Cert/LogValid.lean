@@ -96,8 +96,6 @@ theorem atBounds_sound (m : ℚ) (hm : 0 < m) (n : ℕ) :
       = c * (1 - z * z)⁻¹ := by
     push_cast
     rw [s2, abs_pow, hc, ← hz]
-    have : (1 - z * z) ≠ 0 := by linarith
-    have hn : (2 * (n:ℝ) + 1) ≠ 0 := by positivity
     field_simp
   unfold atBounds
   simp only []

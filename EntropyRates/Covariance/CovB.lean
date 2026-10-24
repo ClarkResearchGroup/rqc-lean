@@ -156,7 +156,6 @@ theorem covB_closed (d : ℕ) (hd : 2 ≤ d) (τ : ℝ) (hτ : 0 < τ) :
     have h1 := EulerMaclaurin.Γ_add_one r (k + 1)
     rw [geom_sum_eq hr1, hrR] at h1
     have : (1 : ℝ) - r ≠ 0 := sub_ne_zero.mpr (Ne.symm hr1)
-    have : r - 1 ≠ 0 := sub_ne_zero.mpr hr1
     field_simp
     field_simp at h1
     linarith

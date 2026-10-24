@@ -317,7 +317,6 @@ lemma quad_final {th C Ws Wg κ Thi U V P : ℝ}
     have e : α * (α * U ^ 2 - 2 * c * U * V + γ * V ^ 2)
         = (α * U - c * V) ^ 2 + (α * γ - c ^ 2) * V ^ 2 := by ring
     rw [e]
-    have := mul_nonneg (sub_nonneg.2 hc) (sq_nonneg V)
     nlinarith [sq_nonneg (α * U - c * V)]
   exact (mul_nonneg_iff_of_pos_left hα).1 h1
 

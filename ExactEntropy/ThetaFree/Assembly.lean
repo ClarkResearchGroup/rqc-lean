@@ -175,7 +175,6 @@ theorem assembly_scalar' (d Gb τ ε g m : ℝ) (hd : 16 ≤ d) (hτ : 0 ≤ τ)
         + τ * (4.5 * Gb * τ ^ 2 * exp (τ / d) / d) := by
       rw [hGdef]; unfold Gcal; ring
     rw [eG]
-    have := mul_le_mul_of_nonneg_left (add_le_add k1 k2) hτ
     nlinarith
   unfold interBound' finalBound
   have hd2 : 0 < d ^ 2 := by positivity
@@ -215,7 +214,6 @@ theorem mt2_split (Z m D : ℝ) (hZ : 0 < Z) (hm : 0 ≤ m) (hD : m / Z ^ 2 ≤ 
     linarith
   · push Not at hz
     have hsq : (1 : ℝ) ≤ 9 * (Z - 1) ^ 2 := by nlinarith
-    have : D ≤ 9 * D * (Z - 1) ^ 2 := by nlinarith
     nlinarith
 
 /-! ## Moment inputs at `z = 2/3` -/
@@ -409,7 +407,6 @@ theorem pvar_le_steps (hd : 2 ≤ d) (hBB : B * Bᴴ = 1 + C) (hC0 : C.trace = 0
       nlinarith
     rw [hPdef, h, Complex.ofReal_re]; exact div_nonneg (Rqc.frobSq_nonneg _) hd1
   have hK0 : 0 ≤ K := by
-    have : 0 < 1 - ε := by linarith
     rw [hKdef]; positivity
   have hterm : ∀ j ∈ Finset.range t,
       ∫ V, cvar B (Pk B Rqc.vnEntropy (t - 1 - j)) (Walk.X B j V) ∂Walk.P j

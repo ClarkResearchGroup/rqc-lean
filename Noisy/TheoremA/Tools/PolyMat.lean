@@ -205,7 +205,6 @@ theorem trace_coef_two (n : ℕ) :
   have hsym : ∀ b ∈ range n, ((n - b : ℕ) : ℂ) * trace (X ^ (n - 1 - b) * M * X ^ b * M) =
       ((n - b : ℕ) : ℂ) * T b := by
     intro b hb
-    have hb := mem_range.mp hb
     rw [hT, trace_XMXM_comm]
   have hrefl : ∑ b ∈ range n, ((n - b : ℕ) : ℂ) * trace (X ^ (n - 1 - b) * M * X ^ b * M) =
       ∑ b ∈ range n, ((b + 1 : ℕ) : ℂ) * T b := by

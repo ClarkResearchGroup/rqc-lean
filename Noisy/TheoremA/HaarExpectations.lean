@@ -399,7 +399,6 @@ theorem abs_rem_le (hd : 2 ≤ d) {vb e1 : ℝ} {m : ℕ → ℝ} {n : ℕ} (hn 
   have hd2 : 0 < (d : ℝ) ^ 2 - 1 := by nlinarith
   have hN : 0 ≤ (n : ℝ) * ((n : ℝ) - 1) / 2 := by
     have : (1 : ℝ) ≤ n := by exact_mod_cast hn
-    have : 0 ≤ (n : ℝ) - 1 := by linarith
     positivity
   have hA0 : 0 ≤ hA m n := hA_nonneg fun j _ _ => hm0 j
   have hAle := hA_le_of hm

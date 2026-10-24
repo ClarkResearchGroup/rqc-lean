@@ -80,7 +80,6 @@ theorem gam_scalar (d τ E3 Eh : ℝ) (hd : 0 < d) (hτ : 0 ≤ τ)
   -- term 2
   have t2 : (1081 / 100 : ℝ) * E3 / a ≤ (1081 / 100 : ℝ) * 1.732 * a * E := by
     rw [div_le_iff₀ ha0]
-    have := mul_le_mul_of_nonneg_left h3 (by norm_num : (0 : ℝ) ≤ 1081 / 100)
     nlinarith
   -- term 3
   have t3 : (867 / 100 : ℝ) * a ^ (3 / 2 : ℝ) * Eh ≤ (867 / 100 : ℝ) / 0.23668 * a * E := by
@@ -98,7 +97,6 @@ theorem gam_scalar (d τ E3 Eh : ℝ) (hd : 0 < d) (hτ : 0 ≤ τ)
           mul_le_mul_of_nonneg_left (div_le_div_of_nonneg_right hE' hs0.le) (Real.sqrt_nonneg _)
         have h3' : √a * (E / √(1 + 0.05602 * τ)) ≤ E / 0.23668 := by
           rw [mul_div_assoc', div_le_div_iff₀ hs0 (by norm_num)]
-          have := mul_le_mul_of_nonneg_left hsa (by linarith : (0 : ℝ) ≤ E)
           nlinarith
         linarith
       have := mul_le_mul_of_nonneg_left hb (by positivity : (0 : ℝ) ≤ 867 / 100 * a)

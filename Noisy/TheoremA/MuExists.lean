@@ -412,7 +412,6 @@ theorem aux_family_pos (τ l : ℝ) (hτ : 0 ≤ τ) (hl : 0 ≤ l) (hpos : 0 < 
     linear_combination (-1 / 4 : ℝ) * hs2
   have hD : ∀ n, 2 ≤ D n := fun n => by
     have : 1 ≤ N n := by
-      have := hNpos n
       exact_mod_cast (show (1 : ℝ) ≤ N n by linarith [hNge n])
     simp only [hD_def]; omega
   have hDev : ∀ n, ∃ M, D n = 2 * M := fun n => ⟨N n, rfl⟩

@@ -214,7 +214,6 @@ theorem I3_eq {l : ℝ} (hl : 0 < l) :
 theorem deriv_sqrt_eq_integral {l : ℝ} (hl : 0 < l) :
     (2 / π) * ∫ v in Ioi (0:ℝ), v ^ 2 / (l + v ^ 2) ^ 2 = 1 / (2 * √l) := by
   rw [I2_eq hl]
-  have := Real.sqrt_pos.2 hl
   field_simp [Real.pi_pos.ne']
   ring
 
@@ -289,8 +288,6 @@ theorem weight_integral {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
     field_simp
 
 theorem whalf_pos {a b : ℝ} (ha : 0 < a) (hb : 0 < b) : 0 < whalf a b := by
-  have := Real.sqrt_pos.2 ha
-  have := Real.sqrt_pos.2 hb
   unfold whalf; positivity
 
 /-- `whalf a b · ab = √a√b/(4(√a+√b)) ≥ √(min a b)/8`. -/

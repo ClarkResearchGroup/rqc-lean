@@ -263,13 +263,11 @@ theorem G_le_Gbar (hd : 2 ≤ d) : Rqc.sqLogVar l ≤ Gbar d := by
   have b1 : p * a ^ 2 ≤ a ^ 2 := by nlinarith [sq_nonneg a]
   have b2 : p * q ≤ 1 / 4 := by nlinarith [sq_nonneg (p - 1 / 2)]
   have b3 : p * q ^ 2 ≤ 4 / 27 := by
-    have : 4 / 27 - p * q ^ 2 = (p - 1 / 3) ^ 2 * (4 / 3 - p) := by rw [hq]; ring
     nlinarith [mul_nonneg (sq_nonneg (p - 1 / 3)) (by linarith : 0 ≤ 4 / 3 - p)]
   have b2' : 2 * a * L * (p * q) ≤ a / 2 * L := by
     have := mul_le_mul_of_nonneg_left b2 (mul_nonneg ha hL)
     nlinarith
   have b3' : L ^ 2 * (p * q ^ 2) ≤ 4 / 27 * L ^ 2 := by
-    have := mul_le_mul_of_nonneg_left b3 (sq_nonneg L)
     nlinarith
   have hpS := mul_le_mul_of_nonneg_left hS2 hp0.le
   unfold Gbar
