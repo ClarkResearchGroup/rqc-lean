@@ -454,7 +454,6 @@ theorem bi_E1_gamma {d : ℕ} (hd : 16 ≤ d) {τ : ℝ} (hτ : 0 < τ) (hτd : 
 theorem bi_eta_sq {ε ηb : ℝ} (hε0 : 0 ≤ ε) (hε : ε ≤ 1 / 33) (hη0 : 0 ≤ ηb)
     (hη : ηb ≤ ε + 2.1 * ε ^ 2) : ηb ^ 2 ≤ 1.13133 * ε ^ 2 ∧ ηb ≤ 0.03224 := by
   have h1 : ε + 2.1 * ε ^ 2 ≤ 1.0636364 * ε := by nlinarith
-  have h2 : ηb ≤ 1.0636364 * ε := by linarith
   constructor
   · nlinarith
   · nlinarith
@@ -695,7 +694,6 @@ theorem bi_Kbeta {d : ℕ} (hd : 16 ≤ d) {τ : ℝ} (hτ : 0 ≤ τ) (hτd : �
     simp only [hm4, ↓reduceIte]
     rw [abs_of_nonneg (mul_nonneg hP11.1 e11.1)]
     have a := mul_le_mul (mul_le_mul hP2.2 e2 hr2 (by norm_num)) hΘ2.2 hΘ2.1 (by norm_num)
-    have a' := mul_le_mul_of_nonneg_right a hw0
     have b := mul_le_mul (mul_le_mul hP11.2 e11.2 e11.1 (by norm_num)) hΘ11.2 hΘ11.1 (by norm_num)
     have c := mul_le_mul (mul_le_mul_of_nonneg_left e1 (by norm_num : (0 : ℝ) ≤ 2)) hθB.2 hθB.1
       (by norm_num)

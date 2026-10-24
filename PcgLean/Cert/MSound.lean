@@ -172,8 +172,7 @@ lemma Tr_le_klb (hT : TableOK) {a : ℚ} (h0 : 0 < a) (h1 : a < 1) (hr : RefOK a
   unfold Tr
   split_ifs with h
   · nlinarith
-  · have h' : y - (k:ℝ) / 256 ≤ 0 := by linarith [not_le.mp h]
-    nlinarith
+  · nlinarith
 
 lemma Tr_eq_min (D g L H z : ℝ) (hLH : L ≤ H) :
     Tr D g L H z = min (D + (z - g) * L) (D + (z - g) * H) := by

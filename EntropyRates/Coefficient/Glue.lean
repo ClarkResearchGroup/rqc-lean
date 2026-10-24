@@ -50,7 +50,6 @@ theorem Rcoef_le (τ : ℝ) (hτ : 0 ≤ τ) : Rcoef τ ≤ 380 * (1 + τ) ^ 5 :
   have hS2 : √τ ^ 2 = τ := Real.sq_sqrt hτ
   have hSTle : √τ ≤ (1 + τ) / 2 := by nlinarith only [hS2, sq_nonneg (√τ - 1), hS0]
   -- `s_τ ≤ 3.44(1+τ)`, `s_τ ≥ 0`, `s_τ² ≤ 11.92τ(1+τ)`
-  have hsT0 : 0 ≤ sT τ := by unfold sT; positivity
   have hsT_le : sT τ ≤ 3.44 * (1 + τ) := by unfold sT; nlinarith only [hτ, hSTle, hS0]
   have hτS : τ * √τ ≤ τ * ((1 + τ) / 2) := mul_le_mul_of_nonneg_left hSTle hτ
   have hsT2_le : sT τ ^ 2 ≤ 11.92 * τ * (1 + τ) := by
@@ -218,9 +217,6 @@ theorem varZ_VB (hB : IsUnit B.det) (htr : (stepMat B).trace.re = d) (hd : 16 �
     ring
   have hty' : (t : ℝ) * y' = α' := by
     rw [hy'def, hα'def, hτeq]
-    have h1 : D ≠ 0 := hD0.ne'
-    have h2 : D + 1 ≠ 0 := hDp1.ne'
-    have h4 : D ^ 2 - 1 ≠ 0 := hDsq1.ne'
     field_simp
     ring
   -- bounds on `y`, `y'`

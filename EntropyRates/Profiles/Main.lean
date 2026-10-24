@@ -107,7 +107,6 @@ theorem main_eps2_all (hB : IsUnit B.det) (htr : (stepMat B).trace.re = d) (hd :
       linarith [hτ2bound, hτle1τ5, hRprime_le']
     have heq2 : τ ^ 2 / (8 * (d : ℝ) ^ 4) + FirstOrderTerm.Rprime τ / (d : ℝ) ^ 3
         = (τ ^ 2 / (8 * (d : ℝ)) + FirstOrderTerm.Rprime τ) / (d : ℝ) ^ 3 := by
-      have hdne : (d : ℝ) ≠ 0 := hd0.ne'
       field_simp
     have hfinal2 : τ ^ 2 / (8 * (d : ℝ) ^ 4) + FirstOrderTerm.Rprime τ / (d : ℝ) ^ 3
         ≤ 490 * (1 + τ) ^ 5 / (d : ℝ) ^ 3 := by

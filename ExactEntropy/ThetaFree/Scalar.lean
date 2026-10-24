@@ -163,7 +163,6 @@ theorem deltaEps_nonneg {ε : ℝ} (hε0 : 0 ≤ ε) (hε : ε ≤ 1 / 33) : 0 �
 theorem Gbar_ge_two {d : ℕ} (hd : 16 ≤ d) : 2 ≤ Variance.Pointwise.Gbar d := by
   unfold Variance.Pointwise.Gbar
   have hdR : (16 : ℝ) ≤ d := by exact_mod_cast hd
-  have h2 := Real.log_two_gt_d9
   have hl16 : Real.log 16 = 4 * Real.log 2 := by
     rw [show (16 : ℝ) = 2 ^ 4 by norm_num, Real.log_pow]; norm_num
   have hl15 : Real.log 15 ≥ Real.log 16 - 1 / 15 := by

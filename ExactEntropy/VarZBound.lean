@@ -40,7 +40,6 @@ theorem varZ_bound (d : ℝ) (hd : 2 ≤ d) (p2 : ℝ) (hp0 : 0 ≤ p2) (hp : p2
   intro τ
   have hτ : τ = (t : ℝ) * d * p2 / (d ^ 2 - 1) := rfl
   clear_value τ
-  have hd0 : 0 < d := by linarith
   have hd1 : 0 < d - 1 := by linarith
   have hd2 : 0 < d ^ 2 - 1 := by nlinarith
   have hτ0 : 0 ≤ τ := by

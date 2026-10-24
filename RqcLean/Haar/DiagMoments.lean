@@ -142,7 +142,6 @@ theorem E_uw (hc0 : ∑ i, c i = 0) (hd : 2 ≤ d) {a b : Fin d} (hab : a ≠ b)
     fun U => (Ct_diag_mul_re U a (Rqc.Cubic.Ct c U b b)).symm
   simp only [hpt]
   rw [integral_re_haarU (by fun_prop), h]
-  have hne := Rqc.Cubic.d2_ne hd
   have : ((d : ℂ) * ((0 : ℝ) : ℂ) ^ 2 - ((Rqc.PowerSums.p c 2 : ℝ) : ℂ)) / ((d : ℂ) * ((d : ℂ) ^ 2 - 1))
       = (((-(Rqc.PowerSums.κ d c / (d : ℝ) ^ 2)) : ℝ) : ℂ) := by
     unfold Rqc.PowerSums.κ
@@ -443,10 +442,7 @@ theorem abs_deg3_le (hd : 3 ≤ d) (hp2 : 0 < Rqc.PowerSums.p c 2) :
       ∧ |l3 d c| ≤ 2 * (|Rqc.PowerSums.p c 3| / Rqc.PowerSums.p c 2) * Rqc.PowerSums.κ d c / ((d : ℝ) * ((d : ℝ) + 2) * ((d : ℝ) - 2))
       ∧ |k111 d c| ≤ 4 * (|Rqc.PowerSums.p c 3| / Rqc.PowerSums.p c 2) * Rqc.PowerSums.κ d c / ((d : ℝ) ^ 2 * ((d : ℝ) + 2) * ((d : ℝ) - 2)) := by
   have hD3 : (3 : ℝ) ≤ (d : ℝ) := by exact_mod_cast hd
-  have hDpos : (0 : ℝ) < (d : ℝ) := by linarith
   have hD1pos : (0 : ℝ) < (d : ℝ) - 1 := by linarith
-  have hD1'pos : (0 : ℝ) < (d : ℝ) + 1 := by linarith
-  have hD2pos : (0 : ℝ) < (d : ℝ) + 2 := by linarith
   have hD2'pos : (0 : ℝ) < (d : ℝ) - 2 := by linarith
   have hDsqpos : (0 : ℝ) < (d : ℝ) ^ 2 - 1 := by nlinarith
   have hκ : Rqc.PowerSums.κ d c = (d : ℝ) * Rqc.PowerSums.p c 2 / ((d : ℝ) ^ 2 - 1) := rfl

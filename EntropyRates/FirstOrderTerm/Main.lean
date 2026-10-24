@@ -50,7 +50,6 @@ private lemma log_sq_bound (d : ℝ) (hd : 16 ≤ d) : (1 + Real.log d) ^ 2 ≤ 
   have hy0 : 0 ≤ y := by linarith
   have hey : Real.exp y = d / 16 := by
     rw [hy_def, Real.exp_sub, Real.exp_log hd0, Real.exp_log (by norm_num : (0 : ℝ) < 16)]
-  have hdy : (16 : ℝ) * Real.exp y = d := by rw [hey]; field_simp
   have hexpy : (1 + y / 2) ^ 2 ≤ Real.exp y := exp_quadratic_lb hy0
   have hc : Real.log 16 < 2.7725887232 := log16_bound
   have hld : Real.log d = Real.log 16 + y := by rw [hy_def]; ring

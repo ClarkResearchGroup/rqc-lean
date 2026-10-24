@@ -133,14 +133,11 @@ theorem centring (m2 m3 mh a c : ℝ) (ha : 0 < a) (hm2 : 0 < m2) (hmh : 0 < mh)
   · set w := Real.sqrt a * mh with hwdef
     have hlw : Real.log w = Real.log a / 2 + Real.log mh := by
       rw [hwdef, Real.log_mul (Real.sqrt_pos.2 ha).ne' hmh.ne', Real.log_sqrt ha.le]
-    have hup : Real.log a - c ≤ 2 * Real.log w := by rw [hlw]; linarith
-    have hpos' : 0 < Real.log a - c := by linarith
     have hw1 : 1 < w := by
       have : 0 < Real.log w := by linarith
       exact (Real.log_pos_iff hw0.le).1 this
     have h2 := log_sq_le_sqrt w hw1.le
     have h3 : (Real.log a - c) ^ 2 ≤ 64 * exp (-2) * Real.sqrt w := by nlinarith
-    have h4 := mul_le_mul_of_nonneg_left h3 (by positivity : (0 : ℝ) ≤ 2 * m2)
     set v := Real.sqrt w with hv
     have hv2 : v ^ 2 = w := Real.sq_sqrt hw0.le
     -- m2 v ≤ (m2²/a + a w)/2

@@ -33,7 +33,6 @@ theorem mean_channel (d : ℕ) (hd : 2 ≤ d) (τ : ℝ) (hτ : 0 < τ) (ηb : �
         (((d : ℝ) - j) / j) * (exp (-(τ * j * (1 + η j) / d)) - exp (-(τ * j / d)))|
       ≤ ηb / (1 - ηb) := by
   have hd0 : (0 : ℝ) < d := by exact_mod_cast (show 0 < d by omega)
-  have h1ηb : 0 < 1 - ηb := sub_pos.2 hηb
   have ha : 0 < τ * (1 - ηb) / d := by positivity
   -- termwise bound: `|((d−j)/j)(e^{−τj(1+η_j)/d} − e^{−τj/d})| ≤ τ η̄ e^{−(τ(1−η̄)/d) j}`
   have hterm : ∀ j ∈ Finset.Icc 1 (d - 1),

@@ -819,8 +819,6 @@ private theorem os2_theta_core {a N P R e q ζ z : ℝ} (he2 : e ^ 2 ≤ 1 / 108
   refine (abs_add_le _ _).trans ?_
   have k1 : |Real.log (1 + y) - y| ≤ 1.002001 * (2 * (a * (1.004 * e ^ 2 / 256))
       + 4 * (0.00001 * (q * a)) + 4 * (0.000002 * (e ^ 2 * N))) := by
-    have : z ^ 2 ≤ 2 * (a * (1.004 * e ^ 2 / 256)) + 4 * (0.00001 * (q * a))
-        + 4 * (0.000002 * (e ^ 2 * N)) := by linarith
     linarith
   have k2 : |y + a| ≤ (q * a + 33 / 32 * e ^ 2 * N) * (1001 / 1000)
       + 1.04 * (N * (1.004 * e ^ 2 / 256)) * (1001 / 1000) := by
@@ -954,7 +952,6 @@ theorem ρ₁P_term_q (hd : 1 ≤ d) (c : Fin d → ℝ) (hε : Rqc.PowerSums.ε
   set a : ℝ := 2 * q / (3 * (d + 2)) with ha
   set X : ℝ := e ^ 2 / (6 * (1 - e) ^ 3) with hX
   have hρ : OneStep.ρ₁P d c = a + X := rfl
-  have h1e : (32 / 33 : ℝ) ≤ 1 - e := by linarith
   have hX5 : X ≤ e ^ 2 / 5 := by
     rw [hX]
     apply div_le_div_of_nonneg_left (sq_nonneg _) (by norm_num)

@@ -272,7 +272,6 @@ theorem integral_cN (K : ι → Mat d) (hρ : ρ.IsHermitian) (htr : ρ.trace = 
       = (((n : ℝ) * ((d : ℝ) ^ 2 * sK K / ((d : ℝ) ^ 2 - 1) * (mtr ρ n - mtr ρ (n - 1))
           + (d : ℝ) ^ 2 * eta1 K / ((d : ℝ) ^ 2 - 1) * (mtr ρ (n - 1) - mtr ρ n / (d : ℝ) ^ 2)) : ℝ) : ℂ) := by
   have hd0 : 0 < d := by omega
-  have hdR : (d : ℝ) ≠ 0 := by exact_mod_cast hd0.ne'
   have hd2 : (d : ℝ) ^ 2 - 1 ≠ 0 := by
     have : (2 : ℝ) ≤ d := by exact_mod_cast hd
     nlinarith
@@ -293,7 +292,6 @@ theorem integral_cN (K : ι → Mat d) (hρ : ρ.IsHermitian) (htr : ρ.trace = 
   unfold cN
   rw [integral_const_mul, integral_const_mul, integral_trace_noise ρ K (n - 1) hd,
     Nat.sub_add_cancel (by omega : 1 ≤ n), hκ, hν, htr, mul_one]
-  have hdC : (d : ℂ) ≠ 0 := by exact_mod_cast hdR
   have e1 : (ρ ^ n).trace = (mtr ρ n : ℂ) / (d : ℂ) ^ (n - 1) := by
     rw [← scale hρ hd0 (by omega : 1 ≤ n)]; field_simp
   have e2 : (ρ ^ (n - 1)).trace = d * (mtr ρ (n - 1) : ℂ) / (d : ℂ) ^ (n - 1) := by
@@ -404,8 +402,6 @@ theorem abs_rem_le (hd : 2 ≤ d) {vb e1 : ℝ} {m : ℕ → ℝ} {n : ℕ} (hn 
   have hAle := hA_le_of hm
   set N := (n : ℝ) * ((n : ℝ) - 1) / 2
   set X := N * m n - hA m n
-  have hX0 : 0 ≤ X := by simp only [X]; linarith
-  have hXle : X ≤ N * m n := by simp only [X]; linarith
   set b := (d : ℝ) ^ 2 * e1 ^ 2 / ((d : ℝ) ^ 2 - 1)
   have hb0 : 0 ≤ b := by positivity
   have hble : b ≤ 4 / 3 * e1 ^ 2 := by

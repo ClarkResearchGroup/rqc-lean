@@ -501,8 +501,6 @@ theorem d3_D_rho {e s β b δ δ2 : ℝ} (he0 : 0 ≤ e) (he : e ≤ 1 / 33) (hs
     nlinarith
   have t5 : |δ2 * β ^ 2| ≤ 67 / 1024 * (e ^ 2 * b) := by
     rw [abs_mul, abs_of_nonneg (sq_nonneg β)]
-    have h1 : |δ2| ≤ 67 / 1089 := by linarith
-    have h2 := mul_le_mul h1 t2 (sq_nonneg _) (by norm_num)
     nlinarith [mul_nonneg (sq_nonneg e) hb0]
   have := mul_nonneg (sq_nonneg e) hb0
   calc _ ≤ |-2 * s * (β - b)| + β ^ 2 + |δ * s ^ 2| + |2 * δ2 * s * β| + |δ2 * β ^ 2| := by

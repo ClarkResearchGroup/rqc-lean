@@ -149,7 +149,6 @@ theorem quartic_step (m D b : ℝ) (hD : |D| ≤ b) :
 /-- `(a + m)⁴ ≤ 2m⁴ + 125a⁴` -/
 theorem pow4_add_le (a m : ℝ) : (a + m) ^ 4 ≤ 2 * m ^ 4 + 125 * a ^ 4 := by
   -- `(a+m)² ≤ (5/4)m² + 5a²` (i.e. `(m/2 − 2a)² ≥ 0`), applied twice
-  have h1 : (a + m) ^ 2 ≤ 5 / 4 * m ^ 2 + 5 * a ^ 2 := by nlinarith [sq_nonneg (m / 2 - 2 * a)]
   have h2 : (5 / 4 * m ^ 2 + 5 * a ^ 2) ^ 2 ≤ 5 / 4 * (5 / 4 * m ^ 2) ^ 2 + 5 * (5 * a ^ 2) ^ 2 := by
     nlinarith [sq_nonneg (5 / 4 * m ^ 2 / 2 - 2 * (5 * a ^ 2))]
   nlinarith [pow_nonneg (sq_nonneg m) 2]

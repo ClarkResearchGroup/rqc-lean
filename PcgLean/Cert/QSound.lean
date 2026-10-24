@@ -145,7 +145,6 @@ lemma core_mono_any {a b ε κ : ℝ} (ha : a ∈ Ioo (0:ℝ) 1) (hb : b ∈ Icc
 lemma klb_lower {a b M : ℝ} (ha : a ∈ Ioo (0:ℝ) 1) (hb : b ∈ Icc (0:ℝ) 1)
     (hM : ∀ w : ℝ, min a b ≤ w → w ≤ max a b → w * (1 - w) ≤ M) :
     (b - a) ^ 2 / (2 * M) ≤ klb b a := by
-  have hfa : 0 < a * (1 - a) := mul_pos ha.1 (by linarith [ha.2])
   have := core_mono_any (ε := 1) (κ := 1 / M) ha hb (by
     intro y hy
     have hy0 : 0 < y := lt_of_le_of_lt (le_min ha.1.le hb.1) hy.1

@@ -31,7 +31,6 @@ theorem ylog_sq_le (y : ℝ) (hy : 0 < y) :
   · have h1 : 1 ≤ y⁻¹ := one_le_inv_iff₀.mpr ⟨hy, h⟩
     have := Variance.Pointwise.log_sq_le y⁻¹ h1
     rw [Real.log_inv, neg_sq] at this
-    have h2 := mul_le_mul_of_nonneg_left this hy.le
     have e : y * (4 * exp (-2) * y⁻¹) = 4 * exp (-2) := by field_simp
     nlinarith [mul_pos he hy, sq_nonneg y]
 

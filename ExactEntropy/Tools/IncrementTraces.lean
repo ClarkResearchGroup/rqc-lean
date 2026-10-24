@@ -98,7 +98,6 @@ theorem int_reTrCpCp_mul (P Q C : 𝕄) (hd : 2 ≤ d) (hP : P.IsHermitian) (hQ 
     have h1 : (d : ℝ) ≠ 0 := by
       have : (0 : ℝ) < d := by exact_mod_cast (by omega : 0 < d)
       exact this.ne'
-    have h2 := sq_sub_one_ne_zero_real hd
     have : (((c : ℂ) * ((d : ℂ) * a * b - e) / ((d : ℂ) * ((d : ℂ) ^ 2 - 1))))
         = ((c / ((d : ℝ) ^ 2 - 1) * (a * b - e / d) : ℝ) : ℂ) := by
       have h1' : (d : ℂ) ≠ 0 := by exact_mod_cast h1

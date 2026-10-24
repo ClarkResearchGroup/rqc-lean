@@ -167,9 +167,6 @@ lemma xi_facts {τ : ℝ} (hτ : 1 < τ) : 0 ≤ xi τ ∧ xi τ ≤ 1 ∧
   have h2τ : 0 < 2 * τ := by linarith
   have hξ : 2 * τ * xi τ = τ + 4 - s := by unfold xi; rw [← hs_def]; field_simp
   have hsτ : τ ≤ s := by nlinarith
-  have hq : ∀ x, -4 * (-τ ^ 2 * x ^ 2 + (τ ^ 2 + 4 * τ) * x - 2 * (1 + τ)) =
-      (2 * τ * x - τ - 4 + s) * (2 * τ * x - τ - 4 - s) := by
-    intro x; nlinarith [hs2]
   refine ⟨?_, ?_, ?_, ?_⟩
   · by_contra h; push Not at h; nlinarith
   · by_contra h; push Not at h

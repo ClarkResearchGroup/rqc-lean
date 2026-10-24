@@ -43,8 +43,6 @@ theorem Rc_le (τ : ℝ) (hτ : 0 ≤ τ) : Rc τ ≤ 126 * (1 + τ) ^ 3 * Real.
     calc √(AllTau.yT τ) ≤ √(4.0895 * (1 + τ) ^ 2) := h1
       _ = √(4.0895:ℝ) * (1 + τ) := h2
       _ ≤ 2.0223 * (1 + τ) := by nlinarith [h3]
-  have hsT_nonneg : (0:ℝ) ≤ Coefficient.sT τ := by
-    unfold Coefficient.sT; nlinarith [Real.sqrt_nonneg τ]
   have hyTsqrt_le : AllTau.yT τ * √(AllTau.yT τ) ≤ 8.271 * (1 + τ) ^ 3 := by
     have h := mul_le_mul hyT_le hsqrt_yT_le (Real.sqrt_nonneg _)
       (by positivity : (0:ℝ) ≤ 4.0895 * (1 + τ) ^ 2)

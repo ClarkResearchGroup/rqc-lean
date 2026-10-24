@@ -384,7 +384,6 @@ theorem g1_exact {k : ℕ} (B : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ)
         field_simp; ring
   · rw [hg, hAeq]
     unfold qs
-    have hd0 : (d : ℝ) ≠ 0 := by positivity
     field_simp
 
 end FirstOrderTerm

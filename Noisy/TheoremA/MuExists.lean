@@ -480,8 +480,6 @@ theorem aux_family_pos (τ l : ℝ) (hτ : 0 ≤ τ) (hl : 0 ≤ l) (hpos : 0 < 
       obtain ⟨hva, -⟩ := hv0 n
       have hSn := hS n
       have hgsq : g n ^ 2 ≤ γ₀ n := by nlinarith
-      have hesq : (g n + w n) ^ 2 ≤ 4 * (v₀ n + γ₀ n) := by nlinarith
-      have he0 : 0 ≤ g n + w n := by linarith
       rw [div_le_iff₀ hSn]
       nlinarith
     refine squeeze_zero (fun n => div_nonneg ?_ (hS n).le) hbound ?_

@@ -108,8 +108,6 @@ theorem ED_all_tau (hB : IsUnit B.det) (htr : (stepMat B).trace.re = d) (hd : 16
   have h8 : EulerMaclaurin.Ktilde τ / (d : ℝ) ^ 4 ≤ (τ ^ 4 / 1440 + τ ^ 3 / 540) / (d : ℝ) ^ 4 :=
     div_le_div_of_nonneg_right h6 (by positivity)
   have h9 : q + cc + 1.1 * (q + cc) ^ 2 ≤ 1.11 * ε := by
-    have hs : q + cc ≤ ε + 2.1 * ε ^ 2 := by linarith
-    have hs0 : 0 ≤ q + cc := by linarith
     nlinarith [mul_nonneg hε0 (show (0:ℝ) ≤ 1 / 33 - ε by linarith),
       mul_nonneg (mul_nonneg hε0 hε0) (show (0:ℝ) ≤ 1 / 33 - ε by linarith),
       mul_nonneg (mul_nonneg hε0 (mul_nonneg hε0 hε0)) (show (0:ℝ) ≤ 1 / 33 - ε by linarith)]

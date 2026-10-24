@@ -94,7 +94,6 @@ theorem EDbound_of_integral_bound (τ : ℝ) (hτ : 0 < τ) (d : ℕ) (hd : 1 �
     |EDEM τ d - D τ - δD τ / d ^ 2|
       ≤ 1 / 720 * (|6 - τ ^ 4 / 4 - exp (-τ) * (6 + 6 * τ + 3 * τ ^ 2 + τ ^ 3)| + M
         + 4 / 3 * (1 - exp (-τ)) * τ ^ 3) / d ^ 4 := by
-  have hdpos : (0 : ℝ) < d := by exact_mod_cast hd
   -- Stage 1: the exact finite formula
   have h1 := EDEM_exact τ d hτ hd
   -- Stage 4 applied to `g` (Stage 2 supplies the smoothness)

@@ -152,10 +152,6 @@ theorem assembly_scalar' (d Gb τ ε g m : ℝ) (hd : 16 ≤ d) (hτ : 0 ≤ τ)
   have he1 : 0 < exp (τ / d) := exp_pos _
   have hτG : τ * G ≤ τ * (1 + τ) * exp (3 * τ / d) *
       (14.34 + 4.5 * Real.log (1 + τ) ^ 2 + 4.5 * Gb * τ / d) := by
-    have k1 : (1 + τ) * (1.065 + 13.267125 * exp (3 * τ / d))
-        ≤ 14.34 * ((1 + τ) * exp (3 * τ / d)) := by
-      nlinarith [mul_nonneg (by linarith : (0:ℝ) ≤ 1 + τ) (sub_nonneg.mpr he3),
-        mul_nonneg (by linarith : (0:ℝ) ≤ 1 + τ) (by linarith : (0:ℝ) ≤ exp (3 * τ / d))]
     have k2 : (1 + τ) * (4.5 * exp (τ / d) * Real.log (1 + τ) ^ 2)
         ≤ 4.5 * Real.log (1 + τ) ^ 2 * ((1 + τ) * exp (3 * τ / d)) := by
       have := mul_le_mul_of_nonneg_right he13
