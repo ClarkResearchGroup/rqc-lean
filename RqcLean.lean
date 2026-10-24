@@ -10,6 +10,7 @@ import RqcLean.Analysis.Moments
 import RqcLean.Analysis.Monotone
 import RqcLean.Analysis.Sums
 import RqcLean.Channel.EffectChain
+import RqcLean.Channel.HaarStep
 import RqcLean.Channel.Kraus
 import RqcLean.Circuit.Chain
 import RqcLean.Circuit.Local
@@ -73,6 +74,7 @@ import RqcLean.Spectral.HarishChandra.Secular
 import RqcLean.Spectral.Labels
 import RqcLean.Spectral.Master
 import RqcLean.Spectral.PartitionPivots
+import RqcLean.Spectral.Pieri
 import RqcLean.Spectral.PowerSums
 import RqcLean.Spectral.Psi
 

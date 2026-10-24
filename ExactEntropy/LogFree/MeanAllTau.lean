@@ -99,13 +99,12 @@ theorem ED_all_tau (hB : IsUnit B.det) (htr : (stepMat B).trace.re = d) (hd : 16
   have hηb1 : q + cc < 1 := by nlinarith
   have hmain := mean_vs_D_gen_tilde B hB htr (by omega) hε hp2 t ht (q + cc)
     (fun m hm hmd => MeanChannel.ηb_le (by omega) c hε hp2 m hm hmd) hηb1
-  rw [Main.Main_δD] at hmain
   have hsmall : q + cc ≤ 1 / 11 := by nlinarith
   have h3 := Main.Main_frac_le _ hsmall
   have h4 := OneStep.ρ₁P_term (d := d) (by omega) c hε hp2 hτ0
-  have h5 := CleanFromExplicit.abs_deltaD_le τ hτ0
+  have h5 := CleanFromExplicit.abs_δD_le τ hτ0
   have h6 := EulerMaclaurin.Ktilde_le τ hτ0
-  have h7 : |CleanFromExplicit.deltaD τ| / (d : ℝ) ^ 2 ≤ (τ ^ 2 + 10 * τ + 2) / (24 * (d : ℝ) ^ 2) := by
+  have h7 : |EulerMaclaurin.δD τ| / (d : ℝ) ^ 2 ≤ (τ ^ 2 + 10 * τ + 2) / (24 * (d : ℝ) ^ 2) := by
     rw [show (τ ^ 2 + 10 * τ + 2) / (24 * (d : ℝ) ^ 2) = (τ ^ 2 + 10 * τ + 2) / 24 / (d : ℝ) ^ 2 by
       field_simp]
     exact div_le_div_of_nonneg_right h5 (by positivity)

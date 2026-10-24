@@ -7,7 +7,7 @@ import RqcLean.Matrix.Frobenius
 import RqcLean.Matrix.SpecSum
 import RqcLean.Probability.Integrable
 import RqcLean.Haar.MatrixIntegral
-import ExactEntropy.HaarStep
+import RqcLean.Channel.HaarStep
 import RqcLean.Matrix.EntropyGrad
 import RqcLean.Matrix.Klein
 import RqcLean.Matrix.Loewner

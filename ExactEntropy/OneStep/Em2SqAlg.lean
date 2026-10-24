@@ -408,17 +408,6 @@ theorem key1111 (d : ℝ) (hd : 8 ≤ d) :
     positivity
   linarith
 
-/-- `κ = d p₂/(d² − 1) ≤ (4/3) ε²` when `p₂ ≤ d ε²` and `d ≥ 2`. -/
-theorem kappa_le (d p2 ε κ : ℝ) (hd : 2 ≤ d) (hp2ε : p2 ≤ d * ε ^ 2)
-    (hκ : κ = d * p2 / (d ^ 2 - 1)) : κ ≤ (4 / 3) * ε ^ 2 := by
-  have hd21 : 0 < d ^ 2 - 1 := by nlinarith
-  rw [hκ, div_le_iff₀ hd21]
-  have h1 : d * p2 ≤ d * (d * ε ^ 2) := mul_le_mul_of_nonneg_left hp2ε (by linarith)
-  have h2 : 0 ≤ ε ^ 2 := by positivity
-  have h3 : d ^ 2 * ε ^ 2 ≤ (4 / 3) * ε ^ 2 * (d ^ 2 - 1) := by
-    nlinarith [mul_nonneg h2 (by nlinarith : (0:ℝ) ≤ d ^ 2 - 4)]
-  nlinarith
-
 /-- **Step 1.** Given the five exact expansions of `ζ_μ` (AX5), with `|p₃| ≤ ε p₂`,
 `|p₄| ≤ ε² p₂`, `p₂ ≤ d ε²` (i.e. `|c_i| ≤ ε`), `κ = d p₂/(d² − 1)`, `d ≥ 8`, `ε ≤ 1/33`:
 `|ζ_μ − ζ̂_μ| ≤ 13 κ ε / d²` for all five labels, where `ζ̂_μ = 1 + (κ/d)(c_μ − 6/d)`. -/

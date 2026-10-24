@@ -8,7 +8,7 @@ import RqcLean.Matrix.SpecSum
 import RqcLean.Matrix.Basic
 import RqcLean.Probability.Integrable
 import RqcLean.Probability.Path
-import ExactEntropy.HaarStep
+import RqcLean.Channel.HaarStep
 import RqcLean.Spectral.PowerSums
 import RqcLean.Haar.Twirl3
 import RqcLean.Haar.Twirl2Real

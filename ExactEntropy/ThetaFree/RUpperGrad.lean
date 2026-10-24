@@ -1,7 +1,7 @@
 import ExactEntropy.ThetaFree.Gradient
 import ExactEntropy.Variance.UpperGrad
 import RqcLean.Matrix.Frobenius
-import ExactEntropy.HaarStep
+import RqcLean.Channel.HaarStep
 import RqcLean.Matrix.AffSq
 import RqcLean.Matrix.EntropyGrad
 import RqcLean.Matrix.Frame

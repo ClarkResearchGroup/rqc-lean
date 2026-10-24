@@ -1,5 +1,5 @@
 import ExactEntropy.Walk.Process
-import ExactEntropy.HaarStep
+import RqcLean.Channel.HaarStep
 import RqcLean.Circuit.Chain
 
 /-!

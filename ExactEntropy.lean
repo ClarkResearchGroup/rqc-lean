@@ -14,7 +14,6 @@ import ExactEntropy.OneStep.Em2SqAlg
 import ExactEntropy.OneStep.PivotAlgebra
 import ExactEntropy.OneStep.PivotRel
 import ExactEntropy.OneStep.PivotM1
-import ExactEntropy.HaarStep
 import ExactEntropy.CleanFromExplicit
 import ExactEntropy.FluctSimple
 import ExactEntropy.VarZBound

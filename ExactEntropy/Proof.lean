@@ -53,16 +53,17 @@ theorem theorem1 : ExactEntropyStatement.Theorem1 := by
 
 /-! ## Theorem 2 -/
 
+theorem δD_eq (τ : ℝ) : δD τ = EulerMaclaurin.δD τ := rfl
+
 theorem K_eq (τ : ℝ) : K τ = EulerMaclaurin.K τ := by
-  show CleanFromExplicit.Kem τ = EulerMaclaurin.K τ
-  rw [Main.Main_K]
+  unfold K EulerMaclaurin.K; ring
 
 /-- `RHSsimple` (self-contained) is `CleanFromExplicit.RHSp` (using the library `δD`, `K`), up to
 term order. -/
 theorem RHSsimple_eq (τ ε q c : ℝ) :
     RHSsimple d τ ε q c = CleanFromExplicit.RHSp d τ ε q c := by
-  unfold RHSsimple CleanFromExplicit.RHSp CleanFromExplicit.RHS δD K
-    CleanFromExplicit.deltaD CleanFromExplicit.Kem
+  unfold RHSsimple CleanFromExplicit.RHSp CleanFromExplicit.RHS
+  rw [δD_eq, K_eq]
   ring
 
 theorem theorem2 : ExactEntropyStatement.Theorem2 := by

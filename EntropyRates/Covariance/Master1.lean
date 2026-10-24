@@ -12,6 +12,7 @@ import RqcLean.Spectral.Alternant
 import RqcLean.Spectral.Labels
 import RqcLean.Spectral.Psi
 import RqcLean.Spectral.Master
+import RqcLean.Spectral.Pieri
 
 /-!
 # Rate note §3: the master formula with base label `δ + e₁` (`lem:master1`, `lem:weights1`)
@@ -21,10 +22,11 @@ Notation (0-indexed; the note's `m` is Lean's `m + 1`):
 * `c1 d m n = Δ(δ + e₁ + n e_m)/Δ(δ)` (the note's `c¹_m(n)`, `Rqc.Spherical.vand` ratios).
 
 Main statements:
-* `master1` (`lem:master1`): `tr X · tr Xⁿ = Σ_m c¹_m(n) ψ_{δ+e₁+ne_m}(X)` for `X ≻ 0`, `n ∈ ℝ`; the steps are
-  `sum_mul_alternant_staircase` and `master1_pointwise` (node shifts) and `master1_simple` (simple spectrum);
+* `master1` (`lem:master1`): `tr X · tr Xⁿ = Σ_m c¹_m(n) ψ_{δ+e₁+ne_m}(X)` for `X ≻ 0`, `n ∈ ℝ`: the Pieri rule of the
+  core, `Rqc.Spectral.pieri`, for the base label `δ + e₁`, whose alternant ratio is `tr X`
+  (`Rqc.Spectral.specSum_id_eq_altRatio`); `c1 d m n = cLab (δ+e₁+ne_m)`;
 * `E_master1`, `hasDerivAt_E_master1`: expectation on the process (multiplicativity `Walk.E_sum_psi`)
-  and the label derivative at `n = 1` (template: `Walk.hasDerivAt_E_trace_rpow`); `Psi m = ψ_{δ+e₁+e_m}(A)`;
+  and the label derivative at `n = 1` (`Walk.hasDerivAt_E_trace_pow_mul_trace_rpow`, weight `tr X_t`); `Psi m = ψ_{δ+e₁+e_m}(A)`;
 * weights at `n = 1` (`lem:weights1`) for `d = k + 2`: `c1_zero_one`, `hasDerivAt_c1_zero`,
   `c1_one_one`, `hasDerivAt_c1_one`, `c1_ss_one`, `hasDerivAt_c1_ss` (with `labL_zero`, `c1_zero`, `labL_zero_one`,
   `labL_one_one`, and the constants `n2 k = n_{(2)}`, `n11 k = n_{(1,1)}`, `w1`);
@@ -32,8 +34,7 @@ Main statements:
   `hasDerivAt_psi_labL`, `hasDerivAt_psi_labL_zero`): `Ψ_m(n) = E_V π₀ π_mⁿ` (`m ≠ 0`), `Ψ₁(n) = E_V π₀^{n+1}`; the
   pivot forms are corollaries of `Rqc.Spectral.prod_rpow_shift_sub_erase`.
 
-Proof templates: `Rqc.Spherical.node_shift`, `Rqc.Spectral.alt_ratio_eq_psi`, `Rqc.Spectral.master` (density +
-continuity via `Rqc.Spectral.eq_of_simple`), `Spherical.cm_zero_eq`, `Spherical.cOne_hasDerivAt`,
+Proof templates: `Rqc.Spectral.pieri`, `Spherical.cm_zero_eq`, `Spherical.cOne_hasDerivAt`,
 `Spherical.cm_succ_hasDerivAt`, `Rqc.hasDerivAt_integral_mul_rpow`, `Rqc.hasDerivAt_integral_mul_specSum_rpow`.
 -/
 
@@ -60,72 +61,23 @@ def c1 (d : ℕ) (m : Fin d) (n : ℝ) : ℝ := vand (labL d m n) / vand (stairc
 
 /-! ## The master formula with base label `δ + e₁` (`lem:master1`) -/
 
-/-- first node shift (`n = 1`, `α = δ`): `p₁ a_δ = a_{δ+e₁}` (the labels `δ + e_m`, `m ≥ 2`, have a
-repeated entry). **Deviation**: a hypothesis `0 < d` is added (harmless; the only use is within this
-file, and the statement is false at `d = 0`, where `alternant y (lab1 0) = 1 ≠ 0 = (∑ i, y i) *
-alternant y (staircase 0)`). -/
-theorem sum_mul_alternant_staircase (hd : 0 < d) (y : Fin d → ℝ) (hy : ∀ i, 0 < y i) :
-    (∑ i, y i) * alternant y (staircase d) = alternant y (lab1 d) := by
-  obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hd.ne'
-  have hlab : shift (staircase (k + 1)) 1 0 = lab1 (k + 1) := by
-    funext j
-    simp only [shift, lab1, Fin.ext_iff, Fin.val_zero]
-  rw [← hlab]
-  exact Rqc.Spherical.sum_mul_alternant_staircase y hy
+/-- `δ + e₁` (Lean: `+1` at index `0`) is `shift δ 1 0` -/
+theorem lab1_eq_shift (k : ℕ) : lab1 (k + 1) = shift (staircase (k + 1)) 1 0 := by
+  funext j
+  simp only [shift, lab1, Fin.ext_iff, Fin.val_zero]
 
-/-- both node shifts: `p₁ pₙ a_δ = Σ_m a_{δ+e₁+ne_m}` -/
-theorem master1_pointwise (y : Fin d → ℝ) (hy : ∀ i, 0 < y i) (n : ℝ) :
-    (∑ i, y i) * Rqc.Spherical.rpowSum y n * alternant y (staircase d)
-      = ∑ m, alternant y (labL d m n) := by
-  rcases Nat.eq_zero_or_pos d with hd0 | hd
-  · subst hd0; simp
-  · have h1 := sum_mul_alternant_staircase hd y hy
-    have h2 := Rqc.Spherical.node_shift y (lab1 d) n hy
-    calc (∑ i, y i) * Rqc.Spherical.rpowSum y n * alternant y (staircase d)
-        = Rqc.Spherical.rpowSum y n * ((∑ i, y i) * alternant y (staircase d)) := by ring
-      _ = Rqc.Spherical.rpowSum y n * alternant y (lab1 d) := by rw [h1]
-      _ = ∑ m, alternant y (shift (lab1 d) n m) := h2
-      _ = ∑ m, alternant y (labL d m n) := rfl
-
-/-- `lem:master1` at a simple positive spectrum (Harish-Chandra transport, `Rqc.Spectral.alt_ratio_eq_psi`) -/
-theorem master1_simple {y : Fin d → ℝ} (hy : ∀ i, 0 < y i)
-    (hinj : Function.Injective y) (n : ℝ) :
-    (∑ i, y i) * ∑ i, y i ^ n
-      = ∑ m, c1 d m n * Rqc.Spectral.psi (labL d m n) (diagonal fun i => (y i : ℂ)) := by
-  have hδ := Rqc.Spectral.alternant_staircase_ne_zero (d := d) hinj
-  have h := master1_pointwise y hy n
-  have hpow : Rqc.Spherical.rpowSum y n = ∑ i, y i ^ n := rfl
-  rw [hpow] at h
-  have hterm : ∀ m, c1 d m n * Rqc.Spectral.psi (labL d m n) (diagonal fun i => (y i : ℂ))
-      = alternant y (labL d m n) / alternant y (staircase d) := by
-    intro m
-    by_cases hv : vand (labL d m n) = 0
-    · rw [Rqc.Spherical.alternant_eq_zero_of_vand_eq_zero y _ hv]
-      simp [c1, hv]
-    · rw [c1, Rqc.Spectral.alt_ratio_eq_psi hy hinj hv]
-  simp_rw [hterm]
-  rw [← Finset.sum_div, ← h, mul_div_cancel_right₀ _ hδ]
-
-/-- **Lemma master1**: `tr X · tr Xⁿ = Σ_m c¹_m(n) ψ_{δ+e₁+ne_m}(X)` for every `X ≻ 0` and `n ∈ ℝ`
-(extension from simple spectra by `Rqc.Spectral.eq_of_simple`, as in `Rqc.Spectral.master`). -/
+/-- **Lemma master1**: `tr X · tr Xⁿ = Σ_m c¹_m(n) ψ_{δ+e₁+ne_m}(X)` for every `X ≻ 0` and `n ∈ ℝ`: the Pieri
+rule `Rqc.Spectral.pieri` for the base label `δ + e₁`, whose alternant ratio is `tr X`
+(`Rqc.Spectral.specSum_id_eq_altRatio`). -/
 theorem master1 {X : Matrix (Fin d) (Fin d) ℂ} (hX : X.PosDef)
     (n : ℝ) :
     Rqc.specSum id X * Rqc.specSum (fun x => x ^ n) X
       = ∑ m, c1 d m n * Rqc.Spectral.psi (labL d m n) X := by
-  obtain ⟨y, hy, hspec, hpsi⟩ := Rqc.Spectral.exists_diag hX
-  have e1 : Rqc.specSum id X = ∑ i, y i := by rw [hspec]; simp
-  have e2 : Rqc.specSum (fun x => x ^ n) X = ∑ i, y i ^ n := hspec _
-  rw [e1, e2]
-  simp_rw [hpsi]
-  refine Rqc.Spectral.eq_of_simple
-    (f := fun y : Fin d → ℝ => (∑ i, y i) * ∑ i, y i ^ n)
-    (g := fun y : Fin d → ℝ =>
-      ∑ m, c1 d m n * Rqc.Spectral.psi (labL d m n) (diagonal fun i => (y i : ℂ)))
-    ?_ ?_ (fun y hy hinj => master1_simple hy hinj n) hy
-  · exact (continuousOn_finsetSum _ fun i _ => (continuous_apply i).continuousOn).mul
-      (Rqc.Spectral.continuousOn_sum_rpow n)
-  · exact continuousOn_finsetSum _ fun m _ =>
-      continuousOn_const.mul (Rqc.Spectral.continuousOn_psi_diag (labL d m n))
+  rcases Nat.eq_zero_or_pos d with rfl | hd
+  · simp [Rqc.specSum]
+  obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hd.ne'
+  rw [Rqc.Spectral.specSum_id_eq_altRatio hX, ← lab1_eq_shift, mul_comm]
+  exact Rqc.Spectral.pieri hX (lab1 (k + 1)) n
 
 section process
 
@@ -146,21 +98,15 @@ theorem E_master1 (hB : IsUnit B.det) (t : ℕ) (n : ℝ) :
 def Psi (m : ℕ) : ℝ :=
   if h : m - 1 < d then Rqc.Spectral.psi (labL d ⟨m - 1, h⟩ 1) (Bᴴ * B) else 0
 
-/-- `∂_n E[tr X_t · tr X_tⁿ]|_{n=1} = E[tr X_t · tr X_t log X_t]` (`Rqc.hasDerivAt_integral_mul_specSum_rpow`
-with the weight `tr X_t ≤ d · winHi`; template `Walk.hasDerivAt_E_trace_rpow`) -/
+/-- `∂_n E[tr X_t · tr X_tⁿ]|_{n=1} = E[tr X_t · tr X_t log X_t]` (weight `tr X_t`, i.e. `j = 1` of
+`Walk.hasDerivAt_E_trace_pow_mul_trace_rpow`) -/
 theorem hasDerivAt_E_master1 (hB : IsUnit B.det) (t : ℕ) :
     HasDerivAt
       (fun n : ℝ => ∫ U, Rqc.specSum id (Walk.X B t U)
           * Rqc.specSum (fun x => x ^ n) (Walk.X B t U) ∂Walk.P t)
       (∫ U, Rqc.specSum id (Walk.X B t U)
           * Rqc.specSum (fun x => x * Real.log x) (Walk.X B t U) ∂Walk.P t) 1 := by
-  have h := Rqc.hasDerivAt_integral_mul_specSum_rpow (μ := Walk.P t) (Walk.winLo_pos B t)
-    (Walk.continuous_X B t) (Walk.X_mem_specIn B hB t)
-    (F := fun U => Rqc.specSum id (Walk.X B t U)) (C := d * Walk.winHi B t)
-    (Walk.continuous_specSum_X B hB t continuousOn_id).aestronglyMeasurable
-    (Eventually.of_forall fun U =>
-      Rqc.abs_specSum_id_le (Walk.winLo_pos B t).le (Walk.X_mem_specIn B hB t U)) 1
-  simpa only [Real.rpow_one] using h
+  simpa only [pow_one] using Walk.hasDerivAt_E_trace_pow_mul_trace_rpow B hB t 1
 
 end process
 

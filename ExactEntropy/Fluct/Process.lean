@@ -319,8 +319,7 @@ theorem Em2sq_le_process (H4 : OneStep.Zeta4Facts d) (hd : 9 ≤ d)
   have hD8 : 8 ≤ D := by linarith
   have hκ : Rqc.PowerSums.κ (k + 4) c = D * Rqc.PowerSums.p c 2 / (D ^ 2 - 1) := rfl
   have hκε : Rqc.PowerSums.κ (k + 4) c ≤ (4 / 3) * Rqc.PowerSums.ε c ^ 2 :=
-    OneStep.kappa_le D (Rqc.PowerSums.p c 2) (Rqc.PowerSums.ε c) (Rqc.PowerSums.κ (k + 4) c) (by linarith)
-      (Rqc.PowerSums.p2_le c) hκ
+    Rqc.PowerSums.κ_le_four_thirds (by omega) c
   have hκ0 : 0 ≤ Rqc.PowerSums.κ (k + 4) c := by
     rw [hκ]
     have : 0 < D ^ 2 - 1 := by nlinarith

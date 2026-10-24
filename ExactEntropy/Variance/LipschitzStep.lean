@@ -2,7 +2,7 @@ import ExactEntropy.Variance.Spectral
 import ExactEntropy.Variance.AffSq
 import ExactEntropy.Variance.Telescope
 import RqcLean.Matrix.Frobenius
-import ExactEntropy.HaarStep
+import RqcLean.Channel.HaarStep
 import RqcLean.Matrix.AffSq
 import RqcLean.Matrix.Frame
 import RqcLean.Matrix.Loewner

@@ -103,9 +103,6 @@ carry a `#print axioms` line in its own file, plus the PcgLean headline theorems
 -- ExactEntropy/FluctSimple.lean
 #print axioms FluctSimple.Phifl_simple
 
--- ExactEntropy/HaarStep.lean
-#print axioms HaarStep.var_Z
-
 -- ExactEntropy/LogFree/MeanAllTau.lean
 #print axioms LogFree.mean_vs_D_gen_tilde
 #print axioms LogFree.ED_all_tau
@@ -398,6 +395,7 @@ carry a `#print axioms` line in its own file, plus the PcgLean headline theorems
 #print axioms Walk.X_mem_specIn
 #print axioms Walk.integrable_Dhat
 #print axioms Walk.E_psi
+#print axioms Walk.E_altRatio_trace_rpow
 #print axioms Walk.E_trace_rpow
 #print axioms Walk.EZ
 #print axioms Walk.EZsq
@@ -407,6 +405,8 @@ carry a `#print axioms` line in its own file, plus the PcgLean headline theorems
 #print axioms Walk.Em2sq_exact
 #print axioms Walk.hasDerivAt_psi_shift
 #print axioms Walk.hasDerivAt_psi_first
+#print axioms Walk.hasDerivAt_E_mul_trace_rpow
+#print axioms Walk.hasDerivAt_E_trace_pow_mul_trace_rpow
 #print axioms Walk.hasDerivAt_E_trace_rpow
 #print axioms Walk.E_Dhat
 #print axioms Walk.log_det_X
