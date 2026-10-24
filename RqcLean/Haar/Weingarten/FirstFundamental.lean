@@ -6,8 +6,9 @@ import RqcLean.Haar.Weingarten.Lie
 
 The commutant of `{U^{⊗k} : U ∈ U(d)}` is spanned by the permutation operators `permOp d π`, `π ∈ S_k`
 (Schur–Weyl duality, the first fundamental theorem of invariant theory for `U(d)`).  This is true for
-every `k` and `d`; the proof given here uses `k ≤ d` (where the `permOp d π` are moreover linearly
-independent, `linearIndependent_permOp`), hence the suffix `_of_le` in the names below.
+every `k` and `d` (proved in `Weingarten/AllDegrees`); the proof given here uses `k ≤ d` (where the
+`permOp d π` are moreover linearly independent, `linearIndependent_permOp`), hence the suffix `_of_le` in
+the names below.
 
 ## Proof
 

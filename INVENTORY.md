@@ -12,7 +12,7 @@ working notes.
   generations of results: a core theorem, four rate notes, three variance bounds, three concentration theorems, then the
   noisy-channel theorems) and `PcgLean` (27 files, 5.7k lines). Both built on Mathlib `403547f` (287 warnings, 598
   `#print axioms` outputs, all standard).
-- **Now: four libraries.** The core `RqcLean` (68 files including `Audit.lean`, 19.7k lines, namespace `Rqc`: moments of Haar-random
+- **Now: four libraries.** The core `RqcLean` (74 files including `Audit.lean`, 21.3k lines, namespace `Rqc`: moments of Haar-random
   unitary circuits) and three project libraries: `ExactEntropy` (153 files, 40.3k lines, of which `Tools/` is 10 files and 2.8k
   lines), `Noisy` (34 files, 12.7k lines, of which `TheoremA/Tools/` is 2 files and 0.6k lines), `PcgLean` (28 files, 5.5k lines).
   Together 283 files and 78.2k lines (baseline: 240 files, 77.1k lines). Projects import the core; the core imports only Mathlib.
@@ -41,18 +41,18 @@ working notes.
 
 ## Layout
 
-### `RqcLean/` (core; 68 files, 19.7k lines; `RqcLean/README.md` has the module map and main results)
+### `RqcLean/` (core; 74 files, 21.3k lines; `RqcLean/README.md` has the module map and main results)
 
 | directory | files / lines | content |
 |---|---|---|
-| `Analysis/` | 10 / 1.6k | `ExpLog`, `LogTaylor` (log-Taylor bounds), `Sums`, `Entropy`, `KL`, `Gronwall`, `Moments` (log-convexity), `Monotone` (derivative-sign lemmas), `MellinDeriv` (differentiation of `n ↦ ∫ F gⁿ`, Mathlib only), `EulerMaclaurin` (generic formula) |
+| `Analysis/` | 11 / 1.7k | `ExpLog`, `LogTaylor` (log-Taylor bounds), `Sums`, `Entropy`, `KL`, `Gronwall`, `Moments` (log-convexity), `Monotone` (derivative-sign lemmas), `MellinDeriv` (differentiation of `n ↦ ∫ F gⁿ`, Mathlib only), `EulerMaclaurin` (generic formula), `Harmonic` |
 | `Probability/` | 5 / 0.3k | `Integrable`, `Path` (i.i.d. path measures), `Tail` (shifted Chebyshev), `CauchySchwarz`, `Minkowski` |
-| `Matrix/` | 14 / 4.9k | `Basic`, `Frobenius`, `SpecSum`, `SpecSumDeriv` (differentiation of `n ↦ E[F tr Mⁿ]`), `UnitaryInvariant`, `Frame`, `Loewner`, `TracePower`, `AffSq`, `Log`, `Klein`, `EntropyGrad`, `Pivot`, `Cholesky` |
-| `Haar/` | 25 / 8.1k | `Basic` (`UG`, `haarU`), `Conj`, `MatrixIntegral`, `Commutant`, `Twirl1`, `Twirl2`, `Twirl2Operator`, `Twirl2Real`, `Twirl3`, `DiagMoments`, `RowDirichlet`, `Poincare/` (7 files: `Rqc.poincareU`) and `Weingarten/` (7 files, 1.8k lines: `Basic`, `Gram`, `Torus`, `Lie`, `FirstFundamental`, `Formula`, `Degree2`; namespace `Rqc.Weingarten`, the degree-`k` calculus for `k ≤ d`) |
+| `Matrix/` | 15 / 5.1k | `Basic`, `Frobenius`, `SpecSum`, `SpecSumDeriv` (differentiation of `n ↦ E[F tr Mⁿ]`), `UnitaryInvariant`, `Frame`, `Loewner`, `TracePower`, `AffSq`, `Log`, `Klein`, `EntropyGrad`, `Pivot`, `Cholesky`, `Bicommutant` (finite-dimensional bicommutant theorem) |
+| `Haar/` | 29 / 9.3k | `Basic` (`UG`, `haarU`), `Conj`, `MatrixIntegral`, `Commutant`, `Twirl1`, `Twirl2`, `Twirl2Operator`, `Twirl2Real`, `Twirl3`, `DiagMoments`, `RowDirichlet`, `Poincare/` (7 files: `Rqc.poincareU`) and `Weingarten/` (11 files, 2.9k lines: `Basic`, `Gram`, `Torus`, `Lie`, `FirstFundamental`, `Formula`, `Degree2`, `Degree3`, `Polarization`, `Newton`, `AllDegrees`; namespace `Rqc.Weingarten`, the degree-`k` calculus: first fundamental theorem and Gram-system formulas for all `k`, `d`, the `Wg` forms for `k ≤ d`) |
 | `Spectral/` | 10 / 3.5k | `PowerSums`, `Alternant`, `Labels`, `CharFormula`, `Psi`, `Master`, and `HarishChandra/` (4 files: `Rqc.HC.harishChandra`) |
 | `Circuit/` | 1 / 0.5k | `Chain`: Markov chains driven by i.i.d. gates (Markov operator powers, tower, Doob variance telescope) |
 | `Channel/` | 2 / 0.4k | `Kraus` (`krausMap`, `krausAdj`, Choi purity), `EffectChain` (restart, almost-sure invariance) |
-| `Audit.lean` | 382 lines | 346 `#print axioms` lines for the core headline results |
+| `Audit.lean` | 468 lines | 422 `#print axioms` lines for the core headline results |
 
 ### `ExactEntropy/` (153 files, 40.3k lines; `ExactEntropy/README.md` has the section-by-section map)
 
@@ -253,7 +253,13 @@ files and the `PcgLean` trust base unchanged.
   second proof of `twirl2_operator` (`twirl2_operator_of_weingarten`). Generic lemmas it needed went to their topic modules:
   `trace_integral_entrywise`, `mul_integral_entrywise` (`Haar/MatrixIntegral`; `mint_mul_left` and `trace_mint` are now their `Fin d`
   cases), `reindex_mul_equiv`, `reindex_star_equiv`, `trace_reindex_equiv` (`Matrix/Basic`). The first fundamental theorem and the
-  formulas carry `k ≤ d` (follow-up 19); nothing in a project uses the calculus yet.
+  formulas carry `k ≤ d`; nothing in a project uses the calculus yet.
+- *Weingarten calculus for all `k` and `d` (branch `t-wgall`).* Four new core modules close follow-up 19: `Matrix/Bicommutant` (bicommutant
+  theorem for unital `star`-closed subspaces of `Matrix ι ι ℂ`), `Haar/Weingarten/Polarization` (`tensorProd`, polarization identity, symmetric
+  operators are spanned by tensor powers), `Haar/Weingarten/Newton` (slot operators, Newton's identities, `InCommutant.tpow_comm`) and
+  `Haar/Weingarten/AllDegrees` (first fundamental theorem for all `k`, `d`; Weingarten and moment formulas in Gram-system form). The two
+  `k ≤ d`-free lemmas `trace_star_permOp_mul_single` and `twirlK_single_apply` moved from `Weingarten/Formula` to `Weingarten/Basic`, so that
+  `AllDegrees` does not sit above the stable-range development. Core: 74 files, 21.3k lines, 422 `#print axioms` lines in `RqcLean/Audit.lean`.
 
 ## Remaining duplication and follow-up work
 
@@ -273,10 +279,10 @@ Mathematics
    are currently `Matrix (Fin d × Fin d) …`. The Weingarten calculus already works with the index set `Idx d k = Fin k → Fin d`, and the
    entrywise-integral lemmas `trace_integral_entrywise`, `mul_integral_entrywise` hold for any finite index type, but `UG`, `haarU`,
    `cj` and `mint` are still `Fin d`-indexed.
-3. **General degree-`k` Weingarten calculus (done for `k ≤ d`); operator-form degree-3 twirl.** `Rqc.Weingarten` (`Haar/Weingarten/`)
-   has the first fundamental theorem, the twirl `twirlK_eq_sum_Wg` and the moment formula `integral_prod_mul_prod_star` for every `k ≤ d`;
+3. **General degree-`k` Weingarten calculus (done for all `k`, `d`); operator-form degree-3 twirl.** `Rqc.Weingarten` (`Haar/Weingarten/`)
+   has the first fundamental theorem for every `k`, `d`, the twirl `twirlK_eq_sum_Wg` and the moment formula `integral_prod_mul_prod_star` through `Wg` for every `k ≤ d` (Gram-system forms for all `k`, `d`);
    degree 2 is bridged to the operator API (`twirl2_operator_of_weingarten`). Degree 3 and 4 still exist only as the diagonal-entry
-   tables `Rqc.Cubic`, `Rqc.DiagMoments` (proved by symmetry, not rederived from the calculus). What is left is items 19 and 20.
+   tables `Rqc.Cubic`, `Rqc.DiagMoments` (proved by symmetry, not rederived from the calculus). What is left is item 20.
 4. **Local-gate embedding and partial trace.** Nothing in the core embeds a gate acting on a subset of the sites of an `n`-site
    register into the full space, or takes a partial trace; the only embedding is the block-diagonal `embedU` of the
    Harish-Chandra peeling. Circuits with local gates need both (on top of item 2).
@@ -333,11 +339,15 @@ Structure and hygiene
     (65 in the core, 30 in `ExactEntropy`, 6 in `Noisy`). Pick one normal form; the bodies of `haarU`, `frobSq`, `hs` and
     `PoincareU` must stay as they are.
 18. **Provenance.** Locate PcgLean's origin project ("Perfect Matching 2-designs") and check whether it has moved on since the import.
-19. **Weingarten for `d < k`.** `Rqc.Weingarten` stops at `k ≤ d`: for `d < k` the permutation operators are linearly dependent, `gram d k`
-    is singular (a mathematical fact, not proved in the library) and `Wg d k = (gram d k)⁻¹` is Mathlib's junk value `0`, so `twirlK_eq_sum_Wg` and `integral_prod_mul_prod_star` do not
-    hold (`exists_eq_sum_permOp_of_le` carries `k ≤ d` as well, although the first fundamental theorem is true for all `k`; only the proof is
-    the stable-range one). Needs the pseudo-inverse of `gram d k` (or a basis of the permutation operators) and a spanning argument without
-    linear independence.
+19. **Weingarten for `d < k` (done).** The first fundamental theorem holds for every `k` and `d` (`Weingarten/AllDegrees`: `exists_eq_sum_permOp`,
+    `mem_span_permOp`, `inCommutant_iff_mem_span`), proved without linear independence: `InCommutant.tpow_comm` (`Weingarten/Newton`, slot
+    operators and Newton's identities) and `mem_span_tpow_of_commute_permOp` (`Weingarten/Polarization`, polarization identity) put a commutant
+    element in the bicommutant of `span (range permOp)`, and the bicommutant theorem (`Matrix/Bicommutant`) closes the argument. The
+    Weingarten and moment formulas hold for all `k`, `d` in Gram-system form (`twirlK_eq_sum_of_gram_mulVec_eq`,
+    `integral_prod_mul_prod_star_of_gram_mulVec_eq`, with `exists_gram_mulVec_eq`, `exists_gram_mulVec_eq_indicator`). Not done: `Wg d k` is
+    still Mathlib's inverse of `gram d k` (junk value `0` for singular `gram`), a Moore-Penrose `Wg` is not developed and is not needed for the
+    formulas; the `_of_le` statements and `twirlK_eq_sum_Wg`, `integral_prod_mul_prod_star` keep `k ≤ d` (the stable-range proof stays as the
+    elementary route, and `Wg_mul_gram_of_le` is the only place where `Wg` itself needs the stable range).
 20. **Operator-form degree 3 not rederived from the calculus.** `twirlK_eq_sum_Wg` at `k = 3`, `3 ≤ d` (with `Wg d 3` written out) gives the
     degree-3 twirl of an arbitrary operator on `(ℂ^d)^{⊗3}`, the analogue of `Weingarten/Degree2` for `k = 2`; `Haar/Twirl3` and
     `Haar/DiagMoments` stay as they are (proved by symmetry) and could then be cross-checked against it.

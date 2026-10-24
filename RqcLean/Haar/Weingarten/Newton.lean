@@ -178,7 +178,8 @@ theorem commute_tpow_of_commute_lieAct {Z : Matrix (Idx d k) (Idx d k) ℂ}
           have ha1 := Finset.mem_antidiagonal.mp ha'.1
           refine S.mul_mem (S.mul_mem (S.pow_mem (S.neg_mem S.one_mem) _) (ih a.1 ha'.2))
             (hpsum a.2 (by omega))
-        have hinv : (algebraMap ℂ (MvPolynomial (Fin k) ℂ) (n : ℂ)⁻¹) * (n : MvPolynomial (Fin k) ℂ) = 1 := by
+        have hinv : (algebraMap ℂ (MvPolynomial (Fin k) ℂ) (n : ℂ)⁻¹)
+            * (n : MvPolynomial (Fin k) ℂ) = 1 := by
           rw [← map_natCast (algebraMap ℂ (MvPolynomial (Fin k) ℂ)) n, ← map_mul,
             inv_mul_cancel₀ (by exact_mod_cast hn.ne'), map_one]
         have := S.mul_mem (S.algebraMap_mem (n : ℂ)⁻¹) hmem

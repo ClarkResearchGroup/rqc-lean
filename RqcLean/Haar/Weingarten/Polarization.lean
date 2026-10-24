@@ -8,8 +8,8 @@ tensor powers `tpow k A`, for every `k` and `d`.
 
 Proof: such a `Y` equals its symmetrization `(1/k!) Σ_σ P_σ Y P_σ⁻¹`; the matrix units of `Idx d k` are the
 tensor products `⊗_m single (i m) (j m)`; the symmetrization of a tensor product `⊗_m A_m` is, by the polarization
-identity `Σ_{S ⊆ [k]} (-1)^{k-|S|} tpow k (Σ_{m ∈ S} A_m) = Σ_{π ∈ S_k} ⊗_m A_{π m}` (inclusion–exclusion over
-the maps `[k] → [k]`, only the bijective ones surviving), a combination of tensor powers.
+identity `Σ_{S ⊆ [k]} (-1)^{k-|S|} tpow k (Σ_{m ∈ S} A_m) = Σ_{π ∈ S_k} ⊗_m A_{π m}` (inclusion–exclusion
+over the maps `[k] → [k]`, only the bijective ones surviving), a combination of tensor powers.
 
 ## Main results
 
@@ -142,7 +142,8 @@ theorem sum_perm_tensorProd_eq_polarization (A : Fin k → Matrix (Fin d) (Fin d
       ∑ S : Finset (Fin k), (-1 : ℂ) ^ (k - S.card) * (if (∀ l, f l ∈ S) then ∏ l, A (f l) (i l) (j l) else 0)
       = if Function.Surjective f then ∏ l, A (f l) (i l) (j l) else 0 := by
     intro f
-    have : ∀ S : Finset (Fin k), (-1 : ℂ) ^ (k - S.card) * (if (∀ l, f l ∈ S) then ∏ l, A (f l) (i l) (j l) else 0)
+    have : ∀ S : Finset (Fin k), (-1 : ℂ) ^ (k - S.card)
+          * (if (∀ l, f l ∈ S) then ∏ l, A (f l) (i l) (j l) else 0)
         = (if (∀ l, f l ∈ S) then ((-1 : ℂ) ^ (k - S.card)) else 0) * ∏ l, A (f l) (i l) (j l) := by
       intro S
       split_ifs <;> simp

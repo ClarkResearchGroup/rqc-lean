@@ -1,15 +1,13 @@
 import RqcLean.Matrix.Bicommutant
 import RqcLean.Haar.Weingarten.Newton
 import RqcLean.Haar.Weingarten.Polarization
-import RqcLean.Haar.Weingarten.FirstFundamental
-import RqcLean.Haar.Weingarten.Formula
 
 /-!
 # General Weingarten calculus: the first fundamental theorem and the Weingarten formula for all `k` and `d`
 
-The commutant of `{U^{⊗k} : U ∈ U(d)}` is spanned by the permutation operators for **every** `k` and `d` (Schur–Weyl
-duality); for `k > d` the permutation operators are linearly dependent and the Gram matrix is singular, so the
-Weingarten formula takes the form "`twirlK k X = Σ_τ c τ • permOp d τ` for every solution `c` of
+The commutant of `{U^{⊗k} : U ∈ U(d)}` is spanned by the permutation operators for **every** `k` and `d`
+(Schur–Weyl duality); for `k > d` the permutation operators are linearly dependent and the Gram matrix is
+singular, so the Weingarten formula takes the form "`twirlK k X = Σ_τ c τ • permOp d τ` for every solution `c` of
 `gram d k *ᵥ c = (tr (P_σ† X))_σ`", and such solutions exist.
 
 Proof of the first fundamental theorem: `Z` in the commutant commutes with every `tpow k A`
@@ -18,21 +16,24 @@ permutation operators, i.e. `Z` lies in the bicommutant of the span of the permu
 `star`-closed subalgebra, hence equals its bicommutant (`Rqc.mem_of_mem_bicommutant`).
 
 The Weingarten formula follows by pairing with the permutation operators: the twirl lies in the commutant, so it is
-a combination `Σ_τ c₀ τ • P_τ`, and the Hilbert–Schmidt pairing with `P_σ` turns this into `gram d k *ᵥ c₀`; two
-combinations with the same image under `gram d k` coincide, because the difference `D` has `tr (D† D) = 0`.
+a combination `Σ_τ c₀ τ • P_τ`, and the Hilbert–Schmidt pairing with `P_σ` turns this into `gram d k *ᵥ c₀`;
+two combinations with the same image under `gram d k` coincide, because the difference `D` has
+`tr (D† D) = 0`.
 
 ## Main results
 
 * `exists_eq_sum_permOp`, `mem_span_permOp`, `inCommutant_iff_mem_span` (**first fundamental theorem**, all `k`, `d`);
-* `twirlK_eq_sum_of_gram_mulVec_eq` (**Weingarten formula**, all `k`, `d`): `twirlK k X = Σ_τ c τ • permOp d τ` for
-  every `c` with `gram d k *ᵥ c = fun σ => tr (star (permOp d σ) * X)`; `exists_gram_mulVec_eq`: such `c` exists;
+* `twirlK_eq_sum_of_gram_mulVec_eq` (**Weingarten formula**, all `k`, `d`): `twirlK k X = Σ_τ c τ • permOp d τ`
+  for every `c` with `gram d k *ᵥ c = fun σ => tr (star (permOp d σ) * X)`; `exists_gram_mulVec_eq`: such `c`
+  exists;
 * `integral_prod_mul_prod_star_of_gram_mulVec_eq` (**moment formula**, all `k`, `d`): the moment
   `∫ ∏_m U (i m) (j m) * conj (U (i' m) (j' m)) dU` is `Σ_τ [i' = i ∘ τ] c τ` for every `c` with
   `gram d k *ᵥ c = fun σ => [j' = j ∘ σ]`; `exists_gram_mulVec_eq_indicator`: such `c` exists.
 
-Auxiliary results: `mul_mem_span_permOp`, `star_mem_span_permOp` (the span of the permutation operators is a unital
-`star`-subalgebra), `gram_mulVec_apply` (the Hilbert–Schmidt pairing of `P_σ` with `Σ c τ • P_τ` is `(gram *ᵥ c) σ`),
-`sum_smul_permOp_eq_of_gram_mulVec_eq` (the combination `Σ c τ • P_τ` depends on `c` only through `gram d k *ᵥ c`).
+Auxiliary results: `mul_mem_span_permOp`, `star_mem_span_permOp` (the span of the permutation operators is a
+unital `star`-subalgebra), `gram_mulVec_apply` (the Hilbert–Schmidt pairing of `P_σ` with `Σ c τ • P_τ` is
+`(gram *ᵥ c) σ`), `sum_smul_permOp_eq_of_gram_mulVec_eq` (the combination `Σ c τ • P_τ` depends on `c` only
+through `gram d k *ᵥ c`).
 -/
 
 open MeasureTheory Matrix

@@ -9,14 +9,14 @@ only `[propext, Classical.choice, Quot.sound]` under `#print axioms`.
 
 | Library | Folder | Content | Depends on |
 |---|---|---|---|
-| `RqcLean` (namespace `Rqc`) | `RqcLean/` (68 files, 19.7k lines) | The core, a library of Haar moments. Haar integration on `U(d)` with one conjugation API `cj U X = U X U†` (twirls of degree 1 and 2 including the operator form, degree-3/4 moment tables, the general degree-`k` Weingarten calculus for `k ≤ d`, law of a Haar row, Poincaré inequality with constant `2/d`); Harish-Chandra's formula, the master formula and spherical functions; matrix analysis (spectral frames, pivots and QR, Loewner order, matrix logarithm, Klein's inequality, trace powers); Markov chains driven by i.i.d. gates; Kraus maps and effect chains; scalar analysis (entropy, KL, Gronwall, Euler–Maclaurin) | Mathlib |
+| `RqcLean` (namespace `Rqc`) | `RqcLean/` (74 files, 21.3k lines) | The core, a library of Haar moments. Haar integration on `U(d)` with one conjugation API `cj U X = U X U†` (twirls of degree 1 and 2 including the operator form, degree-3/4 moment tables, the general degree-`k` Weingarten calculus (first fundamental theorem and Gram-system forms of the Weingarten and moment formulas for all `k`, `d`; the Weingarten matrix `Wg` for `k ≤ d`), law of a Haar row, Poincaré inequality with constant `2/d`); Harish-Chandra's formula, the master formula and spherical functions; matrix analysis (spectral frames, pivots and QR, Loewner order, matrix logarithm, Klein's inequality, trace powers); Markov chains driven by i.i.d. gates; Kraus maps and effect chains; scalar analysis (entropy, KL, Gronwall, Euler–Maclaurin) | Mathlib |
 | `ExactEntropy` | `ExactEntropy/` (153 files, 40.3k lines) | Entropy of the random walk `W_t = U_t B ⋯ U_1 B`, `U_i` Haar on `U(d)`: mean to `O(1/d)` and to second order, variance, concentration, qualitative Theorem 1. `Tools/` (10 files) holds the analysis that serves only this paper | `RqcLean` |
 | `Noisy` | `Noisy/` (34 files, 12.7k lines) | Random compositions of a Kraus family (effect chain `X_s = Φ*(U_s† X_{s−1} U_s)`): exact second moments (Theorem P), purity bound (P′), noise-floor tail bound (N), Born/forced transfer; Theorem A (leading-order moment hierarchy) in `Noisy/TheoremA/` (`Tools/`: polynomial matrices and Kraus noise bounds) | `RqcLean`, `ExactEntropy/Statement.lean` (Mathlib-only: `U`, `haar`, `pathMeasure`), `ExactEntropy/HaarStep.lean` (two proof files) |
 | `PcgLean` | `PcgLean/` (28 files, 5.5k lines) | The perfect-matching (PCG) ensemble: Bernoulli KL, Lemma R, the ring of `2k` sites, duality, Theorem 1.1 (`thm11`), and the unconditional `q = 2` certificate (`Cert/`, `thm11_q2`) | `RqcLean` (`Analysis/KL` and `Analysis/Monotone` only) |
 
 Each library has a root file (`RqcLean.lean`, `ExactEntropy.lean`, `Noisy.lean`, `PcgLean.lean`) that imports its
 modules (directly, or through the top-level modules of `Noisy` and `PcgLean`). The libraries are declared in `lakefile.toml`; `lake build` builds all four. The counts include
-`RqcLean/Audit.lean` (67 modules plus the audit file); the four libraries total 283 files and 78.2k lines.
+`RqcLean/Audit.lean` (73 modules plus the audit file); the four libraries total 289 files and 79.3k lines.
 
 Where to read next: `RqcLean/README.md` (using the core: conventions, module map, main results),
 `ExactEntropy/README.md` (layout of the entropy proofs), `INVENTORY.md` (post-refactor inventory, follow-up work and open
@@ -80,8 +80,8 @@ unless qualified.
   (Harish-Chandra's formula, every `d`) and its consequence `Rqc.Spectral.master` (`tr Xⁿ = Σₘ cₘ(n) ψ_{δ+neₘ}(X)`, no
   hypothesis argument), `Rqc.twirl2_operator` (degree-2 twirl of an arbitrary operator),
   `Rqc.Chain.integral_chain` and `Rqc.Chain.var_telescope` (i.i.d. chains), `Rqc.klein` (Klein's inequality). The degree-`k`
-  Weingarten calculus for `k ≤ d` (`Rqc.Weingarten.{exists_eq_sum_permOp_of_le, twirlK_eq_sum_Wg, integral_prod_mul_prod_star}`) is in the
-  core too; it is not used by a project yet.
+  Weingarten calculus (`Rqc.Weingarten.{exists_eq_sum_permOp, twirlK_eq_sum_of_gram_mulVec_eq, integral_prod_mul_prod_star_of_gram_mulVec_eq}` for
+  all `k` and `d`; `twirlK_eq_sum_Wg`, `integral_prod_mul_prod_star` through `Wg` for `k ≤ d`) is in the core too; it is not used by a project yet.
 
 ## Build
 
@@ -102,7 +102,7 @@ described in `CLAUDE.md` and `INVENTORY.md`.
 Source files carry no `#print axioms` lines. The checks live in two audit files, and every report must read
 `[propext, Classical.choice, Quot.sound]` (or a subset; `Rqc.Chain.chain_split` prints `[propext, Quot.sound]`,
 `Rqc.Weingarten.canonIdx_injective` prints no axioms):
-- `RqcLean/Audit.lean` (346 `#print axioms` lines, the core), compiled and printed by `lake build` / `lake build RqcLean`;
+- `RqcLean/Audit.lean` (422 `#print axioms` lines, the core), compiled and printed by `lake build` / `lake build RqcLean`;
 - `Audit.lean` at the root (419 `#print axioms` lines: every project theorem that used to carry its own `#print axioms` line, plus the
   PcgLean headline theorems), a non-default target: run `lake build Audit`.
 To check a theorem without editing the repository, write a scratch file outside the repo and run it with the project

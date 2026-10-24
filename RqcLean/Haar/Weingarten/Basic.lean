@@ -50,6 +50,8 @@ Weingarten formula for the twirl and the resulting formula for the moments.
 * `twirlK_eq_self`: the twirl fixes the commutant;
 * `trace_mul_twirlK`: `trace (Y * twirlK k X) = trace (Y * X)` for `Y` in the commutant, and its case
   `trace_star_permOp_mul_twirlK`;
+* `trace_star_permOp_mul_single`, `twirlK_single_apply`: the pairing of `P_σ` with a matrix unit, and the
+  entries of the twirl of a matrix unit (the moments `∫ ∏ U (i m) (j m) * conj (U (i' m) (j' m))`);
 * `gram_eq_trace_permOp`, `trace_permOp`, `trace_permOp_inv`, `Wg_mul_gram`, `gram_mul_Wg` (the latter
   two assume `IsUnit (gram d k).det`; invertibility for `k ≤ d` is proved in a later module);
 * `gram_symm`, `gram_mul_left`, `Wg_symm`, `Wg_mul_left`, `Wg_apply_eq_Wg_one`: symmetry and left
@@ -300,6 +302,23 @@ theorem trace_star_permOp_mul_twirlK {k : ℕ} (σ : Equiv.Perm (Fin k))
     (star (permOp d σ) * twirlK k X).trace = (star (permOp d σ) * X).trace := by
   rw [star_permOp]
   exact trace_mul_twirlK (permOp_inCommutant σ⁻¹) X
+
+/-- the Hilbert–Schmidt pairing of `P_σ` with a matrix unit: `tr (P_σ† |j⟩⟨j'|) = [j' = j ∘ σ]` -/
+theorem trace_star_permOp_mul_single (σ : Equiv.Perm (Fin k)) (j j' : Idx d k) :
+    trace (star (permOp d σ) * Matrix.single j j' (1 : ℂ)) = if j' = j ∘ ⇑σ then 1 else 0 := by
+  rw [Matrix.trace_mul_single]
+  simp [Matrix.star_apply, permOp_apply]
+
+/-- the entries of the twirl of a matrix unit are the moments `∫ ∏ U (i m) (j m) * conj (U (i' m) (j' m))` -/
+theorem twirlK_single_apply (i i' j j' : Idx d k) :
+    twirlK k (Matrix.single j j' (1 : ℂ)) i i'
+      = ∫ U : UG d, (∏ m, (U : Matrix (Fin d) (Fin d) ℂ) (i m) (j m))
+          * ∏ m, star ((U : Matrix (Fin d) (Fin d) ℂ) (i' m) (j' m)) ∂haarU := by
+  rw [twirlK_apply]
+  refine integral_congr_ae (Filter.Eventually.of_forall fun U => ?_)
+  simp only [Matrix.mul_apply, Matrix.single_apply, tpow_apply, Matrix.star_apply, ite_and,
+    mul_ite, mul_one, mul_zero, Finset.sum_ite_eq, Finset.mem_univ, ite_true, ite_mul, zero_mul,
+    star_prod]
 
 /-! ## The Gram matrix and the Weingarten matrix -/
 

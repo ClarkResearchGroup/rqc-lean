@@ -298,7 +298,11 @@ import RqcLean
 
 -- the bicommutant theorem for unital star-closed subspaces of square matrices (Matrix/Bicommutant)
 #print axioms Rqc.commutant_eq_centralizer
+#print axioms Rqc.vecE
+#print axioms Rqc.inner_vecE
 #print axioms Rqc.exists_leftMul_projection
+#print axioms Rqc.apply_eq_sum_colBlock
+#print axioms Rqc.colBlock_mem_commutant
 #print axioms Rqc.map_mul_of_mem_bicommutant
 #print axioms Rqc.mem_of_mem_bicommutant
 
@@ -316,6 +320,8 @@ import RqcLean
 #print axioms Rqc.Weingarten.twirlK_inCommutant
 #print axioms Rqc.Weingarten.twirlK_eq_self
 #print axioms Rqc.Weingarten.trace_mul_twirlK
+#print axioms Rqc.Weingarten.trace_star_permOp_mul_single
+#print axioms Rqc.Weingarten.twirlK_single_apply
 #print axioms Rqc.Weingarten.trace_permOp_inv
 #print axioms Rqc.Weingarten.gram_symm
 #print axioms Rqc.Weingarten.gram_mul_left
@@ -383,8 +389,6 @@ import RqcLean
 
 -- general Weingarten calculus (Haar/Weingarten/Formula)
 #print axioms Rqc.Weingarten.twirlK_eq_sum_Wg
-#print axioms Rqc.Weingarten.trace_star_permOp_mul_single
-#print axioms Rqc.Weingarten.twirlK_single_apply
 #print axioms Rqc.Weingarten.integral_prod_mul_prod_star
 #print axioms Rqc.Weingarten.integral_mul_star_k1
 #print axioms Rqc.Weingarten.integral_prod_mul_prod_star_k2
@@ -392,16 +396,26 @@ import RqcLean
 -- general Weingarten calculus (Haar/Weingarten/Newton)
 #print axioms Rqc.Weingarten.tensorProd_mul
 #print axioms Rqc.Weingarten.tensorProd_one
+#print axioms Rqc.Weingarten.slotOp_eq_tensorProd
 #print axioms Rqc.Weingarten.slotOp_comm
 #print axioms Rqc.Weingarten.slotOp_pow
 #print axioms Rqc.Weingarten.lieAct_eq_sum_slotOp
+#print axioms Rqc.Weingarten.slotOp_pairwise
+#print axioms Rqc.Weingarten.noncommProd_slotOp
 #print axioms Rqc.Weingarten.tpow_eq_prod_slotOp
+#print axioms Rqc.Weingarten.esymm_fin_self
 #print axioms Rqc.Weingarten.commute_tpow_of_commute_lieAct
 #print axioms Rqc.Weingarten.InCommutant.tpow_comm
 
 -- general Weingarten calculus (Haar/Weingarten/Polarization)
+#print axioms Rqc.Weingarten.sum_superset_neg_one_pow
+#print axioms Rqc.Weingarten.sum_subsets_containing_range
+#print axioms Rqc.Weingarten.sum_surjective_eq_sum_perm
 #print axioms Rqc.Weingarten.sum_perm_tensorProd_eq_polarization
 #print axioms Rqc.Weingarten.permOp_mul_tensorProd_mul_permOp
+#print axioms Rqc.Weingarten.single_eq_tensorProd
+#print axioms Rqc.Weingarten.sum_perm_conj_tensorProd_mem_span
+#print axioms Rqc.Weingarten.sum_perm_conj_mem_span
 #print axioms Rqc.Weingarten.mem_span_tpow_of_commute_permOp
 
 -- general Weingarten calculus (Haar/Weingarten/AllDegrees)

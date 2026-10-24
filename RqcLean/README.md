@@ -2,7 +2,7 @@
 
 Guide for a mathematician who wants to *use* the library. Status: waves W1-W8 of the refactor and the later additions (the
 degree-`k` Weingarten calculus, the merge of the derivative inductions, the lint and polish rounds) are in (see `git log`);
-19.7k lines in 68 files (67 modules plus `Audit.lean`), no `sorry`, no `axiom`, no `native_decide`; every `#print axioms`
+21.3k lines in 74 files (73 modules plus `Audit.lean`), no `sorry`, no `axiom`, no `native_decide`; every `#print axioms`
 output of the last full build (at `0c07e7a`) is `[propext, Classical.choice, Quot.sound]` or a subset
 (`Rqc.Chain.chain_split` prints `[propext, Quot.sound]`, `Rqc.Weingarten.canonIdx_injective` prints no axioms).
 
@@ -11,7 +11,7 @@ output of the last full build (at `0c07e7a`) is `[propext, Classical.choice, Quo
 `RqcLean` (namespace `Rqc`) collects the project-independent mathematics extracted from the three project libraries in
 this repository (`ExactEntropy`, `Noisy`, `PcgLean`): Haar integration on `U(d)` (twirls of degree 1 and 2, including the
 operator form and the real/Hermitian corollaries, the degree-3/4 moment tables of `U diag(c) U†`, the law of a Haar row,
-the general degree-`k` Weingarten calculus for `k ≤ d`, Harish-Chandra's formula and the spherical functions, the Poincare
+the general degree-`k` Weingarten calculus (first fundamental theorem for all `k` and `d`), Harish-Chandra's formula and the spherical functions, the Poincare
 inequality with constant `2/d`), a generic Markov-chain
 API for chains driven by i.i.d. gates, Kraus maps and effect chains, matrix analysis (spectral frames, Loewner order,
 matrix logarithm, Klein's inequality, von Neumann entropy, trace powers) and scalar analysis (entropy, relative entropy,
@@ -36,7 +36,7 @@ Build with `lake build RqcLean` (Mathlib `403547f`, Lean `v4.34.0-rc2`; see `../
 `Rqc.Cubic` (degree-3 twirl), `Rqc.DiagMoments` (diagonal tables), `Rqc.HC` (Dirichlet row, secular map, Schur complement
 `schurC`, Harish-Chandra), `Rqc.Spherical` (alternants, `vand`, `staircase`, `shift`, `rpowSum`, `alternantPsi`), `Rqc.Spectral`
 (pivot-transform `psi`, `HarishChandra`, `master`), `Rqc.CharFormula`, `Rqc.PowerSums` (`p`, `ε`, `κ`), `Rqc.Poincare`
-(proof of the Poincare inequality), `Rqc.Weingarten` (degree-`k` calculus: `tpow`, `permOp`, `twirlK`, `gram`, `Wg`), `Rqc.Chain`,
+(proof of the Poincare inequality), `Rqc.Weingarten` (degree-`k` calculus: `tpow`, `tensorProd`, `slotOp`, `permOp`, `twirlK`, `gram`, `Wg`), `Rqc.Chain`,
 `Rqc.LogConvex`, `Rqc.EulerMaclaurin`, `Rqc.LogTaylor`. Check the file header of a module for its namespace; `open Rqc.PowerSums` etc.
 
 **Objects.**
@@ -60,7 +60,8 @@ Build with `lake build RqcLean` (Mathlib `403547f`, Lean `v4.34.0-rc2`; see `../
 - `Mat` and `𝕄` in module headers are local notations, not exported.
 
 **Hypotheses on `d`.** Degree 1 needs `0 < d`; degree 2 needs `2 ≤ d` (`hd : 2 ≤ d`); the degree-3 table `3 ≤ d`; `diag4`
-needs `4 ≤ d`; the Weingarten and moment formulas of degree `k` need `k ≤ d` (`h : k ≤ d`). `harishChandra`, `master` and
+needs `4 ≤ d`; the first fundamental theorem and the Gram-system forms of the Weingarten and moment formulas of degree `k` hold for every `k` and `d`
+(`Weingarten/AllDegrees`), while the forms written through `Wg d k` need `k ≤ d` (`h : k ≤ d`). `harishChandra`, `master` and
 `poincareU` hold for every `d`; the Dirichlet statements are for `U(k+1)` and the degree-2/degree-4 spherical expansions for
 `d = k + 2` / `k + 4`.
 
@@ -85,7 +86,7 @@ project is a matrix function). `Rqc.DiagMoments.E_k3` is `E[C̃_aa² C̃_bb]` an
 round. `Rqc.krausMap K X = ∑ Kᵢ X Kᵢ†` is Φ (Schrödinger picture) and `Rqc.krausAdj K X = ∑ Kᵢ† X Kᵢ` is Φ* (Heisenberg
 picture); the effect chain steps with Φ*. `twirl`, `twirl2g`, `twirl2` are
 degree 1, mixed degree 2, and the diagonal case `B = A`. `Rqc.Weingarten.Wg d k` is Mathlib's matrix inverse `(gram d k)⁻¹`:
-a Weingarten matrix only for `k ≤ d`, the junk value `0` for `k > d`, where `gram d k` is singular (a mathematical fact, not proved in the library). `Rqc.Weingarten.twirlK k X`
+a Weingarten matrix only for `k ≤ d`, the junk value `0` for `k > d`, where `gram d k` is singular (a mathematical fact, not proved in the library); for `k > d` use the Gram-system forms of `Weingarten/AllDegrees`. `Rqc.Weingarten.twirlK k X`
 acts on `Matrix (Fin k → Fin d) (Fin k → Fin d) ℂ`; `Weingarten/Degree2` translates to the `Fin d × Fin d` operators of `twirl2_operator`.
 
 ## 3. Module map
@@ -119,6 +120,7 @@ Single-paper tools (`ChebSplit`, `DetFloor`, `SchurTest`, `SqrtResolvent`, `Poly
 | Module | Provides |
 |---|---|
 | `Matrix/Basic` | `tr (PQ)ⁿ = tr (QP)ⁿ`; traces of Hermitian products are real; `0 ≤ re tr(PQ)` for PSD; `Σ‖xᵢ‖²` and isometries (`trace_conj_of_isometry`); `Gᴴ G`, `G Gᴴ` positive definite for invertible `G`, reindexing along an equivalence (`reindex_mul_equiv`, `reindex_star_equiv`, `trace_reindex_equiv`: `Matrix.reindex e e` is multiplicative, commutes with `star`, preserves the trace) |
+| `Matrix/Bicommutant` | `commutant S` (`= Set.centralizer S`); finite-dimensional bicommutant theorem `mem_of_mem_bicommutant` (a unital, product- and `star`-closed subspace of `Matrix ι ι ℂ` equals its bicommutant), via the Hilbert–Schmidt projection `exists_leftMul_projection` transported along the vectorisation `vecE` and the column blocks `colBlock` of a linear map |
 | `Matrix/Frobenius` | `frobSq M = Σ‖Mᵢⱼ‖²`, `hs M = √frobSq M`, unitary invariance, `‖Mx‖² ≤ frobSq M ‖x‖²`, `\|re tr(AM)\| ≤ hs A hs M` |
 | `Matrix/SpecSum` | `specSum f X = Σ f(λᵢ)`, `specIn a b`, continuity of spectral sums, closedness of `specIn`, `Σ λᵢ = re tr`, `Σ log λᵢ = log re det` |
 | `Matrix/SpecSumDeriv` | dominated differentiation of `n ↦ E[F tr Mⁿ]` (imports `Analysis/MellinDeriv`): `abs_specSum_le`, `abs_specSum_id_le`, `hasDerivAt_integral_mul_specSum_rpow` (continuous `M` with spectra in a window `[a,b]`, `0 < a`, bounded measurable weight `F`, every `n₀`) |
@@ -151,12 +153,15 @@ Single-paper tools (`ChebSplit`, `DetFloor`, `SchurTest`, `SqrtResolvent`, `Poly
 ### Haar/Weingarten (namespace `Rqc.Weingarten`; the degree-`k` calculus, section 4.5)
 | Module | Provides |
 |---|---|
-| `Weingarten/Basic` | conventions (`Idx`, `tpow`, `permOp`, `InCommutant`, `twirlK`, `gram`, `Wg`); algebra of `tpow` and `permOp`; closure of `InCommutant`; `twirlK_inCommutant`, `twirlK_eq_self`, `trace_mul_twirlK`; for all `d`, `k`: `gram_symm`, `Wg_symm`, `gram_mul_left`, `Wg_mul_left`, `Wg_apply_eq_Wg_one` |
+| `Weingarten/Basic` | conventions (`Idx`, `tpow`, `permOp`, `InCommutant`, `twirlK`, `gram`, `Wg`); algebra of `tpow` and `permOp`; closure of `InCommutant`; `twirlK_inCommutant`, `twirlK_eq_self`, `trace_mul_twirlK`; the pairing with a matrix unit and the moments `trace_star_permOp_mul_single`, `twirlK_single_apply`; for all `d`, `k`: `gram_symm`, `Wg_symm`, `gram_mul_left`, `Wg_mul_left`, `Wg_apply_eq_Wg_one` |
 | `Weingarten/Gram` | `linearIndependent_permOp` (`k ≤ d`); `gram = Bᴴ B`, `posDef_gram`, `isUnit_det_gram`, `Wg_mul_gram_of_le`, `gram_mul_Wg_of_le`, `posDef_Wg`; `gram_eq_pow_numCycles` (`gram d k σ τ = d ^ numCycles (σ⁻¹ * τ)`); `numCycles` through Mathlib's `cycleType`; the cases `k = 1, 2` (`gram_k1`, `Wg_k1`, `gram_k2_apply`, `Wg_k2_apply`) |
 | `Weingarten/Torus` | steps T and S of the first fundamental theorem: diagonal phases force equal value counts (`count_eq_of_inCommutant_apply_ne_zero`, `exists_perm_of_inCommutant_apply_ne_zero`), permutation unitaries force `Z (ρ ∘ i) (ρ ∘ j) = Z i j` (`inCommutant_apply_perm_comp`); multiple transitivity of `S_d` on injective index tuples (`exists_perm_comp_canonIdx`, `k ≤ d`) |
 | `Weingarten/Lie` | step L: the infinitesimal action `lieAct k E` of `𝔲(d)` on `(ℂ^d)^{⊗k}` as the derivative of `tpow k` along curves of unitaries (`hasDerivAt_tpow_apply`), and `InCommutant.lieAct_comm`; row and column formulas for `lieAct k (single a b 1)` |
-| `Weingarten/FirstFundamental` | first fundamental theorem for `k ≤ d` (`exists_eq_sum_permOp_of_le`, `mem_span_permOp_of_le`, `inCommutant_iff_mem_span_of_le`): a commutant element vanishing on injective rows is zero (`inCommutant_eq_zero_of_injective_rows`, induction on `k - #range i`) |
-| `Weingarten/Formula` | the Weingarten formula `twirlK_eq_sum_Wg` and the moment formula `integral_prod_mul_prod_star` (`k ≤ d`); the cases `integral_mul_star_k1`, `integral_prod_mul_prod_star_k2` |
+| `Weingarten/FirstFundamental` | first fundamental theorem for `k ≤ d`, the elementary stable-range proof (`exists_eq_sum_permOp_of_le`, `mem_span_permOp_of_le`, `inCommutant_iff_mem_span_of_le`): a commutant element vanishing on injective rows is zero (`inCommutant_eq_zero_of_injective_rows`, induction on `k - #range i`) |
+| `Weingarten/Formula` | the Weingarten formula `twirlK_eq_sum_Wg` and the moment formula `integral_prod_mul_prod_star` through `Wg` (`k ≤ d`); the cases `integral_mul_star_k1`, `integral_prod_mul_prod_star_k2` |
+| `Weingarten/Polarization` | `tensorProd` (`⊗_m A_m` of `k` matrices), the polarization identity `sum_perm_tensorProd_eq_polarization` (`Σ_S (-1)^{k-\|S\|} tpow k (Σ_{m∈S} A_m) = Σ_π ⊗_m A_{π m}`, inclusion–exclusion over self-maps of `Fin k`), and `mem_span_tpow_of_commute_permOp` (an operator commuting with all `permOp d σ` is a combination of `tpow k A`; all `k`, `d`) |
+| `Weingarten/Newton` | slot operators `slotOp m A`, `lieAct_eq_sum_slotOp`, `tpow_eq_prod_slotOp`, and via Newton's identities `commute_tpow_of_commute_lieAct` (commuting with every `lieAct k E` implies commuting with every `tpow k A`) and `InCommutant.tpow_comm` (a commutant element of `U^{⊗k}` commutes with `A^{⊗k}` for every matrix `A`; all `k`, `d`) |
+| `Weingarten/AllDegrees` | the first fundamental theorem for all `k`, `d` (`exists_eq_sum_permOp`, `mem_span_permOp`, `inCommutant_iff_mem_span`), and the Weingarten and moment formulas in Gram-system form (`twirlK_eq_sum_of_gram_mulVec_eq`, `integral_prod_mul_prod_star_of_gram_mulVec_eq`, with solvability `exists_gram_mulVec_eq`, `exists_gram_mulVec_eq_indicator`); proof by the bicommutant theorem |
 | `Weingarten/Degree2` | bridge to the `Fin d × Fin d` operator API: `idxTwoEquiv`, `reindex_tpow_two` (`= A ⊗ₖ A`), `reindex_permOp_swap` (`= swapOp`), `reindex_permOp_one`, `reindex_twirlK_two`, and `twirl2_operator_of_weingarten` (a second proof of `twirl2_operator`) |
 
 ### Haar/Poincare (all in `Rqc.Poincare` except the statement and the headline)
@@ -251,10 +256,10 @@ degree-2 twirl; no Weingarten calculus, and section 4.5 does not rederive them):
 `m4diag_eq`/`sphere_moment4`: `E C̃₁₁⁴ = (3p₂² + 6p₄)/(d(d+1)(d+2)(d+3))` (`h4`); `h4_bounds`; `diag4` (`4 ≤ d`, `Σ Kᵢ = 0`):
 `E (Σ Kᵢ C̃ᵢᵢ)⁴ ≤ c_b · h₄ · (Σ Kᵢ²)²`, `c_b = 3(d²-3d+3)/((d-2)(d-3))` (`fourthMomentConst`); relations `dm4_rel1`..`dm4_rel3`.
 
-### 4.5 Weingarten calculus (`Haar/Weingarten/*`, namespace `Rqc.Weingarten`), `k ≤ d`
+### 4.5 Weingarten calculus (`Haar/Weingarten/*`, namespace `Rqc.Weingarten`), all `k` and `d`
 The degree-`k` Haar calculus for arbitrary `k`, not only `k = 1, 2, 3`: the commutant of `{U^{⊗k}}` is spanned by the
-permutation operators (first fundamental theorem), and the twirl and the moments `E ∏ U_{i_m j_m} conj(U_{i'_m j'_m})` are given by the
-Weingarten matrix `Wg d k = (gram d k)⁻¹`. It generalises `Haar/Twirl1` (`k = 1`) and `Haar/Twirl2Operator` (`k = 2`).
+permutation operators (first fundamental theorem, every `k` and `d`), and the twirl and the moments `E ∏ U_{i_m j_m} conj(U_{i'_m j'_m})` are given by the
+Weingarten matrix `Wg d k = (gram d k)⁻¹` for `k ≤ d` and, for every `k` and `d`, by any solution of the Gram system `gram d k *ᵥ c = b`. It generalises `Haar/Twirl1` (`k = 1`) and `Haar/Twirl2Operator` (`k = 2`).
 
 **Conventions** (`Weingarten/Basic`).
 - `Idx d k := Fin k → Fin d`, the index set of `(ℂ^d)^{⊗k}`; an operator on it is a `Matrix (Idx d k) (Idx d k) ℂ`. A unitary
@@ -271,9 +276,17 @@ Weingarten matrix `Wg d k = (gram d k)⁻¹`. It generalises `Haar/Twirl1` (`k =
   (`Wg_apply_eq_Wg_one`). The index pairing in the moment formula is `Wg d k τ σ` with `i' = i ∘ τ` and `j' = j ∘ σ`; by
   `Wg_symm` the order of the two arguments is immaterial.
 
-**Main theorems** (all for `k ≤ d` unless noted; audited in `RqcLean/Audit.lean`).
-- **First fundamental theorem** `exists_eq_sum_permOp_of_le (h : k ≤ d) (hZ : InCommutant d k Z) : ∃ c, Z = ∑ π, c π • permOp d π`
-  (Schur-Weyl duality; the suffix `_of_le` marks that this proof is the stable-range one). Equivalent forms `mem_span_permOp_of_le`,
+**Main theorems** (the statements through `Wg` and the `_of_le` ones are for `k ≤ d`, the `AllDegrees` ones for all `k`, `d`; audited in `RqcLean/Audit.lean`).
+- **First fundamental theorem, all `k`, `d`** (`Weingarten/AllDegrees`): `exists_eq_sum_permOp (hZ : InCommutant d k Z) : ∃ c, Z = ∑ π, c π • permOp d π`, equivalently `mem_span_permOp` and
+  `inCommutant_iff_mem_span`. Proof: `Z` commutes with every `tpow k A` (`InCommutant.tpow_comm`, `Weingarten/Newton`: the slot operators of `A` commute pairwise, their power sums are
+  `lieAct k (A ^ j)`, and Newton's identities express `tpow k A` as a polynomial in the power sums), hence with every operator commuting with all `permOp d σ` (`mem_span_tpow_of_commute_permOp`,
+  `Weingarten/Polarization`: such an operator is a combination of tensor powers, by the polarization identity `sum_perm_tensorProd_eq_polarization`); so `Z` lies in the bicommutant of
+  `span (range permOp)`, a unital `star`-closed subalgebra (`mul_mem_span_permOp`, `star_mem_span_permOp`), which equals its bicommutant (`mem_of_mem_bicommutant`, `Matrix/Bicommutant`).
+- **Weingarten and moment formulas, all `k`, `d`** (`Weingarten/AllDegrees`): `twirlK_eq_sum_of_gram_mulVec_eq : gram d k *ᵥ c = (fun σ => tr (star (permOp d σ) * X)) → twirlK k X = ∑ τ, c τ • permOp d τ`,
+  with solvability `exists_gram_mulVec_eq`; `integral_prod_mul_prod_star_of_gram_mulVec_eq`: for `c` with `gram d k *ᵥ c = fun σ => [j' = j ∘ σ]` (`exists_gram_mulVec_eq_indicator`) the moment is `∑ τ, [i' = i ∘ τ] c τ`.
+  For `k ≤ d` the system has the unique solution `c = Wg d k *ᵥ b`, which gives the `Wg` forms below; for `k > d` the solution need not be unique but the combination `∑ c τ • permOp d τ` is (`sum_smul_permOp_eq_of_gram_mulVec_eq`).
+- **First fundamental theorem, stable-range proof** `exists_eq_sum_permOp_of_le (h : k ≤ d) (hZ : InCommutant d k Z) : ∃ c, Z = ∑ π, c π • permOp d π`
+  (Schur-Weyl duality; the suffix `_of_le` marks the elementary stable-range proof by steps T, S, L, kept alongside the all-degrees one). Equivalent forms `mem_span_permOp_of_le`,
   `inCommutant_iff_mem_span_of_le : InCommutant d k Z ↔ Z ∈ Submodule.span ℂ (Set.range (permOp d))`;
   `linearIndependent_permOp (h : k ≤ d)`, so the permutation operators are a basis of the commutant.
 - **Gram matrix.** `gram_eq_pow_numCycles : gram d k σ τ = d ^ numCycles (σ⁻¹ * τ)` (for all `d`, `k`; `numCycles σ` counts the
@@ -283,7 +296,7 @@ Weingarten matrix `Wg d k = (gram d k)⁻¹`. It generalises `Haar/Twirl1` (`k =
 - **Weingarten formula** `twirlK_eq_sum_Wg (h : k ≤ d) X : twirlK k X = ∑ τ, (∑ σ, Wg d k τ σ * tr (star (permOp d σ) * X)) • permOp d τ`.
 - **Moment formula** `integral_prod_mul_prod_star (h : k ≤ d) (i j i' j' : Idx d k)`:
   `∫ (∏ m, U (i m) (j m)) * ∏ m, star (U (i' m) (j' m)) dU = ∑ σ, ∑ τ, [i' = i ∘ τ] [j' = j ∘ σ] * Wg d k τ σ`;
-  matrix-unit form `twirlK_single_apply`, `trace_star_permOp_mul_single` (these two need no `k ≤ d`).
+  matrix-unit form `twirlK_single_apply`, `trace_star_permOp_mul_single` (these two need no `k ≤ d` and are in `Weingarten/Basic`).
 - **`k = 1`:** `gram_k1 d : gram d 1 = d • 1`, `Wg_k1 d`, `Wg_k1_apply d` (`d` explicit, no hypothesis on `d`),
   `integral_mul_star_k1`: `∫ U i j * star (U i' j') dU = [i' = i] [j' = j] / d`.
 - **`k = 2`** (`2 ≤ d`): `gram_k2_apply` (`d²` on the diagonal, `d` off it; all `d`), `Wg_k2_apply` (`1/(d²-1)` on the diagonal,
@@ -297,11 +310,10 @@ Weingarten matrix `Wg d k = (gram d k)⁻¹`. It generalises `Haar/Twirl1` (`k =
   step S (`inCommutant_apply_perm_comp`, `exists_perm_comp_canonIdx`), step L (`InCommutant.lieAct_comm`: `lieAct k E * Z = Z * lieAct k E`
   for every `E`; `hasDerivAt_tpow_apply`, `exists_unitary_curve_rot`).
 
-**Not covered.** The range `d < k`: the permutation operators are then linearly dependent, `gram d k` is singular and `Wg d k` is
-Mathlib's junk value `0`, not a Weingarten function (a mathematical fact, not proved in the library); the first fundamental theorem (`exists_eq_sum_permOp_of_le`), `twirlK_eq_sum_Wg` and
-`integral_prod_mul_prod_star` all carry `k ≤ d`, and nothing is claimed for `d < k` (the theorem itself is true for all `k`; only the proof
-given here is the stable-range one; `gram_symm`, `Wg_symm`, `gram_mul_left`, `Wg_mul_left`, `Wg_apply_eq_Wg_one` and `gram_eq_pow_numCycles` hold for all
-`d`, `k`). Not included either: asymptotics and combinatorial expansions of `Wg` (genus expansion, Möbius function of the non-crossing
+**Not covered.** The Weingarten matrix for `d < k`: the permutation operators are then linearly dependent, `gram d k` is singular and `Wg d k` is
+Mathlib's junk value `0`, not a pseudo-inverse (a mathematical fact, not proved in the library), so `twirlK_eq_sum_Wg` and `integral_prod_mul_prod_star` carry `k ≤ d`; for `d < k` use
+the Gram-system forms of `Weingarten/AllDegrees`, which hold for every `k` and `d` (`gram_symm`, `Wg_symm`, `gram_mul_left`, `Wg_mul_left`, `Wg_apply_eq_Wg_one` and
+`gram_eq_pow_numCycles` hold for all `d`, `k` as well). A Moore-Penrose version of `Wg` is not developed. Not included either: asymptotics and combinatorial expansions of `Wg` (genus expansion, Möbius function of the non-crossing
 partitions), the orthogonal and symplectic groups, and the case `k = 3`: it is not stated in operator form here, and the moments of
 `Haar/Twirl3` and `Haar/DiagMoments` (section 4.4) are proved separately, not rederived from this calculus.
 
@@ -420,7 +432,7 @@ For a finite family `K : ι → M_d(ℂ)` (no trace preservation assumed): `krau
   project user: the projects use only the trace formulas derived from them (`integral_trace_XPYQ`, `integral_trace_mul_trace`,
   `integral_trace_conj_sq` and the `Haar/Twirl2Real` corollaries). The same holds for the whole `Rqc.Weingarten` calculus (no
   project file imports `Haar/Weingarten/*`). No file relates the Haar twirls to `PCG.piRing`.
-- **Axioms.** `RqcLean/Audit.lean` (`import RqcLean`) contains 346 `#print axioms` lines for the headline results above
+- **Axioms.** `RqcLean/Audit.lean` (`import RqcLean`) contains 422 `#print axioms` lines for the headline results above
   (`Rqc.poincareU`, `Rqc.HC.harishChandra`, `Rqc.twirl2_operator`, `Rqc.Weingarten.twirlK_eq_sum_Wg`, `Rqc.Chain.integral_chain`, `Rqc.klein`, the
   Kraus-map lemmas, ...). Each must print `[propext, Classical.choice, Quot.sound]` (or a subset); the commit message of every refactor
   wave (W1-W8) records a green build, the last full build (at `0c07e7a`) is described in `../CLAUDE.md`, and the pre-refactor build is documented in `../INVENTORY.md`. `lake build RqcLean`

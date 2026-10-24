@@ -20,10 +20,10 @@ along the vectorisation `vecE`.
 
 ## Main results
 
-* `commutant`: the commutant of a set of matrices;
+* `commutant`: the commutant of a set of matrices (`commutant_eq_centralizer`: it is Mathlib's `Set.centralizer`);
 * `mem_of_mem_bicommutant` (**bicommutant theorem**);
-* `vecE`, `inner_vecE`: vectorisation `Matrix ι ι ℂ ≃ₗ[ℂ] EuclideanSpace ℂ (ι × ι)`, under which the inner product is
-  `⟪vecE M, vecE N⟫ = tr (Mᴴ N)`;
+* `vecE`, `inner_vecE`: vectorisation `Matrix ι ι ℂ ≃ₗ[ℂ] EuclideanSpace ℂ (ι × ι)`, under which the inner
+  product is `⟪vecE M, vecE N⟫ = tr (Mᴴ N)`;
 * `exists_leftMul_projection`: for `B` closed under products and `star`, a linear projection of `Matrix ι ι ℂ` onto
   `B` that is a left `B`-module map;
 * `colBlock`, `apply_eq_sum_colBlock`, `colBlock_mem_commutant`, `map_mul_of_mem_bicommutant`: a linear map commuting
@@ -129,8 +129,8 @@ theorem colBlock_mem_commutant (Φ : Matrix ι ι ℂ →ₗ[ℂ] Matrix ι ι �
   · intro j' _ hj'; rw [← Matrix.mul_assoc]; simp [hj']
   · simp
 
-/-- a linear map `Φ` of `Matrix ι ι ℂ` commuting with left multiplication by every element of `S` also commutes with
-left multiplication by every element of the bicommutant of `S` -/
+/-- a linear map `Φ` of `Matrix ι ι ℂ` commuting with left multiplication by every element of `S` also
+commutes with left multiplication by every element of the bicommutant of `S` -/
 theorem map_mul_of_mem_bicommutant (Φ : Matrix ι ι ℂ →ₗ[ℂ] Matrix ι ι ℂ) (S : Set (Matrix ι ι ℂ))
     (h : ∀ b ∈ S, ∀ M, Φ (b * M) = b * Φ M) {x : Matrix ι ι ℂ} (hx : x ∈ commutant (commutant S))
     (M : Matrix ι ι ℂ) : Φ (x * M) = x * Φ M := by
