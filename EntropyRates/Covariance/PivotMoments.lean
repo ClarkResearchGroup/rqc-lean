@@ -128,7 +128,6 @@ private theorem os2F_bounds {e u : ℝ} (he : e < 1) (hu : |u| ≤ e) :
   have he0 : 0 ≤ e := (abs_nonneg u).trans hu
   have hue : -e ≤ u := (abs_le.1 hu).1
   have hpos : ∀ x, -e ≤ x → 0 < 1 + x := fun x hx => by linarith
-  have h1e : 0 < 1 - e := by linarith
   constructor
   · set K : ℝ := 1 / (12 * (1 - e) ^ 2) with hK
     have key : 0 ≤ K * u ^ 4 + os2F u := by
@@ -175,15 +174,12 @@ theorem P1 {k : ℕ} (hd : 3 ≤ k + 1) (c : Fin (k + 1) → ℝ) (hc0 : ∑ i, 
         - 3 / 2 * yP (k + 1) c|
       ≤ yP (k + 1) c * r1 ((k + 1 : ℕ) : ℝ) (|Rqc.PowerSums.p c 3| / Rqc.PowerSums.p c 2) (Rqc.PowerSums.ε c) := by
   set D : ℝ := ((k + 1 : ℕ) : ℝ) with hD
-  have hD3 : (3 : ℝ) ≤ D := by rw [hD]; exact_mod_cast hd
   set e := Rqc.PowerSums.ε c with he
-  have he0 : 0 ≤ e := norm_nonneg c
   have he1 : e < 1 := by linarith
   set u := OneStep.pm1u c with hu
   have hc1 : Continuous u := OneStep.pm1u_continuous c
   have hub : ∀ U, |u U| ≤ e := OneStep.pm1u_abs_le c
   have hy : yP (k + 1) c = Rqc.PowerSums.p c 2 / (D * (D + 1)) := rfl
-  have hypos : 0 < yP (k + 1) c := by rw [hy]; positivity
   have hE1 : ∫ U, u U ∂haarU = 0 := Rqc.Cubic.E_diag hc0 0
   have hE2 : ∫ U, u U ^ 2 ∂haarU = yP (k + 1) c := by
     rw [hy, hD]; exact Rqc.Cubic.E_diag_sq hc0 (by omega) 0
@@ -267,7 +263,6 @@ private theorem os2_P2_pt {e u w C : ℝ} (he0 : 0 ≤ e) (he : e ≤ 1 / 33) (h
   have hs1 : s ≤ 33 / 32 * C := by
     rw [hs, div_le_iff₀ h1u]; nlinarith [mul_nonneg hC0 (by linarith : 0 ≤ 1 + u - 32 / 33)]
   set x := w - s with hx
-  have hx1 : x ≤ e := by linarith
   have hx2 : -(2 * e) ≤ x := by linarith
   have hxa : |x| ≤ 2 * e := abs_le.2 ⟨hx2, by linarith⟩
   obtain ⟨hF0, hF1⟩ := OneStep.pm1F_bounds (by linarith : 2 * e < 1) hxa
@@ -341,7 +336,6 @@ private theorem os2_P2_pt {e u w C : ℝ} (he0 : 0 ≤ e) (he : e ≤ 1 / 33) (h
         have : e ^ 2 ≤ 1 / 1089 := by nlinarith
         linarith
       exact mul_le_mul_of_nonneg_left this hC0
-    have h6 : e * (33 / 32 * C) = 33 / 32 * (e * C) := by ring
     have : x ^ 2 = w ^ 2 - 2 * (w * s) + s ^ 2 := by rw [hx]; ring
     linarith
   have hex := mul_le_mul_of_nonneg_left hxsq (sq_nonneg e)
@@ -525,8 +519,6 @@ theorem P3 (c : Fin d → ℝ) (hd : 3 ≤ d) (hc0 : ∑ i, c i = 0) (hε : Rqc.
   have hε1 : Rqc.PowerSums.ε c < 1 := by linarith
   set e := Rqc.PowerSums.ε c with he
   set K := e ^ 2 / (1 - e) with hK
-  have hK0 : 0 ≤ K := div_nonneg (sq_nonneg _) (by linarith)
-  have hD3 : (3 : ℝ) ≤ d := by exact_mod_cast hd
   have hm2 : (2 : ℝ) ≤ m := by exact_mod_cast hm
   have hmd' : (m : ℝ) + 1 ≤ d := by exact_mod_cast hmd
   set z : Fin d := ⟨0, by omega⟩ with hz
@@ -552,7 +544,6 @@ theorem P3 (c : Fin d → ℝ) (hd : 3 ≤ d) (hc0 : ∑ i, c i = 0) (hε : Rqc.
     have hQ := OneStep.pivA_topLeft_quad_re_le U c m hmd.le hεc
       (Rqc.colAbove m hmd (OneStep.pivCt U c))
     have hu1 : |u U| ≤ e := OneStep.pivA_diag_re_le U c hεc z
-    have hB0 : 0 ≤ B U := Rqc.sum_norm_sq_nonneg _
     set Q := (star (Rqc.colAbove m hmd (OneStep.pivCt U c)) ⬝ᵥ
       Rqc.topLeft m hmd.le (OneStep.pivCt U c) *ᵥ Rqc.colAbove m hmd (OneStep.pivCt U c)).re
     set R := (star (Rqc.colAbove m hmd (OneStep.pivCt U c)) ⬝ᵥ
@@ -602,7 +593,6 @@ theorem P3 (c : Fin d → ℝ) (hd : 3 ≤ d) (hc0 : ∑ i, c i = 0) (hε : Rqc.
     refine (abs_integral_le_integral_abs).trans ?_
     exact integral_mono ig.abs (iB.const_mul K) hgb
   -- the scalar part
-  have hd21 : (0 : ℝ) < (d : ℝ) ^ 2 - 1 := by nlinarith
   have hd2 : (0 : ℝ) < (d : ℝ) - 2 := by linarith
   have hκ : Rqc.PowerSums.κ d c = (d : ℝ) * Rqc.PowerSums.p c 2 / ((d : ℝ) ^ 2 - 1) := rfl
   have e1 : -(Rqc.PowerSums.p c 2 / ((d : ℝ) * ((d : ℝ) ^ 2 - 1))) + Rqc.PowerSums.κ d c / (d : ℝ) ^ 2 = 0 := by
@@ -680,7 +670,6 @@ theorem zeta_bounds (htr : (Setting.stepMat B).trace.re = d) (hd : 3 ≤ d)
     rw [div_le_iff₀ (by linarith)]; nlinarith
   have hη := abs_le.1 (hη'.trans (hρ.trans (by linarith : _ ≤ (0.04 : ℝ))))
   have hκ := (Rqc.PowerSums.κ_pos (by omega) _ hp2).le
-  have hd' : (3 : ℝ) ≤ d := by exact_mod_cast hd
   have hm' : (2 : ℝ) ≤ m := by exact_mod_cast hm
   have hmd' : (m : ℝ) ≤ d := by exact_mod_cast hmd
   set κ := Rqc.PowerSums.κ d (Setting.stepC B)
@@ -777,7 +766,6 @@ private theorem os2_theta_core {a N P R e q ζ z : ℝ} (he2 : e ^ 2 ≤ 1 / 108
   have hzE : z = E - a := by rw [hE_def]; ring
   -- sizes
   have heN : e ^ 2 * N ≤ 1 / 1089 * (1.004 / 1089) := mul_le_mul he2 hN hN0 (by norm_num)
-  have hRs : R ≤ 0.00002 := by linarith
   have has : a ≤ 0.00001 := by linarith
   have hqa : q * a ≤ a := mul_le_of_le_one_left ha0 hq1
   have hzs : |z| ≤ 0.00004 := by
@@ -980,7 +968,6 @@ theorem ρ₁P_term_q (hd : 1 ≤ d) (c : Fin d → ℝ) (hε : Rqc.PowerSums.ε
       ≤ τ * (|Rqc.PowerSums.p c 3| / Rqc.PowerSums.p c 2) / (3 * (d : ℝ) ^ 2)
         + τ * Rqc.PowerSums.ε c ^ 2 / (10 * d) := by
   have hd' : (1 : ℝ) ≤ d := by exact_mod_cast hd
-  have hε0 : 0 ≤ Rqc.PowerSums.ε c := norm_nonneg c
   set e := Rqc.PowerSums.ε c with he
   set q : ℝ := |Rqc.PowerSums.p c 3| / Rqc.PowerSums.p c 2 with hq
   have hq0 : 0 ≤ q := div_nonneg (abs_nonneg _) hp2.le
@@ -1014,7 +1001,6 @@ theorem ρ₁P_term_q (hd : 1 ≤ d) (c : Fin d → ℝ) (hε : Rqc.PowerSums.ε
     have h1 : ((d : ℝ) - 1) * X ≤ d * (e ^ 2 / 5) :=
       mul_le_mul (by linarith) hX5 hX0 hd0.le
     have h2 := mul_le_mul_of_nonneg_left h1 hτ
-    have h3 := mul_le_mul_of_nonneg_right h2 (by positivity : (0 : ℝ) ≤ 10 * d)
     nlinarith
   linarith
 

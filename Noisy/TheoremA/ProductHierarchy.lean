@@ -190,8 +190,6 @@ theorem prod_expand_le (s : Multiset α) (a b M : α → ℝ) (hM : ∀ k ∈ s,
       obtain ⟨l, hl, rfl⟩ := Multiset.mem_map.mp hx; exact (hM0s l hl).le
     have hG : 0 ≤ dprod M (fun k => b k ^ 2 / M k) s :=
       dprod_nonneg (fun k hk => (hM0s k hk).le) fun k hk => div_nonneg (sq_nonneg _) (hM0s k hk).le
-    have hFb : 0 ≤ dprod M (fun k => |b k|) s :=
-      dprod_nonneg (fun k hk => (hM0s k hk).le) fun k _ => abs_nonneg _
     simp only [Multiset.map_cons, Multiset.prod_cons, dprod_cons, Multiset.card_cons]
     set P := (s.map fun k => a k + b k).prod
     set P0 := (s.map a).prod
@@ -200,7 +198,6 @@ theorem prod_expand_le (s : Multiset α) (a b M : α → ℝ) (hM : ∀ k ∈ s,
     set G := dprod M (fun k => b k ^ 2 / M k) s
     set F := dprod M (fun k => |b k|) s
     have haj : |a j| ≤ M j := by linarith [abs_nonneg (b j)]
-    have hbj : |b j| ≤ M j := by linarith [abs_nonneg (a j)]
     refine ⟨?_, ?_, ?_⟩
     · rw [abs_mul]
       exact mul_le_mul (abs_add_le _ _ |>.trans hj) hP (abs_nonneg _) hj0.le
@@ -214,7 +211,6 @@ theorem prod_expand_le (s : Multiset α) (a b M : α → ℝ) (hM : ∀ k ∈ s,
     · have e : (a j + b j) * P - a j * P0 - (b j * P0 + a j * D) = a j * (P - P0 - D) + b j * (P - P0) := by ring
       rw [e]
       have amgm := mul_dprod_abs_le s b M hM0s (c := |b j|) hj0
-      have hcs : (0 : ℝ) ≤ Multiset.card s := Nat.cast_nonneg _
       have hbH : 0 ≤ b j ^ 2 / M j * H := mul_nonneg (div_nonneg (sq_nonneg _) hj0.le) hHs
       have hsq : |b j| ^ 2 = b j ^ 2 := sq_abs _
       rw [hsq] at amgm
@@ -520,7 +516,6 @@ theorem rk_lt_of_lower {W : ℕ} {l κ : Multiset ℕ} (hl : Multiset.card l ≤
   · have h3 : (W + 1) * l.sum + (W + 1) ≤ (W + 1) * κ.sum := by
       have := Nat.mul_le_mul_left (W + 1) (Nat.succ_le_of_lt h)
       rwa [Nat.mul_succ] at this
-    have h4 : (W + 1) * l.sum - Multiset.card l ≤ (W + 1) * l.sum := Nat.sub_le _ _
     omega
   · rw [h1]
     have h3 : κ.sum ≤ (W + 1) * κ.sum := Nat.le_mul_of_pos_left _ (Nat.succ_pos W)
@@ -589,8 +584,6 @@ theorem offTerms_abs_sum_le {v γ : ℝ} (hv : 0 ≤ v) (hγ : 0 ≤ γ) {W : �
     ((offTerms v γ κ).map fun p => |p.1|).sum ≤ W ^ 2 * (v + γ) := by
   obtain ⟨hκ2, hκW⟩ := mem_PW.mp hκ
   rw [offTerms_abs_sum v γ hv hγ]
-  have hSW : (κ.sum : ℝ) ≤ W := by exact_mod_cast hκW
-  have hS0 : (0 : ℝ) ≤ κ.sum := Nat.cast_nonneg _
   calc (κ.map fun k : ℕ => γ * k + ((k - 1 : ℕ) : ℝ) * (v * ((k : ℝ) / 2))).sum
       ≤ (κ.map fun k : ℕ => (v + γ) * κ.sum * k).sum := by
         refine Multiset.sum_map_le_sum_map _ _ fun k hk => ?_
@@ -599,7 +592,6 @@ theorem offTerms_abs_sum_le {v γ : ℝ} (hv : 0 ≤ v) (hγ : 0 ≤ γ) {W : �
         have hk1 : ((k - 1 : ℕ) : ℝ) ≤ κ.sum := by
           have : k - 1 ≤ κ.sum := (Nat.sub_le k 1).trans (Multiset.le_sum_of_mem hk)
           exact_mod_cast this
-        have hk10 : (0 : ℝ) ≤ ((k - 1 : ℕ) : ℝ) := Nat.cast_nonneg _
         have e1 : γ * k ≤ γ * κ.sum * k := by
           have : γ * k * 1 ≤ γ * k * κ.sum := mul_le_mul_of_nonneg_left (by linarith) (by positivity)
           linarith
@@ -721,7 +713,6 @@ theorem abs_hAB_le {m : ℕ → ℝ} {W : ℕ} {M : ℝ} (hm : ∀ j, 1 ≤ j �
     |v * hA m k + γ * hB m k| ≤ (v + γ) * (W ^ 2 * M ^ 2) := by
   have hM1 : 1 ≤ M := (hm k (by omega) hkW).1.trans (hm k (by omega) hkW).2
   have hkR : (k : ℝ) ≤ W := by exact_mod_cast hkW
-  have hk0 : (0 : ℝ) ≤ k := Nat.cast_nonneg k
   have hWW : (W : ℝ) ≤ W ^ 2 := by exact_mod_cast Nat.le_self_pow two_ne_zero W
   have hMM : M ≤ M ^ 2 := by nlinarith
   -- `0 ≤ 𝖠_k ≤ W² M²`
@@ -751,7 +742,6 @@ theorem abs_hAB_le {m : ℕ → ℝ} {W : ℕ} {M : ℝ} (hm : ∀ j, 1 ≤ j �
           mul_le_mul_of_nonneg_left hsum (by positivity)
       _ ≤ W * (W * M ^ 2) := by
           have : ((k - 1 : ℕ) : ℝ) * M ^ 2 ≤ W * M ^ 2 := mul_le_mul_of_nonneg_right hk1 hM2
-          have h0 : (0 : ℝ) ≤ ((k - 1 : ℕ) : ℝ) * M ^ 2 := by positivity
           nlinarith
       _ = W ^ 2 * M ^ 2 := by ring
   -- `|𝖡_k| ≤ W² M²`
@@ -812,14 +802,12 @@ theorem abs_eulErr_le {v γ : ℝ} (hv : 0 ≤ v) (hγ : 0 ≤ γ) {W : ℕ} (hW
       rw [abs_of_nonneg (by linarith [h.1])]; exact h.2)
     (fun k hk => abs_hAB_le hm hv hγ (hκ2 k hk) (hkW k hk))
   refine hexp.trans ?_
-  have hvγ0 : 0 ≤ v + γ := by linarith
   have hC0 : 0 ≤ eulErrC W M := by unfold eulErrC; positivity
   rcases Nat.lt_or_ge (Multiset.card κ) 2 with h | h
   · rw [Nat.choose_eq_zero_of_lt h]; simp only [Nat.cast_zero, zero_mul]; positivity
   · have hr : 2 * Multiset.card κ ≤ W := (two_mul_card_le_sum hκ2).trans hκW
     have hW1 : (1 : ℝ) ≤ W := by exact_mod_cast (by omega : 1 ≤ W)
     have hW2 : (1 : ℝ) ≤ W ^ 2 := by nlinarith
-    have hM2 : (1 : ℝ) ≤ M ^ 2 := by nlinarith
     have hch : ((Multiset.card κ).choose 2 : ℝ) ≤ W ^ 2 := by
       have h1 := Nat.choose_le_pow (Multiset.card κ) 2
       have h2 : Multiset.card κ ^ 2 ≤ W ^ 2 := Nat.pow_le_pow_left (by omega) 2
