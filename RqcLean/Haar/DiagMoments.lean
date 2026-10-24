@@ -28,8 +28,6 @@ moment `E C̃₁₁⁴ = (3p₂² + 6p₄)/(d(d+1)(d+2)(d+3))` and the fourth-mo
   `dm4_rel1..3`, `k22_le_h4`, `diag4_expand`, `diag4_scalar`, `diag4`;
 * section `sphere4`: `Ct_zero_zero`, `sphere_moment4`, `m4diag_eq` (`E C̃₁₁⁴ = h₄`), `h4_bounds`. The Dirichlet moments
   they rest on (`Rqc.HC.dirichlet_moment`) are in `RqcLean.Haar.RowDirichlet`.
-
-The two `maxHeartbeats` overrides (`diag4_expand`, `diag4_scalar`) are for long but elementary real-algebra proofs.
 -/
 
 noncomputable section
@@ -850,7 +848,6 @@ theorem k22_le_h4 {a b : Fin d} :
   have hval : dm4 c b b b b = dm4 c a a a a := dm4_h4_val b a
   linarith
 
-set_option maxHeartbeats 1000000 in
 /-- grouping `E ξ⁴` by index pattern, with `Σ K = 0`
 (`Σ_{i≠j} K_i³K_j = −P₄`, `Σ_{i≠j} K_i²K_j² = P₂² − P₄`, `Σ_{distinct} K_i²K_jK_k = 2P₄ − P₂²`,
 `Σ_{distinct} K_iK_jK_kK_l = 3P₂² − 6P₄`) -/
@@ -1100,7 +1097,6 @@ theorem diag4_expand (K : Fin d → ℝ) (hK : ∑ i, K i = 0) {a b e f : Fin d}
   rw [Finset.sum_congr rfl (fun i _ => Finset.sum_congr rfl (fun j _ => hreassoc i j))]
   exact hS
 
-set_option maxHeartbeats 1000000 in
 /-- the scalar core of `diag4`: eliminate `k₃₁, k₂₁₁, k₁₁₁₁` with the trace relations; the result
 is affine in `k₂₂ ∈ [0, h₄]`; check both endpoints (`c_a ≤ c_b`, `c″ ≥ 0`, `c_k ≥ c_a`) -/
 theorem diag4_scalar (d : ℝ) (hd : 4 ≤ d) (h k31 k22 k211 k1111 P2 P4 : ℝ)

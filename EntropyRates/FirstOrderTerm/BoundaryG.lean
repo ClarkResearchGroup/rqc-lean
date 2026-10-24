@@ -38,7 +38,6 @@ variable {k : ℕ} (B : Matrix (Fin (k + 3)) (Fin (k + 3)) ℂ) (hB : IsUnit B.d
 include hB htr hd hε hp2 ht hτd
 
 set_option linter.unusedSectionVars false in
-set_option maxHeartbeats 1600000 in
 theorem GA_q :
     |Coefficient.GA B t| ≤ ((k + 3 : ℕ) : ℝ) ^ 3
       * (Coefficient.tau3 B t * Coefficient.qq (Setting.stepC B) / ((k + 3 : ℕ) : ℝ) ^ 2
@@ -55,8 +54,8 @@ theorem GA_q :
   have hq0 : 0 ≤ Coefficient.qq (Setting.stepC B) := div_nonneg (abs_nonneg _) hp2.le
   have hτd' : Rqc.PowerSums.κ (k + 3) (Setting.stepC B) * t ≤ ((k + 3 : ℕ) : ℝ) / 8 := hτd
   have hτ0 : 0 ≤ Rqc.PowerSums.κ (k + 3) (Setting.stepC B) * t := by positivity
-  have hL0 : 0 ≤ Real.log ((k + 3 : ℕ) : ℝ) := Real.log_nonneg (by linarith)
-  have hD1 : (2 : ℝ) < ((k + 3 : ℕ) : ℝ) := by linarith
+  have hL0 : 0 ≤ Real.log ((k + 3 : ℕ) : ℝ) := Real.log_nonneg (by linarith only [hD16])
+  have hD1 : (2 : ℝ) < ((k + 3 : ℕ) : ℝ) := by linarith only [hD16]
   unfold Coefficient.GA
   set D := ((k + 3 : ℕ) : ℝ) with hDdef
   set κ := Rqc.PowerSums.κ (k + 3) (Setting.stepC B)
@@ -91,11 +90,10 @@ theorem GA_q :
   rw [← mul_add (Coefficient.nW21 D)]
   rw [ab _ _ _ n30 hw30, ab _ _ _ n210 hw210, ab _ _ _ n1110 hw1110]
   refine bg_sum3 g3 g21 g111 (by positivity) (by positivity) (sq_nonneg _) ?_ ?_
-  · norm_num; nlinarith
+  · norm_num; nlinarith only [hL0]
   · norm_num
 
 set_option linter.unusedSectionVars false in
-set_option maxHeartbeats 3200000 in
 theorem GB_q :
     |Coefficient.GB B t| ≤ ((k + 3 : ℕ) : ℝ) ^ 3
       * (Coefficient.tau3 B t * Coefficient.qq (Setting.stepC B) / ((k + 3 : ℕ) : ℝ) ^ 2 * 3.727
@@ -112,8 +110,8 @@ theorem GB_q :
   have hτd' : Rqc.PowerSums.κ (k + 3) (Setting.stepC B) * t ≤ ((k + 3 : ℕ) : ℝ) / 8 := hτd
   have hτ0 : 0 ≤ Rqc.PowerSums.κ (k + 3) (Setting.stepC B) * t := by positivity
   have ht0 : (0 : ℝ) ≤ t := Nat.cast_nonneg t
-  have hD0 : (0 : ℝ) < ((k + 3 : ℕ) : ℝ) := by linarith
-  have hD2 : (0 : ℝ) < ((k + 3 : ℕ) : ℝ) - 2 := by linarith
+  have hD0 : (0 : ℝ) < ((k + 3 : ℕ) : ℝ) := by linarith only [hD16]
+  have hD2 : (0 : ℝ) < ((k + 3 : ℕ) : ℝ) - 2 := by linarith only [hD16]
   -- Lemma 5.3 and the brackets
   obtain ⟨hA0, hA1⟩ := Coefficient.PhiA_bound B htr hε
   have hBb := Coefficient.PhiB_bound B htr hε
@@ -130,9 +128,9 @@ theorem GB_q :
   set ε := Rqc.PowerSums.ε (Setting.stepC B)
   rw [hy] at hA1
   have hε1 : ε ^ 2 / (4 * (1 - ε)) ≤ 0.2579 * ε ^ 2 := by
-    rw [div_le_iff₀ (by linarith)]; nlinarith [sq_nonneg ε]
+    rw [div_le_iff₀ (by linarith only [hε])]; nlinarith only [hκ0, hε, hκε, sq_nonneg ε]
   have hyD : κ * (D - 1) / D ^ 2 ≤ κ / D := by
-    rw [div_le_div_iff₀ (by positivity) hD0]; nlinarith
+    rw [div_le_div_iff₀ (by positivity) hD0]; nlinarith only [mul_pos hκ0 hD0]
   -- the three `|Φ − κℓ|`
   have P3 : |Coefficient.PhiA B - κ * Coefficient.ellA D| ≤ 3.67 * (q * κ / D ^ 2) + 0.2579 * ε ^ 2 * (κ / D) := by
     have e : Coefficient.PhiA B - κ * Coefficient.ellA D
@@ -142,8 +140,8 @@ theorem GB_q :
     refine (abs_add_le _ _).trans ?_
     rw [abs_of_nonneg hA0]
     have h1 : ε ^ 2 / (4 * (1 - ε)) * (κ * (D - 1) / D ^ 2) ≤ 0.2579 * ε ^ 2 * (κ / D) :=
-      mul_le_mul hε1 hyD (div_nonneg (mul_nonneg hκ0.le (by linarith)) (by positivity)) (by positivity)
-    linarith
+      mul_le_mul hε1 hyD (div_nonneg (mul_nonneg hκ0.le (by linarith only [hD16])) (by positivity)) (by positivity)
+    linarith only [b1, hA1, h1]
   have P21 : |Coefficient.PhiB B + Coefficient.PhiC B - κ * (Coefficient.ellB D + Coefficient.ellC D)|
       ≤ 4.47 * (q * κ / D ^ 2) + 3.43 * ε ^ 2 * (κ / D) := by
     have e : Coefficient.PhiB B + Coefficient.PhiC B - κ * (Coefficient.ellB D + Coefficient.ellC D)
@@ -167,7 +165,7 @@ theorem GB_q :
           (Rqc.DiagMoments.h3 (k + 3) (Setting.stepC B) / 3
             + 3 / 2 * Rqc.DiagMoments.k3 (k + 3) (Setting.stepC B) - Rqc.DiagMoments.g3 (k + 3) (Setting.stepC B))
     have e2 : ε ^ 2 * (κ / D) = ε ^ 2 * (κ / D) := rfl
-    linarith
+    linarith only [b2, b3, hBb, hCb, h1, h2]
   have P111 : |Coefficient.PhiD B - κ * Coefficient.ellD D| ≤ 4.9 * (q * κ / D ^ 2) + 9.9 * ε ^ 2 * (κ / D) := by
     have e : Coefficient.PhiD B - κ * Coefficient.ellD D
         = (Coefficient.PhiD B - κ * Coefficient.ellD D
@@ -179,31 +177,31 @@ theorem GB_q :
             - Rqc.DiagMoments.h3 (k + 3) (Setting.stepC B) / 6) := by ring
     rw [e]
     refine (abs_add_le _ _).trans ?_
-    linarith
+    linarith only [b4, hDb]
   -- the `τ|ℓ|`
   have L3 : |κ * t * Coefficient.ellA D| ≤ 2.5 * (κ * t / D) := by
     unfold Coefficient.ellA
-    rw [abs_of_nonneg (by have : 0 ≤ 5 * (D - 1) / (2 * D ^ 2) := div_nonneg (by linarith) (by positivity)
+    rw [abs_of_nonneg (by have : 0 ≤ 5 * (D - 1) / (2 * D ^ 2) := div_nonneg (by linarith only [hD16]) (by positivity)
                           positivity)]
     have e : κ * t * (5 * (D - 1) / (2 * D ^ 2)) = 2.5 * (κ * t / D) * ((D - 1) / D) := by
       field_simp; ring
     rw [e]
-    exact mul_le_of_le_one_right (by positivity) (by rw [div_le_one hD0]; linarith)
+    exact mul_le_of_le_one_right (by positivity) (by rw [div_le_one hD0]; linarith only [])
   have L21 : |κ * t * (Coefficient.ellB D + Coefficient.ellC D)| ≤ 1 * (κ * t / D) := by
     unfold Coefficient.ellB Coefficient.ellC
     have e : κ * t * (-(1 / D) * (1 / 2 + 5 / (2 * D)) + 1 / D * (3 / 2 - 5 / (2 * D)))
         = (κ * t / D) * ((D - 5) / D) := by field_simp; ring
-    rw [e, abs_mul, abs_of_nonneg (by positivity), abs_of_nonneg (div_nonneg (by linarith) hD0.le)]
+    rw [e, abs_mul, abs_of_nonneg (by positivity), abs_of_nonneg (div_nonneg (by linarith only [hD16]) hD0.le)]
     rw [one_mul]
-    exact mul_le_of_le_one_right (by positivity) (by rw [div_le_one hD0]; linarith)
+    exact mul_le_of_le_one_right (by positivity) (by rw [div_le_one hD0]; linarith only [])
   have L111 : |κ * t * Coefficient.ellD D| ≤ 1.65625 * (κ * t / D) := by
     unfold Coefficient.ellD
     have e : κ * t * (-(1 / D) * (3 / 2 + 5 / (2 * D))) = -((κ * t / D) * (3 / 2 + 5 / (2 * D))) := by
       ring
     rw [e, abs_neg, abs_of_nonneg (by positivity), mul_comm 1.65625]
     refine mul_le_mul_of_nonneg_left ?_ (by positivity)
-    have : 5 / (2 * D) ≤ 5 / 32 := div_le_div_of_nonneg_left (by norm_num) (by norm_num) (by linarith)
-    linarith
+    have : 5 / (2 * D) ≤ 5 / 32 := div_le_div_of_nonneg_left (by norm_num) (by norm_num) (by linarith only [hD16])
+    linarith only [this]
   -- `E/ζ`
   have M3 : exp (κ * t * Coefficient.Lam3 D) / OneStep.zeta3 B ≤ 1.4557 := by
     have := bg_M (exp_pos _).le hE3 one_pos hz3; simpa using this
@@ -213,11 +211,11 @@ theorem GB_q :
     (bg_M (exp_pos _).le hE111 (by norm_num) hz111).trans (by norm_num)
   -- the three groups
   have d3 := bg_deriv (Φ := Coefficient.PhiA B) (κ := κ) (ℓ := Coefficient.ellA D) ht
-    (by linarith : (0 : ℝ) < OneStep.zeta3 B) (exp_pos _).le h3X
+    (by linarith only [hz3] : (0 : ℝ) < OneStep.zeta3 B) (exp_pos _).le h3X
   have d21 := bg_deriv (Φ := Coefficient.PhiB B + Coefficient.PhiC B) (κ := κ) (ℓ := Coefficient.ellB D + Coefficient.ellC D) ht
-    (by linarith : (0 : ℝ) < OneStep.zeta21 B) (exp_pos _).le h21X
+    (by linarith only [hz21] : (0 : ℝ) < OneStep.zeta21 B) (exp_pos _).le h21X
   have d111 := bg_deriv (Φ := Coefficient.PhiD B) (κ := κ) (ℓ := Coefficient.ellD D) ht
-    (by linarith : (0 : ℝ) < OneStep.zeta111 B) (exp_pos _).le h111X
+    (by linarith only [hz111] : (0 : ℝ) < OneStep.zeta111 B) (exp_pos _).le h111X
   have g3 := bg_GB_scalar (n := Coefficient.nW3 D) (τ := κ * t) (D := D) (q := q) (κ := κ) (ε := ε)
     (cn := 0.1993) (cnq := 0.3986) (cM := 1.4557) (c := 3.67) (r := 0.2579) (lb := 2.5) (aq := 2)
     (aκ := 9) (o := 3) (fe := 1 / (1 - 0.0007)) hD16 hτ0 hτd' hq0 hκ0.le hκε n30 n3 n3q
@@ -227,13 +225,13 @@ theorem GB_q :
   have g21 := bg_GB_scalar (n := Coefficient.nW21 D) (τ := κ * t) (D := D) (q := q) (κ := κ) (ε := ε)
     (cn := 1 / 3) (cnq := 1 / 3) (cM := 1.00011) (c := 4.47) (r := 3.43) (lb := 1) (aq := 1)
     (aκ := 0.036) (o := 0.2) (fe := 1 / (1 - 0.0007)) hD16 hτ0 hτd' hq0 hκ0.le hκε n210 n21 n21q
-    (div_nonneg (exp_pos _).le (by linarith)) M21 h210 h21a h21s (by positivity) (bg_P ht0 P21)
+    (div_nonneg (exp_pos _).le (by linarith only [hz21])) M21 h210 h21a h21s (by positivity) (bg_P ht0 P21)
     (abs_nonneg _) L21 (abs_nonneg _) ho21 (by norm_num) (by norm_num) (by norm_num) (by norm_num)
     (by norm_num) (by norm_num) (by norm_num)
   have g111 := bg_GB_scalar (n := Coefficient.nW111 D) (τ := κ * t) (D := D) (q := q) (κ := κ) (ε := ε)
     (cn := 1 / 6) (cnq := 1 / 3) (cM := 1.00021) (c := 4.9) (r := 9.9) (lb := 1.65625)
     (aq := 2 * (D + 1) / (D - 2)) (aκ := 10.2) (o := 3.2) (fe := 1 / (1 - 0.0007)) hD16 hτ0 hτd'
-    hq0 hκ0.le hκε n1110 n111 n111q (div_nonneg (exp_pos _).le (by linarith)) M111 h1110 h111a
+    hq0 hκ0.le hκε n1110 n111 n111q (div_nonneg (exp_pos _).le (by linarith only [hz111])) M111 h1110 h111a
     h111s (by positivity) (bg_P ht0 P111) (abs_nonneg _) L111 (abs_nonneg _) ho111 (by norm_num)
     (by norm_num) (by norm_num) (by positivity) (by norm_num) (by norm_num) (by norm_num)
   have ab : ∀ n X Y : ℝ, 0 ≤ n → |X| ≤ Y → |n * X| ≤ n * Y := fun n X Y hn h => by
@@ -245,7 +243,6 @@ theorem GB_q :
   · norm_num
 
 set_option linter.unusedSectionVars false in
-set_option maxHeartbeats 1600000 in
 theorem GC_q :
     |Coefficient.GC B t| ≤ ((k + 3 : ℕ) : ℝ) ^ 3
       * (Coefficient.tau3 B t * Coefficient.qq (Setting.stepC B) / ((k + 3 : ℕ) : ℝ) ^ 2 * 0.551
@@ -260,7 +257,7 @@ theorem GC_q :
     unfold Coefficient.qq; rw [div_le_iff₀ hp2]; exact Rqc.PowerSums.abs_p3_le _
   have hτd' : Rqc.PowerSums.κ (k + 3) (Setting.stepC B) * t ≤ ((k + 3 : ℕ) : ℝ) / 8 := hτd
   have ht0 : (0 : ℝ) ≤ t := Nat.cast_nonneg t
-  have hD0 : (0 : ℝ) < ((k + 3 : ℕ) : ℝ) := by linarith
+  have hD0 : (0 : ℝ) < ((k + 3 : ℕ) : ℝ) := by linarith only [hD16]
   have hE := Coefficient.PsiE_bound B htr hd hε
   obtain ⟨-, -, -, -, b5⟩ := Coefficient.brackets_le (Setting.stepC B) hd hp2
   unfold Rqc.DiagMoments.omg at hE
@@ -270,8 +267,8 @@ theorem GC_q :
   set κ := Rqc.PowerSums.κ (k + 3) (Setting.stepC B)
   set q := Coefficient.qq (Setting.stepC B)
   set ε := Rqc.PowerSums.ε (Setting.stepC B)
-  have hε2 : ε ^ 2 ≤ 1 / 1089 := by nlinarith
-  have hκs : κ ≤ 0.000922 := by nlinarith
+  have hε2 : ε ^ 2 ≤ 1 / 1089 := by nlinarith only [hq0, hε, hqε]
+  have hκs : κ ≤ 0.000922 := by nlinarith only [hκ0, hκε, hε2]
   have hq : q ≤ 1 / 33 := hqε.trans hε
   set Eb := 2 * (q * κ / D ^ 2) + 7.4 * ε ^ 2 * (κ / D) with hEb
   have hEr : |Coefficient.Psi11 B 2 - (1 + κ * (-(D + 3) / D ^ 2))| ≤ Eb := by
@@ -279,7 +276,7 @@ theorem GC_q :
         = (Coefficient.Psi11 B 2 - (1 + κ * (-(D + 3) / D ^ 2))
             - (Rqc.DiagMoments.k3 (k + 3) (Setting.stepC B) - 2 * Rqc.DiagMoments.g3 (k + 3) (Setting.stepC B)))
           + (Rqc.DiagMoments.k3 (k + 3) (Setting.stepC B) - 2 * Rqc.DiagMoments.g3 (k + 3) (Setting.stepC B)) := by ring
-    rw [e]; refine (abs_add_le _ _).trans ?_; rw [hEb]; linarith
+    rw [e]; refine (abs_add_le _ _).trans ?_; rw [hEb]; linarith only [b5, hE]
   have hLE : |κ * (-(D + 3) / D ^ 2)| = κ / D * ((D + 3) / D) := by
     rw [neg_div, mul_neg, abs_neg, abs_of_nonneg (by positivity)]; field_simp
   have hsum : |κ * (-(D + 3) / D ^ 2)| + Eb ≤ κ / D * 1.19883 := by
@@ -288,12 +285,12 @@ theorem GC_q :
         = κ / D * ((D + 3) / D + 2 * q / D + 7.4 * ε ^ 2) := by field_simp; ring
     rw [e]
     refine mul_le_mul_of_nonneg_left ?_ (by positivity)
-    have h1 : (D + 3) / D ≤ 19 / 16 := by rw [div_le_iff₀ hD0]; linarith
+    have h1 : (D + 3) / D ≤ 19 / 16 := by rw [div_le_iff₀ hD0]; linarith only [hD16]
     have h2 : 2 * q / D ≤ 2 * (1 / 33) / 16 := by
-      rw [div_le_div_iff₀ hD0 (by norm_num)]; nlinarith
-    nlinarith
+      rw [div_le_div_iff₀ hD0 (by norm_num)]; nlinarith only [hD16, hε, hqε]
+    nlinarith only [hκ0, hκε, hε2, h1, h2]
   have hκD : κ / D ≤ 0.000922 / 16 := by
-    rw [div_le_div_iff₀ hD0 (by norm_num)]; nlinarith
+    rw [div_le_div_iff₀ hD0 (by norm_num)]; nlinarith only [hD16, hκ0, hκε, hε2]
   set δb := κ * t / D ^ 2 * (2 * q + 1.4372 * κ) + 7.4 * ε ^ 2 * (κ * t / D) with hδb
   have hδ : (t : ℝ) * (Eb + (|κ * (-(D + 3) / D ^ 2)| + Eb) ^ 2) ≤ δb := by
     have h0 : 0 ≤ |κ * (-(D + 3) / D ^ 2)| + Eb := by positivity
@@ -302,45 +299,45 @@ theorem GC_q :
       have e : (t : ℝ) * (κ / D * 1.19883) ^ 2 = κ * t / D ^ 2 * (1.19883 ^ 2 * κ) := by
         field_simp
       rw [e]
-      exact mul_le_mul_of_nonneg_left (by nlinarith) (by positivity)
+      exact mul_le_mul_of_nonneg_left (by nlinarith only [hκ0]) (by positivity)
     have h3 := mul_le_mul_of_nonneg_left h1 ht0
     have e : (t : ℝ) * Eb = κ * t / D ^ 2 * (2 * q) + 7.4 * ε ^ 2 * (κ * t / D) := by
       rw [hEb]; field_simp
-    rw [hδb]; nlinarith
+    rw [hδb]; nlinarith only [h2, h3, e]
   have hs : |κ * (-(D + 3) / D ^ 2)| + Eb ≤ 1 / 2 := by
     have := mul_le_mul hκD (le_refl (1.19883 : ℝ)) (by norm_num) (by norm_num)
-    linarith
+    linarith only [hκ0, hκε, hε2, hsum, hκD]
   have hp := bg_pow (ζ := Coefficient.Psi11 B 2) t hEr hs hδ
   have hu : κ * t / D ^ 2 ≤ 1 / 128 := by
-    rw [div_le_iff₀ (by positivity)]; nlinarith
-  have hs8 : κ * t / D ≤ 1 / 8 := by rw [div_le_iff₀ hD0]; linarith
+    rw [div_le_iff₀ (by positivity)]; nlinarith only [hτd, hD16]
+  have hs8 : κ * t / D ≤ 1 / 8 := by rw [div_le_iff₀ hD0]; linarith only [hτd]
   have hδb0 : 0 ≤ δb := by rw [hδb]; positivity
   have hδs : δb ≤ 0.0014 := by
     rw [hδb]
-    have h1 : 2 * q + 1.4372 * κ ≤ 0.0620 := by linarith
+    have h1 : 2 * q + 1.4372 * κ ≤ 0.0620 := by linarith only [hκ0, hε, hκε, hqε, hε2]
     have h2 := mul_le_mul hu h1 (by positivity) (by norm_num)
-    have h3 := mul_le_mul (by linarith : 7.4 * ε ^ 2 ≤ 7.4 / 1089) hs8 (by positivity) (by norm_num)
-    linarith
+    have h3 := mul_le_mul (by linarith only [hε2] : 7.4 * ε ^ 2 ≤ 7.4 / 1089) hs8 (by positivity) (by norm_num)
+    linarith only [hκ0, hκε, hε2, h2, h3]
   have hexp : exp δb ≤ 1 / (1 - 0.0014) := bg_exp_le hδb0 hδs (by norm_num)
   have hEL : exp (κ * t * (-(D + 3) / D ^ 2)) ≤ 1 := by
     rw [exp_le_one_iff]
     have : 0 ≤ κ * t * ((D + 3) / D ^ 2) := by positivity
     have e : κ * t * (-(D + 3) / D ^ 2) = -(κ * t * ((D + 3) / D ^ 2)) := by ring
-    linarith
+    linarith only [this, e]
   have hX : |Coefficient.Psi11 B 2 ^ t - exp (κ * t * (-(D + 3) / D ^ 2))| ≤ δb * (1 / (1 - 0.0014)) := by
     refine hp.trans ?_
     have h1 : δb * exp δb ≤ δb * (1 / (1 - 0.0014)) := mul_le_mul_of_nonneg_left hexp hδb0
     have h2 : 0 ≤ δb * exp δb := by positivity
     calc exp (κ * t * (-(D + 3) / D ^ 2)) * (δb * exp δb) ≤ 1 * (δb * exp δb) :=
           mul_le_mul_of_nonneg_right hEL h2
-      _ ≤ _ := by linarith
+      _ ≤ _ := by linarith only [h1]
   rw [neg_mul, abs_neg, abs_mul, abs_of_nonneg n110]
   have h1 := mul_le_mul n11 hX (abs_nonneg _) (by positivity)
   refine h1.trans ?_
   -- arithmetic
   have hA0 : 0 ≤ κ * t * q / D ^ 2 := by positivity
   have hB1 : κ * t / D ^ 2 * (1.4372 * κ) ≤ 1 / 128 * (1.4372 * (1.004 * ε ^ 2)) :=
-    mul_le_mul hu (by linarith) (by positivity) (by norm_num)
+    mul_le_mul hu (by linarith only [hκε]) (by positivity) (by norm_num)
   have hB2 : 7.4 * ε ^ 2 * (κ * t / D) ≤ 7.4 * ε ^ 2 * (1 / 8) :=
     mul_le_mul_of_nonneg_left hs8 (by positivity)
   have e : 1 / 4 * D ^ 3 * (δb * (1 / (1 - 0.0014)))
@@ -350,7 +347,7 @@ theorem GC_q :
   rw [e]
   apply mul_le_mul_of_nonneg_left _ (by positivity)
   norm_num
-  nlinarith
+  nlinarith only [hκ0, hκε, hA0, hB1, hB2]
 
 end main
 

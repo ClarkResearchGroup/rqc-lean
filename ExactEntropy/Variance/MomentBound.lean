@@ -192,7 +192,6 @@ theorem Gbar_const (d : ℝ) (hd : 2 ≤ d) :
     mul_le_mul h2.le hl1 hl0 (by norm_num)
   nlinarith
 
-set_option maxHeartbeats 2000000 in
 /-- **Assembly of (Bsimple)** from the pieces (pure real arithmetic). -/
 theorem moment_scalar (d τ ε t I E2 E3 Vz G : ℝ) (hd : 16 ≤ d) (hτ : 0 ≤ τ)
     (hε : ε ≤ 1 / 33) (ht : 0 ≤ t)
@@ -220,22 +219,22 @@ theorem moment_scalar (d τ ε t I E2 E3 Vz G : ℝ) (hd : 16 ≤ d) (hτ : 0 �
       + 4 * exp (-2)
   -- the four terms
   have A1 : (1065 / 1000 : ℝ) * (1 + τ) ≤ (1065 / 1000 : ℝ) * ((1 + τ) * e3) := by
-    have := mul_le_mul_of_nonneg_left he3 h1τ.le; nlinarith
+    have := mul_le_mul_of_nonneg_left he3 h1τ.le; linarith only [this]
   have A2 : (2148 / 1000 : ℝ) * 8 * E3 / (1 + τ)
       ≤ (2148 / 1000 : ℝ) * 8 * (183 / 100) * ((1 + τ) * e3) := by
     rw [div_le_iff₀ h1τ]
     have : (2148 / 1000 : ℝ) * 8 * E3 ≤ (2148 / 1000 : ℝ) * 8 * (183 / 100 * (1 + τ) ^ 2 * e3) :=
       mul_le_mul_of_nonneg_left hE3 (by norm_num)
-    nlinarith
+    linarith only [this]
   have A3 : 8 * E2 * L ≤ 8 * L * ((1 + τ) * e3) := by
     have : E2 ≤ (1 + τ) * e3 := hE2.trans (mul_le_mul_of_nonneg_left he13 h1τ.le)
-    nlinarith
+    linarith only [mul_le_mul_of_nonneg_left this hL]
   have hVb := (hV.trans (Vb_le_simple d τ (by linarith) hτ))
   have A4 : 4 * d * G * Vz ≤ τ / d * (2 * Gb) * ((1 + τ) * e3) := by
     have h4 : 4 * d * G * Vz ≤ 4 * d * G * (τ ^ 2 / (2 * d ^ 2) * e1) :=
       mul_le_mul_of_nonneg_left hVb (by positivity)
     have hτ2 : τ ^ 2 * e1 ≤ τ * ((1 + τ) * e3) := by
-      have : τ ^ 2 ≤ τ * (1 + τ) := by nlinarith
+      have : τ ^ 2 ≤ τ * (1 + τ) := by linarith only [hτ]
       calc τ ^ 2 * e1 ≤ τ * (1 + τ) * e3 := mul_le_mul this he13 he1.le (by positivity)
         _ = _ := by ring
     have e : 4 * d * G * (τ ^ 2 / (2 * d ^ 2) * e1) = 2 * G / d * (τ ^ 2 * e1) := by
@@ -257,17 +256,17 @@ theorem moment_scalar (d τ ε t I E2 E3 Vz G : ℝ) (hd : 16 ≤ d) (hτ : 0 �
     linarith
   -- prefactor
   set θτ := d ^ 2 * ε ^ 2 * t / (d ^ 2 - 1)
-  have hd21 : 0 < d ^ 2 - 1 := by nlinarith
+  have hd21 : 0 < d ^ 2 - 1 := by nlinarith only [hd]
   have h1ε : 0 < 1 - ε := by linarith
   have hpre : 8 * t * ε ^ 2 / (1 - ε) ^ 2 ≤ 8 * (33 / 32) ^ 2 * θτ := by
     have hθ : t * ε ^ 2 ≤ θτ := by
       simp only [θτ]
-      rw [le_div_iff₀ hd21]; nlinarith [mul_nonneg ht (sq_nonneg ε)]
+      rw [le_div_iff₀ hd21]; linarith only [mul_nonneg ht (sq_nonneg ε)]
     rw [div_le_iff₀ (by positivity)]
     have h32 : 1 ≤ (33 / 32) ^ 2 * (1 - ε) ^ 2 := by
       have : (32 / 33 : ℝ) ≤ 1 - ε := by linarith
       have := pow_le_pow_left₀ (by norm_num) this 2
-      nlinarith
+      linarith only [this]
     have hθ0 : 0 ≤ θτ := (mul_nonneg ht (sq_nonneg ε)).trans hθ
     calc 8 * t * ε ^ 2 = 8 * (t * ε ^ 2) := by ring
       _ ≤ 8 * θτ := by linarith
@@ -283,7 +282,7 @@ theorem moment_scalar (d τ ε t I E2 E3 Vz G : ℝ) (hd : 16 ≤ d) (hτ : 0 �
         + (2148 / 1000 : ℝ) * 8 * (183 / 100)) + 8 * (33 / 32) ^ 2 * 8 * L
         + τ / d * (2 * (8 * (33 / 32) ^ 2) * Gb) := by simp only [Q]; ring
     rw [e]
-    have h2 : 8 * (33 / 32) ^ 2 * 8 * L ≤ 68.1 * L := by nlinarith
+    have h2 : 8 * (33 / 32) ^ 2 * 8 * L ≤ 68.1 * L := by linarith only [hL]
     have h3 : 8 * (33 / 32) ^ 2 * ((1065 / 1000 : ℝ) + (2148 / 1000 : ℝ) * 8 * (183 / 100))
         ≤ (277 : ℝ) := by norm_num
     linarith

@@ -66,7 +66,6 @@ private theorem bulk_S2 {d : ℕ} (hd : 3 ≤ d) {ξ l : ℝ} (hξ : 0 < ξ) (hl
     (fun j => mul_nonneg (Nat.cast_nonneg j) (exp_pos _).le)
   exact (mul_le_mul_of_nonneg_left h (by positivity)).trans (sum_S2 hξ hl (d - 1))
 
-set_option maxHeartbeats 400000 in
 /-- the pointwise bound of Prop. 6.1 (one `m`), in plain real variables:
 `ξ = τ/d`, `t2 = τ/d²`, `j = m − 1`, `x = x_m = ξj`, `z = z_m = e^{−x}`. -/
 private theorem bulk_point {ι : Type*} [Fintype ι]
@@ -107,7 +106,7 @@ private theorem bulk_point {ι : Type*} [Fintype ι]
   have hE1 : E ≤ 1 := by
     rw [hE, exp_le_one_iff]
     have : 0 ≤ (1 - νs) * ξ * j := mul_nonneg (mul_nonneg hl1.le hξ0.le) hj0
-    linarith
+    linarith only [this]
   have hz0 : 0 < exp (-(ξ * j)) := exp_pos _
   have hb0 : 0 ≤ b := le_trans (abs_nonneg _) hbm
   have hWxσ : W * (ξ * j) * σ ≤ 1.016 * t2 * j := by
@@ -117,7 +116,7 @@ private theorem bulk_point {ι : Type*} [Fintype ι]
       rw [ht2]; field_simp
     have h3 : 1.016 * t2 * j * (W * j) ≤ 1.016 * t2 * j * 1 :=
       mul_le_mul_of_nonneg_left hWm (by positivity)
-    linarith
+    linarith only [h1, h2, h3]
   have hρ : ∀ i, t2 * (A i * q + Bc i) ≤ r := fun i => hr ▸
     mul_le_mul_of_nonneg_left (add_le_add (mul_le_mul_of_nonneg_right (hA i).2 hq0) (hBc i).2) ht20
   have hρ0 : ∀ i, 0 ≤ t2 * (A i * q + Bc i) := fun i =>
@@ -129,7 +128,7 @@ private theorem bulk_point {ι : Type*} [Fintype ι]
     intro i
     have he := hεb i
     have hexp : exp (-(ξ * j)) * exp |ε i| ≤ 1.001 * E := by
-      have hle : |ε i| ≤ ξ * j * νs + r := by linarith [hν i, hρ i]
+      have hle : |ε i| ≤ ξ * j * νs + r := by linarith only [he, hν i, hρ i]
       calc exp (-(ξ * j)) * exp |ε i| ≤ exp (-(ξ * j)) * exp (ξ * j * νs + r) := by
             gcongr
         _ = E * exp r := by rw [hE, ← exp_add, ← exp_add]; congr 1; ring
@@ -170,7 +169,7 @@ private theorem bulk_point {ι : Type*} [Fintype ι]
       have e2 : 1.001 * t2 * q * (|c i| * Θ i * A i) + 1.001 * t2 * (|c i| * Θ i * Bc i)
           = 1.001 * (1 * (|c i| * Θ i * (t2 * (A i * q + Bc i)))) := by ring
       rw [e1, add_assoc, e2]
-      linarith
+      linarith only [h1]
     refine (Finset.sum_le_sum fun i _ => step i).trans ?_
     rw [Finset.sum_add_distrib, Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.mul_sum,
       ← Finset.mul_sum]
@@ -178,16 +177,16 @@ private theorem bulk_point {ι : Type*} [Fintype ι]
     have h2 := mul_le_mul_of_nonneg_left hsum_A (by positivity : (0 : ℝ) ≤ 1.001 * t2 * q)
     have h3 := mul_le_mul_of_nonneg_left hsum_B (by positivity : (0 : ℝ) ≤ 1.001 * t2)
     have e : 1.001 * t2 * (q * KA + KB) = 1.001 * t2 * q * KA + 1.001 * t2 * KB := by ring
-    rw [e]; linarith
+    rw [e]; linarith only [h1, h2, h3]
   have hzD2 : exp (-(ξ * j)) * |B - BB| ≤ 1.001 * E * (ξ * j * νs + r) * KΘ := by
     refine hzD0.trans ?_
     have step : ∀ i, |c i| * Θ i * (1.001 * E * (ξ * j * nu i + t2 * (A i * q + Bc i)))
         ≤ 1.001 * E * (ξ * j * νs + r) * (|c i| * Θ i) := by
       intro i
-      have h1 : ξ * j * nu i + t2 * (A i * q + Bc i) ≤ ξ * j * νs + r := by linarith [hν i, hρ i]
+      have h1 : ξ * j * nu i + t2 * (A i * q + Bc i) ≤ ξ * j * νs + r := by linarith only [hν i, hρ i]
       have := mul_le_mul_of_nonneg_left h1
         (mul_nonneg (mul_nonneg (by norm_num) hE0.le) (hsnn i) : (0 : ℝ) ≤ 1.001 * E * (|c i| * Θ i))
-      linarith [show |c i| * Θ i * (1.001 * E * (ξ * j * nu i + t2 * (A i * q + Bc i)))
+      linarith only [this, show |c i| * Θ i * (1.001 * E * (ξ * j * nu i + t2 * (A i * q + Bc i)))
         = 1.001 * E * (|c i| * Θ i) * (ξ * j * nu i + t2 * (A i * q + Bc i)) by ring,
         show 1.001 * E * (ξ * j * νs + r) * (|c i| * Θ i)
         = 1.001 * E * (|c i| * Θ i) * (ξ * j * νs + r) by ring]
@@ -214,7 +213,7 @@ private theorem bulk_point {ι : Type*} [Fintype ι]
   have hexpη : exp (-(ξ * j)) * exp (ξ * j * ηb) = exp (-((1 - ηb) * (ξ * j))) := by
     rw [← exp_add]; congr 1; ring
   have hzle : exp (-(ξ * j)) ≤ exp (-((1 - ηb) * (ξ * j))) := by
-    apply exp_le_exp.mpr; nlinarith [mul_nonneg hη0 hx0]
+    apply exp_le_exp.mpr; linarith only [mul_nonneg hη0 hx0]
   have T1 : W * (|ζ - exp (-(ξ * j)) * (1 + qsv * (ξ * j) * σ)| * |BB|)
       ≤ ξ * exp (-((1 - ηb) * (ξ * j))) * (cc + ξ * j * ηb ^ 2 / 2) * b := by
     have h1 : |ζ - exp (-(ξ * j)) * (1 + qsv * (ξ * j) * σ)| * |BB|
@@ -228,7 +227,7 @@ private theorem bulk_point {ι : Type*} [Fintype ι]
     have h3 : exp (-(ξ * j)) * cc + exp (-((1 - ηb) * (ξ * j))) * (ξ * j * ηb ^ 2 / 2)
         ≤ exp (-((1 - ηb) * (ξ * j))) * (cc + ξ * j * ηb ^ 2 / 2) := by
       have := mul_le_mul_of_nonneg_right hzle hc0
-      linarith [show exp (-((1 - ηb) * (ξ * j))) * (cc + ξ * j * ηb ^ 2 / 2)
+      linarith only [this, show exp (-((1 - ηb) * (ξ * j))) * (cc + ξ * j * ηb ^ 2 / 2)
         = exp (-((1 - ηb) * (ξ * j))) * cc
           + exp (-((1 - ηb) * (ξ * j))) * (ξ * j * ηb ^ 2 / 2) by ring]
     have h4 : 0 ≤ exp (-(ξ * j)) * cc + exp (-((1 - ηb) * (ξ * j))) * (ξ * j * ηb ^ 2 / 2) := by
@@ -258,13 +257,13 @@ private theorem bulk_point {ι : Type*} [Fintype ι]
     have e1 : W * (1.001 * E * (ξ * j) * Kν + 1.001 * t2 * (q * KA + KB))
         = W * (ξ * j) * (1.001 * E * Kν) + 1.001 * t2 * (q * KA + KB) * W := by ring
     have e2 : ξ * (1.001 * E * Kν) = 1.001 * Kν * (ξ * E) := by ring
-    linarith
+    linarith only [h, h2, e1, e2]
   have T4 : W * (|ζ - exp (-(ξ * j))| * |B - BB|)
       ≤ 1.001 * ηb * KΘ * (νs * (ξ ^ 2 * (j * E2)) + r * (ξ * E2)) := by
     have hA1 : |ζ - exp (-(ξ * j))| * |B - BB|
         ≤ (ξ * j * ηb * exp (ξ * j * ηb)) * (exp (-(ξ * j)) * |B - BB|) := by
       have := mul_le_mul_of_nonneg_right hdr2 (abs_nonneg (B - BB))
-      linarith [show exp (-(ξ * j)) * (ξ * j) * ηb * exp (ξ * j * ηb) * |B - BB|
+      linarith only [this, show exp (-(ξ * j)) * (ξ * j) * ηb * exp (ξ * j * ηb) * |B - BB|
         = (ξ * j * ηb * exp (ξ * j * ηb)) * (exp (-(ξ * j)) * |B - BB|) by ring]
     have hA2 := mul_le_mul_of_nonneg_left hzD2
       (by positivity : (0 : ℝ) ≤ ξ * j * ηb * exp (ξ * j * ηb))
@@ -278,16 +277,15 @@ private theorem bulk_point {ι : Type*} [Fintype ι]
         mul_nonneg (mul_nonneg (mul_nonneg (mul_nonneg (by norm_num) hη0) hKΘ0) hE20.le)
           (add_nonneg (mul_nonneg hx0 hνs0) hr0)
       have := mul_le_mul_of_nonneg_right hWx hX
-      linarith [show W * ((ξ * j) * (1.001 * ηb * KΘ * E2 * (ξ * j * νs + r)))
+      linarith only [this, show W * ((ξ * j) * (1.001 * ηb * KΘ * E2 * (ξ * j * νs + r)))
         = W * (ξ * j) * (1.001 * ηb * KΘ * E2 * (ξ * j * νs + r)) by ring]
     have h5 := mul_le_mul_of_nonneg_left (hA1.trans hA2) hW0
     have e2 : ξ * (1.001 * ηb * KΘ * E2 * (ξ * j * νs + r))
         = 1.001 * ηb * KΘ * (νs * (ξ ^ 2 * (j * E2)) + r * (ξ * E2)) := by ring
-    linarith
+    linarith only [h5, hB, e2]
   have h := mul_le_mul_of_nonneg_left hdec hW0
   rw [mul_add, mul_add, mul_add] at h
-  linarith
-
+  linarith only [h, T1, T2, T3, T4]
 
 set_option linter.unusedVariables false in
 /-- **Proposition 6.1** (bulk comparison) -/

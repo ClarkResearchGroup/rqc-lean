@@ -273,13 +273,13 @@ theorem mom_abstract (Z G m2 : Ω → ℝ) (hZm : Measurable Z)
     have hA0 : 0 ≤ |Z ω - 1| * (Z ω - 1) ^ 2 := by positivity
     have h4 : 0 ≤ (Z ω - 1) ^ 4 := by positivity
     by_cases hω : 1 / 2 ≤ Z ω
-    · have hr := cub_r3_le (Z ω - 1) (by linarith)
+    · have hr := cub_r3_le (Z ω - 1) (by linarith only [hω])
       rw [show 1 + (Z ω - 1) = Z ω by ring, e3] at hr
       obtain ⟨hg1, hg2⟩ := hgood ω hω
       have he : 0 ≤ 2 / exp 1 := by positivity
       have hG : |G ω| ≤ 2 / exp 1 + 2 * √2 * √(m2 ω) := by
         have : 0 ≤ 2 * √2 * √(m2 ω) := by positivity
-        rw [abs_le]; constructor <;> linarith
+        rw [abs_le]; constructor <;> linarith only [hg1, this, hg2, he]
       have hGζ : |G ω| * (|Z ω - 1| * (Z ω - 1) ^ 2)
           ≤ (2 / exp 1 + 2 * √2 * √(m2 ω)) * (|Z ω - 1| * (Z ω - 1) ^ 2) :=
         mul_le_mul_of_nonneg_right hG hA0
@@ -289,18 +289,18 @@ theorem mom_abstract (Z G m2 : Ω → ℝ) (hZm : Measurable Z)
           = 2 / 3 * (|Z ω - 1| * (Z ω - 1) ^ 2)
             + (2 / exp 1 + 2 * √2 * √(m2 ω)) * (|Z ω - 1| * (Z ω - 1) ^ 2) := by
         rw [hc1, hc2]; ring
-      linarith
+      linarith only [hr, hGζ, hc3', this]
     · push Not at hω
       have hZ0 := hZpos ω
       have hlz : Real.log z0 ≤ Real.log (Z ω) := Real.log_le_log hz0 (hZb ω)
-      have hl0 : Real.log (Z ω) ≤ 0 := Real.log_nonpos hZ0.le (by linarith)
-      have hζ1 : Z ω - 1 < -1 / 2 := by linarith
-      have hsq1 : (Z ω - 1) ^ 2 ≤ 1 := by nlinarith
-      have hsq2 : 1 / 4 ≤ (Z ω - 1) ^ 2 := by nlinarith
-      have h16 : 1 ≤ 16 * (Z ω - 1) ^ 4 := by nlinarith
+      have hl0 : Real.log (Z ω) ≤ 0 := Real.log_nonpos hZ0.le (by linarith only [hω, hZ0])
+      have hζ1 : Z ω - 1 < -1 / 2 := by linarith only [hω]
+      have hsq1 : (Z ω - 1) ^ 2 ≤ 1 := by nlinarith only [hω, hZ0]
+      have hsq2 : 1 / 4 ≤ (Z ω - 1) ^ 2 := by nlinarith only [hω]
+      have h16 : 1 ≤ 16 * (Z ω - 1) ^ 4 := by nlinarith only [hsq2]
       have hr : |Real.log (Z ω) - (Z ω - 1) + (Z ω - 1) ^ 2 / 2| ≤ Λ0 + 3 / 2 := by
-        rw [abs_le]; constructor <;> linarith
-      have habs1 : |Z ω - 1| ≤ 1 := by rw [abs_le]; constructor <;> linarith
+        rw [abs_le]; constructor <;> linarith only [hΛ, hω, hZ0, hlz, hsq2, hΛ0, hl0, hsq1]
+      have habs1 : |Z ω - 1| ≤ 1 := by rw [abs_le]; constructor <;> linarith only [hZ0, hω]
       have hA1 : |Z ω - 1| * (Z ω - 1) ^ 2 ≤ 1 := by
         calc |Z ω - 1| * (Z ω - 1) ^ 2 ≤ 1 * 1 :=
               mul_le_mul habs1 hsq1 (sq_nonneg _) zero_le_one
@@ -311,10 +311,10 @@ theorem mom_abstract (Z G m2 : Ω → ℝ) (hZm : Measurable Z)
           _ = L := by ring
       rw [hGabs]
       have hc3' : L + Λ0 + 3 / 2 ≤ c3 * (Z ω - 1) ^ 4 := by
-        rw [hc3]; nlinarith
+        rw [hc3]; nlinarith only [hΛ0, hL0, h16]
       have hB1 : 0 ≤ c1 * (|Z ω - 1| * (Z ω - 1) ^ 2) := mul_nonneg hc10 hA0
       have hB2 : 0 ≤ c2 * (√(m2 ω) * |Z ω - 1| * (Z ω - 1) ^ 2) := by positivity
-      linarith
+      linarith only [hr, hGζ, hc3', hB1, hB2]
   -- Cauchy–Schwarz steps
   have hζ2i' : Integrable (fun ω => |Z ω - 1| ^ 2) μ :=
     hZ2.congr (Filter.Eventually.of_forall fun ω => (sq_abs _).symm)
@@ -397,7 +397,7 @@ theorem mom_abstract (Z G m2 : Ω → ℝ) (hZm : Measurable Z)
       = c1 * √(V * U) + c2 * (√(√ℳ) * (√U * √(√U))) + c3 * U := by
     rw [hc1, hc2, hc3]; ring
   rw [hR]
-  linarith
+  linarith only [hsum, hab1, hab2, hfin]
 
 end abstract
 
@@ -442,7 +442,6 @@ theorem Mb_le_MT (d τ ε : ℝ) (hd : 16 ≤ d) (hτ : 0 ≤ τ) (hτd : τ ≤
       + 33 / 5 * τ * ε * Real.exp (13 * τ * ε / d ^ 2) := by positivity
   exact mul_le_mul hexp hbr hbr0 (exp_pos _).le
 
-set_option maxHeartbeats 1000000 in
 /-- Prop. 2.3, polynomial form (l. 189–192): `𝒱 ≤ 0.5666τ²/d²`, `ℳ ≤ M_τ`, `12.3ε ≤ 0.373`, so
 `𝒰 ≤ s_τ²M_τ/d⁴`; `√(𝒱𝒰) ≤ 0.7528τs_τ√M_τ/d³`, `ℳ^{1/4}𝒰^{3/4} ≤ s_τ^{3/2}M_τ/d³`,
 `16(Λ₀ + 3/2)𝒰 ≤ (Λ₀ + 3/2)s_τ²M_τ/d³` (`16 ≤ d`), `16(1+Λ₀) + Λ₀ + 1.5 ≤ 17.5 + 8.7τ`,
@@ -453,7 +452,7 @@ theorem mom_scalar (d τ ε Λ0 : ℝ) (hd : 16 ≤ d) (hτ : 0 ≤ τ) (hτd : 
         + 2 * √2 * √(√(FluctSimple.Mb d τ ε)) * (√(Covariance.Ub d τ ε) * √(√(Covariance.Ub d τ ε)))
         + 16 * (d * (1 + Λ0) + Λ0 + 3 / 2) * Covariance.Ub d τ ε
       ≤ Rm τ / d ^ 3 := by
-  have hd0 : 0 < d := by linarith
+  have hd0 : 0 < d := by linarith only [hd]
   have hsτ : 0 ≤ √τ := Real.sqrt_nonneg _
   set a := 3.25 * τ + 12.3 * ε * √τ with ha
   set s := sT τ with hs
@@ -461,7 +460,7 @@ theorem mom_scalar (d τ ε Λ0 : ℝ) (hd : 16 ≤ d) (hτ : 0 ≤ τ) (hτd : 
   set T := MT τ with hT
   have hsdef : s = 3.25 * τ + 0.373 * √τ := rfl
   have ha0 : 0 ≤ a := by positivity
-  have has : a ≤ s := by rw [hsdef]; nlinarith [mul_le_mul_of_nonneg_right hε hsτ]
+  have has : a ≤ s := by rw [hsdef]; nlinarith only [hε, hsτ, ha, mul_le_mul_of_nonneg_right hε hsτ]
   have hs0 : 0 ≤ s := ha0.trans has
   have hM0 : 0 ≤ M := by rw [hM]; unfold FluctSimple.Mb; positivity
   have hMT : M ≤ T := Mb_le_MT d τ ε hd hτ hτd hε0 hε
@@ -486,9 +485,9 @@ theorem mom_scalar (d τ ε Λ0 : ℝ) (hd : 16 ≤ d) (hτ : 0 ≤ τ) (hτd : 
         _ = 0.5667 * (τ ^ 2 * s ^ 2 * T / d ^ 6) := by
             rw [hU']; field_simp
     have hX : 0 ≤ τ ^ 2 * s ^ 2 * T / d ^ 6 := by positivity
-    rw [e1]; nlinarith
+    rw [e1]; nlinarith only [e1, e2]
   have he : (2 : ℝ) / exp 1 ≤ 0.7358 := by
-    rw [div_le_iff₀ (exp_pos 1)]; linarith [Real.exp_one_gt_d9]
+    rw [div_le_iff₀ (exp_pos 1)]; linarith only [Real.exp_one_gt_d9]
   have hc0 : 0 ≤ 2 / 3 + 2 / exp 1 := by positivity
   have hT1 : (2 / 3 + 2 / exp 1) * √(FluctSimple.Vb d τ * Covariance.Ub d τ ε)
       ≤ 1.06 * τ * s * √T / d ^ 3 := by
@@ -498,7 +497,7 @@ theorem mom_scalar (d τ ε Λ0 : ℝ) (hd : 16 ≤ d) (hτ : 0 ≤ τ) (hτd : 
           mul_le_mul_of_nonneg_left hT1a hc0
       _ = ((2 / 3 + 2 / exp 1) * 0.7528) * (τ * s * √T / d ^ 3) := by ring
       _ ≤ 1.06 * (τ * s * √T / d ^ 3) := by
-          apply mul_le_mul_of_nonneg_right _ hX; nlinarith
+          apply mul_le_mul_of_nonneg_right _ hX; nlinarith only [he]
       _ = 1.06 * τ * s * √T / d ^ 3 := by ring
   -- term 2
   have hT2a : √(√M) * (√(Covariance.Ub d τ ε) * √(√(Covariance.Ub d τ ε))) ≤ √(√T) * (√U' * √(√U')) := by
@@ -519,7 +518,7 @@ theorem mom_scalar (d τ ε Λ0 : ℝ) (hd : 16 ≤ d) (hτ : 0 ≤ τ) (hτd : 
     field_simp
   have h2s : 2 * √2 ≤ 2.83 := by
     have : √2 ≤ 1.415 := by rw [Real.sqrt_le_left (by norm_num)]; norm_num
-    linarith
+    linarith only [this]
   have hT2 : 2 * √2 * √(√M) * (√(Covariance.Ub d τ ε) * √(√(Covariance.Ub d τ ε)))
       ≤ 2.83 * (s * √s) * T / d ^ 3 := by
     have hX : 0 ≤ √(√M) * (√(Covariance.Ub d τ ε) * √(√(Covariance.Ub d τ ε))) := by positivity
@@ -533,7 +532,7 @@ theorem mom_scalar (d τ ε Λ0 : ℝ) (hd : 16 ≤ d) (hτ : 0 ≤ τ) (hτd : 
       ≤ (17.5 + 8.7 * τ) * s ^ 2 * T / d ^ 3 := by
     have hc : 0 ≤ 16 * (d * (1 + Λ0) + Λ0 + 3 / 2) := by positivity
     have hk : 16 * (d * (1 + Λ0) + Λ0 + 3 / 2) ≤ (17.5 + 8.7 * τ) * d := by
-      nlinarith [mul_le_mul_of_nonneg_left hΛ hd0.le, mul_nonneg (by linarith : 0 ≤ d - 16)
+      nlinarith only [hd, hτ, hΛ0, hΛ, hd0, mul_le_mul_of_nonneg_left hΛ hd0.le, mul_nonneg (by linarith : 0 ≤ d - 16)
         (by linarith : 0 ≤ Λ0 + 3 / 2)]
     calc 16 * (d * (1 + Λ0) + Λ0 + 3 / 2) * Covariance.Ub d τ ε
         ≤ 16 * (d * (1 + Λ0) + Λ0 + 3 / 2) * U' := mul_le_mul_of_nonneg_left hUU' hc
@@ -545,7 +544,7 @@ theorem mom_scalar (d τ ε Λ0 : ℝ) (hd : 16 ≤ d) (hτ : 0 ≤ τ) (hτd : 
       + 2.83 * (s * √s) * T / d ^ 3 := by
     unfold Rm; ring
   rw [hR]
-  linarith [hT1, hT2, hT3]
+  linarith only [hT1, hT2, hT3, hT1, hT2, hT3]
 
 /-- **Proposition 2.3** on the process (glue): `|E log Z + Var Z/2| + |E[Gζ³]| ≤ R_m(τ)/d³` -/
 theorem mom_bound {d : ℕ} (B : Matrix (Fin d) (Fin d) ℂ) (hB : IsUnit B.det)

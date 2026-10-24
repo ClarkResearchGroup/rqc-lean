@@ -23,8 +23,6 @@ noncomputable section
 
 namespace Coefficient.ThirdOrder
 
-set_option maxHeartbeats 4000000
-
 open Coefficient.ExpPoly
 
 /-! ## The pieces `F` and targets `P` -/

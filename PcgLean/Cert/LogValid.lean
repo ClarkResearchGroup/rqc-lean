@@ -12,7 +12,6 @@ checks (`decide +kernel`) comparing these bounds with the data in `Table.lean`.
 namespace PCG.Cert
 open Real
 
-set_option maxHeartbeats 0
 set_option maxRecDepth 100000
 
 def atStep (z : ℚ) : ℕ → ℚ × ℚ
@@ -35,10 +34,6 @@ def tblCheck (n : ℕ) : Bool :=
     decide (2 ^ e ≤ i + 1 ∧ i + 1 < 2 ^ (e + 1)) &&
       (let b := logBounds (((i + 1 : ℕ) : ℚ) / 2 ^ e) ((e : ℤ) - 8) n
        decide (lgLo (i + 1) ≤ b.1) && decide (b.2 ≤ lgHi (i + 1)))
-
-set_option maxHeartbeats 0
-set_option maxRecDepth 100000
-
 
 theorem atStep_spec (z : ℚ) (n : ℕ) :
     (((atStep z n).1 : ℚ) : ℝ) = ∑ i ∈ Finset.range n, (z : ℝ) ^ (2 * i + 1) / (2 * (i : ℝ) + 1) ∧
@@ -164,8 +159,6 @@ theorem tableOK_of (h : tblCheck 25 = true) : TableOK := by
   · refine le_trans s2 ?_
     exact_mod_cast hb2
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 theorem tableOK : TableOK := tableOK_of (by decide +kernel)
 
 theorem refOK_of (a m : ℚ) (j : ℤ) (hm : 0 < m) (ha : (a : ℝ) = (m : ℝ) * 2 ^ j)
@@ -179,9 +172,6 @@ theorem refOK_of (a m : ℚ) (j : ℤ) (hm : 0 < m) (ha : (a : ℝ) = (m : ℝ) 
   constructor
   · exact le_trans (by exact_mod_cast h.1) s1
   · exact le_trans s2 (by exact_mod_cast h.2)
-
-set_option maxHeartbeats 0
-set_option maxRecDepth 100000
 
 theorem refOK_quarter : RefOK (1/4) := refOK_of _ 1 (-2) (by norm_num) (by norm_num) (by decide +kernel)
 theorem refOK_3quarter : RefOK (3/4) := refOK_of _ (3/2) (-1) (by norm_num) (by norm_num) (by decide +kernel)

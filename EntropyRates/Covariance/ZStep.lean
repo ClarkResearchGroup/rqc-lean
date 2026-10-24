@@ -217,7 +217,6 @@ theorem xi_sq (hd : 2 ≤ d) (htr : (Setting.stepMat B).trace.re = d)
   field_simp
   ring
 
-set_option maxHeartbeats 1000000 in
 /-- `Z⁴ E_u ξ⁴ ≤ c_b h₄ μ₂²/d²` (Lemma diag4 with `P₂ = Σ(λ_i − λ̄)² = d μ₂`) -/
 theorem xi_four (hd : 4 ≤ d) (htr : (Setting.stepMat B).trace.re = d)
     {M : Matrix (Fin d) (Fin d) ℂ} (hM : M.IsHermitian) (hM0 : 0 < M.trace.re) :
@@ -393,7 +392,7 @@ theorem xi_four (hd : 4 ≤ d) (htr : (Setting.stepMat B).trace.re = d)
   have hcast : (((k + 1 : ℕ) : ℝ)) = (k : ℝ) + 1 := by push_cast; ring
   rw [hcast] at hfinal1 ⊢
   rw [div_pow, div_mul_eq_mul_div, div_le_div_iff₀ (by positivity) (by positivity)]
-  nlinarith [mul_le_mul_of_nonneg_right hfinal1 (by positivity : (0:ℝ) ≤ ((k:ℝ) + 1) ^ 2)]
+  nlinarith only [hfinal1, mul_le_mul_of_nonneg_right hfinal1 (by positivity : (0:ℝ) ≤ ((k:ℝ) + 1) ^ 2)]
 
 /-! ## On the process (`lem:Zstep`) -/
 

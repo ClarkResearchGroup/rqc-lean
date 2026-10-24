@@ -374,7 +374,80 @@ lemma m3_c1 (hd : 16 ≤ d)
 
 end nodes
 
-set_option maxHeartbeats 1000000 in
+/-- Tail of `m3_core`: after Newton's form, the three terms are bounded by exponentials. With
+`τ = κ t`, `κ = d p₂/(d²−1)`, `E3 = e^{3τ/d}`. -/
+lemma m3_tail (d p2 p3 ε x0 x1 x2 τ E3 : ℝ) (t : ℕ) (hd : 16 ≤ d) (hε0 : 0 ≤ ε) (hq : 0 < p2)
+    (hp3 : p3 ≤ ε * p2) (hx1neg : x1 < 0) (hx2pos : 0 < x2) (hx01 : x0 < x1) (hx0gt : -1 < x0)
+    (hu' : -x0 ≤ 21 / 100 * (d * p2 / (d ^ 2 - 1)))
+    (hc2' : (d + 1) * (d + 2) / 6 * (x2 - x0) * (x2 - x1) ≤ 36 / 10 * (d * p2 / (d ^ 2 - 1)) ^ 2)
+    (hx2le : x2 ≤ 3 * p2 / (d ^ 2 - 1)) (hτκ : τ = d * p2 / (d ^ 2 - 1) * t)
+    (hE3 : exp (3 * τ / d) = E3) :
+    (1 + x0) ^ t + ((3 * p2 + p3) / d - x0) * t
+        + (d + 1) * (d + 2) / 6 * (x2 - x0) * (x2 - x1) * (t * (t - 1) / 2 * (1 + x2) ^ t)
+      ≤ (1 + (3 + ε) * τ + 183 / 100 * τ ^ 2) * E3 := by
+  have hd0 : 0 < d := by linarith
+  have hDm : 0 < d ^ 2 - 1 := by nlinarith only [hd]
+  have hκ : 0 < d * p2 / (d ^ 2 - 1) := by positivity
+  have ht0 : (0 : ℝ) ≤ t := Nat.cast_nonneg t
+  have hτ0 : 0 ≤ τ := by rw [hτκ]; positivity
+  have hE31 : 1 ≤ E3 := hE3 ▸ one_le_exp (by positivity)
+  have hx0neg : x0 < 0 := by linarith
+  have hu0 : 0 ≤ -(t * x0) := by
+    have := mul_nonneg ht0 (neg_nonneg.2 hx0neg.le); linarith
+  have hy0t : (1 + x0) ^ t ≤ 1 - (-(t * x0)) + (-(t * x0)) ^ 2 / 2 := by
+    calc (1 + x0) ^ t ≤ exp x0 ^ t :=
+          pow_le_pow_left₀ (by linarith) (by linarith [add_one_le_exp x0]) t
+      _ = exp (-(-(t * x0))) := by rw [← exp_nat_mul]; congr 1; ring
+      _ ≤ _ := Rqc.exp_neg_le_one_sub_add_sq_half hu0
+  have huτ : -(t * x0) ≤ 21 / 100 * τ := by
+    rw [hτκ]; linarith only [mul_le_mul_of_nonneg_left hu' ht0]
+  have htx2 : t * x2 ≤ 3 * τ / d := by
+    have : 3 * τ / d = t * (3 * p2 / (d ^ 2 - 1)) := by rw [hτκ]; field_simp
+    rw [this]; exact mul_le_mul_of_nonneg_left hx2le ht0
+  have hy2t : (1 + x2) ^ t ≤ E3 := by
+    calc (1 + x2) ^ t ≤ exp x2 ^ t :=
+          pow_le_pow_left₀ (by linarith) (by linarith [add_one_le_exp x2]) t
+      _ = exp (t * x2) := by rw [← exp_nat_mul]
+      _ ≤ exp (3 * τ / d) := exp_le_exp.mpr htx2
+      _ = E3 := hE3
+  have hlin : t * ((3 * p2 + p3) / d) ≤ (3 + ε) * τ := by
+    have hκd : p2 ≤ d * p2 / (d ^ 2 - 1) * d := by
+      rw [div_mul_eq_mul_div, le_div_iff₀ hDm]; nlinarith only [hq, hd]
+    have h1 : (3 * p2 + p3) / d ≤ (3 + ε) * (d * p2 / (d ^ 2 - 1)) := by
+      rw [div_le_iff₀ hd0]
+      nlinarith only [mul_le_mul_of_nonneg_left hκd (show (0:ℝ) ≤ 3 + ε by linarith), hp3]
+    rw [hτκ]
+    calc t * ((3 * p2 + p3) / d) ≤ t * ((3 + ε) * (d * p2 / (d ^ 2 - 1))) :=
+          mul_le_mul_of_nonneg_left h1 ht0
+      _ = _ := by ring
+  have hC2t : (d + 1) * (d + 2) / 6 * (x2 - x0) * (x2 - x1)
+      * (t * (t - 1) / 2 * (1 + x2) ^ t) ≤ 18 / 10 * τ ^ 2 * E3 := by
+    have h1 : t * (t - 1) / 2 * (1 + x2) ^ t ≤ t ^ 2 / 2 * E3 :=
+      mul_le_mul (by linarith only [ht0, sq_nonneg (t : ℝ)]) hy2t (by positivity) (by positivity)
+    have h3 : (d + 1) * (d + 2) / 6 * (x2 - x0) * (x2 - x1) * t ^ 2 ≤ 36 / 10 * τ ^ 2 := by
+      rw [hτκ]
+      linarith only [mul_le_mul_of_nonneg_right hc2' (sq_nonneg (t:ℝ))]
+    have h4 : 0 ≤ (d + 1) * (d + 2) / 6 * (x2 - x0) * (x2 - x1) := by
+      have : 0 ≤ x2 - x0 := by linarith
+      have : 0 ≤ x2 - x1 := by linarith
+      positivity
+    calc _ ≤ (d + 1) * (d + 2) / 6 * (x2 - x0) * (x2 - x1) * (t ^ 2 / 2 * E3) :=
+          mul_le_mul_of_nonneg_left h1 h4
+      _ = ((d + 1) * (d + 2) / 6 * (x2 - x0) * (x2 - x1) * t ^ 2) * (E3 / 2) := by ring
+      _ ≤ (36 / 10 * τ ^ 2) * (E3 / 2) :=
+          mul_le_mul_of_nonneg_right h3 (by positivity)
+      _ = 18 / 10 * τ ^ 2 * E3 := by ring
+  have hu2 : (-(t * x0)) ^ 2 / 2 ≤ 2205 / 100000 * τ ^ 2 * E3 := by
+    have h1 : (-(t * x0)) ^ 2 ≤ (21 / 100 * τ) ^ 2 := pow_le_pow_left₀ hu0 huτ 2
+    have h2 : 2205 / 100000 * τ ^ 2 ≤ 2205 / 100000 * τ ^ 2 * E3 :=
+      le_mul_of_one_le_right (by positivity) hE31
+    linarith only [h1, h2]
+  have hE3' : 1 + (3 + ε) * τ ≤ (1 + (3 + ε) * τ) * E3 :=
+    le_mul_of_one_le_right (by positivity) hE31
+  have hfin : 0 ≤ 8 / 1000 * τ ^ 2 * E3 := by positivity
+  have hC1 : ((3 * p2 + p3) / d - x0) * t = t * ((3 * p2 + p3) / d) + -(t * x0) := by ring
+  linarith only [hy0t, hC1, hC2t, hu2, hE3', hfin, hlin]
+
 /-- Core of the third-moment bound with the nodes named. -/
 lemma m3_core (d p2 p3 ε x0 x1 x2 : ℝ) (t : ℕ) (hd : 16 ≤ d) (hε0 : 0 ≤ ε) (hε : ε ≤ 1 / 33)
     (hp3 : |p3| ≤ ε * p2) (hq : 0 < p2) (hp2' : p2 ≤ d * ε ^ 2)
@@ -385,15 +458,15 @@ lemma m3_core (d p2 p3 ε x0 x1 x2 : ℝ) (t : ℕ) (hd : 16 ≤ d) (hε0 : 0 �
         + (d - 1) * (d - 2) / 6 * (1 + x0) ^ t
       ≤ (1 + (3 + ε) * tau d p2 t + 183 / 100 * tau d p2 t ^ 2) * exp (3 * tau d p2 t / d) := by
   have hd0 : 0 < d := by linarith
-  have hd1 : 0 < d - 1 := by linarith
-  have hDm : 0 < d ^ 2 - 1 := by nlinarith
+  have hDm : 0 < d ^ 2 - 1 := by nlinarith only [hd]
   obtain ⟨hr2, hr1'⟩ := abs_le.mp hp3
-  have hεq : ε * p2 ≤ p2 / 33 := by nlinarith
-  have hr1 : p3 ≤ p2 / 33 := by linarith
-  have hr2' : -p3 ≤ p2 / 33 := by linarith
+  have hεq : ε * p2 ≤ p2 / 33 := by
+    linarith only [mul_le_mul_of_nonneg_right hε hq.le]
+  have hr1 : p3 ≤ p2 / 33 := by linarith only [hr1', hεq]
+  have hr2' : -p3 ≤ p2 / 33 := by linarith only [hr2, hεq]
   have hq_small : p2 ≤ d / 1089 := by
-    have : ε ^ 2 ≤ (1 / 33) ^ 2 := pow_le_pow_left₀ hε0 hε 2
-    nlinarith
+    have h1 : ε ^ 2 ≤ (1 / 33) ^ 2 := pow_le_pow_left₀ hε0 hε 2
+    linarith only [hp2', mul_le_mul_of_nonneg_left h1 hd0.le]
   obtain ⟨hx1neg, hx2pos, hx01, hx0gt⟩ := m3_signs hd hq hr1 hr2' hq_small hx0 hx1 hx2
   have hu' := m3_u hd hq hr2' hx0
   have hc2' := m3_c2 hd hq hr1 hr2' hx0 hx1 hx2 (by linarith) (by linarith)
@@ -420,71 +493,9 @@ lemma m3_core (d p2 p3 ε x0 x1 x2 : ℝ) (t : ℕ) (hd : 16 ≤ d) (hε0 : 0 �
   refine hnew.trans ?_
   have hc2eq : (d + 1) * (d + 2) / 6 * ((1 + x2) - (1 + x0)) * ((1 + x2) - (1 + x1))
       = (d + 1) * (d + 2) / 6 * (x2 - x0) * (x2 - x1) := by ring
-  rw [hc2eq] at hc2 ⊢
-  rw [hc1eq]
-  clear hnew hE hc1 hc1eq hw hx1 hx2 hx0 hp3 hp2' hr2
-  -- abbreviations
-  generalize hτ : tau d p2 t = τ at *
-  have hκ : 0 < d * p2 / (d ^ 2 - 1) := by positivity
-  have hτκ : τ = d * p2 / (d ^ 2 - 1) * t := by rw [← hτ]; rfl
-  have hτ0 : 0 ≤ τ := by rw [hτκ]; positivity
-  have ht0 : (0 : ℝ) ≤ t := Nat.cast_nonneg t
-  have hE31 : 1 ≤ exp (3 * τ / d) := one_le_exp (by positivity)
-  generalize hE3 : exp (3 * τ / d) = E3 at *
-  have hx0neg : x0 < 0 := by linarith
-  have hu0 : 0 ≤ -(t * x0) := by
-    have := mul_nonneg ht0 (neg_nonneg.2 hx0neg.le); linarith
-  have hy0t : (1 + x0) ^ t ≤ 1 - (-(t * x0)) + (-(t * x0)) ^ 2 / 2 := by
-    calc (1 + x0) ^ t ≤ exp x0 ^ t :=
-          pow_le_pow_left₀ (by linarith) (by linarith [add_one_le_exp x0]) t
-      _ = exp (-(-(t * x0))) := by rw [← exp_nat_mul]; congr 1; ring
-      _ ≤ _ := Rqc.exp_neg_le_one_sub_add_sq_half hu0
-  have huτ : -(t * x0) ≤ 21 / 100 * τ := by
-    rw [hτκ]; nlinarith [mul_le_mul_of_nonneg_left hu' ht0]
-  have htx2 : t * x2 ≤ 3 * τ / d := by
-    have : 3 * τ / d = t * (3 * p2 / (d ^ 2 - 1)) := by rw [hτκ]; field_simp
-    rw [this]; exact mul_le_mul_of_nonneg_left hx2le ht0
-  have hy2t : (1 + x2) ^ t ≤ E3 := by
-    calc (1 + x2) ^ t ≤ exp x2 ^ t :=
-          pow_le_pow_left₀ (by linarith) (by linarith [add_one_le_exp x2]) t
-      _ = exp (t * x2) := by rw [← exp_nat_mul]
-      _ ≤ exp (3 * τ / d) := exp_le_exp.mpr htx2
-      _ = E3 := hE3
-  have hlin : t * ((3 * p2 + p3) / d) ≤ (3 + ε) * τ := by
-    have hκd : p2 ≤ d * p2 / (d ^ 2 - 1) * d := by
-      rw [div_mul_eq_mul_div, le_div_iff₀ hDm]; nlinarith
-    have h1 : (3 * p2 + p3) / d ≤ (3 + ε) * (d * p2 / (d ^ 2 - 1)) := by
-      rw [div_le_iff₀ hd0]
-      nlinarith [mul_le_mul_of_nonneg_left hκd (show (0:ℝ) ≤ 3 + ε by linarith)]
-    rw [hτκ]
-    calc t * ((3 * p2 + p3) / d) ≤ t * ((3 + ε) * (d * p2 / (d ^ 2 - 1))) :=
-          mul_le_mul_of_nonneg_left h1 ht0
-      _ = _ := by ring
-  have hC2t : (d + 1) * (d + 2) / 6 * (x2 - x0) * (x2 - x1)
-      * (t * (t - 1) / 2 * (1 + x2) ^ t) ≤ 18 / 10 * τ ^ 2 * E3 := by
-    have h1 : t * (t - 1) / 2 * (1 + x2) ^ t ≤ t ^ 2 / 2 * E3 := by
-      apply mul_le_mul (by nlinarith) hy2t (by positivity) (by positivity)
-    calc _ ≤ (d + 1) * (d + 2) / 6 * (x2 - x0) * (x2 - x1) * (t ^ 2 / 2 * E3) :=
-          mul_le_mul_of_nonneg_left h1 (by
-            have : 0 ≤ x2 - x0 := by linarith
-            have : 0 ≤ x2 - x1 := by linarith
-            positivity)
-      _ = ((d + 1) * (d + 2) / 6 * (x2 - x0) * (x2 - x1) * t ^ 2) * (E3 / 2) := by ring
-      _ ≤ (36 / 10 * τ ^ 2) * (E3 / 2) := by
-          apply mul_le_mul_of_nonneg_right _ (by positivity)
-          rw [hτκ]
-          nlinarith [mul_le_mul_of_nonneg_right hc2' (sq_nonneg (t:ℝ))]
-      _ = 18 / 10 * τ ^ 2 * E3 := by ring
-  have hu2 : (-(t * x0)) ^ 2 / 2 ≤ 2205 / 100000 * τ ^ 2 * E3 := by
-    have : (-(t * x0)) ^ 2 ≤ (21 / 100 * τ) ^ 2 := pow_le_pow_left₀ hu0 huτ 2
-    have h2 : 2205 / 100000 * τ ^ 2 ≤ 2205 / 100000 * τ ^ 2 * E3 :=
-      le_mul_of_one_le_right (by positivity) hE31
-    nlinarith
-  have hE3' : 1 + (3 + ε) * τ ≤ (1 + (3 + ε) * τ) * E3 :=
-    le_mul_of_one_le_right (by positivity) hE31
-  have hfin : 0 ≤ 8 / 1000 * τ ^ 2 * E3 := by positivity
-  have hC1 : ((3 * p2 + p3) / d - x0) * t = t * ((3 * p2 + p3) / d) + -(t * x0) := by ring
-  nlinarith [hy0t, hC1, hC2t, hu2, hE3', hfin, hlin]
+  rw [hc2eq, hc1eq]
+  exact m3_tail d p2 p3 ε x0 x1 x2 (tau d p2 t) (exp (3 * tau d p2 t / d)) t hd hε0 hq hr1'
+    hx1neg hx2pos hx01 hx0gt hu' hc2' hx2le rfl rfl
 
 /-- Third moment, scalar core: the Newton-form bound for the exact three-term formula. -/
 theorem m3_newton_scalar (d p2 p3 ε : ℝ) (t : ℕ) (hd : 16 ≤ d) (hε0 : 0 ≤ ε) (hε : ε ≤ 1 / 33)
