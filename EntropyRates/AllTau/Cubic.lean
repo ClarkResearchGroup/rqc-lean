@@ -33,7 +33,6 @@ private theorem cubic_exp38_le : Real.exp (3 / 8 : ℝ) ≤ 1.455 := by
 /-- `e^{3/8}·√(e^{3/8}) ≤ 1.76`. -/
 private theorem cubic_exp38sqrt_le :
     Real.exp (3 / 8 : ℝ) * √(Real.exp (3 / 8 : ℝ)) ≤ 1.76 := by
-  have he38_0 : (0:ℝ) ≤ Real.exp (3 / 8 : ℝ) := (Real.exp_pos _).le
   have hsqrt_e38_le : √(Real.exp (3 / 8 : ℝ)) ≤ 1.2063 := by
     have h1 : √(Real.exp (3 / 8 : ℝ)) ≤ √(1.455:ℝ) := Real.sqrt_le_sqrt cubic_exp38_le
     have h2 : √(1.455:ℝ) ≤ 1.2063 := by rw [Real.sqrt_le_left (by norm_num)]; norm_num
@@ -72,7 +71,6 @@ theorem cubic_scalar (d τ ε : ℝ) (hd : 16 ≤ d) (hτ : 0 ≤ τ) (hτd : τ
     √(Covariance.Ub d τ ε) * √(√(Covariance.Ub d τ ε))
         * (1 + 3 * √(√0.15) + Real.log (√(FluctSimple.Mb d τ ε) + exp 3))
       ≤ Rc τ / d ^ 3 := by
-  have hd0 : 0 < d := by linarith
   have hsτ : 0 ≤ √τ := Real.sqrt_nonneg _
   set a := 3.25 * τ + 12.3 * ε * √τ with ha
   set s := Coefficient.sT τ with hs
@@ -86,7 +84,6 @@ theorem cubic_scalar (d τ ε : ℝ) (hd : 16 ≤ d) (hτ : 0 ≤ τ) (hτd : τ
   have hMT : M ≤ T := Coefficient.Mb_le_MT d τ ε hd hτ hτd hε0 hε
   have hT0 : 0 ≤ T := hM0.trans hMT
   have hUb : Covariance.Ub d τ ε = a ^ 2 * M / d ^ 4 := rfl
-  have hU0 : 0 ≤ Covariance.Ub d τ ε := by rw [hUb]; positivity
   set U' := s ^ 2 * T / d ^ 4 with hU'
   have hUU' : Covariance.Ub d τ ε ≤ U' := by rw [hUb, hU']; gcongr
   -- `Ub^{3/4} ≤ √U' · √√U'`
@@ -121,7 +118,6 @@ theorem cubic_scalar (d τ ε : ℝ) (hd : 16 ≤ d) (hτ : 0 ≤ τ) (hτd : τ
     rw [heq]
     exact mul_le_mul_of_nonneg_right cubic_exp38sqrt_le h1_19_sqrt_nonneg
   -- assemble `Ub^{3/4} ≤ 1.76·yT·√yT/d³`
-  have hs_sqrt_nonneg : (0:ℝ) ≤ s * √s := by positivity
   have hpow34_bound : s * √s * (c * √c) / d ^ 3
       ≤ s * √s * (1.76 * ((1 + 1.19 * τ) * √(1 + 1.19 * τ))) / d ^ 3 := by
     gcongr
@@ -138,7 +134,6 @@ theorem cubic_scalar (d τ ε : ℝ) (hd : 16 ≤ d) (hτ : 0 ≤ τ) (hτd : τ
       _ = s * √s * (c * √c) / d ^ 3 := hpow34_eq
       _ ≤ s * √s * (1.76 * ((1 + 1.19 * τ) * √(1 + 1.19 * τ))) / d ^ 3 := hpow34_bound
       _ = 1.76 * (AllTau.yT τ * √(AllTau.yT τ)) / d ^ 3 := hfinal_eq
-  have hUbpow_nonneg : (0:ℝ) ≤ √(Covariance.Ub d τ ε) * √(√(Covariance.Ub d τ ε)) := by positivity
   -- the logarithmic factor
   have hMb_le_c : √M ≤ c := by
     rw [hc]; exact Real.sqrt_le_sqrt hMT
@@ -159,7 +154,6 @@ theorem cubic_scalar (d τ ε : ℝ) (hd : 16 ≤ d) (hτ : 0 ≤ τ) (hτd : τ
       rwa [Real.log_exp] at h1
     have h0 : (0:ℝ) ≤ √(√(0.15:ℝ)) := Real.sqrt_nonneg _
     linarith
-  have hLam_nonneg : (0:ℝ) ≤ AllTau.Lam τ := hlogfactor_nonneg.trans hlogfactor_le
   have hyT_nonneg' : (0:ℝ) ≤ AllTau.yT τ := by rw [hyT_eq]; exact mul_nonneg hs0 h1_19_nonneg
   have hRHS_nonneg : (0:ℝ) ≤ 1.76 * (AllTau.yT τ * √(AllTau.yT τ)) / d ^ 3 := by
     have hprod : (0:ℝ) ≤ AllTau.yT τ * √(AllTau.yT τ) := mul_nonneg hyT_nonneg' (Real.sqrt_nonneg _)

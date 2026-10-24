@@ -188,7 +188,6 @@ theorem approx_tensor {P : Ω → ℝ} {ρ : X → ℝ} {W W' : Ω → X} (hS : 
   set DW' := KL (push W' μ) ρ
   have hε : 0 < 1 - η := by linarith
   -- (1-η)(DW + DW') ≤ 2L + Cb (H + H')
-  have hsum : (1 - η) * (DW + DW') ≤ 2 * L + Cb * ((D - DW) + (D - DW')) := by nlinarith
   have hsum' : DW + DW' ≤ (2 * L + Cb * ((D - DW) + (D - DW'))) / (1 - η) := by
     rw [le_div_iff₀ hε]; linarith
   have e : (1 + Cb / (1 - η)) * ((D - DW) + (D - DW')) + 2 * L / (1 - η)
@@ -314,9 +313,7 @@ theorem T_bound {P : Ω → ℝ} {ρ : X → ℝ} {W W' : Ω → X} (hS : WallSe
     rw [this]; exact Finset.sum_congr rfl fun ω _ => by ring
   set q := p / (p - 1) with hq_def
   have hp1' : 0 < p - 1 := by linarith
-  have hp0 : 0 < p := by linarith
   have hq2 : 2 ≤ q := by rw [hq_def, le_div_iff₀ hp1']; linarith
-  have hq0 : 0 < q := by linarith
   set S := ∑ x, ρ x * h x ^ q with hS_def
   have hSpos : 0 < S := sum_mul_pos_of_law hρlaw hS.ρpos fun x => Real.rpow_pos_of_pos (hh x) q
   have hmain : ∑ x, ρ x * h x * h x ^ (q - 1)

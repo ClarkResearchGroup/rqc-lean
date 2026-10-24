@@ -126,7 +126,6 @@ theorem pf_w11 (D m : ℝ) (h1 : m ≠ 0) (h2 : m - 3 ≠ 0) :
 /-- `ι²K = −V_B` (the `σ`-coefficient of `Cov_B`; `prop41_exact.py` (a)) -/
 theorem Kcov_div_sq (d : ℕ) (hd : 1 ≤ d) (τ : ℝ) :
     Covariance.Kcov d τ / (d : ℝ) ^ 2 = -VBf d (τ / d) := by
-  have hd0 : (d : ℝ) ≠ 0 := by positivity
   unfold Covariance.Kcov VBf
   simp only
   have e1 : τ / d * (d - 1) / d = τ / d - τ / d / d := by field_simp
@@ -242,7 +241,6 @@ theorem dz2B_closed (d : ℕ) (hd : 4 ≤ d) (τ : ℝ) (hτ : 0 < τ) :
   set R := exp (-τ) with hR
   set r := exp (-τ / D) with hr
   have hra : r = a⁻¹ := by rw [hr, ha, ← exp_neg, hx, neg_div]
-  have ha0 : 0 < a := exp_pos _
   have hb0 : 0 < b := exp_pos _
   have ha1 : 1 < a := one_lt_exp_iff.mpr hx0
   have har : r * a = 1 := by rw [hra]; field_simp
@@ -303,7 +301,6 @@ theorem dz2B_closed (d : ℕ) (hd : 4 ≤ d) (τ : ℝ) (hτ : 0 < τ) :
     intro m hm
     have hm3 : 3 ≤ m := (mem_Icc.mp hm).1
     rw [hz m (by omega), hΘ2]
-    have hm1 : (m : ℝ) + 1 ≠ 0 := by positivity
     have hm2 : (m : ℝ) - 2 ≠ 0 := by
       have : (3 : ℝ) ≤ m := by exact_mod_cast hm3
       linarith
@@ -319,7 +316,6 @@ theorem dz2B_closed (d : ℕ) (hd : 4 ≤ d) (τ : ℝ) (hτ : 0 < τ) :
     intro m hm
     have hm4 : 4 ≤ m := (mem_Icc.mp hm).1
     rw [hz m (by omega), hΘ11]
-    have hm0 : (m : ℝ) ≠ 0 := by positivity
     have hm3 : (m : ℝ) - 3 ≠ 0 := by
       have : (4 : ℝ) ≤ m := by exact_mod_cast hm4
       linarith
@@ -330,7 +326,6 @@ theorem dz2B_closed (d : ℕ) (hd : 4 ≤ d) (τ : ℝ) (hτ : 0 < τ) :
   rw [hsum2, hsum11]
   -- the values of the six sums (`S(a, m₀)`, `G(m₀)`)
   have hr1 : r ≠ 1 := by rw [hra]; intro h; rw [inv_eq_one] at h; linarith
-  have hr1' : (1 : ℝ) - r ≠ 0 := sub_ne_zero.mpr (Ne.symm hr1)
   have hΦ3 : EulerMaclaurin.Φ r (k + 3) = EulerMaclaurin.Φ r (k + 4) - R / D := by
     rw [b2_Φ_down r (k + 3), show k + 3 + 1 = k + 4 from rfl, hrR, hD]; push_cast; ring
   have hΦ2 : EulerMaclaurin.Φ r (k + 2) = EulerMaclaurin.Φ r (k + 4) - R / D - R * a / (D - 1) := by
@@ -396,14 +391,9 @@ theorem dz2B_closed (d : ℕ) (hd : 4 ≤ d) (τ : ℝ) (hτ : 0 < τ) :
   generalize Covariance.sigmaCov (k + 4) τ = s
   clear_value SA SB SC SA' SB' SC' r R a b x D
   subst hτx
-  have hDk' : (4 : ℝ) ≤ D := by rw [hDk]; linarith [(k.cast_nonneg : (0:ℝ) ≤ k)]
   have hD1 : D - 1 ≠ 0 := by linarith
   have hD2 : D - 2 ≠ 0 := by linarith
-  have hD1' : D + 1 ≠ 0 := by linarith
-  have hD2' : D + 2 ≠ 0 := by linarith
   have ha1' : a - 1 ≠ 0 := by linarith
-  have ha2 : 1 - a⁻¹ ≠ 0 := by
-    rw [sub_ne_zero]; intro h; rw [eq_comm, inv_eq_one] at h; linarith
   simp only [nW2, nW11, nW3, nW21, nW111, ellA, ellB, ellC, ellD]
   field_simp
   ring

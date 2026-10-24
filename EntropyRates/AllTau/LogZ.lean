@@ -152,8 +152,6 @@ theorem pow4_add_le (a m : ℝ) : (a + m) ^ 4 ≤ 2 * m ^ 4 + 125 * a ^ 4 := by
   have h1 : (a + m) ^ 2 ≤ 5 / 4 * m ^ 2 + 5 * a ^ 2 := by nlinarith [sq_nonneg (m / 2 - 2 * a)]
   have h2 : (5 / 4 * m ^ 2 + 5 * a ^ 2) ^ 2 ≤ 5 / 4 * (5 / 4 * m ^ 2) ^ 2 + 5 * (5 * a ^ 2) ^ 2 := by
     nlinarith [sq_nonneg (5 / 4 * m ^ 2 / 2 - 2 * (5 * a ^ 2))]
-  have h3 : ((a + m) ^ 2) ^ 2 ≤ (5 / 4 * m ^ 2 + 5 * a ^ 2) ^ 2 := pow_le_pow_left₀ (sq_nonneg _) h1 2
-  have h4 : (a + m) ^ 4 = ((a + m) ^ 2) ^ 2 := by ring
   nlinarith [pow_nonneg (sq_nonneg m) 2]
 
 /-- a centred increment has mean zero -/
@@ -255,7 +253,6 @@ theorem mart_four_step (hd : 4 ≤ d) (hB : IsUnit B.det) (htr : (Setting.stepMa
           * (Rqc.PowerSums.κ d (Setting.stepC B) / d / (1 - Rqc.PowerSums.ε (Setting.stepC B)) ^ 2) := by
   -- Fubini; inner: `∫_u (m + Δ)⁴ ≤ m⁴ + (8m² + 3b²)∫Δ² ≤ m⁴ + (8m² + 3b²) v` (`|Δ| ≤ b`)
   have hd0 : 0 < d := by omega
-  have hε1 : 0 < 1 - Rqc.PowerSums.ε (Setting.stepC B) := by linarith
   have hf : Continuous (fun U : Fin (t + 1) → UG d => mart B (t + 1) U ^ 4) :=
     (continuous_mart B hd0 hB (t + 1)).pow 4
   rw [show ∫ U, mart B (t + 1) U ^ 4 ∂Walk.P (t + 1)

@@ -27,7 +27,6 @@ theorem neg_log_det_le {d : ℕ} (c : Fin d → ℝ) (ε : ℝ) (hε : ε < 1) (
     -∑ i, log (1 + c i) ≤ (∑ i, c i ^ 2) / 2 + ε * (∑ i, c i ^ 2) / (3 * (1 - ε)) := by
   rcases Nat.eq_zero_or_pos d with rfl | hd
   · simp
-  have hε0 : 0 ≤ ε := le_trans (abs_nonneg _) (hc ⟨0, hd⟩)
   have h3ε : 0 < 3 * (1 - ε) := by linarith
   have key : ∀ i, -log (1 + c i) ≤ -c i + c i ^ 2 / 2 + ε * c i ^ 2 / (3 * (1 - ε)) := by
     intro i
@@ -40,8 +39,6 @@ theorem neg_log_det_le {d : ℕ} (c : Fin d → ℝ) (ε : ℝ) (hε : ε < 1) (
       rw [div_le_div_iff₀ h3 h3ε, hcube]
       have h1 : |c i| * c i ^ 2 ≤ ε * c i ^ 2 :=
         mul_le_mul_of_nonneg_right (hc i) (sq_nonneg _)
-      have h2 : 3 * (1 - ε) ≤ 3 * (1 - |c i|) := by linarith [hc i]
-      have h4 : 0 ≤ ε * c i ^ 2 := by positivity
       nlinarith
     linarith
   calc -∑ i, log (1 + c i) = ∑ i, -log (1 + c i) := by rw [Finset.sum_neg_distrib]

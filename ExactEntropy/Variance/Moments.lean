@@ -296,11 +296,7 @@ theorem Em3_value (hd : 3 ≤ d) (hB : IsUnit B.det)
     ∫ U, m3 B t U ∂Walk.P t
       = Em3scalar d (Rqc.PowerSums.p (stepC B) 2) (Rqc.PowerSums.p (stepC B) 3) t := by
   have hD : (3 : ℝ) ≤ d := by exact_mod_cast hd
-  have h0 : (d : ℝ) ≠ 0 := by positivity
   have h1 : (d : ℝ) - 1 ≠ 0 := by intro h; linarith
-  have h1' : (d : ℝ) + 1 ≠ 0 := by intro h; linarith
-  have h2 : (d : ℝ) - 2 ≠ 0 := by intro h; linarith
-  have h2' : (d : ℝ) + 2 ≠ 0 := by intro h; linarith
   have hsq : (d : ℝ) ^ 2 - 1 ≠ 0 := by intro h; nlinarith
   have z3 : OneStep.zeta3 B = 1 + a3 d (Rqc.PowerSums.p (stepC B) 2) (Rqc.PowerSums.p (stepC B) 3) := by
     rw [OneStep.zeta3_val B htr hd]; simp only [Rqc.DiagMoments.yP, Rqc.DiagMoments.h3, a3]; ring

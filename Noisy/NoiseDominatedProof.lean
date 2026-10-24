@@ -141,11 +141,6 @@ theorem corollaryN : CorollaryN := by
     exact hΓ
   have h1p : 0 < 1 - purity (K n) := by linarith [hp1 n]
   have hyb0 : 0 ≤ yb n := div_nonneg (vS_nonneg (K n)) h1p.le
-  have hA0 : 0 ≤ Ak (K n) k := by
-    unfold Ak
-    have : (0 : ℝ) ≤ d n - 1 := by linarith
-    exact add_nonneg (div_nonneg (vS_nonneg (K n)) h1p.le) (mul_nonneg (pow_nonneg (purity_nonneg _) _) this)
-  have hexpG := Real.exp_le_exp.mpr hGk
   simp only [hFdef]
   gcongr
 

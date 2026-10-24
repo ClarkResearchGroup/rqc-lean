@@ -193,7 +193,6 @@ theorem covB_closed (d : ℕ) (hd : 2 ≤ d) (τ : ℝ) (hτ : 0 < τ) :
 `k = ⌊d/τ⌋ ≥ 8`) -/
 theorem abs_sigmaCov_le (d : ℕ) (hd : 16 ≤ d) (τ : ℝ) (hτ : 0 < τ) (hτd : τ ≤ d / 8) :
     |sigmaCov d τ| ≤ 1.134 + log (1 + τ) := by
-  have hD : (16 : ℝ) ≤ (d : ℝ) := by exact_mod_cast hd
   set D : ℝ := (d : ℝ) with hDdef
   have hD0 : 0 < D := by linarith
   -- `σ = −Σ tᵢ`, `tᵢ = (1 − e^{−τ i/d})/i ∈ [0, min(τ/d, 1/i)]`

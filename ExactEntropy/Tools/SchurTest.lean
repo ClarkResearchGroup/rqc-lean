@@ -67,9 +67,6 @@ theorem schur_weight_le (l m : ℝ) (hl : 0 < l) (hm : 0 < m) :
     have : (0:ℝ) < u := hu
     positivity
   · filter_upwards [ae_restrict_mem measurableSet_Ioi] with u hu
-    have hu' : (0:ℝ) < u := hu
-    have hlu : 0 < l + u := by linarith
-    have hmu : 0 < m + u := by linarith
     set f := l / (l + u)
     set g := m / (m + u)
     have : l * m / ((l + u) * (m + u)) = f * g := by simp only [f, g]; field_simp
@@ -158,7 +155,6 @@ theorem trace_sandwich (W C P V D : Mat) :
 theorem frobSq_sandwich_le {V : Mat} (hV : V ∈ unitaryGroup (Fin d) ℂ) (g : Fin d → ℝ) {κ : ℝ}
     (hκ0 : 0 ≤ κ) (hκ : ∀ i, g i ^ 2 ≤ κ) (W : Mat) :
     Rqc.frobSq (Rqc.conjDiag V g * W * Rqc.conjDiag V g) ≤ κ ^ 2 * Rqc.frobSq W := by
-  have h1 : Vᴴ * V = 1 := conjTranspose_mul_self_of_mem_unitaryGroup hV
   set B : Mat := Vᴴ * W * V with hB
   have e : Rqc.conjDiag V g * W * Rqc.conjDiag V g
       = V * (diagonal (fun i => ((g i : ℝ) : ℂ)) * B * diagonal (fun i => ((g i : ℝ) : ℂ))) * Vᴴ := by
@@ -196,8 +192,6 @@ theorem sum2_le (x y : Fin d → Fin d → ℝ) :
 
 theorem weight_le_avg (l m u : ℝ) (hl : 0 < l) (hm : 0 < m) (hu : 0 ≤ u) :
     l * m / ((l + u) * (m + u)) ≤ (1 / 2) * (l ^ 2 / (l + u) ^ 2) + (1 / 2) * (m ^ 2 / (m + u) ^ 2) := by
-  have hlu : 0 < l + u := by linarith
-  have hmu : 0 < m + u := by linarith
   set f := l / (l + u)
   set g := m / (m + u)
   have e0 : l * m / ((l + u) * (m + u)) = f * g := by simp only [f, g]; field_simp
@@ -458,7 +452,6 @@ theorem logterm_hs_le {M C : Mat} (hM : IsUnit M.det) (hC : C.IsHermitian) {ε :
     exact schur_bound hM hC hε0 hε1 hlo hhi (Ioc_subset_Icc_self hs)
   have h2 := intervalIntegral.norm_integral_le_of_norm_le_const hbd
   rw [← key, Real.norm_eq_abs, sub_zero, abs_one, mul_one, ← Rqc.hs_sq] at h2
-  have h0 := Rqc.hs_nonneg W
   set K := (1 - ε)⁻¹ * Real.sqrt ((Mᴴ * M * C * (Mᴴ * M) * C).trace.re)
   have hK : 0 ≤ K := by positivity
   have h3 : Rqc.hs W ^ 2 ≤ K * Rqc.hs W := by

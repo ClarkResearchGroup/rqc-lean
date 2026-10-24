@@ -69,7 +69,6 @@ theorem m2n_eq_mt {X : Mat} (hX : X.IsHermitian) :
   set S := ∑ j, hX.eigenvalues j
   rcases Nat.eq_zero_or_pos d with hd | hd
   · subst hd; simp
-  have hd' : (d : ℝ) ≠ 0 := by exact_mod_cast hd.ne'
   have e : ∀ i, ((d : ℝ) * (hX.eigenvalues i / S)) ^ 2 = (d : ℝ) ^ 2 * (S ^ 2)⁻¹ * hX.eigenvalues i ^ 2 :=
     fun i => by rw [div_eq_mul_inv]; ring
   simp_rw [e]
@@ -84,7 +83,6 @@ theorem m3n_eq_mt {X : Mat} (hX : X.IsHermitian) :
   set S := ∑ j, hX.eigenvalues j
   rcases Nat.eq_zero_or_pos d with hd | hd
   · subst hd; simp
-  have hd' : (d : ℝ) ≠ 0 := by exact_mod_cast hd.ne'
   have e : ∀ i, ((d : ℝ) * (hX.eigenvalues i / S)) ^ 3 = (d : ℝ) ^ 3 * (S ^ 3)⁻¹ * hX.eigenvalues i ^ 3 :=
     fun i => by rw [div_eq_mul_inv]; ring
   simp_rw [e]
@@ -104,9 +102,6 @@ theorem mhn_eq_normEig (hd : 0 < d) {X : Mat} (hX : X.PosDef) :
     rw [Real.sqrt_mul hdr.le, Real.sqrt_div' _ hS.le]; ring
   simp_rw [e]
   rw [← Finset.mul_sum, Real.sqrt_mul hdr.le]
-  have h1 : 0 < Real.sqrt (d : ℝ) := Real.sqrt_pos.2 hdr
-  have h2 : 0 < Real.sqrt S := Real.sqrt_pos.2 hS
-  have h3 : Real.sqrt (d : ℝ) * Real.sqrt d = d := Real.mul_self_sqrt hdr.le
   field_simp
   rw [Real.sq_sqrt hdr.le]
 
@@ -122,7 +117,6 @@ theorem m2n_walk (B : Mat) (hB : IsUnit B.det) (t : ℕ) (U : Fin t → Rqc.UG d
   rw [h2, h1]
   rcases Nat.eq_zero_or_pos d with hd | hd
   · subst hd; simp
-  have hd' : (d : ℝ) ≠ 0 := by exact_mod_cast hd.ne'
   rw [div_pow, div_div_eq_mul_div, div_eq_mul_inv, div_eq_mul_inv, div_eq_mul_inv]
   field_simp
 
@@ -419,7 +413,6 @@ theorem m2n_step_centred (hT : 0 < Tr F) (C' : Mat) (h1a : 1 + (Gam F * C').trac
   set Mc := C' - a • (1 : Mat)
   set s := (1 + a)⁻¹
   rw [m2n_step hT, Gam_one_add_eq h1a C', smul_pow, re_trace_smul, trace_add_sq]
-  have hpow : (1 + a) ^ 2 ≠ 0 := pow_ne_zero 2 h1a
   have e1 : (Gam F * (s • (Gam F * Mc))).trace.re = s * (Gam F * Gam F * Mc).trace.re := by
     rw [Matrix.mul_smul, re_trace_smul, Matrix.mul_assoc (Gam F) (Gam F) Mc]
   have e2 : (s • (Gam F * Mc) * (s • (Gam F * Mc))).trace.re
@@ -471,7 +464,6 @@ theorem m3n_step_centred (hT : 0 < Tr F) (C' : Mat) (h1a : 1 + (Gam F * C').trac
         + (s • (Gam F * Mc) * (s • (Gam F * Mc)) * (s • (Gam F * Mc))).trace.re := by
     simp [Complex.add_re, Complex.mul_re]
   rw [e0, e1, e2, e3, show (1 + (Gam F * C').trace.re) = 1 + a from rfl]
-  have hpow : (1 + a) ^ 3 ≠ 0 := pow_ne_zero 3 h1a
   field_simp
 
 end frame
