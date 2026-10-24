@@ -2,8 +2,8 @@
 
 `EntropyRates` is a **leaf library**: it imports `RqcLean` (the core, namespace `Rqc`; `../RqcLean/README.md`) and `ExactEntropy`
 (`../ExactEntropy/README.md`), and nothing imports it except the two audit files `Audit.lean` and `HeadlineAudit.lean`
-(`grep -rn "import EntropyRates" RqcLean ExactEntropy Noisy PcgLean` is empty). It has 65 files and 19.3k lines
-(the root file `EntropyRates.lean` is not counted); its import closure is 199 modules, 65 here, 71 in `ExactEntropy` and 63 in the core.
+(`grep -rn "import EntropyRates" RqcLean ExactEntropy Noisy PcgLean` is empty). It has 65 files and 18.9k lines
+(the root file `EntropyRates.lean` is not counted); its import closure is 200 modules, 65 here, 71 in `ExactEntropy` and 64 in the core.
 
 It holds everything that goes beyond the `O(1/d)` mean of `ExactEntropy`: four notes that refine the error term of
 `Main.main_clean` to second order in `1/d` (the "rate notes"), the closed-form profiles `φ(τ)` and `g(τ)`, the proofs of Theorems 3,

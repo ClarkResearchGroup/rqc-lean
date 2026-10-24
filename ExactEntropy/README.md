@@ -1,7 +1,7 @@
 # `ExactEntropy` — entropy of the random walk `W_t = U_t B ⋯ U_1 B`
 
 `ExactEntropy` is a project library on top of the core `RqcLean` (namespace `Rqc`; `../RqcLean/README.md`): 90 files,
-20.3k lines, of which `Tools/` is 9 files and 2.8k lines. `U_i` are i.i.d. Haar on `U(d)`, `B` is a fixed `d × d` matrix with `tr B†B = d`, `X_t = W_t†W_t`, and the entropy
+20.0k lines, of which `Tools/` is 9 files and 2.7k lines. `U_i` are i.i.d. Haar on `U(d)`, `B` is a fixed `d × d` matrix with `tr B†B = d`, `X_t = W_t†W_t`, and the entropy
 `S_t` is that of the normalised spectrum of `X_t`. The library proves the mean of `S_t` to `O(1/d)` (Theorems 1 and 2), bounds its
 variance in three generations, derives the log-free concentration bound and the qualitative Theorem 1. The second-order mean
 (Theorems 3, 3′, 4), the two concentration bounds that use it and the rate notes behind them are in the leaf library `EntropyRates`
@@ -47,13 +47,13 @@ On the process: `Main.main_clean`, `Main.main_explicit`, `Main.main_explicit_ful
 ## Dependencies: the spine and the leaf
 
 - **Spine.** `theorem1Lim → theoremConc3 → {theoremMeanAllTau, theoremVar3_final}`. Its import closure (`Theorem1Lim.lean`) is
-  133 modules, 72 here and 61 in the core. It uses `Walk/`, `Fluct/` (3 of 4; not `EntropyBounds`), `OneStep/` (7 of 9; not `Pivots`, `Zeta3`),
+  134 modules, 72 here and 62 in the core. It uses `Walk/`, `Fluct/` (3 of 4; not `EntropyBounds`), `OneStep/` (7 of 9; not `Pivots`, `Zeta3`),
   all 9 `Tools/` files, `Variance/` (9 of 12; not `Moments`, `MomentsScalar`, `MomentBound`), `ThetaFree/` (7 of 8; not `VarianceBound`), all of `LogFree/`, and the bridge
   `Bridge.lean`, which holds the Statement-to-library lemmas (`pathMeasure_eq`, `S_eq`, `isUnit_det_of_ε_lt_one`, …).
 - **The other 18 modules** are the proofs of Theorems 1 and 2 (`Proof`, `MainCleanAll`), the conditional, unconditional and θ-free variance proofs with the
   unconditional and θ-free Statement files and `PoincareBridge`, the Statement files `ConcStatement` and `ConcThetaFreeStatement`, and the helper modules of the moment variance bound
   (`Variance/{Moments, MomentsScalar, MomentBound}`, `ThetaFree/VarianceBound`, `OneStep/{Pivots, Zeta3}`, `Fluct/EntropyBounds`, `Analysis/DBounds`).
-  Closures: `Proof.lean` (Theorems 1, 2) 93 modules (44 here, 49 in the core), `VarianceConditionalProof` 90, `VarianceUnconditionalProof` 100, `VarianceThetaFreeProof` 110;
+  Closures: `Proof.lean` (Theorems 1, 2) 94 modules (44 here, 50 in the core), `VarianceConditionalProof` 91, `VarianceUnconditionalProof` 101, `VarianceThetaFreeProof` 111;
   none of them reaches `EntropyRates`.
 - **Leaf.** The rate notes, the closed-form profiles, `Proof.lean` of Theorems 3, 3′, 4 and the proofs of `theoremConc`, `theoremConc2` (65 modules) are the library
   `EntropyRates`, which imports `ExactEntropy` and the core; nothing in `ExactEntropy` imports it. The modules that both sides need stayed here:
@@ -81,7 +81,7 @@ Not in this library any more: `Rqc.HC.harishChandra : ∀ d, Rqc.Spectral.Harish
 first pivot (Gelfand–Tsetlin / Dixon–Anderson) in `RqcLean/Spectral/HarishChandra/{BoxIntegral,Secular,Peel,Assembly}.lean`, with the
 Schur-complement pivots in `RqcLean/Matrix/Cholesky.lean` and the Dirichlet law of a Haar row in `RqcLean/Haar/RowDirichlet.lean`.
 The statement `Rqc.Spectral.HarishChandra d` is declared in `RqcLean/Spectral/Psi.lean`; its consequences (`Rqc.Spectral.master`, the
-degree-two and degree-four expansions) are in `RqcLean/Spectral/Master.lean` and take no `HarishChandra` argument. Here:
+degree-two and degree-four expansions) are in `RqcLean/Spectral/Master.lean`, which rests on the Pieri rule of `RqcLean/Spectral/Pieri.lean`, and take no `HarishChandra` argument. Here:
 - `Tools/ConfluentWeights.lean` — the node-shift weights `cOne`, `Rfac` near `n = 1` and their derivatives (`Spherical.cm_succ_hasDerivAt`, …).
 - `OneStep/Zeta4.lean` — the structure `Zeta4Facts d` (AX5: the five `ζ_μ`, `μ ⊢ 4`).
 - `OneStep/Zeta4Proof.lean` — `zeta4Facts : ∀ d, Zeta4Facts d` by Pieri/Murnaghan–Nakayama node shifts.
@@ -148,7 +148,7 @@ The determinant floor, log-ratio bound and Chebyshev split are in `Tools/` (`Det
 - `MainCleanAll.lean` — `Main.main_clean_all`, Theorem 1 for all `τ` (from `Main.main_clean`, `Fluct/EntropyBounds` and `Analysis/DBounds`); used by `Proof.lean`.
 
 ## Tools (`Tools/`)
-Nine files, 2.8k lines, moved out of the core in W8 because each serves one argument of this library (`RqcLean/*` keeps the generic
+Nine files, 2.7k lines, moved out of the core in W8 because each serves one argument of this library (`RqcLean/*` keeps the generic
 parts). They import only Mathlib and the core, so they could move again; the namespaces are the file names unless noted (`IncrementTraces` declares its names in the root namespace).
 `Tools/DiagMomentClosedForms.lean`, used by the rate notes only, is `EntropyRates/Tools/DiagMomentClosedForms.lean` now.
 - `Tools/EulerMaclaurinKernel.lean` (namespace `EulerMaclaurin`) — the exponential kernel `g(τ,u)`, `H`, `Φ`, `Γ`, `φ` and the bound

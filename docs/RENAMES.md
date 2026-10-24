@@ -6,7 +6,7 @@ The restructuring (owner decisions 1 to 3 of 2026-10-24, `INVENTORY.md` items 11
 2. **R1 (`47dd99e`): content-based module paths** (126 `git mv`, paths and import lines only).
 3. **R2 (`c9841b5`): content-based namespaces and declaration names** (no path changes).
 
-Headline theorem names and the namespaces `ExactEntropyStatement`, `NoisyStatement`, `NoisyA`, `PCG`, `Rqc` are unchanged; so are all theorem statements (the Statement files differ from `976ea26` in import lines and docstrings only). `HeadlineAudit.expected` is reproduced byte for byte. Paths below are relative to the repository root; "old" is the tree at `976ea26`, the last commit before the restructuring. Names inside the wave history of `INVENTORY.md` are old names. Sections 1 to 6 describe the restructuring; **section 7** records the renames of wave C (`4c9e275` to `d6861ac`, later the same day), which moved `HaarStep` to the core and changed 18 lemma names and the master-formula lemmas of the rate notes; the names of the other sections are those of the restructuring (`HaarStep` below is `ExactEntropy/HaarStep`, now `Rqc.HaarStep`).
+Headline theorem names and the namespaces `ExactEntropyStatement`, `NoisyStatement`, `NoisyA`, `PCG`, `Rqc` are unchanged; so are all theorem statements (the Statement files differ from `976ea26` in import lines and docstrings only). `HeadlineAudit.expected` is reproduced byte for byte. Paths below are relative to the repository root; "old" is the tree at `976ea26`, the last commit before the restructuring. Names inside the wave history of `INVENTORY.md` are old names. Sections 1 to 6 describe the restructuring; **section 7** records the renames of wave C (`4c9e275` to `d6861ac`, later the same day), which moved `HaarStep` to the core and changed 18 lemma names and the master-formula lemmas of the rate notes; **section 8** lists the declarations that wave D moved, deleted and added (no renames); the names of the other sections are those of the restructuring (`HaarStep` below is `ExactEntropy/HaarStep`, now `Rqc.HaarStep`).
 
 ## 1. Libraries
 
@@ -299,7 +299,7 @@ Three units on the tree of the restructuring (`5857431`): `heart` (no `maxHeartb
 | `import ExactEntropy.HaarStep` (in the `Variance/`, `ThetaFree/`, `LogFree/`, `Walk/` files that use it, in `EntropyRates/Covariance/ZStep`, `Noisy/SingleKrausProof`; `ExactEntropy.lean` lost the line) | `import RqcLean.Channel.HaarStep`; `Noisy/ExactMomentsProof` imports `RqcLean.Haar.Twirl2` and `RqcLean.Circuit.Chain` instead |
 | `HaarStep.<name>` in `ExactEntropy`, `EntropyRates`, `Noisy` (`open Rqc` makes the short form resolve; `LogFree/Normalised` writes `Rqc.HaarStep.step`) | `Rqc.HaarStep.<name>` |
 
-New modules without an old path: `RqcLean/Matrix/Adjoint` (Mathlib only; eight lemmas), `RqcLean/Spectral/Pieri` (`cLab`, `altRatio`, `altRatio_diag`, `altRatio_staircase`, `pieri_simple`, `pieri`, `specSum_id_eq_altRatio`, `trace_sq_eq_altRatio`). `RqcLean.lean` was regenerated (80 imports). New declarations in existing modules: `Rqc.HaarStep.step_eq_krausAdj`, `Rqc.PowerSums.{κ_le_sq_div, κ_le_mul, κ_le_four_thirds}`, `Variance.m3_tail` (split off `m3_core`), `PCG.Cert.{logTbl0, …, logTbl7}` (`logTbl` is their concatenation), `Covariance.lab1_eq_shift`, `ExactEntropyStatement.δD_eq`, `Walk.{E_altRatio_trace_rpow, hasDerivAt_E_mul_trace_rpow, hasDerivAt_E_trace_pow_mul_trace_rpow, abs_specSum_id_X_le}`.
+New modules without an old path: `RqcLean/Matrix/Adjoint` (Mathlib only; eight lemmas), `RqcLean/Spectral/Pieri` (`cLab`, `altRatio`, `altRatio_diag`, `altRatio_staircase`, `pieri_simple`, `pieri`, `specSum_id_eq_altRatio`, `trace_sq_eq_altRatio`; wave D moved `trace_sq_eq_altRatio` to `Spectral/Master` and `alt_ratio_eq_psi` from `Spectral/Master` to `Spectral/Pieri`, section 8.1). `RqcLean.lean` was regenerated (80 imports). New declarations in existing modules: `Rqc.HaarStep.step_eq_krausAdj`, `Rqc.PowerSums.{κ_le_sq_div, κ_le_mul, κ_le_four_thirds}`, `Variance.m3_tail` (split off `m3_core`), `PCG.Cert.{logTbl0, …, logTbl7}` (`logTbl` is their concatenation), `Covariance.lab1_eq_shift`, `ExactEntropyStatement.δD_eq`, `Walk.{E_altRatio_trace_rpow, hasDerivAt_E_mul_trace_rpow, hasDerivAt_E_trace_pow_mul_trace_rpow, abs_specSum_id_X_le}`.
 
 ### 7.2 Adjoint: lemmas about the adjoint of a matrix are `conjTranspose_*`, not `star_*` (`adj`, 18 names, statements unchanged up to the spelling `star M` / `Mᴴ`)
 
@@ -344,3 +344,33 @@ The other six lemmas of `Matrix/Adjoint` are `mem_unitaryGroup_iff_mul_conjTrans
 | `CleanFromExplicit.abs_deltaD_le`, `CleanFromExplicit.Kem_le` | `CleanFromExplicit.abs_δD_le`, `CleanFromExplicit.K_le` |
 | `Main.Main_δD`, `Main.Main_K` | deleted (no longer needed) |
 | `Covariance.master1_simple`, `Covariance.master1_pointwise`, `Covariance.sum_mul_alternant_staircase`; `Coefficient.master2_simple`, `Coefficient.master2_pointwise`, `Coefficient.sum_sq_mul_alternant_staircase` | deleted; `Rqc.Spectral.pieri` (+ `pieri_simple`, `altRatio_diag`, `specSum_id_eq_altRatio`, `trace_sq_eq_altRatio`) and the core `Rqc.Spherical.sum_mul_alternant_staircase`, `sum_sq_mul_alternant_staircase`; `Covariance.master1`, `Coefficient.master2` keep their names and statements |
+
+## 8. Wave D (2026-10-24, `6d9f138` to `6bf6138`)
+
+Two units on the tree of wave C (`d6861ac`): `gen2` (the Haar layer for any finite index type, `master` derived from `pieri`; `INVENTORY.md` items 2 and 1) and `dead22` (842 dead local `have` facts deleted; item 22; no renames and no moved declarations). No module was added, removed or renamed (`RqcLean.lean` is unchanged), no declaration was renamed, and `gen2` changed no file of a project. Headline theorem names, Statement-file declarations and the `PcgLean` trust base are unchanged (`HeadlineAudit.lean` and `HeadlineAudit.expected` did not change). None of the declarations below occurs in the root `Audit.lean`. The lines of `RqcLean/Audit.lean` for the moved declarations did not change (the names are the same); 16 lines were added for the new ones (8.3).
+
+### 8.1 Declarations that changed module (names and namespaces unchanged)
+
+| declaration | old module | new module |
+|---|---|---|
+| `Rqc.UGι`, `Rqc.instCompactSpaceUGι`, `Rqc.instNonemptyUGι`, `Rqc.instSecondCountableMatrixι`, `Rqc.instSecondCountableUGι`, `Rqc.map_mul_right_of_haar_prob`, `Rqc.inv_of_haar_prob`, `Rqc.haarι`, `Rqc.haarU_eq_haarι`, `Rqc.instIsHaarMeasureHaarι`, `Rqc.instIsProbabilityMeasureHaarι`, `Rqc.instIsMulLeftInvariantHaarι`, `Rqc.instIsMulRightInvariantHaarι`, `Rqc.instIsInvInvariantHaarι` | `RqcLean/Haar/Index` | `RqcLean/Haar/Basic` |
+| `Rqc.cjι`, `Rqc.cj_eq_cjι` | `RqcLean/Haar/Index` | `RqcLean/Haar/Conj` |
+| `Rqc.twirl_eq_twirlι` | `RqcLean/Haar/Index` | `RqcLean/Haar/Twirl1` |
+| `Rqc.Spectral.alt_ratio_eq_psi` | `RqcLean/Spectral/Master` | `RqcLean/Spectral/Pieri` |
+| `Rqc.Spectral.trace_sq_eq_altRatio` | `RqcLean/Spectral/Pieri` | `RqcLean/Spectral/Master` |
+
+Imports that changed: `Haar/Index` now imports `Haar/Commutant`, `Haar/Conj`, `Haar/MatrixIntegral` and `Matrix/Basic` (it imported `Haar/Twirl1` and `Matrix/Basic`), and `Haar/Twirl1`, `Haar/Twirl2Operator`, `Haar/Twirl2` import `Haar/Index`, so the order is `Basic`, `Conj`, `MatrixIntegral`, `Commutant`, `Index`, `Twirl1`, `Twirl2Operator`, `Twirl2`; `Spectral/Pieri` now imports `Spectral/HarishChandra/Assembly` only and `Spectral/Master` imports `Spectral/Pieri` and `Analysis/MellinDeriv` (it was the other way round: `Pieri` imported `Master`). Every file that imports `Pieri` also imports `Master`, so no project import changed.
+
+### 8.2 Deleted
+
+| old | new |
+|---|---|
+| `Rqc.instCompactSpaceUG`, `Rqc.instNonemptyUG`, `Rqc.instSecondCountableMatrix`, `Rqc.instSecondCountableUG` (`Haar/Basic`; the instances for `UG d`) | the generic instances `instCompactSpaceUGι`, `instNonemptyUGι`, `instSecondCountableMatrixι`, `instSecondCountableUGι` apply to `UG d` and `Matrix (Fin d) (Fin d) ℂ` by unification; no file named the four |
+
+### 8.3 New declarations and declarations generalised in place
+
+New declarations (18, all in `Rqc`). With a line in `RqcLean/Audit.lean` (13): `integral_conj_invariant_of_integrable` (`Haar/MatrixIntegral`), `trace_cjι`, `cjι_cjι`, `continuous_cjι` (`Haar/Conj`), `eq_smul_one_of_comm_unitaryι`, `eq_of_invariantι` (`Haar/Commutant`), `integral_conj_invariantι`, `twirlι_conj_invariant`, `trace_twirlι` (`Haar/Index`), `twirl2_operatorι` (`Haar/Twirl2Operator`), `twirl2gι_eq`, `twirl2ι_eq`, `twirl2ι_traceless` (`Haar/Twirl2`). Without (5): the definitions `twirl2gι`, `twirl2ι` and the `rfl` bridges `twirl2g_eq_twirl2gι`, `twirl2_eq_twirl2ι`, `twirl2ι_eq_twirl2gι` (`Haar/Twirl2`). Three old declarations got an audit line: `Rqc.eq_smul_one_of_comm_unitary`, `Rqc.Spectral.master_simple`, `Rqc.Spectral.pieri_simple` (13 + 3 = 16 new lines).
+
+Generalised in place, same names: the `Fin d` index (the implicit `d : ℕ`) became an index type `ι` with `[Fintype ι] [DecidableEq ι]`, which a `Fin d` use unifies with (nothing in the repository wrote the named argument `(d := …)` of these declarations): `Rqc.mint` with `mint_mul_left`, `mint_mul_right`, `mint_sub`, `trace_mint` (`Haar/MatrixIntegral`); `reflectU`, `permU`, `phaseU`, `rotM`, `rotM_row_i`, `rotM_row_j`, `rotM_row_other`, `rotM_unitary`, `rotU`, `swapOp`, `conj_diag_apply`, `permMatrix_kronecker`, `conj_perm_apply`, `cnt`, `exists_cnt_ne`, `support_of_invariant`, `exists_perm_pair` (`Haar/Commutant`); `twirl2op_kk` and the other `twirl2op_*` helpers (`Haar/Twirl2Operator`); `continuous_kron` (`Haar/Twirl2`).
+
+The `Fin d` statements keep their names and statements and are corollaries of the `ι` forms: `eq_smul_one_of_comm_unitary` (its hypothesis `0 < d` is now the unused `_hd`), `eq_of_invariant`, `integral_conj_invariant`, `twirl_conj_invariant`, `trace_twirl`, `twirl_eq` (`_hd` unused), `twirl2_operator`, `twirl2g_eq`, `twirl2_eq`, `twirl2_traceless`, `haarU_map_mul_right`, `trace_cj`, `cj_cj`, `continuous_cj`. `haarU`, `cj`, `twirl`, `twirl2g`, `twirl2` keep their bodies.
