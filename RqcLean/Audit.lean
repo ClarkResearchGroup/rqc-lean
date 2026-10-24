@@ -418,3 +418,58 @@ import RqcLean
 #print axioms Rqc.Weingarten.twirlK_k3_const_apply
 #print axioms Rqc.Weingarten.integral_cj_diagonal_pow_three
 #print axioms Rqc.Weingarten.E_diag_cube_of_weingarten
+
+-- Haar measure on U(ι) for an arbitrary finite index type (Haar/Index)
+#print axioms Rqc.instCompactSpaceUGι
+#print axioms Rqc.map_mul_right_of_haar_prob
+#print axioms Rqc.inv_of_haar_prob
+#print axioms Rqc.haarU_eq_haarι
+#print axioms Rqc.instIsMulRightInvariantHaarι
+#print axioms Rqc.instIsInvInvariantHaarι
+#print axioms Rqc.continuous_reindexUG
+#print axioms Rqc.map_reindexUG_haarι
+#print axioms Rqc.reindexUG_measurePreserving
+#print axioms Rqc.integral_reindexUG
+#print axioms Rqc.reindex_cjι
+#print axioms Rqc.twirlι_eq
+#print axioms Rqc.twirl_eq_twirlι
+
+-- partial traces on a bipartite index (Matrix/PartialTrace)
+#print axioms Rqc.ptraceRight_add
+#print axioms Rqc.ptraceRight_smul
+#print axioms Rqc.ptraceRight_sum
+#print axioms Rqc.ptraceLeft_add
+#print axioms Rqc.ptraceLeft_smul
+#print axioms Rqc.ptraceLeft_sum
+#print axioms Rqc.trace_ptraceRight
+#print axioms Rqc.trace_ptraceLeft
+#print axioms Rqc.ptraceRight_star
+#print axioms Rqc.ptraceLeft_star
+#print axioms Rqc.ptraceRight_kronecker
+#print axioms Rqc.ptraceLeft_kronecker
+#print axioms Rqc.ptraceRight_kronecker_one_mul_mul
+#print axioms Rqc.ptraceLeft_one_kronecker_mul_mul
+#print axioms Rqc.trace_kronecker_one_mul
+#print axioms Rqc.trace_one_kronecker_mul
+#print axioms Rqc.kronecker_one_mul_mul_apply
+#print axioms Rqc.ptraceLeft_kronecker_one_conj
+
+-- local gates on an n-site register (Circuit/Local)
+#print axioms Rqc.embedGate_mul
+#print axioms Rqc.embedGate_one
+#print axioms Rqc.star_embedGate
+#print axioms Rqc.embedGate_mem_unitary
+#print axioms Rqc.embedUG
+#print axioms Rqc.embedGate_mul_embedGate_of_disjoint
+#print axioms Rqc.embedGate_comm_of_disjoint
+#print axioms Rqc.trace_ptraceCompl
+#print axioms Rqc.trace_ptraceSites
+#print axioms Rqc.ptraceCompl_embedGate_mul_mul
+#print axioms Rqc.trace_embedGate_mul
+#print axioms Rqc.ptraceCompl_embedGate
+#print axioms Rqc.ptraceSites_embedGate
+#print axioms Rqc.ptraceSites_embedCompl
+#print axioms Rqc.ptraceSites_embedGate_conj
+#print axioms Rqc.integral_kronecker_one_conj
+#print axioms Rqc.twirlSites_eq
+#print axioms Rqc.ptraceSites_twirlSites

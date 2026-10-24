@@ -12,10 +12,12 @@ import RqcLean.Analysis.Sums
 import RqcLean.Channel.EffectChain
 import RqcLean.Channel.Kraus
 import RqcLean.Circuit.Chain
+import RqcLean.Circuit.Local
 import RqcLean.Haar.Basic
 import RqcLean.Haar.Commutant
 import RqcLean.Haar.Conj
 import RqcLean.Haar.DiagMoments
+import RqcLean.Haar.Index
 import RqcLean.Haar.MatrixIntegral
 import RqcLean.Haar.Poincare.Coupling
 import RqcLean.Haar.Poincare.Defs
@@ -47,6 +49,7 @@ import RqcLean.Matrix.Frobenius
 import RqcLean.Matrix.Klein
 import RqcLean.Matrix.Loewner
 import RqcLean.Matrix.Log
+import RqcLean.Matrix.PartialTrace
 import RqcLean.Matrix.Pivot
 import RqcLean.Matrix.SpecSum
 import RqcLean.Matrix.SpecSumDeriv
