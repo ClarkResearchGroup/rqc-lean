@@ -129,7 +129,6 @@ theorem r3_pointwise (Z : ℝ) (hZ : 0 < Z) :
           rw [inv_le_one_iff₀]; right; linarith
         nlinarith [mul_nonneg hc3 hL0]
       · -- `0 < Z < 1/2`: use the log bound `-log Z ≤ c/(1-c)`, `c = -z`
-        have hc3 : 0 ≤ (-z) ^ 3 := pow_nonneg (by linarith) 3
         have hZpos : 0 < 1 + z := by linarith
         have hcompl : 1 - -z = 1 + z := by ring
         have h1mc : 0 < 1 - -z := by rw [hcompl]; exact hZpos
@@ -140,7 +139,6 @@ theorem r3_pointwise (Z : ℝ) (hZ : 0 < Z) :
           rw [hcompl]; field_simp; ring
         have hLbound : -Real.log (1 + z) ≤ -z / (1 - -z) := by
           rw [hloginv, hZeq] at hZinv; exact hZinv
-        have hL0 : 0 ≤ -Real.log (1 + z) := by linarith
         have hr3eq : r3 = -(-Real.log (1 + z)) + -z + (-z) ^ 2 / 2 := by
           rw [hr3def]; ring
         rcases le_or_gt (1 / 2) ((-z) ^ 3) with hbig | hsmall

@@ -117,7 +117,6 @@ theorem Rcoef_le (τ : ℝ) (hτ : 0 ≤ τ) : Rcoef τ ≤ 380 * (1 + τ) ^ 5 :
   -- Term 4: `1.06τ s_τ √M_τ ≤ 6.32(1+τ)⁵`
   have hP4 : 1.06 * τ * sT τ * √(MT τ) ≤ 6.32 * (1 + τ) ^ 5 := by
     have step1 : τ * sT τ ≤ τ * (3.44 * (1 + τ)) := mul_le_mul_of_nonneg_left hsT_le hτ
-    have step1nn : (0 : ℝ) ≤ τ * sT τ := mul_nonneg hτ hsT0
     have step2 : (τ * sT τ) * √(MT τ) ≤ (τ * (3.44 * (1 + τ))) * (1.7321 * (1 + τ)) :=
       mul_le_mul step1 hsqrtMT_le (Real.sqrt_nonneg _) (by positivity)
     have step3 : τ * (3.44 * (1 + τ)) * (1.7321 * (1 + τ)) ≤ 5.958424 * (1 + τ) ^ 3 := by
@@ -157,7 +156,6 @@ theorem Rcoef_le (τ : ℝ) (hτ : 0 ≤ τ) : Rcoef τ ≤ 380 * (1 + τ) ^ 5 :
     rw [heq1] at step1
     have step2 : 2.83 * (sT τ * √(sT τ)) ≤ 2.83 * (6.380512 * (1 + τ) ^ 2) :=
       mul_le_mul_of_nonneg_left step1 (by norm_num)
-    have step2nn : (0 : ℝ) ≤ 2.83 * (sT τ * √(sT τ)) := by positivity
     have step3 : 2.83 * (sT τ * √(sT τ)) * MT τ
         ≤ 2.83 * (6.380512 * (1 + τ) ^ 2) * (2.999 * (1 + τ) ^ 2) :=
       mul_le_mul step2 hMT_le hMT0 (by positivity)
@@ -217,17 +215,12 @@ theorem varZ_VB (hB : IsUnit B.det) (htr : (stepMat B).trace.re = d) (hd : 16 �
     exact div_nonneg (mul_nonneg (mul_nonneg hD0.le hp2_0) (Nat.cast_nonneg t)) hDsq1.le
   have hty : (t : ℝ) * y = α := by
     rw [hydef, hαdef, hτeq]
-    have h1 : D ≠ 0 := hD0.ne'
-    have h2 : D + 1 ≠ 0 := hDp1.ne'
-    have h3 : D - 1 ≠ 0 := hDm1.ne'
-    have h4 : D ^ 2 - 1 ≠ 0 := hDsq1.ne'
     field_simp
     ring
   have hty' : (t : ℝ) * y' = α' := by
     rw [hy'def, hα'def, hτeq]
     have h1 : D ≠ 0 := hD0.ne'
     have h2 : D + 1 ≠ 0 := hDp1.ne'
-    have h3 : D - 1 ≠ 0 := hDm1.ne'
     have h4 : D ^ 2 - 1 ≠ 0 := hDsq1.ne'
     field_simp
     ring

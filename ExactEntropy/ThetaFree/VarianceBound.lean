@@ -86,7 +86,6 @@ theorem dint_Gm_le_23 (B : Mat) (hd : 16 ≤ d) (hB : IsUnit B.det)
   set E3 := ∫ V, m3 B t V ∂Walk.P t
   set E2 := ∫ V, Walk.m2 B t V ∂Walk.P t
   set EZ := ∫ V, (Walk.Z B t V - 1) ^ 2 ∂Walk.P t
-  have e1 : 0 < exp (τ / d) := exp_pos _
   have e3 : 0 < exp (3 * τ / d) := exp_pos _
   have t3 : k3 * E3 ≤ 13.266585 * ((1 + τ) * exp (3 * τ / d)) := by
     have hk3 : k3 = (2148 / 1000 : ℝ) * (27 / 8) / a := by
@@ -162,7 +161,6 @@ theorem int_dqf_le (B : Mat) (hd : 16 ≤ d) (hB : IsUnit B.det)
   have hZ := Fluct.intZsq_le B (by omega) hB htr (by linarith) t
   have hV := Vb_le_simple d τ (by linarith) hτ
   rw [← hτdef] at hE2 hZ
-  have e1 : 0 < exp (τ / d) := exp_pos _
   have t4 : (9 * d) * ∫ V, (Walk.Z B t V - 1) ^ 2 ∂Walk.P t ≤ 4.5 * τ ^ 2 / d * exp (τ / d) := by
     calc (9 * d) * ∫ V, (Walk.Z B t V - 1) ^ 2 ∂Walk.P t
         ≤ (9 * d) * (τ ^ 2 / (2 * d ^ 2) * exp (τ / d)) :=

@@ -437,7 +437,6 @@ theorem abs_gEff_sub_gRate_le' (h : NF B K ε η) (hd : 2 ≤ d) (hε1 : ε ≤ 
   have hl := le_gRate h hd0
   have hη := eta_nonneg h hd0
   have a1 : eta1 K ^ 2 ≤ η ^ 2 := by nlinarith
-  have a2 : ε ^ 2 * eta1 K ≤ ε * η := by nlinarith [mul_nonneg hε0 he, mul_nonneg hε0 (sub_nonneg.2 hε1)]
   have a3 : 4 / 3 * eta1 K / (d : ℝ) ^ 2 ≤ 2 * gRate (kraus B K) / (d : ℝ) ^ 2 + η ^ 2 := by
     rw [div_add' _ _ _ hd2'.ne', div_le_div_iff_of_pos_right hd2']
     nlinarith [mul_nonneg (sq_nonneg η) (by nlinarith : (0 : ℝ) ≤ (d : ℝ) ^ 2 - 4), hl, a1]
@@ -557,8 +556,6 @@ theorem abs_vStar_sub_vRate_le (h : NF B K ε η) (hd : 2 ≤ d) (hε1 : ε ≤ 
       ≤ |vStar (kraus B K) - vB B| + |vRate (kraus B K) - vB B| := by
     calc _ = |(vStar (kraus B K) - vB B) - (vRate (kraus B K) - vB B)| := by ring_nf
       _ ≤ _ := abs_sub _ _
-  have p1 : ε * eta1 K ≤ ε * η := mul_le_mul_of_nonneg_left hη1 hε0
-  have p2 : η * eta1 K ≤ η * η := mul_le_mul_of_nonneg_left hη1 hη
   nlinarith [mul_nonneg hε0 hη, pow_nonneg hε0 3, sq_nonneg η]
 
 /-- `|d tr(C C_*)/(d²−1) − v| ≤ 50 (ε³ + εη + η²)` -/
@@ -574,8 +571,6 @@ theorem abs_vMix_sub_vRate_le (h : NF B K ε η) (hd : 2 ≤ d) (hε1 : ε ≤ 1
       ≤ |vMix (kraus B K) - vB B| + |vRate (kraus B K) - vB B| := by
     calc _ = |(vMix (kraus B K) - vB B) - (vRate (kraus B K) - vB B)| := by ring_nf
       _ ≤ _ := abs_sub _ _
-  have p1 : ε * eta1 K ≤ ε * η := mul_le_mul_of_nonneg_left hη1 hε0
-  have p2 : η * eta1 K ≤ η * η := mul_le_mul_of_nonneg_left hη1 hη
   nlinarith [mul_nonneg hε0 hη, pow_nonneg hε0 3, sq_nonneg η]
 
 /-- `(1/d) tr C_*² ≤ v + 50 (ε³ + εη + η²)` (tex (eq:facts), fourth item) -/

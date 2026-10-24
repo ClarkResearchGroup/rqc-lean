@@ -213,7 +213,6 @@ theorem m1P_rel {k : ℕ} (hd : 3 ≤ k + 1) (c : Fin (k + 1) → ℝ) (hc0 : �
         - (1 / 6 : ℝ) * pm1u c U ^ 3) haarU := i12.sub i3
     rw [integral_add i123 i4, integral_sub i12 i3, integral_add i1 i2,
       integral_const_mul, integral_const_mul, hE1, hE2, hE3, ← hB]
-    have hd0 : (d : ℝ) ≠ 0 := by positivity
     field_simp
     ring
   refine ⟨(-(p c 3 / (3 * d * (d + 1) * (d + 2))) + B) / A, ?_, ?_⟩

@@ -377,7 +377,6 @@ theorem prodMoments (W : ℕ) : ∃ C : ℝ, 0 ≤ C ∧
         have h1 := sum_map_pred_le (κ.erase k)
         have h2 := Multiset.sum_erase hk
         omega
-    have hA0 : 0 ≤ A := by linarith
     calc (∫ u, (mt k (effStep (kraus B K) u X) - mt k X) ^ 2 ∂haarU) / M k * ((κ.erase k).map M).prod
         ≤ (Cs' * Δ₂ * mt (2 * k) X) * (A ^ W * ((κ.erase k).map fun l => mt l X).prod) := by
           rw [hP]

@@ -585,8 +585,6 @@ theorem bg_sum3 {X1 X2 X3 D3 A e a1 a2 a3 b1 b2 b3 K b : ℝ}
     (h3 : X3 ≤ D3 * (A * a3 + e * b3)) (hD : 0 ≤ D3) (hA : 0 ≤ A) (he : 0 ≤ e)
     (hK : a1 + a2 + a3 ≤ K) (hb : b1 + b2 + b3 ≤ b) :
     X1 + X2 + X3 ≤ D3 * (A * K + b * e) := by
-  have e1 : D3 * (A * a1 + e * b1) + D3 * (A * a2 + e * b2) + D3 * (A * a3 + e * b3)
-      = D3 * (A * (a1 + a2 + a3) + e * (b1 + b2 + b3)) := by ring
   have h := mul_le_mul_of_nonneg_left
     (add_le_add (mul_le_mul_of_nonneg_left hK hA) (mul_le_mul_of_nonneg_left hb he)) hD
   rw [mul_comm b e]; linarith

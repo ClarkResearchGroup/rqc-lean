@@ -105,7 +105,6 @@ theorem gam_scalar (d τ E3 Eh : ℝ) (hd : 0 < d) (hτ : 0 ≤ τ)
       calc (867 / 100 : ℝ) * (a * √a) * Eh = 867 / 100 * a * (√a * Eh) := by ring
         _ ≤ 867 / 100 * a * (E / 0.23668) := this
         _ = (867 / 100 : ℝ) / 0.23668 * a * E := by ring
-  have t1 : (1065 / 1000 : ℝ) * a ≤ (1065 / 1000 : ℝ) * a * E := by nlinarith
   unfold Gam3
   rw [← ha, ← hE]
   nlinarith
@@ -163,8 +162,6 @@ theorem EdG_le (B : Mat) (hd : 16 ≤ d) (htr : (Bᴴ * B).trace.re = d)
   rw [← ha] at hs
   have e : (1081 / 100 : ℝ) / a * ∫ V, m3n (Walk.X B t V) ∂Walk.P t
       = (1081 / 100 : ℝ) * (∫ V, m3n (Walk.X B t V) ∂Walk.P t) / a := by ring
-  have e2 : (867 / 100 : ℝ) * a ^ (3 / 2 : ℝ) * ∫ V, mhn (Walk.X B t V) ∂Walk.P t
-      = (867 / 100 : ℝ) * a ^ (3 / 2 : ℝ) * ∫ V, mhn (Walk.X B t V) ∂Walk.P t := rfl
   linarith
 
 end LogFree

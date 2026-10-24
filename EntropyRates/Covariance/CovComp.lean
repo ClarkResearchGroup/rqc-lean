@@ -157,7 +157,6 @@ theorem covComp_split (hB : IsUnit B.det) (htr : (Setting.stepMat B).trace.re = 
     have e := OneStep.psi_shift_one_eq_zeta B i.succ
     simp only [Setting.stepMat] at e
     rw [e, Fin.val_succ, show (i : ℕ) + 1 + 1 = (i : ℕ) + 2 from rfl]
-    have h1 : ((i : ℕ) : ℝ) + 1 ≠ 0 := by positivity
     have h2 : ((i : ℕ) : ℝ) + 2 - 1 ≠ 0 := (by linarith : (0 : ℝ) < ((i : ℕ) : ℝ) + 2 - 1).ne'
     unfold Wm
     push_cast
@@ -317,7 +316,6 @@ theorem abs_ΔI_le :
     have := mul_le_mul_of_nonneg_left hyκ ht0; linarith
   have hty' : t * y' ≤ 17 / 128 := by
     have := mul_le_mul_of_nonneg_left hy'κ ht0
-    have e : (t : ℝ) * (17 / 16 * (κ / D)) = 17 / 16 * (t * (κ / D)) := by ring
     linarith
   have hty0 : 0 ≤ t * y := mul_nonneg ht0 hy0
   have hty'0 : 0 ≤ t * y' := mul_nonneg ht0 hy'0

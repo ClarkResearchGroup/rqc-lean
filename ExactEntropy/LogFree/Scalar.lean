@@ -27,7 +27,6 @@ theorem ylog_sq_le (y : ℝ) (hy : 0 < y) :
   have he : 0 < exp (-2) := exp_pos _
   rcases le_total 1 y with h | h
   · have := Variance.Pointwise.log_sq_le y h
-    have h2 := mul_le_mul_of_nonneg_left this hy.le
     nlinarith [mul_pos he hy]
   · have h1 : 1 ≤ y⁻¹ := one_le_inv_iff₀.mpr ⟨hy, h⟩
     have := Variance.Pointwise.log_sq_le y⁻¹ h1
@@ -146,9 +145,6 @@ theorem nash_half {d : ℕ} (hd : 0 < d) (x : Fin d → ℝ) (hx : ∀ i, 0 ≤ 
   have hd2 : 0 < (d : ℝ) ^ 2 := by positivity
   have : m ^ 3 / 4 ≤ T / (d : ℝ) ^ 2 := by
     rw [le_div_iff₀ hd2]
-    have e : m * (R * T) = T := by
-      calc m * (R * T) = (R * m) * T := by ring
-        _ = T := by rw [hRm]; ring
     nlinarith
   calc m ^ 3 / 4 ≤ T / (d : ℝ) ^ 2 := this
     _ = 1 / (d : ℝ) ^ 2 * T := by ring
@@ -221,7 +217,6 @@ theorem ode_step (u : ℕ → ℝ) (lam h : ℝ) (hlam : 1 ≤ lam) (hh0 : 0 < h
   have ht := le_trans (le_of_eq (by rw [hH]; ring : 1 + 2 * h * (t:ℝ) / lam = 1 + 2 * H * t)) (key t)
   have hvt := hvpos t
   have hq : 0 < 1 + 2 * h * t / lam := by positivity
-  have e : 1 + 2 * H * t = 1 + 2 * h * t / lam := by rw [hH]; ring
   have : v t ≤ 1 / Real.sqrt (1 + 2 * h * t / lam) := by
     have hs : 0 < Real.sqrt (1 + 2 * h * t / lam) := Real.sqrt_pos.mpr hq
     rw [le_div_iff₀ hs]

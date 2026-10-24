@@ -138,10 +138,6 @@ theorem scalar_pw (S S' L Q a T s ε : ℝ) (hT : 0 < T) (hs : 0 < s) (hε0 : 0 
   have hSL : 0 ≤ S + L / 2 := by nlinarith
   have e1 : S' / (s * √(1 + a / T)) = S' * r / s := by
     rw [← hξdef, hrdef]; field_simp
-  have k1 : S' * r ≤ (S + L / 2) * r - (1 + ε)⁻¹ * Q * r := by
-    have := mul_le_mul_of_nonneg_right hS' hr0.le; linarith
-  have k2 : (S + L / 2) * r ≤ (S + L / 2) * (1 - ξ / 2 + betaH ε * ξ ^ 2) :=
-    mul_le_mul_of_nonneg_left hup hSL
   have k3 : (1 + ε)⁻¹ * Q * (√(1 + ε))⁻¹ ≤ (1 + ε)⁻¹ * Q * r :=
     mul_le_mul_of_nonneg_left hlo (by positivity)
   have k4 : (S + L / 2) * (betaH ε * ξ ^ 2) ≤ S * (1 + ε / 2) * (betaH ε * ξ ^ 2) := by

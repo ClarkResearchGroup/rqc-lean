@@ -46,7 +46,6 @@ lemma Dlo_le (hT : TableOK) {a : ℚ} (h0 : 0 < a) (h1 : a < 1) (hr : RefOK a) (
   · subst hk0
     have : Dlo a 0 = -refHi (1 - a) := by simp [Dlo]
     rw [this]; unfold klb
-    have e : (1 - (0:ℝ)) / (1 - a) = (1 - (a:ℝ))⁻¹ := by simp
     simp only [Nat.cast_zero, zero_div, sub_zero, zero_mul, zero_add, one_mul, Rat.cast_neg]
     rw [one_div, Real.log_inv]; linarith [hrb.2]
   by_cases hk256 : k = 256

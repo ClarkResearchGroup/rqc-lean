@@ -174,20 +174,14 @@ theorem assemble {n KR ε η v vB vS T₀ m2 m2n x I : ℝ} (hε : 0 ≤ ε) (h�
     rw [this]
     refine mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right ?_ hx) hn2
     exact (mul_le_mul_of_nonneg_right h2 hvS0).trans (mul_le_mul_of_nonneg_left hvS hm2n)
-  have A4 : (n * η * T₀) ^ 2 ≤ n ^ 2 * η ^ 2 * m2n := by
-    have : (n * η * T₀) ^ 2 = n ^ 2 * η ^ 2 * T₀ ^ 2 := by ring
-    rw [this]; exact mul_le_mul_of_nonneg_left h1 (by positivity)
   have A5 : (KR * (ε + η) ^ 2 * T₀) ^ 2 ≤ KR ^ 2 * (8 * (ε ^ 4 + η ^ 2)) * m2n := by
     have : (KR * (ε + η) ^ 2 * T₀) ^ 2 = KR ^ 2 * (ε + η) ^ 4 * T₀ ^ 2 := by ring
     rw [this]
     exact mul_le_mul (mul_le_mul_of_nonneg_left e4 (sq_nonneg KR)) h1 (sq_nonneg _)
       (mul_nonneg (sq_nonneg KR) (by positivity))
   have p1 : 0 ≤ n ^ 2 * ε ^ 4 * m2n := by positivity
-  have p2 : 0 ≤ n ^ 2 * η ^ 2 * m2n := by positivity
   have p3 : 0 ≤ n ^ 2 * m2n * x * v := by positivity
-  have p4 : 0 ≤ n ^ 2 * m2n * x * η ^ 2 := by positivity
   have p5 : 0 ≤ KR ^ 2 * (v + ε * η + η ^ 2) * x * m2n := by positivity
-  have p6 : 0 ≤ n ^ 2 * m2n * x * (ε * η) := by positivity
   nlinarith
 
 end Real
@@ -561,7 +555,6 @@ theorem core_sq (n : ℕ) (hn : 1 ≤ n) : ∃ C : ℝ, 0 ≤ C ∧
       ≤ ((m + 1 : ℕ) : ℝ) ^ 2 * (mt (m + 1) ρ ^ 2 * (4 / 3 * η ^ 2)
           + mt (2 * (m + 1)) ρ * Rates.vB B * (1 / (d : ℝ) ^ 2)) := by
     rw [bL0]
-    have hdm : (d : ℝ) ≠ 0 := by positivity
     calc _ ≤ (((m + 1 : ℕ) : ℝ) * (d : ℝ) ^ (m + 1 - 1)) ^ 2
           * (((ρ ^ (m + 1)).trace.re ^ 2 * (B * B - 1).trace.re ^ 2
             + (ρ ^ (m + 1) * ρ ^ (m + 1)).trace.re * ((B * B - 1) * (B * B - 1)).trace.re)

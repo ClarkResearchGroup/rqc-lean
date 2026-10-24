@@ -304,13 +304,11 @@ private theorem os2_P2_pt {e u w C : ℝ} (he0 : 0 ≤ e) (he : e ≤ 1 / 33) (h
       abs_mul, abs_of_nonneg (sq_nonneg x)]
     have : |u| * (|x| * x ^ 2) ≤ e * (2 * e * x ^ 2) :=
       mul_le_mul hu (mul_le_mul_of_nonneg_right hxa (sq_nonneg x)) (by positivity) he0
-    have e1 : e * (2 * e * x ^ 2) = 2 * (e ^ 2 * x ^ 2) := by ring
     linarith
   have t4 : 0 ≤ (1 + u) * F ∧ (1 + u) * F ≤ 136 / 372 * (e ^ 2 * x ^ 2) := by
     refine ⟨mul_nonneg h1u.le hF0, ?_⟩
     have hx4 : x ^ 4 ≤ 4 * e ^ 2 * x ^ 2 := by
       have := mul_le_mul_of_nonneg_right hx2sq (sq_nonneg x)
-      have e1 : x ^ 4 = x ^ 2 * x ^ 2 := by ring
       linarith
     have h12 : 12 * (31 / 33 : ℝ) ≤ 12 * (1 - 2 * e) := by linarith
     have hF2 : F ≤ 4 * e ^ 2 * x ^ 2 / (12 * (31 / 33)) :=
@@ -808,10 +806,8 @@ private theorem os2_theta_core {a N P R e q ζ z : ℝ} (he2 : e ^ 2 ≤ 1 / 108
   have hE2 : E ^ 2 ≤ 2 * P ^ 2 + 2 * R ^ 2 := by
     have : E ^ 2 ≤ (P + R) ^ 2 := by
       rw [← sq_abs]; exact pow_le_pow_left₀ (abs_nonneg _) hE 2
-    have e1 : 2 * P ^ 2 + 2 * R ^ 2 - (P + R) ^ 2 = (P - R) ^ 2 := by ring
     linarith [sq_nonneg (P - R)]
   have hz2 : z ^ 2 ≤ 2 * a ^ 2 + 4 * P ^ 2 + 4 * R ^ 2 := by
-    have e1 : 2 * E ^ 2 + 2 * a ^ 2 - (E - a) ^ 2 = (E + a) ^ 2 := by ring
     rw [hzE]; linarith [sq_nonneg (E + a)]
   have hP2 : P ^ 2 ≤ 0.00001 * (q * a) := by
     have h1 : P ^ 2 ≤ (q * a) ^ 2 := pow_le_pow_left₀ hP0 hP 2

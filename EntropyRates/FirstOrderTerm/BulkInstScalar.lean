@@ -289,7 +289,6 @@ theorem bi_E1_beta {d : ℕ} (hd : 16 ≤ d) {τ : ℝ} (hτ : 0 < τ) (hτd : �
     have h3 : ((3 : ℕ) : ℝ) - 1 = 2 := by norm_num
     rw [h3]
     have hE := Real.exp_le_one_iff.2 (neg_nonpos.2 (by positivity : (0 : ℝ) ≤ l * (ξ * 2)))
-    have hE0 := exp_pos (-(l * (ξ * 2)))
     have hA : 0 ≤ ξ * (cc + ξ * 2 * ηb ^ 2 / 2) * 0.917 := by positivity
     nlinarith
   set E : ℕ → ℝ := fun m => exp (-(l * ξ * ((m : ℝ) - 1))) with hEdef
@@ -342,7 +341,6 @@ theorem bi_E1_beta {d : ℕ} (hd : 16 ≤ d) {τ : ℝ} (hτ : 0 < τ) (hτd : �
   have i1 := mul_le_mul_of_nonneg_left hS1 (by positivity : (0 : ℝ) ≤ cc * 0.571 * ξ ^ 2)
   have i2 := mul_le_mul_of_nonneg_left hS2 (by positivity : (0 : ℝ) ≤ ηb ^ 2 / 2 * 0.571 * ξ ^ 2)
   have i3 := mul_le_mul_of_nonneg_left hS (by positivity : (0 : ℝ) ≤ cc * ξ * 5.93)
-  have i4 := mul_le_mul_of_nonneg_left hS4 (by positivity : (0 : ℝ) ≤ ηb ^ 2 / 2 * 5.93)
   have e1 : cc * 0.571 * ξ ^ 2 * (1 / l) = cc * (0.571 * ξ ^ 2 / l) := by ring
   have e2 : ηb ^ 2 / 2 * 0.571 * ξ ^ 2 * (1 / l ^ 2) = ηb ^ 2 / 2 * (0.571 * ξ ^ 2 / l ^ 2) := by ring
   nlinarith
@@ -446,7 +444,6 @@ theorem bi_E1_gamma {d : ℕ} (hd : 16 ≤ d) {τ : ℝ} (hτ : 0 < τ) (hτd : 
     linarith
   have i1 := mul_le_mul_of_nonneg_left hT (by positivity : (0 : ℝ) ≤ cc * ξ)
   have i2 := mul_le_mul_of_nonneg_left hS1 (by positivity : (0 : ℝ) ≤ cc * (ξ / d))
-  have i3 := mul_le_mul_of_nonneg_left hS4 (by positivity : (0 : ℝ) ≤ ηb ^ 2 / 2 * (4 / 3))
   have i4 := mul_le_mul_of_nonneg_left hS2 (by positivity : (0 : ℝ) ≤ ηb ^ 2 / 2 * (ξ / d))
   have e1 : cc * (ξ / d) * (1 / l) = cc * (ξ / d / l) := by ring
   have e2 : ηb ^ 2 / 2 * (ξ / d) * (1 / l ^ 2) = ηb ^ 2 / 2 * (ξ / d / l ^ 2) := by ring
@@ -502,12 +499,6 @@ theorem bi_num_E1_beta {ε cc ηb ξ : ℝ} (hε0 : 0 ≤ ε) (hε : ε ≤ 1 / 
   have i1 := mul_le_mul hc hX1 hX1' (by positivity)
   have i2 := mul_le_mul (div_le_div_of_nonneg_right hη2 (by norm_num : (0 : ℝ) ≤ 2)) hX2 hX2'
     (by positivity)
-  have e : (1.13133 * ε ^ 2 / 2) * (2 * (1 / 8) ^ 2 * 0.917 + 0.571 * (1 / 8) ^ 2 / 0.96776 ^ 2
-      + 5.93 * 0.03396) + 2.1 * ε ^ 2 * (1 / 8 * 0.917 + 0.571 * (1 / 8) ^ 2 / 0.96776
-      + 1 / 8 * 5.93 * 0.28402) ≤ 0.83771 * ε ^ 2 := by
-    have : 0 ≤ ε ^ 2 := sq_nonneg ε
-    norm_num
-    nlinarith
   linarith
 
 /-- `E₂ + E₄ ≤ 7.5882ε²` for `β` (`K_ν = 6.9995ε²`, `K_B = 3.638ε²`, `K_Θ = 3.7224`, `ν_* = 3.175ε²`,
@@ -527,8 +518,6 @@ theorem bi_num_E24_beta {ε q ηb t2 LD : ℝ} (hε0 : 0 ≤ ε) (hε : ε ≤ 1
   -- E₂
   have a1 : 6.9995 * ε ^ 2 / (1 - 3.175 * ε ^ 2) ≤ 7.0199669 * ε ^ 2 := by
     rw [div_le_iff₀ hν]; nlinarith
-  have a2 : t2 * LD * (3.638 * ε ^ 2) ≤ 1 / 8 * 0.1732868 * (3.638 * ε ^ 2) :=
-    mul_le_mul_of_nonneg_right hLD (by positivity)
   -- E₄
   have b1 : ηb * (3.175 * ε ^ 2 / (1 - ηb - 3.175 * ε ^ 2) ^ 2)
       ≤ 0.03224 * 3.175 * ε ^ 2 / 0.9648445 ^ 2 := by
@@ -587,11 +576,6 @@ theorem bi_num_E1_gamma {ε cc ηb ξ t2 : ℝ} (hε0 : 0 ≤ ε) (hε : ε ≤ 
   have i1 := mul_le_mul hc hX1 hX1' (by positivity)
   have i2 := mul_le_mul (div_le_div_of_nonneg_right hη2 (by norm_num : (0 : ℝ) ≤ 2)) hX2 hX2'
     (by positivity)
-  have e : (1.13133 * ε ^ 2 / 2) * (4 / 3 * 0.03396 + 1 / 128 / 0.96776 ^ 2)
-      + 2.1 * ε ^ 2 * (1 / 8 * (3 / 4) + 1 / 128 / 0.96776) ≤ 0.2442 * ε ^ 2 := by
-    have : 0 ≤ ε ^ 2 := sq_nonneg ε
-    norm_num
-    nlinarith
   linarith
 
 /-- `E₂ + E₄ ≤ 1.4449ε²` for `γ` (`K_ν = 1.3827ε²`, `K_B = 0.0107ε²`, `K_Θ = 4/3`, `ν_* = 1.037ε²`,
@@ -610,8 +594,6 @@ theorem bi_num_E24_gamma {ε q ηb t2 LD : ℝ} (hε0 : 0 ≤ ε) (hε : ε ≤ 
   have hl2 : (0.966808 : ℝ) ≤ 1 - ηb - 1.037 * ε ^ 2 := by nlinarith
   have a1 : 1.3827 * ε ^ 2 / (1 - 1.037 * ε ^ 2) ≤ 1.384018 * ε ^ 2 := by
     rw [div_le_iff₀ hν]; nlinarith
-  have a2 : t2 * LD * (0.0107 * ε ^ 2) ≤ 1 / 8 * 0.1732868 * (0.0107 * ε ^ 2) :=
-    mul_le_mul_of_nonneg_right hLD (by positivity)
   have b1 : ηb * (1.037 * ε ^ 2 / (1 - ηb - 1.037 * ε ^ 2) ^ 2)
       ≤ 0.03224 * 1.037 * ε ^ 2 / 0.966808 ^ 2 := by
     rw [mul_div_assoc']
@@ -702,8 +684,6 @@ theorem bi_Kbeta {d : ℕ} (hd : 16 ≤ d) {τ : ℝ} (hτ : 0 ≤ τ) (hτd : �
     rw [e2, e1, abs_zero, zero_mul, zero_mul, add_zero]
     have a := mul_le_mul (mul_le_mul_of_nonneg_right hP2.2 (by norm_num : (0 : ℝ) ≤ 3 / 2)) hΘ2.2
       hΘ2.1 (by norm_num)
-    have a' := mul_le_mul_of_nonneg_right a hw0
-    have b := mul_le_mul_of_nonneg_right hθB.2 hw2
     nlinarith
   · have hm4R : (4 : ℝ) ≤ m := by exact_mod_cast hm4
     have e2 : rho2 m ≤ 6 / 5 := by
@@ -722,10 +702,8 @@ theorem bi_Kbeta {d : ℕ} (hd : 16 ≤ d) {τ : ℝ} (hτ : 0 ≤ τ) (hτd : �
     have a := mul_le_mul (mul_le_mul hP2.2 e2 hr2 (by norm_num)) hΘ2.2 hΘ2.1 (by norm_num)
     have a' := mul_le_mul_of_nonneg_right a hw0
     have b := mul_le_mul (mul_le_mul hP11.2 e11.2 e11.1 (by norm_num)) hΘ11.2 hΘ11.1 (by norm_num)
-    have b' := mul_le_mul_of_nonneg_right b hw1
     have c := mul_le_mul (mul_le_mul_of_nonneg_left e1 (by norm_num : (0 : ℝ) ≤ 2)) hθB.2 hθB.1
       (by norm_num)
-    have c' := mul_le_mul_of_nonneg_right c hw2
     nlinarith
 
 theorem bi_pow_eq' {θ : ℝ} (hθ : 0 < θ) (t : ℕ) {a Θ : ℝ} (hΘ : Θ = exp a) :

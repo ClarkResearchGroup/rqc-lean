@@ -376,8 +376,6 @@ lemma main_real {th C as a0 a1 asg s p s1 s2 p1 p2 Ws W0 W1 Wg E Thi : ℝ}
   have F2 : C * ((1 - s2) * L0 + s1 * L1)
       ≤ C * ((1 - s) * klb (PCG.tilt a0 p) a0 + s * klb (PCG.tilt a1 p) a1) := by
     apply mul_le_mul_of_nonneg_left _ hC
-    have k0 := klb_nonneg t0I ha0
-    have k1 := klb_nonneg t1I ha1
     have x0 : (1 - s2) * L0 ≤ (1 - s) * klb (PCG.tilt a0 p) a0 :=
       mul_le_mul (by linarith) B0 hL0nn hs1'
     have x1 : s1 * L1 ≤ s * klb (PCG.tilt a1 p) a1 :=

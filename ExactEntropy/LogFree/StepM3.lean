@@ -99,7 +99,6 @@ theorem m3_scalar {c3 a l Q T ε : ℝ} (ha : |a| ≤ ε) (hε0 : 0 ≤ ε) (hε
   have hcq : cq ε * Q = 3 * (1 / (1 - ε)) ^ 2 * Q + (1 / (1 - ε)) ^ 3 * (2 * ε * Q) := by
     unfold cq; field_simp
   have e : 3 * a ^ 2 * (2 * ε * c3 / (1 - ε)) = 6 * ε * c3 * a ^ 2 / (1 - ε) := by ring
-  have e3 : 3 * s * l = 3 * (1 + a)⁻¹ * l := rfl
   linarith
 
 variable {F : Matrix (Fin d) (Fin d) ℂ}

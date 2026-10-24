@@ -127,7 +127,6 @@ theorem centring (m2 m3 mh a c : ℝ) (ha : 0 < a) (hm2 : 0 < m2) (hmh : 0 < mh)
       have : (Real.log a - c) ^ 2 = (c - Real.log a) ^ 2 := by ring
       rw [this]; apply pow_le_pow_left₀ (by linarith); rw [hlw]; linarith
     have h3 := h1.trans (log_sq_le _ hw)
-    have h4 := mul_le_mul_of_nonneg_left h3 (by positivity : (0 : ℝ) ≤ 2 * m2)
     have e : 2 * m2 * (4 * exp (-2) * (m2 / a)) = 8 * exp (-2) * (m2 ^ 2 / a) := by field_simp; ring
     have h5 : m2 ^ 2 / a ≤ m3 / a := div_le_div_of_nonneg_right h23 ha.le
     have := mul_le_mul_of_nonneg_left h5 (by positivity : (0 : ℝ) ≤ 8 * exp (-2))

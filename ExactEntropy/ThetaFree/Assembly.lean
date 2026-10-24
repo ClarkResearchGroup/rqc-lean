@@ -295,7 +295,6 @@ theorem int_LamSq_le (B : Mat) (hB : IsUnit B.det) (hd : 0 < d) {ε : ℝ} (hε0
   have hq0 : ∀ V, 0 ≤ q V := fun V => qf_nonneg (Walk.X_posDef B hB t V).1
   have hq1 : ∀ V, q V ≤ 1 := fun V => qf_le_one (Walk.X_posDef B hB t V) hd
   have Ig := Walk.integrable_of_continuous_path hgc
-  have Iq := Walk.integrable_of_continuous_path hqc
   have Ig0 : 0 ≤ ∫ V, g V ∂Walk.P t := integral_nonneg hg0
   have Iq0 : 0 ≤ ∫ V, q V ∂Walk.P t := integral_nonneg hq0
   have Idq0 : 0 ≤ ∫ V, (d : ℝ) * q V ∂Walk.P t := integral_nonneg fun V => by
