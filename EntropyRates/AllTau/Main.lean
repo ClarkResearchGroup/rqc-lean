@@ -39,8 +39,6 @@ theorem main_eps4_q (hB : IsUnit B.det) (htr : (stepMat B).trace.re = d) (hd : 1
           * (τ / (d : ℝ) ^ 2 * (15.01 + 15.48 * Real.log d + 0.51 * τ))
         + AllTau.R4 τ / (d : ℝ) ^ 3 + EulerMaclaurin.Ktilde τ / (d : ℝ) ^ 4 := by
   intro ε τ qs
-  have hdR : (16 : ℝ) ≤ d := by exact_mod_cast hd
-  have hd0 : (0 : ℝ) < d := by linarith
   have hκ := Rqc.PowerSums.κ_pos (by omega) _ hp2
   have hτ : 0 < τ := mul_pos hκ (by exact_mod_cast ht)
   set q := Coefficient.qq (stepC B) with hqdef
@@ -97,7 +95,6 @@ theorem main_eps4_q (hB : IsUnit B.det) (htr : (stepMat B).trace.re = d) (hd : 1
     rw [abs_div, abs_of_pos (by norm_num : (0 : ℝ) < 2), div_le_iff₀ (by norm_num : (0 : ℝ) < 2)]
     calc |VB - τ ^ 2 / (2 * (d : ℝ) ^ 2)| ≤ 0.168 * (1 + τ) ^ 3 / (d : ℝ) ^ 3 := hVB
       _ = 0.084 * (1 + τ) ^ 3 / (d : ℝ) ^ 3 * 2 := by ring
-  have hmom' : |L + V / 2 + Gc| ≤ AllTau.Rc τ / (d : ℝ) ^ 3 := hmom
   have tri : ∀ a b c e f g h i j : ℝ,
       |-a - b - c - e + f - g + h - i + j|
         ≤ |a| + |b| + |c| + |e| + |f| + |g| + |h| + |i| + |j| := by
@@ -127,8 +124,6 @@ theorem main_eps4_q (hB : IsUnit B.det) (htr : (stepMat B).trace.re = d) (hd : 1
   have hqdef' : |Rqc.PowerSums.p (stepC B) 3| / Rqc.PowerSums.p (stepC B) 2 = q := rfl
   rw [hqdef']
   have he2 : 0 ≤ ε ^ 2 := sq_nonneg _
-  have hcov' : |a2| ≤ τ * q / (d : ℝ) ^ 2 * (2.93 + 2.36 * Real.log d + 0.51 * τ) + 2.222 * ε ^ 2 := hcov
-  have hdz' : |a1| ≤ τ * q / (d : ℝ) ^ 2 * (12.08 + 13.12 * Real.log d) + 9.947 * ε ^ 2 := hdz
   linarith
 
 /-- **Theorem 1** of rate_note4 -/
@@ -281,8 +276,6 @@ theorem main_eps4_all (hB : IsUnit B.det) (htr : (stepMat B).trace.re = d) (hd :
       exact Rqc.PowerSums.abs_p3_le _
     have hqsphi : |qs * Profiles.phiC τ| ≤ 1 / 165 := by
       rw [abs_mul, abs_of_nonneg hphinn]
-      have h1 : |qs| * Profiles.phiC τ ≤ ε * (1 / 5) :=
-        mul_le_mul hqsabs hphile hphinn (le_trans (abs_nonneg _) hqsabs)
       nlinarith [hε]
     have hgd : Coefficient.g τ / (d : ℝ) ^ 2 ≤ 11 / 24 * (1 + τ) ^ 2 / (d : ℝ) ^ 2 :=
       div_le_div_of_nonneg_right hgle (by positivity)

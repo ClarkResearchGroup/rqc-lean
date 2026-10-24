@@ -195,7 +195,6 @@ theorem Gcal_mono (d Gb τ₁ τ₂ : ℝ) (hd : 0 < d) (hGb : 0 ≤ Gb) (h0 : 0
     Gcal d Gb τ₁ ≤ Gcal d Gb τ₂ := by
   unfold Gcal
   have hl1 : 0 ≤ Real.log (1 + τ₁) := Real.log_nonneg (by linarith)
-  have hl : Real.log (1 + τ₁) ≤ Real.log (1 + τ₂) := Real.log_le_log (by linarith) (by linarith)
   have : 0 ≤ 1 + τ₂ := by linarith
   gcongr
 
@@ -271,7 +270,6 @@ theorem dqf_eq {X : Mat} (hX : X.IsHermitian) :
     (d : ℝ) * qf X = (Rqc.specSum (fun x => x ^ 2) X / d) / (Rqc.specSum id X / d) ^ 2 := by
   rcases Nat.eq_zero_or_pos d with hd | hd
   · subst hd; simp [qf, Matrix.trace]
-  have hdR : (0 : ℝ) < d := by exact_mod_cast hd
   rw [Rqc.specSum_pow hX 2, Rqc.specSum_id hX, pow_two X]
   unfold qf
   by_cases h0 : X.trace.re = 0
@@ -296,7 +294,6 @@ theorem int_LamSq_le (B : Mat) (hB : IsUnit B.det) (hd : 0 < d) {ε : ℝ} (hε0
   have hg0 : ∀ V, 0 ≤ g V := fun V => vnGradSq_nonneg _
   have hq0 : ∀ V, 0 ≤ q V := fun V => qf_nonneg (Walk.X_posDef B hB t V).1
   have hq1 : ∀ V, q V ≤ 1 := fun V => qf_le_one (Walk.X_posDef B hB t V) hd
-  have hdR : (0 : ℝ) ≤ d := Nat.cast_nonneg d
   have Ig := Walk.integrable_of_continuous_path hgc
   have Iq := Walk.integrable_of_continuous_path hqc
   have Ig0 : 0 ≤ ∫ V, g V ∂Walk.P t := integral_nonneg hg0

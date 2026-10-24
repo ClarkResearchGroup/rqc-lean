@@ -62,7 +62,6 @@ theorem specVec_eq {d : ℕ} {X : Mat d} (hX : X.IsHermitian) : specVec X = eigN
 /-- **Entropy identity**: `S(X / tr X) = log d - (1/d) ∑ x_i log x_i`, `x_i = d λ_i/tr X` (zero eigenvalues allowed). -/
 theorem vNE_eq {d : ℕ} {X : Mat d} (hX : X.PosSemidef) (hT : 0 < X.trace.re) (hd : 0 < d) :
     NoisyStatement.vNE X = Real.log d - (∑ i, specVec X i * Real.log (specVec X i)) / d := by
-  have hd' : (0 : ℝ) < d := Nat.cast_pos.mpr hd
   have h1 : ∑ j, hX.1.eigenvalues j = X.trace.re := by
     have := (Rqc.trace_pow_eq_sum hX.1 1).symm
     simpa using this
@@ -132,7 +131,6 @@ theorem approx_det {f : ℝ → ℝ} (hf : ContinuousOn f (Set.Ici 0)) {C : ℝ}
   have hd' : (0 : ℝ) < d := Nat.cast_pos.mpr hd
   have hPeval : ∀ y : ℝ, P.eval y = ∑ k ∈ Finset.range (q + 1), c k * y ^ k := fun y =>
     Polynomial.eval_eq_sum_range' (lt_of_le_of_lt (le_max_left _ _) (Nat.lt_succ_self q)) y
-  have hR1 : (1 : ℝ) < R + 1 := by linarith
   have hR1pos : (0 : ℝ) < R + 1 := by linarith
   -- pointwise bound on `g = f - P`
   have hg : ∀ y : ℝ, 0 ≤ y →
@@ -251,8 +249,6 @@ theorem approx_det_moments {f : ℝ → ℝ} (hf : ContinuousOn f (Set.Ici 0)) {
   obtain ⟨j, hj⟩ := (hlim.eventually (ge_mem_nhds hδ)).exists
   set K : ℕ := q + 2 * j with hK
   set a : ℝ := ∑ k ∈ Finset.range (q + 1), |c k| with ha
-  have ha0 : 0 ≤ a := Finset.sum_nonneg fun k _ => abs_nonneg _
-  have hb0 : 0 ≤ Cp / (R + 1) ^ (2 * j) := by positivity
   refine ⟨K, a + Cp / (R + 1) ^ (2 * j) + 1, by positivity, ?_⟩
   intro d hd x hx μ _ h0 hR'
   have hd' : (0 : ℝ) < d := Nat.cast_pos.mpr hd
@@ -300,7 +296,6 @@ theorem approx_det_moments {f : ℝ → ℝ} (hf : ContinuousOn f (Set.Ici 0)) {
       mul_le_mul_of_nonneg_left (hDS K le_rfl) (by positivity)
     linarith
   have := H d hd x hx μ h0 hR' j
-  have hS' : 0 ≤ S := hS0
   calc _ ≤ _ := this
     _ ≤ 2 * δ + a * S + (δ + Cp / (R + 1) ^ (2 * j) * S) := by linarith
     _ ≤ _ := by nlinarith

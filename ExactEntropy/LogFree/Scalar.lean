@@ -131,7 +131,6 @@ theorem nash_half {d : ℕ} (hd : 0 < d) (x : Fin d → ℝ) (hx : ∀ i, 0 ≤ 
       rw [hR]; field_simp
     linarith
   have hs2' : 0 ≤ (d : ℝ) * (m / 2) := by positivity
-  have hsq := pow_le_pow_left₀ hs2' hs2 2
   -- μ
   have hmu : muhalf x = (1 / (d : ℝ) ^ 2) * ∑ i, ∑ j, min (a i) (a j) := by
     unfold muhalf
@@ -147,8 +146,6 @@ theorem nash_half {d : ℕ} (hd : 0 < d) (x : Fin d → ℝ) (hx : ∀ i, 0 ≤ 
   have hd2 : 0 < (d : ℝ) ^ 2 := by positivity
   have : m ^ 3 / 4 ≤ T / (d : ℝ) ^ 2 := by
     rw [le_div_iff₀ hd2]
-    have h3 : m * (d ^ 2 * (m / 2) ^ 2) ≤ m * (R * T) :=
-      mul_le_mul_of_nonneg_left hT hpos.le
     have e : m * (R * T) = T := by
       calc m * (R * T) = (R * m) * T := by ring
         _ = T := by rw [hRm]; ring
@@ -334,7 +331,6 @@ theorem cq_le (ε : ℝ) (hε : ε ≤ 1 / 33) : cq ε ≤ 3.257 := by
 theorem cq_ge (ε : ℝ) (hε0 : 0 ≤ ε) (hε : ε ≤ 1 / 33) : 3 ≤ cq ε := by
   unfold cq
   have : 0 < 1 - ε := by linarith
-  have h1 : (1 - ε) ^ 2 ≤ 1 := by nlinarith
   have : 3 ≤ 3 / (1 - ε) ^ 2 := by rw [le_div_iff₀ (by positivity)]; nlinarith
   have : 0 ≤ 2 * ε / (1 - ε) ^ 3 := by positivity
   linarith
@@ -423,8 +419,6 @@ theorem lam_le (ε d κ : ℝ) (hε0 : 0 ≤ ε) (hε : ε ≤ 1 / 33) (hd : 16 
     (hκ : κ ≤ 1.004 * ε ^ 2) : 1 + gammaH ε d * κ / d ≤ 1.00003 := by
   have hg := gamma_le ε d hε0 hε hd
   have hd0 : 0 < d := by linarith
-  have he2 : ε ^ 2 ≤ (1 / 33) ^ 2 := pow_le_pow_left₀ hε0 hε 2
-  have hk : κ ≤ 1.004 * (1 / 33) ^ 2 := by linarith
   have h2 : gammaH ε d * κ / d ≤ 0.4268 * (1.004 * (1 / 33) ^ 2) / 16 := by
     rw [div_le_iff₀ hd0]
     have : (0:ℝ) ≤ 0.4268 * (1.004 * (1 / 33) ^ 2) / 16 := by positivity
@@ -471,7 +465,6 @@ theorem kappa0_le (d ε Γ M : ℝ) (hd : 16 ≤ d) (hε0 : 0 ≤ ε) (hε : ε 
     rw [mul_pow, hss]
     have : ThetaFree.bEps ε * Γ ≤ (33 / 32) ^ 2 * Γ :=
       mul_le_mul_of_nonneg_right (ThetaFree.bEps_le hε) hΓ0.le
-    have h3 : 0.1373 ^ 2 * 56.44 ≥ (33 / 32 : ℝ) ^ 2 := by norm_num
     nlinarith
   nlinarith
 

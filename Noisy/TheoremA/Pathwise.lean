@@ -439,7 +439,6 @@ theorem monC_core {σ B : 𝕄} {ε : ℝ} (hσ : σ.PosSemidef) (hB : B.IsHermi
   have hK : 0 ≤ polyTailConst n := polyTailConst_nonneg n
   set K := polyTailConst n * (2 ^ n * (σ ^ n).trace.re)
   have hK0 : 0 ≤ K := by positivity
-  have h3ε : 3 * ε ≤ 1 := by linarith
   have hε2 : (3 * ε) ^ 2 ≤ 3 * ε := by nlinarith
   have hε3 : (3 * ε) ^ 3 ≤ (3 * ε) ^ 2 := by nlinarith [pow_nonneg hε0 2]
   constructor

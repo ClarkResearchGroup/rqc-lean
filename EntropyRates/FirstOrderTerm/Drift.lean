@@ -49,7 +49,6 @@ theorem etab_le {d : ℕ} (hd : 16 ≤ d) (c : Fin d → ℝ) (hε : Rqc.PowerSu
     (hp2 : 0 < Rqc.PowerSums.p c 2) :
     0 ≤ etab d c ∧ etab d c ≤ Rqc.PowerSums.ε c + 2.1 * Rqc.PowerSums.ε c ^ 2 ∧ etab d c ≤ 0.0323 := by
   obtain ⟨hc0, hc⟩ := cE_le hd c hε
-  have hε0 : 0 ≤ Rqc.PowerSums.ε c := Rqc.PowerSums.eps_nonneg c
   have hq0 : 0 ≤ Coefficient.qq c := div_nonneg (abs_nonneg _) hp2.le
   have hq : Coefficient.qq c ≤ Rqc.PowerSums.ε c := (div_le_iff₀ hp2).mpr (Rqc.PowerSums.abs_p3_le c)
   unfold etab
@@ -149,7 +148,6 @@ theorem zeta_exact (htr : (Setting.stepMat B).trace.re = d) (hd : 3 ≤ d)
   have hmc : ((m - 1 : ℕ) : ℝ) = (m : ℝ) - 1 := by
     rw [Nat.cast_sub (by omega), Nat.cast_one]
   rw [hmc] at hG1 hI'
-  have hε0 := Rqc.PowerSums.eps_nonneg c
   have hd' : (3 : ℝ) ≤ d := by exact_mod_cast hd
   have hm' : (2 : ℝ) ≤ m := by exact_mod_cast hm
   have hd21 : (0 : ℝ) < (d : ℝ) ^ 2 - 1 := by nlinarith
@@ -165,10 +163,6 @@ theorem zeta_exact (htr : (Setting.stepMat B).trace.re = d) (hd : 3 ≤ d)
     unfold qs sig
     have h1 : (d : ℝ) - 2 ≠ 0 := by linarith
     have h2 : (d : ℝ) - 1 ≠ 0 := by linarith
-    have h3 : (d : ℝ) + 1 ≠ 0 := by linarith
-    have h4 : (d : ℝ) + 2 ≠ 0 := by linarith
-    have h5 : (d : ℝ) ^ 2 - 1 ≠ 0 := hd21.ne'
-    have h6 : (d : ℝ) ^ 2 - 4 ≠ 0 := hd24.ne'
     field_simp
     ring
   rw [← hAeq] at hG1 hI'
@@ -335,7 +329,6 @@ theorem g1_exact {k : ℕ} (B : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ)
   set d : ℝ := ((k + 1 : ℕ) : ℝ) with hdd
   have hd' : (3 : ℝ) ≤ d := by rw [hdd]; exact_mod_cast hd
   have hε1 : Rqc.PowerSums.ε c < 1 := by linarith
-  have hε0 : 0 ≤ Rqc.PowerSums.ε c := norm_nonneg c
   set A : ℝ := Rqc.PowerSums.κ (k + 1) c * (d - 1) / (2 * d ^ 2) with hA
   have hAeq : A = Rqc.PowerSums.p c 2 / (2 * d * ((d : ℝ) + 1)) := OneStep.pm1_kappa_form (by omega) c
   have hApos : 0 < A := by rw [hAeq]; positivity
