@@ -93,8 +93,8 @@ theorem hs_comm_C {C : Mat} {ε : ℝ} (hε0 : 0 ≤ ε) (hC : Cᴴ = C)
 theorem Cu_sub (C : Mat) (u v : Rqc.UG d) :
     Cu C v - Cu C u =
       (u : Mat) * (((u : Mat)ᴴ * v - 1) * C - C * ((u : Mat)ᴴ * v - 1)) * (v : Mat)ᴴ := by
-  have hu : (u : Mat) * (u : Mat)ᴴ = 1 := mem_unitaryGroup_iff.mp u.2
-  have hv : (v : Mat) * (v : Mat)ᴴ = 1 := mem_unitaryGroup_iff.mp v.2
+  have hu : (u : Mat) * (u : Mat)ᴴ = 1 := mul_conjTranspose_self_of_mem_unitaryGroup u.2
+  have hv : (v : Mat) * (v : Mat)ᴴ = 1 := mul_conjTranspose_self_of_mem_unitaryGroup v.2
   unfold Cu
   simp only [Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_one, Matrix.one_mul]
   have e1 : (u : Mat) * ((u : Mat)ᴴ * (v : Mat) * C) * (v : Mat)ᴴ = (v : Mat) * C * (v : Mat)ᴴ := by
@@ -114,8 +114,8 @@ theorem abs_pair_le {C : Mat} {ε : ℝ} (hε0 : 0 ≤ ε) (hC : Cᴴ = C)
   refine (abs_re_trace_mul_le _ _).trans ?_
   have hsM : hs ((u : Mat) * (P * C - C * P) * (v : Mat)ᴴ) = hs (P * C - C * P) := by
     unfold hs
-    have hvs : (v : Mat)ᴴ = star (v : Mat) := rfl
-    rw [hvs, frobSq_mul_right (star_mem v.2), frobSq_mul_left u.2]
+    have hvs : (v : Mat)ᴴ = (v : Mat)ᴴ := rfl
+    rw [hvs, frobSq_mul_right (conjTranspose_mem_unitaryGroup v.2), frobSq_mul_left u.2]
   have hP : hs P = hs ((v : Mat) - (u : Mat)) := by
     rw [hs_conj_sub u.2, hs_sub_comm]
   rw [hsM]
@@ -133,15 +133,15 @@ theorem Nst_posDef (hG : IsUnit G.det) (hε1 : ε < 1) (hlo : (ε • (1 : Mat) 
     (u : Rqc.UG d) : (Nst G C u).PosDef := by
   have hA := Rqc.posDef_one_add hε1 (by rwa [add_comm] at hlo)
   have hud : IsUnit ((u : Mat)ᴴ).det :=
-    isUnit_det_of_right_inverse (mem_unitaryGroup_iff'.mp u.2)
+    isUnit_det_of_right_inverse (conjTranspose_mul_self_of_mem_unitaryGroup u.2)
   have h1 := hA.conjTranspose_mul_mul_same (mulVec_injective_of_isUnit ((Matrix.isUnit_iff_isUnit_det _).mpr hud))
   rw [conjTranspose_conjTranspose] at h1
   exact h1.conjTranspose_mul_mul_same (mulVec_injective_of_isUnit ((Matrix.isUnit_iff_isUnit_det _).mpr hG))
 
 theorem Nst_sub (u v : Rqc.UG d) :
     Nst G C v - Nst G C u = Gᴴ * (Cu C v - Cu C u) * G := by
-  have hu : (u : Mat) * (u : Mat)ᴴ = 1 := mem_unitaryGroup_iff.mp u.2
-  have hv : (v : Mat) * (v : Mat)ᴴ = 1 := mem_unitaryGroup_iff.mp v.2
+  have hu : (u : Mat) * (u : Mat)ᴴ = 1 := mul_conjTranspose_self_of_mem_unitaryGroup u.2
+  have hv : (v : Mat) * (v : Mat)ᴴ = 1 := mul_conjTranspose_self_of_mem_unitaryGroup v.2
   unfold Nst Cu
   simp only [Matrix.mul_add, Matrix.add_mul, Matrix.mul_one, hu, hv, Matrix.mul_sub,
     Matrix.sub_mul]
@@ -519,8 +519,8 @@ theorem GammaR_nonneg (hε0 : 0 ≤ ε) (s : ℕ) (u : Rqc.UG d) : 0 ≤ GammaR 
 /-- `v = z u` (unitaries) ⇒ `v M vᴴ = u M uᴴ` -/
 theorem conj_phase {u v : Rqc.UG d} {z : ℂ} (h : (v : Mat) = z • (u : Mat)) (M : Mat) :
     (v : Mat) * M * (v : Mat)ᴴ = (u : Mat) * M * (u : Mat)ᴴ := by
-  have hv : (v : Mat) * (v : Mat)ᴴ = 1 := mem_unitaryGroup_iff.mp v.2
-  have hu : (u : Mat) * (u : Mat)ᴴ = 1 := mem_unitaryGroup_iff.mp u.2
+  have hv : (v : Mat) * (v : Mat)ᴴ = 1 := mul_conjTranspose_self_of_mem_unitaryGroup v.2
+  have hu : (u : Mat) * (u : Mat)ᴴ = 1 := mul_conjTranspose_self_of_mem_unitaryGroup u.2
   have key : ∀ N : Mat, (v : Mat) * N * (v : Mat)ᴴ = (z * star z) • ((u : Mat) * N * (u : Mat)ᴴ) := by
     intro N
     rw [h, conjTranspose_smul]

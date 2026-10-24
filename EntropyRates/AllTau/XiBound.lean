@@ -82,12 +82,12 @@ theorem xi_abs_le {M : Matrix (Fin d) (Fin d) ℂ} (hM : M.PosSemidef) (hM0 : 0 
     convert h using 1
     rw [hK]; module
   set N : Matrix (Fin d) (Fin d) ℂ :=
-    star (u : Matrix (Fin d) (Fin d) ℂ) * M * (u : Matrix (Fin d) (Fin d) ℂ) with hN
+    (u : Matrix (Fin d) (Fin d) ℂ)ᴴ * M * (u : Matrix (Fin d) (Fin d) ℂ) with hN
   have hNpsd : N.PosSemidef := by
-    simpa [hN, Matrix.star_eq_conjTranspose] using
+    simpa [hN] using
       hM.conjTranspose_mul_mul_same (u : Matrix (Fin d) (Fin d) ℂ)
   have htrN : N.trace.re = M.trace.re := by
-    rw [hN, Matrix.trace_mul_cycle, Matrix.mem_unitaryGroup_iff.mp u.2, Matrix.one_mul]
+    rw [hN, Matrix.trace_mul_cycle, mul_conjTranspose_self_of_mem_unitaryGroup u.2, Matrix.one_mul]
   have hxi : Covariance.xi B u M = ((B * Bᴴ - 1) * N).trace.re / M.trace.re := rfl
   rw [hxi, abs_div, abs_of_pos hM0, div_le_iff₀ hM0, ← htrN]
   exact Rqc.abs_re_trace_mul_le_of_bounds hlo hhi hNpsd

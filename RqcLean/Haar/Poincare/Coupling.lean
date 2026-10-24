@@ -170,19 +170,19 @@ theorem inner_bound (hd : 2 ≤ d) {f : UG d → ℝ} {Φ : UG d → 𝕄} (h : 
     ∫ Q, ∫ U, (f U - f (U * (Q * W * Q⁻¹))) ^ 2 ∂haarU ∂haarU
       ≤ Bd d / ((d : ℝ) ^ 2 - 1) * ∫ U, ((Φ U * Φ U).trace.re) ∂haarU := by
   obtain ⟨H, hH, hexp, hB⟩ := exists_short_log W hd
-  have hKQ : ∀ Q : UG d, ((Q : 𝕄) * H * star (Q : 𝕄)).IsHermitian := by
+  have hKQ : ∀ Q : UG d, ((Q : 𝕄) * H * (Q : 𝕄)ᴴ).IsHermitian := by
     intro Q
     unfold Matrix.IsHermitian
-    simp only [Matrix.star_eq_conjTranspose, Matrix.conjTranspose_mul,
+    simp only [Matrix.conjTranspose_mul,
       Matrix.conjTranspose_conjTranspose, hH.eq, Matrix.mul_assoc]
   have hpath : ∀ Q U : UG d, U * (Q * W * Q⁻¹) = pathUG U (hKQ Q) 1 := by
     intro Q U
     apply Subtype.ext
     rw [coe_pathUG, pathU]
-    simp only [UnitaryGroup.mul_val, UnitaryGroup.inv_val, Complex.ofReal_one, one_smul]
-    rw [← hexp, Matrix.star_eq_conjTranspose, exp_conj_unitary_I Q.2]
+    simp only [UnitaryGroup.mul_val, Rqc.coe_inv_unitaryGroup, Complex.ofReal_one, one_smul]
+    rw [← hexp, exp_conj_unitary_I Q.2]
   have step : ∀ Q : UG d, ∫ U, (f U - f (U * (Q * W * Q⁻¹))) ^ 2 ∂haarU ≤
-      ∫ U, ((Φ U * ((Q : 𝕄) * H * star (Q : 𝕄))).trace.re) ^ 2 ∂haarU := by
+      ∫ U, ((Φ U * ((Q : 𝕄) * H * (Q : 𝕄)ᴴ)).trace.re) ^ 2 ∂haarU := by
     intro Q
     refine le_of_eq_of_le ?_ (path_bound h (hKQ Q))
     refine integral_congr_ae (Eventually.of_forall fun U => ?_)
@@ -191,13 +191,13 @@ theorem inner_bound (hd : 2 ≤ d) {f : UG d → ℝ} {Φ : UG d → 𝕄} (h : 
   have hΦc := h.contΦ
   have hcoe := continuous_coe (d := d)
   have hcont : Continuous fun p : UG d × UG d =>
-      ((Φ p.2 * ((p.1 : 𝕄) * H * star (p.1 : 𝕄))).trace.re) ^ 2 := by fun_prop
+      ((Φ p.2 * ((p.1 : 𝕄) * H * (p.1 : 𝕄)ᴴ)).trace.re) ^ 2 := by fun_prop
   have hdpos : (0 : ℝ) < (d : ℝ) ^ 2 - 1 := by
     have : (2 : ℝ) ≤ d := by exact_mod_cast hd
     nlinarith
   have ha : 0 ≤ ∫ U, ((Φ U * Φ U).trace.re) ∂haarU :=
     integral_nonneg fun U => trace_herm_sq_re_nonneg _ (h.herm U)
-  set T : UG d → UG d → ℝ := fun Q U => ((Φ U * ((Q : 𝕄) * H * star (Q : 𝕄))).trace.re) ^ 2
+  set T : UG d → UG d → ℝ := fun Q U => ((Φ U * ((Q : 𝕄) * H * (Q : 𝕄)ᴴ)).trace.re) ^ 2
     with hT
   set c : ℝ := (H * H).trace.re - H.trace.re ^ 2 / d with hc
   have s1 : ∫ Q, ∫ U, (f U - f (U * (Q * W * Q⁻¹))) ^ 2 ∂haarU ∂haarU

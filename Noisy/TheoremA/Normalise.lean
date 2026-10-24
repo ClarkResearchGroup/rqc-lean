@@ -151,29 +151,29 @@ variable {d : ℕ}
 
 /-- `ξ(U) = re tr(C · U†ρU)` -/
 def xi (ρ C : Mat d) (U : UG d) : ℝ :=
-  (C * (star (U : Matrix (Fin d) (Fin d) ℂ) * ρ * (U : Matrix (Fin d) (Fin d) ℂ))).trace.re
+  (C * ((U : Matrix (Fin d) (Fin d) ℂ)ᴴ * ρ * (U : Matrix (Fin d) (Fin d) ℂ))).trace.re
 
 /-- `L_mon(U) = 2n d^{n-1} re tr(A σ_U^n)`, `σ_U = U†ρU` -/
 def lmon (n : ℕ) (ρ A : Mat d) (U : UG d) : ℝ :=
   2 * n * (d : ℝ) ^ (n - 1) *
-    (A * (star (U : Matrix (Fin d) (Fin d) ℂ) * ρ * (U : Matrix (Fin d) (Fin d) ℂ)) ^ n).trace.re
+    (A * ((U : Matrix (Fin d) (Fin d) ℂ)ᴴ * ρ * (U : Matrix (Fin d) (Fin d) ℂ)) ^ n).trace.re
 
 /-- `(U†ρU)^n = U†ρⁿU` -/
 theorem conjV_pow (U : UG d) (ρ : Mat d) (n : ℕ) :
-    (star (U : Matrix (Fin d) (Fin d) ℂ) * ρ * (U : Matrix (Fin d) (Fin d) ℂ)) ^ n
-      = star (U : Matrix (Fin d) (Fin d) ℂ) * ρ ^ n * (U : Matrix (Fin d) (Fin d) ℂ) := by
+    ((U : Matrix (Fin d) (Fin d) ℂ)ᴴ * ρ * (U : Matrix (Fin d) (Fin d) ℂ)) ^ n
+      = (U : Matrix (Fin d) (Fin d) ℂ)ᴴ * ρ ^ n * (U : Matrix (Fin d) (Fin d) ℂ) := by
   induction n with
-  | zero => simp
+  | zero => simp [conjTranspose_mul_self_of_mem_unitaryGroup U.2]
   | succ n ih =>
-    have hUU : (U : Matrix (Fin d) (Fin d) ℂ) * star (U : Matrix (Fin d) (Fin d) ℂ) = 1 :=
-      Unitary.coe_mul_star_self U
+    have hUU : (U : Matrix (Fin d) (Fin d) ℂ) * (U : Matrix (Fin d) (Fin d) ℂ)ᴴ = 1 :=
+      mul_conjTranspose_self_of_mem_unitaryGroup U.2
     rw [pow_succ, ih, pow_succ]
-    calc star (U : Matrix (Fin d) (Fin d) ℂ) * ρ ^ n * (U : Matrix (Fin d) (Fin d) ℂ)
-          * (star (U : Matrix (Fin d) (Fin d) ℂ) * ρ * (U : Matrix (Fin d) (Fin d) ℂ))
-        = star (U : Matrix (Fin d) (Fin d) ℂ) * ρ ^ n
-            * ((U : Matrix (Fin d) (Fin d) ℂ) * star (U : Matrix (Fin d) (Fin d) ℂ))
+    calc (U : Matrix (Fin d) (Fin d) ℂ)ᴴ * ρ ^ n * (U : Matrix (Fin d) (Fin d) ℂ)
+          * ((U : Matrix (Fin d) (Fin d) ℂ)ᴴ * ρ * (U : Matrix (Fin d) (Fin d) ℂ))
+        = (U : Matrix (Fin d) (Fin d) ℂ)ᴴ * ρ ^ n
+            * ((U : Matrix (Fin d) (Fin d) ℂ) * (U : Matrix (Fin d) (Fin d) ℂ)ᴴ)
             * ρ * (U : Matrix (Fin d) (Fin d) ℂ) := by simp only [Matrix.mul_assoc]
-      _ = star (U : Matrix (Fin d) (Fin d) ℂ) * (ρ ^ n * ρ) * (U : Matrix (Fin d) (Fin d) ℂ) := by
+      _ = (U : Matrix (Fin d) (Fin d) ℂ)ᴴ * (ρ ^ n * ρ) * (U : Matrix (Fin d) (Fin d) ℂ) := by
         rw [hUU, Matrix.mul_one]; simp only [Matrix.mul_assoc]
 
 theorem continuous_xi (ρ C : Mat d) : Continuous (xi ρ C) :=
@@ -181,7 +181,7 @@ theorem continuous_xi (ρ C : Mat d) : Continuous (xi ρ C) :=
 
 theorem continuous_lmon (n : ℕ) (ρ A : Mat d) : Continuous (lmon n ρ A) := by
   have : lmon n ρ A = fun U : UG d => 2 * n * (d : ℝ) ^ (n - 1) *
-      (A * (star (U : Matrix (Fin d) (Fin d) ℂ) * ρ ^ n * (U : Matrix (Fin d) (Fin d) ℂ))).trace.re := by
+      (A * ((U : Matrix (Fin d) (Fin d) ℂ)ᴴ * ρ ^ n * (U : Matrix (Fin d) (Fin d) ℂ))).trace.re := by
     funext U; simp only [lmon, conjV_pow]
   rw [this]
   exact continuous_const.mul
@@ -194,15 +194,15 @@ section Haar
 variable {ρ C A : Mat d}
 
 theorem trace_xi (hρ : ρ.IsHermitian) (hC : C.IsHermitian) (U : UG d) :
-    (C * (star (U : Matrix (Fin d) (Fin d) ℂ) * ρ * (U : Matrix (Fin d) (Fin d) ℂ))).trace
+    (C * ((U : Matrix (Fin d) (Fin d) ℂ)ᴴ * ρ * (U : Matrix (Fin d) (Fin d) ℂ))).trace
       = ((xi ρ C U : ℝ) : ℂ) :=
-  Rqc.trace_mul_eq_ofReal hC (Rqc.isHermitian_star_mul_mul hρ U)
+  Rqc.trace_mul_eq_ofReal hC (Rqc.isHermitian_conjTranspose_mul_mul_ug hρ U)
 
 /-- `E ξ = tr C · tr ρ / d` (real part), in particular `E ξ = 0` for `tr C = 0` -/
 theorem integral_xi (hd : 0 < d) (hCt : C.trace = 0) : ∫ U, xi ρ C U ∂haarU = 0 := by
   have h := integral_trace_conj C ρ hd
   have hc : Continuous fun U : UG d =>
-      (C * (star (U : Matrix (Fin d) (Fin d) ℂ) * ρ * (U : Matrix (Fin d) (Fin d) ℂ))).trace :=
+      (C * ((U : Matrix (Fin d) (Fin d) ℂ)ᴴ * ρ * (U : Matrix (Fin d) (Fin d) ℂ))).trace :=
     Continuous.matrix_trace (continuous_const.matrix_mul (continuous_V ρ))
   have h2 := Rqc.integral_re_haarU hc
   rw [h, hCt] at h2
@@ -216,7 +216,7 @@ theorem integral_xi_sq_gen (hd : 2 ≤ d) {P C : Mat d} (hP : P.IsHermitian) (hC
           + ((d : ℝ) * (P * P).trace.re - P.trace.re ^ 2) * (C * C).trace.re)
         / ((d : ℝ) * ((d : ℝ) ^ 2 - 1)) := by
   have h := Rqc.integral_re_trace_conj_sq C P hC hP hd
-  change ∫ U : UG d, ((C * (star (U : Matrix (Fin d) (Fin d) ℂ) * P * (U : Matrix (Fin d) (Fin d) ℂ))).trace.re) ^ 2
+  change ∫ U : UG d, ((C * ((U : Matrix (Fin d) (Fin d) ℂ)ᴴ * P * (U : Matrix (Fin d) (Fin d) ℂ))).trace.re) ^ 2
     ∂haarU = _
   rw [h]
   ring
@@ -233,28 +233,27 @@ theorem integral_xi_sq (hd : 2 ≤ d) (hρ : ρ.IsHermitian) (htr : ρ.trace = 1
 /-- `E[ξ · re tr(Aσⁿ)] = (d tr ρ^{n+1} − tr ρⁿ) re tr(CA) / (d(d²−1))` (`tr C = 0`, `tr ρ = 1`) -/
 theorem integral_xi_mul_trace (hd : 2 ≤ d) (n : ℕ) (hρ : ρ.IsHermitian) (htr : ρ.trace = 1)
     (hC : C.IsHermitian) (hCt : C.trace = 0) (hA : A.IsHermitian) :
-    ∫ U, xi ρ C U * (A * (star (U : Matrix (Fin d) (Fin d) ℂ) * ρ * (U : Matrix (Fin d) (Fin d) ℂ)) ^ n).trace.re
+    ∫ U, xi ρ C U * (A * ((U : Matrix (Fin d) (Fin d) ℂ)ᴴ * ρ * (U : Matrix (Fin d) (Fin d) ℂ)) ^ n).trace.re
         ∂haarU
       = ((d : ℝ) * (ρ ^ (n + 1)).trace.re - (ρ ^ n).trace.re) * (C * A).trace.re
         / ((d : ℝ) * ((d : ℝ) ^ 2 - 1)) := by
   have h := integral_trace_mul_trace C A ρ (ρ ^ n) hd
   have hc : Continuous fun U : UG d =>
-      (C * (star (U : Matrix (Fin d) (Fin d) ℂ) * ρ * (U : Matrix (Fin d) (Fin d) ℂ))).trace
-        * (A * (star (U : Matrix (Fin d) (Fin d) ℂ) * ρ ^ n * (U : Matrix (Fin d) (Fin d) ℂ))).trace :=
+      (C * ((U : Matrix (Fin d) (Fin d) ℂ)ᴴ * ρ * (U : Matrix (Fin d) (Fin d) ℂ))).trace
+        * (A * ((U : Matrix (Fin d) (Fin d) ℂ)ᴴ * ρ ^ n * (U : Matrix (Fin d) (Fin d) ℂ))).trace :=
     (Continuous.matrix_trace (continuous_const.matrix_mul (continuous_V ρ))).mul
       (Continuous.matrix_trace (continuous_const.matrix_mul (continuous_V _)))
   have h2 := Rqc.integral_re_haarU hc
   rw [h] at h2
   have hpt : ∀ U : UG d,
-      xi ρ C U * (A * (star (U : Matrix (Fin d) (Fin d) ℂ) * ρ * (U : Matrix (Fin d) (Fin d) ℂ)) ^ n).trace.re
-      = ((C * (star (U : Matrix (Fin d) (Fin d) ℂ) * ρ * (U : Matrix (Fin d) (Fin d) ℂ))).trace
-        * (A * (star (U : Matrix (Fin d) (Fin d) ℂ) * ρ ^ n * (U : Matrix (Fin d) (Fin d) ℂ))).trace).re := by
+      xi ρ C U * (A * ((U : Matrix (Fin d) (Fin d) ℂ)ᴴ * ρ * (U : Matrix (Fin d) (Fin d) ℂ)) ^ n).trace.re
+      = ((C * ((U : Matrix (Fin d) (Fin d) ℂ)ᴴ * ρ * (U : Matrix (Fin d) (Fin d) ℂ))).trace
+        * (A * ((U : Matrix (Fin d) (Fin d) ℂ)ᴴ * ρ ^ n * (U : Matrix (Fin d) (Fin d) ℂ))).trace).re := by
     intro U
-    have hA' : (A * (star (U : Matrix (Fin d) (Fin d) ℂ) * ρ ^ n * (U : Matrix (Fin d) (Fin d) ℂ))).trace
-        = ((A * (star (U : Matrix (Fin d) (Fin d) ℂ) * ρ ^ n * (U : Matrix (Fin d) (Fin d) ℂ))).trace.re : ℂ) := by
+    have hA' : (A * ((U : Matrix (Fin d) (Fin d) ℂ)ᴴ * ρ ^ n * (U : Matrix (Fin d) (Fin d) ℂ))).trace
+        = ((A * ((U : Matrix (Fin d) (Fin d) ℂ)ᴴ * ρ ^ n * (U : Matrix (Fin d) (Fin d) ℂ))).trace.re : ℂ) := by
       refine Rqc.trace_mul_eq_ofReal hA ?_
-      simpa [Matrix.star_eq_conjTranspose] using
-        Matrix.isHermitian_conjTranspose_mul_mul (U : Matrix (Fin d) (Fin d) ℂ) (hρ.pow n)
+      exact Matrix.isHermitian_conjTranspose_mul_mul (U : Matrix (Fin d) (Fin d) ℂ) (hρ.pow n)
     rw [trace_xi hρ hC U, hA', ← Complex.ofReal_mul, Complex.ofReal_re, conjV_pow]
   simp_rw [hpt]
   rw [h2]
@@ -376,7 +375,7 @@ theorem integral_xi_lmon (hd : 2 ≤ d) {n : ℕ} (hn : 1 ≤ n) (hρ : ρ.IsHer
   have h := integral_xi_mul_trace hd n hρ htr hC hCt hA
   have hpt : ∀ U : UG d, xi ρ C U * lmon n ρ A U
       = (2 * n * (d : ℝ) ^ (n - 1)) * (xi ρ C U *
-        (A * (star (U : Matrix (Fin d) (Fin d) ℂ) * ρ * (U : Matrix (Fin d) (Fin d) ℂ)) ^ n).trace.re) := by
+        (A * ((U : Matrix (Fin d) (Fin d) ℂ)ᴴ * ρ * (U : Matrix (Fin d) (Fin d) ℂ)) ^ n).trace.re) := by
     intro U; simp only [lmon]; ring
   simp_rw [hpt]
   rw [integral_const_mul, h]

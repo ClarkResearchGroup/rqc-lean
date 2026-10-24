@@ -5,12 +5,12 @@ import Mathlib.Analysis.InnerProductSpace.Projection.FiniteDimensional
 /-!
 # The bicommutant theorem for unital *-closed subspaces of square matrices
 
-A subspace `B` of `Matrix ι ι ℂ` (finite `ι`) that contains `1` and is closed under products and `star` equals its
+A subspace `B` of `Matrix ι ι ℂ` (finite `ι`) that contains `1` and is closed under products and `ᴴ` equals its
 bicommutant: every matrix that commutes with everything commuting with `B` lies in `B`.  (Finite-dimensional
 von Neumann bicommutant theorem.)
 
 Proof: let `P` be the orthogonal projection of `Matrix ι ι ℂ` onto `B` for the Hilbert–Schmidt inner product
-`⟪M, N⟫ = tr (Mᴴ N)`.  `B` is invariant under left multiplication by `B` and (being `star`-closed) so is its
+`⟪M, N⟫ = tr (Mᴴ N)`.  `B` is invariant under left multiplication by `B` and (being `ᴴ`-closed) so is its
 orthogonal complement, hence `P (b * M) = b * P M` for `b ∈ B`.  Reading a linear map of `Matrix ι ι ℂ` column by
 column, a map commuting with every left multiplication by `b ∈ B` has all its blocks in the commutant of `B`, so it
 also commutes with left multiplication by any `x` of the bicommutant; therefore `x = x * P 1 = P x ∈ B`.
@@ -24,7 +24,7 @@ along the vectorisation `vecE`.
 * `mem_of_mem_bicommutant` (**bicommutant theorem**);
 * `vecE`, `inner_vecE`: vectorisation `Matrix ι ι ℂ ≃ₗ[ℂ] EuclideanSpace ℂ (ι × ι)`, under which the inner
   product is `⟪vecE M, vecE N⟫ = tr (Mᴴ N)`;
-* `exists_leftMul_projection`: for `B` closed under products and `star`, a linear projection of `Matrix ι ι ℂ` onto
+* `exists_leftMul_projection`: for `B` closed under products and `ᴴ`, a linear projection of `Matrix ι ι ℂ` onto
   `B` that is a left `B`-module map;
 * `colBlock`, `apply_eq_sum_colBlock`, `colBlock_mem_commutant`, `map_mul_of_mem_bicommutant`: a linear map commuting
   with left multiplication by a set `S` commutes with left multiplication by the bicommutant of `S`.
@@ -68,10 +68,10 @@ omit [DecidableEq ι] in
 theorem commutant_eq_centralizer (S : Set (Matrix ι ι ℂ)) : commutant S = Set.centralizer S := rfl
 
 omit [DecidableEq ι] in
-/-- the orthogonal projection onto a subspace `B` that is closed under products and `star` is a left `B`-module map:
+/-- the orthogonal projection onto a subspace `B` that is closed under products and `ᴴ` is a left `B`-module map:
 a linear map `Φ` of `Matrix ι ι ℂ` onto `B`, the identity on `B`, with `Φ (b * M) = b * Φ M` for `b ∈ B`. -/
 theorem exists_leftMul_projection (B : Submodule ℂ (Matrix ι ι ℂ))
-    (hmul : ∀ a ∈ B, ∀ b ∈ B, a * b ∈ B) (hstar : ∀ a ∈ B, star a ∈ B) :
+    (hmul : ∀ a ∈ B, ∀ b ∈ B, a * b ∈ B) (hstar : ∀ a ∈ B, aᴴ ∈ B) :
     ∃ Φ : Matrix ι ι ℂ →ₗ[ℂ] Matrix ι ι ℂ, (∀ M, Φ M ∈ B) ∧ (∀ b ∈ B, Φ b = b) ∧
       ∀ b ∈ B, ∀ M, Φ (b * M) = b * Φ M := by
   classical
@@ -94,11 +94,10 @@ theorem exists_leftMul_projection (B : Submodule ℂ (Matrix ι ι ℂ))
     · simpa using hmul b hb _ (hmem M)
     · obtain ⟨a, rfl⟩ := vecE.surjective w
       have ha : a ∈ B := by simpa using (hK _).1 hw
-      have hba : vecE (star b * a) ∈ K := (hK _).2 (by simpa using hmul _ (hstar b hb) a ha)
+      have hba : vecE (bᴴ * a) ∈ K := (hK _).2 (by simpa using hmul _ (hstar b hb) a ha)
       have h0 := K.starProjection_inner_eq_zero (vecE M) _ hba
       rw [← hΦ, ← map_sub, inner_vecE] at h0
-      rw [← map_sub, inner_vecE, ← mul_sub, Matrix.conjTranspose_mul, Matrix.mul_assoc, ← h0,
-        Matrix.star_eq_conjTranspose]
+      rw [← map_sub, inner_vecE, ← mul_sub, Matrix.conjTranspose_mul, Matrix.mul_assoc, ← h0]
 
 /-- the `(l, j)` block of a linear map `Φ` of `Matrix ι ι ℂ`, read column by column:
 `colBlock Φ l j *ᵥ v` is column `l` of `Φ` applied to `v` placed in column `j` -/
@@ -147,10 +146,10 @@ theorem map_mul_of_mem_bicommutant (Φ : Matrix ι ι ℂ →ₗ[ℂ] Matrix ι 
   refine Finset.sum_congr rfl fun u _ => ?_
   rw [apply_eq_sum_colBlock Φ M u l, Finset.mul_sum]
 
-/-- **Bicommutant theorem.**  A subspace of `Matrix ι ι ℂ` containing `1` and closed under products and `star`
+/-- **Bicommutant theorem.**  A subspace of `Matrix ι ι ℂ` containing `1` and closed under products and `ᴴ`
 contains every matrix commuting with its commutant. -/
 theorem mem_of_mem_bicommutant (B : Submodule ℂ (Matrix ι ι ℂ)) (h1 : (1 : Matrix ι ι ℂ) ∈ B)
-    (hmul : ∀ a ∈ B, ∀ b ∈ B, a * b ∈ B) (hstar : ∀ a ∈ B, star a ∈ B) {x : Matrix ι ι ℂ}
+    (hmul : ∀ a ∈ B, ∀ b ∈ B, a * b ∈ B) (hstar : ∀ a ∈ B, aᴴ ∈ B) {x : Matrix ι ι ℂ}
     (hx : x ∈ commutant (commutant (B : Set (Matrix ι ι ℂ)))) : x ∈ B := by
   obtain ⟨Φ, hmem, hid, hmod⟩ := exists_leftMul_projection B hmul hstar
   have := map_mul_of_mem_bicommutant Φ (B : Set (Matrix ι ι ℂ)) (fun b hb => hmod b hb) hx 1

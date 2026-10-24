@@ -23,7 +23,7 @@ the Kronecker square `U ⊗ₖ U` and the swap operator `Rqc.swapOp`.  This modu
   independent proof of the same statement (the commutant argument of `twirl2_operator` is not used).
 
 Here `e` stands for `idxTwoEquiv d` and `reindex e e M` for `Matrix.reindex e e M`; the generic
-reindexing facts used here (`Rqc.reindex_mul_equiv`, `Rqc.reindex_star_equiv`, `Rqc.trace_reindex_equiv`)
+reindexing facts used here (`Rqc.reindex_mul_equiv`, `Rqc.reindex_conjTranspose_equiv`, `Rqc.trace_reindex_equiv`)
 are in `RqcLean.Matrix.Basic`.
 -/
 
@@ -85,9 +85,9 @@ theorem reindex_permOp_swap :
 
 /-- conjugation by `tpow 2 A` becomes conjugation by `A ⊗ₖ A` -/
 theorem reindex_tpow_two_conj (A : Matrix (Fin d) (Fin d) ℂ) (X : Matrix (Idx d 2) (Idx d 2) ℂ) :
-    Matrix.reindex (idxTwoEquiv d) (idxTwoEquiv d) (tpow 2 A * X * star (tpow 2 A))
-      = (A ⊗ₖ A) * Matrix.reindex (idxTwoEquiv d) (idxTwoEquiv d) X * star (A ⊗ₖ A) := by
-  rw [reindex_mul_equiv, reindex_mul_equiv, reindex_star_equiv, reindex_tpow_two]
+    Matrix.reindex (idxTwoEquiv d) (idxTwoEquiv d) (tpow 2 A * X * (tpow 2 A)ᴴ)
+      = (A ⊗ₖ A) * Matrix.reindex (idxTwoEquiv d) (idxTwoEquiv d) X * (A ⊗ₖ A)ᴴ := by
+  rw [reindex_mul_equiv, reindex_mul_equiv, reindex_conjTranspose_equiv, reindex_tpow_two]
 
 /-- the degree-two twirl `twirlK 2`, read on `Fin d × Fin d`, is the entrywise Haar integral
 `∫ (U ⊗ₖ U) X (U ⊗ₖ U)† dU` of `Rqc.twirl2_operator` -/
@@ -96,7 +96,7 @@ theorem reindex_twirlK_two (X : Matrix (Idx d 2) (Idx d 2) ℂ) :
       = Matrix.of fun p q => ∫ U : UG d,
           (((U : Matrix (Fin d) (Fin d) ℂ) ⊗ₖ (U : Matrix (Fin d) (Fin d) ℂ))
             * Matrix.reindex (idxTwoEquiv d) (idxTwoEquiv d) X
-            * star ((U : Matrix (Fin d) (Fin d) ℂ) ⊗ₖ (U : Matrix (Fin d) (Fin d) ℂ))) p q
+            * ((U : Matrix (Fin d) (Fin d) ℂ) ⊗ₖ (U : Matrix (Fin d) (Fin d) ℂ))ᴴ) p q
           ∂haarU := by
   ext p q
   simp only [Matrix.reindex_apply, Matrix.submatrix_apply, twirlK_apply, Matrix.of_apply]
@@ -114,7 +114,7 @@ independent of the commutant argument of `Rqc.twirl2_operator`; the two proofs a
 theorem twirl2_operator_of_weingarten (hd : 2 ≤ d) (X : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ) :
     (Matrix.of fun p q => ∫ U : UG d,
         (((U : Matrix (Fin d) (Fin d) ℂ) ⊗ₖ (U : Matrix (Fin d) (Fin d) ℂ)) * X *
-          star ((U : Matrix (Fin d) (Fin d) ℂ) ⊗ₖ (U : Matrix (Fin d) (Fin d) ℂ))) p q ∂haarU)
+          ((U : Matrix (Fin d) (Fin d) ℂ) ⊗ₖ (U : Matrix (Fin d) (Fin d) ℂ))ᴴ) p q ∂haarU)
       = ((X.trace - (swapOp * X).trace / d) / ((d : ℂ) ^ 2 - 1)) •
           (1 : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ)
         + (((swapOp * X).trace - X.trace / d) / ((d : ℂ) ^ 2 - 1)) • swapOp := by
@@ -127,10 +127,10 @@ theorem twirl2_operator_of_weingarten (hd : 2 ≤ d) (X : Matrix (Fin d × Fin d
   have hd0 : (d : ℂ) ≠ 0 := natCast_ne_zero_of_two_le hd
   have hd1 : (d : ℂ) ^ 2 - 1 ≠ 0 := natCast_sq_sub_one_ne_zero hd
   -- the two Hilbert-Schmidt pairings
-  have hT1 : trace (star (permOp d (1 : Equiv.Perm (Fin 2))) * Y) = X.trace := by
-    rw [permOp_one, star_one, Matrix.one_mul, ← trace_reindex_equiv e, hY]
-  have hTS : trace (star (permOp d (Equiv.swap (0 : Fin 2) 1)) * Y) = (swapOp * X).trace := by
-    rw [star_permOp, Equiv.swap_inv, ← trace_reindex_equiv e, reindex_mul_equiv, hY]
+  have hT1 : trace ((permOp d (1 : Equiv.Perm (Fin 2)))ᴴ * Y) = X.trace := by
+    rw [permOp_one, Matrix.conjTranspose_one, Matrix.one_mul, ← trace_reindex_equiv e, hY]
+  have hTS : trace ((permOp d (Equiv.swap (0 : Fin 2) 1))ᴴ * Y) = (swapOp * X).trace := by
+    rw [conjTranspose_permOp, Equiv.swap_inv, ← trace_reindex_equiv e, reindex_mul_equiv, hY]
     exact congrArg (fun M => (M * X).trace) reindex_permOp_swap
   have hsum : (Finset.univ : Finset (Equiv.Perm (Fin 2))) = {1, Equiv.swap 0 1} := by
     ext σ
@@ -140,7 +140,7 @@ theorem twirl2_operator_of_weingarten (hd : 2 ≤ d) (X : Matrix (Fin d × Fin d
   have hne' : (Equiv.swap 0 1 : Equiv.Perm (Fin 2)) ≠ 1 := swap_zero_one_ne_one
   have hL : (Matrix.of fun p q => ∫ U : UG d,
         (((U : Matrix (Fin d) (Fin d) ℂ) ⊗ₖ (U : Matrix (Fin d) (Fin d) ℂ)) * X *
-          star ((U : Matrix (Fin d) (Fin d) ℂ) ⊗ₖ (U : Matrix (Fin d) (Fin d) ℂ))) p q ∂haarU)
+          ((U : Matrix (Fin d) (Fin d) ℂ) ⊗ₖ (U : Matrix (Fin d) (Fin d) ℂ))ᴴ) p q ∂haarU)
       = Matrix.reindex e e (twirlK 2 Y) := by
     rw [reindex_twirlK_two, hY]
   have hlin : ∀ M : Matrix (Idx d 2) (Idx d 2) ℂ,

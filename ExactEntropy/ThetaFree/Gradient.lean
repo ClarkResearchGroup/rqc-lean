@@ -63,7 +63,7 @@ theorem push_cons (B : Mat) (k : ℕ) (u : Rqc.UG d) (V : Fin k → Rqc.UG d) (Y
     push B (k + 1) (Fin.cons u V) Y = HaarStep.step B u (push B k V Y) := by
   unfold push
   rw [Walk.W_cons, step_eq]
-  simp only [conjTranspose_mul, Matrix.star_eq_conjTranspose, Matrix.mul_assoc]
+  simp only [conjTranspose_mul, Matrix.mul_assoc]
 
 theorem push_posDef {B : Mat} (hB : IsUnit B.det) (k : ℕ) (V : Fin k → Rqc.UG d) {Y : Mat}
     (hY : Y.PosDef) : (push B k V Y).PosDef :=

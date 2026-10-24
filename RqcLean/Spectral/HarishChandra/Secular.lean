@@ -592,11 +592,11 @@ theorem charmatrix_conj {R : Type*} [CommRing R] {n : Type*} [Fintype n] [Decida
 /-- The charpoly of the lower-right block of `V diag(d) V†` is `Σ_i |V₀ᵢ|² ∏_{m≠i} (X - d_m)`. -/
 theorem charpoly_compression (d : Fin (k + 1) → ℂ) (V : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ)
     (hV : V ∈ unitary (Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ)) :
-    ((V * diagonal d * star V).submatrix Fin.succ Fin.succ).charpoly
+    ((V * diagonal d * Vᴴ).submatrix Fin.succ Fin.succ).charpoly
       = ∑ i, C (V 0 i * star (V 0 i)) * ∏ m ∈ univ.erase i, (X - C (d m)) := by
-  have hVW : V * star V = 1 := Unitary.mul_star_self_of_mem hV
-  have hWV : star V * V = 1 := Unitary.star_mul_self_of_mem hV
-  set A := V * diagonal d * star V with hA
+  have hVW : V * Vᴴ = 1 := mul_conjTranspose_self_of_mem_unitaryGroup hV
+  have hWV : Vᴴ * V = 1 := conjTranspose_mul_self_of_mem_unitaryGroup hV
+  set A := V * diagonal d * Vᴴ with hA
   set φ : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ →+* Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ[X] :=
     (C : ℂ →+* ℂ[X]).mapMatrix with hφ
   have hsub : charmatrix (A.submatrix Fin.succ Fin.succ) = (charmatrix A).submatrix Fin.succ Fin.succ := by
@@ -605,12 +605,12 @@ theorem charpoly_compression (d : Fin (k + 1) → ℂ) (V : Matrix (Fin (k + 1))
   have h1 : (A.submatrix Fin.succ Fin.succ).charpoly = adjugate (charmatrix A) 0 0 := by
     rw [adjugate_fin_succ_eq_det_submatrix, Matrix.charpoly, hsub]
     simp
-  rw [h1, hA, charmatrix_conj V (star V) (diagonal d) hVW,
-    adjugate_conj (φ V) (φ (star V)) _ (by rw [← map_mul, hVW, map_one])
+  rw [h1, hA, charmatrix_conj V (Vᴴ) (diagonal d) hVW,
+    adjugate_conj (φ V) (φ (Vᴴ)) _ (by rw [← map_mul, hVW, map_one])
       (by rw [← map_mul, hWV, map_one]),
     charmatrix_diagonal, adjugate_diagonal]
   rw [mul_apply]
-  simp only [mul_diagonal, hφ, RingHom.mapMatrix_apply, map_apply, star_apply]
+  simp only [mul_diagonal, hφ, RingHom.mapMatrix_apply, map_apply, conjTranspose_apply]
   refine Finset.sum_congr rfl fun i _ => ?_
   rw [C_mul]
   ring
@@ -618,7 +618,7 @@ theorem charpoly_compression (d : Fin (k + 1) → ℂ) (V : Matrix (Fin (k + 1))
 /-- Real-diagonal version with `|V₀ᵢ|²` as `Complex.normSq`. -/
 theorem charpoly_compression_real (z : Fin (k + 1) → ℝ) (V : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ)
     (hV : V ∈ unitary (Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ)) :
-    ((V * diagonal (fun i => (z i : ℂ)) * star V).submatrix Fin.succ Fin.succ).charpoly
+    ((V * diagonal (fun i => (z i : ℂ)) * Vᴴ).submatrix Fin.succ Fin.succ).charpoly
       = ∑ i, C ((Complex.normSq (V 0 i) : ℝ) : ℂ) * ∏ m ∈ univ.erase i, (X - C ((z m : ℝ) : ℂ)) := by
   rw [charpoly_compression _ V hV]
   refine Finset.sum_congr rfl fun i _ => ?_
@@ -634,7 +634,7 @@ theorem charpoly_compression_eq_prod {z : Fin (k + 1) → ℝ} (hz : Function.In
     (ν : Fin k → ℝ) (V : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ)
     (hV : V ∈ unitary (Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ))
     (hw : ∀ i, Complex.normSq (V 0 i) = phiW z ν i) :
-    ((V * diagonal (fun i => (z i : ℂ)) * star V).submatrix Fin.succ Fin.succ).charpoly
+    ((V * diagonal (fun i => (z i : ℂ)) * Vᴴ).submatrix Fin.succ Fin.succ).charpoly
       = ∏ j, (X - C ((ν j : ℝ) : ℂ)) := by
   rw [charpoly_compression_real z V hV,
     ← sum_phiW_mul_prod (K := ℂ) (z := fun m => (z m : ℂ))
@@ -643,9 +643,8 @@ theorem charpoly_compression_eq_prod {z : Fin (k + 1) → ℝ} (hz : Function.In
   rw [hw i, phiW_ofReal]
 
 theorem isHermitian_compression (z : Fin (k + 1) → ℝ) (V : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ) :
-    ((V * diagonal (fun i => (z i : ℂ)) * star V).submatrix Fin.succ Fin.succ).IsHermitian := by
+    ((V * diagonal (fun i => (z i : ℂ)) * Vᴴ).submatrix Fin.succ Fin.succ).IsHermitian := by
   refine IsHermitian.submatrix ?_ _
-  rw [star_eq_conjTranspose]
   refine isHermitian_mul_mul_conjTranspose V ?_
   refine isHermitian_diagonal_of_self_adjoint _ ?_
   funext i
@@ -657,16 +656,16 @@ theorem eigenvalues_compression {z : Fin (k + 1) → ℝ} (hz : StrictAnti z) {�
     (hν : ν ∈ box z) (V : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ)
     (hV : V ∈ unitary (Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ))
     (hw : ∀ i, Complex.normSq (V 0 i) = phiW z ν i)
-    (hA : ((V * diagonal (fun i => (z i : ℂ)) * star V).submatrix Fin.succ Fin.succ).IsHermitian) :
+    (hA : ((V * diagonal (fun i => (z i : ℂ)) * Vᴴ).submatrix Fin.succ Fin.succ).IsHermitian) :
     ∃ σ : Equiv.Perm (Fin k), hA.eigenvalues ∘ σ = ν := by
   have hcp := charpoly_compression_eq_prod hz.injective ν V hV hw
   have hroot : ∀ j, ∃ i, hA.eigenvalues i = ν j := by
     intro j
-    have hne : ((V * diagonal (fun i => (z i : ℂ)) * star V).submatrix Fin.succ Fin.succ).charpoly
+    have hne : ((V * diagonal (fun i => (z i : ℂ)) * Vᴴ).submatrix Fin.succ Fin.succ).charpoly
         ≠ 0 := by
       rw [hcp]; exact (monic_prod_of_monic _ _ fun m _ => monic_X_sub_C _).ne_zero
     have hmem : ((ν j : ℝ) : ℂ) ∈
-        ((V * diagonal (fun i => (z i : ℂ)) * star V).submatrix Fin.succ Fin.succ).charpoly.roots := by
+        ((V * diagonal (fun i => (z i : ℂ)) * Vᴴ).submatrix Fin.succ Fin.succ).charpoly.roots := by
       rw [mem_roots hne, IsRoot, hcp, eval_prod]
       exact Finset.prod_eq_zero (mem_univ j) (by simp)
     rw [hA.roots_charpoly_eq_eigenvalues] at hmem
@@ -683,32 +682,33 @@ theorem exists_unitary_compression {z : Fin (k + 1) → ℝ} (hz : StrictAnti z)
     (hV : V ∈ unitary (Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ))
     (hw : ∀ i, Complex.normSq (V 0 i) = phiW z ν i) :
     ∃ U ∈ unitary (Matrix (Fin k) (Fin k) ℂ),
-      (V * diagonal (fun i => (z i : ℂ)) * star V).submatrix Fin.succ Fin.succ
-        = U * diagonal (fun j => (ν j : ℂ)) * star U := by
-  set A' := (V * diagonal (fun i => (z i : ℂ)) * star V).submatrix Fin.succ Fin.succ
+      (V * diagonal (fun i => (z i : ℂ)) * Vᴴ).submatrix Fin.succ Fin.succ
+        = U * diagonal (fun j => (ν j : ℂ)) * Uᴴ := by
+  set A' := (V * diagonal (fun i => (z i : ℂ)) * Vᴴ).submatrix Fin.succ Fin.succ
   have hA : A'.IsHermitian := isHermitian_compression z V
   obtain ⟨σ, hσ⟩ := eigenvalues_compression hz hν V hV hw hA
   set U : Matrix (Fin k) (Fin k) ℂ := (hA.eigenvectorUnitary : Matrix (Fin k) (Fin k) ℂ)
   have hU : U ∈ unitary (Matrix (Fin k) (Fin k) ℂ) := hA.eigenvectorUnitary.prop
-  have hspec : A' = U * diagonal (RCLike.ofReal ∘ hA.eigenvalues) * star U := by
+  have hspec : A' = U * diagonal (RCLike.ofReal ∘ hA.eigenvalues) * Uᴴ := by
     conv_lhs => rw [hA.spectral_theorem]
     rfl
   refine ⟨U.submatrix id σ, ?_, ?_⟩
-  · have h1 : star (U.submatrix id σ) = (star U).submatrix σ id := by
-      rw [star_eq_conjTranspose, star_eq_conjTranspose, conjTranspose_submatrix]
+  · have h1 : (U.submatrix id σ)ᴴ = (Uᴴ).submatrix σ id := by
+      rw [conjTranspose_submatrix]
+    rw [mem_unitary_iff_conjTranspose]
     refine ⟨?_, ?_⟩
-    · rw [h1, ← submatrix_mul (star U) U σ id σ Function.bijective_id,
-        Unitary.star_mul_self_of_mem hU]
+    · rw [h1, ← submatrix_mul (Uᴴ) U σ id σ Function.bijective_id,
+        conjTranspose_mul_self_of_mem_unitaryGroup hU]
       exact submatrix_one_equiv σ
-    · rw [h1, submatrix_mul_equiv U (star U) id σ id, Unitary.mul_star_self_of_mem hU]
+    · rw [h1, submatrix_mul_equiv U (Uᴴ) id σ id, mul_conjTranspose_self_of_mem_unitaryGroup hU]
       exact submatrix_id_id 1
-  · have h1 : star (U.submatrix id σ) = (star U).submatrix σ id := by
-      rw [star_eq_conjTranspose, star_eq_conjTranspose, conjTranspose_submatrix]
+  · have h1 : (U.submatrix id σ)ᴴ = (Uᴴ).submatrix σ id := by
+      rw [conjTranspose_submatrix]
     have hd : diagonal (fun j => ((ν j : ℝ) : ℂ))
         = (diagonal (RCLike.ofReal ∘ hA.eigenvalues)).submatrix σ σ := by
       rw [submatrix_diagonal_equiv, ← hσ]
       rfl
-    rw [h1, hd, submatrix_mul_equiv U _ id σ σ, submatrix_mul_equiv _ (star U) id σ id,
+    rw [h1, hd, submatrix_mul_equiv U _ id σ σ, submatrix_mul_equiv _ (Uᴴ) id σ id,
       submatrix_id_id, ← hspec]
 
 end Compression

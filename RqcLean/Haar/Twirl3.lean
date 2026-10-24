@@ -38,7 +38,7 @@ theorem Ct_eq_cj (U : UG d) :
     Ct c U = cj U (Matrix.diagonal fun i => (c i : ℂ)) := rfl
 
 theorem Ct_mul (V U : UG d) : Ct c (V * U) = cj V (Ct c U) := by
-  simp only [Ct, cj, Submonoid.coe_mul, star_mul, Matrix.mul_assoc]
+  simp only [Ct, cj, Submonoid.coe_mul, Matrix.conjTranspose_mul, Matrix.mul_assoc]
 
 /-- the basic invariance: `E f(V C̃ V†) = E f(C̃)` -/
 theorem E_inv (V : UG d) (f : Matrix (Fin d) (Fin d) ℂ → ℂ) :
@@ -53,7 +53,7 @@ theorem continuous_Ct_apply (i j : Fin d) : Continuous fun U : UG d => Ct c U i 
 theorem Ct_star (U : UG d) (i j : Fin d) : star (Ct c U i j) = Ct c U j i := by
   have h : (Ct c U)ᴴ = Ct c U := by
     simp only [Ct, cj, Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose,
-      Matrix.star_eq_conjTranspose, Matrix.diagonal_conjTranspose, Matrix.mul_assoc]
+      Matrix.diagonal_conjTranspose, Matrix.mul_assoc]
     congr 2
     ext i j
     simp [Matrix.diagonal_apply]
@@ -77,7 +77,7 @@ theorem m3_swap23 (i j k l m n : Fin d) : m3 c i j k l m n = m3 c i j m n k l :=
 
 theorem cj_perm_apply (σ : Equiv.Perm (Fin d)) (M : Matrix (Fin d) (Fin d) ℂ) (i j : Fin d) :
     cj (permU σ) M i j = M (σ i) (σ j) := by
-  simp only [cj, permU, Matrix.star_eq_conjTranspose, Matrix.conjTranspose_permMatrix]
+  simp only [cj, permU, Matrix.conjTranspose_permMatrix]
   simp only [Equiv.Perm.permMatrix, PEquiv.mul_toMatrix_toPEquiv, PEquiv.toMatrix_toPEquiv_mul,
     Matrix.submatrix_apply, id, Equiv.Perm.inv_def, Equiv.symm_symm]
 
@@ -104,7 +104,7 @@ theorem phase_fn (a x : Fin d) :
 theorem cj_phase_apply (a : Fin d) (M : Matrix (Fin d) (Fin d) ℂ) (i j : Fin d) :
     cj (phaseU a) M i j
       = Complex.I ^ (if i = a then 1 else 0) * M i j * (star Complex.I) ^ (if j = a then 1 else 0) := by
-  simp only [cj, phaseU, Matrix.star_eq_conjTranspose, Matrix.diagonal_conjTranspose,
+  simp only [cj, phaseU, Matrix.diagonal_conjTranspose,
     Matrix.diagonal_mul, Matrix.mul_diagonal, Pi.star_apply]
   rw [phase_fn, phase_fn, star_pow]
 
@@ -392,7 +392,7 @@ theorem cj_rot_apply {a b : Fin d} (hab : a ≠ b) (M : Matrix (Fin d) (Fin d) �
       mul_zero, Finset.sum_add_distrib, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
     simp only [Complex.star_def, Complex.conj_ofReal]
     push_cast; ring
-  simp only [cj, rotU, Matrix.mul_apply, Matrix.star_apply]
+  simp only [cj, rotU, Matrix.mul_apply, Matrix.conjTranspose_apply]
   rw [hr, hl, hl]
   ring
 

@@ -142,8 +142,7 @@ theorem m2n_spectral : Rqc.IsSpectral (m2n (d := d)) := by
 
 theorem m3n_spectral : Rqc.IsSpectral (m3n (d := d)) := by
   intro Q hQ X
-  have hQ' : Qᴴ * Q = 1 := by
-    have := (mem_unitaryGroup_iff').mp hQ; rwa [Matrix.star_eq_conjTranspose] at this
+  have hQ' : Qᴴ * Q = 1 := Rqc.conjTranspose_mul_self_of_mem_unitaryGroup hQ
   unfold m3n
   have e3 : Q * X * Qᴴ * (Q * X * Qᴴ) * (Q * X * Qᴴ) = Q * (X * X * X) * Qᴴ := by
     calc Q * X * Qᴴ * (Q * X * Qᴴ) * (Q * X * Qᴴ)
@@ -154,7 +153,7 @@ theorem m3n_spectral : Rqc.IsSpectral (m3n (d := d)) := by
 theorem mhn_spectral : Rqc.IsSpectral (mhn (d := d)) := by
   intro Q hQ X
   unfold mhn
-  have hQ' : Qᴴ * Q = 1 := (mem_unitaryGroup_iff').mp hQ
+  have hQ' : Qᴴ * Q = 1 := Rqc.conjTranspose_mul_self_of_mem_unitaryGroup hQ
   rw [specSum_spectral Real.sqrt Q hQ X, Rqc.trace_conj_of_isometry hQ']
 
 theorem m2n_swap (F : Mat) : m2n (F * Fᴴ) = m2n (Fᴴ * F) := m2n_spectral.swap F
@@ -522,8 +521,7 @@ theorem spectral_step_frame {f : Mat → ℝ} (hf : Rqc.IsSpectral f) {B C : Mat
   set J := Fᴴ * (u : Mat) * B
   have h1 : HaarStep.step B u (F * Fᴴ) = Jᴴ * J := by
     rw [Variance.step_eq]
-    simp only [J, conjTranspose_mul, conjTranspose_conjTranspose, Matrix.star_eq_conjTranspose,
-      Matrix.mul_assoc]
+    simp only [J, conjTranspose_mul, conjTranspose_conjTranspose, Matrix.mul_assoc]
   have h2 : J * Jᴴ = Fᴴ * (1 + Rqc.cj u C) * F := by
     rw [ThetaFree.cj_eq_Cu, ← ThetaFree.unitary_one_add, ← hBB]
     simp only [J, conjTranspose_mul, conjTranspose_conjTranspose, Matrix.mul_assoc]

@@ -7,7 +7,7 @@ import Mathlib.GroupTheory.Perm.Fin
 # General Weingarten calculus: the Gram matrix of the permutation operators
 
 For `k ≤ d` the `k!` permutation operators `permOp d σ` on `(ℂ^d)^{⊗k}` are linearly independent, so
-their Gram matrix `gram d k σ τ = trace (star (permOp d σ) * permOp d τ)` for the Hilbert-Schmidt
+their Gram matrix `gram d k σ τ = trace ((permOp d σ)ᴴ * permOp d τ)` for the Hilbert-Schmidt
 inner product is positive definite, in particular invertible, and the Weingarten matrix
 `Wg d k = (gram d k)⁻¹` is a two-sided inverse.  The entries of the Gram matrix are
 `d ^ #cycles(σ⁻¹ * τ)`.
@@ -94,7 +94,7 @@ theorem linearIndependent_permOp (h : k ≤ d) :
 theorem gram_eq_conjTranspose_mul_self (d k : ℕ) :
     gram d k = (permOpCols d k)ᴴ * permOpCols d k := by
   ext σ τ
-  simp only [gram_apply, Matrix.trace, Matrix.diag, Matrix.mul_apply, Matrix.star_apply,
+  simp only [gram_apply, Matrix.trace, Matrix.diag, Matrix.mul_apply, Matrix.conjTranspose_apply,
     Matrix.conjTranspose_apply, permOpCols_apply, Fintype.sum_prod_type]
   rw [Finset.sum_comm]
 

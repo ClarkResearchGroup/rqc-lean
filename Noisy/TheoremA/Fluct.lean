@@ -200,7 +200,7 @@ variable {d : ℕ} {ι : Type*} [Fintype ι]
 
 /-- `σ_U = U† ρ U` -/
 def sig (ρ : Mat d) (U : UG d) : Mat d :=
-  star (U : Matrix (Fin d) (Fin d) ℂ) * ρ * (U : Matrix (Fin d) (Fin d) ℂ)
+  (U : Matrix (Fin d) (Fin d) ℂ)ᴴ * ρ * (U : Matrix (Fin d) (Fin d) ℂ)
 
 theorem continuous_sig (ρ : Mat d) : Continuous (sig ρ) := continuous_V ρ
 
@@ -210,10 +210,10 @@ theorem sig_psd {ρ : Mat d} (hρ : ρ.PosSemidef) (U : UG d) : (sig ρ U).PosSe
   hρ.conjTranspose_mul_mul_same (U : Mat d)
 
 theorem trace_sig (ρ : Mat d) (U : UG d) : (sig ρ U).trace = ρ.trace := by
-  have hUU : (U : Matrix (Fin d) (Fin d) ℂ) * star (U : Matrix (Fin d) (Fin d) ℂ) = 1 :=
-    Unitary.coe_mul_star_self U
+  have hUU : (U : Matrix (Fin d) (Fin d) ℂ) * (U : Matrix (Fin d) (Fin d) ℂ)ᴴ = 1 :=
+    mul_conjTranspose_self_of_mem_unitaryGroup U.2
   unfold sig
-  rw [Matrix.trace_mul_comm (star (U : Matrix (Fin d) (Fin d) ℂ) * ρ), ← Matrix.mul_assoc, hUU,
+  rw [Matrix.trace_mul_comm ((U : Matrix (Fin d) (Fin d) ℂ)ᴴ * ρ), ← Matrix.mul_assoc, hUU,
     Matrix.one_mul]
 
 /-- `Y_U = B σ_U B + 𝒩(σ_U)`, one effect-chain step from `ρ` -/

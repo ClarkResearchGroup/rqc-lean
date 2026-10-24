@@ -85,7 +85,7 @@ theorem walk_setup {B : Mat} {ε : ℝ} (hε1 : ε < 1)
 theorem step_conj (B : Mat) (u : UG d) (Z : Mat) :
     HaarStep.step B u Z = ((u : Mat) * B)ᴴ * Z * ((u : Mat) * B) := by
   rw [step_eq]
-  simp only [conjTranspose_mul, Matrix.star_eq_conjTranspose, Matrix.mul_assoc]
+  simp only [conjTranspose_mul, Matrix.mul_assoc]
 
 theorem step_psd {B Z : Mat} (hZ : Z.PosSemidef) (u : UG d) : (HaarStep.step B u Z).PosSemidef := by
   rw [step_conj]; exact hZ.conjTranspose_mul_mul_same _

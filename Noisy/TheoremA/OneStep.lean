@@ -51,7 +51,7 @@ theorem trace_effStep_re (B : Mat d) (K : ι → Mat d) {ρ : Mat d} (htr : ρ.t
   rw [NoisyStatement.trace_effStep]
   have hσ : ((u : Mat d)ᴴ * ρ * (u : Mat d)).trace = 1 := by
     simpa [htr] using trace_pow_unitary_conj u ρ 1
-  have hσ' : (star (u : Mat d) * ρ * (u : Mat d)).trace = 1 := hσ
+  have hσ' : ((u : Mat d)ᴴ * ρ * (u : Mat d)).trace = 1 := hσ
   have e : Lfw (kraus B K) = (Lfw (kraus B K) - 1) + 1 := by abel
   rw [e, Matrix.add_mul, Matrix.one_mul, Matrix.trace_add, Complex.add_re, hσ', Complex.one_re, xi,
     add_sub_cancel_right]

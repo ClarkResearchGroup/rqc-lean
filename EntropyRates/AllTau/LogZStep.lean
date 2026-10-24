@@ -39,7 +39,7 @@ theorem lzs_continuous_xi_X (hd : 0 < d) (hB : IsUnit B.det) (t : ℕ) :
   have hX2 : Continuous (fun p : UG d × (Fin t → UG d) => Walk.X B t p.2) :=
     (Walk.continuous_X B t).comp continuous_snd
   have hnum : Continuous (fun p : UG d × (Fin t → UG d) =>
-      ((B * Bᴴ - 1) * (star (p.1 : Matrix (Fin d) (Fin d) ℂ) * Walk.X B t p.2 *
+      ((B * Bᴴ - 1) * ((p.1 : Matrix (Fin d) (Fin d) ℂ)ᴴ * Walk.X B t p.2 *
         (p.1 : Matrix (Fin d) (Fin d) ℂ))).trace.re) :=
     Complex.continuous_re.comp
       ((continuous_const.matrix_mul ((hcoe1.matrix_conjTranspose.matrix_mul hX2).matrix_mul

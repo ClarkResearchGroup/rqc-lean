@@ -120,26 +120,26 @@ theorem overlap_doublyStochastic {X' : Matrix n n ℂ} (hX' : X'.IsHermitian) {V
       (∀ i, ∑ j, Complex.normSq ((Vᴴ * (hX'.eigenvectorUnitary : Matrix n n ℂ)) j i) = 1) := by
   set U' : Matrix n n ℂ := (hX'.eigenvectorUnitary : Matrix n n ℂ) with hU'
   set W : Matrix n n ℂ := Vᴴ * U' with hW
-  have hUU : V * star V = 1 := Matrix.mem_unitaryGroup_iff.mp hV
-  have hUU' : star V * V = 1 := Matrix.mem_unitaryGroup_iff'.mp hV
-  have hVV : U' * star U' = 1 := Matrix.mem_unitaryGroup_iff.mp hX'.eigenvectorUnitary.2
-  have hVV' : star U' * U' = 1 := Matrix.mem_unitaryGroup_iff'.mp hX'.eigenvectorUnitary.2
-  have hspec : X' = U' * diagonal (fun i => (hX'.eigenvalues i : ℂ)) * star U' := by
+  have hUU : V * Vᴴ = 1 := mul_conjTranspose_self_of_mem_unitaryGroup hV
+  have hUU' : Vᴴ * V = 1 := conjTranspose_mul_self_of_mem_unitaryGroup hV
+  have hVV : U' * U'ᴴ = 1 := mul_conjTranspose_self_of_mem_unitaryGroup hX'.eigenvectorUnitary.2
+  have hVV' : U'ᴴ * U' = 1 := conjTranspose_mul_self_of_mem_unitaryGroup hX'.eigenvectorUnitary.2
+  have hspec : X' = U' * diagonal (fun i => (hX'.eigenvalues i : ℂ)) * U'ᴴ := by
     have h := hX'.spectral_theorem
     rw [Unitary.conjStarAlgAut_apply] at h
     exact h
   have hWW : W * Wᴴ = 1 := by
     rw [hW, Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose, Matrix.mul_assoc,
-      ← Matrix.mul_assoc U', ← Matrix.star_eq_conjTranspose U', hVV, Matrix.one_mul,
-      ← Matrix.star_eq_conjTranspose, hUU']
+      ← Matrix.mul_assoc U', hVV, Matrix.one_mul,
+      hUU']
   have hWW' : Wᴴ * W = 1 := by
     rw [hW, Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose, Matrix.mul_assoc,
-      ← Matrix.mul_assoc V, ← Matrix.star_eq_conjTranspose V, hUU, Matrix.one_mul,
-      ← Matrix.star_eq_conjTranspose, hVV']
+      ← Matrix.mul_assoc V, hUU, Matrix.one_mul,
+      hVV']
   refine ⟨?_, fun j => ?_, fun i => ?_⟩
   · conv_lhs => rw [hspec]
     rw [hW, Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose]
-    simp only [Matrix.mul_assoc, Matrix.star_eq_conjTranspose]
+    simp only [Matrix.mul_assoc]
   · have h := congrArg (fun M : Matrix n n ℂ => (M j j).re) hWW
     simp only [Matrix.one_apply_eq, Complex.one_re] at h
     rw [← h, Matrix.mul_apply, Complex.re_sum]
@@ -566,28 +566,28 @@ theorem klein2 {X X' : Mat} (hX : X.PosDef) (hX' : X'.PosDef) :
   have htr' : X'.trace.re = ∑ j, μ j := by
     rw [hX'.1.trace_eq_sum_eigenvalues, Complex.re_sum]; rfl
   -- doubly stochastic overlap matrix
-  have hUU' : star V * V = 1 := Matrix.mem_unitaryGroup_iff'.mp hV
-  have hspec : X = V * diagonal (fun i => ((x i : ℝ) : ℂ)) * star V := spec_eq hX.1
+  have hUU' : Vᴴ * V = 1 := conjTranspose_mul_self_of_mem_unitaryGroup hV
+  have hspec : X = V * diagonal (fun i => ((x i : ℝ) : ℂ)) * Vᴴ := spec_eq hX.1
   obtain ⟨hconj, hcolW, hrowW⟩ := overlap_doublyStochastic hX'.1 hV
   set W : Mat := Vᴴ * U' with hW
   set P : Fin d → Fin d → ℝ := fun i j => Complex.normSq (W j i) with hP
   have hcol : ∀ j, ∑ i, P i j = 1 := hcolW
   have hrow : ∀ i, ∑ j, P i j = 1 := hrowW
-  set e : Fin d → ℝ := fun j => ((star V * X' * V) j j).re with hedef
+  set e : Fin d → ℝ := fun j => ((Vᴴ * X' * V) j j).re with hedef
   have he : ∀ j, e j = ∑ i, μ i * P i j := by
     intro j
     show ((Vᴴ * X' * V) j j).re = _
     rw [hconj, diag_conj_diagonal_re]
     exact Finset.sum_congr rfl fun i _ => mul_comm _ _
   -- diagonal of `Vᴴ X V`
-  have hdX : star V * X * V = diagonal (fun i => ((x i : ℝ) : ℂ)) := by
+  have hdX : Vᴴ * X * V = diagonal (fun i => ((x i : ℝ) : ℂ)) := by
     rw [hspec]
-    calc star V * (V * diagonal (fun i => ((x i : ℝ) : ℂ)) * star V) * V
-        = (star V * V) * diagonal (fun i => ((x i : ℝ) : ℂ)) * (star V * V) := by
+    calc Vᴴ * (V * diagonal (fun i => ((x i : ℝ) : ℂ)) * Vᴴ) * V
+        = (Vᴴ * V) * diagonal (fun i => ((x i : ℝ) : ℂ)) * (Vᴴ * V) := by
           simp only [Matrix.mul_assoc]
       _ = _ := by rw [hUU', Matrix.one_mul, Matrix.mul_one]
   set E : Mat := X' - X with hEdef
-  have hEre : ∀ j, ((star V * E * V) j j).re = e j - x j := by
+  have hEre : ∀ j, ((Vᴴ * E * V) j j).re = e j - x j := by
     intro j
     rw [hEdef, Matrix.mul_sub, Matrix.sub_mul, hdX, Matrix.sub_apply, Complex.sub_re]
     simp [hedef]
@@ -679,7 +679,6 @@ theorem eig_multiset_smul {d : ℕ} {X : Matrix (Fin d) (Fin d) ℂ} (hX : X.IsH
     Multiset.map hcX.eigenvalues Finset.univ.val
       = Multiset.map (fun i => c * hX.eigenvalues i) Finset.univ.val := by
   have hspec := spec_eq hX
-  rw [Matrix.star_eq_conjTranspose] at hspec
   have h1 : c • X = (hX.eigenvectorUnitary : Matrix (Fin d) (Fin d) ℂ) *
       diagonal (fun i => ((c * hX.eigenvalues i : ℝ) : ℂ)) *
       (hX.eigenvectorUnitary : Matrix (Fin d) (Fin d) ℂ)ᴴ := by
@@ -849,15 +848,14 @@ theorem vnEntropy_loewner_one {d : ℕ} (hd : 0 < d) {X Y : Matrix (Fin d) (Fin 
     linarith
   set V : Matrix (Fin d) (Fin d) ℂ := (hρH.eigenvectorUnitary : Matrix (Fin d) (Fin d) ℂ) with hV
   have hVu : V ∈ Matrix.unitaryGroup (Fin d) ℂ := hρH.eigenvectorUnitary.2
-  have hVV : V * Vᴴ = 1 := Matrix.mem_unitaryGroup_iff.mp hVu
-  have hVV' : Vᴴ * V = 1 := Matrix.mem_unitaryGroup_iff'.mp hVu
+  have hVV : V * Vᴴ = 1 := mul_conjTranspose_self_of_mem_unitaryGroup hVu
+  have hVV' : Vᴴ * V = 1 := conjTranspose_mul_self_of_mem_unitaryGroup hVu
   set lam := hρH.eigenvalues with hlam
   have hlpos : ∀ j, 0 < lam j := hρ.eigenvalues_pos
   -- diagonal of Vᴴ ρ V
   have hdiagρ : ∀ j, ((Vᴴ * ρ * V) j j).re = lam j := by
     intro j
     have hs := spec_eq hρH
-    rw [Matrix.star_eq_conjTranspose] at hs
     have : Vᴴ * ρ * V = diagonal (fun i => ((lam i : ℝ) : ℂ)) := by
       conv_lhs => rw [hs]
       calc Vᴴ * (V * diagonal (fun i => ((lam i : ℝ) : ℂ)) * Vᴴ) * V

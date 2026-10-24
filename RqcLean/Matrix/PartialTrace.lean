@@ -23,7 +23,7 @@ Main results (each has its mirror image for `ptraceLeft`):
 * the entries of `(A ⊗ₖ 1) * N * (A' ⊗ₖ 1)` are `A * (a block of N) * A'` (`kronecker_one_mul_mul_apply`);
 * the partial trace over the left factor ignores conjugation by `A ⊗ 1` with `A' A = 1`
   (`ptraceLeft_kronecker_one_conj`, from the cyclicity `ptraceLeft_kronecker_one_mul_comm`);
-* adjoints: `ptraceRight_star : ptraceRight (star M) = star (ptraceRight M)`.
+* adjoints: `ptraceRight_conjTranspose : ptraceRight Mᴴ = (ptraceRight M)ᴴ`.
 
 Mathlib has no partial trace at the pinned revision.
 -/
@@ -72,9 +72,9 @@ theorem ptraceRight_sum {α : Type*} (s : Finset α) (F : α → Matrix (ι × �
   simp only [ptraceRight_apply, Matrix.sum_apply]
   exact Finset.sum_comm
 
-theorem ptraceRight_star : ptraceRight (star M) = star (ptraceRight M) := by
+theorem ptraceRight_conjTranspose : ptraceRight (Mᴴ) = (ptraceRight M)ᴴ := by
   ext i j
-  simp [Matrix.star_apply]
+  simp [Matrix.conjTranspose_apply]
 
 theorem ptraceRight_kronecker (A : Matrix ι ι ℂ) (B : Matrix κ κ ℂ) :
     ptraceRight (A ⊗ₖ B) = B.trace • A := by
@@ -117,9 +117,9 @@ theorem ptraceLeft_sum {α : Type*} (s : Finset α) (F : α → Matrix (ι × κ
   simp only [ptraceLeft_apply, Matrix.sum_apply]
   exact Finset.sum_comm
 
-theorem ptraceLeft_star : ptraceLeft (star M) = star (ptraceLeft M) := by
+theorem ptraceLeft_conjTranspose : ptraceLeft (Mᴴ) = (ptraceLeft M)ᴴ := by
   ext i j
-  simp [Matrix.star_apply]
+  simp [Matrix.conjTranspose_apply]
 
 theorem ptraceLeft_kronecker (A : Matrix ι ι ℂ) (B : Matrix κ κ ℂ) :
     ptraceLeft (A ⊗ₖ B) = A.trace • B := by

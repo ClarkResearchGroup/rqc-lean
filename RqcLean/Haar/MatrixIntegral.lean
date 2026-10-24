@@ -95,15 +95,15 @@ end mint
 is fixed by conjugation with `R`. -/
 theorem integral_conj_invariant {ι : Type*} [Fintype ι] [DecidableEq ι]
     (F : UG d → Matrix ι ι ℂ) (hF : Continuous F) (R : Matrix ι ι ℂ) (V : UG d)
-    (hcov : ∀ U, R * F U * star R = F (V * U)) :
-    R * (Matrix.of fun p q => ∫ U : UG d, F U p q ∂haarU) * star R
+    (hcov : ∀ U, R * F U * Rᴴ = F (V * U)) :
+    R * (Matrix.of fun p q => ∫ U : UG d, F U p q ∂haarU) * Rᴴ
       = Matrix.of fun p q => ∫ U : UG d, F U p q ∂haarU := by
   ext p q
   have hint : ∀ a b, Integrable (fun U : UG d => F U a b) haarU :=
     fun a b => integrable_entry _ hF a b
-  calc (R * (Matrix.of fun p q => ∫ U : UG d, F U p q ∂haarU) * star R) p q
+  calc (R * (Matrix.of fun p q => ∫ U : UG d, F U p q ∂haarU) * Rᴴ) p q
       = ∑ b, (∑ a, R p a * ∫ U : UG d, F U a b ∂haarU) * star (R q b) := by
-        simp only [Matrix.mul_apply, Matrix.of_apply, Matrix.star_apply]
+        simp only [Matrix.mul_apply, Matrix.of_apply, Matrix.conjTranspose_apply]
     _ = ∫ U : UG d, ∑ b, (∑ a, R p a * F U a b) * star (R q b) ∂haarU := by
         rw [integral_finsetSum]
         · refine Finset.sum_congr rfl fun b _ => ?_
@@ -117,7 +117,7 @@ theorem integral_conj_invariant {ι : Type*} [Fintype ι] [DecidableEq ι]
         refine integral_congr_ae (Filter.Eventually.of_forall fun U => ?_)
         beta_reduce
         rw [← hcov U]
-        simp only [Matrix.mul_apply, Matrix.star_apply]
+        simp only [Matrix.mul_apply, Matrix.conjTranspose_apply]
     _ = (Matrix.of fun p q => ∫ U : UG d, F U p q ∂haarU) p q := by
         rw [integral_mul_left_eq_self (fun U : UG d => F U p q) V]
         rfl

@@ -58,8 +58,7 @@ def LamSq (ε : ℝ) (X : Mat) : ℝ :=
 
 theorem qf_spectral : IsSpectral (qf (d := d)) := by
   intro Q hQ X
-  have hQ' : Qᴴ * Q = 1 := by
-    have := (mem_unitaryGroup_iff').mp hQ; rwa [Matrix.star_eq_conjTranspose] at this
+  have hQ' : Qᴴ * Q = 1 := conjTranspose_mul_self_of_mem_unitaryGroup hQ
   unfold qf
   have e2 : Q * X * Qᴴ * (Q * X * Qᴴ) = Q * (X * X) * Qᴴ := by
     calc Q * X * Qᴴ * (Q * X * Qᴴ) = Q * X * (Qᴴ * Q) * X * Qᴴ := by simp only [Matrix.mul_assoc]
@@ -198,8 +197,8 @@ theorem int_ellR_sq (hd : 2 ≤ d) (hB : IsUnit B.det) (hG : IsUnit G.det) (hC :
   have h := Rqc.integral_trace_conj_sq_real (Zbar B G s) C (Zbar_herm B G s) hC
     (trace_Zbar hB hG s) hd
   have e : ∀ u : Rqc.UG d, ellR B G C s u
-      = (Zbar B G s * ((u : Mat) * C * star (u : Mat))).trace.re := fun u => by
-    unfold ellR Cu; rw [Matrix.star_eq_conjTranspose]
+      = (Zbar B G s * ((u : Mat) * C * (u : Mat)ᴴ)).trace.re := fun u => by
+    unfold ellR Cu; rfl
   simp_rw [e]
   rw [h, hC0, Complex.zero_re]
   ring
@@ -208,22 +207,22 @@ theorem int_ellR_sq (hd : 2 ≤ d) (hB : IsUnit B.det) (hG : IsUnit G.det) (hC :
 
 theorem unitary_one_add (C : Mat) (u : Rqc.UG d) :
     (u : Mat) * (1 + C) * (u : Mat)ᴴ = 1 + Cu C u := by
-  have hu : (u : Mat) * (u : Mat)ᴴ = 1 := mem_unitaryGroup_iff.mp u.2
+  have hu : (u : Mat) * (u : Mat)ᴴ = 1 := mul_conjTranspose_self_of_mem_unitaryGroup u.2
   unfold Cu; rw [Matrix.mul_add, Matrix.add_mul, Matrix.mul_one, hu]
 
 theorem cj_eq_Cu (C : Mat) (u : Rqc.UG d) : cj u C = Cu C u := by
-  simp only [cj, Cu, Matrix.star_eq_conjTranspose]
+  simp only [cj, Cu]
 
 theorem conj_add_smul (C : Mat) (ε : ℝ) (u : Rqc.UG d) :
     (u : Mat) * (ε • (1 : Mat) + C) * (u : Mat)ᴴ = cj u C + ε • (1 : Mat) := by
-  have hu : (u : Mat) * (u : Mat)ᴴ = 1 := mem_unitaryGroup_iff.mp u.2
+  have hu : (u : Mat) * (u : Mat)ᴴ = 1 := mul_conjTranspose_self_of_mem_unitaryGroup u.2
   rw [cj_eq_Cu]; unfold Cu
   rw [Matrix.mul_add, Matrix.add_mul, Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_one, hu]
   abel
 
 theorem conj_sub_smul (C : Mat) (ε : ℝ) (u : Rqc.UG d) :
     (u : Mat) * (ε • (1 : Mat) - C) * (u : Mat)ᴴ = ε • (1 : Mat) - cj u C := by
-  have hu : (u : Mat) * (u : Mat)ᴴ = 1 := mem_unitaryGroup_iff.mp u.2
+  have hu : (u : Mat) * (u : Mat)ᴴ = 1 := mul_conjTranspose_self_of_mem_unitaryGroup u.2
   rw [cj_eq_Cu]; unfold Cu
   rw [Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_one, hu]
 
@@ -322,7 +321,7 @@ theorem int_Phi_le (hd : 2 ≤ d) (hB : IsUnit B.det) (hG : IsUnit G.det) (hC0 :
       exact (Matrix.trace_conjTranspose_mul_self_eq_zero_iff).mp h2
     have hz : ∀ u, Phi B G C s u V = 0 := fun u => by
       unfold Phi DK Nst
-      have hu : (u : Mat) * (u : Mat)ᴴ = 1 := mem_unitaryGroup_iff.mp u.2
+      have hu : (u : Mat) * (u : Mat)ᴴ = 1 := mul_conjTranspose_self_of_mem_unitaryGroup u.2
       rw [hC0', add_zero, Matrix.mul_one, hu, Matrix.mul_one, sub_self]
       simp [Rqc.sandwichNormSq]
     simp_rw [hz, integral_zero]

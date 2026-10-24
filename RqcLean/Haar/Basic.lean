@@ -11,6 +11,7 @@ import Mathlib.LinearAlgebra.Matrix.Kronecker
 import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 import Mathlib.Analysis.Complex.Basic
 import Mathlib.Analysis.CStarAlgebra.Matrix
+import RqcLean.Matrix.Adjoint
 import RqcLean.Probability.Integrable
 
 /-!
@@ -26,7 +27,7 @@ import RqcLean.Probability.Integrable
   `integrable_haarU_of_continuous`, `integral_re_haarU`, `abs_integral_le_const`,
   `continuous_re_trace_of_continuous`;
 * determinants of unitary matrices: `star_det_mul_det_eq_one`, `isUnit_det_unitary`,
-  `isUnit_det_star_unitary`.
+  `isUnit_det_conjTranspose_unitary`.
 -/
 
 open MeasureTheory Matrix Set
@@ -179,15 +180,15 @@ theorem continuous_re_trace_of_continuous {Y : Type*} [TopologicalSpace Y]
 
 theorem star_det_mul_det_eq_one (u : UG d) :
     star (u : Matrix (Fin d) (Fin d) ℂ).det * (u : Matrix (Fin d) (Fin d) ℂ).det = 1 := by
-  rw [← Matrix.det_conjTranspose, ← Matrix.det_mul, ← Matrix.star_eq_conjTranspose,
-    Unitary.coe_star_mul_self, Matrix.det_one]
+  rw [← Matrix.det_conjTranspose, ← Matrix.det_mul,
+    conjTranspose_mul_self_of_mem_unitaryGroup u.2, Matrix.det_one]
 
 theorem isUnit_det_unitary (u : UG d) : IsUnit (u : Matrix (Fin d) (Fin d) ℂ).det :=
   IsUnit.of_mul_eq_one_right _ (star_det_mul_det_eq_one u)
 
-theorem isUnit_det_star_unitary (u : UG d) :
-    IsUnit (star (u : Matrix (Fin d) (Fin d) ℂ)).det := by
-  rw [Matrix.star_eq_conjTranspose, Matrix.det_conjTranspose]
+theorem isUnit_det_conjTranspose_unitary (u : UG d) :
+    IsUnit ((u : Matrix (Fin d) (Fin d) ℂ)ᴴ).det := by
+  rw [Matrix.det_conjTranspose]
   exact IsUnit.of_mul_eq_one _ (star_det_mul_det_eq_one u)
 
 end Rqc

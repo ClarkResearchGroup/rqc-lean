@@ -132,12 +132,12 @@ theorem exists_log_unitary (W : Matrix (Fin d) (Fin d) ℂ) (hW : W ∈ unitaryG
 
 end L2
 
-lemma exp_conj_diag (U : Matrix (Fin d) (Fin d) ℂ) (hU2 : U * star U = 1) (μ : Fin d → ℝ) :
-    NormedSpace.exp (Complex.I • (U * diagonal (fun i => (μ i : ℂ)) * star U)) =
-      U * diagonal (fun i => Complex.exp (Complex.I * μ i)) * star U := by
-  have hinv : U⁻¹ = star U := Matrix.inv_eq_right_inv hU2
+lemma exp_conj_diag (U : Matrix (Fin d) (Fin d) ℂ) (hU2 : U * Uᴴ = 1) (μ : Fin d → ℝ) :
+    NormedSpace.exp (Complex.I • (U * diagonal (fun i => (μ i : ℂ)) * Uᴴ)) =
+      U * diagonal (fun i => Complex.exp (Complex.I * μ i)) * Uᴴ := by
+  have hinv : U⁻¹ = Uᴴ := Matrix.inv_eq_right_inv hU2
   have hu : IsUnit U := IsUnit.of_mul_eq_one _ hU2
-  have h : Complex.I • (U * diagonal (fun i => (μ i : ℂ)) * star U) =
+  have h : Complex.I • (U * diagonal (fun i => (μ i : ℂ)) * Uᴴ) =
       U * diagonal (fun i => Complex.I * μ i) * U⁻¹ := by
     rw [hinv, ← Matrix.smul_mul, ← Matrix.mul_smul, ← diagonal_smul]
     rfl
@@ -147,19 +147,18 @@ lemma exp_conj_diag (U : Matrix (Fin d) (Fin d) ℂ) (hU2 : U * star U = 1) (μ 
   simp [Pi.coe_exp, Complex.exp_eq_exp_ℂ]
 
 lemma herm_conj_diag (U : Matrix (Fin d) (Fin d) ℂ) (μ : Fin d → ℝ) :
-    (U * diagonal (fun i => (μ i : ℂ)) * star U).IsHermitian := by
-  rw [star_eq_conjTranspose]
+    (U * diagonal (fun i => (μ i : ℂ)) * Uᴴ).IsHermitian := by
   refine isHermitian_mul_mul_conjTranspose _ (isHermitian_diagonal_of_self_adjoint _ ?_)
   ext i; simp [Complex.conj_ofReal]
 
-lemma trace_conj_diag (U : Matrix (Fin d) (Fin d) ℂ) (hU1 : star U * U = 1) (v : Fin d → ℂ) :
-    (U * diagonal v * star U).trace = ∑ i, v i := by
+lemma trace_conj_diag (U : Matrix (Fin d) (Fin d) ℂ) (hU1 : Uᴴ * U = 1) (v : Fin d → ℂ) :
+    (U * diagonal v * Uᴴ).trace = ∑ i, v i := by
   rw [trace_mul_cycle, hU1, Matrix.one_mul, trace_diagonal]
 
-lemma sq_conj_diag (U : Matrix (Fin d) (Fin d) ℂ) (hU1 : star U * U = 1) (v : Fin d → ℂ) :
-    (U * diagonal v * star U) * (U * diagonal v * star U) = U * diagonal (fun i => v i ^ 2) * star U := by
-  calc (U * diagonal v * star U) * (U * diagonal v * star U)
-        = U * (diagonal v * (star U * U) * diagonal v) * star U := by simp only [Matrix.mul_assoc]
+lemma sq_conj_diag (U : Matrix (Fin d) (Fin d) ℂ) (hU1 : Uᴴ * U = 1) (v : Fin d → ℂ) :
+    (U * diagonal v * Uᴴ) * (U * diagonal v * Uᴴ) = U * diagonal (fun i => v i ^ 2) * Uᴴ := by
+  calc (U * diagonal v * Uᴴ) * (U * diagonal v * Uᴴ)
+        = U * (diagonal v * (Uᴴ * U) * diagonal v) * Uᴴ := by simp only [Matrix.mul_assoc]
     _ = _ := by rw [hU1, Matrix.mul_one, diagonal_mul_diagonal]; simp [sq]
 
 /-- the traceless part of a real vector is dominated by its spread about any centre `c` -/
@@ -201,11 +200,11 @@ theorem exists_short_log (W : Rqc.UG d) (hd : 2 ≤ d) :
   obtain ⟨H₁, hsa, hexp⟩ := exists_log_unitary W.1 W.2
   have hH : H₁.IsHermitian := hsa.isHermitian
   set U : Matrix (Fin d) (Fin d) ℂ := (hH.eigenvectorUnitary : Matrix (Fin d) (Fin d) ℂ) with hUdef
-  have hU1 : star U * U = 1 := hH.eigenvectorUnitary.2.1
-  have hU2 : U * star U = 1 := hH.eigenvectorUnitary.2.2
+  have hU1 : Uᴴ * U = 1 := hH.eigenvectorUnitary.2.1
+  have hU2 : U * Uᴴ = 1 := hH.eigenvectorUnitary.2.2
   set θ := hH.eigenvalues
   have hW : (W : Matrix (Fin d) (Fin d) ℂ) =
-      U * diagonal (fun i => Complex.exp (Complex.I * θ i)) * star U := by
+      U * diagonal (fun i => Complex.exp (Complex.I * θ i)) * Uᴴ := by
     rw [← hexp, ← exp_conj_diag U hU2 θ]
     congr 2
     conv_lhs => rw [hH.spectral_theorem, Unitary.conjStarAlgAut_apply]
@@ -216,7 +215,7 @@ theorem exists_short_log (W : Rqc.UG d) (hd : 2 ≤ d) :
         NormedSpace.exp (Complex.I • H) = (W : Matrix (Fin d) (Fin d) ℂ) ∧
         (H * H).trace.re - (H.trace.re) ^ 2 / d = ∑ i, μ i ^ 2 - (∑ i, μ i) ^ 2 / d := by
     intro μ hμ
-    refine ⟨U * diagonal (fun i => (μ i : ℂ)) * star U, herm_conj_diag U μ, ?_, ?_⟩
+    refine ⟨U * diagonal (fun i => (μ i : ℂ)) * Uᴴ, herm_conj_diag U μ, ?_, ?_⟩
     · rw [exp_conj_diag U hU2 μ, hW]
       congr 3
       funext i

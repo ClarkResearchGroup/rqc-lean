@@ -57,18 +57,18 @@ variable {d : ℕ} {ι : Type*} [Fintype ι]
 /-! ## Conjugation `σ = U†ρU` -/
 
 /-- `σ = U† ρ U` -/
-def sg (U : UG d) (ρ : Mat d) : Mat d := star (U : Mat d) * ρ * (U : Mat d)
+def sg (U : UG d) (ρ : Mat d) : Mat d := (U : Mat d)ᴴ * ρ * (U : Mat d)
 
 theorem sg_mul (U : UG d) (ρ ρ' : Mat d) : sg U ρ * sg U ρ' = sg U (ρ * ρ') := by
   unfold sg
-  have h : (U : Mat d) * star (U : Mat d) = 1 := Unitary.coe_mul_star_self U
-  calc star (U : Mat d) * ρ * (U : Mat d) * (star (U : Mat d) * ρ' * (U : Mat d))
-      = star (U : Mat d) * ρ * ((U : Mat d) * star (U : Mat d)) * ρ' * (U : Mat d) := by
+  have h : (U : Mat d) * (U : Mat d)ᴴ = 1 := mul_conjTranspose_self_of_mem_unitaryGroup U.2
+  calc (U : Mat d)ᴴ * ρ * (U : Mat d) * ((U : Mat d)ᴴ * ρ' * (U : Mat d))
+      = (U : Mat d)ᴴ * ρ * ((U : Mat d) * (U : Mat d)ᴴ) * ρ' * (U : Mat d) := by
         simp only [Matrix.mul_assoc]
     _ = _ := by rw [h, Matrix.mul_one]; simp only [Matrix.mul_assoc]
 
 theorem sg_one (U : UG d) : sg U 1 = 1 := by
-  unfold sg; rw [Matrix.mul_one]; exact Unitary.coe_star_mul_self U
+  unfold sg; rw [Matrix.mul_one]; exact conjTranspose_mul_self_of_mem_unitaryGroup U.2
 
 theorem sg_pow (U : UG d) (ρ : Mat d) (k : ℕ) : sg U ρ ^ k = sg U (ρ ^ k) := by
   induction k with
@@ -94,8 +94,8 @@ theorem integral_trace_word (ρ C : Mat d) (p q : ℕ) (hd : 2 ≤ d) :
         - ((C * C).trace * (ρ ^ (p + q)).trace + C.trace * C.trace * ((ρ ^ p).trace * (ρ ^ q).trace))
           / ((d : ℂ) * ((d : ℂ) ^ 2 - 1)) := by
   have e : ∀ U : UG d, (sg U ρ ^ p * C * sg U ρ ^ q * C).trace
-      = (C * (star (U : Mat d) * ρ ^ p * (U : Mat d)) * C
-          * (star (U : Mat d) * ρ ^ q * (U : Mat d))).trace := by
+      = (C * ((U : Mat d)ᴴ * ρ ^ p * (U : Mat d)) * C
+          * ((U : Mat d)ᴴ * ρ ^ q * (U : Mat d))).trace := by
     intro U
     rw [sg_pow, sg_pow, Matrix.trace_mul_comm]
     simp only [sg, Matrix.mul_assoc]
@@ -104,8 +104,8 @@ theorem integral_trace_word (ρ C : Mat d) (p q : ℕ) (hd : 2 ≤ d) :
 
 theorem trace_noise_word (U : UG d) (ρ : Mat d) (K : ι → Mat d) (k : ℕ) :
     (sg U ρ ^ k * ∑ i, (K i)ᴴ * sg U ρ * K i).trace
-      = ∑ i, (K i * (star (U : Mat d) * ρ ^ k * (U : Mat d)) * (K i)ᴴ
-          * (star (U : Mat d) * ρ * (U : Mat d))).trace := by
+      = ∑ i, (K i * ((U : Mat d)ᴴ * ρ ^ k * (U : Mat d)) * (K i)ᴴ
+          * ((U : Mat d)ᴴ * ρ * (U : Mat d))).trace := by
   rw [Matrix.mul_sum, Matrix.trace_sum]
   refine Finset.sum_congr rfl fun i _ => ?_
   rw [sg_pow, show sg U (ρ ^ k) * ((K i)ᴴ * sg U ρ * K i) = (sg U (ρ ^ k) * (K i)ᴴ * sg U ρ) * K i by
@@ -113,8 +113,8 @@ theorem trace_noise_word (U : UG d) (ρ : Mat d) (K : ι → Mat d) (k : ℕ) :
   simp only [sg, Matrix.mul_assoc]
 
 theorem integrable_trace_XPYQ (X Y P Q : Mat d) :
-    Integrable (fun U : UG d => (X * (star (U : Mat d) * P * (U : Mat d)) * Y
-      * (star (U : Mat d) * Q * (U : Mat d))).trace) haarU :=
+    Integrable (fun U : UG d => (X * ((U : Mat d)ᴴ * P * (U : Mat d)) * Y
+      * ((U : Mat d)ᴴ * Q * (U : Mat d))).trace) haarU :=
   integrable_haarU_of_continuous _
     ((((continuous_const.matrix_mul (continuous_V P)).matrix_mul continuous_const).matrix_mul
       (continuous_V Q)).matrix_trace)

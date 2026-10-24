@@ -204,9 +204,9 @@ theorem posDef_mem_specIn {X : Mat} (hX : X.PosDef) :
     rwa [inv_inv] at this
   have hbi : ∀ i, x i ≤ b := fun i =>
     Finset.single_le_sum (f := x) (fun j _ => (hx j).le) (Finset.mem_univ i)
-  have hVs : V * star V = 1 := mem_unitaryGroup_iff.mp hV
-  have hdiag : ∀ c : ℝ, V * diagonal (fun i => ((x i : ℝ) : ℂ)) * star V - c • (1 : Mat)
-      = V * diagonal (fun i => (((x i - c) : ℝ) : ℂ)) * star V := by
+  have hVs : V * Vᴴ = 1 := mul_conjTranspose_self_of_mem_unitaryGroup hV
+  have hdiag : ∀ c : ℝ, V * diagonal (fun i => ((x i : ℝ) : ℂ)) * Vᴴ - c • (1 : Mat)
+      = V * diagonal (fun i => (((x i - c) : ℝ) : ℂ)) * Vᴴ := by
     intro c
     have : diagonal (fun i => (((x i - c) : ℝ) : ℂ)) =
         diagonal (fun i => ((x i : ℝ) : ℂ)) - c • (1 : Mat) := by
@@ -215,8 +215,8 @@ theorem posDef_mem_specIn {X : Mat} (hX : X.PosDef) :
       · subst hij; simp
       · simp [hij]
     rw [this, Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_one, hVs]
-  have hdiag' : ∀ c : ℝ, c • (1 : Mat) - V * diagonal (fun i => ((x i : ℝ) : ℂ)) * star V
-      = V * diagonal (fun i => (((c - x i) : ℝ) : ℂ)) * star V := by
+  have hdiag' : ∀ c : ℝ, c • (1 : Mat) - V * diagonal (fun i => ((x i : ℝ) : ℂ)) * Vᴴ
+      = V * diagonal (fun i => (((c - x i) : ℝ) : ℂ)) * Vᴴ := by
     intro c
     have : diagonal (fun i => (((c - x i) : ℝ) : ℂ)) =
         c • (1 : Mat) - diagonal (fun i => ((x i : ℝ) : ℂ)) := by
@@ -226,12 +226,12 @@ theorem posDef_mem_specIn {X : Mat} (hX : X.PosDef) :
       · simp [hij]
     rw [this, Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_one, hVs]
   have psd : ∀ y : Fin d → ℝ, (∀ i, 0 ≤ y i) →
-      (V * diagonal (fun i => ((y i : ℝ) : ℂ)) * star V).PosSemidef := by
+      (V * diagonal (fun i => ((y i : ℝ) : ℂ)) * Vᴴ).PosSemidef := by
     intro y hy
     have hD : (diagonal (fun i => ((y i : ℝ) : ℂ))).PosSemidef := by
       refine PosSemidef.diagonal ?_
       intro i; exact Complex.zero_le_real.mpr (hy i)
-    simpa [Matrix.star_eq_conjTranspose] using hD.mul_mul_conjTranspose_same V
+    exact hD.mul_mul_conjTranspose_same V
   have hlo := psd _ (fun i => sub_nonneg.2 (hai i))
   have hhi := psd _ (fun i => sub_nonneg.2 (hbi i))
   rw [← hdiag] at hlo
@@ -339,15 +339,15 @@ local notation "𝕄" => Matrix (Fin d) (Fin d) ℂ
 
 /-- nonnegativity of the diagonal of a PSD diagonalised matrix -/
 theorem psd_diag_nonneg {V : 𝕄} (hV : V ∈ unitaryGroup (Fin d) ℂ) (y : Fin d → ℝ)
-    (h : (V * diagonal (fun i => ((y i : ℝ) : ℂ)) * star V).PosSemidef) (i : Fin d) :
+    (h : (V * diagonal (fun i => ((y i : ℝ) : ℂ)) * Vᴴ).PosSemidef) (i : Fin d) :
     0 ≤ y i := by
-  have h1 : star V * V = 1 := mem_unitaryGroup_iff'.mp hV
+  have h1 : Vᴴ * V = 1 := conjTranspose_mul_self_of_mem_unitaryGroup hV
   have h2 := h.conjTranspose_mul_mul_same V
-  have : Vᴴ * (V * diagonal (fun i => ((y i : ℝ) : ℂ)) * star V) * V =
+  have : Vᴴ * (V * diagonal (fun i => ((y i : ℝ) : ℂ)) * Vᴴ) * V =
       diagonal (fun i => ((y i : ℝ) : ℂ)) := by
     have h1' : Vᴴ * V = 1 := h1
     calc _ = (Vᴴ * V) * diagonal (fun i => ((y i : ℝ) : ℂ)) * (Vᴴ * V) := by
-          simp only [Matrix.star_eq_conjTranspose, Matrix.mul_assoc]
+          simp only [Matrix.mul_assoc]
       _ = _ := by rw [h1']; simp
   rw [this, posSemidef_diagonal_iff] at h2
   have := h2 i
@@ -355,11 +355,11 @@ theorem psd_diag_nonneg {V : 𝕄} (hV : V ∈ unitaryGroup (Fin d) ℂ) (y : Fi
 
 /-- Loewner lower bound `X ⪰ c` transfers to the diagonal. -/
 theorem diag_ge_of_psd {V : 𝕄} (hV : V ∈ unitaryGroup (Fin d) ℂ) (x : Fin d → ℝ) (c : ℝ)
-    (h : (V * diagonal (fun i => ((x i : ℝ) : ℂ)) * star V - c • (1 : 𝕄)).PosSemidef) (i : Fin d) :
+    (h : (V * diagonal (fun i => ((x i : ℝ) : ℂ)) * Vᴴ - c • (1 : 𝕄)).PosSemidef) (i : Fin d) :
     c ≤ x i := by
-  have h2 : V * diagonal (fun i => ((x i : ℝ) : ℂ)) * star V - c • (1 : 𝕄) =
-      V * diagonal (fun i => (((x i - c : ℝ)) : ℂ)) * star V := by
-    have h1 : V * star V = 1 := mem_unitaryGroup_iff.mp hV
+  have h2 : V * diagonal (fun i => ((x i : ℝ) : ℂ)) * Vᴴ - c • (1 : 𝕄) =
+      V * diagonal (fun i => (((x i - c : ℝ)) : ℂ)) * Vᴴ := by
+    have h1 : V * Vᴴ = 1 := mul_conjTranspose_self_of_mem_unitaryGroup hV
     have hd : diagonal (fun i => (((x i - c : ℝ)) : ℂ)) =
         diagonal (fun i => ((x i : ℝ) : ℂ)) - (c : ℂ) • (1 : 𝕄) := by
       ext i j
@@ -374,11 +374,11 @@ theorem diag_ge_of_psd {V : 𝕄} (hV : V ∈ unitaryGroup (Fin d) ℂ) (x : Fin
 
 /-- Loewner upper bound `X ⪯ c` transfers to the diagonal. -/
 theorem diag_le_of_psd {V : 𝕄} (hV : V ∈ unitaryGroup (Fin d) ℂ) (x : Fin d → ℝ) (c : ℝ)
-    (h : (c • (1 : 𝕄) - V * diagonal (fun i => ((x i : ℝ) : ℂ)) * star V).PosSemidef)
+    (h : (c • (1 : 𝕄) - V * diagonal (fun i => ((x i : ℝ) : ℂ)) * Vᴴ).PosSemidef)
     (i : Fin d) : x i ≤ c := by
-  have h2 : c • (1 : 𝕄) - V * diagonal (fun i => ((x i : ℝ) : ℂ)) * star V =
-      V * diagonal (fun i => (((c - x i : ℝ)) : ℂ)) * star V := by
-    have h1 : V * star V = 1 := mem_unitaryGroup_iff.mp hV
+  have h2 : c • (1 : 𝕄) - V * diagonal (fun i => ((x i : ℝ) : ℂ)) * Vᴴ =
+      V * diagonal (fun i => (((c - x i : ℝ)) : ℂ)) * Vᴴ := by
+    have h1 : V * Vᴴ = 1 := mul_conjTranspose_self_of_mem_unitaryGroup hV
     have hd : diagonal (fun i => (((c - x i : ℝ)) : ℂ)) =
         (c : ℂ) • (1 : 𝕄) - diagonal (fun i => ((x i : ℝ) : ℂ)) := by
       ext i j
@@ -461,14 +461,14 @@ theorem herm_sq_bounds {H : Mat} (hH : H.IsHermitian) {a b lo hi : ℝ}
     (H * H - lo • (1 : Mat)).PosSemidef ∧ (hi • (1 : Mat) - H * H).PosSemidef := by
   set V : Mat := (hH.eigenvectorUnitary : Mat)
   set lam := hH.eigenvalues
-  have hV1 : star V * V = 1 := mem_unitaryGroup_iff'.mp (hH.eigenvectorUnitary).2
-  have hV2 : V * star V = 1 := mem_unitaryGroup_iff.mp (hH.eigenvectorUnitary).2
-  have hHeq : H = V * diagonal (fun i => ((lam i : ℝ) : ℂ)) * star V := Rqc.spec_eq hH
-  have hD : star V * H * V = diagonal (fun i => ((lam i : ℝ) : ℂ)) := by
+  have hV1 : Vᴴ * V = 1 := conjTranspose_mul_self_of_mem_unitaryGroup (hH.eigenvectorUnitary).2
+  have hV2 : V * Vᴴ = 1 := mul_conjTranspose_self_of_mem_unitaryGroup (hH.eigenvectorUnitary).2
+  have hHeq : H = V * diagonal (fun i => ((lam i : ℝ) : ℂ)) * Vᴴ := Rqc.spec_eq hH
+  have hD : Vᴴ * H * V = diagonal (fun i => ((lam i : ℝ) : ℂ)) := by
     have := conj_eigen_pow hH 1
     simpa only [pow_one] using this
   -- eigenvalues in `[a, b]`
-  have hconj : ∀ c : ℝ, star V * (c • (1 : Mat)) * V = c • (1 : Mat) := by
+  have hconj : ∀ c : ℝ, Vᴴ * (c • (1 : Mat)) * V = c • (1 : Mat) := by
     intro c; rw [Matrix.mul_smul, Matrix.mul_one, Matrix.smul_mul, hV1]
   have hab : ∀ i, a ≤ lam i ∧ lam i ≤ b := by
     intro i
@@ -479,16 +479,16 @@ theorem herm_sq_bounds {H : Mat} (hH : H.IsHermitian) {a b lo hi : ℝ}
     simp only [Matrix.sub_apply, diagonal_apply_eq, Matrix.smul_apply, Matrix.one_apply_eq,
       Complex.sub_re, Complex.ofReal_re, Complex.real_smul, mul_one] at h1 h2
     constructor <;> linarith
-  have hsq : H * H = V * diagonal (fun i => ((lam i ^ 2 : ℝ) : ℂ)) * star V := by
+  have hsq : H * H = V * diagonal (fun i => ((lam i ^ 2 : ℝ) : ℂ)) * Vᴴ := by
     rw [hHeq]
-    calc V * diagonal (fun i => ((lam i : ℝ) : ℂ)) * star V *
-          (V * diagonal (fun i => ((lam i : ℝ) : ℂ)) * star V)
-        = V * diagonal (fun i => ((lam i : ℝ) : ℂ)) * (star V * V) *
-          diagonal (fun i => ((lam i : ℝ) : ℂ)) * star V := by simp only [Matrix.mul_assoc]
+    calc V * diagonal (fun i => ((lam i : ℝ) : ℂ)) * Vᴴ *
+          (V * diagonal (fun i => ((lam i : ℝ) : ℂ)) * Vᴴ)
+        = V * diagonal (fun i => ((lam i : ℝ) : ℂ)) * (Vᴴ * V) *
+          diagonal (fun i => ((lam i : ℝ) : ℂ)) * Vᴴ := by simp only [Matrix.mul_assoc]
       _ = _ := by
         rw [hV1, Matrix.mul_one, Matrix.mul_assoc V, diagonal_mul_diagonal]
         congr 3; funext i; push_cast; ring
-  have hone : ∀ c : ℝ, c • (1 : Mat) = V * diagonal (fun _ => ((c : ℝ) : ℂ)) * star V := by
+  have hone : ∀ c : ℝ, c • (1 : Mat) = V * diagonal (fun _ => ((c : ℝ) : ℂ)) * Vᴴ := by
     intro c
     have : diagonal (fun _ => ((c : ℝ) : ℂ)) = c • (1 : Mat) := by
       ext i j; by_cases hij : i = j
@@ -496,17 +496,16 @@ theorem herm_sq_bounds {H : Mat} (hH : H.IsHermitian) {a b lo hi : ℝ}
       · simp [hij]
     rw [this, Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_one, hV2]
   have hpsd : ∀ g : Fin d → ℝ, (∀ i, 0 ≤ g i) →
-      (V * diagonal (fun i => ((g i : ℝ) : ℂ)) * star V).PosSemidef := by
+      (V * diagonal (fun i => ((g i : ℝ) : ℂ)) * Vᴴ).PosSemidef := by
     intro g hg
-    have := (PosSemidef.diagonal (d := fun i => ((g i : ℝ) : ℂ)) (fun i => by
+    exact (PosSemidef.diagonal (d := fun i => ((g i : ℝ) : ℂ)) (fun i => by
       simp only [Pi.zero_apply]; exact_mod_cast hg i)).mul_mul_conjTranspose_same V
-    rwa [← Matrix.star_eq_conjTranspose] at this
   constructor
-  · have e : H * H - lo • (1 : Mat) = V * diagonal (fun i => ((lam i ^ 2 - lo : ℝ) : ℂ)) * star V := by
+  · have e : H * H - lo • (1 : Mat) = V * diagonal (fun i => ((lam i ^ 2 - lo : ℝ) : ℂ)) * Vᴴ := by
       rw [hsq, hone, ← Matrix.sub_mul, ← Matrix.mul_sub, diagonal_sub]
       congr 3; funext i; push_cast; ring
     rw [e]; exact hpsd _ fun i => by linarith [(hp _ (hab i).1 (hab i).2).1]
-  · have e : hi • (1 : Mat) - H * H = V * diagonal (fun i => ((hi - lam i ^ 2 : ℝ) : ℂ)) * star V := by
+  · have e : hi • (1 : Mat) - H * H = V * diagonal (fun i => ((hi - lam i ^ 2 : ℝ) : ℂ)) * Vᴴ := by
       rw [hsq, hone, ← Matrix.sub_mul, ← Matrix.mul_sub, diagonal_sub]
       congr 3; funext i; push_cast; ring
     rw [e]; exact hpsd _ fun i => by linarith [(hp _ (hab i).1 (hab i).2).2]
@@ -518,7 +517,7 @@ theorem psd_sub_of_eig_ge {H : Mat} (hH : H.IsHermitian) {c : ℝ}
     (h : ∀ i, c ≤ hH.eigenvalues i) : (H - c • (1 : Mat)).PosSemidef := by
   set V : Mat := (hH.eigenvectorUnitary : Mat)
   have hV : V ∈ unitaryGroup (Fin d) ℂ := hH.eigenvectorUnitary.2
-  have h1 : V * star V = 1 := mem_unitaryGroup_iff.mp hV
+  have h1 : V * Vᴴ = 1 := mul_conjTranspose_self_of_mem_unitaryGroup hV
   have e : H - c • (1 : Mat) =
       V * diagonal (fun i => (((hH.eigenvalues i - c : ℝ)) : ℂ)) * Vᴴ := by
     have hd : diagonal (fun i => (((hH.eigenvalues i - c : ℝ)) : ℂ)) =
@@ -528,7 +527,7 @@ theorem psd_sub_of_eig_ge {H : Mat} (hH : H.IsHermitian) {c : ℝ}
       · subst hij; simp
       · simp [hij]
     rw [hd, Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_one,
-      ← Matrix.star_eq_conjTranspose, h1]
+      h1]
     conv_lhs => rw [spec_eq hH]
     simp [Complex.coe_smul, V]
   rw [e]
@@ -542,7 +541,7 @@ theorem psd_sub_of_eig_le {H : Mat} (hH : H.IsHermitian) {c : ℝ}
     (h : ∀ i, hH.eigenvalues i ≤ c) : (c • (1 : Mat) - H).PosSemidef := by
   set V : Mat := (hH.eigenvectorUnitary : Mat)
   have hV : V ∈ unitaryGroup (Fin d) ℂ := hH.eigenvectorUnitary.2
-  have h1 : V * star V = 1 := mem_unitaryGroup_iff.mp hV
+  have h1 : V * Vᴴ = 1 := mul_conjTranspose_self_of_mem_unitaryGroup hV
   have e : c • (1 : Mat) - H =
       V * diagonal (fun i => (((c - hH.eigenvalues i : ℝ)) : ℂ)) * Vᴴ := by
     have hd : diagonal (fun i => (((c - hH.eigenvalues i : ℝ)) : ℂ)) =
@@ -552,7 +551,7 @@ theorem psd_sub_of_eig_le {H : Mat} (hH : H.IsHermitian) {c : ℝ}
       · subst hij; simp
       · simp [hij]
     rw [hd, Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_one,
-      ← Matrix.star_eq_conjTranspose, h1]
+      h1]
     conv_lhs => rw [spec_eq hH]
     simp [Complex.coe_smul, V]
   rw [e]

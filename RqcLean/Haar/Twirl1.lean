@@ -43,18 +43,18 @@ theorem twirl_eq (X : Matrix (Fin d) (Fin d) ℂ) (hd : 0 < d) :
 
 /-- `E_U tr(A U† X U) = tr A · tr X / d`: the martingale property of `Z = tr X / d`. -/
 theorem integral_trace_conj (A X : Matrix (Fin d) (Fin d) ℂ) (hd : 0 < d) :
-    ∫ U : UG d, (A * (star (U : Matrix (Fin d) (Fin d) ℂ) * X * (U : Matrix (Fin d) (Fin d) ℂ))).trace ∂haarU
+    ∫ U : UG d, (A * ((U : Matrix (Fin d) (Fin d) ℂ)ᴴ * X * (U : Matrix (Fin d) (Fin d) ℂ))).trace ∂haarU
       = A.trace * X.trace / d := by
   -- tr(A U† X U) = tr((U A U†) X) = Σ_{i,j} (U A U†)_{ij} X_{ji}
   have hpt : ∀ U : UG d,
-      (A * (star (U : Matrix (Fin d) (Fin d) ℂ) * X * (U : Matrix (Fin d) (Fin d) ℂ))).trace
+      (A * ((U : Matrix (Fin d) (Fin d) ℂ)ᴴ * X * (U : Matrix (Fin d) (Fin d) ℂ))).trace
         = ∑ i, ∑ j, cj U A i j * X j i := by
     intro U
-    rw [show A * (star (U : Matrix (Fin d) (Fin d) ℂ) * X * (U : Matrix (Fin d) (Fin d) ℂ))
-        = (A * star (U : Matrix (Fin d) (Fin d) ℂ) * X) * (U : Matrix (Fin d) (Fin d) ℂ) by
+    rw [show A * ((U : Matrix (Fin d) (Fin d) ℂ)ᴴ * X * (U : Matrix (Fin d) (Fin d) ℂ))
+        = (A * (U : Matrix (Fin d) (Fin d) ℂ)ᴴ * X) * (U : Matrix (Fin d) (Fin d) ℂ) by
           simp only [Matrix.mul_assoc],
       Matrix.trace_mul_comm,
-      show (U : Matrix (Fin d) (Fin d) ℂ) * (A * star (U : Matrix (Fin d) (Fin d) ℂ) * X)
+      show (U : Matrix (Fin d) (Fin d) ℂ) * (A * (U : Matrix (Fin d) (Fin d) ℂ)ᴴ * X)
         = cj U A * X by
           simp only [cj, Matrix.mul_assoc]]
     simp only [Matrix.trace, Matrix.diag, Matrix.mul_apply]
@@ -85,7 +85,7 @@ theorem integral_trace_mul_cj (A X : Matrix (Fin d) (Fin d) ℂ) (hd : 0 < d) :
 
 /-- `E (U†PU)_{ij} = (tr P / d) δ_{ij}` -/
 theorem integral_conjV_apply (P : Matrix (Fin d) (Fin d) ℂ) (hd : 0 < d) (i j : Fin d) :
-    ∫ U : UG d, (star (U : Matrix (Fin d) (Fin d) ℂ) * P * (U : Matrix (Fin d) (Fin d) ℂ)) i j ∂haarU
+    ∫ U : UG d, ((U : Matrix (Fin d) (Fin d) ℂ)ᴴ * P * (U : Matrix (Fin d) (Fin d) ℂ)) i j ∂haarU
       = (P.trace / d) * (1 : Matrix (Fin d) (Fin d) ℂ) i j := by
   have hE : ∀ M : Matrix (Fin d) (Fin d) ℂ, (Matrix.single j i (1 : ℂ) * M).trace = M i j := by
     intro M

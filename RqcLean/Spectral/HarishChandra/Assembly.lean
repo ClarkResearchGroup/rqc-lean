@@ -218,11 +218,12 @@ theorem cj_diag_zero_zero (V : Rqc.UG (k + 1)) (y : Fin (k + 1) → ℝ) :
     (Rqc.cj V (diagonal fun i => (y i : ℂ)) 0 0).re = ∑ i, rowNormSq V i * y i := by
   have h : Rqc.cj V (diagonal fun i => (y i : ℂ)) 0 0
       = ((∑ i, rowNormSq V i * y i : ℝ) : ℂ) := by
-    show ((V : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ) * diagonal (fun i => (y i : ℂ)) * star V) 0 0 = _
+    show ((V : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ) * diagonal (fun i => (y i : ℂ)) *
+      (V : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ)ᴴ) 0 0 = _
     rw [Matrix.mul_apply]
     push_cast
     refine Finset.sum_congr rfl fun i _ => ?_
-    rw [Matrix.mul_diagonal, Matrix.star_apply, rowNormSq, Complex.normSq_eq_conj_mul_self]
+    rw [Matrix.mul_diagonal, Matrix.conjTranspose_apply, rowNormSq, Complex.normSq_eq_conj_mul_self]
     simp only [RCLike.star_def]
     ring
   rw [h, Complex.ofReal_re]
@@ -250,7 +251,7 @@ theorem sum_phiW_div {z : Fin (k + 1) → ℝ} (hz : Function.Injective z) (hz0 
 theorem inv_cj_diag (V : Rqc.UG (k + 1)) {y : Fin (k + 1) → ℝ} (hy : ∀ i, 0 < y i) :
     (Rqc.cj V (diagonal fun i => (y i : ℂ)))⁻¹
       = (V : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ) * diagonal (fun i => (((y i)⁻¹ : ℝ) : ℂ))
-          * star (V : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ) :=
+          * (V : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ)ᴴ :=
   Rqc.inv_diag V.2 fun i => (hy i).ne'
 
 /-- **The pointwise identity**: on the event `|V₀·|² = φ(ν)`, `ν ∈ box z`, the peeled integrand is
@@ -278,7 +279,7 @@ theorem integrand_eq (IH : Rqc.Spectral.HarishChandra k) {y : Fin (k + 1) → �
   have hw' : ∀ i, Complex.normSq ((V : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ) 0 i) = phiW z ν i :=
     fun i => congrFun hw i
   obtain ⟨U, hU, hUeq⟩ := exists_unitary_compression hz hν (V : Matrix _ _ ℂ) V.2 hw'
-  have hinv : (schurC M)⁻¹ = U * diagonal (fun j => (ν j : ℂ)) * star U := by
+  have hinv : (schurC M)⁻¹ = U * diagonal (fun j => (ν j : ℂ)) * Uᴴ := by
     rw [schurC_inv hM, hMdef, inv_cj_diag V hy, ← hUeq]
   have hS : schurC M = Rqc.cj ⟨U, hU⟩ (diagonal fun j => (((ν j)⁻¹ : ℝ) : ℂ)) := by
     rw [← Matrix.nonsing_inv_nonsing_inv (schurC M)
@@ -484,8 +485,7 @@ theorem cj_permU_diagonal {d : ℕ} (σ : Equiv.Perm (Fin d)) (y : Fin d → ℝ
   ext i j
   have h : Rqc.cj (Rqc.permU σ) (diagonal fun i => (y i : ℂ)) i j
       = (diagonal fun i => (y i : ℂ)) (σ i) (σ j) := by
-    simp only [Rqc.cj, Rqc.permU, Matrix.star_eq_conjTranspose,
-      Matrix.conjTranspose_permMatrix]
+    simp only [Rqc.cj, Rqc.permU, Matrix.conjTranspose_permMatrix]
     simp only [Equiv.Perm.permMatrix, PEquiv.mul_toMatrix_toPEquiv, PEquiv.toMatrix_toPEquiv_mul,
       Matrix.submatrix_apply, id, Equiv.Perm.inv_def, Equiv.symm_symm]
   rw [h]

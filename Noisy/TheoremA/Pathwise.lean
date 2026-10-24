@@ -93,7 +93,7 @@ theorem effStep_kraus_herm {B : 𝕄} (hB : B.IsHermitian) (K : ι → 𝕄) (u 
 /-- `tr (u† X u)ⁿ = tr Xⁿ` for unitary `u` -/
 theorem trace_pow_unitary_conj (u : ExactEntropyStatement.U d) (X : 𝕄) (n : ℕ) :
     (((u : 𝕄)ᴴ * X * u) ^ n).trace = (X ^ n).trace := by
-  have h : (u : 𝕄) * (u : 𝕄)ᴴ = 1 := mem_unitaryGroup_iff.mp u.2
+  have h : (u : 𝕄) * (u : 𝕄)ᴴ = 1 := mul_conjTranspose_self_of_mem_unitaryGroup u.2
   rw [Matrix.mul_assoc, Rqc.trace_pow_mul_comm, Matrix.mul_assoc, h, Matrix.mul_one]
 
 /-! ## Scalar helpers -/
