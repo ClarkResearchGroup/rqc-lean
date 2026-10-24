@@ -296,6 +296,11 @@ import RqcLean
 #print axioms Rqc.reindex_star_equiv
 #print axioms Rqc.trace_reindex_equiv
 
+-- the bicommutant theorem for unital star-closed subspaces of square matrices (Matrix/Bicommutant)
+#print axioms Rqc.exists_leftMul_projection
+#print axioms Rqc.map_mul_of_mem_bicommutant
+#print axioms Rqc.mem_of_mem_bicommutant
+
 -- entrywise integrals over an arbitrary finite index type (Haar/MatrixIntegral)
 #print axioms Rqc.trace_integral_entrywise
 #print axioms Rqc.mul_integral_entrywise
@@ -382,6 +387,31 @@ import RqcLean
 #print axioms Rqc.Weingarten.integral_prod_mul_prod_star
 #print axioms Rqc.Weingarten.integral_mul_star_k1
 #print axioms Rqc.Weingarten.integral_prod_mul_prod_star_k2
+
+-- general Weingarten calculus (Haar/Weingarten/Newton)
+#print axioms Rqc.Weingarten.slotOp_comm
+#print axioms Rqc.Weingarten.slotOp_pow
+#print axioms Rqc.Weingarten.lieAct_eq_sum_slotOp
+#print axioms Rqc.Weingarten.tpow_eq_prod_slotOp
+#print axioms Rqc.Weingarten.commute_tpow_of_commute_lieAct
+#print axioms Rqc.Weingarten.InCommutant.tpow_comm
+
+-- general Weingarten calculus (Haar/Weingarten/Polarization)
+#print axioms Rqc.Weingarten.sum_perm_tensorProd_eq_polarization
+#print axioms Rqc.Weingarten.permOp_mul_tensorProd_mul_permOp
+#print axioms Rqc.Weingarten.mem_span_tpow_of_commute_permOp
+
+-- general Weingarten calculus (Haar/Weingarten/AllDegrees)
+#print axioms Rqc.Weingarten.mul_mem_span_permOp
+#print axioms Rqc.Weingarten.star_mem_span_permOp
+#print axioms Rqc.Weingarten.gram_mulVec_apply
+#print axioms Rqc.Weingarten.sum_smul_permOp_eq_of_gram_mulVec_eq
+#print axioms Rqc.Weingarten.mem_span_permOp
+#print axioms Rqc.Weingarten.exists_eq_sum_permOp
+#print axioms Rqc.Weingarten.inCommutant_iff_mem_span
+#print axioms Rqc.Weingarten.exists_gram_mulVec_eq
+#print axioms Rqc.Weingarten.twirlK_eq_sum_of_gram_mulVec_eq
+#print axioms Rqc.Weingarten.integral_prod_mul_prod_star_of_gram_mulVec_eq
 
 -- general Weingarten calculus (Haar/Weingarten/Degree2)
 #print axioms Rqc.Weingarten.reindex_tpow_two
