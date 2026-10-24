@@ -17,12 +17,11 @@ For `m = 1` the pivot is `π₀(M) = M₀₀` (empty block); put `u = Re (U diag
 (`F'' (u) = u²/(1+u)`), and the Haar moments `E u = 0`, `E u² = p₂/(d(d+1))`,
 `E u³ = 2p₃/(d(d+1)(d+2))` of `Rqc.Cubic`:
 
-* `m1P_hasDerivAt`: `HasDerivAt (fun n => ψ_{δ+ne₁}(A)) g₁ 1`, `g₁ = E[w log w]`;
-* `m1P_rel`: `g₁ = κ(d−1)/(2d²) (1 + η₁)`, `|η₁| ≤ ρ₁P d c`;
-* `m1P_rel_model`: the drop-in form of `M1Label.m1_rel_model` (without AX1/AX3);
+* `pm1F_bounds`, `pm1F_bounds_crude`: `0 ≤ F(u) ≤ u⁴/(12(1−ε))` and its crude form `≤ ε²u²/(12(1−ε)³)` for `|u| ≤ ε < 1`;
+* `pm1_pivot_eq`: the pivot `π₀(U diag(1+c) U†) = 1 + u`;
+* `m1P_rel`: `g₁ = E[(1+u) log(1+u)] = κ(d−1)/(2d²) (1 + η₁)`, `|η₁| ≤ ρ₁P d c`
+  (`g₁ = ∂ₙ E (1+u)ⁿ` at `n = 1`, the `n`-derivative of `ψ_{δ+ne₁}`);
 * `ρ₁P_term`: `τ(d−1)ρ₁P/(2d²) ≤ τε/d² + τε²/(10d)`.
-
-No use of `SchurFacts`, `ZetaLimit`, `CrudeAndTail`, `SmoothRegime`, `Sigma6`.
 -/
 
 open Rqc.PowerSums
@@ -87,7 +86,6 @@ theorem pm1F_bounds {e u : ℝ} (he : e < 1) (hu : |u| ≤ e) :
         have := (((hasDerivAt_pow 3 x).const_mul 4).const_mul K).sub (pm1G_hasDerivAt (hpos x hx))
         convert this using 1
       · intro x hx
-        have h1x : 0 < 1 + x := by linarith
         have hle : 1 - e ≤ 1 + x := by linarith
         have : x ^ 2 / (1 + x) ≤ x ^ 2 / (1 - e) :=
           div_le_div_of_nonneg_left (sq_nonneg _) h1e hle
@@ -103,7 +101,6 @@ theorem pm1F_bounds_crude {e u : ℝ} (he : e < 1) (hu : |u| ≤ e) :
   obtain ⟨h0, h1⟩ := pm1F_bounds he hu
   refine ⟨h0, h1.trans ?_⟩
   have he0 : 0 ≤ e := (abs_nonneg u).trans hu
-  have h1e : 0 < 1 - e := by linarith
   have hu2 : u ^ 2 ≤ e ^ 2 := by
     rw [← sq_abs u]; exact pow_le_pow_left₀ (abs_nonneg u) hu 2
   have hc : (1 - e) ^ 3 ≤ 1 - e := by
@@ -112,7 +109,6 @@ theorem pm1F_bounds_crude {e u : ℝ} (he : e < 1) (hu : |u| ≤ e) :
   have h4 : u ^ 4 ≤ e ^ 2 * u ^ 2 := by
     have := mul_le_mul_of_nonneg_right hu2 (sq_nonneg u)
     nlinarith
-  have h3 : 0 < (1 - e) ^ 3 := by positivity
   calc u ^ 4 / (12 * (1 - e)) ≤ e ^ 2 * u ^ 2 / (12 * (1 - e)) :=
         div_le_div_of_nonneg_right h4 (by positivity)
     _ ≤ e ^ 2 * u ^ 2 / (12 * (1 - e) ^ 3) :=
@@ -154,7 +150,6 @@ theorem pm1_kappa_form {d : ℕ} (hd : 2 ≤ d) (c : Fin d → ℝ) :
     κ d c * ((d : ℝ) - 1) / (2 * (d : ℝ) ^ 2) = p c 2 / (2 * d * ((d : ℝ) + 1)) := by
   unfold κ
   have hd' : (2 : ℝ) ≤ d := by exact_mod_cast hd
-  have hd0 : (d : ℝ) ≠ 0 := by positivity
   have hd1 : (d : ℝ) + 1 ≠ 0 := by positivity
   have hd2 : (d : ℝ) - 1 ≠ 0 := by intro h; linarith
   have hd3 : (d : ℝ) ^ 2 - 1 ≠ 0 := by
@@ -172,7 +167,6 @@ theorem m1P_rel {k : ℕ} (hd : 3 ≤ k + 1) (c : Fin (k + 1) → ℝ) (hc0 : �
   set d : ℝ := ((k + 1 : ℕ) : ℝ) with hdd
   have hd' : (3 : ℝ) ≤ d := by rw [hdd]; exact_mod_cast hd
   have hε1 : ε c < 1 := by linarith
-  have hε0 : 0 ≤ ε c := norm_nonneg c
   set A : ℝ := κ (k + 1) c * (d - 1) / (2 * d ^ 2) with hA
   have hAeq : A = p c 2 / (2 * d * ((d : ℝ) + 1)) := pm1_kappa_form (by omega) c
   have hApos : 0 < A := by rw [hAeq]; positivity
@@ -254,7 +248,6 @@ theorem ρ₁P_term {d : ℕ} (hd : 1 ≤ d) (c : Fin d → ℝ) (hε : ε c ≤
     {τ : ℝ} (hτ : 0 ≤ τ) :
     τ * ((d : ℝ) - 1) * ρ₁P d c / (2 * (d : ℝ) ^ 2) ≤ τ * ε c / (d : ℝ) ^ 2 + τ * ε c ^ 2 / (10 * d) := by
   have hd' : (1 : ℝ) ≤ d := by exact_mod_cast hd
-  have hε0 : 0 ≤ ε c := norm_nonneg c
   set e := ε c with he
   set q : ℝ := |p c 3| / p c 2 with hq
   have hq0 : 0 ≤ q := div_nonneg (abs_nonneg _) hp2.le
@@ -262,7 +255,6 @@ theorem ρ₁P_term {d : ℕ} (hd : 1 ≤ d) (c : Fin d → ℝ) (hε : ε c ≤
   set a : ℝ := 2 * q / (3 * (d + 2)) with ha
   set X : ℝ := e ^ 2 / (6 * (1 - e) ^ 3) with hX
   have hρ : ρ₁P d c = a + X := rfl
-  have ha0 : 0 ≤ a := by positivity
   have hda : ((d : ℝ) - 1) * a ≤ 2 * e := by
     have : ((d : ℝ) - 1) * a ≤ 2 * q := by
       rw [ha, mul_div_assoc', div_le_iff₀ (by positivity)]
@@ -291,7 +283,6 @@ theorem ρ₁P_term {d : ℕ} (hd : 1 ≤ d) (c : Fin d → ℝ) (hε : ε c ≤
     have h1 : ((d : ℝ) - 1) * X ≤ d * (e ^ 2 / 5) :=
       mul_le_mul (by linarith) hX5 hX0 hd0.le
     have h2 := mul_le_mul_of_nonneg_left h1 hτ
-    have h3 := mul_le_mul_of_nonneg_right h2 (by positivity : (0 : ℝ) ≤ 10 * d)
     nlinarith
   linarith
 

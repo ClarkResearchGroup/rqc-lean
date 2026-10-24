@@ -56,7 +56,6 @@ theorem cvar_eq (f : Matrix (Fin d) (Fin d) ℂ → ℝ) :
 
 variable {B}
 
-theorem Pk_zero (f : Matrix (Fin d) (Fin d) ℂ → ℝ) : Pk B f 0 = f := rfl
 theorem Pk_succ (f : Matrix (Fin d) (Fin d) ℂ → ℝ) (k : ℕ) : Pk B f (k + 1) = Pk B (P1 B f) k := rfl
 
 theorem Pk_succ' (f : Matrix (Fin d) (Fin d) ℂ → ℝ) (k : ℕ) : Pk B f (k + 1) = P1 B (Pk B f k) :=

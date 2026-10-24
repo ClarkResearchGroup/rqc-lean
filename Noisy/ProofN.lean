@@ -36,9 +36,6 @@ instance (t : ℕ) : IsProbabilityMeasure (pathMeasure (d := d) t) := by
 
 /-! ## The chain on path space -/
 
-theorem chain_succ (K : ι → Matrix (Fin d) (Fin d) ℂ) (t : ℕ) (X : Matrix (Fin d) (Fin d) ℂ)
-    (V : Fin (t + 1) → UG d) : chain K (t + 1) X V = chain K t (effStep K (V 0) X) (Fin.tail V) := rfl
-
 theorem continuous_chain (K : ι → Matrix (Fin d) (Fin d) ℂ) (t : ℕ) :
     Continuous fun p : Matrix (Fin d) (Fin d) ℂ × (Fin t → UG d) => chain K t p.1 p.2 :=
   (Chain.continuous_chain (continuous_effStep_pair K) t).congr fun p =>
@@ -217,8 +214,6 @@ theorem theoremN1 : TheoremN1 := by
     simp only [integral_const, probReal_univ, smul_eq_mul, one_mul]
     ring
   set c := u * (1 - s) ^ 2 * (d : ℝ) ^ 2 with hc
-  have h1s : 0 < 1 - s := by linarith
-  have hcpos : 0 < c := by positivity
   have hM1 := mul_meas_ge_le_integral_of_nonneg (ae_of_all _ hNf0) (hint _ hNfc) c
   have hM2 := mul_meas_ge_le_integral_of_nonneg (ae_of_all _ fun V => sq_nonneg (Z V - 1))
     (hint _ ((hZc.sub continuous_const).pow 2)) (s ^ 2)
@@ -369,7 +364,6 @@ theorem theoremN1explicit : TheoremN1explicit := by
     calc _ ≤ ybar * (1 - p ^ t) * (Wy K t).1 := h1
       _ ≤ _ := mul_le_mul_of_nonneg_left (hWexp t) h2
   have hmain := (theoremN1 d hd ι K hL t).2.2 s u hs0 hs1 hu
-  have h1s : 0 < 1 - s := by linarith
   refine hmain.trans ?_
   gcongr
   · exact hWexp t

@@ -7,8 +7,8 @@ import ExactEntropy.Rate2.O3Ident
 (`O3Ident`), the kernel-checked computation (`O3Data.check_*`), `ExpPoly.check_spec` and
 `ExpPoly.abs_eval_le` (Lemma 4.3, `ρ = 3/16 ≥ ξ + ι` on `𝖡 = (0, 1/8] × (0, 1/16]`), and `e^ξ − 1 ≥ ξ`:
 `|F − P| ≤ C_F (ξ + ι)³`. The seven instances `o3_VB … o3_E1` are the table of Lemma 4.4.
-All proofs here are glue (no `sorry`); the remaining open inputs are `ExpPoly.check_spec` and
-`ExpPoly.abs_eval_le`.
+All proofs here are glue; the inputs `ExpPoly.check_spec` and `ExpPoly.abs_eval_le` (`Rate2/ExpPoly.lean`) and the
+`O3Data.check_*` computations are proved, so nothing in this file is open.
 -/
 
 open Real

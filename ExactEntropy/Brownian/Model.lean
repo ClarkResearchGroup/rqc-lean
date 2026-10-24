@@ -26,8 +26,7 @@ closed-form `EDEM(τ,d)` of `EulerMaclaurin.EDEM` *exactly*, with no error term
 `E tr(X_t log X_t)` in terms of confluent limits of `ψ`.  Since `n ↦ Λ(ne_m)` is a polynomial
 (not merely the value at `n = 1` of some analytic family with a confluent singularity elsewhere),
 `zetaB τ · m` is smooth at every `n`, so no confluent limit is needed in the `m ≥ 2` terms here:
-the `HasDerivAt` combinators below apply unconditionally, in contrast to
-`Spherical.psi_confluent_tendsto`.
+the `HasDerivAt` combinators below apply unconditionally, in contrast to the confluent limit of `ψ` at `n = 1`.
 -/
 
 open Finset
@@ -103,18 +102,9 @@ theorem hasDerivAt_Lambda_single_one (m : Fin d) :
 /-- `brownianG1(d) = ∂_n Λ(n e₀)|_{n=1} = (d-1)/(2d²)` (`m = 0`, i.e. the paper's `m = 1`). -/
 theorem hasDerivAt_Lambda_single_zero [NeZero d] :
     HasDerivAt (fun n : ℝ => Lambda d (Pi.single (0 : Fin d) n)) (((d : ℝ) - 1) / (2 * (d : ℝ) ^ 2)) 1 := by
-  have hd0 : (d : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (NeZero.ne d)
   refine (hasDerivAt_Lambda_single_one (0 : Fin d)).congr_deriv ?_
   simp only [Fin.val_zero, Nat.cast_zero, mul_zero, sub_zero]
   field_simp
-
-/-- `∂_n zetaB(τ,d,m)(n)` at any `n`. -/
-theorem hasDerivAt_zetaB (τ : ℝ) (m : Fin d) (n : ℝ) :
-    HasDerivAt (fun n : ℝ => zetaB d τ n m)
-      (zetaB d τ n m
-        * (τ * ((2 * n - (2 * (m : ℝ) + 1)) / (2 * (d : ℝ)) - (2 * n - 1) / (2 * (d : ℝ) ^ 2)))) n := by
-  unfold zetaB
-  exact ((hasDerivAt_Lambda_single m n).const_mul τ).exp
 
 /-- `∂_n zetaB(τ,d,m)(n)` at `n = 1`. -/
 theorem hasDerivAt_zetaB_one (τ : ℝ) (m : Fin d) :
@@ -200,7 +190,6 @@ theorem ED_brownian (hd : 1 ≤ d) (τ : ℝ) : EDhatB d τ = EulerMaclaurin.EDE
     intro x _
     ring
   rw [hnegsum, EulerMaclaurin.sum_inv_add_two k, reindex_tail_sum k τ]
-  have hk1 : (k : ℝ) + 1 ≠ 0 := by positivity
   unfold EulerMaclaurin.EDEM
   have hsub : (k + 1 - 1 : ℕ) = k := by omega
   rw [hsub]

@@ -87,8 +87,6 @@ theorem d3_yP : Rqc.DiagMoments.yP (k + 3) c = Rqc.PowerSums.κ (k + 3) c * (((k
   unfold Rqc.DiagMoments.yP Rqc.PowerSums.κ
   have hD : (3 : ℝ) ≤ ((k + 3 : ℕ) : ℝ) := by push_cast; linarith [(Nat.cast_nonneg k : (0 : ℝ) ≤ k)]
   have h1 : ((k + 3 : ℕ) : ℝ) ^ 2 - 1 ≠ 0 := by nlinarith
-  have h2 : ((k + 3 : ℕ) : ℝ) ≠ 0 := by positivity
-  have h3 : ((k + 3 : ℕ) : ℝ) + 1 ≠ 0 := by positivity
   field_simp
   ring
 
@@ -123,7 +121,6 @@ theorem d3_asmA (hc0 : ∑ i, c i = 0) (hε : Rqc.PowerSums.ε c ≤ 1 / 33) :
     rw [integral_const_mul, Rqc.Cubic.E_diag_sq hc0 (by omega)]; rfl
   have hκ : Rqc.PowerSums.κ (k + 3) c * ellA ((k + 3 : ℕ) : ℝ) = 5 / 2 * Rqc.DiagMoments.yP (k + 3) c := by
     rw [d3_yP]; unfold ellA
-    have h2 : ((k + 3 : ℕ) : ℝ) ≠ 0 := by positivity
     field_simp
   rw [hP, hQ] at h
   rw [hκ]
@@ -210,13 +207,10 @@ theorem d3_asmC (hc0 : ∑ i, c i = 0) (hε : Rqc.PowerSums.ε c ≤ 1 / 33) :
   have hκ : Rqc.PowerSums.κ (k + 3) c * ellC ((k + 3 : ℕ) : ℝ)
       = 3 / 2 * Rqc.DiagMoments.yP (k + 3) c - Rqc.PowerSums.κ (k + 3) c / ((k + 3 : ℕ) : ℝ) ^ 2 := by
     rw [d3_yP]; unfold ellC
-    have h2 : ((k + 3 : ℕ) : ℝ) ≠ 0 := by positivity
     field_simp; ring
   rw [hP, hQ] at h
   rw [hκ]
   have hy := d3_y_le c
-  have hy0 : 0 ≤ Rqc.DiagMoments.yP (k + 3) c := by
-    unfold Rqc.DiagMoments.yP; have := Rqc.PowerSums.p2_nonneg c; positivity
   have hfin : e ^ 2 * (0.4247 * Rqc.DiagMoments.yP (k + 3) c + 0.5052 * omg (k + 3) c)
       ≤ 0.93 * e ^ 2 * omg (k + 3) c := by
     have := mul_le_mul_of_nonneg_left hy (sq_nonneg e)
@@ -280,7 +274,6 @@ theorem d3_asmB (hc0 : ∑ i, c i = 0) (hε : Rqc.PowerSums.ε c ≤ 1 / 33) :
       = -2 * (Rqc.PowerSums.κ (k + 3) c / ((k + 3 : ℕ) : ℝ) ^ 2) - omg (k + 3) c
         + Rqc.DiagMoments.yP (k + 3) c / 2 := by
     rw [d3_yP]; unfold ellB omg
-    have h2 : ((k + 3 : ℕ) : ℝ) ≠ 0 := by positivity
     field_simp; ring
   rw [hP, hQ] at h
   rw [hκ]
@@ -346,7 +339,6 @@ theorem d3_asmE (hc0 : ∑ i, c i = 0) (hε : Rqc.PowerSums.ε c ≤ 1 / 33) :
       = 1 - 2 * (Rqc.PowerSums.κ (k + 3) c / ((k + 3 : ℕ) : ℝ) ^ 2) - 2 * omg (k + 3) c
         + Rqc.DiagMoments.yP (k + 3) c := by
     rw [d3_yP]; unfold LamE omg
-    have h2 : ((k + 3 : ℕ) : ℝ) ≠ 0 := by positivity
     field_simp; ring
   rw [hP, hQ] at h
   rw [hκ]
@@ -479,7 +471,6 @@ theorem d3_asmD (hc0 : ∑ i, c i = 0) (hε : Rqc.PowerSums.ε c ≤ 1 / 33) :
       = -2 * (Rqc.PowerSums.κ (k + 3) c / ((k + 3 : ℕ) : ℝ) ^ 2) - 2 * omg (k + 3) c
         + Rqc.DiagMoments.yP (k + 3) c / 2 := by
     rw [d3_yP]; unfold ellD omg
-    have h2 : ((k + 3 : ℕ) : ℝ) ≠ 0 := by positivity
     field_simp; ring
   rw [hP, hQ] at h
   rw [hκ]

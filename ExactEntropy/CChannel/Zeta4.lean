@@ -3,11 +3,12 @@ import RqcLean.Spectral.Alternant
 import RqcLean.Spectral.Labels
 
 /-!
-# `Zeta4Facts d`: the AX5 field of `CChannel.SchurFacts`, isolated
+# `Zeta4Facts d`: the five ζ_μ identities (AX5) as a hypothesis structure
 
-`Zeta4Facts d` bundles only the five ζ_μ identities (**AX5**, `SchurFacts.zeta_four`) that the
-fluctuation channel (`Em2Sq.lean`, `FluctGlue.lean`) actually uses, so that those files do not
-depend on the AX1/AX3 fields of `SchurFacts`.
+`Zeta4Facts d` bundles the five ζ_μ identities (**AX5**, field `zeta_four`: the values of `ψ_{δ+μ}(1+c)` for
+the five partitions `μ ⊢ 4`) that the fluctuation channel (`Fluct/Process.lean`, `Fluct.zeta4_psi`) uses as its
+only classical input.  The structure is proved outright as `CChannel.zeta4Facts` in `CChannel/Zeta4Proof.lean`;
+the accessors `Zeta4Facts.zeta_4`, `zeta_31`, `zeta_22`, `zeta_211`, `zeta_1111` give the five identities one by one.
 -/
 
 open Rqc (partLabel)
@@ -16,7 +17,7 @@ open Rqc.Spherical Finset
 
 namespace CChannel
 
-/-- **AX5** alone (Lemma m2, Step 1; see `SchurFacts.zeta_four` for the classical inputs):
+/-- **AX5** (Lemma m2, Step 1; proved as `CChannel.zeta4Facts`):
 `ζ_μ := ψ_{δ+μ}(1+c)`, `p_j = p c j`; the five identities of plan 2.14, valid for `d ≥ 4`
 (so that `(1⁴)` fits), `c` injective, `‖c‖ < 1`, `Σ c = 0`. -/
 structure Zeta4Facts (d : ℕ) : Prop where

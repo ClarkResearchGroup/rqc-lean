@@ -16,8 +16,7 @@ With `y` the spectrum (`c = y − 1`, `Σ c = 0`, `ε = ‖c‖ ≤ 1/33`) and `
   `E C̃_kk = 0`, `E|b|² = κ(m−1)/d`, `E b†C'b = E₃`, `0 ≤ E R ≤ ε²/(1−ε) E|b|²`);
 * `pivot_rel_log`: the log form; `ρmP_le`, `κρP_le_half`: the scalar bounds.
 
-No dependence on `SchurFacts`-based files (`ZetaLimit`, `PerStepRel`, `CrudeAndTail`, `SmoothRegime`, …):
-the scalar bounds on `p`, `ε`, `κ` are in `RqcLean/Spectral/PowerSums.lean` (`Rqc.PowerSums`).
+The scalar bounds on `p`, `ε`, `κ` are in `RqcLean/Spectral/PowerSums.lean` (`Rqc.PowerSums`).
 -/
 
 open Rqc (colAbove schurPivot topLeft)
@@ -72,10 +71,8 @@ theorem pivR_integrated (c : Fin d → ℝ) (hc0 : ∑ i, c i = 0) (hd : 3 ≤ d
         -(k * p c 2 / ((d : ℝ) ^ 2 - 1))
           + k * (d * k - 2) * p c 3 / (((d : ℝ) - 2) * (d - 1) * (d + 1) * (d + 2)) + G := by
   have hεc := Rqc.PowerSums.abs_le_eps c
-  have hε0 := Rqc.PowerSums.eps_nonneg c
   have hε1 : ε c < 1 := by linarith
   set K := ε c ^ 2 / (1 - ε c) with hK
-  have hK0 : 0 ≤ K := div_nonneg (sq_nonneg _) (by linarith)
   -- the pieces
   set π : Rqc.UG d → ℝ := fun U => schurPivot k hk (1 + pivCt U c) with hπ
   set a : Rqc.UG d → ℝ := fun U => (pivCt U c ⟨k, hk⟩ ⟨k, hk⟩).re with ha
@@ -146,13 +143,11 @@ theorem pivot_rel (y : Fin d → ℝ) (hd : 3 ≤ d) (m : ℕ) (hm : 2 ≤ m) (h
   obtain ⟨G, hG1, hG2, hI⟩ := pivR_integrated (fun i => y i - 1) hc0 hd hε (m - 1) hk
   rw [← zetaP_eq_one_add y m hk] at hI
   set c : Fin d → ℝ := fun i => y i - 1 with hc
-  have hε0 := Rqc.PowerSums.eps_nonneg c
   have hmc : ((m - 1 : ℕ) : ℝ) = (m : ℝ) - 1 := by
     rw [Nat.cast_sub (by omega), Nat.cast_one]
   rw [hmc] at hG1 hI
   have hd' : (3 : ℝ) ≤ d := by exact_mod_cast hd
   have hm' : (2 : ℝ) ≤ m := by exact_mod_cast hm
-  have hd0 : (0 : ℝ) < d := by linarith
   have hd21 : (0 : ℝ) < (d : ℝ) ^ 2 - 1 := by nlinarith
   have hd24 : (0 : ℝ) < (d : ℝ) ^ 2 - 4 := by nlinarith
   set A := κ d c * ((m : ℝ) - 1) / d with hA
@@ -168,10 +163,6 @@ theorem pivot_rel (y : Fin d → ℝ) (hd : 3 ≤ d) (m : ℕ) (hm : 2 ≤ m) (h
     rw [hAeq, hs, hσ]
     have h1 : (d : ℝ) - 2 ≠ 0 := by linarith
     have h2 : (d : ℝ) - 1 ≠ 0 := by linarith
-    have h3 : (d : ℝ) + 1 ≠ 0 := by linarith
-    have h4 : (d : ℝ) + 2 ≠ 0 := by linarith
-    have h5 : (d : ℝ) ^ 2 - 1 ≠ 0 := hd21.ne'
-    have h6 : (d : ℝ) ^ 2 - 4 ≠ 0 := hd24.ne'
     field_simp
     ring
   rw [← hAeq] at hG1
@@ -284,7 +275,6 @@ theorem κρP_le_half (hd : 3 ≤ d) (m : ℕ) (hm : 2 ≤ m) (hmd : m ≤ d) (c
     exact div_nonneg (mul_nonneg (by linarith) (Rqc.PowerSums.p2_nonneg c)) (by nlinarith)
   have hK : ε c ^ 2 / (1 - ε c) ≤ 1 := by
     rw [div_le_one (by linarith)]; nlinarith
-  have hρ1 : ρmP d m c ≤ 2 := by linarith
   have hκs : κ d c ≤ 1 / 8 := by nlinarith
   have hρ0 : 0 ≤ 1 + ρmP d m c ∨ 1 + ρmP d m c < 0 := le_or_gt _ _
   rcases hρ0 with h | h

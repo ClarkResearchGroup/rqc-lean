@@ -23,7 +23,7 @@ import RqcLean.Spectral.PowerSums
 * `Mb_le_MT` (`ℳ ≤ M_τ = e^{3/4}(1+1.19τ)²`), `mom_scalar` (the polynomial form `≤ R_m(τ)/d³`),
   `Fluct.intZsq_le` (`E(Z−1)² ≤ 𝒱`, `Fluct/VarZ.lean`), and `mom_bound` (process form, **proved** from the parts).
 
-Note: `Mb_le_MT` is the private `bracket_le` of `Rate/Fluct.lean` plus `e^{6τ/d} ≤ e^{3/4}`
+Note: `Mb_le_MT` is the bracket bound `cub_bracket_le` (this file) plus `e^{6τ/d} ≤ e^{3/4}`
 (`FluctSimple.Mb_le` has the rounded `2.1171 > e^{3/4} = 2.11700`, too weak for `M_τ`).
 -/
 
@@ -147,7 +147,6 @@ theorem G_good (hd : 0 < d) (hB : IsUnit B.det) (t : ℕ) (U : Fin t → Rqc.UG 
       linarith
     have he : exp (-1) = 1 / exp 1 := by rw [Real.exp_neg, one_div]
     rw [le_div_iff₀ hZ0]
-    have he0 : 0 < exp (-1) := exp_pos _
     have : -(2 / exp 1) * Walk.Z B t U ≤ -exp (-1) := by
       rw [he]
       have : 1 / exp 1 ≤ 2 / exp 1 * Walk.Z B t U := by
@@ -300,7 +299,6 @@ theorem mom_abstract (Z G m2 : Ω → ℝ) (hZm : Measurable Z)
       have hsq2 : 1 / 4 ≤ (Z ω - 1) ^ 2 := by nlinarith
       have h16 : 1 ≤ 16 * (Z ω - 1) ^ 4 := by nlinarith
       have hr : |Real.log (Z ω) - (Z ω - 1) + (Z ω - 1) ^ 2 / 2| ≤ Λ0 + 3 / 2 := by
-        have hsq0 := sq_nonneg (Z ω - 1)
         rw [abs_le]; constructor <;> linarith
       have habs1 : |Z ω - 1| ≤ 1 := by rw [abs_le]; constructor <;> linarith
       have hA1 : |Z ω - 1| * (Z ω - 1) ^ 2 ≤ 1 := by
@@ -409,7 +407,6 @@ private theorem cub_bracket_le (d τ ε : ℝ) (hd : 16 ≤ d) (hτ : 0 ≤ τ) 
     (1 + τ) ^ 2 + 8 * τ ^ 3 / (3 * d) + 4 * τ ^ 4 / d ^ 2
         + 33 / 5 * τ * ε * Real.exp (13 * τ * ε / d ^ 2)
       ≤ (1 + 1.19 * τ) ^ 2 := by
-  have hd0 : 0 < d := by linarith
   have hd2 : 0 < d ^ 2 := by positivity
   have hexp2 : Real.exp (13 * τ * ε / d ^ 2) ≤ 1.02 := by
     refine le_trans (Real.exp_le_exp.mpr ?_) FluctSimple.exp_small
@@ -425,7 +422,6 @@ private theorem cub_bracket_le (d τ ε : ℝ) (hd : 16 ≤ d) (hτ : 0 ≤ τ) 
     nlinarith [sq_nonneg τ]
   have hC : 33 / 5 * τ * ε * Real.exp (13 * τ * ε / d ^ 2) ≤ 0.21 * τ := by
     have h1 : 33 / 5 * τ * ε ≤ 0.2 * τ := by nlinarith
-    have h2 : 0 ≤ 33 / 5 * τ * ε := by positivity
     calc 33 / 5 * τ * ε * Real.exp (13 * τ * ε / d ^ 2) ≤ 33 / 5 * τ * ε * 1.02 := by gcongr
       _ ≤ 0.2 * τ * 1.02 := by gcongr
       _ ≤ 0.21 * τ := by linarith

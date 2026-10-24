@@ -29,7 +29,7 @@ namespace Main
 
 variable {d : ℕ} (B : Matrix (Fin d) (Fin d) ℂ)
 
-/-- `η/(1−η) ≤ η + 1.1 η²` for `η ≤ 1/11` (copy of `MainTheorem.MainTheorem_frac_le`). -/
+/-- `η/(1−η) ≤ η + 1.1 η²` for `η ≤ 1/11`. -/
 theorem Main_frac_le (η : ℝ) (h : η ≤ 1 / 11) : η / (1 - η) ≤ η + 1.1 * η ^ 2 := by
   have h1 : 0 < 1 - η := by linarith
   rw [div_le_iff₀ h1]
@@ -70,7 +70,6 @@ theorem main_explicit
   have hρ0 : 0 ≤ ε + ε ^ 2 / (1 - ε) := add_nonneg hε0 (div_nonneg (sq_nonneg _) (by linarith))
   have hcc : cc ≤ 2.1 * ε ^ 2 :=
     CleanFromExplicit.cPivot_le _ _ _ hε hκ0 (PowerSums.κ_le_eps hd _) hρ0 le_rfl
-  have he2 : ε ^ 2 ≤ (1 / 33) ^ 2 := pow_le_pow_left₀ hε0 hε 2
   have hsmall : q + cc ≤ 1 / 11 := by nlinarith
   have h3 := Main_frac_le _ hsmall
   have h4 := CChannel.ρ₁P_term (d := d) (by omega) (stepC B) hε hp2 hτ0
@@ -113,10 +112,6 @@ theorem main_explicit_full (hB : IsUnit B.det) (htr : (stepMat B).trace.re = d) 
       ≤ 2.1 * Rqc.PowerSums.ε (stepC B) ^ 2 :=
     CleanFromExplicit.cPivot_le _ _ _ hε hκ0 (PowerSums.κ_le_eps hd _) hρ0 le_rfl
   have he2 : Rqc.PowerSums.ε (stepC B) ^ 2 ≤ (1 / 33) ^ 2 := pow_le_pow_left₀ hε0 hε 2
-  have hsmall : |Rqc.PowerSums.p (stepC B) 3| / Rqc.PowerSums.p (stepC B) 2
-      + CleanFromExplicit.cPivot (Rqc.PowerSums.ε (stepC B)) (Rqc.PowerSums.κ d (stepC B))
-          (Rqc.PowerSums.ε (stepC B) + Rqc.PowerSums.ε (stepC B) ^ 2 / (1 - Rqc.PowerSums.ε (stepC B)))
-      ≤ 1 / 11 := by nlinarith
   have hηb_sup : ∀ m : ℕ, 2 ≤ m → m ≤ d →
       CChannel.ρmP d m (stepC B) + Rqc.PowerSums.κ d (stepC B) * (1 + CChannel.ρmP d m (stepC B)) ^ 2
         ≤ ⨆ m : Finset.Icc 2 d, CChannel.ρmP d m (stepC B)

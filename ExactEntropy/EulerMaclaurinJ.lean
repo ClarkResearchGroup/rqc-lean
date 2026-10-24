@@ -13,7 +13,7 @@ for any bound `M` of `∫₀¹ |g⁗|`) with `M = J(τ)` then gives `K̃(τ)/d�
 * `Jt_nonneg`, `Jt_le`, `Ktilde_nonneg`, `Ktilde_le`, `abs_six_sub_eq_Jt` (`|6 − τ⁴/4 − e^{−τ}(6+6τ+3τ²+τ³)| = J(τ)`),
   `Ktilde_le_K`, `EDbound_tilde`.
 
-The file imports nothing from the rate notes (it used to be `Rate4/EulerMaclaurinJ.lean`); the mean-value theorem
+The file imports nothing from the rate notes; the mean-value theorem
 `Od.mean_all_tau` uses it.
 -/
 
@@ -144,7 +144,6 @@ private lemma Jt_le_five (τ : ℝ) (hτ : 0 ≤ τ) : Jt τ ≤ τ ^ 5 / 5 := b
       (fun x hx => by
         have hexp : -x + 1 ≤ exp (-x) := Real.add_one_le_exp (-x)
         have h3 : (0:ℝ) ≤ x - 1 + exp (-x) := by linarith
-        have h4 : (0:ℝ) ≤ x ^ 3 := by positivity
         positivity)
       hτ
   linarith
@@ -154,15 +153,12 @@ theorem Ktilde_nonneg (τ : ℝ) (hτ : 0 ≤ τ) : 0 ≤ Ktilde τ := by
   have h1 := Jt_nonneg τ hτ
   have h2 : (0:ℝ) ≤ 1 - exp (-τ) := by
     have := exp_le_one_iff.mpr (by linarith : -τ ≤ 0); linarith
-  have h3 : (0:ℝ) ≤ τ ^ 3 := by positivity
   positivity
 
 /-- `K̃ ≤ τ⁴/1440 + τ³/540` (l. 95–96) -/
 theorem Ktilde_le (τ : ℝ) (hτ : 0 ≤ τ) : Ktilde τ ≤ τ ^ 4 / 1440 + τ ^ 3 / 540 := by
   unfold Ktilde
   have h1 := Jt_le τ hτ
-  have h2 : (0:ℝ) ≤ 1 - exp (-τ) := by
-    have := exp_le_one_iff.mpr (by linarith : -τ ≤ 0); linarith
   have h2' : (1:ℝ) - exp (-τ) ≤ 1 := by
     have : (0:ℝ) ≤ exp (-τ) := exp_nonneg _
     linarith

@@ -615,9 +615,6 @@ theorem loc_marginal_total (hw1 : ∑ a, ∑ b, ∑ c, ∑ d, w10x a b c d = 1) 
   simp at *
   linarith [hw1]
 
-theorem loc_beq_true (b : Bool) : (b == true) = b := by cases b <;> decide
-theorem loc_beq_false (b : Bool) : (b == false) = !b := by cases b <;> decide
-
 variable {w11 : Bool → Bool → Bool → Bool → ℝ}
 
 theorem loc_step2 {q : ℝ} (hq : 2 ≤ q) (hw : ∀ a b c d, 0 ≤ w11 a b c d)

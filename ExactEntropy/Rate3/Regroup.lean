@@ -19,8 +19,8 @@ For `d = k + 3` (the process brackets need `Rate.thetaP`, `Rate2.Psi2`, …):
   `V_m = ρ₁W_m`) — scalar algebra;
 * **`regroup_cov`**, **`regroup_dz2`** (Lemma 5.1). Proof: `Rate.covComp_split` with `Rate.ΔIII`'s definition
   (`Ψ_m = ζ_mθ_m`, `ζ_m > 0` from `OneStep.rel_log`) and `ΔIV = −d²t(g₁ − κ(d−1)/(2d²))`; `Rate2.T2_split` with
-  `GD2`, `GD11` rewritten by `w2_eq`, `w11_eq`, `Ψ^{(2)}_m = ζ_mθ^{(2)}_m` (`Rate2.bulk2_theta`'s positivity,
-  or `Rate3.theta2_sharp`); `MeanVsD.gap` for `ΔT₀` (reindex `j = m − 1`, `Process_reindex`).
+  `GD2`, `GD11` rewritten by `w2_eq`, `w11_eq`, `Ψ^{(2)}_m = ζ_mθ^{(2)}_m` (positivity from
+  `Rate3.theta2_sharp`); `MeanVsD.gap` for `ΔT₀` (reindex `j = m − 1`, `Process_reindex`).
 -/
 
 open MeasureTheory Finset Real
@@ -62,8 +62,6 @@ theorem w2_eq (d m : ℕ) (hm : 3 ≤ m) (hmd : m ≤ d) :
     have : (3 : ℝ) ≤ d := by exact_mod_cast hm.trans hmd
     positivity
   have h1 : (m : ℝ) - 1 ≠ 0 := (by linarith : (0 : ℝ) < (m : ℝ) - 1).ne'
-  have h2 : (m : ℝ) - 2 ≠ 0 := (by linarith : (0 : ℝ) < (m : ℝ) - 2).ne'
-  have h4 : (m : ℝ) + 1 ≠ 0 := by positivity
   unfold Rate2.w2 Rate2.nW2 P2 rho2 Rate.Wm
   field_simp
 
@@ -73,15 +71,12 @@ theorem w11_eq (d m : ℕ) (hm : 4 ≤ m) (hmd : m ≤ d) :
   have hD : (d : ℝ) ≠ 0 := by
     have : (4 : ℝ) ≤ d := by exact_mod_cast hm.trans hmd
     positivity
-  have h0 : (m : ℝ) ≠ 0 := by positivity
   have h1 : (m : ℝ) - 1 ≠ 0 := (by linarith : (0 : ℝ) < (m : ℝ) - 1).ne'
-  have h2 : (m : ℝ) - 3 ≠ 0 := (by linarith : (0 : ℝ) < (m : ℝ) - 3).ne'
   unfold Rate2.w11 Rate2.nW11 P11 rho11 Rate.Wm
   field_simp
 
 theorem Vm_eq (d m : ℕ) (hm : 3 ≤ m) : Rate.Vm d m = rho1 m * Rate.Wm d m := by
   have h3 : (3 : ℝ) ≤ m := by exact_mod_cast hm
-  have h0 : (m : ℝ) ≠ 0 := by positivity
   have h2 : (m : ℝ) - 2 ≠ 0 := (by linarith : (0 : ℝ) < (m : ℝ) - 2).ne'
   unfold Rate.Vm rho1
   field_simp
@@ -150,10 +145,7 @@ private theorem rg_dT0 (hB : IsUnit B.det) (htr : (Setting.stepMat B).trace.re =
   congr 1
   refine sum_congr rfl fun m hm => ?_
   rw [mem_Icc] at hm
-  have h2 : (2 : ℝ) ≤ m := by exact_mod_cast hm.1
   have hc : ((m - 1 : ℕ) : ℝ) = (m : ℝ) - 1 := by rw [Nat.cast_sub (by omega)]; simp
-  have hD : ((k + 3 : ℕ) : ℝ) ≠ 0 := by positivity
-  have h1 : (m : ℝ) - 1 ≠ 0 := (by linarith : (0 : ℝ) < (m : ℝ) - 1).ne'
   rw [hc, show m - 1 + 1 = m by omega]
   unfold Rate.Wm Rate.zB Rate2.tau3
   rw [show -(Rqc.PowerSums.κ (k + 3) (Setting.stepC B) * t * ((m : ℝ) - 1) / ((k + 3 : ℕ) : ℝ))
@@ -243,7 +235,6 @@ theorem regroup_dz2 (t : ℕ) :
       - ∑ m ∈ Icc 3 (k + 3), Rate.Wm (k + 3) m
           * (OneStep.zeta B m ^ t * betaP B t m
             - Rate.zB (k + 3) (Rate2.tau3 B t) m * betaB (k + 3) (Rate2.tau3 B t) m) := by
-  have hD : ((k + 3 : ℕ) : ℝ) ≠ 0 := by positivity
   have hzpos : ∀ m ∈ Icc 3 (k + 3), 0 < OneStep.zeta B m := fun m hm => by
     rw [mem_Icc] at hm
     exact (OneStep.rel_log B htr (by omega) m (by omega) hm.2 hε hp2).1

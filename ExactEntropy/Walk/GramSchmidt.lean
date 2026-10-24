@@ -34,8 +34,6 @@ variable {d : ℕ} (B : Matrix (Fin d) (Fin d) ℂ)
 
 /-! ## Theorem mult -/
 
-theorem gs_X_eq (t : ℕ) (U : Fin t → Rqc.UG d) : X B t U = (W B t U)ᴴ * W B t U := rfl
-
 /-- **Theorem mult** via the Gram–Schmidt walk:
 `E_U pivotTransform s (X_t) = pivotTransform s (B†B)^t` for all real exponent vectors `s`. -/
 theorem mult (hB : IsUnit B.det) (s : Fin d → ℝ) (t : ℕ) :

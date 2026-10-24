@@ -30,8 +30,6 @@ open ExactEntropyStatement (U haar pathMeasure)
 
 variable {d : ℕ} {ι : Type*} [Fintype ι]
 
-theorem haar_eq' : (haar : Measure (U d)) = Rqc.haarU (d := d) := rfl
-
 /-! ## Bridges to the core -/
 
 /-- the effect step is `Φ*(U† X U)` for the Kraus map `Φ*` of `RqcLean.Channel.Kraus` -/
@@ -106,7 +104,6 @@ theorem integral_trace_AVBV (A B X : Matrix (Fin d) (Fin d) ℂ) (hd : 2 ≤ d) 
       = xW X * (A * B).trace + yW X * (A.trace * B.trace) := by
   rw [integral_trace_XPYQ A B X X hd]
   have h1 := natCast_ne_zero_of_two_le hd
-  have h2 := natCast_sq_sub_one_ne_zero hd
   unfold xW yW
   field_simp
   ring
@@ -140,11 +137,6 @@ theorem sum_trace_mul_trace (K : ι → Matrix (Fin d) (Fin d) ℂ) :
   sum_trace_mul_trace_gram K
 
 /-! ## One-step integrals -/
-
-theorem continuous_trace_mulV (A X : Matrix (Fin d) (Fin d) ℂ) :
-    Continuous fun U : UG d =>
-      (A * (star (U : Matrix (Fin d) (Fin d) ℂ) * X * (U : Matrix (Fin d) (Fin d) ℂ))).trace :=
-  (continuous_const.matrix_mul (continuous_V X)).matrix_trace
 
 /-- `E (tr X')² = x u + y w'` -/
 theorem integral_trace_effStep_sq (K : ι → Matrix (Fin d) (Fin d) ℂ) (X : Matrix (Fin d) (Fin d) ℂ)
@@ -192,7 +184,6 @@ theorem onestep_M (K : ι → Matrix (Fin d) (Fin d) ℂ) (X : Matrix (Fin d) (F
       ∧ xW X * wK K + yW X * rK K = transferM K 1 0 * X.trace ^ 2 + transferM K 1 1 * (X * X).trace := by
   obtain ⟨h00, h01, h10, h11⟩ := transferM_apply K
   have hd0 := natCast_ne_zero_of_two_le hd
-  have hd1 := natCast_sq_sub_one_ne_zero hd
   rw [h00, h01, h10, h11]
   unfold xW yW
   constructor <;> (field_simp; ring)

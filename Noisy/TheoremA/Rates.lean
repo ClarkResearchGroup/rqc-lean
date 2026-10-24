@@ -315,7 +315,6 @@ theorem purity_le_eta1_sq (hd : 0 < d) (K : ι → Mat d) : purity K ≤ eta1 K 
 /-- `γ = η₁ − η₁²/2 − S/2` -/
 theorem gRate_eq (h : NF B K ε η) (hd : 0 < d) :
     gRate (kraus B K) = eta1 K - eta1 K ^ 2 / 2 - purity K / 2 := by
-  have hd' : (d : ℝ) ≠ 0 := by positivity
   have hBB : (B * B).trace.re / d = 1 - eta1 K := by
     rw [trace_BB h, eta1_mul K hd]; field_simp
   unfold gRate
@@ -343,10 +342,8 @@ def sK (K : ι → Mat d) : ℝ := ∑ i, ‖(K i).trace / d‖ ^ 2
 
 /-- `∑ᵢ |tr Kᵢ/d|² ≤ ε² η₁` (Lemma 0(a); uses (NF2) and `|tr(A Kᵢ)|² ≤ tr A² tr Kᵢ†Kᵢ`) -/
 theorem sK_le (h : NF B K ε η) (hd : 0 < d) : sK K ≤ ε ^ 2 * eta1 K := by
-  have hd' : (0 : ℝ) < d := by exact_mod_cast hd
   have hs := re_trace_Lst K
   have ha := re_trace_sq_le h.eps_lo h.eps_hi
-  have ha0 := trace_AA_nonneg h
   have hk : ∀ i, ‖(K i).trace‖ ^ 2 ≤ ((B - 1) * (B - 1)).trace.re * ((K i)ᴴ * K i).trace.re := by
     intro i
     have h1 := Rqc.norm_trace_conjTranspose_mul_sq_le (B - 1) (K i)
@@ -438,7 +435,6 @@ theorem abs_gEff_sub_gRate_le' (h : NF B K ε η) (hd : 2 ≤ d) (hε1 : ε ≤ 
   have he := eta1_nonneg K
   have hη1 := eta1_le h hd0
   have hl := le_gRate h hd0
-  have hg := gRate_nonneg h hd
   have hη := eta_nonneg h hd0
   have a1 : eta1 K ^ 2 ≤ η ^ 2 := by nlinarith
   have a2 : ε ^ 2 * eta1 K ≤ ε * η := by nlinarith [mul_nonneg hε0 he, mul_nonneg hε0 (sub_nonneg.2 hε1)]
@@ -512,14 +508,6 @@ theorem vRate_le (h : NF B K ε η) (hd : 2 ≤ d) (hε1 : ε ≤ 1) :
   unfold vRate
   exact rate_le hd (sq_nonneg _) (by linarith)
 
-/-- `v_* ≤ (4/3)(3ε + η)²` -/
-theorem vStar_le (h : NF B K ε η) (hd : 2 ≤ d) (hε1 : ε ≤ 1) :
-    vStar (kraus B K) ≤ 4 / 3 * (3 * ε + η) ^ 2 := by
-  obtain ⟨hlo, hhi⟩ := Cstar_bounds h (by omega) hε1
-  have h0 := re_trace_sq_le hlo hhi
-  unfold vStar
-  exact rate_le hd (sq_nonneg _) (by linarith)
-
 /-- `v_eff ≤ 2v + 16 ε η₁ + (8/3) η η₁` for `ε ≤ 2/5` (tex (eq:facts)) -/
 theorem vEff_le (h : NF B K ε η) (hd : 2 ≤ d) (hε : ε ≤ 2 / 5) :
     vEff B ≤ 2 * vRate (kraus B K) + 16 * ε * eta1 K + 8 / 3 * η * eta1 K := by
@@ -540,7 +528,6 @@ theorem abs_vEff_sub_vRate_le (h : NF B K ε η) (hd : 2 ≤ d) (hε : ε ≤ 2 
   have h1 := abs_vRate_sub_vEff_le h hd hε1
   have h2 := vEff_le h hd hε
   have h3 := vRate_le h hd hε1
-  have h4 := vEff_nonneg h hd
   rw [abs_sub_comm]
   refine h1.trans ?_
   have p1 : ε * eta1 K ≤ ε * η := mul_le_mul_of_nonneg_left hη1 hε0
@@ -563,7 +550,6 @@ theorem abs_vStar_sub_vRate_le (h : NF B K ε η) (hd : 2 ≤ d) (hε1 : ε ≤ 
   have hd0 : 0 < d := by omega
   have hε0 := eps_nonneg h hd0
   have hη := eta_nonneg h hd0
-  have he := eta1_nonneg K
   have hη1 := eta1_le h hd0
   have h1 := abs_vStar_sub_vB_le h hd hε1
   have h2 := abs_vRate_sub_vB_le h hd hε1
@@ -581,7 +567,6 @@ theorem abs_vMix_sub_vRate_le (h : NF B K ε η) (hd : 2 ≤ d) (hε1 : ε ≤ 1
   have hd0 : 0 < d := by omega
   have hε0 := eps_nonneg h hd0
   have hη := eta_nonneg h hd0
-  have he := eta1_nonneg K
   have hη1 := eta1_le h hd0
   have h1 := abs_vMix_sub_vB_le h hd hε1
   have h2 := abs_vRate_sub_vB_le h hd hε1
@@ -618,9 +603,7 @@ theorem eps_eta_mul_le (h : NF B K ε η) (hd : 2 ≤ d) (hε1 : ε ≤ 1) (hη1
   have hη := eta_nonneg h hd0
   have hv := vRate_le h hd hε1
   have hg := gRate_le_eta1 h hd0
-  have hg0 := gRate_nonneg h hd
   have hη1' := eta1_le h hd0
-  have hv0 := vRate_nonneg (kraus B K) hd
   have hε0η := mul_nonneg hε0 hη
   have hS : vRate (kraus B K) + gRate (kraus B K) ≤ 4 / 3 * (3 * ε + η) ^ 2 + η := by linarith
   calc (ε + η) * (vRate (kraus B K) + gRate (kraus B K))
