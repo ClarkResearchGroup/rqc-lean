@@ -1,4 +1,4 @@
-import RqcLean.Spectral.Master
+import RqcLean.Spectral.HarishChandra.Assembly
 
 /-!
 # The Pieri rule for power sums: `tr Xⁿ · s_α(X) = Σₘ s_{α+neₘ}(X)`
@@ -13,15 +13,18 @@ label** `α`. For a label `α : Fin d → ℝ` put
 
 Main results:
 
+* `alt_ratio_eq_psi`: at simple spectrum, Harish-Chandra turns alternant ratios into `ψ`,
+  `a_α(y)/a_δ(y) = (Δ(α)/Δ(δ)) ψ_α(diag y)`;
 * `pieri`: for `X ≻ 0`, every label `α` and real `n`, `tr Xⁿ · altRatio α X = Σₘ altRatio (α + n eₘ) X`
-  (algebraic half `Rqc.Spherical.node_shift`; simple spectra by `altRatio_diag`, all `X` by density and continuity,
-  `Rqc.Spectral.eq_of_simple`);
-* `altRatio_staircase`: `altRatio δ X = 1`, so the case `α = δ` of `pieri` is `Rqc.Spectral.master`
-  (`cLab (δ + n eₘ) = Rqc.Spherical.cm d m n`);
-* the two weights that the project libraries multiply by `tr Xⁿ`: `specSum_id_eq_altRatio`
-  (`tr X = altRatio (δ + e₁) X`, `d = k + 1`) and `trace_sq_eq_altRatio`
-  (`(tr X)² = altRatio (δ + (2)) X + altRatio (δ + (1,1)) X`, `d = k + 2`). With `pieri` they give the master
-  formulas of base `δ + e₁` and `δ + (2)`, `δ + (1,1)` (`tr X · tr Xⁿ`, `(tr X)² tr Xⁿ` as sums of `ψ`).
+  (algebraic half `Rqc.Spherical.node_shift`; simple spectra by `altRatio_diag` (`pieri_simple`), all `X` by density and
+  continuity, `Rqc.Spectral.eq_of_simple`);
+* `altRatio_staircase`: `altRatio δ X = 1`, so the case `α = δ` of `pieri` is the master formula
+  (`cLab (δ + n eₘ) = Rqc.Spherical.cm d m n`): `Rqc.Spectral.master_simple` and `Rqc.Spectral.master` in
+  `RqcLean.Spectral.Master` are its corollaries;
+* the weight `tr X` of the project libraries: `specSum_id_eq_altRatio` (`tr X = altRatio (δ + e₁) X`, `d = k + 1`); the
+  weight `(tr X)²` (`trace_sq_eq_altRatio`, base labels `δ + (2)`, `δ + (1,1)`) needs the degree-two expansion and is in
+  `RqcLean.Spectral.Master`. With `pieri` they give the master formulas of base `δ + e₁` and `δ + (2)`, `δ + (1,1)`
+  (`tr X · tr Xⁿ`, `(tr X)² tr Xⁿ` as sums of `ψ`).
 -/
 
 open Matrix
@@ -33,6 +36,17 @@ noncomputable section
 namespace Rqc.Spectral
 
 variable {d : ℕ}
+
+/-- at simple spectrum, Harish-Chandra turns alternant ratios into `ψ`:
+`a_α(y)/a_δ(y) = (Δ(α)/Δ(δ)) ψ_α(diag y)` -/
+theorem alt_ratio_eq_psi {y : Fin d → ℝ} (hy : ∀ i, 0 < y i)
+    (hinj : Function.Injective y) {α : Fin d → ℝ} (hv : vand α ≠ 0) :
+    alternant y α / alternant y (staircase d)
+      = vand α / vand (staircase d) * psi α (diagonal fun i => (y i : ℂ)) := by
+  rw [← (Rqc.HC.harishChandra _).formula y hy hinj α (det_vandermonde_ne_zero_iff.1 hv)]
+  have := Rqc.Spherical.vand_staircase_ne_zero (d := d)
+  unfold Rqc.Spherical.alternantPsi
+  field_simp
 
 /-- `cLab α = Δ(α)/Δ(δ)`, the coefficient with which `ψ_α` enters the alternant ratio `a_α/a_δ` -/
 def cLab (α : Fin d → ℝ) : ℝ := vand α / vand (staircase d)
@@ -95,14 +109,5 @@ theorem specSum_id_eq_altRatio {k : ℕ} {X : Matrix (Fin (k + 1)) (Fin (k + 1))
   have e : (fun x : ℝ => x ^ (1 : ℝ)) = id := funext Real.rpow_one
   rw [e] at h
   exact h
-
-/-- **`(tr X)² = a_{δ+(2)}/a_δ + a_{δ+(1,1)}/a_δ`**, `d = k + 2` (`trace_sq_eq_psi` with the Weyl dimensions
-`n_{(2)} = d(d+1)/2`, `n_{(1,1)} = d(d−1)/2` written as `cLab`). -/
-theorem trace_sq_eq_altRatio {k : ℕ} {X : Matrix (Fin (k + 2)) (Fin (k + 2)) ℂ} (hX : X.PosDef) :
-    specSum id X ^ 2
-      = altRatio (Rqc.partLabel (k + 2) [2]) X + altRatio (Rqc.partLabel (k + 2) [1, 1]) X := by
-  rw [specSum_id hX.1, trace_sq_eq_psi hX]
-  unfold altRatio cLab
-  rw [n_two, n_one_one]
 
 end Rqc.Spectral

@@ -55,6 +55,7 @@ import RqcLean
 
 -- wave 2 (Haar): headline results, expected `[propext, Classical.choice, Quot.sound]`
 #print axioms Rqc.haarU_map_mul_right
+#print axioms Rqc.eq_smul_one_of_comm_unitary
 #print axioms Rqc.eq_of_invariant
 #print axioms Rqc.integral_trace_conj
 #print axioms Rqc.integral_trace_XPYQ
@@ -164,12 +165,14 @@ import RqcLean
 #print axioms Rqc.Spectral.continuousOn_psi_diag
 #print axioms Rqc.Spectral.psi_emLabel_one
 #print axioms Rqc.Spectral.alt_ratio_eq_psi
+#print axioms Rqc.Spectral.master_simple
 #print axioms Rqc.Spectral.master
 #print axioms Rqc.Spectral.trace_sq_eq_psi
 #print axioms Rqc.Spectral.specSum_sq_eq_psi
 #print axioms Rqc.Spectral.specSum_sq_sq_eq_psi
 #print axioms Rqc.Spectral.altRatio_diag
 #print axioms Rqc.Spectral.altRatio_staircase
+#print axioms Rqc.Spectral.pieri_simple
 #print axioms Rqc.Spectral.pieri
 #print axioms Rqc.Spectral.specSum_id_eq_altRatio
 #print axioms Rqc.Spectral.trace_sq_eq_altRatio
@@ -338,6 +341,7 @@ import RqcLean
 -- entrywise integrals over an arbitrary finite index type (Haar/MatrixIntegral)
 #print axioms Rqc.trace_integral_entrywise
 #print axioms Rqc.mul_integral_entrywise
+#print axioms Rqc.integral_conj_invariant_of_integrable
 #print axioms Rqc.integral_conj_invariant
 
 -- general Weingarten calculus (Haar/Weingarten/Basic)
@@ -496,7 +500,8 @@ import RqcLean
 #print axioms Rqc.Weingarten.integral_cj_diagonal_pow_three
 #print axioms Rqc.Weingarten.E_diag_cube_of_weingarten
 
--- Haar measure on U(ι) for an arbitrary finite index type (Haar/Index)
+-- Haar measure on U(ι) for an arbitrary finite index type (Haar/Basic, Haar/Index) and the generic twirls (Haar/Commutant,
+-- Haar/Twirl2Operator, Haar/Twirl2)
 #print axioms Rqc.instCompactSpaceUGι
 #print axioms Rqc.map_mul_right_of_haar_prob
 #print axioms Rqc.inv_of_haar_prob
@@ -508,8 +513,20 @@ import RqcLean
 #print axioms Rqc.reindexUG_measurePreserving
 #print axioms Rqc.integral_reindexUG
 #print axioms Rqc.reindex_cjι
+#print axioms Rqc.integral_conj_invariantι
+#print axioms Rqc.trace_cjι
+#print axioms Rqc.cjι_cjι
+#print axioms Rqc.continuous_cjι
+#print axioms Rqc.eq_smul_one_of_comm_unitaryι
+#print axioms Rqc.eq_of_invariantι
+#print axioms Rqc.twirlι_conj_invariant
+#print axioms Rqc.trace_twirlι
 #print axioms Rqc.twirlι_eq
 #print axioms Rqc.twirl_eq_twirlι
+#print axioms Rqc.twirl2_operatorι
+#print axioms Rqc.twirl2gι_eq
+#print axioms Rqc.twirl2ι_eq
+#print axioms Rqc.twirl2ι_traceless
 
 -- partial traces on a bipartite index (Matrix/PartialTrace)
 #print axioms Rqc.ptraceRight_add

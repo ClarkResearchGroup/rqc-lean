@@ -4,12 +4,17 @@ import RqcLean.Haar.Conj
 /-!
 # The commutant of `U ⊗ U`
 
+All objects are stated for an arbitrary finite index type `ι` (`ι = Fin d` for `U(d)`, `ι × ι` for `ℂ^ι ⊗ ℂ^ι`);
+the `Fin d` statements `eq_smul_one_of_comm_unitary` and `eq_of_invariant` (with `0 < d`, `2 ≤ d`) are in the last
+section.
+
 * special unitaries: `reflectU k` (sign flip), `permU σ` (permutation matrix), `phaseU k` (phase `i`),
   `rotU i j` (the rational rotation `(3/5, 4/5)`);
-* `eq_smul_one_of_comm_unitary`: a matrix commuting with every unitary is scalar;
-* `swapOp`, the swap operator on `ℂ^d ⊗ ℂ^d` (the left-translation principle `integral_conj_invariant`
+* `eq_smul_one_of_comm_unitaryι`: a matrix commuting with every unitary is scalar, `M = (tr M / card ι) • 1`;
+* `swapOp`, the swap operator on `ℂ^ι ⊗ ℂ^ι` (the left-translation principle `integral_conj_invariant`
   for entrywise Haar integrals is in `RqcLean.Haar.MatrixIntegral`);
-* `support_of_invariant`, `eq_of_invariant`: a matrix commuting with every `V ⊗ V` is `x·1 + y·swapOp`.
+* `support_of_invariant`, `eq_of_invariantι`: a matrix commuting with every `V ⊗ V` is `x·1 + y·swapOp`
+  (`2 ≤ card ι`).
 -/
 
 open MeasureTheory Matrix Set
@@ -19,12 +24,12 @@ noncomputable section
 
 namespace Rqc
 
-variable {d : ℕ}
+variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
 /-! ## Special unitaries -/
 
 /-- the reflection `diag(1, …, −1, …, 1)` (sign flip at `k`) is unitary -/
-def reflectU (k : Fin d) : UG d :=
+def reflectU (k : ι) : UGι ι :=
   ⟨Matrix.diagonal fun i => if i = k then (-1 : ℂ) else 1, by
     rw [mem_unitaryGroup_iff_mul_conjTranspose]
     rw [Matrix.diagonal_conjTranspose, Matrix.diagonal_mul_diagonal]
@@ -36,13 +41,13 @@ def reflectU (k : Fin d) : UG d :=
     · simp [hij]⟩
 
 /-- a permutation matrix is unitary -/
-def permU (σ : Equiv.Perm (Fin d)) : UG d :=
+def permU (σ : Equiv.Perm ι) : UGι ι :=
   ⟨σ.permMatrix ℂ, by
     rw [mem_unitaryGroup_iff_mul_conjTranspose, Matrix.conjTranspose_permMatrix,
       ← Matrix.permMatrix_mul, inv_mul_cancel, Matrix.permMatrix_one]⟩
 
 /-- the phase `diag(1, …, i, …, 1)` at position `k` -/
-def phaseU (k : Fin d) : UG d :=
+def phaseU (k : ι) : UGι ι :=
   ⟨Matrix.diagonal fun i => if i = k then Complex.I else 1, by
     rw [mem_unitaryGroup_iff_mul_conjTranspose, Matrix.diagonal_conjTranspose,
       Matrix.diagonal_mul_diagonal]
@@ -54,31 +59,34 @@ def phaseU (k : Fin d) : UG d :=
     · simp [hij]⟩
 
 /-- the rational rotation `[[3/5, 4/5], [-4/5, 3/5]]` in coordinates `i, j` -/
-def rotM (i j : Fin d) : Matrix (Fin d) (Fin d) ℂ :=
+def rotM (i j : ι) : Matrix ι ι ℂ :=
   Matrix.of fun a b =>
     if a = i then (if b = i then ((3/5 : ℝ) : ℂ) else if b = j then ((4/5 : ℝ) : ℂ) else 0)
     else if a = j then (if b = i then ((-4/5 : ℝ) : ℂ) else if b = j then ((3/5 : ℝ) : ℂ) else 0)
     else if a = b then 1 else 0
 
-theorem rotM_row_i (i j : Fin d) (hij : i ≠ j) (b : Fin d) :
+omit [Fintype ι] in
+theorem rotM_row_i (i j : ι) (hij : i ≠ j) (b : ι) :
     rotM i j i b = (if b = i then ((3/5 : ℝ) : ℂ) else 0) + (if b = j then ((4/5 : ℝ) : ℂ) else 0) := by
   simp only [rotM, Matrix.of_apply, ite_true]
   by_cases hbi : b = i
   · subst hbi; simp [hij]
   · by_cases hbj : b = j <;> simp [hbi, hbj, hij.symm]
 
-theorem rotM_row_j (i j : Fin d) (hij : i ≠ j) (b : Fin d) :
+omit [Fintype ι] in
+theorem rotM_row_j (i j : ι) (hij : i ≠ j) (b : ι) :
     rotM i j j b = (if b = i then ((-4/5 : ℝ) : ℂ) else 0) + (if b = j then ((3/5 : ℝ) : ℂ) else 0) := by
   simp only [rotM, Matrix.of_apply, hij.symm, ite_false, ite_true]
   by_cases hbi : b = i
   · subst hbi; simp [hij]
   · by_cases hbj : b = j <;> simp [hbi, hbj, hij.symm]
 
-theorem rotM_row_other (i j : Fin d) (a : Fin d) (hai : a ≠ i) (haj : a ≠ j) (b : Fin d) :
+omit [Fintype ι] in
+theorem rotM_row_other (i j : ι) (a : ι) (hai : a ≠ i) (haj : a ≠ j) (b : ι) :
     rotM i j a b = if a = b then 1 else 0 := by
   simp [rotM, hai, haj]
 
-theorem rotM_unitary (i j : Fin d) (hij : i ≠ j) : rotM i j ∈ Matrix.unitaryGroup (Fin d) ℂ := by
+theorem rotM_unitary (i j : ι) (hij : i ≠ j) : rotM i j ∈ Matrix.unitaryGroup ι ℂ := by
   rw [mem_unitaryGroup_iff_mul_conjTranspose]
   ext a b
   rw [Matrix.mul_apply]
@@ -114,18 +122,19 @@ theorem rotM_unitary (i j : Fin d) (hij : i ≠ j) : rotM i j ∈ Matrix.unitary
         · subst hbj; simp [rotM_row_j _ _ hij, hai, haj]
         · simp [rotM_row_other _ _ b hbi hbj, Matrix.one_apply, eq_comm]
 
-def rotU (i j : Fin d) (hij : i ≠ j) : UG d := ⟨rotM i j, rotM_unitary i j hij⟩
+def rotU (i j : ι) (hij : i ≠ j) : UGι ι := ⟨rotM i j, rotM_unitary i j hij⟩
 
 /-! ## A matrix commuting with all unitaries is scalar -/
 
-theorem eq_smul_one_of_comm_unitary (M : Matrix (Fin d) (Fin d) ℂ)
-    (h : ∀ V : UG d, cj V M = M) (hd : 0 < d) :
-    M = (M.trace / d) • (1 : Matrix (Fin d) (Fin d) ℂ) := by
+/-- **A matrix commuting with every unitary is scalar**: `M = (tr M / card ι) • 1` (`ι = Fin d`:
+`eq_smul_one_of_comm_unitary`). -/
+theorem eq_smul_one_of_comm_unitaryι (M : Matrix ι ι ℂ) (h : ∀ V : UGι ι, cjι V M = M) :
+    M = (M.trace / (Fintype.card ι : ℂ)) • (1 : Matrix ι ι ℂ) := by
   -- off-diagonal entries vanish (reflections)
   have hoff : ∀ i j, i ≠ j → M i j = 0 := by
     intro i j hij
     have hk := congrFun (congrFun (h (reflectU j)) i) j
-    simp only [cj, reflectU, Matrix.diagonal_conjTranspose,
+    simp only [cjι, reflectU, Matrix.diagonal_conjTranspose,
       Matrix.mul_diagonal, Matrix.diagonal_mul] at hk
     simp only [hij, ite_false, one_mul] at hk
     -- hk : -(M i j) = M i j  (up to `star`)
@@ -135,42 +144,44 @@ theorem eq_smul_one_of_comm_unitary (M : Matrix (Fin d) (Fin d) ℂ)
   have hdiag : ∀ i j, M i i = M j j := by
     intro i j
     have hk := congrFun (congrFun (h (permU (Equiv.swap i j))) i) i
-    simp only [cj, permU, Matrix.conjTranspose_permMatrix,
+    simp only [cjι, permU, Matrix.conjTranspose_permMatrix,
       Equiv.Perm.permMatrix, PEquiv.mul_toMatrix_toPEquiv, PEquiv.toMatrix_toPEquiv_mul,
       Matrix.submatrix_apply, id, Equiv.swap_inv, Equiv.symm_swap, Equiv.swap_apply_left] at hk
     exact hk.symm
   -- assemble
-  have htrace : M.trace = d * M ⟨0, hd⟩ ⟨0, hd⟩ := by
-    simp only [Matrix.trace, Matrix.diag]
-    rw [Finset.sum_congr rfl fun i _ => hdiag i ⟨0, hd⟩]
-    simp
   ext i j
   by_cases hij : i = j
   · subst hij
-    rw [Matrix.smul_apply, Matrix.one_apply_eq, smul_eq_mul, mul_one, htrace, hdiag i ⟨0, hd⟩]
-    have : (d : ℂ) ≠ 0 := by exact_mod_cast hd.ne'
+    have hcard : (Fintype.card ι : ℂ) ≠ 0 := by
+      exact_mod_cast (Fintype.card_pos_iff.mpr ⟨i⟩).ne'
+    have htrace : M.trace = Fintype.card ι * M i i := by
+      simp only [Matrix.trace, Matrix.diag]
+      rw [Finset.sum_congr rfl fun k _ => hdiag k i]
+      simp
+    rw [Matrix.smul_apply, Matrix.one_apply_eq, smul_eq_mul, mul_one, htrace]
     field_simp
   · rw [hoff i j hij, Matrix.smul_apply, Matrix.one_apply_ne hij, smul_zero]
 
 /-! ## The swap operator -/
 
-/-- the swap operator on `ℂ^d ⊗ ℂ^d` -/
-def swapOp : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ :=
+/-- the swap operator on `ℂ^ι ⊗ ℂ^ι` -/
+def swapOp : Matrix (ι × ι) (ι × ι) ℂ :=
   Matrix.of fun p q => if p.1 = q.2 ∧ p.2 = q.1 then 1 else 0
 
 /-! ### The commutant of `U ⊗ U` -/
 
 /-- entry formula for conjugation by a diagonal `D ⊗ D` -/
-theorem conj_diag_apply (φ : Fin d → ℂ) (T : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ)
-    (i j k l : Fin d) :
+theorem conj_diag_apply (φ : ι → ℂ) (T : Matrix (ι × ι) (ι × ι) ℂ)
+    (i j k l : ι) :
     ((Matrix.diagonal φ ⊗ₖ Matrix.diagonal φ) * T * (Matrix.diagonal φ ⊗ₖ Matrix.diagonal φ)ᴴ)
       (i, j) (k, l) = φ i * φ j * T (i, j) (k, l) * (star (φ k) * star (φ l)) := by
   rw [Matrix.diagonal_kronecker_diagonal, Matrix.diagonal_conjTranspose,
     Matrix.mul_diagonal, Matrix.diagonal_mul]
   simp [star_mul', mul_assoc]
 
+omit [Fintype ι] in
 /-- `P_σ ⊗ P_σ` is the permutation matrix of `σ × σ` -/
-theorem permMatrix_kronecker (σ : Equiv.Perm (Fin d)) :
+theorem permMatrix_kronecker (σ : Equiv.Perm ι) :
     (σ.permMatrix ℂ) ⊗ₖ (σ.permMatrix ℂ) = Equiv.Perm.permMatrix ℂ (Equiv.prodCongr σ σ) := by
   ext ⟨a, b⟩ ⟨c, e⟩
   simp only [Matrix.kronecker_apply, Equiv.Perm.permMatrix, PEquiv.toMatrix_apply,
@@ -179,8 +190,8 @@ theorem permMatrix_kronecker (σ : Equiv.Perm (Fin d)) :
   by_cases h1 : σ a = c <;> by_cases h2 : σ b = e <;> simp [h1, h2]
 
 /-- entry formula for conjugation by a permutation `P_σ ⊗ P_σ` -/
-theorem conj_perm_apply (σ : Equiv.Perm (Fin d)) (T : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ)
-    (p q : Fin d × Fin d) :
+theorem conj_perm_apply (σ : Equiv.Perm ι) (T : Matrix (ι × ι) (ι × ι) ℂ)
+    (p q : ι × ι) :
     ((σ.permMatrix ℂ ⊗ₖ σ.permMatrix ℂ) * T * (σ.permMatrix ℂ ⊗ₖ σ.permMatrix ℂ)ᴴ) p q
       = T (Equiv.prodCongr σ σ p) (Equiv.prodCongr σ σ q) := by
   rw [permMatrix_kronecker, Matrix.conjTranspose_permMatrix]
@@ -188,10 +199,10 @@ theorem conj_perm_apply (σ : Equiv.Perm (Fin d)) (T : Matrix (Fin d × Fin d) (
     Matrix.submatrix_apply, id, Equiv.Perm.inv_def, Equiv.symm_symm]
 
 /-- the count of `m` among `(i, j)` -/
-def cnt (m i j : Fin d) : ℕ := (if i = m then 1 else 0) + (if j = m then 1 else 0)
+def cnt (m i j : ι) : ℕ := (if i = m then 1 else 0) + (if j = m then 1 else 0)
 
 /-- if two pairs are not the same up to order, some index has different multiplicities -/
-theorem exists_cnt_ne {i j k l : Fin d} (h1 : (k, l) ≠ (i, j)) (h2 : (k, l) ≠ (j, i)) :
+theorem exists_cnt_ne {i j k l : ι} (h1 : (k, l) ≠ (i, j)) (h2 : (k, l) ≠ (j, i)) :
     ∃ m, cnt m i j ≠ cnt m k l := by
   by_contra hcon
   push Not at hcon
@@ -200,7 +211,7 @@ theorem exists_cnt_ne {i j k l : Fin d} (h1 : (k, l) ≠ (i, j)) (h2 : (k, l) �
   simp only [cnt] at hi hj
   simp only [ne_eq, Prod.mk.injEq, not_and] at h1 h2
   split_ifs at hi hj
-  all_goals omega
+  all_goals first | omega | (subst_vars; simp_all)
 
 /-- the phase factor `i^a (−i)^b` is `1` only if `a = b` (for `a, b ≤ 3`) -/
 theorem phase_ne_one {a b : ℕ} (ha : a ≤ 3) (hb : b ≤ 3) (hab : a ≠ b) :
@@ -212,10 +223,10 @@ theorem phase_ne_one {a b : ℕ} (ha : a ≤ 3) (hb : b ≤ 3) (hab : a ≠ b) :
 
 /-- support lemma: an entry of a `U ⊗ U`-invariant matrix vanishes unless the column pair is the row
 pair up to order -/
-theorem support_of_invariant (T : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ)
-    (h : ∀ V : UG d, ((V : Matrix (Fin d) (Fin d) ℂ) ⊗ₖ (V : Matrix (Fin d) (Fin d) ℂ)) * T *
-      ((V : Matrix (Fin d) (Fin d) ℂ) ⊗ₖ (V : Matrix (Fin d) (Fin d) ℂ))ᴴ = T)
-    {i j k l : Fin d} (h1 : (k, l) ≠ (i, j)) (h2 : (k, l) ≠ (j, i)) : T (i, j) (k, l) = 0 := by
+theorem support_of_invariant (T : Matrix (ι × ι) (ι × ι) ℂ)
+    (h : ∀ V : UGι ι, ((V : Matrix ι ι ℂ) ⊗ₖ (V : Matrix ι ι ℂ)) * T *
+      ((V : Matrix ι ι ℂ) ⊗ₖ (V : Matrix ι ι ℂ))ᴴ = T)
+    {i j k l : ι} (h1 : (k, l) ≠ (i, j)) (h2 : (k, l) ≠ (j, i)) : T (i, j) (k, l) = 0 := by
   obtain ⟨m, hm⟩ := exists_cnt_ne h1 h2
   have hV := congrFun (congrFun (h (phaseU m)) (i, j)) (k, l)
   simp only [phaseU] at hV
@@ -237,30 +248,30 @@ theorem support_of_invariant (T : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ)
   · exact sub_eq_zero.mp h0
   · exact absurd h0 hT
 
+omit [Fintype ι] [DecidableEq ι] in
 /-- a permutation sending a given pair of distinct indices to another
 (Mathlib's `Equiv.Perm.exists_extending_pair`) -/
-theorem exists_perm_pair {i j i' j' : Fin d} (hij : i ≠ j) (hij' : i' ≠ j') :
-    ∃ σ : Equiv.Perm (Fin d), σ i = i' ∧ σ j = j' := by
+theorem exists_perm_pair [Finite ι] {i j i' j' : ι} (hij : i ≠ j) (hij' : i' ≠ j') :
+    ∃ σ : Equiv.Perm ι, σ i = i' ∧ σ j = j' := by
   obtain ⟨σ, hσ⟩ := Equiv.Perm.exists_extending_pair ![i, j] ![i', j']
     (by intro x y hxy; fin_cases x <;> fin_cases y <;> simp_all [eq_comm])
     (by intro x y hxy; fin_cases x <;> fin_cases y <;> simp_all [eq_comm])
   exact ⟨σ, hσ 0, hσ 1⟩
 
-/-- the structure theorem: a matrix commuting with all `V ⊗ V` is `x·1 + y·SWAP` -/
-theorem eq_of_invariant (T : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ)
-    (h : ∀ V : UG d, ((V : Matrix (Fin d) (Fin d) ℂ) ⊗ₖ (V : Matrix (Fin d) (Fin d) ℂ)) * T *
-      ((V : Matrix (Fin d) (Fin d) ℂ) ⊗ₖ (V : Matrix (Fin d) (Fin d) ℂ))ᴴ = T)
-    (hd : 2 ≤ d) :
-    ∃ x y : ℂ, T = x • (1 : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ) + y • swapOp := by
+/-- the structure theorem: a matrix commuting with all `V ⊗ V` is `x·1 + y·SWAP` (`2 ≤ card ι`; `ι = Fin d`:
+`eq_of_invariant`) -/
+theorem eq_of_invariantι (T : Matrix (ι × ι) (ι × ι) ℂ)
+    (h : ∀ V : UGι ι, ((V : Matrix ι ι ℂ) ⊗ₖ (V : Matrix ι ι ℂ)) * T *
+      ((V : Matrix ι ι ℂ) ⊗ₖ (V : Matrix ι ι ℂ))ᴴ = T)
+    (hd : 2 ≤ Fintype.card ι) :
+    ∃ x y : ℂ, T = x • (1 : Matrix (ι × ι) (ι × ι) ℂ) + y • swapOp := by
   -- permutation symmetry
-  have hperm : ∀ (σ : Equiv.Perm (Fin d)) p q, T (Equiv.prodCongr σ σ p) (Equiv.prodCongr σ σ q) = T p q := by
+  have hperm : ∀ (σ : Equiv.Perm ι) p q, T (Equiv.prodCongr σ σ p) (Equiv.prodCongr σ σ q) = T p q := by
     intro σ p q
     have := congrFun (congrFun (h (permU σ)) p) q
     simp only [permU] at this
     rwa [conj_perm_apply] at this
-  set i₀ : Fin d := ⟨0, by omega⟩
-  set j₀ : Fin d := ⟨1, by omega⟩
-  have hij₀ : i₀ ≠ j₀ := by simp [i₀, j₀, Fin.ext_iff]
+  obtain ⟨i₀, j₀, hij₀⟩ := Fintype.one_lt_card_iff.mp (by omega : 1 < Fintype.card ι)
   set x := T (i₀, j₀) (i₀, j₀)
   set y := T (i₀, j₀) (j₀, i₀)
   set z := T (i₀, i₀) (i₀, i₀)
@@ -301,7 +312,7 @@ theorem eq_of_invariant (T : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ)
       zero_mul, mul_zero, Finset.sum_ite_eq', Finset.mem_univ, ite_true] at hV
     push_cast at hV
     -- now hV is a linear relation among the 16 entries T (a,b) (c,e), a,b,c,e ∈ {i₀, j₀}
-    have h0 : ∀ a b c e : Fin d, (c, e) ≠ (a, b) → (c, e) ≠ (b, a) → T (a, b) (c, e) = 0 :=
+    have h0 : ∀ a b c e : ι, (c, e) ≠ (a, b) → (c, e) ≠ (b, a) → T (a, b) (c, e) = 0 :=
       fun a b c e h1 h2 => support_of_invariant T h h1 h2
     have hji₀ := hij₀.symm
     have e1 := h0 i₀ i₀ i₀ j₀ (by simp [hji₀]) (by simp [hji₀])
@@ -339,5 +350,29 @@ theorem eq_of_invariant (T : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ)
     · rw [support_of_invariant T h (fun e => hA ⟨(Prod.mk.inj e).1.symm, (Prod.mk.inj e).2.symm⟩)
         (fun e => hB ⟨(Prod.mk.inj e).2.symm, (Prod.mk.inj e).1.symm⟩)]
       simp [hA, hB, Prod.mk.injEq]
+
+/-! ## The `Fin d` forms -/
+
+section FinForms
+
+variable {d : ℕ}
+
+/-- **A matrix commuting with every unitary of `U(d)` is scalar**: `M = (tr M / d) • 1`
+(`eq_smul_one_of_comm_unitaryι` at `ι = Fin d`; the hypothesis `0 < d` is not needed). -/
+theorem eq_smul_one_of_comm_unitary (M : Matrix (Fin d) (Fin d) ℂ)
+    (h : ∀ V : UG d, cj V M = M) (_hd : 0 < d) :
+    M = (M.trace / d) • (1 : Matrix (Fin d) (Fin d) ℂ) := by
+  have := eq_smul_one_of_comm_unitaryι M h
+  rwa [Fintype.card_fin] at this
+
+/-- a matrix commuting with all `V ⊗ V`, `V ∈ U(d)`, is `x·1 + y·swapOp` (`eq_of_invariantι` at `ι = Fin d`) -/
+theorem eq_of_invariant (T : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ)
+    (h : ∀ V : UG d, ((V : Matrix (Fin d) (Fin d) ℂ) ⊗ₖ (V : Matrix (Fin d) (Fin d) ℂ)) * T *
+      ((V : Matrix (Fin d) (Fin d) ℂ) ⊗ₖ (V : Matrix (Fin d) (Fin d) ℂ))ᴴ = T)
+    (hd : 2 ≤ d) :
+    ∃ x y : ℂ, T = x • (1 : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ) + y • swapOp :=
+  eq_of_invariantι T h (by rwa [Fintype.card_fin])
+
+end FinForms
 
 end Rqc
