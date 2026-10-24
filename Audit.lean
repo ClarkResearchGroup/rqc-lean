@@ -12,11 +12,29 @@ carry a `#print axioms` line in its own file, plus the PcgLean headline theorems
 `RqcLean/Audit.lean`, which `lake build RqcLean` compiles.
 -/
 
+-- EntropyRates/AllTau/Main.lean
+#print axioms Main.main_eps4
+#print axioms Main.main_eps4_envelope
+#print axioms Main.main_eps4_all
+
+-- EntropyRates/Coefficient/Master2.lean
+#print axioms Coefficient.hasDerivAt_E_master2
+
 -- EntropyRates/ConcProof.lean
 #print axioms ExactEntropyStatement.theoremConc
 
 -- EntropyRates/ConcThetaFreeProof.lean
 #print axioms ExactEntropyStatement.theoremConc2
+
+-- EntropyRates/Covariance/Master1.lean
+#print axioms Covariance.hasDerivAt_E_master1
+#print axioms Covariance.hasDerivAt_psi_labL
+#print axioms Covariance.hasDerivAt_psi_labL_zero
+
+-- EntropyRates/FirstOrderTerm/Main.lean
+#print axioms Main.main_eps2
+#print axioms Main.main_eps2_envelope
+#print axioms Main.fluct_eps2
 
 -- EntropyRates/Profiles/Main.lean
 #print axioms Main.main_eps2_phi
@@ -27,24 +45,6 @@ carry a `#print axioms` line in its own file, plus the PcgLean headline theorems
 #print axioms ExactEntropyStatement.theorem3'
 #print axioms ExactEntropyStatement.theorem4
 
--- EntropyRates/Covariance/Master1.lean
-#print axioms Covariance.hasDerivAt_E_master1
-#print axioms Covariance.hasDerivAt_psi_labL
-#print axioms Covariance.hasDerivAt_psi_labL_zero
-
--- EntropyRates/Coefficient/Master2.lean
-#print axioms Coefficient.hasDerivAt_E_master2
-
--- EntropyRates/FirstOrderTerm/Main.lean
-#print axioms Main.main_eps2
-#print axioms Main.main_eps2_envelope
-#print axioms Main.fluct_eps2
-
--- EntropyRates/AllTau/Main.lean
-#print axioms Main.main_eps4
-#print axioms Main.main_eps4_envelope
-#print axioms Main.main_eps4_all
-
 -- ExactEntropy/Analysis/DClosedForm.lean
 #print axioms DClosedForm.D_eq
 
@@ -52,30 +52,6 @@ carry a `#print axioms` line in its own file, plus the PcgLean headline theorems
 #print axioms Brownian.Lambda_single_one
 #print axioms Brownian.hasDerivAt_Lambda_single_zero
 #print axioms Brownian.ED_brownian
-
--- ExactEntropy/OneStep/PivotAlgebra.lean
-#print axioms OneStep.pivA_quad_norm_le
-#print axioms OneStep.pivA_topLeft_quad_norm_le
-#print axioms OneStep.pivA_colAbove_normSq_le
-#print axioms OneStep.pivA_pivot_identity
-#print axioms OneStep.pivA_R_bounds
-#print axioms OneStep.pivA_schurPivot_mem
-#print axioms OneStep.pivA_cj_one_add
-#print axioms OneStep.pivA_continuous_schurPivot
-
--- ExactEntropy/OneStep/PivotM1.lean
-#print axioms OneStep.pm1F_bounds
-#print axioms OneStep.m1P_rel
-#print axioms OneStep.ρ₁P_term
-
--- ExactEntropy/OneStep/PivotRel.lean
-#print axioms OneStep.pivot_rel
-#print axioms OneStep.pivot_rel_log
-#print axioms OneStep.ρmP_le
-#print axioms OneStep.κρP_le_half
-
--- ExactEntropy/OneStep/Zeta4Proof.lean
-#print axioms OneStep.zeta4Facts
 
 -- ExactEntropy/CleanFromExplicit.lean
 #print axioms CleanFromExplicit.cPivot_le
@@ -129,26 +105,6 @@ carry a `#print axioms` line in its own file, plus the PcgLean headline theorems
 
 -- ExactEntropy/HaarStep.lean
 #print axioms HaarStep.var_Z
-
--- ExactEntropy/Main.lean
-#print axioms Main.main_explicit
-#print axioms Main.main_explicit_full
-#print axioms Main.main_clean
-
--- ExactEntropy/MainCleanAll.lean
-#print axioms Main.main_clean_all
-
--- ExactEntropy/MeanAllTauProof.lean
-#print axioms ExactEntropyStatement.theoremMeanAllTau
-
--- ExactEntropy/MeanChannel.lean
-#print axioms MeanChannel.mean_channel
-
--- ExactEntropy/MeanChannel/Process.lean
-#print axioms MeanChannel.gap
-#print axioms MeanChannel.comparison
-#print axioms MeanChannel.mean_vs_D_gen
-#print axioms MeanChannel.mean_vs_D
 
 -- ExactEntropy/LogFree/MeanAllTau.lean
 #print axioms LogFree.mean_vs_D_gen_tilde
@@ -222,11 +178,55 @@ carry a `#print axioms` line in its own file, plus the PcgLean headline theorems
 -- ExactEntropy/LogFree/VarianceBound.lean
 #print axioms LogFree.var_S_logFree
 
+-- ExactEntropy/Main.lean
+#print axioms Main.main_explicit
+#print axioms Main.main_explicit_full
+#print axioms Main.main_clean
+
+-- ExactEntropy/MainCleanAll.lean
+#print axioms Main.main_clean_all
+
+-- ExactEntropy/MeanAllTauProof.lean
+#print axioms ExactEntropyStatement.theoremMeanAllTau
+
+-- ExactEntropy/MeanChannel.lean
+#print axioms MeanChannel.mean_channel
+
+-- ExactEntropy/MeanChannel/Process.lean
+#print axioms MeanChannel.gap
+#print axioms MeanChannel.comparison
+#print axioms MeanChannel.mean_vs_D_gen
+#print axioms MeanChannel.mean_vs_D
+
+-- ExactEntropy/OneStep/PivotAlgebra.lean
+#print axioms OneStep.pivA_quad_norm_le
+#print axioms OneStep.pivA_topLeft_quad_norm_le
+#print axioms OneStep.pivA_colAbove_normSq_le
+#print axioms OneStep.pivA_pivot_identity
+#print axioms OneStep.pivA_R_bounds
+#print axioms OneStep.pivA_schurPivot_mem
+#print axioms OneStep.pivA_cj_one_add
+#print axioms OneStep.pivA_continuous_schurPivot
+
+-- ExactEntropy/OneStep/PivotM1.lean
+#print axioms OneStep.pm1F_bounds
+#print axioms OneStep.m1P_rel
+#print axioms OneStep.ρ₁P_term
+
+-- ExactEntropy/OneStep/PivotRel.lean
+#print axioms OneStep.pivot_rel
+#print axioms OneStep.pivot_rel_log
+#print axioms OneStep.ρmP_le
+#print axioms OneStep.κρP_le_half
+
 -- ExactEntropy/OneStep/Rel.lean
 #print axioms OneStep.zeta_eq_zetaP
 #print axioms OneStep.rel
 #print axioms OneStep.rel_log
 #print axioms OneStep.m1
+
+-- ExactEntropy/OneStep/Zeta4Proof.lean
+#print axioms OneStep.zeta4Facts
 
 -- ExactEntropy/PoincareBridge.lean
 #print axioms ExactEntropyStatement.poincareU'
@@ -235,8 +235,8 @@ carry a `#print axioms` line in its own file, plus the PcgLean headline theorems
 #print axioms ExactEntropyStatement.theorem1
 #print axioms ExactEntropyStatement.theorem2
 
--- ExactEntropy/ThetaFree/VarianceBound.lean
-#print axioms ThetaFree.var_S_thetaFree
+-- ExactEntropy/Theorem1Lim.lean
+#print axioms ExactEntropyStatement.theorem1Lim
 
 -- ExactEntropy/ThetaFree/Gradient.lean
 #print axioms ThetaFree.Pk_eq_integral
@@ -273,8 +273,8 @@ carry a `#print axioms` line in its own file, plus the PcgLean headline theorems
 -- ExactEntropy/ThetaFree/StepVar.lean
 #print axioms ThetaFree.cvar_step_le
 
--- ExactEntropy/Theorem1Lim.lean
-#print axioms ExactEntropyStatement.theorem1Lim
+-- ExactEntropy/ThetaFree/VarianceBound.lean
+#print axioms ThetaFree.var_S_thetaFree
 
 -- ExactEntropy/Tools/ChebSplit.lean
 #print axioms ChebSplit.fluct
@@ -325,16 +325,16 @@ carry a `#print axioms` line in its own file, plus the PcgLean headline theorems
 #print axioms Variance.affSq_step
 #print axioms Variance.affSq_step_uv
 
+-- ExactEntropy/Variance/ExpectedGradient.lean
+#print axioms Variance.propA_S
+#print axioms Variance.cvar_le
+#print axioms Variance.tower_W
+#print axioms Variance.var_telescope_W
+
 -- ExactEntropy/Variance/Klein2.lean
 #print axioms Variance.continuous_Gm_X
 #print axioms Variance.mt_normEig
 #print axioms Variance.Gbar_nonneg
-
--- ExactEntropy/Variance/MomentsScalar.lean
-#print axioms Variance.Em2_scalar_le
-#print axioms Variance.m3_newton_scalar
-#print axioms Variance.Em3_scalar_le
-#print axioms Variance.Em3_scalar_le_simple
 
 -- ExactEntropy/Variance/LipschitzStep.lean
 #print axioms Variance.quad_comm_bound
@@ -343,15 +343,22 @@ carry a `#print axioms` line in its own file, plus the PcgLean headline theorems
 #print axioms Variance.g_lipschitz
 #print axioms Variance.g_phase
 
+-- ExactEntropy/Variance/LogSqBound.lean
+#print axioms Variance.modulus_P1
+#print axioms Variance.var_S_logSq
+
+-- ExactEntropy/Variance/MomentBound.lean
+#print axioms Variance.var_S_moment
+
+-- ExactEntropy/Variance/MomentsScalar.lean
+#print axioms Variance.Em2_scalar_le
+#print axioms Variance.m3_newton_scalar
+#print axioms Variance.Em3_scalar_le
+#print axioms Variance.Em3_scalar_le_simple
+
 -- ExactEntropy/Variance/Pointwise.lean
 #print axioms Variance.Pointwise.G_le_Gbar
 #print axioms Variance.Pointwise.dG_pointwise
-
--- ExactEntropy/Variance/ExpectedGradient.lean
-#print axioms Variance.propA_S
-#print axioms Variance.cvar_le
-#print axioms Variance.tower_W
-#print axioms Variance.var_telescope_W
 
 -- ExactEntropy/Variance/Spectral.lean
 #print axioms Variance.isSpectral_P1_step
@@ -362,32 +369,25 @@ carry a `#print axioms` line in its own file, plus the PcgLean headline theorems
 #print axioms Variance.tower
 #print axioms Variance.pvar_eq
 
--- ExactEntropy/Variance/LogSqBound.lean
-#print axioms Variance.modulus_P1
-#print axioms Variance.var_S_logSq
-
--- ExactEntropy/Variance/MomentBound.lean
-#print axioms Variance.var_S_moment
-
 -- ExactEntropy/Variance/UpperGrad.lean
 #print axioms Variance.g_upperGrad
 #print axioms Variance.continuous_Gamma_g
 #print axioms Variance.continuous_g
 
--- ExactEntropy/VarianceUnconditionalProof.lean
-#print axioms ExactEntropyStatement.theoremVar1_final
-#print axioms ExactEntropyStatement.theoremVar2_final
-
--- ExactEntropy/VarianceThetaFreeProof.lean
-#print axioms ExactEntropyStatement.theoremVar2'_final
-
--- ExactEntropy/VarianceLogFreeProof.lean
-#print axioms ExactEntropyStatement.theoremVar3_final
-
 -- ExactEntropy/VarianceConditionalProof.lean
 #print axioms ExactEntropyStatement.PoincareU'_iff
 #print axioms ExactEntropyStatement.theoremVar1
 #print axioms ExactEntropyStatement.theoremVar2
+
+-- ExactEntropy/VarianceLogFreeProof.lean
+#print axioms ExactEntropyStatement.theoremVar3_final
+
+-- ExactEntropy/VarianceThetaFreeProof.lean
+#print axioms ExactEntropyStatement.theoremVar2'_final
+
+-- ExactEntropy/VarianceUnconditionalProof.lean
+#print axioms ExactEntropyStatement.theoremVar1_final
+#print axioms ExactEntropyStatement.theoremVar2_final
 
 -- ExactEntropy/Walk/GramSchmidt.lean
 #print axioms Walk.mult
@@ -446,17 +446,6 @@ carry a `#print axioms` line in its own file, plus the PcgLean headline theorems
 #print axioms NoisyA.Apriori.apriori_a'
 #print axioms NoisyA.Apriori.apriori_b'
 
--- Noisy/TheoremA/EulerVsExact.lean
-#print axioms NoisyA.hasDerivAt_Q
-#print axioms NoisyA.abs_odeErr_le
-#print axioms NoisyA.prod_gronwall_a_fin
-#print axioms NoisyA.bridge_b
-#print axioms NoisyA.bridge_a
-#print axioms NoisyA.bridge_b_family
-#print axioms NoisyA.bridge_a_family
-#print axioms NoisyA.bridge_b_family_moment
-#print axioms NoisyA.bridge_a_family_moment
-
 -- Noisy/TheoremA/ChainMarkov.lean
 #print axioms NoisyA.chain_succ_last
 #print axioms NoisyA.integral_chain_succ
@@ -473,6 +462,28 @@ carry a `#print axioms` line in its own file, plus the PcgLean headline theorems
 #print axioms NoisyA.tower_mtProd
 #print axioms NoisyA.tower_mt
 
+-- Noisy/TheoremA/ChainVsEuler.lean
+#print axioms NoisyA.ChainVsEuler.errScale_le
+#print axioms NoisyA.ChainVsEuler.integral_sq_sub_eq
+#print axioms NoisyA.ChainVsEuler.prop11_b
+#print axioms NoisyA.ChainVsEuler.prop11_a
+
+-- Noisy/TheoremA/EntropyProof.lean
+#print axioms NoisyA.entropy_core
+#print axioms NoisyA.entropy_b_of_moments
+#print axioms NoisyA.entropy_a_of_moments
+
+-- Noisy/TheoremA/EulerVsExact.lean
+#print axioms NoisyA.hasDerivAt_Q
+#print axioms NoisyA.abs_odeErr_le
+#print axioms NoisyA.prod_gronwall_a_fin
+#print axioms NoisyA.bridge_b
+#print axioms NoisyA.bridge_a
+#print axioms NoisyA.bridge_b_family
+#print axioms NoisyA.bridge_a_family
+#print axioms NoisyA.bridge_b_family_moment
+#print axioms NoisyA.bridge_a_family_moment
+
 -- Noisy/TheoremA/Fluct.lean
 #print axioms NoisyA.Fluct.fluct_pathwise
 #print axioms NoisyA.Fluct.fluct_sq
@@ -481,6 +492,20 @@ carry a `#print axioms` line in its own file, plus the PcgLean headline theorems
 -- Noisy/TheoremA/Frame.lean
 #print axioms NoisyA.monC_bounds
 #print axioms NoisyA.frame_monitor_bounds
+
+-- Noisy/TheoremA/HaarExpectations.lean
+#print axioms NoisyA.HaarExpectations.integral_trace_word
+#print axioms NoisyA.HaarExpectations.integral_trace_noise
+#print axioms NoisyA.HaarExpectations.integral_c1_CB
+#print axioms NoisyA.HaarExpectations.integral_c2
+#print axioms NoisyA.HaarExpectations.integral_cN
+#print axioms NoisyA.HaarExpectations.integral_step2
+#print axioms NoisyA.HaarExpectations.integral_re_step2
+#print axioms NoisyA.HaarExpectations.abs_integral_re_step2_sub_le
+#print axioms NoisyA.HaarExpectations.abs_integral_re_step2_sub_le_NF
+#print axioms NoisyA.HaarExpectations.mt_eq_mtr
+#print axioms NoisyA.HaarExpectations.integral_step2_pathwise
+#print axioms NoisyA.HaarExpectations.abs_integral_step2_pathwise_sub_le
 
 -- Noisy/TheoremA/HierODE.lean
 #print axioms NoisyA.hierExists
@@ -498,15 +523,9 @@ carry a `#print axioms` line in its own file, plus the PcgLean headline theorems
 #print axioms NoisyA.eul_le_stat
 #print axioms NoisyA.eul_le_noiseless_exp
 
--- Noisy/TheoremA/SpectralConvergence.lean
-#print axioms NoisyA.SpectralConvergence.vNE_eq
-#print axioms NoisyA.SpectralConvergence.mt_eq_sum
-#print axioms NoisyA.SpectralConvergence.approx_det
-#print axioms NoisyA.SpectralConvergence.approx_det_moments
-#print axioms NoisyA.SpectralConvergence.prob_approx
-#print axioms NoisyA.SpectralConvergence.entropy_prob
-#print axioms NoisyA.SpectralConvergence.measure_Ioi_eq_zero_of_moments
-#print axioms NoisyA.SpectralConvergence.mt_one_of_pos
+-- Noisy/TheoremA/MomentProof.lean
+#print axioms NoisyA.MomentProof.theoremA_b
+#print axioms NoisyA.MomentProof.theoremA_a
 
 -- Noisy/TheoremA/MuExists.lean
 #print axioms NoisyA.MuEx.exists_measure_of_lists
@@ -548,10 +567,6 @@ carry a `#print axioms` line in its own file, plus the PcgLean headline theorems
 #print axioms NoisyA.pathwise_first_full
 #print axioms NoisyA.noiseL_bounds
 
--- Noisy/TheoremA/ProductRecursion.lean
-#print axioms NoisyA.ProductRecursion.prodMoments
-#print axioms NoisyA.ProductRecursion.chain_rec
-
 -- Noisy/TheoremA/ProductHierarchy.lean
 #print axioms NoisyA.mem_PW
 #print axioms NoisyA.prod_expand_le
@@ -567,26 +582,15 @@ carry a `#print axioms` line in its own file, plus the PcgLean headline theorems
 #print axioms NoisyA.prod_gronwall_a
 #print axioms NoisyA.abs_eulErr_le
 
+-- Noisy/TheoremA/ProductRecursion.lean
+#print axioms NoisyA.ProductRecursion.prodMoments
+#print axioms NoisyA.ProductRecursion.chain_rec
+
 -- Noisy/TheoremA/Proof.lean
 #print axioms NoisyA.theoremA_b
 #print axioms NoisyA.theoremA_a
 #print axioms NoisyA.theoremA_entropy_b
 #print axioms NoisyA.theoremA_entropy_a
-
--- Noisy/TheoremA/MomentProof.lean
-#print axioms NoisyA.MomentProof.theoremA_b
-#print axioms NoisyA.MomentProof.theoremA_a
-
--- Noisy/TheoremA/EntropyProof.lean
-#print axioms NoisyA.entropy_core
-#print axioms NoisyA.entropy_b_of_moments
-#print axioms NoisyA.entropy_a_of_moments
-
--- Noisy/TheoremA/ChainVsEuler.lean
-#print axioms NoisyA.ChainVsEuler.errScale_le
-#print axioms NoisyA.ChainVsEuler.integral_sq_sub_eq
-#print axioms NoisyA.ChainVsEuler.prop11_b
-#print axioms NoisyA.ChainVsEuler.prop11_a
 
 -- Noisy/TheoremA/Rates.lean
 #print axioms NoisyA.Rates.abs_vRate_sub_vB_le
@@ -607,19 +611,15 @@ carry a `#print axioms` line in its own file, plus the PcgLean headline theorems
 #print axioms NoisyA.Rates.trace_Cstar_sq_div_le
 #print axioms NoisyA.Rates.eps_eta_mul_le
 
--- Noisy/TheoremA/HaarExpectations.lean
-#print axioms NoisyA.HaarExpectations.integral_trace_word
-#print axioms NoisyA.HaarExpectations.integral_trace_noise
-#print axioms NoisyA.HaarExpectations.integral_c1_CB
-#print axioms NoisyA.HaarExpectations.integral_c2
-#print axioms NoisyA.HaarExpectations.integral_cN
-#print axioms NoisyA.HaarExpectations.integral_step2
-#print axioms NoisyA.HaarExpectations.integral_re_step2
-#print axioms NoisyA.HaarExpectations.abs_integral_re_step2_sub_le
-#print axioms NoisyA.HaarExpectations.abs_integral_re_step2_sub_le_NF
-#print axioms NoisyA.HaarExpectations.mt_eq_mtr
-#print axioms NoisyA.HaarExpectations.integral_step2_pathwise
-#print axioms NoisyA.HaarExpectations.abs_integral_step2_pathwise_sub_le
+-- Noisy/TheoremA/SpectralConvergence.lean
+#print axioms NoisyA.SpectralConvergence.vNE_eq
+#print axioms NoisyA.SpectralConvergence.mt_eq_sum
+#print axioms NoisyA.SpectralConvergence.approx_det
+#print axioms NoisyA.SpectralConvergence.approx_det_moments
+#print axioms NoisyA.SpectralConvergence.prob_approx
+#print axioms NoisyA.SpectralConvergence.entropy_prob
+#print axioms NoisyA.SpectralConvergence.measure_Ioi_eq_zero_of_moments
+#print axioms NoisyA.SpectralConvergence.mt_one_of_pos
 
 -- Noisy/TheoremA/Tools/NoiseBounds.lean
 #print axioms NoisyA.NoiseBounds.noise_pow_le

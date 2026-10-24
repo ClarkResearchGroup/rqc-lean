@@ -145,7 +145,7 @@ theorem assembly_scalar' (d Gb τ ε g m : ℝ) (hd : 16 ≤ d) (hτ : 0 ≤ τ)
   have hX2 : (Real.sqrt g + Real.sqrt 8 * ε * Lam' d ε g m) ^ 2 ≤ G * (1 + 3 * ε) ^ 2 := by
     calc _ ≤ (Real.sqrt G * (1 + 3 * ε)) ^ 2 := pow_le_pow_left₀ hX0 hX 2
       _ = G * (1 + 3 * ε) ^ 2 := by rw [mul_pow, hs2]
-  -- τ G bound (as in `route2_scalar`)
+  -- τ G bound
   have he13 : exp (τ / d) ≤ exp (3 * τ / d) :=
     exp_le_exp.mpr (by rw [div_le_div_iff_of_pos_right hd0]; linarith)
   have he3 : 1 ≤ exp (3 * τ / d) := one_le_exp (by positivity)

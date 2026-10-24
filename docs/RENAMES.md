@@ -260,6 +260,9 @@ Declarations that left their file's old namespace when the file kept its name or
 | `Rate2.zeta21_val` | `OneStep.zeta21_val` | new module `OneStep/Zeta3` (C1) |
 | `Rate2.zeta111_val` | `OneStep.zeta111_val` | new module `OneStep/Zeta3` (C1) |
 | `Rate2.{lab2, lab11, labM2, labM11, labM2_zero_one, labM2_one_one, labM11_zero_one, labM11_two_one, psi_labM2_eq, psi_labM2_zero_eq, psi_labM11_eq, psi_labM11_one_eq}` | `Rqc.Spectral.<same>` | new core module `Spectral/PartitionPivots` (C1) |
+| `Final.EB_{eig_nonneg, S_eq_sum_negMulLog, entropy_le_log}` (private) | `EntropyBounds.EB_<same>` | stay-side module (C1) |
+| `Final.DBounds_<name>` (the 14 private helpers of `Analysis/DBounds`) | `DBounds.DBounds_<name>` | stay-side module (C1) |
+| `Rate2.os3_one_add_u_pos`, `Rate2.os3_schurPivot_two` (private) | `OneStep.os3_<same>` | new module `OneStep/Zeta3` (C1) |
 | `ExactEntropyStatement.theorem3`, `theorem3'`, `theorem4` | same names, now proved in `EntropyRates/Proof.lean` | `#print axioms` of these (and of `theoremConc`, `theoremConc2`) needs `import EntropyRates` |
 
 ## 5. Declaration names

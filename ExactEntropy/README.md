@@ -50,8 +50,8 @@ On the process: `Main.main_clean`, `Main.main_explicit`, `Main.main_explicit_ful
   130 modules, 73 here and 57 in the core. It uses `Walk/`, `Fluct/` (3 of 4; not `EntropyBounds`), `OneStep/` (7 of 9; not `Pivots`, `Zeta3`),
   all 9 `Tools/` files, `Variance/` (9 of 12; not `Moments`, `MomentsScalar`, `MomentBound`), `ThetaFree/` (7 of 8; not `VarianceBound`), all of `LogFree/`, and the bridge
   `Bridge.lean`, which holds the Statement-to-library lemmas (`pathMeasure_eq`, `S_eq`, `isUnit_det_of_ε_lt_one`, …).
-- **The other 18 modules** are the proofs of Theorems 1 and 2 (`Proof`, `MainCleanAll`), the conditional, unconditional and θ-free variance proofs with their
-  Statement files and `PoincareBridge`, the Statement files `ConcStatement` and `ConcThetaFreeStatement`, and the helper modules of the moment variance bound
+- **The other 18 modules** are the proofs of Theorems 1 and 2 (`Proof`, `MainCleanAll`), the conditional, unconditional and θ-free variance proofs with the
+  unconditional and θ-free Statement files and `PoincareBridge`, the Statement files `ConcStatement` and `ConcThetaFreeStatement`, and the helper modules of the moment variance bound
   (`Variance/{Moments, MomentsScalar, MomentBound}`, `ThetaFree/VarianceBound`, `OneStep/{Pivots, Zeta3}`, `Fluct/EntropyBounds`, `Analysis/DBounds`).
   Closures: `Proof.lean` (Theorems 1, 2) 90 modules (45 here, 45 in the core), `VarianceConditionalProof` 87, `VarianceUnconditionalProof` 97, `VarianceThetaFreeProof` 107;
   none of them reaches `EntropyRates`.

@@ -37,10 +37,10 @@ time; `docs/RENAMES.md` maps the module paths and namespaces that the restructur
 - **Verification (at `c9841b5`).** `lake build` of all five libraries: 3690 jobs, 0 errors, 0 warnings (the last warning, the unused
   hypothesis `hv` of `statSup_super` in the protected `Noisy/TheoremA/Hierarchy.lean`, was removed on 2026-10-24, see owner decision 2;
   it was 276 warnings at `f37bec1`, mostly deprecated Mathlib names and unused simp arguments; the build at `c71494d` had 3676 jobs and 801 outputs, 382 + 419, the one at `2fb910a` 3679 jobs and 850, 431 + 419, and the one at `4230a33` 3684 jobs and 890, 471 + 419), with 475 `#print axioms` outputs from
-  `RqcLean/Audit.lean`; `lake build Audit` (3671 jobs) adds the 427 of the root `Audit.lean`. All 902 are
+  `RqcLean/Audit.lean`; `lake build Audit` (3669 jobs) adds the 427 of the root `Audit.lean`. All 902 are
   `[propext, Classical.choice, Quot.sound]` except `Rqc.Chain.chain_split`, which prints the subset `[propext, Quot.sound]`, and
   `Rqc.Weingarten.canonIdx_injective`, which prints no axioms. No `sorry`, `axiom`, `native_decide` or `opaque` in code. The 42 headline
-  theorems (the names of `README.md` except `poincareU'`, which the root `Audit.lean` audits) are unchanged in name, statement and axioms: `lake build HeadlineAudit` (3671 jobs, non-default)
+  theorems (the names of `README.md` except `poincareU'`, which the root `Audit.lean` audits) are unchanged in name, statement and axioms: `lake build HeadlineAudit` (3669 jobs, non-default)
   prints their 42 `#print axioms` lines and 3 `#check` lines (`HeadlineAudit.lean`, which imports `EntropyRates`), and at `c9841b5` the output is identical to
   `HeadlineAudit.expected`, which was recorded before the refactor (2026-10-19) and reproduced after every wave and after each of the four commits of the restructuring.
 - **Audit surface.** The 12 `*Statement*.lean` files (ten in `ExactEntropy/`, `Noisy/Statement.lean`,
@@ -419,13 +419,14 @@ axiom lists, and `HeadlineAudit.lean` reproduced `HeadlineAudit.expected` byte f
   (every import resolves; `RqcLean` imports only Mathlib; nothing imports `EntropyRates` but the audit files; Statement files import only Mathlib or each other; every root file reaches its whole library; no cycle;
   `namespace`/`section`/`end` balanced; no case-colliding file names; 303 modules); the code lines of the 13 audit files, with comments, docstrings and imports removed, are those of `976ea26` and of `bfe52a0`
   at the end (except `Hierarchy.lean` against `bfe52a0`, see "Audit surface"); the core definitions bridged by `rfl` and the `PcgLean` trust base are untouched.
-- *Documentation (this commit, Markdown only).* `README.md`, `RqcLean/README.md`, `ExactEntropy/README.md`, `INVENTORY.md`, `CLAUDE.md`; the new `EntropyRates/README.md` and `docs/RENAMES.md`; every count recomputed from the tree.
-- *Left.* The section headers of `Audit.lean` are still in the order of the old paths (they name the new ones); the optional renames of block `OPT` of the rename map (`Variance/Klein2`, `PcgLean/Cert/MSound`, `Cert/QSound`) were not done; headline
+- *Documentation (commit D, Markdown only).* `README.md`, `RqcLean/README.md`, `ExactEntropy/README.md`, `INVENTORY.md`, `CLAUDE.md`; the new `EntropyRates/README.md` and `docs/RENAMES.md`; every count recomputed from the tree.
+- *Review fixes (commit `Restructure fix:`).* The sections of the root `Audit.lean` are sorted by the new module paths (same 427 lines under the same headers); wording and count corrections in `INVENTORY.md`, `CLAUDE.md` and `ExactEntropy/README.md` (`lake build Audit` and `lake build HeadlineAudit` are 3669 jobs each, 3671 together); the private helpers whose namespace prefix changed are listed in `docs/RENAMES.md`; one stale comment in `ThetaFree/Assembly.lean`.
+- *Left.* The optional renames of block `OPT` of the rename map (`Variance/Klein2`, `PcgLean/Cert/MSound`, `Cert/QSound`) were not done; headline
   names with "Final" (`theoremVar2_final`, the `Prop`s `TheoremVar2'Final`, ...) are unchanged on purpose (decision 2 did not cover headline theorems).
 
 ## Remaining duplication and follow-up work
 
-Names are current (`docs/RENAMES.md`); declarations that no longer exist are listed under the names they had (`Rate`, `Rate2`, `Rate3`, `Rate4` were `Covariance`, `Coefficient`, `FirstOrderTerm`, `AllTau`; `Route2` was `ThetaFree`, `Od` was `LogFree`, `CChannel` was `OneStep`).
+Names are current (`docs/RENAMES.md`); declarations that no longer exist are listed under the names they had (`Covariance`, `Coefficient`, `FirstOrderTerm`, `AllTau` were `Rate`, `Rate2`, `Rate3`, `Rate4`; `ThetaFree` was `Route2`, `LogFree` was `Od`, `OneStep` was `CChannel`).
 
 Mathematics
 1. **Pieri unification of the ψ-derivative inductions (done).** The algebraic Pieri steps and the master formula for
@@ -606,8 +607,8 @@ All four were decided by the owner on 2026-10-24.
 2. **Statement-file edits.** Decided: the audit files may be edited. Done: the stale docstring paths of
    `ExactEntropy/VarianceUnconditionalStatement.lean` and `Noisy/TheoremA/Statement.lean` and the header of `Noisy/TheoremA/Hierarchy.lean` (item 15),
    and `statSup_super` lost its unused hypothesis `hv` (item 24); no headline theorem and no Statement-file statement changed. The rename part, carried out
-   on 2026-10-24 (`47dd99e`, `c9841b5`): history-named modules, namespaces and Statement files (`Route2`, `Od`, `Final`, `Rate*`, `VarianceThetaFreeStatement/3`,
-   `ConcThetaFreeStatement/3`, the namespaces `Core` and `FluctGlue`, ...) have content-based names, and the `kernelPow` spelling of `NoisyStatement.Ek_eq_markovOpPow` is fixed (item 16).
+   on 2026-10-24 (`47dd99e`, `c9841b5`): history-named modules, namespaces and Statement files (`Route2`, `Od`, `Final`, `Rate*`, `VarianceStatementFinal2/3`,
+   `ConcStatement2/3`, the namespaces `Core` and `FluctGlue`, ...) have content-based names, and the `kernelPow` spelling of `NoisyStatement.Ek_eq_markovOpPow` is fixed (item 16).
 3. **Unit of reuse.** Decided together with decision 1: the rate notes are split off into a fifth, leaf library (item 11). Status: carried out on 2026-10-24
    (`EntropyRates`, 65 modules; section "Restructuring of 2026-10-24").
 4. **Remote and publication.** Decided: `claude/*` feature branches may be pushed to `origin`
