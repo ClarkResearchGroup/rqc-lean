@@ -39,7 +39,6 @@ theorem dint_Gm_le_23 (B : Mat) (hd : 16 ≤ d) (hB : IsUnit B.det)
       ≤ Gcal d (Pointwise.Gbar d) (Rqc.PowerSums.κ d (Setting.stepC B) * t) := by
   set τ := Rqc.PowerSums.κ d (Setting.stepC B) * t with hτdef
   have hdR : (16 : ℝ) ≤ d := by exact_mod_cast hd
-  have hd0 : (0 : ℝ) < d := by linarith
   have hτ : 0 ≤ τ := by
     have hκ : 0 ≤ Rqc.PowerSums.κ d (Setting.stepC B) := by
       unfold Rqc.PowerSums.κ
@@ -89,7 +88,6 @@ theorem dint_Gm_le_23 (B : Mat) (hd : 16 ≤ d) (hB : IsUnit B.det)
   set EZ := ∫ V, (Walk.Z B t V - 1) ^ 2 ∂Walk.P t
   have e1 : 0 < exp (τ / d) := exp_pos _
   have e3 : 0 < exp (3 * τ / d) := exp_pos _
-  have hL : 0 ≤ Real.log a ^ 2 := sq_nonneg _
   have t3 : k3 * E3 ≤ 13.266585 * ((1 + τ) * exp (3 * τ / d)) := by
     have hk3 : k3 = (2148 / 1000 : ℝ) * (27 / 8) / a := by
       simp only [k3]; norm_num
@@ -113,7 +111,6 @@ theorem dint_Gm_le_23 (B : Mat) (hd : 16 ≤ d) (hB : IsUnit B.det)
   have hG : Gcal d Gb τ = (1065 / 1000 : ℝ) * a + 13.267125 * ((1 + τ) * exp (3 * τ / d))
       + 4.5 * Real.log a ^ 2 * ((1 + τ) * exp (τ / d)) + 4.5 * Gb * τ ^ 2 * exp (τ / d) / d := by
     unfold Gcal; rw [ha]; ring
-  have hx : 0 ≤ (1 + τ) * exp (3 * τ / d) := by positivity
   rw [hG]
   nlinarith
 

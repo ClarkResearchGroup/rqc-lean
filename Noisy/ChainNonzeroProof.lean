@@ -40,7 +40,6 @@ def Fmat (d : ℕ) : Matrix (Fin d) (Fin d) ℂ := Matrix.of fun j k => (if j = 
 
 theorem Fmat_unitary (hd : 0 < d) : Fmat d ∈ Matrix.unitaryGroup (Fin d) ℂ := by
   rw [mem_unitaryGroup_iff_mul_conjTranspose]
-  have hdC : (d : ℂ) ≠ 0 := by exact_mod_cast hd.ne'
   have hs : star (βF d) = (-Complex.I - 1) / d := by
     unfold βF
     simp [star_div₀]
@@ -60,7 +59,6 @@ theorem Fmat_unitary (hd : 0 < d) : Fmat d ∈ Matrix.unitaryGroup (Fin d) ℂ :
 theorem Fmat_apply_ne_zero (hd : 0 < d) (j k : Fin d) : Fmat d j k ≠ 0 := by
   intro h
   have him := congrArg Complex.im h
-  have hdR : (0 : ℝ) < d := Nat.cast_pos.mpr hd
   simp only [Fmat, βF, Matrix.of_apply, Complex.add_im, Complex.zero_im] at him
   rw [Complex.div_natCast_im] at him
   split_ifs at him <;> simp at him <;> exact absurd him (by positivity)

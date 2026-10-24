@@ -76,7 +76,6 @@ theorem main_eps2_all (hB : IsUnit B.det) (htr : (stepMat B).trace.re = d) (hd :
     -- version of `FirstOrderTerm.Rprime_le` absorbing `τ²/(8d)`.
     have h := main_eps2_phi B hB htr hd hε hp2 t ht hτd
     simp only at h
-    have hd4 : (0 : ℝ) < (d : ℝ) ^ 4 := by positivity
     have hamgm_key : ε ^ 2 / 2 + τ ^ 2 / (8 * (d : ℝ) ^ 4) - τ * ε / (2 * (d : ℝ) ^ 2)
         = (2 * ε * (d : ℝ) ^ 2 - τ) ^ 2 / (8 * (d : ℝ) ^ 4) := by
       have hdne : (d : ℝ) ≠ 0 := hd0.ne'
@@ -128,7 +127,6 @@ theorem main_eps2_all (hB : IsUnit B.det) (htr : (stepMat B).trace.re = d) (hd :
       have hstepA : (490 / 512 : ℝ) * (1 + τ) ^ 2 ≤ 490 * (1 + τ) ^ 5 / (8 * τ) ^ 3 := by
         have heq1 : (490 : ℝ) * (1 + τ) ^ 5 / (8 * τ) ^ 3
             = (490 / 512) * (1 + τ) ^ 2 * ((1 + τ) ^ 3 / τ ^ 3) := by
-          have hτne : τ ≠ 0 := ne_of_gt hτ0
           field_simp
           ring
         rw [heq1]

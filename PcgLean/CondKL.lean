@@ -302,7 +302,6 @@ lemma klb_le_log_inv_min {s t : ℝ} (hs : s ∈ Icc (0:ℝ) 1) (ht : t ∈ Ioo 
   have h4 : (1 - s) * log (1 - s) ≤ 0 := Real.mul_log_nonpos hs1 (by linarith [hs.1])
   rw [ck_klb_expand ht]
   have h5 := mul_le_mul_of_nonneg_left h1 hs.1
-  have h6 := mul_le_mul_of_nonneg_left h2 hs1
   nlinarith
 
 /-- Splitting off the last coordinate. -/

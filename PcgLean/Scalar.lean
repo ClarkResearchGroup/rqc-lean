@@ -58,15 +58,11 @@ lemma beta_pos {q : ℝ} (hq : 2 ≤ q) : 0 < beta q := (beta_mem_Ioo hq).1
 lemma beta_lt_one {q : ℝ} (hq : 2 ≤ q) : beta q < 1 := (beta_mem_Ioo hq).2
 
 lemma xs_sq_eq {q : ℝ} (hq : 2 ≤ q) : (xs q) ^ 2 = (1 - beta q) * rr q := by
-  have hq0 : q ≠ 0 := by intro h; rw [h] at hq; linarith
-  have hq2 : q ^ 2 + 1 ≠ 0 := by positivity
   simp only [xs, beta, rr]
   field_simp
   ring
 
 lemma one_sub_xs_sq_eq {q : ℝ} (hq : 2 ≤ q) : (1 - xs q) ^ 2 = (1 - beta q) * (1 - rr q) := by
-  have hq0 : q ≠ 0 := by intro h; rw [h] at hq; linarith
-  have hq2 : q ^ 2 + 1 ≠ 0 := by positivity
   simp only [xs, beta, rr]
   field_simp
   ring

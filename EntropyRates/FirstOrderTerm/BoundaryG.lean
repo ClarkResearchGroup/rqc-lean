@@ -255,7 +255,6 @@ theorem GC_q :
   have hq0 : 0 ≤ Coefficient.qq (Setting.stepC B) := div_nonneg (abs_nonneg _) hp2.le
   have hqε : Coefficient.qq (Setting.stepC B) ≤ Rqc.PowerSums.ε (Setting.stepC B) := by
     unfold Coefficient.qq; rw [div_le_iff₀ hp2]; exact Rqc.PowerSums.abs_p3_le _
-  have hτd' : Rqc.PowerSums.κ (k + 3) (Setting.stepC B) * t ≤ ((k + 3 : ℕ) : ℝ) / 8 := hτd
   have ht0 : (0 : ℝ) ≤ t := Nat.cast_nonneg t
   have hD0 : (0 : ℝ) < ((k + 3 : ℕ) : ℝ) := by linarith only [hD16]
   have hE := Coefficient.PsiE_bound B htr hd hε
@@ -268,8 +267,6 @@ theorem GC_q :
   set q := Coefficient.qq (Setting.stepC B)
   set ε := Rqc.PowerSums.ε (Setting.stepC B)
   have hε2 : ε ^ 2 ≤ 1 / 1089 := by nlinarith only [hq0, hε, hqε]
-  have hκs : κ ≤ 0.000922 := by nlinarith only [hκ0, hκε, hε2]
-  have hq : q ≤ 1 / 33 := hqε.trans hε
   set Eb := 2 * (q * κ / D ^ 2) + 7.4 * ε ^ 2 * (κ / D) with hEb
   have hEr : |Coefficient.Psi11 B 2 - (1 + κ * (-(D + 3) / D ^ 2))| ≤ Eb := by
     have e : Coefficient.Psi11 B 2 - (1 + κ * (-(D + 3) / D ^ 2))

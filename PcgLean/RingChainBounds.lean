@@ -151,8 +151,6 @@ theorem lemma41_ii_le {q : ℝ} (hq : 2 ≤ q) {k : ℕ} {μ : Cfg k → ℝ} (h
   have h1 : (m : ℕ) < k := by omega
   have h2 : 2 * (m : ℕ) < 2 * k := by omega
   have h3 : 2 * (m : ℕ) + 1 < 2 * k := by omega
-  have h4 : 2 * (m : ℕ) < 2 * i := by omega
-  have h5 : 2 * (m : ℕ) + 1 < 2 * i := by omega
   simp [preW, wAt, wallW, preN, xAt, h1, h2, h3]
 
 lemma wall'_le_cc {q : ℝ} (hq : 2 ≤ q) {k : ℕ} {μ : Cfg k → ℝ} (hμ : IsLaw μ) {i : ℕ}
@@ -181,8 +179,6 @@ lemma wall'_le_cc {q : ℝ} (hq : 2 ≤ q) {k : ℕ} {μ : Cfg k → ℝ} (hμ :
   have h1 : (m : ℕ) < k := by omega
   have h2 : 2 * (m : ℕ) + 1 < 2 * k := by omega
   have h3 : 2 * (m : ℕ) + 2 < 2 * k := by omega
-  have h4 : 2 * (m : ℕ) + 1 < 2 * i + 1 := by omega
-  have h5 : 2 * (m : ℕ) + 2 < 2 * i + 1 := by omega
   have h6 : (2 * (m : ℕ) + 2) % (2 * k) = 2 * (m : ℕ) + 2 := Nat.mod_eq_of_lt h3
   simp [preW, wAt, wallW', preN, xAt, h1, h2, h3, h6]
 

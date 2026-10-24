@@ -106,7 +106,6 @@ theorem zeta_deg3_err (htr : (Setting.stepMat B).trace.re = d) (hd : 3 ≤ d)
   rw [zeta3_val B htr hd, zeta21_val B htr hd hε, zeta111_val B htr hd hε]
   set c := Setting.stepC B
   have hD3 : (3 : ℝ) ≤ (d : ℝ) := by exact_mod_cast hd
-  have h0 : (0 : ℝ) < d := by linarith
   have h1 : (0 : ℝ) < (d : ℝ) - 1 := by linarith
   have h2 : (0 : ℝ) < (d : ℝ) - 2 := by linarith
   have hsq : (0 : ℝ) < (d : ℝ) ^ 2 - 1 := by nlinarith

@@ -44,7 +44,6 @@ variable {k : ℕ}
 private def w2Pa (K a : ℕ) (n : ℝ) : ℝ := ∏ p : Fin K, (n + (p : ℝ) + a) / ((p : ℝ) + a)
 
 private theorem w2Pa_one (K a : ℕ) (ha : 1 ≤ a) : w2Pa K a 1 = ((K : ℝ) + a) / a := by
-  have ha' : (1 : ℝ) ≤ a := by exact_mod_cast ha
   unfold w2Pa
   induction K with
   | zero => simp; field_simp

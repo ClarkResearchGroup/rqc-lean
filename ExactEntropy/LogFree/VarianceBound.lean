@@ -44,8 +44,6 @@ theorem scalar_bound (d τ ε g m Γ M : ℝ) (hd : 16 ≤ d) (hτ : 0 ≤ τ) (
       ≤ Real.sqrt Γ * (1 + 2.04 * ε) := by
     have h1 : Real.sqrt 8 * Lam' d ε g m ≤ Real.sqrt 8 * Lam' d ε Γ M :=
       mul_le_mul_of_nonneg_left hL h8
-    have h2 : ε * (Real.sqrt 8 * Lam' d ε g m) ≤ ε * (2.04 * Real.sqrt Γ) :=
-      mul_le_mul_of_nonneg_left (h1.trans hk) hε0
     nlinarith
   have hX0 : 0 ≤ Real.sqrt g + Real.sqrt 8 * ε * Lam' d ε g m := by positivity
   have hX2 := pow_le_pow_left₀ hX0 hX 2

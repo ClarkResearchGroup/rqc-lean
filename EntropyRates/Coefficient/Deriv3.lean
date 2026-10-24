@@ -284,10 +284,7 @@ theorem brackets_le {d : ℕ} (c : Fin d → ℝ) (hd : 16 ≤ d) (hp2 : 0 < Rqc
     have : D ≠ 0 := by positivity
     field_simp
   have h1 : D - 1 ≠ 0 := by intro h; linarith
-  have h1' : D + 1 ≠ 0 := by intro h; linarith
   have h2 : D - 2 ≠ 0 := by intro h; linarith
-  have h2' : D + 2 ≠ 0 := by intro h; linarith
-  have hD0 : D ≠ 0 := by intro h; linarith
   have hsq : D ^ 2 - 1 ≠ 0 := by nlinarith
   rw [he]
   refine ⟨?_, ?_, ?_, ?_, ?_⟩

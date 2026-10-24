@@ -26,7 +26,6 @@ theorem int_cj_PCQC (P Q C : 𝕄) (hd : 2 ≤ d) (hC0 : C.trace = 0) :
       = (C * C).trace * (d * P.trace * Q.trace - (P * Q).trace) / (d * (d ^ 2 - 1)) := by
   rw [integral_trace_cj_XPYQ P Q C C hd, hC0]
   have h1 := natCast_ne_zero_of_two_le hd
-  have h2 := natCast_sq_sub_one_ne_zero hd
   field_simp
   ring
 
@@ -70,10 +69,6 @@ theorem int_reTrCp_mul (P Q C : 𝕄) (hd : 2 ≤ d) (hP : P.IsHermitian) (hQ : 
   have h' := integral_re_trace_conj_mul P Q C C hP hQ hC hC hd
   show ∫ U : UG d, (P * cj U C).trace.re * (Q * cj U C).trace.re ∂haarU = _
   rw [h, h', hC0, Complex.zero_re]
-  have h1 : (d : ℝ) ≠ 0 := by
-    have : (0 : ℝ) < d := by exact_mod_cast (by omega : 0 < d)
-    exact this.ne'
-  have h2 := sq_sub_one_ne_zero_real hd
   field_simp
   ring
 
@@ -107,7 +102,6 @@ theorem int_reTrCpCp_mul (P Q C : 𝕄) (hd : 2 ≤ d) (hP : P.IsHermitian) (hQ 
     have : (((c : ℂ) * ((d : ℂ) * a * b - e) / ((d : ℂ) * ((d : ℂ) ^ 2 - 1))))
         = ((c / ((d : ℝ) ^ 2 - 1) * (a * b - e / d) : ℝ) : ℂ) := by
       have h1' : (d : ℂ) ≠ 0 := by exact_mod_cast h1
-      have h2' : ((d : ℂ) ^ 2 - 1) ≠ 0 := by exact_mod_cast h2
       push_cast
       field_simp
     rw [this, Complex.ofReal_re]

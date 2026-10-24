@@ -106,9 +106,6 @@ theorem gam_scalar (d τ E3 Eh : ℝ) (hd : 0 < d) (hτ : 0 ≤ τ)
         _ ≤ 867 / 100 * a * (E / 0.23668) := this
         _ = (867 / 100 : ℝ) / 0.23668 * a * E := by ring
   have t1 : (1065 / 1000 : ℝ) * a ≤ (1065 / 1000 : ℝ) * a * E := by nlinarith
-  have hsum : (1065 / 1000 : ℝ) + (1081 / 100 : ℝ) * 1.732 + (867 / 100 : ℝ) / 0.23668 ≤ 56.44 := by
-    norm_num
-  have hae : 0 ≤ a * E := by positivity
   unfold Gam3
   rw [← ha, ← hE]
   nlinarith

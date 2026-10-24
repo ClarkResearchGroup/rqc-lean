@@ -60,7 +60,6 @@ Theorem EDbound):
 theorem EDEM_exact (τ : ℝ) (d : ℕ) (hτ : 0 < τ) (hd : 1 ≤ d) :
     EDEM τ d = -1 + τ * (d - 1) / (2 * d ^ 2) - (1 / d) * ∑ i ∈ Icc 1 d, g τ (i / d)
       + exp (-τ) / d + (-1 / d + (1 - exp (-τ)) * φ (τ / d) / τ) := by
-  have hd0 : (d : ℝ) ≠ 0 := by positivity
   have hexp : ∀ j : ℕ, exp (-τ * j / d) = exp (-τ / d) ^ j := fun j => by
     rw [← exp_nat_mul]; congr 1; ring
   have hrd : exp (-τ / d) ^ d = exp (-τ) := by
@@ -96,8 +95,6 @@ theorem EDbound_of_integral_bound (τ : ℝ) (hτ : 0 < τ) (d : ℕ) (hd : 1 �
       ≤ 1 / 720 * (|6 - τ ^ 4 / 4 - exp (-τ) * (6 + 6 * τ + 3 * τ ^ 2 + τ ^ 3)| + M
         + 4 / 3 * (1 - exp (-τ)) * τ ^ 3) / d ^ 4 := by
   have hdpos : (0 : ℝ) < d := by exact_mod_cast hd
-  have hd0 : (d : ℝ) ≠ 0 := hdpos.ne'
-  have hτ0 : τ ≠ 0 := hτ.ne'
   -- Stage 1: the exact finite formula
   have h1 := EDEM_exact τ d hτ hd
   -- Stage 4 applied to `g` (Stage 2 supplies the smoothness)

@@ -66,7 +66,6 @@ theorem jsdpi_W' {q η₀ C₀ κ₀ C₁ : ℝ} (hq : 2 ≤ q) {k : ℕ} (hk : 
   have h1 : Sodd ≤ (η₀ + C₀ * κ₀) * Sev + (η₀ + C₀ * C₁) * Sb := by
     nlinarith [mul_le_mul_of_nonneg_left hEv1 hη₀, mul_le_mul_of_nonneg_left hEv2 hCκ,
       mul_le_mul_of_nonneg_left hB1 hη₀, mul_le_mul_of_nonneg_left hB2 hCC]
-  have h2 := mul_le_mul_of_nonneg_left hSbH hgap
   have hSev' : Sev = KL μ (piRing q (m + 1)) - Sb := by linarith
   rw [hSev'] at h1
   nlinarith

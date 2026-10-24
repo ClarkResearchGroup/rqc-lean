@@ -78,8 +78,6 @@ theorem step_mem_specIn {B : Mat} (hB : IsUnit B.det) {a b : ℝ} (ha : 0 < a) {
     have h := Rqc.normSq_mulVec_le B⁻¹ (B *ᵥ x)
     rwa [mulVec_mulVec, nonsing_inv_mul _ hB, one_mulVec] at h
   have hf := Rqc.frobSq_nonneg B⁻¹
-  have hfB := Rqc.frobSq_nonneg B
-  have hx0 := vecNormSq_nonneg x
   have hBx0 := vecNormSq_nonneg (B *ᵥ x)
   rw [hy] at h1 h2
   constructor

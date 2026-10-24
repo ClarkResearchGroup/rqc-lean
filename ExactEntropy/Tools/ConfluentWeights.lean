@@ -69,7 +69,6 @@ lemma prod_rfac_Ico (k i : ℕ) (hi : i < k) :
 lemma image_val_erase (k : ℕ) (i : Fin k) :
     ((univ.erase i.succ).erase i.castSucc).image (Fin.val : Fin (k + 1) → ℕ)
       = range i ∪ Ico (i + 2) (k + 1) := by
-  have hi := i.isLt
   ext l
   simp only [mem_image, mem_erase, mem_univ, and_true, mem_union, mem_range, mem_Ico, ne_eq,
     Fin.ext_iff, Fin.val_castSucc, Fin.val_succ]
@@ -143,8 +142,6 @@ lemma cOne_prod_erase (k : ℕ) (j : Fin k) :
     have h2 : cOne k 1 = ∏ i : Fin k, ((1 + ((i : ℝ) + 1)) / ((i : ℝ) + 1)) := rfl
     rw [← cOne_one k, h2]
     exact h1
-  have hj1 : ((j : ℝ) + 1) ≠ 0 := by positivity
-  have hj2 : ((j : ℝ) + 2) ≠ 0 := by positivity
   rw [← hprod]
   field_simp
   ring
@@ -159,8 +156,6 @@ theorem cOne_hasDerivAt (k : ℕ) :
   rw [Finset.mul_sum]
   refine sum_congr rfl fun j _ => ?_
   rw [smul_eq_mul, cOne_prod_erase k j]
-  have hj1 : ((j : ℝ) + 1) ≠ 0 := by positivity
-  have hj2 : ((j : ℝ) + 2) ≠ 0 := by positivity
   field_simp
 
 
