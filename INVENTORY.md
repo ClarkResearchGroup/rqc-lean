@@ -3,9 +3,9 @@
 State after the refactor of 2026-10-20 to 2026-10-22: commits `eee49b6` to `f37bec1` (waves W1 to W8) on top of the import
 commit `bfe52a0`, the work that followed on 2026-10-22 up to `0c07e7a` (merge of the derivative inductions, linter clean-up,
 the general Weingarten calculus and their follow-up rounds; see "After W8" below), and wave A with the owner decisions of
-2026-10-24 up to `c71494d` (see "Wave A and the owner decisions" below), and the first unit of wave B, `lgate` (`2fb910a`, see "Wave B, unit
-`lgate`" below). Counts come from the working tree and the last full
-build (at `2fb910a`); per-directory descriptions come from module docstrings. See `README.md` for the overview and `CLAUDE.md` for
+2026-10-24 up to `c71494d` (see "Wave A and the owner decisions" below), and the first two units of wave B, `lgate` (`2fb910a`, see "Wave B, unit
+`lgate`" below) and `wgall` (merged in `4230a33`, see "Wave B, unit `wgall`" below). Counts come from the working tree and the last full
+build (at `4230a33`); per-directory descriptions come from module docstrings. See `README.md` for the overview and `CLAUDE.md` for
 working notes.
 
 ## Summary
@@ -14,10 +14,10 @@ working notes.
   generations of results: a core theorem, four rate notes, three variance bounds, three concentration theorems, then the
   noisy-channel theorems) and `PcgLean` (27 files, 5.7k lines). Both built on Mathlib `403547f` (287 warnings, 598
   `#print axioms` outputs, all standard).
-- **Now: four libraries.** The core `RqcLean` (73 files including `Audit.lean`, 21.4k lines, namespace `Rqc`: moments of Haar-random
+- **Now: four libraries.** The core `RqcLean` (77 files including `Audit.lean`, 22.2k lines, namespace `Rqc`: moments of Haar-random
   unitary circuits) and three project libraries: `ExactEntropy` (153 files, 39.9k lines, of which `Tools/` is 10 files and 2.8k
   lines), `Noisy` (34 files, 12.7k lines, of which `TheoremA/Tools/` is 2 files and 0.6k lines), `PcgLean` (28 files, 5.5k lines).
-  Together 288 files and 79.4k lines (baseline: 240 files, 77.1k lines). Projects import the core; the core imports only Mathlib.
+  Together 292 files and 80.3k lines (baseline: 240 files, 77.1k lines). Projects import the core; the core imports only Mathlib.
   W8 trimmed the core by 3.6k lines to generic content: single-paper machinery went back to the projects' `Tools/` directories.
   After W8 the core grew by 2.3k lines and 9 files (the 7 modules of `Haar/Weingarten/`, 1.8k lines, plus `Analysis/MellinDeriv` and
   `Matrix/SpecSumDeriv`); `ExactEntropy` lost one file (`Analysis/DiffUnderIntegral`). Wave A (`4c98686` to `c71494d`) added two
@@ -25,15 +25,17 @@ working notes.
   deleted or merged code in the projects (`ExactEntropy` 0.3k lines shorter, `Noisy` 73 lines, `PcgLean` 9 lines). Owner decisions 1
   and 3 of 2026-10-24 plan a fifth, leaf library for the rate notes (item 11; not done yet). Wave B's first unit, `lgate` (`2fb910a`), added three
   core modules and nothing else (`Haar/Index` 253 lines, `Matrix/PartialTrace` 296, `Circuit/Local` 388; 995 new lines with the audit
-  lines and the umbrella; no project file changed).
-- **Verification (at `2fb910a`).** `lake build` of all four libraries: 3679 jobs, 0 errors, 0 warnings (the last warning, the unused
+  lines and the umbrella; no project file changed). Its second unit, `wgall` (`44af094` to `7530c1a`, merged in `4230a33`), added four
+  core modules (`Matrix/Bicommutant` 160 lines, `Haar/Weingarten/{Polarization, Newton, AllDegrees}` 255, 203 and 197; 873 net new lines in `RqcLean/` with
+  the audit lines and the docstring edits, plus 4 umbrella lines; no project file changed) and proves the first fundamental theorem and the Gram-system forms of the Weingarten and moment formulas for all `k` and `d` (item 19).
+- **Verification (at `4230a33`).** `lake build` of all four libraries: 3684 jobs, 0 errors, 0 warnings (the last warning, the unused
   hypothesis `hv` of `statSup_super` in the protected `Noisy/TheoremA/Hierarchy.lean`, was removed on 2026-10-24, see owner decision 2;
-  it was 276 warnings at `f37bec1`, mostly deprecated Mathlib names and unused simp arguments; the build at `c71494d` had 3676 jobs and 801 outputs, 382 + 419), with 431 `#print axioms` outputs from
-  `RqcLean/Audit.lean`; `lake build Audit` (3664 jobs) adds the 419 of the root `Audit.lean`. All 850 are
+  it was 276 warnings at `f37bec1`, mostly deprecated Mathlib names and unused simp arguments; the build at `c71494d` had 3676 jobs and 801 outputs, 382 + 419, and the one at `2fb910a` 3679 jobs and 850, 431 + 419), with 471 `#print axioms` outputs from
+  `RqcLean/Audit.lean`; `lake build Audit` (3664 jobs) adds the 419 of the root `Audit.lean`. All 890 are
   `[propext, Classical.choice, Quot.sound]` except `Rqc.Chain.chain_split`, which prints the subset `[propext, Quot.sound]`, and
   `Rqc.Weingarten.canonIdx_injective`, which prints no axioms. No `sorry`, `axiom`, `native_decide` or `opaque` in code. The 42 headline
   theorems (the names of `README.md` except `poincareU'`, which the root `Audit.lean` audits) are unchanged in name, statement and axioms: `lake build HeadlineAudit` (3664 jobs, non-default)
-  prints their 42 `#print axioms` lines and 3 `#check` lines (`HeadlineAudit.lean`), and at `2fb910a` the output is identical to
+  prints their 42 `#print axioms` lines and 3 `#check` lines (`HeadlineAudit.lean`), and at `4230a33` the output is identical to
   `HeadlineAudit.expected`, which was recorded before the refactor (2026-10-19) and reproduced after every wave.
 - **Audit surface.** The 12 `*Statement*.lean` files (ten in `ExactEntropy/`, `Noisy/Statement.lean`,
   `Noisy/TheoremA/Statement.lean`) and `Noisy/TheoremA/Hierarchy.lean` are byte-identical to the baseline except for the following
@@ -50,22 +52,22 @@ working notes.
   `ExactEntropy.Theorem1Lim` fell from 191 to 117 modules in W6b, was 128 at `f37bec1` and 129 at `0c07e7a`, and is 130 now (73 here,
   including 9 of the 10 `Tools/` files, and 57 in the core); it contains no `Rate*` or `Final/` module. The merge of the derivative
   inductions removed `ExactEntropy/Analysis/DiffUnderIntegral` from it and added `Analysis/MellinDeriv` and `Matrix/SpecSumDeriv`; wave A
-  added `Analysis/Harmonic` (through `Tools/EulerMaclaurinKernel`); the Weingarten modules and the three modules of unit `lgate` are not in it.
+  added `Analysis/Harmonic` (through `Tools/EulerMaclaurinKernel`); the Weingarten modules and the seven new modules of wave B (`lgate`: three, `wgall`: four) are not in it.
 
 ## Layout
 
-### `RqcLean/` (core; 73 files, 21.4k lines; `RqcLean/README.md` has the module map and main results)
+### `RqcLean/` (core; 77 files, 22.2k lines; `RqcLean/README.md` has the module map and main results)
 
 | directory | files / lines | content |
 |---|---|---|
 | `Analysis/` | 11 / 1.7k | `ExpLog`, `LogTaylor` (log-Taylor bounds), `Sums`, `Entropy`, `KL`, `Gronwall`, `Moments` (log-convexity), `Monotone` (derivative-sign lemmas, first and second order), `Harmonic` (harmonic-number bounds, Mathlib only), `MellinDeriv` (differentiation of `n ↦ ∫ F gⁿ`, Mathlib only), `EulerMaclaurin` (generic formula) |
 | `Probability/` | 5 / 0.3k | `Integrable`, `Path` (i.i.d. path measures), `Tail` (shifted Chebyshev), `CauchySchwarz`, `Minkowski` |
-| `Matrix/` | 15 / 5.2k | `Basic`, `Frobenius`, `SpecSum`, `SpecSumDeriv` (differentiation of `n ↦ E[F tr Mⁿ]`), `PartialTrace` (partial traces on `ι × κ`, Mathlib only), `UnitaryInvariant`, `Frame`, `Loewner`, `TracePower`, `AffSq`, `Log`, `Klein`, `EntropyGrad`, `Pivot`, `Cholesky` |
-| `Haar/` | 27 / 8.8k | `Basic` (`UG`, `haarU`), `Conj`, `MatrixIntegral`, `Commutant`, `Twirl1`, `Index` (`UGι`, `haarι`, `reindexUG`, `twirlι_eq`: the layer for any finite index type), `Twirl2`, `Twirl2Operator`, `Twirl2Real`, `Twirl3`, `DiagMoments`, `RowDirichlet`, `Poincare/` (7 files: `Rqc.poincareU`) and `Weingarten/` (8 files, 2.3k lines: `Basic`, `Gram`, `Torus`, `Lie`, `FirstFundamental`, `Formula`, `Degree2`, `Degree3`; namespace `Rqc.Weingarten`, the degree-`k` calculus for `k ≤ d`, written out for `k ≤ 3`) |
+| `Matrix/` | 16 / 5.4k | `Basic`, `Bicommutant` (finite-dimensional bicommutant theorem), `Frobenius`, `SpecSum`, `SpecSumDeriv` (differentiation of `n ↦ E[F tr Mⁿ]`), `PartialTrace` (partial traces on `ι × κ`, Mathlib only), `UnitaryInvariant`, `Frame`, `Loewner`, `TracePower`, `AffSq`, `Log`, `Klein`, `EntropyGrad`, `Pivot`, `Cholesky` |
+| `Haar/` | 30 / 9.5k | `Basic` (`UG`, `haarU`), `Conj`, `MatrixIntegral`, `Commutant`, `Twirl1`, `Index` (`UGι`, `haarι`, `reindexUG`, `twirlι_eq`: the layer for any finite index type), `Twirl2`, `Twirl2Operator`, `Twirl2Real`, `Twirl3`, `DiagMoments`, `RowDirichlet`, `Poincare/` (7 files: `Rqc.poincareU`) and `Weingarten/` (11 files, 2.9k lines: `Basic`, `Gram`, `Torus`, `Lie`, `FirstFundamental`, `Formula`, `Degree2`, `Degree3`, `Polarization`, `Newton`, `AllDegrees`; namespace `Rqc.Weingarten`, the degree-`k` calculus: first fundamental theorem and Gram-system formulas for all `k`, `d`, the `Wg` forms for `k ≤ d`, `Wg` written out for `k ≤ 3`) |
 | `Spectral/` | 10 / 3.5k | `PowerSums`, `Alternant`, `Labels`, `CharFormula`, `Psi`, `Master`, and `HarishChandra/` (4 files: `Rqc.HC.harishChandra`) |
 | `Circuit/` | 2 / 0.9k | `Chain`: Markov chains driven by i.i.d. gates (Markov operator powers, tower, Doob variance telescope); `Local`: gates on a subset of the sites of an `n`-site register, partial traces over sites, the local Haar twirl |
 | `Channel/` | 2 / 0.4k | `Kraus` (`krausMap`, `krausAdj`, Choi purity), `EffectChain` (restart, almost-sure invariance) |
-| `Audit.lean` | 475 lines | 431 `#print axioms` lines for the core headline results |
+| `Audit.lean` | 523 lines | 471 `#print axioms` lines for the core headline results |
 
 ### `ExactEntropy/` (153 files, 39.9k lines; `ExactEntropy/README.md` has the section-by-section map)
 
@@ -260,13 +262,13 @@ files and the `PcgLean` trust base unchanged.
   (follow-up 24; removed on 2026-10-24).
 - *General Weingarten calculus (`511196f`, `3ec0a03`; polish `2b8ba18`, `97aa489`, `b1e6d7a`).* New core directory
   `RqcLean/Haar/Weingarten/` (`Basic`, `Gram`, `Torus`, `Lie`, `FirstFundamental`, `Formula`, `Degree2`; namespace `Rqc.Weingarten`, 1.8k
-  lines): the first fundamental theorem for `k ≤ d` (the commutant of `{U^{⊗k}}` is spanned by the permutation operators), the Gram
+  lines): the first fundamental theorem for `k ≤ d` (the commutant of `{U^{⊗k}}` is spanned by the permutation operators; wave B, unit `wgall`, extended it to all `k`, `d`), the Gram
   matrix `d ^ #cycles`, the Weingarten matrix `Wg d k = (gram d k)⁻¹`, the twirl formula `twirlK_eq_sum_Wg` and the moment formula
   `integral_prod_mul_prod_star`, the cases `k = 1, 2`, the symmetry of `Wg`, and a bridge to the `Fin d × Fin d` operator API that gives a
   second proof of `twirl2_operator` (`twirl2_operator_of_weingarten`). Generic lemmas it needed went to their topic modules:
   `trace_integral_entrywise`, `mul_integral_entrywise` (`Haar/MatrixIntegral`; `mint_mul_left` and `trace_mint` are now their `Fin d`
   cases), `reindex_mul_equiv`, `reindex_star_equiv`, `trace_reindex_equiv` (`Matrix/Basic`). The first fundamental theorem and the
-  formulas carry `k ≤ d` (follow-up 19); nothing in a project uses the calculus yet.
+  formulas carried `k ≤ d` at that point (lifted for the first fundamental theorem and the Gram-system forms by wave B, unit `wgall`); nothing in a project uses the calculus yet.
 
 **Wave A and the owner decisions (2026-10-23/24, `4c98686` to `c71494d`): headline audit, degree 3, duplicates, dead code.** Three units on
 the `4c98686` tree, merged into the session branch (`c163c58`, `2bd4ccc`, `3751057`), then one commit for the owner decisions. Each unit
@@ -312,6 +314,35 @@ merged into the session branch by fast-forward. Three new core modules (+995 lin
   The complement of a set of sites is the subtype `{i // i ∉ S}`. Four instances for generic `ι` (`instCompactSpaceUGι`, `instNonemptyUGι`, `instSecondCountableUGι`,
   `instSecondCountableMatrixι`) overlap those of `Haar/Basic` on `Fin d`; all are `Prop`-valued.
 
+**Wave B, unit `wgall` (2026-10-24, branch `t-wgall`, `44af094` to `7530c1a`, merged in `4230a33`): the first fundamental theorem and the Gram-system forms for all `k` and `d`.** One unit
+on the `c71494d` tree (parallel to `lgate`), merged into the session branch by the merge commit `4230a33`, which joined it with `lgate` and the wave A docs commit; it closes follow-up 19. Four new core modules (`Matrix/Bicommutant` 160 lines,
+`Weingarten/Polarization` 255, `Weingarten/Newton` 203, `Weingarten/AllDegrees` 197; 873 net new lines in `RqcLean/` in all, with the audit lines and the docstring edits; the
+umbrella got 4 import lines by the regeneration command); 40 new `#print axioms` lines in `RqcLean/Audit.lean` (431 to 471), all
+`[propext, Classical.choice, Quot.sound]`. Full `lake build` of the merge `4230a33` (3684 jobs), `lake build Audit` and `lake build HeadlineAudit` (3664 jobs each): 0 errors, 0 warnings; the
+headline output is identical to `HeadlineAudit.expected`. No protected file touched, no project file changed, and no project imports the new modules.
+- *`Matrix/Bicommutant`* (imports `Matrix/Basic`, Mathlib's `EuclideanSpace`). `commutant` (`= Set.centralizer`), `mem_of_mem_bicommutant`: a unital, product- and
+  `star`-closed subspace of `Matrix ι ι ℂ` equals its bicommutant. Proof by the Hilbert–Schmidt orthogonal projection (`Submodule.starProjection` in `EuclideanSpace ℂ (ι × ι)`,
+  transported along the vectorisation `vecE`), which is a left module map (`exists_leftMul_projection`), and the column-block decomposition of a linear map
+  (`colBlock`, `map_mul_of_mem_bicommutant`).
+- *`Weingarten/Polarization`* (imports `Weingarten/Basic`). `tensorProd` (`⊗_m A_m`), the polarization identity `sum_perm_tensorProd_eq_polarization`
+  (inclusion–exclusion over self-maps of `Fin k`) and `mem_span_tpow_of_commute_permOp`: an operator commuting with all `permOp d σ` is a combination of tensor
+  powers `tpow k A` (symmetrise, expand in the matrix units `single_eq_tensorProd`).
+- *`Weingarten/Newton`* (imports `Weingarten/Lie`, `Weingarten/Polarization`, Mathlib's Newton identities). Slot operators `slotOp m A`, `lieAct_eq_sum_slotOp`,
+  `tpow_eq_prod_slotOp`, `commute_tpow_of_commute_lieAct` and `InCommutant.tpow_comm`: a commutant element of `U^{⊗k}` commutes with `A^{⊗k}` for every matrix `A`
+  (`tpow k A` is the elementary symmetric polynomial `e_k` of the pairwise commuting slot operators, hence a polynomial in their power sums `lieAct k (A ^ j)`).
+- *`Weingarten/AllDegrees`* (imports `Matrix/Bicommutant`, `Weingarten/Newton`, `Weingarten/Polarization`; neither `Formula` nor `FirstFundamental`, so the stable-range
+  development stays independent of it and nothing is circular). `exists_eq_sum_permOp`, `mem_span_permOp`, `inCommutant_iff_mem_span` (first fundamental theorem, all `k`, `d`, without
+  linear independence of the permutation operators), `gram_mulVec_apply`, `sum_smul_permOp_eq_of_gram_mulVec_eq` (`∑ c τ • P_τ` depends on `c` only through
+  `gram d k *ᵥ c`), and the formulas `twirlK_eq_sum_of_gram_mulVec_eq`, `integral_prod_mul_prod_star_of_gram_mulVec_eq` with solvability `exists_gram_mulVec_eq`,
+  `exists_gram_mulVec_eq_indicator`.
+- *Moves and docstrings.* `trace_star_permOp_mul_single` and `twirlK_single_apply` (free of `k ≤ d`) moved from `Weingarten/Formula` to `Weingarten/Basic`
+  (names, statements and namespace unchanged; their audit lines moved with them). The docstrings of `Weingarten/{Basic, FirstFundamental}` say that the
+  all-degrees results are in `Weingarten/AllDegrees`; that of `Weingarten/Formula` says that the two pairing lemmas live in `Weingarten/Basic`; no definition and no statement of the stable-range files changed.
+- *Design decisions.* The stable-range results (`exists_eq_sum_permOp_of_le`, `twirlK_eq_sum_Wg`, `integral_prod_mul_prod_star`, `Wg_mul_gram_of_le`) stay as they are, and
+  `Weingarten/Formula` still builds on the stable-range theorem. `Wg d k` is still Mathlib's inverse of `gram d k` (junk value `0` for singular `gram`); a Moore-Penrose
+  `Wg` is not developed, since the Gram-system forms need none. A gotcha of the Newton step: `Finset.noncommProd_insert_of_notMem` does not
+  `rw` against an anonymous-lambda commutation proof (the implicit-transparency type check fails), so `noncommProd_slotOp` is stated with the named `slotOp_pairwise`.
+
 ## Remaining duplication and follow-up work
 
 Mathematics
@@ -331,12 +362,13 @@ Mathematics
    `eq_smul_one_of_comm_unitary`, the degree-2 twirls, and most of `Matrix/` and `Spectral/`; operators on `ℂ^d ⊗ ℂ^d` are still `Matrix (Fin d × Fin d) …`. The
    Weingarten calculus already works with the index set `Idx d k = Fin k → Fin d`, and the entrywise-integral lemmas `trace_integral_entrywise`,
    `mul_integral_entrywise` hold for any finite index type.
-3. **General degree-`k` Weingarten calculus (done for `k ≤ d`); explicit degree 3 (done 2026-10-23).** `Rqc.Weingarten` (`Haar/Weingarten/`)
-   has the first fundamental theorem, the twirl `twirlK_eq_sum_Wg` and the moment formula `integral_prod_mul_prod_star` for every `k ≤ d`;
+3. **General degree-`k` Weingarten calculus (first fundamental theorem and Gram-system forms done for all `k`, `d`, 2026-10-24); explicit degree 3 (done 2026-10-23).** `Rqc.Weingarten` (`Haar/Weingarten/`)
+   has the first fundamental theorem for every `k`, `d` and the Gram-system forms of the twirl and the moment formula (`Weingarten/AllDegrees`), and the twirl `twirlK_eq_sum_Wg` and
+   the moment formula `integral_prod_mul_prod_star` through `Wg` for every `k ≤ d`;
    degree 2 is bridged to the operator API (`twirl2_operator_of_weingarten`), and degree 3 is written out (`Weingarten/Degree3`: `Wg_k3_apply`,
    `twirlK_k3`, and a rederivation of `Rqc.Cubic.E_diag_cube`; item 20). The other tables of `Rqc.Cubic` and `Rqc.DiagMoments` are still proved by
    symmetry and not rederived (the off-diagonal degree-3 tables need index patterns with `i ≠ i'` and were not attempted); degree 4 is not
-   written out (the same method, a `24 × 24` Gram matrix over `S₄` with `decide` tables, would do). What is left is item 19.
+   written out (the same method, a `24 × 24` Gram matrix over `S₄` with `decide` tables, would do). What is left is the remainder of item 20.
 4. **Local-gate embedding and partial trace (done for gates on a subset of the sites, 2026-10-24, `2fb910a`).** `Matrix/PartialTrace` (`ptraceRight`, `ptraceLeft`)
    and `Circuit/Local` (`embedGate`, `embedCompl`, `embedUG`, `embedGate_comm_of_disjoint`, `ptraceCompl`, `ptraceSites`, `twirlSites_eq`) embed a gate acting on a
    subset of the sites of an `n`-site register into the full space and take partial traces, on top of `Haar/Index` (item 2). Not done: brickwork circuit layers (a
@@ -408,7 +440,7 @@ Structure and hygiene
 13. **`#print axioms` lines in sources (done).** On 2026-10-22, when merging the Phase 2 cleanup from `main` (`5d41f63`), the 427
     project lines, with the three PcgLean headline theorems (430 lines at the merge), moved into the root `Audit.lean` (`lake build Audit`,
     non-default); the derivative merge added 4 and `c30d589` removed 15 repeated lines, so it has 419 distinct lines; the core keeps
-    `RqcLean/Audit.lean` (431 `#print axioms` lines now). The 42-line headline audit is recorded in the repo too (2026-10-23, `4c98686`):
+    `RqcLean/Audit.lean` (471 `#print axioms` lines now). The 42-line headline audit is recorded in the repo too (2026-10-23, `4c98686`):
     `HeadlineAudit.lean` (42 `#print axioms` lines and the `#check` of `theorem1Lim`, `thm11_q2` and `theoremA_b`) with `HeadlineAudit.expected`, the
     output recorded before the refactor; `lake build HeadlineAudit` (non-default `lean_lib`) prints it and a `diff` against the expected file
     must be empty (the procedure is in the docstring of `HeadlineAudit.lean`).
@@ -442,11 +474,15 @@ Structure and hygiene
     (65 in the core, 30 in `ExactEntropy`, 6 in `Noisy`). Pick one normal form; the bodies of `haarU`, `frobSq`, `hs` and
     `PoincareU` must stay as they are.
 18. **Provenance.** Locate PcgLean's origin project ("Perfect Matching 2-designs") and check whether it has moved on since the import.
-19. **Weingarten for `d < k`.** `Rqc.Weingarten` stops at `k ≤ d`: for `d < k` the permutation operators are linearly dependent, `gram d k`
-    is singular (a mathematical fact, not proved in the library) and `Wg d k = (gram d k)⁻¹` is Mathlib's junk value `0`, so `twirlK_eq_sum_Wg` and `integral_prod_mul_prod_star` do not
-    hold (`exists_eq_sum_permOp_of_le` carries `k ≤ d` as well, although the first fundamental theorem is true for all `k`; only the proof is
-    the stable-range one). Needs the pseudo-inverse of `gram d k` (or a basis of the permutation operators) and a spanning argument without
-    linear independence.
+19. **Weingarten for `d < k` (done 2026-10-24, wave B unit `wgall`, `4230a33`).** The first fundamental theorem holds for every `k` and `d` (`Weingarten/AllDegrees`:
+    `exists_eq_sum_permOp`, `mem_span_permOp`, `inCommutant_iff_mem_span`), proved without linear independence: `InCommutant.tpow_comm` (`Weingarten/Newton`, slot
+    operators and Newton's identities) and `mem_span_tpow_of_commute_permOp` (`Weingarten/Polarization`, polarization identity) put a commutant
+    element in the bicommutant of `span (range permOp)`, and the bicommutant theorem (`Matrix/Bicommutant`) closes the argument. The
+    Weingarten and moment formulas hold for all `k`, `d` in Gram-system form (`twirlK_eq_sum_of_gram_mulVec_eq`,
+    `integral_prod_mul_prod_star_of_gram_mulVec_eq`, with `exists_gram_mulVec_eq`, `exists_gram_mulVec_eq_indicator`). Not done: `Wg d k` is
+    still Mathlib's inverse of `gram d k` (junk value `0` for singular `gram`), a Moore-Penrose `Wg` is not developed and is not needed for the
+    formulas; the `_of_le` statements and `twirlK_eq_sum_Wg`, `integral_prod_mul_prod_star` keep `k ≤ d` (the stable-range proof stays as the
+    elementary route, `Weingarten/Formula` builds on it, and `Wg_mul_gram_of_le`, the invertibility of `gram d k`, is where `Wg` itself needs the stable range).
 20. **Operator-form degree 3 from the calculus (done 2026-10-23, `c163c58`).** `Weingarten/Degree3`: `Wg_k3_apply` (`3 ≤ d`), `twirlK_k3` and
     `integral_prod_mul_prod_star_k3`; cross-check of the invariance-based `Haar/Twirl3`: `E_diag_cube_of_weingarten` rederives `Rqc.Cubic.E_diag_cube`.
     Not done: a cross-check of the off-diagonal degree-3 tables of `Haar/DiagMoments` (`E_g3`, `E_k3`, `E_l3`, `E_f3`), which need index patterns with
