@@ -8,8 +8,9 @@ import Mathlib.LinearAlgebra.Matrix.Trace
 
 This module fixes the objects and conventions of the degree-`k` Haar calculus (namespace
 `Rqc.Weingarten`); the later modules of `RqcLean/Haar/Weingarten/` prove the first fundamental theorem
-(the commutant of `U^{⊗k}` is spanned by the permutation operators for `k ≤ d`), the Weingarten
-formula for the twirl and the resulting formula for the moments.
+(the commutant of `U^{⊗k}` is spanned by the permutation operators; for all `k` and `d` in
+`Weingarten/AllDegrees`, for `k ≤ d` by the elementary argument of `Weingarten/FirstFundamental`), the
+Weingarten formula for the twirl and the resulting formula for the moments.
 
 ## Conventions (fixed once, used by all Weingarten modules)
 
@@ -30,7 +31,9 @@ formula for the twirl and the resulting formula for the moments.
   (matrix inverse; the Weingarten matrix).  For `k ≤ d` the Gram matrix is invertible and `Wg d k` is
   its honest inverse; for `k > d` the permutation operators are linearly dependent (the antisymmetrizer
   on more than `d` tensor factors vanishes), the Gram matrix is singular, and Mathlib's `⁻¹` returns the
-  junk value `0` (not a pseudo-inverse).  The Weingarten and moment formulas assume `k ≤ d`.
+  junk value `0` (not a pseudo-inverse).  The first fundamental theorem and the Gram-system forms of the
+  Weingarten and moment formulas (`Weingarten/AllDegrees`) hold for all `k` and `d`; only the formulas
+  stated through `Wg` itself assume `k ≤ d`.
   Both `gram` and `Wg` are symmetric (`gram_symm`, `Wg_symm`) and invariant under simultaneous left
   multiplication of both arguments (`gram_mul_left`, `Wg_mul_left`), hence functions of `σ⁻¹ * τ`
   (`Wg_apply_eq_Wg_one`); these facts hold for all `d` and `k`.
@@ -47,6 +50,8 @@ formula for the twirl and the resulting formula for the moments.
 * `twirlK_eq_self`: the twirl fixes the commutant;
 * `trace_mul_twirlK`: `trace (Y * twirlK k X) = trace (Y * X)` for `Y` in the commutant, and its case
   `trace_star_permOp_mul_twirlK`;
+* `trace_star_permOp_mul_single`, `twirlK_single_apply`: the pairing of `P_σ` with a matrix unit, and the
+  entries of the twirl of a matrix unit (the moments `∫ ∏ U (i m) (j m) * conj (U (i' m) (j' m))`);
 * `gram_eq_trace_permOp`, `trace_permOp`, `trace_permOp_inv`, `Wg_mul_gram`, `gram_mul_Wg` (the latter
   two assume `IsUnit (gram d k).det`; invertibility for `k ≤ d` is proved in a later module);
 * `gram_symm`, `gram_mul_left`, `Wg_symm`, `Wg_mul_left`, `Wg_apply_eq_Wg_one`: symmetry and left
@@ -298,6 +303,23 @@ theorem trace_star_permOp_mul_twirlK {k : ℕ} (σ : Equiv.Perm (Fin k))
   rw [star_permOp]
   exact trace_mul_twirlK (permOp_inCommutant σ⁻¹) X
 
+/-- the Hilbert–Schmidt pairing of `P_σ` with a matrix unit: `tr (P_σ† |j⟩⟨j'|) = [j' = j ∘ σ]` -/
+theorem trace_star_permOp_mul_single (σ : Equiv.Perm (Fin k)) (j j' : Idx d k) :
+    trace (star (permOp d σ) * Matrix.single j j' (1 : ℂ)) = if j' = j ∘ ⇑σ then 1 else 0 := by
+  rw [Matrix.trace_mul_single]
+  simp [Matrix.star_apply, permOp_apply]
+
+/-- the entries of the twirl of a matrix unit are the moments `∫ ∏ U (i m) (j m) * conj (U (i' m) (j' m))` -/
+theorem twirlK_single_apply (i i' j j' : Idx d k) :
+    twirlK k (Matrix.single j j' (1 : ℂ)) i i'
+      = ∫ U : UG d, (∏ m, (U : Matrix (Fin d) (Fin d) ℂ) (i m) (j m))
+          * ∏ m, star ((U : Matrix (Fin d) (Fin d) ℂ) (i' m) (j' m)) ∂haarU := by
+  rw [twirlK_apply]
+  refine integral_congr_ae (Filter.Eventually.of_forall fun U => ?_)
+  simp only [Matrix.mul_apply, Matrix.single_apply, tpow_apply, Matrix.star_apply, ite_and,
+    mul_ite, mul_one, mul_zero, Finset.sum_ite_eq, Finset.mem_univ, ite_true, ite_mul, zero_mul,
+    star_prod]
+
 /-! ## The Gram matrix and the Weingarten matrix -/
 
 /-- the Gram matrix of the permutation operators for the Hilbert-Schmidt inner product,
@@ -311,8 +333,11 @@ def gram (d k : ℕ) : Matrix (Equiv.Perm (Fin k)) (Equiv.Perm (Fin k)) ℂ :=
 * For `k ≤ d` the Gram matrix is invertible (`isUnit_det_gram`) and `Wg d k` is its two-sided inverse
   (`Wg_mul_gram_of_le`, `gram_mul_Wg_of_le`).
 * For `k > d` the permutation operators are linearly dependent, `gram d k` is singular, and Mathlib's
-  `⁻¹` returns the junk value `0` (it is **not** a pseudo-inverse).  The Weingarten and moment formulas
-  are stated only for `k ≤ d`; for `d < k` only the formal symmetry facts below are claimed.
+  `⁻¹` returns the junk value `0` (it is **not** a pseudo-inverse).  The formulas stated through `Wg`
+  (Weingarten and moment formulas of `Weingarten/Formula`) need `k ≤ d`; for `d < k` use the
+  Gram-system forms of `Weingarten/AllDegrees` (`twirlK_eq_sum_of_gram_mulVec_eq`,
+  `integral_prod_mul_prod_star_of_gram_mulVec_eq`, valid for all `k` and `d`), and below only the formal
+  symmetry facts are claimed for `Wg`.
 * `Wg` is symmetric, `Wg d k σ τ = Wg d k τ σ` (`Wg_symm`), and invariant under left multiplication,
   `Wg d k (ρ * σ) (ρ * τ) = Wg d k σ τ` (`Wg_mul_left`); so it is a function of `σ⁻¹ * τ`:
   `Wg d k σ τ = Wg d k 1 (σ⁻¹ * τ)` (`Wg_apply_eq_Wg_one`).  These hold for all `d` and `k`. -/
