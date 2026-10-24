@@ -115,7 +115,6 @@ theorem T_bound_all {Ω X : Type*} [Fintype Ω] [Fintype X] [DecidableEq X]
       have e := Top_add_const hS (fun y => |g y|) ε x
       have a1 := abs_Top_le hS g x
       have a2 := abs_nonneg (Top P ρ W W' g x)
-      have : Top P ρ W W' G x = Top P ρ W W' (fun y => |g y|) x + ε := e
       rw [abs_of_pos (by linarith : 0 < Top P ρ W W' G x)]
       linarith
     have h3 : lpN ρ p G ≤ lpN ρ p g + ε := by

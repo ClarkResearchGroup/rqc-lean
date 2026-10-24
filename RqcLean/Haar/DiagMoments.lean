@@ -142,8 +142,6 @@ theorem E_uw (hc0 : ∑ i, c i = 0) (hd : 2 ≤ d) {a b : Fin d} (hab : a ≠ b)
     fun U => (Ct_diag_mul_re U a (Rqc.Cubic.Ct c U b b)).symm
   simp only [hpt]
   rw [integral_re_haarU (by fun_prop), h]
-  have hne := Rqc.Cubic.d2_ne hd
-  have hd0 : (d : ℂ) ≠ 0 := left_ne_zero_of_mul hne
   have : ((d : ℂ) * ((0 : ℝ) : ℂ) ^ 2 - ((Rqc.PowerSums.p c 2 : ℝ) : ℂ)) / ((d : ℂ) * ((d : ℂ) ^ 2 - 1))
       = (((-(Rqc.PowerSums.κ d c / (d : ℝ) ^ 2)) : ℝ) : ℂ) := by
     unfold Rqc.PowerSums.κ
@@ -155,9 +153,6 @@ theorem E_uw (hc0 : ∑ i, c i = 0) (hd : 2 ≤ d) {a b : Fin d} (hab : a ≠ b)
 theorem E_offdiag (hc0 : ∑ i, c i = 0) (hd : 2 ≤ d) {a b : Fin d} (hab : a ≠ b) :
     ∫ U, ‖Rqc.Cubic.Ct c U a b‖ ^ 2 ∂haarU = omg d c := by
   rw [Rqc.Cubic.E_offdiag_sq hc0 hd hab]
-  have hd0 : (d : ℝ) ≠ 0 := by
-    have : (0 : ℝ) < (d : ℝ) := by exact_mod_cast (by omega : 0 < d)
-    exact ne_of_gt this
   unfold omg Rqc.PowerSums.κ
   field_simp
 
@@ -334,7 +329,6 @@ theorem E_k111 (hc0 : ∑ i, c i = 0) (hd : 3 ≤ d) {a b e : Fin d} (hab : a �
       * ((d : ℂ) * ((d : ℂ) + 1) * ((d : ℂ) + 2) * ((d : ℂ) - 1)) = 0 := by
     rw [hs]; ring
   rw [add_mul, add_mul, hAval, hBval] at hs3
-  have hd2 : (d : ℂ) - 2 ≠ 0 := h2
   have hval : Rqc.Cubic.m3 c a a b b e e = (((k111 d c : ℝ) : ℂ)) := by
     unfold k111 h3
     push_cast
@@ -390,13 +384,7 @@ theorem E_det3 {k : ℕ} {c : Fin (k + 3) → ℝ} (hc0 : ∑ i, c i = 0) :
   unfold k111 h3 f3 l3 g3
   push_cast
   have hkpos : (0 : ℝ) ≤ (k : ℝ) := Nat.cast_nonneg k
-  have hk0 : (k : ℝ) + 3 ≠ 0 := by linarith
-  have hk1 : (k : ℝ) + 2 ≠ 0 := by linarith
-  have hk2 : (k : ℝ) + 1 ≠ 0 := by linarith
-  have hk4 : (k : ℝ) + 4 ≠ 0 := by linarith
-  have hk5 : (k : ℝ) + 5 ≠ 0 := by linarith
   have hk1' : (k : ℝ) + 3 - 1 ≠ 0 := by linarith
-  have hk2' : (k : ℝ) + 3 - 2 ≠ 0 := by linarith
   have hksq : ((k : ℝ) + 3) ^ 2 - 1 ≠ 0 := by nlinarith
   field_simp
   ring
@@ -430,7 +418,6 @@ theorem E_diag_colAbove {c : Fin d → ℝ} (hc0 : ∑ i, c i = 0) (hd : 3 ≤ d
       exact hi (Fin.castLE_injective hk.le h)
     have hneK : Fin.castLE hk.le i ≠ K := by
       intro h
-      have hlt := i.isLt
       have : (Fin.castLE hk.le i).val = K.val := congrArg Fin.val h
       simp [hK] at this
       omega
@@ -455,20 +442,10 @@ theorem abs_deg3_le (hd : 3 ≤ d) (hp2 : 0 < Rqc.PowerSums.p c 2) :
       ∧ |l3 d c| ≤ 2 * (|Rqc.PowerSums.p c 3| / Rqc.PowerSums.p c 2) * Rqc.PowerSums.κ d c / ((d : ℝ) * ((d : ℝ) + 2) * ((d : ℝ) - 2))
       ∧ |k111 d c| ≤ 4 * (|Rqc.PowerSums.p c 3| / Rqc.PowerSums.p c 2) * Rqc.PowerSums.κ d c / ((d : ℝ) ^ 2 * ((d : ℝ) + 2) * ((d : ℝ) - 2)) := by
   have hD3 : (3 : ℝ) ≤ (d : ℝ) := by exact_mod_cast hd
-  have hDpos : (0 : ℝ) < (d : ℝ) := by linarith
   have hD1pos : (0 : ℝ) < (d : ℝ) - 1 := by linarith
-  have hD1'pos : (0 : ℝ) < (d : ℝ) + 1 := by linarith
-  have hD2pos : (0 : ℝ) < (d : ℝ) + 2 := by linarith
   have hD2'pos : (0 : ℝ) < (d : ℝ) - 2 := by linarith
   have hDsqpos : (0 : ℝ) < (d : ℝ) ^ 2 - 1 := by nlinarith
   have hκ : Rqc.PowerSums.κ d c = (d : ℝ) * Rqc.PowerSums.p c 2 / ((d : ℝ) ^ 2 - 1) := rfl
-  have hp2ne : (Rqc.PowerSums.p c 2) ≠ 0 := ne_of_gt hp2
-  have hDne : (d : ℝ) ≠ 0 := ne_of_gt hDpos
-  have hD1ne : (d : ℝ) - 1 ≠ 0 := ne_of_gt hD1pos
-  have hD1'ne : (d : ℝ) + 1 ≠ 0 := ne_of_gt hD1'pos
-  have hD2ne : (d : ℝ) + 2 ≠ 0 := ne_of_gt hD2pos
-  have hD2'ne : (d : ℝ) - 2 ≠ 0 := ne_of_gt hD2'pos
-  have hDsqne : (d : ℝ) ^ 2 - 1 ≠ 0 := ne_of_gt hDsqpos
   have heqG : (|Rqc.PowerSums.p c 3| / Rqc.PowerSums.p c 2) * Rqc.PowerSums.κ d c / ((d : ℝ) * ((d : ℝ) + 2))
       = |Rqc.PowerSums.p c 3| / (((d : ℝ) ^ 2 - 1) * ((d : ℝ) + 2)) := by
     rw [hκ]; field_simp
@@ -1163,7 +1140,6 @@ theorem diag4_scalar (d : ℝ) (hd : 4 ≤ d) (h k31 k22 k211 k1111 P2 P4 : ℝ)
   have hcnn : 0 ≤ c0 + c1 * k22 := by
     rcases hh.eq_or_lt with heq | hpos
     · have hk22z : k22 = 0 := by
-        have hh0 : h = 0 := heq.symm
         linarith
       rw [hk22z]; simpa using hc0nn
     · by_contra hneg
@@ -1305,8 +1281,6 @@ lemma piAntidiagSum_pow {ι : Type*} [DecidableEq ι] (x : ι → ℝ) (s : Fins
       rw [Nat.choose_symm_add]
       exact_mod_cast Nat.add_choose_mul_factorial_mul_factorial p1 p2
     simp only [h2, nsmul_eq_mul]
-    have h1 : (p1.factorial : ℝ) ≠ 0 := by exact_mod_cast (Nat.factorial_pos _).ne'
-    have h2' : (p2.factorial : ℝ) ≠ 0 := by exact_mod_cast (Nat.factorial_pos _).ne'
     rw [← hc]
     field_simp
 
@@ -1368,9 +1342,6 @@ theorem sphere_moment4 (k : ℕ) (c : Fin (k + 1) → ℝ) (hc0 : ∑ i, c i = 0
       ring
     simp_rw [hpt]
     rw [integral_const_mul, integral_const_mul, Rqc.HC.dirichlet_moment, hs, Finset.prod_div_distrib]
-    have hf : ((k + 4).factorial : ℝ) ≠ 0 := by exact_mod_cast (Nat.factorial_pos _).ne'
-    have hP : (∏ j, ((a j).factorial : ℝ)) ≠ 0 :=
-      Finset.prod_ne_zero_iff.2 fun j _ => by exact_mod_cast (Nat.factorial_pos _).ne'
     field_simp
   rw [Finset.sum_congr rfl hterm, ← Finset.mul_sum]
   have hv := (homogSum_vals c Finset.univ).2.2.2.2
@@ -1382,7 +1353,6 @@ theorem sphere_moment4 (k : ℕ) (c : Fin (k + 1) → ℝ) (hc0 : ∑ i, c i = 0
     simp only [Nat.factorial_succ]
     push_cast
     ring
-  have hk : (k.factorial : ℝ) ≠ 0 := by exact_mod_cast (Nat.factorial_pos _).ne'
   unfold h4 Rqc.PowerSums.p
   rw [hfac]
   push_cast
@@ -1407,7 +1377,6 @@ theorem h4_bounds {d : ℕ} (hd : 2 ≤ d) (c : Fin d → ℝ) :
   have ht0 : 0 ≤ t := Finset.sum_nonneg fun i _ => sq_nonneg _
   have hp40 : 0 ≤ Rqc.PowerSums.p c 4 := Finset.sum_nonneg fun i _ => by positivity
   have hp4 : Rqc.PowerSums.p c 4 ≤ e2 * t := (le_abs_self _).trans (Rqc.PowerSums.abs_p4_le c)
-  have he20 : 0 ≤ e2 := sq_nonneg _
   have hQ : 0 < D * (D + 1) * (D + 2) * (D + 3) := by positivity
   have hD1 : 0 < D ^ 2 - 1 := by nlinarith
   refine ⟨div_nonneg (by positivity) hQ.le, ?_⟩

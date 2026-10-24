@@ -37,7 +37,6 @@ theorem mean_offset_le (d : ℕ) (B : Matrix (Fin d) (Fin d) ℂ) (htr : (Bᴴ *
   set β := betaB d (ε B) τ with hβ
   set L := Real.log d - D τ with hL
   set m := ∫ V, S B t V ∂pathMeasure t with hm
-  have hdpos : (0 : ℝ) < d := by exact_mod_cast (show 0 < d by omega)
   have hp3 : |p B 3| ≤ ε B * p B 2 := Rqc.PowerSums.abs_p3_le (Setting.stepC B)
   have hφ0 : 0 ≤ φ τ := Profiles.phiC_nonneg τ hκpos
   have hφ1 : φ τ ≤ 1 / 5 := Profiles.phiC_le τ hκpos

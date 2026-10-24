@@ -90,7 +90,6 @@ private theorem th_core {a N κ e q D L ζ lam z C1 C2 C3 : ℝ}
   have hiz2 : iz ≤ 1.001 := by rw [hiz, div_le_iff₀ hζ0]; linarith
   have hlz : |lam + z| ≤ X + R := by
     refine (abs_add_le _ _).trans ?_
-    have : |z| ≤ 2 * q * a + R := by rw [hR]; exact hz
     linarith
   obtain ⟨y, hy⟩ : ∃ y, y = (lam + z) * iz := ⟨_, rfl⟩
   have hys : |y| ≤ 1 / 2 := by
@@ -119,7 +118,6 @@ private theorem th_core {a N κ e q D L ζ lam z C1 C2 C3 : ℝ}
     rw [e1] at h3
     linarith
   have hXR : (X + R) ^ 2 ≤ 2 * X ^ 2 + 2 * R ^ 2 := by
-    have e : 2 * X ^ 2 + 2 * R ^ 2 - (X + R) ^ 2 = (X - R) ^ 2 := by ring
     linarith [sq_nonneg (X - R)]
   have hX2 : X ^ 2 ≤ a * κ * (L + 1 / 264) ^ 2 := by
     have e1 : X ^ 2 = a * κ * (L + 2 * q * (1 / D)) ^ 2 := by
@@ -214,9 +212,6 @@ theorem theta2_sharp (htr : (Setting.stepMat B).trace.re = d) (hd : 16 ≤ d)
     have hl0 : 0 ≤ lam := by rw [hlam_def]; positivity
     rw [abs_of_nonneg hl0]
     rw [hlam_def, div_le_div_iff₀ (by positivity) hD0]
-    have : κ * ((d : ℝ) - 3) * d ≤ κ * d * d := by
-      apply mul_le_mul_of_nonneg_right _ hD0.le
-      exact mul_le_mul_of_nonneg_left (by linarith) hκ0
     nlinarith
   have hzb : |PP - OneStep.zeta B m - lam| ≤ 2 * q * (κ / (d : ℝ) ^ 2)
       + 3 * (33 / 32 * ε ^ 2) * (κ * ((m : ℝ) - 1) / d) := by

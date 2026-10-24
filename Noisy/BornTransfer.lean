@@ -286,7 +286,6 @@ theorem Wy_fst_le_exp (K : ι → Matrix (Fin d) (Fin d) ℂ) (hd : 2 ≤ d) (hL
 theorem Wy_snd_le (K : ι → Matrix (Fin d) (Fin d) ℂ) (hd : 2 ≤ d) (hL : (Lst K).trace.re = d) (t : ℕ) :
     (Wy K t).2 ≤ ((d : ℝ) - 1) * (Wy K t).1 := by
   obtain ⟨h1, h2, -⟩ := theoremN1 d hd ι K hL t
-  have hdR : (0 : ℝ) < d := Nat.cast_pos.mpr (by omega)
   have hc1 : Continuous fun V : Fin t → U d => (chain K t 1 V).trace.re :=
     Complex.continuous_re.comp (continuous_chain_one K t).matrix_trace
   have hc2 : Continuous fun V : Fin t → U d => (chain K t 1 V * chain K t 1 V).trace.re :=
@@ -312,7 +311,6 @@ theorem Wy_fst_le_exp_crude (K : ι → Matrix (Fin d) (Fin d) ℂ) (hd : 2 ≤ 
   have hc : epsK K * ((d : ℝ) - 1) = vF K / ((d : ℝ) + 1) := by
     unfold epsK
     have h1 : (d : ℝ) - 1 ≠ 0 := by linarith
-    have h2 : (d : ℝ) + 1 ≠ 0 := by linarith
     rw [show (d : ℝ) ^ 2 - 1 = ((d : ℝ) - 1) * ((d : ℝ) + 1) by ring]
     field_simp
   have hc0 : 0 ≤ epsK K * ((d : ℝ) - 1) := mul_nonneg (epsK_nonneg K hd) (by linarith)
@@ -320,7 +318,6 @@ theorem Wy_fst_le_exp_crude (K : ι → Matrix (Fin d) (Fin d) ℂ) (hd : 2 ≤ 
   induction t with
   | zero => simp [Wy]
   | succ t ih =>
-    have hW0 : 0 ≤ (Wy K t).1 := by linarith [one_le_Wy_fst K hd hL t]
     have hy := Wy_snd_le K hd hL t
     calc (Wy K (t + 1)).1 = (Wy K t).1 + epsK K * (Wy K t).2 := rfl
       _ ≤ (Wy K t).1 * (1 + epsK K * ((d : ℝ) - 1)) := by

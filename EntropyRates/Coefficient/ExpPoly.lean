@@ -187,13 +187,9 @@ theorem Term.hasSum (T : Term) (ξ ι : ℝ) :
         rw [hpq]
         have : ((p + q).choose q : ℚ) ≠ 0 := by
           exact_mod_cast (Nat.choose_pos (by omega)).ne'
-        have := Nat.factorial_ne_zero p
-        have := Nat.factorial_ne_zero q
         field_simp
       simp only [Function.comp_apply, hc]
       push_cast
-      have := Nat.factorial_ne_zero p
-      have := Nat.factorial_ne_zero q
       field_simp
       ring
     · unfold Term.eval

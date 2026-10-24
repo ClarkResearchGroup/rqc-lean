@@ -107,7 +107,6 @@ theorem pm1F_bounds_crude {e u : ℝ} (he : e < 1) (hu : |u| ≤ e) :
     have : (1 - e) ^ 2 ≤ 1 := by nlinarith
     nlinarith
   have h4 : u ^ 4 ≤ e ^ 2 * u ^ 2 := by
-    have := mul_le_mul_of_nonneg_right hu2 (sq_nonneg u)
     nlinarith
   calc u ^ 4 / (12 * (1 - e)) ≤ e ^ 2 * u ^ 2 / (12 * (1 - e)) :=
         div_le_div_of_nonneg_right h4 (by positivity)
@@ -213,7 +212,6 @@ theorem m1P_rel {k : ℕ} (hd : 3 ≤ k + 1) (c : Fin (k + 1) → ℝ) (hc0 : �
         - (1 / 6 : ℝ) * pm1u c U ^ 3) haarU := i12.sub i3
     rw [integral_add i123 i4, integral_sub i12 i3, integral_add i1 i2,
       integral_const_mul, integral_const_mul, hE1, hE2, hE3, ← hB]
-    have hd0 : (d : ℝ) ≠ 0 := by positivity
     field_simp
     ring
   refine ⟨(-(p c 3 / (3 * d * (d + 1) * (d + 2))) + B) / A, ?_, ?_⟩
@@ -264,7 +262,6 @@ theorem ρ₁P_term {d : ℕ} (hd : 1 ≤ d) (c : Fin d → ℝ) (hε : ε c ≤
   have hX5 : X ≤ e ^ 2 / 5 := by
     rw [hX]
     apply div_le_div_of_nonneg_left (sq_nonneg _) (by norm_num)
-    have : (32 / 33 : ℝ) ^ 3 ≤ (1 - e) ^ 3 := pow_le_pow_left₀ (by norm_num) h1e 3
     nlinarith
   have hX0 : 0 ≤ X := by rw [hX]; have : 0 < 1 - e := by linarith
                          positivity

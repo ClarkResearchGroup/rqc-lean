@@ -112,8 +112,7 @@ theorem Dhat_mul_Zsq (t : ℕ) (U : Fin t → Rqc.UG d) :
   rcases Nat.eq_zero_or_pos d with hd0 | hd
   · subst hd0
     simp [Walk.Dhat, Walk.Z, Rqc.specSum]
-  · have hdne : (d : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hd.ne'
-    unfold Walk.Dhat Walk.Z
+  · unfold Walk.Dhat Walk.Z
     field_simp
 
 end process

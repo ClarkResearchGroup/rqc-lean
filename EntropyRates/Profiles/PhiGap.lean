@@ -164,16 +164,11 @@ lemma xi_facts {τ : ℝ} (hτ : 1 < τ) : 0 ≤ xi τ ∧ xi τ ≤ 1 ∧
   set s := √(τ ^ 2 + 8) with hs_def
   have hs0 : 0 ≤ s := Real.sqrt_nonneg _
   have hs2 : s ^ 2 = τ ^ 2 + 8 := Real.sq_sqrt (by positivity)
-  have hτ0 : 0 < τ := by linarith
   have h2τ : 0 < 2 * τ := by linarith
   have hξ : 2 * τ * xi τ = τ + 4 - s := by unfold xi; rw [← hs_def]; field_simp
   have hsτ : τ ≤ s := by nlinarith
-  have hq : ∀ x, -4 * (-τ ^ 2 * x ^ 2 + (τ ^ 2 + 4 * τ) * x - 2 * (1 + τ)) =
-      (2 * τ * x - τ - 4 + s) * (2 * τ * x - τ - 4 - s) := by
-    intro x; nlinarith [hs2]
   refine ⟨?_, ?_, ?_, ?_⟩
-  · have : 0 ≤ 2 * τ * xi τ := by rw [hξ]; nlinarith
-    by_contra h; push Not at h; nlinarith
+  · by_contra h; push Not at h; nlinarith
   · by_contra h; push Not at h
     have : 2 * τ < 2 * τ * xi τ := by nlinarith
     rw [hξ] at this; nlinarith
@@ -181,14 +176,12 @@ lemma xi_facts {τ : ℝ} (hτ : 1 < τ) : 0 ≤ xi τ ∧ xi τ ≤ 1 ∧
     unfold f2
     apply mul_nonpos_of_nonpos_of_nonneg _ (exp_pos _).le
     have hA : 2 * τ * x - τ - 4 + s ≤ 0 := by nlinarith [mul_le_mul_of_nonneg_left hx h2τ.le]
-    have := hq x
     nlinarith [mul_nonneg_of_nonpos_of_nonpos hA (by linarith : 2 * τ * x - τ - 4 - s ≤ 0)]
   · intro x hx hx1
     unfold f2
     apply mul_nonneg _ (exp_pos _).le
     have hA : 0 ≤ 2 * τ * x - τ - 4 + s := by nlinarith [mul_le_mul_of_nonneg_left hx h2τ.le]
     have hB : 2 * τ * x - τ - 4 - s ≤ 0 := by nlinarith
-    have := hq x
     nlinarith [mul_nonpos_of_nonneg_of_nonpos hA hB]
 
 /-- `∫₀¹ max(f'',0) ≤ 1` and `∫₀¹ min(f'',0) ≥ −2` -/
@@ -298,14 +291,12 @@ lemma trap_bounds {τ : ℝ} (hτ : 0 < τ) (n : ℕ) :
       apply sum_le_sum; intro i _
       have := cell_lower τ (x i) (x (i + 1)) (hmono i)
       rwa [hstep] at this
-    have := mul_le_mul_of_nonneg_left hlow (sq_nonneg D)
     nlinarith
   · have hup : Sf / D - phiC τ / τ ≤ (1 / D) ^ 2 / 8 * ∫ t in (0:ℝ)..1, max (f2 τ t) 0 := by
       rw [hcells, ← hint _ (by fun_prop), mul_sum]
       apply sum_le_sum; intro i _
       have := cell_upper τ (x i) (x (i + 1)) (hmono i)
       rwa [hstep] at this
-    have := mul_le_mul_of_nonneg_left hup (sq_nonneg D)
     nlinarith
 
 /-! ### The correction term `Q` -/
@@ -351,7 +342,6 @@ lemma sumB_sub_Sw_ge {τ : ℝ} (hτ : 0 < τ) (n : ℕ) :
       ∑ j ∈ Icc 1 n, ((n : ℝ) + 1 - j) * ((n : ℝ) + 1 - 2 * j) *
         exp (-τ * j / ((n : ℝ) + 1)) := by
   set D : ℝ := (n : ℝ) + 1 with hD_def
-  have hD : 0 < D := by positivity
   rw [← sum_sub_distrib, ← sum_Icc_sq, mul_sum]
   apply sum_le_sum
   intro j _
@@ -379,7 +369,6 @@ lemma phi_identity (τ : ℝ) (n : ℕ) (hn : 2 ≤ n) :
   have hn' : (2 : ℝ) ≤ n := by exact_mod_cast hn
   have hD : 0 < D := by positivity
   have hD4 : D ^ 2 - 4 ≠ 0 := by nlinarith
-  have hD2 : D + 2 ≠ 0 := by linarith
   have hterm : ∀ j ∈ Icc 1 n, τ / D ^ 2 * ((D - j) * ((D * j - 2) / (D ^ 2 - 4)) *
       exp (-τ * j / D)) = τ / D * f τ (j / D) - τ / (D ^ 2 - 4) * (2 / D ^ 3) *
         ((D - j) * (D - 2 * j) * exp (-τ * j / D)) := by
@@ -412,7 +401,6 @@ theorem abs_Phi_add_phiC_le (d : ℕ) (hd : 16 ≤ d) (τ : ℝ) (hτ : 0 < τ) 
   set Sw := ∑ j ∈ Icc 1 n, (D - j) * (D - 2 * j) * exp (-τ * j / D)
   have hn' : (15 : ℝ) ≤ n := by exact_mod_cast hn
   have hD16 : 16 ≤ D := by linarith
-  have hD : 0 < D := by linarith
   have hD4 : 0 < D ^ 2 - 4 := by nlinarith
   set a := D ^ 2 * (Sf / D - phiC τ / τ) with ha
   set Q := 2 / D ^ 3 * (D * (D - 1) * (D - 2) / 6 - Sw) with hQ
@@ -442,7 +430,6 @@ theorem abs_Phi_add_phiC_le (d : ℕ) (hd : 16 ≤ d) (τ : ℝ) (hτ : 0 < τ) 
     have h3 : 2 / D * (-(1 / 4) * ((D - 1) * D * (2 * D - 1) / 6)) =
         -((D - 1) * (2 * D - 1)) / 12 := by field_simp; ring
     nlinarith
-  have hτ0 : τ ≠ 0 := hτ.ne'
   have hX : -(τ * Sf / D + τ / (D ^ 2 - 4) * Q) + phiC τ =
       -(τ / D ^ 2 * (a + Q * D ^ 2 / (D ^ 2 - 4))) := by
     rw [ha]; field_simp; ring

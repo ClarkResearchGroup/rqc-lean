@@ -275,7 +275,6 @@ theorem IsHier.one_le (hv : 0 ≤ v) (hγ : 0 ≤ γ) (hm : IsHier v γ m) :
         have hB1 : hB (fun j => m j s) (k + 2) = -((k : ℝ) + 2) * (m (k + 2) s - m (k + 1) s) := by
           rw [hB_succ]; push_cast; ring
         rw [hB1]
-        have h1 : 0 ≤ v * hA (fun j => m j s) (k + 2) := mul_nonneg hv hA0
         have h2 : 0 ≤ γ * ((k : ℝ) + 2) * (m (k + 1) s - 1) :=
           mul_nonneg (mul_nonneg hγ (by positivity)) (by linarith)
         nlinarith
@@ -305,8 +304,6 @@ theorem IsHier.le_succ (hv : 0 ≤ v) (hγ : 0 ≤ γ) (hm : IsHier v γ m) :
         have hB2 : hB (fun j => m j s) (k + 1) = -((k : ℝ) + 1) * (m (k + 1) s - m k s) := by
           rw [hB_succ]
         rw [hB1, hB2]
-        have h2 : 0 ≤ v * (hA (fun j => m j s) (k + 1 + 1) - hA (fun j => m j s) (k + 1)) :=
-          mul_nonneg hv (by linarith)
         have h3 : 0 ≤ γ * ((k : ℝ) + 1) * (m (k + 1) s - m k s) :=
           mul_nonneg (mul_nonneg hγ (by positivity)) (by linarith)
         nlinarith
@@ -347,8 +344,6 @@ theorem IsHier.le_of_super (hv : 0 ≤ v) (hγ : 0 ≤ γ) (hm : IsHier v γ m) 
         rw [e] at hsp
         push_cast at hsp
         rw [hB1]
-        have h2 : 0 ≤ v * (hA (fun j => S j s) (k + 2) - hA (fun j => m j s) (k + 2)) :=
-          mul_nonneg hv (by linarith)
         have h3 : 0 ≤ γ * ((k : ℝ) + 2) * (S (k + 1) s - m (k + 1) s) :=
           mul_nonneg (mul_nonneg hγ (by positivity)) (by linarith)
         nlinarith
@@ -393,7 +388,6 @@ theorem hA_expSup (v s : ℝ) (k : ℕ) :
   rw [sum_mul]
   refine sum_congr rfl fun i hi => ?_
   rw [Finset.mem_range] at hi
-  have hi' : i ≤ k := by omega
   rw [show k + 1 - i - 1 = k - i by omega]
   have hc : ((k + 1 - i : ℕ) : ℝ) = (k : ℝ) + 1 - i := by
     rw [Nat.cast_sub (by omega)]; push_cast; ring
@@ -420,7 +414,6 @@ theorem expSup_le_succ {v : ℝ} (hv : 0 ≤ v) (n : ℕ) {s : ℝ} (hs : 0 ≤ 
       exact_mod_cast catalan_le_succ k
   have h2 : Real.exp (n * v * s) ≤ Real.exp (((n + 1 : ℕ) : ℝ) * v * s) :=
     Real.exp_le_exp.2 (by push_cast; nlinarith [mul_nonneg hv hs])
-  have h3 : (0 : ℝ) ≤ catalan (n - 1) := Nat.cast_nonneg _
   rw [show n + 1 - 1 = n from rfl]
   exact mul_le_mul h1 h2 (Real.exp_pos _).le (Nat.cast_nonneg _)
 
@@ -472,7 +465,6 @@ theorem IsHier.le_four_exp (hv : 0 ≤ v) (hγ : 0 ≤ γ) (hm : IsHier v γ m) 
   refine (hm.le_exp hv hγ n s hs).trans ?_
   unfold expSup
   refine mul_le_mul (catalan_le_four_pow' _) (Real.exp_le_exp.2 ?_) (Real.exp_pos _).le (by positivity)
-  have : (0 : ℝ) ≤ n := Nat.cast_nonneg n
   nlinarith
 
 /-- every solution agrees with the explicit one on `[0, ∞)` -/

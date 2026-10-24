@@ -94,7 +94,6 @@ theorem entropy_b_of_moments (h : TheoremA_b) : TheoremA_entropy_b := by
     have hθ' : θ₀ * (vRate (kraus (B n) (K n)) * t) ≤ 2 * (gRate (kraus (B n) (K n)) * t) := by
       have := mul_le_mul_of_nonneg_right (hθ n) ht0
       linarith
-    have := hp
     refine ⟨hp, h0, ?_, hmom, hhier.2.2.1 1⟩
     refine SpectralConvergence.measure_Ioi_eq_zero_of_moments (A := 1) h0 hR.le hmom
       (fun k => hhier.one_le hτ hl k 1 zero_le_one) (fun k => ?_)
@@ -125,7 +124,6 @@ theorem entropy_a_of_moments (h : TheoremA_a) : TheoremA_entropy_a := by
     obtain ⟨hp, h0, hmom⟩ := hμ _ _ hτ hl
     have hhier := hm _ _ hτ hl
     have hτT : vRate (kraus (B n) (K n)) * t * 1 ≤ T := by linarith
-    have := hp
     refine ⟨hp, h0, ?_, hmom, hhier.2.2.1 1⟩
     refine SpectralConvergence.measure_Ioi_eq_zero_of_moments (A := 1) h0 hR.le hmom
       (fun k => hhier.one_le hτ hl k 1 zero_le_one) (fun k => ?_)

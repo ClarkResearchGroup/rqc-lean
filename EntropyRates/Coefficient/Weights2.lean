@@ -44,7 +44,6 @@ variable {k : ℕ}
 private def w2Pa (K a : ℕ) (n : ℝ) : ℝ := ∏ p : Fin K, (n + (p : ℝ) + a) / ((p : ℝ) + a)
 
 private theorem w2Pa_one (K a : ℕ) (ha : 1 ≤ a) : w2Pa K a 1 = ((K : ℝ) + a) / a := by
-  have ha' : (1 : ℝ) ≤ a := by exact_mod_cast ha
   unfold w2Pa
   induction K with
   | zero => simp; field_simp
@@ -76,7 +75,6 @@ private theorem w2Pa_hasDerivAt (K a : ℕ) (ha : 1 ≤ a) :
   have hne : ∀ p ∈ (Finset.univ : Finset (Fin K)),
       (fun n : ℝ => (n + (p : ℝ) + a) / ((p : ℝ) + a)) 1 ≠ 0 := by
     intro p _
-    have : (0 : ℝ) ≤ p := by positivity
     simp only
     exact div_ne_zero (by linarith) (by linarith)
   have h := w2_hasDerivAt_prod _ _ _ 1 hf hne
@@ -87,7 +85,6 @@ private theorem w2Pa_hasDerivAt (K a : ℕ) (ha : 1 ≤ a) :
   rw [hv, ← EulerMaclaurin.sum_inv_add]
   congr 1
   refine Finset.sum_congr rfl fun p _ => ?_
-  have : (0 : ℝ) ≤ p := by positivity
   field_simp
   ring
 

@@ -49,7 +49,6 @@ theorem etab_le {d : ℕ} (hd : 16 ≤ d) (c : Fin d → ℝ) (hε : Rqc.PowerSu
     (hp2 : 0 < Rqc.PowerSums.p c 2) :
     0 ≤ etab d c ∧ etab d c ≤ Rqc.PowerSums.ε c + 2.1 * Rqc.PowerSums.ε c ^ 2 ∧ etab d c ≤ 0.0323 := by
   obtain ⟨hc0, hc⟩ := cE_le hd c hε
-  have hε0 : 0 ≤ Rqc.PowerSums.ε c := Rqc.PowerSums.eps_nonneg c
   have hq0 : 0 ≤ Coefficient.qq c := div_nonneg (abs_nonneg _) hp2.le
   have hq : Coefficient.qq c ≤ Rqc.PowerSums.ε c := (div_le_iff₀ hp2).mpr (Rqc.PowerSums.abs_p3_le c)
   unfold etab
@@ -96,7 +95,6 @@ theorem drift_exp_taylor2 (s : ℝ) : |exp s - 1 - s| ≤ s ^ 2 * exp |s| / 2 :=
         · funext z; simp
         · norm_num [id]; try ring)
       (fun x hx => by have : (0 : ℝ) < x := hx; positivity) (by simp) (by simp) hs
-    have h3 : 0 ≤ s ^ 2 * exp s / 2 - (exp s - 1 - s) := this
     linarith
   · have hy : 0 ≤ -s := by linarith
     have := Rqc.nonneg_of_deriv2_nonneg (a := 0) le_rfl
@@ -123,7 +121,6 @@ theorem drift_exp_taylor2 (s : ℝ) : |exp s - 1 - s| ≤ s ^ 2 * exp |s| / 2 :=
     have h2 : s ^ 2 / 2 ≤ s ^ 2 * exp |s| / 2 := by
       have := mul_le_mul_of_nonneg_left h1 (sq_nonneg s)
       linarith
-    have : (-s) ^ 2 = s ^ 2 := by ring
     linarith
 
 end scalar
@@ -149,7 +146,6 @@ theorem zeta_exact (htr : (Setting.stepMat B).trace.re = d) (hd : 3 ≤ d)
   have hmc : ((m - 1 : ℕ) : ℝ) = (m : ℝ) - 1 := by
     rw [Nat.cast_sub (by omega), Nat.cast_one]
   rw [hmc] at hG1 hI'
-  have hε0 := Rqc.PowerSums.eps_nonneg c
   have hd' : (3 : ℝ) ≤ d := by exact_mod_cast hd
   have hm' : (2 : ℝ) ≤ m := by exact_mod_cast hm
   have hd21 : (0 : ℝ) < (d : ℝ) ^ 2 - 1 := by nlinarith
@@ -165,10 +161,6 @@ theorem zeta_exact (htr : (Setting.stepMat B).trace.re = d) (hd : 3 ≤ d)
     unfold qs sig
     have h1 : (d : ℝ) - 2 ≠ 0 := by linarith
     have h2 : (d : ℝ) - 1 ≠ 0 := by linarith
-    have h3 : (d : ℝ) + 1 ≠ 0 := by linarith
-    have h4 : (d : ℝ) + 2 ≠ 0 := by linarith
-    have h5 : (d : ℝ) ^ 2 - 1 ≠ 0 := hd21.ne'
-    have h6 : (d : ℝ) ^ 2 - 4 ≠ 0 := hd24.ne'
     field_simp
     ring
   rw [← hAeq] at hG1 hI'
@@ -224,7 +216,6 @@ theorem zeta_log_drift (htr : (Setting.stepMat B).trace.re = d) (hd : 3 ≤ d)
     exact mul_le_mul_of_nonneg_left hη ha.le
   have hy12 : |y| ≤ 1 / 2 := by
     refine hyabs.trans ?_
-    have : 1 + ρ ≤ 2 := by linarith
     nlinarith
   have hy1 : -1 / 2 ≤ y := by have := (abs_le.mp hy12).1; linarith
   have hpos : 0 < 1 + y := by linarith
@@ -335,7 +326,6 @@ theorem g1_exact {k : ℕ} (B : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ)
   set d : ℝ := ((k + 1 : ℕ) : ℝ) with hdd
   have hd' : (3 : ℝ) ≤ d := by rw [hdd]; exact_mod_cast hd
   have hε1 : Rqc.PowerSums.ε c < 1 := by linarith
-  have hε0 : 0 ≤ Rqc.PowerSums.ε c := norm_nonneg c
   set A : ℝ := Rqc.PowerSums.κ (k + 1) c * (d - 1) / (2 * d ^ 2) with hA
   have hAeq : A = Rqc.PowerSums.p c 2 / (2 * d * ((d : ℝ) + 1)) := OneStep.pm1_kappa_form (by omega) c
   have hApos : 0 < A := by rw [hAeq]; positivity
@@ -384,7 +374,6 @@ theorem g1_exact {k : ℕ} (B : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ)
         - (1 / 6 : ℝ) * OneStep.pm1u c U ^ 3) Rqc.haarU := i12.sub i3
     rw [integral_add i123 i4, integral_sub i12 i3, integral_add i1 i2,
       integral_const_mul, integral_const_mul, hE1, hE2, hE3, ← hB]
-    have hd0 : (d : ℝ) ≠ 0 := by positivity
     field_simp
     ring
   refine ⟨Bi / A, div_nonneg hB0 hApos.le, ?_, ?_⟩
@@ -395,7 +384,6 @@ theorem g1_exact {k : ℕ} (B : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ)
         field_simp; ring
   · rw [hg, hAeq]
     unfold qs
-    have hd0 : (d : ℝ) ≠ 0 := by positivity
     field_simp
 
 end FirstOrderTerm

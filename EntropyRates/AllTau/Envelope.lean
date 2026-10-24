@@ -43,10 +43,6 @@ theorem Rc_le (τ : ℝ) (hτ : 0 ≤ τ) : Rc τ ≤ 126 * (1 + τ) ^ 3 * Real.
     calc √(AllTau.yT τ) ≤ √(4.0895 * (1 + τ) ^ 2) := h1
       _ = √(4.0895:ℝ) * (1 + τ) := h2
       _ ≤ 2.0223 * (1 + τ) := by nlinarith [h3]
-  have hsT_nonneg : (0:ℝ) ≤ Coefficient.sT τ := by
-    unfold Coefficient.sT; nlinarith [Real.sqrt_nonneg τ]
-  have hyT_nonneg : (0:ℝ) ≤ AllTau.yT τ := by
-    unfold AllTau.yT; exact mul_nonneg hsT_nonneg h1_19_nonneg
   have hyTsqrt_le : AllTau.yT τ * √(AllTau.yT τ) ≤ 8.271 * (1 + τ) ^ 3 := by
     have h := mul_le_mul hyT_le hsqrt_yT_le (Real.sqrt_nonneg _)
       (by positivity : (0:ℝ) ≤ 4.0895 * (1 + τ) ^ 2)
@@ -163,9 +159,7 @@ theorem d4_coeff_le (τ L : ℝ) (hτ : 0 ≤ τ) (hL : 0 ≤ L) :
 theorem alltau_scalar (d τ : ℝ) (hd : 16 ≤ d) (hτd : d < 8 * τ) :
     Real.log (8 * τ) + 1 / 165 + 11 / 24 * (1 + τ) ^ 2 / d ^ 2
       ≤ 1300 * (1 + τ) ^ 3 * Real.log (2 + τ) / d ^ 3 := by
-  have hd0 : (0:ℝ) < d := by linarith
   have hτ0 : (0:ℝ) < τ := by linarith
-  have h1τpos : (0:ℝ) < 1 + τ := by linarith
   have hd3pos : (0:ℝ) < d ^ 3 := by positivity
   have hd2pos : (0:ℝ) < d ^ 2 := by positivity
   set lam := Real.log (2 + τ) with hlamdef

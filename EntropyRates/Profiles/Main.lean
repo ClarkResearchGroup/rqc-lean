@@ -76,10 +76,8 @@ theorem main_eps2_all (hB : IsUnit B.det) (htr : (stepMat B).trace.re = d) (hd :
     -- version of `FirstOrderTerm.Rprime_le` absorbing `τ²/(8d)`.
     have h := main_eps2_phi B hB htr hd hε hp2 t ht hτd
     simp only at h
-    have hd4 : (0 : ℝ) < (d : ℝ) ^ 4 := by positivity
     have hamgm_key : ε ^ 2 / 2 + τ ^ 2 / (8 * (d : ℝ) ^ 4) - τ * ε / (2 * (d : ℝ) ^ 2)
         = (2 * ε * (d : ℝ) ^ 2 - τ) ^ 2 / (8 * (d : ℝ) ^ 4) := by
-      have hdne : (d : ℝ) ≠ 0 := hd0.ne'
       field_simp
       ring
     have hamgm : τ * ε / (2 * (d : ℝ) ^ 2) ≤ ε ^ 2 / 2 + τ ^ 2 / (8 * (d : ℝ) ^ 4) := by
@@ -109,7 +107,6 @@ theorem main_eps2_all (hB : IsUnit B.det) (htr : (stepMat B).trace.re = d) (hd :
       linarith [hτ2bound, hτle1τ5, hRprime_le']
     have heq2 : τ ^ 2 / (8 * (d : ℝ) ^ 4) + FirstOrderTerm.Rprime τ / (d : ℝ) ^ 3
         = (τ ^ 2 / (8 * (d : ℝ)) + FirstOrderTerm.Rprime τ) / (d : ℝ) ^ 3 := by
-      have hdne : (d : ℝ) ≠ 0 := hd0.ne'
       field_simp
     have hfinal2 : τ ^ 2 / (8 * (d : ℝ) ^ 4) + FirstOrderTerm.Rprime τ / (d : ℝ) ^ 3
         ≤ 490 * (1 + τ) ^ 5 / (d : ℝ) ^ 3 := by
@@ -128,7 +125,6 @@ theorem main_eps2_all (hB : IsUnit B.det) (htr : (stepMat B).trace.re = d) (hd :
       have hstepA : (490 / 512 : ℝ) * (1 + τ) ^ 2 ≤ 490 * (1 + τ) ^ 5 / (8 * τ) ^ 3 := by
         have heq1 : (490 : ℝ) * (1 + τ) ^ 5 / (8 * τ) ^ 3
             = (490 / 512) * (1 + τ) ^ 2 * ((1 + τ) ^ 3 / τ ^ 3) := by
-          have hτne : τ ≠ 0 := ne_of_gt hτ0
           field_simp
           ring
         rw [heq1]
@@ -173,8 +169,6 @@ theorem main_eps2_all (hB : IsUnit B.det) (htr : (stepMat B).trace.re = d) (hd :
       exact Rqc.PowerSums.abs_p3_le _
     have hqsphi : |qs * Profiles.phiC τ| ≤ 1 / 165 := by
       rw [abs_mul, abs_of_nonneg hphinn]
-      have h1 : |qs| * Profiles.phiC τ ≤ ε * (1 / 5) :=
-        mul_le_mul hqsabs hphile hphinn (le_trans (abs_nonneg _) hqsabs)
       nlinarith [hε]
     have hgd2 : Coefficient.g τ / (d : ℝ) ^ 2 ≤ Coefficient.g τ / 256 :=
       div_le_div_of_nonneg_left hgnn (by norm_num) hd2ge256

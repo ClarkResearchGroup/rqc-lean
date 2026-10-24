@@ -262,8 +262,6 @@ theorem D_split (hT : 0 < Tr F) (hY' : (Fᴴ * (1 + C') * F).PosDef) (hY : (Fᴴ
   simp only [Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_add, Matrix.add_mul, Matrix.mul_smul,
     Matrix.smul_mul, Matrix.mul_one, real_smul_eq, smul_sub, smul_add, smul_smul, neg_add, neg_sub,
     smul_neg]
-  have hT0 : (T : ℂ) ≠ 0 := by exact_mod_cast hT.ne'
-  have hT0' : (T' : ℂ) ≠ 0 := by exact_mod_cast hT'.ne'
   ext i j
   simp only [Matrix.add_apply, Matrix.sub_apply, Matrix.neg_apply, Matrix.smul_apply, smul_eq_mul]
   push_cast
@@ -282,7 +280,6 @@ theorem FLmF (hT : 0 < Tr F) (hY : (Fᴴ * F).PosDef) :
   set L := mlog (Fᴴ * F)
   simp only [Matrix.mul_add, Matrix.add_mul, Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_one,
     real_smul_eq, smul_add, smul_smul, smul_neg]
-  have hT0 : (T : ℂ) ≠ 0 := by exact_mod_cast hT.ne'
   ext i j
   simp only [Matrix.add_apply, Matrix.neg_apply, Matrix.smul_apply, smul_eq_mul]
   push_cast
@@ -383,9 +380,7 @@ theorem Drel_frame_le (hd : 0 < d) (hF : IsUnit F.det) (hC : C'.IsHermitian) {ε
   have htr : ρ.trace.re = 1 := by
     rw [hρ, trace_smul, Complex.real_smul, Complex.re_ofReal_mul]
     exact inv_mul_cancel₀ hT.ne'
-  have hT0 : (T : ℂ) ≠ 0 := by exact_mod_cast hT.ne'
   have ha0 : (1 + (a : ℂ)) ≠ 0 := by exact_mod_cast ha1.ne'
-  have hr0 : (r : ℂ) ≠ 0 := by exact_mod_cast hr.ne'
   -- Loewner sandwich `ρ/r ⪯ ρ′ ⪯ rρ`
   have hup : (r • ρ - ρ').PosSemidef := by
     have e : r • ρ - ρ' = Fᴴ * (T'⁻¹ • ((r * (1 + a) - 1 - ε) • (1 : Mat) + (ε • (1 : Mat) - C'))) * F := by
@@ -477,10 +472,6 @@ theorem Drel_frame_le (hd : 0 < d) (hF : IsUnit F.det) (hC : C'.IsHermitian) {ε
     have hYρ : Fᴴ * F = T • ρ := by rw [hρ, smul_smul, mul_inv_cancel₀ hT.ne', one_smul]
     rw [hYρ, Matrix.smul_mul, trace_smul, Complex.real_smul, Complex.re_ofReal_mul]
     exact mul_le_mul_of_nonneg_left hΞsq hT.le
-  have ht3a : 0 ≤ (Γ * C' * C').trace.re - a ^ 2 := by
-    have := Rqc.frobSq_nonneg (Fᴴ * X)
-    rw [hP] at this
-    exact nonneg_of_mul_nonneg_right (by linarith) hT
   have hbd : Real.sqrt (Rqc.frobSq (Fᴴ * X)) * Real.sqrt (Rqc.frobSq (Ξ * Fᴴ))
       ≤ T * (δ * Real.sqrt ((Γ * C' * C').trace.re)) := by
     rw [hP]
@@ -587,7 +578,6 @@ theorem hs_Dinc_le (hd : 0 < d) {F C' : Mat} (hF : IsUnit F.det) (hC : C'.IsHerm
   have hWb : Rqc.hs (Wlog F C') ≤ K * Real.sqrt t1 := hW
   have hsq : 0 ≤ Real.sqrt q := Real.sqrt_nonneg _
   have hsG : 0 ≤ Real.sqrt G := Real.sqrt_nonneg _
-  have hs1 : 0 ≤ Real.sqrt t1 := Real.sqrt_nonneg _
   have hs3 : 0 ≤ Real.sqrt t3 := Real.sqrt_nonneg _
   have e1 : κ * Rqc.hs (Wlog F C') ≤ K * (K * Real.sqrt t1) :=
     mul_le_mul hκK hWb (Rqc.hs_nonneg _) hK0

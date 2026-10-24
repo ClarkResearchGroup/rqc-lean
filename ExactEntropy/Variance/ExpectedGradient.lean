@@ -155,7 +155,6 @@ theorem propA_S (hd : 0 < d) (hP : PoincareU d) (t : ℕ) :
     pvar t (Rqc.vnEntropy ∘ Walk.X B t) ≤
       8 * t * ε ^ 2 / ((1 - ε) ^ 2 * d) * ∫ V, Rqc.vnGradSq (Walk.X B t V) ∂Walk.P t := by
   have hε1 : ε < 1 := by linarith
-  have h1ε : 0 < 1 - ε := by linarith
   have hB := isUnit_det_of_BB hε1 hBB hlo
   rw [var_telescope_W WinReg_Sm hB t]
   set c := 2 / (d : ℝ) * (2 * ε / (1 - ε)) ^ 2

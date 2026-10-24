@@ -69,7 +69,6 @@ theorem K_le (τ : ℝ) (hτ : 0 ≤ τ) :
     rw [abs_le]
     constructor <;> nlinarith [mul_nonneg h0.le hpoly, mul_le_mul_of_nonneg_right h1 hpoly]
   have h2 : (1 - exp (-τ)) * τ^3 ≤ τ^3 := by nlinarith [pow_nonneg hτ 3]
-  have h3 : 0 ≤ τ^3 := pow_nonneg hτ 3
   nlinarith
 
 /-! ## The analytic terms -/
@@ -93,8 +92,6 @@ theorem poly_final (τ L : ℝ) (hτ : 0 ≤ τ) (hL : 2.77 ≤ L) :
   have hq : 0 ≤ 1 + 3*τ + 0.73*τ^2 + τ^3 := by positivity
   have h1 : 2.77 * (1 + 3*τ + 0.73*τ^2 + τ^3) ≤ L * (1 + 3*τ + 0.73*τ^2 + τ^3) :=
     mul_le_mul_of_nonneg_right hL hq
-  have h2 : 0 ≤ 2.58 + 4.98*τ - 1.16*τ^2 + 1.42*τ^3 := by
-    nlinarith [sq_nonneg (τ - 0.41), mul_nonneg hτ (sq_nonneg (τ - 0.41))]
   nlinarith
 
 /-- All terms of eq:mainsimple other than the ‖C‖-channel term are at most
@@ -117,15 +114,12 @@ theorem analytic_terms (d τ ε : ℝ) (hd : 16 ≤ d) (hτ : 0 ≤ τ) (hτd : 
   -- since d ≥ 16 and τ ≤ d/8: τ⁴/d⁴ ≤ τ³/(8 d³) ≤ τ³/(128 d²), τ⁵/d⁴ ≤ τ³/(64 d²),
   -- and (12 + 6τ + 3τ² + τ³)/d⁴ ≤ (12 + 6τ + 3τ² + τ³)/(256 d²).
   have hτ3 : 0 ≤ τ^3 := by positivity
-  have hτd' : 8*τ ≤ d := by linarith
   have hK2 : EulerMaclaurin.K τ / d^4 ≤ 1e-3 * (1+τ)^3 / d^2 := by
     rw [div_le_div_iff₀ hd4 hd2]
     have hd2' : 256 ≤ d^2 := by nlinarith
-    have hK' : EulerMaclaurin.K τ ≤ (12 + 6*τ + 3*τ^2 + τ^3 + τ^4/4 + τ^5/5) / 720 + (4/3)*τ^3 / 720 := hK
     have hτ4 : τ^4 ≤ τ^3 * d / 8 := by nlinarith
     have hτ5 : τ^5 ≤ τ^3 * d^2 / 64 := by nlinarith [pow_nonneg hτ 3, sq_nonneg τ]
     have hcube : 0 ≤ (1+τ)^3 := by positivity
-    have hpoly : 12 + 6*τ + 3*τ^2 + τ^3 ≤ 12 * (1+τ)^3 := by nlinarith [sq_nonneg τ, mul_nonneg hτ (sq_nonneg τ)]
     nlinarith [mul_le_mul_of_nonneg_left hd2' hcube, mul_nonneg hτ3 hd0.le, mul_nonneg hτ3 hd2.le]
   have hε' : τ * ε / d^2 ≤ (τ / 33) / d^2 := by
     apply div_le_div_of_nonneg_right _ hd2.le
@@ -176,13 +170,11 @@ theorem cPivot_le (ε κ ρ : ℝ) (hε : ε ≤ 1/33) (hκ0 : 0 ≤ κ) (hκ : 
       ring
     rw [heq]
     apply div_nonneg (by linarith) (by linarith)
-  have hρ' : ρ ≤ 1/32 := le_trans hρ hρbound
   have hρ1le : (1+ρ) ≤ 33/32 := by linarith
   have hρ1pos : (0:ℝ) ≤ 1 + ρ := by linarith
   have hρ2 : (1+ρ)^2 ≤ (33/32)^2 := pow_le_pow_left₀ hρ1pos hρ1le 2
   have hκρ : κ*(1+ρ)^2 ≤ 1.004*ε^2*(33/32)^2 := by
     have hstep1 : κ*(1+ρ)^2 ≤ κ*(33/32)^2 := by nlinarith [hρ2, hκ0]
-    have hstep2 : κ*(33/32)^2 ≤ 1.004*ε^2*(33/32)^2 := by nlinarith [hκ]
     linarith
   have hε2 : 0 ≤ ε^2 := sq_nonneg ε
   nlinarith [hbound1, hκρ, hε2]

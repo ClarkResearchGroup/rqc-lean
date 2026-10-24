@@ -37,7 +37,6 @@ theorem D_eq_Ein (τ : ℝ) : EulerMaclaurin.D τ = Ein τ - 1 + (1 - exp (-τ))
 theorem cfun_div (d : ℕ) (hd : 1 ≤ d) (τ : ℝ) :
     cfun τ / (d : ℝ) ^ 2 = (τ / d) ^ 2 / 2 * Ein τ + (τ / d) ^ 2 / 4 + τ / d * (1 / d)
       - (1 / (d : ℝ)) ^ 2 / 2 + exp (-τ) * ((1 / (d : ℝ)) ^ 2 - τ / d * (1 / d)) / 2 := by
-  have hd0 : (d : ℝ) ≠ 0 := by positivity
   unfold cfun; field_simp; try ring
 
 /-- `τ²D(τ)/(2d²) = (ξ²/2)Ein − ξ²/2 + ξι/2 − e^{−τ}ξι/2` (`τ ≠ 0`) -/
@@ -45,7 +44,6 @@ theorem D_div (d : ℕ) (hd : 1 ≤ d) (τ : ℝ) (hτ : τ ≠ 0) :
     τ ^ 2 * EulerMaclaurin.D τ / (2 * (d : ℝ) ^ 2)
       = (τ / d) ^ 2 / 2 * Ein τ - (τ / d) ^ 2 / 2 + τ / d * (1 / d) / 2
         - exp (-τ) * (τ / d * (1 / d)) / 2 := by
-  have hd0 : (d : ℝ) ≠ 0 := by positivity
   rw [D_eq_Ein]; field_simp; try ring
 
 /-- `0 ≤ σ + Ein(τ) ≤ τ/d`: `σ = (1/d)Σ_{i≤d} g_τ(i/d)` is the right Riemann sum of `g_τ` on `[0,1]`,
@@ -186,8 +184,6 @@ private theorem box : 0 < τ / d ∧ τ / d ≤ 1 / 8 ∧ 0 < 1 / (d : ℝ) ∧ 
 
 omit hτ hτd in
 private theorem cube : (τ / d + 1 / d) ^ 3 = (1 + τ) ^ 3 / (d : ℝ) ^ 3 := by
-  have hdR : (16 : ℝ) ≤ d := by exact_mod_cast hd
-  have hd0 : (d : ℝ) ≠ 0 := by positivity
   field_simp; try ring
 
 theorem VB_bound : |VBf d (τ / d) - τ ^ 2 / (2 * (d : ℝ) ^ 2)| ≤ 0.168 * (1 + τ) ^ 3 / (d : ℝ) ^ 3 := by
@@ -203,8 +199,6 @@ theorem covB_bound :
     |Covariance.covB d τ - cfun τ / (d : ℝ) ^ 2|
       ≤ ((0.168 * ellT τ + 1.314) * (1 + τ) ^ 3 + τ ^ 3 / 2) / (d : ℝ) ^ 3 := by
   obtain ⟨h1, h2, h3, h4⟩ := box d hd τ hτ hτd
-  have hdR : (16 : ℝ) ≤ d := by exact_mod_cast hd
-  have hd0 : (0 : ℝ) < d := by linarith
   have hK := ThirdOrder.o3_K h1 h2 h3 h4
   have hE0 := ThirdOrder.o3_E0c h1 h2 h3 h4
   have hE1 := ThirdOrder.o3_E1c h1 h2 h3 h4
@@ -224,7 +218,6 @@ theorem covB_bound :
   set Y0 := Covariance.E0cov d τ / (d : ℝ) ^ 2
   set Y1 := Covariance.E1cov d τ / (d : ℝ) ^ 2
   have hcov : Covariance.covB d τ = X * s + Y0 + u * Y1 := by
-    have hd2 : (d : ℝ) ^ 2 ≠ 0 := by positivity
     have : Covariance.covB d τ = ((d : ℝ) ^ 2 * Covariance.covB d τ) / (d : ℝ) ^ 2 := by field_simp
     rw [this, hc]; simp only [X, Y0, Y1]; field_simp
   have key : Covariance.covB d τ - cfun τ / (d : ℝ) ^ 2
@@ -233,7 +226,6 @@ theorem covB_bound :
         + u * (Y1 - ((1 / (d : ℝ)) ^ 2 - τ / d * (1 / d)) / 2) := by
     rw [hcov, hcf]; ring
   rw [key]
-  have hC0 : 0 ≤ (1 + τ) ^ 3 / (d : ℝ) ^ 3 := by positivity
   have b1 : |(X - -((τ / d) ^ 2 / 2)) * s| ≤ 0.168 * ((1 + τ) ^ 3 / (d : ℝ) ^ 3) * ellT τ := by
     rw [abs_mul]; exact mul_le_mul hK hσ (abs_nonneg _) (by positivity)
   have b2 : |(τ / d) ^ 2 / 2 * (s + E)| ≤ τ ^ 3 / 2 / (d : ℝ) ^ 3 := by
@@ -256,10 +248,6 @@ theorem covB_bound :
       = 0.168 * ((1 + τ) ^ 3 / (d : ℝ) ^ 3) * ellT τ + τ ^ 3 / 2 / (d : ℝ) ^ 3
         + 0.982 * ((1 + τ) ^ 3 / (d : ℝ) ^ 3) + 0.332 * ((1 + τ) ^ 3 / (d : ℝ) ^ 3) := by ring
   rw [hfin]
-  have hE0' : |Y0 - ((τ / d) ^ 2 / 4 + τ / d * (1 / d) - (1 / (d : ℝ)) ^ 2 / 2)|
-      ≤ 0.982 * ((1 + τ) ^ 3 / (d : ℝ) ^ 3) := by
-    calc _ ≤ _ := hE0
-      _ = _ := by ring
   linarith
 
 theorem dz2B_bound :
@@ -267,7 +255,6 @@ theorem dz2B_bound :
       ≤ ((0.467 * ellT τ + 2.526) * (1 + τ) ^ 3 + τ ^ 3 / 2) / (d : ℝ) ^ 3 := by
   obtain ⟨h1, h2, h3, h4⟩ := box d hd τ hτ hτd
   have hdR : (16 : ℝ) ≤ d := by exact_mod_cast hd
-  have hd0 : (0 : ℝ) < d := by linarith
   have hK := ThirdOrder.o3_K2 h1 h2 h3 h4
   have hE0 := ThirdOrder.o3_E0 h1 h2 h3 h4
   have hE1 := ThirdOrder.o3_E1 h1 h2 h3 h4
@@ -319,7 +306,6 @@ theorem EDEM_bound :
     |EulerMaclaurin.EDEM τ d - EulerMaclaurin.D τ - EulerMaclaurin.δD τ / (d : ℝ) ^ 2|
       ≤ EulerMaclaurin.K τ / (16 * (d : ℝ) ^ 3) := by
   have hdR : (16 : ℝ) ≤ d := by exact_mod_cast hd
-  have hd0 : (0 : ℝ) < d := by linarith
   have h := EulerMaclaurin.EDbound τ hτ d (by omega)
   have hK0 : 0 ≤ EulerMaclaurin.K τ := by
     unfold EulerMaclaurin.K

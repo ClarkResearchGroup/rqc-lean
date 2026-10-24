@@ -26,10 +26,8 @@ lemma tilt_denom_pos {a p : ℝ} (ha : a ∈ Ioo (0:ℝ) 1) (hp : p ∈ Icc (0:�
   obtain ⟨ha0, ha1⟩ := ha
   obtain ⟨hp0, hp1⟩ := hp
   rcases le_total p (1/2) with h | h
-  · have h1 : 0 < (1 - a) * (1 - p) := mul_pos (by linarith) (by linarith)
-    nlinarith [mul_nonneg ha0.le hp0]
-  · have h2 : 0 < a * p := mul_pos ha0 (by linarith)
-    nlinarith [mul_nonneg (by linarith : (0:ℝ) ≤ 1 - a) (by linarith : (0:ℝ) ≤ 1 - p)]
+  · nlinarith [mul_nonneg ha0.le hp0]
+  · nlinarith [mul_nonneg (by linarith : (0:ℝ) ≤ 1 - a) (by linarith : (0:ℝ) ≤ 1 - p)]
 
 @[simp] lemma tilt_zero (a : ℝ) : tilt a 0 = 0 := by simp [tilt]
 
@@ -202,7 +200,6 @@ theorem lemmaR {a₀ a₁ s t₀ t₁ : ℝ} (ha₀ : a₀ ∈ Ioo (0:ℝ) 1) (h
     have h2s : 0 ≤ s * t₁ := mul_nonneg hs0 ht10
     have e1 : (1 - s) * t₀ = 0 := eq_zero_of_add_eq_zero_left h1s h2s hzero
     have e2 : s * t₁ = 0 := by
-      have := eq_zero_of_add_eq_zero_left h2s h1s (by linarith)
       linarith
     have i1 := mul_klb_zero_le (a := a₀) e1
     have i2 := mul_klb_zero_le (a := a₁) e2
@@ -219,7 +216,6 @@ theorem lemmaR {a₀ a₁ s t₀ t₁ : ℝ} (ha₀ : a₀ ∈ Ioo (0:ℝ) 1) (h
       have h2s : 0 ≤ s * (1 - t₁) := mul_nonneg hs0 (by linarith)
       have e1 : (1 - s) * (1 - t₀) = 0 := eq_zero_of_add_eq_zero_left h1s h2s hzero2
       have e2 : s * (1 - t₁) = 0 := by
-        have := eq_zero_of_add_eq_zero_left h2s h1s (by linarith)
         linarith
       have i1 := mul_klb_one_le (a := a₀) e1
       have i2 := mul_klb_one_le (a := a₁) e2

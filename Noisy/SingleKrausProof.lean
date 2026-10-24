@@ -65,10 +65,6 @@ theorem Ex_trace_sq_of_P (B : Matrix (Fin d) (Fin d) ℂ) (hd : 2 ≤ d) :
   set A := B * star B with hA
   have hd0 := natCast_ne_zero_of_two_le hd
   have hd1 := natCast_sq_sub_one_ne_zero hd
-  have hdp : (d : ℂ) + 1 ≠ 0 := by
-    intro h; have : ((d : ℝ) + 1 : ℝ) = 0 := by exact_mod_cast h
-    have : (0 : ℝ) ≤ d := Nat.cast_nonneg _
-    linarith
   have hdm : (d : ℂ) - 1 ≠ 0 := by
     intro h; apply hd1; rw [show (d : ℂ) ^ 2 - 1 = (d + 1) * (d - 1) by ring, h, mul_zero]
   -- the scalars of `K`

@@ -106,7 +106,6 @@ theorem zeta_deg3_err (htr : (Setting.stepMat B).trace.re = d) (hd : 3 ≤ d)
   rw [zeta3_val B htr hd, zeta21_val B htr hd hε, zeta111_val B htr hd hε]
   set c := Setting.stepC B
   have hD3 : (3 : ℝ) ≤ (d : ℝ) := by exact_mod_cast hd
-  have h0 : (0 : ℝ) < d := by linarith
   have h1 : (0 : ℝ) < (d : ℝ) - 1 := by linarith
   have h2 : (0 : ℝ) < (d : ℝ) - 2 := by linarith
   have hsq : (0 : ℝ) < (d : ℝ) ^ 2 - 1 := by nlinarith
@@ -138,7 +137,6 @@ theorem zeta_deg3_err (htr : (Setting.stepMat B).trace.re = d) (hd : 3 ≤ d)
     rw [e, abs_div, abs_mul, abs_of_pos (by positivity : (0 : ℝ) < (d : ℝ) * ((d : ℝ) - 1) * ((d : ℝ) - 2)),
       abs_two, ← hq, hκ]
     apply le_of_eq
-    have : (d : ℝ) + 1 ≠ 0 := by positivity
     field_simp
     ring
 

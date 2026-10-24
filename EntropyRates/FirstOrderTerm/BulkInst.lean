@@ -63,7 +63,6 @@ private theorem bi_facts :
   have hdR : (16 : ℝ) ≤ ((k + 3 : ℕ) : ℝ) := by exact_mod_cast hd
   have hd0 : (0 : ℝ) < ((k + 3 : ℕ) : ℝ) := by linarith only [hdR]
   have hξ : Coefficient.tau3 B t / ((k + 3 : ℕ) : ℝ) ≤ 1 / 8 := by rw [div_le_iff₀ hd0]; linarith only [hτd]
-  have hξ0 : 0 ≤ Coefficient.tau3 B t / ((k + 3 : ℕ) : ℝ) := by positivity
   have h2 : Coefficient.tau3 B t / ((k + 3 : ℕ) : ℝ) ^ 2
       = Coefficient.tau3 B t / ((k + 3 : ℕ) : ℝ) / ((k + 3 : ℕ) : ℝ) := by ring
   have h3 : Coefficient.tau3 B t / ((k + 3 : ℕ) : ℝ) / ((k + 3 : ℕ) : ℝ) ≤ 1 / 128 := by

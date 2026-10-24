@@ -27,12 +27,10 @@ theorem ylog_sq_le (y : ℝ) (hy : 0 < y) :
   have he : 0 < exp (-2) := exp_pos _
   rcases le_total 1 y with h | h
   · have := Variance.Pointwise.log_sq_le y h
-    have h2 := mul_le_mul_of_nonneg_left this hy.le
     nlinarith [mul_pos he hy]
   · have h1 : 1 ≤ y⁻¹ := one_le_inv_iff₀.mpr ⟨hy, h⟩
     have := Variance.Pointwise.log_sq_le y⁻¹ h1
     rw [Real.log_inv, neg_sq] at this
-    have h2 := mul_le_mul_of_nonneg_left this hy.le
     have e : y * (4 * exp (-2) * y⁻¹) = 4 * exp (-2) := by field_simp
     nlinarith [mul_pos he hy, sq_nonneg y]
 
@@ -83,7 +81,6 @@ theorem nash_half {d : ℕ} (hd : 0 < d) (x : Fin d → ℝ) (hx : ∀ i, 0 ≤ 
     by_contra hcon
     push Not at hcon
     have hsum0 : ∑ i, a i = 0 := by
-      have : 0 ≤ ∑ i, a i := sum_nonneg (fun i _ => ha0 i)
       have h2 : (1 / (d : ℝ)) * ∑ i, a i ≤ 0 := hcon
       have : (1 / (d : ℝ)) * ∑ i, a i = 0 := le_antisymm h2 (by positivity)
       simpa [hd0.ne'] using this
@@ -131,7 +128,6 @@ theorem nash_half {d : ℕ} (hd : 0 < d) (x : Fin d → ℝ) (hx : ∀ i, 0 ≤ 
       rw [hR]; field_simp
     linarith
   have hs2' : 0 ≤ (d : ℝ) * (m / 2) := by positivity
-  have hsq := pow_le_pow_left₀ hs2' hs2 2
   -- μ
   have hmu : muhalf x = (1 / (d : ℝ) ^ 2) * ∑ i, ∑ j, min (a i) (a j) := by
     unfold muhalf
@@ -147,11 +143,6 @@ theorem nash_half {d : ℕ} (hd : 0 < d) (x : Fin d → ℝ) (hx : ∀ i, 0 ≤ 
   have hd2 : 0 < (d : ℝ) ^ 2 := by positivity
   have : m ^ 3 / 4 ≤ T / (d : ℝ) ^ 2 := by
     rw [le_div_iff₀ hd2]
-    have h3 : m * (d ^ 2 * (m / 2) ^ 2) ≤ m * (R * T) :=
-      mul_le_mul_of_nonneg_left hT hpos.le
-    have e : m * (R * T) = T := by
-      calc m * (R * T) = (R * m) * T := by ring
-        _ = T := by rw [hRm]; ring
     nlinarith
   calc m ^ 3 / 4 ≤ T / (d : ℝ) ^ 2 := this
     _ = 1 / (d : ℝ) ^ 2 * T := by ring
@@ -224,7 +215,6 @@ theorem ode_step (u : ℕ → ℝ) (lam h : ℝ) (hlam : 1 ≤ lam) (hh0 : 0 < h
   have ht := le_trans (le_of_eq (by rw [hH]; ring : 1 + 2 * h * (t:ℝ) / lam = 1 + 2 * H * t)) (key t)
   have hvt := hvpos t
   have hq : 0 < 1 + 2 * h * t / lam := by positivity
-  have e : 1 + 2 * H * t = 1 + 2 * h * t / lam := by rw [hH]; ring
   have : v t ≤ 1 / Real.sqrt (1 + 2 * h * t / lam) := by
     have hs : 0 < Real.sqrt (1 + 2 * h * t / lam) := Real.sqrt_pos.mpr hq
     rw [le_div_iff₀ hs]
@@ -263,14 +253,10 @@ theorem inv_sqrt_taylor (ε ξ : ℝ) (hε1 : ε < 1) (hξ : |ξ| ≤ ε) :
     rw [← hmdef]
     rcases le_total 1 s with h | h
     · have hb : 1 ≤ (m⁻¹) ^ 5 := one_le_pow₀ ((one_le_inv₀ hm).mpr hm1)
-      have : (s + 2) / 2 ≤ 3 / 8 * (s * (s + 1) ^ 2) := by
-        nlinarith [sq_nonneg (s - 1), mul_nonneg (sub_nonneg.mpr h) (sub_nonneg.mpr h)]
       nlinarith [mul_le_mul_of_nonneg_right hb (by positivity : (0:ℝ) ≤ 3 / 8 * (s * (s + 1) ^ 2))]
     · have hb : (s⁻¹) ^ 5 ≤ (m⁻¹) ^ 5 :=
         pow_le_pow_left₀ (by positivity) (inv_anti₀ hm hms) 5
       have hpoly : 4 * s ^ 4 * (s + 2) ≤ 3 * (s + 1) ^ 2 := by
-        have : 4 * s ^ 5 + 8 * s ^ 4 - 3 * s ^ 2 - 6 * s - 3
-            = (s - 1) * (4 * s ^ 4 + 12 * s ^ 3 + 12 * s ^ 2 + 9 * s + 3) := by ring
         have h4 : 0 < 4 * s ^ 4 + 12 * s ^ 3 + 12 * s ^ 2 + 9 * s + 3 := by positivity
         nlinarith [mul_nonneg (sub_nonneg.mpr h) h4.le]
       have e : 3 / 8 * ((s⁻¹) ^ 5 * (s * (s + 1) ^ 2)) = 3 * (s + 1) ^ 2 / (8 * s ^ 4) := by
@@ -283,8 +269,6 @@ theorem inv_sqrt_taylor (ε ξ : ℝ) (hε1 : ε < 1) (hξ : |ξ| ≤ ε) :
       nlinarith
   rw [hξs]
   have : 1 ≤ s * (1 - (s ^ 2 - 1) / 2 + betaH ε * (s ^ 2 - 1) ^ 2) := by
-    have e : s * (1 - (s ^ 2 - 1) / 2 + betaH ε * (s ^ 2 - 1) ^ 2) - 1
-        = (s - 1) ^ 2 * (betaH ε * (s * (s + 1) ^ 2) - (s + 2) / 2) := by ring
     have : 0 ≤ (s - 1) ^ 2 * (betaH ε * (s * (s + 1) ^ 2) - (s + 2) / 2) :=
       mul_nonneg (sq_nonneg _) (by linarith)
     linarith
@@ -334,7 +318,6 @@ theorem cq_le (ε : ℝ) (hε : ε ≤ 1 / 33) : cq ε ≤ 3.257 := by
 theorem cq_ge (ε : ℝ) (hε0 : 0 ≤ ε) (hε : ε ≤ 1 / 33) : 3 ≤ cq ε := by
   unfold cq
   have : 0 < 1 - ε := by linarith
-  have h1 : (1 - ε) ^ 2 ≤ 1 := by nlinarith
   have : 3 ≤ 3 / (1 - ε) ^ 2 := by rw [le_div_iff₀ (by positivity)]; nlinarith
   have : 0 ≤ 2 * ε / (1 - ε) ^ 3 := by positivity
   linarith
@@ -374,7 +357,6 @@ theorem m3_poly_le (ε τ : ℝ) (hε0 : 0 ≤ ε) (hε : ε ≤ 1 / 33) (hτ : 
   have hb : cq ε ≤ 2 * b3fn ε := by
     unfold b3fn
     rw [mul_div_assoc', le_div_iff₀ (by positivity)]
-    have : 0 ≤ cq ε := by linarith
     nlinarith
   have hb3 : 1 ≤ b3fn ε := by
     unfold b3fn
@@ -411,7 +393,6 @@ theorem c1_ge (ε d : ℝ) (hε0 : 0 ≤ ε) (hε : ε ≤ 1 / 33) (hd : 16 ≤ 
   have hp : (1 + ε) * Real.sqrt (1 + ε) ≤ (34 / 33) * 1.01504 :=
     mul_le_mul (by linarith) hs hs0 (by norm_num)
   have hp0 : 0 < (1 + ε) * Real.sqrt (1 + ε) := by
-    have : 0 < Real.sqrt (1 + ε) := Real.sqrt_pos.mpr (by linarith)
     positivity
   have h1 : (34 / 33 * 1.01504 : ℝ)⁻¹ ≤ ((1 + ε) * Real.sqrt (1 + ε))⁻¹ := inv_anti₀ hp0 hp
   have h3 : 1 / d ≤ 1 / 16 := one_div_le_one_div_of_le (by norm_num) hd
@@ -423,11 +404,8 @@ theorem lam_le (ε d κ : ℝ) (hε0 : 0 ≤ ε) (hε : ε ≤ 1 / 33) (hd : 16 
     (hκ : κ ≤ 1.004 * ε ^ 2) : 1 + gammaH ε d * κ / d ≤ 1.00003 := by
   have hg := gamma_le ε d hε0 hε hd
   have hd0 : 0 < d := by linarith
-  have he2 : ε ^ 2 ≤ (1 / 33) ^ 2 := pow_le_pow_left₀ hε0 hε 2
-  have hk : κ ≤ 1.004 * (1 / 33) ^ 2 := by linarith
   have h2 : gammaH ε d * κ / d ≤ 0.4268 * (1.004 * (1 / 33) ^ 2) / 16 := by
     rw [div_le_iff₀ hd0]
-    have : (0:ℝ) ≤ 0.4268 * (1.004 * (1 / 33) ^ 2) / 16 := by positivity
     nlinarith
   norm_num at h2 ⊢
   linarith
@@ -471,7 +449,6 @@ theorem kappa0_le (d ε Γ M : ℝ) (hd : 16 ≤ d) (hε0 : 0 ≤ ε) (hε : ε 
     rw [mul_pow, hss]
     have : ThetaFree.bEps ε * Γ ≤ (33 / 32) ^ 2 * Γ :=
       mul_le_mul_of_nonneg_right (ThetaFree.bEps_le hε) hΓ0.le
-    have h3 : 0.1373 ^ 2 * 56.44 ≥ (33 / 32 : ℝ) ^ 2 := by norm_num
     nlinarith
   nlinarith
 

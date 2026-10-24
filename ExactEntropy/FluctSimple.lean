@@ -67,8 +67,6 @@ theorem Vb_le (d τ : ℝ) (hd : 16 ≤ d) (hτd : τ ≤ d/8) :
   have h1 : 1 - 1/d^2 ≤ 1 := by
     have : 0 ≤ 1/d^2 := by positivity
     linarith
-  have h1' : 0 ≤ 1 - 1/d^2 := by
-    rw [sub_nonneg, div_le_one hd2]; nlinarith
   have hexp : exp (τ*(d-1)/d^2) ≤ 1.1333 := by
     refine le_trans (exp_le_exp.mpr ?_) exp_eighth
     rw [div_le_iff₀ hd2]
@@ -90,8 +88,6 @@ theorem Mb_le (d τ ε : ℝ) (hd : 16 ≤ d) (hτ : 0 ≤ τ) (hτd : τ ≤ d/
   have hexp2 : exp (13*τ*ε/d^2) ≤ 1.02 := by
     refine le_trans (exp_le_exp.mpr ?_) exp_small
     rw [div_le_iff₀ hd2]
-    have : τ * ε ≤ d / 8 * (1/33) := by
-      apply mul_le_mul hτd hε hε0 (by linarith)
     nlinarith
   have hA : 8*τ^3/(3*d) ≤ τ^2/3 := by
     rw [div_le_div_iff₀ (by positivity) (by norm_num)]
@@ -102,13 +98,11 @@ theorem Mb_le (d τ ε : ℝ) (hd : 16 ≤ d) (hτ : 0 ≤ τ) (hτd : τ ≤ d/
     nlinarith [sq_nonneg τ]
   have hC : (33/5)*τ*ε*exp (13*τ*ε/d^2) ≤ 0.21*τ := by
     have h1 : (33/5)*τ*ε ≤ 0.2*τ := by nlinarith
-    have h2 : 0 ≤ (33/5)*τ*ε := by positivity
     calc (33/5)*τ*ε*exp (13*τ*ε/d^2) ≤ (33/5)*τ*ε*1.02 := by gcongr
       _ ≤ 0.2*τ*1.02 := by gcongr
       _ ≤ 0.21*τ := by linarith
   have hsum : (1+τ)^2 + 8*τ^3/(3*d) + 4*τ^4/d^2 + (33/5)*τ*ε*exp (13*τ*ε/d^2) ≤ (1 + 1.19*τ)^2 := by
     nlinarith [sq_nonneg τ]
-  have hsum0 : 0 ≤ (1+τ)^2 + 8*τ^3/(3*d) + 4*τ^4/d^2 + (33/5)*τ*ε*exp (13*τ*ε/d^2) := by positivity
   calc exp (6*τ/d) * ((1+τ)^2 + 8*τ^3/(3*d) + 4*τ^4/d^2 + (33/5)*τ*ε*exp (13*τ*ε/d^2))
       ≤ 2.1171 * (1 + 1.19*τ)^2 := by gcongr
 

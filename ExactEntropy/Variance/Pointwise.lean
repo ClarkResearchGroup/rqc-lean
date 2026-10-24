@@ -44,11 +44,6 @@ theorem log_sq_le (w : ℝ) (hw : 1 ≤ w) : Real.log w ^ 2 ≤ 4 * exp (-2) * w
 /-- polynomial certificate: `t ≤ 1.065 ∑_{k<6} t^k/(2k)!` for `t ≥ 0`. -/
 theorem poly_cert (t : ℝ) (ht : 0 ≤ t) :
     t ≤ (1065 / 1000 : ℝ) * (1 + t / 2 + t ^ 2 / 24 + t ^ 3 / 720 + t ^ 4 / 40320 + t ^ 5 / 3628800) := by
-  have key : (1065 / 1000 : ℝ) * (1 + t / 2 + t ^ 2 / 24 + t ^ 3 / 720 + t ^ 4 / 40320 + t ^ 5 / 3628800) - t
-      = (t - 4265 / 1000) ^ 2 * (71 / 241920000 * t ^ 3 + 699563 / 24192000000 * t ^ 2
-          + 5549616239 / 3225600000000 * t + 28316629810367 / 483840000000000)
-        + (4647704566193 / 11059200000000000 * t + 8149300308677497 / 19353600000000000000) := by
-    ring
   have : 0 ≤ (t - 4265 / 1000) ^ 2 * (71 / 241920000 * t ^ 3 + 699563 / 24192000000 * t ^ 2
           + 5549616239 / 3225600000000 * t + 28316629810367 / 483840000000000)
         + (4647704566193 / 11059200000000000 * t + 8149300308677497 / 19353600000000000000) := by
@@ -61,7 +56,6 @@ theorem sq_le_cosh (u : ℝ) : u ^ 2 ≤ (1065 / 1000 : ℝ) * Real.cosh u := by
       rw [pow_mul]; positivity) (Real.hasSum_cosh u)
   simp [Finset.sum_range_succ, Nat.factorial] at hs
   have hp := poly_cert (u ^ 2) (sq_nonneg u)
-  have e2 : u ^ 2 ^ 2 = u ^ 4 := by ring
   nlinarith [hs, hp]
 
 /-- `y² log² y ≤ 0.5325 (y + y³)` (`κ₁ ≤ 0.5325`). -/
@@ -269,13 +263,11 @@ theorem G_le_Gbar (hd : 2 ≤ d) : Rqc.sqLogVar l ≤ Gbar d := by
   have b1 : p * a ^ 2 ≤ a ^ 2 := by nlinarith [sq_nonneg a]
   have b2 : p * q ≤ 1 / 4 := by nlinarith [sq_nonneg (p - 1 / 2)]
   have b3 : p * q ^ 2 ≤ 4 / 27 := by
-    have : 4 / 27 - p * q ^ 2 = (p - 1 / 3) ^ 2 * (4 / 3 - p) := by rw [hq]; ring
     nlinarith [mul_nonneg (sq_nonneg (p - 1 / 3)) (by linarith : 0 ≤ 4 / 3 - p)]
   have b2' : 2 * a * L * (p * q) ≤ a / 2 * L := by
     have := mul_le_mul_of_nonneg_left b2 (mul_nonneg ha hL)
     nlinarith
   have b3' : L ^ 2 * (p * q ^ 2) ≤ 4 / 27 * L ^ 2 := by
-    have := mul_le_mul_of_nonneg_left b3 (sq_nonneg L)
     nlinarith
   have hpS := mul_le_mul_of_nonneg_left hS2 hp0.le
   unfold Gbar

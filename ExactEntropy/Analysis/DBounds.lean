@@ -207,7 +207,6 @@ private lemma DBounds_hasDerivAt_D {τ : ℝ} (hτ : 0 < τ) :
       -(∫ u in (0 : ℝ)..1, EulerMaclaurin.g x u) - 1 + (1 - Real.exp (-x)) / x := rfl
   rw [heq]
   refine hcomb.congr_deriv ?_
-  have hτ2 : τ ^ 2 ≠ 0 := pow_ne_zero 2 hτ.ne'
   field_simp
   ring
 
@@ -222,7 +221,6 @@ private lemma DBounds_hasDerivAt_h {τ : ℝ} (hτ : 0 < τ) :
 private lemma DBounds_h_deriv_nonneg {τ : ℝ} (hτ : 0 < τ) :
     0 ≤ 1 / (1 + τ) - (τ + Real.exp (-τ) - 1) / τ ^ 2 := by
   have h1 : τ + 1 ≤ Real.exp τ := Real.add_one_le_exp τ
-  have hτ2 : (0 : ℝ) < τ ^ 2 := by positivity
   have h1τ : (0 : ℝ) < 1 + τ := by positivity
   have hkey : (1 + τ) * Real.exp (-τ) ≤ 1 := by
     have h2 : (τ + 1) * Real.exp (-τ) ≤ Real.exp τ * Real.exp (-τ) :=

@@ -66,7 +66,6 @@ theorem EU_D_sq_le (hd : 2 ≤ d) (M Y₀ C : Mat)
     rw [hq] at this; simpa using this
   have hGb0 : 0 ≤ Gb := hG0.trans hGb
   have hd1 : 0 < (d : ℝ) ^ 2 - 1 := by
-    have := sq_sub_one_ne_zero_real hd
     have : (2 : ℝ) ≤ d := by exact_mod_cast hd
     nlinarith
   have hdpos : (0 : ℝ) < d := by exact_mod_cast (by omega : 0 < d)
@@ -75,7 +74,6 @@ theorem EU_D_sq_le (hd : 2 ≤ d) (M Y₀ C : Mat)
   set s : ℝ := Real.sqrt P with hs
   have hs0 : 0 ≤ s := Real.sqrt_nonneg _
   have hs2 : s ^ 2 = P := Real.sq_sqrt hP0.le
-  have hε1 : 0 < 1 - ε := by linarith
   set κ : ℝ := (1 - ε)⁻¹ ^ 2 with hκ
   have hκ0 : 0 < κ := by positivity
   -- integrals

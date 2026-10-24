@@ -76,8 +76,7 @@ theorem Dhat_mul_Z (t : ℕ) (U : Fin t → Rqc.UG d) :
   rcases Nat.eq_zero_or_pos d with hd0 | hd
   · subst hd0
     simp [Walk.Dhat, Walk.Z, Rqc.specSum]
-  · have hdne : (d : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hd.ne'
-    unfold Walk.Dhat Walk.Z
+  · unfold Walk.Dhat Walk.Z
     field_simp
 
 /-- private: reindex a sum over `Fin k` shifted by `3` (the note's `m = i + 3`, `i : Fin k`) to a
@@ -261,7 +260,6 @@ theorem Lambda_labL {k : ℕ} (m : Fin (k + 1)) (n : ℝ) :
     funext (labL_sub_staircase m n)
   unfold Brownian.Lambda
   rw [hmu]
-  have hd0 : ((k + 1 : ℕ) : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.succ_ne_zero k)
   have hlin : ∑ j : Fin (k + 1),
         ((if j = (0 : Fin (k + 1)) then (1 : ℝ) else 0) + (if j = m then n else 0))
       = 1 + n := by rw [Finset.sum_add_distrib, ite_sum, ite_sum]

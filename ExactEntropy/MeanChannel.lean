@@ -33,7 +33,6 @@ theorem mean_channel (d : ℕ) (hd : 2 ≤ d) (τ : ℝ) (hτ : 0 < τ) (ηb : �
         (((d : ℝ) - j) / j) * (exp (-(τ * j * (1 + η j) / d)) - exp (-(τ * j / d)))|
       ≤ ηb / (1 - ηb) := by
   have hd0 : (0 : ℝ) < d := by exact_mod_cast (show 0 < d by omega)
-  have h1ηb : 0 < 1 - ηb := sub_pos.2 hηb
   have ha : 0 < τ * (1 - ηb) / d := by positivity
   -- termwise bound: `|((d−j)/j)(e^{−τj(1+η_j)/d} − e^{−τj/d})| ≤ τ η̄ e^{−(τ(1−η̄)/d) j}`
   have hterm : ∀ j ∈ Finset.Icc 1 (d - 1),
@@ -82,9 +81,6 @@ theorem mean_channel (d : ℕ) (hd : 2 ≤ d) (τ : ℝ) (hτ : 0 < τ) (ηb : �
       _ = ((((d : ℝ) - j) / j) * (τ * j * ηb / d)) * exp (-(τ * (1 - ηb) / d * j)) := by ring
       _ ≤ τ * ηb * exp (-(τ * (1 - ηb) / d * j)) :=
           mul_le_mul_of_nonneg_right hkey (Real.exp_pos _).le
-  have hτ0 : τ ≠ 0 := hτ.ne'
-  have hd0' : (d : ℝ) ≠ 0 := hd0.ne'
-  have h1ηb' : 1 - ηb ≠ 0 := h1ηb.ne'
   rw [abs_mul, abs_of_pos (one_div_pos.2 hd0)]
   calc (1 / (d : ℝ)) * |∑ j ∈ Finset.Icc 1 (d - 1),
           (((d : ℝ) - j) / j) * (exp (-(τ * j * (1 + η j) / d)) - exp (-(τ * j / d)))|

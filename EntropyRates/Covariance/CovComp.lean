@@ -122,10 +122,8 @@ private theorem cc_w1_eq (m : ℕ) (hm : m ∈ Icc 3 (k + 2)) :
     w1 (k + 2) m = -(((k + 2 : ℕ) : ℝ) ^ 2 * Vm (k + 2) m) := by
   rw [mem_Icc] at hm
   have h3 : (3 : ℝ) ≤ m := by exact_mod_cast hm.1
-  have h0 : (m : ℝ) ≠ 0 := by positivity
   have h1 : (m : ℝ) - 1 ≠ 0 := (by linarith : (0 : ℝ) < (m : ℝ) - 1).ne'
   have h2 : (m : ℝ) - 2 ≠ 0 := (by linarith : (0 : ℝ) < (m : ℝ) - 2).ne'
-  have hD : ((k + 2 : ℕ) : ℝ) ≠ 0 := by positivity
   unfold w1 Vm Wm
   field_simp
   ring
@@ -139,7 +137,6 @@ theorem covComp_split (hB : IsUnit B.det) (htr : (Setting.stepMat B).trace.re = 
       = ΔI B t + ΔII B t + ΔIII B t + ΔIV B t := by
   have hEC := exactCov B hB t (hasDerivAt_Psi1' (k := k + 1) B hB) (hasDerivAt_Psi2' B hB)
   have hED := Walk.E_Dhat (k := k + 1) B hB htr t (OneStep.g1_hasDerivAt (k := k + 1) B hB)
-  have hD0 : ((k + 2 : ℕ) : ℝ) ≠ 0 := by positivity
   set τ := tauB B t with hτ
   have ha : ∑ m ∈ Icc 3 (k + 2), w1 (k + 2) m * Psi B m ^ t
       = -(((k + 2 : ℕ) : ℝ) ^ 2 * ∑ m ∈ Icc 3 (k + 2), Vm (k + 2) m * Psi B m ^ t) := by
@@ -160,8 +157,6 @@ theorem covComp_split (hB : IsUnit B.det) (htr : (Setting.stepMat B).trace.re = 
     have e := OneStep.psi_shift_one_eq_zeta B i.succ
     simp only [Setting.stepMat] at e
     rw [e, Fin.val_succ, show (i : ℕ) + 1 + 1 = (i : ℕ) + 2 from rfl]
-    have hi : (0 : ℝ) ≤ (i : ℕ) := Nat.cast_nonneg _
-    have h1 : ((i : ℕ) : ℝ) + 1 ≠ 0 := by positivity
     have h2 : ((i : ℕ) : ℝ) + 2 - 1 ≠ 0 := (by linarith : (0 : ℝ) < ((i : ℕ) : ℝ) + 2 - 1).ne'
     unfold Wm
     push_cast
@@ -301,11 +296,9 @@ theorem abs_ΔI_le :
   have ea' : κ * t * (D + 1) / D ^ 2 = t * y' := by rw [hy'def]; ring
   rw [ea, ea']
   have hε2 : Rqc.PowerSums.ε (Setting.stepC B) ^ 2 ≤ (1 / 33) ^ 2 := pow_le_pow_left₀ hε0 hε 2
-  have hκs : κ ≤ 1 / 1000 := by linarith
   have hr1 : (D - 1) / D ≤ 1 := by rw [div_le_one hD0]; linarith
   have hr1' : 0 ≤ (D - 1) / D := div_nonneg (by linarith) hD0.le
   have hr2 : (D + 1) / D ≤ 17 / 16 := by rw [div_le_iff₀ hD0]; linarith
-  have hr2' : 0 ≤ (D + 1) / D := by positivity
   have eyy : y = κ / D * ((D - 1) / D) := by rw [hydef]; field_simp
   have eyy' : y' = κ / D * ((D + 1) / D) := by rw [hy'def]; field_simp
   have hsκ : 0 ≤ κ / D := by positivity
@@ -318,13 +311,11 @@ theorem abs_ΔI_le :
   have hy'κ : y' ≤ 17 / 16 * (κ / D) := by
     rw [eyy', mul_comm (17 / 16 : ℝ)]; exact mul_le_mul_of_nonneg_left hr2 hsκ
   have hy1 : y ≤ 1 := by linarith
-  have hsκ16 : κ / D ≤ κ / 16 := div_le_div_of_nonneg_left hκ0.le (by norm_num) hD16
   have hy'1 : y' ≤ 1 / 1000 := by linarith
   have hty : t * y ≤ 1 / 8 := by
     have := mul_le_mul_of_nonneg_left hyκ ht0; linarith
   have hty' : t * y' ≤ 17 / 128 := by
     have := mul_le_mul_of_nonneg_left hy'κ ht0
-    have e : (t : ℝ) * (17 / 16 * (κ / D)) = 17 / 16 * (t * (κ / D)) := by ring
     linarith
   have hty0 : 0 ≤ t * y := mul_nonneg ht0 hy0
   have hty'0 : 0 ≤ t * y' := mul_nonneg ht0 hy'0
@@ -332,9 +323,7 @@ theorem abs_ΔI_le :
   obtain ⟨m1, m2⟩ := cc_pow_minus hy'0 (by linarith) t
   have hE : Real.exp (t * y) ≤ 1.1333 :=
     (Real.exp_le_exp.2 hty).trans (by simpa using FluctSimple.exp_eighth)
-  have hE0 := Real.exp_pos (t * y)
   have hE'1 : Real.exp (-(t * y')) ≤ 1 := by rw [Real.exp_le_one_iff]; linarith
-  have hE'0 := Real.exp_pos (-(t * y'))
   have b1 : |(1 + y) ^ t - Real.exp (t * y)| ≤ Real.exp (t * y) * (t * y) * y / 2 := by
     rw [abs_sub_comm, abs_of_nonneg (sub_nonneg.2 p2)]
     have e : Real.exp (t * y) * (1 - t * (y ^ 2 / 2))

@@ -84,7 +84,6 @@ theorem m2_scalar {q a l Q ε : ℝ} (ha : |a| ≤ ε) (hε1 : ε < 1)
   have hlin : 2 * s * l = 2 * l - 2 * a * l + 2 * a ^ 2 * (s * l) := by
     conv_lhs => rw [hsa]
     ring
-  have ha2 : 0 ≤ a ^ 2 := sq_nonneg a
   have : 2 * a ^ 2 * (s * l) ≤ 2 * a ^ 2 * (2 * ε * q / (1 - ε)) :=
     mul_le_mul_of_nonneg_left hl' (by positivity)
   have e : 2 * a ^ 2 * (2 * ε * q / (1 - ε)) = 4 * ε * q * a ^ 2 / (1 - ε) := by ring
@@ -267,7 +266,6 @@ theorem P1_m2n_le (hd : 2 ≤ d) (hBB : B * Bᴴ = 1 + C) (hC : C.IsHermitian) (
       have : (2 : ℝ) ≤ d := by exact_mod_cast hd
       nlinarith
     rw [hkdef, h, Complex.ofReal_re]; exact div_nonneg (Rqc.frobSq_nonneg _) hd1
-  have h1e : 0 < 1 - ε := by linarith
   set v := 4 * ε / (1 - ε) with hv
   set w := 1 / (1 - ε) ^ 2 with hw
   have hv0 : 0 ≤ v := by positivity
@@ -342,14 +340,12 @@ theorem pow_le_exp {β β' κ d : ℝ} (hβ : 0 ≤ β) (hββ : β ≤ β') (h�
         Rqc.one_add_pow_le_exp_nat_mul (by linarith) t
     _ ≤ Real.exp (β' * (κ * t) / d) := by
         apply Real.exp_le_exp.mpr
-        have ht : (0 : ℝ) ≤ t := Nat.cast_nonneg t
         have : t * (β * κ / d) = β * (κ * t) / d := by ring
         rw [this]
         exact div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_right hββ (by positivity)) hd.le
 
 theorem m2n_one (hd : 0 < d) : m2n (1 : Mat) = 1 := by
   rw [m2n_def, Matrix.mul_one, trace_one, Fintype.card_fin]
-  have : (d : ℝ) ≠ 0 := by exact_mod_cast hd.ne'
   simp only [Complex.natCast_re]
   field_simp
 
@@ -387,11 +383,9 @@ theorem Em2n_le_prod (B : Mat) (hd : 2 ≤ d) (htr : (Bᴴ * B).trace.re = d)
   set κ := Rqc.PowerSums.κ d (Setting.stepC B) with hκdef
   have hε0 : 0 ≤ ε := norm_nonneg _
   have hd0 : 0 < d := by omega
-  have hdR : (0 : ℝ) < d := by exact_mod_cast hd0
   obtain ⟨C, hBB, hC, hC0, hlo, hhi, hκ⟩ := setupC B htr hε1
   have hB : IsUnit B.det := Variance.isUnit_det_of_BB hε1 hBB hlo
   have hκ0 : 0 ≤ κ := Rqc.PowerSums.κ_nonneg hd _
-  have h1e : 0 < 1 - ε := by linarith
   refine iter_lin (u := fun t => ∫ V, m2n (Walk.X B t V) ∂Walk.P t) ?_ (by positivity) ?_ ?_ t
   · have : 0 ≤ 4 * ε / (1 - ε) * κ / d := by positivity
     linarith

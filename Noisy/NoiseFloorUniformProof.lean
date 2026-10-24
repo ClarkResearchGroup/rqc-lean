@@ -74,7 +74,6 @@ theorem slice_bound (K : ι → Matrix (Fin d) (Fin d) ℂ) (hd : 2 ≤ d) (hL :
     unfold Ak
     gcongr
   have hyb0 : 0 ≤ yBar K := div_nonneg (vS_nonneg K) h1p.le
-  have h1s : 0 < 1 - s := by linarith
   gcongr
   · calc _ ≤ _ := hy
       _ ≤ Ak K k * Real.exp (Gk K k) := by
@@ -89,7 +88,6 @@ theorem theoremN2 : TheoremN2 := by
   have heps := epsK_nonneg K hd
   have h1p : 0 < 1 - purity K := by linarith
   have hyb0 : 0 ≤ yBar K := div_nonneg (vS_nonneg K) h1p.le
-  have h1s : 0 < 1 - s := by linarith
   have hdm1 : (0 : ℝ) ≤ d - 1 := by
     have : (2 : ℝ) ≤ d := by exact_mod_cast hd
     linarith
@@ -182,9 +180,6 @@ theorem theoremN2 : TheoremN2 := by
       have htk' : (t : ℝ) ≤ k := by exact_mod_cast htk.le
       have : 0 ≤ epsK K * ((d - 1) / (1 - purity K)) := mul_nonneg heps (div_nonneg hdm1 h1p.le)
       nlinarith [mul_nonneg heps hyb0]
-    have hA' : 0 ≤ yBar K * (1 - purity K ^ t) := mul_nonneg hyb0 (by
-      have : purity K ^ t ≤ 1 := pow_le_one₀ hp0 hp1.le
-      linarith)
     gcongr
 
 end NoisyStatement

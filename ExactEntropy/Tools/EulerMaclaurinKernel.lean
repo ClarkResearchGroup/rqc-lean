@@ -111,7 +111,6 @@ lemma Γ_add_one (r : ℝ) (N : ℕ) : Γ r N + 1 = ∑ i ∈ range (N + 1), r ^
 /-- Identity (4): `Γ_{d−1}/d = −1/d + (1 − e^{−τ}) φ(τ/d)/τ` (geometric sum). -/
 lemma Γ_eq (τ : ℝ) (d : ℕ) (hτ : 0 < τ) (hd : 1 ≤ d) :
     Γ (exp (-τ / d)) (d - 1) / d = -1 / d + (1 - exp (-τ)) * φ (τ / d) / τ := by
-  have hdpos : (0 : ℝ) < d := by positivity
   set r := exp (-τ / d) with hr
   have hr1 : r ≠ 1 := by
     rw [hr, Ne, exp_eq_one_iff]
@@ -324,7 +323,6 @@ lemma iteratedDeriv_g_zero (τ : ℝ) (k : ℕ) :
   have h := (hasFPowerSeries_g τ).factorial_smul 1 k
   rw [iteratedDeriv_eq_iteratedFDeriv, ← h, FormalMultilinearSeries.ofScalars_apply_eq, one_pow,
     smul_eq_mul, mul_one, nsmul_eq_mul, gcoef, Nat.factorial_succ]
-  have : (k.factorial : ℝ) ≠ 0 := by positivity
   push_cast
   field_simp
 
@@ -458,7 +456,6 @@ theorem g4_bound (τ : ℝ) (hτ : 0 < τ) {u : ℝ} (hu : 0 < u) : |g4 τ u| �
   have h1 := R_le (s := τ * u) (by positivity)
   have h2 : |(-24 : ℝ)| = 24 := by norm_num
   rw [h2]
-  have : (τ * u) ^ 5 = τ ^ 5 * u ^ 5 := mul_pow τ u 5
   nlinarith
 
 /-- The bound on the fourth derivative of `g` itself, on `(0, 1]` (in fact on `(0,∞)`). -/

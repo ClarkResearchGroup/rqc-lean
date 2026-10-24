@@ -50,7 +50,6 @@ private lemma log_sq_bound (d : ℝ) (hd : 16 ≤ d) : (1 + Real.log d) ^ 2 ≤ 
   have hy0 : 0 ≤ y := by linarith
   have hey : Real.exp y = d / 16 := by
     rw [hy_def, Real.exp_sub, Real.exp_log hd0, Real.exp_log (by norm_num : (0 : ℝ) < 16)]
-  have hdy : (16 : ℝ) * Real.exp y = d := by rw [hey]; field_simp
   have hexpy : (1 + y / 2) ^ 2 ≤ Real.exp y := exp_quadratic_lb hy0
   have hc : Real.log 16 < 2.7725887232 := log16_bound
   have hld : Real.log d = Real.log 16 + y := by rw [hy_def]; ring
@@ -59,8 +58,6 @@ private lemma log_sq_bound (d : ℝ) (hd : 16 ≤ d) : (1 + Real.log d) ^ 2 ≤ 
   have hcnn : 0 ≤ c := Real.log_nonneg (by norm_num)
   have hstep : (1 + (c + y)) ^ 2 ≤ 14.24 * (1 + y / 2) ^ 2 := by
     nlinarith [hc, hcnn, hy0, sq_nonneg y, mul_nonneg hy0 hy0, mul_nonneg hcnn hy0]
-  have hstep2 : 14.24 * (1 + y / 2) ^ 2 ≤ 14.24 * Real.exp y := by nlinarith [hexpy]
-  have hstep3 : 14.24 * Real.exp y = 0.89 * d := by rw [← hdy]; ring
   linarith
 
 /-- AM–GM absorption of the `q`-linear errors -/
@@ -86,8 +83,6 @@ theorem absorb (d q ε τ : ℝ) (hd : 16 ≤ d) (hq : q ≤ ε) (hτ : 0 ≤ τ
     have hrhs : 0.89 * Pt τ ^ 2 / d ^ 3 = Pt τ ^ 2 * (0.89 * d) / d ^ 4 := by field_simp
     rw [hrhs]
     have hlog := log_sq_bound d hd
-    have : Pt τ ^ 2 * (1 + L) ^ 2 ≤ Pt τ ^ 2 * (0.89 * d) :=
-      mul_le_mul_of_nonneg_left hlog (sq_nonneg (Pt τ))
     gcongr
   have hqA : q * A ≤ ε * A := mul_le_mul_of_nonneg_right hq hA0
   have hAMGM : ε * A ≤ ε ^ 2 / 2 + A ^ 2 / 2 := by nlinarith [sq_nonneg (ε - A)]
@@ -101,9 +96,6 @@ theorem Rprime_le (τ : ℝ) (hτ : 0 ≤ τ) : Rprime τ ≤ 490 * (1 + τ) ^ 5
   have hP : Pt τ ≤ 15.5 * (1 + τ) ^ 2 := by unfold Pt; nlinarith
   have hT : (1 : ℝ) ≤ 1 + τ := by linarith
   have h4 : (1 + τ) ^ 4 ≤ (1 + τ) ^ 5 := pow_le_pow_right₀ hT (by norm_num)
-  have hP2 : Pt τ ^ 2 ≤ 240.25 * (1 + τ) ^ 4 := by
-    have := pow_le_pow_left₀ hP0 hP 2
-    nlinarith
   unfold Rprime
   nlinarith
 
@@ -183,7 +175,6 @@ theorem main_eps2 (hB : IsUnit B.det) (htr : (stepMat B).trace.re = d) (hd : 16 
     rw [abs_div, abs_of_pos (by norm_num : (0 : ℝ) < 2), div_le_iff₀ (by norm_num : (0 : ℝ) < 2)]
     calc |VB - τ ^ 2 / (2 * (d : ℝ) ^ 2)| ≤ 0.168 * (1 + τ) ^ 3 / (d : ℝ) ^ 3 := hVB
       _ = 0.084 * (1 + τ) ^ 3 / (d : ℝ) ^ 3 * 2 := by ring
-  have hmom' : |L + V / 2| + |Gc| ≤ Coefficient.Rm τ / (d : ℝ) ^ 3 := hmom
   have tri : ∀ a b c e f g h i j k : ℝ,
       |-a - b - c - e + f - g + h - i + j + k|
         ≤ |a| + |b| + |c| + |e| + |f| + |g| + |h| + |i| + |j| + |k| := by
@@ -212,8 +203,6 @@ theorem main_eps2 (hB : IsUnit B.det) (htr : (stepMat B).trace.re = d) (hd : 16 
       = τ * q / (d : ℝ) ^ 2 * (2.93 + 2.36 * Real.log d + 0.51 * τ)
         + τ * q / (d : ℝ) ^ 2 * (12.08 + 13.12 * Real.log d) := by ring
   have he2 : 0 ≤ ε ^ 2 := sq_nonneg _
-  have hcov' : |a2| ≤ τ * q / (d : ℝ) ^ 2 * (2.93 + 2.36 * Real.log d + 0.51 * τ) + 2.222 * ε ^ 2 := hcov
-  have hdz' : |a1| ≤ τ * q / (d : ℝ) ^ 2 * (12.08 + 13.12 * Real.log d) + 9.947 * ε ^ 2 := hdz
   linarith
 
 /-- **Theorem 1** of rate_note3 with the envelope `R′(τ) ≤ 490(1+τ)⁵` -/

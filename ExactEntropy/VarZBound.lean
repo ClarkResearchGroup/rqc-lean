@@ -40,17 +40,12 @@ theorem varZ_bound (d : ℝ) (hd : 2 ≤ d) (p2 : ℝ) (hp0 : 0 ≤ p2) (hp : p2
   intro τ
   have hτ : τ = (t : ℝ) * d * p2 / (d ^ 2 - 1) := rfl
   clear_value τ
-  have hd0 : 0 < d := by linarith
   have hd1 : 0 < d - 1 := by linarith
-  have hd1' : 0 < d + 1 := by linarith
   have hd2 : 0 < d ^ 2 - 1 := by nlinarith
-  have hdne : d ≠ 0 := hd0.ne'
-  have hd2ne : d ^ 2 - 1 ≠ 0 := hd2.ne'
   have hτ0 : 0 ≤ τ := by
     rw [hτ]; exact div_nonneg (by positivity) hd2.le
   -- the two exponents
   have ha0 : 0 ≤ p2 / (d * (d + 1)) := by positivity
-  have hb0 : 0 ≤ p2 / (d * (d - 1)) := div_nonneg hp0 (by positivity)
   have hb1 : p2 / (d * (d - 1)) ≤ 1 := by
     rw [div_le_one (by positivity)]; exact hp
   have hα : (t : ℝ) * (p2 / (d * (d + 1))) = τ * (d - 1) / d ^ 2 := by
@@ -86,7 +81,6 @@ theorem varZ_bound (d : ℝ) (hd : 2 ≤ d) (p2 : ℝ) (hp0 : 0 ≤ p2) (hp : p2
       ≤ (d - 1) / (2 * d) *
         (1 - τ * (d + 1) / d ^ 2 + (τ * (d + 1) / d ^ 2) ^ 2 / 2 * exp (τ * (d - 1) / d ^ 2)) := by
     apply mul_le_mul_of_nonneg_left _ hc2
-    have : 0 ≤ (τ * (d + 1) / d ^ 2) ^ 2 / 2 := by positivity
     nlinarith
   have hA := mul_le_mul_of_nonneg_left h13 hc1
   have hB := mul_le_mul_of_nonneg_left h24 hc2

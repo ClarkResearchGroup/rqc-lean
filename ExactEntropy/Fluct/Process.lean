@@ -307,7 +307,6 @@ theorem Em2sq_le_process (H4 : OneStep.Zeta4Facts d) (hd : 9 ≤ d)
     ∫ U, Walk.m2 B t U ^ 2 ∂Walk.P t
       ≤ FluctSimple.Mb d (Rqc.PowerSums.κ d (stepC B) * t) (Rqc.PowerSums.ε (stepC B)) := by
   obtain ⟨k, rfl⟩ : ∃ k, d = k + 4 := ⟨d - 4, by omega⟩
-  have hc0 : ∑ i, stepC B i = 0 := sum_stepC B htr
   have hε0 : 0 ≤ Rqc.PowerSums.ε (stepC B) := norm_nonneg _
   have hn1 : ‖stepC B‖ < 1 := lt_of_le_of_lt hε (by norm_num)
   obtain ⟨e4, e31, e22, e211, e1111⟩ := zeta4_psi B H4 (by omega) htr hn1
@@ -462,8 +461,6 @@ theorem zeta11_stepMat (hd : 2 ≤ d) (hB : IsUnit B.det)
   simp only [Walk.zeta11] at h
   rw [h, h2, htr]
   push_cast
-  have : (k : ℝ) + 1 ≠ 0 := by positivity
-  have : (k : ℝ) + 2 ≠ 0 := by positivity
   have e : (k : ℝ) + 2 - 1 = (k : ℝ) + 1 := by ring
   rw [e]
   field_simp

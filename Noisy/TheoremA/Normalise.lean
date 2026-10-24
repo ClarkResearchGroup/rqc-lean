@@ -272,8 +272,6 @@ theorem integral_xi_mul_trace (hd : 2 ≤ d) (n : ℕ) (hρ : ρ.IsHermitian) (h
   have hr0' : (ρ ^ n).trace.re = r0 := by rw [hr0]; simp
   have hc1' : (C * A).trace.re = c1 := by rw [hc1]; simp
   rw [hr1', hr0', hc1', hCt, htr, hr1, hr0, hc1]
-  have hd0 : (d : ℂ) ≠ 0 := natCast_ne_zero_of_two_le hd
-  have hd1 : (d : ℂ) ^ 2 - 1 ≠ 0 := natCast_sq_sub_one_ne_zero hd
   rw [← Complex.ofReal_re (((d : ℝ) * r1 - r0) * c1 / ((d : ℝ) * ((d : ℝ) ^ 2 - 1)))]
   congr 1
   push_cast
@@ -289,7 +287,6 @@ theorem eig_sum (hρ : ρ.IsHermitian) (htr : ρ.trace = 1) : ∑ i, hρ.eigenva
 theorem mt_eq_lc (hρ : ρ.IsHermitian) (htr : ρ.trace = 1) (hd : 0 < d) {k : ℕ} (hk : 1 ≤ k) :
     mt k ρ = Rqc.LogConvex.momentMean (fun i => (d : ℝ) * hρ.eigenvalues i) k := by
   obtain ⟨m, rfl⟩ : ∃ m, k = m + 1 := ⟨k - 1, by omega⟩
-  have hd' : (d : ℝ) ≠ 0 := by positivity
   have h1 : ρ.trace.re = 1 := by rw [htr]; simp
   unfold mt Rqc.LogConvex.momentMean
   rw [trace_pow_eq_sum hρ, h1]
@@ -361,9 +358,7 @@ theorem integral_xi_sq_le (hd : 2 ≤ d) (hρ : ρ.PosSemidef) (htr : ρ.trace =
   have hc := Rqc.trace_herm_sq_re_nonneg C hC
   have hden := den_pos hd
   have hd2 : (0 : ℝ) < (d : ℝ) ^ 2 - 1 := by
-    have : (2 : ℝ) ≤ d := by exact_mod_cast hd
     nlinarith
-  have hd0 : (0 : ℝ) < d := by exact_mod_cast (by omega : 0 < d)
   rw [div_le_div_iff₀ hden hd2]
   nlinarith [mul_nonneg hc (sub_nonneg.2 h2)]
 
@@ -386,9 +381,6 @@ theorem integral_xi_lmon (hd : 2 ≤ d) {n : ℕ} (hn : 1 ≤ n) (hρ : ρ.IsHer
   have e2 : mt (m + 1) ρ = (d : ℝ) ^ m * (ρ ^ (m + 1)).trace.re := by
     simp [mt, h1]
   rw [e1, e2]
-  have hd0 : (d : ℝ) ≠ 0 := by
-    have : (2 : ℝ) ≤ d := by exact_mod_cast hd
-    linarith
   simp only [Nat.add_sub_cancel]
   field_simp
   ring
@@ -406,9 +398,7 @@ theorem abs_integral_xi_lmon_le (hd : 2 ≤ d) {n : ℕ} (hn : 1 ≤ n) (hρ : �
     linarith [mt_succ_le_d hρ htr hd' hn]
   have hden := den_pos hd
   have hd2 : (0 : ℝ) < (d : ℝ) ^ 2 - 1 := by
-    have : (2 : ℝ) ≤ d := by exact_mod_cast hd
     nlinarith
-  have hd0 : (0 : ℝ) < d := by exact_mod_cast hd'
   have habs : |2 * (n : ℝ) * (C * A).trace.re * (mt (n + 1) ρ - mt n ρ) / ((d : ℝ) * ((d : ℝ) ^ 2 - 1))|
       = 2 * n * |(C * A).trace.re| * (mt (n + 1) ρ - mt n ρ) / ((d : ℝ) * ((d : ℝ) ^ 2 - 1)) := by
     rw [abs_div, abs_of_pos hden, abs_mul, abs_mul, abs_of_nonneg hx0,

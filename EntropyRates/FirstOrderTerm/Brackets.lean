@@ -199,7 +199,6 @@ omit hd hτ hτd in
 `d ≥ 16` (equality at `d = 16`). -/
 private lemma betaB_algebra (D : ℝ) (hD : 16 ≤ D) :
     (D + 1) / (2 * D) * (1 + 3 * (D - 16) / (128 * D) + (3 * (D - 16) / (128 * D)) ^ 2) ≤ 17 / 32 := by
-  have hD0 : (0:ℝ) < D := by linarith
   have hquad : (0:ℝ) < 631 * D ^ 2 - 249 * D + 144 := by nlinarith [sq_nonneg (1262 * D - 249)]
   have hkey : 0 ≤ (D - 16) * (631 * D ^ 2 - 249 * D + 144) := mul_nonneg (by linarith) hquad.le
   have heq : 17 / 32 - (D + 1) / (2 * D) * (1 + 3 * (D - 16) / (128 * D)
@@ -214,7 +213,6 @@ omit hd hτ hτd in
 `D = 16` rather than bounding `P₂` and the exponential separately (which is too lossy). -/
 private lemma P2_exp_le (D : ℝ) (hD : 16 ≤ D) :
     (D + 1) / (2 * D) * Real.exp ((D - 3) / (8 * D)) ≤ (17 / 32) * Real.exp (13 / 128) := by
-  have hD0 : (0:ℝ) < D := by linarith
   set δ := 3 * (D - 16) / (128 * D) with hδ_def
   have hδ0 : 0 ≤ δ := by rw [hδ_def]; positivity
   have hδ1 : δ ≤ 1 := by rw [hδ_def, div_le_one (by positivity)]; nlinarith
@@ -310,7 +308,6 @@ theorem betaB_bound (m : ℕ) (hm : 4 ≤ m) :
   have hm0 : (0:ℝ) < (m:ℝ) := by linarith only [hm4]
   have hm2 : (0:ℝ) < (m:ℝ) - 2 := by linarith only [hm4]
   have hm3 : (0:ℝ) < (m:ℝ) - 3 := by linarith only [hm4]
-  have hm1 : (0:ℝ) < (m:ℝ) + 1 := by linarith only [hm4]
   have hsplit : betaB d τ m = B0 d τ +
       (P2 d * (rho2 m - 1) * Coefficient.Theta2B d τ + P11 d * (rho11 m - 1) * Coefficient.Theta11B d τ
         - 2 * (rho1 m - 1) * Covariance.thetaB d τ) := by
@@ -428,7 +425,6 @@ theorem gammaB_bound (m : ℕ) (hm : 3 ≤ m) :
     |gammaB d τ m| ≤ 1 / ((m : ℝ) * ((m : ℝ) - 2)) + τ / (d : ℝ) ^ 2 := by
   have hm3 : (3:ℝ) ≤ (m:ℝ) := by exact_mod_cast hm
   have hm2pos : (0:ℝ) < (m:ℝ) - 2 := by linarith only [hm3]
-  have hmpos : (0:ℝ) < (m:ℝ) := by linarith only [hm3]
   have hrho1 : rho1 m = 1 + 1 / ((m:ℝ) * ((m:ℝ) - 2)) := by
     unfold rho1; field_simp; ring
   have hle1 := thetaB_le_one d τ hτ

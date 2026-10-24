@@ -44,8 +44,6 @@ theorem scalar_bound (d τ ε g m Γ M : ℝ) (hd : 16 ≤ d) (hτ : 0 ≤ τ) (
       ≤ Real.sqrt Γ * (1 + 2.04 * ε) := by
     have h1 : Real.sqrt 8 * Lam' d ε g m ≤ Real.sqrt 8 * Lam' d ε Γ M :=
       mul_le_mul_of_nonneg_left hL h8
-    have h2 : ε * (Real.sqrt 8 * Lam' d ε g m) ≤ ε * (2.04 * Real.sqrt Γ) :=
-      mul_le_mul_of_nonneg_left (h1.trans hk) hε0
     nlinarith
   have hX0 : 0 ≤ Real.sqrt g + Real.sqrt 8 * ε * Lam' d ε g m := by positivity
   have hX2 := pow_le_pow_left₀ hX0 hX 2
@@ -76,7 +74,6 @@ theorem m2_to_M (d τ' τ ε : ℝ) (hd : 0 < d) (h0 : 0 ≤ τ') (h : τ' ≤ �
   have hq : 1 + τ' / (1 - ε) ^ 2 ≤ bEps ε * (1 + τ) := by
     have e : τ' / (1 - ε) ^ 2 = bEps ε * τ' := by unfold bEps; ring
     rw [e]
-    have := mul_le_mul_of_nonneg_left h (by linarith : (0 : ℝ) ≤ bEps ε)
     nlinarith
   have := mul_le_mul he hq (by positivity) (Real.exp_pos _).le
   linarith

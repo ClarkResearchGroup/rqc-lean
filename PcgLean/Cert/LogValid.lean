@@ -76,14 +76,12 @@ theorem atBounds_sound (m : ℚ) (hm : 0 < m) (n : ℕ) :
     intro k
     simp only [hf, Real.norm_eq_abs]
     have hn : (0:ℝ) < 2 * (n:ℝ) + 1 := by positivity
-    have hkn : (0:ℝ) < 2 * ((k + n : ℕ) : ℝ) + 1 := by positivity
     rw [abs_mul, abs_mul, abs_pow, abs_of_pos (by norm_num : (0:ℝ) < 2), abs_of_pos (by positivity : (0:ℝ) < 1 / (2 * ((k + n : ℕ) : ℝ) + 1))]
     have e1 : |z| ^ (2 * (k + n) + 1) = |z| ^ (2 * n + 1) * (z * z) ^ k := by
       rw [show 2 * (k + n) + 1 = (2 * n + 1) + 2 * k by ring, pow_add, pow_mul, sq, abs_mul_abs_self]
     rw [e1, hc]
     have : 1 / (2 * ((k + n : ℕ) : ℝ) + 1) ≤ 1 / (2 * (n:ℝ) + 1) := by
       apply one_div_le_one_div_of_le hn; push_cast; linarith [(Nat.cast_nonneg k : (0:ℝ) ≤ k)]
-    have hp : 0 ≤ |z| ^ (2 * n + 1) * (z * z) ^ k := by positivity
     calc 2 * (1 / (2 * ((k + n : ℕ) : ℝ) + 1)) * (|z| ^ (2 * n + 1) * (z * z) ^ k)
         ≤ 2 * (1 / (2 * (n:ℝ) + 1)) * (|z| ^ (2 * n + 1) * (z * z) ^ k) := by gcongr
       _ = 2 * |z| ^ (2 * n + 1) / (2 * (n : ℝ) + 1) * (z * z) ^ k := by ring
@@ -98,8 +96,6 @@ theorem atBounds_sound (m : ℚ) (hm : 0 < m) (n : ℕ) :
       = c * (1 - z * z)⁻¹ := by
     push_cast
     rw [s2, abs_pow, hc, ← hz]
-    have : (1 - z * z) ≠ 0 := by linarith
-    have hn : (2 * (n:ℝ) + 1) ≠ 0 := by positivity
     field_simp
   unfold atBounds
   simp only []

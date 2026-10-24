@@ -46,7 +46,6 @@ theorem final_bound {X₂ X₁ a e A S M C v : ℝ} (hC : 0 ≤ C) (hv : 0 ≤ v
   have hM0 : 0 ≤ M := he0.trans heM
   have ha : |a| ≤ M + C := by
     have h1 : |a| ≤ |e| + |e - a| := by
-      have := abs_sub_abs_le_abs_sub e a
       have := abs_sub_comm e a
       have := abs_sub_abs_le_abs_sub a e
       linarith
@@ -98,7 +97,6 @@ theorem bound_b {k : ℕ} (hk : 2 ≤ k) {θ₀ : ℝ} (hθ : 0 < θ₀) : ∃ A
     rcases hγ0.lt_or_eq with hlt | heq
     · exact hlt
     · exfalso
-      have : θ₀ * v ≤ 0 := by rw [← heq] at hθv; linarith
       have : v ≤ 0 := by
         by_contra hc; have := mul_pos hθ (not_le.mp hc); linarith
       linarith
@@ -147,7 +145,6 @@ theorem bound_a {k : ℕ} (hk : 2 ≤ k) {T : ℝ} (hT : 0 ≤ T) : ∃ A : ℝ,
       apply mul_le_mul_of_nonneg_left _ hγ0; push_cast; linarith [(Nat.cast_nonneg k : (0 : ℝ) ≤ k)]
     linarith
   have hvt : v * t ≤ T := by
-    have : (0 : ℝ) ≤ γ * t := by positivity
     nlinarith
   have hX2 := hP B K hd h hεη hpos hW hvγ1 hΔ t ht _ (pair_mem_PW hk)
   have hX1 := hP B K hd h hεη hpos hW hvγ1 hΔ t ht _ (single_mem_PW hk)
@@ -204,7 +201,6 @@ theorem limits {d : ℕ → ℕ} {ι : ℕ → Type u} [∀ n, Fintype (ι n)] {
 /-- eventual thresholds on `γ · 2k` and `v + γ` from `v + γ < 1/(2k+1)` -/
 theorem small_rates {v γ : ℝ} (hv : 0 ≤ v) (hγ : 0 ≤ γ) {k : ℕ} (h : v + γ < 1 / (2 * k + 1)) :
     γ * ((2 * k : ℕ) : ℝ) ≤ 1 ∧ v + γ ≤ 1 := by
-  have hk0 : (0 : ℝ) ≤ k := Nat.cast_nonneg k
   have hpos : (0 : ℝ) < 2 * k + 1 := by positivity
   have h' : (v + γ) * (2 * k + 1) < 1 := by rwa [lt_div_iff₀ hpos] at h
   have h1 : 1 / (2 * (k : ℝ) + 1) ≤ 1 := by rw [div_le_one hpos]; linarith
@@ -277,7 +273,6 @@ theorem theoremA_a : TheoremA_a := by
   set v := vRate (kraus (B n) (K n)) with hv_def
   set γ := gRate (kraus (B n) (K n)) with hγ_def
   set S := errScale (d n) v γ (ε n) (η n) with hS_def
-  have hS0 : 0 ≤ S := ChainVsEuler.errScale_nonneg hv0 hγ0 hε0 hη0
   have hΔ : Rates.Delta (d n) v γ (ε n) (η n) ≤ v + γ := by
     have hDD := ChainVsEuler.Delta_le_errScale (d := d n) hv0 hε0 hη0 (hpos n) (γ := γ)
     have hD2 := Rates.Delta2_nonneg (d := d n) hv0 hε0 hη0

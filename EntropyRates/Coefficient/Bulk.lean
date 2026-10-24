@@ -56,7 +56,6 @@ theorem bulk_pt (c : Fin d → ℝ) (hε : Rqc.PowerSums.ε c < 1) (k : ℕ) (hk
     ∧ |OneStep.piv c k hk U - 1 - (Rqc.Cubic.Ct c U ⟨k, hk⟩ ⟨k, hk⟩).re|
       ≤ (∑ i, ‖Rqc.colAbove k hk (Rqc.Cubic.Ct c U) i‖ ^ 2) / (1 - Rqc.PowerSums.ε c) := by
   have hεc := Rqc.PowerSums.abs_le_eps c
-  have hε0 := Rqc.PowerSums.eps_nonneg c
   set e := Rqc.PowerSums.ε c with he
   have hid := OneStep.pivA_pivot_identity U c hεc hε k hk
   obtain ⟨hR0, hR1⟩ := OneStep.pivA_R_bounds U c hεc hε k hk
@@ -77,7 +76,6 @@ theorem bulk_pt (c : Fin d → ℝ) (hε : Rqc.PowerSums.ε c < 1) (k : ℕ) (hk
   have hid' : OneStep.piv c k hk U - 1 = (OneStep.pivCt U c ⟨k, hk⟩ ⟨k, hk⟩).re - B + Q - R := hid
   rw [hid']
   have h1e : 0 < 1 - e := by linarith
-  have hK : e ^ 2 / (1 - e) * B = e * B * (e / (1 - e)) := by field_simp
   have hKe : e / (1 - e) * B = e * B + e ^ 2 / (1 - e) * B := by field_simp; ring
   have hK1 : B / (1 - e) = B + e * B + e ^ 2 / (1 - e) * B := by field_simp; ring
   constructor
@@ -101,12 +99,10 @@ theorem bulk_rem {c : Fin d → ℝ} (hc0 : ∑ i, c i = 0) (hε : Rqc.PowerSums
         ≤ epsP c * (Rqc.PowerSums.κ d c / d) * k) := by
   have hε0 := Rqc.PowerSums.eps_nonneg c
   set e := Rqc.PowerSums.ε c with he
-  have h1e : 0 < 1 - e := by linarith
   have hπc := OneStep.continuous_piv c hε k hk
   set B : UG d → ℝ := fun U => ∑ i, ‖Rqc.colAbove k hk (Rqc.Cubic.Ct c U) i‖ ^ 2 with hBdef
   have hBc : Continuous B := continuous_finsetSum _ fun i _ =>
     (Rqc.Cubic.continuous_Ct_apply c _ _).norm.pow 2
-  have hB0 : ∀ U, 0 ≤ B U := fun U => Finset.sum_nonneg fun i _ => sq_nonneg _
   have hEB : ∫ U, B U ∂haarU = Rqc.PowerSums.κ d c / d * k := by
     rw [Rqc.Cubic.E_colAbove_normSq hc0 k hk]
     unfold Rqc.PowerSums.κ
@@ -155,14 +151,11 @@ theorem bulk2_core {c : Fin d → ℝ} (hc0 : ∑ i, c i = 0) (hd : 3 ≤ d) (h�
     |(∫ U, (1 + (Rqc.Cubic.Ct c U ⟨0, by omega⟩ ⟨0, by omega⟩).re) ^ 2 * OneStep.piv c k hk U ∂haarU)
         - (∫ U, OneStep.piv c k hk U ∂haarU) - Rqc.PowerSums.κ d c * ((d : ℝ) - 3) / (d : ℝ) ^ 2|
       ≤ 2 * |g3 d c| + |k3 d c| + 3 * epsP c * omg d c * k := by
-  have hε0 := Rqc.PowerSums.eps_nonneg c
   set z : Fin d := ⟨0, by omega⟩ with hz
   set K : Fin d := ⟨k, hk⟩ with hK
   have hzK : z ≠ K := by
     intro h; have := congrArg Fin.val h; simp [hz, hK] at this; omega
   have huc : Continuous fun U : UG d => (Rqc.Cubic.Ct c U z z).re :=
-    Complex.continuous_re.comp (Rqc.Cubic.continuous_Ct_apply c _ _)
-  have hac : Continuous fun U : UG d => (Rqc.Cubic.Ct c U K K).re :=
     Complex.continuous_re.comp (Rqc.Cubic.continuous_Ct_apply c _ _)
   have hBc : Continuous fun U : UG d => ∑ i, ‖Rqc.colAbove k hk (Rqc.Cubic.Ct c U) i‖ ^ 2 :=
     continuous_finsetSum _ fun i _ => (Rqc.Cubic.continuous_Ct_apply c _ _).norm.pow 2
@@ -204,9 +197,7 @@ theorem bulk2_core {c : Fin d → ℝ} (hc0 : ∑ i, c i = 0) (hd : 3 ≤ d) (h�
   have hD3 : (3 : ℝ) ≤ d := by exact_mod_cast hd
   have e : Rqc.PowerSums.p c 2 / ((d : ℝ) * ((d : ℝ) + 1)) - 2 * (Rqc.PowerSums.κ d c / (d : ℝ) ^ 2)
       - Rqc.PowerSums.κ d c * ((d : ℝ) - 3) / (d : ℝ) ^ 2 = 0 := by
-    have h1 : (d : ℝ) + 1 ≠ 0 := by positivity
     have h2 : (d : ℝ) ^ 2 - 1 ≠ 0 := by nlinarith
-    have h0 : (d : ℝ) ≠ 0 := by positivity
     unfold Rqc.PowerSums.κ; field_simp; ring
   have e2 : 2 * 0 + Rqc.PowerSums.p c 2 / ((d : ℝ) * ((d : ℝ) + 1))
         + 2 * (-(Rqc.PowerSums.κ d c / (d : ℝ) ^ 2) - (g3 d c + ((k : ℝ) - 1) * l3 d c) + r1)
@@ -231,7 +222,6 @@ theorem bulk11_core {c : Fin d → ℝ} (hc0 : ∑ i, c i = 0) (hd : 3 ≤ d) (h
           - ‖Rqc.Cubic.Ct c U ⟨0, by omega⟩ ⟨1, by omega⟩‖ ^ 2) * OneStep.piv c k hk U ∂haarU)
         - (∫ U, OneStep.piv c k hk U ∂haarU) + Rqc.PowerSums.κ d c * ((d : ℝ) + 3) / (d : ℝ) ^ 2|
       ≤ 2 * |g3 d c| + |k111 d c| + |l3 d c| + 3 * epsP c * omg d c * k := by
-  have hε0 := Rqc.PowerSums.eps_nonneg c
   set z : Fin d := ⟨0, by omega⟩ with hz
   set o : Fin d := ⟨1, by omega⟩ with ho
   set K : Fin d := ⟨k, hk⟩ with hK
@@ -245,10 +235,6 @@ theorem bulk11_core {c : Fin d → ℝ} (hc0 : ∑ i, c i = 0) (hd : 3 ≤ d) (h
     Complex.continuous_re.comp (Rqc.Cubic.continuous_Ct_apply c _ _)
   have hwc : Continuous fun U : UG d => (Rqc.Cubic.Ct c U o o).re :=
     Complex.continuous_re.comp (Rqc.Cubic.continuous_Ct_apply c _ _)
-  have hac : Continuous fun U : UG d => (Rqc.Cubic.Ct c U K K).re :=
-    Complex.continuous_re.comp (Rqc.Cubic.continuous_Ct_apply c _ _)
-  have hpc : Continuous fun U : UG d => ‖Rqc.Cubic.Ct c U z o‖ ^ 2 :=
-    (Rqc.Cubic.continuous_Ct_apply c _ _).norm.pow 2
   have hBc : Continuous fun U : UG d => ∑ i, ‖Rqc.colAbove k hk (Rqc.Cubic.Ct c U) i‖ ^ 2 :=
     continuous_finsetSum _ fun i _ => (Rqc.Cubic.continuous_Ct_apply c _ _).norm.pow 2
   have hπc := OneStep.continuous_piv c hε k hk
@@ -332,10 +318,8 @@ theorem bulk11_core {c : Fin d → ℝ} (hc0 : ∑ i, c i = 0) (hd : 3 ≤ d) (h
     E_diag_colAbove hc0 hd k hk 0 (by omega), E_diag_colAbove hc0 hd k hk 1 (by omega),
     E_k111 hc0 hd hzo hzK hoK, E_l3 hc0 hd hzo hzK hoK]
   have hG := bulk_abs_g3_l3 c hd k (by omega) hk
-  have hD3 : (3 : ℝ) ≤ d := by exact_mod_cast hd
   have e : -(Rqc.PowerSums.κ d c / (d : ℝ) ^ 2) - omg d c - 2 * (Rqc.PowerSums.κ d c / (d : ℝ) ^ 2)
       + Rqc.PowerSums.κ d c * ((d : ℝ) + 3) / (d : ℝ) ^ 2 = 0 := by
-    have h0 : (d : ℝ) ≠ 0 := by positivity
     unfold omg; field_simp; ring
   have e2 : 0 + 0 + (-(Rqc.PowerSums.κ d c / (d : ℝ) ^ 2) - omg d c)
         + (-(Rqc.PowerSums.κ d c / (d : ℝ) ^ 2) - (g3 d c + ((k : ℝ) - 1) * l3 d c) + r1)

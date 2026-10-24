@@ -113,7 +113,6 @@ theorem Emt_nonneg (K : ι → Mat d) (k t : ℕ) : 0 ≤ Emt K k t :=
 
 theorem mt_one_mat (hd : 0 < d) {k : ℕ} (hk : 1 ≤ k) : mt k (1 : Mat d) = 1 := by
   obtain ⟨j, rfl⟩ := Nat.exists_eq_add_of_le' hk
-  have hd' : (d : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hd.ne'
   unfold mt
   simp only [one_pow, Matrix.trace_one, Fintype.card_fin, Nat.add_sub_cancel, Complex.natCast_re]
   rw [pow_succ]
@@ -221,7 +220,6 @@ theorem apriori_a_of {C : ℕ → ℝ} (hC0 : ∀ k, 0 ≤ C k) (hC : ∀ k, 2 �
     intro t ht
     set U := boundA C T (n + 1)
     have hU1 : 1 ≤ U := one_le_boundA hC0 hT (n + 1)
-    have hn : (0 : ℝ) ≤ n := Nat.cast_nonneg n
     have hJ : ((n + 2 : ℕ) : ℝ) = (n : ℝ) + 2 := by push_cast; ring
     have hC2 : StepLe.{u} (n + 2) (C (n + 2)) := hC (n + 2) (by omega)
     set A := 1 + C (n + 2) * (v + γ) with hA
@@ -332,8 +330,6 @@ theorem apriori_b_of {C : ℕ → ℝ} (hC : ∀ k, 2 ≤ k → StepLe.{u} k (C 
     set U := boundB θ₀ (n + 1)
     have hU1 : 1 ≤ U := one_le_boundB hθ (n + 1)
     have hC2 : StepLe.{u} (n + 2) (C (n + 2)) := hC (n + 2) (by omega)
-    have hn : (0 : ℝ) ≤ n := Nat.cast_nonneg n
-    have hθ' : θ₀ ≠ 0 := hθ.ne'
     have hJ : ((n + 2 : ℕ) : ℝ) = (n : ℝ) + 2 := by push_cast; ring
     have hjk : γ * ((n + 2 : ℕ) : ℝ) ≤ 2 := by
       have : ((n + 2 : ℕ) : ℝ) ≤ k := by exact_mod_cast hnk

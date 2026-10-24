@@ -87,7 +87,6 @@ theorem dII_q_aux (hB : IsUnit B.det) (htr : (Setting.stepMat B).trace.re = (k +
   have hD16 : (16 : ℝ) ≤ ((k + 2 : ℕ) : ℝ) := by exact_mod_cast hd
   have hτd' : Rqc.PowerSums.κ (k + 2) (Setting.stepC B) * t ≤ ((k + 2 : ℕ) : ℝ) / 8 := hτd
   have ht0 : (0 : ℝ) ≤ t := Nat.cast_nonneg t
-  have ht1 : (1 : ℝ) ≤ t := by exact_mod_cast ht
   unfold Rqc.DiagMoments.yP Covariance.r1 at hP1
   unfold Covariance.r2 at hP2
   unfold Covariance.ΔII Covariance.alphaB Covariance.alphaB' Covariance.tauB Coefficient.qq
@@ -119,7 +118,6 @@ theorem dII_q_aux (hB : IsUnit B.det) (htr : (Setting.stepMat B).trace.re = (k +
   rw [ea, ea', eK]
   have hε2 : ε ^ 2 ≤ (1 / 33) ^ 2 := pow_le_pow_left₀ hε0 hε 2
   have hε20 : 0 ≤ ε ^ 2 := sq_nonneg ε
-  have hκs : κ ≤ 1 / 1000 := by linarith only [hκ0, hκε, hε2]
   have hr1 : (D - 1) / D ≤ 1 := by rw [div_le_one hD0]; linarith only [hκ0, hκε, hε2]
   have hr2 : (D + 1) / D ≤ 17 / 16 := by rw [div_le_iff₀ hD0]; linarith only [hD16]
   have eyy : y = κ / D * ((D - 1) / D) := by rw [hydef]; field_simp
@@ -153,12 +151,9 @@ theorem dII_q_aux (hB : IsUnit B.det) (htr : (Setting.stepMat B).trace.re = (k +
   have he10 : 0 ≤ ε ^ 2 / (12 * (1 - ε) ^ 2) := by positivity
   set rq := 2 * q / (3 * (D + 2)) with hrqdef
   set re := ε ^ 2 / (12 * (1 - ε) ^ 2) with hredef
-  have hrs : rq + re ≤ 0.0013 := by linarith only [hε, hqε, hκ0, hκε, hε2, hq1, he1]
   have hq3 : 1.4 * q / D ≤ 1.4 * q / 16 :=
     div_le_div_of_nonneg_left (by linarith only [hq0]) (by norm_num) hD16
   have hr2b : 3.41 * ε ^ 2 + 1.4 * q / D ≤ 0.0058 := by
-    have : 1.4 * q / 16 ≤ 1.4 / 33 / 16 := by
-      apply div_le_div_of_nonneg_right _ (by norm_num); linarith only [hε, hqε]
     linarith only [hε, hqε, hκ0, hκε, hε2, hq3]
   -- `|Ψ₂′| ≤ 0.6 κ/d`
   have hPM : |P'| ≤ 0.6 * (κ / D) := by
@@ -212,7 +207,6 @@ theorem dII_q_aux (hB : IsUnit B.det) (htr : (Setting.stepMat B).trace.re = (k +
       ≤ D ^ 2 * (1.1333 / 16 * (17 / 16 * (κ / 16) * (3 / 2 + 0.0013) + 0.08863 * ε ^ 2))
         + 1.1333 * (κ * t * q / 3) := by
     have hY0 : 0 ≤ (1 + t * y / 2) * y * (3 / 2 + (rq + re)) + re := by positivity
-    have hNty0 : 0 ≤ D * (D + 1) / 2 * t * y := by positivity
     have e : D * (D + 1) / 2 * t * y * Real.exp (t * y)
         * ((1 + t * y / 2) * y * (3 / 2 + (rq + re)) + (rq + re))
         = D * (D + 1) / 2 * t * y * Real.exp (t * y)
@@ -235,7 +229,6 @@ theorem dII_q_aux (hB : IsUnit B.det) (htr : (Setting.stepMat B).trace.re = (k +
       _ ≤ D ^ 2 / 16 := by linarith only [hκ0, hκε, hD16, hε2]
   have hyy : y' / (1 - y') ≤ 1.001 * (17 / 16 * (κ / 16)) := by
     rw [div_le_iff₀ (by linarith only [hκ0, hκε, hε2, hsκ16, hy'κ])]
-    have h1 : y' ≤ 17 / 16 * (κ / 16) := hy'κ.trans (by linarith only [hsκ16])
     have h2 : 0 ≤ 17 / 16 * (κ / 16) := by positivity
     have h3 : 1 ≤ 1.001 * (1 - y') := by linarith only [hκ0, hκε, hε2, hsκ16, hy'κ]
     have h4 := le_mul_of_one_le_right h2 h3
@@ -314,7 +307,6 @@ theorem g1_q :
       * (1 - 2 * qs (Setting.stepC B) / (3 * (((k + 3 : ℕ) : ℝ) + 2)) + ϱ) := hg
   have hqa := abs_qs (Setting.stepC B)
   have hκ0 : 0 < Rqc.PowerSums.κ (k + 3) (Setting.stepC B) := Rqc.PowerSums.κ_pos (by omega) _ hp2
-  have hε0 : 0 ≤ Rqc.PowerSums.ε (Setting.stepC B) := norm_nonneg _
   have hD16 : (16 : ℝ) ≤ ((k + 3 : ℕ) : ℝ) := by exact_mod_cast hd
   have hτd' : Rqc.PowerSums.κ (k + 3) (Setting.stepC B) * t ≤ ((k + 3 : ℕ) : ℝ) / 8 := hτd
   have ht0 : (0 : ℝ) ≤ t := Nat.cast_nonneg t
@@ -326,7 +318,6 @@ theorem g1_q :
   generalize Rqc.PowerSums.ε (Setting.stepC B) = ε at *
   generalize Rqc.PowerSums.κ (k + 3) (Setting.stepC B) = κ at *
   generalize ((k + 3 : ℕ) : ℝ) = D at *
-  have hD0 : 0 < D := by linarith only [hD16]
   set A := κ * (D - 1) / (2 * D ^ 2) with hA
   have hA0 : 0 ≤ t * A := by rw [hA]; exact mul_nonneg ht0 (div_nonneg (by nlinarith only [hκ0, hD16]) (by positivity))
   have e : (t : ℝ) * (A * (1 - 2 * Q / (3 * (D + 2)) + ϱ) - A)
@@ -336,7 +327,6 @@ theorem g1_q :
     refine (abs_add_le _ _).trans ?_
     rw [abs_neg, abs_div, abs_mul, abs_of_pos (by positivity : (0 : ℝ) < 3 * (D + 2)),
       abs_of_nonneg hϱ0, abs_two]
-  have hQ0 : 0 ≤ |Q| := abs_nonneg Q
   have h2 : t * A * (2 * |Q| / (3 * (D + 2))) ≤ κ * t * |Q| / D ^ 2 * (1 / 3) := by
     have e2 : t * A * (2 * |Q| / (3 * (D + 2))) = κ * t * |Q| / D ^ 2 * (1 / 3) * ((D - 1) / (D + 2)) := by
       rw [hA]; field_simp
@@ -371,7 +361,6 @@ theorem W2_q :
   have hε0 : 0 ≤ Rqc.PowerSums.ε (Setting.stepC B) := norm_nonneg _
   have hD16 : (16 : ℝ) ≤ ((k + 3 : ℕ) : ℝ) := by exact_mod_cast hd
   have hτd' : Rqc.PowerSums.κ (k + 3) (Setting.stepC B) * t ≤ ((k + 3 : ℕ) : ℝ) / 8 := hτd
-  have ht0 : (0 : ℝ) ≤ t := Nat.cast_nonneg t
   have hτ0' : 0 ≤ Rqc.PowerSums.κ (k + 3) (Setting.stepC B) * (t : ℝ) := by positivity
   have ez : Covariance.zB (k + 3) (Rqc.PowerSums.κ (k + 3) (Setting.stepC B) * t) 2
       = exp (-(Rqc.PowerSums.κ (k + 3) (Setting.stepC B) * t / ((k + 3 : ℕ) : ℝ))) := by
@@ -415,7 +404,6 @@ theorem W2_q :
     rw [e]
     refine mul_le_of_le_one_right (by positivity) ?_
     have : (D - 1) / (D + 2) ≤ 1 := by rw [div_le_one (by linarith only [hD16])]; linarith only []
-    have : 0 ≤ (D - 1) / (D + 2) := div_nonneg (by linarith only [hD16]) (by linarith only [hD16])
     nlinarith
   -- the `ε²`-part
   have hE : exp (x * η) ≤ 1 / (1 - 0.0041) :=

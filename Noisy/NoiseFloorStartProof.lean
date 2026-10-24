@@ -41,7 +41,6 @@ theorem WyFrom_eq (K : ι → Matrix (Fin d) (Fin d) ℂ) (hd : 2 ≤ d) (hL : (
     simp only [Ek_zero, WyFrom]
     have hy : Y.trace.re ^ 2 * yInit Y = d * (Y * Y).trace.re - Y.trace.re ^ 2 := by
       unfold yInit
-      have : Y.trace.re ^ 2 ≠ 0 := pow_ne_zero 2 hτ
       field_simp
     constructor
     · conv_lhs => rw [h1]
@@ -138,8 +137,6 @@ theorem master_sets (K : ι → Matrix (Fin d) (Fin d) ℂ) (hd : 2 ≤ d) (hL :
     simp only [integral_const, probReal_univ, smul_eq_mul, one_mul]
     ring
   set c := u * (1 - s) ^ 2 * τ ^ 2 with hc
-  have h1s : 0 < 1 - s := by linarith
-  have hcpos : 0 < c := by positivity
   have hM1 := mul_meas_ge_le_integral_of_nonneg (ae_of_all _ hNf0) (hint _ hNfc) c
   have hM2 := mul_meas_ge_le_integral_of_nonneg (ae_of_all _ fun V => sq_nonneg ((X V).trace.re - τ))
     (hint _ ((hcont_tr.sub continuous_const).pow 2)) (s ^ 2 * τ ^ 2)
@@ -181,7 +178,6 @@ theorem event_incl {X : Matrix (Fin d) (Fin d) ℂ} (hX : X.PosSemidef) {τ s u 
       have : (X.trace.re - τ) ^ 2 < (s * τ) ^ 2 := by rw [mul_pow]; exact hB
       exact abs_lt.mpr (abs_lt_of_sq_lt_sq' this hsτ)
     have hlow : (1 - s) * τ < X.trace.re := by linarith [(abs_lt.mp habs).1]
-    have h1s : 0 < 1 - s := by linarith
     have hT : 0 < X.trace.re := lt_trans (by positivity) hlow
     have hent := log_d_sub_vNE_le hX hT hd
     have hle : Real.log (1 + u) ≤ Real.log (d * (X * X).trace.re / X.trace.re ^ 2) := le_trans hE hent
@@ -203,7 +199,6 @@ theorem theoremN1start : TheoremN1start := by
   have hd0 : 0 < d := by omega
   obtain ⟨i1, i2, i3⟩ := integrals_start K hd hL hY.1 hτ.ne' t
   set τ := Y.trace.re with hτdef
-  have hτ2 : τ ^ 2 ≠ 0 := pow_ne_zero 2 hτ.ne'
   refine ⟨?_, ?_, ?_⟩
   · have e : (fun V => ((chain K t Y V).trace.re / τ) ^ 2)
         = fun V => (1 / τ ^ 2) * (chain K t Y V).trace.re ^ 2 := by funext V; ring
@@ -329,7 +324,6 @@ theorem yInit_le {Y : Matrix (Fin d) (Fin d) ℂ} (hY : Y.PosSemidef) (hτ : 0 <
   unfold yInit
   rw [div_le_iff₀ (by positivity)]
   have := trace_mul_self_le_sq hY
-  have hd : (0 : ℝ) ≤ d := Nat.cast_nonneg d
   nlinarith
 
 theorem WyFrom_snd_nonneg (K : ι → Matrix (Fin d) (Fin d) ℂ) (hd : 2 ≤ d) (hL : (Lst K).trace.re = d)
@@ -349,7 +343,6 @@ theorem theoremN1startExplicit : TheoremN1startExplicit := by
   have hmain := (theoremN1start d hd ι K hL Y hY hτ t).2.2 s u hs0 hs1 hu
   obtain ⟨hWb, hyb⟩ := WyFrom_bounds K hd hp1 (yInit_nonneg hY.1)
     (WyFrom_snd_nonneg K hd hL hY.1 hτ) t
-  have h1s : 0 < 1 - s := by linarith
   refine hmain.trans ?_
   gcongr
 

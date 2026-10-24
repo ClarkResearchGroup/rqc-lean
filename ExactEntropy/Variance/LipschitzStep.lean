@@ -219,12 +219,9 @@ theorem ratio_bound {η ε h M : ℝ} (hM : 0 ≤ M) (hη0 : 0 ≤ η) (hε0 : 0
   set ηm := 2 * ε / (1 - ε) with hηmdef
   have hηm1 : ηm < 1 := by rw [hηmdef, div_lt_one h1ε]; linarith
   have hηm0 : 0 ≤ ηm := div_nonneg (by linarith) h1ε.le
-  have hη1 : η < 1 := lt_of_le_of_lt hηm hηm1
   have hD : 0 < 1 - ηm ^ 2 := by nlinarith
-  have hDη : 1 - ηm ^ 2 ≤ 1 - η ^ 2 := by nlinarith
   have e : (1 + η) / (1 - η) - (1 - η) / (1 + η) = 4 * η / (1 - η ^ 2) := by
     have : (1 - η) ≠ 0 := by linarith
-    have : (1 + η) ≠ 0 := by linarith
     have : (1 - η ^ 2) ≠ 0 := by nlinarith
     field_simp; ring
   rw [e]

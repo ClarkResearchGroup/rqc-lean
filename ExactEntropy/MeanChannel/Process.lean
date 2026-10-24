@@ -109,9 +109,7 @@ theorem comparison (hB : IsUnit B.det)
   set τ := κ0 * t with hτ
   set d : ℝ := ((k + 1 : ℕ) : ℝ) with hd_def
   have hκpos : 0 < κ0 := Rqc.PowerSums.κ_pos (by omega) c hp2
-  have ht1 : (1 : ℝ) ≤ t := by exact_mod_cast ht
   have hτpos : 0 < τ := by positivity
-  have hdpos : 0 < d := by positivity
   -- `lem:m1`
   obtain ⟨g₁, η₁, hder, hg, hη₁⟩ := OneStep.m1 B hB htr hd hε hp2
   rw [gap B hB htr t hder]
@@ -168,7 +166,6 @@ theorem ηb_le {d : ℕ} (hd : 3 ≤ d) (c : Fin d → ℝ) (hε : Rqc.PowerSums
         + CleanFromExplicit.cPivot (Rqc.PowerSums.ε c) (Rqc.PowerSums.κ d c)
             (Rqc.PowerSums.ε c + Rqc.PowerSums.ε c ^ 2 / (1 - Rqc.PowerSums.ε c)) := by
   obtain ⟨hσ0, hσ1⟩ := OneStep.pivR_sigma_mem hd m hm hmd
-  have hε0 := Rqc.PowerSums.eps_nonneg c
   have hq0 : 0 ≤ |Rqc.PowerSums.p c 3| / Rqc.PowerSums.p c 2 := div_nonneg (abs_nonneg _) hp2.le
   have hκ0 := (Rqc.PowerSums.κ_pos (by omega) c hp2).le
   have hρ0 : 0 ≤ OneStep.ρmP d m c := by
@@ -213,14 +210,12 @@ theorem mean_vs_D_gen (hB : IsUnit B.det)
   set τ := Rqc.PowerSums.κ (k + 1) (Setting.stepC B) * t with hτ
   have hκpos : 0 < Rqc.PowerSums.κ (k + 1) (Setting.stepC B) :=
     Rqc.PowerSums.κ_pos (by omega) _ hp2
-  have ht1 : (1 : ℝ) ≤ t := by exact_mod_cast ht
   have hτpos : 0 < τ := by positivity
   -- first bracket: comparison with the Brownian model, `E_ν D̂ = EDEM`
   have h1 := comparison B hB htr hd hε hp2 t ht ηb hηb hηb1
   rw [Brownian.ED_brownian (by omega)] at h1
   -- second bracket: Euler–Maclaurin
   have h2 := EulerMaclaurin.EDbound τ hτpos (k + 1) (by omega)
-  have hdpos : (0 : ℝ) < ((k + 1 : ℕ) : ℝ) := by positivity
   have h3 : |EulerMaclaurin.δD τ / ((k + 1 : ℕ) : ℝ) ^ 2|
       = |EulerMaclaurin.δD τ| / ((k + 1 : ℕ) : ℝ) ^ 2 := by
     rw [abs_div, abs_of_pos (by positivity : (0 : ℝ) < ((k + 1 : ℕ) : ℝ) ^ 2)]
@@ -262,7 +257,6 @@ theorem mean_vs_D (hB : IsUnit B.det)
   have hρ0 : 0 ≤ Rqc.PowerSums.ε c + Rqc.PowerSums.ε c ^ 2 / (1 - Rqc.PowerSums.ε c) :=
     add_nonneg hε0 (div_nonneg (sq_nonneg _) (by linarith))
   have hcc := CleanFromExplicit.cPivot_le _ _ _ hε hκ0 (PowerSums.κ_le_eps hd c) hρ0 le_rfl
-  have he2 : Rqc.PowerSums.ε c ^ 2 ≤ (1 / 33) ^ 2 := pow_le_pow_left₀ hε0 hε 2
   have hηb1 : ηb < 1 := by
     change |Rqc.PowerSums.p c 3| / Rqc.PowerSums.p c 2
       + CleanFromExplicit.cPivot (Rqc.PowerSums.ε c) (Rqc.PowerSums.κ d c)

@@ -411,7 +411,6 @@ private theorem cub_bracket_le (d τ ε : ℝ) (hd : 16 ≤ d) (hτ : 0 ≤ τ) 
   have hexp2 : Real.exp (13 * τ * ε / d ^ 2) ≤ 1.02 := by
     refine le_trans (Real.exp_le_exp.mpr ?_) FluctSimple.exp_small
     rw [div_le_iff₀ hd2]
-    have : τ * ε ≤ d / 8 * (1 / 33) := mul_le_mul hτd hε hε0 (by linarith)
     nlinarith
   have hA : 8 * τ ^ 3 / (3 * d) ≤ τ ^ 2 / 3 := by
     rw [div_le_div_iff₀ (by positivity) (by norm_num)]
@@ -484,7 +483,6 @@ theorem mom_scalar (d τ ε Λ0 : ℝ) (hd : 16 ≤ d) (hτ : 0 ≤ τ) (hτd : 
             mul_le_mul hV hUU' hU0 (by positivity)
         _ = 0.5667 * (τ ^ 2 * s ^ 2 * T / d ^ 6) := by
             rw [hU']; field_simp
-    have hX : 0 ≤ τ ^ 2 * s ^ 2 * T / d ^ 6 := by positivity
     rw [e1]; nlinarith only [e1, e2]
   have he : (2 : ℝ) / exp 1 ≤ 0.7358 := by
     rw [div_le_iff₀ (exp_pos 1)]; linarith only [Real.exp_one_gt_d9]

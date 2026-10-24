@@ -152,7 +152,6 @@ theorem aell_ge (hd : 4 ≤ d) (hB : IsUnit B.det) (htr : (Setting.stepMat B).tr
   have hd0 : 0 < d := by omega
   set e := Rqc.PowerSums.ε (Setting.stepC B) with he
   set c : ℝ := 2 * (1 - e) ^ 2 with hc
-  have he1 : 0 < 1 - e := by linarith
   have hc0 : 0 < c := by rw [hc]; positivity
   have hI1 : Integrable (fun u => Covariance.xi B u (Walk.X B t V)) haarU :=
     Rqc.integrable_of_continuous haarU (lzs_continuous_xi_u B hd0 hB t V)
@@ -180,7 +179,6 @@ theorem integral_Delta_sq_le (hd : 4 ≤ d) (hB : IsUnit B.det)
       ≤ Rqc.PowerSums.κ d (Setting.stepC B) / d / (1 - Rqc.PowerSums.ε (Setting.stepC B)) ^ 2 := by
   have hd0 : 0 < d := by omega
   set e := Rqc.PowerSums.ε (Setting.stepC B) with he
-  have he1 : 0 < 1 - e := by linarith
   have hc0 : 0 < (1 - e) ^ 2 := by positivity
   set a := aell B (Walk.X B t V) with ha
   have hL1 : Integrable (fun u => ell B u (Walk.X B t V)) haarU :=

@@ -61,33 +61,24 @@ macro "o3_finish" : tactic => `(tactic| (
 theorem id_VB (ξ ι : ℝ) (hι : 0 < ι) : FVB ξ ι - ξ ^ 2 / 2 = eval lVB ξ ι := by
   simp only [eval, lVB, List.map_cons, List.map_nil, List.sum_cons, List.sum_nil, Term.eval_eq]
   unfold FVB VBf
-  have hι0 : ι ≠ 0 := hι.ne'
   have e1 : ξ * (1 / ι - 1) / (1 / ι) = ξ - ξ * ι := by field_simp
   have e2 : ξ * (1 / ι + 1) / (1 / ι) = ξ + ξ * ι := by field_simp
   rw [e1, e2, Real.exp_sub, neg_add, Real.exp_add, Real.exp_neg, Real.exp_neg]
-  have hA : exp ξ ≠ 0 := (exp_pos _).ne'
-  have hB : exp (ξ * ι) ≠ 0 := (exp_pos _).ne'
   o3_finish
 
 theorem id_K (ξ ι : ℝ) (hι : 0 < ι) : FK ξ ι - -(ξ ^ 2 / 2) = eval lK ξ ι := by
   simp only [eval, lK, List.map_cons, List.map_nil, List.sum_cons, List.sum_nil, Term.eval_eq]
   unfold FK KcovR
-  have hι0 : ι ≠ 0 := hι.ne'
   have e1 : ξ / (1 / ι) = ξ * ι := by field_simp
   simp only [e1]
-  have hA : exp ξ ≠ 0 := (exp_pos _).ne'
-  have hB : exp (ξ * ι) ≠ 0 := (exp_pos _).ne'
   o3_finish
 
 theorem id_E0c (ξ ι : ℝ) (hξ : 0 < ξ) (hι : 0 < ι) :
     (exp ξ - 1) * (FE0c ξ ι - (ξ ^ 2 / 4 + ξ * ι - ι ^ 2 / 2)) = eval lE0c ξ ι := by
   simp only [eval, lE0c, List.map_cons, List.map_nil, List.sum_cons, List.sum_nil, Term.eval_eq]
   unfold FE0c E0covR JcovR
-  have hι0 : ι ≠ 0 := hι.ne'
   have e1 : ξ / (1 / ι) = ξ * ι := by field_simp
   simp only [e1]
-  have hA : exp ξ ≠ 0 := (exp_pos _).ne'
-  have hB : exp (ξ * ι) ≠ 0 := (exp_pos _).ne'
   have hA1 : exp ξ - 1 ≠ 0 := by have := Real.add_one_lt_exp hξ.ne'; linarith
   o3_finish
 
@@ -95,18 +86,14 @@ theorem id_E1c (ξ ι : ℝ) (hξ : 0 < ξ) (hι : 0 < ι) :
     (exp ξ - 1) * (FE1c ξ ι - (ι ^ 2 - ξ * ι) / 2) = eval lE1c ξ ι := by
   simp only [eval, lE1c, List.map_cons, List.map_nil, List.sum_cons, List.sum_nil, Term.eval_eq]
   unfold FE1c E1covR JcovR
-  have hι0 : ι ≠ 0 := hι.ne'
   have e1 : ξ / (1 / ι) = ξ * ι := by field_simp
   simp only [e1]
-  have hA : exp ξ ≠ 0 := (exp_pos _).ne'
-  have hB : exp (ξ * ι) ≠ 0 := (exp_pos _).ne'
   have hA1 : exp ξ - 1 ≠ 0 := by have := Real.add_one_lt_exp hξ.ne'; linarith
   o3_finish
 
 theorem id_K2 (ξ ι : ℝ) (hι : 0 < ι) : FK2 ξ ι - -(ξ ^ 2 / 2) = eval lK2 ξ ι := by
   simp only [eval, lK2, List.map_cons, List.map_nil, List.sum_cons, List.sum_nil, Term.eval_eq]
   unfold FK2 K2f EZ3f VBf nW3 nW21 nW111
-  have hι0 : ι ≠ 0 := hι.ne'
   have e1 : ξ * (1 / ι - 1) / (1 / ι) = ξ - ξ * ι := by field_simp
   have e2 : ξ * (1 / ι + 1) / (1 / ι) = ξ + ξ * ι := by field_simp
   have e3 : 3 * ξ * (1 / ι - 1) / (1 / ι) = 3 * ξ - 3 * (ξ * ι) := by field_simp
@@ -116,19 +103,14 @@ theorem id_K2 (ξ ι : ℝ) (hι : 0 < ι) : FK2 ξ ι - -(ξ ^ 2 / 2) = eval lK
   simp only [Real.exp_sub, Real.exp_add, Real.exp_neg]
   rw [show (3 : ℝ) * ξ = ((3 : ℕ) : ℝ) * ξ by norm_num,
     show (3 : ℝ) * (ξ * ι) = ((3 : ℕ) : ℝ) * (ξ * ι) by norm_num, Real.exp_nat_mul, Real.exp_nat_mul]
-  have hA : exp ξ ≠ 0 := (exp_pos _).ne'
-  have hB : exp (ξ * ι) ≠ 0 := (exp_pos _).ne'
   o3_finish
 
 theorem id_E0 (ξ ι : ℝ) (hξ : 0 < ξ) (hι : 0 < ι) :
     (exp ξ - 1) * (FE0 ξ ι - (ξ * ι - ξ ^ 2) / 2) = eval lE0 ξ ι := by
   simp only [eval, lE0, List.map_cons, List.map_nil, List.sum_cons, List.sum_nil, Term.eval_eq]
   unfold FE0 E0f N0
-  have hι0 : ι ≠ 0 := hι.ne'
   have e1 : ξ / (1 / ι) = ξ * ι := by field_simp
   simp only [e1]
-  have hA : exp ξ ≠ 0 := (exp_pos _).ne'
-  have hB : exp (ξ * ι) ≠ 0 := (exp_pos _).ne'
   have hA1 : exp ξ - 1 ≠ 0 := by have := Real.add_one_lt_exp hξ.ne'; linarith
   o3_finish
 
@@ -136,11 +118,8 @@ theorem id_E1 (ξ ι : ℝ) (hξ : 0 < ξ) (hι : 0 < ι) :
     (exp ξ - 1) * (FE1 ξ ι - -(ξ * ι / 2)) = eval lE1 ξ ι := by
   simp only [eval, lE1, List.map_cons, List.map_nil, List.sum_cons, List.sum_nil, Term.eval_eq]
   unfold FE1 E1f N1
-  have hι0 : ι ≠ 0 := hι.ne'
   have e1 : ξ / (1 / ι) = ξ * ι := by field_simp
   simp only [e1]
-  have hA : exp ξ ≠ 0 := (exp_pos _).ne'
-  have hB : exp (ξ * ι) ≠ 0 := (exp_pos _).ne'
   have hA1 : exp ξ - 1 ≠ 0 := by have := Real.add_one_lt_exp hξ.ne'; linarith
   o3_finish
 

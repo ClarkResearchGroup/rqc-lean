@@ -133,18 +133,11 @@ theorem scalar_pw (S S' L Q a T s ε : ℝ) (hT : 0 < T) (hs : 0 < s) (hε0 : 0 
   have hβ0 : 0 ≤ betaH ε := by unfold betaH; positivity
   have hup := inv_sqrt_taylor ε ξ hε1 hξ
   rw [← hrdef] at hup
-  have hsε : 0 < √(1 + ε) := Real.sqrt_pos.2 (by linarith)
   have hlo : (√(1 + ε))⁻¹ ≤ r := inv_anti₀ hsq (Real.sqrt_le_sqrt (by linarith))
   have hL1 := abs_le.mp hL
   have hSL : 0 ≤ S + L / 2 := by nlinarith
-  have hξ2 : 0 ≤ ξ ^ 2 := sq_nonneg _
-  have hε1' : 0 < 1 + ε := by linarith
   have e1 : S' / (s * √(1 + a / T)) = S' * r / s := by
     rw [← hξdef, hrdef]; field_simp
-  have k1 : S' * r ≤ (S + L / 2) * r - (1 + ε)⁻¹ * Q * r := by
-    have := mul_le_mul_of_nonneg_right hS' hr0.le; linarith
-  have k2 : (S + L / 2) * r ≤ (S + L / 2) * (1 - ξ / 2 + betaH ε * ξ ^ 2) :=
-    mul_le_mul_of_nonneg_left hup hSL
   have k3 : (1 + ε)⁻¹ * Q * (√(1 + ε))⁻¹ ≤ (1 + ε)⁻¹ * Q * r :=
     mul_le_mul_of_nonneg_left hlo (by positivity)
   have k4 : (S + L / 2) * (betaH ε * ξ ^ 2) ≤ S * (1 + ε / 2) * (betaH ε * ξ ^ 2) := by
@@ -319,7 +312,6 @@ theorem int_mhn_frame_le {M C : Mat} (hρ : (M * Mᴴ).PosDef) (hN : (Mᴴ * M).
     refine Finset.sum_congr rfl fun i _ => ?_
     simp only [diagonal_apply_eq, Complex.ofReal_re]
     have hsq : √(l i) * √(l i) = l i := Real.mul_self_sqrt (hl i).le
-    have : 0 < √(l i) := Real.sqrt_pos.2 (hl i)
     calc l i * (√(l i))⁻¹ = √(l i) * √(l i) * (√(l i))⁻¹ := by rw [hsq]
       _ = √(l i) := by field_simp
   -- the integrand pieces
@@ -389,7 +381,6 @@ theorem int_mhn_frame_le {M C : Mat} (hρ : (M * Mᴴ).PosDef) (hN : (Mᴴ * M).
       rwa [Matrix.trace_mul_comm (cj u C) N] at h
     have hsc := scalar_pw S (Rqc.specSum Real.sqrt (M * (1 + cj u C) * Mᴴ)) (Lf u) (Qf u)
       (af u) T s ε hT hs hε0 hε1 hS0 hLb hab hQ0 (by rw [hLf]; linarith)
-    have hTa : 0 < T + af u := by have := (abs_le.mp hab).1; nlinarith
     have e : mhn (M * (1 + cj u C) * Mᴴ)
         = Rqc.specSum Real.sqrt (M * (1 + cj u C) * Mᴴ) / (s * √(1 + af u / T)) := by
       unfold mhn
@@ -421,8 +412,6 @@ theorem int_mhn_frame_le {M C : Mat} (hρ : (M * Mᴴ).PosDef) (hN : (Mᴴ * M).
       rw [hLf, haf]; rfl
     rw [e, int_reTrCp_mul Ph N C hd hPhh hNh hC hC0, hPhtr, hNtr, ← hp₂def]
     have hX := Rqc.re_trace_mul_nonneg hPhpsd hNpsd
-    have hdne : (d : ℝ) ≠ 0 := hdpos.ne'
-    have hd21ne : (d : ℝ) ^ 2 - 1 ≠ 0 := hd21.ne'
     have e2 : p₂ / ((d : ℝ) ^ 2 - 1) * ((Ph * N).trace.re - S * T / d)
         = p₂ * (d * (Ph * N).trace.re - S * T) / ((d : ℝ) * ((d : ℝ) ^ 2 - 1)) := by
       field_simp
@@ -488,7 +477,6 @@ theorem int_mhn_frame_le {M C : Mat} (hρ : (M * Mᴴ).PosDef) (hN : (Mᴴ * M).
   rw [hmhn, hmu]
   rw [hk3, hk4, hk5]
   unfold gammaH c1H
-  have hsε : 0 < √(1 + ε) := Real.sqrt_pos.2 (by linarith)
   field_simp
   ring
 
@@ -549,8 +537,6 @@ theorem P1_mhn_le {B C : Mat} {ε : ℝ} (hε0 : 0 ≤ ε) (hε1 : ε < 1) (hC :
     have hdR : (2 : ℝ) ≤ d := by exact_mod_cast hd
     have : 0 ≤ 1 - 1 / (d : ℝ) := by
       rw [sub_nonneg, div_le_one (by linarith)]; linarith
-    have := Real.sqrt_nonneg (1 + ε)
-    have : 0 ≤ ((1 + ε) * √(1 + ε))⁻¹ := inv_nonneg.2 (by positivity)
     positivity
   -- Lemma N
   have hρ' : (Fᴴ * F).PosDef := by simpa using hρ
@@ -584,8 +570,6 @@ theorem Emhn_le_abs {B C : Mat} {ε : ℝ} (hε0 : 0 ≤ ε) (hε1 : ε < 1) (hC
     unfold c1H
     have : 0 ≤ 1 - 1 / (d : ℝ) := by
       rw [sub_nonneg, div_le_one (by linarith)]; linarith
-    have := Real.sqrt_nonneg (1 + ε)
-    have : 0 ≤ ((1 + ε) * √(1 + ε))⁻¹ := inv_nonneg.2 (by positivity)
     positivity
   have hγ : 0 ≤ gammaH ε d := by unfold gammaH betaH; positivity
   set lam := 1 + gammaH ε d * κ / d with hlam

@@ -167,7 +167,6 @@ theorem logSq_numeric {ε M : ℝ} (hε0 : 0 ≤ ε) (hε : ε ≤ 1 / 33) :
   have hD : 255 / 264 ≤ D := by
     calc (255 / 264 : ℝ) = 32 / 33 * (255 / 256) := by norm_num
       _ ≤ D := mul_le_mul h1ε hη2 (by norm_num) h1εp.le
-  have hDp : 0 < D := lt_of_lt_of_le (by norm_num) hD
   rw [div_pow, mul_div_assoc']
   rw [div_le_iff₀ (by positivity)]
   have hD2 : (255 / 264 : ℝ) ^ 2 ≤ D ^ 2 := pow_le_pow_left₀ (by norm_num) hD 2

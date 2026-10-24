@@ -76,7 +76,6 @@ theorem main_clean_all
         have hstep1 : (1 + τ) ^ 3 * log d / (1 + τ) < (1 + τ) ^ 3 * log d / d :=
           div_lt_div_of_pos_left ha hd0 h1τd
         have hsimp : (1 + τ) ^ 3 * log d / (1 + τ) = (1 + τ) ^ 2 * log d := by
-          have hτne : (1 + τ) ≠ 0 := by positivity
           field_simp
         have hlogτ1 : log (1 + τ) ≤ τ := by
           have := Real.log_le_sub_one_of_pos (by linarith : (0 : ℝ) < 1 + τ)

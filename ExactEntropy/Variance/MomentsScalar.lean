@@ -105,7 +105,6 @@ lemma newton3 (t : ℕ) {y0 y1 y2 w0 w1 w2 : ℝ} (h0 : 0 ≤ y0) (h01 : y0 ≤ 
       ≤ y0 ^ t + (w1 * (y1 - y0) + w2 * (y2 - y0)) * t
         + (w2 * (y2 - y0) * (y2 - y1)) * ((t * (t - 1) / 2) * y2 ^ t) := by
   have hy1 : 0 ≤ y1 := h0.trans h01
-  have hy2 : 0 ≤ y2 := le_trans zero_le_one h2
   set P := geo t y1 y0 with hP
   set G := geo t y2 y1 with hG
   set M := ∑ i ∈ range t, y1 ^ (t - 1 - i) * geo i y2 y0 with hM
@@ -157,9 +156,6 @@ lemma m2_final {d s : ℝ} (hd : 0 < d) (hs : 0 ≤ s) :
       linarith
   have hds : d * (E1 * (1 + s / d)) = E1 * (d + s) := by field_simp
   have h5 : d * (E1 * (1 + s / d)) ≤ d * exp s := mul_le_mul_of_nonneg_left hF2 hd.le
-  have h6 : s * (d * exp s - (d + 1) * E1) ≥ s * (E1 * (s - 1)) := by
-    apply mul_le_mul_of_nonneg_left _ hs
-    nlinarith
   nlinarith [mul_nonneg hs hbr]
 
 /-- Exact `E m̂₂` (scalar form) is at most `(1+τ) e^{τ/d}`, `τ = d p₂ t/(d²-1)`. -/
@@ -168,7 +164,6 @@ theorem Em2_scalar_le (d p2 : ℝ) (t : ℕ) (hd : 1 < d) (hp0 : 0 ≤ p2) (hp1 
       ≤ (1 + d * p2 / (d ^ 2 - 1) * t) * exp (d * p2 / (d ^ 2 - 1) * t / d) := by
   have hd0 : 0 < d := by linarith
   have hd1 : 0 < d - 1 := by linarith
-  have hd2 : 0 < d + 1 := by linarith
   set y1 := 1 - p2 / (d * (d - 1)) with hy1
   set y2 := 1 + p2 / (d * (d + 1)) with hy2
   have hx1 : p2 / (d * (d - 1)) < 1 := (div_lt_one (by positivity)).mpr hp1
@@ -254,9 +249,7 @@ lemma m3_signs (hd : 16 ≤ d) (hq : 0 < p2) (hr1 : p3 ≤ p2 / 33) (hr2 : -p3 �
     x1 < 0 ∧ 0 < x2 ∧ x0 < x1 ∧ -1 < x0 := by
   have hd0 : 0 < d := by linarith
   have hd1 : 0 < d - 1 := by linarith
-  have hd2 : 0 < d + 1 := by linarith
   have hd3 : 0 < d - 2 := by linarith
-  have hd4 : 0 < d + 2 := by linarith
   have hDm : 0 < d ^ 2 - 1 := by nlinarith
   refine ⟨?_, ?_, ?_, ?_⟩
   · rw [hx1]; apply div_neg_of_neg_of_pos _ (by positivity)
@@ -276,9 +269,7 @@ lemma m3_signs (hd : 16 ≤ d) (hq : 0 < p2) (hr1 : p3 ≤ p2 / 33) (hr2 : -p3 �
 lemma m3_u (hd : 16 ≤ d) (hq : 0 < p2) (hr2 : -p3 ≤ p2 / 33)
     (hx0 : x0 = (-3 * p2 * (d - 2) + 2 * p3) / (d * (d - 1) * (d - 2))) :
     -x0 ≤ 21 / 100 * (d * p2 / (d ^ 2 - 1)) := by
-  have hd0 : 0 < d := by linarith
   have hd1 : 0 < d - 1 := by linarith
-  have hd2 : 0 < d + 1 := by linarith
   have hd3 : 0 < d - 2 := by linarith
   have hDm : 0 < d ^ 2 - 1 := by nlinarith
   have hDmf : d ^ 2 - 1 = (d - 1) * (d + 1) := by ring
@@ -299,20 +290,12 @@ lemma m3_c2 (hd : 16 ≤ d) (hq : 0 < p2) (hr1 : p3 ≤ p2 / 33) (hr2 : -p3 ≤ 
     (hx2 : x2 = (3 * p2 * (d + 2) + 2 * p3) / (d * (d + 1) * (d + 2)))
     (h20 : x0 < x2) (h21 : x1 < x2) :
     (d + 1) * (d + 2) / 6 * (x2 - x0) * (x2 - x1) ≤ 36 / 10 * (d * p2 / (d ^ 2 - 1)) ^ 2 := by
-  have hd0 : 0 < d := by linarith
   have hd1 : 0 < d - 1 := by linarith
-  have hd2 : 0 < d + 1 := by linarith
-  have hd4 : 0 < d + 2 := by linarith
   have hDm : 0 < d ^ 2 - 1 := by nlinarith
   have h252 : 252 ≤ d ^ 2 - 4 := by nlinarith
-  have hDm4 : 0 < d ^ 2 - 4 := by linarith
   have hDmf : d ^ 2 - 1 = (d - 1) * (d + 1) := by ring
   have hDm4f : d ^ 2 - 4 = (d - 2) * (d + 2) := by ring
   have hd3 : d - 2 ≠ 0 := by intro h; linarith
-  have hd1' : d - 1 ≠ 0 := by intro h; linarith
-  have hd2' : d + 1 ≠ 0 := by intro h; linarith
-  have hd4' : d + 2 ≠ 0 := by intro h; linarith
-  have hd0' : d ≠ 0 := by intro h; linarith
   have hA : x2 - x0 ≤ 6002 * p2 / (1000 * (d ^ 2 - 1)) := by
     have h1 : x2 - x0 = (6 * p2 * (d ^ 2 - 4) - 12 * p3) / ((d ^ 2 - 1) * (d ^ 2 - 4)) := by
       rw [hx0, hx2, hDmf, hDm4f]; field_simp; ring
@@ -345,10 +328,8 @@ lemma m3_c2 (hd : 16 ≤ d) (hq : 0 < p2) (hr1 : p3 ≤ p2 / 33) (hr2 : -p3 ≤ 
 lemma m3_x2le (hd : 16 ≤ d) (hq : 0 < p2) (hr1 : p3 ≤ p2 / 33)
     (hx2 : x2 = (3 * p2 * (d + 2) + 2 * p3) / (d * (d + 1) * (d + 2))) :
     x2 ≤ 3 * p2 / (d ^ 2 - 1) := by
-  have hd0 : 0 < d := by linarith
   have hd1 : 0 < d - 1 := by linarith
   have hd2 : 0 < d + 1 := by linarith
-  have hd4 : 0 < d + 2 := by linarith
   have hDm : 0 < d ^ 2 - 1 := by nlinarith
   have hDmf : d ^ 2 - 1 = (d - 1) * (d + 1) := by ring
   rw [hx2, div_le_div_iff₀ (by positivity) hDm]
@@ -363,11 +344,8 @@ lemma m3_c1 (hd : 16 ≤ d)
     (hx2 : x2 = (3 * p2 * (d + 2) + 2 * p3) / (d * (d + 1) * (d + 2))) :
     -((d ^ 2 - 1) / 3) * ((1 + x1) - (1 + x0)) + (d + 1) * (d + 2) / 6 * ((1 + x2) - (1 + x0))
       = (3 * p2 + p3) / d - x0 := by
-  have hd0 : d ≠ 0 := by intro h; linarith
   have hd1 : d - 1 ≠ 0 := by intro h; linarith
-  have hd2 : d + 1 ≠ 0 := by intro h; linarith
   have hd3 : d - 2 ≠ 0 := by intro h; linarith
-  have hd4 : d + 2 ≠ 0 := by intro h; linarith
   rw [hx0, hx1, hx2, show d ^ 2 - 1 = (d - 1) * (d + 1) by ring]
   field_simp
   ring
@@ -387,7 +365,6 @@ lemma m3_tail (d p2 p3 ε x0 x1 x2 τ E3 : ℝ) (t : ℕ) (hd : 16 ≤ d) (hε0 
       ≤ (1 + (3 + ε) * τ + 183 / 100 * τ ^ 2) * E3 := by
   have hd0 : 0 < d := by linarith
   have hDm : 0 < d ^ 2 - 1 := by nlinarith only [hd]
-  have hκ : 0 < d * p2 / (d ^ 2 - 1) := by positivity
   have ht0 : (0 : ℝ) ≤ t := Nat.cast_nonneg t
   have hτ0 : 0 ≤ τ := by rw [hτκ]; positivity
   have hE31 : 1 ≤ E3 := hE3 ▸ one_le_exp (by positivity)
@@ -458,7 +435,6 @@ lemma m3_core (d p2 p3 ε x0 x1 x2 : ℝ) (t : ℕ) (hd : 16 ≤ d) (hε0 : 0 �
         + (d - 1) * (d - 2) / 6 * (1 + x0) ^ t
       ≤ (1 + (3 + ε) * tau d p2 t + 183 / 100 * tau d p2 t ^ 2) * exp (3 * tau d p2 t / d) := by
   have hd0 : 0 < d := by linarith
-  have hDm : 0 < d ^ 2 - 1 := by nlinarith only [hd]
   obtain ⟨hr2, hr1'⟩ := abs_le.mp hp3
   have hεq : ε * p2 ≤ p2 / 33 := by
     linarith only [mul_le_mul_of_nonneg_right hε hq.le]
@@ -502,11 +478,7 @@ theorem m3_newton_scalar (d p2 p3 ε : ℝ) (t : ℕ) (hd : 16 ≤ d) (hε0 : 0 
     (hp3 : |p3| ≤ ε * p2) (hp2 : 0 ≤ p2) (hp2' : p2 ≤ d * ε ^ 2) :
     Em3scalar d p2 p3 t
       ≤ (1 + (3 + ε) * tau d p2 t + 183 / 100 * tau d p2 t ^ 2) * exp (3 * tau d p2 t / d) := by
-  have hd0 : d ≠ 0 := by intro h; linarith
-  have hd1 : d - 1 ≠ 0 := by intro h; linarith
-  have hd2 : d + 1 ≠ 0 := by intro h; linarith
   have hd3 : d - 2 ≠ 0 := by intro h; linarith
-  have hd4 : d + 2 ≠ 0 := by intro h; linarith
   rcases hp2.eq_or_lt with h0 | hq
   · have hp3' : p3 = 0 := by
       rw [← h0, mul_zero] at hp3; exact abs_nonpos_iff.mp hp3
@@ -535,7 +507,6 @@ theorem Em3_scalar_le_simple (d p2 p3 ε : ℝ) (t : ℕ) (hd : 16 ≤ d) (hε0 
     (hε : ε ≤ 1 / 33) (hp3 : |p3| ≤ ε * p2) (hp2 : 0 ≤ p2) (hp2' : p2 ≤ d * ε ^ 2) :
     Em3scalar d p2 p3 t ≤ 183 / 100 * (1 + tau d p2 t) ^ 2 * exp (3 * tau d p2 t / d) := by
   refine (Em3_scalar_le d p2 p3 ε t hd hε0 hε hp3 hp2 hp2').trans ?_
-  have hd0 : 0 < d := by linarith
   have hτ : 0 ≤ tau d p2 t := by
     unfold tau
     have : 0 < d ^ 2 - 1 := by nlinarith

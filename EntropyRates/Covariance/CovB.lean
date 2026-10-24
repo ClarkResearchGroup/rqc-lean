@@ -155,8 +155,6 @@ theorem covB_closed (d : ℕ) (hd : 2 ≤ d) (τ : ℝ) (hτ : 0 < τ) :
   have hΓ : EulerMaclaurin.Γ r (k + 1) = (r - R) / (1 - r) := by
     have h1 := EulerMaclaurin.Γ_add_one r (k + 1)
     rw [geom_sum_eq hr1, hrR] at h1
-    have : (1 : ℝ) - r ≠ 0 := sub_ne_zero.mpr (Ne.symm hr1)
-    have : r - 1 ≠ 0 := sub_ne_zero.mpr hr1
     field_simp
     field_simp at h1
     linarith
@@ -193,7 +191,6 @@ theorem covB_closed (d : ℕ) (hd : 2 ≤ d) (τ : ℝ) (hτ : 0 < τ) :
 `k = ⌊d/τ⌋ ≥ 8`) -/
 theorem abs_sigmaCov_le (d : ℕ) (hd : 16 ≤ d) (τ : ℝ) (hτ : 0 < τ) (hτd : τ ≤ d / 8) :
     |sigmaCov d τ| ≤ 1.134 + log (1 + τ) := by
-  have hD : (16 : ℝ) ≤ (d : ℝ) := by exact_mod_cast hd
   set D : ℝ := (d : ℝ) with hDdef
   have hD0 : 0 < D := by linarith
   -- `σ = −Σ tᵢ`, `tᵢ = (1 − e^{−τ i/d})/i ∈ [0, min(τ/d, 1/i)]`

@@ -47,7 +47,6 @@ theorem holder34 (f g : Ω → ℝ) (hfm : AEStronglyMeasurable f μ) (hgm : AES
     rw [this]; exact hg4
   obtain ⟨hfg2int, hfg2le⟩ := Rqc.cauchy_schwarz_nonneg (fun ω => f ω ^ 2) (fun ω => g ω ^ 2) hf2m hg2m
     (fun ω => sq_nonneg _) (fun ω => sq_nonneg _) hf2sq hg2sq
-  have hfg2eq : (fun ω => f ω ^ 2 * g ω ^ 2) = (fun ω => f ω ^ 2 * g ω ^ 2) := rfl
   have hf2sqeq : ∫ ω, (f ω ^ 2) ^ 2 ∂μ = ∫ ω, f ω ^ 4 ∂μ := by
     congr 1; funext ω; ring
   have hg2sqeq : ∫ ω, (g ω ^ 2) ^ 2 ∂μ = ∫ ω, g ω ^ 4 ∂μ := by

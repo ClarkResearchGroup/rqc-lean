@@ -46,7 +46,6 @@ theorem mt_normEig {X : Mat} (hX : X.PosDef) (hd : 0 < d) (n : ℕ) :
   have hp := hX.eigenvalues_pos
   have hc : 0 < ∑ j, hX.1.eigenvalues j :=
     Finset.sum_pos (fun j _ => hp j) ⟨⟨0, hd⟩, Finset.mem_univ _⟩
-  have hdR : (0 : ℝ) < d := by exact_mod_cast hd
   rw [Rqc.specSum_of_isHermitian hX.1, Rqc.specSum_of_isHermitian hX.1]
   unfold Pointwise.mt normEig
   simp only [id]
@@ -65,7 +64,6 @@ theorem Gbar_nonneg (hd : 2 ≤ d) : 0 ≤ Pointwise.Gbar d := by
     have : (2 : ℝ) ≤ d := by exact_mod_cast hd
     linarith
   have hl := Real.log_nonneg h1
-  have h2 : 0 ≤ Real.log 2 := Real.log_nonneg (by norm_num)
   positivity
 
 end Variance

@@ -152,10 +152,6 @@ theorem assembly_scalar' (d Gb τ ε g m : ℝ) (hd : 16 ≤ d) (hτ : 0 ≤ τ)
   have he1 : 0 < exp (τ / d) := exp_pos _
   have hτG : τ * G ≤ τ * (1 + τ) * exp (3 * τ / d) *
       (14.34 + 4.5 * Real.log (1 + τ) ^ 2 + 4.5 * Gb * τ / d) := by
-    have k1 : (1 + τ) * (1.065 + 13.267125 * exp (3 * τ / d))
-        ≤ 14.34 * ((1 + τ) * exp (3 * τ / d)) := by
-      nlinarith [mul_nonneg (by linarith : (0:ℝ) ≤ 1 + τ) (sub_nonneg.mpr he3),
-        mul_nonneg (by linarith : (0:ℝ) ≤ 1 + τ) (by linarith : (0:ℝ) ≤ exp (3 * τ / d))]
     have k2 : (1 + τ) * (4.5 * exp (τ / d) * Real.log (1 + τ) ^ 2)
         ≤ 4.5 * Real.log (1 + τ) ^ 2 * ((1 + τ) * exp (3 * τ / d)) := by
       have := mul_le_mul_of_nonneg_right he13
@@ -175,7 +171,6 @@ theorem assembly_scalar' (d Gb τ ε g m : ℝ) (hd : 16 ≤ d) (hτ : 0 ≤ τ)
         + τ * (4.5 * Gb * τ ^ 2 * exp (τ / d) / d) := by
       rw [hGdef]; unfold Gcal; ring
     rw [eG]
-    have := mul_le_mul_of_nonneg_left (add_le_add k1 k2) hτ
     nlinarith
   unfold interBound' finalBound
   have hd2 : 0 < d ^ 2 := by positivity
@@ -195,7 +190,6 @@ theorem Gcal_mono (d Gb τ₁ τ₂ : ℝ) (hd : 0 < d) (hGb : 0 ≤ Gb) (h0 : 0
     Gcal d Gb τ₁ ≤ Gcal d Gb τ₂ := by
   unfold Gcal
   have hl1 : 0 ≤ Real.log (1 + τ₁) := Real.log_nonneg (by linarith)
-  have hl : Real.log (1 + τ₁) ≤ Real.log (1 + τ₂) := Real.log_le_log (by linarith) (by linarith)
   have : 0 ≤ 1 + τ₂ := by linarith
   gcongr
 
@@ -216,7 +210,6 @@ theorem mt2_split (Z m D : ℝ) (hZ : 0 < Z) (hm : 0 ≤ m) (hD : m / Z ^ 2 ≤ 
     linarith
   · push Not at hz
     have hsq : (1 : ℝ) ≤ 9 * (Z - 1) ^ 2 := by nlinarith
-    have : D ≤ 9 * D * (Z - 1) ^ 2 := by nlinarith
     nlinarith
 
 /-! ## Moment inputs at `z = 2/3` -/
@@ -271,7 +264,6 @@ theorem dqf_eq {X : Mat} (hX : X.IsHermitian) :
     (d : ℝ) * qf X = (Rqc.specSum (fun x => x ^ 2) X / d) / (Rqc.specSum id X / d) ^ 2 := by
   rcases Nat.eq_zero_or_pos d with hd | hd
   · subst hd; simp [qf, Matrix.trace]
-  have hdR : (0 : ℝ) < d := by exact_mod_cast hd
   rw [Rqc.specSum_pow hX 2, Rqc.specSum_id hX, pow_two X]
   unfold qf
   by_cases h0 : X.trace.re = 0
@@ -296,9 +288,7 @@ theorem int_LamSq_le (B : Mat) (hB : IsUnit B.det) (hd : 0 < d) {ε : ℝ} (hε0
   have hg0 : ∀ V, 0 ≤ g V := fun V => vnGradSq_nonneg _
   have hq0 : ∀ V, 0 ≤ q V := fun V => qf_nonneg (Walk.X_posDef B hB t V).1
   have hq1 : ∀ V, q V ≤ 1 := fun V => qf_le_one (Walk.X_posDef B hB t V) hd
-  have hdR : (0 : ℝ) ≤ d := Nat.cast_nonneg d
   have Ig := Walk.integrable_of_continuous_path hgc
-  have Iq := Walk.integrable_of_continuous_path hqc
   have Ig0 : 0 ≤ ∫ V, g V ∂Walk.P t := integral_nonneg hg0
   have Iq0 : 0 ≤ ∫ V, q V ∂Walk.P t := integral_nonneg hq0
   have Idq0 : 0 ≤ ∫ V, (d : ℝ) * q V ∂Walk.P t := integral_nonneg fun V => by
@@ -413,7 +403,6 @@ theorem pvar_le_steps (hd : 2 ≤ d) (hBB : B * Bᴴ = 1 + C) (hC0 : C.trace = 0
       nlinarith
     rw [hPdef, h, Complex.ofReal_re]; exact div_nonneg (Rqc.frobSq_nonneg _) hd1
   have hK0 : 0 ≤ K := by
-    have : 0 < 1 - ε := by linarith
     rw [hKdef]; positivity
   have hterm : ∀ j ∈ Finset.range t,
       ∫ V, cvar B (Pk B Rqc.vnEntropy (t - 1 - j)) (Walk.X B j V) ∂Walk.P j

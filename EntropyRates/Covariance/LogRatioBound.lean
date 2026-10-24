@@ -25,7 +25,6 @@ theorem abs_log_eig_le (hd : 0 < d) (hB : IsUnit B.det) (t : ℕ) (U : Fin t →
     |Real.log (Fluct.eig B t U i)|
       ≤ 2 * d * Walk.Z B t U + d * -((t : ℝ) / d * Real.log (Setting.stepMat B).det.re) := by
   have hpos := fun j => Fluct.eig_pos B hB t U j
-  have hd0 : (d : ℝ) ≠ 0 := by exact_mod_cast hd.ne'
   have hlog_le : ∀ j, Real.log (Fluct.eig B t U j) ≤ Fluct.eig B t U j := fun j => by
     have h1 := Real.log_le_sub_one_of_pos (hpos j)
     linarith
@@ -59,10 +58,8 @@ theorem abs_G_le (hd : 0 < d) (hB : IsUnit B.det) (t : ℕ) (U : Fin t → Rqc.U
   set M : ℝ := 2 * d * Walk.Z B t U + d * -((t : ℝ) / d * Real.log (Setting.stepMat B).det.re)
     with hMdef
   have hpos := fun j => Fluct.eig_pos B hB t U j
-  have hd0 : (d : ℝ) ≠ 0 := by exact_mod_cast hd.ne'
   have : Nonempty (Fin d) := ⟨⟨0, hd⟩⟩
   have hsum_pos : 0 < ∑ j, Fluct.eig B t U j := Finset.sum_pos (fun j _ => hpos j) Finset.univ_nonempty
-  have hsum_ne : (∑ j, Fluct.eig B t U j) ≠ 0 := hsum_pos.ne'
   have hDG : Walk.Dhat B t U / Walk.Z B t U
       = (∑ j, Fluct.eig B t U j * Real.log (Fluct.eig B t U j)) / (∑ j, Fluct.eig B t U j) := by
     rw [Fluct.Dhat_eq, Fluct.Z_eq]

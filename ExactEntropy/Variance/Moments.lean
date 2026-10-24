@@ -62,12 +62,10 @@ lemma prod_telescope3 (a : ℝ) (ha : 0 < a) (k : ℕ) :
   induction k with
   | zero =>
     rw [prod_range_zero]; push_cast
-    have : a * (a + 1) * (a + 2) ≠ 0 := by positivity
     field_simp; ring
   | succ k ih =>
     rw [prod_range_succ, ih]
     push_cast
-    have : (k : ℝ) + a ≠ 0 := by positivity
     field_simp
     ring
 
@@ -232,7 +230,6 @@ theorem Em2_exact (hd : 2 ≤ d) (hB : IsUnit B.det) (t : ℕ) :
           (Walk.X B t U) := fun U => by
     rw [Walk.m2, Rqc.Spectral.specSum_sq_eq_psi (Walk.X_posDef B hB t U), hc]
     simp only [Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one]
-    have : (k : ℝ) + 2 ≠ 0 := by positivity
     field_simp
     ring
   simp_rw [hpt]
@@ -296,11 +293,7 @@ theorem Em3_value (hd : 3 ≤ d) (hB : IsUnit B.det)
     ∫ U, m3 B t U ∂Walk.P t
       = Em3scalar d (Rqc.PowerSums.p (stepC B) 2) (Rqc.PowerSums.p (stepC B) 3) t := by
   have hD : (3 : ℝ) ≤ d := by exact_mod_cast hd
-  have h0 : (d : ℝ) ≠ 0 := by positivity
   have h1 : (d : ℝ) - 1 ≠ 0 := by intro h; linarith
-  have h1' : (d : ℝ) + 1 ≠ 0 := by intro h; linarith
-  have h2 : (d : ℝ) - 2 ≠ 0 := by intro h; linarith
-  have h2' : (d : ℝ) + 2 ≠ 0 := by intro h; linarith
   have hsq : (d : ℝ) ^ 2 - 1 ≠ 0 := by intro h; nlinarith
   have z3 : OneStep.zeta3 B = 1 + a3 d (Rqc.PowerSums.p (stepC B) 2) (Rqc.PowerSums.p (stepC B) 3) := by
     rw [OneStep.zeta3_val B htr hd]; simp only [Rqc.DiagMoments.yP, Rqc.DiagMoments.h3, a3]; ring

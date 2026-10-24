@@ -121,7 +121,6 @@ theorem Mb_mono (d ε : ℝ) (hd : 0 < d) (hε : 0 ≤ ε) :
         + 33 / 5 * τ1 * ε * Real.exp (13 * τ1 * ε / d ^ 2)
       ≤ (1 + τ2) ^ 2 + 8 * τ2 ^ 3 / (3 * d) + 4 * τ2 ^ 4 / d ^ 2
         + 33 / 5 * τ2 * ε * Real.exp (13 * τ2 * ε / d ^ 2) := by
-    have := add_le_add (add_le_add (add_le_add hterm1 hterm2) hterm3) hterm4
     linarith
   have hbracket_nonneg : 0 ≤ (1 + τ1) ^ 2 + 8 * τ1 ^ 3 / (3 * d) + 4 * τ1 ^ 4 / d ^ 2
       + 33 / 5 * τ1 * ε * Real.exp (13 * τ1 * ε / d ^ 2) := by positivity
@@ -558,8 +557,6 @@ theorem zeta4 (hd : 16 ≤ d) (hB : IsUnit B.det) (htr : (Setting.stepMat B).tra
     · have hmin1 : min (k + 1) t = t := by omega
       have hmin0 : min k t = t := by omega
       rw [hmin1, hmin0]
-      have h0 : 0 ≤ ∫ U, (Walk.Z B t U - 1) ^ 4 ∂Walk.P t := by
-        apply integral_nonneg; intro U; positivity
       nlinarith only [hA0, hBc0, Real.sqrt_nonneg (∫ U, (Walk.Z B t U - 1) ^ 4 ∂Walk.P t)]
   have hbihari := bihari A Bc hA0 hBc0 w hw0 (fun k => ⟨hwnonneg (k + 1), hwrec k⟩) t
   have hwt : w t = ∫ U, (Walk.Z B t U - 1) ^ 4 ∂Walk.P t := by

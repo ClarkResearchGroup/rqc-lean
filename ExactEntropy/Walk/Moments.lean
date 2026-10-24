@@ -230,7 +230,6 @@ theorem Z_sq_eq (hB : IsUnit B.det) (t : ℕ)
   have h := Rqc.Spectral.trace_sq_eq_psi hX
   rw [Z, Rqc.specSum_id hX.1, Moments_cast2, div_pow, h]
   simp only [Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one]
-  have : (k : ℝ) + 2 ≠ 0 := by positivity
   field_simp
 
 /-- **`E Z²`** (`cor:moments`(iii)): `E Z² = (d+1)/(2d) ζ_{(2)}^t + (d−1)/(2d) ζ_{(1,1)}^t`. -/
@@ -268,7 +267,6 @@ theorem zeta2_eq (hB : IsUnit B.det) :
   have h2 := Rqc.Spectral.specSum_sq_eq_psi hA
   rw [Rqc.specSum_pow hA.1] at h2
   rw [h1, h2]
-  have : ((k : ℝ) + 2) * ((k : ℝ) + 3) ≠ 0 := by positivity
   field_simp
   ring
 
@@ -281,7 +279,6 @@ theorem zeta11_eq (hB : IsUnit B.det) :
   have h2 := Rqc.Spectral.specSum_sq_eq_psi hA
   rw [Rqc.specSum_pow hA.1] at h2
   rw [h1, h2]
-  have : ((k : ℝ) + 2) * ((k : ℝ) + 1) ≠ 0 := by positivity
   field_simp
   ring
 
@@ -310,7 +307,6 @@ theorem m2_sq_eq (hB : IsUnit B.det) (t : ℕ)
   rw [m2, div_pow, Rqc.Spectral.specSum_sq_sq_eq_psi hX, hc]
   simp only [Fin.sum_univ_five, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons,
     Matrix.cons_val_two, Matrix.cons_val_three, Matrix.cons_val_four, Matrix.tail_cons]
-  have : (k : ℝ) + 4 ≠ 0 := by positivity
   field_simp
   ring
 
@@ -470,7 +466,6 @@ theorem E_Dhat (hB : IsUnit B.det)
   rw [hD, hE, hψ0, Moments_cm_zero_one]
   simp only [Moments_cm_succ_one, zero_mul, add_zero, one_pow, mul_one, Spherical.Rfac_one',
     EulerMaclaurin.sum_inv_add_two]
-  have hk : (k : ℝ) + 1 ≠ 0 := by positivity
   simp only [hψ, neg_mul, Finset.sum_neg_distrib]
   field_simp
   ring

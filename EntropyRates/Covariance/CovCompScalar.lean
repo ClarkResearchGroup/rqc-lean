@@ -79,7 +79,6 @@ theorem cc_pow_minus {y : ℝ} (hy0 : 0 ≤ y) (hy1 : y ≤ 1 / 2) (t : ℕ) :
   have hup : 1 - y ≤ exp (-y) := by linarith [add_one_le_exp (-y)]
   have hlow : 1 - y ^ 2 * (1 + y) / 2 ≤ (1 - y) * exp y := by
     have h := Real.quadratic_le_exp_of_nonneg hy0
-    have := mul_le_mul_of_nonneg_left h (by linarith : (0 : ℝ) ≤ 1 - y)
     nlinarith
   constructor
   · have e : (1 - y) ^ t = exp (-(t * y)) * ((1 - y) * exp y) ^ t := by
@@ -87,7 +86,6 @@ theorem cc_pow_minus {y : ℝ} (hy0 : 0 ≤ y) (hy1 : y ≤ 1 / 2) (t : ℕ) :
       rw [show -((t : ℝ) * y) + t * y = 0 by ring, exp_zero, mul_one]
     rw [e]
     apply mul_le_mul_of_nonneg_left _ (exp_pos _).le
-    have hy2 : y ^ 2 * (1 + y) / 2 ≤ 1 := by nlinarith
     have hB := one_add_mul_le_pow (a := -(y ^ 2 * (1 + y) / 2)) (by nlinarith [sq_nonneg y]) t
     have hP : (1 + -(y ^ 2 * (1 + y) / 2)) ^ t ≤ ((1 - y) * exp y) ^ t :=
       pow_le_pow_left₀ (by nlinarith) (by linarith) t
@@ -115,7 +113,6 @@ theorem cc_DII1 {N y P r : ℝ} {t : ℕ} (ht : 1 ≤ t) (hN : 0 ≤ N) (hy0 : 0
   have ht0 : (0 : ℝ) ≤ t := t.cast_nonneg
   have hBE : Bp ≤ E := by nlinarith
   have hEB : E - Bp ≤ E * (y * (1 + t * y / 2)) := by
-    have h1 : E - Bp ≤ (E - Bp) * (1 + y) := by nlinarith
     nlinarith
   have hBabs : |Bp - E| ≤ E * (y * (1 + t * y / 2)) := by
     rw [abs_sub_comm, abs_of_nonneg (by linarith)]; exact hEB
@@ -148,7 +145,6 @@ theorem cc_DII2 {N y P K R M : ℝ} {t : ℕ} (ht : 1 ≤ t) (hN : 0 ≤ N) (hy0
   have hBt : (1 - y) ^ t = Bp * (1 - y) := by
     rw [hBp, ← pow_succ]; congr 1; omega
   rw [hBt] at hlo hhi
-  have hB0 : 0 ≤ Bp := pow_nonneg (by linarith) _
   have hE0 : 0 < E := exp_pos _
   have hE1 : E ≤ 1 := by rw [hE, exp_le_one_iff]; have := t.cast_nonneg (α := ℝ); nlinarith
   have ht0 : (0 : ℝ) ≤ t := t.cast_nonneg
@@ -159,11 +155,9 @@ theorem cc_DII2 {N y P K R M : ℝ} {t : ℕ} (ht : 1 ≤ t) (hN : 0 ≤ N) (hy0
     nlinarith
   -- `E − Bp ≤ y/(1−y)`
   have hdown : E - Bp ≤ y / (1 - y) := by
-    have hBB : Bp * (1 - y) ≤ Bp := by nlinarith
     have hq : t * (y ^ 2 * (1 + y) / 2) ≤ y := by
       have : (t : ℝ) * (y ^ 2 * (1 + y) / 2) = (t * y) * (y * (1 + y) / 2) := by ring
       rw [this]
-      have h2 : y * (1 + y) / 2 ≤ 1 := by nlinarith
       calc (t * y) * (y * (1 + y) / 2) ≤ 1 * (y * (1 + y) / 2) :=
             mul_le_mul_of_nonneg_right hty (by positivity)
         _ ≤ y := by nlinarith

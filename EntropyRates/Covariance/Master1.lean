@@ -342,13 +342,11 @@ private theorem alpha1_injective : Function.Injective (Rqc.Spherical.alpha1 k) :
   · exfalso
     rw [ha0, Rqc.Spherical.alpha1_zero, heq b hb0] at hab
     unfold staircase at hab
-    have hbnn : (0 : ℝ) ≤ (b : ℝ) := by positivity
     push_cast at hab
     linarith
   · exfalso
     rw [hb0, Rqc.Spherical.alpha1_zero, heq a ha0] at hab
     unfold staircase at hab
-    have hann : (0 : ℝ) ≤ (a : ℝ) := by positivity
     push_cast at hab
     linarith
   · rw [heq a ha0, heq b hb0] at hab

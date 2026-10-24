@@ -87,7 +87,6 @@ theorem exists_measure_of_lists {m : ℕ → ℝ} {R : ℝ} (hR : 1 ≤ R) (hm :
       ∀ k ≤ 2 * n, |(∑ i, x i ^ k) / d - m k| ≤ 1 / (n + 1)) :
     ∃ μ : Measure ℝ, IsProbabilityMeasure μ ∧ μ (Set.Iio 0) = 0 ∧ ∀ k : ℕ, ∫ y, y ^ k ∂μ = m k := by
   choose d hd x hx0 hxm using hx
-  have hR0 : 0 < R := by linarith
   have hR'0 : 0 ≤ 2 * R := by linarith
   have hR'p : 0 < 2 * R := by linarith
   let u : ℕ → ProbabilityMeasure (Set.Icc (0 : ℝ) (2 * R)) := fun n => clampLaw (hd n) hR'0 (x n)
@@ -350,7 +349,6 @@ theorem aux_vRate {d : ℕ} {g w : ℝ} (hg0 : 0 ≤ g) (hw0 : 0 ≤ w) (hgw : g
 
 theorem aux_gRate {d : ℕ} (hd : 2 ≤ d) (hev : ∃ N, d = 2 * N) {g w : ℝ} (hg0 : 0 ≤ g) (hw0 : 0 ≤ w)
     (hgw : g + w ≤ 1) : gRate (kraus (auxB d g w) (auxK d g)) = g - g ^ 2 := by
-  have hd0 : (0 : ℝ) < d := by exact_mod_cast (by omega : 0 < d)
   rw [Rates.gRate_eq (aux_NF hd hev hg0 hw0 hgw) (by omega)]
   have hKK : ∀ u u' : Unit, (auxK d g u)ᴴ * auxK d g u' = g • (1 : Mat d) := by
     intro u u'
@@ -414,7 +412,6 @@ theorem aux_family_pos (τ l : ℝ) (hτ : 0 ≤ τ) (hl : 0 ≤ l) (hpos : 0 < 
     linear_combination (-1 / 4 : ℝ) * hs2
   have hD : ∀ n, 2 ≤ D n := fun n => by
     have : 1 ≤ N n := by
-      have := hNpos n
       exact_mod_cast (show (1 : ℝ) ≤ N n by linarith [hNge n])
     simp only [hD_def]; omega
   have hDev : ∀ n, ∃ M, D n = 2 * M := fun n => ⟨N n, rfl⟩
@@ -446,7 +443,6 @@ theorem aux_family_pos (τ l : ℝ) (hτ : 0 ≤ τ) (hl : 0 ≤ l) (hpos : 0 < 
     have h2 := (hγ0 n).2
     have h3 := (hw n).2.1
     have h4 := (hv0 n).2
-    have h5 := (hw n).1
     nlinarith
   have hvR : ∀ n, vRate (kraus (auxB (D n) (g n) (w n)) (auxK (D n) (g n))) = v₀ n := fun n => by
     rw [aux_vRate (hg n).1 (hw n).1 (hgw n)]; exact (hw n).2.2.1
@@ -484,13 +480,6 @@ theorem aux_family_pos (τ l : ℝ) (hτ : 0 ≤ τ) (hl : 0 ≤ l) (hpos : 0 < 
       obtain ⟨hva, -⟩ := hv0 n
       have hSn := hS n
       have hgsq : g n ^ 2 ≤ γ₀ n := by nlinarith
-      have hesq : (g n + w n) ^ 2 ≤ 4 * (v₀ n + γ₀ n) := by nlinarith
-      have he0 : 0 ≤ g n + w n := by linarith
-      have hcube : (g n + w n) ^ 3 ≤ 4 * (v₀ n + γ₀ n) * (g n + w n) := by
-        rw [pow_succ]; exact mul_le_mul_of_nonneg_right hesq he0
-      have heg : (g n + w n) * g n ≤ 2 * (v₀ n + γ₀ n) * (g n + w n) := by
-        rw [mul_comm]; exact mul_le_mul_of_nonneg_right (by linarith) he0
-      have hgg : g n ^ 2 ≤ 4 * (v₀ n + γ₀ n) ^ 2 := by nlinarith
       rw [div_le_iff₀ hSn]
       nlinarith
     refine squeeze_zero (fun n => div_nonneg ?_ (hS n).le) hbound ?_
