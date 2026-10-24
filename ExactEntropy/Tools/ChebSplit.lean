@@ -52,7 +52,6 @@ theorem prob_small_le (Z : Ω → ℝ) (hZ : MemLp Z 2 μ) (hmean : μ[Z] = 1) :
     linarith
   have hcheb := meas_ge_le_variance_div_sq (μ := μ) hZ (c := (1/2 : ℝ)) (by norm_num)
   have h := (measure_mono hsub).trans hcheb
-  have hfin : μ {ω | Z ω < 1/2} ≠ ⊤ := measure_ne_top _ _
   calc (μ {ω | Z ω < 1/2}).toReal
       ≤ (ENNReal.ofReal (variance Z μ / (1/2) ^ 2)).toReal := ENNReal.toReal_mono ENNReal.ofReal_ne_top h
     _ = variance Z μ / (1/2) ^ 2 := ENNReal.toReal_ofReal (div_nonneg (variance_nonneg _ _) (by positivity))
@@ -98,9 +97,6 @@ theorem abs_integral_log_le (Z : Ω → ℝ) (hZm : Measurable Z) (hZ : MemLp Z 
     refine Integrable.mono' (hζsq.add hind) hrmeas (Filter.Eventually.of_forall fun ω => ?_)
     exact hbound ω
   -- E log Z = E r + E (Z − 1) = E r
-  have hlog_int : Integrable (fun ω => log (Z ω)) μ := by
-    have : (fun ω => log (Z ω)) = fun ω => r ω + (Z ω - 1) := by funext ω; simp [hr]
-    rw [this]; exact hrint.add hζint
   have hsplit : ∫ ω, log (Z ω) ∂μ = ∫ ω, r ω ∂μ := by
     have : (fun ω => log (Z ω)) = fun ω => r ω + (Z ω - 1) := by funext ω; simp [hr]
     rw [this, integral_add hrint hζint, hζzero, add_zero]
@@ -129,8 +125,6 @@ theorem abs_integral_log_le' (Z : Ω → ℝ) (hZm : Measurable Z) (hZ : MemLp Z
   have h2 := prob_small_le Z hZ hmean
   have hΛ : 0 ≤ -log z0 := by
     have := log_nonpos hz0.le hz1; linarith
-  have hV : 0 ≤ variance Z μ := variance_nonneg _ _
-  have hP : 0 ≤ (μ {ω | Z ω < 1/2}).toReal := ENNReal.toReal_nonneg
   nlinarith [mul_le_mul_of_nonneg_left h2 (by linarith : 0 ≤ -log z0 + 1)]
 
 /-- Part (iii), abstract form.  `D` is a second `L²` random variable (in the paper `D̂`), and the

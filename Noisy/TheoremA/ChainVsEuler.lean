@@ -74,9 +74,6 @@ theorem errScale_le {d : ℕ} {v γ ε η : ℝ} (hd : 1 ≤ d) (hv : 0 ≤ v) (
   have hd1 : (1 : ℝ) ≤ d := by exact_mod_cast hd
   have hd0 : (0 : ℝ) < d := by linarith
   have hdd : (d : ℝ) ≤ (d : ℝ) ^ 2 := by nlinarith
-  have he4 : ε ^ 4 ≤ ε ^ 3 := by
-    have : ε ^ 4 = ε ^ 3 * ε := by ring
-    rw [this]; exact mul_le_of_le_one_right (by positivity) hε1
   have hx : (v + ε * η + η ^ 2) / (d : ℝ) ^ 2 ≤ (v + γ) / d + (ε * η + η ^ 2) := by
     rw [add_div]
     have h1 : v / (d : ℝ) ^ 2 ≤ (v + γ) / d := by
@@ -247,11 +244,8 @@ theorem prop11_b (W : ℕ) {θ₀ : ℝ} (hθ : 0 < θ₀) : ∃ A c : ℝ, 0 �
   set N : ℝ := ((PWp W).card : ℝ) with hN_def
   set ρ : ℝ := (1 + 2 / θ₀) / 2 with hρ_def
   have hMa0 : 0 ≤ Ma := le_trans zero_le_one (Apriori.one_le_boundB hθ _)
-  have hMe1 : 1 ≤ Me := one_le_statSup (by have : 0 < 1 / θ₀ := (by positivity); linarith) W
-  have hρ0 : 0 ≤ ρ := by positivity
   have hE0 : 0 ≤ eulErrC W Me := by unfold eulErrC; positivity
   set G : ℝ := (1 + W ^ 2 * N * ρ) ^ ((W + 1) * W) with hG_def
-  have hG1 : 1 ≤ G := one_le_pow₀ (by have : 0 ≤ (W : ℝ) ^ 2 * N * ρ := (by positivity); linarith)
   refine ⟨ρ * G * (Cw * Ma + eulErrC W Me), c, by positivity, hc0, ?_⟩
   intro d ι _ B K ε η hd h hεη hθv hpos hW hvγ1 hη hΔ t κ hκ
   set v := vRate (kraus B K) with hv_def
@@ -270,7 +264,6 @@ theorem prop11_b (W : ℕ) {θ₀ : ℝ} (hθ : 0 < θ₀) : ∃ A c : ℝ, 0 �
         by_contra hc; have := mul_pos hθ (not_le.mp hc); linarith
       linarith
   have hS0 := errScale_nonneg (d := d) hv0 hγ0 hε0 hη0 (ε := ε)
-  have hA0 : 0 ≤ ρ * G * (Cw * Ma + eulErrC W Me) := by positivity
   -- the empty multiset
   by_cases hκ0 : κ = 0
   · subst hκ0; rw [Xc_empty, abs_zero]; positivity
@@ -357,8 +350,6 @@ theorem prop11_a (W : ℕ) {T : ℝ} (hT : 0 ≤ T) : ∃ A : ℝ, 0 ≤ A ∧
   set Ma := max Ma₀ 0 with hMa_def
   set Me : ℝ := 4 ^ (W - 1) * Real.exp (W * T) with hMe_def
   set N : ℝ := ((PWp W).card : ℝ) with hN_def
-  have hMa0 : 0 ≤ Ma := le_max_right _ _
-  have hMe0 : 0 ≤ Me := by positivity
   have hE0 : 0 ≤ eulErrC W Me := by unfold eulErrC; positivity
   set G : ℝ := Real.exp (W ^ 2 * N * T) with hG_def
   refine ⟨T * G * (Cw * Ma + eulErrC W Me), by positivity, ?_⟩

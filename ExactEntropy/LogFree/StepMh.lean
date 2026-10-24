@@ -133,12 +133,9 @@ theorem scalar_pw (S S' L Q a T s ε : ℝ) (hT : 0 < T) (hs : 0 < s) (hε0 : 0 
   have hβ0 : 0 ≤ betaH ε := by unfold betaH; positivity
   have hup := inv_sqrt_taylor ε ξ hε1 hξ
   rw [← hrdef] at hup
-  have hsε : 0 < √(1 + ε) := Real.sqrt_pos.2 (by linarith)
   have hlo : (√(1 + ε))⁻¹ ≤ r := inv_anti₀ hsq (Real.sqrt_le_sqrt (by linarith))
   have hL1 := abs_le.mp hL
   have hSL : 0 ≤ S + L / 2 := by nlinarith
-  have hξ2 : 0 ≤ ξ ^ 2 := sq_nonneg _
-  have hε1' : 0 < 1 + ε := by linarith
   have e1 : S' / (s * √(1 + a / T)) = S' * r / s := by
     rw [← hξdef, hrdef]; field_simp
   have k1 : S' * r ≤ (S + L / 2) * r - (1 + ε)⁻¹ * Q * r := by
@@ -389,7 +386,6 @@ theorem int_mhn_frame_le {M C : Mat} (hρ : (M * Mᴴ).PosDef) (hN : (Mᴴ * M).
       rwa [Matrix.trace_mul_comm (cj u C) N] at h
     have hsc := scalar_pw S (Rqc.specSum Real.sqrt (M * (1 + cj u C) * Mᴴ)) (Lf u) (Qf u)
       (af u) T s ε hT hs hε0 hε1 hS0 hLb hab hQ0 (by rw [hLf]; linarith)
-    have hTa : 0 < T + af u := by have := (abs_le.mp hab).1; nlinarith
     have e : mhn (M * (1 + cj u C) * Mᴴ)
         = Rqc.specSum Real.sqrt (M * (1 + cj u C) * Mᴴ) / (s * √(1 + af u / T)) := by
       unfold mhn
@@ -421,8 +417,6 @@ theorem int_mhn_frame_le {M C : Mat} (hρ : (M * Mᴴ).PosDef) (hN : (Mᴴ * M).
       rw [hLf, haf]; rfl
     rw [e, int_reTrCp_mul Ph N C hd hPhh hNh hC hC0, hPhtr, hNtr, ← hp₂def]
     have hX := Rqc.re_trace_mul_nonneg hPhpsd hNpsd
-    have hdne : (d : ℝ) ≠ 0 := hdpos.ne'
-    have hd21ne : (d : ℝ) ^ 2 - 1 ≠ 0 := hd21.ne'
     have e2 : p₂ / ((d : ℝ) ^ 2 - 1) * ((Ph * N).trace.re - S * T / d)
         = p₂ * (d * (Ph * N).trace.re - S * T) / ((d : ℝ) * ((d : ℝ) ^ 2 - 1)) := by
       field_simp
@@ -488,7 +482,6 @@ theorem int_mhn_frame_le {M C : Mat} (hρ : (M * Mᴴ).PosDef) (hN : (Mᴴ * M).
   rw [hmhn, hmu]
   rw [hk3, hk4, hk5]
   unfold gammaH c1H
-  have hsε : 0 < √(1 + ε) := Real.sqrt_pos.2 (by linarith)
   field_simp
   ring
 

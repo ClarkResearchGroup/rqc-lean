@@ -146,7 +146,6 @@ lemma klb_lower {a b M : ℝ} (ha : a ∈ Ioo (0:ℝ) 1) (hb : b ∈ Icc (0:ℝ)
     (hM : ∀ w : ℝ, min a b ≤ w → w ≤ max a b → w * (1 - w) ≤ M) :
     (b - a) ^ 2 / (2 * M) ≤ klb b a := by
   have hfa : 0 < a * (1 - a) := mul_pos ha.1 (by linarith [ha.2])
-  have hMpos : 0 < M := lt_of_lt_of_le hfa (hM a (min_le_left _ _) (le_max_left _ _))
   have := core_mono_any (ε := 1) (κ := 1 / M) ha hb (by
     intro y hy
     have hy0 : 0 < y := lt_of_le_of_lt (le_min ha.1.le hb.1) hy.1
@@ -166,7 +165,6 @@ lemma klb_upper {a b m : ℝ} (ha : a ∈ Ioo (0:ℝ) 1) (hb : b ∈ Icc (0:ℝ)
   have := core_mono_any (ε := -1) (κ := 1 / m) ha hb (by
     intro y hy
     have hfM := hM y hy.1.le hy.2.le
-    have hf : 0 < y * (1 - y) := lt_of_lt_of_le hm hfM
     have : 1 / (y * (1 - y)) ≤ 1 / m := one_div_le_one_div_of_le hm hfM
     linarith)
   have e : (b - a) ^ 2 / (2 * m) = 1 / m / 2 * (b - a) ^ 2 := by field_simp
@@ -247,7 +245,6 @@ lemma tilt_abs_ub {a p E : ℝ} (ha : a ∈ Ioo (0:ℝ) 1) (hp : p ∈ Icc (0:�
     |PCG.tilt a p - a| ≤ 2 * a * (1 - a) / (1 - |1 - 2 * a| * E) * |2 * p - 1| := by
   rw [tilt_sub_formula ha hp]
   have hD := tilt_denom' ha hp
-  have hE0 : 0 ≤ E := (abs_nonneg _).trans hE
   have hk := abs_k_lt ha
   have hk0 := abs_nonneg (1 - 2 * a)
   have hD' : 0 < 1 - |1 - 2 * a| * E := by nlinarith
@@ -282,9 +279,7 @@ lemma branch_bounds {a p p1 p2 W E : ℝ} (ha : a ∈ Ioo (0:ℝ) 1) (hp : p ∈
   have hg : 0 < 2 * a * (1 - a) := by
     have := ha.1; have := ha.2; apply mul_pos; · linarith
     · linarith
-  have hk0 := abs_nonneg (1 - 2 * a)
   have hE0 : 0 ≤ E := (abs_nonneg _).trans hE
-  have hden : 0 < 1 + |1 - 2 * a| * E := by positivity
   have hlb := tilt_abs_lb ha hp hE
   have hsq : (2 * a * (1 - a) * |2 * p - 1| / (1 + |1 - 2 * a| * E)) ^ 2
       ≤ (PCG.tilt a p - a) ^ 2 := by
@@ -376,7 +371,6 @@ lemma main_real {th C as a0 a1 asg s p s1 s2 p1 p2 Ws W0 W1 Wg E Thi : ℝ}
   have hW1pos : 0 < W1 := by
     have hfa : 0 < a1 * (1 - a1) := mul_pos ha1.1 (by linarith [ha1.2])
     exact lt_of_lt_of_le hfa (hW1 a1 (min_le_left _ _) (le_max_left _ _))
-  have hE0 : 0 ≤ E := hV.trans hE
   have hL0nn : 0 ≤ L0 := by positivity
   have hL1nn : 0 ≤ L1 := by positivity
   have F2 : C * ((1 - s2) * L0 + s1 * L1)

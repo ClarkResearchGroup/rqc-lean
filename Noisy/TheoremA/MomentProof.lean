@@ -204,7 +204,6 @@ theorem limits {d : ℕ → ℕ} {ι : ℕ → Type u} [∀ n, Fintype (ι n)] {
 /-- eventual thresholds on `γ · 2k` and `v + γ` from `v + γ < 1/(2k+1)` -/
 theorem small_rates {v γ : ℝ} (hv : 0 ≤ v) (hγ : 0 ≤ γ) {k : ℕ} (h : v + γ < 1 / (2 * k + 1)) :
     γ * ((2 * k : ℕ) : ℝ) ≤ 1 ∧ v + γ ≤ 1 := by
-  have hk0 : (0 : ℝ) ≤ k := Nat.cast_nonneg k
   have hpos : (0 : ℝ) < 2 * k + 1 := by positivity
   have h' : (v + γ) * (2 * k + 1) < 1 := by rwa [lt_div_iff₀ hpos] at h
   have h1 : 1 / (2 * (k : ℝ) + 1) ≤ 1 := by rw [div_le_one hpos]; linarith
@@ -277,7 +276,6 @@ theorem theoremA_a : TheoremA_a := by
   set v := vRate (kraus (B n) (K n)) with hv_def
   set γ := gRate (kraus (B n) (K n)) with hγ_def
   set S := errScale (d n) v γ (ε n) (η n) with hS_def
-  have hS0 : 0 ≤ S := ChainVsEuler.errScale_nonneg hv0 hγ0 hε0 hη0
   have hΔ : Rates.Delta (d n) v γ (ε n) (η n) ≤ v + γ := by
     have hDD := ChainVsEuler.Delta_le_errScale (d := d n) hv0 hε0 hη0 (hpos n) (γ := γ)
     have hD2 := Rates.Delta2_nonneg (d := d n) hv0 hε0 hη0

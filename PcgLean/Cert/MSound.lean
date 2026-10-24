@@ -42,7 +42,6 @@ lemma Dlo_le (hT : TableOK) {a : ℚ} (h0 : 0 < a) (h1 : a < 1) (hr : RefOK a) (
   have ha : (a : ℝ) ∈ Ioo (0:ℝ) 1 := ⟨by exact_mod_cast h0, by exact_mod_cast h1⟩
   have hra := RefOK_real hr
   have hrb := RefOK_real' hr'
-  have h1a : (0:ℝ) < 1 - (a:ℝ) := by linarith [ha.2]
   by_cases hk0 : k = 0
   · subst hk0
     have : Dlo a 0 = -refHi (1 - a) := by simp [Dlo]
@@ -73,8 +72,6 @@ lemma Dlo_le (hT : TableOK) {a : ℚ} (h0 : 0 < a) (h1 : a < 1) (hr : RefOK a) (
   have e2 := mul_le_mul_of_nonneg_left (TableOK_lo' hT hk1 hk2) hg1
   have e3 := mul_le_mul_of_nonneg_left hra.2 hg0
   have e4 := mul_le_mul_of_nonneg_left hrb.2 hg1
-  have hc : (((k : ℚ) / NN : ℚ) : ℝ) = (k : ℝ) / 256 := by
-    push_cast; simp [NN]
   push_cast
   have hc' : ((NN : ℕ) : ℝ) = 256 := by simp [NN]
   rw [hc']
@@ -85,7 +82,6 @@ lemma Dhi_ge (hT : TableOK) {a : ℚ} (h0 : 0 < a) (h1 : a < 1) (hr : RefOK a) (
   have ha : (a : ℝ) ∈ Ioo (0:ℝ) 1 := ⟨by exact_mod_cast h0, by exact_mod_cast h1⟩
   have hra := RefOK_real hr
   have hrb := RefOK_real' hr'
-  have h1a : (0:ℝ) < 1 - (a:ℝ) := by linarith [ha.2]
   by_cases hk0 : k = 0
   · subst hk0
     have : Dhi a 0 = -refLo (1 - a) := by simp [Dhi]
@@ -262,7 +258,6 @@ lemma chordUp_ge (hT : TableOK) {a : ℚ} (h0 : 0 < a) (h1 : a < 1) (hr : RefOK 
     (hr' : RefOK (1 - a)) {x : ℚ} (hx0 : 0 ≤ x) (hx1 : x ≤ 1) :
     klb (x : ℝ) (a : ℝ) ≤ ((chordUp a x : ℚ) : ℝ) := by
   have ha : (a : ℝ) ∈ Ioo (0:ℝ) 1 := ⟨by exact_mod_cast h0, by exact_mod_cast h1⟩
-  have hx0' : (0:ℝ) ≤ x := by exact_mod_cast hx0
   have hx1' : (x:ℝ) ≤ 1 := by exact_mod_cast hx1
   have hfl0 : 0 ≤ Rat.floor (x * NN) := by
     show 0 ≤ ⌊x * (NN : ℚ)⌋
@@ -337,7 +332,6 @@ lemma sig_box {a0 a1 s s1 s2 p p1 p2 : ℝ} (ha0 : a0 ∈ Ioo (0:ℝ) 1) (ha1 : 
   have c1 := tilt_mono_a ha0 ha1 m1 h01
   have c2 := tilt_mono_a ha0 ha1 m2 h01
   have hs0 : 0 ≤ s := by linarith
-  have hs1' : s ≤ 1 := by linarith
   constructor
   · nlinarith [mul_nonneg (by linarith : (0:ℝ) ≤ 1 - s) (sub_nonneg.mpr a1p),
       mul_nonneg hs0 (sub_nonneg.mpr b1p), mul_nonneg (sub_nonneg.mpr hs1s) (sub_nonneg.mpr c1)]
@@ -372,12 +366,9 @@ theorem testM_sound (cs : Case) (hv : cs.Valid) (hT : TableOK) {s1 s2 p1 p2 : �
   intro s hs1 hs2 p hp1 hp2
   obtain ⟨hs1n, hs12, hs2l, hp1n, hp12, hp2l⟩ := hb
   have hs1r : (0:ℝ) ≤ s1 := by exact_mod_cast hs1n
-  have hs12r : (s1:ℝ) ≤ s2 := by exact_mod_cast hs12
   have hs2r : (s2:ℝ) ≤ 1 := by exact_mod_cast hs2l
   have hp1r : (0:ℝ) ≤ p1 := by exact_mod_cast hp1n
-  have hp12r : (p1:ℝ) ≤ p2 := by exact_mod_cast hp12
   have hp2r : (p2:ℝ) ≤ 1 := by exact_mod_cast hp2l
-  have has := mem_Ioo_of_Q hv.as_pos hv.as_lt
   have ha0 := mem_Ioo_of_Q hv.a0_pos (lt_of_le_of_lt hv.a01 hv.a1_lt)
   have ha1 := mem_Ioo_of_Q (lt_of_lt_of_le hv.a0_pos hv.a01) hv.a1_lt
   have hasg := mem_Ioo_of_Q hv.asg_pos hv.asg_lt

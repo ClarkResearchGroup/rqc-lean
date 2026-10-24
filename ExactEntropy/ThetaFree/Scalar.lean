@@ -173,7 +173,6 @@ theorem Gbar_ge_two {d : ℕ} (hd : 16 ≤ d) : 2 ≤ Variance.Pointwise.Gbar d 
       rw [← Real.log_inv]; norm_num
     linarith
   have hl : Real.log 15 ≤ Real.log ((d : ℝ) - 1) := Real.log_le_log (by norm_num) (by linarith)
-  have hl2 : 2.7 ≤ Real.log ((d : ℝ) - 1) := by norm_num at h2 ⊢; linarith
   have he : 0 ≤ exp (-2 : ℝ) := (exp_pos _).le
   nlinarith [sq_nonneg (Real.log ((d : ℝ) - 1)), Real.log_two_gt_d9]
 
@@ -187,7 +186,6 @@ theorem Gbar_explicit {d : ℕ} (hd : 2 ≤ d) :
   have h2 := Real.log_two_lt_d9
   have h2' : 0 < Real.log 2 := Real.log_pos (by norm_num)
   have he := Variance.Pointwise.exp_neg_two_le
-  have hsq : Real.log ((d : ℝ) - 1) ^ 2 ≤ Real.log d ^ 2 := pow_le_pow_left₀ hl0 hl1 2
   nlinarith
 
 /-! ## Bounds on `𝒢` and `M₂` -/
@@ -205,9 +203,6 @@ theorem M2cal_le (d Gb τ : ℝ) (hd : 0 < d) (hτ : 0 ≤ τ) (hGb : 2 ≤ Gb) 
   have he13 : exp (τ / d) ≤ exp (3 * τ / d) :=
     exp_le_exp.mpr (by rw [div_le_div_iff_of_pos_right hd]; linarith)
   have he1 : 0 < exp (τ / d) := exp_pos _
-  have hA : 2.25 * (1 + τ) * exp (τ / d) ≤ (1 + τ) * (1.065 + 13.267125 * exp (3 * τ / d)) / 2 := by
-    nlinarith [mul_nonneg (by linarith : (0:ℝ) ≤ 1 + τ) (sub_nonneg.mpr he13),
-      mul_nonneg (by linarith : (0:ℝ) ≤ 1 + τ) he1.le]
   have hB : 4.5 * τ ^ 2 / d * exp (τ / d) ≤ 4.5 * Gb * τ ^ 2 * exp (τ / d) / d / 2 := by
     have : 0 ≤ τ ^ 2 * exp (τ / d) / d := by positivity
     have e1 : 4.5 * τ ^ 2 / d * exp (τ / d) = 4.5 * (τ ^ 2 * exp (τ / d) / d) := by ring

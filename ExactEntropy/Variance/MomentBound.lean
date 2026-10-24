@@ -51,9 +51,6 @@ theorem dGm_split {X : Mat} (hX : X.PosDef) (hd : 2 ≤ d) (a : ℝ) (ha : 0 < a
   set Z := Rqc.specSum id X / d with hZ
   set m2 := Rqc.specSum (fun x => x ^ 2) X / d with hm2
   set m3 := Rqc.specSum (fun x => x ^ 3) X / d with hm3
-  have hZ0 : 0 < Z := by
-    rw [hZ, Rqc.specSum_of_isHermitian hX.1]
-    exact div_pos (Finset.sum_pos (fun j _ => hp j) ⟨⟨0, hd0⟩, Finset.mem_univ _⟩) hdR
   have hm20 : 0 ≤ m2 := by
     rw [hm2, Rqc.specSum_of_isHermitian hX.1]
     exact div_nonneg (Finset.sum_nonneg fun j _ => by have := hp j; positivity) hdR.le
@@ -61,7 +58,6 @@ theorem dGm_split {X : Mat} (hX : X.PosDef) (hd : 2 ≤ d) (a : ℝ) (ha : 0 < a
     rw [hm3, Rqc.specSum_of_isHermitian hX.1]
     exact div_nonneg (Finset.sum_nonneg fun j _ => by have := hp j; positivity) hdR.le
   have hGb := Gbar_nonneg hd
-  have hlog2 : 0 ≤ Real.log a ^ 2 := sq_nonneg _
   have hT3 : 0 ≤ (2148 / 1000 : ℝ) * 8 * m3 / a := by positivity
   have hT2 : 0 ≤ 8 * m2 * Real.log a ^ 2 := by positivity
   rw [vnGradSq_of_isHermitian hX.1]
@@ -93,7 +89,6 @@ theorem dGm_split {X : Mat} (hX : X.PosDef) (hd : 2 ≤ d) (a : ℝ) (ha : 0 < a
       have h2 : (d : ℝ) * Pointwise.Gbar d ≤ (d * Pointwise.Gbar d) * (4 * (Z - 1) ^ 2) :=
         le_mul_of_one_le_right (by positivity) hsq
       linarith
-    have ha1 : 0 ≤ (1065 / 1000 : ℝ) * a := by positivity
     linarith
 
 /-! ## Integrated form -/
@@ -163,9 +158,6 @@ theorem Vb_le_simple (d τ : ℝ) (hd : 1 ≤ d) (hτ : 0 ≤ τ) :
   have hd0 : 0 < d := by linarith
   have h1 : 1 - 1 / d ^ 2 ≤ 1 := by have : 0 ≤ 1 / d ^ 2 := by positivity
                                     linarith
-  have h1' : 0 ≤ 1 - 1 / d ^ 2 := by
-    have : 1 / d ^ 2 ≤ 1 := by rw [div_le_one (by positivity)]; nlinarith
-    linarith
   have hex : exp (τ * (d - 1) / d ^ 2) ≤ exp (τ / d) := by
     apply exp_le_exp.mpr
     rw [div_le_div_iff₀ (by positivity) hd0]
@@ -186,10 +178,6 @@ theorem Gbar_const (d : ℝ) (hd : 2 ≤ d) :
   have h2 := Real.log_two_lt_d9
   have h2' : 0 < Real.log 2 := Real.log_pos (by norm_num)
   have he := Pointwise.exp_neg_two_le
-  have hsq : Real.log (d - 1) ^ 2 ≤ Real.log d ^ 2 := pow_le_pow_left₀ hl0 hl1 2
-  have hl2 : Real.log 2 ^ 2 ≤ 0.6931471808 ^ 2 := pow_le_pow_left₀ h2'.le h2.le 2
-  have hm : Real.log 2 * Real.log (d - 1) ≤ 0.6931471808 * Real.log d :=
-    mul_le_mul h2.le hl1 hl0 (by norm_num)
   nlinarith
 
 /-- **Assembly of (Bsimple)** from the pieces (pure real arithmetic). -/
@@ -282,9 +270,6 @@ theorem moment_scalar (d τ ε t I E2 E3 Vz G : ℝ) (hd : 16 ≤ d) (hτ : 0 �
         + (2148 / 1000 : ℝ) * 8 * (183 / 100)) + 8 * (33 / 32) ^ 2 * 8 * L
         + τ / d * (2 * (8 * (33 / 32) ^ 2) * Gb) := by simp only [Q]; ring
     rw [e]
-    have h2 : 8 * (33 / 32) ^ 2 * 8 * L ≤ 68.1 * L := by linarith only [hL]
-    have h3 : 8 * (33 / 32) ^ 2 * ((1065 / 1000 : ℝ) + (2148 / 1000 : ℝ) * 8 * (183 / 100))
-        ≤ (277 : ℝ) := by norm_num
     linarith
   have hQ0 : 0 ≤ Q := by
     have : 0 ≤ Gb := hG0.trans hG
