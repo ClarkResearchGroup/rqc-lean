@@ -365,8 +365,6 @@ theorem oneStep_rho (n : ℕ) (hn : 2 ≤ n) : ∃ C : ℝ, 0 ≤ C ∧
       abs_of_pos (by norm_num : (0 : ℝ) < 2⁻¹)]
     have := two_abs_re_trace_mul_le hCsh hCBh
     linarith
-  have hdne : (d : ℝ) ≠ 0 := by positivity
-  have hd2ne : (d : ℝ) ^ 2 - 1 ≠ 0 := by nlinarith
   have hs : ((Lfw (kraus B K) - 1) * (Lfw (kraus B K) - 1)).trace.re / ((d : ℝ) ^ 2 - 1)
       = vStar (kraus B K) / d := by
     unfold Rates.vStar; field_simp

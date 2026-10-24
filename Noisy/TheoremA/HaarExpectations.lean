@@ -144,7 +144,6 @@ variable {ρ : Mat d}
 theorem scale (hρ : ρ.IsHermitian) (hd : 0 < d) {j : ℕ} (hj : 1 ≤ j) :
     (d : ℂ) ^ (j - 1) * (ρ ^ j).trace = (mtr ρ j : ℂ) := by
   obtain ⟨i, rfl⟩ := Nat.exists_eq_add_of_le' hj
-  have hd' : (d : ℂ) ≠ 0 := by exact_mod_cast hd.ne'
   unfold mtr
   push_cast
   rw [← Rqc.trace_eq_ofReal (hρ.pow _), pow_succ (d : ℂ) i]
@@ -218,10 +217,6 @@ theorem integral_c2 (C : Mat d) (hρ : ρ.IsHermitian) (hC : C.IsHermitian) (hd 
           + C.trace.re ^ 2 / ((d : ℝ) ^ 2 - 1)
             * ((n : ℝ) * ((n : ℝ) - 1) / 2 * mtr ρ n - hA (mtr ρ) n) : ℝ) : ℂ) := by
   have hd0 : 0 < d := by omega
-  have hdR : (d : ℝ) ≠ 0 := by exact_mod_cast hd0.ne'
-  have hd2 : (d : ℝ) ^ 2 - 1 ≠ 0 := by
-    have : (2 : ℝ) ≤ d := by exact_mod_cast hd
-    nlinarith
   set c := C.trace.re
   set c' := (C * C).trace.re
   have hc : C.trace = (c : ℂ) := Rqc.trace_eq_ofReal hC
@@ -300,8 +295,6 @@ theorem integral_cN (K : ι → Mat d) (hρ : ρ.IsHermitian) (htr : ρ.trace = 
   rw [integral_const_mul, integral_const_mul, integral_trace_noise ρ K (n - 1) hd,
     Nat.sub_add_cancel (by omega : 1 ≤ n), hκ, hν, htr, mul_one]
   have hdC : (d : ℂ) ≠ 0 := by exact_mod_cast hdR
-  have hd2C : (d : ℂ) ^ 2 - 1 ≠ 0 := by exact_mod_cast hd2
-  have hdp : (d : ℂ) ^ (n - 1) ≠ 0 := pow_ne_zero _ hdC
   have e1 : (ρ ^ n).trace = (mtr ρ n : ℂ) / (d : ℂ) ^ (n - 1) := by
     rw [← scale hρ hd0 (by omega : 1 ≤ n)]; field_simp
   have e2 : (ρ ^ (n - 1)).trace = d * (mtr ρ (n - 1) : ℂ) / (d : ℂ) ^ (n - 1) := by
@@ -336,7 +329,6 @@ theorem integral_c1_CB {B : Mat d} {K : ι → Mat d} (hBh : B.IsHermitian)
     (hnorm : (Lst (kraus B K)).trace.re = d) (hρ : ρ.IsHermitian) (hd : 0 < d) {n : ℕ} (hn : 1 ≤ n) :
     ∫ U, (d : ℂ) ^ (n - 1) * c1 n (sg U ρ) (B * B - 1) ∂haarU = ((-(n * eta1 K * mtr ρ n) : ℝ) : ℂ) := by
   rw [integral_c1 _ hρ (isHermitian_CB hBh) hd hn, trace_CB hBh hnorm hd]
-  have hdR : (d : ℝ) ≠ 0 := by exact_mod_cast hd.ne'
   congr 1; field_simp
 
 /-- **Exact identity (C_B form)**: for `B` Hermitian, `tr L = d`, `ρ` Hermitian with `tr ρ = 1`, `n ≥ 2`,
@@ -348,7 +340,6 @@ theorem integral_step2 {B : Mat d} {K : ι → Mat d} (hBh : B.IsHermitian)
         ∂haarU
       = ((vB B * hA (mtr ρ) n + gEff K * hB (mtr ρ) n + rem d n (vB B) (eta1 K) (mtr ρ) : ℝ) : ℂ) := by
   have hd0 : 0 < d := by omega
-  have hdR : (d : ℝ) ≠ 0 := by exact_mod_cast hd0.ne'
   have hd2 : (d : ℝ) ^ 2 - 1 ≠ 0 := by
     have : (2 : ℝ) ≤ d := by exact_mod_cast hd
     nlinarith
@@ -397,7 +388,6 @@ theorem hA_le_of {m : ℕ → ℝ} {n : ℕ} (hm : ∀ j, 1 ≤ j → j < n → 
     rw [show n - 1 - i = n - (i + 1) by omega]
     exact hm (i + 1) (by omega) (by omega)
   rw [Finset.sum_const, card_range, nsmul_eq_mul, Nat.cast_sub hn, Nat.cast_one] at hs
-  have hn0 : (0 : ℝ) ≤ n := Nat.cast_nonneg n
   calc (n : ℝ) / 2 * ∑ i ∈ range (n - 1), m (i + 1) * m (n - 1 - i)
       ≤ (n : ℝ) / 2 * (((n : ℝ) - 1) * m n) := mul_le_mul_of_nonneg_left hs (by positivity)
     _ = _ := by ring
@@ -430,8 +420,6 @@ theorem abs_rem_le (hd : 2 ≤ d) {vb e1 : ℝ} {m : ℕ → ℝ} {n : ℕ} (hn 
   have hrem : rem d n vb e1 m = -a + b * X := by simp only [rem, a, b, X, N]
   have hR : N * (vb / (d : ℝ) ^ 2 + 4 / 3 * e1 ^ 2) * m n = a + 4 / 3 * e1 ^ 2 * (N * m n) := by
     simp only [a]; ring
-  have h1 : b * X ≤ 4 / 3 * e1 ^ 2 * (N * m n) := mul_le_mul hble hXle hX0 (by positivity)
-  have h2 : 0 ≤ b * X := mul_nonneg hb0 hX0
   rw [hrem, hR, abs_le]
   constructor <;> nlinarith [sq_nonneg e1]
 
@@ -540,7 +528,6 @@ theorem abs_integral_step2_pathwise_sub_le {B : Mat d} {K : ι → Mat d} (hBh :
 theorem mt_eq_mtr (X : Mat d) {k : ℕ} (hk : 1 ≤ k) (hd : 0 < d) :
     mt k X = mtr ((X.trace.re)⁻¹ • X) k := by
   obtain ⟨j, rfl⟩ := Nat.exists_eq_add_of_le' hk
-  have hdR : (d : ℝ) ≠ 0 := by exact_mod_cast hd.ne'
   unfold mt mtr
   rw [smul_pow, Matrix.trace_smul, Complex.smul_re, smul_eq_mul, Nat.add_sub_cancel, inv_pow,
     pow_succ (d : ℝ) j]

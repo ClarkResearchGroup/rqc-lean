@@ -45,12 +45,10 @@ theorem mean_vs_D_gen_tilde (hB : IsUnit B.det)
   set τ := Rqc.PowerSums.κ (k + 1) (Setting.stepC B) * t with hτ
   have hκpos : 0 < Rqc.PowerSums.κ (k + 1) (Setting.stepC B) :=
     Rqc.PowerSums.κ_pos (by omega) _ hp2
-  have ht1 : (1 : ℝ) ≤ t := by exact_mod_cast ht
   have hτpos : 0 < τ := by positivity
   have h1 := MeanChannel.comparison B hB htr hd hε hp2 t ht ηb hηb hηb1
   rw [Brownian.ED_brownian (by omega)] at h1
   have h2 := EulerMaclaurin.EDbound_tilde τ hτpos (k + 1) (by omega)
-  have hdpos : (0 : ℝ) < ((k + 1 : ℕ) : ℝ) := by positivity
   have h3 : |EulerMaclaurin.δD τ / ((k + 1 : ℕ) : ℝ) ^ 2|
       = |EulerMaclaurin.δD τ| / ((k + 1 : ℕ) : ℝ) ^ 2 := by
     rw [abs_div, abs_of_pos (by positivity : (0 : ℝ) < ((k + 1 : ℕ) : ℝ) ^ 2)]
@@ -95,7 +93,6 @@ theorem ED_all_tau (hB : IsUnit B.det) (htr : (stepMat B).trace.re = d) (hd : 16
     have : 0 ≤ ε ^ 2 / (1 - ε) := div_nonneg (sq_nonneg _) (by linarith)
     have : 0 ≤ Rqc.PowerSums.κ d c * (1 + (ε + ε ^ 2 / (1 - ε))) ^ 2 := by positivity
     linarith
-  have he2 : ε ^ 2 ≤ (1 / 33) ^ 2 := pow_le_pow_left₀ hε0 hε 2
   have hηb1 : q + cc < 1 := by nlinarith
   have hmain := mean_vs_D_gen_tilde B hB htr (by omega) hε hp2 t ht (q + cc)
     (fun m hm hmd => MeanChannel.ηb_le (by omega) c hε hp2 m hm hmd) hηb1
@@ -113,7 +110,6 @@ theorem ED_all_tau (hB : IsUnit B.det) (htr : (stepMat B).trace.re = d) (hd : 16
   have h9 : q + cc + 1.1 * (q + cc) ^ 2 ≤ 1.11 * ε := by
     have hs : q + cc ≤ ε + 2.1 * ε ^ 2 := by linarith
     have hs0 : 0 ≤ q + cc := by linarith
-    have hsq : (q + cc) ^ 2 ≤ (ε + 2.1 * ε ^ 2) ^ 2 := pow_le_pow_left₀ hs0 hs 2
     nlinarith [mul_nonneg hε0 (show (0:ℝ) ≤ 1 / 33 - ε by linarith),
       mul_nonneg (mul_nonneg hε0 hε0) (show (0:ℝ) ≤ 1 / 33 - ε by linarith),
       mul_nonneg (mul_nonneg hε0 (mul_nonneg hε0 hε0)) (show (0:ℝ) ≤ 1 / 33 - ε by linarith)]

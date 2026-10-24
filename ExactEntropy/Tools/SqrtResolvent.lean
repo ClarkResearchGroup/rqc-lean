@@ -44,7 +44,6 @@ open MeasureTheory Filter Topology Real Set
 lemma hasDerivAt_arctan_div {s : ℝ} (hs : 0 < s) (v : ℝ) :
     HasDerivAt (fun v => arctan (v / s)) (s / (s ^ 2 + v ^ 2)) v := by
   have h := ((hasDerivAt_id' v).div_const s).arctan
-  have h1 : s ^ 2 + v ^ 2 ≠ 0 := by positivity
   convert h using 1
   field_simp
 
@@ -70,7 +69,6 @@ lemma tendsto_v_div_sq {c : ℝ} (hc : 0 < c) :
   · filter_upwards [eventually_gt_atTop 0] with v hv
     positivity
   · filter_upwards [eventually_gt_atTop 0] with v hv
-    have h1 : 0 < c + v ^ 2 := by positivity
     rw [← div_eq_inv_mul, div_div, sq]
     apply div_le_div_of_nonneg_left hv.le (by positivity)
     nlinarith
@@ -93,7 +91,6 @@ lemma hasDerivAt_v_div (c v : ℝ) (hc : 0 < c) :
 lemma hasDerivAt_v_div_sq (c v : ℝ) (hc : 0 < c) :
     HasDerivAt (fun v => v / (c + v ^ 2) ^ 2) ((c - 3 * v ^ 2) / (c + v ^ 2) ^ 3) v := by
   have h1 : (c + v ^ 2) ^ 2 ≠ 0 := by positivity
-  have h1' : c + v ^ 2 ≠ 0 := by positivity
   have h := (hasDerivAt_id' v).div (((hasDerivAt_pow 2 v).const_add c).pow 2) h1
   convert h using 1
   norm_num
@@ -106,7 +103,6 @@ lemma hasDerivAt_F2 {s : ℝ} (hs : 0 < s) (v : ℝ) :
   have hc : 0 < s ^ 2 := by positivity
   have h := ((hasDerivAt_arctan_div hs v).const_mul (2 * s)⁻¹).sub
     ((hasDerivAt_v_div (s ^ 2) v hc).const_mul (1 / 2 : ℝ))
-  have h1 : s ^ 2 + v ^ 2 ≠ 0 := by positivity
   convert h using 1
   field_simp; ring
 
@@ -118,7 +114,6 @@ lemma hasDerivAt_F3 {s : ℝ} (hs : 0 < s) (v : ℝ) :
   have h := (((hasDerivAt_arctan_div hs v).const_mul (8 * s ^ 3)⁻¹).add
     ((hasDerivAt_v_div (s ^ 2) v hc).const_mul (8 * s ^ 2)⁻¹)).sub
     ((hasDerivAt_v_div_sq (s ^ 2) v hc).const_mul (4⁻¹ : ℝ))
-  have h1 : s ^ 2 + v ^ 2 ≠ 0 := by positivity
   convert h using 1
   field_simp
   ring
@@ -228,8 +223,6 @@ theorem integrableOn_sq_mul_resolvent_sub {x y : ℝ} (hx : 0 ≤ x) (hy : 0 ≤
     IntegrableOn (fun v : ℝ => v ^ 2 * ((x + v ^ 2)⁻¹ - (y + v ^ 2)⁻¹)) (Ioi 0) := by
   refine ((integrableOn_I1 hy).sub (integrableOn_I1 hx)).congr_fun (fun v hv => ?_) measurableSet_Ioi
   have hv : 0 < v := hv
-  have h1 : x + v ^ 2 ≠ 0 := by positivity
-  have h2 : y + v ^ 2 ≠ 0 := by positivity
   simp only [Pi.sub_apply]
   field_simp
   ring
@@ -242,8 +235,6 @@ theorem sqrt_sub_sqrt_eq_integral {x y : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y) :
   congr 1
   refine setIntegral_congr_fun measurableSet_Ioi (fun v hv => ?_)
   have hv : 0 < v := hv
-  have h1 : x + v ^ 2 ≠ 0 := by positivity
-  have h2 : y + v ^ 2 ≠ 0 := by positivity
   field_simp
   ring
 
@@ -258,16 +249,12 @@ def wint (a b v : ℝ) : ℝ :=
 
 lemma wint_eq_ne {a b : ℝ} (ha : 0 < a) (hb : 0 < b) (hab : a ≠ b) (v : ℝ) :
     wint a b v = (v ^ 2 / (b + v ^ 2) ^ 2 - v ^ 2 / (a + v ^ 2) ^ 2) / (2 * (a - b)) := by
-  have h1 : a + v ^ 2 ≠ 0 := by positivity
-  have h2 : b + v ^ 2 ≠ 0 := by positivity
-  have h3 : a - b ≠ 0 := sub_ne_zero.2 hab
   unfold wint
   field_simp
   ring
 
 lemma wint_eq_self {a : ℝ} (ha : 0 < a) (v : ℝ) :
     wint a a v = v ^ 2 / (a + v ^ 2) ^ 3 := by
-  have h1 : a + v ^ 2 ≠ 0 := by positivity
   unfold wint
   field_simp
   ring
@@ -284,9 +271,6 @@ theorem integrableOn_wint {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
 /-- `(2/π) ∫₀^∞ v² rₐ r_b (rₐ+r_b)/2 dv = 1/(4√a√b(√a+√b))`, for all `a, b > 0` (incl. `a = b`). -/
 theorem weight_integral {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
     (2 / π) * ∫ v in Ioi (0:ℝ), wint a b v = whalf a b := by
-  have hsa := Real.sqrt_pos.2 ha
-  have hsb := Real.sqrt_pos.2 hb
-  have hpi := Real.pi_pos.ne'
   unfold whalf
   by_cases hab : a = b
   · subst hab
@@ -558,7 +542,6 @@ theorem lemmaR_half_delta {ρ Y : Mat} (hρ : ρ.PosDef) (hY : Y.PosSemidef) {ε
   set Dt := Vᴴ * (Y - ρ) * V with hDtdef
   have hl : ∀ k, 0 < l k := hρ.eigenvalues_pos
   have hm : ∀ k, 0 ≤ m k := hY.eigenvalues_nonneg
-  have hpi : 0 < π := Real.pi_pos
   set f : ℝ → ℝ := fun v => ∑ k, v ^ 2 * ((l k + v ^ 2)⁻¹ - (m k + v ^ 2)⁻¹) with hfdef
   set g1 : ℝ → ℝ := fun v => ∑ i, (Dt i i).re * (v ^ 2 / (l i + v ^ 2) ^ 2) with hg1def
   set g2 : ℝ → ℝ := fun v => ∑ i, ∑ j, ‖Dt i j‖ ^ 2 * wint (l i) (l j) v with hg2def

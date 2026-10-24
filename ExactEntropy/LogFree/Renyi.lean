@@ -28,7 +28,6 @@ include hpos hsum
 
 theorem mh_pos : 0 < mh l := by
   have hd := Rqc.dim_pos_of_sum_eq_one hpos hsum
-  have hd' : (0 : ℝ) < d := by exact_mod_cast hd
   have : Nonempty (Fin d) := ⟨⟨0, hd⟩⟩
   unfold mh
   have : 0 < ∑ i, Real.sqrt ((d : ℝ) * l i) :=
@@ -68,7 +67,6 @@ theorem renyi_lower : -2 * Real.log (mh l) ≤ Real.log d - Sent l := by
     simp only [this]
     rw [← Finset.mul_sum]
     have h1 := Real.mul_self_sqrt hd'.le
-    have hs := Real.sqrt_pos.2 hd'
     field_simp
     nlinarith [h1]
   rw [hmh', Real.log_div hsq.ne' (Real.sqrt_pos.2 hd').ne', Real.log_sqrt hd'.le]
@@ -118,7 +116,6 @@ theorem centring (m2 m3 mh a c : ℝ) (ha : 0 < a) (hm2 : 0 < m2) (hmh : 0 < mh)
   have hdiv : 0 ≤ m3 / a := by positivity
   have hw0 : 0 < Real.sqrt a * mh := by have := Real.sqrt_pos.2 ha; positivity
   have hnn2 : 0 ≤ 64 * exp (-2) * (a * (Real.sqrt a * mh)) := by positivity
-  have hnn1 : 0 ≤ 72 * exp (-2) * (m3 / a) := by positivity
   rcases le_or_gt (Real.log a) c with h | h
   · -- c ≥ log a
     have hw : 1 ≤ m2 / a := by
@@ -149,7 +146,6 @@ theorem centring (m2 m3 mh a c : ℝ) (ha : 0 < a) (hm2 : 0 < m2) (hmh : 0 < mh)
     have h4 := mul_le_mul_of_nonneg_left h3 (by positivity : (0 : ℝ) ≤ 2 * m2)
     set v := Real.sqrt w with hv
     have hv2 : v ^ 2 = w := Real.sq_sqrt hw0.le
-    have hv0 : 0 ≤ v := Real.sqrt_nonneg _
     -- m2 v ≤ (m2²/a + a w)/2
     have key : m2 * v ≤ (m2 ^ 2 / a + a * w) / 2 := by
       have e : m2 ^ 2 / a + a * w - 2 * (m2 * v) = a * (m2 / a - v) ^ 2 := by
@@ -159,7 +155,6 @@ theorem centring (m2 m3 mh a c : ℝ) (ha : 0 < a) (hm2 : 0 < m2) (hmh : 0 < mh)
     have h5 : m2 ^ 2 / a ≤ m3 / a := div_le_div_of_nonneg_right h23 ha.le
     have e : 2 * m2 * (64 * exp (-2) * v) = 128 * exp (-2) * (m2 * v) := by ring
     have := mul_le_mul_of_nonneg_left key (by positivity : (0 : ℝ) ≤ 128 * exp (-2))
-    have h6 := mul_le_mul_of_nonneg_left h5 (by positivity : (0 : ℝ) ≤ 64 * exp (-2))
     nlinarith
 
 section
@@ -227,7 +222,6 @@ theorem dG_le_P (a : ℝ) (ha : 0 < a) :
   have hm3 := mt_pos hpos hsum 3
   have hmh := mh_pos hpos hsum
   have hE := exp_neg_two_le'
-  have hE0 : 0 < exp (-2) := exp_pos _
   have hrp : a ^ (3 / 2 : ℝ) = a * Real.sqrt a := by
     rw [Real.sqrt_eq_rpow, show (3 / 2 : ℝ) = 1 + 1 / 2 by norm_num, Real.rpow_add ha, Real.rpow_one]
   have hdiv : 0 ≤ Variance.Pointwise.mt l 3 / a := by positivity

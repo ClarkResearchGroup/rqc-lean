@@ -130,7 +130,6 @@ theorem abs_odeErr_le {v γ : ℝ} (hv : 0 ≤ v) (hγ : 0 ≤ γ) {W : ℕ} {t 
     |odeErr v γ t κ| ≤ (v + γ) ^ 2 * odeErrC W M := by
   set N : ℝ := ((PW W).card : ℝ) with hN
   set c : ℝ := N * (W ^ 2 * (v + γ))
-  have hc : 0 ≤ c := by positivity
   set B2 : ℝ := c * (c * M ^ W)
   have hL1 : ∀ s ∈ Icc t (t + 1), ∀ l ∈ PW W, |Lop v γ (qE v γ s) l| ≤ c * M ^ W := fun s hs l hl =>
     abs_Lop_le hv hγ hl fun l' hl' => abs_qE_le hv hγ (ht.trans hs.1) hM1 (hM s hs) hl'
@@ -274,10 +273,8 @@ theorem bridge_b {v γ θ₀ : ℝ} (hv : 0 ≤ v) (hγ : 0 < γ) (hθ : 0 < θ�
   set K := bridgeK W M with hKdef
   have hK : 0 ≤ K := bridgeK_nonneg W (by linarith)
   set c : ℝ := (1 + 2 / θ₀) / 2 with hc
-  have hc0 : 0 ≤ c := by positivity
   set N' : ℝ := ((PWp W).card : ℝ) with hN'
   have hC : bridgeCb W θ₀ = K * c * (1 + W ^ 2 * N' * c) ^ ((W + 1) * W) := rfl
-  have hvγ0 : 0 ≤ v + γ := by linarith
   by_cases h0 : κ = 0
   · subst h0
     simp only [prodMom_zero, sub_self, abs_zero, hC]
@@ -293,7 +290,6 @@ theorem bridge_b {v γ θ₀ : ℝ} (hv : 0 ≤ v) (hγ : 0 < γ) (hθ : 0 < θ�
   refine key.trans ?_
   -- arithmetic: `(v+γ)/(2γ) ≤ c`
   set q : ℝ := (v + γ) / (2 * γ) with hq
-  have hq0 : 0 ≤ q := by positivity
   have hqc : q ≤ c := by
     rw [hq, hc, div_le_div_iff₀ (by positivity) (by norm_num)]
     have : v ≤ 2 * γ / θ₀ := by rw [le_div_iff₀ hθ]; linarith

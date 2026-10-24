@@ -247,7 +247,6 @@ theorem P1_m3n_le (hd : 2 ≤ d) (hBB : B * Bᴴ = 1 + C) (hC : C.IsHermitian) (
       have : (2 : ℝ) ≤ d := by exact_mod_cast hd
       nlinarith
     rw [hkdef, h, Complex.ofReal_re]; exact div_nonneg (Rqc.frobSq_nonneg _) hd1
-  have h1e : 0 < 1 - ε := by linarith
   set v := 6 * ε / (1 - ε) with hv
   have hv0 : 0 ≤ v := by positivity
   have hcq := cq_nonneg hε1 hε0
@@ -300,8 +299,6 @@ theorem iter_quad {u w : ℕ → ℝ} {lam c κ' b : ℝ} (hlam : 1 ≤ lam) (hc
   | zero => simpa using h0
   | succ t ih =>
     have hp : lam ^ t ≤ lam ^ (t + 1) := pow_le_pow_right₀ hlam (Nat.le_succ t)
-    have hp0 : 0 ≤ lam ^ t := by positivity
-    have ht : (0 : ℝ) ≤ t := Nat.cast_nonneg t
     have h1 : c * w t ≤ c * (lam ^ t * (1 + t * κ')) := mul_le_mul_of_nonneg_left (hw t) hc
     have h2 : c * (lam ^ t * (1 + t * κ')) ≤ lam ^ (t + 1) * (c * (1 + t * κ')) := by
       rw [mul_left_comm]
@@ -339,7 +336,6 @@ theorem Em3n_le_prod (B : Mat) (hd : 2 ≤ d) (htr : (Bᴴ * B).trace.re = d)
   obtain ⟨C, hBB, hC, hC0, hlo, hhi, hκ⟩ := setupC B htr hε1
   have hB : IsUnit B.det := Variance.isUnit_det_of_BB hε1 hBB hlo
   have hκ0 : 0 ≤ κ := Rqc.PowerSums.κ_nonneg hd _
-  have h1e : 0 < 1 - ε := by linarith
   have hcq := cq_nonneg hε1 hε0
   have hb1 := b1_ge hε0 hε1 hdR (ε := ε)
   have hlam2 : 1 + 4 * ε / (1 - ε) * κ / d ≤ 1 + b1fn ε d * κ / d := by
