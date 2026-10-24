@@ -154,8 +154,6 @@ theorem dII_q_aux (hB : IsUnit B.det) (htr : (Setting.stepMat B).trace.re = (k +
   have hq3 : 1.4 * q / D ≤ 1.4 * q / 16 :=
     div_le_div_of_nonneg_left (by linarith only [hq0]) (by norm_num) hD16
   have hr2b : 3.41 * ε ^ 2 + 1.4 * q / D ≤ 0.0058 := by
-    have : 1.4 * q / 16 ≤ 1.4 / 33 / 16 := by
-      apply div_le_div_of_nonneg_right _ (by norm_num); linarith only [hε, hqε]
     linarith only [hε, hqε, hκ0, hκε, hε2, hq3]
   -- `|Ψ₂′| ≤ 0.6 κ/d`
   have hPM : |P'| ≤ 0.6 * (κ / D) := by
@@ -406,7 +404,6 @@ theorem W2_q :
     rw [e]
     refine mul_le_of_le_one_right (by positivity) ?_
     have : (D - 1) / (D + 2) ≤ 1 := by rw [div_le_one (by linarith only [hD16])]; linarith only []
-    have : 0 ≤ (D - 1) / (D + 2) := div_nonneg (by linarith only [hD16]) (by linarith only [hD16])
     nlinarith
   -- the `ε²`-part
   have hE : exp (x * η) ≤ 1 / (1 - 0.0041) :=

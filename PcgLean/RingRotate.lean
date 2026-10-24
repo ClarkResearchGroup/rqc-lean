@@ -19,8 +19,6 @@ lemma succMod_inj (n : ℕ) : Function.Injective (succMod n) := by
   intro a b h
   have h' := congrArg Fin.val h
   rw [succMod_val, succMod_val] at h'
-  have := a.isLt
-  have := b.isLt
   apply Fin.ext
   split_ifs at h' <;> omega
 

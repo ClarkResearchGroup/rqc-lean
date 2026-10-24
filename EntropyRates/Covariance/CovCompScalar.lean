@@ -79,7 +79,6 @@ theorem cc_pow_minus {y : ℝ} (hy0 : 0 ≤ y) (hy1 : y ≤ 1 / 2) (t : ℕ) :
   have hup : 1 - y ≤ exp (-y) := by linarith [add_one_le_exp (-y)]
   have hlow : 1 - y ^ 2 * (1 + y) / 2 ≤ (1 - y) * exp y := by
     have h := Real.quadratic_le_exp_of_nonneg hy0
-    have := mul_le_mul_of_nonneg_left h (by linarith : (0 : ℝ) ≤ 1 - y)
     nlinarith
   constructor
   · have e : (1 - y) ^ t = exp (-(t * y)) * ((1 - y) * exp y) ^ t := by

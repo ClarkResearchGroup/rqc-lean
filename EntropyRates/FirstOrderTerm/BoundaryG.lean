@@ -301,7 +301,6 @@ theorem GC_q :
       rw [hEb]; field_simp
     rw [hδb]; nlinarith only [h2, h3, e]
   have hs : |κ * (-(D + 3) / D ^ 2)| + Eb ≤ 1 / 2 := by
-    have := mul_le_mul hκD (le_refl (1.19883 : ℝ)) (by norm_num) (by norm_num)
     linarith only [hκ0, hκε, hε2, hsum, hκD]
   have hp := bg_pow (ζ := Coefficient.Psi11 B 2) t hEr hs hδ
   have hu : κ * t / D ^ 2 ≤ 1 / 128 := by

@@ -82,7 +82,6 @@ theorem varZ_bound (d : ℝ) (hd : 2 ≤ d) (p2 : ℝ) (hp0 : 0 ≤ p2) (hp : p2
       ≤ (d - 1) / (2 * d) *
         (1 - τ * (d + 1) / d ^ 2 + (τ * (d + 1) / d ^ 2) ^ 2 / 2 * exp (τ * (d - 1) / d ^ 2)) := by
     apply mul_le_mul_of_nonneg_left _ hc2
-    have : 0 ≤ (τ * (d + 1) / d ^ 2) ^ 2 / 2 := by positivity
     nlinarith
   have hA := mul_le_mul_of_nonneg_left h13 hc1
   have hB := mul_le_mul_of_nonneg_left h24 hc2

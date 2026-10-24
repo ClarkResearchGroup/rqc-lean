@@ -151,7 +151,6 @@ theorem Rcoef_le (τ : ℝ) (hτ : 0 ≤ τ) : Rcoef τ ≤ 380 * (1 + τ) ^ 5 :
   have hP6 : 2.83 * (sT τ * √(sT τ)) * MT τ ≤ 54.2 * (1 + τ) ^ 5 := by
     have step1 : sT τ * √(sT τ) ≤ 3.44 * (1 + τ) * (1.8548 * (1 + τ)) :=
       mul_le_mul hsT_le hsqrtsT_le (Real.sqrt_nonneg _) (by positivity)
-    have step1nn : (0 : ℝ) ≤ sT τ * √(sT τ) := mul_nonneg hsT0 (Real.sqrt_nonneg _)
     have heq1 : (3.44 : ℝ) * (1 + τ) * (1.8548 * (1 + τ)) = 6.380512 * (1 + τ) ^ 2 := by ring
     rw [heq1] at step1
     have step2 : 2.83 * (sT τ * √(sT τ)) ≤ 2.83 * (6.380512 * (1 + τ) ^ 2) :=

@@ -373,7 +373,6 @@ theorem dz2B_closed (d : ℕ) (hd : 4 ≤ d) (τ : ℝ) (hτ : 0 < τ) :
   have hΓ : EulerMaclaurin.Γ r (k + 4 - 1) = (r - R) / (1 - r) := by
     have h1 := EulerMaclaurin.Γ_add_one r (k + 4 - 1)
     rw [show k + 4 - 1 + 1 = k + 4 by omega, geom_sum_eq hr1, hrR] at h1
-    have : r - 1 ≠ 0 := sub_ne_zero.mpr hr1
     field_simp
     field_simp at h1
     linarith

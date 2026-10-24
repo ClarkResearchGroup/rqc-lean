@@ -103,7 +103,6 @@ theorem abs_Lam0_le {g q δ M : ℝ} (hg : g ≤ M) (hq : q ≤ 1) :
   have h1 : Real.sqrt q ≤ 1 := Real.sqrt_le_one.mpr hq
   have h2 : Real.sqrt g ≤ Real.sqrt M := Real.sqrt_le_sqrt hg
   have h3 : Real.sqrt (d * q) ≤ Real.sqrt d := Real.sqrt_le_sqrt (by
-    have : (0 : ℝ) ≤ d := Nat.cast_nonneg d
     nlinarith)
   have hsq := Real.sqrt_nonneg q
   have hsdq := Real.sqrt_nonneg (d * q)

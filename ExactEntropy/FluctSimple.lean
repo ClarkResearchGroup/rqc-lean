@@ -88,8 +88,6 @@ theorem Mb_le (d τ ε : ℝ) (hd : 16 ≤ d) (hτ : 0 ≤ τ) (hτd : τ ≤ d/
   have hexp2 : exp (13*τ*ε/d^2) ≤ 1.02 := by
     refine le_trans (exp_le_exp.mpr ?_) exp_small
     rw [div_le_iff₀ hd2]
-    have : τ * ε ≤ d / 8 * (1/33) := by
-      apply mul_le_mul hτd hε hε0 (by linarith)
     nlinarith
   have hA : 8*τ^3/(3*d) ≤ τ^2/3 := by
     rw [div_le_div_iff₀ (by positivity) (by norm_num)]

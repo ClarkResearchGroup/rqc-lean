@@ -156,7 +156,6 @@ theorem r3_pointwise (Z : ℝ) (hZ : 0 < Z) :
           nlinarith [hLfinal, hr3eq]
     rw [abs_of_neg hz0, abs_of_nonpos hlog0]
     have hc3 : 0 ≤ (-z) ^ 3 := pow_nonneg (by linarith) 3
-    have hL0 : 0 ≤ -Real.log (1 + z) := by linarith
     rw [abs_le]
     constructor
     · nlinarith [hkey, hφeq]

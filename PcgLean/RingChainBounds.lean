@@ -45,7 +45,6 @@ variable {k : ℕ}
 
 lemma preN_eq_pre (x : Cfg k) (j : Fin (2 * k)) : preN x j.val = pre j x := by
   funext i
-  have := i.isLt; have := j.isLt
   have h : (i : ℕ) < 2 * k := by omega
   simp [preN, xAt, pre, h]
 
@@ -110,7 +109,6 @@ lemma wall_fin (ν : (Fin k → Bool) → ℝ) (ρ : ℝ) (i : Fin k) :
     funext w; simp [wAt]
   have h2 : (pre i : (Fin k → Bool) → Fin i.val → Bool) = fun w => preW w i.val := by
     funext w m
-    have := m.isLt; have := i.isLt
     have h : (m : ℕ) < k := by omega
     simp [preW, wAt, pre, h]
   rw [h1, h2]
@@ -147,7 +145,6 @@ theorem lemma41_ii_le {q : ℝ} (hq : 2 ≤ q) {k : ℕ} {μ : Cfg k → ℝ} (h
       (y ⟨2 * m.val + 1, by have := m.isLt; omega⟩)) ?_ (beta_mem_Ioo hq)
   intro x
   funext m
-  have := m.isLt
   have h1 : (m : ℕ) < k := by omega
   have h2 : 2 * (m : ℕ) < 2 * k := by omega
   have h3 : 2 * (m : ℕ) + 1 < 2 * k := by omega
@@ -175,7 +172,6 @@ lemma wall'_le_cc {q : ℝ} (hq : 2 ≤ q) {k : ℕ} {μ : Cfg k → ℝ} (hμ :
       (y ⟨2 * m.val + 2, by have := m.isLt; omega⟩)) ?_ (beta_mem_Ioo hq)
   intro x
   funext m
-  have := m.isLt
   have h1 : (m : ℕ) < k := by omega
   have h2 : 2 * (m : ℕ) + 1 < 2 * k := by omega
   have h3 : 2 * (m : ℕ) + 2 < 2 * k := by omega

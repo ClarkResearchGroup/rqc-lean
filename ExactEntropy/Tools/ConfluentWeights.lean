@@ -74,7 +74,6 @@ lemma image_val_erase (k : ℕ) (i : Fin k) :
     Fin.ext_iff, Fin.val_castSucc, Fin.val_succ]
   constructor
   · rintro ⟨j, ⟨h1, h2⟩, rfl⟩
-    have := j.isLt
     omega
   · intro h
     refine ⟨⟨l, by omega⟩, ⟨?_, ?_⟩, rfl⟩ <;> simp <;> omega

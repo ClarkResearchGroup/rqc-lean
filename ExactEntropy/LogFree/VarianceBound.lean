@@ -74,7 +74,6 @@ theorem m2_to_M (d τ' τ ε : ℝ) (hd : 0 < d) (h0 : 0 ≤ τ') (h : τ' ≤ �
   have hq : 1 + τ' / (1 - ε) ^ 2 ≤ bEps ε * (1 + τ) := by
     have e : τ' / (1 - ε) ^ 2 = bEps ε * τ' := by unfold bEps; ring
     rw [e]
-    have := mul_le_mul_of_nonneg_left h (by linarith : (0 : ℝ) ≤ bEps ε)
     nlinarith
   have := mul_le_mul he hq (by positivity) (Real.exp_pos _).le
   linarith

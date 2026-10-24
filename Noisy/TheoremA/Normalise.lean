@@ -358,7 +358,6 @@ theorem integral_xi_sq_le (hd : 2 ≤ d) (hρ : ρ.PosSemidef) (htr : ρ.trace =
   have hc := Rqc.trace_herm_sq_re_nonneg C hC
   have hden := den_pos hd
   have hd2 : (0 : ℝ) < (d : ℝ) ^ 2 - 1 := by
-    have : (2 : ℝ) ≤ d := by exact_mod_cast hd
     nlinarith
   rw [div_le_div_iff₀ hden hd2]
   nlinarith [mul_nonneg hc (sub_nonneg.2 h2)]
@@ -399,7 +398,6 @@ theorem abs_integral_xi_lmon_le (hd : 2 ≤ d) {n : ℕ} (hn : 1 ≤ n) (hρ : �
     linarith [mt_succ_le_d hρ htr hd' hn]
   have hden := den_pos hd
   have hd2 : (0 : ℝ) < (d : ℝ) ^ 2 - 1 := by
-    have : (2 : ℝ) ≤ d := by exact_mod_cast hd
     nlinarith
   have habs : |2 * (n : ℝ) * (C * A).trace.re * (mt (n + 1) ρ - mt n ρ) / ((d : ℝ) * ((d : ℝ) ^ 2 - 1))|
       = 2 * n * |(C * A).trace.re| * (mt (n + 1) ρ - mt n ρ) / ((d : ℝ) * ((d : ℝ) ^ 2 - 1)) := by

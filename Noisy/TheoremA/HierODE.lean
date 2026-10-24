@@ -465,7 +465,6 @@ theorem IsHier.le_four_exp (hv : 0 ≤ v) (hγ : 0 ≤ γ) (hm : IsHier v γ m) 
   refine (hm.le_exp hv hγ n s hs).trans ?_
   unfold expSup
   refine mul_le_mul (catalan_le_four_pow' _) (Real.exp_le_exp.2 ?_) (Real.exp_pos _).le (by positivity)
-  have : (0 : ℝ) ≤ n := Nat.cast_nonneg n
   nlinarith
 
 /-- every solution agrees with the explicit one on `[0, ∞)` -/

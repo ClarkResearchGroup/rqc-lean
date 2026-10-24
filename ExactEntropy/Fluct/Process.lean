@@ -461,7 +461,6 @@ theorem zeta11_stepMat (hd : 2 ≤ d) (hB : IsUnit B.det)
   simp only [Walk.zeta11] at h
   rw [h, h2, htr]
   push_cast
-  have : (k : ℝ) + 1 ≠ 0 := by positivity
   have e : (k : ℝ) + 2 - 1 = (k : ℝ) + 1 := by ring
   rw [e]
   field_simp

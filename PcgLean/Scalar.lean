@@ -37,8 +37,7 @@ lemma beta_mem_Ioo {q : ℝ} (hq : 2 ≤ q) : beta q ∈ Ioo (0:ℝ) 1 := by
   obtain ⟨hx0, hx1⟩ := xs_mem_Ioo hq
   unfold beta
   constructor
-  · have : 0 < 1 - xs q := by linarith
-    positivity
+  · positivity
   · nlinarith [sq_nonneg (xs q - 1/2)]
 
 lemma rr_mem_Ioo {q : ℝ} (hq : 2 ≤ q) : rr q ∈ Ioo (0:ℝ) 1 := by

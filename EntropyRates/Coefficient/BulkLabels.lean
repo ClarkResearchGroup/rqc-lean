@@ -137,7 +137,6 @@ theorem zeta_deg3_err (htr : (Setting.stepMat B).trace.re = d) (hd : 3 ≤ d)
     rw [e, abs_div, abs_mul, abs_of_pos (by positivity : (0 : ℝ) < (d : ℝ) * ((d : ℝ) - 1) * ((d : ℝ) - 2)),
       abs_two, ← hq, hκ]
     apply le_of_eq
-    have : (d : ℝ) + 1 ≠ 0 := by positivity
     field_simp
     ring
 

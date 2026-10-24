@@ -180,7 +180,6 @@ theorem mt_eq_logConvex {X : Mat d} (hX : X.PosSemidef) (hT : 0 < X.trace.re) {k
     rcases Nat.eq_zero_or_pos d with h | h
     · subst h
       exfalso
-      have := hX.trace_nonneg
       simp at hT
     · exact Nat.cast_ne_zero.mpr h.ne'
   unfold mt Rqc.LogConvex.momentMean eigNorm

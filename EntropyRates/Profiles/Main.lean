@@ -170,8 +170,6 @@ theorem main_eps2_all (hB : IsUnit B.det) (htr : (stepMat B).trace.re = d) (hd :
       exact Rqc.PowerSums.abs_p3_le _
     have hqsphi : |qs * Profiles.phiC τ| ≤ 1 / 165 := by
       rw [abs_mul, abs_of_nonneg hphinn]
-      have h1 : |qs| * Profiles.phiC τ ≤ ε * (1 / 5) :=
-        mul_le_mul hqsabs hphile hphinn (le_trans (abs_nonneg _) hqsabs)
       nlinarith [hε]
     have hgd2 : Coefficient.g τ / (d : ℝ) ^ 2 ≤ Coefficient.g τ / 256 :=
       div_le_div_of_nonneg_left hgnn (by norm_num) hd2ge256

@@ -280,8 +280,6 @@ theorem brackets_le {d : ℕ} (c : Fin d → ℝ) (hd : 16 ≤ d) (hp2 : 0 < Rqc
   have hN : 0 < D * (D ^ 2 - 1) := by nlinarith
   have he : e = |Rqc.PowerSums.p c 3| / (D * (D ^ 2 - 1)) := by
     simp only [e, qq, Rqc.PowerSums.κ]; rw [← hDdef]
-    have : D ^ 2 - 1 ≠ 0 := by nlinarith
-    have : D ≠ 0 := by positivity
     field_simp
   have h1 : D - 1 ≠ 0 := by intro h; linarith
   have h2 : D - 2 ≠ 0 := by intro h; linarith

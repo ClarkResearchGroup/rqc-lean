@@ -212,7 +212,6 @@ theorem m2n_sq_le_m3n : m2n X ^ 2 ≤ m3n X := by
       = (d : ℝ) ^ 2 * (∑ i, hX.1.eigenvalues i ^ 2) ^ 2 / S := by
     field_simp
   rw [this, div_le_iff₀ hS]
-  have := mul_le_mul_of_nonneg_left cs (sq_nonneg (d : ℝ))
   nlinarith
 
 theorem m3n_le : m3n X ≤ (d : ℝ) ^ 2 := by

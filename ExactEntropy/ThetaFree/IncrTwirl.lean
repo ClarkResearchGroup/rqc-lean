@@ -66,7 +66,6 @@ theorem EU_D_sq_le (hd : 2 ≤ d) (M Y₀ C : Mat)
     rw [hq] at this; simpa using this
   have hGb0 : 0 ≤ Gb := hG0.trans hGb
   have hd1 : 0 < (d : ℝ) ^ 2 - 1 := by
-    have := sq_sub_one_ne_zero_real hd
     have : (2 : ℝ) ≤ d := by exact_mod_cast hd
     nlinarith
   have hdpos : (0 : ℝ) < d := by exact_mod_cast (by omega : 0 < d)

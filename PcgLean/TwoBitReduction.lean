@@ -200,7 +200,6 @@ theorem lemmaR {a₀ a₁ s t₀ t₁ : ℝ} (ha₀ : a₀ ∈ Ioo (0:ℝ) 1) (h
     have h2s : 0 ≤ s * t₁ := mul_nonneg hs0 ht10
     have e1 : (1 - s) * t₀ = 0 := eq_zero_of_add_eq_zero_left h1s h2s hzero
     have e2 : s * t₁ = 0 := by
-      have := eq_zero_of_add_eq_zero_left h2s h1s (by linarith)
       linarith
     have i1 := mul_klb_zero_le (a := a₀) e1
     have i2 := mul_klb_zero_le (a := a₁) e2
@@ -217,7 +216,6 @@ theorem lemmaR {a₀ a₁ s t₀ t₁ : ℝ} (ha₀ : a₀ ∈ Ioo (0:ℝ) 1) (h
       have h2s : 0 ≤ s * (1 - t₁) := mul_nonneg hs0 (by linarith)
       have e1 : (1 - s) * (1 - t₀) = 0 := eq_zero_of_add_eq_zero_left h1s h2s hzero2
       have e2 : s * (1 - t₁) = 0 := by
-        have := eq_zero_of_add_eq_zero_left h2s h1s (by linarith)
         linarith
       have i1 := mul_klb_one_le (a := a₀) e1
       have i2 := mul_klb_one_le (a := a₁) e2

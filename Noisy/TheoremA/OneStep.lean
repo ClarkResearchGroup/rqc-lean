@@ -218,7 +218,6 @@ theorem oneStep_rho (n : ℕ) (hn : 2 ≤ n) : ∃ C : ℝ, 0 ≤ C ∧
   obtain ⟨Cf, hCf, hf⟩ := pathwise_first n hn1
   have hnR : (1 : ℝ) ≤ n := by exact_mod_cast hn1
   have hN2 : 0 ≤ (n : ℝ) * ((n : ℝ) - 1) / 2 := by
-    have : 0 ≤ (n : ℝ) - 1 := by linarith
     positivity
   have hCR : 0 ≤ Normalise.CR n := by unfold Normalise.CR; positivity
   refine ⟨C1 + 4 * n * Cf + 26 * (1 + Cz) * Normalise.CR n + 16 * (n : ℝ) ^ 2

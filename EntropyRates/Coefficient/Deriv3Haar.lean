@@ -215,7 +215,6 @@ theorem d3_asmC (hc0 : ∑ i, c i = 0) (hε : Rqc.PowerSums.ε c ≤ 1 / 33) :
   have hy := d3_y_le c
   have hfin : e ^ 2 * (0.4247 * Rqc.DiagMoments.yP (k + 3) c + 0.5052 * omg (k + 3) c)
       ≤ 0.93 * e ^ 2 * omg (k + 3) c := by
-    have := mul_le_mul_of_nonneg_left hy (sq_nonneg e)
     nlinarith [mul_nonneg (sq_nonneg e) (d3_omg_nonneg c)]
   refine le_trans (le_of_eq ?_) (h.trans hfin)
   congr 1; ring
@@ -282,7 +281,6 @@ theorem d3_asmB (hc0 : ∑ i, c i = 0) (hε : Rqc.PowerSums.ε c ≤ 1 / 33) :
   have hy := d3_y_le c
   have hfin : e ^ 2 * (1.048 * ((Rqc.DiagMoments.yP (k + 3) c + Rqc.DiagMoments.yP (k + 3) c) / 2 + omg (k + 3) c)
         + 0.367 * Rqc.DiagMoments.yP (k + 3) c) ≤ 2.5 * e ^ 2 * omg (k + 3) c := by
-    have := mul_le_mul_of_nonneg_left hy (sq_nonneg e)
     nlinarith [mul_nonneg (sq_nonneg e) (d3_omg_nonneg c)]
   refine le_trans (le_of_eq ?_) (h.trans hfin)
   congr 1; ring
@@ -347,7 +345,6 @@ theorem d3_asmE (hc0 : ∑ i, c i = 0) (hε : Rqc.PowerSums.ε c ≤ 1 / 33) :
   have hy := d3_y_le c
   have hfin : e ^ 2 * (3.094 * ((Rqc.DiagMoments.yP (k + 3) c + Rqc.DiagMoments.yP (k + 3) c) / 2 + omg (k + 3) c)
         + 1.032 * Rqc.DiagMoments.yP (k + 3) c) ≤ 7.4 * e ^ 2 * omg (k + 3) c := by
-    have := mul_le_mul_of_nonneg_left hy (sq_nonneg e)
     nlinarith [mul_nonneg (sq_nonneg e) (d3_omg_nonneg c)]
   refine le_trans (le_of_eq ?_) (h.trans hfin)
   congr 1; ring
@@ -479,7 +476,6 @@ theorem d3_asmD (hc0 : ∑ i, c i = 0) (hε : Rqc.PowerSums.ε c ≤ 1 / 33) :
   have hy := d3_y_le c
   have hfin : e ^ 2 * (4.27 * (omg (k + 3) c + omg (k + 3) c) + 0.95 * Rqc.DiagMoments.yP (k + 3) c)
       ≤ 9.9 * e ^ 2 * omg (k + 3) c := by
-    have := mul_le_mul_of_nonneg_left hy (sq_nonneg e)
     nlinarith [mul_nonneg (sq_nonneg e) (d3_omg_nonneg c)]
   refine le_trans (le_of_eq ?_) (h.trans hfin)
   congr 1; ring
