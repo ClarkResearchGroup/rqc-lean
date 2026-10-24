@@ -49,7 +49,7 @@ variable {d : ℕ} (B : Matrix (Fin d) (Fin d) ℂ)
 
 /-- the one-step increment `ξ(u, M) = tr((BB† − 1) u† M u)/tr M` -/
 def xi (u : UG d) (M : Matrix (Fin d) (Fin d) ℂ) : ℝ :=
-  ((B * Bᴴ - 1) * (star (u : Matrix (Fin d) (Fin d) ℂ) * M * (u : Matrix (Fin d) (Fin d) ℂ))).trace.re
+  ((B * Bᴴ - 1) * ((u : Matrix (Fin d) (Fin d) ℂ)ᴴ * M * (u : Matrix (Fin d) (Fin d) ℂ))).trace.re
     / M.trace.re
 
 /-- the eigenvalue variance `μ₂ = m̂₂ − Z²` of `X_t` -/
@@ -77,11 +77,11 @@ theorem Z_cons (hd : 0 < d) (hB : IsUnit B.det) (t : ℕ) (u : UG d) (V : Fin t 
   unfold Walk.Z
   rw [Rqc.specSum_id hPD1.1, Rqc.specSum_id hPD.1, Walk.X_cons B t u V, HaarStep.trace_step]
   set N : Matrix (Fin d) (Fin d) ℂ :=
-    star (u : Matrix (Fin d) (Fin d) ℂ) * Walk.X B t V * (u : Matrix (Fin d) (Fin d) ℂ) with hNdef
+    (u : Matrix (Fin d) (Fin d) ℂ)ᴴ * Walk.X B t V * (u : Matrix (Fin d) (Fin d) ℂ) with hNdef
   have htrN : N.trace = (Walk.X B t V).trace := by
-    rw [hNdef, Matrix.trace_mul_cycle, Matrix.mem_unitaryGroup_iff.mp u.2, Matrix.one_mul]
-  have hsplit : (B * star B * N : Matrix (Fin d) (Fin d) ℂ) = (B * Bᴴ - 1) * N + N := by
-    rw [Matrix.star_eq_conjTranspose, Matrix.sub_mul, Matrix.one_mul, sub_add_cancel]
+    rw [hNdef, Matrix.trace_mul_cycle, Rqc.mul_conjTranspose_self_of_mem_unitaryGroup u.2, Matrix.one_mul]
+  have hsplit : (B * Bᴴ * N : Matrix (Fin d) (Fin d) ℂ) = (B * Bᴴ - 1) * N + N := by
+    rw [Matrix.sub_mul, Matrix.one_mul, sub_add_cancel]
   rw [hsplit, Matrix.trace_add, Complex.add_re, htrN]
   have hxi : xi B u (Walk.X B t V) = ((B * Bᴴ - 1) * N).trace.re / (Walk.X B t V).trace.re := rfl
   rw [hxi]
@@ -204,10 +204,10 @@ theorem xi_sq (hd : 2 ≤ d) (htr : (Setting.stepMat B).trace.re = d)
       = Rqc.PowerSums.p (Setting.stepC B) 2 := by
     rw [← pow_two, hAsq]
   have hxival : ∀ u : UG d, xi B u M
-      = ((B * Bᴴ - 1) * (star (u : Matrix (Fin d) (Fin d) ℂ) * M * (u : Matrix (Fin d) (Fin d) ℂ))).trace.re
+      = ((B * Bᴴ - 1) * ((u : Matrix (Fin d) (Fin d) ℂ)ᴴ * M * (u : Matrix (Fin d) (Fin d) ℂ))).trace.re
         / M.trace.re := fun _ => rfl
   have hxisqint : ∫ u, xi B u M ^ 2 ∂haarU
-      = (∫ u : UG d, ((((B * Bᴴ - 1) * (star (u : Matrix (Fin d) (Fin d) ℂ) * M
+      = (∫ u : UG d, ((((B * Bᴴ - 1) * ((u : Matrix (Fin d) (Fin d) ℂ)ᴴ * M
           * (u : Matrix (Fin d) (Fin d) ℂ))).trace.re) ^ 2) ∂haarU) * (M.trace.re)⁻¹ ^ 2 := by
     simp_rw [hxival, div_pow, div_eq_mul_inv]
     rw [integral_mul_const, inv_pow]
@@ -306,33 +306,33 @@ theorem xi_four (hd : 4 ≤ d) (htr : (Setting.stepMat B).trace.re = d)
   -- the key trace identity: substituting `w = Q† u P` swaps the roles of `M` and `B B† − 1`
   have htrace_swap : ∀ u : UG (k + 1),
       ((B * Bᴴ - 1 : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ)
-          * (star (u : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ) * M
+          * ((u : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ)ᴴ * M
               * (u : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ))).trace
         = (Rqc.Cubic.Ct hAHerm.eigenvalues (star Q * u * P) * Rqc.Cubic.Dm hM.eigenvalues).trace := by
     intro u
     conv_lhs => rw [hAspec, hMspec]
     have hchunk :
         Rqc.cj P (Rqc.Cubic.Dm hAHerm.eigenvalues)
-            * (star (u : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ)
+            * ((u : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ)ᴴ
                 * Rqc.cj Q (Rqc.Cubic.Dm hM.eigenvalues)
                 * (u : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ))
           = (Rqc.cj P (Rqc.Cubic.Dm hAHerm.eigenvalues)
-                * star (u : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ)
+                * (u : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ)ᴴ
                 * (Q : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ) * Rqc.Cubic.Dm hM.eigenvalues)
-              * (star (Q : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ)
+              * ((Q : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ)ᴴ
                   * (u : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ)) := by
       simp only [Rqc.cj]; noncomm_ring
     rw [hchunk, Matrix.trace_mul_comm]
     congr 1
-    simp only [Rqc.Cubic.Ct, Rqc.cj, Submonoid.coe_mul, star_mul, Unitary.coe_star,
-      star_star, mul_assoc]
+    simp only [Rqc.Cubic.Ct, Rqc.cj, Submonoid.coe_mul, Rqc.coe_star_unitaryGroup,
+      Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose, mul_assoc]
   -- pointwise: `ξ(u,M)·tr M = Σⱼ Kⱼ (Ct c v)_jj` with `v = Q† u P`, `c = spec(BB†−1)`
   have hxi_eq : ∀ u : UG (k + 1), xi B u M * M.trace.re
       = ∑ j, K j * (Rqc.Cubic.Ct hAHerm.eigenvalues (star Q * u * P) j j).re := by
     intro u
     have hxidef : xi B u M * M.trace.re
         = ((B * Bᴴ - 1 : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ)
-            * (star (u : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ) * M
+            * ((u : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ)ᴴ * M
                 * (u : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ))).trace.re := by
       unfold xi
       exact div_mul_cancel₀ _ hM0.ne'

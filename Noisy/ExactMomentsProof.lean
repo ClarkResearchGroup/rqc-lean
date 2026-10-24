@@ -93,16 +93,16 @@ def yW (X : Matrix (Fin d) (Fin d) ℂ) : ℂ := (d * (X * X).trace - X.trace ^ 
 /-! ## L1: polarisation -/
 
 theorem continuous_trace_AVBV (A B X : Matrix (Fin d) (Fin d) ℂ) :
-    Continuous fun U : UG d => (A * (star (U : Matrix (Fin d) (Fin d) ℂ) * X * (U : Matrix (Fin d) (Fin d) ℂ))
-      * B * (star (U : Matrix (Fin d) (Fin d) ℂ) * X * (U : Matrix (Fin d) (Fin d) ℂ))).trace :=
+    Continuous fun U : UG d => (A * ((U : Matrix (Fin d) (Fin d) ℂ)ᴴ * X * (U : Matrix (Fin d) (Fin d) ℂ))
+      * B * ((U : Matrix (Fin d) (Fin d) ℂ)ᴴ * X * (U : Matrix (Fin d) (Fin d) ℂ))).trace :=
   (((continuous_const.matrix_mul (continuous_V X)).matrix_mul continuous_const).matrix_mul
     (continuous_V X)).matrix_trace
 
 /-- **L1.** `E tr(A V B V) = x(X) tr(AB) + y(X) tr A tr B`, `V = U† X U`: the case
 `(X, Y, P, Q) = (A, B, X, X)` of `Rqc.integral_trace_XPYQ`. -/
 theorem integral_trace_AVBV (A B X : Matrix (Fin d) (Fin d) ℂ) (hd : 2 ≤ d) :
-    ∫ U : UG d, (A * (star (U : Matrix (Fin d) (Fin d) ℂ) * X * (U : Matrix (Fin d) (Fin d) ℂ))
-      * B * (star (U : Matrix (Fin d) (Fin d) ℂ) * X * (U : Matrix (Fin d) (Fin d) ℂ))).trace ∂haarU
+    ∫ U : UG d, (A * ((U : Matrix (Fin d) (Fin d) ℂ)ᴴ * X * (U : Matrix (Fin d) (Fin d) ℂ))
+      * B * ((U : Matrix (Fin d) (Fin d) ℂ)ᴴ * X * (U : Matrix (Fin d) (Fin d) ℂ))).trace ∂haarU
       = xW X * (A * B).trace + yW X * (A.trace * B.trace) := by
   rw [integral_trace_XPYQ A B X X hd]
   have h1 := natCast_ne_zero_of_two_le hd
@@ -118,14 +118,14 @@ theorem trace_Lfw (K : ι → Matrix (Fin d) (Fin d) ℂ) : (Lfw K).trace = (Lst
 
 theorem trace_effStep (K : ι → Matrix (Fin d) (Fin d) ℂ) (u : UG d) (X : Matrix (Fin d) (Fin d) ℂ) :
     (effStep K u X).trace
-      = (Lfw K * (star (u : Matrix (Fin d) (Fin d) ℂ) * X * (u : Matrix (Fin d) (Fin d) ℂ))).trace := by
+      = (Lfw K * ((u : Matrix (Fin d) (Fin d) ℂ)ᴴ * X * (u : Matrix (Fin d) (Fin d) ℂ))).trace := by
   rw [Lfw_eq_krausMap]
   exact trace_krausAdj K _
 
 theorem trace_effStep_sq (K : ι → Matrix (Fin d) (Fin d) ℂ) (u : UG d) (X : Matrix (Fin d) (Fin d) ℂ) :
     (effStep K u X * effStep K u X).trace
-      = ∑ i, ∑ j, ((K j * (K i)ᴴ) * (star (u : Matrix (Fin d) (Fin d) ℂ) * X * (u : Matrix (Fin d) (Fin d) ℂ))
-          * (K i * (K j)ᴴ) * (star (u : Matrix (Fin d) (Fin d) ℂ) * X * (u : Matrix (Fin d) (Fin d) ℂ))).trace :=
+      = ∑ i, ∑ j, ((K j * (K i)ᴴ) * ((u : Matrix (Fin d) (Fin d) ℂ)ᴴ * X * (u : Matrix (Fin d) (Fin d) ℂ))
+          * (K i * (K j)ᴴ) * ((u : Matrix (Fin d) (Fin d) ℂ)ᴴ * X * (u : Matrix (Fin d) (Fin d) ℂ))).trace :=
   trace_krausAdj_mul_self K _
 
 theorem sum_trace_KK (K : ι → Matrix (Fin d) (Fin d) ℂ) :

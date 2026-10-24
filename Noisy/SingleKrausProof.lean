@@ -25,7 +25,6 @@ theorem effStep_unit (B : Matrix (Fin d) (Fin d) ℂ) (u : UG d) (X : Matrix (Fi
     effStep (fun _ : Unit => B) u X = HaarStep.step B u X := by
   unfold effStep HaarStep.step
   rw [Fintype.sum_unique]
-  rfl
 
 theorem Ek_unit (B : Matrix (Fin d) (Fin d) ℂ) :
     ∀ (t : ℕ) (f : Matrix (Fin d) (Fin d) ℂ → ℂ) (X : Matrix (Fin d) (Fin d) ℂ),
