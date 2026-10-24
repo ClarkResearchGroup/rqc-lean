@@ -1,4 +1,5 @@
 import RqcLean.Haar.Weingarten.Lie
+import RqcLean.Haar.Weingarten.Polarization
 import Mathlib.RingTheory.MvPolynomial.Symmetric.NewtonIdentities
 
 /-!
@@ -15,9 +16,9 @@ it commutes with everything that commutes with all `lieAct k (A ^ j)`.
 
 ## Main results
 
-* `kronProd`, `kronProd_mul`: the Kronecker product `B 0 ⊗ ⋯ ⊗ B (k-1)` of a family of matrices, multiplicative
-  slot by slot;
-* `slotOp`, `slotOp_eq_kronProd`, `slotOp_comm`, `slotOp_pow`: slot operators, as Kronecker products with `A`
+* `tensorProd_mul`, `tensorProd_one`: the tensor product `⊗_m B m` of a family of matrices
+  (`tensorProd`, from `Weingarten/Polarization`) is multiplicative slot by slot;
+* `slotOp`, `slotOp_eq_tensorProd`, `slotOp_comm`, `slotOp_pow`: slot operators, as tensor products with `A`
   in one slot and `1` elsewhere; they commute pairwise and `(slotOp m A) ^ j = slotOp m (A ^ j)`;
 * `lieAct_eq_sum_slotOp`, `tpow_eq_prod_slotOp`: `lieAct k A` is the sum and `tpow k A` the product of the
   slot operators (`noncommProd_slotOp` for the partial products);
@@ -39,28 +40,24 @@ def slotOp (m : Fin k) (A : Matrix (Fin d) (Fin d) ℂ) : Matrix (Idx d k) (Idx 
   Matrix.of fun i j =>
     (∏ m' ∈ Finset.univ.erase m, (1 : Matrix (Fin d) (Fin d) ℂ) (i m') (j m')) * A (i m) (j m)
 
-/-- the heterogeneous Kronecker product `B 0 ⊗ B 1 ⊗ ⋯ ⊗ B (k-1)`:
-`(kronProd B) i j = ∏ m, B m (i m) (j m)` -/
-def kronProd (B : Fin k → Matrix (Fin d) (Fin d) ℂ) : Matrix (Idx d k) (Idx d k) ℂ :=
-  Matrix.of fun i j => ∏ m, B m (i m) (j m)
-
-/-- the heterogeneous Kronecker product is multiplicative slot by slot -/
-theorem kronProd_mul (B C : Fin k → Matrix (Fin d) (Fin d) ℂ) :
-    kronProd B * kronProd C = kronProd (fun m => B m * C m) := by
+/-- the tensor product is multiplicative slot by slot -/
+theorem tensorProd_mul (B C : Fin k → Matrix (Fin d) (Fin d) ℂ) :
+    tensorProd B * tensorProd C = tensorProd (fun m => B m * C m) := by
   ext i j
-  simp only [kronProd, Matrix.of_apply, Matrix.mul_apply]
+  simp only [tensorProd, Matrix.of_apply, Matrix.mul_apply]
   rw [Finset.prod_univ_sum, Fintype.piFinset_univ]
   refine Finset.sum_congr rfl fun f _ => ?_
   exact Finset.prod_mul_distrib.symm
 
-theorem kronProd_one : kronProd (fun _ : Fin k => (1 : Matrix (Fin d) (Fin d) ℂ)) = 1 :=
+/-- the tensor product of identities is the identity -/
+theorem tensorProd_one : tensorProd (fun _ : Fin k => (1 : Matrix (Fin d) (Fin d) ℂ)) = 1 :=
   tpow_one k
 
-/-- a slot operator is the Kronecker product with `A` in slot `m` and `1` elsewhere -/
-theorem slotOp_eq_kronProd (m : Fin k) (A : Matrix (Fin d) (Fin d) ℂ) :
-    slotOp m A = kronProd (Function.update (fun _ => (1 : Matrix (Fin d) (Fin d) ℂ)) m A) := by
+/-- a slot operator is the tensor product with `A` in slot `m` and `1` elsewhere -/
+theorem slotOp_eq_tensorProd (m : Fin k) (A : Matrix (Fin d) (Fin d) ℂ) :
+    slotOp m A = tensorProd (Function.update (fun _ => (1 : Matrix (Fin d) (Fin d) ℂ)) m A) := by
   ext i j
-  simp only [slotOp, kronProd, Matrix.of_apply]
+  simp only [slotOp, tensorProd, Matrix.of_apply]
   rw [← Finset.prod_erase_mul Finset.univ _ (Finset.mem_univ m), Function.update_self]
   congr 1
   refine Finset.prod_congr rfl fun m' hm' => ?_
@@ -69,7 +66,7 @@ theorem slotOp_eq_kronProd (m : Fin k) (A : Matrix (Fin d) (Fin d) ℂ) :
 /-- operators in different slots commute -/
 theorem slotOp_comm (m m' : Fin k) (A B : Matrix (Fin d) (Fin d) ℂ) (h : m ≠ m') :
     slotOp m A * slotOp m' B = slotOp m' B * slotOp m A := by
-  rw [slotOp_eq_kronProd, slotOp_eq_kronProd, kronProd_mul, kronProd_mul]
+  rw [slotOp_eq_tensorProd, slotOp_eq_tensorProd, tensorProd_mul, tensorProd_mul]
   congr 1
   funext n
   by_cases hn : n = m
@@ -86,7 +83,7 @@ theorem slotOp_pow (m : Fin k) (A : Matrix (Fin d) (Fin d) ℂ) {j : ℕ} (hj : 
   induction j, hj using Nat.le_induction with
   | base => simp
   | succ j _ ih =>
-    rw [pow_succ, ih, slotOp_eq_kronProd, slotOp_eq_kronProd, kronProd_mul, slotOp_eq_kronProd]
+    rw [pow_succ, ih, slotOp_eq_tensorProd, slotOp_eq_tensorProd, tensorProd_mul, slotOp_eq_tensorProd]
     congr 1
     funext n
     by_cases hn : n = m
@@ -108,12 +105,12 @@ theorem slotOp_pairwise (A : Matrix (Fin d) (Fin d) ℂ) (s : Set (Fin k)) :
 elsewhere -/
 theorem noncommProd_slotOp (A : Matrix (Fin d) (Fin d) ℂ) (s : Finset (Fin k)) :
     s.noncommProd (fun m => slotOp m A) (slotOp_pairwise A _) =
-      kronProd (fun n => if n ∈ s then A else 1) := by
+      tensorProd (fun n => if n ∈ s then A else 1) := by
   classical
   induction s using Finset.induction_on with
-  | empty => simp [kronProd_one]
+  | empty => simp [tensorProd_one]
   | insert a s ha ih =>
-    rw [Finset.noncommProd_insert_of_notMem _ _ _ _ ha, ih, slotOp_eq_kronProd, kronProd_mul]
+    rw [Finset.noncommProd_insert_of_notMem _ _ _ _ ha, ih, slotOp_eq_tensorProd, tensorProd_mul]
     congr 1
     funext n
     by_cases hn : n = a

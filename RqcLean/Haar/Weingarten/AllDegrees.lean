@@ -26,7 +26,9 @@ combinations with the same image under `gram d k` coincide, because the differen
 * `exists_eq_sum_permOp`, `mem_span_permOp`, `inCommutant_iff_mem_span` (**first fundamental theorem**, all `k`, `d`);
 * `twirlK_eq_sum_of_gram_mulVec_eq` (**Weingarten formula**, all `k`, `d`): `twirlK k X = Σ_τ c τ • permOp d τ` for
   every `c` with `gram d k *ᵥ c = fun σ => tr (star (permOp d σ) * X)`; `exists_gram_mulVec_eq`: such `c` exists;
-* `integral_prod_mul_prod_star_of_gram_mulVec_eq` (**moment formula**, all `k`, `d`).
+* `integral_prod_mul_prod_star_of_gram_mulVec_eq` (**moment formula**, all `k`, `d`): the moment
+  `∫ ∏_m U (i m) (j m) * conj (U (i' m) (j' m)) dU` is `Σ_τ [i' = i ∘ τ] c τ` for every `c` with
+  `gram d k *ᵥ c = fun σ => [j' = j ∘ σ]`; `exists_gram_mulVec_eq_indicator`: such `c` exists.
 
 Auxiliary results: `mul_mem_span_permOp`, `star_mem_span_permOp` (the span of the permutation operators is a unital
 `star`-subalgebra), `gram_mulVec_apply` (the Hilbert–Schmidt pairing of `P_σ` with `Σ c τ • P_τ` is `(gram *ᵥ c) σ`),
@@ -151,6 +153,16 @@ theorem exists_gram_mulVec_eq (X : Matrix (Idx d k) (Idx d k) ℂ) :
   refine ⟨c, funext fun σ => ?_⟩
   rw [gram_mulVec_apply, ← hc]
   exact trace_star_permOp_mul_twirlK σ X
+
+/-- the system `gram d k *ᵥ c = fun σ => [j' = j ∘ σ]` of the moment formula has a solution (every `k`, `d`) -/
+theorem exists_gram_mulVec_eq_indicator (j j' : Idx d k) :
+    ∃ c : Equiv.Perm (Fin k) → ℂ,
+      gram d k *ᵥ c = fun σ : Equiv.Perm (Fin k) => if j' = j ∘ ⇑σ then 1 else 0 := by
+  obtain ⟨c, hc⟩ := exists_gram_mulVec_eq (Matrix.single j j' (1 : ℂ))
+  refine ⟨c, ?_⟩
+  rw [hc]
+  funext σ
+  rw [trace_star_permOp_mul_single]
 
 /-- **Weingarten formula** (every `k`, `d`): any solution `c` of the Gram system gives the twirl -/
 theorem twirlK_eq_sum_of_gram_mulVec_eq (X : Matrix (Idx d k) (Idx d k) ℂ) {c : Equiv.Perm (Fin k) → ℂ}

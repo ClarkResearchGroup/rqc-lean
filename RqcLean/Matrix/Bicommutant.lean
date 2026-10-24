@@ -64,6 +64,10 @@ variable [DecidableEq ι]
 def commutant (S : Set (Matrix ι ι ℂ)) : Set (Matrix ι ι ℂ) := {Y | ∀ X ∈ S, X * Y = Y * X}
 
 omit [DecidableEq ι] in
+/-- the commutant is Mathlib's centralizer, so the API of `Set.centralizer` applies -/
+theorem commutant_eq_centralizer (S : Set (Matrix ι ι ℂ)) : commutant S = Set.centralizer S := rfl
+
+omit [DecidableEq ι] in
 /-- the orthogonal projection onto a subspace `B` that is closed under products and `star` is a left `B`-module map:
 a linear map `Φ` of `Matrix ι ι ℂ` onto `B`, the identity on `B`, with `Φ (b * M) = b * Φ M` for `b ∈ B`. -/
 theorem exists_leftMul_projection (B : Submodule ℂ (Matrix ι ι ℂ))
@@ -97,7 +101,7 @@ theorem exists_leftMul_projection (B : Submodule ℂ (Matrix ι ι ℂ))
         Matrix.star_eq_conjTranspose]
 
 /-- the `(l, j)` block of a linear map `Φ` of `Matrix ι ι ℂ`, read column by column:
-`colBlock Φ l j v` is column `l` of `Φ` applied to `v` placed in column `j` -/
+`colBlock Φ l j *ᵥ v` is column `l` of `Φ` applied to `v` placed in column `j` -/
 def colBlock (Φ : Matrix ι ι ℂ →ₗ[ℂ] Matrix ι ι ℂ) (l j : ι) : Matrix ι ι ℂ :=
   Matrix.of fun r s => Φ (Matrix.single s j 1) r l
 

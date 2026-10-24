@@ -297,6 +297,7 @@ import RqcLean
 #print axioms Rqc.trace_reindex_equiv
 
 -- the bicommutant theorem for unital star-closed subspaces of square matrices (Matrix/Bicommutant)
+#print axioms Rqc.commutant_eq_centralizer
 #print axioms Rqc.exists_leftMul_projection
 #print axioms Rqc.map_mul_of_mem_bicommutant
 #print axioms Rqc.mem_of_mem_bicommutant
@@ -389,6 +390,8 @@ import RqcLean
 #print axioms Rqc.Weingarten.integral_prod_mul_prod_star_k2
 
 -- general Weingarten calculus (Haar/Weingarten/Newton)
+#print axioms Rqc.Weingarten.tensorProd_mul
+#print axioms Rqc.Weingarten.tensorProd_one
 #print axioms Rqc.Weingarten.slotOp_comm
 #print axioms Rqc.Weingarten.slotOp_pow
 #print axioms Rqc.Weingarten.lieAct_eq_sum_slotOp
@@ -410,6 +413,7 @@ import RqcLean
 #print axioms Rqc.Weingarten.exists_eq_sum_permOp
 #print axioms Rqc.Weingarten.inCommutant_iff_mem_span
 #print axioms Rqc.Weingarten.exists_gram_mulVec_eq
+#print axioms Rqc.Weingarten.exists_gram_mulVec_eq_indicator
 #print axioms Rqc.Weingarten.twirlK_eq_sum_of_gram_mulVec_eq
 #print axioms Rqc.Weingarten.integral_prod_mul_prod_star_of_gram_mulVec_eq
 

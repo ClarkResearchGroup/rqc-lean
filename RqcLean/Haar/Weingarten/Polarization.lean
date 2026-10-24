@@ -37,6 +37,7 @@ variable {d k : ℕ}
 def tensorProd (A : Fin k → Matrix (Fin d) (Fin d) ℂ) : Matrix (Idx d k) (Idx d k) ℂ :=
   Matrix.of fun i j => ∏ m, A m (i m) (j m)
 
+/-- entrywise formula of `tensorProd` -/
 theorem tensorProd_apply (A : Fin k → Matrix (Fin d) (Fin d) ℂ) (i j : Idx d k) :
     tensorProd A i j = ∏ m, A m (i m) (j m) := rfl
 
@@ -120,7 +121,8 @@ theorem sum_surjective_eq_sum_perm {M : Type*} [AddCommMonoid M] (g : (Fin k →
   · intro π _
     rfl
 
-/-- **Polarization identity.** -/
+/-- **Polarization identity.** For `k` matrices `A_0, …, A_{k-1}`,
+`Σ_{π ∈ S_k} ⊗_m A_{π m} = Σ_{S ⊆ [k]} (-1)^{k-|S|} (Σ_{m ∈ S} A_m)^{⊗k}`. -/
 theorem sum_perm_tensorProd_eq_polarization (A : Fin k → Matrix (Fin d) (Fin d) ℂ) :
     ∑ π : Equiv.Perm (Fin k), tensorProd (fun m => A (π m))
       = ∑ S : Finset (Fin k), ((-1 : ℂ) ^ (k - S.card)) • tpow k (∑ m ∈ S, A m) := by
