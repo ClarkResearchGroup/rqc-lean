@@ -292,7 +292,7 @@ theorem zeta4_step (hd : 4 ≤ d) (hB : IsUnit B.det) (htr : (Setting.stepMat B)
         = 9 * ((Walk.Z B s V) ^ 4 * ∫ u, xi B u (Walk.X B s V) ^ 4 ∂haarU) := by
       rw [integral_const_mul]; ring
     rw [heq1, heq2, heq3, heq4]
-    linarith only [hfour, hfour]
+    linarith only [hfour]
   have hbound_int : Integrable (fun V : Fin s → Rqc.UG d =>
       (Walk.Z B s V - 1) ^ 4 + 6.5 * (Walk.Z B s V - 1) ^ 2 * (κ / (d : ℝ) ^ 2 * mu2 B s V)
         + 9 * (fourthMomentConst d * h4 d (Setting.stepC B) * mu2 B s V ^ 2 / (d : ℝ) ^ 2)) (Walk.P s) := by
@@ -588,7 +588,7 @@ theorem zeta4 (hd : 16 ≤ d) (hB : IsUnit B.det) (htr : (Setting.stepMat B).tra
     have hMsq : √ℳ ^ 2 = ℳ := Real.sq_sqrt hℳ0
     have hτsq : (√τ) ^ 2 = τ := Real.sq_sqrt hτ0
     field_simp
-    nlinarith only [hMsq, hMsq, hτsq]
+    nlinarith only [hMsq, hτsq]
   rw [hUbeq, hX]
   have hkey : √(√2 * Bc * (t : ℝ)) ≤ 12.3 * ε * √τ * √ℳ / (d : ℝ) ^ 2 := by
     have hsqrt2 : Real.sqrt 2 ≤ 1.42 := by
@@ -598,7 +598,7 @@ theorem zeta4 (hd : 16 ≤ d) (hB : IsUnit B.det) (htr : (Setting.stepMat B).tra
       have hb1 : 3 * κ ^ 2 ≤ 3.012 * ε ^ 2 * κ := by
         have : κ ^ 2 ≤ 1.004 * ε ^ 2 * κ :=
           by nlinarith only [hκ0, hκε, mul_le_mul_of_nonneg_right hκε hκ0]
-        nlinarith only [this, this]
+        nlinarith only [this]
       have hb2 : 6 * ε ^ 2 * κ / (d:ℝ) ≤ 0.375 * ε ^ 2 * κ := by
         rw [div_le_iff₀ hdR0]
         nlinarith only [hdR, hb1, mul_nonneg (mul_nonneg (sq_nonneg ε) hκ0) hdR0.le]
@@ -607,7 +607,7 @@ theorem zeta4 (hd : 16 ≤ d) (hB : IsUnit B.det) (htr : (Setting.stepMat B).tra
         have := mul_le_mul_of_nonneg_right hh4le (sq_nonneg (d:ℝ))
         rwa [div_mul_cancel₀] at this
         positivity
-      linarith only [hb1, hb2, hmul, hmul, hb1, hb2]
+      linarith only [hb1, hb2, hmul]
     have hkey2 : √2 * 9 * fourthMomentConst d * (d:ℝ) ^ 2 * h4 d (Setting.stepC B) ≤ 151.29 * ε ^ 2 * κ := by
       have hstep2 : 9 * fourthMomentConst d * (h4 d (Setting.stepC B) * (d:ℝ) ^ 2) ≤ 9 * fourthMomentConst d * (3.387 * ε ^ 2 * κ) :=
         mul_le_mul_of_nonneg_left hstep1 (by positivity)
@@ -620,7 +620,7 @@ theorem zeta4 (hd : 16 ≤ d) (hB : IsUnit B.det) (htr : (Setting.stepMat B).tra
       have hstep5 : Real.sqrt 2 * (9 * 3.4781 * (3.387 * ε ^ 2 * κ))
           ≤ 1.42 * (9 * 3.4781 * (3.387 * ε ^ 2 * κ)) :=
         mul_le_mul_of_nonneg_right hsqrt2 (by positivity)
-      nlinarith only [hκ0, hstep4, hstep5, hstep4, hstep5]
+      nlinarith only [hκ0, hstep4, hstep5]
     have hkey3 : √2 * 9 * fourthMomentConst d * (d:ℝ) ^ 2 * h4 d (Setting.stepC B) * (t:ℝ)
         ≤ 151.29 * ε ^ 2 * τ := by
       rw [hτd]
@@ -646,9 +646,9 @@ theorem zeta4 (hd : 16 ≤ d) (hB : IsUnit B.det) (htr : (Setting.stepMat B).tra
       _ = 12.3 * ε * √τ * √ℳ / (d:ℝ) ^ 2 := Real.sqrt_sq hY0
   have hinner : 3.25 * τ * √ℳ / (d : ℝ) ^ 2 + √(√2 * Bc * (t : ℝ))
       ≤ 3.25 * τ * √ℳ / (d : ℝ) ^ 2 + 12.3 * ε * √τ * √ℳ / (d : ℝ) ^ 2 := by
-    linarith only [hkey, hkey]
+    linarith only [hkey]
   have hLHSnonneg : 0 ≤ 3.25 * τ * √ℳ / (d : ℝ) ^ 2 + √(√2 * Bc * (t : ℝ)) := by
-    have := Real.sqrt_nonneg (√2 * Bc * (t : ℝ)); linarith only [hXnonneg, this, hXnonneg]
+    have := Real.sqrt_nonneg (√2 * Bc * (t : ℝ)); linarith only [hXnonneg, this]
   exact pow_le_pow_left₀ hLHSnonneg hinner 2
 
 end Covariance

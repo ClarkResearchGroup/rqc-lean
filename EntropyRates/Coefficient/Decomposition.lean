@@ -544,7 +544,7 @@ theorem mom_scalar (d τ ε Λ0 : ℝ) (hd : 16 ≤ d) (hτ : 0 ≤ τ) (hτd : 
       + 2.83 * (s * √s) * T / d ^ 3 := by
     unfold Rm; ring
   rw [hR]
-  linarith only [hT1, hT2, hT3, hT1, hT2, hT3]
+  linarith only [hT1, hT2, hT3]
 
 /-- **Proposition 2.3** on the process (glue): `|E log Z + Var Z/2| + |E[Gζ³]| ≤ R_m(τ)/d³` -/
 theorem mom_bound {d : ℕ} (B : Matrix (Fin d) (Fin d) ℂ) (hB : IsUnit B.det)

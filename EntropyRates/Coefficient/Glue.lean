@@ -48,17 +48,17 @@ theorem Rcoef_le (τ : ℝ) (hτ : 0 ≤ τ) : Rcoef τ ≤ 380 * (1 + τ) ^ 5 :
   -- `√τ ≤ (1+τ)/2`
   have hS0 : 0 ≤ √τ := Real.sqrt_nonneg τ
   have hS2 : √τ ^ 2 = τ := Real.sq_sqrt hτ
-  have hSTle : √τ ≤ (1 + τ) / 2 := by nlinarith only [hS2, sq_nonneg (√τ - 1), hS2, hS0]
+  have hSTle : √τ ≤ (1 + τ) / 2 := by nlinarith only [hS2, sq_nonneg (√τ - 1), hS0]
   -- `s_τ ≤ 3.44(1+τ)`, `s_τ ≥ 0`, `s_τ² ≤ 11.92τ(1+τ)`
   have hsT0 : 0 ≤ sT τ := by unfold sT; positivity
-  have hsT_le : sT τ ≤ 3.44 * (1 + τ) := by unfold sT; nlinarith only [hτ, hSTle, hSTle, hS0]
+  have hsT_le : sT τ ≤ 3.44 * (1 + τ) := by unfold sT; nlinarith only [hτ, hSTle, hS0]
   have hτS : τ * √τ ≤ τ * ((1 + τ) / 2) := mul_le_mul_of_nonneg_left hSTle hτ
   have hsT2_le : sT τ ^ 2 ≤ 11.92 * τ * (1 + τ) := by
     unfold sT
     have hexpand : (3.25 * τ + 0.373 * √τ) ^ 2
         = 10.5625 * τ ^ 2 + 2.4245 * (τ * √τ) + 0.139129 * √τ ^ 2 := by ring
     rw [hexpand, hS2]
-    nlinarith only [hτ, hτS, hτS]
+    nlinarith only [hτ, hτS]
   -- `M_τ ≤ 2.999(1+τ)²`, `√M_τ ≤ 1.7321(1+τ)`
   have hexp34 : exp (3 / 4 : ℝ) ≤ 2.1171 := FluctSimple.exp_three_quarters
   have hMT0 : 0 ≤ MT τ := by unfold MT; positivity
@@ -73,21 +73,21 @@ theorem Rcoef_le (τ : ℝ) (hτ : 0 ≤ τ) : Rcoef τ ≤ 380 * (1 + τ) ^ 5 :
       _ ≤ 2.1171 * (1.19 * (1 + τ)) ^ 2 := mul_le_mul_of_nonneg_left h2 (by norm_num)
       _ ≤ 2.999 * (1 + τ) ^ 2 := by nlinarith only [hτ, hsT2_le, sq_nonneg (1 + τ)]
   have hsqrtMT_le : √(MT τ) ≤ 1.7321 * (1 + τ) := by
-    have hbound : MT τ ≤ (1.7321 * (1 + τ)) ^ 2 := by nlinarith only [hτ, hsT2_le, hMT_le, hMT_le, sq_nonneg (1 + τ)]
+    have hbound : MT τ ≤ (1.7321 * (1 + τ)) ^ 2 := by nlinarith only [hτ, hsT2_le, hMT_le, sq_nonneg (1 + τ)]
     have h2 := Real.sqrt_le_sqrt hbound
     rwa [Real.sqrt_sq (by positivity : (0 : ℝ) ≤ 1.7321 * (1 + τ))] at h2
   -- `√(s_τ) ≤ 1.8548(1+τ)`
-  have hsT_le2 : sT τ ≤ 3.44 * (1 + τ) ^ 2 := by nlinarith only [hsT_le, hsT2_le, hsT_le, hT1]
+  have hsT_le2 : sT τ ≤ 3.44 * (1 + τ) ^ 2 := by nlinarith only [hsT_le, hsT2_le, hT1]
   have hsqrtsT_le : √(sT τ) ≤ 1.8548 * (1 + τ) := by
     have hbound : sT τ ≤ (1.8548 * (1 + τ)) ^ 2 := by nlinarith only [hτ, hsT_le, hsT2_le, hsT_le2, sq_nonneg (1 + τ)]
     have h2 := Real.sqrt_le_sqrt hbound
     rwa [Real.sqrt_sq (by positivity : (0 : ℝ) ≤ 1.8548 * (1 + τ))] at h2
   -- Term 1: `0.084(1+τ)³ ≤ 0.084(1+τ)⁵`
-  have hP1 : 0.084 * (1 + τ) ^ 3 ≤ 0.084 * (1 + τ) ^ 5 := by nlinarith only [hT3le5, hT3le5]
+  have hP1 : 0.084 * (1 + τ) ^ 3 ≤ 0.084 * (1 + τ) ^ 5 := by nlinarith only [hT3le5]
   -- Term 2: `(0.635 ℓ_τ + 3.840)(1+τ)³ + τ³ ≤ 6.2(1+τ)⁵`
-  have hellT_le : ellT τ ≤ 1.134 + τ := by unfold ellT; linarith only [hlog, hlog]
+  have hellT_le : ellT τ ≤ 1.134 + τ := by unfold ellT; linarith only [hlog]
   have hP2 : (0.635 * ellT τ + 3.840) * (1 + τ) ^ 3 + τ ^ 3 ≤ 6.2 * (1 + τ) ^ 5 := by
-    have hc : 0.635 * ellT τ + 3.840 ≤ 4.56009 + 0.635 * τ := by nlinarith only [hellT_le, hellT_le]
+    have hc : 0.635 * ellT τ + 3.840 ≤ 4.56009 + 0.635 * τ := by nlinarith only [hellT_le]
     have step1 : (0.635 * ellT τ + 3.840) * (1 + τ) ^ 3
         ≤ (4.56009 + 0.635 * τ) * (1 + τ) ^ 3 :=
       mul_le_mul_of_nonneg_right hc (by positivity)
@@ -96,11 +96,11 @@ theorem Rcoef_le (τ : ℝ) (hτ : 0 ≤ τ) : Rcoef τ ≤ 380 * (1 + τ) ^ 5 :
       have : 0.635 * τ * (1 + τ) ^ 3 ≤ 0.635 * (1 + τ) ^ 4 := by
         have h4 : τ * (1 + τ) ^ 3 ≤ (1 + τ) * (1 + τ) ^ 3 :=
           mul_le_mul_of_nonneg_right hτT (by positivity)
-        nlinarith only [h4, h4]
-      nlinarith only [this, this]
+        nlinarith only [h4]
+      nlinarith only [this]
     have step3 : 4.56009 * (1 + τ) ^ 3 + 0.635 * (1 + τ) ^ 4 ≤ 5.196 * (1 + τ) ^ 5 := by
-      nlinarith only [hT3le5, hT4le5, step2, hT3le5, hT4le5]
-    linarith only [hT3le5, hT4le5, hτ3le5, step1, step2, step1, step2, step3, hτ3le5]
+      nlinarith only [hT3le5, hT4le5, step2]
+    linarith only [hT3le5, hT4le5, hτ3le5, step1, step2, step3]
   -- Term 3: `K(τ)/16 ≤ 0.001(1+τ)⁵`
   have hK := Covariance.K_le_rate τ hτ
   have hP3 : EulerMaclaurin.K τ / 16 ≤ 0.001 * (1 + τ) ^ 5 := by
@@ -130,8 +130,8 @@ theorem Rcoef_le (τ : ℝ) (hτ : 0 ≤ τ) : Rcoef τ ≤ 380 * (1 + τ) ^ 5 :
         mul_le_mul_of_nonneg_right hτT (by positivity)
       nlinarith only [hτ, hsT2_le, h4]
     have step4 : (5.958424 : ℝ) * (1 + τ) ^ 3 ≤ 5.958424 * (1 + τ) ^ 5 := by
-      nlinarith only [hT3le5, hT3le5]
-    nlinarith only [hτ, hT3le5, hT4le5, hsT2_le, step2, step2, step3, step4]
+      nlinarith only [hT3le5]
+    nlinarith only [hτ, hT3le5, hT4le5, hsT2_le, step2, step3, step4]
   -- Term 5: `(17.5+8.7τ) s_τ² M_τ ≤ 312(1+τ)⁵`
   have hP5 : (17.5 + 8.7 * τ) * sT τ ^ 2 * MT τ ≤ 312 * (1 + τ) ^ 5 := by
     have hc0 : (0 : ℝ) ≤ 17.5 + 8.7 * τ := by linarith only [hτ]
@@ -143,13 +143,13 @@ theorem Rcoef_le (τ : ℝ) (hτ : 0 ≤ τ) : Rcoef τ ≤ 380 * (1 + τ) ^ 5 :
           = 11.92 * (1 + τ) * (τ * (17.5 + 8.7 * τ)) := by ring
       rw [heq]
       have := mul_le_mul_of_nonneg_left hq (show (0:ℝ) ≤ 11.92 * (1 + τ) by positivity)
-      nlinarith only [this, this]
+      nlinarith only [this]
     have step1nn : (0 : ℝ) ≤ (17.5 + 8.7 * τ) * sT τ ^ 2 := by positivity
     have step3 : (17.5 + 8.7 * τ) * sT τ ^ 2 * MT τ ≤ 103.8232 * (1 + τ) ^ 3 * (2.999 * (1 + τ) ^ 2) :=
       mul_le_mul (step1.trans step2) hMT_le hMT0 (by positivity)
     have heq2 : (103.8232 : ℝ) * (1 + τ) ^ 3 * (2.999 * (1 + τ) ^ 2) = 311.3657768 * (1 + τ) ^ 5 := by
       ring
-    linarith only [hT3le5, step1, step2, step1nn, step3, step3, heq2]
+    linarith only [hT3le5, step1, step2, step1nn, step3, heq2]
   -- Term 6: `2.83 s_τ^{3/2} M_τ ≤ 54.2(1+τ)⁵`
   have hP6 : 2.83 * (sT τ * √(sT τ)) * MT τ ≤ 54.2 * (1 + τ) ^ 5 := by
     have step1 : sT τ * √(sT τ) ≤ 3.44 * (1 + τ) * (1.8548 * (1 + τ)) :=
@@ -169,10 +169,10 @@ theorem Rcoef_le (τ : ℝ) (hτ : 0 ≤ τ) : Rcoef τ ≤ 380 * (1 + τ) ^ 5 :
     have hnum : (2.83 : ℝ) * 6.380512 * 2.999 ≤ 54.2 := by norm_num
     have step4 : (2.83 * 6.380512 * 2.999 : ℝ) * (1 + τ) ^ 4 ≤ 54.2 * (1 + τ) ^ 4 :=
       mul_le_mul_of_nonneg_right hnum (by positivity)
-    nlinarith only [hT4le5, step3, step4, step3, step4, hT4le5]
+    nlinarith only [hT4le5, step3, step4]
   have hA0 : (0 : ℝ) ≤ (1 + τ) ^ 5 := by positivity
   unfold Rcoef Rm
-  linarith only [hT3le5, hP2, hP3, hP4, hP5, hP6, hA0, hP1, hP2, hP3, hP4, hP5, hP6, hA0]
+  linarith only [hT3le5, hP2, hP3, hP4, hP5, hP6, hA0, hP1]
 
 variable {d : ℕ} (B : Matrix (Fin d) (Fin d) ℂ)
 
@@ -250,9 +250,9 @@ theorem varZ_VB (hB : IsUnit B.det) (htr : (stepMat B).trace.re = d) (hd : 16 �
           div_le_div_of_nonneg_right hp2le (mul_nonneg hD0.le hDm1.le)
       _ = ε ^ 2 / (D - 1) := mul_div_mul_left (ε ^ 2) (D - 1) hD0.ne'
       _ ≤ ε ^ 2 / 15 := div_le_div_of_nonneg_left (sq_nonneg ε) (by norm_num) (by linarith only [hdR])
-  have hyle1 : y ≤ 1 := by nlinarith only [hε2le, hyle, hyle, hε2le]
-  have hy'lehalf : y' ≤ 1 / 2 := by nlinarith only [hε2le, hy'le, hy'le, hε2le]
-  have hy'small : 1 + y' ≤ 1.001 := by nlinarith only [hε2le, hy'le, hy'le, hε2le]
+  have hyle1 : y ≤ 1 := by nlinarith only [hε2le, hyle]
+  have hy'lehalf : y' ≤ 1 / 2 := by nlinarith only [hε2le, hy'le]
+  have hy'small : 1 + y' ≤ 1.001 := by nlinarith only [hε2le, hy'le]
   -- bounds on `α`, `α'`
   have hα0 : 0 ≤ α := by
     rw [hαdef]; exact div_nonneg (mul_nonneg hτ0 hDm1.le) (by positivity)
@@ -276,8 +276,8 @@ theorem varZ_VB (hB : IsUnit B.det) (htr : (stepMat B).trace.re = d) (hd : 16 �
       have e : (t : ℝ) * (y ^ 2 / 2) = (t : ℝ) * y * y / 2 := by ring
       rw [e, hty]
     rw [h3] at hlo
-    rw [abs_sub_comm, abs_of_nonneg (by linarith only [hhi, hhi])]
-    nlinarith only [hlo, hlo]
+    rw [abs_sub_comm, abs_of_nonneg (by linarith only [hhi])]
+    nlinarith only [hlo]
   have hΔ2 : |(1 - y') ^ t - exp (-α')| ≤ exp (-α') * y' * (1 + y') * α' / 2 := by
     have hminus := Covariance.cc_pow_minus hy'0 hy'lehalf t
     rw [hty'] at hminus
@@ -286,8 +286,8 @@ theorem varZ_VB (hB : IsUnit B.det) (htr : (stepMat B).trace.re = d) (hd : 16 �
       have e : (t : ℝ) * (y' ^ 2 * (1 + y') / 2) = (t : ℝ) * y' * y' * (1 + y') / 2 := by ring
       rw [e, hty']
     rw [h3] at hlo
-    rw [abs_of_nonpos (by linarith only [hhi, hhi])]
-    nlinarith only [hlo, hlo]
+    rw [abs_of_nonpos (by linarith only [hhi])]
+    nlinarith only [hlo]
   -- `Var Z − V_B` in terms of `Δ1`, `Δ2`
   have hkey : (∫ U, (Walk.Z B t U - 1) ^ 2 ∂Walk.P t) - VBf D (τ / D)
       = (D + 1) / (2 * D) * ((1 + y) ^ t - exp α)
@@ -316,8 +316,8 @@ theorem varZ_VB (hB : IsUnit B.det) (htr : (stepMat B).trace.re = d) (hd : 16 �
       div_nonneg (mul_nonneg (mul_nonneg hexpA0 hy0) hα0) (by norm_num)
     have m3 : (D + 1) / (2 * D) * (exp α * y * α / 2)
         ≤ 17 / 32 * (1.1333 * (ε ^ 2 / 17) * (1 / 8) / 2) :=
-      mul_le_mul hc1le (by linarith only [m2, m2]) hnn (by norm_num)
-    nlinarith only [m3, m3, sq_nonneg ε]
+      mul_le_mul hc1le (by linarith only [m2]) hnn (by norm_num)
+    nlinarith only [m3, sq_nonneg ε]
   have hT2 : (D - 1) / (2 * D) * (exp (-α') * y' * (1 + y') * α' / 2) ≤ 0.00222 * ε ^ 2 := by
     have m1 : exp (-α') * y' ≤ 1 * (ε ^ 2 / 15) := mul_le_mul heA' hy'le hy'0 (by norm_num)
     have m2 : exp (-α') * y' * (1 + y') ≤ 1 * (ε ^ 2 / 15) * 1.001 :=
@@ -328,8 +328,8 @@ theorem varZ_VB (hB : IsUnit B.det) (htr : (stepMat B).trace.re = d) (hd : 16 �
       div_nonneg (mul_nonneg (mul_nonneg (mul_nonneg hexpA'0 hy'0) hy'p1_0) hα'0) (by norm_num)
     have m4 : (D - 1) / (2 * D) * (exp (-α') * y' * (1 + y') * α' / 2)
         ≤ 1 / 2 * (1 * (ε ^ 2 / 15) * 1.001 * (17 / 128) / 2) :=
-      mul_le_mul hc2le (by linarith only [m3, m3]) hnn (by norm_num)
-    nlinarith only [m4, m4, sq_nonneg ε]
+      mul_le_mul hc2le (by linarith only [m3]) hnn (by norm_num)
+    nlinarith only [m4, sq_nonneg ε]
   have htri := abs_add_le ((D + 1) / (2 * D) * ((1 + y) ^ t - exp α))
     ((D - 1) / (2 * D) * ((1 - y') ^ t - exp (-α')))
   have hb1 : |(D + 1) / (2 * D) * ((1 + y) ^ t - exp α)| ≤ (D + 1) / (2 * D) * (exp α * y * α / 2) := by
@@ -344,6 +344,6 @@ theorem varZ_VB (hB : IsUnit B.det) (htr : (stepMat B).trace.re = d) (hd : 16 �
         + |(D - 1) / (2 * D) * ((1 - y') ^ t - exp (-α'))| := htri
     _ ≤ (D + 1) / (2 * D) * (exp α * y * α / 2) + (D - 1) / (2 * D) * (exp (-α') * y' * (1 + y') * α' / 2) :=
         add_le_add hb1 hb2
-    _ ≤ 0.0046 * ε ^ 2 := by linarith only [hy0, hyle, hT1, hT2, hT1, hT2]
+    _ ≤ 0.0046 * ε ^ 2 := by linarith only [hy0, hyle, hT1, hT2]
 
 end Coefficient
