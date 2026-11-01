@@ -26,6 +26,18 @@ name = "Noisy"
 [[lean_lib]]
 name = "PcgLean"
 
+# Side project, not on the main line of the repo: relative-error equilibration in connected blocks.
+# Not a default target: `lake build BlockEquilibration`.
+[[lean_lib]]
+name = "BlockEquilibration"
+srcDir = "experiments/BlockEquilibration"
+roots = ["BlockEquilibration"]
+
+[[lean_lib]]
+name = "BlockEquilibrationAudit"
+srcDir = "experiments/BlockEquilibration"
+roots = ["BlockEquilibrationAudit"]
+
 # Prints the axioms of every project theorem (see `Audit.lean`). Not a default target: `lake build Audit`.
 [[lean_lib]]
 name = "Audit"

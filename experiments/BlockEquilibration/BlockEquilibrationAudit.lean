@@ -1,0 +1,10 @@
+import BlockEquilibration
+
+/-!
+Axioms of the headline theorems. Run with `lake build BlockEquilibrationAudit`; every line must read
+`[propext, Classical.choice, Quot.sound]`.
+-/
+
+#print axioms BlockEquilibration.mainTheorem
+#print axioms BlockEquilibration.relErrorBound
+#print axioms BlockEquilibration.depthCorollary

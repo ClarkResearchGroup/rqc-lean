@@ -1,0 +1,567 @@
+import BlockEquilibration.ClusterProcess
+import BlockEquilibration.Domination
+import BlockEquilibration.Voter
+
+/-!
+# Assembly: Steps 3, 4, 6 and the corollary
+-/
+
+open Finset
+
+noncomputable section
+
+namespace BlockEquilibration
+
+variable {n : ℕ}
+
+/-- Number of clusters meeting the surviving labels: `c(ω)`. -/
+def clusterCount (D : List (Fin n × Fin n)) (ω : Fin D.length → Bool) : ℕ :=
+  numClasses ((connS (edgeAt D id) ω).comap (labels D id))
+
+/-- Split a sum over `Fin (m + 1) → Bool` by the head coordinate. -/
+private theorem sum_fin_cons {m : ℕ} (f : (Fin (m + 1) → Bool) → ℝ) :
+    ∑ ω, f ω = ∑ ω' : Fin m → Bool, f (Fin.cons true ω') +
+      ∑ ω' : Fin m → Bool, f (Fin.cons false ω') := by
+  rw [← (Fin.consEquiv (fun _ => Bool)).sum_comp, Fintype.sum_prod_type, Fintype.sum_bool]
+  rfl
+
+private theorem percWeight_cons {m : ℕ} (p : ℝ) (b : Bool) (ω : Fin m → Bool) :
+    percWeight p (Fin.cons b ω : Fin (m + 1) → Bool) =
+      (if b then p else 1 - p) * percWeight p ω := by
+  simp only [percWeight, Fin.prod_univ_succ, Fin.cons_zero, Fin.cons_succ]
+
+private theorem connS_cons {m : ℕ} (h : Fin (m + 1) → Fin n × Fin n) (b : Bool)
+    (ω : Fin m → Bool) :
+    connS h (Fin.cons b ω : Fin (m + 1) → Bool) =
+      (if b then pairS (h 0).1 (h 0).2 else ⊥) ⊔ connS (fun i => h i.succ) ω := by
+  apply le_antisymm
+  · refine iSup_le fun i => ?_
+    refine Fin.cases ?_ (fun j => ?_) i
+    · simp only [Fin.cons_zero]
+      exact le_sup_left
+    · simp only [Fin.cons_succ]
+      exact le_sup_of_le_right
+        (le_iSup (fun j => if ω j then pairS (h j.succ).1 (h j.succ).2 else ⊥) j)
+  · refine sup_le ?_ (iSup_le fun j => ?_)
+    · refine le_iSup_of_le 0 ?_
+      simp
+    · refine le_iSup_of_le j.succ ?_
+      simp
+
+private theorem perc_aux (p : ℝ) (D : List (Fin n × Fin n)) (l : Fin n → Fin n)
+    (s : Setoid (Fin n)) :
+    ∑ ω, percWeight p ω *
+        ((numClasses ((s ⊔ connS (edgeAt D l) ω).comap (labels D l)) : ℝ) - 1) =
+      Fval (1 - p) D (s.comap l) := by
+  induction D generalizing l s with
+  | nil =>
+    have : IsEmpty (Fin ([] : List (Fin n × Fin n)).length) := Fin.isEmpty
+    have hc : ∀ ω : Fin 0 → Bool, connS (edgeAt [] l) ω = ⊥ := fun ω => iSup_of_empty _
+    change ∑ ω : Fin 0 → Bool, percWeight p ω *
+      ((numClasses ((s ⊔ connS (edgeAt [] l) ω).comap l) : ℝ) - 1) = _
+    simp [percWeight, hc, Fval]
+  | cons e D ih =>
+    obtain ⟨u, v⟩ := e
+    have hedge : (fun i : Fin D.length => edgeAt ((u, v) :: D) l i.succ) =
+        edgeAt D (l ∘ relabel u v) := by
+      funext i
+      obtain ⟨i, hi⟩ := i
+      rfl
+    have key : ∀ (b : Bool) (ω : Fin D.length → Bool),
+        connS (edgeAt ((u, v) :: D) l) (Fin.cons b ω : Fin (D.length + 1) → Bool) =
+          (if b then pairS (l u) (l v) else ⊥) ⊔ connS (edgeAt D (l ∘ relabel u v)) ω := by
+      intro b ω
+      have := connS_cons (m := D.length) (edgeAt ((u, v) :: D) l) b ω
+      rw [hedge] at this
+      exact this
+    have hcomap : (s ⊔ pairS (l u) (l v)).comap (l ∘ relabel u v) =
+        s.comap l ⊔ pairS u v := by
+      rw [Setoid.comap_comp, comap_sup_pairS]
+      exact moveS_sup_pairS _ u v
+    let f : (Fin (D.length + 1) → Bool) → ℝ := fun ω => percWeight p ω *
+      ((numClasses ((s ⊔ connS (edgeAt ((u, v) :: D) l) ω).comap
+        (labels D (l ∘ relabel u v))) : ℝ) - 1)
+    have h1 : ∑ ω' : Fin D.length → Bool, f (Fin.cons true ω') =
+        p * Fval (1 - p) D (s.comap l ⊔ pairS u v) := by
+      rw [← hcomap, ← ih, Finset.mul_sum]
+      refine Finset.sum_congr rfl fun ω _ => ?_
+      simp only [f, percWeight_cons, key, ite_true, sup_assoc, mul_assoc]
+    have h2 : ∑ ω' : Fin D.length → Bool, f (Fin.cons false ω') =
+        (1 - p) * Fval (1 - p) D (moveS (s.comap l) u v) := by
+      have hm : moveS (s.comap l) u v = s.comap (l ∘ relabel u v) := rfl
+      rw [hm, ← ih, Finset.mul_sum]
+      refine Finset.sum_congr rfl fun ω _ => ?_
+      simp [f, percWeight_cons, key, mul_assoc]
+    change ∑ ω, f ω = _
+    rw [sum_fin_cons, h1, h2]
+    simp only [Fval]
+    ring
+
+/-- `δ_d`, computed by the recursion of Step 5. -/
+theorem perc_clusterCount (p : ℝ) (D : List (Fin n × Fin n)) :
+    ∑ ω, percWeight p ω * ((clusterCount D ω : ℝ) - 1) = Fval (1 - p) D ⊥ := by
+  have h := perc_aux p D id ⊥
+  simp only [bot_sup_eq] at h
+  exact h
+
+private theorem le_joinAll (D : List (Fin n × Fin n)) (t : Setoid (Fin n)) : t ≤ joinAll D t := by
+  induction D generalizing t with
+  | nil => exact le_rfl
+  | cons e D ih => exact le_sup_left.trans (ih _)
+
+private theorem joinAll_rel_of_mem {D : List (Fin n × Fin n)} {e : Fin n × Fin n} (he : e ∈ D)
+    (t : Setoid (Fin n)) : joinAll D t e.1 e.2 := by
+  induction D generalizing t with
+  | nil => cases he
+  | cons d D ih =>
+    rcases List.mem_cons.mp he with rfl | h
+    · exact le_joinAll D _ ((le_sup_right : pairS e.1 e.2 ≤ t ⊔ pairS e.1 e.2)
+        (pairS_le.1 le_rfl))
+    · exact ih h _
+
+private theorem oriented_mem {R : List (Gate n)} {D : List (Fin n × Fin n)}
+    (hD : Oriented R D) : ∀ g ∈ R, ∃ d ∈ D, d = (g.fst, g.snd) ∨ d = (g.snd, g.fst) := by
+  unfold Oriented at hD
+  induction hD with
+  | nil => simp
+  | @cons a b _ _ h _ ih =>
+    intro g hg
+    rcases List.mem_cons.mp hg with rfl | hg
+    · exact ⟨b, by simp, h⟩
+    · obtain ⟨d, hd, hd'⟩ := ih g hg
+      exact ⟨d, List.mem_cons_of_mem _ hd, hd'⟩
+
+private theorem oriented_ne {R : List (Gate n)} {D : List (Fin n × Fin n)}
+    (hD : Oriented R D) : ∀ d ∈ D, d.1 ≠ d.2 := by
+  unfold Oriented at hD
+  induction hD with
+  | nil => simp
+  | @cons a b _ _ h _ ih =>
+    intro d hd
+    rcases List.mem_cons.mp hd with rfl | hd
+    · rcases h with rfl | rfl
+      · exact a.ne
+      · exact a.ne.symm
+    · exact ih d hd
+
+private theorem oriented_append {A B : List (Gate n)} {D : List (Fin n × Fin n)}
+    (h : Oriented (A ++ B) D) :
+    ∃ D₁ D₂, D = D₁ ++ D₂ ∧ Oriented A D₁ ∧ Oriented B D₂ := by
+  induction A generalizing D with
+  | nil => exact ⟨[], D, rfl, List.Forall₂.nil, h⟩
+  | cons a A ih =>
+    obtain ⟨d, D', h1, h2, rfl⟩ := List.forall₂_cons_left_iff.mp h
+    obtain ⟨D₁, D₂, rfl, h3, h4⟩ := ih h2
+    exact ⟨d :: D₁, D₂, rfl, List.Forall₂.cons h1 h3, h4⟩
+
+private theorem joinAll_top_of_connected {W : List (Gate n)} {D : List (Fin n × Fin n)}
+    (hW : (gateGraph W).Connected) (hD : Oriented W.reverse D) :
+    joinAll D (⊥ : Setoid (Fin n)) = ⊤ := by
+  have adj : ∀ a b, (gateGraph W).Adj a b → joinAll D (⊥ : Setoid (Fin n)) a b := by
+    intro a b hab
+    rw [gateGraph, SimpleGraph.fromEdgeSet_adj] at hab
+    obtain ⟨⟨g, hg, hz⟩, _⟩ := hab
+    obtain ⟨d, hd, hd'⟩ := oriented_mem hD g (List.mem_reverse.2 hg)
+    have h1 : joinAll D (⊥ : Setoid (Fin n)) g.fst g.snd := by
+      rcases hd' with rfl | rfl
+      · exact joinAll_rel_of_mem hd _
+      · exact Setoid.symm' _ (joinAll_rel_of_mem hd _)
+    rcases Sym2.eq_iff.mp hz with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+    · exact h1
+    · exact Setoid.symm' _ h1
+  rw [eq_top_iff]
+  intro x y hxy
+  clear hxy
+  obtain ⟨p⟩ := hW.preconnected x y
+  induction p with
+  | nil => exact Setoid.refl' _ _
+  | cons h _ ih => exact Setoid.trans' _ (adj _ _ h) ih
+
+private theorem take_drop_take {α : Type*} (S : List α) {a c d : ℕ} (h : d + 1 ≤ a) :
+    ((S.take a).drop c).take (d + 1 - c) = (S.drop c).take (d + 1 - c) := by
+  rw [List.drop_take, List.take_take]
+  congr 1
+  omega
+
+/-- Windows of the schedule give windows of every orientation of its reverse. -/
+theorem hasWindowsRec_of_hasDisjointWindows {S : List (Gate n)} {K : ℕ}
+    (h : HasDisjointWindows S K) {D : List (Fin n × Fin n)} (hD : Oriented S.reverse D) :
+    HasWindowsRec K D := by
+  induction K generalizing S D with
+  | zero => trivial
+  | succ K ih =>
+    obtain ⟨w, hw, hdis⟩ := h
+    obtain ⟨k0, -, hk0⟩ := Finset.exists_max_image univ (fun k => (w k).1) ⟨0, mem_univ _⟩
+    obtain ⟨hab, hb, hconn⟩ := hw k0
+    have hlt : ∀ k, k ≠ k0 → (w k).2 < (w k0).1 := by
+      intro k hk
+      by_contra hc
+      exact Finset.disjoint_left.mp (hdis k k0 hk)
+        (mem_Icc.2 ⟨hk0 k (mem_univ _), not_lt.1 hc⟩) (mem_Icc.2 ⟨le_rfl, hab⟩)
+    have hpre : HasDisjointWindows (S.take (w k0).1) K := by
+      refine ⟨fun k => w (k0.succAbove k), fun k => ?_, fun k l hkl => ?_⟩
+      · change IsWindow _ (w (k0.succAbove k)).1 (w (k0.succAbove k)).2
+        have hne := Fin.succAbove_ne k0 k
+        have h1 := hlt _ hne
+        obtain ⟨hcd, hd, hc⟩ := hw (k0.succAbove k)
+        refine ⟨hcd, ?_, ?_⟩
+        · rw [List.length_take]
+          omega
+        · rw [take_drop_take _ h1]
+          exact hc
+      · exact hdis _ _ fun e => hkl (Fin.succAbove_right_injective e)
+    have hS : S = S.take (w k0).1 ++ ((S.drop (w k0).1).take ((w k0).2 + 1 - (w k0).1) ++
+        S.drop ((w k0).2 + 1)) := by
+      have h1 : S.drop ((w k0).2 + 1) =
+          (S.drop (w k0).1).drop ((w k0).2 + 1 - (w k0).1) := by
+        rw [List.drop_drop]
+        congr 1
+        omega
+      rw [h1, List.take_append_drop, List.take_append_drop]
+    have hR : S.reverse = (S.drop ((w k0).2 + 1)).reverse ++
+        (((S.drop (w k0).1).take ((w k0).2 + 1 - (w k0).1)).reverse ++
+          (S.take (w k0).1).reverse) := by
+      conv_lhs => rw [hS]
+      simp [List.reverse_append]
+    rw [hR] at hD
+    obtain ⟨D₁, D', rfl, h1, h'⟩ := oriented_append hD
+    obtain ⟨D₂, D₃, rfl, h2, h3⟩ := oriented_append h'
+    exact ⟨D₁, D₂, D₃, by simp, joinAll_top_of_connected hconn h2, ih hpre h3⟩
+
+private theorem eta_pos {q : ℝ} (hq : 1 < q) : 0 < eta q :=
+  div_pos (by linarith) (by positivity)
+
+private theorem eta_lt_one {q : ℝ} (hq : 1 < q) : eta q < 1 :=
+  (div_lt_one (by positivity)).2 (by nlinarith [sq_pos_of_pos (sub_pos.2 hq)])
+
+private theorem theta_pos {q : ℝ} (hq : 1 < q) : 0 < theta q :=
+  div_pos (by linarith) (pow_pos (by linarith) 2)
+
+private theorem theta_lt_one {q : ℝ} (hq : 1 < q) : theta q < 1 :=
+  (div_lt_one (pow_pos (by linarith) 2)).2 (by nlinarith [sq_pos_of_pos (sub_pos.2 hq)])
+
+private theorem one_sub_perc {q : ℝ} (hq : 1 < q) :
+    1 - (1 - eta q) / (1 + eta q) = theta q := by
+  have h0 : q + 1 ≠ 0 := by linarith
+  have h1 : q ^ 2 + 1 ≠ 0 := by positivity
+  have h2 : 1 + eta q = (q + 1) ^ 2 / (q ^ 2 + 1) := by
+    unfold eta
+    field_simp
+    ring
+  have h3 : 1 + eta q ≠ 0 := by
+    rw [h2]
+    positivity
+  have h4 : 1 - (1 - eta q) / (1 + eta q) = 2 * eta q / (1 + eta q) := by
+    field_simp
+    ring
+  rw [h4, h2]
+  unfold eta theta
+  field_simp
+  ring
+
+/-- The contribution of the configuration `ω` to `Z_d(σ, τ)`. -/
+private def clW (D : List (Fin n × Fin n)) (ω : Fin D.length → Bool) (σ τ : Config n) : ℝ :=
+  clusterW (connS (edgeAt D id) ω) (zeta (labels D id) σ τ)
+
+/-- The part of `Z_d(σ, τ)` with a single cluster. -/
+private def Zeq (η : ℝ) (D : List (Fin n × Fin n)) (σ τ : Config n) : ℝ :=
+  ∑ ω, bondWeight η ω * (if clusterCount D ω = 1 then clW D ω σ τ else 0)
+
+private theorem bondWeight_nonneg {m : ℕ} {η : ℝ} (h0 : 0 < η) (h1 : η < 1)
+    (ω : Fin m → Bool) : 0 ≤ bondWeight η ω :=
+  Finset.prod_nonneg fun i _ => by
+    split_ifs <;> linarith
+
+private theorem clW_nonneg (D : List (Fin n × Fin n)) (ω : Fin D.length → Bool)
+    (σ τ : Config n) : 0 ≤ clW D ω σ τ :=
+  clusterW_nonneg _ (zeta_sq _ _ _)
+
+private theorem ZFun_eq (η : ℝ) (D : List (Fin n × Fin n)) (σ τ : Config n) :
+    ZFun η D σ τ = ∑ ω, bondWeight η ω * clW D ω σ τ := by
+  unfold ZFun clW
+  rw [← fk_expansion]
+  refine Finset.sum_congr rfl fun T _ => ?_
+  congr 1
+
+private theorem Zeq_le {η : ℝ} (h0 : 0 < η) (h1 : η < 1) (D : List (Fin n × Fin n))
+    (σ τ : Config n) : Zeq η D σ τ ≤ ZFun η D σ τ := by
+  rw [ZFun_eq]
+  refine Finset.sum_le_sum fun ω _ => mul_le_mul_of_nonneg_left ?_ (bondWeight_nonneg h0 h1 ω)
+  split_ifs
+  · exact le_rfl
+  · exact clW_nonneg D ω σ τ
+
+private theorem le_Zeq {q : ℝ} (hn : 2 ≤ n) (hq : 1 < q) {K : ℕ} (hK : 1 ≤ K) {S : List (Gate n)}
+    (hw : HasDisjointWindows S K) {D : List (Fin n × Fin n)} (hD : Oriented S.reverse D)
+    (σ τ : Config n) :
+    (1 - delta n q K) * ZFun (eta q) D σ τ ≤ Zeq (eta q) D σ τ := by
+  have hη0 := eta_pos hq
+  have hη1 := eta_lt_one hq
+  have : Nonempty (Fin n) := ⟨⟨0, by omega⟩⟩
+  let c : (Fin D.length → Bool) → ℝ := fun ω => (clusterCount D ω : ℝ) - 1
+  have h1 : ZFun (eta q) D σ τ - Zeq (eta q) D σ τ ≤
+      ∑ ω, bondWeight (eta q) ω * clW D ω σ τ * c ω := by
+    rw [ZFun_eq]
+    unfold Zeq
+    rw [← Finset.sum_sub_distrib]
+    refine Finset.sum_le_sum fun ω _ => ?_
+    by_cases hc : clusterCount D ω = 1
+    · simp [c, hc]
+    · have hb := mul_nonneg (bondWeight_nonneg hη0 hη1 ω) (clW_nonneg D ω σ τ)
+      have hp : 1 ≤ clusterCount D ω := numClasses_pos _
+      have h2 : (2 : ℝ) ≤ clusterCount D ω := by
+        exact_mod_cast (by omega : 2 ≤ clusterCount D ω)
+      rw [if_neg hc, mul_zero, sub_zero]
+      exact le_mul_of_one_le_right hb (by simp only [c]; linarith)
+  have hanti : Antitone c := by
+    intro ω ω' hle
+    have : numClasses ((connS (edgeAt D id) ω').comap (labels D id)) ≤
+        numClasses ((connS (edgeAt D id) ω).comap (labels D id)) :=
+      numClasses_anti fun _ _ hxy => connS_mono _ hle hxy
+    have h' : (clusterCount D ω' : ℝ) ≤ clusterCount D ω := by exact_mod_cast this
+    simp only [c]
+    linarith
+  have hdom := domination hη0 hη1 (fun ω => clW D ω σ τ) c (fun ω => clW_nonneg D ω σ τ)
+    (fun ω i _ => by
+      simp only [clW]
+      rw [connS_update]
+      exact clusterW_le_two_mul _ (zeta_sq _ _ _) _ _) hanti
+  have hperc : ∑ ω, percWeight ((1 - eta q) / (1 + eta q)) ω * c ω = Fval (theta q) D ⊥ := by
+    rw [← one_sub_perc hq]
+    exact perc_clusterCount _ D
+  have hF : Fval (theta q) D (⊥ : Setoid (Fin n)) ≤ delta n q K := by
+    have := Fval_bot_le (V := Fin n) (theta_pos hq).le (theta_lt_one hq).le
+      (by simpa using hn) hK (hasWindowsRec_of_hasDisjointWindows hw hD) (oriented_ne hD)
+    simpa [delta] using this
+  rw [hperc, ← ZFun_eq] at hdom
+  have hZ : 0 ≤ ZFun (eta q) D σ τ := by
+    rw [ZFun_eq]
+    exact Finset.sum_nonneg fun ω _ =>
+      mul_nonneg (bondWeight_nonneg hη0 hη1 ω) (clW_nonneg D ω σ τ)
+  have := mul_le_mul_of_nonneg_left hF hZ
+  linarith
+
+private theorem prod_zeta' (l : Fin n → Fin n) (σ τ : Config n) (T : Finset (Fin n)) :
+    ∏ a ∈ T, zeta l σ τ a = charF T τ * charF (univ.filter fun i => l i ∈ T) σ := by
+  unfold zeta charF
+  rw [Finset.prod_mul_distrib]
+  congr 1
+  rw [← Finset.prod_fiberwise_of_maps_to (s := univ.filter fun i => l i ∈ T) (t := T) (g := l)
+    (fun i hi => (Finset.mem_filter.mp hi).2)]
+  refine Finset.prod_congr rfl fun a ha => Finset.prod_congr ?_ fun _ _ => rfl
+  ext i
+  simp only [Finset.mem_filter, Finset.mem_univ, true_and]
+  exact ⟨fun h => ⟨h ▸ ha, h⟩, fun h => h.2⟩
+
+private theorem clW_parity {D : List (Fin n × Fin n)} {ω : Fin D.length → Bool}
+    (hc : clusterCount D ω = 1) {σ σ' : Config n} (hp : parity σ = parity σ') (τ : Config n) :
+    clW D ω σ τ = clW D ω σ' τ := by
+  unfold clW clusterW
+  refine Finset.sum_congr rfl fun T _ => ?_
+  split_ifs with hT
+  · rw [prod_zeta', prod_zeta']
+    congr 1
+    have hall : ∀ x y, labels D id x ∈ T ↔ labels D id y ∈ T := fun x y => by
+      have h : (connS (edgeAt D id) ω) (labels D id x) (labels D id y) :=
+        subsingleton_of_numClasses_eq_one hc x y
+      exact iff_of_eq (Setoid.ker_def.mp (hT h))
+    by_cases hx : ∃ x, labels D id x ∈ T
+    · obtain ⟨x, hx⟩ := hx
+      have : (univ.filter fun i => labels D id i ∈ T) = univ :=
+        Finset.filter_true_of_mem fun y _ => (hall x y).1 hx
+      rw [this]
+      exact hp
+    · have : (univ.filter fun i => labels D id i ∈ T) = ∅ :=
+        Finset.filter_false_of_mem fun y _ h => hx ⟨y, h⟩
+      rw [this]
+      simp [charF]
+  · rfl
+
+private theorem Zeq_parity (η : ℝ) (D : List (Fin n × Fin n)) {σ σ' : Config n}
+    (hp : parity σ = parity σ') (τ : Config n) : Zeq η D σ τ = Zeq η D σ' τ := by
+  unfold Zeq
+  refine Finset.sum_congr rfl fun ω _ => ?_
+  by_cases hc : clusterCount D ω = 1
+  · rw [if_pos hc, if_pos hc, clW_parity hc hp]
+  · rw [if_neg hc, if_neg hc]
+
+private theorem avgDir_const_mul' (R : List (Gate n)) (c : ℝ) (Φ : List (Fin n × Fin n) → ℝ) :
+    avgDir R (fun D => c * Φ D) = c * avgDir R Φ := by
+  induction R generalizing Φ with
+  | nil => rfl
+  | cons e R ih =>
+    simp only [avgDir]
+    rw [ih, ih]
+    ring
+
+theorem mainTheorem : MainTheorem := by
+  intro n q S K hn hq hK hw hδ σ τ hστ
+  have hδ' : 0 < 1 - delta n q K := by linarith
+  have hη0 := eta_pos hq
+  have hη1 := eta_lt_one hq
+  obtain ⟨W₀, hW₀⟩ : ∃ W₀, W₀ = avgDir S.reverse (fun D => Zeq (eta q) D τ τ) := ⟨_, rfl⟩
+  have hup : ∀ σ', parity σ' = parity τ → W₀ ≤ 2 ^ n * schedKernel q S σ' τ := by
+    intro σ' h
+    rw [voter_identity hq, hW₀]
+    refine avgDir_mono fun D _ => ?_
+    rw [← Zeq_parity _ D h τ]
+    exact Zeq_le hη0 hη1 D σ' τ
+  have hlo : ∀ σ', parity σ' = parity τ →
+      (1 - delta n q K) * (2 ^ n * schedKernel q S σ' τ) ≤ W₀ := by
+    intro σ' h
+    rw [voter_identity hq, hW₀, ← avgDir_const_mul']
+    refine avgDir_mono fun D hD => ?_
+    rw [← Zeq_parity _ D h τ]
+    exact le_Zeq hn hq hK hw hD σ' τ
+  obtain ⟨F, hF⟩ : ∃ F : Finset (Config n), F = univ.filter fun y => parity y = parity τ :=
+    ⟨_, rfl⟩
+  have hFm : ∀ y ∈ F, parity y = parity τ := fun y hy => by
+    rw [hF] at hy
+    exact (Finset.mem_filter.mp hy).2
+  obtain ⟨P, hP⟩ : ∃ P, P = ∑ y ∈ F, piWeight q y := ⟨_, rfl⟩
+  have hPpos : 0 < P := by
+    rw [hP]
+    exact Finset.sum_pos (fun y _ => piWeight_pos hq y) ⟨τ, by simp [hF]⟩
+  have hst : ∑ y ∈ F, piWeight q y * schedKernel q S y τ = piWeight q τ := by
+    rw [← sched_stationary hq S τ, hF, Finset.sum_filter]
+    refine Finset.sum_congr rfl fun y _ => ?_
+    split_ifs with h
+    · rfl
+    · rw [sched_parity hq S h, mul_zero]
+  have h2 : (0 : ℝ) < 2 ^ n := by positivity
+  have hτ := piWeight_pos hq τ
+  have h1 : W₀ * P ≤ 2 ^ n * piWeight q τ := by
+    rw [hP, ← hst, Finset.mul_sum, Finset.mul_sum]
+    refine Finset.sum_le_sum fun y hy => ?_
+    have := mul_le_mul_of_nonneg_left (hup y (hFm y hy)) (piWeight_pos hq y).le
+    linarith
+  have h3 : (1 - delta n q K) * (2 ^ n * piWeight q τ) ≤ W₀ * P := by
+    rw [hP, ← hst, Finset.mul_sum, Finset.mul_sum, Finset.mul_sum]
+    refine Finset.sum_le_sum fun y hy => ?_
+    have := mul_le_mul_of_nonneg_left (hlo y (hFm y hy)) (piWeight_pos hq y).le
+    linarith
+  have hs : sectorWeight q τ = piWeight q τ / P := by
+    rw [hP, hF]
+    rfl
+  obtain ⟨s, hsdef⟩ : ∃ s, s = sectorWeight q τ := ⟨_, rfl⟩
+  have hτs : piWeight q τ = s * P := by
+    rw [hsdef, hs]
+    field_simp
+  have hspos : 0 < s := by
+    rw [hsdef, hs]
+    exact div_pos hτ hPpos
+  have h4 : W₀ ≤ 2 ^ n * s := by
+    rw [hτs] at h1
+    exact le_of_mul_le_mul_right (by linarith) hPpos
+  have h5 : (1 - delta n q K) * (2 ^ n * s) ≤ W₀ := by
+    rw [hτs] at h3
+    exact le_of_mul_le_mul_right (by linarith) hPpos
+  rw [← hsdef]
+  have hu := hup σ hστ
+  have hl := hlo σ hστ
+  constructor
+  · rw [le_div_iff₀ hspos]
+    exact le_of_mul_le_mul_left (by linarith) h2
+  · rw [div_le_div_iff₀ hspos hδ']
+    exact le_of_mul_le_mul_left (by linarith) h2
+
+private theorem windows_le {S : List (Gate n)} {K : ℕ} (h : HasDisjointWindows S K) :
+    K ≤ S.length := by
+  obtain ⟨w, hw, hd⟩ := h
+  have hlt : ∀ k, (w k).1 < S.length := fun k => lt_of_le_of_lt (hw k).1 (hw k).2.1
+  let f : Fin K → Fin S.length := fun k => ⟨(w k).1, hlt k⟩
+  have hf : Function.Injective f := by
+    intro k l hkl
+    by_contra hne
+    have he : (w k).1 = (w l).1 := congrArg Fin.val hkl
+    exact Finset.disjoint_left.mp (hd k l hne) (mem_Icc.2 ⟨le_rfl, (hw k).1⟩)
+      (mem_Icc.2 ⟨he.ge, he.le.trans (hw l).1⟩)
+  simpa using Fintype.card_le_of_injective f hf
+
+private theorem windowNumber_mem (S : List (Gate n)) :
+    HasDisjointWindows S (windowNumber S) :=
+  Nat.sSup_mem (s := {K | HasDisjointWindows S K})
+    ⟨0, ⟨Fin.elim0, fun k => k.elim0, fun k => k.elim0⟩⟩
+    ⟨S.length, fun _ hK => windows_le hK⟩
+
+theorem relErrorBound : RelErrorBound := by
+  intro n q S hn hq hK hδ
+  have hmain := mainTheorem n q S _ hn hq hK (windowNumber_mem S) hδ
+  have hn2 : (2 : ℝ) ≤ n := by exact_mod_cast hn
+  have hδ0 : 0 ≤ delta n q (windowNumber S) :=
+    mul_nonneg (by linarith) (pow_nonneg (theta_pos hq).le _)
+  obtain ⟨δ, hδdef⟩ : ∃ δ, δ = delta n q (windowNumber S) := ⟨_, rfl⟩
+  rw [← hδdef] at hmain hδ hδ0 ⊢
+  unfold relError
+  have : Nonempty {p : Config n × Config n // parity p.1 = parity p.2} :=
+    ⟨⟨(fun _ => true, fun _ => true), rfl⟩⟩
+  refine ciSup_le fun p => ?_
+  obtain ⟨h1, h2⟩ := hmain p.1.1 p.1.2 p.2
+  have hd : 0 < 1 - δ := by linarith
+  have e : 1 / (1 - δ) - 1 = δ / (1 - δ) := by
+    field_simp
+    ring
+  have h3 : δ ≤ δ / (1 - δ) := by
+    rw [le_div_iff₀ hd]
+    nlinarith
+  rw [abs_le]
+  constructor <;> linarith
+
+theorem depthCorollary : DepthCorollary := by
+  intro n q ε S hn hq hε hε1 hK
+  have hn2 : (2 : ℝ) ≤ n := by exact_mod_cast hn
+  have hnpos : (0 : ℝ) < n := by linarith
+  have hθ0 := theta_pos hq
+  have hθ1 := theta_lt_one hq
+  have hL : Real.log ((q + 1) ^ 2 / (4 * q)) = -Real.log (theta q) := by
+    rw [theta, ← Real.log_inv, inv_div]
+  obtain ⟨L, hLdef⟩ : ∃ L, L = Real.log ((q + 1) ^ 2 / (4 * q)) := ⟨_, rfl⟩
+  rw [← hLdef] at hK hL
+  have hLpos : 0 < L := by
+    rw [hL]
+    linarith [Real.log_neg hθ0 hθ1]
+  have hlogn : Real.log 2 ≤ Real.log n := Real.log_le_log (by norm_num) hn2
+  have hlog2 : 0 < Real.log 2 := Real.log_pos (by norm_num)
+  have hA : 0 ≤ Real.log (1 / ε) :=
+    Real.log_nonneg (by rw [le_div_iff₀ hε]; linarith)
+  obtain ⟨K, hKdef⟩ : ∃ K, K = windowNumber S := ⟨_, rfl⟩
+  rw [← hKdef] at hK
+  have hKL : 2 * (Real.log n + Real.log (1 / ε)) ≤ K * L := by
+    have := mul_le_mul_of_nonneg_right hK hLpos.le
+    have e : 2 / L * (Real.log n + Real.log (1 / ε)) * L =
+        2 * (Real.log n + Real.log (1 / ε)) := by
+      field_simp
+    rwa [e] at this
+  have hK1 : 1 ≤ K := by
+    rcases Nat.eq_zero_or_pos K with h | h
+    · rw [h] at hKL
+      simp only [Nat.cast_zero, zero_mul] at hKL
+      linarith
+    · exact h
+  have hθK : theta q ^ K ≤ ε / (2 * n) := by
+    apply (Real.log_le_log_iff (pow_pos hθ0 K) (by positivity)).mp
+    rw [Real.log_pow, Real.log_div hε.ne' (by positivity), Real.log_mul (by norm_num) hnpos.ne']
+    have h1 : Real.log (1 / ε) = -Real.log ε := by rw [one_div, Real.log_inv]
+    have hc : (K : ℝ) * Real.log (theta q) = -(K * L) := by
+      rw [hL]
+      ring
+    rw [hc]
+    rw [h1] at hKL hA
+    linarith
+  have hθKpos : 0 ≤ theta q ^ K := (pow_pos hθ0 K).le
+  have hδ0 : 0 ≤ delta n q K := mul_nonneg (by linarith) hθKpos
+  have hδle : delta n q K ≤ ε / 2 := by
+    have h1 : delta n q K ≤ n * theta q ^ K :=
+      mul_le_mul_of_nonneg_right (by linarith) hθKpos
+    have h2 := mul_le_mul_of_nonneg_left hθK hnpos.le
+    have e : (n : ℝ) * (ε / (2 * n)) = ε / 2 := by
+      field_simp
+    linarith
+  have hb := relErrorBound n q S hn hq (by rw [← hKdef]; exact hK1)
+    (by rw [← hKdef]; linarith)
+  rw [← hKdef] at hb
+  refine hb.trans ?_
+  rw [div_le_iff₀ (by linarith)]
+  nlinarith [mul_nonneg hε.le (by linarith : 0 ≤ 1 / 2 - delta n q K)]
+
+end BlockEquilibration
