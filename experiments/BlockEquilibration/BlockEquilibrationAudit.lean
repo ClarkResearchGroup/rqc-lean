@@ -8,3 +8,5 @@ Axioms of the headline theorems. Run with `lake build BlockEquilibrationAudit`; 
 #print axioms BlockEquilibration.mainTheorem
 #print axioms BlockEquilibration.relErrorBound
 #print axioms BlockEquilibration.depthCorollary
+#print axioms BlockEquilibration.circuitTheorem
+#print axioms BlockEquilibration.designCorollary
