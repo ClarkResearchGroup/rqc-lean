@@ -1,10 +1,10 @@
-import ExactEntropy.NoisyA.Twirl2
+import RqcLean.Haar.Twirl2
 import BlockEquilibration.Quantum.Statement
 
 /-!
 # The degree-two twirl on an arbitrary index type
 
-`NoisyA.twirl2g_eq` for an operator `Z` on `ι × ι`, not just `A ⊗ B`, with `ι ≃ Fin d`.
+`Rqc.twirl2g_eq` for an operator `Z` on `ι × ι`, not just `A ⊗ B`, with `ι ≃ Fin d`.
 -/
 
 open Matrix MeasureTheory
@@ -38,9 +38,9 @@ private theorem trace_submatrix_equiv' {α β : Type*} [Fintype α] [Fintype β]
 /-- The right-hand side of the twirl formula on `Fin d`. -/
 private def rhs (Z : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ) :
     Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ :=
-  (((d : ℂ) * Z.trace - (HaarTwirl.swapOp * Z).trace) / (d * ((d : ℂ) ^ 2 - 1))) •
+  (((d : ℂ) * Z.trace - (Rqc.swapOp * Z).trace) / (d * ((d : ℂ) ^ 2 - 1))) •
       (1 : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ) +
-    (((d : ℂ) * (HaarTwirl.swapOp * Z).trace - Z.trace) / (d * ((d : ℂ) ^ 2 - 1))) • HaarTwirl.swapOp
+    (((d : ℂ) * (Rqc.swapOp * Z).trace - Z.trace) / (d * ((d : ℂ) ^ 2 - 1))) • Rqc.swapOp
 
 private theorem rhs_add (Z Z' : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ) :
     rhs (Z + Z') = rhs Z + rhs Z' := by
@@ -49,13 +49,13 @@ private theorem rhs_add (Z Z' : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ) :
   ring
 
 private theorem rhs_kronecker (hd : 2 ≤ d) (A B : Matrix (Fin d) (Fin d) ℂ) :
-    NoisyA.twirl2g A B = rhs (A ⊗ₖ B) := by
-  have hS : (HaarTwirl.swapOp * (A ⊗ₖ B)).trace = (A * B).trace := by
-    simp only [Matrix.trace, Matrix.diag, Matrix.mul_apply, HaarTwirl.swapOp, Matrix.of_apply,
+    Rqc.twirl2g A B = rhs (A ⊗ₖ B) := by
+  have hS : (Rqc.swapOp * (A ⊗ₖ B)).trace = (A * B).trace := by
+    simp only [Matrix.trace, Matrix.diag, Matrix.mul_apply, Rqc.swapOp, Matrix.of_apply,
       Fintype.sum_prod_type, Matrix.kronecker_apply]
     simp [ite_and, Finset.sum_ite_eq, mul_comm]
     exact Finset.sum_comm
-  rw [NoisyA.twirl2g_eq A B hd, rhs, hS, Matrix.trace_kronecker]
+  rw [Rqc.twirl2g_eq A B hd, rhs, hS, Matrix.trace_kronecker]
 
 private theorem twirl_fin (hd : 2 ≤ d) (Z : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ)
     (a b : Fin d × Fin d) :
@@ -66,7 +66,7 @@ private theorem twirl_fin (hd : 2 ≤ d) (Z : Matrix (Fin d × Fin d) (Fin d × 
       Integrable (fun u : U d => (((u : Matrix (Fin d) (Fin d) ℂ) ⊗ₖ
         (u : Matrix (Fin d) (Fin d) ℂ)) * Z * ((u : Matrix (Fin d) (Fin d) ℂ) ⊗ₖ
         (u : Matrix (Fin d) (Fin d) ℂ))ᴴ) a b) (haar : Measure (U d)) := fun Z a b =>
-    HaarTwirl.integrable_entry _ (continuous_conj_two _ HaarTwirl.continuous_coe Z) a b
+    Rqc.integrable_entry _ (continuous_conj_two _ Rqc.continuous_coe Z) a b
   induction Z using Matrix.induction_on' generalizing a b with
   | h_zero =>
     have h : rhs (0 : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ) = 0 := by
@@ -85,7 +85,7 @@ private theorem twirl_fin (hd : 2 ≤ d) (Z : Matrix (Fin d × Fin d) (Fin d × 
       by_cases h1 : p1 = i <;> by_cases h2 : p2 = j <;> by_cases h3 : q1 = k <;>
         by_cases h4 : q2 = l <;> simp [h1, h2, h3, h4]
     rw [hZ, ← rhs_kronecker hd]
-    show _ = ∫ U : U d, _ ∂HaarTwirl.haarU
+    show _ = ∫ u : U d, _ ∂(Rqc.haarU (d := d))
     refine integral_congr_ae (Filter.Eventually.of_forall fun u => ?_)
     simp only [Matrix.conjTranspose_kronecker]
     rw [Matrix.mul_kronecker_mul, Matrix.mul_kronecker_mul]
@@ -102,11 +102,11 @@ theorem twirl_general (e : ι ≃ Fin d) (hd : 2 ≤ d) (Z : Matrix (ι × ι) (
   let E : ι × ι ≃ Fin d × Fin d := Equiv.prodCongr e e
   let Z' : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ := Z.submatrix E.symm E.symm
   have hZ : Z = Z'.submatrix E E := by ext x y; simp [Z']
-  have hS : swapIdx ι = HaarTwirl.swapOp.submatrix E E := by
+  have hS : swapIdx ι = Rqc.swapOp.submatrix E E := by
     ext x y
-    simp [swapIdx, HaarTwirl.swapOp, E]
+    simp [swapIdx, Rqc.swapOp, E]
   have htr : Z.trace = Z'.trace := by rw [hZ]; exact trace_submatrix_equiv' E Z'
-  have htrS : (swapIdx ι * Z).trace = (HaarTwirl.swapOp * Z').trace := by
+  have htrS : (swapIdx ι * Z).trace = (Rqc.swapOp * Z').trace := by
     rw [hS, hZ, Matrix.submatrix_mul_equiv]
     exact trace_submatrix_equiv' E _
   have hconj : ∀ u : U d, (let V := (u : Matrix (Fin d) (Fin d) ℂ).submatrix e e
@@ -133,7 +133,7 @@ theorem twirl_general (e : ι ≃ Fin d) (hd : 2 ≤ d) (Z : Matrix (ι × ι) (
 theorem twirl_integrable (e : ι ≃ Fin d) (Z : Matrix (ι × ι) (ι × ι) ℂ) (a b : ι × ι) :
     Integrable (fun u : U d => (let V := (u : Matrix (Fin d) (Fin d) ℂ).submatrix e e
       (V ⊗ₖ V) * Z * (V ⊗ₖ V)ᴴ) a b) (haar : Measure (U d)) :=
-  HaarTwirl.integrable_entry _ (continuous_conj_two _
-    (HaarTwirl.continuous_coe.matrix_submatrix e e) Z) a b
+  Rqc.integrable_entry _ (continuous_conj_two _
+    (Rqc.continuous_coe.matrix_submatrix e e) Z) a b
 
 end BlockEquilibration
