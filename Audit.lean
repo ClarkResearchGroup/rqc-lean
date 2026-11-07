@@ -3,6 +3,14 @@ import EntropyRates
 import Noisy
 import PcgLean
 import BrickworkGap
+import BrauerLevels.Levels.Sharp
+import BrauerLevels.Config.Moment
+import BrauerLevels.Config.Jcomb
+import BrauerLevels.Config.Split
+import BrauerLevels.Generic.Basis
+import BrauerLevels.Generic.ClosedForm
+import BrauerLevels.SmallQ.Count
+import BrauerLevels.SmallQ.Generic
 
 /-!
 # Axiom audit (projects)
@@ -655,3 +663,109 @@ carry a `#print axioms` line in its own file, plus the PcgLean headline theorems
 #print axioms BrickworkGap.gramFormula
 #print axioms BrickworkGap.lemma28Labels
 #print axioms BrickworkGap.not_linearIndependent_permState
+
+-- BrauerLevels/Levels (note §1; statements in BrauerLevels/Levels/Statement.lean)
+#print axioms BrauerLevels.jEqSpan
+#print axioms BrauerLevels.jAntitone
+#print axioms BrauerLevels.jBot
+#print axioms BrauerLevels.levelPartTop
+#print axioms BrauerLevels.levelPartsOrthDecomp
+#print axioms BrauerLevels.topLevelChar
+#print axioms BrauerLevels.admissibleAdd
+#print axioms BrauerLevels.admissibleComp
+#print axioms BrauerLevels.admissibleSmul
+#print axioms BrauerLevels.admissibleAdjoint
+#print axioms BrauerLevels.levelsInvariant
+#print axioms BrauerLevels.levelPartsInvariant
+#print axioms BrauerLevels.topInvariant
+#print axioms BrauerLevels.quotientTop
+#print axioms BrauerLevels.levelPartCharpolyDvd
+#print axioms BrauerLevels.levelPartCharpolyDvdSharp
+#print axioms BrauerLevels.charpolyProd
+#print axioms BrauerLevels.specSubset
+#print axioms BrauerLevels.newSpecSubset
+#print axioms BrauerLevels.rootMultiplicityTop
+
+-- BrauerLevels/Config/Moment.lean (note §2.1; statements in BrauerLevels/Config/MomentStatement.lean)
+#print axioms BrauerLevels.operatorTower_A2
+#print axioms BrauerLevels.conjUAdmissible
+#print axioms BrauerLevels.momentFinAdmissible
+#print axioms BrauerLevels.momentAdmissible
+#print axioms BrauerLevels.momentNewEigenvalues
+#print axioms BrauerLevels.momentRootMultiplicityTop
+#print axioms BrauerLevels.opTop_eq
+#print axioms BrauerLevels.operatorTower_admissible
+#print axioms BrauerLevels.opAdmissibleOne
+#print axioms BrauerLevels.opAdmissibleAdd
+#print axioms BrauerLevels.opAdmissibleComp
+#print axioms BrauerLevels.opAdmissibleSmul
+#print axioms BrauerLevels.opNewEigenvalues
+#print axioms BrauerLevels.opRootMultiplicityTop
+#print axioms BrauerLevels.momentFinNewEigenvalues
+#print axioms BrauerLevels.momentFinRootMultiplicityTop
+
+-- BrauerLevels/Config/{Tower,Jcomb,Split}.lean (note §2–3; statements in BrauerLevels/Config/Statement.lean)
+#print axioms BrauerLevels.configObligationsHold
+#print axioms BrauerLevels.configA2
+#print axioms BrauerLevels.configTrEq
+#print axioms BrauerLevels.configTrPtrace
+#print axioms BrauerLevels.configInnerIota
+#print axioms BrauerLevels.configIotaInjective
+#print axioms BrauerLevels.configJcomb
+#print axioms BrauerLevels.configJOne
+#print axioms BrauerLevels.configTop
+#print axioms BrauerLevels.configPadm
+#print axioms BrauerLevels.splitProjComm
+#print axioms BrauerLevels.splitSupInf
+#print axioms BrauerLevels.splitOrth
+#print axioms BrauerLevels.splitActive
+#print axioms BrauerLevels.splitActiveImage
+#print axioms BrauerLevels.splitPImage
+#print axioms BrauerLevels.splitKill
+#print axioms BrauerLevels.splitAlgebra
+#print axioms BrauerLevels.wEqSpan
+#print axioms BrauerLevels.uEqSpan
+
+-- BrauerLevels/Generic (note §4, Theorem 4.1; statements in BrauerLevels/Generic/Statement.lean)
+#print axioms BrauerLevels.genericF2
+#print axioms BrauerLevels.genericDual
+#print axioms BrauerLevels.genericBasisA
+#print axioms BrauerLevels.genericProjDual
+#print axioms BrauerLevels.genericBlockCfg
+#print axioms BrauerLevels.genericGramOne
+#print axioms BrauerLevels.genericGramBlock
+#print axioms BrauerLevels.genericClosedForm
+#print axioms BrauerLevels.genericClosedFormBeta
+#print axioms BrauerLevels.genericY
+#print axioms BrauerLevels.genericSum
+#print axioms BrauerLevels.genericBasisBeta
+#print axioms BrauerLevels.genericKernel
+#print axioms BrauerLevels.genericEquivariance
+
+-- BrauerLevels/SmallQ (note §5, q < t; statements in BrauerLevels/SmallQ/Statement.lean)
+#print axioms BrauerLevels.evInjective
+#print axioms BrauerLevels.evRange
+#print axioms BrauerLevels.gramKron
+#print axioms BrauerLevels.evTop
+#print axioms BrauerLevels.evKernel
+#print axioms BrauerLevels.strataSup
+#print axioms BrauerLevels.strataActive
+#print axioms BrauerLevels.strataKernel
+#print axioms BrauerLevels.evBlockInjective
+#print axioms BrauerLevels.evBlockRange
+#print axioms BrauerLevels.evBlockStratum
+#print axioms BrauerLevels.blockGramKron
+#print axioms BrauerLevels.noGoMobius
+#print axioms BrauerLevels.noGoMobiusKernel
+#print axioms BrauerLevels.adaptedOfStrata
+#print axioms BrauerLevels.siteDim
+#print axioms BrauerLevels.siteDisjointLeft
+#print axioms BrauerLevels.siteDisjointRight
+#print axioms BrauerLevels.siteNoAdapted
+#print axioms BrauerLevels.avoidCountLt
+#print axioms BrauerLevels.siteNoAdaptedF3
+#print axioms BrauerLevels.siteDimLtF3
+#print axioms BrauerLevels.catalanIneq
+
+-- BrauerLevels/SmallQ/Generic (Prop. strata (c), q ≥ t; statement in BrauerLevels/SmallQ/GenericStatement.lean)
+#print axioms BrauerLevels.strataGeneric
