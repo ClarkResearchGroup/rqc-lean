@@ -1,0 +1,66 @@
+1 theorem L156-162 thm:gap_t_leq_q
+2 theorem L165-171 thm:upper_bound
+3 corollary L189-199 (no label)
+4 corollary L202-212 corollary:depth_bound_upper_lower
+5 theorem L216-222 thm:gap_finite_N
+6 definition L235-245 (no label)
+7 definition L249-252 def:spectral_gap
+8 definition L256-262 def:atd
+9 definition L303-306 def:1d_brickwork_v2
+10 definition L307-310 def:staircase_v2
+11 lemma L314-317 lemma:brickwork_is_staircase
+12 lemma L345-351 lemma:projector_redundancy
+13 lemma L362-365 lemma:mu_bound
+14 corollary L392-398 lemma:commutation_relations
+15 lemma L411-418 (no label)
+16 corollary L445-452 corollary:gate_bound
+17 lemma L468-470 (no label)
+18 lemma L475-478 lemma:gershgorin_block_bound
+19 theorem L495-505 thm:staircase_to_single
+20 definition L512-521 (no label)
+21 lemma L523-527 lemma:symmetry
+22 lemma L541-552 lemma:gate_t_blindness
+23 corollary L557-561 corollary:gate_t_blindness
+24 corollary L562-565 corollary:
+25 lemma L568-570 (no label)
+26 theorem L577-591 thm:eigenstate_independence
+27 definition L599-604 def:deranged
+28 lemma L608-610 (no label)
+29 corollary L624-639 corollary:deranged_block_eigvals
+30 lemma L645-651 lemma:K_m_bounded_by_deranged
+31 lemma L667-670 lemma:deranged_symmetry
+32 definition L675-681 (no label)
+33 corollary L683-685 (no label)
+34 theorem L693-704 thm:coderanged_characterization
+35 lemma L734-745 lemma:isotype_basis
+36 lemma L754-773 lemma:main_product
+37 theorem L817-821 thm:eigval_t2
+38 theorem L872-878 thm:eigval_t_leq_q
+39 lemma L898-904 lemma:analytic_bound
+40 lemma L913-918 lemma:numerical_bound
+41 lemma L923-935 lemma:Kbound_t34
+42 lemma L946-951 lemma:weingarten_bound
+43 lemma L954-963 lemma:dc_bound
+44 lemma L967-973 lemma:dt_bound_analytic
+45 lemma L975-980 lemma:dt_bound_numerical
+46 lemma L1001-1020 lemma:elementwise_hbound
+47 definition L1048-1053 (no label)
+48 definition L1055-1060 (no label)
+49 lemma L1062-1068 lemma:diamond_norm_to_frame_potential
+50 lemma L1075-1079 lemma:brickwork_is_quasihermitian
+51 lemma L1117-1123 lemma:frame_potential_from_eigenvalue
+52 lemma L1140-1144 lemma:brickwork_power_gap
+53 lemma L1150-1153 lemma:hermitianized_brickwork_is_staircase
+54 theorem L1162-1173 thm:depth_from_eigval
+55 lemma L1217-1223 eq:ell_exact_value
+56 theorem L1272-1275 thm:block_norm_bound
+57 lemma L1363-1372 lemma:pr_properties
+58 lemma L1481-1487 lemma:coset_decomposition
+59 lemma L1611-1621 lemma:X_properties
+60 lemma L1812-1817 lemma:derangement_polynomial_productform
+61 lemma L1904-1917 lemma:derangement_polynomial_matrixform
+62 lemma L1934-1944 lemma:derangement_rearrangement
+63 lemma L1982-1988 lemma:derangement_Gbound
+64 lemma L2056-2066 lemma:derangement_cbound
+65 lemma L2103-2108 (no label)
+66 lemma L2220-2232 lemma:special_t2_blockbound

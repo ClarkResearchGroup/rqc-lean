@@ -1,5 +1,5 @@
 name = "rqc_lean"
-defaultTargets = ["RqcLean", "ExactEntropy", "EntropyRates", "Noisy", "PcgLean"]
+defaultTargets = ["RqcLean", "ExactEntropy", "EntropyRates", "Noisy", "PcgLean", "BrickworkGap"]
 
 # NOTE: ExactEntropy was developed against Lean 4.34.0-rc2 / Mathlib 403547f,
 # PcgLean against Mathlib v4.34.0. Unified here on the ExactEntropy pin; all five libraries
@@ -25,6 +25,10 @@ name = "Noisy"
 
 [[lean_lib]]
 name = "PcgLean"
+
+# arXiv 2411.13739 (Allen, Belkin, Clark): spectral gap of the 1D brickwork. See `BrickworkGap/README.md`.
+[[lean_lib]]
+name = "BrickworkGap"
 
 # Side project, not on the main line of the repo: relative-error equilibration in connected blocks.
 # Not a default target: `lake build BlockEquilibration`.

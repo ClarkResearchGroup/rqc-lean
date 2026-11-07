@@ -2,6 +2,7 @@ import ExactEntropy
 import EntropyRates
 import Noisy
 import PcgLean
+import BrickworkGap
 
 /-!
 # Axiom audit (projects)
@@ -642,3 +643,15 @@ carry a `#print axioms` line in its own file, plus the PcgLean headline theorems
 #print axioms PCG.thm11
 #print axioms PCG.thm11_of_cert
 #print axioms PCG.thm11_q2
+
+-- BrickworkGap/Coderanged/Proof.lean (arXiv 2411.13739)
+#print axioms BrickworkGap.theorem34
+#print axioms BrickworkGap.lemma59
+#print axioms BrickworkGap.corollary33
+#print axioms BrickworkGap.lemma28
+#print axioms BrickworkGap.weingartenInv
+#print axioms BrickworkGap.weingartenExistsUnique
+#print axioms BrickworkGap.permStatesLinearIndependent
+#print axioms BrickworkGap.gramFormula
+#print axioms BrickworkGap.lemma28Labels
+#print axioms BrickworkGap.not_linearIndependent_permState
