@@ -3,6 +3,7 @@ import BrauerLevels.PermDefs
 import BrauerLevels.Levels.Statement
 import BrauerLevels.Config.Defs
 import BrauerLevels.Config.Statement
+import BrauerLevels.Generic.Statement
 import BrickworkGap.Coderanged.Statement
 
 /-!
@@ -39,8 +40,9 @@ and `SmallQ/Count.lean` (Prop. site).
 
 * `ev q t` (L296): `ev v c = ⟨|c⟩, v⟩` on `permSpan q t`; `gramRange q t`, the range of the Gram matrix;
   `coderanged0 N t` `= R_0 = {c ∈ R : π(c) = 0̂}` (L297).
-* `hatU q t π = ∑_{σ > π} 𝒮_σ`, `hatY q hq t π = (𝒮_π ∩ T) ⊖ (Û_π ∩ T)` (L305); `blockCfgS π ρ`, the
-  configuration `c_ρ` equal to `ρ_B` on the block `B` (L242, L308); `evBlock q t π` (L308).
+* `hatY q hq t π = (𝒮_π ∩ T) ⊖ (U_π ∩ T)` (L305), with `U_π = genU q t π` from
+  `Generic/Statement.lean`; `evBlock q t π` (L308), built from the configuration `blockCfg π ρ` of
+  `Generic/Statement.lean` (L242).
 * `Pair N` (pairs `x < y`), `pairS e`, `veeF F` `= ∨F`, `HypH` (hypothesis (H), L325), `dMob`
   `= d^M` (L327).
 * `Uab q t a b = span{[σ] : σ b = a}` (one site, L343); `HasDecSubseq`, `avoidCount` (L361).
@@ -113,15 +115,11 @@ def EvKernel : Prop :=
 
 /-! ### Proposition strata (L304–321) -/
 
-/-- `Û_π = U_π = ∑_{σ > π} 𝒮_σ` (L246, L305). -/
-def hatU (q : Fin N → ℕ) (t : ℕ) (π : Setoid (Fin N)) : Submodule ℂ (permSpan q t) :=
-  ⨆ σ ∈ {σ | π < σ}, configS q t σ
-
 /-- `Ŷ_π = (𝒮_π ∩ T) ⊖ (U_π ∩ T)` (L305). -/
 def hatY (q : Fin N → ℕ) (hq : ConfigObligations q) (t : ℕ) (π : Setoid (Fin N)) :
     Submodule ℂ (permSpan q t) :=
   (configS q t π ⊓ (configTower q hq).top t) ⊓
-    Submodule.orthogonal (𝕜 := ℂ) (E := permSpan q t) (hatU q t π ⊓ (configTower q hq).top t)
+    Submodule.orthogonal (𝕜 := ℂ) (E := permSpan q t) (genU q t π ⊓ (configTower q hq).top t)
 
 /-- **Prop. strata (a)** (L307): `𝒮_π ∩ T = ∑_{σ ≥ π} Ŷ_σ`. -/
 def StrataSup : Prop :=
@@ -137,14 +135,10 @@ def StrataActive : Prop :=
 def StrataKernel : Prop :=
   ∀ (q : Fin N → ℕ) (hq : ConfigObligations q) (t : ℕ), configK q hq t = hatY q hq t ⊥
 
-/-- The configuration `c_ρ` equal to `ρ_B` on each block `B` of `π` (L242). -/
-def blockCfgS {t : ℕ} (π : Setoid (Fin N)) (ρ : Quotient π → Perm (Fin t)) : Fin N → Perm (Fin t) :=
-  fun x => ρ (Quotient.mk π x)
-
 /-- `ev_π(v)(ρ) = ⟨[c_ρ], v⟩` (L308). -/
 def evBlock (q : Fin N → ℕ) (t : ℕ) (π : Setoid (Fin N)) :
     permSpan q t →ₗ[ℂ] ((Quotient π → Perm (Fin t)) → ℂ) where
-  toFun v ρ := inner ℂ (permStateN q t (blockCfgS π ρ)) (v : Hilb q t)
+  toFun v ρ := inner ℂ (permStateN q t (blockCfg π ρ)) (v : Hilb q t)
   map_add' v w := funext fun c => by simp
   map_smul' a v := funext fun c => by simp
 
@@ -154,7 +148,7 @@ open Classical in
 product of the ranges is not formalized). -/
 def blockGramRange (q : Fin N → ℕ) (t : ℕ) (π : Setoid (Fin N)) :
     Submodule ℂ ((Quotient π → Perm (Fin t)) → ℂ) :=
-  LinearMap.range (Matrix.toLin' (Matrix.gram ℂ fun ρ => permStateN q t (blockCfgS π ρ)))
+  LinearMap.range (Matrix.toLin' (Matrix.gram ℂ fun ρ => permStateN q t (blockCfg π ρ)))
 
 open Classical in
 /-- **Prop. strata (b)**, proof (L242, L316): the block Gram matrix is (entrywise) the Kronecker product
@@ -162,7 +156,7 @@ open Classical in
 `q^{-t/2}`-per-site normalization: `∏_{x ∈ B} qₓ^{cyc - t} = q_B^{cyc - t}`. -/
 def BlockGramKron : Prop :=
   ∀ (q : Fin N → ℕ) (t : ℕ) (π : Setoid (Fin N)),
-    Matrix.gram ℂ (fun ρ : Quotient π → Perm (Fin t) => permStateN q t (blockCfgS π ρ)) =
+    Matrix.gram ℂ (fun ρ : Quotient π → Perm (Fin t) => permStateN q t (blockCfg π ρ)) =
       Matrix.of fun ρ ρ' => ∏ B : Quotient π,
         gram1 (∏ x ∈ Finset.univ.filter (fun x => Quotient.mk π x = B), q x) t (ρ B) (ρ' B)
 
@@ -180,7 +174,7 @@ the range of the block Gram matrix. -/
 def EvBlockStratum : Prop :=
   ∀ (q : Fin N → ℕ) (hq : ConfigObligations q) (t : ℕ) (π : Setoid (Fin N)),
     (hatY q hq t π).map (evBlock q t π) = blockGramRange q t π ⊓
-      vanishingOn {ρ | ¬ (blockCfgS π ρ ∈ coderanged N t ∧ coinc (blockCfgS π ρ) = π)}
+      vanishingOn {ρ | ¬ (blockCfg π ρ ∈ coderanged N t ∧ coinc (blockCfg π ρ) = π)}
 
 /-! ### Proposition nogo (L323–340) -/
 

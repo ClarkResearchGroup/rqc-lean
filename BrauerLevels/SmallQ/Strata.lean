@@ -7,7 +7,7 @@ import BrickworkGap.Coderanged.GramFormula
 
 Proofs for `BrauerLevels/SmallQ/Statement.lean`; line numbers refer to `BrauerLevels/note/main.tex`.
 Valid for every integer `q : Fin N → ℕ`. Throughout `T = (configTower q hq).top t`,
-`Û_π = ∑_{σ > π} 𝒮_σ` and `Ŷ_π = (𝒮_π ∩ T) ⊖ (Û_π ∩ T)`.
+`U_π = ∑_{σ > π} 𝒮_σ` and `Ŷ_π = (𝒮_π ∩ T) ⊖ (U_π ∩ T)`.
 
 Main results:
 
@@ -16,7 +16,7 @@ Main results:
 * (b) `blockGramKron : BlockGramKron` (L316), `evBlockInjective : EvBlockInjective`, `evBlockRange : EvBlockRange`,
   `evBlockStratum : EvBlockStratum` (L316–319).
 
-Intermediate facts: `SmallQ.hatY_eq` (`Ŷ_π = (𝒮_π ∩ T) ∩ Û_πᗮ`, since `Û_π` is `P_T`-invariant, L319),
+Intermediate facts: `SmallQ.hatY_eq` (`Ŷ_π = (𝒮_π ∩ T) ∩ U_πᗮ`, since `U_π` is `P_T`-invariant, L319),
 `SmallQ.mem_top_iff_of_mem_S` (for `v ∈ 𝒮_π`: `v ∈ T` iff `⟨[c], v⟩ = 0` for all
 `c ∈ 𝒞(π) ∖ R`, L318), `SmallQ.cfgOf_eq_range` (`𝒞(π) = {c_ρ}`).
 -/
@@ -37,7 +37,7 @@ theorem configS_anti {π σ : Setoid (Fin N)} (h : π ≤ σ) : configS q t σ �
   Submodule.comap_mono (Submodule.span_mono (Set.image_mono fun c hc =>
     (mem_cfgOf_iff c).2 (h.trans ((mem_cfgOf_iff c).1 hc))))
 
-theorem hatU_le (π : Setoid (Fin N)) : hatU q t π ≤ configS q t π :=
+theorem genU_le (π : Setoid (Fin N)) : genU q t π ≤ configS q t π :=
   iSup₂_le fun _ hσ => configS_anti (le_of_lt hσ)
 
 theorem configS_bot : configS q t (⊥ : Setoid (Fin N)) = ⊤ := by
@@ -48,14 +48,14 @@ theorem configS_bot : configS q t (⊥ : Setoid (Fin N)) = ⊤ := by
   rw [S, this, Set.image_univ]
   exact v.2
 
-theorem configW_eq_hatU_bot : configW q t = hatU q t (⊥ : Setoid (Fin N)) :=
+theorem configW_eq_genU_bot : configW q t = genU q t (⊥ : Setoid (Fin N)) :=
   Submodule.map_injective_of_injective (Submodule.injective_subtype _)
     ((wEqSpan q t).trans (uEqSpan q t ⊥).symm)
 
-/-! ### `Ŷ_π = (𝒮_π ∩ T) ∩ Û_πᗮ` -/
+/-! ### `Ŷ_π = (𝒮_π ∩ T) ∩ U_πᗮ` -/
 
-theorem map_projT_hatU_le (π : Setoid (Fin N)) : (hatU q t π).map (projT hq t) ≤ hatU q t π := by
-  simp only [hatU, Submodule.map_iSup]
+theorem map_projT_genU_le (π : Setoid (Fin N)) : (genU q t π).map (projT hq t) ≤ genU q t π := by
+  simp only [genU, Submodule.map_iSup]
   exact iSup₂_mono fun σ _ => (map_projT_configS σ).trans inf_le_left
 
 /-- For a `P_T`-invariant `U`: `T ∩ (U ∩ T)ᗮ = T ∩ Uᗮ` (L319). -/
@@ -69,23 +69,23 @@ theorem topC_inf_orthC_inf {U : Submodule ℂ (permSpan q t)} (hU : U.map (projT
   exact Submodule.inner_right_of_mem_orthogonal (𝕜 := ℂ) (E := permSpan q t) hPw hv.2
 
 theorem hatY_eq (π : Setoid (Fin N)) :
-    hatY q hq t π = configS q t π ⊓ topC hq t ⊓ orthC (hatU q t π) := by
-  show configS q t π ⊓ topC hq t ⊓ orthC (hatU q t π ⊓ topC hq t) = _
-  rw [inf_assoc, topC_inf_orthC_inf (map_projT_hatU_le π), ← inf_assoc]
+    hatY q hq t π = configS q t π ⊓ topC hq t ⊓ orthC (genU q t π) := by
+  show configS q t π ⊓ topC hq t ⊓ orthC (genU q t π ⊓ topC hq t) = _
+  rw [inf_assoc, topC_inf_orthC_inf (map_projT_genU_le π), ← inf_assoc]
 
 /-! ### (a) -/
 
 theorem configS_inf_top_eq_sup (π : Setoid (Fin N)) :
-    configS q t π ⊓ topC hq t = (hatU q t π ⊓ topC hq t) ⊔ hatY q hq t π := by
+    configS q t π ⊓ topC hq t = (genU q t π ⊓ topC hq t) ⊔ hatY q hq t π := by
   have h := Submodule.sup_orthogonal_inf_of_hasOrthogonalProjection (𝕜 := ℂ) (E := permSpan q t)
-    (K₁ := hatU q t π ⊓ topC hq t) (K₂ := configS q t π ⊓ topC hq t)
-    (inf_le_inf_right _ (hatU_le π))
+    (K₁ := genU q t π ⊓ topC hq t) (K₂ := configS q t π ⊓ topC hq t)
+    (inf_le_inf_right _ (genU_le π))
   rw [← h]
   congr 1
   exact inf_comm _ _
 
-theorem hatU_inf_top (π : Setoid (Fin N)) :
-    hatU q t π ⊓ topC hq t = ⨆ σ ∈ {σ | π < σ}, (configS q t σ ⊓ topC hq t) :=
+theorem genU_inf_top (π : Setoid (Fin N)) :
+    genU q t π ⊓ topC hq t = ⨆ σ ∈ {σ | π < σ}, (configS q t σ ⊓ topC hq t) :=
   splitSupInf q hq t {σ | π < σ}
 
 theorem strataSup' (π : Setoid (Fin N)) :
@@ -93,7 +93,7 @@ theorem strataSup' (π : Setoid (Fin N)) :
   have : WellFoundedGT (Setoid (Fin N)) := Finite.to_wellFoundedGT
   induction π using WellFoundedGT.induction with
   | _ π ih =>
-    rw [configS_inf_top_eq_sup, hatU_inf_top]
+    rw [configS_inf_top_eq_sup, genU_inf_top]
     refine le_antisymm (sup_le (iSup₂_le fun σ hσ => ?_) ?_) (iSup₂_le fun ρ hρ => ?_)
     · rw [ih σ hσ]
       exact iSup₂_le fun ρ hρ => le_iSup₂_of_le (f := fun σ (_ : σ ∈ {σ | π ≤ σ}) => hatY q hq t σ)
@@ -117,7 +117,7 @@ theorem strataSup : StrataSup (N := N) := fun _ _ _ π => strataSup' π
 theorem strataActive : StrataActive (N := N) := by
   intro q hq t
   show topC hq t ⊓ configW q t = _
-  rw [configW_eq_hatU_bot, inf_comm, hatU_inf_top]
+  rw [configW_eq_genU_bot, inf_comm, genU_inf_top]
   refine le_antisymm (iSup₂_le fun σ hσ => ?_) (iSup₂_le fun ρ hρ => ?_)
   · rw [strataSup' σ]
     exact iSup₂_le fun ρ hρ => le_iSup₂_of_le (f := fun σ (_ : σ ∈ {σ : Setoid (Fin N) | ⊥ < σ}) =>
@@ -130,7 +130,7 @@ theorem strataActive : StrataActive (N := N) := by
 /-- **Prop. strata (a)** (L307): `K = Ŷ_{0̂}`. -/
 theorem strataKernel : StrataKernel (N := N) := by
   intro q hq t
-  rw [hatY_eq, configS_bot, top_inf_eq, ← configW_eq_hatU_bot]
+  rw [hatY_eq, configS_bot, top_inf_eq, ← configW_eq_genU_bot]
   rfl
 
 /-! ### (b) -/
@@ -139,25 +139,25 @@ namespace SmallQ
 
 variable {N : ℕ} {q : Fin N → ℕ} {t : ℕ}
 
-theorem blockCfgS_mem (π : Setoid (Fin N)) (ρ : Quotient π → Perm (Fin t)) :
-    blockCfgS π ρ ∈ cfgOf t π :=
+theorem blockCfg_mem (π : Setoid (Fin N)) (ρ : Quotient π → Perm (Fin t)) :
+    blockCfg π ρ ∈ cfgOf t π :=
   fun _ _ h => congrArg ρ (Quotient.sound h)
 
 /-- `𝒞(π) = {c_ρ : ρ ∈ S_t^π}` (L242). -/
 theorem cfgOf_eq_range (π : Setoid (Fin N)) :
-    cfgOf t π = Set.range (blockCfgS (t := t) π) := by
+    cfgOf t π = Set.range (blockCfg (t := t) π) := by
   refine Set.Subset.antisymm (fun c hc => ⟨Quotient.lift c fun x y h => hc x y h, rfl⟩) ?_
   rintro _ ⟨ρ, rfl⟩
-  exact blockCfgS_mem π ρ
+  exact blockCfg_mem π ρ
 
 theorem S_eq_span_range (π : Setoid (Fin N)) :
-    S q t π = Submodule.span ℂ (Set.range fun ρ => permStateN q t (blockCfgS π ρ)) := by
+    S q t π = Submodule.span ℂ (Set.range fun ρ => permStateN q t (blockCfg π ρ)) := by
   rw [S, cfgOf_eq_range, ← Set.range_comp]
   rfl
 
 theorem evBlock_eq_comp (π : Setoid (Fin N)) :
     evBlock q t π =
-      (innerEval fun ρ => permStateN q t (blockCfgS π ρ)).comp (permSpan q t).subtype := rfl
+      (innerEval fun ρ => permStateN q t (blockCfg π ρ)).comp (permSpan q t).subtype := rfl
 
 theorem map_subtype_configS (π : Setoid (Fin N)) :
     (configS q t π).map (permSpan q t).subtype = S q t π := by
@@ -213,9 +213,9 @@ end SmallQ
 /-- **Prop. strata (b)** (L308, L316): `ev_π` is injective on `𝒮_π`. -/
 theorem evBlockInjective : EvBlockInjective (N := N) := by
   intro q t π v hv w hw h
-  have hv' : (v : Hilb q t) ∈ Submodule.span ℂ (Set.range fun ρ => permStateN q t (blockCfgS π ρ)) := by
+  have hv' : (v : Hilb q t) ∈ Submodule.span ℂ (Set.range fun ρ => permStateN q t (blockCfg π ρ)) := by
     rw [← S_eq_span_range]; exact hv
-  have hw' : (w : Hilb q t) ∈ Submodule.span ℂ (Set.range fun ρ => permStateN q t (blockCfgS π ρ)) := by
+  have hw' : (w : Hilb q t) ∈ Submodule.span ℂ (Set.range fun ρ => permStateN q t (blockCfg π ρ)) := by
     rw [← S_eq_span_range]; exact hw
   exact Subtype.ext (injOn_innerEval_span _ hv' hw' h)
 
@@ -231,18 +231,18 @@ theorem evBlockRange : EvBlockRange (N := N) := by
 theorem evBlockStratum : EvBlockStratum (N := N) := by
   intro q hq t π
   have hY : hatY q hq t π = configS q t π ⊓ (vanishingOn
-      {ρ | ¬ (blockCfgS π ρ ∈ coderanged N t ∧ coinc (blockCfgS π ρ) = π)}).comap (evBlock q t π) := by
+      {ρ | ¬ (blockCfg π ρ ∈ coderanged N t ∧ coinc (blockCfg π ρ) = π)}).comap (evBlock q t π) := by
     rw [hatY_eq]
     ext v
     simp only [Submodule.mem_inf, Submodule.mem_comap]
     constructor
     · rintro ⟨⟨hS, hT⟩, hU⟩
       refine ⟨hS, fun ρ hρ => ?_⟩
-      have hle : π ≤ coinc (blockCfgS π ρ) := (mem_cfgOf_iff _).1 (blockCfgS_mem π ρ)
-      by_cases hR : blockCfgS π ρ ∈ coderanged N t
-      · have hlt : π < coinc (blockCfgS π ρ) := lt_of_le_of_ne hle fun h => hρ ⟨hR, h.symm⟩
+      have hle : π ≤ coinc (blockCfg π ρ) := (mem_cfgOf_iff _).1 (blockCfg_mem π ρ)
+      by_cases hR : blockCfg π ρ ∈ coderanged N t
+      · have hlt : π < coinc (blockCfg π ρ) := lt_of_le_of_ne hle fun h => hρ ⟨hR, h.symm⟩
         exact (mem_orthC_iff (uEqSpan q t π) v).1 hU _ hlt
-      · exact (mem_top_iff_of_mem_S hq hS).1 hT _ (blockCfgS_mem π ρ) hR
+      · exact (mem_top_iff_of_mem_S hq hS).1 hT _ (blockCfg_mem π ρ) hR
     · rintro ⟨hS, h⟩
       refine ⟨⟨hS, (mem_top_iff_of_mem_S hq hS).2 fun c hc hR => ?_⟩,
         (mem_orthC_iff (uEqSpan q t π) v).2 fun c hc => ?_⟩
@@ -264,14 +264,14 @@ theorem blockGramKron : BlockGramKron (N := N) := by
   classical
   intro q t π
   ext ρ ρ'
-  have h := congrFun (congrFun (gramKron q t) (blockCfgS π ρ)) (blockCfgS π ρ')
+  have h := congrFun (congrFun (gramKron q t) (blockCfg π ρ)) (blockCfg π ρ')
   simp only [Matrix.gram_apply, Matrix.of_apply] at h ⊢
   rw [h, ← Finset.prod_fiberwise Finset.univ (Quotient.mk π)]
   refine Finset.prod_congr rfl fun B _ => ?_
   have hB : ∀ x ∈ Finset.univ.filter (fun x => Quotient.mk π x = B),
-      gram1 (q x) t (blockCfgS π ρ x) (blockCfgS π ρ' x) = gram1 (q x) t (ρ B) (ρ' B) := by
+      gram1 (q x) t (blockCfg π ρ x) (blockCfg π ρ' x) = gram1 (q x) t (ρ B) (ρ' B) := by
     intro x hx
-    simp only [blockCfgS, (Finset.mem_filter.1 hx).2]
+    simp only [blockCfg, (Finset.mem_filter.1 hx).2]
   rw [Finset.prod_congr rfl hB]
   simp only [SmallQ.gram1_eq_pow, Nat.cast_prod, Finset.prod_div_distrib, Finset.prod_pow]
 

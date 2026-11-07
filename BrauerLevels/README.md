@@ -17,7 +17,7 @@ target (`lake build BrauerLevels`); headline axioms are printed by `lake build A
 | Configuration model: cycle identity, `ι`/`Tr`, `P_π`, Lemma 2.4 (levels by matchings), Prop. 3.1 | §2–3 | `Config/` |
 | Block-adapted basis, Theorem 4.1 | §4 | `Generic/` |
 | `q < t`: evaluation picture, strata, no-go results | §5 | `SmallQ/` |
-| Prop. strata (c): `Ŷ_π = Y_π` for `q ≥ t` (joins §4 and §5) | §5 | `SmallQ/GenericStatement.lean`, `SmallQ/Generic.lean` |
+| Prop. strata (c): `Ŷ_π = Y_π` for `q ≥ t` (joins §4 and §5; §5 reuses §4's `genU`, `blockCfg`) | §5 | `SmallQ/GenericStatement.lean`, `SmallQ/Generic.lean` |
 
 Each part has a `Statement.lean` that imports only Mathlib, `PermDefs.lean`, other Statement files and
 `BrickworkGap/Coderanged/Statement.lean`; it is the audit surface. Headline theorems go into
@@ -63,6 +63,3 @@ tensor product of ranges; the restriction of Prop. split to isotypic components;
 and the `[μ,ν]` labels (L277–288, numerically verified only); the Remark on `e_ab` after Lemma Jcomb
 (L203–205, beyond its first equality `ConfigTop`); the Remark after Thm. 1.5 (L109); the numerical
 facts at `q = 2` (L374–389); the irreducibility conjecture.
-
-Duplicate names to merge later: `blockCfgS` (§5) and `blockCfg` (§4) have the same body
-(`StrataGeneric` records this), as do `hatU` and `genU`.
