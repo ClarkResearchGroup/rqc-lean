@@ -1,5 +1,7 @@
 # Renames of the restructuring of 2026-10-24
 
+> Since 2026-11-07 the project libraries live in group folders (`Monitored/{ExactEntropy,EntropyRates,Noisy}/`, `SecondMoment/{PcgLean,BlockEquilibration}/`, `HigherMoment/{BrickworkGap,BrauerLevels}/`; see `README.md`, "Folder layout"). Paths below predate that move: read `ExactEntropy/X` as `Monitored/ExactEntropy/X`, and so on.
+
 The restructuring (owner decisions 1 to 3 of 2026-10-24, `INVENTORY.md` items 11 and 16) did three things, in four commits on top of `976ea26`:
 
 1. **C1 (`3bd27f5`) and C2 (`2d97cd2`): a fifth library.** The rate notes `Rate`, `Rate2`, `Rate3`, `Rate4`, `Final`, the two concentration proofs `ConcProof`, `ConcProof2` and `Tools/DiagMomentClosedForms` (64 modules) moved from `ExactEntropy/` to the new leaf library `EntropyRates/`; `ExactEntropy/Proof.lean` was split (Theorems 1 and 2 stay, Theorems 3, 3′ and 4 are in `EntropyRates/Proof.lean`). Three modules that the rest of `ExactEntropy` needs stayed (`OneStep/Pivots`, `Fluct/EntropyBounds`, `Analysis/DBounds`) and three new modules cut the dependency (`OneStep/Zeta3`, `MainCleanAll`, and the core module `RqcLean/Spectral/PartitionPivots`).

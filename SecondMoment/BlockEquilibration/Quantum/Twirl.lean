@@ -89,7 +89,6 @@ private theorem twirl_fin (hd : 2 ≤ d) (Z : Matrix (Fin d × Fin d) (Fin d × 
     refine integral_congr_ae (Filter.Eventually.of_forall fun u => ?_)
     simp only [Matrix.conjTranspose_kronecker]
     rw [Matrix.mul_kronecker_mul, Matrix.mul_kronecker_mul]
-    rfl
 
 /-- For `2 ≤ d`: `∫ (V ⊗ V) Z (V ⊗ V)† dV = x·1 + y·SWAP`, with `V` a Haar unitary read through
 `e : ι ≃ Fin d`, `x = (d tr Z - tr(SWAP Z))/(d(d²-1))` and `y = (d tr(SWAP Z) - tr Z)/(d(d²-1))`. -/

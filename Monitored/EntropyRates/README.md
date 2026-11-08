@@ -1,6 +1,6 @@
 # `EntropyRates` — sharper rates for the mean entropy, and concentration
 
-`EntropyRates` is a **leaf library**: it imports `RqcLean` (the core, namespace `Rqc`; `../RqcLean/README.md`) and `ExactEntropy`
+`EntropyRates` is a **leaf library**: it imports `RqcLean` (the core, namespace `Rqc`; `../../RqcLean/README.md`) and `ExactEntropy`
 (`../ExactEntropy/README.md`), and nothing imports it except the two audit files `Audit.lean` and `HeadlineAudit.lean`
 (`grep -rn "import EntropyRates" RqcLean ExactEntropy Noisy PcgLean` is empty). It has 65 files and 18.9k lines
 (the root file `EntropyRates.lean` is not counted); its import closure is 200 modules, 65 here, 71 in `ExactEntropy` and 64 in the core.
@@ -114,5 +114,5 @@ lake build Audit HeadlineAudit   # axioms of every theorem above (non-default ta
 ```
 
 A scratch file that checks the moved theorems must start with `import EntropyRates` (`import ExactEntropy` alone does not see
-`theorem3`, `theorem3'`, `theorem4`, `theoremConc`, `theoremConc2`, `Main.main_eps2`, ...). `../docs/RENAMES.md` maps the old module paths and
+`theorem3`, `theorem3'`, `theorem4`, `theoremConc`, `theoremConc2`, `Main.main_eps2`, ...). `../../docs/RENAMES.md` maps the old module paths and
 namespaces (`ExactEntropy/Rate*/`, `ExactEntropy/Final/`, `Rate`, `Rate2`, `Rate3`, `Rate4`, `Final`) to the ones used here.

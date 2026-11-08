@@ -9,7 +9,7 @@ spectral gap for random quantum circuits and implications for t-design depths*, 
 - `PAPER_MAP.md` is the dependency map of the whole paper, with the list of issues found in it.
 
 Each part has a `Statement.lean` (imports only Mathlib, the audit surface) and a `Proof.lean`.
-Headline theorems are listed in `../Audit.lean`.
+Headline theorems are listed in `../../Audit.lean`.
 
 ## Formalized
 

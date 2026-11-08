@@ -21,7 +21,7 @@ target (`lake build BrauerLevels`); headline axioms are printed by `lake build A
 
 Each part has a `Statement.lean` that imports only Mathlib, `PermDefs.lean`, other Statement files and
 `BrickworkGap/Coderanged/Statement.lean`; it is the audit surface. Headline theorems go into
-`../Audit.lean`.
+`../../Audit.lean`.
 
 ## Design decisions
 

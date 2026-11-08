@@ -1,6 +1,6 @@
 # `ExactEntropy` — entropy of the random walk `W_t = U_t B ⋯ U_1 B`
 
-`ExactEntropy` is a project library on top of the core `RqcLean` (namespace `Rqc`; `../RqcLean/README.md`): 90 files,
+`ExactEntropy` is a project library on top of the core `RqcLean` (namespace `Rqc`; `../../RqcLean/README.md`): 90 files,
 20.0k lines, of which `Tools/` is 9 files and 2.7k lines. `U_i` are i.i.d. Haar on `U(d)`, `B` is a fixed `d × d` matrix with `tr B†B = d`, `X_t = W_t†W_t`, and the entropy
 `S_t` is that of the normalised spectrum of `X_t`. The library proves the mean of `S_t` to `O(1/d)` (Theorems 1 and 2), bounds its
 variance in three generations, derives the log-free concentration bound and the qualitative Theorem 1. The second-order mean
@@ -59,9 +59,9 @@ On the process: `Main.main_clean`, `Main.main_explicit`, `Main.main_explicit_ful
   `EntropyRates`, which imports `ExactEntropy` and the core; nothing in `ExactEntropy` imports it. The modules that both sides need stayed here:
   `OneStep/Pivots` (the pivots `π_m(I + C̃)`, formerly `Rate/PivotBasic`), `OneStep/Zeta3` (the degree-three partition values, cut out of the rate notes),
   `Fluct/EntropyBounds`, `Analysis/DBounds`, `MainCleanAll`; the label identities of the cut are the core module `RqcLean/Spectral/PartitionPivots`.
-  `../docs/RENAMES.md` lists the old and new paths.
+  `../../docs/RENAMES.md` lists the old and new paths.
 - Generations of variance bounds: the `log²` and moment bounds (`Variance/`, conditional on Poincaré), the θ-free bound (`ThetaFree/`), the log-free bound
-  (`LogFree/`). `theoremVar3_final` calls helper lemmas of the earlier generations but none of their theorems; see `../INVENTORY.md`
+  (`LogFree/`). `theoremVar3_final` calls helper lemmas of the earlier generations but none of their theorems; see `../../INVENTORY.md`
   for what is superseded.
 
 ## Statement (read this first)

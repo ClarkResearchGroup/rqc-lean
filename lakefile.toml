@@ -4,6 +4,9 @@ defaultTargets = ["RqcLean", "ExactEntropy", "EntropyRates", "Noisy", "PcgLean",
 # NOTE: ExactEntropy was developed against Lean 4.34.0-rc2 / Mathlib 403547f,
 # PcgLean against Mathlib v4.34.0. Unified here on the ExactEntropy pin; all five libraries
 # build against it (checked since 2026-10-19). `lean-toolchain` must match the Mathlib revision.
+# Libraries are grouped by line of work: core `RqcLean/`, then `Monitored/`, `SecondMoment/`, `HigherMoment/`.
+# Each group folder is a `srcDir`, so module names do not include the group (`import ExactEntropy`, not `Monitored.ExactEntropy`).
+
 [[require]]
 name = "mathlib"
 git = "https://github.com/leanprover-community/mathlib4"
@@ -15,36 +18,42 @@ globs = ["RqcLean.*"]
 
 [[lean_lib]]
 name = "ExactEntropy"
+srcDir = "Monitored"
 
 # Rate notes and the concentration bounds that need them; imports RqcLean and ExactEntropy, imported only by the audit files.
 [[lean_lib]]
 name = "EntropyRates"
+srcDir = "Monitored"
 
 [[lean_lib]]
 name = "Noisy"
+srcDir = "Monitored"
 
 [[lean_lib]]
 name = "PcgLean"
+srcDir = "SecondMoment"
 
-# arXiv 2411.13739 (Allen, Belkin, Clark): spectral gap of the 1D brickwork. See `BrickworkGap/README.md`.
+# arXiv 2411.13739 (Allen, Belkin, Clark): spectral gap of the 1D brickwork. See `HigherMoment/BrickworkGap/README.md`.
 [[lean_lib]]
 name = "BrickworkGap"
+srcDir = "HigherMoment"
 
-# Note "Brauer levels, new eigenvalues, and block-adapted bases" (BrauerLevels/note/main.tex).
+# Note "Brauer levels, new eigenvalues, and block-adapted bases" (HigherMoment/BrauerLevels/note/main.tex).
 # A default target (full build clean, 2026-11-07); single library: `lake build BrauerLevels`.
 [[lean_lib]]
 name = "BrauerLevels"
+srcDir = "HigherMoment"
 
 # Side project, not on the main line of the repo: relative-error equilibration in connected blocks.
 # Not a default target: `lake build BlockEquilibration`.
 [[lean_lib]]
 name = "BlockEquilibration"
-srcDir = "experiments/BlockEquilibration"
+srcDir = "SecondMoment"
 roots = ["BlockEquilibration"]
 
 [[lean_lib]]
 name = "BlockEquilibrationAudit"
-srcDir = "experiments/BlockEquilibration"
+srcDir = "SecondMoment"
 roots = ["BlockEquilibrationAudit"]
 
 # Prints the axioms of every project theorem (see `Audit.lean`). Not a default target: `lake build Audit`.

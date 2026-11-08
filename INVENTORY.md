@@ -1,5 +1,7 @@
 # rqc-lean inventory
 
+> Since 2026-11-07 the project libraries live in group folders (`Monitored/{ExactEntropy,EntropyRates,Noisy}/`, `SecondMoment/{PcgLean,BlockEquilibration}/`, `HigherMoment/{BrickworkGap,BrauerLevels}/`; see `README.md`, "Folder layout"). Paths below predate that move: read `ExactEntropy/X` as `Monitored/ExactEntropy/X`, and so on.
+
 State after the refactor of 2026-10-20 to 2026-10-22: commits `eee49b6` to `f37bec1` (waves W1 to W8) on top of the import
 commit `bfe52a0`, the work that followed on 2026-10-22 up to `0c07e7a` (merge of the derivative inductions, linter clean-up,
 the general Weingarten calculus and their follow-up rounds; see "After W8" below), and wave A with the owner decisions of

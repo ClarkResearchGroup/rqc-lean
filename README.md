@@ -6,15 +6,30 @@ is split into `ExactEntropy` and its leaf `EntropyRates`).
 Lean `v4.34.0-rc2`, Mathlib `403547f`. No `sorry`, no global `axiom`, no `native_decide`; every headline theorem prints
 only `[propext, Classical.choice, Quot.sound]` under `#print axioms`.
 
+
+## Folder layout
+
+Libraries are grouped by line of work. Each group folder is a Lake `srcDir`, so module names do not contain the group
+(`import ExactEntropy`, file `Monitored/ExactEntropy.lean`), and paths written inside Lean docstrings are relative to the group folder.
+
+| Folder | Libraries |
+|---|---|
+| `RqcLean/` | the core (below) |
+| `Monitored/` | `ExactEntropy`, `EntropyRates`, `Noisy` |
+| `SecondMoment/` | `PcgLean`, `BlockEquilibration` (not a default target; `lake build BlockEquilibration`, axioms `lake build BlockEquilibrationAudit`) |
+| `HigherMoment/` | `BrickworkGap` (arXiv 2411.13739; `HigherMoment/BrickworkGap/README.md`), `BrauerLevels` (`HigherMoment/BrauerLevels/README.md`) |
+
+`BrickworkGap`, `BrauerLevels` and `BlockEquilibration` are newer than the rest of this README and are described in their own READMEs.
+
 ## The five libraries
 
 | Library | Folder | Content | Depends on |
 |---|---|---|---|
 | `RqcLean` (namespace `Rqc`) | `RqcLean/` (81 files, 23.0k lines) | The core, a library of Haar moments. Haar integration on `U(d)` with one conjugation API `cj U X = U X U†` (twirls of degree 1 and 2 including the operator form, degree-3/4 moment tables, the general degree-`k` Weingarten calculus (the first fundamental theorem and the Gram-system forms of the Weingarten and moment formulas for all `k` and `d`; the Weingarten matrix `Wg` for `k ≤ d`, written out for `k ≤ 3`), law of a Haar row, Poincaré inequality with constant `2/d`); the Haar measure on `U(ι)` for any finite index type, with the commutant of `U ⊗ U` and the twirls of degree 1 and 2 (operator and product form) proved for any such `ι` and specialised to `Fin d`, partial traces, and gates on a subset of the sites of a register; Harish-Chandra's formula and spherical functions; matrix analysis (spectral frames, pivots and QR, Loewner order, matrix logarithm, Klein's inequality, trace powers, the finite-dimensional bicommutant theorem); Markov chains driven by i.i.d. gates; Kraus maps and effect chains (with the Haar-twirled step of one Kraus operator and its trace moments); the Pieri rule for power sums with an arbitrary base label (the master formula is its case of base label `δ`); scalar analysis (entropy, KL, Gronwall, Euler–Maclaurin, harmonic sums, derivative-sign lemmas) | Mathlib |
-| `ExactEntropy` | `ExactEntropy/` (90 files, 20.0k lines) | Entropy of the random walk `W_t = U_t B ⋯ U_1 B`, `U_i` Haar on `U(d)`: mean to `O(1/d)` (Theorems 1 and 2; `theoremMeanAllTau` for all `τ`), three variance bounds, log-free concentration, qualitative Theorem 1. `Tools/` (9 files) holds the analysis that serves only this paper | `RqcLean` |
-| `EntropyRates` | `EntropyRates/` (65 files, 18.9k lines) | Leaf library: the mean entropy to second order (Theorems 3, 3′ and 4: exact `1/d²` coefficient, first-order term) with the four rate notes behind it (`Covariance/`, `Coefficient/`, `FirstOrderTerm/`, `AllTau/`, `Profiles/`), and the concentration bounds `theoremConc`, `theoremConc2` that use Theorem 4 (concentration included) | `RqcLean`, `ExactEntropy`; imported only by the audit files |
-| `Noisy` | `Noisy/` (34 files, 12.5k lines) | Random compositions of a Kraus family (effect chain `X_s = Φ*(U_s† X_{s−1} U_s)`): exact second moments (Theorem P), purity bound (P′), noise-floor tail bound (N), Born/forced transfer; Theorem A (leading-order moment hierarchy) in `Noisy/TheoremA/` (`Tools/`: polynomial matrices and Kraus noise bounds) | `RqcLean`, `ExactEntropy/Statement.lean` (Mathlib-only: `U`, `haar`, `pathMeasure`; the only `ExactEntropy` module it imports) |
-| `PcgLean` | `PcgLean/` (28 files, 5.4k lines) | The perfect-matching (PCG) ensemble: Bernoulli KL, Lemma R, the ring of `2k` sites, duality, Theorem 1.1 (`thm11`), and the unconditional `q = 2` certificate (`Cert/`, `thm11_q2`) | `RqcLean` (`Analysis/KL` and `Analysis/Monotone` only) |
+| `ExactEntropy` | `Monitored/ExactEntropy/` (90 files, 20.0k lines) | Entropy of the random walk `W_t = U_t B ⋯ U_1 B`, `U_i` Haar on `U(d)`: mean to `O(1/d)` (Theorems 1 and 2; `theoremMeanAllTau` for all `τ`), three variance bounds, log-free concentration, qualitative Theorem 1. `Tools/` (9 files) holds the analysis that serves only this paper | `RqcLean` |
+| `EntropyRates` | `Monitored/EntropyRates/` (65 files, 18.9k lines) | Leaf library: the mean entropy to second order (Theorems 3, 3′ and 4: exact `1/d²` coefficient, first-order term) with the four rate notes behind it (`Covariance/`, `Coefficient/`, `FirstOrderTerm/`, `AllTau/`, `Profiles/`), and the concentration bounds `theoremConc`, `theoremConc2` that use Theorem 4 (concentration included) | `RqcLean`, `ExactEntropy`; imported only by the audit files |
+| `Noisy` | `Monitored/Noisy/` (34 files, 12.5k lines) | Random compositions of a Kraus family (effect chain `X_s = Φ*(U_s† X_{s−1} U_s)`): exact second moments (Theorem P), purity bound (P′), noise-floor tail bound (N), Born/forced transfer; Theorem A (leading-order moment hierarchy) in `Monitored/Noisy/TheoremA/` (`Tools/`: polynomial matrices and Kraus noise bounds) | `RqcLean`, `Monitored/ExactEntropy/Statement.lean` (Mathlib-only: `U`, `haar`, `pathMeasure`; the only `ExactEntropy` module it imports) |
+| `PcgLean` | `SecondMoment/PcgLean/` (28 files, 5.4k lines) | The perfect-matching (PCG) ensemble: Bernoulli KL, Lemma R, the ring of `2k` sites, duality, Theorem 1.1 (`thm11`), and the unconditional `q = 2` certificate (`Cert/`, `thm11_q2`) | `RqcLean` (`Analysis/KL` and `Analysis/Monotone` only) |
 
 Each library has a root file (`RqcLean.lean`, `ExactEntropy.lean`, `EntropyRates.lean`, `Noisy.lean`, `PcgLean.lean`) that imports its
 modules (directly, or through the top-level modules of `Noisy` and `PcgLean`). The libraries are declared in `lakefile.toml`; `lake build` builds all five.
@@ -22,7 +37,7 @@ Two more `lean_lib` targets are audits, not libraries, and are not built by defa
 `RqcLean/Audit.lean` (80 modules plus the audit file) and leave out the root files; the five libraries total 298 files and 79.7k lines.
 
 Where to read next: `RqcLean/README.md` (using the core: conventions, module map, main results),
-`ExactEntropy/README.md` (layout of the entropy proofs), `EntropyRates/README.md` (the second-order results and the rate notes),
+`Monitored/ExactEntropy/README.md` (layout of the entropy proofs), `Monitored/EntropyRates/README.md` (the second-order results and the rate notes),
 `INVENTORY.md` (post-refactor inventory, follow-up work and open decisions), `docs/RENAMES.md` (old and new module paths and
 namespaces), `CLAUDE.md` (working notes: Lean on this machine, build status, rules).
 
@@ -32,24 +47,24 @@ namespaces), `CLAUDE.md` (working notes: Lean on this machine, build status, rul
   project proves belong in `RqcLean`, project-specific ones stay in the project. Machinery that serves a single paper
   (the exponential kernel of the Euler–Maclaurin expansion, the determinant floor, the Schur test, the square-root
   resolvent, polynomial matrices, Kraus noise bounds, ...) lives in the project's `Tools/` directory
-  (`ExactEntropy/Tools/`, `EntropyRates/Tools/`, `Noisy/TheoremA/Tools/`), not in the core.
+  (`Monitored/ExactEntropy/Tools/`, `Monitored/EntropyRates/Tools/`, `Monitored/Noisy/TheoremA/Tools/`), not in the core.
 - **`EntropyRates` is a leaf.** It imports `RqcLean` and `ExactEntropy` and nothing imports it except `Audit.lean` and `HeadlineAudit.lean`
   (`grep -rn "import EntropyRates" RqcLean ExactEntropy Noisy PcgLean` is empty). The spine of `ExactEntropy`
   (`theorem1Lim → theoremConc3 → {theoremMeanAllTau, theoremVar3_final}`) and the proofs of Theorems 1 and 2 and of the three variance bounds do not need it.
   Five statements of `ExactEntropy`'s Statement files (`Theorem3`, `Theorem3'`, `Theorem4`, `TheoremConc`, `TheoremConc2`) are proved in it,
   so `#print axioms` of `theorem3`, `theorem3'`, `theorem4`, `theoremConc`, `theoremConc2` needs `import EntropyRates`.
 - **The other libraries are independent.** `ExactEntropy` and `PcgLean` do not import each other or `Noisy`.
-  `Noisy` reuses one `ExactEntropy` file, the Mathlib-only `ExactEntropy/Statement.lean` (the unitary group, Haar
-  measure and path measure of the walk). The one-Kraus-operator walk step and its trace moments, which `Noisy/SingleKrausProof.lean`
+  `Noisy` reuses one `ExactEntropy` file, the Mathlib-only `Monitored/ExactEntropy/Statement.lean` (the unitary group, Haar
+  measure and path measure of the walk). The one-Kraus-operator walk step and its trace moments, which `Monitored/Noisy/SingleKrausProof.lean`
   also uses, are the core module `RqcLean/Channel/HaarStep.lean` (namespace `Rqc.HaarStep`; it was
-  `ExactEntropy/HaarStep.lean`). A shared Mathlib-only Statement module for `U`, `haar`, `pathMeasure` would remove the last import
+  `Monitored/ExactEntropy/HaarStep.lean`). A shared Mathlib-only Statement module for `U`, `haar`, `pathMeasure` would remove the last import
   but changes Statement files, so it is left to the owner (`INVENTORY.md` item 10).
 - **Statement files are the audit surface.** A project states its headline theorems in `*Statement*.lean` files that
   import only Mathlib (or other Statement files) and define every object from scratch, so a reader checks what is proved
   by reading one Mathlib-only file and running `#print axioms`. The proofs bridge to the core, mostly by `rfl`
-  (for example `ExactEntropyStatement.haar_eq : haar = Rqc.haarU`). The Statement files are `ExactEntropy/*Statement*.lean`
+  (for example `ExactEntropyStatement.haar_eq : haar = Rqc.haarU`). The Statement files are `Monitored/ExactEntropy/*Statement*.lean`
   (ten files: `Statement`, `ConcStatement`, `MeanAllTauStatement`, `Theorem1LimStatement` and the variance and concentration files named after the bound they state,
-  `Variance{Conditional,Unconditional,ThetaFree,LogFree}Statement`, `Conc{ThetaFree,LogFree}Statement`), `Noisy/Statement.lean`, `Noisy/TheoremA/Statement.lean` and `Noisy/TheoremA/Hierarchy.lean` (Mathlib-only
+  `Variance{Conditional,Unconditional,ThetaFree,LogFree}Statement`, `Conc{ThetaFree,LogFree}Statement`), `Monitored/Noisy/Statement.lean`, `Monitored/Noisy/TheoremA/Statement.lean` and `Monitored/Noisy/TheoremA/Hierarchy.lean` (Mathlib-only
   definitions of the Theorem A hierarchy). `PcgLean` has no Statement file; its trust base is `Basic.lean`, `RingDefs.lean`
   and `ThmDefs.lean`.
 - **Open gap.** No file connects the Haar twirls of the core to the classical ring distribution `PCG.piRing`; see
@@ -73,7 +88,7 @@ namespaces), `CLAUDE.md` (working notes: Lean on this machine, build status, rul
 Names are those printed by `#print axioms`; all are in `ExactEntropyStatement`, `NoisyStatement`, `NoisyA` or `PCG`
 unless qualified.
 
-**ExactEntropy** (statements in `ExactEntropy/*Statement*.lean`, proofs in `Proof.lean`, `Variance*Proof.lean`, `Conc*Proof.lean`, …; the starred ones are proved in
+**ExactEntropy** (statements in `Monitored/ExactEntropy/*Statement*.lean`, proofs in `Proof.lean`, `Variance*Proof.lean`, `Conc*Proof.lean`, …; the starred ones are proved in
 `EntropyRates`, so their `#print axioms` needs `import EntropyRates`)
 - Mean entropy of the walk: `theorem1` (`|E S_t − (log d − D(τ))| ≤ …`, `O(1/d)` error), `theorem2` (explicit form),
   `theorem3`\*, `theorem3'`\*, `theorem4`\* (second order, exact `1/d²` coefficient `g(τ)` and first-order term
@@ -83,7 +98,7 @@ unless qualified.
 - Concentration: `theoremConc`\*, `theoremConc2`\*, `theoremConc3`; qualitative Theorem 1: `theorem1Lim` (convergence in
   probability).
 - `PoincareU'_iff` (the Statement-side Poincaré hypothesis is `Rqc.PoincareU`), discharged by `poincareU'`
-  (`ExactEntropy/PoincareBridge.lean`, from `Rqc.poincareU`).
+  (`Monitored/ExactEntropy/PoincareBridge.lean`, from `Rqc.poincareU`).
 
 **Noisy**
 - `NoisyStatement.theoremP` (exact second moments), `theoremPineq` (one-sided purity bound), `theoremN1`,

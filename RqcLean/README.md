@@ -19,8 +19,8 @@ matrix logarithm, Klein's inequality, von Neumann entropy, trace powers, the fin
 Gronwall, Euler-Maclaurin, harmonic sums, derivative-sign and convexity lemmas, shifted Chebyshev, Cauchy-Schwarz and Minkowski for integrals). It depends only on Mathlib and
 never imports project files. Machinery that serves one paper is deliberately not here: the exponential kernel of the
 Euler-Maclaurin expansion, the determinant floor, the Chebyshev split, the Schur test, the square-root resolvent, the pivot
-perturbation estimates and the confluent weights are in `ExactEntropy/Tools/`; polynomial matrices and Kraus noise bounds are
-in `Noisy/TheoremA/Tools/`.
+perturbation estimates and the confluent weights are in `Monitored/ExactEntropy/Tools/`; polynomial matrices and Kraus noise bounds are
+in `Monitored/Noisy/TheoremA/Tools/`.
 
 ```lean
 import RqcLean                      -- everything except RqcLean.Audit
@@ -69,7 +69,7 @@ Build with `lake build RqcLean` (Mathlib `403547f`, Lean `v4.34.0-rc2`; see `../
 
 **Adjoint.** The adjoint of a matrix is spelled `Mᴴ` (`Matrix.conjTranspose`) in every statement, definition and proof; `Matrix.star_eq_conjTranspose` is not used in the core.
 `star` is for scalars (`star z`, entries `star (U i j)`), for vectors (`star v`, the `Pi` instance) and for elements of the unitary group as such
-(`star U : UG d`, which is `U⁻¹`). `star M` and `Mᴴ` are definitionally equal, so `exact` / `rfl` bridges (the Statement files) are unaffected (one bridge, `X_eq` in `ExactEntropy/Bridge.lean`, needed an explicit `rfl`), but `rw` and `simp`
+(`star U : UG d`, which is `U⁻¹`). `star M` and `Mᴴ` are definitionally equal, so `exact` / `rfl` bridges (the Statement files) are unaffected (one bridge, `X_eq` in `Monitored/ExactEntropy/Bridge.lean`, needed an explicit `rfl`), but `rw` and `simp`
 see them as different, so Mathlib's `star`-spelled unitary API is used through `Matrix/Adjoint` (`Rqc.conjTranspose_mul_self_of_mem_unitaryGroup`,
 `Rqc.mul_conjTranspose_self_of_mem_unitaryGroup`, `Rqc.mem_unitaryGroup_iff_conjTranspose_mul` / `..._mul_conjTranspose`, `Rqc.mem_unitary_iff_conjTranspose`,
 `Rqc.conjTranspose_mem_unitaryGroup`, `Rqc.coe_star_unitaryGroup`, `Rqc.coe_inv_unitaryGroup`). Lemmas whose statement is about the adjoint of a matrix are named
@@ -94,7 +94,7 @@ Those files are the audit surface: a reader checks what is proved by reading one
 `hs_eq : hs M = Rqc.hs M := rfl`, `PoincareU'_iff` (`Iff.rfl`), and for the Kraus chain of `Noisy`
 `effStep_eq_krausAdj : effStep K u X = Rqc.krausAdj K (uᴴ * X * u)` (`rfl`). Consequently the *bodies* of `haarU`, `frobSq`, `hs` and
 `PoincareU` must not change, and the core must never import a project or Statement file (the Statement-layer bridge
-`ExactEntropyStatement.poincareU'` therefore lives in `ExactEntropy/PoincareBridge.lean`). Do not edit a Statement file
+`ExactEntropyStatement.poincareU'` therefore lives in `Monitored/ExactEntropy/PoincareBridge.lean`). Do not edit a Statement file
 without saying so.
 
 **Name traps.** `Rqc.Spectral.psi α X` is the pivot transform (definition); `Rqc.Spherical.alternantPsi α y` is the alternant
@@ -210,7 +210,7 @@ The first eight modules are listed in import order (`Basic`, `Conj`, `MatrixInte
 | `Spectral/Psi` | `psi` as a pivot transform, the statement `HarishChandra d`, density of simple spectra (`eq_of_simple`, `exists_diag`), degree-2 alternant identities |
 | `Spectral/Pieri` | the Pieri rule for power sums with an arbitrary base label (imports `HarishChandra/Assembly` only): `alt_ratio_eq_psi` (Harish-Chandra at simple spectrum: `a_α(y)/a_δ(y) = (Δ(α)/Δ(δ)) ψ_α(diag y)`), `cLab α = Δ(α)/Δ(δ)` and `altRatio α X = cLab α · ψ_α(X)`, the alternant ratio `a_α/a_δ` extended from simple spectra to every `X ≻ 0` (the Schur polynomial of the eigenvalues for `α = δ + μ`; `altRatio_diag`, `altRatio_staircase`); **`pieri`**: `specSum (x ↦ xⁿ) X * altRatio α X = Σₘ altRatio (shift α n m) X` for `X ≻ 0`, every label `α`, every real `n` (`pieri_simple` for simple spectra); the weight `tr X` of the project libraries, `specSum_id_eq_altRatio` (`tr X = altRatio (δ+e₁) X`, `d = k+1`); base `δ` is `Spectral.master` in `Spectral/Master` (`cLab (shift δ n m) = Spherical.cm d m n`) |
 | `Spectral/Master` | (imports `Spectral/Pieri`) `master_simple`, `master`: the case `α = δ` of `pieri_simple`, `pieri` (three lines each); the degree-2 and degree-4 spherical expansions (`deg2_simple`, `trace_sq_eq_psi`, `specSum_sq_eq_psi`, `deg4_simple`, `specSum_sq_sq_eq_psi`); the weight `(tr X)²` of the project libraries, `trace_sq_eq_altRatio` (`(tr X)² = altRatio (δ+(2)) X + altRatio (δ+(1,1)) X`, `d = k+2`); the label derivative `hasDerivAt_psi_shift_gen` (`n ↦ ψ_{α+neₘ}(X)` at any `n₀`, via `hasDerivAt_integral_mul_rpow`), with `continuous_pivot_cj`, `prod_rpow_shift_sub` (positive pivots), `prod_rpow_shift_sub_erase` (any real `p`: shifting the label at `m` changes only the `m`-th factor), `psi_shift_eq_integral` |
-| `Spectral/PartitionPivots` | the labels `lab2`, `lab11`, `labM2`, `labM11` (`δ + (2)`, `δ + (1,1)` and their shifts `+ n eₘ`), the identities `labM2_zero_one`, `labM2_one_one`, `labM11_zero_one`, `labM11_two_one` (the labels one step above `(3)`, `(2,1)`, `(1³)`) and the pivot forms `psi_labM2_eq`, `psi_labM2_zero_eq`, `psi_labM11_eq`, `psi_labM11_one_eq` of `ψ` at these labels (used by `EntropyRates/Coefficient/*` and `ExactEntropy/OneStep/Zeta3`) |
+| `Spectral/PartitionPivots` | the labels `lab2`, `lab11`, `labM2`, `labM11` (`δ + (2)`, `δ + (1,1)` and their shifts `+ n eₘ`), the identities `labM2_zero_one`, `labM2_one_one`, `labM11_zero_one`, `labM11_two_one` (the labels one step above `(3)`, `(2,1)`, `(1³)`) and the pivot forms `psi_labM2_eq`, `psi_labM2_zero_eq`, `psi_labM11_eq`, `psi_labM11_one_eq` of `ψ` at these labels (used by `Monitored/EntropyRates/Coefficient/*` and `Monitored/ExactEntropy/OneStep/Zeta3`) |
 
 ### Spectral/HarishChandra (proof of `Rqc.HC.harishChandra`)
 | Module | Provides |
@@ -481,28 +481,28 @@ For a finite family `K : ι → M_d(ℂ)` (no trace preservation assumed): `krau
 
 ## 5. How the projects use the core, and the axioms check
 
-- **`ExactEntropy/` and `EntropyRates/`** (entropy of `W_t = U_t B ⋯ U_1 B`; `EntropyRates` is the leaf library of the second-order results): 120 of their 155 files (69 of 90 and 51 of 65) import the core, most often `Spectral.PowerSums`
+- **`Monitored/ExactEntropy/` and `Monitored/EntropyRates/`** (entropy of `W_t = U_t B ⋯ U_1 B`; `EntropyRates` is the leaf library of the second-order results): 120 of their 155 files (69 of 90 and 51 of 65) import the core, most often `Spectral.PowerSums`
   (64 files), `Matrix.SpecSum`, `Spectral.Master`, `Spectral.Alternant`, `Matrix.Klein`, `Matrix.Frobenius`, `Spectral.Psi`,
   `Probability.Integrable` and `Haar.DiagMoments`; `Spectral.PartitionPivots` is used by six files (`OneStep/Zeta3` and five of `Coefficient/`); `Spectral.HarishChandra.Assembly` and `Analysis.EulerMaclaurin` are used by one or two files; `Rqc.Spectral.pieri` (`Spectral/Pieri`) is used by `Walk/Moments` (`E_altRatio_trace_rpow`, the process-level statement for an arbitrary base label), `Covariance/Master1` and `Coefficient/Master2`, whose `master1`, `master2` are short corollaries; the label and moment derivatives of `Walk/Moments`, `Covariance/Master1` and `Coefficient/Master2` are short corollaries of `Rqc.hasDerivAt_integral_mul_rpow` (label derivatives) and `Rqc.hasDerivAt_integral_mul_specSum_rpow` (`E`-derivatives); `Rqc.Spectral.hasDerivAt_psi_shift_gen` is used by `Coefficient/ExactT2` and `Coefficient/Deriv3`; the harmonic-number bounds of `Analysis/Harmonic` enter through `Tools/EulerMaclaurinKernel` (`EulerMaclaurin.H_le_one_add_log`, `H_mono`, `H_add_le`, `sum_inv_add`) and in `Covariance/CovB`, `FirstOrderTerm/Sums`, and the second-order convexity lemmas of `Analysis/Monotone` serve `AllTau/Renyi` (`concaveOn_logpow4`). The walk `Walk.X` is an `Rqc.Chain` of the step `B`
-  with the newest gate first (`ExactEntropy/Walk/Chain.lean`, which also holds the newest-first recognition lemmas); `Variance.Pk`/`P1`/`cvar` are
-  `Rqc.Chain.markovOpPow`/`markovOp`/`cvar` (by `rfl`), as is the one-operator step `Rqc.HaarStep.Ex` (`RqcLean/Channel/HaarStep.lean`, used by the `Variance/`, `ThetaFree/` and `LogFree/` gradient files, `Walk/Chain`, `EntropyRates/Covariance/ZStep` and `Noisy`), the single variance telescope `Variance.var_telescope`
+  with the newest gate first (`Monitored/ExactEntropy/Walk/Chain.lean`, which also holds the newest-first recognition lemmas); `Variance.Pk`/`P1`/`cvar` are
+  `Rqc.Chain.markovOpPow`/`markovOp`/`cvar` (by `rfl`), as is the one-operator step `Rqc.HaarStep.Ex` (`RqcLean/Channel/HaarStep.lean`, used by the `Variance/`, `ThetaFree/` and `LogFree/` gradient files, `Walk/Chain`, `Monitored/EntropyRates/Covariance/ZStep` and `Noisy`), the single variance telescope `Variance.var_telescope`
   (`Variance/Telescope.lean`) is derived from `Rqc.Chain.var_telescope_sub`, and `Walk.mult` peels paths with
   `Rqc.integral_pi_cons`. The three concentration proofs use `Rqc.tail_le_of_mean_var`; `Haar/Twirl2Real` serves `Covariance/ZStep`,
-  `LogFree/StepM2` and `ExactEntropy/Tools/IncrementTraces.lean` (the entropy-increment traces, used by `LogFree/StepM2`, `LogFree/StepMh` and `ThetaFree/IncrTwirl`); `Probability/{CauchySchwarz,Minkowski}` serve `Coefficient/Decomposition`, `AllTau/Holder`
+  `LogFree/StepM2` and `Monitored/ExactEntropy/Tools/IncrementTraces.lean` (the entropy-increment traces, used by `LogFree/StepM2`, `LogFree/StepMh` and `ThetaFree/IncrTwirl`); `Probability/{CauchySchwarz,Minkowski}` serve `Coefficient/Decomposition`, `AllTau/Holder`
   and `ThetaFree`. Walk-specific material (the walk, the one-step pivot algebra, the Covariance/Coefficient/FirstOrderTerm/AllTau rate notes, the Variance/ThetaFree/LogFree towers) stays in the
   projects. Its Statement files (`Statement.lean`, `*Statement*.lean`) are Mathlib-only and are bridged to the core as in section 2.
   The main theorems use the H-free consequences of `Rqc.HC.harishChandra` (no classical hypotheses); `Rqc.poincareU` is used in
-  `ThetaFree/StepVar.lean` and discharges the Statement-layer hypothesis `PoincareU'` in `ExactEntropy/PoincareBridge.lean`.
-- **`Noisy/`** (Kraus-family chain `X_s = Φ*(U_s† X_{s-1} U_s)`: Theorems P, P′, N, Born transfer, and Theorem A in
-  `Noisy/TheoremA/`): 20 of its 34 files import the core; its only import from `ExactEntropy` is the Mathlib-only `ExactEntropy/Statement.lean`. The step, the chain and `Ek` of `Noisy/Statement.lean` are
+  `ThetaFree/StepVar.lean` and discharges the Statement-layer hypothesis `PoincareU'` in `Monitored/ExactEntropy/PoincareBridge.lean`.
+- **`Monitored/Noisy/`** (Kraus-family chain `X_s = Φ*(U_s† X_{s-1} U_s)`: Theorems P, P′, N, Born transfer, and Theorem A in
+  `Monitored/Noisy/TheoremA/`): 20 of its 34 files import the core; its only import from `ExactEntropy` is the Mathlib-only `Monitored/ExactEntropy/Statement.lean`. The step, the chain and `Ek` of `Monitored/Noisy/Statement.lean` are
   `Rqc.krausAdj`, `Rqc.Chain.chain` and `Rqc.Chain.markovOpPow` (`effStep_eq_krausAdj`, `chain_eq_chain`, `Ek_eq_markovOpPow` in
-  `Noisy/ExactMomentsProof.lean`), so `integral_chain`, the Markov step, restart and almost-sure nonvanishing come from `Circuit/Chain` and
-  `Channel/{Kraus,EffectChain}`; `Noisy/SingleKrausProof.lean` rederives the closed form `Rqc.HaarStep.Ex_trace_sq` of `Channel/HaarStep` from Theorem P for one Kraus operator (`Ex_trace_sq_of_P`). Theorem A uses `Analysis.{Gronwall,Moments,Entropy,Monotone}`, `Haar.{Twirl2,Twirl2Real}`, `Matrix.{Basic,Frame,Loewner,
-  TracePower}`, with `Channel.Kraus` entering in `Noisy/TheoremA/Pathwise.lean`; `Noisy/NoiseFloorProof.lean` uses `Analysis.KL`, and
-  `Noisy/TheoremA/Tools/NoiseBounds.lean` (Kraus noise bounds) sits on `Matrix.{Basic,TracePower}`.
-- **`PcgLean/`** (perfect-matching ensemble, Theorem 1.1, classical probability on a ring of bits) imports only `Analysis/KL`
+  `Monitored/Noisy/ExactMomentsProof.lean`), so `integral_chain`, the Markov step, restart and almost-sure nonvanishing come from `Circuit/Chain` and
+  `Channel/{Kraus,EffectChain}`; `Monitored/Noisy/SingleKrausProof.lean` rederives the closed form `Rqc.HaarStep.Ex_trace_sq` of `Channel/HaarStep` from Theorem P for one Kraus operator (`Ex_trace_sq_of_P`). Theorem A uses `Analysis.{Gronwall,Moments,Entropy,Monotone}`, `Haar.{Twirl2,Twirl2Real}`, `Matrix.{Basic,Frame,Loewner,
+  TracePower}`, with `Channel.Kraus` entering in `Monitored/Noisy/TheoremA/Pathwise.lean`; `Monitored/Noisy/NoiseFloorProof.lean` uses `Analysis.KL`, and
+  `Monitored/Noisy/TheoremA/Tools/NoiseBounds.lean` (Kraus noise bounds) sits on `Matrix.{Basic,TracePower}`.
+- **`SecondMoment/PcgLean/`** (perfect-matching ensemble, Theorem 1.1, classical probability on a ring of bits) imports only `Analysis/KL`
   (Gibbs, Bernoulli KL, `x log(x/y)` identities) and `Analysis/Monotone` (the derivative-sign lemmas used by `Cert/QSound`), both
-  through `PcgLean/Imports.lean`; there is no mathematical dependency beyond these scalar facts. Its trust-base definitions (`klb`, `tilt`, `xs`, `beta`, `piRing`, `condE`, `Aop`) are unchanged and do not
+  through `SecondMoment/PcgLean/Imports.lean`; there is no mathematical dependency beyond these scalar facts. Its trust-base definitions (`klb`, `tilt`, `xs`, `beta`, `piRing`, `condE`, `Aop`) are unchanged and do not
   mention the core.
 - **Not yet consumed.** `twirl2_operator` (the operator-form degree-2 twirl) and its product form `twirl2g_eq` have no direct
   project user: the projects use only the trace formulas derived from them (`integral_trace_XPYQ`, `integral_trace_mul_trace`,
