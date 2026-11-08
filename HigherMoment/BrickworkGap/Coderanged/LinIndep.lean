@@ -1,4 +1,4 @@
-import BrickworkGap.Coderanged.Statement
+import BrickworkGap.Coderanged.GramFormula
 
 /-!
 # Linear independence of the permutation states
@@ -8,7 +8,9 @@ each site satisfying `t ≤ qᵢ`) are linearly independent; for `q < t` they ar
 `S_t` vanishes), so the Gram matrix `gram1 q t` is invertible exactly when `t ≤ q`.
 
 These are the facts the paper uses without proof ("when `t ≤ q` the basis states are linearly
-independent", L612, L628), and they feed Lemma 28, Corollary 29 and `WeingartenInv`.
+independent", L612, L628), and they feed Lemma 28, Corollary 29 and `WeingartenInv`. The single-site
+facts come from the core (`Rqc.Weingarten.isUnit_gram`, `Rqc.Weingarten.sum_sign_smul_permOp_eq_zero`)
+through `gram1_eq_smul_gram` and `permState_apply_eq_permOp` (`Coderanged/GramFormula`).
 -/
 
 open Equiv Matrix
@@ -18,10 +20,6 @@ noncomputable section
 namespace BrickworkGap
 
 /-! ### Helper lemmas -/
-
-lemma permState_apply (q t : ℕ) (σ : Perm (Fin t)) (x : Site q t) :
-    permState q t σ x =
-      if x.2 = x.1 ∘ σ.symm then (((Real.sqrt q)⁻¹ ^ t : ℝ) : ℂ) else 0 := rfl
 
 lemma permStateN_apply {N : ℕ} (q : Fin N → ℕ) (t : ℕ) (σ : Fin N → Perm (Fin t))
     (x : Cfg q t) : permStateN q t σ x = ∏ i, permState (q i) t (σ i) (x i) := rfl
@@ -51,24 +49,27 @@ lemma linearIndependent_of_eval {ι X : Type*} [Fintype ι] [DecidableEq ι]
 
 /-! ### `t ≤ q`: linear independence -/
 
+/-- `gram1 q t` is invertible iff the permutation states are linearly independent. -/
+lemma isUnit_gram1_iff {q t : ℕ} :
+    IsUnit (gram1 q t) ↔ LinearIndependent ℂ (permState q t) := by
+  rw [Matrix.isUnit_iff_isUnit_det, isUnit_iff_ne_zero]
+  exact Matrix.det_gram_ne_zero_iff_linearIndependent
+
+/-- For `t ≤ q` the Gram matrix `⟨σ|τ⟩` of the permutation states is invertible
+(`gram1 q t = q⁻ᵗ • Rqc.Weingarten.gram q t` and the core's `Rqc.Weingarten.isUnit_gram`). -/
+theorem isUnit_gram1 {q t : ℕ} (h : t ≤ q) : IsUnit (gram1 q t) := by
+  have ha : ((q : ℂ) ^ t)⁻¹ ≠ 0 := by
+    rcases Nat.eq_zero_or_pos t with rfl | ht
+    · simp
+    · exact inv_ne_zero (pow_ne_zero _ (by exact_mod_cast (lt_of_lt_of_le ht h).ne'))
+  have hu := (isUnit_smul_iff (Units.mk0 _ ha) _).2 (Rqc.Weingarten.isUnit_gram h)
+  rwa [Units.smul_def, Units.val_mk0, ← gram1_eq_smul_gram] at hu
+
 /-- **Linear independence of the single-site permutation states** (L612, L628): for `t ≤ q` the
 states `|σ⟩`, `σ ∈ S_t`, are linearly independent. -/
 theorem permState_linearIndependent {q t : ℕ} (h : t ≤ q) :
-    LinearIndependent ℂ (permState q t) := by
-  classical
-  let i₀ : Fin t → Fin q := Fin.castLE h
-  have hi₀ : Function.Injective i₀ := Fin.castLE_injective h
-  refine linearIndependent_of_eval (fun σ => (i₀, i₀ ∘ σ.symm)) (fun _ => _)
-    (fun _ => permNorm_ne_zero h) ?_
-  intro σ τ
-  rw [permState_apply]
-  have : (i₀ ∘ σ.symm = i₀ ∘ τ.symm) ↔ τ = σ := by
-    rw [(hi₀.comp_left).eq_iff]
-    constructor
-    · intro h'
-      exact (Equiv.symm_bijective.injective (Equiv.ext (congrFun h'))).symm
-    · rintro rfl; rfl
-  simp only [this]
+    LinearIndependent ℂ (permState q t) :=
+  isUnit_gram1_iff.1 (isUnit_gram1 h)
 
 /-- **Linear independence of the product permutation states**: if `t ≤ qᵢ` at every site, the states
 `|σ₁, …, σ_N⟩` are linearly independent. -/
@@ -104,51 +105,23 @@ theorem permStatesLinearIndependent : PermStatesLinearIndependent :=
 
 /-! ### `q < t`: the signed sum vanishes -/
 
-/-- Right multiplication by a transposition `(a b)` with `i a = i b` does not change the entry of
-`|σ⟩` at `(i, j)`. -/
-lemma permState_mul_swap {q t : ℕ} {i : Fin t → Fin q} {a b : Fin t} (hab : i a = i b)
-    (σ : Perm (Fin t)) (j : Fin t → Fin q) :
-    permState q t (σ * swap a b) (i, j) = permState q t σ (i, j) := by
-  have key : ∀ m, i (swap a b m) = i m := by
-    intro m
-    by_cases ha : m = a
-    · subst ha; simp [hab]
-    · by_cases hb : m = b
-      · subst hb; simp [hab]
-      · rw [swap_apply_of_ne_of_ne ha hb]
-  have : i ∘ (σ * swap a b).symm = i ∘ σ.symm := by
-    funext k
-    simp only [Function.comp_apply, Perm.mul_def, Equiv.symm_trans_apply, Equiv.symm_swap]
-    rw [key]
-  rw [permState_apply, permState_apply]
-  simp only [this]
-
-/-- **The signed sum of permutation states vanishes when `q < t`**: every `i : Fin t → Fin q` repeats
-a value, so right multiplication by the corresponding transposition is a sign-reversing bijection
-of `S_t` preserving the entry at `(i, j)`. -/
+/-- **The signed sum of permutation states vanishes when `q < t`**: `|σ⟩` is the normalized
+vectorised transpose of `permOp q σ` (`permState_apply_eq_permOp`), and the core's antisymmetrizer
+`∑ σ, sign σ • permOp q σ` vanishes for `q < t` (`Rqc.Weingarten.sum_sign_smul_permOp_eq_zero`). -/
 theorem sum_sign_smul_permState {q t : ℕ} (h : q < t) :
     ∑ σ : Perm (Fin t), ((Perm.sign σ : ℤ) : ℂ) • permState q t σ = 0 := by
-  classical
-  ext ⟨i, j⟩
-  obtain ⟨a, b, hne, hab⟩ : ∃ a b : Fin t, a ≠ b ∧ i a = i b :=
-    Fintype.exists_ne_map_eq_of_card_lt i (by simpa using h)
-  have h2 : (∑ σ : Perm (Fin t), ((Perm.sign σ : ℤ) : ℂ) • permState q t σ) (i, j) =
-      ∑ σ : Perm (Fin t), ((Perm.sign σ : ℤ) : ℂ) * permState q t σ (i, j) := by
+  ext x
+  have h0 := congrFun (congrFun (Rqc.Weingarten.sum_sign_smul_permOp_eq_zero (d := q) h) x.2) x.1
+  simp only [Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul, Matrix.zero_apply] at h0
+  have h2 : (∑ σ : Perm (Fin t), ((Perm.sign σ : ℤ) : ℂ) • permState q t σ) x =
+      ∑ σ : Perm (Fin t), ((Perm.sign σ : ℤ) : ℂ) * permState q t σ x := by
     simp
   rw [h2, PiLp.zero_apply]
-  set S := ∑ σ : Perm (Fin t), ((Perm.sign σ : ℤ) : ℂ) * permState q t σ (i, j) with hS
-  have hneg : S = -S := by
-    calc S = ∑ σ : Perm (Fin t), ((Perm.sign (σ * swap a b) : ℤ) : ℂ) *
-            permState q t (σ * swap a b) (i, j) :=
-          (Equiv.sum_comp (Equiv.mulRight (swap a b))
-            (fun σ => ((Perm.sign σ : ℤ) : ℂ) * permState q t σ (i, j))).symm
-      _ = ∑ σ : Perm (Fin t), -(((Perm.sign σ : ℤ) : ℂ) * permState q t σ (i, j)) := by
-          refine Finset.sum_congr rfl fun σ _ => ?_
-          rw [permState_mul_swap hab, Perm.sign_mul, Perm.sign_swap hne]
-          push_cast
-          ring
-      _ = -S := by rw [Finset.sum_neg_distrib]
-  linear_combination hneg / 2
+  simp only [permState_apply_eq_permOp]
+  calc _ = (((Real.sqrt q)⁻¹ ^ t : ℝ) : ℂ) * ∑ σ : Perm (Fin t),
+        ((Perm.sign σ : ℤ) : ℂ) * Rqc.Weingarten.permOp q σ x.2 x.1 := by
+        rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun _ _ => by ring
+    _ = 0 := by rw [h0, mul_zero]
 
 /-- For `q < t` the permutation states are linearly dependent (the signed sum over `S_t` vanishes). -/
 theorem not_linearIndependent_permState {q t : ℕ} (h : q < t) :
@@ -159,16 +132,6 @@ theorem not_linearIndependent_permState {q t : ℕ} (h : q < t) :
   simp at this
 
 /-! ### The Gram matrix -/
-
-/-- `gram1 q t` is invertible iff the permutation states are linearly independent. -/
-lemma isUnit_gram1_iff {q t : ℕ} :
-    IsUnit (gram1 q t) ↔ LinearIndependent ℂ (permState q t) := by
-  rw [Matrix.isUnit_iff_isUnit_det, isUnit_iff_ne_zero]
-  exact Matrix.det_gram_ne_zero_iff_linearIndependent
-
-/-- For `t ≤ q` the Gram matrix `⟨σ|τ⟩` of the permutation states is invertible. -/
-theorem isUnit_gram1 {q t : ℕ} (h : t ≤ q) : IsUnit (gram1 q t) :=
-  isUnit_gram1_iff.2 (permState_linearIndependent h)
 
 /-- For `q < t` the Gram matrix `⟨σ|τ⟩` of the permutation states is singular. -/
 theorem not_isUnit_gram1 {q t : ℕ} (h : q < t) : ¬ IsUnit (gram1 q t) :=

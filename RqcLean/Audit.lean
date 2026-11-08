@@ -380,6 +380,12 @@ import RqcLean
 #print axioms Rqc.card_parts_partition_removeNone
 #print axioms Rqc.Weingarten.numCycles_eq_card_cycleType_add_sub_card_support
 #print axioms Rqc.Weingarten.gram_eq_pow_numCycles
+#print axioms Rqc.Weingarten.sum_sign_smul_permOp_eq_zero
+#print axioms Rqc.Weingarten.not_linearIndependent_permOp
+#print axioms Rqc.Weingarten.linearIndependent_permOp_iff
+#print axioms Rqc.Weingarten.gram_mulVec_sign_eq_zero
+#print axioms Rqc.Weingarten.not_isUnit_gram
+#print axioms Rqc.Weingarten.isUnit_gram_iff
 #print axioms Rqc.Weingarten.gram_k1
 #print axioms Rqc.Weingarten.Wg_k1
 #print axioms Rqc.Weingarten.Wg_k1_apply

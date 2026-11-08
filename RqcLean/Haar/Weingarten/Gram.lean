@@ -7,8 +7,8 @@ import Mathlib.GroupTheory.Perm.Fin
 /-!
 # General Weingarten calculus: the Gram matrix of the permutation operators
 
-For `k ≤ d` the `k!` permutation operators `permOp d σ` on `(ℂ^d)^{⊗k}` are linearly independent, so
-their Gram matrix `gram d k σ τ = trace ((permOp d σ)ᴴ * permOp d τ)` for the Hilbert-Schmidt
+For `k ≤ d` (and only then) the `k!` permutation operators `permOp d σ` on `(ℂ^d)^{⊗k}` are
+linearly independent, so their Gram matrix `gram d k σ τ = trace ((permOp d σ)ᴴ * permOp d τ)` for the Hilbert-Schmidt
 inner product is positive definite, in particular invertible, and the Weingarten matrix
 `Wg d k = (gram d k)⁻¹` is a two-sided inverse.  The entries of the Gram matrix are
 `d ^ #cycles(σ⁻¹ * τ)`.
@@ -23,6 +23,9 @@ inner product is positive definite, in particular invertible, and the Weingarten
   are the vectorised permutation operators;
 * `posDef_gram`: `(gram d k).PosDef` for `k ≤ d`; hence `isUnit_gram`, `isUnit_det_gram`, `det_gram_ne_zero`,
   `Wg_mul_gram_of_le`, `gram_mul_Wg_of_le` (`Wg d k * gram d k = 1 = gram d k * Wg d k`), `posDef_Wg`;
+* the converse, for `d < k`: `sum_sign_smul_permOp_eq_zero` (`∑ σ, sign σ • permOp d σ = 0`),
+  `not_linearIndependent_permOp`, `gram_mulVec_sign_eq_zero`, `not_isUnit_gram`; hence
+  `linearIndependent_permOp_iff` and `isUnit_gram_iff : IsUnit (gram d k) ↔ k ≤ d`;
 * `numCycles σ`: the number of cycles of `σ` (fixed points included), the cardinality of the quotient of
   `Fin k` by `Equiv.Perm.SameCycle`; `numCycles_eq_card_parts_partition`: it is Mathlib's
   `σ.partition.parts.card` (the generic cycle counts are in `Weingarten/PermCycles`); `numCycles_one`,
@@ -122,6 +125,76 @@ theorem gram_mul_Wg_of_le (h : k ≤ d) : gram d k * Wg d k = 1 := gram_mul_Wg (
 
 /-- the Weingarten matrix is positive definite for `k ≤ d` -/
 theorem posDef_Wg (h : k ≤ d) : (Wg d k).PosDef := (posDef_gram h).inv
+
+/-! ## The converse: for `d < k` the permutation operators are dependent -/
+
+/-- for `d < k` the antisymmetrizer vanishes: `∑ σ, sign σ • permOp d σ = 0` (every `i : Fin k → Fin d`
+repeats a value, `i a = i b`, and `σ ↦ swap a b * σ` is a sign-reversing bijection fixing the entries
+in row `i`) -/
+theorem sum_sign_smul_permOp_eq_zero (h : d < k) :
+    ∑ σ : Equiv.Perm (Fin k), ((Equiv.Perm.sign σ : ℤ) : ℂ) • permOp d σ = 0 := by
+  classical
+  ext i j
+  obtain ⟨a, b, hne, hab⟩ : ∃ a b : Fin k, a ≠ b ∧ i a = i b :=
+    Fintype.exists_ne_map_eq_of_card_lt i (by simpa using h)
+  have hi : i ∘ ⇑(Equiv.swap a b) = i := by
+    funext m
+    simp only [Function.comp_apply]
+    rcases eq_or_ne m a with rfl | ha
+    · simp [hab]
+    rcases eq_or_ne m b with rfl | hb
+    · simp [hab]
+    rw [Equiv.swap_apply_of_ne_of_ne ha hb]
+  rw [Matrix.sum_apply, Matrix.zero_apply]
+  set S := ∑ σ : Equiv.Perm (Fin k), (((Equiv.Perm.sign σ : ℤ) : ℂ) • permOp d σ) i j
+  have hneg : S = -S := by
+    calc S = ∑ σ : Equiv.Perm (Fin k), (((Equiv.Perm.sign (Equiv.swap a b * σ) : ℤ) : ℂ) •
+            permOp d (Equiv.swap a b * σ)) i j :=
+          (Equiv.sum_comp (Equiv.mulLeft (Equiv.swap a b))
+            (fun σ => (((Equiv.Perm.sign σ : ℤ) : ℂ) • permOp d σ) i j)).symm
+      _ = ∑ σ : Equiv.Perm (Fin k), -((((Equiv.Perm.sign σ : ℤ) : ℂ) • permOp d σ) i j) := by
+          refine Finset.sum_congr rfl fun σ _ => ?_
+          have hc : i ∘ ⇑(Equiv.swap a b * σ) = i ∘ ⇑σ := by
+            rw [Equiv.Perm.coe_mul, ← Function.comp_assoc, hi]
+          rw [Matrix.smul_apply, Matrix.smul_apply, permOp_apply, permOp_apply, hc,
+            Equiv.Perm.sign_mul, Equiv.Perm.sign_swap hne]
+          push_cast
+          ring
+      _ = -S := by rw [Finset.sum_neg_distrib]
+  linear_combination hneg / 2
+
+/-- for `d < k` the permutation operators of `S_k` on `(ℂ^d)^{⊗k}` are linearly dependent -/
+theorem not_linearIndependent_permOp (h : d < k) :
+    ¬ LinearIndependent ℂ (fun σ : Equiv.Perm (Fin k) => permOp d σ) := by
+  intro hli
+  have := Fintype.linearIndependent_iff.1 hli (fun σ => ((Equiv.Perm.sign σ : ℤ) : ℂ))
+    (sum_sign_smul_permOp_eq_zero h) 1
+  simp at this
+
+theorem linearIndependent_permOp_iff :
+    LinearIndependent ℂ (fun σ : Equiv.Perm (Fin k) => permOp d σ) ↔ k ≤ d :=
+  ⟨fun hli => not_lt.1 fun h => not_linearIndependent_permOp h hli, linearIndependent_permOp⟩
+
+/-- for `d < k` the sign vector is in the kernel of the Gram matrix -/
+theorem gram_mulVec_sign_eq_zero (h : d < k) :
+    gram d k *ᵥ (fun σ : Equiv.Perm (Fin k) => ((Equiv.Perm.sign σ : ℤ) : ℂ)) = 0 := by
+  have hB : permOpCols d k *ᵥ (fun σ : Equiv.Perm (Fin k) => ((Equiv.Perm.sign σ : ℤ) : ℂ)) = 0 := by
+    funext p
+    have := congrFun (congrFun (sum_sign_smul_permOp_eq_zero (d := d) h) p.1) p.2
+    simpa [Matrix.mulVec, dotProduct, permOpCols_apply, Matrix.sum_apply, mul_comm] using this
+  rw [gram_eq_conjTranspose_mul_self, ← Matrix.mulVec_mulVec, hB, Matrix.mulVec_zero]
+
+/-- for `d < k` the Gram matrix of the permutation operators is singular -/
+theorem not_isUnit_gram (h : d < k) : ¬ IsUnit (gram d k) := by
+  intro hu
+  have h0 := (Matrix.mulVec_injective_iff_isUnit.2 hu)
+    ((gram_mulVec_sign_eq_zero h).trans (Matrix.mulVec_zero _).symm)
+  have := congrFun h0 1
+  simp at this
+
+/-- the Gram matrix of the permutation operators is invertible exactly when `k ≤ d` -/
+theorem isUnit_gram_iff : IsUnit (gram d k) ↔ k ≤ d :=
+  ⟨fun hu => not_lt.1 fun h => not_isUnit_gram h hu, isUnit_gram⟩
 
 /-! ## Cycles: `trace (permOp σ) = d ^ #cycles σ` -/
 
