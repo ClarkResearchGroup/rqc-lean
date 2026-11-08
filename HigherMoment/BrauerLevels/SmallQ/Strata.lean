@@ -253,11 +253,10 @@ theorem evBlockStratum : EvBlockStratum (N := N) := by
   rw [hY, map_inf_comap, evBlockRange]
 
 /-- `g_q(σ, τ) = q^{cyc(σ⁻¹τ)} / q^t` for every `q`, including `q = 0` (`BrickworkGap.gramFormula`
-assumes `0 < q`, but its proof does not use it). -/
+assumes `0 < q`; this is `BrickworkGap.gram1_apply_eq_pow`, which does not). -/
 theorem SmallQ.gram1_eq_pow (q t : ℕ) (σ τ : Perm (Fin t)) :
-    gram1 q t σ τ = (q : ℂ) ^ (σ⁻¹ * τ).partition.parts.card / (q : ℂ) ^ t := by
-  rw [GramAux.gram1_eq_card, card_fun_comp_perm_eq, GramAux.sqrt_inv_pow_sq, div_eq_mul_inv]
-  simp
+    gram1 q t σ τ = (q : ℂ) ^ (σ⁻¹ * τ).partition.parts.card / (q : ℂ) ^ t :=
+  BrickworkGap.gram1_apply_eq_pow q t σ τ
 
 /-- **Prop. strata (b)**, proof (L316): the block Gram matrix is `⊗_B g_{∏_{x ∈ B} qₓ}`. -/
 theorem blockGramKron : BlockGramKron (N := N) := by

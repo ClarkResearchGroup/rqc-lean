@@ -1,4 +1,5 @@
 import RqcLean.Haar.Weingarten.Basic
+import RqcLean.Haar.Weingarten.PermCycles
 import Mathlib.LinearAlgebra.Matrix.PosDef
 import Mathlib.GroupTheory.Perm.Cycle.Factors
 import Mathlib.GroupTheory.Perm.Fin
@@ -23,7 +24,9 @@ inner product is positive definite, in particular invertible, and the Weingarten
 * `posDef_gram`: `(gram d k).PosDef` for `k ≤ d`; hence `isUnit_gram`, `isUnit_det_gram`, `det_gram_ne_zero`,
   `Wg_mul_gram_of_le`, `gram_mul_Wg_of_le` (`Wg d k * gram d k = 1 = gram d k * Wg d k`), `posDef_Wg`;
 * `numCycles σ`: the number of cycles of `σ` (fixed points included), the cardinality of the quotient of
-  `Fin k` by `Equiv.Perm.SameCycle`; `numCycles_one`, `numCycles_swap_zero_one`;
+  `Fin k` by `Equiv.Perm.SameCycle`; `numCycles_eq_card_parts_partition`: it is Mathlib's
+  `σ.partition.parts.card` (the generic cycle counts are in `Weingarten/PermCycles`); `numCycles_one`,
+  `numCycles_swap_zero_one`;
   `numCycles_eq_card_cycleType_add_card_fixed`: `numCycles σ = σ.cycleType.card + #fixed points`, and
   `numCycles_eq_card_cycleType_add_sub_card_support` (the same with `k - #support σ`);
   `card_filter_eq_comp`: `#{i | i = i ∘ σ} = d ^ numCycles σ`; `trace_permOp_eq_pow_numCycles`:
@@ -132,43 +135,25 @@ theorem numCycles_eq_fintype_card {k : ℕ} (σ : Equiv.Perm (Fin k))
     numCycles σ = Fintype.card (Quotient (Equiv.Perm.SameCycle.setoid σ)) :=
   Nat.card_eq_fintype_card
 
+/-- `numCycles σ` is Mathlib's count of the cycles of `σ`: the number of parts of `σ.partition` -/
+theorem numCycles_eq_card_parts_partition {k : ℕ} (σ : Equiv.Perm (Fin k)) :
+    numCycles σ = σ.partition.parts.card :=
+  card_quotient_sameCycle σ
+
 /-- a function `i` with `i = i ∘ σ` is constant on the cycles of `σ` -/
 theorem eq_of_sameCycle_of_eq_comp {k : ℕ} {σ : Equiv.Perm (Fin k)} {i : Idx d k}
-    (hi : i = i ∘ σ) {a b : Fin k} (hab : σ.SameCycle a b) : i a = i b := by
-  have hfin : ∀ n : ℕ, i ((σ ^ n) a) = i a := by
-    intro n
-    induction n with
-    | zero => simp
-    | succ n ih =>
-      rw [pow_succ', Equiv.Perm.mul_apply]
-      exact (congrFun hi ((σ ^ n) a)).symm.trans ih
-  obtain ⟨n, rfl⟩ := hab.exists_nat_pow_eq
-  exact (hfin n).symm
+    (hi : i = i ∘ σ) {a b : Fin k} (hab : σ.SameCycle a b) : i a = i b :=
+  apply_eq_of_sameCycle_of_comp_eq hi.symm hab
 
 /-- the functions `i : Fin k → Fin d` with `i = i ∘ σ` are the functions of the cycles of `σ`:
 there are `d ^ #cycles σ` of them -/
 theorem card_filter_eq_comp (σ : Equiv.Perm (Fin k)) :
     (Finset.univ.filter fun i : Idx d k => i = i ∘ σ).card = d ^ numCycles σ := by
   classical
-  have hq : Function.Surjective (Quotient.mk (Equiv.Perm.SameCycle.setoid σ)) :=
-    Quotient.mk_surjective
-  have hset : Finset.univ.filter (fun i : Idx d k => i = i ∘ σ)
-      = Finset.univ.image
-        (fun f : Quotient (Equiv.Perm.SameCycle.setoid σ) → Fin d =>
-          f ∘ Quotient.mk (Equiv.Perm.SameCycle.setoid σ)) := by
-    ext i
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_image]
-    constructor
-    · intro h
-      refine ⟨Quotient.lift i (fun a b hab => eq_of_sameCycle_of_eq_comp h hab), ?_⟩
-      funext m
-      rfl
-    · rintro ⟨f, rfl⟩
-      funext m
-      exact congrArg f (Quotient.sound (Equiv.Perm.sameCycle_apply_left.mpr
-        (Equiv.Perm.SameCycle.refl σ m))).symm
-  rw [hset, Finset.card_image_of_injective _ hq.injective_comp_right, Finset.card_univ,
-    Fintype.card_fun, Fintype.card_fin, numCycles, Nat.card_eq_fintype_card]
+  have h := card_fun_comp_perm_eq (β := Fin d) σ
+  rw [Fintype.card_fin, Fintype.card_subtype] at h
+  rw [numCycles_eq_card_parts_partition, ← h]
+  exact congrArg Finset.card (Finset.filter_congr fun i _ => eq_comm)
 
 /-- `trace (permOp d σ) = d ^ #cycles σ` -/
 theorem trace_permOp_eq_pow_numCycles (σ : Equiv.Perm (Fin k)) :
@@ -198,53 +183,7 @@ theorem numCycles_one (k : ℕ) : numCycles (1 : Equiv.Perm (Fin k)) = k := by
 (`Equiv.Perm.cycleType.card`) plus the number of fixed points -/
 theorem numCycles_eq_card_cycleType_add_card_fixed {k : ℕ} (σ : Equiv.Perm (Fin k)) :
     numCycles σ = σ.cycleType.card + (Finset.univ.filter fun a => σ a = a).card := by
-  classical
-  -- the class of a point, as a nontrivial cycle or a fixed point
-  let Ψ : Fin k → {c // c ∈ σ.cycleFactorsFinset} ⊕ {a // σ a = a} := fun a =>
-    if h : σ a = a then Sum.inr ⟨a, h⟩
-    else Sum.inl ⟨σ.cycleOf a, Equiv.Perm.cycleOf_mem_cycleFactorsFinset_iff.2
-      (Equiv.Perm.mem_support.2 h)⟩
-  have hΨ : ∀ a b, Ψ a = Ψ b ↔ σ.SameCycle a b := by
-    intro a b
-    constructor
-    · intro h
-      by_cases ha : σ a = a <;> by_cases hb : σ b = b <;> simp [Ψ, ha, hb] at h
-      · subst h; exact Equiv.Perm.SameCycle.refl _ _
-      · have hsup : a ∈ (σ.cycleOf b).support := by
-          rw [← h]
-          exact Equiv.Perm.mem_support_cycleOf_iff.2 ⟨Equiv.Perm.SameCycle.refl _ _, Equiv.Perm.mem_support.2 ha⟩
-        exact (Equiv.Perm.mem_support_cycleOf_iff.1 hsup).1.symm
-    · intro h
-      by_cases ha : σ a = a
-      · have hb : σ b = b := by
-          have := (h.eq_of_left ha)
-          subst this; exact ha
-        have : a = b := h.eq_of_left ha
-        subst this
-        simp [Ψ, ha]
-      · have hb : σ b ≠ b := fun hb => ha (by have := h.symm.eq_of_left hb; subst this; exact hb)
-        simp [Ψ, ha, hb, h.cycleOf_eq]
-  have hbij : Function.Bijective (Quotient.lift Ψ (fun a b hab => (hΨ a b).2 hab) :
-      Quotient (Equiv.Perm.SameCycle.setoid σ) → _) := by
-    constructor
-    · intro x y hxy
-      induction x using Quotient.inductionOn
-      induction y using Quotient.inductionOn
-      exact Quotient.sound ((hΨ _ _).1 hxy)
-    · rintro (⟨c, hc⟩ | ⟨a, ha⟩)
-      · obtain ⟨hcyc, hcσ⟩ := Equiv.Perm.mem_cycleFactorsFinset_iff.1 hc
-        obtain ⟨a, ha⟩ := hcyc.nonempty_support
-        have hne : σ a ≠ a := by
-          rw [← hcσ a ha]; exact Equiv.Perm.mem_support.1 ha
-        refine ⟨Quotient.mk _ a, ?_⟩
-        simp [Ψ, hne]
-        exact (Equiv.Perm.cycle_is_cycleOf ha hc).symm
-      · exact ⟨Quotient.mk _ a, by simp [Ψ, ha]⟩
-  unfold numCycles
-  rw [Nat.card_congr (Equiv.ofBijective _ hbij), Nat.card_sum, Nat.card_eq_fintype_card,
-    Nat.card_eq_fintype_card, Fintype.card_coe, Fintype.card_subtype, Equiv.Perm.cycleType_def,
-    Multiset.card_map]
-  rfl
+  rw [numCycles_eq_card_parts_partition, card_parts_partition_eq_card_cycleType_add_card_fixed]
 
 /-- `numCycles σ = #(nontrivial cycles) + (k - #support σ)` -/
 theorem numCycles_eq_card_cycleType_add_sub_card_support {k : ℕ} (σ : Equiv.Perm (Fin k)) :

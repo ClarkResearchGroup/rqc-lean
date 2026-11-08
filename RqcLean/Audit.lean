@@ -372,6 +372,12 @@ import RqcLean
 #print axioms Rqc.Weingarten.posDef_Wg
 #print axioms Rqc.Weingarten.trace_permOp_eq_pow_numCycles
 #print axioms Rqc.Weingarten.numCycles_eq_card_cycleType_add_card_fixed
+#print axioms Rqc.Weingarten.numCycles_eq_card_parts_partition
+#print axioms Rqc.card_quotient_sameCycle
+#print axioms Rqc.card_parts_partition_eq_card_cycleType_add_card_fixed
+#print axioms Rqc.card_fun_comp_perm_eq
+#print axioms Rqc.card_parts_partition_permCongr
+#print axioms Rqc.card_parts_partition_removeNone
 #print axioms Rqc.Weingarten.numCycles_eq_card_cycleType_add_sub_card_support
 #print axioms Rqc.Weingarten.gram_eq_pow_numCycles
 #print axioms Rqc.Weingarten.gram_k1

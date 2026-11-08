@@ -1,6 +1,6 @@
 import Mathlib
 import BrauerLevels.PermDefs
-import BrickworkGap.Coderanged.GramFormula
+import RqcLean.Haar.Weingarten.PermCycles
 
 /-!
 # Inclusion, deletion and the cycle identity (note, Lemma 2.1)
@@ -11,7 +11,8 @@ Main results, for `σ : Perm (Fin (t+1))`, `σ' σ'' : Perm (Fin t)`:
   `incl_mul`, `incl_inv`, `incl_injective`, `apply_last_eq_last_iff` (`σ` fixes `Fin.last t`
   iff it lies in the range of `incl`).
 * `castSucc_del` (the characterization of `del`), `del_incl`, `del_incl_mul`, `del_mul_incl`.
-* `cyc_eq_cyc_del_add`: `cyc ρ = cyc (del ρ) + [ρ (Fin.last t) = Fin.last t]`.
+* `cyc_eq_cyc_del_add`: `cyc ρ = cyc (del ρ) + [ρ (Fin.last t) = Fin.last t]` (the core's
+  `Rqc.card_parts_partition_removeNone`).
 * `cyc_incl_inv_mul`: `cyc ((incl σ')⁻¹ * σ) = cyc (σ'⁻¹ * del σ) + [σ (Fin.last t) = Fin.last t]`.
 * `cyc_incl_inv_mul_incl`: `cyc ((incl σ')⁻¹ * incl σ'') = cyc (σ'⁻¹ * σ'') + 1`, and
   `cyc_incl : cyc (incl g) = cyc g + 1`.
@@ -128,21 +129,6 @@ theorem apply_last_eq_last_iff (σ : Perm (Fin (t + 1))) :
 
 /-! ### Cycle counts -/
 
-theorem cyc_eq_pow_card {α : Type*} [Fintype α] [DecidableEq α] (π : Perm α) :
-    2 ^ cyc π = Nat.card {f : α → Bool // f ∘ π = f} := by
-  rw [Nat.card_eq_fintype_card, BrickworkGap.card_fun_comp_perm_eq]
-  simp [cyc]
-
-theorem comp_castSucc_del (ρ : Perm (Fin (t + 1))) (f : Fin (t + 1) → Bool) (hf : f ∘ ρ = f) :
-    (f ∘ Fin.castSucc) ∘ del ρ = f ∘ Fin.castSucc := by
-  funext k
-  have h1 : ∀ x, f (ρ x) = f x := fun x => congrFun hf x
-  simp only [Function.comp_apply]
-  rw [castSucc_del]
-  split_ifs with h
-  · rw [h1, ← h, h1]
-  · exact h1 _
-
 theorem exists_perm_castSucc_eq {ρ : Perm (Fin (t + 1))} (h : ρ (Fin.last t) ≠ Fin.last t) :
     ∃ i j : Fin t, ρ (Fin.castSucc i) = Fin.last t ∧ ρ (Fin.last t) = Fin.castSucc j ∧
       del ρ i = j := by
@@ -153,97 +139,17 @@ theorem exists_perm_castSucc_eq {ρ : Perm (Fin (t + 1))} (h : ρ (Fin.last t) �
   refine ⟨i, j, hρ, hj.symm, Fin.castSucc_injective _ ?_⟩
   rw [castSucc_del]; simp only [hρ, ↓reduceIte, hj]
 
-theorem card_fixed_case {ρ : Perm (Fin (t + 1))} (hfix : ρ (Fin.last t) = Fin.last t) :
-    Nat.card {f : Fin (t + 1) → Bool // f ∘ ρ = f} =
-      Nat.card {h : Fin t → Bool // h ∘ del ρ = h} * 2 := by
-  have key : ∀ k : Fin t, Fin.castSucc (del ρ k) = ρ (Fin.castSucc k) := by
-    intro k
-    have : ρ (Fin.castSucc k) ≠ Fin.last t := fun h' =>
-      Fin.castSucc_ne_last k (ρ.injective (h'.trans hfix.symm))
-    rw [castSucc_del]; simp only [this, ↓reduceIte]
-  have : Nat.card {f : Fin (t + 1) → Bool // f ∘ ρ = f} =
-      Nat.card ({h : Fin t → Bool // h ∘ del ρ = h} × Bool) := by
-    refine Nat.card_congr (Equiv.symm (Equiv.ofBijective
-      (fun p => (⟨Fin.lastCases p.2 p.1.1, ?_⟩ : {f : Fin (t + 1) → Bool // f ∘ ρ = f})) ⟨?_, ?_⟩))
-    · funext x
-      induction x using Fin.lastCases with
-      | last => simp [hfix]
-      | cast k =>
-        simp only [Function.comp_apply]
-        rw [← key k]
-        simp only [Fin.lastCases_castSucc]
-        exact congrFun p.1.2 k
-    · rintro ⟨⟨h1, hh1⟩, b1⟩ ⟨⟨h2, hh2⟩, b2⟩ he
-      have he' := congrArg Subtype.val he
-      have e1 := congrFun he' (Fin.last t)
-      simp only [Fin.lastCases_last] at e1
-      subst e1
-      have : h1 = h2 := funext fun k => by simpa using congrFun he' (Fin.castSucc k)
-      subst this; rfl
-    · rintro ⟨f, hf⟩
-      refine ⟨(⟨f ∘ Fin.castSucc, comp_castSucc_del ρ f hf⟩, f (Fin.last t)), ?_⟩
-      apply Subtype.ext
-      funext x
-      induction x using Fin.lastCases <;> simp
-  rw [this, Nat.card_prod]
-  simp
-
-theorem card_nonfixed_case {ρ : Perm (Fin (t + 1))} (hfix : ρ (Fin.last t) ≠ Fin.last t) :
-    Nat.card {f : Fin (t + 1) → Bool // f ∘ ρ = f} =
-      Nat.card {h : Fin t → Bool // h ∘ del ρ = h} := by
-  obtain ⟨i, j, hi, hj, hij⟩ := exists_perm_castSucc_eq hfix
-  have key : ∀ k : Fin t, ρ (Fin.castSucc k) = Fin.last t → del ρ k = j := by
-    intro k hk
-    apply Fin.castSucc_injective
-    rw [castSucc_del]; simp only [hk, ↓reduceIte, hj]
-  have key2 : ∀ k m : Fin t, ρ (Fin.castSucc k) ≠ Fin.last t → del ρ k = m →
-      ρ (Fin.castSucc k) = Fin.castSucc m := by
-    intro k m hk hm
-    rw [← hm, castSucc_del]; simp only [hk, ↓reduceIte]
-  refine Nat.card_congr (Equiv.ofBijective
-    (fun f => (⟨f.1 ∘ Fin.castSucc, comp_castSucc_del ρ f.1 f.2⟩ :
-      {h : Fin t → Bool // h ∘ del ρ = h})) ⟨?_, ?_⟩)
-  · rintro ⟨f1, hf1⟩ ⟨f2, hf2⟩ he
-    have he' := congrArg Subtype.val he
-    apply Subtype.ext
-    funext x
-    induction x using Fin.lastCases with
-    | last =>
-      show f1 (Fin.last t) = f2 (Fin.last t)
-      have a1 : f1 (Fin.last t) = f1 (Fin.castSucc j) := by
-        rw [← hj]; exact (congrFun hf1 _).symm
-      have a2 : f2 (Fin.last t) = f2 (Fin.castSucc j) := by
-        rw [← hj]; exact (congrFun hf2 _).symm
-      rw [a1, a2]; exact congrFun he' j
-    | cast k => exact congrFun he' k
-  · rintro ⟨h, hh⟩
-    refine ⟨⟨Fin.lastCases (h j) h, ?_⟩, ?_⟩
-    · funext x
-      induction x using Fin.lastCases with
-      | last => simp [hj]
-      | cast k =>
-        simp only [Function.comp_apply]
-        by_cases hk : ρ (Fin.castSucc k) = Fin.last t
-        · rw [hk, Fin.lastCases_last, Fin.lastCases_castSucc, ← key k hk]
-          exact congrFun hh k
-        · obtain ⟨m, hm⟩ := Fin.exists_castSucc_eq.2 hk
-          have hgm : del ρ k = m := by
-            apply Fin.castSucc_injective
-            rw [castSucc_del]; simp only [hk, ↓reduceIte, hm]
-          rw [← hm, Fin.lastCases_castSucc, Fin.lastCases_castSucc, ← hgm]
-          exact congrFun hh k
-    · apply Subtype.ext
-      funext x
-      simp
-
+/-- Deleting the last point (`Rqc.card_parts_partition_removeNone`, transported along
+`finSuccEquivLast`). -/
 theorem cyc_eq_cyc_del_add (ρ : Perm (Fin (t + 1))) :
     cyc ρ = cyc (del ρ) + if ρ (Fin.last t) = Fin.last t then 1 else 0 := by
-  apply Nat.pow_right_injective (le_refl 2)
-  simp only
-  rw [cyc_eq_pow_card, pow_add]
-  by_cases hfix : ρ (Fin.last t) = Fin.last t
-  · simp only [hfix, ↓reduceIte]; rw [card_fixed_case hfix, cyc_eq_pow_card]; simp
-  · simp only [hfix, ↓reduceIte]; rw [card_nonfixed_case hfix, cyc_eq_pow_card]; simp
+  have h := Rqc.card_parts_partition_removeNone (finSuccEquivLast.permCongr ρ)
+  rw [Rqc.card_parts_partition_permCongr] at h
+  have hl : (finSuccEquivLast.permCongr ρ) none = none ↔ ρ (Fin.last t) = Fin.last t := by
+    rw [Equiv.permCongr_apply, finSuccEquivLast_symm_none, ← finSuccEquivLast_last,
+      finSuccEquivLast.apply_eq_iff_eq]
+  simp only [hl] at h
+  exact h
 
 theorem cyc_incl (g : Perm (Fin t)) : cyc (incl g) = cyc g + 1 := by
   rw [cyc_eq_cyc_del_add, del_incl]; simp

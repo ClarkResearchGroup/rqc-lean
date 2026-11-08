@@ -32,8 +32,7 @@ variable {N : ℕ} {q : Fin N → ℕ} {t : ℕ}
 
 theorem gram1_eq_pow (Q t : ℕ) (σ τ : Perm (Fin t)) :
     gram1 Q t σ τ = (Q : ℂ) ^ cyc (σ⁻¹ * τ) / (Q : ℂ) ^ t := by
-  rw [GramAux.gram1_eq_card, card_fun_comp_perm_eq, GramAux.sqrt_inv_pow_sq, div_eq_mul_inv]
-  simp [cyc]
+  rw [BrickworkGap.gram1_apply_eq_pow]; rfl
 
 theorem genericGramOne : GenericGramOne := gram1_eq_pow
 
