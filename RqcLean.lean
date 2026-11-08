@@ -56,6 +56,7 @@ import RqcLean.Matrix.Klein
 import RqcLean.Matrix.Loewner
 import RqcLean.Matrix.Log
 import RqcLean.Matrix.PartialTrace
+import RqcLean.Matrix.Penrose
 import RqcLean.Matrix.Pivot
 import RqcLean.Matrix.SpecSum
 import RqcLean.Matrix.SpecSumDeriv

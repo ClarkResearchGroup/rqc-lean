@@ -567,3 +567,10 @@ import RqcLean
 #print axioms Rqc.integral_kronecker_one_conj
 #print axioms Rqc.twirlSites_eq
 #print axioms Rqc.ptraceSites_twirlSites
+
+-- the Moore–Penrose pseudo-inverse (Matrix/Penrose)
+#print axioms Rqc.penrose_unique
+#print axioms Rqc.penrose_conj_diagonal
+#print axioms Rqc.penrose_exists_of_isHermitian
+#print axioms Rqc.isPenroseInverse_inv
+#print axioms Rqc.isPenroseInverse_iff_of_isUnit
