@@ -1,5 +1,5 @@
 name = "rqc_lean"
-defaultTargets = ["RqcLean", "ExactEntropy", "EntropyRates", "Noisy", "PcgLean", "BrickworkGap", "BrauerLevels"]
+defaultTargets = ["RqcLean", "ExactEntropy", "EntropyRates", "Noisy", "PcgLean", "BrickworkGap", "BrauerLevels", "NewEigenvalues"]
 
 # NOTE: ExactEntropy was developed against Lean 4.34.0-rc2 / Mathlib 403547f,
 # PcgLean against Mathlib v4.34.0. Unified here on the ExactEntropy pin; all five libraries
@@ -42,6 +42,11 @@ srcDir = "HigherMoment"
 # A default target (full build clean, 2026-11-07); single library: `lake build BrauerLevels`.
 [[lean_lib]]
 name = "BrauerLevels"
+srcDir = "HigherMoment"
+
+# Note "New eigenvalues of the N=3, q=2 brickwork moment operator" (HigherMoment/NewEigenvalues/note/main.tex).
+[[lean_lib]]
+name = "NewEigenvalues"
 srcDir = "HigherMoment"
 
 # Side project, not on the main line of the repo: relative-error equilibration in connected blocks.

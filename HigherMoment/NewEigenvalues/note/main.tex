@@ -1,0 +1,510 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\newcommand{\C}{\mathbb C}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Sp}{\operatorname{span}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\spec}{\operatorname{spec}}
+\newcommand{\Kc}{\mathcal K}
+\newcommand{\Bc}{\mathcal B}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\setlength{\parskip}{2pt}
+\title{New eigenvalues of the $N=3$, $q=2$ brickwork moment operator:\\ positive-operator lemmas, capacity bounds and the slow families}
+\date{}
+\begin{document}
+\maketitle
+
+\noindent\textbf{Scope.} This note is self-contained up to the standard facts (F1)--(F7) and the named project inputs (I1)--(I4) listed in \S8. It has three layers, and every statement is tagged with its layer.
+\begin{itemize}
+\item \textbf{(A)} Pure analysis and linear algebra, proved here (\S2, \S4.2, \S5.1--5.2, \S6, \S7.3). These are the priority targets for Lean.
+\item \textbf{(B)} Theorems proved modulo named inputs (I1)--(I4). The Lean development should take the inputs as hypotheses (\S3, \S4.1, \S5.3--5.5, \S7.1--7.2, \S7.4).
+\item \textbf{(C)} Conjectures, stated only (marked Conjecture).
+\end{itemize}
+Where a proof is only a sketch, or is not reproduced, this is said at the statement. \S8 collects the status of everything, including what is computer-checked. Numerical identities used in layer (A) are checked in \texttt{build/checks.py}.
+
+\paragraph{Conventions.}
+\begin{itemize}
+\item Haar measure means the invariant probability measure, and $\E$ is expectation under it (the random variable is named each time). $U(n)$, $O(n)$ are the unitary and orthogonal groups. $\mathrm{St}(p,n)$ is the Stiefel manifold of $p\times n$ real matrices with orthonormal rows. Its Haar law is that of the first $p$ rows of a Haar $O(n)$ matrix.
+\item Partitions: $\ell(\mu)$ is the number of nonzero parts and $|\mu|$ the size. The label $[\mu,\nu]$ means the highest weight $\lambda=(\mu,-\nu)=(\mu_1,\dots,\mu_{\ell(\mu)},0,\dots,0,-\nu_{\ell(\nu)},\dots,-\nu_1)\in\mathbb Z^8$. The notation $k^4$ means $(k,k,k,k)$.
+\item $\Gamma$ and $B(a,b)=\Gamma(a)\Gamma(b)/\Gamma(a+b)$ are the Euler functions. The \emph{arcsine law} is the probability density $1/(\pi\sqrt{g(1-g)})$ on $(0,1)$.
+\item For a set $X$, $\Bc(X)$ is the real vector space of bounded functions $X\to\R$ with the pointwise order and sup norm. An operator $K:\Bc(X)\to\Bc(X)$ is \emph{positive} if it is linear and $w\ge0\Rightarrow Kw\ge0$. Positive operators are monotone.
+\item Inner products are antilinear in the first slot. $\spec A$ is the set of eigenvalues of $A$.
+\end{itemize}
+
+%=====================================================================
+\section{Setting}
+
+\begin{definition}[Layer A: the operators $C_\lambda$]\label{def:C}
+Let $G=U(8)$ act on $(\C^2)^{\otimes3}$. Let $H=U(4)_{12}\times U(2)_3\subset G$ (acting as $U\otimes V$), and let $s=\mathrm{SWAP}_{23}\in G$. A weight $\lambda=(\mu,-\nu)$ with $|\mu|=|\nu|$ is \emph{balanced}. For balanced $\lambda$ with $\ell(\mu)+\ell(\nu)\le8$ let $\rho_\lambda$ be the irreducible representation of $G$ with highest weight $\lambda$, let $\rho_\lambda^H$ be its subspace of $H$-fixed vectors, and let $\Pi_H=\int_H\rho_\lambda(h)\,dh$ be the orthogonal projector onto it. Put
+\[C_\lambda:=\Pi_H\,\rho_\lambda(s)\big|_{\rho_\lambda^H}\in\operatorname{End}\rho_\lambda^H .\]
+Because $s=s^{-1}$ is unitary, $C_\lambda$ is self-adjoint with $\|C_\lambda\|\le1$.
+\end{definition}
+
+\begin{definition}[Layer A: new eigenvalues]
+The \emph{new eigenvalues at order $t$} are $\mathcal N(t):=\bigcup\{\spec C_\lambda:\ \lambda=(\mu,-\nu),\ |\mu|=|\nu|=t,\ \ell(\mu)+\ell(\nu)\le8\}$, and $a^*(t):=\max\{|a|:a\in\mathcal N(t)\}$. In the data $a^*(t)=0.4,\,0.2,\,0.5,\,0.25,\,0.3,\,0.191,\,0.3,\,0.148$ for $t=2,\dots,9$.
+\end{definition}
+
+\noindent\textbf{External identification (F1), not reproduced.} The brickwork moment operator at order $t$ (qudit dimension $q=2$, three sites, gates on pairs $12$ and $23$) is block-diagonal. On the top Brauer level of the $U(8)$-component $[\mu,\nu]$, the range of the gate projector $P_{12}$ is $\rho_{(\mu,-\nu)}^H$, and the compression of $\mathrm{SWAP}_{23}$ to it is $C_\lambda$. Each eigenvalue $a$ of $C_\lambda$ gives a block on which $P_{12}P_{23}P_{12}$ has the single nonzero eigenvalue $a^2$. So the brickwork eigenvalue is $a^2$. Source: the top-level theorem of the precedent \texttt{brauer-levels-basis-lean-handoff.tex} (Thm.~1.4) and \texttt{n3-brickwork-q2.md} \S1. Nothing below uses this identification; it only explains why $\mathcal N(t)$ is the object of interest.
+
+%=====================================================================
+\section{Positive-operator lemmas (layer A)}
+
+Throughout, $X$ is a nonempty set and $K:\Bc(X)\to\Bc(X)$ is a positive operator.
+
+\begin{lemma}[Min/max ratio]\label{lem:cw}
+Let $f\in\Bc(X)$ with $\inf f>0$ and $Kf=\lambda f$ for some $\lambda\in\R$. Then $\lambda\ge0$, and for every $w\in\Bc(X)$ and $c\in\R$:
+\begin{enumerate}
+\item[(a)] if $\inf w>0$ and $Kw\le c\,w$ pointwise, then $\lambda\le c$;
+\item[(b)] if $w\ge0$, $w\not\equiv0$ and $Kw\ge c\,w$ pointwise, then $\lambda\ge c$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+$Kf\ge0$ and $f>0$ give $\lambda\ge0$.
+(a) Put $M=\sup f/w\in(0,\infty)$; it is finite since $f$ is bounded and $\inf w>0$. Then $f\le Mw$, so by positivity $\lambda f=Kf\le M\,Kw\le Mc\,w$. Given $\varepsilon>0$ pick $x$ with $f(x)\ge(M-\varepsilon)w(x)$. Then $\lambda(M-\varepsilon)w(x)\le\lambda f(x)\le Mc\,w(x)$, so $\lambda(M-\varepsilon)\le Mc$. Let $\varepsilon\to0$ and divide by $M$.
+(b) If $c\le0$ there is nothing to prove, so let $c>0$. Put $M'=\sup w/f\in(0,\infty)$ (positive since $w\not\equiv0$; finite since $\inf f>0$). Then $c\,w\le Kw\le M'Kf=M'\lambda f$. Pick $x$ with $w(x)\ge(M'-\varepsilon)f(x)$. Then $c(M'-\varepsilon)f(x)\le c\,w(x)\le M'\lambda f(x)$, so $c(M'-\varepsilon)\le M'\lambda$. Let $\varepsilon\to0$.
+\end{proof}
+
+\begin{corollary}[Uniqueness]\label{cor:uniq}
+If $f,f'\in\Bc(X)$ have positive infimum and $Kf=\lambda f$, $Kf'=\lambda'f'$, then $\lambda=\lambda'$.
+\end{corollary}
+\begin{proof}
+Lemma~\ref{lem:cw}(a) with $w=f'$, $c=\lambda'$ gives $\lambda\le\lambda'$. Exchange the roles.
+\end{proof}
+
+\begin{lemma}[Domination]\label{lem:dom}
+Let $\varphi\in\Bc(X)$ with $\varphi\ge0$, $\varphi\not\equiv0$, and let $\alpha\ge0$ satisfy $\alpha\varphi\le K\varphi$ pointwise. Then for every $w\in\Bc(X)$ with $\inf w>0$,
+\[\alpha\ \le\ \sup_{x\in X}\frac{(Kw)(x)}{w(x)} .\]
+Moreover $\alpha\le\lim_n\|K^n\|^{1/n}$, where $\|K\|$ is the operator norm on $(\Bc(X),\|\cdot\|_\infty)$.
+\end{lemma}
+\begin{proof}
+Let $c=\sup Kw/w$; if $c=\infty$ there is nothing to prove. Put $M=\sup\varphi/w\in(0,\infty)$. Then $\alpha\varphi\le K\varphi\le M\,Kw\le Mc\,w$. Pick $x$ with $\varphi(x)\ge(M-\varepsilon)w(x)$; then $\alpha(M-\varepsilon)w(x)\le Mc\,w(x)$. Let $\varepsilon\to0$.
+For the second claim, iterating (positivity) gives $\alpha^n\varphi\le K^n\varphi\le\|\varphi\|\,K^n1$. Evaluate at a point $x_0$ with $\varphi(x_0)>0$ to get $\alpha^n\le\|\varphi\|\,\|K^n\|/\varphi(x_0)$.
+\end{proof}
+
+%=====================================================================
+\section{Capacity bounds (layer B)}
+
+This section has one input, (F2), the Kempf--Ness statement. Everything else is proved. Fix a balanced $\lambda$ with $\ell(\mu)+\ell(\nu)\le8$ and write $\rho=\rho_\lambda$.
+
+\begin{definition}[Coherent states, capacity]
+Let $\mathcal O_\lambda\subset\mathbb P(\rho)$ be the $G$-orbit (equivalently the $G_{\C}=GL_8(\C)$-orbit) of the highest-weight line. For $y\in\mathcal O_\lambda$ let $v_y$ be a unit vector on the line (defined up to a phase). For $F\in\rho$ the \emph{Husimi function} is $F(y)=\ip{v_y}{F}$; $|F(y)|$ is well defined, and $\|F\|_\infty:=\sup_y|F(y)|\le\|F\|$. Let $H_{\C}=GL_4(\C)\otimes GL_2(\C)\subset GL_8(\C)$. Define
+\[\mathrm{cap}(y):=\inf_{g\in H_{\C}}\|\rho(g)v_y\|\in[0,1],\qquad Z_\lambda:=\{y\in\mathcal O_\lambda:\mathrm{cap}(y)=1\},\qquad R_\lambda:=Z_\lambda/H .\]
+(Equivalently $Z_\lambda$ is the zero set of the $H$-moment map.)
+\end{definition}
+
+\noindent\textbf{(F2) Kempf--Ness.} For $y\in\mathcal O_\lambda$ with $\mathrm{cap}(y)>0$ and any sequence $g_n\in H_{\C}$ with $\|\rho(g_n)v_y\|\to\mathrm{cap}(y)$, every limit point of $g_n\cdot y$ lies in $Z_\lambda$, and all such limit points lie in a single $H$-orbit $[\pi(y)]\in R_\lambda$. The map $\pi:\{\mathrm{cap}>0\}\to R_\lambda$ is Borel. For $h\in H$: $\mathrm{cap}(hy)=\mathrm{cap}(y)$ and $\pi(hy)=\pi(y)$.
+
+\begin{lemma}[Kempf--Ness identity; layer B, modulo (F2)]\label{lem:KN}
+Let $F\in\rho^H$. The function $f([z]):=|F(z)|$ is a well-defined continuous function on $R_\lambda$, and for all $y\in\mathcal O_\lambda$
+\[|F(y)|=\mathrm{cap}(y)\,f([\pi(y)])\quad(\text{read as }0\text{ if }\mathrm{cap}(y)=0).\]
+In particular $|F|\le\|F\|_\infty\,\mathrm{cap}$, and if $F\ne0$ then $f\not\equiv0$.
+\end{lemma}
+\begin{proof}
+$|F(hz)|=|\ip{\rho(h)v_z}{F}|=|\ip{v_z}{\rho(h)^{-1}F}|=|F(z)|$ for $h\in H$, so $f$ is well defined. The map $g\mapsto\rho(g)F-F$ is holomorphic on the connected group $H_{\C}$ and vanishes on the Zariski-dense subgroup $H$, so $F$ is $H_{\C}$-invariant. For $g\in H_{\C}$ we then have $\ip{v_y}F=\ip{v_y}{\rho(g^\dagger)F}=\ip{\rho(g)v_y}{F}$, and $\rho(g)v_y=\|\rho(g)v_y\|\cdot(\text{phase})\cdot v_{g\cdot y}$. Hence $|F(y)|=\|\rho(g)v_y\|\,|F(g\cdot y)|$ for all $g\in H_{\C}$. Take $g=g_n$ minimising. If $\mathrm{cap}(y)=0$, then $|F(y)|\le\|\rho(g_n)v_y\|\,\|F\|_\infty\to0$. If $\mathrm{cap}(y)>0$, pass to a subsequence with $g_n\cdot y\to z\in[\pi(y)]$ and use continuity of $F(\cdot)$. For the last claim: $\rho$ is irreducible, so the $v_y$ span $\rho$ and some $F(y)\ne0$; then $f([\pi(y)])\neq0$.
+\end{proof}
+
+\begin{lemma}[One swap step; layer A given the definitions]\label{lem:swap}
+Let $F\in\rho^H$ with $C_\lambda F=aF$. Then for all $y\in\mathcal O_\lambda$,
+\[|a|\,|F(y)|\ \le\ \E_{U}\,|F(s(U\otimes1)y)|,\]
+where $U$ is Haar on $U(4)_{12}$.
+\end{lemma}
+\begin{proof}
+$aF=\int_H\rho(h)\rho(s)F\,dh$, so $aF(y)=\int_H\ip{\rho(s^{-1}h^{-1})v_y}{F}\,dh$ and $|\ip{\rho(g)v_y}{F}|=|F(g\cdot y)|$. Inversion invariance of $dh$ gives $|a||F(y)|\le\int_H|F(sh\,y)|\,dh$. Write $h=(U\otimes1)\,V_3$ with $V_3\in U(2)_3$; the two factors commute. Let $V_2=sV_3s^{-1}\in U(4)_{12}\subset H$. Then $sh=V_2\,s(U\otimes1)$, and $|F|$ is $H$-invariant, so $|F(shy)|=|F(s(U\otimes1)y)|$.
+\end{proof}
+
+\begin{theorem}[Capacity-weighted transfer bound; layer B, modulo (F2)]\label{thm:cap2}
+For $z\in Z_\lambda$ and $w:R_\lambda\to(0,\infty)$ bounded Borel put
+\[(\Kc_\lambda w)([z]):=\E_U\big[\mathrm{cap}(s(U\otimes1)z)\;w([\pi(s(U\otimes1)z)])\big],\]
+read as $0$ when $\mathrm{cap}=0$. This is a positive operator on $\Bc(R_\lambda)$ (well defined on $H$-orbits: for $h=(U_0\otimes V_0)\in H$ one has $s(U\otimes1)h=V_{0,2}\,s(UU_0\otimes1)V_{0,3}$-conjugates, and one uses Haar invariance of $U$ together with the $H$-invariance of $\mathrm{cap}$ and $\pi$). Let $a$ be an eigenvalue of $C_\lambda$. Then for every bounded Borel $w>0$ with $\inf w>0$,
+\[|a|\le\sup_{R_\lambda}\frac{\Kc_\lambda w}{w}.\]
+Taking $w\equiv1$: $|a|\le\beta(\lambda):=\sup_{z\in Z_\lambda}\E_U\,\mathrm{cap}(s(U\otimes1)z)$. Also $|a|\le\lim_n\|\Kc_\lambda^n\|^{1/n}$.
+\end{theorem}
+\begin{proof}
+Let $F\neq0$ be an eigenvector, $f=|F|$ on $R_\lambda$. By Lemma~\ref{lem:KN}, $f$ is bounded, $\ge0$, $\not\equiv0$. For $z\in Z_\lambda$, Lemma~\ref{lem:swap} and Lemma~\ref{lem:KN} (applied at $y=s(U\otimes1)z$) give $|a|f([z])\le(\Kc_\lambda f)([z])$. Now apply Lemma~\ref{lem:dom} with $X=R_\lambda$, $K=\Kc_\lambda$, $\varphi=f$, $\alpha=|a|$.
+\end{proof}
+
+\begin{remark}[Numerical, not proved]
+On families where $R_\lambda$ is a point, $\beta(\lambda)$ is attained and equals the new eigenvalue (e.g.\ $[t,t]$, where $\beta=\E|w|^t$, see \S4). On $[k^4,k^4]$, $\beta(\lambda)=3/(2k+3)$ (Monte Carlo; loses a power of $k$), while the operator bound of Thm.~\ref{thm:cap2} on the real segment is an equality (\S5). Small-$t$ values of $\beta$ are tabulated in \texttt{capacity-bound.md}; for $t\ge5$ all found values are $<1/2$, but nothing is certified.
+\end{remark}
+
+%=====================================================================
+\section{The $[t,t]$ family}
+
+\subsection{The theorem (layer B)}
+Let $\lambda=((t),-(t))$, the label $[t,t]$.
+
+\begin{theorem}[Layer B, proof not reproduced]\label{thm:tt}
+For even $t\ge2$ the space $\rho_\lambda^H$ is one-dimensional, so $C_\lambda$ is a scalar $a_{[t,t]}$, and
+\[a_{[t,t]}=\E|w|^t,\]
+where $w\in\R^3$ is defined as follows. Let $(\mathsf a,\mathsf b)$ be a Haar-random orthonormal pair in $\C^2\otimes\C^2$ (two columns of a Haar $U(4)$ matrix), let $X=\tfrac12\Tr_1(|\mathsf a\rangle\langle\mathsf a|-|\mathsf b\rangle\langle\mathsf b|)$, a traceless Hermitian $2\times2$ matrix, and $w_i=\Tr(X\sigma_i)$. The law of $w$ has density $\frac3\pi(1-|w|)$ on the unit ball of $\R^3$. Hence $|w|$ has density $12r^2(1-r)$ on $[0,1]$, i.e.\ $|w|\sim\mathrm{Beta}(3,2)$, and
+\[a_{[t,t]}=\frac{12}{(t+3)(t+4)} .\]
+\end{theorem}
+\noindent\textbf{Status.} The notes (\texttt{n3-new-eigenvalue-theory.md} \S C1, \texttt{n3-brickwork-q2.md} \S2) assert this as a theorem for any local dimension and sketch the proof in two steps: (i) the $H$-invariant functions in the $[t,t]$ part are polynomials in the Bloch vector of qubit 3, and the eigenvalue is the leading coefficient of $\E[r_2^t\mid r_3]$; (ii) the law of $w$ is a Duistermaat--Heckman pushforward of the $U(4)$-orbit of $\mathrm{diag}(\tfrac12,-\tfrac12,0,0)$ under the $U(2)_2$ moment map. A triangularity/HCIZ argument is not written out in any source I could find; call this input (I1). What is verified: (1) \texttt{spinfam.py} computes $a_{[t,t]}$ in exact rational arithmetic from torus-weight multiplicities of $\mathrm{Sym}^t(\C^8)$ and gives exactly $12/((t+3)(t+4))$ for even $t=2,\dots,24$; (2) Monte Carlo for the law of $w$ (all moments tested, histogram) and for $\E\,\mathrm{cap}^t$ along the ray (\texttt{capbound/notes.md}, Task 1). The sources are inconsistent on parity: the overview calls the result a theorem for all $t$, the brickwork note and \texttt{spinfam.py} cover only even $t$. I state it for even $t$.
+
+\subsection{Beta moment and characteristic function (layer A)}
+
+\begin{lemma}\label{lem:beta}
+For real $t>-3$: $\int_0^112\,r^{t+2}(1-r)\,dr=\dfrac{12}{(t+3)(t+4)}$. In particular $12r^2(1-r)$ is a probability density on $[0,1]$ ($t=0$), and for $w\in\R^3$ with density $\frac3\pi(1-|w|)$ on the unit ball, $|w|$ has density $12r^2(1-r)$ (the sphere of radius $r$ has area $4\pi r^2$).
+\end{lemma}
+\begin{proof}
+$12\big(\frac1{t+3}-\frac1{t+4}\big)$.
+\end{proof}
+
+\begin{lemma}[Characteristic function]\label{lem:cf}
+Let $w\in\R^3$ be isotropic (rotation invariant) with $|w|$ of density $12r^2(1-r)$ on $[0,1]$. For $k\in\R^3\setminus\{0\}$ put $\kappa=|k|$. Then
+\[\E\,e^{ik\cdot w}=\frac{12\,(2-2\cos\kappa-\kappa\sin\kappa)}{\kappa^4},\]
+and the value at $k=0$ is $1$ (the limit as $\kappa\to0$).
+\end{lemma}
+\begin{proof}
+For fixed $r$, the average of $e^{ik\cdot w}$ over the sphere $|w|=r$ is $\sin(\kappa r)/(\kappa r)$. So the left side is $\frac{12}\kappa\int_0^1r(1-r)\sin(\kappa r)\,dr$. Integrating by parts, $\int_0^1r\sin\kappa r\,dr=\frac{\sin\kappa-\kappa\cos\kappa}{\kappa^2}$ and $\int_0^1r^2\sin\kappa r\,dr=-\frac{\cos\kappa}\kappa+\frac2\kappa\Big(\frac{\sin\kappa}\kappa-\frac{1-\cos\kappa}{\kappa^2}\Big)$. Their difference is $-\frac{\sin\kappa}{\kappa^2}+\frac{2(1-\cos\kappa)}{\kappa^3}$; multiply by $12/\kappa$. The limit at $\kappa\to0$ follows from the Taylor expansion $2-2\cos\kappa-\kappa\sin\kappa=\kappa^4/12+O(\kappa^6)$.
+\end{proof}
+\noindent By Fourier inversion, Lemma~\ref{lem:cf} characterises the isotropic law of $w$; this is the form in which the Duistermaat--Heckman pushforward of (I1) can be compared with the Haar-pair description. (The formula is not in the sources; it is derived and checked here.)
+
+%=====================================================================
+\section{The $[k^4,k^4]$ family}
+
+Label $[k^4,k^4]$, $\lambda=(k^4,-k^4)$, $t=4k$. Let $S=[0,\tfrac12]$.
+
+\subsection{The kernel (definition, layer A)}
+Let $X$ be Haar on $\mathrm{St}(3,6)$ and write $X_{ab}\in\R^{3\times2}$ for the block of columns $2a-1,2a$ and $2b-1,2b$, so $X_{12}$ is columns $1,2$, $X_{34}$ is columns $3,4$ (and $X_{56}$ columns $5,6$). For $s\in S$ let
+\[N_s=s\,X_{12}X_{12}^T+X_{34}X_{34}^T,\qquad \nu_1\ge\nu_2\ge\nu_3\ \text{its eigenvalues},\qquad g=\nu_1-\nu_3,\quad s_y=\tfrac{\min(\nu_1-\nu_2,\ \nu_2-\nu_3)}{g}\ (=0\text{ if }g=0).\]
+Then $0\le N_s\le I$, $g\in[0,1]$ and $s_y\in S$. For $k\ge1$ and $w\in\Bc(S)$ (bounded Borel) put
+\[(\Kc_kw)(s):=\E\big[g^{2k}\,w(s_y)\big].\]
+$\Kc_k$ is a positive operator on $\Bc(S)$. The only property of $\Kc_k$ used in Thms.~\ref{thm:L}--\ref{thm:Sm} (besides the explicit form) is
+\[(\mathrm H_k)\qquad \exists f\in\Bc(S),\ \inf f>0,\ \exists\lambda\in\R:\ \Kc_kf=\lambda f,\]
+which holds by Thm.~\ref{thm:P}(c) under (R); by Cor.~\ref{cor:uniq} $\lambda$ is unique.
+
+\subsection{Decoupled representation (layer A, modulo (F3)--(F4))}
+\noindent\textbf{(F3)} (Jacobi law.) If $B$ is a $p\times q$ block ($p\ge q$) of a Haar $O(n)$ matrix with $n\ge p+q$, then the eigenvalues of $B^TB$ have joint density proportional to $\prod_il_i^{(p-q-1)/2}(1-l_i)^{(n-p-q-1)/2}\prod_{i<j}|l_i-l_j|$ on $(0,1)^q$. \quad
+\textbf{(F4)} (Archimedes.) Two coordinates of a uniform point of $S^3\subset\R^4$ are uniform on the unit disc; two coordinates of a uniform point of $S^2$ have density $(2\pi)^{-1}(1-\xi_1^2-\xi_2^2)^{-1/2}$ on the disc, and each is uniform on $[-1,1]$.
+
+\begin{lemma}[Decoupling]\label{lem:dec}
+For each $s$, $N_s$ has the same eigenvalues in law as $\mathrm{diag}(l_1,l_2,0)+s\,YY^T$, with $Y=\mathrm{diag}(\sqrt{1-l_1},\sqrt{1-l_2},1)\,W$, where (i) $(l_1,l_2)$ has density $6(l_1-l_2)$ on $0<l_2<l_1<1$; (ii) $W$ is the $3\times2$ top-left block of a Haar $O(4)$ matrix, independent of $(l_1,l_2)$. The marginal of $l_1$ has density $3l_1^2$.
+\end{lemma}
+\begin{proof}
+$X_{34}$ is a $3\times2$ block of a Haar $O(6)$ matrix, so by (F3) with $(p,q,n)=(3,2,6)$ (both exponents $0$) the eigenvalues $l_1>l_2$ of $X_{34}^TX_{34}$ have density $\propto l_1-l_2$, which normalises to $6(l_1-l_2)$. Write $B=X_{34}X_{34}^T=V\mathrm{diag}(l_1,l_2,0)V^T$ with $V\in O(3)$ and $D=\mathrm{diag}(\sqrt{1-l_1},\sqrt{1-l_2},1)$. Since $XX^T=I$, the $3\times4$ matrix $[X_{12}\ X_{56}]$ has Gram matrix $I-B$. So $W_4:=D^{-1}V^T[X_{12}\ X_{56}]$ satisfies $W_4W_4^T=I$, i.e.\ $W_4\in\mathrm{St}(3,4)$. Right multiplication of columns $1,2,5,6$ of $X$ by $R\in O(4)$ preserves the Haar law of $X$ and fixes $B$ (hence $l,V$), and sends $W_4\mapsto W_4R$. So the conditional law of $W_4$ given $(l,V)$ is right-$O(4)$-invariant on $\mathrm{St}(3,4)$; $O(4)$ acts transitively, so it is the Haar law, independent of $B$. Finally $V^TN_sV=\mathrm{diag}(l_1,l_2,0)+s\,D\,W\,W^TD$ with $W$ the first two columns of $W_4$. The density of $l_1$ is $\int_0^{l_1}6(l_1-l_2)dl_2=3l_1^2$.
+\end{proof}
+Name the rows of $W$ as $w_1,p_2,p_3\in\R^2$, put $P=\binom{p_2}{p_3}$ (a $2\times2$ block of Haar $O(4)$), $x=|p_2|^2$, $y=|p_3|^2$, and let $(a,b)$ be the coordinates of $p_3$ along and orthogonal to $p_2/|p_2|$. Then $y=a^2+b^2$ and $(\det P)^2=xb^2$.
+
+\begin{lemma}[Law of $P$; layer A, modulo (F4)]\label{lem:P}
+\begin{enumerate}
+\item[(i)] $x$ and $y$ are each uniform on $[0,1]$, and independent of $(l_1,l_2)$.
+\item[(ii)] Given $p_2$, $(a,b)=(\sqrt{1-x}\,\xi_1,\ \xi_2)$ where $(\xi_1,\xi_2)$ are two coordinates of a uniform point of $S^2$.
+\item[(iii)] (Box) For $t_1,t_2\ge0$: $\ \mathbb P(|\xi_1|\le t_1,|\xi_2|\le t_2)\le2\min(1,t_1)\min(1,t_2)$.
+\item[(iv)] (Gaussian) For $A,B\ge0$: $\ \E\,e^{-A\xi_1^2-B\xi_2^2}\le2\,m(A)m(B)$, with $m(z)=\min\big(1,\sqrt\pi/(2\sqrt z)\big)$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(i) $p_2$ (resp.\ $p_3$) consists of two coordinates of a uniform point of $S^3$; use (F4). Independence is Lemma~\ref{lem:dec}(ii).
+(ii) Let $q_2=(p_2,r_2)\in\R^2\times\R^2$ be row 2 of the $O(4)$ matrix, $\hat e=p_2/|p_2|$, $\hat r=r_2/|r_2|$, and $\hat e^\perp,\hat r^\perp$ unit vectors orthogonal to them. Row 3 is uniform on the unit sphere of $q_2^\perp$, which has orthonormal basis $f_1=(\hat e^\perp,0)$, $f_2=(\sqrt{1-x}\,\hat e,-\sqrt x\,\hat r)$, $f_3=(0,\hat r^\perp)$. Row 3 is $\zeta_1f_1+\zeta_2f_2+\zeta_3f_3$ with $\zeta$ uniform on $S^2$, and its first two coordinates are $\zeta_1\hat e^\perp+\zeta_2\sqrt{1-x}\,\hat e$. Take $\xi_1=\zeta_2$, $\xi_2=\zeta_1$.
+(iii) If $t_1,t_2\le\frac12$, the box lies in $\{\xi_1^2+\xi_2^2\le\frac12\}$ where the density is $\le\sqrt2/(2\pi)$ and the box has area $4t_1t_2$, so the probability is $\le\frac{2\sqrt2}{\pi}t_1t_2\le0.9004\,t_1t_2$. If, say, $t_1>\frac12$, the probability is $\le\mathbb P(|\xi_2|\le t_2)=\min(1,t_2)\le2\min(1,t_1)\min(1,t_2)$; symmetrically if $t_2>\frac12$ (then $\mathbb P\le\min(1,t_1)\le 2\min(1,t_1)\min(1,t_2)$).
+(iv) $e^{-A\xi_1^2-B\xi_2^2}=\iint e^{-u-v}\mathbf 1(A\xi_1^2\le u)\mathbf 1(B\xi_2^2\le v)\,du\,dv$. Apply (iii) with $t_1=\sqrt{u/A}$, $t_2=\sqrt{v/B}$, and $\int_0^\infty e^{-u}\min(1,\sqrt{u/A})du\le\min(1,\Gamma(\tfrac32)/\sqrt A)=m(A)$.
+\end{proof}
+
+\paragraph{Pointwise eigenvalue facts (layer A).}
+Write $T=\mathrm{diag}(l_2,0)+s\tilde P\tilde P^T$ with $\tilde P=\binom{\sqrt{1-l_2}\,p_2}{p_3}$ (compression of $N_s$ to $\mathrm{span}(e_2,e_3)$), $\mathrm{tr}\,T=l_2+s(1-l_2)x+sy$, and $T'_\delta$ the same with $s$ replaced by $s(1-\delta)$. For all $s\in S$:
+\begin{itemize}
+\item[(E1)] $l_1\le\nu_1\le l_1+s(1-l_1)$ and $\nu_2\le l_2+s(1-l_2)$. [$\mathrm{diag}(l_1,l_2,0)\le N\le\mathrm{diag}(l_1+s(1-l_1),\,l_2+s(1-l_2),\,s)$ since $WW^T\le I$; apply Weyl monotonicity.]
+\item[(E2)] $\nu_3\le sy$, and $\nu_3\le\lambda_{\min}(T)$. [$N_{33}=sy$; Cauchy interlacing.]
+\item[(E3)] $\nu_2+\nu_3\in[\mathrm{tr}\,T-s(1-l_1),\ \mathrm{tr}\,T+s(1-l_1)]$. [$\mathrm{tr}\,N=l_1+\mathrm{tr}\,T+s(1-l_1)|w_1|^2$ with $|w_1|\le1$, and (E1).]
+\item[(E4)] For $\delta\in(0,1)$: $N\ge[\,l_1-s(1-l_1)(\tfrac1\delta-1)\,]\oplus T'_\delta$, so if $l_1\ge l^*$ then $\nu_3\ge\min(\nu^*,\lambda_{\min}T'_\delta)$ with $\nu^*=l^*-(1-l^*)(\tfrac1\delta-1)/2$. [Use $(u+v)(u+v)^T\ge(1-\delta)uu^T+(1-\tfrac1\delta)vv^T$ with $v$ the row-1 part of $Y$, and $s\le\frac12$.]
+\item[(E5)] For a $2\times2$ positive semidefinite matrix, $\det/\mathrm{tr}\le\lambda_{\min}\le\det/T_{11}$; here $\det T=s\,l_2\,y+s^2(1-l_2)\,x\,b^2$.
+\item[(E6)] $s_y\ge\min(\nu_2-\nu_3,\nu_1-\nu_2)$ (as $g\le1$), $\nu_1-\nu_2\ge(1-s)(1-l_2)-(1-\nu_1)$, and $g^{2k}\le\exp(-2k(1-\nu_1)-2k\nu_3)$ [$g=1-(1-\nu_1)-\nu_3$ and $\ln g\le g-1$].
+\end{itemize}
+
+\subsection{Kernel formula and Perron identification}
+\noindent\textbf{Notation.} A plane is a frame $\Psi\in\C^{8\times4}$ with rows indexed by $(q_1q_2q_3)$; $\Psi_b$ is the $4\times4$ block with $q_3=b$. Put $f_\Psi(\xi)=\det(\xi_0\Psi_0+\xi_1\Psi_1)$, a binary quartic with $SL_2$-invariants $I,J$ (degree $2$ and $3$ in the coefficients), $\tau=27J^2/I^3$. Let $V_k=\Sp\{I^{k-3j}(27J^2)^j:0\le j\le\lfloor k/3\rfloor\}$ (polynomials in $\Psi$ of degree $2k$ in the Pl\"ucker coordinates). Normal form: $\Psi_\theta$ has columns $e_j\otimes b_j$ with $b_1=(1,0)$, $b_2=(0,1)$, $b_3=(\cos\theta,\sin\theta)$, $b_4=(-\sin\theta,\cos\theta)$, $\theta\in[0,\frac\pi4]$, $s=\sin^2\theta$, $c=1-2s$. Put $I_Z(c)=(3+c^2)/48$, $\tau_c(c)=c^2(9-c^2)^2/(3+c^2)^3$, and for $G=I^kp(\tau)\in V_k$, $\varphi_G(s):=I_Z(c)^kp(\tau_c(c))$. Let $(K_kG)(\Psi)=\E_{V\in SU(4)}G(s_{23}(V\otimes1)\Psi)$.
+
+\noindent\textbf{(R) Standing reduction (the only remaining input; layer B).} $\rho_{(k^4,-k^4)}^H=V_k$, $C_\lambda$ preserves $V_k$, and $C_\lambda|_{V_k}=K_k$. So the new eigenvalues of $[k^4,k^4]$ at $t=4k$ are $\spec(K_k|_{V_k})$. (Invariant theory of pencils of $4\times4$ matrices, then the classical invariants of the binary quartic. Checked numerically against the exact spectra for $k\le8$; not re-proved.) Capacity and Kempf--Ness (\S3) are \emph{not} used in \S5.
+
+All lemmas below are proved in \texttt{cusp\_rigor/foundations.md} (written 2026-11-08, read in its current state, rerun of its scripts: all assertions pass). Sketches:
+
+\begin{lemma}[K0: $C$ as an $SU(4)$ average; layer A given (R)]
+For $G\in V_k$: $C_\lambda G(\Psi)=\E_{U\in U(4)}\det(U)^{-2k}G(s_{23}(U\otimes1)\Psi)=(K_kG)(\Psi)$.
+\end{lemma}
+\begin{proof}[Sketch]
+$(\rho(g)G)(\Psi)=\det(g)^kG(g^{-1}\Psi)$ and $C_\lambda G=\E_h\rho(hs_{23})G$. Write $h=U\otimes W$; then $s_{23}(U\otimes W)=(1\otimes W\otimes1)s_{23}(U\otimes1)$ and $1\otimes W\otimes1\in H$ has determinant $\det(W)^4$, so the $W$-dependence cancels. Writing $U=e^{i\varphi}V$, $V\in SU(4)$, the factor $\det(U)^{-2k}=e^{-8ik\varphi}$ cancels the homogeneity $G(e^{i\varphi}\Psi')=e^{8ik\varphi}G(\Psi')$.
+\end{proof}
+
+\begin{lemma}[K1--K5: the image quartic; exact identities]\label{lem:K}
+\begin{enumerate}
+\item[K1] $f_{\Psi_\theta}=\xi_0\xi_1(\cos\theta\,\xi_0+\sin\theta\,\xi_1)(-\sin\theta\,\xi_0+\cos\theta\,\xi_1)$ is $\mathcal J$-real, $I=I_Z(c)>0$, $J=-c(9-c^2)/1728$, $27J^2=\tau_cI^3$, $\frac d{du}\ln[u(9-u)^2/(3+u)^3]=\frac{27(1-u)}{u(9-u)(3+u)}>0$ on $(0,1)$; so $s\mapsto\tau_c(1-2s)$ is a bijection $[0,\frac12]\to[0,1]$ ($s=0$ the cusp $\tau=1$). Hence $G(\Psi_\theta)=\varphi_G(s)$ for $G\in V_k$. Here $(\mathcal Jq)(\xi)=\overline{q(\varepsilon\bar\xi)}$, $\varepsilon\xi=(\xi_1,-\xi_0)$.
+\item[K2] For every $4\times4$ matrix $U$ (generic symbols), with $\Psi_y=s_{23}(U\otimes1)\Psi_\theta$ and $P_{ij}(\xi)=[M_i\xi,M_j\xi]$ ($M_j$ the $j$-th column of $U$ reshaped $2\times2$, $[\alpha,\beta]=\alpha_0\beta_1-\alpha_1\beta_0$): $f_y=\frac12\big(c\,P_{12}P_{34}+P_{13}P_{24}+P_{14}P_{23}\big)$.
+\item[K3] (Hodge) For $V\in SU(4)$: $P_{34}=-\mathcal JP_{12}$, $P_{24}=\mathcal JP_{13}$, $P_{23}=-\mathcal JP_{14}$. [Via the antilinear $\sigma(e_{ij})=\mathrm{sgn}(ijkl)e_{kl}$ on $\Lambda^2\C^4$: $\pi_2\sigma=-\mathcal J\pi_2$, $\beta(\alpha,\sigma\omega)=\ip\omega\alpha$ for the wedge pairing $\beta$, and $\sigma\Lambda^2V=\Lambda^2V\sigma$ because $\Lambda^2V$ is unitary with $\det V=1$.]
+\item[K4] With $v(\xi)=(\xi_0^2+\xi_1^2,\,i(\xi_0^2-\xi_1^2),\,2i\xi_0\xi_1)$ and $Q(M)=v^TMv$: $v\cdot v=0$; every quadratic is $\alpha\cdot v$ with $\mathcal J(\alpha\cdot v)=\bar\alpha\cdot v$; $I(Q(M))=2\operatorname{tr}M_0^2$, $J(Q(M))=4\det M_0$ ($M_0$ traceless part); $(\alpha\cdot v)\,\mathcal J(\alpha\cdot v)=Q(\mathrm{Re}\,\alpha\,\mathrm{Re}\,\alpha^T+\mathrm{Im}\,\alpha\,\mathrm{Im}\,\alpha^T)$; for $N=\mathrm{diag}(\nu_1,\nu_2,\nu_3)$, $D=\nu_1-\nu_3$, $w=\nu_1+\nu_3-2\nu_2$: $I(Q(N)/4)=(3D^2+w^2)/48$ and $27J^2(3D^2+w^2)^3=I^3w^2(9D^2-w^2)^2$.
+\item[K5] ($SU(4)\to SO(6)$) Let $\varphi_1,\dots,\varphi_6$ be the standard orthonormal real basis $(e_{12}\!+\!e_{34})/\sqrt2,\ i(e_{12}\!-\!e_{34})/\sqrt2,\dots$ of $\{\sigma\omega=\omega\}$ and $E$ the $3\times6$ real matrix of $\omega\mapsto$ ($v$-coordinates of $i\pi_2\omega$). Then $EE^T=\frac12 I_3$. For $V\in SU(4)$, $O(V)_{ab}=\ip{\varphi_a}{\Lambda^2V\varphi_b}$ defines a \emph{surjective} homomorphism $SU(4)\to SO(6)$ (injective differential on the simple algebra $\mathfrak{su}(4)$, so the image is open and closed in the connected $SO(6)$). So $X(V):=\sqrt2\,E\,O(V)$ is Haar on $\mathrm{St}(3,6)$, with $XX^T=I_3$; and with $\alpha_{ij}$ the $v$-coordinates of $P_{ij}[V]$: $X_{12}X_{12}^T=4R_{12}$, $X_{34}X_{34}^T=4R_{13}$, $X_{56}X_{56}^T=4R_{14}$ where $R_{ij}=\mathrm{Re}\,\alpha_{ij}\mathrm{Re}\,\alpha_{ij}^T+\mathrm{Im}\,\alpha_{ij}\mathrm{Im}\,\alpha_{ij}^T$ (so $\sum R=\frac14I$). The correction to \texttt{cusp/notes.md}: the $SO(6)$ image is of $V=U\det(U)^{-1/4}\in SU(4)$ (equivalently $\Lambda^2U/\sqrt{\det U}$), not of $U/\sqrt{\det U}$; $R_{ij}$, hence $N$, do not depend on the phase of $U$.
+\end{enumerate}
+\end{lemma}
+
+\begin{theorem}[K: kernel formula; proved modulo nothing beyond K0--K5]\label{thm:K}
+For $G\in V_k$, $s\in S$, $V\in SU(4)$ and $X=X(V)$, with $N_s,g,s_y$ as in \S5.1: $G(s_{23}(V\otimes1)\Psi_\theta)=g^{2k}\varphi_G(s_y)$, $0\le N_s\le I$, and $\tau(f_y)=\tau_c(1-2s_y)\in[0,1]$. Hence $(K_kG)(\Psi_\theta)=(\Kc_k\varphi_G)(s)$.
+\end{theorem}
+\begin{proof}[Sketch]
+K2 and K3 give $f_y=\frac12(-cP_{12}\mathcal JP_{12}+P_{13}\mathcal JP_{13}-P_{14}\mathcal JP_{14})$, K4 gives $f_y=\frac12Q(-cR_{12}+R_{13}-R_{14})$, and the sum rule with $c=1-2s$ and $Q(I)=0$ gives $f_y=Q(N_s)/4$ with $N_s=4(sR_{12}+R_{13})=sX_{12}X_{12}^T+X_{34}X_{34}^T\le XX^T=I$. By K4, $I(f_y)=g^2I_Z(c_y)$, $c_y=|\nu_1+\nu_3-2\nu_2|/g=1-2s_y$, and $27J(f_y)^2=\tau_c(c_y)I(f_y)^3$; so $G(\Psi_y)=I(f_y)^kp(\tau_c(c_y))=g^{2k}\varphi_G(s_y)$ (if $g=0$ both sides vanish). Average over $V$ using K0 and K5. The weight $g^{2}$ equals the Kempf--Ness capacity of \S3, but this is only an interpretation (not proved, not used).
+\end{proof}
+
+\begin{theorem}[P: Perron identification]\label{thm:P}
+Assume (R). Let $W_k=\{\varphi_G:G\in V_k\}\subset C(S)$. Then:
+\begin{enumerate}
+\item[(a)] $\varphi:V_k\to W_k$ is a linear bijection and $\Kc_k\circ\varphi=\varphi\circ K_k$; so $\Kc_kW_k\subset W_k$ and $\spec(\Kc_k|_{W_k})$ is the set of new eigenvalues of $[k^4,k^4]$, with multiplicity.
+\item[(b)] (full support) For every $s\in S$ (endpoints included) and every nonempty relatively open $O\subset S$: $\mathbb P(g>\frac12,\ s_y\in O)>0$.
+\item[(c)] There is $f=\varphi_{G_1}$ with $G_1=I^kp_1(\tau)$, $p_1>0$ on $[0,1]$ (so $f>0$ on all of $S$, $\min f>0$) and $\Kc_kf=\lambda_1(k)f$, where $\lambda_1(k)=\max\{|a|:a\ \text{new eigenvalue}\}$; and $r(\Kc_k)=\lambda_1(k)$ on $\Bc(S)$ (bounded Borel functions, sup norm).
+\end{enumerate}
+Simplicity of $\lambda_1$ is true by a cited Perron--Frobenius theorem but is not needed.
+\end{theorem}
+\begin{proof}[Sketch]
+(a) By Theorem~\ref{thm:K}, $(\Kc_k\varphi_G)(s)=(K_kG)(\Psi_\theta)=\varphi_{K_kG}(s)$ using (R) and K1; injectivity: $\varphi_G\equiv0$ forces $p_G=0$ on $\tau_c([0,\frac12])=[0,1]$.
+(b) Given $\sigma\in O$, the matrix $X_\sigma$ with rows $e_3,\ \sqrt\sigma e_4+\sqrt{1-\sigma}e_5,\ e_6$ lies in $\mathrm{St}(3,6)$ and gives $N_s=\mathrm{diag}(1,\sigma,0)$ for every $s$, hence $g=1$, $s_y=\sigma$ (for $\sigma\le\frac12$). By continuity a neighbourhood of $X_\sigma$ has $g>\frac12$, $s_y\in O$, and Haar measure charges every open set of the compact homogeneous space $\mathrm{St}(3,6)$.
+(c) Let $K_+=\{\varphi\in W_k\text{ real}:p\ge0\text{ on }[0,1]\}$, a closed convex pointed cone with nonempty interior. For $\varphi\in K_+\setminus0$, $\varphi\ge m>0$ on an open set $O$, so by (b) $\Kc_k\varphi(s)\ge4^{-k}m\,\mathbb P(g>\frac12,s_y\in O)>0$ for \emph{every} $s$, and $\Kc_k\varphi\in\operatorname{int}K_+$ (a positive continuous function of the form $\varphi_G$). Let $\ell(\varphi)=\int_S\varphi\,ds$, strictly positive on $K_+\setminus0$. Then $\varphi\mapsto\Kc_k\varphi/\ell(\Kc_k\varphi)$ is a continuous self-map of the compact convex base $K_+\cap\{\ell=1\}$; Brouwer gives $f$ with $\Kc_kf=rf$, $r>0$, $f\in\operatorname{int}K_+$. Then $|\Kc_k^nw|\le\|w\|\Kc_k^n1\le\|w\|r^nf/\min f$, so $r(\Kc_k)\le r$ and $r\in\spec$, whence $r=r(\Kc_k|_{W_k})\le r(\Kc_k)$; by (a) $r=\max|a|$ over the finite spectrum (spectral radius of $K_k|_{V_k}$ and $+r$ is an eigenvalue).
+\end{proof}
+\noindent\textbf{What each script in \texttt{cusp\_rigor/found/} checks} (sympy, generic symbols unless noted; all assertions pass on my rerun, \texttt{build/found\_rerun.out}):
+\begin{itemize}
+\item \texttt{k1\_normal\_form.py}: K1 in full (product form and $\mathcal J$-reality of $f_{\Psi_\theta}$; $I$, $J$ mod $\cos^2+\sin^2=1$; $27J^2=\tau_cI^3$; $1-\tau_c=27(1-c^2)^2/(3+c^2)^3$; the log-derivative; $\tau_c(0)=0,\tau_c(1)=1$; moment-zero: $\Tr_3\Psi\Psi^T=I_4$, $\Tr_{12}=2I_2$).
+\item \texttt{k2\_fy\_formula.py}: K2 for a generic $4\times4$ $U$ (16 symbols; 128 monomials; residual $0$ mod $\cos^2+\sin^2-1$) and that column $j$ of the pencil is $(M_j\xi)\otimes b_j$.
+\item \texttt{k3\_hodge.py}: $\pi_2\sigma=-\mathcal J\pi_2$ on the six basis vectors; $\beta(e_{mn},\sigma e_{ij})=\delta$; and the Jacobi cofactor identity $P_{ij}[\mathrm{cof}\,U](\varepsilon\xi)+\mathrm{sgn}(ijkl)\det U\,P_{kl}[U](\xi)=0$ for generic $U$, all six pairs (the independent route to K3).
+\item \texttt{k4\_dictionary.py}: all items of K4 (the $v$-dictionary, $I,J$ of $Q(M)$ for generic symmetric $M$, the product rule, the eigenvalue formulas).
+\item \texttt{k5\_so6.py}: exact part: $\varphi_a$ orthonormal and $\sigma$-real, $\Pi(\varphi_a)$ real, $EE^T=\frac12I_3$. Then a \emph{numerical} pass on 200 Haar $SU(4)$ (orthogonality of $O(V)$, $X=-2[\mathrm{Im}\,\alpha_{12},\mathrm{Re}\,\alpha_{12},\dots]$, $f_y=Q(N)/4$; errors $\le7\cdot10^{-14}$). The homomorphism/surjectivity and Haar-pushforward steps are written proofs, not computations.
+\item \texttt{p1\_support.py}: $X_\sigma\in\mathrm{St}(3,6)$ and $N_s=\mathrm{diag}(1,\sigma,0)$ for all $s$.
+\end{itemize}
+
+\subsection{Theorem L (lower bound)}
+\begin{theorem}[Layer B: (R)]\label{thm:L}
+Let $\lambda$ satisfy $(\mathrm H_k)$ (by Thm.~\ref{thm:P}(c), $\lambda=\lambda_1(k)$ under (R)). Then $\lambda\ge L_k$ for every $k\ge1$, where
+\[L_k=\E\big[(l_1-\tfrac y2)_+^{2k}\big]=\frac6{2k+1}\Big[\frac1{2k+4}-2^{-(2k+4)}\Big(\frac1{2k+4}+\frac2{2k+3}+\frac1{2k+2}\Big)\Big],\]
+with $l_1$ of density $3l_1^2$ and $y\sim U[0,1]$ independent. Moreover $(k+2)(k+3)L_k>\tfrac32$, so $(k+2)(k+3)\lambda_1(k)>\frac32$. Values: $L_1,L_2,L_3=0.308,\,0.147,\,0.085$.
+\end{theorem}
+\begin{proof}
+By (E1) and (E2), $g=\nu_1-\nu_3\ge l_1-sy\ge l_1-y/2$ (as $s\le\frac12$), so $g^{2k}\ge(l_1-y/2)_+^{2k}$ for every $s\in S$ and $\Kc_k1\ge L_k$ pointwise. Lemma~\ref{lem:cw}(b) with $w\equiv1$ and $c=L_k$ gives $\lambda\ge L_k$. For the closed form: $\int_0^1(l-y/2)_+^{2k}dy=\frac2{2k+1}\big[l^{2k+1}-(l-\tfrac12)_+^{2k+1}\big]$; then integrate against $3l^2dl$, using $\int_{1/2}^1l^2(l-\frac12)^{2k+1}dl=2^{-(2k+4)}\big[\frac1{2k+4}+\frac2{2k+3}+\frac1{2k+2}\big]$. For the inequality: $(k+2)(k+3)L_k=\frac{3(k+3)}{2k+1}\big(1-c_k2^{-(2k+4)}\big)$ with $c_k=1+(2k+4)(\frac2{2k+3}+\frac1{2k+2})$, and $c_k\le c_1=4.9$ ($c_k$ decreases to $4$). Since $\frac{3(k+3)}{2k+1}>\frac32$ with excess $\frac{15}{2(2k+1)}$ and $c_k2^{-(2k+4)}\le4.9/64$, the product exceeds $\frac32$ (equivalently $2(k+3)(1-c_k2^{-(2k+4)})>2k+1$).
+\end{proof}
+
+\subsection{Theorem U (upper bound)}
+\begin{theorem}[Layer B: (R); first part elementary, second part computer-assisted arithmetic]\label{thm:U}
+Let $\lambda$ satisfy $(\mathrm H_k)$. Then (a) $\lambda\le6/(2k+1)$ for all $k\ge1$; (b) $k^2\lambda\le3600$ for all $k\ge1$.
+\end{theorem}
+\begin{proof}
+(a) By (E1), $g\le\nu_1\le l_1+s(1-l_1)\le(1+l_1)/2$, so $\Kc_k1\le\E((1+l_1)/2)^{2k}\le\int_0^13\big(\tfrac{1+l}2\big)^{2k}dl=\frac{6(1-2^{-(2k+1)})}{2k+1}$. Apply Lemma~\ref{lem:cw}(a) with $w\equiv1$.
+
+(b) \emph{Proof sketch following \texttt{cusp\_rigor/notes.md} \S4, with the reviewer's corrections.} By Lemma~\ref{lem:cw}(a) it suffices to show $\sup_{s\in S}k^2(\Kc_kw)(s)/w(s)\le3600$ for $w(s)=(s+\varepsilon)^{-p}$, $\varepsilon=c_\varepsilon/k$. Parameters: $(p,c_\varepsilon,\delta,l^*,\gamma)=(1.3,\,2,\,0.3,\,0.6,\,0.4)$, so $\nu^*=2/15$. Write $\mathsf S=s+\varepsilon$, $t=ks$.
+\begin{enumerate}
+\item \emph{Absorption.} For $X,\theta\ge0$, $\kappa>0$: $e^{-\kappa k\theta}(\max(X-\theta,0)+\varepsilon)^{-p}\le C(\kappa)(X+\varepsilon)^{-p}$ with $C(\kappa)=\max((1-\gamma)^{-p},E(\kappa c_\varepsilon\gamma))$, $E(a)=\sup_{u\ge0}e^{-au}(1+u)^p=e^{a-p}(p/a)^p$ for $a\le p$. [If $\theta\le\gamma X$, then $X-\theta+\varepsilon\ge(1-\gamma)(X+\varepsilon)$; otherwise use $e^{-\kappa k\gamma X}\varepsilon^{-p}$ and $u=X/\varepsilon$.]
+\item \emph{Pointwise bound.} From (E6), (E1), (E3), $\nu_2-\nu_3\ge X_1-\theta_1$ with $X_1=l_2+s(1-l_2)x+sy$, $\theta_1=s(1-l_1)+2\nu_3$; apply step 1 with $\kappa=\tfrac12$ to both branches of $\min(\cdot,\cdot)$ and split $e^{-k(1-l_1)}e^{-2k\nu_3}$ as in the notes: with $C_{\rm abs}=C(\tfrac12)$,
+$g^{2k}(s_y+\varepsilon)^{-p}\le C_{\rm abs}\,e^{-\frac34k(1-l_1)}e^{-k\nu_3}\big[(X_1+\varepsilon)^{-p}+(\tfrac{1-l_2}2+\varepsilon)^{-p}\big]$.
+\item \emph{Integrate $l_1$.} Use $6(l_1-l_2)\le6(1-l_2)$ and $\int e^{-\frac34k(1-l_1)}dl_1\le\frac4{3k}$; for $l_1\ge l^*$ use (E4) in the form $e^{-k\nu_3}\le e^{-k\lambda_{\min}T'}+e^{-k\nu^*}$; for $l_1<l^*$ drop $e^{-k\nu_3}$ (exponentially small in $k$). This gives $\Kc_kw\le\frac{8C_{\rm abs}}k[J_1+J_2+\text{exponentially small terms}]$ with $J_1=\int_0^1(1-l_2)\E_P[e^{-k\lambda_{\min}T'}(X_1+\varepsilon)^{-p}]dl_2$ and $J_2=\int_0^1(1-l_2)(\frac{1-l_2}2+\varepsilon)^{-p}\E_Pe^{-k\lambda_{\min}T'}dl_2$.
+\item \emph{Main estimate, $l_2\le\frac12$.} Put $\Lambda_0=l_2+s'(1-l_2)x$, $\Lambda=l_2+s(1-l_2)x\le X_1$, $s'=(1-\delta)s$. Split into $R_1=\{s'y\le\Lambda_0\}$ and $R_2$ (complement). On $R_1$, (E5) gives $k\lambda_{\min}T'\ge A\xi_1^2+B\xi_2^2$ with $A=ks'l_2(1-x)/(2\Lambda_0)$ and $B=ks'/2$; Lemma~\ref{lem:P}(iv) then bounds the expectation by $2\E_x[(\Lambda+\varepsilon)^{-p}m(A)m(B)]$. On $R_2$, $k\lambda_{\min}T'\ge kl_2/2$ and $\mathbb P((1-l_2)x<y\mid p_3)\le\min(1,4y/\sqrt{1-y})$. The $R_1$ piece is bounded in two ways: with $m\le1$, by $2\varepsilon^{1-p}/(p-1)$; and with $m(A)m(B)\le\frac\pi{2ks'}\sqrt{\Lambda_0/(l_2(1-x))}$, by $K_1s^{-p}/k$, with $K_1=\sqrt2\pi2^{p-1}B(\tfrac12,p-1)B(2-p,\tfrac12)/(1-\delta)$ (the two Beta integrals are $\int_0^\infty l^{-1/2}(l+c)^{1/2-p}dl=c^{1-p}B(\frac12,p-1)$ and $\int_0^1x^{1-p}(1-x)^{-1/2}dx=B(2-p,\frac12)$). The $R_2$ piece integrates to $\le\frac2kK_2\mathsf S^{-p}$ with $K_2=4\sqrt2\,2^{p-2}/(2-p)+2^{p-1}$. For $l_2>\frac12$ one has $\lambda_{\min}T'\ge s'y/3$ and $\int_{1/2}^1(1-l_2)(\frac{1-l_2}2)^{-p}dl_2=2^{2p-2}/(2-p)$; the $J_2$ mass for $l_2\le\frac12$ is $\le\min(1,\pi(1+\frac\pi2)/(ks'))+\min(\frac2k,s')$.
+\item \emph{Assembly.} After multiplying by $k^2\mathsf S^p$ each piece is bounded uniformly in $(s,k)$ by a closed-form constant, using: (i) pieces $k^{1-p}\min(1,t_1/t)(t+c_\varepsilon)^p$ with $k\ge\max(1,2t)$ are $\le\max\big((\tfrac12+c_\varepsilon)^p,\ (2t_1)^{1-p}(t_1+c_\varepsilon)^p\big)$. [For $t\le\frac12$ use $k\ge1$. For $\frac12\le t\le t_1$ the bound at $k=2t$ is $2^{1-p}h(t)$ with $h(t)=t^{1-p}(t+c_\varepsilon)^p$, and $h'/h=(t-(p-1)c_\varepsilon)/(t(t+c_\varepsilon))$, so $h$ is quasi-convex (decreasing then increasing) and its maximum on an interval is at an endpoint. For $t\ge t_1$ the bound is $2^{1-p}t_1(1+c_\varepsilon/t)^p$, decreasing in $t$.] (ii) $\min(\text{increasing},\text{decreasing})\le$ its value at any trial crossing point. (iii) The $k$-dependent exponential terms are decreasing past an explicit $k^*$ and are checked below it.
+\end{enumerate}
+\texttt{upper\_const.py} evaluates the closed-form majorants (mpmath, 30 digits): $R_1$ 1817.4, $R_2$ 192.9, $J_1(l_2>\frac12)$ 27.4, $J_2(l_2>\frac12)$ 192.7, Gaussian mass 543.5, $R_2$-mass 310.1, $e^{-k\nu^*}$ term 278.6, $l_1<l^*$ term 166.4; total $3529.2<3600$. I reran it. Lemma~\ref{lem:cw}(a) then gives $k^2\lambda\le3600$.
+\end{proof}
+
+\subsection{Theorem S$-$ (sharp lower half)}
+Let $\mu(d\beta\,dx)=\tfrac34(1-x)^{-1/2}\sqrt{(\beta+x)/\beta}\ d\beta\,dx$ on $(0,\infty)\times(0,1)$, and for compact $G=[\beta_0,B]\times[0,1-x_0]$ put $m_G(p)=\int_G(\beta+x)^{-p}d\mu$ and $m(p)=\int(\beta+x)^{-p}d\mu$. For $1<p<2$ one has $m(p)=\frac34B(\frac12,p-1)B(2-p,\frac12)=\frac{3\pi}4\frac{\tan\pi q}q$, $q=p-\frac32$ (Prop.~\ref{prop:gamma}); so $m\ge m_0:=3\pi^2/4$, with equality only at $p=\frac32$.
+
+\begin{theorem}[Layer B: (R); proof sketch]\label{thm:Sm}
+With $\lambda_1(k)$ the eigenvalue of Thm.~\ref{thm:P}(c) (or any $\lambda$ satisfying $(\mathrm H_k)$ for each $k$): $\liminf_{k\to\infty}k^2\lambda_1(k)\ge3\pi^2/4$, equivalently for $(k+2)(k+3)\lambda_1(k)$.
+\end{theorem}
+\noindent The proof has three steps, following \texttt{cusp\_rigor/notes.md} \S5 (reviewed; I incorporate the corrections).
+
+\begin{proposition}[Corner lower bound]\label{prop:C}
+Fix $G$ as above and $\eta\in(0,1)$. There exist $A_0,b_0,k_0$ such that for all $k\ge k_0$, all $s\in[A_0/k,b_0]$ and all Borel $\varphi\ge0$ on $S$,
+\[k^2(\Kc_k\varphi)(s)\ \ge\ (1-\eta)\int_G\mu(d\beta\,dx)\ \inf\Big\{\varphi(\sigma):\ \Big|\frac{\sigma}{s(\beta+x)}-1\Big|\le\eta\Big\}.\]
+\end{proposition}
+\begin{proof}[Proof sketch]
+Restrict the expectation to the event $\alpha:=k(1-l_1)\in[0,\alpha_{\max}]$, $\beta:=l_2/s\in[\beta_0,B]$, $x\in[0,1-x_0]$, $|a|,|b|\le R/\sqrt{ks}$. Put $x'=(1-l_2)x$, $\mathrm{tr}\,T=s(\beta+x'+y)$. On this event, using $k\ge A_0$ (from $ks\ge A_0$, $s\le1$):
+\begin{itemize}
+\item (E2), (E5) with $T_{11}=s(\beta+x')$ give $\nu_3\le sQ$, $Q=\beta a^2/(\beta+x')+b^2\le2R^2/(ks)$. So $g\ge l_1-sQ$ and $g^{2k}\ge e^{-2\alpha-2ksQ}e^{-2(\alpha_{\max}+2R^2)^2/k}$, using $\ln(1-z)\ge-z-z^2$ for $z=(1-l_1)+sQ\le\frac12$, i.e.\ for $k\ge2(\alpha_{\max}+2R^2)$.
+\item (E3) and $0\le\nu_3\le sQ$ give $\mathrm{tr}\,T-s(1-l_1)-2sQ\le\nu_2-\nu_3\le\mathrm{tr}\,T+s(1-l_1)$. Divide by $s(\beta+x)$ using $\beta+x'\ge(1-Bb_0)(\beta+x)$, $y,Q\le2R^2/A_0$, $1-l_1\le\alpha_{\max}/A_0$, $\beta+x\ge\beta_0$, together with $l_1-sQ\le g\le1$:
+$s(\beta+x)\big(1-Bb_0-\tfrac{\alpha_{\max}+4R^2}{A_0\beta_0}\big)\le s_y\le s(\beta+x)\,\tfrac{1+(\alpha_{\max}+2R^2)/(A_0\beta_0)}{1-(\alpha_{\max}+2R^2)/k}$.
+This is for $s_y=(\nu_2-\nu_3)/g$, the main branch $\nu_2-\nu_3\le\nu_1-\nu_2$, which holds since $\nu_2-\nu_3\le l_2+s\le b_0(B+1)$ and $\nu_1-\nu_2\ge l_1-l_2-s\ge1-\alpha_{\max}/k-b_0(B+1)$; $2b_0(B+1)+\alpha_{\max}/k\le1$ suffices, e.g.\ $b_0(B+2)<\frac14$ and $k\ge2\alpha_{\max}$.
+\item $6(l_1-l_2)\ge6(1-\alpha_{\max}/k-Bb_0)$, and by Lemma~\ref{lem:P}(ii) $(x,a,b)$ has density $\ge(2\pi)^{-1}(1-x)^{-1/2}$ on the box once $R^2(1/x_0+1)<A_0$.
+\item The Gaussian integral over the $(a,b)$-box is $\ge\frac\pi{2ks}\sqrt{(\beta+x')/\beta}\,\big(1-\mathrm{erfc}(R\sqrt{2\beta_0/(\beta_0+1)})\big)\big(1-\mathrm{erfc}(R\sqrt2)\big)$; since $\beta+x'\ge(1-Bb_0)(\beta+x)$, replacing $x'$ by $x$ in the square root costs the factor $\sqrt{1-Bb_0}$, which is absorbed into $1-\eta$ as $b_0\to0$. Also $\int_0^{\alpha_{\max}}e^{-2\alpha}d\alpha=(1-e^{-2\alpha_{\max}})/2$.
+\end{itemize}
+Multiplying, with $dl_1\,dl_2=(s/k)\,d\alpha\,d\beta$, gives the constant $6\cdot\frac12\cdot\frac1{2\pi}\cdot\frac\pi2=\frac34$. Choose $\alpha_{\max},R$ large, then $b_0$ small and $A_0$ large, then $k_0\ge\max(2(\alpha_{\max}+2R^2),A_0/b_0)$.
+\end{proof}
+
+\begin{lemma}[Window sub-solution]\label{lem:W}
+Assume $\beta_0<1<B+1-x_0$. Then $U:=\ln(\beta+x)$ is negative on a subset of $G$ of positive $\mu$-measure (near $(\beta_0,0)$) and positive on one (near $(B,1-x_0)$); hence $m_G(p)=\int_Ge^{-pU}d\mu$ is finite, strictly log-convex and $\to\infty$ as $p\to\pm\infty$, so it has a unique minimiser $p^*$ (without the assumption it need not exist). The tilted law $\nu^*(dU)\propto e^{-p^*U}(\mu_G\text{ pushed forward by }U)$ has mean $0$ ($m_G'(p^*)=0$) and support in $[\ln\beta_0,\ln(B+1-x_0)]\subset[-R_U,R_U]$. Choose $0<u_0\le R_U$ and $c_0>0$ with $\nu^*(U\le-u_0),\nu^*(U\ge u_0)\ge c_0$. Fix $L>2R_U$, a window $I=[t_a,t_a+L]\subset[\ln(A_0/k),\ln b_0]$ and put, with $t=\ln s$, $\psi(t)=e^{-p^*t}\sin(\pi(t-t_a)/L)$ on $I$, $0$ elsewhere. With $\eta'=-\ln(1-\eta)$, for $k\ge k_0$ and $t\in I$ (writing $\psi$ also for the function of $s$):
+\[k^2(\Kc_k\psi)(s)\ \ge\ (1-\eta)e^{-|p^*|\eta'}m_G(p^*)\,(1-a-b)\,\psi(s),\quad a=\frac{\pi^2\E U^2}{2L^2},\ \ b=\frac{\pi^3\E|U|^3/(6L^2)+\pi\eta'}{\min(c_0,1)u_0},\]
+with $\E$ under $\nu^*$.
+\end{lemma}
+\begin{proof}[Sketch]
+Let $\tau=t-t_a$, $h(\tau')=\sin(\pi\tau'/L)$ on $[0,L]$ and $0$ elsewhere ($(\pi/L)$-Lipschitz).
+(1) \emph{Smearing.} By Prop.~\ref{prop:C} the landing point $t'$ ranges over $[t+U-\eta',t+U+\eta']$, so $\psi(t')\ge e^{-p^*(t+U)}e^{-|p^*|\eta'}(h(\tau+U)-\pi\eta'/L)$ (also when the bracket is negative, as $\psi\ge0$). Hence $k^2\Kc_k\psi(t)\ge Ce^{-p^*t}\E_{\nu^*}[h(\tau+U)-\pi\eta'/L]$ with $C=(1-\eta)e^{-|p^*|\eta'}m_G(p^*)$.
+(2) \emph{Truncation gain.} $\tau+U\in(-L,2L)$, where $\sin\le0$ outside $[0,L]$, so $h(\tau+U)=\sin(\pi(\tau+U)/L)+(h-\sin)(\tau+U)$ and $\mathcal G(\tau):=\E(h-\sin)(\tau+U)\ge0$. If $\tau\le u_0/2$ and $U\le-u_0$ then $(h-\sin)(\tau+U)=\sin(\pi|\tau+U|/L)\ge\sin(\pi u_0/(2L))\ge u_0/L$; so $\mathcal G\ge c_0u_0/L$ within $u_0/2$ of the left end, and likewise of the right end using $U\ge u_0$.
+(3) \emph{Expansion.} As $\E U=0$: $\E\sin(\pi(\tau+U)/L)\ge\sin(\pi\tau/L)(1-a)-\pi^3\E|U|^3/(6L^3)$.
+(4) \emph{Absorption, with case split.} Put $\mathrm{err}=\pi^3\E|U|^3/(6L^3)+\pi\eta'/L=b\min(c_0,1)u_0/L$. The claim is $k^2\Kc_k\psi\ge C(1-a-b)\psi$. If $1-a-b<0$ it is trivial since $\Kc_k\psi\ge0$. Otherwise $b\le1$. For $\tau\in[u_0/2,L-u_0/2]$, $\sin(\pi\tau/L)\ge u_0/L$ so $\mathrm{err}\le b\sin(\pi\tau/L)$ and with $\mathcal G\ge0$ the bracket is $\ge(1-a-b)\sin(\pi\tau/L)$. Within $u_0/2$ of an end, $\mathcal G\ge c_0u_0/L\ge\min(c_0,1)u_0/L\ge\mathrm{err}$ (as $b\le1$), so the bracket is $\ge(1-a)\sin(\pi\tau/L)\ge(1-a-b)\sin(\pi\tau/L)$. Off $I$, $\psi=0$.
+\end{proof}
+
+\begin{lemma}\label{lem:M}
+$\sup_G\min_pm_G(p)=m_0$, the sup over compact $G$ as above (with $\beta_0<1<B+1-x_0$).
+\end{lemma}
+\begin{proof}
+$m_G\le m$ and $m_G(\frac32)\le m_0$, so the left side is $\le m_0$. For an increasing sequence $G_n$ exhausting $(0,\infty)\times[0,1)$, eventually $\beta_0<1<B+1-x_0$, so the minimisers $p_n$ exist (Lemma~\ref{lem:W}); take them. If $m_{G_n}(p_n)\le m_0-\delta$ along a subsequence, then for fixed $n_0$ the $p_n$ lie in a compact sublevel set of $m_{G_{n_0}}$, so have a limit point $\bar p$; monotone convergence gives $m(\bar p)\le m_0-\delta$, a contradiction.
+\end{proof}
+\begin{proof}[Proof of Thm.~\ref{thm:Sm}]
+Fix $G$, $\eta$. Take $L=\ln(b_0k/A_0)\to\infty$ and $I=[\ln(A_0/k),\ln b_0]$. Lemma~\ref{lem:W} gives $\Kc_k\psi\ge k^{-2}c_{\rm lo}\psi$ with $c_{\rm lo}=(1-\eta)e^{-|p^*|\eta'}m_G(p^*)(1-a-b)$ on all of $S$ (outside $I$ the right side is $0$), with $\psi\ge0$, $\psi\not\equiv0$ (take $\eta$ small enough that $1-a-b>0$). Lemma~\ref{lem:cw}(b) gives $k^2\lambda\ge c_{\rm lo}$. As $k\to\infty$ ($L\to\infty$), $a\to0$ and $b\to\pi\eta'/(\min(c_0,1)u_0)$. Let $\eta\to0$ ($p^*,c_0,u_0$ depend only on $G$) to get $\liminf k^2\lambda\ge m_G(p^*)=\min_pm_G$, then take the sup over $G$ (Lemma~\ref{lem:M}). \qedhere
+\end{proof}
+\noindent\textbf{Status.} Prop.~\ref{prop:C} and Lemma~\ref{lem:W} are written as sketches; the pointwise inequalities in Prop.~\ref{prop:C} were checked on $3\cdot10^6$ random samples and the corner measure against Monte Carlo (\texttt{check\_cornerineq.py}, \texttt{check\_corner.py}); neither is part of \texttt{checks.py}.
+
+\subsection{The open half (layer C)}
+\begin{conjecture}\label{conj:rect}
+$\lim_{k\to\infty}(k+2)(k+3)\lambda_1(k)=3\pi^2/4\approx7.4022$, approached like $3\pi^2/4-C/(\ln k+d)^2$ with $C\approx60$, $d\approx3.5$ (fit).
+\end{conjecture}
+\noindent The $\liminf$ half is Thm.~\ref{thm:Sm}. The $\limsup$ half (``no bound state above the edge'') is \emph{open}: it needs positive test functions $w$ with $k^2\Kc_kw\le(m_0+\eta)w$ in both the core ($s\lesssim1/k$) and the far region ($s\sim1$) with asymptotically sharp upper bounds, and simple closed-form test functions fail even for the $k=\infty$ far operator (best $\sup Fw/w=7.54$ vs $7.40$). Numerical evidence: exact Nystr\"om values $(k+2)(k+3)\lambda_1=6.49,\,6.68,\,6.83,\,6.93,\,7.0$ at $k=10^2,3\cdot10^2,10^3,3\cdot10^3,10^4$.
+
+%=====================================================================
+\section{Cusp symbols}
+
+\subsection{Gamma-function identities (layer A)}
+
+\begin{proposition}\label{prop:gamma}
+For $1<p<2$ and $q=p-\tfrac32$ (so $|q|<\tfrac12$):
+\[\tfrac34\,B(\tfrac12,p-1)\,B(2-p,\tfrac12)=\frac{3\pi}4\,\frac{\tan(\pi q)}q\qquad(\text{value }3\pi^2/4\text{ at }q=0),\]
+and $\tan(\pi q)/q\ge\pi$ with equality only at $q=0$. Hence $m\ge3\pi^2/4$.
+\end{proposition}
+\begin{proof}
+$B(\tfrac12,p-1)B(2-p,\tfrac12)=\pi\,\dfrac{\Gamma(p-1)\Gamma(2-p)}{\Gamma(p-\frac12)\Gamma(\frac52-p)}$. With $p-1=q+\frac12$, reflection gives $\Gamma(p-1)\Gamma(2-p)=\pi/\sin(\pi(q+\tfrac12))=\pi/\cos\pi q$. With $p-\frac12=1+q$ and $\frac52-p=1-q$: $\Gamma(1+q)\Gamma(1-q)=\pi q/\sin\pi q$. Divide. For the inequality, $\tan x\ge x$ on $[0,\pi/2)$ and evenness.
+\end{proof}
+
+\begin{lemma}[Arcsine moments]\label{lem:arc}
+If $g$ has the arcsine law on $(0,1)$, then for real $c>-\frac12$ (and complex $c$ with $\mathrm{Re}\,c>-\frac12$): $\E g^c=B(c+\frac12,\frac12)/\pi=\Gamma(c+\tfrac12)/(\sqrt\pi\,\Gamma(c+1))$. In particular $\E g=\frac12$.
+\end{lemma}
+
+\begin{proposition}[A-symbol]\label{prop:A}
+If $g,x$ are independent arcsine variables and $|{\rm Re}\,q|<\frac12$, then $m_A(q):=\E[g^{1/2-q}]\E[x^{1/2+q}]=\dfrac{q\cot(\pi q)}{\pi(\frac14-q^2)}$, and at $q=iy$, $y\in\R$: $m_A(iy)=\dfrac{y\coth(\pi y)}{\pi(y^2+\frac14)}$. Moreover
+\[\frac{y\coth(\pi y)}{y^2+\frac14}\le\frac4\pi\quad(y\in\R),\qquad\text{so}\quad \frac{3\pi^2}4\sup_y|m_A(iy)|=\frac{3\pi^2}4\cdot\frac4{\pi^2}=3,\ \text{attained at }y=0 .\]
+\end{proposition}
+\begin{proof}
+By Lemma~\ref{lem:arc} the product is $\Gamma(1-q)\Gamma(1+q)/\big(\pi\,\Gamma(\frac32-q)\Gamma(\frac32+q)\big)$. Here $\Gamma(1+q)\Gamma(1-q)=\pi q/\sin\pi q$ and $\Gamma(\frac32+q)\Gamma(\frac32-q)=(\frac14-q^2)\Gamma(\frac12+q)\Gamma(\frac12-q)=(\frac14-q^2)\pi/\cos\pi q$. With $q=iy$: $\cot(i\pi y)=-i\coth\pi y$. For the inequality ($y>0$ suffices by evenness; $y=0$ is the limit): use $z\coth z=1+2z^2\sum_{n\ge1}(z^2+n^2\pi^2)^{-1}\le1+2z^2\sum n^{-2}\pi^{-2}=1+z^2/3$ (F5), i.e.\ $\coth z\le1/z+z/3$ for $z>0$. With $z=\pi y$: $y\coth\pi y\le\frac1\pi+\frac{\pi y^2}3\le\frac1\pi+\frac{4y^2}\pi=\frac4\pi(y^2+\tfrac14)$, because $\pi^2\le12$.
+\end{proof}
+
+\begin{proposition}[B symbol at $y=0$]\label{prop:B}
+The matrix $M_B=\frac14\begin{pmatrix}0&1&1\\1&-2&1\\1&1&0\end{pmatrix}$ has eigenvalues $\frac{-1\pm\sqrt{17}}8$ and $-\frac14$. It equals $\E[T_B(g,x)]$ for $T_B=-e_1e_1^T+\frac g2uv^T+\frac x2vu^T$, $u=e_0+e_1$, $v=e_1+e_2$, with $g,x$ independent arcsine (only $\E g=\E x=\frac12$ is used). Hence $\frac{3\pi^2}4\cdot\frac{-1-\sqrt{17}}8=-\frac{3\pi^2(1+\sqrt{17})}{32}=-4.74028$.
+\end{proposition}
+\begin{proof}
+$(1,0,-1)$ is an eigenvector of $4M_B$ with eigenvalue $-1$. On $\mathrm{span}\{(1,0,1),(0,1,0)\}$, $4M_B$ acts by the matrix $\begin{pmatrix}1&1\\2&-2\end{pmatrix}$ (columns = images), with characteristic polynomial $\lambda^2+\lambda-4$.
+\end{proof}
+
+\begin{proposition}[$B'$ symbol at $y=0$; also verified by sympy]\label{prop:Bp}
+Let $T_{B'}(g,x)=e_0e_0^T+\frac g2(e_2-e_0)(e_0+e_1)^T+\frac x2(e_0+e_1)(e_2-e_0)^T+\frac{gx}2ww^T$ on $\R^4$ with $w=e_0+e_1-e_2-e_3/\sqrt2$, and $g,x$ independent arcsine, so $\E g=\E x=\frac12$, $\E gx=\frac14$. Then $M_{B'}:=\E T_{B'}$ has characteristic polynomial $\frac1{256}(4\lambda-1)(64\lambda^3-44\lambda^2-\lambda+1)$. Its eigenvalues are $\frac14$ and the roots $0.6764520,\ 0.1576062,\ -0.1465581$ of the cubic. The top one is $\lambda^*=0.6764520$, and $\frac{3\pi^2}4\lambda^*=5.00724$, $12\pi^2\lambda^*=80.12$.
+\end{proposition}
+\noindent The matrix form in \texttt{cusp\_shift/notes.md} (basis $(P_A,-P_B,P_C,-\mathrm{Diag})$, entries involving $s=\sqrt2/8$ and a last row $-4s\,gx,-4s\,gx,4s\,gx,gx/4$) is not symmetric; the diag$(1,1,1,\frac12)$ rescaling mentioned there is $M\mapsto D\,M\,D^{-1}$ with $D=\mathrm{diag}(1,1,1,\frac12)$ (the other order does not symmetrise it). At the $y=0$ moments both forms have the same characteristic polynomial. This was checked symbolically; the match with $\lambda^*$ holds.
+
+\subsection{Where the symbols come from (status as in the sources)}
+For a bounded shift $\delta=(\lambda_\mu,\lambda_\nu)$ of the $[k^4,k^4]$ direction the label is $k\omega_0+\delta$. The invariant space factorises as (ray invariant)$^k\times$(fiber vector in a finite-dimensional representation $F_\delta$ of $S_{\lambda_\mu}\otimes S_{\lambda_\nu}$), and $\Kc_k$ acts on the fiber vector by an exact transfer weighted by $\mathrm{cap}^k$ (\texttt{cusp-limit-shifts.md} \S1). For $1/k\ll s\ll1$, Laplace asymptotics of the exact Haar law shows that the transitions with $\mathrm{cap}\approx1$ near the cusp are parametrised by two variables $g_1\in[0,1]$ (the contraction of the transported splitting) and $x$ ($=g_1/r$, with $r$ the step ratio $s'/s$; geometrically the squared cosine of the angle between transported and new splitting axes), which are \emph{independent arcsine} to leading order, and for a power weight $\sigma^{-p}$ the measure is $\frac{3\pi^2}4[\text{arcsine}\otimes\text{arcsine}](dg_1\,dx)\,(x/g_1)^q\,\sigma^{-3/2}$-normalised, $q=p-\frac32$. The fiber transfer is a deterministic polynomial $T_\delta(g_1,x)$ in $(\sqrt{g_1},\sqrt x)$; $T_\delta(0,0)$ is the action on $\delta$ of the stabiliser of the parity-code plane. The matrix symbol is $M_\delta(q)=\E[T_\delta(g_1,x)(x/g_1)^q]$, Hermitian on $q=iy$, and the conjectured limit is $c_\delta=\frac{3\pi^2}4\sup_y\|M_\delta(iy)\|$. For the plain rectangle $T=1$ and $M(q)=\tan(\pi q)/(\pi q)$ (Prop.~\ref{prop:gamma}); for $A=[(k+1)k^3]^2$, $T_A=\sqrt{g_1x}$. \emph{Status:} the corner measure is derived by Laplace asymptotics (not written as an $\varepsilon$-proof) and reproduces the rectangle symbol exactly; the polynomial forms of $T_A,T_B,T_{B'}$ were verified as numerical identities at random exact corner points (error $\to0$ as $s\to0$), not symbolically. That the sup over $y$ is at $y=0$ is proved only for $A$ (Prop.~\ref{prop:A}); for $B$, $B'$ it is a grid scan, $y\in[0,4]$.
+
+\subsection{Conjecture (layer C)}
+\begin{conjecture}\label{conj:period}
+$t^2a^*(t)\to12\pi^2\approx118.4,\ 48,\ 12\pi^2\lambda^*\approx80.12,\ 48$ as $t\to\infty$ along $t\equiv0,1,2,3\pmod4$, respectively, where $\lambda^*$ is the largest root of $64\lambda^3-44\lambda^2-\lambda+1$. The maxima are attained by $[k^4,k^4]$, $A=[(k+1)k^3]^2$, $B'=[(k+2)k^3]^2$ and $C=[(k+1)^3k]^2$ (the complement of $A$), and $t^2\cdot(\text{eigenvalue})\to16c_\delta$.
+\end{conjecture}
+\noindent Inputs missing: (1) the $\limsup$ half for the rectangle (no bound state; Conj.~\ref{conj:rect}), and the same ``limit equals edge'' statement for the shifts $A,B,B',C$ (numerically, Nystr\"om to $k=10^4$ approaches the edges from below at the $1/\ln^2$ rate); (2) a bound on the sup over all shifts: only $n\le6$ was screened (86 families, per residue the maximum is at the smallest shift); (3) symbolic proofs of the $T_\delta$ forms; (4) that no other direction has decay exponent $2$ (exponent rule, \texttt{n3-new-eigenvalue-theory.md} \S D--E1; for odd $t$ also the $[(3k)^2,k^6]$ shifts, \S7.4). At small $t$ other rays win ($[11111,311]$, $[31111,331]$, $[333,51111]$ at $t=5,7,9$), with decay exponent $\ge3$.
+
+%=====================================================================
+\section{The $[(3k)^2,k^6]$ family}
+
+\subsection{The variable $\xi$ (layer A definition, layer B statements)}
+\begin{definition}
+For $U\in U(4)$ acting on $\C^2\otimes\C^2$ with entries $U_{(ab),(cd)}=\langle ab|U|cd\rangle$, the \emph{realignment} is $R(U)_{(ac),(bd)}=U_{(ab),(cd)}$, a $4\times4$ matrix, and $\xi(U)=\det R(U)/\det U$.
+\end{definition}
+Facts (derived in \texttt{xi\_exact/notes.md}, Task 1; (F6): the Cartan decomposition $U=(u_1\otimes u_2)\exp(i\sum_kc_k\sigma_k\otimes\sigma_k)(v_1\otimes v_2)e^{i\phi}$ with $c\in\R^3$):
+\begin{itemize}
+\item $\xi$ is invariant under $U\mapsto(u_1\otimes u_2)U(v_1\otimes v_2)e^{i\phi}$. [$R((u_1\otimes u_2)U(v_1\otimes v_2))=(u_1\otimes v_1^T)R(U)(u_2^T\otimes v_2)$, and both determinants pick up the same factor.]
+\item With $\theta_k=4c_k$: $\ \xi=-16a_0a_1a_2a_3=\tfrac12+\tfrac14\big[\prod_k\cos\theta_k-\sum_k\cos\theta_k+i\prod_k\sin\theta_k\big]$, where $a_0=c_1c_2c_3+is_1s_2s_3$, $a_1=c_1s_2s_3+is_1c_2c_3$, $a_2=s_1c_2s_3+ic_1s_2c_3$, $a_3=s_1s_2c_3+ic_1c_2s_3$ ($c_k=\cos c_k$, $s_k=\sin c_k$). [$\exp(i\sum c_k\sigma_k\otimes\sigma_k)=\sum_\mu a_\mu\sigma_\mu\otimes\sigma_\mu$ and $R(\sigma\otimes\sigma)=\mathrm{vec}(\sigma)\mathrm{vec}(\sigma)^T$.] Checked here numerically on 50 random $U$ (\texttt{checks.py}).
+\item $|\xi|=\prod_\mu\alpha_\mu\le(\sum\alpha_\mu^2/4)^2=1$ with $\alpha_\mu=2|a_\mu|$ the singular values of $R(U)$ (AM--GM), with equality iff $R(U)$ is unitary (dual-unitary gates), and then $\xi=1$.
+\end{itemize}
+
+\begin{theorem}[Layer B: (I3)]\label{thm:xi}
+The top new eigenvalue of $[(3k)^2,k^6]$ at $t=6k$ equals $\E\,\xi^{2k}$ ($U$ Haar on $U(4)$). The same spectrum occurs for $[k^6,(3k)^2]$.
+\end{theorem}
+\noindent\textbf{(I3)} is the fiber reduction of \texttt{cusp\_shift\_xi/notes.md} \S1 with trivial fiber on the ray (derived there, validated against 13 exact values at $t\le9$, e.g.\ $k=1$: $0.3=\E\xi^2$). Not reproduced here.
+
+\subsection{Computer-checked moments}
+\begin{proposition}[Computer-checked, layer B]\label{prop:xi40}
+$\E\,\xi^j=\dfrac6{(j+2)(j+3)}$ for $j=1,\dots,40$. Hence for $k\le20$ the new eigenvalue of $[(3k)^2,k^6]$ at $t=6k$ is $\frac{54}{(t+6)(t+9)}$.
+\end{proposition}
+\noindent\emph{What is checked.} Let $\mathrm{Mg}$ be $U$ in the magic basis (Haar on $U(4)$) and $W=\mathrm{Mg}^T\mathrm{Mg}$, with eigenvalues $w_1,\dots,w_4$. Derived in the notes (Task 2) and not recomputed here: $W$ is COE(4); $\tau:=2\xi-1=(2\operatorname{tr}W^2-(\operatorname{tr}W)^2)/(8\det\mathrm{Mg})$; odd moments of $\tau$ vanish; $\tau^2=(e_1^2-4e_2)^2/(64e_4)$ at $w$; and (de Bruijn's Pfaffian formula) the COE average of a Laurent Schur function is $\E s_\lambda=3/((2a+3)(2b+1))$ for $\lambda=(a,b,-b,-a)$, $a\ge b\ge0$, and $0$ otherwise. The exact finite computation (Python \texttt{Fraction}, \texttt{xi\_exact/task2\_exact.py}, which I reran with $k_{\max}=20$) verifies, for $k=0,\dots,20$,
+\[\sum_{0\le b\le a\le k}c_k(a,b)\,\frac3{(2a+3)(2b+1)}=\frac{3\cdot64^k}{(2k+1)(2k+3)},\qquad c_k(a,b)=[x^{(k+a+3,\,k+b+2,\,k-b+1,\,k-a)}]\big((e_1^2-4e_2)^{2k}\textstyle\prod_{i<j}(x_i-x_j)\big)\]
+in $\mathbb Z[x_1,..,x_4]$, i.e.\ $\E\tau^{2k}=3/((2k+1)(2k+3))$. The step from $\E\tau^{2k}$ to $\E\xi^j=2^{-j}\sum_i\binom j{2i}\E\tau^{2i}$ is layer A and is checked in exact arithmetic for $j\le40$. (The output file shipped in the source folder lists only $k\le8$; the notes' claim $k\le20$ is reproduced by the rerun.) The code does not verify the COE/magic-basis reduction itself.
+
+\begin{conjecture}[Layer C]\label{conj:xi}
+$\E\xi^j=6/((j+2)(j+3))$ for all $j\ge1$. Equivalent forms: $\E\tau^{2k}=\frac3{(2k+1)(2k+3)}$ for all $k$ (moments of one coordinate of a uniform point of $S^4$, density $\frac34(1-\tau^2)$ on $[-1,1]$); the Schur-sum identity above for all $k$; $\E\det(ig_0I+T_4)^k=4^k(2k+2)!/2$ in a Gaussian model. All-$j$ proofs tried (a pointwise Stein field, conditional laws, Jack-polynomial tables) did not succeed. Note $\xi$ itself is complex and does not have the Beta$(2,2)$ law; only its moments match, and $\xi(U\cdot\mathrm{SWAP})=1-\xi(U)$.
+\end{conjecture}
+
+\subsection{Two lemmas on cosines and projectors (layer A)}
+\begin{lemma}\label{lem:cos}
+Let $\theta$ have density $\frac4\pi\sin^2\theta$ on $[0,\frac\pi2]$ (equivalently $\cos^2\theta\sim\mathrm{Beta}(\frac12,\frac32)$, density $\frac2\pi y^{-1/2}(1-y)^{1/2}$). Then $\E\cos(\kappa\theta)=1$ for $\kappa=0$, $=-\frac12$ for $\kappa=\pm2$, and $=0$ for every even $\kappa$ with $|\kappa|\ge4$.
+\end{lemma}
+\begin{proof}
+$\frac4\pi\sin^2\theta=\frac2\pi(1-\cos2\theta)$. For $\kappa=2m$ with $m\ge1$: $\int_0^{\pi/2}\cos2m\theta\,d\theta=0$ and $\int_0^{\pi/2}\cos2\theta\cos2m\theta\,d\theta=\frac\pi4\delta_{m,1}$ (product-to-sum; the integrals of $\cos 2j\theta$, $j\ge1$, over $[0,\pi/2]$ vanish). So $\E\cos2m\theta=-\frac2\pi\cdot\frac\pi4\delta_{m,1}$; $\E1=\frac2\pi\cdot\frac\pi2=1$. Evenness in $\kappa$ gives $\kappa<0$. For the density of $y=\cos^2\theta$: $dy=2\sin\theta\cos\theta\,d\theta$.
+\end{proof}
+
+\begin{lemma}\label{lem:proj}
+Let $P_\kappa$ ($\kappa$ in a finite index set of integers) be Hermitian positive semidefinite $d\times d$ matrices with $\sum_\kappa P_\kappa=I$. Then $L:=P_0-\tfrac12(P_2+P_{-2})$ satisfies $\spec L\subset[-\tfrac12,1]$. (Terms absent from the index set are zero.)
+\end{lemma}
+\begin{proof}
+$L\le P_0\le I$ since $P_{\pm2}\ge0$ and the other $P_\kappa\ge0$. And $L\ge-\frac12(P_2+P_{-2})\ge-\frac12 I$ since $P_0\ge0$ and $P_2+P_{-2}\le I$.
+\end{proof}
+
+\subsection{Cusp shifts of this ray (layer B)}
+Notation (mirror orientation $[k^6+b',(3k)^2+a'']$, same spectrum as $[(3k)^2+a'',k^6+b']$): $b'$ a partition with $\le5$ rows and $|b'|=n$; $a''=(\frac{n+m}2,\frac{n-m}2)$ with $m\ge0$, $m\equiv n\pmod 2$; $t=6k+n$. Let $F_\delta$ be the fiber space.
+
+\noindent\textbf{(I4)} (\texttt{cusp\_shift\_xi/notes.md} \S1--2.) (i) The new eigenvalues of the shifted label are $\spec M_k$ with $M_k=\E_U[\bar\xi^{2k}T(U)]$ on $F_\delta$, where $T(U)$ depends only on the Cartan coordinates. (ii) Limit law: for smooth $G$, $k^2\E[\bar\xi^{2k}G(U)]\to\frac32\E_\nu[G|_{DU}]$, where on the dual-unitary line $c=(\frac\pi4,\frac\pi4,c_3)$ the variable $y=\sin^22c_3$ is $\mathrm{Beta}(\frac12,\frac32)$. (iii) On that line the transfer is $T(y)=(-1)^n\sum_\kappa P_\kappa\cos\kappa\theta$ with $\cos\theta=\sqrt y$, where $P_\kappa=W^\dagger\Pi_\kappa W\ge0$ are Gram matrices of spectral projections, $\sum_\kappa P_\kappa=I$, and only even $\kappa$ occur. [(iii): exact sympy check of $A_{DU}(y)=R\exp(-i\theta K)$; evenness since $\exp(i\pi K)$ lies in the stabiliser. (ii): Laplace asymptotics of the exact COE density $\prod|\cos4c_k-\cos4c_l|$, confirmed by exact quadrature to $k=40$ and by the closed forms below; not written as an $\varepsilon$-proof.] Note $\theta$ has density $\frac4\pi\sin^2\theta$ on $[0,\frac\pi2]$ under $\nu$ (Lemma~\ref{lem:cos}).
+
+\begin{corollary}[Layer B: (I4)]\label{cor:xi}
+For every bounded shift, the limits $c_\delta=\lim k^2\cdot(\text{eigenvalue})$ are the eigenvalues of
+\[c_\delta=\tfrac32(-1)^n\,\spec\big[P_0-\tfrac12(P_2+P_{-2})\big].\]
+Hence $c_\delta\le\frac32$ for every shift ($t^2a\le54$), and for odd $n$ the largest eigenvalue is $\le\frac34$ ($t^2a\le27$). Further, every eigenvalue satisfies $c_\delta\ge-\frac32$ (odd $n$) resp.\ $\ge-\frac34$ (even $n$).
+\end{corollary}
+\begin{proof}
+By (I4)(ii),(iii) and Lemma~\ref{lem:cos}, $\E_\nu T=(-1)^n\sum_\kappa P_\kappa\E\cos\kappa\theta=(-1)^n[P_0-\frac12(P_2+P_{-2})]$ (all other even $\kappa$ drop out). Lemma~\ref{lem:proj} gives $\spec L\subset[-\frac12,1]$. For even $n$: $\frac32\spec L\subset[-\frac34,\frac32]$. For odd $n$: $-\frac32\spec L\subset[-\frac32,\frac34]$.
+\end{proof}
+\noindent Not proved: that $|c_\delta|<\frac43$ (i.e.\ $t^2|a|<48$) for all odd shifts; the screen over $n\le7$ gives $|c|\le1$ ($t^2|a|\le36$), and all odd-$n$ values are $\le0$ numerically (the sign pattern $L\ge0$). Exact rational closed forms (fits to exact quadrature, checked to $k=40$, not proved): ray $\frac3{(k+1)(2k+3)}$; $(111),m{=}3$: $-\frac3{(2k+3)(2k+5)}=-\frac{27}{(t+6)(t+12)}$; $(2),2$: $\to c=1$; $(2111),1$: $\to c=-1$.
+
+%=====================================================================
+\section{External facts and status}
+
+\paragraph{External facts (standard, used without proof).}
+\begin{itemize}
+\item[(F1)] The identification of the new eigenvalues of the brickwork moment operator with $\spec C_\lambda$ (\S1); source: the precedent note and \texttt{n3-brickwork-q2.md}.
+\item[(F2)] Kempf--Ness theorem for $H_{\C}$ acting on the coherent-state orbit $\mathcal O_\lambda$ (stated in \S3).
+\item[(F3)] The real Jacobi law for squared singular values of blocks of Haar $O(n)$ (\S5.2).
+\item[(F4)] Archimedes: marginals of uniform measures on $S^2$ and $S^3$ (\S5.2).
+\item[(F5)] Euler reflection and duplication for $\Gamma$; Beta integrals; the partial-fraction expansion $z\coth z=1+2z^2\sum_{n\ge1}(z^2+n^2\pi^2)^{-1}$ (\S6).
+\item[(F6)] Cartan (KAK) decomposition of $U(4)$ and the magic-basis fact that $\mathrm{Mg}^T\mathrm{Mg}$ is COE (\S7).
+\item[(F7)] Weyl monotonicity and Cauchy interlacing for Hermitian matrices (\S5.2).
+\end{itemize}
+
+\paragraph{Project inputs (taken as hypotheses).}
+\begin{itemize}
+\item[(I1)] The $[t,t]$ law and leading-coefficient identity (Thm.~\ref{thm:tt}). Proof not written in the sources.
+\item[(I2)] $=$ (R), the standing moment-operator reduction for $[k^4,k^4]$ (\S5.3): the new eigenvalues are $\spec K_k|_{V_k}$. The kernel formula and the Perron identification, formerly inputs, are now proved from (R) (Thm.~\ref{thm:K}, Thm.~\ref{thm:P}).
+\item[(I3)] Top new eigenvalue of $[(3k)^2,k^6]$ equals $\E\xi^{2k}$ (Thm.~\ref{thm:xi}).
+\item[(I4)] Fiber transfer, DU limit law and DU-line form (\S7.4).
+\end{itemize}
+
+\paragraph{Status of each statement.}
+\begin{itemize}
+\item \textbf{Proved here (layer A).} Lemma~\ref{lem:cw}, Cor.~\ref{cor:uniq}, Lemma~\ref{lem:dom}; Lemma~\ref{lem:swap}; Lemmas~\ref{lem:beta}, \ref{lem:cf}; Lemma~\ref{lem:dec} (modulo F3); Lemma~\ref{lem:P} (modulo F4); facts (E1)--(E6); Prop.~\ref{prop:gamma}, Lemma~\ref{lem:arc}, Props.~\ref{prop:A}, \ref{prop:B}, \ref{prop:Bp}; Lemmas~\ref{lem:cos}, \ref{lem:proj}; the closed form and inequality in Thm.~\ref{thm:L}; part (a) of Thm.~\ref{thm:U}.
+\item \textbf{Proved modulo (F2).} Lemma~\ref{lem:KN}, Thm.~\ref{thm:cap2} (and the $\beta$ and spectral-radius corollaries).
+\item \textbf{Proved modulo named inputs.} Lemma~\ref{lem:K} (K1--K5), Thm.~\ref{thm:K} and Thm.~\ref{thm:P} modulo (R) only (exact sympy identities in generic symbols plus written proofs, see the script list in \S5.3). Thm.~\ref{thm:L}, \ref{thm:U}, \ref{thm:Sm} modulo (R) (they use it only through $(\mathrm H_k)$, which Thm.~\ref{thm:P}(c) supplies). Cor.~\ref{cor:xi} modulo (I4). Thm.~\ref{thm:xi} modulo (I3). Thm.~\ref{thm:tt}: \emph{proof not reproduced}, modulo (I1); source \texttt{n3-new-eigenvalue-theory.md} \S C1 and \texttt{n3-brickwork-q2.md} \S2.
+\item \textbf{Computer-checked, kernel (new).} The six scripts \texttt{found/k1..k5, p1} (\S5.3 lists what each asserts). They verify polynomial identities in generic symbols (K1, K2, K3, K4, the exact part of K5, the explicit point $X_\sigma$ of Thm.~\ref{thm:P}(b)); the steps Haar$\Rightarrow$Haar for $SU(4)\to SO(6)$, K0, Thm.~\ref{thm:K} assembly and Thm.~\ref{thm:P} are written proofs.
+\item \textbf{Proof sketches, not complete.} Thm.~\ref{thm:U}(b) (the arithmetic is mechanical but long; the closed-form majorants are in \texttt{cusp\_rigor/notes.md} \S4); Prop.~\ref{prop:C} and Lemma~\ref{lem:W} (details in \S5 of the same note, with the referee's corrections as incorporated in its 2026-11-08 changelog and applied here: the case split on the sign of $1-a-b$, existence of $p^*$ under $\beta_0<1<B+1-x_0$, the factor $\sqrt{1-Bb_0}$ and use of $k\ge A_0$, quasi-convexity of $h$, the constant $2\sqrt2/\pi$, and the form $2\min(1,t_1)\min(1,t_2)$ of the box lemma; Lemma~\ref{lem:P}(v) of the notes is unused and dropped).
+\item \textbf{Computer-checked.} (1) Thm.~\ref{thm:U}(b), final arithmetic: \texttt{upper\_const.py} sums eight explicit closed-form majorants to $3529.2<3600$ (mpmath, 30 digits; no grids or sampling). (2) Prop.~\ref{prop:xi40}: the exact rational identity displayed there for $k\le20$, equivalently $\E\xi^j=6/((j+2)(j+3))$, $j\le40$, given the COE/magic-basis reduction. (3) $[t,t]$ values for even $t\le24$ (\texttt{spinfam.py}, exact). (4) The identities of layer A in \texttt{build/checks.py} (below).
+\item \textbf{Numerical only.} The polynomial forms of $T_\delta$; the sup over $y$ for $B,B'$; the limit law for shifts of the $[(3k)^2,k^6]$ ray (beyond exact quadrature); Monte Carlo statements about $\beta(\lambda)$; no bound state.
+\item \textbf{Conjectural (layer C).} Conj.~\ref{conj:rect} ($\limsup$ open), Conj.~\ref{conj:period} (period-$4$ constants), Conj.~\ref{conj:xi} (all $j$).
+\end{itemize}
+
+\paragraph{\texttt{build/checks.py}.} Runs in about 10 s with sympy, mpmath, numpy, scipy. It checks, all passing: the Beta$(3,2)$ moment (symbolic) and the characteristic function (symbolic and numeric, $\kappa=0.3,1,2.5,7$); the exact $[t,t]$ rationals (rerunning \texttt{spinfam.py}); a Monte Carlo of the Haar-pair law of $|w|$ (statistical); the Gamma identity at seven values of $p$; arcsine moments; the $A$-symbol identity at real and imaginary $q$, the bound $y\coth\pi y/(y^2+\frac14)\le4/\pi$ and $\coth z\le1/z+z/3$ on grids, and the Mittag-Leffler expansion; the $B$ eigenvalues symbolically, and $B'$: the symbol built from $T_{B'}$ and from the explicit matrix both have characteristic polynomial $(4\lambda-1)(64\lambda^3-44\lambda^2-\lambda+1)/256$, with top eigenvalue $0.6764519697$ equal to the largest root; $L_k$ against exact integration for $k\le6$ and the values $0.308,0.147,0.085$; $(k+2)(k+3)L_k>\frac32$ for $k\le2000$ (exact rationals); the density and marginal of $(l_1,l_2)$; the trivial bound $6/(2k+1)$; the quasi-convexity derivative; \texttt{upper\_const.py}'s total; the cosine moments for $\kappa\le12$; Lemma~\ref{lem:proj} on random resolutions of the identity (illustration); $\xi=\det R/\det U$ against the KAK formulas on 50 random $U$; $\xi=1$ on dual-unitary gates; Beta$(2,2)$ moments from $\tau$-moments for $j\le40$; and the rerun of \texttt{task2\_exact.py} for $k\le20$. It does \emph{not} check Prop.~\ref{prop:C}, Lemma~\ref{lem:W}, Lemma~\ref{lem:dec}, the kernel formula, or any representation-theoretic reduction.
+
+\paragraph{Gaps and inconsistencies noticed in the sources.}
+(1) Parity of $t$ in Thm.~\ref{thm:tt} (see there). (2) \texttt{n3-new-eigenvalue-theory.md} and the status line of \texttt{src/k4-rigorous-bounds.md} still call the kernel formula and Perron identification unproved; the current \texttt{cusp\_rigor/notes.md} and \texttt{foundations.md} prove them modulo (R), and I follow those (including the $SO(6)$-image correction, and the fact that capacity is not needed). The \texttt{src/} copy of \texttt{k4-rigorous-bounds.md} predates the referee fixes; \S5 here uses the updated \texttt{notes.md}. (3) The overview says $E\xi^j$ was verified ``for $j\le40$''; the saved output covers $j\le16$ and the rerun covers $j\le40$. (4) The old claim that the kernel was ``derived in cusp/notes.md'' was only numerically verified there; it is now proved in \texttt{foundations.md}.
+\end{document}

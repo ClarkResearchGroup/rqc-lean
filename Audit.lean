@@ -11,6 +11,7 @@ import BrauerLevels.Generic.Basis
 import BrauerLevels.Generic.ClosedForm
 import BrauerLevels.SmallQ.Count
 import BrauerLevels.SmallQ.Generic
+import NewEigenvalues
 
 /-!
 # Axiom audit (projects)
@@ -769,3 +770,105 @@ carry a `#print axioms` line in its own file, plus the PcgLean headline theorems
 
 -- BrauerLevels/SmallQ/Generic (Prop. strata (c), q ≥ t; statement in BrauerLevels/SmallQ/GenericStatement.lean)
 #print axioms BrauerLevels.strataGeneric
+
+-- NewEigenvalues (note HigherMoment/NewEigenvalues/note/main.tex; statements in NewEigenvalues/*/Statement.lean)
+#print axioms NewEigenvalues.betaMoment
+#print axioms NewEigenvalues.ballRadialLaw
+#print axioms NewEigenvalues.ballMoment
+#print axioms NewEigenvalues.ballTotalMass
+#print axioms NewEigenvalues.charFunRadial
+#print axioms NewEigenvalues.charFunLimit
+#print axioms NewEigenvalues.charFun3D
+#print axioms NewEigenvalues.cosMoment
+#print axioms NewEigenvalues.cosSqLaw
+#print axioms NewEigenvalues.projSpec
+#print axioms NewEigenvalues.corXiMean
+#print axioms NewEigenvalues.corXiBounds
+#print axioms NewEigenvalues.stiefelHaarExists
+#print axioms NewEigenvalues.nuEigenvalues
+#print axioms NewEigenvalues.kcPositive
+#print axioms NewEigenvalues.hypHUnique
+#print axioms NewEigenvalues.gapBounds
+#print axioms NewEigenvalues.kcOneGe
+#print axioms NewEigenvalues.theoremL
+#print axioms NewEigenvalues.theoremLProduct
+#print axioms NewEigenvalues.kcOneLe
+#print axioms NewEigenvalues.theoremUa
+#print axioms NewEigenvalues.xSigmaPoint
+#print axioms NewEigenvalues.tauCBij
+#print axioms NewEigenvalues.oneSubTauC
+#print axioms NewEigenvalues.jacobiMass
+#print axioms NewEigenvalues.jacobiMarginal
+#print axioms NewEigenvalues.discMass
+#print axioms NewEigenvalues.discMarginal
+#print axioms NewEigenvalues.boxBound
+#print axioms NewEigenvalues.gaussBound
+#print axioms NewEigenvalues.gammaIdentity
+#print axioms NewEigenvalues.gammaIdentityCenter
+#print axioms NewEigenvalues.tanRatioGt
+#print axioms NewEigenvalues.cornerMassGe
+#print axioms NewEigenvalues.betaHalfLine
+#print axioms NewEigenvalues.betaUnit
+#print axioms NewEigenvalues.cornerMass
+#print axioms NewEigenvalues.arcsineMoment
+#print axioms NewEigenvalues.arcsineMomentReal
+#print axioms NewEigenvalues.arcsineMass
+#print axioms NewEigenvalues.arcsineMean
+#print axioms NewEigenvalues.aSymbol
+#print axioms NewEigenvalues.aSymbolImag
+#print axioms NewEigenvalues.aSymbolZero
+#print axioms NewEigenvalues.cothBound
+#print axioms NewEigenvalues.aSymbolBound
+#print axioms NewEigenvalues.aSymbolSup
+#print axioms NewEigenvalues.fThetaEval
+#print axioms NewEigenvalues.k1Invariants
+#print axioms NewEigenvalues.k2Formula
+#print axioms NewEigenvalues.vvNull
+#print axioms NewEigenvalues.qOfEval
+#print axioms NewEigenvalues.k4IJ
+#print axioms NewEigenvalues.k4Product
+#print axioms NewEigenvalues.k4Diag
+#print axioms NewEigenvalues.nuOrder
+#print axioms NewEigenvalues.weylMono
+#print axioms NewEigenvalues.e1
+#print axioms NewEigenvalues.e2
+#print axioms NewEigenvalues.e3
+#print axioms NewEigenvalues.e4RankOne
+#print axioms NewEigenvalues.e4
+#print axioms NewEigenvalues.e5
+#print axioms NewEigenvalues.e5Det
+#print axioms NewEigenvalues.e6Sy
+#print axioms NewEigenvalues.e6Exp
+#print axioms NewEigenvalues.realignLocal
+#print axioms NewEigenvalues.xiLocalInvariant
+#print axioms NewEigenvalues.xiAbsLe
+#print axioms NewEigenvalues.xiFromTauSum
+#print axioms NewEigenvalues.xiMomentsOfTau
+#print axioms NewEigenvalues.xiHaarMoments
+#print axioms NewEigenvalues.xiEigenForm
+#print axioms NewEigenvalues.tauLawMoment
+#print axioms NewEigenvalues.beta22Moment
+#print axioms NewEigenvalues.symbolBExpect
+#print axioms NewEigenvalues.symbolBCharpoly
+#print axioms NewEigenvalues.symbolBSpectrum
+#print axioms NewEigenvalues.symbolBValue
+#print axioms NewEigenvalues.symbolB'Expect
+#print axioms NewEigenvalues.symbolB'Charpoly
+#print axioms NewEigenvalues.symbolB'Top
+#print axioms NewEigenvalues.symbolB'Spectrum
+#print axioms NewEigenvalues.lkClosedForm
+#print axioms NewEigenvalues.lkGt
+#print axioms NewEigenvalues.lkValues
+#print axioms NewEigenvalues.upperTrivialIntegral
+#print axioms NewEigenvalues.upperTrivial
+#print axioms NewEigenvalues.minMaxRatio
+#print axioms NewEigenvalues.uniqueness
+#print axioms NewEigenvalues.domination
+#print axioms NewEigenvalues.dominationPow
+#print axioms NewEigenvalues.dominationRadius
+#print axioms NewEigenvalues.dominationSpectral
+#print axioms NewEigenvalues.absorptionSup
+#print axioms NewEigenvalues.absorptionStep
+#print axioms NewEigenvalues.hDerivRatio
+#print axioms NewEigenvalues.quasiConvexH
+#print axioms NewEigenvalues.assemblyPiece
