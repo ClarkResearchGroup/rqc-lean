@@ -12,7 +12,7 @@ exchanging the two conjugation conventions (`U† X U` versus `cj U X = U X U†
   `integral_re_trace_conj_mul` (polarised second moment of two Hermitian traces),
   `integral_re_trace_conj_sq`;
 * `U X U†` convention: `integral_trace_conj_sq_real` (the form `E (re tr(Φ Q H Q†))²`);
-* `isHermitian_star_mul_mul`, `trace_herm_sq_re_nonneg`: Hermiticity of `U† X U` and `0 ≤ re tr(Z²)` for Hermitian
+* `isHermitian_conjTranspose_mul_mul_ug`, `trace_herm_sq_re_nonneg`: Hermiticity of `U† X U` and `0 ≤ re tr(Z²)` for Hermitian
   `Z`.
 -/
 
@@ -38,17 +38,17 @@ theorem re_mul_re_of_ofReal {z w : ℂ} (hz : ((z.re : ℝ) : ℂ) = z) (hw : ((
   rw [← Complex.ofReal_mul, Complex.ofReal_re]
 
 /-- `U†XU` is Hermitian for Hermitian `X` -/
-theorem isHermitian_star_mul_mul {X : 𝕄} (hX : X.IsHermitian) (U : UG d) :
-    (star (U : 𝕄) * X * (U : 𝕄)).IsHermitian := by
+theorem isHermitian_conjTranspose_mul_mul_ug {X : 𝕄} (hX : X.IsHermitian) (U : UG d) :
+    ((U : 𝕄)ᴴ * X * (U : 𝕄)).IsHermitian := by
   unfold Matrix.IsHermitian
-  simp only [Matrix.star_eq_conjTranspose, Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose,
+  simp only [Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose,
     hX.eq, Matrix.mul_assoc]
 
 /-! ## Real parts in the `U† X U` convention -/
 
 /-- `E re tr(A U†XU) = re (tr A · tr X / d)` -/
 theorem integral_re_trace_conj (A X : 𝕄) (hd : 0 < d) :
-    ∫ U : UG d, (A * (star (U : 𝕄) * X * (U : 𝕄))).trace.re ∂haarU = (A.trace * X.trace / d).re := by
+    ∫ U : UG d, (A * ((U : 𝕄)ᴴ * X * (U : 𝕄))).trace.re ∂haarU = (A.trace * X.trace / d).re := by
   rw [integral_re_haarU (continuous_const.matrix_mul (continuous_V X)).matrix_trace,
     integral_trace_conj A X hd]
 
@@ -57,19 +57,19 @@ theorem integral_re_trace_conj (A X : 𝕄) (hd : 0 < d) :
 (all traces real). -/
 theorem integral_re_trace_conj_mul (X Y P Q : 𝕄) (hX : X.IsHermitian) (hY : Y.IsHermitian)
     (hP : P.IsHermitian) (hQ : Q.IsHermitian) (hd : 2 ≤ d) :
-    ∫ U : UG d, (X * (star (U : 𝕄) * P * (U : 𝕄))).trace.re
-        * (Y * (star (U : 𝕄) * Q * (U : 𝕄))).trace.re ∂haarU
+    ∫ U : UG d, (X * ((U : 𝕄)ᴴ * P * (U : 𝕄))).trace.re
+        * (Y * ((U : 𝕄)ᴴ * Q * (U : 𝕄))).trace.re ∂haarU
       = (((d : ℝ) * (P.trace.re * Q.trace.re) - (P * Q).trace.re) * (X.trace.re * Y.trace.re)
           + ((d : ℝ) * (P * Q).trace.re - P.trace.re * Q.trace.re) * (X * Y).trace.re)
         / ((d : ℝ) * ((d : ℝ) ^ 2 - 1)) := by
-  have hpt : ∀ U : UG d, (X * (star (U : 𝕄) * P * (U : 𝕄))).trace.re
-        * (Y * (star (U : 𝕄) * Q * (U : 𝕄))).trace.re
-      = ((X * (star (U : 𝕄) * P * (U : 𝕄))).trace * (Y * (star (U : 𝕄) * Q * (U : 𝕄))).trace).re :=
-    fun U => re_mul_re_of_ofReal (trace_mul_herm_real X _ hX (isHermitian_star_mul_mul hP U))
-      (trace_mul_herm_real Y _ hY (isHermitian_star_mul_mul hQ U))
+  have hpt : ∀ U : UG d, (X * ((U : 𝕄)ᴴ * P * (U : 𝕄))).trace.re
+        * (Y * ((U : 𝕄)ᴴ * Q * (U : 𝕄))).trace.re
+      = ((X * ((U : 𝕄)ᴴ * P * (U : 𝕄))).trace * (Y * ((U : 𝕄)ᴴ * Q * (U : 𝕄))).trace).re :=
+    fun U => re_mul_re_of_ofReal (trace_mul_herm_real X _ hX (isHermitian_conjTranspose_mul_mul_ug hP U))
+      (trace_mul_herm_real Y _ hY (isHermitian_conjTranspose_mul_mul_ug hQ U))
   simp_rw [hpt]
-  have hc : Continuous fun U : UG d => (X * (star (U : 𝕄) * P * (U : 𝕄))).trace
-      * (Y * (star (U : 𝕄) * Q * (U : 𝕄))).trace :=
+  have hc : Continuous fun U : UG d => (X * ((U : 𝕄)ᴴ * P * (U : 𝕄))).trace
+      * (Y * ((U : 𝕄)ᴴ * Q * (U : 𝕄))).trace :=
     ((continuous_const.matrix_mul (continuous_V P)).matrix_trace).mul
       ((continuous_const.matrix_mul (continuous_V Q)).matrix_trace)
   rw [integral_re_haarU hc, integral_trace_mul_trace X Y P Q hd]
@@ -90,7 +90,7 @@ theorem integral_re_trace_conj_mul (X Y P Q : 𝕄) (hX : X.IsHermitian) (hY : Y
 
 /-- `E (re tr(A U†XU))² = x_A (re tr X)² + y_A re tr X²` for Hermitian `A, X` (Weingarten coefficients of `A`) -/
 theorem integral_re_trace_conj_sq (A X : 𝕄) (hA : A.IsHermitian) (hX : X.IsHermitian) (hd : 2 ≤ d) :
-    ∫ U : UG d, ((A * (star (U : 𝕄) * X * (U : 𝕄))).trace.re) ^ 2 ∂haarU
+    ∫ U : UG d, ((A * ((U : 𝕄)ᴴ * X * (U : 𝕄))).trace.re) ^ 2 ∂haarU
       = (((d : ℝ) * A.trace.re ^ 2 - (A * A).trace.re) / ((d : ℝ) * ((d : ℝ) ^ 2 - 1))) * X.trace.re ^ 2
         + (((d : ℝ) * (A * A).trace.re - A.trace.re ^ 2) / ((d : ℝ) * ((d : ℝ) ^ 2 - 1)))
           * (X * X).trace.re := by

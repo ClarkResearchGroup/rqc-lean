@@ -23,7 +23,7 @@ Generic algebra used by every pivot computation:
 * `topLeft_one_add`, `colAbove_one_add`: the blocks of `1 + M`;
 * extension by zero from the top-left block (`extendByZero`), sums over `castLE`, compressions of quadratic forms
   (`topLeft_mulVec`, `topLeft_quad`, `colAbove_eq_mulVec_single`);
-* unitary matrices preserve norms (`sum_norm_sq_unitary_mulVec`, `sum_norm_sq_unitary_star_mulVec`);
+* unitary matrices preserve norms (`sum_norm_sq_unitary_mulVec`, `sum_norm_sq_unitary_conjTranspose_mulVec`);
 * continuity of `U ↦ π_k(U D U†)` (`continuous_schurPivot_cj`).
 -/
 
@@ -139,12 +139,12 @@ variable {d : ℕ} (U : Rqc.UG d)
 
 lemma sum_norm_sq_unitary_mulVec (x : Fin d → ℂ) :
     ∑ i, ‖((U : Matrix (Fin d) (Fin d) ℂ) *ᵥ x) i‖ ^ 2 = ∑ i, ‖x i‖ ^ 2 :=
-  sum_norm_sq_mulVec_of_isometry _ (by rw [← star_eq_conjTranspose]; exact Unitary.coe_star_mul_self U) x
+  sum_norm_sq_mulVec_of_isometry _ (conjTranspose_mul_self_of_mem_unitaryGroup U.2) x
 
-lemma sum_norm_sq_unitary_star_mulVec (x : Fin d → ℂ) :
-    ∑ i, ‖(star (U : Matrix (Fin d) (Fin d) ℂ) *ᵥ x) i‖ ^ 2 = ∑ i, ‖x i‖ ^ 2 :=
+lemma sum_norm_sq_unitary_conjTranspose_mulVec (x : Fin d → ℂ) :
+    ∑ i, ‖((U : Matrix (Fin d) (Fin d) ℂ)ᴴ *ᵥ x) i‖ ^ 2 = ∑ i, ‖x i‖ ^ 2 :=
   sum_norm_sq_mulVec_of_isometry _
-    (by rw [← star_eq_conjTranspose, star_star]; exact Unitary.coe_mul_star_self U) x
+    (by rw [conjTranspose_conjTranspose]; exact mul_conjTranspose_self_of_mem_unitaryGroup U.2) x
 
 end unitary
 

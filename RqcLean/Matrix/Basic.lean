@@ -3,6 +3,7 @@ import Mathlib.LinearAlgebra.Matrix.Trace
 import Mathlib.Analysis.Matrix.PosDef
 import Mathlib.Analysis.Matrix.Order
 import Mathlib.Analysis.Complex.Order
+import RqcLean.Matrix.Adjoint
 
 /-!
 # Basic facts on traces, vector norms and Gram matrices of complex matrices
@@ -16,8 +17,8 @@ import Mathlib.Analysis.Complex.Order
   `Rqc.sum_norm_sq_mulVec_of_isometry` (`Mᴴ M = 1` preserves `Σ ‖xᵢ‖²`);
 * `Rqc.posDef_conjTranspose_mul_self_of_isUnit`, `Rqc.posDef_mul_conjTranspose_self_of_isUnit`: `Gᴴ G` and `G Gᴴ` are
   positive definite for invertible `G`;
-* `Rqc.reindex_mul_equiv`, `Rqc.reindex_star_equiv`, `Rqc.trace_reindex_equiv`: `Matrix.reindex e e` along an
-  equivalence is multiplicative, commutes with `star` and preserves the trace (any finite index types).
+* `Rqc.reindex_mul_equiv`, `Rqc.reindex_conjTranspose_equiv`, `Rqc.trace_reindex_equiv`: `Matrix.reindex e e` along an
+  equivalence is multiplicative, commutes with `ᴴ` and preserves the trace (any finite index types).
 -/
 
 open Matrix
@@ -64,10 +65,11 @@ open scoped ComplexOrder MatrixOrder
 /-- `re tr(P Q) ≥ 0` for `P, Q ⪰ 0` -/
 theorem re_trace_mul_nonneg {P Q : Matrix (Fin d) (Fin d) ℂ} (hP : P.PosSemidef) (hQ : Q.PosSemidef) :
     0 ≤ (P * Q).trace.re := by
-  obtain ⟨y, rfl⟩ := CStarAlgebra.nonneg_iff_eq_star_mul_self.mp (Matrix.nonneg_iff_posSemidef.2 hQ)
+  obtain ⟨y, hy⟩ := CStarAlgebra.nonneg_iff_eq_star_mul_self.mp (Matrix.nonneg_iff_posSemidef.2 hQ)
+  rw [show Q = yᴴ * y from hy]
   have h := (hP.mul_mul_conjTranspose_same y).trace_nonneg
-  have e : (P * (star y * y)).trace = (y * P * yᴴ).trace := by
-    rw [Matrix.trace_mul_cycle, Matrix.star_eq_conjTranspose, Matrix.trace_mul_comm]
+  have e : (P * (yᴴ * y)).trace = (y * P * yᴴ).trace := by
+    rw [Matrix.trace_mul_cycle, Matrix.trace_mul_comm]
   rw [e]
   exact (Complex.nonneg_iff.mp h).1
 
@@ -139,8 +141,8 @@ theorem reindex_mul_equiv [Fintype ι] [Fintype κ] (e : ι ≃ κ) (M N : Matri
     Matrix.reindex e e (M * N) = Matrix.reindex e e M * Matrix.reindex e e N := by
   simp only [Matrix.reindex_apply, Matrix.submatrix_mul_equiv]
 
-theorem reindex_star_equiv (e : ι ≃ κ) (M : Matrix ι ι ℂ) :
-    Matrix.reindex e e (star M) = star (Matrix.reindex e e M) := rfl
+theorem reindex_conjTranspose_equiv (e : ι ≃ κ) (M : Matrix ι ι ℂ) :
+    Matrix.reindex e e (Mᴴ) = (Matrix.reindex e e M)ᴴ := rfl
 
 theorem trace_reindex_equiv [Fintype ι] [Fintype κ] (e : ι ≃ κ) (M : Matrix ι ι ℂ) :
     (Matrix.reindex e e M).trace = M.trace := by

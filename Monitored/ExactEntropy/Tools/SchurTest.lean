@@ -1,0 +1,465 @@
+import RqcLean.Matrix.Log
+import RqcLean.Matrix.Frame
+import RqcLean.Matrix.Loewner
+import RqcLean.Matrix.Frobenius
+import RqcLean.Matrix.Basic
+import Mathlib.MeasureTheory.Integral.IntegralEqImproper
+import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+import Mathlib.Analysis.Matrix.Spectrum
+import Mathlib.Analysis.Matrix.PosDef
+import Mathlib.Analysis.Matrix.Order
+import Mathlib.Analysis.CStarAlgebra.Matrix
+import Mathlib.Analysis.Matrix.HermitianFunctionalCalculus
+import Mathlib.LinearAlgebra.UnitaryGroup
+import Mathlib.LinearAlgebra.Matrix.PosDef
+import Mathlib.Analysis.SpecialFunctions.Log.Basic
+import Mathlib.Topology.Instances.Matrix
+
+/-!
+# The Schur test for the logarithm term
+
+Setting: `M` invertible, `Γ = Mᴴ M`, `C` Hermitian with `−ε ⪯ C ⪯ ε` (explicit `PosSemidef` hypotheses), `0 ≤ ε < 1`,
+and the linear path `Ω_s = M Mᴴ + s • M C Mᴴ = M (1 + sC) Mᴴ`.
+
+* `SchurTest.schur_weight_le : ∫₀^∞ lμ/((l+u)(μ+u)) du ≤ √(lμ)`;
+* `sqP`, `isqP`: `(1 + sC)^{±1/2}`, written explicitly in the eigenbasis of `C` (no CFC square root);
+* `schur_bound : |∫₀^∞ φ(s,u) du| ≤ (1−ε)⁻¹ · hs W · √(re tr(ΓCΓC))` for every `s ∈ [0,1]`;
+* `logterm_hs_le : hs(Mᴴ(log(M(1+C)Mᴴ) − log(MMᴴ))M) ≤ (1−ε)⁻¹ √(re tr(ΓCΓC))`.
+-/
+
+noncomputable section
+
+open Rqc
+
+namespace SchurTest
+
+section
+open MeasureTheory Filter Topology
+
+/-- Schur weight bound: `∫₀^∞ lμ/((l+u)(μ+u)) du ≤ √(lμ)`. Proved by the pointwise
+inequality `fg ≤ (t f² + g²/t)/2` with `t = √(μ/l)`, equivalent to Cauchy–Schwarz here. -/
+theorem schur_weight_le (l m : ℝ) (hl : 0 < l) (hm : 0 < m) :
+    ∫ u in Set.Ioi (0:ℝ), l * m / ((l + u) * (m + u)) ≤ Real.sqrt (l * m) := by
+  set t : ℝ := Real.sqrt (m / l) with ht
+  have htpos : 0 < t := Real.sqrt_pos.2 (div_pos hm hl)
+  have htsq : t ^ 2 = m / l := Real.sq_sqrt (div_pos hm hl).le
+  have hint : IntegrableOn (fun u : ℝ => (t / 2) * (l ^ 2 / (l + u) ^ 2)
+      + (1 / (2 * t)) * (m ^ 2 / (m + u) ^ 2)) (Set.Ioi 0) :=
+    ((integrableOn_sq_resolvent l hl).const_mul _).add
+      ((integrableOn_sq_resolvent m hm).const_mul _)
+  have hval : ∫ u in Set.Ioi (0:ℝ), ((t / 2) * (l ^ 2 / (l + u) ^ 2)
+      + (1 / (2 * t)) * (m ^ 2 / (m + u) ^ 2)) = Real.sqrt (l * m) := by
+    rw [integral_add ((integrableOn_sq_resolvent l hl).const_mul _)
+      ((integrableOn_sq_resolvent m hm).const_mul _), integral_const_mul, integral_const_mul,
+      integral_sq_resolvent l hl, integral_sq_resolvent m hm]
+    have h1 : t * l = Real.sqrt (l * m) := by
+      have : t * l = Real.sqrt (m / l * l ^ 2) := by
+        rw [Real.sqrt_mul (div_pos hm hl).le, Real.sqrt_sq hl.le]
+      rw [this]; congr 1; field_simp
+    have h2 : m / t = Real.sqrt (l * m) := by
+      have h3 : m = t ^ 2 * l := by rw [htsq]; field_simp
+      rw [← h1, div_eq_iff htpos.ne']; linear_combination h3
+    calc t / 2 * l + 1 / (2 * t) * m = (t * l + m / t) / 2 := by field_simp
+      _ = _ := by rw [h1, h2]; ring
+  rw [← hval]
+  refine integral_mono_of_nonneg ?_ hint ?_
+  · filter_upwards [ae_restrict_mem measurableSet_Ioi] with u hu
+    have : (0:ℝ) < u := hu
+    positivity
+  · filter_upwards [ae_restrict_mem measurableSet_Ioi] with u hu
+    set f := l / (l + u)
+    set g := m / (m + u)
+    have : l * m / ((l + u) * (m + u)) = f * g := by simp only [f, g]; field_simp
+    have e1 : l ^ 2 / (l + u) ^ 2 = f ^ 2 := by simp only [f]; field_simp
+    have e2 : m ^ 2 / (m + u) ^ 2 = g ^ 2 := by simp only [g]; field_simp
+    rw [this, e1, e2]
+    have : (t / 2) * f ^ 2 + (1 / (2 * t)) * g ^ 2 - f * g = (t * f - g) ^ 2 / (2 * t) := by
+      field_simp; ring
+    have : 0 ≤ (t * f - g) ^ 2 / (2 * t) := by positivity
+    linarith
+
+end
+
+section
+open Matrix MeasureTheory Set
+open scoped ComplexOrder
+variable {d : ℕ}
+local notation "Mat" => Matrix (Fin d) (Fin d) ℂ
+
+/-! ## Square roots of `1 + sC` in the eigenbasis of `C` -/
+
+/-- `(1 + sC)^{1/2}` -/
+def sqP {C : Mat} (hC : C.IsHermitian) (s : ℝ) : Mat :=
+  Rqc.conjDiag (hC.eigenvectorUnitary : Mat) (fun i => Real.sqrt (1 + s * hC.eigenvalues i))
+/-- `(1 + sC)^{-1/2}` -/
+def isqP {C : Mat} (hC : C.IsHermitian) (s : ℝ) : Mat :=
+  Rqc.conjDiag (hC.eigenvectorUnitary : Mat) (fun i => (Real.sqrt (1 + s * hC.eigenvalues i))⁻¹)
+
+theorem sqP_herm {C : Mat} (hC : C.IsHermitian) (s : ℝ) : (sqP hC s)ᴴ = sqP hC s :=
+  conjTranspose_conjDiag _ _
+theorem isqP_herm {C : Mat} (hC : C.IsHermitian) (s : ℝ) : (isqP hC s)ᴴ = isqP hC s :=
+  conjTranspose_conjDiag _ _
+
+theorem sqP_mul_sqP {C : Mat} (hC : C.IsHermitian) {s : ℝ}
+    (hp : ∀ i, 0 ≤ 1 + s * hC.eigenvalues i) :
+    sqP hC s * sqP hC s = 1 + s • C := by
+  have hU := hC.eigenvectorUnitary.2
+  unfold sqP
+  rw [conjDiag_mul_conjDiag hU]
+  have e : (fun i => Real.sqrt (1 + s * hC.eigenvalues i) * Real.sqrt (1 + s * hC.eigenvalues i))
+      = fun i => s * hC.eigenvalues i + 1 := by
+    funext i; rw [Real.mul_self_sqrt (hp i)]; ring
+  rw [e, ← conjDiag_add_smul_one hU, ← smul_conjDiag,
+    show conjDiag (hC.eigenvectorUnitary : Mat) hC.eigenvalues = C from (spec_eq hC).symm, real_smul_eq]
+  simp only [Complex.ofReal_one, one_smul]; abel
+
+theorem sqP_mul_isqP {C : Mat} (hC : C.IsHermitian) {s : ℝ}
+    (hp : ∀ i, 0 < 1 + s * hC.eigenvalues i) :
+    sqP hC s * isqP hC s = 1 := by
+  have hU := hC.eigenvectorUnitary.2
+  unfold sqP isqP
+  rw [conjDiag_mul_conjDiag hU]
+  have e : (fun i => Real.sqrt (1 + s * hC.eigenvalues i) * (Real.sqrt (1 + s * hC.eigenvalues i))⁻¹)
+      = fun _ => 1 := by
+    funext i; exact mul_inv_cancel₀ (Real.sqrt_pos.2 (hp i)).ne'
+  rw [e, conjDiag_one hU]
+
+theorem isqP_mul_sqP {C : Mat} (hC : C.IsHermitian) {s : ℝ}
+    (hp : ∀ i, 0 < 1 + s * hC.eigenvalues i) :
+    isqP hC s * sqP hC s = 1 := by
+  have hU := hC.eigenvectorUnitary.2
+  unfold sqP isqP
+  rw [conjDiag_mul_conjDiag hU]
+  have e : (fun i => (Real.sqrt (1 + s * hC.eigenvalues i))⁻¹ * Real.sqrt (1 + s * hC.eigenvalues i))
+      = fun _ => 1 := by
+    funext i; exact inv_mul_cancel₀ (Real.sqrt_pos.2 (hp i)).ne'
+  rw [e, conjDiag_one hU]
+
+theorem trace_diag_formula (A E : Mat) (δ : Fin d → ℂ) :
+    (A * diagonal δ * E * diagonal δ).trace = ∑ i, ∑ j, A i j * δ j * E j i * δ i := by
+  simp only [Matrix.trace, Matrix.diag]
+  refine Finset.sum_congr rfl fun i _ => ?_
+  rw [Matrix.mul_diagonal, Matrix.mul_apply, Finset.sum_mul]
+  refine Finset.sum_congr rfl fun j _ => ?_
+  rw [Matrix.mul_diagonal]
+
+theorem trace_sandwich (W C P V D : Mat) :
+    (W * (P * (V * D * Vᴴ) * P) * C * (P * (V * D * Vᴴ) * P)).trace
+      = ((Vᴴ * P * W * P * V) * D * (Vᴴ * P * C * P * V) * D).trace := by
+  have e : (Vᴴ * P * W * P * V) * D * (Vᴴ * P * C * P * V) * D
+      = (Vᴴ * P) * (W * P * V * D * Vᴴ * P * C * P * V * D) := by simp only [Matrix.mul_assoc]
+  conv_rhs => rw [e, Matrix.trace_mul_comm]
+  simp only [Matrix.mul_assoc]
+
+/-- `frobSq (V diag(g) Vᴴ · W · V diag(g) Vᴴ) ≤ κ² frobSq W` when `gᵢ² ≤ κ` -/
+theorem frobSq_sandwich_le {V : Mat} (hV : V ∈ unitaryGroup (Fin d) ℂ) (g : Fin d → ℝ) {κ : ℝ}
+    (hκ0 : 0 ≤ κ) (hκ : ∀ i, g i ^ 2 ≤ κ) (W : Mat) :
+    Rqc.frobSq (Rqc.conjDiag V g * W * Rqc.conjDiag V g) ≤ κ ^ 2 * Rqc.frobSq W := by
+  set B : Mat := Vᴴ * W * V with hB
+  have e : Rqc.conjDiag V g * W * Rqc.conjDiag V g
+      = V * (diagonal (fun i => ((g i : ℝ) : ℂ)) * B * diagonal (fun i => ((g i : ℝ) : ℂ))) * Vᴴ := by
+    unfold Rqc.conjDiag
+    simp only [hB, Matrix.mul_assoc]
+  have hWB : Rqc.frobSq B = Rqc.frobSq W := by
+    rw [hB, Matrix.mul_assoc, Rqc.frobSq_mul_left (conjTranspose_mem_unitaryGroup hV),
+      Rqc.frobSq_mul_right hV]
+  rw [e, Rqc.frobSq_mul_right (conjTranspose_mem_unitaryGroup hV), Rqc.frobSq_mul_left hV, ← hWB]
+  unfold Rqc.frobSq
+  rw [Finset.mul_sum]
+  refine Finset.sum_le_sum fun i _ => ?_
+  rw [Finset.mul_sum]
+  refine Finset.sum_le_sum fun j _ => ?_
+  simp only [Matrix.mul_diagonal, Matrix.diagonal_mul, norm_mul, Complex.norm_real, Real.norm_eq_abs]
+  have hi := hκ i
+  have hj := hκ j
+  have : |g i| ^ 2 * |g j| ^ 2 ≤ κ ^ 2 := by
+    rw [sq_abs, sq_abs]
+    calc g i ^ 2 * g j ^ 2 ≤ κ * κ := mul_le_mul hi hj (sq_nonneg _) hκ0
+      _ = κ ^ 2 := (sq κ).symm
+  calc (|g i| * ‖B i j‖ * |g j|) ^ 2 = (|g i| ^ 2 * |g j| ^ 2) * ‖B i j‖ ^ 2 := by ring
+    _ ≤ κ ^ 2 * ‖B i j‖ ^ 2 := mul_le_mul_of_nonneg_right this (sq_nonneg _)
+
+/-- Cauchy–Schwarz for double sums -/
+theorem sum2_le (x y : Fin d → Fin d → ℝ) :
+    ∑ i, ∑ j, x i j * y i j ≤ Real.sqrt (∑ i, ∑ j, x i j ^ 2) * Real.sqrt (∑ i, ∑ j, y i j ^ 2) := by
+  have h := Finset.sum_mul_sq_le_sq_mul_sq (Finset.univ : Finset (Fin d × Fin d))
+    (fun p => x p.1 p.2) (fun p => y p.1 p.2)
+  simp only [Fintype.sum_prod_type] at h
+  rw [← Real.sqrt_mul (Finset.sum_nonneg fun i _ => Finset.sum_nonneg fun j _ => sq_nonneg _)]
+  exact (le_abs_self _).trans (Real.abs_le_sqrt h)
+
+/-! ## Scalar weights -/
+
+theorem weight_le_avg (l m u : ℝ) (hl : 0 < l) (hm : 0 < m) (hu : 0 ≤ u) :
+    l * m / ((l + u) * (m + u)) ≤ (1 / 2) * (l ^ 2 / (l + u) ^ 2) + (1 / 2) * (m ^ 2 / (m + u) ^ 2) := by
+  set f := l / (l + u)
+  set g := m / (m + u)
+  have e0 : l * m / ((l + u) * (m + u)) = f * g := by simp only [f, g]; field_simp
+  have e1 : l ^ 2 / (l + u) ^ 2 = f ^ 2 := by simp only [f]; field_simp
+  have e2 : m ^ 2 / (m + u) ^ 2 = g ^ 2 := by simp only [g]; field_simp
+  rw [e0, e1, e2]
+  nlinarith [sq_nonneg (f - g)]
+
+theorem integrableOn_weight (l m : ℝ) (hl : 0 < l) (hm : 0 < m) :
+    IntegrableOn (fun u : ℝ => l * m / ((l + u) * (m + u))) (Ioi 0) := by
+  have hint : IntegrableOn (fun u : ℝ => (1 / 2) * (l ^ 2 / (l + u) ^ 2)
+      + (1 / 2) * (m ^ 2 / (m + u) ^ 2)) (Ioi 0) :=
+    ((integrableOn_sq_resolvent l hl).const_mul _).add ((integrableOn_sq_resolvent m hm).const_mul _)
+  refine hint.mono' ?_ ?_
+  · refine ContinuousOn.aestronglyMeasurable ?_ measurableSet_Ioi
+    refine continuousOn_const.div (by fun_prop) fun u hu => ?_
+    have : (0:ℝ) < u := hu
+    have : 0 < (l + u) * (m + u) := by positivity
+    exact this.ne'
+  · filter_upwards [ae_restrict_mem measurableSet_Ioi] with u hu
+    have hu' : (0:ℝ) < u := hu
+    rw [Real.norm_eq_abs, abs_of_nonneg (by positivity)]
+    exact weight_le_avg l m u hl hm hu'.le
+
+
+/-! ## The Schur bound at fixed `s` -/
+
+/-- **Schur bound** (`route2_alt`, Prop. log, steps 2–3): for `s ∈ [0,1]`,
+`|∫₀^∞ φ(s,u) du| ≤ (1−ε)⁻¹ ‖W‖₂ √(re tr(ΓCΓC))`, `φ(s,u) = re tr(N R Δ R)` with `N = M W Mᴴ`,
+`Ω₀ = M Mᴴ`, `Δ = M C Mᴴ`, `Γ = Mᴴ M`. -/
+theorem schur_bound {M W C : Mat} (hM : IsUnit M.det) (hC : C.IsHermitian) {ε : ℝ}
+    (hε0 : 0 ≤ ε) (hε1 : ε < 1) (hlo : (C + ε • (1 : Mat)).PosSemidef)
+    (hhi : (ε • (1 : Mat) - C).PosSemidef) {s : ℝ} (hs : s ∈ Icc (0:ℝ) 1) :
+    |∫ u in Ioi (0:ℝ), Rqc.resolventPhi (M * W * Mᴴ) (M * Mᴴ) (M * C * Mᴴ) s u|
+      ≤ (1 - ε)⁻¹ * Rqc.hs W * Real.sqrt ((Mᴴ * M * C * (Mᴴ * M) * C).trace.re) := by
+  obtain ⟨hs0, hs1⟩ := hs
+  have hε1' : 0 < 1 - ε := by linarith
+  have hp : ∀ i, 1 - ε ≤ 1 + s * hC.eigenvalues i := by
+    intro i
+    obtain ⟨h1, _⟩ := eig_abs_le hC hlo hhi i
+    nlinarith
+  have hpp : ∀ i, 0 < 1 + s * hC.eigenvalues i := fun i => hε1'.trans_le (hp i)
+  set P := sqP hC s with hPdef
+  set Q := isqP hC s with hQdef
+  have hPQ : P * Q = 1 := sqP_mul_isqP hC hpp
+  have hQP : Q * P = 1 := isqP_mul_sqP hC hpp
+  have hP2 : P * P = 1 + s • C := sqP_mul_sqP hC fun i => (hpp i).le
+  have hPh : Pᴴ = P := sqP_herm hC s
+  have hQh : Qᴴ = Q := isqP_herm hC s
+  have hMu : IsUnit M := (Matrix.isUnit_iff_isUnit_det M).mpr hM
+  have hPu : IsUnit P := ⟨⟨P, Q, hPQ, hQP⟩, rfl⟩
+  set J := M * P with hJdef
+  have hJ : IsUnit J := hMu.mul hPu
+  have hJJ : M * Mᴴ + s • (M * C * Mᴴ) = J * Jᴴ := by
+    rw [hJdef, conjTranspose_mul, hPh]
+    calc M * Mᴴ + s • (M * C * Mᴴ) = M * (1 + s • C) * Mᴴ := by
+          simp only [Matrix.mul_add, Matrix.add_mul, Matrix.mul_one, Matrix.mul_smul, Matrix.smul_mul]
+      _ = M * P * (P * Mᴴ) := by rw [← hP2]; simp only [Matrix.mul_assoc]
+  have hMJ : M = J * Q := by rw [hJdef, Matrix.mul_assoc, hPQ, Matrix.mul_one]
+  have hMJh : Mᴴ = Q * Jᴴ := by
+    conv_lhs => rw [hMJ]
+    rw [conjTranspose_mul, hQh]
+  obtain ⟨σ, hσdef⟩ : ∃ σ : Mat, σ = Jᴴ * J := ⟨_, rfl⟩
+  have hσ : σ.PosDef := hσdef ▸ posDef_conjTranspose_mul_self_of_isUnit ((Matrix.isUnit_iff_isUnit_det J).mp hJ)
+  have hσP : σ = P * (Mᴴ * M) * P := by
+    rw [hσdef, hJdef, conjTranspose_mul, hPh]; simp only [Matrix.mul_assoc]
+  set V₂ : Mat := (hσ.1.eigenvectorUnitary : Mat) with hV₂
+  set lam := hσ.1.eigenvalues with hlam
+  have hlp : ∀ i, 0 < lam i := hσ.eigenvalues_pos
+  have hV₂u : V₂ ∈ unitaryGroup (Fin d) ℂ := hσ.1.eigenvectorUnitary.2
+  have hVV : V₂ᴴ * V₂ = 1 := eig_unitary hσ.1
+  have hVV' : V₂ * V₂ᴴ = 1 := eig_unitary' hσ.1
+  set A : Mat := V₂ᴴ * Q * W * Q * V₂ with hA
+  set E : Mat := V₂ᴴ * Q * C * Q * V₂ with hE
+  -- pointwise formula for φ
+  have hphi : ∀ u : ℝ, 0 ≤ u → Rqc.resolventPhi (M * W * Mᴴ) (M * Mᴴ) (M * C * Mᴴ) s u
+      = ∑ i, ∑ j, (A i j * E j i).re * (lam i * lam j / ((lam i + u) * (lam j + u))) := by
+    intro u hu
+    have hR1 : IsUnit (J * Jᴴ + u • (1 : Mat)).det :=
+      (Matrix.isUnit_iff_isUnit_det _).mp
+        ((posDef_mul_conjTranspose_self_of_isUnit ((Matrix.isUnit_iff_isUnit_det J).mp hJ)).add_posSemidef (PosSemidef.one.smul hu)).isUnit
+    have hR2 : IsUnit (Jᴴ * J + u • (1 : Mat)).det :=
+      (Matrix.isUnit_iff_isUnit_det _).mp
+        ((posDef_conjTranspose_mul_self_of_isUnit ((Matrix.isUnit_iff_isUnit_det J).mp hJ)).add_posSemidef (PosSemidef.one.smul hu)).isUnit
+    have hpt := push_through J u hR1 hR2
+    rw [← hσdef] at hpt
+    set R := Rqc.resolventAt (J * Jᴴ) u with hR
+    have hK : Mᴴ * R * M = Q * (Rqc.resolventAt σ u * σ) * Q := by
+      calc Mᴴ * R * M = (Q * Jᴴ) * R * (J * Q) := by rw [← hMJh, ← hMJ]
+        _ = Q * (Jᴴ * R) * J * Q := by simp only [Matrix.mul_assoc]
+        _ = Q * (Rqc.resolventAt σ u * Jᴴ) * J * Q := by rw [hpt]
+        _ = Q * (Rqc.resolventAt σ u * σ) * Q := by rw [hσdef]; simp only [Matrix.mul_assoc]
+    set δ : Fin d → ℂ := fun i => (((lam i + u)⁻¹ * lam i : ℝ) : ℂ) with hδ
+    have hres : Rqc.resolventAt σ u * σ = V₂ * diagonal δ * V₂ᴴ := by
+      have hne : ∀ k, hσ.1.eigenvalues k + u ≠ 0 := fun k => by linarith [hlp k]
+      rw [res_eig hσ.1 u hne]
+      conv_lhs => arg 2; rw [spec_eq hσ.1]
+      rw [← hV₂, ← hlam]
+      calc V₂ * diagonal (fun k => (((lam k + u)⁻¹ : ℝ) : ℂ)) * V₂ᴴ
+            * (V₂ * diagonal (fun i => (lam i : ℂ)) * V₂ᴴ)
+          = V₂ * (diagonal (fun k => (((lam k + u)⁻¹ : ℝ) : ℂ)) * (V₂ᴴ * V₂)
+            * diagonal (fun i => (lam i : ℂ))) * V₂ᴴ := by simp only [Matrix.mul_assoc]
+        _ = _ := by
+          rw [hVV, Matrix.mul_one, diagonal_mul_diagonal]
+          congr 2; funext i; simp [hδ]
+    unfold Rqc.resolventPhi
+    rw [hJJ, ← hR]
+    have e1 : (M * W * Mᴴ * (R * (M * C * Mᴴ) * R)).trace
+        = (W * (Mᴴ * R * M) * C * (Mᴴ * R * M)).trace := by
+      rw [show M * W * Mᴴ * (R * (M * C * Mᴴ) * R) = M * (W * Mᴴ * R * M * C * Mᴴ * R) by
+        simp only [Matrix.mul_assoc], Matrix.trace_mul_comm]
+      simp only [Matrix.mul_assoc]
+    rw [e1, hK, hres, trace_sandwich W C Q V₂ (diagonal δ), ← hA, ← hE, trace_diag_formula,
+      Complex.re_sum]
+    refine Finset.sum_congr rfl fun i _ => ?_
+    rw [Complex.re_sum]
+    refine Finset.sum_congr rfl fun j _ => ?_
+    have hi := hlp i
+    have hj := hlp j
+    have e2 : A i j * δ j * E j i * δ i
+        = (A i j * E j i) * ((((lam j + u)⁻¹ * lam j) * ((lam i + u)⁻¹ * lam i) : ℝ) : ℂ) := by
+      simp only [hδ]; push_cast; ring
+    rw [e2, Complex.re_mul_ofReal]
+    congr 1
+    field_simp
+  -- integrate term by term
+  set w : Fin d → Fin d → ℝ := fun i j => ∫ u in Ioi (0:ℝ), lam i * lam j / ((lam i + u) * (lam j + u))
+    with hw
+  have hintij : ∀ i j, Integrable (fun u => (A i j * E j i).re * (lam i * lam j / ((lam i + u) * (lam j + u))))
+      (volume.restrict (Ioi (0:ℝ))) := fun i j => (integrableOn_weight _ _ (hlp i) (hlp j)).const_mul _
+  have hΦ : ∫ u in Ioi (0:ℝ), Rqc.resolventPhi (M * W * Mᴴ) (M * Mᴴ) (M * C * Mᴴ) s u
+      = ∑ i, ∑ j, (A i j * E j i).re * w i j := by
+    rw [setIntegral_congr_fun measurableSet_Ioi (fun u hu => hphi u (le_of_lt hu))]
+    rw [integral_finsetSum _ fun i _ => integrable_finsetSum _ fun j _ => hintij i j]
+    refine Finset.sum_congr rfl fun i _ => ?_
+    rw [integral_finsetSum _ fun j _ => hintij i j]
+    refine Finset.sum_congr rfl fun j _ => ?_
+    rw [integral_const_mul]
+  have hw0 : ∀ i j, 0 ≤ w i j := fun i j => by
+    refine setIntegral_nonneg measurableSet_Ioi fun u hu => ?_
+    have : (0:ℝ) < u := hu
+    have := hlp i; have := hlp j
+    positivity
+  have hwle : ∀ i j, w i j ≤ Real.sqrt (lam i * lam j) := fun i j => schur_weight_le _ _ (hlp i) (hlp j)
+  -- entrywise bound
+  have hb1 : |∑ i, ∑ j, (A i j * E j i).re * w i j|
+      ≤ ∑ i, ∑ j, ‖A i j‖ * (‖E j i‖ * Real.sqrt (lam i * lam j)) := by
+    refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun i _ => ?_)
+    refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun j _ => ?_)
+    rw [abs_mul, abs_of_nonneg (hw0 i j)]
+    have h1 : |(A i j * E j i).re| ≤ ‖A i j‖ * ‖E j i‖ :=
+      (Complex.abs_re_le_norm _).trans (le_of_eq (norm_mul _ _))
+    calc |(A i j * E j i).re| * w i j ≤ (‖A i j‖ * ‖E j i‖) * Real.sqrt (lam i * lam j) :=
+          mul_le_mul h1 (hwle i j) (hw0 i j) (by positivity)
+      _ = _ := by ring
+  have hb2 := sum2_le (fun i j => ‖A i j‖) (fun i j => ‖E j i‖ * Real.sqrt (lam i * lam j))
+  -- the A-factor
+  have hAf : ∑ i, ∑ j, ‖A i j‖ ^ 2 ≤ (1 - ε)⁻¹ ^ 2 * Rqc.frobSq W := by
+    have e : ∑ i, ∑ j, ‖A i j‖ ^ 2 = Rqc.frobSq (Q * W * Q) := by
+      change Rqc.frobSq A = _
+      rw [hA, show V₂ᴴ * Q * W * Q * V₂ = V₂ᴴ * (Q * W * Q) * V₂ by simp only [Matrix.mul_assoc],
+        Rqc.frobSq_mul_right hV₂u]
+      exact Rqc.frobSq_mul_left (conjTranspose_mem_unitaryGroup hV₂u) _
+    rw [e, hQdef, isqP]
+    refine frobSq_sandwich_le hC.eigenvectorUnitary.2 _ (inv_nonneg.2 hε1'.le) (fun i => ?_) W
+    rw [inv_pow, Real.sq_sqrt (hpp i).le]
+    exact inv_anti₀ hε1' (hp i)
+  -- the E-factor
+  have hEh : Eᴴ = E := by
+    rw [hE]; simp only [conjTranspose_mul, conjTranspose_conjTranspose, hQh, hC.eq, Matrix.mul_assoc]
+  have hEf : ∑ i, ∑ j, (‖E j i‖ * Real.sqrt (lam i * lam j)) ^ 2
+      = (Mᴴ * M * C * (Mᴴ * M) * C).trace.re := by
+    have e1 : ∑ i, ∑ j, (‖E j i‖ * Real.sqrt (lam i * lam j)) ^ 2
+        = (E * diagonal (fun i => (lam i : ℂ)) * E * diagonal (fun i => (lam i : ℂ))).trace.re := by
+      rw [trace_diag_formula, Complex.re_sum]
+      refine Finset.sum_congr rfl fun i _ => ?_
+      rw [Complex.re_sum]
+      refine Finset.sum_congr rfl fun j _ => ?_
+      have hij : E i j = star (E j i) := by
+        have := congrFun (congrFun hEh i) j
+        rw [conjTranspose_apply] at this; exact this.symm
+      have hsq : Real.sqrt (lam i * lam j) ^ 2 = lam i * lam j :=
+        Real.sq_sqrt (mul_nonneg (hlp i).le (hlp j).le)
+      rw [mul_pow, hsq, hij]
+      have : star (E j i) * (lam j : ℂ) * E j i * (lam i : ℂ)
+          = ((‖E j i‖ ^ 2 * (lam i * lam j) : ℝ) : ℂ) := by
+        rw [show star (E j i) * (lam j : ℂ) * E j i * (lam i : ℂ)
+            = (starRingEnd ℂ (E j i) * E j i) * ((lam i * lam j : ℝ) : ℂ) by
+              push_cast; rw [Complex.star_def]; ring, Complex.conj_mul']
+        push_cast; ring
+      rw [this, Complex.ofReal_re]
+    have hΛ : diagonal (fun i => (lam i : ℂ)) = V₂ᴴ * σ * V₂ := (eig_conj_self hσ.1).symm
+    rw [e1, hΛ, hE]
+    have hVX : ∀ X : Mat, V₂ * (V₂ᴴ * X) = X := fun X => by rw [← Matrix.mul_assoc, hVV', Matrix.one_mul]
+    have hQPX : ∀ X : Mat, Q * (P * X) = X := fun X => by rw [← Matrix.mul_assoc, hQP, Matrix.one_mul]
+    have hPQX : ∀ X : Mat, P * (Q * X) = X := fun X => by rw [← Matrix.mul_assoc, hPQ, Matrix.one_mul]
+    simp only [Matrix.mul_assoc, hVX]
+    rw [Matrix.trace_mul_comm V₂ᴴ]
+    simp only [Matrix.mul_assoc, hVV', Matrix.mul_one]
+    rw [hσP]
+    simp only [Matrix.mul_assoc, hQPX, hPQX]
+    rw [Matrix.trace_mul_comm Q]
+    simp only [Matrix.mul_assoc, hPQ, Matrix.mul_one]
+    rw [Matrix.trace_mul_comm C]
+    simp only [Matrix.mul_assoc]
+  -- assemble
+  rw [hΦ]
+  refine hb1.trans (hb2.trans ?_)
+  rw [hEf]
+  refine mul_le_mul_of_nonneg_right ?_ (Real.sqrt_nonneg _)
+  calc Real.sqrt (∑ i, ∑ j, ‖A i j‖ ^ 2) ≤ Real.sqrt ((1 - ε)⁻¹ ^ 2 * Rqc.frobSq W) :=
+        Real.sqrt_le_sqrt hAf
+    _ = (1 - ε)⁻¹ * Rqc.hs W := by
+        rw [Real.sqrt_mul (sq_nonneg _), Real.sqrt_sq (inv_nonneg.2 hε1'.le)]; rfl
+
+
+/-! ## The logarithm term -/
+
+/-- **The logarithm term** (`route2_alt`, Proposition log, crude form):
+`‖Mᴴ(log(M(1+C)Mᴴ) − log(MMᴴ))M‖₂ ≤ (1−ε)⁻¹ √(re tr(ΓCΓC))`, `Γ = MᴴM`. -/
+theorem logterm_hs_le {M C : Mat} (hM : IsUnit M.det) (hC : C.IsHermitian) {ε : ℝ}
+    (hε0 : 0 ≤ ε) (hε1 : ε < 1) (hlo : (C + ε • (1 : Mat)).PosSemidef)
+    (hhi : (ε • (1 : Mat) - C).PosSemidef) :
+    Rqc.hs (Mᴴ * (mlog (M * (1 + C) * Mᴴ) - mlog (M * Mᴴ)) * M)
+      ≤ (1 - ε)⁻¹ * Real.sqrt ((Mᴴ * M * C * (Mᴴ * M) * C).trace.re) := by
+  have hε1' : 0 < 1 - ε := by linarith
+  set W := Mᴴ * (mlog (M * (1 + C) * Mᴴ) - mlog (M * Mᴴ)) * M with hWdef
+  have hWh : Wᴴ = W := by
+    rw [hWdef]
+    simp only [conjTranspose_mul, conjTranspose_conjTranspose, conjTranspose_sub, mlog_conjTranspose,
+      Matrix.mul_assoc]
+  obtain ⟨a, ha, hpsd⟩ := exists_shift_psd (posDef_mul_conjTranspose_self_of_isUnit hM)
+  have hc : 0 < (1 - ε) * a := mul_pos hε1' ha
+  have hΩ : ∀ s ∈ Icc (0:ℝ) 1,
+      (M * Mᴴ + s • (M * C * Mᴴ) - ((1 - ε) * a) • (1 : Mat)).PosSemidef := by
+    intro s hs
+    obtain ⟨hs0, hs1⟩ := hs
+    have e : M * Mᴴ + s • (M * C * Mᴴ) - ((1 - ε) * a) • (1 : Mat)
+        = M * ((1 - s) • (ε • (1 : Mat)) + s • (C + ε • (1 : Mat))) * Mᴴ
+          + (1 - ε) • (M * Mᴴ - a • (1 : Mat)) := by
+      simp only [Matrix.mul_add, Matrix.add_mul, Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_one]
+      module
+    rw [e]
+    refine PosSemidef.add ?_ (hpsd.smul hε1'.le)
+    refine PosSemidef.mul_mul_conjTranspose_same ?_ M
+    exact ((PosSemidef.one.smul hε0).smul (by linarith)).add (hlo.smul hs0)
+  have hsum : M * (1 + C) * Mᴴ = M * Mᴴ + M * C * Mᴴ := by
+    simp only [Matrix.mul_add, Matrix.add_mul, Matrix.mul_one]
+  have key := log_diff_eq_iint_conj W M hc hΩ
+  rw [← hsum, ← hWdef, re_trace_mul_self_eq_frobSq hWh] at key
+  have hbd : ∀ s ∈ Set.uIoc (0:ℝ) 1, ‖∫ u in Ioi (0:ℝ), Rqc.resolventPhi (M * W * Mᴴ) (M * Mᴴ) (M * C * Mᴴ) s u‖
+      ≤ (1 - ε)⁻¹ * Rqc.hs W * Real.sqrt ((Mᴴ * M * C * (Mᴴ * M) * C).trace.re) := by
+    intro s hs
+    rw [uIoc_of_le zero_le_one] at hs
+    rw [Real.norm_eq_abs]
+    exact schur_bound hM hC hε0 hε1 hlo hhi (Ioc_subset_Icc_self hs)
+  have h2 := intervalIntegral.norm_integral_le_of_norm_le_const hbd
+  rw [← key, Real.norm_eq_abs, sub_zero, abs_one, mul_one, ← Rqc.hs_sq] at h2
+  set K := (1 - ε)⁻¹ * Real.sqrt ((Mᴴ * M * C * (Mᴴ * M) * C).trace.re)
+  have hK : 0 ≤ K := by positivity
+  have h3 : Rqc.hs W ^ 2 ≤ K * Rqc.hs W := by
+    calc Rqc.hs W ^ 2 ≤ |Rqc.hs W ^ 2| := le_abs_self _
+      _ ≤ _ := h2
+      _ = K * Rqc.hs W := by ring
+  nlinarith
+
+end
+
+end SchurTest
+
+end

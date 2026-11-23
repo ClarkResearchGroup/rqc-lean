@@ -65,7 +65,7 @@ theorem hs_sub_one_sq (W : UG d) :
     Rqc.hs ((W : 𝕄) - 1) ^ 2 = 2 * d - 2 * (Matrix.trace (W : 𝕄)).re := by
   rw [Rqc.hs_sq]
   have h := Rqc.trace_conjTranspose_mul_self_eq ((W : 𝕄) - 1)
-  have hW : (W : 𝕄)ᴴ * (W : 𝕄) = 1 := Matrix.mem_unitaryGroup_iff'.mp W.2
+  have hW : (W : 𝕄)ᴴ * (W : 𝕄) = 1 := conjTranspose_mul_self_of_mem_unitaryGroup W.2
   have e : ((W : 𝕄) - 1)ᴴ * ((W : 𝕄) - 1) = (1 + 1) - (W : 𝕄)ᴴ - (W : 𝕄) := by
     simp only [conjTranspose_sub, conjTranspose_one, sub_mul, mul_sub, Matrix.mul_one,
       Matrix.one_mul, hW]

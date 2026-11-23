@@ -1,0 +1,53 @@
+'ExactEntropyStatement.theorem1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ExactEntropyStatement.theorem2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ExactEntropyStatement.theorem3' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ExactEntropyStatement.theorem3'' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ExactEntropyStatement.theorem4' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ExactEntropyStatement.theoremVar1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ExactEntropyStatement.theoremVar2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ExactEntropyStatement.theoremVar1_final' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ExactEntropyStatement.theoremVar2_final' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ExactEntropyStatement.theoremVar2'_final' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ExactEntropyStatement.theoremVar3_final' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ExactEntropyStatement.theoremConc' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ExactEntropyStatement.theoremConc2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ExactEntropyStatement.theoremConc3' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ExactEntropyStatement.theoremMeanAllTau' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ExactEntropyStatement.theorem1Lim' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ExactEntropyStatement.PoincareU'_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NoisyStatement.theoremP' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NoisyStatement.theoremPineq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NoisyStatement.theoremN1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NoisyStatement.theoremN1explicit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NoisyStatement.theoremN1start' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NoisyStatement.theoremN1startExplicit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NoisyStatement.theoremN2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NoisyStatement.corollaryN' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NoisyStatement.chainNonzero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NoisyStatement.theoremN2'' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NoisyStatement.corollaryN'' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NoisyStatement.Ex_trace_sq_of_P' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NoisyStatement.bornTransferProb' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NoisyStatement.bornTransferTV' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NoisyStatement.bornTransferExplicit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NoisyStatement.bornTransferCrude' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NoisyA.theoremA_b' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NoisyA.theoremA_a' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NoisyA.theoremA_entropy_b' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NoisyA.theoremA_entropy_a' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NoisyA.muExists' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NoisyA.hierExists' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PCG.thm11' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PCG.thm11_of_cert' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PCG.thm11_q2' depends on axioms: [propext, Classical.choice, Quot.sound]
+ExactEntropyStatement.theorem1Lim : ExactEntropyStatement.Theorem1Lim
+@PCG.thm11_q2 : ∀ {k : ℕ},
+  1 ≤ k →
+    ∀ (h : PCG.Cfg k → ℝ),
+      have η := 1 / 2 + 2 * (9 / 40);
+      have C := 1 + (1 / 2 + 2 * 40) / (1 - η);
+      have p := 2 - 1 / C;
+      have Δ := 2 * PCG.Lbeta 2 / (1 - η) / (2 * C - 1);
+      have B := max (Real.exp Δ) (min (PCG.xs 2) (1 - PCG.xs 2) ^ (-(2 - p) / p));
+      PCG.lpN (PCG.piRing 2 k) 2 (PCG.Aop 2 k h) ≤ B * PCG.lpN (PCG.piRing 2 k) p h
+NoisyA.theoremA_b : NoisyA.TheoremA_b

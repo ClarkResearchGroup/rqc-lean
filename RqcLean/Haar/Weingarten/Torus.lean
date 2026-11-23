@@ -47,7 +47,7 @@ variable {d k : ℕ}
 /-- the diagonal unitary `diag (exp (i θ_a))` -/
 def diagU (θ : Fin d → ℝ) : UG d :=
   ⟨Matrix.diagonal fun a => Complex.exp ((θ a : ℂ) * Complex.I), by
-    rw [Matrix.mem_unitaryGroup_iff, Matrix.star_eq_conjTranspose, Matrix.diagonal_conjTranspose,
+    rw [mem_unitaryGroup_iff_mul_conjTranspose, Matrix.diagonal_conjTranspose,
       Matrix.diagonal_mul_diagonal]
     ext a b
     simp only [Matrix.diagonal_apply, Matrix.one_apply]

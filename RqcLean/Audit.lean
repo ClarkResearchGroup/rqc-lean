@@ -7,6 +7,11 @@ import RqcLean
 #print axioms Rqc.log_one_add_ge_cubic
 #print axioms Rqc.abs_exp_neg_sub_one_le
 #print axioms Rqc.sum_exp_neg_le
+#print axioms Rqc.sum_Icc_inv_le_one_add_log
+#print axioms Rqc.sum_Ioc_inv_le_log
+#print axioms Rqc.sum_Icc_inv_mono
+#print axioms Rqc.sum_Icc_inv_add_le
+#print axioms Rqc.sum_fin_inv_add
 #print axioms Rqc.abs_mul_log_le
 #print axioms Rqc.sum_div_mul_log_div
 #print axioms Rqc.neg_Sent_le
@@ -31,6 +36,10 @@ import RqcLean
 #print axioms Rqc.monotoneOn_Icc_of_continuousOn_hasDerivAt_nonneg
 #print axioms Rqc.nonneg_of_deriv2_nonneg
 #print axioms Rqc.monotoneOn_Ici_of_hasDerivWithinAt_nonneg
+#print axioms Rqc.concaveOn_Ici_of_hasDerivAt2_nonpos
+#print axioms Rqc.convexOn_Ici_of_hasDerivAt2_nonneg
+#print axioms Rqc.concaveOn_Icc_of_hasDerivAt2_nonpos
+#print axioms Rqc.convexOn_Icc_of_hasDerivAt2_nonneg
 #print axioms Rqc.hasDerivAt_integral_mul_of_bounded
 #print axioms Rqc.hasDerivAt_integral_mul_rpow
 #print axioms Rqc.hasDerivAt_integral_mul_specSum_rpow
@@ -46,6 +55,7 @@ import RqcLean
 
 -- wave 2 (Haar): headline results, expected `[propext, Classical.choice, Quot.sound]`
 #print axioms Rqc.haarU_map_mul_right
+#print axioms Rqc.eq_smul_one_of_comm_unitary
 #print axioms Rqc.eq_of_invariant
 #print axioms Rqc.integral_trace_conj
 #print axioms Rqc.integral_trace_XPYQ
@@ -142,6 +152,10 @@ import RqcLean
 #print axioms Rqc.Spherical.vand_shift_mul
 #print axioms Rqc.emLabel_eq_shift
 #print axioms Rqc.PowerSums.abs_p4_le
+#print axioms Rqc.PowerSums.κ_le_sq_div
+#print axioms Rqc.PowerSums.κ_le_mul
+#print axioms Rqc.PowerSums.κ_le_four_thirds
+#print axioms Rqc.PowerSums.κ_le_two
 #print axioms Rqc.CharFormula.charformula22
 #print axioms Rqc.CharFormula.nμ_closed_forms
 #print axioms Rqc.Spectral.psi_staircase
@@ -151,12 +165,23 @@ import RqcLean
 #print axioms Rqc.Spectral.continuousOn_psi_diag
 #print axioms Rqc.Spectral.psi_emLabel_one
 #print axioms Rqc.Spectral.alt_ratio_eq_psi
+#print axioms Rqc.Spectral.master_simple
 #print axioms Rqc.Spectral.master
 #print axioms Rqc.Spectral.trace_sq_eq_psi
 #print axioms Rqc.Spectral.specSum_sq_eq_psi
 #print axioms Rqc.Spectral.specSum_sq_sq_eq_psi
+#print axioms Rqc.Spectral.altRatio_diag
+#print axioms Rqc.Spectral.altRatio_staircase
+#print axioms Rqc.Spectral.pieri_simple
+#print axioms Rqc.Spectral.pieri
+#print axioms Rqc.Spectral.specSum_id_eq_altRatio
+#print axioms Rqc.Spectral.trace_sq_eq_altRatio
 #print axioms Rqc.Spectral.prod_rpow_shift_sub_erase
 #print axioms Rqc.Spectral.hasDerivAt_psi_shift_gen
+#print axioms Rqc.Spectral.psi_labM2_eq
+#print axioms Rqc.Spectral.psi_labM2_zero_eq
+#print axioms Rqc.Spectral.psi_labM11_eq
+#print axioms Rqc.Spectral.psi_labM11_one_eq
 #print axioms Rqc.HC.integral_box_det
 #print axioms Rqc.HC.det_telescope
 #print axioms Rqc.HC.integral_box_det_rpow
@@ -282,24 +307,54 @@ import RqcLean
 #print axioms Rqc.trace_krausMap_mul
 #print axioms Rqc.trace_krausMap_one
 
+-- the Haar-twirled step of one Kraus operator (Channel/HaarStep)
+#print axioms Rqc.HaarStep.step_eq_krausAdj
+#print axioms Rqc.HaarStep.Ex_trace
+#print axioms Rqc.HaarStep.Ex_trace_sq
+#print axioms Rqc.HaarStep.var_Z
+
+-- the adjoint of a matrix is spelled `ᴴ`: the unitary group in `ᴴ` form (Matrix/Adjoint)
+#print axioms Rqc.mem_unitaryGroup_iff_mul_conjTranspose
+#print axioms Rqc.mem_unitaryGroup_iff_conjTranspose_mul
+#print axioms Rqc.mem_unitary_iff_conjTranspose
+#print axioms Rqc.mul_conjTranspose_self_of_mem_unitaryGroup
+#print axioms Rqc.conjTranspose_mul_self_of_mem_unitaryGroup
+#print axioms Rqc.conjTranspose_mem_unitaryGroup
+#print axioms Rqc.coe_star_unitaryGroup
+#print axioms Rqc.coe_inv_unitaryGroup
+
 -- reindexing a matrix along an equivalence (Matrix/Basic)
 #print axioms Rqc.reindex_mul_equiv
-#print axioms Rqc.reindex_star_equiv
+#print axioms Rqc.reindex_conjTranspose_equiv
 #print axioms Rqc.trace_reindex_equiv
+
+-- the bicommutant theorem for unital star-closed subspaces of square matrices (Matrix/Bicommutant)
+#print axioms Rqc.commutant_eq_centralizer
+#print axioms Rqc.vecE
+#print axioms Rqc.inner_vecE
+#print axioms Rqc.exists_leftMul_projection
+#print axioms Rqc.apply_eq_sum_colBlock
+#print axioms Rqc.colBlock_mem_commutant
+#print axioms Rqc.map_mul_of_mem_bicommutant
+#print axioms Rqc.mem_of_mem_bicommutant
 
 -- entrywise integrals over an arbitrary finite index type (Haar/MatrixIntegral)
 #print axioms Rqc.trace_integral_entrywise
 #print axioms Rqc.mul_integral_entrywise
+#print axioms Rqc.integral_conj_invariant_of_integrable
+#print axioms Rqc.integral_conj_invariant
 
 -- general Weingarten calculus (Haar/Weingarten/Basic)
 #print axioms Rqc.Weingarten.tpow_mul
 #print axioms Rqc.Weingarten.tpow_one
-#print axioms Rqc.Weingarten.star_permOp
+#print axioms Rqc.Weingarten.conjTranspose_permOp
 #print axioms Rqc.Weingarten.permOp_mul_tpow
-#print axioms Rqc.Weingarten.InCommutant.star
+#print axioms Rqc.Weingarten.InCommutant.conjTranspose
 #print axioms Rqc.Weingarten.twirlK_inCommutant
 #print axioms Rqc.Weingarten.twirlK_eq_self
 #print axioms Rqc.Weingarten.trace_mul_twirlK
+#print axioms Rqc.Weingarten.trace_conjTranspose_permOp_mul_single
+#print axioms Rqc.Weingarten.twirlK_single_apply
 #print axioms Rqc.Weingarten.trace_permOp_inv
 #print axioms Rqc.Weingarten.gram_symm
 #print axioms Rqc.Weingarten.gram_mul_left
@@ -317,8 +372,20 @@ import RqcLean
 #print axioms Rqc.Weingarten.posDef_Wg
 #print axioms Rqc.Weingarten.trace_permOp_eq_pow_numCycles
 #print axioms Rqc.Weingarten.numCycles_eq_card_cycleType_add_card_fixed
+#print axioms Rqc.Weingarten.numCycles_eq_card_parts_partition
+#print axioms Rqc.card_quotient_sameCycle
+#print axioms Rqc.card_parts_partition_eq_card_cycleType_add_card_fixed
+#print axioms Rqc.card_fun_comp_perm_eq
+#print axioms Rqc.card_parts_partition_permCongr
+#print axioms Rqc.card_parts_partition_removeNone
 #print axioms Rqc.Weingarten.numCycles_eq_card_cycleType_add_sub_card_support
 #print axioms Rqc.Weingarten.gram_eq_pow_numCycles
+#print axioms Rqc.Weingarten.sum_sign_smul_permOp_eq_zero
+#print axioms Rqc.Weingarten.not_linearIndependent_permOp
+#print axioms Rqc.Weingarten.linearIndependent_permOp_iff
+#print axioms Rqc.Weingarten.gram_mulVec_sign_eq_zero
+#print axioms Rqc.Weingarten.not_isUnit_gram
+#print axioms Rqc.Weingarten.isUnit_gram_iff
 #print axioms Rqc.Weingarten.gram_k1
 #print axioms Rqc.Weingarten.Wg_k1
 #print axioms Rqc.Weingarten.Wg_k1_apply
@@ -367,11 +434,47 @@ import RqcLean
 
 -- general Weingarten calculus (Haar/Weingarten/Formula)
 #print axioms Rqc.Weingarten.twirlK_eq_sum_Wg
-#print axioms Rqc.Weingarten.trace_star_permOp_mul_single
-#print axioms Rqc.Weingarten.twirlK_single_apply
 #print axioms Rqc.Weingarten.integral_prod_mul_prod_star
 #print axioms Rqc.Weingarten.integral_mul_star_k1
 #print axioms Rqc.Weingarten.integral_prod_mul_prod_star_k2
+
+-- general Weingarten calculus (Haar/Weingarten/Newton)
+#print axioms Rqc.Weingarten.tensorProd_mul
+#print axioms Rqc.Weingarten.tensorProd_one
+#print axioms Rqc.Weingarten.slotOp_eq_tensorProd
+#print axioms Rqc.Weingarten.slotOp_comm
+#print axioms Rqc.Weingarten.slotOp_pow
+#print axioms Rqc.Weingarten.lieAct_eq_sum_slotOp
+#print axioms Rqc.Weingarten.slotOp_pairwise
+#print axioms Rqc.Weingarten.noncommProd_slotOp
+#print axioms Rqc.Weingarten.tpow_eq_prod_slotOp
+#print axioms Rqc.Weingarten.esymm_fin_self
+#print axioms Rqc.Weingarten.commute_tpow_of_commute_lieAct
+#print axioms Rqc.Weingarten.InCommutant.tpow_comm
+
+-- general Weingarten calculus (Haar/Weingarten/Polarization)
+#print axioms Rqc.Weingarten.sum_superset_neg_one_pow
+#print axioms Rqc.Weingarten.sum_subsets_containing_range
+#print axioms Rqc.Weingarten.sum_surjective_eq_sum_perm
+#print axioms Rqc.Weingarten.sum_perm_tensorProd_eq_polarization
+#print axioms Rqc.Weingarten.permOp_mul_tensorProd_mul_permOp
+#print axioms Rqc.Weingarten.single_eq_tensorProd
+#print axioms Rqc.Weingarten.sum_perm_conj_tensorProd_mem_span
+#print axioms Rqc.Weingarten.sum_perm_conj_mem_span
+#print axioms Rqc.Weingarten.mem_span_tpow_of_commute_permOp
+
+-- general Weingarten calculus (Haar/Weingarten/AllDegrees)
+#print axioms Rqc.Weingarten.mul_mem_span_permOp
+#print axioms Rqc.Weingarten.conjTranspose_mem_span_permOp
+#print axioms Rqc.Weingarten.gram_mulVec_apply
+#print axioms Rqc.Weingarten.sum_smul_permOp_eq_of_gram_mulVec_eq
+#print axioms Rqc.Weingarten.mem_span_permOp
+#print axioms Rqc.Weingarten.exists_eq_sum_permOp
+#print axioms Rqc.Weingarten.inCommutant_iff_mem_span
+#print axioms Rqc.Weingarten.exists_gram_mulVec_eq
+#print axioms Rqc.Weingarten.exists_gram_mulVec_eq_indicator
+#print axioms Rqc.Weingarten.twirlK_eq_sum_of_gram_mulVec_eq
+#print axioms Rqc.Weingarten.integral_prod_mul_prod_star_of_gram_mulVec_eq
 
 -- general Weingarten calculus (Haar/Weingarten/Degree2)
 #print axioms Rqc.Weingarten.reindex_tpow_two
@@ -380,3 +483,116 @@ import RqcLean
 #print axioms Rqc.Weingarten.reindex_tpow_two_conj
 #print axioms Rqc.Weingarten.reindex_twirlK_two
 #print axioms Rqc.Weingarten.twirl2_operator_of_weingarten
+
+-- general Weingarten calculus (Haar/Weingarten/Degree3)
+#print axioms Rqc.Weingarten.numCycles_fin_three
+#print axioms Rqc.Weingarten.numCycles_fin_three_cases
+#print axioms Rqc.Weingarten.numCycles_of_isSwap
+#print axioms Rqc.Weingarten.numCycles_of_isThreeCycle
+#print axioms Rqc.Weingarten.gram_k3_apply
+#print axioms Rqc.Weingarten.wg3_one
+#print axioms Rqc.Weingarten.wg3_of_isSwap
+#print axioms Rqc.Weingarten.wg3_of_isThreeCycle
+#print axioms Rqc.Weingarten.sum_pow_cycles_mul_wg3
+#print axioms Rqc.Weingarten.Wg_k3_apply
+#print axioms Rqc.Weingarten.sum_wg3
+#print axioms Rqc.Weingarten.integral_prod_mul_prod_star_k3
+#print axioms Rqc.Weingarten.twirlK_k3
+#print axioms Rqc.Weingarten.integral_pow_three_mul_star_pow_three
+#print axioms Rqc.Weingarten.integral_norm_pow_six
+#print axioms Rqc.Weingarten.sum_wg3_inv_mul
+#print axioms Rqc.Weingarten.sum_idx_three
+#print axioms Rqc.Weingarten.univ_perm_fin_three
+#print axioms Rqc.Weingarten.sum_perm_fin_three
+#print axioms Rqc.Weingarten.card_stab_idx_three
+#print axioms Rqc.Weingarten.sum_triple_weighted
+#print axioms Rqc.Weingarten.trace_conjTranspose_permOp_mul_tpow_diagonal
+#print axioms Rqc.Weingarten.integral_cj_diagonal_pow_three_eq_twirlK
+#print axioms Rqc.Weingarten.twirlK_k3_const_apply
+#print axioms Rqc.Weingarten.integral_cj_diagonal_pow_three
+#print axioms Rqc.Weingarten.E_diag_cube_of_weingarten
+
+-- Haar measure on U(ι) for an arbitrary finite index type (Haar/Basic, Haar/Index) and the generic twirls (Haar/Commutant,
+-- Haar/Twirl2Operator, Haar/Twirl2)
+#print axioms Rqc.instCompactSpaceUGι
+#print axioms Rqc.map_mul_right_of_haar_prob
+#print axioms Rqc.inv_of_haar_prob
+#print axioms Rqc.haarU_eq_haarι
+#print axioms Rqc.instIsMulRightInvariantHaarι
+#print axioms Rqc.instIsInvInvariantHaarι
+#print axioms Rqc.continuous_reindexUG
+#print axioms Rqc.map_reindexUG_haarι
+#print axioms Rqc.reindexUG_measurePreserving
+#print axioms Rqc.integral_reindexUG
+#print axioms Rqc.reindex_cjι
+#print axioms Rqc.integral_conj_invariantι
+#print axioms Rqc.trace_cjι
+#print axioms Rqc.cjι_cjι
+#print axioms Rqc.continuous_cjι
+#print axioms Rqc.eq_smul_one_of_comm_unitaryι
+#print axioms Rqc.eq_of_invariantι
+#print axioms Rqc.twirlι_conj_invariant
+#print axioms Rqc.trace_twirlι
+#print axioms Rqc.twirlι_eq
+#print axioms Rqc.twirl_eq_twirlι
+#print axioms Rqc.twirl2_operatorι
+#print axioms Rqc.twirl2gι_eq
+#print axioms Rqc.twirl2ι_eq
+#print axioms Rqc.twirl2ι_traceless
+
+-- partial traces on a bipartite index (Matrix/PartialTrace)
+#print axioms Rqc.ptraceRight_add
+#print axioms Rqc.ptraceRight_smul
+#print axioms Rqc.ptraceRight_sum
+#print axioms Rqc.ptraceLeft_add
+#print axioms Rqc.ptraceLeft_smul
+#print axioms Rqc.ptraceLeft_sum
+#print axioms Rqc.trace_ptraceRight
+#print axioms Rqc.trace_ptraceLeft
+#print axioms Rqc.ptraceRight_conjTranspose
+#print axioms Rqc.ptraceLeft_conjTranspose
+#print axioms Rqc.ptraceRight_kronecker
+#print axioms Rqc.ptraceLeft_kronecker
+#print axioms Rqc.ptraceRight_kronecker_one_mul_mul
+#print axioms Rqc.ptraceLeft_one_kronecker_mul_mul
+#print axioms Rqc.trace_kronecker_one_mul
+#print axioms Rqc.trace_one_kronecker_mul
+#print axioms Rqc.kronecker_one_mul_mul_apply
+#print axioms Rqc.ptraceLeft_kronecker_one_conj
+
+-- local gates on an n-site register (Circuit/Local)
+#print axioms Rqc.embedGate_mul
+#print axioms Rqc.embedGate_one
+#print axioms Rqc.conjTranspose_embedGate
+#print axioms Rqc.embedGate_mem_unitary
+#print axioms Rqc.embedUG
+#print axioms Rqc.embedGate_mul_embedGate_of_disjoint
+#print axioms Rqc.embedGate_comm_of_disjoint
+#print axioms Rqc.trace_ptraceCompl
+#print axioms Rqc.trace_ptraceSites
+#print axioms Rqc.ptraceCompl_embedGate_mul_mul
+#print axioms Rqc.trace_embedGate_mul
+#print axioms Rqc.ptraceCompl_embedGate
+#print axioms Rqc.ptraceSites_embedGate
+#print axioms Rqc.ptraceSites_embedCompl
+#print axioms Rqc.ptraceSites_embedGate_conj
+#print axioms Rqc.integral_kronecker_one_conj
+#print axioms Rqc.twirlSites_eq
+#print axioms Rqc.ptraceSites_twirlSites
+
+-- the Moore–Penrose pseudo-inverse (Matrix/Penrose)
+#print axioms Rqc.penrose_unique
+#print axioms Rqc.penrose_conj_diagonal
+#print axioms Rqc.penrose_exists_of_isHermitian
+#print axioms Rqc.isPenroseInverse_inv
+#print axioms Rqc.isPenroseInverse_iff_of_isUnit
+#print axioms Rqc.sum_weyl_mul_star
+#print axioms Rqc.trace_conjTranspose_weyl_mul
+#print axioms Rqc.sum_pauliStr_mul_star
+#print axioms Rqc.trace_conjTranspose_pauliStr_mul
+#print axioms Rqc.sum_pauliStr_mul_mul_conjTranspose
+#print axioms Rqc.eq_pauliStr_expansion
+#print axioms Rqc.integral_conj_PXQ
+#print axioms Rqc.integral_conj_basis
+#print axioms Rqc.integral_cj_basis
+#print axioms Rqc.entrywise_integral_lift_kron

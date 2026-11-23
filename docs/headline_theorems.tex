@@ -1,0 +1,183 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem*{definition}{Setting}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\Var}{Var}
+\newcommand{\E}{\mathbb{E}}
+\renewcommand{\P}{\mathbb{P}}
+
+\title{Headline theorems formalized in \texttt{rqc-lean}}
+\date{}
+
+\begin{document}
+\maketitle
+
+Each statement below is a paraphrase of a Lean proposition in a Mathlib-only Statement file;
+the Lean name and file are given after each theorem. All proofs print only
+\texttt{[propext, Classical.choice, Quot.sound]} under \texttt{\#print axioms}.
+
+%======================================================================
+\section{Entropy of the random walk}
+
+\begin{definition}
+Let $B\in M_d(\mathbb C)$ with $\tr B^\dagger B = d$, and let $U_1,U_2,\dots$ be i.i.d.\ Haar on $U(d)$.
+Set $W_t = U_tB\,U_{t-1}B\cdots U_1B$, $X_t = W_t^\dagger W_t$, $\rho_t = X_t/\tr X_t$, and
+$S_t = -\tr \rho_t\log\rho_t$.
+Let $c_1,\dots,c_d$ be the eigenvalues of $C = B^\dagger B - I$, and put
+\[
+p_j = \sum_i c_i^j,\qquad \varepsilon = \max_i |c_i|,\qquad
+\kappa = \frac{d\,p_2}{d^2-1},\qquad \tau = \kappa t .
+\]
+Define the limiting profiles
+\begin{align*}
+D(\tau) &= \gamma_{\mathrm{E}} + \log\tau + E_1(\tau) - 1 + \frac{1-e^{-\tau}}{\tau},
+\qquad E_1(\tau) = \int_\tau^\infty \frac{e^{-u}}{u}\,du,\\
+\varphi(\tau) &= \tau\int_0^1 x(1-x)e^{-\tau x}\,dx
+  = \frac{\tau(1+e^{-\tau}) - 2(1-e^{-\tau})}{\tau^2},\\
+g(\tau) &= \frac{11\tau^2 + 22\tau - 10 + 10e^{-\tau}}{24}.
+\end{align*}
+\end{definition}
+
+Every theorem in this section assumes $d\ge 16$, $\varepsilon\le 1/33$, $p_2>0$ and $t\ge1$
+(the last two only to exclude $\tau = 0$).
+
+\begin{theorem}[Mean entropy, first order]
+\[
+\Bigl|\E S_t - \bigl(\log d - D(\tau)\bigr)\Bigr|
+\;\le\; \frac{|p_3|}{p_2} + 3.4\,\varepsilon^2 + \frac{(1+\tau)^3\log d}{d}.
+\]
+\end{theorem}
+\noindent Lean: \texttt{ExactEntropyStatement.theorem1} (\texttt{Monitored/ExactEntropy/Statement.lean}).
+An explicit sharper form is \texttt{theorem2}.
+
+\begin{theorem}[Mean entropy, second order, all $\tau$]
+\[
+\Bigl|\E S_t - \Bigl(\log d - D(\tau) + \frac{p_3}{p_2}\,\varphi(\tau) + \frac{g(\tau)}{d^2}\Bigr)\Bigr|
+\;\le\; 15.4\,\varepsilon^2 + \frac{1300\,(1+\tau)^3\log(2+\tau)}{d^3}
+  + \frac{9\,(1+\tau)^4(1+\log d)^2}{d^4}.
+\]
+\end{theorem}
+\noindent Lean: \texttt{ExactEntropyStatement.theorem4} (statement in \texttt{Monitored/ExactEntropy/Statement.lean},
+proof in \texttt{EntropyRates}). Variants: \texttt{theorem3} (remainder $16\varepsilon^2 + 490(1+\tau)^5/d^3$) and
+\texttt{theorem3'} (explicit remainder for $\tau\le d/8$).
+
+\begin{theorem}[Concentration]
+Let
+\begin{align*}
+V(\tau) &= \frac{\tau^2}{2d^2}\Bigl(1-\frac1{d^2}\Bigr)e^{\tau(d-1)/d^2}, \qquad
+V_S(\tau) = \frac{56.44\,\tau(1+\tau)\,e^{6.65\tau/d}\,(1+2.04\,\varepsilon)^2}{d^2},\\
+\beta(\tau) &= V + \sqrt{V V_S} + \frac{\tau^2+10\tau+2}{24d^2} + \frac{\tau^4/1440+\tau^3/540}{d^4}
+  + 1.11\,\varepsilon + \frac{\tau\varepsilon}{d^2} + \frac{\tau\varepsilon^2}{10d}.
+\end{align*}
+Then $\Var S_t \le V_S(\tau)$, $\bigl|\E S_t - (\log d - D(\tau))\bigr| \le \beta(\tau)$, and for every $x>\beta(\tau)$,
+\[
+\P\Bigl(\bigl|S_t - (\log d - D(\tau))\bigr| \ge x\Bigr) \;\le\; \frac{V_S(\tau)}{(x-\beta(\tau))^2}.
+\]
+\end{theorem}
+\noindent Lean: \texttt{theoremVar3\_final}, \texttt{theoremMeanAllTau}, \texttt{theoremConc3}
+(\texttt{VarianceLogFreeStatement.lean}, \texttt{MeanAllTauStatement.lean}, \texttt{ConcLogFreeStatement.lean}).
+The variance bound needs neither $p_2>0$ nor $t\ge1$.
+
+\begin{theorem}[Convergence in probability]
+Take sequences $d_n$, $B_n$ (with $\tr B_n^\dagger B_n = d_n$, $p_2(B_n)>0$) and $t_n\ge1$, and suppose
+$d_n\to\infty$, $\varepsilon_n\to0$ and $\tau_n/d_n\to0$, where $\tau_n = \kappa_n t_n$. Then
+\[
+S_{t_n} - \bigl(\log d_n - D(\tau_n)\bigr) \;\longrightarrow\; 0 \quad\text{in probability.}
+\]
+\end{theorem}
+\noindent Lean: \texttt{ExactEntropyStatement.theorem1Lim} (\texttt{Theorem1LimStatement.lean}).
+
+%======================================================================
+\section{Noisy monitored dynamics: the moment hierarchy (Theorem A)}
+
+\begin{definition}
+Let $B, K_1,\dots,K_r\in M_d(\mathbb C)$ be a Kraus family and $U_1,U_2,\dots$ i.i.d.\ Haar on $U(d)$. The effect chain is
+\[
+X_0 = I,\qquad X_{t+1} = B^\dagger(U_t^\dagger X_t U_t)B + \sum_{i=1}^r K_i^\dagger(U_t^\dagger X_t U_t)K_i,
+\qquad \rho_t = X_t/\tr X_t .
+\]
+Let $L = B^\dagger B + \sum_i K_i^\dagger K_i$. The family is in \emph{normal form with parameters
+$(\varepsilon,\eta)$} if $B$ is Hermitian, $\tr(BK_i)=0$ for all $i$, $\tr L = d$, $\|B-I\|\le\varepsilon$, and
+$\bigl\|\sum_i K_i^\dagger K_i\bigr\|,\ \bigl\|\sum_i K_iK_i^\dagger\bigr\| \le \eta$.
+The \emph{monitoring rate} and \emph{noise rate} are
+\[
+v = \frac{d\,\tr(L-I)^2}{d^2-1},\qquad
+\gamma = \frac{1-p}{2},\qquad p = \frac1{d^2}\sum_{\alpha,\beta}\bigl|\tr K_\alpha^\dagger K_\beta\bigr|^2
+\]
+(the Choi purity, with $K_0 = B$). The normalised moments are $\tilde m_k(\rho) = d^{k-1}\tr\rho^k$.
+
+For rates $\tau,\lambda\ge0$, let $m_n(s)$ solve the hierarchy on $s\ge0$
+\[
+\dot m_n = \tau\cdot\frac n2\sum_{j=1}^{n-1} m_j m_{n-j} \;-\; \lambda\cdot n\,(m_n - m_{n-1}),
+\qquad m_0 = m_1 \equiv 1,\quad m_n(0) = 1,
+\]
+and write $m_k(\tau,\lambda) = m_k(1)$ for this solution. Solutions exist (\texttt{hierExists}), and for each solution
+there are probability measures $\mu_{\tau,\lambda}$ on $[0,\infty)$ with moments $m_k(\tau,\lambda)$ (\texttt{muExists}).
+\end{definition}
+
+\begin{theorem}[Theorem A]
+Take a sequence of Kraus families in normal form with parameters $(\varepsilon_n,\eta_n)$, dimensions $d_n\ge2$, and rates
+$v_n,\gamma_n$ with $v_n+\gamma_n>0$. Suppose
+\[
+d_n\to\infty,\qquad \varepsilon_n,\eta_n\to0,\qquad
+\frac{\varepsilon_n^3 + \varepsilon_n\eta_n + \eta_n^2}{v_n+\gamma_n}\to0 .
+\]
+Fix $k\ge2$.
+\begin{enumerate}
+\item[(a)] For every $T\ge0$,
+\[
+\sup_{t:\ (v_n+\gamma_n)t\le T}\ \E\bigl|\tilde m_k(\rho_t) - m_k(v_nt,\gamma_nt)\bigr|^2 \;\longrightarrow\; 0 .
+\]
+\item[(b)] If moreover $2\gamma_n \ge \theta_0 v_n$ for some fixed $\theta_0>0$ (noise-dominated regime), then
+\[
+\sup_{t\in\mathbb N}\ \E\bigl|\tilde m_k(\rho_t) - m_k(v_nt,\gamma_nt)\bigr|^2 \;\longrightarrow\; 0 .
+\]
+\end{enumerate}
+Under the same hypotheses, for every $\delta>0$, eventually in $n$,
+\[
+\P\Bigl(\Bigl|S(\rho_t) - \Bigl(\log d_n - \int x\log x\,d\mu_{v_nt,\gamma_nt}(x)\Bigr)\Bigr| \ge \delta\Bigr) \le \delta
+\]
+for all $t$ with $(v_n+\gamma_n)t\le T$ in case (a), and for all $t$ in case (b).
+\end{theorem}
+\noindent Lean: \texttt{NoisyA.theoremA\_a}, \texttt{theoremA\_b}, \texttt{theoremA\_entropy\_a}, \texttt{theoremA\_entropy\_b}
+(\texttt{Monitored/Noisy/TheoremA/Statement.lean}).
+
+%======================================================================
+\section{Log-depth relative-error unitary 2-designs}
+
+\begin{definition}
+Consider $n\ge2$ qudits of dimension $q\ge2$. A \emph{schedule} $S$ is a finite sequence of pairs of distinct sites;
+the circuit $C_S$ applies an independent Haar-random gate from $U(q^2)$ to each pair, in order.
+A \emph{window} of $S$ is a contiguous block of the schedule whose pairs, viewed as edges, form a connected graph on all
+$n$ sites. Let $K(S)$ be the largest number of pairwise disjoint windows of $S$. Write
+\[
+\theta = \frac{4q}{(q+1)^2} < 1,\qquad \delta = (n-2)\,\theta^{K}.
+\]
+For a random unitary $C$, its second-moment channel is $\Phi_C(X) = \E\,(C\otimes C)X(C\otimes C)^\dagger$.
+For maps $\Phi,\Psi$, $\Phi\preceq\Psi$ means $\Psi-\Phi$ is completely positive.
+\end{definition}
+
+\begin{theorem}[Circuit moment bound]
+If $S$ has $K\ge1$ pairwise disjoint windows and $\delta<1$, then
+\[
+(1-\delta)\,\Phi_{\mathrm{Haar}} \;\preceq\; \Phi_{C_S} \;\preceq\; \frac{1}{1-\delta}\,\Phi_{\mathrm{Haar}},
+\]
+where $\Phi_{\mathrm{Haar}}$ is the second-moment channel of a Haar-random unitary on $U(q^n)$.
+\end{theorem}
+\noindent Lean: \texttt{BlockEquilibration.circuitTheorem}.
+
+\begin{theorem}[Design depth]
+For every architecture $S$ and $0<\epsilon\le1$, if
+\[
+K(S) \;\ge\; \frac{2}{\log\frac{(q+1)^2}{4q}}\,\Bigl(\log n + \log\frac1\epsilon\Bigr),
+\]
+then $C_S$ is a relative-error $\epsilon$ unitary 2-design:
+$(1-\epsilon)\,\Phi_{\mathrm{Haar}} \preceq \Phi_{C_S} \preceq (1+\epsilon)\,\Phi_{\mathrm{Haar}}$.
+\end{theorem}
+\noindent Lean: \texttt{BlockEquilibration.designCorollary}
+(\texttt{SecondMoment/BlockEquilibration/Quantum/Statement.lean}).
+
+\end{document}

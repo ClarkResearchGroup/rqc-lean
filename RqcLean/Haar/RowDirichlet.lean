@@ -334,25 +334,25 @@ theorem exists_unitary_row0 {k : ℕ} (u : Fin (k + 1) → ℂ) (hu : ∑ i, Com
     exact this
   obtain ⟨b, hb⟩ := hv.exists_orthonormalBasis_extension_of_card_eq (by simp)
   have hM := (EuclideanSpace.basisFun (Fin (k + 1)) ℂ).toMatrix_orthonormalBasis_mem_unitary b
-  refine ⟨⟨star ((EuclideanSpace.basisFun (Fin (k + 1)) ℂ).toBasis.toMatrix b),
-    Unitary.star_mem hM⟩, ?_⟩
+  refine ⟨⟨((EuclideanSpace.basisFun (Fin (k + 1)) ℂ).toBasis.toMatrix b)ᴴ,
+    conjTranspose_mem_unitaryGroup hM⟩, ?_⟩
   ext i
   have hb0 : b 0 = v 0 := hb 0 rfl
-  simp [Matrix.star_apply, Module.Basis.toMatrix_apply, hb0, v]
+  simp [Matrix.conjTranspose_apply, Module.Basis.toMatrix_apply, hb0, v]
 
 /-- squared moduli of row 0 -/
 def rowNormSq {k : ℕ} (V : Rqc.UG (k + 1)) : Fin (k + 1) → ℝ :=
   fun i => Complex.normSq ((V : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ) 0 i)
 
 theorem sum_rowNormSq {k : ℕ} (V : Rqc.UG (k + 1)) : ∑ i, rowNormSq V i = 1 := by
-  have h := Matrix.mem_unitaryGroup_iff.mp V.2
-  have h00 : ((V : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ) * star (V : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ)) 0 0 = 1 := by rw [h]; simp
+  have h := mul_conjTranspose_self_of_mem_unitaryGroup V.2
+  have h00 : ((V : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ) * (V : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ)ᴴ) 0 0 = 1 := by rw [h]; simp
   rw [Matrix.mul_apply] at h00
-  have : ∑ j, (V : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ) 0 j * (star (V : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ)) j 0 =
+  have : ∑ j, (V : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ) 0 j * ((V : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ)ᴴ) j 0 =
       ((∑ j, rowNormSq V j : ℝ) : ℂ) := by
     push_cast
     refine Finset.sum_congr rfl fun j _ => ?_
-    simp [rowNormSq, Matrix.star_apply, Complex.mul_conj]
+    simp [rowNormSq, Matrix.conjTranspose_apply, Complex.mul_conj]
   rw [this] at h00
   exact_mod_cast h00
 
@@ -554,16 +554,16 @@ theorem sum_normSq_vecMul {k : ℕ} (x : Fin (k + 1) → ℂ) (V : Rqc.UG (k + 1
     intro y; push_cast; simp [dotProduct, Complex.mul_conj]
   apply Complex.ofReal_injective
   rw [key, key, Matrix.star_vecMul, Matrix.dotProduct_mulVec, Matrix.vecMul_vecMul,
-    ← Matrix.star_eq_conjTranspose, Matrix.mem_unitaryGroup_iff.mp V.2, Matrix.vecMul_one]
+    mul_conjTranspose_self_of_mem_unitaryGroup V.2, Matrix.vecMul_one]
 
 /-- right multiplication by a unitary, as a real linear isometry of `ℂ^{k+1}` -/
 def rowAct {k : ℕ} (V : Rqc.UG (k + 1)) : CE (k + 1) ≃ₗᵢ[ℝ] CE (k + 1) where
   toFun x := WithLp.toLp 2 (WithLp.ofLp x ᵥ* V.1)
-  invFun x := WithLp.toLp 2 (WithLp.ofLp x ᵥ* star V.1)
+  invFun x := WithLp.toLp 2 (WithLp.ofLp x ᵥ* (V.1)ᴴ)
   map_add' x y := by ext i; simp [Matrix.add_vecMul]
   map_smul' r x := by ext i; simp [Matrix.smul_vecMul]
-  left_inv x := by simp [Matrix.vecMul_vecMul, Matrix.mem_unitaryGroup_iff.mp V.2]
-  right_inv x := by simp [Matrix.vecMul_vecMul, Matrix.mem_unitaryGroup_iff'.mp V.2]
+  left_inv x := by simp [Matrix.vecMul_vecMul, mul_conjTranspose_self_of_mem_unitaryGroup V.2]
+  right_inv x := by simp [Matrix.vecMul_vecMul, conjTranspose_mul_self_of_mem_unitaryGroup V.2]
   norm_map' x := by
     have h1 := sum_normSq_eq_norm_sq (WithLp.ofLp x ᵥ* V.1)
     have h2 := sum_normSq_eq_norm_sq (WithLp.ofLp x)

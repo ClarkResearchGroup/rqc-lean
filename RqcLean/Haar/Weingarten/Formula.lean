@@ -13,9 +13,10 @@ rows `i, i'` and which with the columns `j, j'`: `Wg d k τ σ = Wg d k σ τ`.
 
 ## Main results
 
+(`trace_conjTranspose_permOp_mul_single` and `twirlK_single_apply`, the pairing of `P_σ` with a matrix unit and the
+entries of the twirl of a matrix unit, need no `k ≤ d` and live in `Weingarten/Basic`.)
+
 * `twirlK_eq_sum_Wg` (**Weingarten formula**, `k ≤ d`);
-* `trace_star_permOp_mul_single`: `tr (P_σ† |j⟩⟨j'|) = [j' = j ∘ σ]`;
-* `twirlK_single_apply`: the entries of the twirl of a matrix unit are the moments;
 * `integral_prod_mul_prod_star` (**moment formula**, `k ≤ d`);
 * `integral_mul_star_k1`: the case `k = 1`, `∫ U i j * conj (U i' j') = [i = i'] [j = j'] / d`
   (no hypothesis on `d`: the statement is vacuous for `d = 0`);
@@ -34,12 +35,12 @@ variable {d k : ℕ}
 /-- **Weingarten formula.**  For `k ≤ d` the degree-`k` twirl of `X` is
 `Σ_τ (Σ_σ Wg d k τ σ * tr (P_σ† X)) • P_τ`. -/
 theorem twirlK_eq_sum_Wg (h : k ≤ d) (X : Matrix (Idx d k) (Idx d k) ℂ) :
-    twirlK k X = ∑ τ, (∑ σ, Wg d k τ σ * trace (star (permOp d σ) * X)) • permOp d τ := by
+    twirlK k X = ∑ τ, (∑ σ, Wg d k τ σ * trace ((permOp d σ)ᴴ * X)) • permOp d τ := by
   obtain ⟨c, hc⟩ := exists_eq_sum_permOp_of_le h (twirlK_inCommutant (d := d) k X)
-  set b : Equiv.Perm (Fin k) → ℂ := fun σ => trace (star (permOp d σ) * X) with hb
+  set b : Equiv.Perm (Fin k) → ℂ := fun σ => trace ((permOp d σ)ᴴ * X) with hb
   have h1 : gram d k *ᵥ c = b := by
     funext σ
-    have h2 := trace_star_permOp_mul_twirlK (d := d) σ X
+    have h2 := trace_conjTranspose_permOp_mul_twirlK (d := d) σ X
     rw [hc] at h2
     simp only [Matrix.mul_sum, Matrix.mul_smul, Matrix.trace_sum, Matrix.trace_smul,
       ← gram_apply, smul_eq_mul] at h2
@@ -52,23 +53,6 @@ theorem twirlK_eq_sum_Wg (h : k ≤ d) (X : Matrix (Idx d k) (Idx d k) ℂ) :
   rw [h3]
   rfl
 
-/-- the Hilbert–Schmidt pairing of `P_σ` with a matrix unit: `tr (P_σ† |j⟩⟨j'|) = [j' = j ∘ σ]` -/
-theorem trace_star_permOp_mul_single (σ : Equiv.Perm (Fin k)) (j j' : Idx d k) :
-    trace (star (permOp d σ) * Matrix.single j j' (1 : ℂ)) = if j' = j ∘ ⇑σ then 1 else 0 := by
-  rw [Matrix.trace_mul_single]
-  simp [Matrix.star_apply, permOp_apply]
-
-/-- the entries of the twirl of a matrix unit are the moments `∫ ∏ U (i m) (j m) * conj (U (i' m) (j' m))` -/
-theorem twirlK_single_apply (i i' j j' : Idx d k) :
-    twirlK k (Matrix.single j j' (1 : ℂ)) i i'
-      = ∫ U : UG d, (∏ m, (U : Matrix (Fin d) (Fin d) ℂ) (i m) (j m))
-          * ∏ m, star ((U : Matrix (Fin d) (Fin d) ℂ) (i' m) (j' m)) ∂haarU := by
-  rw [twirlK_apply]
-  refine integral_congr_ae (Filter.Eventually.of_forall fun U => ?_)
-  simp only [Matrix.mul_apply, Matrix.single_apply, tpow_apply, Matrix.star_apply, ite_and,
-    mul_ite, mul_one, mul_zero, Finset.sum_ite_eq, Finset.mem_univ, ite_true, ite_mul, zero_mul,
-    star_prod]
-
 /-- **Moment formula.**  For `k ≤ d`, the Haar integral of `∏_m U (i m) (j m) * conj (U (i' m) (j' m))`
 is `Σ_{σ, τ} [i' = i ∘ τ] [j' = j ∘ σ] Wg d k τ σ`.  (`τ` acts on the row indices, `σ` on the column
 indices; by `Wg_symm` the order of the two arguments of `Wg` is immaterial.) -/
@@ -78,7 +62,7 @@ theorem integral_prod_mul_prod_star (h : k ≤ d) (i j i' j' : Idx d k) :
       = ∑ σ : Equiv.Perm (Fin k), ∑ τ : Equiv.Perm (Fin k),
           (if i' = i ∘ ⇑τ then 1 else 0) * (if j' = j ∘ ⇑σ then 1 else 0) * Wg d k τ σ := by
   rw [← twirlK_single_apply, twirlK_eq_sum_Wg h]
-  simp only [Matrix.sum_apply, Matrix.smul_apply, trace_star_permOp_mul_single, permOp_apply,
+  simp only [Matrix.sum_apply, Matrix.smul_apply, trace_conjTranspose_permOp_mul_single, permOp_apply,
     smul_eq_mul]
   rw [Finset.sum_comm]
   refine Finset.sum_congr rfl fun σ _ => ?_

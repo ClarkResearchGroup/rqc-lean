@@ -4,6 +4,7 @@ import Mathlib.Analysis.Real.Sqrt
 import Mathlib.LinearAlgebra.UnitaryGroup
 import Mathlib.Algebra.Order.BigOperators.Ring.Finset
 import Mathlib.Topology.Instances.Matrix
+import RqcLean.Matrix.Adjoint
 
 /-!
 # The Frobenius (Hilbert–Schmidt) norm of a square complex matrix
@@ -74,7 +75,7 @@ theorem re_trace_mul_self_eq_frobSq {W : 𝕄} (hW : Wᴴ = W) : (W * W).trace.r
 
 theorem frobSq_mul_left {U : 𝕄} (hU : U ∈ unitaryGroup (Fin d) ℂ) (M : 𝕄) :
     frobSq (U * M) = frobSq M := by
-  have h1 : star U * U = 1 := mem_unitaryGroup_iff'.mp hU
+  have h1 : Uᴴ * U = 1 := conjTranspose_mul_self_of_mem_unitaryGroup hU
   have h := trace_conjTranspose_mul_self_eq (U * M)
   rw [conjTranspose_mul, Matrix.mul_assoc, ← Matrix.mul_assoc Uᴴ U M] at h
   rw [show Uᴴ * U = 1 from h1, Matrix.one_mul, trace_conjTranspose_mul_self_eq] at h
@@ -82,7 +83,7 @@ theorem frobSq_mul_left {U : 𝕄} (hU : U ∈ unitaryGroup (Fin d) ℂ) (M : �
 
 theorem frobSq_mul_right {U : 𝕄} (hU : U ∈ unitaryGroup (Fin d) ℂ) (M : 𝕄) :
     frobSq (M * U) = frobSq M := by
-  have h1 : U * star U = 1 := mem_unitaryGroup_iff.mp hU
+  have h1 : U * Uᴴ = 1 := mul_conjTranspose_self_of_mem_unitaryGroup hU
   have h := trace_conjTranspose_mul_self_eq (M * U)
   rw [conjTranspose_mul, trace_mul_comm, Matrix.mul_assoc M U (Uᴴ * Mᴴ),
     ← Matrix.mul_assoc U Uᴴ Mᴴ, show U * Uᴴ = 1 from h1, Matrix.one_mul,

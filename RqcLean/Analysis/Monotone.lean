@@ -2,7 +2,7 @@ import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.Convex.Deriv
 
 /-!
-# Sign of a function from the sign of its derivative
+# Monotonicity, sign and convexity from derivative signs
 
 One family of derivative-sign lemmas on half-lines and compact intervals, with `HasDerivAt` and
 `HasDerivWithinAt` variants:
@@ -21,6 +21,15 @@ One family of derivative-sign lemmas on half-lines and compact intervals, with `
 * `Rqc.nonneg_of_deriv_nonneg`: `f 0 = 0` and `f' ≥ 0` on `[0, ∞)` give `f ≥ 0` on `[0, ∞)` (`f` differentiable
   on all of `ℝ`);
 * `Rqc.nonneg_of_deriv2_nonneg`: `f 0 = f' 0 = 0` and `f'' ≥ 0` on `(a, ∞)` give `f ≥ 0` on `[a, ∞)`, `a ≤ 0`.
+
+The second-order family gives convexity or concavity from the sign of `f''`, with `f'` and `f''` given by
+`HasDerivAt` on the interior:
+
+* `Rqc.concaveOn_Ici_of_hasDerivAt2_nonpos`, `Rqc.convexOn_Ici_of_hasDerivAt2_nonneg`: `f` continuous on
+  `[a, ∞)`, `f' = (f)'` and `f'' = (f')'` on `(a, ∞)` and `f'' ≤ 0` (resp. `≥ 0`) there give `f` concave
+  (resp. convex) on `[a, ∞)`;
+* `Rqc.concaveOn_Icc_of_hasDerivAt2_nonpos`, `Rqc.convexOn_Icc_of_hasDerivAt2_nonneg`: the same on `[a, b]`
+  with the derivatives on `(a, b)`.
 -/
 
 open Set
@@ -134,5 +143,71 @@ theorem nonneg_of_deriv2_nonneg {a : ℝ} (ha : a ≤ 0) {f f1 f2 : ℝ → ℝ}
       (fun y h1 h2 => ?_) h0 le_rfl h
     rw [← h10]
     exact hmono (mem_Ici.2 (hx.trans h1.le)) (mem_Ici.2 ha) h2.le
+
+/-- `f` continuous on `[a, ∞)`, `f' = (f)'` and `f'' = (f')'` on `(a, ∞)` with `f'' ≤ 0` there, give `f`
+concave on `[a, ∞)`. -/
+theorem concaveOn_Ici_of_hasDerivAt2_nonpos {a : ℝ} {f f' f'' : ℝ → ℝ} (hc : ContinuousOn f (Ici a))
+    (hf : ∀ x, a < x → HasDerivAt f (f' x) x) (hf' : ∀ x, a < x → HasDerivAt f' (f'' x) x)
+    (h'' : ∀ x, a < x → f'' x ≤ 0) : ConcaveOn ℝ (Ici a) f := by
+  refine concaveOn_of_hasDerivWithinAt2_nonpos (convex_Ici a) (f' := f') (f'' := f'') hc ?_ ?_ ?_
+  · intro x hx
+    rw [interior_Ici] at hx ⊢
+    exact (hf x hx).hasDerivWithinAt
+  · intro x hx
+    rw [interior_Ici] at hx ⊢
+    exact (hf' x hx).hasDerivWithinAt
+  · intro x hx
+    rw [interior_Ici] at hx
+    exact h'' x hx
+
+/-- `f` continuous on `[a, ∞)`, `f' = (f)'` and `f'' = (f')'` on `(a, ∞)` with `f'' ≥ 0` there, give `f`
+convex on `[a, ∞)`. -/
+theorem convexOn_Ici_of_hasDerivAt2_nonneg {a : ℝ} {f f' f'' : ℝ → ℝ} (hc : ContinuousOn f (Ici a))
+    (hf : ∀ x, a < x → HasDerivAt f (f' x) x) (hf' : ∀ x, a < x → HasDerivAt f' (f'' x) x)
+    (h'' : ∀ x, a < x → 0 ≤ f'' x) : ConvexOn ℝ (Ici a) f := by
+  refine convexOn_of_hasDerivWithinAt2_nonneg (convex_Ici a) (f' := f') (f'' := f'') hc ?_ ?_ ?_
+  · intro x hx
+    rw [interior_Ici] at hx ⊢
+    exact (hf x hx).hasDerivWithinAt
+  · intro x hx
+    rw [interior_Ici] at hx ⊢
+    exact (hf' x hx).hasDerivWithinAt
+  · intro x hx
+    rw [interior_Ici] at hx
+    exact h'' x hx
+
+/-- `f` continuous on `[a, b]`, `f' = (f)'` and `f'' = (f')'` on `(a, b)` with `f'' ≤ 0` there, give `f`
+concave on `[a, b]`. -/
+theorem concaveOn_Icc_of_hasDerivAt2_nonpos {a b : ℝ} {f f' f'' : ℝ → ℝ} (hc : ContinuousOn f (Icc a b))
+    (hf : ∀ x, a < x → x < b → HasDerivAt f (f' x) x)
+    (hf' : ∀ x, a < x → x < b → HasDerivAt f' (f'' x) x) (h'' : ∀ x, a < x → x < b → f'' x ≤ 0) :
+    ConcaveOn ℝ (Icc a b) f := by
+  refine concaveOn_of_hasDerivWithinAt2_nonpos (convex_Icc a b) (f' := f') (f'' := f'') hc ?_ ?_ ?_
+  · intro x hx
+    rw [interior_Icc] at hx ⊢
+    exact (hf x hx.1 hx.2).hasDerivWithinAt
+  · intro x hx
+    rw [interior_Icc] at hx ⊢
+    exact (hf' x hx.1 hx.2).hasDerivWithinAt
+  · intro x hx
+    rw [interior_Icc] at hx
+    exact h'' x hx.1 hx.2
+
+/-- `f` continuous on `[a, b]`, `f' = (f)'` and `f'' = (f')'` on `(a, b)` with `f'' ≥ 0` there, give `f`
+convex on `[a, b]`. -/
+theorem convexOn_Icc_of_hasDerivAt2_nonneg {a b : ℝ} {f f' f'' : ℝ → ℝ} (hc : ContinuousOn f (Icc a b))
+    (hf : ∀ x, a < x → x < b → HasDerivAt f (f' x) x)
+    (hf' : ∀ x, a < x → x < b → HasDerivAt f' (f'' x) x) (h'' : ∀ x, a < x → x < b → 0 ≤ f'' x) :
+    ConvexOn ℝ (Icc a b) f := by
+  refine convexOn_of_hasDerivWithinAt2_nonneg (convex_Icc a b) (f' := f') (f'' := f'') hc ?_ ?_ ?_
+  · intro x hx
+    rw [interior_Icc] at hx ⊢
+    exact (hf x hx.1 hx.2).hasDerivWithinAt
+  · intro x hx
+    rw [interior_Icc] at hx ⊢
+    exact (hf' x hx.1 hx.2).hasDerivWithinAt
+  · intro x hx
+    rw [interior_Icc] at hx
+    exact h'' x hx.1 hx.2
 
 end Rqc

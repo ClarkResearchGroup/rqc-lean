@@ -1,0 +1,410 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\C}{\mathbb C}
+\newcommand{\Sp}{\operatorname{span}}
+\newcommand{\cyc}{\operatorname{cyc}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\Hcal}{\mathcal H}
+\newcommand{\Scal}{\mathcal S}
+\newcommand{\Ccal}{\mathcal C}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\title{Brauer levels, new eigenvalues, and block-adapted bases\\ for moment operators of random circuits}
+\date{}
+\begin{document}
+\maketitle
+
+\noindent\textbf{Scope.} This note is self-contained. Everything is finite-dimensional linear algebra and permutation combinatorics, except three standard Schur--Weyl facts (F1)--(F3) listed in \S6 together with the places they are used. The status of each statement is in \S6.
+
+\paragraph{Conventions.}
+\begin{itemize}
+\item $[t]=\{1,\dots,t\}$, $S_t$ is the symmetric group, and $(\sigma\tau)(i)=\sigma(\tau(i))$. Here $\cyc(\sigma)$ is the number of cycles of $\sigma$.
+\item $S_{t-1}\subset S_t$ is the stabiliser of $t$, and $\iota:S_{t-1}\to S_t$ is the inclusion.
+\item For $\sigma\in S_t$ the \emph{deletion} $\bar\sigma\in S_{t-1}$ is defined by $\bar\sigma(i)=\sigma(i)$ if $\sigma(i)\neq t$, and $\bar\sigma(i)=\sigma(t)$ if $\sigma(i)=t$ (for $i\ne t$). That is, $t$ is deleted from its cycle.
+\item Inner products are antilinear in the first slot.
+\item $\chi_A$ is the characteristic polynomial of $A$, and $\operatorname{spec}A$ is its set of roots.
+\end{itemize}
+
+%=====================================================================
+\section{Abstract Brauer levels and the new-eigenvalue theorem}
+
+\begin{definition}[Tower]\label{def:tower}
+A \emph{tower} consists of the following data for $t=0,1,\dots,t_{\max}$:
+\begin{itemize}
+\item finite-dimensional inner product spaces $\Hcal_t$;
+\item commuting unitary representations $L_t,R_t$ of $S_t$ on $\Hcal_t$;
+\item linear maps $\iota_t:\Hcal_{t-1}\to\Hcal_t$ for $t\ge1$.
+\end{itemize}
+Put $\Tr_t:=\iota_t^\dagger$ and $\iota^{(k)}:=\iota_t\circ\cdots\circ\iota_{t-k+1}:\Hcal_{t-k}\to\Hcal_t$, with $\iota^{(0)}=\mathrm{id}$. The axioms are:
+\begin{itemize}
+\item[(A1)] $\iota_t L_{t-1}(g)=L_t(g)\iota_t$ and $\iota_t R_{t-1}(g)=R_t(g)\iota_t$ for $g\in S_{t-1}$.
+\item[(A2)] $L_t(\pi)R_t(\pi)\iota^{(k)}=\iota^{(k)}$ for every $\pi\in S_t$ fixing $[t-k]$ pointwise. This is used only for the sharp multiplicity in Thm.~\ref{thm:levels}(b).
+\end{itemize}
+\end{definition}
+
+\begin{definition}[Admissible operators]
+A family $\Phi=(\Phi_t\in\operatorname{End}\Hcal_t)_t$ is \emph{admissible} if, for all $t$, it satisfies:
+\begin{itemize}
+\item $\Phi_t$ commutes with every $L_t(g)$ and every $R_t(g)$;
+\item $\Phi_t\iota_t=\iota_t\Phi_{t-1}$;
+\item $\Tr_t\Phi_t=\Phi_{t-1}\Tr_t$.
+\end{itemize}
+Admissible families are closed under sums, products, scalars and adjoints. For adjoints, take $\dagger$ of the two intertwining relations; $L,R$ are unitary.
+\end{definition}
+
+\begin{definition}[Brauer levels]
+For $0\le k\le t$ let
+\[J^{(k)}_t:=\Sp\{L_t(g)R_t(h)\iota^{(k)}v:\ g,h\in S_t,\ v\in\Hcal_{t-k}\},\qquad J^{(t+1)}_t:=0 .\]
+Then $\Hcal_t=J^{(0)}_t\supseteq J^{(1)}_t\supseteq\cdots\supseteq J^{(t)}_t\supseteq 0$, because $\iota^{(k+1)}=\iota^{(k)}\iota_{t-k}$.
+\begin{itemize}
+\item The \emph{top level} is $T_t:=(J^{(1)}_t)^\perp$.
+\item The \emph{level-$l$ part} is $\mathcal L^t_l:=J^{(t-l)}_t\ominus J^{(t-l+1)}_t$.
+\end{itemize}
+So $\Hcal_t=\bigoplus_{l=0}^t\mathcal L^t_l$ orthogonally, with $\mathcal L^t_t=T_t$ and $T_0=\Hcal_0$.
+\end{definition}
+
+\begin{lemma}\label{lem:top}
+$T_t=\{v\in\Hcal_t:\ \Tr_t L_t(g)R_t(h)v=0\ \ \forall g,h\in S_t\}$.
+\end{lemma}
+\begin{proof}
+$(L(g)R(h)\iota)^\dagger=\Tr\,R(h^{-1})L(g^{-1})$, and $L$ and $R$ commute.
+\end{proof}
+
+\begin{theorem}[New eigenvalues live on the top level]\label{thm:levels}
+Let $\Phi$ be admissible.
+\begin{itemize}
+\item[(a)] Every $J^{(k)}_t$ and every $\mathcal L^t_l$ is $\Phi_t$-invariant. In particular $T_t$ is $\Phi_t$-invariant, and $\Hcal_t/J^{(1)}_t\cong T_t$ as $\Phi_t$-modules.
+\item[(b)] For $l<t$, $\chi_{\Phi_t|\mathcal L^t_l}$ divides $\big(\chi_{\Phi_l|T_l}\big)^{(t!)^2}$. Under (A2) it divides $\big(\chi_{\Phi_l|T_l}\big)^{m(t,l)}$, where $m(t,l)=\binom{t}{l}^2(t-l)!$.
+\item[(c)] $\chi_{\Phi_t}=\prod_{l=0}^t\chi_{\Phi_t|\mathcal L^t_l}$. Hence $\operatorname{spec}\Phi_t\subseteq\bigcup_{l\le t}\operatorname{spec}(\Phi_l|T_l)$, and
+\[\operatorname{spec}\Phi_t\setminus\textstyle\bigcup_{s<t}\operatorname{spec}\Phi_s\ \subseteq\ \operatorname{spec}(\Phi_t|T_t).\]
+Moreover, if $\lambda\notin\bigcup_{s<t}\operatorname{spec}(\Phi_s|T_s)$, then $\lambda$ has the same algebraic multiplicity in $\Phi_t$ and in $\Phi_t|T_t$.
+\end{itemize}
+\end{theorem}
+
+\begin{proof}
+\emph{(a)} Define
+\[\Psi_k:\bigoplus_{(g,h)\in S_t^2}\Hcal_{t-k}\to\Hcal_t,\qquad (v_{gh})\mapsto\sum L(g)R(h)\iota^{(k)}v_{gh}.\]
+Its image is $J^{(k)}_t$, and admissibility gives $\Phi_t\Psi_k=\Psi_k(\oplus\Phi_{t-k})$. So $J^{(k)}_t$ is $\Phi_t$-invariant. Since $\Phi^\dagger$ is also admissible, $J^{(k)}_t$ is $\Phi_t^\dagger$-invariant as well. Hence $(J^{(k+1)}_t)^\perp$ is $\Phi_t$-invariant, and so is $\mathcal L^t_l=J^{(t-l)}_t\cap(J^{(t-l+1)}_t)^\perp$.
+
+\emph{(b)} Put $k=t-l\ge1$.
+\begin{itemize}
+\item By (A1), $\iota^{(k)}L(g')R(h')\iota_{t-k}=L(g')R(h')\iota^{(k+1)}$ for $g',h'\in S_{t-k}$. Hence $\Psi_k\big(\oplus J^{(1)}_{t-k}\big)\subseteq J^{(k+1)}_t$.
+\item So $\Psi_k$ induces a surjective intertwiner
+\[\bigoplus_{(g,h)}\Hcal_{t-k}/J^{(1)}_{t-k}\twoheadrightarrow J^{(k)}_t/J^{(k+1)}_t .\]
+\item The domain is isomorphic to $\bigoplus_{(g,h)}T_{t-k}$ by (a) at order $t-k$. The target is isomorphic to $\mathcal L^t_l$ by (a).
+\item If $f:V\twoheadrightarrow V'$ intertwines $A$ and $A'$, then $\chi_{A'}\mid\chi_A$, because $V'\cong V/\ker f$ and $\ker f$ is $A$-invariant.
+\end{itemize}
+For the sharp count: under (A1)--(A2), $L(g)R(h)\iota^{(k)}\Hcal_{t-k}$ depends only on the partial matching $\{(g(j),h(j)):j>t-k\}$. The reason is that it is unchanged under $g\mapsto g g'\pi$, $h\mapsto hh'\pi$ with $g',h'\in S_{t-k}$ and $\pi$ fixing $[t-k]$. There are $\binom tk^2k!=m(t,l)$ such matchings, so the direct sum may be indexed by them.
+
+\emph{(c)} $\Phi_t$ is block diagonal in $\bigoplus_l\mathcal L^t_l$. For $l<t$, the roots of $\chi_{\Phi_t|\mathcal L^t_l}$ lie in $\operatorname{spec}(\Phi_l|T_l)\subseteq\operatorname{spec}\Phi_l$.
+\end{proof}
+
+\begin{remark}
+In the operator model below with $D\ge 2t-1$ (walled Brauer algebra semisimple), $\mathcal L^t_l$ is the sum of the $U(D)$-isotypic components $[\mu,\nu]$ with $\mu,\nu\vdash l$. In that case one expects $\mathcal L^t_l\cong T_l^{\oplus m(t,l)}$ as $\Phi$-modules. This is not used.
+\end{remark}
+
+%=====================================================================
+\section{Two instances}
+
+\subsection{Operator model (any random circuit)}
+Fix $D\ge1$ and take:
+\begin{itemize}
+\item $\Hcal_t=\operatorname{End}((\C^D)^{\otimes t})$ with $\ip XY=\operatorname{tr}X^\dagger Y$;
+\item $V_D(g)$ the replica permutation $v_1\otimes\cdots\otimes v_t\mapsto v_{g^{-1}(1)}\otimes\cdots\otimes v_{g^{-1}(t)}$;
+\item $L(g)X=V_D(g)X$ and $R(h)X=XV_D(h)^{-1}$;
+\item $\iota(Y)=Y\otimes 1_D$ (last factor), so that $\Tr$ is the partial trace over the last factor.
+\end{itemize}
+Axioms (A1) and (A2) hold. For any probability measure $\mu$ on $U(D)$ the moment operator
+\[\Phi^\mu_t(X)=\int U^{\otimes t}XU^{\dagger\otimes t}\,d\mu(U)\]
+is admissible. Indeed:
+\begin{itemize}
+\item $U^{\otimes t}(Y\otimes1)U^{\dagger\otimes t}=(U^{\otimes t-1}YU^{\dagger\otimes t-1})\otimes 1$;
+\item $\Tr_{\rm last}\big((A\otimes U)X(B\otimes U^\dagger)\big)=A\,\Tr_{\rm last}(X)\,B$;
+\item $V_D(g)$ commutes with $U^{\otimes t}$.
+\end{itemize}
+Thm.~\ref{thm:levels} therefore applies to every random circuit, for example with $D=q^N$ and gates drawn from any distribution, and to every noncommutative polynomial in such moment operators.
+
+\subsection{Configuration model}
+Fix $N\ge1$ sites and a local dimension $q$ that is either an integer $\ge1$ or a real number $>t_{\max}-1$.
+\begin{itemize}
+\item Configurations are $\Ccal_t=S_t^N\ni c=(\sigma_1,\dots,\sigma_N)$, with the site-wise operations $gc:=(g\sigma_x)_x$, $ch^{-1}:=(\sigma_xh^{-1})_x$, $\iota c':=(\iota\sigma'_x)_x$ and $\bar c:=(\bar\sigma_x)_x$.
+\item The Gram form is
+\[G_t(c,c')=\prod_{x=1}^Nq^{\cyc(\sigma_x^{-1}\sigma'_x)} .\]
+\item $G_t$ is positive semidefinite. For integer $q$ it is the Hilbert--Schmidt Gram matrix of $V(c):=\bigotimes_xV_q(\sigma_x)\in\operatorname{End}((\C^{q^N})^{\otimes t})$. For real $q>t-1$ it is positive definite by (F2).
+\item The \emph{configuration space} is $\Scal_t:=\C^{\Ccal_t}/\operatorname{rad}G_t$ with the induced inner product. Write $[c]$ for the class of $\delta_c$.
+\item The tower maps are
+\[L(g)[c]=[gc],\qquad R(h)[c]=[ch^{-1}],\qquad \iota[c']=[\iota c'] .\]
+\end{itemize}
+
+\begin{lemma}[Cycle identity]\label{lem:cyc}
+For $\sigma\in S_t$ and $\sigma'\in S_{t-1}$,
+\[\cyc(\iota(\sigma')^{-1}\sigma)=\cyc(\sigma'^{-1}\bar\sigma)+[\sigma(t)=t].\]
+In particular $\cyc(\iota(\sigma')^{-1}\iota(\sigma''))=\cyc(\sigma'^{-1}\sigma'')+1$.
+\end{lemma}
+\begin{proof}
+Let $\rho=\iota(\sigma')^{-1}\sigma$.
+\begin{itemize}
+\item If $\sigma(t)=t$, then $\rho(t)=t$ and $\rho|_{[t-1]}=\sigma'^{-1}\bar\sigma$.
+\item Otherwise let $i=\sigma^{-1}(t)$ and $j=\sigma(t)$, both different from $t$. Then $\rho(i)=t$, $\rho(t)=\sigma'^{-1}(j)=(\sigma'^{-1}\bar\sigma)(i)$, and $\rho(k)=(\sigma'^{-1}\bar\sigma)(k)$ for $k\notin\{i,t\}$. So $\rho$ is $\sigma'^{-1}\bar\sigma$ with $t$ inserted into the cycle of $i$, which leaves the number of cycles unchanged. \qedhere
+\end{itemize}
+\end{proof}
+
+\begin{corollary}\label{cor:adj}
+Let $n(c)=\#\{x:\sigma_x(t)=t\}$ and define $\Tr\,\delta_c:=q^{n(c)}\delta_{\bar c}$. Then
+\[\ip{\iota\delta_{c'}}{\delta_c}_{G_t}=\ip{\delta_{c'}}{\Tr\,\delta_c}_{G_{t-1}} .\]
+Consequently:
+\begin{itemize}
+\item $\iota$ and $\Tr$ preserve radicals, descend to $\Scal$, and satisfy $\Tr=\iota^\dagger$;
+\item $\ip{\iota u}{\iota u'}=q^N\ip u{u'}$, so $\iota$ is injective on $\Scal$;
+\item (A1) and (A2) hold. Indeed $\iota(g'\sigma')=\iota(g')\iota(\sigma')$, and $\pi\,\iota^{(k)}(\sigma')\,\pi^{-1}=\iota^{(k)}(\sigma')$ for $\pi$ fixing $[t-k]$.
+\end{itemize}
+For integer $q$, the map $[c]\mapsto V(c)$ is an isometric embedding of $\Scal_t$ into the operator model with $D=q^N$. It intertwines $L,R,\iota,\Tr$, because $\Tr_{\rm last}V_q(\sigma)=q^{[\sigma(t)=t]}V_q(\bar\sigma)$ on each site.
+\end{corollary}
+
+\begin{definition}[Coincidence subspaces]
+Let $\pi$ be a set partition of $[N]$, ordered by refinement, so that $\pi\le\sigma$ means $\sigma$ is coarser. Write $\hat0$ for the partition into singletons and $\hat1=\{[N]\}$.
+\begin{itemize}
+\item $\Ccal_t(\pi)=\{c:\sigma_x=\sigma_y\text{ whenever }x\sim_\pi y\}$ and $\Scal_{t,\pi}=\Sp\{[c]:c\in\Ccal_t(\pi)\}$.
+\item $P_\pi$ is the orthogonal projector onto $\Scal_{t,\pi}$. For a pair $e=\{x,y\}$, $P_e:=P_{\pi_e}$, where $\pi_e$ has the single non-singleton block $e$.
+\item $\pi(c)$ is the coincidence partition of $c$: $x\sim y$ iff $\sigma_x=\sigma_y$. Thus $c\in\Ccal(\pi)$ iff $\pi(c)\ge\pi$.
+\end{itemize}
+By (F1), for integer $q$, $P_e$ equals the Haar-random two-site gate on $e$ restricted to $\Scal$. Similarly $P_\pi$ is the twirl over $U(q^{|B|})$ on each block $B$.
+\end{definition}
+
+\begin{lemma}\label{lem:Padm}
+Each $P_\pi$ (as a family in $t$) is admissible. Hence so is every noncommutative polynomial in the $P_\pi$, for example brickwork $P_EP_O$ or the complete-graph average $\binom N2^{-1}\sum_eP_e$.
+\end{lemma}
+\begin{proof}
+\begin{itemize}
+\item $L$ and $R$ are unitary and preserve $\Scal_\pi$, so they commute with $P_\pi$.
+\item $\iota\Scal_{t-1,\pi}\subseteq\Scal_{t,\pi}$ and $\Tr\Scal_{t,\pi}\subseteq\Scal_{t-1,\pi}$, since both act site-wise.
+\item For $u\in\Scal_{t-1}$ and $w\in\Scal_{t,\pi}$ we have $\ip{\iota(u-P_\pi u)}{w}=\ip{u-P_\pi u}{\Tr w}=0$. So $P_\pi\iota u=\iota P_\pi u$.
+\item Taking adjoints gives $\Tr P_\pi=P_\pi\Tr$. \qedhere
+\end{itemize}
+\end{proof}
+
+\begin{lemma}[Combinatorics of the levels]\label{lem:Jcomb}
+\[J^{(k)}_t=\Sp\{[c]:\ c\text{ has a common partial matching of size }k\}.\]
+Here a common partial matching of size $k$ means distinct $a_1,\dots,a_k$ and distinct $b_1,\dots,b_k$ with $\sigma_x(b_i)=a_i$ for all $x$ and $i$. In particular
+\[J^{(1)}_t=\Sp\{[c]:c\notin R_t\},\qquad R_t:=\{c:\ \nexists\,a,b\ \forall x:\ \sigma_x(b)=a\}.\]
+Configurations in $R_t$ are called \emph{coderanged}.
+\end{lemma}
+\begin{proof}
+$L(g)R(h)\iota^{(k)}[c']=[g\,\iota^{(k)}(c')\,h^{-1}]$, and this configuration sends $h(j)\mapsto g(j)$ at every site for $j>t-k$. Conversely, given a matching, choose $g,h$ with $g(t-k+i)=a_i$ and $h(t-k+i)=b_i$. Then each $g^{-1}\sigma_xh$ fixes $t-k+1,\dots,t$.
+\end{proof}
+
+\begin{remark}
+$T_t=\{v:\ip{[c]}{v}=0\ \forall c\notin R_t\}=\bigcap_{a,b}\ker e_{ab}$, where
+\[e_{ab}=L(g)R(h)\,\iota\Tr\,R(h)^{-1}L(g)^{-1}\qquad\text{with } g(t)=a,\ h(t)=b.\] Site-wise, $e_{ab}[\sigma]=q[\sigma]$ if $\sigma(b)=a$ and $e_{ab}[\sigma]=[(a\ \sigma(b))\sigma]$ otherwise. Since $\iota$ is injective, $\ker e_{ab}=\ker(\Tr\,R(h)^{-1}L(g)^{-1})$.
+\end{remark}
+
+%=====================================================================
+\section{Kernel/active split of the top level}
+Everything in this section is in the configuration model, for any admissible $q$. Define
+\[W:=\textstyle\sum_e\Scal_e=\Sp\{[c]:\pi(c)>\hat0\},\qquad K:=T\cap W^\perp\ \text{(kernel)},\qquad A:=T\cap W\ \text{(active part)}.\]
+
+\begin{proposition}\label{prop:split}
+\begin{itemize}
+\item[(a)] $P_T$ commutes with every $P_\pi$. Consequently, for any set $\Pi$ of partitions, $\big(\sum_{\sigma\in\Pi}\Scal_\sigma\big)\cap T=\sum_{\sigma\in\Pi}(\Scal_\sigma\cap T)$.
+\item[(b)] $T=A\oplus K$ orthogonally, and $A=\sum_eP_eT=\sum_e(\Scal_e\cap T)$.
+\item[(c)] $P_eK=0$ and $P_eT\subseteq A$ for every pair $e$. So every noncommutative polynomial in the $P_e$ without constant term vanishes on $K$ and preserves $A$.
+\end{itemize}
+All of this restricts to each $S_t\times S_t$-isotypic component (``copy''), since $P_e$ and $P_T$ commute with $L$ and $R$.
+\end{proposition}
+
+\begin{proof}
+\emph{(a)} Thm.~\ref{thm:levels}(a) and Lemma~\ref{lem:Padm} give $P_\pi T\subseteq T$. For orthogonal projectors, $P(\operatorname{ran}Q)\subseteq\operatorname{ran}Q$ implies $PQ=QPQ$, and taking adjoints gives $PQ=QP$. For the sum: if $v=\sum w_\sigma\in T$ then $v=P_Tv=\sum P_Tw_\sigma$, and $P_Tw_\sigma\in\Scal_\sigma\cap T$.
+
+\emph{(b)} $W$ is $P_T$-invariant by (a), so $T=(T\cap W)\oplus(T\cap W^\perp)$. Also $P_eT=\Scal_e\cap T$: the inclusion $\subseteq$ holds by (a), and for $v\in\Scal_e\cap T$ we have $v=P_ev$. The rest follows from (a).
+
+\emph{(c)} $K\perp\Scal_e$, and $P_eT\subseteq\Scal_e\cap T\subseteq A$.
+\end{proof}
+
+%=====================================================================
+\section{The basis at generic $q$ (real $q>t-1$)}
+In this section $G_t$ is positive definite, so $\{[c]\}$ is a basis of $\Scal_t$. Write
+\[c^*:=\textstyle\sum_{c'}(G_t^{-1})_{c'c}[c'],\qquad\text{so that }\ip{[c']}{c^*}=\delta_{cc'},\]
+and define the \emph{stratified duals}
+\[\beta_c:=P_{\pi(c)}c^* .\]
+
+\begin{theorem}[Block-adapted basis]\label{thm:basis}
+Let $q>t-1$.
+\begin{itemize}
+\item[(a)] $\{c^*:c\in R\}$ is a basis of $T$. In particular $\dim T=|R|$.
+\item[(b)] If $c\in\Ccal(\pi)$, then $P_\pi c^*$ is the unique vector of $\Scal_\pi$ with $\ip{[c']}{P_\pi c^*}=\delta_{cc'}$ for all $c'\in\Ccal(\pi)$. If $c\notin\Ccal(\pi)$, then $P_\pi c^*=0$.
+\item[(c)] (Closed form.) Identify $\Ccal(\pi)\cong S_t^{\pi}$ by sending $\rho=(\rho_B)_{B\in\pi}$ to $c_\rho$, the configuration equal to $\rho_B$ on block $B$. Then $G_t|_{\Ccal(\pi)}=\bigotimes_{B}g_{q^{|B|}}$ with $g_Q(\sigma,\tau)=Q^{\cyc(\sigma^{-1}\tau)}$. Hence
+\[\beta_c=\sum_{\rho\in S_t^{\pi(c)}}\ \prod_{B\in\pi(c)}\mathrm{Wg}_{q^{|B|}}(\sigma_B,\rho_B)\,[c_\rho],\qquad \mathrm{Wg}_Q:=g_Q^{-1},\]
+where $\sigma_B$ is the common value of $c$ on $B$.
+\item[(d)] For each $\pi$, $Y_\pi:=\Sp\{\beta_c:c\in R,\ \pi(c)=\pi\}$ has basis $\{\beta_c:c\in R,\ \pi(c)=\pi\}$, and
+\[Y_\pi=(\Scal_\pi\cap T)\ominus(U_\pi\cap T),\qquad U_\pi:=\textstyle\sum_{\sigma>\pi}\Scal_\sigma=\Sp\{[c]:\pi(c)>\pi\}.\]
+\item[(e)] $\Scal_\pi\cap T=\bigoplus_{\sigma\ge\pi}Y_\sigma$ for every $\pi$. In particular $T=\bigoplus_\pi Y_\pi$, and $\{\beta_c:c\in R\}$ is a basis of $T$ that spans every $\Scal_\pi\cap T$ by a subset.
+\item[(f)] $K=Y_{\hat0}=\Sp\{c^*:c\in R,\ \pi(c)=\hat0\}$ and $A=\bigoplus_{\pi>\hat0}Y_\pi$.
+\item[(g)] $L(g)R(h)\beta_c=\beta_{gch^{-1}}$. So $T\cong\C[R]$ and $Y_\pi\cong\C[\{c\in R:\pi(c)=\pi\}]$ as permutation modules of $S_t\times S_t$.
+\end{itemize}
+\end{theorem}
+
+\begin{proof}
+\emph{(a)} By Lemma~\ref{lem:Jcomb}, $T=\{v:\ip{[c]}v=0\ \forall c\notin R\}$. Write $v=\sum_c\ip{[c]}{v}c^*$.
+
+\emph{(b)} We have $P_\pi c^*\in\Scal_\pi$ and $\ip{[c']}{P_\pi c^*}=\ip{P_\pi[c']}{c^*}=\ip{[c']}{c^*}=\delta_{cc'}$ for $c'\in\Ccal(\pi)$. Uniqueness holds because $G|_{\Ccal(\pi)}$ is nondegenerate. If $c\notin\Ccal(\pi)$ these pairings all vanish, so $P_\pi c^*=0$.
+
+\emph{(c)} We have $\sum_{x\in B}\cyc(\sigma^{-1}\tau)=|B|\cyc(\sigma^{-1}\tau)$, and $g_{q^{|B|}}$ is invertible since $q^{|B|}>t-1$ (F2). Then apply (b).
+
+\emph{Dimension facts.} $P_\pi T\subseteq T$ by Prop.~\ref{prop:split}(a). With (a) and (b) this gives
+\[\Scal_\pi\cap T=P_\pi T=\Sp\{P_\pi c^*:c\in R\cap\Ccal(\pi)\},\]
+and these vectors are independent by (b). So $\dim(\Scal_\pi\cap T)=|R\cap\Ccal(\pi)|$.
+
+Next, $U_\pi$ is $P_T$-invariant, so $U_\pi=(U_\pi\cap T)\oplus(U_\pi\cap J^{(1)})$. The space $U_\pi\cap J^{(1)}=\Sp\{[c]:\pi(c)>\pi,\ c\notin R\}$ is an intersection of coordinate subspaces. Hence $\dim(U_\pi\cap T)=|\{c\in R:\pi(c)>\pi\}|$.
+
+\emph{(d)} Take $c\in R$ with $\pi(c)=\pi$. Then $\beta_c=P_\pi c^*\in\Scal_\pi\cap T$, and $\beta_c\perp[c']$ for every $c'$ with $\pi(c')>\pi$ by (b). So $\beta_c\in(\Scal_\pi\cap T)\ominus(U_\pi\cap T)$. These $\beta_c$ are independent by (b). The space $(\Scal_\pi\cap T)\ominus(U_\pi\cap T)$ has dimension $|\{c\in R:\pi(c)=\pi\}|$ by the dimension facts, which is the number of these $\beta_c$.
+
+\emph{(e)} We use downward induction on $\pi$. Combining (d) with Prop.~\ref{prop:split}(a),
+\[\Scal_\pi\cap T=(U_\pi\cap T)\oplus Y_\pi=\textstyle\sum_{\sigma>\pi}(\Scal_\sigma\cap T)+Y_\pi=\sum_{\sigma\ge\pi}Y_\sigma .\]
+The dimensions add up to $|R\cap\Ccal(\pi)|$, so the sum is direct.
+
+\emph{(f)} We have $U_{\hat0}=W$ and $P_{\hat0}=\mathrm{id}$. Then use Prop.~\ref{prop:split}(b).
+
+\emph{(g)} $L$ and $R$ permute configurations unitarily, so $L(g)R(h)c^*=(gch^{-1})^*$. Moreover $P_\pi$ commutes with $L$ and $R$, and $\pi(gch^{-1})=\pi(c)$.
+\end{proof}
+
+\begin{remark}[{Copies and the $[\mu,\nu]$ labels}]
+Let $\rho^\mu$ be Young's orthogonal form. Every orbit $O\subseteq R$ of $(g,h)\cdot c=gch^{-1}$ has a representative $c_O=(e,r_2,\dots,r_N)$. Its stabiliser is $\{(z,z):z\in Z_O\}$, where $Z_O$ is the simultaneous centraliser of the $r_x$.
+\begin{itemize}
+\item By (g) and Frobenius reciprocity, the multiplicity of $S^\mu\boxtimes S^\nu$ in $Y_\pi$ is $\sum_{O:\ \pi(c_O)=\pi}\dim(S^\mu\otimes S^\nu)^{Z_O}$.
+\item Explicit copy vectors: for a matrix $W$ with $\rho^\mu(z)W\rho^\nu(z)^{\!\top}=W$ for all $z\in Z_O$, set
+\[b[\mu,\nu;S,U;O,W]=\sum_{g,h\in S_t}\big[\rho^\mu(g)W\rho^\nu(h)^{\!\top}\big]_{SU}\,\beta_{gc_Oh^{-1}} .\]
+Fix $(S,U)\in\mathrm{SYT}(\mu)\times\mathrm{SYT}(\nu)$, let $O$ range over the orbits, and let $W$ range over a basis of the $Z_O$-invariants. The resulting vectors form a basis of the $(S,U)$-copy of the $[\mu,\nu]$ slot. Those with $\pi(c_O)=\hat0$ span its kernel part, and the others span its active part.
+\item The inversion $\theta[c]=[c^{-1}]$ (site-wise) is unitary, commutes with $P_\pi$, $\iota$ and $\Tr$, and exchanges $L$ and $R$. It acts by $b[\mu,\nu;S,U;O,W]\mapsto b[\nu,\mu;U,S;O^{-1},W^{\!\top}]$.
+\end{itemize}
+These formulas were verified numerically; the proof is standard Frobenius reciprocity applied to (g).
+\end{remark}
+
+%=====================================================================
+\section{Integer $q<t$ (the case of interest: $q=2$)}
+Let $F_Q:=\operatorname{ran}g_Q\subseteq\C^{S_t}$. By (F3), $F_Q$ is the span of the matrix coefficients of the irreps $\lambda$ with $\ell(\lambda)\le Q$, and it equals $\C^{S_t}$ when $Q\ge t$. For $q=2$:
+\[f\in F_2\iff\sum_{\tau\in\operatorname{Sym}\{i,j,k\}}\operatorname{sgn}(\tau)f(\sigma\tau)=0\qquad\forall\sigma\in S_t,\ \forall\,i<j<k .\]
+That is, three replicas cannot be antisymmetrised on a qubit (F3$'$).
+
+\begin{proposition}[Evaluation picture; cf.\ Thm.~34 of arXiv:2411.13739]\label{prop:ev}
+Define $\mathrm{ev}:\Scal_t\to\C^{\Ccal_t}$ by $\mathrm{ev}(v)(c)=\ip{[c]}v$. Then $\mathrm{ev}$ is injective with image $F_q^{\otimes N}$. Moreover
+\[\mathrm{ev}(T)=F_q^{\otimes N}\cap\C^{R},\qquad \mathrm{ev}(K)=F_q^{\otimes N}\cap\C^{R_0},\qquad R_0:=\{c\in R:\pi(c)=\hat0\},\]
+where $\C^X$ denotes functions supported on $X$.
+\end{proposition}
+\begin{proof}
+The $[c]$ span $\Scal$, so $\mathrm{ev}$ is injective. If $v=[u]$ then $\mathrm{ev}(v)=G_tu$, so the image is $\operatorname{ran}G_t=\bigotimes\operatorname{ran}g_q$. The descriptions of $T$ and $K$ follow from Lemma~\ref{lem:Jcomb} and $W=\Sp\{[c]:\pi(c)>\hat0\}$.
+\end{proof}
+
+\begin{proposition}[Band-limited strata]\label{prop:strata}
+Define $U_\pi$ as in Thm.~\ref{thm:basis} and $\hat Y_\pi:=(\Scal_\pi\cap T)\ominus(U_\pi\cap T)$.
+\begin{itemize}
+\item[(a)] $\Scal_\pi\cap T=\sum_{\sigma\ge\pi}\hat Y_\sigma$. Consequently $A=\sum_{\pi>\hat0}\hat Y_\pi$ and $K=\hat Y_{\hat0}$. These sums need not be direct.
+\item[(b)] Define $\mathrm{ev}_\pi(v)(\rho):=\ip{[c_\rho]}{v}$ for $\rho\in S_t^\pi$. It is injective on $\Scal_\pi$ with image $\bigotimes_{B\in\pi}F_{q^{|B|}}$, and
+\[\mathrm{ev}_\pi(\hat Y_\pi)=\textstyle\bigotimes_BF_{q^{|B|}}\cap\C^{\{\rho:\ c_\rho\in R,\ \pi(c_\rho)=\pi\}} .\]
+\item[(c)] For $q>t-1$, $\hat Y_\pi=Y_\pi$ and (b) reduces to Thm.~\ref{thm:basis}(c).
+\end{itemize}
+\end{proposition}
+\begin{proof}
+\emph{(a)} Downward induction, exactly as in Thm.~\ref{thm:basis}(e), using Prop.~\ref{prop:split}(a).
+
+\emph{(b)} The Gram matrix of $\{[c_\rho]\}$ is $\bigotimes_Bg_{q^{|B|}}$, which gives injectivity and the image. Now let $v\in\Scal_\pi$.
+\begin{itemize}
+\item By Lemma~\ref{lem:Padm}, $P_\pi$ commutes with $L$, $R$ and $\iota$. Together with Lemma~\ref{lem:Jcomb} this gives $P_\pi J^{(1)}=\Sp\{[c]:c\in\Ccal(\pi)\setminus R\}$. Hence $v\in T$ iff $\ip{[c]}v=0$ for all $c\in\Ccal(\pi)\setminus R$.
+\item For $v\in\Scal_\pi\cap T$: $v\perp U_\pi\cap T$ iff $v\perp U_\pi$, because $U_\pi$ is $P_T$-invariant. And $v\perp U_\pi$ iff $\mathrm{ev}(v)$ vanishes on $\{c:\pi(c)>\pi\}$. \qedhere
+\end{itemize}
+\end{proof}
+
+\begin{proposition}[No adapted basis when the kernel exceeds Möbius]\label{prop:nogo}
+Assume
+\[\textup{(H)}\qquad \bigcap_{e\in F}(\Scal_e\cap T)=\Scal_{\vee F}\cap T\quad\text{for every nonempty set $F$ of pairs},\]
+where $\vee F$ is the finest partition in which every $e\in F$ lies inside a block. Suppose a basis $\mathcal B$ of $A$ spans every $\Scal_e\cap T$ by a subset. Then
+\[\dim A=d^{\rm M}:=\sum_{\emptyset\ne F}(-1)^{|F|+1}\dim(\Scal_{\vee F}\cap T)=\dim T-\kappa^{\rm M},\qquad \kappa^{\rm M}:=\sum_\pi\mu(\hat0,\pi)\dim(\Scal_\pi\cap T),\]
+with $\mu$ the Möbius function of the partition lattice. Equivalently, $\dim K=\kappa^{\rm M}$. The same holds in each copy.
+
+Conversely, if $\sum_{\pi>\hat0}\dim\hat Y_\pi=\dim A$, then a union of bases of the $\hat Y_\pi$ with $\pi>\hat0$ is such an adapted basis.
+\end{proposition}
+\begin{proof}
+Put $\mathcal B_e=\mathcal B\cap(\Scal_e\cap T)$.
+\begin{itemize}
+\item For subsets of a basis, intersections of spans are spans of intersections. So by (H), $\big|\bigcap_{e\in F}\mathcal B_e\big|=\dim(\Scal_{\vee F}\cap T)$.
+\item Inclusion--exclusion for $\big|\bigcup_e\mathcal B_e\big|$ then gives $d^{\rm M}$, and $\bigcup_e\mathcal B_e$ is a basis of $\sum_e(\Scal_e\cap T)=A$.
+\item The identity $d^{\rm M}=\dim T-\kappa^{\rm M}$ is the crosscut identity $\sum_{F:\vee F=\pi}(-1)^{|F|}=\mu(\hat0,\pi)$.
+\item Converse: if the sum is direct, use Prop.~\ref{prop:strata}(a) with $\pi=\pi_e$. \qedhere
+\end{itemize}
+\end{proof}
+
+\begin{proposition}[No coset-adapted single-site basis for $q<t$]\label{prop:site}
+Take $N=1$ and integer $q\ge2$. Let $U_{ab}:=\Sp\{[\sigma]:\sigma(b)=a\}\subseteq\Scal_t$ and $d_t:=\dim\Scal_t$.
+\begin{itemize}
+\item[(a)] $\dim U_{ab}=d_{t-1}$.
+\item[(b)] $U_{ab}\cap U_{a'b}=0$ and $U_{ab}\cap U_{ab'}=0$ for $a\ne a'$ and $b\ne b'$.
+\item[(c)] If $q<t$ then $d_t<t\,d_{t-1}$, and no basis of $\Scal_t$ spans every $U_{ab}$ by a subset. For $q=2$ this reads $d_t=\mathrm{Cat}_t$ and $\mathrm{Cat}_t<t\,\mathrm{Cat}_{t-1}\iff(t-1)(t-2)>0$.
+\end{itemize}
+\end{proposition}
+\begin{proof}
+\emph{(a)} We have $U_{ab}=L(g)R(h)\iota\Scal_{t-1}$ with $g(t)=a$ and $h(t)=b$, and $\iota$ is injective by Cor.~\ref{cor:adj}.
+
+\emph{(b)} By applying $L$ and $R$ we may take $b=t$, $a=t$, $a'=t-1$; put $\tau=(t-1\ t)$. Suppose $w=\iota y=L(\tau)\iota y'$.
+\begin{itemize}
+\item $\Tr\,\iota=q\cdot\mathrm{id}$ by Cor.~\ref{cor:adj}.
+\item $\Tr L(\tau)\iota=\mathrm{id}$, because $(\tau\,\iota\sigma')(t)=t-1\neq t$ and deleting $t$ from $\tau\,\iota\sigma'$ returns $\sigma'$.
+\item Hence $y'=qy$. Comparing norms, $q\|y\|^2=\|w\|^2=q\|y'\|^2=q^3\|y\|^2$, so $y=0$.
+\end{itemize}
+The second statement follows in the same way with $R(\tau)$ in place of $L(\tau)$.
+
+\emph{(c)} By (F3) and Schensted's theorem, $d_t$ is the number of $\sigma\in S_t$ with no decreasing subsequence of length $q+1$.
+\begin{itemize}
+\item Deleting the letter $t$ from the one-line notation maps this set into the corresponding set for $t-1$, with fibres of size $\le t$. (This is not the cycle deletion $\sigma\mapsto\bar\sigma$.)
+\item The fibre over the one-line word $(q,q-1,\dots,1,q+1,\dots,t-1)$ misses the insertion of $t$ in front. Hence $d_t<t\,d_{t-1}$.
+\item Suppose $\mathcal B$ is adapted. By (b), each basis vector lies in at most one $U_{ab}$ for each $b$, so in at most $t$ of the $U_{ab}$.
+\item Double counting gives $t^2d_{t-1}=\sum_{a,b}|\mathcal B\cap U_{ab}|\le t\,|\mathcal B|=t\,d_t$, a contradiction. \qedhere
+\end{itemize}
+\end{proof}
+
+\begin{remark}
+For $q\ge t$ the configuration basis $\{[\sigma]\}$ is adapted to every $U_{ab}$. This is the mechanism behind Thm.~\ref{thm:basis}(a): each $\bigotimes_xU_{ab}$ is a coordinate subspace. Prop.~\ref{prop:site} shows that this mechanism has no analogue at $q<t$, which is why $T$ is described there as an intersection (Prop.~\ref{prop:ev}) rather than as a span of cobasis vectors.
+\end{remark}
+
+\paragraph{Numerical facts at $q=2$ (not proofs).}
+\begin{itemize}
+\item (H) holds for all 57 families at $t=3$, $N=4$.
+\item The table lists the strata relations $r:=\sum_{\pi>\hat0}\dim\hat Y_\pi-\dim A$, which here equals $\dim K-\kappa^{\rm M}$:
+\begin{center}
+\begin{tabular}{c|ccccc}
+$(t,N)$ & $(3,3)$ & $(3,4)$ & $(3,5)$ & $(4,3)$ & $(4,4)$\\\hline
+$\dim T$ & 65 & 493 & 2849 & -- & 29496\\
+$\dim K$ / $\kappa^{\rm M}$ & 47/47 & 42/37 & 1/$-151$ & -- & 13894/13872\\
+$r$ & 0 & 5 & 152 & 0 & 22
+\end{tabular}
+\end{center}
+\item At $N=4$ each affected copy has exactly one relation. It is $S_4$-symmetric and involves every stratum with one merged pair and two singletons. The affected copies are $[21,111]^\sim$ and $[111,111]^+$ at $t=3$, and $[22,211]^\sim$, $[22,1111]^\sim$ and $[211,1111]^\sim$ at $t=4$.
+\item By Prop.~\ref{prop:nogo}, those copies admit no adapted basis.
+\item At $t=5$, $N=4$ one has $\dim K=\kappa^{\rm M}$ in all classes.
+\end{itemize}
+
+%=====================================================================
+\section{External facts and status}
+\begin{itemize}
+\item[(F1)] (First fundamental theorem for $U(d)$.) The commutant of $\{U^{\otimes t}:U\in U(d)\}$ in $\operatorname{End}((\C^d)^{\otimes t})$ is $\Sp\{V_d(\sigma)\}$. This is used only to identify $P_e$ (resp.\ $P_\pi$) with the Haar two-site gate (resp.\ block twirl) on $\Scal$.
+\item[(F2)] $g_Q$ is positive definite for real $Q>t-1$. Its eigenvalues are $\tfrac{t!}{f^\lambda}s_\lambda(1^Q)$ with $s_\lambda(1^Q)=\prod_{\square\in\lambda}\frac{Q+c(\square)}{h(\square)}$. Equivalently, the $V_d(\sigma)$ are independent for integer $d\ge t$. This is used in \S4.
+\item[(F3)] $q^{\cyc(\rho)}=\sum_{\lambda\vdash t}s_\lambda(1^q)\chi_\lambda(\rho)$, with $s_\lambda(1^q)>0$ iff $\ell(\lambda)\le q$. Hence $\operatorname{ran}g_q=F_q$ and $d_t=\sum_{\ell(\lambda)\le q}(f^\lambda)^2$.
+\item[(F3$'$)] For $q=2$: the ideal $\bigoplus_{\ell(\lambda)\ge3}$ of $\C[S_t]$ is the two-sided ideal generated by the antisymmetriser of $\{1,2,3\}$.
+\end{itemize}
+\textbf{Status.}
+\begin{itemize}
+\item Proved here: Thm.~\ref{thm:levels} (pure linear algebra); Lemmas~\ref{lem:cyc}, \ref{lem:Padm}, \ref{lem:Jcomb}; Prop.~\ref{prop:split}.
+\item Proved modulo (F2): Thm.~\ref{thm:basis}(a)--(g).
+\item Proved modulo (F3): Props.~\ref{prop:ev} and \ref{prop:strata}.
+\item Proved modulo (H): Prop.~\ref{prop:nogo}.
+\item Proved modulo (F3) and Schensted: Prop.~\ref{prop:site}.
+\item Numerically verified, proof standard (Frobenius reciprocity): the remark on copies and $\theta$ after Thm.~\ref{thm:basis}.
+\item Not covered: the conjecture that for $N\ge4$ each copy's active part is irreducible under the algebra generated by the $P_e$.
+\end{itemize}
+
+\end{document}

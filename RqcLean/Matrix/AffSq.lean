@@ -37,21 +37,21 @@ noncomputable def affSq (X E : 𝕄) : ℝ := (trace (X⁻¹ * E * X⁻¹ * E)).
 
 theorem affSq_diag_form {V : 𝕄} (hV : V ∈ unitaryGroup (Fin d) ℂ) {x : Fin d → ℝ}
     (hx : ∀ i, 0 < x i) {E : 𝕄} (hE : Eᴴ = E) :
-    affSq (V * diagonal (fun i => ((x i : ℝ) : ℂ)) * star V) E =
-      ∑ i, ∑ j, ‖(star V * E * V) i j‖ ^ 2 / (x i * x j) := by
-  have h1 : star V * V = 1 := mem_unitaryGroup_iff'.mp hV
-  set F : 𝕄 := star V * E * V with hFdef
+    affSq (V * diagonal (fun i => ((x i : ℝ) : ℂ)) * Vᴴ) E =
+      ∑ i, ∑ j, ‖(Vᴴ * E * V) i j‖ ^ 2 / (x i * x j) := by
+  have h1 : Vᴴ * V = 1 := conjTranspose_mul_self_of_mem_unitaryGroup hV
+  set F : 𝕄 := Vᴴ * E * V with hFdef
   have hF : Fᴴ = F := by
-    rw [hFdef]; simp [Matrix.star_eq_conjTranspose, conjTranspose_mul, hE, Matrix.mul_assoc]
+    rw [hFdef]; simp [conjTranspose_mul, hE, Matrix.mul_assoc]
   set D : 𝕄 := diagonal (fun i => (((x i)⁻¹ : ℝ) : ℂ)) with hD
-  have htr : trace ((V * diagonal (fun i => ((x i : ℝ) : ℂ)) * star V)⁻¹ * E *
-      (V * diagonal (fun i => ((x i : ℝ) : ℂ)) * star V)⁻¹ * E) = trace (D * F * D * F) := by
+  have htr : trace ((V * diagonal (fun i => ((x i : ℝ) : ℂ)) * Vᴴ)⁻¹ * E *
+      (V * diagonal (fun i => ((x i : ℝ) : ℂ)) * Vᴴ)⁻¹ * E) = trace (D * F * D * F) := by
     rw [inv_diag hV (fun i => (hx i).ne'), ← hD]
-    have : V * D * star V * E * (V * D * star V) * E = V * (D * F * D * (star V * E)) := by
+    have : V * D * Vᴴ * E * (V * D * Vᴴ) * E = V * (D * F * D * (Vᴴ * E)) := by
       rw [hFdef]; simp only [Matrix.mul_assoc]
     rw [this, trace_mul_comm V, ← Matrix.mul_assoc, ← Matrix.mul_assoc, ← Matrix.mul_assoc]
     simp only [Matrix.mul_assoc]
-    rw [show star V * (E * V) = F from by rw [hFdef, Matrix.mul_assoc]]
+    rw [show Vᴴ * (E * V) = F from by rw [hFdef, Matrix.mul_assoc]]
   unfold affSq
   rw [htr, hD]
   have hji' : ∀ i j, F i j = star (F j i) := fun i j => by
@@ -87,11 +87,11 @@ theorem affSq_nonneg {X E : 𝕄} (hX : X.PosDef) (hE : Eᴴ = E) : 0 ≤ affSq 
 
 theorem diag_le_affSq {V : 𝕄} (hV : V ∈ unitaryGroup (Fin d) ℂ) {x : Fin d → ℝ}
     (hx : ∀ i, 0 < x i) {E : 𝕄} (hE : Eᴴ = E) :
-    ∑ j, ‖(star V * E * V) j j‖ ^ 2 / x j ^ 2 ≤
-      affSq (V * diagonal (fun i => ((x i : ℝ) : ℂ)) * star V) E := by
+    ∑ j, ‖(Vᴴ * E * V) j j‖ ^ 2 / x j ^ 2 ≤
+      affSq (V * diagonal (fun i => ((x i : ℝ) : ℂ)) * Vᴴ) E := by
   rw [affSq_diag_form hV hx hE]
   refine Finset.sum_le_sum fun j _ => ?_
-  have := Finset.single_le_sum (f := fun k => ‖(star V * E * V) j k‖ ^ 2 / (x j * x k))
+  have := Finset.single_le_sum (f := fun k => ‖(Vᴴ * E * V) j k‖ ^ 2 / (x j * x k))
     (fun k _ => div_nonneg (sq_nonneg _) (mul_pos (hx j) (hx k)).le) (Finset.mem_univ j)
   simpa [sq] using this
 
@@ -100,13 +100,13 @@ theorem affSq_le_of_ge {X E : 𝕄} (hX : X.IsHermitian) {c : ℝ} (hc : 0 < c)
     (hXc : (X - c • (1 : 𝕄)).PosSemidef) (hE : Eᴴ = E) :
     affSq X E ≤ (c⁻¹) ^ 2 * Rqc.frobSq E := by
   obtain ⟨V, hV, x, rfl⟩ : ∃ V : 𝕄, V ∈ unitaryGroup (Fin d) ℂ ∧ ∃ x : Fin d → ℝ,
-      X = V * diagonal (fun i => ((x i : ℝ) : ℂ)) * star V :=
+      X = V * diagonal (fun i => ((x i : ℝ) : ℂ)) * Vᴴ :=
     ⟨_, (Matrix.IsHermitian.eigenvectorUnitary hX).2, _, spec_eq hX⟩
   have hxc : ∀ i, c ≤ x i := diag_ge_of_psd hV x c hXc
   have hx : ∀ i, 0 < x i := fun i => hc.trans_le (hxc i)
   rw [affSq_diag_form hV hx hE]
-  have hF : Rqc.frobSq (star V * E * V) = Rqc.frobSq E := by
-    rw [frobSq_mul_right hV, frobSq_mul_left (Unitary.star_mem hV)]
+  have hF : Rqc.frobSq (Vᴴ * E * V) = Rqc.frobSq E := by
+    rw [frobSq_mul_right hV, frobSq_mul_left (conjTranspose_mem_unitaryGroup hV)]
   rw [← hF, Rqc.frobSq, Finset.mul_sum]
   refine Finset.sum_le_sum fun i _ => ?_
   rw [Finset.mul_sum]
@@ -137,21 +137,21 @@ theorem affSq_congr {K : 𝕄} (hK : IsUnit K.det) (X E : 𝕄) :
 /-- commutator estimate: `‖[Q, C]‖_HS ≤ 2 ε ‖Q‖_HS` when `C = V diag(γ) Vᴴ`, `|γ| ≤ ε`. -/
 theorem frobSq_comm_le {V : 𝕄} (hV : V ∈ unitaryGroup (Fin d) ℂ) {γ : Fin d → ℝ} {ε : ℝ}
     (hγ : ∀ i, |γ i| ≤ ε) (Q : 𝕄) :
-    Rqc.frobSq (Q * (V * diagonal (fun i => ((γ i : ℝ) : ℂ)) * star V) -
-        (V * diagonal (fun i => ((γ i : ℝ) : ℂ)) * star V) * Q) ≤ (2 * ε) ^ 2 * Rqc.frobSq Q := by
-  have h1 : star V * V = 1 := mem_unitaryGroup_iff'.mp hV
-  have h2 : V * star V = 1 := mem_unitaryGroup_iff.mp hV
+    Rqc.frobSq (Q * (V * diagonal (fun i => ((γ i : ℝ) : ℂ)) * Vᴴ) -
+        (V * diagonal (fun i => ((γ i : ℝ) : ℂ)) * Vᴴ) * Q) ≤ (2 * ε) ^ 2 * Rqc.frobSq Q := by
+  have h1 : Vᴴ * V = 1 := conjTranspose_mul_self_of_mem_unitaryGroup hV
+  have h2 : V * Vᴴ = 1 := mul_conjTranspose_self_of_mem_unitaryGroup hV
   set Γ : 𝕄 := diagonal (fun i => ((γ i : ℝ) : ℂ)) with hΓ
-  set N : 𝕄 := star V * Q * V with hN
-  have c1 : ∀ Y : 𝕄, V * (star V * Y) = Y := fun Y => by
+  set N : 𝕄 := Vᴴ * Q * V with hN
+  have c1 : ∀ Y : 𝕄, V * (Vᴴ * Y) = Y := fun Y => by
     rw [← Matrix.mul_assoc, h2, Matrix.one_mul]
-  have key : Q * (V * Γ * star V) - (V * Γ * star V) * Q = V * (N * Γ - Γ * N) * star V := by
+  have key : Q * (V * Γ * Vᴴ) - (V * Γ * Vᴴ) * Q = V * (N * Γ - Γ * N) * Vᴴ := by
     rw [hN]
     simp only [Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_assoc, c1]
     simp only [h2, Matrix.mul_one]
-  rw [key, frobSq_mul_right (Unitary.star_mem hV), frobSq_mul_left hV]
+  rw [key, frobSq_mul_right (conjTranspose_mem_unitaryGroup hV), frobSq_mul_left hV]
   have hNf : Rqc.frobSq N = Rqc.frobSq Q := by
-    rw [hN, frobSq_mul_right hV, frobSq_mul_left (Unitary.star_mem hV)]
+    rw [hN, frobSq_mul_right hV, frobSq_mul_left (conjTranspose_mem_unitaryGroup hV)]
   rw [← hNf, Rqc.frobSq, Rqc.frobSq, Finset.mul_sum]
   refine Finset.sum_le_sum fun i _ => ?_
   rw [Finset.mul_sum]

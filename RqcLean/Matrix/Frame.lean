@@ -40,7 +40,7 @@ local notation "𝕄" => Matrix (Fin d) (Fin d) ℂ
 theorem spec_eq {X : 𝕄} (hX : X.IsHermitian) :
     X = (Matrix.IsHermitian.eigenvectorUnitary hX : 𝕄) *
       diagonal (fun i => ((Matrix.IsHermitian.eigenvalues hX i : ℝ) : ℂ)) *
-      star (Matrix.IsHermitian.eigenvectorUnitary hX : 𝕄) := by
+      (Matrix.IsHermitian.eigenvectorUnitary hX : 𝕄)ᴴ := by
   conv_lhs => rw [Matrix.IsHermitian.spectral_theorem hX]
   rw [Unitary.conjStarAlgAut_apply]
   rfl
@@ -59,17 +59,21 @@ theorem eig_conj_self {X : Mat} (hX : X.IsHermitian) :
       = diagonal (fun i => (hX.eigenvalues i : ℂ)) := by
   have h := hX.conjStarAlgAut_star_eigenvectorUnitary
   rw [Unitary.conjStarAlgAut_apply] at h
-  simpa [Matrix.star_eq_conjTranspose, Function.comp_def] using h
+  have h' : (hX.eigenvectorUnitary : Mat)ᴴ * X * (hX.eigenvectorUnitary : Mat)
+      = diagonal (RCLike.ofReal ∘ hX.eigenvalues) := by
+    simp only [Unitary.coe_star, star_star] at h
+    exact h
+  simpa [Function.comp_def] using h'
 
 /-- the eigenvector matrix is unitary: `Vᴴ V = 1` -/
 theorem eig_unitary {X : Mat} (hX : X.IsHermitian) :
     (hX.eigenvectorUnitary : Mat)ᴴ * (hX.eigenvectorUnitary : Mat) = 1 :=
-  Matrix.mem_unitaryGroup_iff'.mp hX.eigenvectorUnitary.2
+  conjTranspose_mul_self_of_mem_unitaryGroup hX.eigenvectorUnitary.2
 
 /-- the eigenvector matrix is unitary: `V Vᴴ = 1` -/
 theorem eig_unitary' {X : Mat} (hX : X.IsHermitian) :
     (hX.eigenvectorUnitary : Mat) * (hX.eigenvectorUnitary : Mat)ᴴ = 1 :=
-  Matrix.mem_unitaryGroup_iff.mp hX.eigenvectorUnitary.2
+  mul_conjTranspose_self_of_mem_unitaryGroup hX.eigenvectorUnitary.2
 
 /-- `re tr(Y V diag(f) Vᴴ) = Σⱼ re(VᴴYV)ⱼⱼ fⱼ` (any `V`) -/
 theorem re_trace_mul_conj_diagonal (Y V : Mat) (f : Fin d → ℝ) :
@@ -96,27 +100,27 @@ local notation "𝕄" => Matrix (Fin d) (Fin d) ℂ
 
 /-- the inverse of `V diag(x) V*` for a unitary `V` and a nowhere vanishing `x` -/
 theorem inv_diag {V : 𝕄} (hV : V ∈ unitaryGroup (Fin d) ℂ) {x : Fin d → ℝ} (hx : ∀ i, x i ≠ 0) :
-    (V * diagonal (fun i => ((x i : ℝ) : ℂ)) * star V)⁻¹ =
-      V * diagonal (fun i => (((x i)⁻¹ : ℝ) : ℂ)) * star V := by
-  have h1 : star V * V = 1 := mem_unitaryGroup_iff'.mp hV
-  have h2 : V * star V = 1 := mem_unitaryGroup_iff.mp hV
+    (V * diagonal (fun i => ((x i : ℝ) : ℂ)) * Vᴴ)⁻¹ =
+      V * diagonal (fun i => (((x i)⁻¹ : ℝ) : ℂ)) * Vᴴ := by
+  have h1 : Vᴴ * V = 1 := conjTranspose_mul_self_of_mem_unitaryGroup hV
+  have h2 : V * Vᴴ = 1 := mul_conjTranspose_self_of_mem_unitaryGroup hV
   refine Matrix.inv_eq_right_inv ?_
   have hd : diagonal (fun i => ((x i : ℝ) : ℂ)) * diagonal (fun i => (((x i)⁻¹ : ℝ) : ℂ)) = 1 := by
     rw [diagonal_mul_diagonal, ← diagonal_one]
     congr 1; ext i
     have := hx i
     simp [this]
-  calc V * diagonal (fun i => ((x i : ℝ) : ℂ)) * star V *
-        (V * diagonal (fun i => (((x i)⁻¹ : ℝ) : ℂ)) * star V)
-      = V * (diagonal (fun i => ((x i : ℝ) : ℂ)) * (star V * V) *
-          diagonal (fun i => (((x i)⁻¹ : ℝ) : ℂ))) * star V := by
+  calc V * diagonal (fun i => ((x i : ℝ) : ℂ)) * Vᴴ *
+        (V * diagonal (fun i => (((x i)⁻¹ : ℝ) : ℂ)) * Vᴴ)
+      = V * (diagonal (fun i => ((x i : ℝ) : ℂ)) * (Vᴴ * V) *
+          diagonal (fun i => (((x i)⁻¹ : ℝ) : ℂ))) * Vᴴ := by
         simp only [Matrix.mul_assoc]
     _ = 1 := by rw [h1, Matrix.mul_one, hd, Matrix.mul_one, h2]
 
 /-- PD matrices are unitarily diagonalisable with positive spectrum -/
 theorem exists_diag_pd {X : 𝕄} (hX : X.PosDef) :
     ∃ V : 𝕄, V ∈ unitaryGroup (Fin d) ℂ ∧ ∃ x : Fin d → ℝ, (∀ i, 0 < x i) ∧
-      X = V * diagonal (fun i => ((x i : ℝ) : ℂ)) * star V :=
+      X = V * diagonal (fun i => ((x i : ℝ) : ℂ)) * Vᴴ :=
   ⟨_, (Matrix.IsHermitian.eigenvectorUnitary hX.1).2, _, hX.eigenvalues_pos, spec_eq hX.1⟩
 
 end
@@ -135,8 +139,8 @@ theorem exists_factor_of_posDef {Y : Mat} (hY : Y.PosDef) :
   set s : Fin d → ℝ := fun i => Real.sqrt (hH.eigenvalues i) with hs'
   have hpos : ∀ i, 0 < hH.eigenvalues i := hY.eigenvalues_pos
   have hs0 : ∀ i, s i ≠ 0 := fun i => (Real.sqrt_pos.2 (hpos i)).ne'
-  have hPP : P * star P = 1 := mem_unitaryGroup_iff.mp hH.eigenvectorUnitary.2
-  have hPP' : star P * P = 1 := mem_unitaryGroup_iff'.mp hH.eigenvectorUnitary.2
+  have hPP : P * Pᴴ = 1 := mul_conjTranspose_self_of_mem_unitaryGroup hH.eigenvectorUnitary.2
+  have hPP' : Pᴴ * P = 1 := conjTranspose_mul_self_of_mem_unitaryGroup hH.eigenvectorUnitary.2
   refine ⟨P * diagonal (fun i => ((s i : ℝ) : ℂ)), ?_, ?_⟩
   · rw [conjTranspose_mul, diagonal_conjTranspose]
     have hd : star (fun i => ((s i : ℝ) : ℂ)) = fun i => ((s i : ℝ) : ℂ) := by
@@ -147,16 +151,16 @@ theorem exists_factor_of_posDef {Y : Mat} (hY : Y.PosDef) :
       rw [diagonal_mul_diagonal]
       congr 1; funext i
       rw [← Complex.ofReal_mul, hs', Real.mul_self_sqrt (hpos i).le]
-    calc Y = P * diagonal (fun i => ((hH.eigenvalues i : ℝ) : ℂ)) * star P := spec_eq hH
-      _ = _ := by rw [← hdd]; simp only [Matrix.mul_assoc]; rfl
-  · refine isUnit_det_of_right_inverse (B := diagonal (fun i => (((s i)⁻¹ : ℝ) : ℂ)) * star P) ?_
+    calc Y = P * diagonal (fun i => ((hH.eigenvalues i : ℝ) : ℂ)) * Pᴴ := spec_eq hH
+      _ = _ := by rw [← hdd]; simp only [Matrix.mul_assoc]
+  · refine isUnit_det_of_right_inverse (B := diagonal (fun i => (((s i)⁻¹ : ℝ) : ℂ)) * Pᴴ) ?_
     have : diagonal (fun i => ((s i : ℝ) : ℂ)) * diagonal (fun i => (((s i)⁻¹ : ℝ) : ℂ)) = 1 := by
       rw [diagonal_mul_diagonal, ← diagonal_one]
       congr 1; funext i
       rw [← Complex.ofReal_mul, mul_inv_cancel₀ (hs0 i), Complex.ofReal_one]
-    calc P * diagonal (fun i => ((s i : ℝ) : ℂ)) * (diagonal (fun i => (((s i)⁻¹ : ℝ) : ℂ)) * star P)
+    calc P * diagonal (fun i => ((s i : ℝ) : ℂ)) * (diagonal (fun i => (((s i)⁻¹ : ℝ) : ℂ)) * Pᴴ)
         = P * (diagonal (fun i => ((s i : ℝ) : ℂ)) * diagonal (fun i => (((s i)⁻¹ : ℝ) : ℂ))) *
-            star P := by simp only [Matrix.mul_assoc]
+            Pᴴ := by simp only [Matrix.mul_assoc]
       _ = 1 := by rw [this, Matrix.mul_one, hPP]
 
 end
@@ -170,16 +174,16 @@ local notation "Mat" => Matrix (Fin d) (Fin d) ℂ
 /-! ## Diagonal algebra in a fixed unitary frame -/
 
 /-- `U diag(x) U*` for a real vector `x` -/
-def conjDiag (U : Mat) (x : Fin d → ℝ) : Mat := U * diagonal (fun i => ((x i : ℝ) : ℂ)) * star U
+def conjDiag (U : Mat) (x : Fin d → ℝ) : Mat := U * diagonal (fun i => ((x i : ℝ) : ℂ)) * Uᴴ
 
 /-- `conjDiag U` is multiplicative: `(U diag x U*)(U diag y U*) = U diag(x y) U*` for unitary `U` -/
 theorem conjDiag_mul_conjDiag {U : Mat} (hU : U ∈ unitaryGroup (Fin d) ℂ) (x y : Fin d → ℝ) :
     Rqc.conjDiag U x * Rqc.conjDiag U y = Rqc.conjDiag U (fun i => x i * y i) := by
-  have h : star U * U = 1 := mem_unitaryGroup_iff'.mp hU
+  have h : Uᴴ * U = 1 := conjTranspose_mul_self_of_mem_unitaryGroup hU
   unfold Rqc.conjDiag
-  calc U * diagonal (fun i => ((x i : ℝ) : ℂ)) * star U * (U * diagonal (fun i => ((y i : ℝ) : ℂ)) * star U)
-      = U * diagonal (fun i => ((x i : ℝ) : ℂ)) * (star U * U) * diagonal (fun i => ((y i : ℝ) : ℂ))
-          * star U := by simp only [Matrix.mul_assoc]
+  calc U * diagonal (fun i => ((x i : ℝ) : ℂ)) * Uᴴ * (U * diagonal (fun i => ((y i : ℝ) : ℂ)) * Uᴴ)
+      = U * diagonal (fun i => ((x i : ℝ) : ℂ)) * (Uᴴ * U) * diagonal (fun i => ((y i : ℝ) : ℂ))
+          * Uᴴ := by simp only [Matrix.mul_assoc]
     _ = _ := by
       rw [h, Matrix.mul_one, Matrix.mul_assoc U, diagonal_mul_diagonal]
       congr 3; funext i; push_cast; ring
@@ -187,7 +191,7 @@ theorem conjDiag_mul_conjDiag {U : Mat} (hU : U ∈ unitaryGroup (Fin d) ℂ) (x
 /-- `tr(U diag x U*) = Σ xᵢ` for unitary `U` -/
 theorem trace_conjDiag {U : Mat} (hU : U ∈ unitaryGroup (Fin d) ℂ) (x : Fin d → ℝ) :
     (Rqc.conjDiag U x).trace = ((∑ i, x i : ℝ) : ℂ) := by
-  have h : star U * U = 1 := mem_unitaryGroup_iff'.mp hU
+  have h : Uᴴ * U = 1 := conjTranspose_mul_self_of_mem_unitaryGroup hU
   unfold Rqc.conjDiag
   rw [trace_mul_comm, ← Matrix.mul_assoc, h, Matrix.one_mul, trace_diagonal]
   push_cast; rfl
@@ -195,8 +199,8 @@ theorem trace_conjDiag {U : Mat} (hU : U ∈ unitaryGroup (Fin d) ℂ) (x : Fin 
 /-- `U diag(x) U*` is Hermitian for real `x` -/
 theorem conjTranspose_conjDiag (U : Mat) (x : Fin d → ℝ) : (Rqc.conjDiag U x)ᴴ = Rqc.conjDiag U x := by
   unfold Rqc.conjDiag
-  rw [conjTranspose_mul, conjTranspose_mul, diagonal_conjTranspose, Matrix.star_eq_conjTranspose,
-    conjTranspose_conjTranspose, Matrix.mul_assoc]
+  rw [conjTranspose_mul, conjTranspose_mul, diagonal_conjTranspose, conjTranspose_conjTranspose,
+    Matrix.mul_assoc]
   have : (star fun i => ((x i : ℝ) : ℂ)) = fun i => ((x i : ℝ) : ℂ) := by
     funext i; simp
   rw [this]
@@ -204,8 +208,8 @@ theorem conjTranspose_conjDiag (U : Mat) (x : Fin d → ℝ) : (Rqc.conjDiag U x
 /-- `U diag(x) U* + c = U diag(x + c) U*` for unitary `U` -/
 theorem conjDiag_add_smul_one {U : Mat} (hU : U ∈ unitaryGroup (Fin d) ℂ) (x : Fin d → ℝ) (c : ℝ) :
     Rqc.conjDiag U x + (c : ℂ) • (1 : Mat) = Rqc.conjDiag U (fun i => x i + c) := by
-  have h : U * star U = 1 := mem_unitaryGroup_iff.mp hU
-  have e : (c : ℂ) • (1 : Mat) = U * diagonal (fun _ => (c : ℂ)) * star U := by
+  have h : U * Uᴴ = 1 := mul_conjTranspose_self_of_mem_unitaryGroup hU
+  have e : (c : ℂ) • (1 : Mat) = U * diagonal (fun _ => (c : ℂ)) * Uᴴ := by
     rw [← smul_one_eq_diagonal, Matrix.mul_smul, Matrix.mul_one, Matrix.smul_mul, h]
   unfold Rqc.conjDiag
   rw [e, ← Matrix.add_mul, ← Matrix.mul_add, diagonal_add]
@@ -251,7 +255,7 @@ theorem real_smul_eq (s : ℝ) (X : Mat) : s • X = (s : ℂ) • X := by
 
 /-- `U diag(1) U* = 1` for unitary `U` -/
 theorem conjDiag_one {U : Mat} (hU : U ∈ unitaryGroup (Fin d) ℂ) : Rqc.conjDiag U (fun _ => 1) = 1 := by
-  have h : U * star U = 1 := mem_unitaryGroup_iff.mp hU
+  have h : U * Uᴴ = 1 := mul_conjTranspose_self_of_mem_unitaryGroup hU
   unfold Rqc.conjDiag
   have : diagonal (fun _ : Fin d => (((1 : ℝ) : ℝ) : ℂ)) = 1 := by simp
   rw [this, Matrix.mul_one, h]
@@ -283,7 +287,7 @@ theorem diag_sqrt_sq {σ : Mat} (hσ : σ.PosSemidef) :
 theorem frame_mul_conjTranspose {σ : Mat} (hσ : σ.PosSemidef) : frame hσ * (frame hσ)ᴴ = σ := by
   unfold frame
   rw [conjTranspose_mul, Matrix.mul_assoc, ← Matrix.mul_assoc (diagonal _), diag_sqrt_sq hσ,
-    ← Matrix.mul_assoc, ← Matrix.star_eq_conjTranspose]
+    ← Matrix.mul_assoc]
   exact (Rqc.spec_eq hσ.1).symm
 
 /-- `Γ = F† F = diag λ` -/
@@ -291,7 +295,7 @@ theorem conjTranspose_frame_mul {σ : Mat} (hσ : σ.PosSemidef) :
     (frame hσ)ᴴ * frame hσ = diagonal (fun i => ((hσ.1.eigenvalues i : ℝ) : ℂ)) := by
   unfold frame
   have h1 : (hσ.1.eigenvectorUnitary : Mat)ᴴ * (hσ.1.eigenvectorUnitary : Mat) = 1 :=
-    mem_unitaryGroup_iff'.mp (hσ.1.eigenvectorUnitary).2
+    conjTranspose_mul_self_of_mem_unitaryGroup (hσ.1.eigenvectorUnitary).2
   rw [conjTranspose_mul, Matrix.mul_assoc, ← Matrix.mul_assoc _ (hσ.1.eigenvectorUnitary : Mat),
     h1, Matrix.one_mul, diagonal_conjTranspose, diagonal_mul_diagonal]
   congr 1; funext i

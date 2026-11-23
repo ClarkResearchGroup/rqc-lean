@@ -1,0 +1,313 @@
+import ExactEntropy.Variance.Spectral
+import ExactEntropy.Variance.AffSq
+import ExactEntropy.Variance.Telescope
+import RqcLean.Matrix.Frobenius
+import RqcLean.Channel.HaarStep
+import RqcLean.Matrix.AffSq
+import RqcLean.Matrix.Frame
+import RqcLean.Matrix.Loewner
+import RqcLean.Matrix.UnitaryInvariant
+
+/-!
+# One-step Loewner comparison and the Lipschitz bound (`log²` variance bound, step 3)
+
+Setting: `B Bᴴ = A = 1 + C`, `C` Hermitian with `−ε ⪯ C ⪯ ε` (explicit `PosSemidef` hypotheses
+as in `AffSq`), and `g u = F (HaarStep.step B u Y) = F (Bᴴ uᴴ Y u B)` for a spectral `F`.
+
+* `Rqc.abs_re_quad_le` : `|re ⟨x, E x⟩| ≤ hs E · ‖x‖²` (Cauchy–Schwarz; core, `RqcLean/Matrix/Loewner.lean`);
+* `quad_comm_bound` : for `R = uᴴ v`, `|re ⟨x, (R C Rᴴ − C) x⟩| ≤ min (2ε hs(u − v)) (2ε) · ‖x‖²`;
+* `loewner_A` / `step_loewner` : with `η = min (2ε hs(u − v)) (2ε) / (1 − ε)`,
+  `(1 − η) K(uAuᴴ)Kᴴ ⪯ K(vAvᴴ)Kᴴ ⪯ (1 + η) K(uAuᴴ)Kᴴ` for every `K`;
+* `step_swap` : `F (step B u Y) = F (Gᴴ (u A uᴴ) G)` when `Y = G Gᴴ` (the swap trick);
+* `g_lipschitz` : for `F` spectral with the abstract Loewner modulus
+  `X ≻ 0, 0 < a ≤ b, aX ⪯ Y ⪯ bX ⇒ |F X − F Y| ≤ (b/a − a/b)·M`,
+  `|g u − g v| ≤ 8εM / ((1 − ε)(1 − η_max²)) · hs(u − v)`, `η_max = 2ε/(1 − ε)`, for `Y ≻ 0`,
+  `3ε < 1`.  (With the plan's normalisation `½(b/a − a/b)·M'` this is `L = 4εM'/((1−ε)(1−η_max²))`.)
+* `g_phase` (with `star_mul_self_of_smul`: `v = z • u` for unitaries forces `|z| = 1`).
+
+Quadratic forms are `star x ⬝ᵥ (M *ᵥ x)` and Loewner order is explicit `PosSemidef` of differences.
+-/
+
+/-! **W3**: The quadratic-form toolkit and `exists_factor_of_posDef` moved to `RqcLean.Matrix.{Loewner,Frame}` (W3). -/
+
+open Rqc
+open Matrix
+open scoped ComplexOrder
+
+noncomputable section
+
+namespace Variance
+
+variable {d : ℕ}
+
+local notation "Mat" => Matrix (Fin d) (Fin d) ℂ
+
+/-! ## The commutator bound -/
+
+/-- `‖R C Rᴴ − C‖_HS ≤ 2ε ‖R − 1‖_HS` -/
+theorem hs_conj_sub_le {C R : Mat} {ε : ℝ} (hε0 : 0 ≤ ε) (hC : Cᴴ = C)
+    (hup : (ε • (1 : Mat) - C).PosSemidef) (hlo : (ε • (1 : Mat) + C).PosSemidef)
+    (hR : R ∈ unitaryGroup (Fin d) ℂ) :
+    hs (R * C * Rᴴ - C) ≤ 2 * ε * hs (R - 1) := by
+  have hR1 : R * Rᴴ = 1 := mul_conjTranspose_self_of_mem_unitaryGroup hR
+  have hEeq : R * C * Rᴴ - C = ((R - 1) * C - C * (R - 1)) * Rᴴ := by
+    simp only [Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_one, Matrix.one_mul, Matrix.mul_assoc, hR1]
+    abel
+  have hfE : Rqc.frobSq (R * C * Rᴴ - C) ≤ (2 * ε) ^ 2 * Rqc.frobSq (R - 1) := by
+    rw [hEeq, frobSq_mul_right (conjTranspose_mem_unitaryGroup hR)]
+    have hCe := spec_eq (show C.IsHermitian from hC)
+    have hVu := (Matrix.IsHermitian.eigenvectorUnitary (show C.IsHermitian from hC)).2
+    have hγ : ∀ i, |Matrix.IsHermitian.eigenvalues (show C.IsHermitian from hC) i| ≤ ε := by
+      intro i
+      have hd := diag_le_of_psd hVu (Matrix.IsHermitian.eigenvalues (show C.IsHermitian from hC))
+        ε (by rw [← hCe]; exact hup) i
+      have hd2 := diag_ge_of_psd hVu (Matrix.IsHermitian.eigenvalues (show C.IsHermitian from hC))
+        (-ε) (by
+          rw [← hCe]
+          have : C - (-ε) • (1 : Mat) = ε • (1 : Mat) + C := by
+            rw [neg_smul, sub_neg_eq_add, add_comm]
+          rw [this]; exact hlo) i
+      exact abs_le.mpr ⟨hd2, hd⟩
+    have := frobSq_comm_le hVu hγ (R - 1)
+    rw [← hCe] at this
+    exact this
+  rw [hs, hs]
+  calc Real.sqrt (Rqc.frobSq (R * C * Rᴴ - C))
+      ≤ Real.sqrt ((2 * ε) ^ 2 * Rqc.frobSq (R - 1)) := Real.sqrt_le_sqrt hfE
+    _ = 2 * ε * Real.sqrt (Rqc.frobSq (R - 1)) := by
+        rw [Real.sqrt_mul (sq_nonneg _), Real.sqrt_sq (by linarith)]
+
+/-- `|re ⟨y, C y⟩| ≤ ε ‖y‖²` -/
+theorem abs_re_quad_C {C : Mat} {ε : ℝ}
+    (hup : (ε • (1 : Mat) - C).PosSemidef) (hlo : (ε • (1 : Mat) + C).PosSemidef)
+    (y : Fin d → ℂ) : |(star y ⬝ᵥ (C *ᵥ y)).re| ≤ ε * Rqc.vecNormSq y := by
+  have h1 := re_quad_nonneg hup y
+  have h2 := re_quad_nonneg hlo y
+  rw [re_quad_sub, re_quad_smul, re_quad_one] at h1
+  rw [re_quad_add, re_quad_smul, re_quad_one] at h2
+  exact abs_le.mpr ⟨by linarith, by linarith⟩
+
+/-- The one-step quadratic-form bound, general unitary `R`. -/
+theorem quad_comm_bound_R {C R : Mat} {ε : ℝ} (hε0 : 0 ≤ ε) (hC : Cᴴ = C)
+    (hup : (ε • (1 : Mat) - C).PosSemidef) (hlo : (ε • (1 : Mat) + C).PosSemidef)
+    (hR : R ∈ unitaryGroup (Fin d) ℂ) (x : Fin d → ℂ) :
+    |(star x ⬝ᵥ ((R * C * Rᴴ - C) *ᵥ x)).re| ≤ min (2 * ε * hs (R - 1)) (2 * ε) * Rqc.vecNormSq x := by
+  rw [min_mul_of_nonneg _ _ (vecNormSq_nonneg x)]
+  refine le_min ?_ ?_
+  · exact (abs_re_quad_le _ x).trans
+      (mul_le_mul_of_nonneg_right (hs_conj_sub_le hε0 hC hup hlo hR) (vecNormSq_nonneg x))
+  · have hRR : Rᴴᴴ * Rᴴ = 1 := by
+      rw [conjTranspose_conjTranspose]; exact mul_conjTranspose_self_of_mem_unitaryGroup hR
+    have e1 : (star x ⬝ᵥ ((R * C * Rᴴ) *ᵥ x)).re = (star (Rᴴ *ᵥ x) ⬝ᵥ (C *ᵥ (Rᴴ *ᵥ x))).re := by
+      rw [← quad_congr, conjTranspose_conjTranspose]
+    have h1 := abs_re_quad_C hup hlo (Rᴴ *ᵥ x)
+    have h2 := abs_re_quad_C hup hlo x
+    rw [vecNormSq_mulVec_of_isometry hRR, ← e1] at h1
+    rw [re_quad_sub]
+    have := abs_sub _ _ |>.trans (add_le_add h1 h2)
+    linarith
+
+/-- **`quad_comm_bound`**: for unitaries `u, v` and `R = uᴴ v`,
+`|re ⟨x, (R C Rᴴ − C) x⟩| ≤ min (2ε hs(u − v)) (2ε) ‖x‖²`. -/
+theorem quad_comm_bound {C u v : Mat} {ε : ℝ} (hε0 : 0 ≤ ε) (hC : Cᴴ = C)
+    (hup : (ε • (1 : Mat) - C).PosSemidef) (hlo : (ε • (1 : Mat) + C).PosSemidef)
+    (hu : u ∈ unitaryGroup (Fin d) ℂ) (hv : v ∈ unitaryGroup (Fin d) ℂ) (x : Fin d → ℂ) :
+    |(star x ⬝ᵥ (((uᴴ * v) * C * (uᴴ * v)ᴴ - C) *ᵥ x)).re| ≤
+      min (2 * ε * hs (u - v)) (2 * ε) * Rqc.vecNormSq x := by
+  have := quad_comm_bound_R hε0 hC hup hlo (mul_mem (conjTranspose_mem_unitaryGroup hu) hv) x
+  rwa [hs_conj_sub hu] at this
+
+/-! ## Loewner comparison -/
+
+/-- `(1 − η) A ⪯ R A Rᴴ ⪯ (1 + η) A`, `η = min (2ε hs(R − 1)) (2ε) / (1 − ε)`. -/
+theorem loewner_A {C R : Mat} {ε : ℝ} (hε0 : 0 ≤ ε) (hε1 : ε < 1) (hC : Cᴴ = C)
+    (hup : (ε • (1 : Mat) - C).PosSemidef) (hlo : (ε • (1 : Mat) + C).PosSemidef)
+    (hR : R ∈ unitaryGroup (Fin d) ℂ) :
+    (R * (1 + C) * Rᴴ - (1 - min (2 * ε * hs (R - 1)) (2 * ε) / (1 - ε)) • (1 + C)).PosSemidef ∧
+    ((1 + min (2 * ε * hs (R - 1)) (2 * ε) / (1 - ε)) • (1 + C) - R * (1 + C) * Rᴴ).PosSemidef := by
+  set m := min (2 * ε * hs (R - 1)) (2 * ε) with hm
+  set η := m / (1 - ε) with hη
+  have h1ε : 0 < 1 - ε := by linarith
+  have hηm : η * (1 - ε) = m := by rw [hη]; field_simp
+  have hm0 : 0 ≤ m := le_min (mul_nonneg (by linarith) (hs_nonneg _)) (by linarith)
+  have hη0 : 0 ≤ η := div_nonneg hm0 h1ε.le
+  have hA : (1 + C).IsHermitian := by
+    show (1 + C)ᴴ = 1 + C
+    rw [conjTranspose_add, conjTranspose_one, hC]
+  have hRA : (R * (1 + C) * Rᴴ).IsHermitian := isHermitian_mul_mul_conjTranspose R hA
+  have hRR : R * Rᴴ = 1 := mul_conjTranspose_self_of_mem_unitaryGroup hR
+  have hRAe : R * (1 + C) * Rᴴ = 1 + R * C * Rᴴ := by
+    rw [Matrix.mul_add, Matrix.add_mul, Matrix.mul_one, hRR]
+  have hAq : ∀ x, (1 - ε) * Rqc.vecNormSq x ≤ (star x ⬝ᵥ ((1 + C) *ᵥ x)).re := by
+    intro x
+    have := re_quad_nonneg hlo x
+    rw [re_quad_add, re_quad_smul, re_quad_one] at this
+    rw [re_quad_add, re_quad_one]; linarith
+  have hE := fun x => quad_comm_bound_R hε0 hC hup hlo hR x
+  have hsa : IsSelfAdjoint (1 - η) := IsSelfAdjoint.all _
+  have hsb : IsSelfAdjoint (1 + η) := IsSelfAdjoint.all _
+  constructor
+  · refine psd_of_re (hRA.sub (hA.smul hsa)) fun x => ?_
+    have e : R * (1 + C) * Rᴴ - (1 - η) • (1 + C) = (R * C * Rᴴ - C) + η • (1 + C) := by
+      rw [hRAe, sub_smul, one_smul]; abel
+    rw [e, re_quad_add, re_quad_smul]
+    have h1 := (abs_le.mp (hE x)).1
+    rw [← hm] at h1
+    have h2 := mul_le_mul_of_nonneg_left (hAq x) hη0
+    have h3 : η * ((1 - ε) * Rqc.vecNormSq x) = m * Rqc.vecNormSq x := by rw [← hηm]; ring
+    linarith
+  · refine psd_of_re ((hA.smul hsb).sub hRA) fun x => ?_
+    have e : (1 + η) • (1 + C) - R * (1 + C) * Rᴴ = η • (1 + C) - (R * C * Rᴴ - C) := by
+      rw [hRAe, add_smul, one_smul]; abel
+    rw [e, re_quad_sub, re_quad_smul]
+    have h1 := (abs_le.mp (hE x)).2
+    rw [← hm] at h1
+    have h2 := mul_le_mul_of_nonneg_left (hAq x) hη0
+    have h3 : η * ((1 - ε) * Rqc.vecNormSq x) = m * Rqc.vecNormSq x := by rw [← hηm]; ring
+    linarith
+
+/-- **`step_loewner`**: with `η = min (2ε hs(u − v)) (2ε) / (1 − ε)` and any `K`,
+`(1 − η) K(uAuᴴ)Kᴴ ⪯ K(vAvᴴ)Kᴴ ⪯ (1 + η) K(uAuᴴ)Kᴴ`, `A = 1 + C`. -/
+theorem step_loewner {C u v : Mat} {ε : ℝ} (hε0 : 0 ≤ ε) (hε1 : ε < 1) (hC : Cᴴ = C)
+    (hup : (ε • (1 : Mat) - C).PosSemidef) (hlo : (ε • (1 : Mat) + C).PosSemidef)
+    (hu : u ∈ unitaryGroup (Fin d) ℂ) (hv : v ∈ unitaryGroup (Fin d) ℂ) (K : Mat) :
+    (K * (v * (1 + C) * vᴴ) * Kᴴ -
+        (1 - min (2 * ε * hs (u - v)) (2 * ε) / (1 - ε)) • (K * (u * (1 + C) * uᴴ) * Kᴴ)).PosSemidef ∧
+    ((1 + min (2 * ε * hs (u - v)) (2 * ε) / (1 - ε)) • (K * (u * (1 + C) * uᴴ) * Kᴴ) -
+        K * (v * (1 + C) * vᴴ) * Kᴴ).PosSemidef := by
+  have hR : uᴴ * v ∈ unitaryGroup (Fin d) ℂ := mul_mem (conjTranspose_mem_unitaryGroup hu) hv
+  have hL := loewner_A hε0 hε1 hC hup hlo hR
+  rw [hs_conj_sub hu] at hL
+  set A := (1 + C) with hAdef
+  have huu : u * uᴴ = 1 := mul_conjTranspose_self_of_mem_unitaryGroup hu
+  have c1 : ∀ X : Mat, u * (uᴴ * X) = X := fun X => by rw [← Matrix.mul_assoc, huu, Matrix.one_mul]
+  have key : ∀ c : ℝ, (K * u) * ((uᴴ * v) * A * (uᴴ * v)ᴴ - c • A) * (K * u)ᴴ =
+      K * (v * A * vᴴ) * Kᴴ - c • (K * (u * A * uᴴ) * Kᴴ) := by
+    intro c
+    simp only [conjTranspose_mul, conjTranspose_conjTranspose, Matrix.mul_sub, Matrix.sub_mul,
+      Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_assoc, c1]
+  have key2 : ∀ c : ℝ, (K * u) * (c • A - (uᴴ * v) * A * (uᴴ * v)ᴴ) * (K * u)ᴴ =
+      c • (K * (u * A * uᴴ) * Kᴴ) - K * (v * A * vᴴ) * Kᴴ := by
+    intro c
+    simp only [conjTranspose_mul, conjTranspose_conjTranspose, Matrix.mul_sub, Matrix.sub_mul,
+      Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_assoc, c1]
+  exact ⟨key _ ▸ hL.1.mul_mul_conjTranspose_same (K * u),
+    key2 _ ▸ hL.2.mul_mul_conjTranspose_same (K * u)⟩
+
+/-! ## The swap trick -/
+
+/-- `F (step B u Y) = F (Gᴴ (u A uᴴ) G)` for spectral `F`, `Y = G Gᴴ`, `A = B Bᴴ`. -/
+theorem step_swap {F : Mat → ℝ} (hF : IsSpectral F) (B G : Mat) (u : Rqc.UG d) :
+    F (HaarStep.step B u (G * Gᴴ)) = F (Gᴴ * ((u : Mat) * (B * Bᴴ) * (u : Mat)ᴴ) * G) := by
+  have h := hF.swap (Bᴴ * (u : Mat)ᴴ * G)
+  have e1 : HaarStep.step B u (G * Gᴴ) = (Bᴴ * (u : Mat)ᴴ * G) * (Bᴴ * (u : Mat)ᴴ * G)ᴴ := by
+    rw [step_eq]
+    simp only [conjTranspose_mul, conjTranspose_conjTranspose, Matrix.mul_assoc]
+  have e2 : (Bᴴ * (u : Mat)ᴴ * G)ᴴ * (Bᴴ * (u : Mat)ᴴ * G) =
+      Gᴴ * ((u : Mat) * (B * Bᴴ) * (u : Mat)ᴴ) * G := by
+    simp only [conjTranspose_mul, conjTranspose_conjTranspose, Matrix.mul_assoc]
+  rw [e1, h, e2]
+
+/-! ## The Lipschitz bound -/
+
+/-- the elementary real inequality behind `g_lipschitz` -/
+theorem ratio_bound {η ε h M : ℝ} (hM : 0 ≤ M) (hη0 : 0 ≤ η) (hε0 : 0 ≤ ε) (hε3 : 3 * ε < 1)
+    (hηm : η ≤ 2 * ε / (1 - ε)) (hηh : η ≤ 2 * ε * h / (1 - ε)) :
+    ((1 + η) / (1 - η) - (1 - η) / (1 + η)) * M ≤
+      8 * ε * M / ((1 - ε) * (1 - (2 * ε / (1 - ε)) ^ 2)) * h := by
+  have h1ε : 0 < 1 - ε := by linarith
+  set ηm := 2 * ε / (1 - ε) with hηmdef
+  have hηm1 : ηm < 1 := by rw [hηmdef, div_lt_one h1ε]; linarith
+  have hηm0 : 0 ≤ ηm := div_nonneg (by linarith) h1ε.le
+  have hD : 0 < 1 - ηm ^ 2 := by nlinarith
+  have e : (1 + η) / (1 - η) - (1 - η) / (1 + η) = 4 * η / (1 - η ^ 2) := by
+    have : (1 - η) ≠ 0 := by linarith
+    have : (1 - η ^ 2) ≠ 0 := by nlinarith
+    field_simp; ring
+  rw [e]
+  calc 4 * η / (1 - η ^ 2) * M ≤ 4 * η / (1 - ηm ^ 2) * M := by
+        gcongr
+    _ ≤ 4 * (2 * ε * h / (1 - ε)) / (1 - ηm ^ 2) * M := by gcongr
+    _ = 8 * ε * M / ((1 - ε) * (1 - ηm ^ 2)) * h := by
+        field_simp
+        ring
+
+/-- **`g_lipschitz`** (abstract modulus). `F` spectral with the Loewner modulus
+`X ≻ 0, 0 < a ≤ b, aX ⪯ Y ⪯ bX ⇒ |F X − F Y| ≤ (b/a − a/b)·M`; `B Bᴴ = 1 + C`, `−ε ⪯ C ⪯ ε`,
+`3ε < 1`, `Y ≻ 0`. Then `g u = F (step B u Y)` is `L`-Lipschitz in `hs`,
+`L = 8εM / ((1 − ε)(1 − η_max²))`, `η_max = 2ε/(1 − ε)`. -/
+theorem g_lipschitz {F : Mat → ℝ} (hF : IsSpectral F) {M : ℝ} (hM : 0 ≤ M)
+    (hmod : ∀ X Y : Mat, ∀ a b : ℝ, X.PosDef → 0 < a → a ≤ b →
+      (Y - a • X).PosSemidef → (b • X - Y).PosSemidef → |F X - F Y| ≤ (b / a - a / b) * M)
+    {B C : Mat} {ε : ℝ} (hε0 : 0 ≤ ε) (hε3 : 3 * ε < 1) (hC : Cᴴ = C) (hBB : B * Bᴴ = 1 + C)
+    (hup : (ε • (1 : Mat) - C).PosSemidef) (hlo : (ε • (1 : Mat) + C).PosSemidef)
+    {Y : Mat} (hY : Y.PosDef) (u v : Rqc.UG d) :
+    |F (HaarStep.step B u Y) - F (HaarStep.step B v Y)| ≤
+      8 * ε * M / ((1 - ε) * (1 - (2 * ε / (1 - ε)) ^ 2)) * hs ((u : Mat) - (v : Mat)) := by
+  have hε1 : ε < 1 := by linarith
+  have h1ε : 0 < 1 - ε := by linarith
+  obtain ⟨G, rfl, hG⟩ := exists_factor_of_posDef hY
+  rw [step_swap hF, step_swap hF, hBB]
+  -- the comparison, with `K = Gᴴ`
+  have hL := step_loewner hε0 hε1 hC hup hlo u.2 v.2 Gᴴ
+  rw [conjTranspose_conjTranspose] at hL
+  set m := min (2 * ε * hs ((u : Mat) - (v : Mat))) (2 * ε) with hm
+  set η := m / (1 - ε) with hη
+  have hm0 : 0 ≤ m := le_min (mul_nonneg (by linarith) (hs_nonneg _)) (by linarith)
+  have hη0 : 0 ≤ η := div_nonneg hm0 h1ε.le
+  have hηm : η ≤ 2 * ε / (1 - ε) := div_le_div_of_nonneg_right (min_le_right _ _) h1ε.le
+  have hηh : η ≤ 2 * ε * hs ((u : Mat) - (v : Mat)) / (1 - ε) :=
+    div_le_div_of_nonneg_right (min_le_left _ _) h1ε.le
+  have hη1 : η < 1 := by
+    refine lt_of_le_of_lt hηm ?_
+    rw [div_lt_one h1ε]; linarith
+  -- positive definiteness of `X_u`
+  have hAdet : IsUnit B.det := by
+    have hApd : (1 + C).PosDef := by
+      have e : 1 + C = (1 - ε) • (1 : Mat) + (ε • (1 : Mat) + C) := by
+        rw [sub_smul, one_smul]; abel
+      rw [e]
+      exact (PosDef.one.smul h1ε).add_posSemidef hlo
+    have hdet := hApd.det_pos
+    rw [← hBB, det_mul, det_conjTranspose] at hdet
+    rw [isUnit_iff_ne_zero]
+    intro h0
+    rw [h0, zero_mul] at hdet
+    exact lt_irrefl _ hdet
+  have hXpd : (Gᴴ * ((u : Mat) * (1 + C) * (u : Mat)ᴴ) * G).PosDef := by
+    have e : Gᴴ * ((u : Mat) * (1 + C) * (u : Mat)ᴴ) * G =
+        (Bᴴ * (u : Mat)ᴴ * G)ᴴ * (Bᴴ * (u : Mat)ᴴ * G) := by
+      rw [← hBB]
+      simp only [conjTranspose_mul, conjTranspose_conjTranspose, Matrix.mul_assoc]
+    rw [e]
+    refine PosDef.conjTranspose_mul_self _ (mulVec_injective_iff_isUnit.2 ?_)
+    rw [isUnit_iff_isUnit_det, det_mul, det_mul, det_conjTranspose]
+    have hu1 : IsUnit ((u : Mat)ᴴ).det :=
+      isUnit_det_of_right_inverse (conjTranspose_mul_self_of_mem_unitaryGroup u.2)
+    exact (hAdet.star.mul hu1).mul hG
+  have hab : 1 - η ≤ 1 + η := by linarith
+  have h := hmod _ _ (1 - η) (1 + η) hXpd (by linarith) hab hL.1 hL.2
+  exact h.trans (ratio_bound hM hη0 hε0 hε3 hηm hηh)
+
+/-! ## Phase invariance and continuity -/
+
+/-- **`g_phase`**: `step B (z u) Y = step B u Y` for `|z| = 1`, hence `g (z u) = g u`. -/
+theorem step_phase (B Y : Mat) {z : ℂ} (hz : star z * z = 1) (u w : Rqc.UG d)
+    (hw : (w : Mat) = z • (u : Mat)) : HaarStep.step B w Y = HaarStep.step B u Y := by
+  rw [step_eq, step_eq, hw, Matrix.conjTranspose_smul]
+  simp only [Matrix.smul_mul, Matrix.mul_smul, smul_smul, mul_comm z, hz, one_smul]
+
+/-- two unitaries proportional by `z` have `|z| = 1` (`d > 0`) -/
+theorem star_mul_self_of_smul {u v : Rqc.UG d} {z : ℂ} (hd : 0 < d)
+    (h : (v : Mat) = z • (u : Mat)) : star z * z = 1 := by
+  have hv : (v : Mat)ᴴ * (v : Mat) = 1 := conjTranspose_mul_self_of_mem_unitaryGroup v.2
+  have hu : (u : Mat)ᴴ * (u : Mat) = 1 := conjTranspose_mul_self_of_mem_unitaryGroup u.2
+  rw [h, Matrix.conjTranspose_smul, Matrix.smul_mul, Matrix.mul_smul, smul_smul, hu] at hv
+  have := congrFun (congrFun hv ⟨0, hd⟩) ⟨0, hd⟩
+  simpa using this
+
+theorem g_phase (F : Mat → ℝ) (B Y : Mat) {z : ℂ} (hz : star z * z = 1) (u w : Rqc.UG d)
+    (hw : (w : Mat) = z • (u : Mat)) : F (HaarStep.step B w Y) = F (HaarStep.step B u Y) := by
+  rw [step_phase B Y hz u w hw]
+
+end Variance
