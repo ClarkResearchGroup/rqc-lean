@@ -1,5 +1,5 @@
 name = "rqc_lean"
-defaultTargets = ["RqcLean", "ExactEntropy", "EntropyRates", "Noisy", "PcgLean", "BrickworkGap", "BrauerLevels", "NewEigenvalues"]
+defaultTargets = ["RqcLean", "ExactEntropy", "EntropyRates", "Noisy", "PcgLean", "BrickworkGap", "BrauerLevels", "NewEigenvalues", "StrongDesign"]
 
 # NOTE: ExactEntropy was developed against Lean 4.34.0-rc2 / Mathlib 403547f,
 # PcgLean against Mathlib v4.34.0. Unified here on the ExactEntropy pin; all five libraries
@@ -10,7 +10,7 @@ defaultTargets = ["RqcLean", "ExactEntropy", "EntropyRates", "Noisy", "PcgLean",
 [[require]]
 name = "mathlib"
 git = "https://github.com/leanprover-community/mathlib4"
-rev = "403547f"
+rev = "v4.34.1"
 
 [[lean_lib]]
 name = "RqcLean"
@@ -48,6 +48,11 @@ srcDir = "HigherMoment"
 [[lean_lib]]
 name = "NewEigenvalues"
 srcDir = "HigherMoment"
+
+# Note "Strong additive-error 2-designs" (SecondMoment/StrongDesign/note/strong_additive.md, depth_proofs.md).
+[[lean_lib]]
+name = "StrongDesign"
+srcDir = "SecondMoment"
 
 # Side project, not on the main line of the repo: relative-error equilibration in connected blocks.
 # Not a default target: `lake build BlockEquilibration`.

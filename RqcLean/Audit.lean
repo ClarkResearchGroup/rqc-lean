@@ -586,3 +586,13 @@ import RqcLean
 #print axioms Rqc.penrose_exists_of_isHermitian
 #print axioms Rqc.isPenroseInverse_inv
 #print axioms Rqc.isPenroseInverse_iff_of_isUnit
+#print axioms Rqc.sum_weyl_mul_star
+#print axioms Rqc.trace_conjTranspose_weyl_mul
+#print axioms Rqc.sum_pauliStr_mul_star
+#print axioms Rqc.trace_conjTranspose_pauliStr_mul
+#print axioms Rqc.sum_pauliStr_mul_mul_conjTranspose
+#print axioms Rqc.eq_pauliStr_expansion
+#print axioms Rqc.integral_conj_PXQ
+#print axioms Rqc.integral_conj_basis
+#print axioms Rqc.integral_cj_basis
+#print axioms Rqc.entrywise_integral_lift_kron

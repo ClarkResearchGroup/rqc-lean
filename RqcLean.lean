@@ -20,6 +20,7 @@ import RqcLean.Haar.Conj
 import RqcLean.Haar.DiagMoments
 import RqcLean.Haar.Index
 import RqcLean.Haar.MatrixIntegral
+import RqcLean.Haar.PauliTwirl
 import RqcLean.Haar.Poincare.Coupling
 import RqcLean.Haar.Poincare.Defs
 import RqcLean.Haar.Poincare.Main
@@ -63,6 +64,7 @@ import RqcLean.Matrix.SpecSum
 import RqcLean.Matrix.SpecSumDeriv
 import RqcLean.Matrix.TracePower
 import RqcLean.Matrix.UnitaryInvariant
+import RqcLean.Matrix.Weyl
 import RqcLean.Probability.CauchySchwarz
 import RqcLean.Probability.Integrable
 import RqcLean.Probability.Minkowski
@@ -80,9 +82,3 @@ import RqcLean.Spectral.PartitionPivots
 import RqcLean.Spectral.Pieri
 import RqcLean.Spectral.PowerSums
 import RqcLean.Spectral.Psi
-
-/-!
-# RqcLean: moments of Haar-random unitary circuits (core library)
-
-Umbrella file; imports every core module except `RqcLean.Audit`.
--/

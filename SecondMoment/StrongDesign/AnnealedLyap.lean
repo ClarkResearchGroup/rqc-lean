@@ -1,0 +1,194 @@
+import StrongDesign.RandomEdgeStatement
+import StrongDesign.Coins
+
+/-!
+# Lyapunov bounds for the annealed voter model
+
+The annealed voter `annVoter q w = ∑_e w_e · voterGate q e` (`RandomEdgeStatement.lean`) is a Markov kernel on
+subsets of `Fin n` with the absorbed sets `∅`, `univ` fixed.
+
+## Main results (namespace `StrongDesign`)
+
+* `annVoter_apply_sum`: the one-step formula
+  `∑_D annVoter q w V D * F D = ∑_e w_e * (if IsConflict V e then p F(V ∪ e) + (1 - p) F(V \ e) else F V)`.
+* `annVoter_apply_sum_card`: for `F D = G |D|`, the same equals `G s + cutW w V * (p G(s+1) + (1-p) G(s-1) - G s)`,
+  `s = |V|`.
+* `annVoter_nonneg`, `annVoter_row_sum`, `annVoter_absorbed`, `annVoter_pow_nonneg`.
+* `abarFrom_le_of_lyap`: if `F ≥ 0` vanishes on absorbed sets, `∑_D annVoter V D F D ≤ r F V` for non-absorbed `V`
+  and `Fmin ≤ F V` there (`Fmin > 0`), then `abarFrom q w T V ≤ F V / Fmin * r ^ T`.
+-/
+
+open Finset
+
+noncomputable section
+
+namespace StrongDesign
+
+variable {n : ℕ} {q : ℕ} {w : Edge n → ℝ}
+
+theorem annVoter_apply (q : ℕ) (w : Edge n → ℝ) (V D : Finset (Fin n)) :
+    annVoter q w V D = ∑ e, w e * voterGate q e V D := by
+  simp [annVoter, Matrix.sum_apply, Matrix.smul_apply]
+
+theorem voterGate_nonneg (q : ℕ) (e : Edge n) (V D : Finset (Fin n)) : 0 ≤ voterGate q e V D := by
+  rw [Coins.voterGate_eq]
+  have h1 := Coins.coefP_nonneg q
+  have h2 := Coins.one_sub_coefP_nonneg q
+  split_ifs <;> positivity
+
+theorem annVoter_nonneg (hw : ∀ e, 0 ≤ w e) (V D : Finset (Fin n)) : 0 ≤ annVoter q w V D := by
+  rw [annVoter_apply]
+  exact Finset.sum_nonneg fun e _ => mul_nonneg (hw e) (voterGate_nonneg q e V D)
+
+/-- One step of the annealed voter applied to a function. -/
+theorem annVoter_apply_sum (q : ℕ) (w : Edge n → ℝ) (V : Finset (Fin n)) (F : Finset (Fin n) → ℝ) :
+    ∑ D, annVoter q w V D * F D = ∑ e, w e *
+      (if IsConflict V e then
+        coefP q * F (insert e.1.1 (insert e.1.2 V)) + (1 - coefP q) * F ((V.erase e.1.1).erase e.1.2)
+       else F V) := by
+  calc ∑ D, annVoter q w V D * F D
+      = ∑ D, ∑ e, w e * (voterGate q e V D * F D) := by
+        refine Finset.sum_congr rfl fun D _ => ?_
+        rw [annVoter_apply, Finset.sum_mul]
+        exact Finset.sum_congr rfl fun e _ => by ring
+    _ = ∑ e, w e * ∑ D, voterGate q e V D * F D := by
+        rw [Finset.sum_comm]
+        exact Finset.sum_congr rfl fun e _ => by rw [Finset.mul_sum]
+    _ = _ := by
+        refine Finset.sum_congr rfl fun e _ => ?_
+        rw [Coins.voterGate_sum]
+        by_cases h : IsConflict V e
+        · simp only [h, ↓reduceIte, Coins.step_true h, Coins.step_false h]
+        · simp only [h, ↓reduceIte, Coins.step_of_not_conflict h]
+          ring
+
+theorem annVoter_row_sum (hw : ∑ e, w e = 1) (V : Finset (Fin n)) : ∑ D, annVoter q w V D = 1 := by
+  have := annVoter_apply_sum q w V (fun _ => 1)
+  simp only [mul_one] at this
+  rw [this]
+  calc ∑ e, w e * (if IsConflict V e then coefP q + (1 - coefP q) else 1) = ∑ e, w e := by
+        refine Finset.sum_congr rfl fun e _ => ?_
+        split_ifs <;> ring
+    _ = 1 := hw
+
+/-- Absorbed sets are fixed by the annealed voter. -/
+theorem annVoter_absorbed (hw : ∑ e, w e = 1) {V : Finset (Fin n)} (hV : Absorbed V) (D : Finset (Fin n)) :
+    annVoter q w V D = if D = V then 1 else 0 := by
+  rw [annVoter_apply]
+  have : ∀ e, voterGate q e V D = if D = V then 1 else 0 := by
+    intro e
+    rw [Coins.voterGate_eq, Coins.step_of_absorbed hV, Coins.step_of_absorbed hV]
+    by_cases h : D = V <;> simp [h]
+  simp_rw [this, ← Finset.sum_mul, hw, one_mul]
+
+theorem annVoter_pow_nonneg (hw : ∀ e, 0 ≤ w e) (T : ℕ) (V D : Finset (Fin n)) :
+    0 ≤ (annVoter q w ^ T) V D := by
+  induction T generalizing V with
+  | zero => rw [pow_zero, Matrix.one_apply]; split_ifs <;> norm_num
+  | succ T ih =>
+    rw [pow_succ', Matrix.mul_apply]
+    exact Finset.sum_nonneg fun D' _ => mul_nonneg (annVoter_nonneg hw _ _) (ih _)
+
+/-- Cardinalities after a conflict gate. -/
+theorem card_conflict {V : Finset (Fin n)} {e : Edge n} (h : IsConflict V e) :
+    (insert e.1.1 (insert e.1.2 V)).card = V.card + 1 ∧
+      ((V.erase e.1.1).erase e.1.2).card + 1 = V.card := by
+  rcases h with ⟨h1, h2⟩ | ⟨h1, h2⟩
+  · constructor
+    · rw [Finset.insert_eq_of_mem (Finset.mem_insert_of_mem h1), Finset.card_insert_of_notMem h2]
+    · rw [Finset.erase_eq_of_notMem (a := e.1.2) (by simp [h2]), Finset.card_erase_add_one h1]
+  · constructor
+    · rw [Finset.insert_eq_of_mem h2, Finset.card_insert_of_notMem h1]
+    · rw [Finset.erase_eq_of_notMem (a := e.1.1) h1, Finset.card_erase_add_one h2]
+
+/-- One step of the annealed voter applied to a function of the cardinality. -/
+theorem annVoter_apply_sum_card (hw : ∑ e, w e = 1) (V : Finset (Fin n)) (G : ℕ → ℝ) :
+    ∑ D, annVoter q w V D * G D.card = G V.card +
+      cutW w V * (coefP q * G (V.card + 1) + (1 - coefP q) * G (V.card - 1) - G V.card) := by
+  rw [annVoter_apply_sum]
+  have key : ∀ e, w e * (if IsConflict V e then
+        coefP q * G (insert e.1.1 (insert e.1.2 V)).card +
+          (1 - coefP q) * G ((V.erase e.1.1).erase e.1.2).card
+       else G V.card) = w e * G V.card + w e * (if IsConflict V e then
+        coefP q * G (V.card + 1) + (1 - coefP q) * G (V.card - 1) - G V.card else 0) := by
+    intro e
+    by_cases h : IsConflict V e
+    · obtain ⟨h1, h2⟩ := card_conflict h
+      have : ((V.erase e.1.1).erase e.1.2).card = V.card - 1 := by omega
+      simp only [h, ↓reduceIte, h1, this]
+      ring
+    · simp [h]
+  simp_rw [key]
+  rw [Finset.sum_add_distrib, ← Finset.sum_mul, hw, one_mul, cutW, Finset.sum_mul, Finset.sum_filter]
+  simp_rw [mul_ite, mul_zero]
+
+/-- Key estimate: the Lyapunov inequality propagates to all powers. -/
+theorem annVoter_pow_lyap {F : Finset (Fin n) → ℝ} {r : ℝ} (hr : 0 ≤ r) (hw : ∀ e, 0 ≤ w e)
+    (hsum : ∑ e, w e = 1) (hF0 : ∀ V, Absorbed V → F V = 0)
+    (hlyap : ∀ V, ¬ Absorbed V → ∑ D, annVoter q w V D * F D ≤ r * F V) (T : ℕ) (V : Finset (Fin n)) :
+    ∑ D, (annVoter q w ^ T) V D * F D ≤ r ^ T * F V := by
+  have hl : ∀ V, ∑ D, annVoter q w V D * F D ≤ r * F V := by
+    intro V
+    by_cases hV : Absorbed V
+    · have : ∑ D, annVoter q w V D * F D = F V := by
+        simp_rw [annVoter_absorbed hsum hV]
+        simp
+      rw [this, hF0 V hV]; simp
+    · exact hlyap V hV
+  induction T generalizing V with
+  | zero => simp [Matrix.one_apply]
+  | succ T ih =>
+    have hnn : ∀ D', 0 ≤ annVoter q w V D' := fun D' => annVoter_nonneg hw V D'
+    calc ∑ D, (annVoter q w ^ (T + 1)) V D * F D
+        = ∑ D', annVoter q w V D' * ∑ D, (annVoter q w ^ T) D' D * F D := by
+          simp_rw [pow_succ', Matrix.mul_apply, Finset.sum_mul, Finset.mul_sum]
+          rw [Finset.sum_comm]
+          exact Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ => by ring
+      _ ≤ ∑ D', annVoter q w V D' * (r ^ T * F D') :=
+          Finset.sum_le_sum fun D' _ => mul_le_mul_of_nonneg_left (ih D') (hnn D')
+      _ = r ^ T * ∑ D', annVoter q w V D' * F D' := by
+          rw [Finset.mul_sum]
+          exact Finset.sum_congr rfl fun _ _ => by ring
+      _ ≤ r ^ T * (r * F V) := mul_le_mul_of_nonneg_left (hl V) (pow_nonneg hr T)
+      _ = r ^ (T + 1) * F V := by ring
+
+/-- Lyapunov bound for the annealed voter: if `F ≥ 0` vanishes on absorbed sets, contracts by `r` in expectation at
+every non-absorbed set, and `F ≥ Fmin > 0` on non-absorbed sets, then `ᾱ_V(T) ≤ F(V)/Fmin · r^T`. -/
+theorem abarFrom_le_of_lyap {F : Finset (Fin n) → ℝ} {r Fmin : ℝ} (hw : ∀ e, 0 ≤ w e) (hsum : ∑ e, w e = 1)
+    (hF : ∀ V, 0 ≤ F V) (hF0 : ∀ V, Absorbed V → F V = 0)
+    (hlyap : ∀ V, ¬ Absorbed V → ∑ D, annVoter q w V D * F D ≤ r * F V)
+    (hFmin : 0 < Fmin) (hmin : ∀ V, ¬ Absorbed V → Fmin ≤ F V) (T : ℕ) (V : Finset (Fin n)) :
+    abarFrom q w T V ≤ F V / Fmin * r ^ T := by
+  by_cases hex : ∃ V0 : Finset (Fin n), ¬ Absorbed V0
+  · obtain ⟨V0, hV0⟩ := hex
+    have hr : 0 ≤ r := by
+      by_contra hneg
+      push Not at hneg
+      have h1 : 0 ≤ ∑ D, annVoter q w V0 D * F D :=
+        Finset.sum_nonneg fun D _ => mul_nonneg (annVoter_nonneg hw _ _) (hF D)
+      have h2 := hlyap V0 hV0
+      have h3 := hmin V0 hV0
+      nlinarith
+    have hG := annVoter_pow_lyap hr hw hsum hF0 hlyap T V
+    calc abarFrom q w T V
+        ≤ ∑ D ∈ Finset.univ.filter (fun D => ¬ Absorbed D), (annVoter q w ^ T) V D * (F D / Fmin) := by
+          refine Finset.sum_le_sum fun D hD => ?_
+          have hD' : ¬ Absorbed D := (Finset.mem_filter.1 hD).2
+          have : 1 ≤ F D / Fmin := by rw [le_div_iff₀ hFmin]; linarith [hmin D hD']
+          nlinarith [annVoter_pow_nonneg (q := q) hw T V D]
+      _ ≤ ∑ D, (annVoter q w ^ T) V D * (F D / Fmin) :=
+          Finset.sum_le_sum_of_subset_of_nonneg (Finset.filter_subset _ _) fun D _ _ =>
+            mul_nonneg (annVoter_pow_nonneg hw T V D) (div_nonneg (hF D) hFmin.le)
+      _ = (∑ D, (annVoter q w ^ T) V D * F D) / Fmin := by
+          rw [Finset.sum_div]
+          exact Finset.sum_congr rfl fun _ _ => by ring
+      _ ≤ r ^ T * F V / Fmin := div_le_div_of_nonneg_right hG hFmin.le
+      _ = F V / Fmin * r ^ T := by ring
+  · push Not at hex
+    have : abarFrom q w T V = 0 := by
+      unfold abarFrom
+      refine Finset.sum_eq_zero fun D hD => ?_
+      exact absurd (hex D) (Finset.mem_filter.1 hD).2
+    rw [this, hF0 V (hex V)]; simp
+
+end StrongDesign

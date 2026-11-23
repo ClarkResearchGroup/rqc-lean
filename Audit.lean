@@ -12,6 +12,7 @@ import BrauerLevels.Generic.ClosedForm
 import BrauerLevels.SmallQ.Count
 import BrauerLevels.SmallQ.Generic
 import NewEigenvalues
+import StrongDesign
 
 /-!
 # Axiom audit (projects)
@@ -872,3 +873,33 @@ carry a `#print axioms` line in its own file, plus the PcgLean headline theorems
 #print axioms NewEigenvalues.hDerivRatio
 #print axioms NewEigenvalues.quasiConvexH
 #print axioms NewEigenvalues.assemblyPiece
+
+-- StrongDesign (notes SecondMoment/StrongDesign/note/*.md; statements in Statement.lean, DepthStatement.lean, GridStatement.lean, UnifiedStatement.lean, RandomEdgeStatement.lean)
+#print axioms StrongDesign.theorem1Mixed
+#print axioms StrongDesign.theorem1Same
+#print axioms StrongDesign.haarPauliTwirl
+#print axioms StrongDesign.circuitPauliTwirl
+#print axioms StrongDesign.supportLumping
+#print axioms StrongDesign.theorem2
+#print axioms StrongDesign.theorem3a
+#print axioms StrongDesign.corollary3a
+#print axioms StrongDesign.corollary3aNumeric
+#print axioms StrongDesign.theorem3b
+#print axioms StrongDesign.corollary3b
+#print axioms StrongDesign.theorem3b'
+#print axioms StrongDesign.theorem4
+#print axioms StrongDesign.gridBrickwork
+#print axioms StrongDesign.lemmaA
+#print axioms StrongDesign.omegaDegree
+#print axioms StrongDesign.annealedReduction
+#print axioms StrongDesign.theoremU
+#print axioms StrongDesign.lemmaBa
+#print axioms StrongDesign.lemmaBb
+#print axioms StrongDesign.theoremUTau
+#print axioms StrongDesign.theoremUSparsestTau
+#print axioms StrongDesign.propR1
+#print axioms StrongDesign.propR4
+#print axioms StrongDesign.completeK1
+#print axioms StrongDesign.completeK1Tau
+#print axioms StrongDesign.theoremW
+#print axioms StrongDesign.theoremWTau

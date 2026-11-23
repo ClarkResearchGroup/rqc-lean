@@ -1,0 +1,85 @@
+# StrongDesign
+
+Lean formalization of the notes *Strong additive-error 2-designs: exact reduction and depth bounds*
+(`note/strong_additive.md`, Sections 0–3) and *detailed proofs for formalization (Theorems 3a, 3b, 4)*
+(`note/depth_proofs.md`), and the follow-ups *One Lyapunov function for the voter bound on every graph* (`note/unified.md`)
+and *Strong additive 2-designs when edges are sampled i.i.d.* (`note/random_edges.md`), all 2026-11-22.
+
+Status (2026-11-22): every Prop of the five Statement files is proved; all print
+`[propext, Classical.choice, Quot.sound]` (`lake build Audit`, or `scripts/leancheck.sh` on a file with the
+`#print axioms` lines). Sections 6–9 of the first note (star counterexample, numerics, open problems) are not
+formalized.
+
+## Statement files (audit surface; Mathlib only)
+
+| File | Props |
+|---|---|
+| `Statement.lean` | `HaarPauliTwirl`, `CircuitPauliTwirl` (Lemmas 1–2), `Theorem1Mixed` (best mixed-type advantage is exactly `τ(S)` or `τ(S^rev)`, attained), `Theorem1Same` (relative error bounds same-type experiments), `SupportLumping`, `Theorem2` (`α/(2n) − q^{−2n} ≤ τ ≤ ∑_y α_y ≤ n α`) |
+| `DepthStatement.lean` | `Theorem3a` (`α ≤ q^{n−1−|V|} η^R`), `Corollary3a`, `Corollary3aNumeric` (`R ≥ 3.11(n−2) + 4.49 log(1/tol)`), `Theorem3b` (`R ≥ 54Σ_f + 14b + 2H(b) + 3 ⇒ α ≤ 191 n e^{−0.15b}`), `Corollary3b` (`R ≥ 54Σ_f + 97 log(n/tol) + 510 ⇒ α ≤ tol`), `Theorem3b'`, `Theorem4` (`α ≤ 2 λ^{diam}(1−c)^R`, `c = c(q, Δ, mult)`, existential) |
+| `UnifiedStatement.lean` | `LemmaA` (one conflict decreases `ψ = 1/(m₀ + M_o)` by `c k_o(j)/(m₀+M)²`, every centre), `OmegaDegree` (`Ω_o ≤ 1 + Δ/(λ−Δ+1)`), `TheoremW` (`R` blocks each firing every edge of `G`, extra `G`-gates anywhere: `α ≤ Ω² λ^{diam}(1−ρ)^R`), `TheoremWTau` (explicit threshold for `τ(S), τ(S^rev) ≤ ε`, maximum degree `Δ < q² + 1`) |
+| `RandomEdgeStatement.lean` | i.i.d. edges: `AnnealedReduction` (mixed advantage `≤ ∑_y ᾱ_y(T)`), `TheoremU` (`ᾱ ≤ Ω² λ^{diam}(1−cκ)^T`), `LemmaBa`, `LemmaBb` (two bounds on `κ`), `TheoremUTau` (bounded degree), `TheoremUSparsestTau` (`λ = 1`, sparsest cut), `PropR1`, `PropR4`, `CompleteK1`, `CompleteK1Tau` (complete graph, `q = 2`, `n ≥ 107`: `T ≥ (n−1)(3 log n + log(1/ε) + 6.3)`) |
+| `GridStatement.lean` | `GridBrickwork`: on the `L × L` grid, `R ≥ 756 L + 97 log(L⁴/ε) + 510` windows that each fire every grid edge give `τ(S), τ(S^rev) ≤ ε` |
+
+`Proof.lean` proves each Prop `Foo` by a theorem `foo` (`theorem1Mixed`, `theorem2`, `gridBrickwork`, …; the depth
+theorems are proved in `Theorem3a.lean`, `Theorem3b.lean`, `Theorem4.lean`).
+
+## Modelling choices
+
+- Sites `Fin n`, register basis `Fin n → Fin q`; a schedule is `S : Fin L → Edge n` (ordered pairs of distinct
+  sites) in firing order, `U = U_L ⋯ U_1`, gates i.i.d. Haar on `U(q²)`.
+- An experiment has an ancilla type `α`, a state `ρ`, a unitary `V` between the two queries and a two-outcome effect
+  `E`; the advantage is `|E_S tr(E σ_U) − E_Haar tr(E σ_U)|`. The sup over `E` is the trace distance, so no trace norm
+  is needed.
+- Relative error (`RelErr`) is stated as Loewner bounds on the Choi matrix `E[vec(U⊗U) vec(U⊗U)†]`.
+- The voter model is a matrix product of one-gate kernels (`voterKernel`); `Coins.lean` rewrites it as an expectation
+  over gate coins, `Theorem3bRun.lean` as one over conflict-indexed coins (Lemma I).
+
+## Layout
+
+| Files | Content |
+|---|---|
+| `Basic` | probability instances, continuity of the circuit, integrability |
+| `GateTwirl`, `CircuitTwirl` | Lemma 1 on two sites, the pair kernel, Lemma 2 |
+| `Mixed*` (14 files) | Theorem 1, mixed types: four base cases and complex conjugation of experiments |
+| `SameTypes` | Theorem 1, same types |
+| `Lumping`, `SuppDefs` | `K_S` lumps onto supports; `τ = tauSupp` |
+| `Marks`, `Voter` | graphical representation, duality (3.1), the sandwich of Theorem 2 |
+| `Coins`, `Theorem3a` | coin model, window factorization, Theorem 3a |
+| `Theorem3b{Run,Bands,Tail,Path}`, `Theorem3b` | Lemmas I and 3, band count, exponential tail bounds, Theorems 3b, 3b' |
+| `Theorem4{Graph,Acct,Ign,Const}`, `Theorem4` | BFS weights, accounting, ignition, the Lyapunov function |
+| `GridIso`, `GridMatch`, `GridProof` | grid edge isoperimetry, matchings, `Σ_f ≤ 14 L`, 2D brickwork |
+| `UnifiedLemmaA`, `OmegaDegree` | Lemma A and the weight API; sphere sizes and the volume bound |
+| `BfsTree`, `BfsMatch` | breadth-first tree, tops and entries, subtree weights, matchings of tree edges |
+| `TheoremWCharge`, `TheoremW` | expected gain along a gate list, charging of a matching, Theorem W |
+| `Annealed`, `AnnealedLyap` | the i.i.d. ensemble as an average over schedules, Lyapunov lemma for the annealed voter |
+| `TheoremU`, `LemmaBb`, `ProofRandomEdge` | Theorem U, Lemma B, explicit corollaries |
+| `PropR`, `CompleteK1` | Propositions R1, R4; the complete-graph bound K1 |
+
+Core additions: `RqcLean/Matrix/Weyl.lean` (Weyl/Pauli basis), `RqcLean/Haar/PauliTwirl.lean` (Haar twirl in an
+orthogonal unitary basis, lift to an extra tensor factor).
+
+## Deviations from the notes
+
+- Theorem 3b does not use Hoeffding's inequality: an exponential Markov bound with slope 0.3 gives the same
+  constants. Corollary 3b uses `log 191 ≤ 5.28`.
+- Theorem 4 uses `N₁ = mult·Δ·(Δ+1)^{j₁}` (the note allows any `n`-independent bound) and any `j₁` with `d(j₁) ≤ 1/2`.
+- Theorem 1 mixed: the four non-base type pairs come from complex conjugation of the experiment, not from transposition
+  of the ensemble.
+- The `L × L` grid corollary is new (not in the notes); it uses an elementary isoperimetric bound
+  `|∂A| ≥ √(min(|A|, n−|A|)/2)` instead of Bollobás–Leader. Its constant 756 is about 1000 times the numerical value
+  (fixation after about 0.67 L windows).
+
+- `AnnealedReduction` is an upper bound, not the identity `ε_mix(E_T) = max TV(K̄^T(P, ·), uniform)` of
+  `random_edges.md`: that identity needs every site to be touched, which fails with positive probability. The bound
+  `≤ ∑_y ᾱ_y` holds for every schedule (an untouched site `y` has `α_y = 1`).
+- Theorem W: the gain per conflict is bounded with `(m₀ + Ω_o)²` for the minimising centre `o` (the note writes
+  `m₀ + M ≤ m₀ + Ω_o`; with `Ω_max` the factors do not cancel). The stated `ρ` is unchanged.
+
+## Not formalized
+
+The weak theorem (`ε_rel` after `O(log(n/ε))` windows) is an input of Section 7 and is not proved here; `Theorem1Same`
+takes `RelErr` as a hypothesis. Theorem 3b's corollaries for `D`-dimensional grids and expanders (need Bollobás–Leader
+and random-graph expansion), the growth version of Theorem 4, and Section 6 (star counterexample) are not formalized. From `random_edges.md`: R2, R3 (birth–death comparison),
+the same-type results R5 and K2 (they go through the sign chain of `theta_channel.md`), the exact values and the cutoff
+conjecture. From `unified.md`: the per-graph numerical corollaries (path, binary tree) are instances of
+`TheoremUTau` / `TheoremWTau` and are not stated separately.
