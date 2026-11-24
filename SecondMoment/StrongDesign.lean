@@ -19,9 +19,11 @@ import StrongDesign.GridIso
 import StrongDesign.GridMatch
 import StrongDesign.GridProof
 import StrongDesign.GridStatement
+import StrongDesign.HypercubeWall
 import StrongDesign.LemmaBb
 import StrongDesign.Lumping
 import StrongDesign.Marks
+import StrongDesign.MatchingLayer
 import StrongDesign.MixedAlg
 import StrongDesign.MixedBell
 import StrongDesign.MixedBound
@@ -62,6 +64,12 @@ import StrongDesign.Theorem4Const
 import StrongDesign.Theorem4Graph
 import StrongDesign.Theorem4Ign
 import StrongDesign.TheoremU
+import StrongDesign.TheoremV
+import StrongDesign.TheoremVBlock
+import StrongDesign.TheoremVCor
+import StrongDesign.TheoremVHypercube
+import StrongDesign.TheoremVMatch
+import StrongDesign.TheoremVStatement
 import StrongDesign.TheoremW
 import StrongDesign.TheoremWCharge
 import StrongDesign.UnifiedLemmaA
