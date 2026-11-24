@@ -59,3 +59,7 @@ import StrongDesign.TheoremWCharge
 import StrongDesign.UnifiedLemmaA
 import StrongDesign.UnifiedStatement
 import StrongDesign.Voter
+import StrongDesign.Wall
+import StrongDesign.WallBasic
+import StrongDesign.WallProof
+import StrongDesign.WallStatement

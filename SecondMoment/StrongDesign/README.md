@@ -5,7 +5,7 @@ Lean formalization of the notes *Strong additive-error 2-designs: exact reductio
 (`note/depth_proofs.md`), and the follow-ups *One Lyapunov function for the voter bound on every graph* (`note/unified.md`)
 and *Strong additive 2-designs when edges are sampled i.i.d.* (`note/random_edges.md`), all 2026-11-22.
 
-Status (2026-11-24): every Prop of the six Statement files is proved; all print
+Status (2026-11-24): every Prop of the seven Statement files is proved; all print
 `[propext, Classical.choice, Quot.sound]` (`lake build Audit`, or `scripts/leancheck.sh` on a file with the
 `#print axioms` lines). Sections 6–9 of the first note (star counterexample, numerics, open problems) are not
 formalized.
@@ -19,6 +19,7 @@ formalized.
 | `UnifiedStatement.lean` | `LemmaA` (one conflict decreases `ψ = 1/(m₀ + M_o)` by `c k_o(j)/(m₀+M)²`, every centre), `OmegaDegree` (`Ω_o ≤ 1 + Δ/(λ−Δ+1)`), `TheoremW` (`R` blocks each firing every edge of `G`, extra `G`-gates anywhere: `α ≤ Ω² λ^{diam}(1−ρ)^R`), `TheoremWTau` (explicit threshold for `τ(S), τ(S^rev) ≤ ε`, maximum degree `Δ < q² + 1`) |
 | `RandomEdgeStatement.lean` | i.i.d. edges: `AnnealedReduction` (mixed advantage `≤ ∑_y ᾱ_y(T)`), `TheoremU` (`ᾱ ≤ Ω² λ^{diam}(1−cκ)^T`), `LemmaBa`, `LemmaBb` (two bounds on `κ`), `TheoremUTau` (bounded degree), `TheoremUSparsestTau` (`λ = 1`, sparsest cut), `PropR1`, `PropR4`, `CompleteK1`, `CompleteK1Tau` (complete graph, `q = 2`, `n ≥ 107`: `T ≥ (n−1)(3 log n + log(1/ε) + 6.3)`) |
 | `StrongStatement.lean` | all four query-type pairs at once: `SameTypeWindows` (`R ≥ (2/log((q+1)²/(4q)))(log n + log(1/ε))` connected windows bound every same-type experiment, through `BlockEquilibration.designCorollary`), `StrongDesignTheorem` (`R ≥ 54Σ_f + 97 log(n²/ε) + 510` windows with matching bound `f`), `StrongDesignUniversal` (any windows, `R ≥ 3.11(n−2) + 4.49 log(n/ε)` and the same-type count), `StrongDesignGrid` (hypotheses of `GridBrickwork`), `StrongDesignBoundedDegree` (hypotheses of `TheoremWTau` and the same-type count): every two-query experiment has advantage `≤ ε` |
+| `WallStatement.lean` | the profile as an invariant of the architecture (`note/wall_profile.md`): `minConf` (fewest conflicts on any voter path through a block), `wallCost` (both orientations), `wallProfile`, `wallTime`; `WallTheorem` (blocks that are windows, `R ≥ 27·wallTime + 97 log(n/η) + 510` ⇒ `α ≤ η`), `WallMatching` (`wallTime ≤ 2Σ_f`, so it contains Corollary 3b), `WallTimeLe` (`wallTime ≤ ⌊n/2⌋`), `StrongDesignWall` (`R ≥ 27·wallTime + 97 log(n²/ε) + 510` ⇒ every experiment `≤ ε`) |
 | `GridStatement.lean` | `GridBrickwork`: on the `L × L` grid, `R ≥ 756 L + 97 log(L⁴/ε) + 510` windows that each fire every grid edge give `τ(S), τ(S^rev) ≤ ε` |
 
 `Proof.lean` proves each Prop `Foo` by a theorem `foo` (`theorem1Mixed`, `theorem2`, `gridBrickwork`, …; the depth
@@ -57,6 +58,7 @@ theorems are proved in `Theorem3a.lean`, `Theorem3b.lean`, `Theorem4.lean`).
 | `PropR`, `CompleteK1` | Propositions R1, R4; the complete-graph bound K1 |
 | `BridgeBEWindows`, `BridgeBE` | schedules, windows, gate and global Haar measures and the Choi matrix of `BlockEquilibration` matched with ours; `RelErr` from `designCorollary` |
 | `StrongAssembly`, `ProofStrong` | the four strong-design theorems |
+| `WallBasic`, `WallProof`, `Wall` | minimum conflicts along paths, Theorem 3b with per-window conflict bounds, the wall theorems |
 
 Core additions: `RqcLean/Matrix/Weyl.lean` (Weyl/Pauli basis), `RqcLean/Haar/PauliTwirl.lean` (Haar twirl in an
 orthogonal unitary basis, lift to an extra tensor factor).
@@ -77,6 +79,10 @@ orthogonal unitary basis, lift to an extra tensor factor).
   `≤ ∑_y ᾱ_y` holds for every schedule (an untouched site `y` has `α_y = 1`).
 - Theorem W: the gain per conflict is bounded with `(m₀ + Ω_o)²` for the minimising centre `o` (the note writes
   `m₀ + M ≤ m₀ + Ω_o`; with `Ω_max` the factors do not cancel). The stated `ρ` is unchanged.
+
+- Wall profile: the note's Sections 1–3, which define the wall cost `m_W(A)`, were not available; `minConf` is the
+  least number of conflicts on any voter path through the block, which reproduces the note's constant 27. The spectral
+  lower bound on the profile and the block-free remark (`τ_S`) are not formalized.
 
 ## Not formalized
 
