@@ -116,13 +116,13 @@ theorem posSemidef_measurePrepare {R : Type} [Fintype R] [DecidableEq R]
   exact ((Qop_posSemidef σ).submatrix _).kronecker (coeffMat_posSemidef hq τ hX)
 
 /-- The matrix of `posSemidef_measurePrepare`. -/
-private def mp {R : Type} (X : Matrix ((Basis n q × Basis n q) × R) ((Basis n q × Basis n q) × R) ℂ)
+def mp {R : Type} (X : Matrix ((Basis n q × Basis n q) × R) ((Basis n q × Basis n q) × R) ℂ)
     (w : Config n → Config n → ℝ) :
     Matrix ((Basis n q × Basis n q) × R) ((Basis n q × Basis n q) × R) ℂ :=
   Matrix.of fun a b => ∑ τ, ∑ σ, ((w σ τ : ℂ) * qCoeff τ (block X a.2 b.2)) •
     Qop (q := q) σ (dblEquiv a.1) (dblEquiv b.1)
 
-private theorem mp_lin {R : Type}
+theorem mp_lin {R : Type}
     (X : Matrix ((Basis n q × Basis n q) × R) ((Basis n q × Basis n q) × R) ℂ) (c d : ℝ)
     (u v : Config n → Config n → ℝ) :
     (c : ℂ) • mp X u - (d : ℂ) • mp X v = mp X fun σ τ => c * u σ τ - d * v σ τ := by
@@ -158,7 +158,7 @@ private theorem twoCopyConj_eq {R : Type} [Fintype R] [DecidableEq R]
     Matrix.submatrix_mul_equiv]
   simp
 
-private theorem circuitMoment_eq {R : Type} [Fintype R] [DecidableEq R] (hq : 2 ≤ q)
+theorem circuitMoment_eq {R : Type} [Fintype R] [DecidableEq R] (hq : 2 ≤ q)
     {S : List (Gate n)} (hcov : ∀ k, ∃ e ∈ S, k = e.fst ∨ k = e.snd)
     (X : Matrix ((Basis n q × Basis n q) × R) ((Basis n q × Basis n q) × R) ℂ) :
     circuitMoment (q := q) S X = mp X (schedKernel (q : ℝ) S) := by
@@ -167,21 +167,21 @@ private theorem circuitMoment_eq {R : Type} [Fintype R] [DecidableEq R] (hq : 2 
     schedMoment_expansion hq hcov, mp, Matrix.sum_apply, Matrix.smul_apply]
 
 /-- The indicator-weighted kernel of the Haar moment. -/
-private def sectorKernel (q : ℝ) (σ τ : Config n) : ℝ :=
+def sectorKernel (q : ℝ) (σ τ : Config n) : ℝ :=
   if parity σ = parity τ then sectorWeight q τ else 0
 
-private theorem haarMoment_eq {R : Type} [Fintype R] [DecidableEq R] (hn : 1 ≤ n) (hq : 2 ≤ q)
+theorem haarMoment_eq {R : Type} [Fintype R] [DecidableEq R] (hn : 1 ≤ n) (hq : 2 ≤ q)
     (X : Matrix ((Basis n q × Basis n q) × R) ((Basis n q × Basis n q) × R) ℂ) :
     haarMoment X = mp X (sectorKernel (q : ℝ)) := by
   ext a b
   simp only [haarMoment, Matrix.of_apply, twoCopyConj_eq, globalMoment_expansion hn hq, mp,
     Matrix.sum_apply, Matrix.smul_apply, sectorKernel]
 
-private theorem sectorWeight_pos {q : ℝ} (hq : 1 < q) (τ : Config n) : 0 < sectorWeight q τ :=
+theorem sectorWeight_pos {q : ℝ} (hq : 1 < q) (τ : Config n) : 0 < sectorWeight q τ :=
   div_pos (piWeight_pos hq τ)
     (Finset.sum_pos (fun y _ => piWeight_pos hq y) ⟨τ, by simp⟩)
 
-private theorem sectorKernel_nonneg {q : ℝ} (hq : 1 < q) (σ τ : Config n) :
+theorem sectorKernel_nonneg {q : ℝ} (hq : 1 < q) (σ τ : Config n) :
     0 ≤ sectorKernel q σ τ := by
   unfold sectorKernel
   split_ifs

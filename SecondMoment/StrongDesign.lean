@@ -39,9 +39,12 @@ import StrongDesign.MixedZero
 import StrongDesign.OmegaDegree
 import StrongDesign.Proof
 import StrongDesign.ProofRandomEdge
+import StrongDesign.ProofRandomStrong
 import StrongDesign.ProofStrong
 import StrongDesign.PropR
 import StrongDesign.RandomEdgeStatement
+import StrongDesign.RandomSame
+import StrongDesign.RandomStrongStatement
 import StrongDesign.SameTypes
 import StrongDesign.Statement
 import StrongDesign.StrongAssembly
