@@ -3,6 +3,11 @@ import StrongDesign.AnnealedLyap
 import StrongDesign.Basic
 import StrongDesign.BfsMatch
 import StrongDesign.BfsTree
+import StrongDesign.BlockFree
+import StrongDesign.BlockFreeBands
+import StrongDesign.BlockFreeCross
+import StrongDesign.BlockFreePath
+import StrongDesign.BlockFreeStatement
 import StrongDesign.BridgeBE
 import StrongDesign.BridgeBEWindows
 import StrongDesign.CircuitTwirl
