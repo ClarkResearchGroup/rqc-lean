@@ -311,7 +311,7 @@ private theorem le_Zeq {q : ℝ} (hn : 2 ≤ n) (hq : 1 < q) {K : ℕ} (hK : 1 �
       have hp : 1 ≤ clusterCount D ω := numClasses_pos _
       have h2 : (2 : ℝ) ≤ clusterCount D ω := by
         exact_mod_cast (by omega : 2 ≤ clusterCount D ω)
-      rw [if_neg hc, mul_zero, sub_zero]
+      rw [ite_eq_right hc, mul_zero, sub_zero]
       exact le_mul_of_one_le_right hb (by simp only [c]; linarith)
   have hanti : Antitone c := by
     intro ω ω' hle
@@ -382,8 +382,8 @@ private theorem Zeq_parity (η : ℝ) (D : List (Fin n × Fin n)) {σ σ' : Conf
   unfold Zeq
   refine Finset.sum_congr rfl fun ω _ => ?_
   by_cases hc : clusterCount D ω = 1
-  · rw [if_pos hc, if_pos hc, clW_parity hc hp]
-  · rw [if_neg hc, if_neg hc]
+  · rw [ite_eq_left hc, ite_eq_left hc, clW_parity hc hp]
+  · rw [ite_eq_right hc, ite_eq_right hc]
 
 private theorem avgDir_const_mul' (R : List (Gate n)) (c : ℝ) (Φ : List (Fin n × Fin n) → ℝ) :
     avgDir R (fun D => c * Φ D) = c * avgDir R Φ := by

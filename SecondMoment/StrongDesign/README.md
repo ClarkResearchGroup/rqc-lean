@@ -5,7 +5,7 @@ Lean formalization of the notes *Strong additive-error 2-designs: exact reductio
 (`note/depth_proofs.md`), and the follow-ups *One Lyapunov function for the voter bound on every graph* (`note/unified.md`)
 and *Strong additive 2-designs when edges are sampled i.i.d.* (`note/random_edges.md`), all 2026-11-22.
 
-Status (2026-11-22): every Prop of the five Statement files is proved; all print
+Status (2026-11-24): every Prop of the six Statement files is proved; all print
 `[propext, Classical.choice, Quot.sound]` (`lake build Audit`, or `scripts/leancheck.sh` on a file with the
 `#print axioms` lines). Sections 6–9 of the first note (star counterexample, numerics, open problems) are not
 formalized.
@@ -18,6 +18,7 @@ formalized.
 | `DepthStatement.lean` | `Theorem3a` (`α ≤ q^{n−1−|V|} η^R`), `Corollary3a`, `Corollary3aNumeric` (`R ≥ 3.11(n−2) + 4.49 log(1/tol)`), `Theorem3b` (`R ≥ 54Σ_f + 14b + 2H(b) + 3 ⇒ α ≤ 191 n e^{−0.15b}`), `Corollary3b` (`R ≥ 54Σ_f + 97 log(n/tol) + 510 ⇒ α ≤ tol`), `Theorem3b'`, `Theorem4` (`α ≤ 2 λ^{diam}(1−c)^R`, `c = c(q, Δ, mult)`, existential) |
 | `UnifiedStatement.lean` | `LemmaA` (one conflict decreases `ψ = 1/(m₀ + M_o)` by `c k_o(j)/(m₀+M)²`, every centre), `OmegaDegree` (`Ω_o ≤ 1 + Δ/(λ−Δ+1)`), `TheoremW` (`R` blocks each firing every edge of `G`, extra `G`-gates anywhere: `α ≤ Ω² λ^{diam}(1−ρ)^R`), `TheoremWTau` (explicit threshold for `τ(S), τ(S^rev) ≤ ε`, maximum degree `Δ < q² + 1`) |
 | `RandomEdgeStatement.lean` | i.i.d. edges: `AnnealedReduction` (mixed advantage `≤ ∑_y ᾱ_y(T)`), `TheoremU` (`ᾱ ≤ Ω² λ^{diam}(1−cκ)^T`), `LemmaBa`, `LemmaBb` (two bounds on `κ`), `TheoremUTau` (bounded degree), `TheoremUSparsestTau` (`λ = 1`, sparsest cut), `PropR1`, `PropR4`, `CompleteK1`, `CompleteK1Tau` (complete graph, `q = 2`, `n ≥ 107`: `T ≥ (n−1)(3 log n + log(1/ε) + 6.3)`) |
+| `StrongStatement.lean` | all four query-type pairs at once: `SameTypeWindows` (`R ≥ (2/log((q+1)²/(4q)))(log n + log(1/ε))` connected windows bound every same-type experiment, through `BlockEquilibration.designCorollary`), `StrongDesignTheorem` (`R ≥ 54Σ_f + 97 log(n²/ε) + 510` windows with matching bound `f`), `StrongDesignUniversal` (any windows, `R ≥ 3.11(n−2) + 4.49 log(n/ε)` and the same-type count), `StrongDesignGrid` (hypotheses of `GridBrickwork`), `StrongDesignBoundedDegree` (hypotheses of `TheoremWTau` and the same-type count): every two-query experiment has advantage `≤ ε` |
 | `GridStatement.lean` | `GridBrickwork`: on the `L × L` grid, `R ≥ 756 L + 97 log(L⁴/ε) + 510` windows that each fire every grid edge give `τ(S), τ(S^rev) ≤ ε` |
 
 `Proof.lean` proves each Prop `Foo` by a theorem `foo` (`theorem1Mixed`, `theorem2`, `gridBrickwork`, …; the depth
@@ -54,6 +55,8 @@ theorems are proved in `Theorem3a.lean`, `Theorem3b.lean`, `Theorem4.lean`).
 | `Annealed`, `AnnealedLyap` | the i.i.d. ensemble as an average over schedules, Lyapunov lemma for the annealed voter |
 | `TheoremU`, `LemmaBb`, `ProofRandomEdge` | Theorem U, Lemma B, explicit corollaries |
 | `PropR`, `CompleteK1` | Propositions R1, R4; the complete-graph bound K1 |
+| `BridgeBEWindows`, `BridgeBE` | schedules, windows, gate and global Haar measures and the Choi matrix of `BlockEquilibration` matched with ours; `RelErr` from `designCorollary` |
+| `StrongAssembly`, `ProofStrong` | the four strong-design theorems |
 
 Core additions: `RqcLean/Matrix/Weyl.lean` (Weyl/Pauli basis), `RqcLean/Haar/PauliTwirl.lean` (Haar twirl in an
 orthogonal unitary basis, lift to an extra tensor factor).
@@ -77,8 +80,7 @@ orthogonal unitary basis, lift to an extra tensor factor).
 
 ## Not formalized
 
-The weak theorem (`ε_rel` after `O(log(n/ε))` windows) is an input of Section 7 and is not proved here; `Theorem1Same`
-takes `RelErr` as a hypothesis. Theorem 3b's corollaries for `D`-dimensional grids and expanders (need Bollobás–Leader
+Theorem 3b's corollaries for `D`-dimensional grids and expanders (need Bollobás–Leader
 and random-graph expansion), the growth version of Theorem 4, and Section 6 (star counterexample) are not formalized. From `random_edges.md`: R2, R3 (birth–death comparison),
 the same-type results R5 and K2 (they go through the sign chain of `theta_channel.md`), the exact values and the cutoff
 conjecture. From `unified.md`: the per-graph numerical corollaries (path, binary tree) are instances of

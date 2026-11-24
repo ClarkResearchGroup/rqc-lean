@@ -55,7 +55,7 @@ name = "StrongDesign"
 srcDir = "SecondMoment"
 
 # Side project, not on the main line of the repo: relative-error equilibration in connected blocks.
-# Not a default target: `lake build BlockEquilibration`.
+# Not a default target: `lake build BlockEquilibration` (built anyway as a dependency of StrongDesign).
 [[lean_lib]]
 name = "BlockEquilibration"
 srcDir = "SecondMoment"

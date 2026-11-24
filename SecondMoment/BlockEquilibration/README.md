@@ -1,7 +1,8 @@
 # BlockEquilibration
 
-Side project, not part of the main line of this repo: it is outside the default `lake build` targets
-and outside the top-level `Audit.lean`.
+Side project. It is not itself a default `lake build` target, but `StrongDesign` imports it (the relative-error bound
+`designCorollary` gives the same-type half of the strong 2-design theorems, `StrongDesign/BridgeBE.lean`), so the
+default build compiles it; its own axioms are printed by `lake build BlockEquilibrationAudit`.
 
 Lean proof of the draft *Relative-error equilibration in logarithmically many connected blocks*
 (31 October 2026): `q > 1`, a schedule with `K` disjoint connected windows, and `δ = (n-2) θ^K < 1`

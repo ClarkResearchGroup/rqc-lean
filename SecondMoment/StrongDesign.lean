@@ -3,6 +3,8 @@ import StrongDesign.AnnealedLyap
 import StrongDesign.Basic
 import StrongDesign.BfsMatch
 import StrongDesign.BfsTree
+import StrongDesign.BridgeBE
+import StrongDesign.BridgeBEWindows
 import StrongDesign.CircuitTwirl
 import StrongDesign.Coins
 import StrongDesign.CompleteK1
@@ -32,10 +34,13 @@ import StrongDesign.MixedZero
 import StrongDesign.OmegaDegree
 import StrongDesign.Proof
 import StrongDesign.ProofRandomEdge
+import StrongDesign.ProofStrong
 import StrongDesign.PropR
 import StrongDesign.RandomEdgeStatement
 import StrongDesign.SameTypes
 import StrongDesign.Statement
+import StrongDesign.StrongAssembly
+import StrongDesign.StrongStatement
 import StrongDesign.SuppDefs
 import StrongDesign.Theorem3a
 import StrongDesign.Theorem3b
