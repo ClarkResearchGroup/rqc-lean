@@ -10,3 +10,6 @@ Axioms of the headline theorems. Run with `lake build BlockEquilibrationAudit`; 
 #print axioms BlockEquilibration.depthCorollary
 #print axioms BlockEquilibration.circuitTheorem
 #print axioms BlockEquilibration.designCorollary
+#print axioms BlockEquilibration.theoremR
+#print axioms BlockEquilibration.theoremRDepth
+#print axioms BlockEquilibration.theoremRQubit

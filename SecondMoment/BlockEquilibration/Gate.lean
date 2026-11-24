@@ -30,20 +30,20 @@ def pullback (T : Finset (Fin n)) (u v : Fin n) : Finset (Fin n) :=
   univ.filter (fun i => relabel u v i ∈ T)
 
 /-- A single-site factor of `π`. -/
-private def siteW (q : ℝ) (b : Bool) : ℝ := (1 + spin b / q) / 2
+def siteW (q : ℝ) (b : Bool) : ℝ := (1 + spin b / q) / 2
 
-private lemma siteW_true {q : ℝ} (hq : 1 < q) : siteW q true = (q + 1) / (2 * q) := by
+theorem siteW_true {q : ℝ} (hq : 1 < q) : siteW q true = (q + 1) / (2 * q) := by
   have : q ≠ 0 := by linarith
   simp only [siteW, spin, ite_true]
   field_simp
 
-private lemma siteW_false {q : ℝ} (hq : 1 < q) : siteW q false = (q - 1) / (2 * q) := by
+theorem siteW_false {q : ℝ} (hq : 1 < q) : siteW q false = (q - 1) / (2 * q) := by
   have : q ≠ 0 := by linarith
   simp only [siteW, spin, Bool.false_eq_true, ite_false]
   field_simp
   ring
 
-private lemma siteW_pos {q : ℝ} (hq : 1 < q) (b : Bool) : 0 < siteW q b := by
+theorem siteW_pos {q : ℝ} (hq : 1 < q) (b : Bool) : 0 < siteW q b := by
   have h0 : 0 < q := by linarith
   cases b
   · rw [siteW_false hq]
@@ -70,43 +70,43 @@ private lemma prod_split (s : Finset (Fin n)) (f : Fin n → ℝ) {u v : Fin n} 
     · rw [Finset.erase_eq_of_notMem (fun h2 => h1 (hmem.1 h2)), one_mul]
   rw [hu, hv, mul_assoc]
 
-private lemma flip_fst (e : Gate n) (x : Config n) : e.flip x e.fst = !x e.fst := by
+theorem flip_fst (e : Gate n) (x : Config n) : e.flip x e.fst = !x e.fst := by
   simp [Gate.flip]
 
-private lemma flip_snd (e : Gate n) (x : Config n) : e.flip x e.snd = !x e.snd := by
+theorem flip_snd (e : Gate n) (x : Config n) : e.flip x e.snd = !x e.snd := by
   simp [Gate.flip]
 
-private lemma flip_rest (e : Gate n) (x : Config n) (s : Finset (Fin n)) {i : Fin n}
+theorem flip_rest (e : Gate n) (x : Config n) (s : Finset (Fin n)) {i : Fin n}
     (hi : i ∈ (s.erase e.fst).erase e.snd) : e.flip x i = x i := by
   simp only [Finset.mem_erase] at hi
   simp [Gate.flip, hi.1, hi.2.1]
 
-private lemma flip_flip (e : Gate n) (x : Config n) : e.flip (e.flip x) = x := by
+theorem flip_flip (e : Gate n) (x : Config n) : e.flip (e.flip x) = x := by
   funext k
   by_cases h : k = e.fst ∨ k = e.snd <;> simp [Gate.flip, h]
 
-private lemma spin_not (b : Bool) : spin (!b) = -spin b := by
+theorem spin_not (b : Bool) : spin (!b) = -spin b := by
   cases b <;> simp [spin]
 
-private lemma piWeight_split (q : ℝ) (e : Gate n) (x : Config n) :
+theorem piWeight_split (q : ℝ) (e : Gate n) (x : Config n) :
     piWeight q x = siteW q (x e.fst) * siteW q (x e.snd) *
       ∏ i ∈ ((univ : Finset (Fin n)).erase e.fst).erase e.snd, siteW q (x i) := by
   have := prod_split univ (fun i => siteW q (x i)) e.ne
   simpa [piWeight, siteW] using this
 
-private lemma piWeight_split_flip (q : ℝ) (e : Gate n) (x : Config n) :
+theorem piWeight_split_flip (q : ℝ) (e : Gate n) (x : Config n) :
     piWeight q (e.flip x) = siteW q (!x e.fst) * siteW q (!x e.snd) *
       ∏ i ∈ ((univ : Finset (Fin n)).erase e.fst).erase e.snd, siteW q (x i) := by
   rw [piWeight_split q e (e.flip x), flip_fst, flip_snd]
   congr 1
   exact Finset.prod_congr rfl fun i hi => by rw [flip_rest e x _ hi]
 
-private lemma charF_split (T : Finset (Fin n)) (x : Config n) {u v : Fin n} (h : u ≠ v) :
+theorem charF_split (T : Finset (Fin n)) (x : Config n) {u v : Fin n} (h : u ≠ v) :
     charF T x = (if u ∈ T then spin (x u) else 1) * (if v ∈ T then spin (x v) else 1) *
       charF ((T.erase u).erase v) x :=
   prod_split T (fun i => spin (x i)) h
 
-private lemma charF_flip_rest (e : Gate n) (T : Finset (Fin n)) (x : Config n) :
+theorem charF_flip_rest (e : Gate n) (T : Finset (Fin n)) (x : Config n) :
     charF ((T.erase e.fst).erase e.snd) (e.flip x) = charF ((T.erase e.fst).erase e.snd) x :=
   Finset.prod_congr rfl fun i hi => by rw [flip_rest e x _ hi]
 
@@ -135,7 +135,7 @@ private lemma pullback_erase (T : Finset (Fin n)) (u v : Fin n) :
     rw [relabel, Function.update_of_ne h2]
     exact h3
 
-private lemma mulVec_gate (q : ℝ) (e : Gate n) (f : Config n → ℝ) (x : Config n) :
+theorem mulVec_gate (q : ℝ) (e : Gate n) (f : Config n → ℝ) (x : Config n) :
     (gateKernel q e).mulVec f x =
       (piWeight q x * f x + piWeight q (e.flip x) * f (e.flip x)) /
         (piWeight q x + piWeight q (e.flip x)) := by

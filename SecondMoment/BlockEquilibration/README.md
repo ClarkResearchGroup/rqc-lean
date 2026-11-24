@@ -33,3 +33,26 @@ satisfies `(1-δ) M_Haar ≼ M_C ≼ (1/(1-δ)) M_Haar` in the completely positi
 | Step 4, percolation comparison | `Domination.lean`, from Mathlib's FKG inequality rather than a sequential coupling |
 | Step 5, cluster process | `Partition.lean`, `ClusterProcess.lean` (`Fval_core`, `Fval_bot_le`) |
 | Step 6 and Corollary 2 | `Main.lean` |
+
+## Edges sampled i.i.d. (Theorem R)
+
+Lean proof of Theorem R of *Weak relative-error 2-designs when edges are sampled i.i.d.*
+(2026-11-23, `note/weak_random_edges.md`). Audit surface `RandomEdgeStatement.lean` (Mathlib only):
+for a probability vector `w` on gates and any `c_G ≥ 0` below every cut weight `w(∂A)`, the averaged
+sign kernel `P̄ = ∑_e w_e P_e` satisfies, for `σ, τ` of equal parity,
+`1 − (n−1)(1−κ)^T ≤ P̄^T(σ,τ)/π_s(τ) ≤ 1 + A_q(e^δ − 1)` (`theoremR`), with `κ = p' c_G/2`,
+`p' = ((q−1)/(q+1))²`, `δ = (n−1)((q+1)/(q−1))(1−κ)^T`, `A_q = 2q²(1+q^{−n})/(q²−1)`; hence relative
+error `ε` after `T ≥ (2/(p' c_G)) log(1.72 A_q (q+1) n/((q−1)ε))` steps (`theoremRDepth`), and
+`T ≥ (18/c_G) log(17.2 n/ε)` for `q = 2` (`theoremRQubit`).
+
+| Note | Lean (`RandomEdge/`) |
+|---|---|
+| Step 1, signed partitions | `Defs.lean`: `SLab` (a label per site, a sign per label; empty labels give the factor `1 ± 1`) |
+| Step 2, one gate; Step 4, merge weight | `GateSplit.lean` (`gate_same`, `gate_split`, `h_split`, `h_merge_ge`) |
+| Step 5, counting parts; Step 6, base case | `Labels.lean`; scalar inequalities in `Algebra.lean` |
+| Steps 3, 5, 6 | `Main.lean`: no Markov chain `Q`; an induction on `T` over all signed labellings, splitting off the first step (`claim`) |
+| Depth corollaries | `Depth.lean` |
+
+Only the sign chain is formalized. The note's caveat stands: the link to the circuit needs every site
+to be touched (e.g. single-site Haar layers before and after); the complete-graph corollary is not
+stated separately (it is `theoremRQubit` with `c_G = 2/n`).
