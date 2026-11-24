@@ -274,7 +274,7 @@ private lemma gate_parity (q : ℝ) (e : Gate n) {σ τ : Config n} (h : parity 
   simp [gateKernel, h1, h2]
 
 /-- `P_S` preserves `χ`. -/
-theorem sched_parity {q : ℝ} (hq : 1 < q) (S : List (Gate n)) {σ τ : Config n}
+theorem sched_parity {q : ℝ} (_hq : 1 < q) (S : List (Gate n)) {σ τ : Config n}
     (h : parity σ ≠ parity τ) : schedKernel q S σ τ = 0 := by
   induction S generalizing σ with
   | nil =>

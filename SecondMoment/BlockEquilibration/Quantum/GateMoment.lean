@@ -157,14 +157,14 @@ private theorem dbl_split (e : Gate n) (u : U (q * q)) :
   by_cases h : ∀ k, k ≠ e.fst → k ≠ e.snd → f k = g k
   · have h1 : ∀ k, k ≠ e.fst → k ≠ e.snd → (f k).1 = (g k).1 := fun k a b => by rw [h k a b]
     have h2 : ∀ k, k ≠ e.fst → k ≠ e.snd → (f k).2 = (g k).2 := fun k a b => by rw [h k a b]
-    rw [if_pos h1, if_pos h2, if_pos (hR.2 h), mul_one]
+    rw [ite_eq_left h1, ite_eq_left h2, ite_eq_left (hR.2 h), mul_one]
     rfl
-  · rw [if_neg (fun h' => h (hR.1 h')), mul_zero]
+  · rw [ite_eq_right (fun h' => h (hR.1 h')), mul_zero]
     by_cases h1 : ∀ k, k ≠ e.fst → k ≠ e.snd → (f k).1 = (g k).1
     · by_cases h2 : ∀ k, k ≠ e.fst → k ≠ e.snd → (f k).2 = (g k).2
       · exact absurd (fun k a b => Prod.ext (h1 k a b) (h2 k a b)) h
-      · rw [if_neg h2, mul_zero]
-    · rw [if_neg h1, zero_mul]
+      · rw [ite_eq_right h2, mul_zero]
+    · rw [ite_eq_right h1, zero_mul]
 
 private theorem conj_split (e : Gate n) (X : Fin n → SiteOp q) (u : U (q * q)) :
     dbl (twoSiteGate e u) * prodOp X * (dbl (twoSiteGate e u))ᴴ =

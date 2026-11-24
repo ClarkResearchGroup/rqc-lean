@@ -874,7 +874,7 @@ carry a `#print axioms` line in its own file, plus the PcgLean headline theorems
 #print axioms NewEigenvalues.quasiConvexH
 #print axioms NewEigenvalues.assemblyPiece
 
--- StrongDesign (notes SecondMoment/StrongDesign/note/*.md; statements in Statement.lean, DepthStatement.lean, GridStatement.lean, UnifiedStatement.lean, RandomEdgeStatement.lean)
+-- StrongDesign (notes SecondMoment/StrongDesign/note/*.md; statements in Statement.lean, DepthStatement.lean, GridStatement.lean, UnifiedStatement.lean, RandomEdgeStatement.lean, StrongStatement.lean)
 #print axioms StrongDesign.theorem1Mixed
 #print axioms StrongDesign.theorem1Same
 #print axioms StrongDesign.haarPauliTwirl
@@ -903,3 +903,8 @@ carry a `#print axioms` line in its own file, plus the PcgLean headline theorems
 #print axioms StrongDesign.completeK1Tau
 #print axioms StrongDesign.theoremW
 #print axioms StrongDesign.theoremWTau
+#print axioms StrongDesign.sameTypeWindows
+#print axioms StrongDesign.strongDesignTheorem
+#print axioms StrongDesign.strongDesignUniversal
+#print axioms StrongDesign.strongDesignGrid
+#print axioms StrongDesign.strongDesignBoundedDegree

@@ -62,6 +62,7 @@ private theorem sat_connS {m : ℕ} (h : Fin m → V × V) (ω : Fin m → Bool)
   · simp only [hi, ite_true, true_implies, pairS_le_ker]
   · simp [hi]
 
+omit [Fintype V] [DecidableEq V] in
 theorem connS_mono {m : ℕ} (h : Fin m → V × V) : Monotone (connS h) := by
   intro ω ω' hle
   refine iSup_mono fun i => ?_
@@ -74,6 +75,7 @@ theorem connS_mono {m : ℕ} (h : Fin m → V × V) : Monotone (connS h) := by
     simp [hi, hi']
   · simp [hi]
 
+omit [Fintype V] [DecidableEq V] in
 theorem connS_update {m : ℕ} (h : Fin m → V × V) (ω : Fin m → Bool) (i : Fin m) :
     connS h (Function.update ω i true) = connS h ω ⊔ pairS (h i).1 (h i).2 := by
   apply le_antisymm
