@@ -60,9 +60,9 @@ stated separately (it is `theoremRQubit` with `c_G = 2/n`).
 ## Wall cost `m*` in place of the window count (2026-11-26)
 
 Lean proof of the note *Wall cost m\* in place of the window count K* (`note/wall_cost.md`). Audit surface
-`WallCostStatement.lean` (Mathlib only); proofs in `WallCost/`, glued in `WallCost/Main.lean`. Every numbered
-statement of the note is proved except Proposition 8 (the counterexample family) and the negative findings of
-Section 9, which are not formalized.
+`WallCostStatement.lean` and, for Proposition 8, `WallCostCexStatement.lean` (both Mathlib only); proofs in
+`WallCost/`, glued in `WallCost/Main.lean` and `WallCost/CexMain.lean`. Every numbered statement of the note is
+proved; the negative findings of Section 9 (numerical counts) are not formalized.
 
 | Note | Lean |
 |---|---|
@@ -75,6 +75,10 @@ Section 9, which are not formalized.
 | Corollary 5.1, Corollary 5.4 | `BurnIn.lean`, `Main.lean` (`burnIn`, `burnInSimple`, `burnInRatio`, `brickworkRatio`, `hypercubeRatio`) |
 | Lemmas 5.2, 5.3 | `Layers.lean` (`layerBound`, `brickworkMstar`), `Hypercube.lean` (`hypercubeMstar`) |
 | Theorem 6 | `Smoothing.lean` (`smoothing`), `Hybrid.lean`, `Main.lean` (`hybrid`) |
+| Proposition 8(a), m* of the family | `CexMstar.lean` (`cexMstar`) |
+| Proposition 8(b), bad order, exact value `(1 − ρ_r)^M` | `CexBadPerc.lean`, `CexBadGen.lean`, `CexBadSites.lean`, `CexBadPhases.lean`, `CexBad.lean` (`cexBadOrder`) |
+| Proposition 8(c), good order | `CexGood.lean` (`cexGoodOrder`) |
+| Proposition 8, conclusion (i) | `CexRefute.lean`, `CexMain.lean` (`cexRefutes`) |
 
 Deviations from the note.
 
@@ -91,3 +95,7 @@ Deviations from the note.
 - Proposition 7 (`WallLowerFix`) needs `1 ≤ n`: on zero sites the excess of the empty partition is `−1`.
 - Step 6 of the log-depth proof is now the public lemma `ratio_of_Fval` in `Main.lean` (any bound `δ < 1` on the
   cluster quantity), and `mainTheorem` is derived from it.
+- Proposition 8 is stated for chain length `r ≥ 1` (the note takes `r ≥ 2`); `r = 1` works as well. Part (b) is
+  proved by a percolation functional defined by recursion on the edge list (invariant under reordering the edges),
+  not by `edgeAt` and a product-measure independence argument. Part (a) uses superadditivity to drop the first busy
+  phases instead of the note's start-pattern analysis.

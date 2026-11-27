@@ -40,3 +40,7 @@ Axioms of the headline theorems. Run with `lake build BlockEquilibrationAudit`; 
 #print axioms BlockEquilibration.fixLeAdv
 #print axioms BlockEquilibration.wallLowerFix
 #print axioms BlockEquilibration.wallLowerDelta
+#print axioms BlockEquilibration.cexMstar
+#print axioms BlockEquilibration.cexBadOrder
+#print axioms BlockEquilibration.cexGoodOrder
+#print axioms BlockEquilibration.cexRefutes
