@@ -56,3 +56,38 @@ error `ε` after `T ≥ (2/(p' c_G)) log(1.72 A_q (q+1) n/((q−1)ε))` steps (`
 Only the sign chain is formalized. The note's caveat stands: the link to the circuit needs every site
 to be touched (e.g. single-site Haar layers before and after); the complete-graph corollary is not
 stated separately (it is `theoremRQubit` with `c_G = 2/n`).
+
+## Wall cost `m*` in place of the window count (2026-11-26)
+
+Lean proof of the note *Wall cost m\* in place of the window count K* (`note/wall_cost.md`). Audit surface
+`WallCostStatement.lean` (Mathlib only); proofs in `WallCost/`, glued in `WallCost/Main.lean`. Every numbered
+statement of the note is proved except Proposition 8 (the counterexample family) and the negative findings of
+Section 9, which are not formalized.
+
+| Note | Lean |
+|---|---|
+| Lemma 1 (live block, adjoint identity, Gram matrix) | `WallCost/Chars.lean`, `PiGeom.lean`, `ProjPi.lean`, `Gram.lean` |
+| Theorem 1 (`‖P_S − Π‖ ≤ c_n^{m*}`) | `L2Upper.lean` (`wallL2Strong`), `L2Lower.lean` (`wallL2`) |
+| Theorem 2 (reversal, doubling, superadditivity) | `Reverse.lean` (`mstarReverse`, `mstarDouble`), `Basic.lean` (`mstarSuperadd`), `Example.lean` |
+| Theorem 3 (`β^{m*} ≤ ‖P_S − Π‖`, equality at n = 3) | `Paths.lean`, `L2Lower.lean` (`wallL2Lower`, `wallL2Exact3`) |
+| Lemma 4, Lemma C, Corollary 4.1 | `Moment.lean` |
+| Theorem 5, Proposition 7 | `Union.lean` (`wallUnion`, `wallUnionCount`, `wallLowerFix`) |
+| Corollary 5.1, Corollary 5.4 | `BurnIn.lean`, `Main.lean` (`burnIn`, `burnInSimple`, `burnInRatio`, `brickworkRatio`, `hypercubeRatio`) |
+| Lemmas 5.2, 5.3 | `Layers.lean` (`layerBound`, `brickworkMstar`), `Hypercube.lean` (`hypercubeMstar`) |
+| Theorem 6 | `Smoothing.lean` (`smoothing`), `Hybrid.lean`, `Main.lean` (`hybrid`) |
+
+Deviations from the note.
+
+- The adapted partition process with condition (P) is represented by its Bellman value `advValue`: the largest
+  expected value over adaptive adversaries who choose the direction and a merge probability in `[p′, 1]` at each
+  conflict. Every process satisfying (P) is bounded by it, so the bounds are those of the note.
+- Theorem 5 is proved by an induction on the gate list with the right-hand side as potential, not by the token
+  argument; the statement is the same.
+- Theorem 1 avoids spectral theory: `‖(P_S − Π)f‖² = ⟨f, Yf⟩` with `Y = P_{S^rev S} − Π`, iterated Cauchy–Schwarz
+  and a Hilbert–Schmidt bound reduce it to `tr Y^N`, which is a trace in the character basis bounded by the sine
+  weight. Theorem 3 bounds the operator norm from below by `tr Y^N` and a closed wall of cost `2m*(S)`.
+- Theorems 2 and 3 take `q → ∞` as one explicit large `q` (`100 · 2^n · 4^{|S|}`), with the Gram estimate
+  `|G′(T,U) − [T = U]| ≤ 10/q`.
+- Proposition 7 (`WallLowerFix`) needs `1 ≤ n`: on zero sites the excess of the empty partition is `−1`.
+- Step 6 of the log-depth proof is now the public lemma `ratio_of_Fval` in `Main.lean` (any bound `δ < 1` on the
+  cluster quantity), and `mainTheorem` is derived from it.

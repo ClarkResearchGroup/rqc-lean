@@ -291,10 +291,9 @@ private theorem Zeq_le {η : ℝ} (h0 : 0 < η) (h1 : η < 1) (D : List (Fin n �
   · exact le_rfl
   · exact clW_nonneg D ω σ τ
 
-private theorem le_Zeq {q : ℝ} (hn : 2 ≤ n) (hq : 1 < q) {K : ℕ} (hK : 1 ≤ K) {S : List (Gate n)}
-    (hw : HasDisjointWindows S K) {D : List (Fin n × Fin n)} (hD : Oriented S.reverse D)
-    (σ τ : Config n) :
-    (1 - delta n q K) * ZFun (eta q) D σ τ ≤ Zeq (eta q) D σ τ := by
+private theorem le_Zeq {q : ℝ} (hn : 2 ≤ n) (hq : 1 < q) {δ : ℝ} {D : List (Fin n × Fin n)}
+    (hF : Fval (theta q) D (⊥ : Setoid (Fin n)) ≤ δ) (σ τ : Config n) :
+    (1 - δ) * ZFun (eta q) D σ τ ≤ Zeq (eta q) D σ τ := by
   have hη0 := eta_pos hq
   have hη1 := eta_lt_one hq
   have : Nonempty (Fin n) := ⟨⟨0, by omega⟩⟩
@@ -329,10 +328,6 @@ private theorem le_Zeq {q : ℝ} (hn : 2 ≤ n) (hq : 1 < q) {K : ℕ} (hK : 1 �
   have hperc : ∑ ω, percWeight ((1 - eta q) / (1 + eta q)) ω * c ω = Fval (theta q) D ⊥ := by
     rw [← one_sub_perc hq]
     exact perc_clusterCount _ D
-  have hF : Fval (theta q) D (⊥ : Setoid (Fin n)) ≤ delta n q K := by
-    have := Fval_bot_le (V := Fin n) (theta_pos hq).le (theta_lt_one hq).le
-      (by simpa using hn) hK (hasWindowsRec_of_hasDisjointWindows hw hD) (oriented_ne hD)
-    simpa [delta] using this
   rw [hperc, ← ZFun_eq] at hdom
   have hZ : 0 ≤ ZFun (eta q) D σ τ := by
     rw [ZFun_eq]
@@ -394,9 +389,14 @@ private theorem avgDir_const_mul' (R : List (Gate n)) (c : ℝ) (Φ : List (Fin 
     rw [ih, ih]
     ring
 
-theorem mainTheorem : MainTheorem := by
-  intro n q S K hn hq hK hw hδ σ τ hστ
-  have hδ' : 0 < 1 - delta n q K := by linarith
+/-- Step 6 of the sketch, for any bound `δ < 1` on `Fval θ D ⊥` over the orientations `D` of `S^rev`:
+every same-sector ratio of `P_S` lies in `[1 - δ, 1/(1 - δ)]`. -/
+theorem ratio_of_Fval {q : ℝ} (hn : 2 ≤ n) (hq : 1 < q) {S : List (Gate n)} {δ : ℝ} (hδ : δ < 1)
+    (hF : ∀ D, Oriented S.reverse D → Fval (theta q) D (⊥ : Setoid (Fin n)) ≤ δ)
+    (σ τ : Config n) (hστ : parity σ = parity τ) :
+    1 - δ ≤ schedKernel q S σ τ / sectorWeight q τ ∧
+      schedKernel q S σ τ / sectorWeight q τ ≤ 1 / (1 - δ) := by
+  have hδ' : 0 < 1 - δ := by linarith
   have hη0 := eta_pos hq
   have hη1 := eta_lt_one hq
   obtain ⟨W₀, hW₀⟩ : ∃ W₀, W₀ = avgDir S.reverse (fun D => Zeq (eta q) D τ τ) := ⟨_, rfl⟩
@@ -407,12 +407,12 @@ theorem mainTheorem : MainTheorem := by
     rw [← Zeq_parity _ D h τ]
     exact Zeq_le hη0 hη1 D σ' τ
   have hlo : ∀ σ', parity σ' = parity τ →
-      (1 - delta n q K) * (2 ^ n * schedKernel q S σ' τ) ≤ W₀ := by
+      (1 - δ) * (2 ^ n * schedKernel q S σ' τ) ≤ W₀ := by
     intro σ' h
     rw [voter_identity hq, hW₀, ← avgDir_const_mul']
     refine avgDir_mono fun D hD => ?_
     rw [← Zeq_parity _ D h τ]
-    exact le_Zeq hn hq hK hw hD σ' τ
+    exact le_Zeq hn hq (hF D hD) σ' τ
   obtain ⟨F, hF⟩ : ∃ F : Finset (Config n), F = univ.filter fun y => parity y = parity τ :=
     ⟨_, rfl⟩
   have hFm : ∀ y ∈ F, parity y = parity τ := fun y hy => by
@@ -435,7 +435,7 @@ theorem mainTheorem : MainTheorem := by
     refine Finset.sum_le_sum fun y hy => ?_
     have := mul_le_mul_of_nonneg_left (hup y (hFm y hy)) (piWeight_pos hq y).le
     linarith
-  have h3 : (1 - delta n q K) * (2 ^ n * piWeight q τ) ≤ W₀ * P := by
+  have h3 : (1 - δ) * (2 ^ n * piWeight q τ) ≤ W₀ * P := by
     rw [hP, ← hst, Finset.mul_sum, Finset.mul_sum, Finset.mul_sum]
     refine Finset.sum_le_sum fun y hy => ?_
     have := mul_le_mul_of_nonneg_left (hlo y (hFm y hy)) (piWeight_pos hq y).le
@@ -453,7 +453,7 @@ theorem mainTheorem : MainTheorem := by
   have h4 : W₀ ≤ 2 ^ n * s := by
     rw [hτs] at h1
     exact le_of_mul_le_mul_right (by linarith) hPpos
-  have h5 : (1 - delta n q K) * (2 ^ n * s) ≤ W₀ := by
+  have h5 : (1 - δ) * (2 ^ n * s) ≤ W₀ := by
     rw [hτs] at h3
     exact le_of_mul_le_mul_right (by linarith) hPpos
   rw [← hsdef]
@@ -464,6 +464,13 @@ theorem mainTheorem : MainTheorem := by
     exact le_of_mul_le_mul_left (by linarith) h2
   · rw [div_le_div_iff₀ hspos hδ']
     exact le_of_mul_le_mul_left (by linarith) h2
+
+theorem mainTheorem : MainTheorem := by
+  intro n q S K hn hq hK hw hδ σ τ hστ
+  refine ratio_of_Fval hn hq hδ (fun D hD => ?_) σ τ hστ
+  have := Fval_bot_le (V := Fin n) (theta_pos hq).le (theta_lt_one hq).le
+    (by simpa using hn) hK (hasWindowsRec_of_hasDisjointWindows hw hD) (oriented_ne hD)
+  simpa [delta] using this
 
 private theorem windows_le {S : List (Gate n)} {K : ℕ} (h : HasDisjointWindows S K) :
     K ≤ S.length := by
