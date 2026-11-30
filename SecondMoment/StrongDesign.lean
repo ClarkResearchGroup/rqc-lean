@@ -21,6 +21,8 @@ import StrongDesign.GridProof
 import StrongDesign.GridStatement
 import StrongDesign.HypercubeWall
 import StrongDesign.LemmaBb
+import StrongDesign.LightconeProof
+import StrongDesign.LightconeStatement
 import StrongDesign.Lumping
 import StrongDesign.Marks
 import StrongDesign.MatchingLayer
