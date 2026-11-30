@@ -9,14 +9,14 @@
 \newcommand{\E}{\mathbb{E}}
 \renewcommand{\P}{\mathbb{P}}
 
-\title{Headline theorems formalized in \texttt{rqc-lean}}
+\title{Weakly monitored random circuits:\\ theorems formalized in \texttt{rqc-lean}}
 \date{}
 
 \begin{document}
 \maketitle
 
-Each statement below is a paraphrase of a Lean proposition in a Mathlib-only Statement file;
-the Lean name and file are given after each theorem. All proofs print only
+Each statement paraphrases a Lean proposition stated in a Mathlib-only Statement file; the Lean name and file
+follow each theorem (paths relative to \texttt{Monitored/}). All proofs print only
 \texttt{[propext, Classical.choice, Quot.sound]} under \texttt{\#print axioms}.
 
 %======================================================================
@@ -50,7 +50,7 @@ Every theorem in this section assumes $d\ge 16$, $\varepsilon\le 1/33$, $p_2>0$ 
 \;\le\; \frac{|p_3|}{p_2} + 3.4\,\varepsilon^2 + \frac{(1+\tau)^3\log d}{d}.
 \]
 \end{theorem}
-\noindent Lean: \texttt{ExactEntropyStatement.theorem1} (\texttt{Monitored/ExactEntropy/Statement.lean}).
+\noindent Lean: \texttt{ExactEntropyStatement.theorem1} (\texttt{ExactEntropy/Statement.lean}).
 An explicit sharper form is \texttt{theorem2}.
 
 \begin{theorem}[Mean entropy, second order, all $\tau$]
@@ -60,7 +60,7 @@ An explicit sharper form is \texttt{theorem2}.
   + \frac{9\,(1+\tau)^4(1+\log d)^2}{d^4}.
 \]
 \end{theorem}
-\noindent Lean: \texttt{ExactEntropyStatement.theorem4} (statement in \texttt{Monitored/ExactEntropy/Statement.lean},
+\noindent Lean: \texttt{ExactEntropyStatement.theorem4} (statement in \texttt{ExactEntropy/Statement.lean},
 proof in \texttt{EntropyRates}). Variants: \texttt{theorem3} (remainder $16\varepsilon^2 + 490(1+\tau)^5/d^3$) and
 \texttt{theorem3'} (explicit remainder for $\tau\le d/8$).
 
@@ -143,41 +143,6 @@ Under the same hypotheses, for every $\delta>0$, eventually in $n$,
 for all $t$ with $(v_n+\gamma_n)t\le T$ in case (a), and for all $t$ in case (b).
 \end{theorem}
 \noindent Lean: \texttt{NoisyA.theoremA\_a}, \texttt{theoremA\_b}, \texttt{theoremA\_entropy\_a}, \texttt{theoremA\_entropy\_b}
-(\texttt{Monitored/Noisy/TheoremA/Statement.lean}).
-
-%======================================================================
-\section{Log-depth relative-error unitary 2-designs}
-
-\begin{definition}
-Consider $n\ge2$ qudits of dimension $q\ge2$. A \emph{schedule} $S$ is a finite sequence of pairs of distinct sites;
-the circuit $C_S$ applies an independent Haar-random gate from $U(q^2)$ to each pair, in order.
-A \emph{window} of $S$ is a contiguous block of the schedule whose pairs, viewed as edges, form a connected graph on all
-$n$ sites. Let $K(S)$ be the largest number of pairwise disjoint windows of $S$. Write
-\[
-\theta = \frac{4q}{(q+1)^2} < 1,\qquad \delta = (n-2)\,\theta^{K}.
-\]
-For a random unitary $C$, its second-moment channel is $\Phi_C(X) = \E\,(C\otimes C)X(C\otimes C)^\dagger$.
-For maps $\Phi,\Psi$, $\Phi\preceq\Psi$ means $\Psi-\Phi$ is completely positive.
-\end{definition}
-
-\begin{theorem}[Circuit moment bound]
-If $S$ has $K\ge1$ pairwise disjoint windows and $\delta<1$, then
-\[
-(1-\delta)\,\Phi_{\mathrm{Haar}} \;\preceq\; \Phi_{C_S} \;\preceq\; \frac{1}{1-\delta}\,\Phi_{\mathrm{Haar}},
-\]
-where $\Phi_{\mathrm{Haar}}$ is the second-moment channel of a Haar-random unitary on $U(q^n)$.
-\end{theorem}
-\noindent Lean: \texttt{BlockEquilibration.circuitTheorem}.
-
-\begin{theorem}[Design depth]
-For every architecture $S$ and $0<\epsilon\le1$, if
-\[
-K(S) \;\ge\; \frac{2}{\log\frac{(q+1)^2}{4q}}\,\Bigl(\log n + \log\frac1\epsilon\Bigr),
-\]
-then $C_S$ is a relative-error $\epsilon$ unitary 2-design:
-$(1-\epsilon)\,\Phi_{\mathrm{Haar}} \preceq \Phi_{C_S} \preceq (1+\epsilon)\,\Phi_{\mathrm{Haar}}$.
-\end{theorem}
-\noindent Lean: \texttt{BlockEquilibration.designCorollary}
-(\texttt{SecondMoment/BlockEquilibration/Quantum/Statement.lean}).
+(\texttt{Noisy/TheoremA/Statement.lean}).
 
 \end{document}

@@ -1,0 +1,139 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem*{definition}{Setting}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\Var}{Var}
+\newcommand{\E}{\mathbb{E}}
+\renewcommand{\P}{\mathbb{P}}
+
+\title{Higher moments of random circuits: Brauer levels\\ theorems formalized in \texttt{rqc-lean}}
+\date{}
+
+\begin{document}
+\maketitle
+
+Each statement paraphrases Lean propositions stated in the Statement files of the \texttt{BrauerLevels} library
+(paths relative to \texttt{HigherMoment/BrauerLevels/}). All proofs print only
+\texttt{[propext, Classical.choice, Quot.sound]} under \texttt{\#print axioms}. The local dimensions $q_x$ are
+integers throughout; the note's extension to real $q$ is not formalized.
+
+% Fragment: BrauerLevels (HigherMoment/BrauerLevels). Uses environments theorem, definition.
+% Lean paths are relative to HigherMoment/BrauerLevels/. Namespace BrauerLevels.
+
+\begin{definition}[Setting: replicated operators and Brauer levels]
+Fix $N$ sites with local dimensions $q_1,\dots,q_N$ (integers), total dimension $D=\prod_x q_x$.
+For $t\ge 0$ let $\mathcal H_t$ be the space of operators on $(\mathbb C^D)^{\otimes t}$ with the
+Hilbert--Schmidt inner product. For $g,h\in S_t$ let $L(g)X=V(g)X$ and $R(h)X=XV(h)^{-1}$, where $V$
+permutes the $t$ tensor factors (replicas). Let $\iota X=X\otimes \mathbb 1_D$ (adding a replica), and
+$\operatorname{Tr}=\iota^\dagger$ (partial trace over the last replica).
+The \emph{$k$-th Brauer filtration level} is
+\[
+J^{(k)}_n=\operatorname{span}\{L(g)R(h)\,(Y\otimes\mathbb 1_D^{\otimes k}) : g,h\in S_n,\ Y\in\mathcal H_{n-k}\},
+\]
+so $\mathcal H_n=J^{(0)}_n\supseteq J^{(1)}_n\supseteq\cdots\supseteq J^{(n)}_n\supseteq J^{(n+1)}_n=0$.
+The \emph{top level} is $T_n=(J^{(1)}_n)^{\perp}$ and the \emph{level-$l$ part} is
+$\mathcal L^n_l=J^{(n-l)}_n\ominus J^{(n-l+1)}_n$ (so $\mathcal L^n_n=T_n$ and
+$\mathcal H_n=\bigoplus_{l=0}^n\mathcal L^n_l$ orthogonally).
+For a random unitary $U$ on $\mathbb C^D$ with law $\mu$ (any finite measure with measurable entries is
+allowed), the $t$-th moment operator is $\Phi_t(X)=\mathbb E_\mu\,[U^{\otimes t}XU^{\dagger\otimes t}]$ on $\mathcal H_t$.
+More generally a family $(\Phi_t)_t$ is \emph{admissible} if each $\Phi_t$ commutes with all $L(g),R(h)$,
+and $\Phi_{t+1}\iota=\iota\Phi_t$, $\operatorname{Tr}\Phi_{t+1}=\Phi_t\operatorname{Tr}$.
+Moment operators of any random unitary are admissible, and admissible families are closed under sums,
+products and scalar multiples, hence so is any noncommutative polynomial in moment operators (for
+instance a brickwork circuit, the product of its layers' moment operators).
+\end{definition}
+
+\begin{theorem}[Moment operators are block-triangular in the Brauer filtration]\label{thm:brauer-filtration}
+For every admissible family $\Phi$ (in particular the moment operators of any random circuit),
+every $J^{(k)}_n$ is invariant under $\Phi_n$. Hence $\Phi_n$ is block upper-triangular with respect to the
+filtration $\mathcal H_n=J^{(0)}_n\supseteq J^{(1)}_n\supseteq\cdots$; moreover every level part
+$\mathcal L^n_l$ and the top level $T_n$ are $\Phi_n$-invariant, so $\Phi_n$ is block diagonal with respect to
+the orthogonal decomposition $\mathcal H_n=\bigoplus_l\mathcal L^n_l$, and
+$\chi_{\Phi_n}=\prod_{l=0}^{n}\chi_{\Phi_n|\mathcal L^n_l}$.
+For $l<n$, the characteristic polynomial of $\Phi_n$ on $\mathcal L^n_l$ divides
+$\chi_{\Phi_l|T_l}^{\,(n!)^2}$; in particular the old eigenvalues are the only ones on the lower levels.
+\end{theorem}
+\noindent Lean: \texttt{LevelsInvariant}, \texttt{LevelPartsInvariant}, \texttt{TopInvariant},
+\texttt{LevelPartsOrthDecomp}, \texttt{CharpolyProd}, \texttt{LevelPartCharpolyDvd}
+(\texttt{Levels/Statement.lean}), stated for an abstract ``tower'' with admissible $\Phi$;
+admissibility of moment operators: \texttt{MomentAdmissible} (any finite measure, measurable entries),
+\texttt{MomentFinAdmissible} (finite weighted averages), \texttt{OpAdmissibleAdd/Comp/Smul}
+(\texttt{Config/MomentStatement.lean}). The invariance statements are proved for an abstract family of operator
+spaces with the structure above; applying them to the moment operators combines the two Statement files.
+% UNSURE: the Lean Statement files prove invariance for an abstract Tower and prove admissibility of moment ops
+% for the operator model separately; the combination (applying LevelsInvariant to `operatorTower q`, defined in
+% Config/Moment.lean, not a Statement file) is not a single Statement Prop. Also, J^{(k)} for the operator
+% model is spelled via the abstract definition Tower.J (recursion J_{n+1}^{(k+1)} = span{L R iota (J_n^{(k)})}),
+% equal to the span form above by JEqSpan; for the operator model itself only opTop (= T_n) is spelled out.
+% Sharper exponent C(n,l)^2 (n-l)! is LevelPartCharpolyDvdSharp, needing axiom (A2) (proved for the operator model: ConfigA2/operatorTower_A2).
+
+\begin{theorem}[New eigenvalues live on the top level]\label{thm:new-eigs}
+Let $\Phi$ be the moment operators of a random unitary (or any admissible family), $n\ge0$.
+If $\mu_0$ is an eigenvalue of $\Phi_n$ that is not an eigenvalue of $\Phi_s$ for any $s<n$, then $T_n$ is
+$\Phi_n$-invariant and $\mu_0$ is an eigenvalue of $\Phi_n|_{T_n}$. More precisely, if
+$\mu_0\notin\bigcup_{s<n}\operatorname{spec}(\Phi_s|_{T_s})$, then $\mu_0$ has the same algebraic multiplicity in
+$\Phi_n$ as in $\Phi_n|_{T_n}$.
+\end{theorem}
+\noindent Lean: \texttt{MomentNewEigenvalues}, \texttt{MomentRootMultiplicityTop} (moment operators of a random
+unitary $U:\Omega\to U(D)$, finite measure, measurable entries, any $N$ and $q:\mathrm{Fin}\,N\to\mathbb N$),
+\texttt{MomentFinNewEigenvalues}, \texttt{MomentFinRootMultiplicityTop} (finite weighted averages),
+\texttt{OpNewEigenvalues}, \texttt{OpRootMultiplicityTop} (any admissible family)
+(\texttt{Config/MomentStatement.lean}); abstract versions \texttt{NewSpecSubset}, \texttt{RootMultiplicityTop}
+(\texttt{Levels/Statement.lean}). No hypotheses beyond those stated; eigenvalues are roots of the characteristic
+polynomial over $\mathbb C$. In Lean $T_n$ is \texttt{opTop q n} ($T_0=\mathcal H_0$,
+$T_{n+1}=(\operatorname{span}\{L(g)R(h)\iota w\})^\perp$).
+
+\begin{definition}[Setting: configuration space and coincidence strata]
+Assume $q_x\ge t$ for all $x$. For $\sigma=(\sigma_1,\dots,\sigma_N)\in S_t^N$ let
+$[\sigma]=\bigotimes_x|\sigma_x\rangle$ be the permutation product state, where $|\sigma_x\rangle\in\mathcal H_t$ at site $x$ is
+the (normalised) vectorisation of the replica permutation $V_{q_x}(\sigma_x)$ (normalisation $q_x^{-t/2}$ per site).
+The \emph{configuration space} $\mathcal C$ is their span; it is invariant under $L,R,\iota$, and the $[\sigma]$ are linearly
+independent when $q_x\ge t$. Write $T\subseteq\mathcal C$ for the top level $T_t$ of $\mathcal C$ (the orthogonal
+complement in $\mathcal C$ of $\mathcal C\cap J^{(1)}_t$).
+Let $G(c,c')=\langle[c],[c']\rangle$ and let $c^*=\sum_{c'}(G^{-1})_{c'c}[c']$ be the dual vector, so
+$\langle[c'],c^*\rangle=\delta_{cc'}$.
+The \emph{coincidence partition} $\pi(c)$ of a configuration $c$ is the partition of the sites into classes
+where $c_x=c_y$. For a partition $\pi$ of the sites let $\mathcal S_\pi=\operatorname{span}\{[c]:c_x=c_y\text{ whenever }x\sim_\pi y\}$,
+$P_\pi$ the orthogonal projector onto it, and $U_\pi=\sum_{\sigma>\pi}\mathcal S_\sigma$ (strictly coarser partitions).
+Call $c$ \emph{coderanged} if there are no $a,b\in[t]$ with $c_x(b)=a$ for all $x$ (no replica is mapped
+identically by all sites), and let $R$ be the set of coderanged configurations. The \emph{stratified dual} is
+$\beta_c=P_{\pi(c)}\,c^*$, and $Y_\pi=\operatorname{span}\{\beta_c:c\in R,\ \pi(c)=\pi\}$.
+\end{definition}
+
+\begin{theorem}[Block-adapted basis of the top level, $q\ge t$]\label{thm:basis}
+\begin{enumerate}
+\item[(a)] $\{c^*: c\in R\}$ is a basis of $T$; in particular $\dim T=|R|$.
+\item[(b)] $\{\beta_c: c\in R\}$ is also a basis of $T$. The $\beta_c$ with $\pi(c)=\pi$ are independent,
+and $Y_\pi=(\mathcal S_\pi\cap T)\ominus(U_\pi\cap T)$.
+Moreover $\mathcal S_\pi\cap T=\bigoplus_{\sigma\ge\pi}Y_\sigma$ and $T=\bigoplus_\pi Y_\pi$.
+\item[(c)] (Closed form.) Let $\pi=\pi(c)$, let $\sigma_B$ be the common value of $c$ on the block $B$, $Q_B=\prod_{x\in B}q_x$,
+and for a map $\rho$ from blocks to $S_t$ let $c_\rho$ be the configuration equal to $\rho_B$ on $B$.
+Then $\beta_c=\sum_{\rho}\prod_{B}\mathrm{Wg}_{Q_B}(\sigma_B,\rho_B)\,[c_\rho]$, where $\mathrm{Wg}_Q$ is the inverse of the
+single-site Gram matrix $Q^{\operatorname{cyc}(\sigma^{-1}\tau)-t}$ (the Weingarten matrix at dimension $Q$, in the
+normalisation above); the sum runs over all maps $\rho$ from the blocks of $\pi$ to $S_t$.
+\item[(d)] (Equivariance.) $L(g)R(h)\beta_c=\beta_{gch^{-1}}$ and $L(g)R(h)c^*=(gch^{-1})^*$ for all $g,h\in S_t$, where
+$(gch^{-1})_x=g\,c_x\,h^{-1}$; the set $R$ and the partition $\pi(c)$ are invariant under $c\mapsto gch^{-1}$.
+This holds for every $q$.
+\end{enumerate}
+\end{theorem}
+\noindent Lean: \texttt{GenericBasisA} (a), \texttt{GenericBasisBeta}, \texttt{GenericY}, \texttt{GenericSum} (b),
+\texttt{GenericClosedFormBeta} (c) (with \texttt{GenericGramOne}, \texttt{GenericGramBlock}),
+\texttt{GenericEquivariance} (d) (\texttt{Generic/Statement.lean}; also \texttt{GenericDual}, \texttt{GenericF2}, \texttt{GenericProjDual},
+\texttt{GenericKernel}). Hypothesis carried explicitly: $\forall x,\ t\le q_x$ (in (a)--(c); (d) and the Gram factorisation hold for all $q$),
+and a proof term \texttt{hq : ConfigObligations q} for the tower structure on $\mathcal C$, which holds for every $q$
+(\texttt{ConfigObligationsHold}, \texttt{Config/Statement.lean}) so it is not a real assumption. Linear independence of the $[c]$ for $q\ge t$ is proved
+(\texttt{GenericF2}), not assumed. In Lean $T$ is \texttt{(configTower q hq).top t}, $\mathcal S_\pi$ is \texttt{configS q t π},
+$R$ is \texttt{coderanged N t}, $\beta_c$ is \texttt{stratDual q t c}.
+% UNSURE / caveats:
+% - Normalisation: BrickworkGap's [c] carries prod_x q_x^{-t/2}; the Lean Wg is therefore Q^t times the note's Wg (Gram = Q^{cyc-t}).
+%   The closed form has the same shape; I describe Wg as "inverse of the single-site Gram matrix Q^{cyc-t}" to match Lean. Rescale if the main text uses the unnormalised Wg.
+% - Lean states blocks via Quotient pi and Setoid.kerLift; the theorem sum over rho is over functions Quotient pi -> S_t (Fintype sum).
+% - Order: sigma>=pi means coarser partition (pi <= sigma in Setoid order, i.e. sigma coarser); I wrote it as "coarser" for strict, and sigma>=pi in (b) matches Lean's `π ≤ σ`. Check the direction against the paper's convention.
+% - The Lean Statement does NOT state that Phi (e.g. a brickwork moment operator) is triangular w.r.t. the Y_pi grading;
+%   Thm 4.1 only gives the basis and its covariance. The relation to Phi is via Lemma Padm (ConfigPadm) and Prop split, not included here.
+% - Real (non-integer) q is not formalised; q_x are natural numbers.
+
+\end{document}

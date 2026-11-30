@@ -1,0 +1,241 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+
+\newtheorem{theorem}{Theorem}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\diam}{diam}
+
+\title{Unitary 2-designs from random circuits:\\ theorems formalized in \texttt{rqc-lean}}
+\date{}
+
+\begin{document}
+\maketitle
+
+Each statement paraphrases a Lean proposition stated in a Mathlib-only Statement file; the Lean name and file follow
+each theorem (paths relative to \texttt{SecondMoment/}). All proofs print only
+\texttt{[propext, Classical.choice, Quot.sound]} under \texttt{\#print axioms}. Where Lean proves less than the
+sentence says, a remark says so.
+
+\paragraph{Summary.}
+\begin{itemize}
+\item \emph{Relative error.} Almost every architecture gives a relative-error 2-design after $O(\log(n/\varepsilon))$
+  blocks of gates that connect all sites (Theorems~\ref{thm:circuit}--\ref{thm:designcor}). A finer count by domain
+  walls gives depth $O(\log(n/\varepsilon))$ even for 1D brickwork (Theorems~\ref{thm:burnin}--\ref{thm:layers}).
+\item \emph{Strong additive error} (two adaptive queries, including $U^\dagger$, $U^T$, $\bar U$). The depth is set by
+  lightcones: upper bounds from domain walls (Theorem~\ref{thm:wall}) and from random edges
+  (Theorem~\ref{thm:randomedge}), and matching lightcone lower bounds (Theorems~\ref{thm:lightcone}--\ref{thm:depthlb}).
+  On $D$-dimensional grids the depth is $\Theta(n^{1/D})+O(\log(n/\varepsilon))$; on expanding architectures it is
+  $\Theta(\log n)+O(\log(1/\varepsilon))$.
+\end{itemize}
+
+%======================================================================
+\section{Setting}
+
+\begin{definition}[Circuits]
+There are $n\ge2$ qudits of dimension $q\ge2$. A \emph{schedule} $S$ is a finite sequence of ordered pairs of distinct
+sites; the circuit $C_S$ applies an independent Haar-random gate from $U(q^2)$ to each pair, in order. A \emph{block}
+is a contiguous stretch of $S$; $S$ \emph{contains $R$ blocks with property $P$} if $S=W_0B_1W_1\cdots B_RW_R$ with
+every $B_k$ satisfying $P$ and the $W_k$ arbitrary. A \emph{window} is a block whose pairs, viewed as edges, form a
+connected graph on all $n$ sites. The schedule has \emph{depth $R$} if it is a concatenation of $R$ layers, each a set
+of gates on pairwise disjoint pairs. Throughout,
+\[
+\theta=\frac{4q}{(q+1)^2}<1 .
+\]
+\end{definition}
+
+\begin{definition}[Two notions of approximate design]
+For a random unitary $C$ on $(\mathbb C^q)^{\otimes n}$, its second-moment channel is
+$\Phi_C(X)=\mathbb E\,(C\otimes C)X(C\otimes C)^\dagger$; $\Phi\preceq\Psi$ means that $\Psi-\Phi$ is completely
+positive. $C$ is a \emph{relative-error $\varepsilon$ 2-design} if
+$(1-\varepsilon)\Phi_{\mathrm{Haar}}\preceq\Phi_C\preceq(1+\varepsilon)\Phi_{\mathrm{Haar}}$.
+
+A \emph{two-query experiment} prepares any state of the register and an ancilla, applies $Q_1(U)\otimes I$, then any
+fixed unitary, then $Q_2(U)\otimes I$, and ends with a two-outcome measurement; here
+$Q_1,Q_2\in\{U,U^T,U^\dagger,\bar U\}$. Its \emph{advantage} is
+$\bigl|\Pr_{U=C}[\text{accept}]-\Pr_{U\sim\mathrm{Haar}}[\text{accept}]\bigr|$. $C$ is a \emph{strong
+$\varepsilon$-approximate 2-design} if every two-query experiment has advantage at most $\varepsilon$.
+\end{definition}
+
+%======================================================================
+\section{Relative-error 2-designs}
+
+\begin{theorem}[Circuit moment bound]\label{thm:circuit}
+If $S$ contains $K\ge1$ windows and $\delta=(n-2)\,\theta^K<1$, then
+\[
+(1-\delta)\,\Phi_{\mathrm{Haar}}\;\preceq\;\Phi_{C_S}\;\preceq\;\frac1{1-\delta}\,\Phi_{\mathrm{Haar}} .
+\]
+\end{theorem}
+\noindent Lean: \texttt{BlockEquilibration.circuitTheorem} (\texttt{BlockEquilibration/Quantum/Statement.lean}).
+
+\begin{theorem}[Design depth]\label{thm:designcor}
+If $0<\varepsilon\le1$ and $S$ contains
+$K\ge\frac{2}{\log((q+1)^2/4q)}\bigl(\log n+\log\frac1\varepsilon\bigr)$ windows, then $C_S$ is a relative-error
+$\varepsilon$ 2-design.
+\end{theorem}
+\noindent Lean: \texttt{BlockEquilibration.designCorollary} (same file).
+
+A window of 1D brickwork needs about $n$ layers, so Theorem~\ref{thm:designcor} gives depth $O(n\log n)$ there. The
+next two theorems count domain walls instead of windows and give $O(\log(n/\varepsilon))$.
+
+\begin{definition}[Persistent wall cost]
+Let $W$ be a list of gates. Choose a set $D$ of sites that is neither empty nor everything, and go through the gates
+of $W$ in order. Whenever a gate has exactly one site in $D$, pay $1$ and then either add its other site to $D$ or
+remove its site in $D$ from $D$, never making $D$ empty or everything. The \emph{persistent wall cost} $m^*(W)$ is the
+least total payment over all starting sets and all choices ($m^*=\infty$ if $D$ can never be kept proper). It
+satisfies $m^*(W^{\mathrm{rev}})=m^*(W)$ and $m^*(W_1W_2)\ge m^*(W_1)+m^*(W_2)$.
+\end{definition}
+
+\begin{theorem}[Burn-in, then walls]\label{thm:burnin}
+Let $S$ be $UV$ or $VU$, where $V$ contains $K\ge1$ windows, and put
+$\delta=\bigl((1+\theta^K)^{n-2}-1\bigr)\,\theta^{m^*(U)}$. If $\delta<1$, the second-moment map of $C_S$ satisfies
+the bound of Theorem~\ref{thm:circuit} with this $\delta$. If $(n-2)\theta^K\le1$, then
+$\delta\le(e-1)(n-2)\,\theta^{K+m^*(U)}$.
+\end{theorem}
+\noindent Lean: \texttt{BlockEquilibration.burnInRatio}, \texttt{burnInSimple}
+(\texttt{BlockEquilibration/WallCostStatement.lean}).
+
+\begin{theorem}[Explicit depth for 1D brickwork and the hypercube]\label{thm:layers}
+\leavevmode
+\begin{enumerate}
+\item[(a)] 1D brickwork with $2P$ layers on $n\ge4$ qudits, and $1\le K<P$: Theorem~\ref{thm:circuit} holds with
+  $\delta=\bigl((1+\theta^K)^{n-2}-1\bigr)\theta^{2(P-K)-1}$, whenever this is $<1$.
+\item[(b)] The hypercube on $n=2^d$ qudits ($d\ge2$), with $N$ layers that cycle through the $d$ directions, and $K\ge1$
+  with $dK\le N$: the same holds with
+  $\delta=\bigl((1+\theta^K)^{n-2}-1\bigr)\theta^{\max(0,\,2(N-dK)+2-2d)}$.
+\end{enumerate}
+With $K\approx\log n/\log(1/\theta)$ this gives relative error $\varepsilon$ at depth
+$\frac{2\log n+\log(1/\varepsilon)}{\log(1/\theta)}+O(1)$ for (a) and $O(\log^2n+\log(1/\varepsilon))$ for (b).
+\end{theorem}
+\noindent Lean: \texttt{BlockEquilibration.brickworkRatio}, \texttt{hypercubeRatio}, from
+\texttt{brickworkMstar} ($m^*$ of $L$ brickwork layers is $L-1$) and \texttt{hypercubeMstar}
+(\texttt{BlockEquilibration/WallCostStatement.lean}). The explicit depths in the last sentence are derived on paper
+from the formulas for $\delta$.
+
+\paragraph{Remark (what Lean proves).} For Theorems~\ref{thm:burnin}--\ref{thm:layers} Lean proves the bound for the
+reduced chain: in the basis of tensor products of the local projectors onto the symmetric and antisymmetric subspaces
+of $\mathbb C^q\otimes\mathbb C^q$, the second-moment map of $C_S$ acts as a stochastic matrix $P_S$, and Lean bounds
+$P_S(\sigma,\tau)/\pi(\tau)$ between $1-\delta$ and $1/(1-\delta)$, where $\pi$ is the stationary distribution of that
+matrix. For Theorem~\ref{thm:circuit} the step from this bound to the completely-positive order is formalized; the
+schedules of Theorems~\ref{thm:burnin}--\ref{thm:layers} satisfy its one hypothesis (every site is touched), but the
+step has not been restated for them in Lean.
+
+\begin{theorem}[Random edges, relative error of the reduced chain]
+Let $w$ be a probability distribution on ordered pairs of distinct sites and $c_G>0$ a lower bound on the cut weights
+$w(\partial A)$ (the total weight of the pairs with exactly one site in $A$) over nonempty proper sets $A$. Draw the
+$M$ pairs of the schedule independently from $w$. If
+\[
+M\;\ge\;\frac{2}{c_G}\Bigl(\frac{q+1}{q-1}\Bigr)^2\log\Bigl(\frac{1.72\,A_q\,(q+1)\,n}{(q-1)\,\varepsilon}\Bigr),
+\qquad A_q=\frac{2q^2(1+q^{-n})}{q^2-1},
+\]
+then the averaged reduced chain $\mathbb E\,P_S$ is within relative error $\varepsilon$ of $\pi$ in the sense of the
+remark above. For qubits, $M\ge(18/c_G)\log(17.2\,n/\varepsilon)$ suffices. Uniform pairs have $c_G=2/n$, so this is
+$O(n\log(n/\varepsilon))$ gates.
+\end{theorem}
+\noindent Lean: \texttt{BlockEquilibration.theoremRDepth}, \texttt{theoremRQubit}
+(\texttt{BlockEquilibration/RandomEdgeStatement.lean}). The completely-positive form for the averaged circuit is not
+formalized; the strong-design use of the upper half of this bound is (Theorem~\ref{thm:randomedge}).
+
+%======================================================================
+\section{Strong 2-designs: upper bounds}
+
+\begin{definition}[Wall cost and wall time]
+Let $B$ be a block and $A$ a set of sites. Mark the sites of $A$ and go through the gates of $B$ in order. Whenever a
+gate acts on one marked and one unmarked site, pay $1$ and then either mark both sites or unmark both. The \emph{wall
+cost} $c_B(A)$ is the least total payment over all choices, minimised also over the two orientations of $B$ (gates in
+order or reversed). For blocks $B_1,\dots,B_R$ let $f(s)$ be the smallest wall cost $c_{B_k}(A)$ over all $k$ and all
+sets $A$ such that both $A$ and its complement contain at least $s$ sites, and
+\[
+T=\sum_{s=1}^{\lfloor n/2\rfloor}\frac1{f(s)} .
+\]
+$f$ is nondecreasing; if every block is a window then $f\ge1$ and $T\le n/2$.
+\end{definition}
+
+\begin{theorem}[Strong designs from domain walls]\label{thm:wall}
+Suppose $S$ contains $R$ windows, with wall time $T$. If $0<\varepsilon\le1$ and
+\[
+R\;\ge\;27\,T+97\log\frac{n^2}{\varepsilon}+510,
+\]
+then $C_S$ is a strong $\varepsilon$-approximate 2-design.
+\end{theorem}
+\noindent Lean: \texttt{StrongDesign.strongDesignWall} (\texttt{StrongDesign/WallStatement.lean}).
+
+Brickwork on a $D$-dimensional grid has $f(s)\sim s^{(D-1)/D}$, so $T=O(n^{1/D})$. Blocks whose gates form an
+expander, and hypercube blocks (one layer per direction, $f(s)\ge s$; Lean: \texttt{StrongDesign.hypercubeWall}), have
+$T=O(\log n)$. Wall costs do not see distances: a 1D chain and a binary tree have the same $f$ up to a factor $2$,
+yet need depth of order $n$ and $\log n$ respectively. The bounded-degree variant below handles the tree.
+
+\begin{theorem}[Strong designs from random edges]\label{thm:randomedge}
+Let $w$ be a probability distribution on ordered pairs of distinct sites and $\hat c>0$ a sparsest-cut constant:
+$w(\partial A)\ge\hat c\,|A|\,(n-|A|)$ for every nonempty proper $A$. Draw the $M$ pairs of the schedule independently
+from $w$, and average the acceptance probability over the pairs as well as the gates. If $0<\varepsilon\le1$,
+\[
+M\ge\Bigl(\frac{3q^2+1}{q^2-1}\Bigr)^2\frac{3\log n+\log(1/\varepsilon)}{\hat c\,n}
+\qquad\text{and}\qquad
+M\ge2\Bigl(\frac{q+1}{q-1}\Bigr)^2\frac{\log(35n/\varepsilon)}{\hat c\,(n-1)},
+\]
+then every two-query experiment has advantage at most $\varepsilon$.
+\end{theorem}
+\noindent Lean: \texttt{StrongDesign.strongDesignRandomEdge} (\texttt{StrongDesign/RandomStrongStatement.lean}).
+For uniform pairs of qubits, $\hat c=2/(n(n-1))$ and the thresholds are about
+$9.4(n-1)(3\log n+\log(1/\varepsilon))$ and $9n\log(35n/\varepsilon)$ gates.
+
+\paragraph{Variants.} The conclusion of Theorem~\ref{thm:wall} also holds under each of the following hypotheses
+($\gamma=\frac{q^2-1}{q^2+1}$, $m_0=2/\gamma$, $c=\gamma/(2+\gamma)$;
+$\kappa=\frac{2}{\log((q+1)^2/4q)}(\log n+\log\frac1\varepsilon)$ is the window count of Theorem~\ref{thm:designcor}).
+\begin{itemize}
+\item \emph{Connectivity only:} $R\ge3.11(n-2)+4.49\log(n/\varepsilon)$ and $R\ge\kappa$ windows
+  (\texttt{strongDesignUniversal}).
+\item \emph{Boundary matchings:} for a nondecreasing $f\ge1$, every window contains, for every set $A$, at least
+  $f(\min(|A|,n-|A|))$ pairwise disjoint gates with exactly one site in $A$; and
+  $R\ge54\sum_{s\le n/2}1/f(s)+97\log(n^2/\varepsilon)+510$ (\texttt{strongDesignTheorem}).
+\item \emph{Bounded degree:} every gate lies on an edge of a connected graph $G$ of maximum degree $\Delta$, every
+  block applies every edge of $G$, $\Delta-1<\lambda<q^2$ for some $\lambda\ge1$, and
+  $R\ge\rho^{-1}\bigl(\diam G\,\log\lambda+2\log\Omega+\log(n/\varepsilon)\bigr)$ and $R\ge\kappa$, where
+  $\Omega=1+\Delta/(\lambda-\Delta+1)$ and $\rho=c'(m_0'+1)/(4\lambda\Delta\Omega^2(m_0'+\Omega))$ with
+  $\gamma'=(q^2-\lambda)/(q^2+1)$, $m_0'=2/\gamma'$, $c'=\gamma'/(2+\gamma')$ (\texttt{strongDesignBoundedDegree}).
+  This is the only variant that gives depth $O(\log n)$ on a binary tree.
+\item \emph{Expansion:} every block has $c_B(A)\ge h\min(|A|,n-|A|)$ for all $A$ (counting the cost in both
+  orientations), $0<h\le1$, and $R\ge\frac{4(1+m_0)}{c\,h}\bigl(2\log n+\log\frac n\varepsilon\bigr)$ (about $75/h$
+  times the bracket at $q=2$) and $R\ge\kappa$ (\texttt{strongDesignExpansion}; hypercube blocks:
+  \texttt{strongDesignHypercube}).
+\item \emph{2D grid:} on an $L\times L$ grid, every gate is a nearest-neighbour pair, every block applies every
+  grid edge, and $R\ge756L+97\log(L^4/\varepsilon)+510$ (\texttt{strongDesignGrid}).
+\end{itemize}
+Files: \texttt{StrongDesign/StrongStatement.lean}, \texttt{StrongDesign/TheoremVStatement.lean}.
+
+%======================================================================
+\section{Strong 2-designs: lightcone lower bounds}
+
+\begin{definition}[Lightcones]
+The \emph{backward lightcone} of a qudit $y$ starts from $\{y\}$ and goes through the gates from the last to the
+first, adding both qudits of a gate whenever the gate touches the current set. The \emph{forward lightcone} is the
+same with the gates taken from first to last.
+\end{definition}
+
+\begin{theorem}[Lightcone lower bound]\label{thm:lightcone}
+Suppose every qudit is acted on by some gate, and the backward lightcone of some qudit misses some qudit. Take any two
+queries, one from $\{U,U^T\}$ and one from $\{U^\dagger,\bar U\}$, whose second query is $U^\dagger$ or $U^T$. Then
+some two-query experiment with these queries has advantage at least $1-q^{-2}\ge3/4$. The same holds with the forward
+lightcone when the second query is $U$ or $\bar U$.
+\end{theorem}
+\noindent Lean: \texttt{StrongDesign.LightconeExperiment}, with the companion \texttt{LightconeLowerBound}
+(\texttt{StrongDesign/LightconeStatement.lean}).
+
+\begin{theorem}[Depth lower bounds]\label{thm:depthlb}
+In each of the following cases some backward lightcone and some forward lightcone miss a qudit, so (when every qudit
+is acted on) $C_S$ is not a strong $\varepsilon$-approximate 2-design for any $\varepsilon<1-q^{-2}$:
+\begin{enumerate}
+\item[(a)] every gate lies on an edge of a graph $G$ and the depth is less than the graph distance between two qudits;
+  for brickwork on an $L\times L$ grid, depth less than $2(L-1)$. On a $D$-dimensional grid this means depth
+  $\Omega(n^{1/D})$;
+\item[(b)] any architecture of depth $R$ with $2^R<n$: depth at least $\log_2n$ is needed.
+\end{enumerate}
+\end{theorem}
+\noindent Lean: \texttt{StrongDesign.LightconeGraph}, \texttt{LightconeGrid}, \texttt{LightconeLogDepth} (same file).
+Lean states the conclusion as a bound on the quantity that controls all such experiments, for both $S$ and its
+reverse; the $D$-dimensional reading of (a) for $D>2$ is not a separate Lean statement.
+
+\end{document}
