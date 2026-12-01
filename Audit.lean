@@ -892,6 +892,9 @@ carry a `#print axioms` line in its own file, plus the PcgLean headline theorems
 #print axioms StrongDesign.gridDBrickwork
 #print axioms StrongDesign.gridDBrickworkMeas
 #print axioms StrongDesign.gridDLightcone
+#print axioms StrongDesign.gridDBrickworkDepth
+#print axioms StrongDesign.gridDBrickworkDepthMeas
+#print axioms StrongDesign.gridDBrickworkDepthLower
 #print axioms StrongDesign.lemmaA
 #print axioms StrongDesign.omegaDegree
 #print axioms StrongDesign.annealedReduction

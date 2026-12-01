@@ -195,13 +195,14 @@ the circuit is a strong $\varepsilon$-approximate 2-design. If $T<D(n^{1/D}-1)$,
 2-design for any $\varepsilon<1-q^{-2}$. So for fixed $D$ the required depth is $\Theta(n^{1/D})$ up to the additive
 $\log(n/\varepsilon)$.
 \end{corollary}
-\noindent Lean: \texttt{StrongDesign.gridDBrickworkMeas} (upper bound; \texttt{gridDBrickwork} is the form in terms
-of the quantity of Theorem~\ref{thm:lightcone}) and \texttt{gridDLightcone} (lower bound), in
-\texttt{StrongDesign/GridDStatement.lean}. The Lean upper bound is more general: it counts disjoint \emph{rounds},
-stretches of the circuit that apply a gate to every nearest-neighbour pair at least once in any order, and asks for
-$R\ge432D^3n^{1/D}+97\log(n^2/\varepsilon)+510$ of them. Any $2D$ consecutive brickwork layers form a round, so depth $T$
-contains $\lfloor T/2D\rfloor$ disjoint rounds, which gives the depth bound above. For $D=2$,
-\texttt{strongDesignGrid} has the better constant $756\sqrt n$ rounds in place of $3456\sqrt n$.
+\noindent Lean: \texttt{StrongDesign.gridDBrickworkDepthMeas} (upper bound; \texttt{gridDBrickworkDepth} is the form
+in terms of the quantity of Theorem~\ref{thm:lightcone}) and \texttt{gridDBrickworkDepthLower} (lower bound, for any
+order of the layers), in \texttt{StrongDesign/GridDStatement.lean}, with grid side $L=n^{1/D}$. They follow from more
+general statements that count disjoint \emph{rounds}, stretches of the circuit that apply a gate to every
+nearest-neighbour pair at least once in any order: $R\ge432D^3n^{1/D}+97\log(n^2/\varepsilon)+510$ rounds suffice
+(\texttt{gridDBrickworkMeas}, \texttt{gridDBrickwork}), and any $2D$ consecutive brickwork layers form a round. The
+lower bound holds for any nearest-neighbour circuit of depth less than $D(n^{1/D}-1)$ (\texttt{gridDLightcone}). For
+$D=2$, \texttt{strongDesignGrid} has the better constant $756\sqrt n$ rounds in place of $3456\sqrt n$.
 
 \begin{theorem}[Strong designs from random edges]\label{thm:randomedge}
 Let $w$ be a probability distribution on ordered pairs of distinct sites and $\hat c>0$ a sparsest-cut constant:

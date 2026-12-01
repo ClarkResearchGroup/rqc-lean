@@ -23,6 +23,16 @@ order, with repetitions); one period of the standard brickwork (two layers per a
 * `GridDLightcone`: gates on grid edges in depth `R < D (L − 1)` give `τ(S), τ(S^rev) ≥ 1 − q^{−2}`, so the linear
   dependence on `L` is necessary.
 
+The same results in brickwork depth. `brickLayer L D i p` is the layer of gates `(x, x + L^i)` on all sites `x` whose
+`i`-th digit `d` has `d ≡ p (mod 2)` and `d + 1 < L`; `brickwork L D T σ` fires the layers `σ 0, …, σ (T−1)`, and
+`IsBrickOrder D σ` says that `σ` cycles through all `2D` layer types with period `2D`.
+
+* `GridDBrickworkDepth`, `GridDBrickworkDepthMeas`: brickwork of depth
+  `T ≥ 864 D⁴ L + 194 D log(L^(2D)/ε) + 1022 D` (that is, `2D` times the window bound plus one) gives
+  `τ(S), τ(S^rev) ≤ ε`, and measurable error `≤ ε`.
+* `GridDBrickworkDepthLower`: brickwork of depth `T < D (L − 1)`, in any order of layers, gives
+  `τ(S), τ(S^rev) ≥ 1 − q^{−2}`.
+
 Route (`GridDProof.lean`): edge isoperimetry `|∂A| ≥ m^((D−1)/D) / (2D)` for `m = min(|A|, n − |A|)`
 (`GridDIso.lean`, from the discrete Loomis–Whitney inequality, `GridDLW.lean`); a matching of `1/(4D − 1)` of any
 set of boundary edges (maximum degree `2D`); so `f(s) = max(1, s^((D−1)/D) / (8D²))` and `Σ_f ≤ 8 D³ L`; then
@@ -63,6 +73,74 @@ def GridDBrickworkMeas : Prop :=
 def GridDLightcone : Prop :=
   ∀ (L D q M R : ℕ) [NeZero q] (S : Fin M → Edge (L ^ D)), 2 ≤ q →
     (∀ k, gridDAdj L D (S k).1.1 (S k).1.2) → IsLayered S R → R < D * (L - 1) →
+      1 - 1 / (q : ℝ) ^ 2 ≤ tau (q := q) S ∧ 1 - 1 / (q : ℝ) ^ 2 ≤ tau (q := q) (rev S)
+
+/-! ## Brickwork in depth -/
+
+/-- The site with `i`-th digit increased by one: if the digits of `x` are `f` and `f i + 1 < L`, then the site with
+digits `Function.update f i (f i + 1)` is `x + L ^ i`. -/
+theorem finFunctionFinEquiv_update_succ {L D : ℕ} (i : Fin D) (x : Fin (L ^ D))
+    (h : x.1 / L ^ i.1 % L + 1 < L) :
+    ((finFunctionFinEquiv (Function.update (finFunctionFinEquiv.symm x) i ⟨x.1 / L ^ i.1 % L + 1, h⟩) : Fin _) :
+      ℕ) = x.1 + L ^ i.1 := by
+  have hx : x.1 = ∑ j, ((finFunctionFinEquiv.symm x j : Fin L) : ℕ) * L ^ j.1 := by
+    conv_lhs => rw [← finFunctionFinEquiv.apply_symm_apply x]
+    rw [finFunctionFinEquiv_apply]
+  rw [finFunctionFinEquiv_apply]
+  have hterm : ∀ j : Fin D,
+      ((Function.update (finFunctionFinEquiv.symm x) i ⟨x.1 / L ^ i.1 % L + 1, h⟩ j : Fin L) : ℕ) * L ^ j.1 =
+        ((finFunctionFinEquiv.symm x j : Fin L) : ℕ) * L ^ j.1 + if j = i then L ^ i.1 else 0 := by
+    intro j
+    by_cases hj : j = i
+    · subst hj
+      simp only [Function.update_self, finFunctionFinEquiv_symm_apply_val, ite_true]
+      ring
+    · simp [hj]
+  rw [Finset.sum_congr rfl fun j _ => hterm j, Finset.sum_add_distrib, Finset.sum_ite_eq']
+  simp only [Finset.mem_univ, ite_true]
+  rw [← hx]
+
+/-- The gate `(x, x + L ^ i)` along axis `i`, for a site `x` whose `i`-th digit is at most `L − 2`. -/
+def brickGate (L D : ℕ) (i : Fin D) (x : Fin (L ^ D)) (h : x.1 / L ^ i.1 % L + 1 < L) : Edge (L ^ D) :=
+  ⟨(x, ⟨x.1 + L ^ i.1, finFunctionFinEquiv_update_succ i x h ▸ Fin.isLt _⟩), fun he => by
+    have := congrArg Fin.val he
+    have : 0 < L ^ i.1 := pow_pos (by omega) _
+    simp only at *
+    omega⟩
+
+/-- The brickwork layer of type `(i, p)`: the gates `(x, x + L ^ i)` for all sites `x` (in increasing order) whose
+`i`-th digit `d` satisfies `d % 2 = p` and `d + 1 < L`. -/
+def brickLayer (L D : ℕ) (i : Fin D) (p : Fin 2) : List (Edge (L ^ D)) :=
+  (List.finRange (L ^ D)).filterMap fun x =>
+    if h : x.1 / L ^ i.1 % L % 2 = p.1 ∧ x.1 / L ^ i.1 % L + 1 < L then some (brickGate L D i x h.2) else none
+
+/-- Brickwork of depth `T`: the layers `σ 0, σ 1, …, σ (T − 1)`, in this order. -/
+def brickwork (L D T : ℕ) (σ : ℕ → Fin D × Fin 2) : List (Edge (L ^ D)) :=
+  (List.range T).flatMap fun t => brickLayer L D (σ t).1 (σ t).2
+
+/-- The layer order cycles through all `2D` layer types with period `2D`. -/
+def IsBrickOrder (D : ℕ) (σ : ℕ → Fin D × Fin 2) : Prop :=
+  (∀ t, σ (t + 2 * D) = σ t) ∧ ∀ a, ∃ t < 2 * D, σ t = a
+
+/-- `D`-dimensional brickwork in depth: `T ≥ 864 D⁴ L + 194 D log(L^(2D)/ε) + 1022 D` layers in a periodic order give
+`τ(S) ≤ ε` and `τ(S^rev) ≤ ε`. -/
+def GridDBrickworkDepth : Prop :=
+  ∀ (L D q T M : ℕ) [NeZero q] (σ : ℕ → Fin D × Fin 2) (S : Fin M → Edge (L ^ D)) (ε : ℝ),
+    1 ≤ D → 2 ≤ L → 2 ≤ q → 0 < ε → ε ≤ 1 → IsBrickOrder D σ → List.ofFn S = brickwork L D T σ →
+    864 * (D : ℝ) ^ 4 * L + 194 * D * Real.log ((L : ℝ) ^ (2 * D) / ε) + 1022 * D ≤ T →
+    tau (q := q) S ≤ ε ∧ tau (q := q) (rev S) ≤ ε
+
+/-- `GridDBrickworkDepth` in measurable error. -/
+def GridDBrickworkDepthMeas : Prop :=
+  ∀ (L D q T M : ℕ) [NeZero q] (σ : ℕ → Fin D × Fin 2) (S : Fin M → Edge (L ^ D)) (ε : ℝ),
+    1 ≤ D → 2 ≤ L → 2 ≤ q → 0 < ε → ε ≤ 1 → IsBrickOrder D σ → List.ofFn S = brickwork L D T σ →
+    864 * (D : ℝ) ^ 4 * L + 194 * D * Real.log ((L : ℝ) ^ (2 * D) / ε) + 1022 * D ≤ T →
+    MeasErrLe (q := q) S ε
+
+/-- Brickwork of depth `T < D (L − 1)`, in any order of layers, is too shallow. -/
+def GridDBrickworkDepthLower : Prop :=
+  ∀ (L D q T M : ℕ) [NeZero q] (σ : ℕ → Fin D × Fin 2) (S : Fin M → Edge (L ^ D)), 2 ≤ q →
+    List.ofFn S = brickwork L D T σ → T < D * (L - 1) →
       1 - 1 / (q : ℝ) ^ 2 ≤ tau (q := q) S ∧ 1 - 1 / (q : ℝ) ^ 2 ≤ tau (q := q) (rev S)
 
 end StrongDesign
