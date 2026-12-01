@@ -3,6 +3,7 @@
 \usepackage[margin=1in]{geometry}
 
 \newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
 \theoremstyle{definition}
 \newtheorem{definition}{Definition}
 \DeclareMathOperator{\tr}{tr}
@@ -177,10 +178,26 @@ then $C_S$ is a strong $\varepsilon$-approximate 2-design.
 \noindent Lean: \texttt{StrongDesign.strongDesignWall} (\texttt{StrongDesign/WallStatement.lean}); measurable-error form
 \texttt{strongDesignWallMeas}.
 
-Brickwork on a $D$-dimensional grid has $f(s)\sim s^{(D-1)/D}$, so $T=O(n^{1/D})$. Blocks whose gates form an
+Brickwork on a $D$-dimensional grid has $f(s)\sim s^{(D-1)/D}$, so $T=O(n^{1/D})$ (Corollary~\ref{cor:brickwork}). Blocks whose gates form an
 expander, and hypercube blocks (one layer per direction, $f(s)\ge s$; Lean: \texttt{StrongDesign.hypercubeWall}), have
 $T=O(\log n)$. Wall costs do not see distances: a 1D chain and a binary tree have the same $f$ up to a factor $2$,
 yet need depth of order $n$ and $\log n$ respectively. The bounded-degree variant below handles the tree.
+
+\begin{corollary}[Brickwork on a $D$-dimensional grid]\label{cor:brickwork}
+Place $n=L^D$ qudits ($L\ge2$) on the grid $\{1,\dots,L\}^D$, and apply brickwork: each round consists of $2D$ layers,
+one for the even and one for the odd nearest-neighbour bonds in each of the $D$ directions, in any order. If
+$0<\varepsilon\le1$ and the depth is at least
+\[
+216\,D^3L+2D\Bigl(97\log\frac{n^2}{\varepsilon}+510\Bigr),
+\]
+then the circuit is a strong $\varepsilon$-approximate 2-design. If the depth is less than $D(L-1)$, it is not a strong
+$\varepsilon$-approximate 2-design for any $\varepsilon<1-q^{-2}$. So for fixed $D$ the required depth is
+$\Theta(n^{1/D})$ up to the additive $\log(n/\varepsilon)$.
+\end{corollary}
+\noindent Lean: for $D=2$, \texttt{StrongDesign.strongDesignGrid} (upper bound, with $756L$ in place of $216D^3L/(2D)$
+rounds) and \texttt{LightconeGrid} (lower bound). For $D\ge3$ the upper bound is derived on paper from the
+boundary-matchings variant below (proof in Section~\ref{sec:arch}) and the lower bound is
+Theorem~\ref{thm:depthlb}(a).
 
 \begin{theorem}[Strong designs from random edges]\label{thm:randomedge}
 Let $w$ be a probability distribution on ordered pairs of distinct sites and $\hat c>0$ a sparsest-cut constant:
@@ -256,7 +273,7 @@ Lean states the conclusion as a bound on the quantity that controls all such exp
 reverse; the $D$-dimensional reading of (a) for $D>2$ is not a separate Lean statement.
 
 %======================================================================
-\section{Bounds for specific architectures}
+\section{Bounds for specific architectures}\label{sec:arch}
 
 This section specialises the theorems above. Each bound is either a Lean statement for that architecture (named)
 or a short derivation from the general theorems, given here on paper. Numbers are for qubits ($q=2$), where
@@ -302,7 +319,8 @@ Theorem~\ref{thm:depthlb}(a) with the distance $n-1$ between the end sites. Stro
   \[
   R\;\ge\;108\,D^2\,(n/2)^{1/D}+97\log\frac{n^2}\varepsilon+510
   \]
-  rounds suffice, which is $2D$ times as many layers. For $D=2$ this gives $305L$ rounds; Lean proves
+  rounds suffice, which is $2D$ times as many layers. Since $(n/2)^{1/D}\le L$, this proves the upper bound of
+  Corollary~\ref{cor:brickwork}. For $D=2$ this gives $305L$ rounds; Lean proves
   $756L+97\log(L^4/\varepsilon)+510$ rounds (\texttt{strongDesignGrid}). For $D\ge3$ the bound is a paper derivation.
 \item \emph{Lower bound.} The diameter of the grid is $D(L-1)$, so depth less than $D(L-1)$ fails
   (Theorem~\ref{thm:depthlb}(a)). Strong depth is $\Theta(n^{1/D})$ for fixed $D$, up to the additive
