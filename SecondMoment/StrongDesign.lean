@@ -24,6 +24,7 @@ import StrongDesign.LemmaBb
 import StrongDesign.Lumping
 import StrongDesign.Marks
 import StrongDesign.MatchingLayer
+import StrongDesign.MeasurableStatement
 import StrongDesign.MixedAlg
 import StrongDesign.MixedBell
 import StrongDesign.MixedBound
@@ -40,6 +41,7 @@ import StrongDesign.MixedUnitary
 import StrongDesign.MixedZero
 import StrongDesign.OmegaDegree
 import StrongDesign.Proof
+import StrongDesign.ProofMeasurable
 import StrongDesign.ProofRandomEdge
 import StrongDesign.ProofRandomStrong
 import StrongDesign.ProofStrong

@@ -924,3 +924,15 @@ carry a `#print axioms` line in its own file, plus the PcgLean headline theorems
 #print axioms StrongDesign.randomMatchings
 #print axioms StrongDesign.strongDesignExpansion
 #print axioms StrongDesign.strongDesignHypercube
+-- measurable error (note SecondMoment/StrongDesign/note/measurable_error.md; statements in MeasurableStatement.lean)
+#print axioms StrongDesign.measurableEquivalence
+#print axioms StrongDesign.annMeasurableReduction
+#print axioms StrongDesign.strongDesignTheoremMeas
+#print axioms StrongDesign.strongDesignUniversalMeas
+#print axioms StrongDesign.strongDesignGridMeas
+#print axioms StrongDesign.strongDesignBoundedDegreeMeas
+#print axioms StrongDesign.strongDesignWallMeas
+#print axioms StrongDesign.strongDesignBlockFreeMeas
+#print axioms StrongDesign.strongDesignExpansionMeas
+#print axioms StrongDesign.strongDesignHypercubeMeas
+#print axioms StrongDesign.strongDesignRandomEdgeMeas

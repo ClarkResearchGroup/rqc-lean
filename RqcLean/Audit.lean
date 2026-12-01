@@ -313,6 +313,16 @@ import RqcLean
 #print axioms Rqc.HaarStep.Ex_trace_sq
 #print axioms Rqc.HaarStep.var_Z
 
+-- unitary dilation of a Kraus family on a system with an ancilla (Channel/Dilation)
+#print axioms Rqc.posSemidef_fromBlocks_diag
+#print axioms Rqc.isoDilation_mem_unitary
+#print axioms Rqc.conjTranspose_stackK_mul_stackK
+#print axioms Rqc.trace_diagK_mul_stackK
+#print axioms Rqc.posSemidef_diagK
+#print axioms Rqc.dilU_mem_unitary
+#print axioms Rqc.posSemidef_one_sub_dilEffect
+#print axioms Rqc.trace_dilation
+
 -- the adjoint of a matrix is spelled `ᴴ`: the unitary group in `ᴴ` form (Matrix/Adjoint)
 #print axioms Rqc.mem_unitaryGroup_iff_mul_conjTranspose
 #print axioms Rqc.mem_unitaryGroup_iff_conjTranspose_mul

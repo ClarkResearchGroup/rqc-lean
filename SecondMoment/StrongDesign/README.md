@@ -3,7 +3,10 @@
 Lean formalization of the notes *Strong additive-error 2-designs: exact reduction and depth bounds*
 (`note/strong_additive.md`, Sections 0–3) and *detailed proofs for formalization (Theorems 3a, 3b, 4)*
 (`note/depth_proofs.md`), and the follow-ups *One Lyapunov function for the voter bound on every graph* (`note/unified.md`)
-and *Strong additive 2-designs when edges are sampled i.i.d.* (`note/random_edges.md`), all 2026-11-22.
+and *Strong additive 2-designs when edges are sampled i.i.d.* (`note/random_edges.md`), all 2026-11-22, and
+*Strong 2-designs in measurable error* (`note/measurable_error.md`, 2026-12-01): the project's strong additive error
+`ε_str` is the measurable error `Err_2` of arXiv:2608.13491 (half norm), and every strong-design theorem holds for
+all two-query combs.
 
 Status (2026-11-24): every Prop of the eight Statement files is proved; all print
 `[propext, Classical.choice, Quot.sound]` (`lake build Audit`, or `scripts/leancheck.sh` on a file with the
@@ -22,6 +25,7 @@ formalized.
 | `WallStatement.lean` | the profile as an invariant of the architecture (`note/wall_profile.md`): `minConf` (fewest conflicts on any voter path through a block), `wallCost` (both orientations), `wallProfile`, `wallTime`; `WallTheorem` (blocks that are windows, `R ≥ 27·wallTime + 97 log(n/η) + 510` ⇒ `α ≤ η`), `WallMatching` (`wallTime ≤ 2Σ_f`, so it contains Corollary 3b), `WallTimeLe` (`wallTime ≤ ⌊n/2⌋`), `StrongDesignWall` (`R ≥ 27·wallTime + 97 log(n²/ε) + 510` ⇒ every experiment `≤ ε`) |
 | `BlockFreeStatement.lean` | no blocks: `crossTime S s` (least `ℓ` such that every `ℓ` consecutive gates cross every set with `s ≤ |A| ≤ n − s`); `BlockFreeTheorem` (`L ≥ 27 ∑_s crossTime S s + (97 log(n/η) + 510) crossTime S 1` gates ⇒ `α ≤ η`), `StrongDesignBlockFree` (same with `log(n²/ε)` ⇒ every experiment `≤ ε`) |
 | `GridStatement.lean` | `GridBrickwork`: on the `L × L` grid, `R ≥ 756 L + 97 log(L⁴/ε) + 510` windows that each fire every grid edge give `τ(S), τ(S^rev) ≤ ε` |
+| `MeasurableStatement.lean` | measurable error (`note/measurable_error.md`, arXiv:2608.13491 Eq. (4)): `Comb` (ancilla, input state, any trace-preserving channel between the two queries, finite POVM), `measErr` (total variation of the outcome laws); `MeasurableEquivalence` (bounds on `advantage` over `Experiment`s and on `measErr` over combs are the same), `AnnMeasurableReduction` (i.i.d. edges), and the nine strong-design theorems in measurable error (`StrongDesignTheoremMeas`, …, `StrongDesignRandomEdgeMeas`, conclusion `MeasErrLe`) |
 
 `Proof.lean` proves each Prop `Foo` by a theorem `foo` (`theorem1Mixed`, `theorem2`, `gridBrickwork`, …; the depth
 theorems are proved in `Theorem3a.lean`, `Theorem3b.lean`, `Theorem4.lean`).
@@ -61,9 +65,11 @@ theorems are proved in `Theorem3a.lean`, `Theorem3b.lean`, `Theorem4.lean`).
 | `StrongAssembly`, `ProofStrong` | the four strong-design theorems |
 | `BlockFreeBands`, `BlockFreeCross`, `BlockFreePath`, `BlockFree` | weighted band count, facts about `crossTime`, stretches along a path, the block-free theorems |
 | `WallBasic`, `WallProof`, `Wall` | minimum conflicts along paths, Theorem 3b with per-window conflict bounds, the wall theorems |
+| `ProofMeasurable` | the dilated experiment `dilExp` of a comb (unitary dilation `RqcLean/Channel/Dilation`), subset sums of a total variation, the measurable-error theorems |
 
 Core additions: `RqcLean/Matrix/Weyl.lean` (Weyl/Pauli basis), `RqcLean/Haar/PauliTwirl.lean` (Haar twirl in an
-orthogonal unitary basis, lift to an extra tensor factor).
+orthogonal unitary basis, lift to an extra tensor factor), `RqcLean/Channel/Dilation.lean` (unitary dilation of a Kraus
+family on a system with an ancilla).
 
 ## Deviations from the notes
 
