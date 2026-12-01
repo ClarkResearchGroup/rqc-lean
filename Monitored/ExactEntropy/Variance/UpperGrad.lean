@@ -12,7 +12,7 @@ import RqcLean.Matrix.Loewner
 import RqcLean.Matrix.UnitaryInvariant
 
 /-!
-# The upper gradient of `g u = P^s S (step B u Y)` (moment variance bound, plan §0(c))
+# The upper gradient of `g u = P^s S (step B u Y)` (moment variance bound)
 
 With `F = Pk B Sm s` (`F N = E Sm(N_s)`, the entropy after `s` further steps started at `N`) and
 `GammaF B s = Pk B (√∘Gm) s` (`E √G(N_s)`), both obtained by applying the same Markov operator `P^s`:
@@ -31,7 +31,7 @@ With `F = Pk B Sm s` (`F N = E Sm(N_s)`, the entropy after `s` further steps sta
   `continuous_Gamma_g`, `continuous_g`.
 -/
 
-/-! **W3**: `posDef_mem_specIn`, `vnEntropy_eq_log_specSum` and friends moved to `RqcLean.Matrix.{Loewner,Klein}` (W3). -/
+/-! `posDef_mem_specIn`, `vnEntropy_eq_log_specSum` and friends are in `RqcLean.Matrix.{Loewner,Klein}`. -/
 
 open Rqc
 open MeasureTheory Matrix

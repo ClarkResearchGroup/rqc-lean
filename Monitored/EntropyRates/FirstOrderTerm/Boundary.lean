@@ -25,7 +25,7 @@ factor `τ/d²`:
 | `W₂(ζ₂^t − z₂)` | `1` | `0.2714` | `W2_q` |
 
 **Deviation (rounding):** the note's `ε²`-parts `0.117, 0.394, 0.2345, 0.0171, 0.2296, 0.0115, 0.272` are replaced by
-the unrounded-then-rounded-up `0.1164, 0.3931, 0.2346, 0.01707, 0.2297, 0.01143, 0.2714` (`assemble3_lean.py`); the
+the unrounded-then-rounded-up `0.1164, 0.3931, 0.2346, 0.01707, 0.2297, 0.01143, 0.2714` ; the
 note's `0.2345` (`G_C`) and `0.2296` (`Δ_II`) were rounded down (`0.234515`, `0.229671`).
 Proofs: `GA_q`, `GB_q`, `GC_q` are in `FirstOrderTerm/BoundaryG.lean` (imported; the chains of rate_note2 Prop. 6.2
 with `ξ/d = τ/d²` kept symbolic); `dII_q` follows the rate note's `Δ_II` bound with the `q`-terms of `r₁`, `r₂`

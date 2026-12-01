@@ -8,7 +8,7 @@ import RqcLean.Matrix.Loewner
 import RqcLean.Spectral.PowerSums
 
 /-!
-# Assembly of the θ-free variance bound (route2 plan, row `Assembly`)
+# Assembly of the θ-free variance bound
 
 * Minkowski in `L²(μ)` for a finite family: `Rqc.integral_le_sq_sum_of_integral_sq_le` (`RqcLean.Probability.Minkowski`).
 * `pvar_le_steps`: telescope (`var_telescope_W`) + `cvar_step_le` + Minkowski on each term + tower

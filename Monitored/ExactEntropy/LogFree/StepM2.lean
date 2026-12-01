@@ -11,7 +11,7 @@ import RqcLean.Matrix.UnitaryInvariant
 import RqcLean.Spectral.PowerSums
 
 /-!
-# LogFree/StepM2: one step and iteration for `m̃₂` (od plan, row `StepM2`; `od_note.tex` Lemma M2, Thm mom (a))
+# LogFree/StepM2: one step and iteration for `m̃₂` (`od_note.tex` Lemma M2, Thm mom (a))
 
 Throughout, `C` is Hermitian and traceless with `−ε ⪯ C ⪯ ε`, `C′ = cj u C = u C uᴴ`,
 `k = re tr C² /(d²−1)` and `κ = d k` (so `κ = Rqc.PowerSums.κ` for `C = B Bᴴ − 1`).

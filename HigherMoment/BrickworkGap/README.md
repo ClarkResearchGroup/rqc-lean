@@ -6,7 +6,6 @@ spectral gap for random quantum circuits and implications for t-design depths*, 
 - `paper/main.tex` is the arXiv source (v2). `paper/numbering.txt` maps the paper's shared
   theorem/lemma/corollary/definition counter to line ranges and labels. All line numbers in the Lean
   docstrings refer to `paper/main.tex`.
-- `PAPER_MAP.md` is the dependency map of the whole paper, with the list of issues found in it.
 
 Each part has a `Statement.lean` (imports only Mathlib, the audit surface) and a `Proof.lean`.
 Headline theorems are listed in `../../Audit.lean`.

@@ -16,9 +16,9 @@ import RqcLean.Haar.DiagMoments
 | (11) | `3.175ε²` | `2.173` | `2.86κ` | `theta11_sharp` (new) |
 | (1) | `1.037ε²` | `1.002` | `0.008ε²` | `Covariance.P3_theta` (proved) |
 
-**Deviation (paper slip, harmless):** the note's table (and `assemble3.py`) has `3.162`, `2.136`, `2.02κ`, `2.172`;
+**Deviation (paper slip, harmless):** the note's table has `3.162`, `2.136`, `2.02κ`, `2.172`;
 the evaluated expressions of rate_note2 Lemma 5.2 at `d = 16`, `ε = 1/33` are `3.16206`, `2.13605`, `2.02007κ`,
-`2.17208` (slightly larger). The Lean constants are rounded up; `formal_checks/assemble3_lean.py` recomputes all of §6–§9
+`2.17208` (slightly larger). The Lean constants are rounded up, and all of §6–§9 is recomputed
 with them (the only visible changes: `β` ε²-part `8.4257 → 8.426`, `ΔE[D̂ζ²]` ε²-part `9.946 → 9.947`; `b′ = 15.391`).
 
 These are sharper than the log forms `bulk2_theta`/`bulk11_theta` of rate note 2 (`3.18ε²`, `(2.2q + 2.9κ)`; not formalised, not

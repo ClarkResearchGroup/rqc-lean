@@ -53,7 +53,7 @@ import RqcLean
 #print axioms Rqc.continuousOn_specSum
 #print axioms Rqc.continuous_specSum_comp
 
--- wave 2 (Haar): headline results, expected `[propext, Classical.choice, Quot.sound]`
+-- Haar: headline results, expected `[propext, Classical.choice, Quot.sound]`
 #print axioms Rqc.haarU_map_mul_right
 #print axioms Rqc.eq_smul_one_of_comm_unitary
 #print axioms Rqc.eq_of_invariant
@@ -79,7 +79,7 @@ import RqcLean
 #print axioms Rqc.Chain.var_telescope
 #print axioms Rqc.Chain.integral_chain_of_continuous
 
--- wave 3 (matrix analysis): headline results, expected `[propext, Classical.choice, Quot.sound]`
+-- matrix analysis: headline results, expected `[propext, Classical.choice, Quot.sound]`
 #print axioms Rqc.unitarily_similar_of_charpoly
 #print axioms Rqc.IsSpectral.swap
 #print axioms Rqc.exists_factor_of_posDef
@@ -145,7 +145,7 @@ import RqcLean
 #print axioms Rqc.frobSq_conj_eq_sandwichNormSq
 #print axioms Rqc.continuousOn_gradS
 
--- wave 4a (spectral functions, Harish-Chandra, pivots): headline results, expected `[propext, Classical.choice, Quot.sound]`
+-- spectral functions, Harish-Chandra, pivots: headline results, expected `[propext, Classical.choice, Quot.sound]`
 #print axioms Rqc.Spherical.master_pointwise
 #print axioms Rqc.Spherical.sum_mul_alternant_staircase
 #print axioms Rqc.Spherical.sum_sq_mul_alternant_staircase
@@ -209,7 +209,7 @@ import RqcLean
 #print axioms Rqc.pivots_upperTriangular_conj
 #print axioms Rqc.exists_QR
 
--- wave 5 (Poincaré inequality on U(d)): headline results, expected `[propext, Classical.choice, Quot.sound]`
+-- Poincaré inequality on U(d): headline results, expected `[propext, Classical.choice, Quot.sound]`
 #print axioms Rqc.PoincareU_lip
 #print axioms Rqc.Poincare.exists_short_log
 #print axioms Rqc.Poincare.Bd_le
@@ -226,7 +226,7 @@ import RqcLean
 #print axioms Rqc.Poincare.var_le_of_upperGrad
 #print axioms Rqc.poincareU
 
--- wave 4b (degree-3 twirl table, diagonal moment tables, Dirichlet moments): headline results, expected `[propext, Classical.choice, Quot.sound]`
+-- degree-3 twirl table, diagonal moment tables, Dirichlet moments: headline results, expected `[propext, Classical.choice, Quot.sound]`
 #print axioms Rqc.Cubic.E_diag
 #print axioms Rqc.Cubic.E_offdiag_sq
 #print axioms Rqc.Cubic.E_diag_sq
@@ -258,7 +258,7 @@ import RqcLean
 #print axioms Rqc.DiagMoments.E_diag_colAbove
 #print axioms Rqc.DiagMoments.abs_deg3_le
 
--- wave 6 (u1: walk chains, u2: twirl corollaries, tails, integrability)
+-- walk chains, twirl corollaries, tails, integrability
 #print axioms Rqc.Chain.markovOpPow_smul
 #print axioms Rqc.Chain.markovOp_sq_le
 #print axioms Rqc.cauchy_schwarz_nonneg
@@ -278,7 +278,7 @@ import RqcLean
 #print axioms Rqc.vnEntropyL_eq_gradS
 #print axioms Rqc.klein_grad
 
--- wave 6 (u3: Kraus maps, effect chains, KL)
+-- Kraus maps, effect chains, KL
 #print axioms Rqc.Chain.ae_chain_mem
 #print axioms Rqc.Chain.ae_pi_snoc
 #print axioms Rqc.Chain.chain_split

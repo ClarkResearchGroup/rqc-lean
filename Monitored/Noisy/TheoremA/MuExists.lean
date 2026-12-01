@@ -5,8 +5,7 @@ import Mathlib.MeasureTheory.Measure.Prokhorov
 /-!
 # Noisy/TheoremA/MuExists: the laws `μ_{τ,λ}` exist (Lemma 9(5))
 
-`NoisyA.MuEx.muExists : MuExists` (alias `NoisyA.muExists`). Plan `writeups/noisy/thmA_formal_plan.md`, §0 Decision 6,
-§4 row `MuExists`; tex `moment_theorem.tex`, Lemma 9(5). Route: Theorem A(a) for an explicit auxiliary family gives,
+`NoisyA.MuEx.muExists : MuExists` (alias `NoisyA.muExists`). Source: `moment_theorem.tex`, Lemma 9(5). Route: Theorem A(a) for an explicit auxiliary family gives,
 for every `n`, a finite list `x ≥ 0` (the spectrum of `d X_t / tr X_t` at one good path) whose empirical moments are
 within `1/(n+1)` of `m_k(τ, λ)` for all `k ≤ 2n`; a cluster point of the empirical laws clamped to `[0, 2R]`
 (`R = 4e^{τ+λ}`, compactness of `ProbabilityMeasure` on a compact space, Mathlib `Prokhorov`) has the right moments.

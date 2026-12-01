@@ -1,4 +1,4 @@
-(Section 6 of a note on the wall profile, 2026-11-24; Sections 1-3 not included.)
+(Section 6 of a note on the wall profile; Sections 1-3 not included.)
 
 6. The profile as an invariant of the architecture (instead of a hypothesis)
 Take the architecture as given, cut into consecutive blocks W_1, ..., W_R (for a periodic circuit: one period, or a few), and define its wall profile f_S(s) := min over blocks k and over sets A with s <= |A| <= n - s of m_{W_k}(A), s = 1, ..., floor(n/2), the cost per block of the cheapest wall that separates at least s sites from at least s sites, and its wall time T_wall(S) := sum_{s=1}^{floor(n/2)} 1/f_S(s) (in blocks).

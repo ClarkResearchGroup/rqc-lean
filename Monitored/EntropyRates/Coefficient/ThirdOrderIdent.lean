@@ -12,7 +12,7 @@ Proof template (per piece): `Term.eval_eq` rewrites `e^{ξ(al + be ι)} = A^al B
 `B = e^{ξι}`, `zpow`); unfold `F`, rewrite `ξ/(1/ι) = ξι` inside `exp` so that only the atoms `A`, `B`
 remain (`exp_add`, `exp_sub`, `exp_neg`, `Real.exp_nat_mul`); `field_simp` (`ι ≠ 0`, `A ≠ 0`,
 `B ≠ 0`, `A − 1 ≠ 0` for `k = 1`); `ring`. The identities hold as rational-function identities in
-`(A, B, ξ, ι)` (asserted by `checks/o3exact.py` (i), which is how the lists were produced).
+`(A, B, ξ, ι)` (checked exactly when the lists were produced).
 Expected cost: seconds for `VB`, `K`, `E1c`; the 81-term `E0` may need `ring_nf` in stages or
 splitting `N0` by powers of `D` (put it in its own file if it exceeds ~1 min).
 -/

@@ -11,7 +11,7 @@ import ExactEntropy.ThetaFree.Gradient
 
 
 /-!
-# The pointwise increment bound (route2 plan, row `Increment`; `route2_alt.tex` §3)
+# The pointwise increment bound (`route2_alt.tex` §3)
 
 **The increment.**  For an invertible `F` (in the Poincaré step `F = G W_V`, the factor of the
 pulled-back state, so that `push V (Gᴴ X G) = Fᴴ X F`) and a Hermitian `C′` (`= U C Uᴴ`) put

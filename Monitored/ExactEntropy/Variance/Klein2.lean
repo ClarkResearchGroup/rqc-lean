@@ -6,7 +6,7 @@ import RqcLean.Matrix.SpecSum
 import RqcLean.Matrix.Klein
 
 /-!
-# The two-sided Klein bound and `G = |∇_aff S|²` (plan §0(b))
+# The two-sided Klein bound and `G = |∇_aff S|²`
 
 * `Gm X`: `G` of the normalised state `X / tr X`, `Σ ρᵢ² (log ρᵢ + S)²` with `ρᵢ = λᵢ/Σλ`
   (`0` off the Hermitian matrices); `vnGradSq_of_isHermitian` identifies it with `Pointwise.G` on the
@@ -20,7 +20,7 @@ import RqcLean.Matrix.Klein
   the pointwise splits of `MomentBound` and `ThetaFree` use.
 -/
 
-/-! **W3**: Everything except `continuous_Gm_X` moved to `RqcLean.Matrix.Klein` (W3). -/
+/-! Everything except `continuous_Gm_X` is in `RqcLean.Matrix.Klein`. -/
 
 open Rqc
 open Matrix

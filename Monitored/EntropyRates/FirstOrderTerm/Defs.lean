@@ -3,7 +3,7 @@ import EntropyRates.Covariance.CovComp
 import RqcLean.Spectral.PowerSums
 
 /-!
-# Rate note 3 (`notes/rate_note3/rate_note3.tex`): scalar definitions
+# Rate note 3: scalar definitions
 
 The expansion `E S_t = log d − D(τ) − (p₃/p₂)Φ(τ,d) + g(τ)/d² + Err`, `|Err| ≤ 15.4ε² + R′(τ)/d³`.
 Definitions only (namespace `FirstOrderTerm`); everything of `Coefficient.Defs` is reused.

@@ -1,5 +1,5 @@
 -- Theorems 1–2 (see `ExactEntropy/README.md`): `Main.main_explicit` / `Main.main_clean`
--- Analysis tools moved out of the core `RqcLean` (used by the entropy-walk arguments):
+-- Analysis tools used by the entropy-walk arguments:
 import ExactEntropy.Tools.ChebSplit
 import ExactEntropy.Tools.DetFloor
 import ExactEntropy.Tools.EulerMaclaurinKernel

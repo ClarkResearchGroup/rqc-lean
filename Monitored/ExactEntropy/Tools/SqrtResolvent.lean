@@ -25,7 +25,7 @@ Everything is in the `v²` representation (`s = v²`), so all integrands are rat
 * `I2_eq : ∫₀^∞ v²/(λ+v²)² = π/(4√λ)`, `I3_eq : ∫₀^∞ v²/(λ+v²)³ = π/(16 λ √λ)`;
 * `whalf a b = 1/(4√a√b(√a+√b))`, `weight_integral`, `whalf_mul_ge`;
 * matrix part: `inv_antitone`, `res_twice`, `trace_Rsub_le` (pathwise), `lemmaR_half_delta` (Δ form),
-  `lemmaR_half` (plan form, with `Phalf`, `Ctil`): a trace-concavity Taylor inequality for `Σ √μᵢ`.
+  `lemmaR_half` (with `Phalf`, `Ctil`): a trace-concavity Taylor inequality for `Σ √μᵢ`.
 
 The whole development lives in the namespace `SqrtResolvent` (its helper lemmas have generic names).
 -/
@@ -593,7 +593,7 @@ def Ctil (M C : Mat) (h : (M * Mᴴ).IsHermitian) (i j : Fin d) : ℂ :=
   ((h.eigenvectorUnitary : Mat)ᴴ * (M * C * Mᴴ) * (h.eigenvectorUnitary : Mat)) i j /
     ((√(h.eigenvalues i) * √(h.eigenvalues j) : ℝ) : ℂ)
 
-/-- **Lemma R at α = ½ (plan form).** `ρ = MMᴴ ≻ 0`, `Y = M(1+C′)Mᴴ`, `−ε ⪯ C′ ⪯ ε`, `ε ≤ 1`:
+/-- **Lemma R at α = ½.** `ρ = MMᴴ ≻ 0`, `Y = M(1+C′)Mᴴ`, `−ε ⪯ C′ ⪯ ε`, `ε ≤ 1`:
 `Σ√μ(Y) ≤ Σ√λ(ρ) + ½ re tr(P C′) − (1+ε)⁻¹ Σᵢⱼ w(λᵢ,λⱼ) λᵢλⱼ ‖C̃′ᵢⱼ‖²`. -/
 theorem lemmaR_half {M C : Mat} (hρ : (M * Mᴴ).PosDef) {ε : ℝ} (hε : 0 ≤ ε) (hε1 : ε ≤ 1)
     (hlo : (C + ε • (1 : Mat)).PosSemidef) (hhi : (ε • (1 : Mat) - C).PosSemidef) :

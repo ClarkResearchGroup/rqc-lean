@@ -4,7 +4,6 @@ import Noisy.Proof
 # Born versus forced measure transfer (Lemma T, core) for the effect chain started at `1`
 
 Built on Theorems P and N(1) (`Noisy/Statement.lean`, proofs in `Noisy/*Proof.lean`).
-Blueprint: `claude/born_forced_transfer.md`, Lemmas 1–2 (project docs).
 
 **Setting.** `K` a finite Kraus family on `ℂ^d` with `tr L = d` (`L = Φ*(1) = ∑ Kᵢ†Kᵢ`), the effect chain
 `X_t = chain K t 1 V` on the product Haar path space `P = pathMeasure t` (the *forced* measure).

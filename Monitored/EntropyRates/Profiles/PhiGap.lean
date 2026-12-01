@@ -5,9 +5,9 @@ import EntropyRates.Profiles.PhiG
 
 `φ_d(τ) = −FirstOrderTerm.Phi τ d = τ(d−1)/(3d²(d+2)) + (τ/d²) Σ_{j=1}^{d−1} (d−j)(dj−2)/(d²−4) e^{−τj/d}`.
 Main result: `|φ_d(τ) − φ(τ)| ≤ τ/(2d²)` for `d ≥ 16`, `τ > 0`
-(proof: notes/derivations/phi_gap/phi_gap.tex, with sharper/simpler constants below).
+(with sharper/simpler constants than the original derivation).
 
-## Proof plan (as formalised)
+## Proof outline
 Write `D = d`, `h = 1/D`, `w_j = e^{−τ j/D}`, `f(x) = x(1−x)e^{−τx}`, `S = h Σ_{j=1}^{d−1} f(j/D)`, and
 `F(x) = −e^{−τx}((x−x²)/τ + (1−2x)/τ² − 2/τ³)` (an antiderivative of `f`, `F 1 − F 0 = φ/τ`).
 1. (algebra) `−Phi = τ S + τ/(D²−4) · Q`, `Q = (2/D³) Σ_j (D−j)(D−2j)(1−w_j)`, using

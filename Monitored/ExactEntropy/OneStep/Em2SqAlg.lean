@@ -17,7 +17,7 @@ We formalise the three estimates behind
 `c_μ = (6, 2, 0, −2, −6)` and Weyl dimensions `n_μ`.
 
 * **Step 1** (`zeta_hat_close`): given the five exact expansions of `ζ_μ` in the power sums
-  `p₂, p₃, p₄` (AX5 of the plan), `|ζ_μ − ζ̂_μ| ≤ 13 κ ε / d²` with
+  `p₂, p₃, p₄` (AX5), `|ζ_μ − ζ̂_μ| ≤ 13 κ ε / d²` with
   `ζ̂_μ = 1 + (κ/d)(c_μ − 6/d)`, `κ = d p₂/(d² − 1)`, for `d ≥ 8`, `ε ≤ 1/33`.
 * **Step 2** (`newton_identity`, `divdiff_bound`): the Newton divided-difference identity at the
   fixed nodes `(6, 2, 0, −2, −6)`, with the coefficients `λ_r`, and the bound

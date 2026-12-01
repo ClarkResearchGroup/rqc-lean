@@ -9,7 +9,7 @@ import RqcLean.Spectral.PowerSums
 `Main.main_clean_all` is `Main.main_clean` without the hypothesis `τ ≤ d/8`. For `τ > d/8` the right-hand side
 exceeds the trivial bound from `0 ≤ S_t ≤ log d` (`EntropyBounds.integral_S_nonneg`, `EntropyBounds.integral_S_le_log`,
 `ExactEntropy/Fluct/EntropyBounds.lean`) and `0 ≤ D(τ) ≤ log(1+τ)` (`DBounds.D_nonneg`, `DBounds.D_le_log`,
-`ExactEntropy/Analysis/DBounds.lean`) (notes/derivations/all_tau/all_tau.tex). It is used by `theorem1`
+`ExactEntropy/Analysis/DBounds.lean`) It is used by `theorem1`
 (`ExactEntropy/Proof.lean`).
 -/
 

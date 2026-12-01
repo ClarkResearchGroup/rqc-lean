@@ -15,7 +15,7 @@ import RqcLean.Spectral.Psi
 `PivotFacts`; only Harish-Chandra's formula `Rqc.HC.harishChandra`, which enters through
 `Walk.E_Dhat`, i.e. `cor:ED`).
 
-Structure (blueprint §5): with `τ = κ t`,
+Structure: with `τ = κ t`,
 
   `E D̂_t − D(τ) = (E D̂_t − E_{ν_{τ,d}} D̂) + (EDEM(τ,d) − D(τ))`,
 
@@ -45,7 +45,7 @@ section process
 
 variable {k : ℕ} (B : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ)
 
-/-- **The mean channel is the distance to the Brownian model** (display of blueprint §5):
+/-- **The mean channel is the distance to the Brownian model** :
 `E D̂_t − E_{ν_{τ,d}} D̂ = t[g₁ − κ(d−1)/(2d²)] − (1/d) Σ_{j=1}^{d−1} ((d−j)/j)[ζ_{j+1}^t − e^{−τj/d}]`,
 `τ = κ t`, `d = k + 1`. -/
 theorem gap (hB : IsUnit B.det)

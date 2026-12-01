@@ -4,7 +4,7 @@ import RqcLean.Matrix.Loewner
 /-!
 # Noisy/TheoremA/Frame: the frame `F = V diag(√λ)` and the monitoring letters in `C_B = B² − 1` form
 
-Plan `thmA_formal_plan.md`, §0 Decision 4 and §4 row `Frame`. For `σ ⪰ 0` with eigen-decomposition
+For `σ ⪰ 0` with eigen-decomposition
 `σ = V diag(λ) V†` the frame is `F = V diag(√λ)` (built by hand, no CFC), so that
 
 * `frame_mul_conjTranspose`: `F F† = σ`; `conjTranspose_frame_mul`: `Γ := F† F = diag λ`;
@@ -19,7 +19,7 @@ Loewner bounds (real scalars, `ε • 1` as in `NF`):
 `tr (PQ)ⁿ = tr (QP)ⁿ` is `Rqc.trace_pow_mul_comm` (`RqcLean/Matrix/Basic.lean`).
 -/
 
-/-! **W3**: The frame algebra and `herm_sq_bounds` moved to `RqcLean.Matrix.{Frame,Loewner}` (W3); the monitoring-letter bounds stay. -/
+/-! The frame algebra and `herm_sq_bounds` are in `RqcLean.Matrix.{Frame,Loewner}`; the monitoring-letter bounds are here. -/
 
 open Rqc
 open Matrix

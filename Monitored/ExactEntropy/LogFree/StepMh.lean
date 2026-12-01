@@ -10,7 +10,7 @@ import ExactEntropy.Tools.SqrtResolvent
 import RqcLean.Spectral.PowerSums
 
 /-!
-# Lemma Mh (α = ½) and the moment bound `E m̃_{1/2}(ρ_t)` (od plan, row `StepMh`; od_note Lemma Mh, (c))
+# Lemma Mh (α = ½) and the moment bound `E m̃_{1/2}(ρ_t)` (od_note Lemma Mh, (c))
 
 * twirl glue from `ExactEntropy.Tools.IncrementTraces`: `int_cj_PCQC` (`E tr(PC′QC′)`), `int_reTrCp_mul`, `int_reTrCp_sq`
   (`E re tr(PC′) re tr(QC′)`), all with `tr C = 0`;

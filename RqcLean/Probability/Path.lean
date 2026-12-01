@@ -58,8 +58,7 @@ theorem integral_pi_cons (t : ℕ) {f : (Fin (t + 1) → α) → E}
     _ = ∫ V, ∫ u, F (u, V) ∂μ ∂(Measure.pi fun _ : Fin t => μ) := integral_prod_symm F hFi
 
 omit [CompleteSpace E] in
-/-- **Fubini on the path measure, last coordinate.**  (Optional in wave 2: nothing depends on it yet;
-delete it if it does not compile at the first attempt.) -/
+/-- **Fubini on the path measure, last coordinate.** -/
 theorem integral_pi_snoc (t : ℕ) {f : (Fin (t + 1) → α) → E}
     (hf : Integrable f (Measure.pi fun _ : Fin (t + 1) => μ)) :
     ∫ U, f U ∂(Measure.pi fun _ : Fin (t + 1) => μ)

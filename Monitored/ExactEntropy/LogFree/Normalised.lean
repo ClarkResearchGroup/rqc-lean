@@ -10,7 +10,7 @@ import RqcLean.Matrix.Loewner
 import RqcLean.Matrix.UnitaryInvariant
 
 /-!
-# Normalised moments (od plan, row `Normalised`; `od_note.tex` §1)
+# Normalised moments (`od_note.tex` §1)
 
 For a positive definite `X` with eigenvalues `λᵢ` and `xᵢ = d λᵢ / tr X`:
 

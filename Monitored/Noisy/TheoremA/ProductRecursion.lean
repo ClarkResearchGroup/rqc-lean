@@ -7,8 +7,6 @@ import RqcLean.Analysis.Moments
 /-!
 # Noisy/TheoremA/ProductRecursion: Lemma 7 of `moment_theorem.tex` (product moments) and the chain recursion (eq:rec)
 
-Module `ProdMoments` (this file) of the Theorem A plan (`writeups/noisy/thmA_formal_plan.md`, §4).
-
 Notation: `X' = effStep (kraus B K) u X` (one step of the effect chain), `v = vRate (kraus B K)`,
 `γ = gRate (kraus B K)`, `mtProd κ X = ∏_{k ∈ κ} m̃_k(X)`, `Lop v γ` the operator `𝓛` of (eq:Lop),
 `Δ = ε³ + εη + η² + (v + γ)/d` (`Rates.Delta`, eq:Delta), `Δ₂ = ε⁴ + η² + (v + εη + η²)/d²` (`Delta2`, eq:Delta2).

@@ -9,7 +9,7 @@ import RqcLean.Matrix.TracePower
 /-!
 # Noisy/TheoremA/OneStep: Lemma 5 of `moment_theorem.tex` (one-step mean expansion), effect-chain form
 
-Plan `thmA_formal_plan.md`, §0, §4 row `OneStep`. Convention of `Noisy/TheoremA/Statement.lean`: one step of the chain is
+Convention of `Noisy/TheoremA/Statement.lean`: one step of the chain is
 `X ↦ effStep (kraus B K) u X = B σ B + 𝒩(σ)`, `σ = u† X u`, `𝒩(σ) = ∑ᵢ Kᵢ† σ Kᵢ`.
 
 **Main result** (`oneStep`, existential constant depending only on `n`): for `n ≥ 2` there is `C_n` such that for every

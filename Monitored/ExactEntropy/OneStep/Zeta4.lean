@@ -18,7 +18,7 @@ open Rqc.Spherical Finset
 namespace OneStep
 
 /-- **AX5** (Lemma m2, Step 1; proved as `OneStep.zeta4Facts`):
-`ζ_μ := ψ_{δ+μ}(1+c)`, `p_j = p c j`; the five identities of plan 2.14, valid for `d ≥ 4`
+`ζ_μ := ψ_{δ+μ}(1+c)`, `p_j = p c j`; the five identities, valid for `d ≥ 4`
 (so that `(1⁴)` fits), `c` injective, `‖c‖ < 1`, `Σ c = 0`. -/
 structure Zeta4Facts (d : ℕ) : Prop where
   zeta_four : ∀ (c : Fin d → ℝ), 4 ≤ d → Function.Injective c → ‖c‖ < 1 → ∑ i, c i = 0 →

@@ -4,8 +4,7 @@ import Noisy.TheoremA.ProductHierarchy
 /-!
 # Noisy/TheoremA/EulerVsExact: Euler scheme versus exact solution of the hierarchy, uniformly in time
 
-(`moment_theorem.tex`, Lemma 9(4), Lemma 10, proof of Proposition 11 "Euler error of the exact flow";
-plan `writeups/noisy/thmA_formal_plan.md`, §0 Decision 2, §4 row `Bridge`.)
+(`moment_theorem.tex`, Lemma 9(4), Lemma 10, proof of Proposition 11 "Euler error of the exact flow".)
 
 For product moments `π_κ`, `κ ∈ PW W`, we compare `q^E(t) = π(eul v γ t)` (Euler scheme, `t ∈ ℕ`) with
 `q(t) = π(hierSol v γ · t)` (exact solution sampled at integer times).

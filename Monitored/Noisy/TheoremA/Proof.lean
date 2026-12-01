@@ -5,8 +5,7 @@ import Noisy.TheoremA.MuExists
 /-!
 # Theorem A (leading order, noisy random channel compositions): final theorems
 
-Statements: `Noisy/TheoremA/Statement.lean` (blueprint `writeups/noisy/moment_theorem.tex`, plan
-`writeups/noisy/thmA_formal_plan.md`).
+Statements: `Noisy/TheoremA/Statement.lean` (source: `moment_theorem.tex`).
 
 * `theoremA_b` / `theoremA_a`: L² convergence of the normalised moments `m̃_k(ρ_t)` to the hierarchy solution
   `m_k(vt, γt)`, uniformly in `t` when `θ = 2γ/v ≥ θ₀` (case b) or for `(v+γ)t ≤ T` (case a), under (H).

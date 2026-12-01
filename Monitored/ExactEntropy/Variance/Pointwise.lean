@@ -19,7 +19,7 @@ For `l : Fin d → ℝ` with `l i > 0`, `∑ l i = 1` (eigenvalues of the normal
   an explicit polynomial certificate); `2.148 ≥ 1.065 + 8e⁻²` uses `e > 2.7182818283`.
 -/
 
-/-! **W3**: The Shannon entropy `Sent`, `sqLogVar` (formerly `G`) and their basic bounds moved to `RqcLean.Analysis.Entropy` (W3); the paper constants stay. -/
+/-! The Shannon entropy `Sent`, `sqLogVar` and their basic bounds are in `RqcLean.Analysis.Entropy`; the paper constants stay here. -/
 
 open Rqc
 open Real Finset

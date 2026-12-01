@@ -224,8 +224,7 @@ def Theta2B (d : ℕ) (τ : ℝ) : ℝ := exp (τ * (((d : ℝ) - 3) / (d : ℝ)
 def Theta11B (d : ℕ) (τ : ℝ) : ℝ := exp (-(τ * (((d : ℝ) + 3) / (d : ℝ) ^ 2)))
 
 /-- **Definition Brownian** (`T₂^B`): the Brownian value of `prop:T2`, i.e. `d⁻³` times
-`Σ_{μ,m} c^{μ′}_m e^{τΛ(δ+μ+e_m−δ)} + τ[n₃ℓ_a e^{τΛ₃} + n₂₁(ℓ_b+ℓ_c)e^{τΛ₂₁} + n₁₁₁ℓ_d e^{τΛ₁₁₁}]`.
-Checked against the raw label sum in `formal_checks/check_T2B.py`. -/
+`Σ_{μ,m} c^{μ′}_m e^{τΛ(δ+μ+e_m−δ)} + τ[n₃ℓ_a e^{τΛ₃} + n₂₁(ℓ_b+ℓ_c)e^{τΛ₂₁} + n₁₁₁ℓ_d e^{τΛ₁₁₁}]`. -/
 def T2B (d : ℕ) (τ : ℝ) : ℝ :=
   let D : ℝ := d
   (1 / D ^ 3) *

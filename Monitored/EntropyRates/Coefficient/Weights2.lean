@@ -25,8 +25,7 @@ Proof pattern (l. 231–239): with `β = δ + μ`, `c^μ_m(n) = n_μ ∏_{j≠m}
 (`Rqc.Spherical.vand_shift_div`); logarithmic derivatives are harmonic sums; at a zero value the factor
 `j = m − 1` is `(n − 1)/(−1)` and the rest telescopes. Templates: `Covariance.c1_zero_one`,
 `Covariance.hasDerivAt_c1_zero`, `Covariance.c1_ss_one`, `Covariance.hasDerivAt_c1_ss` (Master1 l. 200–330),
-`Spherical.cm_succ_hasDerivAt`, `Spherical.cOne_hasDerivAt`. Checked numerically in
-`notes/rate_note2/formal_checks/check_weights2.py` (Lean 0-indexed form).
+`Spherical.cm_succ_hasDerivAt`, `Spherical.cOne_hasDerivAt`.
 -/
 
 open Rqc.Spherical (staircase shift vand)

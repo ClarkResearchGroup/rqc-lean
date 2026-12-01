@@ -13,10 +13,8 @@ resolvent, ...; full list in the section "Tools" below).
 
 `Main.main_explicit` and `Main.main_clean` have **no classical hypotheses**: Harish-Chandra's formula is the core theorem
 `Rqc.HC.harishChandra` and the degree-four spherical values (AX5) are the theorem `OneStep.zeta4Facts`. Section names
-below (`§0 Setting … §7 Assembly`) follow the blueprint `blueprint/src/content.tex`; the blueprint and the writeups cited in
-module docstrings (`writeups/…`, `notes/…`, `claude/…`) are in the source repository `random_channel_compositions`, not here.
-An earlier AX1/AX3/`Model`-based route (superseded, not imported) is archived there in `archive/lean_legacy/`
-(last built at git tag `pre-cleanup`).
+below (`§0 Setting … §7 Assembly`) follow the section structure of the paper; the writeups cited in module docstrings
+(`writeups/…`, `notes/…`, `claude/…`) are not in this repository.
 
 ## Main results
 
@@ -56,13 +54,12 @@ On the process: `Main.main_clean`, `Main.main_explicit`, `Main.main_explicit_ful
   Closures: `Proof.lean` (Theorems 1, 2) 94 modules (44 here, 50 in the core), `VarianceConditionalProof` 91, `VarianceUnconditionalProof` 101, `VarianceThetaFreeProof` 111;
   none of them reaches `EntropyRates`.
 - **Leaf.** The rate notes, the closed-form profiles, `Proof.lean` of Theorems 3, 3′, 4 and the proofs of `theoremConc`, `theoremConc2` (65 modules) are the library
-  `EntropyRates`, which imports `ExactEntropy` and the core; nothing in `ExactEntropy` imports it. The modules that both sides need stayed here:
-  `OneStep/Pivots` (the pivots `π_m(I + C̃)`, formerly `Rate/PivotBasic`), `OneStep/Zeta3` (the degree-three partition values, cut out of the rate notes),
-  `Fluct/EntropyBounds`, `Analysis/DBounds`, `MainCleanAll`; the label identities of the cut are the core module `RqcLean/Spectral/PartitionPivots`.
-  `../../docs/RENAMES.md` lists the old and new paths.
+  `EntropyRates`, which imports `ExactEntropy` and the core; nothing in `ExactEntropy` imports it. The modules that both sides need are here:
+  `OneStep/Pivots` (the pivots `π_m(I + C̃)`), `OneStep/Zeta3` (the degree-three partition values),
+  `Fluct/EntropyBounds`, `Analysis/DBounds`, `MainCleanAll`; the label identities behind the split are the core module `RqcLean/Spectral/PartitionPivots`.
 - Generations of variance bounds: the `log²` and moment bounds (`Variance/`, conditional on Poincaré), the θ-free bound (`ThetaFree/`), the log-free bound
   (`LogFree/`). `theoremVar3_final` calls helper lemmas of the earlier generations but none of their theorems; see `../../INVENTORY.md`
-  for what is superseded.
+  for open follow-up work.
 
 ## Statement (read this first)
 - `Statement.lean` — **imports only Mathlib.** Self-contained definitions of the process, entropy, scalars and `D(τ)` in the closed
@@ -77,7 +74,7 @@ On the process: `Main.main_clean`, `Main.main_explicit`, `Main.main_explicit_ful
   `Analysis/DBounds.lean` — elementary bounds on `D(τ)` (`DBounds.D_nonneg`, `D_le_log`).
 
 ## §1′ Harish-Chandra's formula (core: `RqcLean/Spectral/HarishChandra/`)
-Not in this library any more: `Rqc.HC.harishChandra : ∀ d, Rqc.Spectral.HarishChandra d` is proved by induction on `d` through the
+In the core: `Rqc.HC.harishChandra : ∀ d, Rqc.Spectral.HarishChandra d` is proved by induction on `d` through the
 first pivot (Gelfand–Tsetlin / Dixon–Anderson) in `RqcLean/Spectral/HarishChandra/{BoxIntegral,Secular,Peel,Assembly}.lean`, with the
 Schur-complement pivots in `RqcLean/Matrix/Cholesky.lean` and the Dirichlet law of a Haar row in `RqcLean/Haar/RowDirichlet.lean`.
 The statement `Rqc.Spectral.HarishChandra d` is declared in `RqcLean/Spectral/Psi.lean`; its consequences (`Rqc.Spectral.master`, the
@@ -98,8 +95,7 @@ All in the core: alternants and `master_pointwise` (`RqcLean/Spectral/Alternant.
 (`RqcLean/Matrix/SpecSum.lean`), `ψ` as a pivot transform (`RqcLean/Spectral/Psi.lean`), `Rqc.Spectral.master` (`RqcLean/Spectral/Master.lean`), the pivots
 `schurPivot`, `topLeft`, `colAbove` (`RqcLean/Matrix/Pivot.lean`), the character formula `p₂² = Σ_μ χ_μ s_μ`
 (`RqcLean/Spectral/CharFormula.lean`), the Pieri rule for power sums with an arbitrary base label (`Rqc.Spectral.pieri`, `RqcLean/Spectral/Pieri.lean`), the labels of the partitions `(2)`, `(1,1)` shifted at one node (`RqcLean/Spectral/PartitionPivots.lean`), Haar measure and twirls (`RqcLean/Haar/*`),
-and the process `X_t = B† U_t† X_{t−1} U_t B` with its trace moments (`RqcLean/Channel/HaarStep.lean`, namespace `Rqc.HaarStep`: `step`, `Ex`, `zetaP`, `var_Z`, …; `Ex` is `Rqc.Chain.markovOpPow haarU (step B)`; it was `ExactEntropy/HaarStep.lean`
-until wave C moved it to the core, and the files here `open Rqc` and still write `HaarStep.step`); nothing of this section is left in this library.
+and the process `X_t = B† U_t† X_{t−1} U_t B` with its trace moments (`RqcLean/Channel/HaarStep.lean`, namespace `Rqc.HaarStep`: `step`, `Ex`, `zetaP`, `var_Z`, …; `Ex` is `Rqc.Chain.markovOpPow haarU (step B)`; the files here `open Rqc` and write `HaarStep.step`); nothing of this section is in this library.
 
 ## §2 The process as a random walk (`sec:walk`)
 - `Walk/Process.lean` — the walk `W_t = U_t B ⋯ U_1 B`, `X_t = W_t†W_t`, path measure `Walk.P t`.
@@ -109,7 +105,7 @@ until wave C moved it to the core, and the files here `open Rqc` and still write
 - `Walk/GramSchmidt.lean` — Theorem mult via the Gram–Schmidt (Iwasawa) walk (pivots, QR and the peeling step `pivotTransform_peel` are in
   `RqcLean/Matrix/Cholesky.lean`).
 - `Walk/Moments.lean` — exact moments `E Z`, `E Z²`, `E m̂₂`, `E m̂₂²` (`Em2sq_exact`), `E D̂` (`cor:moments`, `cor:ED`, `lem:det`),
-  `E_altRatio_trace_rpow` (`E[altRatio α (X_t) · tr X_tⁿ]` for an arbitrary base label `α`, from the core `Rqc.Spectral.pieri`) and its case `E_trace_rpow`, and the label and `E`-derivatives (`hasDerivAt_E_mul_trace_rpow` for any bounded measurable weight of the path, `hasDerivAt_E_trace_pow_mul_trace_rpow` for the weights `(tr X_t)^j` at `n = 1`; short corollaries of the core lemmas `Rqc.hasDerivAt_integral_mul_rpow` (`Analysis/MellinDeriv`; label derivatives) and `Rqc.hasDerivAt_integral_mul_specSum_rpow` (`Matrix/SpecSumDeriv`; `E`-derivatives); the project's own dominated-differentiation file `Analysis/DiffUnderIntegral` no longer exists).
+  `E_altRatio_trace_rpow` (`E[altRatio α (X_t) · tr X_tⁿ]` for an arbitrary base label `α`, from the core `Rqc.Spectral.pieri`) and its case `E_trace_rpow`, and the label and `E`-derivatives (`hasDerivAt_E_mul_trace_rpow` for any bounded measurable weight of the path, `hasDerivAt_E_trace_pow_mul_trace_rpow` for the weights `(tr X_t)^j` at `n = 1`; short corollaries of the core lemmas `Rqc.hasDerivAt_integral_mul_rpow` (`Analysis/MellinDeriv`; label derivatives) and `Rqc.hasDerivAt_integral_mul_specSum_rpow` (`Matrix/SpecSumDeriv`; `E`-derivatives)).
 
 ## §3 One step (`sec:onestep`)
 The Haar moments of degree ≤ 3 are `Rqc.Cubic.*` (`RqcLean/Haar/Twirl3.lean`) and `Rqc.DiagMoments.*` (`RqcLean/Haar/DiagMoments.lean`).
@@ -148,9 +144,9 @@ The determinant floor, log-ratio bound and Chebyshev split are in `Tools/` (`Det
 - `MainCleanAll.lean` — `Main.main_clean_all`, Theorem 1 for all `τ` (from `Main.main_clean`, `Fluct/EntropyBounds` and `Analysis/DBounds`); used by `Proof.lean`.
 
 ## Tools (`Tools/`)
-Nine files, 2.7k lines, moved out of the core in W8 because each serves one argument of this library (`RqcLean/*` keeps the generic
+Nine files, 2.7k lines; each serves one argument of this library (`RqcLean/*` has the generic
 parts). They import only Mathlib and the core, so they could move again; the namespaces are the file names unless noted (`IncrementTraces` declares its names in the root namespace).
-`Tools/DiagMomentClosedForms.lean`, used by the rate notes only, is `EntropyRates/Tools/DiagMomentClosedForms.lean` now.
+`Tools/DiagMomentClosedForms.lean`, used by the rate notes only, is `EntropyRates/Tools/DiagMomentClosedForms.lean`.
 - `Tools/EulerMaclaurinKernel.lean` (namespace `EulerMaclaurin`) — the exponential kernel `g(τ,u)`, `H`, `Φ`, `Γ`, `φ` and the bound
   `|g⁗| ≤ τ⁵/5` (used by `EulerMaclaurin`, `EulerMaclaurinJ`, `Walk/Moments`, `Brownian/Model`, `Analysis/DClosedForm`, `Analysis/DBounds` and the rate notes), and the
   harmonic-number bounds for `H` (wrappers `H_le_one_add_log`, `H_mono`, `H_add_le`, `sum_inv_add` of the core module

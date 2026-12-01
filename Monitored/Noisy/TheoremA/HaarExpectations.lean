@@ -7,7 +7,7 @@ import RqcLean.Matrix.TracePower
 /-!
 # Noisy/TheoremA/HaarExpectations: exact Haar expectations of Lemma 5, Step 2, in `C_B` form
 
-Plan: `thmA_formal_plan.md`, §0 Decision 4, §4 row `Step2`. Source: `moment_theorem.tex`, Lemma 5 Step 2, with the
+Source: `moment_theorem.tex`, Lemma 5 Step 2, with the
 monitoring letters in `C_B = B² − 1` form instead of the tex's `A = B − 1` form.
 
 Convention (that of `Twirl2` and of the effect chain `NoisyStatement.effStep`): `σ = sg U ρ = U†ρU`, `U` Haar,
@@ -37,7 +37,7 @@ Convention (that of `Twirl2` and of the effect chain `NoisyStatement.effStep`): 
   (`Pathwise` is not imported; `simp only [monC1, monC2, noiseL, krausAdj]` matches it syntactically).
 * Bridge to `Statement.mt`: `mt_eq_mtr` (`mt k X = m̃_k(X / tr X)` for `k ≥ 1`).
 
-Note: `E[c1 + c2] = −nη₁ m̃_n + v_B 𝖠_n + O(…)` (plan Decision 4), and `E cN = nη₁ m̃_n + γ_eff 𝖡_n` exactly, so the
+Note: `E[c1 + c2] = −nη₁ m̃_n + v_B 𝖠_n + O(…)`, and `E cN = nη₁ m̃_n + γ_eff 𝖡_n` exactly, so the
 `−nη₁ m̃_n` cancels in the sum. All identities were checked exactly over Clifford 2-designs (`d = 2, …, 5`,
 `n ≤ 6`, with and without NF2) before formalisation.
 -/

@@ -17,7 +17,7 @@ Proofs.
   `m ≥ 3` sum into three sums (`covB_sumA/B/C`, by induction), expressed through `Φ_d`, `Γ_{d−1}`;
   `EDEM` is reduced as in `EulerMaclaurin.EDEM_exact`; then `Φ_d = H_d + σ` (`EulerMaclaurin.Φ_eq`),
   `r = a⁻¹`, `r^d = e^{−τ}`, `e^α = a/b`, `e^{−α′} = a⁻¹/b`, `θ_B = b⁻¹`, and `field_simp; ring`
-  (the identity holds with `a, b, x, d, e^{−τ}, H_d, σ` independent; cf. `checks/covB_reduce.py`).
+  (the identity holds with `a, b, x, d, e^{−τ}, H_d, σ` independent).
 * `abs_sigmaCov_le`: `σ = −Σᵢ tᵢ`, `0 ≤ tᵢ ≤ min(τ/d, 1/i)`; for `τ > 1` split at `k = ⌊d/τ⌋₊ ≥ 8`,
   `Σ_{i>k} 1/i ≤ log(d/k)` (`Rqc.sum_Ioc_inv_le_log`) and `d/k ≤ (9/8)τ` (the note has `8/7`).
 -/

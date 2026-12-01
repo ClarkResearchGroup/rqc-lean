@@ -17,7 +17,7 @@ Proposition fluct gives `Φ_fl ≤ 2√V(√ℳ + e⁻¹) + (5 + 4Λ₀ + 4L_�
 
 Corollary Phiflsimple: if `d ≥ 16`, `0 ≤ τ ≤ d/8`, `0 ≤ ε ≤ 1/33`, then the right-hand side is at
 most `[τ(2.75 + 2.61τ) + τ²(1.16τ + 2.27 log(d/2))]/d + 2.84 τ²(1 + 0.41τ)/d²`.
-In the paper this was "checked numerically" (script `pc_fluct.py`); here it is proved.
+In the paper this was "checked numerically"; here it is proved.
 
 One correction to the paper's proof text surfaced while formalising: the step
 `(33/5) τ ε e^{13τε/d²} ≤ 0.2 τ` is false by a hair at `ε = 1/33` (the exponential exceeds 1);

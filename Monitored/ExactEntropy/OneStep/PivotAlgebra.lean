@@ -6,9 +6,9 @@ import Mathlib.Topology.Instances.Matrix
 import Mathlib.Analysis.Normed.Ring.Units
 import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
-import Mathlib.Analysis.Calculus.Deriv.Inv -- W4a: keeps the import closure of the old chain
-import Mathlib.Analysis.Calculus.Deriv.Slope -- W4a: keeps the import closure of the old chain
-import Mathlib.LinearAlgebra.Vandermonde -- W4a: keeps the import closure of the old chain
+import Mathlib.Analysis.Calculus.Deriv.Inv
+import Mathlib.Analysis.Calculus.Deriv.Slope
+import Mathlib.LinearAlgebra.Vandermonde
 
 /-!
 # Deterministic algebra of the pivot of `U diag(1 + c) U†`

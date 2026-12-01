@@ -3,9 +3,9 @@
 Lean formalization of the notes *Strong additive-error 2-designs: exact reduction and depth bounds*
 (`note/strong_additive.md`, Sections 0–3) and *detailed proofs for formalization (Theorems 3a, 3b, 4)*
 (`note/depth_proofs.md`), and the follow-ups *One Lyapunov function for the voter bound on every graph* (`note/unified.md`)
-and *Strong additive 2-designs when edges are sampled i.i.d.* (`note/random_edges.md`), all 2026-11-22.
+and *Strong additive 2-designs when edges are sampled i.i.d.* (`note/random_edges.md`).
 
-Status (2026-11-24): every Prop of the eight Statement files is proved; all print
+Every Prop of the eight Statement files is proved; all print
 `[propext, Classical.choice, Quot.sound]` (`lake build Audit`, or `scripts/leancheck.sh` on a file with the
 `#print axioms` lines). Sections 6–9 of the first note (star counterexample, numerics, open problems) are not
 formalized.
@@ -83,14 +83,14 @@ orthogonal unitary basis, lift to an extra tensor factor).
 - Theorem W: the gain per conflict is bounded with `(m₀ + Ω_o)²` for the minimising centre `o` (the note writes
   `m₀ + M ≤ m₀ + Ω_o`; with `Ω_max` the factors do not cancel). The stated `ρ` is unchanged.
 
-- Wall profile: the note's Sections 1–3, which define the wall cost `m_W(A)`, were not available; `minConf` is the
-  least number of conflicts on any voter path through the block, which reproduces the note's constant 27. The spectral
+- Wall profile: `minConf` is the least number of conflicts on any voter path through the block, which reproduces the
+  note's constant 27; the note's Sections 1–3, which define the wall cost `m_W(A)`, are not formalized. The spectral
   lower bound on the profile is not formalized.
 
 ## Not formalized
 
 Theorem 3b's corollaries for `D`-dimensional grids and expanders (need Bollobás–Leader
 and random-graph expansion), the growth version of Theorem 4, and Section 6 (star counterexample) are not formalized. From `random_edges.md`: R2, R3 (birth–death comparison),
-the same-type results R5 and K2 (they go through the sign chain of `theta_channel.md`), the exact values and the cutoff
+the same-type results R5 and K2 (they need a sign-chain analysis not formalized here), the exact values and the cutoff
 conjecture. From `unified.md`: the per-graph numerical corollaries (path, binary tree) are instances of
 `TheoremUTau` / `TheoremWTau` and are not stated separately.

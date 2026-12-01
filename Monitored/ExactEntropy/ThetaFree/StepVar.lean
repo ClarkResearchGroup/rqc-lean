@@ -15,7 +15,7 @@ import ExactEntropy.Tools.SchurTest
 import RqcLean.Matrix.UnitaryInvariant
 
 /-!
-# One martingale step (route2 plan, row `StepVar`)
+# One martingale step
 
 At a positive definite state `Y` (factored `Y = G Gᴴ`, `N₀ = Gᴴ G`), with `B Bᴴ = 1 + C`,
 `tr C = 0`, `p₂ = re tr C²`, `P = p₂/(d²−1)`:

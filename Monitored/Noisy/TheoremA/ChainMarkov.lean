@@ -7,7 +7,7 @@ import RqcLean.Matrix.TracePower
 /-!
 # Noisy/TheoremA/ChainMarkov: path-space plumbing for the effect chain
 
-Module `ChainMarkov` of the Theorem A plan (`writeups/noisy/thmA_formal_plan.md`, §4). All statements are for a
+All statements are for a
 general finite Kraus family `K : ι → Mat d` (apply with `K := kraus B K'`, `ι := Option ι'`); `Mat d` is
 `Matrix (Fin d) (Fin d) ℂ`, `chain K t X V` is `X_t` on the path `V : Fin t → U(d)` (`V 0` is the first step) and
 `pathMeasure t` the i.i.d. Haar law of the path.

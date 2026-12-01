@@ -13,7 +13,7 @@ import RqcLean.Spectral.PowerSums
   `Var S_t ≤ τ Γ(τ) (1 + 2.04 ε)²/d²`, `Γ(τ) = 56.44 (1+τ) e^{6.65 τ/d}`.
 
 A copy of `ThetaFree.var_S_thetaFree` with the moment inputs replaced by `LogFree.EdG_le` and `LogFree.Em2n_le`.
-The ε-constant is `2.04` (not the note's `2.01`), see `od_formal_plan.md` §0.2.
+The ε-constant is `2.04` (the note has `2.01`).
 -/
 
 open Rqc

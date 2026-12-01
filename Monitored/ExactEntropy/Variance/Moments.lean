@@ -10,7 +10,7 @@ import RqcLean.Spectral.Master
 import RqcLean.Haar.DiagMoments
 
 /-!
-# Exact process moments `E m̂₂`, `E m̂₃` and their scalar bounds (variance plan, moment bound, "Moments")
+# Exact process moments `E m̂₂`, `E m̂₃` and their scalar bounds
 
 For `B` invertible, `A = Bᴴ B` (`Setting.stepMat`), `tr A = d`, `c = spec A − 1`, `p_j = Σ cᵢʲ`,
 `ε = ‖c‖∞`, `κ = d p₂/(d²−1)`, `τ = κ t`:

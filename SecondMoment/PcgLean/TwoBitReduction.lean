@@ -8,8 +8,8 @@ Main results (statements are the trust base):
 * `PCG.lemmaR` : for `(s,t₀,t₁) ∈ [0,1]³` there is `p ∈ [0,1]` whose tilt point has the same
   `σ` and a bracket no larger.
 * `PCG.F3_nonneg_of_G2_nonneg` : `G ≥ 0` on `[0,1]²` ⇒ `F ≥ 0` on `[0,1]³`.
-* `PCG.J1_of_G2`, `PCG.J2_of_G2` : the certificate's two-variable claims (with the parameter
-  tuples of `twobit_certificate_v2.py`, `make_case`) imply (J1), (J2).
+* `PCG.J1_of_G2`, `PCG.J2_of_G2` : the certificate's two-variable claims (for the parameter
+  tuples of the computer-assisted certificate) imply (J1), (J2).
 -/
 
 open Real Set

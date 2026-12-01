@@ -13,9 +13,9 @@ import RqcLean.Matrix.Klein
 import RqcLean.Matrix.Loewner
 
 /-!
-# The entropy gradient, its pulled-back average, and Jensen (route2 plan, row `Gradient`)
+# The entropy gradient, its pulled-back average, and Jensen
 
-Conventions (checked numerically, `route2_note.tex` §3 with the factor form of plan §0.1):
+Conventions (checked numerically; factor form of the route-2 note §3):
 * `gradS Y = −(log(Y/T) + S(Y))/T`, `T = re tr Y`, the Euclidean gradient of `Sm` at `Y ≻ 0`
   (`∇S(Y) = −L(Y/tr Y)/tr Y`): `Sm(Y + tE) = Sm Y + t·re tr(gradS Y · E) + O(t²)`.
   Defined by the continuous functional calculus (`cfc Real.log`), no derivative;
@@ -34,7 +34,7 @@ Conventions (checked numerically, `route2_note.tex` §3 with the factor form of 
 * `EU_swap`: Fubini between a Haar `U`-integral and the `k`-step path integral.
 -/
 
-/-! **W3**: The generic first half (frame algebra, `gradS`, the weighted norm, Jensen for matrix integrals) moved to `RqcLean.Matrix.{Frame,EntropyGrad,Log}` (W3); the `push`/`Pk` half stays. -/
+/-! The generic first half (frame algebra, `gradS`, the weighted norm, Jensen for matrix integrals) is in `RqcLean.Matrix.{Frame,EntropyGrad,Log}`; the `push`/`Pk` half is here. -/
 
 open Rqc
 open MeasureTheory Matrix Rqc

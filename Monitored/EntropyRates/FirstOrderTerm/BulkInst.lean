@@ -17,7 +17,7 @@ Proof: `bulk_comparison` with `ι = Fin 3` (β: `c = (P₂ρ₂, 1_{m≥4}P₁�
 `ι = Unit` (γ: `c = ρ₁`, `c₀ = −1`), the ratio lemmas `theta2_sharp`, `theta11_sharp`, `Covariance.P3_theta`
 (`θ^t = e^{t log θ}`), `drift`, `betaB_three`/`betaB_bound` resp. `gammaB_bound` for `b(m)`, and the scalar evaluation
 of `Q₁, Q₂, E₁, E₂, E₄` at the worst case (`d = 16`, `ξ = 1/8`, `ε = 1/33`; sups `P₂ ≤ 17/32`, `P₁₁ ≤ 1/2`):
-`formal_checks/assemble3_lean.py` (`K_A = 5.428`, `K_ν = 6.9994ε²`, `K_Θ = 3.7224`, `C₁ = 5.9264`; β: `2.4496`,
+`K_A = 5.428`, `K_ν = 6.9994ε²`, `K_Θ = 3.7224`, `C₁ = 5.9264`; β: `2.4496`,
 `11.4546`, `8.4257`; γ: `0.508`, `2.3533`, `0.508`, `1.6919`). **Deviation:** the note's `8.43` and `1.70` are replaced
 by `8.426` and `1.692` so that Propositions 8.1–8.2 add up with the stated totals (the note adds the unrounded values).
 

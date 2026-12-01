@@ -9,7 +9,7 @@ import RqcLean.Spectral.PowerSums
 import RqcLean.Spectral.Psi
 
 /-!
-# §7 Theorems 1 and 2 (blueprint `thm:explicit`, `thm:clean`)
+# §7 Theorems 1 and 2 (`thm:explicit`, `thm:clean`)
 
 The monitored process: `U₁,…,U_t` i.i.d. Haar on `U(d)` (`Walk.P t`), `W_t = U_t B ⋯ U₁ B`, `X_t = W_tᴴ W_t`
 (`Walk.X`), `S_t` the von Neumann entropy of `X_t / tr X_t` (`Fluct.S`). One-step matrix `A = Bᴴ B`

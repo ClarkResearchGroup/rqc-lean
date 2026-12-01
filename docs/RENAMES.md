@@ -1,14 +1,6 @@
-# Renames of the restructuring of 2026-10-24
+# Renames and moves of modules, namespaces and declarations
 
-> Since 2026-11-07 the project libraries live in group folders (`Monitored/{ExactEntropy,EntropyRates,Noisy}/`, `SecondMoment/{PcgLean,BlockEquilibration}/`, `HigherMoment/{BrickworkGap,BrauerLevels}/`; see `README.md`, "Folder layout"). Paths below predate that move: read `ExactEntropy/X` as `Monitored/ExactEntropy/X`, and so on.
-
-The restructuring (owner decisions 1 to 3 of 2026-10-24, `INVENTORY.md` items 11 and 16) did three things, in four commits on top of `976ea26`:
-
-1. **C1 (`3bd27f5`) and C2 (`2d97cd2`): a fifth library.** The rate notes `Rate`, `Rate2`, `Rate3`, `Rate4`, `Final`, the two concentration proofs `ConcProof`, `ConcProof2` and `Tools/DiagMomentClosedForms` (64 modules) moved from `ExactEntropy/` to the new leaf library `EntropyRates/`; `ExactEntropy/Proof.lean` was split (Theorems 1 and 2 stay, Theorems 3, 3′ and 4 are in `EntropyRates/Proof.lean`). Three modules that the rest of `ExactEntropy` needs stayed (`OneStep/Pivots`, `Fluct/EntropyBounds`, `Analysis/DBounds`) and three new modules cut the dependency (`OneStep/Zeta3`, `MainCleanAll`, and the core module `RqcLean/Spectral/PartitionPivots`).
-2. **R1 (`47dd99e`): content-based module paths** (126 `git mv`, paths and import lines only).
-3. **R2 (`c9841b5`): content-based namespaces and declaration names** (no path changes).
-
-Headline theorem names and the namespaces `ExactEntropyStatement`, `NoisyStatement`, `NoisyA`, `PCG`, `Rqc` are unchanged; so are all theorem statements (the Statement files differ from `976ea26` in import lines and docstrings only). `HeadlineAudit.expected` is reproduced byte for byte. Paths below are relative to the repository root; "old" is the tree at `976ea26`, the last commit before the restructuring. Names inside the wave history of `INVENTORY.md` are old names. Sections 1 to 6 describe the restructuring; **section 7** records the renames of wave C (`4c9e275` to `d6861ac`, later the same day), which moved `HaarStep` to the core and changed 18 lemma names and the master-formula lemmas of the rate notes; **section 8** lists the declarations that wave D moved, deleted and added (no renames); the names of the other sections are those of the restructuring (`HaarStep` below is `ExactEntropy/HaarStep`, now `Rqc.HaarStep`).
+Map from old to new module paths, namespaces and declaration names, for old links and imports. Paths are relative to the repository root, except that project libraries now sit in group folders: read `ExactEntropy/X` as `Monitored/ExactEntropy/X`, `PcgLean/X` as `SecondMoment/PcgLean/X`, and so on (see `CLAUDE.md`). Headline theorem names, the namespaces `ExactEntropyStatement`, `NoisyStatement`, `NoisyA`, `PCG`, `Rqc`, and all theorem statements are unchanged. Sections 1 to 6 map the split of the rate notes into the library `EntropyRates` and the renaming of history-named modules; section 7 maps the later moves into the core, section 8 the declarations that changed module.
 
 ## 1. Libraries
 
@@ -80,7 +72,7 @@ The statements, the `Prop` names (`TheoremVar2'Final`, `TheoremConc2`, ...) and 
 | `ExactEntropy/Variance/OneStep1.lean` | `ExactEntropy/Variance/LipschitzStep.lean` |
 | `ExactEntropy/Variance/PropA.lean` | `ExactEntropy/Variance/ExpectedGradient.lean` |
 
-### 2.4 Modules of the rate notes that stayed in `ExactEntropy` (C1)
+### 2.4 Modules of the rate notes that stayed in `ExactEntropy`
 
 Needed by the proofs of Theorems 1 and 2 and of the moment variance bound, so they could not move to the leaf. Their declarations moved with them to the namespaces given in section 4.
 
@@ -216,7 +208,7 @@ One file per theorem family, named after its content; the table that gives, for 
 | `MeanVsD` | `MeanChannel` | `ExactEntropy/MeanChannel/Process` |
 | `Core` | `Fluct` | `ExactEntropy/Fluct/Scalar` |
 | `FluctGlue` | `Fluct` | `ExactEntropy/Fluct/Scalar` |
-| `HaarTwirl` | `HaarStep` (since wave C `Rqc.HaarStep`, section 7) | `ExactEntropy/HaarStep` (since wave C `RqcLean/Channel/HaarStep`) |
+| `HaarTwirl` | `HaarStep` (now `Rqc.HaarStep`, section 7) | `ExactEntropy/HaarStep` (now `RqcLean/Channel/HaarStep`) |
 | `Rate2.O3` | `Coefficient.ThirdOrder` | `EntropyRates/Coefficient/{ThirdOrder, ThirdOrderData, ThirdOrderIdent}` |
 | `Rate2` | `Coefficient` | `EntropyRates/Coefficient/` |
 | `Rate3` | `FirstOrderTerm` | `EntropyRates/FirstOrderTerm/` |
@@ -235,36 +227,36 @@ Declarations that left their file's old namespace when the file kept its name or
 
 | old | new | reason |
 |---|---|---|
-| `Rate.cj_stepEig` | `OneStep.cj_stepEig` | stay-side module (C1) |
-| `Rate.continuous_piv` | `OneStep.continuous_piv` | stay-side module (C1) |
-| `Rate.diag_stepEig` | `OneStep.diag_stepEig` | stay-side module (C1) |
-| `Rate.piv` | `OneStep.piv` | stay-side module (C1) |
-| `Rate.piv_one` | `OneStep.piv_one` | stay-side module (C1) |
-| `Rate.pivots_zero_stepEig` | `OneStep.pivots_zero_stepEig` | stay-side module (C1) |
-| `Rate.schurPivot_one` | `OneStep.schurPivot_one` | stay-side module (C1) |
-| `Final.S_le_log` | `EntropyBounds.S_le_log` | stay-side module (C1) |
-| `Final.S_nonneg` | `EntropyBounds.S_nonneg` | stay-side module (C1) |
-| `Final.integral_S_le_log` | `EntropyBounds.integral_S_le_log` | stay-side module (C1) |
-| `Final.integral_S_nonneg` | `EntropyBounds.integral_S_nonneg` | stay-side module (C1) |
-| `Final.D_le_log` | `DBounds.D_le_log` | stay-side module (C1) |
-| `Final.D_nonneg` | `DBounds.D_nonneg` | stay-side module (C1) |
-| `CChannel.zeta_nonneg_of_close` | `Fluct.zeta_nonneg_of_close` | stay-side module (C1) |
-| `Rate2.zeta3` | `OneStep.zeta3` | new module `OneStep/Zeta3` (C1) |
-| `Rate2.zeta21` | `OneStep.zeta21` | new module `OneStep/Zeta3` (C1) |
-| `Rate2.zeta111` | `OneStep.zeta111` | new module `OneStep/Zeta3` (C1) |
-| `Rate2.zeta3_eq_integral` | `OneStep.zeta3_eq_integral` | new module `OneStep/Zeta3` (C1) |
-| `Rate2.zeta21_eq_integral` | `OneStep.zeta21_eq_integral` | new module `OneStep/Zeta3` (C1) |
-| `Rate2.zeta111_eq_integral` | `OneStep.zeta111_eq_integral` | new module `OneStep/Zeta3` (C1) |
-| `Rate2.piv_zero` | `OneStep.piv_zero` | new module `OneStep/Zeta3` (C1) |
-| `Rate2.piv_prod_two` | `OneStep.piv_prod_two` | new module `OneStep/Zeta3` (C1) |
-| `Rate2.piv_prod_three` | `OneStep.piv_prod_three` | new module `OneStep/Zeta3` (C1) |
-| `Rate2.zeta3_val` | `OneStep.zeta3_val` | new module `OneStep/Zeta3` (C1) |
-| `Rate2.zeta21_val` | `OneStep.zeta21_val` | new module `OneStep/Zeta3` (C1) |
-| `Rate2.zeta111_val` | `OneStep.zeta111_val` | new module `OneStep/Zeta3` (C1) |
-| `Rate2.{lab2, lab11, labM2, labM11, labM2_zero_one, labM2_one_one, labM11_zero_one, labM11_two_one, psi_labM2_eq, psi_labM2_zero_eq, psi_labM11_eq, psi_labM11_one_eq}` | `Rqc.Spectral.<same>` | new core module `Spectral/PartitionPivots` (C1) |
-| `Final.EB_{eig_nonneg, S_eq_sum_negMulLog, entropy_le_log}` (private) | `EntropyBounds.EB_<same>` | stay-side module (C1) |
-| `Final.DBounds_<name>` (the 14 private helpers of `Analysis/DBounds`) | `DBounds.DBounds_<name>` | stay-side module (C1) |
-| `Rate2.os3_one_add_u_pos`, `Rate2.os3_schurPivot_two` (private) | `OneStep.os3_<same>` | new module `OneStep/Zeta3` (C1) |
+| `Rate.cj_stepEig` | `OneStep.cj_stepEig` | stay-side module |
+| `Rate.continuous_piv` | `OneStep.continuous_piv` | stay-side module |
+| `Rate.diag_stepEig` | `OneStep.diag_stepEig` | stay-side module |
+| `Rate.piv` | `OneStep.piv` | stay-side module |
+| `Rate.piv_one` | `OneStep.piv_one` | stay-side module |
+| `Rate.pivots_zero_stepEig` | `OneStep.pivots_zero_stepEig` | stay-side module |
+| `Rate.schurPivot_one` | `OneStep.schurPivot_one` | stay-side module |
+| `Final.S_le_log` | `EntropyBounds.S_le_log` | stay-side module |
+| `Final.S_nonneg` | `EntropyBounds.S_nonneg` | stay-side module |
+| `Final.integral_S_le_log` | `EntropyBounds.integral_S_le_log` | stay-side module |
+| `Final.integral_S_nonneg` | `EntropyBounds.integral_S_nonneg` | stay-side module |
+| `Final.D_le_log` | `DBounds.D_le_log` | stay-side module |
+| `Final.D_nonneg` | `DBounds.D_nonneg` | stay-side module |
+| `CChannel.zeta_nonneg_of_close` | `Fluct.zeta_nonneg_of_close` | stay-side module |
+| `Rate2.zeta3` | `OneStep.zeta3` | new module `OneStep/Zeta3` |
+| `Rate2.zeta21` | `OneStep.zeta21` | new module `OneStep/Zeta3` |
+| `Rate2.zeta111` | `OneStep.zeta111` | new module `OneStep/Zeta3` |
+| `Rate2.zeta3_eq_integral` | `OneStep.zeta3_eq_integral` | new module `OneStep/Zeta3` |
+| `Rate2.zeta21_eq_integral` | `OneStep.zeta21_eq_integral` | new module `OneStep/Zeta3` |
+| `Rate2.zeta111_eq_integral` | `OneStep.zeta111_eq_integral` | new module `OneStep/Zeta3` |
+| `Rate2.piv_zero` | `OneStep.piv_zero` | new module `OneStep/Zeta3` |
+| `Rate2.piv_prod_two` | `OneStep.piv_prod_two` | new module `OneStep/Zeta3` |
+| `Rate2.piv_prod_three` | `OneStep.piv_prod_three` | new module `OneStep/Zeta3` |
+| `Rate2.zeta3_val` | `OneStep.zeta3_val` | new module `OneStep/Zeta3` |
+| `Rate2.zeta21_val` | `OneStep.zeta21_val` | new module `OneStep/Zeta3` |
+| `Rate2.zeta111_val` | `OneStep.zeta111_val` | new module `OneStep/Zeta3` |
+| `Rate2.{lab2, lab11, labM2, labM11, labM2_zero_one, labM2_one_one, labM11_zero_one, labM11_two_one, psi_labM2_eq, psi_labM2_zero_eq, psi_labM11_eq, psi_labM11_one_eq}` | `Rqc.Spectral.<same>` | new core module `Spectral/PartitionPivots` |
+| `Final.EB_{eig_nonneg, S_eq_sum_negMulLog, entropy_le_log}` (private) | `EntropyBounds.EB_<same>` | stay-side module |
+| `Final.DBounds_<name>` (the 14 private helpers of `Analysis/DBounds`) | `DBounds.DBounds_<name>` | stay-side module |
+| `Rate2.os3_one_add_u_pos`, `Rate2.os3_schurPivot_two` (private) | `OneStep.os3_<same>` | new module `OneStep/Zeta3` |
 | `ExactEntropyStatement.theorem3`, `theorem3'`, `theorem4` | same names, now proved in `EntropyRates/Proof.lean` | `#print axioms` of these (and of `theoremConc`, `theoremConc2`) needs `import EntropyRates` |
 
 ## 5. Declaration names
@@ -287,11 +279,9 @@ Every other declaration keeps its name; the namespace prefixes of section 4 appl
 
 ## 6. Wording
 
-Docstrings and comments use "moment variance bound" and "`log²` variance bound" (files `Variance/MomentBound`, `Variance/LogSqBound`) for what used to be "Tier 2" and "Tier 1", and "rate note k" for the provenance of a file of `EntropyRates` (`Covariance`: rate note 1, `Coefficient`: 2, `FirstOrderTerm`: 3, `AllTau`: 4); the `writeups/` and `notes/` files they cite are in the source repository `random_channel_compositions`.
+Docstrings and comments use "moment variance bound" and "`log²` variance bound" (files `Variance/MomentBound`, `Variance/LogSqBound`) for what used to be "Tier 2" and "Tier 1", and "rate note k" for the provenance of a file of `EntropyRates` (`Covariance`: rate note 1, `Coefficient`: 2, `FirstOrderTerm`: 3, `AllTau`: 4); the `writeups/` and `notes/` files they cite are in a separate source repository.
 
-## 7. Wave C (2026-10-24, `4c9e275` to `d6861ac`)
-
-Three units on the tree of the restructuring (`5857431`): `heart` (no `maxHeartbeats` override: no renames), `misc` (`HaarStep` to the core, κ and `δD`/`K` duplicates, the Pieri rule) and `adj` (one spelling `ᴴ` for the adjoint of a matrix). Headline theorem names, Statement-file declarations and the `PcgLean` trust base are unchanged (`HeadlineAudit.lean` and `HeadlineAudit.expected` did not change). None of the names of 7.2 occurs in the root `Audit.lean`; the audit lines of `RqcLean/Audit.lean` follow the renames, and the `HaarStep` lines moved from the root `Audit.lean` to `RqcLean/Audit.lean` (`var_Z`). `INVENTORY.md` items 1, 7, 10, 14, 17 have the details.
+## 7. Later moves and renames
 
 ### 7.1 Modules
 
@@ -301,9 +291,9 @@ Three units on the tree of the restructuring (`5857431`): `heart` (no `maxHeartb
 | `import ExactEntropy.HaarStep` (in the `Variance/`, `ThetaFree/`, `LogFree/`, `Walk/` files that use it, in `EntropyRates/Covariance/ZStep`, `Noisy/SingleKrausProof`; `ExactEntropy.lean` lost the line) | `import RqcLean.Channel.HaarStep`; `Noisy/ExactMomentsProof` imports `RqcLean.Haar.Twirl2` and `RqcLean.Circuit.Chain` instead |
 | `HaarStep.<name>` in `ExactEntropy`, `EntropyRates`, `Noisy` (`open Rqc` makes the short form resolve; `LogFree/Normalised` writes `Rqc.HaarStep.step`) | `Rqc.HaarStep.<name>` |
 
-New modules without an old path: `RqcLean/Matrix/Adjoint` (Mathlib only; eight lemmas), `RqcLean/Spectral/Pieri` (`cLab`, `altRatio`, `altRatio_diag`, `altRatio_staircase`, `pieri_simple`, `pieri`, `specSum_id_eq_altRatio`, `trace_sq_eq_altRatio`; wave D moved `trace_sq_eq_altRatio` to `Spectral/Master` and `alt_ratio_eq_psi` from `Spectral/Master` to `Spectral/Pieri`, section 8.1). `RqcLean.lean` was regenerated (80 imports). New declarations in existing modules: `Rqc.HaarStep.step_eq_krausAdj`, `Rqc.PowerSums.{κ_le_sq_div, κ_le_mul, κ_le_four_thirds}`, `Variance.m3_tail` (split off `m3_core`), `PCG.Cert.{logTbl0, …, logTbl7}` (`logTbl` is their concatenation), `Covariance.lab1_eq_shift`, `ExactEntropyStatement.δD_eq`, `Walk.{E_altRatio_trace_rpow, hasDerivAt_E_mul_trace_rpow, hasDerivAt_E_trace_pow_mul_trace_rpow, abs_specSum_id_X_le}`.
+New modules without an old path: `RqcLean/Matrix/Adjoint` (eight lemmas, Mathlib only) and `RqcLean/Spectral/Pieri` (the Pieri rule: `cLab`, `altRatio`, `altRatio_diag`, `altRatio_staircase`, `pieri_simple`, `pieri`, `specSum_id_eq_altRatio`).
 
-### 7.2 Adjoint: lemmas about the adjoint of a matrix are `conjTranspose_*`, not `star_*` (`adj`, 18 names, statements unchanged up to the spelling `star M` / `Mᴴ`)
+### 7.2 Adjoint lemmas: `conjTranspose_*` in place of `star_*`
 
 | old | new |
 |---|---|
@@ -337,7 +327,7 @@ Two local lemmas were deleted for the new core module `Matrix/Adjoint`:
 
 The other six lemmas of `Matrix/Adjoint` are `mem_unitaryGroup_iff_mul_conjTranspose`, `mem_unitaryGroup_iff_conjTranspose_mul`, `mem_unitary_iff_conjTranspose`, `mul_conjTranspose_self_of_mem_unitaryGroup`, `conjTranspose_mul_self_of_mem_unitaryGroup`, `coe_star_unitaryGroup` (all `Rqc.`; they restate Mathlib's `Matrix.mem_unitaryGroup_iff`, `Matrix.mem_unitaryGroup_iff'`, `Unitary.mem_iff`, `Unitary.mul_star_self_of_mem`, `Unitary.star_mul_self_of_mem`, `Unitary.coe_star` with `ᴴ`).
 
-### 7.3 Duplicates merged and master formulas (`misc`)
+### 7.3 Duplicates merged and master formulas
 
 | old | new |
 |---|---|
@@ -347,11 +337,7 @@ The other six lemmas of `Matrix/Adjoint` are `mem_unitaryGroup_iff_mul_conjTrans
 | `Main.Main_δD`, `Main.Main_K` | deleted (no longer needed) |
 | `Covariance.master1_simple`, `Covariance.master1_pointwise`, `Covariance.sum_mul_alternant_staircase`; `Coefficient.master2_simple`, `Coefficient.master2_pointwise`, `Coefficient.sum_sq_mul_alternant_staircase` | deleted; `Rqc.Spectral.pieri` (+ `pieri_simple`, `altRatio_diag`, `specSum_id_eq_altRatio`, `trace_sq_eq_altRatio`) and the core `Rqc.Spherical.sum_mul_alternant_staircase`, `sum_sq_mul_alternant_staircase`; `Covariance.master1`, `Coefficient.master2` keep their names and statements |
 
-## 8. Wave D (2026-10-24, `6d9f138` to `6bf6138`)
-
-Two units on the tree of wave C (`d6861ac`): `gen2` (the Haar layer for any finite index type, `master` derived from `pieri`; `INVENTORY.md` items 2 and 1) and `dead22` (842 dead local `have` facts deleted; item 22; no renames and no moved declarations). No module was added, removed or renamed (`RqcLean.lean` is unchanged), no declaration was renamed, and `gen2` changed no file of a project. Headline theorem names, Statement-file declarations and the `PcgLean` trust base are unchanged (`HeadlineAudit.lean` and `HeadlineAudit.expected` did not change). None of the declarations below occurs in the root `Audit.lean`. The lines of `RqcLean/Audit.lean` for the moved declarations did not change (the names are the same); 16 lines were added for the new ones (8.3).
-
-### 8.1 Declarations that changed module (names and namespaces unchanged)
+## 8. Declarations that changed module (names and namespaces unchanged)
 
 | declaration | old module | new module |
 |---|---|---|
@@ -361,18 +347,4 @@ Two units on the tree of wave C (`d6861ac`): `gen2` (the Haar layer for any fini
 | `Rqc.Spectral.alt_ratio_eq_psi` | `RqcLean/Spectral/Master` | `RqcLean/Spectral/Pieri` |
 | `Rqc.Spectral.trace_sq_eq_altRatio` | `RqcLean/Spectral/Pieri` | `RqcLean/Spectral/Master` |
 
-Imports that changed: `Haar/Index` now imports `Haar/Commutant`, `Haar/Conj`, `Haar/MatrixIntegral` and `Matrix/Basic` (it imported `Haar/Twirl1` and `Matrix/Basic`), and `Haar/Twirl1`, `Haar/Twirl2Operator`, `Haar/Twirl2` import `Haar/Index`, so the order is `Basic`, `Conj`, `MatrixIntegral`, `Commutant`, `Index`, `Twirl1`, `Twirl2Operator`, `Twirl2`; `Spectral/Pieri` now imports `Spectral/HarishChandra/Assembly` only and `Spectral/Master` imports `Spectral/Pieri` and `Analysis/MellinDeriv` (it was the other way round: `Pieri` imported `Master`). Every file that imports `Pieri` also imports `Master`, so no project import changed.
-
-### 8.2 Deleted
-
-| old | new |
-|---|---|
-| `Rqc.instCompactSpaceUG`, `Rqc.instNonemptyUG`, `Rqc.instSecondCountableMatrix`, `Rqc.instSecondCountableUG` (`Haar/Basic`; the instances for `UG d`) | the generic instances `instCompactSpaceUGι`, `instNonemptyUGι`, `instSecondCountableMatrixι`, `instSecondCountableUGι` apply to `UG d` and `Matrix (Fin d) (Fin d) ℂ` by unification; no file named the four |
-
-### 8.3 New declarations and declarations generalised in place
-
-New declarations (18, all in `Rqc`). With a line in `RqcLean/Audit.lean` (13): `integral_conj_invariant_of_integrable` (`Haar/MatrixIntegral`), `trace_cjι`, `cjι_cjι`, `continuous_cjι` (`Haar/Conj`), `eq_smul_one_of_comm_unitaryι`, `eq_of_invariantι` (`Haar/Commutant`), `integral_conj_invariantι`, `twirlι_conj_invariant`, `trace_twirlι` (`Haar/Index`), `twirl2_operatorι` (`Haar/Twirl2Operator`), `twirl2gι_eq`, `twirl2ι_eq`, `twirl2ι_traceless` (`Haar/Twirl2`). Without (5): the definitions `twirl2gι`, `twirl2ι` and the `rfl` bridges `twirl2g_eq_twirl2gι`, `twirl2_eq_twirl2ι`, `twirl2ι_eq_twirl2gι` (`Haar/Twirl2`). Three old declarations got an audit line: `Rqc.eq_smul_one_of_comm_unitary`, `Rqc.Spectral.master_simple`, `Rqc.Spectral.pieri_simple` (13 + 3 = 16 new lines).
-
-Generalised in place, same names: the `Fin d` index (the implicit `d : ℕ`) became an index type `ι` with `[Fintype ι] [DecidableEq ι]`, which a `Fin d` use unifies with (nothing in the repository wrote the named argument `(d := …)` of these declarations): `Rqc.mint` with `mint_mul_left`, `mint_mul_right`, `mint_sub`, `trace_mint` (`Haar/MatrixIntegral`); `reflectU`, `permU`, `phaseU`, `rotM`, `rotM_row_i`, `rotM_row_j`, `rotM_row_other`, `rotM_unitary`, `rotU`, `swapOp`, `conj_diag_apply`, `permMatrix_kronecker`, `conj_perm_apply`, `cnt`, `exists_cnt_ne`, `support_of_invariant`, `exists_perm_pair` (`Haar/Commutant`); `twirl2op_kk` and the other `twirl2op_*` helpers (`Haar/Twirl2Operator`); `continuous_kron` (`Haar/Twirl2`).
-
-The `Fin d` statements keep their names and statements and are corollaries of the `ι` forms: `eq_smul_one_of_comm_unitary` (its hypothesis `0 < d` is now the unused `_hd`), `eq_of_invariant`, `integral_conj_invariant`, `twirl_conj_invariant`, `trace_twirl`, `twirl_eq` (`_hd` unused), `twirl2_operator`, `twirl2g_eq`, `twirl2_eq`, `twirl2_traceless`, `haarU_map_mul_right`, `trace_cj`, `cj_cj`, `continuous_cj`. `haarU`, `cj`, `twirl`, `twirl2g`, `twirl2` keep their bodies.
+Deleted: `Rqc.instCompactSpaceUG`, `Rqc.instNonemptyUG`, `Rqc.instSecondCountableMatrix`, `Rqc.instSecondCountableUG` (`Haar/Basic`); the generic instances `instCompactSpaceUGι`, `instNonemptyUGι`, `instSecondCountableMatrixι`, `instSecondCountableUGι` apply to `UG d` and `Matrix (Fin d) (Fin d) ℂ` by unification.

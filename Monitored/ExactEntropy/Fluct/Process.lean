@@ -17,7 +17,7 @@ import RqcLean.Spectral.Psi
 import RqcLean.Spectral.HarishChandra.Assembly
 
 /-!
-# The fluctuation channel on the concrete process (blueprint §6)
+# The fluctuation channel on the concrete process
 
 The random variables of `ChebSplit.fluct` are instantiated on the monitored process
 `X_t = W_t† W_t` (`Walk/Process.lean`) under the path measure `Walk.P t`:

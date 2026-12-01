@@ -22,13 +22,13 @@ as in `AffSq`), and `g u = F (HaarStep.step B u Y) = F (Bᴴ uᴴ Y u B)` for a 
 * `g_lipschitz` : for `F` spectral with the abstract Loewner modulus
   `X ≻ 0, 0 < a ≤ b, aX ⪯ Y ⪯ bX ⇒ |F X − F Y| ≤ (b/a − a/b)·M`,
   `|g u − g v| ≤ 8εM / ((1 − ε)(1 − η_max²)) · hs(u − v)`, `η_max = 2ε/(1 − ε)`, for `Y ≻ 0`,
-  `3ε < 1`.  (With the plan's normalisation `½(b/a − a/b)·M'` this is `L = 4εM'/((1−ε)(1−η_max²))`.)
+  `3ε < 1`.  (With the normalisation `½(b/a − a/b)·M'` this is `L = 4εM'/((1−ε)(1−η_max²))`.)
 * `g_phase` (with `star_mul_self_of_smul`: `v = z • u` for unitaries forces `|z| = 1`).
 
 Quadratic forms are `star x ⬝ᵥ (M *ᵥ x)` and Loewner order is explicit `PosSemidef` of differences.
 -/
 
-/-! **W3**: The quadratic-form toolkit and `exists_factor_of_posDef` moved to `RqcLean.Matrix.{Loewner,Frame}` (W3). -/
+/-! The quadratic-form toolkit and `exists_factor_of_posDef` are in `RqcLean.Matrix.{Loewner,Frame}`. -/
 
 open Rqc
 open Matrix

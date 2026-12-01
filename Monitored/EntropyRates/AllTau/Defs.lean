@@ -2,7 +2,7 @@ import EntropyRates.Coefficient.Defs
 import EntropyRates.FirstOrderTerm.Defs
 
 /-!
-# Rate note 4 (`notes/rate_note4/rate_note4.tex`): scalar definitions
+# Rate note 4: scalar definitions
 
 The expansion of rate note 3 with the remainder `R₄(τ)/d³ + (P(τ)²(1+log d)²/2 + K̃(τ))/d⁴` in place of
 `R′(τ)/d³`. Definitions only (namespace `AllTau`); `Coefficient.sT`, `Coefficient.ellT`, `FirstOrderTerm.Pt` are reused.
@@ -10,7 +10,7 @@ The expansion of rate note 3 with the remainder `R₄(τ)/d³ + (P(τ)²(1+log d
 * (`Jt` and `Ktilde` live in `ExactEntropy/EulerMaclaurinJ.lean`, namespace `EulerMaclaurin`);
 * `yT` (`s_τ(1 + 1.19τ)`), `Lam` (Lean form of `Λ(τ)`), `Rc` (Lean form of `R_c`), `R4` (eq. (R4), l. 93).
 
-**Deviations from the note (Lean forms, cruder constants, see `notes/rate4_formal_plan.md` §2):**
+**Deviations from the note (Lean forms, cruder constants):**
 * `‖log Z‖₄ ≤ 0.63` (from `E(log Z)⁴ ≤ 0.15`) replaces `L(τ) ≤ 0.595`;
 * the concave majorant `ψ` is replaced by `log(u + e³)` (`(log u)₊ ≤ log(u + e³)`, `u ↦ log(u + e³)⁴` concave
   on `[0,∞)`), with `E m̂₂ ≤ √ℳ ≤ e^{3/8}(1 + 1.19τ)` and `e^{3/8}(1 + 1.19τ) + e³ ≤ 21.6 + 1.74τ`;

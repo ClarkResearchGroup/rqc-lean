@@ -3,7 +3,7 @@
 Lean formalization of the note *New eigenvalues of the N=3, q=2 brickwork moment operator:
 positive-operator lemmas, capacity bounds and the slow families* (`note/main.tex`).
 
-Status (2026-11-09): 100 Props, all proved; every proof prints `[propext, Classical.choice, Quot.sound]`
+100 Props, all proved; every proof prints `[propext, Classical.choice, Quot.sound]`
 (`lake build Audit`). A default target (`lake build NewEigenvalues`).
 
 Each part has a `Statement.lean` that imports only Mathlib and other Statement files; it is the audit
@@ -45,4 +45,4 @@ and the measure-theoretic part of Lemma 5.1 (taken as `DecouplingLaw`); conjectu
 ## Follow-up
 
 Generic lemmas (positive-operator lemmas, Weyl monotonicity, Beta integrals) could move to the core
-`RqcLean` per the repo convention; they live here for now.
+`RqcLean` per the repo convention; they live here.

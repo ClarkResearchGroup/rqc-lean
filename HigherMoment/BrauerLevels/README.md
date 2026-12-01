@@ -4,7 +4,7 @@ Lean formalization of the note *Brauer levels, new eigenvalues, and block-adapte
 operators of random circuits* (`note/main.tex`). It builds on `BrickworkGap/Coderanged` (Theorem 34
 of arXiv 2411.13739), whose definitions it reuses.
 
-Status: every result of the note except those listed under "Not formalized" is proved, with (F3),
+Every result of the note except those listed under "Not formalized" is proved, with (F3),
 Schensted's theorem and (H) as explicit hypotheses where the note's status list needs them. A default
 target (`lake build BrauerLevels`); headline axioms are printed by `lake build Audit`.
 

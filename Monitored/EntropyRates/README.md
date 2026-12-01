@@ -17,7 +17,7 @@ theoremVar3_final}`) uses no module of this library.
 The propositions are stated in `ExactEntropy/Statement.lean`, `ConcStatement.lean` and `ConcThetaFreeStatement.lean` (they import
 only Mathlib); the **proofs are here**. A reader of `ExactEntropy` alone sees five statements without proofs, and
 `#print axioms ExactEntropyStatement.theorem3` (likewise `theorem3'`, `theorem4`, `theoremConc`, `theoremConc2`) needs
-`import EntropyRates`; the names are unchanged.
+`import EntropyRates`.
 
 | Result | Statement | Proof |
 |---|---|---|
@@ -38,8 +38,7 @@ Each result of the table, `main_eps2_phi`, `main_eps2_all`, `main_eps4_all` and 
 The four rate notes are developed in four directories, in the order in which they build on one another; each directory has its own
 namespace (the directory name). The assemblies `FirstOrderTerm/Main.lean`, `AllTau/Main.lean` and `Profiles/Main.lean` put their theorems into the
 namespace `Main` (`Main.main_eps2`, `Main.main_eps4`, ..., next to `Main.main_clean` of `ExactEntropy/Main.lean`). Docstrings say "rate note k" for the
-provenance; the notes themselves (`notes/rate_note*/`) and the formalisation plans (`archive/formalisation/`) are in the source repository
-`random_channel_compositions`, not here.
+provenance; the notes themselves (`notes/rate_note*/`) and the formalisation plans are not part of this repository.
 
 | Directory | Namespace | Files | Rate note and content |
 |---|---|---|---|
@@ -95,15 +94,14 @@ provenance; the notes themselves (`notes/rate_note*/`) and the formalisation pla
 profile (`PhiGap`) and the final forms for all `τ` (`Main`: `main_eps2_phi`, `main_eps2_all`). `Proof.lean` uses `Profiles.phiC` for `theorem3`, `theorem4`.
 The elementary bounds on `D(τ)` and `0 ≤ S_t ≤ log d`, which the rate notes share with `Main.main_clean_all`, are `ExactEntropy/Analysis/DBounds.lean` and `ExactEntropy/Fluct/EntropyBounds.lean`.
 
-The earlier main theorems of notes 1 and 2 (`main_rate`, `main_coeff`, ...) were superseded and removed, together with the sorried lemmas only they
-needed; their directories keep the lemmas that later notes still use.
+Notes 1 and 2 have no main theorem of their own; their directories hold the lemmas that later notes use.
 
 ## What the leaf takes from `ExactEntropy`
 
 32 `ExactEntropy` modules are imported directly. The most used are the analysis `Tools/EulerMaclaurinKernel` (17 files) and
-`Tools/PowerSumBounds` (9), `EulerMaclaurin`, the pivot lemmas `OneStep/Pivots` (formerly `Rate/PivotBasic`) and the degree-three partition values `OneStep/Zeta3`, and the
+`Tools/PowerSumBounds` (9), `EulerMaclaurin`, the pivot lemmas `OneStep/Pivots` and the degree-three partition values `OneStep/Zeta3`, and the
 process: `Setting`, `Walk/{Process, Chain, Moments, GramSchmidt}`, `Fluct/{Process, VarZ}`, `MeanChannel/Process`, `Brownian/Model`, `Main`, `Bridge`. The concentration proofs also import the
-variance proofs `VarianceConditionalProof`, `VarianceUnconditionalProof`, `VarianceThetaFreeProof`. The modules that `ExactEntropy` needs from the old rate directories (`OneStep/Pivots`,
+variance proofs `VarianceConditionalProof`, `VarianceUnconditionalProof`, `VarianceThetaFreeProof`. The modules that `ExactEntropy` itself needs (`OneStep/Pivots`,
 `OneStep/Zeta3`, `Fluct/EntropyBounds`, `Analysis/DBounds`, `MainCleanAll`) live in `ExactEntropy`, so the dependency runs one way only.
 
 ## Building and checking
@@ -113,6 +111,5 @@ lake build EntropyRates          # the library (builds ExactEntropy and RqcLean 
 lake build Audit HeadlineAudit   # axioms of every theorem above (non-default targets; both import EntropyRates)
 ```
 
-A scratch file that checks the moved theorems must start with `import EntropyRates` (`import ExactEntropy` alone does not see
-`theorem3`, `theorem3'`, `theorem4`, `theoremConc`, `theoremConc2`, `Main.main_eps2`, ...). `../../docs/RENAMES.md` maps the old module paths and
-namespaces (`ExactEntropy/Rate*/`, `ExactEntropy/Final/`, `Rate`, `Rate2`, `Rate3`, `Rate4`, `Final`) to the ones used here.
+A scratch file that checks the theorems of this library must start with `import EntropyRates` (`import ExactEntropy` alone does not see
+`theorem3`, `theorem3'`, `theorem4`, `theoremConc`, `theoremConc2`, `Main.main_eps2`, ...).

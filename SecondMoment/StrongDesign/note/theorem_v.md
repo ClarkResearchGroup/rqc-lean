@@ -1,8 +1,8 @@
-# Theorem V: blocks in general (2026-11-24)
+# Theorem V: blocks in general
 
-Sections 4, 4b, 4c of a note on the unified Lyapunov bound (Sections 1–3 and 5–6 not included here; Section 1–2
-notation is that of `unified.md`: `λ, γ, m₀, c, k_o, M_o, D_o, Ω_o, P_o, F, (F1)–(F3), Lemma A`). Not refereed; every
-step was checked exhaustively on small cases (Section 6 of the original note). Lean statements:
+Excerpt (Sections 4, 4b, 4c) of the unified Lyapunov-bound note (Sections 1–3 and 5–6 not included here; Section 1–2
+notation is that of `unified.md`: `λ, γ, m₀, c, k_o, M_o, D_o, Ω_o, P_o, F, (F1)–(F3), Lemma A`). Not independently checked; every
+step was checked exhaustively on small cases (cf. Section 6 of `unified.md`). Lean statements:
 `TheoremVStatement.lean`.
 
 ## 4. Fixed schedules: windows on a bounded-growth graph

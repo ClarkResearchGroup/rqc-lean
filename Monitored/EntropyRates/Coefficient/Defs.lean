@@ -5,7 +5,7 @@ import ExactEntropy.FluctSimple
 import ExactEntropy.Tools.EulerMaclaurinKernel
 
 /-!
-# Rate note 2 (`notes/rate_note2/rate_note2.tex`): scalar definitions
+# Rate note 2: scalar definitions
 
 The second-order expansion `E S_t = log d − D(τ) + g(τ)/d² + O(q + ε² + R(τ)/d³)`.
 Everything here is a definition (no lemmas), so that the other `Coefficient/*` files can state their

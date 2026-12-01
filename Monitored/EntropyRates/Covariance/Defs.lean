@@ -1,10 +1,10 @@
 import ExactEntropy.FluctSimple
 import ExactEntropy.EulerMaclaurin
 import RqcLean.Spectral.PowerSums
-import Mathlib.LinearAlgebra.Vandermonde -- W4a: keeps the import closure of the old chain
+import Mathlib.LinearAlgebra.Vandermonde
 
 /-!
-# Rate note: scalar definitions (`notes/rate_note/rate_note.tex`, §1)
+# Rate note: scalar definitions (§1)
 
 The explicit functions of `τ`, `d`, `ε` used by the rate note's remaining (non-superseded) lemmas.
 No lemmas here; everything is a definition so that the other `Covariance/*` files can state their results

@@ -16,7 +16,7 @@ import RqcLean.Spectral.CharFormula
 import RqcLean.Spectral.Labels
 
 /-!
-# Exact moments of the concrete process (blueprint §2: `cor:moments`, `cor:ED`, `lem:det`)
+# Exact moments of the concrete process (`cor:moments`, `cor:ED`, `lem:det`)
 
 For `B` invertible, `A := B†B`, the process `X_t = W_t† W_t` (`Walk/Process.lean`) under the path
 measure `P t`, and the spectral statistics

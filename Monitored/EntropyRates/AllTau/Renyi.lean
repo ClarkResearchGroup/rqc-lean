@@ -14,7 +14,7 @@ l. 290–291)
 * `G_sandwich`: the form used downstream, `log Z ≤ G ≤ log m̂₂ − log Z`, `G = D̂/Z`;
 * `concaveOn_logpow4`: `u ↦ log(u + e³)⁴` is concave on `[0, ∞)` (`h'' = 4L²(3 − L)/(u+e³)² ≤ 0`, `L = log(u+e³) ≥ 3`);
 * `jensen_logpow4` (Lemma 3.4(b), Lean form): `E log(m̂₂ + e³)⁴ ≤ log(E m̂₂ + e³)⁴` (`ConcaveOn.le_map_integral`);
-  replaces the note's least concave majorant `ψ` (deviation, see the plan §2);
+  replaces the note's least concave majorant `ψ` (deviation);
 * `Em2_le_sqrt`: `E m̂₂ ≤ √ℳ` (Cauchy–Schwarz / Jensen from `Fluct.Em2sq_le_process`).
 -/
 

@@ -10,9 +10,9 @@ import RqcLean.Matrix.Loewner
 import RqcLean.Matrix.Log
 
 /-!
-# The upper gradient of the remainder `R = h − h₀ − ℓ` (route2 plan, row `RUpperGrad`, §0.6)
+# The upper gradient of the remainder `R = h − h₀ − ℓ`
 
-Setting (swap form, `route2_note` §3 with the factor form of plan §0.1): the current state is
+Setting (swap form; factor form of the route-2 note §3): the current state is
 `Y = G Gᴴ ≻ 0`, `N₀ = Gᴴ G`, and for `u ∈ U(d)`, `C′ = Cu C u = u C uᴴ`,
 `Nst G C u = Gᴴ (u (1+C) uᴴ) G = N₀ + Gᴴ C′ G` (the new state, unitarily similar to `step B u Y`
 when `B Bᴴ = 1 + C`, `hR_eq_step`).

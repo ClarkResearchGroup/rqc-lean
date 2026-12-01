@@ -5,7 +5,7 @@ import Noisy.TheoremA.EulerVsExact
 /-!
 # Noisy/TheoremA/ChainVsEuler: Proposition 11 of `moment_theorem.tex` (discrete form: chain versus Euler scheme)
 
-Plan `writeups/noisy/thmA_formal_plan.md`, §4 row `Prop11` (this file). Notation: `v = vRate (kraus B K)`,
+Notation: `v = vRate (kraus B K)`,
 `γ = gRate (kraus B K)`, `Q_κ(t) = E π_κ(X_t)` (`ProductRecursion.Q`, chain started at `X_0 = 1`),
 `Δ = ε³ + εη + η² + (v + γ)/d` (`Delta`), `Δ₂ = ε⁴ + η² + (v + εη + η²)/d²` (`Delta2`).
 

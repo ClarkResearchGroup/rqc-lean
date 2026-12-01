@@ -37,7 +37,7 @@ satisfies `(1-δ) M_Haar ≼ M_C ≼ (1/(1-δ)) M_Haar` in the completely positi
 ## Edges sampled i.i.d. (Theorem R)
 
 Lean proof of Theorem R of *Weak relative-error 2-designs when edges are sampled i.i.d.*
-(2026-11-23, `note/weak_random_edges.md`). Audit surface `RandomEdgeStatement.lean` (Mathlib only):
+(`note/weak_random_edges.md`). Audit surface `RandomEdgeStatement.lean` (Mathlib only):
 for a probability vector `w` on gates and any `c_G ≥ 0` below every cut weight `w(∂A)`, the averaged
 sign kernel `P̄ = ∑_e w_e P_e` satisfies, for `σ, τ` of equal parity,
 `1 − (n−1)(1−κ)^T ≤ P̄^T(σ,τ)/π_s(τ) ≤ 1 + A_q(e^δ − 1)` (`theoremR`), with `κ = p' c_G/2`,
@@ -57,7 +57,7 @@ Only the sign chain is formalized. The note's caveat stands: the link to the cir
 to be touched (e.g. single-site Haar layers before and after); the complete-graph corollary is not
 stated separately (it is `theoremRQubit` with `c_G = 2/n`).
 
-## Wall cost `m*` in place of the window count (2026-11-26)
+## Wall cost `m*` in place of the window count
 
 Lean proof of the note *Wall cost m\* in place of the window count K* (`note/wall_cost.md`). Audit surface
 `WallCostStatement.lean` and, for Proposition 8, `WallCostCexStatement.lean` (both Mathlib only); proofs in
@@ -93,7 +93,7 @@ Deviations from the note.
 - Theorems 2 and 3 take `q → ∞` as one explicit large `q` (`100 · 2^n · 4^{|S|}`), with the Gram estimate
   `|G′(T,U) − [T = U]| ≤ 10/q`.
 - Proposition 7 (`WallLowerFix`) needs `1 ≤ n`: on zero sites the excess of the empty partition is `−1`.
-- Step 6 of the log-depth proof is now the public lemma `ratio_of_Fval` in `Main.lean` (any bound `δ < 1` on the
+- Step 6 of the log-depth proof is the public lemma `ratio_of_Fval` in `Main.lean` (any bound `δ < 1` on the
   cluster quantity), and `mainTheorem` is derived from it.
 - Proposition 8 is stated for chain length `r ≥ 1` (the note takes `r ≥ 2`); `r = 1` works as well. Part (b) is
   proved by a percolation functional defined by recursion on the edge list (invariant under reordering the edges),

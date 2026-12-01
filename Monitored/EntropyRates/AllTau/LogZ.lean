@@ -19,8 +19,8 @@ so `log Z_t = drift_t + mart_t` (`logZ_eq`), `|drift_t| ≤ c₀ t κ/d` (`abs_d
   **Deviation**: the note (l. 216–222) keeps `4bv E|e|` and gets `(13/3)W² + (7/3)b²W`; the AM–GM inside the step
   gives `4W² + 3b²W`, which is as good for `ε ≤ 1/33`, `x ≤ 1/8` (0.0722 vs 0.0779).
 * `pow4_add_le`: `(a + m)⁴ ≤ 2m⁴ + 125a⁴` (replaces Minkowski in `L⁴`);
-* `logZ_four_le`: under `d ≥ 16`, `ε ≤ 1/33`, `τ ≤ d/8`: `E(log Z_t)⁴ ≤ 2·0.0723 + 125·(0.532/8)⁴ ≤ 0.15`
-  (`notes/rate4_formal_checks/constants.py`). **Deviation**: a constant in place of `L(τ)⁴` (`L ≤ 0.595`).
+* `logZ_four_le`: under `d ≥ 16`, `ε ≤ 1/33`, `τ ≤ d/8`: `E(log Z_t)⁴ ≤ 2·0.0723 + 125·(0.532/8)⁴ ≤ 0.15`.
+  **Deviation**: a constant in place of `L(τ)⁴` (`L ≤ 0.595`).
 -/
 
 open MeasureTheory Matrix Rqc

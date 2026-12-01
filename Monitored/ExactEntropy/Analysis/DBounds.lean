@@ -12,7 +12,7 @@ import ExactEntropy.Tools.EulerMaclaurinKernel
 `EulerMaclaurin.D τ = −∫₀¹ g τ u du − 1 + (1 − e^{−τ})/τ` with `g τ u = (e^{−τu} − 1)/u`, i.e.
 `D(τ) = Ein(τ) − 1 + (1 − e^{−τ})/τ`, `Ein(τ) = ∫₀^τ (1 − e^{−s})/s ds`.
 We show `0 ≤ D(τ) ≤ log(1 + τ)` for `τ > 0` (route: `D′(τ) = (τ + e^{−τ} − 1)/τ² ≥ 0`, `D(0⁺) = 0`, and
-`(log(1+τ) − D(τ))′ ≥ 0`, using `e^x ≥ 1 + x`; see notes/derivations/all_tau/all_tau.tex, Lemma 1).
+`(log(1+τ) − D(τ))′ ≥ 0`, using `e^x ≥ 1 + x`).
 
 * `D_nonneg`: `0 ≤ D(τ)`;
 * `D_le_log`: `D(τ) ≤ log(1 + τ)` (monotonicity of `log(1+τ) − D(τ)` on `(0, ∞)` by

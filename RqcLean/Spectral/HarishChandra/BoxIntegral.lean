@@ -112,8 +112,7 @@ theorem integral_box_det {k : ℕ} (a b : Fin k → ℝ) (hab : ∀ j, a j ≤ b
 /-! ## Telescoping to an alternant, sign `+1` -/
 
 /-- The `k×k` "difference" matrix telescopes into the `(k+1)×(k+1)` matrix with an extra column
-of ones: row `j` of the bordered matrix is `(F_1(z_j), …, F_k(z_j), 1)`.  Sign `+1`, confirmed
-numerically in `hc_checks/RESULTS.md` claim 6(b). -/
+of ones: row `j` of the bordered matrix is `(F_1(z_j), …, F_k(z_j), 1)`.  Sign `+1`. -/
 theorem det_telescope {k : ℕ} (F : Fin k → ℝ → ℝ) (z : Fin (k + 1) → ℝ) :
     (Matrix.of fun (j l : Fin k) => F l (z j.castSucc) - F l (z j.succ)).det
       = (Matrix.of fun (j l : Fin (k + 1)) =>

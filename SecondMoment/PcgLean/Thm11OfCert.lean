@@ -6,7 +6,7 @@ import PcgLean.Thm11
 # Top-level statement: certificate claims ⇒ Thm 1.1 operator bound on the ring (`ℓ = 2k ≥ 4`, `g > 0`)
 
 The only unverified inputs are the two `hG` hypotheses: the claims `G ≥ 0` on `[0,1]²` that
-`twobit_certificate_v2.py` certifies for the (J1) and (J2) cases.
+a computer-assisted certificate establishes for the (J1) and (J2) cases.
 -/
 
 open Real Set

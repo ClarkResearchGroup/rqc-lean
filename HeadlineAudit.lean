@@ -9,12 +9,11 @@ import Noisy
 The 42 headline theorems of the projects (list and informal statements: `README.md`) with their axioms, and the
 statements of three of them.  `theorem3`, `theorem3'`, `theorem4`, `theoremConc` and `theoremConc2` are proved in
 `EntropyRates`, hence the import.  Every `#print axioms` line must read `[propext, Classical.choice, Quot.sound]`.
-The Statement files fix the statements of the other 39 (they are the audit surface, see `CLAUDE.md`).
+The Statement files fix the statements of the other 39 (they are the audit surface).
 
 This file is a non-default target (`lake build HeadlineAudit`).  To compare against the recorded output, run
 `lake env lean HeadlineAudit.lean > /tmp/headline.txt` after a build and `diff HeadlineAudit.expected /tmp/headline.txt`;
-the diff must be empty.  `HeadlineAudit.expected` was recorded before the refactor into four libraries (2026-10-19) and
-has been reproduced after every wave since.
+the diff must be empty (the output must match `HeadlineAudit.expected`).
 -/
 
 open ExactEntropyStatement in

@@ -4,7 +4,7 @@ import ExactEntropy.Tools.SqrtResolvent
 import RqcLean.Spectral.PowerSums
 
 /-!
-# LogFree/StepM3: one step and iteration for `m̃₃` (od plan, row `StepM3`; `od_note.tex` Lemma M3, Thm mom (b))
+# LogFree/StepM3: one step and iteration for `m̃₃` (`od_note.tex` Lemma M3, Thm mom (b))
 
 Conventions as in `LogFree/StepM2` (`C′ = cj u C`, `k = re tr C²/(d²−1)`, `κ = d k`, frame `Γ = Gam F`).
 

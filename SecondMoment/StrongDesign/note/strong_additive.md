@@ -1,6 +1,6 @@
-# Strong additive-error 2-designs: exact reduction and depth bounds (2026-11-22)
+# Strong additive-error 2-designs: exact reduction and depth bounds
 
-Status: all sections proved by hand, checked numerically (Section 8), and refereed by an independent agent with its own code (no error or gap found; its minor corrections are incorporated). Theorem 4's constants are useless numerically. Supersedes Sections 4-5 of strong_additive_shape.md: the reduction ("Theorem 1" there) is now a theorem with an exact formula, and Conjecture S is false as stated (Section 6).
+Status: all sections proved by hand, checked numerically, and independently re-derived and checked (no error or gap found). Theorem 4's constants are useless numerically. The reduction (Theorem 1) is an exact formula, and Conjecture S is false as stated (Section 6).
 
 ## 0. Results in one place
 
@@ -12,7 +12,7 @@ Setting: n >= 2 qudits of dimension q >= 2, d = q^n, schedule S = (e_1, ..., e_L
 4. (Theorem 4.) If all windows fire every edge of one connected graph G of maximum degree Delta <= q^2 (each edge between 1 and P times per window), then alpha <= eta once R >= C_1 diam(G) + C_2 log(1/eta), with C_1, C_2 depending only on (q, Delta, P). Covers binary trees and all graphs of degree <= 4 at q = 2. More generally it is enough that spheres of G grow like C mu^j with mu < q^2, which includes every bounded-degree graph of subexponential growth (grids of any dimension) for every q. Tight up to constants (lightcone).
 5. (Section 6.) Conjecture S is false without a degree bound: a star whose leaves fire in the same order every window has D_slow = 2 but needs about n/3.75 windows.
 
-With the weak theorem (theorem_logdepth.md: eps_rel <= eps after O(log(n/eps)) windows), items 1-4 give strong eps-approximate 2-designs in the stated numbers of windows (Section 7).
+With the weak theorem (weak log-depth theorem: eps_rel <= eps after O(log(n/eps)) windows), items 1-4 give strong eps-approximate 2-designs in the stated numbers of windows (Section 7).
 
 ## 1. Definitions
 
@@ -36,7 +36,7 @@ Other mixed types. The ensemble is invariant under U -> Ubar, and U^T is distrib
 
 Same types. For queries from {U, U^T} the output is G (|U>><<U|)^{(x)2} G^dag for an operator G depending on (rho, V) (a U^T query uses the same Choi vector with its legs swapped), so E sigma is a completely positive image of the Choi operator of Phi. Relative error then gives (1-eps) E_H sigma <= E_S sigma <= (1+eps) E_H sigma, hence trace distance <= eps (in fact (1/2)||.||_1 <= eps/2). Queries from {U^dag, U^*} are the complex conjugate. []
 
-Remarks. (a) (U, U^dag) with V a channel is the "approximate twirl" notion of 2-design; K_S is the Pauli-string chain of Harrow-Low type analyses. The point here is that for Haar gates the reduction is exact for every schedule and every ancilla, so no distinguisher beats Bell sampling of one evolved Pauli. (b) The worry in strong_additive_shape.md (weights exponential in the number of sites) does not arise: in the Pauli basis the averaged experiment is a classical mixture with weights p_P that sum to one.
+Remarks. (a) (U, U^dag) with V a channel is the "approximate twirl" notion of 2-design; K_S is the Pauli-string chain of Harrow-Low type analyses. The point here is that for Haar gates the reduction is exact for every schedule and every ancilla, so no distinguisher beats Bell sampling of one evolved Pauli. (b) Weights exponential in the number of sites do not arise: in the Pauli basis the averaged experiment is a classical mixture with weights p_P that sum to one.
 
 ## 3. Theorem 2 (support chain, duality, voter sandwich)
 
@@ -52,4 +52,4 @@ Theorem 2. alpha(S)/(2n) - q^{-2n} <= tau(S) <= sum_y alpha_y(S) <= n alpha(S). 
 
 So OTOC-type tests (one evolved single-site Pauli, one output site) are within a factor 2n^2 of optimal, and the strong problem is the fixation-or-extinction time of the biased voter model, in both orientations (the reverse of a window is a window with the same graph, so every bound below holds for S and S^rev alike).
 
-(Sections 4-9 of the note -- Theorems 3, 4, the star counterexample, numerics, open problems -- are not formalized yet and are omitted from this copy.)
+(Sections 4-9 of the full note -- Theorems 3, 4 (detailed proofs in depth_proofs.md), the star counterexample, numerics, open problems -- are not included in this file.)

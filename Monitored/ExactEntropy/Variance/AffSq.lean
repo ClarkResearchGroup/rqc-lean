@@ -14,7 +14,7 @@ Matrix-algebraic only.  Every estimate goes through the diagonal formula
 The Hilbert–Schmidt norm is `Rqc.frobSq` (`hs = √frobSq`).
 -/
 
-/-! **W3**: The affine-invariant form `affSq` and its estimates moved to `RqcLean.Matrix.AffSq` (W3); what remains here is the walk step bound. -/
+/-! The affine-invariant form `affSq` and its estimates are in `RqcLean.Matrix.AffSq`; what is here is the walk step bound. -/
 
 open Rqc
 open Matrix

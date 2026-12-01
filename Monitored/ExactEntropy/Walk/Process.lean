@@ -3,9 +3,9 @@ import Mathlib.MeasureTheory.Constructions.Pi
 import Mathlib.LinearAlgebra.Matrix.PosDef
 import RqcLean.Matrix.Frobenius
 import RqcLean.Haar.Basic
-import Mathlib.Analysis.Calculus.Deriv.Inv -- W4a: keeps the import closure of the old chain
-import Mathlib.Analysis.Calculus.Deriv.Slope -- W4a: keeps the import closure of the old chain
-import Mathlib.LinearAlgebra.Vandermonde -- W4a: keeps the import closure of the old chain
+import Mathlib.Analysis.Calculus.Deriv.Inv
+import Mathlib.Analysis.Calculus.Deriv.Slope
+import Mathlib.LinearAlgebra.Vandermonde
 
 /-!
 # The monitored walk `W_t = U_{t-1} B ⋯ U_0 B`

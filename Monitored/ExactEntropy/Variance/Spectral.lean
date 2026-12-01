@@ -16,7 +16,7 @@ import RqcLean.Matrix.UnitaryInvariant
 * `S_eq_Sm : Fluct.S B t U = vnEntropy (Walk.X B t U)`: the bridge to the von Neumann entropy `Rqc.vnEntropy` of the core.
 -/
 
-/-! **W3**: The unitarily invariant functions and the von Neumann entropy `Sm` moved to `RqcLean.Matrix.UnitaryInvariant` and `RqcLean.Matrix.Klein` (W3, now `Rqc.vnEntropy`); what remains here is walk-specific (`step_eq`, `IsSpectral.P1`, `S_eq_Sm`). -/
+/-! The unitarily invariant functions and the von Neumann entropy `Sm` (`Rqc.vnEntropy`) are in `RqcLean.Matrix.UnitaryInvariant` and `RqcLean.Matrix.Klein`; what is here is walk-specific (`step_eq`, `IsSpectral.P1`, `S_eq_Sm`). -/
 
 open Rqc
 open MeasureTheory Matrix

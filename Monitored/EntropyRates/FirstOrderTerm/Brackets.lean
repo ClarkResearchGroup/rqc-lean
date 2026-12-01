@@ -12,7 +12,7 @@ Under `d ≥ 16`, `0 ≤ τ ≤ d/8`:
 * (ii) `betaB_three`: `β₃^B ∈ [−0.917, −0.743]`; `betaB_bound`: `|β_m^B| ≤ 0.571τ²/d² + 5.93/m²` (`m ≥ 4`;
   `β^B = B₀ + B₁`, `B₁` a difference of nonnegative numbers, `m²a_m`, `m²b_m`, `m²e_m` decreasing, `C₁ = 5.9264`);
 * (iii) `gammaB_bound`: `|γ_m^B| ≤ 1/(m(m−2)) + τ/d²` (`m ≥ 3`).
-Checked on a grid in `formal_checks/check_rate3.py` (ratios 0.88, 0.996, 0.88, 1.0 (iii is attained as `τ → 0`)).
+Checked on a grid (ratios 0.88, 0.996, 0.88, 1.0 (iii is attained as `τ → 0`)).
 -/
 
 open Real

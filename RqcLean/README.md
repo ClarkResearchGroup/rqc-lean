@@ -1,9 +1,7 @@
 # RqcLean: core library for moments of Haar-random unitary circuits
 
-Guide for a mathematician who wants to *use* the library. Status: waves W1-W8 of the refactor and the later additions (the
-degree-`k` Weingarten calculus with its explicit degree-3 case, the merge of the derivative inductions, the lint and polish rounds,
-wave A, wave B units `lgate` and `wgall`, `Spectral/PartitionPivots`, cut out of the rate notes when they became the library `EntropyRates`, wave C: one spelling `ᴴ` for the adjoint of a matrix, no `maxHeartbeats` override, `Channel/HaarStep` and `Spectral/Pieri`, and wave D: the Haar layer up to the degree-2 twirl stated for any finite index type, `master` derived from `pieri`) are in (see `git log`); 23.0k lines in 81 files (80 modules plus `Audit.lean`), no `sorry`, no `axiom`, no `native_decide`; every
-`#print axioms` output of the last full build (at `6bf6138`) is `[propext, Classical.choice, Quot.sound]` or a subset
+Guide for a mathematician who wants to *use* the library. 23.0k lines in 81 files (80 modules plus `Audit.lean`), no `sorry`, no `axiom`, no `native_decide`; every
+`#print axioms` output of `lake build RqcLean` is `[propext, Classical.choice, Quot.sound]` or a subset
 (`Rqc.Chain.chain_split` prints `[propext, Quot.sound]`, `Rqc.Weingarten.canonIdx_injective` prints no axioms).
 
 ## 1. What it is, and how to import it
@@ -28,7 +26,7 @@ import RqcLean.Haar.Twirl2          -- or individual modules
 import RqcLean.Spectral.Master
 ```
 
-Build with `lake build RqcLean` (Mathlib `403547f`, Lean `v4.34.0-rc2`; see `../CLAUDE.md` for putting `lake` on `PATH`).
+Build with `lake build RqcLean` (Mathlib `v4.34.1`, Lean `v4.34.1`).
 `RqcLean/Audit.lean` is not imported by the umbrella; building the library prints its axiom checks (section 5).
 
 ## 2. Conventions
@@ -49,8 +47,8 @@ Build with `lake build RqcLean` (Mathlib `403547f`, Lean `v4.34.0-rc2`; see `../
   (`Fintype.card_fin`) or `rfl` bridges. `UGι ι` (`UGι (Fin d) = UG d`), `haarι ι` with its instances (compactness, second countability, left, right and inversion invariance) are in `Haar/Basic`, `cjι` in `Haar/Conj`;
   on `Fin d` they are `rfl`-equal to `UG`, `haarU`, `cj` and `twirl` (`haarU_eq_haarι`, `cj_eq_cjι`, `twirl_eq_twirlι`), and the `Fin d` instances of compactness and second countability are the `ι` ones (all `Prop`-valued).
   `mint`, the special unitaries and `swapOp` of `Haar/Commutant` are written for any `ι` in place; the theorems have an `ι` form (`eq_smul_one_of_comm_unitaryι`, `eq_of_invariantι`, `integral_conj_invariantι`, `twirlι_eq`, `twirl2_operatorι`, `twirl2gι_eq`, `twirl2ι_eq`, `twirl2ι_traceless`, with `2 ≤ card ι` where `2 ≤ d` was) and a `Fin d` form without the `ι`.
-  The `Fin d` forms `twirl_eq` and `eq_smul_one_of_comm_unitary` keep their hypothesis `0 < d` as an unused `_hd`, so that the statements are unchanged; `twirl_eq` has callers (`Spectral/Psi`, `Haar/Twirl3`), `eq_smul_one_of_comm_unitary` none outside `Audit.lean`. `cj` is the exception: it stays `Fin d`-indexed (several hundred call sites would have to elaborate `cj U X` with `U` of unknown type)
-  and `cjι` is its index-generic twin (`trace_cj`, `cj_cj`, `continuous_cj` are corollaries of `trace_cjι`, `cjι_cjι`, `continuous_cjι`). What stays `Fin d`-indexed, and why, is at the end of section 4.13.
+  The `Fin d` forms `twirl_eq` and `eq_smul_one_of_comm_unitary` keep their hypothesis `0 < d` as an unused `_hd`; `twirl_eq` has callers (`Spectral/Psi`, `Haar/Twirl3`), `eq_smul_one_of_comm_unitary` none outside `Audit.lean`. `cj` is the exception: it is `Fin d`-indexed (several hundred call sites would have to elaborate `cj U X` with `U` of unknown type)
+  and `cjι` is its index-generic twin (`trace_cj`, `cj_cj`, `continuous_cj` are corollaries of `trace_cjι`, `cjι_cjι`, `continuous_cjι`). What is `Fin d`-indexed, and why, is at the end of section 4.13.
   The complement of a set of sites `S` is the subtype `{i // i ∉ S}`, not `Sᶜ`. Matrix-valued Haar integrals are entrywise, as for `twirl`.
 - `cj U X = U * X * (↑U)ᴴ` (`U X U†`, an `abbrev`) is the one conjugation API: `twirl`, `twirl2g`, `Cubic.Ct c U = cj U (diag c)`
   and the trace corollaries are all stated with it.
@@ -473,7 +471,7 @@ For a finite family `K : ι → M_d(ℂ)` (no trace preservation assumed): `krau
 - `twirlSites_eq` (local Haar twirl): `∫ G M G† d haarι (SiteReg S q) = (q ^ |S|)⁻¹ • embedCompl S (ptraceSites S M)`, the maximally mixed operator on `S`
   tensored with the partial trace over `S`; `ptraceSites_twirlSites` (`0 < q`): the twirl on `S` keeps the partial trace over `S`.
 - Not in the core: brickwork layers (a circuit as a product of embedded gates on ordered sites), the degree-2 local twirl, positivity of the partial trace.
-- **What stays `Fin d`-indexed, and why.**
+- **What is `Fin d`-indexed, and why.**
   (a) `cj` and the rest of its API (`cj_mul`, `cj_add`, `cj_posDef`, `integral_cj_comp(₂)`; each statement about `haarU` and `UG d` would be a mechanical copy with no consumer for another index type), the trace corollaries of `Twirl1`, `Twirl2`, `Twirl2Real` (`integral_trace_XPYQ`, ..., stated with `d` and `(d : ℂ)`; they follow from `twirl2gι_eq` by the same one-line rewriting if a consumer appears) and the moment tables `Twirl3`, `DiagMoments` (explicit formulas in `d` for the diagonal entries of `U diag(c) U†`, with case splits on which indices coincide; 170 occurrences of `Fin d` on 134 lines, and a generic `ι` would gain nothing the `Fin d` statements do not give).
   (b) `Poincare/` proves `PoincareU d`, whose body is protected (the Statement files compare it with their own copy by `Iff.rfl`), so it stays on `UG d` and `haarU`; `Weingarten/` already uses the index set `Idx d k = Fin k → Fin d`; `RowDirichlet` is about the first row of a Haar unitary.
   (c) `Matrix/{Cholesky, Pivot, Frame}`, `Spectral/{Psi, Alternant, Labels, CharFormula}` and `Spectral/HarishChandra/*`: leading principal minors, pivots `π_m`, flags of coordinate subspaces and the staircase labels `δ = (d-1, …, 0)` need a total order on the index set (the `Fin.castSucc` / `Fin.succ` peeling of the Harish-Chandra induction); a generic version needs `[LinearOrder ι]` or a chosen `ι ≃ Fin (card ι)`, and `Fin d` is the natural carrier of the statements about ordered eigenvalues.
@@ -503,7 +501,7 @@ For a finite family `K : ι → M_d(ℂ)` (no trace preservation assumed): `krau
   `Monitored/Noisy/TheoremA/Tools/NoiseBounds.lean` (Kraus noise bounds) sits on `Matrix.{Basic,TracePower}`.
 - **`SecondMoment/PcgLean/`** (perfect-matching ensemble, Theorem 1.1, classical probability on a ring of bits) imports only `Analysis/KL`
   (Gibbs, Bernoulli KL, `x log(x/y)` identities) and `Analysis/Monotone` (the derivative-sign lemmas used by `Cert/QSound`), both
-  through `SecondMoment/PcgLean/Imports.lean`; there is no mathematical dependency beyond these scalar facts. Its trust-base definitions (`klb`, `tilt`, `xs`, `beta`, `piRing`, `condE`, `Aop`) are unchanged and do not
+  through `SecondMoment/PcgLean/Imports.lean`; there is no mathematical dependency beyond these scalar facts. Its trust-base definitions (`klb`, `tilt`, `xs`, `beta`, `piRing`, `condE`, `Aop`) do not
   mention the core.
 - **Not yet consumed.** `twirl2_operator` (the operator-form degree-2 twirl) and its product form `twirl2g_eq` have no direct
   project user: the projects use only the trace formulas derived from them (`integral_trace_XPYQ`, `integral_trace_mul_trace`,
@@ -511,8 +509,7 @@ For a finite family `K : ι → M_d(ℂ)` (no trace preservation assumed): `krau
   project file imports `Haar/Weingarten/*`), for the `ι` forms of the Haar layer (`twirlι`, `twirl2_operatorι`, `twirl2gι_eq`, ...; `Haar/Index` itself is in the import closures of `ExactEntropy`, `EntropyRates` and `Noisy` through `Haar/Twirl1`, not in that of `PcgLean`), `Matrix/PartialTrace` and `Circuit/Local`. No file relates the Haar twirls to `PCG.piRing`.
 - **Axioms.** `RqcLean/Audit.lean` (`import RqcLean`) contains 512 `#print axioms` lines for the headline results above
   (`Rqc.poincareU`, `Rqc.HC.harishChandra`, `Rqc.twirl2_operator`, `Rqc.Weingarten.twirlK_eq_sum_Wg`, `Rqc.Weingarten.exists_eq_sum_permOp`, `Rqc.Chain.integral_chain`, `Rqc.klein`, the
-  Kraus-map lemmas, ...). Each must print `[propext, Classical.choice, Quot.sound]` (or a subset); the commit message of every refactor
-  wave (W1-W8) records a green build, the last full build (at `6bf6138`) is described in `../CLAUDE.md` and `../INVENTORY.md`, and the pre-refactor build is documented there too. `lake build RqcLean`
+  Kraus-map lemmas, ...). Each must print `[propext, Classical.choice, Quot.sound]` (or a subset). `lake build RqcLean`
   builds `Audit.lean` and prints the lines (it is not imported by the umbrella `RqcLean.lean`). To check one theorem without
   editing the repo, write a scratch file with `import RqcLean` and `#print axioms Rqc.poincareU` and run `lake env lean <file>`.
   Rules: never add a global `axiom`; keep every headline theorem at these three axioms; when adding a core module, regenerate

@@ -6,7 +6,7 @@ import RqcLean.Analysis.Gronwall
 /-!
 # Noisy/TheoremA/Apriori: Lemma 8 of `moment_theorem.tex` (a priori moment bounds)
 
-Plan `thmA_formal_plan.md`, §4 row `Apriori`. Effect-chain convention of `Noisy/TheoremA/Statement.lean`; `v = vRate`,
+Effect-chain convention of `Noisy/TheoremA/Statement.lean`; `v = vRate`,
 `γ = gRate` of `kraus B K`, `Δ = ε³ + εη + η² + (v + γ)/d` (`Rates.Delta`), `u_k(t) = E m̃_k(X_t)` for the chain started
 at `X_0 = 1` (`Emt`).
 

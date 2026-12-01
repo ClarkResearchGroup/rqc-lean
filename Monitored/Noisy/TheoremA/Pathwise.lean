@@ -11,7 +11,7 @@ import Noisy.TheoremA.Tools.NoiseBounds
 /-!
 # Noisy/TheoremA/Pathwise: pathwise expansion of `tr Yⁿ` (Lemma 5 Step 1, Lemma 6 pathwise part)
 
-Plan `thmA_formal_plan.md`, §0 Decision 4, §3, §4 row `Pathwise`; tex `moment_theorem.tex`, Lemma 5 Steps 1/3,
+Source: `moment_theorem.tex`, Lemma 5 Steps 1/3,
 Lemma 6.
 
 **Setting (effect-chain convention of `Noisy/TheoremA/Statement.lean`).** One step of the chain is
@@ -21,7 +21,7 @@ instantiates `σ = u† X u` (PSD by `PosSemidef.conjTranspose_mul_mul_same`, an
 `trace_pow_unitary_conj`). Hypotheses on `(B, K, ε, η)` are bundled in `PWh` (the fields of `NF` that are used;
 `NF.toPW`). Smallness: `0 ≤ ε ≤ 1/3`, `0 ≤ η ≤ 1`.
 
-**Monitoring letters in `C_B` form** (`C_B = B·B − 1`, Decision 4):
+**Monitoring letters in `C_B` form** (`C_B = B·B − 1`):
 `monC1 n σ C = n tr(σⁿ C)`, `monC2 n σ C = (n/2) ∑_{a<n−1} tr(σ^{a+1} C σ^{n−1−a} C)`
 (i.e. `(n/2)∑_{a+b=n−2} tr(σ^{a+1}Cσ^{b+1}C)`), the first two coefficients of `s ↦ tr(Γ + sM)ⁿ` with the frame
 `Γ = F†F`, `M = F† C_B F`, `FF† = σ` (`Noisy/TheoremA/Frame.lean`). Each is a single degree-2 twirl after `σ = U†ρU`.

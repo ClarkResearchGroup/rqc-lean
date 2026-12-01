@@ -4,10 +4,10 @@ import ExactEntropy.Tools.DetFloor
 import ExactEntropy.VarZBound
 import ExactEntropy.FluctSimple
 import Mathlib.Analysis.MeanInequalities
-import Mathlib.LinearAlgebra.Vandermonde -- W4a: keeps the import closure of the old chain
+import Mathlib.LinearAlgebra.Vandermonde
 
 /-!
-# Scalar glue for the fluctuation channel (blueprint §6)
+# Scalar glue for the fluctuation channel
 
 Pure real-variable lemmas used by `Fluct/Process.lean` (namespace `Fluct`):
 

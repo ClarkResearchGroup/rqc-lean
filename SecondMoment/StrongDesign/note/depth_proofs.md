@@ -1,17 +1,17 @@
-# Strong additive 2-designs: detailed proofs for formalization (Theorems 3a, 3b, 4) (2026-11-22)
+# Strong additive 2-designs: detailed proofs for formalization (Theorems 3a, 3b, 4)
 
 Companion to strong_additive.md. Every step is a finite computation, a statement about finite graphs, or an
 induction over the gate list. Contents:
 - Section 1: the model as a finite product space. Section 2: the independence step (Lemma I).
-- Section 3: Theorem 3a. Proof A needs no independence step and gives a better bound than the original statement;
-  Proof B is the original argument.
+- Section 3: Theorem 3a. Proof A needs no independence step and gives a better bound than the one stated in strong_additive.md;
+  Proof B is the argument behind the stated bound.
 - Section 4: Lemma 3 and Theorem 3b with all the arithmetic, and an elementary variant 3b' with rational constants that
   needs neither Hoeffding's inequality nor exp/log.
 - Section 5: Theorem 4 by a single Lyapunov function on subsets (no epochs, stopping times, Ville's inequality or
   moment generating functions). The statement has one constant instead of two.
 - Section 6: what kind of statement each lemma is, and what can be skipped.
-Status: Sections 1-5 refereed (no error); checked by exact rational computation over all states on small cases.
-Theorem 3b' was added after the referee's report; only its constants were re-checked.
+Status: Sections 1-5 independently checked (no error found) and verified by exact rational computation over all states on small cases;
+for Theorem 3b' only the constants were re-checked.
 Notation: Sites: x, y, z; root: o. Times: t; windows: k; conflict indices: m; radii: r; generic indices: i, h.
 Coin values: beta. drift = 2p - 1; tol = target probability; mult = multiplicity bound; Ly = Lyapunov function.
 

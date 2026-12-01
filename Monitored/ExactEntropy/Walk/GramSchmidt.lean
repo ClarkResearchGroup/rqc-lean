@@ -3,9 +3,9 @@ import RqcLean.Matrix.Cholesky
 import RqcLean.Probability.Integrable
 import RqcLean.Haar.Basic
 import RqcLean.Probability.Path
-import Mathlib.Analysis.Calculus.Deriv.Inv -- W4a: keeps the import closure of the old chain
-import Mathlib.Analysis.Calculus.Deriv.Slope -- W4a: keeps the import closure of the old chain
-import Mathlib.LinearAlgebra.Vandermonde -- W4a: keeps the import closure of the old chain
+import Mathlib.Analysis.Calculus.Deriv.Inv
+import Mathlib.Analysis.Calculus.Deriv.Slope
+import Mathlib.LinearAlgebra.Vandermonde
 
 /-!
 # Theorem mult via the Gram–Schmidt walk

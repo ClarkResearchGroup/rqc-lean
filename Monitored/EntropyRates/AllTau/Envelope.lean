@@ -8,14 +8,13 @@ import Mathlib.Analysis.Complex.ExponentialBounds
 * `Rc_le`, `brackets_le`, `R4_le` (Corollary 1.1, Lean form): `R₄(τ) ≤ 150(1+τ)³log(2+τ)` for `τ ≥ 0`, termwise:
   `√τ ≤ (1+τ)/2` so `s_τ ≤ 3.4365(1+τ)`; `1 + 1.19τ ≤ 1.19(1+τ)`; `y ≤ 4.0895(1+τ)²`, `y√y ≤ 8.271(1+τ)³`;
   `21.6 + 1.74τ ≤ 10.8(2+τ)`, `Λ ≤ 5.27 + log(2+τ) ≤ (5.27/log 2 + 1)log(2+τ)`; so `R_c ≤ 125.3 H`;
-  `ℓ_τ ≤ 1.134 + log(2+τ)`, brackets `≤ (5.644/log 2 + 0.635)H ≤ 8.79 H`. (Numerically `sup R₄/H = 38.3`;
-  `notes/rate4_formal_checks/envelope.py`.) **Deviation**: 150 in place of the note's computer-checked 33.
+  `ℓ_τ ≤ 1.134 + log(2+τ)`, brackets `≤ (5.644/log 2 + 0.635)H ≤ 8.79 H`. (Numerically `sup R₄/H = 38.3`.) **Deviation**: 150 in place of the note's computer-checked 33.
 * `d4_coeff_le`: `(P(τ)(1+L) + τ/2)²/2 + K̃(τ) ≤ 9(1+τ)⁴(1+L)²` for `L ≥ 0` (`τ(16 + 0.51τ) ≤ 4.2(1+τ)²`,
   `K̃ ≤ τ⁴/1440 + τ³/540 ≤ 0.0026(1+τ)⁴`).
 * `alltau_scalar` (Prop. 7.1, the case `τ > d/8`, Lean form): for `d ≥ 16`, `d < 8τ`,
   `log(8τ) + 1/165 + (11/24)(1+τ)²/d² ≤ 1300(1+τ)³log(2+τ)/d³` (split `1300 = 1290 + 10`: `d³ < 512τ³`,
   `(1290/512 − 1)log 4 ≥ log 8 + 1/165`; `d³ < 8τd²`, `(10/8)log 4 ≥ 11/24`). **Deviation**: 1300 in place of the
-  note's computer-checked 740 (`notes/rate4_formal_checks/alltau.py`: grid sup 701).
+  note's computer-checked 740 (grid sup 701).
 -/
 
 open Real
