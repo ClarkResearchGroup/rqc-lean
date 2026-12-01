@@ -184,21 +184,24 @@ $T=O(\log n)$. Wall costs do not see distances: a 1D chain and a binary tree hav
 yet need depth of order $n$ and $\log n$ respectively. The bounded-degree variant below handles the tree.
 
 \begin{corollary}[Brickwork on a $D$-dimensional grid]\label{cor:brickwork}
-Place $n=L^D$ qudits ($L\ge2$) on the grid $\{1,\dots,L\}^D$ with nearest-neighbour gates. Call a stretch of the
-circuit a \emph{round} if it applies a gate to every nearest-neighbour pair at least once, in any order; one period of
-brickwork ($2D$ layers: the even and the odd bonds in each direction) is a round. If $0<\varepsilon\le1$ and the
-circuit contains
+Place $n$ qudits on the $D$-dimensional grid $\{1,\dots,n^{1/D}\}^D$, of side $n^{1/D}\ge2$. For a direction $i\in\{1,\dots,D\}$ and a parity
+$p\in\{0,1\}$, the layer $(i,p)$ applies independent Haar-random two-qudit gates to all pairs $\{x,x+e_i\}$ with
+$x_i\equiv p\pmod 2$. A brickwork circuit of depth $T$ applies $T$ such layers, cycling through the $2D$ layers
+$(i,p)$ in a fixed order. If $0<\varepsilon\le1$ and
 \[
-R\;\ge\;432\,D^3L+97\log\frac{n^2}{\varepsilon}+510
+T\;\ge\;864\,D^4n^{1/D}+194\,D\log\frac{n^2}{\varepsilon}+1022\,D,
 \]
-disjoint rounds, it is a strong $\varepsilon$-approximate 2-design. If its depth is less than $D(L-1)$, it is not a
-strong $\varepsilon$-approximate 2-design for any $\varepsilon<1-q^{-2}$. So for fixed $D$ the required depth is
-$\Theta(n^{1/D})$ up to the additive $\log(n/\varepsilon)$.
+the circuit is a strong $\varepsilon$-approximate 2-design. If $T<D(n^{1/D}-1)$, it is not a strong $\varepsilon$-approximate
+2-design for any $\varepsilon<1-q^{-2}$. So for fixed $D$ the required depth is $\Theta(n^{1/D})$ up to the additive
+$\log(n/\varepsilon)$.
 \end{corollary}
 \noindent Lean: \texttt{StrongDesign.gridDBrickworkMeas} (upper bound; \texttt{gridDBrickwork} is the form in terms
 of the quantity of Theorem~\ref{thm:lightcone}) and \texttt{gridDLightcone} (lower bound), in
-\texttt{StrongDesign/GridDStatement.lean}. For $D=2$, \texttt{strongDesignGrid} has the better constant $756L$ in place
-of $3456L$.
+\texttt{StrongDesign/GridDStatement.lean}. The Lean upper bound is more general: it counts disjoint \emph{rounds},
+stretches of the circuit that apply a gate to every nearest-neighbour pair at least once in any order, and asks for
+$R\ge432D^3n^{1/D}+97\log(n^2/\varepsilon)+510$ of them. Any $2D$ consecutive brickwork layers form a round, so depth $T$
+contains $\lfloor T/2D\rfloor$ disjoint rounds, which gives the depth bound above. For $D=2$,
+\texttt{strongDesignGrid} has the better constant $756\sqrt n$ rounds in place of $3456\sqrt n$.
 
 \begin{theorem}[Strong designs from random edges]\label{thm:randomedge}
 Let $w$ be a probability distribution on ordered pairs of distinct sites and $\hat c>0$ a sparsest-cut constant:
@@ -289,7 +292,7 @@ Logarithms are natural, and depth is counted in layers.
 Architecture & Relative error & Strong (upper) & Strong (lower) \\
 \hline
 1D brickwork & $17(2\log n+\log\frac1\varepsilon)$ & $6.2\,n+9\log\frac n\varepsilon$ & $n-1$ \\
-$D$-dim.\ brickwork, $n=L^D$ & $34D\log\frac n\varepsilon$ & $864D^4L+O(D\log\frac n\varepsilon)$ & $D(L-1)$ \\
+$D$-dim.\ brickwork & $34D\log\frac n\varepsilon$ & $864D^4n^{1/D}+O(D\log\frac n\varepsilon)$ & $D(n^{1/D}-1)$ \\
 Hypercube, $n=2^d$ & $O(\log^2n+\log\frac1\varepsilon)$ & $75\,d\,\log\frac{n^3}\varepsilon$ & $d$ \\
 Random matchings & $51\log\frac n\varepsilon$ (typical) & $75\log\frac{n^3}\varepsilon$ (one query pair type) & $\log_2n$ \\
 Complete graph, random pairs & $9n\log\frac{17n}\varepsilon$ gates & $9.4\,n\log\frac{n^3}\varepsilon$ gates & -- \\
@@ -306,13 +309,13 @@ Relative error: Theorem~\ref{thm:layers}(a). Strong: two consecutive layers form
 variant applies with $R\ge3.11(n-2)+4.49\log(n/\varepsilon)$ and $R\ge\kappa$ pairs of layers. Lower bound:
 Theorem~\ref{thm:depthlb}(a) with the distance $n-1$ between the end sites. Strong depth is $\Theta(n)$.
 
-\paragraph{$D$-dimensional brickwork} ($n=L^D$ sites of the grid $\{1,\dots,L\}^D$ with open boundaries; a
+\paragraph{$D$-dimensional brickwork} ($n=L^D$ sites, side $L=n^{1/D}$, of the grid $\{1,\dots,L\}^D$ with open boundaries; a
 \emph{round} is $2D$ layers, the even and the odd bonds of each direction, and applies every grid edge once).
 \begin{itemize}
 \item \emph{Relative error.} A round is a window, so $\kappa$ rounds suffice (Theorem~\ref{thm:designcor}): depth
   $2D\kappa\approx34D(\log n+\log\frac1\varepsilon)$, independent of the side length.
-\item \emph{Strong.} Corollary~\ref{cor:brickwork}: $432D^3L+97\log\frac{n^2}\varepsilon+510$ rounds, so
-  $2D$ times as many layers for standard brickwork. The proof (Lean, \texttt{StrongDesign/GridDProof.lean}) runs as
+\item \emph{Strong.} Corollary~\ref{cor:brickwork}: depth $864D^4n^{1/D}+194D\log\frac{n^2}\varepsilon+1022D$
+  (in Lean: $432D^3n^{1/D}+97\log\frac{n^2}\varepsilon+510$ rounds). The proof (Lean, \texttt{StrongDesign/GridDProof.lean}) runs as
   follows. Let $A$ be a set with $m=\min(|A|,n-|A|)$. A discrete Loomis--Whitney inequality bounds $m^{(D-1)/D}$ by the
   number of lines in some coordinate direction that meet $A$. A line that meets $A$ either lies inside $A$ (at most
   $m/L$ such lines) or contains a grid edge with exactly one end in $A$, which gives at least $m^{(D-1)/D}/(2D)$ such
