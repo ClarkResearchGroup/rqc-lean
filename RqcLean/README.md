@@ -1,6 +1,6 @@
 # RqcLean: core library for moments of Haar-random unitary circuits
 
-Guide for a mathematician who wants to *use* the library. 23.0k lines in 81 files (80 modules plus `Audit.lean`), no `sorry`, no `axiom`, no `native_decide`; every
+Guide for a mathematician who wants to *use* the library. 24.9k lines in 86 files (85 modules plus `Audit.lean`), no `sorry`, no `axiom`, no `native_decide`; every
 `#print axioms` output of `lake build RqcLean` is `[propext, Classical.choice, Quot.sound]` or a subset
 (`Rqc.Chain.chain_split` prints `[propext, Quot.sound]`, `Rqc.Weingarten.canonIdx_injective` prints no axioms).
 
@@ -225,6 +225,7 @@ The first eight modules are listed in import order (`Basic`, `Conj`, `MatrixInte
 | `Circuit/Chain` | chains `x ↦ φ(g, x)` driven by i.i.d. gates: Markov operator and its powers (`markovOp`, `markovOpPow`), `integral_chain`, `tower`, Doob variance telescope, linearity and Jensen for the Markov operator, integrability criteria, invariance of path integrals under `Fin.rev` (`integral_comp_rev`) |
 | `Circuit/Local` | local gates on an `n`-site register (imports `Haar/Index`, `Matrix/PartialTrace`): `Reg n q`, `SiteReg S q`, `CompReg S q`, `splitReg`; `embedGate S G` (`G ⊗ 1`), `embedCompl S N` (`1 ⊗ N`), `embedGate_mul/one/add/smul`, `conjTranspose_embedGate`, `embedGate_mem_unitary`, `embedUG S : UGι (SiteReg S q) →* UGι (Reg n q)`, `embedGate_comm_of_disjoint`; `ptraceCompl S M`, `ptraceSites S M` with `trace_ptrace*`, `ptraceCompl_embedGate_mul_mul`, `ptraceSites_embedGate_conj`; the local Haar twirl `integral_kronecker_one_conj`, `twirlSites_eq`, `ptraceSites_twirlSites` |
 | `Channel/Kraus` | `krausMap` (Φ) and `krausAdj` (Φ*) of a finite Kraus family, trace duality, Hermitian/PSD preservation, continuity, the effect step `X ↦ Φ*(U† X U)`, second moments of the trace, Choi purity |
+| `Channel/Dilation` | unitary dilation of a trace-preserving Kraus family on a system `ι` with ancilla `α`: the stack `stackK`, the self-adjoint unitary `isoDilation W = fromBlocks 0 Wᴴ W (1 − W Wᴴ)` of an isometry, `dilU`, `dilState`, `dilEffect` on `ι × (α ⊕ α × κ)`, and `trace_dilation` (outcome probabilities of interleaved `A ⊗ 1` operators are unchanged); `posSemidef_fromBlocks_diag` |
 | `Channel/EffectChain` | restart (`chain_split`) and almost-sure invariance (`ae_chain_mem`) for `Rqc.Chain.chain` of an arbitrary step map |
 | `Channel/HaarStep` | (namespace `Rqc.HaarStep`; imports `Haar/Twirl2`, `Circuit/Chain`, `Channel/Kraus`) the effect chain of one Kraus operator `B` under Haar unitaries: `step B U X = Bᴴ (Uᴴ X U) B` (`step_eq_krausAdj`), its Markov operator `Ex B t = markovOpPow haarU (step B) t` with `Ex_zero`, `Ex_succ`, `Ex_const_mul`, and the trace moments `trace_step`, `trace_step_sq`, `Ex_trace`, `Ex_trace_sq`, `var_Z` (`zetaP`, `zetaM`) |
 
