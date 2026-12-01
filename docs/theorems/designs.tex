@@ -24,7 +24,7 @@ sentence says, a remark says so.
 \item \emph{Relative error.} Almost every architecture gives a relative-error 2-design after $O(\log(n/\varepsilon))$
   blocks of gates that connect all sites (Theorems~\ref{thm:circuit}--\ref{thm:designcor}). A finer count by domain
   walls gives depth $O(\log(n/\varepsilon))$ even for 1D brickwork (Theorems~\ref{thm:burnin}--\ref{thm:layers}).
-\item \emph{Strong additive error} (two adaptive queries, including $U^\dagger$, $U^T$, $\bar U$). The depth is set by
+\item \emph{Strong designs in measurable error} (two adaptive queries, including $U^\dagger$, $U^T$, $\bar U$). The depth is set by
   lightcones: upper bounds from domain walls (Theorem~\ref{thm:wall}) and from random edges
   (Theorem~\ref{thm:randomedge}), and matching lightcone lower bounds (Theorems~\ref{thm:lightcone}--\ref{thm:depthlb}).
   On $D$-dimensional grids the depth is $\Theta(n^{1/D})+O(\log(n/\varepsilon))$; on expanding architectures it is
@@ -53,11 +53,24 @@ positive. $C$ is a \emph{relative-error $\varepsilon$ 2-design} if
 $(1-\varepsilon)\Phi_{\mathrm{Haar}}\preceq\Phi_C\preceq(1+\varepsilon)\Phi_{\mathrm{Haar}}$.
 
 A \emph{two-query experiment} prepares any state of the register and an ancilla, applies $Q_1(U)\otimes I$, then any
-fixed unitary, then $Q_2(U)\otimes I$, and ends with a two-outcome measurement; here
-$Q_1,Q_2\in\{U,U^T,U^\dagger,\bar U\}$. Its \emph{advantage} is
-$\bigl|\Pr_{U=C}[\text{accept}]-\Pr_{U\sim\mathrm{Haar}}[\text{accept}]\bigr|$. $C$ is a \emph{strong
-$\varepsilon$-approximate 2-design} if every two-query experiment has advantage at most $\varepsilon$.
+quantum channel on the register and the ancilla, then $Q_2(U)\otimes I$, and ends with a measurement with finitely
+many outcomes; here $Q_1,Q_2\in\{U,U^T,U^\dagger,\bar U\}$. Intermediate measurements with classical feed-forward are
+channels, so the experiment is adaptive. Its \emph{advantage} is the total variation distance between the outcome
+distributions for $U=C$ and for $U$ Haar-random. The \emph{measurable error} of $C$ is the largest advantage of any
+two-query experiment, and $C$ is a \emph{strong $\varepsilon$-approximate 2-design} if its measurable error is at most
+$\varepsilon$. This is the half-norm $\mathrm{Err}_2$ of Schuster, Ma, Lombardi, Brand\~ao and Huang, as used in
+arXiv:2608.13491. It is stronger than the diamond-norm distance of the mixed moment channels
+$\mathbb E\,U^{\otimes p}\otimes\bar U^{\otimes(2-p)}$ from their Haar values, which is at most twice it.
 \end{definition}
+
+\noindent For two queries, restricting the experiments loses nothing. Every experiment above is dominated by one whose
+channel is a single unitary and whose measurement has two outcomes (dilate the channel with a larger ancilla, and
+split the outcomes by the sign of the difference of their probabilities). Lean:
+\texttt{StrongDesign.MeasurableEquivalence} (\texttt{StrongDesign/MeasurableStatement.lean}), and
+\texttt{AnnMeasurableReduction} for the ensemble with random pairs. Most strong-design statements in Lean are written
+for the restricted experiments; each has a companion with the suffix \texttt{Meas} (\texttt{strongDesignWallMeas},
+\texttt{strongDesignRandomEdgeMeas}, \dots) that states the measurable-error conclusion, in
+\texttt{StrongDesign/MeasurableStatement.lean}.
 
 %======================================================================
 \section{Relative-error 2-designs}
@@ -161,7 +174,8 @@ R\;\ge\;27\,T+97\log\frac{n^2}{\varepsilon}+510,
 \]
 then $C_S$ is a strong $\varepsilon$-approximate 2-design.
 \end{theorem}
-\noindent Lean: \texttt{StrongDesign.strongDesignWall} (\texttt{StrongDesign/WallStatement.lean}).
+\noindent Lean: \texttt{StrongDesign.strongDesignWall} (\texttt{StrongDesign/WallStatement.lean}); measurable-error form
+\texttt{strongDesignWallMeas}.
 
 Brickwork on a $D$-dimensional grid has $f(s)\sim s^{(D-1)/D}$, so $T=O(n^{1/D})$. Blocks whose gates form an
 expander, and hypercube blocks (one layer per direction, $f(s)\ge s$; Lean: \texttt{StrongDesign.hypercubeWall}), have
@@ -177,9 +191,10 @@ M\ge\Bigl(\frac{3q^2+1}{q^2-1}\Bigr)^2\frac{3\log n+\log(1/\varepsilon)}{\hat c\
 \qquad\text{and}\qquad
 M\ge2\Bigl(\frac{q+1}{q-1}\Bigr)^2\frac{\log(35n/\varepsilon)}{\hat c\,(n-1)},
 \]
-then every two-query experiment has advantage at most $\varepsilon$.
+then the measurable error of the ensemble is at most $\varepsilon$.
 \end{theorem}
-\noindent Lean: \texttt{StrongDesign.strongDesignRandomEdge} (\texttt{StrongDesign/RandomStrongStatement.lean}).
+\noindent Lean: \texttt{StrongDesign.strongDesignRandomEdge} (\texttt{StrongDesign/RandomStrongStatement.lean}); measurable-error
+form \texttt{strongDesignRandomEdgeMeas}.
 For uniform pairs of qubits, $\hat c=2/(n(n-1))$ and the thresholds are about
 $9.4(n-1)(3\log n+\log(1/\varepsilon))$ and $9n\log(35n/\varepsilon)$ gates.
 
@@ -205,7 +220,8 @@ $\kappa=\frac{2}{\log((q+1)^2/4q)}(\log n+\log\frac1\varepsilon)$ is the window 
 \item \emph{2D grid:} on an $L\times L$ grid, every gate is a nearest-neighbour pair, every block applies every
   grid edge, and $R\ge756L+97\log(L^4/\varepsilon)+510$ (\texttt{strongDesignGrid}).
 \end{itemize}
-Files: \texttt{StrongDesign/StrongStatement.lean}, \texttt{StrongDesign/TheoremVStatement.lean}.
+Files: \texttt{StrongDesign/StrongStatement.lean}, \texttt{StrongDesign/TheoremVStatement.lean}. Each Lean name
+here has a \texttt{Meas} companion with the measurable-error conclusion (\texttt{StrongDesign/MeasurableStatement.lean}).
 
 %======================================================================
 \section{Strong 2-designs: lightcone lower bounds}
