@@ -15,6 +15,10 @@ import StrongDesign.Coins
 import StrongDesign.CompleteK1
 import StrongDesign.DepthStatement
 import StrongDesign.GateTwirl
+import StrongDesign.GridDIso
+import StrongDesign.GridDLW
+import StrongDesign.GridDProof
+import StrongDesign.GridDStatement
 import StrongDesign.GridIso
 import StrongDesign.GridMatch
 import StrongDesign.GridProof

@@ -184,20 +184,21 @@ $T=O(\log n)$. Wall costs do not see distances: a 1D chain and a binary tree hav
 yet need depth of order $n$ and $\log n$ respectively. The bounded-degree variant below handles the tree.
 
 \begin{corollary}[Brickwork on a $D$-dimensional grid]\label{cor:brickwork}
-Place $n=L^D$ qudits ($L\ge2$) on the grid $\{1,\dots,L\}^D$, and apply brickwork: each round consists of $2D$ layers,
-one for the even and one for the odd nearest-neighbour bonds in each of the $D$ directions, in any order. If
-$0<\varepsilon\le1$ and the depth is at least
+Place $n=L^D$ qudits ($L\ge2$) on the grid $\{1,\dots,L\}^D$ with nearest-neighbour gates. Call a stretch of the
+circuit a \emph{round} if it applies a gate to every nearest-neighbour pair at least once, in any order; one period of
+brickwork ($2D$ layers: the even and the odd bonds in each direction) is a round. If $0<\varepsilon\le1$ and the
+circuit contains
 \[
-216\,D^3L+2D\Bigl(97\log\frac{n^2}{\varepsilon}+510\Bigr),
+R\;\ge\;432\,D^3L+97\log\frac{n^2}{\varepsilon}+510
 \]
-then the circuit is a strong $\varepsilon$-approximate 2-design. If the depth is less than $D(L-1)$, it is not a strong
-$\varepsilon$-approximate 2-design for any $\varepsilon<1-q^{-2}$. So for fixed $D$ the required depth is
+disjoint rounds, it is a strong $\varepsilon$-approximate 2-design. If its depth is less than $D(L-1)$, it is not a
+strong $\varepsilon$-approximate 2-design for any $\varepsilon<1-q^{-2}$. So for fixed $D$ the required depth is
 $\Theta(n^{1/D})$ up to the additive $\log(n/\varepsilon)$.
 \end{corollary}
-\noindent Lean: for $D=2$, \texttt{StrongDesign.strongDesignGrid} (upper bound, with $756L$ in place of $216D^3L/(2D)$
-rounds) and \texttt{LightconeGrid} (lower bound). For $D\ge3$ the upper bound is derived on paper from the
-boundary-matchings variant below (proof in Section~\ref{sec:arch}) and the lower bound is
-Theorem~\ref{thm:depthlb}(a).
+\noindent Lean: \texttt{StrongDesign.gridDBrickworkMeas} (upper bound; \texttt{gridDBrickwork} is the form in terms
+of the quantity of Theorem~\ref{thm:lightcone}) and \texttt{gridDLightcone} (lower bound), in
+\texttt{StrongDesign/GridDStatement.lean}. For $D=2$, \texttt{strongDesignGrid} has the better constant $756L$ in place
+of $3456L$.
 
 \begin{theorem}[Strong designs from random edges]\label{thm:randomedge}
 Let $w$ be a probability distribution on ordered pairs of distinct sites and $\hat c>0$ a sparsest-cut constant:
@@ -270,7 +271,7 @@ is acted on) $C_S$ is not a strong $\varepsilon$-approximate 2-design for any $\
 \end{theorem}
 \noindent Lean: \texttt{StrongDesign.LightconeGraph}, \texttt{LightconeGrid}, \texttt{LightconeLogDepth} (same file).
 Lean states the conclusion as a bound on the quantity that controls all such experiments, for both $S$ and its
-reverse; the $D$-dimensional reading of (a) for $D>2$ is not a separate Lean statement.
+reverse; the $D$-dimensional grid case of (a) is \texttt{gridDLightcone} (\texttt{StrongDesign/GridDStatement.lean}).
 
 %======================================================================
 \section{Bounds for specific architectures}\label{sec:arch}
@@ -288,7 +289,7 @@ Logarithms are natural, and depth is counted in layers.
 Architecture & Relative error & Strong (upper) & Strong (lower) \\
 \hline
 1D brickwork & $17(2\log n+\log\frac1\varepsilon)$ & $6.2\,n+9\log\frac n\varepsilon$ & $n-1$ \\
-$D$-dim.\ brickwork, $n=L^D$ & $34D\log\frac n\varepsilon$ & $216D^3(n/2)^{1/D}+O(D\log\frac n\varepsilon)$ & $D(L-1)$ \\
+$D$-dim.\ brickwork, $n=L^D$ & $34D\log\frac n\varepsilon$ & $864D^4L+O(D\log\frac n\varepsilon)$ & $D(L-1)$ \\
 Hypercube, $n=2^d$ & $O(\log^2n+\log\frac1\varepsilon)$ & $75\,d\,\log\frac{n^3}\varepsilon$ & $d$ \\
 Random matchings & $51\log\frac n\varepsilon$ (typical) & $75\log\frac{n^3}\varepsilon$ (one query pair type) & $\log_2n$ \\
 Complete graph, random pairs & $9n\log\frac{17n}\varepsilon$ gates & $9.4\,n\log\frac{n^3}\varepsilon$ gates & -- \\
@@ -310,18 +311,14 @@ Theorem~\ref{thm:depthlb}(a) with the distance $n-1$ between the end sites. Stro
 \begin{itemize}
 \item \emph{Relative error.} A round is a window, so $\kappa$ rounds suffice (Theorem~\ref{thm:designcor}): depth
   $2D\kappa\approx34D(\log n+\log\frac1\varepsilon)$, independent of the side length.
-\item \emph{Strong.} Let $A$ be a set with $m=\min(|A|,n-|A|)$. The edge-isoperimetric inequality for the grid
-  (Bollob\'as and Leader) gives at least $m^{(D-1)/D}$ grid edges with exactly one end in $A$. These edges fall into
-  the $2D$ layers of a round, and the edges of one layer are disjoint, so some layer has at least $m^{(D-1)/D}/(2D)$
-  pairwise disjoint gates with exactly one site in $A$. The boundary-matchings variant applies with
-  $f(s)=\max\bigl(1,s^{(D-1)/D}/(2D)\bigr)$, and $\sum_{s\le n/2}1/f(s)\le2D\sum_{s\le n/2}s^{-(D-1)/D}\le2D^2(n/2)^{1/D}$.
-  So
-  \[
-  R\;\ge\;108\,D^2\,(n/2)^{1/D}+97\log\frac{n^2}\varepsilon+510
-  \]
-  rounds suffice, which is $2D$ times as many layers. Since $(n/2)^{1/D}\le L$, this proves the upper bound of
-  Corollary~\ref{cor:brickwork}. For $D=2$ this gives $305L$ rounds; Lean proves
-  $756L+97\log(L^4/\varepsilon)+510$ rounds (\texttt{strongDesignGrid}). For $D\ge3$ the bound is a paper derivation.
+\item \emph{Strong.} Corollary~\ref{cor:brickwork}: $432D^3L+97\log\frac{n^2}\varepsilon+510$ rounds, so
+  $2D$ times as many layers for standard brickwork. The proof (Lean, \texttt{StrongDesign/GridDProof.lean}) runs as
+  follows. Let $A$ be a set with $m=\min(|A|,n-|A|)$. A discrete Loomis--Whitney inequality bounds $m^{(D-1)/D}$ by the
+  number of lines in some coordinate direction that meet $A$. A line that meets $A$ either lies inside $A$ (at most
+  $m/L$ such lines) or contains a grid edge with exactly one end in $A$, which gives at least $m^{(D-1)/D}/(2D)$ such
+  edges. Every vertex has degree at most $2D$, so a greedy choice finds at least a $1/(4D-1)$ fraction of them that are
+  pairwise disjoint, and the boundary-matchings variant applies with $f(s)=\max(1,s^{(D-1)/D}/(8D^2))$ and
+  $\sum_{s\le n/2}1/f(s)\le8D^3L$.
 \item \emph{Lower bound.} The diameter of the grid is $D(L-1)$, so depth less than $D(L-1)$ fails
   (Theorem~\ref{thm:depthlb}(a)). Strong depth is $\Theta(n^{1/D})$ for fixed $D$, up to the additive
   $\log(n/\varepsilon)$.
