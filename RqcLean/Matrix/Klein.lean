@@ -21,6 +21,10 @@ import Mathlib.Topology.Instances.Matrix
 /-!
 # Von Neumann entropy and Klein's inequality
 
+`entVec`, `vnEntropy`, `klein`, `klein_mlog`, `Drel` and the `Drel` lemmas up to `vnEntropy_sub_eq` hold for any finite
+index type `ι` (`Matrix ι ι ℂ`); for `ι = Fin d` they are the `Fin d` statements by instantiation. The gradient and
+Loewner-modulus results are stated for `Fin d`.
+
 * `Rqc.entVec lam = −Σ (λᵢ/Σλ) log(λᵢ/Σλ)`, `Rqc.vnEntropy X` (the von Neumann entropy of `X / tr X`, total: `0` off the
   Hermitian matrices; lemmas `vnEntropy_of_isHermitian`, `isSpectral_vnEntropy`, `vnEntropy_eq_log_specSum`);
 * `Rqc.normEig`, `Rqc.vnGradSq X` (`Σ ρᵢ² (log ρᵢ + S)²`, the squared affine gradient of the entropy), `vnGradSq_nonneg`,
@@ -40,13 +44,13 @@ namespace Rqc
 
 section
 open MeasureTheory Matrix
-variable {d : ℕ}
-local notation "Mat" => Matrix (Fin d) (Fin d) ℂ
+variable {ι : Type*} [Fintype ι] [DecidableEq ι]
+local notation "Mat" => Matrix ι ι ℂ
 
 /-! ## The entropy of a matrix -/
 
 /-- entropy `−Σ (λᵢ/Σλ) log(λᵢ/Σλ)` of the normalised vector `λ/Σλ` -/
-def entVec (lam : Fin d → ℝ) : ℝ :=
+def entVec (lam : ι → ℝ) : ℝ :=
   -∑ i, (lam i / ∑ j, lam j) * Real.log (lam i / ∑ j, lam j)
 
 /-- von Neumann entropy of `X / tr X` (`0` if `X` is not Hermitian) -/
@@ -56,7 +60,14 @@ def vnEntropy (X : Mat) : ℝ :=
 theorem vnEntropy_of_isHermitian {X : Mat} (hX : X.IsHermitian) : Rqc.vnEntropy X = entVec hX.eigenvalues := by
   simp [Rqc.vnEntropy, hX]
 
-theorem isSpectral_vnEntropy : IsSpectral (Rqc.vnEntropy (d := d)) := by
+end
+
+section
+open MeasureTheory Matrix
+variable {d : ℕ}
+local notation "Mat" => Matrix (Fin d) (Fin d) ℂ
+
+theorem isSpectral_vnEntropy : IsSpectral (Rqc.vnEntropy (ι := Fin d)) := by
   intro Q hQ X
   by_cases hX : X.IsHermitian
   · have hY := (isHermitian_conj_iff hQ X).mpr hX
@@ -361,43 +372,10 @@ end
 section
 open Matrix
 open scoped ComplexOrder
-variable {d : ℕ}
-local notation "Mat" => Matrix (Fin d) (Fin d) ℂ
+variable {ι : Type*} [Fintype ι] [DecidableEq ι]
+local notation "Mat" => Matrix ι ι ℂ
 
-/-! ## The entropy gradient `L` and the entropy -/
-
-/-- `L(X) = log(X / tr X) + S(X / tr X) I`  -/
-def vnEntropyL (X : Mat) : Mat :=
-  mlog ((X.trace.re)⁻¹ • X) + Rqc.vnEntropy X • (1 : Mat)
-
-/-- `vnEntropy X = −re tr(ρ log ρ)`, `ρ = X / tr X`, for `X ≻ 0` -/
-theorem vnEntropy_eq_neg_trace_mlog {X : Mat} (hX : X.PosDef) :
-    Rqc.vnEntropy X = -(((X.trace.re)⁻¹ • X) * mlog ((X.trace.re)⁻¹ • X)).trace.re := by
-  rcases Nat.eq_zero_or_pos d with hd | hd
-  · subst hd; simp [Rqc.vnEntropy, Rqc.entVec, Matrix.trace]
-  set T := X.trace.re with hTdef
-  set lam := hX.1.eigenvalues with hlam
-  have hT : T = ∑ i, lam i := by
-    rw [hTdef, hX.1.trace_eq_sum_eigenvalues, Complex.re_sum]; simp [hlam]
-  have hpos : ∀ i, 0 < lam i := hX.eigenvalues_pos
-  have : Nonempty (Fin d) := ⟨⟨0, hd⟩⟩
-  have hT0 : 0 < T := hT ▸ Finset.sum_pos (fun i _ => hpos i) Finset.univ_nonempty
-  rw [mlog_smul hX (inv_pos.mpr hT0)]
-  have h1 : ((T⁻¹ • X) * (Real.log T⁻¹ • (1 : Mat) + mlog X)).trace.re
-      = T⁻¹ * Real.log T⁻¹ * T + T⁻¹ * (X * mlog X).trace.re := by
-    simp only [Matrix.mul_add, Matrix.smul_mul, Matrix.mul_smul, Matrix.mul_one, trace_add,
-      trace_smul, smul_smul, Complex.add_re, Complex.real_smul, Complex.re_ofReal_mul]
-    rw [← hTdef]; ring
-  rw [h1, re_trace_self_mul_mlog hX.1, Rqc.vnEntropy_of_isHermitian hX.1, Rqc.entVec, ← hlam,
-    ← hT]
-  have e : ∑ i, lam i / T * Real.log (lam i / T)
-      = T⁻¹ * ∑ i, lam i * Real.log (lam i) - T⁻¹ * Real.log T * ∑ i, lam i := by
-    rw [Finset.mul_sum, Finset.mul_sum, ← Finset.sum_sub_distrib]
-    refine Finset.sum_congr rfl fun i _ => ?_
-    rw [Real.log_div (hpos i).ne' hT0.ne']; ring
-  rw [e, ← hT, Real.log_inv]
-  field_simp
-  ring
+/-! ## Klein's inequality for `mlog` and the relative entropy (any finite index type) -/
 
 /-- **Klein's inequality** for `mlog`. -/
 theorem klein_mlog {ρ' ρ : Mat} (hρ' : ρ'.PosSemidef) (hρ : ρ.PosDef)
@@ -458,6 +436,49 @@ theorem vnEntropy_sub_eq {ρ' ρ : Mat} (hρ' : ρ'.PosSemidef) (hρ : ρ.PosSem
   simp only [Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_add, Matrix.mul_smul, Matrix.mul_one,
     trace_sub, trace_add, trace_smul, Complex.sub_re, Complex.add_re,
     Complex.real_smul, Complex.re_ofReal_mul, htr, htr']
+  ring
+
+end
+
+section
+open Matrix
+open scoped ComplexOrder
+variable {d : ℕ}
+local notation "Mat" => Matrix (Fin d) (Fin d) ℂ
+
+/-! ## The entropy gradient `L` and the entropy -/
+
+/-- `L(X) = log(X / tr X) + S(X / tr X) I`  -/
+def vnEntropyL (X : Mat) : Mat :=
+  mlog ((X.trace.re)⁻¹ • X) + Rqc.vnEntropy X • (1 : Mat)
+
+/-- `vnEntropy X = −re tr(ρ log ρ)`, `ρ = X / tr X`, for `X ≻ 0` -/
+theorem vnEntropy_eq_neg_trace_mlog {X : Mat} (hX : X.PosDef) :
+    Rqc.vnEntropy X = -(((X.trace.re)⁻¹ • X) * mlog ((X.trace.re)⁻¹ • X)).trace.re := by
+  rcases Nat.eq_zero_or_pos d with hd | hd
+  · subst hd; simp [Rqc.vnEntropy, Rqc.entVec, Matrix.trace]
+  set T := X.trace.re with hTdef
+  set lam := hX.1.eigenvalues with hlam
+  have hT : T = ∑ i, lam i := by
+    rw [hTdef, hX.1.trace_eq_sum_eigenvalues, Complex.re_sum]; simp [hlam]
+  have hpos : ∀ i, 0 < lam i := hX.eigenvalues_pos
+  have : Nonempty (Fin d) := ⟨⟨0, hd⟩⟩
+  have hT0 : 0 < T := hT ▸ Finset.sum_pos (fun i _ => hpos i) Finset.univ_nonempty
+  rw [mlog_smul hX (inv_pos.mpr hT0)]
+  have h1 : ((T⁻¹ • X) * (Real.log T⁻¹ • (1 : Mat) + mlog X)).trace.re
+      = T⁻¹ * Real.log T⁻¹ * T + T⁻¹ * (X * mlog X).trace.re := by
+    simp only [Matrix.mul_add, Matrix.smul_mul, Matrix.mul_smul, Matrix.mul_one, trace_add,
+      trace_smul, smul_smul, Complex.add_re, Complex.real_smul, Complex.re_ofReal_mul]
+    rw [← hTdef]; ring
+  rw [h1, re_trace_self_mul_mlog hX.1, Rqc.vnEntropy_of_isHermitian hX.1, Rqc.entVec, ← hlam,
+    ← hT]
+  have e : ∑ i, lam i / T * Real.log (lam i / T)
+      = T⁻¹ * ∑ i, lam i * Real.log (lam i) - T⁻¹ * Real.log T * ∑ i, lam i := by
+    rw [Finset.mul_sum, Finset.mul_sum, ← Finset.sum_sub_distrib]
+    refine Finset.sum_congr rfl fun i _ => ?_
+    rw [Real.log_div (hpos i).ne' hT0.ne']; ring
+  rw [e, ← hT, Real.log_inv]
+  field_simp
   ring
 
 /-- Unnormalised version: `X′, X ≻ 0` with traces `T′, T`, `ρ′ = X′/T′`, `ρ = X/T`:

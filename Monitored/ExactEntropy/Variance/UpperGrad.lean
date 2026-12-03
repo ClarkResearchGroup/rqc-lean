@@ -150,7 +150,7 @@ theorem WinReg.Pkstep {F : Mat → ℝ} (hF : WinReg F) {B : Mat} (hB : IsUnit B
   | zero => exact hF
   | succ k ih => exact ih (hF.P1step hB)
 
-theorem WinReg_Sm : WinReg (Rqc.vnEntropy (d := d)) := by
+theorem WinReg_Sm : WinReg (Rqc.vnEntropy (ι := Fin d)) := by
   intro a b ha
   rcases Nat.eq_zero_or_pos d with hd | hd
   · refine ⟨continuousOn_const (c := (0 : ℝ)) |>.congr fun X _ => vnEntropy_dim_zero hd X, 0,
@@ -202,7 +202,7 @@ def KG (F H : Mat → ℝ) : Prop :=
   ∀ N N' : Mat, N.PosDef → N'.PosDef → ∀ c : ℝ, 0 < c → (N' - c • N).PosSemidef →
     F N' - F N ≤ H N * Real.sqrt (affSq N (N' - N)) / c
 
-theorem KG_Sm : KG (Rqc.vnEntropy (d := d)) (fun X => Real.sqrt (Rqc.vnGradSq X)) := by
+theorem KG_Sm : KG (Rqc.vnEntropy (ι := Fin d)) (fun X => Real.sqrt (Rqc.vnGradSq X)) := by
   intro N N' hN hN' c hc hpsd
   have hP : 0 ≤ Real.sqrt (Rqc.vnGradSq N) * Real.sqrt (affSq N (N' - N)) :=
     mul_nonneg (Real.sqrt_nonneg _) (Real.sqrt_nonneg _)

@@ -63,7 +63,7 @@ section PsdTrace
 open scoped ComplexOrder MatrixOrder
 
 /-- `re tr(P Q) ≥ 0` for `P, Q ⪰ 0` -/
-theorem re_trace_mul_nonneg {P Q : Matrix (Fin d) (Fin d) ℂ} (hP : P.PosSemidef) (hQ : Q.PosSemidef) :
+theorem re_trace_mul_nonneg {ι : Type*} [Fintype ι] [DecidableEq ι] {P Q : Matrix ι ι ℂ} (hP : P.PosSemidef) (hQ : Q.PosSemidef) :
     0 ≤ (P * Q).trace.re := by
   obtain ⟨y, hy⟩ := CStarAlgebra.nonneg_iff_eq_star_mul_self.mp (Matrix.nonneg_iff_posSemidef.2 hQ)
   rw [show Q = yᴴ * y from hy]

@@ -157,7 +157,7 @@ theorem vnEntropy_eq_trace {Y : Mat} (hY : Y.PosDef) (hd : 0 < d) :
 theorem continuous_trace_re : Continuous fun Y : Mat => Y.trace.re :=
   Complex.continuous_re.comp (continuous_id.matrix_trace)
 
-theorem continuousOn_vnEntropy_posDef : ContinuousOn (Rqc.vnEntropy (d := d)) {X : Mat | X.PosDef} := by
+theorem continuousOn_vnEntropy_posDef : ContinuousOn (Rqc.vnEntropy (ι := Fin d)) {X : Mat | X.PosDef} := by
   rcases Nat.eq_zero_or_pos d with hd | hd
   · exact continuousOn_const.congr fun X _ => vnEntropy_dim_zero hd X
   have hT := continuous_trace_re (d := d)

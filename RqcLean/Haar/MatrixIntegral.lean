@@ -11,7 +11,7 @@ import RqcLean.Probability.Integrable
 
 `mint μ F = (∫ F x i j ∂μ)ᵢⱼ` for a continuous `F : Ω → Matrix ι ι ℂ` on a compact probability space `Ω`, for any finite
 index type `ι` (no norm on `Matrix` is needed; `ι = Fin d` for the operators on `ℂ^d`, `ι × ι` for those on
-`ℂ^d ⊗ ℂ^d`).  Linearity lemmas: `mint_mul_left/right`, `mint_sub`, `trace_mint`.  `integrable_of_cont(_re)` are the
+`ℂ^d ⊗ ℂ^d`).  Constants: `mint_const`. Linearity lemmas: `mint_mul_left/right`, `mint_sub`, `trace_mint`.  `integrable_of_cont(_re)` are the
 two `Rqc.integrable_of_continuous` specialisations with implicit measure used by them.
 
 The same two facts for an explicit entrywise integral `Matrix.of fun p q => ∫ x, G x p q ∂μ` of a continuous
@@ -42,6 +42,12 @@ variable {Ω : Type*} [TopologicalSpace Ω] [CompactSpace Ω] [MeasurableSpace �
 
 /-- entrywise integral of a matrix-valued function -/
 def mint (F : Ω → Matrix ι ι ℂ) : Matrix ι ι ℂ := Matrix.of fun i j => ∫ x, F x i j ∂μ
+
+omit [TopologicalSpace Ω] [CompactSpace Ω] [OpensMeasurableSpace Ω] in
+/-- The entrywise integral of a constant matrix over a probability space is the matrix. -/
+theorem mint_const (M : Matrix ι ι ℂ) : mint μ (fun _ : Ω => M) = M := by
+  ext i j
+  simp [mint]
 
 variable {μ} [Fintype ι]
 

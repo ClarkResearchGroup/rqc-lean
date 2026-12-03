@@ -22,6 +22,10 @@ import Mathlib.Analysis.SpecialFunctions.Log.Basic
 /-!
 # The matrix logarithm, resolvents and integral representations
 
+`mlog`, its lemmas up to `mlog_mono`, `resolventAt`, `res_eig`, the resolvent derivatives, `norm_trace_mul4_le` and
+`re_trace_mlog_eq_integral` hold for any finite index type `ι` (`Matrix ι ι ℂ`); the spectral-window continuity, the
+entrywise bound `norm_res_apply_le`, the path formula `log_diff_eq_iint` and `push_through` are stated for `Fin d`.
+
 * `Rqc.mlog X`: the matrix logarithm in eigenbasis form (`0` off the Hermitian matrices); `mlog_eq_eig`,
   `re_trace_mul_mlog`, `re_trace_self_mul_mlog`, `mlog_smul`, `mlog_mono`, `mlog_eq_log` (bridge to `CFC.log`,
   stated under the scoped `L2Operator` norm), `continuousOn_mlog_specIn`, `continuousOn_cfc_log`;
@@ -134,8 +138,8 @@ end
 section
 open Matrix
 open scoped ComplexOrder
-variable {d : ℕ}
-local notation "Mat" => Matrix (Fin d) (Fin d) ℂ
+variable {ι : Type*} [Fintype ι] [DecidableEq ι]
+local notation "Mat" => Matrix ι ι ℂ
 
 /-- matrix logarithm (eigenbasis form; `0` off the Hermitian matrices) -/
 def mlog (X : Mat) : Mat :=
@@ -197,14 +201,22 @@ theorem mlog_mono {X Y : Mat} (hX : X.PosDef) (hXY : (Y - X).PosSemidef) :
 
 end CFCBridge
 
+end
+
+section
+open Matrix
+open scoped ComplexOrder
+variable {d : ℕ}
+local notation "Mat" => Matrix (Fin d) (Fin d) ℂ
+
 /-- continuity of `mlog` on spectral windows `[a, b]`, `a > 0` (Pi topology) -/
 theorem continuousOn_mlog_specIn {a b : ℝ} (ha : 0 < a) :
-    ContinuousOn (mlog (d := d)) (Rqc.specIn a b) := by
+    ContinuousOn (mlog (ι := Fin d)) (Rqc.specIn a b) := by
   have hc : ContinuousOn Real.log (Set.Icc a b) :=
     Real.continuousOn_log.mono fun x hx => (ha.trans_le hx.1).ne'
   open scoped Matrix.Norms.L2Operator MatrixOrder in
   have h := continuousOn_cfc (A := Mat) (p := IsSelfAdjoint) isCompact_Icc Real.log hc
-  have e : (mlog (d := d)) = cfc Real.log := funext fun X => by rw [mlog_eq_log]; rfl
+  have e : (mlog (ι := Fin d)) = cfc Real.log := funext fun X => by rw [mlog_eq_log]; rfl
   rw [e]
   refine h.mono fun X hX => ⟨hX.1, ?_⟩
   rw [hX.1.spectrum_real_eq_range_eigenvalues]
@@ -239,8 +251,8 @@ end
 section
 open Matrix MeasureTheory Set
 open scoped ComplexOrder
-variable {d : ℕ}
-local notation "Mat" => Matrix (Fin d) (Fin d) ℂ
+variable {ι : Type*} [Fintype ι] [DecidableEq ι]
+local notation "Mat" => Matrix ι ι ℂ
 
 /-- the resolvent `(H + u)⁻¹` -/
 def resolventAt (H : Mat) (u : ℝ) : Mat := (H + u • (1 : Mat))⁻¹
@@ -276,37 +288,7 @@ theorem res_eig {H : Mat} (hH : H.IsHermitian) (u : ℝ) (hu : ∀ k, hH.eigenva
     rw [← Complex.ofReal_mul, mul_inv_cancel₀ (hu k), Complex.ofReal_one]
   rw [hd, Matrix.mul_one, eig_unitary' hH]
 
-/-! ## Entrywise bounds -/
-
-/-- entries of `(H + u)⁻¹` are at most `d/(c+u)` when `H ⪰ c`, `c > 0`, `u ≥ 0` -/
-theorem norm_res_apply_le {H : Mat} (hH : H.IsHermitian) {c u : ℝ} (hc : 0 < c) (hu : 0 ≤ u)
-    (h : (H - c • (1 : Mat)).PosSemidef) (i j : Fin d) :
-    ‖Rqc.resolventAt H u i j‖ ≤ d * (c + u)⁻¹ := by
-  have hge := le_eigenvalues hH h
-  have hpos : ∀ k, 0 < hH.eigenvalues k + u := fun k => by linarith [hge k]
-  rw [res_eig hH u (fun k => (hpos k).ne')]
-  have hU := hH.eigenvectorUnitary.2
-  rw [Matrix.mul_apply]
-  calc ‖∑ k, ((hH.eigenvectorUnitary : Mat) *
-          diagonal (fun k => (((hH.eigenvalues k + u)⁻¹ : ℝ) : ℂ))) i k *
-          ((hH.eigenvectorUnitary : Mat))ᴴ k j‖
-      ≤ ∑ k, ‖((hH.eigenvectorUnitary : Mat) *
-          diagonal (fun k => (((hH.eigenvalues k + u)⁻¹ : ℝ) : ℂ))) i k *
-          ((hH.eigenvectorUnitary : Mat))ᴴ k j‖ := norm_sum_le _ _
-    _ ≤ ∑ _k : Fin d, (c + u)⁻¹ := by
-        refine Finset.sum_le_sum fun k _ => ?_
-        rw [Matrix.mul_diagonal, conjTranspose_apply, norm_mul, norm_mul, norm_star,
-          Complex.norm_real, Real.norm_eq_abs, abs_of_pos (inv_pos.2 (hpos k))]
-        have h1 := entry_norm_bound_of_unitary hU i k
-        have h2 := entry_norm_bound_of_unitary hU j k
-        have h3 : (hH.eigenvalues k + u)⁻¹ ≤ (c + u)⁻¹ :=
-          inv_anti₀ (by linarith) (by linarith [hge k])
-        calc ‖(hH.eigenvectorUnitary : Mat) i k‖ * (hH.eigenvalues k + u)⁻¹ *
-              ‖(hH.eigenvectorUnitary : Mat) j k‖
-            ≤ 1 * (c + u)⁻¹ * 1 := by have := (inv_pos.2 (hpos k)).le; gcongr
-          _ = (c + u)⁻¹ := by ring
-    _ = d * (c + u)⁻¹ := by simp
-
+omit [DecidableEq ι] in
 /-- `|tr(N R Δ S)| ≤ γ²(Σ|N|)(Σ|Δ|)` for entrywise-bounded `R`, `S` -/
 theorem norm_trace_mul4_le (N R Δ S : Mat) {γ : ℝ} (hR : ∀ i j, ‖R i j‖ ≤ γ)
     (hS : ∀ i j, ‖S i j‖ ≤ γ) :
@@ -422,6 +404,45 @@ theorem re_trace_mlog_eq_integral (Y : Mat) {A : Mat} (hA : A.PosDef) :
     sum_mul_log_eq_integral _ _ _ hA.eigenvalues_pos]
   refine setIntegral_congr_fun measurableSet_Ioi fun u hu => ?_
   exact (re_trace_mul_logres Y hA (le_of_lt hu)).symm
+
+end
+
+section
+open Matrix MeasureTheory Set
+open scoped ComplexOrder
+variable {d : ℕ}
+local notation "Mat" => Matrix (Fin d) (Fin d) ℂ
+
+/-! ## Entrywise bounds -/
+
+/-- entries of `(H + u)⁻¹` are at most `d/(c+u)` when `H ⪰ c`, `c > 0`, `u ≥ 0` -/
+theorem norm_res_apply_le {H : Mat} (hH : H.IsHermitian) {c u : ℝ} (hc : 0 < c) (hu : 0 ≤ u)
+    (h : (H - c • (1 : Mat)).PosSemidef) (i j : Fin d) :
+    ‖Rqc.resolventAt H u i j‖ ≤ d * (c + u)⁻¹ := by
+  have hge := le_eigenvalues hH h
+  have hpos : ∀ k, 0 < hH.eigenvalues k + u := fun k => by linarith [hge k]
+  rw [res_eig hH u (fun k => (hpos k).ne')]
+  have hU := hH.eigenvectorUnitary.2
+  rw [Matrix.mul_apply]
+  calc ‖∑ k, ((hH.eigenvectorUnitary : Mat) *
+          diagonal (fun k => (((hH.eigenvalues k + u)⁻¹ : ℝ) : ℂ))) i k *
+          ((hH.eigenvectorUnitary : Mat))ᴴ k j‖
+      ≤ ∑ k, ‖((hH.eigenvectorUnitary : Mat) *
+          diagonal (fun k => (((hH.eigenvalues k + u)⁻¹ : ℝ) : ℂ))) i k *
+          ((hH.eigenvectorUnitary : Mat))ᴴ k j‖ := norm_sum_le _ _
+    _ ≤ ∑ _k : Fin d, (c + u)⁻¹ := by
+        refine Finset.sum_le_sum fun k _ => ?_
+        rw [Matrix.mul_diagonal, conjTranspose_apply, norm_mul, norm_mul, norm_star,
+          Complex.norm_real, Real.norm_eq_abs, abs_of_pos (inv_pos.2 (hpos k))]
+        have h1 := entry_norm_bound_of_unitary hU i k
+        have h2 := entry_norm_bound_of_unitary hU j k
+        have h3 : (hH.eigenvalues k + u)⁻¹ ≤ (c + u)⁻¹ :=
+          inv_anti₀ (by linarith) (by linarith [hge k])
+        calc ‖(hH.eigenvectorUnitary : Mat) i k‖ * (hH.eigenvalues k + u)⁻¹ *
+              ‖(hH.eigenvectorUnitary : Mat) j k‖
+            ≤ 1 * (c + u)⁻¹ * 1 := by have := (inv_pos.2 (hpos k)).le; gcongr
+          _ = (c + u)⁻¹ := by ring
+    _ = d * (c + u)⁻¹ := by simp
 
 /-! ## The path `Ω_s = Ω₀ + sΔ`: FTC, domination, Fubini -/
 

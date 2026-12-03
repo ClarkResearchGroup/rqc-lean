@@ -16,6 +16,8 @@ These results rest only on general properties of the architectures. We also have
 ## Higher moments
 The t-th moment operator of any random circuit is block-triangular with respect to a filtration by "Brauer levels". This is just a slightly nicer version of ideas used in arXiv:2411.13739 and arXiv:2511.12700. 
 
+Strong k-designs (half-trace-norm error over adaptive k-query experiments with any of U, Uᵀ, U†, Ū at each query) follow from strong 2-designs (`StrongKDesign`). Cutting the circuit into k − 1 strong 2-design blocks separated by k − 2 middle blocks gives explicit depths. For D-dimensional brickwork the result is proved with explicit constants: depth T ≥ f(pathGap q k) gives an ε-approximate strong k-design (`BrickworkKDepthGap`), where `pathGap q k` is the spectral gap of the k-copy path Hamiltonian, uniform over paths of all lengths and orders r ≤ k. Its positivity is a temporary assumption, not yet proved in Lean, and the constant from the entropy-per-sweep lemma (BKM route) is expected to improve. For other architectures with a proved strong 2-design bound (e.g. paths and expanders) the result is conditional on a bound for middle segments made of g-sweeps, stated as a hypothesis.
+
 ## Weakly monitored circuits
 Consider a d-dimensional system undergoing alternate rounds of random unitary evolution and weak measurement. How fast does an initial mixed state purify? We give an explicit equation for the von Neumann entropy in a suitable limit. Other spectral properties of the resulting state also concentrate. These results are closely related to arXiv:2312.09216 (Bulchandani, Sondhi, Chalker), arXiv:2312.17744 (De Luca, Liu, Nahum, Zhou) and arXiv:2512.02934 (Wang, Altman, Garratt). 
 

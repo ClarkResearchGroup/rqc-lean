@@ -9,7 +9,8 @@ import Mathlib.Tactic.Ring
   every finite Borel measure (the single copy of the "continuous on a compact space is integrable" argument:
   it covers `haarU`, `haarU.prod haarU`, path measures `Measure.pi`, real and complex valued functions);
 * `Rqc.sq_integral_sub`: `E g² − (E g)² = E (g − E g)²` on a probability space (the unnormalised form of
-  `ProbabilityTheory.variance_def'`).
+  `ProbabilityTheory.variance_def'`);
+* `Rqc.abs_integral_sub_le`: `|E a − E b| ≤ c` on a probability space when `|a x − b x| ≤ c` for all `x`.
 -/
 
 open MeasureTheory
@@ -35,5 +36,14 @@ theorem sq_integral_sub {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) [IsP
     integral_const_mul, integral_const]
   simp only [probReal_univ, one_smul]
   ring
+
+/-- `|E a − E b| ≤ c` when `|a x − b x| ≤ c` for all `x` (probability measure). -/
+theorem abs_integral_sub_le {X : Type*} [MeasurableSpace X] {ν : Measure X} [IsProbabilityMeasure ν]
+    {a b : X → ℝ} (ha : Integrable a ν) (hb : Integrable b ν) {c : ℝ} (h : ∀ x, |a x - b x| ≤ c) :
+    |∫ x, a x ∂ν - ∫ x, b x ∂ν| ≤ c := by
+  rw [← integral_sub ha hb]
+  have := norm_integral_le_of_norm_le_const (μ := ν) (f := fun x => a x - b x) (C := c)
+    (Filter.Eventually.of_forall fun x => by rw [Real.norm_eq_abs]; exact h x)
+  simpa using this
 
 end Rqc
