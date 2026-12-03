@@ -31,8 +31,8 @@ the bound passes to the limit `δ → 0⁺` (`qsecLe_of_mErrLe`).
 * **`mixedInputs_of_pathGap`**: `0 < Δ → PathGapGe q k Δ → MixedInputs L D q k Δ (etaMid L D q k)`.
 
 Throughout, `Δ` bounds the path gap for paths of ALL lengths (`PathGapGe q k Δ`), not just long ones. The sweep
-constant `midPsweep` (inside `midNord`) comes from the BKM route for Eisert Lemma 4.2 and is expected to improve
-(Virosztek route: 16 q^{4k} g^2).
+constant `midPsweep` (inside `midNord`) is `16 (q^{4k} + 1) g²` (`g = 4D − 2`), from Eisert Lemma 4.2 via the quantum
+Jensen–Shannon divergence and Virosztek's metric theorem.
 -/
 
 open Matrix Filter Topology
@@ -84,13 +84,13 @@ section Weight
 variable {n q p p' h : ℕ} {α β : Type*} [Fintype α] [DecidableEq α] [Fintype β] [DecidableEq β]
 
 /-- `re tr((1 − Q_B) Y) ≤ re tr Y` for every positive semidefinite `Y` (`Q_B` is an orthogonal projection). -/
-theorem re_trace_one_sub_regionPairKerProj_mul_le (e : PReg n q p p' × α ≃ Rqc.MReg h p p' β)
+theorem re_trace_one_sub_regionPairKerProj_mul_le (e : PReg n q p p' × α ≃ MReg h p p' β)
     {Y : Matrix (PReg n q p p' × α) (PReg n q p p' × α) ℂ} (hY : Y.PosSemidef) :
     ((1 - regionPairKerProj e) * Y).trace.re ≤ Y.trace.re := by
   have hQh : (regionPairKerProj e)ᴴ = regionPairKerProj e := by
-    rw [regionPairKerProj, conjTranspose_submatrix, Rqc.conjTranspose_pairKerProjA]
+    rw [regionPairKerProj, conjTranspose_submatrix, conjTranspose_pairKerProjA]
   have hQQ : regionPairKerProj e * regionPairKerProj e = regionPairKerProj e := by
-    rw [regionPairKerProj, Rqc.submatrix_mul_submatrix_equiv, Rqc.pairKerProjA_mul_self]
+    rw [regionPairKerProj, Rqc.submatrix_mul_submatrix_equiv, pairKerProjA_mul_self]
   have hQpsd : (regionPairKerProj e).PosSemidef := by
     have := posSemidef_conjTranspose_mul_self (regionPairKerProj e)
     rwa [hQh, hQQ] at this
@@ -140,8 +140,8 @@ variable {L D q k : ℕ} {Δ θ : ℝ}
 with `m(ν_W) ≤ etaMid L D q k θ` and `s ≥ midNord L D q k Δ θ` brickwork sweeps in a brick order `σ`, every state of
 the sector `(r + 1, r' + 1)` (`r + r' + 2 ≤ k`) supported on `Q = 1 − pairProj` satisfies `D(Φρ‖EΦρ) ≤ midTmin k θ`.
 Proof: Prop 5.4 for the positive definite states `(1 − δ) ρ + δ 1/N` with the weight bound of Lemma 5.2 plus `δ`,
-and continuity as `δ → 0⁺`. The sweep constant `midPsweep` (inside `midNord`) comes from the BKM route for Eisert
-Lemma 4.2 and is expected to improve (Virosztek route: 16 q^{4k} g^2). -/
+and continuity as `δ → 0⁺`. The sweep constant `midPsweep` (inside `midNord`) is `16 (q^{4k} + 1) g²` (`g = 4D − 2`),
+from Eisert Lemma 4.2 via the quantum Jensen–Shannon divergence and Virosztek's metric theorem. -/
 theorem qsecLe_of_mErrLe (hq : 2 ≤ q) (hL : 2 ≤ L) (hD : 1 ≤ D) (hθ : 0 < θ) (hθ2 : θ ≤ 1 / 2) (hΔ : 0 < Δ)
     (hgap : PathGapGe q k Δ) (hn : 2 * midEll L D q k θ ≤ L ^ D) {σ : ℕ → Fin D × Fin 2} (hσ : IsBrickOrder D σ)
     {a : ℕ} (W : Fin a → Edge (L ^ D)) (hW : MErrLe (q := q) W (etaMid L D q k θ)) {r r' : ℕ}
@@ -230,8 +230,8 @@ variable {L D q k : ℕ} {Δ : ℝ}
 the gap of paths of ALL lengths), `MixedInputs L D q k Δ (etaMid L D q k)`. The fields are `pairCentral` (Eisert
 (5.9), `StrongKDesign/Middle/PairCentral.lean`), `qsecLe_of_mErrLe` (Prop 5.4 for `Q`-supported inputs) and
 `mixedInputs_coherence_etaMid` (Lemmas 5.2 and 6.2, `StrongKDesign/Middle/Lemma52Bridge.lean`). The sweep constant
-`midPsweep` (inside `midNord`) comes from the BKM route for Eisert Lemma 4.2 and is expected to improve (Virosztek
-route: 16 q^{4k} g^2). -/
+`midPsweep` (inside `midNord`) is `16 (q^{4k} + 1) g²` (`g = 4D − 2`), from Eisert Lemma 4.2 via the quantum
+Jensen–Shannon divergence and Virosztek's metric theorem. -/
 theorem mixedInputs_of_pathGap (hΔ : 0 < Δ) (hgap : PathGapGe q k Δ) :
     MixedInputs L D q k Δ (etaMid L D q k) where
   central r r' _ := pairCentral (L ^ D) q r r'

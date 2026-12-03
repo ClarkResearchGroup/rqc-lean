@@ -15,13 +15,13 @@ of ALL lengths `b ≥ 2`, short paths included). All logarithms are natural.
 
 * `midG D = 4D − 2`, `midJ k = k / 2`, `midT θ = 2θ²`, `midTmin k θ = midT θ / 4^{midJ k}`;
 * `midEll L D q k θ = ⌈log_q (64 k² n / tmin)⌉₊`;
-* `midKblk = (32 k ℓ log q + 8)/Δ + 4`, `midPsweep D q k = 2 g² (q^{4k})^{g+1}` (`g = midG D`);
+* `midKblk = (32 k ℓ log q + 8)/Δ + 4`, `midPsweep D q k = 16 (q^{4k} + 1) g²` (`g = midG D`);
 * `midA0 = midKblk · midPsweep`, `midA = 16 midA0`, `midLam = log(4 k n log q / tmin)`;
 * `midNord = ⌈(1 + midA) midLam⌉₊`, `midNq = ⌈(1 + midA0) midLam⌉₊`;
 * **`Nmid L D q k Δ θ = midNord + midJ k · midNq`** and **`etaMid L D q k θ = θ⁴ / (64 · 4^k k³ n log q)`**.
 
-The sweep constant `midPsweep` comes from the BKM route for Eisert Lemma 4.2 and is expected to improve (Virosztek
-route: 16 q^{4k} g^2).
+The sweep constant `midPsweep` is `16 (q^{4k} + 1) g²` (`g = 4D − 2`), from Eisert Lemma 4.2 via the quantum
+Jensen–Shannon divergence and Virosztek's metric theorem.
 -/
 
 noncomputable section
@@ -46,19 +46,18 @@ def midEll (L D q k : ℕ) (θ : ℝ) : ℕ := ⌈Real.logb q (64 * (k : ℝ) ^ 
 /-- Block coefficient for path blocks of at most `4ℓ` sites, with path gap `Δ` (for paths of all lengths). -/
 def midKblk (L D q k : ℕ) (Δ θ : ℝ) : ℝ := (32 * (k : ℝ) * (midEll L D q k θ : ℝ) * Real.log q + 8) / Δ + 4
 
-/-- Entropy produced per sweep, `2 g² (q^{4k})^{g+1}` with `g = 4D − 2`.
-This constant comes from the BKM route for Eisert Lemma 4.2 and is expected to improve (Virosztek route:
-16 q^{4k} g^2). -/
-def midPsweep (D q k : ℕ) : ℝ := 2 * (midG D : ℝ) ^ 2 * ((q : ℝ) ^ (4 * k)) ^ (midG D + 1)
+/-- Entropy produced per sweep, `16 (q^{4k} + 1) g²` with `g = 4D − 2` (Eisert Lemma 4.2 via the quantum
+Jensen–Shannon divergence and Virosztek's metric theorem). -/
+def midPsweep (D q k : ℕ) : ℝ := 16 * ((q : ℝ) ^ (4 * k) + 1) * (midG D : ℝ) ^ 2
 
 /-- Rate of one level without gluing (small system, coherence blocks): `Kblk · Psweep`.
-The factor `midPsweep` comes from the BKM route for Eisert Lemma 4.2 and is expected to improve (Virosztek route:
-16 q^{4k} g^2). -/
+The factor `midPsweep` is `16 (q^{4k} + 1) g²` (`g = 4D − 2`), from Eisert Lemma 4.2 via the quantum Jensen–Shannon
+divergence and Virosztek's metric theorem. -/
 def midA0 (L D q k : ℕ) (Δ θ : ℝ) : ℝ := midKblk L D q k Δ θ * midPsweep D q k
 
 /-- Rate of the ordinary sector on a large system: `16 a0` (needs only `2 a0`; see the module docstring).
-The factor `midPsweep` comes from the BKM route for Eisert Lemma 4.2 and is expected to improve (Virosztek route:
-16 q^{4k} g^2). -/
+The factor `midPsweep` is `16 (q^{4k} + 1) g²` (`g = 4D − 2`), from Eisert Lemma 4.2 via the quantum Jensen–Shannon
+divergence and Virosztek's metric theorem. -/
 def midA (L D q k : ℕ) (Δ θ : ℝ) : ℝ := 16 * midA0 L D q k Δ θ
 
 /-- `Λ = log(4 k n log q / tmin)`, `n = L^D`. -/
@@ -72,8 +71,8 @@ def midNq (L D q k : ℕ) (Δ θ : ℝ) : ℕ := ⌈(1 + midA0 L D q k Δ θ) * 
 
 /-- The number of sweeps `N(θ)` of the middle theorem on `D`-dimensional brickwork:
 `⌈(1 + a) Λ⌉₊ + (k/2) ⌈(1 + a0) Λ⌉₊`. Here `Δ` is a lower bound on the path gap for paths of ALL lengths.
-The sweep factor in `a0` and `a` comes from the BKM route for Eisert Lemma 4.2 and is expected to improve
-(Virosztek route: 16 q^{4k} g^2). -/
+The sweep factor in `a0` and `a` is `16 (q^{4k} + 1) g²` (`g = 4D − 2`), from Eisert Lemma 4.2 via the quantum
+Jensen–Shannon divergence and Virosztek's metric theorem. -/
 def Nmid (L D q k : ℕ) (Δ : ℝ) (θ : ℝ) : ℕ := midNord L D q k Δ θ + midJ k * midNq L D q k Δ θ
 
 /-- The bound `η(θ) = θ⁴ / (64 · 4^k k³ n log q)` on `m(ν_W)` in the middle theorem, `n = L^D`. -/

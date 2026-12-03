@@ -1,4 +1,4 @@
-import RqcLean.Haar.MixedPairing
+import StrongKDesign.Tools.MixedPairing
 import RqcLean.Haar.Twirl1
 import RqcLean.Channel.TwirlCommute
 
@@ -15,12 +15,11 @@ reference `α`), let
 
 ## Main results
 
-* `IsCondExp.comp_of_comm`: the composition of two commuting conditional expectations is one;
-  `IsCondExp.comp_eq_of_comp_eq`: `E ∘ F = F` implies `F ∘ E = F`;
-* `tslot`, `tslot_mul`, `tpow_eq_tslot`: a tensor power with one slot replaced; `slotOp i M` (the operator `M` on
-  slot `i`, identity elsewhere), `tpow_mul_slotOp_mul`: `U^{⊗p} (M on slot i) U^{⊗p}† = (U M U†) on slot i`;
+* `slotOp i M` (the operator `M` on slot `i`, identity elsewhere): `slotOp_one'`, `slotOp_sum`, `slotOp_smul`,
+  `tpow_mul_slotOp_mul`: `U^{⊗p} (M on slot i) U^{⊗p}† = (U M U†) on slot i`;
 * `pairOp_eq_sum_kron_slotOp`: `pairOp d i j = Σ_{c,c'} (e_{cc'} on slot i) ⊗ (e_{cc'} on slot j)`;
-* `isCondExp_indepCE`, `indepCE_mixedCE`, `mixedCE_indepCE`: `indepCE` is a CE and `Fix indepCE ⊆ Fix mixedCE`;
+* `isCondExp_indepCE`, `indepCE_mixedCE`, `mixedCE_indepCE`: `indepCE` is a CE (by `IsCondExp.comp_of_comm`,
+  `RqcLean/Channel/CondExp.lean`) and `Fix indepCE ⊆ Fix mixedCE`;
 * **`indepCE_pairOp_kron_one`**: `F(pairOp d i j ⊗ 1) = d⁻¹ • 1`, i.e. `F(Ω_{ij}) = I/d²` (`d = h` of the notes);
 * `posSemidef_smul_indepCE_sub`: the index bound `X ⪯ d^{2(p+p')} F X` for `X ⪰ 0` (Eisert (4.8), `h^{2r}`).
 -/
@@ -30,57 +29,15 @@ open scoped Kronecker ComplexOrder
 
 noncomputable section
 
-namespace Rqc
+namespace StrongKDesign
 
-/-! ## Composition of commuting conditional expectations -/
-
-section CompCE
-
-variable {n : Type*} [Fintype n] [DecidableEq n]
-
-/-- If `E ∘ F = F` for conditional expectations, then `F ∘ E = F` (Hilbert–Schmidt duality). -/
-theorem IsCondExp.comp_eq_of_comp_eq {E F : Matrix n n ℂ →ₗ[ℂ] Matrix n n ℂ} (hE : IsCondExp E)
-    (hF : IsCondExp F) (h : ∀ X, E (F X) = F X) (X : Matrix n n ℂ) : F (E X) = F X := by
-  rw [Matrix.ext_iff_trace_mul_right]
-  intro Y
-  rw [hF.trace_mul, hE.trace_mul, h, ← hF.trace_mul]
-
-/-- **The composition of two commuting conditional expectations is a conditional expectation.** -/
-theorem IsCondExp.comp_of_comm {E F : Matrix n n ℂ →ₗ[ℂ] Matrix n n ℂ} (hE : IsCondExp E) (hF : IsCondExp F)
-    (hc : ∀ X, E (F X) = F (E X)) : IsCondExp (E ∘ₗ F) where
-  idem X := by
-    simp only [LinearMap.comp_apply]
-    rw [← hc (F X), hF.idem, hE.idem]
-  map_one := by simp only [LinearMap.comp_apply, hF.map_one, hE.map_one]
-  map_conjTranspose X := by simp only [LinearMap.comp_apply, hF.map_conjTranspose, hE.map_conjTranspose]
-  posSemidef X hX := hE.posSemidef _ (hF.posSemidef _ hX)
-  mul_left A X := by
-    simp only [LinearMap.comp_apply]
-    have hB : F (E (F A)) = E (F A) := by rw [← hc, hF.idem]
-    calc E (F (E (F A) * X)) = E (F (F (E (F A)) * X)) := by rw [hB]
-      _ = E (F (E (F A)) * F X) := by rw [hF.mul_left]
-      _ = E (E (F A) * F X) := by rw [hB]
-      _ = E (F A) * E (F X) := hE.mul_left _ _
-  mul_right X B := by
-    simp only [LinearMap.comp_apply]
-    have hB : F (E (F B)) = E (F B) := by rw [← hc, hF.idem]
-    calc E (F (X * E (F B))) = E (F (X * F (E (F B)))) := by rw [hB]
-      _ = E (F X * F (E (F B))) := by rw [hF.mul_right]
-      _ = E (F X * E (F B)) := by rw [hB]
-      _ = E (F X) * E (F B) := hE.mul_right _ _
-  trace_mul X Y := by
-    simp only [LinearMap.comp_apply]
-    rw [hE.trace_mul, hF.trace_mul, hc]
-
-end CompCE
-
-namespace Weingarten
-
-variable {d p p' : ℕ}
+open Rqc Rqc.Weingarten
 
 /-! ## Slot operators under conjugation by a tensor power -/
 
 section Slot
+
+variable {d p p' : ℕ}
 
 theorem tpow_eq_tensorProd (A : Matrix (Fin d) (Fin d) ℂ) : tpow p A = tensorProd fun _ => A := rfl
 
@@ -164,13 +121,9 @@ theorem pairOp_eq_sum_kron_slotOp (i : Fin p) (j : Fin p') :
 
 end Slot
 
-end Weingarten
-
 /-! ## The forward, conjugate, independent and mixed twirls with a spectator -/
 
 section Twirls
-
-open Weingarten
 
 variable (d p p' : ℕ) (α : Type*) [Fintype α] [DecidableEq α]
 
@@ -396,4 +349,4 @@ theorem posSemidef_smul_indepCE_sub {X : Matrix (MReg d p p' α) (MReg d p p' α
 
 end Twirls
 
-end Rqc
+end StrongKDesign

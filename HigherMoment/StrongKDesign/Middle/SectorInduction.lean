@@ -55,8 +55,8 @@ These three are required only after the prefix `W` (with `m(ν_W) ≤ η θ`) an
 * **`middleBrickwork_of_inputs`**, **`middleBrickwork_explicit`**: `MiddleBrickwork L D q k (Nmid L D q k Δ) η`
   (resp. `η = etaMid L D q k`) from `0 < Δ`, `PathGapGe q k Δ` and `MixedInputs`.
 
-The sweep constant `midPsweep` inside `midA0`, `midA` and `Nmid` comes from the BKM route for Eisert Lemma 4.2 and is
-expected to improve (Virosztek route: 16 q^{4k} g^2).
+The sweep constant `midPsweep` inside `midA0`, `midA` and `Nmid` is `16 (q^{4k} + 1) g²` (`g = 4D − 2`), from Eisert
+Lemma 4.2 via the quantum Jensen–Shannon divergence and Virosztek's metric theorem.
 -/
 
 open Matrix
@@ -320,8 +320,8 @@ variable {L D q k : ℕ} {Δ θ : ℝ} (p p' : ℕ) (α : Type*) [Fintype α] [D
 
 /-- **Eisert Cor 4.5, ordinary sector, large system, after `midNord` sweeps.** As `Drel_brickState_le_large`, with
 `N ≥ midNord` in place of `N ≥ Nmid`. `Δ` bounds the path gap for paths of ALL lengths. The sweep constant
-`midPsweep` comes from the BKM route for Eisert Lemma 4.2 and is expected to improve (Virosztek route:
-16 q^{4k} g^2). -/
+`midPsweep` is `16 (q^{4k} + 1) g²` (`g = 4D − 2`), from Eisert Lemma 4.2 via the quantum Jensen–Shannon divergence and
+Virosztek's metric theorem. -/
 theorem Drel_brickState_le_large_nord (hq : 2 ≤ q) (hk : 1 ≤ k) (hL : 2 ≤ L) (hD : 1 ≤ D) (hθ : 0 < θ)
     (hθ2 : θ ≤ 1 / 2) (hΔ : 0 < Δ) (hgap : PathGapGe q k Δ) (hn : 2 * midEll L D q k θ ≤ L ^ D)
     (hs : p = 0 ∨ p' = 0) (hpk : p + p' ≤ k) {σ : ℕ → Fin D × Fin 2} (hσ : IsBrickOrder D σ) {N : ℕ}
@@ -387,8 +387,8 @@ variable {L D q k : ℕ} {Δ θ : ℝ}
 (paths of ALL lengths), `PairCentral`, and a target `t ≥ midTmin`. Suppose that from `N₁` sweeps on (after the prefix
 `l`) the lower sector `(r, r')` and the `Q` sector are within `t/4` and the coherence after the block twirl of the
 first `2ℓ` snake positions is at most `t/4`. Then after `N ≥ N₁ + midNq` sweeps the sector `(p, p')` is within `t`.
-The rate is `midA0 = midKblk · midPsweep`; `midPsweep` comes from the BKM route for Eisert Lemma 4.2 and is expected
-to improve (Virosztek route: 16 q^{4k} g^2). -/
+The rate is `midA0 = midKblk · midPsweep`; `midPsweep` is `16 (q^{4k} + 1) g²` (`g = 4D − 2`), from Eisert Lemma 4.2 via
+the quantum Jensen–Shannon divergence and Virosztek's metric theorem. -/
 theorem secLe_step (hq : 2 ≤ q) (hk : 1 ≤ k) (hL : 2 ≤ L) (hD : 1 ≤ D) (hθ : 0 < θ) (hθ2 : θ ≤ 1 / 2)
     (hΔ : 0 < Δ) (hgap : PathGapGe q k Δ) (hn : 2 * midEll L D q k θ ≤ L ^ D) {r r' : ℕ} (hpk : r + r' + 2 ≤ k)
     {σ : ℕ → Fin D × Fin 2} (hσ : IsBrickOrder D σ) (l : List (Edge (L ^ D))) {t : ℝ} (ht : midTmin k θ ≤ t)
@@ -494,8 +494,8 @@ variable {L D q k : ℕ} {Δ θ : ℝ}
 `PathGapGe q k Δ`, `Δ > 0` (paths of ALL lengths), and, for every mixed sector `(r + 1, r' + 1)` with `r + r' + 2 ≤ k`,
 `PairCentral`, the `Q`-sector bound and the coherence bound (target `midTmin`, from `midNord` sweeps on, after the
 prefix `l`): every sector with `min(p, p') = m`, `p + p' ≤ k` is within `4^m · midTmin k θ` after
-`midNord + m · midNq` sweeps. The rates contain `midPsweep`, which comes from the BKM route for Eisert Lemma 4.2 and is
-expected to improve (Virosztek route: 16 q^{4k} g^2). -/
+`midNord + m · midNq` sweeps. The rates contain `midPsweep`, which is `16 (q^{4k} + 1) g²` (`g = 4D − 2`), from Eisert
+Lemma 4.2 via the quantum Jensen–Shannon divergence and Virosztek's metric theorem. -/
 theorem secLe_level (hq : 2 ≤ q) (hk : 1 ≤ k) (hL : 2 ≤ L) (hD : 1 ≤ D) (hθ : 0 < θ) (hθ2 : θ ≤ 1 / 2)
     (hΔ : 0 < Δ) (hgap : PathGapGe q k Δ) (hn : 2 * midEll L D q k θ ≤ L ^ D) {σ : ℕ → Fin D × Fin 2}
     (hσ : IsBrickOrder D σ) (l : List (Edge (L ^ D)))
@@ -599,8 +599,8 @@ variable {L D q k : ℕ} {Δ : ℝ}
 /-- **`MiddleBrickwork` from the §5–6 inputs (P11 + P12).** With `PathGapGe q k Δ`, `Δ > 0` (`Δ` bounds the gap of
 paths of ALL lengths) and `MixedInputs L D q k Δ η`: `MiddleBrickwork L D q k (Nmid L D q k Δ) η`. Small systems and
 the ordinary sectors come from Cor 4.5 (`StrongKDesign/Middle/Cor45.lean`), the mixed sectors from the induction
-`entropyLe_mixed`. The sweep constant `midPsweep` inside `Nmid` comes from the BKM route for Eisert Lemma 4.2 and is
-expected to improve (Virosztek route: 16 q^{4k} g^2). -/
+`entropyLe_mixed`. The sweep constant `midPsweep` inside `Nmid` is `16 (q^{4k} + 1) g²` (`g = 4D − 2`), from Eisert
+Lemma 4.2 via the quantum Jensen–Shannon divergence and Virosztek's metric theorem. -/
 theorem middleBrickwork_of_inputs (hΔ : 0 < Δ) (hgap : PathGapGe q k Δ) (η : ℝ → ℝ)
     (hin : MixedInputs L D q k Δ η) : MiddleBrickwork L D q k (Nmid L D q k Δ) η := by
   refine middleBrickwork_of_entropy _ η ?_
@@ -622,8 +622,8 @@ theorem middleBrickwork_of_inputs (hΔ : 0 < Δ) (hgap : PathGapGe q k Δ) (η :
 /-- **`MiddleBrickwork` with the explicit constants of `MiddleConstStatement.lean`**: `N = Nmid L D q k Δ`,
 `η = etaMid L D q k`, from `0 < Δ`, `PathGapGe q k Δ` (`Δ` bounds the gap of paths of ALL lengths) and the §5–6 inputs
 `MixedInputs L D q k Δ (etaMid L D q k)`. No slack was added to `Nmid` or `etaMid`. The sweep constant `midPsweep`
-inside `Nmid` comes from the BKM route for Eisert Lemma 4.2 and is expected to improve (Virosztek route:
-16 q^{4k} g^2). -/
+inside `Nmid` is `16 (q^{4k} + 1) g²` (`g = 4D − 2`), from Eisert Lemma 4.2 via the quantum Jensen–Shannon divergence
+and Virosztek's metric theorem. -/
 theorem middleBrickwork_explicit (hΔ : 0 < Δ) (hgap : PathGapGe q k Δ)
     (hin : MixedInputs L D q k Δ (etaMid L D q k)) :
     MiddleBrickwork L D q k (Nmid L D q k Δ) (etaMid L D q k) :=

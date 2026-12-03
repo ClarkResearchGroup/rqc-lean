@@ -11,7 +11,8 @@ Corollary 4.5 and the small-system case. This file instantiates the real-number 
 `StrongKDesign/Middle/Recursion.lean` (`midCor45_large`, `midCor45_small`) with
 `x_s = D(ρ_s‖E ρ_s)`, where `ρ_s` is the state after `s` brickwork sweeps and `E = haarCE` is the global twirl.
 The per-sweep inequalities come from:
-* P6 (`sum_Drel_snakeEdge_brickworkSweep_le_vnEntropy`, Lemma 4.2, BKM route): `σ_s ≤ midPsweep (x_s − x_{s+1})`,
+* P6 (`sum_Drel_snakeEdge_brickworkSweep_le_vnEntropy`, Lemma 4.2, Jensen–Shannon route):
+  `σ_s ≤ midPsweep (x_s − x_{s+1})`,
   with `σ_s` the sum over the snake edges of `D(ρ_{s+1}‖E_e ρ_{s+1})`, since `x_s = S(E ρ) − S(ρ_s)`
   (Eisert (4.6), `E ρ_s = E ρ`). Monotonicity `x_{s+1} ≤ x_s` follows from the same inequality.
 * P5 (`Drel_haarCE_le_sum_blocks_midEll`, Lemma 4.4, ordinary sectors) and P4 (`Drel_snakeBlock_le_Kblk`,
@@ -37,8 +38,8 @@ The per-sweep inequalities come from:
   (`middleBrickwork_of_inputs`).
 
 Throughout, `Δ` bounds the path gap for paths of ALL lengths (`PathGapGe q k Δ`), not just long ones. The sweep
-constant `midPsweep` comes from the BKM route for Eisert Lemma 4.2 and is expected to improve (Virosztek route:
-16 q^{4k} g^2).
+constant `midPsweep` is `16 (q^{4k} + 1) g²` (`g = 4D − 2`), from Eisert Lemma 4.2 via the quantum Jensen–Shannon
+divergence and Virosztek's metric theorem.
 -/
 
 open Matrix MeasureTheory
@@ -366,11 +367,11 @@ theorem Drel_brickState_eq (σ : ℕ → Fin D × Fin 2)
   rw [← hE]
   exact h
 
-theorem psweepBKM_eq_midPsweep : psweepBKM D q k = midPsweep D q k := rfl
+theorem psweepJS_eq_midPsweep : psweepJS D q k = midPsweep D q k := rfl
 
 /-- **P6 for the sweep `s` inside brickwork**: `σ_s ≤ midPsweep (x_s − x_{s+1})`, with
-`σ_s = Σ_j D(ρ_{s+1}‖E_j ρ_{s+1})` and `x_s = D(ρ_s‖E ρ_s)`. The sweep constant `midPsweep` comes from the BKM route
-for Eisert Lemma 4.2 and is expected to improve (Virosztek route: 16 q^{4k} g^2). -/
+`σ_s = Σ_j D(ρ_{s+1}‖E_j ρ_{s+1})` and `x_s = D(ρ_s‖E ρ_s)`. The sweep constant `midPsweep` is `16 (q^{4k} + 1) g²`
+(`g = 4D − 2`), from Eisert Lemma 4.2 via the quantum Jensen–Shannon divergence and Virosztek's metric theorem. -/
 theorem edgeSum_le_midPsweep_mul (hL : 2 ≤ L) (hq : 1 ≤ q) (hpk : p + p' ≤ k) {σ : ℕ → Fin D × Fin 2}
     (hσ : IsBrickOrder D σ) {ρ : Matrix (PReg (L ^ D) q p p' × α) (PReg (L ^ D) q p p' × α) ℂ} (hρ : ρ.PosDef)
     (htr : ρ.trace.re = 1) (s : ℕ) :
@@ -380,7 +381,7 @@ theorem edgeSum_le_midPsweep_mul (hL : 2 ≤ L) (hq : 1 ≤ q) (hpk : p + p' ≤
   have h := sum_Drel_snakeEdge_brickworkSweep_le_vnEntropy p p' α hL hσ s hq hpk
     (posDef_brickState p p' α σ hρ s) (by rw [trace_brickState]; exact htr)
   rw [← brickState_succ] at h
-  rw [Drel_brickState_eq p p' α σ hρ htr, Drel_brickState_eq p p' α σ hρ htr, ← psweepBKM_eq_midPsweep]
+  rw [Drel_brickState_eq p p' α σ hρ htr, Drel_brickState_eq p p' α σ hρ htr, ← psweepJS_eq_midPsweep]
   have e : Rqc.vnEntropy (haarCE p p' α ρ) - Rqc.vnEntropy (brickState p p' α σ ρ s) -
       (Rqc.vnEntropy (haarCE p p' α ρ) - Rqc.vnEntropy (brickState p p' α σ ρ (s + 1))) =
       Rqc.vnEntropy (brickState p p' α σ ρ (s + 1)) - Rqc.vnEntropy (brickState p p' α σ ρ s) := by ring
@@ -390,14 +391,16 @@ theorem edgeSum_le_midPsweep_mul (hL : 2 ≤ L) (hq : 1 ≤ q) (hpk : p + p' ≤
 theorem midPsweep_pos (hq : 1 ≤ q) (hD : 1 ≤ D) : 0 < midPsweep D q k := by
   unfold midPsweep midG
   have hg : (0 : ℝ) < ((4 * D - 2 : ℕ) : ℝ) := by exact_mod_cast (by omega : 0 < 4 * D - 2)
-  have hq' : (0 : ℝ) < q := by exact_mod_cast (by omega : 0 < q)
-  positivity
+  have hq' : (0 : ℝ) < (q : ℝ) ^ (4 * k) + 1 := by
+    have : (0 : ℝ) < q := by exact_mod_cast (by omega : 0 < q)
+    positivity
+  exact mul_pos (mul_pos (by norm_num) hq') (pow_pos hg 2)
 
 /-- **Eisert Cor 4.5 on matrices, ordinary sector, large system.** For `2ℓ ≤ n` (`ℓ = midEll`, `n = L^D`),
 `p = 0 ∨ p' = 0`, `p + p' ≤ k`, `PathGapGe q k Δ` with `Δ > 0` (paths of ALL lengths), a brick order `σ`, and
 `N ≥ Nmid` sweeps: every `ρ ≻ 0` of trace one satisfies `D(ρ_N‖E ρ_N) ≤ midTmin k θ`, `ρ_N` the state after the
-brickwork of depth `2DN`. The sweep constant `midPsweep` comes from the BKM route for Eisert Lemma 4.2 and is
-expected to improve (Virosztek route: 16 q^{4k} g^2). -/
+brickwork of depth `2DN`. The sweep constant `midPsweep` is `16 (q^{4k} + 1) g²` (`g = 4D − 2`), from Eisert Lemma 4.2
+via the quantum Jensen–Shannon divergence and Virosztek's metric theorem. -/
 theorem Drel_brickState_le_large (hq : 2 ≤ q) (hk : 1 ≤ k) (hL : 2 ≤ L) (hD : 1 ≤ D) (hθ : 0 < θ)
     (hθ2 : θ ≤ 1 / 2) (hΔ : 0 < Δ) (hgap : PathGapGe q k Δ) (hn : 2 * midEll L D q k θ ≤ L ^ D)
     (hs : p = 0 ∨ p' = 0) (hpk : p + p' ≤ k) {σ : ℕ → Fin D × Fin 2} (hσ : IsBrickOrder D σ) {N : ℕ}
@@ -437,8 +440,8 @@ theorem Drel_brickState_le_large (hq : 2 ≤ q) (hk : 1 ≤ k) (hL : 2 ≤ L) (h
 
 /-- **Eisert Cor 4.5 on matrices, small system** (`n < 2ℓ`, `ℓ = midEll`, `n = L^D`), every sector `p + p' ≤ k`:
 with `PathGapGe q k Δ`, `Δ > 0` (paths of ALL lengths), a brick order `σ` and `N ≥ Nmid` sweeps, every `ρ ≻ 0` of
-trace one satisfies `D(ρ_N‖E ρ_N) ≤ midTmin k θ / 2`. The sweep constant `midPsweep` comes from the BKM route for
-Eisert Lemma 4.2 and is expected to improve (Virosztek route: 16 q^{4k} g^2). -/
+trace one satisfies `D(ρ_N‖E ρ_N) ≤ midTmin k θ / 2`. The sweep constant `midPsweep` is `16 (q^{4k} + 1) g²`
+(`g = 4D − 2`), from Eisert Lemma 4.2 via the quantum Jensen–Shannon divergence and Virosztek's metric theorem. -/
 theorem Drel_brickState_le_small (hq : 2 ≤ q) (hk : 1 ≤ k) (hL : 2 ≤ L) (hD : 1 ≤ D) (hθ : 0 < θ)
     (hθ2 : θ ≤ 1 / 2) (hΔ : 0 < Δ) (hgap : PathGapGe q k Δ) (hn : L ^ D < 2 * midEll L D q k θ)
     (hpk : p + p' ≤ k) {σ : ℕ → Fin D × Fin 2} (hσ : IsBrickOrder D σ) {N : ℕ} (hN : Nmid L D q k Δ θ ≤ N)

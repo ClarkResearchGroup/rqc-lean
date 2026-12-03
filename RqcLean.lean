@@ -4,6 +4,7 @@ import RqcLean.Analysis.ExpLog
 import RqcLean.Analysis.Gronwall
 import RqcLean.Analysis.Harmonic
 import RqcLean.Analysis.KL
+import RqcLean.Analysis.LogCosh
 import RqcLean.Analysis.LogTaylor
 import RqcLean.Analysis.MellinDeriv
 import RqcLean.Analysis.Moments
@@ -40,11 +41,14 @@ import RqcLean.Entropy.Chi2
 import RqcLean.Entropy.DPI
 import RqcLean.Entropy.Frenkel
 import RqcLean.Entropy.GapFactor
+import RqcLean.Entropy.JSBounds
+import RqcLean.Entropy.JSMetric
+import RqcLean.Entropy.JensenShannon
 import RqcLean.Entropy.NegTrace
 import RqcLean.Entropy.Pinching
 import RqcLean.Entropy.Pinsker
+import RqcLean.Entropy.SDivergence
 import RqcLean.Entropy.SectorDefect
-import RqcLean.Entropy.SweepProduction
 import RqcLean.Entropy.Tangent
 import RqcLean.Haar.Basic
 import RqcLean.Haar.Commutant
@@ -53,8 +57,6 @@ import RqcLean.Haar.DiagMoments
 import RqcLean.Haar.Index
 import RqcLean.Haar.MatrixIntegral
 import RqcLean.Haar.MixedCommutant
-import RqcLean.Haar.MixedDefect
-import RqcLean.Haar.MixedPairing
 import RqcLean.Haar.MixedTwirl11
 import RqcLean.Haar.PauliTwirl
 import RqcLean.Haar.Poincare.Coupling
@@ -65,7 +67,6 @@ import RqcLean.Haar.Poincare.Path
 import RqcLean.Haar.Poincare.ShortLog
 import RqcLean.Haar.Poincare.Smooth
 import RqcLean.Haar.RowDirichlet
-import RqcLean.Haar.SlotTwirl
 import RqcLean.Haar.Twirl1
 import RqcLean.Haar.Twirl2
 import RqcLean.Haar.Twirl2Operator
@@ -97,6 +98,7 @@ import RqcLean.Matrix.EntropyGrad
 import RqcLean.Matrix.Frame
 import RqcLean.Matrix.Frobenius
 import RqcLean.Matrix.Klein
+import RqcLean.Matrix.KyFan
 import RqcLean.Matrix.Loewner
 import RqcLean.Matrix.Log
 import RqcLean.Matrix.PartialTrace

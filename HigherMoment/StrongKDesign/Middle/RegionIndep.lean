@@ -22,8 +22,8 @@ the conjugate representations of the two sides have the same range of matrices, 
   gluing discharged; the only remaining hypothesis is the trajectory weight bound (Lemma 5.2).
 
 Throughout, `Δ` bounds the path gap for paths of ALL lengths (`PathGapGe q k Δ`), not just long ones. The sweep
-constant `midPsweep` (inside `midNord`) comes from the BKM route for Eisert Lemma 4.2 and is expected to improve
-(Virosztek route: 16 q^{4k} g^2).
+constant `midPsweep` (inside `midNord`) is `16 (q^{4k} + 1) g²` (`g = 4D − 2`), from Eisert Lemma 4.2 via the quantum
+Jensen–Shannon divergence and Virosztek's metric theorem.
 -/
 
 open Matrix
@@ -180,8 +180,9 @@ theorem indepGlue_regions (hq : 2 ≤ q) (hk : 1 ≤ k) (hL : 2 ≤ L) (hD : 1 �
 (`2 midEll ≤ L^D`), sector `(p, p')` with `p, p' ≥ 1`, `p + p' ≤ k`, `PathGapGe q k Δ`, `Δ > 0` (`Δ` bounds the
 gap of paths of ALL lengths): if the pairing weights of the blocks along the trajectory satisfy
 `re tr((1 − Q_{B_i}) ρ_{s+1}) ≤ w` (Eisert Lemma 5.2) with `96 k n log q · w ≤ midTmin k θ`, then
-`D(ρ_N‖E ρ_N) ≤ midTmin k θ` for `N ≥ midNord L D q k Δ θ`. The sweep constant `midPsweep` (inside `midNord`) comes
-from the BKM route for Eisert Lemma 4.2 and is expected to improve (Virosztek route: 16 q^{4k} g^2). -/
+`D(ρ_N‖E ρ_N) ≤ midTmin k θ` for `N ≥ midNord L D q k Δ θ`. The sweep constant `midPsweep` (inside `midNord`) is
+`16 (q^{4k} + 1) g²` (`g = 4D − 2`), from Eisert Lemma 4.2 via the quantum Jensen–Shannon divergence and Virosztek's
+metric theorem. -/
 theorem Drel_brickState_le_qsector_glued (hq : 2 ≤ q) (hk : 1 ≤ k) (hL : 2 ≤ L) (hD : 1 ≤ D) (hθ : 0 < θ)
     (hθ2 : θ ≤ 1 / 2) (hΔ : 0 < Δ) (hgap : PathGapGe q k Δ) (hn : 2 * midEll L D q k θ ≤ L ^ D)
     (hp : 1 ≤ p) (hp' : 1 ≤ p') (hpk : p + p' ≤ k) {σ : ℕ → Fin D × Fin 2} (hσ : IsBrickOrder D σ) {w : ℝ}

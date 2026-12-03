@@ -59,3 +59,10 @@ import StrongKDesign.Sandwich.Realize
 import StrongKDesign.Sandwich.Represent
 import StrongKDesign.Sanity
 import StrongKDesign.Segment
+import StrongKDesign.Tools.GapSlices
+import StrongKDesign.Tools.MixedDefect
+import StrongKDesign.Tools.MixedPairing
+import StrongKDesign.Tools.SectorDefect
+import StrongKDesign.Tools.SlotTwirl
+import StrongKDesign.Tools.SweepProduction
+import StrongKDesign.Tools.SweepProductionJS

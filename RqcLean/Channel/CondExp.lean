@@ -35,6 +35,10 @@ The inequality `D(E ρ‖E σ) ≤ D(ρ‖σ)` in (4.7) is data processing and i
 
 ## Other results
 
+* small CE facts: `isCondExp_linearMap_id` (the identity), `IsCondExp.map_mul_mul_of_fixed` (bimodularity over the
+  range), `IsCondExp.re_trace_sub_map_sq_le` (`id − E` contracts the Hilbert–Schmidt norm),
+  `IsCondExp.comp_of_comm` (two commuting CEs compose to a CE), `IsCondExp.comp_eq_of_comp_eq`
+  (`E ∘ F = F` implies `F ∘ E = F`);
 * `exists_pos_posSemidef_sub_smul_one_of_posDef`: `X ≻ 0 → ∃ r > 0, X − r ⪰ 0` (any finite index type);
 * twirl API: `inRepCommutant_groupTwirl` (the image is in the commutant), `groupTwirl_of_inRepCommutant`
   (the commutant is fixed), `groupTwirl_groupTwirl`, `groupTwirl_one`, `trace_groupTwirl`,
@@ -137,7 +141,73 @@ theorem Drel_eq_vnEntropy_sub (hE : IsCondExp E) {ρ : Matrix n n ℂ} (hρ : ρ
   rw [Matrix.mul_sub, trace_sub, Complex.sub_re, hE.trace_mul_of_fixed hlog ρ]
   ring
 
+/-- A CE is bimodular over its range: `E (A Y B) = A (E Y) B` when `E A = A` and `E B = B`. -/
+theorem map_mul_mul_of_fixed (hE : IsCondExp E) {A B : Matrix n n ℂ} (hA : E A = A) (hB : E B = B)
+    (Y : Matrix n n ℂ) : E (A * Y * B) = A * E Y * B := by
+  have h1 := hE.mul_right (A * Y) B
+  have h2 := hE.mul_left A Y
+  rw [hB] at h1
+  rw [hA] at h2
+  rw [h1, h2]
+
+/-- `id − E` contracts the Hilbert–Schmidt norm: `‖X − E X‖²_HS ≤ ‖X‖²_HS`. -/
+theorem re_trace_sub_map_sq_le (hE : IsCondExp E) (X : Matrix n n ℂ) :
+    ((X - E X)ᴴ * (X - E X)).trace.re ≤ 1 * (Xᴴ * X).trace.re := by
+  have h1 : (E Xᴴ * X).trace.re = (Xᴴ * E X).trace.re := congrArg Complex.re (hE.trace_mul _ _)
+  have h2 : (E Xᴴ * E X).trace.re = (Xᴴ * E X).trace.re := by
+    rw [hE.trace_mul, hE.idem]
+  have h3 : 0 ≤ (E Xᴴ * E X).trace.re := by
+    rw [hE.map_conjTranspose]
+    exact (Complex.nonneg_iff.mp (posSemidef_conjTranspose_mul_self (E X)).trace_nonneg).1
+  rw [conjTranspose_sub, ← hE.map_conjTranspose]
+  simp only [Matrix.sub_mul, Matrix.mul_sub, trace_sub, Complex.sub_re]
+  linarith
+
+/-- If `E ∘ F = F` for conditional expectations, then `F ∘ E = F` (Hilbert–Schmidt duality). -/
+theorem comp_eq_of_comp_eq {F : Matrix n n ℂ →ₗ[ℂ] Matrix n n ℂ} (hE : IsCondExp E)
+    (hF : IsCondExp F) (h : ∀ X, E (F X) = F X) (X : Matrix n n ℂ) : F (E X) = F X := by
+  rw [Matrix.ext_iff_trace_mul_right]
+  intro Y
+  rw [hF.trace_mul, hE.trace_mul, h, ← hF.trace_mul]
+
+/-- **The composition of two commuting conditional expectations is a conditional expectation.** -/
+theorem comp_of_comm {F : Matrix n n ℂ →ₗ[ℂ] Matrix n n ℂ} (hE : IsCondExp E) (hF : IsCondExp F)
+    (hc : ∀ X, E (F X) = F (E X)) : IsCondExp (E ∘ₗ F) where
+  idem X := by
+    simp only [LinearMap.comp_apply]
+    rw [← hc (F X), hF.idem, hE.idem]
+  map_one := by simp only [LinearMap.comp_apply, hF.map_one, hE.map_one]
+  map_conjTranspose X := by simp only [LinearMap.comp_apply, hF.map_conjTranspose, hE.map_conjTranspose]
+  posSemidef X hX := hE.posSemidef _ (hF.posSemidef _ hX)
+  mul_left A X := by
+    simp only [LinearMap.comp_apply]
+    have hB : F (E (F A)) = E (F A) := by rw [← hc, hF.idem]
+    calc E (F (E (F A) * X)) = E (F (F (E (F A)) * X)) := by rw [hB]
+      _ = E (F (E (F A)) * F X) := by rw [hF.mul_left]
+      _ = E (E (F A) * F X) := by rw [hB]
+      _ = E (F A) * E (F X) := hE.mul_left _ _
+  mul_right X B := by
+    simp only [LinearMap.comp_apply]
+    have hB : F (E (F B)) = E (F B) := by rw [← hc, hF.idem]
+    calc E (F (X * E (F B))) = E (F (X * F (E (F B)))) := by rw [hB]
+      _ = E (F X * F (E (F B))) := by rw [hF.mul_right]
+      _ = E (F X * E (F B)) := by rw [hB]
+      _ = E (F X) * E (F B) := hE.mul_right _ _
+  trace_mul X Y := by
+    simp only [LinearMap.comp_apply]
+    rw [hE.trace_mul, hF.trace_mul, hc]
+
 end IsCondExp
+
+/-- The identity map is a conditional expectation. -/
+theorem isCondExp_linearMap_id : IsCondExp (LinearMap.id : Matrix n n ℂ →ₗ[ℂ] Matrix n n ℂ) where
+  idem _ := rfl
+  map_one := rfl
+  map_conjTranspose _ := rfl
+  posSemidef _ h := h
+  mul_left _ _ := rfl
+  mul_right _ _ := rfl
+  trace_mul _ _ := rfl
 
 /-- **Pythagorean identity for the relative entropy.** If `tr(ρ' log ρ') = tr(ρ log ρ')` and
 `tr(ρ' log σ') = tr(ρ log σ')`, then `D(ρ‖σ') = D(ρ‖ρ') + D(ρ'‖σ')`. -/

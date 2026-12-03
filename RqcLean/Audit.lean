@@ -792,16 +792,7 @@ import RqcLean
 #print axioms Rqc.hsRe_avgMap_sub_le
 #print axioms Rqc.Drel_condExp_le_of_gap
 #print axioms Rqc.Drel_groupTwirl_le_of_gap
-#print axioms Rqc.sum_trace_sliceMap
-#print axioms Rqc.hsGap_of_slices
-#print axioms Rqc.ptSwap_kron_conj
--- Entropy/SweepProduction.lean (Eisert Lemma 4.2, BKM route) and Channel/TwirlCommute.lean
-#print axioms Rqc.sum_Drel_sweep_le
-#print axioms Rqc.sum_Drel_sweep_le_vnEntropy
-#print axioms Rqc.Drel_sweep_last_le
-#print axioms Rqc.Drel_sweep_last_le_of_later
-#print axioms Rqc.sum_Drel_sweep_le_of_overlap
-#print axioms Rqc.sum_Drel_sweep_le_vnEntropy_of_overlap
+-- Entropy/Chi2.lean, Channel/CondExp.lean, Analysis/Sums.lean (helpers of the sweep bound), Channel/TwirlCommute.lean
 #print axioms Rqc.bkm_sum_le
 #print axioms Rqc.IsCondExp.re_trace_sub_map_sq_le
 #print axioms Rqc.sum_sum_le_mul_sum_of_card_le
@@ -809,6 +800,22 @@ import RqcLean
 #print axioms Rqc.posSemidef_smul_groupTwirl_sub_of_le
 #print axioms Rqc.groupTwirl_comm_of_commute
 #print axioms Rqc.groupTwirl_eq_of_range
+-- Analysis/LogCosh, Matrix/KyFan, Entropy/{SDivergence, JSMetric, JSBounds}.lean
+-- (Sra, Ky Fan/Fiedler, Virosztek; tools for Eisert Lemma 4.2 by the Jensen-Shannon route)
+#print axioms Rqc.sqrt_log_cosh_add_le
+#print axioms Rqc.sqrt_sdivReal_triangle
+#print axioms Rqc.sum_eigenvalues₀_add_le
+#print axioms Rqc.prod_eigenvalues₀_add_le_det
+#print axioms Rqc.sdiv_nonneg
+#print axioms Rqc.sqrt_sdiv_triangle
+#print axioms Rqc.qjs_eq_trace
+#print axioms Rqc.qjs_eq_integral_sdiv
+#print axioms Rqc.sqrt_qjs_triangle_of_sdiv
+#print axioms Rqc.sqrt_qjs_triangle
+#print axioms Rqc.qjs_map_le_of_unital
+#print axioms Rqc.two_mul_qjs_le_Drel
+#print axioms Rqc.Drel_le_mul_qjs
+#print axioms Rqc.sqrt_qjs_le_sum_Ico
 -- Haar/Weingarten/{CycleSum, GluingForms, GluingRegion, Gluing}.lean (SHH Lemma 8 for qudits, upper CP half)
 #print axioms Rqc.Weingarten.sum_pow_numCycles
 #print axioms Rqc.Weingarten.glueGamma_le_exp
@@ -849,27 +856,11 @@ import RqcLean
 #print axioms Rqc.CPLe.ampConj
 #print axioms Rqc.Weingarten.regionTwirl_specE
 #print axioms Rqc.Weingarten.twBC_comp_twAB_cpLe_exp_spec
--- Wave 4: Haar/MixedPairing, Entropy/SectorDefect, Haar/SlotTwirl, Haar/MixedDefect (Eisert Lemmas 5.1, 5.3)
-#print axioms Rqc.Weingarten.posSemidef_pairSum_sub_pairKerCompl
-#print axioms Rqc.Weingarten.pairKerCompl_le_pairSum_div
-#print axioms Rqc.Weingarten.posSemidef_smul_pairKerCompl_sub_pairOp
-#print axioms Rqc.Weingarten.posSemidef_pairSum_sq_sub
-#print axioms Rqc.Weingarten.pairOp_mul_mixedPermOp_of_ne
+-- Wave 4: Entropy/SectorDefect.lean, Channel/CondExp.lean (tools for Eisert Lemma 5.3)
 #print axioms Rqc.Drel_le_log_of_posSemidef
 #print axioms Rqc.mul_cfc_eq_cfc_mul
 #print axioms Rqc.exists_posSemidef_lift
-#print axioms Rqc.Drel_condExp_sector_le
-#print axioms Rqc.Drel_condExp_sector_le'
-#print axioms Rqc.SectorDefectData.Drel_le
-#print axioms Rqc.SectorDefectData.pull
 #print axioms Rqc.IsCondExp.comp_of_comm
-#print axioms Rqc.isCondExp_indepCE
-#print axioms Rqc.indepCE_pairOp_kron_one
-#print axioms Rqc.posSemidef_smul_indepCE_sub
-#print axioms Rqc.exists_indepCE_compress
-#print axioms Rqc.sectorDefectData_mixedCE
-#print axioms Rqc.Drel_mixedCE_indepCE_le
-#print axioms Rqc.Drel_mixedCE_indepCE_le'
 -- Wave 4: Entropy/Pinching.lean (Eisert Lemma 6.2, (6.12)-(6.13)), Channel/PolarIsometry.lean (Lemma 6.1)
 #print axioms Rqc.posSemidef_pinch_sub
 #print axioms Rqc.mlog_mul_of_commute

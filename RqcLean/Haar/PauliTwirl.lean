@@ -16,6 +16,9 @@ It is the degree-two twirl `twirl2gι_eq` applied to `A ⊗ B` and contracted wi
   `b = c = b₀`, and `(D²−1)⁻¹ ∑_{r ≠ b₀} P r X (P r)†` for `b = c ≠ b₀`.
 * `entrywise_integral_lift_kron`: lifting such a twirl identity to `ι × κ` (`F u ⊗ₖ 1`), via the purely algebraic
   `kron_one_mul_mul_apply`.
+* Blocks `blk M a b` of a matrix on `n × α`: `blk_kron_one_mul`, `blk_mul_kron_one`, `blk_kron_one_mul_mul`
+  (`(A ⊗ 1) M (B ⊗ 1)` has blocks `A (blk M a b) B`), `blk_ext`, `ofBlk` (the matrix with given blocks),
+  `commute_kron_one_of_blk`; `sub_kronecker'`.
 -/
 
 open MeasureTheory Matrix
@@ -230,5 +233,58 @@ theorem entrywise_integral_lift_kron {Ω σ : Type*} [MeasurableSpace Ω] (μ : 
   simpa only [Matrix.of_apply, Matrix.sum_apply, Matrix.smul_apply, kron_one_mul_mul_apply] using this
 
 end Lift
+
+/-! ## Blocks of a matrix on `n × α` and products with `A ⊗ 1` -/
+
+section Blocks
+
+variable {n α : Type*} [Fintype n] [DecidableEq n] [Fintype α] [DecidableEq α]
+
+theorem sub_kronecker' {m k : Type*} (A B : Matrix m m ℂ) (C : Matrix k k ℂ) :
+    (A - B) ⊗ₖ C = A ⊗ₖ C - B ⊗ₖ C := by
+  ext x y
+  simp only [kroneckerMap_apply, Matrix.sub_apply, sub_mul]
+
+omit [DecidableEq n] in
+theorem blk_kron_one_mul (A : Matrix n n ℂ) (M : Matrix (n × α) (n × α) ℂ) (a b : α) :
+    blk ((A ⊗ₖ (1 : Matrix α α ℂ)) * M) a b = A * blk M a b := by
+  ext i j
+  simp only [blk, of_apply, mul_apply, kroneckerMap_apply, one_apply, Fintype.sum_prod_type]
+  refine Finset.sum_congr rfl fun k _ => ?_
+  rw [Finset.sum_eq_single a (fun c _ hc => by simp [Ne.symm hc]) (by simp)]
+  simp
+
+omit [DecidableEq n] in
+theorem blk_mul_kron_one (A : Matrix n n ℂ) (M : Matrix (n × α) (n × α) ℂ) (a b : α) :
+    blk (M * (A ⊗ₖ (1 : Matrix α α ℂ))) a b = blk M a b * A := by
+  ext i j
+  simp only [blk, of_apply, mul_apply, kroneckerMap_apply, one_apply, Fintype.sum_prod_type]
+  refine Finset.sum_congr rfl fun k _ => ?_
+  rw [Finset.sum_eq_single b (fun c _ hc => by simp [hc]) (by simp)]
+  simp
+
+omit [Fintype n] [DecidableEq n] [Fintype α] [DecidableEq α] in
+theorem blk_ext {M N : Matrix (n × α) (n × α) ℂ} (h : ∀ a b, blk M a b = blk N a b) : M = N := by
+  ext ⟨i, a⟩ ⟨j, b⟩
+  have := congrArg (fun X : Matrix n n ℂ => X i j) (h a b)
+  simpa [blk] using this
+
+/-- The matrix with blocks `f a b`. -/
+def ofBlk (f : α → α → Matrix n n ℂ) : Matrix (n × α) (n × α) ℂ := Matrix.of fun x y => f x.2 y.2 x.1 y.1
+
+omit [Fintype n] [DecidableEq n] [Fintype α] [DecidableEq α] in
+theorem blk_ofBlk (f : α → α → Matrix n n ℂ) (a b : α) : blk (ofBlk f) a b = f a b := rfl
+
+omit [DecidableEq n] in
+theorem commute_kron_one_of_blk {A : Matrix n n ℂ} {M : Matrix (n × α) (n × α) ℂ}
+    (h : ∀ a b, Commute A (blk M a b)) : Commute (A ⊗ₖ (1 : Matrix α α ℂ)) M :=
+  blk_ext fun a b => by rw [blk_kron_one_mul, blk_mul_kron_one]; exact h a b
+
+omit [DecidableEq n] in
+theorem blk_kron_one_mul_mul (A B : Matrix n n ℂ) (M : Matrix (n × α) (n × α) ℂ) (a b : α) :
+    blk ((A ⊗ₖ (1 : Matrix α α ℂ)) * M * (B ⊗ₖ (1 : Matrix α α ℂ))) a b = A * blk M a b * B := by
+  rw [blk_mul_kron_one, blk_kron_one_mul]
+
+end Blocks
 
 end Rqc

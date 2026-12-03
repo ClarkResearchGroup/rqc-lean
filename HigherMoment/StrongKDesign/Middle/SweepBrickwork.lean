@@ -1,17 +1,17 @@
 import RqcLean.Channel.TwirlCommute
-import RqcLean.Entropy.SweepProduction
+import StrongKDesign.Tools.SweepProductionJS
 import StrongKDesign.Middle.LawCE
 import StrongKDesign.Middle.Snake
 
 /-!
-# Entropy produced by a brickwork sweep (Eisert Lemma 4.2 on brickwork, BKM route)
+# Entropy produced by a brickwork sweep (Eisert Lemma 4.2 on brickwork, Jensen–Shannon route)
 
 Roadmap `Notes/plans/ROADMAP_no_hypotheses.md`, milestone P6; Eisert notes (`Notes/strong_designs_lattice_rewrite.pdf`)
 Lemma 4.2. Notation of `StrongKDesign/Middle/LawCE.lean`: on the parallel register `PReg n q p p' × α` of the sector
 `(p, p')` with reference `α`, `gateCE p p' α e` is the twirl over a Haar gate on the edge `e`, and
 `chanList p p' α B` is the composition of the gate twirls along the edge list `B` (head first).
 
-We instantiate the abstract sweep bound `Rqc.sum_Drel_sweep_le_of_overlap` (`RqcLean/Entropy/SweepProduction.lean`)
+We instantiate the abstract sweep bound `sum_Drel_sweep_le_of_overlap_js` (`StrongKDesign/Tools/SweepProductionJS.lean`)
 with the gate CEs `F_j = gateCE p p' α B[j]` (`gateSeq`). Its two inputs:
 
 * **Index constant `c = q^{4k}`** (`posSemidef_smul_gateCE_sub`): `X ≤ q^{4k} E_e X` for `X ⪰ 0`, when
@@ -23,24 +23,24 @@ with the gate CEs `F_j = gateCE p p' α B[j]` (`gateSeq`). Its two inputs:
 * **Overlap `g`**: gates on edges that share no site commute (`embedGate_comm_of_not_touches`), hence so do their
   twirls (`gateCE_comm_of_not_touches`, through `Rqc.groupTwirl_comm_of_commute`). In a `g`-sweep (`IsGSweep g B`,
   `StrongKDesign/Hyp.lean`) each gate shares a site with at most `g` later and at most `g` earlier gates, which are
-  the two one-sided overlap hypotheses of `Rqc.sum_Drel_sweep_le_of_overlap`.
+  the two one-sided overlap hypotheses of `sum_Drel_sweep_le_of_overlap_js`.
 
 ## Main results
 
 * `sum_Drel_gateSweep_le_vnEntropy`: for a `g`-sweep `B`, `p + p' ≤ k`, `q ≥ 1` and a positive definite state `ρ`,
-  `Σ_{i<|B|} D(ρ_B‖E_{B_i} ρ_B) ≤ 2 g² (q^{4k})^{g+1} (S(ρ_B) − S(ρ))`, with `ρ_B = chanList p p' α B ρ`;
+  `Σ_{i<|B|} D(ρ_B‖E_{B_i} ρ_B) ≤ 16 (q^{4k} + 1) g² (S(ρ_B) − S(ρ))`, with `ρ_B = chanList p p' α B ρ`;
   `sum_Drel_gateSweep_le` is the form with `Σ_j D(ρ_j‖E_{B_j} ρ_j)` on the right.
-* `psweepBKM D q k = 2 (4D − 2)² (q^{4k})^{4D−1}`: the constant `Psweep` of roadmap §2 in its BKM-fallback form
-  `2 g² (q^{4k})^{g+1}` at the brickwork overlap `g = 4D − 2` (`psweepBKM_eq`).
+* `psweepJS D q k = 16 (q^{4k} + 1) (4D − 2)²`: the constant `Psweep` of roadmap §2, `16 (q^{4k} + 1) g²` at the
+  brickwork overlap `g = 4D − 2` (`psweepJS_eq`).
 * `sum_Drel_snakeEdge_brickworkSweep_le_vnEntropy`: the same bound for the twirls of the `L^D − 1` snake edges,
-  `Σ_j D(ρ_B‖E_{snake edge j} ρ_B) ≤ psweepBKM D q k · (S(ρ_B) − S(ρ))` for `B = period L D σ s`, through
+  `Σ_j D(ρ_B‖E_{snake edge j} ρ_B) ≤ psweepJS D q k · (S(ρ_B) − S(ρ))` for `B = period L D σ s`, through
   `sum_Drel_snakeEdge_le` (each snake edge is fired by the sweep, distinct snake edges by distinct gates) and
   `gateCE_revEdge` (the gate twirl does not depend on the orientation of the edge).
 * `sum_Drel_brickworkSweep_le_vnEntropy`: every brickwork sweep (`period L D σ s`, which fires every snake edge,
-  `period_isGSweep_snake`) satisfies the bound with constant `psweepBKM D q k`.
+  `period_isGSweep_snake`) satisfies the bound with constant `psweepJS D q k`.
 
-The constant `psweepBKM` comes from the BKM route for Eisert Lemma 4.2 and is expected to improve (Virosztek route:
-16 q^{4k} g^2).
+The constant comes from Eisert Lemma 4.2 proved through the quantum Jensen–Shannon divergence and Virosztek's theorem
+that `√JS` is a metric (`sum_Drel_sweep_le_of_overlap_js`, `StrongKDesign/Tools/SweepProductionJS.lean`).
 
 Also: `gateSeq` (the gate CEs of `B` as a sequence, the identity beyond `|B|`), `sweepState_gateSeq`
 (`sweepState (gateSeq B) ρ |B| = chanList B ρ`), `isCondExp_gateSeq`, `card_later_sweepNonComm_le`,
@@ -269,14 +269,14 @@ omit [Fintype α] [DecidableEq α] in
 /-- Shifting a sweep by one step. -/
 theorem sweepState_succ_eq {ι : Type*} [Fintype ι] [DecidableEq ι]
     (F : ℕ → Matrix ι ι ℂ →ₗ[ℂ] Matrix ι ι ℂ) (ρ : Matrix ι ι ℂ) (m : ℕ) :
-    Rqc.sweepState F ρ (m + 1) = Rqc.sweepState (fun j => F (j + 1)) (F 0 ρ) m := by
+    sweepState F ρ (m + 1) = sweepState (fun j => F (j + 1)) (F 0 ρ) m := by
   induction m with
   | zero => rfl
   | succ m ih => exact congrArg (F (m + 1)) ih
 
 /-- The sweep of the gate CEs of `B` ends in `chanList B ρ`. -/
 theorem sweepState_gateSeq (B : List (Edge n)) (ρ : Matrix (PReg n q p p' × α) (PReg n q p p' × α) ℂ) :
-    Rqc.sweepState (gateSeq p p' α B) ρ B.length = chanList p p' α B ρ := by
+    sweepState (gateSeq p p' α B) ρ B.length = chanList p p' α B ρ := by
   induction B generalizing ρ with
   | nil => rfl
   | cons e B ih =>
@@ -291,17 +291,17 @@ theorem gateSeq_comm {B : List (Edge n)} {i j : ℕ} (hi : i < B.length) (hj : j
   exact gateCE_comm_of_not_touches p p' α hT X
 
 theorem touches_of_mem_sweepNonComm {B : List (Edge n)} {i j : ℕ} (hi : i < B.length)
-    (hj : j ∈ Rqc.sweepNonComm (gateSeq (q := q) p p' α B) B.length i) :
+    (hj : j ∈ sweepNonComm (gateSeq (q := q) p p' α B) B.length i) :
     ∃ hj' : j < B.length, Touches B[i] B[j] := by
-  rw [Rqc.mem_sweepNonComm] at hj
+  rw [mem_sweepNonComm] at hj
   refine ⟨hj.1, ?_⟩
   by_contra hT
   exact hj.2 (gateSeq_comm p p' α hi hj.1 hT)
 
 /-- In a `g`-sweep, each gate CE fails to commute with at most `g` later ones. -/
 theorem card_later_sweepNonComm_le {g : ℕ} {B : List (Edge n)} (hB : IsGSweep g B) {i : ℕ} (hi : i < B.length) :
-    ((Rqc.sweepNonComm (gateSeq (q := q) p p' α B) B.length i).filter (i < ·)).card ≤ g := by
-  have hsub : (Rqc.sweepNonComm (gateSeq (q := q) p p' α B) B.length i).filter (i < ·) ⊆
+    ((sweepNonComm (gateSeq (q := q) p p' α B) B.length i).filter (i < ·)).card ≤ g := by
+  have hsub : (sweepNonComm (gateSeq (q := q) p p' α B) B.length i).filter (i < ·) ⊆
       (Finset.univ.filter fun j : Fin B.length =>
         (⟨i, hi⟩ : Fin B.length) < j ∧ Touches (B.get ⟨i, hi⟩) (B.get j)).map Fin.valEmbedding := by
     intro j hj
@@ -316,8 +316,8 @@ theorem card_later_sweepNonComm_le {g : ℕ} {B : List (Edge n)} (hB : IsGSweep 
 /-- In a `g`-sweep, each gate CE fails to commute with at most `g` earlier ones. -/
 theorem card_earlier_sweepNonComm_le {g : ℕ} {B : List (Edge n)} (hB : IsGSweep g B) {j : ℕ}
     (hj : j < B.length) :
-    ((Rqc.sweepNonComm (gateSeq (q := q) p p' α B) B.length j).filter (· < j)).card ≤ g := by
-  have hsub : (Rqc.sweepNonComm (gateSeq (q := q) p p' α B) B.length j).filter (· < j) ⊆
+    ((sweepNonComm (gateSeq (q := q) p p' α B) B.length j).filter (· < j)).card ≤ g := by
+  have hsub : (sweepNonComm (gateSeq (q := q) p p' α B) B.length j).filter (· < j) ⊆
       (Finset.univ.filter fun i : Fin B.length =>
         i < (⟨j, hj⟩ : Fin B.length) ∧ Touches (B.get ⟨j, hj⟩) (B.get i)).map Fin.valEmbedding := by
     intro i hi
@@ -329,36 +329,32 @@ theorem card_earlier_sweepNonComm_le {g : ℕ} {B : List (Edge n)} (hB : IsGSwee
   rw [Finset.card_map]
   exact (hB.2 ⟨j, hj⟩).2
 
-/-- **Eisert Lemma 4.2 for a `g`-sweep of gates, sum form (BKM route).** For a `g`-sweep `B`, `p + p' ≤ k`,
+/-- **Eisert Lemma 4.2 for a `g`-sweep of gates, sum form (Jensen–Shannon route).** For a `g`-sweep `B`, `p + p' ≤ k`,
 `q ≥ 1` and `ρ ≻ 0`, with `ρ_j = sweepState (gateSeq B) ρ j` (so `ρ_{|B|} = chanList B ρ`):
-`Σ_{i<|B|} D(ρ_{|B|}‖E_{B_i} ρ_{|B|}) ≤ 2 g² (q^{4k})^{g+1} Σ_{j<|B|} D(ρ_j‖E_{B_j} ρ_j)`.
-This constant comes from the BKM route for Eisert Lemma 4.2 and is expected to improve (Virosztek route:
-16 q^{4k} g^2). -/
+`Σ_{i<|B|} D(ρ_{|B|}‖E_{B_i} ρ_{|B|}) ≤ 16 (q^{4k} + 1) g² Σ_{j<|B|} D(ρ_j‖E_{B_j} ρ_j)`. -/
 theorem sum_Drel_gateSweep_le {g k : ℕ} (hq : 1 ≤ q) (hk : p + p' ≤ k) {B : List (Edge n)} (hB : IsGSweep g B)
     {ρ : Matrix (PReg n q p p' × α) (PReg n q p p' × α) ℂ} (hρ : ρ.PosDef) :
     ∑ i ∈ Finset.range B.length, Rqc.Drel (chanList p p' α B ρ) (gateSeq p p' α B i (chanList p p' α B ρ)) ≤
-      Rqc.sweepConst g ((q : ℝ) ^ (4 * k)) * ∑ j ∈ Finset.range B.length,
-        Rqc.Drel (Rqc.sweepState (gateSeq p p' α B) ρ j)
-          (gateSeq p p' α B j (Rqc.sweepState (gateSeq p p' α B) ρ j)) := by
+      sweepConstJS g ((q : ℝ) ^ (4 * k)) * ∑ j ∈ Finset.range B.length,
+        Rqc.Drel (sweepState (gateSeq p p' α B) ρ j)
+          (gateSeq p p' α B j (sweepState (gateSeq p p' α B) ρ j)) := by
   rw [← sweepState_gateSeq p p' α B ρ]
-  refine Rqc.sum_Drel_sweep_le_of_overlap _ (fun j _ => isCondExp_gateSeq p p' α B j)
+  refine sum_Drel_sweep_le_of_overlap_js _ (fun j _ => isCondExp_gateSeq p p' α B j)
     (one_le_pow₀ (by exact_mod_cast hq)) (fun j hj X hX => ?_) (fun i hi => card_later_sweepNonComm_le p p' α hB hi)
     (fun j hj => card_earlier_sweepNonComm_le p p' α hB hj) hρ
   rw [gateSeq_of_lt p p' α hj]
   exact posSemidef_smul_gateCE_sub p p' α hq hk _ hX
 
-/-- **Eisert Lemma 4.2 (4.11) for a `g`-sweep of gates (BKM route).** For a `g`-sweep `B`, `p + p' ≤ k`, `q ≥ 1`
-and a positive definite state `ρ`, with `ρ_B = chanList p p' α B ρ`:
-`Σ_{i<|B|} D(ρ_B‖E_{B_i} ρ_B) ≤ 2 g² (q^{4k})^{g+1} (S(ρ_B) − S(ρ))`.
-This constant comes from the BKM route for Eisert Lemma 4.2 and is expected to improve (Virosztek route:
-16 q^{4k} g^2). -/
+/-- **Eisert Lemma 4.2 (4.11) for a `g`-sweep of gates (Jensen–Shannon route).** For a `g`-sweep `B`,
+`p + p' ≤ k`, `q ≥ 1` and a positive definite state `ρ`, with `ρ_B = chanList p p' α B ρ`:
+`Σ_{i<|B|} D(ρ_B‖E_{B_i} ρ_B) ≤ 16 (q^{4k} + 1) g² (S(ρ_B) − S(ρ))`. -/
 theorem sum_Drel_gateSweep_le_vnEntropy {g k : ℕ} (hq : 1 ≤ q) (hk : p + p' ≤ k) {B : List (Edge n)}
     (hB : IsGSweep g B) {ρ : Matrix (PReg n q p p' × α) (PReg n q p p' × α) ℂ} (hρ : ρ.PosDef)
     (htr : ρ.trace.re = 1) :
     ∑ i ∈ Finset.range B.length, Rqc.Drel (chanList p p' α B ρ) (gateSeq p p' α B i (chanList p p' α B ρ)) ≤
-      Rqc.sweepConst g ((q : ℝ) ^ (4 * k)) * (Rqc.vnEntropy (chanList p p' α B ρ) - Rqc.vnEntropy ρ) := by
+      sweepConstJS g ((q : ℝ) ^ (4 * k)) * (Rqc.vnEntropy (chanList p p' α B ρ) - Rqc.vnEntropy ρ) := by
   rw [← sweepState_gateSeq p p' α B ρ]
-  refine Rqc.sum_Drel_sweep_le_vnEntropy_of_overlap _ (fun j _ => isCondExp_gateSeq p p' α B j)
+  refine sum_Drel_sweep_le_vnEntropy_of_overlap_js _ (fun j _ => isCondExp_gateSeq p p' α B j)
     (one_le_pow₀ (by exact_mod_cast hq)) (fun j hj X hX => ?_) (fun i hi => card_later_sweepNonComm_le p p' α hB hi)
     (fun j hj => card_earlier_sweepNonComm_le p p' α hB hj) hρ htr
   rw [gateSeq_of_lt p p' α hj]
@@ -368,29 +364,25 @@ end Sweep
 
 /-! ## Brickwork -/
 
-/-- **The sweep constant of brickwork** (roadmap §2 `Psweep`, BKM fallback): `2 g² (q^{4k})^{g+1}` at the
-brickwork overlap `g = 4D − 2`.
-This constant comes from the BKM route for Eisert Lemma 4.2 and is expected to improve (Virosztek route:
-16 q^{4k} g^2). -/
-def psweepBKM (D q k : ℕ) : ℝ := Rqc.sweepConst (4 * D - 2) ((q : ℝ) ^ (4 * k))
+/-- **The sweep constant of brickwork** (roadmap §2 `Psweep`): `16 (q^{4k} + 1) g²` at the
+brickwork overlap `g = 4D − 2`. -/
+def psweepJS (D q k : ℕ) : ℝ := sweepConstJS (4 * D - 2) ((q : ℝ) ^ (4 * k))
 
-theorem psweepBKM_eq (D q k : ℕ) :
-    psweepBKM D q k = 2 * ((4 * D - 2 : ℕ) : ℝ) ^ 2 * ((q : ℝ) ^ (4 * k)) ^ (4 * D - 2 + 1) := rfl
+theorem psweepJS_eq (D q k : ℕ) :
+    psweepJS D q k = 16 * ((q : ℝ) ^ (4 * k) + 1) * ((4 * D - 2 : ℕ) : ℝ) ^ 2 := rfl
 
-/-- **Eisert Lemma 4.2 on brickwork (BKM route).** Every brickwork sweep `period L D σ s` (a `(4D − 2)`-sweep
-that fires every snake edge, `period_isGSweep_snake`) produces entropy at the rate `psweepBKM D q k`: for
+/-- **Eisert Lemma 4.2 on brickwork (Jensen–Shannon route).** Every brickwork sweep `period L D σ s` (a `(4D − 2)`-sweep
+that fires every snake edge, `period_isGSweep_snake`) produces entropy at the rate `psweepJS D q k`: for
 `p + p' ≤ k`, `q ≥ 1` and a positive definite state `ρ` on the parallel register of the `L^D` sites, with
 `B = period L D σ s` and `ρ_B = chanList p p' α B ρ`,
-`Σ_{i<|B|} D(ρ_B‖E_{B_i} ρ_B) ≤ psweepBKM D q k · (S(ρ_B) − S(ρ))`.
-This constant comes from the BKM route for Eisert Lemma 4.2 and is expected to improve (Virosztek route:
-16 q^{4k} g^2). -/
+`Σ_{i<|B|} D(ρ_B‖E_{B_i} ρ_B) ≤ psweepJS D q k · (S(ρ_B) − S(ρ))`. -/
 theorem sum_Drel_brickworkSweep_le_vnEntropy {L D q k : ℕ} (p p' : ℕ) (α : Type*) [Fintype α] [DecidableEq α]
     (hL : 2 ≤ L) {σ : ℕ → Fin D × Fin 2} (hσ : IsBrickOrder D σ) (s : ℕ) (hq : 1 ≤ q) (hk : p + p' ≤ k)
     {ρ : Matrix (PReg (L ^ D) q p p' × α) (PReg (L ^ D) q p p' × α) ℂ} (hρ : ρ.PosDef) (htr : ρ.trace.re = 1) :
     ∑ i ∈ Finset.range (period L D σ s).length,
         Rqc.Drel (chanList p p' α (period L D σ s) ρ)
           (gateSeq p p' α (period L D σ s) i (chanList p p' α (period L D σ s) ρ)) ≤
-      psweepBKM D q k * (Rqc.vnEntropy (chanList p p' α (period L D σ s) ρ) - Rqc.vnEntropy ρ) :=
+      psweepJS D q k * (Rqc.vnEntropy (chanList p p' α (period L D σ s) ρ) - Rqc.vnEntropy ρ) :=
   sum_Drel_gateSweep_le_vnEntropy p p' α hq hk (period_isGSweep_snake hL hσ s).1 hρ htr
 
 /-! ## Orientation of an edge, and the snake edges of a brickwork sweep -/
@@ -495,19 +487,17 @@ theorem sum_Drel_snakeEdge_le {L D q : ℕ} {σ : ℕ → Fin D × Fin 2} (hσ :
         obtain ⟨j, -, rfl⟩ := Finset.mem_image.1 hi
         exact Finset.mem_range.2 (hidx j)
 
-/-- **Eisert Lemma 4.2 on brickwork along the snake path (BKM route).** For every brickwork sweep
+/-- **Eisert Lemma 4.2 on brickwork along the snake path (Jensen–Shannon route).** For every brickwork sweep
 `B = period L D σ s`, `p + p' ≤ k`, `q ≥ 1` and a positive definite state `ρ` on the parallel register of the `L^D`
 sites, with `ρ_B = chanList p p' α B ρ`, the relative entropies to the twirls of the `L^D − 1` snake edges satisfy
-`Σ_j D(ρ_B‖E_{snake edge j} ρ_B) ≤ psweepBKM D q k · (S(ρ_B) − S(ρ))`,
-`psweepBKM D q k = 2 (4D − 2)² (q^{4k})^{4D−1}`.
-This constant comes from the BKM route for Eisert Lemma 4.2 and is expected to improve (Virosztek route:
-16 q^{4k} g^2). -/
+`Σ_j D(ρ_B‖E_{snake edge j} ρ_B) ≤ psweepJS D q k · (S(ρ_B) − S(ρ))`,
+`psweepJS D q k = 16 (q^{4k} + 1) (4D − 2)²`. -/
 theorem sum_Drel_snakeEdge_brickworkSweep_le_vnEntropy {L D q k : ℕ} (hL : 2 ≤ L) {σ : ℕ → Fin D × Fin 2}
     (hσ : IsBrickOrder D σ) (s : ℕ) (hq : 1 ≤ q) (hk : p + p' ≤ k)
     {ρ : Matrix (PReg (L ^ D) q p p' × α) (PReg (L ^ D) q p p' × α) ℂ} (hρ : ρ.PosDef) (htr : ρ.trace.re = 1) :
     ∑ j : Fin (L ^ D - 1), Rqc.Drel (chanList p p' α (period L D σ s) ρ)
         (gateCE p p' α (snakeEdge L D j (by omega)) (chanList p p' α (period L D σ s) ρ)) ≤
-      psweepBKM D q k * (Rqc.vnEntropy (chanList p p' α (period L D σ s) ρ) - Rqc.vnEntropy ρ) :=
+      psweepJS D q k * (Rqc.vnEntropy (chanList p p' α (period L D σ s) ρ) - Rqc.vnEntropy ρ) :=
   (sum_Drel_snakeEdge_le p p' α hσ s (posDef_chanList p p' α _ hρ) (by rw [trace_chanList]; exact htr)).trans
     (sum_Drel_brickworkSweep_le_vnEntropy p p' α hL hσ s hq hk hρ htr)
 

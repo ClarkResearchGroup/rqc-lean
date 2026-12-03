@@ -200,8 +200,8 @@ theorem PairDominated.mono (hq : 1 ≤ q) {B : Finset (Fin n)} {c c' : ℝ}
 /-- **Lemma 5.1 for the local pairing projection** `P_B = localPairProj B (r + 1) (r' + 1) α`:
 `P_B ≤ α_h⁻¹ Σ_{ij} Ω_{ij,B}`, `h = q^{|B|}`, `α_h = pairAlpha h (r + 1) (r' + 1) > 0`. -/
 theorem pairDominated_localPairProj (hq : 1 ≤ q) (B : Finset (Fin n))
-    (hα : 0 < Rqc.Weingarten.pairAlpha (q ^ B.card) (r + 1) (r' + 1)) :
-    PairDominated α B (Rqc.Weingarten.pairAlpha (q ^ B.card) (r + 1) (r' + 1))⁻¹
+    (hα : 0 < pairAlpha (q ^ B.card) (r + 1) (r' + 1)) :
+    PairDominated α B (pairAlpha (q ^ B.card) (r + 1) (r' + 1))⁻¹
       (localPairProj (q := q) B (r + 1) (r' + 1) α) :=
   pairDominated_of_compat (pow_pos (by omega) _) hα
     (bridgePairCompat_regionEquiv B (pow_pos (by omega) _) (regionFinEquiv B))
@@ -219,8 +219,8 @@ variable {n q r r' : ℕ}
 `PairWeightLe n q r r' B (List.ofFn S) (α_h⁻¹ (r + 1)(r' + 1)(h⁻² + η))`. -/
 theorem pairWeightLe_of_parErrLe (hq : 2 ≤ q) (hn : 1 ≤ n) (B : Finset (Fin n)) {a : ℕ} (S : Fin a → Edge n)
     {η : ℝ} (hS : ParErrLe (lawAvg (q := q) S) 1 1 η)
-    (hα : 0 < Rqc.Weingarten.pairAlpha (q ^ B.card) (r + 1) (r' + 1)) :
-    PairWeightLe n q r r' B (List.ofFn S) ((Rqc.Weingarten.pairAlpha (q ^ B.card) (r + 1) (r' + 1))⁻¹ *
+    (hα : 0 < pairAlpha (q ^ B.card) (r + 1) (r' + 1)) :
+    PairWeightLe n q r r' B (List.ofFn S) ((pairAlpha (q ^ B.card) (r + 1) (r' + 1))⁻¹ *
       (((r : ℝ) + 1) * ((r' : ℝ) + 1) * (1 / ((q : ℝ) ^ B.card) ^ 2 + η))) := by
   intro α _ _ ρ hρ hQ
   exact proj_weight_le_of_Q hq hn B S hS (inv_nonneg.2 hα.le)
@@ -230,9 +230,9 @@ theorem pairWeightLe_of_parErrLe (hq : 2 ≤ q) (hn : 1 ≤ n) (B : Finset (Fin 
 `List.ofFn W ++ brickwork L D (2 D s) σ` of `MixedInputs`. -/
 theorem pairWeightLe_of_mErrLe {L D : ℕ} (hq : 2 ≤ q) (hn : 1 ≤ L ^ D) (B : Finset (Fin (L ^ D))) {a : ℕ}
     (W : Fin a → Edge (L ^ D)) {η : ℝ} (hW : MErrLe (q := q) W η) (σ : ℕ → Fin D × Fin 2) (s : ℕ)
-    (hα : 0 < Rqc.Weingarten.pairAlpha (q ^ B.card) (r + 1) (r' + 1)) :
+    (hα : 0 < pairAlpha (q ^ B.card) (r + 1) (r' + 1)) :
     PairWeightLe (L ^ D) q r r' B (List.ofFn W ++ brickwork L D (2 * D * s) σ)
-      ((Rqc.Weingarten.pairAlpha (q ^ B.card) (r + 1) (r' + 1))⁻¹ *
+      ((pairAlpha (q ^ B.card) (r + 1) (r' + 1))⁻¹ *
         (((r : ℝ) + 1) * ((r' : ℝ) + 1) * (1 / ((q : ℝ) ^ B.card) ^ 2 + η))) := by
   have e : List.ofFn W ++ brickwork L D (2 * D * s) σ =
       List.ofFn (cat W (brickwork L D (2 * D * s) σ).get) := by
@@ -279,9 +279,9 @@ theorem qsector_weight_le_regions (hq : 2 ≤ q) (hk : 1 ≤ k) (hL : 2 ≤ L) (
       linarith
     exact_mod_cast hk2.trans (h2k.trans hpow)
   have hαh := pairAlpha_ge_half hhb
-  have hα0 : 0 < Rqc.Weingarten.pairAlpha (q ^ (blockSites L D (midEll L D q k θ) i').card) (r + 1) (r' + 1) := by
+  have hα0 : 0 < pairAlpha (q ^ (blockSites L D (midEll L D q k θ) i').card) (r + 1) (r' + 1) := by
     linarith
-  have hinv : (Rqc.Weingarten.pairAlpha (q ^ (blockSites L D (midEll L D q k θ) i').card) (r + 1) (r' + 1))⁻¹ ≤ 2 := by
+  have hinv : (pairAlpha (q ^ (blockSites L D (midEll L D q k θ) i').card) (r + 1) (r' + 1))⁻¹ ≤ 2 := by
     rw [inv_le_comm₀ hα0 (by norm_num)]; linarith
   exact (pairDominated_localPairProj (α := α) (by omega) _ hα0).mono (by omega) hinv
 
@@ -323,10 +323,10 @@ theorem pairWeightLe_coherence :
       linarith
     exact_mod_cast hk2.trans (h2k.trans hpow)
   have hαh := pairAlpha_ge_half hhb
-  have hα0 : 0 < Rqc.Weingarten.pairAlpha (q ^ (pathSites L D 0 (2 * midEll L D q k θ)).card) (r + 1) (r' + 1) := by
+  have hα0 : 0 < pairAlpha (q ^ (pathSites L D 0 (2 * midEll L D q k θ)).card) (r + 1) (r' + 1) := by
     linarith
   refine (pairWeightLe_of_mErrLe hq hn1 _ W hW σ s hα0).mono ?_
-  have hinv : (Rqc.Weingarten.pairAlpha (q ^ (pathSites L D 0 (2 * midEll L D q k θ)).card) (r + 1) (r' + 1))⁻¹
+  have hinv : (pairAlpha (q ^ (pathSites L D 0 (2 * midEll L D q k θ)).card) (r + 1) (r' + 1))⁻¹
       ≤ 2 := by
     rw [inv_le_comm₀ hα0 (by norm_num)]; linarith
   have hη0 : 0 ≤ etaMid L D q k θ := (etaMid_pos hq hk hL hθ).le
@@ -336,7 +336,7 @@ theorem pairWeightLe_coherence :
   have hpairs := two_mul_pairs_le (k := k) hpk
   have hnn : 0 ≤ ((r : ℝ) + 1) * ((r' : ℝ) + 1) * (1 / ((q : ℝ) ^ midEll L D q k θ) ^ 4 + etaMid L D q k θ) := by
     positivity
-  calc (Rqc.Weingarten.pairAlpha (q ^ (pathSites L D 0 (2 * midEll L D q k θ)).card) (r + 1) (r' + 1))⁻¹ *
+  calc (pairAlpha (q ^ (pathSites L D 0 (2 * midEll L D q k θ)).card) (r + 1) (r' + 1))⁻¹ *
         (((r : ℝ) + 1) * ((r' : ℝ) + 1) * (1 / ((q : ℝ) ^ midEll L D q k θ) ^ 4 + etaMid L D q k θ))
       ≤ 2 * (((r : ℝ) + 1) * ((r' : ℝ) + 1) * (1 / ((q : ℝ) ^ midEll L D q k θ) ^ 4 + etaMid L D q k θ)) :=
         mul_le_mul_of_nonneg_right hinv hnn

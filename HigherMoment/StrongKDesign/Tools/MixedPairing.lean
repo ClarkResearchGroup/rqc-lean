@@ -44,7 +44,9 @@ open scoped Kronecker
 
 noncomputable section
 
-namespace Rqc.Weingarten
+namespace StrongKDesign
+
+open Rqc Rqc.Weingarten
 
 variable {d p p' : ℕ}
 
@@ -514,6 +516,4 @@ theorem posSemidef_smul_pairKerCompl_sub_pairOp (hd : 0 < d) (i : Fin p) (j : Fi
 
 end Lemma51
 
-
-
-end Rqc.Weingarten
+end StrongKDesign

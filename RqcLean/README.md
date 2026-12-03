@@ -18,7 +18,9 @@ Gronwall, Euler-Maclaurin, harmonic sums, derivative-sign and convexity lemmas, 
 never imports project files. Machinery that serves one paper is deliberately not here: the exponential kernel of the
 Euler-Maclaurin expansion, the determinant floor, the Chebyshev split, the Schur test, the square-root resolvent, the pivot
 perturbation estimates and the confluent weights are in `Monitored/ExactEntropy/Tools/`; polynomial matrices and Kraus noise bounds are
-in `Monitored/Noisy/TheoremA/Tools/`.
+in `Monitored/Noisy/TheoremA/Tools/`; the sweep bound of Eisert's Lemma 4.2, the pairing projectors and twirls of
+Eisert's Lemmas 5.1 and 5.3, and the slice and partial-transpose tools for gap transfer are in
+`HigherMoment/StrongKDesign/Tools/`.
 
 ```lean
 import RqcLean                      -- everything except RqcLean.Audit
@@ -114,10 +116,11 @@ Single-paper tools (`ChebSplit`, `DetFloor`, `SchurTest`, `SqrtResolvent`, `Poly
 |---|---|
 | `Analysis/ExpLog` | elementary exponential inequalities: `e^{-x} ≤ 1 - x + x²/2`, `(1+x)^t ≤ e^{tx}`, `\|e^{-u} - 1\| ≤ \|u\|e^{\|u\|}` |
 | `Analysis/LogTaylor` | `\|log(1+u) - u\| ≤ u²` (`abs_log_one_add_sub_le_sq`); `\|log(1+x)\| ≤ \|x\|/(1-e)` (`abs_log_one_add_le`); `log(1+x) ≥ x - x²/2 - \|x\|³/(3(1-\|x\|))` (`log_one_add_ge_cubic`) |
-| `Analysis/Sums` | geometric sums `Σ_{j≤N} e^{-aj} ≤ 1/a` |
+| `Analysis/Sums` | geometric sums `Σ_{j≤N} e^{-aj} ≤ 1/a`; double counting `sum_sum_le_mul_sum_of_card_le` |
 | `Analysis/Harmonic` | (Mathlib only) partial sums of the harmonic series as `Finset.Icc` sums over `ℝ`: `sum_Icc_inv_le_one_add_log` (`H_n ≤ 1 + log n`), `sum_Ioc_inv_le_log` (`Σ_{i=k+1}^m 1/i ≤ log m - log k`), `sum_Icc_inv_mono`, `sum_Icc_inv_add_le` (`H_N ≤ H_{N+j} ≤ H_N + j/(N+1)`), `sum_fin_inv_add` (`Σ_{p<K} 1/(p+a+1) = H_{K+a} - H_a`) |
 | `Analysis/Entropy` | Shannon entropy `Sent`, `sqLogVar`, Gibbs and pointwise Klein inequalities, `\|x log x\| ≤ x² + e⁻¹`, `Σ (λᵢ/T) log(λᵢ/T) = (Σ λᵢ log λᵢ)/T - log T` |
 | `Analysis/KL` | scalar and finite-sum relative entropy: `x log(x/y)` identities, pointwise Gibbs `x - y ≤ x log(x/y)`, Bernoulli `klBern` with `klBern_nonneg`, bridge to Mathlib's `InformationTheory.klFun` (`mul_klFun_div`, `klBern_eq_klFun`), finite Gibbs, `Σ μ log μ ≤ log Σ μ²` |
+| `Analysis/LogCosh` | (Mathlib only) `√(log cosh)` is subadditive on `ℝ` (`sqrt_log_cosh_add_le`); the scalar S-divergence `sdivReal x y = log((x+y)/2) − ½(log x + log y)` and its triangle inequality `sqrt_sdivReal_triangle` |
 | `Analysis/Gronwall` | scalar recursions (`rec_stat`, `contr_le`, `rec_growth`) and triangular discrete Gronwall lemmas (abstract and linear-system forms) |
 | `Analysis/Moments` | `momentMean x k = (1/d)Σ xᵢᵏ`: monotonicity and log-convexity from Chebyshev's sum inequality |
 | `Analysis/EulerMaclaurin` | Euler-Maclaurin with two Bernoulli terms on `[0,1]` (`euler_maclaurin_eq`, `euler_maclaurin_bound`), scaled Bernoulli polynomials `scaledBernoulli1..4` |
@@ -148,6 +151,7 @@ Single-paper tools (`ChebSplit`, `DetFloor`, `SchurTest`, `SqrtResolvent`, `Poly
 | `Matrix/TracePower` | Peierls-Jensen, monotonicity of `tr Xⁿ`, `tr Xⁿ = Σ λᵢⁿ`, PSD Minkowski/Hölder |
 | `Matrix/AffSq` | affine-invariant form `affSq X E = re tr(X⁻¹ E X⁻¹ E)` and its diagonal formula |
 | `Matrix/Log` | `mlog`, resolvent `(H + u)⁻¹`, `log x = ∫₀^∞ (1/(1+u) - 1/(x+u)) du`, matrix path formula |
+| `Matrix/KyFan` | (Mathlib only) Ky Fan's inequality for the sorted eigenvalues of a sum of Hermitian matrices (`sum_eigenvalues₀_add_le`), the Fiedler determinant bound `∏ (λ↓ᵢ(A) + λ↓ᵢ(B)) ≤ det(A + B)` for positive definite `A, B` (`prod_eigenvalues₀_add_le_det`) |
 | `Matrix/Klein` | von Neumann entropy `vnEntropy`, `vnGradSq`, Klein's inequality, `Drel`, two-sided Klein bound `klein2`, Loewner modulus `vnEntropy_loewner_log` |
 | `Matrix/EntropyGrad` | gradient `gradS` of the entropy, sandwich norm `sandwichNormSq`, Klein's inequality in gradient form `klein_grad`, Jensen for entrywise matrix integrals |
 | `Matrix/PartialTrace` | (Mathlib only) partial traces on a bipartite index `ι × κ`: `ptraceRight` (trace out the right factor) and `ptraceLeft`; linearity, `trace_ptraceRight`, `ptraceRight_conjTranspose`, `ptraceRight_kronecker : ptraceRight (A ⊗ₖ B) = tr B • A`, `ptraceRight_kronecker_one_mul_mul : ptraceRight ((A ⊗ₖ 1) * M * (A' ⊗ₖ 1)) = A * ptraceRight M * A'`, `trace_kronecker_one_mul`, entry formulas `kronecker_one_mul_apply` and relatives, `ptraceLeft_kronecker_one_conj` (the trace over the left factor ignores conjugation by `A ⊗ 1` with `A' A = 1`); each statement has its mirror for `ptraceLeft` (Mathlib has no partial trace at the pinned revision) |
@@ -218,6 +222,27 @@ The first eight modules are listed in import order (`Basic`, `Conj`, `MatrixInte
 | `HarishChandra/Secular` | secular map `phiW`, Jacobian `Δ⁺(ν)/Δ⁺(z)`, Dixon-Anderson, spectrum of a compression |
 | `HarishChandra/Peel` | Haar peeling `psi_peel` |
 | `HarishChandra/Assembly` | induction on `d`: `harishChandra` |
+
+### Entropy (quantum relative entropy, conditional expectations; any finite index type)
+| Module | Provides |
+|---|---|
+| `Entropy/Tangent` | resolvent identities; the tangent inequality `re tr(ρ(log τ − log ω)) ≤ ⟨ρ, Γ_ω⁻¹(τ − ω)⟩` (`re_trace_mul_mlog_sub_le`); the BKM inner product `bkmInner` and norm `bkm` with Cauchy–Schwarz, the triangle inequality `sqrt_bkm_add_le`, `Drel_sub_Drel_le`; weight comparison `bkm_le_mul_of_le` (Gao–Rouzé Lemma 2.1); operator antitonicity of the inverse |
+| `Entropy/Basic` | states `stateSet`; `S(ρ) = Σ η(λᵢ)`; entropy increase under positive unital trace-preserving maps (`vnEntropy_le_map`); concavity and mixture bounds (`vnEntropy_mix_ge`, `vnEntropy_mix_le`, `Drel_mix_le`); convexity of `D(ρ‖·)`; continuity; the density device `mixId`, `le_of_le_on_posDef` |
+| `Entropy/NegTrace` | the negative trace `tr₋` (`negTrace`): spectral and variational forms, convexity, monotonicity under positive trace-nonincreasing maps (`negTrace_map_le`) |
+| `Entropy/Frenkel` | Frenkel's integral formula `D(ρ‖σ) = re tr(ρ − σ) + ∫ tr₋((1 − t)ρ + tσ) dt/(\|t\|(t − 1)²)` (`Drel_eq_frenkel`), data processing for positive trace-preserving maps (`Drel_map_le`), joint convexity (`Drel_convex_comb_le`) |
+| `Entropy/DPI` | data processing `D(Φρ‖Φσ) ≤ D(ρ‖σ)` for unital maps and conditional expectations (`Drel_map_le_of_unital`, `IsCondExp.Drel_le`), joint convexity for finite sums (`Drel_sum_smul_le`), `IsCondExp.mlog_mem`, `IsCondExp.cfc_mem_fixed`, the chain rule `Drel_listProd_le : D(ρ‖E₁ ⋯ E_m ρ) ≤ Σᵢ D(ρ‖Eᵢ ρ)` |
+| `Entropy/Pinsker` | binary, quantum (effect and POVM forms) and classical Pinsker inequalities (`two_mul_sq_re_trace_sub_le_Drel`, `tv_povm_le_sqrt_Drel`, `half_sum_abs_eigenvalues_le_sqrt_Drel`, `classical_pinsker`); the measurement channel `povmMap` |
+| `Entropy/Chi2` | χ² bounds in the BKM norm: `bkm_sub_le_Drel : ‖ρ − ω‖²_ω ≤ 2C · D(ρ‖ω)` for `ρ ≤ Cω`, `Drel_le_bkm`; contraction `bkm_map_le` of the BKM norm by maps bimodular over the range of a CE; `bkmInner_map_comm`; `bkm_sum_le : ‖Σ_{k∈s} Z_k‖²_ω ≤ \|s\| Σ ‖Z_k‖²_ω` |
+| `Entropy/BlockFactor` | block factorisation (replacement for Gao–Rouzé Cor. 5.5): `D(ρ‖Fρ) ≤ (4K/M) Σᵢ D(ρ‖Eᵢ ρ)` from a Hilbert–Schmidt contraction of `M⁻¹ Σᵢ Eᵢ − F` (`Drel_condExp_le_avg`, `Drel_condExp_le_avg_blockK`, `Drel_groupTwirl_le_avg_blockK`); `IsBimodSA`, `IsCondExp.comp_eq_of_fixes` |
+| `Entropy/GapFactor` | block factorisation from a spectral gap: the real Hilbert–Schmidt pairing `hsRe`, `hsRe_avgMap_sub_le`, `Drel_condExp_le_of_gap`, `Drel_groupTwirl_le_of_gap` (`D(ρ‖Fρ) ≤ (2 ln(4C)/Δ + 4/M) Σᵢ D(ρ‖Eᵢ ρ)`) |
+| `Entropy/AdditiveGluing` | relative entropy under a CP upper bound: `Drel_le_Drel_add_log_of_cpLe` (`P ≤_CP c F` gives `D(ρ‖Fρ) ≤ D(ρ‖Pρ) + log c`), additive gluing `Drel_le_sum_add_log_of_cpLe`, chains `cpLe_ofFn_prod_of_chain`, `Drel_le_sum_add_sum_log_of_chain` |
+| `Entropy/SectorDefect` | `Drel_le_log_of_posSemidef` (`ρ' ⪯ rρ ⟹ D(ρ'‖ρ) ≤ log r`); the positive lift `exists_posSemidef_lift` (Eisert (5.11)) with `mul_cfc_eq_cfc_mul`; `posSemidef_mul_of_commute`, `re_trace_mul_pos_of_proj`; relabelling of a CE along `e : κ ≃ ι` (`pullMap`, `IsCondExp.pullMap`) |
+| `Entropy/Pinching` | binary pinching `pinch P`: `D(σ‖Zσ) ≤ h(Tr Pσ)` and its refined forms (`Drel_pinch_le_binEntropy_of_le`, Eisert Lemma 6.2), `isCondExp_pinch`, `Drel_le_add_pinch` (Eisert (6.12)–(6.13)), `binEntropy_le_two_sqrt` |
+| `Entropy/BlockSum` | relative entropy of a block sum `Drel_add_of_proj`, `cfc_add_of_proj`; for a CE: `IsCondExp.Drel_smul`, `IsCondExp.Drel_add_of_proj` |
+| `Entropy/JensenShannon` | the quantum Jensen–Shannon divergence `qjs` and the S-divergence `sdiv` (definitions, symmetry) |
+| `Entropy/SDivergence` | Sra's theorem: `√sdiv` is a metric on positive definite matrices (`sqrt_sdiv_triangle`), via congruence invariance `sdiv_conj` and the Fiedler bound; `sdiv_nonneg` |
+| `Entropy/JSMetric` | Virosztek's reduction `qjs ρ σ = ∫₀^∞ sdiv (ρ + t) (σ + t) dt` (`qjs_eq_integral_sdiv`, `qjs_eq_trace`) and the triangle inequality `sqrt_qjs_triangle` for positive definite matrices |
+| `Entropy/JSBounds` | comparison with the relative entropy: `qjs_map_le_of_unital` (data processing), `two_mul_qjs_le_Drel`, `Drel_le_mul_qjs : D(ρ‖σ) ≤ 8(c + 1) JS(ρ, σ)` for `ρ ≤ cσ`, `sqrt_qjs_le_sum_Ico` |
 
 ### Circuit and Channel
 | Module | Provides |

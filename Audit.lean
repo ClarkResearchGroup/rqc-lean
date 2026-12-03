@@ -1117,7 +1117,7 @@ carry a `#print axioms` line in its own file, plus the PcgLean headline theorems
 #print axioms StrongKDesign.midLam_pos
 #print axioms StrongKDesign.etaMid_pos
 #print axioms StrongKDesign.blockCoeff_le_midKblk
-#print axioms StrongKDesign.sweepConst_le_midPsweep
+#print axioms StrongKDesign.sweepConstJS_le_midPsweep
 #print axioms StrongKDesign.midRec_le_half
 #print axioms StrongKDesign.midCor45_large
 #print axioms StrongKDesign.midCor45_small
@@ -1249,3 +1249,40 @@ carry a `#print axioms` line in its own file, plus the PcgLean headline theorems
 #print axioms StrongKDesign.mixedInputs_of_pathGap
 #print axioms StrongKDesign.brickworkKSweeps_ofMixedInputs
 #print axioms StrongKDesign.brickworkKDepth_ofMixedInputs
+
+-- StrongKDesign/Tools (machinery of the strong k-design proof; moved from the core on 2026-12-03)
+-- Tools/GapSlices.lean
+#print axioms StrongKDesign.sum_trace_sliceMap
+#print axioms StrongKDesign.hsGap_of_slices
+#print axioms StrongKDesign.ptSwap_kron_conj
+-- Tools/SweepProduction.lean
+#print axioms StrongKDesign.sum_Drel_sweep_le
+#print axioms StrongKDesign.sum_Drel_sweep_le_vnEntropy
+#print axioms StrongKDesign.Drel_sweep_last_le
+#print axioms StrongKDesign.Drel_sweep_last_le_of_later
+#print axioms StrongKDesign.sum_Drel_sweep_le_of_overlap
+#print axioms StrongKDesign.sum_Drel_sweep_le_vnEntropy_of_overlap
+-- Tools/SweepProductionJS.lean
+#print axioms StrongKDesign.Drel_sweep_last_le_of_later_js
+#print axioms StrongKDesign.sum_Drel_sweep_le_of_overlap_js
+#print axioms StrongKDesign.sum_Drel_sweep_le_vnEntropy_of_overlap_js
+-- Tools/MixedPairing.lean
+#print axioms StrongKDesign.posSemidef_pairSum_sub_pairKerCompl
+#print axioms StrongKDesign.pairKerCompl_le_pairSum_div
+#print axioms StrongKDesign.posSemidef_smul_pairKerCompl_sub_pairOp
+#print axioms StrongKDesign.posSemidef_pairSum_sq_sub
+#print axioms StrongKDesign.pairOp_mul_mixedPermOp_of_ne
+-- Tools/SectorDefect.lean
+#print axioms StrongKDesign.Drel_condExp_sector_le
+#print axioms StrongKDesign.Drel_condExp_sector_le'
+#print axioms StrongKDesign.SectorDefectData.Drel_le
+#print axioms StrongKDesign.SectorDefectData.pull
+-- Tools/SlotTwirl.lean
+#print axioms StrongKDesign.isCondExp_indepCE
+#print axioms StrongKDesign.indepCE_pairOp_kron_one
+#print axioms StrongKDesign.posSemidef_smul_indepCE_sub
+-- Tools/MixedDefect.lean
+#print axioms StrongKDesign.exists_indepCE_compress
+#print axioms StrongKDesign.sectorDefectData_mixedCE
+#print axioms StrongKDesign.Drel_mixedCE_indepCE_le
+#print axioms StrongKDesign.Drel_mixedCE_indepCE_le'

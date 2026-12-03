@@ -1,5 +1,6 @@
 import RqcLean.Entropy.Tangent
 import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Commute
+import Mathlib.Algebra.Order.Chebyshev
 
 /-!
 # χ²-type bounds and contraction in the BKM norm
@@ -26,6 +27,8 @@ All statements are for `Matrix ι ι ℂ` with `ι` any finite index type; `R_ω
   the same factor: `‖T X‖²_ω ≤ c ‖X‖²_ω`. `bkm_map_le_of_commute` states the hypothesis as bimodularity over the
   commutant of a set `G` containing `ω` in its commutant. `bkmInner_map_comm` moves such a map, when it is
   Hilbert–Schmidt self-adjoint, from one side of `⟨·,·⟩_ω` to the other.
+* **BKM norm of a sum**: `bkm_sum_le : ‖Σ_{k∈s} Z_k‖²_ω ≤ |s| Σ_{k∈s} ‖Z_k‖²_ω` (from the triangle inequality
+  `sqrt_bkm_sum_le`); `bkm_zero_right`, `bkm_neg`.
 -/
 
 noncomputable section
@@ -468,6 +471,42 @@ theorem bkmInner_map_comm {ω : Mat} (hω : ω.PosDef) (T : Mat → Mat)
   obtain ⟨hQQ, hQ⟩ := cfc_sqrt_resolvent hω (le_of_lt hu)
   rw [← hQQ, trace_sandwich_sq hQ, trace_sandwich_sq hQ, ← hbim, ← hbim]
   exact hsa _ _
+
+/-! ### The BKM norm of a finite sum -/
+
+/-- `‖0‖²_ω = 0` -/
+theorem bkm_zero_right (ω : Mat) : bkm ω (0 : Mat) = 0 := by
+  simp [bkm, bkmInner]
+
+/-- `‖−X‖²_ω = ‖X‖²_ω` -/
+theorem bkm_neg {ω : Mat} (hω : ω.PosDef) (X : Mat) : bkm ω (-X) = bkm ω X := by
+  have h := bkm_smul hω X (-1)
+  rw [neg_one_smul] at h
+  rw [h]
+  norm_num
+
+/-- Triangle inequality for finite sums: `‖Σ Z_k‖_ω ≤ Σ ‖Z_k‖_ω`. -/
+theorem sqrt_bkm_sum_le {ω : Mat} (hω : ω.PosDef) {κ : Type*} (s : Finset κ) (Z : κ → Mat) :
+    √(bkm ω (∑ k ∈ s, Z k)) ≤ ∑ k ∈ s, √(bkm ω (Z k)) := by
+  classical
+  induction s using Finset.induction_on with
+  | empty => simp [bkm_zero_right]
+  | insert a s ha ih =>
+    rw [Finset.sum_insert ha, Finset.sum_insert ha]
+    exact (sqrt_bkm_add_le hω _ _).trans (add_le_add le_rfl ih)
+
+/-- `‖Σ_{k∈s} Z_k‖²_ω ≤ |s| Σ_{k∈s} ‖Z_k‖²_ω` -/
+theorem bkm_sum_le {ω : Mat} (hω : ω.PosDef) {κ : Type*} (s : Finset κ) (Z : κ → Mat) :
+    bkm ω (∑ k ∈ s, Z k) ≤ s.card * ∑ k ∈ s, bkm ω (Z k) := by
+  have h1 := sqrt_bkm_sum_le hω s Z
+  have h2 : (∑ k ∈ s, √(bkm ω (Z k))) ^ 2 ≤ s.card * ∑ k ∈ s, √(bkm ω (Z k)) ^ 2 :=
+    sq_sum_le_card_mul_sum_sq
+  have h0 : 0 ≤ √(bkm ω (∑ k ∈ s, Z k)) := Real.sqrt_nonneg _
+  calc bkm ω (∑ k ∈ s, Z k) = √(bkm ω (∑ k ∈ s, Z k)) ^ 2 := (Real.sq_sqrt (bkm_nonneg hω _)).symm
+    _ ≤ (∑ k ∈ s, √(bkm ω (Z k))) ^ 2 := pow_le_pow_left₀ h0 h1 2
+    _ ≤ s.card * ∑ k ∈ s, √(bkm ω (Z k)) ^ 2 := h2
+    _ = s.card * ∑ k ∈ s, bkm ω (Z k) := by
+        rw [Finset.sum_congr rfl fun k _ => Real.sq_sqrt (bkm_nonneg hω (Z k))]
 
 end Matrix
 

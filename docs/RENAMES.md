@@ -348,3 +348,47 @@ The other six lemmas of `Matrix/Adjoint` are `mem_unitaryGroup_iff_mul_conjTrans
 | `Rqc.Spectral.trace_sq_eq_altRatio` | `RqcLean/Spectral/Pieri` | `RqcLean/Spectral/Master` |
 
 Deleted: `Rqc.instCompactSpaceUG`, `Rqc.instNonemptyUG`, `Rqc.instSecondCountableMatrix`, `Rqc.instSecondCountableUG` (`Haar/Basic`); the generic instances `instCompactSpaceUGι`, `instNonemptyUGι`, `instSecondCountableMatrixι`, `instSecondCountableUGι` apply to `UG d` and `Matrix (Fin d) (Fin d) ℂ` by unification.
+
+## 9. Strong k-design tools (2026-12-03)
+
+Machinery that serves only the strong k-design proof left the core for the project folder
+`HigherMoment/StrongKDesign/Tools/` (module names `StrongKDesign.Tools.<Name>`). The moved declarations changed
+namespace from `Rqc` (or `Rqc.Weingarten`) to `StrongKDesign`; their short names are unchanged. Generic helpers of
+the moved files went back to core modules (section 9.2, names and namespace `Rqc` unchanged).
+
+### 9.1 Modules
+
+| old | new |
+|---|---|
+| `RqcLean/Entropy/SweepProduction.lean` (namespace `Rqc`) | `HigherMoment/StrongKDesign/Tools/SweepProduction.lean` (module `StrongKDesign.Tools.SweepProduction`, namespace `StrongKDesign`) |
+| `RqcLean/Entropy/SweepProductionJS.lean` (namespace `Rqc`) | `HigherMoment/StrongKDesign/Tools/SweepProductionJS.lean` (namespace `StrongKDesign`) |
+| `RqcLean/Haar/MixedPairing.lean` (namespace `Rqc.Weingarten`) | `HigherMoment/StrongKDesign/Tools/MixedPairing.lean` (namespace `StrongKDesign`) |
+| `RqcLean/Haar/SlotTwirl.lean` (namespaces `Rqc`, `Rqc.Weingarten`) | `HigherMoment/StrongKDesign/Tools/SlotTwirl.lean` (namespace `StrongKDesign`) |
+| `RqcLean/Haar/MixedDefect.lean` (namespace `Rqc`) | `HigherMoment/StrongKDesign/Tools/MixedDefect.lean` (namespace `StrongKDesign`) |
+| `RqcLean/Entropy/SectorDefect.lean`, sections Lemma 5.3 and `SectorDefectData.pull` | `HigherMoment/StrongKDesign/Tools/SectorDefect.lean` (namespace `StrongKDesign`); the rest stays in `RqcLean/Entropy/SectorDefect.lean` |
+| `RqcLean/Entropy/GapFactor.lean`, slice, conjugation and transfer sections | `HigherMoment/StrongKDesign/Tools/GapSlices.lean` (namespace `StrongKDesign`); the rest stays in `RqcLean/Entropy/GapFactor.lean` |
+| `import RqcLean.Entropy.SweepProductionJS` (`Middle/SweepBrickwork`) | `import StrongKDesign.Tools.SweepProductionJS` |
+| `import RqcLean.Haar.MixedDefect` (`Middle/MixedLemmas`) | `import StrongKDesign.Tools.MixedDefect` |
+| `import RqcLean.Entropy.GapFactor` (`Middle/PathBlockReg`) | `import StrongKDesign.Tools.GapSlices` |
+
+### 9.2 Declarations
+
+| declaration | old | new |
+|---|---|---|
+| `sweepConst`, `sweepState`, `sweepComp`, `sweepNonComm`, `mem_sweepNonComm`, `comm_of_not_mem_sweepNonComm`, `sweepState_posDef_trace`, `sweepComp_props`, `sweepComp_comm`, `sweep_telescope`, `Drel_sweep_last_le_of_later`, `Drel_sweep_last_le`, `sum_Drel_sweep_le_of_overlap`, `sum_Drel_sweep_le_vnEntropy_of_overlap`, `sum_Drel_sweep_le`, `sum_Drel_sweep_le_vnEntropy` | `Rqc.*`, `RqcLean/Entropy/SweepProduction` | `StrongKDesign.*`, `Tools/SweepProduction` |
+| `sweepConstJS`, `Drel_sweep_last_le_of_later_js`, `sum_Drel_sweep_le_of_overlap_js`, `sum_Drel_sweep_le_vnEntropy_of_overlap_js` | `Rqc.*`, `RqcLean/Entropy/SweepProductionJS` | `StrongKDesign.*`, `Tools/SweepProductionJS` |
+| all declarations of `MixedPairing` (`pairAlpha`, `pairKerCompl_le_pairSum_div`, `posSemidef_pairSum_sub_pairKerCompl`, `SharesReplica`, `sqTerm`, ...) | `Rqc.Weingarten.*` | `StrongKDesign.*`, `Tools/MixedPairing` |
+| `tpow_eq_tensorProd`, `conjTranspose_tensorProd`, `slotOp_one'`, `slotOp_sum`, `slotOp_smul`, `tpow_mul_slotOp_mul`, `pairOp_eq_sum_kron_slotOp` | `Rqc.Weingarten.*`, `RqcLean/Haar/SlotTwirl` | `StrongKDesign.*`, `Tools/SlotTwirl` |
+| `MReg`, `fwdRepA`, `conjRepA`, `mixedRepA`, `fwdCE`, `conjCE`, `indepCE`, `mixedCE`, `isCondExp_indepCE`, `indepCE_pairOp_kron_one`, `sum_kronecker_right`, `posSemidef_smul_indepCE_sub`, ... | `Rqc.*`, `RqcLean/Haar/SlotTwirl` | `StrongKDesign.*`, `Tools/SlotTwirl` |
+| `inRepCommutant_kronRep_one_iff`, `pairKerProjA`, `pairZeta`, `exists_indepCE_compress`, `sectorDefectData_mixedCE`, `Drel_mixedCE_indepCE_le`, `Drel_mixedCE_indepCE_le'`, ... | `Rqc.*`, `RqcLean/Haar/MixedDefect` | `StrongKDesign.*`, `Tools/MixedDefect` |
+| `posSemidef_map_sub_of_sector`, `Drel_condExp_sector_le`, `Drel_condExp_sector_le'`, `SectorDefectData`, `SectorDefectData.Drel_le`, `SectorDefectData.pull` | `Rqc.*`, `RqcLean/Entropy/SectorDefect` | `StrongKDesign.*`, `Tools/SectorDefect` |
+| `sliceMap`, `sliceMap_apply`, `sum_trace_sliceMap`, `sliceMap_mint`, `submatrix_conj`, `blk_kron_one_conj`, `ptSwap`, `ptSwap_kron_conj`, `copySplit`, `copySplit_apply`, `hsGap_of_slices` | `Rqc.*`, `RqcLean/Entropy/GapFactor` | `StrongKDesign.*`, `Tools/GapSlices` |
+| `Rqc.isCondExp_linearMap_id`, `Rqc.IsCondExp.map_mul_mul_of_fixed`, `Rqc.IsCondExp.re_trace_sub_map_sq_le` | `RqcLean/Entropy/SweepProduction` | `RqcLean/Channel/CondExp` |
+| `Rqc.IsCondExp.comp_of_comm`, `Rqc.IsCondExp.comp_eq_of_comp_eq` | `RqcLean/Haar/SlotTwirl` | `RqcLean/Channel/CondExp` |
+| `Rqc.bkm_zero_right`, `Rqc.bkm_neg`, `Rqc.sqrt_bkm_sum_le`, `Rqc.bkm_sum_le` | `RqcLean/Entropy/SweepProduction` | `RqcLean/Entropy/Chi2` |
+| `Rqc.sum_sum_le_mul_sum_of_card_le` | `RqcLean/Entropy/SweepProduction` | `RqcLean/Analysis/Sums` |
+| `Rqc.sub_kronecker'`, `Rqc.blk_kron_one_mul`, `Rqc.blk_mul_kron_one`, `Rqc.blk_ext`, `Rqc.ofBlk`, `Rqc.blk_ofBlk`, `Rqc.commute_kron_one_of_blk`, `Rqc.blk_kron_one_mul_mul` | `RqcLean/Haar/MixedDefect` | `RqcLean/Haar/PauliTwirl` |
+
+References in the project: `Rqc.sweepState` etc. are now written `sweepState` (inside `namespace StrongKDesign`), and
+`Rqc.Weingarten.pairAlpha`, `Rqc.MReg`, `Rqc.sum_kronecker_right`, ... likewise; the selective `open Rqc (...)` of
+`Middle/PathBlock` and `Middle/PathBlockReg` no longer lists the slice tools.

@@ -28,7 +28,7 @@ Summing over the `p p'` pairs and using Eisert's Lemma 5.1 (`P_B ≤ α_h⁻¹ �
 `re tr(P_B Φ_S ρ) ≤ (p p'/α_h)(h⁻² + η)` for `Q`-supported states (`proj_weight_le_of_Q`). The Lemma 5.1 comparison
 is taken as a hypothesis `PairDominated` of a precise form, because the local projectors used downstream
 (`1 − regionPairKerProj e`, `QSector.lean`) live on the register of a region bridge; `pairDominated_of_compat` derives
-it from Lemma 5.1 (`Rqc.Weingarten.pairKerCompl_le_pairSum_div`) for a bridge that carries `pairOp h i j ⊗ 1` to
+it from Lemma 5.1 (`pairKerCompl_le_pairSum_div`) for a bridge that carries `pairOp h i j ⊗ 1` to
 `h • latPair B i j α` (`BridgePairCompat`).
 
 ## The trajectory and the constants
@@ -424,8 +424,8 @@ theorem globalPair_weight_eq_zero
   have htot : ((eprIso (n := n) (q := q) r r' α * (eprIso (n := n) (q := q) r r' α)ᴴ :
       Matrix (PReg n q (r + 1) (r' + 1) × α) (PReg n q (r + 1) (r' + 1) × α) ℂ) * ρ).trace = 0 := by
     rw [← hPA, Matrix.mul_assoc, Matrix.trace_mul_comm, Matrix.mul_assoc, hρP, Matrix.mul_zero, trace_zero]
-  rw [hAA, Rqc.sum_kronecker_right] at htot
-  simp_rw [Rqc.sum_kronecker_right, Matrix.sum_mul, trace_sum] at htot
+  rw [hAA, sum_kronecker_right] at htot
+  simp_rw [sum_kronecker_right, Matrix.sum_mul, trace_sum] at htot
   have hnn : ∀ i' : Fin (r + 1), ∀ j' : Fin (r' + 1), 0 ≤ (globalPair α i' j' * ρ).trace.re := fun i' j' => by
     rw [globalPair_eq]
     exact re_trace_mul_nonneg ((posSemidef_self_mul_conjTranspose _).kronecker PosSemidef.one) hρ
@@ -787,26 +787,26 @@ theorem submatrix_sum_equiv {ι κ : Type*} [Fintype ι] (e : κ ≃ ι) {γ : T
 `pairOp h i j ⊗ 1_β = h Ω_{ij} ⊗ 1` to `h · Ω_{ij,B}`. A bridge built from `(↥B → Fin q) ≃ Fin h` on every copy
 (with the complement in `β`) has this property. -/
 def BridgePairCompat (B : Finset (Fin n))
-    (e : PReg n q (r + 1) (r' + 1) × α ≃ Rqc.MReg h (r + 1) (r' + 1) β) : Prop :=
+    (e : PReg n q (r + 1) (r' + 1) × α ≃ MReg h (r + 1) (r' + 1) β) : Prop :=
   ∀ i j, ((Rqc.Weingarten.pairOp h i j) ⊗ₖ (1 : Matrix β β ℂ)).submatrix e e = (h : ℂ) • latPair α B i j
 
 omit [Fintype α] in
 /-- **Eisert's Lemma 5.1 on a region, through a compatible bridge**: `1 − Q_B ≤ α_h⁻¹ Σ_{ij} Ω_{ij,B}`, i.e.
 `PairDominated α B α_h⁻¹ (1 − regionPairKerProj e)`. -/
-theorem pairDominated_of_compat (hh : 0 < h) (hα : 0 < Rqc.Weingarten.pairAlpha h (r + 1) (r' + 1))
-    {B : Finset (Fin n)} {e : PReg n q (r + 1) (r' + 1) × α ≃ Rqc.MReg h (r + 1) (r' + 1) β}
+theorem pairDominated_of_compat (hh : 0 < h) (hα : 0 < pairAlpha h (r + 1) (r' + 1))
+    {B : Finset (Fin n)} {e : PReg n q (r + 1) (r' + 1) × α ≃ MReg h (r + 1) (r' + 1) β}
     (hc : BridgePairCompat B e) :
-    PairDominated α B (Rqc.Weingarten.pairAlpha h (r + 1) (r' + 1))⁻¹ (1 - regionPairKerProj e) := by
-  have h51 := ((Rqc.Weingarten.pairKerCompl_le_pairSum_div (p := r + 1) (p' := r' + 1) hh hα).kronecker
+    PairDominated α B (pairAlpha h (r + 1) (r' + 1))⁻¹ (1 - regionPairKerProj e) := by
+  have h51 := ((pairKerCompl_le_pairSum_div (p := r + 1) (p' := r' + 1) hh hα).kronecker
     (PosSemidef.one (n := β) (R := ℂ))).submatrix e
   unfold PairDominated
   convert h51 using 1
-  set a := Rqc.Weingarten.pairAlpha h (r + 1) (r' + 1)
+  set a := pairAlpha h (r + 1) (r' + 1)
   have hh0 : (h : ℂ) ≠ 0 := by exact_mod_cast hh.ne'
   have hsum : (((a * h)⁻¹ • Rqc.Weingarten.pairSum h (r + 1) (r' + 1)) ⊗ₖ (1 : Matrix β β ℂ)).submatrix e e =
       ((a⁻¹ : ℝ) : ℂ) • ∑ i, ∑ j, latPair (q := q) α B i j := by
-    rw [smul_kronecker, Rqc.Weingarten.pairSum, Rqc.sum_kronecker_right]
-    simp_rw [Rqc.sum_kronecker_right]
+    rw [smul_kronecker, Rqc.Weingarten.pairSum, sum_kronecker_right]
+    simp_rw [sum_kronecker_right]
     have hsplit : (((a * h)⁻¹ : ℝ) • ∑ i, ∑ j,
         Rqc.Weingarten.pairOp h i j ⊗ₖ (1 : Matrix β β ℂ)).submatrix e e =
         ((a * h)⁻¹ : ℝ) • ∑ i : Fin (r + 1), ∑ j : Fin (r' + 1),
@@ -822,9 +822,9 @@ theorem pairDominated_of_compat (hh : 0 < h) (hα : 0 < Rqc.Weingarten.pairAlpha
     field_simp
   have hone : ((1 - Rqc.Weingarten.pairKerProj h (r + 1) (r' + 1)) ⊗ₖ (1 : Matrix β β ℂ)).submatrix e e =
       1 - regionPairKerProj e := by
-    rw [← Rqc.one_sub_pairKerProjA]
-    change (1 : Matrix (Rqc.MReg h (r + 1) (r' + 1) β) _ ℂ).submatrix e e -
-      (Rqc.pairKerProjA h (r + 1) (r' + 1) β).submatrix e e = _
+    rw [← one_sub_pairKerProjA]
+    change (1 : Matrix (MReg h (r + 1) (r' + 1) β) _ ℂ).submatrix e e -
+      (pairKerProjA h (r + 1) (r' + 1) β).submatrix e e = _
     rw [submatrix_one_equiv]
     rfl
   rw [Rqc.sub_kronecker']

@@ -19,7 +19,8 @@ and `κ ≥ 136` a free parameter. `Nmid`, `etaMid` are the closed forms of `Str
 `pathGap q k` (`StrongKDesign/Middle/PathGap.lean`) is the largest `Δ` such that the path Hamiltonian
 `∑_{i<b−1} (id − E^{(r)}_{i,i+1})` is at least `Δ (id − E^{(r)}_{[b]})` for ALL orders `1 ≤ r ≤ k` and ALL path
 lengths `b ≥ 2`. The statements assume `0 < pathGap q k`, which is not proved in Lean. The sweep constant inside
-`Nmid` comes from the BKM route for Eisert Lemma 4.2 and is expected to improve (Virosztek route: 16 q^{4k} g^2).
+`Nmid` is `16 (q^{4k} + 1) g²` (`g = 4D − 2`), from Eisert Lemma 4.2 via the quantum Jensen–Shannon divergence and
+Virosztek's metric theorem.
 
 ## Main statements
 

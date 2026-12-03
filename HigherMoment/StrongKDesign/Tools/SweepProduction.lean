@@ -1,6 +1,6 @@
+import RqcLean.Analysis.Sums
 import RqcLean.Entropy.Chi2
 import RqcLean.Entropy.DPI
-import Mathlib.Algebra.Order.Chebyshev
 
 /-!
 # Entropy produced by a bounded-overlap sweep (Eisert notes Lemma 4.2, BKM route)
@@ -18,8 +18,8 @@ Then (`sum_Drel_sweep_le`, `sum_Drel_sweep_le_vnEntropy`)
   `Σ_{i<M} D(ρ_M‖F_i ρ_M) ≤ 2 g² c^{g+1} · Σ_{j<M} D(ρ_j‖F_j ρ_j) = 2 g² c^{g+1} · (S(ρ_M) − S(ρ₀))`
 
 (the last equality for a state `ρ`, by Eisert (4.6)). The constant is `sweepConst g c = 2 g² c^{g+1}`.
-This constant comes from the BKM route for Eisert Lemma 4.2 and is expected to improve (Virosztek route:
-16 q^{4k} g^2).
+The Jensen–Shannon route (`StrongKDesign/Tools/SweepProductionJS.lean`) gives the corresponding bounds with constants
+linear in `c` (`sweepConstJS g c = 16 (c + 1) g²` for the sweep).
 
 ## Proof (BKM route instead of the √JS metric of Eisert (4.12)–(4.17))
 
@@ -51,107 +51,31 @@ most `g` of the sets `S_i` (`sum_sum_le_mul_sum_of_card_le`).
   `g`-sweep of gates (each gate shares a site with at most `g` later and `g` earlier gates) this keeps the overlap
   at `g` instead of `2g`.
 
-Helpers: `isCondExp_linearMap_id`, `IsCondExp.cfc_mem_fixed` (in `DPI`), `IsCondExp.map_mul_mul_of_fixed`,
-`IsCondExp.re_trace_sub_map_sq_le` (`id − E` contracts the Hilbert–Schmidt norm), `bkm_zero_right`, `bkm_neg`,
-`sqrt_bkm_sum_le`, `bkm_sum_le`, `sweep_telescope`, `sum_sum_le_mul_sum_of_card_le`.
+Helpers here: `sweepState`, `sweepComp`, `sweepNonComm`, `sweep_telescope`. Core helpers used:
+`isCondExp_linearMap_id`, `IsCondExp.map_mul_mul_of_fixed`, `IsCondExp.re_trace_sub_map_sq_le`
+(`RqcLean/Channel/CondExp.lean`), `IsCondExp.cfc_mem_fixed` (`RqcLean/Entropy/DPI.lean`), `bkm_sum_le`
+(`RqcLean/Entropy/Chi2.lean`), `sum_sum_le_mul_sum_of_card_le` (`RqcLean/Analysis/Sums.lean`).
 
 Positive definiteness of `ρ` is assumed throughout (as in the DPI and χ² API).
 -/
 
 noncomputable section
 
-namespace Rqc
+namespace StrongKDesign
 
+open Rqc
 open Matrix
 open scoped ComplexOrder
 
 /-! ## The constant -/
 
 /-- **The sweep constant** `2 g² c^{g+1}` of Eisert Lemma 4.2 by the BKM route (overlap `g`, index constant `c`).
-This constant comes from the BKM route for Eisert Lemma 4.2 and is expected to improve (Virosztek route:
-16 q^{4k} g^2). -/
+The Jensen–Shannon route (`StrongKDesign/Tools/SweepProductionJS.lean`) gives the corresponding bounds with constants
+linear in `c` (`sweepConstJS g c = 16 (c + 1) g²` for the sweep). -/
 def sweepConst (g : ℕ) (c : ℝ) : ℝ := 2 * (g : ℝ) ^ 2 * c ^ (g + 1)
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 local notation "Mat" => Matrix ι ι ℂ
-
-/-! ## Conditional expectations: small facts -/
-
-section CondExpFacts
-
-/-- The identity map is a conditional expectation. -/
-theorem isCondExp_linearMap_id : IsCondExp (LinearMap.id : Mat →ₗ[ℂ] Mat) where
-  idem _ := rfl
-  map_one := rfl
-  map_conjTranspose _ := rfl
-  posSemidef _ h := h
-  mul_left _ _ := rfl
-  mul_right _ _ := rfl
-  trace_mul _ _ := rfl
-
-/-- A CE is bimodular over its range: `E (A Y B) = A (E Y) B` when `E A = A` and `E B = B`. -/
-theorem IsCondExp.map_mul_mul_of_fixed {E : Mat →ₗ[ℂ] Mat} (hE : IsCondExp E) {A B : Mat} (hA : E A = A)
-    (hB : E B = B) (Y : Mat) : E (A * Y * B) = A * E Y * B := by
-  have h1 := hE.mul_right (A * Y) B
-  have h2 := hE.mul_left A Y
-  rw [hB] at h1
-  rw [hA] at h2
-  rw [h1, h2]
-
-/-- `id − E` contracts the Hilbert–Schmidt norm: `‖X − E X‖²_HS ≤ ‖X‖²_HS`. -/
-theorem IsCondExp.re_trace_sub_map_sq_le {E : Mat →ₗ[ℂ] Mat} (hE : IsCondExp E) (X : Mat) :
-    ((X - E X)ᴴ * (X - E X)).trace.re ≤ 1 * (Xᴴ * X).trace.re := by
-  have h1 : (E Xᴴ * X).trace.re = (Xᴴ * E X).trace.re := congrArg Complex.re (hE.trace_mul _ _)
-  have h2 : (E Xᴴ * E X).trace.re = (Xᴴ * E X).trace.re := by
-    rw [hE.trace_mul, hE.idem]
-  have h3 : 0 ≤ (E Xᴴ * E X).trace.re := by
-    rw [hE.map_conjTranspose]
-    exact (Complex.nonneg_iff.mp (posSemidef_conjTranspose_mul_self (E X)).trace_nonneg).1
-  rw [conjTranspose_sub, ← hE.map_conjTranspose]
-  simp only [Matrix.sub_mul, Matrix.mul_sub, trace_sub, Complex.sub_re]
-  linarith
-
-end CondExpFacts
-
-/-! ## BKM norm of sums -/
-
-section BKMSum
-
-/-- `‖0‖²_ω = 0` -/
-theorem bkm_zero_right (ω : Mat) : bkm ω (0 : Mat) = 0 := by
-  simp [bkm, bkmInner]
-
-/-- `‖−X‖²_ω = ‖X‖²_ω` -/
-theorem bkm_neg {ω : Mat} (hω : ω.PosDef) (X : Mat) : bkm ω (-X) = bkm ω X := by
-  have h := bkm_smul hω X (-1)
-  rw [neg_one_smul] at h
-  rw [h]
-  norm_num
-
-/-- Triangle inequality for finite sums: `‖Σ Z_k‖_ω ≤ Σ ‖Z_k‖_ω`. -/
-theorem sqrt_bkm_sum_le {ω : Mat} (hω : ω.PosDef) {κ : Type*} (s : Finset κ) (Z : κ → Mat) :
-    √(bkm ω (∑ k ∈ s, Z k)) ≤ ∑ k ∈ s, √(bkm ω (Z k)) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp [bkm_zero_right]
-  | insert a s ha ih =>
-    rw [Finset.sum_insert ha, Finset.sum_insert ha]
-    exact (sqrt_bkm_add_le hω _ _).trans (add_le_add le_rfl ih)
-
-/-- `‖Σ_{k∈s} Z_k‖²_ω ≤ |s| Σ_{k∈s} ‖Z_k‖²_ω` -/
-theorem bkm_sum_le {ω : Mat} (hω : ω.PosDef) {κ : Type*} (s : Finset κ) (Z : κ → Mat) :
-    bkm ω (∑ k ∈ s, Z k) ≤ s.card * ∑ k ∈ s, bkm ω (Z k) := by
-  have h1 := sqrt_bkm_sum_le hω s Z
-  have h2 : (∑ k ∈ s, √(bkm ω (Z k))) ^ 2 ≤ s.card * ∑ k ∈ s, √(bkm ω (Z k)) ^ 2 :=
-    sq_sum_le_card_mul_sum_sq
-  have h0 : 0 ≤ √(bkm ω (∑ k ∈ s, Z k)) := Real.sqrt_nonneg _
-  calc bkm ω (∑ k ∈ s, Z k) = √(bkm ω (∑ k ∈ s, Z k)) ^ 2 := (Real.sq_sqrt (bkm_nonneg hω _)).symm
-    _ ≤ (∑ k ∈ s, √(bkm ω (Z k))) ^ 2 := pow_le_pow_left₀ h0 h1 2
-    _ ≤ s.card * ∑ k ∈ s, √(bkm ω (Z k)) ^ 2 := h2
-    _ = s.card * ∑ k ∈ s, bkm ω (Z k) := by
-        rw [Finset.sum_congr rfl fun k _ => Real.sq_sqrt (bkm_nonneg hω (Z k))]
-
-end BKMSum
 
 /-! ## Sweeps -/
 
@@ -232,27 +156,12 @@ theorem sweep_telescope (f : ℕ → Mat) {a b : ℕ} (hab : a ≤ b) :
   rw [add_zero, hb] at h
   exact h
 
-/-- **Double counting.** If `S_i ⊆ [0, M)` and each `j < M` lies in at most `g` of the sets `S_i`, `i < M`, then
-`Σ_{i<M} Σ_{j∈S_i} a_j ≤ g Σ_{j<M} a_j` for `a ≥ 0`. -/
-theorem sum_sum_le_mul_sum_of_card_le {M g : ℕ} (S : ℕ → Finset ℕ) (a : ℕ → ℝ)
-    (hS : ∀ i < M, S i ⊆ Finset.range M) (ha : ∀ j < M, 0 ≤ a j)
-    (hcnt : ∀ j < M, ((Finset.range M).filter (fun i => j ∈ S i)).card ≤ g) :
-    ∑ i ∈ Finset.range M, ∑ j ∈ S i, a j ≤ g * ∑ j ∈ Finset.range M, a j := by
-  have h1 : ∀ i ∈ Finset.range M, ∑ j ∈ S i, a j = ∑ j ∈ Finset.range M, if j ∈ S i then a j else 0 := by
-    intro i hi
-    rw [Finset.sum_ite_mem, Finset.inter_eq_right.mpr (hS i (Finset.mem_range.1 hi))]
-  rw [Finset.sum_congr rfl h1, Finset.sum_comm, Finset.mul_sum]
-  refine Finset.sum_le_sum fun j hj => ?_
-  rw [← Finset.sum_filter, Finset.sum_const, nsmul_eq_mul]
-  exact mul_le_mul_of_nonneg_right (by exact_mod_cast hcnt j (Finset.mem_range.1 hj))
-    (ha j (Finset.mem_range.1 hj))
-
 /-- **Eisert Lemma 4.2, one edge (BKM route).** For conditional expectations `F₀, …, F_{M−1}` with index constant
 `c ≥ 1`, `ρ ≻ 0` and `i < M` such that at most `g` later updates `j > i` fail to commute with `F_i`:
 `D(ρ_M‖F_i ρ_M) ≤ g · Σ_{j∈S_i} 2c^{g+1} D(ρ_j‖F_j ρ_j)`, where `S_i` is the set of later updates `j > i` that do
 not commute with `F_i`.
-This constant comes from the BKM route for Eisert Lemma 4.2 and is expected to improve (Virosztek route:
-16 q^{4k} g^2). -/
+The Jensen–Shannon route (`StrongKDesign/Tools/SweepProductionJS.lean`) gives the corresponding bounds with constants
+linear in `c` (`sweepConstJS g c = 16 (c + 1) g²` for the sweep). -/
 theorem Drel_sweep_last_le_of_later (F : ℕ → Mat →ₗ[ℂ] Mat) {M g : ℕ} {c : ℝ}
     (hF : ∀ j < M, IsCondExp (F j)) (hc : 1 ≤ c)
     (hidx : ∀ j < M, ∀ X : Mat, X.PosSemidef → (c • F j X - X).PosSemidef)
@@ -474,8 +383,8 @@ theorem Drel_sweep_last_le_of_later (F : ℕ → Mat →ₗ[ℂ] Mat) {M g : ℕ
 `c ≥ 1` and overlap `g` (each `F_i` fails to commute with at most `g` of the `F_j`, `j < M`), `ρ ≻ 0` and `i < M`:
 `D(ρ_M‖F_i ρ_M) ≤ g · Σ_{j∈S_i} 2c^{g+1} D(ρ_j‖F_j ρ_j)`, where `S_i` is the set of later updates `j > i` that do
 not commute with `F_i`.
-This constant comes from the BKM route for Eisert Lemma 4.2 and is expected to improve (Virosztek route:
-16 q^{4k} g^2). -/
+The Jensen–Shannon route (`StrongKDesign/Tools/SweepProductionJS.lean`) gives the corresponding bounds with constants
+linear in `c` (`sweepConstJS g c = 16 (c + 1) g²` for the sweep). -/
 theorem Drel_sweep_last_le (F : ℕ → Mat →ₗ[ℂ] Mat) {M g : ℕ} {c : ℝ}
     (hF : ∀ j < M, IsCondExp (F j)) (hc : 1 ≤ c)
     (hidx : ∀ j < M, ∀ X : Mat, X.PosSemidef → (c • F j X - X).PosSemidef)
@@ -489,8 +398,8 @@ theorem Drel_sweep_last_le (F : ℕ → Mat →ₗ[ℂ] Mat) {M g : ℕ} {c : �
 expectations with index constant `c ≥ 1` (`X ≤ c F_j X` for `X ⪰ 0`) such that each `F_i` fails to commute with at
 most `g` later and at most `g` earlier `F_j` (`j < M`), and let `ρ ≻ 0`, `ρ_j = sweepState F ρ j`. Then
 `Σ_{i<M} D(ρ_M‖F_i ρ_M) ≤ 2 g² c^{g+1} Σ_{j<M} D(ρ_j‖F_j ρ_j)`.
-This constant comes from the BKM route for Eisert Lemma 4.2 and is expected to improve (Virosztek route:
-16 q^{4k} g^2). -/
+The Jensen–Shannon route (`StrongKDesign/Tools/SweepProductionJS.lean`) gives the corresponding bounds with constants
+linear in `c` (`sweepConstJS g c = 16 (c + 1) g²` for the sweep). -/
 theorem sum_Drel_sweep_le_of_overlap (F : ℕ → Mat →ₗ[ℂ] Mat) {M g : ℕ} {c : ℝ}
     (hF : ∀ j < M, IsCondExp (F j)) (hc : 1 ≤ c)
     (hidx : ∀ j < M, ∀ X : Mat, X.PosSemidef → (c • F j X - X).PosSemidef)
@@ -542,8 +451,8 @@ theorem sum_Drel_sweep_le_of_overlap (F : ℕ → Mat →ₗ[ℂ] Mat) {M g : �
 /-- **Eisert Lemma 4.2 (4.11), BKM route, with one-sided overlaps.** Under the hypotheses of
 `sum_Drel_sweep_le_of_overlap`, for a positive definite state `ρ`:
 `Σ_{i<M} D(ρ_M‖F_i ρ_M) ≤ 2 g² c^{g+1} (S(ρ_M) − S(ρ))`.
-This constant comes from the BKM route for Eisert Lemma 4.2 and is expected to improve (Virosztek route:
-16 q^{4k} g^2). -/
+The Jensen–Shannon route (`StrongKDesign/Tools/SweepProductionJS.lean`) gives the corresponding bounds with constants
+linear in `c` (`sweepConstJS g c = 16 (c + 1) g²` for the sweep). -/
 theorem sum_Drel_sweep_le_vnEntropy_of_overlap (F : ℕ → Mat →ₗ[ℂ] Mat) {M g : ℕ} {c : ℝ}
     (hF : ∀ j < M, IsCondExp (F j)) (hc : 1 ≤ c)
     (hidx : ∀ j < M, ∀ X : Mat, X.PosSemidef → (c • F j X - X).PosSemidef)
@@ -571,8 +480,8 @@ theorem sum_Drel_sweep_le_vnEntropy_of_overlap (F : ℕ → Mat →ₗ[ℂ] Mat)
 constant `c ≥ 1` (`X ≤ c F_j X` for `X ⪰ 0`) such that each `F_i` fails to commute with at most `g` of them, and
 let `ρ ≻ 0`, `ρ_j = sweepState F ρ j`. Then
 `Σ_{i<M} D(ρ_M‖F_i ρ_M) ≤ 2 g² c^{g+1} Σ_{j<M} D(ρ_j‖F_j ρ_j)`.
-This constant comes from the BKM route for Eisert Lemma 4.2 and is expected to improve (Virosztek route:
-16 q^{4k} g^2). -/
+The Jensen–Shannon route (`StrongKDesign/Tools/SweepProductionJS.lean`) gives the corresponding bounds with constants
+linear in `c` (`sweepConstJS g c = 16 (c + 1) g²` for the sweep). -/
 theorem sum_Drel_sweep_le (F : ℕ → Mat →ₗ[ℂ] Mat) {M g : ℕ} {c : ℝ}
     (hF : ∀ j < M, IsCondExp (F j)) (hc : 1 ≤ c)
     (hidx : ∀ j < M, ∀ X : Mat, X.PosSemidef → (c • F j X - X).PosSemidef)
@@ -584,8 +493,8 @@ theorem sum_Drel_sweep_le (F : ℕ → Mat →ₗ[ℂ] Mat) {M g : ℕ} {c : ℝ
 
 /-- **Eisert Lemma 4.2 (4.11), BKM route.** Under the hypotheses of `sum_Drel_sweep_le`, for a positive definite
 state `ρ`: `Σ_{i<M} D(ρ_M‖F_i ρ_M) ≤ 2 g² c^{g+1} (S(ρ_M) − S(ρ))`.
-This constant comes from the BKM route for Eisert Lemma 4.2 and is expected to improve (Virosztek route:
-16 q^{4k} g^2). -/
+The Jensen–Shannon route (`StrongKDesign/Tools/SweepProductionJS.lean`) gives the corresponding bounds with constants
+linear in `c` (`sweepConstJS g c = 16 (c + 1) g²` for the sweep). -/
 theorem sum_Drel_sweep_le_vnEntropy (F : ℕ → Mat →ₗ[ℂ] Mat) {M g : ℕ} {c : ℝ}
     (hF : ∀ j < M, IsCondExp (F j)) (hc : 1 ≤ c)
     (hidx : ∀ j < M, ∀ X : Mat, X.PosSemidef → (c • F j X - X).PosSemidef)
@@ -597,6 +506,6 @@ theorem sum_Drel_sweep_le_vnEntropy (F : ℕ → Mat →ₗ[ℂ] Mat) {M g : ℕ
 
 end Sweep
 
-end Rqc
+end StrongKDesign
 
 end

@@ -1,7 +1,7 @@
 import StrongKDesign.Middle.Snake
 import StrongKDesign.Middle.PathGap
 import StrongKDesign.Mono
-import RqcLean.Entropy.GapFactor
+import StrongKDesign.Tools.GapSlices
 
 /-!
 # A path block of the `n`-site register as a `b`-site path register
@@ -45,7 +45,8 @@ noncomputable section
 namespace StrongKDesign
 
 open StrongDesign
-open Rqc (sliceMap sum_trace_sliceMap sliceMap_mint ptSwap ptSwap_kron_conj blk blk_kron_one_conj copySplit copySplit_apply submatrix_conj groupTwirl groupTwirl_apply twirlDim IsCondExp isCondExp_groupTwirl hsGap_of_slices groupTwirl_of_inRepCommutant inRepCommutant_groupTwirl Drel Drel_groupTwirl_le_of_gap Drel_nonneg posDef_groupTwirl trace_groupTwirl)
+open Rqc (blk groupTwirl groupTwirl_apply twirlDim IsCondExp isCondExp_groupTwirl groupTwirl_of_inRepCommutant
+  inRepCommutant_groupTwirl Drel Drel_groupTwirl_le_of_gap Drel_nonneg posDef_groupTwirl trace_groupTwirl)
 
 variable {n b q : ℕ}
 

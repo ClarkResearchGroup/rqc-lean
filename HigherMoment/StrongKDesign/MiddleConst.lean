@@ -16,7 +16,7 @@ short paths included). All logarithms are natural.
 * `midT θ = 2θ²` (entropy target, Pinsker), `midTmin k θ = midT θ / 4^{midJ k}`;
 * `midEll L D q k θ = ⌈log_q (64 k² n / tmin)⌉₊` (tile length ℓ);
 * `midKblk = (32 k ℓ log q + 8)/Δ + 4` (block coefficient for blocks of at most `4ℓ` sites);
-* `midPsweep D q k = 2 g² (q^{4k})^{g+1}` (entropy produced per sweep, Eisert Lemma 4.2);
+* `midPsweep D q k = 16 (q^{4k} + 1) g²` (entropy produced per sweep, Eisert Lemma 4.2);
 * `midA0 = midKblk · midPsweep`, `midA = 16 midA0` (sweep rates);
 * `midLam = log(4 k n log q / tmin)`;
 * `midNord = ⌈(1 + midA) midLam⌉₊`, `midNq = ⌈(1 + midA0) midLam⌉₊`;
@@ -36,11 +36,11 @@ For `2 ≤ q`, `1 ≤ k`, `2 ≤ L`, `1 ≤ D`, `0 < θ ≤ 1/2`, `0 < Δ`:
 * `blockCoeff_le_midKblk`: the coefficient `(4/M) max(1, ⌈log(4C)/(2 log(1/λ))⌉)` of the block factorisation
   (`Rqc.Drel_groupTwirl_le_avg_blockK`, `M = b − 1` path edges) is at most `midKblk` whenever `2 ≤ b ≤ 4ℓ`,
   `r ≤ k`, `0 ≤ λ ≤ 1 − Δ/M` and `1 ≤ C ≤ q^{2rb}`;
-* `sweepConst_le_midPsweep`: `2 g² c^{g+1} ≤ midPsweep` for `0 ≤ c ≤ q^{4k}` (`g = midG D`);
+* `sweepConstJS_le_midPsweep`: `16 (c + 1) g² ≤ midPsweep` for `c ≤ q^{4k}` (`g = midG D`);
 * `le_midNord`, `le_midNq`, `midNord_le_Nmid`, `midNq_le_Nmid`.
 
-The sweep constant `midPsweep` comes from the BKM route for Eisert Lemma 4.2 and is expected to improve (Virosztek
-route: 16 q^{4k} g^2).
+The sweep constant `midPsweep` is `16 (q^{4k} + 1) g²` (`g = 4D − 2`), from Eisert Lemma 4.2 via the quantum
+Jensen–Shannon divergence and Virosztek's metric theorem.
 -/
 
 noncomputable section
@@ -170,15 +170,14 @@ theorem midA0_le_midA (hq : 2 ≤ q) (hΔ : 0 < Δ) : midA0 L D q k Δ θ ≤ mi
 theorem two_mul_midA0_le_midA (hq : 2 ≤ q) (hΔ : 0 < Δ) : 2 * midA0 L D q k Δ θ ≤ midA L D q k Δ θ := by
   unfold midA; linarith [midA0_nonneg (L := L) (D := D) (k := k) (θ := θ) hq hΔ]
 
-/-- The sweep constant `2 g² c^{g+1}` (`Rqc.sweepConst`) with `g = 4D − 2` and an index `c ≤ q^{4k}` is at most
-`midPsweep`. This constant comes from the BKM route for Eisert Lemma 4.2 and is expected to improve (Virosztek
-route: 16 q^{4k} g^2). -/
-theorem sweepConst_le_midPsweep {c : ℝ} (hc0 : 0 ≤ c) (hc : c ≤ (q : ℝ) ^ (4 * k)) :
-    2 * (midG D : ℝ) ^ 2 * c ^ (midG D + 1) ≤ midPsweep D q k := by
+/-- The sweep constant `16 (c + 1) g²` (`sweepConstJS`) with `g = 4D − 2` and an index `c ≤ q^{4k}` is at most
+`midPsweep`. The constant comes from Eisert Lemma 4.2 via the quantum Jensen–Shannon divergence and Virosztek's metric
+theorem. -/
+theorem sweepConstJS_le_midPsweep {c : ℝ} (hc : c ≤ (q : ℝ) ^ (4 * k)) :
+    16 * (c + 1) * (midG D : ℝ) ^ 2 ≤ midPsweep D q k := by
   unfold midPsweep
-  have h1 := pow_le_pow_left₀ hc0 hc (midG D + 1)
-  have h2 : (0 : ℝ) ≤ 2 * (midG D : ℝ) ^ 2 := by positivity
-  exact mul_le_mul_of_nonneg_left h1 h2
+  have h2 : (0 : ℝ) ≤ (midG D : ℝ) ^ 2 := by positivity
+  exact mul_le_mul_of_nonneg_right (by linarith) h2
 
 /-- The coefficient `(4/M) · max(1, ⌈log(4C) / (2 log(1/λ))⌉₊)` of the block factorisation
 (`Rqc.blockK`, `Rqc.Drel_groupTwirl_le_avg_blockK`) on a path block of `b` sites (`M = b − 1` edges) is at most

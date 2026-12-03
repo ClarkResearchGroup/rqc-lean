@@ -9,10 +9,12 @@ import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Ring
 
 /-!
-# Geometric exponential sums
+# Finite sums: geometric exponential sums and double counting
 
 * `Rqc.one_sub_exp_mul_sum_exp_neg`: `(1 − e^{−a}) Σ_{j=1}^{N} e^{−a j} = e^{−a} − e^{−a (N+1)}`;
-* `Rqc.sum_exp_neg_le`: `Σ_{j=1}^{N} e^{−a j} ≤ 1/a` for `a > 0`.
+* `Rqc.sum_exp_neg_le`: `Σ_{j=1}^{N} e^{−a j} ≤ 1/a` for `a > 0`;
+* `Rqc.sum_sum_le_mul_sum_of_card_le` (double counting): if each `j < M` lies in at most `g` of the sets
+  `S_i ⊆ [0, M)`, then `Σ_{i<M} Σ_{j∈S_i} a_j ≤ g Σ_{j<M} a_j` for `a ≥ 0`.
 -/
 
 open Real Finset BigOperators
@@ -52,5 +54,20 @@ theorem sum_exp_neg_le (a : ℝ) (ha : 0 < a) (N : ℕ) :
     rw [div_le_div_iff₀ h1r ha]
     nlinarith
   exact hS.trans hfrac
+
+/-- **Double counting.** If `S_i ⊆ [0, M)` and each `j < M` lies in at most `g` of the sets `S_i`, `i < M`, then
+`Σ_{i<M} Σ_{j∈S_i} a_j ≤ g Σ_{j<M} a_j` for `a ≥ 0`. -/
+theorem sum_sum_le_mul_sum_of_card_le {M g : ℕ} (S : ℕ → Finset ℕ) (a : ℕ → ℝ)
+    (hS : ∀ i < M, S i ⊆ Finset.range M) (ha : ∀ j < M, 0 ≤ a j)
+    (hcnt : ∀ j < M, ((Finset.range M).filter (fun i => j ∈ S i)).card ≤ g) :
+    ∑ i ∈ Finset.range M, ∑ j ∈ S i, a j ≤ g * ∑ j ∈ Finset.range M, a j := by
+  have h1 : ∀ i ∈ Finset.range M, ∑ j ∈ S i, a j = ∑ j ∈ Finset.range M, if j ∈ S i then a j else 0 := by
+    intro i hi
+    rw [Finset.sum_ite_mem, Finset.inter_eq_right.mpr (hS i (Finset.mem_range.1 hi))]
+  rw [Finset.sum_congr rfl h1, Finset.sum_comm, Finset.mul_sum]
+  refine Finset.sum_le_sum fun j hj => ?_
+  rw [← Finset.sum_filter, Finset.sum_const, nsmul_eq_mul]
+  exact mul_le_mul_of_nonneg_right (by exact_mod_cast hcnt j (Finset.mem_range.1 hj))
+    (ha j (Finset.mem_range.1 hj))
 
 end Rqc

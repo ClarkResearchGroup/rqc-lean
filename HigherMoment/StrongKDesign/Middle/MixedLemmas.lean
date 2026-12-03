@@ -1,26 +1,26 @@
-import RqcLean.Haar.MixedDefect
+import StrongKDesign.Tools.MixedDefect
 import StrongKDesign.Middle.LawCERegion
 
 /-!
 # Eisert's Lemmas 5.1 and 5.3 on a region of the lattice register
 
 Roadmap `Notes/plans/ROADMAP_no_hypotheses.md`, milestone P8; Eisert notes (`Notes/strong_designs_lattice_rewrite.pdf`)
-§5.1–5.2. The mathematics is in the core:
+§5.1–5.2. The mathematics is in the project tools (`StrongKDesign/Tools/`) and the core:
 
-* Lemma 5.1 (`α P_B ⪯ Σ_{ij} Ω_{ij,B}`): `Rqc.Weingarten.posSemidef_pairSum_sub_pairKerCompl`,
-  `Rqc.Weingarten.pairKerCompl_le_pairSum_div` (`RqcLean/Haar/MixedPairing.lean`);
-* `F_B(Ω_{ij,B}) = I/h²`: `Rqc.indepCE_pairOp_kron_one` (`RqcLean/Haar/SlotTwirl.lean`);
+* Lemma 5.1 (`α P_B ⪯ Σ_{ij} Ω_{ij,B}`): `posSemidef_pairSum_sub_pairKerCompl`,
+  `pairKerCompl_le_pairSum_div` (`StrongKDesign/Tools/MixedPairing.lean`);
+* `F_B(Ω_{ij,B}) = I/h²`: `indepCE_pairOp_kron_one` (`StrongKDesign/Tools/SlotTwirl.lean`);
 * the positive lift (5.11): `Rqc.exists_posSemidef_lift` (`RqcLean/Entropy/SectorDefect.lean`);
 * Lemma 5.3 on `(Idx h p × Idx h p') × β` (a region of Hilbert-space dimension `h` with `p` forward and `p'`
   conjugate replicas and an arbitrary spectator `β`, which here holds the other sites and the reference):
-  `Rqc.Drel_mixedCE_indepCE_le` (`RqcLean/Haar/MixedDefect.lean`), via the abstract form
-  `Rqc.Drel_condExp_sector_le`, which uses joint convexity of the relative entropy
+  `Drel_mixedCE_indepCE_le` (`StrongKDesign/Tools/MixedDefect.lean`), via the abstract form
+  `Drel_condExp_sector_le` (`StrongKDesign/Tools/SectorDefect.lean`), which uses joint convexity of the relative entropy
   (`Rqc.Drel_sum_smul_le_of_mem_stateSet`) for the two-sector mixture, as in the notes' (5.13).
 
 This file moves Lemma 5.3 to the lattice register `PReg n q p p' × α`. A **region bridge** for a region `B` is a
 relabelling `e : PReg n q p p' × α ≃ (Idx h p × Idx h p') × β` of the basis under which the region twirl
 `regionCE B` is the mixed twirl `mixedCE h p p' β` (for `h = q^{|B|}`, `β` = configurations of the sites outside `B`
-times `α`). The hypotheses of Lemma 5.3 transport along any relabelling (`Rqc.SectorDefectData.pull`), so, given a
+times `α`). The hypotheses of Lemma 5.3 transport along any relabelling (`SectorDefectData.pull`), so, given a
 bridge, Lemma 5.3 holds for `regionCE B`, the pulled-back independent twirl `regionIndepCE` and the pulled-back
 projector `regionPairKerProj` (`Drel_regionCE_le`). Here the bridge is a hypothesis of the form `RegionMixedBridge`;
 it is constructed for every region `B` in `StrongKDesign/Middle/RegionBridge.lean` (`regionMixedBridge`, through the

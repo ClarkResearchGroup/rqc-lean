@@ -1,5 +1,5 @@
-import RqcLean.Haar.SlotTwirl
-import RqcLean.Entropy.SectorDefect
+import StrongKDesign.Tools.SectorDefect
+import StrongKDesign.Tools.SlotTwirl
 import RqcLean.Haar.PauliTwirl
 
 /-!
@@ -7,9 +7,9 @@ import RqcLean.Haar.PauliTwirl
 
 On the register `(Idx d p × Idx d p') × α` (`p` forward and `p'` conjugate replicas of `ℂ^d`, a spectator or
 reference `α`), compare the mixed twirl `E = mixedCE` (of `U^{⊗p} ⊗ Ū^{⊗p'}`) with the independent twirl
-`F = indepCE` (of `U^{⊗p} ⊗ V̄^{⊗p'}`, `RqcLean/Haar/SlotTwirl.lean`). With `Q = pairKerProj d p p' ⊗ 1` (the
+`F = indepCE` (of `U^{⊗p} ⊗ V̄^{⊗p'}`, `StrongKDesign/Tools/SlotTwirl.lean`). With `Q = pairKerProj d p p' ⊗ 1` (the
 projector onto the common kernel of the pairing projectors `Ω_{ij}`, `RqcLean/Haar/MixedCommutant.lean`),
-`α = pairAlpha d p p' = 1 − (p + p' − 2)/d` (Lemma 5.1, `RqcLean/Haar/MixedPairing.lean`) and
+`α = pairAlpha d p p' = 1 − (p + p' − 2)/d` (Lemma 5.1, `StrongKDesign/Tools/MixedPairing.lean`) and
 `ζ = p p' / (α d²)`:
 
   `D(E ρ‖F ρ) ≤ w · log d^{2(p+p')} − (1 − w) log(1 − ζ)`,   `w = re tr((1 − Q) ρ)`,
@@ -25,11 +25,12 @@ block from the `Fin d` statements of `MixedCommutant`.
 
 ## Main results
 
-* `blk_kron_one_mul` (blocks `blk` of `RqcLean/Haar/PauliTwirl.lean`), `blk_mul_kron_one`, `blk_ext`, `inRepCommutant_kronRep_one_iff`;
+* `inRepCommutant_kronRep_one_iff` (from the block algebra `blk_kron_one_mul`, `blk_mul_kron_one`, `blk_ext` of
+  `RqcLean/Haar/PauliTwirl.lean`);
 * `commute_pairKerProjA_of_mixedCE` (`Q` central in `Fix E`), `exists_indepCE_compress` (`Q Fix(E) Q = Q Fix(F) Q`);
 * `posSemidef_indepCE_pairKerProjA_sub` (`F Q ⪰ (1 − ζ) 1`, from Lemma 5.1 and `F(Ω_{ij}) = I/d²`),
   `posDef_indepCE_pairKerComplA` (`F(1 − Q) ⪰ d⁻² 1 ≻ 0`);
-* `sectorDefectData_mixedCE`: the bundled hypotheses (`SectorDefectData`, `RqcLean/Entropy/SectorDefect.lean`);
+* `sectorDefectData_mixedCE`: the bundled hypotheses (`SectorDefectData`, `StrongKDesign/Tools/SectorDefect.lean`);
 * **`Drel_mixedCE_indepCE_le`**, `Drel_mixedCE_indepCE_le'` (Lemma 5.3).
 -/
 
@@ -38,51 +39,15 @@ open scoped Kronecker ComplexOrder
 
 noncomputable section
 
-namespace Rqc
+namespace StrongKDesign
 
-open Weingarten
+open Rqc Rqc.Weingarten
 
-/-! ## Blocks of a matrix on `n × α` -/
+/-! ## The commutant of `π ⊗ 1`, blockwise -/
 
 section Blocks
 
 variable {n α : Type*} [Fintype n] [DecidableEq n] [Fintype α] [DecidableEq α]
-
-theorem sub_kronecker' {m k : Type*} (A B : Matrix m m ℂ) (C : Matrix k k ℂ) :
-    (A - B) ⊗ₖ C = A ⊗ₖ C - B ⊗ₖ C := by
-  ext x y
-  simp only [kroneckerMap_apply, Matrix.sub_apply, sub_mul]
-
-omit [DecidableEq n] in
-theorem blk_kron_one_mul (A : Matrix n n ℂ) (M : Matrix (n × α) (n × α) ℂ) (a b : α) :
-    blk ((A ⊗ₖ (1 : Matrix α α ℂ)) * M) a b = A * blk M a b := by
-  ext i j
-  simp only [blk, of_apply, mul_apply, kroneckerMap_apply, one_apply, Fintype.sum_prod_type]
-  refine Finset.sum_congr rfl fun k _ => ?_
-  rw [Finset.sum_eq_single a (fun c _ hc => by simp [Ne.symm hc]) (by simp)]
-  simp
-
-omit [DecidableEq n] in
-theorem blk_mul_kron_one (A : Matrix n n ℂ) (M : Matrix (n × α) (n × α) ℂ) (a b : α) :
-    blk (M * (A ⊗ₖ (1 : Matrix α α ℂ))) a b = blk M a b * A := by
-  ext i j
-  simp only [blk, of_apply, mul_apply, kroneckerMap_apply, one_apply, Fintype.sum_prod_type]
-  refine Finset.sum_congr rfl fun k _ => ?_
-  rw [Finset.sum_eq_single b (fun c _ hc => by simp [hc]) (by simp)]
-  simp
-
-omit [Fintype n] [DecidableEq n] [Fintype α] [DecidableEq α] in
-theorem blk_ext {M N : Matrix (n × α) (n × α) ℂ} (h : ∀ a b, blk M a b = blk N a b) : M = N := by
-  ext ⟨i, a⟩ ⟨j, b⟩
-  have := congrArg (fun X : Matrix n n ℂ => X i j) (h a b)
-  simpa [blk] using this
-
-/-- The matrix with blocks `f a b`. -/
-def ofBlk (f : α → α → Matrix n n ℂ) : Matrix (n × α) (n × α) ℂ := Matrix.of fun x y => f x.2 y.2 x.1 y.1
-
-omit [Fintype n] [DecidableEq n] [Fintype α] [DecidableEq α] in
-theorem blk_ofBlk (f : α → α → Matrix n n ℂ) (a b : α) : blk (ofBlk f) a b = f a b := rfl
-
 variable {G : Type*} [Group G] [TopologicalSpace G]
 
 /-- **The commutant of `π ⊗ 1`, blockwise**: `M` commutes with every `π(g) ⊗ 1_α` iff every block of `M` commutes
@@ -101,16 +66,6 @@ theorem inRepCommutant_kronRep_one_iff (π : G →ₜ* unitaryGroup n ℂ) (M : 
     refine blk_ext fun a b => ?_
     rw [blk_kron_one_mul, blk_mul_kron_one]
     exact h a b g
-
-omit [DecidableEq n] in
-theorem commute_kron_one_of_blk {A : Matrix n n ℂ} {M : Matrix (n × α) (n × α) ℂ}
-    (h : ∀ a b, Commute A (blk M a b)) : Commute (A ⊗ₖ (1 : Matrix α α ℂ)) M :=
-  blk_ext fun a b => by rw [blk_kron_one_mul, blk_mul_kron_one]; exact h a b
-
-omit [DecidableEq n] in
-theorem blk_kron_one_mul_mul (A B : Matrix n n ℂ) (M : Matrix (n × α) (n × α) ℂ) (a b : α) :
-    blk ((A ⊗ₖ (1 : Matrix α α ℂ)) * M * (B ⊗ₖ (1 : Matrix α α ℂ))) a b = A * blk M a b * B := by
-  rw [blk_mul_kron_one, blk_kron_one_mul]
 
 end Blocks
 
@@ -324,4 +279,4 @@ theorem Drel_mixedCE_indepCE_le' (hd : 0 < d) (hp : 1 ≤ p) (hp' : 1 ≤ p') (h
 
 end Defect
 
-end Rqc
+end StrongKDesign

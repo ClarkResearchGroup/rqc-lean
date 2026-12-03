@@ -30,7 +30,7 @@ result is assembled in `Drel_brickState_le_qsector_glued` and `MixedDischarge.le
   the other family in the reference; coefficient 1 each) and `D(ρ‖F^{fwd}_i ρ) ≤ D(ρ‖F_i ρ)`, with
   `β_glue = midTmin/8`. No tensor product of CP inequalities is needed (Wave-3 audit, problem 1).
 * the region bridges `RegionMixedBridge` of `MixedLemmas.lean` for every block and for the whole lattice (they
-  identify `regionCE` with `Rqc.mixedCE` and define `F_i`, `F`, `Q_{B_i}` on the lattice register);
+  identify `regionCE` with `mixedCE` and define `F_i`, `F`, `Q_{B_i}` on the lattice register);
 * Eisert Lemma 5.2 (pairing weights after a two-design prefix): the trajectory hypothesis
   `re tr((1 − Q_{B_i}) ρ_{s+1}) ≤ w` for all `s < N` and all blocks, with `96 k n log q · w ≤ midTmin`.
 
@@ -55,8 +55,8 @@ positive definite input state `ρ` (the state at the end of the prefix) that sat
   `96 k n log q · w ≤ midTmin`, `N ≥ midNord L D q k Δ θ` give `x_N ≤ midTmin k θ ≤ 2θ²`.
 
 Throughout, `Δ` bounds the path gap for paths of ALL lengths (`PathGapGe q k Δ`), not just long ones. The sweep
-constant `midPsweep` (inside `midA`, `midNord`) comes from the BKM route for Eisert Lemma 4.2 and is expected to
-improve (Virosztek route: 16 q^{4k} g^2).
+constant `midPsweep` (inside `midA`, `midNord`) is `16 (q^{4k} + 1) g²` (`g = 4D − 2`), from Eisert Lemma 4.2 via the
+quantum Jensen–Shannon divergence and Virosztek's metric theorem.
 -/
 
 open Matrix
@@ -232,8 +232,8 @@ variable {L D q k : ℕ} {Δ θ : ℝ} {p p' : ℕ} {α : Type*} [Fintype α] [D
 `c ≥ 0`) and the gluing hypothesis `IndepGlue` with error `β`. Suppose the pairing weights along the trajectory
 satisfy `re tr(P_i ρ_{s+1}) ≤ w` for `s < N` (Eisert Lemma 5.2), and the total error
 `β_tot = 2 m (c w + δ) + β` (`m = n/ℓ − 1`) satisfies `0 ≤ β_tot ≤ midTmin/2`. Then after `N ≥ midNord` sweeps
-`D(ρ_N‖E ρ_N) ≤ midTmin k θ`. The sweep constant `midPsweep` (inside `midNord`) comes from the BKM route for
-Eisert Lemma 4.2 and is expected to improve (Virosztek route: 16 q^{4k} g^2). -/
+`D(ρ_N‖E ρ_N) ≤ midTmin k θ`. The sweep constant `midPsweep` (inside `midNord`) is `16 (q^{4k} + 1) g²` (`g = 4D − 2`),
+from Eisert Lemma 4.2 via the quantum Jensen–Shannon divergence and Virosztek's metric theorem. -/
 theorem Drel_brickState_le_qsector (hq : 2 ≤ q) (hk : 1 ≤ k) (hL : 2 ≤ L) (hD : 1 ≤ D) (hθ : 0 < θ)
     (hθ2 : θ ≤ 1 / 2) (hΔ : 0 < Δ) (hgap : PathGapGe q k Δ) (hpk : p + p' ≤ k) {σ : ℕ → Fin D × Fin 2}
     (hσ : IsBrickOrder D σ)
@@ -433,8 +433,8 @@ a brick order. Assume:
   and `96 k n log q · w ≤ midTmin k θ` (`n = L^D`).
 Then for every positive definite state `ρ` of trace one and `N ≥ midNord L D q k Δ θ` (for instance `N ≥ Nmid`),
 `D(ρ_N‖E ρ_N) ≤ midTmin k θ`, where `ρ_N` is the state after the brickwork of depth `2DN`. The sweep constant
-`midPsweep` (inside `midNord`) comes from the BKM route for Eisert Lemma 4.2 and is expected to improve (Virosztek
-route: 16 q^{4k} g^2). -/
+`midPsweep` (inside `midNord`) is `16 (q^{4k} + 1) g²` (`g = 4D − 2`), from Eisert Lemma 4.2 via the quantum
+Jensen–Shannon divergence and Virosztek's metric theorem. -/
 theorem Drel_brickState_le_qsector_explicit (hq : 2 ≤ q) (hk : 1 ≤ k) (hL : 2 ≤ L) (hD : 1 ≤ D) (hθ : 0 < θ)
     (hθ2 : θ ≤ 1 / 2) (hΔ : 0 < Δ) (hgap : PathGapGe q k Δ) (hp : 1 ≤ p) (hp' : 1 ≤ p') (hpk : p + p' ≤ k)
     {σ : ℕ → Fin D × Fin 2} (hσ : IsBrickOrder D σ)
