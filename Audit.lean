@@ -1125,6 +1125,8 @@ carry a `#print axioms` line in its own file, plus the PcgLean headline theorems
 #print axioms StrongKDesign.groupTwirl_eq_regionTwirl_of_copyRange
 #print axioms StrongKDesign.cpLe_glue_of_copyRange
 #print axioms StrongKDesign.regionCE_glue_cpLe
+#print axioms StrongKDesign.regionCE_glue_cpLe_lower
+#print axioms StrongKDesign.regionCE_glue_cpLe_two_sided
 #print axioms StrongKDesign.haarCE_eq_regionCE_univ
 #print axioms StrongKDesign.regionCE_block_glue_cpLe
 #print axioms StrongKDesign.Drel_haarCE_le_sum_blocks
@@ -1307,6 +1309,23 @@ carry a `#print axioms` line in its own file, plus the PcgLean headline theorems
 #print axioms StrongKDesign.weakGSweepGap
 #print axioms StrongKDesign.weakBrickwork_explicit
 #print axioms StrongKDesign.weakBrickworkSweepsGap
+#print axioms StrongKDesign.annChanW_eq_sum
+#print axioms StrongKDesign.iidLawW_parProb
+#print axioms StrongKDesign.Drel_haarCE_avgGateCEw_le
+#print axioms StrongKDesign.Drel_haarCE_annChanW_le_exp
+#print axioms StrongKDesign.parErrLe_iidLawW_of_static
+#print axioms StrongKDesign.weakErrLe_iidLawW_of_static
+#print axioms StrongKDesign.regionCE_regionCE_of_subset
+#print axioms StrongKDesign.pfGamma_le
+#print axioms StrongKDesign.Drel_haarCE_le_pfCpath_vEdgeSum
+#print axioms StrongKDesign.Drel_haarCE_le_tree
+#print axioms StrongKDesign.gateCE_edgeSwap
+#print axioms StrongKDesign.weakErrLe_iidLawW_of_tree
+#print axioms StrongKDesign.weakErrLe_iidLawW_of_packing
+#print axioms StrongKDesign.exists_connected_cost_le
+#print axioms StrongKDesign.treePackingE_of_cutBound
+#print axioms StrongKDesign.weakRandomEdgeTreeGap
+#print axioms StrongKDesign.weakRandomEdgeCutGap
 
 -- StrongKDesign/RandomLayer (all-to-all random circuits, Notes/plans/RANDOM_BRIEF.md)
 #print axioms StrongKDesign.sErrLe_mix

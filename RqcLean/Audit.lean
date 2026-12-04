@@ -826,6 +826,12 @@ import RqcLean
 #print axioms Rqc.Weingarten.approxMap_comp_cpLe
 #print axioms Rqc.Weingarten.twBC_comp_twAB_cpLe
 #print axioms Rqc.Weingarten.twBC_comp_twAB_cpLe_exp
+#print axioms Rqc.Weingarten.approxMap_comp_cpGe
+#print axioms Rqc.Weingarten.twBC_comp_twAB_cpLe_lower
+#print axioms Rqc.Weingarten.glueConstLow_ge_exp
+#print axioms Rqc.Weingarten.twBC_comp_twAB_cpLe_lower_exp
+#print axioms Rqc.Weingarten.twBC_comp_twAB_cpLe_two_sided
+#print axioms Rqc.Weingarten.twBC_comp_twAB_cpLe_two_sided_spec
 -- Haar/MixedCommutant.lean (commutant of U^p (x) conj(U)^p' by partial transpose) and Entropy/AdditiveGluing.lean
 #print axioms Rqc.Weingarten.inRepCommutant_mixedRep_iff
 #print axioms Rqc.Weingarten.inRepCommutant_mixedRep_iff_mem_span
@@ -844,6 +850,14 @@ import RqcLean
 #print axioms Rqc.Drel_le_Drel_add_log_of_le
 #print axioms Rqc.Drel_le_Drel_add_log_of_cpLe
 #print axioms Rqc.Drel_le_sum_add_log_of_cpLe
+
+-- Entropy/BkmPath.lean and Entropy/QuasiFactor.lean (multiplicative quasi-factorization, GJLL Lemma 2.3)
+#print axioms Rqc.Drel_eq_integral_bkm
+#print axioms Rqc.one_sub_seven_mul_le_qfConst
+#print axioms Rqc.IsCondExp.qfConst_mul_Drel_le
+#print axioms Rqc.IsCondExp.qfConst_mul_Drel_le_add
+#print axioms Rqc.IsCondExp.Drel_le_inv_qfConst_mul_add
+#print axioms Rqc.exists_simplex_le_of_forall_exists
 #print axioms Rqc.cpLe_ofFn_prod_of_chain
 #print axioms Rqc.Drel_le_sum_add_sum_log_of_chain
 -- Analysis/RelaxRec.lean (linear relaxation recursion)

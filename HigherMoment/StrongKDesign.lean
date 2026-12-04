@@ -40,6 +40,7 @@ import StrongKDesign.Middle.ArbSectors
 import StrongKDesign.Middle.ArbStatic
 import StrongKDesign.Middle.Cor45
 import StrongKDesign.Middle.Gluing
+import StrongKDesign.Middle.GluingLower
 import StrongKDesign.Middle.IndepGlue
 import StrongKDesign.Middle.Iso
 import StrongKDesign.Middle.LawCE
@@ -73,6 +74,12 @@ import StrongKDesign.MiddleConstStatement
 import StrongKDesign.Mono
 import StrongKDesign.NoOS
 import StrongKDesign.Numeric
+import StrongKDesign.RandomEdge.Assembly
+import StrongKDesign.RandomEdge.Chan
+import StrongKDesign.RandomEdge.Headline
+import StrongKDesign.RandomEdge.PackingDefs
+import StrongKDesign.RandomEdge.PathFactor
+import StrongKDesign.RandomEdge.TreePacking
 import StrongKDesign.RandomLayer.Assembly
 import StrongKDesign.RandomLayer.Mix
 import StrongKDesign.RandomLayer.Product
@@ -102,4 +109,5 @@ import StrongKDesign.Tools.SlotTwirl
 import StrongKDesign.Tools.SweepProduction
 import StrongKDesign.Tools.SweepProductionJS
 import StrongKDesign.WeakProof
+import StrongKDesign.WeakRandomEdgeStatement
 import StrongKDesign.WeakStatement

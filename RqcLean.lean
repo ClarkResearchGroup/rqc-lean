@@ -10,6 +10,7 @@ import RqcLean.Analysis.MellinDeriv
 import RqcLean.Analysis.Moments
 import RqcLean.Analysis.Monotone
 import RqcLean.Analysis.RelaxRec
+import RqcLean.Analysis.SimplexSeparation
 import RqcLean.Analysis.Sums
 import RqcLean.Channel.Choi
 import RqcLean.Channel.CoStrategyConj
@@ -35,6 +36,7 @@ import RqcLean.Circuit.Chain
 import RqcLean.Circuit.Local
 import RqcLean.Entropy.AdditiveGluing
 import RqcLean.Entropy.Basic
+import RqcLean.Entropy.BkmPath
 import RqcLean.Entropy.BlockFactor
 import RqcLean.Entropy.BlockSum
 import RqcLean.Entropy.Chi2
@@ -47,6 +49,7 @@ import RqcLean.Entropy.JensenShannon
 import RqcLean.Entropy.NegTrace
 import RqcLean.Entropy.Pinching
 import RqcLean.Entropy.Pinsker
+import RqcLean.Entropy.QuasiFactor
 import RqcLean.Entropy.SDivergence
 import RqcLean.Entropy.SectorDefect
 import RqcLean.Entropy.Tangent
@@ -82,6 +85,8 @@ import RqcLean.Haar.Weingarten.FirstFundamental
 import RqcLean.Haar.Weingarten.Formula
 import RqcLean.Haar.Weingarten.Gluing
 import RqcLean.Haar.Weingarten.GluingForms
+import RqcLean.Haar.Weingarten.GluingLower
+import RqcLean.Haar.Weingarten.GluingLowerSpectator
 import RqcLean.Haar.Weingarten.GluingRegion
 import RqcLean.Haar.Weingarten.GluingSpectator
 import RqcLean.Haar.Weingarten.Gram
