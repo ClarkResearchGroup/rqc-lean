@@ -1315,3 +1315,24 @@ carry a `#print axioms` line in its own file, plus the PcgLean headline theorems
 #print axioms StrongKDesign.allToAllKDesign_explicit
 #print axioms StrongKDesign.allToAllKDesign
 #print axioms StrongKDesign.allToAllKDesignGap
+
+-- StrongKDesign/Annealed (all-to-all random circuits, annealed route, Notes/plans/ANNEALED_BRIEF.md)
+#print axioms StrongKDesign.iidLevel
+#print axioms StrongKDesign.k2_iidLaw
+#print axioms StrongKDesign.sErrLe_iidLaw_of_blocks
+#print axioms StrongKDesign.aFwdLe_iidLaw_of_entropyLeI
+#print axioms StrongKDesign.parErrLe11_iidLaw_add
+#print axioms StrongKDesign.pairWeightLeI_arb
+#print axioms StrongKDesign.cohLeRI_arb
+#print axioms StrongKDesign.Drel_haarCE_avgGateCE_le
+#print axioms StrongKDesign.annEngine
+#print axioms StrongKDesign.vAvg
+#print axioms StrongKDesign.regionStat_ann
+#print axioms StrongKDesign.secLeI_ordinary
+#print axioms StrongKDesign.secLeI_small
+#print axioms StrongKDesign.qsecLeI_ann
+#print axioms StrongKDesign.Drel_pinch_annChan_le
+#print axioms StrongKDesign.entropyLeI_mixed_ann
+#print axioms StrongKDesign.middleAnn_of_parts
+#print axioms StrongKDesign.middleAnn_explicit
+#print axioms StrongKDesign.allToAllKDesignAnnealed

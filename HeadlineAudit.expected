@@ -43,6 +43,7 @@
 'StrongKDesign.brickworkKDepthGap' depends on axioms: [propext, Classical.choice, Quot.sound]
 'StrongKDesign.brickworkKSweepsGap' depends on axioms: [propext, Classical.choice, Quot.sound]
 'StrongKDesign.allToAllKDesignGap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'StrongKDesign.allToAllKDesignAnnealed' depends on axioms: [propext, Classical.choice, Quot.sound]
 ExactEntropyStatement.theorem1Lim : ExactEntropyStatement.Theorem1Lim
 @PCG.thm11_q2 : ∀ {k : ℕ},
   1 ≤ k →

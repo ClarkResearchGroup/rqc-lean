@@ -4,15 +4,17 @@ import PcgLean
 import Noisy
 import StrongKDesign.BrickworkFree
 import StrongKDesign.RandomLayer.Assembly
+import StrongKDesign.Annealed.Assembly
 
 /-!
-# Headline audit: the 45 headline theorems
+# Headline audit: the 46 headline theorems
 
-The 45 headline theorems of the projects (list and informal statements: `README.md`) with their axioms, and the
+The 46 headline theorems of the projects (list and informal statements: `README.md`) with their axioms, and the
 statements of three of them.  `theorem3`, `theorem3'`, `theorem4`, `theoremConc` and `theoremConc2` are proved in
 `EntropyRates`, hence the import.  Every `#print axioms` line must read `[propext, Classical.choice, Quot.sound]`.
-The Statement files fix the statements of the other 42 (they are the audit surface; the three `StrongKDesign`
-lines prove the Props of `StrongKDesign/BrickworkGapStatement.lean` and `StrongKDesign/AllToAllStatement.lean`).
+The Statement files fix the statements of the other 42 (they are the audit surface; the four `StrongKDesign`
+lines prove the Props of `StrongKDesign/BrickworkGapStatement.lean`, `StrongKDesign/AllToAllStatement.lean` and
+`StrongKDesign/AllToAllAnnealedStatement.lean`).
 
 This file is a non-default target (`lake build HeadlineAudit`).  To compare against the recorded output, run
 `lake env lean HeadlineAudit.lean > /tmp/headline.txt` after a build and `diff HeadlineAudit.expected /tmp/headline.txt`;
@@ -65,9 +67,11 @@ open ExactEntropyStatement in
 #print axioms StrongKDesign.brickworkKDepthGap
 #print axioms StrongKDesign.brickworkKSweepsGap
 #print axioms StrongKDesign.allToAllKDesignGap
+#print axioms StrongKDesign.allToAllKDesignAnnealed
 example : StrongKDesign.BrickworkKDepthGap := StrongKDesign.brickworkKDepthGap
 example : StrongKDesign.BrickworkKSweepsGap := StrongKDesign.brickworkKSweepsGap
 example : StrongKDesign.AllToAllKDesignGap := StrongKDesign.allToAllKDesignGap
+example : StrongKDesign.AllToAllKDesignAnnealed := StrongKDesign.allToAllKDesignAnnealed
 -- statements of headline theorems (types), to diff before/after
 #check @ExactEntropyStatement.theorem1Lim
 #check @PCG.thm11_q2
