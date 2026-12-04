@@ -12,7 +12,7 @@ import StrongKDesign.Annealed.Assembly
 The 46 headline theorems of the projects (list and informal statements: `README.md`) with their axioms, and the
 statements of three of them.  `theorem3`, `theorem3'`, `theorem4`, `theoremConc` and `theoremConc2` are proved in
 `EntropyRates`, hence the import.  Every `#print axioms` line must read `[propext, Classical.choice, Quot.sound]`.
-The Statement files fix the statements of the other 42 (they are the audit surface; the four `StrongKDesign`
+The Statement files fix the statements of the other 43 (they are the audit surface; the four `StrongKDesign`
 lines prove the Props of `StrongKDesign/BrickworkGapStatement.lean`, `StrongKDesign/AllToAllStatement.lean` and
 `StrongKDesign/AllToAllAnnealedStatement.lean`).
 
