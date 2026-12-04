@@ -30,8 +30,8 @@ The per-sweep inequalities come from:
 * `sum_blocks_le_two_mul`: a sum over the blocks of the sums over their edges is at most twice the edge sum.
 * `Drel_haarCE_le_edgeSum_large` (ordinary sectors, `2ℓ ≤ n`) and `Drel_haarCE_le_edgeSum_small` (`n < 2ℓ`).
 * `brickState_succ`, `edgeSum_le_midPsweep_mul`: P6 for the sweep `s` located inside brickwork of depth `2D(s+1)`.
-* **`Drel_brickState_le_large`**, **`Drel_brickState_le_small`**: after `N ≥ Nmid` sweeps,
-  `D(ρ_N‖E ρ_N) ≤ midTmin` (ordinary sector, large system) and `≤ midTmin / 2` (small system, any sector).
+* **`Drel_brickState_le_large`**, **`Drel_brickState_le_small`**: `D(ρ_N‖E ρ_N) ≤ midTmin` after `N ≥ Nmid` sweeps
+  (ordinary sector, large system) and `≤ midTmin / 2` after `N ≥ midNord` sweeps (small system, any sector).
 * **`entropyLe_brickwork_ordinary`**, **`entropyLe_brickwork_small`**, `entropyLe_zero_sector`: the forward bound
   `EntropyLe (L^D) q p p' (l ++ brickwork L D (2Ds) σ) θ` of `middleBrickwork_of_entropy` for every prefix `l`.
   The mixed sectors `p, p' ≥ 1` on large systems are treated in `StrongKDesign/Middle/SectorInduction.lean`
@@ -439,12 +439,13 @@ theorem Drel_brickState_le_large (hq : 2 ≤ q) (hk : 1 ≤ k) (hL : 2 ≤ L) (h
     hxI hN hmono hglue hsweep
 
 /-- **Eisert Cor 4.5 on matrices, small system** (`n < 2ℓ`, `ℓ = midEll`, `n = L^D`), every sector `p + p' ≤ k`:
-with `PathGapGe q k Δ`, `Δ > 0` (paths of ALL lengths), a brick order `σ` and `N ≥ Nmid` sweeps, every `ρ ≻ 0` of
-trace one satisfies `D(ρ_N‖E ρ_N) ≤ midTmin k θ / 2`. The sweep constant `midPsweep` is `16 (q^{4k} + 1) g²`
-(`g = 4D − 2`), from Eisert Lemma 4.2 via the quantum Jensen–Shannon divergence and Virosztek's metric theorem. -/
+with `PathGapGe q k Δ`, `Δ > 0` (paths of ALL lengths), a brick order `σ` and `N ≥ midNord` sweeps (in particular
+`N ≥ Nmid`), every `ρ ≻ 0` of trace one satisfies `D(ρ_N‖E ρ_N) ≤ midTmin k θ / 2`. The sweep constant
+`midPsweep` is `16 (q^{4k} + 1) g²` (`g = 4D − 2`), from Eisert Lemma 4.2 via the quantum Jensen–Shannon divergence
+and Virosztek's metric theorem. -/
 theorem Drel_brickState_le_small (hq : 2 ≤ q) (hk : 1 ≤ k) (hL : 2 ≤ L) (hD : 1 ≤ D) (hθ : 0 < θ)
     (hθ2 : θ ≤ 1 / 2) (hΔ : 0 < Δ) (hgap : PathGapGe q k Δ) (hn : L ^ D < 2 * midEll L D q k θ)
-    (hpk : p + p' ≤ k) {σ : ℕ → Fin D × Fin 2} (hσ : IsBrickOrder D σ) {N : ℕ} (hN : Nmid L D q k Δ θ ≤ N)
+    (hpk : p + p' ≤ k) {σ : ℕ → Fin D × Fin 2} (hσ : IsBrickOrder D σ) {N : ℕ} (hN : midNord L D q k Δ θ ≤ N)
     {ρ : Matrix (PReg (L ^ D) q p p' × α) (PReg (L ^ D) q p p' × α) ℂ} (hρ : ρ.PosDef) (htr : ρ.trace.re = 1) :
     Rqc.Drel (brickState p p' α σ ρ N) (haarCE p p' α (brickState p p' α σ ρ N)) ≤ midTmin k θ / 2 := by
   set x : ℕ → ℝ := fun s => Rqc.Drel (brickState p p' α σ ρ s) (haarCE p p' α (brickState p p' α σ ρ s))
@@ -475,7 +476,7 @@ theorem Drel_brickState_le_small (hq : 2 ≤ q) (hk : 1 ≤ k) (hL : 2 ≤ L) (h
     nlinarith
   have hK0 : 0 ≤ midKblk L D q k Δ θ := le_trans (by norm_num) (midKblk_ge_four hq hΔ)
   exact midCor45_small hq hk hL hD hθ hθ2 hΔ hK0 le_rfl midPsweep_nonneg le_rfl hx0 hxI
-    (le_of_midNord_le hq hk hL hD hθ hθ2 hΔ (le_trans midNord_le_Nmid hN)) hmono hblock hsweep
+    (le_of_midNord_le hq hk hL hD hθ hθ2 hΔ hN) hmono hblock hsweep
 
 end Sweeps
 
@@ -511,7 +512,8 @@ theorem entropyLe_brickwork_small (hq : 2 ≤ q) (hk : 1 ≤ k) (hL : 2 ≤ L) (
     EntropyLe (L ^ D) q p p' (l ++ brickwork L D (2 * D * s) σ) θ := by
   intro α _ _ ρ hρ hpd
   rw [chanList_append]
-  have h := Drel_brickState_le_small p p' α hq hk hL hD hθ hθ2 hΔ hgap hn hpk hσ hN
+  have h := Drel_brickState_le_small p p' α hq hk hL hD hθ hθ2 hΔ hgap hn hpk hσ
+    (le_trans midNord_le_Nmid hN)
     (posDef_chanList p p' α l hpd) (by rw [trace_chanList]; exact hρ.2)
   have ht := midTmin_pos (k := k) hθ
   exact h.trans (by linarith [midTmin_le_two_sq (k := k) hθ])

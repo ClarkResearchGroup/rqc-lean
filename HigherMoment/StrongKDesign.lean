@@ -101,3 +101,5 @@ import StrongKDesign.Tools.SectorDefect
 import StrongKDesign.Tools.SlotTwirl
 import StrongKDesign.Tools.SweepProduction
 import StrongKDesign.Tools.SweepProductionJS
+import StrongKDesign.WeakProof
+import StrongKDesign.WeakStatement

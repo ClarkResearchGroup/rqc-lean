@@ -1302,6 +1302,12 @@ carry a `#print axioms` line in its own file, plus the PcgLean headline theorems
 #print axioms StrongKDesign.middleGSweep_explicit
 #print axioms StrongKDesign.middleGSweep_pathGap
 
+-- StrongKDesign weak additive k-designs (Notes/plans/WEAK_K_DESIGN_PLAN.md, M0; statements in WeakStatement.lean)
+#print axioms StrongKDesign.weakGSweep_explicit
+#print axioms StrongKDesign.weakGSweepGap
+#print axioms StrongKDesign.weakBrickwork_explicit
+#print axioms StrongKDesign.weakBrickworkSweepsGap
+
 -- StrongKDesign/RandomLayer (all-to-all random circuits, Notes/plans/RANDOM_BRIEF.md)
 #print axioms StrongKDesign.sErrLe_mix
 #print axioms StrongKDesign.prob_not_hasWindows_le
