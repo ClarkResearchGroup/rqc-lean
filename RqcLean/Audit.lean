@@ -893,3 +893,5 @@ import RqcLean
 #print axioms Rqc.weight_le_of_supp
 #print axioms Rqc.Weingarten.one_sub_pairKerProj_eq_mul
 #print axioms Rqc.Weingarten.sumElim_eq_comp_swap_iff
+-- Graph/TreeListing.lean (listing of a connected graph with short, low-congestion jump paths)
+#print axioms Rqc.exists_listing_cube

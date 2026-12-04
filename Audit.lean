@@ -1205,6 +1205,7 @@ carry a `#print axioms` line in its own file, plus the PcgLean headline theorems
 #print axioms StrongKDesign.brickworkKDepth_of_le_pathGap
 #print axioms StrongKDesign.brickworkKSweeps_pathGap
 #print axioms StrongKDesign.brickworkKDepth_pathGap
+#print axioms StrongKDesign.kEpsL_136
 #print axioms StrongKDesign.brickworkKSweepsGap
 #print axioms StrongKDesign.brickworkKDepthGap
 -- Wave 5: StrongKDesign/Middle/RegionBridge.lean, PairCentral.lean (region bridges, Eisert (5.9))
@@ -1286,3 +1287,31 @@ carry a `#print axioms` line in its own file, plus the PcgLean headline theorems
 #print axioms StrongKDesign.sectorDefectData_mixedCE
 #print axioms StrongKDesign.Drel_mixedCE_indepCE_le
 #print axioms StrongKDesign.Drel_mixedCE_indepCE_le'
+
+-- StrongKDesign/MiddleArbFree.lean (middle theorem for arbitrary g-sweeps, Notes/plans/ARB_BRIEF.md)
+#print axioms StrongKDesign.vPath_exists
+#print axioms StrongKDesign.sum_Drel_vEdge_le
+#print axioms StrongKDesign.winBlk_arb
+#print axioms StrongKDesign.winBound_small
+#print axioms StrongKDesign.winBound_large
+#print axioms StrongKDesign.Drel_latIndepCE_le_sum_blocksV
+#print axioms StrongKDesign.cohLeR_arb
+#print axioms StrongKDesign.qsecLe_arb
+#print axioms StrongKDesign.entropyLe_mixed_arb
+#print axioms StrongKDesign.middleGSweep_of_parts
+#print axioms StrongKDesign.middleGSweep_explicit
+#print axioms StrongKDesign.middleGSweep_pathGap
+
+-- StrongKDesign/RandomLayer (all-to-all random circuits, Notes/plans/RANDOM_BRIEF.md)
+#print axioms StrongKDesign.sErrLe_mix
+#print axioms StrongKDesign.prob_not_hasWindows_le
+#print axioms StrongKDesign.prob_not_isWindow_le
+#print axioms StrongKDesign.prob_degree_gt_le
+#print axioms StrongKDesign.prob_not_gSweep_le
+#print axioms StrongKDesign.sum_abar_uniform_le
+#print axioms StrongKDesign.k2_of_goodL
+#print axioms StrongKDesign.a2a_good_sErrLe
+#print axioms StrongKDesign.a2a_prob_bad_le
+#print axioms StrongKDesign.allToAllKDesign_explicit
+#print axioms StrongKDesign.allToAllKDesign
+#print axioms StrongKDesign.allToAllKDesignGap

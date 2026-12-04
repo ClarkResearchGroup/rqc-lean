@@ -77,7 +77,7 @@ roots = ["BlockEquilibrationAudit"]
 [[lean_lib]]
 name = "Audit"
 
-# The 44 headline theorems with their axioms (see `HeadlineAudit.lean`, expected output `HeadlineAudit.expected`).
+# The 45 headline theorems with their axioms (see `HeadlineAudit.lean`, expected output `HeadlineAudit.expected`).
 # Not a default target: `lake build HeadlineAudit`.
 [[lean_lib]]
 name = "HeadlineAudit"

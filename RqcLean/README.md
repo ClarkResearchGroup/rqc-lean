@@ -244,6 +244,11 @@ The first eight modules are listed in import order (`Basic`, `Conj`, `MatrixInte
 | `Entropy/JSMetric` | Virosztek's reduction `qjs ρ σ = ∫₀^∞ sdiv (ρ + t) (σ + t) dt` (`qjs_eq_integral_sdiv`, `qjs_eq_trace`) and the triangle inequality `sqrt_qjs_triangle` for positive definite matrices |
 | `Entropy/JSBounds` | comparison with the relative entropy: `qjs_map_le_of_unital` (data processing), `two_mul_qjs_le_Drel`, `Drel_le_mul_qjs : D(ρ‖σ) ≤ 8(c + 1) JS(ρ, σ)` for `ρ ≤ cσ`, `sqrt_qjs_le_sum_Ico` |
 
+### Graph
+| Module | Provides |
+|---|---|
+| `Graph/TreeListing` | listing of the vertices of a connected finite graph with short jump paths (`exists_listing_cube`: consecutive vertices joined by a path of at most 4 vertices, each edge used by at most 2 jump paths), via a breadth-first spanning tree (`exists_rootedTree`, `RootedTree`, `treeDown`); edges of a list `listEdges` and their counts, contiguous blocks `IsBlock` |
+
 ### Circuit and Channel
 | Module | Provides |
 |---|---|

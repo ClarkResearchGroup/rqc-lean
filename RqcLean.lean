@@ -50,6 +50,7 @@ import RqcLean.Entropy.Pinsker
 import RqcLean.Entropy.SDivergence
 import RqcLean.Entropy.SectorDefect
 import RqcLean.Entropy.Tangent
+import RqcLean.Graph.TreeListing
 import RqcLean.Haar.Basic
 import RqcLean.Haar.Commutant
 import RqcLean.Haar.Conj
