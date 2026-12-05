@@ -920,3 +920,10 @@ import RqcLean
 #print axioms Rqc.bernW_upper_tail
 #print axioms Rqc.bernW_lower_tail
 #print axioms Rqc.exists_large_indep
+-- Entropy/BlockCE.lean (block conditional expectation of a projection) and Entropy/FamilyPinch.lean (pinching by a
+-- family of commuting projections, witness bound)
+#print axioms Rqc.isCondExp_blockCE
+#print axioms Rqc.Drel_compress_le
+#print axioms Rqc.IsCondExp.Drel_block_le_log
+#print axioms Rqc.IsProjFamily.Drel_famPinch_le_sum
+#print axioms Rqc.IsProjFamily.Drel_famPinch_le_witness

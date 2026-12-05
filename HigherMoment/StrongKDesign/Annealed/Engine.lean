@@ -17,7 +17,8 @@ Notation of `StrongKDesign/Annealed/Chan.lean` and `Base.lean`: `Φ = Σ_e w_e E
 
 ## Main results
 
-* `Drel_haarCE_avgGateCE_le`, `annEngine : AnnEngine n q k θ`, `vAvg : VAvg n q`.
+* `Drel_haarCE_avgGateCE_le`, `annEngine : AnnEngine n q k θ`, `vAvg : VAvg n q`;
+* `eng_sum_equiv`: `Σ_v f(v i0, v i1) = |Sym(n)| Σ_e w_e f(e)` for two positions `i0 ≠ i1` (`eng_posEdge`).
 -/
 
 open Matrix
@@ -111,16 +112,17 @@ theorem annEngine (hq : 2 ≤ q) (hk : 1 ≤ k) (hn2 : 2 ≤ n) (hθ : 0 < θ) (
 /-! ## Averaging over orders -/
 
 /-- The ordered pair of sites at the positions `i0 ≠ i1` of the order `v`. -/
-private def eng_posEdge (v : Fin n ≃ Fin n) {i0 i1 : Fin n} (h : i0 ≠ i1) : Edge n :=
+def eng_posEdge (v : Fin n ≃ Fin n) {i0 i1 : Fin n} (h : i0 ≠ i1) : Edge n :=
   ⟨(v i0, v i1), fun e => h (v.injective e)⟩
 
-private theorem eng_posEdge_eq_iff (v : Fin n ≃ Fin n) {i0 i1 : Fin n} (h : i0 ≠ i1) (e : Edge n) :
+/-- The order `v` has the pair `e` at the positions `i0, i1` iff `v i0`, `v i1` are the two sites of `e`. -/
+theorem eng_posEdge_eq_iff (v : Fin n ≃ Fin n) {i0 i1 : Fin n} (h : i0 ≠ i1) (e : Edge n) :
     eng_posEdge v h = e ↔ v i0 = e.1.1 ∧ v i1 = e.1.2 := by
   rw [Subtype.ext_iff, Prod.ext_iff]
   rfl
 
 /-- Some order puts the pair `e` at the positions `i0, i1`. -/
-private theorem eng_exists_equiv {i0 i1 : Fin n} (h : i0 ≠ i1) (e : Edge n) :
+theorem eng_exists_equiv {i0 i1 : Fin n} (h : i0 ≠ i1) (e : Edge n) :
     ∃ w : Fin n ≃ Fin n, w i0 = e.1.1 ∧ w i1 = e.1.2 := by
   set u := Equiv.swap i0 e.1.1 with hu
   have hu0 : u i0 = e.1.1 := Equiv.swap_apply_left _ _
@@ -130,7 +132,7 @@ private theorem eng_exists_equiv {i0 i1 : Fin n} (h : i0 ≠ i1) (e : Edge n) :
   · rw [Equiv.trans_apply, Equiv.swap_apply_left]
 
 /-- All fibres of `v ↦ (v i0, v i1)` have the size of the fibre of `(i0, i1)`. -/
-private theorem eng_card_fibre {i0 i1 : Fin n} (h : i0 ≠ i1) (e : Edge n) :
+theorem eng_card_fibre {i0 i1 : Fin n} (h : i0 ≠ i1) (e : Edge n) :
     (Finset.univ.filter fun v : Fin n ≃ Fin n => eng_posEdge v h = e).card =
       (Finset.univ.filter fun v : Fin n ≃ Fin n => eng_posEdge v h = eng_posEdge (Equiv.refl _) h).card := by
   obtain ⟨w, hw0, hw1⟩ := eng_exists_equiv h e
@@ -154,7 +156,7 @@ private theorem eng_card_fibre {i0 i1 : Fin n} (h : i0 ≠ i1) (e : Edge n) :
 
 /-- **Averaging a function of the pair at two positions over all orders**:
 `Σ_v f(v i0, v i1) = |Sym(n)| Σ_e w_e f(e)`. -/
-private theorem eng_sum_equiv (hn : 2 ≤ n) {i0 i1 : Fin n} (h : i0 ≠ i1) (f : Edge n → ℝ) :
+theorem eng_sum_equiv (hn : 2 ≤ n) {i0 i1 : Fin n} (h : i0 ≠ i1) (f : Edge n → ℝ) :
     ∑ v : Fin n ≃ Fin n, f (eng_posEdge v h) =
       (Fintype.card (Fin n ≃ Fin n) : ℝ) * ∑ e : Edge n, unifW n e * f e := by
   set c := (Finset.univ.filter fun v : Fin n ≃ Fin n => eng_posEdge v h = eng_posEdge (Equiv.refl _) h).card

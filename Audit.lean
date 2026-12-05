@@ -1420,6 +1420,17 @@ carry a `#print axioms` line in its own file, plus the PcgLean headline theorems
 #print axioms StrongKDesign.middleAnn_explicit
 #print axioms StrongKDesign.allToAllKDesignAnnealed
 
+-- StrongKDesign/Witness (all-to-all random circuits, single logarithm in n; witness pinching)
+#print axioms StrongKDesign.Drel_witness_le
+#print axioms StrongKDesign.indepF_glue
+#print axioms StrongKDesign.Drel_regionCE_leafWit_le
+#print axioms StrongKDesign.badWeightLeI_of_parErrLe
+#print axioms StrongKDesign.witQ_static_le
+#print axioms StrongKDesign.qsecLeI_wit
+#print axioms StrongKDesign.secLeI_ordinary_pf
+#print axioms StrongKDesign.middleWit_explicit
+#print axioms StrongKDesign.allToAllKDesignWitness
+
 -- StrongKDesign expanders and K_n in single-log depth (Notes/plans/EXPANDER_LOGDEPTH_PLAN.md)
 #print axioms StrongKDesign.blockMiddle_tv
 #print axioms StrongKDesign.blockMiddle_tv_inv

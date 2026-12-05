@@ -1,5 +1,6 @@
 import StrongKDesign.AllToAllAnnealedStatement
 import StrongKDesign.AllToAllStatement
+import StrongKDesign.AllToAllWitnessStatement
 import StrongKDesign.Annealed.Assembly
 import StrongKDesign.Annealed.Base
 import StrongKDesign.Annealed.Chan
@@ -152,3 +153,15 @@ import StrongKDesign.WeakLowerStatement
 import StrongKDesign.WeakProof
 import StrongKDesign.WeakRandomEdgeStatement
 import StrongKDesign.WeakStatement
+import StrongKDesign.Witness.Assembly
+import StrongKDesign.Witness.Avg
+import StrongKDesign.Witness.Commutant
+import StrongKDesign.Witness.Const
+import StrongKDesign.Witness.IndepPath
+import StrongKDesign.Witness.K1
+import StrongKDesign.Witness.Leaf
+import StrongKDesign.Witness.PairWeight
+import StrongKDesign.Witness.PosDrel
+import StrongKDesign.Witness.QSector
+import StrongKDesign.Witness.Static
+import StrongKDesign.Witness.Support

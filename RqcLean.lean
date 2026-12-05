@@ -37,10 +37,12 @@ import RqcLean.Circuit.Local
 import RqcLean.Entropy.AdditiveGluing
 import RqcLean.Entropy.Basic
 import RqcLean.Entropy.BkmPath
+import RqcLean.Entropy.BlockCE
 import RqcLean.Entropy.BlockFactor
 import RqcLean.Entropy.BlockSum
 import RqcLean.Entropy.Chi2
 import RqcLean.Entropy.DPI
+import RqcLean.Entropy.FamilyPinch
 import RqcLean.Entropy.Frenkel
 import RqcLean.Entropy.GapFactor
 import RqcLean.Entropy.JSBounds
