@@ -35,6 +35,8 @@ So `D(ρ_M‖F_i ρ_M) ≤ 2 K g Σ_{m∈S_i} D(ρ_m‖F_m ρ_m)`, and each `m` 
 
 ## Main results
 
+* Jensen–Shannon form (no comparison constant): `qjs_sweep_last_le_of_later` (`JS(ρ_M, F_i ρ_M) ≤ 2 g Σ_{j∈S_i} D`),
+  `sum_qjs_sweep_le_of_overlap` (constant `2 g²`), `sum_qjs_sweep_le_vnEntropy_of_overlap` (entropy form);
 * `sweepConstJS g c = 16 (c + 1) g²` and `sweepConstJSLog g c = 4 (5 + 26/5 · log c) g²`;
 * for an abstract comparison constant `K`: `Drel_sweep_last_le_of_later_of_qjs_le` (one `i`, constant `2 K g`) and
   `sum_Drel_sweep_le_of_overlap_of_qjs_le` (sum form, constant `2 K g²`);
@@ -63,20 +65,14 @@ def sweepConstJSLog (g : ℕ) (c : ℝ) : ℝ := 4 * (5 + 26 / 5 * Real.log c) *
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 local notation "Mat" => Matrix ι ι ℂ
 
-/-- **Eisert Lemma 4.2, one edge (Jensen–Shannon route), with an abstract comparison constant.** Let
-`F₀, …, F_{M−1}` be conditional expectations with index constant `c` (`X ≤ c F_j X` for `X ⪰ 0`), and let `K ≥ 0`
-be such that `D(ρ'‖σ') ≤ K · JS(ρ', σ')` for positive definite `ρ' ≤ c σ'` with `re tr ρ' = re tr σ'`. For `ρ ≻ 0`
-and `i < M` such that at most `g` later updates `j > i` fail to commute with `F_i`:
-`D(ρ_M‖F_i ρ_M) ≤ 2 K g Σ_{j∈S_i} D(ρ_j‖F_j ρ_j)`, where `S_i` is the set of those later updates. -/
-theorem Drel_sweep_last_le_of_later_of_qjs_le
-    (F : ℕ → Mat →ₗ[ℂ] Mat) {M g : ℕ} {c K : ℝ}
-    (hF : ∀ j < M, IsCondExp (F j)) (hK0 : 0 ≤ K)
-    (hK : ∀ ρ' σ' : Mat, ρ'.PosDef → σ'.PosDef → ρ'.trace.re = σ'.trace.re → (c • σ' - ρ').PosSemidef →
-      Drel ρ' σ' ≤ K * qjs ρ' σ')
-    (hidx : ∀ j < M, ∀ X : Mat, X.PosSemidef → (c • F j X - X).PosSemidef)
+/-- **Eisert Lemma 4.2, one edge, Jensen–Shannon form.** Let `F₀, …, F_{M−1}` be conditional expectations,
+`ρ ≻ 0` and `i < M` such that at most `g` later updates `j > i` fail to commute with `F_i`. Then
+`JS(ρ_M, F_i ρ_M) ≤ 2 g Σ_{j∈S_i} D(ρ_j‖F_j ρ_j)`, where `S_i` is the set of those later updates (steps 1–3 and L4). -/
+theorem qjs_sweep_last_le_of_later
+    (F : ℕ → Mat →ₗ[ℂ] Mat) {M g : ℕ} (hF : ∀ j < M, IsCondExp (F j))
     {ρ : Mat} (hρ : ρ.PosDef) {i : ℕ} (hi : i < M) (hg : ((sweepNonComm F M i).filter (i < ·)).card ≤ g) :
-    Drel (sweepState F ρ M) (F i (sweepState F ρ M)) ≤
-      2 * K * g * ∑ j ∈ (sweepNonComm F M i).filter (i < ·),
+    qjs (sweepState F ρ M) (F i (sweepState F ρ M)) ≤
+      2 * g * ∑ j ∈ (sweepNonComm F M i).filter (i < ·),
         Drel (sweepState F ρ j) (F j (sweepState F ρ j)) := by
   have hTri : ∀ {ρ σ τ : Mat}, ρ.PosDef → σ.PosDef → τ.PosDef → √(qjs ρ τ) ≤ √(qjs ρ σ) + √(qjs σ τ) :=
     fun hρ hσ hτ => sqrt_qjs_triangle hρ hσ hτ
@@ -132,7 +128,6 @@ theorem Drel_sweep_last_le_of_later_of_qjs_le
   rw [← hβ]
   have hβpd : β.PosDef := by rw [hβ]; exact hFi.posDef hRM.1
   have hβtr : (R M).trace.re = β.trace.re := by rw [hβ, hFi.trace]
-  have hMβ : (c • β - R M).PosSemidef := by rw [hβ]; exact hidx i hi _ hRM.1.posSemidef
   -- `P_{i+1}` commutes with `F_i`, so `ω = P_{i+1} ρ_{i+1}` is fixed by `F_i`
   have hcommP : ∀ X, F i (P (i + 1) X) = P (i + 1) (F i X) := by
     intro X
@@ -200,7 +195,6 @@ theorem Drel_sweep_last_le_of_later_of_qjs_le
     rw [hsq] at hcs
     nlinarith
   -- step 4: comparison with the relative entropy
-  have hL5 : Drel (R M) β ≤ K * qjs (R M) β := hK _ _ hRM.1 hβpd hβtr hMβ
   have hL4 : ∑ m ∈ S, qjs (R m) (R (m + 1)) ≤ (1 / 2) * ∑ m ∈ S, Drel (R m) (F m (R m)) := by
     rw [Finset.mul_sum]
     exact Finset.sum_le_sum fun m hm => by linarith [(hJSj m ((hSmem m).1 hm).1.1).2]
@@ -209,14 +203,36 @@ theorem Drel_sweep_last_le_of_later_of_qjs_le
       have h := hJSj m ((hSmem m).1 hm).1.1
       linarith
   have hScard' : (S.card : ℝ) ≤ g := by exact_mod_cast hScard
-  calc Drel (R M) β ≤ K * qjs (R M) β := hL5
-    _ ≤ K * (4 * S.card * ((1 / 2) * ∑ m ∈ S, Drel (R m) (F m (R m)))) := by
-        refine mul_le_mul_of_nonneg_left (hJSM.trans ?_) hK0
-        exact mul_le_mul_of_nonneg_left hL4 (by positivity)
-    _ = 2 * K * S.card * ∑ m ∈ S, Drel (R m) (F m (R m)) := by ring
-    _ ≤ 2 * K * g * ∑ m ∈ S, Drel (R m) (F m (R m)) := by
-        refine mul_le_mul_of_nonneg_right ?_ hDnn
-        exact mul_le_mul_of_nonneg_left hScard' (by linarith)
+  calc qjs (R M) β ≤ 4 * S.card * ∑ m ∈ S, qjs (R m) (R (m + 1)) := hJSM
+    _ ≤ 4 * S.card * ((1 / 2) * ∑ m ∈ S, Drel (R m) (F m (R m))) :=
+        mul_le_mul_of_nonneg_left hL4 (by positivity)
+    _ = 2 * S.card * ∑ m ∈ S, Drel (R m) (F m (R m)) := by ring
+    _ ≤ 2 * g * ∑ m ∈ S, Drel (R m) (F m (R m)) :=
+        mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hScard' (by norm_num)) hDnn
+
+/-- **Eisert Lemma 4.2, one edge (Jensen–Shannon route), with an abstract comparison constant.** Let
+`F₀, …, F_{M−1}` be conditional expectations with index constant `c` (`X ≤ c F_j X` for `X ⪰ 0`), and let `K ≥ 0`
+be such that `D(ρ'‖σ') ≤ K · JS(ρ', σ')` for positive definite `ρ' ≤ c σ'` with `re tr ρ' = re tr σ'`. For `ρ ≻ 0`
+and `i < M` such that at most `g` later updates `j > i` fail to commute with `F_i`:
+`D(ρ_M‖F_i ρ_M) ≤ 2 K g Σ_{j∈S_i} D(ρ_j‖F_j ρ_j)`, where `S_i` is the set of those later updates. -/
+theorem Drel_sweep_last_le_of_later_of_qjs_le
+    (F : ℕ → Mat →ₗ[ℂ] Mat) {M g : ℕ} {c K : ℝ}
+    (hF : ∀ j < M, IsCondExp (F j)) (hK0 : 0 ≤ K)
+    (hK : ∀ ρ' σ' : Mat, ρ'.PosDef → σ'.PosDef → ρ'.trace.re = σ'.trace.re → (c • σ' - ρ').PosSemidef →
+      Drel ρ' σ' ≤ K * qjs ρ' σ')
+    (hidx : ∀ j < M, ∀ X : Mat, X.PosSemidef → (c • F j X - X).PosSemidef)
+    {ρ : Mat} (hρ : ρ.PosDef) {i : ℕ} (hi : i < M) (hg : ((sweepNonComm F M i).filter (i < ·)).card ≤ g) :
+    Drel (sweepState F ρ M) (F i (sweepState F ρ M)) ≤
+      2 * K * g * ∑ j ∈ (sweepNonComm F M i).filter (i < ·),
+        Drel (sweepState F ρ j) (F j (sweepState F ρ j)) := by
+  have h := qjs_sweep_last_le_of_later F hF hρ hi hg
+  have hRM := sweepState_posDef_trace F hF hρ M le_rfl
+  have hFi := hF i hi
+  have hL5 := hK _ _ hRM.1 (hFi.posDef hRM.1) (by rw [hFi.trace]) (hidx i hi _ hRM.1.posSemidef)
+  calc _ ≤ K * qjs (sweepState F ρ M) (F i (sweepState F ρ M)) := hL5
+    _ ≤ K * (2 * g * ∑ j ∈ (sweepNonComm F M i).filter (i < ·),
+          Drel (sweepState F ρ j) (F j (sweepState F ρ j))) := mul_le_mul_of_nonneg_left h hK0
+    _ = _ := by ring
 
 /-- **Eisert Lemma 4.2, one edge (Jensen–Shannon route).** For conditional expectations `F₀, …, F_{M−1}` with
 index constant `c ≥ 1`, `ρ ≻ 0` and `i < M` such that at most `g` later updates `j > i` fail to commute with `F_i`:
@@ -372,6 +388,56 @@ theorem sum_Drel_sweep_le_vnEntropy_of_overlap_js_log
     ∑ i ∈ Finset.range M, Drel (sweepState F ρ M) (F i (sweepState F ρ M)) ≤
       sweepConstJSLog g c * (vnEntropy (sweepState F ρ M) - vnEntropy ρ) := by
   have h := sum_Drel_sweep_le_of_overlap_js_log F hF hc hidx hlater hearlier hρ
+  rwa [sum_Drel_sweepState_eq_vnEntropy_sub F hF hρ htr] at h
+
+/-- **Eisert Lemma 4.2, sum form, Jensen–Shannon form.** For conditional expectations `F₀, …, F_{M−1}` each failing
+to commute with at most `g` later and at most `g` earlier `F_j`, and `ρ ≻ 0`:
+`Σ_{i<M} JS(ρ_M, F_i ρ_M) ≤ 2 g² Σ_{j<M} D(ρ_j‖F_j ρ_j)`. -/
+theorem sum_qjs_sweep_le_of_overlap
+    (F : ℕ → Mat →ₗ[ℂ] Mat) {M g : ℕ} (hF : ∀ j < M, IsCondExp (F j))
+    (hlater : ∀ i < M, ((sweepNonComm F M i).filter (i < ·)).card ≤ g)
+    (hearlier : ∀ j < M, ((sweepNonComm F M j).filter (· < j)).card ≤ g) {ρ : Mat} (hρ : ρ.PosDef) :
+    ∑ i ∈ Finset.range M, qjs (sweepState F ρ M) (F i (sweepState F ρ M)) ≤
+      2 * (g : ℝ) ^ 2 * ∑ j ∈ Finset.range M, Drel (sweepState F ρ j) (F j (sweepState F ρ j)) := by
+  have hDnn : ∀ j < M, 0 ≤ Drel (sweepState F ρ j) (F j (sweepState F ρ j)) := by
+    intro j hj
+    obtain ⟨hpd, -⟩ := sweepState_posDef_trace F hF hρ j hj.le
+    exact Drel_nonneg_of_trace_re_eq hpd ((hF j hj).posDef hpd) (by rw [(hF j hj).trace])
+  have hcnt : ∀ j < M,
+      ((Finset.range M).filter (fun i => j ∈ (sweepNonComm F M i).filter (i < ·))).card ≤ g := by
+    intro j hj
+    refine (Finset.card_le_card fun i hi => ?_).trans (hearlier j hj)
+    rw [Finset.mem_filter, Finset.mem_range, Finset.mem_filter, mem_sweepNonComm] at hi
+    exact Finset.mem_filter.2 ⟨mem_sweepNonComm.2 ⟨hi.1, Ne.symm hi.2.1.2⟩, hi.2.2⟩
+  have hS : ∀ i < M, (sweepNonComm F M i).filter (i < ·) ⊆ Finset.range M := fun i _ j hj => by
+    rw [Finset.mem_filter, mem_sweepNonComm] at hj
+    exact Finset.mem_range.2 hj.1.1
+  have hg : 0 ≤ 2 * (g : ℝ) := by positivity
+  calc ∑ i ∈ Finset.range M, qjs (sweepState F ρ M) (F i (sweepState F ρ M))
+      ≤ ∑ i ∈ Finset.range M, 2 * (g : ℝ) * ∑ j ∈ (sweepNonComm F M i).filter (i < ·),
+          Drel (sweepState F ρ j) (F j (sweepState F ρ j)) :=
+        Finset.sum_le_sum fun i hi => qjs_sweep_last_le_of_later F hF hρ
+          (Finset.mem_range.1 hi) (hlater i (Finset.mem_range.1 hi))
+    _ = 2 * (g : ℝ) * ∑ i ∈ Finset.range M, ∑ j ∈ (sweepNonComm F M i).filter (i < ·),
+          Drel (sweepState F ρ j) (F j (sweepState F ρ j)) := by
+        rw [Finset.mul_sum]
+    _ ≤ 2 * (g : ℝ) * ((g : ℝ) * ∑ j ∈ Finset.range M,
+          Drel (sweepState F ρ j) (F j (sweepState F ρ j))) :=
+        mul_le_mul_of_nonneg_left (sum_sum_le_mul_sum_of_card_le (fun i => (sweepNonComm F M i).filter (i < ·))
+          (fun j => Drel (sweepState F ρ j) (F j (sweepState F ρ j))) hS hDnn hcnt) hg
+    _ = 2 * (g : ℝ) ^ 2 * ∑ j ∈ Finset.range M, Drel (sweepState F ρ j) (F j (sweepState F ρ j)) := by
+        ring
+
+/-- **Eisert Lemma 4.2, entropy form, Jensen–Shannon form.** Under the hypotheses of `sum_qjs_sweep_le_of_overlap`,
+for a positive definite state `ρ`: `Σ_{i<M} JS(ρ_M, F_i ρ_M) ≤ 2 g² (S(ρ_M) − S(ρ))`. -/
+theorem sum_qjs_sweep_le_vnEntropy_of_overlap
+    (F : ℕ → Mat →ₗ[ℂ] Mat) {M g : ℕ} (hF : ∀ j < M, IsCondExp (F j))
+    (hlater : ∀ i < M, ((sweepNonComm F M i).filter (i < ·)).card ≤ g)
+    (hearlier : ∀ j < M, ((sweepNonComm F M j).filter (· < j)).card ≤ g) {ρ : Mat} (hρ : ρ.PosDef)
+    (htr : ρ.trace.re = 1) :
+    ∑ i ∈ Finset.range M, qjs (sweepState F ρ M) (F i (sweepState F ρ M)) ≤
+      2 * (g : ℝ) ^ 2 * (vnEntropy (sweepState F ρ M) - vnEntropy ρ) := by
+  have h := sum_qjs_sweep_le_of_overlap F hF hlater hearlier hρ
   rwa [sum_Drel_sweepState_eq_vnEntropy_sub F hF hρ htr] at h
 
 end StrongKDesign

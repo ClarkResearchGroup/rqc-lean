@@ -14,8 +14,9 @@ the per-window bounds of the ordinary sectors (large and small systems) and the 
 ## Main results
 
 * `exists_sweepSeq`: a list with `R ≥ 1` windows is `x ++ S.list R`;
-* `secLe_of_winBound_log`, `secLe_of_winBound`, `secLe_ordinary_arb`, `secLe_small_arb`, `secLe_zero_zero`;
-* `middleGSweep_of_parts`: `MiddleGSweep n q k g (Narb n q k g Δ) (etaArb n q k)` from the per-window bounds and
+* `secLe_of_winBound_log`, `secLe_of_winBound`, `secLe_ordinary_arbG`, `secLe_small_arbG` (generic rate `a0`) and
+  their instances `secLe_ordinary_arb`, `secLe_small_arb`, `secLe_zero_zero`;
+* `middleGSweep_of_partsG` (generic rate `A θ`) and `middleGSweep_of_parts`: `MiddleGSweep n q k g (Narb n q k g Δ) (etaArb n q k)` from the per-window bounds and
   the mixed-sector bound.
 -/
 
@@ -142,32 +143,45 @@ theorem secLe_of_winBound (hq : 2 ≤ q) (hk : 1 ≤ k) (hn2 : 2 ≤ n) (hθ : 0
   rw [e]
   exact (mul_le_mul_of_nonneg_right (by linarith) hΛ.le).trans hN
 
+/-- **Ordinary sector, large system, generic rate.** With the per-window bound of rate `2 a0` (`a0 ≥ 0`) and gluing
+error `tmin/16`, after `s ≥ arbNordG a0` windows: `D(Φρ‖E Φρ) ≤ tmin`. -/
+theorem secLe_ordinary_arbG {a0 : ℝ} (ha0 : 0 ≤ a0) (hq : 2 ≤ q) (hk : 1 ≤ k) (hn2 : 2 ≤ n) (hθ : 0 < θ)
+    (hθ2 : θ ≤ 1 / 2) {p p' : ℕ} (hpk : p + p' ≤ k) (hwin : WinBound n q g p p' (2 * a0) (midTmin k θ / 16))
+    (l : List (Edge n)) (S : SweepSeq n g) {s : ℕ} (hs : arbNordG a0 n q k θ ≤ s) :
+    SecLe n q p p' (l ++ S.list s) (midTmin k θ) := by
+  have ht := midTmin_pos (k := k) hθ
+  have hN : (1 + 2 * a0) * arbLam n q k θ ≤ s :=
+    le_arbNordG.trans (by exact_mod_cast hs)
+  refine (secLe_of_winBound hq hk hn2 hθ hθ2 hpk (mul_nonneg zero_le_two ha0) le_rfl (by positivity)
+    hwin l S hN).mono ?_
+  linarith
+
 /-- **Ordinary sector, large system.** With the per-window bound of rate `2 a0` and gluing error `tmin/16`, after
 `s ≥ arbNord` windows: `D(Φρ‖E Φρ) ≤ tmin`. -/
 theorem secLe_ordinary_arb (hq : 2 ≤ q) (hk : 1 ≤ k) (hn2 : 2 ≤ n) (hθ : 0 < θ) (hθ2 : θ ≤ 1 / 2) (hΔ : 0 < Δ)
     {p p' : ℕ} (hpk : p + p' ≤ k) (hwin : WinBound n q g p p' (2 * arbA0 n q k g Δ θ) (midTmin k θ / 16))
     (l : List (Edge n)) (S : SweepSeq n g) {s : ℕ} (hs : arbNord n q k g Δ θ ≤ s) :
-    SecLe n q p p' (l ++ S.list s) (midTmin k θ) := by
-  have ht := midTmin_pos (k := k) hθ
-  have hN : (1 + arbA n q k g Δ θ) * arbLam n q k θ ≤ s :=
-    le_arbNord.trans (by exact_mod_cast hs)
-  refine (secLe_of_winBound hq hk hn2 hθ hθ2 hpk
-    (mul_nonneg zero_le_two (arbA0_nonneg hq hΔ))
-    (two_mul_arbA0_le_arbA (n := n) (q := q) (k := k) (g := g) (Δ := Δ) (θ := θ)) (by positivity)
-    hwin l S hN).mono ?_
-  linarith
+    SecLe n q p p' (l ++ S.list s) (midTmin k θ) :=
+  secLe_ordinary_arbG (arbA0_nonneg hq hΔ) hq hk hn2 hθ hθ2 hpk hwin l S hs
+
+/-- **Small system** (any sector), generic rate. With the per-window bound of rate `a0` (`a0 ≥ 0`) and no gluing
+error, after `s ≥ arbNordG a0` windows: `D(Φρ‖E Φρ) ≤ tmin / 2`. -/
+theorem secLe_small_arbG {a0 : ℝ} (ha0 : 0 ≤ a0) (hq : 2 ≤ q) (hk : 1 ≤ k) (hn2 : 2 ≤ n) (hθ : 0 < θ)
+    (hθ2 : θ ≤ 1 / 2) {p p' : ℕ} (hpk : p + p' ≤ k) (hwin : WinBound n q g p p' a0 0)
+    (l : List (Edge n)) (S : SweepSeq n g) {s : ℕ} (hs : arbNordG a0 n q k θ ≤ s) :
+    SecLe n q p p' (l ++ S.list s) (midTmin k θ / 2) := by
+  have hN : (1 + 2 * a0) * arbLam n q k θ ≤ s :=
+    le_arbNordG.trans (by exact_mod_cast hs)
+  refine (secLe_of_winBound hq hk hn2 hθ hθ2 hpk ha0 (by linarith) le_rfl hwin l S hN).mono ?_
+  rw [add_zero]
 
 /-- **Small system** (any sector). With the per-window bound of rate `a0` and no gluing error, after
 `s ≥ arbNord` windows: `D(Φρ‖E Φρ) ≤ tmin / 2`. -/
 theorem secLe_small_arb (hq : 2 ≤ q) (hk : 1 ≤ k) (hn2 : 2 ≤ n) (hθ : 0 < θ) (hθ2 : θ ≤ 1 / 2) (hΔ : 0 < Δ)
     {p p' : ℕ} (hpk : p + p' ≤ k) (hwin : WinBound n q g p p' (arbA0 n q k g Δ θ) 0)
     (l : List (Edge n)) (S : SweepSeq n g) {s : ℕ} (hs : arbNord n q k g Δ θ ≤ s) :
-    SecLe n q p p' (l ++ S.list s) (midTmin k θ / 2) := by
-  have hN : (1 + arbA n q k g Δ θ) * arbLam n q k θ ≤ s :=
-    le_arbNord.trans (by exact_mod_cast hs)
-  refine (secLe_of_winBound hq hk hn2 hθ hθ2 hpk (arbA0_nonneg hq hΔ) (arbA0_le_arbA hq hΔ) le_rfl
-    hwin l S hN).mono ?_
-  rw [add_zero]
+    SecLe n q p p' (l ++ S.list s) (midTmin k θ / 2) :=
+  secLe_small_arbG (arbA0_nonneg hq hΔ) hq hk hn2 hθ hθ2 hpk hwin l S hs
 
 /-- The sector `(0, 0)` is trivial: the global twirl acts as the identity, and `D(ρ‖Eρ) = 0`. -/
 theorem secLe_zero_zero (hq : 1 ≤ q) (l : List (Edge n)) {t : ℝ} (ht : 0 ≤ t) : SecLe n q 0 0 l t := by
@@ -177,6 +191,45 @@ theorem secLe_zero_zero (hq : 1 ≤ q) (l : List (Edge n)) {t : ℝ} (ht : 0 ≤
   simp [ht]
 
 /-! ## Assembly -/
+
+/-- **`MiddleGSweep` from its parts, generic rate.** For a rate `A θ` (depending on `θ`, nonnegative when `2 ≤ q`): the per-window bounds
+of the ordinary sectors on a large system (`hlarge`: rate `2 A θ`, gluing error `tmin/16`), of all sectors on a
+small system (`hsmall`: rate `A θ`), and the entropy bound of the mixed sectors after `NarbG (A θ)` windows
+(`hmixed`) give `MiddleGSweep n q k g (fun θ => NarbG (A θ) n q k θ) (etaArb n q k)`. -/
+theorem middleGSweep_of_partsG (A : ℝ → ℝ) (hA : 2 ≤ q → ∀ θ, 0 ≤ A θ)
+    (hlarge : 2 ≤ n → 2 ≤ q → 1 ≤ k → ∀ θ : ℝ, 0 < θ → θ ≤ 1 / 2 → 2 * arbEll n q k θ ≤ n →
+      ∀ p p', (p = 0 ∨ p' = 0) → p + p' ≤ k →
+      WinBound n q g p p' (2 * A θ) (midTmin k θ / 16))
+    (hsmall : 2 ≤ n → 2 ≤ q → 1 ≤ k → ∀ θ : ℝ, 0 < θ → θ ≤ 1 / 2 → n < 2 * arbEll n q k θ →
+      ∀ p p', p + p' ≤ k → WinBound n q g p p' (A θ) 0)
+    (hmixed : 2 ≤ n → 2 ≤ q → ∀ θ : ℝ, 0 < θ → θ ≤ 1 / 2 → 2 * arbEll n q k θ ≤ n →
+      ∀ (a : ℕ) (W : Fin a → Edge n), MErrLe (q := q) W (etaArb n q k θ) →
+      ∀ (S : SweepSeq n g) (s : ℕ), NarbG (A θ) n q k θ ≤ s →
+      ∀ p p', 1 ≤ p → 1 ≤ p' → p + p' ≤ k → EntropyLe n q p p' (List.ofFn W ++ S.list s) θ) :
+    MiddleGSweep n q k g (fun θ => NarbG (A θ) n q k θ) (etaArb n q k) := by
+  refine middleGSweep_of_entropy _ _ fun hn hq _ θ hθ hθ2 l hl a W hW p p' hpk => ?_
+  rcases Nat.eq_zero_or_pos k with hk0 | hk
+  · subst hk0
+    obtain ⟨rfl, rfl⟩ : p = 0 ∧ p' = 0 := by omega
+    exact secLe_zero_zero (by omega) _ (by positivity)
+  have hR : 1 ≤ NarbG (A θ) n q k θ :=
+    (one_le_arbNordG (hA hq θ) hq hk hn hθ hθ2).trans arbNordG_le_NarbG
+  obtain ⟨x, S, rfl⟩ := exists_sweepSeq hR hl
+  have hl' : List.ofFn W ++ (x ++ S.list (NarbG (A θ) n q k θ)) =
+      List.ofFn (cat W x.get) ++ S.list (NarbG (A θ) n q k θ) := by
+    rw [show List.ofFn (cat W x.get) = List.ofFn W ++ List.ofFn x.get from List.ofFn_fin_append W x.get,
+      List.ofFn_get, List.append_assoc]
+  rw [hl']
+  have hW' : MErrLe (q := q) (cat W x.get) (etaArb n q k θ) := mErrLe_cat_right W x.get hW
+  have hT : midTmin k θ ≤ 2 * θ ^ 2 := midTmin_le_midT hθ
+  have ht := midTmin_pos (k := k) hθ
+  by_cases hn' : 2 * arbEll n q k θ ≤ n
+  · by_cases hs : p = 0 ∨ p' = 0
+    · exact (secLe_ordinary_arbG (hA hq θ) hq hk hn hθ hθ2 hpk (hlarge hn hq hk θ hθ hθ2 hn' p p' hs hpk)
+        _ S arbNordG_le_NarbG).mono hT
+    · exact hmixed hn hq θ hθ hθ2 hn' _ (cat W x.get) hW' S _ le_rfl p p' (by omega) (by omega) hpk
+  · exact (secLe_small_arbG (hA hq θ) hq hk hn hθ hθ2 hpk (hsmall hn hq hk θ hθ hθ2 (by omega) p p' hpk)
+      _ S arbNordG_le_NarbG).mono (by linarith)
 
 /-- **`MiddleGSweep` from its parts.** The per-window bounds of the ordinary sectors on a large system
 (`hlarge`: rate `2 a0`, gluing error `tmin/16`), of all sectors on a small system (`hsmall`: rate `a0`), and the
@@ -192,29 +245,9 @@ theorem middleGSweep_of_parts (hΔ : 0 < Δ)
       ∀ (a : ℕ) (W : Fin a → Edge n), MErrLe (q := q) W (etaArb n q k θ) →
       ∀ (S : SweepSeq n g) (s : ℕ), Narb n q k g Δ θ ≤ s →
       ∀ p p', 1 ≤ p → 1 ≤ p' → p + p' ≤ k → EntropyLe n q p p' (List.ofFn W ++ S.list s) θ) :
-    MiddleGSweep n q k g (Narb n q k g Δ) (etaArb n q k) := by
-  refine middleGSweep_of_entropy _ _ fun hn hq _ θ hθ hθ2 l hl a W hW p p' hpk => ?_
-  rcases Nat.eq_zero_or_pos k with hk0 | hk
-  · subst hk0
-    obtain ⟨rfl, rfl⟩ : p = 0 ∧ p' = 0 := by omega
-    exact secLe_zero_zero (by omega) _ (by positivity)
-  have hR : 1 ≤ Narb n q k g Δ θ :=
-    (one_le_arbNord hq hk hn hθ hθ2 hΔ).trans arbNord_le_Narb
-  obtain ⟨x, S, rfl⟩ := exists_sweepSeq hR hl
-  have hl' : List.ofFn W ++ (x ++ S.list (Narb n q k g Δ θ)) =
-      List.ofFn (cat W x.get) ++ S.list (Narb n q k g Δ θ) := by
-    rw [show List.ofFn (cat W x.get) = List.ofFn W ++ List.ofFn x.get from List.ofFn_fin_append W x.get,
-      List.ofFn_get, List.append_assoc]
-  rw [hl']
-  have hW' : MErrLe (q := q) (cat W x.get) (etaArb n q k θ) := mErrLe_cat_right W x.get hW
-  have hT : midTmin k θ ≤ 2 * θ ^ 2 := midTmin_le_midT hθ
-  have ht := midTmin_pos (k := k) hθ
-  by_cases hn' : 2 * arbEll n q k θ ≤ n
-  · by_cases hs : p = 0 ∨ p' = 0
-    · exact (secLe_ordinary_arb hq hk hn hθ hθ2 hΔ hpk (hlarge hn hq hk θ hθ hθ2 hn' p p' hs hpk)
-        _ S arbNord_le_Narb).mono hT
-    · exact hmixed hn hq θ hθ hθ2 hn' _ (cat W x.get) hW' S _ le_rfl p p' (by omega) (by omega) hpk
-  · exact (secLe_small_arb hq hk hn hθ hθ2 hΔ hpk (hsmall hn hq hk θ hθ hθ2 (by omega) p p' hpk)
-      _ S arbNord_le_Narb).mono (by linarith)
+    MiddleGSweep n q k g (Narb n q k g Δ) (etaArb n q k) :=
+  middleGSweep_of_partsG (fun θ => arbA0 n q k g Δ θ)
+    (fun hq _ => arbA0_nonneg hq hΔ)
+    hlarge hsmall hmixed
 
 end StrongKDesign

@@ -46,6 +46,7 @@ import RqcLean.Entropy.GapFactor
 import RqcLean.Entropy.JSBounds
 import RqcLean.Entropy.JSLog
 import RqcLean.Entropy.JSMetric
+import RqcLean.Entropy.JSRoute
 import RqcLean.Entropy.JensenShannon
 import RqcLean.Entropy.NegTrace
 import RqcLean.Entropy.Pinching

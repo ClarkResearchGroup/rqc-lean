@@ -1320,6 +1320,35 @@ carry a `#print axioms` line in its own file, plus the PcgLean headline theorems
 #print axioms StrongKDesign.pathStairKGap
 #print axioms StrongKDesign.pathBrickKGap
 
+-- StrongKDesign routed middle count NarbR (Lemma 3.1 routing; Notes/plans/NARB_LEMMA31_PLAN.md; statements in
+-- MiddleArbRouteStatement.lean, ArbGapRouteStatement.lean, WeakLogRouteStatement.lean)
+#print axioms StrongKDesign.embedGate_swap_conj
+#print axioms StrongKDesign.gateCE_permEdge
+#print axioms StrongKDesign.sqrt_qjs_gateCE_route
+#print axioms StrongKDesign.qjs_gateCE_le_seg
+#print axioms StrongKDesign.qjs_sweep_last_le_of_later
+#print axioms StrongKDesign.sum_qjs_sweep_le_vnEntropy_of_overlap
+#print axioms StrongKDesign.sum_qjs_gateSweep_le_vnEntropy
+#print axioms StrongKDesign.sum_Drel_vEdge_le_route
+#print axioms StrongKDesign.winBound_largeR
+#print axioms StrongKDesign.winBound_smallR
+#print axioms StrongKDesign.middleGSweep_of_partsG
+#print axioms StrongKDesign.entropyLe_mixed_arbG
+#print axioms StrongKDesign.NarbR_le_Narb
+#print axioms StrongKDesign.NarbR_pathGap_le_Narb
+#print axioms StrongKDesign.middleGSweep_explicitR
+#print axioms StrongKDesign.middleGSweep_pathGapR
+#print axioms StrongKDesign.arbBlocksKGapR
+#print axioms StrongKDesign.arbWindowsKGapR
+#print axioms StrongKDesign.pathRowKGapR
+#print axioms StrongKDesign.expanderRowKGapR
+#print axioms StrongKDesign.pathStairKGapR
+#print axioms StrongKDesign.pathBrickKGapR
+#print axioms StrongKDesign.winBound_treeR
+#print axioms StrongKDesign.weakLogNarbR_le_weakLogNarb
+#print axioms StrongKDesign.weakGSweepLog_explicitR
+#print axioms StrongKDesign.weakGSweepLogGapR
+
 -- StrongKDesign weak additive k-designs (Notes/plans/WEAK_K_DESIGN_PLAN.md, M0; statements in WeakStatement.lean)
 #print axioms StrongKDesign.weakGSweep_explicit
 #print axioms StrongKDesign.weakGSweepGap
