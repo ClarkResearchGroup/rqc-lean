@@ -116,6 +116,7 @@ import RqcLean.Matrix.SpecSumDeriv
 import RqcLean.Matrix.TracePower
 import RqcLean.Matrix.UnitaryInvariant
 import RqcLean.Matrix.Weyl
+import RqcLean.Probability.Bernoulli
 import RqcLean.Probability.CauchySchwarz
 import RqcLean.Probability.Integrable
 import RqcLean.Probability.Minkowski

@@ -1330,6 +1330,14 @@ carry a `#print axioms` line in its own file, plus the PcgLean headline theorems
 #print axioms StrongKDesign.weakGSweepLogGap
 #print axioms StrongKDesign.weakBrickworkLog_explicit
 #print axioms StrongKDesign.weakBrickworkSweepsLogGap
+-- depth lower bound for weak k-designs, Ω(log n) for every error < 1 (statements in WeakLowerStatement.lean)
+#print axioms StrongKDesign.WeakLower.dmass_add
+#print axioms StrongKDesign.WeakLower.dmass_single_lower
+#print axioms StrongKDesign.WeakLower.exists_packing
+#print axioms StrongKDesign.weakDepthLower
+#print axioms StrongKDesign.weakDepthLowerErr
+#print axioms StrongKDesign.weakDepthLowerQubit
+#print axioms StrongKDesign.weakDepthNecessary
 #print axioms StrongKDesign.annChanW_eq_sum
 #print axioms StrongKDesign.iidLawW_parProb
 #print axioms StrongKDesign.Drel_haarCE_avgGateCEw_le

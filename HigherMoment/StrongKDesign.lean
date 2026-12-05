@@ -113,6 +113,10 @@ import StrongKDesign.Tools.SweepProduction
 import StrongKDesign.Tools.SweepProductionJS
 import StrongKDesign.WeakLogProof
 import StrongKDesign.WeakLogStatement
+import StrongKDesign.WeakLower.Chain
+import StrongKDesign.WeakLower.Proof
+import StrongKDesign.WeakLower.Test
+import StrongKDesign.WeakLowerStatement
 import StrongKDesign.WeakProof
 import StrongKDesign.WeakRandomEdgeStatement
 import StrongKDesign.WeakStatement
