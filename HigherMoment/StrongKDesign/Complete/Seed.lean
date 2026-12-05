@@ -90,11 +90,11 @@ theorem isLayer_matchLayer (perm : Equiv.Perm (Fin n)) : IsLayer (matchLayer per
   (matchLayer_pairwise perm).imp fun h => not_touches_of_gdisj h
 
 /-- The gates `(i, i + 1)` of the path with `i ≡ p (mod 2)`. -/
-def pathLayer (n p : ℕ) : List (Edge n) :=
+def seedPathLayer (n p : ℕ) : List (Edge n) :=
   ((List.finRange (n - 1)).filter fun i => i.val % 2 = p).map (stairGate n)
 
-theorem isLayer_pathLayer (n p : ℕ) : IsLayer (pathLayer n p) := by
-  unfold IsLayer pathLayer
+theorem isLayer_pathLayer (n p : ℕ) : IsLayer (seedPathLayer n p) := by
+  unfold IsLayer seedPathLayer
   rw [List.pairwise_map]
   have h1 : ((List.finRange (n - 1)).filter fun i => i.val % 2 = p).Pairwise (· < ·) :=
     (List.pairwise_lt_finRange _).filter _
@@ -106,7 +106,7 @@ theorem isLayer_pathLayer (n p : ℕ) : IsLayer (pathLayer n p) := by
   omega
 
 /-- The two path layers together form a window. -/
-theorem isWindow_pathLayers (hn : 2 ≤ n) : IsWindow (pathLayer n 0 ++ pathLayer n 1) := by
+theorem isWindow_pathLayers (hn : 2 ≤ n) : IsWindow (seedPathLayer n 0 ++ seedPathLayer n 1) := by
   refine (show (gateGraph (stair n)).Connected from stair_isWindow hn).mono ?_
   unfold gateGraph
   apply SimpleGraph.fromEdgeSet_mono
@@ -130,7 +130,7 @@ def matchLayers {L : ℕ} (π : Fin L → Equiv.Perm (Fin n)) : List (List (Edge
 /-- The layers of the seed: `L` matching layers, `R` path windows, `L` matching layers (the last block is the
 layer-wise reverse of `matchLayers π'`, so that the reversed schedule starts with `matchLayers π'`). -/
 def seedLayers {L : ℕ} (π π' : Fin L → Equiv.Perm (Fin n)) (R : ℕ) : List (List (Edge n)) :=
-  matchLayers π ++ (List.replicate R [pathLayer n 0, pathLayer n 1]).flatten ++
+  matchLayers π ++ (List.replicate R [seedPathLayer n 0, seedPathLayer n 1]).flatten ++
     ((matchLayers π').reverse.map List.reverse)
 
 theorem seedLayers_isLayer {L : ℕ} (π π' : Fin L → Equiv.Perm (Fin n)) (R : ℕ) :
@@ -169,7 +169,7 @@ theorem flatten_replicate_flatten (a b : List (Edge n)) (R : ℕ) :
 /-- The gate list of the seed. -/
 theorem seedLayers_flatten {L : ℕ} (π π' : Fin L → Equiv.Perm (Fin n)) (R : ℕ) :
     (seedLayers π π' R).flatten =
-      (matchLayers π).flatten ++ ((List.replicate R (pathLayer n 0 ++ pathLayer n 1)).flatten ++
+      (matchLayers π).flatten ++ ((List.replicate R (seedPathLayer n 0 ++ seedPathLayer n 1)).flatten ++
         (matchLayers π').flatten.reverse) := by
   unfold seedLayers
   rw [List.flatten_append, List.flatten_append, flatten_replicate_flatten, List.append_assoc]
@@ -178,7 +178,7 @@ theorem seedLayers_flatten {L : ℕ} (π π' : Fin L → Equiv.Perm (Fin n)) (R 
 
 theorem seedLayers_flatten_reverse {L : ℕ} (π π' : Fin L → Equiv.Perm (Fin n)) (R : ℕ) :
     (seedLayers π π' R).flatten.reverse =
-      (matchLayers π').flatten ++ ((List.replicate R (pathLayer n 0 ++ pathLayer n 1)).flatten.reverse ++
+      (matchLayers π').flatten ++ ((List.replicate R (seedPathLayer n 0 ++ seedPathLayer n 1)).flatten.reverse ++
         (matchLayers π).flatten.reverse) := by
   rw [seedLayers_flatten]
   simp [List.reverse_append]

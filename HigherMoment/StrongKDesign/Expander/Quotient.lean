@@ -30,7 +30,7 @@ def quotGraph (G : SimpleGraph (Fin n)) {t : ℕ} (V : Fin t → Finset (Fin n))
     exact ⟨hij.symm, y, hy, x, hx, hxy.symm⟩
   loopless := by constructor; intro i h; exact h.1 rfl
 
-theorem tile_unique {t : ℕ} {V : Fin t → Finset (Fin n)}
+theorem quotTile_unique {t : ℕ} {V : Fin t → Finset (Fin n)}
     (hdisj : ∀ i j, i ≠ j → Disjoint (V i) (V j)) {x : Fin n} {i j : Fin t} (hi : x ∈ V i) (hj : x ∈ V j) :
     i = j := by
   by_contra hne
@@ -56,7 +56,7 @@ theorem quotGraph_connected {G : SimpleGraph (Fin n)} (hconn : G.Connected) {t :
   obtain ⟨x, hx⟩ := hne i
   obtain ⟨y, hy⟩ := hne j
   have := key x y (hconn.preconnected x y)
-  rwa [tile_unique hdisj (hf x) hx, tile_unique hdisj (hf y) hy] at this
+  rwa [quotTile_unique hdisj (hf x) hx, quotTile_unique hdisj (hf y) hy] at this
 
 /-- Counting lemma: disjoint sets `X c` of size at least `ℓ` whose edge boundaries lie in a set `U` of size at most
 `s (D + 1) ℓ` are at most `⌈D (D + 1) / h⌉ s + 1` in number. -/
@@ -149,7 +149,7 @@ theorem quotGraph_compCount {G : SimpleGraph (Fin n)} [DecidableRel G.Adj] {D : 
     compCountDel (quotGraph G V) S ≤ (expR D h - 2) * S.card + 2 := by
   classical
   choose tileOf htile using hcov
-  have huniq : ∀ {x i}, x ∈ V i → tileOf x = i := fun {x i} hx => tile_unique hdisj (htile x) hx
+  have huniq : ∀ {x i}, x ∈ V i → tileOf x = i := fun {x i} hx => quotTile_unique hdisj (htile x) hx
   unfold compCountDel
   have : Fintype (((quotGraph G V).induce ((↑S : Set (Fin t))ᶜ)).ConnectedComponent) :=
     Fintype.ofFinite _
