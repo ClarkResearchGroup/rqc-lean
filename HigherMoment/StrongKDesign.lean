@@ -16,6 +16,8 @@ import StrongKDesign.Annealed.Sectors
 import StrongKDesign.Annealed.Step1
 import StrongKDesign.Annealed.Weight
 import StrongKDesign.ArbGapFree
+import StrongKDesign.ArbGapRouteFree
+import StrongKDesign.ArbGapRouteStatement
 import StrongKDesign.ArbGapStatement
 import StrongKDesign.ArbProof
 import StrongKDesign.ArbStatement
@@ -62,6 +64,7 @@ import StrongKDesign.Middle.ArbGluing
 import StrongKDesign.Middle.ArbOrdinary
 import StrongKDesign.Middle.ArbQSector
 import StrongKDesign.Middle.ArbReverse
+import StrongKDesign.Middle.ArbRoute
 import StrongKDesign.Middle.ArbSectors
 import StrongKDesign.Middle.ArbStatic
 import StrongKDesign.Middle.Cor45
@@ -89,6 +92,7 @@ import StrongKDesign.Middle.Reduction
 import StrongKDesign.Middle.ReductionBrick
 import StrongKDesign.Middle.RegionBridge
 import StrongKDesign.Middle.RegionIndep
+import StrongKDesign.Middle.RouteSwap
 import StrongKDesign.Middle.SectorInduction
 import StrongKDesign.Middle.Snake
 import StrongKDesign.Middle.SweepBrickwork
@@ -96,6 +100,8 @@ import StrongKDesign.Middle.VPathExists
 import StrongKDesign.MiddleArbConst
 import StrongKDesign.MiddleArbConstStatement
 import StrongKDesign.MiddleArbFree
+import StrongKDesign.MiddleArbRoute
+import StrongKDesign.MiddleArbRouteStatement
 import StrongKDesign.MiddleConst
 import StrongKDesign.MiddleConstStatement
 import StrongKDesign.Mono
@@ -136,6 +142,8 @@ import StrongKDesign.Tools.SlotTwirl
 import StrongKDesign.Tools.SweepProduction
 import StrongKDesign.Tools.SweepProductionJS
 import StrongKDesign.WeakLogProof
+import StrongKDesign.WeakLogRouteProof
+import StrongKDesign.WeakLogRouteStatement
 import StrongKDesign.WeakLogStatement
 import StrongKDesign.WeakProof
 import StrongKDesign.WeakRandomEdgeStatement

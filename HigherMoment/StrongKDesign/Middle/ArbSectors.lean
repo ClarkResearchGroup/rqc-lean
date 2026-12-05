@@ -16,9 +16,10 @@ moved past the window by `SecLe.append`, `QSecLe.append`), and extra gates only 
 
 ## Main results
 
-* `secLe_step_arb`: one level of the induction (`arbNq` further windows);
-* `secLe_level_arb`: level `m = min(p, p')` reaches `4^m · midTmin` after `arbNord + m · arbNq` windows;
-* **`entropyLe_mixed_arb`**: every mixed sector satisfies `EntropyLe … θ` after `Narb` windows.
+* `secLe_step_arbG`: one level of the induction (`arbNqG a0` further windows), for any rate `a0 ≥ 0`;
+* `secLe_level_arbG`: level `m = min(p, p')` reaches `4^m · midTmin` after `arbNordG a0 + m · arbNqG a0` windows;
+* **`entropyLe_mixed_arbG`**: every mixed sector satisfies `EntropyLe … θ` after `NarbG a0` windows;
+* `secLe_step_arb`, `secLe_level_arb`, `entropyLe_mixed_arb`: the case `a0 = arbA0 n q k g Δ θ`.
 -/
 
 open Matrix
@@ -43,23 +44,23 @@ Sector `(r + 1, r' + 1)`, `r + r' + 2 ≤ k`, large system (`2ℓ ≤ n`), targe
 window `N₁` on the lower sector `(r, r')` and the `Q` sector are within `t/4` and the coherence after the region
 twirl of any `2ℓ` sites (after the window) is at most `t/4`. With the per-window bound `WinCoh` (rate `a0`), the
 sector is within `t` after `N ≥ N₁ + arbNq` windows. -/
-theorem secLe_step_arb (hq : 2 ≤ q) (hk : 1 ≤ k) (hn2 : 2 ≤ n) (hθ : 0 < θ) (hθ2 : θ ≤ 1 / 2) (hΔ : 0 < Δ)
+theorem secLe_step_arbG {a0 : ℝ} (ha0 : 0 ≤ a0)
+    (hq : 2 ≤ q) (hk : 1 ≤ k) (hn2 : 2 ≤ n) (hθ : 0 < θ) (hθ2 : θ ≤ 1 / 2)
     (hn : 2 * arbEll n q k θ ≤ n) {r r' : ℕ} (hpk : r + r' + 2 ≤ k)
-    (hcohw : WinCoh n q g (r + 1) (r' + 1) (2 * arbEll n q k θ) (arbA0 n q k g Δ θ))
+    (hcohw : WinCoh n q g (r + 1) (r' + 1) (2 * arbEll n q k θ) (a0))
     (l : List (Edge n)) (S : SweepSeq n g) {t : ℝ} (ht : midTmin k θ ≤ t) {N₁ : ℕ}
     (hlow : ∀ s, N₁ ≤ s → SecLe n q r r' (l ++ S.list s) (t / 4))
     (hQ : ∀ s, N₁ ≤ s → QSecLe n q r r' (l ++ S.list s) (t / 4))
     (hcoh : ∀ s, N₁ ≤ s → ∀ B : Finset (Fin n), B.card = 2 * arbEll n q k θ →
       CohLeR n q r r' B (l ++ S.list s ++ S.win s) (t / 4))
-    {N : ℕ} (hN : N₁ + arbNq n q k g Δ θ ≤ N) :
+    {N : ℕ} (hN : N₁ + arbNqG a0 n q k θ ≤ N) :
     SecLe n q (r + 1) (r' + 1) (l ++ S.list N) t := by
   intro α _ _ ρ0 hρ0 hpd0
   have htm := midTmin_pos (k := k) hθ
   have ht0 : 0 < t := lt_of_lt_of_le htm ht
   have hpk' : r + 1 + (r' + 1) ≤ k := by omega
   set ℓ := arbEll n q k θ with hℓ
-  set a0 := arbA0 n q k g Δ θ with ha0
-  have ha00 : 0 ≤ a0 := arbA0_nonneg hq hΔ
+  have ha00 : 0 ≤ a0 := ha0
   set ρ := chanList (r + 1) (r' + 1) α l ρ0 with hρdef
   have hρpd : ρ.PosDef := posDef_chanList _ _ α l hpd0
   have hρtr : ρ.trace.re = 1 := by rw [hρdef, trace_chanList]; exact hρ0.2
@@ -140,7 +141,7 @@ theorem secLe_step_arb (hq : 2 ≤ q) (hk : 1 ≤ k) (hn2 : 2 ≤ n) (hθ : 0 < 
     nlinarith
   have hNq : (1 + a0) * midLam n 1 q k θ ≤ (N - N₁ : ℕ) := by
     rw [← arbLam_eq]
-    exact le_trans le_arbNq (by exact_mod_cast (by omega : arbNq n q k g Δ θ ≤ N - N₁))
+    exact le_trans le_arbNqG (by exact_mod_cast (by omega : arbNqG a0 n q k θ ≤ N - N₁))
   have hrec := midRec_le_half (L := n) (D := 1) hq hk hn2 le_rfl hθ hθ2 ha00 le_rfl (by linarith) hx0 hxI hNq
     hstep
   have hNN : N₁ + (N - N₁) = N := by omega
@@ -152,6 +153,23 @@ theorem secLe_step_arb (hq : 2 ≤ q) (hk : 1 ≤ k) (hn2 : 2 ≤ n) (hθ : 0 < 
   change Rqc.Drel (ρs N) (haarCE (r + 1) (r' + 1) α (ρs N)) ≤ t
   rw [← hxN]
   linarith
+
+/-- **One level of Eisert's induction along a sequence of `g`-sweeps** (Steps 2–3 of the proof of Theorem 2.2).
+Sector `(r + 1, r' + 1)`, `r + r' + 2 ≤ k`, large system (`2ℓ ≤ n`), target `t ≥ midTmin`. Suppose that from
+window `N₁` on the lower sector `(r, r')` and the `Q` sector are within `t/4` and the coherence after the region
+twirl of any `2ℓ` sites (after the window) is at most `t/4`. With the per-window bound `WinCoh` (rate `a0`), the
+sector is within `t` after `N ≥ N₁ + arbNq` windows. -/
+theorem secLe_step_arb (hq : 2 ≤ q) (hk : 1 ≤ k) (hn2 : 2 ≤ n) (hθ : 0 < θ) (hθ2 : θ ≤ 1 / 2) (hΔ : 0 < Δ)
+    (hn : 2 * arbEll n q k θ ≤ n) {r r' : ℕ} (hpk : r + r' + 2 ≤ k)
+    (hcohw : WinCoh n q g (r + 1) (r' + 1) (2 * arbEll n q k θ) (arbA0 n q k g Δ θ))
+    (l : List (Edge n)) (S : SweepSeq n g) {t : ℝ} (ht : midTmin k θ ≤ t) {N₁ : ℕ}
+    (hlow : ∀ s, N₁ ≤ s → SecLe n q r r' (l ++ S.list s) (t / 4))
+    (hQ : ∀ s, N₁ ≤ s → QSecLe n q r r' (l ++ S.list s) (t / 4))
+    (hcoh : ∀ s, N₁ ≤ s → ∀ B : Finset (Fin n), B.card = 2 * arbEll n q k θ →
+      CohLeR n q r r' B (l ++ S.list s ++ S.win s) (t / 4))
+    {N : ℕ} (hN : N₁ + arbNq n q k g Δ θ ≤ N) :
+    SecLe n q (r + 1) (r' + 1) (l ++ S.list N) t :=
+  secLe_step_arbG (arbA0_nonneg hq hΔ) hq hk hn2 hθ hθ2 hn hpk hcohw l S ht hlow hQ hcoh hN
 
 end Step
 
@@ -166,16 +184,17 @@ ordinary sectors after `arbNord` windows (`hord`), the per-window coherence boun
 every mixed sector `(r + 1, r' + 1)` the `Q`-sector bound and the coherence bound for every region of `2ℓ` sites
 (target `midTmin`, from `arbNord` windows on, after the prefix `l`): every sector with `min(p, p') = m`,
 `p + p' ≤ k` is within `4^m · midTmin k θ` after `arbNord + m · arbNq` windows. -/
-theorem secLe_level_arb (hq : 2 ≤ q) (hk : 1 ≤ k) (hn2 : 2 ≤ n) (hθ : 0 < θ) (hθ2 : θ ≤ 1 / 2) (hΔ : 0 < Δ)
+theorem secLe_level_arbG {a0 : ℝ} (ha0 : 0 ≤ a0)
+    (hq : 2 ≤ q) (hk : 1 ≤ k) (hn2 : 2 ≤ n) (hθ : 0 < θ) (hθ2 : θ ≤ 1 / 2)
     (hn : 2 * arbEll n q k θ ≤ n) (l : List (Edge n)) (S : SweepSeq n g)
-    (hord : ∀ p p', (p = 0 ∨ p' = 0) → p + p' ≤ k → ∀ s, arbNord n q k g Δ θ ≤ s →
+    (hord : ∀ p p', (p = 0 ∨ p' = 0) → p + p' ≤ k → ∀ s, arbNordG a0 n q k θ ≤ s →
       SecLe n q p p' (l ++ S.list s) (midTmin k θ))
-    (hcohw : ∀ p p', p + p' ≤ k → WinCoh n q g p p' (2 * arbEll n q k θ) (arbA0 n q k g Δ θ))
-    (hQ : ∀ r r', r + r' + 2 ≤ k → ∀ s, arbNord n q k g Δ θ ≤ s →
+    (hcohw : ∀ p p', p + p' ≤ k → WinCoh n q g p p' (2 * arbEll n q k θ) (a0))
+    (hQ : ∀ r r', r + r' + 2 ≤ k → ∀ s, arbNordG a0 n q k θ ≤ s →
       QSecLe n q r r' (l ++ S.list s) (midTmin k θ))
-    (hcoh : ∀ r r', r + r' + 2 ≤ k → ∀ s, arbNord n q k g Δ θ ≤ s → ∀ B : Finset (Fin n),
+    (hcoh : ∀ r r', r + r' + 2 ≤ k → ∀ s, arbNordG a0 n q k θ ≤ s → ∀ B : Finset (Fin n),
       B.card = 2 * arbEll n q k θ → CohLeR n q r r' B (l ++ S.list s ++ S.win s) (midTmin k θ)) :
-    ∀ m p p', min p p' = m → p + p' ≤ k → ∀ s, arbNord n q k g Δ θ + m * arbNq n q k g Δ θ ≤ s →
+    ∀ m p p', min p p' = m → p + p' ≤ k → ∀ s, arbNordG a0 n q k θ + m * arbNqG a0 n q k θ ≤ s →
       SecLe n q p p' (l ++ S.list s) (4 ^ m * midTmin k θ) := by
   intro m
   induction m with
@@ -194,11 +213,11 @@ theorem secLe_level_arb (hq : 2 ≤ q) (hk : 1 ≤ k) (hn2 : 2 ≤ n) (hθ : 0 <
     have hle : midTmin k θ ≤ 4 ^ m * midTmin k θ := le_mul_of_one_le_left htm.le h4
     have hle' : midTmin k θ ≤ 4 ^ (m + 1) * midTmin k θ :=
       le_mul_of_one_le_left htm.le (one_le_pow₀ (by norm_num))
-    have hs' : arbNord n q k g Δ θ + m * arbNq n q k g Δ θ + arbNq n q k g Δ θ ≤ s := by
+    have hs' : arbNordG a0 n q k θ + m * arbNqG a0 n q k θ + arbNqG a0 n q k θ ≤ s := by
       rw [add_mul, one_mul] at hs
       omega
-    refine secLe_step_arb hq hk hn2 hθ hθ2 hΔ hn (by omega) (hcohw _ _ hpk) l S hle'
-      (N₁ := arbNord n q k g Δ θ + m * arbNq n q k g Δ θ) ?_ ?_ ?_ hs'
+    refine secLe_step_arbG ha0 hq hk hn2 hθ hθ2 hn (by omega) (hcohw _ _ hpk) l S hle'
+      (N₁ := arbNordG a0 n q k θ + m * arbNqG a0 n q k θ) ?_ ?_ ?_ hs'
     · intro s' hs'
       rw [ht4]
       exact ih r r' hmin (by omega) s' hs'
@@ -208,6 +227,73 @@ theorem secLe_level_arb (hq : 2 ≤ q) (hk : 1 ≤ k) (hn2 : 2 ≤ n) (hθ : 0 <
     · intro s' hs' B hB
       rw [ht4]
       exact (hcoh r r' (by omega) s' (by omega) B hB).mono hle
+
+/-- **Eisert's induction on `min(p, p')` along a sequence of `g`-sweeps**, large system (`2ℓ ≤ n`). Given the
+ordinary sectors after `arbNord` windows (`hord`), the per-window coherence bound `WinCoh` in every sector, and for
+every mixed sector `(r + 1, r' + 1)` the `Q`-sector bound and the coherence bound for every region of `2ℓ` sites
+(target `midTmin`, from `arbNord` windows on, after the prefix `l`): every sector with `min(p, p') = m`,
+`p + p' ≤ k` is within `4^m · midTmin k θ` after `arbNord + m · arbNq` windows. -/
+theorem secLe_level_arb (hq : 2 ≤ q) (hk : 1 ≤ k) (hn2 : 2 ≤ n) (hθ : 0 < θ) (hθ2 : θ ≤ 1 / 2) (hΔ : 0 < Δ)
+    (hn : 2 * arbEll n q k θ ≤ n) (l : List (Edge n)) (S : SweepSeq n g)
+    (hord : ∀ p p', (p = 0 ∨ p' = 0) → p + p' ≤ k → ∀ s, arbNord n q k g Δ θ ≤ s →
+      SecLe n q p p' (l ++ S.list s) (midTmin k θ))
+    (hcohw : ∀ p p', p + p' ≤ k → WinCoh n q g p p' (2 * arbEll n q k θ) (arbA0 n q k g Δ θ))
+    (hQ : ∀ r r', r + r' + 2 ≤ k → ∀ s, arbNord n q k g Δ θ ≤ s →
+      QSecLe n q r r' (l ++ S.list s) (midTmin k θ))
+    (hcoh : ∀ r r', r + r' + 2 ≤ k → ∀ s, arbNord n q k g Δ θ ≤ s → ∀ B : Finset (Fin n),
+      B.card = 2 * arbEll n q k θ → CohLeR n q r r' B (l ++ S.list s ++ S.win s) (midTmin k θ)) :
+    ∀ m p p', min p p' = m → p + p' ≤ k → ∀ s, arbNord n q k g Δ θ + m * arbNq n q k g Δ θ ≤ s →
+      SecLe n q p p' (l ++ S.list s) (4 ^ m * midTmin k θ) :=
+  secLe_level_arbG (arbA0_nonneg hq hΔ) hq hk hn2 hθ hθ2 hn l S hord hcohw hQ hcoh
+
+/-- **The mixed sectors along a sequence of `g`-sweeps** (`p, p' ≥ 1`, `p + p' ≤ k`) on a large system
+(`2 arbEll ≤ n`), after the prefix `W` (`m(ν_W) ≤ etaArb`) and `s ≥ Narb` windows of `S`:
+`EntropyLe n q p p' (List.ofFn W ++ S.list s) θ`. Inputs: the ordinary sectors after `arbNord` windows (`hord`),
+the per-window bounds `WinBlk` (blocks, rate `2 a0`) and `WinCoh` (first `2ℓ` sites, rate `a0`), the gluing of the
+independent twirl over the blocks of every virtual order (`hglueI`), and Lemma 6.2 for every region of `2ℓ` sites
+after every list that starts with `W` (`hcoh`). `PairCentral` is `pairCentral`. -/
+theorem entropyLe_mixed_arbG {a0 : ℝ} (ha0 : 0 ≤ a0)
+    (hq : 2 ≤ q) (hk : 1 ≤ k) (hn2 : 2 ≤ n) (hθ : 0 < θ) (hθ2 : θ ≤ 1 / 2)
+    (hn : 2 * arbEll n q k θ ≤ n)
+    {a : ℕ} (W : Fin a → Edge n) (hW : MErrLe (q := q) W (etaArb n q k θ))
+    (hord : ∀ p p', (p = 0 ∨ p' = 0) → p + p' ≤ k → ∀ (S : SweepSeq n g) (s : ℕ),
+      arbNordG a0 n q k θ ≤ s → SecLe n q p p' (List.ofFn W ++ S.list s) (midTmin k θ))
+    (hblk : ∀ p p', p + p' ≤ k → WinBlk n q g p p' (arbEll n q k θ) (2 * a0))
+    (hcohw : ∀ p p', p + p' ≤ k → WinCoh n q g p p' (2 * arbEll n q k θ) (a0))
+    (hglueI : ∀ p p', p + p' ≤ k → ∀ (v : Fin n ≃ Fin n) (α : Type) [Fintype α] [DecidableEq α]
+      (ρ : Matrix (PReg n q p p' × α) (PReg n q p p' × α) ℂ), ρ.PosDef → ρ.trace.re = 1 →
+      Rqc.Drel ρ (latIndepCE p p' α Finset.univ ρ) ≤
+        ∑ i : Fin (n / arbEll n q k θ - 1),
+          Rqc.Drel ρ (latIndepCE p p' α (blockSitesV v (arbEll n q k θ) i) ρ) + midTmin k θ / 8)
+    (hcoh : ∀ B : Finset (Fin n), B.card = 2 * arbEll n q k θ → ∀ (l : List (Edge n)) (r r' : ℕ),
+      r + r' + 2 ≤ k → CohLeR n q r r' B (List.ofFn W ++ l) (midTmin k θ))
+    (S : SweepSeq n g) {p p' : ℕ} (hp : 1 ≤ p) (hp' : 1 ≤ p') (hpk : p + p' ≤ k)
+    {s : ℕ} (hs : NarbG a0 n q k θ ≤ s) :
+    EntropyLe n q p p' (List.ofFn W ++ S.list s) θ := by
+  have hmJ : min p p' ≤ midJ k := by unfold midJ; omega
+  have _hpp : 1 ≤ min p p' := le_min hp hp'
+  have hNs : arbNordG a0 n q k θ + min p p' * arbNqG a0 n q k θ ≤ s := by
+    have := Nat.mul_le_mul_right (arbNqG a0 n q k θ) hmJ
+    unfold NarbG at hs
+    omega
+  have hQ : ∀ r r', r + r' + 2 ≤ k → ∀ s, arbNordG a0 n q k θ ≤ s →
+      QSecLe n q r r' (List.ofFn W ++ S.list s) (midTmin k θ) := fun r r' hrk s hs =>
+    qsecLe_arbG ha0 hq hk hn2 hθ hθ2 hn hrk (hblk _ _ (by omega)) (hglueI _ _ (by omega)) W hW S hs
+  have hcoh' : ∀ r r', r + r' + 2 ≤ k → ∀ s, arbNordG a0 n q k θ ≤ s → ∀ B : Finset (Fin n),
+      B.card = 2 * arbEll n q k θ → CohLeR n q r r' B (List.ofFn W ++ S.list s ++ S.win s) (midTmin k θ) := by
+    intro r r' hrk s _ B hB
+    rw [List.append_assoc]
+    exact hcoh B hB _ r r' hrk
+  have h := secLe_level_arbG ha0 hq hk hn2 hθ hθ2 hn (List.ofFn W) S
+    (fun p p' hs0 hpk s hs => hord p p' hs0 hpk S s hs) hcohw hQ hcoh' (min p p') p p' rfl hpk s hNs
+  refine h.mono ?_
+  have h4 : (4 : ℝ) ^ min p p' ≤ 4 ^ midJ k := pow_le_pow_right₀ (by norm_num) hmJ
+  have htm := midTmin_pos (k := k) hθ
+  have e : (4 : ℝ) ^ midJ k * midTmin k θ = 2 * θ ^ 2 := by
+    unfold midTmin midT
+    field_simp
+  calc (4 : ℝ) ^ min p p' * midTmin k θ ≤ 4 ^ midJ k * midTmin k θ := mul_le_mul_of_nonneg_right h4 htm.le
+    _ = 2 * θ ^ 2 := e
 
 /-- **The mixed sectors along a sequence of `g`-sweeps** (`p, p' ≥ 1`, `p + p' ≤ k`) on a large system
 (`2 arbEll ≤ n`), after the prefix `W` (`m(ν_W) ≤ etaArb`) and `s ≥ Narb` windows of `S`:
@@ -231,31 +317,8 @@ theorem entropyLe_mixed_arb (hq : 2 ≤ q) (hk : 1 ≤ k) (hn2 : 2 ≤ n) (hθ :
       r + r' + 2 ≤ k → CohLeR n q r r' B (List.ofFn W ++ l) (midTmin k θ))
     (S : SweepSeq n g) {p p' : ℕ} (hp : 1 ≤ p) (hp' : 1 ≤ p') (hpk : p + p' ≤ k)
     {s : ℕ} (hs : Narb n q k g Δ θ ≤ s) :
-    EntropyLe n q p p' (List.ofFn W ++ S.list s) θ := by
-  have hmJ : min p p' ≤ midJ k := by unfold midJ; omega
-  have _hpp : 1 ≤ min p p' := le_min hp hp'
-  have hNs : arbNord n q k g Δ θ + min p p' * arbNq n q k g Δ θ ≤ s := by
-    have := Nat.mul_le_mul_right (arbNq n q k g Δ θ) hmJ
-    unfold Narb at hs
-    omega
-  have hQ : ∀ r r', r + r' + 2 ≤ k → ∀ s, arbNord n q k g Δ θ ≤ s →
-      QSecLe n q r r' (List.ofFn W ++ S.list s) (midTmin k θ) := fun r r' hrk s hs =>
-    qsecLe_arb hq hk hn2 hθ hθ2 hΔ hn hrk (hblk _ _ (by omega)) (hglueI _ _ (by omega)) W hW S hs
-  have hcoh' : ∀ r r', r + r' + 2 ≤ k → ∀ s, arbNord n q k g Δ θ ≤ s → ∀ B : Finset (Fin n),
-      B.card = 2 * arbEll n q k θ → CohLeR n q r r' B (List.ofFn W ++ S.list s ++ S.win s) (midTmin k θ) := by
-    intro r r' hrk s _ B hB
-    rw [List.append_assoc]
-    exact hcoh B hB _ r r' hrk
-  have h := secLe_level_arb hq hk hn2 hθ hθ2 hΔ hn (List.ofFn W) S
-    (fun p p' hs0 hpk s hs => hord p p' hs0 hpk S s hs) hcohw hQ hcoh' (min p p') p p' rfl hpk s hNs
-  refine h.mono ?_
-  have h4 : (4 : ℝ) ^ min p p' ≤ 4 ^ midJ k := pow_le_pow_right₀ (by norm_num) hmJ
-  have htm := midTmin_pos (k := k) hθ
-  have e : (4 : ℝ) ^ midJ k * midTmin k θ = 2 * θ ^ 2 := by
-    unfold midTmin midT
-    field_simp
-  calc (4 : ℝ) ^ min p p' * midTmin k θ ≤ 4 ^ midJ k * midTmin k θ := mul_le_mul_of_nonneg_right h4 htm.le
-    _ = 2 * θ ^ 2 := e
+    EntropyLe n q p p' (List.ofFn W ++ S.list s) θ :=
+  entropyLe_mixed_arbG (arbA0_nonneg hq hΔ) hq hk hn2 hθ hθ2 hn W hW hord hblk hcohw hglueI hcoh S hp hp' hpk hs
 
 end Induction
 

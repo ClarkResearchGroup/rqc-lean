@@ -818,6 +818,9 @@ import RqcLean
 #print axioms Rqc.Drel_le_log_mul_Drel_mid
 #print axioms Rqc.Drel_le_log_mul_qjs
 #print axioms Rqc.sqrt_qjs_le_sum_Ico
+#print axioms Rqc.qjs_cjι
+#print axioms Rqc.sqrt_qjs_cjι_le_two
+#print axioms Rqc.sqrt_qjs_route
 -- Haar/Weingarten/{CycleSum, GluingForms, GluingRegion, Gluing}.lean (SHH Lemma 8 for qudits, upper CP half)
 #print axioms Rqc.Weingarten.sum_pow_numCycles
 #print axioms Rqc.Weingarten.glueGamma_le_exp

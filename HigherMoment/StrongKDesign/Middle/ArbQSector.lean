@@ -25,7 +25,8 @@ gates only decrease `x`, so `x_{s+1} ≤ 2 a0 (x_s − x_{s+1}) + β_tot`; the r
 * `indepTwirlDataV_regions`: the static data from the region bridges (`c = 6 k ℓ log q`, `δ = 4 k²/q^{4ℓ}`);
 * `pairWeightLe_arb`: Lemma 5.2 for every region `B` with `2ℓ ≤ |B|` after every list `List.ofFn W ++ l`;
 * `Drel_sweepSeq_le_qsector`: Prop 5.4 along a `SweepSeq` for positive definite inputs;
-* **`qsecLe_arb`**: Prop 5.4 for `Q`-supported inputs after the prefix `W` and `s ≥ arbNord` windows.
+* **`qsecLe_arbG`** (rate `a0 ≥ 0`) and `qsecLe_arb` (`a0 = arbA0`): Prop 5.4 for `Q`-supported inputs after the prefix `W`
+  and `s ≥ arbNord` windows.
 -/
 
 open Matrix
@@ -269,15 +270,16 @@ private theorem betaTot_le (hq : 2 ≤ q) (hk : 1 ≤ k) (hn2 : 2 ≤ n) (hθ : 
 independent twirls over the blocks of every virtual order (error `midTmin/8`), and the pairing weights
 `re tr((1 − Q_{B_i}) ρ'_s) ≤ w` after every window `s < N` for the blocks of every virtual order, with `w ≥ 0`,
 `96 k n log q · w ≤ midTmin`. Then `D(ρ_N‖E ρ_N) ≤ midTmin k θ` for `N ≥ arbNord`. -/
-theorem Drel_sweepSeq_le_qsector (hq : 2 ≤ q) (hk : 1 ≤ k) (hn2 : 2 ≤ n) (hθ : 0 < θ) (hθ2 : θ ≤ 1 / 2)
-    (hΔ : 0 < Δ) (hp : 1 ≤ p) (hp' : 1 ≤ p') (hpk : p + p' ≤ k) [Nonempty α]
-    (hblk : WinBlk n q g p p' (arbEll n q k θ) (2 * arbA0 n q k g Δ θ))
+theorem Drel_sweepSeq_le_qsectorG {a0 : ℝ} (ha0 : 0 ≤ a0)
+    (hq : 2 ≤ q) (hk : 1 ≤ k) (hn2 : 2 ≤ n) (hθ : 0 < θ) (hθ2 : θ ≤ 1 / 2)
+    (hp : 1 ≤ p) (hp' : 1 ≤ p') (hpk : p + p' ≤ k) [Nonempty α]
+    (hblk : WinBlk n q g p p' (arbEll n q k θ) (2 * a0))
     (hglue : ∀ v : Fin n ≃ Fin n, IndepGlueV p p' α (arbEll n q k θ)
       (regionIndepCE (regionMixedEquiv (q := q) (Finset.univ : Finset (Fin n)) p p' α))
       (fun i => regionIndepCE (regionMixedEquiv (q := q) (blockSitesV v (arbEll n q k θ) i) p p' α))
       (midTmin k θ / 8))
     {w : ℝ} (hw0 : 0 ≤ w) (hwt : 96 * (k : ℝ) * (n : ℝ) * Real.log q * w ≤ midTmin k θ)
-    (S : SweepSeq n g) {N : ℕ} (hN : arbNord n q k g Δ θ ≤ N)
+    (S : SweepSeq n g) {N : ℕ} (hN : arbNordG a0 n q k θ ≤ N)
     {ρ : Matrix (PReg n q p p' × α) (PReg n q p p' × α) ℂ} (hρ : ρ.PosDef) (htr : ρ.trace.re = 1)
     (hw : ∀ s < N, ∀ (v : Fin n ≃ Fin n) (i : Fin (n / arbEll n q k θ - 1)),
       ((1 - regionPairKerProj (regionMixedEquiv (q := q) (blockSitesV v (arbEll n q k θ) i) p p' α)) *
@@ -287,8 +289,7 @@ theorem Drel_sweepSeq_le_qsector (hq : 2 ≤ q) (hk : 1 ≤ k) (hn2 : 2 ≤ n) (
   set βt := ((n / ℓ - 1 : ℕ) : ℝ) * (6 * k * ℓ * Real.log q * w +
     4 * (k : ℝ) ^ 2 / (q : ℝ) ^ (4 * ℓ)) + midTmin k θ / 8 with hβt
   obtain ⟨hβt0, hβt1⟩ := betaTot_le (n := n) hq hk hn2 hθ hw0 hwt
-  set a0 := arbA0 n q k g Δ θ with ha0
-  have ha00 : 0 ≤ a0 := arbA0_nonneg hq hΔ
+  have ha00 : 0 ≤ a0 := ha0
   have hc0 : (0 : ℝ) ≤ 6 * k * ℓ * Real.log q :=
     mul_nonneg (by positivity) (Real.log_nonneg (by exact_mod_cast (by omega : 1 ≤ q)))
   set ρs : ℕ → Matrix (PReg n q p p' × α) (PReg n q p p' × α) ℂ := fun s => chanList p p' α (S.list s) ρ
@@ -339,12 +340,33 @@ theorem Drel_sweepSeq_le_qsector (hq : 2 ≤ q) (hk : 1 ≤ k) (hn2 : 2 ≤ n) (
     rw [pow_one]
     refine h.trans ?_
     nlinarith
-  have hN' : (1 + arbA n q k g Δ θ) * midLam n 1 q k θ ≤ N := by
-    rw [← arbLam_eq]; exact le_trans le_arbNord (by exact_mod_cast hN)
+  have hN' : (1 + 2 * a0) * midLam n 1 q k θ ≤ N := by
+    rw [← arbLam_eq]; exact le_trans le_arbNordG (by exact_mod_cast hN)
   have := midRec_le_half (L := n) (D := 1) hq hk hn2 le_rfl hθ hθ2 (by linarith : (0 : ℝ) ≤ 2 * a0)
-    (two_mul_arbA0_le_arbA (n := n) (q := q) (k := k) (g := g) (Δ := Δ) (θ := θ)) hβt0 hx0 hxI hN' hstep
+    le_rfl hβt0 hx0 hxI hN' hstep
   show x N ≤ _
   linarith
+
+/-- **Eisert Prop 5.4 along a sequence of `g`-sweeps, positive definite inputs.** Sector `(p, p')`, `p, p' ≥ 1`,
+`p + p' ≤ k`, `ℓ = arbEll n q k θ`. Assume the per-window block bound `WinBlk` with rate `2 a0`, the gluing of the
+independent twirls over the blocks of every virtual order (error `midTmin/8`), and the pairing weights
+`re tr((1 − Q_{B_i}) ρ'_s) ≤ w` after every window `s < N` for the blocks of every virtual order, with `w ≥ 0`,
+`96 k n log q · w ≤ midTmin`. Then `D(ρ_N‖E ρ_N) ≤ midTmin k θ` for `N ≥ arbNord`. -/
+theorem Drel_sweepSeq_le_qsector (hq : 2 ≤ q) (hk : 1 ≤ k) (hn2 : 2 ≤ n) (hθ : 0 < θ) (hθ2 : θ ≤ 1 / 2)
+    (hΔ : 0 < Δ) (hp : 1 ≤ p) (hp' : 1 ≤ p') (hpk : p + p' ≤ k) [Nonempty α]
+    (hblk : WinBlk n q g p p' (arbEll n q k θ) (2 * arbA0 n q k g Δ θ))
+    (hglue : ∀ v : Fin n ≃ Fin n, IndepGlueV p p' α (arbEll n q k θ)
+      (regionIndepCE (regionMixedEquiv (q := q) (Finset.univ : Finset (Fin n)) p p' α))
+      (fun i => regionIndepCE (regionMixedEquiv (q := q) (blockSitesV v (arbEll n q k θ) i) p p' α))
+      (midTmin k θ / 8))
+    {w : ℝ} (hw0 : 0 ≤ w) (hwt : 96 * (k : ℝ) * (n : ℝ) * Real.log q * w ≤ midTmin k θ)
+    (S : SweepSeq n g) {N : ℕ} (hN : arbNord n q k g Δ θ ≤ N)
+    {ρ : Matrix (PReg n q p p' × α) (PReg n q p p' × α) ℂ} (hρ : ρ.PosDef) (htr : ρ.trace.re = 1)
+    (hw : ∀ s < N, ∀ (v : Fin n ≃ Fin n) (i : Fin (n / arbEll n q k θ - 1)),
+      ((1 - regionPairKerProj (regionMixedEquiv (q := q) (blockSitesV v (arbEll n q k θ) i) p p' α)) *
+        chanList p p' α (S.win s) (chanList p p' α (S.list s) ρ)).trace.re ≤ w) :
+    Rqc.Drel (chanList p p' α (S.list N) ρ) (haarCE p p' α (chanList p p' α (S.list N) ρ)) ≤ midTmin k θ :=
+  Drel_sweepSeq_le_qsectorG (arbA0_nonneg hq hΔ) hq hk hn2 hθ hθ2 hp hp' hpk hblk hglue hw0 hwt S hN hρ htr hw
 
 end Dynamic
 
@@ -360,9 +382,10 @@ the sector `(r + 1, r' + 1)` (`r + r' + 2 ≤ k`) supported on `Q = 1 − pairPr
 given the per-window block bound `hblk` and the gluing of the independent twirl `hglueI` over the blocks of every
 virtual order. Proof: `Drel_sweepSeq_le_qsector` for `(1 − δ) ρ + δ 1/N` with the weight bound of Lemma 5.2
 (`pairWeightLe_arb`) plus `δ`, and continuity as `δ → 0⁺`. -/
-theorem qsecLe_arb (hq : 2 ≤ q) (hk : 1 ≤ k) (hn2 : 2 ≤ n) (hθ : 0 < θ) (hθ2 : θ ≤ 1 / 2) (hΔ : 0 < Δ)
+theorem qsecLe_arbG {a0 : ℝ} (ha0 : 0 ≤ a0)
+    (hq : 2 ≤ q) (hk : 1 ≤ k) (hn2 : 2 ≤ n) (hθ : 0 < θ) (hθ2 : θ ≤ 1 / 2)
     (hn : 2 * arbEll n q k θ ≤ n) {r r' : ℕ} (hrk : r + r' + 2 ≤ k)
-    (hblk : WinBlk n q g (r + 1) (r' + 1) (arbEll n q k θ) (2 * arbA0 n q k g Δ θ))
+    (hblk : WinBlk n q g (r + 1) (r' + 1) (arbEll n q k θ) (2 * a0))
     (hglueI : ∀ (v : Fin n ≃ Fin n) (α : Type) [Fintype α] [DecidableEq α]
       (ρ : Matrix (PReg n q (r + 1) (r' + 1) × α) (PReg n q (r + 1) (r' + 1) × α) ℂ),
       ρ.PosDef → ρ.trace.re = 1 →
@@ -370,7 +393,7 @@ theorem qsecLe_arb (hq : 2 ≤ q) (hk : 1 ≤ k) (hn2 : 2 ≤ n) (hθ : 0 < θ) 
         ∑ i : Fin (n / arbEll n q k θ - 1),
           Rqc.Drel ρ (latIndepCE (r + 1) (r' + 1) α (blockSitesV v (arbEll n q k θ) i) ρ) + midTmin k θ / 8)
     {a : ℕ} (W : Fin a → Edge n) (hW : MErrLe (q := q) W (etaArb n q k θ)) (S : SweepSeq n g)
-    {s : ℕ} (hs : arbNord n q k g Δ θ ≤ s) :
+    {s : ℕ} (hs : arbNordG a0 n q k θ ≤ s) :
     QSecLe n q r r' (List.ofFn W ++ S.list s) (midTmin k θ) := by
   -- `2ℓ ≤ n` is not needed in the proof (it is part of the statement of the brief)
   have _hn : 2 * arbEll n q k θ ≤ n := hn
@@ -456,12 +479,32 @@ theorem qsecLe_arb (hq : 2 ≤ q) (hk : 1 ≤ k) (hn2 : 2 ≤ n) (hθ : 0 < θ) 
       indepBridge_regionMixedEquiv (q := q) _ (r + 1) (r' + 1) α
     simp only [hb₀, hb]
     exact hglueI v α σ hσ hσtr
-  have key := Drel_sweepSeq_le_qsector (α := α) hq hk hn2 hθ hθ2 hΔ (by omega) (by omega) hpk hblk hglue
+  have key := Drel_sweepSeq_le_qsectorG (α := α) ha0 hq hk hn2 hθ hθ2 (by omega) (by omega) hpk hblk hglue
     (by linarith [hδ.1]) hwt S hs hpd htr hw
   show Rqc.Drel (chanList (r + 1) (r' + 1) α (List.ofFn W ++ S.list s) (Rqc.mixId δ ρ₀))
     (haarCE (r + 1) (r' + 1) α (chanList (r + 1) (r' + 1) α (List.ofFn W ++ S.list s) (Rqc.mixId δ ρ₀))) ≤ _
   rw [chanList_append]
   exact key
+
+/-- **Eisert Prop 5.4 for `Q`-supported inputs along a sequence of `g`-sweeps.** On a large system
+(`2 arbEll ≤ n`), after a prefix `W` with `m(ν_W) ≤ etaArb n q k θ` and `s ≥ arbNord` windows of `S`, every state of
+the sector `(r + 1, r' + 1)` (`r + r' + 2 ≤ k`) supported on `Q = 1 − pairProj` satisfies `D(Φρ‖EΦρ) ≤ midTmin k θ`,
+given the per-window block bound `hblk` and the gluing of the independent twirl `hglueI` over the blocks of every
+virtual order. Proof: `Drel_sweepSeq_le_qsector` for `(1 − δ) ρ + δ 1/N` with the weight bound of Lemma 5.2
+(`pairWeightLe_arb`) plus `δ`, and continuity as `δ → 0⁺`. -/
+theorem qsecLe_arb (hq : 2 ≤ q) (hk : 1 ≤ k) (hn2 : 2 ≤ n) (hθ : 0 < θ) (hθ2 : θ ≤ 1 / 2) (hΔ : 0 < Δ)
+    (hn : 2 * arbEll n q k θ ≤ n) {r r' : ℕ} (hrk : r + r' + 2 ≤ k)
+    (hblk : WinBlk n q g (r + 1) (r' + 1) (arbEll n q k θ) (2 * arbA0 n q k g Δ θ))
+    (hglueI : ∀ (v : Fin n ≃ Fin n) (α : Type) [Fintype α] [DecidableEq α]
+      (ρ : Matrix (PReg n q (r + 1) (r' + 1) × α) (PReg n q (r + 1) (r' + 1) × α) ℂ),
+      ρ.PosDef → ρ.trace.re = 1 →
+      Rqc.Drel ρ (latIndepCE (r + 1) (r' + 1) α Finset.univ ρ) ≤
+        ∑ i : Fin (n / arbEll n q k θ - 1),
+          Rqc.Drel ρ (latIndepCE (r + 1) (r' + 1) α (blockSitesV v (arbEll n q k θ) i) ρ) + midTmin k θ / 8)
+    {a : ℕ} (W : Fin a → Edge n) (hW : MErrLe (q := q) W (etaArb n q k θ)) (S : SweepSeq n g)
+    {s : ℕ} (hs : arbNord n q k g Δ θ ≤ s) :
+    QSecLe n q r r' (List.ofFn W ++ S.list s) (midTmin k θ) :=
+  qsecLe_arbG (arbA0_nonneg hq hΔ) hq hk hn2 hθ hθ2 hn hrk hblk hglueI W hW S hs
 
 end QSector
 
