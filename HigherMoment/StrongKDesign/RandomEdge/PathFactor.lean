@@ -17,7 +17,8 @@ satisfies, in the ordinary sectors `p = 0 ∨ p' = 0` with `p + p' ≤ k`, given
 with a constant independent of `n`.
 
 Proof (bisection with averaged overlaps). Let `w₀ = pfW q k = max 5 ⌈log_q (896 k²)⌉`.
-* Leaves: intervals of `2 ≤ L ≤ 32 w₀` positions, Lemma 4.3 with `ℓ = 8 w₀` (`Drel_blockTwirl_vInterval_le`):
+* Leaves: intervals of `2 ≤ L ≤ 32 w₀` positions, Lemma 4.3 with `ℓ = 11 w₀` (`Drel_blockTwirl_vInterval_le`, blocks
+  of at most `3ℓ` sites, coefficient `(12 k (11 w₀) ln q + 3)/Δ + 4 ≤ pfKleaf`):
   `D_I ≤ pfKleaf Σ_{j ∈ I} d_j`, `pfKleaf = (32 k (8 w₀) ln q + 8)/Δ + 4`.
 * Gluing: for consecutive `A, B, C` with `|B| = w ≥ w₀`, the two-sided gluing sandwich
   (`regionCE_glue_cpLe_two_sided`) and multiplicative quasi-factorization
@@ -46,7 +47,8 @@ interval would give a multiplicity of order `2^{log* n}`.
 * `Drel_regionCE_pathSitesV_glue`: the multiplicative gluing step along `v`;
 * **`Drel_haarCE_le_pfCpath_vEdgeSum`** (3c): `D(ρ‖Eρ) ≤ pfCpath q k Δ · vEdgeSum v ρ`, uniformly in `n`;
 * **`Drel_haarCE_le_tree`** (3b): for a window `B` (connected gate graph),
-  `D(ρ‖Eρ) ≤ 3 arbK4 · pfCpath · Σ_{m < |B|} D(ρ‖E_{B_m} ρ)` (congestion 3 of `VPath`).
+  `D(ρ‖Eρ) ≤ 3 arbK4 · pfCpath · Σ_{m < |B|} D(ρ‖E_{B_m} ρ)` (the congestion of `VPath` is at most 2; the
+  constant keeps the factor 3).
 -/
 
 open Matrix MeasureTheory
@@ -438,10 +440,20 @@ theorem Drel_pathSitesV_le_pfKleaf (hq : 2 ≤ q) (hΔ : 0 < Δ) (hgap : PathGap
     Rqc.Drel ρ (regionCE p p' α (pathSitesV v a c) ρ) ≤
       pfKleaf q k Δ * ∑ i ∈ Finset.Ico a (c - 1), vEdgeDrel p p' α v ρ i := by
   rw [regionCE_pathSitesV_eq_blockTwirl p p' α v (by omega : a ≤ c) hc]
-  have h := Drel_blockTwirl_vInterval_le p p' α v (k := k) (ℓ := 8 * pfW q k) (by omega) hΔ hgap hpk
+  -- blocks of at most `32 w₀ ≤ 3 · 11 w₀` sites: coefficient `(12 k (11 w₀) ln q + 3)/Δ + 4 ≤ pfKleaf`
+  have h := Drel_blockTwirl_vInterval_le p p' α v (k := k) (ℓ := 11 * pfW q k) (by omega) hΔ hgap hpk
     (show a + (c - a) ≤ n by omega) (by omega) (by omega) hρ htr
   rw [show a + (c - a) - 1 = c - 1 by omega] at h
-  exact h
+  refine h.trans (mul_le_mul_of_nonneg_right ?_
+    (Finset.sum_nonneg fun j _ => vEdgeDrel_nonneg p p' α v hρ htr j))
+  unfold pfKleaf
+  have hlq : 0 ≤ Real.log q := Real.log_nonneg (by exact_mod_cast (by omega : 1 ≤ q))
+  have hkw : 0 ≤ (k : ℝ) * (pfW q k : ℝ) * Real.log q := mul_nonneg (by positivity) hlq
+  have hnum : 12 * (k : ℝ) * ((11 * pfW q k : ℕ) : ℝ) * Real.log q + 3 ≤
+      32 * (k : ℝ) * ((8 * pfW q k : ℕ) : ℝ) * Real.log q + 8 := by
+    push_cast
+    nlinarith [hkw]
+  linarith [div_le_div_of_nonneg_right hnum hΔ.le]
 
 /-- **Uniform factorization on a path (3c).** For every virtual order `v` of `n ≥ 2` sites, in the ordinary
 sectors with `p + p' ≤ k`, given `PathGapGe q k Δ`, `Δ > 0`, `q ≥ 2`, and every `ρ ≻ 0` of trace 1:
@@ -493,8 +505,8 @@ theorem Drel_haarCE_le_pfCpath_vEdgeSum (hq : 2 ≤ q) (hΔ : 0 < Δ) (hgap : Pa
 
 /-- **Factorization on a tree (3b).** For a window `B` of `n ≥ 2` sites (connected gate graph, e.g. the edge list of
 a spanning tree), in the ordinary sectors with `p + p' ≤ k`, given `PathGapGe q k Δ`, `Δ > 0`, `q ≥ 2`, and every
-`ρ ≻ 0` of trace 1: `D(ρ‖Eρ) ≤ 3 arbK4 · pfCpath · Σ_{m < |B|} D(ρ‖E_{B_m} ρ)`. The factor 3 is the congestion
-bound recorded in `VPath`. -/
+`ρ ≻ 0` of trace 1: `D(ρ‖Eρ) ≤ 3 arbK4 · pfCpath · Σ_{m < |B|} D(ρ‖E_{B_m} ρ)`. `VPath` records congestion
+at most 2; the constant keeps the factor 3. -/
 theorem Drel_haarCE_le_tree (hq : 2 ≤ q) (hΔ : 0 < Δ) (hgap : PathGapGe q k Δ)
     (hs : p = 0 ∨ p' = 0) (hpk : p + p' ≤ k) (hn : 2 ≤ n) {B : List (Edge n)} (hB : IsWindow B)
     {ρ : Matrix (PReg n q p p' × α) (PReg n q p p' × α) ℂ} (hρ : ρ.PosDef) (htr : ρ.trace.re = 1) :
@@ -510,10 +522,19 @@ theorem Drel_haarCE_le_tree (hq : 2 ≤ q) (hΔ : 0 < Δ) (hgap : PathGapGe q k 
   have hC : 0 ≤ pfCpath q k Δ :=
     mul_nonneg (le_trans (by norm_num) (pfKleaf_ge_four (by omega) hΔ)) (by unfold pfGamma; positivity)
   rw [← hsum]
+  have hK4 : 0 ≤ arbK4 q k Δ := le_trans (by norm_num) (arbK4_ge_four (by omega) hΔ)
+  have hS : 0 ≤ ∑ i ∈ Finset.range B.length, Rqc.Drel ρ (gateSeq p p' α B i ρ) :=
+    Finset.sum_nonneg fun m _ => by
+      have hG := isCondExp_gateSeq (q := q) p p' α B m
+      exact Rqc.Drel_nonneg hρ.posSemidef (hG.posDef hρ) htr (by rw [hG.trace]; exact htr)
+  have h3 : vEdgeSum p p' α VP.v ρ ≤ 3 * arbK4 q k Δ *
+      ∑ i ∈ Finset.range B.length, Rqc.Drel ρ (gateSeq p p' α B i ρ) := by
+    have := mul_nonneg hK4 hS
+    linarith
   calc Rqc.Drel ρ (haarCE p p' α ρ) ≤ pfCpath q k Δ * vEdgeSum p p' α VP.v ρ := h1
     _ ≤ pfCpath q k Δ * (3 * arbK4 q k Δ *
           ∑ i ∈ Finset.range B.length, Rqc.Drel ρ (gateSeq p p' α B i ρ)) :=
-        mul_le_mul_of_nonneg_left h2 hC
+        mul_le_mul_of_nonneg_left h3 hC
     _ = _ := by ring
 
 end Virtual

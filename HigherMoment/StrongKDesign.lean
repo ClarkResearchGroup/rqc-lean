@@ -52,6 +52,7 @@ import StrongKDesign.Middle.Lemma52Bridge
 import StrongKDesign.Middle.LocalProj
 import StrongKDesign.Middle.MixedDischarge
 import StrongKDesign.Middle.MixedLemmas
+import StrongKDesign.Middle.OrdinaryLog
 import StrongKDesign.Middle.PairCentral
 import StrongKDesign.Middle.PathBlock
 import StrongKDesign.Middle.PathBlockReg
@@ -110,6 +111,8 @@ import StrongKDesign.Tools.SectorDefect
 import StrongKDesign.Tools.SlotTwirl
 import StrongKDesign.Tools.SweepProduction
 import StrongKDesign.Tools.SweepProductionJS
+import StrongKDesign.WeakLogProof
+import StrongKDesign.WeakLogStatement
 import StrongKDesign.WeakProof
 import StrongKDesign.WeakRandomEdgeStatement
 import StrongKDesign.WeakStatement

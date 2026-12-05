@@ -243,6 +243,7 @@ The first eight modules are listed in import order (`Basic`, `Conj`, `MatrixInte
 | `Entropy/SDivergence` | Sra's theorem: `√sdiv` is a metric on positive definite matrices (`sqrt_sdiv_triangle`), via congruence invariance `sdiv_conj` and the Fiedler bound; `sdiv_nonneg` |
 | `Entropy/JSMetric` | Virosztek's reduction `qjs ρ σ = ∫₀^∞ sdiv (ρ + t) (σ + t) dt` (`qjs_eq_integral_sdiv`, `qjs_eq_trace`) and the triangle inequality `sqrt_qjs_triangle` for positive definite matrices |
 | `Entropy/JSBounds` | comparison with the relative entropy: `qjs_map_le_of_unital` (data processing), `two_mul_qjs_le_Drel`, `Drel_le_mul_qjs : D(ρ‖σ) ≤ 8(c + 1) JS(ρ, σ)` for `ρ ≤ cσ`, `sqrt_qjs_le_sum_Ico` |
+| `Entropy/JSLog` | logarithmic comparison through the BKM path formula: `Drel_le_log_mul_Drel_mid : D(ρ‖σ) ≤ (5 + (26/5) log c) D(ρ‖½(ρ+σ))` and `Drel_le_log_mul_qjs : D(ρ‖σ) ≤ (10 + (52/5) log c) JS(ρ, σ)` for `ρ ≤ cσ` (replaces the linear constant `8(c + 1)` of `Drel_le_mul_qjs` where `c` is large) |
 
 ### Graph
 | Module | Provides |

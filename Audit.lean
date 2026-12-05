@@ -1117,7 +1117,7 @@ carry a `#print axioms` line in its own file, plus the PcgLean headline theorems
 #print axioms StrongKDesign.midLam_pos
 #print axioms StrongKDesign.etaMid_pos
 #print axioms StrongKDesign.blockCoeff_le_midKblk
-#print axioms StrongKDesign.sweepConstJS_le_midPsweep
+#print axioms StrongKDesign.sweepConstJSLog_le_midPsweep
 #print axioms StrongKDesign.midRec_le_half
 #print axioms StrongKDesign.midCor45_large
 #print axioms StrongKDesign.midCor45_small
@@ -1269,6 +1269,13 @@ carry a `#print axioms` line in its own file, plus the PcgLean headline theorems
 #print axioms StrongKDesign.Drel_sweep_last_le_of_later_js
 #print axioms StrongKDesign.sum_Drel_sweep_le_of_overlap_js
 #print axioms StrongKDesign.sum_Drel_sweep_le_vnEntropy_of_overlap_js
+#print axioms StrongKDesign.Drel_sweep_last_le_of_later_of_qjs_le
+#print axioms StrongKDesign.sum_Drel_sweep_le_of_overlap_of_qjs_le
+#print axioms StrongKDesign.Drel_sweep_last_le_of_later_js_log
+#print axioms StrongKDesign.sum_Drel_sweep_le_of_overlap_js_log
+#print axioms StrongKDesign.sum_Drel_sweep_le_vnEntropy_of_overlap_js_log
+#print axioms StrongKDesign.sweepConstJSLog_pow
+#print axioms StrongKDesign.latConjCE_univ_latConjCE
 -- Tools/MixedPairing.lean
 #print axioms StrongKDesign.posSemidef_pairSum_sub_pairKerCompl
 #print axioms StrongKDesign.pairKerCompl_le_pairSum_div
@@ -1318,6 +1325,11 @@ carry a `#print axioms` line in its own file, plus the PcgLean headline theorems
 #print axioms StrongKDesign.weakGSweepGap
 #print axioms StrongKDesign.weakBrickwork_explicit
 #print axioms StrongKDesign.weakBrickworkSweepsGap
+-- one logarithm: O(log(n/ε)) sweeps (statements in WeakLogStatement.lean)
+#print axioms StrongKDesign.weakGSweepLog_explicit
+#print axioms StrongKDesign.weakGSweepLogGap
+#print axioms StrongKDesign.weakBrickworkLog_explicit
+#print axioms StrongKDesign.weakBrickworkSweepsLogGap
 #print axioms StrongKDesign.annChanW_eq_sum
 #print axioms StrongKDesign.iidLawW_parProb
 #print axioms StrongKDesign.Drel_haarCE_avgGateCEw_le

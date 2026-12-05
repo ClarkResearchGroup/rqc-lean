@@ -13,22 +13,24 @@ independent twirls (independent unitaries on the forward and on the conjugate co
 `x_s = D(ρ_s‖E ρ_s)` for the state `ρ_s` after `s` brickwork sweeps. The proof is Eisert's (5.17):
 
   `D(ρ‖Eρ) ≤ D(ρ‖Fρ)`                                  (`F = E F`, chain rule)
-  `        ≤ 2 Σ_i D(ρ‖F_i ρ) + β_glue`                  (gluing of the independent twirl, hypothesis `IndepGlue`)
-  `        = 2 Σ_i [D(ρ‖E_i ρ) + D(E_i ρ‖F_i ρ)] + β_glue` (`F_i = E_i F_i`, chain rule)
-  `        ≤ 4 midKblk Σ_e D(ρ‖E_e ρ) + 2 m (c w + δ) + β_glue`  (Lemma 4.3 on the blocks; Lemma 5.3),
+  `        ≤ Σ_i D(ρ‖F_i ρ) + β_glue`                  (gluing of the independent twirl, hypothesis `IndepGlue`)
+  `        = Σ_i [D(ρ‖E_i ρ) + D(E_i ρ‖F_i ρ)] + β_glue` (`F_i = E_i F_i`, chain rule)
+  `        ≤ 2 midKblk Σ_e D(ρ‖E_e ρ) + m (c w + δ) + β_glue`  (Lemma 4.3 on the blocks; Lemma 5.3),
 
 where `m = n/ℓ − 1` is the number of blocks and `w` bounds the pairing weights `tr(P_{B_i} ρ_s)` along the
-trajectory. With Lemma 4.2 (`edgeSum_le_midPsweep_mul`) this gives `x_{s+1} ≤ midA (x_s − x_{s+1}) + β`, and the
-relaxation recursion (`midRec_le_half`) gives `x_N ≤ midTmin` after `N ≥ midNord` sweeps.
+trajectory. With Lemma 4.2 (`edgeSum_le_midPsweep_mul`) this gives `x_{s+1} ≤ midA (x_s − x_{s+1}) + β`
+(`midA = 2 midA0`, `midA0 = midKblk · midPsweep`), and the relaxation recursion (`midRec_le_half`) gives
+`x_N ≤ midTmin` after `N ≥ midNord` sweeps.
 
 **Hypotheses of this file** (each of a precisely stated form; all three are supplied for the concrete bridges
 `regionMixedEquiv` in `RegionBridge.lean`, `IndepGlue.lean`, `RegionIndep.lean` and `Lemma52Bridge.lean`, and the
 result is assembled in `Drel_brickState_le_qsector_glued` and `MixedDischarge.lean`):
-* `IndepGlue`: Eisert Lemma 4.4 for the independent twirl, in additive form with coefficient 2:
-  `D(ρ‖Fρ) ≤ 2 Σ_i D(ρ‖F_i ρ) + β_glue`. Since `F = F^{fwd} F^{conj}` is a product of two commuting ordinary-sector
+* `IndepGlue`: Eisert Lemma 4.4 for the independent twirl, in additive form with coefficient 1:
+  `D(ρ‖Fρ) ≤ Σ_i D(ρ‖F_i ρ) + β_glue`. Since `F = F^{fwd} F^{conj}` is a product of two commuting ordinary-sector
   twirls, this follows from the ordinary-sector gluing (`Drel_haarCE_le_sum_blocks_midEll`, one family at a time with
-  the other family in the reference; coefficient 1 each) and `D(ρ‖F^{fwd}_i ρ) ≤ D(ρ‖F_i ρ)`, with
-  `β_glue = midTmin/8`. No tensor product of CP inequalities is needed (Wave-3 audit, problem 1).
+  the other family in the reference) and a data-processing argument that combines the two block terms into
+  `D(ρ‖F_i ρ)` (`Middle/IndepGlue.lean`), with `β_glue = midTmin/8`. No tensor product of CP inequalities is needed
+  (Wave-3 audit, problem 1).
 * the region bridges `RegionMixedBridge` of `MixedLemmas.lean` for every block and for the whole lattice (they
   identify `regionCE` with `mixedCE` and define `F_i`, `F`, `Q_{B_i}` on the lattice register);
 * Eisert Lemma 5.2 (pairing weights after a two-design prefix): the trajectory hypothesis
@@ -47,7 +49,7 @@ positive definite input state `ρ` (the state at the end of the prefix) that sat
 
 * `sum_Drel_regionCE_blocks_le`: Lemma 4.3 on the blocks, `Σ_i D(ρ‖E_i ρ) ≤ 2 midKblk Σ_e D(ρ‖E_e ρ)`;
 * `Drel_haarCE_le_of_indep`: (5.17) for one state;
-* **`Drel_brickState_le_qsector`**: Prop 5.4 with abstract data: if `2 m (c w + δ) + β_glue ≤ midTmin/2`, then
+* **`Drel_brickState_le_qsector`**: Prop 5.4 with abstract data: if `m (c w + δ) + β_glue ≤ midTmin/2`, then
   `x_N ≤ midTmin` for `N ≥ midNord`;
 * `indepTwirlData_of_bridges`: the data from the region bridges, with `c = 6 k ℓ log q` and
   `δ = 4 k²/q^{4ℓ}` (Lemma 5.3 via `Drel_regionCE_le'`, block size `2ℓ ≤ |B_i| < 3ℓ`);
@@ -55,8 +57,9 @@ positive definite input state `ρ` (the state at the end of the prefix) that sat
   `96 k n log q · w ≤ midTmin`, `N ≥ midNord L D q k Δ θ` give `x_N ≤ midTmin k θ ≤ 2θ²`.
 
 Throughout, `Δ` bounds the path gap for paths of ALL lengths (`PathGapGe q k Δ`), not just long ones. The sweep
-constant `midPsweep` (inside `midA`, `midNord`) is `16 (q^{4k} + 1) g²` (`g = 4D − 2`), from Eisert Lemma 4.2 via the
-quantum Jensen–Shannon divergence and Virosztek's metric theorem.
+constant `midPsweep` (inside `midA`, `midNord`) is `4 (5 + (104/5) k ln q) g²` (`g = 4D − 2`), from Eisert Lemma 4.2 via
+the quantum Jensen–Shannon divergence, Virosztek's metric theorem and the logarithmic comparison
+`D ≤ (10 + (52/5) ln c) JS` for `ρ ≤ c σ` (`Rqc.Drel_le_log_mul_qjs`).
 -/
 
 open Matrix
@@ -128,15 +131,15 @@ structure IndepTwirlData (L D q ℓ : ℕ)
     Rqc.Drel (regionCE p p' α (blockSites L D ℓ i) ρ) (Fb i ρ) ≤ c * (P i * ρ).trace.re + δ
 
 /-- **Gluing of the independent twirl** (Eisert Lemma 4.4 for `F`, additive form; hypothesis of a precisely stated
-form): `D(ρ‖Fρ) ≤ 2 Σ_i D(ρ‖F_i ρ) + β` for every positive definite state `ρ`. The coefficient 2 covers the route
-through the two ordinary families (`F = F^{fwd} F^{conj}`, chain rule, ordinary-sector gluing for each family). -/
+form): `D(ρ‖Fρ) ≤ Σ_i D(ρ‖F_i ρ) + β` for every positive definite state `ρ`. It follows from the route through
+the two ordinary families (`F = F^{fwd} F^{conj}`, chain rule, ordinary-sector gluing for each family). -/
 def IndepGlue (L D q ℓ : ℕ)
     (F : Matrix (PReg (L ^ D) q p p' × α) (PReg (L ^ D) q p p' × α) ℂ →ₗ[ℂ]
       Matrix (PReg (L ^ D) q p p' × α) (PReg (L ^ D) q p p' × α) ℂ)
     (Fb : Fin (L ^ D / ℓ - 1) → (Matrix (PReg (L ^ D) q p p' × α) (PReg (L ^ D) q p p' × α) ℂ →ₗ[ℂ]
       Matrix (PReg (L ^ D) q p p' × α) (PReg (L ^ D) q p p' × α) ℂ)) (β : ℝ) : Prop :=
   ∀ ρ : Matrix (PReg (L ^ D) q p p' × α) (PReg (L ^ D) q p p' × α) ℂ, ρ.PosDef → ρ.trace.re = 1 →
-    Rqc.Drel ρ (F ρ) ≤ 2 * ∑ i : Fin (L ^ D / ℓ - 1), Rqc.Drel ρ (Fb i ρ) + β
+    Rqc.Drel ρ (F ρ) ≤ ∑ i : Fin (L ^ D / ℓ - 1), Rqc.Drel ρ (Fb i ρ) + β
 
 /-- **Lemma 4.3 on the blocks, every sector**: with `ℓ = midEll`, `p + p' ≤ k` and `PathGapGe q k Δ`, `Δ > 0`
 (paths of ALL lengths), `Σ_i D(ρ‖E_{B_i} ρ) ≤ 2 midKblk Σ_{j < n − 1} D(ρ‖E_j ρ)` (each snake edge lies in at most
@@ -161,7 +164,7 @@ theorem sum_Drel_regionCE_blocks_le (hq : 2 ≤ q) (hk : 1 ≤ k) (hL : 2 ≤ L)
     rw [blockSites, regionCE_pathSites_eq_blockTwirl p p' α hm hc]
     have h := Drel_blockTwirl_snakeInterval_le p p' α (k := k) (by omega) hΔ hgap hpk
       (show tileStart (L ^ D) ℓ i + (tileStart (L ^ D) ℓ (i + 2) - tileStart (L ^ D) ℓ i) ≤ L ^ D by omega)
-      (by omega) (show _ ≤ 4 * ℓ by omega) hρ htr
+      (by omega) (show _ ≤ 3 * ℓ by omega) hρ htr
     rwa [show tileStart (L ^ D) ℓ i + (tileStart (L ^ D) ℓ (i + 2) - tileStart (L ^ D) ℓ i) - 1 =
       tileStart (L ^ D) ℓ (i + 2) - 1 by omega] at h
   have hK : 0 ≤ midKblk L D q k Δ θ := le_trans (by norm_num) (midKblk_ge_four hq hΔ)
@@ -179,7 +182,7 @@ variable {p p' α}
 
 /-- **Eisert (5.17) for one state**: given the static data and the gluing hypothesis, a positive definite state
 `ρ` of trace one whose pairing weights satisfy `re tr(P_i ρ) ≤ w` obeys
-`D(ρ‖Eρ) ≤ 2 Σ_i D(ρ‖E_i ρ) + (2 m (c w + δ) + β)`, `m = n/ℓ − 1` the number of blocks. -/
+`D(ρ‖Eρ) ≤ Σ_i D(ρ‖E_i ρ) + (m (c w + δ) + β)`, `m = n/ℓ − 1` the number of blocks. -/
 theorem Drel_haarCE_le_of_indep {ℓ : ℕ}
     {F : Matrix (PReg (L ^ D) q p p' × α) (PReg (L ^ D) q p p' × α) ℂ →ₗ[ℂ]
       Matrix (PReg (L ^ D) q p p' × α) (PReg (L ^ D) q p p' × α) ℂ}
@@ -190,8 +193,8 @@ theorem Drel_haarCE_le_of_indep {ℓ : ℕ}
     {ρ : Matrix (PReg (L ^ D) q p p' × α) (PReg (L ^ D) q p p' × α) ℂ} (hρ : ρ.PosDef) (htr : ρ.trace.re = 1)
     (hw : ∀ i, (P i * ρ).trace.re ≤ w) :
     Rqc.Drel ρ (haarCE p p' α ρ) ≤
-      2 * ∑ i : Fin (L ^ D / ℓ - 1), Rqc.Drel ρ (regionCE p p' α (blockSites L D ℓ i) ρ) +
-        (2 * ((L ^ D / ℓ - 1 : ℕ) : ℝ) * (c * w + δ) + β) := by
+      ∑ i : Fin (L ^ D / ℓ - 1), Rqc.Drel ρ (regionCE p p' α (blockSites L D ℓ i) ρ) +
+        (((L ^ D / ℓ - 1 : ℕ) : ℝ) * (c * w + δ) + β) := by
   have hE := isCondExp_haarCE (n := L ^ D) (q := q) p p' α
   have hFρ : (F ρ).PosDef := hdat.isCondExp.posDef hρ
   have hFtr : (F ρ).trace.re = 1 := by rw [hdat.isCondExp.trace]; exact htr
@@ -231,9 +234,10 @@ variable {L D q k : ℕ} {Δ θ : ℝ} {p p' : ℕ} {α : Type*} [Fintype α] [D
 (paths of ALL lengths), `σ` a brick order, and let `F, F_i, P_i` satisfy the static data `IndepTwirlData` (with
 `c ≥ 0`) and the gluing hypothesis `IndepGlue` with error `β`. Suppose the pairing weights along the trajectory
 satisfy `re tr(P_i ρ_{s+1}) ≤ w` for `s < N` (Eisert Lemma 5.2), and the total error
-`β_tot = 2 m (c w + δ) + β` (`m = n/ℓ − 1`) satisfies `0 ≤ β_tot ≤ midTmin/2`. Then after `N ≥ midNord` sweeps
-`D(ρ_N‖E ρ_N) ≤ midTmin k θ`. The sweep constant `midPsweep` (inside `midNord`) is `16 (q^{4k} + 1) g²` (`g = 4D − 2`),
-from Eisert Lemma 4.2 via the quantum Jensen–Shannon divergence and Virosztek's metric theorem. -/
+`β_tot = m (c w + δ) + β` (`m = n/ℓ − 1`) satisfies `0 ≤ β_tot ≤ midTmin/2`. Then after `N ≥ midNord` sweeps
+`D(ρ_N‖E ρ_N) ≤ midTmin k θ`. The sweep constant `midPsweep` (inside `midNord`) is `4 (5 + (104/5) k ln q) g²`
+(`g = 4D − 2`), from Eisert Lemma 4.2 via the quantum Jensen–Shannon divergence, Virosztek's metric theorem and the
+logarithmic comparison `D ≤ (10 + (52/5) ln c) JS` for `ρ ≤ c σ` (`Rqc.Drel_le_log_mul_qjs`). -/
 theorem Drel_brickState_le_qsector (hq : 2 ≤ q) (hk : 1 ≤ k) (hL : 2 ≤ L) (hD : 1 ≤ D) (hθ : 0 < θ)
     (hθ2 : θ ≤ 1 / 2) (hΔ : 0 < Δ) (hgap : PathGapGe q k Δ) (hpk : p + p' ≤ k) {σ : ℕ → Fin D × Fin 2}
     (hσ : IsBrickOrder D σ)
@@ -245,13 +249,13 @@ theorem Drel_brickState_le_qsector (hq : 2 ≤ q) (hk : 1 ≤ k) (hL : 2 ≤ L) 
     {P : Fin (L ^ D / midEll L D q k θ - 1) → Matrix (PReg (L ^ D) q p p' × α) (PReg (L ^ D) q p p' × α) ℂ}
     {c δ β w : ℝ} (hdat : IndepTwirlData p p' α L D q (midEll L D q k θ) F Fb P c δ)
     (hglue : IndepGlue p p' α L D q (midEll L D q k θ) F Fb β) (hc : 0 ≤ c)
-    (hβ0 : 0 ≤ 2 * ((L ^ D / midEll L D q k θ - 1 : ℕ) : ℝ) * (c * w + δ) + β)
-    (hβ : 2 * ((L ^ D / midEll L D q k θ - 1 : ℕ) : ℝ) * (c * w + δ) + β ≤ midTmin k θ / 2)
+    (hβ0 : 0 ≤ ((L ^ D / midEll L D q k θ - 1 : ℕ) : ℝ) * (c * w + δ) + β)
+    (hβ : ((L ^ D / midEll L D q k θ - 1 : ℕ) : ℝ) * (c * w + δ) + β ≤ midTmin k θ / 2)
     {N : ℕ} (hN : midNord L D q k Δ θ ≤ N)
     {ρ : Matrix (PReg (L ^ D) q p p' × α) (PReg (L ^ D) q p p' × α) ℂ} (hρ : ρ.PosDef) (htr : ρ.trace.re = 1)
     (hw : ∀ s < N, ∀ i, (P i * brickState p p' α σ ρ (s + 1)).trace.re ≤ w) :
     Rqc.Drel (brickState p p' α σ ρ N) (haarCE p p' α (brickState p p' α σ ρ N)) ≤ midTmin k θ := by
-  set βt := 2 * ((L ^ D / midEll L D q k θ - 1 : ℕ) : ℝ) * (c * w + δ) + β with hβt
+  set βt := ((L ^ D / midEll L D q k θ - 1 : ℕ) : ℝ) * (c * w + δ) + β with hβt
   set x : ℕ → ℝ := fun s => Rqc.Drel (brickState p p' α σ ρ s) (haarCE p p' α (brickState p p' α σ ρ s))
   set τ : ℕ → ℝ := fun s => edgeSum p p' α (brickState p p' α σ ρ (s + 1))
   have hpd := posDef_brickState p p' α σ hρ
@@ -267,24 +271,28 @@ theorem Drel_brickState_le_qsector (hq : 2 ≤ q) (hk : 1 ≤ k) (hL : 2 ≤ L) 
     by_contra hcon
     have : midPsweep D q k * (x s - x (s + 1)) < 0 := mul_neg_of_pos_of_neg hP (by linarith)
     linarith
-  have hstat : ∀ s < N, x (s + 1) ≤ 4 * midKblk L D q k Δ θ * τ s + βt := by
+  have hstat : ∀ s < N, x (s + 1) ≤ 2 * midKblk L D q k Δ θ * τ s + βt := by
     intro s hs
     have h1 := Drel_haarCE_le_of_indep hdat hglue hc (hpd (s + 1)) (htrs (s + 1)) (hw s hs)
     have h2 := sum_Drel_regionCE_blocks_le p p' α hq hk hL hD hθ hθ2 hΔ hgap hpk (hpd (s + 1)) (htrs (s + 1))
     show Rqc.Drel (brickState p p' α σ ρ (s + 1)) (haarCE p p' α (brickState p p' α σ ρ (s + 1))) ≤
-      4 * midKblk L D q k Δ θ * edgeSum p p' α (brickState p p' α σ ρ (s + 1)) + βt
+      2 * midKblk L D q k Δ θ * edgeSum p p' α (brickState p p' α σ ρ (s + 1)) + βt
     linarith
+  -- the per-sweep inequality with the rate `2 midA0 = midA`
+  have hstep0 : ∀ s < N, x (s + 1) ≤ 2 * midA0 L D q k Δ θ * (x s - x (s + 1)) + βt := by
+    intro s hs
+    have h1 : 2 * midKblk L D q k Δ θ * τ s ≤ 2 * midKblk L D q k Δ θ * (midPsweep D q k * (x s - x (s + 1))) :=
+      mul_le_mul_of_nonneg_left (hsweep s hs) (by linarith)
+    have h4 : 2 * midA0 L D q k Δ θ * (x s - x (s + 1)) =
+        2 * midKblk L D q k Δ θ * (midPsweep D q k * (x s - x (s + 1))) := by
+      unfold midA0; ring
+    linarith [hstat s hs]
   have hstep : ∀ s < N, x (s + 1) ≤ midA L D q k Δ θ * (x s - x (s + 1)) + βt := by
     intro s hs
     have hd : 0 ≤ x s - x (s + 1) := by linarith [hmono s hs]
-    have h1 : 4 * midKblk L D q k Δ θ * τ s ≤ 4 * midKblk L D q k Δ θ * (midPsweep D q k * (x s - x (s + 1))) :=
-      mul_le_mul_of_nonneg_left (hsweep s hs) (by linarith)
-    have h3 : 0 ≤ midKblk L D q k Δ θ * (midPsweep D q k * (x s - x (s + 1))) :=
-      mul_nonneg hK (mul_nonneg hP.le hd)
-    have h4 : midA L D q k Δ θ * (x s - x (s + 1)) =
-        16 * (midKblk L D q k Δ θ * (midPsweep D q k * (x s - x (s + 1)))) := by
-      unfold midA midA0; ring
-    linarith [hstat s hs]
+    have := mul_le_mul_of_nonneg_right
+      (two_mul_midA0_le_midA (L := L) (D := D) (q := q) (k := k) (Δ := Δ) (θ := θ)) hd
+    linarith [hstep0 s hs]
   have hx0 : 0 ≤ x 0 := Rqc.Drel_nonneg (hpd 0).posSemidef ((isCondExp_haarCE p p' α).posDef (hpd 0)) (htrs 0)
     (by rw [(isCondExp_haarCE p p' α).trace]; exact htrs 0)
   have hxI : x 0 ≤ 2 * (k : ℝ) * (L : ℝ) ^ D * Real.log q := by
@@ -433,8 +441,9 @@ a brick order. Assume:
   and `96 k n log q · w ≤ midTmin k θ` (`n = L^D`).
 Then for every positive definite state `ρ` of trace one and `N ≥ midNord L D q k Δ θ` (for instance `N ≥ Nmid`),
 `D(ρ_N‖E ρ_N) ≤ midTmin k θ`, where `ρ_N` is the state after the brickwork of depth `2DN`. The sweep constant
-`midPsweep` (inside `midNord`) is `16 (q^{4k} + 1) g²` (`g = 4D − 2`), from Eisert Lemma 4.2 via the quantum
-Jensen–Shannon divergence and Virosztek's metric theorem. -/
+`midPsweep` (inside `midNord`) is `4 (5 + (104/5) k ln q) g²` (`g = 4D − 2`), from Eisert Lemma 4.2 via the quantum
+Jensen–Shannon divergence, Virosztek's metric theorem and the logarithmic comparison `D ≤ (10 + (52/5) ln c) JS` for
+`ρ ≤ c σ` (`Rqc.Drel_le_log_mul_qjs`). -/
 theorem Drel_brickState_le_qsector_explicit (hq : 2 ≤ q) (hk : 1 ≤ k) (hL : 2 ≤ L) (hD : 1 ≤ D) (hθ : 0 < θ)
     (hθ2 : θ ≤ 1 / 2) (hΔ : 0 < Δ) (hgap : PathGapGe q k Δ) (hp : 1 ≤ p) (hp' : 1 ≤ p') (hpk : p + p' ≤ k)
     {σ : ℕ → Fin D × Fin 2} (hσ : IsBrickOrder D σ)
@@ -468,39 +477,40 @@ theorem Drel_brickState_le_qsector_explicit (hq : 2 ≤ q) (hk : 1 ≤ k) (hL : 
   have hmn : (m : ℝ) ≤ (L : ℝ) ^ D := by
     have : m ≤ L ^ D := le_trans (Nat.sub_le _ _) (Nat.div_le_self _ _)
     exact_mod_cast this
-  -- the weight term: `2 m (6 k ℓ log q) w ≤ 12 k n log q w ≤ midTmin/8`
-  have hT1 : 2 * (m : ℝ) * (6 * k * ℓ * Real.log q * w) ≤ midTmin k θ / 8 := by
-    have h1 : 2 * (m : ℝ) * (6 * k * ℓ * Real.log q * w) = 12 * ((m : ℝ) * ℓ) * ((k : ℝ) * Real.log q * w) := by
+  -- the weight term: `m (6 k ℓ log q) w ≤ 6 k n log q w ≤ midTmin/8`
+  have hT1 : (m : ℝ) * (6 * k * ℓ * Real.log q * w) ≤ midTmin k θ / 8 := by
+    have h1 : (m : ℝ) * (6 * k * ℓ * Real.log q * w) = 6 * ((m : ℝ) * ℓ) * ((k : ℝ) * Real.log q * w) := by
       ring
     have h2 : 0 ≤ (k : ℝ) * Real.log q * w := mul_nonneg (mul_nonneg hk0 hlogq) hw0
     have h3 := mul_le_mul_of_nonneg_left hmℓ h2
     rw [h1]
     nlinarith
-  -- the defect term: `2 m · 4k²/q^{4ℓ} ≤ 8 k² n / q^ℓ ≤ midTmin/8`
-  have hT2 : 2 * (m : ℝ) * (4 * (k : ℝ) ^ 2 / (q : ℝ) ^ (4 * ℓ)) ≤ midTmin k θ / 8 := by
+  -- the defect term: `m · 4k²/q^{4ℓ} ≤ 4 k² n / q^ℓ ≤ midTmin/8`
+  have hT2 : (m : ℝ) * (4 * (k : ℝ) ^ 2 / (q : ℝ) ^ (4 * ℓ)) ≤ midTmin k θ / 8 := by
     have hQ := mul_le_midTmin_mul_pow_midEll (D := D) hq hk hL hθ
     have hQℓ : (0 : ℝ) < (q : ℝ) ^ ℓ := pow_pos hq0 _
     have hpowℓ : (q : ℝ) ^ ℓ ≤ (q : ℝ) ^ (4 * ℓ) := pow_le_pow_right₀ hq1 (by omega)
     have hk2 : (0 : ℝ) ≤ (k : ℝ) ^ 2 := by positivity
-    have h1 : 2 * (m : ℝ) * (4 * (k : ℝ) ^ 2 / (q : ℝ) ^ (4 * ℓ)) ≤
-        2 * (m : ℝ) * (4 * (k : ℝ) ^ 2 / (q : ℝ) ^ ℓ) :=
+    have h1 : (m : ℝ) * (4 * (k : ℝ) ^ 2 / (q : ℝ) ^ (4 * ℓ)) ≤
+        (m : ℝ) * (4 * (k : ℝ) ^ 2 / (q : ℝ) ^ ℓ) :=
       mul_le_mul_of_nonneg_left (div_le_div_of_nonneg_left (by positivity) hQℓ hpowℓ) (by positivity)
-    have h2 : 2 * (m : ℝ) * (4 * (k : ℝ) ^ 2 / (q : ℝ) ^ ℓ) ≤ midTmin k θ / 8 := by
+    have h2 : (m : ℝ) * (4 * (k : ℝ) ^ 2 / (q : ℝ) ^ ℓ) ≤ midTmin k θ / 8 := by
       rw [mul_div_assoc', div_le_div_iff₀ hQℓ (by norm_num)]
       have h5 := mul_le_mul_of_nonneg_left hmn hk2
-      have : 2 * (m : ℝ) * (4 * (k : ℝ) ^ 2) * 8 ≤ 64 * (k : ℝ) ^ 2 * (L : ℝ) ^ D := by linarith
+      have h6 : 0 ≤ (k : ℝ) ^ 2 * (L : ℝ) ^ D := by positivity
+      have : (m : ℝ) * (4 * (k : ℝ) ^ 2) * 8 ≤ 64 * (k : ℝ) ^ 2 * (L : ℝ) ^ D := by linarith
       linarith
     exact h1.trans h2
   have hdel0 : (0 : ℝ) ≤ 4 * (k : ℝ) ^ 2 / (q : ℝ) ^ (4 * ℓ) := by positivity
   have hc0 : (0 : ℝ) ≤ 6 * k * ℓ * Real.log q := by positivity
-  have hsplit : 2 * (m : ℝ) * (6 * k * ℓ * Real.log q * w + 4 * (k : ℝ) ^ 2 / (q : ℝ) ^ (4 * ℓ)) + β =
-      2 * (m : ℝ) * (6 * k * ℓ * Real.log q * w) + 2 * (m : ℝ) * (4 * (k : ℝ) ^ 2 / (q : ℝ) ^ (4 * ℓ)) + β := by
+  have hsplit : (m : ℝ) * (6 * k * ℓ * Real.log q * w + 4 * (k : ℝ) ^ 2 / (q : ℝ) ^ (4 * ℓ)) + β =
+      (m : ℝ) * (6 * k * ℓ * Real.log q * w) + (m : ℝ) * (4 * (k : ℝ) ^ 2 / (q : ℝ) ^ (4 * ℓ)) + β := by
     ring
-  have hβt0 : 0 ≤ 2 * (m : ℝ) * (6 * k * ℓ * Real.log q * w + 4 * (k : ℝ) ^ 2 / (q : ℝ) ^ (4 * ℓ)) + β := by
+  have hβt0 : 0 ≤ (m : ℝ) * (6 * k * ℓ * Real.log q * w + 4 * (k : ℝ) ^ 2 / (q : ℝ) ^ (4 * ℓ)) + β := by
     have : 0 ≤ 6 * k * ℓ * Real.log q * w := mul_nonneg hc0 hw0
     have hm0 : (0 : ℝ) ≤ m := Nat.cast_nonneg _
-    exact add_nonneg (mul_nonneg (mul_nonneg (by norm_num) hm0) (add_nonneg this hdel0)) hβ0
-  have hβt : 2 * (m : ℝ) * (6 * k * ℓ * Real.log q * w + 4 * (k : ℝ) ^ 2 / (q : ℝ) ^ (4 * ℓ)) + β ≤
+    exact add_nonneg (mul_nonneg hm0 (add_nonneg this hdel0)) hβ0
+  have hβt : (m : ℝ) * (6 * k * ℓ * Real.log q * w + 4 * (k : ℝ) ^ 2 / (q : ℝ) ^ (4 * ℓ)) + β ≤
       midTmin k θ / 2 := by
     rw [hsplit]; linarith
   exact Drel_brickState_le_qsector hq hk hL hD hθ hθ2 hΔ hgap hpk hσ hdat hglue hc0 hβt0 hβt hN hρ htr hw

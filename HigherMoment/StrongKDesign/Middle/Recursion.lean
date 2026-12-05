@@ -28,8 +28,9 @@ end of sweep `s + 1`). Then:
   `N ≥ midNord`): `x_N ≤ tmin / 2`.
 
 Here `tmin = midTmin k θ = 2θ²/4^{⌊k/2⌋}`, `n = L^D`, and `Δ` bounds the path gap for paths of ALL lengths
-(`PathGapGe q k Δ`). The sweep constant `midPsweep` is `16 (q^{4k} + 1) g²` (`g = 4D − 2`), from Eisert Lemma 4.2 via
-the quantum Jensen–Shannon divergence and Virosztek's metric theorem.
+(`PathGapGe q k Δ`). The sweep constant `midPsweep` is `4 (5 + (104/5) k ln q) g²` (`g = 4D − 2`), from Eisert Lemma 4.2
+via the quantum Jensen–Shannon divergence, Virosztek's metric theorem and the logarithmic comparison
+`D ≤ (10 + (52/5) ln c) JS` for `ρ ≤ c σ` (`Rqc.Drel_le_log_mul_qjs`).
 -/
 
 noncomputable section
@@ -42,8 +43,9 @@ variable {L D q k : ℕ} {Δ θ : ℝ}
 
 /-- One sweep on a large system, ordinary sector: Lemma 4.4 with additive gluing error `β` and Lemma 4.3 on
 blocks (`x' ≤ 2 K σ + β`, congestion 2), with Lemma 4.2 (`σ ≤ P (x − x')`), give `x' ≤ midA (x − x') + β`.
-The sweep constant `midPsweep` is `16 (q^{4k} + 1) g²` (`g = 4D − 2`), from Eisert Lemma 4.2 via the quantum
-Jensen–Shannon divergence and Virosztek's metric theorem. -/
+The sweep constant `midPsweep` is `4 (5 + (104/5) k ln q) g²` (`g = 4D − 2`), from Eisert Lemma 4.2 via the quantum
+Jensen–Shannon divergence, Virosztek's metric theorem and the logarithmic comparison `D ≤ (10 + (52/5) ln c) JS` for
+`ρ ≤ c σ` (`Rqc.Drel_le_log_mul_qjs`). -/
 theorem midStep_large {x x' σ K P β : ℝ} (hK0 : 0 ≤ K)
     (hK : K ≤ midKblk L D q k Δ θ) (hP0 : 0 ≤ P) (hP : P ≤ midPsweep D q k) (hmono : x' ≤ x)
     (hglue : x' ≤ 2 * K * σ + β) (hsweep : σ ≤ P * (x - x')) :
@@ -60,8 +62,9 @@ theorem midStep_large {x x' σ K P β : ℝ} (hK0 : 0 ≤ K)
 
 /-- One sweep on a small system (Lemma 4.3 on the whole path, any sector: `x' ≤ K σ`), with Lemma 4.2
 (`σ ≤ P (x − x')`): `x' ≤ midA0 (x − x')`.
-The sweep constant `midPsweep` is `16 (q^{4k} + 1) g²` (`g = 4D − 2`), from Eisert Lemma 4.2 via the quantum
-Jensen–Shannon divergence and Virosztek's metric theorem. -/
+The sweep constant `midPsweep` is `4 (5 + (104/5) k ln q) g²` (`g = 4D − 2`), from Eisert Lemma 4.2 via the quantum
+Jensen–Shannon divergence, Virosztek's metric theorem and the logarithmic comparison `D ≤ (10 + (52/5) ln c) JS` for
+`ρ ≤ c σ` (`Rqc.Drel_le_log_mul_qjs`). -/
 theorem midStep_small {x x' σ K P : ℝ} (hK0 : 0 ≤ K)
     (hK : K ≤ midKblk L D q k Δ θ) (hP0 : 0 ≤ P) (hP : P ≤ midPsweep D q k) (hmono : x' ≤ x)
     (hblock : x' ≤ K * σ) (hsweep : σ ≤ P * (x - x')) :
@@ -111,8 +114,9 @@ theorem midRec_le_half (hq : 2 ≤ q) (hk : 1 ≤ k) (hL : 2 ≤ L) (hD : 1 ≤ 
 the entropy does not increase (`x_{s+1} ≤ x_s`), Lemmas 4.4 and 4.3 give `x_{s+1} ≤ 2 K σ_s + β`, and Lemma 4.2
 gives `σ_s ≤ P (x_s − x_{s+1})`, with `0 ≤ K ≤ midKblk`, `0 ≤ P ≤ midPsweep` and `0 ≤ β ≤ tmin/2`. With the index
 bound `x_0 ≤ 2 k n log q` and `N ≥ Nmid` sweeps, `x_N ≤ tmin`.
-Here `Δ` bounds the path gap for paths of ALL lengths. The sweep constant `midPsweep` is `16 (q^{4k} + 1) g²`
-(`g = 4D − 2`), from Eisert Lemma 4.2 via the quantum Jensen–Shannon divergence and Virosztek's metric theorem. -/
+Here `Δ` bounds the path gap for paths of ALL lengths. The sweep constant `midPsweep` is `4 (5 + (104/5) k ln q) g²`
+(`g = 4D − 2`), from Eisert Lemma 4.2 via the quantum Jensen–Shannon divergence, Virosztek's metric theorem and the
+logarithmic comparison `D ≤ (10 + (52/5) ln c) JS` for `ρ ≤ c σ` (`Rqc.Drel_le_log_mul_qjs`). -/
 theorem midCor45_large (hq : 2 ≤ q) (hk : 1 ≤ k) (hL : 2 ≤ L) (hD : 1 ≤ D) (hθ : 0 < θ) (hθ2 : θ ≤ 1 / 2)
     (hΔ : 0 < Δ) {x σ : ℕ → ℝ} {K P β : ℝ} (hK0 : 0 ≤ K) (hK : K ≤ midKblk L D q k Δ θ) (hP0 : 0 ≤ P)
     (hP : P ≤ midPsweep D q k) (hβ0 : 0 ≤ β) (hβ : β ≤ midTmin k θ / 2) (hx0 : 0 ≤ x 0)
@@ -132,8 +136,9 @@ theorem midCor45_large (hq : 2 ≤ q) (hk : 1 ≤ k) (hL : 2 ≤ L) (hD : 1 ≤ 
 `x_{s+1} ≤ K σ_s`, Lemma 4.2 gives `σ_s ≤ P (x_s − x_{s+1})`; with `0 ≤ K ≤ midKblk`, `0 ≤ P ≤ midPsweep`, the index
 bound `x_0 ≤ 2 k n log q` and `(1 + midA0) Λ ≤ N` (for instance `N ≥ midNq`, `N ≥ midNord` or, when `k ≥ 2`,
 `N ≥ Nmid`), `x_N ≤ tmin / 2`. There is no precision floor.
-Here `Δ` bounds the path gap for paths of ALL lengths. The sweep constant `midPsweep` is `16 (q^{4k} + 1) g²`
-(`g = 4D − 2`), from Eisert Lemma 4.2 via the quantum Jensen–Shannon divergence and Virosztek's metric theorem. -/
+Here `Δ` bounds the path gap for paths of ALL lengths. The sweep constant `midPsweep` is `4 (5 + (104/5) k ln q) g²`
+(`g = 4D − 2`), from Eisert Lemma 4.2 via the quantum Jensen–Shannon divergence, Virosztek's metric theorem and the
+logarithmic comparison `D ≤ (10 + (52/5) ln c) JS` for `ρ ≤ c σ` (`Rqc.Drel_le_log_mul_qjs`). -/
 theorem midCor45_small (hq : 2 ≤ q) (hk : 1 ≤ k) (hL : 2 ≤ L) (hD : 1 ≤ D) (hθ : 0 < θ) (hθ2 : θ ≤ 1 / 2)
     (hΔ : 0 < Δ) {x σ : ℕ → ℝ} {K P : ℝ} (hK0 : 0 ≤ K) (hK : K ≤ midKblk L D q k Δ θ) (hP0 : 0 ≤ P)
     (hP : P ≤ midPsweep D q k) (hx0 : 0 ≤ x 0)

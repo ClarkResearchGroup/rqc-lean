@@ -38,8 +38,9 @@ The per-sweep inequalities come from:
   (`middleBrickwork_of_inputs`).
 
 Throughout, `Δ` bounds the path gap for paths of ALL lengths (`PathGapGe q k Δ`), not just long ones. The sweep
-constant `midPsweep` is `16 (q^{4k} + 1) g²` (`g = 4D − 2`), from Eisert Lemma 4.2 via the quantum Jensen–Shannon
-divergence and Virosztek's metric theorem.
+constant `midPsweep` is `4 (5 + (104/5) k ln q) g²` (`g = 4D − 2`), from Eisert Lemma 4.2 via the quantum Jensen–Shannon
+divergence, Virosztek's metric theorem and the logarithmic comparison `D ≤ (10 + (52/5) ln c) JS` for `ρ ≤ c σ`
+(`Rqc.Drel_le_log_mul_qjs`).
 -/
 
 open Matrix MeasureTheory
@@ -210,14 +211,14 @@ theorem edgeSum_nonneg {ρ : Matrix (PReg (L ^ D) q p p' × α) (PReg (L ^ D) q 
   rw [edgeSum_eq_sum_range]
   exact Finset.sum_nonneg fun j _ => snakeEdgeDrel_nonneg p p' α hρ htr j
 
-/-- **Eisert Lemma 4.3 on a snake interval, every sector.** For `2 ≤ b ≤ 4ℓ`, `p + p' ≤ k`, `PathGapGe q k Δ` with
-`Δ > 0` (paths of all lengths): `D(ρ‖E_B ρ) ≤ ((32 k ℓ log q + 8)/Δ + 4) Σ_{a ≤ j < a + b − 1} D(ρ‖E_j ρ)`.
+/-- **Eisert Lemma 4.3 on a snake interval, every sector.** For `2 ≤ b ≤ 3ℓ`, `p + p' ≤ k`, `PathGapGe q k Δ` with
+`Δ > 0` (paths of all lengths): `D(ρ‖E_B ρ) ≤ ((12 k ℓ log q + 3)/Δ + 4) Σ_{a ≤ j < a + b − 1} D(ρ‖E_j ρ)`.
 The sector `p + p' = 0` follows from the index bound. -/
 theorem Drel_blockTwirl_snakeInterval_le {k : ℕ} (hq : 1 ≤ q) {Δ : ℝ} (hΔ : 0 < Δ) (hgap : PathGapGe q k Δ)
-    (hpk : p + p' ≤ k) {a b ℓ : ℕ} (hab : a + b ≤ L ^ D) (hb : 2 ≤ b) (hbℓ : b ≤ 4 * ℓ)
+    (hpk : p + p' ≤ k) {a b ℓ : ℕ} (hab : a + b ≤ L ^ D) (hb : 2 ≤ b) (hbℓ : b ≤ 3 * ℓ)
     {ρ : Matrix (PReg (L ^ D) q p p' × α) (PReg (L ^ D) q p p' × α) ℂ} (hρ : ρ.PosDef) (htr : ρ.trace.re = 1) :
     Rqc.Drel ρ (blockTwirl (snakeInterval L D a b hab) p p' α ρ) ≤
-      ((32 * (k : ℝ) * (ℓ : ℝ) * Real.log q + 8) / Δ + 4) *
+      ((12 * (k : ℝ) * (ℓ : ℝ) * Real.log q + 3) / Δ + 4) *
         ∑ j ∈ Finset.Ico a (a + b - 1), snakeEdgeDrel p p' α ρ j := by
   have hsum : ∑ j ∈ Finset.Ico a (a + b - 1), snakeEdgeDrel p p' α ρ j =
       ∑ i : Fin (b - 1), Rqc.Drel ρ (gateCE p p' α (snakeEdge L D (a + i) (by have := i.2; omega)) ρ) := by
@@ -228,7 +229,7 @@ theorem Drel_blockTwirl_snakeInterval_le {k : ℕ} (hq : 1 ≤ q) {Δ : ℝ} (h�
   · have h1 := Drel_blockTwirl_le_index (snakeInterval L D a b hab) p p' α hq hρ htr
     rw [h0, mul_zero, Nat.cast_zero, mul_zero, zero_mul] at h1
     have hlog : 0 ≤ Real.log q := Real.log_nonneg (by exact_mod_cast hq)
-    have hK : 0 ≤ (32 * (k : ℝ) * (ℓ : ℝ) * Real.log q + 8) / Δ + 4 := by positivity
+    have hK : 0 ≤ (12 * (k : ℝ) * (ℓ : ℝ) * Real.log q + 3) / Δ + 4 := by positivity
     have h2 := Finset.sum_nonneg fun j (_ : j ∈ Finset.Ico a (a + b - 1)) =>
       snakeEdgeDrel_nonneg p p' α hρ htr j
     exact h1.trans (mul_nonneg hK h2)
@@ -294,7 +295,7 @@ theorem Drel_haarCE_le_edgeSum_large (hq : 2 ≤ q) (hk : 1 ≤ k) (hL : 2 ≤ L
     rw [blockSites, regionCE_pathSites_eq_blockTwirl p p' α hm hc]
     have h := Drel_blockTwirl_snakeInterval_le p p' α (k := k) (by omega) hΔ hgap hpk
       (show tileStart (L ^ D) ℓ i + (tileStart (L ^ D) ℓ (i + 2) - tileStart (L ^ D) ℓ i) ≤ L ^ D by omega)
-      (by omega) (show _ ≤ 4 * ℓ by omega) hρ htr
+      (by omega) (show _ ≤ 3 * ℓ by omega) hρ htr
     rwa [show tileStart (L ^ D) ℓ i + (tileStart (L ^ D) ℓ (i + 2) - tileStart (L ^ D) ℓ i) - 1 =
       tileStart (L ^ D) ℓ (i + 2) - 1 by omega] at h
   have hK : 0 ≤ midKblk L D q k Δ θ := le_trans (by norm_num) (midKblk_ge_four hq hΔ)
@@ -367,11 +368,12 @@ theorem Drel_brickState_eq (σ : ℕ → Fin D × Fin 2)
   rw [← hE]
   exact h
 
-theorem psweepJS_eq_midPsweep : psweepJS D q k = midPsweep D q k := rfl
+theorem psweepJS_eq_midPsweep : psweepJS D q k = midPsweep D q k := psweepJS_eq D q k
 
 /-- **P6 for the sweep `s` inside brickwork**: `σ_s ≤ midPsweep (x_s − x_{s+1})`, with
-`σ_s = Σ_j D(ρ_{s+1}‖E_j ρ_{s+1})` and `x_s = D(ρ_s‖E ρ_s)`. The sweep constant `midPsweep` is `16 (q^{4k} + 1) g²`
-(`g = 4D − 2`), from Eisert Lemma 4.2 via the quantum Jensen–Shannon divergence and Virosztek's metric theorem. -/
+`σ_s = Σ_j D(ρ_{s+1}‖E_j ρ_{s+1})` and `x_s = D(ρ_s‖E ρ_s)`. The sweep constant `midPsweep` is
+`4 (5 + (104/5) k ln q) g²` (`g = 4D − 2`), from Eisert Lemma 4.2 via the quantum Jensen–Shannon divergence, Virosztek's
+metric theorem and the logarithmic comparison `D ≤ (10 + (52/5) ln c) JS` for `ρ ≤ c σ` (`Rqc.Drel_le_log_mul_qjs`). -/
 theorem edgeSum_le_midPsweep_mul (hL : 2 ≤ L) (hq : 1 ≤ q) (hpk : p + p' ≤ k) {σ : ℕ → Fin D × Fin 2}
     (hσ : IsBrickOrder D σ) {ρ : Matrix (PReg (L ^ D) q p p' × α) (PReg (L ^ D) q p p' × α) ℂ} (hρ : ρ.PosDef)
     (htr : ρ.trace.re = 1) (s : ℕ) :
@@ -391,16 +393,18 @@ theorem edgeSum_le_midPsweep_mul (hL : 2 ≤ L) (hq : 1 ≤ q) (hpk : p + p' ≤
 theorem midPsweep_pos (hq : 1 ≤ q) (hD : 1 ≤ D) : 0 < midPsweep D q k := by
   unfold midPsweep midG
   have hg : (0 : ℝ) < ((4 * D - 2 : ℕ) : ℝ) := by exact_mod_cast (by omega : 0 < 4 * D - 2)
-  have hq' : (0 : ℝ) < (q : ℝ) ^ (4 * k) + 1 := by
-    have : (0 : ℝ) < q := by exact_mod_cast (by omega : 0 < q)
-    positivity
+  have hlq : 0 ≤ Real.log q := Real.log_nonneg (by exact_mod_cast hq)
+  have hq' : (0 : ℝ) < 5 + 104 / 5 * (k : ℝ) * Real.log q := by
+    have : 0 ≤ 104 / 5 * (k : ℝ) * Real.log q := mul_nonneg (by positivity) hlq
+    linarith
   exact mul_pos (mul_pos (by norm_num) hq') (pow_pos hg 2)
 
 /-- **Eisert Cor 4.5 on matrices, ordinary sector, large system.** For `2ℓ ≤ n` (`ℓ = midEll`, `n = L^D`),
 `p = 0 ∨ p' = 0`, `p + p' ≤ k`, `PathGapGe q k Δ` with `Δ > 0` (paths of ALL lengths), a brick order `σ`, and
 `N ≥ Nmid` sweeps: every `ρ ≻ 0` of trace one satisfies `D(ρ_N‖E ρ_N) ≤ midTmin k θ`, `ρ_N` the state after the
-brickwork of depth `2DN`. The sweep constant `midPsweep` is `16 (q^{4k} + 1) g²` (`g = 4D − 2`), from Eisert Lemma 4.2
-via the quantum Jensen–Shannon divergence and Virosztek's metric theorem. -/
+brickwork of depth `2DN`. The sweep constant `midPsweep` is `4 (5 + (104/5) k ln q) g²` (`g = 4D − 2`), from Eisert
+Lemma 4.2 via the quantum Jensen–Shannon divergence, Virosztek's metric theorem and the logarithmic comparison
+`D ≤ (10 + (52/5) ln c) JS` for `ρ ≤ c σ` (`Rqc.Drel_le_log_mul_qjs`). -/
 theorem Drel_brickState_le_large (hq : 2 ≤ q) (hk : 1 ≤ k) (hL : 2 ≤ L) (hD : 1 ≤ D) (hθ : 0 < θ)
     (hθ2 : θ ≤ 1 / 2) (hΔ : 0 < Δ) (hgap : PathGapGe q k Δ) (hn : 2 * midEll L D q k θ ≤ L ^ D)
     (hs : p = 0 ∨ p' = 0) (hpk : p + p' ≤ k) {σ : ℕ → Fin D × Fin 2} (hσ : IsBrickOrder D σ) {N : ℕ}
@@ -441,8 +445,9 @@ theorem Drel_brickState_le_large (hq : 2 ≤ q) (hk : 1 ≤ k) (hL : 2 ≤ L) (h
 /-- **Eisert Cor 4.5 on matrices, small system** (`n < 2ℓ`, `ℓ = midEll`, `n = L^D`), every sector `p + p' ≤ k`:
 with `PathGapGe q k Δ`, `Δ > 0` (paths of ALL lengths), a brick order `σ` and `N ≥ midNord` sweeps (in particular
 `N ≥ Nmid`), every `ρ ≻ 0` of trace one satisfies `D(ρ_N‖E ρ_N) ≤ midTmin k θ / 2`. The sweep constant
-`midPsweep` is `16 (q^{4k} + 1) g²` (`g = 4D − 2`), from Eisert Lemma 4.2 via the quantum Jensen–Shannon divergence
-and Virosztek's metric theorem. -/
+`midPsweep` is `4 (5 + (104/5) k ln q) g²` (`g = 4D − 2`), from Eisert Lemma 4.2 via the quantum Jensen–Shannon
+divergence, Virosztek's metric theorem and the logarithmic comparison `D ≤ (10 + (52/5) ln c) JS` for `ρ ≤ c σ`
+(`Rqc.Drel_le_log_mul_qjs`). -/
 theorem Drel_brickState_le_small (hq : 2 ≤ q) (hk : 1 ≤ k) (hL : 2 ≤ L) (hD : 1 ≤ D) (hθ : 0 < θ)
     (hθ2 : θ ≤ 1 / 2) (hΔ : 0 < Δ) (hgap : PathGapGe q k Δ) (hn : L ^ D < 2 * midEll L D q k θ)
     (hpk : p + p' ≤ k) {σ : ℕ → Fin D × Fin 2} (hσ : IsBrickOrder D σ) {N : ℕ} (hN : midNord L D q k Δ θ ≤ N)

@@ -14,11 +14,11 @@ window through a tree path of 2–4 sites joining its ends (`VPath`):
 * `blockEdge_vInterval`, `mem_pathSitesV_iff_exists`, `regionCE_pathSitesV_eq_blockTwirl`: the region twirl over
   the positions `[a, c)` of `v` is the block twirl of `vInterval v a (c − a)`, whose block edges are virtual pairs.
 * `vEdgeDrel`, `vEdgeSum` (`Σ_{j < n − 1} D(ρ‖E_{vEdge v j} ρ)`), `vEdgeSum_eq_sum_range`, `vEdgeSum_nonneg`.
-* `Drel_blockTwirl_vInterval_le`: Lemma 4.3 on an interval of `v` of at most `4ℓ` sites, every sector.
+* `Drel_blockTwirl_vInterval_le`: Lemma 4.3 on an interval of `v` of at most `3ℓ` sites, every sector.
 * `blockCoef_le_arbK4`, **`Drel_gateCE_le_seg`**: a pair of sites of a path block of 2–4 sites is compared with the
   edges of the block, with coefficient `arbK4`.
 * **`sum_Drel_vEdge_le`**: for a virtual path `VP` of the window `B`,
-  `vEdgeSum VP.v ρ ≤ 3 arbK4 Σ_{m < |B|} D(ρ‖E_{B_m} ρ)` (congestion 3).
+  `vEdgeSum VP.v ρ ≤ 2 arbK4 Σ_{m < |B|} D(ρ‖E_{B_m} ρ)` (congestion 2).
 -/
 
 open Matrix
@@ -92,14 +92,14 @@ theorem vEdgeSum_nonneg (v : Fin n ≃ Fin n) {ρ : Matrix (PReg n q p p' × α)
   rw [vEdgeSum_eq_sum_range]
   exact Finset.sum_nonneg fun j _ => vEdgeDrel_nonneg p p' α v hρ htr j
 
-/-- **Eisert Lemma 4.3 on an interval of a virtual order, every sector.** For `2 ≤ b ≤ 4ℓ`, `p + p' ≤ k`,
-`PathGapGe q k Δ` with `Δ > 0`: `D(ρ‖E_B ρ) ≤ ((32 k ℓ log q + 8)/Δ + 4) Σ_{a ≤ j < a + b − 1} D(ρ‖E_{vEdge v j} ρ)`.
+/-- **Eisert Lemma 4.3 on an interval of a virtual order, every sector.** For `2 ≤ b ≤ 3ℓ`, `p + p' ≤ k`,
+`PathGapGe q k Δ` with `Δ > 0`: `D(ρ‖E_B ρ) ≤ ((12 k ℓ log q + 3)/Δ + 4) Σ_{a ≤ j < a + b − 1} D(ρ‖E_{vEdge v j} ρ)`.
 The sector `p + p' = 0` follows from the index bound. -/
 theorem Drel_blockTwirl_vInterval_le (v : Fin n ≃ Fin n) {k : ℕ} (hq : 1 ≤ q) {Δ : ℝ} (hΔ : 0 < Δ)
-    (hgap : PathGapGe q k Δ) (hpk : p + p' ≤ k) {a b ℓ : ℕ} (hab : a + b ≤ n) (hb : 2 ≤ b) (hbℓ : b ≤ 4 * ℓ)
+    (hgap : PathGapGe q k Δ) (hpk : p + p' ≤ k) {a b ℓ : ℕ} (hab : a + b ≤ n) (hb : 2 ≤ b) (hbℓ : b ≤ 3 * ℓ)
     {ρ : Matrix (PReg n q p p' × α) (PReg n q p p' × α) ℂ} (hρ : ρ.PosDef) (htr : ρ.trace.re = 1) :
     Rqc.Drel ρ (blockTwirl (vInterval v a b hab) p p' α ρ) ≤
-      ((32 * (k : ℝ) * (ℓ : ℝ) * Real.log q + 8) / Δ + 4) *
+      ((12 * (k : ℝ) * (ℓ : ℝ) * Real.log q + 3) / Δ + 4) *
         ∑ j ∈ Finset.Ico a (a + b - 1), vEdgeDrel p p' α v ρ j := by
   have hsum : ∑ j ∈ Finset.Ico a (a + b - 1), vEdgeDrel p p' α v ρ j =
       ∑ i : Fin (b - 1), Rqc.Drel ρ (gateCE p p' α (vEdge v (a + i) (by have := i.2; omega)) ρ) := by
@@ -110,7 +110,7 @@ theorem Drel_blockTwirl_vInterval_le (v : Fin n ≃ Fin n) {k : ℕ} (hq : 1 ≤
   · have h1 := Drel_blockTwirl_le_index (vInterval v a b hab) p p' α hq hρ htr
     rw [h0, mul_zero, Nat.cast_zero, mul_zero, zero_mul] at h1
     have hlog : 0 ≤ Real.log q := Real.log_nonneg (by exact_mod_cast hq)
-    have hK : 0 ≤ (32 * (k : ℝ) * (ℓ : ℝ) * Real.log q + 8) / Δ + 4 := by positivity
+    have hK : 0 ≤ (12 * (k : ℝ) * (ℓ : ℝ) * Real.log q + 3) / Δ + 4 := by positivity
     have h2 := Finset.sum_nonneg fun j (_ : j ∈ Finset.Ico a (a + b - 1)) =>
       vEdgeDrel_nonneg p p' α v hρ htr j
     exact h1.trans (mul_nonneg hK h2)
@@ -179,13 +179,13 @@ theorem Drel_gateCE_le_seg (hq : 1 ≤ q) (hΔ : 0 < Δ) (hgap : PathGapGe q k �
       (fun i => (parRepA p p' α).comp (gateRep (blockEdge s i))) (fun i u => rfl) hρ htr
     exact h.trans (mul_le_mul_of_nonneg_right (blockCoef_le_arbK4 p p' hq hΔ hpk hb hb4) hsum)
 
-/-- **The virtual pairs of a window against its gates (congestion 3).** For a virtual path `VP` of the window `B`:
-`Σ_{j < n − 1} D(ρ‖E_{vEdge j} ρ) ≤ 3 arbK4 Σ_{m < |B|} D(ρ‖E_{B_m} ρ)`. -/
+/-- **The virtual pairs of a window against its gates (congestion 2).** For a virtual path `VP` of the window `B`:
+`Σ_{j < n − 1} D(ρ‖E_{vEdge j} ρ) ≤ 2 arbK4 Σ_{m < |B|} D(ρ‖E_{B_m} ρ)`. -/
 theorem sum_Drel_vEdge_le (hq : 1 ≤ q) (hΔ : 0 < Δ) (hgap : PathGapGe q k Δ) (hpk : p + p' ≤ k)
     {B : List (Edge n)} (VP : VPath B)
     {ρ : Matrix (PReg n q p p' × α) (PReg n q p p' × α) ℂ} (hρ : ρ.PosDef) (htr : ρ.trace.re = 1) :
     vEdgeSum p p' α VP.v ρ ≤
-      3 * arbK4 q k Δ * ∑ i ∈ Finset.range B.length, Rqc.Drel ρ (gateSeq p p' α B i ρ) := by
+      2 * arbK4 q k Δ * ∑ i ∈ Finset.range B.length, Rqc.Drel ρ (gateSeq p p' α B i ρ) := by
   have hf : ∀ m : ℕ, 0 ≤ Rqc.Drel ρ (gateSeq p p' α B m ρ) := fun m => by
     have hG := isCondExp_gateSeq (q := q) p p' α B m
     exact Rqc.Drel_nonneg hρ.posSemidef (hG.posDef hρ) htr (by rw [hG.trace]; exact htr)
@@ -206,7 +206,7 @@ theorem sum_Drel_vEdge_le (hq : 1 ≤ q) (hΔ : 0 < Δ) (hgap : PathGapGe q k Δ
     rwa [Finset.sum_congr rfl fun i _ => hgate j i] at h
   -- double counting over the sigma type, fibred by the gate index
   have hcount : ∑ j : Fin (n - 1), ∑ i : Fin (VP.len j - 1), Rqc.Drel ρ (gateSeq p p' α B (VP.gate j i) ρ) ≤
-      3 * ∑ m : Fin B.length, Rqc.Drel ρ (gateSeq p p' α B m ρ) := by
+      2 * ∑ m : Fin B.length, Rqc.Drel ρ (gateSeq p p' α B m ρ) := by
     rw [show ∑ j : Fin (n - 1), ∑ i : Fin (VP.len j - 1), Rqc.Drel ρ (gateSeq p p' α B (VP.gate j i) ρ) =
         ∑ x : (Σ j : Fin (n - 1), Fin (VP.len j - 1)), Rqc.Drel ρ (gateSeq p p' α B (VP.gate x.1 x.2) ρ) from
       (Fintype.sum_sigma (fun x : (Σ j : Fin (n - 1), Fin (VP.len j - 1)) =>
@@ -223,9 +223,9 @@ theorem sum_Drel_vEdge_le (hq : 1 ≤ q) (hΔ : 0 < Δ) (hgap : PathGapGe q k Δ
     _ = arbK4 q k Δ *
           ∑ j : Fin (n - 1), ∑ i : Fin (VP.len j - 1), Rqc.Drel ρ (gateSeq p p' α B (VP.gate j i) ρ) := by
         rw [Finset.mul_sum]
-    _ ≤ arbK4 q k Δ * (3 * ∑ m : Fin B.length, Rqc.Drel ρ (gateSeq p p' α B m ρ)) :=
+    _ ≤ arbK4 q k Δ * (2 * ∑ m : Fin B.length, Rqc.Drel ρ (gateSeq p p' α B m ρ)) :=
         mul_le_mul_of_nonneg_left hcount hK
-    _ = 3 * arbK4 q k Δ * ∑ i ∈ Finset.range B.length, Rqc.Drel ρ (gateSeq p p' α B i ρ) := by
+    _ = 2 * arbK4 q k Δ * ∑ i ∈ Finset.range B.length, Rqc.Drel ρ (gateSeq p p' α B i ρ) := by
         rw [Fin.sum_univ_eq_sum_range (fun i => Rqc.Drel ρ (gateSeq p p' α B i ρ))]
         ring
 

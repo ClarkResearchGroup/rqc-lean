@@ -19,7 +19,8 @@ Then (`sum_Drel_sweep_le`, `sum_Drel_sweep_le_vnEntropy`)
 
 (the last equality for a state `ρ`, by Eisert (4.6)). The constant is `sweepConst g c = 2 g² c^{g+1}`.
 The Jensen–Shannon route (`StrongKDesign/Tools/SweepProductionJS.lean`) gives the corresponding bounds with constants
-linear in `c` (`sweepConstJS g c = 16 (c + 1) g²` for the sweep).
+linear in `c` (`sweepConstJS g c = 16 (c + 1) g²` for the sweep) or logarithmic in `c`
+(`sweepConstJSLog g c = 4 (5 + 26/5 · log c) g²`).
 
 ## Proof (BKM route instead of the √JS metric of Eisert (4.12)–(4.17))
 
@@ -71,7 +72,8 @@ open scoped ComplexOrder
 
 /-- **The sweep constant** `2 g² c^{g+1}` of Eisert Lemma 4.2 by the BKM route (overlap `g`, index constant `c`).
 The Jensen–Shannon route (`StrongKDesign/Tools/SweepProductionJS.lean`) gives the corresponding bounds with constants
-linear in `c` (`sweepConstJS g c = 16 (c + 1) g²` for the sweep). -/
+linear in `c` (`sweepConstJS g c = 16 (c + 1) g²` for the sweep) or logarithmic in `c`
+(`sweepConstJSLog g c = 4 (5 + 26/5 · log c) g²`). -/
 def sweepConst (g : ℕ) (c : ℝ) : ℝ := 2 * (g : ℝ) ^ 2 * c ^ (g + 1)
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
@@ -161,7 +163,8 @@ theorem sweep_telescope (f : ℕ → Mat) {a b : ℕ} (hab : a ≤ b) :
 `D(ρ_M‖F_i ρ_M) ≤ g · Σ_{j∈S_i} 2c^{g+1} D(ρ_j‖F_j ρ_j)`, where `S_i` is the set of later updates `j > i` that do
 not commute with `F_i`.
 The Jensen–Shannon route (`StrongKDesign/Tools/SweepProductionJS.lean`) gives the corresponding bounds with constants
-linear in `c` (`sweepConstJS g c = 16 (c + 1) g²` for the sweep). -/
+linear in `c` (`sweepConstJS g c = 16 (c + 1) g²` for the sweep) or logarithmic in `c`
+(`sweepConstJSLog g c = 4 (5 + 26/5 · log c) g²`). -/
 theorem Drel_sweep_last_le_of_later (F : ℕ → Mat →ₗ[ℂ] Mat) {M g : ℕ} {c : ℝ}
     (hF : ∀ j < M, IsCondExp (F j)) (hc : 1 ≤ c)
     (hidx : ∀ j < M, ∀ X : Mat, X.PosSemidef → (c • F j X - X).PosSemidef)
@@ -384,7 +387,8 @@ theorem Drel_sweep_last_le_of_later (F : ℕ → Mat →ₗ[ℂ] Mat) {M g : ℕ
 `D(ρ_M‖F_i ρ_M) ≤ g · Σ_{j∈S_i} 2c^{g+1} D(ρ_j‖F_j ρ_j)`, where `S_i` is the set of later updates `j > i` that do
 not commute with `F_i`.
 The Jensen–Shannon route (`StrongKDesign/Tools/SweepProductionJS.lean`) gives the corresponding bounds with constants
-linear in `c` (`sweepConstJS g c = 16 (c + 1) g²` for the sweep). -/
+linear in `c` (`sweepConstJS g c = 16 (c + 1) g²` for the sweep) or logarithmic in `c`
+(`sweepConstJSLog g c = 4 (5 + 26/5 · log c) g²`). -/
 theorem Drel_sweep_last_le (F : ℕ → Mat →ₗ[ℂ] Mat) {M g : ℕ} {c : ℝ}
     (hF : ∀ j < M, IsCondExp (F j)) (hc : 1 ≤ c)
     (hidx : ∀ j < M, ∀ X : Mat, X.PosSemidef → (c • F j X - X).PosSemidef)
@@ -399,7 +403,8 @@ expectations with index constant `c ≥ 1` (`X ≤ c F_j X` for `X ⪰ 0`) such 
 most `g` later and at most `g` earlier `F_j` (`j < M`), and let `ρ ≻ 0`, `ρ_j = sweepState F ρ j`. Then
 `Σ_{i<M} D(ρ_M‖F_i ρ_M) ≤ 2 g² c^{g+1} Σ_{j<M} D(ρ_j‖F_j ρ_j)`.
 The Jensen–Shannon route (`StrongKDesign/Tools/SweepProductionJS.lean`) gives the corresponding bounds with constants
-linear in `c` (`sweepConstJS g c = 16 (c + 1) g²` for the sweep). -/
+linear in `c` (`sweepConstJS g c = 16 (c + 1) g²` for the sweep) or logarithmic in `c`
+(`sweepConstJSLog g c = 4 (5 + 26/5 · log c) g²`). -/
 theorem sum_Drel_sweep_le_of_overlap (F : ℕ → Mat →ₗ[ℂ] Mat) {M g : ℕ} {c : ℝ}
     (hF : ∀ j < M, IsCondExp (F j)) (hc : 1 ≤ c)
     (hidx : ∀ j < M, ∀ X : Mat, X.PosSemidef → (c • F j X - X).PosSemidef)
@@ -452,7 +457,8 @@ theorem sum_Drel_sweep_le_of_overlap (F : ℕ → Mat →ₗ[ℂ] Mat) {M g : �
 `sum_Drel_sweep_le_of_overlap`, for a positive definite state `ρ`:
 `Σ_{i<M} D(ρ_M‖F_i ρ_M) ≤ 2 g² c^{g+1} (S(ρ_M) − S(ρ))`.
 The Jensen–Shannon route (`StrongKDesign/Tools/SweepProductionJS.lean`) gives the corresponding bounds with constants
-linear in `c` (`sweepConstJS g c = 16 (c + 1) g²` for the sweep). -/
+linear in `c` (`sweepConstJS g c = 16 (c + 1) g²` for the sweep) or logarithmic in `c`
+(`sweepConstJSLog g c = 4 (5 + 26/5 · log c) g²`). -/
 theorem sum_Drel_sweep_le_vnEntropy_of_overlap (F : ℕ → Mat →ₗ[ℂ] Mat) {M g : ℕ} {c : ℝ}
     (hF : ∀ j < M, IsCondExp (F j)) (hc : 1 ≤ c)
     (hidx : ∀ j < M, ∀ X : Mat, X.PosSemidef → (c • F j X - X).PosSemidef)
@@ -481,7 +487,8 @@ constant `c ≥ 1` (`X ≤ c F_j X` for `X ⪰ 0`) such that each `F_i` fails to
 let `ρ ≻ 0`, `ρ_j = sweepState F ρ j`. Then
 `Σ_{i<M} D(ρ_M‖F_i ρ_M) ≤ 2 g² c^{g+1} Σ_{j<M} D(ρ_j‖F_j ρ_j)`.
 The Jensen–Shannon route (`StrongKDesign/Tools/SweepProductionJS.lean`) gives the corresponding bounds with constants
-linear in `c` (`sweepConstJS g c = 16 (c + 1) g²` for the sweep). -/
+linear in `c` (`sweepConstJS g c = 16 (c + 1) g²` for the sweep) or logarithmic in `c`
+(`sweepConstJSLog g c = 4 (5 + 26/5 · log c) g²`). -/
 theorem sum_Drel_sweep_le (F : ℕ → Mat →ₗ[ℂ] Mat) {M g : ℕ} {c : ℝ}
     (hF : ∀ j < M, IsCondExp (F j)) (hc : 1 ≤ c)
     (hidx : ∀ j < M, ∀ X : Mat, X.PosSemidef → (c • F j X - X).PosSemidef)
@@ -494,7 +501,8 @@ theorem sum_Drel_sweep_le (F : ℕ → Mat →ₗ[ℂ] Mat) {M g : ℕ} {c : ℝ
 /-- **Eisert Lemma 4.2 (4.11), BKM route.** Under the hypotheses of `sum_Drel_sweep_le`, for a positive definite
 state `ρ`: `Σ_{i<M} D(ρ_M‖F_i ρ_M) ≤ 2 g² c^{g+1} (S(ρ_M) − S(ρ))`.
 The Jensen–Shannon route (`StrongKDesign/Tools/SweepProductionJS.lean`) gives the corresponding bounds with constants
-linear in `c` (`sweepConstJS g c = 16 (c + 1) g²` for the sweep). -/
+linear in `c` (`sweepConstJS g c = 16 (c + 1) g²` for the sweep) or logarithmic in `c`
+(`sweepConstJSLog g c = 4 (5 + 26/5 · log c) g²`). -/
 theorem sum_Drel_sweep_le_vnEntropy (F : ℕ → Mat →ₗ[ℂ] Mat) {M g : ℕ} {c : ℝ}
     (hF : ∀ j < M, IsCondExp (F j)) (hc : 1 ≤ c)
     (hidx : ∀ j < M, ∀ X : Mat, X.PosSemidef → (c • F j X - X).PosSemidef)

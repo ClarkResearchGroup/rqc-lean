@@ -13,10 +13,10 @@ overlap of a sweep, `θ` the half-norm target, and `Δ > 0` a lower bound on the
 ## Definitions
 
 * `arbEll n q k θ = ⌈log_q (64 k² n / tmin)⌉₊` (tile length `ℓ`; `tmin = midTmin k θ`);
-* `arbKblk = (32 k ℓ log q + 8)/Δ + 4` (Lemma 4.3 on intervals of a virtual order of at most `4ℓ` sites);
+* `arbKblk = (12 k ℓ log q + 3)/Δ + 4` (Lemma 4.3 on intervals of a virtual order of at most `3ℓ` sites);
 * `arbK4 q k Δ = (2 log 4 + 16 k log q)/Δ + 4` (Lemma 4.3 on tree paths of at most 4 sites);
-* `arbPsweep q k g = 16 (q^{4k} + 1) g²` (entropy produced per sweep, Eisert Lemma 4.2);
-* `arbA0 = 3 arbKblk arbK4 arbPsweep` (congestion 3), `arbA = 16 arbA0`;
+* `arbPsweep q k g = 4 (5 + (104/5) k log q) g²` (entropy produced per sweep, Eisert Lemma 4.2);
+* `arbA0 = 2 arbKblk arbK4 arbPsweep` (congestion 2), `arbA = 2 arbA0`;
 * `arbLam = log(4 k n log q / tmin)`, `arbNord = ⌈(1 + arbA) arbLam⌉₊`, `arbNq = ⌈(1 + arbA0) arbLam⌉₊`;
 * **`Narb n q k g Δ θ = arbNord + midJ k · arbNq`** and **`etaArb n q k θ = θ⁴ / (64 · 4^k k³ n log q)`**.
 -/
@@ -28,20 +28,22 @@ namespace StrongKDesign
 /-- Tile length `ℓ = ⌈log_q (64 k² n / tmin)⌉₊`. -/
 def arbEll (n q k : ℕ) (θ : ℝ) : ℕ := ⌈Real.logb q (64 * (k : ℝ) ^ 2 * (n : ℝ) / midTmin k θ)⌉₊
 
-/-- Block coefficient (Lemma 4.3 on `v`-intervals of at most `4ℓ` sites). -/
-def arbKblk (n q k : ℕ) (Δ θ : ℝ) : ℝ := (32 * (k : ℝ) * (arbEll n q k θ : ℝ) * Real.log q + 8) / Δ + 4
+/-- Block coefficient (Lemma 4.3 on `v`-intervals of at most `3ℓ` sites). -/
+def arbKblk (n q k : ℕ) (Δ θ : ℝ) : ℝ := (12 * (k : ℝ) * (arbEll n q k θ : ℝ) * Real.log q + 3) / Δ + 4
 
 /-- Comparison coefficient (Lemma 4.3 on tree paths of at most 4 sites). -/
 def arbK4 (q k : ℕ) (Δ : ℝ) : ℝ := (2 * Real.log 4 + 16 * (k : ℝ) * Real.log q) / Δ + 4
 
-/-- Entropy produced per sweep, `16 (q^{4k} + 1) g²` (Eisert Lemma 4.2, Jensen–Shannon route). -/
-def arbPsweep (q k g : ℕ) : ℝ := 16 * ((q : ℝ) ^ (4 * k) + 1) * (g : ℝ) ^ 2
+/-- Entropy produced per sweep, `4 (5 + (104/5) k ln q) g²` (Eisert Lemma 4.2 via the quantum Jensen–Shannon
+divergence, Virosztek's metric theorem and the logarithmic comparison `D ≤ (10 + (52/5) ln c) JS` for `ρ ≤ c σ`,
+`Rqc.Drel_le_log_mul_qjs`, at the index constant `c = q^{4k}`, `ln c = 4 k ln q`). -/
+def arbPsweep (q k g : ℕ) : ℝ := 4 * (5 + 104 / 5 * (k : ℝ) * Real.log q) * (g : ℝ) ^ 2
 
-/-- Rate without gluing: `3 Kblk K4 Psweep` (congestion 3). -/
-def arbA0 (n q k g : ℕ) (Δ θ : ℝ) : ℝ := 3 * arbKblk n q k Δ θ * arbK4 q k Δ * arbPsweep q k g
+/-- Rate without gluing: `2 Kblk K4 Psweep` (congestion 2). -/
+def arbA0 (n q k g : ℕ) (Δ θ : ℝ) : ℝ := 2 * arbKblk n q k Δ θ * arbK4 q k Δ * arbPsweep q k g
 
-/-- Rate of the ordinary and `Q` sectors on a large system (needs `4 a0`). -/
-def arbA (n q k g : ℕ) (Δ θ : ℝ) : ℝ := 16 * arbA0 n q k g Δ θ
+/-- Rate of the ordinary and `Q` sectors on a large system: `2 a0` (each virtual pair lies in at most two blocks). -/
+def arbA (n q k g : ℕ) (Δ θ : ℝ) : ℝ := 2 * arbA0 n q k g Δ θ
 
 /-- `Λ = log(4 k n log q / tmin)`. -/
 def arbLam (n q k : ℕ) (θ : ℝ) : ℝ := Real.log (4 * (k : ℝ) * (n : ℝ) * Real.log q / midTmin k θ)

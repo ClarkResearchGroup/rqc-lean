@@ -27,8 +27,9 @@ With `Δ = pathGap q k` (the largest admissible `Δ`, `StrongKDesign/Middle/Path
 `brickworkKSweeps_of_le_pathGap`), with the larger `Nmid L D q k Δ`.
 
 The depth is explicit: `T ≥ (k − 1)(156 D³ L + 194 D log(L^{2D}/ε_L) + 1024 D) + 2D(k − 2) Nmid(θ)` layers, with
-`θ = kTheta κ ε k`, `ε_L = min(ε_2, etaMid(θ))`. The sweep constant `midPsweep` inside `Nmid` is `16 (q^{4k} + 1) g²`
-(`g = 4D − 2`), from Eisert Lemma 4.2 via the quantum Jensen–Shannon divergence and Virosztek's metric theorem.
+`θ = kTheta κ ε k`, `ε_L = min(ε_2, etaMid(θ))`. The sweep constant `midPsweep` inside `Nmid` is
+`4 (5 + (104/5) k ln q) g²` (`g = 4D − 2`), from Eisert Lemma 4.2 via the quantum Jensen–Shannon divergence, Virosztek's
+metric theorem and the logarithmic comparison `D ≤ (10 + (52/5) ln c) JS` for `ρ ≤ c σ` (`Rqc.Drel_le_log_mul_qjs`).
 
 ## Main results
 
@@ -57,8 +58,9 @@ theorem kTheta_pos {κ ε : ℝ} (hκ : 0 < κ) (hε : 0 < ε) (k : ℕ) : 0 < k
 `MiddleBrickwork` discharged (`N = Nmid L D q k Δ`, `η = etaMid L D q k`). Hypotheses: `0 < Δ`, `PathGapGe q k Δ`
 (`Δ` bounds the gap of paths of ALL lengths) and the §5–6 inputs
 `MixedInputs L D q k Δ (etaMid L D q k)` (discharged by `mixedInputs_of_pathGap`; see `brickworkKSweeps_free`).
-The sweep constant inside `Nmid` is `16 (q^{4k} + 1) g²` (`g = 4D − 2`), from Eisert Lemma 4.2 via the quantum
-Jensen–Shannon divergence and Virosztek's metric theorem. -/
+The sweep constant inside `Nmid` is `4 (5 + (104/5) k ln q) g²` (`g = 4D − 2`), from Eisert Lemma 4.2 via the quantum
+Jensen–Shannon divergence, Virosztek's metric theorem and the logarithmic comparison `D ≤ (10 + (52/5) ln c) JS` for
+`ρ ≤ c σ` (`Rqc.Drel_le_log_mul_qjs`). -/
 theorem brickworkKSweeps_ofMixedInputs (L D q k s M : ℕ) (σ : ℕ → Fin D × Fin 2) (S : Fin M → Edge (L ^ D)) (κ ε Δ : ℝ)
     (hD : 1 ≤ D) (hL : 2 ≤ L) (hq : 2 ≤ q) (hk : 3 ≤ k) (hκ : 136 ≤ κ) (hε0 : 0 < ε) (hε1 : ε ≤ 1)
     (hΔ : 0 < Δ) (hgap : PathGapGe q k Δ) (hin : MixedInputs L D q k Δ (etaMid L D q k))
@@ -76,8 +78,9 @@ theorem brickworkKSweeps_ofMixedInputs (L D q k s M : ℕ) (σ : ℕ → Fin D �
 `T ≥ (k − 1)(156 D³ L + 194 D log(L^{2D}/ε_L) + 1024 D) + 2D(k − 2) Nmid(θ)` has strong `k`-error at most `ε`.
 Hypotheses: `0 < Δ`, `PathGapGe q k Δ` (`Δ` bounds the gap of paths of ALL lengths) and the §5–6 inputs
 `MixedInputs L D q k Δ (etaMid L D q k)` (discharged by `mixedInputs_of_pathGap`; see `brickworkKDepth_free`).
-The sweep constant inside `Nmid` is `16 (q^{4k} + 1) g²` (`g = 4D − 2`), from Eisert Lemma 4.2 via the quantum
-Jensen–Shannon divergence and Virosztek's metric theorem. -/
+The sweep constant inside `Nmid` is `4 (5 + (104/5) k ln q) g²` (`g = 4D − 2`), from Eisert Lemma 4.2 via the quantum
+Jensen–Shannon divergence, Virosztek's metric theorem and the logarithmic comparison `D ≤ (10 + (52/5) ln c) JS` for
+`ρ ≤ c σ` (`Rqc.Drel_le_log_mul_qjs`). -/
 theorem brickworkKDepth_ofMixedInputs (L D q k T M : ℕ) (σ : ℕ → Fin D × Fin 2) (S : Fin M → Edge (L ^ D)) (κ ε Δ : ℝ)
     (hD : 1 ≤ D) (hL : 2 ≤ L) (hq : 2 ≤ q) (hk : 3 ≤ k) (hκ : 136 ≤ κ) (hε0 : 0 < ε) (hε1 : ε ≤ 1)
     (hΔ : 0 < Δ) (hgap : PathGapGe q k Δ) (hin : MixedInputs L D q k Δ (etaMid L D q k))
@@ -95,8 +98,8 @@ theorem brickworkKDepth_ofMixedInputs (L D q k T M : ℕ) (σ : ℕ → Fin D ×
 `ε_L = kEpsL κ ε k (etaMid L D q k)`) in a brick order has strong `k`-error at most `ε`. The only hypotheses besides
 the arithmetic conditions on `D, L, q, k, κ, ε` are `0 < Δ` and `PathGapGe q k Δ`: `Δ` is a lower bound on the gap
 of the path Hamiltonian for paths of ALL lengths, not just long ones. The sweep constant inside `Nmid` is
-`16 (q^{4k} + 1) g²` (`g = 4D − 2`), from Eisert Lemma 4.2 via the quantum Jensen–Shannon divergence and Virosztek's
-metric theorem. -/
+`4 (5 + (104/5) k ln q) g²` (`g = 4D − 2`), from Eisert Lemma 4.2 via the quantum Jensen–Shannon divergence, Virosztek's
+metric theorem and the logarithmic comparison `D ≤ (10 + (52/5) ln c) JS` for `ρ ≤ c σ` (`Rqc.Drel_le_log_mul_qjs`). -/
 theorem brickworkKSweeps_free (L D q k s M : ℕ) (σ : ℕ → Fin D × Fin 2) (S : Fin M → Edge (L ^ D)) (κ ε Δ : ℝ)
     (hD : 1 ≤ D) (hL : 2 ≤ L) (hq : 2 ≤ q) (hk : 3 ≤ k) (hκ : 136 ≤ κ) (hε0 : 0 < ε) (hε1 : ε ≤ 1)
     (hΔ : 0 < Δ) (hgap : PathGapGe q k Δ)
@@ -113,8 +116,8 @@ depth `T ≥ (k − 1)(156 D³ L + 194 D log(L^{2D}/ε_L) + 1024 D) + 2D(k − 2
 `ε_L = kEpsL κ ε k (etaMid L D q k)`) in a brick order has strong `k`-error at most `ε`. The only hypotheses besides
 the arithmetic conditions on `D, L, q, k, κ, ε` are `0 < Δ` and `PathGapGe q k Δ`: `Δ` is a lower bound on the gap
 of the path Hamiltonian for paths of ALL lengths, not just long ones. The sweep constant inside `Nmid` is
-`16 (q^{4k} + 1) g²` (`g = 4D − 2`), from Eisert Lemma 4.2 via the quantum Jensen–Shannon divergence and Virosztek's
-metric theorem. -/
+`4 (5 + (104/5) k ln q) g²` (`g = 4D − 2`), from Eisert Lemma 4.2 via the quantum Jensen–Shannon divergence, Virosztek's
+metric theorem and the logarithmic comparison `D ≤ (10 + (52/5) ln c) JS` for `ρ ≤ c σ` (`Rqc.Drel_le_log_mul_qjs`). -/
 theorem brickworkKDepth_free (L D q k T M : ℕ) (σ : ℕ → Fin D × Fin 2) (S : Fin M → Edge (L ^ D)) (κ ε Δ : ℝ)
     (hD : 1 ≤ D) (hL : 2 ≤ L) (hq : 2 ≤ q) (hk : 3 ≤ k) (hκ : 136 ≤ κ) (hε0 : 0 < ε) (hε1 : ε ≤ 1)
     (hΔ : 0 < Δ) (hgap : PathGapGe q k Δ)
@@ -152,8 +155,9 @@ theorem brickworkKDepth_of_le_pathGap (L D q k T M : ℕ) (σ : ℕ → Fin D ×
 `0 < pathGap q k`, brickwork of `s ≥ (k − 1)(78 D² L + 97 log(L^{2D}/ε_L) + 512) + (k − 2) Nmid(pathGap q k, θ)`
 sweeps (`θ = kTheta κ ε k`, `ε_L = kEpsL κ ε k (etaMid L D q k)`) in a brick order has strong `k`-error at most `ε`.
 `pathGap q k` is the largest `Δ` with `PathGapGe q k Δ` (paths of ALL lengths `b ≥ 2`, all orders `1 ≤ r ≤ k`); its
-positivity is assumed, not proved. The sweep constant inside `Nmid` is `16 (q^{4k} + 1) g²` (`g = 4D − 2`), from Eisert
-Lemma 4.2 via the quantum Jensen–Shannon divergence and Virosztek's metric theorem. -/
+positivity is assumed, not proved. The sweep constant inside `Nmid` is `4 (5 + (104/5) k ln q) g²` (`g = 4D − 2`), from
+Eisert Lemma 4.2 via the quantum Jensen–Shannon divergence, Virosztek's metric theorem and the logarithmic comparison
+`D ≤ (10 + (52/5) ln c) JS` for `ρ ≤ c σ` (`Rqc.Drel_le_log_mul_qjs`). -/
 theorem brickworkKSweeps_pathGap (L D q k s M : ℕ) (σ : ℕ → Fin D × Fin 2) (S : Fin M → Edge (L ^ D)) (κ ε : ℝ)
     (hD : 1 ≤ D) (hL : 2 ≤ L) (hq : 2 ≤ q) (hk : 3 ≤ k) (hκ : 136 ≤ κ) (hε0 : 0 < ε) (hε1 : ε ≤ 1)
     (hgap : 0 < pathGap q k)
@@ -169,8 +173,9 @@ theorem brickworkKSweeps_pathGap (L D q k s M : ℕ) (σ : ℕ → Fin D × Fin 
 `0 < pathGap q k`, brickwork of depth `T ≥ (k − 1)(156 D³ L + 194 D log(L^{2D}/ε_L) + 1024 D) + 2D(k − 2)
 Nmid(pathGap q k, θ)` (`θ = kTheta κ ε k`, `ε_L = kEpsL κ ε k (etaMid L D q k)`) in a brick order has strong
 `k`-error at most `ε`. `pathGap q k` is the largest `Δ` with `PathGapGe q k Δ` (paths of ALL lengths `b ≥ 2`, all
-orders `1 ≤ r ≤ k`); its positivity is assumed, not proved. The sweep constant inside `Nmid` is `16 (q^{4k} + 1) g²`
-(`g = 4D − 2`), from Eisert Lemma 4.2 via the quantum Jensen–Shannon divergence and Virosztek's metric theorem. -/
+orders `1 ≤ r ≤ k`); its positivity is assumed, not proved. The sweep constant inside `Nmid` is
+`4 (5 + (104/5) k ln q) g²` (`g = 4D − 2`), from Eisert Lemma 4.2 via the quantum Jensen–Shannon divergence, Virosztek's
+metric theorem and the logarithmic comparison `D ≤ (10 + (52/5) ln c) JS` for `ρ ≤ c σ` (`Rqc.Drel_le_log_mul_qjs`). -/
 theorem brickworkKDepth_pathGap (L D q k T M : ℕ) (σ : ℕ → Fin D × Fin 2) (S : Fin M → Edge (L ^ D)) (κ ε : ℝ)
     (hD : 1 ≤ D) (hL : 2 ≤ L) (hq : 2 ≤ q) (hk : 3 ≤ k) (hκ : 136 ≤ κ) (hε0 : 0 < ε) (hε1 : ε ≤ 1)
     (hgap : 0 < pathGap q k)

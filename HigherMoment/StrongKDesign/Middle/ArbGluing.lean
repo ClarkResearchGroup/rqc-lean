@@ -19,7 +19,7 @@ here the snake is replaced by an arbitrary order `v : Fin n ≃ Fin n` of the si
 * **`Drel_haarCE_le_sum_blocksV_arbEll`**: the same with `ℓ = arbEll n q k θ` and error `midTmin k θ / 16`;
 * `Drel_latFwdCE_le_sum_blocksV`, `Drel_latConjCE_le_sum_blocksV`: gluing of the forward and conjugate twirls;
 * **`Drel_latIndepCE_le_sum_blocksV`**: gluing of the independent twirl,
-  `D(ρ‖Fρ) ≤ 2 Σ_i D(ρ‖F_{B_i} ρ) + midTmin k θ / 8`.
+  `D(ρ‖Fρ) ≤ Σ_i D(ρ‖F_{B_i} ρ) + midTmin k θ / 8`.
 -/
 
 open Matrix
@@ -279,14 +279,16 @@ variable {k : ℕ} {θ : ℝ}
 
 /-- **Gluing of the independent twirl along `v`** (Eisert (5.17), first line, additive form): on a large system
 (`2 arbEll ≤ n`), for `p + p' ≤ k` and every `ρ ≻ 0` of trace one,
-`D(ρ‖Fρ) ≤ 2 Σ_{i < n/ℓ − 1} D(ρ‖F_{B_i} ρ) + midTmin k θ / 8`, `ℓ = arbEll n q k θ`, `F = latIndepCE univ`,
-`F_{B_i} = latIndepCE (blockSitesV v ℓ i)`. -/
+`D(ρ‖Fρ) ≤ Σ_{i < n/ℓ − 1} D(ρ‖F_{B_i} ρ) + midTmin k θ / 8`, `ℓ = arbEll n q k θ`, `F = latIndepCE univ`,
+`F_{B_i} = latIndepCE (blockSitesV v ℓ i)`. The proof is that of `Drel_latIndepCE_le_sum_blocks`
+(`Middle/IndepGlue.lean`): the two per-block terms combine to `D(ρ‖F_{B_i} ρ)` by absorption, data processing
+under `F⁻` and the chain rule for `F⁻_{B_i}`. -/
 theorem Drel_latIndepCE_le_sum_blocksV (v : Fin n ≃ Fin n) (hq : 2 ≤ q) (hk : 1 ≤ k) (hn2 : 2 ≤ n)
     (hθ : 0 < θ) (hθ2 : θ ≤ 1 / 2) (hn : 2 * arbEll n q k θ ≤ n) {p p' : ℕ} (hpk : p + p' ≤ k)
     {α : Type*} [Fintype α] [DecidableEq α]
     {ρ : Matrix (PReg n q p p' × α) (PReg n q p p' × α) ℂ} (hρ : ρ.PosDef) (htr : ρ.trace.re = 1) :
     Rqc.Drel ρ (latIndepCE p p' α Finset.univ ρ) ≤
-      2 * ∑ i : Fin (n / arbEll n q k θ - 1),
+      ∑ i : Fin (n / arbEll n q k θ - 1),
         Rqc.Drel ρ (latIndepCE p p' α (blockSitesV v (arbEll n q k θ) i) ρ) + midTmin k θ / 8 := by
   have hG := isCondExp_latConjCE (n := n) (q := q) p p' α Finset.univ
   have hGρ : (latConjCE p p' α Finset.univ ρ).PosDef := hG.posDef hρ
@@ -300,22 +302,28 @@ theorem Drel_latIndepCE_le_sum_blocksV (v : Fin n ≃ Fin n) (hq : 2 ≤ q) (hk 
     exact hG.Drel_chain' ρ (latFwdCE p p' α Finset.univ ρ)
   -- forward gluing on the state `F⁻ρ`
   have hB := Drel_latFwdCE_le_sum_blocksV p p' α v hq hk hn2 hθ hθ2 hn (by omega) hGρ hGtr
-  -- data processing under `F⁻`
-  have hC : ∀ i : Fin (n / arbEll n q k θ - 1),
-      Rqc.Drel (latConjCE p p' α Finset.univ ρ)
-        (latFwdCE p p' α (blockSitesV v (arbEll n q k θ) i) (latConjCE p p' α Finset.univ ρ)) ≤
-        Rqc.Drel ρ (latIndepCE p p' α (blockSitesV v (arbEll n q k θ) i) ρ) := fun i => by
-    rw [latFwdCE_latConjCE_comm]
-    exact (hG.Drel_le hρ ((isCondExp_latFwdCE p p' α _).posDef hρ)).trans
-      (Drel_latFwdCE_le_latIndepCE _ hρ htr)
   -- conjugate gluing
   have hE := Drel_latConjCE_le_sum_blocksV p p' α v hq hk hn2 hθ hθ2 hn (by omega) hρ htr
-  have hE' : ∀ i : Fin (n / arbEll n q k θ - 1),
+  -- per block: `D(F⁻ρ‖F⁺_i F⁻ρ) + D(ρ‖F⁻_i ρ) ≤ D(ρ‖F_i ρ)`
+  have hC : ∀ i : Fin (n / arbEll n q k θ - 1),
+      Rqc.Drel (latConjCE p p' α Finset.univ ρ)
+        (latFwdCE p p' α (blockSitesV v (arbEll n q k θ) i) (latConjCE p p' α Finset.univ ρ)) +
       Rqc.Drel ρ (latConjCE p p' α (blockSitesV v (arbEll n q k θ) i) ρ) ≤
-        Rqc.Drel ρ (latIndepCE p p' α (blockSitesV v (arbEll n q k θ) i) ρ) := fun i =>
-    Drel_latConjCE_le_latIndepCE _ hρ htr
+        Rqc.Drel ρ (latIndepCE p p' α (blockSitesV v (arbEll n q k θ) i) ρ) := fun i => by
+    set Bi := blockSitesV v (arbEll n q k θ) i
+    have hGi := isCondExp_latConjCE (n := n) (q := q) p p' α Bi
+    have hFi := isCondExp_latFwdCE (n := n) (q := q) p p' α Bi
+    have h1 : Rqc.Drel (latConjCE p p' α Finset.univ ρ) (latFwdCE p p' α Bi (latConjCE p p' α Finset.univ ρ)) =
+        Rqc.Drel (latConjCE p p' α Finset.univ (latConjCE p p' α Bi ρ))
+          (latConjCE p p' α Finset.univ (latConjCE p p' α Bi (latFwdCE p p' α Bi ρ))) := by
+      rw [latFwdCE_latConjCE_comm, latConjCE_univ_latConjCE, latConjCE_univ_latConjCE]
+    have h2 := hG.Drel_le (hGi.posDef hρ) (hGi.posDef (hFi.posDef hρ))
+    have h3 := hGi.Drel_chain' ρ (latFwdCE p p' α Bi ρ)
+    have e : latIndepCE p p' α Bi ρ = latConjCE p p' α Bi (latFwdCE p p' α Bi ρ) := rfl
+    rw [e, h3, h1]
+    linarith
   have s1 := Finset.sum_le_sum fun i (_ : i ∈ Finset.univ) => hC i
-  have s2 := Finset.sum_le_sum fun i (_ : i ∈ Finset.univ) => hE' i
+  rw [Finset.sum_add_distrib] at s1
   rw [hA]
   linarith
 

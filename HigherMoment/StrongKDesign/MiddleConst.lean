@@ -1,3 +1,4 @@
+import Mathlib.Analysis.Complex.ExponentialBounds
 import StrongKDesign.MiddleConstStatement
 
 /-!
@@ -15,16 +16,16 @@ short paths included). All logarithms are natural.
 * `midG D = 4D − 2` (gate overlap of a brickwork sweep), `midJ k = k / 2` (pair-removal levels);
 * `midT θ = 2θ²` (entropy target, Pinsker), `midTmin k θ = midT θ / 4^{midJ k}`;
 * `midEll L D q k θ = ⌈log_q (64 k² n / tmin)⌉₊` (tile length ℓ);
-* `midKblk = (32 k ℓ log q + 8)/Δ + 4` (block coefficient for blocks of at most `4ℓ` sites);
-* `midPsweep D q k = 16 (q^{4k} + 1) g²` (entropy produced per sweep, Eisert Lemma 4.2);
-* `midA0 = midKblk · midPsweep`, `midA = 16 midA0` (sweep rates);
+* `midKblk = (12 k ℓ log q + 3)/Δ + 4` (block coefficient for blocks of at most `3ℓ` sites);
+* `midPsweep D q k = 4 (5 + (104/5) k log q) g²` (entropy produced per sweep, Eisert Lemma 4.2);
+* `midA0 = midKblk · midPsweep`, `midA = 2 midA0` (sweep rates);
 * `midLam = log(4 k n log q / tmin)`;
 * `midNord = ⌈(1 + midA) midLam⌉₊`, `midNq = ⌈(1 + midA0) midLam⌉₊`;
 * **`Nmid L D q k Δ θ = midNord + midJ k · midNq`** and **`etaMid L D q k θ = θ⁴ / (64 · 4^k k³ n log q)`**, the
   `N` and `η` of `MiddleBrickwork`.
 
-The rate `midA = 16 midA0` keeps slack: the additive gluing route of the roadmap (§1(b)) needs only `2 midA0`
-(each path edge lies in at most two blocks, gluing factor 1).
+The rate `midA = 2 midA0` is what the additive gluing route of the roadmap (§1(b)) needs in the ordinary and in the
+`Q` sector (each path edge lies in at most two blocks, gluing factor 1).
 
 ## Main results
 
@@ -34,13 +35,14 @@ For `2 ≤ q`, `1 ≤ k`, `2 ≤ L`, `1 ≤ D`, `0 < θ ≤ 1/2`, `0 < Δ`:
 * `le_pow_midEll`: `64 k² n / tmin ≤ q^ℓ`; hence `one_le_midEll`, `two_mul_sq_le_pow_midEll` (`2k² ≤ q^ℓ`, SHH's
   condition) and `mul_le_midTmin_mul_pow_midEll` (`64 k² n ≤ tmin q^ℓ`, the size condition for the gluing error);
 * `blockCoeff_le_midKblk`: the coefficient `(4/M) max(1, ⌈log(4C)/(2 log(1/λ))⌉)` of the block factorisation
-  (`Rqc.Drel_groupTwirl_le_avg_blockK`, `M = b − 1` path edges) is at most `midKblk` whenever `2 ≤ b ≤ 4ℓ`,
+  (`Rqc.Drel_groupTwirl_le_avg_blockK`, `M = b − 1` path edges) is at most `midKblk` whenever `2 ≤ b ≤ 3ℓ`,
   `r ≤ k`, `0 ≤ λ ≤ 1 − Δ/M` and `1 ≤ C ≤ q^{2rb}`;
-* `sweepConstJS_le_midPsweep`: `16 (c + 1) g² ≤ midPsweep` for `c ≤ q^{4k}` (`g = midG D`);
+* `sweepConstJSLog_le_midPsweep`: `4 (5 + (26/5) log c) g² ≤ midPsweep` for `1 ≤ c ≤ q^{4k}` (`g = midG D`);
 * `le_midNord`, `le_midNq`, `midNord_le_Nmid`, `midNq_le_Nmid`.
 
-The sweep constant `midPsweep` is `16 (q^{4k} + 1) g²` (`g = 4D − 2`), from Eisert Lemma 4.2 via the quantum
-Jensen–Shannon divergence and Virosztek's metric theorem.
+The sweep constant `midPsweep` is `4 (5 + (104/5) k ln q) g²` (`g = 4D − 2`), from Eisert Lemma 4.2 via the quantum
+Jensen–Shannon divergence, Virosztek's metric theorem and the logarithmic comparison `D ≤ (10 + (52/5) ln c) JS` for
+`ρ ≤ c σ` (`Rqc.Drel_le_log_mul_qjs`).
 -/
 
 noncomputable section
@@ -153,13 +155,18 @@ theorem midLam_pos (hq : 2 ≤ q) (hk : 1 ≤ k) (hL : 2 ≤ L) (hD : 1 ≤ D) (
 theorem midKblk_ge_four (hq : 2 ≤ q) (hΔ : 0 < Δ) : 4 ≤ midKblk L D q k Δ θ := by
   unfold midKblk
   have hlq := (log_q_pos hq).le
-  have h1 : 0 ≤ 32 * (k : ℝ) * (midEll L D q k θ : ℝ) := by positivity
-  have h2 : 0 ≤ 32 * (k : ℝ) * (midEll L D q k θ : ℝ) * Real.log q := mul_nonneg h1 hlq
-  have : 0 ≤ (32 * (k : ℝ) * (midEll L D q k θ : ℝ) * Real.log q + 8) / Δ :=
+  have h1 : 0 ≤ 12 * (k : ℝ) * (midEll L D q k θ : ℝ) := by positivity
+  have h2 : 0 ≤ 12 * (k : ℝ) * (midEll L D q k θ : ℝ) * Real.log q := mul_nonneg h1 hlq
+  have : 0 ≤ (12 * (k : ℝ) * (midEll L D q k θ : ℝ) * Real.log q + 3) / Δ :=
     div_nonneg (by linarith) hΔ.le
   linarith
 
-theorem midPsweep_nonneg : 0 ≤ midPsweep D q k := by unfold midPsweep; positivity
+theorem midPsweep_nonneg : 0 ≤ midPsweep D q k := by
+  unfold midPsweep
+  have hlq : 0 ≤ Real.log q := Real.log_natCast_nonneg q
+  have hkl : 0 ≤ 104 / 5 * (k : ℝ) * Real.log q := mul_nonneg (by positivity) hlq
+  have h2 : (0 : ℝ) ≤ (midG D : ℝ) ^ 2 := by positivity
+  exact mul_nonneg (by linarith) h2
 
 theorem midA0_nonneg (hq : 2 ≤ q) (hΔ : 0 < Δ) : 0 ≤ midA0 L D q k Δ θ :=
   mul_nonneg (by linarith [midKblk_ge_four (L := L) (D := D) (k := k) (θ := θ) hq hΔ]) midPsweep_nonneg
@@ -167,32 +174,40 @@ theorem midA0_nonneg (hq : 2 ≤ q) (hΔ : 0 < Δ) : 0 ≤ midA0 L D q k Δ θ :
 theorem midA0_le_midA (hq : 2 ≤ q) (hΔ : 0 < Δ) : midA0 L D q k Δ θ ≤ midA L D q k Δ θ := by
   unfold midA; linarith [midA0_nonneg (L := L) (D := D) (k := k) (θ := θ) hq hΔ]
 
-theorem two_mul_midA0_le_midA (hq : 2 ≤ q) (hΔ : 0 < Δ) : 2 * midA0 L D q k Δ θ ≤ midA L D q k Δ θ := by
-  unfold midA; linarith [midA0_nonneg (L := L) (D := D) (k := k) (θ := θ) hq hΔ]
+/-- `midA = 2 midA0` (an equality by definition, stated as the inequality the recursions use). -/
+theorem two_mul_midA0_le_midA : 2 * midA0 L D q k Δ θ ≤ midA L D q k Δ θ := by
+  unfold midA; exact le_rfl
 
-/-- The sweep constant `16 (c + 1) g²` (`sweepConstJS`) with `g = 4D − 2` and an index `c ≤ q^{4k}` is at most
-`midPsweep`. The constant comes from Eisert Lemma 4.2 via the quantum Jensen–Shannon divergence and Virosztek's metric
-theorem. -/
-theorem sweepConstJS_le_midPsweep {c : ℝ} (hc : c ≤ (q : ℝ) ^ (4 * k)) :
-    16 * (c + 1) * (midG D : ℝ) ^ 2 ≤ midPsweep D q k := by
+/-- The sweep constant `4 (5 + (26/5) log c) g²` (`sweepConstJSLog`) with `g = 4D − 2` and an index constant
+`1 ≤ c ≤ q^{4k}` is at most `midPsweep = 4 (5 + (104/5) k log q) g²` (it is increasing in `c`, and
+`log q^{4k} = 4 k log q`). The constant comes from Eisert Lemma 4.2 via the quantum Jensen–Shannon divergence,
+Virosztek's metric theorem and the logarithmic comparison `D ≤ (10 + (52/5) ln c) JS` for `ρ ≤ c σ`
+(`Rqc.Drel_le_log_mul_qjs`). -/
+theorem sweepConstJSLog_le_midPsweep {c : ℝ} (hc1 : 1 ≤ c) (hc : c ≤ (q : ℝ) ^ (4 * k)) :
+    4 * (5 + 26 / 5 * Real.log c) * (midG D : ℝ) ^ 2 ≤ midPsweep D q k := by
   unfold midPsweep
   have h2 : (0 : ℝ) ≤ (midG D : ℝ) ^ 2 := by positivity
+  have hlog : Real.log c ≤ 4 * (k : ℝ) * Real.log q := by
+    have h := Real.log_le_log (by linarith) hc
+    rw [Real.log_pow] at h
+    push_cast at h
+    exact h
   exact mul_le_mul_of_nonneg_right (by linarith) h2
 
 /-- The coefficient `(4/M) · max(1, ⌈log(4C) / (2 log(1/λ))⌉₊)` of the block factorisation
 (`Rqc.blockK`, `Rqc.Drel_groupTwirl_le_avg_blockK`) on a path block of `b` sites (`M = b − 1` edges) is at most
-`midKblk`, when `2 ≤ b ≤ 4ℓ`, `r ≤ k`, the averaged edge channel contracts by `0 ≤ λ ≤ 1 − Δ/M` (path gap `Δ`), and
+`midKblk`, when `2 ≤ b ≤ 3ℓ`, `r ≤ k`, the averaged edge channel contracts by `0 ≤ λ ≤ 1 − Δ/M` (path gap `Δ`), and
 `1 ≤ C ≤ q^{2rb}` (index of the block twirl). -/
 theorem blockCoeff_le_midKblk (hq : 2 ≤ q) (hΔ : 0 < Δ) {b r : ℕ} (hb2 : 2 ≤ b)
-    (hb : b ≤ 4 * midEll L D q k θ) (hr : r ≤ k) {lam C : ℝ} (hlam0 : 0 ≤ lam)
+    (hb : b ≤ 3 * midEll L D q k θ) (hr : r ≤ k) {lam C : ℝ} (hlam0 : 0 ≤ lam)
     (hlam : lam ≤ 1 - Δ / ((b - 1 : ℕ) : ℝ)) (hC1 : 1 ≤ C) (hC : C ≤ (q : ℝ) ^ (2 * r * b)) :
     4 * ((max 1 ⌈Real.log (4 * C) / (2 * Real.log (1 / lam))⌉₊ : ℕ) : ℝ) / ((b - 1 : ℕ) : ℝ)
       ≤ midKblk L D q k Δ θ := by
-  show _ ≤ (32 * (k : ℝ) * (midEll L D q k θ : ℝ) * Real.log q + 8) / Δ + 4
+  show _ ≤ (12 * (k : ℝ) * (midEll L D q k θ : ℝ) * Real.log q + 3) / Δ + 4
   have hM : (1 : ℝ) ≤ ((b - 1 : ℕ) : ℝ) := by exact_mod_cast (by omega : 1 ≤ b - 1)
-  have hrb : 2 * r * b ≤ 8 * k * midEll L D q k θ := by
-    calc 2 * r * b ≤ 2 * k * (4 * midEll L D q k θ) := Nat.mul_le_mul (Nat.mul_le_mul_left 2 hr) hb
-      _ = 8 * k * midEll L D q k θ := by ring
+  have hrb : 2 * r * b ≤ 6 * k * midEll L D q k θ := by
+    calc 2 * r * b ≤ 2 * k * (3 * midEll L D q k θ) := Nat.mul_le_mul (Nat.mul_le_mul_left 2 hr) hb
+      _ = 6 * k * midEll L D q k θ := by ring
   generalize ((b - 1 : ℕ) : ℝ) = M at hlam hM ⊢
   generalize midEll L D q k θ = ℓ at hrb ⊢
   have hM0 : 0 < M := by linarith
@@ -200,14 +215,16 @@ theorem blockCoeff_le_midKblk (hq : 2 ≤ q) (hΔ : 0 < Δ) {b r : ℕ} (hb2 : 2
   have hq0 : (0 : ℝ) < q := by exact_mod_cast (by omega : 0 < q)
   have h4C : 0 < 4 * C := by linarith
   have hlog4C0 : 0 ≤ Real.log (4 * C) := Real.log_nonneg (by linarith)
-  have hlog4C : Real.log (4 * C) ≤ 3 + 8 * (k : ℝ) * (ℓ : ℝ) * Real.log q := by
+  have hlog4C : Real.log (4 * C) ≤ 3 / 2 + 6 * (k : ℝ) * (ℓ : ℝ) * Real.log q := by
     have h1 : Real.log (4 * C) ≤ Real.log (4 * (q : ℝ) ^ (2 * r * b)) := Real.log_le_log h4C (by linarith)
     rw [Real.log_mul (by norm_num) (pow_pos hq0 _).ne', Real.log_pow] at h1
-    have h2 : Real.log 4 ≤ 3 := by
-      have := Real.log_le_sub_one_of_pos (show (0 : ℝ) < 4 by norm_num)
+    have h2 : Real.log 4 ≤ 3 / 2 := by
+      have h2 := Real.log_two_lt_d9
+      have : Real.log 4 = 2 * Real.log 2 := by
+        rw [show (4 : ℝ) = 2 ^ 2 by norm_num, Real.log_pow]; push_cast; ring
       linarith
-    have h3 : ((2 * r * b : ℕ) : ℝ) ≤ 8 * (k : ℝ) * (ℓ : ℝ) := by exact_mod_cast hrb
-    have h4 : ((2 * r * b : ℕ) : ℝ) * Real.log q ≤ 8 * (k : ℝ) * (ℓ : ℝ) * Real.log q :=
+    have h3 : ((2 * r * b : ℕ) : ℝ) ≤ 6 * (k : ℝ) * (ℓ : ℝ) := by exact_mod_cast hrb
+    have h4 : ((2 * r * b : ℕ) : ℝ) * Real.log q ≤ 6 * (k : ℝ) * (ℓ : ℝ) * Real.log q :=
       mul_le_mul_of_nonneg_right h3 hlogq
     linarith
   have hΔM0 : 0 < Δ / M := div_pos hΔ hM0
@@ -247,9 +264,9 @@ theorem blockCoeff_le_midKblk (hq : 2 ≤ q) (hΔ : 0 < Δ) {b r : ℕ} (hb2 : 2
       ≤ 4 * (1 + Real.log (4 * C) * M / (2 * Δ)) / M :=
         div_le_div_of_nonneg_right (by linarith) hM0.le
     _ = 4 / M + 2 * Real.log (4 * C) / Δ := by field_simp; ring
-    _ ≤ (32 * (k : ℝ) * (ℓ : ℝ) * Real.log q + 8) / Δ + 4 := by
+    _ ≤ (12 * (k : ℝ) * (ℓ : ℝ) * Real.log q + 3) / Δ + 4 := by
         have h1 : 4 / M ≤ 4 := div_le_self (by norm_num) hM
-        have h2 : 2 * Real.log (4 * C) / Δ ≤ (32 * (k : ℝ) * (ℓ : ℝ) * Real.log q + 8) / Δ :=
+        have h2 : 2 * Real.log (4 * C) / Δ ≤ (12 * (k : ℝ) * (ℓ : ℝ) * Real.log q + 3) / Δ :=
           div_le_div_of_nonneg_right (by linarith) hΔ.le
         linarith
 

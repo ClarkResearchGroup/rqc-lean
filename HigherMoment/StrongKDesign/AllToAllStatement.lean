@@ -41,8 +41,9 @@ gates, interleaved `L M L ⋯ L`, and each block into windows of `τ = a2aTau n 
 To leading order (read off the definitions, with `a = ⌈log(128 n)⌉`, `Λ ≈ log n + 2^(k−2) log(2κ/ε)` and
 `log(1/ε_L) ≈ log n + 2^(k−1) log(2κ/ε)` for `η = etaArb n q k`), the `L` blocks need about
 `(k − 1) · 4/log((q+1)²/(4q)) · n a · log(n/ε_L)` gates and the `M` blocks about
-`(k − 2) · 2 n a · Narb(θ)` gates, with `Narb(θ) ≈ (16 + k/2) · 3 · 32 · 16 · 4096 · k² q^{4k} log q · a² Λ² / Δ²`.
-So `a2aDepth = O(k⁴ q^{4k} log q · n log³ n · (log n + 2^k log(κ/ε))² / Δ²)`.
+`(k − 2) · 2 n a · Narb(θ)` gates, with
+`Narb(θ) ≈ (2 + k/2) · 2 · 12 · 16 · 1024 · k² log q · (5 + (104/5) k log q) · a² Λ² / Δ²`.
+So `a2aDepth = O(k⁵ log² q · n log³ n · (log n + 2^k log(κ/ε))² / Δ²)`.
 
 ## Main definitions
 

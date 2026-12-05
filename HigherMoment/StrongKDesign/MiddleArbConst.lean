@@ -6,14 +6,13 @@ import StrongKDesign.MiddleArbConstStatement
 
 The definitions are in the audit-surface file `StrongKDesign/MiddleArbConstStatement.lean`. They are the brickwork
 constants of `StrongKDesign/MiddleConstStatement.lean` at `L = n`, `D = 1`, except for the sweep factor
-`arbPsweep q k g` (overlap `g` in place of `4D − 2`) and the extra comparison factor `3 arbK4` in the rates.
+`arbPsweep q k g` (overlap `g` in place of `4D − 2`) and the extra comparison factor `2 arbK4` in the rates.
 
 ## Main results
 
 * bridges `arbEll_eq`, `arbKblk_eq`, `arbLam_eq`, `etaArb_eq` to the brickwork constants at `L = n`, `D = 1`;
 * `one_le_arbEll`, `two_mul_sq_le_pow_arbEll`, `arbLam_pos`, `etaArb_pos`;
-* `arbKblk_ge_four`, `arbK4_ge_four`, `arbPsweep_nonneg`, `arbA0_nonneg`, `arbA0_le_arbA`, `two_mul_arbA0_le_arbA`,
-  `four_mul_arbA0_le_arbA`;
+* `arbKblk_ge_four`, `arbK4_ge_four`, `arbPsweep_nonneg`, `arbA0_nonneg`, `arbA0_le_arbA`, `two_mul_arbA0_le_arbA`;
 * `le_arbNord`, `le_arbNq`, `arbNord_le_Narb`, `arbNq_le_Narb`, `one_le_arbNord`.
 -/
 
@@ -61,24 +60,27 @@ theorem arbK4_ge_four (hq : 1 ≤ q) (hΔ : 0 < Δ) : 4 ≤ arbK4 q k Δ := by
   have : 0 ≤ (2 * Real.log 4 + 16 * (k : ℝ) * Real.log q) / Δ := div_nonneg (by linarith) hΔ.le
   linarith
 
-theorem arbPsweep_nonneg : 0 ≤ arbPsweep q k g := by unfold arbPsweep; positivity
+theorem arbPsweep_nonneg : 0 ≤ arbPsweep q k g := by
+  unfold arbPsweep
+  have hlq : 0 ≤ Real.log q := Real.log_natCast_nonneg q
+  have hkl : 0 ≤ 104 / 5 * (k : ℝ) * Real.log q := mul_nonneg (by positivity) hlq
+  have h2 : (0 : ℝ) ≤ (g : ℝ) ^ 2 := by positivity
+  exact mul_nonneg (by linarith) h2
 
 theorem arbA0_nonneg (hq : 2 ≤ q) (hΔ : 0 < Δ) : 0 ≤ arbA0 n q k g Δ θ := by
   unfold arbA0
   have h1 := arbKblk_ge_four (n := n) (k := k) (θ := θ) hq hΔ
   have h2 := arbK4_ge_four (k := k) (by omega : 1 ≤ q) hΔ
   have h3 := arbPsweep_nonneg (q := q) (k := k) (g := g)
-  have : 0 ≤ 3 * arbKblk n q k Δ θ * arbK4 q k Δ := by positivity
+  have : 0 ≤ 2 * arbKblk n q k Δ θ * arbK4 q k Δ := by positivity
   exact mul_nonneg this h3
 
 theorem arbA0_le_arbA (hq : 2 ≤ q) (hΔ : 0 < Δ) : arbA0 n q k g Δ θ ≤ arbA n q k g Δ θ := by
   unfold arbA; linarith [arbA0_nonneg (n := n) (k := k) (g := g) (θ := θ) hq hΔ]
 
-theorem two_mul_arbA0_le_arbA (hq : 2 ≤ q) (hΔ : 0 < Δ) : 2 * arbA0 n q k g Δ θ ≤ arbA n q k g Δ θ := by
-  unfold arbA; linarith [arbA0_nonneg (n := n) (k := k) (g := g) (θ := θ) hq hΔ]
-
-theorem four_mul_arbA0_le_arbA (hq : 2 ≤ q) (hΔ : 0 < Δ) : 4 * arbA0 n q k g Δ θ ≤ arbA n q k g Δ θ := by
-  unfold arbA; linarith [arbA0_nonneg (n := n) (k := k) (g := g) (θ := θ) hq hΔ]
+/-- `arbA = 2 arbA0` (an equality by definition, stated as the inequality the recursions use). -/
+theorem two_mul_arbA0_le_arbA : 2 * arbA0 n q k g Δ θ ≤ arbA n q k g Δ θ := by
+  unfold arbA; exact le_rfl
 
 theorem le_arbNord : (1 + arbA n q k g Δ θ) * arbLam n q k θ ≤ arbNord n q k g Δ θ := Nat.le_ceil _
 

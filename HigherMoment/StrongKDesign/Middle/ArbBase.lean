@@ -12,7 +12,7 @@ gates of `B` (`VPath`). Tiles, blocks and the coherence region are taken along `
 
 * `vEdge v j`: the virtual pair `(v j, v (j + 1))`; `pathSitesV v a b`: the sites at positions `[a, b)` of `v`;
   `blockSitesV v ℓ i`: tiles `i` and `i + 1` of `v`; `vInterval v a b`: positions `[a, a + b)` as a block;
-* `VPath B`: a virtual order of the window `B` with paths of 2–4 sites and congestion at most 3;
+* `VPath B`: a virtual order of the window `B` with paths of 2–4 sites and congestion at most 2;
 * `SweepSeq n g`: a sequence of `g`-sweeps with extra gates, and `SweepSeq.list`;
 * `CohLeR`: Lemma 6.2 hypothesis form with the region as a parameter;
 * `WinBound`, `WinBlk`, `WinCoh`: per-window bounds.
@@ -63,7 +63,7 @@ def vInterval (v : Fin n ≃ Fin n) (a b : ℕ) (h : a + b ≤ n) : Fin b ↪ Fi
     exact Fin.ext (by simpa using this)⟩
 
 /-- A virtual path of the window `B`: an order `v` of the sites, for each consecutive pair a path of at most
-4 sites containing both, whose edges are gates of `B`, each gate used at most 3 times. -/
+4 sites containing both, whose edges are gates of `B`, each gate used at most 2 times. -/
 structure VPath (B : List (Edge n)) where
   v : Fin n ≃ Fin n
   len : Fin (n - 1) → ℕ
@@ -76,7 +76,7 @@ structure VPath (B : List (Edge n)) where
   gate : (j : Fin (n - 1)) → Fin (len j - 1) → Fin B.length
   gate_sym : ∀ j i, edgeSym (B.get (gate j i)) = edgeSym (blockEdge (seg j) i)
   cong : ∀ m : Fin B.length,
-    (Finset.univ.filter fun x : (Σ j : Fin (n - 1), Fin (len j - 1)) => gate x.1 x.2 = m).card ≤ 3
+    (Finset.univ.filter fun x : (Σ j : Fin (n - 1), Fin (len j - 1)) => gate x.1 x.2 = m).card ≤ 2
 
 theorem mem_pathSitesV_iff (v : Fin n ≃ Fin n) {a b : ℕ} (s : Fin n) :
     s ∈ pathSitesV v a b ↔ a ≤ (v.symm s).1 ∧ (v.symm s).1 < b := by

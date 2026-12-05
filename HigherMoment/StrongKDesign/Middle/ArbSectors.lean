@@ -225,7 +225,7 @@ theorem entropyLe_mixed_arb (hq : 2 ≤ q) (hk : 1 ≤ k) (hn2 : 2 ≤ n) (hθ :
     (hglueI : ∀ p p', p + p' ≤ k → ∀ (v : Fin n ≃ Fin n) (α : Type) [Fintype α] [DecidableEq α]
       (ρ : Matrix (PReg n q p p' × α) (PReg n q p p' × α) ℂ), ρ.PosDef → ρ.trace.re = 1 →
       Rqc.Drel ρ (latIndepCE p p' α Finset.univ ρ) ≤
-        2 * ∑ i : Fin (n / arbEll n q k θ - 1),
+        ∑ i : Fin (n / arbEll n q k θ - 1),
           Rqc.Drel ρ (latIndepCE p p' α (blockSitesV v (arbEll n q k θ) i) ρ) + midTmin k θ / 8)
     (hcoh : ∀ B : Finset (Fin n), B.card = 2 * arbEll n q k θ → ∀ (l : List (Edge n)) (r r' : ℕ),
       r + r' + 2 ≤ k → CohLeR n q r r' B (List.ofFn W ++ l) (midTmin k θ))

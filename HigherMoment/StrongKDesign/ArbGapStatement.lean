@@ -24,10 +24,10 @@ Lean.
 
 ## Scaling
 
-`Narb n q k g Δ θ` grows like `k³ g² q^{4k} log q · log²(kn/θ)/Δ²` for fixed `Δ`: the gap comparisons
-`arbKblk ≈ 32 k ℓ log q/Δ` (`ℓ ≈ log_q(k² n/θ)`) and `arbK4 ≈ 16 k log q/Δ` give `k² log(kn/θ) log q/Δ²`, the
-entropy produced per sweep gives `16 g² q^{4k}`, the rounds give one more `log(kn/θ)`, and the `k/2` pair-removal
-levels give one more `k`. The `L` blocks cost `k − 1` times the `k = 2` window count at accuracy `etaArb n q k θ`:
+`Narb n q k g Δ θ` grows like `k⁴ g² log² q · log²(kn/θ)/Δ²` for fixed `Δ`: the gap comparisons
+`arbKblk ≈ 12 k ℓ log q/Δ` (`ℓ ≈ log_q(k² n/θ)`) and `arbK4 ≈ 16 k log q/Δ` give `k² log(kn/θ) log q/Δ²`, the
+entropy produced per sweep gives `4 (5 + (104/5) k log q) g²`, the rounds give one more `log(kn/θ)`, and the `k/2`
+pair-removal levels give one more `k`. The `L` blocks cost `k − 1` times the `k = 2` window count at accuracy `etaArb n q k θ`:
 since `log(n/etaArb θ) = O(k + log(n/θ) + log log q)`, this is `3.11 n + O(k + log(n/θ) + log log q)` windows on a
 path (plus the `sameTypeCount` term) and `O((k + log(n/θ) + log log q)/h)` windows on an expander of expansion `h`.
 

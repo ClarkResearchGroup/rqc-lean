@@ -6,9 +6,9 @@ import StrongKDesign.Middle.QSector
 
 Roadmap `Notes/plans/ROADMAP_no_hypotheses.md`, wave 5 step 3; Eisert notes
 (`Notes/strong_designs_lattice_rewrite.pdf`) Prop. 5.4, first line of (5.17). The hypothesis `IndepGlue`
-(`Middle/QSector.lean`) asks for `D(ρ‖Fρ) ≤ 2 Σ_i D(ρ‖F_i ρ) + β` for the independent twirls `F` (all sites) and
+(`Middle/QSector.lean`) asks for `D(ρ‖Fρ) ≤ Σ_i D(ρ‖F_i ρ) + β` for the independent twirls `F` (all sites) and
 `F_i` (block `B_i`). Eisert proves the multiplicative form (coefficient 8) by applying Lemma 4.4 to `F` directly;
-here the additive form with coefficient 2 is derived from the ordinary-sector gluing, without any gluing of mixed
+here the additive form with coefficient 1 is derived from the ordinary-sector gluing, without any gluing of mixed
 twirls (Wave-3 audit, problem 1).
 
 **Lattice twirls.** On the register `PReg n q p p' × α` of the sector `(p, p')`, `latFwdCE B` twirls the `p` forward
@@ -23,9 +23,12 @@ Haar unitary on `B`. Each is an ordinary-sector region twirl read through a rela
 block `B_i`, and `F_i = F⁻_i F⁺_i`. Then
 * `D(ρ‖F⁻F⁺ρ) = D(ρ‖F⁻ρ) + D(F⁻ρ‖F⁺F⁻ρ)` (chain rule for the CE `F⁻`, and `F⁻F⁺ = F⁺F⁻`);
 * `D(F⁻ρ‖F⁺F⁻ρ) ≤ Σ_i D(F⁻ρ‖F⁺_i F⁻ρ) + midTmin/16` (forward gluing applied to the state `F⁻ρ`), and
-  `D(F⁻ρ‖F⁺_i F⁻ρ) = D(F⁻ρ‖F⁻F⁺_i ρ) ≤ D(ρ‖F⁺_i ρ)` (commutation, data processing under `F⁻`);
+  `F⁻ρ = F⁻(F⁻_i ρ)` and `F⁺_i F⁻ρ = F⁻F⁺_i ρ = F⁻(F_i ρ)` (absorption `F⁻F⁻_i = F⁻`, commutation), so
+  `D(F⁻ρ‖F⁺_i F⁻ρ) ≤ D(F⁻_i ρ‖F_i ρ)` (data processing under `F⁻`);
 * `D(ρ‖F⁻ρ) ≤ Σ_i D(ρ‖F⁻_i ρ) + midTmin/16` (conjugate gluing);
-* `D(ρ‖F^±_i ρ) ≤ D(ρ‖F_i ρ)` (chain rule for the CE `F^±_i` and `D ≥ 0`).
+* `D(ρ‖F⁻_i ρ) + D(F⁻_i ρ‖F_i ρ) = D(ρ‖F_i ρ)` (chain rule for the CE `F⁻_i`, `F_i = F⁻_i F⁺_i`).
+
+Adding the two block terms gives `D(ρ‖Fρ) ≤ Σ_i D(ρ‖F_i ρ) + error`, with coefficient 1.
 
 The error is `midTmin/16 + midTmin/16 = midTmin/8`, the value `QSector` requires.
 
@@ -47,7 +50,7 @@ the mixed bridge, one family at a time (`latFwdCE_eq_groupTwirl`, `coe_latFwdRep
 * `latFwdCE_latConjCE_comm`: forward and conjugate region twirls commute;
 * `Drel_latFwdCE_le_sum_blocks`, `Drel_latConjCE_le_sum_blocks`: the ordinary gluing for each family, error
   `midTmin/16`;
-* **`Drel_latIndepCE_le_sum_blocks`**: `D(ρ‖Fρ) ≤ 2 Σ_i D(ρ‖F_i ρ) + midTmin/8` for every `ρ ≻ 0` of trace one,
+* **`Drel_latIndepCE_le_sum_blocks`**: `D(ρ‖Fρ) ≤ Σ_i D(ρ‖F_i ρ) + midTmin/8` for every `ρ ≻ 0` of trace one,
   on a large system (`2 midEll ≤ L^D`), `p + p' ≤ k`;
 * **`indepGlue_of_bridges`**: `IndepGlue … (regionIndepCE e₀) (regionIndepCE ∘ e) (midTmin k θ / 8)`, given
   `IndepBridge` for the whole lattice and for each block.
@@ -285,15 +288,24 @@ theorem Drel_latConjCE_le_latIndepCE {n : ℕ} (B : Finset (Fin n))
     (by rw [hG.trace]; exact htr) (by rw [hG.trace, hF.trace]; exact htr)
   linarith
 
+/-- **Absorption**: the conjugate twirl of all sites absorbs the conjugate twirl of any region,
+`F⁻ (F⁻_B X) = F⁻ X`. -/
+theorem latConjCE_univ_latConjCE {n : ℕ} (B : Finset (Fin n))
+    (X : Matrix (PReg n q p p' × α) (PReg n q p p' × α) ℂ) :
+    latConjCE p p' α Finset.univ (latConjCE p p' α B X) = latConjCE p p' α Finset.univ X := by
+  unfold latConjCE
+  rw [pullMap_apply, pullMap_apply, pullMap_apply, submatrix_submatrix_symm, ← haarCE_eq_regionCE_univ,
+    haarCE_regionCE]
+
 /-- **Gluing of the independent twirl** (Eisert (5.17), first line, additive form): on a large system
 (`2 midEll ≤ n = L^D`), for `p + p' ≤ k` and every `ρ ≻ 0` of trace one,
-`D(ρ‖Fρ) ≤ 2 Σ_{i < n/ℓ − 1} D(ρ‖F_{B_i} ρ) + midTmin k θ / 8`, `ℓ = midEll L D q k θ`,
+`D(ρ‖Fρ) ≤ Σ_{i < n/ℓ − 1} D(ρ‖F_{B_i} ρ) + midTmin k θ / 8`, `ℓ = midEll L D q k θ`,
 `F = latIndepCE univ`, `F_{B_i} = latIndepCE (blockSites L D ℓ i)`. -/
 theorem Drel_latIndepCE_le_sum_blocks (hq : 2 ≤ q) (hk : 1 ≤ k) (hL : 2 ≤ L) (hD : 1 ≤ D) (hθ : 0 < θ)
     (hθ2 : θ ≤ 1 / 2) (hn : 2 * midEll L D q k θ ≤ L ^ D) (hpk : p + p' ≤ k)
     {ρ : Matrix (PReg (L ^ D) q p p' × α) (PReg (L ^ D) q p p' × α) ℂ} (hρ : ρ.PosDef) (htr : ρ.trace.re = 1) :
     Rqc.Drel ρ (latIndepCE p p' α Finset.univ ρ) ≤
-      2 * ∑ i : Fin (L ^ D / midEll L D q k θ - 1),
+      ∑ i : Fin (L ^ D / midEll L D q k θ - 1),
         Rqc.Drel ρ (latIndepCE p p' α (blockSites L D (midEll L D q k θ) i) ρ) + midTmin k θ / 8 := by
   have hG := isCondExp_latConjCE (n := L ^ D) (q := q) p p' α Finset.univ
   have hGρ : (latConjCE p p' α Finset.univ ρ).PosDef := hG.posDef hρ
@@ -307,22 +319,28 @@ theorem Drel_latIndepCE_le_sum_blocks (hq : 2 ≤ q) (hk : 1 ≤ k) (hL : 2 ≤ 
     exact hG.Drel_chain' ρ (latFwdCE p p' α Finset.univ ρ)
   -- forward gluing on the state `F⁻ρ`
   have hB := Drel_latFwdCE_le_sum_blocks p p' α hq hk hL hD hθ hθ2 hn (by omega) hGρ hGtr
-  -- data processing under `F⁻`
-  have hC : ∀ i : Fin (L ^ D / midEll L D q k θ - 1),
-      Rqc.Drel (latConjCE p p' α Finset.univ ρ)
-        (latFwdCE p p' α (blockSites L D (midEll L D q k θ) i) (latConjCE p p' α Finset.univ ρ)) ≤
-        Rqc.Drel ρ (latIndepCE p p' α (blockSites L D (midEll L D q k θ) i) ρ) := fun i => by
-    rw [latFwdCE_latConjCE_comm]
-    exact (hG.Drel_le hρ ((isCondExp_latFwdCE p p' α _).posDef hρ)).trans
-      (Drel_latFwdCE_le_latIndepCE _ hρ htr)
   -- conjugate gluing
   have hE := Drel_latConjCE_le_sum_blocks p p' α hq hk hL hD hθ hθ2 hn (by omega) hρ htr
-  have hE' : ∀ i : Fin (L ^ D / midEll L D q k θ - 1),
+  -- per block: `D(F⁻ρ‖F⁺_i F⁻ρ) + D(ρ‖F⁻_i ρ) ≤ D(ρ‖F_i ρ)`
+  have hC : ∀ i : Fin (L ^ D / midEll L D q k θ - 1),
+      Rqc.Drel (latConjCE p p' α Finset.univ ρ)
+        (latFwdCE p p' α (blockSites L D (midEll L D q k θ) i) (latConjCE p p' α Finset.univ ρ)) +
       Rqc.Drel ρ (latConjCE p p' α (blockSites L D (midEll L D q k θ) i) ρ) ≤
-        Rqc.Drel ρ (latIndepCE p p' α (blockSites L D (midEll L D q k θ) i) ρ) := fun i =>
-    Drel_latConjCE_le_latIndepCE _ hρ htr
+        Rqc.Drel ρ (latIndepCE p p' α (blockSites L D (midEll L D q k θ) i) ρ) := fun i => by
+    set Bi := blockSites L D (midEll L D q k θ) i
+    have hGi := isCondExp_latConjCE (n := L ^ D) (q := q) p p' α Bi
+    have hFi := isCondExp_latFwdCE (n := L ^ D) (q := q) p p' α Bi
+    have h1 : Rqc.Drel (latConjCE p p' α Finset.univ ρ) (latFwdCE p p' α Bi (latConjCE p p' α Finset.univ ρ)) =
+        Rqc.Drel (latConjCE p p' α Finset.univ (latConjCE p p' α Bi ρ))
+          (latConjCE p p' α Finset.univ (latConjCE p p' α Bi (latFwdCE p p' α Bi ρ))) := by
+      rw [latFwdCE_latConjCE_comm, latConjCE_univ_latConjCE, latConjCE_univ_latConjCE]
+    have h2 := hG.Drel_le (hGi.posDef hρ) (hGi.posDef (hFi.posDef hρ))
+    have h3 := hGi.Drel_chain' ρ (latFwdCE p p' α Bi ρ)
+    have e : latIndepCE p p' α Bi ρ = latConjCE p p' α Bi (latFwdCE p p' α Bi ρ) := rfl
+    rw [e, h3, h1]
+    linarith
   have s1 := Finset.sum_le_sum fun i (_ : i ∈ Finset.univ) => hC i
-  have s2 := Finset.sum_le_sum fun i (_ : i ∈ Finset.univ) => hE' i
+  rw [Finset.sum_add_distrib] at s1
   rw [hA]
   linarith
 

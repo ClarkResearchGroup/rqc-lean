@@ -30,10 +30,10 @@ open StrongDesign
 
 variable {n q k : ℕ} {Δ θ : ℝ}
 
-/-- **Lemma 4.3 on the first `b` sites of `v`, prefix form**: for `2 ≤ b ≤ 4ℓ`, `b ≤ n` (`ℓ = arbEll`),
+/-- **Lemma 4.3 on the first `b` sites of `v`, prefix form**: for `2 ≤ b ≤ 3ℓ`, `b ≤ n` (`ℓ = arbEll`),
 `D(ρ‖E_{pathSitesV v 0 b} ρ) ≤ arbKblk · Σ_{j < b − 1} D(ρ‖E_{(v j, v (j+1))} ρ)`. -/
 theorem Drel_pathSitesV_le_prefix (hq : 2 ≤ q) (hΔ : 0 < Δ) (hgap : PathGapGe q k Δ) {p p' : ℕ}
-    (hpk : p + p' ≤ k) (v : Fin n ≃ Fin n) {b : ℕ} (hb : 2 ≤ b) (hbℓ : b ≤ 4 * arbEll n q k θ) (hbn : b ≤ n)
+    (hpk : p + p' ≤ k) (v : Fin n ≃ Fin n) {b : ℕ} (hb : 2 ≤ b) (hbℓ : b ≤ 3 * arbEll n q k θ) (hbn : b ≤ n)
     {α : Type*} [Fintype α] [DecidableEq α] {ρ : Matrix (PReg n q p p' × α) (PReg n q p p' × α) ℂ}
     (hρ : ρ.PosDef) (htr : ρ.trace.re = 1) :
     Rqc.Drel ρ (regionCE p p' α (pathSitesV v 0 b) ρ) ≤
@@ -117,7 +117,7 @@ theorem secLeI_small (hq : 2 ≤ q) (hk : 1 ≤ k) (hn2 : 2 ≤ n) (hθ : 0 < θ
   have hσpd : σ.PosDef := posDef_annChan p p' α hn2 s' hρpd
   have hσtr : σ.trace.re = 1 := by rw [hσdef, trace_annChan p p' α hn2]; exact hρtr
   obtain ⟨v, hv⟩ := vAvg hn2 p p' α σ n (by omega) le_rfl
-  have h1 := Drel_pathSitesV_le_prefix hq hΔ hgap hpk v hn2 (by omega : n ≤ 4 * arbEll n q k θ) le_rfl
+  have h1 := Drel_pathSitesV_le_prefix hq hΔ hgap hpk v hn2 (by omega : n ≤ 3 * arbEll n q k θ) le_rfl
     hσpd hσtr
   rw [pathSitesV_zero_full, ← haarCE_eq_regionCE_univ p p' α] at h1
   have h3 := mul_le_mul_of_nonneg_left hv (by linarith : (0 : ℝ) ≤ arbKblk n q k Δ θ)

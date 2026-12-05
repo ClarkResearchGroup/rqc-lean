@@ -11,7 +11,8 @@ Lemma 4.2. Notation of `StrongKDesign/Middle/LawCE.lean`: on the parallel regist
 `(p, p')` with reference `α`, `gateCE p p' α e` is the twirl over a Haar gate on the edge `e`, and
 `chanList p p' α B` is the composition of the gate twirls along the edge list `B` (head first).
 
-We instantiate the abstract sweep bound `sum_Drel_sweep_le_of_overlap_js` (`StrongKDesign/Tools/SweepProductionJS.lean`)
+We instantiate the abstract sweep bound `sum_Drel_sweep_le_of_overlap_js_log`
+(`StrongKDesign/Tools/SweepProductionJS.lean`)
 with the gate CEs `F_j = gateCE p p' α B[j]` (`gateSeq`). Its two inputs:
 
 * **Index constant `c = q^{4k}`** (`posSemidef_smul_gateCE_sub`): `X ≤ q^{4k} E_e X` for `X ⪰ 0`, when
@@ -23,15 +24,16 @@ with the gate CEs `F_j = gateCE p p' α B[j]` (`gateSeq`). Its two inputs:
 * **Overlap `g`**: gates on edges that share no site commute (`embedGate_comm_of_not_touches`), hence so do their
   twirls (`gateCE_comm_of_not_touches`, through `Rqc.groupTwirl_comm_of_commute`). In a `g`-sweep (`IsGSweep g B`,
   `StrongKDesign/Hyp.lean`) each gate shares a site with at most `g` later and at most `g` earlier gates, which are
-  the two one-sided overlap hypotheses of `sum_Drel_sweep_le_of_overlap_js`.
+  the two one-sided overlap hypotheses of `sum_Drel_sweep_le_of_overlap_js_log`.
 
 ## Main results
 
 * `sum_Drel_gateSweep_le_vnEntropy`: for a `g`-sweep `B`, `p + p' ≤ k`, `q ≥ 1` and a positive definite state `ρ`,
-  `Σ_{i<|B|} D(ρ_B‖E_{B_i} ρ_B) ≤ 16 (q^{4k} + 1) g² (S(ρ_B) − S(ρ))`, with `ρ_B = chanList p p' α B ρ`;
+  `Σ_{i<|B|} D(ρ_B‖E_{B_i} ρ_B) ≤ 4 (5 + (104/5) k log q) g² (S(ρ_B) − S(ρ))`, with `ρ_B = chanList p p' α B ρ`
+  (the constant is `sweepConstJSLog g (q^{4k})`, `sweepConstJSLog_pow`);
   `sum_Drel_gateSweep_le` is the form with `Σ_j D(ρ_j‖E_{B_j} ρ_j)` on the right.
-* `psweepJS D q k = 16 (q^{4k} + 1) (4D − 2)²`: the constant `Psweep` of roadmap §2, `16 (q^{4k} + 1) g²` at the
-  brickwork overlap `g = 4D − 2` (`psweepJS_eq`).
+* `psweepJS D q k = 4 (5 + (104/5) k log q) (4D − 2)²`: the constant `Psweep` of roadmap §2,
+  `4 (5 + (104/5) k log q) g²` at the brickwork overlap `g = 4D − 2` (`psweepJS_eq`).
 * `sum_Drel_snakeEdge_brickworkSweep_le_vnEntropy`: the same bound for the twirls of the `L^D − 1` snake edges,
   `Σ_j D(ρ_B‖E_{snake edge j} ρ_B) ≤ psweepJS D q k · (S(ρ_B) − S(ρ))` for `B = period L D σ s`, through
   `sum_Drel_snakeEdge_le` (each snake edge is fired by the sweep, distinct snake edges by distinct gates) and
@@ -39,8 +41,10 @@ with the gate CEs `F_j = gateCE p p' α B[j]` (`gateSeq`). Its two inputs:
 * `sum_Drel_brickworkSweep_le_vnEntropy`: every brickwork sweep (`period L D σ s`, which fires every snake edge,
   `period_isGSweep_snake`) satisfies the bound with constant `psweepJS D q k`.
 
-The constant comes from Eisert Lemma 4.2 proved through the quantum Jensen–Shannon divergence and Virosztek's theorem
-that `√JS` is a metric (`sum_Drel_sweep_le_of_overlap_js`, `StrongKDesign/Tools/SweepProductionJS.lean`).
+The constant comes from Eisert Lemma 4.2 proved through the quantum Jensen–Shannon divergence, Virosztek's theorem
+that `√JS` is a metric and the logarithmic comparison `D ≤ (10 + (52/5) ln c) JS` for `ρ ≤ c σ`
+(`Rqc.Drel_le_log_mul_qjs`; `sum_Drel_sweep_le_of_overlap_js_log`, `StrongKDesign/Tools/SweepProductionJS.lean`), at
+the index constant `c = q^{4k}`, `ln c = 4 k ln q`.
 
 Also: `gateSeq` (the gate CEs of `B` as a sequence, the identity beyond `|B|`), `sweepState_gateSeq`
 (`sweepState (gateSeq B) ρ |B| = chanList B ρ`), `isCondExp_gateSeq`, `card_later_sweepNonComm_le`,
@@ -331,15 +335,16 @@ theorem card_earlier_sweepNonComm_le {g : ℕ} {B : List (Edge n)} (hB : IsGSwee
 
 /-- **Eisert Lemma 4.2 for a `g`-sweep of gates, sum form (Jensen–Shannon route).** For a `g`-sweep `B`, `p + p' ≤ k`,
 `q ≥ 1` and `ρ ≻ 0`, with `ρ_j = sweepState (gateSeq B) ρ j` (so `ρ_{|B|} = chanList B ρ`):
-`Σ_{i<|B|} D(ρ_{|B|}‖E_{B_i} ρ_{|B|}) ≤ 16 (q^{4k} + 1) g² Σ_{j<|B|} D(ρ_j‖E_{B_j} ρ_j)`. -/
+`Σ_{i<|B|} D(ρ_{|B|}‖E_{B_i} ρ_{|B|}) ≤ 4 (5 + (26/5) log q^{4k}) g² Σ_{j<|B|} D(ρ_j‖E_{B_j} ρ_j)`, and
+`4 (5 + (26/5) log q^{4k}) g² = 4 (5 + (104/5) k log q) g²` (`sweepConstJSLog_pow`). -/
 theorem sum_Drel_gateSweep_le {g k : ℕ} (hq : 1 ≤ q) (hk : p + p' ≤ k) {B : List (Edge n)} (hB : IsGSweep g B)
     {ρ : Matrix (PReg n q p p' × α) (PReg n q p p' × α) ℂ} (hρ : ρ.PosDef) :
     ∑ i ∈ Finset.range B.length, Rqc.Drel (chanList p p' α B ρ) (gateSeq p p' α B i (chanList p p' α B ρ)) ≤
-      sweepConstJS g ((q : ℝ) ^ (4 * k)) * ∑ j ∈ Finset.range B.length,
+      sweepConstJSLog g ((q : ℝ) ^ (4 * k)) * ∑ j ∈ Finset.range B.length,
         Rqc.Drel (sweepState (gateSeq p p' α B) ρ j)
           (gateSeq p p' α B j (sweepState (gateSeq p p' α B) ρ j)) := by
   rw [← sweepState_gateSeq p p' α B ρ]
-  refine sum_Drel_sweep_le_of_overlap_js _ (fun j _ => isCondExp_gateSeq p p' α B j)
+  refine sum_Drel_sweep_le_of_overlap_js_log _ (fun j _ => isCondExp_gateSeq p p' α B j)
     (one_le_pow₀ (by exact_mod_cast hq)) (fun j hj X hX => ?_) (fun i hi => card_later_sweepNonComm_le p p' α hB hi)
     (fun j hj => card_earlier_sweepNonComm_le p p' α hB hj) hρ
   rw [gateSeq_of_lt p p' α hj]
@@ -347,14 +352,15 @@ theorem sum_Drel_gateSweep_le {g k : ℕ} (hq : 1 ≤ q) (hk : p + p' ≤ k) {B 
 
 /-- **Eisert Lemma 4.2 (4.11) for a `g`-sweep of gates (Jensen–Shannon route).** For a `g`-sweep `B`,
 `p + p' ≤ k`, `q ≥ 1` and a positive definite state `ρ`, with `ρ_B = chanList p p' α B ρ`:
-`Σ_{i<|B|} D(ρ_B‖E_{B_i} ρ_B) ≤ 16 (q^{4k} + 1) g² (S(ρ_B) − S(ρ))`. -/
+`Σ_{i<|B|} D(ρ_B‖E_{B_i} ρ_B) ≤ 4 (5 + (26/5) log q^{4k}) g² (S(ρ_B) − S(ρ))`, and
+`4 (5 + (26/5) log q^{4k}) g² = 4 (5 + (104/5) k log q) g²` (`sweepConstJSLog_pow`). -/
 theorem sum_Drel_gateSweep_le_vnEntropy {g k : ℕ} (hq : 1 ≤ q) (hk : p + p' ≤ k) {B : List (Edge n)}
     (hB : IsGSweep g B) {ρ : Matrix (PReg n q p p' × α) (PReg n q p p' × α) ℂ} (hρ : ρ.PosDef)
     (htr : ρ.trace.re = 1) :
     ∑ i ∈ Finset.range B.length, Rqc.Drel (chanList p p' α B ρ) (gateSeq p p' α B i (chanList p p' α B ρ)) ≤
-      sweepConstJS g ((q : ℝ) ^ (4 * k)) * (Rqc.vnEntropy (chanList p p' α B ρ) - Rqc.vnEntropy ρ) := by
+      sweepConstJSLog g ((q : ℝ) ^ (4 * k)) * (Rqc.vnEntropy (chanList p p' α B ρ) - Rqc.vnEntropy ρ) := by
   rw [← sweepState_gateSeq p p' α B ρ]
-  refine sum_Drel_sweep_le_vnEntropy_of_overlap_js _ (fun j _ => isCondExp_gateSeq p p' α B j)
+  refine sum_Drel_sweep_le_vnEntropy_of_overlap_js_log _ (fun j _ => isCondExp_gateSeq p p' α B j)
     (one_le_pow₀ (by exact_mod_cast hq)) (fun j hj X hX => ?_) (fun i hi => card_later_sweepNonComm_le p p' α hB hi)
     (fun j hj => card_earlier_sweepNonComm_le p p' α hB hj) hρ htr
   rw [gateSeq_of_lt p p' α hj]
@@ -364,12 +370,22 @@ end Sweep
 
 /-! ## Brickwork -/
 
-/-- **The sweep constant of brickwork** (roadmap §2 `Psweep`): `16 (q^{4k} + 1) g²` at the
-brickwork overlap `g = 4D − 2`. -/
-def psweepJS (D q k : ℕ) : ℝ := sweepConstJS (4 * D - 2) ((q : ℝ) ^ (4 * k))
+/-- **The logarithmic sweep constant at the index constant `c = q^{4k}`**: `sweepConstJSLog g (q^{4k}) =
+4 (5 + (104/5) k log q) g²`, since `log q^{4k} = 4 k log q`. -/
+theorem sweepConstJSLog_pow (g q k : ℕ) :
+    sweepConstJSLog g ((q : ℝ) ^ (4 * k)) = 4 * (5 + 104 / 5 * (k : ℝ) * Real.log q) * (g : ℝ) ^ 2 := by
+  unfold sweepConstJSLog
+  rw [Real.log_pow]
+  push_cast
+  ring
+
+/-- **The sweep constant of brickwork** (roadmap §2 `Psweep`): `4 (5 + (104/5) k log q) g²` at the
+brickwork overlap `g = 4D − 2`, in the form `sweepConstJSLog (4D − 2) (q^{4k})`. -/
+def psweepJS (D q k : ℕ) : ℝ := sweepConstJSLog (4 * D - 2) ((q : ℝ) ^ (4 * k))
 
 theorem psweepJS_eq (D q k : ℕ) :
-    psweepJS D q k = 16 * ((q : ℝ) ^ (4 * k) + 1) * ((4 * D - 2 : ℕ) : ℝ) ^ 2 := rfl
+    psweepJS D q k = 4 * (5 + 104 / 5 * (k : ℝ) * Real.log q) * ((4 * D - 2 : ℕ) : ℝ) ^ 2 :=
+  sweepConstJSLog_pow (4 * D - 2) q k
 
 /-- **Eisert Lemma 4.2 on brickwork (Jensen–Shannon route).** Every brickwork sweep `period L D σ s` (a `(4D − 2)`-sweep
 that fires every snake edge, `period_isGSweep_snake`) produces entropy at the rate `psweepJS D q k`: for
@@ -491,7 +507,7 @@ theorem sum_Drel_snakeEdge_le {L D q : ℕ} {σ : ℕ → Fin D × Fin 2} (hσ :
 `B = period L D σ s`, `p + p' ≤ k`, `q ≥ 1` and a positive definite state `ρ` on the parallel register of the `L^D`
 sites, with `ρ_B = chanList p p' α B ρ`, the relative entropies to the twirls of the `L^D − 1` snake edges satisfy
 `Σ_j D(ρ_B‖E_{snake edge j} ρ_B) ≤ psweepJS D q k · (S(ρ_B) − S(ρ))`,
-`psweepJS D q k = 16 (q^{4k} + 1) (4D − 2)²`. -/
+`psweepJS D q k = 4 (5 + (104/5) k log q) (4D − 2)²`. -/
 theorem sum_Drel_snakeEdge_brickworkSweep_le_vnEntropy {L D q k : ℕ} (hL : 2 ≤ L) {σ : ℕ → Fin D × Fin 2}
     (hσ : IsBrickOrder D σ) (s : ℕ) (hq : 1 ≤ q) (hk : p + p' ≤ k)
     {ρ : Matrix (PReg (L ^ D) q p p' × α) (PReg (L ^ D) q p p' × α) ℂ} (hρ : ρ.PosDef) (htr : ρ.trace.re = 1) :

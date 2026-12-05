@@ -21,8 +21,9 @@ parameter `κ ≥ 136` in place of `136` and `min(κ (ε/κ)^(2^(k−2)), etaMid
 `pathGap q k` (`StrongKDesign/Middle/PathGap.lean`) is the largest `Δ` such that the path Hamiltonian
 `∑_{i<b−1} (id − E^{(r)}_{i,i+1})` is at least `Δ (id − E^{(r)}_{[b]})` for ALL orders `1 ≤ r ≤ k` and ALL path
 lengths `b ≥ 2`. The statements assume `0 < pathGap q k`, which is not proved in Lean. The sweep constant inside
-`Nmid` is `16 (q^{4k} + 1) g²` (`g = 4D − 2`), from Eisert Lemma 4.2 via the quantum Jensen–Shannon divergence and
-Virosztek's metric theorem.
+`Nmid` is `4 (5 + (104/5) k ln q) g²` (`g = 4D − 2`), from Eisert Lemma 4.2 via the quantum Jensen–Shannon divergence,
+Virosztek's metric theorem and the logarithmic comparison `D ≤ (10 + (52/5) ln c) JS` for `ρ ≤ c σ`
+(`Rqc.Drel_le_log_mul_qjs`).
 
 ## Main statements
 

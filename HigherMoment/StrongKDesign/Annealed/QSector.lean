@@ -9,8 +9,8 @@ replaced by averaging over virtual orders (`VAvg`) and the per-gate relaxation e
 
 For a positive definite state `σ` of the sector `(r + 1, r' + 1)` whose pairing weights on all blocks of all
 virtual orders are at most `w`, the static inequality (5.17) along any order `v` and Lemma 4.3 on its blocks give
-`x(σ) ≤ 4 Kblk · vEdgeSum v σ + β_tot`; `VAvg` at `b = n` picks `v` with `vEdgeSum v σ ≤ (n − 1) g(σ)`, so
-`x(σ) ≤ annA · g(σ) + β_tot`. The engine with `c = A = annA` and `β = β_tot ≤ tmin/2` gives `x ≤ tmin` after
+`x(σ) ≤ 2 Kblk · vEdgeSum v σ + β_tot`; `VAvg` at `b = n` picks `v` with `vEdgeSum v σ ≤ (n − 1) g(σ)`, so
+`x(σ) ≤ 2 Kblk (n − 1) g(σ) + β_tot ≤ annA · g(σ) + β_tot` (`annA = 4 Kblk (n − 1)` is twice what this step needs). The engine with `c = A = annA` and `β = β_tot ≤ tmin/2` gives `x ≤ tmin` after
 `annNord` gates. The density step mixes the `Q`-supported input with the maximally mixed state.
 
 ## Main results
@@ -30,13 +30,13 @@ open StrongDesign Rqc
 variable {n q k : ℕ} {Δ θ : ℝ}
 
 /-- The constants of (5.17) (copy of the private `betaTot_le` of `ArbQSector.lean`): with
-`96 k n log q · w ≤ midTmin` and `ℓ = arbEll`, the total error `2 m (6 k ℓ log q · w + 4 k²/q^{4ℓ}) + midTmin/8`
+`96 k n log q · w ≤ midTmin` and `ℓ = arbEll`, the total error `m (6 k ℓ log q · w + 4 k²/q^{4ℓ}) + midTmin/8`
 lies in `[0, midTmin/2]`. -/
 private theorem annQ_betaTot_le (hq : 2 ≤ q) (hk : 1 ≤ k) (hn2 : 2 ≤ n) (hθ : 0 < θ) {w : ℝ} (hw0 : 0 ≤ w)
     (hwt : 96 * (k : ℝ) * (n : ℝ) * Real.log q * w ≤ midTmin k θ) :
-    0 ≤ 2 * ((n / arbEll n q k θ - 1 : ℕ) : ℝ) * (6 * k * arbEll n q k θ * Real.log q * w +
+    0 ≤ ((n / arbEll n q k θ - 1 : ℕ) : ℝ) * (6 * k * arbEll n q k θ * Real.log q * w +
         4 * (k : ℝ) ^ 2 / (q : ℝ) ^ (4 * arbEll n q k θ)) + midTmin k θ / 8 ∧
-      2 * ((n / arbEll n q k θ - 1 : ℕ) : ℝ) * (6 * k * arbEll n q k θ * Real.log q * w +
+      ((n / arbEll n q k θ - 1 : ℕ) : ℝ) * (6 * k * arbEll n q k θ * Real.log q * w +
         4 * (k : ℝ) ^ 2 / (q : ℝ) ^ (4 * arbEll n q k θ)) + midTmin k θ / 8 ≤ midTmin k θ / 2 := by
   set ℓ := arbEll n q k θ with hℓdef
   have htm := midTmin_pos (k := k) hθ
@@ -51,37 +51,38 @@ private theorem annQ_betaTot_le (hq : 2 ≤ q) (hk : 1 ≤ k) (hn2 : 2 ≤ n) (h
   have hmn : (m : ℝ) ≤ (n : ℝ) := by
     have : m ≤ n := le_trans (Nat.sub_le _ _) (Nat.div_le_self _ _)
     exact_mod_cast this
-  have hT1 : 2 * (m : ℝ) * (6 * k * ℓ * Real.log q * w) ≤ midTmin k θ / 8 := by
-    have h1 : 2 * (m : ℝ) * (6 * k * ℓ * Real.log q * w) = 12 * ((m : ℝ) * ℓ) * ((k : ℝ) * Real.log q * w) := by
+  have hT1 : (m : ℝ) * (6 * k * ℓ * Real.log q * w) ≤ midTmin k θ / 8 := by
+    have h1 : (m : ℝ) * (6 * k * ℓ * Real.log q * w) = 6 * ((m : ℝ) * ℓ) * ((k : ℝ) * Real.log q * w) := by
       ring
     have h2 : 0 ≤ (k : ℝ) * Real.log q * w := mul_nonneg (mul_nonneg hk0 hlogq) hw0
     have h3 := mul_le_mul_of_nonneg_left hmℓ h2
     rw [h1]
     nlinarith
-  have hT2 : 2 * (m : ℝ) * (4 * (k : ℝ) ^ 2 / (q : ℝ) ^ (4 * ℓ)) ≤ midTmin k θ / 8 := by
+  have hT2 : (m : ℝ) * (4 * (k : ℝ) ^ 2 / (q : ℝ) ^ (4 * ℓ)) ≤ midTmin k θ / 8 := by
     have hQ := mul_le_midTmin_mul_pow_midEll (D := 1) (L := n) hq hk hn2 hθ
     rw [← arbEll_eq, pow_one] at hQ
     have hQℓ : (0 : ℝ) < (q : ℝ) ^ ℓ := pow_pos hq0 _
     have hpowℓ : (q : ℝ) ^ ℓ ≤ (q : ℝ) ^ (4 * ℓ) := pow_le_pow_right₀ hq1 (by omega)
     have hk2 : (0 : ℝ) ≤ (k : ℝ) ^ 2 := by positivity
-    have h1 : 2 * (m : ℝ) * (4 * (k : ℝ) ^ 2 / (q : ℝ) ^ (4 * ℓ)) ≤
-        2 * (m : ℝ) * (4 * (k : ℝ) ^ 2 / (q : ℝ) ^ ℓ) :=
+    have h1 : (m : ℝ) * (4 * (k : ℝ) ^ 2 / (q : ℝ) ^ (4 * ℓ)) ≤
+        (m : ℝ) * (4 * (k : ℝ) ^ 2 / (q : ℝ) ^ ℓ) :=
       mul_le_mul_of_nonneg_left (div_le_div_of_nonneg_left (by positivity) hQℓ hpowℓ) (by positivity)
-    have h2 : 2 * (m : ℝ) * (4 * (k : ℝ) ^ 2 / (q : ℝ) ^ ℓ) ≤ midTmin k θ / 8 := by
+    have h2 : (m : ℝ) * (4 * (k : ℝ) ^ 2 / (q : ℝ) ^ ℓ) ≤ midTmin k θ / 8 := by
       rw [mul_div_assoc', div_le_div_iff₀ hQℓ (by norm_num)]
       have h5 := mul_le_mul_of_nonneg_left hmn hk2
-      have : 2 * (m : ℝ) * (4 * (k : ℝ) ^ 2) * 8 ≤ 64 * (k : ℝ) ^ 2 * (n : ℝ) := by linarith
+      have h6 : 0 ≤ (k : ℝ) ^ 2 * (n : ℝ) := by positivity
+      have : (m : ℝ) * (4 * (k : ℝ) ^ 2) * 8 ≤ 64 * (k : ℝ) ^ 2 * (n : ℝ) := by linarith
       linarith
     exact h1.trans h2
   have hdel0 : (0 : ℝ) ≤ 4 * (k : ℝ) ^ 2 / (q : ℝ) ^ (4 * ℓ) := by positivity
   have hc0 : (0 : ℝ) ≤ 6 * k * ℓ * Real.log q := by positivity
-  have hsplit : 2 * (m : ℝ) * (6 * k * ℓ * Real.log q * w + 4 * (k : ℝ) ^ 2 / (q : ℝ) ^ (4 * ℓ)) =
-      2 * (m : ℝ) * (6 * k * ℓ * Real.log q * w) + 2 * (m : ℝ) * (4 * (k : ℝ) ^ 2 / (q : ℝ) ^ (4 * ℓ)) := by
+  have hsplit : (m : ℝ) * (6 * k * ℓ * Real.log q * w + 4 * (k : ℝ) ^ 2 / (q : ℝ) ^ (4 * ℓ)) =
+      (m : ℝ) * (6 * k * ℓ * Real.log q * w) + (m : ℝ) * (4 * (k : ℝ) ^ 2 / (q : ℝ) ^ (4 * ℓ)) := by
     ring
-  have h0 : 0 ≤ 2 * (m : ℝ) * (6 * k * ℓ * Real.log q * w + 4 * (k : ℝ) ^ 2 / (q : ℝ) ^ (4 * ℓ)) := by
+  have h0 : 0 ≤ (m : ℝ) * (6 * k * ℓ * Real.log q * w + 4 * (k : ℝ) ^ 2 / (q : ℝ) ^ (4 * ℓ)) := by
     have : 0 ≤ 6 * k * ℓ * Real.log q * w := mul_nonneg hc0 hw0
     have hm0 : (0 : ℝ) ≤ m := Nat.cast_nonneg _
-    exact mul_nonneg (mul_nonneg (by norm_num) hm0) (add_nonneg this hdel0)
+    exact mul_nonneg hm0 (add_nonneg this hdel0)
   constructor
   · linarith
   · rw [hsplit]; linarith
@@ -89,7 +90,7 @@ private theorem annQ_betaTot_le (hq : 2 ≤ q) (hk : 1 ≤ k) (hn2 : 2 ≤ n) (h
 /-- **The static bound of the annealed `Q` sector.** Sector `(p, p')`, `p, p' ≥ 1`, `p + p' ≤ k`. Given the
 gluing of the independent twirls over the blocks of every virtual order (error `midTmin/8`) and averaging over
 orders, a positive definite state `σ` of trace one whose pairing weights on all blocks of all orders are at most
-`w` obeys `D(σ‖Eσ) ≤ annA · g(σ) + β_tot`, `β_tot = 2 m (6 k ℓ log q · w + 4 k²/q^{4ℓ}) + midTmin/8`. -/
+`w` obeys `D(σ‖Eσ) ≤ annA · g(σ) + β_tot`, `β_tot = m (6 k ℓ log q · w + 4 k²/q^{4ℓ}) + midTmin/8`. -/
 private theorem annQ_static_le (hq : 2 ≤ q) (hk : 1 ≤ k) (hn2 : 2 ≤ n) (hθ : 0 < θ) (hθ2 : θ ≤ 1 / 2)
     (hΔ : 0 < Δ) (hgap : PathGapGe q k Δ) (hav : VAvg n q) {p p' : ℕ} (hp : 1 ≤ p) (hp' : 1 ≤ p')
     (hpk : p + p' ≤ k) {α : Type} [Fintype α] [DecidableEq α]
@@ -102,7 +103,7 @@ private theorem annQ_static_le (hq : 2 ≤ q) (hk : 1 ≤ k) (hn2 : 2 ≤ n) (h�
       ((1 - regionPairKerProj (regionMixedEquiv (q := q) (blockSitesV v (arbEll n q k θ) i) p p' α)) *
         σ).trace.re ≤ w) :
     Rqc.Drel σ (haarCE p p' α σ) ≤ annA n q k Δ θ * gAvg p p' α σ +
-      (2 * ((n / arbEll n q k θ - 1 : ℕ) : ℝ) * (6 * k * arbEll n q k θ * Real.log q * w +
+      (((n / arbEll n q k θ - 1 : ℕ) : ℝ) * (6 * k * arbEll n q k θ * Real.log q * w +
         4 * (k : ℝ) ^ 2 / (q : ℝ) ^ (4 * arbEll n q k θ)) + midTmin k θ / 8) := by
   have : Nonempty α := nonempty_of_trace_re_eq_one htr
   have hc0 : (0 : ℝ) ≤ 6 * k * arbEll n q k θ * Real.log q :=
@@ -114,6 +115,8 @@ private theorem annQ_static_le (hq : 2 ≤ q) (hk : 1 ≤ k) (hn2 : 2 ≤ n) (h�
   rw [vEdgeSum_eq_sum_range] at hblk
   have hK : 0 ≤ arbKblk n q k Δ θ := le_trans (by norm_num) (arbKblk_ge_four hq hΔ)
   have h1 := mul_le_mul_of_nonneg_left hv (by linarith : (0 : ℝ) ≤ 4 * arbKblk n q k Δ θ)
+  have hnn : 0 ≤ arbKblk n q k Δ θ * ∑ j ∈ Finset.range (n - 1), vEdgeDrel p p' α v σ j :=
+    mul_nonneg hK (Finset.sum_nonneg fun j _ => vEdgeDrel_nonneg p p' α v hσ htr j)
   have hA : annA n q k Δ θ * gAvg p p' α σ = 4 * arbKblk n q k Δ θ * (((n : ℝ) - 1) * gAvg p p' α σ) := by
     unfold annA; ring
   rw [hA]
@@ -152,7 +155,7 @@ theorem qsecLeI_ann (hq : 2 ≤ q) (hk : 1 ≤ k) (hn2 : 2 ≤ n) (hθ : 0 < θ)
       (ρ : Matrix (PReg n q (r + 1) (r' + 1) × α) (PReg n q (r + 1) (r' + 1) × α) ℂ),
       ρ.PosDef → ρ.trace.re = 1 →
       Rqc.Drel ρ (latIndepCE (r + 1) (r' + 1) α Finset.univ ρ) ≤
-        2 * ∑ i : Fin (n / arbEll n q k θ - 1),
+        ∑ i : Fin (n / arbEll n q k θ - 1),
           Rqc.Drel ρ (latIndepCE (r + 1) (r' + 1) α (blockSitesV v (arbEll n q k θ) i) ρ) + midTmin k θ / 8)
     {a : ℕ}
     (hpw : ∀ (s : ℕ) (B : Finset (Fin n)), 2 * arbEll n q k θ ≤ B.card →

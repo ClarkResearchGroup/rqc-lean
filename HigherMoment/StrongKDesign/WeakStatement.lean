@@ -16,7 +16,7 @@ conjugate queries; those are the strong errors `SErrLe` and `AFwdLe`.
 
 Both statements assume `0 < pathGap q k` (`StrongKDesign/Middle/PathGap.lean`), which is not proved in Lean. Their
 sweep counts are the ordinary-sector counts of the strong middle theorem: `arbNord` for `g`-sweeps and `midNord` for
-brickwork, both of order `k ℓ log q (q^{4k} + 1) g² Λ / Δ` with `ℓ` and `Λ` of order `log(n/ε)`. So the depth is
+brickwork, both of order `k ℓ log q (5 + (104/5) k log q) g² Λ / Δ` with `ℓ` and `Λ` of order `log(n/ε)`. So the depth is
 `O(log²(n/ε))` in `n` and `ε` (for fixed `q`, `k`, `g`).
 
 ## Main definitions

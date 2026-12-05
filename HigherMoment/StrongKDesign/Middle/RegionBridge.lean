@@ -37,8 +37,9 @@ of Haar measure is needed.
   and projectors `regionPairKerProj (regionMixedEquiv …)`.
 
 Throughout, `Δ` bounds the path gap for paths of ALL lengths (`PathGapGe q k Δ`), not just long ones. The sweep
-constant `midPsweep` (inside `midNord`) is `16 (q^{4k} + 1) g²` (`g = 4D − 2`), from Eisert Lemma 4.2 via the quantum
-Jensen–Shannon divergence and Virosztek's metric theorem.
+constant `midPsweep` (inside `midNord`) is `4 (5 + (104/5) k ln q) g²` (`g = 4D − 2`), from Eisert Lemma 4.2 via the
+quantum Jensen–Shannon divergence, Virosztek's metric theorem and the logarithmic comparison `D ≤ (10 + (52/5) ln c) JS`
+for `ρ ≤ c σ` (`Rqc.Drel_le_log_mul_qjs`).
 -/
 
 open Matrix
@@ -236,8 +237,8 @@ hypotheses: the gluing `IndepGlue` of the independent twirls `regionIndepCE (reg
 Lemma 5.2), `Q_{B_i} = regionPairKerProj (regionMixedEquiv (blockSites L D ℓ i))`, with
 `96 k n log q · w ≤ midTmin k θ`. Then `D(ρ_N‖E ρ_N) ≤ midTmin k θ` for `N ≥ midNord L D q k Δ θ`.
 `Δ` bounds the path gap for paths of ALL lengths. The sweep constant `midPsweep` (inside `midNord`) is
-`16 (q^{4k} + 1) g²` (`g = 4D − 2`), from Eisert Lemma 4.2 via the quantum Jensen–Shannon divergence and Virosztek's
-metric theorem. -/
+`4 (5 + (104/5) k ln q) g²` (`g = 4D − 2`), from Eisert Lemma 4.2 via the quantum Jensen–Shannon divergence, Virosztek's
+metric theorem and the logarithmic comparison `D ≤ (10 + (52/5) ln c) JS` for `ρ ≤ c σ` (`Rqc.Drel_le_log_mul_qjs`). -/
 theorem Drel_brickState_le_qsector_regions (hq : 2 ≤ q) (hk : 1 ≤ k) (hL : 2 ≤ L) (hD : 1 ≤ D) (hθ : 0 < θ)
     (hθ2 : θ ≤ 1 / 2) (hΔ : 0 < Δ) (hgap : PathGapGe q k Δ) (hp : 1 ≤ p) (hp' : 1 ≤ p') (hpk : p + p' ≤ k)
     {σ : ℕ → Fin D × Fin 2} (hσ : IsBrickOrder D σ) {β w : ℝ}

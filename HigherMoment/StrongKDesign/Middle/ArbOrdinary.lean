@@ -6,14 +6,15 @@ import StrongKDesign.Middle.ArbReverse
 Brief `Notes/plans/ARB_BRIEF.md`, track T3. A schedule with `R ≥ 1` windows that are `g`-sweeps is a prefix followed
 by a `SweepSeq` (`exists_sweepSeq`). Along a `SweepSeq`, a per-window bound `WinBound` (after every `g`-sweep,
 `D(ρ'‖Eρ') ≤ c (S(ρ') − S(ρ)) + β`) gives the relaxation step `x_{s+1} ≤ c (x_s − x_{s+1}) + β` for
-`x_s = D(ρ_s‖Eρ_s)` (the extra gates after a window only decrease `x`), and the recursion of `Middle/Recursion.lean`
-at `L = n`, `D = 1` gives `x_N ≤ tmin/2 + β` (`secLe_of_winBound`). The assembly `middleGSweep_of_parts` takes the
-per-window bounds of the ordinary sectors (large and small systems) and the mixed-sector bound as hypotheses.
+`x_s = D(ρ_s‖Eρ_s)` (the extra gates after a window only decrease `x`), and the relaxation recursion
+(`RqcLean/Analysis/RelaxRec.lean`) gives `x_N ≤ τ + β` after `N ≥ (1 + c) log(2 k n log q / τ)` windows
+(`secLe_of_winBound_log`; `secLe_of_winBound` is the case `τ = tmin/2`). The assembly `middleGSweep_of_parts` takes
+the per-window bounds of the ordinary sectors (large and small systems) and the mixed-sector bound as hypotheses.
 
 ## Main results
 
 * `exists_sweepSeq`: a list with `R ≥ 1` windows is `x ++ S.list R`;
-* `secLe_of_winBound`, `secLe_ordinary_arb`, `secLe_small_arb`, `secLe_zero_zero`;
+* `secLe_of_winBound_log`, `secLe_of_winBound`, `secLe_ordinary_arb`, `secLe_small_arb`, `secLe_zero_zero`;
 * `middleGSweep_of_parts`: `MiddleGSweep n q k g (Narb n q k g Δ) (etaArb n q k)` from the per-window bounds and
   the mixed-sector bound.
 -/
@@ -63,14 +64,15 @@ theorem exists_sweepSeq {R : ℕ} (hR : 1 ≤ R) {l : List (Edge n)} (h : HasWin
 
 /-! ## The ordinary recursion -/
 
-/-- **The recursion along a `SweepSeq`.** If every `g`-sweep satisfies `D(ρ'‖Eρ') ≤ c (S(ρ') − S(ρ)) + β`
-(`WinBound`) with `0 ≤ c ≤ A`, then after any prefix `l` and `N ≥ (1 + A) Λ` windows of `S`,
-`D(Φρ‖E Φρ) ≤ tmin/2 + β`. -/
-theorem secLe_of_winBound (hq : 2 ≤ q) (hk : 1 ≤ k) (hn2 : 2 ≤ n) (hθ : 0 < θ) (hθ2 : θ ≤ 1 / 2)
-    {p p' : ℕ} (hpk : p + p' ≤ k) {c A β : ℝ} (hc : 0 ≤ c) (hcA : c ≤ A) (hβ : 0 ≤ β)
-    (hwin : WinBound n q g p p' c β) (l : List (Edge n)) (S : SweepSeq n g) {N : ℕ}
-    (hN : (1 + A) * arbLam n q k θ ≤ N) :
-    SecLe n q p p' (l ++ S.list N) (midTmin k θ / 2 + β) := by
+/-- **The recursion along a `SweepSeq` with an explicit target.** If every `g`-sweep satisfies
+`D(ρ'‖Eρ') ≤ c (S(ρ') − S(ρ)) + β` (`WinBound`) with `c ≥ 0` and `β ≥ 0`, then for every `τ > 0`, after any prefix
+`l` and `N ≥ (1 + c) log(2 k n log q / τ)` windows of `S`, `D(Φρ‖E Φρ) ≤ τ + β`. The index bound
+`D(ρ‖Eρ) ≤ 2 k n log q` (`Drel_haarCE_le_index_n`) is the starting value. -/
+theorem secLe_of_winBound_log (hq : 2 ≤ q) (hk : 1 ≤ k) (hn2 : 2 ≤ n) {p p' : ℕ} (hpk : p + p' ≤ k)
+    {c β τ : ℝ} (hc : 0 ≤ c) (hβ : 0 ≤ β) (hτ : 0 < τ) (hwin : WinBound n q g p p' c β)
+    (l : List (Edge n)) (S : SweepSeq n g) {N : ℕ}
+    (hN : (1 + c) * Real.log (2 * (k : ℝ) * (n : ℝ) * Real.log q / τ) ≤ N) :
+    SecLe n q p p' (l ++ S.list N) (τ + β) := by
   intro α _ _ ρ0 hρ0 hpd0
   set ρ : ℕ → Matrix (PReg n q p p' × α) (PReg n q p p' × α) ℂ :=
     fun s => chanList p p' α (S.list s) (chanList p p' α l ρ0) with hρdef
@@ -86,14 +88,15 @@ theorem secLe_of_winBound (hq : 2 ≤ q) (hk : 1 ≤ k) (hn2 : 2 ≤ n) (hθ : 0
   have hx0 : 0 ≤ x 0 :=
     Rqc.Drel_nonneg (hρpd 0).posSemidef (hE.posDef (hρpd 0)) (hρtr 0) (by rw [hE.trace]; exact hρtr 0)
   have hlog := log_q_pos hq
-  have hxI : x 0 ≤ 2 * (k : ℝ) * (n : ℝ) ^ 1 * Real.log q := by
+  have hxI : x 0 ≤ 2 * (k : ℝ) * (n : ℝ) * Real.log q := by
     refine (Drel_haarCE_le_index_n p p' α (by omega) (hρpd 0) (hρtr 0)).trans ?_
     have hpk' : ((n * (p + p') : ℕ) : ℝ) ≤ (k : ℝ) * (n : ℝ) := by
       rw [mul_comm (k : ℝ)]
       exact_mod_cast Nat.mul_le_mul_left n hpk
-    rw [pow_one]
-    nlinarith
-  have hN' : (1 + A) * midLam n 1 q k θ ≤ N := by rw [← arbLam_eq]; exact hN
+    nlinarith [mul_le_mul_of_nonneg_right hpk' hlog.le]
+  have hk0 : (0 : ℝ) < k := by exact_mod_cast (by omega : 0 < k)
+  have hn0 : (0 : ℝ) < n := by exact_mod_cast (by omega : 0 < n)
+  have hX : 0 < 2 * (k : ℝ) * (n : ℝ) * Real.log q := mul_pos (mul_pos (mul_pos two_pos hk0) hn0) hlog
   have hstep : ∀ s < N, x (s + 1) ≤ c * (x s - x (s + 1)) + β := by
     intro s _
     set ρ' := chanList p p' α (S.win s) (ρ s) with hρ'def
@@ -118,7 +121,26 @@ theorem secLe_of_winBound (hq : 2 ≤ q) (hk : 1 ≤ k) (hn2 : 2 ≤ n) (hθ : 0
     have hcm : c * (x s - Rqc.Drel ρ' (haarCE p p' α ρ')) ≤ c * (x s - x (s + 1)) :=
       mul_le_mul_of_nonneg_left (by linarith) hc
     linarith
-  exact midRec_le_half (L := n) (D := 1) hq hk hn2 le_rfl hθ hθ2 hc hcA hβ hx0 hxI hN' hstep
+  exact Rqc.relax_rec_le_target hc hβ hX hτ hx0 hxI hN hstep
+
+/-- **The recursion along a `SweepSeq`.** If every `g`-sweep satisfies `D(ρ'‖Eρ') ≤ c (S(ρ') − S(ρ)) + β`
+(`WinBound`) with `0 ≤ c ≤ A`, then after any prefix `l` and `N ≥ (1 + A) Λ` windows of `S`,
+`D(Φρ‖E Φρ) ≤ tmin/2 + β`. -/
+theorem secLe_of_winBound (hq : 2 ≤ q) (hk : 1 ≤ k) (hn2 : 2 ≤ n) (hθ : 0 < θ) (hθ2 : θ ≤ 1 / 2)
+    {p p' : ℕ} (hpk : p + p' ≤ k) {c A β : ℝ} (hc : 0 ≤ c) (hcA : c ≤ A) (hβ : 0 ≤ β)
+    (hwin : WinBound n q g p p' c β) (l : List (Edge n)) (S : SweepSeq n g) {N : ℕ}
+    (hN : (1 + A) * arbLam n q k θ ≤ N) :
+    SecLe n q p p' (l ++ S.list N) (midTmin k θ / 2 + β) := by
+  have ht := midTmin_pos (k := k) hθ
+  have hΛ : 0 < Real.log (4 * (k : ℝ) * (n : ℝ) * Real.log q / midTmin k θ) := arbLam_pos hq hk hn2 hθ hθ2
+  refine secLe_of_winBound_log hq hk hn2 hpk hc hβ (half_pos ht) hwin l S ?_
+  have e : 2 * (k : ℝ) * (n : ℝ) * Real.log q / (midTmin k θ / 2) =
+      4 * (k : ℝ) * (n : ℝ) * Real.log q / midTmin k θ := by
+    rw [div_div_eq_mul_div]
+    congr 1
+    ring
+  rw [e]
+  exact (mul_le_mul_of_nonneg_right (by linarith) hΛ.le).trans hN
 
 /-- **Ordinary sector, large system.** With the per-window bound of rate `2 a0` and gluing error `tmin/16`, after
 `s ≥ arbNord` windows: `D(Φρ‖E Φρ) ≤ tmin`. -/
@@ -130,7 +152,8 @@ theorem secLe_ordinary_arb (hq : 2 ≤ q) (hk : 1 ≤ k) (hn2 : 2 ≤ n) (hθ : 
   have hN : (1 + arbA n q k g Δ θ) * arbLam n q k θ ≤ s :=
     le_arbNord.trans (by exact_mod_cast hs)
   refine (secLe_of_winBound hq hk hn2 hθ hθ2 hpk
-    (mul_nonneg zero_le_two (arbA0_nonneg hq hΔ)) (two_mul_arbA0_le_arbA hq hΔ) (by positivity)
+    (mul_nonneg zero_le_two (arbA0_nonneg hq hΔ))
+    (two_mul_arbA0_le_arbA (n := n) (q := q) (k := k) (g := g) (Δ := Δ) (θ := θ)) (by positivity)
     hwin l S hN).mono ?_
   linarith
 

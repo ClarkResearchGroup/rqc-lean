@@ -11,9 +11,9 @@ virtual order `v_s` (from the per-window hypothesis `WinBlk`), and the static in
 state after that window with the blocks `blockSitesV v_s ℓ i`, `ℓ = arbEll n q k θ`.
 
 Write `x_s = D(ρ_s‖E ρ_s)` for the state after `s` windows and `x'_s` for the state after window `s` but before its
-extra gates. Per window, (5.17) and `WinBlk` give `x'_s ≤ 4 a0 (x_s − x'_s) + β_tot` (`a0 = arbA0`), and extra
-gates only decrease `x`, so `x_{s+1} ≤ 4 a0 (x_s − x_{s+1}) + β_tot`; the relaxation recursion `midRec_le_half` at
-`L := n, D := 1` with rate `arbA ≥ 4 a0` gives `x_N ≤ midTmin k θ` for `N ≥ arbNord`.
+extra gates. Per window, (5.17) and `WinBlk` give `x'_s ≤ 2 a0 (x_s − x'_s) + β_tot` (`a0 = arbA0`), and extra
+gates only decrease `x`, so `x_{s+1} ≤ 2 a0 (x_s − x_{s+1}) + β_tot`; the relaxation recursion `midRec_le_half` at
+`L := n, D := 1` with rate `arbA = 2 a0` gives `x_N ≤ midTmin k θ` for `N ≥ arbNord`.
 
 ## Main definitions
 
@@ -59,20 +59,20 @@ structure IndepTwirlDataV (v : Fin n ≃ Fin n) (ℓ : ℕ)
     ρ.PosDef → ρ.trace.re = 1 →
     Rqc.Drel (regionCE p p' α (blockSitesV v ℓ i) ρ) (Fb i ρ) ≤ c * (P i * ρ).trace.re + δ
 
-/-- **Gluing of the independent twirl** over `n / ℓ − 1` blocks: `D(ρ‖Fρ) ≤ 2 Σ_i D(ρ‖F_i ρ) + β` for every
+/-- **Gluing of the independent twirl** over `n / ℓ − 1` blocks: `D(ρ‖Fρ) ≤ Σ_i D(ρ‖F_i ρ) + β` for every
 positive definite state `ρ`. -/
 def IndepGlueV (ℓ : ℕ)
     (F : Matrix (PReg n q p p' × α) (PReg n q p p' × α) ℂ →ₗ[ℂ] Matrix (PReg n q p p' × α) (PReg n q p p' × α) ℂ)
     (Fb : Fin (n / ℓ - 1) → (Matrix (PReg n q p p' × α) (PReg n q p p' × α) ℂ →ₗ[ℂ]
       Matrix (PReg n q p p' × α) (PReg n q p p' × α) ℂ)) (β : ℝ) : Prop :=
   ∀ ρ : Matrix (PReg n q p p' × α) (PReg n q p p' × α) ℂ, ρ.PosDef → ρ.trace.re = 1 →
-    Rqc.Drel ρ (F ρ) ≤ 2 * ∑ i : Fin (n / ℓ - 1), Rqc.Drel ρ (Fb i ρ) + β
+    Rqc.Drel ρ (F ρ) ≤ ∑ i : Fin (n / ℓ - 1), Rqc.Drel ρ (Fb i ρ) + β
 
 variable {p p' α}
 
 /-- **Eisert (5.17) for one state**, blocks of a virtual order `v`: given the static data and the gluing
 hypothesis, a positive definite state `ρ` of trace one with `re tr(P_i ρ) ≤ w` obeys
-`D(ρ‖Eρ) ≤ 2 Σ_i D(ρ‖E_i ρ) + (2 m (c w + δ) + β)`, `m = n/ℓ − 1`. -/
+`D(ρ‖Eρ) ≤ Σ_i D(ρ‖E_i ρ) + (m (c w + δ) + β)`, `m = n/ℓ − 1`. -/
 theorem Drel_haarCE_le_of_indepV {v : Fin n ≃ Fin n} {ℓ : ℕ}
     {F : Matrix (PReg n q p p' × α) (PReg n q p p' × α) ℂ →ₗ[ℂ] Matrix (PReg n q p p' × α) (PReg n q p p' × α) ℂ}
     {Fb : Fin (n / ℓ - 1) → (Matrix (PReg n q p p' × α) (PReg n q p p' × α) ℂ →ₗ[ℂ]
@@ -82,8 +82,8 @@ theorem Drel_haarCE_le_of_indepV {v : Fin n ≃ Fin n} {ℓ : ℕ}
     {ρ : Matrix (PReg n q p p' × α) (PReg n q p p' × α) ℂ} (hρ : ρ.PosDef) (htr : ρ.trace.re = 1)
     (hw : ∀ i, (P i * ρ).trace.re ≤ w) :
     Rqc.Drel ρ (haarCE p p' α ρ) ≤
-      2 * ∑ i : Fin (n / ℓ - 1), Rqc.Drel ρ (regionCE p p' α (blockSitesV v ℓ i) ρ) +
-        (2 * ((n / ℓ - 1 : ℕ) : ℝ) * (c * w + δ) + β) := by
+      ∑ i : Fin (n / ℓ - 1), Rqc.Drel ρ (regionCE p p' α (blockSitesV v ℓ i) ρ) +
+        (((n / ℓ - 1 : ℕ) : ℝ) * (c * w + δ) + β) := by
   have hE := isCondExp_haarCE (n := n) (q := q) p p' α
   have hFρ : (F ρ).PosDef := hdat.isCondExp.posDef hρ
   have hFtr : (F ρ).trace.re = 1 := by rw [hdat.isCondExp.trace]; exact htr
@@ -208,12 +208,12 @@ section Dynamic
 variable {n q k g : ℕ} {Δ θ : ℝ} {p p' : ℕ} {α : Type} [Fintype α] [DecidableEq α]
 
 /-- The constants of (5.17): with `96 k n log q · w ≤ midTmin` and `ℓ = arbEll`, the total error
-`2 m (6 k ℓ log q · w + 4 k²/q^{4ℓ}) + midTmin/8` lies in `[0, midTmin/2]`. -/
+`m (6 k ℓ log q · w + 4 k²/q^{4ℓ}) + midTmin/8` lies in `[0, midTmin/2]`. -/
 private theorem betaTot_le (hq : 2 ≤ q) (hk : 1 ≤ k) (hn2 : 2 ≤ n) (hθ : 0 < θ) {w : ℝ} (hw0 : 0 ≤ w)
     (hwt : 96 * (k : ℝ) * (n : ℝ) * Real.log q * w ≤ midTmin k θ) :
-    0 ≤ 2 * ((n / arbEll n q k θ - 1 : ℕ) : ℝ) * (6 * k * arbEll n q k θ * Real.log q * w +
+    0 ≤ ((n / arbEll n q k θ - 1 : ℕ) : ℝ) * (6 * k * arbEll n q k θ * Real.log q * w +
         4 * (k : ℝ) ^ 2 / (q : ℝ) ^ (4 * arbEll n q k θ)) + midTmin k θ / 8 ∧
-      2 * ((n / arbEll n q k θ - 1 : ℕ) : ℝ) * (6 * k * arbEll n q k θ * Real.log q * w +
+      ((n / arbEll n q k θ - 1 : ℕ) : ℝ) * (6 * k * arbEll n q k θ * Real.log q * w +
         4 * (k : ℝ) ^ 2 / (q : ℝ) ^ (4 * arbEll n q k θ)) + midTmin k θ / 8 ≤ midTmin k θ / 2 := by
   set ℓ := arbEll n q k θ with hℓdef
   have htm := midTmin_pos (k := k) hθ
@@ -228,37 +228,38 @@ private theorem betaTot_le (hq : 2 ≤ q) (hk : 1 ≤ k) (hn2 : 2 ≤ n) (hθ : 
   have hmn : (m : ℝ) ≤ (n : ℝ) := by
     have : m ≤ n := le_trans (Nat.sub_le _ _) (Nat.div_le_self _ _)
     exact_mod_cast this
-  have hT1 : 2 * (m : ℝ) * (6 * k * ℓ * Real.log q * w) ≤ midTmin k θ / 8 := by
-    have h1 : 2 * (m : ℝ) * (6 * k * ℓ * Real.log q * w) = 12 * ((m : ℝ) * ℓ) * ((k : ℝ) * Real.log q * w) := by
+  have hT1 : (m : ℝ) * (6 * k * ℓ * Real.log q * w) ≤ midTmin k θ / 8 := by
+    have h1 : (m : ℝ) * (6 * k * ℓ * Real.log q * w) = 6 * ((m : ℝ) * ℓ) * ((k : ℝ) * Real.log q * w) := by
       ring
     have h2 : 0 ≤ (k : ℝ) * Real.log q * w := mul_nonneg (mul_nonneg hk0 hlogq) hw0
     have h3 := mul_le_mul_of_nonneg_left hmℓ h2
     rw [h1]
     nlinarith
-  have hT2 : 2 * (m : ℝ) * (4 * (k : ℝ) ^ 2 / (q : ℝ) ^ (4 * ℓ)) ≤ midTmin k θ / 8 := by
+  have hT2 : (m : ℝ) * (4 * (k : ℝ) ^ 2 / (q : ℝ) ^ (4 * ℓ)) ≤ midTmin k θ / 8 := by
     have hQ := mul_le_midTmin_mul_pow_midEll (D := 1) (L := n) hq hk hn2 hθ
     rw [← arbEll_eq, pow_one] at hQ
     have hQℓ : (0 : ℝ) < (q : ℝ) ^ ℓ := pow_pos hq0 _
     have hpowℓ : (q : ℝ) ^ ℓ ≤ (q : ℝ) ^ (4 * ℓ) := pow_le_pow_right₀ hq1 (by omega)
     have hk2 : (0 : ℝ) ≤ (k : ℝ) ^ 2 := by positivity
-    have h1 : 2 * (m : ℝ) * (4 * (k : ℝ) ^ 2 / (q : ℝ) ^ (4 * ℓ)) ≤
-        2 * (m : ℝ) * (4 * (k : ℝ) ^ 2 / (q : ℝ) ^ ℓ) :=
+    have h1 : (m : ℝ) * (4 * (k : ℝ) ^ 2 / (q : ℝ) ^ (4 * ℓ)) ≤
+        (m : ℝ) * (4 * (k : ℝ) ^ 2 / (q : ℝ) ^ ℓ) :=
       mul_le_mul_of_nonneg_left (div_le_div_of_nonneg_left (by positivity) hQℓ hpowℓ) (by positivity)
-    have h2 : 2 * (m : ℝ) * (4 * (k : ℝ) ^ 2 / (q : ℝ) ^ ℓ) ≤ midTmin k θ / 8 := by
+    have h2 : (m : ℝ) * (4 * (k : ℝ) ^ 2 / (q : ℝ) ^ ℓ) ≤ midTmin k θ / 8 := by
       rw [mul_div_assoc', div_le_div_iff₀ hQℓ (by norm_num)]
       have h5 := mul_le_mul_of_nonneg_left hmn hk2
-      have : 2 * (m : ℝ) * (4 * (k : ℝ) ^ 2) * 8 ≤ 64 * (k : ℝ) ^ 2 * (n : ℝ) := by linarith
+      have h6 : 0 ≤ (k : ℝ) ^ 2 * (n : ℝ) := by positivity
+      have : (m : ℝ) * (4 * (k : ℝ) ^ 2) * 8 ≤ 64 * (k : ℝ) ^ 2 * (n : ℝ) := by linarith
       linarith
     exact h1.trans h2
   have hdel0 : (0 : ℝ) ≤ 4 * (k : ℝ) ^ 2 / (q : ℝ) ^ (4 * ℓ) := by positivity
   have hc0 : (0 : ℝ) ≤ 6 * k * ℓ * Real.log q := by positivity
-  have hsplit : 2 * (m : ℝ) * (6 * k * ℓ * Real.log q * w + 4 * (k : ℝ) ^ 2 / (q : ℝ) ^ (4 * ℓ)) =
-      2 * (m : ℝ) * (6 * k * ℓ * Real.log q * w) + 2 * (m : ℝ) * (4 * (k : ℝ) ^ 2 / (q : ℝ) ^ (4 * ℓ)) := by
+  have hsplit : (m : ℝ) * (6 * k * ℓ * Real.log q * w + 4 * (k : ℝ) ^ 2 / (q : ℝ) ^ (4 * ℓ)) =
+      (m : ℝ) * (6 * k * ℓ * Real.log q * w) + (m : ℝ) * (4 * (k : ℝ) ^ 2 / (q : ℝ) ^ (4 * ℓ)) := by
     ring
-  have h0 : 0 ≤ 2 * (m : ℝ) * (6 * k * ℓ * Real.log q * w + 4 * (k : ℝ) ^ 2 / (q : ℝ) ^ (4 * ℓ)) := by
+  have h0 : 0 ≤ (m : ℝ) * (6 * k * ℓ * Real.log q * w + 4 * (k : ℝ) ^ 2 / (q : ℝ) ^ (4 * ℓ)) := by
     have : 0 ≤ 6 * k * ℓ * Real.log q * w := mul_nonneg hc0 hw0
     have hm0 : (0 : ℝ) ≤ m := Nat.cast_nonneg _
-    exact mul_nonneg (mul_nonneg (by norm_num) hm0) (add_nonneg this hdel0)
+    exact mul_nonneg hm0 (add_nonneg this hdel0)
   constructor
   · linarith
   · rw [hsplit]; linarith
@@ -283,7 +284,7 @@ theorem Drel_sweepSeq_le_qsector (hq : 2 ≤ q) (hk : 1 ≤ k) (hn2 : 2 ≤ n) (
         chanList p p' α (S.win s) (chanList p p' α (S.list s) ρ)).trace.re ≤ w) :
     Rqc.Drel (chanList p p' α (S.list N) ρ) (haarCE p p' α (chanList p p' α (S.list N) ρ)) ≤ midTmin k θ := by
   set ℓ := arbEll n q k θ with hℓdef
-  set βt := 2 * ((n / ℓ - 1 : ℕ) : ℝ) * (6 * k * ℓ * Real.log q * w +
+  set βt := ((n / ℓ - 1 : ℕ) : ℝ) * (6 * k * ℓ * Real.log q * w +
     4 * (k : ℝ) ^ 2 / (q : ℝ) ^ (4 * ℓ)) + midTmin k θ / 8 with hβt
   obtain ⟨hβt0, hβt1⟩ := betaTot_le (n := n) hq hk hn2 hθ hw0 hwt
   set a0 := arbA0 n q k g Δ θ with ha0
@@ -296,7 +297,7 @@ theorem Drel_sweepSeq_le_qsector (hq : 2 ≤ q) (hk : 1 ≤ k) (hn2 : 2 ≤ n) (
   have hE := isCondExp_haarCE (n := n) (q := q) p p' α
   have hpd : ∀ s, (ρs s).PosDef := fun s => posDef_chanList p p' α _ hρ
   have htrs : ∀ s, (ρs s).trace.re = 1 := fun s => by rw [hρs]; dsimp only; rw [trace_chanList]; exact htr
-  have hstep : ∀ s < N, x (s + 1) ≤ 4 * a0 * (x s - x (s + 1)) + βt := by
+  have hstep : ∀ s < N, x (s + 1) ≤ 2 * a0 * (x s - x (s + 1)) + βt := by
     intro s hs
     set ρ' := chanList p p' α (S.win s) (ρs s) with hρ'
     have hρ'pd : ρ'.PosDef := posDef_chanList p p' α _ (hpd s)
@@ -319,14 +320,14 @@ theorem Drel_sweepSeq_le_qsector (hq : 2 ≤ q) (hk : 1 ≤ k) (hn2 : 2 ≤ n) (
     have hb := hv α (ρs s) (hpd s) (htrs s)
     have hst := Drel_haarCE_le_of_indepV (indepTwirlDataV_regions hq hk hn2 hθ hθ2 hp hp' hpk v) (hglue v) hc0
       hρ'pd hρ'tr (hw s hs v)
-    have hx' : Rqc.Drel ρ' (haarCE p p' α ρ') ≤ 4 * a0 * (x s - Rqc.Drel ρ' (haarCE p p' α ρ')) + βt := by
+    have hx' : Rqc.Drel ρ' (haarCE p p' α ρ') ≤ 2 * a0 * (x s - Rqc.Drel ρ' (haarCE p p' α ρ')) + βt := by
       rw [hEρ'] at hst ⊢
       have hxs0 : x s = Rqc.Drel (ρs s) (haarCE p p' α (ρs s)) := rfl
       rw [hxs0, hxs, hxs']
       rw [hxs'] at hst
       linarith
     have hdiff : x s - Rqc.Drel ρ' (haarCE p p' α ρ') ≤ x s - x (s + 1) := by linarith
-    nlinarith [mul_le_mul_of_nonneg_left hdiff (by linarith : (0 : ℝ) ≤ 4 * a0)]
+    nlinarith [mul_le_mul_of_nonneg_left hdiff (by linarith : (0 : ℝ) ≤ 2 * a0)]
   have hx0 : 0 ≤ x 0 := Rqc.Drel_nonneg (hpd 0).posSemidef (hE.posDef (hpd 0)) (htrs 0)
     (by rw [hE.trace]; exact htrs 0)
   have hxI : x 0 ≤ 2 * (k : ℝ) * (n : ℝ) ^ 1 * Real.log q := by
@@ -340,8 +341,8 @@ theorem Drel_sweepSeq_le_qsector (hq : 2 ≤ q) (hk : 1 ≤ k) (hn2 : 2 ≤ n) (
     nlinarith
   have hN' : (1 + arbA n q k g Δ θ) * midLam n 1 q k θ ≤ N := by
     rw [← arbLam_eq]; exact le_trans le_arbNord (by exact_mod_cast hN)
-  have := midRec_le_half (L := n) (D := 1) hq hk hn2 le_rfl hθ hθ2 (by linarith : (0 : ℝ) ≤ 4 * a0)
-    (four_mul_arbA0_le_arbA hq hΔ) hβt0 hx0 hxI hN' hstep
+  have := midRec_le_half (L := n) (D := 1) hq hk hn2 le_rfl hθ hθ2 (by linarith : (0 : ℝ) ≤ 2 * a0)
+    (two_mul_arbA0_le_arbA (n := n) (q := q) (k := k) (g := g) (Δ := Δ) (θ := θ)) hβt0 hx0 hxI hN' hstep
   show x N ≤ _
   linarith
 
@@ -366,7 +367,7 @@ theorem qsecLe_arb (hq : 2 ≤ q) (hk : 1 ≤ k) (hn2 : 2 ≤ n) (hθ : 0 < θ) 
       (ρ : Matrix (PReg n q (r + 1) (r' + 1) × α) (PReg n q (r + 1) (r' + 1) × α) ℂ),
       ρ.PosDef → ρ.trace.re = 1 →
       Rqc.Drel ρ (latIndepCE (r + 1) (r' + 1) α Finset.univ ρ) ≤
-        2 * ∑ i : Fin (n / arbEll n q k θ - 1),
+        ∑ i : Fin (n / arbEll n q k θ - 1),
           Rqc.Drel ρ (latIndepCE (r + 1) (r' + 1) α (blockSitesV v (arbEll n q k θ) i) ρ) + midTmin k θ / 8)
     {a : ℕ} (W : Fin a → Edge n) (hW : MErrLe (q := q) W (etaArb n q k θ)) (S : SweepSeq n g)
     {s : ℕ} (hs : arbNord n q k g Δ θ ≤ s) :

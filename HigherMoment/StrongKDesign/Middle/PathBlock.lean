@@ -18,7 +18,7 @@ the Haar twirl of the block and `E_i` the twirl over a Haar gate on `blockEdge s
   register (the mixed-to-ordinary transfer is the partial transpose of the conjugate copies).
 * **`Drel_blockTwirl_le` (Lemma 4.3)**: for `2 ≤ b`, `1 ≤ r ≤ k`, `Δ > 0` and a density matrix `ρ ≻ 0`,
   `D(ρ‖E_B ρ) ≤ ((2 ln 4 + 4 b r ln q)/Δ + 4/(b − 1)) Σ_i D(ρ‖E_i ρ)`.
-* `blockCoef_le`, `Drel_blockTwirl_le_Kblk`: for `b ≤ 4ℓ` the coefficient is at most `(32 k ℓ ln q + 8)/Δ + 4`
+* `blockCoef_le`, `Drel_blockTwirl_le_Kblk`: for `b ≤ 3ℓ` the coefficient is at most `(12 k ℓ ln q + 3)/Δ + 4`
   (`Drel_blockTwirl_le_midKblk`: `midKblk L D q k Δ θ` of `MiddleConstStatement.lean` at `ℓ = midEll L D q k θ`).
 * `snakeInterval`, `blockEdge_snakeInterval`, `Drel_snakeBlock_le_Kblk`: the same for an interval `[a, a + b)` of
   the snake path, whose block edges are the snake edges `snakeEdge L D (a + i)`.
@@ -110,37 +110,39 @@ theorem Drel_blockTwirl_le (hq : 1 ≤ q) {k : ℕ} {Δ : ℝ} (hΔ : 0 < Δ) (h
   rw [hlog] at h
   exact h
 
-/-- The coefficient of Lemma 4.3 for a block of at most `4ℓ` sites: at most `(32 k ℓ ln q + 8)/Δ + 4`. -/
+/-- The coefficient of Lemma 4.3 for a block of at most `3ℓ` sites: at most `(12 k ℓ ln q + 3)/Δ + 4`. -/
 theorem blockCoef_le (hq : 1 ≤ q) {k ℓ : ℕ} {Δ : ℝ} (hΔ : 0 < Δ) (hrk : p + p' ≤ k) (hb : 2 ≤ b)
-    (hbℓ : b ≤ 4 * ℓ) :
+    (hbℓ : b ≤ 3 * ℓ) :
     (2 * Real.log 4 + 4 * ((b * (p + p') : ℕ) : ℝ) * Real.log q) / Δ + 4 / ((b - 1 : ℕ) : ℝ) ≤
-      (32 * (k : ℝ) * (ℓ : ℝ) * Real.log q + 8) / Δ + 4 := by
+      (12 * (k : ℝ) * (ℓ : ℝ) * Real.log q + 3) / Δ + 4 := by
   have hlogq : 0 ≤ Real.log q := Real.log_nonneg (by exact_mod_cast hq)
-  have hlog4 : Real.log 4 ≤ 3 := by
-    have := Real.log_le_sub_one_of_pos (show (0 : ℝ) < 4 by norm_num)
+  have hlog4 : Real.log 4 ≤ 3 / 2 := by
+    have h2 := Real.log_two_lt_d9
+    have : Real.log 4 = 2 * Real.log 2 := by
+      rw [show (4 : ℝ) = 2 ^ 2 by norm_num, Real.log_pow]; push_cast; ring
     linarith
-  have hm : ((b * (p + p') : ℕ) : ℝ) ≤ 4 * (ℓ : ℝ) * k := by
-    have : b * (p + p') ≤ 4 * ℓ * k := Nat.mul_le_mul hbℓ hrk
+  have hm : ((b * (p + p') : ℕ) : ℝ) ≤ 3 * (ℓ : ℝ) * k := by
+    have : b * (p + p') ≤ 3 * ℓ * k := Nat.mul_le_mul hbℓ hrk
     exact_mod_cast this
   have hnum : 2 * Real.log 4 + 4 * ((b * (p + p') : ℕ) : ℝ) * Real.log q ≤
-      32 * (k : ℝ) * (ℓ : ℝ) * Real.log q + 8 := by
+      12 * (k : ℝ) * (ℓ : ℝ) * Real.log q + 3 := by
     have := mul_le_mul_of_nonneg_right hm hlogq
     have hk : 0 ≤ (k : ℝ) * ℓ * Real.log q := by positivity
     nlinarith
   have hb1 : (1 : ℝ) ≤ ((b - 1 : ℕ) : ℝ) := by exact_mod_cast (show 1 ≤ b - 1 by omega)
   exact add_le_add (div_le_div_of_nonneg_right hnum hΔ.le) (div_le_self (by norm_num) hb1)
 
-/-- **Lemma 4.3 with the explicit block coefficient**: for a block of `2 ≤ b ≤ 4ℓ` sites,
-`D(ρ‖E_B ρ) ≤ ((32 k ℓ ln q + 8)/Δ + 4) Σ_i D(ρ‖E_i ρ)`. -/
+/-- **Lemma 4.3 with the explicit block coefficient**: for a block of `2 ≤ b ≤ 3ℓ` sites,
+`D(ρ‖E_B ρ) ≤ ((12 k ℓ ln q + 3)/Δ + 4) Σ_i D(ρ‖E_i ρ)`. -/
 theorem Drel_blockTwirl_le_Kblk (hq : 1 ≤ q) {k ℓ : ℕ} {Δ : ℝ} (hΔ : 0 < Δ) (hgap : PathGapGe q k Δ)
-    (hr : 1 ≤ p + p') (hrk : p + p' ≤ k) (hb : 2 ≤ b) (hbℓ : b ≤ 4 * ℓ)
+    (hr : 1 ≤ p + p') (hrk : p + p' ≤ k) (hb : 2 ≤ b) (hbℓ : b ≤ 3 * ℓ)
     (π : Fin (b - 1) → (UG (Fin q × Fin q) →ₜ* unitaryGroup (PReg n q p p' × α) ℂ))
     (hπ : ∀ i u, (π i u : Matrix (PReg n q p p' × α) (PReg n q p p' × α) ℂ) =
       parRep p p' (embedGate (blockEdge s i) (u : Matrix (Fin q × Fin q) (Fin q × Fin q) ℂ)) ⊗ₖ
         (1 : Matrix α α ℂ))
     {ρ : Matrix (PReg n q p p' × α) (PReg n q p p' × α) ℂ} (hρ : ρ.PosDef) (hρ1 : ρ.trace.re = 1) :
     Drel ρ (blockTwirl s p p' α ρ) ≤
-      ((32 * (k : ℝ) * (ℓ : ℝ) * Real.log q + 8) / Δ + 4) *
+      ((12 * (k : ℝ) * (ℓ : ℝ) * Real.log q + 3) / Δ + 4) *
         ∑ i, Drel ρ (groupTwirl (haar (Fin q × Fin q)) (π i) ρ) := by
   have hsum : 0 ≤ ∑ i, Drel ρ (groupTwirl (haar (Fin q × Fin q)) (π i) ρ) :=
     Finset.sum_nonneg fun i _ => Drel_nonneg hρ.posSemidef (posDef_groupTwirl _ _ hρ) hρ1
@@ -148,10 +150,10 @@ theorem Drel_blockTwirl_le_Kblk (hq : 1 ≤ q) {k ℓ : ℕ} {Δ : ℝ} (hΔ : 0
   exact (Drel_blockTwirl_le s p p' α hq hΔ hgap hr hrk hb π hπ hρ hρ1).trans
     (mul_le_mul_of_nonneg_right (blockCoef_le p p' hq hΔ hrk hb hbℓ) hsum)
 
-/-- **Lemma 4.3 with the coefficient `midKblk` of `MiddleConstStatement.lean`**, for a block of `2 ≤ b ≤ 4ℓ` sites,
+/-- **Lemma 4.3 with the coefficient `midKblk` of `MiddleConstStatement.lean`**, for a block of `2 ≤ b ≤ 3ℓ` sites,
 `ℓ = midEll L D q k θ`. -/
 theorem Drel_blockTwirl_le_midKblk (hq : 1 ≤ q) {L D k : ℕ} {Δ θ : ℝ} (hΔ : 0 < Δ) (hgap : PathGapGe q k Δ)
-    (hr : 1 ≤ p + p') (hrk : p + p' ≤ k) (hb : 2 ≤ b) (hbℓ : b ≤ 4 * midEll L D q k θ)
+    (hr : 1 ≤ p + p') (hrk : p + p' ≤ k) (hb : 2 ≤ b) (hbℓ : b ≤ 3 * midEll L D q k θ)
     (π : Fin (b - 1) → (UG (Fin q × Fin q) →ₜ* unitaryGroup (PReg n q p p' × α) ℂ))
     (hπ : ∀ i u, (π i u : Matrix (PReg n q p p' × α) (PReg n q p p' × α) ℂ) =
       parRep p p' (embedGate (blockEdge s i) (u : Matrix (Fin q × Fin q) (Fin q × Fin q) ℂ)) ⊗ₖ
@@ -181,11 +183,11 @@ theorem blockEdge_snakeInterval {L D a b : ℕ} (h : a + b ≤ L ^ D) (i : Fin (
 variable (p p' : ℕ) (α : Type*) [Fintype α] [DecidableEq α]
 
 /-- **Eisert Lemma 4.3 on the snake path.** For the block of the positions `[a, a + b)` of the snake,
-`2 ≤ b ≤ 4ℓ`, `1 ≤ p + p' ≤ k`, `PathGapGe q k Δ` with `Δ > 0` (paths of all lengths) and a density matrix `ρ ≻ 0`:
-`D(ρ‖E_B ρ) ≤ ((32 k ℓ ln q + 8)/Δ + 4) Σ_{i < b − 1} D(ρ‖E_{a+i} ρ)`, where `E_{a+i}` is the twirl over a Haar gate
+`2 ≤ b ≤ 3ℓ`, `1 ≤ p + p' ≤ k`, `PathGapGe q k Δ` with `Δ > 0` (paths of all lengths) and a density matrix `ρ ≻ 0`:
+`D(ρ‖E_B ρ) ≤ ((12 k ℓ ln q + 3)/Δ + 4) Σ_{i < b − 1} D(ρ‖E_{a+i} ρ)`, where `E_{a+i}` is the twirl over a Haar gate
 on the snake edge `snakeEdge L D (a + i)`. -/
 theorem Drel_snakeBlock_le_Kblk {L D a b k ℓ : ℕ} (hq : 1 ≤ q) {Δ : ℝ} (hΔ : 0 < Δ) (hgap : PathGapGe q k Δ)
-    (hr : 1 ≤ p + p') (hrk : p + p' ≤ k) (hab : a + b ≤ L ^ D) (hb : 2 ≤ b) (hbℓ : b ≤ 4 * ℓ)
+    (hr : 1 ≤ p + p') (hrk : p + p' ≤ k) (hab : a + b ≤ L ^ D) (hb : 2 ≤ b) (hbℓ : b ≤ 3 * ℓ)
     (π : Fin (b - 1) → (UG (Fin q × Fin q) →ₜ* unitaryGroup (PReg (L ^ D) q p p' × α) ℂ))
     (hπ : ∀ i u, (π i u : Matrix (PReg (L ^ D) q p p' × α) (PReg (L ^ D) q p p' × α) ℂ) =
       parRep p p' (embedGate (snakeEdge L D (a + i) (by have := i.2; omega))
@@ -193,7 +195,7 @@ theorem Drel_snakeBlock_le_Kblk {L D a b k ℓ : ℕ} (hq : 1 ≤ q) {Δ : ℝ} 
     {ρ : Matrix (PReg (L ^ D) q p p' × α) (PReg (L ^ D) q p p' × α) ℂ} (hρ : ρ.PosDef)
     (hρ1 : ρ.trace.re = 1) :
     Drel ρ (blockTwirl (snakeInterval L D a b hab) p p' α ρ) ≤
-      ((32 * (k : ℝ) * (ℓ : ℝ) * Real.log q + 8) / Δ + 4) *
+      ((12 * (k : ℝ) * (ℓ : ℝ) * Real.log q + 3) / Δ + 4) *
         ∑ i, Drel ρ (groupTwirl (haar (Fin q × Fin q)) (π i) ρ) :=
   Drel_blockTwirl_le_Kblk (snakeInterval L D a b hab) p p' α hq hΔ hgap hr hrk hb hbℓ π
     (fun i u => by rw [hπ i u, blockEdge_snakeInterval]) hρ hρ1

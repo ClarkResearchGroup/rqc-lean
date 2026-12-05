@@ -800,7 +800,7 @@ import RqcLean
 #print axioms Rqc.posSemidef_smul_groupTwirl_sub_of_le
 #print axioms Rqc.groupTwirl_comm_of_commute
 #print axioms Rqc.groupTwirl_eq_of_range
--- Analysis/LogCosh, Matrix/KyFan, Entropy/{SDivergence, JSMetric, JSBounds}.lean
+-- Analysis/LogCosh, Matrix/KyFan, Entropy/{SDivergence, JSMetric, JSBounds, JSLog}.lean
 -- (Sra, Ky Fan/Fiedler, Virosztek; tools for Eisert Lemma 4.2 by the Jensen-Shannon route)
 #print axioms Rqc.sqrt_log_cosh_add_le
 #print axioms Rqc.sqrt_sdivReal_triangle
@@ -815,6 +815,8 @@ import RqcLean
 #print axioms Rqc.qjs_map_le_of_unital
 #print axioms Rqc.two_mul_qjs_le_Drel
 #print axioms Rqc.Drel_le_mul_qjs
+#print axioms Rqc.Drel_le_log_mul_Drel_mid
+#print axioms Rqc.Drel_le_log_mul_qjs
 #print axioms Rqc.sqrt_qjs_le_sum_Ico
 -- Haar/Weingarten/{CycleSum, GluingForms, GluingRegion, Gluing}.lean (SHH Lemma 8 for qudits, upper CP half)
 #print axioms Rqc.Weingarten.sum_pow_numCycles

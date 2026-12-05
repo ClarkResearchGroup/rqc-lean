@@ -76,7 +76,7 @@ theorem vPath_exists (hn : 2 ≤ n) {B : List (Edge n)} (hB : IsWindow B) : None
           congr 1
           ext x
           simp
-      _ ≤ 3 := by
+      _ ≤ 2 := by
           rw [Fin.sum_univ_eq_sum_range (fun j => (Rqc.listEdges (π j)).count z) (n - 1)]
           have := hcong z
           rw [hlen] at this

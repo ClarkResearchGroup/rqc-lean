@@ -44,6 +44,7 @@ import RqcLean.Entropy.DPI
 import RqcLean.Entropy.Frenkel
 import RqcLean.Entropy.GapFactor
 import RqcLean.Entropy.JSBounds
+import RqcLean.Entropy.JSLog
 import RqcLean.Entropy.JSMetric
 import RqcLean.Entropy.JensenShannon
 import RqcLean.Entropy.NegTrace
