@@ -25,6 +25,9 @@ import StrongKDesign.BrickworkProof
 import StrongKDesign.BrickworkStatement
 import StrongKDesign.Bridge2
 import StrongKDesign.Defs
+import StrongKDesign.Expander.Coloring
+import StrongKDesign.Expander.Sweep
+import StrongKDesign.Expander.WallMatching
 import StrongKDesign.Hyp
 import StrongKDesign.Interval
 import StrongKDesign.LargeQAdaptive
