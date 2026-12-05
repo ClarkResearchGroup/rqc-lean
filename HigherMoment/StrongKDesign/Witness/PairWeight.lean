@@ -31,6 +31,9 @@ For a set `S` of unassigned blocks, by induction on `S` with (a),
 * `latPair_empty`: the pair projector of the empty region is the identity.
 * `PairAsg`, `PairAsg.init`, `PairAsg.assign`: the certificate of a partial assignment of pairs to blocks.
 * `PairAsg.re_trace_le`, `re_trace_compl_latQ_le`, `PairAsg.re_trace_mul_cylProj_le`: step (d).
+* `PairAsg.re_trace_le_of_caps`, `PairAsg.re_trace_mul_cylProj_le_of_caps`: step (d) for any state `σ ⪰ 0` whose
+  pair weights are capped, `tr(Ω^x_B σ) ≤ q^{-2|B|} + η` for all `B`, `x`; `latPair_annChan_cap`: `Φ^T ρ` has
+  capped pair weights.
 * `BadWeightLeI`: the conclusion of Lemma W as a proposition, in the style of `PairWeightLeI`.
 * **`badWeightLeI_of_parErrLe`**: Lemma W.
 -/
@@ -263,6 +266,47 @@ theorem PairAsg.assign (hq : 1 ≤ q) {M : ℕ} {J : Fin M → Finset (Fin n)}
       Finset.card_insert_of_notMem hc, Nat.add_mul, Nat.one_mul]
     simp only [Finset.sum_ite_eq', Finset.mem_univ, ite_true]
 
+/-- **Base case of the union bound, for a state with capped pair weights.** For `σ ⪰ 0` with
+`tr(Ω^x_B σ) ≤ q^{-2|B|} + η` for every region `B` and pair `x`: with all blocks of the assignment assigned, some
+pair `x` carries at least `|U|/P` blocks (pigeonhole), `A ≤ Ω^x_{R x}`, so `tr(A σ) ≤ (32 P)^{-|U|} + η`. -/
+theorem PairAsg.re_trace_le_of_caps (hq : 1 ≤ q) {M : ℕ} {J : Fin M → Finset (Fin n)} {m1 : ℕ}
+    {U : Finset (Fin M)} {R : Fin (r + 1) × Fin (r' + 1) → Finset (Fin n)} {A : LatW} (h : PairAsg J m1 U R A)
+    (hm1 : (32 * ((r + 1) * (r' + 1))) ^ ((r + 1) * (r' + 1)) ≤ q ^ (2 * m1)) {η : ℝ} {σ : LatW}
+    (hσ : σ.PosSemidef)
+    (hcap : ∀ (B : Finset (Fin n)) (i : Fin (r + 1)) (j : Fin (r' + 1)),
+      (latPair α B i j * σ).trace.re ≤ 1 / ((q : ℝ) ^ B.card) ^ 2 + η) :
+    (A * σ).trace.re ≤ (1 / (32 * (((r + 1) * (r' + 1) : ℕ) : ℝ))) ^ U.card + η := by
+  have hsum : ∑ _x : Fin (r + 1) × Fin (r' + 1), U.card * m1 ≤
+      ∑ x : Fin (r + 1) × Fin (r' + 1), (r + 1) * (r' + 1) * (R x).card :=
+    le_of_eq (by
+      rw [Finset.sum_const, Finset.card_univ, Fintype.card_prod, Fintype.card_fin, Fintype.card_fin, smul_eq_mul,
+        ← Finset.mul_sum, h.card])
+  obtain ⟨x, -, hx⟩ :=
+    Finset.exists_le_of_sum_le ⟨((0 : Fin (r + 1)), (0 : Fin (r' + 1))), Finset.mem_univ _⟩ hsum
+  have h1 : 0 ≤ ((latPair α (R x) x.1 x.2 - A) * σ).trace.re :=
+    Rqc.re_trace_mul_nonneg (h.le x) hσ
+  rw [Matrix.sub_mul, Matrix.trace_sub, Complex.sub_re] at h1
+  have h2 := hcap (R x) x.1 x.2
+  have hP : (0 : ℝ) < (((r + 1) * (r' + 1) : ℕ) : ℝ) :=
+    Nat.cast_pos.2 (Nat.mul_pos (Nat.succ_pos r) (Nat.succ_pos r'))
+  have h3 : (1 : ℝ) / ((q : ℝ) ^ (R x).card) ^ 2 ≤ (1 / (32 * (((r + 1) * (r' + 1) : ℕ) : ℝ))) ^ U.card := by
+    have hnat : (32 * ((r + 1) * (r' + 1))) ^ U.card ≤ (q ^ (R x).card) ^ 2 :=
+      w_pow_le_sq hq (Nat.mul_pos (Nat.succ_pos r) (Nat.succ_pos r')) hm1 hx
+    rw [_root_.one_div_pow]
+    refine one_div_le_one_div_of_le (pow_pos (mul_pos (by norm_num) hP) _) ?_
+    exact_mod_cast hnat
+  linarith
+
+/-- The pair weights of `Φ^T ρ`, for an input `ρ` supported on the global `Q = 1 − pairProj`, are capped:
+`tr(Ω^x_B Φ^T ρ) ≤ q^{-2|B|} + η` (Lemma 5.2 with the global pair weight `0`). -/
+theorem latPair_annChan_cap (hq : 2 ≤ q) (hn : 2 ≤ n) {T : ℕ} {η : ℝ}
+    (hS : ParErrLe (iidLaw n q T) 1 1 η) {ρ : LatW} (hρ : ρ ∈ Rqc.stateSet (PReg n q (r + 1) (r' + 1) × α))
+    (hQ : (1 - pairProj (n := n) (q := q) r r' α) * ρ = ρ) (B : Finset (Fin n)) (i : Fin (r + 1))
+    (j : Fin (r' + 1)) :
+    (latPair α B i j * annChan (r + 1) (r' + 1) α T ρ).trace.re ≤ 1 / ((q : ℝ) ^ B.card) ^ 2 + η := by
+  have h2 := w_latPair_weight_le hq hn B i j hS hρ
+  rwa [globalPair_weight_eq_zero hρ.1 hQ i j, add_zero] at h2
+
 /-- **Base case of the union bound.** With all blocks of the assignment assigned, some pair `x` carries at least
 `|U|/P` blocks (pigeonhole), `A ≤ Ω^x_{R x}`, and Lemma 5.2 bounds the weight of `Ω^x_{R x}` by
 `q^{-2|R x|} + η ≤ (32 P)^{-|U|} + η`. -/
@@ -272,29 +316,9 @@ theorem PairAsg.re_trace_le (hq : 2 ≤ q) (hn : 2 ≤ n) {M : ℕ} {J : Fin M �
     (hS : ParErrLe (iidLaw n q T) 1 1 η) {ρ : LatW} (hρ : ρ ∈ Rqc.stateSet (PReg n q (r + 1) (r' + 1) × α))
     (hQ : (1 - pairProj (n := n) (q := q) r r' α) * ρ = ρ) :
     (A * annChan (r + 1) (r' + 1) α T ρ).trace.re ≤
-      (1 / (32 * (((r + 1) * (r' + 1) : ℕ) : ℝ))) ^ U.card + η := by
-  have hsum : ∑ _x : Fin (r + 1) × Fin (r' + 1), U.card * m1 ≤
-      ∑ x : Fin (r + 1) × Fin (r' + 1), (r + 1) * (r' + 1) * (R x).card :=
-    le_of_eq (by
-      rw [Finset.sum_const, Finset.card_univ, Fintype.card_prod, Fintype.card_fin, Fintype.card_fin, smul_eq_mul,
-        ← Finset.mul_sum, h.card])
-  obtain ⟨x, -, hx⟩ :=
-    Finset.exists_le_of_sum_le ⟨((0 : Fin (r + 1)), (0 : Fin (r' + 1))), Finset.mem_univ _⟩ hsum
-  have hσ := posSemidef_annChan (n := n) (q := q) (r + 1) (r' + 1) α T hρ.1
-  have h1 : 0 ≤ ((latPair α (R x) x.1 x.2 - A) * annChan (r + 1) (r' + 1) α T ρ).trace.re :=
-    Rqc.re_trace_mul_nonneg (h.le x) hσ
-  rw [Matrix.sub_mul, Matrix.trace_sub, Complex.sub_re] at h1
-  have h2 := w_latPair_weight_le hq hn (R x) x.1 x.2 hS hρ
-  rw [globalPair_weight_eq_zero hρ.1 hQ x.1 x.2, add_zero] at h2
-  have hP : (0 : ℝ) < (((r + 1) * (r' + 1) : ℕ) : ℝ) :=
-    Nat.cast_pos.2 (Nat.mul_pos (Nat.succ_pos r) (Nat.succ_pos r'))
-  have h3 : (1 : ℝ) / ((q : ℝ) ^ (R x).card) ^ 2 ≤ (1 / (32 * (((r + 1) * (r' + 1) : ℕ) : ℝ))) ^ U.card := by
-    have hnat : (32 * ((r + 1) * (r' + 1))) ^ U.card ≤ (q ^ (R x).card) ^ 2 :=
-      w_pow_le_sq (by omega) (Nat.mul_pos (Nat.succ_pos r) (Nat.succ_pos r')) hm1 hx
-    rw [_root_.one_div_pow]
-    refine one_div_le_one_div_of_le (pow_pos (mul_pos (by norm_num) hP) _) ?_
-    exact_mod_cast hnat
-  linarith
+      (1 / (32 * (((r + 1) * (r' + 1) : ℕ) : ℝ))) ^ U.card + η :=
+  h.re_trace_le_of_caps (by omega) hm1 (posSemidef_annChan (n := n) (q := q) (r + 1) (r' + 1) α T hρ.1)
+    (latPair_annChan_cap hq hn hS hρ hQ)
 
 /-- **Lemma 5.1 under a trace.** For `A ⪰ 0` that commutes with the operators on `B`, and `C ⪰ 0` that commutes
 with `A`, `Q_B` and the pair projectors of `B`:
@@ -326,6 +350,58 @@ theorem re_trace_compl_latQ_le (hq : 1 ≤ q) {B : Finset (Fin n)} (hα : 2 * ((
   refine Finset.sum_congr rfl fun i _ => ?_
   rw [Matrix.mul_sum, Matrix.sum_mul, Matrix.sum_mul, Matrix.trace_sum, Complex.re_sum]
 
+/-- **The union bound over assignments, for a state with capped pair weights.** For `σ ⪰ 0` with
+`tr(Ω^x_B σ) ≤ q^{-2|B|} + η` for every region `B` and pair `x`, an assignment with certificate
+`PairAsg J m1 U R A` and a set `S` of unassigned blocks,
+`tr(A Π_{b ∈ S} (1 − Q_b) σ) ≤ (2 P)^{|S|} ((32 P)^{-(|U| + |S|)} + η)`, `P = (r + 1)(r' + 1)`. -/
+theorem PairAsg.re_trace_mul_cylProj_le_of_caps (hq : 1 ≤ q) {M : ℕ} {J : Fin M → Finset (Fin n)}
+    (hJd : ∀ b c, b ≠ c → Disjoint (J b) (J c)) {m1 : ℕ} (hJc : ∀ b, (J b).card = m1)
+    (hm1 : (32 * ((r + 1) * (r' + 1))) ^ ((r + 1) * (r' + 1)) ≤ q ^ (2 * m1))
+    (hα : 2 * ((r + 1) + (r' + 1)) ≤ q ^ m1) {η : ℝ} {σ : LatW} (hσ : σ.PosSemidef)
+    (hcap : ∀ (B : Finset (Fin n)) (i : Fin (r + 1)) (j : Fin (r' + 1)),
+      (latPair α B i j * σ).trace.re ≤ 1 / ((q : ℝ) ^ B.card) ^ 2 + η) (S : Finset (Fin M)) :
+    ∀ (U : Finset (Fin M)) (R : Fin (r + 1) × Fin (r' + 1) → Finset (Fin n)) (A : LatW),
+      PairAsg J m1 U R A → (∀ b ∈ S, b ∉ U) →
+      (A * cylProj (fun b => latQ (r + 1) (r' + 1) α (J b)) S * σ).trace.re ≤
+        (2 * (((r + 1) * (r' + 1) : ℕ) : ℝ)) ^ S.card *
+          ((1 / (32 * (((r + 1) * (r' + 1) : ℕ) : ℝ))) ^ (U.card + S.card) + η) := by
+  have hfam : IsProjFamily fun b => latQ (q := q) (r + 1) (r' + 1) α (J b) := w_isProjFamily_latQ hJd
+  induction S using Finset.induction_on with
+  | empty =>
+    intro U R A h _
+    rw [cylProj_empty, Matrix.mul_one, Finset.card_empty, pow_zero, one_mul, add_zero]
+    exact h.re_trace_le_of_caps hq hm1 hσ hcap
+  | insert c S' hcS ih =>
+    intro U R A h hSU
+    have hcU : c ∉ U := hSU c (Finset.mem_insert_self c S')
+    have hS'U : ∀ b ∈ S', b ∉ insert c U := fun b hb hm => by
+      rcases Finset.mem_insert.1 hm with hbc | hbU
+      · rw [hbc] at hb
+        exact hcS hb
+      · exact hSU b (Finset.mem_insert_of_mem hb) hbU
+    have hterm : ∀ (i : Fin (r + 1)) (j : Fin (r' + 1)),
+        (A * latPair α (J c) i j * cylProj (fun b => latQ (r + 1) (r' + 1) α (J b)) S' * σ).trace.re ≤
+          (2 * (((r + 1) * (r' + 1) : ℕ) : ℝ)) ^ S'.card *
+            ((1 / (32 * (((r + 1) * (r' + 1) : ℕ) : ℝ))) ^ (U.card + 1 + S'.card) + η) := fun i j => by
+      have h' := ih (insert c U) _ _ (h.assign hq hJd hJc hcU (i, j)) hS'U
+      rw [Finset.card_insert_of_notMem hcU] at h'
+      exact h'
+    have hcomC : ∀ {X : LatW}, (∀ b, Commute X (latQ (r + 1) (r' + 1) α (J b))) →
+        Commute X (cylProj (fun b => latQ (r + 1) (r' + 1) α (J b)) S') := fun hX =>
+      w_commute_cylProj hX S'
+    have hαc : 2 * ((r + 1) + (r' + 1)) ≤ q ^ (J c).card := by
+      rw [hJc c]
+      exact hα
+    have hstep := re_trace_compl_latQ_le hq hαc h.psd (h.comm c hcU) (hfam.posSemidef_cylProj S')
+      (hcomC h.commQ) (hcomC (hfam.comm c))
+      (fun i j => hcomC fun b => w_commute_latPair_latQ hq hJd c b i j) hσ
+    rw [hfam.cylProj_insert c S', Finset.card_insert_of_notMem hcS]
+    refine hstep.trans ?_
+    refine (mul_le_mul_of_nonneg_left
+      (Finset.sum_le_sum fun i _ => Finset.sum_le_sum fun j _ => hterm i j) zero_le_two).trans_eq ?_
+    simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
+    exact w_step_arith (Nat.cast_mul (r + 1) (r' + 1) : (((r + 1) * (r' + 1) : ℕ) : ℝ) = _).symm U.card S'.card
+
 /-- **The union bound over assignments.** For an assignment with certificate `PairAsg J m1 U R A` and a set `S` of
 unassigned blocks,
 `tr(A Π_{b ∈ S} (1 − Q_b) Φ^T ρ) ≤ (2 P)^{|S|} ((32 P)^{-(|U| + |S|)} + η)`, `P = (r + 1)(r' + 1)`. -/
@@ -339,46 +415,9 @@ theorem PairAsg.re_trace_mul_cylProj_le (hq : 2 ≤ q) (hn : 2 ≤ n) {M : ℕ} 
       PairAsg J m1 U R A → (∀ b ∈ S, b ∉ U) →
       (A * cylProj (fun b => latQ (r + 1) (r' + 1) α (J b)) S * annChan (r + 1) (r' + 1) α T ρ).trace.re ≤
         (2 * (((r + 1) * (r' + 1) : ℕ) : ℝ)) ^ S.card *
-          ((1 / (32 * (((r + 1) * (r' + 1) : ℕ) : ℝ))) ^ (U.card + S.card) + η) := by
-  have hq1 : 1 ≤ q := by omega
-  have hfam : IsProjFamily fun b => latQ (q := q) (r + 1) (r' + 1) α (J b) := w_isProjFamily_latQ hJd
-  have hσ := posSemidef_annChan (n := n) (q := q) (r + 1) (r' + 1) α T hρ.1
-  induction S using Finset.induction_on with
-  | empty =>
-    intro U R A h _
-    rw [cylProj_empty, Matrix.mul_one, Finset.card_empty, pow_zero, one_mul, add_zero]
-    exact h.re_trace_le hq hn hm1 hS hρ hQ
-  | insert c S' hcS ih =>
-    intro U R A h hSU
-    have hcU : c ∉ U := hSU c (Finset.mem_insert_self c S')
-    have hS'U : ∀ b ∈ S', b ∉ insert c U := fun b hb hm => by
-      rcases Finset.mem_insert.1 hm with hbc | hbU
-      · rw [hbc] at hb
-        exact hcS hb
-      · exact hSU b (Finset.mem_insert_of_mem hb) hbU
-    have hterm : ∀ (i : Fin (r + 1)) (j : Fin (r' + 1)),
-        (A * latPair α (J c) i j * cylProj (fun b => latQ (r + 1) (r' + 1) α (J b)) S' *
-          annChan (r + 1) (r' + 1) α T ρ).trace.re ≤
-          (2 * (((r + 1) * (r' + 1) : ℕ) : ℝ)) ^ S'.card *
-            ((1 / (32 * (((r + 1) * (r' + 1) : ℕ) : ℝ))) ^ (U.card + 1 + S'.card) + η) := fun i j => by
-      have h' := ih (insert c U) _ _ (h.assign hq1 hJd hJc hcU (i, j)) hS'U
-      rw [Finset.card_insert_of_notMem hcU] at h'
-      exact h'
-    have hcomC : ∀ {X : LatW}, (∀ b, Commute X (latQ (r + 1) (r' + 1) α (J b))) →
-        Commute X (cylProj (fun b => latQ (r + 1) (r' + 1) α (J b)) S') := fun hX =>
-      w_commute_cylProj hX S'
-    have hαc : 2 * ((r + 1) + (r' + 1)) ≤ q ^ (J c).card := by
-      rw [hJc c]
-      exact hα
-    have hstep := re_trace_compl_latQ_le hq1 hαc h.psd (h.comm c hcU) (hfam.posSemidef_cylProj S')
-      (hcomC h.commQ) (hcomC (hfam.comm c))
-      (fun i j => hcomC fun b => w_commute_latPair_latQ hq1 hJd c b i j) hσ
-    rw [hfam.cylProj_insert c S', Finset.card_insert_of_notMem hcS]
-    refine hstep.trans ?_
-    refine (mul_le_mul_of_nonneg_left
-      (Finset.sum_le_sum fun i _ => Finset.sum_le_sum fun j _ => hterm i j) zero_le_two).trans_eq ?_
-    simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
-    exact w_step_arith (Nat.cast_mul (r + 1) (r' + 1) : (((r + 1) * (r' + 1) : ℕ) : ℝ) = _).symm U.card S'.card
+          ((1 / (32 * (((r + 1) * (r' + 1) : ℕ) : ℝ))) ^ (U.card + S.card) + η) :=
+  PairAsg.re_trace_mul_cylProj_le_of_caps (by omega) hJd hJc hm1 hα
+    (posSemidef_annChan (n := n) (q := q) (r + 1) (r' + 1) α T hρ.1) (latPair_annChan_cap hq hn hS hρ hQ) S
 
 end Lattice
 

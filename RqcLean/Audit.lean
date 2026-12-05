@@ -927,3 +927,17 @@ import RqcLean
 #print axioms Rqc.IsCondExp.Drel_block_le_log
 #print axioms Rqc.IsProjFamily.Drel_famPinch_le_sum
 #print axioms Rqc.IsProjFamily.Drel_famPinch_le_witness
+-- Entropy/PinchCoherence.lean (coherence by pinching over a family of commuting projections, without `log n`)
+#print axioms Rqc.IsProjFamily.Drel_pinch_le_sum_add_binEntropy
+#print axioms Rqc.IsProjFamily.weight_famPinch_le
+#print axioms Rqc.Drel_le_log_two_add_pinch
+-- Entropy/CornerJS.lean, WeightedKlein.lean, Transport.lean, PatternCE.lean, TwoPoint.lean (quantum Jensen-Shannon
+-- triangle on a corner, transport of conditional expectations, two-point prior bounds) and Graph/ClusterWalk.lean,
+-- Graph/ClusterCongestion.lean (closed walks through clusters, congestion sums)
+#print axioms Rqc.sqrt_qjs_triangle_on
+#print axioms Rqc.IsCondExp.qjs_proj_mul
+#print axioms Rqc.TransportData.qjs_transport_le
+#print axioms Rqc.PatData.isCondExp_patCE
+#print axioms Rqc.PriorBounds.Drel_two_le
+#print axioms Rqc.exists_closedWalk_card
+#print axioms Rqc.sum_good_le_congestion
