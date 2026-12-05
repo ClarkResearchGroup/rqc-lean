@@ -1382,3 +1382,11 @@ carry a `#print axioms` line in its own file, plus the PcgLean headline theorems
 #print axioms StrongKDesign.middleAnn_of_parts
 #print axioms StrongKDesign.middleAnn_explicit
 #print axioms StrongKDesign.allToAllKDesignAnnealed
+
+-- StrongKDesign expanders and K_n in single-log depth (Notes/plans/EXPANDER_LOGDEPTH_PLAN.md)
+#print axioms StrongKDesign.blockMiddle_tv
+#print axioms StrongKDesign.blockMiddle_tv_inv
+#print axioms StrongKDesign.localApprox_sweeps
+#print axioms StrongKDesign.exists_completeSeed
+#print axioms StrongKDesign.expanderKDesignLogGap
+#print axioms StrongKDesign.completeKDesignLogGap

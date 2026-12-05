@@ -19,6 +19,7 @@ import StrongKDesign.ArbGapFree
 import StrongKDesign.ArbGapStatement
 import StrongKDesign.ArbProof
 import StrongKDesign.ArbStatement
+import StrongKDesign.BlockMiddle.Assembly
 import StrongKDesign.BlockMiddle.GlueChain
 import StrongKDesign.BlockMiddle.HsSweep
 import StrongKDesign.BlockMiddle.HsSweepDefs
@@ -47,6 +48,7 @@ import StrongKDesign.Expander.TileDefs
 import StrongKDesign.Expander.TileTree
 import StrongKDesign.Expander.Tiles
 import StrongKDesign.Expander.WallMatching
+import StrongKDesign.ExpanderLogProof
 import StrongKDesign.Hyp
 import StrongKDesign.Interval
 import StrongKDesign.LargeQAdaptive
