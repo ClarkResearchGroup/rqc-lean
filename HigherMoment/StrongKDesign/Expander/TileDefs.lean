@@ -1,4 +1,5 @@
 import StrongKDesign.Expander.Sweep
+import StrongKDesign.ExpanderLogStatement
 
 /-!
 # Shared definitions for cutting an expander into a tree of tiles
@@ -10,7 +11,8 @@ Plan: `Notes/plans/EXPANDER_LOGDEPTH_PLAN.md`, Lemma 2.1 of the expander note. C
 
 * `restrG G B`: the graph on `Fin n` with the edges of `G` that lie inside `B`.
 * `ConnIn G B`: any two sites of `B` are joined by a path of `G` inside `B`.
-* `expR D h = 2 + ⌈D (D + 1) / h⌉₊`: the degree bound of the spanning tree of the quotient graph.
+* `expR D h = 2 + ⌈D (D + 1) / h⌉₊` (defined in `StrongKDesign/ExpanderLogStatement.lean`): the degree bound of the
+  spanning tree of the quotient graph.
 -/
 
 namespace StrongKDesign
@@ -33,7 +35,5 @@ theorem restrG_adj {G : SimpleGraph (Fin n)} {B : Finset (Fin n)} {x y : Fin n} 
 def ConnIn (G : SimpleGraph (Fin n)) (B : Finset (Fin n)) : Prop :=
   ∀ x ∈ B, ∀ y ∈ B, (restrG G B).Reachable x y
 
-/-- The degree bound of the spanning tree of the quotient graph: `2 + ⌈D (D + 1) / h⌉₊`. -/
-noncomputable def expR (D : ℕ) (h : ℝ) : ℕ := 2 + ⌈(D : ℝ) * (D + 1) / h⌉₊
 
 end StrongKDesign
