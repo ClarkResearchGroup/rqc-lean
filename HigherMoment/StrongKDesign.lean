@@ -15,6 +15,8 @@ import StrongKDesign.Annealed.SchedDist
 import StrongKDesign.Annealed.Sectors
 import StrongKDesign.Annealed.Step1
 import StrongKDesign.Annealed.Weight
+import StrongKDesign.ArbGapFree
+import StrongKDesign.ArbGapStatement
 import StrongKDesign.ArbProof
 import StrongKDesign.ArbStatement
 import StrongKDesign.BrickworkFree

@@ -1304,6 +1304,15 @@ carry a `#print axioms` line in its own file, plus the PcgLean headline theorems
 #print axioms StrongKDesign.middleGSweep_explicit
 #print axioms StrongKDesign.middleGSweep_pathGap
 
+-- StrongKDesign general architectures given the path gap (statements in StrongKDesign/ArbGapStatement.lean)
+#print axioms StrongKDesign.etaArb_kTheta_pos
+#print axioms StrongKDesign.arbBlocksKGap
+#print axioms StrongKDesign.arbWindowsKGap
+#print axioms StrongKDesign.pathRowKGap
+#print axioms StrongKDesign.expanderRowKGap
+#print axioms StrongKDesign.pathStairKGap
+#print axioms StrongKDesign.pathBrickKGap
+
 -- StrongKDesign weak additive k-designs (Notes/plans/WEAK_K_DESIGN_PLAN.md, M0; statements in WeakStatement.lean)
 #print axioms StrongKDesign.weakGSweep_explicit
 #print axioms StrongKDesign.weakGSweepGap
