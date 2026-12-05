@@ -145,6 +145,10 @@ import StrongKDesign.WeakLogProof
 import StrongKDesign.WeakLogRouteProof
 import StrongKDesign.WeakLogRouteStatement
 import StrongKDesign.WeakLogStatement
+import StrongKDesign.WeakLower.Chain
+import StrongKDesign.WeakLower.Proof
+import StrongKDesign.WeakLower.Test
+import StrongKDesign.WeakLowerStatement
 import StrongKDesign.WeakProof
 import StrongKDesign.WeakRandomEdgeStatement
 import StrongKDesign.WeakStatement

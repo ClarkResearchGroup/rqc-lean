@@ -914,3 +914,9 @@ import RqcLean
 #print axioms Rqc.Weingarten.sumElim_eq_comp_swap_iff
 -- Graph/TreeListing.lean (listing of a connected graph with short, low-congestion jump paths)
 #print axioms Rqc.exists_listing_cube
+-- Probability/Bernoulli.lean (Hoeffding for products of Bernoulli laws, moments determine the law, greedy packing)
+#print axioms Rqc.bernoulli_mgf_le
+#print axioms Rqc.sum_mul_eq_of_moments
+#print axioms Rqc.bernW_upper_tail
+#print axioms Rqc.bernW_lower_tail
+#print axioms Rqc.exists_large_indep
