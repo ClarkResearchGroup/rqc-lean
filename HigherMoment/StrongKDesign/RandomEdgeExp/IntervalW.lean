@@ -1,0 +1,143 @@
+import StrongKDesign.RandomEdgeExp.SchedW
+import StrongKDesign.Annealed.IidInterval
+import StrongKDesign.NoOS
+import StrongKDesign.Numeric
+
+/-!
+# The interval layout for random gates drawn from `w`
+
+The copy of `Annealed/IidInterval.lean` for the circuit of `T` independent gates, each Haar on `U(q²)` on an
+ordered pair of sites drawn from the weight `w`, whose law is `iidLawW n q w T`. The layout is again described by
+block lengths alone (`runLen`, reused from `Annealed/IidInterval.lean`); the step from level `r − 1` to `r` is the
+hypothesis `hlev : IidLevelW n q w` (`RandomEdgeExp/SchedW.lean`), which has no premise `2 ≤ n`.
+
+## Main results
+
+* `iid_interval_sErrLeW`: the induction, for an arbitrary sequence of accuracies;
+* `sErrLe_iidLawW_of_blocks`: with the ladder `ε_{r−1} = ε_r²/κ`, `κ ≥ 136`: if every block of at least `TL` gates
+  has strong 2-error at most `kEpsTwo κ ε k` and every block of at least `TL + TM` gates has `a→_k ≤ kTheta κ ε k`,
+  then `T ≥ (k − 1) TL + (k − 2) TM` gates have strong `k`-error at most `ε`.
+-/
+
+open Matrix
+
+noncomputable section
+
+namespace StrongKDesign
+
+open StrongDesign
+
+variable {n q : ℕ}
+
+/-! ## The induction -/
+
+/-- The interval layout for gates drawn from `w`, for arbitrary accuracies `e m` (the accuracy of runs of
+`2m + 1` blocks, i.e. of level `r = m + 2`). The blocks `0, …, N − 1` are used. -/
+theorem iid_interval_sErrLeW {w : Edge n → ℝ} (hlev : IidLevelW n q w) {k N : ℕ} (ℓ : ℕ → ℕ) (e : ℕ → ℝ)
+    (θ : ℝ)
+    (hL : ∀ i, 2 * i < N → SErrLe (iidLawW n q w (ℓ (2 * i))) 2 (e 0))
+    (hW : ∀ i, 2 * i + 2 < N → AFwdLe (iidLawW n q w (ℓ (2 * i) + ℓ (2 * i + 1))) k θ)
+    (hW' : ∀ i, 2 * i + 2 < N → AFwdLe (iidLawW n q w (ℓ (2 * i + 1) + ℓ (2 * i + 2))) k θ)
+    (he : ∀ m, m + 3 ≤ k → θ + 2 * e m + 4 * Real.sqrt (2 * e m) ≤ e (m + 1)) :
+    ∀ m, m + 2 ≤ k → ∀ i, 2 * i + 2 * m + 1 ≤ N →
+      SErrLe (iidLawW n q w (runLen ℓ (2 * i) (2 * m + 1))) (m + 2) (e m) := by
+  intro m
+  induction m with
+  | zero =>
+    intro _ i hi
+    rw [show 2 * 0 + 1 = 1 from rfl, runLen_one]
+    exact hL i (by omega)
+  | succ m ih =>
+    intro hm i hi
+    have hm' : m + 2 ≤ k := by omega
+    have hk1 : m + 3 - 1 = m + 2 := by omega
+    have h₁ : runLen ℓ (2 * i) (2 * (m + 1) + 1) =
+        (ℓ (2 * i) + ℓ (2 * i + 1)) + runLen ℓ (2 * (i + 1)) (2 * m + 1) := by
+      rw [show 2 * (m + 1) + 1 = 2 + (2 * m + 1) by ring, runLen_add, runLen_two,
+        show 2 * i + 2 = 2 * (i + 1) by ring]
+    have h₂ : runLen ℓ (2 * i) (2 * (m + 1) + 1) =
+        runLen ℓ (2 * i) (2 * m + 1) + (ℓ (2 * (i + m) + 1) + ℓ (2 * (i + m) + 2)) := by
+      rw [show 2 * (m + 1) + 1 = (2 * m + 1) + 2 by ring, runLen_add, runLen_two,
+        show 2 * i + (2 * m + 1) = 2 * (i + m) + 1 by ring]
+    have hstep := hlev (m + 3) (by omega) (e m) θ (runLen ℓ (2 * (i + 1)) (2 * m + 1))
+      (ℓ (2 * i) + ℓ (2 * i + 1)) (runLen ℓ (2 * i) (2 * m + 1)) (ℓ (2 * (i + m) + 1) + ℓ (2 * (i + m) + 2))
+      (h₁.symm.trans h₂) (by rw [hk1]; exact ih hm' (i + 1) (by omega)) (aFwdLe_mono_k (hW i (by omega)) hm)
+      (by rw [hk1]; exact ih hm' i (by omega)) (aFwdLe_mono_k (hW' (i + m) (by omega)) hm)
+    rw [h₁]
+    exact sErrLe_mono hstep (he m hm)
+
+/-! ## With the accuracy ladder -/
+
+/-- The interval layout with the ladder `ε_{r−1} = ε_r²/κ`, `κ ≥ 136`, on the `2k − 3` blocks
+`runLen ℓ 0 (2k − 3)`. Each `L` block (even index) has strong 2-error at most `ε_2 = ladder κ ε (k − 2)`; each pair
+`L M` and each pair `M L` has `a→_k ≤ θ = ladder κ ε (k − 3) / 2`. -/
+private theorem iw_interval_ladder {w : Edge n → ℝ} (hlev : IidLevelW n q w) {k : ℕ} (hk : 2 ≤ k) {κ ε : ℝ}
+    (hκ : 136 ≤ κ) (hε0 : 0 ≤ ε) (hε1 : ε ≤ 1) (ℓ : ℕ → ℕ)
+    (hL : ∀ i, 2 * i < 2 * k - 3 → SErrLe (iidLawW n q w (ℓ (2 * i))) 2 (ladder κ ε (k - 2)))
+    (hW : ∀ i, 2 * i + 2 < 2 * k - 3 →
+      AFwdLe (iidLawW n q w (ℓ (2 * i) + ℓ (2 * i + 1))) k (ladder κ ε (k - 3) / 2))
+    (hW' : ∀ i, 2 * i + 2 < 2 * k - 3 →
+      AFwdLe (iidLawW n q w (ℓ (2 * i + 1) + ℓ (2 * i + 2))) k (ladder κ ε (k - 3) / 2)) :
+    SErrLe (iidLawW n q w (runLen ℓ 0 (2 * k - 3))) k ε := by
+  have hκ1 : (1 : ℝ) ≤ κ := by linarith
+  have h := iid_interval_sErrLeW (k := k) (N := 2 * k - 3) hlev ℓ (fun m => ladder κ ε (k - 2 - m))
+    (ladder κ ε (k - 3) / 2) (by simpa using hL) hW hW' ?_ (k - 2) (by omega) 0 (by omega)
+  · rw [show 2 * 0 = 0 from rfl, show 2 * (k - 2) + 1 = 2 * k - 3 by omega,
+      show k - 2 + 2 = k by omega, show k - 2 - (k - 2) = 0 by omega, ladder_zero] at h
+    exact h
+  · intro m hm
+    have hj : k - 2 - m = (k - 2 - (m + 1)) + 1 := by omega
+    show _ ≤ ladder κ ε (k - 2 - (m + 1))
+    rw [hj, ladder_succ]
+    refine ladder_step_le_of_le hκ (ladder_nonneg (by linarith) hε0 _) (ladder_le_one hκ1 hε0 hε1 _) ?_
+    have := ladder_antitone hκ1 hε0 hε1 (show k - 2 - (m + 1) ≤ k - 3 by omega)
+    linarith
+
+/-- The alternating block lengths: `TL` at even, `TM` at odd indices. -/
+private def iwBase (TL TM : ℕ) (j : ℕ) : ℕ := if j % 2 = 0 then TL else TM
+
+private theorem sum_iwBase (TL TM m : ℕ) :
+    ∑ t ∈ Finset.range (2 * m + 1), iwBase TL TM t = (m + 1) * TL + m * TM := by
+  induction m with
+  | zero => simp [iwBase]
+  | succ m ih =>
+    rw [show 2 * (m + 1) + 1 = 2 * m + 1 + 1 + 1 by ring, Finset.sum_range_succ, Finset.sum_range_succ, ih]
+    have h1 : (2 * m + 1) % 2 = 1 := by omega
+    have h2 : (2 * m + 1 + 1) % 2 = 0 := by omega
+    simp only [iwBase, h1, h2, one_ne_zero, ↓reduceIte]
+    ring
+
+/-- **The interval layout for gates drawn from `w`, counted in gates.** If every block of at least `TL` gates has
+strong 2-error at most `kEpsTwo κ ε k` and every block of at least `TL + TM` gates has `a→_k ≤ kTheta κ ε k`, then
+`T ≥ (k − 1) TL + (k − 2) TM` gates have strong `k`-error at most `ε`. The blocks are `L` blocks of `TL` gates and
+`M` blocks of `TM` gates, with the surplus `T − (k − 1) TL − (k − 2) TM` in the last `L` block. -/
+theorem sErrLe_iidLawW_of_blocks {w : Edge n → ℝ} (hlev : IidLevelW n q w) {k : ℕ} (hk : 3 ≤ k) {κ ε : ℝ}
+    (hκ : 136 ≤ κ) (hε0 : 0 < ε) (hε1 : ε ≤ 1) {TL TM T : ℕ}
+    (hL : ∀ m, TL ≤ m → SErrLe (iidLawW n q w m) 2 (kEpsTwo κ ε k))
+    (hMid : ∀ m, TL + TM ≤ m → AFwdLe (iidLawW n q w m) k (kTheta κ ε k))
+    (hT : (k - 1) * TL + (k - 2) * TM ≤ T) : SErrLe (iidLawW n q w T) k ε := by
+  have hκ0 : κ ≠ 0 := by intro h; rw [h] at hκ; norm_num at hκ
+  set r := T - ((k - 1) * TL + (k - 2) * TM) with hr
+  let ℓ : ℕ → ℕ := fun j => iwBase TL TM j + if j = 2 * k - 4 then r else 0
+  have hev : ∀ j, j % 2 = 0 → TL ≤ ℓ j := fun j hj => by
+    simp only [ℓ, iwBase, hj, ↓reduceIte]; omega
+  have hod : ∀ j, j % 2 = 1 → TM ≤ ℓ j := fun j hj => by
+    simp only [ℓ, iwBase, hj, one_ne_zero, ↓reduceIte]; omega
+  have hlen : runLen ℓ 0 (2 * k - 3) = T := by
+    unfold runLen
+    simp only [Nat.zero_add, ℓ, Finset.sum_add_distrib, Finset.sum_ite_eq', Finset.mem_range]
+    have hc : 2 * k - 4 < 2 * (k - 2) + 1 := by omega
+    rw [show 2 * k - 3 = 2 * (k - 2) + 1 by omega, sum_iwBase, show k - 2 + 1 = k - 1 by omega]
+    simp only [hc, ↓reduceIte]
+    omega
+  have h := iw_interval_ladder (k := k) hlev (by omega) hκ hε0.le hε1 ℓ
+    (fun i _ => by
+      rw [← kEpsTwo_eq hκ0]; exact hL _ (hev _ (by omega)))
+    (fun i _ => by
+      rw [← kTheta_eq hκ0]; exact hMid _ (Nat.add_le_add (hev _ (by omega)) (hod _ (by omega))))
+    (fun i _ => by
+      rw [← kTheta_eq hκ0]
+      exact hMid _ (by rw [Nat.add_comm TL]; exact Nat.add_le_add (hod _ (by omega)) (hev _ (by omega))))
+  rwa [hlen] at h
+
+end StrongKDesign
