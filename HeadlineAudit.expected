@@ -48,6 +48,8 @@
 'StrongKDesign.arbWindowsKGapP' depends on axioms: [propext, Classical.choice, Quot.sound]
 'StrongKDesign.expanderGraphKGapS' depends on axioms: [propext, Classical.choice, Quot.sound]
 'StrongKDesign.expanderGraphKGapAll' depends on axioms: [propext, Classical.choice, Quot.sound]
+'StrongKDesign.randomEdgeExpanderKGapS' depends on axioms: [propext, Classical.choice, Quot.sound]
+'StrongKDesign.randomEdgeExpanderKGapAll' depends on axioms: [propext, Classical.choice, Quot.sound]
 ExactEntropyStatement.theorem1Lim : ExactEntropyStatement.Theorem1Lim
 @PCG.thm11_q2 : ∀ {k : ℕ},
   1 ≤ k →

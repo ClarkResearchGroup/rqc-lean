@@ -8,17 +8,19 @@ import StrongKDesign.Annealed.Assembly
 import StrongKDesign.Witness.Assembly
 import StrongKDesign.ArbGapPinchFree
 import StrongKDesign.ExpanderSingleLogFree
+import StrongKDesign.RandomEdgeExpanderFree
 
 /-!
-# Headline audit: the 50 headline theorems
+# Headline audit: the 52 headline theorems
 
-The 50 headline theorems of the projects (list and informal statements: `README.md`) with their axioms, and the
+The 52 headline theorems of the projects (list and informal statements: `README.md`) with their axioms, and the
 statements of three of them.  `theorem3`, `theorem3'`, `theorem4`, `theoremConc` and `theoremConc2` are proved in
 `EntropyRates`, hence the import.  Every `#print axioms` line must read `[propext, Classical.choice, Quot.sound]`.
-The Statement files fix the statements of the other 47 (they are the audit surface; the eight `StrongKDesign`
+The Statement files fix the statements of the other 49 (they are the audit surface; the ten `StrongKDesign`
 lines prove the Props of `StrongKDesign/BrickworkGapStatement.lean`, `StrongKDesign/AllToAllStatement.lean`,
 `StrongKDesign/AllToAllAnnealedStatement.lean`, `StrongKDesign/AllToAllWitnessStatement.lean`,
-`StrongKDesign/ArbGapPinchStatement.lean` and `StrongKDesign/ExpanderSingleLogStatement.lean`).
+`StrongKDesign/ArbGapPinchStatement.lean`, `StrongKDesign/ExpanderSingleLogStatement.lean` and
+`StrongKDesign/RandomEdgeExpanderStatement.lean`).
 
 This file is a non-default target (`lake build HeadlineAudit`).  To compare against the recorded output, run
 `lake env lean HeadlineAudit.lean > /tmp/headline.txt` after a build and `diff HeadlineAudit.expected /tmp/headline.txt`;
@@ -76,6 +78,8 @@ open ExactEntropyStatement in
 #print axioms StrongKDesign.arbWindowsKGapP
 #print axioms StrongKDesign.expanderGraphKGapS
 #print axioms StrongKDesign.expanderGraphKGapAll
+#print axioms StrongKDesign.randomEdgeExpanderKGapS
+#print axioms StrongKDesign.randomEdgeExpanderKGapAll
 example : StrongKDesign.BrickworkKDepthGap := StrongKDesign.brickworkKDepthGap
 example : StrongKDesign.BrickworkKSweepsGap := StrongKDesign.brickworkKSweepsGap
 example : StrongKDesign.AllToAllKDesignGap := StrongKDesign.allToAllKDesignGap
@@ -84,6 +88,8 @@ example : StrongKDesign.AllToAllKDesignWitness := StrongKDesign.allToAllKDesignW
 example : StrongKDesign.ArbWindowsKGapP := StrongKDesign.arbWindowsKGapP
 example : StrongKDesign.ExpanderGraphKGapS := StrongKDesign.expanderGraphKGapS
 example : StrongKDesign.ExpanderGraphKGapAll := StrongKDesign.expanderGraphKGapAll
+example : StrongKDesign.RandomEdgeExpanderKGapS := StrongKDesign.randomEdgeExpanderKGapS
+example : StrongKDesign.RandomEdgeExpanderKGapAll := StrongKDesign.randomEdgeExpanderKGapAll
 -- statements of headline theorems (types), to diff before/after
 #check @ExactEntropyStatement.theorem1Lim
 #check @PCG.thm11_q2
