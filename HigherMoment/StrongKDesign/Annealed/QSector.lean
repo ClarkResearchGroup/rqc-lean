@@ -15,7 +15,8 @@ virtual orders are at most `w`, the static inequality (5.17) along any order `v`
 
 ## Main results
 
-* **`qsecLeI_ann`**: Prop 5.4 for `Q`-supported inputs after `a + s` i.i.d. gates, `s ≥ annNord`.
+* **`qsecLeI_ann`**: Prop 5.4 for `Q`-supported inputs after `a + s` i.i.d. gates, `s ≥ annNord`;
+* `annQ_continuousWithinAt`: `ρ ↦ D(Φ^T ρ‖E Φ^T ρ)` is continuous on states.
 -/
 
 open Matrix
@@ -123,7 +124,7 @@ private theorem annQ_static_le (hq : 2 ≤ q) (hk : 1 ≤ k) (hn2 : 2 ≤ n) (h�
   linarith
 
 /-- `ρ ↦ D(Φ^T ρ‖E Φ^T ρ)` is continuous on states. -/
-private theorem annQ_continuousWithinAt (hn : 2 ≤ n) {p p' : ℕ} (T : ℕ) (α : Type) [Fintype α] [DecidableEq α]
+theorem annQ_continuousWithinAt (hn : 2 ≤ n) {p p' : ℕ} (T : ℕ) (α : Type) [Fintype α] [DecidableEq α]
     {ρ : Matrix (PReg n q p p' × α) (PReg n q p p' × α) ℂ} (hρ : ρ ∈ Rqc.stateSet (PReg n q p p' × α)) :
     ContinuousWithinAt (fun σ => Rqc.Drel (annChan p p' α T σ) (haarCE p p' α (annChan p p' α T σ)))
       (Rqc.stateSet (PReg n q p p' × α)) ρ := by

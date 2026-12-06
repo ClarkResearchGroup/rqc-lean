@@ -22,6 +22,7 @@ replaced by `Φ^T` and the law `lawAvg S` by `iidLaw n q T`.
 
 * `aFwdLe_iidLaw_of_entropyLeI`: `AFwdLe (iidLaw n q T) k θ` from `EntropyLeI n q p p' T θ` for `p + p' ≤ k`;
 * `parErrLe11_iidLaw_add`: `ParErrLe (iidLaw n q a) 1 1 η → ParErrLe (iidLaw n q (a + b)) 1 1 η`;
+* `w_latPair_weight_le`: Lemma 5.2 for one pair and any region, from `ParErrLe (iidLaw n q T) 1 1 η`;
 * `pairWeightLeI_arb`: Lemma 5.2 for a region of at least `2 arbEll` sites after `a + s` i.i.d. gates;
 * `cohLeRI_arb`: the coherence bound `CohLeRI … (midTmin k θ)` for a region of `2 arbEll` sites.
 -/
@@ -146,7 +147,7 @@ variable {r r' : ℕ}
 
 /-- **Eisert's Lemma 5.2 for one pair, i.i.d. law.** If `iidLaw n q T` has `(1,1)` parallel error at most `η`,
 then for every state `ρ`, `re tr(Ω_{ij,B} Φ^T ρ) ≤ h⁻² + η + re tr(Ω_{ij} ρ)`, `h = q^{|B|}`. -/
-private theorem w_latPair_weight_le (hq : 2 ≤ q) (hn : 2 ≤ n) (B : Finset (Fin n)) (i : Fin (r + 1))
+theorem w_latPair_weight_le (hq : 2 ≤ q) (hn : 2 ≤ n) (B : Finset (Fin n)) (i : Fin (r + 1))
     (j : Fin (r' + 1)) {T : ℕ} {η : ℝ} (hS : ParErrLe (iidLaw n q T) 1 1 η)
     {α : Type} [Fintype α] [DecidableEq α]
     {ρ : Matrix (PReg n q (r + 1) (r' + 1) × α) (PReg n q (r + 1) (r' + 1) × α) ℂ}

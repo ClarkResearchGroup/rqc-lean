@@ -1349,6 +1349,23 @@ carry a `#print axioms` line in its own file, plus the PcgLean headline theorems
 #print axioms StrongKDesign.weakGSweepLog_explicitR
 #print axioms StrongKDesign.weakGSweepLogGapR
 
+-- StrongKDesign pair-removal levels without `log n` (NarbP; statements in MiddleArbPinchStatement.lean,
+-- ArbGapPinchStatement.lean)
+#print axioms StrongKDesign.PairAsg.re_trace_mul_cylProj_le_of_caps
+#print axioms StrongKDesign.cells_weight_le_of_Q
+#print axioms StrongKDesign.winCell_route
+#print axioms StrongKDesign.cohStep_of_winCoh
+#print axioms StrongKDesign.cohStep_cells
+#print axioms StrongKDesign.secLe_level_of_cohStep
+#print axioms StrongKDesign.entropyLe_mixed_of_cohStep
+#print axioms StrongKDesign.middleWinAt_of_levels
+#print axioms StrongKDesign.NarbP_le_NarbR
+#print axioms StrongKDesign.middleGSweep_explicitP
+#print axioms StrongKDesign.middleGSweep_pathGapP
+#print axioms StrongKDesign.middleGSweepGapP
+#print axioms StrongKDesign.arbBlocksKGapP
+#print axioms StrongKDesign.arbWindowsKGapP
+
 -- StrongKDesign weak additive k-designs (Notes/plans/WEAK_K_DESIGN_PLAN.md, M0; statements in WeakStatement.lean)
 #print axioms StrongKDesign.weakGSweep_explicit
 #print axioms StrongKDesign.weakGSweepGap
@@ -1420,6 +1437,17 @@ carry a `#print axioms` line in its own file, plus the PcgLean headline theorems
 #print axioms StrongKDesign.middleAnn_explicit
 #print axioms StrongKDesign.allToAllKDesignAnnealed
 
+-- StrongKDesign/Witness (all-to-all random circuits, single logarithm in n; witness pinching)
+#print axioms StrongKDesign.Drel_witness_le
+#print axioms StrongKDesign.indepF_glue
+#print axioms StrongKDesign.Drel_regionCE_leafWit_le
+#print axioms StrongKDesign.badWeightLeI_of_parErrLe
+#print axioms StrongKDesign.witQ_static_le
+#print axioms StrongKDesign.qsecLeI_wit
+#print axioms StrongKDesign.secLeI_ordinary_pf
+#print axioms StrongKDesign.middleWit_explicit
+#print axioms StrongKDesign.allToAllKDesignWitness
+
 -- StrongKDesign expanders and K_n in single-log depth (Notes/plans/EXPANDER_LOGDEPTH_PLAN.md)
 #print axioms StrongKDesign.blockMiddle_tv
 #print axioms StrongKDesign.blockMiddle_tv_inv
@@ -1427,3 +1455,18 @@ carry a `#print axioms` line in its own file, plus the PcgLean headline theorems
 #print axioms StrongKDesign.exists_completeSeed
 #print axioms StrongKDesign.expanderKDesignLogGap
 #print axioms StrongKDesign.completeKDesignLogGap
+
+-- StrongKDesign expanders, one logarithm in n, arbitrary window schedules (cells; statements in
+-- ExpanderSingleLogStatement.lean)
+#print axioms StrongKDesign.latIndepCE_latPair
+#print axioms StrongKDesign.Drel_leaf_le
+#print axioms StrongKDesign.sum_good_jq_le
+#print axioms StrongKDesign.clusterExpGe_cellGraph
+#print axioms StrongKDesign.re_trace_leafBadProj_le
+#print axioms StrongKDesign.graphWin_expanderSweep
+#print axioms StrongKDesign.staticM
+#print axioms StrongKDesign.qsecLe_graphWin
+#print axioms StrongKDesign.middleGraph_explicit
+#print axioms StrongKDesign.middleGraphGapS
+#print axioms StrongKDesign.expanderGraphKGapS
+#print axioms StrongKDesign.expanderGraphKGapAll
