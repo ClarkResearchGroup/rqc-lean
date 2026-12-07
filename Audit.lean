@@ -923,6 +923,7 @@ carry a `#print axioms` line in its own file, plus the PcgLean headline theorems
 #print axioms StrongDesign.strongDesignBlockFree
 #print axioms StrongDesign.annAdvantage_same_le
 #print axioms StrongDesign.strongDesignRandomEdge
+#print axioms StrongDesign.strongDesignRandomEdgeDeg
 #print axioms StrongDesign.theoremV
 #print axioms StrongDesign.theoremVAvg
 #print axioms StrongDesign.corollaryE
@@ -948,6 +949,7 @@ carry a `#print axioms` line in its own file, plus the PcgLean headline theorems
 #print axioms StrongDesign.strongDesignExpansionMeas
 #print axioms StrongDesign.strongDesignHypercubeMeas
 #print axioms StrongDesign.strongDesignRandomEdgeMeas
+#print axioms StrongDesign.strongDesignRandomEdgeDegMeas
 
 -- StrongKDesign (Notes/02_12_strong_designs_brickwork_arbitrary.tex; definitions in StrongKDesign/Defs.lean, hypotheses in StrongKDesign/Hyp.lean)
 #print axioms StrongKDesign.circuit_cat

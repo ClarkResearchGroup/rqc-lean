@@ -223,4 +223,9 @@ theorem strongDesignRandomEdgeMeas : StrongDesignRandomEdgeMeas := by
   exact annMeasErr_le_of_annAdvantage w T Q₁ Q₂
     (strongDesignRandomEdge n q w chat ε h1 h2 h3 h4 h5 h6 h7 h8 T h9 h10 Q₁ Q₂) c
 
+theorem strongDesignRandomEdgeDegMeas : StrongDesignRandomEdgeDegMeas := by
+  intro n q _ G _ w Δ lam wmin ε h1 h2 h3 h4 h5 h6 h7 h8 h9 h10 h11 h12 T h13 h14 Q₁ Q₂ α κ Ω _ _ _ _ _ c
+  exact annMeasErr_le_of_annAdvantage w T Q₁ Q₂
+    (strongDesignRandomEdgeDeg n q G w Δ lam wmin ε h1 h2 h3 h4 h5 h6 h7 h8 h9 h10 h11 h12 T h13 h14 Q₁ Q₂) c
+
 end StrongDesign

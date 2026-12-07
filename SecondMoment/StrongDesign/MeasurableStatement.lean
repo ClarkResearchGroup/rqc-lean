@@ -33,7 +33,8 @@ on `advantage` of this project are bounds on the measurable error.
   `RandomEdgeStatement.lean`.
 * `StrongDesignTheoremMeas`, `StrongDesignUniversalMeas`, `StrongDesignGridMeas`, `StrongDesignBoundedDegreeMeas`,
   `StrongDesignWallMeas`, `StrongDesignBlockFreeMeas`, `StrongDesignExpansionMeas`, `StrongDesignHypercubeMeas`,
-  `StrongDesignRandomEdgeMeas`: the hypotheses of the strong-design theorems of `StrongStatement.lean`,
+  `StrongDesignRandomEdgeMeas`, `StrongDesignRandomEdgeDegMeas`: the hypotheses of the strong-design theorems of
+  `StrongStatement.lean`,
   `WallStatement.lean`, `BlockFreeStatement.lean`, `TheoremVStatement.lean`, `RandomStrongStatement.lean` give
   measurable error `≤ ε` (`MeasErrLe`).
 -/
@@ -175,6 +176,18 @@ def StrongDesignRandomEdgeMeas : Prop :=
     2 ≤ q → 2 ≤ n → (∀ e, 0 ≤ w e) → ∑ e, w e = 1 → 0 < chat →
     (∀ A : Finset (Fin n), ¬ Absorbed A → chat * (A.card * (n - A.card : ℝ)) ≤ cutW w A) →
     0 < ε → ε ≤ 1 → ∀ T : ℕ, randMixedTime n q chat ε ≤ T → randSameTime n q chat ε ≤ T →
+    ∀ (Q₁ Q₂ : Query) (α κ Ω : Type) [Fintype α] [DecidableEq α] [Fintype κ] [DecidableEq κ] [Fintype Ω]
+      (c : Comb n q α κ Ω), annMeasErr w T Q₁ Q₂ c ≤ ε
+
+/-- `StrongDesignRandomEdgeDeg` in measurable error. -/
+def StrongDesignRandomEdgeDegMeas : Prop :=
+  ∀ (n q : ℕ) [NeZero q] (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (w : Edge n → ℝ) (Δ : ℕ) (lam wmin ε : ℝ),
+    2 ≤ q → 2 ≤ n → G.Connected → IsSampling G w → (∀ v, G.degree v ≤ Δ) → 1 ≤ lam → (Δ : ℝ) - 1 < lam →
+    lam < (q : ℝ) ^ 2 → 0 < wmin → (∀ e : Edge n, G.Adj e.1.1 e.1.2 → wmin ≤ w e + w (edgeSwap e)) →
+    0 < ε → ε ≤ 1 → ∀ T : ℕ,
+    (G.diam * Real.log lam + 2 * Real.log (omegaDeg lam Δ) + Real.log (n / ε)) /
+        (cU q lam * kappaB q lam wmin (omegaDeg lam Δ)) ≤ T →
+    randSameTimeCut n q wmin ε ≤ T →
     ∀ (Q₁ Q₂ : Query) (α κ Ω : Type) [Fintype α] [DecidableEq α] [Fintype κ] [DecidableEq κ] [Fintype Ω]
       (c : Comb n q α κ Ω), annMeasErr w T Q₁ Q₂ c ≤ ε
 
