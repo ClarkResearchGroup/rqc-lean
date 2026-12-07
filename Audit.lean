@@ -1490,3 +1490,10 @@ carry a `#print axioms` line in its own file, plus the PcgLean headline theorems
 #print axioms StrongKDesign.middleRandomEdgeGapS
 #print axioms StrongKDesign.randomEdgeExpanderKGapS
 #print axioms StrongKDesign.randomEdgeExpanderKGapAll
+
+-- StrongKDesign random edges of any connected graph (statements in RandomEdgeGraphStatement.lean)
+#print axioms StrongKDesign.k2_iidLawW_deg
+#print axioms StrongKDesign.randomEdgeGraphK_lift
+#print axioms StrongKDesign.randomEdgeGraphKLift
+#print axioms StrongKDesign.randomEdgeGraphKGapCut
+#print axioms StrongKDesign.randomEdgeGraphKGapDeg

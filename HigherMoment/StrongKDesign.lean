@@ -144,6 +144,7 @@ import StrongKDesign.RandomEdge.Headline
 import StrongKDesign.RandomEdge.PackingDefs
 import StrongKDesign.RandomEdge.PathFactor
 import StrongKDesign.RandomEdge.TreePacking
+import StrongKDesign.RandomEdgeExp.AnyGraph
 import StrongKDesign.RandomEdgeExp.ArbLevelsW
 import StrongKDesign.RandomEdgeExp.ArbMiddle
 import StrongKDesign.RandomEdgeExp.ArbQSectorW
@@ -166,6 +167,8 @@ import StrongKDesign.RandomEdgeExp.Step1W
 import StrongKDesign.RandomEdgeExp.WeightW
 import StrongKDesign.RandomEdgeExpanderFree
 import StrongKDesign.RandomEdgeExpanderStatement
+import StrongKDesign.RandomEdgeGraphFree
+import StrongKDesign.RandomEdgeGraphStatement
 import StrongKDesign.RandomLayer.Assembly
 import StrongKDesign.RandomLayer.Mix
 import StrongKDesign.RandomLayer.Product
