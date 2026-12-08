@@ -1497,3 +1497,8 @@ carry a `#print axioms` line in its own file, plus the PcgLean headline theorems
 #print axioms StrongKDesign.randomEdgeGraphKLift
 #print axioms StrongKDesign.randomEdgeGraphKGapCut
 #print axioms StrongKDesign.randomEdgeGraphKGapDeg
+
+-- StrongKDesign star graph, single log (statements in StarStatement.lean)
+#print axioms StrongKDesign.gDomLe_star
+#print axioms StrongKDesign.middleWitDom
+#print axioms StrongKDesign.starKDesignWitness

@@ -190,6 +190,9 @@ import StrongKDesign.Sandwich.Realize
 import StrongKDesign.Sandwich.Represent
 import StrongKDesign.Sanity
 import StrongKDesign.Segment
+import StrongKDesign.Star.Compare
+import StrongKDesign.StarFree
+import StrongKDesign.StarStatement
 import StrongKDesign.Tools.GapSlices
 import StrongKDesign.Tools.MixedDefect
 import StrongKDesign.Tools.MixedPairing
@@ -212,11 +215,15 @@ import StrongKDesign.Witness.Assembly
 import StrongKDesign.Witness.Avg
 import StrongKDesign.Witness.Commutant
 import StrongKDesign.Witness.Const
+import StrongKDesign.Witness.Dom
+import StrongKDesign.Witness.DomSectors
 import StrongKDesign.Witness.IndepPath
 import StrongKDesign.Witness.K1
 import StrongKDesign.Witness.Leaf
 import StrongKDesign.Witness.PairWeight
+import StrongKDesign.Witness.PairWeightW
 import StrongKDesign.Witness.PosDrel
 import StrongKDesign.Witness.QSector
+import StrongKDesign.Witness.QSectorW
 import StrongKDesign.Witness.Static
 import StrongKDesign.Witness.Support
