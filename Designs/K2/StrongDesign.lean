@@ -14,15 +14,9 @@ import StrongDesign.CircuitTwirl
 import StrongDesign.Coins
 import StrongDesign.DepthStatement
 import StrongDesign.GateTwirl
-import StrongDesign.GridDBrickworkProof
-import StrongDesign.GridDIso
-import StrongDesign.GridDLW
-import StrongDesign.GridDProof
+import StrongDesign.GridDAdj
+import StrongDesign.GridDBrick
 import StrongDesign.GridDStatement
-import StrongDesign.GridIso
-import StrongDesign.GridMatch
-import StrongDesign.GridProof
-import StrongDesign.GridStatement
 import StrongDesign.HypercubeWall
 import StrongDesign.LemmaBb
 import StrongDesign.LightconeProof
@@ -81,3 +75,4 @@ import StrongDesign.Wall
 import StrongDesign.WallBasic
 import StrongDesign.WallProof
 import StrongDesign.WallStatement
+import StrongDesign.WindowLists

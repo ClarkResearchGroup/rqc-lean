@@ -1,5 +1,4 @@
 import StrongDesign.UnifiedStatement
-import StrongDesign.GridStatement
 
 /-!
 # Strong additive-error 2-designs, all experiments: statements
@@ -19,9 +18,10 @@ mixed-type bounds, so that every two-query experiment, whatever its query types,
   `R ≥ 54 Σ_f + 97 log(n²/ε) + 510`.
 * `StrongDesignUniversal` (Theorem 3a route, any architecture): `R ≥ 3.11 (n−2) + 4.49 log(n/ε)` and `R` at least the
   same-type count.
-* `StrongDesignGrid`: the hypotheses of `GridBrickwork` (`L × L` grid, `R ≥ 756 L + 97 log(L⁴/ε) + 510`).
 * `StrongDesignBoundedDegree` (Theorem W route): the hypotheses of `TheoremWTau` and `R` at least the same-type
   count.
+
+The 2D-grid version `StrongDesignGrid` is in `Architectures/Grid/StrongStatement.lean`.
 
 In each, the conclusion is `advantage S Q₁ Q₂ x ≤ ε` for all `Q₁ Q₂ : Query`, every ancilla and every experiment.
 -/
@@ -57,14 +57,6 @@ def StrongDesignUniversal : Prop :=
   ∀ (n q : ℕ) [NeZero q] (L R : ℕ) (S : Fin L → Edge n) (ε : ℝ), 2 ≤ n → 2 ≤ q → 0 < ε → ε ≤ 1 →
     HasWindows S R IsWindow → 3.11 * (n - 2 : ℝ) + 4.49 * Real.log (n / ε) ≤ R → sameTypeCount n q ε ≤ R →
     ∀ (Q₁ Q₂ : Query) (α : Type) [Fintype α] [DecidableEq α] (x : Experiment n q α), advantage S Q₁ Q₂ x ≤ ε
-
-/-- Strong 2-design for 2D brickwork: the hypotheses of `GridBrickwork` give advantage `≤ ε` for every two-query
-experiment. -/
-def StrongDesignGrid : Prop :=
-  ∀ (L q M R : ℕ) [NeZero q] (S : Fin M → Edge (L * L)) (ε : ℝ), 2 ≤ L → 2 ≤ q → 0 < ε → ε ≤ 1 →
-    HasWindows S R (IsGridWindow L) →
-    756 * (L : ℝ) + 97 * Real.log ((L : ℝ) ^ 4 / ε) + 510 ≤ R →
-    ∀ (Q₁ Q₂ : Query) (α : Type) [Fintype α] [DecidableEq α] (x : Experiment (L * L) q α), advantage S Q₁ Q₂ x ≤ ε
 
 /-- Strong 2-design on a graph of maximum degree `Δ` (Theorem W route): the hypotheses of `TheoremWTau` and
 `R ≥ sameTypeCount n q ε` give advantage `≤ ε` for every two-query experiment. -/

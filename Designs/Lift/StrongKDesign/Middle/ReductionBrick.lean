@@ -1,4 +1,4 @@
-import StrongDesign.GridDBrickworkProof
+import StrongDesign.GridDBrick
 import StrongKDesign.Hyp
 import StrongKDesign.Middle.Reduction
 import StrongKDesign.Middle.SweepBrickwork

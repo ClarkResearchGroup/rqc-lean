@@ -5,16 +5,17 @@ import StrongDesign.Theorem3a
 /-!
 # Strong additive-error 2-designs: assembly
 
-Proofs of the four Props of `StrongStatement.lean` from `SameTypeWindows` (the relative-error bound for the experiments
+Proofs of the three Props of `StrongStatement.lean` from `SameTypeWindows` (the relative-error bound for the experiments
 with two forward or two backward queries) and the mixed-type bound `theorem1Mixed`.
 
 ## Main results
 
-* `StrongDesign.strongDesignTheorem_of`, `strongDesignUniversal_of`, `strongDesignGrid_of`,
-  `strongDesignBoundedDegree_of`: `SameTypeWindows → ` the respective Prop.
+* `StrongDesign.strongDesignTheorem_of`, `strongDesignUniversal_of`, `strongDesignBoundedDegree_of`:
+  `SameTypeWindows → ` the respective Prop (the 2D-grid case `strongDesignGrid_of` is in
+  `Architectures/Grid/StrongProof.lean`).
 
 For a mixed pair the advantage is at most `τ(S)` or `τ(S^rev)` (`theorem1Mixed`); the routes bound both by `ε`
-(Theorem 2 with Corollary 3b or 3a, `gridBrickwork`, `theoremWTau`). Same-type pairs use `SameTypeWindows`, whose window
+(Theorem 2 with Corollary 3b or 3a, `theoremWTau`). Same-type pairs use `SameTypeWindows`, whose window
 count is bounded by `18 (log n + log (1/ε))` (`sameTypeCount_le`).
 -/
 
@@ -180,31 +181,6 @@ theorem strongDesignUniversal_of (h : SameTypeWindows) : StrongDesignUniversal :
     have hW' := hasWindows_rev_of (fun B hB => isWindow_reverse hB) hW
     refine mixed_le hq S hT ε (tau_le_3a S ε hn hq hε hε1 hW hT hR) ?_ Q₁ Q₂ hfw α x
     exact tau_le_3a (rev S) ε hn hq hε hε1 hW' (Grid.everyTouched_of hn (rev S) hR1 hW') hR
-
-/-! ## Grid -/
-
-theorem strongDesignGrid_of (h : SameTypeWindows) : StrongDesignGrid := by
-  intro L q M R _ S ε hL hq hε hε1 hW hR Q₁ Q₂ α _ _ x
-  have hL1 : (1 : ℝ) ≤ L := by exact_mod_cast (by omega : 1 ≤ L)
-  have hLL : 2 ≤ L * L := by nlinarith
-  have hWin : HasWindows S R IsWindow := hasWindows_mono (fun B hB => Grid.isWindow_of_grid (by omega) hB) hW
-  have hb : 0 ≤ Real.log (1 / ε) := Real.log_nonneg (by rw [le_div_iff₀ hε]; linarith)
-  have hlL : 0 ≤ Real.log (L : ℝ) := Real.log_nonneg hL1
-  have e : Real.log ((L : ℝ) ^ 4 / ε) = 4 * Real.log L + Real.log (1 / ε) := by
-    rw [Real.log_div (by positivity) hε.ne', one_div, Real.log_inv, Real.log_pow]; push_cast; ring
-  by_cases hfw : Q₁.forward = Q₂.forward
-  · refine h (L * L) q M R S ε hLL hq hε hε1 hWin ?_ Q₁ Q₂ hfw α x
-    refine (sameTypeCount_le (L * L) q ε (by omega) hq hε hε1).trans ?_
-    have e2 : Real.log ((L * L : ℕ) : ℝ) = 2 * Real.log L := by
-      push_cast; rw [Real.log_mul (by positivity) (by positivity)]; ring
-    rw [e] at hR
-    rw [e2]
-    linarith
-  · have hlog : 0 ≤ Real.log ((L : ℝ) ^ 4 / ε) := by rw [e]; linarith
-    have hR1 := one_le_of_ge_510 (a := 756 * (L : ℝ) + 97 * Real.log ((L : ℝ) ^ 4 / ε)) (by positivity) hR
-    have hT := Grid.everyTouched_of hLL S hR1 hWin
-    obtain ⟨h1, h2⟩ := gridBrickwork L q M R S ε hL hq hε hε1 hW hR
-    exact mixed_le hq S hT ε h1 h2 Q₁ Q₂ hfw α x
 
 /-! ## Bounded degree -/
 

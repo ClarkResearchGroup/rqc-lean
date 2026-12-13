@@ -1,6 +1,6 @@
 import RqcLean.Channel.Dilation
 import RqcLean.Circuit.Chain
-import StrongDesign.GridDBrickworkProof
+import StrongDesign.GridDBrick
 import StrongDesign.MixedCov
 import StrongKDesign.Mono
 import StrongKDesign.Sanity
@@ -31,8 +31,9 @@ query types; `StrongDesign/MeasurableStatement.lean`). This file derives from it
 * `wordErrLe_two_of_measErrLe`, `sErrLe_two_of_measErrLe`: `MeasErrLe S ε → SErrLe (lawAvg S) 2 ε`.
 * `parErrLe11_of_measErrLe`, `parErrLe11_inv_of_measErrLe`, `mErrLe_of_measErrLe`: `MeasErrLe S ε → MErrLe S ε`.
 * `lawInvAvg_eq_lawAvg_rev`: `lawInvAvg S = lawAvg (rev S)`.
-* `brickworkDepth_k2`: brickwork on the `D`-dimensional grid of the depth of `GridDBrickworkDepthMeas` has
-  `s_2 ≤ ε` and `m ≤ ε`.
+
+The brickwork case `brickworkDepth_k2` (with `GridDBrickworkDepthMeas`) is in
+`Architectures/Brickwork/BrickworkK2.lean`.
 -/
 
 open Matrix MeasureTheory
@@ -448,16 +449,5 @@ theorem lawInvAvg_eq_lawAvg_rev {L : ℕ} (S : Fin L → Edge n) : lawInvAvg (q 
     (fun g : Fin L → UG (Fin q × Fin q) => f (circuit (rev S) (fun i => star (g i))))
   rw [← integral_gate_star (fun g => f (circuit (rev S) g))]
   exact h1
-
-/-! ## Brickwork -/
-
-/-- `D`-dimensional brickwork of the depth of `GridDBrickworkDepthMeas` has `s_2 ≤ ε` and `m ≤ ε`. -/
-theorem brickworkDepth_k2 (L D q T M : ℕ) [NeZero q] (σ : ℕ → Fin D × Fin 2) (S : Fin M → Edge (L ^ D)) (ε : ℝ)
-    (hD : 1 ≤ D) (hL : 2 ≤ L) (hq : 2 ≤ q) (hε : 0 < ε) (hε1 : ε ≤ 1) (hσ : IsBrickOrder D σ)
-    (hS : List.ofFn S = brickwork L D T σ)
-    (hT : 156 * (D : ℝ) ^ 3 * L + 194 * D * Real.log ((L : ℝ) ^ (2 * D) / ε) + 1022 * D ≤ T) :
-    SErrLe (lawAvg (q := q) S) 2 ε ∧ MErrLe (q := q) S ε :=
-  have h := gridDBrickworkDepthMeas L D q T M σ S ε hD hL hq hε hε1 hσ hS hT
-  ⟨sErrLe_two_of_measErrLe h, mErrLe_of_measErrLe h⟩
 
 end StrongKDesign

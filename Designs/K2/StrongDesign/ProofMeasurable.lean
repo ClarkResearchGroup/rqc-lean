@@ -193,10 +193,6 @@ theorem strongDesignUniversalMeas : StrongDesignUniversalMeas := by
   intro n q _ L R S ε h1 h2 h3 h4 h5 h6 h7
   exact measErrLe_of_advantage (strongDesignUniversal n q L R S ε h1 h2 h3 h4 h5 h6 h7)
 
-theorem strongDesignGridMeas : StrongDesignGridMeas := by
-  intro L q M R _ S ε h1 h2 h3 h4 h5 h6
-  exact measErrLe_of_advantage (strongDesignGrid L q M R S ε h1 h2 h3 h4 h5 h6)
-
 theorem strongDesignBoundedDegreeMeas : StrongDesignBoundedDegreeMeas := by
   intro n q _ G _ Δ lam ε L R S h1 h2 h3 h4 h5 h6 h7 h8 h9 h10 h11 h12 h13
   exact measErrLe_of_advantage

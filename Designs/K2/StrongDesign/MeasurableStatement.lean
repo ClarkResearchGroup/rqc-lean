@@ -31,7 +31,7 @@ on `advantage` of this project are bounds on the measurable error.
   `measErr ≤ ε` for all combs.
 * `AnnMeasurableReduction`: the same transfer (one direction) for the i.i.d.-edge ensemble of
   `RandomEdgeStatement.lean`.
-* `StrongDesignTheoremMeas`, `StrongDesignUniversalMeas`, `StrongDesignGridMeas`, `StrongDesignBoundedDegreeMeas`,
+* `StrongDesignTheoremMeas`, `StrongDesignUniversalMeas`, `StrongDesignBoundedDegreeMeas`,
   `StrongDesignWallMeas`, `StrongDesignBlockFreeMeas`, `StrongDesignExpansionMeas`, `StrongDesignHypercubeMeas`,
   `StrongDesignRandomEdgeMeas`: the hypotheses of the strong-design theorems of
   `StrongStatement.lean`,
@@ -119,13 +119,6 @@ def StrongDesignTheoremMeas : Prop :=
 def StrongDesignUniversalMeas : Prop :=
   ∀ (n q : ℕ) [NeZero q] (L R : ℕ) (S : Fin L → Edge n) (ε : ℝ), 2 ≤ n → 2 ≤ q → 0 < ε → ε ≤ 1 →
     HasWindows S R IsWindow → 3.11 * (n - 2 : ℝ) + 4.49 * Real.log (n / ε) ≤ R → sameTypeCount n q ε ≤ R →
-    MeasErrLe (q := q) S ε
-
-/-- `StrongDesignGrid` in measurable error. -/
-def StrongDesignGridMeas : Prop :=
-  ∀ (L q M R : ℕ) [NeZero q] (S : Fin M → Edge (L * L)) (ε : ℝ), 2 ≤ L → 2 ≤ q → 0 < ε → ε ≤ 1 →
-    HasWindows S R (IsGridWindow L) →
-    756 * (L : ℝ) + 97 * Real.log ((L : ℝ) ^ 4 / ε) + 510 ≤ R →
     MeasErrLe (q := q) S ε
 
 /-- `StrongDesignBoundedDegree` in measurable error. -/

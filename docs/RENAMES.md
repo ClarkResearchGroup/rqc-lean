@@ -486,6 +486,52 @@ Brickwork declarations split out of a general module:
 
 `StrongKDesign.MiddleConst` and `StrongKDesign.MiddleConstStatement` (`Nmid`, `etaMid`) stay in `Lift`: the general middle machinery (`Middle/Recursion`, `Middle/Gluing`, `Middle/PathBlock`, `MiddleArbConst`) uses them.
 
+#### 10.2.2 Grids (stage 3)
+
+Whole modules moved (rows as above; `GridProof`, `GridDIso`, `GridDProof` lost the declarations listed below):
+
+| old module | new module |
+|---|---|
+| `StrongDesign.GridStatement` | `Architectures.Grid.GridStatement` |
+| `StrongDesign.GridIso` | `Architectures.Grid.GridIso` |
+| `StrongDesign.GridMatch` | `Architectures.Grid.GridMatch` |
+| `StrongDesign.GridProof` | `Architectures.Grid.GridProof` |
+| `StrongDesign.GridDLW` | `Architectures.Grid.GridDLW` |
+| `StrongDesign.GridDIso` | `Architectures.Grid.GridDIso` |
+| `StrongDesign.GridDProof` | `Architectures.Grid.GridDProof` |
+
+Renamed inside `K2`: `StrongDesign.GridDBrickworkProof` → `StrongDesign.GridDBrick` (it keeps the general brickwork lemmas
+of namespace `StrongDesign.GridDBrick`; `StrongKDesign` imports it).
+
+General declarations split out into `K2` modules (names and namespaces unchanged):
+
+| declarations | old module | new module |
+|---|---|---|
+| `Grid.HW`, `Grid.HW_succ`, `Grid.HW_append`, `Grid.HW_reverse`, `Grid.ofFn_rev`, `Grid.voterGate_sum`, `Grid.list_prod_row_sum`, `Grid.voterKernel_row_sum`, `Grid.alphaAt_eq_alphaFrom`, `Grid.everyTouched_of` | `StrongDesign.GridProof` | `StrongDesign.WindowLists` |
+| `GridD.adjF`, `GridD.adjF_symm`, `GridD.adjF_ne`, `GridD.gridDAdj_iff`, `GridD.gridDAdj_symm`, `GridD.gridDAdj_ne` | `StrongDesign.GridDIso` | `StrongDesign.GridDAdj` |
+| `GridD.adj_gate`, `GridD.reach_zero`, `GridD.isWindow_of_gridD`, `GridD.two_le_pow` | `StrongDesign.GridDProof` | `StrongDesign.GridDAdj` |
+
+Grid declarations split out of general modules (all in namespace `StrongDesign` unless stated):
+
+| declarations | old module | new module |
+|---|---|---|
+| `GridDBrickwork`, `GridDBrickworkMeas`, `GridDLightcone`, `GridDBrickworkDepth`, `GridDBrickworkDepthMeas`, `GridDBrickworkDepthLower` | `StrongDesign.GridDStatement` | `Architectures.Grid.GridDBrickworkStatement` (Statement file) |
+| `StrongDesignGrid` | `StrongDesign.StrongStatement` | `Architectures.Grid.StrongStatement` (Statement file) |
+| `StrongDesignGridMeas` | `StrongDesign.MeasurableStatement` | `Architectures.Grid.StrongStatement` (Statement file) |
+| `LightconeGrid` | `StrongDesign.LightconeStatement` | `Architectures.Grid.LightconeStatement` (Statement file) |
+| `gridBrickwork` | `StrongDesign.Proof` | `Architectures.Grid.GridProof` |
+| `strongDesignGrid_of` | `StrongDesign.StrongAssembly` | `Architectures.Grid.StrongProof` |
+| `strongDesignGrid` | `StrongDesign.ProofStrong` | `Architectures.Grid.StrongProof` |
+| `strongDesignGridMeas` | `StrongDesign.ProofMeasurable` | `Architectures.Grid.StrongProof` |
+| `gridAdj_potential`, `lightconeGrid` | `StrongDesign.LightconeProof` | `Architectures.Grid.LightconeProof` |
+| `GridDBrick.depth_bound`, `gridDBrickworkDepth`, `gridDBrickworkDepthMeas`, `gridDBrickworkDepthLower` | `StrongDesign.GridDBrickworkProof` | `Architectures.Grid.GridDBrickworkProof` |
+| `StrongKDesign.brickworkDepth_k2` | `StrongKDesign.Bridge2` | `Architectures.Brickwork.BrickworkK2` |
+
+`StrongDesign.GridDStatement` keeps the definitions (`gridDAdj`, `IsGridDWindow`, `brickGate`, `brickLayer`, `brickwork`,
+`IsBrickOrder`, `finFunctionFinEquiv_update_succ`): the brickwork `k`-design statements and the middle machinery of
+`StrongKDesign` use them. Likewise `StrongDesign.GridDBrick` (layers, periods, `isGridDWindow_period`,
+`hasWindows_brickwork`) stays in `K2`.
+
 ### 10.3 Modules moved into `Misc`
 
 Every module moved into `Misc/` is renamed `X` -> `Misc.X`, where `X` is the old module name; the file is `Misc/<Lib>/<Path>.lean` instead of `<Group>/<Lib>/<Path>.lean`. The library folders concerned:

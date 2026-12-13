@@ -1,4 +1,4 @@
-import StrongDesign.GridIso
+import Architectures.Grid.GridIso
 
 /-!
 # Matchings in the boundary of a grid set; `MatchingBound` for grid windows

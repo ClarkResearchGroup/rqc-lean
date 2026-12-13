@@ -1,4 +1,4 @@
-import StrongDesign.GridDBrickworkProof
+import StrongDesign.GridDBrick
 import StrongKDesign.Rows.Path
 
 /-!

@@ -1,6 +1,7 @@
 import StrongKDesign.Interval
 import StrongKDesign.LadderLemmas
 import Architectures.Brickwork.BrickworkStatement
+import Architectures.Brickwork.BrickworkK2
 
 /-!
 # Strong `k`-designs from `D`-dimensional brickwork: the block decomposition

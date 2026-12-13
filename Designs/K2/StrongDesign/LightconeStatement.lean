@@ -1,4 +1,4 @@
-import StrongDesign.GridStatement
+import StrongDesign.DepthStatement
 
 /-!
 # Lightcone lower bound: statements
@@ -6,9 +6,9 @@ import StrongDesign.GridStatement
 Note: `StrongDesign/note/lightcone_lower_bound_brief.md` (2026-11-30). This file imports only Mathlib and other
 Statement files and is the audit surface; the proofs are in `StrongDesign/LightconeProof.lean`.
 
-The depth theorems (`DepthStatement.lean`, `GridStatement.lean`, `UnifiedStatement.lean`) are upper bounds. This
-file states the matching lower bound: if some site's lightcone misses a site, then `τ ≥ 1 − q^{−2} ≥ 3/4`, so some
-two-query experiment has advantage at least `1 − q^{−2}`.
+The depth theorems (`DepthStatement.lean`, `UnifiedStatement.lean`, `Architectures/Grid/GridStatement.lean`) are
+upper bounds. This file states the matching lower bound: if some site's lightcone misses a site, then
+`τ ≥ 1 − q^{−2} ≥ 3/4`, so some two-query experiment has advantage at least `1 − q^{−2}`.
 
 ## Main definitions
 
@@ -27,8 +27,10 @@ two-query experiment has advantage at least `1 − q^{−2}`.
   `≥ 1 − q^{−2}`.
 * `LightconeGraph`: gates on the edges of a graph `G`, depth `R < dist_G(y, x)` ⇒ `τ(S), τ(S^rev) ≥ 1 − q^{−2}`.
   On a `D`-dimensional grid of side `ℓ` (diameter `D(ℓ − 1)`) this says depth `Ω(n^{1/D})` is needed.
-* `LightconeGrid`: on the `L × L` grid of `GridStatement.lean`, depth `R < 2(L − 1)` ⇒ the same.
 * `LightconeLogDepth`: any architecture, depth `R` with `2^R < n` ⇒ the same (depth `≥ log₂ n` is needed).
+
+The grid cases `LightconeGrid` (`L × L` grid) and `GridDLightcone` (`D`-dimensional grid) are in
+`Architectures/Grid/LightconeStatement.lean` and `Architectures/Grid/GridDBrickworkStatement.lean`.
 -/
 
 noncomputable section
@@ -76,12 +78,6 @@ def LightconeExperiment : Prop :=
 def LightconeGraph : Prop :=
   ∀ (n q : ℕ) [NeZero q] (G : SimpleGraph (Fin n)) (L R : ℕ) (S : Fin L → Edge n), 2 ≤ q →
     (∀ k, G.Adj (S k).1.1 (S k).1.2) → IsLayered S R → ∀ y x : Fin n, R < G.dist y x →
-      1 - 1 / (q : ℝ) ^ 2 ≤ tau (q := q) S ∧ 1 - 1 / (q : ℝ) ^ 2 ≤ tau (q := q) (rev S)
-
-/-- The `L × L` grid (sites and edges of `GridStatement.lean`): depth `R < 2(L − 1)` is too shallow. -/
-def LightconeGrid : Prop :=
-  ∀ (L q M R : ℕ) [NeZero q] (S : Fin M → Edge (L * L)), 2 ≤ q →
-    (∀ k, gridAdj L (S k).1.1 (S k).1.2) → IsLayered S R → R < 2 * (L - 1) →
       1 - 1 / (q : ℝ) ^ 2 ≤ tau (q := q) S ∧ 1 - 1 / (q : ℝ) ^ 2 ≤ tau (q := q) (rev S)
 
 /-- Any architecture: depth `R` with `2^R < n` is too shallow. -/

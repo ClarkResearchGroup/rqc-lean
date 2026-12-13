@@ -4,7 +4,7 @@ import StrongDesign.SameTypes
 import StrongDesign.CircuitTwirl
 import StrongDesign.MixedTypes
 import StrongDesign.Theorem3b
-import StrongDesign.GridProof
+import StrongDesign.WindowLists
 
 /-!
 # Proofs of the statements of `StrongDesign/Statement.lean`
@@ -13,8 +13,8 @@ import StrongDesign.GridProof
   `tauSupp` (`theorem2_supp`, `Voter.lean`);
 * `theorem1Mixed : Theorem1Mixed` (note §2): `theorem1Mixed_of` (`MixedTypes.lean`) applied to the Pauli twirls
   `haarPauliTwirl` (`GateTwirl.lean`) and `circuitPauliTwirl` (`CircuitTwirl.lean`);
-* `gridBrickwork : GridBrickwork` (`GridStatement.lean`): `gridBrickwork_of` (`GridProof.lean`) with Corollary 3b
-  (`Theorem3b.lean`) and Theorem 2;
+* `corollary3b : Corollary3b` is proved in `Theorem3b.lean`; the 2D brickwork bound `gridBrickwork` that uses it
+  with Theorem 2 is in `Architectures/Grid/GridProof.lean`;
 * `supportLumping : SupportLumping` (`Lumping.lean`) and `theorem1Same : Theorem1Same` (`SameTypes.lean`) are
   proved in their own files.
 -/
@@ -29,8 +29,5 @@ theorem theorem2 : Theorem2 := by
 
 /-- Theorem 1, mixed types: the best advantage is exactly `τ(S)` or `τ(S^rev)`. -/
 theorem theorem1Mixed : Theorem1Mixed := theorem1Mixed_of haarPauliTwirl circuitPauliTwirl
-
-/-- 2D brickwork with explicit constants: `R ≥ 756 L + 97 log(L⁴/ε) + 510` grid windows give `τ(S), τ(S^rev) ≤ ε`. -/
-theorem gridBrickwork : GridBrickwork := gridBrickwork_of corollary3b theorem2
 
 end StrongDesign

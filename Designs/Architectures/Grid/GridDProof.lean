@@ -1,12 +1,13 @@
-import StrongDesign.GridDIso
-import StrongDesign.GridProof
+import Architectures.Grid.GridDIso
+import Architectures.Grid.GridDBrickworkStatement
 import StrongDesign.ProofMeasurable
 import StrongDesign.LightconeProof
 
 /-!
 # Explicit depth bound for brickwork on a `D`-dimensional grid: proof
 
-Proofs of the statements of `GridDStatement.lean`.
+Proofs of `GridDBrickwork`, `GridDBrickworkMeas` and `GridDLightcone`
+(`Architectures/Grid/GridDBrickworkStatement.lean`).
 
 ## Main results
 
@@ -16,11 +17,12 @@ Proofs of the statements of `GridDStatement.lean`.
 * `StrongDesign.GridD.sigma_le`: `Σ_f ≤ D L / (2^(1/D) − 1) ≤ D² L / log 2` for `f = fD D` and `n = L ^ D`, from
   `∑_{s ≤ N} s^(−(D−1)/D) ≤ D N^(1/D)` (telescoping), `2^(1/D) N^(1/D) ≤ L` for `N ≤ L^D / 2` and
   `2^(1/D) ≥ 1 + log 2 / D`.
-* `StrongDesign.GridD.isWindow_of_gridD`: a `D`-grid window is a window (its graph is connected).
+* `StrongDesign.GridD.hasWindows_gridD`: `D`-grid windows are windows (`isWindow_of_gridD`,
+  `StrongDesign/GridDAdj.lean`) with the matching bound of `fD D`.
 * `StrongDesign.gridDBrickwork : GridDBrickwork`, `StrongDesign.gridDBrickworkMeas : GridDBrickworkMeas`: through
   `tau_le_3b` and `strongDesignTheoremMeas` with `f = fD D`.
 * `StrongDesign.gridDLightcone : GridDLightcone`: the digit sum changes by at most `1` along a grid edge and is `0`
-  at one corner and `D (L − 1)` at the opposite one (`tau_ge_of_potential`, `LightconeProof.lean`).
+  at one corner and `D (L − 1)` at the opposite one (`tau_ge_of_potential`, `StrongDesign/LightconeProof.lean`).
 -/
 
 open Finset
@@ -200,50 +202,6 @@ theorem sigma_le (hD : 1 ≤ D) : sigmaF (L ^ D) (fD D) ≤ (D : ℝ) ^ 2 * L / 
         div_le_div_of_nonneg_left (by positivity) (by positivity) (by linarith)
     _ = (D : ℝ) ^ 2 * L / Real.log 2 := by field_simp
 
-/-! ## `D`-grid windows are windows -/
-
-theorem adj_gate {B : List (Edge (L ^ D))} (hB : IsGridDWindow L D B) {x y : Fin (L ^ D)}
-    (h : gridDAdj L D x y) : (gateGraph B).Adj x y := by
-  unfold gateGraph
-  rw [SimpleGraph.fromEdgeSet_adj]
-  refine ⟨?_, gridDAdj_ne h⟩
-  obtain ⟨e, he, hs⟩ := hB.2 x y h
-  exact ⟨e, he, hs.symm⟩
-
-theorem reach_zero (hL : 0 < L) {B : List (Edge (L ^ D))} (hB : IsGridDWindow L D B) :
-    ∀ k : ℕ, ∀ f : Fin D → Fin L, ∑ i, (f i).1 = k →
-      (gateGraph B).Reachable (finFunctionFinEquiv f) (finFunctionFinEquiv fun _ => ⟨0, hL⟩) := by
-  intro k
-  induction k using Nat.strong_induction_on with
-  | _ k ih =>
-    intro f hf
-    by_cases h0 : ∀ i, (f i).1 = 0
-    · have : f = fun _ => ⟨0, hL⟩ := funext fun i => Fin.ext (h0 i)
-      rw [this]
-    · push Not at h0
-      obtain ⟨i, hi⟩ := h0
-      set g := Function.update f i ⟨(f i).1 - 1, by omega⟩ with hg
-      have hadj : adjF f g :=
-        ⟨i, fun j hj => by simp [hg, Function.update_of_ne hj], Or.inr (by simp [hg]; omega)⟩
-      have hsum : ∑ j, (g j).1 + 1 = ∑ j, (f j).1 := by
-        rw [← Finset.add_sum_erase _ (fun j => (g j).1) (mem_univ i),
-          ← Finset.add_sum_erase _ (fun j => (f j).1) (mem_univ i)]
-        have : ∑ j ∈ univ.erase i, (g j).1 = ∑ j ∈ univ.erase i, (f j).1 :=
-          sum_congr rfl fun j hj => by simp [hg, Function.update_of_ne (ne_of_mem_erase hj)]
-        rw [this]
-        simp only [hg, Function.update_self]
-        omega
-      have hadj' : gridDAdj L D (finFunctionFinEquiv f) (finFunctionFinEquiv g) := by
-        rw [gridDAdj_iff]; simpa using hadj
-      exact (adj_gate hB hadj').reachable.trans (ih _ (by omega) g rfl)
-
-theorem isWindow_of_gridD (hL : 0 < L) {B : List (Edge (L ^ D))} (hB : IsGridDWindow L D B) : IsWindow B :=
-  (SimpleGraph.connected_iff_exists_forall_reachable _).2
-    ⟨finFunctionFinEquiv fun _ => ⟨0, hL⟩, fun w => by
-      have := reach_zero hL hB _ (finFunctionFinEquiv.symm w) rfl
-      rw [Equiv.apply_symm_apply] at this
-      exact this.symm⟩
-
 /-! ## Assembly -/
 
 theorem hasWindows_gridD (hD : 1 ≤ D) (hL : 2 ≤ L) {M R : ℕ} (S : Fin M → Edge (L ^ D))
@@ -263,9 +221,6 @@ theorem bound_gridD (hD : 1 ≤ D) {R : ℕ} {ε : ℝ}
   have e : ((L ^ D : ℕ) : ℝ) ^ 2 = (L : ℝ) ^ (2 * D) := by push_cast; ring
   rw [e]
   linarith
-
-theorem two_le_pow (hD : 1 ≤ D) (hL : 2 ≤ L) : 2 ≤ L ^ D :=
-  hL.trans (le_self_pow (by omega) (by omega))
 
 /-- The digit sum changes by at most one along a grid edge. -/
 theorem adjF_pot {f g : Fin D → Fin L} (h : adjF f g) :

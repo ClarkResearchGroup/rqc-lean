@@ -1,13 +1,14 @@
-import StrongDesign.GridDStatement
-import StrongDesign.GridDLW
-import StrongDesign.GridIso
+import StrongDesign.GridDAdj
+import Architectures.Grid.GridDLW
+import Architectures.Grid.GridIso
 
 /-!
 # Edge isoperimetry of the `D`-dimensional grid
 
-The proof works on `Fin D → Fin L` (`adjF`, `bdF`) and transfers to the sites `Fin (L ^ D)` of `GridDStatement.lean`
-through `finFunctionFinEquiv`, whose inverse sends `x` to its base-`L` digits `x / L ^ i % L`. `bdGD L D A` is the set
-of ordered pairs `(x, y)` of grid-adjacent sites with `x ∈ A`, `y ∉ A` (one pair per boundary edge).
+The proof works on `Fin D → Fin L` (`adjF`, `StrongDesign/GridDAdj.lean`; `bdF`) and transfers to the sites
+`Fin (L ^ D)` of `StrongDesign/GridDStatement.lean` through `finFunctionFinEquiv`, whose inverse sends `x` to its
+base-`L` digits `x / L ^ i % L`. `bdGD L D A` is the set of ordered pairs `(x, y)` of grid-adjacent sites with
+`x ∈ A`, `y ∉ A` (one pair per boundary edge).
 
 ## Main results
 
@@ -18,7 +19,6 @@ of ordered pairs `(x, y)` of grid-adjacent sites with `x ∈ A`, `y ∉ A` (one 
   `(1 − 2^(−1/D)) |A|^((D−1)/D) ≤ |M|`: take the direction with the largest `M_i`; the discrete Loomis–Whitney
   inequality gives `|A|^(D−1) ≤ ∏_i |π_i A| ≤ (|M| + |A|/L)^D`, and `|A|^(1/D) ≤ 2^(−1/D) L`.
 * `StrongDesign.GridD.rD_ge`: `2^(1/D) ≥ 1 + log 2 / D`.
-* `StrongDesign.GridD.gridDAdj_iff`: the adjacency of `GridDStatement.lean` is `adjF` on digits.
 * `StrongDesign.GridD.iso_match_gridD`: for `m = min(|A|, L^D − |A|) ≥ 1`, a matching `M ⊆ bdGD L D A` with
   `(1 − 2^(−1/D)) m^((D−1)/D) ≤ |M|`.
 -/
@@ -32,21 +32,9 @@ namespace StrongDesign.GridD
 
 variable {D L : ℕ}
 
-/-- Grid adjacency on `Fin D → Fin L`: all coordinates agree except one, which differs by `1`. -/
-def adjF (x y : Fin D → Fin L) : Prop :=
-  ∃ i, (∀ j, j ≠ i → x j = y j) ∧ ((x i).1 + 1 = (y i).1 ∨ (y i).1 + 1 = (x i).1)
-
 /-- Boundary pairs `(x, y)`, `x ∈ A`, `y ∉ A`, adjacent, on `Fin D → Fin L`. -/
 def bdF (A : Finset (Fin D → Fin L)) : Finset ((Fin D → Fin L) × (Fin D → Fin L)) :=
   univ.filter fun p => p.1 ∈ A ∧ p.2 ∉ A ∧ adjF p.1 p.2
-
-theorem adjF_symm {x y : Fin D → Fin L} (h : adjF x y) : adjF y x := by
-  obtain ⟨i, h1, h2⟩ := h
-  exact ⟨i, fun j hj => (h1 j hj).symm, h2.symm⟩
-
-theorem adjF_ne {x y : Fin D → Fin L} (h : adjF x y) : x ≠ y := by
-  rintro rfl
-  obtain ⟨i, _, h2 | h2⟩ := h <;> omega
 
 /-- A line in direction `i` that meets `A` and is not contained in `A` carries a boundary pair, both of
 whose sites lie on the line. -/
@@ -264,18 +252,6 @@ theorem iso_match_F_min (hD : 1 ≤ D) (a₀ : Fin L) (A : Finset (Fin D → Fin
       exact hMc
 
 /-! ## Transfer to `Fin (L ^ D)` -/
-
-/-- The adjacency of `GridDStatement.lean` is `adjF` on base-`L` digits. -/
-theorem gridDAdj_iff (x y : Fin (L ^ D)) :
-    gridDAdj L D x y ↔ adjF (finFunctionFinEquiv.symm x) (finFunctionFinEquiv.symm y) := by
-  simp only [gridDAdj, adjF, Fin.ext_iff, finFunctionFinEquiv_symm_apply_val]
-
-theorem gridDAdj_symm {x y : Fin (L ^ D)} (h : gridDAdj L D x y) : gridDAdj L D y x :=
-  (gridDAdj_iff y x).2 (adjF_symm ((gridDAdj_iff x y).1 h))
-
-theorem gridDAdj_ne {x y : Fin (L ^ D)} (h : gridDAdj L D x y) : x ≠ y := by
-  rintro rfl
-  exact adjF_ne ((gridDAdj_iff x x).1 h) rfl
 
 /-- Boundary pairs `(x, y)`, `x ∈ A`, `y ∉ A`, grid-adjacent, on `Fin (L ^ D)`. -/
 def bdGD (L D : ℕ) (A : Finset (Fin (L ^ D))) : Finset (Fin (L ^ D) × Fin (L ^ D)) :=

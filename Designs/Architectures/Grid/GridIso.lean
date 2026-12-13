@@ -1,4 +1,4 @@
-import StrongDesign.GridStatement
+import Architectures.Grid.GridStatement
 
 /-!
 # Edge isoperimetry of the square grid
