@@ -1,5 +1,6 @@
 import StrongKDesign.Interval
-import StrongKDesign.BrickworkStatement
+import StrongKDesign.LadderLemmas
+import Architectures.Brickwork.BrickworkStatement
 
 /-!
 # Strong `k`-designs from `D`-dimensional brickwork: the block decomposition
@@ -17,8 +18,6 @@ order (`IsBrickOrder`) every block that starts at a multiple of `2D` layers is a
 
 ## Main results
 
-* `seg_eq_iff`, `ofFn_seg_cat`: segments are equal iff their gate lists are; the gate list of `s.cat t` is the
-  concatenation.
 * `brickwork_add`, `brickwork_shift`: brickwork of depth `a + b` is brickwork of depth `a` followed by brickwork of
   depth `b` in the shifted order, which is the same order when `a` is a multiple of `2D`.
 * `ofFn_run_blocks`: the first `j` blocks are brickwork of `⌈j/2⌉ s_L + ⌊j/2⌋ s_M` sweeps.
@@ -36,20 +35,6 @@ namespace StrongKDesign
 open StrongDesign
 
 variable {n q : ℕ}
-
-/-! ## Segments as gate lists -/
-
-theorem seg_eq_iff {s t : Seg n} : s = t ↔ List.ofFn s.2 = List.ofFn t.2 := by
-  obtain ⟨a, S⟩ := s
-  obtain ⟨b, T⟩ := t
-  exact List.ofFn_inj'.symm
-
-theorem ofFn_seg_cat (s t : Seg n) : List.ofFn (s.cat t).2 = List.ofFn s.2 ++ List.ofFn t.2 :=
-  List.ofFn_fin_append _ _
-
-theorem mErrLe_mono {a : ℕ} {S : Fin a → Edge n} {ε ε' : ℝ} (h : MErrLe (q := q) S ε) (hε : ε ≤ ε') :
-    MErrLe (q := q) S ε' :=
-  ⟨fun α Ω _ _ _ t => (h.1 α Ω t).trans hε, fun α Ω _ _ _ t => (h.2 α Ω t).trans hε⟩
 
 /-! ## Brickwork splits into brickwork -/
 

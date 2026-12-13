@@ -25,7 +25,7 @@ each query one of `U, Uᵀ, U†, Ū`, a final measurement), the outcome distrib
 Haar measure differ by at most `ε` in total variation (`SErrLe`, `StrongKDesign/Defs.lean`).
 
 `0 < pathGap q k` is not proved in Lean; it is the same assumption as in the brickwork headline
-(`StrongKDesign/BrickworkGapStatement.lean`).
+(`Architectures/Brickwork/BrickworkGapStatement.lean`).
 
 ## Depth
 

@@ -6,7 +6,7 @@ import StrongKDesign.WeakRandomEdgeStatement
 
 This file imports only Mathlib (through `StrongKDesign/WeakStatement.lean`,
 `StrongKDesign/WeakRandomEdgeStatement.lean` and the Statement files they import). The proof is in
-`StrongKDesign/WeakLogProof.lean`. The `g`-sweep statement with one logarithm is `WeakGSweepLogGapR`
+`Architectures/Brickwork/WeakLogProof.lean`. The `g`-sweep statement with one logarithm is `WeakGSweepLogGapR`
 (`StrongKDesign/WeakLogRouteStatement.lean`).
 
 The sweep count here is a rate that does not depend on `n` or `ε` times one logarithm: `O(log(n/ε))` sweeps for

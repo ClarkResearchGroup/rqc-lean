@@ -12,7 +12,7 @@ The unitary-design work in `Designs/` has three parts: `K2/` (the `k = 2` result
 | `Monitored/` | `ExactEntropy`, `EntropyRates`, `Noisy` |
 | `Designs/K2/` | `BlockEquilibration`, `StrongDesign` (srcDir `Designs/K2`) |
 | `Designs/Lift/` | `StrongKDesign` (srcDir `Designs/Lift`) |
-| `Designs/Architectures/` | `Architectures` (srcDir `Designs`, root `Designs/Architectures.lean`; subfolders `AllToAll/`, `CompleteGraph/`, `Expander/`, `Matchings/`, `RandomEdges/`, `Star/`). Many architecture-specific files (brickwork headline statements, grids, random-edge `k = 2` results, all-to-all and expander Statement files) still sit in `K2/` and `Lift/` because general machinery imports them; a later pass will split them |
+| `Designs/Architectures/` | `Architectures` (srcDir `Designs`, root `Designs/Architectures.lean`; subfolders `AllToAll/`, `Brickwork/`, `CompleteGraph/`, `Expander/`, `Matchings/`, `RandomEdges/`, `Star/`). Many architecture-specific files (grids, random-edge `k = 2` results, all-to-all and expander Statement files) still sit in `K2/` and `Lift/` because general machinery imports them; a later pass will split them |
 | `HigherMoment/` | `BrickworkGap`, `BrauerLevels` |
 | `Misc/` | `Misc` (results that are proved but not on the main line, including the former libraries `PcgLean` and `NewEigenvalues`; module names `Misc.<original module>`). Guide: `Misc/README.md` |
 
@@ -32,7 +32,7 @@ Projects with their own README describe their layout there.
 | `StrongDesign` | `Designs/K2/StrongDesign/` | Strong additive-error 2-designs: exact reduction to a classical process and depth bounds (general, bounded degree, grids, i.i.d. random edges). Guide: its `README.md` | `RqcLean`, `BlockEquilibration` |
 | `BrickworkGap` | `HigherMoment/BrickworkGap/` | Parts of arXiv 2411.13739 (spectral gap of the 1D brickwork): the co-deranged characterization of the Weingarten matrix and supporting lemmas. Guide: its `README.md` | `RqcLean` |
 | `BrauerLevels` | `HigherMoment/BrauerLevels/` | Brauer levels of moment operators: new eigenvalues live on the top level; block-adapted bases. Guide: its `README.md` | `RqcLean`, `BrickworkGap` |
-| `StrongKDesign` | `Designs/Lift/StrongKDesign/` | Strong and weak `k`-designs from strong 2-designs and the path gap: the general lift, plus brickwork and some architecture-specific statements not yet split off | `RqcLean`, `StrongDesign` |
+| `StrongKDesign` | `Designs/Lift/StrongKDesign/` | Strong and weak `k`-designs from strong 2-designs and the path gap: the general lift, plus some architecture-specific statements not yet split off (brickwork is in `Architectures/Brickwork/`) | `RqcLean`, `StrongDesign` |
 | `Architectures` | `Designs/Architectures/<Arch>/` | Corollaries of the `k = 2` results and of the lift for specific architectures: all-to-all, complete graph, expanders, matchings, random edges, star. Namespaces are those of the original modules (`StrongKDesign`, `StrongDesign`). Only the audit files and `Misc` import it | `RqcLean`, `StrongDesign`, `StrongKDesign` |
 | `Misc` | `Misc/` | Results that are proved and still compile but are not on the main line: superseded by an asymptotically better result elsewhere, side projects (the perfect-matching ensemble `PcgLean`, `NewEigenvalues`), unfinished parts. Not a default target. Guide: `Misc/README.md` | `RqcLean` and the main-line libraries; nothing imports it |
 

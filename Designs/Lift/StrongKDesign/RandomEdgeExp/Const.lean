@@ -4,7 +4,11 @@ import StrongKDesign.MiddleArbPinchConst
 import StrongKDesign.Annealed.Const
 import StrongKDesign.RandomEdge.Assembly
 import StrongKDesign.Cells.Ladder
-import StrongKDesign.BrickworkFree
+import StrongKDesign.NoOS
+import StrongKDesign.Middle.MixedDischarge
+import StrongKDesign.Middle.PathGapSanity
+import StrongKDesign.Middle.PathGap
+import StrongKDesign.LadderLemmas
 
 /-!
 # Arithmetic for the random-edge constants

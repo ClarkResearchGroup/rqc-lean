@@ -1,6 +1,6 @@
 import StrongKDesign.Annealed.Chan
 import StrongKDesign.NoOS
-import StrongKDesign.Numeric
+import StrongKDesign.LadderLemmas
 
 /-!
 # The interval layout for i.i.d. uniformly random gates

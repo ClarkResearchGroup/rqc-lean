@@ -1,7 +1,7 @@
 import StrongKDesign.Middle.ArbLevels
 import StrongKDesign.Middle.ArbOrdinary
 import StrongKDesign.Rows.Brick
-import StrongKDesign.BrickworkProof
+import StrongKDesign.LadderLemmas
 
 /-!
 # The middle conclusion for a window class, from the pair-removal levels

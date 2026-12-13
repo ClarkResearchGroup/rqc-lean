@@ -1,5 +1,5 @@
 import StrongKDesign.ArbStatement
-import StrongKDesign.Numeric
+import StrongKDesign.LadderLemmas
 
 /-!
 # Strong `k`-designs on arbitrary architectures: proofs

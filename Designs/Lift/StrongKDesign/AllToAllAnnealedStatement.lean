@@ -5,7 +5,7 @@ import StrongKDesign.AllToAllStatement
 
 This file imports only Mathlib, through `StrongKDesign/AllToAllStatement.lean` (`unifW`, `iidLaw`) and the Statement
 files it imports (`StrongKDesign/MiddleArbConstStatement.lean`: `arbEll`, `arbKblk`, `arbLam`, `etaArb`;
-`StrongKDesign/BrickworkStatement.lean`: `kTheta`; `StrongDesign/RandomStrongStatement.lean`: `randMixedTime`,
+`StrongKDesign/LadderStatement.lean`: `kTheta`; `StrongDesign/RandomStrongStatement.lean`: `randMixedTime`,
 `randSameTime`; `StrongKDesign/Middle/PathGap.lean`: `pathGap`), and is part of the audit surface. The proofs are in
 `StrongKDesign/Annealed/Assembly.lean`.
 
@@ -19,7 +19,7 @@ that the path gap `Δ = pathGap q k` (`StrongKDesign/Middle/PathGap.lean`) is po
 `StrongKDesign/Defs.lean`).
 
 `0 < pathGap q k` is not proved in Lean; it is the same assumption as in the brickwork headline
-(`StrongKDesign/BrickworkGapStatement.lean`) and in `AllToAllKDesignGap` (`Misc/StrongKDesign/AllToAllStatement.lean`).
+(`Architectures/Brickwork/BrickworkGapStatement.lean`) and in `AllToAllKDesignGap` (`Misc/StrongKDesign/AllToAllStatement.lean`).
 
 ## Depth
 

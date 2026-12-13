@@ -1,13 +1,13 @@
-import StrongKDesign.BrickworkStatement
+import Architectures.Brickwork.BrickworkStatement
 import StrongKDesign.MiddleConstStatement
 import StrongKDesign.Middle.PathGap
 
 /-!
 # Strong `k`-designs from `D`-dimensional brickwork in terms of the path gap: statements
 
-The headline of `StrongKDesign`. This file imports only Mathlib (through `StrongKDesign/BrickworkStatement.lean`,
-`StrongKDesign/MiddleConstStatement.lean`, `StrongKDesign/Middle/PathGap.lean` and the Statement files of
-`StrongDesign`). The proofs are in `StrongKDesign/BrickworkFree.lean`.
+The brickwork headline of the strong `k`-designs. This file imports only Mathlib (through
+`Architectures/Brickwork/BrickworkStatement.lean`, `StrongKDesign/MiddleConstStatement.lean`,
+`StrongKDesign/Middle/PathGap.lean` and the Statement files of `StrongDesign`). The proofs are in `Architectures/Brickwork/BrickworkFree.lean`.
 
 The circuit is brickwork on the box `{0, …, L−1}^D` (`n = L^D` sites, `brickwork`, `GridDStatement.lean`) in any
 periodic layer order (`IsBrickOrder`); a sweep is one period of `2D` layers. The depth is explicit:

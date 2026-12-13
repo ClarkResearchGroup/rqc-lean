@@ -1,10 +1,11 @@
-import StrongKDesign.WeakLogStatement
+import StrongKDesign.WeakStatement
+import StrongKDesign.WeakRandomEdgeStatement
 
 /-!
 # Weak additive-error `k`-designs from `g`-sweeps in depth `O(log(n/ε))`, routed comparison: statement
 
-This file imports only Mathlib (through `StrongKDesign/WeakLogStatement.lean` and the Statement files it imports). The
-proof is in `StrongKDesign/WeakLogRouteProof.lean`.
+This file imports only Mathlib (through `StrongKDesign/WeakStatement.lean`, `StrongKDesign/WeakRandomEdgeStatement.lean`
+and the Statement files they import). The proof is in `StrongKDesign/WeakLogRouteProof.lean`.
 
 The per-window bound compares a virtual pair of a spanning tree of each window with the gates of the window. The
 virtual pair is routed along the tree path with swap gates (`StrongKDesign/Middle/RouteSwap.lean`), which is gap-free

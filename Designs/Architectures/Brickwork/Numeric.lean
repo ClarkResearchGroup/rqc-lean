@@ -1,18 +1,17 @@
-import StrongKDesign.BrickworkProof
+import Architectures.Brickwork.BrickworkProof
 
 /-!
 # Strong `k`-designs from `D`-dimensional brickwork: explicit depth
 
-Proofs of `BrickworkKSweeps` and `BrickworkKDepth` (`StrongKDesign/BrickworkStatement.lean`) with the hypothesis
-`OneSidedSandwich`, from `brickwork_kDesign_blocks` (`StrongKDesign/BrickworkProof.lean`); `StrongKDesign/NoOS.lean`
-discharges it and proves the Statement Props. The ladder has the closed form
-`ladder κ ε j = κ (ε/κ)^(2^j)` (`ladder_eq`), so `kEpsTwo κ ε k = ladder κ ε (k − 2)` and
-`kTheta κ ε k = ladder κ ε (k − 3) / 2`. The block sizes are `s_L = ⌈78 D² L + 97 log(L^(2D)/ε_L) + 511⌉₊` and
-`s_M = N θ`.
+Proofs of `BrickworkKSweeps` and `BrickworkKDepth` (`Architectures/Brickwork/BrickworkStatement.lean`) with the
+hypothesis `OneSidedSandwich`, from `brickwork_kDesign_blocks` (`Architectures/Brickwork/BrickworkProof.lean`);
+`Architectures/Brickwork/NoOS.lean` discharges it and proves the Statement Props. The ladder has the closed form
+`ladder κ ε j = κ (ε/κ)^(2^j)` (`ladder_eq`, `StrongKDesign/LadderLemmas.lean`), so
+`kEpsTwo κ ε k = ladder κ ε (k − 2)` and `kTheta κ ε k = ladder κ ε (k − 3) / 2`. The block sizes are
+`s_L = ⌈78 D² L + 97 log(L^(2D)/ε_L) + 511⌉₊` and `s_M = N θ`.
 
 ## Main results
 
-* `ladder_eq`: the closed form of the ladder.
 * `brickworkKSweeps_ofOS`: `s ≥ (k − 1) (78 D² L + 97 log(L^(2D)/ε_L) + 512) + (k − 2) N θ` sweeps.
 * `brickworkKDepth_ofOS`: depth
   `T ≥ (k − 1) (156 D³ L + 194 D log(L^(2D)/ε_L) + 1024 D) + 2D (k − 2) N θ`.
@@ -23,20 +22,6 @@ noncomputable section
 namespace StrongKDesign
 
 open StrongDesign
-
-/-- The closed form of the accuracy ladder: `ladder κ ε j = κ (ε/κ)^(2^j)`. -/
-theorem ladder_eq {κ : ℝ} (hκ : κ ≠ 0) (ε : ℝ) (j : ℕ) : ladder κ ε j = κ * (ε / κ) ^ 2 ^ j := by
-  induction j with
-  | zero => simp only [ladder_zero, pow_zero, pow_one]; field_simp
-  | succ j ih =>
-    rw [ladder_succ, ih, pow_succ 2 j, pow_mul]
-    field_simp
-
-theorem kEpsTwo_eq {κ : ℝ} (hκ : κ ≠ 0) (ε : ℝ) (k : ℕ) : kEpsTwo κ ε k = ladder κ ε (k - 2) :=
-  (ladder_eq hκ ε _).symm
-
-theorem kTheta_eq {κ : ℝ} (hκ : κ ≠ 0) (ε : ℝ) (k : ℕ) : kTheta κ ε k = ladder κ ε (k - 3) / 2 := by
-  rw [kTheta, ladder_eq hκ]
 
 /-- The block count: with `s_L = ⌈x + 511⌉₊` (`x ≥ 0`) and `k ≥ 3`,
 `(k − 1) s_L + (k − 2) s_M ≤ (k − 1)(x + 512) + (k − 2) s_M`. -/
@@ -73,16 +58,8 @@ theorem brickwork_kDesign_ceil {L D q k T M : ℕ} (σ : ℕ → Fin D × Fin 2)
   rw [hE] at hT
   exact brickwork_kDesign_blocks hD hL hq hk hκ hε0 hε1 hOS hMid hη hσ hS (Nat.le_ceil _) le_rfl hT
 
-/-- `ε_L ∈ (0, 1]`. -/
-theorem kEpsL_mem {κ ε : ℝ} {k : ℕ} {η : ℝ → ℝ} (hκ : 136 ≤ κ) (hε0 : 0 < ε) (hε1 : ε ≤ 1)
-    (hη : 0 < η (kTheta κ ε k)) : 0 < kEpsL κ ε k η ∧ kEpsL κ ε k η ≤ 1 := by
-  have hκ0 : κ ≠ 0 := by intro h; rw [h] at hκ; norm_num at hκ
-  refine ⟨lt_min ?_ hη, (min_le_left _ _).trans ?_⟩ <;> rw [kEpsTwo_eq hκ0]
-  · exact ladder_pos (by linarith) hε0 _
-  · exact ladder_le_one (by linarith) hε0.le hε1 _
-
 /-- Strong `k`-designs from `D`-dimensional brickwork, counted in sweeps, with the hypothesis `OneSidedSandwich`
-(discharged in `brickworkKSweeps`, `StrongKDesign/NoOS.lean`). -/
+(discharged in `brickworkKSweeps`, `Architectures/Brickwork/NoOS.lean`). -/
 theorem brickworkKSweeps_ofOS (L D q k s M : ℕ) (σ : ℕ → Fin D × Fin 2) (S : Fin M → Edge (L ^ D)) (κ ε : ℝ)
     (N : ℝ → ℕ) (η : ℝ → ℝ)
     (hD : 1 ≤ D) (hL : 2 ≤ L) (hq : 2 ≤ q) (hk : 3 ≤ k) (hκ : 136 ≤ κ) (hε0 : 0 < ε) (hε1 : ε ≤ 1)
@@ -99,7 +76,7 @@ theorem brickworkKSweeps_ofOS (L D q k s M : ℕ) (σ : ℕ → Fin D × Fin 2) 
   exact_mod_cast this.trans hs
 
 /-- Strong `k`-designs from `D`-dimensional brickwork, counted in layers, with the hypothesis `OneSidedSandwich`
-(discharged in `brickworkKDepth`, `StrongKDesign/NoOS.lean`). -/
+(discharged in `brickworkKDepth`, `Architectures/Brickwork/NoOS.lean`). -/
 theorem brickworkKDepth_ofOS (L D q k T M : ℕ) (σ : ℕ → Fin D × Fin 2) (S : Fin M → Edge (L ^ D)) (κ ε : ℝ)
     (N : ℝ → ℕ) (η : ℝ → ℝ)
     (hD : 1 ≤ D) (hL : 2 ≤ L) (hq : 2 ≤ q) (hk : 3 ≤ k) (hκ : 136 ≤ κ) (hε0 : 0 < ε) (hε1 : ε ≤ 1)

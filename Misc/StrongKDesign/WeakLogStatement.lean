@@ -1,10 +1,10 @@
-import StrongKDesign.WeakLogStatement
+import Architectures.Brickwork.WeakLogStatement
 
 /-!
 # Weak additive-error `k`-designs from `g`-sweeps in depth `O(log(n/ε))`, tree comparison: statement
 
-Split from `StrongKDesign/WeakLogStatement.lean`. This file imports only Mathlib (through
-`StrongKDesign/WeakLogStatement.lean` and the Statement files it imports). The proof is in
+Split from `Architectures/Brickwork/WeakLogStatement.lean`. This file imports only Mathlib (through
+`Architectures/Brickwork/WeakLogStatement.lean` and the Statement files it imports). The proof is in
 `Misc/StrongKDesign/WeakLogProof.lean`.
 
 The count `weakLogNarb` has the rate `randTreeC · arbPsweep = 3 arbK4 · C_path · arbPsweep`, where

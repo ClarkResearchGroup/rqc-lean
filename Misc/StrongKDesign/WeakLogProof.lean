@@ -1,12 +1,12 @@
 import Misc.StrongKDesign.WeakLogStatement
 import Misc.StrongKDesign.Middle.OrdinaryLog
-import StrongKDesign.WeakLogProof
+import Architectures.Brickwork.WeakLogProof
 
 /-!
 # Weak additive-error `k`-designs from `g`-sweeps in depth `O(log(n/ε))`, tree comparison: proof
 
 Proof of `WeakGSweepLogGap` (`Misc/StrongKDesign/WeakLogStatement.lean`), split from
-`StrongKDesign/WeakLogProof.lean`. The schedule is a prefix followed by a `SweepSeq` (`exists_sweepSeq`), and
+`Architectures/Brickwork/WeakLogProof.lean`. The schedule is a prefix followed by a `SweepSeq` (`exists_sweepSeq`), and
 `secLe_ordinary_arb_log` (`Misc/StrongKDesign/Middle/OrdinaryLog.lean`, rate
 `3 arbK4 · pfCpath · arbPsweep = randTreeC · arbPsweep`) applies. With the index bound `x_0 ≤ 2 k n log q` and the
 target `2ε²`, `N ≥ (1 + c) log(k n log q / ε²)` windows give `D(Φρ‖EΦρ) ≤ 2ε²`, and quantum Pinsker

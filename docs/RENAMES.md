@@ -454,6 +454,38 @@ File `<old module as path>.lean` in `Designs/K2/` or `Designs/Lift/` became `Des
 | `StrongKDesign.StarStatement` | `Architectures.Star.StarStatement` |
 | `StrongKDesign.Witness.Assembly` | `Architectures.AllToAll.Witness.Assembly` |
 
+#### 10.2.1 Brickwork (stage 2)
+
+Whole modules moved (rows as above):
+
+| old module | new module |
+|---|---|
+| `StrongKDesign.BrickworkFree` | `Architectures.Brickwork.BrickworkFree` |
+| `StrongKDesign.BrickworkGapStatement` | `Architectures.Brickwork.BrickworkGapStatement` |
+| `StrongKDesign.BrickworkProof` | `Architectures.Brickwork.BrickworkProof` |
+| `StrongKDesign.BrickworkStatement` | `Architectures.Brickwork.BrickworkStatement` |
+| `StrongKDesign.Numeric` | `Architectures.Brickwork.Numeric` |
+| `StrongKDesign.WeakLogProof` | `Architectures.Brickwork.WeakLogProof` |
+| `StrongKDesign.WeakLogStatement` | `Architectures.Brickwork.WeakLogStatement` |
+
+General declarations split out of them into new `Lift` modules (names and namespace `StrongKDesign` unchanged):
+
+| declarations | old module | new module |
+|---|---|---|
+| `kEpsTwo`, `kTheta`, `kEpsL` | `StrongKDesign.BrickworkStatement` | `StrongKDesign.LadderStatement` (Statement file) |
+| `seg_eq_iff`, `ofFn_seg_cat`, `mErrLe_mono` | `StrongKDesign.BrickworkProof` | `StrongKDesign.LadderLemmas` |
+| `ladder_eq`, `kEpsTwo_eq`, `kTheta_eq`, `kEpsL_mem` | `StrongKDesign.Numeric` | `StrongKDesign.LadderLemmas` |
+| `kTheta_pos`, `kEpsL_136` | `StrongKDesign.BrickworkFree` | `StrongKDesign.LadderLemmas` |
+| `weakLog_arg_eq`, `weakLog_log_pos` | `StrongKDesign.WeakLogProof` | `StrongKDesign.WeakLogCount` |
+
+Brickwork declarations split out of a general module:
+
+| declarations | old module | new module |
+|---|---|---|
+| `brickwork_kDesign_blocks_noOS`, `brickwork_kDesign_ceil_noOS`, `brickworkKSweeps_noOS`, `brickworkKDepth_noOS`, `brickworkKSweeps`, `brickworkKDepth` | `StrongKDesign.NoOS` | `Architectures.Brickwork.NoOS` |
+
+`StrongKDesign.MiddleConst` and `StrongKDesign.MiddleConstStatement` (`Nmid`, `etaMid`) stay in `Lift`: the general middle machinery (`Middle/Recursion`, `Middle/Gluing`, `Middle/PathBlock`, `MiddleArbConst`) uses them.
+
 ### 10.3 Modules moved into `Misc`
 
 Every module moved into `Misc/` is renamed `X` -> `Misc.X`, where `X` is the old module name; the file is `Misc/<Lib>/<Path>.lean` instead of `<Group>/<Lib>/<Path>.lean`. The library folders concerned:

@@ -9,7 +9,7 @@ Corollary 1.2; plan note `Notes/plans/30_11_brickwork_log_depth_lower_bound.md`.
 (through `StrongKDesign/WeakStatement.lean`, `StrongDesign/LightconeStatement.lean` and the Statement files they
 import). The proofs are in `StrongKDesign/WeakLower/Proof.lean`.
 
-The weak upper bounds of `StrongKDesign/WeakLogStatement.lean` give error `ε` in depth `O(log(n/ε))`. The
+The weak upper bounds of `Architectures/Brickwork/WeakLogStatement.lean` give error `ε` in depth `O(log(n/ε))`. The
 statements here say that depth `Ω(log n)` is necessary for every error `ε < 1` (half norm; `ε < 2` in the full
 diamond norm of the paper), for every schedule of two-site Haar gates in layers of pairwise disjoint gates
 (`IsLayered`, any matchings, not necessarily repeating).

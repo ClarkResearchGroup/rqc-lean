@@ -1,7 +1,7 @@
 import StrongKDesign.RandomEdgeExp.SchedW
 import StrongKDesign.Annealed.IidInterval
 import StrongKDesign.NoOS
-import StrongKDesign.Numeric
+import StrongKDesign.LadderLemmas
 
 /-!
 # The interval layout for random gates drawn from `w`

@@ -6,7 +6,7 @@ import StrongKDesign.AllToAllAnnealedStatement
 This file imports only Mathlib, through `StrongKDesign/AllToAllAnnealedStatement.lean` (`annT2`, `annNq`) and the
 Statement files it imports (`StrongKDesign/AllToAllStatement.lean`: `iidLaw`;
 `StrongKDesign/MiddleArbConstStatement.lean`: `arbEll`, `arbLam`, `etaArb`;
-`StrongKDesign/MiddleConstStatement.lean`: `midJ`, `midTmin`; `StrongKDesign/BrickworkStatement.lean`: `kTheta`;
+`StrongKDesign/MiddleConstStatement.lean`: `midJ`, `midTmin`; `StrongKDesign/LadderStatement.lean`: `kTheta`;
 `StrongKDesign/Middle/PathGap.lean`: `pathGap`), and is part of the audit surface. The proofs are in
 `StrongKDesign/Witness/Assembly.lean`.
 
@@ -26,7 +26,7 @@ with a different gate count: for fixed `q`, `k`, `ε` the count `witDepth` is `O
 ## Assumptions that are not proved, and the range of `n`
 
 * `0 < pathGap q k` is not proved in Lean. It is the same assumption as in the brickwork headline
-  (`StrongKDesign/BrickworkGapStatement.lean`), in `AllToAllKDesignGap`
+  (`Architectures/Brickwork/BrickworkGapStatement.lean`), in `AllToAllKDesignGap`
   (`Misc/StrongKDesign/AllToAllStatement.lean`) and in `AllToAllKDesignAnnealed`.
 * The large-system hypothesis `witLarge n q k θ`, at `θ = kTheta 136 ε k`, is the conjunction of two inequalities
   between natural numbers: `2 ℓ ≤ n` with `ℓ = arbEll n q k θ` (room for the region of `2ℓ` sites of a pair-removal

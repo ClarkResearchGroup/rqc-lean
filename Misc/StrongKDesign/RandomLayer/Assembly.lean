@@ -6,7 +6,7 @@ import Architectures.AllToAll.RandomLayer.QuenchedK2
 import StrongKDesign.MiddleArbFree
 import StrongKDesign.MiddleArbConst
 import StrongKDesign.NoOS
-import StrongKDesign.BrickworkFree
+import Architectures.Brickwork.BrickworkFree
 
 /-!
 # Strong `k`-designs from all-to-all random circuits: assembly

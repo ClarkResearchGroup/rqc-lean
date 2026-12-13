@@ -25,10 +25,6 @@ import StrongKDesign.BlockMiddle.Parallel
 import StrongKDesign.BlockMiddle.Sectors
 import StrongKDesign.BlockMiddle.TreeGap
 import StrongKDesign.BlockMiddle.Tv
-import StrongKDesign.BrickworkFree
-import StrongKDesign.BrickworkGapStatement
-import StrongKDesign.BrickworkProof
-import StrongKDesign.BrickworkStatement
 import StrongKDesign.Bridge2
 import StrongKDesign.Cells.BadWeight
 import StrongKDesign.Cells.BlocksToGates
@@ -57,6 +53,8 @@ import StrongKDesign.ExpanderSingleLogConst
 import StrongKDesign.ExpanderSingleLogStatement
 import StrongKDesign.Hyp
 import StrongKDesign.Interval
+import StrongKDesign.LadderLemmas
+import StrongKDesign.LadderStatement
 import StrongKDesign.LargeQAdaptive
 import StrongKDesign.LargeQStatement
 import StrongKDesign.Middle.ArbBase
@@ -115,7 +113,6 @@ import StrongKDesign.MiddleConst
 import StrongKDesign.MiddleConstStatement
 import StrongKDesign.Mono
 import StrongKDesign.NoOS
-import StrongKDesign.Numeric
 import StrongKDesign.RandomEdge.Assembly
 import StrongKDesign.RandomEdge.Chan
 import StrongKDesign.RandomEdge.PackingDefs
@@ -160,10 +157,9 @@ import StrongKDesign.Tools.SectorDefect
 import StrongKDesign.Tools.SlotTwirl
 import StrongKDesign.Tools.SweepProduction
 import StrongKDesign.Tools.SweepProductionJS
-import StrongKDesign.WeakLogProof
+import StrongKDesign.WeakLogCount
 import StrongKDesign.WeakLogRouteProof
 import StrongKDesign.WeakLogRouteStatement
-import StrongKDesign.WeakLogStatement
 import StrongKDesign.WeakLower.Chain
 import StrongKDesign.WeakLower.Proof
 import StrongKDesign.WeakLower.Test

@@ -7,6 +7,14 @@ import Architectures.AllToAll.Annealed.Step1
 import Architectures.AllToAll.CutUniform
 import Architectures.AllToAll.RandomLayer.QuenchedK2
 import Architectures.AllToAll.Witness.Assembly
+import Architectures.Brickwork.BrickworkFree
+import Architectures.Brickwork.BrickworkGapStatement
+import Architectures.Brickwork.BrickworkProof
+import Architectures.Brickwork.BrickworkStatement
+import Architectures.Brickwork.NoOS
+import Architectures.Brickwork.Numeric
+import Architectures.Brickwork.WeakLogProof
+import Architectures.Brickwork.WeakLogStatement
 import Architectures.CompleteGraph.PathCover
 import Architectures.CompleteGraph.Seed
 import Architectures.Expander.BlockMiddle.Assembly

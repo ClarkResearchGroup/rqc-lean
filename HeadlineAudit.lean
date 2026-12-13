@@ -2,7 +2,7 @@ import Architectures
 import ExactEntropy
 import EntropyRates
 import Noisy
-import StrongKDesign.BrickworkFree
+import Architectures.Brickwork.BrickworkFree
 import Architectures.AllToAll.Annealed.Assembly
 import Architectures.AllToAll.Witness.Assembly
 import StrongKDesign.ArbGapPinchFree

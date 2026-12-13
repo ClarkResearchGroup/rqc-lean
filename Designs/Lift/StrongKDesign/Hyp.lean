@@ -9,7 +9,7 @@ Theorem 7 (middle segments); plan `Notes/plans/ANALYSIS.md` §4(a). This file im
 propositions that the recursion of later files takes as hypotheses. Each is stated so that it is implied by the
 corresponding statement of the notes; the docstrings say how. `OneSidedSandwich` is proved for all `n, q, k`
 (`oneSidedSandwich`, `Sandwich/Assembly3.lean`); `MiddleGSweep` remains a hypothesis for general architectures and is
-discharged for brickwork up to `0 < pathGap q k` (`BrickworkGapStatement.lean`).
+discharged for brickwork up to `0 < pathGap q k` (`Architectures/Brickwork/BrickworkGapStatement.lean`).
 
 ## Main definitions
 

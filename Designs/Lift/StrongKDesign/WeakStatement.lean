@@ -15,7 +15,7 @@ A weak `k`-design is about the forward moments only: for every `p ≤ k`, the `p
 reference system (`WeakErrLe`, the sectors `(p, 0)` of `ParErrLe`). It allows no adaptivity, no inverse and no
 conjugate queries; those are the strong errors `SErrLe` and `AFwdLe`.
 
-The weak-design statements are in `StrongKDesign/WeakLogStatement.lean`, `StrongKDesign/WeakLogRouteStatement.lean`,
+The weak-design statements are in `Architectures/Brickwork/WeakLogStatement.lean`, `StrongKDesign/WeakLogRouteStatement.lean`,
 `StrongKDesign/WeakRandomEdgeStatement.lean` and `StrongKDesign/WeakLowerStatement.lean`. The earlier statements
 with `O(log²(n/ε))` sweeps (`WeakGSweepGap`, `WeakBrickworkSweepsGap`) are in `Misc/StrongKDesign/WeakStatement.lean`.
 

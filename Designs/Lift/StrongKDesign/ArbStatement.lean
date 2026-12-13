@@ -1,11 +1,12 @@
-import StrongKDesign.BrickworkStatement
+import StrongKDesign.Hyp
+import StrongKDesign.LadderStatement
 
 /-!
 # Strong `k`-designs on arbitrary architectures: statements
 
 Notes: `Notes/02_12_strong_designs_brickwork_arbitrary.tex` (TEX), Theorem 9, in the interval layout of plan
 `Notes/plans/ANALYSIS.md` §2.1 (E1) and §4(b). This file imports only Mathlib (through `StrongKDesign/Hyp.lean`,
-`StrongKDesign/BrickworkStatement.lean`, `StrongKDesign/Defs.lean` and the Statement files of `StrongDesign`). The
+`StrongKDesign/LadderStatement.lean`, `StrongKDesign/Defs.lean` and the Statement files of `StrongDesign`). The
 proofs are in `StrongKDesign/ArbProof.lean` and `StrongKDesign/NoOS.lean`.
 
 The circuit is cut into the interval layout `L₀ M₁ L₂ … L_{2k−4}` in firing order (`StrongKDesign/Interval.lean`):
@@ -16,7 +17,7 @@ later gates).
 
 ## Constants
 
-As in `StrongKDesign/BrickworkStatement.lean`: the ladder `ε_{r−1} = ε_r² / κ` (`κ ≥ 136`) gives
+As in `StrongKDesign/LadderStatement.lean`: the ladder `ε_{r−1} = ε_r² / κ` (`κ ≥ 136`) gives
 `ε_2 = kEpsTwo κ ε k = κ (ε/κ)^(2^(k−2))`, the middle target `θ = kTheta κ ε k = κ (ε/κ)^(2^(k−3)) / 2`, and
 `ε_L = kEpsL κ ε k η = min(ε_2, η θ)`. All errors are in the half norm.
 

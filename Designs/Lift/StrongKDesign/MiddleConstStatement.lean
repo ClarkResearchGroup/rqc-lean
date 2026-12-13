@@ -5,7 +5,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Real
 # Explicit constants of the middle theorem on `D`-dimensional brickwork: definitions
 
 This file imports only Mathlib and is part of the audit surface: it holds the definitions of the constants `Nmid`
-and `etaMid` that appear in the brickwork strong `k`-design headline (`StrongKDesign/BrickworkGapStatement.lean`).
+and `etaMid` that appear in the brickwork strong `k`-design headline (`Architectures/Brickwork/BrickworkGapStatement.lean`).
 Their arithmetic properties are proved in `StrongKDesign/MiddleConst.lean`, which explains the role of each constant.
 The box `{0, …, L − 1}^D` has `n = L^D` sites; `q` is the local dimension, `k` the moment order, `θ` the half-norm
 target, and `Δ > 0` a lower bound on the path gap (`PathGapGe q k Δ`, `StrongKDesign/Middle/PathGap.lean`, for paths

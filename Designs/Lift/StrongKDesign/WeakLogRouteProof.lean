@@ -1,5 +1,5 @@
 import StrongKDesign.WeakLogRouteStatement
-import StrongKDesign.WeakLogProof
+import StrongKDesign.WeakLogCount
 import StrongKDesign.Middle.ArbRoute
 import StrongKDesign.RandomEdge.Assembly
 
