@@ -3,11 +3,12 @@ import Architectures.AllToAll.Annealed.MixSandwich
 import Architectures.AllToAll.Annealed.IidK2
 import StrongKDesign.Annealed.IidInterval
 import StrongKDesign.Middle.PathGapSanity
+import Architectures.AllToAll.AllToAllAnnealedStatement
 
 /-!
 # Strong `k`-designs from all-to-all random circuits, annealed constants: the headline
 
-Proof of `AllToAllKDesignAnnealed` (`StrongKDesign/AllToAllAnnealedStatement.lean`). With `θ = kTheta 136 ε k`,
+Proof of `AllToAllKDesignAnnealed` (`Architectures/AllToAll/AllToAllAnnealedStatement.lean`). With `θ = kTheta 136 ε k`,
 `η = etaArb n q k θ` and `Δ = pathGap q k`, the circuit of `T` i.i.d. gates is cut into `k − 1` blocks of
 `TL = annT2 n q η` gates (strong 2-designs with error `η`, `k2_iidLaw`) and `k − 2` blocks of `TM = Nann n q k Δ θ`
 gates (the middle theorem `middleAnn_explicit`, whose `(1,1)` prefix condition is the second half of `k2_iidLaw`),
@@ -26,7 +27,7 @@ namespace StrongKDesign
 open StrongDesign
 
 /-- **Strong `k`-designs from all-to-all random circuits, annealed constants** (`AllToAllKDesignAnnealed`,
-`StrongKDesign/AllToAllAnnealedStatement.lean`), given `0 < pathGap q k`. -/
+`Architectures/AllToAll/AllToAllAnnealedStatement.lean`), given `0 < pathGap q k`. -/
 theorem allToAllKDesignAnnealed : AllToAllKDesignAnnealed := by
   intro n q k T ε hn hq hk hε0 hε1 hgap hT
   have hk1 : 1 ≤ k := by omega

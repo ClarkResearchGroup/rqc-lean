@@ -1,10 +1,11 @@
 import StrongKDesign.Witness.QSector
 import Architectures.AllToAll.Annealed.Assembly
+import Architectures.AllToAll.AllToAllWitnessStatement
 
 /-!
 # Strong `k`-designs from all-to-all random circuits, single logarithm in `n`: the headline
 
-Proof of `AllToAllKDesignWitness` (`StrongKDesign/AllToAllWitnessStatement.lean`).
+Proof of `AllToAllKDesignWitness` (`Architectures/AllToAll/AllToAllWitnessStatement.lean`).
 
 The middle theorem. On a large system (`witLarge n q k θ`), if the first `a` i.i.d. gates form a `(1,1)` test
 design with error `etaWit θ` and `b ≥ Nwit = witNord + ⌊k/2⌋ annNq` further gates follow, the circuit of `a + b`
@@ -60,7 +61,7 @@ theorem middleWit_explicit (hΔ : 0 < Δ) (hgap : PathGapGe q k Δ) (hq : 2 ≤ 
     hp hp' hpk hs
 
 /-- **Strong `k`-designs from all-to-all random circuits, single logarithm in `n`** (`AllToAllKDesignWitness`,
-`StrongKDesign/AllToAllWitnessStatement.lean`), given `0 < pathGap q k` and the large-system hypothesis
+`Architectures/AllToAll/AllToAllWitnessStatement.lean`), given `0 < pathGap q k` and the large-system hypothesis
 `witLarge`. -/
 theorem allToAllKDesignWitness : AllToAllKDesignWitness := by
   intro n q k T ε hn hq hk hε0 hε1 hgap hlarge hT

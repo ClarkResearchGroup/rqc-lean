@@ -552,6 +552,23 @@ Hypercube declarations split out of general modules (all in namespace `StrongDes
 
 Nothing hypercube-specific is left in `K2`.
 
+#### 10.2.4 All-to-all (stage 5)
+
+No whole module moved. All-to-all headline declarations split out of the core Statement files (all in namespace
+`StrongKDesign`):
+
+| declarations | old module | new module |
+|---|---|---|
+| `annDepth`, `AllToAllKDesignAnnealed` | `StrongKDesign.AllToAllAnnealedStatement` | `Architectures.AllToAll.AllToAllAnnealedStatement` (Statement file) |
+| `witDepth`, `AllToAllKDesignWitness` | `StrongKDesign.AllToAllWitnessStatement` | `Architectures.AllToAll.AllToAllWitnessStatement` (Statement file) |
+
+The core files keep their names and now hold only definitions used by the general machinery and by other Statement
+files: `unifW`, `iidLaw` (`StrongKDesign.AllToAllStatement`; random-edge and star statements, `Annealed/*`,
+`RandomEdgeExp/*`), `annA`, `annA0`, `annNord`, `annNq`, `Nann`, `annT2` (`StrongKDesign.AllToAllAnnealedStatement`;
+`Annealed/*`, `Witness/*`, the star statement), `witW`, `witM1`, `witM`, `witKleaf`, `witGamma`, `witA`, `witNord`,
+`Nwit`, `etaWit`, `witLarge` (`StrongKDesign.AllToAllWitnessStatement`; `Witness/*`, `MiddleArbPinchConst`, the star
+statement).
+
 ### 10.3 Modules moved into `Misc`
 
 Every module moved into `Misc/` is renamed `X` -> `Misc.X`, where `X` is the old module name; the file is `Misc/<Lib>/<Path>.lean` instead of `<Group>/<Lib>/<Path>.lean`. The library folders concerned:

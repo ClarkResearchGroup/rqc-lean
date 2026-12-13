@@ -1,3 +1,5 @@
+import Architectures.AllToAll.AllToAllAnnealedStatement
+import Architectures.AllToAll.AllToAllWitnessStatement
 import Architectures.AllToAll.Annealed.Assembly
 import Architectures.AllToAll.Annealed.IidK2
 import Architectures.AllToAll.Annealed.MiddleFree

@@ -10,8 +10,10 @@ import StrongDesign.StrongStatement
 
 This file imports only Mathlib (through `StrongKDesign/ArbStatement.lean`, `StrongKDesign/MiddleArbConstStatement.lean`,
 `StrongKDesign/Middle/PathGap.lean` and the Statement files of `StrongDesign`) and is part of the audit surface. It
-defines the circuit law shared by the all-to-all and random-edge statements (`AllToAllAnnealedStatement.lean`,
-`AllToAllWitnessStatement.lean`, `WeakRandomEdgeStatement.lean`).
+defines the circuit law shared by the all-to-all, random-edge and star statements
+(`Architectures/AllToAll/AllToAll{Annealed,Witness}Statement.lean`, `StrongKDesign/WeakRandomEdgeStatement.lean`,
+the `RandomEdges` and `Star` Statement files) and by the general middle machinery (`StrongKDesign/Annealed/*`,
+`StrongKDesign/RandomEdgeExp/*`).
 
 The circuit: `n` qudits of local dimension `q` and `T` two-qudit gates. Gate `t` acts on a pair of distinct qudits
 chosen uniformly at random (an ordered pair, each with probability `1/(n(n − 1))`) and is a Haar-random unitary on
