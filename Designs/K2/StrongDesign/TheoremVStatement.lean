@@ -24,15 +24,15 @@ every weight is `1` and `wallWt` is the wall cost `wallCost` of `WallStatement.l
   the expectation of `min(wallWt, m₀ + M_o(A))` in the bound.
 * `CorollaryE` (`λ = 1`): blocks of wall expansion `h` (every orientation and every run of each block from `A` meets
   at least `h min(|A|, n − |A|)` conflicts) give `alpha(S, V) ≤ n² (1 − c h/(4(1 + m₀)))^R`.
-* `HypercubeWall` (Lemma C(d)): on `2^d` sites, one layer per dimension in any order has wall cost
-  `≥ min(|A|, 2^d − |A|)`.
 * `MatchingLayerMean` (Lemma C(c)): a uniformly random perfect-matching layer has mean wall cost
   `≥ |A|(n − |A|)/(n − 1)`.
 * `RandomMatchings`: `L` independent uniformly random perfect-matching layers give
   `E alpha ≤ n² (1 − c/(4(1 + m₀)))^L`.
-* `StrongDesignExpansion`, `StrongDesignHypercube`: `R ≥ 4(1 + m₀)/(c h) (2 log n + log(n/ε))` blocks of wall
-  expansion `h > 0` (and `R ≥ sameTypeCount`) give advantage `≤ ε` for every two-query experiment; hypercube blocks
-  have `h = 1`.
+* `StrongDesignExpansion`: `R ≥ 4(1 + m₀)/(c h) (2 log n + log(n/ε))` blocks of wall expansion `h > 0` (and
+  `R ≥ sameTypeCount`) give advantage `≤ ε` for every two-query experiment.
+
+The hypercube statements (`hcLayer`, `hcBlock`, `HypercubeWall`, `StrongDesignHypercube`) are in
+`Architectures/Hypercube/HypercubeStatement.lean`.
 -/
 
 open Real
@@ -99,21 +99,6 @@ def CorollaryE : Prop :=
       h * (min A.card (n - A.card) : ℕ) ≤ (wallCost (Bw k) A : ℝ)) →
     alphaFrom q S V ≤ (n : ℝ) ^ 2 * (1 - cU q 1 * h / (4 * (1 + m0U q 1))) ^ R
 
-/-- Layer `i` of the hypercube on `2^d` sites: the gates `(x, x + 2^i)` for the `x` with bit `i` equal to `0`. -/
-def hcLayer (d i : ℕ) : List (Edge (2 ^ d)) :=
-  (List.finRange (2 ^ d)).filterMap fun x =>
-    if h : ¬ x.val.testBit i ∧ x.val + 2 ^ i < 2 ^ d then
-      some ⟨(x, ⟨x.val + 2 ^ i, h.2⟩), Fin.ne_of_val_ne (by simp)⟩
-    else none
-
-/-- A hypercube block: one layer per dimension, in the order `σ`. -/
-def hcBlock (d : ℕ) (σ : Equiv.Perm (Fin d)) : List (Edge (2 ^ d)) :=
-  (List.ofFn fun j : Fin d => hcLayer d (σ j)).flatten
-
-/-- Lemma C(d): a hypercube block has wall cost `≥ min(|A|, 2^d − |A|)`. -/
-def HypercubeWall : Prop :=
-  ∀ (d : ℕ) (σ : Equiv.Perm (Fin d)) (A : Finset (Fin (2 ^ d))), min A.card (2 ^ d - A.card) ≤ wallCost (hcBlock d σ) A
-
 /-- The perfect-matching layer of a permutation `π`: the gates `(π(2i), π(2i + 1))`, `i < n/2`. -/
 def matchLayer (perm : Equiv.Perm (Fin n)) : List (Edge n) :=
   (List.finRange (n / 2)).map fun i =>
@@ -144,14 +129,5 @@ def StrongDesignExpansion : Prop :=
       h * (min A.card (n - A.card) : ℕ) ≤ (wallCost B A : ℝ)) →
     4 * (1 + m0U q 1) / (cU q 1 * h) * (2 * Real.log n + Real.log (n / ε)) ≤ R → sameTypeCount n q ε ≤ R →
     ∀ (Q₁ Q₂ : Query) (α : Type) [Fintype α] [DecidableEq α] (x : Experiment n q α), advantage S Q₁ Q₂ x ≤ ε
-
-/-- Strong 2-design on the hypercube: `R` hypercube blocks (any order of the dimensions in each),
-`R ≥ 4(1 + m₀)/c (2 log n + log(n/ε))` and `R ≥ sameTypeCount n q ε`, `n = 2^d`. -/
-def StrongDesignHypercube : Prop :=
-  ∀ (d q : ℕ) [NeZero q] (L R : ℕ) (S : Fin L → Edge (2 ^ d)) (ε : ℝ), 1 ≤ d → 2 ≤ q → 0 < ε → ε ≤ 1 →
-    HasWindows S R (fun B => ∃ σ : Equiv.Perm (Fin d), B = hcBlock d σ) →
-    4 * (1 + m0U q 1) / cU q 1 * (2 * Real.log ((2 : ℝ) ^ d) + Real.log ((2 : ℝ) ^ d / ε)) ≤ R →
-    sameTypeCount (2 ^ d) q ε ≤ R →
-    ∀ (Q₁ Q₂ : Query) (α : Type) [Fintype α] [DecidableEq α] (x : Experiment (2 ^ d) q α), advantage S Q₁ Q₂ x ≤ ε
 
 end StrongDesign

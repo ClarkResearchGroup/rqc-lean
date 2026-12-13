@@ -5,7 +5,6 @@ import StrongDesign.ProofStrong
 import StrongDesign.Wall
 import StrongDesign.BlockFree
 import StrongDesign.TheoremVCor
-import StrongDesign.TheoremVHypercube
 import StrongDesign.ProofRandomStrong
 
 /-!
@@ -209,10 +208,6 @@ theorem strongDesignBlockFreeMeas : StrongDesignBlockFreeMeas := by
 theorem strongDesignExpansionMeas : StrongDesignExpansionMeas := by
   intro n q _ L R S h ε h1 h2 h3 h4 h5 h6 h7 h8 h9
   exact measErrLe_of_advantage (strongDesignExpansion n q L R S h ε h1 h2 h3 h4 h5 h6 h7 h8 h9)
-
-theorem strongDesignHypercubeMeas : StrongDesignHypercubeMeas := by
-  intro d q _ L R S ε h1 h2 h3 h4 h5 h6 h7
-  exact measErrLe_of_advantage (strongDesignHypercube d q L R S ε h1 h2 h3 h4 h5 h6 h7)
 
 theorem strongDesignRandomEdgeMeas : StrongDesignRandomEdgeMeas := by
   intro n q _ w chat ε h1 h2 h3 h4 h5 h6 h7 h8 T h9 h10 Q₁ Q₂ α κ Ω _ _ _ _ _ c

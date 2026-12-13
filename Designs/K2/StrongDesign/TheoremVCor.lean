@@ -16,9 +16,9 @@ At `λ = 1` every weight `k_o` is `1`, so `M_o(A) = |A|`, `D_o(A) = n − |A|`, 
 * `corollaryE : CorollaryE`: blocks of wall expansion `h` give `alpha ≤ n² (1 − c h/(4(1 + m₀)))^R`.
 * `randomMatchings_of : MatchingLayerMean → RandomMatchings` (averaged Theorem V; a layer's wall cost is at most
   `|A|`, `wallCost_le_card`)).
-* `strongDesignExpansion : StrongDesignExpansion`, `strongDesignHypercube_of : HypercubeWall → StrongDesignHypercube`
-  (mixed pairs from Corollary E for `S` and `S^rev`, same-type pairs from `sameTypeWindows`: a block of positive wall
-  expansion crosses every cut, so it is a window)).
+* `strongDesignExpansion : StrongDesignExpansion` (mixed pairs from Corollary E for `S` and `S^rev`, same-type
+  pairs from `sameTypeWindows`: a block of positive wall expansion crosses every cut, so it is a window)). Its
+  hypercube corollary is in `Architectures/Hypercube/TheoremVHypercube.lean`.
 -/
 
 open Finset
@@ -324,17 +324,5 @@ theorem strongDesignExpansion : StrongDesignExpansion := by
       (hasWindows_mono (fun B hB => isWindow_of_expansion (by omega) hh hB) hWr)
     exact mixed_le hq S hT ε (VProof.tau_le_expansion S hn hq hh hh1 hε hW hR hT)
       (VProof.tau_le_expansion (rev S) hn hq hh hh1 hε hWr hR hTr) Q₁ Q₂ hfw α x
-
-/-- Strong 2-design on the hypercube (from Lemma C(d)). -/
-theorem strongDesignHypercube_of (hH : HypercubeWall) : StrongDesignHypercube := by
-  intro d q _ L R S ε hd hq hε hε1 hW hR hcnt Q₁ Q₂ α _ _ x
-  have hn : 2 ≤ 2 ^ d := by
-    calc 2 = 2 ^ 1 := by norm_num
-      _ ≤ 2 ^ d := Nat.pow_le_pow_right (by norm_num) hd
-  refine strongDesignExpansion (2 ^ d) q L R S 1 ε hn hq one_pos le_rfl hε hε1 ?_ ?_ hcnt Q₁ Q₂ α x
-  · refine hasWindows_mono (fun B hB A _ => ?_) hW
-    obtain ⟨σ, rfl⟩ := hB
-    rw [one_mul]; exact_mod_cast hH d σ A
-  · push_cast; rw [mul_one]; exact hR
 
 end StrongDesign

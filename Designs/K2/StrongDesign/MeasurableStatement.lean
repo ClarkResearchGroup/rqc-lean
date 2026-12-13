@@ -32,7 +32,7 @@ on `advantage` of this project are bounds on the measurable error.
 * `AnnMeasurableReduction`: the same transfer (one direction) for the i.i.d.-edge ensemble of
   `RandomEdgeStatement.lean`.
 * `StrongDesignTheoremMeas`, `StrongDesignUniversalMeas`, `StrongDesignBoundedDegreeMeas`,
-  `StrongDesignWallMeas`, `StrongDesignBlockFreeMeas`, `StrongDesignExpansionMeas`, `StrongDesignHypercubeMeas`,
+  `StrongDesignWallMeas`, `StrongDesignBlockFreeMeas`, `StrongDesignExpansionMeas`,
   `StrongDesignRandomEdgeMeas`: the hypotheses of the strong-design theorems of
   `StrongStatement.lean`,
   `WallStatement.lean`, `BlockFreeStatement.lean`, `TheoremVStatement.lean`, `RandomStrongStatement.lean` give
@@ -153,14 +153,6 @@ def StrongDesignExpansionMeas : Prop :=
     HasWindows S R (fun B => ∀ A : Finset (Fin n), ¬ Absorbed A →
       h * (min A.card (n - A.card) : ℕ) ≤ (wallCost B A : ℝ)) →
     4 * (1 + m0U q 1) / (cU q 1 * h) * (2 * Real.log n + Real.log (n / ε)) ≤ R → sameTypeCount n q ε ≤ R →
-    MeasErrLe (q := q) S ε
-
-/-- `StrongDesignHypercube` in measurable error. -/
-def StrongDesignHypercubeMeas : Prop :=
-  ∀ (d q : ℕ) [NeZero q] (L R : ℕ) (S : Fin L → Edge (2 ^ d)) (ε : ℝ), 1 ≤ d → 2 ≤ q → 0 < ε → ε ≤ 1 →
-    HasWindows S R (fun B => ∃ σ : Equiv.Perm (Fin d), B = hcBlock d σ) →
-    4 * (1 + m0U q 1) / cU q 1 * (2 * Real.log ((2 : ℝ) ^ d) + Real.log ((2 : ℝ) ^ d / ε)) ≤ R →
-    sameTypeCount (2 ^ d) q ε ≤ R →
     MeasErrLe (q := q) S ε
 
 /-- `StrongDesignRandomEdge` in measurable error. -/

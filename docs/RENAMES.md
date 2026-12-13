@@ -532,6 +532,26 @@ Grid declarations split out of general modules (all in namespace `StrongDesign` 
 `StrongKDesign` use them. Likewise `StrongDesign.GridDBrick` (layers, periods, `isGridDWindow_period`,
 `hasWindows_brickwork`) stays in `K2`.
 
+#### 10.2.3 Hypercube (stage 4)
+
+Whole modules moved (rows as above):
+
+| old module | new module |
+|---|---|
+| `StrongDesign.HypercubeWall` | `Architectures.Hypercube.HypercubeWall` |
+| `StrongDesign.TheoremVHypercube` | `Architectures.Hypercube.TheoremVHypercube` |
+
+Hypercube declarations split out of general modules (all in namespace `StrongDesign`):
+
+| declarations | old module | new module |
+|---|---|---|
+| `hcLayer`, `hcBlock`, `HypercubeWall`, `StrongDesignHypercube` | `StrongDesign.TheoremVStatement` | `Architectures.Hypercube.HypercubeStatement` (Statement file) |
+| `StrongDesignHypercubeMeas` | `StrongDesign.MeasurableStatement` | `Architectures.Hypercube.HypercubeStatement` (Statement file) |
+| `strongDesignHypercube_of` | `StrongDesign.TheoremVCor` | `Architectures.Hypercube.TheoremVHypercube` |
+| `strongDesignHypercubeMeas` | `StrongDesign.ProofMeasurable` | `Architectures.Hypercube.TheoremVHypercube` |
+
+Nothing hypercube-specific is left in `K2`.
+
 ### 10.3 Modules moved into `Misc`
 
 Every module moved into `Misc/` is renamed `X` -> `Misc.X`, where `X` is the old module name; the file is `Misc/<Lib>/<Path>.lean` instead of `<Group>/<Lib>/<Path>.lean`. The library folders concerned:

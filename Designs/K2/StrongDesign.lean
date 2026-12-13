@@ -17,7 +17,6 @@ import StrongDesign.GateTwirl
 import StrongDesign.GridDAdj
 import StrongDesign.GridDBrick
 import StrongDesign.GridDStatement
-import StrongDesign.HypercubeWall
 import StrongDesign.LemmaBb
 import StrongDesign.LightconeProof
 import StrongDesign.LightconeStatement
@@ -64,7 +63,6 @@ import StrongDesign.TheoremU
 import StrongDesign.TheoremV
 import StrongDesign.TheoremVBlock
 import StrongDesign.TheoremVCor
-import StrongDesign.TheoremVHypercube
 import StrongDesign.TheoremVStatement
 import StrongDesign.TheoremW
 import StrongDesign.TheoremWCharge

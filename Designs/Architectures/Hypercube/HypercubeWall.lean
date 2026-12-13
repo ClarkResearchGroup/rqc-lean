@@ -1,11 +1,11 @@
-import StrongDesign.TheoremVStatement
+import Architectures.Hypercube.HypercubeStatement
 
 /-!
 # Hypercube blocks have wall cost `≥ min(|A|, 2^d − |A|)`
 
 Lemma C(d) of `StrongDesign/note/theorem_v.md`: a block of one layer per dimension of the cube `{0,1}^d`, in any order
 of the dimensions, has `wallCost ≥ min(|A|, 2^d − |A|)` at every set `A` (statement `HypercubeWall` of
-`TheoremVStatement.lean`).
+`Architectures/Hypercube/HypercubeStatement.lean`).
 
 Proof. A layer is a list of disjoint gates `(x, x ⊕ 2^i)` (`layer_aux`): a path through it makes one conflict per
 straddling pair and leaves each pair both-in or both-out. For a list `l` of dimensions, let `Φ_l(V)` be the sum, over
