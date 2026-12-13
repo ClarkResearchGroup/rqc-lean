@@ -1,15 +1,18 @@
-import StrongKDesign.ArbGapRouteStatement
+import StrongKDesign.ArbStatement
+import StrongKDesign.Middle.PathGap
 import StrongKDesign.MiddleArbPinchStatement
 
 /-!
 # Strong `k`-designs on arbitrary architectures in terms of the path gap, pinched levels: statements
 
-This file imports only Mathlib (through the Statement files `StrongKDesign/ArbGapRouteStatement.lean`,
+This file imports only Mathlib (through the Statement files `StrongKDesign/ArbStatement.lean`, `StrongKDesign/Middle/PathGap.lean`,
 `StrongKDesign/MiddleArbPinchStatement.lean` and those they import) and is part of the audit surface. The proofs are
 in `StrongKDesign/ArbGapPinchFree.lean`.
 
-The statements are those of `StrongKDesign/ArbGapRouteStatement.lean` with the middle count
-`NarbP n q k g (pathGap q k) θ` (`StrongKDesign/MiddleArbPinchStatement.lean`) in place of `NarbR` and the seed
+The statements are the path-gap versions of Theorem 9 (`ArbBlocksK`, `ArbWindowsK` of `StrongKDesign/ArbStatement.lean`)
+with the middle count
+`NarbP n q k g (pathGap q k) θ` (`StrongKDesign/MiddleArbPinchStatement.lean`) in place of the counts `Narb` and `NarbR`
+(whose path-gap statements are in `Misc/`) and the seed
 accuracy `etaArbP n q k θ` in place of `etaArb n q k θ`: each pair-removal level starts from `log 2 + t/4` instead of
 `2 k n log q`, so a level costs `⌈(1 + a) log (2 / tmin)⌉₊` windows (no `log n`), and, when the
 cells fit, the level rate `a` is at most that of a pinching over `lvlS` disjoint cells of `lvlM` sites each. All other conventions (`κ = 136`,
@@ -26,8 +29,8 @@ exact seeds there; the headlines assume `3 ≤ k`.
 
 * `MiddleGSweepGapP`: the middle theorem `MiddleGSweep n q k g (NarbP n q k g (pathGap q k)) (etaArbP n q k)`
   given `0 < pathGap q k`;
-* `ArbBlocksKGapP`, `ArbWindowsKGapP`: the statements `ArbBlocksKGapR`, `ArbWindowsKGapR` with `NarbP` in place of
-  `NarbR` and `etaArbP` in place of `etaArb`.
+* `ArbBlocksKGapP`, `ArbWindowsKGapP`: Theorem 9 per block and counted in windows, given `0 < pathGap q k`, with
+  `NarbP` as the middle count and `etaArbP` as the seed accuracy.
 -/
 
 noncomputable section

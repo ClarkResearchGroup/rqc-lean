@@ -16,12 +16,8 @@ import StrongKDesign.Annealed.SchedDist
 import StrongKDesign.Annealed.Sectors
 import StrongKDesign.Annealed.Step1
 import StrongKDesign.Annealed.Weight
-import StrongKDesign.ArbGapFree
 import StrongKDesign.ArbGapPinchFree
 import StrongKDesign.ArbGapPinchStatement
-import StrongKDesign.ArbGapRouteFree
-import StrongKDesign.ArbGapRouteStatement
-import StrongKDesign.ArbGapStatement
 import StrongKDesign.ArbProof
 import StrongKDesign.ArbStatement
 import StrongKDesign.BlockMiddle.Assembly
@@ -78,8 +74,6 @@ import StrongKDesign.ExpanderSingleLogStatement
 import StrongKDesign.Hyp
 import StrongKDesign.Interval
 import StrongKDesign.LargeQAdaptive
-import StrongKDesign.LargeQArith
-import StrongKDesign.LargeQProof
 import StrongKDesign.LargeQStatement
 import StrongKDesign.Middle.ArbBase
 import StrongKDesign.Middle.ArbBlock
@@ -169,11 +163,7 @@ import StrongKDesign.RandomEdgeExpanderFree
 import StrongKDesign.RandomEdgeExpanderStatement
 import StrongKDesign.RandomEdgeGraphFree
 import StrongKDesign.RandomEdgeGraphStatement
-import StrongKDesign.RandomLayer.Assembly
-import StrongKDesign.RandomLayer.Mix
-import StrongKDesign.RandomLayer.Product
 import StrongKDesign.RandomLayer.QuenchedK2
-import StrongKDesign.RandomLayer.Window
 import StrongKDesign.Recursion
 import StrongKDesign.Rows.Brick
 import StrongKDesign.Rows.Expander
@@ -208,7 +198,6 @@ import StrongKDesign.WeakLower.Chain
 import StrongKDesign.WeakLower.Proof
 import StrongKDesign.WeakLower.Test
 import StrongKDesign.WeakLowerStatement
-import StrongKDesign.WeakProof
 import StrongKDesign.WeakRandomEdgeStatement
 import StrongKDesign.WeakStatement
 import StrongKDesign.Witness.Assembly

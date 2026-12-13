@@ -16,16 +16,16 @@ Proves `strongDesignRandomEdge : StrongDesignRandomEdge` (`RandomStrongStatement
   `randSameTime` (`theoremR_threshold_le`, using `3.44 A_q (q + 1)/(q − 1) ≤ 35`), and the weight of the schedules
   that leave a site untouched, `∑_v (1 − w(∂{v}))^T ≤ n e^{−ĉ (n − 1) T} ≤ ε/2` (`sum_offSite_pow_le`).
 
-`strongDesignRandomEdgeDeg` has the same structure with Theorem U at `Δ − 1 < λ < q²` (`theoremUTau`) for mixed
-types and the cut constant `c_G = w_min` for same types: on a connected graph every non-absorbed set is crossed by an
-edge, whose two orientations carry weight `≥ w_min` (`wmin_le_cutW`).
+The cut-constant versions below serve `strongDesignRandomEdgeVol` (`ProofRandomEdgeVol.lean`), which uses the cut
+constant `c_G = w_min` for same types: on a connected graph every non-absorbed set is crossed by an edge, whose two
+orientations carry weight `≥ w_min` (`wmin_le_cutW`).
 
 ## Main results
 
 * `sparsestTau_le_randMixedTime`, `isCutBound_gateW`, `theoremR_threshold_le`, `sum_offSite_pow_le`, and their
   versions for a cut constant `c_G`: `isCutBound_gateW_of_le`, `theoremR_threshold_le_cut`, `sum_offSite_pow_le_cut`;
 * `wmin_le_cutW`;
-* `strongDesignRandomEdge : StrongDesignRandomEdge`, `strongDesignRandomEdgeDeg : StrongDesignRandomEdgeDeg`.
+* `strongDesignRandomEdge : StrongDesignRandomEdge`.
 -/
 
 open Finset
@@ -298,31 +298,5 @@ theorem strongDesignRandomEdge : StrongDesignRandomEdge := by
     linarith
   · exact theoremUSparsestTau n q w chat ε hq hn hw0 hw1 hchat hcut hε hε1 T
       ((sparsestTau_le_randMixedTime hq hn hchat hε hε1).trans hTm) Q₁ Q₂ hQ α x
-
-/-- Strong 2-design from i.i.d. edges of a graph of maximum degree `Δ`: the threshold of `TheoremUTau` and
-`T ≥ randSameTimeCut n q w_min ε` give advantage `≤ ε` for every two-query experiment. -/
-theorem strongDesignRandomEdgeDeg : StrongDesignRandomEdgeDeg := by
-  intro n q _ G _ w Δ lam wmin ε hq hn hG hS hdeg hlam1 hlamΔ hlamq hwmin hwe hε hε1 T hTm hTs Q₁ Q₂ α _ _ x
-  have hw0 : ∀ e, 0 ≤ w e := hS.1
-  have hw1 : ∑ e, w e = 1 := hS.2.1
-  have hcut : ∀ A : Finset (Fin n), ¬ Absorbed A → wmin ≤ cutW w A := fun A hA => wmin_le_cutW hG w hw0 hwe hA
-  by_cases hQ : Q₁.forward = Q₂.forward
-  · have hq' : (1 : ℝ) < q := by exact_mod_cast hq
-    have hcb := isCutBound_gateW_of_le w hw0 hw1 hwmin.le hcut
-    have hK : ∀ σ τ, BlockEquilibration.parity σ = BlockEquilibration.parity τ →
-        (BlockEquilibration.avgKernel (q : ℝ) (gateW w) ^ T) σ τ ≤
-          (1 + ε / 2) * BlockEquilibration.sectorWeight (q : ℝ) τ := by
-      intro σ τ h
-      have hR := BlockEquilibration.theoremRDepth n (q : ℝ) (gateW w) wmin (ε / 2) hn hq' hcb hwmin
-        (by positivity) (by linarith) T ((theoremR_threshold_le_cut hq hn hwmin hε).trans hTs) σ τ h
-      have h1 := (abs_le.1 hR).2
-      have hs := BlockEquilibration.sectorWeight_pos hq' τ
-      rw [← div_le_iff₀ hs]
-      linarith
-    have := annAdvantage_same_le hq hn w hw0 hw1 T (by positivity) hK
-      (sum_offSite_pow_le_cut hq hn w hw0 hw1 hwmin (fun v => hcut {v} (not_absorbed_singleton hn v)) hε hε1 hTs)
-      Q₁ Q₂ hQ x
-    linarith
-  · exact theoremUTau n q G w Δ lam wmin ε hq hn hG hS hdeg hlam1 hlamΔ hlamq hwmin hwe hε hε1 T hTm Q₁ Q₂ hQ α x
 
 end StrongDesign

@@ -1,6 +1,7 @@
 import StrongKDesign.RandomEdgeExp.Base
 import StrongDesign.ProofMeasurable
-import StrongDesign.CompleteK1
+import StrongDesign.ProofRandomEdgeVol
+import StrongDesign.OmegaDegree
 
 /-!
 # The case `k = 2` for random gates drawn from `w`
@@ -18,7 +19,8 @@ uniform weight: the four `Bridge2` arguments only rewrite the outcome probabilit
 * `k2_iidLawW`: for `T ≥ ⌈max (randMixedTime n q ĉ ε) (randSameTime n q ĉ ε)⌉₊`, `s_2(iidLawW n q w T) ≤ ε` and
   the `(1,1)` sector of `iidLawW n q w T` has error at most `ε`.
 * `k2_iidLawW_deg`: the same for `w` sampling the edges of a connected graph of maximum degree `d < q² + 1`, from
-  the threshold of `StrongDesignRandomEdgeDeg` (no sparsest cut).
+  the threshold of `StrongDesignRandomEdgeVol` with the volume bound `Ω = omegaDeg λ d` of `omegaDegree` (no sparsest
+  cut).
 -/
 
 open Matrix MeasureTheory
@@ -81,7 +83,8 @@ theorem k2_iidLawW (hq : 2 ≤ q) (hn : 2 ≤ n) {w : Edge n → ℝ} (hw0 : ∀
 
 /-- **The case `k = 2` for i.i.d. gates on the edges of a bounded-degree graph.** If `w` samples the edges of a
 connected graph `G` of maximum degree `d` (`IsSampling`), with `w_min ≤ w(x, y) + w(y, x)` on every edge and
-`d − 1 < λ < q²`, then after `T` gates, `T` at least the threshold of `StrongDesignRandomEdgeDeg`, the law has
+`d − 1 < λ < q²`, then after `T` gates, `T` at least the threshold of `StrongDesignRandomEdgeVol` at
+`Ω = omegaDeg λ d` (a volume bound by `omegaDegree`), the law has
 strong 2-error at most `ε` and `(1,1)`-sector error at most `ε`. -/
 theorem k2_iidLawW_deg (hq : 2 ≤ q) (hn : 2 ≤ n) {G : SimpleGraph (Fin n)} [DecidableRel G.Adj]
     (hconn : G.Connected) {w : Edge n → ℝ} (hw : IsSampling G w) {d : ℕ} (hdeg : ∀ v, G.degree v ≤ d)
@@ -97,11 +100,13 @@ theorem k2_iidLawW_deg (hq : 2 ≤ q) (hn : 2 ≤ n) {G : SimpleGraph (Fin n)} [
     exact_mod_cast hT
   have hce := Nat.le_ceil (max (((G.diam : ℝ) * Real.log lam + 2 * Real.log (omegaDeg lam d) +
       Real.log ((n : ℝ) / ε)) / (cU q lam * kappaB q lam wmin (omegaDeg lam d))) (randSameTimeCut n q wmin ε))
+  have hvol : ∀ o, volW G lam o ≤ omegaDeg lam d := fun o => omegaDegree n G d lam o hconn hdeg hl2 hl1
   have hm : K2wMeasErrLe (iidLawW n q w T) ε := by
     intro Q₁ Q₂ α κ Ω _ _ _ _ _ c
-    exact strongDesignRandomEdgeDegMeas n q G w d lam wmin ε hq hn hconn hw hdeg hl1 hl2 hl3 hwm hwe h0 h1 T
-      (le_trans (le_max_left _ _) (le_trans hce hT0)) (le_trans (le_max_right _ _) (le_trans hce hT0))
-      Q₁ Q₂ α κ Ω c
+    have h := annMeasErr_le_of_annAdvantage w T Q₁ Q₂
+      (strongDesignRandomEdgeVol n q G w lam (omegaDeg lam d) wmin ε hq hn hconn hw hl1 hl3 hvol hwm hwe h0 h1 T
+        (le_trans (le_max_left _ _) (le_trans hce hT0)) (le_trans (le_max_right _ _) (le_trans hce hT0)) Q₁ Q₂) c
+    exact h
   exact ⟨k2w_sErrLe_two (unitarySupp_iidLawW w T) hm, k2w_parErrLe11 hm⟩
 
 end StrongKDesign

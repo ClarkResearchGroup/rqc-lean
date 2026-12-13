@@ -21,17 +21,19 @@ Two thresholds, one per type of experiment:
 
 * `StrongDesignRandomEdge`: `T ≥ randMixedTime` and `T ≥ randSameTime` give advantage `≤ ε` for every two-query
   experiment, of any query types.
-* `StrongDesignRandomEdgeDeg`: the same conclusion for `w` sampling the edges of a connected graph `G` of maximum
-  degree `Δ`, from the threshold of `TheoremUTau` (mixed types) and `randSameTimeCut n q w_min ε` (same types), where
-  `w_min ≤ w(x, y) + w(y, x)` on the edges of `G`. No sparsest cut enters: every cut of `w` is at least `w_min`.
+
+`randSameTimeCut n q w_min ε` is the same-type threshold with a cut constant, used by `StrongDesignRandomEdgeVol`
+(`RandomEdgeVolStatement.lean`). The bounded-degree form `StrongDesignRandomEdgeDeg` (superseded by
+`StrongDesignRandomEdgeVol` with `Ω = omegaDeg λ Δ`, same thresholds) is stated in
+`Misc/StrongDesign/RandomStrongStatement.lean`.
 
 For qubits on the complete graph with uniform pairs (`ĉ = 2/(n(n − 1))`) the thresholds are about
 `9.4 (n − 1)(3 log n + log(1/ε))` and `9 n log(35 n/ε)` gates.
 
 For qubits on the complete binary tree with uniform edges (`w_min = 1/(n − 1)`, `Δ = 3`, `diam = 2 log₂((n + 1)/2)`)
 `StrongDesignRandomEdge` needs about `14 n² log n` gates (its sparsest cut is `4/((n − 1)²(n + 1))`), while
-`StrongDesignRandomEdgeDeg` at `λ ≈ 2.67` needs about `(n − 1)(571 log n + 149 log(1/ε) + 216)` gates (mixed types)
-and `18 (n − 1) log(35 n/ε)` (same types).
+`StrongDesignRandomEdgeVol` with `Ω = omegaDeg λ 3` at `λ ≈ 2.67` needs about
+`(n − 1)(571 log n + 149 log(1/ε) + 216)` gates (mixed types) and `18 (n − 1) log(35 n/ε)` (same types).
 -/
 
 open Real
@@ -62,19 +64,5 @@ def StrongDesignRandomEdge : Prop :=
 `2 ((q + 1)/(q − 1))² log(35 n/ε) / c_G`. `randSameTime n q ĉ ε = randSameTimeCut n q (ĉ (n − 1)) ε`. -/
 def randSameTimeCut (n q : ℕ) (cG ε : ℝ) : ℝ :=
   2 * (((q : ℝ) + 1) / ((q : ℝ) - 1)) ^ 2 * Real.log (35 * n / ε) / cG
-
-/-- Strong 2-design from i.i.d. edges of a graph of maximum degree `Δ`: for `w` sampling the edges of a connected
-`G` with `w_min ≤ w(x, y) + w(y, x)` on every edge, `Δ − 1 < λ < q²`, the threshold of `TheoremUTau` and
-`T ≥ randSameTimeCut n q w_min ε` give advantage `≤ ε` for every two-query experiment. -/
-def StrongDesignRandomEdgeDeg : Prop :=
-  ∀ (n q : ℕ) [NeZero q] (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (w : Edge n → ℝ) (Δ : ℕ) (lam wmin ε : ℝ),
-    2 ≤ q → 2 ≤ n → G.Connected → IsSampling G w → (∀ v, G.degree v ≤ Δ) → 1 ≤ lam → (Δ : ℝ) - 1 < lam →
-    lam < (q : ℝ) ^ 2 → 0 < wmin → (∀ e : Edge n, G.Adj e.1.1 e.1.2 → wmin ≤ w e + w (edgeSwap e)) →
-    0 < ε → ε ≤ 1 → ∀ T : ℕ,
-    (G.diam * Real.log lam + 2 * Real.log (omegaDeg lam Δ) + Real.log (n / ε)) /
-        (cU q lam * kappaB q lam wmin (omegaDeg lam Δ)) ≤ T →
-    randSameTimeCut n q wmin ε ≤ T →
-    ∀ (Q₁ Q₂ : Query) (α : Type) [Fintype α] [DecidableEq α] (x : Experiment n q α),
-      annAdvantage (q := q) w T Q₁ Q₂ x ≤ ε
 
 end StrongDesign

@@ -1,7 +1,12 @@
 import ExactEntropy.LogFree.MeanIdentity
 import RqcLean.Spectral.Master
 import ExactEntropy.Tools.PowerSumBounds
-import ExactEntropy.Main
+import ExactEntropy.Tools.FracLe
+import ExactEntropy.Fluct.Process
+import ExactEntropy.MeanChannel.Process
+import ExactEntropy.CleanFromExplicit
+import ExactEntropy.OneStep.Zeta4Proof
+import RqcLean.Spectral.Labels
 import ExactEntropy.Fluct.VarZ
 import ExactEntropy.EulerMaclaurinJ
 import RqcLean.Spectral.PowerSums

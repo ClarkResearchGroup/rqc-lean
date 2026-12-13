@@ -20,7 +20,7 @@ Proofs of the statements of `StrongDesign/MeasurableStatement.lean` (note `note/
   complement).
 * `measErr_le_of_advantage`, `annMeasErr_le_of_annAdvantage`: the transfer; `measErr_toComb`: an `Experiment` as a
   comb with one Kraus operator and two outcomes has measurable error equal to its advantage.
-* `measurableEquivalence`, `annMeasurableReduction` and the nine strong-design theorems in measurable error.
+* `measurableEquivalence`, `annMeasurableReduction` and the strong-design theorems in measurable error.
 -/
 
 open Matrix MeasureTheory
@@ -222,10 +222,5 @@ theorem strongDesignRandomEdgeMeas : StrongDesignRandomEdgeMeas := by
   intro n q _ w chat ε h1 h2 h3 h4 h5 h6 h7 h8 T h9 h10 Q₁ Q₂ α κ Ω _ _ _ _ _ c
   exact annMeasErr_le_of_annAdvantage w T Q₁ Q₂
     (strongDesignRandomEdge n q w chat ε h1 h2 h3 h4 h5 h6 h7 h8 T h9 h10 Q₁ Q₂) c
-
-theorem strongDesignRandomEdgeDegMeas : StrongDesignRandomEdgeDegMeas := by
-  intro n q _ G _ w Δ lam wmin ε h1 h2 h3 h4 h5 h6 h7 h8 h9 h10 h11 h12 T h13 h14 Q₁ Q₂ α κ Ω _ _ _ _ _ c
-  exact annMeasErr_le_of_annAdvantage w T Q₁ Q₂
-    (strongDesignRandomEdgeDeg n q G w Δ lam wmin ε h1 h2 h3 h4 h5 h6 h7 h8 h9 h10 h11 h12 T h13 h14 Q₁ Q₂) c
 
 end StrongDesign

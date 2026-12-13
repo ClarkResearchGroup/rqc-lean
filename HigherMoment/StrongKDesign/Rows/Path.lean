@@ -7,18 +7,17 @@ import StrongKDesign.Rows.Statement
 /-!
 # Strong `k`-designs: the path/cycle row
 
-Proof of `PathRowK` (`StrongKDesign/Rows/Statement.lean`) from `arbWindowsK` (`StrongKDesign/NoOS.lean`) with the window type `IsGSweep g`
-and the `k = 2` input `strongDesignUniversalMeas` (TEX's Theorem 3a in measurable error), turned into strong
-2-error and `m` by `sErrLe_two_of_measErrLe` and `mErrLe_of_measErrLe` (`StrongKDesign/Bridge2.lean`).
+The `k = 2` input of the path/cycle row for `arbWindowsK` (`StrongKDesign/NoOS.lean`) with the window type
+`IsGSweep g`: `strongDesignUniversalMeas` (TEX's Theorem 3a in measurable error), turned into strong 2-error and `m`
+by `sErrLe_two_of_measErrLe` and `mErrLe_of_measErrLe` (`StrongKDesign/Bridge2.lean`). The staircase on the path is a
+`1`-sweep. The row statements themselves (`pathRowK`, `pathStairK`) are in `Misc/StrongKDesign/Rows/Proof.lean`.
 
 ## Main results
 
 * `sameTypeCount_nonneg`: `sameTypeCount n q ε ≥ 0` for `n ≥ 1`, `q ≥ 2`, `0 < ε ≤ 1`.
 * `k2Windows_path`: `K2Windows n q (IsGSweep g) (pathR₂ n q)`.
-* `pathRowK : PathRowK`.
 * `stair_isGSweep`: the staircase on the path is a `1`-sweep; `hasWindowsL_replicate`: `R` copies of a window are
   `R` windows.
-* `pathStairK : PathStairK`.
 -/
 
 noncomputable section
@@ -50,12 +49,6 @@ theorem k2Windows_path {n q g : ℕ} (hn : 2 ≤ n) (hq : 2 ≤ q) :
   have h := strongDesignUniversalMeas n q M R S ε' hn hq hε0 hε1 (hasWindows_mono hS fun _ hB => hB.1)
     ((le_max_left _ _).trans hR) ((le_max_right _ _).trans hR)
   exact ⟨sErrLe_two_of_measErrLe h, mErrLe_of_measErrLe h⟩
-
-theorem pathRowK : PathRowK := by
-  intro n q k g κ ε N η R M S hn hq hg hk hκ hε0 hε1 hMid hη hS hR
-  obtain ⟨hE0, hE1⟩ := kEpsL_mem hκ hε0 hε1 hη
-  exact arbWindowsK n q k g (IsGSweep g) (pathR₂ n q) κ ε N η R M S hn hq hg hk hκ hε0 hε1 hMid
-    (k2Windows_path hn hq) (fun _ hB => hB) hη (pathR₂_nonneg (by omega) hq hE0 hE1) hS hR
 
 /-! ## The staircase -/
 
@@ -91,11 +84,5 @@ theorem hasWindowsL_replicate {n : ℕ} {B : List (Edge n)} {P : List (Edge n) �
   induction R with
   | zero => exact hasWindowsL_zero _ _
   | succ R ih => exact hasWindowsL_succ.2 ⟨[], B, _, hB, ih, by simp [List.replicate_succ]⟩
-
-theorem pathStairK : PathStairK := by
-  intro n q k κ ε N η R M S hn hq hk hκ hε0 hε1 hMid hη hS hR
-  refine pathRowK n q k 1 κ ε N η R M S hn hq le_rfl hk hκ hε0 hε1 hMid hη ?_ hR
-  rw [hasWindows_iff, hS]
-  exact hasWindowsL_replicate (stair_isGSweep hn) R
 
 end StrongKDesign

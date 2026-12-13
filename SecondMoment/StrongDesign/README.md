@@ -31,7 +31,7 @@ formalized.
 | `MeasurableStatement.lean` | measurable error (`note/measurable_error.md`, arXiv:2608.13491 Eq. (4)): `Comb` (ancilla, input state, any trace-preserving channel between the two queries, finite POVM), `measErr` (total variation of the outcome laws); `MeasurableEquivalence` (bounds on `advantage` over `Experiment`s and on `measErr` over combs are the same), `AnnMeasurableReduction` (i.i.d. edges), and the ten strong-design theorems in measurable error (`StrongDesignTheoremMeas`, …, `StrongDesignRandomEdgeMeas`, `StrongDesignRandomEdgeDegMeas`, conclusion `MeasErrLe`) |
 
 `Proof.lean` proves each Prop `Foo` by a theorem `foo` (`theorem1Mixed`, `theorem2`, `gridBrickwork`, …; the depth
-theorems are proved in `Theorem3a.lean`, `Theorem3b.lean`, `Theorem4.lean`).
+theorems are proved in `Theorem3a.lean` and `Theorem3b.lean`; `Theorem4` is proved in `Misc/StrongDesign/Theorem4.lean`, since `TheoremW` and `StrongDesignBoundedDegree` beat it. The Prop `Theorem4` stays in `DepthStatement.lean`).
 
 ## Modelling choices
 
@@ -56,7 +56,7 @@ theorems are proved in `Theorem3a.lean`, `Theorem3b.lean`, `Theorem4.lean`).
 | `Marks`, `Voter` | graphical representation, duality (3.1), the sandwich of Theorem 2 |
 | `Coins`, `Theorem3a` | coin model, window factorization, Theorem 3a |
 | `Theorem3b{Run,Bands,Tail,Path}`, `Theorem3b` | Lemmas I and 3, band count, exponential tail bounds, Theorems 3b, 3b' |
-| `Theorem4{Graph,Acct,Ign,Const}`, `Theorem4` | BFS weights, accounting, ignition, the Lyapunov function |
+| `Theorem4{Graph,Acct,Ign,Const}`, `Theorem4` (in `Misc/StrongDesign/`, module `Misc.StrongDesign.Theorem4*`) | BFS weights, accounting, ignition, the Lyapunov function |
 | `GridIso`, `GridMatch`, `GridProof` | grid edge isoperimetry, matchings, `Σ_f ≤ 14 L`, 2D brickwork |
 | `UnifiedLemmaA`, `OmegaDegree` | Lemma A and the weight API; sphere sizes and the volume bound |
 | `BfsTree`, `BfsMatch` | breadth-first tree, tops and entries, subtree weights, matchings of tree edges |

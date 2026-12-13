@@ -6,7 +6,7 @@ of arXiv 2411.13739), whose definitions it reuses.
 
 Every result of the note except those listed under "Not formalized" is proved, with (F3),
 Schensted's theorem and (H) as explicit hypotheses where the note's status list needs them. A default
-target (`lake build BrauerLevels`); headline axioms are printed by `lake build Audit`.
+target (`lake build BrauerLevels`); headline axioms are printed by `lake build Audit`. The `q < t` results of §5 (`SmallQ/`) are in `Misc/BrauerLevels/SmallQ/` (module `Misc.BrauerLevels.SmallQ.*`; `lake build Misc`, axioms in `MiscAudit`); the main Brauer-level theorems do not use them.
 
 ## Layout
 
@@ -16,8 +16,8 @@ target (`lake build BrauerLevels`); headline axioms are printed by `lake build A
 | Abstract towers, Brauer levels, Theorem 1.5 (new eigenvalues live on the top level) | §1 | `Levels/` |
 | Configuration model: cycle identity, `ι`/`Tr`, `P_π`, Lemma 2.4 (levels by matchings), Prop. 3.1 | §2–3 | `Config/` |
 | Block-adapted basis, Theorem 4.1 | §4 | `Generic/` |
-| `q < t`: evaluation picture, strata, no-go results | §5 | `SmallQ/` |
-| Prop. strata (c): `Ŷ_π = Y_π` for `q ≥ t` (joins §4 and §5; §5 reuses §4's `genU`, `blockCfg`) | §5 | `SmallQ/GenericStatement.lean`, `SmallQ/Generic.lean` |
+| `q < t`: evaluation picture, strata, no-go results | §5 | `Misc/BrauerLevels/SmallQ/` |
+| Prop. strata (c): `Ŷ_π = Y_π` for `q ≥ t` (joins §4 and §5; §5 reuses §4's `genU`, `blockCfg`) | §5 | `Misc/BrauerLevels/SmallQ/GenericStatement.lean`, `.../Generic.lean` |
 
 Each part has a `Statement.lean` that imports only Mathlib, `PermDefs.lean`, other Statement files and
 `BrickworkGap/Coderanged/Statement.lean`; it is the audit surface. Headline theorems go into
@@ -50,9 +50,9 @@ Each Prop is proved by the theorem of the same name in lower camel case (`Generi
 | Thm. 4.1 (c) | `GenericBlockCfg`, `GenericGramOne`, `GenericGramBlock`, `GenericClosedForm`, `GenericClosedFormBeta` | Gram factorization for all `q`; closed forms for `q ≥ t` |
 | Thm. 4.1 (d)–(f) | `GenericY`, `GenericSum`, `GenericBasisBeta`, `GenericKernel` | `q ≥ t` |
 | Thm. 4.1 (g) | `GenericEquivariance` | all `q`; the module isomorphisms `T ≅ ℂ[R]` are not stated separately |
-| Prop. ev | `SmallQ/Statement.lean`: `EvInjective`, `EvRange`, `GramKron`, `EvTop`, `EvKernel` | all `q`; image stated as the Gram range, so (F3) is not needed |
+| Prop. ev | `Misc/BrauerLevels/SmallQ/Statement.lean`: `EvInjective`, `EvRange`, `GramKron`, `EvTop`, `EvKernel` | all `q`; image stated as the Gram range, so (F3) is not needed |
 | Prop. strata (a), (b) | `StrataSup`, `StrataActive`, `StrataKernel`, `BlockGramKron`, `EvBlockInjective`, `EvBlockRange`, `EvBlockStratum` | all `q`; as for Prop. ev |
-| Prop. strata (c) | `SmallQ/GenericStatement.lean`: `StrataGeneric` | `q ≥ t` |
+| Prop. strata (c) | `Misc/BrauerLevels/SmallQ/GenericStatement.lean`: `StrataGeneric` | `q ≥ t` |
 | Prop. nogo | `NoGoMobius`, `NoGoMobiusKernel`, `AdaptedOfStrata` | (H) as the hypothesis `HypH`; the Möbius form `κ^M` and "in each copy" not formalized |
 | Prop. site (a), (b) | `SiteDim`, `SiteDisjointLeft`, `SiteDisjointRight` | `q ≥ 1`, resp. `q ≥ 2` |
 | Prop. site (c) | `SiteNoAdapted`, `AvoidCountLt`, `SiteDimLtF3`, `SiteNoAdaptedF3`, `CatalanIneq` | (F3) and Schensted enter as the hypothesis `dim 𝒮_s = avoidCount s (q+1)`; `d_t = Cat_t` at `q = 2` not formalized (only the inequality) |

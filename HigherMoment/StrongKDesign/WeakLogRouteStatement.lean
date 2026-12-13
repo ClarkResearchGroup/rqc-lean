@@ -6,13 +6,13 @@ import StrongKDesign.WeakLogStatement
 This file imports only Mathlib (through `StrongKDesign/WeakLogStatement.lean` and the Statement files it imports). The
 proof is in `StrongKDesign/WeakLogRouteProof.lean`.
 
-The statement is `WeakGSweepLogGap` (`StrongKDesign/WeakLogStatement.lean`) with a smaller window count. There the
-rate is `randTreeC · arbPsweep = 3 arbK4 · C_path · arbPsweep`, where `arbK4 q k Δ = (2 log 4 + 16 k log q)/Δ + 4`
-compares a virtual pair of a spanning tree with the gates of its tree path through the path gap. Here the virtual
-pair is routed along the tree path with swap gates (`StrongKDesign/Middle/RouteSwap.lean`), which is gap-free and
-gives the rate `66 · C_path · arbPsweep` (constant `33`, congestion 2), with `C_path = randEdgeCpath q k Δ`.
-The leading term of the rate is `66 · 256 · (416/5) e^{33/32} · k² w₀ (log q)² g² / Δ`, one factor `k log q/Δ` less
-than for `weakLogNarb`. `weakLogNarbR ≤ weakLogNarb` for `k ≥ 2`, `0 < Δ ≤ 1` (`weakLogNarbR_le_weakLogNarb`).
+The per-window bound compares a virtual pair of a spanning tree of each window with the gates of the window. The
+virtual pair is routed along the tree path with swap gates (`StrongKDesign/Middle/RouteSwap.lean`), which is gap-free
+and gives the rate `66 · C_path · arbPsweep` (constant `33`, congestion 2), with `C_path = randEdgeCpath q k Δ` and
+`arbPsweep q k g = 4 (5 + (104/5) k log q) g²`. The leading term of the rate is
+`66 · 256 · (416/5) e^{33/32} · k² w₀ (log q)² g² / Δ`, with `w₀ = max 5 ⌈log_q (896 k²)⌉`. The earlier statement
+`WeakGSweepLogGap` (`Misc/StrongKDesign/WeakLogStatement.lean`) compares through the path gap instead, with rate
+`3 arbK4 · C_path · arbPsweep`, one factor `k log q/Δ` more.
 
 ## Main definitions
 

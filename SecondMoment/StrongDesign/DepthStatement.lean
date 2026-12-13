@@ -1,7 +1,7 @@
 import StrongDesign.Statement
 
 /-!
-# Depth bounds for the biased voter model: statements of Theorems 3a, 3b, 3b' and 4
+# Depth bounds for the biased voter model: statements of Theorems 3a, 3b and 3b'
 
 Note: `StrongDesign/note/depth_proofs.md` (2026-11-22). This file imports only Mathlib (through
 `StrongDesign.Statement`) and is the audit surface for the depth bounds; `Theorem 2` (`Statement.lean`) turns them into
@@ -18,7 +18,6 @@ endpoint in the current set, makes both endpoints join w.p. `p = q²/(q²+1)` an
   `B_k` satisfying `P` and the `W_k` arbitrary.
 * `MatchingBound n f B`: for every non-absorbed `A`, `B` contains `f(min(|A|, n − |A|))` pairwise disjoint conflicts
   at `A` (the boundary matching number of note §4); `sigmaF`, `bandCount` are `Σ_f` and `H(b)`.
-* `IsGWindow G mult B`: a gate list of edges of `G` in which every edge of `G` occurs between `1` and `mult` times.
 
 ## Main statements
 
@@ -27,8 +26,8 @@ endpoint in the current set, makes both endpoints join w.p. `p = q²/(q²+1)` an
 * `Theorem3b`: `R ≥ 54 Σ_f + 14 b + 2 H(b) + 3 ⇒ alpha ≤ 191 n e^{−0.15 b}`; `Corollary3b`:
   `R ≥ 54 Σ_f + 97 log(n/tol) + 510 ⇒ alpha ≤ tol`; `Theorem3b'`: `R ≥ 112 Σ_f + 28 b + 2 H(b) + 3 ⇒
   alpha ≤ 49 (n+b) q^{−b}`.
-* `Theorem4`: for a connected graph of maximum degree `≤ Δ` with `Δ − 1 < q²` there is `c ∈ (0, 1)` depending only on
-  `(q, Δ, mult)` with `alpha ≤ 2 λ^{diam} (1 − c)^R`, `λ = (Δ − 1 + q²)/2`, for `R` concatenated `G`-windows.
+
+Theorem 4 (`G`-windows on graphs of bounded degree; superseded) is stated in `Misc/StrongDesign/DepthStatement.lean`.
 -/
 
 open Real
@@ -131,26 +130,5 @@ def Theorem3b' : Prop :=
     AdmissibleF n f → HasWindows S R (fun B => IsWindow B ∧ MatchingBound n f B) → 1 ≤ b →
     112 * sigmaF n f + 28 * b + 2 * bandCount n b + 3 ≤ R →
     alphaFrom q S V ≤ 49 * (n + b) / (q : ℝ) ^ b
-
-/-! ## Theorem 4 -/
-
-/-- A `G`-window: every gate is an edge of `G`, and every edge of `G` occurs at least once and at most `mult` times. -/
-def IsGWindow (G : SimpleGraph (Fin n)) (mult : ℕ) (B : List (Edge n)) : Prop :=
-  (∀ e ∈ B, G.Adj e.1.1 e.1.2) ∧
-    ∀ x y, G.Adj x y →
-      1 ≤ (B.filter fun e => edgeSym e = s(x, y)).length ∧ (B.filter fun e => edgeSym e = s(x, y)).length ≤ mult
-
-/-- `λ = (Δ − 1 + q²)/2`. -/
-def lam4 (q Δ : ℕ) : ℝ := ((Δ : ℝ) - 1 + (q : ℝ) ^ 2) / 2
-
-/-- Theorem 4: for `R` concatenated `G`-windows, `alpha(S, V) ≤ 2 λ^{diam G} (1 − c)^R`, with `c ∈ (0, 1)` depending
-only on `(q, Δ, mult)`. -/
-def Theorem4 : Prop :=
-  ∀ (q Δ mult : ℕ), 2 ≤ q → 2 ≤ Δ → (Δ : ℝ) - 1 < (q : ℝ) ^ 2 → 1 ≤ mult →
-    ∃ c : ℝ, 0 < c ∧ c < 1 ∧
-      ∀ (n : ℕ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj], G.Connected → (∀ v, G.degree v ≤ Δ) →
-        ∀ (L R : ℕ) (S : Fin L → Edge n) (V : Finset (Fin n)),
-          (∃ Bw : Fin R → List (Edge n), (∀ k, IsGWindow G mult (Bw k)) ∧ List.ofFn S = (List.ofFn Bw).flatten) →
-          alphaFrom q S V ≤ 2 * lam4 q Δ ^ G.diam * (1 - c) ^ R
 
 end StrongDesign

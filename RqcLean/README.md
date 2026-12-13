@@ -7,7 +7,7 @@ Guide for a mathematician who wants to *use* the library. 24.9k lines in 86 file
 ## 1. What it is, and how to import it
 
 `RqcLean` (namespace `Rqc`) collects the project-independent mathematics extracted from the project libraries in
-this repository (`ExactEntropy`, `EntropyRates`, `Noisy`, `PcgLean`): Haar integration on `U(d)` (twirls of degree 1 and 2, including the
+this repository (`ExactEntropy`, `EntropyRates`, `Noisy`, and `PcgLean`, now in `Misc/`): Haar integration on `U(d)` (twirls of degree 1 and 2, including the
 operator form, stated once for any finite index type `ι` with the `Fin d` forms as corollaries, and the real/Hermitian corollaries, the degree-3/4 moment tables of `U diag(c) U†`, the law of a Haar row,
 the general degree-`k` Weingarten calculus (first fundamental theorem and Gram-system forms of the Weingarten and moment formulas for every `k` and `d`, the Weingarten matrix `Wg` for `k ≤ d`, written out for `k ≤ 3`), Harish-Chandra's formula and the spherical functions (with the Pieri rule for power sums at an arbitrary base label), the Poincare
 inequality with constant `2/d`), transfer of Haar integrals along an equivalence of index types (`Haar/Index`), partial traces
@@ -532,9 +532,9 @@ For a finite family `K : ι → M_d(ℂ)` (no trace preservation assumed): `krau
   `Channel/{Kraus,EffectChain}`; `Monitored/Noisy/SingleKrausProof.lean` rederives the closed form `Rqc.HaarStep.Ex_trace_sq` of `Channel/HaarStep` from Theorem P for one Kraus operator (`Ex_trace_sq_of_P`). Theorem A uses `Analysis.{Gronwall,Moments,Entropy,Monotone}`, `Haar.{Twirl2,Twirl2Real}`, `Matrix.{Basic,Frame,Loewner,
   TracePower}`, with `Channel.Kraus` entering in `Monitored/Noisy/TheoremA/Pathwise.lean`; `Monitored/Noisy/NoiseFloorProof.lean` uses `Analysis.KL`, and
   `Monitored/Noisy/TheoremA/Tools/NoiseBounds.lean` (Kraus noise bounds) sits on `Matrix.{Basic,TracePower}`.
-- **`SecondMoment/PcgLean/`** (perfect-matching ensemble, Theorem 1.1, classical probability on a ring of bits) imports only `Analysis/KL`
+- **`Misc/PcgLean/`** (perfect-matching ensemble, Theorem 1.1, classical probability on a ring of bits) imports only `Analysis/KL`
   (Gibbs, Bernoulli KL, `x log(x/y)` identities) and `Analysis/Monotone` (the derivative-sign lemmas used by `Cert/QSound`), both
-  through `SecondMoment/PcgLean/Imports.lean`; there is no mathematical dependency beyond these scalar facts. Its trust-base definitions (`klb`, `tilt`, `xs`, `beta`, `piRing`, `condE`, `Aop`) do not
+  through `Misc/PcgLean/Imports.lean`; there is no mathematical dependency beyond these scalar facts. Its trust-base definitions (`klb`, `tilt`, `xs`, `beta`, `piRing`, `condE`, `Aop`) do not
   mention the core.
 - **Not yet consumed.** `twirl2_operator` (the operator-form degree-2 twirl) and its product form `twirl2g_eq` have no direct
   project user: the projects use only the trace formulas derived from them (`integral_trace_XPYQ`, `integral_trace_mul_trace`,

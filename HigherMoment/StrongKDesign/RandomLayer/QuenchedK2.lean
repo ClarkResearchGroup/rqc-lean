@@ -1,5 +1,5 @@
 import StrongDesign.TheoremU
-import StrongDesign.CompleteK1
+import StrongDesign.CutUniform
 import StrongDesign.ProofRandomStrong
 import StrongDesign.BridgeBE
 import StrongDesign.ProofMeasurable

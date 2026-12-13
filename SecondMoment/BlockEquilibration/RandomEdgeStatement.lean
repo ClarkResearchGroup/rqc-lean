@@ -18,7 +18,9 @@ sign chain applies `P_e` for an independent `e ∼ w`, so the `T`-step kernel is
   `1 − (n−1)(1−κ)^T ≤ P̄^T(σ,τ)/π_s(τ) ≤ 1 + A_q (e^δ − 1)`, with `κ = p' c_G/2`,
   `p' = ((q−1)/(q+1))²`, `δ = (n−1)((q+1)/(q−1))(1−κ)^T` and `A_q = 2q²(1+q^{−n})/(q²−1)`.
 * `TheoremRDepth`: `T ≥ (2/(p' c_G)) log(1.72 A_q (q+1) n/((q−1) ε))` gives relative error `≤ ε`.
-* `TheoremRQubit`: `q = 2`, `T ≥ (18/c_G) log(17.2 n/ε)` gives relative error `≤ ε`.
+
+The qubit form `TheoremRQubit` (`q = 2`, explicit constants; a special case of `TheoremRDepth`) is stated in
+`Misc/BlockEquilibration/RandomEdgeStatement.lean`.
 
 This is the sign chain only. Its link to the circuit (the note's caveat) holds when every site is
 touched, e.g. with a layer of single-site Haar gates before and after; that step is not stated here.
@@ -83,13 +85,5 @@ def TheoremRDepth : Prop :=
     2 / (pPrime q * cG) * Real.log (1.72 * constA n q * (q + 1) * n / ((q - 1) * ε)) ≤ T →
     ∀ σ τ : Config n, parity σ = parity τ →
       |(avgKernel q w ^ T) σ τ / sectorWeight q τ - 1| ≤ ε
-
-/-- Theorem R for qubits: `T ≥ (18/c_G) log(17.2 n/ε)` gives relative error at most `ε` (uniform
-sampling of the edges of `G`: `c_G = mincut/|E|`). -/
-def TheoremRQubit : Prop :=
-  ∀ (n : ℕ) (w : Gate n → ℝ) (cG ε : ℝ), 2 ≤ n → IsCutBound w cG → 0 < cG →
-    0 < ε → ε ≤ 1 → ∀ T : ℕ, 18 / cG * Real.log (17.2 * n / ε) ≤ T →
-    ∀ σ τ : Config n, parity σ = parity τ →
-      |(avgKernel 2 w ^ T) σ τ / sectorWeight 2 τ - 1| ≤ ε
 
 end BlockEquilibration

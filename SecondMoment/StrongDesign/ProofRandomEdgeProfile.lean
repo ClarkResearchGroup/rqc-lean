@@ -1,5 +1,5 @@
 import StrongDesign.ProofRandomStrong
-import StrongDesign.PropR
+import StrongDesign.AnnealedLyap
 import StrongDesign.RandomEdgeProfileStatement
 
 /-!

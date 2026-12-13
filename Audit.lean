@@ -1,7 +1,6 @@
 import ExactEntropy
 import EntropyRates
 import Noisy
-import PcgLean
 import BrickworkGap
 import BrauerLevels.Levels.Sharp
 import BrauerLevels.Config.Moment
@@ -9,9 +8,6 @@ import BrauerLevels.Config.Jcomb
 import BrauerLevels.Config.Split
 import BrauerLevels.Generic.Basis
 import BrauerLevels.Generic.ClosedForm
-import BrauerLevels.SmallQ.Count
-import BrauerLevels.SmallQ.Generic
-import NewEigenvalues
 import StrongDesign
 import StrongKDesign
 
@@ -33,10 +29,8 @@ carry a `#print axioms` line in its own file, plus the PcgLean headline theorems
 #print axioms Coefficient.hasDerivAt_E_master2
 
 -- EntropyRates/ConcProof.lean
-#print axioms ExactEntropyStatement.theoremConc
 
 -- EntropyRates/ConcThetaFreeProof.lean
-#print axioms ExactEntropyStatement.theoremConc2
 
 -- EntropyRates/Covariance/Master1.lean
 #print axioms Covariance.hasDerivAt_E_master1
@@ -49,12 +43,8 @@ carry a `#print axioms` line in its own file, plus the PcgLean headline theorems
 #print axioms Main.fluct_eps2
 
 -- EntropyRates/Profiles/Main.lean
-#print axioms Main.main_eps2_phi
-#print axioms Main.main_eps2_all
 
 -- EntropyRates/Proof.lean
-#print axioms ExactEntropyStatement.theorem3
-#print axioms ExactEntropyStatement.theorem3'
 #print axioms ExactEntropyStatement.theorem4
 
 -- ExactEntropy/Analysis/DClosedForm.lean
@@ -188,12 +178,8 @@ carry a `#print axioms` line in its own file, plus the PcgLean headline theorems
 #print axioms LogFree.var_S_logFree
 
 -- ExactEntropy/Main.lean
-#print axioms Main.main_explicit
-#print axioms Main.main_explicit_full
-#print axioms Main.main_clean
 
 -- ExactEntropy/MainCleanAll.lean
-#print axioms Main.main_clean_all
 
 -- ExactEntropy/MeanAllTauProof.lean
 #print axioms ExactEntropyStatement.theoremMeanAllTau
@@ -238,11 +224,8 @@ carry a `#print axioms` line in its own file, plus the PcgLean headline theorems
 #print axioms OneStep.zeta4Facts
 
 -- ExactEntropy/PoincareBridge.lean
-#print axioms ExactEntropyStatement.poincareU'
 
 -- ExactEntropy/Proof.lean
-#print axioms ExactEntropyStatement.theorem1
-#print axioms ExactEntropyStatement.theorem2
 
 -- ExactEntropy/Theorem1Lim.lean
 #print axioms ExactEntropyStatement.theorem1Lim
@@ -283,7 +266,6 @@ carry a `#print axioms` line in its own file, plus the PcgLean headline theorems
 #print axioms ThetaFree.cvar_step_le
 
 -- ExactEntropy/ThetaFree/VarianceBound.lean
-#print axioms ThetaFree.var_S_thetaFree
 
 -- ExactEntropy/Tools/ChebSplit.lean
 #print axioms ChebSplit.fluct
@@ -357,13 +339,8 @@ carry a `#print axioms` line in its own file, plus the PcgLean headline theorems
 #print axioms Variance.var_S_logSq
 
 -- ExactEntropy/Variance/MomentBound.lean
-#print axioms Variance.var_S_moment
 
 -- ExactEntropy/Variance/MomentsScalar.lean
-#print axioms Variance.Em2_scalar_le
-#print axioms Variance.m3_newton_scalar
-#print axioms Variance.Em3_scalar_le
-#print axioms Variance.Em3_scalar_le_simple
 
 -- ExactEntropy/Variance/Pointwise.lean
 #print axioms Variance.Pointwise.G_le_Gbar
@@ -384,19 +361,13 @@ carry a `#print axioms` line in its own file, plus the PcgLean headline theorems
 #print axioms Variance.continuous_g
 
 -- ExactEntropy/VarianceConditionalProof.lean
-#print axioms ExactEntropyStatement.PoincareU'_iff
-#print axioms ExactEntropyStatement.theoremVar1
-#print axioms ExactEntropyStatement.theoremVar2
 
 -- ExactEntropy/VarianceLogFreeProof.lean
 #print axioms ExactEntropyStatement.theoremVar3_final
 
 -- ExactEntropy/VarianceThetaFreeProof.lean
-#print axioms ExactEntropyStatement.theoremVar2'_final
 
 -- ExactEntropy/VarianceUnconditionalProof.lean
-#print axioms ExactEntropyStatement.theoremVar1_final
-#print axioms ExactEntropyStatement.theoremVar2_final
 
 -- ExactEntropy/Walk/GramSchmidt.lean
 #print axioms Walk.mult
@@ -438,7 +409,6 @@ carry a `#print axioms` line in its own file, plus the PcgLean headline theorems
 #print axioms NoisyStatement.theoremPineq
 #print axioms NoisyStatement.theoremN1
 #print axioms NoisyStatement.theoremN1explicit
-#print axioms NoisyStatement.Ex_trace_sq_of_P
 #print axioms NoisyStatement.theoremN1start
 #print axioms NoisyStatement.theoremN1startExplicit
 #print axioms NoisyStatement.theoremN2
@@ -651,9 +621,6 @@ carry a `#print axioms` line in its own file, plus the PcgLean headline theorems
 #print axioms NoisyA.PolyMat.trace_re_add_smul_pow_tail_le
 
 -- PcgLean headline theorems (these had no `#print axioms` line of their own)
-#print axioms PCG.thm11
-#print axioms PCG.thm11_of_cert
-#print axioms PCG.thm11_q2
 
 -- BrickworkGap/Coderanged/Proof.lean (arXiv 2411.13739)
 #print axioms BrickworkGap.theorem34
@@ -746,134 +713,10 @@ carry a `#print axioms` line in its own file, plus the PcgLean headline theorems
 #print axioms BrauerLevels.genericEquivariance
 
 -- BrauerLevels/SmallQ (note §5, q < t; statements in BrauerLevels/SmallQ/Statement.lean)
-#print axioms BrauerLevels.evInjective
-#print axioms BrauerLevels.evRange
-#print axioms BrauerLevels.gramKron
-#print axioms BrauerLevels.evTop
-#print axioms BrauerLevels.evKernel
-#print axioms BrauerLevels.strataSup
-#print axioms BrauerLevels.strataActive
-#print axioms BrauerLevels.strataKernel
-#print axioms BrauerLevels.evBlockInjective
-#print axioms BrauerLevels.evBlockRange
-#print axioms BrauerLevels.evBlockStratum
-#print axioms BrauerLevels.blockGramKron
-#print axioms BrauerLevels.noGoMobius
-#print axioms BrauerLevels.noGoMobiusKernel
-#print axioms BrauerLevels.adaptedOfStrata
-#print axioms BrauerLevels.siteDim
-#print axioms BrauerLevels.siteDisjointLeft
-#print axioms BrauerLevels.siteDisjointRight
-#print axioms BrauerLevels.siteNoAdapted
-#print axioms BrauerLevels.avoidCountLt
-#print axioms BrauerLevels.siteNoAdaptedF3
-#print axioms BrauerLevels.siteDimLtF3
-#print axioms BrauerLevels.catalanIneq
 
 -- BrauerLevels/SmallQ/Generic (Prop. strata (c), q ≥ t; statement in BrauerLevels/SmallQ/GenericStatement.lean)
-#print axioms BrauerLevels.strataGeneric
 
 -- NewEigenvalues (note HigherMoment/NewEigenvalues/note/main.tex; statements in NewEigenvalues/*/Statement.lean)
-#print axioms NewEigenvalues.betaMoment
-#print axioms NewEigenvalues.ballRadialLaw
-#print axioms NewEigenvalues.ballMoment
-#print axioms NewEigenvalues.ballTotalMass
-#print axioms NewEigenvalues.charFunRadial
-#print axioms NewEigenvalues.charFunLimit
-#print axioms NewEigenvalues.charFun3D
-#print axioms NewEigenvalues.cosMoment
-#print axioms NewEigenvalues.cosSqLaw
-#print axioms NewEigenvalues.projSpec
-#print axioms NewEigenvalues.corXiMean
-#print axioms NewEigenvalues.corXiBounds
-#print axioms NewEigenvalues.stiefelHaarExists
-#print axioms NewEigenvalues.nuEigenvalues
-#print axioms NewEigenvalues.kcPositive
-#print axioms NewEigenvalues.hypHUnique
-#print axioms NewEigenvalues.gapBounds
-#print axioms NewEigenvalues.kcOneGe
-#print axioms NewEigenvalues.theoremL
-#print axioms NewEigenvalues.theoremLProduct
-#print axioms NewEigenvalues.kcOneLe
-#print axioms NewEigenvalues.theoremUa
-#print axioms NewEigenvalues.xSigmaPoint
-#print axioms NewEigenvalues.tauCBij
-#print axioms NewEigenvalues.oneSubTauC
-#print axioms NewEigenvalues.jacobiMass
-#print axioms NewEigenvalues.jacobiMarginal
-#print axioms NewEigenvalues.discMass
-#print axioms NewEigenvalues.discMarginal
-#print axioms NewEigenvalues.boxBound
-#print axioms NewEigenvalues.gaussBound
-#print axioms NewEigenvalues.gammaIdentity
-#print axioms NewEigenvalues.gammaIdentityCenter
-#print axioms NewEigenvalues.tanRatioGt
-#print axioms NewEigenvalues.cornerMassGe
-#print axioms NewEigenvalues.betaHalfLine
-#print axioms NewEigenvalues.betaUnit
-#print axioms NewEigenvalues.cornerMass
-#print axioms NewEigenvalues.arcsineMoment
-#print axioms NewEigenvalues.arcsineMomentReal
-#print axioms NewEigenvalues.arcsineMass
-#print axioms NewEigenvalues.arcsineMean
-#print axioms NewEigenvalues.aSymbol
-#print axioms NewEigenvalues.aSymbolImag
-#print axioms NewEigenvalues.aSymbolZero
-#print axioms NewEigenvalues.cothBound
-#print axioms NewEigenvalues.aSymbolBound
-#print axioms NewEigenvalues.aSymbolSup
-#print axioms NewEigenvalues.fThetaEval
-#print axioms NewEigenvalues.k1Invariants
-#print axioms NewEigenvalues.k2Formula
-#print axioms NewEigenvalues.vvNull
-#print axioms NewEigenvalues.qOfEval
-#print axioms NewEigenvalues.k4IJ
-#print axioms NewEigenvalues.k4Product
-#print axioms NewEigenvalues.k4Diag
-#print axioms NewEigenvalues.nuOrder
-#print axioms NewEigenvalues.weylMono
-#print axioms NewEigenvalues.e1
-#print axioms NewEigenvalues.e2
-#print axioms NewEigenvalues.e3
-#print axioms NewEigenvalues.e4RankOne
-#print axioms NewEigenvalues.e4
-#print axioms NewEigenvalues.e5
-#print axioms NewEigenvalues.e5Det
-#print axioms NewEigenvalues.e6Sy
-#print axioms NewEigenvalues.e6Exp
-#print axioms NewEigenvalues.realignLocal
-#print axioms NewEigenvalues.xiLocalInvariant
-#print axioms NewEigenvalues.xiAbsLe
-#print axioms NewEigenvalues.xiFromTauSum
-#print axioms NewEigenvalues.xiMomentsOfTau
-#print axioms NewEigenvalues.xiHaarMoments
-#print axioms NewEigenvalues.xiEigenForm
-#print axioms NewEigenvalues.tauLawMoment
-#print axioms NewEigenvalues.beta22Moment
-#print axioms NewEigenvalues.symbolBExpect
-#print axioms NewEigenvalues.symbolBCharpoly
-#print axioms NewEigenvalues.symbolBSpectrum
-#print axioms NewEigenvalues.symbolBValue
-#print axioms NewEigenvalues.symbolB'Expect
-#print axioms NewEigenvalues.symbolB'Charpoly
-#print axioms NewEigenvalues.symbolB'Top
-#print axioms NewEigenvalues.symbolB'Spectrum
-#print axioms NewEigenvalues.lkClosedForm
-#print axioms NewEigenvalues.lkGt
-#print axioms NewEigenvalues.lkValues
-#print axioms NewEigenvalues.upperTrivialIntegral
-#print axioms NewEigenvalues.upperTrivial
-#print axioms NewEigenvalues.minMaxRatio
-#print axioms NewEigenvalues.uniqueness
-#print axioms NewEigenvalues.domination
-#print axioms NewEigenvalues.dominationPow
-#print axioms NewEigenvalues.dominationRadius
-#print axioms NewEigenvalues.dominationSpectral
-#print axioms NewEigenvalues.absorptionSup
-#print axioms NewEigenvalues.absorptionStep
-#print axioms NewEigenvalues.hDerivRatio
-#print axioms NewEigenvalues.quasiConvexH
-#print axioms NewEigenvalues.assemblyPiece
 
 -- StrongDesign (notes SecondMoment/StrongDesign/note/*.md; statements in Statement.lean, DepthStatement.lean, GridStatement.lean, UnifiedStatement.lean, RandomEdgeStatement.lean, RandomStrongStatement.lean, StrongStatement.lean, WallStatement.lean, BlockFreeStatement.lean, TheoremVStatement.lean, LightconeStatement.lean, GridDStatement.lean)
 #print axioms StrongDesign.theorem1Mixed
@@ -888,7 +731,6 @@ carry a `#print axioms` line in its own file, plus the PcgLean headline theorems
 #print axioms StrongDesign.theorem3b
 #print axioms StrongDesign.corollary3b
 #print axioms StrongDesign.theorem3b'
-#print axioms StrongDesign.theorem4
 #print axioms StrongDesign.gridBrickwork
 #print axioms StrongDesign.gridDBrickwork
 #print axioms StrongDesign.gridDBrickworkMeas
@@ -904,10 +746,6 @@ carry a `#print axioms` line in its own file, plus the PcgLean headline theorems
 #print axioms StrongDesign.lemmaBb
 #print axioms StrongDesign.theoremUTau
 #print axioms StrongDesign.theoremUSparsestTau
-#print axioms StrongDesign.propR1
-#print axioms StrongDesign.propR4
-#print axioms StrongDesign.completeK1
-#print axioms StrongDesign.completeK1Tau
 #print axioms StrongDesign.theoremW
 #print axioms StrongDesign.theoremWTau
 #print axioms StrongDesign.sameTypeWindows
@@ -923,7 +761,6 @@ carry a `#print axioms` line in its own file, plus the PcgLean headline theorems
 #print axioms StrongDesign.strongDesignBlockFree
 #print axioms StrongDesign.annAdvantage_same_le
 #print axioms StrongDesign.strongDesignRandomEdge
-#print axioms StrongDesign.strongDesignRandomEdgeDeg
 #print axioms StrongDesign.theoremUVolTau
 #print axioms StrongDesign.strongDesignRandomEdgeVol
 #print axioms StrongDesign.profileAbar
@@ -953,7 +790,6 @@ carry a `#print axioms` line in its own file, plus the PcgLean headline theorems
 #print axioms StrongDesign.strongDesignExpansionMeas
 #print axioms StrongDesign.strongDesignHypercubeMeas
 #print axioms StrongDesign.strongDesignRandomEdgeMeas
-#print axioms StrongDesign.strongDesignRandomEdgeDegMeas
 
 -- StrongKDesign (Notes/02_12_strong_designs_brickwork_arbitrary.tex; definitions in StrongKDesign/Defs.lean, hypotheses in StrongKDesign/Hyp.lean)
 #print axioms StrongKDesign.circuit_cat
@@ -997,26 +833,15 @@ carry a `#print axioms` line in its own file, plus the PcgLean headline theorems
 #print axioms StrongKDesign.arbWindowsK_ofOS
 #print axioms StrongKDesign.brickworkKSweeps_ofOS
 #print axioms StrongKDesign.brickworkKDepth_ofOS
-#print axioms StrongKDesign.pathRowK
 #print axioms StrongKDesign.stair_isGSweep
-#print axioms StrongKDesign.pathStairK
 #print axioms StrongKDesign.period_isGSweep
 #print axioms StrongKDesign.hasWindows_brickwork_gSweep
 #print axioms StrongKDesign.middleBrickwork_of_middleGSweep
-#print axioms StrongKDesign.pathBrickK
-#print axioms StrongKDesign.expanderRowK
 -- StrongKDesign, large q (TEX Thm 11; statements in StrongKDesign/LargeQStatement.lean, Imported result 5 is the hypothesis LargeQSandwich)
-#print axioms StrongKDesign.thK_le
-#print axioms StrongKDesign.thK_le_half
-#print axioms StrongKDesign.thK_mono
-#print axioms StrongKDesign.thK_pos
 #print axioms StrongKDesign.tv_le_of_lower
 #print axioms StrongKDesign.foldl_rep
 #print axioms StrongKDesign.avg_rep
 #print axioms StrongKDesign.wordErrLe_of_choi_lower
-#print axioms StrongKDesign.sErrLe_of_sandwich
-#print axioms StrongKDesign.largeQTradeoff
-#print axioms StrongKDesign.largeQTheorem
 
 -- StrongKDesign/Sandwich (Eisert notes section 3: link operators, Lemmas 3.3 and 3.4)
 #print axioms StrongKDesign.reindex_canonWires_wordLink
@@ -1318,13 +1143,6 @@ carry a `#print axioms` line in its own file, plus the PcgLean headline theorems
 #print axioms StrongKDesign.middleGSweep_pathGap
 
 -- StrongKDesign general architectures given the path gap (statements in StrongKDesign/ArbGapStatement.lean)
-#print axioms StrongKDesign.etaArb_kTheta_pos
-#print axioms StrongKDesign.arbBlocksKGap
-#print axioms StrongKDesign.arbWindowsKGap
-#print axioms StrongKDesign.pathRowKGap
-#print axioms StrongKDesign.expanderRowKGap
-#print axioms StrongKDesign.pathStairKGap
-#print axioms StrongKDesign.pathBrickKGap
 
 -- StrongKDesign routed middle count NarbR (Lemma 3.1 routing; Notes/plans/NARB_LEMMA31_PLAN.md; statements in
 -- MiddleArbRouteStatement.lean, ArbGapRouteStatement.lean, WeakLogRouteStatement.lean)
@@ -1344,14 +1162,7 @@ carry a `#print axioms` line in its own file, plus the PcgLean headline theorems
 #print axioms StrongKDesign.NarbR_pathGap_le_Narb
 #print axioms StrongKDesign.middleGSweep_explicitR
 #print axioms StrongKDesign.middleGSweep_pathGapR
-#print axioms StrongKDesign.arbBlocksKGapR
-#print axioms StrongKDesign.arbWindowsKGapR
-#print axioms StrongKDesign.pathRowKGapR
-#print axioms StrongKDesign.expanderRowKGapR
-#print axioms StrongKDesign.pathStairKGapR
-#print axioms StrongKDesign.pathBrickKGapR
 #print axioms StrongKDesign.winBound_treeR
-#print axioms StrongKDesign.weakLogNarbR_le_weakLogNarb
 #print axioms StrongKDesign.weakGSweepLog_explicitR
 #print axioms StrongKDesign.weakGSweepLogGapR
 
@@ -1373,13 +1184,7 @@ carry a `#print axioms` line in its own file, plus the PcgLean headline theorems
 #print axioms StrongKDesign.arbWindowsKGapP
 
 -- StrongKDesign weak additive k-designs (Notes/plans/WEAK_K_DESIGN_PLAN.md, M0; statements in WeakStatement.lean)
-#print axioms StrongKDesign.weakGSweep_explicit
-#print axioms StrongKDesign.weakGSweepGap
-#print axioms StrongKDesign.weakBrickwork_explicit
-#print axioms StrongKDesign.weakBrickworkSweepsGap
 -- one logarithm: O(log(n/ε)) sweeps (statements in WeakLogStatement.lean)
-#print axioms StrongKDesign.weakGSweepLog_explicit
-#print axioms StrongKDesign.weakGSweepLogGap
 #print axioms StrongKDesign.weakBrickworkLog_explicit
 #print axioms StrongKDesign.weakBrickworkSweepsLogGap
 -- depth lower bound for weak k-designs, Ω(log n) for every error < 1 (statements in WeakLowerStatement.lean)
@@ -1405,22 +1210,11 @@ carry a `#print axioms` line in its own file, plus the PcgLean headline theorems
 #print axioms StrongKDesign.weakErrLe_iidLawW_of_packing
 #print axioms StrongKDesign.exists_connected_cost_le
 #print axioms StrongKDesign.treePackingE_of_cutBound
-#print axioms StrongKDesign.weakRandomEdgeTreeGap
 #print axioms StrongKDesign.weakRandomEdgeCutGap
 
 -- StrongKDesign/RandomLayer (all-to-all random circuits, Notes/plans/RANDOM_BRIEF.md)
-#print axioms StrongKDesign.sErrLe_mix
-#print axioms StrongKDesign.prob_not_hasWindows_le
-#print axioms StrongKDesign.prob_not_isWindow_le
-#print axioms StrongKDesign.prob_degree_gt_le
-#print axioms StrongKDesign.prob_not_gSweep_le
 #print axioms StrongKDesign.sum_abar_uniform_le
 #print axioms StrongKDesign.k2_of_goodL
-#print axioms StrongKDesign.a2a_good_sErrLe
-#print axioms StrongKDesign.a2a_prob_bad_le
-#print axioms StrongKDesign.allToAllKDesign_explicit
-#print axioms StrongKDesign.allToAllKDesign
-#print axioms StrongKDesign.allToAllKDesignGap
 
 -- StrongKDesign/Annealed (all-to-all random circuits, annealed route, Notes/plans/ANNEALED_BRIEF.md)
 #print axioms StrongKDesign.iidLevel
@@ -1491,8 +1285,6 @@ carry a `#print axioms` line in its own file, plus the PcgLean headline theorems
 #print axioms StrongKDesign.middleRE_explicit
 #print axioms StrongKDesign.qsecLeW_arb
 #print axioms StrongKDesign.middleRE_mid
-#print axioms StrongKDesign.middleRandomEdgeGapS
-#print axioms StrongKDesign.randomEdgeExpanderKGapS
 #print axioms StrongKDesign.randomEdgeExpanderKGapAll
 
 -- StrongKDesign random edges of any connected graph (statements in RandomEdgeGraphStatement.lean)

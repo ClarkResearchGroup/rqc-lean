@@ -29,8 +29,6 @@ import EntropyRates.Coefficient.ThirdOrder
 import EntropyRates.Coefficient.ThirdOrderData
 import EntropyRates.Coefficient.ThirdOrderIdent
 import EntropyRates.Coefficient.Weights2
-import EntropyRates.ConcProof
-import EntropyRates.ConcThetaFreeProof
 import EntropyRates.Covariance.CovB
 import EntropyRates.Covariance.CovComp
 import EntropyRates.Covariance.CovCompScalar
@@ -58,7 +56,6 @@ import EntropyRates.FirstOrderTerm.Mean
 import EntropyRates.FirstOrderTerm.Regroup
 import EntropyRates.FirstOrderTerm.Sums
 import EntropyRates.FirstOrderTerm.Theta
-import EntropyRates.Profiles.Main
 import EntropyRates.Profiles.PhiG
 import EntropyRates.Profiles.PhiGap
 import EntropyRates.Proof
@@ -74,7 +71,7 @@ except the audit files `Audit.lean` and `HeadlineAudit.lean`. It holds the four 
 error term of `Main.main_clean` (Theorem 1 of `ExactEntropy`) to the exact `1/d²` coefficient and to a second-order
 remainder, and the two concentration bounds that need the second-order mean.
 
-* `EntropyRates/Proof.lean`: `theorem3`, `theorem3'`, `theorem4`, the proofs of the propositions `Theorem3`, `Theorem3'`,
+* `EntropyRates/Proof.lean` (`theorem4`) and `EntropyRates/Theorem3Proof.lean` (`theorem3`, `theorem3'`): the proofs of the propositions `Theorem3`, `Theorem3'`,
   `Theorem4` stated in `ExactEntropy/Statement.lean` (namespace `ExactEntropyStatement`, shared with `ExactEntropy`).
 * `EntropyRates/ConcProof.lean`, `EntropyRates/ConcThetaFreeProof.lean`: `theoremConc` and `theoremConc2`, the Chebyshev bounds of
   `ExactEntropy/ConcStatement.lean` and `ExactEntropy/ConcThetaFreeStatement.lean`; their mean offset `mean_offset_le` is `theorem4`.

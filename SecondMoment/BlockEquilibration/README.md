@@ -59,9 +59,9 @@ stated separately (it is `theoremRQubit` with `c_G = 2/n`).
 
 ## Wall cost `m*` in place of the window count
 
-Lean proof of the note *Wall cost m\* in place of the window count K* (`note/wall_cost.md`). Audit surface
-`WallCostStatement.lean` and, for Proposition 8, `WallCostCexStatement.lean` (both Mathlib only); proofs in
-`WallCost/`, glued in `WallCost/Main.lean` and `WallCost/CexMain.lean`. Every numbered statement of the note is
+Lean proof of the note *Wall cost m\* in place of the window count K* (`Misc/BlockEquilibration/note/wall_cost.md`). This part is in `Misc/` (nothing downstream uses it): the files are `Misc/BlockEquilibration/WallCost/*.lean`, module names `Misc.BlockEquilibration.WallCost.*`, built by `lake build Misc`, with axiom lines in `MiscAudit` (not in `BlockEquilibrationAudit`). Audit surface
+`Misc/BlockEquilibration/WallCostStatement.lean` and, for Proposition 8, `Misc/BlockEquilibration/WallCostCexStatement.lean` (both Mathlib only); proofs in
+`Misc/BlockEquilibration/WallCost/`, glued in `WallCost/Main.lean` and `WallCost/CexMain.lean` there. In the table below, file names without a folder are in that `WallCost/` folder. Every numbered statement of the note is
 proved; the negative findings of Section 9 (numerical counts) are not formalized.
 
 | Note | Lean |

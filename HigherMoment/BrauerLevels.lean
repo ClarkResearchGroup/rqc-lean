@@ -13,11 +13,3 @@ import BrauerLevels.Generic.Statement
 import BrauerLevels.Generic.Dual
 import BrauerLevels.Generic.ClosedForm
 import BrauerLevels.Generic.Basis
-import BrauerLevels.SmallQ.Statement
-import BrauerLevels.SmallQ.Eval
-import BrauerLevels.SmallQ.Strata
-import BrauerLevels.SmallQ.NoGo
-import BrauerLevels.SmallQ.Site
-import BrauerLevels.SmallQ.Count
-import BrauerLevels.SmallQ.GenericStatement
-import BrauerLevels.SmallQ.Generic

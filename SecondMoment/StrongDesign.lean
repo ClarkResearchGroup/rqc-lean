@@ -12,7 +12,7 @@ import StrongDesign.BridgeBE
 import StrongDesign.BridgeBEWindows
 import StrongDesign.CircuitTwirl
 import StrongDesign.Coins
-import StrongDesign.CompleteK1
+import StrongDesign.CutUniform
 import StrongDesign.DepthStatement
 import StrongDesign.GateTwirl
 import StrongDesign.GridDBrickworkProof
@@ -54,9 +54,8 @@ import StrongDesign.ProofRandomEdgeProfile
 import StrongDesign.ProofRandomEdgeVol
 import StrongDesign.ProofRandomStrong
 import StrongDesign.ProofStrong
-import StrongDesign.PropR
-import StrongDesign.RandomEdgeStatement
 import StrongDesign.RandomEdgeProfileStatement
+import StrongDesign.RandomEdgeStatement
 import StrongDesign.RandomEdgeVolStatement
 import StrongDesign.RandomSame
 import StrongDesign.RandomStrongStatement
@@ -71,11 +70,6 @@ import StrongDesign.Theorem3bBands
 import StrongDesign.Theorem3bPath
 import StrongDesign.Theorem3bRun
 import StrongDesign.Theorem3bTail
-import StrongDesign.Theorem4
-import StrongDesign.Theorem4Acct
-import StrongDesign.Theorem4Const
-import StrongDesign.Theorem4Graph
-import StrongDesign.Theorem4Ign
 import StrongDesign.TheoremU
 import StrongDesign.TheoremV
 import StrongDesign.TheoremVBlock

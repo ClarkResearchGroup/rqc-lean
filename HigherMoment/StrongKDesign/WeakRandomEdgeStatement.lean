@@ -5,9 +5,11 @@ import StrongKDesign.WeakStatement
 # Weak designs from random-edge circuits: definitions
 
 This file imports only Mathlib (through `StrongKDesign/AllToAllStatement.lean`, `StrongKDesign/WeakStatement.lean`
-and the Statement files they import) and is part of the audit surface. The proofs are in
-`StrongKDesign/RandomEdge/Assembly.lean` (`weakRandomEdgeTreeGap`) and `StrongKDesign/RandomEdge/Headline.lean`
-(`weakRandomEdgeCutGap`, through the fractional packing theorem of `RandomEdge/TreePacking.lean`).
+and the Statement files they import) and is part of the audit surface. The proof is in
+`StrongKDesign/RandomEdge/Headline.lean` (`weakRandomEdgeCutGap`, through the fractional packing theorem of
+`RandomEdge/TreePacking.lean`). The spanning-tree form `WeakRandomEdgeTreeGap` is in
+`Misc/StrongKDesign/WeakRandomEdgeStatement.lean`: since every cut crosses an edge of a connected `B`, the cut form
+needs at most a constant factor more gates, and far fewer on well-connected `w`.
 
 ## Main definitions
 
@@ -20,17 +22,15 @@ and the Statement files they import) and is part of the audit surface. The proof
   endpoint in `A` (both orientations counted). This is the normalization of the k = 2 `IsCutBound`
   (`SecondMoment/BlockEquilibration/RandomEdgeStatement.lean`), stated on `Edge n` instead of `Gate n`.
 * `randEdgeCpath q k Δ`, `randTreeC q k Δ = 3 arbK4 q k Δ · randEdgeCpath q k Δ`,
-  `randEdgeC q k Δ = 6 arbK4 q k Δ · randEdgeCpath q k Δ`: the closed-form constants of the two statements.
+  `randEdgeC q k Δ = 6 arbK4 q k Δ · randEdgeCpath q k Δ`: the closed-form constants of the cut statement and of
+  the spanning-tree statement in `Misc/`.
 
 ## Main statements
 
-* `WeakRandomEdgeTreeGap`: if `w ≥ b > 0` on a duplicate-free connected gate list `B` (for example a spanning tree;
-  cycles are allowed), then `T ≥ (randTreeC q k (pathGap q k) / b) log(n k log q / ε²)` gates have weak `k`-error
-  at most `ε`.
 * `WeakRandomEdgeCutGap`: if every cut has weight at least `c > 0` (`IsCutBoundE w c`), then
   `T ≥ (randEdgeC q k (pathGap q k) / c) log(n k log q / ε²)` gates have weak `k`-error at most `ε`.
 
-Both assume `0 < pathGap q k` (`StrongKDesign/Middle/PathGap.lean`), which is not proved in Lean.
+It assumes `0 < pathGap q k` (`StrongKDesign/Middle/PathGap.lean`), which is not proved in Lean.
 -/
 
 noncomputable section
@@ -63,17 +63,6 @@ def randTreeC (q k : ℕ) (Δ : ℝ) : ℝ := 3 * arbK4 q k Δ * randEdgeCpath q
 
 /-- The constant of the cut statement: `6 arbK4 q k Δ · C_path`. -/
 def randEdgeC (q k : ℕ) (Δ : ℝ) : ℝ := 6 * arbK4 q k Δ * randEdgeCpath q k Δ
-
-/-- **Weak `k`-designs from i.i.d. random edges, spanning-tree form.** Let `w` be a probability vector on the
-ordered pairs and `B` a duplicate-free connected gate list (for example a spanning tree) with `w e ≥ b > 0` for
-every `e ∈ B`. If `0 < pathGap q k`, then `T ≥ (randTreeC q k (pathGap q k) / b) log(n k log q / ε²)` i.i.d. gates
-on edges drawn from `w` have weak `k`-error at most `ε`. -/
-def WeakRandomEdgeTreeGap : Prop :=
-  ∀ (n q k : ℕ) (w : Edge n → ℝ) (B : List (Edge n)) (b : ℝ) (T : ℕ) (ε : ℝ),
-    2 ≤ n → 2 ≤ q → 1 ≤ k → 0 < ε → (∀ e, 0 ≤ w e) → ∑ e, w e = 1 →
-    IsWindow B → B.Nodup → 0 < b → (∀ e ∈ B, b ≤ w e) → 0 < pathGap q k →
-    randTreeC q k (pathGap q k) / b * Real.log ((n : ℝ) * k * Real.log q / ε ^ 2) ≤ T →
-    WeakErrLe (iidLawW n q w T) k ε
 
 /-- **Weak `k`-designs from i.i.d. random edges, cut form.** Let `w` be a probability vector on the ordered pairs
 whose cuts all have weight at least `c > 0` (`IsCutBoundE w c`). If `0 < pathGap q k`, then

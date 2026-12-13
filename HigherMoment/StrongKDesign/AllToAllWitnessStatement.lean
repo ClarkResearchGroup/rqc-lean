@@ -26,8 +26,8 @@ with a different gate count: for fixed `q`, `k`, `ε` the count `witDepth` is `O
 ## Assumptions that are not proved, and the range of `n`
 
 * `0 < pathGap q k` is not proved in Lean. It is the same assumption as in the brickwork headline
-  (`StrongKDesign/BrickworkGapStatement.lean`), in `AllToAllKDesignGap` (`StrongKDesign/AllToAllStatement.lean`) and
-  in `AllToAllKDesignAnnealed`.
+  (`StrongKDesign/BrickworkGapStatement.lean`), in `AllToAllKDesignGap`
+  (`Misc/StrongKDesign/AllToAllStatement.lean`) and in `AllToAllKDesignAnnealed`.
 * The large-system hypothesis `witLarge n q k θ`, at `θ = kTheta 136 ε k`, is the conjunction of two inequalities
   between natural numbers: `2 ℓ ≤ n` with `ℓ = arbEll n q k θ` (room for the region of `2ℓ` sites of a pair-removal
   level), and `2 M m₁ + w₀ ≤ n` with `M = witM n q k θ`, `m₁ = witM1 q k`, `w₀ = witW q k` (room for two disjoint

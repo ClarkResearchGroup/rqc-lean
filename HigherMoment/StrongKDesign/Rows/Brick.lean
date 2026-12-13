@@ -17,8 +17,6 @@ brickwork of depth `2Ds` has `s` windows of this type.
 * `period_isGSweep`: a brickwork sweep is a `(4D − 2)`-sweep.
 * `hasWindows_brickwork_gSweep`: brickwork of depth `2Ds` has `s` windows that are `(4D − 2)`-sweeps.
 * `middleBrickwork_of_middleGSweep`: `MiddleGSweep (L ^ D) q k (4D − 2) N η → MiddleBrickwork L D q k N η`.
-* `pathBrickK : PathBrickK` (`StrongKDesign/Rows/Statement.lean`): `PathRowK` for brickwork on the path (`D = 1`,
-  `2`-sweeps), counted in brickwork sweeps.
 -/
 
 noncomputable section
@@ -153,15 +151,5 @@ theorem middleBrickwork_of_middleGSweep {L D q k : ℕ} {N : ℝ → ℕ} {η : 
   intro hD hL hq θ hθ0 hθ1 σ hσ s hs a b W T hW hT
   exact h (GridD.two_le_pow hD hL) hq (by omega) θ hθ0 hθ1 a b W T hW
     (hasWindowsL_le (hasWindows_brickwork_gSweep hL hσ hT) hs)
-
-/-! ## Brickwork on the path -/
-
-theorem pathBrickK : PathBrickK := by
-  intro L q k κ ε N η σ s M S hL hq hk hκ hε0 hε1 hMid hη hσ hS hR
-  have e : L ^ 1 = L := pow_one L
-  have hT : List.ofFn S = brickwork L 1 (2 * 1 * s) σ := by rw [hS, Nat.mul_one]
-  have hW : HasWindows S s (IsGSweep 2) := hasWindows_brickwork_gSweep hL hσ hT
-  exact pathRowK (L ^ 1) q k 2 κ ε N η s M S (by rw [e]; exact hL) hq (by norm_num) hk hκ hε0 hε1
-    (by rw [e]; exact hMid) hη hW (by rw [e]; exact hR)
 
 end StrongKDesign

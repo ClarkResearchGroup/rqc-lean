@@ -16,6 +16,7 @@ subsets of `Fin n` with the absorbed sets `∅`, `univ` fixed.
 * `annVoter_nonneg`, `annVoter_row_sum`, `annVoter_absorbed`, `annVoter_pow_nonneg`.
 * `abarFrom_le_of_lyap`: if `F ≥ 0` vanishes on absorbed sets, `∑_D annVoter V D F D ≤ r F V` for non-absorbed `V`
   and `Fmin ≤ F V` there (`Fmin > 0`), then `abarFrom q w T V ≤ F V / Fmin * r ^ T`.
+* `card_of_not_absorbed` (`1 ≤ |V| ≤ n − 1`), `singleton_not_absorbed`, `coefP_ge` (`p ≥ 4/5` for `q ≥ 2`).
 -/
 
 open Finset
@@ -190,5 +191,30 @@ theorem abarFrom_le_of_lyap {F : Finset (Fin n) → ℝ} {r Fmin : ℝ} (hw : �
       refine Finset.sum_eq_zero fun D hD => ?_
       exact absurd (hex D) (Finset.mem_filter.1 hD).2
     rw [this, hF0 V (hex V)]; simp
+
+/-! ## Non-absorbed sets and the coin bias -/
+
+theorem card_of_not_absorbed {V : Finset (Fin n)} (hV : ¬ Absorbed V) : 1 ≤ V.card ∧ V.card + 1 ≤ n := by
+  unfold Absorbed at hV
+  push Not at hV
+  refine ⟨Finset.card_pos.2 hV.1, ?_⟩
+  have := Finset.card_lt_card (Finset.ssubset_univ_iff.2 hV.2)
+  simpa using this
+
+theorem singleton_not_absorbed (hn : 2 ≤ n) (y : Fin n) : ¬ Absorbed ({y} : Finset (Fin n)) := by
+  intro h
+  rcases h with h | h
+  · simp at h
+  · have := congrArg Finset.card h
+    simp at this
+    omega
+
+theorem coefP_ge (q : ℕ) (hq : 2 ≤ q) : 4 / 5 ≤ coefP q := by
+  unfold coefP
+  have : (4 : ℝ) ≤ (q : ℝ) ^ 2 := by
+    have : (2 : ℝ) ≤ q := by exact_mod_cast hq
+    nlinarith
+  rw [div_le_div_iff₀ (by norm_num) (by positivity)]
+  nlinarith
 
 end StrongDesign

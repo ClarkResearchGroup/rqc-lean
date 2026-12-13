@@ -19,7 +19,7 @@ that the path gap `Δ = pathGap q k` (`StrongKDesign/Middle/PathGap.lean`) is po
 `StrongKDesign/Defs.lean`).
 
 `0 < pathGap q k` is not proved in Lean; it is the same assumption as in the brickwork headline
-(`StrongKDesign/BrickworkGapStatement.lean`) and in `AllToAllKDesignGap` (`StrongKDesign/AllToAllStatement.lean`).
+(`StrongKDesign/BrickworkGapStatement.lean`) and in `AllToAllKDesignGap` (`Misc/StrongKDesign/AllToAllStatement.lean`).
 
 ## Depth
 

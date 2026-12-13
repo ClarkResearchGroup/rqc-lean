@@ -1,10 +1,11 @@
 name = "rqc_lean"
-defaultTargets = ["RqcLean", "ExactEntropy", "EntropyRates", "Noisy", "PcgLean", "BrickworkGap", "BrauerLevels", "NewEigenvalues", "StrongDesign", "StrongKDesign"]
+defaultTargets = ["RqcLean", "ExactEntropy", "EntropyRates", "Noisy", "BrickworkGap", "BrauerLevels", "StrongDesign", "StrongKDesign"]
 
 # NOTE: ExactEntropy was developed against Lean 4.34.0-rc2 / Mathlib 403547f,
-# PcgLean against Mathlib v4.34.0. Unified here on the ExactEntropy pin; all five libraries
+# PcgLean (now under `Misc/`) against Mathlib v4.34.0. Unified here on the ExactEntropy pin; the libraries
 # build against it (checked since 2026-10-19). `lean-toolchain` must match the Mathlib revision.
 # Libraries are grouped by line of work: core `RqcLean/`, then `Monitored/`, `SecondMoment/`, `HigherMoment/`.
+# `Misc/` is the uncategorized bin (superseded results, side projects such as the former PcgLean and NewEigenvalues libraries).
 # Each group folder is a `srcDir`, so module names do not include the group (`import ExactEntropy`, not `Monitored.ExactEntropy`).
 
 [[require]]
@@ -29,10 +30,6 @@ srcDir = "Monitored"
 name = "Noisy"
 srcDir = "Monitored"
 
-[[lean_lib]]
-name = "PcgLean"
-srcDir = "SecondMoment"
-
 # arXiv 2411.13739 (Allen, Belkin, Clark): spectral gap of the 1D brickwork. See `HigherMoment/BrickworkGap/README.md`.
 [[lean_lib]]
 name = "BrickworkGap"
@@ -42,11 +39,6 @@ srcDir = "HigherMoment"
 # A default target (full build clean, 2026-11-07); single library: `lake build BrauerLevels`.
 [[lean_lib]]
 name = "BrauerLevels"
-srcDir = "HigherMoment"
-
-# Note "New eigenvalues of the N=3, q=2 brickwork moment operator" (HigherMoment/NewEigenvalues/note/main.tex).
-[[lean_lib]]
-name = "NewEigenvalues"
 srcDir = "HigherMoment"
 
 # Note "Strong additive-error 2-designs" (SecondMoment/StrongDesign/note/strong_additive.md, depth_proofs.md).
@@ -77,7 +69,18 @@ roots = ["BlockEquilibrationAudit"]
 [[lean_lib]]
 name = "Audit"
 
-# The 52 headline theorems with their axioms (see `HeadlineAudit.lean`, expected output `HeadlineAudit.expected`).
+# The headline theorems that remain on the main line (35 `#print axioms` lines; the docstring of `HeadlineAudit.lean` still says 52, 17 moved to `MiscAudit`)
+# with their axioms (see `HeadlineAudit.lean`, expected output `HeadlineAudit.expected`).
 # Not a default target: `lake build HeadlineAudit`.
 [[lean_lib]]
 name = "HeadlineAudit"
+
+# Results kept but not on the main line: superseded by an asymptotically better result, special cases,
+# side projects (`Misc/README.md`). Module names are `Misc.<original module>`; namespaces are unchanged.
+# Not a default target: `lake build Misc`. Nothing outside `Misc/` may import it.
+[[lean_lib]]
+name = "Misc"
+
+# Axioms of the Misc results. Not a default target: `lake build MiscAudit`.
+[[lean_lib]]
+name = "MiscAudit"

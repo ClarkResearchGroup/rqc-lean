@@ -9,13 +9,14 @@ Libraries are grouped by line of work. Each group folder is a Lake `srcDir`, so 
 |---|---|
 | `RqcLean/` | the core (below) |
 | `Monitored/` | `ExactEntropy`, `EntropyRates`, `Noisy` |
-| `SecondMoment/` | `PcgLean`, `BlockEquilibration`, `StrongDesign` |
-| `HigherMoment/` | `BrickworkGap`, `BrauerLevels`, `NewEigenvalues` |
+| `SecondMoment/` | `BlockEquilibration`, `StrongDesign` |
+| `HigherMoment/` | `BrickworkGap`, `BrauerLevels`, `StrongKDesign` |
+| `Misc/` | `Misc` (results that are proved but not on the main line, including the former libraries `PcgLean` and `NewEigenvalues`; module names `Misc.<original module>`). Guide: `Misc/README.md` |
 
 ## The libraries
 
 Each library has a root file (`RqcLean.lean`, `Monitored/ExactEntropy.lean`, ...) and is a `lean_lib` in `lakefile.toml`.
-`lake build` builds all of them except `BlockEquilibration`, which is compiled anyway because `StrongDesign` imports it.
+`lake build` builds all of them except `BlockEquilibration`, which is compiled anyway because `StrongDesign` imports it, and `Misc`, which is not a default target (`lake build Misc`).
 Projects with their own README describe their layout there.
 
 | Library | Folder | Content | Imports |
@@ -24,12 +25,12 @@ Projects with their own README describe their layout there.
 | `ExactEntropy` | `Monitored/ExactEntropy/` | Entropy of the weakly monitored walk `W_t = U_t B ⋯ U_1 B`: mean to `O(1/d)`, variance, concentration, convergence in probability. Guide: `Monitored/ExactEntropy/README.md` | `RqcLean` |
 | `EntropyRates` | `Monitored/EntropyRates/` | The mean entropy to second order (exact `1/d²` coefficient) and the concentration bounds that use it. A leaf: only the audit files import it. Guide: `Monitored/EntropyRates/README.md` | `RqcLean`, `ExactEntropy` |
 | `Noisy` | `Monitored/Noisy/` | Random compositions of a Kraus family: exact second moments, purity and noise-floor bounds, Born/forced measure transfer, and Theorem A (the moment hierarchy, `Monitored/Noisy/TheoremA/`) | `RqcLean`, `Monitored/ExactEntropy/Statement.lean` (Mathlib-only) |
-| `PcgLean` | `SecondMoment/PcgLean/` | The perfect-matching (PCG) ensemble on a ring: Theorem 1.1 (`thm11`) and its unconditional `q = 2` case (`thm11_q2`) | `RqcLean` |
 | `BlockEquilibration` | `SecondMoment/BlockEquilibration/` | Relative-error 2-designs from `O(log n)` connected blocks of any architecture. Guide: its `README.md` | `RqcLean`, `Monitored/ExactEntropy/Statement.lean` |
 | `StrongDesign` | `SecondMoment/StrongDesign/` | Strong additive-error 2-designs: exact reduction to a classical process and depth bounds (general, bounded degree, grids, i.i.d. random edges). Guide: its `README.md` | `RqcLean`, `BlockEquilibration` |
 | `BrickworkGap` | `HigherMoment/BrickworkGap/` | Parts of arXiv 2411.13739 (spectral gap of the 1D brickwork): the co-deranged characterization of the Weingarten matrix and supporting lemmas. Guide: its `README.md` | `RqcLean` |
 | `BrauerLevels` | `HigherMoment/BrauerLevels/` | Brauer levels of moment operators: new eigenvalues live on the top level; block-adapted bases. Guide: its `README.md` | `RqcLean`, `BrickworkGap` |
-| `NewEigenvalues` | `HigherMoment/NewEigenvalues/` | New eigenvalues of the 3-site, `q = 2` brickwork moment operator. Guide: its `README.md` | `RqcLean` |
+| `StrongKDesign` | `HigherMoment/StrongKDesign/` | Strong and weak `k`-designs from strong 2-designs and the path gap: brickwork, all-to-all, random edges, expanders, general architectures | `RqcLean`, `StrongDesign` |
+| `Misc` | `Misc/` | Results that are proved and still compile but are not on the main line: superseded by an asymptotically better result elsewhere, side projects (the perfect-matching ensemble `PcgLean`, `NewEigenvalues`), unfinished parts. Not a default target. Guide: `Misc/README.md` | `RqcLean` and the main-line libraries; nothing imports it |
 
 ## How they relate
 
@@ -37,14 +38,14 @@ Projects with their own README describe their layout there.
   project proves belong in `RqcLean`; project-specific ones stay in the project. Machinery that serves a single paper
   lives in the project's `Tools/` directory (`Monitored/ExactEntropy/Tools/`, `Monitored/EntropyRates/Tools/`,
   `Monitored/Noisy/TheoremA/Tools/`), not in the core.
-- **`EntropyRates` is a leaf.** Nothing imports it except `Audit.lean` and `HeadlineAudit.lean`. Five propositions
-  stated in `ExactEntropy`'s Statement files (`Theorem3`, `Theorem3'`, `Theorem4`, `TheoremConc`, `TheoremConc2`) are
-  proved in it, so checking their axioms needs `import EntropyRates`.
+- **`EntropyRates` is a leaf.** Nothing imports it except `Audit.lean` and `HeadlineAudit.lean`. `Theorem4`, stated in
+  `ExactEntropy/Statement.lean`, is proved in it, so checking its axioms needs `import EntropyRates`. The proofs of
+  `Theorem3`, `Theorem3'`, `TheoremConc` and `TheoremConc2` (same Statement file, `Misc/ExactEntropy/ConcStatement.lean`
+  and `Misc/ExactEntropy/ConcThetaFreeStatement.lean`) are in `Misc/EntropyRates/`.
 - **Statement files are the audit surface.** A project states its headline theorems in `*Statement*.lean` files that
   import only Mathlib (or other Statement files) and define every object from scratch, so a reader checks what is
   proved by reading Mathlib-only files and running `#print axioms`. The proofs bridge to the core, mostly by `rfl`
-  (for example `ExactEntropyStatement.haar_eq : haar = Rqc.haarU`). `PcgLean` has no Statement file; its trust base is
-  `Basic.lean`, `RingDefs.lean` and `ThmDefs.lean`.
+  (for example `ExactEntropyStatement.haar_eq : haar = Rqc.haarU`). Statement files that moved to `Misc/` are not part of the audit surface of the main line.
 
 ## Checking axioms
 
@@ -54,21 +55,22 @@ checks live in audit files:
 
 - `RqcLean/Audit.lean` (the core), printed by `lake build RqcLean`;
 - `Audit.lean` at the root (project theorems), `lake build Audit`;
-- `HeadlineAudit.lean` at the root (the headline theorems of the original projects), `lake build HeadlineAudit`;
+- `HeadlineAudit.lean` at the root (the headline theorems of the original projects that remain on the main line: 35 `#print axioms` lines), `lake build HeadlineAudit`;
   its output must match `HeadlineAudit.expected`;
-- `SecondMoment/BlockEquilibrationAudit.lean`, `lake build BlockEquilibrationAudit`.
+- `SecondMoment/BlockEquilibrationAudit.lean`, `lake build BlockEquilibrationAudit`;
+- `MiscAudit.lean` at the root (the results in `Misc/`: 236 `#print axioms` lines, among them those of the moved parts of `Audit.lean`, `HeadlineAudit.lean` and `BlockEquilibrationAudit.lean`), `lake build MiscAudit`.
 
 To check a theorem without editing the repository, write a scratch file outside the repo and run
 `lake env lean Check.lean`:
 
 ```lean
 import ExactEntropy
-import EntropyRates   -- needed only for theorem3, theorem3', theorem4, theoremConc, theoremConc2
+import EntropyRates   -- needed only for theorem4 (theorem3, theorem3', theoremConc, theoremConc2 are in Misc)
 import Noisy
-import PcgLean
+import Misc.PcgLean
 #print axioms ExactEntropyStatement.theorem1Lim
 #print axioms NoisyA.theoremA_b
-#print axioms PCG.thm11_q2
+#print axioms PCG.thm11_q2   -- PCG is in Misc/
 ```
 
 ## Further reading

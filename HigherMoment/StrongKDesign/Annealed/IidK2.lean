@@ -1,7 +1,7 @@
 import StrongKDesign.Annealed.Chan
 import StrongKDesign.Bridge2
 import StrongDesign.ProofMeasurable
-import StrongDesign.CompleteK1
+import StrongDesign.CutUniform
 
 /-!
 # The case `k = 2` for i.i.d. uniformly random gates

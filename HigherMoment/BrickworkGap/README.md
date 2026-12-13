@@ -20,5 +20,5 @@ Headline theorems are listed in `../../Audit.lean`.
 | Lemma 28 | `lemma28`, `lemma28Labels` | |
 | `⟨σ|τ⟩ = q^{-|σ⁻¹τ|}`; permutation states independent iff `t ≤ q` | `gramFormula`, `permStatesLinearIndependent`, `not_linearIndependent_permState` | |
 
-In progress: Section 3 (Lemmas 12–18, Theorem 19, Theorem 56) in `Staircase/`, stated for abstract
-orthogonal projections satisfying the hierarchy relations of Lemma 12.
+Unfinished: Section 3 (Lemmas 12–18, Theorem 19, Theorem 56) is in `Misc/BrickworkGap/Staircase/` (module `Misc.BrickworkGap.Staircase.*`, built by `lake build Misc`), stated for abstract
+orthogonal projections satisfying the hierarchy relations of Lemma 12. Lemma 17 and Theorem 19 are not assembled.

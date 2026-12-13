@@ -1,11 +1,11 @@
 import StrongKDesign.ArbGapPinchStatement
 import StrongKDesign.MiddleArbPinch
-import StrongKDesign.ArbGapRouteFree
+import StrongKDesign.NoOS
 
 /-!
 # Strong `k`-designs on arbitrary architectures in terms of the path gap, pinched levels
 
-Proofs of the statements of `StrongKDesign/ArbGapPinchStatement.lean`: those of `StrongKDesign/ArbGapRouteFree.lean`
+Proofs of the statements of `StrongKDesign/ArbGapPinchStatement.lean`: `arbBlocksK`, `arbWindowsK` (`StrongKDesign/NoOS.lean`)
 with the middle theorem supplied by `middleGSweep_pathGapP` (`StrongKDesign/MiddleArbPinch.lean`), whose count is
 `NarbP` and whose seed accuracy is `etaArbP`.
 

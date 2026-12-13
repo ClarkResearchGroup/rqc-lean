@@ -21,8 +21,7 @@ fed into the final reduction `weakErrLe_iidLawW_of_static`.
 * `Drel_haarCE_le_gAvgW_of_packing`: from `TreePackingE w c`, `D(ρ‖Eρ) ≤ (2C / c) g_w(ρ)`;
   `weakErrLe_iidLawW_of_packing`: hence `T ≥ (2C / c) log(n k log q / ε²)` gates give weak error `ε`.
 * `randEdgeCpath_eq`: the Statement-file constant `randEdgeCpath` is `pfCpath`.
-* `weakRandomEdgeTreeGap : WeakRandomEdgeTreeGap`;
-  `weakRandomEdgeCutGap_of_packing`: `WeakRandomEdgeCutGap` follows from the packing theorem
+* `weakRandomEdgeCutGap_of_packing`: `WeakRandomEdgeCutGap` follows from the packing theorem
   `IsCutBoundE w c → TreePackingE w c`.
 -/
 
@@ -205,10 +204,6 @@ theorem weakErrLe_iidLawW_of_packing {k : ℕ} {Δ : ℝ} (hq : 2 ≤ q) (hΔ : 
 /-! ## The headline statements -/
 
 theorem randEdgeCpath_eq (q k : ℕ) (Δ : ℝ) : randEdgeCpath q k Δ = pfCpath q k Δ := rfl
-
-theorem weakRandomEdgeTreeGap : WeakRandomEdgeTreeGap := by
-  intro n q k w B b T ε hn hq _ hε hw0 hw1 hB hnd hb hbw hΔ hT
-  exact weakErrLe_iidLawW_of_tree hq hΔ (pathGapGe_pathGap q k) hn hw0 hw1 hB hnd hb hbw hε hT
 
 /-- `WeakRandomEdgeCutGap` follows from the tree-packing theorem `IsCutBoundE w c → TreePackingE w c`. -/
 theorem weakRandomEdgeCutGap_of_packing
