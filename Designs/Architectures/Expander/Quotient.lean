@@ -1,5 +1,5 @@
-import StrongKDesign.Expander.TileDefs
-import StrongKDesign.Expander.WinStatement
+import Architectures.Expander.TileDefs
+import Architectures.Expander.WinStatement
 
 /-!
 # The quotient graph of a tiling and its component counts

@@ -1,6 +1,8 @@
 import StrongKDesign.Witness.Leaf
 import RqcLean.Graph.ClusterWalk
-import StrongKDesign.ExpanderLogStatement
+import StrongKDesign.ExpanderDefs
+import StrongKDesign.Rows.Statement
+import StrongKDesign.Middle.PathGap
 
 /-!
 # Cells of an order, the cell graph, leaves and the bad-pattern projector of a leaf

@@ -1,11 +1,11 @@
-import StrongKDesign.RandomEdgeExpanderStatement
+import Architectures.Expander.RandomEdgeExpanderStatement
 import Architectures.Expander.RandomEdgeExp.Assembly
 
 /-!
 # Single-log strong `k`-designs from random edges of an expander: the Statement-file theorem
 
-Proof of the proposition of `StrongKDesign/RandomEdgeExpanderStatement.lean`. It is the result of
-`StrongKDesign/RandomEdgeExp/Assembly.lean` at the lower bound `Δ = pathGap q k` on the path gap, which is
+Proof of the proposition of `Architectures/Expander/RandomEdgeExpanderStatement.lean`. It is the result of
+`Architectures/Expander/RandomEdgeExp/Assembly.lean` at the lower bound `Δ = pathGap q k` on the path gap, which is
 admissible by `pathGapGe_pathGap` (`StrongKDesign/Middle/PathGapSanity.lean`) and positive by hypothesis.
 
 ## Main results

@@ -1,16 +1,22 @@
-import StrongKDesign.ExpanderLogStatement
+import StrongKDesign.ExpanderDefs
+import StrongKDesign.Rows.Statement
+import StrongKDesign.Middle.PathGap
 import StrongKDesign.MiddleArbPinchStatement
 import StrongKDesign.ArbStatement
 
 /-!
-# Single-log strong `k`-designs on bounded-degree expanders for graph-window schedules: statements
+# Single-log strong `k`-designs on bounded-degree expanders for graph-window schedules: constants
 
 Notes: `Notes/wip/witness/single_log_expander.md` (with its referee report and `errata.md`), `mixed_constant.md`
 (Theorem M and its lemmas) and `expander_theorem.md` (Theorem B); the Lean form of the argument is section 2 of
 `Notes/wip/witness/expander_blueprint.md` ("The mathematics in the form the Lean files prove"). This file imports only
-Mathlib (through the Statement files `StrongKDesign/ExpanderLogStatement.lean`,
-`StrongKDesign/MiddleArbPinchStatement.lean`, `StrongKDesign/ArbStatement.lean` and those they import) and is part of
-the audit surface. The proofs are in `StrongKDesign/ExpanderSingleLogFree.lean`.
+Mathlib (through the Statement files `StrongKDesign/ExpanderDefs.lean`, `StrongKDesign/Rows/Statement.lean`,
+`StrongKDesign/Middle/PathGap.lean`, `StrongKDesign/MiddleArbPinchStatement.lean`, `StrongKDesign/ArbStatement.lean`
+and those they import) and is part of the audit surface. It holds the definitions that the general cell machinery
+(`StrongKDesign/Cells/`, `StrongKDesign/RandomEdgeExp/`) uses. The headline Props `MiddleGraphGapS`,
+`ExpanderGraphKGapS`, `ExpanderGraphKGapAll` and their window counts `sleRstar`, `sleRmid` are in
+`Architectures/Expander/ExpanderSingleLogStatement.lean`; the proofs are in
+`Architectures/Expander/ExpanderSingleLogFree.lean`.
 
 A *graph window* of a graph `G` (`GraphWin G g`) is a `g`-sweep (`IsGSweep g`) in which every edge of `G` is a gate,
 in either orientation. A schedule is counted in disjoint consecutive graph windows (`HasWindows`), extra gates allowed
@@ -29,20 +35,12 @@ With `P = ⌊k²/4⌋` (`sleP`), the sites are cut into cells of `m₀` or `m₀
 * `sleEta n q k d Δ θ = min (sleEtaM) (etaLvl k θ)`: seed accuracy of the middle;
 * `SleLarge n q k d Δ θ`: the large-system condition `m₀² ≤ n`, `2 m₁ S★ ≤ n`, `lvlS · lvlM ≤ n`, with
   `S★ = O(log n)`; it holds for all large `n`;
-* `sleRstar n q k g d h Δ ε = (k − 1)(expanderR₂ n q (h/(2(2d − 1))) ε_L + 1) + (k − 2) sleNstar`
-  (`θ = kTheta 136 ε k`, `ε_L = min (kEpsTwo 136 ε k) (sleEta … θ)`);
-* `sleRmid`: the same with `sleNmid = if SleLarge then min sleNstar NarbR else NarbR` and the matching accuracy
-  `sleEtaMid`, for every `n`.
+* `sleNmid = if SleLarge then min sleNstar NarbR else NarbR` and the matching accuracy `sleEtaMid`, for every `n`.
 
-So `R★ = O_{q,k,d,h,Δ}(g² (log n + 2^{k−2} log (1/ε)))` once `SleLarge` holds.
+## Main definitions
 
-## Main statements
-
-* `MiddleGraphGapS`: the middle theorem for graph windows of a connected graph with max degree `≤ d` and edge
-  expansion `≥ h`, in the `MiddleWinAt` form, with `sleNstar` windows and seed accuracy `sleEta`, under `SleLarge`.
-* `ExpanderGraphKGapS` (Theorem 1): under `SleLarge`, every schedule with `R ≥ sleRstar` disjoint consecutive graph
-  windows has strong `k`-error `≤ ε`.
-* `ExpanderGraphKGapAll` (Theorem 1′): for every `n ≥ 2`, the same with `R ≥ sleRmid`.
+* `GraphWin G g`: a graph window; `sleWallH d h`: its wall expansion.
+* `sleCM`, `sleNstar`, `sleEta`, `SleLarge`, `sleNmid`, `sleEtaMid` and the other `sle*` constants.
 -/
 
 noncomputable section
@@ -163,12 +161,6 @@ def GraphWin {n : ℕ} (G : SimpleGraph (Fin n)) (g : ℕ) (B : List (Edge n)) :
 /-- Wall expansion of a graph window, `h / (2 (2d − 1))`. -/
 def sleWallH (d : ℕ) (h : ℝ) : ℝ := h / (2 * (2 * (d : ℝ) - 1))
 
-/-- Graph windows of Theorem 1: `(k − 1)(expanderR₂ ε_L + 1) + (k − 2) sleNstar`, at `θ = kTheta 136 ε k`. -/
-def sleRstar (n q k g d : ℕ) (h Δ ε : ℝ) : ℝ :=
-  ((k : ℝ) - 1) * (expanderR₂ n q (sleWallH d h)
-      (min (kEpsTwo 136 ε k) (sleEta n q k d Δ (kTheta 136 ε k))) + 1) +
-    ((k : ℝ) - 2) * sleNstar n q k g d h Δ (kTheta 136 ε k)
-
 /-- Graph windows of the middle for every `n`: `min sleNstar NarbR` under `SleLarge`, else `NarbR`. -/
 def sleNmid (n q k g d : ℕ) (h Δ θ : ℝ) : ℕ := by
   classical
@@ -178,39 +170,6 @@ def sleNmid (n q k g d : ℕ) (h Δ θ : ℝ) : ℕ := by
 def sleEtaMid (n q k d : ℕ) (Δ θ : ℝ) : ℝ := by
   classical
   exact if SleLarge n q k d Δ θ then min (sleEta n q k d Δ θ) (etaArb n q k θ) else etaArb n q k θ
-
-/-- Graph windows of Theorem 1′: as `sleRstar` with `sleNmid` and `sleEtaMid`. -/
-def sleRmid (n q k g d : ℕ) (h Δ ε : ℝ) : ℝ :=
-  ((k : ℝ) - 1) * (expanderR₂ n q (sleWallH d h)
-      (min (kEpsTwo 136 ε k) (sleEtaMid n q k d Δ (kTheta 136 ε k))) + 1) +
-    ((k : ℝ) - 2) * sleNmid n q k g d h Δ (kTheta 136 ε k)
-
-/-- **Middle theorem for graph windows on an expander, given the path gap.** On a connected graph with max degree
-`≤ d` and edge expansion `≥ h`, under `SleLarge`, `sleNstar` graph windows bring every sector within the middle
-target, with seed accuracy `sleEta`. -/
-def MiddleGraphGapS : Prop :=
-  ∀ (n q k g d : ℕ) (h θ : ℝ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj],
-    2 ≤ q → 1 ≤ g → 3 ≤ k → 1 ≤ d → 0 < h → 0 < θ → θ ≤ 1 / 2 → 0 < pathGap q k →
-    G.Connected → MaxDegLe G d → EdgeExpansionGe G h → SleLarge n q k d (pathGap q k) θ →
-    MiddleWinAt n q k (GraphWin G g) θ (sleNstar n q k g d h (pathGap q k) θ) (sleEta n q k d (pathGap q k) θ)
-
-/-- **Theorem 1 (single log on expanders).** On a connected graph with max degree `≤ d` and edge expansion `≥ h`,
-under `SleLarge`, every schedule with `R ≥ sleRstar` disjoint consecutive graph windows has strong `k`-error
-`≤ ε`. -/
-def ExpanderGraphKGapS : Prop :=
-  ∀ (n q k g d : ℕ) (h ε : ℝ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (R M : ℕ) (S : Fin M → Edge n),
-    2 ≤ q → 1 ≤ g → 3 ≤ k → 1 ≤ d → 0 < h → 0 < ε → ε ≤ 1 → 0 < pathGap q k →
-    G.Connected → MaxDegLe G d → EdgeExpansionGe G h → SleLarge n q k d (pathGap q k) (kTheta 136 ε k) →
-    HasWindows S R (GraphWin G g) → sleRstar n q k g d h (pathGap q k) ε ≤ R →
-    SErrLe (lawAvg (q := q) S) k ε
-
-/-- **Theorem 1′ (every `n ≥ 2`).** As Theorem 1 without `SleLarge`, with `R ≥ sleRmid`. -/
-def ExpanderGraphKGapAll : Prop :=
-  ∀ (n q k g d : ℕ) (h ε : ℝ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (R M : ℕ) (S : Fin M → Edge n),
-    2 ≤ n → 2 ≤ q → 1 ≤ g → 3 ≤ k → 1 ≤ d → 0 < h → 0 < ε → ε ≤ 1 → 0 < pathGap q k →
-    G.Connected → MaxDegLe G d → EdgeExpansionGe G h →
-    HasWindows S R (GraphWin G g) → sleRmid n q k g d h (pathGap q k) ε ≤ R →
-    SErrLe (lawAvg (q := q) S) k ε
 
 end StrongKDesign
 

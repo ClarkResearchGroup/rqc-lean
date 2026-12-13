@@ -1,6 +1,6 @@
-import StrongKDesign.Expander.BlockSweep
+import Architectures.Expander.BlockSweep
 import Architectures.Expander.Quotient
-import StrongKDesign.Expander.Tiles
+import Architectures.Expander.Tiles
 
 /-!
 # A bounded-degree expander as a tree of tiles with block sweeps

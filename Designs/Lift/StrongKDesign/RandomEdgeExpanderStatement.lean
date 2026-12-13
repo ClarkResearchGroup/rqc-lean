@@ -2,12 +2,16 @@ import StrongKDesign.ExpanderSingleLogStatement
 import StrongKDesign.WeakRandomEdgeStatement
 
 /-!
-# Single-log strong `k`-designs from random edges of a bounded-degree expander: statements
+# Single-log strong `k`-designs from random edges of a bounded-degree expander: constants
 
 Note: `Notes/wip/witness/random_edge_expander.md` (Theorem RE′); the Lean form of the argument is section 2 of
 `Notes/wip/witness/random_edge_blueprint.md`. This file imports only Mathlib (through the Statement files
 `StrongKDesign/ExpanderSingleLogStatement.lean`, `StrongKDesign/WeakRandomEdgeStatement.lean` and those they
-import) and is part of the audit surface. The proofs are in `StrongKDesign/RandomEdgeExpanderFree.lean`.
+import) and is part of the audit surface. It holds the model and the constants that the general machinery
+(`StrongKDesign/RandomEdgeExp/`) and the other random-edge statements use. The headline Prop
+`RandomEdgeExpanderKGapAll` and its gate count `reDepthAll` are in
+`Architectures/Expander/RandomEdgeExpanderStatement.lean`; the proof is in
+`Architectures/RandomEdges/RandomEdgeExpanderFree.lean`.
 
 ## The model
 
@@ -21,7 +25,7 @@ non-arithmetic assumption of the headline Prop is `0 < pathGap q k` (`StrongKDes
 ## Constants
 
 With `θ = kTheta 136 ε k`, `tmin = midTmin k θ`, `Λ = arbLam n q k θ`, `κ_J = sleKJ q k`, `C_M = sleCM q k d h Δ`
-(the constant of Theorem M, `ExpanderSingleLogStatement.lean`):
+(the constant of Theorem M, `StrongKDesign/ExpanderSingleLogStatement.lean`):
 * `reAQ = E C_M / 2` and `reAord = E · randTreeC`: per-gate rates of the `Q` and ordinary sectors;
   `reNQ = ⌈(1 + max reAQ reAord) Λ⌉₊`;
 * `reL = n / (lvlS · lvlM)` disjoint families of cells, `reAlvl = 33 κ_J lvlK E / reL`: per-gate rate of one
@@ -31,21 +35,12 @@ With `θ = kTheta 136 ε k`, `tmin = midTmin k θ`, `Λ = arbLam n q k θ`, `κ_
 * for every `n`: `reAreg = 33 κ_J arbKblk E` (region level rate), `reAarb = E max (66 κ_J arbKblk) randTreeC`,
   `reAlvlArb` (the smaller of `reAlvl` and `reAreg` when the cells fit, else `reAreg`),
   `reNarb = ⌈(1 + reAarb) Λ⌉₊ + ⌊k/2⌋ · lvlN reAlvlArb k θ = O(n log² n)`,
-  `reNmid = if SleLarge then min reNstar reNarb else reNarb`, the matching seed accuracy `reEtaMid`, and
-  **`reDepthAll = (k − 1) reT2(min (kEpsTwo 136 ε k) reEtaMid) + (k − 2) reNmid`**.
+  `reNmid = if SleLarge then min reNstar reNarb else reNarb` and the matching seed accuracy `reEtaMid`.
 
-Under the threshold `SleLarge` (the one of `ExpanderGraphKGapS`; it does not involve `h`) the middle count is at
-most `reNstar = O(n log n)`. Numbers (`q = 2`, `k = 3`, `d = 3`, `h = 1/2`, `Δ = 1`, `ε = 0.01`, `E = 3n/2`):
-`SleLarge` from `n = 235 960`; at `n = 10⁶`, `sleCM = 1.63·10³¹`, `reAlvl = 1.38·10⁷`, `lvlN reAlvl = 1.65·10⁸`,
-`reT2 = 2.33·10¹⁰`, `reNarb = 3.0·10¹⁴`, `reDepthAll = 3.0·10¹⁴`. The value `h = 1/2` is for illustration only:
-large graphs of maximum degree 3 have edge expansion at most about `1/3`, random cubic graphs about `0.18`; at
-`h = 0.18`, `sleCM = 4.5·10³¹`, `reT2 = 6.5·10¹⁰`, with `reNarb` and `reDepthAll` unchanged. The single-log count is
-a scaling statement.
+## Main definitions
 
-## Main statements
-
-* `RandomEdgeExpanderKGapAll` (Theorem RE′): for every `n ≥ 2`, `T ≥ reDepthAll` random gates have strong
-  `k`-error `≤ ε`.
+* `reEdges G`, `reE G`, `reW G`: the edges of `G`, their number, the uniform weight on ordered edges.
+* `reNstar`, `reT2`, `reNarb`, `reNmid`, `reEtaMid` and the other `re*` constants.
 
 The variant under `SleLarge` with the gate count `reDepth` (Theorem RE, same order in `n` and `ε`) and its middle
 theorem are in `Misc/StrongKDesign/RandomEdgeExpanderStatement.lean`.
@@ -123,20 +118,6 @@ def reNmid (n q k d E : ℕ) (h Δ θ : ℝ) : ℕ := by
 def reEtaMid (n q k d : ℕ) (Δ θ : ℝ) : ℝ := by
   classical
   exact if SleLarge n q k d Δ θ then min (sleEta n q k d Δ θ) (etaArbP n q k θ) else etaArbP n q k θ
-
-/-- **The gate count of Theorem RE′**: `(k − 1) reT2(ε_L) + (k − 2) reNmid` at `θ = kTheta 136 ε k`, with
-`ε_L = min (kEpsTwo 136 ε k) (reEtaMid … θ)`. -/
-def reDepthAll (n q k d E : ℕ) (h Δ ε : ℝ) : ℕ :=
-  (k - 1) * reT2 n q E h (min (kEpsTwo 136 ε k) (reEtaMid n q k d Δ (kTheta 136 ε k))) +
-    (k - 2) * reNmid n q k d E h Δ (kTheta 136 ε k)
-
-/-- **Theorem RE′ (every `n ≥ 2`).** On a connected graph with max degree `≤ d` and edge expansion `≥ h`,
-`T ≥ reDepthAll` i.i.d. Haar gates on uniformly random ordered edges of the graph have strong `k`-error `≤ ε`. -/
-def RandomEdgeExpanderKGapAll : Prop :=
-  ∀ (n q k d : ℕ) (h ε : ℝ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (T : ℕ),
-    2 ≤ n → 2 ≤ q → 3 ≤ k → 1 ≤ d → 0 < h → 0 < ε → ε ≤ 1 → 0 < pathGap q k →
-    G.Connected → MaxDegLe G d → EdgeExpansionGe G h →
-    reDepthAll n q k d (reE G) h (pathGap q k) ε ≤ T → SErrLe (iidLawW n q (reW G) T) k ε
 
 end StrongKDesign
 

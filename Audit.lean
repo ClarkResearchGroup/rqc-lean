@@ -1258,7 +1258,7 @@ carry a `#print axioms` line in its own file, plus the PcgLean headline theorems
 #print axioms StrongKDesign.completeKDesignLogGap
 
 -- StrongKDesign expanders, one logarithm in n, arbitrary window schedules (cells; statements in
--- ExpanderSingleLogStatement.lean)
+-- Architectures/Expander/ExpanderSingleLogStatement.lean)
 #print axioms StrongKDesign.latIndepCE_latPair
 #print axioms StrongKDesign.Drel_leaf_le
 #print axioms StrongKDesign.sum_good_jq_le
@@ -1272,7 +1272,8 @@ carry a `#print axioms` line in its own file, plus the PcgLean headline theorems
 #print axioms StrongKDesign.expanderGraphKGapS
 #print axioms StrongKDesign.expanderGraphKGapAll
 
--- StrongKDesign random edges of an expander, one logarithm in n (statements in RandomEdgeExpanderStatement.lean)
+-- StrongKDesign random edges of an expander, one logarithm in n (statement in
+-- Architectures/Expander/RandomEdgeExpanderStatement.lean)
 #print axioms StrongKDesign.sum_reW_mul
 #print axioms StrongKDesign.reChat_cut_le
 #print axioms StrongKDesign.staticM_reW

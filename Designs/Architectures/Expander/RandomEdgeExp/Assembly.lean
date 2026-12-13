@@ -1,4 +1,5 @@
 import Architectures.RandomEdges.RandomEdgeExp.ArbMiddle
+import Architectures.Expander.RandomEdgeExpanderStatement
 import StrongKDesign.RandomEdgeExp.SandwichW
 import StrongKDesign.RandomEdgeExp.IntervalW
 import StrongKDesign.RandomEdgeExp.IidK2W

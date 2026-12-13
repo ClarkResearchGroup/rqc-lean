@@ -569,6 +569,35 @@ files: `unifW`, `iidLaw` (`StrongKDesign.AllToAllStatement`; random-edge and sta
 `Nwit`, `etaWit`, `witLarge` (`StrongKDesign.AllToAllWitnessStatement`; `Witness/*`, `MiddleArbPinchConst`, the star
 statement).
 
+#### 10.2.5 Expanders and the complete graph (stage 6)
+
+Whole modules moved (rows as above; `ExpanderLogStatement` lost the declarations listed below):
+
+| old module | new module |
+|---|---|
+| `StrongKDesign.ExpanderLogStatement` | `Architectures.Expander.ExpanderLogStatement` |
+| `StrongKDesign.Expander.WinStatement` | `Architectures.Expander.WinStatement` |
+| `StrongKDesign.Expander.TileDefs` | `Architectures.Expander.TileDefs` |
+| `StrongKDesign.Expander.Tiles` | `Architectures.Expander.Tiles` |
+| `StrongKDesign.Expander.BlockSweep` | `Architectures.Expander.BlockSweep` |
+
+Declarations split out (all in namespace `StrongKDesign`):
+
+| declarations | old module | new module |
+|---|---|---|
+| `MaxDegLe`, `EdgeExpansionGe` | `StrongKDesign.ExpanderLogStatement` | `StrongKDesign.ExpanderDefs` (new core Statement file, Mathlib-only) |
+| `knMatchLayers`, `knSeedDepth`, `knDepth`, `CompleteKDesignLogGap` | `StrongKDesign.ExpanderLogStatement` | `Architectures.CompleteGraph.CompleteLogStatement` (Statement file) |
+| `isMatchingLayer_top`, `flatten_pathPair`, `mem_pathPair`, `completeKDesignLogGap` | `StrongKDesign.ExpanderLogProof` (already `Architectures.Expander.ExpanderLogProof`) | `Architectures.CompleteGraph.CompleteLogProof` |
+| `sleRstar`, `sleRmid`, `MiddleGraphGapS`, `ExpanderGraphKGapS`, `ExpanderGraphKGapAll` | `StrongKDesign.ExpanderSingleLogStatement` | `Architectures.Expander.ExpanderSingleLogStatement` (Statement file) |
+| `reDepthAll`, `RandomEdgeExpanderKGapAll` | `StrongKDesign.RandomEdgeExpanderStatement` | `Architectures.Expander.RandomEdgeExpanderStatement` (Statement file) |
+
+The core files `StrongKDesign.ExpanderSingleLogStatement` (`GraphWin`, `sleWallH`, `SleLarge`, the other `sle*`
+constants; `Cells/*`, `RandomEdgeExp/*`), `StrongKDesign.ExpanderSingleLogConst` (bounds on the `sle*` constants;
+`Cells/TheoremM`, `RandomEdgeExp/Const`) and `StrongKDesign.RandomEdgeExpanderStatement` (`reEdges`, `reE`, `reW`,
+the other `re*` constants; `RandomEdgeExp/*`, the star and random-edge-graph statements) keep their names and the
+definitions that the general machinery uses. `StrongKDesign.Expander.{Sweep, Coloring, WallMatching}` stay in `Lift`:
+`Cells/GraphWindow` and `Cells/BlocksToGates` import them.
+
 ### 10.3 Modules moved into `Misc`
 
 Every module moved into `Misc/` is renamed `X` -> `Misc.X`, where `X` is the old module name; the file is `Misc/<Lib>/<Path>.lean` instead of `<Group>/<Lib>/<Path>.lean`. The library folders concerned:

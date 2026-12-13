@@ -2,7 +2,7 @@ import StrongKDesign.BlockMiddle.Middle
 import StrongKDesign.BlockMiddle.LocalTv
 import StrongKDesign.BlockMiddle.Parallel
 import StrongKDesign.BlockMiddle.GlueChain
-import StrongKDesign.ExpanderLogStatement
+import Architectures.Expander.ExpanderLogStatement
 import StrongKDesign.NoOS
 
 /-!

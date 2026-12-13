@@ -43,12 +43,10 @@ import StrongKDesign.Cells.TheoremM
 import StrongKDesign.Cells.Transport
 import StrongKDesign.Cells.Witness
 import StrongKDesign.Defs
-import StrongKDesign.Expander.BlockSweep
 import StrongKDesign.Expander.Coloring
 import StrongKDesign.Expander.Sweep
-import StrongKDesign.Expander.TileDefs
-import StrongKDesign.Expander.Tiles
 import StrongKDesign.Expander.WallMatching
+import StrongKDesign.ExpanderDefs
 import StrongKDesign.ExpanderSingleLogConst
 import StrongKDesign.ExpanderSingleLogStatement
 import StrongKDesign.Hyp

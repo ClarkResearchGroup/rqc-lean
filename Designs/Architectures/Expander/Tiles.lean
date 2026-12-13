@@ -1,4 +1,4 @@
-import StrongKDesign.Expander.TileDefs
+import Architectures.Expander.TileDefs
 import RqcLean.Graph.TreeListing
 
 /-!

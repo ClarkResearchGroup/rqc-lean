@@ -4,7 +4,7 @@ import Mathlib
 # Win's bounded-degree spanning tree criterion: statement
 
 This file imports only Mathlib and is part of the audit surface of the expander headline
-(`StrongKDesign/ExpanderLogStatement.lean`). It states, as a proposition, the theorem of S. Win (Graphs Combin. 5
+(`Architectures/Expander/ExpanderLogStatement.lean`). It states, as a proposition, the theorem of S. Win (Graphs Combin. 5
 (1989) 201–205; new proof by Ellingham and Zha, J. Graph Theory 33 (2000)): a connected graph `H` such that deleting
 any vertex set `S` leaves at most `(R − 2)|S| + 2` components has a spanning tree of maximum degree at most `R`.
 It is used, as a hypothesis, to cut a bounded-degree expander into a tree of tiles of bounded degree (Lemma 2.1 of
