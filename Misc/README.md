@@ -21,7 +21,7 @@ result goes here; constants alone do not keep a result in the main line.
 |---|---|---|
 | `NewEigenvalues/` (whole library) | Spectral facts about the moment operator of the 3-site, q = 2 brickwork (positivity, beta integrals, arcsine law, kernels) | Side project; the main theorems of its note are not formalized; nothing imports it |
 | `PcgLean/` (whole library) | L^p → L² bound for the perfect-matching ensemble on a ring (`PCG.thm11`, conditional on Conjecture A; `PCG.thm11_q2`, unconditional at q = 2 by a checked certificate) | Side project from an outside line of work; not connected to the rest |
-| `BrickworkGap/Staircase/` | Parts of Section 3 of arXiv 2411.13739 (staircase eigenvalue bound) | Unfinished: Lemma 17 and Theorem 19 are not assembled |
+| `BrickworkGap/Staircase/` | Parts of Section 3 of arXiv 2411.13739 (staircase eigenvalue bound) | Unfinished: Lemma 17 and Theorem 19 are not assembled. `Blocks.lean` does not compile (it was never built before the move: nothing imported it) and is left out of the `Misc` umbrella |
 | `BrauerLevels/SmallQ/` | Structural and no-go results for q < t (no block-adapted basis) | Side results; the main Brauer-level theorems do not use them |
 | `BlockEquilibration/WallCost*` | Wall-cost refinement of the relative-error window bound, explicit brickwork and hypercube ratios, counterexamples on gate order | Refinement nothing downstream uses |
 | `StrongDesign/Theorem4*` | Strong 2-design depth for g-windows (`StrongDesign.theorem4`) | Beaten by `TheoremW` / `StrongDesignBoundedDegree`. The Prop `Theorem4` is still stated in `SecondMoment/StrongDesign/DepthStatement.lean` |
