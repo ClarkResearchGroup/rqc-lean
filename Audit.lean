@@ -1,3 +1,4 @@
+import Architectures
 import ExactEntropy
 import EntropyRates
 import Noisy

@@ -1,12 +1,13 @@
+import Architectures
 import ExactEntropy
 import EntropyRates
 import Noisy
 import StrongKDesign.BrickworkFree
-import StrongKDesign.Annealed.Assembly
-import StrongKDesign.Witness.Assembly
+import Architectures.AllToAll.Annealed.Assembly
+import Architectures.AllToAll.Witness.Assembly
 import StrongKDesign.ArbGapPinchFree
-import StrongKDesign.ExpanderSingleLogFree
-import StrongKDesign.RandomEdgeExpanderFree
+import Architectures.Expander.ExpanderSingleLogFree
+import Architectures.RandomEdges.RandomEdgeExpanderFree
 
 /-!
 # Headline audit: the 52 headline theorems

@@ -11,7 +11,7 @@ result goes here; constants alone do not keep a result in the main line.
   `Misc.<Lib>.<Path>`. Namespaces and declaration names did not change.
 - `lake build Misc` builds everything here (not a default target). `lake build MiscAudit` prints the axioms of the
   results here; those `#print axioms` lines were moved out of `Audit.lean`, `HeadlineAudit.lean` and
-  `SecondMoment/BlockEquilibrationAudit.lean`.
+  `Designs/K2/BlockEquilibrationAudit.lean`.
 - Files here may import the main line; nothing outside `Misc/` imports `Misc`.
 - Statement files that moved here are no longer part of the audit surface of the main line.
 
@@ -24,7 +24,7 @@ result goes here; constants alone do not keep a result in the main line.
 | `BrickworkGap/Staircase/` | Parts of Section 3 of arXiv 2411.13739 (staircase eigenvalue bound) | Unfinished: Lemma 17 and Theorem 19 are not assembled. `Blocks.lean` does not compile (it was never built before the move: nothing imported it) and is left out of the `Misc` umbrella |
 | `BrauerLevels/SmallQ/` | Structural and no-go results for q < t (no block-adapted basis) | Side results; the main Brauer-level theorems do not use them |
 | `BlockEquilibration/WallCost*` | Wall-cost refinement of the relative-error window bound, explicit brickwork and hypercube ratios, counterexamples on gate order | Refinement nothing downstream uses |
-| `StrongDesign/Theorem4*` | Strong 2-design depth for g-windows (`StrongDesign.theorem4`) | Beaten by `TheoremW` / `StrongDesignBoundedDegree`. The Prop `Theorem4` is still stated in `SecondMoment/StrongDesign/DepthStatement.lean` |
+| `StrongDesign/Theorem4*` | Strong 2-design depth for g-windows (`StrongDesign.theorem4`) | Beaten by `TheoremW` / `StrongDesignBoundedDegree`. The Prop `Theorem4` is still stated in `Designs/K2/StrongDesign/DepthStatement.lean` |
 | `StrongKDesign/LargeQ{Proof,Arith}` | Strong k-designs for q ≥ 8k(k−1), forward-only or backward-only queries | Assumes an unproved relative-design hypothesis (`LargeQSandwich`) |
 | `StrongKDesign/RandomLayer/` | All-to-all strong k-design, first route (`allToAllKDesignGap`, depth ~ n log³n · Λ²) | Beaten in n by `AllToAllKDesignAnnealed` (n log² n) and `AllToAllKDesignWitness` (n log n). It keeps a better ε-dependence only for ε ≲ exp(−10⁶ n log³ n) |
 | `StrongKDesign/ArbGap{Statement,Free,RouteStatement,RouteFree}` | General-architecture and row statements with middle counts `Narb` and `NarbR` (`ArbWindowsKGap(R)`, `PathRowKGap(R)`, `ExpanderRowKGap(R)`, `PathStairKGap(R)`, `PathBrickKGap(R)`) | `NarbP` (`ArbGapPinchStatement.lean`) is better in k on the log²n term with the same order in n, ε |
@@ -36,7 +36,7 @@ result goes here; constants alone do not keep a result in the main line.
 ## Superseded results still in the main line
 
 Some superseded statements could not move because their Statement files hold definitions that main-line results
-use; moving them means splitting protected Statement files (pending owner decision). Among them: `AllToAllKDesignGap`
+use; moving them means splitting protected Statement files (pending owner decision). The Statement files named below are in `Designs/Lift/StrongKDesign/` (`AllToAllStatement`, `WeakStatement`, `WeakLogStatement`, `RandomEdgeExpanderStatement`, `Rows/Statement`) and `Designs/K2/StrongDesign/` (`DepthStatement`, `GridStatement`, `RandomEdgeStatement`). Among them: `AllToAllKDesignGap`
 (`AllToAllStatement.lean`), `WeakGSweepGap`, `WeakBrickworkSweepsGap` (`WeakStatement.lean`), `WeakGSweepLogGap`
 (`WeakLogStatement.lean`), `RandomEdgeExpanderKGapS` (`RandomEdgeExpanderStatement.lean`), the row Props of
 `Rows/Statement.lean`, `Theorem4`, `Theorem3b`, `Corollary3b` (`StrongDesign/DepthStatement.lean`), the 2D grid

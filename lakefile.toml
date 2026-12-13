@@ -1,12 +1,12 @@
 name = "rqc_lean"
-defaultTargets = ["RqcLean", "ExactEntropy", "EntropyRates", "Noisy", "BrickworkGap", "BrauerLevels", "StrongDesign", "StrongKDesign"]
+defaultTargets = ["RqcLean", "ExactEntropy", "EntropyRates", "Noisy", "BrickworkGap", "BrauerLevels", "StrongDesign", "StrongKDesign", "Architectures"]
 
 # NOTE: ExactEntropy was developed against Lean 4.34.0-rc2 / Mathlib 403547f,
 # PcgLean (now under `Misc/`) against Mathlib v4.34.0. Unified here on the ExactEntropy pin; the libraries
 # build against it (checked since 2026-10-19). `lean-toolchain` must match the Mathlib revision.
-# Libraries are grouped by line of work: core `RqcLean/`, then `Monitored/`, `SecondMoment/`, `HigherMoment/`.
+# Libraries are grouped by line of work: core `RqcLean/`, then `Monitored/`, `Designs/` (`K2/`, `Lift/`, `Architectures/`; import order K2 <- Lift <- Architectures), `HigherMoment/`.
 # `Misc/` is the uncategorized bin (superseded results, side projects such as the former PcgLean and NewEigenvalues libraries).
-# Each group folder is a `srcDir`, so module names do not include the group (`import ExactEntropy`, not `Monitored.ExactEntropy`).
+# Each library's `srcDir` is its group folder (`Designs/K2`, `Designs/Lift`, `Designs`, ...), so module names do not include the group (`import ExactEntropy`, not `Monitored.ExactEntropy`).
 
 [[require]]
 name = "mathlib"
@@ -41,28 +41,28 @@ srcDir = "HigherMoment"
 name = "BrauerLevels"
 srcDir = "HigherMoment"
 
-# Note "Strong additive-error 2-designs" (SecondMoment/StrongDesign/note/strong_additive.md, depth_proofs.md).
+# Note "Strong additive-error 2-designs" (Designs/K2/StrongDesign/note/strong_additive.md, depth_proofs.md).
 [[lean_lib]]
 name = "StrongDesign"
-srcDir = "SecondMoment"
+srcDir = "Designs/K2"
 
 # Strong k-designs for k > 2 (Notes/02_12_strong_designs_brickwork_arbitrary.tex, plan Notes/plans/ANALYSIS.md 4(a)).
 # Builds on StrongDesign. TEX Prop 6 is proved; TEX Thm 7 is a hypothesis for general architectures
 # (`StrongKDesign/Hyp.lean`) and proved for brickwork up to the path gap (`StrongKDesign/BrickworkGapStatement.lean`).
 [[lean_lib]]
 name = "StrongKDesign"
-srcDir = "HigherMoment"
+srcDir = "Designs/Lift"
 
 # Side project, not on the main line of the repo: relative-error equilibration in connected blocks.
 # Not a default target: `lake build BlockEquilibration` (built anyway as a dependency of StrongDesign).
 [[lean_lib]]
 name = "BlockEquilibration"
-srcDir = "SecondMoment"
+srcDir = "Designs/K2"
 roots = ["BlockEquilibration"]
 
 [[lean_lib]]
 name = "BlockEquilibrationAudit"
-srcDir = "SecondMoment"
+srcDir = "Designs/K2"
 roots = ["BlockEquilibrationAudit"]
 
 # Prints the axioms of every project theorem (see `Audit.lean`). Not a default target: `lake build Audit`.
@@ -74,6 +74,12 @@ name = "Audit"
 # Not a default target: `lake build HeadlineAudit`.
 [[lean_lib]]
 name = "HeadlineAudit"
+
+# Corollaries of the k = 2 results and of the lift for specific architectures (all-to-all, star, expanders,
+# complete graph, matchings, random edges). Modules `Architectures.<Arch>.<...>` in `Designs/Architectures/`.
+[[lean_lib]]
+name = "Architectures"
+srcDir = "Designs"
 
 # Results kept but not on the main line: superseded by an asymptotically better result, special cases,
 # side projects (`Misc/README.md`). Module names are `Misc.<original module>`; namespaces are unchanged.

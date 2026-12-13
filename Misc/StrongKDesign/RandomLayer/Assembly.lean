@@ -2,7 +2,7 @@ import Misc.StrongKDesign.AllToAllStatement
 import Misc.StrongKDesign.RandomLayer.Mix
 import Misc.StrongKDesign.RandomLayer.Product
 import Misc.StrongKDesign.RandomLayer.Window
-import StrongKDesign.RandomLayer.QuenchedK2
+import Architectures.AllToAll.RandomLayer.QuenchedK2
 import StrongKDesign.MiddleArbFree
 import StrongKDesign.MiddleArbConst
 import StrongKDesign.NoOS

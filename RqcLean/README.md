@@ -20,7 +20,7 @@ Euler-Maclaurin expansion, the determinant floor, the Chebyshev split, the Schur
 perturbation estimates and the confluent weights are in `Monitored/ExactEntropy/Tools/`; polynomial matrices and Kraus noise bounds are
 in `Monitored/Noisy/TheoremA/Tools/`; the sweep bound of Eisert's Lemma 4.2, the pairing projectors and twirls of
 Eisert's Lemmas 5.1 and 5.3, and the slice and partial-transpose tools for gap transfer are in
-`HigherMoment/StrongKDesign/Tools/`.
+`Designs/Lift/StrongKDesign/Tools/`.
 
 ```lean
 import RqcLean                      -- everything except RqcLean.Audit

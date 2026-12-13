@@ -1,6 +1,6 @@
 # Renames and moves of modules, namespaces and declarations
 
-Map from old to new module paths, namespaces and declaration names, for old links and imports. Paths are relative to the repository root, except that project libraries now sit in group folders: read `ExactEntropy/X` as `Monitored/ExactEntropy/X`, `PcgLean/X` as `SecondMoment/PcgLean/X`, and so on (see `CLAUDE.md`). Headline theorem names, the namespaces `ExactEntropyStatement`, `NoisyStatement`, `NoisyA`, `PCG`, `Rqc`, and all theorem statements are unchanged. Sections 1 to 6 map the split of the rate notes into the library `EntropyRates` and the renaming of history-named modules; section 7 maps the later moves into the core, section 8 the declarations that changed module.
+Map from old to new module paths, namespaces and declaration names, for old links and imports. Paths are relative to the repository root, except that project libraries now sit in group folders: read `ExactEntropy/X` as `Monitored/ExactEntropy/X`, `PcgLean/X` as `Misc/PcgLean/X`, and so on (see `CLAUDE.md`). Headline theorem names, the namespaces `ExactEntropyStatement`, `NoisyStatement`, `NoisyA`, `PCG`, `Rqc`, and all theorem statements are unchanged. Sections 1 to 6 map the split of the rate notes into the library `EntropyRates` and the renaming of history-named modules; section 7 maps the later moves into the core, section 8 the declarations that changed module.
 
 ## 1. Libraries
 
@@ -352,7 +352,7 @@ Deleted: `Rqc.instCompactSpaceUG`, `Rqc.instNonemptyUG`, `Rqc.instSecondCountabl
 ## 9. Strong k-design tools (2026-12-03)
 
 Machinery that serves only the strong k-design proof left the core for the project folder
-`HigherMoment/StrongKDesign/Tools/` (module names `StrongKDesign.Tools.<Name>`). The moved declarations changed
+`Designs/Lift/StrongKDesign/Tools/` (module names `StrongKDesign.Tools.<Name>`). The moved declarations changed
 namespace from `Rqc` (or `Rqc.Weingarten`) to `StrongKDesign`; their short names are unchanged. Generic helpers of
 the moved files went back to core modules (section 9.2, names and namespace `Rqc` unchanged).
 
@@ -360,13 +360,13 @@ the moved files went back to core modules (section 9.2, names and namespace `Rqc
 
 | old | new |
 |---|---|
-| `RqcLean/Entropy/SweepProduction.lean` (namespace `Rqc`) | `HigherMoment/StrongKDesign/Tools/SweepProduction.lean` (module `StrongKDesign.Tools.SweepProduction`, namespace `StrongKDesign`) |
-| `RqcLean/Entropy/SweepProductionJS.lean` (namespace `Rqc`) | `HigherMoment/StrongKDesign/Tools/SweepProductionJS.lean` (namespace `StrongKDesign`) |
-| `RqcLean/Haar/MixedPairing.lean` (namespace `Rqc.Weingarten`) | `HigherMoment/StrongKDesign/Tools/MixedPairing.lean` (namespace `StrongKDesign`) |
-| `RqcLean/Haar/SlotTwirl.lean` (namespaces `Rqc`, `Rqc.Weingarten`) | `HigherMoment/StrongKDesign/Tools/SlotTwirl.lean` (namespace `StrongKDesign`) |
-| `RqcLean/Haar/MixedDefect.lean` (namespace `Rqc`) | `HigherMoment/StrongKDesign/Tools/MixedDefect.lean` (namespace `StrongKDesign`) |
-| `RqcLean/Entropy/SectorDefect.lean`, sections Lemma 5.3 and `SectorDefectData.pull` | `HigherMoment/StrongKDesign/Tools/SectorDefect.lean` (namespace `StrongKDesign`); the rest stays in `RqcLean/Entropy/SectorDefect.lean` |
-| `RqcLean/Entropy/GapFactor.lean`, slice, conjugation and transfer sections | `HigherMoment/StrongKDesign/Tools/GapSlices.lean` (namespace `StrongKDesign`); the rest stays in `RqcLean/Entropy/GapFactor.lean` |
+| `RqcLean/Entropy/SweepProduction.lean` (namespace `Rqc`) | `Designs/Lift/StrongKDesign/Tools/SweepProduction.lean` (module `StrongKDesign.Tools.SweepProduction`, namespace `StrongKDesign`) |
+| `RqcLean/Entropy/SweepProductionJS.lean` (namespace `Rqc`) | `Designs/Lift/StrongKDesign/Tools/SweepProductionJS.lean` (namespace `StrongKDesign`) |
+| `RqcLean/Haar/MixedPairing.lean` (namespace `Rqc.Weingarten`) | `Designs/Lift/StrongKDesign/Tools/MixedPairing.lean` (namespace `StrongKDesign`) |
+| `RqcLean/Haar/SlotTwirl.lean` (namespaces `Rqc`, `Rqc.Weingarten`) | `Designs/Lift/StrongKDesign/Tools/SlotTwirl.lean` (namespace `StrongKDesign`) |
+| `RqcLean/Haar/MixedDefect.lean` (namespace `Rqc`) | `Designs/Lift/StrongKDesign/Tools/MixedDefect.lean` (namespace `StrongKDesign`) |
+| `RqcLean/Entropy/SectorDefect.lean`, sections Lemma 5.3 and `SectorDefectData.pull` | `Designs/Lift/StrongKDesign/Tools/SectorDefect.lean` (namespace `StrongKDesign`); the rest stays in `RqcLean/Entropy/SectorDefect.lean` |
+| `RqcLean/Entropy/GapFactor.lean`, slice, conjugation and transfer sections | `Designs/Lift/StrongKDesign/Tools/GapSlices.lean` (namespace `StrongKDesign`); the rest stays in `RqcLean/Entropy/GapFactor.lean` |
 | `import RqcLean.Entropy.SweepProductionJS` (`Middle/SweepBrickwork`) | `import StrongKDesign.Tools.SweepProductionJS` |
 | `import RqcLean.Haar.MixedDefect` (`Middle/MixedLemmas`) | `import StrongKDesign.Tools.MixedDefect` |
 | `import RqcLean.Entropy.GapFactor` (`Middle/PathBlockReg`) | `import StrongKDesign.Tools.GapSlices` |
@@ -392,3 +392,80 @@ the moved files went back to core modules (section 9.2, names and namespace `Rqc
 References in the project: `Rqc.sweepState` etc. are now written `sweepState` (inside `namespace StrongKDesign`), and
 `Rqc.Weingarten.pairAlpha`, `Rqc.MReg`, `Rqc.sum_kronecker_right`, ... likewise; the selective `open Rqc (...)` of
 `Middle/PathBlock` and `Middle/PathBlockReg` no longer lists the slice tools.
+
+
+## 10. Designs folder, Architectures library and Misc (2026-12-13)
+
+Namespaces and declaration names did not change anywhere in this section. Paths cited in Lean docstrings and older documents read as in the tables below.
+
+### 10.1 Library folders
+
+| old folder | new folder |
+|---|---|
+| `SecondMoment/BlockEquilibration/`, `SecondMoment/BlockEquilibrationAudit.lean` (+ `BlockEquilibration.lean`) | `Designs/K2/` (srcDir `Designs/K2`; same module names) |
+| `SecondMoment/StrongDesign/` (+ `StrongDesign.lean`) | `Designs/K2/` (srcDir `Designs/K2`; same module names) |
+| `HigherMoment/StrongKDesign/` (+ `StrongKDesign.lean`) | `Designs/Lift/` (srcDir `Designs/Lift`; same module names) |
+| `SecondMoment/PcgLean/`, `HigherMoment/NewEigenvalues/` | `Misc/PcgLean/`, `Misc/NewEigenvalues/` (see 10.3) |
+| `HigherMoment/BrickworkGap/`, `HigherMoment/BrauerLevels/` | unchanged |
+| (new) | `Designs/Architectures/<Arch>/` with root `Designs/Architectures.lean`: library `Architectures`, srcDir `Designs` |
+
+`SecondMoment/` no longer exists. The import order is `K2` <- `Lift` <- `Architectures`; `K2` and `Lift` never import `Architectures`. Many architecture-specific files (brickwork headline statements, grids, random-edge `k = 2` results, all-to-all and expander Statement files) still sit in `K2` and `Lift` because general machinery imports them; a later pass will split them.
+
+### 10.2 Modules moved into `Architectures` (36)
+
+File `<old module as path>.lean` in `Designs/K2/` or `Designs/Lift/` became `Designs/<new module as path>.lean`.
+
+| old module | new module |
+|---|---|
+| `StrongDesign.CutUniform` | `Architectures.AllToAll.CutUniform` |
+| `StrongDesign.MatchingLayer` | `Architectures.Matchings.MatchingLayer` |
+| `StrongDesign.ProofRandomEdgeProfile` | `Architectures.RandomEdges.ProofRandomEdgeProfile` |
+| `StrongDesign.RandomEdgeProfileStatement` | `Architectures.RandomEdges.RandomEdgeProfileStatement` |
+| `StrongDesign.TheoremVMatch` | `Architectures.Matchings.TheoremVMatch` |
+| `StrongKDesign.Annealed.Assembly` | `Architectures.AllToAll.Annealed.Assembly` |
+| `StrongKDesign.Annealed.IidK2` | `Architectures.AllToAll.Annealed.IidK2` |
+| `StrongKDesign.Annealed.MiddleFree` | `Architectures.AllToAll.Annealed.MiddleFree` |
+| `StrongKDesign.Annealed.MixSandwich` | `Architectures.AllToAll.Annealed.MixSandwich` |
+| `StrongKDesign.Annealed.Sectors` | `Architectures.AllToAll.Annealed.Sectors` |
+| `StrongKDesign.Annealed.Step1` | `Architectures.AllToAll.Annealed.Step1` |
+| `StrongKDesign.BlockMiddle.Assembly` | `Architectures.Expander.BlockMiddle.Assembly` |
+| `StrongKDesign.Cells.QSector` | `Architectures.Expander.Cells.QSector` |
+| `StrongKDesign.Complete.PathCover` | `Architectures.CompleteGraph.PathCover` |
+| `StrongKDesign.Complete.RandomMatchings` | `Architectures.Matchings.Complete.RandomMatchings` |
+| `StrongKDesign.Complete.Seed` | `Architectures.CompleteGraph.Seed` |
+| `StrongKDesign.Expander.Quotient` | `Architectures.Expander.Quotient` |
+| `StrongKDesign.Expander.TileTree` | `Architectures.Expander.TileTree` |
+| `StrongKDesign.ExpanderLogProof` | `Architectures.Expander.ExpanderLogProof` |
+| `StrongKDesign.ExpanderSingleLog` | `Architectures.Expander.ExpanderSingleLog` |
+| `StrongKDesign.ExpanderSingleLogFree` | `Architectures.Expander.ExpanderSingleLogFree` |
+| `StrongKDesign.RandomEdge.Headline` | `Architectures.RandomEdges.RandomEdge.Headline` |
+| `StrongKDesign.RandomEdgeExp.AnyGraph` | `Architectures.RandomEdges.RandomEdgeExp.AnyGraph` |
+| `StrongKDesign.RandomEdgeExp.ArbMiddle` | `Architectures.RandomEdges.RandomEdgeExp.ArbMiddle` |
+| `StrongKDesign.RandomEdgeExp.ArbQSectorW` | `Architectures.RandomEdges.RandomEdgeExp.ArbQSectorW` |
+| `StrongKDesign.RandomEdgeExp.Assembly` | `Architectures.Expander.RandomEdgeExp.Assembly` |
+| `StrongKDesign.RandomEdgeExp.Middle` | `Architectures.Expander.RandomEdgeExp.Middle` |
+| `StrongKDesign.RandomEdgeExp.QSectorW` | `Architectures.Expander.RandomEdgeExp.QSectorW` |
+| `StrongKDesign.RandomEdgeExpanderFree` | `Architectures.RandomEdges.RandomEdgeExpanderFree` |
+| `StrongKDesign.RandomEdgeGraphFree` | `Architectures.RandomEdges.RandomEdgeGraphFree` |
+| `StrongKDesign.RandomEdgeGraphStatement` | `Architectures.RandomEdges.RandomEdgeGraphStatement` |
+| `StrongKDesign.RandomLayer.QuenchedK2` | `Architectures.AllToAll.RandomLayer.QuenchedK2` |
+| `StrongKDesign.Star.Compare` | `Architectures.Star.Compare` |
+| `StrongKDesign.StarFree` | `Architectures.Star.StarFree` |
+| `StrongKDesign.StarStatement` | `Architectures.Star.StarStatement` |
+| `StrongKDesign.Witness.Assembly` | `Architectures.AllToAll.Witness.Assembly` |
+
+### 10.3 Modules moved into `Misc`
+
+Every module moved into `Misc/` is renamed `X` -> `Misc.X`, where `X` is the old module name; the file is `Misc/<Lib>/<Path>.lean` instead of `<Group>/<Lib>/<Path>.lean`. The library folders concerned:
+
+| old group and library | new folder |
+|---|---|
+| `SecondMoment/BlockEquilibration/` (module `BlockEquilibration.X`) | `Misc/BlockEquilibration/` (`Misc.BlockEquilibration.X`) |
+| `SecondMoment/StrongDesign/` (`StrongDesign.X`) | `Misc/StrongDesign/` |
+| `SecondMoment/PcgLean/`, root `SecondMoment/PcgLean.lean` (`PcgLean.X`) | `Misc/PcgLean/`, `Misc/PcgLean.lean` |
+| `HigherMoment/StrongKDesign/` (`StrongKDesign.X`) | `Misc/StrongKDesign/` |
+| `HigherMoment/BrickworkGap/`, `HigherMoment/BrauerLevels/` | `Misc/BrickworkGap/`, `Misc/BrauerLevels/` |
+| `HigherMoment/NewEigenvalues/`, root `HigherMoment/NewEigenvalues.lean` | `Misc/NewEigenvalues/`, `Misc/NewEigenvalues.lean` |
+| `Monitored/ExactEntropy/`, `Monitored/EntropyRates/`, `Monitored/Noisy/` | `Misc/ExactEntropy/`, `Misc/EntropyRates/`, `Misc/Noisy/` |
+
+The files concerned are listed in [Misc/README.md](../Misc/README.md). A `Misc.StrongKDesign.X` module is not an `Architectures` module: the two moves (10.2 and this one) are different sets of files.

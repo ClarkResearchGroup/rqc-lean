@@ -1,5 +1,5 @@
 import Misc.StrongKDesign.RandomEdgeExpanderStatement
-import StrongKDesign.RandomEdgeExp.Assembly
+import Architectures.Expander.RandomEdgeExp.Assembly
 
 /-!
 # Strong `k`-designs from random edges of an expander under `SleLarge`: assembly of Theorem RE

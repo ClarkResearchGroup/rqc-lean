@@ -1,6 +1,6 @@
 import Misc.StrongDesign.PropR
 import StrongDesign.Annealed
-import StrongDesign.CutUniform
+import Architectures.AllToAll.CutUniform
 
 /-!
 # K1: the complete graph with uniformly sampled ordered pairs
