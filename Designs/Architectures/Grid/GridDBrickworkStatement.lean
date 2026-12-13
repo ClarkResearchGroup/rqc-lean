@@ -1,4 +1,4 @@
-import StrongDesign.GridDStatement
+import StrongDesign.Brickwork.GridDStatement
 
 /-!
 # Explicit depth bound for brickwork on a `D`-dimensional grid: statements

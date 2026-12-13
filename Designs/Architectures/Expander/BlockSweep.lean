@@ -1,5 +1,5 @@
 import Architectures.Expander.TileDefs
-import StrongKDesign.Expander.Coloring
+import StrongKDesign.Graph.Expander.Coloring
 import StrongKDesign.BlockMiddle.Defs
 
 /-!

@@ -1,7 +1,7 @@
 import Architectures.Star.StarStatement
-import StrongKDesign.Witness.Dom
+import StrongKDesign.RandomEdge.Witness.Dom
 import StrongKDesign.Middle.ArbBlock
-import StrongKDesign.RandomEdgeExp.Graph
+import StrongKDesign.RandomEdge.Exp.Graph
 
 /-!
 # The star against the complete graph

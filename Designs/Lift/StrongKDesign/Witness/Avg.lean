@@ -1,5 +1,5 @@
 import StrongKDesign.Witness.PosDrel
-import StrongKDesign.Annealed.Engine
+import StrongKDesign.RandomEdge.Annealed.Engine
 
 /-!
 # Averaging pairs of positions over all virtual orders, and the reversed order

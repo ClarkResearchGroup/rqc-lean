@@ -1,6 +1,6 @@
-import StrongKDesign.RandomEdgeExp.BadWeightW
-import StrongKDesign.RandomEdgeExp.Static
-import StrongKDesign.RandomEdgeExp.Const
+import StrongKDesign.RandomEdge.Exp.BadWeightW
+import StrongKDesign.RandomEdge.Exp.Static
+import StrongKDesign.RandomEdge.Exp.Const
 import StrongKDesign.Middle.VPathExists
 
 /-!

@@ -613,3 +613,86 @@ Every module moved into `Misc/` is renamed `X` -> `Misc.X`, where `X` is the old
 | `Monitored/ExactEntropy/`, `Monitored/EntropyRates/`, `Monitored/Noisy/` | `Misc/ExactEntropy/`, `Misc/EntropyRates/`, `Misc/Noisy/` |
 
 The files concerned are listed in [Misc/README.md](../Misc/README.md). A `Misc.StrongKDesign.X` module is not an `Architectures` module: the two moves (10.2 and this one) are different sets of files.
+
+### 10.4 Subfolders by model and architecture (2026-12-13)
+
+Inside `Designs/K2` (libraries `StrongDesign`, `BlockEquilibration`) and `Designs/Lift` (`StrongKDesign`), random-edge-model files moved into `RandomEdge/` subfolders, brickwork-specific lemmas into `Brickwork/` and graph-window and expander machinery into `Graph/` (`Lift`). Files used by both models stay at the top level. Namespaces and declaration names did not change. The file of a module is `<srcDir>/<module with dots as slashes>.lean`, with srcDir `Designs/K2` for `StrongDesign` and `BlockEquilibration` and `Designs/Lift` for `StrongKDesign` (76 modules).
+
+| old module | new module |
+|---|---|
+| `StrongDesign.RandomEdgeStatement` | `StrongDesign.RandomEdge.Statement` |
+| `StrongDesign.RandomStrongStatement` | `StrongDesign.RandomEdge.StrongStatement` |
+| `StrongDesign.RandomEdgeVolStatement` | `StrongDesign.RandomEdge.VolStatement` |
+| `StrongDesign.ProofRandomEdge` | `StrongDesign.RandomEdge.Proof` |
+| `StrongDesign.ProofRandomEdgeVol` | `StrongDesign.RandomEdge.ProofVol` |
+| `StrongDesign.ProofRandomStrong` | `StrongDesign.RandomEdge.ProofStrong` |
+| `StrongDesign.Annealed` | `StrongDesign.RandomEdge.Annealed` |
+| `StrongDesign.AnnealedLyap` | `StrongDesign.RandomEdge.AnnealedLyap` |
+| `StrongDesign.RandomSame` | `StrongDesign.RandomEdge.Same` |
+| `StrongDesign.TheoremU` | `StrongDesign.RandomEdge.TheoremU` |
+| `StrongDesign.LemmaBb` | `StrongDesign.RandomEdge.LemmaBb` |
+| `StrongDesign.GridDStatement` | `StrongDesign.Brickwork.GridDStatement` |
+| `StrongDesign.GridDAdj` | `StrongDesign.Brickwork.GridDAdj` |
+| `StrongDesign.GridDBrick` | `StrongDesign.Brickwork.GridDBrick` |
+| `BlockEquilibration.RandomEdgeStatement` | `BlockEquilibration.RandomEdge.Statement` |
+| `StrongKDesign.AllToAllStatement` | `StrongKDesign.RandomEdge.AllToAllStatement` |
+| `StrongKDesign.AllToAllAnnealedStatement` | `StrongKDesign.RandomEdge.AllToAllAnnealedStatement` |
+| `StrongKDesign.AllToAllWitnessStatement` | `StrongKDesign.RandomEdge.AllToAllWitnessStatement` |
+| `StrongKDesign.WeakRandomEdgeStatement` | `StrongKDesign.RandomEdge.WeakStatement` |
+| `StrongKDesign.RandomEdgeExpanderStatement` | `StrongKDesign.RandomEdge.ExpanderStatement` |
+| `StrongKDesign.ExpanderDefs` | `StrongKDesign.Graph.ExpanderDefs` |
+| `StrongKDesign.ExpanderSingleLogStatement` | `StrongKDesign.Graph.ExpanderSingleLogStatement` |
+| `StrongKDesign.ExpanderSingleLogConst` | `StrongKDesign.Graph.ExpanderSingleLogConst` |
+| `StrongKDesign.Rows.Expander` | `StrongKDesign.Graph.Rows.Expander` |
+| `StrongKDesign.Rows.Brick` | `StrongKDesign.Brickwork.Rows.Brick` |
+| `StrongKDesign.Middle.Snake` | `StrongKDesign.Brickwork.Middle.Snake` |
+| `StrongKDesign.Middle.Cor45` | `StrongKDesign.Brickwork.Middle.Cor45` |
+| `StrongKDesign.Middle.ReductionBrick` | `StrongKDesign.Brickwork.Middle.Reduction` |
+| `StrongKDesign.Middle.OrdinaryLog` | `StrongKDesign.Brickwork.Middle.OrdinaryLog` |
+| `StrongKDesign.RandomEdge.PathFactor` | `StrongKDesign.Middle.PathFactor` |
+| `StrongKDesign.Annealed.Base` | `StrongKDesign.RandomEdge.Annealed.Base` |
+| `StrongKDesign.Annealed.Chan` | `StrongKDesign.RandomEdge.Annealed.Chan` |
+| `StrongKDesign.Annealed.Const` | `StrongKDesign.RandomEdge.Annealed.Const` |
+| `StrongKDesign.Annealed.Engine` | `StrongKDesign.RandomEdge.Annealed.Engine` |
+| `StrongKDesign.Annealed.IidInterval` | `StrongKDesign.RandomEdge.Annealed.IidInterval` |
+| `StrongKDesign.Annealed.Ordinary` | `StrongKDesign.RandomEdge.Annealed.Ordinary` |
+| `StrongKDesign.Annealed.QSector` | `StrongKDesign.RandomEdge.Annealed.QSector` |
+| `StrongKDesign.Annealed.SchedDist` | `StrongKDesign.RandomEdge.Annealed.SchedDist` |
+| `StrongKDesign.Annealed.Weight` | `StrongKDesign.RandomEdge.Annealed.Weight` |
+| `StrongKDesign.Witness.Dom` | `StrongKDesign.RandomEdge.Witness.Dom` |
+| `StrongKDesign.Witness.DomSectors` | `StrongKDesign.RandomEdge.Witness.DomSectors` |
+| `StrongKDesign.Witness.PairWeightW` | `StrongKDesign.RandomEdge.Witness.PairWeightW` |
+| `StrongKDesign.Witness.QSectorW` | `StrongKDesign.RandomEdge.Witness.QSectorW` |
+| `StrongKDesign.Cells.BadWeight` | `StrongKDesign.Graph.Cells.BadWeight` |
+| `StrongKDesign.Cells.BlocksToGates` | `StrongKDesign.Graph.Cells.BlocksToGates` |
+| `StrongKDesign.Cells.CellTwirl` | `StrongKDesign.Graph.Cells.CellTwirl` |
+| `StrongKDesign.Cells.Congestion` | `StrongKDesign.Graph.Cells.Congestion` |
+| `StrongKDesign.Cells.Defs` | `StrongKDesign.Graph.Cells.Defs` |
+| `StrongKDesign.Cells.Expansion` | `StrongKDesign.Graph.Cells.Expansion` |
+| `StrongKDesign.Cells.Gluing` | `StrongKDesign.Graph.Cells.Gluing` |
+| `StrongKDesign.Cells.GraphWindow` | `StrongKDesign.Graph.Cells.GraphWindow` |
+| `StrongKDesign.Cells.LeafBound` | `StrongKDesign.Graph.Cells.LeafBound` |
+| `StrongKDesign.Cells.LeafCE` | `StrongKDesign.Graph.Cells.LeafCE` |
+| `StrongKDesign.Cells.PairWeightGen` | `StrongKDesign.Graph.Cells.PairWeightGen` |
+| `StrongKDesign.Cells.Route` | `StrongKDesign.Graph.Cells.Route` |
+| `StrongKDesign.Cells.TheoremM` | `StrongKDesign.Graph.Cells.TheoremM` |
+| `StrongKDesign.Cells.Transport` | `StrongKDesign.Graph.Cells.Transport` |
+| `StrongKDesign.Cells.Witness` | `StrongKDesign.Graph.Cells.Witness` |
+| `StrongKDesign.Expander.Coloring` | `StrongKDesign.Graph.Expander.Coloring` |
+| `StrongKDesign.Expander.Sweep` | `StrongKDesign.Graph.Expander.Sweep` |
+| `StrongKDesign.Expander.WallMatching` | `StrongKDesign.Graph.Expander.WallMatching` |
+| `StrongKDesign.RandomEdgeExp.ArbLevelsW` | `StrongKDesign.RandomEdge.Exp.ArbLevelsW` |
+| `StrongKDesign.RandomEdgeExp.ArbWeightW` | `StrongKDesign.RandomEdge.Exp.ArbWeightW` |
+| `StrongKDesign.RandomEdgeExp.BadWeightW` | `StrongKDesign.RandomEdge.Exp.BadWeightW` |
+| `StrongKDesign.RandomEdgeExp.Base` | `StrongKDesign.RandomEdge.Exp.Base` |
+| `StrongKDesign.RandomEdgeExp.Const` | `StrongKDesign.RandomEdge.Exp.Const` |
+| `StrongKDesign.RandomEdgeExp.Graph` | `StrongKDesign.RandomEdge.Exp.Graph` |
+| `StrongKDesign.RandomEdgeExp.IidK2W` | `StrongKDesign.RandomEdge.Exp.IidK2W` |
+| `StrongKDesign.RandomEdgeExp.IntervalW` | `StrongKDesign.RandomEdge.Exp.IntervalW` |
+| `StrongKDesign.RandomEdgeExp.LevelsW` | `StrongKDesign.RandomEdge.Exp.LevelsW` |
+| `StrongKDesign.RandomEdgeExp.SandwichW` | `StrongKDesign.RandomEdge.Exp.SandwichW` |
+| `StrongKDesign.RandomEdgeExp.SchedW` | `StrongKDesign.RandomEdge.Exp.SchedW` |
+| `StrongKDesign.RandomEdgeExp.SectorsW` | `StrongKDesign.RandomEdge.Exp.SectorsW` |
+| `StrongKDesign.RandomEdgeExp.Static` | `StrongKDesign.RandomEdge.Exp.Static` |
+| `StrongKDesign.RandomEdgeExp.Step1W` | `StrongKDesign.RandomEdge.Exp.Step1W` |
+| `StrongKDesign.RandomEdgeExp.WeightW` | `StrongKDesign.RandomEdge.Exp.WeightW` |

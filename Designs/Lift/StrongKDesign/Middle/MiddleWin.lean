@@ -1,6 +1,6 @@
 import StrongKDesign.Middle.ArbLevels
 import StrongKDesign.Middle.ArbOrdinary
-import StrongKDesign.Rows.Brick
+import StrongKDesign.Brickwork.Rows.Brick
 import StrongKDesign.LadderLemmas
 
 /-!

@@ -1,7 +1,7 @@
 import StrongDesign.StrongStatement
 import StrongDesign.BlockFreeStatement
 import StrongDesign.TheoremVStatement
-import StrongDesign.RandomStrongStatement
+import StrongDesign.RandomEdge.StrongStatement
 
 /-!
 # Measurable error of strong 2-designs: statements

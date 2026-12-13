@@ -37,7 +37,7 @@ satisfies `(1-δ) M_Haar ≼ M_C ≼ (1/(1-δ)) M_Haar` in the completely positi
 ## Edges sampled i.i.d. (Theorem R)
 
 Lean proof of Theorem R of *Weak relative-error 2-designs when edges are sampled i.i.d.*
-(`note/weak_random_edges.md`). Audit surface `RandomEdgeStatement.lean` (Mathlib only):
+(`note/weak_random_edges.md`). Audit surface `RandomEdge/Statement.lean` (Mathlib only):
 for a probability vector `w` on gates and any `c_G ≥ 0` below every cut weight `w(∂A)`, the averaged
 sign kernel `P̄ = ∑_e w_e P_e` satisfies, for `σ, τ` of equal parity,
 `1 − (n−1)(1−κ)^T ≤ P̄^T(σ,τ)/π_s(τ) ≤ 1 + A_q(e^δ − 1)` (`theoremR`), with `κ = p' c_G/2`,

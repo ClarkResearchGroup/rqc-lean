@@ -1,6 +1,6 @@
 import StrongKDesign.BlockMiddle.Sectors
 import StrongKDesign.Middle.Lemma52Bridge
-import StrongKDesign.Middle.ReductionBrick
+import StrongKDesign.Brickwork.Middle.Reduction
 
 /-!
 # The block middle theorem

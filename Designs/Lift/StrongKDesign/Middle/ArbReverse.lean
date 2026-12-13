@@ -1,7 +1,7 @@
 import StrongKDesign.Middle.ArbBase
 import StrongDesign.StrongAssembly
 import StrongKDesign.ArbProof
-import StrongKDesign.Middle.ReductionBrick
+import StrongKDesign.Brickwork.Middle.Reduction
 
 /-!
 # Reversed `g`-sweeps and the mirror half of `MiddleGSweep`

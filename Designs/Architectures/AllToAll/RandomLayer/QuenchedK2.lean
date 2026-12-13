@@ -1,6 +1,6 @@
-import StrongDesign.TheoremU
+import StrongDesign.RandomEdge.TheoremU
 import Architectures.AllToAll.CutUniform
-import StrongDesign.ProofRandomStrong
+import StrongDesign.RandomEdge.ProofStrong
 import StrongDesign.BridgeBE
 import StrongDesign.ProofMeasurable
 import StrongKDesign.Bridge2

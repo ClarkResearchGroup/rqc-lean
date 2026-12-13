@@ -1,5 +1,5 @@
 import BlockEquilibration.Gate
-import BlockEquilibration.RandomEdgeStatement
+import BlockEquilibration.RandomEdge.Statement
 
 /-!
 # Signed labellings

@@ -1,11 +1,11 @@
 import RqcLean.Channel.Dilation
 import StrongDesign.MeasurableStatement
-import StrongDesign.RandomSame
+import StrongDesign.RandomEdge.Same
 import StrongDesign.ProofStrong
 import StrongDesign.Wall
 import StrongDesign.BlockFree
 import StrongDesign.TheoremVCor
-import StrongDesign.ProofRandomStrong
+import StrongDesign.RandomEdge.ProofStrong
 
 /-!
 # Strong 2-designs in measurable error: proofs

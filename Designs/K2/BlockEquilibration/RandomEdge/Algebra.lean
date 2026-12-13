@@ -1,5 +1,5 @@
 import BlockEquilibration.Gate
-import BlockEquilibration.RandomEdgeStatement
+import BlockEquilibration.RandomEdge.Statement
 
 /-!
 # Real inequalities for Theorem R

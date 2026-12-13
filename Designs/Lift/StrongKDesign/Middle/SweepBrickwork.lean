@@ -1,7 +1,7 @@
 import RqcLean.Channel.TwirlCommute
 import StrongKDesign.Tools.SweepProductionJS
 import StrongKDesign.Middle.LawCE
-import StrongKDesign.Middle.Snake
+import StrongKDesign.Brickwork.Middle.Snake
 
 /-!
 # Entropy produced by a brickwork sweep (Eisert Lemma 4.2 on brickwork, Jensen–Shannon route)

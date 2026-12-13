@@ -1,4 +1,4 @@
-import StrongDesign.GridDBrick
+import StrongDesign.Brickwork.GridDBrick
 import Architectures.Grid.GridDProof
 
 /-!

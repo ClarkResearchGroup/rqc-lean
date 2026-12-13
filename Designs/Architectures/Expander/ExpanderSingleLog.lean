@@ -1,8 +1,8 @@
 import Architectures.Expander.Cells.QSector
 import Architectures.Expander.ExpanderSingleLogStatement
 import StrongKDesign.Cells.Ladder
-import StrongKDesign.Cells.GraphWindow
-import StrongKDesign.ExpanderSingleLogConst
+import StrongKDesign.Graph.Cells.GraphWindow
+import StrongKDesign.Graph.ExpanderSingleLogConst
 import StrongKDesign.MiddleArbRoute
 import StrongKDesign.Middle.CellCoherence
 

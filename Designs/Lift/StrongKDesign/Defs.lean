@@ -1,4 +1,4 @@
-import StrongDesign.GridDStatement
+import StrongDesign.Brickwork.GridDStatement
 
 /-!
 # Strong `k`-designs: error notions and segments

@@ -1,6 +1,6 @@
 import StrongKDesign.Middle.RegionIndep
 import StrongKDesign.Middle.Lemma52Bridge
-import StrongKDesign.RandomEdge.PathFactor
+import StrongKDesign.Middle.PathFactor
 
 /-!
 # Operators on a region of the parallel lattice register: supports and products

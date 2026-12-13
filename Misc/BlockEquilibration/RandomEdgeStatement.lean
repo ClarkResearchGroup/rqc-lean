@@ -1,4 +1,4 @@
-import BlockEquilibration.RandomEdgeStatement
+import BlockEquilibration.RandomEdge.Statement
 
 /-!
 # Relative error when edges are sampled i.i.d.: qubit statement

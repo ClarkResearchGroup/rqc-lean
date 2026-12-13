@@ -1,4 +1,4 @@
-import StrongKDesign.RandomEdge.PathFactor
+import StrongKDesign.Middle.PathFactor
 import StrongKDesign.Middle.RegionIndep
 
 /-!

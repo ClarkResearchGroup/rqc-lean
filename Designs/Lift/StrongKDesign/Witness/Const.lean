@@ -1,6 +1,6 @@
-import StrongKDesign.AllToAllWitnessStatement
-import StrongKDesign.Annealed.Const
-import StrongKDesign.RandomEdge.PathFactor
+import StrongKDesign.RandomEdge.AllToAllWitnessStatement
+import StrongKDesign.RandomEdge.Annealed.Const
+import StrongKDesign.Middle.PathFactor
 
 /-!
 # Constants of the single-log all-to-all theorem

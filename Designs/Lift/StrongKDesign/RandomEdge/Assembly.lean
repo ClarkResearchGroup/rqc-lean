@@ -1,5 +1,5 @@
 import StrongKDesign.RandomEdge.Chan
-import StrongKDesign.RandomEdge.PathFactor
+import StrongKDesign.Middle.PathFactor
 import StrongKDesign.RandomEdge.PackingDefs
 import StrongKDesign.Middle.SweepBrickwork
 import StrongKDesign.Middle.PathGapSanity

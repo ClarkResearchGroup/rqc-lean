@@ -1,5 +1,5 @@
 import Architectures.RandomEdges.RandomEdgeExp.ArbQSectorW
-import StrongKDesign.RandomEdgeExp.ArbLevelsW
+import StrongKDesign.RandomEdge.Exp.ArbLevelsW
 import Architectures.Expander.RandomEdgeExp.Middle
 
 /-!

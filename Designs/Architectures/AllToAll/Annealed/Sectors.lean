@@ -1,4 +1,4 @@
-import StrongKDesign.Annealed.Base
+import StrongKDesign.RandomEdge.Annealed.Base
 import Architectures.AllToAll.Annealed.Step1
 
 /-!

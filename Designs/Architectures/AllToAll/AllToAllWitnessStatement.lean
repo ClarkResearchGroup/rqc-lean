@@ -1,4 +1,4 @@
-import StrongKDesign.AllToAllWitnessStatement
+import StrongKDesign.RandomEdge.AllToAllWitnessStatement
 
 /-!
 # Strong `k`-designs from all-to-all random circuits, single logarithm in `n`: statements

@@ -1,6 +1,6 @@
 import RqcLean.Entropy.FamilyPinch
 import StrongKDesign.Witness.K1
-import StrongKDesign.Annealed.Weight
+import StrongKDesign.RandomEdge.Annealed.Weight
 
 /-!
 # Lemma W: the bad witness patterns have small weight

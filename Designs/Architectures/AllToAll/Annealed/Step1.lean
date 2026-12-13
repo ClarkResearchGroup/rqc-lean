@@ -1,4 +1,4 @@
-import StrongKDesign.Annealed.Base
+import StrongKDesign.RandomEdge.Annealed.Base
 
 /-!
 # Lemma 6.1 and Step 1 for the averaged channel

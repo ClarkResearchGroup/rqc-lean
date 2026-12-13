@@ -1,4 +1,4 @@
-import StrongDesign.AnnealedLyap
+import StrongDesign.RandomEdge.AnnealedLyap
 import Misc.StrongDesign.RandomEdgeStatement
 
 /-!

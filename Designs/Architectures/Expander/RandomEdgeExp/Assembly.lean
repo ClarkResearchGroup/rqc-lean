@@ -1,8 +1,8 @@
 import Architectures.RandomEdges.RandomEdgeExp.ArbMiddle
 import Architectures.Expander.RandomEdgeExpanderStatement
-import StrongKDesign.RandomEdgeExp.SandwichW
-import StrongKDesign.RandomEdgeExp.IntervalW
-import StrongKDesign.RandomEdgeExp.IidK2W
+import StrongKDesign.RandomEdge.Exp.SandwichW
+import StrongKDesign.RandomEdge.Exp.IntervalW
+import StrongKDesign.RandomEdge.Exp.IidK2W
 
 /-!
 # Strong `k`-designs from random edges of an expander: assembly

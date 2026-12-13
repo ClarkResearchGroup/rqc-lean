@@ -1,7 +1,7 @@
-import StrongKDesign.Cells.TheoremM
-import StrongKDesign.Cells.BadWeight
-import StrongKDesign.Cells.GraphWindow
-import StrongKDesign.ExpanderSingleLogConst
+import StrongKDesign.Graph.Cells.TheoremM
+import StrongKDesign.Graph.Cells.BadWeight
+import StrongKDesign.Graph.Cells.GraphWindow
+import StrongKDesign.Graph.ExpanderSingleLogConst
 import StrongKDesign.Middle.ArbQSector
 import StrongKDesign.Middle.MixedDischarge
 import StrongKDesign.Middle.Recursion

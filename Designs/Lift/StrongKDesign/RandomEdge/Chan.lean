@@ -1,5 +1,5 @@
-import StrongKDesign.Annealed.Engine
-import StrongKDesign.WeakRandomEdgeStatement
+import StrongKDesign.RandomEdge.Annealed.Engine
+import StrongKDesign.RandomEdge.WeakStatement
 
 /-!
 # The averaged channel of i.i.d. gates on edges drawn from an arbitrary distribution

@@ -1,5 +1,5 @@
 import Misc.StrongDesign.PropR
-import StrongDesign.Annealed
+import StrongDesign.RandomEdge.Annealed
 import Architectures.AllToAll.CutUniform
 
 /-!

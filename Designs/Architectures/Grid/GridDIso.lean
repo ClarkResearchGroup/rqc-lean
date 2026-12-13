@@ -1,4 +1,4 @@
-import StrongDesign.GridDAdj
+import StrongDesign.Brickwork.GridDAdj
 import Architectures.Grid.GridDLW
 import Architectures.Grid.GridIso
 

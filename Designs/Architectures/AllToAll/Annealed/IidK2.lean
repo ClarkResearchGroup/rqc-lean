@@ -1,4 +1,4 @@
-import StrongKDesign.Annealed.Chan
+import StrongKDesign.RandomEdge.Annealed.Chan
 import StrongKDesign.Bridge2
 import StrongDesign.ProofMeasurable
 import Architectures.AllToAll.CutUniform

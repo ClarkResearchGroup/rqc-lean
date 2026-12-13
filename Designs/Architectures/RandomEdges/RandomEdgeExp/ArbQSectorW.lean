@@ -1,7 +1,7 @@
-import StrongKDesign.RandomEdgeExp.ArbWeightW
-import StrongKDesign.RandomEdgeExp.Static
-import StrongKDesign.RandomEdgeExp.Const
-import StrongKDesign.Annealed.QSector
+import StrongKDesign.RandomEdge.Exp.ArbWeightW
+import StrongKDesign.RandomEdge.Exp.Static
+import StrongKDesign.RandomEdge.Exp.Const
+import StrongKDesign.RandomEdge.Annealed.QSector
 
 /-!
 # The `Q` sectors on every system size, along the virtual order of `G`

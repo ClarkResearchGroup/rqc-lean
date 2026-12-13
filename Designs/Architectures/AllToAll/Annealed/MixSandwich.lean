@@ -1,4 +1,4 @@
-import StrongKDesign.Annealed.SchedDist
+import StrongKDesign.RandomEdge.Annealed.SchedDist
 import StrongKDesign.Sandwich.Assembly3
 
 /-!

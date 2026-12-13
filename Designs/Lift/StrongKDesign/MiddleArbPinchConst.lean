@@ -1,7 +1,7 @@
 import StrongKDesign.MiddleArbPinchStatement
 import StrongKDesign.MiddleArbRoute
 import StrongKDesign.Witness.Const
-import StrongKDesign.Annealed.Const
+import StrongKDesign.RandomEdge.Annealed.Const
 
 /-!
 # Constants of the middle theorem with pinched levels

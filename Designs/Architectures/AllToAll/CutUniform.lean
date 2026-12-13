@@ -1,5 +1,5 @@
-import StrongDesign.AnnealedLyap
-import StrongDesign.Annealed
+import StrongDesign.RandomEdge.AnnealedLyap
+import StrongDesign.RandomEdge.Annealed
 
 /-!
 # Uniformly sampled ordered pairs: counting lemmas

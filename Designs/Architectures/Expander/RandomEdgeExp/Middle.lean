@@ -1,6 +1,6 @@
 import Architectures.Expander.RandomEdgeExp.QSectorW
-import StrongKDesign.RandomEdgeExp.LevelsW
-import StrongKDesign.RandomEdgeExp.SectorsW
+import StrongKDesign.RandomEdge.Exp.LevelsW
+import StrongKDesign.RandomEdge.Exp.SectorsW
 
 /-!
 # The middle theorem for random edges of an expander

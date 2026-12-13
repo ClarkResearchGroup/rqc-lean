@@ -1,7 +1,7 @@
 import Architectures.Star.StarStatement
 import Architectures.Star.Compare
-import StrongKDesign.Witness.QSectorW
-import StrongKDesign.Witness.DomSectors
+import StrongKDesign.RandomEdge.Witness.QSectorW
+import StrongKDesign.RandomEdge.Witness.DomSectors
 import Architectures.AllToAll.Witness.Assembly
 import Architectures.RandomEdges.RandomEdgeExp.AnyGraph
 

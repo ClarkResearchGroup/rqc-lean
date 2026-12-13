@@ -1,7 +1,7 @@
 import Architectures.AllToAll.Annealed.MiddleFree
 import Architectures.AllToAll.Annealed.MixSandwich
 import Architectures.AllToAll.Annealed.IidK2
-import StrongKDesign.Annealed.IidInterval
+import StrongKDesign.RandomEdge.Annealed.IidInterval
 import StrongKDesign.Middle.PathGapSanity
 import Architectures.AllToAll.AllToAllAnnealedStatement
 

@@ -1,4 +1,4 @@
-import StrongKDesign.Middle.OrdinaryLog
+import StrongKDesign.Brickwork.Middle.OrdinaryLog
 
 /-!
 # Ordinary sectors for `g`-sweeps without an additive gluing term, tree comparison

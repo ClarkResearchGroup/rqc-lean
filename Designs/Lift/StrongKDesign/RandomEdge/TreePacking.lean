@@ -1,5 +1,5 @@
 import StrongKDesign.RandomEdge.PackingDefs
-import StrongKDesign.WeakRandomEdgeStatement
+import StrongKDesign.RandomEdge.WeakStatement
 import RqcLean.Analysis.SimplexSeparation
 import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
 

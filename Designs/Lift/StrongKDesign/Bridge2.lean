@@ -1,6 +1,6 @@
 import RqcLean.Channel.Dilation
 import RqcLean.Circuit.Chain
-import StrongDesign.GridDBrick
+import StrongDesign.Brickwork.GridDBrick
 import StrongDesign.MixedCov
 import StrongKDesign.Mono
 import StrongKDesign.Sanity

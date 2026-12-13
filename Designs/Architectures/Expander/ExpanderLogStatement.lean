@@ -1,6 +1,6 @@
 import StrongKDesign.Rows.Statement
 import StrongKDesign.Middle.PathGap
-import StrongKDesign.ExpanderDefs
+import StrongKDesign.Graph.ExpanderDefs
 import Architectures.Expander.WinStatement
 
 /-!

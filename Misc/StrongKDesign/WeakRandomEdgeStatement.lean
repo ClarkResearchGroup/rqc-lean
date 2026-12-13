@@ -1,4 +1,4 @@
-import StrongKDesign.WeakRandomEdgeStatement
+import StrongKDesign.RandomEdge.WeakStatement
 
 /-!
 # Weak designs from random-edge circuits, spanning-tree form: statement

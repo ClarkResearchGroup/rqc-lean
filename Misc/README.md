@@ -36,9 +36,9 @@ result goes here; constants alone do not keep a result in the main line.
 ## Superseded results still in the main line
 
 Some superseded statements could not move because their Statement files hold definitions that main-line results
-use; moving them means splitting protected Statement files (pending owner decision). The Statement files named below are in `Designs/Lift/StrongKDesign/` (`AllToAllStatement`, `WeakStatement`, `RandomEdgeExpanderStatement`, `Rows/Statement`) `Designs/K2/StrongDesign/` (`DepthStatement`, `RandomEdgeStatement`) and `Designs/Architectures/Grid/` (`GridStatement`). Among them: `AllToAllKDesignGap`
-(`AllToAllStatement.lean`), `WeakGSweepGap`, `WeakBrickworkSweepsGap` (`WeakStatement.lean`),
-`RandomEdgeExpanderKGapS` (`RandomEdgeExpanderStatement.lean`), the row Props of
+use; moving them means splitting protected Statement files (pending owner decision). The Statement files named below are in `Designs/Lift/StrongKDesign/` (`RandomEdge/AllToAllStatement`, `WeakStatement`, `RandomEdge/ExpanderStatement`, `Rows/Statement`) `Designs/K2/StrongDesign/` (`DepthStatement`, `RandomEdge/Statement`) and `Designs/Architectures/Grid/` (`GridStatement`). Among them: `AllToAllKDesignGap`
+(`RandomEdge/AllToAllStatement.lean`), `WeakGSweepGap`, `WeakBrickworkSweepsGap` (`WeakStatement.lean`),
+`RandomEdgeExpanderKGapS` (`RandomEdge/ExpanderStatement.lean`), the row Props of
 `Rows/Statement.lean`, `Theorem4`, `Theorem3b`, `Corollary3b` (`StrongDesign/DepthStatement.lean`), the 2D grid
-theorems (`GridStatement.lean`), `PropR1`, `PropR4`, `CompleteK1` (`RandomEdgeStatement.lean`), and Theorems 1, 2, 3, 3′,
+theorems (`GridStatement.lean`), `PropR1`, `PropR4`, `CompleteK1` (`RandomEdge/Statement.lean`), and Theorems 1, 2, 3, 3′,
 `TheoremVar1`, `TheoremVar2` of `ExactEntropy`.

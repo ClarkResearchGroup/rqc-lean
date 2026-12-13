@@ -1,4 +1,4 @@
-import StrongKDesign.ExpanderSingleLogStatement
+import StrongKDesign.Graph.ExpanderSingleLogStatement
 
 /-!
 # Single-log strong `k`-designs on bounded-degree expanders for graph-window schedules: statements

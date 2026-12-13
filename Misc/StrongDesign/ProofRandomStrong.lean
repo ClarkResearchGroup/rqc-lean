@@ -1,4 +1,4 @@
-import StrongDesign.ProofRandomStrong
+import StrongDesign.RandomEdge.ProofStrong
 import Misc.StrongDesign.RandomStrongStatement
 
 /-!

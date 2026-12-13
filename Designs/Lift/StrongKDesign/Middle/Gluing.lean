@@ -2,7 +2,7 @@ import RqcLean.Haar.Weingarten.GluingSpectator
 import RqcLean.Entropy.AdditiveGluing
 import RqcLean.Channel.TwirlCommute
 import StrongKDesign.Middle.LawCERegion
-import StrongKDesign.Middle.Snake
+import StrongKDesign.Brickwork.Middle.Snake
 import StrongKDesign.MiddleConst
 
 /-!

@@ -1,6 +1,6 @@
 import StrongKDesign.WeakStatement
-import StrongKDesign.WeakRandomEdgeStatement
-import StrongKDesign.Middle.OrdinaryLog
+import StrongKDesign.RandomEdge.WeakStatement
+import StrongKDesign.Brickwork.Middle.OrdinaryLog
 import StrongKDesign.Middle.PathGapSanity
 
 /-!

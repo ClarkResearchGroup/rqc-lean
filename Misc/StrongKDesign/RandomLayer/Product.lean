@@ -1,4 +1,4 @@
-import StrongDesign.Annealed
+import StrongDesign.RandomEdge.Annealed
 import StrongKDesign.ArbProof
 
 /-!

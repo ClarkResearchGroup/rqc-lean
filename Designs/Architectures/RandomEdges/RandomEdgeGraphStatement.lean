@@ -1,4 +1,4 @@
-import StrongKDesign.RandomEdgeExpanderStatement
+import StrongKDesign.RandomEdge.ExpanderStatement
 
 /-!
 # Strong `k`-designs from random edges of any connected graph: statements

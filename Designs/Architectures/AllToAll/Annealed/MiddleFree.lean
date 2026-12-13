@@ -1,7 +1,7 @@
-import StrongKDesign.Annealed.Ordinary
-import StrongKDesign.Annealed.QSector
+import StrongKDesign.RandomEdge.Annealed.Ordinary
+import StrongKDesign.RandomEdge.Annealed.QSector
 import Architectures.AllToAll.Annealed.Sectors
-import StrongKDesign.Annealed.Weight
+import StrongKDesign.RandomEdge.Annealed.Weight
 
 /-!
 # The middle theorem for i.i.d. random gates, given a path gap

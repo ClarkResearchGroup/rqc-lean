@@ -1,4 +1,4 @@
-import StrongDesign.RandomStrongStatement
+import StrongDesign.RandomEdge.StrongStatement
 
 /-!
 # Statement: strong 2-designs from i.i.d. edges, in terms of the edge-isoperimetric profile

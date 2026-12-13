@@ -1,6 +1,6 @@
 import StrongKDesign.LargeQAdaptive
 import StrongKDesign.Sandwich.Assembly2
-import StrongKDesign.AllToAllStatement
+import StrongKDesign.RandomEdge.AllToAllStatement
 
 /-!
 # Random-pairs layer: finite mixtures of schedule laws

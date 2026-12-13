@@ -1,5 +1,5 @@
 import Architectures.RandomEdges.RandomEdgeGraphStatement
-import StrongKDesign.AllToAllWitnessStatement
+import StrongKDesign.RandomEdge.AllToAllWitnessStatement
 
 /-!
 # Strong `k`-designs from random gates on a star, single logarithm in `n`: statements

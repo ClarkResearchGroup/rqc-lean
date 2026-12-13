@@ -1,4 +1,4 @@
-import StrongKDesign.Middle.Snake
+import StrongKDesign.Brickwork.Middle.Snake
 import StrongKDesign.Middle.PathGap
 import StrongKDesign.Mono
 import StrongKDesign.Tools.GapSlices

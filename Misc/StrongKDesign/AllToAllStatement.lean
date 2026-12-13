@@ -1,4 +1,4 @@
-import StrongKDesign.AllToAllStatement
+import StrongKDesign.RandomEdge.AllToAllStatement
 
 /-!
 # Strong `k`-designs from all-to-all random circuits, first route: statements

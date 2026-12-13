@@ -1,4 +1,4 @@
-import StrongKDesign.Middle.Cor45
+import StrongKDesign.Brickwork.Middle.Cor45
 import StrongKDesign.Middle.MixedLemmas
 
 /-!

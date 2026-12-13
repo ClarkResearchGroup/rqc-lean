@@ -1,4 +1,4 @@
-import StrongKDesign.Expander.Sweep
+import StrongKDesign.Graph.Expander.Sweep
 import Architectures.Expander.ExpanderLogStatement
 
 /-!

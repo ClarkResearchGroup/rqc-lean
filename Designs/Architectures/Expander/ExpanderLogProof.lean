@@ -1,7 +1,7 @@
 import Architectures.Expander.BlockMiddle.Assembly
 import Architectures.Expander.TileTree
 import Architectures.Expander.ExpanderLogStatement
-import StrongKDesign.Rows.Expander
+import StrongKDesign.Graph.Rows.Expander
 import StrongKDesign.Middle.PathGapSanity
 
 /-!

@@ -1,10 +1,10 @@
 import Misc.StrongKDesign.ArbGapStatement
 import StrongKDesign.MiddleArbFree
-import StrongKDesign.Annealed.Const
+import StrongKDesign.RandomEdge.Annealed.Const
 import StrongKDesign.NoOS
 import StrongKDesign.Rows.Path
-import StrongKDesign.Rows.Expander
-import StrongKDesign.Rows.Brick
+import StrongKDesign.Graph.Rows.Expander
+import StrongKDesign.Brickwork.Rows.Brick
 import Misc.StrongKDesign.Rows.Proof
 
 /-!

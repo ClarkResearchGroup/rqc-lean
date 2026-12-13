@@ -1,8 +1,8 @@
 import StrongKDesign.Witness.PairWeight
 import StrongKDesign.Witness.Static
 import StrongKDesign.Witness.Const
-import StrongKDesign.Annealed.Ordinary
-import StrongKDesign.Annealed.QSector
+import StrongKDesign.RandomEdge.Annealed.Ordinary
+import StrongKDesign.RandomEdge.Annealed.QSector
 
 /-!
 # The `Q` sector and the ordinary sectors with the single-log gate count

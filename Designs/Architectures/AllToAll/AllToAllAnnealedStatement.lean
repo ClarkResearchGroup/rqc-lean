@@ -1,4 +1,4 @@
-import StrongKDesign.AllToAllAnnealedStatement
+import StrongKDesign.RandomEdge.AllToAllAnnealedStatement
 
 /-!
 # Strong `k`-designs from all-to-all random circuits, annealed constants: statements

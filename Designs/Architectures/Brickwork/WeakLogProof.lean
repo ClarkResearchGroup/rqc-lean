@@ -1,6 +1,6 @@
 import Architectures.Brickwork.WeakLogStatement
 import StrongKDesign.WeakLogCount
-import StrongKDesign.Middle.OrdinaryLog
+import StrongKDesign.Brickwork.Middle.OrdinaryLog
 import StrongKDesign.Middle.PathGapSanity
 
 /-!

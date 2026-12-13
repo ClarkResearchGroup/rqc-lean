@@ -1,4 +1,4 @@
-import StrongDesign.RandomStrongStatement
+import StrongDesign.RandomEdge.StrongStatement
 
 /-!
 # Strong 2-designs from i.i.d. edges of a bounded-degree graph: statement
