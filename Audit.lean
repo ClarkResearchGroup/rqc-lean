@@ -924,6 +924,10 @@ carry a `#print axioms` line in its own file, plus the PcgLean headline theorems
 #print axioms StrongDesign.annAdvantage_same_le
 #print axioms StrongDesign.strongDesignRandomEdge
 #print axioms StrongDesign.strongDesignRandomEdgeDeg
+#print axioms StrongDesign.theoremUVolTau
+#print axioms StrongDesign.strongDesignRandomEdgeVol
+#print axioms StrongDesign.profileAbar
+#print axioms StrongDesign.strongDesignRandomEdgeProfile
 #print axioms StrongDesign.theoremV
 #print axioms StrongDesign.theoremVAvg
 #print axioms StrongDesign.corollaryE

@@ -50,10 +50,14 @@ import StrongDesign.OmegaDegree
 import StrongDesign.Proof
 import StrongDesign.ProofMeasurable
 import StrongDesign.ProofRandomEdge
+import StrongDesign.ProofRandomEdgeProfile
+import StrongDesign.ProofRandomEdgeVol
 import StrongDesign.ProofRandomStrong
 import StrongDesign.ProofStrong
 import StrongDesign.PropR
 import StrongDesign.RandomEdgeStatement
+import StrongDesign.RandomEdgeProfileStatement
+import StrongDesign.RandomEdgeVolStatement
 import StrongDesign.RandomSame
 import StrongDesign.RandomStrongStatement
 import StrongDesign.SameTypes
