@@ -941,3 +941,13 @@ import RqcLean
 #print axioms Rqc.PriorBounds.Drel_two_le
 #print axioms Rqc.exists_closedWalk_card
 #print axioms Rqc.sum_good_le_congestion
+-- Probability/IIDWord.lean, Probability/IIDTail.lean (i.i.d. words as finite sums: interleaving, stopping, tail bounds)
+#print axioms Rqc.sum_ilv
+#print axioms Rqc.wordEx_stopping
+#print axioms Rqc.wordProb_firstIn
+#print axioms Rqc.wordProb_letterCount_le
+#print axioms Rqc.prod_hoeffding_lower
+#print axioms Rqc.wordProb_wordVisits_le_leak
+#print axioms Rqc.wordProb_not_wordVisits_le
+#print axioms Rqc.sum_prod_skipBlock
+#print axioms Rqc.sum_skipBlock_count_le

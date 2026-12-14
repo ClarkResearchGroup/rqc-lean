@@ -129,6 +129,10 @@ import RqcLean.Matrix.UnitaryInvariant
 import RqcLean.Matrix.Weyl
 import RqcLean.Probability.Bernoulli
 import RqcLean.Probability.CauchySchwarz
+import RqcLean.Probability.IIDSkip
+import RqcLean.Probability.IIDSkipCount
+import RqcLean.Probability.IIDTail
+import RqcLean.Probability.IIDWord
 import RqcLean.Probability.Integrable
 import RqcLean.Probability.Minkowski
 import RqcLean.Probability.Path
