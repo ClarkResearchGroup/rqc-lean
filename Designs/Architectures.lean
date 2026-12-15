@@ -63,10 +63,14 @@ import Architectures.RandomEdges.RandomEdge.Headline
 import Architectures.RandomEdges.RandomEdgeExp.AnyGraph
 import Architectures.RandomEdges.RandomEdgeExp.ArbMiddle
 import Architectures.RandomEdges.RandomEdgeExp.ArbQSectorW
+import Architectures.RandomEdges.RandomEdgeExp.SingleMiddle
+import Architectures.RandomEdges.RandomEdgeExp.SingleQSectorW
 import Architectures.RandomEdges.RandomEdgeExpanderFree
 import Architectures.RandomEdges.RandomEdgeGraphFree
 import Architectures.RandomEdges.RandomEdgeGraphStatement
 import Architectures.RandomEdges.RandomEdgeProfileStatement
+import Architectures.RandomEdges.RandomEdgeSingleFree
+import Architectures.RandomEdges.RandomEdgeSingleStatement
 import Architectures.RandomEdges.TreeAbsorb
 import Architectures.RandomEdges.TreeAct
 import Architectures.RandomEdges.TreeActChild

@@ -2,6 +2,7 @@ import StrongKDesign.Middle.GluingLower
 import StrongKDesign.Middle.ArbStatic
 import StrongKDesign.Middle.ArbGluing
 import StrongKDesign.Middle.VPathExists
+import StrongKDesign.Middle.PathFactorStatement
 import RqcLean.Entropy.QuasiFactor
 import Mathlib.Analysis.Complex.ExponentialBounds
 
@@ -35,7 +36,8 @@ interval would give a multiplicity of order `2^{log* n}`.
 
 ## Main definitions
 
-* `pfW`, `pfKleaf`, `pfGamma = e^{33/32}`, `pfCpath = pfKleaf · pfGamma`; the stage lengths `pfStage` and the
+* `pfKleaf`, `pfCpath = pfKleaf · pfGamma` (`pfW` and `pfGamma = e^{33/32}` are defined in the Statement file
+  `StrongKDesign/Middle/PathFactorStatement.lean`); the stage lengths `pfStage` and the
   potential `pfPhi`;
 * `subLocal`, `subLocalU`: a unitary on the sites of `R ⊆ R'` as a unitary on the sites of `R'`.
 
@@ -62,14 +64,8 @@ open StrongDesign
 
 /-! ## Constants -/
 
-/-- The base overlap `w₀ = max 5 ⌈log_q (896 k²)⌉`. -/
-def pfW (q k : ℕ) : ℕ := max 5 (Nat.clog q (896 * k ^ 2))
-
 /-- The leaf constant: Lemma 4.3 on intervals of at most `32 w₀` sites, `(32 k (8 w₀) ln q + 8)/Δ + 4`. -/
 def pfKleaf (q k : ℕ) (Δ : ℝ) : ℝ := (32 * (k : ℝ) * ((8 * pfW q k : ℕ) : ℝ) * Real.log q + 8) / Δ + 4
-
-/-- The bisection constant `Γ = e^{33/32} ≤ 2.81`. -/
-def pfGamma : ℝ := Real.exp (33 / 32)
 
 /-- The path constant `C_path = K_leaf · Γ`. -/
 def pfCpath (q k : ℕ) (Δ : ℝ) : ℝ := pfKleaf q k Δ * pfGamma

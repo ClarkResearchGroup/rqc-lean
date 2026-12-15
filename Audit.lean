@@ -1322,6 +1322,18 @@ carry a `#print axioms` line in its own file, plus the PcgLean headline theorems
 #print axioms StrongKDesign.randomEdgeGraphKGapCut
 #print axioms StrongKDesign.randomEdgeGraphKGapDeg
 
+-- StrongKDesign random edges of any connected graph, single-log middle (statements in RandomEdgeSingleStatement.lean)
+#print axioms StrongKDesign.SetChain.setChain_decay
+#print axioms StrongKDesign.Drel_regionCE_le_connOn
+#print axioms StrongKDesign.Drel_latIndepCE_le_connOn
+#print axioms StrongKDesign.qsecLeW_single
+#print axioms StrongKDesign.middleRE_single
+#print axioms StrongKDesign.middleRE_single_mid
+#print axioms StrongKDesign.randomEdgeGraphK_lift_single
+#print axioms StrongKDesign.randomEdgeSingleMiddle
+#print axioms StrongKDesign.randomEdgeSingleMiddleAll
+#print axioms StrongKDesign.randomEdgeGraphKLiftSingle
+
 -- StrongKDesign star graph, single log (statements in StarStatement.lean)
 #print axioms StrongKDesign.gDomLe_star
 #print axioms StrongKDesign.middleWitDom
