@@ -3,7 +3,7 @@ import StrongDesign.GridStatement
 /-!
 # Lightcone lower bound: statements
 
-Note: `StrongDesign/note/lightcone_lower_bound_brief.md` (2026-11-30). This file imports only Mathlib and other
+Note: `StrongDesign/note/lightcone_lower_bound.md`. This file imports only Mathlib and other
 Statement files and is the audit surface; the proofs are in `StrongDesign/LightconeProof.lean`.
 
 The depth theorems (`DepthStatement.lean`, `GridStatement.lean`, `UnifiedStatement.lean`) are upper bounds. This

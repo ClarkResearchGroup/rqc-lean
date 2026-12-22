@@ -39,45 +39,35 @@ sentence says, a remark says so.
 There are $n\ge2$ qudits of dimension $q\ge2$. A \emph{schedule} $S$ is a finite sequence of ordered pairs of distinct
 sites; the circuit $C_S$ applies an independent Haar-random gate from $U(q^2)$ to each pair, in order. A \emph{block}
 is a contiguous stretch of $S$; $S$ \emph{contains $R$ blocks with property $P$} if $S=W_0B_1W_1\cdots B_RW_R$ with
-every $B_k$ satisfying $P$ and the $W_k$ arbitrary. A \emph{window} is a block whose pairs, viewed as edges, form a
-connected graph on all $n$ sites. The schedule has \emph{depth $R$} if it is a concatenation of $R$ layers, each a set
+every $B_k$ satisfying $P$ and the $W_k$ arbitrary. A \emph{connected block} is a block whose pairs, viewed as edges, form a
+connected graph on all $n$ sites (the terminology of Belkin et al., PRX Quantum 5, 040344 (2024), arXiv:2310.19783). The schedule has \emph{depth $R$} if it is a concatenation of $R$ layers, each a set
 of gates on pairwise disjoint pairs. Throughout,
 \[
 \theta=\frac{4q}{(q+1)^2}<1 .
 \]
 \end{definition}
 
-\begin{definition}[Two notions of approximate design]
-For a random unitary $C$ on $(\mathbb C^q)^{\otimes n}$, its second-moment channel is
-$\Phi_C(X)=\mathbb E\,(C\otimes C)X(C\otimes C)^\dagger$; $\Phi\preceq\Psi$ means that $\Psi-\Phi$ is completely
-positive. $C$ is a \emph{relative-error $\varepsilon$ 2-design} if
-$(1-\varepsilon)\Phi_{\mathrm{Haar}}\preceq\Phi_C\preceq(1+\varepsilon)\Phi_{\mathrm{Haar}}$.
-
-A \emph{two-query experiment} prepares any state of the register and an ancilla, applies $Q_1(U)\otimes I$, then any
-quantum channel on the register and the ancilla, then $Q_2(U)\otimes I$, and ends with a measurement with finitely
-many outcomes; here $Q_1,Q_2\in\{U,U^T,U^\dagger,\bar U\}$. Intermediate measurements with classical feed-forward are
-channels, so the experiment is adaptive. Its \emph{advantage} is the total variation distance between the outcome
-distributions for $U=C$ and for $U$ Haar-random. The \emph{measurable error} of $C$ is the largest advantage of any
-two-query experiment, and $C$ is a \emph{strong $\varepsilon$-approximate 2-design} if its measurable error is at most
-$\varepsilon$. This is the half-norm $\mathrm{Err}_2$ of Schuster, Ma, Lombardi, Brand\~ao and Huang, as used in
-arXiv:2608.13491. It is stronger than the diamond-norm distance of the mixed moment channels
-$\mathbb E\,U^{\otimes p}\otimes\bar U^{\otimes(2-p)}$ from their Haar values, which is at most twice it.
+\begin{definition}[Approximate designs]
+Let $\Phi_C(X)=\mathbb E\,(C\otimes C)X(C\otimes C)^\dagger$ be the second-moment channel of a random unitary $C$.
+$C$ is a \emph{relative-error $\varepsilon$ 2-design} if
+$(1-\varepsilon)\Phi_{\mathrm{Haar}}\preceq\Phi_C\preceq(1+\varepsilon)\Phi_{\mathrm{Haar}}$ in the completely
+positive order. $C$ is a \emph{strong $\varepsilon$-approximate 2-design} if its \emph{measurable error}, the largest
+distinguishing advantage over Haar of an adaptive experiment making two queries to any of $U,U^T,U^\dagger,\bar U$,
+is at most $\varepsilon$. Strong designs are due to Schuster, Ma, Lombardi, Brand\~ao and Huang (arXiv:2509.26310) and
+measurable error to Cui, Schuster, Mao, Huang and Brand\~ao (arXiv:2507.06216); the quantity here is $\mathrm{Err}_2$
+of Parella-Dilm\'e, Barber\`a-Rodr\'iguez, Oliviero and Mele (arXiv:2608.13491).
 \end{definition}
 
-\noindent For two queries, restricting the experiments loses nothing. Every experiment above is dominated by one whose
-channel is a single unitary and whose measurement has two outcomes (dilate the channel with a larger ancilla, and
-split the outcomes by the sign of the difference of their probabilities). Lean:
-\texttt{StrongDesign.MeasurableEquivalence} (\texttt{StrongDesign/MeasurableStatement.lean}), and
-\texttt{AnnMeasurableReduction} for the ensemble with random pairs. Most strong-design statements in Lean are written
-for the restricted experiments; each has a companion with the suffix \texttt{Meas} (\texttt{strongDesignWallMeas},
-\texttt{strongDesignRandomEdgeMeas}, \dots) that states the measurable-error conclusion, in
-\texttt{StrongDesign/MeasurableStatement.lean}.
+\noindent Lean states most strong-design results for experiments whose intermediate channel is a single unitary and
+whose measurement has two outcomes; \texttt{StrongDesign.MeasurableEquivalence} shows this loses nothing, and the
+companions with suffix \texttt{Meas} (\texttt{strongDesignWallMeas}, \dots) state the measurable-error conclusions
+(\texttt{StrongDesign/MeasurableStatement.lean}).
 
 %======================================================================
 \section{Relative-error 2-designs}
 
 \begin{theorem}[Circuit moment bound]\label{thm:circuit}
-If $S$ contains $K\ge1$ windows and $\delta=(n-2)\,\theta^K<1$, then
+If $S$ contains $K\ge1$ connected blocks and $\delta=(n-2)\,\theta^K<1$, then
 \[
 (1-\delta)\,\Phi_{\mathrm{Haar}}\;\preceq\;\Phi_{C_S}\;\preceq\;\frac1{1-\delta}\,\Phi_{\mathrm{Haar}} .
 \]
@@ -86,14 +76,14 @@ If $S$ contains $K\ge1$ windows and $\delta=(n-2)\,\theta^K<1$, then
 
 \begin{theorem}[Design depth]\label{thm:designcor}
 If $0<\varepsilon\le1$ and $S$ contains
-$K\ge\frac{2}{\log((q+1)^2/4q)}\bigl(\log n+\log\frac1\varepsilon\bigr)$ windows, then $C_S$ is a relative-error
+$K\ge\frac{2}{\log((q+1)^2/4q)}\bigl(\log n+\log\frac1\varepsilon\bigr)$ connected blocks, then $C_S$ is a relative-error
 $\varepsilon$ 2-design.
 \end{theorem}
 \noindent Lean: \texttt{BlockEquilibration.designCorollary} (same file).
 
-Two layers of 1D brickwork form a window, so Theorem~\ref{thm:designcor} gives depth
+Two layers of 1D brickwork form a connected block, so Theorem~\ref{thm:designcor} gives depth
 $\frac{4}{\log(1/\theta)}(\log n+\log\frac1\varepsilon)$ there. The next two theorems count domain walls as well as
-windows; for 1D brickwork they halve the coefficient of $\log n$ and divide that of $\log(1/\varepsilon)$ by four.
+connected blocks; for 1D brickwork they halve the coefficient of $\log n$ and divide that of $\log(1/\varepsilon)$ by four.
 
 \begin{definition}[Persistent wall cost]
 Let $W$ be a list of gates. Choose a set $D$ of sites that is neither empty nor everything, and go through the gates
@@ -104,7 +94,7 @@ satisfies $m^*(W^{\mathrm{rev}})=m^*(W)$ and $m^*(W_1W_2)\ge m^*(W_1)+m^*(W_2)$.
 \end{definition}
 
 \begin{theorem}[Burn-in, then walls]\label{thm:burnin}
-Let $S$ be $UV$ or $VU$, where $V$ contains $K\ge1$ windows, and put
+Let $S$ be $UV$ or $VU$, where $V$ contains $K\ge1$ connected blocks, and put
 $\delta=\bigl((1+\theta^K)^{n-2}-1\bigr)\,\theta^{m^*(U)}$. If $\delta<1$, the second-moment map of $C_S$ satisfies
 the bound of Theorem~\ref{thm:circuit} with this $\delta$. If $(n-2)\theta^K\le1$, then
 $\delta\le(e-1)(n-2)\,\theta^{K+m^*(U)}$.
@@ -126,16 +116,37 @@ $\frac{2\log n+\log(1/\varepsilon)}{\log(1/\theta)}+O(1)$ for (a) and $O(\log^2n
 \end{theorem}
 \noindent Lean: \texttt{BlockEquilibration.brickworkRatio}, \texttt{hypercubeRatio}, from
 \texttt{brickworkMstar} ($m^*$ of $L$ brickwork layers is $L-1$) and \texttt{hypercubeMstar}
-(\texttt{BlockEquilibration/WallCostStatement.lean}). The explicit depths in the last sentence are derived on paper
-from the formulas for $\delta$.
+(\texttt{BlockEquilibration/WallCostStatement.lean}); for the circuit, part (a) is \texttt{brickworkCircuit} and
+\texttt{brickworkDesign} (\texttt{BlockEquilibration/BrickworkCircuitStatement.lean}). The explicit depths in the last
+sentence are derived on paper from the formulas for $\delta$.
+
+\begin{theorem}[Lower bound for 1D brickwork]\label{thm:bricklower}
+Let $n\ge4$ be even, and let $T\ge1$ layers of 1D brickwork have relative error $\varepsilon$. Put
+$\mu_j=\frac{2q}{q^2+1}\cos\frac{j\pi}n$ and
+\[
+A_j=\frac4n\cot^2\frac{j\pi}n\;
+\frac{\bigl((q^2+1)^2-4q^2\cos\frac{2j\pi}n\bigr)^2}{(q^4-1)\bigl(q^4-2q^2\cos\frac{2j\pi}n+1\bigr)}\;
+\frac{q^n+1}{q^n-1}.
+\]
+Then
+\[
+\varepsilon\;\ge\sum_{\substack{j\ \mathrm{odd}\\ j<n/2}}A_j\,\mu_j^{2\lfloor T/2\rfloor},
+\qquad\text{and in particular}\qquad
+T\;\ge\;\frac{1}{\log(1/\mu_1)}\,\log\frac{4(q^2-1)\cot^2(\pi/n)}{(q^2+1)\,n\,\varepsilon}.
+\]
+\end{theorem}
+\noindent Lean: \texttt{BlockEquilibration.brickworkCircuitLower}, \texttt{brickworkDepthLower}
+(\texttt{BlockEquilibration/BrickworkLowerStatement.lean}). For fixed $q$ and $\varepsilon$ and large $n$ the depth bound is
+$\log(n/\varepsilon)/\log\frac{q^2+1}{2q}$ up to a bounded term.
 
 \paragraph{Remark (what Lean proves).} For Theorems~\ref{thm:burnin}--\ref{thm:layers} Lean proves the bound for the
 reduced chain: in the basis of tensor products of the local projectors onto the symmetric and antisymmetric subspaces
 of $\mathbb C^q\otimes\mathbb C^q$, the second-moment map of $C_S$ acts as a stochastic matrix $P_S$, and Lean bounds
 $P_S(\sigma,\tau)/\pi(\tau)$ between $1-\delta$ and $1/(1-\delta)$, where $\pi$ is the stationary distribution of that
 matrix. For Theorem~\ref{thm:circuit} the step from this bound to the completely-positive order is formalized; the
-schedules of Theorems~\ref{thm:burnin}--\ref{thm:layers} satisfy its one hypothesis (every site is touched), but the
-step has not been restated for them in Lean.
+step is also stated in Lean for 1D brickwork (Theorem~\ref{thm:layers}(a)). The schedules of
+Theorems~\ref{thm:burnin} and~\ref{thm:layers}(b) satisfy its one hypothesis (every site is touched), but for them it
+has not been restated.
 
 \begin{theorem}[Random edges, relative error of the reduced chain]
 Let $w$ be a probability distribution on ordered pairs of distinct sites and $c_G>0$ a lower bound on the cut weights
@@ -165,11 +176,11 @@ sets $A$ such that both $A$ and its complement contain at least $s$ sites, and
 \[
 T=\sum_{s=1}^{\lfloor n/2\rfloor}\frac1{f(s)} .
 \]
-$f$ is nondecreasing; if every block is a window then $f\ge1$ and $T\le n/2$.
+$f$ is nondecreasing; if every block is a connected block then $f\ge1$ and $T\le n/2$.
 \end{definition}
 
 \begin{theorem}[Strong designs from domain walls]\label{thm:wall}
-Suppose $S$ contains $R$ windows, with wall time $T$. If $0<\varepsilon\le1$ and
+Suppose $S$ contains $R$ connected blocks, with wall time $T$. If $0<\varepsilon\le1$ and
 \[
 R\;\ge\;27\,T+97\log\frac{n^2}{\varepsilon}+510,
 \]
@@ -222,11 +233,11 @@ $9.4(n-1)(3\log n+\log(1/\varepsilon))$ and $9n\log(35n/\varepsilon)$ gates.
 
 \paragraph{Variants.} The conclusion of Theorem~\ref{thm:wall} also holds under each of the following hypotheses
 ($\gamma=\frac{q^2-1}{q^2+1}$, $m_0=2/\gamma$, $c=\gamma/(2+\gamma)$;
-$\kappa=\frac{2}{\log((q+1)^2/4q)}(\log n+\log\frac1\varepsilon)$ is the window count of Theorem~\ref{thm:designcor}).
+$\kappa=\frac{2}{\log((q+1)^2/4q)}(\log n+\log\frac1\varepsilon)$ is the number of connected blocks in Theorem~\ref{thm:designcor}).
 \begin{itemize}
-\item \emph{Connectivity only:} $R\ge3.11(n-2)+4.49\log(n/\varepsilon)$ and $R\ge\kappa$ windows
+\item \emph{Connectivity only:} $R\ge3.11(n-2)+4.49\log(n/\varepsilon)$ and $R\ge\kappa$ connected blocks
   (\texttt{strongDesignUniversal}).
-\item \emph{Boundary matchings:} for a nondecreasing $f\ge1$, every window contains, for every set $A$, at least
+\item \emph{Boundary matchings:} for a nondecreasing $f\ge1$, every connected block contains, for every set $A$, at least
   $f(\min(|A|,n-|A|))$ pairwise disjoint gates with exactly one site in $A$; and
   $R\ge54\sum_{s\le n/2}1/f(s)+97\log(n^2/\varepsilon)+510$ (\texttt{strongDesignTheorem}).
 \item \emph{Bounded degree:} every gate lies on an edge of a connected graph $G$ of maximum degree $\Delta$, every
@@ -282,7 +293,7 @@ reverse; the $D$-dimensional grid case of (a) is \texttt{gridDLightcone} (\textt
 
 This section specialises the theorems above. Each bound is either a Lean statement for that architecture (named)
 or a short derivation from the general theorems, given here on paper. Numbers are for qubits ($q=2$), where
-$\log(1/\theta)=\log(9/8)\approx0.118$, the window count of Theorem~\ref{thm:designcor} is
+$\log(1/\theta)=\log(9/8)\approx0.118$, the number of connected blocks in Theorem~\ref{thm:designcor} is
 $\kappa\approx17(\log n+\log\frac1\varepsilon)$, and the expansion constant $4(1+m_0)/c$ equals $676/9\approx75$.
 Logarithms are natural, and depth is counted in layers.
 
@@ -306,14 +317,14 @@ Constants are rounded, lower-order terms are dropped where marked, and the condi
 over the pairs.
 
 \paragraph{1D brickwork} ($n\ge4$ qudits on a line, layers alternating between the even and the odd bonds).
-Relative error: Theorem~\ref{thm:layers}(a). Strong: two consecutive layers form a window, so the connectivity-only
+Relative error: Theorem~\ref{thm:layers}(a). Strong: two consecutive layers form a connected block, so the connectivity-only
 variant applies with $R\ge3.11(n-2)+4.49\log(n/\varepsilon)$ and $R\ge\kappa$ pairs of layers. Lower bound:
 Theorem~\ref{thm:depthlb}(a) with the distance $n-1$ between the end sites. Strong depth is $\Theta(n)$.
 
 \paragraph{$D$-dimensional brickwork} ($n=L^D$ sites, side $L=n^{1/D}$, of the grid $\{1,\dots,L\}^D$ with open boundaries; a
 \emph{round} is $2D$ layers, the even and the odd bonds of each direction, and applies every grid edge once).
 \begin{itemize}
-\item \emph{Relative error.} A round is a window, so $\kappa$ rounds suffice (Theorem~\ref{thm:designcor}): depth
+\item \emph{Relative error.} A round is a connected block, so $\kappa$ rounds suffice (Theorem~\ref{thm:designcor}): depth
   $2D\kappa\approx34D(\log n+\log\frac1\varepsilon)$, independent of the side length.
 \item \emph{Strong.} Corollary~\ref{cor:brickwork}: depth $156D^3n^{1/D}+194D\log\frac{n^2}\varepsilon+1022D$
   (in Lean: $78D^2n^{1/D}+97\log\frac{n^2}\varepsilon+510$ rounds). The proof (Lean, \texttt{StrongDesign/GridDProof.lean}) runs as
@@ -331,7 +342,7 @@ Theorem~\ref{thm:depthlb}(a) with the distance $n-1$ between the end sites. Stro
 
 \paragraph{Hypercube} ($n=2^d$; a \emph{sweep} is one layer in each of the $d$ directions, in any order).
 \begin{itemize}
-\item \emph{Relative error.} A sweep is a window, so $\kappa$ sweeps suffice: depth $d\kappa=O(\log n\log\frac
+\item \emph{Relative error.} A sweep is a connected block, so $\kappa$ sweeps suffice: depth $d\kappa=O(\log n\log\frac
   n\varepsilon)$. With the layers cycling through the directions, Theorem~\ref{thm:layers}(b) improves this to
   $O(\log^2n+\log\frac1\varepsilon)$.
 \item \emph{Strong.} A sweep has wall cost at least $\min(|A|,n-|A|)$ for every $A$ (\texttt{hypercubeWall}), so the
@@ -354,10 +365,10 @@ random perfect matching).
   $L\ge\frac{4(1+m_0)}c\log\frac{n^3}\varepsilon\approx75\log\frac{n^3}\varepsilon$ layers, these experiments have
   advantage at most $\varepsilon$, averaged over the matchings. By Markov's inequality a single draw satisfies the
   same bound with $\varepsilon/\eta$ in place of $\varepsilon$, except with probability $\eta$.
-\item \emph{The other query pairs} need windows (the relative-error bound). For a fixed pair of sites, the chance that
+\item \emph{The other query pairs} need connected blocks (the relative-error bound). For a fixed pair of sites, the chance that
   three independent random matchings all match it is $(n-1)^{-3}$; such isolated pairs are the dominant way the union
   of three random matchings can be disconnected, and we expect it to be connected except with probability $O(1/n)$. So a typical draw has a
-  window in every three consecutive layers, and $3\kappa\approx51\log\frac n\varepsilon$ layers give a relative-error
+  connected block in every three consecutive layers, and $3\kappa\approx51\log\frac n\varepsilon$ layers give a relative-error
   $\varepsilon$ design and the remaining strong-design condition. This step is not in Lean.
 \item \emph{Lower bound.} Depth $\log_2n$ (Theorem~\ref{thm:depthlb}(b)). For the first class of experiments the depth
   is $\Theta(\log n)$.

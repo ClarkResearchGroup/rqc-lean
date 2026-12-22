@@ -1,5 +1,7 @@
 import BlockEquilibration.Main
 import BlockEquilibration.Quantum.Main
+import BlockEquilibration.Quantum.BrickworkCircuit
+import BlockEquilibration.Quantum.BrickworkLower
 import BlockEquilibration.RandomEdge.Depth
 import BlockEquilibration.WallCost.Main
 import BlockEquilibration.WallCost.CexMain

@@ -99,3 +99,30 @@ Deviations from the note.
   proved by a percolation functional defined by recursion on the edge list (invariant under reordering the edges),
   not by `edgeAt` and a product-measure independence argument. Part (a) uses superadditivity to drop the first busy
   phases instead of the note's start-pattern analysis.
+
+## 1D brickwork: circuit form of the upper bound, and a lower bound
+
+**Upper bound.** `BrickworkCircuitStatement.lean` states `brickworkRatio` for the second moment of the circuit in the
+completely positive order: `2P` layers on `n ≥ 4` sites, `1 ≤ K < P` and
+`δ = ((1+θ^K)^{n-2} − 1) θ^{2(P−K)−1}` give `(1−δ) M_Haar ≼ M_C ≼ (1/(1−δ)) M_Haar` (`brickworkCircuit`), and relative
+error `ε` if `δ ≤ ε/(1+ε)` (`brickworkDesign`). Proof: `Quantum/BrickworkCircuit.lean`; `momentBetween_of_ratio` does
+this step for any schedule that touches every site.
+
+**Lower bound.** `BrickworkLowerStatement.lean`, for even `n ≥ 4` and every depth `T`:
+
+`ε(T) ≥ ∑_{j odd, j < n/2} A_j μ_j^{2⌊T/2⌋}`, with `μ_j = (2q/(q²+1)) cos(jπ/n)` and the exact finite-`n` amplitudes
+`A_j = (4/n) cot²(jπ/n) ((q²+1)² − 4q² cos(2jπ/n))² / ((q⁴−1)(q⁴ − 2q² cos(2jπ/n) + 1)) · (qⁿ+1)/(qⁿ−1)`.
+
+It is proved for the label chain (`brickworkReturnLower`, `brickworkRelErrorLower`) and, for `T ≥ 1`, for the circuit in
+the completely positive order (`brickworkCircuitLower`). Consequence (`brickworkDepthLower`): relative error `ε` needs
+`T ≥ log(4(q²−1) cot²(π/n) / ((q²+1) n ε)) / log(1/μ_1)`.
+
+| Step | Lean |
+|---|---|
+| A layer is a self-adjoint projection; its action on one wall | `BrickworkLower/Layer.lean` |
+| `⟨f, K f⟩ ≥ ∑ λ_i ⟨f, e_i⟩²/‖e_i‖²` for orthogonal eigenfunctions `e_i` of `K = A(BA)^P` | `BrickworkLower/Rayleigh.lean` |
+| The sine modes, their norms, and their values at the label `- + ⋯ + -` | `BrickworkLower/Modes.lean` |
+| Assembly; even depths (one more layer cannot increase the error) | `BrickworkLower/Main.lean` |
+| From the label chain to the circuit (test operator `Q_τ`), and the depth corollary | `Quantum/BrickworkLower.lean` |
+
+Not proved: odd `n`, and that `- + ⋯ + -` is the worst label (it is in the exact numerics tried so far, even `n ≤ 10`).

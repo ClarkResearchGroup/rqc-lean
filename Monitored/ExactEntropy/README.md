@@ -13,8 +13,8 @@ resolvent, ...; full list in the section "Tools" below).
 
 `Main.main_explicit` and `Main.main_clean` have **no classical hypotheses**: Harish-Chandra's formula is the core theorem
 `Rqc.HC.harishChandra` and the degree-four spherical values (AX5) are the theorem `OneStep.zeta4Facts`. Section names
-below (`§0 Setting … §7 Assembly`) follow the section structure of the paper; the writeups cited in module docstrings
-(`writeups/…`, `notes/…`, `claude/…`) are not in this repository.
+below (`§0 Setting … §7 Assembly`) follow the section structure of the paper; the source notes cited by name in module docstrings
+are not in this repository.
 
 ## Main results
 

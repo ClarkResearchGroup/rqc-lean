@@ -5,7 +5,7 @@ import ExactEntropy.Statement
 
 This file imports **only** `ExactEntropy/Statement.lean` and uses its conventions (`pathMeasure`,
 `S B t`, `ε B`, `κ B`).  `od_note.tex`, Theorem var, with the Lean ε-constant `2.04` in place of
-`2.01` (`od_formal_plan.md` §0.2): with `τ = κ t` and `Γ(τ) = 56.44 (1+τ) e^{6.65 τ/d}`,
+`2.01`: with `τ = κ t` and `Γ(τ) = 56.44 (1+τ) e^{6.65 τ/d}`,
 
   `Var S_t ≤ τ Γ(τ) (1 + 2.04 ε)²/d²`   for every `t`.
 

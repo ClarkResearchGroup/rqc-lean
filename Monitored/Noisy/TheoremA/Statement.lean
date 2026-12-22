@@ -7,8 +7,7 @@ import Noisy.TheoremA.Hierarchy
 This file contains only definitions and `Prop`-valued statements (no proofs). It imports
 `Noisy/Statement.lean` (chain `chain`, Kraus scalars `Lst`, `purity`, entropy `vNE`, which in turn
 imports only `ExactEntropy/Statement.lean` and Mathlib) and, for the two definitions `hA`, `hB` of the hierarchy,
-`Noisy/TheoremA/Hierarchy.lean`. Source: `writeups/noisy/moment_theorem.tex`, Theorem A, Lemma 0, §1.3;
-plan: `writeups/noisy/thmA_formal_plan.md`, §0, §1.
+`Noisy/TheoremA/Hierarchy.lean`. Source: `moment_theorem.tex`, Theorem A, Lemma 0, §1.3.
 
 **Dictionary tex ↔ Lean.** The Lean chain is the *effect chain* of `NoisyStatement`,
 `X_{t+1} = ∑_α K_α† (U_t† X_t U_t) K_α`, `X_0 = 1`, for the Kraus family

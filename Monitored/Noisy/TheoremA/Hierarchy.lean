@@ -8,7 +8,7 @@ The hierarchy `ṁ_n = v 𝖠_n(m) + γ 𝖡_n(m)`, `m_n(0) = 1`, with
 `𝖠_n(m) = (n/2) ∑_{j=1}^{n-1} m_j m_{n-j}` and `𝖡_n(m) = -n (m_n - m_{n-1})`,
 is used here in its **Euler form** with unit step,
 `m(t+1) = m(t) + v 𝖠(m(t)) + γ 𝖡(m(t))` (`eul v γ t n`), the object that the chain is compared with
-in the proof of Proposition 11 (see `writeups/noisy/thmA_formal_plan.md`, Decision 2).
+in the proof of Proposition 11.
 
 * `hA`, `hB`, `eulStep`, `eul`; `eul_zero`, `eul_one`: `m_0 = m_1 = 1` for all `t`;
 * `eul_basic` (Lemma 9(1), Euler form): if `γ W ≤ 1`, then `1 ≤ m_n(t)` and `m_n(t) ≤ m_{n+1}(t)` for indices `≤ W`;
