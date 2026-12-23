@@ -1,4 +1,5 @@
 import RqcLean.Haar.MatrixIntegral
+import RqcLean.Haar.TensorPower
 import Mathlib.GroupTheory.Perm.Basic
 import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 import Mathlib.LinearAlgebra.Matrix.Trace
@@ -40,6 +41,7 @@ Weingarten formula for the twirl and the resulting formula for the moments.
 
 ## Main results of this module
 
+* `tpow_eq_tpowι`: `tpow k` is the case `ι = Fin d` of `tpowι k` (`Haar/TensorPower`);
 * `tpow_mul`, `tpow_one`, `conjTranspose_tpow`, `conjTranspose_tpow_mul_tpow`, `tpow_mul_conjTranspose_tpow`,
   `tpow_mem_unitaryGroup`, `tpow_unitary_mul`: algebra of `tpow`; `continuous_tpow`,
   `continuous_tpow_conj`: continuity in `U`;
@@ -78,26 +80,18 @@ def tpow (k : ℕ) (A : Matrix (Fin d) (Fin d) ℂ) : Matrix (Idx d k) (Idx d k)
 theorem tpow_apply (k : ℕ) (A : Matrix (Fin d) (Fin d) ℂ) (i j : Idx d k) :
     tpow k A i j = ∏ m, A (i m) (j m) := rfl
 
+/-- `tpow k` is the tensor power `tpowι k` of `Haar/TensorPower` for the index type `Fin d` -/
+theorem tpow_eq_tpowι (k : ℕ) (A : Matrix (Fin d) (Fin d) ℂ) : tpow k A = tpowι k A := rfl
+
 theorem tpow_mul (k : ℕ) (A B : Matrix (Fin d) (Fin d) ℂ) :
-    tpow k (A * B) = tpow k A * tpow k B := by
-  ext i j
-  simp only [tpow, Matrix.of_apply, Matrix.mul_apply]
-  rw [Finset.prod_univ_sum, Fintype.piFinset_univ]
-  refine Finset.sum_congr rfl fun f _ => ?_
-  exact Finset.prod_mul_distrib
+    tpow k (A * B) = tpow k A * tpow k B :=
+  tpowι_mul k A B
 
-theorem tpow_one (k : ℕ) : tpow k (1 : Matrix (Fin d) (Fin d) ℂ) = 1 := by
-  ext i j
-  simp only [tpow, Matrix.of_apply, Matrix.one_apply]
-  by_cases h : i = j
-  · subst h; simp
-  · obtain ⟨m, hm⟩ := Function.ne_iff.mp h
-    rw [ite_eq_right_iff.mpr (fun h' => absurd h' h)]
-    exact Finset.prod_eq_zero (Finset.mem_univ m) (by simp [hm])
+theorem tpow_one (k : ℕ) : tpow k (1 : Matrix (Fin d) (Fin d) ℂ) = 1 :=
+  tpowι_one k
 
-theorem conjTranspose_tpow (k : ℕ) (A : Matrix (Fin d) (Fin d) ℂ) : (tpow k A)ᴴ = tpow k (Aᴴ) := by
-  ext i j
-  simp only [tpow, Matrix.conjTranspose_apply, Matrix.of_apply, star_prod]
+theorem conjTranspose_tpow (k : ℕ) (A : Matrix (Fin d) (Fin d) ℂ) : (tpow k A)ᴴ = tpow k (Aᴴ) :=
+  conjTranspose_tpowι k A
 
 theorem conjTranspose_tpow_mul_tpow (k : ℕ) (U : UG d) :
     (tpow k (U : Matrix (Fin d) (Fin d) ℂ))ᴴ * tpow k (U : Matrix (Fin d) (Fin d) ℂ) = 1 := by
@@ -110,7 +104,7 @@ theorem tpow_mul_conjTranspose_tpow (k : ℕ) (U : UG d) :
 /-- `tpow k` of a unitary matrix is unitary -/
 theorem tpow_mem_unitaryGroup (k : ℕ) (U : UG d) :
     tpow k (U : Matrix (Fin d) (Fin d) ℂ) ∈ Matrix.unitaryGroup (Idx d k) ℂ :=
-  mem_unitaryGroup_iff_conjTranspose_mul.mpr (conjTranspose_tpow_mul_tpow k U)
+  tpowι_mem_unitaryGroup k U
 
 theorem tpow_unitary_mul (k : ℕ) (V U : UG d) :
     tpow k ((V * U : UG d) : Matrix (Fin d) (Fin d) ℂ)
@@ -119,9 +113,7 @@ theorem tpow_unitary_mul (k : ℕ) (V U : UG d) :
 
 theorem continuous_tpow (k : ℕ) :
     Continuous fun U : UG d => tpow k (U : Matrix (Fin d) (Fin d) ℂ) :=
-  continuous_matrix fun i j =>
-    continuous_finsetProd (s := Finset.univ) (f := fun m (U : UG d) => (U : Matrix (Fin d) (Fin d) ℂ) (i m) (j m))
-      fun m _ => continuous_coe.matrix_elem (i m) (j m)
+  continuous_tpowι k
 
 theorem continuous_tpow_conj (k : ℕ) (X : Matrix (Idx d k) (Idx d k) ℂ) :
     Continuous fun U : UG d =>

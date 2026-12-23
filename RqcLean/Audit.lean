@@ -606,3 +606,11 @@ import RqcLean
 #print axioms Rqc.integral_conj_basis
 #print axioms Rqc.integral_cj_basis
 #print axioms Rqc.entrywise_integral_lift_kron
+
+-- group twirls as projections, overlapping tensor factors, chains of projections
+#print axioms Rqc.isHSProjection_groupTwirl
+#print axioms Rqc.groupTwirl_comm_of_commute
+#print axioms Rqc.Weingarten.lieActι_comm_of_unitary
+#print axioms Rqc.Weingarten.mem_of_lie_overlap
+#print axioms Rqc.symProj_gap_chain_cos
+#print axioms Rqc.hsGap_chain_cos

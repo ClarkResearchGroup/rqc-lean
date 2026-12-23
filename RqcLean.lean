@@ -19,6 +19,7 @@ import RqcLean.Haar.Basic
 import RqcLean.Haar.Commutant
 import RqcLean.Haar.Conj
 import RqcLean.Haar.DiagMoments
+import RqcLean.Haar.GroupTwirl
 import RqcLean.Haar.Index
 import RqcLean.Haar.MatrixIntegral
 import RqcLean.Haar.PauliTwirl
@@ -30,6 +31,7 @@ import RqcLean.Haar.Poincare.Path
 import RqcLean.Haar.Poincare.ShortLog
 import RqcLean.Haar.Poincare.Smooth
 import RqcLean.Haar.RowDirichlet
+import RqcLean.Haar.TensorPower
 import RqcLean.Haar.Twirl1
 import RqcLean.Haar.Twirl2
 import RqcLean.Haar.Twirl2Operator
@@ -43,6 +45,8 @@ import RqcLean.Haar.Weingarten.FirstFundamental
 import RqcLean.Haar.Weingarten.Formula
 import RqcLean.Haar.Weingarten.Gram
 import RqcLean.Haar.Weingarten.Lie
+import RqcLean.Haar.Weingarten.LieIndex
+import RqcLean.Haar.Weingarten.LieOverlap
 import RqcLean.Haar.Weingarten.Newton
 import RqcLean.Haar.Weingarten.PermCycles
 import RqcLean.Haar.Weingarten.Polarization
@@ -55,12 +59,14 @@ import RqcLean.Matrix.Cholesky
 import RqcLean.Matrix.EntropyGrad
 import RqcLean.Matrix.Frame
 import RqcLean.Matrix.Frobenius
+import RqcLean.Matrix.HSProjection
 import RqcLean.Matrix.Klein
 import RqcLean.Matrix.Loewner
 import RqcLean.Matrix.Log
 import RqcLean.Matrix.PartialTrace
 import RqcLean.Matrix.Penrose
 import RqcLean.Matrix.Pivot
+import RqcLean.Matrix.ProjectionChain
 import RqcLean.Matrix.SpecSum
 import RqcLean.Matrix.SpecSumDeriv
 import RqcLean.Matrix.TracePower

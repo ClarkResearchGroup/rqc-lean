@@ -10,12 +10,12 @@ Libraries are grouped by line of work. Each group folder is a Lake `srcDir`, so 
 | `RqcLean/` | the core (below) |
 | `Monitored/` | `ExactEntropy`, `EntropyRates`, `Noisy` |
 | `SecondMoment/` | `PcgLean`, `BlockEquilibration`, `StrongDesign` |
-| `HigherMoment/` | `BrickworkGap`, `BrauerLevels`, `NewEigenvalues` |
+| `HigherMoment/` | `BrickworkGap`, `BrauerLevels`, `NewEigenvalues`, `PathGap` |
 
 ## The libraries
 
 Each library has a root file (`RqcLean.lean`, `Monitored/ExactEntropy.lean`, ...) and is a `lean_lib` in `lakefile.toml`.
-`lake build` builds all of them except `BlockEquilibration`, which is compiled anyway because `StrongDesign` imports it.
+`lake build` builds all of them except `PathGap` (`lake build PathGap`) and `BlockEquilibration`, which is compiled anyway because `StrongDesign` imports it.
 Projects with their own README describe their layout there.
 
 | Library | Folder | Content | Imports |
@@ -30,6 +30,7 @@ Projects with their own README describe their layout there.
 | `BrickworkGap` | `HigherMoment/BrickworkGap/` | Parts of arXiv 2411.13739 (spectral gap of the 1D brickwork): the co-deranged characterization of the Weingarten matrix and supporting lemmas. Guide: its `README.md` | `RqcLean` |
 | `BrauerLevels` | `HigherMoment/BrauerLevels/` | Brauer levels of moment operators: new eigenvalues live on the top level; block-adapted bases. Guide: its `README.md` | `RqcLean`, `BrickworkGap` |
 | `NewEigenvalues` | `HigherMoment/NewEigenvalues/` | New eigenvalues of the 3-site, `q = 2` brickwork moment operator. Guide: its `README.md` | `RqcLean` |
+| `PathGap` | `HigherMoment/PathGap/` | Spectral gap of the path Hamiltonian of two-site Haar twirls: the bound `1 − (2q/(q²+1)) cos(π/n)`, conditional on a three-site bound, and its optimality. Guide: its `README.md` | `RqcLean` |
 
 ## How they relate
 

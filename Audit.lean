@@ -12,6 +12,7 @@ import BrauerLevels.Generic.ClosedForm
 import BrauerLevels.SmallQ.Count
 import BrauerLevels.SmallQ.Generic
 import NewEigenvalues
+import PathGap
 import StrongDesign
 
 /-!
@@ -947,3 +948,8 @@ carry a `#print axioms` line in its own file, plus the PcgLean headline theorems
 #print axioms StrongDesign.strongDesignExpansionMeas
 #print axioms StrongDesign.strongDesignHypercubeMeas
 #print axioms StrongDesign.strongDesignRandomEdgeMeas
+
+-- PathGap (`chainTheorem` and `pathGapValue` have the three-site bound as a hypothesis)
+#print axioms PathGap.chainTheorem
+#print axioms PathGap.sharpTheorem
+#print axioms PathGap.pathGapValue
