@@ -1,10 +1,8 @@
-import StrongKDesign.Middle.CellCost
-import StrongKDesign.Middle.ArbLevels
-import StrongKDesign.Middle.Lemma52
-import StrongKDesign.Middle.VPathExists
-import StrongKDesign.Witness.PairWeight
-import StrongKDesign.MiddleArbPinchConst
 import RqcLean.Entropy.PinchCoherence
+import StrongKDesign.Middle.ArbLevels
+import StrongKDesign.Middle.CellCost
+import StrongKDesign.MiddleArbPinchConst
+import StrongKDesign.Witness.PairWeight
 
 /-!
 # The coherence step by pinching over disjoint cells

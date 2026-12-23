@@ -1,8 +1,7 @@
 import RqcLean.Entropy.PinchCoherence
-import StrongKDesign.Graph.Cells.Defs
 import StrongKDesign.Graph.Cells.CellTwirl
-import StrongKDesign.Witness.IndepPath
-import StrongKDesign.Middle.PathFactor
+import StrongKDesign.Graph.Cells.Defs
+import StrongKDesign.Witness.Leaf
 
 /-!
 # Pinching by the cells and gluing of the leaves

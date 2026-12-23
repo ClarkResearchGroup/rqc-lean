@@ -10,9 +10,9 @@ applied to `w = reW G`, where `G` consists of two cliques of `m` sites and `β �
 
 * **Graph facts** (`win_reE`, `win_reW_inner`, `win_cutW`): `E = m (m − 1) + β`; the crossing weight is
   `b = β/E ≤ 2/3`; inside the cliques `reW G` is `(1 − b)` times the average of the images of `reW ⊤` on `m` sites.
-* **Large `m`** (`win_fwd_of_twoPart`): `me_mid` on the complete graph gives `τ ≤ K m (log m + 1)` gates for one clique.
+* **Large `m`** (`win_fwd_of_twoPart`): `exists_forward_quarter` on the complete graph gives `τ ≤ K m (log m + 1)` gates for one clique.
   With `M = 2τ`, `b M ≤ 6 K β log m / m` and `M + 1/b = (1 + b M) E/β`.
-* **Small `m`** (`win_fwd_small`): `me_mid` on `G` with edge expansion `1/m`.
+* **Small `m`** (`win_fwd_small`): `exists_forward_quarter` on `G` with edge expansion `1/m`.
 * **Headline** (`windowMatchedEx_of_fwd`): the forward bound has no `k = 2` input. The cut bound
   `(E/β) log (1/θ) ≤ 24 T₂` pays for the count at every accuracy `θ ≤ 1/4`.
 
@@ -242,13 +242,12 @@ def WinFwd (q k : ℕ) : Prop := ∃ C : ℝ, 1 ≤ C ∧
       AFwdLe (iidLawW (2 * m) q (reW G) T₁) k (1 / 4)
 
 /-- R2, small sizes -/
-theorem win_fwd_small (hq : 2 ≤ q) (hk : 2 ≤ k) (hΔ : 0 < pathGap q k) (m₀ : ℕ) : ∃ C : ℝ, 1 ≤ C ∧
+theorem win_fwd_small (hq : 2 ≤ q) (hk : 2 ≤ k) (m₀ : ℕ) : ∃ C : ℝ, 1 ≤ C ∧
   ∀ (m : ℕ) (G : SimpleGraph (Fin (2 * m))) [DecidableRel G.Adj] (A : Finset (Fin (2 * m))) (β : ℕ),
     2 ≤ m → m ≤ m₀ → A.card = m → (∀ x ∈ A, ∀ y ∈ A, x ≠ y → G.Adj x y) →
     (∀ x ∉ A, ∀ y ∉ A, x ≠ y → G.Adj x y) → ((A ×ˢ Aᶜ).filter fun p => G.Adj p.1 p.2).card = β → 1 ≤ β →
     ∃ T₁ : ℕ, (T₁ : ℝ) ≤ C * ((reE G : ℝ) / β) ∧ AFwdLe (iidLawW (2 * m) q (reW G) T₁) k (1 / 4) := by
-  have hK := meMid_ge_one (k := k) hq hΔ
-  set K := meMid q k (pathGap q k)
+  obtain ⟨K, hK, hmid⟩ := exists_forward_quarter (q := q) (k := k) hq hk
   have hz : (1 : ℝ) ≤ 2 * ((m₀ : ℝ) + 1) ^ 4 := by
     have : (1 : ℝ) ≤ ((m₀ : ℝ) + 1) ^ 4 := one_le_pow₀ (by linarith [(Nat.cast_nonneg m₀ : (0 : ℝ) ≤ m₀)])
     linarith
@@ -256,7 +255,7 @@ theorem win_fwd_small (hq : 2 ≤ q) (hk : 2 ≤ k) (hΔ : 0 < pathGap q k) (m�
   intro m G _ A β hm hm₀ hA h1 h2 hβ hβ1
   have hm0 : (0 : ℝ) < m := by exact_mod_cast (by omega : 0 < m)
   have hconn := win_connected h1 h2 hβ hβ1
-  obtain ⟨T₁, hT, hF⟩ := me_mid (G := G) hq hk (by omega) hΔ (h := 1 / (m : ℝ)) (by positivity)
+  obtain ⟨T₁, hT, hF⟩ := hmid (2 * m) (1 / (m : ℝ)) G (by omega) (by positivity)
     (win_expansion (by omega) hconn)
   refine ⟨T₁, hT.trans ?_, hF⟩
   have hβ0 : (0 : ℝ) < β := by exact_mod_cast hβ1
@@ -302,12 +301,10 @@ theorem win_fwd_arith {C₀ K M b x R : ℝ} (hC₀ : 1 ≤ C₀) (hR : 0 < R) (
         exact mul_le_mul_of_nonneg_left hx (by linarith)
 
 /-- R2, from the two-part theorem -/
-theorem win_fwd_of_twoPart (hq : 2 ≤ q) (hk : 2 ≤ k) (hΔ : 0 < pathGap q k) (H : WinTwoPart q k) :
-    WinFwd q k := by
+theorem win_fwd_of_twoPart (hq : 2 ≤ q) (hk : 2 ≤ k) (H : WinTwoPart q k) : WinFwd q k := by
   obtain ⟨C₀, hC₀, m₀, H⟩ := H
-  obtain ⟨C₁, hC₁, hsmall⟩ := win_fwd_small hq hk hΔ m₀
-  have hK := meMid_ge_one (k := k) hq hΔ
-  set K := meMid q k (pathGap q k)
+  obtain ⟨C₁, hC₁, hsmall⟩ := win_fwd_small hq hk m₀
+  obtain ⟨K, hK, hmid⟩ := exists_forward_quarter (q := q) (k := k) hq hk
   have hC₂ : C₀ ≤ (C₀ + 1) * (6 * K) := by nlinarith
   refine ⟨max C₁ ((C₀ + 1) * (6 * K)), le_max_of_le_left hC₁, ?_⟩
   intro m G _ A β hm hA h1 h2 hβ hβ1
@@ -335,8 +332,7 @@ theorem win_fwd_of_twoPart (hq : 2 ≤ q) (hk : 2 ≤ k) (hΔ : 0 < pathGap q k)
     have hEt' : (0 : ℝ) < reE (⊤ : SimpleGraph (Fin m)) := by exact_mod_cast hEt
     rw [reW, ite_eq_left (by simp), unifW, div_eq_div_iff (by positivity) hmm.ne'] at h3
     linarith
-  obtain ⟨t, ht, hFt⟩ := me_mid (G := (⊤ : SimpleGraph (Fin m))) hq hk hm hΔ (h := (m : ℝ) / 2) (by positivity)
-    (me_expansion_top m)
+  obtain ⟨t, ht, hFt⟩ := hmid m ((m : ℝ) / 2) ⊤ hm (by positivity) (me_expansion_top m)
   have hw0 := reW_nonneg (⊤ : SimpleGraph (Fin m))
   have hw1 := sum_reW hEt
   set τ := max 1 t with hτ
@@ -454,7 +450,7 @@ theorem windowMatchedEx_of_fwd (H : ∀ q k : ℕ, 2 ≤ q → 3 ≤ k → 0 < p
 /-- **The two-part theorem implies the matched reduction for two cliques.** -/
 theorem windowMatchedEx_of_twoPart (H : ∀ q k : ℕ, 2 ≤ q → 3 ≤ k → 0 < pathGap q k → WinTwoPart q k) :
     WindowMatchedEx :=
-  windowMatchedEx_of_fwd fun q k hq hk hΔ => win_fwd_of_twoPart hq (by omega) hΔ (H q k hq hk hΔ)
+  windowMatchedEx_of_fwd fun q k hq hk hΔ => win_fwd_of_twoPart hq (by omega) (H q k hq hk hΔ)
 
 /-- **The sparse case follows from the general one, with the same constant.** -/
 theorem windowMatchedSparseEx_of_matched (H : WindowMatchedEx) : WindowMatchedSparseEx := by

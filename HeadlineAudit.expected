@@ -26,11 +26,15 @@
 'NoisyA.hierExists' depends on axioms: [propext, Classical.choice, Quot.sound]
 'StrongKDesign.brickworkKDepthGap' depends on axioms: [propext, Classical.choice, Quot.sound]
 'StrongKDesign.brickworkKSweepsGap' depends on axioms: [propext, Classical.choice, Quot.sound]
-'StrongKDesign.allToAllKDesignAnnealed' depends on axioms: [propext, Classical.choice, Quot.sound]
-'StrongKDesign.allToAllKDesignWitness' depends on axioms: [propext, Classical.choice, Quot.sound]
 'StrongKDesign.arbWindowsKGapP' depends on axioms: [propext, Classical.choice, Quot.sound]
 'StrongKDesign.expanderGraphKGapS' depends on axioms: [propext, Classical.choice, Quot.sound]
 'StrongKDesign.expanderGraphKGapAll' depends on axioms: [propext, Classical.choice, Quot.sound]
-'StrongKDesign.randomEdgeExpanderKGapAll' depends on axioms: [propext, Classical.choice, Quot.sound]
+'StrongKDesign.randomEdgeMatchedLog' depends on axioms: [propext, Classical.choice, Quot.sound]
+'StrongKDesign.randomEdgeExpansion' depends on axioms: [propext, Classical.choice, Quot.sound]
+'StrongKDesign.randomEdgeExpansionDeg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'StrongKDesign.randomEdgeAllToAll' depends on axioms: [propext, Classical.choice, Quot.sound]
+'StrongKDesign.randomEdgeStar' depends on axioms: [propext, Classical.choice, Quot.sound]
+'StrongKDesign.randomEdgeDiam' depends on axioms: [propext, Classical.choice, Quot.sound]
+'StrongKDesign.randomEdgeMatchedExpanderEx' depends on axioms: [propext, Classical.choice, Quot.sound]
 ExactEntropyStatement.theorem1Lim : ExactEntropyStatement.Theorem1Lim
 NoisyA.theoremA_b : NoisyA.TheoremA_b

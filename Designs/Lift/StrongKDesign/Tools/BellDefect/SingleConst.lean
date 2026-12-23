@@ -1,8 +1,5 @@
-import StrongKDesign.Tools.BellDefect.SingleStatic
-import StrongKDesign.RandomEdge.SingleStatement
 import StrongKDesign.Tools.BellDefect.SeedBoundary
-import StrongKDesign.Tools.BellDefect.SingleArith
-import StrongKDesign.MiddleConst
+import StrongKDesign.Tools.BellDefect.SingleStatic
 
 /-!
 # Explicit constants of the single-sector Bell-defect bound

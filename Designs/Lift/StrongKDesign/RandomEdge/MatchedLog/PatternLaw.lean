@@ -1,6 +1,6 @@
 import RqcLean.Entropy.FamilyPinch
-import StrongKDesign.RandomEdge.Exp.WeightW
-import StrongKDesign.Tools.MixedPairing
+import StrongKDesign.RandomEdge.Chan
+import StrongKDesign.Witness.PairWeight
 
 /-!
 # The law of the Bell pattern of the seeded state

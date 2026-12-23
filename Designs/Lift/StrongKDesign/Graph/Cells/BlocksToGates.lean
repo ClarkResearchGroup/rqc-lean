@@ -1,8 +1,7 @@
 import StrongKDesign.Graph.Cells.Defs
-import StrongKDesign.Middle.CellCost
-import StrongKDesign.Middle.ArbRoute
-import StrongKDesign.Middle.RouteSwap
 import StrongKDesign.Graph.Expander.Coloring
+import StrongKDesign.Middle.CellCost
+import StrongKDesign.Witness.PosDrel
 
 /-!
 # From cells, leaves and adjacent cell pairs to the gates of the graph

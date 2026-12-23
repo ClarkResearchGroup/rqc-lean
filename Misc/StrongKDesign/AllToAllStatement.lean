@@ -5,8 +5,8 @@ import StrongKDesign.RandomEdge.AllToAllStatement
 
 Superseded statements split off from `StrongKDesign/AllToAllStatement.lean`: the depth constants `a2a*` and
 the Props `AllToAllKDesign`, `AllToAllKDesignGap`. `AllToAllKDesignAnnealed`
-(`Architectures/AllToAll/AllToAllAnnealedStatement.lean`, `O(n log² n)` gates) and `AllToAllKDesignWitness`
-(`Architectures/AllToAll/AllToAllWitnessStatement.lean`, `O(n log n)` gates) beat the gate count below in `n`.
+(`Misc/Architectures/AllToAll/AllToAllAnnealedStatement.lean`, `O(n log² n)` gates) and `AllToAllKDesignWitness`
+(`Misc/Architectures/AllToAll/AllToAllWitnessStatement.lean`, `O(n log n)` gates) beat the gate count below in `n`.
 This file imports only Mathlib, through the main-line
 `StrongKDesign/AllToAllStatement.lean` (`unifW`, `iidLaw`) and the Statement files it imports
 (`StrongKDesign/ArbStatement.lean`, `StrongKDesign/MiddleArbConstStatement.lean`: `Narb`, `etaArb`;

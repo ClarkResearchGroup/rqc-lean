@@ -1,7 +1,6 @@
-import StrongKDesign.Hyp
+import Misc.Architectures.AllToAll.CutUniform
 import Misc.StrongKDesign.AllToAllStatement
 import StrongDesign.BlockFreeCross
-import Architectures.AllToAll.CutUniform
 
 /-!
 # Windows of i.i.d. uniform random pairs are `g`-sweeps

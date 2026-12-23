@@ -1,5 +1,5 @@
-import Architectures.Matchings.Complete.RandomMatchings
 import Architectures.AllToAll.RandomLayer.QuenchedK2
+import Architectures.Matchings.Complete.RandomMatchings
 import StrongKDesign.Rows.Path
 
 /-!

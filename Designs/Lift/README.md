@@ -37,18 +37,17 @@ The blocks of sites in step 2 have about `log n` sites in the simplest version, 
 |---|---|---|
 | Brickwork | `MiddleConst*`, `Brickwork/`, `Middle/SectorInduction` | `O(log² n)` sweeps |
 | Any circuit with enough connected blocks | `MiddleArb*`, `ArbGapPinch*`, `Middle/Arb*` | `O(log² n)` blocks |
-| Random pairs | `RandomEdge/Annealed/` | `O(n log² n)` gates |
-| Random pairs, large `n` | `Witness/`, `RandomEdge/Witness/` | `O(n log n)` gates |
-| Random edges of any connected graph, large `n` | `Tools/SetChain/`, `Tools/BellDefect/`, `RandomEdge/SingleStatement` (assembled in `Architectures/RandomEdges/`) | `O(E log n)` gates |
-| The same with minimum cut `c` | `RandomEdge/CutStatement`, `RandomEdge/TreePacking` (assembled in `Architectures/RandomEdges/`) | `O((E/c) log n)` gates plus a term without `log n` |
+| Random edges of any connected graph with minimum cut `c` | `RandomEdge/MatchedLog/` (theorem `randomEdgeMatchedLog`), `Tools/SetChain/`, `Tools/BellDefect/`, `RandomEdge/{SingleStatement, CutStatement, TreePacking}` | `O((E/c) log n)` gates, plus a constant times the 2-design count |
 | Sweeps of a bounded-degree expander | `Graph/` | `O(log n)` sweeps for large `n` |
 | Tree of blocks on an expander or the complete graph | `BlockMiddle/`, `Cells/`, `Graph/Expander/` | depth `O(log n)`; error measured in total variation, not entropy |
 
 Several files come in two or three versions of the same statement (`MiddleArb`, `MiddleArbRoute`, `MiddleArbPinch`). `Pinch` has the
 best dependence on `k` and is the one `arbWindowsKGapP` uses; the others hold definitions or lemmas that later files need.
 
-`RandomEdge/Matched/` has the lower bounds on the 2-design count that turn these counts into a constant times it, with the same error on
-both sides (`Architectures/RandomEdges/Matched*`).
+Random edges have one proof route. `randomEdgeMatchedLog` turns a strong 2-design count `T₂` into a strong `k`-design count
+`C(q, k) (T₂ + (E/c) log n)` with the same error on both sides, using the lower bounds on `T₂` in `RandomEdge/Matched/`. The gate counts for
+all-to-all circuits, stars, expanders and bounded-degree graphs insert a known `T₂` (`Architectures/RandomEdges/Depth`). Older routes with
+explicit constants are in `Misc/`.
 
 Other parts: `WeakLogCount`, `WeakLogRoute*` (weak designs from the ordinary sectors alone, one logarithm), `WeakLower/` (depth of order
 `log n` is necessary), `LargeQ*` (large local dimension, conditional on `LargeQSandwich`; proof in `Misc/StrongKDesign/`), `Rows/`
@@ -68,7 +67,7 @@ General files import them, so they cannot move to `Designs/Architectures/` witho
 |---|---|
 | expander conditions `MaxDegLe`, `EdgeExpansionGe` | `Graph/ExpanderDefs` |
 | `GraphWin` and the constants `sle*` | `Graph/ExpanderSingleLogStatement`, `Graph/ExpanderSingleLogConst` |
-| uniform edge weight `reW` and the constants `re*` | `RandomEdge/ExpanderStatement` |
-| all-to-all gate law `unifW`, `iidLaw`, constants `ann*`, `wit*` | `RandomEdge/AllToAll{,Annealed,Witness}Statement` |
+| uniform edge weight `reW`, 2-design count `reT2` | `RandomEdge/ExpanderStatement` |
+| all-to-all gate law `unifW`, `iidLaw` | `RandomEdge/AllToAllStatement` |
 | brickwork constants `Nmid`, `etaMid` | `MiddleConst{,Statement}` |
 | `D`-dimensional grid and brickwork | `Designs/K2/StrongDesign/Brickwork/` |

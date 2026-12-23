@@ -30,22 +30,23 @@ Relative-error weak 2-designs need O(log(n/ε)) connected blocks on every archit
 
 A strong k-design is indistinguishable from Haar by any adaptive experiment with k queries, each to U, Uᵀ, U† or Ū. The circuit is cut into k − 1 blocks that are strong 2-designs, separated by k − 2 middle blocks, so a k-design costs about k times a 2-design plus the middle blocks.
 
-Counts are for fixed q, k and ε. The constants are explicit functions of q, k and `pathGap q k`, the spectral gap of the k-copy Hamiltonian on a path, uniform in its length. It is positive for all q ≥ 2 and k ≥ 1 (`pathGap_pos`), but no numerical lower bound is proved. The theorems named here take its positivity as a hypothesis; versions without that hypothesis are named `<name>Pos` (`Designs/Architectures/PathGapFree.lean`), except for `expanderKSweepGap`, which has none yet.
+Counts are for fixed q, k and ε unless ε appears. Outside the random-edge rows, the constants are explicit functions of q, k and `pathGap q k`, the spectral gap of the k-copy Hamiltonian on a path, uniform in its length. It is positive for all q ≥ 2 and k ≥ 1 (`pathGap_pos`), but no numerical lower bound is proved. The theorems named here take its positivity as a hypothesis, except the first five random-edge rows, which do not need it; versions without that hypothesis are named `<name>Pos` (`Designs/Architectures/PathGapFree.lean`), except for `expanderKSweepGap`, which has none yet.
 
 | Circuit | Strong k-design after | Lean (`StrongKDesign`) |
 |---|---|---|
 | D-dimensional brickwork | depth O(n^(1/D) + log² n) | `brickworkKDepthGap` |
-| Random pairs, all-to-all | O(n log² n) gates; O(n log n) for large n | `allToAllKDesignAnnealed`, `allToAllKDesignWitness` |
-| Random edges of a star | O(n log n) gates for large n | `starKDesignWitness` |
-| Random edges of a bounded-degree expander | O(n log² n) gates; O(n log n) for large n | `randomEdgeExpanderKGapAll` |
-| Random edges of any connected graph with E edges | (k − 1) T₂ + O(E log² n) gates; O(E log n) in place of the second term for large n. T₂ is the 2-design count at a smaller error | `randomEdgeGraphKLiftSingle` |
+| Random edges of any graph with E edges and edge expansion h | O((E/h) log(n/ε)) gates | `randomEdgeExpansion` |
+| – Random pairs, all-to-all | O(n log(n/ε)) gates | `randomEdgeAllToAll` |
+| – Random edges of a star | O(n log(n/ε)) gates | `randomEdgeStar` |
+| – Random edges of a graph of maximum degree d and edge expansion h | O((d/h) n log(n/ε)) gates | `randomEdgeExpansionDeg` |
+| Random edges of a connected graph of maximum degree at most q² | O(E (diameter + log(1/ε))) gates | `randomEdgeDiam` |
 | Random edges of any connected graph with E edges and minimum cut c | C(q, k) (T₂ + (E/c) log n) gates, T₂ the 2-design count at the same error ε ≤ 1/4 | `randomEdgeMatchedLog` |
 | Random edges of a connected graph of maximum degree D | C(q, k, D) T₂ gates, T₂ the 2-design count at the same error ε ≤ 1/4 | `randomEdgeMatchedDegAny` |
 | One sweep of a bounded-degree expander, repeated | O(log² n) repetitions; O(log n) for large n | `expanderKSweepGap` |
 | Some circuit on the complete graph | depth O(log n) | `completeKDesignLogGap` |
 | Any circuit cut into connected blocks | (k − 1) R₂ + O(log² n) blocks, R₂ the 2-design count | `arbWindowsKGapP` |
 
-The constants C in the two rows with the same error on both sides are not given explicitly. The constants of the "large n" counts are so large that the other count is smaller at any realistic size.
+The constants of the random-edge rows depend on q and k (and D where shown) but are not given explicitly. All of them follow from `randomEdgeMatchedLog` and a 2-design count; older versions with explicit constants are in `Misc/`. The constants of the "large n" counts are so large that the other count is smaller at any realistic size.
 
 Weak k-designs (one parallel use of k copies of U) need O(log(n/ε)) brickwork sweeps in any dimension (`weakBrickworkSweepsLogGap`), and O(log(n/ε)/c) random edges when every cut carries weight at least c (`weakRandomEdgeCutGap`). Depth of order log n is necessary (`weakDepthNecessary`).
 

@@ -1,8 +1,6 @@
 import RqcLean.Entropy.BlockFactor
 import StrongKDesign.BlockMiddle.TreeGap
-import StrongKDesign.Middle.PathGapSanity
 import StrongKDesign.RandomEdge.GraphPacking
-import StrongKDesign.RandomEdge.Exp.Static
 import StrongKDesign.Tools.BellDefect.DefectStep
 
 /-!

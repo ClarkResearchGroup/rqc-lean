@@ -1,13 +1,12 @@
+import StrongKDesign.RandomEdge.Exp.Base
 import StrongKDesign.RandomEdge.Exp.SchedW
-import StrongKDesign.Sandwich.Assembly3
 
 /-!
 # The sandwich step for random gates drawn from `w`
 
 The one-sided sandwiching bound (Eisert Theorem 2.1, TEX Proposition 6) for the law `iidLawW n q w T` of `T`
 independent random gates whose edges are drawn from the probability vector `w`, and the one-step recursion
-`IidLevelW` (`RandomEdgeExp/SchedW.lean`) built from it. This is the copy of `Annealed/MixSandwich.lean` for a
-general weight: the tester bound `abs_sub_le_sandwich_tester` is applied to the continuous families `IidMeas.circ`
+`IidLevelW` (`RandomEdge/Exp/SchedW.lean`) built from it. The tester bound `abs_sub_le_sandwich_tester` is applied to the continuous families `IidMeas.circ`
 on the sample spaces `IidSpace` with the measures `IidMeasW.measure n q w T`. A block of `v + a` gates is a block
 of `v` gates followed by an independent block of `a` gates (`IidMeasW.law_add_eq_integral`), so the empty third
 segment of the recursion is the one-point space `Unit` with the constant unitary `1`. The word variable is `wd`

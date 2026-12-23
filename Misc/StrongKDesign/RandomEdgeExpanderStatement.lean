@@ -1,4 +1,4 @@
-import StrongKDesign.RandomEdge.ExpanderStatement
+import Misc.StrongKDesign.RandomEdge.ExpanderStatement
 
 /-!
 # Strong `k`-designs from random edges of an expander under `SleLarge` (Theorem RE): statements

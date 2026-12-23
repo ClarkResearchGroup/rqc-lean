@@ -1,0 +1,224 @@
+import Architectures.RandomEdges.MatchedExpander
+import Misc.Architectures.RandomEdges.MatchedConstArith
+import Misc.Architectures.RandomEdges.MatchedExpanderStatement
+import Misc.Architectures.RandomEdges.MatchedFree
+
+/-!
+# Matched strong additive reduction on expanders and the complete graph: proofs
+
+Proofs of the propositions of `Misc/Architectures/RandomEdges/MatchedExpanderStatement.lean`. `E` is the number of edges,
+`h` the edge expansion, `d` the maximum degree, `d ≤ A h`.
+
+* **Edge connectivity.** A set of sites or its complement has at most `n/2` sites, so every cut has at least `h`
+  edges (`me_le_cut`), and the edge connectivity `c` is at least `h`. In particular `G` is connected.
+* **Upper bound at accuracy `1/4`** (`me_mid`): the seed `reT2` at accuracy polynomial in `1/n`, then the middle
+  theorem on a `c`-edge-connected graph, take at most `meMid (E/h) (log n + 1)` gates.
+* **Lower bound** (`me_lower`): the coupon collector bound `(E/(8d)) (log n − 6) ≤ T₂` and `E log 4 ≤ 36 d T₂`
+  give `(E/d) (log n + 1) ≤ 202 T₂` for `n ≥ 3`. On two sites one gate is Haar.
+* **Smaller `θ`**: repetition of the forward error (`mc_amplify`) for the middle blocks and of the parallel 2-error
+  for the 2-design blocks, then `sErrLe_iidLawW_of_blocks`.
+
+## Main results
+
+* `randomEdgeMatchedExpander`, `randomEdgeMatchedExpanderConst`, `randomEdgeMatchedExpanderSame`;
+* `randomEdgeMatchedComplete`, `randomEdgeMatchedCompleteConst`;
+* `iidLawW_reW_top`: random edges of the complete graph are the all-to-all model `iidLaw`.
+-/
+
+noncomputable section
+
+namespace StrongKDesign
+
+open StrongDesign
+
+variable {n q k d : ℕ} {Δ θ h A : ℝ}
+
+/-! ## The middle at accuracy `1/4` -/
+
+theorem meSeed_ge_one (hq : 2 ≤ q) : 1 ≤ meSeed q k Δ := by
+  have := maCeta_ge (k := k) (Δ := Δ) hq
+  have h1 : 0 ≤ (((3 * (q : ℝ) ^ 2 + 1) / ((q : ℝ) ^ 2 - 1)) ^ 2 + 4 * (((q : ℝ) + 1) / ((q : ℝ) - 1)) ^ 2) *
+      (5 + 2 * maCeta q k Δ) := by positivity
+  unfold meSeed
+  linarith
+
+theorem meMid_ge_one (hq : 2 ≤ q) (hΔ : 0 < Δ) : 1 ≤ meMid q k Δ := by
+  have h1 := meSeed_ge_one (k := k) (Δ := Δ) hq
+  have h2 := maB_ge_one (k := k) hq hΔ
+  unfold meMid
+  linarith
+
+/-- **Forward error `1/4` on an expander**: `meMid (E/h) (log n + 1)` gates. -/
+theorem me_mid {G : SimpleGraph (Fin n)} [DecidableRel G.Adj] (hq : 2 ≤ q) (hk : 2 ≤ k) (hn : 2 ≤ n)
+    (hΔ : 0 < pathGap q k) (hh : 0 < h) (hexp : EdgeExpansionGe G h) :
+    ∃ T₁ : ℕ, (T₁ : ℝ) ≤ meMid q k (pathGap q k) * ((reE G : ℝ) / h * (Real.log n + 1)) ∧
+      AFwdLe (iidLawW n q (reW G) T₁) k (1 / 4) := by
+  have hconn := me_connected hn hh hexp
+  obtain ⟨c, hc⟩ := me_exists_minCut (G := G) hn
+  obtain ⟨hc1, hcE, hcn⟩ := hc.bounds hconn
+  have hhc : h ≤ c := by
+    obtain ⟨-, S, hS, hS', hcard⟩ := hc
+    rw [← hcard]
+    exact me_le_cut hh.le hexp hS hS'
+  have hE := reE_pos hn hconn
+  have hE0 : (0 : ℝ) < reE G := by exact_mod_cast hE
+  have hhE : h ≤ reE G := hhc.trans (by exact_mod_cast hcE)
+  have hn0 : (0 : ℝ) < n := by exact_mod_cast (by omega : 0 < n)
+  have hc0 : (0 : ℝ) < c := by exact_mod_cast hc1
+  have hΛ := ma_log_n_nonneg n
+  obtain ⟨l1, l2⟩ := ma_log_four
+  have hx : 1 ≤ Real.log (1 / (1 / 4 : ℝ)) := by rw [me_log_quarter]; linarith
+  have h4 : (0 : ℝ) < 1 / 4 := by norm_num
+  set Δ := pathGap q k with hΔd
+  have hC := maCeta_ge (k := k) (Δ := Δ) hq
+  have hη := rsEtaMid_pos (n := n) hq hk hn hΔ h4 hx
+  have hη1 := rsEtaMid_lt_one (n := n) (Δ := Δ) hq hk hn h4 le_rfl
+  have hlη : Real.log (1 / rsEtaMid n q k Δ (1 / 4)) ≤ 2 * maCeta q k Δ * (Real.log n + 1) := by
+    have h1 := (Real.le_log_iff_exp_le hη).mpr (rsEtaMid_ge_exp hq hk hn hΔ h4 hx)
+    rw [me_log_quarter] at h1
+    rw [one_div, Real.log_inv]
+    have h2 : maCeta q k Δ * (Real.log n + Real.log 4) ≤ maCeta q k Δ * (2 * (Real.log n + 1)) :=
+      mul_le_mul_of_nonneg_left (by linarith) (by linarith)
+    linarith
+  have hseed := (k2_iidLawW_reW hq hn hh hconn hexp hη hη1.le
+    (le_refl (reT2 n q (reE G) h (rsEtaMid n q k Δ (1 / 4))))).2
+  refine ⟨reT2 n q (reE G) h (rsEtaMid n q k Δ (1 / 4)) + rcNmid n q k (reE G) c Δ (1 / 4), ?_,
+    randomEdgeCutMiddleAll n q k c _ G _ _ hn hq hk h4 (by norm_num) hΔ hconn hc.1 hseed le_rfl⟩
+  have b1 := me_reT2_le (q := q) hn hE hh hhE hη (by linarith : 0 ≤ maCeta q k Δ) hlη
+  have hA := maA_ge (q := q) (k := k) (Δ := Δ)
+  have b2 := rcNmid_le (k := k) hq hk hn hΔ hc1 hcE hcn h4 hx (by
+    rw [me_log_quarter]
+    have : 0 ≤ (n : ℝ) / (2 * maA q k Δ) := by positivity
+    linarith)
+  rw [me_log_quarter] at b2
+  have hB := maB_ge_one (k := k) hq hΔ
+  have w1 : (reE G : ℝ) / c ≤ reE G / h := div_le_div_of_nonneg_left hE0.le hh hhc
+  have w2 : (reE G : ℝ) / n ≤ reE G / h :=
+    (div_le_div_of_nonneg_left hE0.le hc0 (by exact_mod_cast hcn)).trans w1
+  have hW0 : 0 ≤ (reE G : ℝ) / h := by positivity
+  have b3 : (reE G : ℝ) / c * (Real.log n + Real.log 4) + (reE G : ℝ) * Real.log 4 ^ 2 / n ≤
+      4 * ((reE G : ℝ) / h * (Real.log n + 1)) := by
+    have e1 : (reE G : ℝ) / c * (Real.log n + Real.log 4) ≤ reE G / h * (Real.log n + 14 / 10) :=
+      mul_le_mul w1 (by linarith) (by linarith) hW0
+    have e2 : (reE G : ℝ) * Real.log 4 ^ 2 / n ≤ reE G / h * 2 := by
+      rw [mul_div_right_comm]
+      exact mul_le_mul w2 (by nlinarith) (by positivity) hW0
+    have e3 := mul_nonneg hW0 hΛ
+    linarith
+  have b4 := b2.trans (mul_le_mul_of_nonneg_left b3 (by linarith : 0 ≤ maB q k Δ))
+  unfold meMid meSeed
+  push_cast
+  linarith
+
+/-! ## Assembly -/
+
+/-- The reduction with half of the constant `meF`. -/
+theorem me_half {G : SimpleGraph (Fin n)} [DecidableRel G.Adj] {T₂ T : ℕ} (hn : 2 ≤ n) (hq : 2 ≤ q) (hk : 3 ≤ k)
+    (hΔ : 0 < pathGap q k) (hh : 0 < h) (hdeg : MaxDegLe G d) (hexp : EdgeExpansionGe G h) (hdA : (d : ℝ) ≤ A * h)
+    (hθ : 0 < θ) (hθ4 : θ ≤ 1 / 4) (hS : SErrLe (iidLawW n q (reW G) T₂) 2 (1 / 4))
+    (hT : meF q k (pathGap q k) A / 2 * Real.log (1 / θ) * T₂ ≤ T) : SErrLe (iidLawW n q (reW G) T) k θ := by
+  have hconn := me_connected hn hh hexp
+  have hE := reE_pos hn hconn
+  have hE0 : (0 : ℝ) < reE G := by exact_mod_cast hE
+  have hw0 := reW_nonneg G
+  have hw1 := sum_reW hE
+  have hA2 : AFwdLe (iidLawW n q (reW G) T₂) 2 (1 / 4) := aFwdLe_iidLawW_of_sErrLe (by omega) hS
+  have hd : 0 < d := by
+    have hx : ({⟨0, by omega⟩} : Finset (Fin n)).card = 1 := Finset.card_singleton _
+    have h1 := hexp {⟨0, by omega⟩} (by omega) (by omega)
+    rw [hx, Nat.cast_one, mul_one] at h1
+    have h2 : 0 < (SetChain.bd G {⟨0, by omega⟩}).card := by exact_mod_cast hh.trans_le h1
+    obtain ⟨p, hp⟩ := Finset.card_pos.1 h2
+    refine lt_of_lt_of_le (Finset.card_pos.2 ⟨p.2, ?_⟩) (hdeg p.1)
+    exact Finset.mem_filter.2 ⟨Finset.mem_univ _, (SetChain.mem_bd.1 hp).2.2⟩
+  have hd0 : (0 : ℝ) < d := by exact_mod_cast hd
+  have hA0 : 0 < A := pos_of_mul_pos_left (hd0.trans_le hdA) hh.le
+  have hMid := meMid_ge_one (k := k) hq hΔ
+  have hK := maK_ge_one k
+  have hk3 : (3 : ℝ) ≤ k := by exact_mod_cast hk
+  have hL : 1 ≤ Real.log (1 / θ) := by linarith [ma_log_four_le hθ hθ4, ma_log_four.1]
+  have hF : meF q k (pathGap q k) A / 2 =
+      ((k : ℝ) - 1) * (15 * 2 ^ k) + ((k : ℝ) - 2) * (3 * maK k * (202 * A * meMid q k (pathGap q k))) := by
+    unfold meF
+    ring
+  rw [hF] at hT
+  rcases hn.eq_or_lt with rfl | hn3
+  · have h1 : (1 : ℝ) ≤ T₂ := by
+      exact_mod_cast one_le_of_parErrLe hq le_rfl hw0 hw1 (by norm_num) (hA2 2 0 (by omega))
+    have h2 : (1 : ℝ) ≤ 2 ^ k := one_le_pow₀ (by norm_num)
+    have h3 : 1 ≤ ((k : ℝ) - 1) * (15 * 2 ^ k) := one_le_mul_of_one_le_of_one_le (by linarith) (by linarith)
+    have h4 : 0 ≤ ((k : ℝ) - 2) * (3 * maK k * (202 * A * meMid q k (pathGap q k))) := by
+      have : 0 ≤ (k : ℝ) - 2 := by linarith
+      positivity
+    have h5 := (one_le_mul_of_one_le_of_one_le (one_le_mul_of_one_le_of_one_le (by linarith) hL) h1).trans hT
+    exact mc_two_sites hw0 hw1 hθ.le (by exact_mod_cast h5)
+  · obtain ⟨T₁, hT1, hA⟩ := me_mid hq (by omega) hn hΔ hh hexp
+    refine me_assemble hw0 hw1 hk hθ hθ4 hA hA2 (hT1.trans ?_) hT
+    have hlow := me_lower hq hn3 hconn hd hdeg hA2
+    have hΛ := ma_log_n_nonneg n
+    have h1 : (reE G : ℝ) / h ≤ A * (reE G / d) := by
+      rw [mul_div_assoc', div_le_div_iff₀ hh hd0]
+      have := mul_le_mul_of_nonneg_left hdA hE0.le
+      linarith
+    have h2 : (reE G : ℝ) / h * (Real.log n + 1) ≤ A * (202 * T₂) := by
+      refine (mul_le_mul_of_nonneg_right h1 (by linarith)).trans ?_
+      rw [mul_assoc]
+      exact mul_le_mul_of_nonneg_left hlow hA0.le
+    calc _ ≤ meMid q k (pathGap q k) * (A * (202 * T₂)) := mul_le_mul_of_nonneg_left h2 (by linarith)
+      _ = _ := by ring
+
+theorem meF_nonneg (hq : 2 ≤ q) (hk : 3 ≤ k) (hΔ : 0 < Δ) (hA : 0 ≤ A) : 0 ≤ meF q k Δ A := by
+  have hMid := meMid_ge_one (k := k) hq hΔ
+  have hK := maK_ge_one k
+  have hk3 : (3 : ℝ) ≤ k := by exact_mod_cast hk
+  have h1 : 0 ≤ (k : ℝ) - 1 := by linarith
+  have h2 : 0 ≤ (k : ℝ) - 2 := by linarith
+  unfold meF
+  positivity
+
+theorem me_A_nonneg (hh : 0 < h) (hdA : (d : ℝ) ≤ A * h) : 0 ≤ A :=
+  nonneg_of_mul_nonneg_left ((Nat.cast_nonneg d).trans hdA) hh
+
+/-- **Matched strong additive reduction on expanders, every accuracy `θ ≤ 1/4`.** -/
+theorem randomEdgeMatchedExpander : RandomEdgeMatchedExpander := by
+  intro n q k d h A θ G _ T₂ T hn hq hk hΔ hh hdeg hexp hdA hθ hθ4 hS hT
+  refine me_half hn hq hk hΔ hh hdeg hexp hdA hθ hθ4 hS (le_trans ?_ hT)
+  have hL : 0 ≤ Real.log (1 / θ) := by linarith [ma_log_four_le hθ hθ4, ma_log_four.1]
+  have hF := meF_nonneg hq hk hΔ (me_A_nonneg hh hdA)
+  exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right (by linarith) hL) (Nat.cast_nonneg _)
+
+/-- **Matched strong additive reduction on expanders, constant accuracy.** -/
+theorem randomEdgeMatchedExpanderConst : RandomEdgeMatchedExpanderConst := by
+  intro n q k d h A G _ T₂ T hn hq hk hΔ hh hdeg hexp hdA hS hT
+  refine me_half hn hq hk hΔ hh hdeg hexp hdA (by norm_num) le_rfl hS (le_trans ?_ hT)
+  have hF := meF_nonneg hq hk hΔ (me_A_nonneg hh hdA)
+  refine mul_le_mul_of_nonneg_right ?_ (Nat.cast_nonneg _)
+  rw [me_log_quarter]
+  have := mul_le_mul_of_nonneg_left (by linarith [ma_log_four.2] : Real.log 4 ≤ 2)
+    (by linarith : 0 ≤ meF q k (pathGap q k) A / 2)
+  linarith
+
+/-- **Matched strong additive reduction on expanders, the same accuracy on both sides.** -/
+theorem randomEdgeMatchedExpanderSame : RandomEdgeMatchedExpanderSame := by
+  intro n q k d h A θ G _ T₂ T hn hq hk hΔ hh hdeg hexp hdA hθ hθ4 hS hT
+  exact randomEdgeMatchedExpander n q k d h A θ G T₂ T hn hq hk hΔ hh hdeg hexp hdA hθ hθ4 (sErrLe_mono hS hθ4) hT
+
+/-! ## The complete graph -/
+
+/-- **Matched reduction on the complete graph, every accuracy `θ ≤ 1/4`.** -/
+theorem randomEdgeMatchedComplete : RandomEdgeMatchedComplete := by
+  intro n q k θ T₂ T hn hq hk hΔ hθ hθ4 hS hT
+  have hn0 : (0 : ℝ) < n := by exact_mod_cast (by omega : 0 < n)
+  exact randomEdgeMatchedExpander n q k (n - 1) (n / 2) 2 θ ⊤ T₂ T hn hq hk hΔ (by positivity) (me_maxDeg_top n)
+    (me_expansion_top n) (me_top_ratio hn) hθ hθ4 hS hT
+
+/-- **Matched reduction on the complete graph, constant accuracy.** -/
+theorem randomEdgeMatchedCompleteConst : RandomEdgeMatchedCompleteConst := by
+  intro n q k T₂ T hn hq hk hΔ hS hT
+  have hn0 : (0 : ℝ) < n := by exact_mod_cast (by omega : 0 < n)
+  exact randomEdgeMatchedExpanderConst n q k (n - 1) (n / 2) 2 ⊤ T₂ T hn hq hk hΔ (by positivity) (me_maxDeg_top n)
+    (me_expansion_top n) (me_top_ratio hn) hS hT
+
+end StrongKDesign
+
+end

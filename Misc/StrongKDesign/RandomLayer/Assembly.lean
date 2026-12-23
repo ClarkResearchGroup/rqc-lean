@@ -1,12 +1,9 @@
-import Misc.StrongKDesign.AllToAllStatement
+import Architectures.Brickwork.BrickworkFree
+import Misc.Architectures.AllToAll.RandomLayer.QuenchedK2
 import Misc.StrongKDesign.RandomLayer.Mix
 import Misc.StrongKDesign.RandomLayer.Product
 import Misc.StrongKDesign.RandomLayer.Window
-import Architectures.AllToAll.RandomLayer.QuenchedK2
 import StrongKDesign.MiddleArbFree
-import StrongKDesign.MiddleArbConst
-import StrongKDesign.NoOS
-import Architectures.Brickwork.BrickworkFree
 
 /-!
 # Strong `k`-designs from all-to-all random circuits: assembly

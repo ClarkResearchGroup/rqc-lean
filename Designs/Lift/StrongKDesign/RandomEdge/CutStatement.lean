@@ -1,5 +1,5 @@
-import StrongKDesign.RandomEdge.ExpanderStatement
 import StrongKDesign.RandomEdge.SingleStatement
+import StrongKDesign.RandomEdge.WeakStatement
 
 /-!
 # Random edges of a `c`-edge-connected graph: constants
@@ -8,7 +8,7 @@ This file imports only Mathlib (through the Statement files `StrongKDesign/Rando
 `StrongKDesign/RandomEdge/SingleStatement.lean`) and is part of the audit surface. It holds the constants of the
 middle theorem for gates on uniformly random edges of a connected graph `G` with `E` edges on `n` sites that is
 `c`-edge-connected (`SimpleGraph.IsEdgeConnected G c`: removing fewer than `c` edges leaves it connected). The
-headline statements that use them are in `Architectures/RandomEdges/RandomEdgeCutStatement.lean`. Write-up:
+headline statements that use them are in `Misc/Architectures/RandomEdges/RandomEdgeCutStatement.lean`. Write-up:
 `Notes/14_12_tree_packing_lift.tex`.
 
 ## Constants

@@ -12,7 +12,7 @@ The unitary-design work in `Designs/` has three parts: `K2/` (the `k = 2` result
 | `Monitored/` | `ExactEntropy`, `EntropyRates`, `Noisy` |
 | `Designs/K2/` | `BlockEquilibration`, `StrongDesign` (srcDir `Designs/K2`) |
 | `Designs/Lift/` | `StrongKDesign` (srcDir `Designs/Lift`) |
-| `Designs/Architectures/` | `Architectures` (srcDir `Designs`, root `Designs/Architectures.lean`), one subfolder per architecture: `AllToAll/`, `Brickwork/`, `CompleteGraph/`, `Expander/`, `Grid/`, `Hypercube/`, `Matchings/`, `RandomEdges/`, `Star/`, `Tree/` |
+| `Designs/Architectures/` | `Architectures` (srcDir `Designs`, root `Designs/Architectures.lean`), one subfolder per architecture: `AllToAll/`, `Brickwork/`, `CompleteGraph/`, `Expander/`, `Grid/`, `Hypercube/`, `Matchings/`, `RandomEdges/` (also all-to-all, star and expander gate counts), `Tree/` |
 | `HigherMoment/` | `BrickworkGap`, `BrauerLevels` |
 | `Misc/` | `Misc` (results that are proved but not on the main line, including the former libraries `PcgLean` and `NewEigenvalues`; module names `Misc.<original module>`). Guide: `Misc/README.md` |
 

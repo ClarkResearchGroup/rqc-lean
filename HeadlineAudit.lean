@@ -3,11 +3,9 @@ import ExactEntropy
 import EntropyRates
 import Noisy
 import Architectures.Brickwork.BrickworkFree
-import Architectures.AllToAll.Annealed.Assembly
-import Architectures.AllToAll.Witness.Assembly
 import StrongKDesign.ArbGapPinchFree
 import Architectures.Expander.ExpanderSingleLogFree
-import Architectures.RandomEdges.RandomEdgeExpanderFree
+import Architectures.RandomEdges.MatchedExpander
 
 /-!
 # Headline audit
@@ -51,20 +49,27 @@ the diff must be empty (the output must match `HeadlineAudit.expected`).
 #print axioms NoisyA.hierExists
 #print axioms StrongKDesign.brickworkKDepthGap
 #print axioms StrongKDesign.brickworkKSweepsGap
-#print axioms StrongKDesign.allToAllKDesignAnnealed
-#print axioms StrongKDesign.allToAllKDesignWitness
 #print axioms StrongKDesign.arbWindowsKGapP
 #print axioms StrongKDesign.expanderGraphKGapS
 #print axioms StrongKDesign.expanderGraphKGapAll
-#print axioms StrongKDesign.randomEdgeExpanderKGapAll
+#print axioms StrongKDesign.randomEdgeMatchedLog
+#print axioms StrongKDesign.randomEdgeExpansion
+#print axioms StrongKDesign.randomEdgeExpansionDeg
+#print axioms StrongKDesign.randomEdgeAllToAll
+#print axioms StrongKDesign.randomEdgeStar
+#print axioms StrongKDesign.randomEdgeDiam
+#print axioms StrongKDesign.randomEdgeMatchedExpanderEx
 example : StrongKDesign.BrickworkKDepthGap := StrongKDesign.brickworkKDepthGap
 example : StrongKDesign.BrickworkKSweepsGap := StrongKDesign.brickworkKSweepsGap
-example : StrongKDesign.AllToAllKDesignAnnealed := StrongKDesign.allToAllKDesignAnnealed
-example : StrongKDesign.AllToAllKDesignWitness := StrongKDesign.allToAllKDesignWitness
 example : StrongKDesign.ArbWindowsKGapP := StrongKDesign.arbWindowsKGapP
 example : StrongKDesign.ExpanderGraphKGapS := StrongKDesign.expanderGraphKGapS
 example : StrongKDesign.ExpanderGraphKGapAll := StrongKDesign.expanderGraphKGapAll
-example : StrongKDesign.RandomEdgeExpanderKGapAll := StrongKDesign.randomEdgeExpanderKGapAll
+example : StrongKDesign.RandomEdgeExpansion := StrongKDesign.randomEdgeExpansion
+example : StrongKDesign.RandomEdgeExpansionDeg := StrongKDesign.randomEdgeExpansionDeg
+example : StrongKDesign.RandomEdgeAllToAll := StrongKDesign.randomEdgeAllToAll
+example : StrongKDesign.RandomEdgeStar := StrongKDesign.randomEdgeStar
+example : StrongKDesign.RandomEdgeDiam := StrongKDesign.randomEdgeDiam
+example : StrongKDesign.RandomEdgeMatchedExpanderEx := StrongKDesign.randomEdgeMatchedExpanderEx
 -- statements of headline theorems (types), to diff before/after
 #check @ExactEntropyStatement.theorem1Lim
 #check @NoisyA.theoremA_b

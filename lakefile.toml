@@ -74,8 +74,8 @@ name = "Audit"
 [[lean_lib]]
 name = "HeadlineAudit"
 
-# Corollaries of the k = 2 results and of the lift for specific architectures (all-to-all, star, expanders,
-# complete graph, matchings, random edges). Modules `Architectures.<Arch>.<...>` in `Designs/Architectures/`.
+# Corollaries of the k = 2 results and of the lift for specific architectures (brickwork, grids, expanders,
+# complete graph, matchings, trees, random edges including all-to-all and star). Modules `Architectures.<Arch>.<...>` in `Designs/Architectures/`.
 [[lean_lib]]
 name = "Architectures"
 srcDir = "Designs"

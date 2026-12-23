@@ -1,6 +1,5 @@
-import StrongKDesign.RandomEdge.GraphPacking
-import StrongKDesign.RandomEdge.Exp.Static
 import StrongKDesign.RandomEdge.Exp.Const
+import StrongKDesign.RandomEdge.GraphPacking
 
 /-!
 # Ordinary sectors for random edges of a `c`-edge-connected graph

@@ -1,4 +1,5 @@
-import Architectures.RandomEdges.RandomEdgeGraphStatement
+import StrongKDesign.RandomEdge.ExpanderStatement
+import StrongKDesign.RandomEdge.WeakStatement
 
 /-!
 # Matched strong additive reduction on two cliques joined by few edges: statements

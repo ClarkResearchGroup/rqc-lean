@@ -78,3 +78,5 @@ import StrongDesign.WallBasic
 import StrongDesign.WallProof
 import StrongDesign.WallStatement
 import StrongDesign.WindowLists
+import StrongDesign.RandomEdge.ProfileStatement
+import StrongDesign.RandomEdge.ProofProfile

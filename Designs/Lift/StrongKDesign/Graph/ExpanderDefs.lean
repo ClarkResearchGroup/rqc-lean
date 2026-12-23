@@ -5,7 +5,7 @@ import Mathlib
 
 This file imports only Mathlib and is part of the audit surface: the expander headlines
 (`Architectures/Expander/ExpanderLogStatement.lean`, `Architectures/Expander/ExpanderSingleLogStatement.lean`,
-`Architectures/Expander/RandomEdgeExpanderStatement.lean`) and the core statement files
+`Misc/Architectures/Expander/RandomEdgeExpanderStatement.lean`) and the core statement files
 `StrongKDesign/ExpanderSingleLogStatement.lean`, `StrongKDesign/RandomEdgeExpanderStatement.lean` state their
 graph conditions with these definitions.
 

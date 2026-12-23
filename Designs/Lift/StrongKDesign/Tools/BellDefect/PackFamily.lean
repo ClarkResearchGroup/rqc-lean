@@ -1,5 +1,4 @@
 import StrongKDesign.Tools.BellDefect.BlockFamily
-import StrongDesign.RandomEdge.Statement
 
 /-!
 # The block family of a fractional tree packing

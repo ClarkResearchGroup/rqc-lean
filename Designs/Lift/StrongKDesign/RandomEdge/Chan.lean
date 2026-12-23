@@ -1,4 +1,4 @@
-import StrongKDesign.RandomEdge.Annealed.Engine
+import StrongKDesign.Middle.ArbBase
 import StrongKDesign.RandomEdge.WeakStatement
 
 /-!

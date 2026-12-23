@@ -1,5 +1,6 @@
-import StrongKDesign.RandomEdge.Exp.Base
+import StrongKDesign.Bridge2
 import StrongKDesign.RandomEdge.Annealed.SchedDist
+import StrongKDesign.RandomEdge.WeakStatement
 
 /-!
 # The law of random gates drawn from `w` as an integral

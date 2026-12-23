@@ -750,3 +750,110 @@ declaration names are unchanged. `TreeTime` (superseded by `Tree/Scales/TimeV`) 
 | `Architectures.RandomEdges.TreeEnd` | `Architectures.Tree.Fill.End` |
 | `Architectures.RandomEdges.TreeFillChain` | `Architectures.Tree.Fill.FillChain` |
 | `Architectures.RandomEdges.TreeTime` | `Misc.Architectures.RandomEdges.TreeTime` |
+
+## Random-edge files (23 Dec 2026)
+
+Random edges have one proof route, through `randomEdgeMatchedLog`. The results it supersedes moved to `Misc`. Declaration names and namespaces are unchanged.
+
+Renamed on the main line:
+
+| old module | new module |
+|---|---|
+| `Architectures.RandomEdges.MatchedArith` | `StrongKDesign.RandomEdge.MatchedLog.Counts` |
+| `Architectures.RandomEdges.MatchedConstArith` | `StrongKDesign.RandomEdge.MatchedLog.SeedLower` |
+| `Architectures.RandomEdges.MatchedFree` | `StrongKDesign.RandomEdge.MatchedLog.TwoSites` |
+| `Architectures.RandomEdges.MatchedLogArith` | `StrongKDesign.RandomEdge.MatchedLog.Arith` |
+| `Architectures.RandomEdges.MatchedLogDeg` | `StrongKDesign.RandomEdge.MatchedLog.Degree` |
+| `Architectures.RandomEdges.MatchedLogFree` | `StrongKDesign.RandomEdge.MatchedLog.Main` |
+| `Architectures.RandomEdges.MatchedLogStatement` | `StrongKDesign.RandomEdge.MatchedLog.Statement` |
+| `Architectures.RandomEdges.RandomEdgeExp.CutOrdinary` | `StrongKDesign.RandomEdge.MatchedLog.CutOrdinary` |
+| `Architectures.RandomEdges.RandomEdgeExp.CutQSectorW` | `StrongKDesign.RandomEdge.MatchedLog.CutQSector` |
+| `Architectures.RandomEdges.RandomEdgeExp.SingleQSectorW` | `StrongKDesign.RandomEdge.MatchedLog.SingleQSector` |
+| `Architectures.RandomEdges.RandomEdge.Headline` | `StrongKDesign.RandomEdge.WeakCut` |
+| `Architectures.RandomEdges.RandomEdgeProfileStatement` | `StrongDesign.RandomEdge.ProfileStatement` |
+| `Architectures.RandomEdges.ProofRandomEdgeProfile` | `StrongDesign.RandomEdge.ProofProfile` |
+
+Moved as a whole to `Misc.<old module>`:
+
+- `Architectures.AllToAll.AllToAllAnnealedStatement`
+- `Architectures.AllToAll.AllToAllWitnessStatement`
+- `Architectures.AllToAll.Annealed.Assembly`
+- `Architectures.AllToAll.Annealed.IidK2`
+- `Architectures.AllToAll.Annealed.MiddleFree`
+- `Architectures.AllToAll.Annealed.MixSandwich`
+- `Architectures.AllToAll.Annealed.Sectors`
+- `Architectures.AllToAll.Annealed.Step1`
+- `Architectures.AllToAll.CutUniform`
+- `Architectures.AllToAll.Witness.Assembly`
+- `Architectures.Expander.RandomEdgeExp.Assembly`
+- `Architectures.Expander.RandomEdgeExp.Middle`
+- `Architectures.Expander.RandomEdgeExp.QSectorW`
+- `Architectures.Expander.RandomEdgeExpanderStatement`
+- `Architectures.RandomEdges.MatchedConstStatement`
+- `Architectures.RandomEdges.MatchedStatement`
+- `Architectures.RandomEdges.RandomEdgeCutFree`
+- `Architectures.RandomEdges.RandomEdgeCutStatement`
+- `Architectures.RandomEdges.RandomEdgeExp.AnyGraph`
+- `Architectures.RandomEdges.RandomEdgeExp.ArbMiddle`
+- `Architectures.RandomEdges.RandomEdgeExp.ArbQSectorW`
+- `Architectures.RandomEdges.RandomEdgeExp.CutMiddle`
+- `Architectures.RandomEdges.RandomEdgeExp.SingleMiddle`
+- `Architectures.RandomEdges.RandomEdgeExpanderFree`
+- `Architectures.RandomEdges.RandomEdgeGraphFree`
+- `Architectures.RandomEdges.RandomEdgeGraphStatement`
+- `Architectures.RandomEdges.RandomEdgeSingleFree`
+- `Architectures.RandomEdges.RandomEdgeSingleStatement`
+- `Architectures.Star.Compare`
+- `Architectures.Star.StarFree`
+- `Architectures.Star.StarStatement`
+- `StrongKDesign.RandomEdge.AllToAllAnnealedStatement`
+- `StrongKDesign.RandomEdge.AllToAllWitnessStatement`
+- `StrongKDesign.RandomEdge.Annealed.Base`
+- `StrongKDesign.RandomEdge.Annealed.Engine`
+- `StrongKDesign.RandomEdge.Annealed.Ordinary`
+- `StrongKDesign.RandomEdge.Annealed.QSector`
+- `StrongKDesign.RandomEdge.Annealed.Weight`
+- `StrongKDesign.RandomEdge.Exp.ArbLevelsW`
+- `StrongKDesign.RandomEdge.Exp.ArbWeightW`
+- `StrongKDesign.RandomEdge.Exp.BadWeightW`
+- `StrongKDesign.RandomEdge.Exp.LevelsW`
+- `StrongKDesign.RandomEdge.Exp.SectorsW`
+- `StrongKDesign.RandomEdge.Exp.Static`
+- `StrongKDesign.RandomEdge.Exp.Step1W`
+- `StrongKDesign.RandomEdge.Exp.WeightW`
+- `StrongKDesign.RandomEdge.Witness.Dom`
+- `StrongKDesign.RandomEdge.Witness.DomSectors`
+- `StrongKDesign.RandomEdge.Witness.PairWeightW`
+- `StrongKDesign.RandomEdge.Witness.QSectorW`
+- `StrongKDesign.Tools.BellDefect.SeedWeight`
+- `StrongKDesign.Witness.Avg`
+- `StrongKDesign.Witness.QSector`
+- `StrongKDesign.Witness.Static`
+- `Architectures.RandomEdges.MatchedExpander` (the main-line module of that name now has the version with an unspecified constant)
+- `Architectures.RandomEdges.MatchedExpanderStatement` (the main-line module of that name now has the version with an unspecified constant)
+
+Split: the part used only by superseded results is in `Misc.<old module>`:
+
+- `Architectures.AllToAll.RandomLayer.QuenchedK2`
+- `Architectures.PathGapFree`
+- `Architectures.PathGapFreeStatement`
+- `Architectures.RandomEdges.MatchedArith`
+- `Architectures.RandomEdges.MatchedConstArith`
+- `Architectures.RandomEdges.MatchedFree`
+- `Architectures.RandomEdges.RandomEdgeExp.CutQSectorW`
+- `Architectures.RandomEdges.RandomEdgeExp.SingleQSectorW`
+- `StrongKDesign.RandomEdge.Annealed.Chan`
+- `StrongKDesign.RandomEdge.Annealed.Const`
+- `StrongKDesign.RandomEdge.Annealed.IidInterval`
+- `StrongKDesign.RandomEdge.Annealed.SchedDist`
+- `StrongKDesign.RandomEdge.Exp.Base`
+- `StrongKDesign.RandomEdge.Exp.Const`
+- `StrongKDesign.RandomEdge.ExpanderStatement`
+- `StrongKDesign.Tools.BellDefect.BlockFamily`
+- `StrongKDesign.Tools.BellDefect.SeedBoundary`
+- `StrongKDesign.Tools.BellDefect.SingleDecay`
+- `StrongKDesign.Witness.Const`
+- `StrongKDesign.Witness.Leaf`
+- `StrongKDesign.Witness.PairWeight`
+
+The definitions still needed from the moved Statement files are in `StrongKDesign.RandomEdge.MatchedLog.CountDefs`.

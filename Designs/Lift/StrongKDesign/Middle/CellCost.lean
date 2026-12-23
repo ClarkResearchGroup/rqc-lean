@@ -1,5 +1,5 @@
-import StrongKDesign.Witness.Leaf
 import StrongKDesign.Middle.ArbRoute
+import StrongKDesign.Witness.Leaf
 
 /-!
 # The cost of pinching by disjoint cells of a virtual order

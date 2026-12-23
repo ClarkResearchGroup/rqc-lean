@@ -1,7 +1,4 @@
 import StrongKDesign.RandomEdge.Window.Defs
-import StrongKDesign.Tools.BellDefect.Crossing
-import StrongKDesign.Tools.BellDefect.LocalCompare
-import StrongKDesign.Witness.K1
 import StrongKDesign.Witness.PairWeight
 
 /-!

@@ -1,15 +1,13 @@
-import StrongKDesign.RandomEdge.Exp.SchedW
 import StrongKDesign.RandomEdge.Annealed.IidInterval
-import StrongKDesign.NoOS
-import StrongKDesign.LadderLemmas
+import StrongKDesign.RandomEdge.Exp.SchedW
 
 /-!
 # The interval layout for random gates drawn from `w`
 
 The copy of `Annealed/IidInterval.lean` for the circuit of `T` independent gates, each Haar on `U(q²)` on an
 ordered pair of sites drawn from the weight `w`, whose law is `iidLawW n q w T`. The layout is again described by
-block lengths alone (`runLen`, reused from `Annealed/IidInterval.lean`); the step from level `r − 1` to `r` is the
-hypothesis `hlev : IidLevelW n q w` (`RandomEdgeExp/SchedW.lean`), which has no premise `2 ≤ n`.
+block lengths alone (`runLen`, reused from `RandomEdge/Annealed/IidInterval.lean`); the step from level `r − 1` to `r` is the
+hypothesis `hlev : IidLevelW n q w` (`RandomEdge/Exp/SchedW.lean`), which has no premise `2 ≤ n`.
 
 ## Main results
 

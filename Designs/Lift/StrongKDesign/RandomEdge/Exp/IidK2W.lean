@@ -1,7 +1,5 @@
-import StrongKDesign.RandomEdge.Exp.Base
-import StrongDesign.ProofMeasurable
 import StrongDesign.RandomEdge.ProofVol
-import StrongDesign.OmegaDegree
+import StrongKDesign.RandomEdge.Exp.Base
 
 /-!
 # The case `k = 2` for random gates drawn from `w`

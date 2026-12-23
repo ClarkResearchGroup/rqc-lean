@@ -26,12 +26,20 @@ result goes here; constants alone do not keep a result in the main line.
 | `BlockEquilibration/WallCost*` | Wall-cost refinement of the relative-error window bound, explicit brickwork and hypercube ratios, counterexamples on gate order | Refinement nothing downstream uses |
 | `StrongDesign/Theorem4*` | Strong 2-design depth for g-windows (`StrongDesign.theorem4`) | Beaten by `TheoremW` / `StrongDesignBoundedDegree`.  |
 | `StrongKDesign/LargeQ{Proof,Arith}` | Strong k-designs for q ≥ 8k(k−1), forward-only or backward-only queries | Assumes an unproved relative-design hypothesis (`LargeQSandwich`) |
-| `StrongKDesign/RandomLayer/` | All-to-all strong k-design, first route (`allToAllKDesignGap`, depth ~ n log³n · Λ²) | Beaten in n by `AllToAllKDesignAnnealed` (n log² n) and `AllToAllKDesignWitness` (n log n). It keeps a better ε-dependence only for ε ≲ exp(−10⁶ n log³ n) |
+| `StrongKDesign/RandomLayer/` | All-to-all strong k-design, first route (`allToAllKDesignGap`, depth ~ n log³n · Λ²) | Beaten by `randomEdgeAllToAll` (n log(n/ε)) |
+| `Architectures/AllToAll/`, `StrongKDesign/RandomEdge/{Annealed, Witness}/`, `StrongKDesign/Witness/` | All-to-all strong k-designs with explicit constants: `allToAllKDesignAnnealed` (n log² n), `allToAllKDesignWitness` (n log n for large n) | `randomEdgeAllToAll` has n log(n/ε) gates at every n, with an unspecified constant |
+| `Architectures/Star/` | Star, explicit constants, large n (`starKDesignWitness`) | `randomEdgeStar` |
+| `Architectures/Expander/`, `Architectures/RandomEdges/RandomEdgeExpanderFree`, `StrongKDesign/RandomEdge/Exp/` | Random edges of an expander, explicit constants (`randomEdgeExpanderKGapAll`) | `randomEdgeExpansion` |
+| `Architectures/RandomEdges/{RandomEdgeGraph*, RandomEdgeSingle*, RandomEdgeCut*, RandomEdgeExp/}` | Random edges of any connected graph, explicit constants: a 2-design count at a smaller error plus a middle term (`randomEdgeGraphKLift`, `randomEdgeGraphKLiftSingle`, `randomEdgeGraphKLiftCut`, `randomEdgeGraphKGapCut`, `randomEdgeGraphKGapDeg`) | `randomEdgeMatchedLog` has the same error on both sides; `randomEdgeExpansion` and `randomEdgeDiam` replace the gate counts |
+| `Architectures/RandomEdges/Matched*` | Earlier matched reductions from k to 2, with explicit constants or extra logarithms (`randomEdgeStrongMatched{,Range,Poly}`, `randomEdgeMatchedDeg`, `randomEdgeUpperDeg`, `randomEdgeMatchedExpander{,Const,Same}`, `randomEdgeMatchedComplete{,Const}`) | `randomEdgeMatchedLog`, `randomEdgeMatchedDegAny`, `randomEdgeMatchedExpanderEx`, `randomEdgeMatchedAllToAllEx` |
+| `Architectures/PathGapFree*` | The `<name>Pos` versions of the above, without the path-gap hypothesis | Same |
 | `StrongKDesign/ArbGap{Statement,Free,RouteStatement,RouteFree}` | General-architecture and row statements with middle counts `Narb` and `NarbR` (`ArbWindowsKGap(R)`, `PathRowKGap(R)`, `ExpanderRowKGap(R)`, `PathStairKGap(R)`, `PathBrickKGap(R)`) | `NarbP` (`ArbGapPinchStatement.lean`) is better in k on the log²n term with the same order in n, ε |
 | `StrongKDesign/WeakProof` | Weak additive k-designs in O(log²(n/ε)) sweeps (`weakGSweepGap`, `weakBrickworkSweepsGap`) | The single-log versions (`WeakLog*`) are asymptotically better. |
 | `ExactEntropy/{VarianceConditional*, VarianceUnconditional*, VarianceThetaFree*, PoincareBridge, ThetaFree/VarianceBound, Variance/Moment*}`, `ExactEntropy/Conc{,ThetaFree}Statement`, `EntropyRates/Conc{,ThetaFree}Proof` | Variance bounds Var1, Var2, Var2′ and the concentration bounds `theoremConc`, `theoremConc2` | The log-free variance bound Var3 and `theoremConc3` are asymptotically better (no log² factor) |
 | `ExactEntropy/{Proof, Main, MainCleanAll}`, `EntropyRates/{Profiles/Main, Theorem3Proof}` | Theorems 1, 2, 3, 3′ of the mean entropy (rate notes 1–3) | Theorem 4 (`EntropyRates/Proof.lean`) and `theoremMeanAllTau` are asymptotically better. |
 | `Noisy/SingleKrausProof` | `NoisyStatement.Ex_trace_sq_of_P`, a second proof of `Rqc.HaarStep.Ex_trace_sq` | The core proves the same formula directly |
+
+Where only part of a main-line file was superseded, the file here has the same path under `Misc/` and imports the main-line one.
 
 ## Superseded or conditional results still in the main line
 

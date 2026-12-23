@@ -1,13 +1,14 @@
-import StrongKDesign.RandomEdge.ExpanderStatement
+import StrongKDesign.Graph.Expander.Coloring
+import StrongKDesign.Graph.ExpanderDefs
 import StrongKDesign.RandomEdge.Assembly
-import StrongKDesign.Graph.Cells.GraphWindow
+import StrongKDesign.RandomEdge.ExpanderStatement
 import StrongKDesign.RandomEdge.TreePacking
 
 /-!
 # The uniform ordered-edge weight of a graph
 
 `reW G` puts weight `1/(2E)` on each of the `2E` ordered adjacent pairs of a graph `G` with `E = reE G` edges
-(`StrongKDesign/RandomEdgeExpanderStatement.lean`). This file relates it to the edge list `gEdges G`
+(`StrongKDesign/RandomEdge/ExpanderStatement.lean`). This file relates it to the edge list `gEdges G`
 (`StrongKDesign/Expander/Coloring.lean`) and to the cut weight `cutW` of the strong 2-design seeds. Blueprint:
 section 5.GR of `Notes/wip/witness/random_edge_blueprint.md`, section 2 M1, M2.
 
@@ -208,5 +209,20 @@ theorem reChat_cut_le {h : ℝ} (hexp : EdgeExpansionGe G h) (A : Finset (Fin n)
       div_le_div_of_nonneg_right ((div_le_iff₀ hn).2 (by linarith [hb])) (Nat.cast_nonneg _)
 
 end
+
+/-- `reW G` samples the edges of a connected `G`. -/
+theorem reW_isSampling (hn : 2 ≤ n) {G : SimpleGraph (Fin n)} [DecidableRel G.Adj] (hconn : G.Connected) :
+    IsSampling G (reW G) := by
+  refine ⟨reW_nonneg G, sum_reW (reE_pos hn hconn), fun e he => ?_⟩
+  by_contra h
+  exact he (by simp [reW, h])
+
+/-- Both orientations of an edge of `G` together carry weight `1/E` under `reW G`. -/
+theorem reW_add_swap {G : SimpleGraph (Fin n)} [DecidableRel G.Adj] {e : Edge n} (he : G.Adj e.1.1 e.1.2) :
+    1 / (reE G : ℝ) ≤ reW G e + reW G (edgeSwap e) := by
+  have he' : G.Adj (edgeSwap e).1.1 (edgeSwap e).1.2 := by simpa [edgeSwap] using he.symm
+  simp only [reW, he, he', ↓reduceIte]
+  apply le_of_eq
+  ring
 
 end StrongKDesign

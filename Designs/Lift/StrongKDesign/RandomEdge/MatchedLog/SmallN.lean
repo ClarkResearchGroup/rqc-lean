@@ -1,5 +1,5 @@
-import StrongKDesign.RandomEdge.MatchedLog.HsGap
 import StrongKDesign.RandomEdge.Exp.Base
+import StrongKDesign.RandomEdge.MatchedLog.HsGap
 
 /-!
 # Random edges of a connected graph on small systems
