@@ -1,0 +1,36 @@
+import Architectures.Expander.ExpanderLogStatement
+import Architectures.Expander.ExpanderSingleLogStatement
+
+/-!
+# Strong `k`-designs from a repeated sweep of a bounded-degree expander: statement
+
+This file imports only Mathlib (through the Statement files of `Architectures/Expander/`) and is an audit surface. The
+proof is in `Architectures/Expander/ExpanderSweepFree.lean`.
+
+A graph `G` of maximum degree `≤ D` has one fixed sweep of at most `2D − 1` matching layers (a layer is a list of edges
+of `G`, no two sharing a site). Repeating it `R ≥ sleRmid` times is a strong `k`-design, for every `q`, `k` and `ε`; the
+depth is at most `(2D − 1) R`. The constant `sleRmid` (`ExpanderSingleLogStatement.lean`) is linear in `log n` once `n`
+exceeds the threshold `SleLarge`, which depends on `ε`. The only non-arithmetic assumption is `0 < pathGap q k`; unlike
+`ExpanderKDesignLogGap`, Win's spanning-tree criterion is not assumed.
+
+## Main statement
+
+* `ExpanderKSweepGap`.
+-/
+
+namespace StrongKDesign
+
+open StrongDesign
+
+/-- **Strong `k`-designs from a repeated sweep of an expander.** A connected graph with maximum degree `≤ D` and edge
+expansion `≥ h > 0` has a list of at most `2D − 1` matching layers whose `R`-fold repetition has strong `k`-error `≤ ε`
+whenever `R ≥ sleRmid`. The list does not depend on `q`, `k`, `ε` or `R`. -/
+def ExpanderKSweepGap : Prop :=
+  ∀ (n D : ℕ) (h : ℝ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj],
+    2 ≤ n → 2 ≤ D → 0 < h → G.Connected → MaxDegLe G D → EdgeExpansionGe G h →
+    ∃ layers : List (List (Edge n)), layers.length ≤ 2 * D - 1 ∧ (∀ l ∈ layers, IsMatchingLayer G l) ∧
+      ∀ (q k R : ℕ) (ε : ℝ), 2 ≤ q → 3 ≤ k → 0 < ε → ε ≤ 1 → 0 < pathGap q k →
+        sleRmid n q k (2 * D - 2) D h (pathGap q k) ε ≤ R →
+        SErrLe (lawAvg (q := q) ((List.replicate R layers.flatten).flatten).get) k ε
+
+end StrongKDesign

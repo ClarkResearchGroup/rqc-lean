@@ -12,7 +12,7 @@ The unitary-design work in `Designs/` has three parts: `K2/` (the `k = 2` result
 | `Monitored/` | `ExactEntropy`, `EntropyRates`, `Noisy` |
 | `Designs/K2/` | `BlockEquilibration`, `StrongDesign` (srcDir `Designs/K2`) |
 | `Designs/Lift/` | `StrongKDesign` (srcDir `Designs/Lift`) |
-| `Designs/Architectures/` | `Architectures` (srcDir `Designs`, root `Designs/Architectures.lean`; subfolders `AllToAll/`, `Brickwork/`, `CompleteGraph/`, `Expander/`, `Grid/`, `Matchings/`, `RandomEdges/`, `Star/`). Many architecture-specific files (grids, random-edge `k = 2` results, all-to-all and expander Statement files) still sit in `K2/` and `Lift/` because general machinery imports them; a later pass will split them |
+| `Designs/Architectures/` | `Architectures` (srcDir `Designs`, root `Designs/Architectures.lean`; subfolders `AllToAll/`, `Brickwork/`, `CompleteGraph/`, `Expander/`, `Grid/`, `Matchings/`, `RandomEdges/`, `Star/`, `Tree/`). Many architecture-specific files (grids, random-edge `k = 2` results, all-to-all and expander Statement files) still sit in `K2/` and `Lift/` because general machinery imports them; a later pass will split them |
 | `HigherMoment/` | `BrickworkGap`, `BrauerLevels` |
 | `Misc/` | `Misc` (results that are proved but not on the main line, including the former libraries `PcgLean` and `NewEigenvalues`; module names `Misc.<original module>`). Guide: `Misc/README.md` |
 

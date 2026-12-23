@@ -769,7 +769,6 @@ carry a `#print axioms` line in its own file, plus the PcgLean headline theorems
 #print axioms StrongDesign.strongDesignRandomEdgeFill
 #print axioms StrongDesign.crossing_seed_hit
 #print axioms StrongDesign.exists_isDaryTree
-#print axioms StrongDesign.treeU_le_exp13
 #print axioms StrongDesign.treeVoterLower
 #print axioms StrongDesign.IsDaryTree.star_fills
 #print axioms StrongDesign.IsDaryTree.persistEv_le
@@ -1297,6 +1296,7 @@ carry a `#print axioms` line in its own file, plus the PcgLean headline theorems
 #print axioms StrongKDesign.middleGraphGapS
 #print axioms StrongKDesign.expanderGraphKGapS
 #print axioms StrongKDesign.expanderGraphKGapAll
+#print axioms StrongKDesign.expanderKSweepGap
 
 -- StrongKDesign random edges of an expander, one logarithm in n (statement in
 -- Architectures/Expander/RandomEdgeExpanderStatement.lean)

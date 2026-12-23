@@ -696,3 +696,57 @@ Inside `Designs/K2` (libraries `StrongDesign`, `BlockEquilibration`) and `Design
 | `StrongKDesign.RandomEdgeExp.Static` | `StrongKDesign.RandomEdge.Exp.Static` |
 | `StrongKDesign.RandomEdgeExp.Step1W` | `StrongKDesign.RandomEdge.Exp.Step1W` |
 | `StrongKDesign.RandomEdgeExp.WeightW` | `StrongKDesign.RandomEdge.Exp.WeightW` |
+
+## Tree files (22 Dec 2026)
+
+The complete `d`-ary tree files left `Architectures/RandomEdges/` for `Architectures/Tree/`. Namespaces and
+declaration names are unchanged. `TreeTime` (superseded by `Tree/Scales/TimeV`) went to `Misc/`.
+
+| old | new |
+|---|---|
+| `Architectures.RandomEdges.TreeGraphStatement` | `Architectures.Tree.GraphStatement` |
+| `Architectures.RandomEdges.TreeFillStatement` | `Architectures.Tree.FillStatement` |
+| `Architectures.RandomEdges.TreeLowerStatement` | `Architectures.Tree.LowerStatement` |
+| `Architectures.RandomEdges.TreeDesignStatement` | `Architectures.Tree.DesignStatement` |
+| `Architectures.RandomEdges.TreeGraph` | `Architectures.Tree.Graph` |
+| `Architectures.RandomEdges.TreeLower` | `Architectures.Tree.Lower` |
+| `Architectures.RandomEdges.TreeDesign` | `Architectures.Tree.Design` |
+| `Architectures.RandomEdges.TreeDesignProof` | `Architectures.Tree.DesignProof` |
+| `Architectures.RandomEdges.TreeChain` | `Architectures.Tree.Chain.Basic` |
+| `Architectures.RandomEdges.TreeWord` | `Architectures.Tree.Chain.Word` |
+| `Architectures.RandomEdges.TreeWordSub` | `Architectures.Tree.Chain.WordSub` |
+| `Architectures.RandomEdges.TreeEmbed` | `Architectures.Tree.Chain.Embed` |
+| `Architectures.RandomEdges.TreeStar` | `Architectures.Tree.Star.Basic` |
+| `Architectures.RandomEdges.TreeEst` | `Architectures.Tree.Star.Est` |
+| `Architectures.RandomEdges.TreeActStep` | `Architectures.Tree.Active.ActStep` |
+| `Architectures.RandomEdges.TreeActChild` | `Architectures.Tree.Active.ActChild` |
+| `Architectures.RandomEdges.TreeAct` | `Architectures.Tree.Active.Act` |
+| `Architectures.RandomEdges.TreeSeedAct` | `Architectures.Tree.Active.SeedAct` |
+| `Architectures.RandomEdges.TreeFirstFibre` | `RqcLean.Probability.IIDFibre` |
+| `Architectures.RandomEdges.TreeFirstBlock` | `Architectures.Tree.FirstLife.Block` |
+| `Architectures.RandomEdges.TreeFirstGates` | `Architectures.Tree.FirstLife.Gates` |
+| `Architectures.RandomEdges.TreeFirstEvents` | `Architectures.Tree.FirstLife.Events` |
+| `Architectures.RandomEdges.TreeFirstTerms` | `Architectures.Tree.FirstLife.Terms` |
+| `Architectures.RandomEdges.TreeFirst` | `Architectures.Tree.FirstLife.Main` |
+| `Architectures.RandomEdges.TreeDescentPath` | `Architectures.Tree.FirstLife.DescentPath` |
+| `Architectures.RandomEdges.TreeDescent` | `Architectures.Tree.FirstLife.Descent` |
+| `Architectures.RandomEdges.TreeSeedGen` | `RqcLean.Probability.IIDPulse` |
+| `Architectures.RandomEdges.TreeSeedPath` | `Architectures.Tree.Pulse.Path` |
+| `Architectures.RandomEdges.TreeSeedStart` | `Architectures.Tree.Pulse.Start` |
+| `Architectures.RandomEdges.TreeSeedWindow` | `Architectures.Tree.Pulse.Window` |
+| `Architectures.RandomEdges.TreeSeed` | `Architectures.Tree.Pulse.Main` |
+| `Architectures.RandomEdges.TreeSpreadSkip` | `Architectures.Tree.Pulse.SpreadSkip` |
+| `Architectures.RandomEdges.TreeSpread` | `Architectures.Tree.Pulse.Spread` |
+| `Architectures.RandomEdges.TreeOneStep` | `Architectures.Tree.Recursion.OneStep` |
+| `Architectures.RandomEdges.TreeBudgetDefs` | `Architectures.Tree.Recursion.BudgetDefs` |
+| `Architectures.RandomEdges.TreeBudgetArith` | `Architectures.Tree.Recursion.BudgetArith` |
+| `Architectures.RandomEdges.TreeBudget` | `Architectures.Tree.Recursion.Budget` |
+| `Architectures.RandomEdges.TreeTimeV` | `Architectures.Tree.Scales.TimeV` |
+| `Architectures.RandomEdges.TreeBig` | `Architectures.Tree.Scales.Big` |
+| `Architectures.RandomEdges.TreeDesignArith` | `Architectures.Tree.Scales.DesignArith` |
+| `Architectures.RandomEdges.TreeClimb` | `Architectures.Tree.Fill.Climb` |
+| `Architectures.RandomEdges.TreeCompl` | `Architectures.Tree.Fill.Compl` |
+| `Architectures.RandomEdges.TreeAbsorb` | `Architectures.Tree.Fill.Absorb` |
+| `Architectures.RandomEdges.TreeEnd` | `Architectures.Tree.Fill.End` |
+| `Architectures.RandomEdges.TreeFillChain` | `Architectures.Tree.Fill.FillChain` |
+| `Architectures.RandomEdges.TreeTime` | `Misc.Architectures.RandomEdges.TreeTime` |

@@ -129,6 +129,8 @@ import RqcLean.Matrix.UnitaryInvariant
 import RqcLean.Matrix.Weyl
 import RqcLean.Probability.Bernoulli
 import RqcLean.Probability.CauchySchwarz
+import RqcLean.Probability.IIDFibre
+import RqcLean.Probability.IIDPulse
 import RqcLean.Probability.IIDSkip
 import RqcLean.Probability.IIDSkipCount
 import RqcLean.Probability.IIDTail
