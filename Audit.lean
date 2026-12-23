@@ -949,7 +949,9 @@ carry a `#print axioms` line in its own file, plus the PcgLean headline theorems
 #print axioms StrongDesign.strongDesignHypercubeMeas
 #print axioms StrongDesign.strongDesignRandomEdgeMeas
 
--- PathGap (`chainTheorem` and `pathGapValue` have the three-site bound as a hypothesis)
+-- PathGap (`chainTheorem` and `pathGapValue` have the three-site bound as a hypothesis; `reductionTheorem` has the
+-- three-site bound at one order and a bound on the sectors of large Casimir eigenvalue as hypotheses)
 #print axioms PathGap.chainTheorem
 #print axioms PathGap.sharpTheorem
 #print axioms PathGap.pathGapValue
+#print axioms PathGap.reductionTheorem

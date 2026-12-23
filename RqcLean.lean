@@ -39,6 +39,9 @@ import RqcLean.Haar.Twirl2Real
 import RqcLean.Haar.Twirl3
 import RqcLean.Haar.Weingarten.AllDegrees
 import RqcLean.Haar.Weingarten.Basic
+import RqcLean.Haar.Weingarten.Casimir
+import RqcLean.Haar.Weingarten.CasimirBound
+import RqcLean.Haar.Weingarten.CasimirWeights
 import RqcLean.Haar.Weingarten.Degree2
 import RqcLean.Haar.Weingarten.Degree3
 import RqcLean.Haar.Weingarten.FirstFundamental
@@ -60,6 +63,7 @@ import RqcLean.Matrix.EntropyGrad
 import RqcLean.Matrix.Frame
 import RqcLean.Matrix.Frobenius
 import RqcLean.Matrix.HSProjection
+import RqcLean.Matrix.JointEigenvector
 import RqcLean.Matrix.Klein
 import RqcLean.Matrix.Loewner
 import RqcLean.Matrix.Log

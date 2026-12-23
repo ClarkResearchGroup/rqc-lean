@@ -18,7 +18,8 @@ Hilbert–Schmidt pairing `tr(Xᴴ Y)`.
 * `groupTwirl_mul_left`, `groupTwirl_mul_right`: the twirl is a bimodule map over the commutant;
 * **`isHSProjection_groupTwirl`**: the twirl is a Hilbert–Schmidt projection;
 * `groupTwirl_comm_of_commute`: twirls over representations that commute elementwise commute;
-* `groupTwirl_eq_of_range`: representations with the same image have the same twirl.
+* `groupTwirl_eq_of_range`: representations with the same image have the same twirl;
+* **`map_groupTwirl`**: a linear map that intertwines conjugation by two representations intertwines their twirls.
 -/
 
 open Matrix MeasureTheory
@@ -281,6 +282,41 @@ theorem groupTwirl_eq_of_range {π : G →ₜ* Matrix.unitaryGroup n ℂ} {σ : 
     _ = (groupTwirl ν σ X * Y).trace := (trace_groupTwirl_mul ν σ _ _).symm
 
 end Twirls
+
+/-! ## Intertwiners -/
+
+section Intertwiner
+
+variable {G : Type*} [Group G] [TopologicalSpace G] [CompactSpace G] [MeasurableSpace G]
+  [OpensMeasurableSpace G] (μ : Measure G) [IsProbabilityMeasure μ]
+  {m k : Type*} [Fintype m] [DecidableEq m] [Fintype k] [DecidableEq k]
+
+/-- A linear map that intertwines conjugation by `π g` and by `σ g` intertwines the twirls over `π` and `σ`. -/
+theorem map_groupTwirl {π : G →ₜ* Matrix.unitaryGroup m ℂ} {σ : G →ₜ* Matrix.unitaryGroup k ℂ}
+    (T : Matrix m m ℂ →ₗ[ℂ] Matrix k k ℂ)
+    (h : ∀ g X, T ((π g : Matrix m m ℂ) * X * (π g : Matrix m m ℂ)ᴴ) =
+      (σ g : Matrix k k ℂ) * T X * (σ g : Matrix k k ℂ)ᴴ) (X : Matrix m m ℂ) :
+    T (groupTwirl μ π X) = groupTwirl μ σ (T X) := by
+  have hT : ∀ Y i j, T Y i j = ∑ a, ∑ b, Y a b * T (Matrix.single a b 1) i j := fun Y i j => by
+    have hY : Y = ∑ a, ∑ b, Y a b • Matrix.single a b (1 : ℂ) := by
+      conv_lhs => rw [Matrix.matrix_eq_sum_single Y]
+      simp [Matrix.smul_single]
+    conv_lhs => rw [hY]
+    simp only [map_sum, map_smul, Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul]
+  have hint : ∀ a b, Integrable (fun g => ((π g : Matrix m m ℂ) * X * (π g : Matrix m m ℂ)ᴴ) a b) μ := fun a b =>
+    integrable_of_cont ((continuous_conj_rep π X).matrix_elem a b)
+  ext i j
+  have hσ : ∀ g, ((σ g : Matrix k k ℂ) * T X * (σ g : Matrix k k ℂ)ᴴ) i j = ∑ a, ∑ b,
+      ((π g : Matrix m m ℂ) * X * (π g : Matrix m m ℂ)ᴴ) a b * T (Matrix.single a b 1) i j := fun g => by
+    rw [← h, hT]
+  rw [hT, groupTwirl_apply, groupTwirl_apply]
+  simp only [mint, Matrix.of_apply, hσ]
+  rw [integral_finsetSum _ fun a _ => integrable_finsetSum _ fun b _ => (hint a b).mul_const _]
+  refine Finset.sum_congr rfl fun a _ => ?_
+  rw [integral_finsetSum _ fun b _ => (hint a b).mul_const _]
+  exact Finset.sum_congr rfl fun b _ => (integral_mul_const _ _).symm
+
+end Intertwiner
 
 end Rqc
 

@@ -14,6 +14,7 @@ import RqcLean.Haar.TensorPower
 
 * `lieActι`, `lieActι_add`, `lieActι_smul`, `lieActι_submatrix`: definition, linearity, reindexing;
 * `lieActι_commutator`: `M ↦ lieActι r M` is a homomorphism of Lie algebras;
+* `conj_lieActι`: `g^{⊗t} (lieActι t M) (g^{⊗t})ᴴ = lieActι t (g M gᴴ)` for every unitary `g`;
 * `lieCommutant r Z`: the subspace of all `M` such that `lieActι r M` commutes with `Z`; it is closed under
   commutators (`lieCommutant_commutator`);
 * `commute_tpowι_of_commute_lieActι_pow`: if `Z` commutes with `lieActι r (A ^ j)` for all `j ≥ 1`, then it commutes
@@ -130,6 +131,37 @@ theorem lieActι_commutator (r : ℕ) (M N : Matrix ι ι ℂ) :
   rw [h1, lieActι_submatrix, lieActι_eq_lieAct, lieAct_commutator, hM, hN, Matrix.submatrix_mul_equiv,
     Matrix.submatrix_mul_equiv]
   rfl
+
+/-! ## Conjugation by tensor powers -/
+
+/-- `conj_lieActι` for the index type `Fin d`, with any right inverse `g'` of `g` -/
+theorem conj_lieAct {d : ℕ} (t : ℕ) {g g' : Matrix (Fin d) (Fin d) ℂ} (hg : g * g' = 1)
+    (M : Matrix (Fin d) (Fin d) ℂ) : tpowι t g * lieAct t M * tpowι t g' = lieAct t (g * M * g') := by
+  rw [lieAct_eq_sum_slotOp, lieAct_eq_sum_slotOp, Finset.mul_sum, Finset.sum_mul]
+  refine Finset.sum_congr rfl fun m _ => ?_
+  change tensorProd (fun _ => g) * _ * tensorProd (fun _ => g') = _
+  rw [slotOp_eq_tensorProd, slotOp_eq_tensorProd, tensorProd_mul, tensorProd_mul]
+  congr 1
+  funext n
+  by_cases hn : n = m
+  · subst hn; simp
+  · simp [Function.update_of_ne hn, hg]
+
+/-- Conjugation by `g^{⊗t}` maps the infinitesimal action of `M` to the one of `g M gᴴ`. -/
+theorem conj_lieActι (t : ℕ) {g : Matrix ι ι ℂ} (hg : g ∈ Matrix.unitaryGroup ι ℂ) (M : Matrix ι ι ℂ) :
+    tpowι t g * lieActι t M * (tpowι t g)ᴴ = lieActι t (g * M * gᴴ) := by
+  set e := Fintype.equivFin ι
+  have h : ∀ A : Matrix ι ι ℂ, A = (A.submatrix e.symm e.symm).submatrix e e := fun A => by simp
+  have hT : ∀ A : Matrix ι ι ℂ, tpowι t A = _ := fun A => (congrArg (tpowι t) (h A)).trans (tpowι_submatrix t e _)
+  have hL : ∀ A : Matrix ι ι ℂ, lieActι t A = _ := fun A =>
+    (congrArg (lieActι t) (h A)).trans (lieActι_submatrix t e _)
+  have hg' : g.submatrix e.symm e.symm * gᴴ.submatrix e.symm e.symm = 1 := by
+    rw [Matrix.submatrix_mul_equiv, mul_conjTranspose_self_of_mem_unitaryGroup hg, Matrix.submatrix_one_equiv]
+  rw [conjTranspose_tpowι, hT g, hT gᴴ, hL M, hL (g * M * gᴴ), Matrix.submatrix_mul_equiv,
+    Matrix.submatrix_mul_equiv, lieActι_eq_lieAct, conj_lieAct t hg', Matrix.submatrix_mul_equiv,
+    Matrix.submatrix_mul_equiv, lieActι_eq_lieAct]
+
+/-! ## The commutant of the infinitesimal action -/
 
 /-- the matrices `M` such that `lieActι r M` commutes with `Z` -/
 def lieCommutant (r : ℕ) (Z : Matrix (Fin r → ι) (Fin r → ι) ℂ) : Submodule ℂ (Matrix ι ι ℂ) where

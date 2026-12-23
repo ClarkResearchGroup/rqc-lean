@@ -12,7 +12,9 @@ by `Fin k → ι`. For `ι = Fin d` this is `tpow k A` of `RqcLean.Haar.Weingart
 
 * `tpowι_apply`, `tpowι_mul`, `tpowι_one`, `conjTranspose_tpowι`: entries, multiplicativity, adjoint;
 * `tpowι_mem_unitaryGroup`, `continuous_tpowι`: tensor powers of unitaries are unitary and depend continuously on them;
-* `tpowRepι k ι`: the continuous unitary representation `U ↦ U^{⊗k}` of `U(ι)`.
+* `tpowRepι k ι`: the continuous unitary representation `U ↦ U^{⊗k}` of `U(ι)`;
+* `sum_insertNth`, `tpowι_insertNth`: sums over `Fin (t + 1) → ι` and entries of `V^{⊗(t+1)}`, with one index split off;
+* `conj_tpowι_apply`: the entries of `V^{⊗t} X (V^{⊗t})ᴴ`.
 -/
 
 open Matrix
@@ -72,6 +74,31 @@ def tpowRepι (k : ℕ) (ι : Type*) [Fintype ι] [DecidableEq ι] : UGι ι →
 
 @[simp] theorem coe_tpowRepι (k : ℕ) (U : UGι ι) :
     (tpowRepι k ι U : Matrix (Fin k → ι) (Fin k → ι) ℂ) = tpowι k (U : Matrix ι ι ℂ) := rfl
+
+/-! ## Entries -/
+
+variable {t : ℕ}
+
+omit [DecidableEq ι] in
+/-- A sum over `t + 1` indices, with the index `r` split off. -/
+theorem sum_insertNth (r : Fin (t + 1)) (f : (Fin (t + 1) → ι) → ℂ) :
+    ∑ K, f K = ∑ a, ∑ K : Fin t → ι, f (Fin.insertNth (α := fun _ => ι) r a K) := by
+  rw [← (Fin.insertNthEquiv (fun _ => ι) r).sum_comp, Fintype.sum_prod_type]
+  rfl
+
+omit [Fintype ι] [DecidableEq ι] in
+/-- The entries of `V^{⊗(t+1)}`, with the factor `r` split off. -/
+theorem tpowι_insertNth (V : Matrix ι ι ℂ) (r : Fin (t + 1)) (c a : ι) (I K : Fin t → ι) :
+    tpowι (t + 1) V (Fin.insertNth (α := fun _ => ι) r c I) (Fin.insertNth (α := fun _ => ι) r a K) =
+      V c a * tpowι t V I K := by
+  simp [tpowι_apply, Fin.prod_univ_succAbove _ r]
+
+omit [DecidableEq ι] in
+/-- The entries of `V^{⊗t} X (V^{⊗t})ᴴ`. -/
+theorem conj_tpowι_apply (V : Matrix ι ι ℂ) (X : Matrix (Fin t → ι) (Fin t → ι) ℂ) (I J : Fin t → ι) :
+    (tpowι t V * X * (tpowι t V)ᴴ) I J = ∑ K, ∑ L, tpowι t V I K * X K L * star (tpowι t V J L) := by
+  simp only [Matrix.mul_apply, Matrix.conjTranspose_apply, Finset.sum_mul]
+  exact Finset.sum_comm
 
 end Rqc
 

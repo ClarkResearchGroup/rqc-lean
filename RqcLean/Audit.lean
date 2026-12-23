@@ -433,6 +433,18 @@ import RqcLean
 #print axioms Rqc.Weingarten.lieAct_single_mul_apply
 #print axioms Rqc.Weingarten.mul_lieAct_single_apply
 
+-- Casimir operator of the adjoint action on `t` copies (Haar/Weingarten/{Casimir, CasimirWeights, CasimirBound})
+#print axioms Rqc.Weingarten.genAct_eq_commutator
+#print axioms Rqc.Weingarten.casimir_genAct
+#print axioms Rqc.Weingarten.casimir_conj
+#print axioms Rqc.Weingarten.casimir_weight_ge
+#print axioms Rqc.Weingarten.casimir_ge_of_isTraceless
+
+-- joint eigenvectors and quadratic forms from eigenvalue bounds (Matrix/JointEigenvector)
+#print axioms Rqc.exists_joint_eigenvector_of_isSymmetric
+#print axioms Rqc.exists_joint_eigenvector
+#print axioms Rqc.hsRe_le_of_eigenvalue_le
+
 -- general Weingarten calculus (Haar/Weingarten/FirstFundamental)
 #print axioms Rqc.Weingarten.inCommutant_apply_eq_zero_of_injective
 #print axioms Rqc.Weingarten.image_update_eq_insert

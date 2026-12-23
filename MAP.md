@@ -30,7 +30,7 @@ Projects with their own README describe their layout there.
 | `BrickworkGap` | `HigherMoment/BrickworkGap/` | Parts of arXiv 2411.13739 (spectral gap of the 1D brickwork): the co-deranged characterization of the Weingarten matrix and supporting lemmas. Guide: its `README.md` | `RqcLean` |
 | `BrauerLevels` | `HigherMoment/BrauerLevels/` | Brauer levels of moment operators: new eigenvalues live on the top level; block-adapted bases. Guide: its `README.md` | `RqcLean`, `BrickworkGap` |
 | `NewEigenvalues` | `HigherMoment/NewEigenvalues/` | New eigenvalues of the 3-site, `q = 2` brickwork moment operator. Guide: its `README.md` | `RqcLean` |
-| `PathGap` | `HigherMoment/PathGap/` | Spectral gap of the path Hamiltonian of two-site Haar twirls: the bound `1 − (2q/(q²+1)) cos(π/n)`, conditional on a three-site bound, and its optimality. Guide: its `README.md` | `RqcLean` |
+| `PathGap` | `HigherMoment/PathGap/` | Spectral gap of the path Hamiltonian of two-site Haar twirls: the bound `1 − (2q/(q²+1)) cos(π/n)`, conditional on a three-site bound, and its optimality; reduction of the three-site bound to finitely many orders, conditional on a bound for large Casimir eigenvalues. Guide: its `README.md` | `RqcLean` |
 
 ## How they relate
 
