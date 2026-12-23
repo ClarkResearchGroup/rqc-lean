@@ -4,7 +4,8 @@ defaultTargets = ["RqcLean", "ExactEntropy", "EntropyRates", "Noisy", "PcgLean",
 # NOTE: ExactEntropy was developed against Lean 4.34.0-rc2 / Mathlib 403547f,
 # PcgLean against Mathlib v4.34.0. Unified here on the ExactEntropy pin; all five libraries
 # build against it (checked since 2026-10-19). `lean-toolchain` must match the Mathlib revision.
-# Libraries are grouped by line of work: core `RqcLean/`, then `Monitored/`, `SecondMoment/`, `HigherMoment/`.
+# Libraries are grouped by line of work: core `RqcLean/`, then `Monitored/`, `SecondMoment/`, `HigherMoment/`,
+# and `Misc/` for older and side projects.
 # Each group folder is a `srcDir`, so module names do not include the group (`import ExactEntropy`, not `Monitored.ExactEntropy`).
 
 [[require]]
@@ -33,10 +34,10 @@ srcDir = "Monitored"
 name = "PcgLean"
 srcDir = "SecondMoment"
 
-# arXiv 2411.13739 (Allen, Belkin, Clark): spectral gap of the 1D brickwork. See `HigherMoment/BrickworkGap/README.md`.
+# Supporting results of arXiv 2411.13739 (Allen, Belkin, Clark). See `Misc/BrickworkGap/README.md`.
 [[lean_lib]]
 name = "BrickworkGap"
-srcDir = "HigherMoment"
+srcDir = "Misc"
 
 # Note "Brauer levels, new eigenvalues, and block-adapted bases" (HigherMoment/BrauerLevels/note/main.tex).
 # A default target (full build clean, 2026-11-07); single library: `lake build BrauerLevels`.

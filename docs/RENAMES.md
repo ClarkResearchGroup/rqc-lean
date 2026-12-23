@@ -348,3 +348,7 @@ The other six lemmas of `Matrix/Adjoint` are `mem_unitaryGroup_iff_mul_conjTrans
 | `Rqc.Spectral.trace_sq_eq_altRatio` | `RqcLean/Spectral/Pieri` | `RqcLean/Spectral/Master` |
 
 Deleted: `Rqc.instCompactSpaceUG`, `Rqc.instNonemptyUG`, `Rqc.instSecondCountableMatrix`, `Rqc.instSecondCountableUG` (`Haar/Basic`); the generic instances `instCompactSpaceUGι`, `instNonemptyUGι`, `instSecondCountableMatrixι`, `instSecondCountableUGι` apply to `UG d` and `Matrix (Fin d) (Fin d) ℂ` by unification.
+
+## 9. The folder `Misc/` (2026-12-23)
+
+`HigherMoment/BrickworkGap/` and `HigherMoment/BrickworkGap.lean` moved to `Misc/`. Module names and namespaces are unchanged.
