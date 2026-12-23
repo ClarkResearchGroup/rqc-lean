@@ -626,3 +626,14 @@ import RqcLean
 #print axioms Rqc.Weingarten.mem_of_lie_overlap
 #print axioms Rqc.symProj_gap_chain_cos
 #print axioms Rqc.hsGap_chain_cos
+
+-- Weingarten formula and invariant forms for any index type; traces of powers
+#print axioms Rqc.Weingarten.groupTwirl_tpowRepι_eq_sum
+#print axioms Rqc.Weingarten.eq_zero_of_sum_mul_permOpι
+#print axioms Rqc.exists_apply_eq_sum_perm
+#print axioms Rqc.exists_form_eq_mul_trace
+#print axioms Rqc.invariant_form_scalar
+#print axioms Rqc.invariant_functional_eq_zero
+#print axioms Rqc.trace_pow_eq_of_intertwine
+#print axioms Rqc.sum_finrank_mul_pow_le_trace
+#print axioms Rqc.trace_hsOp_pow

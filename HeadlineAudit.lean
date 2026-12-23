@@ -2,18 +2,21 @@ import ExactEntropy
 import EntropyRates
 import PcgLean
 import Noisy
+import PathGap
 
 /-!
-# Headline audit: the 42 headline theorems
+# Headline audit: the 44 headline theorems
 
-The 42 headline theorems of the projects (list and informal statements: `README.md`) with their axioms, and the
-statements of three of them.  `theorem3`, `theorem3'`, `theorem4`, `theoremConc` and `theoremConc2` are proved in
-`EntropyRates`, hence the import.  Every `#print axioms` line must read `[propext, Classical.choice, Quot.sound]`.
-The Statement files fix the statements of the other 39 (they are the audit surface).
+The 44 headline theorems of the projects with their axioms, and the statements of three of them.  Informal statements:
+`docs/theorems/` and, for the two `PathGap` theorems, `HigherMoment/PathGap/README.md`.  `theorem3`, `theorem3'`,
+`theorem4`, `theoremConc` and `theoremConc2` are proved in `EntropyRates`, hence the import.  Every `#print axioms`
+line must read `[propext, Classical.choice, Quot.sound]`.  The Statement files fix the statements of the other 41 (they
+are the audit surface).
 
 This file is a non-default target (`lake build HeadlineAudit`).  To compare against the recorded output, run
-`lake env lean HeadlineAudit.lean > /tmp/headline.txt` after a build and `diff HeadlineAudit.expected /tmp/headline.txt`;
-the diff must be empty (the output must match `HeadlineAudit.expected`).
+`lake env lean HeadlineAudit.lean > /tmp/headline.txt` after a build and
+`diff HeadlineAudit.expected /tmp/headline.txt`; the diff must be empty
+(the output must match `HeadlineAudit.expected`).
 -/
 
 open ExactEntropyStatement in
@@ -59,6 +62,8 @@ open ExactEntropyStatement in
 #print axioms PCG.thm11
 #print axioms PCG.thm11_of_cert
 #print axioms PCG.thm11_q2
+#print axioms PathGap.gapTheorem
+#print axioms PathGap.pathGapTheorem
 -- statements of headline theorems (types), to diff before/after
 #check @ExactEntropyStatement.theorem1Lim
 #check @PCG.thm11_q2

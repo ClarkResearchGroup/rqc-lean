@@ -49,8 +49,8 @@ srcDir = "HigherMoment"
 name = "NewEigenvalues"
 srcDir = "HigherMoment"
 
-# Spectral gap of the 1D path Hamiltonian, conditional on a three-site bound (HigherMoment/PathGap/Statement.lean).
-# Not a default target yet: `lake build PathGap`.
+# Spectral gap of the 1D path Hamiltonian for local dimension q >= 3 (HigherMoment/PathGap/MainStatement.lean).
+# Not a default target: `lake build PathGap`.
 [[lean_lib]]
 name = "PathGap"
 srcDir = "HigherMoment"
@@ -76,7 +76,7 @@ roots = ["BlockEquilibrationAudit"]
 [[lean_lib]]
 name = "Audit"
 
-# The 42 headline theorems with their axioms (see `HeadlineAudit.lean`, expected output `HeadlineAudit.expected`).
+# The 44 headline theorems with their axioms (see `HeadlineAudit.lean`, expected output `HeadlineAudit.expected`).
 # Not a default target: `lake build HeadlineAudit`.
 [[lean_lib]]
 name = "HeadlineAudit"

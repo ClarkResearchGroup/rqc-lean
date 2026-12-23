@@ -1,38 +1,81 @@
 # PathGap
 
-The spectral gap of the path Hamiltonian of random two-site gates.
+The spectral gap of the path Hamiltonian of random two-site gates, for local dimension `q ≥ 3`.
 
-Take `n` qudits of dimension `q` on a line and `t` copies of the register. For each pair of neighbouring sites, the edge
-twirl averages an operator over conjugation by `u^{⊗t}` with a Haar-random gate `u` on that pair. The global twirl does the
-same with a Haar unitary on all sites. The path Hamiltonian is the sum of `id − (edge twirl)` over the `n − 1` edges, and
-its gap is the largest `Δ` for which it is at least `Δ (id − global twirl)`.
+Take `n` qudits of dimension `q` on a line and `t` copies of the register. For each pair of neighbouring sites, the
+edge twirl averages an operator over conjugation by `u^{⊗t}` with a Haar-random gate `u` on that pair. The global twirl
+does the same with a Haar unitary on all sites. The path Hamiltonian is the sum of `id − (edge twirl)` over the `n − 1`
+edges, and its gap is the largest `Δ` for which it is at least `Δ (id − global twirl)`.
 
 ## Results
 
-`Statement.lean` and `ReductionStatement.lean` import only Mathlib, define every object and state the results.
+The main theorems are stated in `MainStatement.lean` and proved in `Main.lean`. They have no hypotheses beyond the
+stated ranges of `q`, `t`, `n` and `k`.
 
-| Theorem | Content | Needs the three-site bound |
+| Theorem | Content |
+|---|---|
+| `gapTheorem` | for `q ≥ 3`, `t ≥ 2`, `n ≥ 2` the gap is exactly `1 − (2q/(q²+1)) cos(π/n)`; it does not depend on `t` |
+| `pathGapTheorem` | for `q ≥ 3`, `k ≥ 2`, `pathGap q k = (q − 1)²/(q² + 1)`, where `pathGap q k` is the largest constant that works for all orders `1 ≤ t ≤ k` and all lengths `n ≥ 2` |
+| `threeSiteTheorem` | for `q ≥ 3` the three-site bound holds at every order `t` |
+
+The three-site bound (`ThreeSiteBound q t`) says that on three sites `‖E₁ E₀ − G‖ ≤ q/(q² + 1)`, with `E₀`, `E₁` the
+two edge twirls and `G` the global twirl.
+
+## Outline of the proof
+
+1. **From three sites to `n` sites** (`chainTheorem`). The edge twirls are orthogonal projections, and those on
+   disjoint edges commute. The three-site bound controls neighbouring edges, and a general bound for chains of
+   projections gives the gap `1 − (2q/(q²+1)) cos(π/n)` for every `n`. An explicit test operator shows that no larger
+   constant holds (`sharpTheorem`).
+2. **From all orders to one order** (`reductionTheorem`). Suppose the three-site bound holds at order `t` and fails at
+   order `t + 1`. Then `E₀ E₁ E₀` has an eigenvector at order `t + 1` with eigenvalue strictly between `(q/(q²+1))²`
+   and `1`, and all its contractions to order `t` vanish. The Casimir operator of the unitary group of the three sites
+   has a large eigenvalue on such operators. It is therefore enough to know the three-site bound at one order `t₀ − 1`
+   and to exclude these eigenvalues of `E₀ E₁ E₀` where the Casimir eigenvalue is large (`CasimirSectorBound`).
+3. **The one order** (`SmallOrder/`). The three-site bound at a fixed order follows from an upper bound on the trace of
+   a power of a finite matrix indexed by pairs of permutations (`threeSiteBound_of_traceCriterion`). For `q ≥ 4` order
+   3 suffices, and the trace is computed as a function of `q` (`traceCriterion_three`). For `q = 3` order 5 is needed,
+   and the trace is computed in exact integer arithmetic (`traceCriterion_five`).
+4. **Large Casimir eigenvalues** (`Sector/`). An eigenvector of `E₀ E₁ E₀` and its image under `E₁`, both normalised,
+   are two unit vectors whose overlap is the square root of the eigenvalue. The inner products of their images under
+   the parts of the Casimir operator that act on two sites satisfy explicit relations and fourth-order bounds, and
+   these force the overlap to be at most `q/(q² + 1)` (`casimirSectorBound_of_four_le`, `casimirSectorBound_three`).
+
+The order-five check runs in the Lean kernel (`decide +kernel`) and takes about 1.5 minutes. No compiled code is
+trusted (`native_decide` is not used), and the theorems depend only on the axioms `propext`, `Classical.choice` and
+`Quot.sound`.
+
+## Components and the case `q = 2`
+
+The steps above are separate theorems, stated in `Statement.lean` and `ReductionStatement.lean` for `q ≥ 2`. Some of
+them have the three-site bound as a hypothesis.
+
+| Theorem | Content | Hypotheses |
 |---|---|---|
-| `chainTheorem` | the gap is at least `1 − (2q/(q²+1)) cos(π/n)`, for `q ≥ 2` and every `n ≥ 2` | yes, at order `t` |
-| `sharpTheorem` | no larger constant holds, for `q ≥ 2`, `t ≥ 2`, `n ≥ 2` | no |
-| `pathGapValue` | `pathGap q k = (q − 1)²/(q² + 1)` for `k ≥ 2`, where `pathGap` covers all orders up to `k` and all lengths | yes, at orders `1, …, k` |
-| `reductionTheorem` | the three-site bound holds at every order, for `1 ≤ t₀` and `2 t₀ ≤ q³` | yes, at the single order `t₀ − 1`, and also `CasimirSectorBound` at all orders `t ≥ t₀` |
+| `chainTheorem` | the gap at order `t` is at least `1 − (2q/(q²+1)) cos(π/n)` for every `n ≥ 2` | the three-site bound at order `t` |
+| `sharpTheorem` | no larger constant holds, for `t ≥ 2`, `n ≥ 2` | none |
+| `pathGapValue` | `pathGap q k = (q − 1)²/(q² + 1)` for `k ≥ 2` | the three-site bound at orders `1, …, k` |
+| `reductionTheorem` | the three-site bound holds at every order, for `1 ≤ t₀` and `2 t₀ ≤ q³` | the three-site bound at order `t₀ − 1`, and `CasimirSectorBound` at all orders `t ≥ t₀` |
 
-**The three-site bound (`ThreeSiteBound q t`) is a hypothesis and is not proved here.** It says that on three sites
-`‖E₁ E₀ − G‖ ≤ q/(q² + 1)`, with `E₀`, `E₁` the two edge twirls and `G` the global twirl. For `q = 2`
-numerics give the value `1/2 > 2/5` at `t = 4`, and a violation persists at higher orders, so the two conditional theorems
-say nothing for `q = 2`, `t ≥ 4`.
+`CasimirSectorBound` says that `E₀ E₁ E₀` has no eigenvalue strictly between `(q/(q² + 1))²` and `1` on the eigenspaces
+of the Casimir operator with eigenvalue at least a given `L₀`; the reduction uses `L₀ = 2 t₀ q³ − 2 t₀ (t₀ − 1)`. The
+main theorems use `t₀ = 4` for `q ≥ 4` and `t₀ = 6` for `q = 3`.
 
-**`CasimirSectorBound` is also a hypothesis and is not proved here.** It says that `E₀ E₁ E₀` has no eigenvalue strictly
-between `(q/(q² + 1))²` and `1` on the eigenspaces of the Casimir operator with eigenvalue at least
-`2 t₀ q³ − 2 t₀ (t₀ − 1)`. The intended choices are `t₀ = 4` for `q ≥ 4` and `t₀ = 6` for `q = 3`. For `q = 2` the two
-hypotheses of `reductionTheorem` cannot both hold if the numerical value above is right.
+For `q = 2` the results stay conditional, except for `sharpTheorem`. Numerics give `‖E₁ E₀ − G‖ = 1/2 > 2/5` at
+`t = 4`, and a violation at one order persists at higher orders. If this value is right, `chainTheorem` says nothing
+for `q = 2`, `t ≥ 4`, `pathGapValue` says nothing for `q = 2`, `k ≥ 4`, and the hypotheses of `reductionTheorem` cannot
+both hold for `q = 2`.
 
 ## Files
 
+The three Statement files import only Mathlib (directly or through `Statement.lean`) and define every object that the
+statements use.
+
 | File | Content |
 |---|---|
-| `Statement.lean` | definitions and statements |
+| `MainStatement.lean` | statements of the three main theorems |
+| `Main.lean` | `threeSiteTheorem`, `gapTheorem`, `pathGapTheorem` |
+| `Statement.lean` | definitions, and statements of `chainTheorem`, `sharpTheorem`, `pathGapValue` |
 | `Twirl.lean` | the two twirls as Hilbert–Schmidt projections |
 | `Region.lean` | twirls over a set of sites; overlapping regions; what all edge twirls fix, the global twirl fixes |
 | `Slices.lean` | three consecutive sites inside a longer path |
@@ -45,8 +88,36 @@ hypotheses of `reductionTheorem` cannot both hold if the numerical value above i
 | `Spectral.lean` | the three-site bound as a bound on the eigenvalues of `E₀ E₁ E₀` |
 | `Reduction.lean` | `reductionTheorem` |
 
-The linear algebra (chains of projections, group twirls, the Lie algebra generated by two overlapping tensor factors, the
-Casimir bound on traceless operators) is in
-the core library `RqcLean`.
+`SmallOrder/`: the three-site bound at order 3 (`q ≥ 3`) and at order 5 (`q = 3`).
+
+| File | Content |
+|---|---|
+| `Defs.lean` | the transfer matrix of the two edge twirls and `TraceCriterion` |
+| `Range.lean` | the transfer matrix represents `E₁ E₀` on its range, for `t ≤ q²` |
+| `Multiplicity.lean` | lower bounds on the multiplicities of the eigenvalues `1` and `(q/(q²+1))²` |
+| `Criterion.lean` | `threeSiteBound_of_traceCriterion` |
+| `OrderThree.lean` | `traceCriterion_three` |
+| `TransferWalk.lean` | the transfer map as the square of a walk on pairs of permutations |
+| `OrderFiveProgram.lean` | tables for the 120 permutations and an evaluator for the walk |
+| `OrderFiveChecks.lean` | the finite checks done by the kernel |
+| `OrderFive.lean` | `traceCriterion_five` |
+
+`Sector/`: the bound on the sectors of large Casimir eigenvalue.
+
+| File | Content |
+|---|---|
+| `ActionDefs.lean` | unitary actions of a matrix Lie algebra, the parts of the Casimir operator, the second moments `Θ` of a vector |
+| `GramDefs.lean` | `SectorGram`, the relations between the two unit vectors and their images |
+| `OpRep.lean` | the action on operators on `t` copies |
+| `CrossSums.lean`, `Cross.lean` | inner products between the images of the two vectors |
+| `Theta.lean`, `TracelessProj.lean`, `Variance.lean` | norms of the images of one vector in terms of two weights |
+| `QuarticUnits.lean`, `QuarticTotal.lean`, `QuarticSwap.lean`, `QuarticProj.lean`, `QuarticDefect.lean`, `QuarticWeights.lean`, `Quartic.lean` | the fourth-order bounds on the two weights |
+| `Assembly.lean` | the two vectors satisfy `SectorGram` |
+| `LargeQ.lean`, `QThree.lean` | the relations bound the overlap, for `q ≥ 4` and for `q = 3` |
+| `SectorBound.lean` | `casimirSectorBound_of_four_le`, `casimirSectorBound_three` |
+
+The linear algebra that does not refer to the path (chains of projections, group twirls, the Lie algebra generated by
+two overlapping tensor factors, the Casimir bound on traceless operators, invariant sesquilinear forms) is in the core
+library `RqcLean`.
 
 Build with `lake build PathGap`; it is not a default target.

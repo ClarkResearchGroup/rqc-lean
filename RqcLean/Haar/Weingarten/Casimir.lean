@@ -71,13 +71,7 @@ omit [Fintype ι] in
 /-- the adjoint of the infinitesimal action of `e_ab` is the infinitesimal action of `e_ba` -/
 theorem conjTranspose_lieActι_single (a b : ι) :
     (lieActι t (Matrix.single a b (1 : ℂ)))ᴴ = lieActι t (Matrix.single b a (1 : ℂ)) := by
-  ext I J
-  simp only [Matrix.conjTranspose_apply, lieActι_apply, star_sum, star_mul', star_prod]
-  refine Finset.sum_congr rfl fun m _ => ?_
-  congr 1
-  · refine Finset.prod_congr rfl fun m' _ => ?_
-    simp [Matrix.one_apply, eq_comm]
-  · simp [Matrix.single_apply, and_comm, apply_ite]
+  rw [conjTranspose_lieActι, Matrix.conjTranspose_single, star_one]
 
 /-- left multiplication by the infinitesimal action of `e_ab` -/
 theorem lieActι_single_mul_apply (a b : ι) (X : Matrix (Fin t → ι) (Fin t → ι) ℂ) (I J : Fin t → ι) :

@@ -13,6 +13,7 @@ import RqcLean.Haar.TensorPower
 ## Main results
 
 * `lieActι`, `lieActι_add`, `lieActι_smul`, `lieActι_submatrix`: definition, linearity, reindexing;
+* `lieActι_one`, `conjTranspose_lieActι`: `lieActι r 1 = r • 1` and `(lieActι r M)ᴴ = lieActι r Mᴴ`;
 * `lieActι_commutator`: `M ↦ lieActι r M` is a homomorphism of Lie algebras;
 * `conj_lieActι`: `g^{⊗t} (lieActι t M) (g^{⊗t})ᴴ = lieActι t (g M gᴴ)` for every unitary `g`;
 * `lieCommutant r Z`: the subspace of all `M` such that `lieActι r M` commutes with `Z`; it is closed under
@@ -53,6 +54,23 @@ theorem lieActι_smul (r : ℕ) (c : ℂ) (M : Matrix ι ι ℂ) : lieActι r (c
   ext i j
   simp only [lieActι_apply, Matrix.smul_apply, smul_eq_mul, Finset.mul_sum]
   exact Finset.sum_congr rfl fun m _ => by ring
+
+omit [Fintype ι] in
+/-- the adjoint of the infinitesimal action of `X` is the infinitesimal action of `Xᴴ` -/
+theorem conjTranspose_lieActι (t : ℕ) (X : Matrix ι ι ℂ) : (lieActι t X)ᴴ = lieActι t Xᴴ := by
+  ext i j
+  simp only [lieActι_apply, Matrix.conjTranspose_apply, star_sum, star_mul', star_prod, Matrix.one_apply,
+    apply_ite star, star_one, star_zero, eq_comm (a := j _)]
+
+omit [Fintype ι] in
+/-- the identity acts as multiplication by the number of slots -/
+theorem lieActι_one (t : ℕ) : lieActι t (1 : Matrix ι ι ℂ) = (t : ℂ) • 1 := by
+  ext i j
+  have h : ∀ m : Fin t, (∏ m' ∈ Finset.univ.erase m, (1 : Matrix ι ι ℂ) (i m') (j m')) * (1 : Matrix ι ι ℂ) (i m) (j m)
+      = (1 : Matrix (Fin t → ι) (Fin t → ι) ℂ) i j := fun m => by
+    rw [Finset.prod_erase_mul _ _ (Finset.mem_univ m), ← tpowι_one t, tpowι_apply]
+  simp only [lieActι_apply, h, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, Matrix.smul_apply,
+    smul_eq_mul]
 
 /-! ## Reindexing to `Fin d` -/
 

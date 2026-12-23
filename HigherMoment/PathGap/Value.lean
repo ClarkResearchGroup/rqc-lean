@@ -5,6 +5,7 @@ import PathGap.Sharp
 # The value of the path gap
 
 If the three-site bound holds for all orders `1 ≤ t ≤ k`, and `k ≥ 2`, then `pathGap q k = (q − 1)² / (q² + 1)`.
+The hypothesis is proved for `q ≥ 3` in `PathGap/Main.lean` (`threeSiteTheorem`).
 
 ## Main results
 

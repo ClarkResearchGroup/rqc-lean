@@ -12,6 +12,9 @@ self-adjoint, commutes with the twirls and preserves traceless operators, so `X`
 eigenvector as well. Its Casimir eigenvalue is large by `Rqc.Weingarten.casimir_ge_of_isTraceless`, and there the
 eigenvalue `x` is excluded by `CasimirSectorBound`.
 
+The three-site bound at one order and `CasimirSectorBound` are hypotheses here. For `q ≥ 3` both are proved
+(`PathGap/SmallOrder/`, `PathGap/Sector/SectorBound.lean`) and combined in `PathGap/Main.lean` (`threeSiteTheorem`).
+
 ## Main results
 
 * `threeSiteBound_succ`: the step from order `t` to order `t + 1`;

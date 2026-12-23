@@ -7,7 +7,8 @@ import RqcLean.Matrix.ProjectionChain
 ## Main result
 
 * **`chainTheorem`**: if the three-site bound holds at order `t`, then the path Hamiltonian on `n ≥ 2` sites and `t`
-  copies has gap at least `1 − 2 overlap(q) cos (π / n)`.
+  copies has gap at least `1 − 2 overlap(q) cos (π / n)`. The hypothesis is proved for `q ≥ 3` in `PathGap/Main.lean`
+  (`threeSiteTheorem`).
 
 The edge twirls form a chain of `n − 1` Hilbert–Schmidt projections. Twirls over edges without a common site commute
 (`edgeTwirlL_comm`), the operators fixed by all of them are fixed by the global twirl (`globalTwirlL_of_edge_fixed`),

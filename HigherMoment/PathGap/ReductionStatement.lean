@@ -16,9 +16,11 @@ with all twirls.
   `CasimirSectorBound q t L₀` for all `t ≥ t₀`, where `L₀ = 2 t₀ q³ − 2 t₀ (t₀ − 1)`, implies the three-site bound at
   every order.
 
-**Both assumptions of `ReductionTheorem` are hypotheses; they are not proved here.** The intended parameters are `t₀ = 4`
-for `q ≥ 4` (`L₀ = 8 q³ − 24`) and `t₀ = 6` for `q = 3` (`L₀ = 264`). For `q = 2` the conclusion fails numerically at
-`t = 4` (see `PathGap/Statement.lean`), so there the two assumptions cannot both hold.
+**Both assumptions are hypotheses of `ReductionTheorem`.** For `q ≥ 3` they are proved, with `t₀ = 4` for `q ≥ 4`
+(`L₀ = 8 q³ − 24`) and `t₀ = 6` for `q = 3` (`L₀ = 264`): `CasimirSectorBound` in `PathGap/Sector/SectorBound.lean`, and
+the three-site bound at order `t₀ − 1` in `PathGap/SmallOrder/`. `threeSiteTheorem` in `PathGap/Main.lean` combines
+them. For `q = 2` the conclusion fails numerically at `t = 4` (see `PathGap/Statement.lean`), so there the two
+assumptions cannot both hold.
 -/
 
 open Matrix
@@ -37,7 +39,8 @@ def genAct {n q t : ℕ} (a b : Reg n q) (X : Op n q t) : Op n q t :=
 def casimir {n q t : ℕ} (X : Op n q t) : Op n q t := ∑ a : Reg n q, ∑ b : Reg n q, genAct a b (genAct b a X)
 
 /-- On Casimir eigenvectors with eigenvalue `L ≥ L₀`, every eigenvalue `x < 1` of `E₀ E₁ E₀` is at most `overlap(q)²`;
-here `E₀, E₁` are the twirls on the edges `(0, 1)`, `(1, 2)` of three sites. -/
+here `E₀, E₁` are the twirls on the edges `(0, 1)`, `(1, 2)` of three sites. A hypothesis of `ReductionTheorem`; proved
+in `PathGap/Sector/SectorBound.lean` for `q ≥ 4`, `L₀ = 8 q³ − 24` and for `q = 3`, `L₀ = 264`. -/
 def CasimirSectorBound (q t : ℕ) (L₀ : ℝ) : Prop :=
   ∀ (L x : ℝ) (X : Op 3 q t), L₀ ≤ L → X ≠ 0 → casimir X = (L : ℂ) • X →
     edgeTwirl q t (n := 3) 0 (edgeTwirl q t (n := 3) 1 (edgeTwirl q t (n := 3) 0 X)) = (x : ℂ) • X →

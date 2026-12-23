@@ -46,7 +46,9 @@ import RqcLean.Haar.Weingarten.Degree2
 import RqcLean.Haar.Weingarten.Degree3
 import RqcLean.Haar.Weingarten.FirstFundamental
 import RqcLean.Haar.Weingarten.Formula
+import RqcLean.Haar.Weingarten.FormulaIndex
 import RqcLean.Haar.Weingarten.Gram
+import RqcLean.Haar.Weingarten.InvariantForm
 import RqcLean.Haar.Weingarten.Lie
 import RqcLean.Haar.Weingarten.LieIndex
 import RqcLean.Haar.Weingarten.LieOverlap
@@ -65,6 +67,7 @@ import RqcLean.Matrix.Frobenius
 import RqcLean.Matrix.HSProjection
 import RqcLean.Matrix.JointEigenvector
 import RqcLean.Matrix.Klein
+import RqcLean.Matrix.LinearMapTrace
 import RqcLean.Matrix.Loewner
 import RqcLean.Matrix.Log
 import RqcLean.Matrix.PartialTrace

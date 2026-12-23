@@ -40,6 +40,8 @@
 'PCG.thm11' depends on axioms: [propext, Classical.choice, Quot.sound]
 'PCG.thm11_of_cert' depends on axioms: [propext, Classical.choice, Quot.sound]
 'PCG.thm11_q2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathGap.gapTheorem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathGap.pathGapTheorem' depends on axioms: [propext, Classical.choice, Quot.sound]
 ExactEntropyStatement.theorem1Lim : ExactEntropyStatement.Theorem1Lim
 @PCG.thm11_q2 : ∀ {k : ℕ},
   1 ≤ k →
