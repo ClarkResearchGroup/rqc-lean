@@ -1356,3 +1356,13 @@ carry a `#print axioms` line in its own file, plus the PcgLean headline theorems
 #print axioms StrongKDesign.randomEdgeMatchedExpanderExConst
 #print axioms StrongKDesign.randomEdgeMatchedAllToAllEx
 #print axioms StrongKDesign.randomEdgeMatchedAllToAllExConst
+
+-- StrongKDesign consecutive sweeps of any connected graph (statements in StrongKDesign/SweepStatement.lean and
+-- Architectures/Sweeps/SweepRowsStatement.lean)
+#print axioms StrongKDesign.qsecLe_sweep
+#print axioms StrongKDesign.middleSweep
+#print axioms StrongKDesign.middleSweepLog
+#print axioms StrongKDesign.sweepDesignK
+#print axioms StrongKDesign.sweepAnyGraphK
+#print axioms StrongKDesign.sweepExpanderK
+#print axioms StrongKDesign.sweepBrickworkK
