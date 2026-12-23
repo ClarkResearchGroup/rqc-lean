@@ -6,3 +6,5 @@ import PathGap.ReductionStatement
 import PathGap.Reduction
 import PathGap.MainStatement
 import PathGap.Main
+import PathGap.BrickworkStatement
+import PathGap.Brickwork

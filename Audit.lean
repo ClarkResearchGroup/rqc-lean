@@ -953,9 +953,12 @@ carry a `#print axioms` line in its own file, plus the PcgLean headline theorems
 #print axioms PathGap.threeSiteTheorem
 #print axioms PathGap.gapTheorem
 #print axioms PathGap.pathGapTheorem
--- PathGap: components. `chainTheorem` and `pathGapValue` have the three-site bound as a hypothesis; `reductionTheorem`
--- has the three-site bound at one order and `CasimirSectorBound` as hypotheses. Both are proved for `q ≥ 3`.
+#print axioms PathGap.brickworkTheorem
+-- PathGap: components. `chainTheorem`, `brickworkChainTheorem` and `pathGapValue` have the three-site
+-- bound as a hypothesis; `reductionTheorem` has the three-site bound at one order and `CasimirSectorBound` as hypotheses. Both are proved for `q ≥ 3`.
 #print axioms PathGap.chainTheorem
+#print axioms PathGap.brickworkChainTheorem
+#print axioms PathGap.pathGapAt_of_brickworkBound
 #print axioms PathGap.sharpTheorem
 #print axioms PathGap.pathGapValue
 #print axioms PathGap.reductionTheorem

@@ -637,3 +637,8 @@ import RqcLean
 #print axioms Rqc.trace_pow_eq_of_intertwine
 #print axioms Rqc.sum_finrank_mul_pow_le_trace
 #print axioms Rqc.trace_hsOp_pow
+
+-- two commuting families of projections; the even and odd layers of a chain
+#print axioms Rqc.norm_layer_sub_le
+#print axioms Rqc.hsRe_even_odd_sub_le
+#print axioms Rqc.hsGap_of_layer_norm

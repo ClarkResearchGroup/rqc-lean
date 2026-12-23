@@ -1,6 +1,6 @@
 # RqcLean: core library for moments of Haar-random unitary circuits
 
-Guide for a mathematician who wants to *use* the library. 27.2k lines in 99 files (98 modules plus `Audit.lean`), no `sorry`, no `axiom`, no `native_decide`; every
+Guide for a mathematician who wants to *use* the library. 28.1k lines in 102 files (101 modules plus `Audit.lean`), no `sorry`, no `axiom`, no `native_decide`; every
 `#print axioms` output of `lake build RqcLean` is `[propext, Classical.choice, Quot.sound]` or a subset
 (`Rqc.Chain.chain_split` prints `[propext, Quot.sound]`, `Rqc.Weingarten.canonIdx_injective` prints no axioms).
 
@@ -142,6 +142,9 @@ Single-paper tools (`ChebSplit`, `DetFloor`, `SchurTest`, `SqrtResolvent`, `Poly
 | `Matrix/HSProjection` | the Hilbert–Schmidt pairing `hsRe X Y = re tr (Xᴴ Y)`; `IsHSProjection E` (idempotent and self-adjoint for that pairing); the vectorisation `vecE : Matrix ι ι ℂ ≃ₗ EuclideanSpace ℂ (ι × ι)` (`inner_vecE`: `⟪vecE M, vecE N⟫ = tr (Mᴴ N)`), under which these are symmetric projections (`isSymmetricProjection_hsOp`) |
 | `Matrix/LinearMapTrace` | traces of powers of linear maps: equality for two maps related by an intertwiner (`trace_pow_eq_of_intertwine`); for a positive operator `Σ_μ (multiplicity of μ) μ^k ≤ tr S^k` over any finite set of `μ` (`sum_finrank_mul_pow_le_trace`), with `card_le_finrank_eigenspace`; the trace of a linear map on matrices over the matrix units (`trace_eq_sum_single`) and through the vectorisation (`trace_hsOp_pow`) |
 | `Matrix/ProjectionChain` | a chain of `N` projections in which non-neighbours commute and neighbours satisfy `‖P_{i+1} P_i − G‖ ≤ η` has gap at least `1 − 2η cos(π/(N+1))`: `symProj_gap_chain_cos` (inner product space), `hsGap_chain_cos` (matrices); `gap_of_sq_ge` (`H² ≥ c H` gives a gap `c`) |
+| `Matrix/CommutingFamilies` | two finite families of commuting projections with products `A` and `B`: a bound on the pairwise inner products of the complements gives `‖A B − F‖ ≤ M`, `F` the projection onto the common range (`norm_layer_sub_le`); compositions of lists of commuting Hilbert–Schmidt projections (`isHSProjection_listComp`, `listComp_eq_self_iff`) |
+| `Matrix/PathFamilies` | even and odd members of a chain of `N` projections: `‖A B − F‖ ≤ 2η cos(π/(N+1))` under the hypotheses of `hsGap_chain_cos` (`hsRe_even_odd_sub_le`) |
+| `Matrix/LayerGap` | `‖A B − F‖ ≤ c` for the two layers of a split family gives `Σ (1 − P_i) ≥ (1 − c)(1 − F)`: `gap_of_layer_norm` (inner product space), `hsGap_of_layer_norm` (matrices) |
 | `Matrix/JointEigenvector` | an eigenvector of `A` in a subspace stable under a commuting symmetric `B` can be replaced by a joint eigenvector in that subspace (`exists_joint_eigenvector_of_isSymmetric`, matrix form `exists_joint_eigenvector`); an upper bound on all eigenvalues bounds the quadratic form (`hsRe_le_of_eigenvalue_le`) |
 | `Matrix/Frobenius` | `frobSq M = Σ‖Mᵢⱼ‖²`, `hs M = √frobSq M`, unitary invariance, `‖Mx‖² ≤ frobSq M ‖x‖²`, `\|re tr(AM)\| ≤ hs A hs M` |
 | `Matrix/SpecSum` | `specSum f X = Σ f(λᵢ)`, `specIn a b`, continuity of spectral sums, closedness of `specIn`, `Σ λᵢ = re tr`, `Σ log λᵢ = log re det` |
@@ -519,7 +522,7 @@ For a finite family `K : ι → M_d(ℂ)` (no trace preservation assumed): `krau
   mention the core.
 - **`HigherMoment/PathGap/`** (gap of the path Hamiltonian of random two-site gates) uses `Haar/{Commutant, GroupTwirl, TensorPower, Twirl2Operator, PauliTwirl}`,
   `Haar/Weingarten/{LieIndex, LieOverlap, Casimir, CasimirBound, FormulaIndex, InvariantForm, PermCycles}`, `Matrix/{Basic, ProjectionChain,
-  JointEigenvector, LinearMapTrace}` and `Circuit/Local`.
+  CommutingFamilies, PathFamilies, LayerGap, JointEigenvector, LinearMapTrace}` and `Circuit/Local`.
 - **Not yet consumed.** `twirl2_operator` (the operator-form degree-2 twirl) and its product form `twirl2g_eq` have no direct
   project user: the projects use only the trace formulas derived from them (`integral_trace_XPYQ`, `integral_trace_mul_trace`,
   `integral_trace_conj_sq` and the `Haar/Twirl2Real` corollaries).

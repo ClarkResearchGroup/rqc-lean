@@ -5,10 +5,10 @@ import Noisy
 import PathGap
 
 /-!
-# Headline audit: the 44 headline theorems
+# Headline audit: the 45 headline theorems
 
-The 44 headline theorems of the projects with their axioms, and the statements of three of them.  Informal statements:
-`docs/theorems/` and, for the two `PathGap` theorems, `HigherMoment/PathGap/README.md`.  `theorem3`, `theorem3'`,
+The 45 headline theorems of the projects with their axioms, and the statements of three of them.  Informal statements:
+`docs/theorems/` and, for the three `PathGap` theorems, `HigherMoment/PathGap/README.md`.  `theorem3`, `theorem3'`,
 `theorem4`, `theoremConc` and `theoremConc2` are proved in `EntropyRates`, hence the import.  Every `#print axioms`
 line must read `[propext, Classical.choice, Quot.sound]`.  The Statement files fix the statements of the other 41 (they
 are the audit surface).
@@ -64,6 +64,7 @@ open ExactEntropyStatement in
 #print axioms PCG.thm11_q2
 #print axioms PathGap.gapTheorem
 #print axioms PathGap.pathGapTheorem
+#print axioms PathGap.brickworkTheorem
 -- statements of headline theorems (types), to diff before/after
 #check @ExactEntropyStatement.theorem1Lim
 #check @PCG.thm11_q2

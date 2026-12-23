@@ -1,6 +1,7 @@
 # PathGap
 
-The spectral gap of the path Hamiltonian of random two-site gates, for local dimension `q ≥ 3`.
+The spectral gap of the path Hamiltonian of random two-site gates, for local dimension `q ≥ 3`, and the norm of
+the brickwork layer operator.
 
 Take `n` qudits of dimension `q` on a line and `t` copies of the register. For each pair of neighbouring sites, the
 edge twirl averages an operator over conjugation by `u^{⊗t}` with a Haar-random gate `u` on that pair. The global twirl
@@ -9,13 +10,15 @@ edges, and its gap is the largest `Δ` for which it is at least `Δ (id − glob
 
 ## Results
 
-The main theorems are stated in `MainStatement.lean` and proved in `Main.lean`. They have no hypotheses beyond the
+The main theorems are stated in `MainStatement.lean` and `BrickworkStatement.lean`, and proved in `Main.lean` and
+`Brickwork.lean`. They have no hypotheses beyond the
 stated ranges of `q`, `t`, `n` and `k`.
 
 | Theorem | Content |
 |---|---|
 | `gapTheorem` | for `q ≥ 3`, `t ≥ 2`, `n ≥ 2` the gap is exactly `1 − (2q/(q²+1)) cos(π/n)`; it does not depend on `t` |
 | `pathGapTheorem` | for `q ≥ 3`, `k ≥ 2`, `pathGap q k = (q − 1)²/(q² + 1)`, where `pathGap q k` is the largest constant that works for all orders `1 ≤ t ≤ k` and all lengths `n ≥ 2` |
+| `brickworkTheorem` | for `q ≥ 3`, `t ≥ 2`, `n ≥ 2`, `‖E_even E_odd − G‖ = (2q/(q²+1)) cos(π/n)`, where `E_even` and `E_odd` are the products of the edge twirls over the even and the odd edges and `G` is the global twirl |
 | `threeSiteTheorem` | for `q ≥ 3` the three-site bound holds at every order `t` |
 
 The three-site bound (`ThreeSiteBound q t`) says that on three sites `‖E₁ E₀ − G‖ ≤ q/(q² + 1)`, with `E₀`, `E₁` the
@@ -40,6 +43,10 @@ two edge twirls and `G` the global twirl.
    are two unit vectors whose overlap is the square root of the eigenvalue. The inner products of their images under
    the parts of the Casimir operator that act on two sites satisfy explicit relations and fourth-order bounds, and
    these force the overlap to be at most `q/(q² + 1)` (`casimirSectorBound_of_four_le`, `casimirSectorBound_three`).
+5. **The brickwork layers** (`brickworkTheorem`). The edge twirls inside a layer commute. A bound for two commuting
+   families of projections turns the three-site bound into `‖E_even E_odd − G‖ ≤ (2q/(q²+1)) cos(π/n)`
+   (`brickworkChainTheorem`). A smaller norm would give the path Hamiltonian a gap larger than the exact value
+   (`pathGapAt_of_brickworkBound`).
 
 The order-five check runs in the Lean kernel (`decide +kernel`) and takes about 1.5 minutes. No compiled code is
 trusted (`native_decide` is not used), and the theorems depend only on the axioms `propext`, `Classical.choice` and
@@ -53,6 +60,7 @@ them have the three-site bound as a hypothesis.
 | Theorem | Content | Hypotheses |
 |---|---|---|
 | `chainTheorem` | the gap at order `t` is at least `1 − (2q/(q²+1)) cos(π/n)` for every `n ≥ 2` | the three-site bound at order `t` |
+| `brickworkChainTheorem` | `‖E_even E_odd − G‖ ≤ (2q/(q²+1)) cos(π/n)` at order `t` for every `n ≥ 2` | the three-site bound at order `t` |
 | `sharpTheorem` | no larger constant holds, for `t ≥ 2`, `n ≥ 2` | none |
 | `pathGapValue` | `pathGap q k = (q − 1)²/(q² + 1)` for `k ≥ 2` | the three-site bound at orders `1, …, k` |
 | `reductionTheorem` | the three-site bound holds at every order, for `1 ≤ t₀` and `2 t₀ ≤ q³` | the three-site bound at order `t₀ − 1`, and `CasimirSectorBound` at all orders `t ≥ t₀` |
@@ -62,19 +70,22 @@ of the Casimir operator with eigenvalue at least a given `L₀`; the reduction u
 main theorems use `t₀ = 4` for `q ≥ 4` and `t₀ = 6` for `q = 3`.
 
 For `q = 2` the results stay conditional, except for `sharpTheorem`. Numerics give `‖E₁ E₀ − G‖ = 1/2 > 2/5` at
-`t = 4`, and a violation at one order persists at higher orders. If this value is right, `chainTheorem` says nothing
-for `q = 2`, `t ≥ 4`, `pathGapValue` says nothing for `q = 2`, `k ≥ 4`, and the hypotheses of `reductionTheorem` cannot
-both hold for `q = 2`.
+`t = 4`, and a violation at one order persists at higher orders. If this value is right, `chainTheorem` and
+`brickworkChainTheorem` say nothing for `q = 2`, `t ≥ 4`, `pathGapValue` says nothing for `q = 2`, `k ≥ 4`,
+and the hypotheses of `reductionTheorem` cannot both hold for `q = 2`.
 
 ## Files
 
-The three Statement files import only Mathlib (directly or through `Statement.lean`) and define every object that the
+The four Statement files import only Mathlib (directly or through `Statement.lean`) and define every object that the
 statements use.
 
 | File | Content |
 |---|---|
-| `MainStatement.lean` | statements of the three main theorems |
+| `MainStatement.lean` | statements of `threeSiteTheorem`, `gapTheorem`, `pathGapTheorem` |
 | `Main.lean` | `threeSiteTheorem`, `gapTheorem`, `pathGapTheorem` |
+| `BrickworkStatement.lean` | the layer twirl, and statements of `brickworkChainTheorem`, `brickworkTheorem` |
+| `Layer.lean` | the layer twirls are Hilbert–Schmidt projections; what both layers fix, the global twirl fixes |
+| `Brickwork.lean` | `brickworkChainTheorem`, `brickworkTheorem` |
 | `Statement.lean` | definitions, and statements of `chainTheorem`, `sharpTheorem`, `pathGapValue` |
 | `Twirl.lean` | the two twirls as Hilbert–Schmidt projections |
 | `Region.lean` | twirls over a set of sites; overlapping regions; what all edge twirls fix, the global twirl fixes |
