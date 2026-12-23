@@ -4,12 +4,13 @@ import StrongKDesign.Tools.SetChain.Stage
 # The potential for one edge
 
 Lemma 7 of `Notes/13_12_single_log_middle_any_graph.tex`, Section 5.2. For an edge `f` (any element of `Sym2 V`),
-the source function is `σ_f (A, Γ, m) = #{(x, y) ∈ ∂A : f ∈ Γ ∪ {xy}} / E`, and with `ω = 1 + μ/E`,
+the source function is `σ_f (A, Γ, m) = #{(x, y) ∈ ∂A : f ∈ Γ ∪ {xy}} / E`, and with `ω = 1 + μ/Es` (`Es > 0` a time scale; `Es = E` is the original case),
 `α = ω/(ω(1 − λ) − μ)`, `γ = ω(αλ + 1)`,
 
   `Ψ_f = α 𝟙[f ∈ Γ] + γ ∑_{u ∈ f} V_u`
 
-satisfies `Ψ_f ≥ ω σ_f + ω Q Ψ_f` at active states.
+satisfies `Ψ_f ≥ ω σ_f + ω Q Ψ_f` at active states with `E ≤ Es |∂A|` (here `σ_f` and `Q` keep `E`;
+`omC`, `alphaC`, `gammaC`, `Psi` take the time scale in their last real argument).
 
 ## Main results
 
@@ -79,8 +80,8 @@ def sig (E : ℝ) (f : Sym2 V) (s : State V) : ℝ :=
 def ends (f : Sym2 V) : Finset V := univ.filter (· ∈ f)
 
 /-- The potential `Ψ_f = α 𝟙[f ∈ Γ] + γ ∑_{u ∈ f} V_u`. -/
-def Psi (lam mu E : ℝ) (L amax : ℕ) (f : Sym2 V) : State V → ℝ :=
-  alphaC lam mu E • chi f + gammaC lam mu E • ∑ u ∈ ends f, Vu G lam L amax u
+def Psi (lam mu Es : ℝ) (L amax : ℕ) (f : Sym2 V) : State V → ℝ :=
+  alphaC lam mu Es • chi f + gammaC lam mu Es • ∑ u ∈ ends f, Vu G lam L amax u
 
 variable {G}
 
@@ -149,44 +150,46 @@ theorem sig_le_ends {E : ℝ} (hE : 0 < E) {f : Sym2 V} {s : State V} (hf : f �
       exact Prod.ext hpq' (Sym2.congr_right.mp this)
   exact_mod_cast hcard
 
-theorem Psi_apply {lam mu E : ℝ} {L amax : ℕ} (f : Sym2 V) (s : State V) :
-    Psi G lam mu E L amax f s =
-      alphaC lam mu E * chi f s + gammaC lam mu E * ∑ u ∈ ends f, Vu G lam L amax u s := by
+theorem Psi_apply {lam mu Es : ℝ} {L amax : ℕ} (f : Sym2 V) (s : State V) :
+    Psi G lam mu Es L amax f s =
+      alphaC lam mu Es * chi f s + gammaC lam mu Es * ∑ u ∈ ends f, Vu G lam L amax u s := by
   simp only [Psi, Pi.add_apply, Pi.smul_apply, smul_eq_mul, Finset.sum_apply]
 
-theorem Q_Psi {lam mu E : ℝ} {L amax : ℕ} (f : Sym2 V) (s : State V) :
-    Q G lam E L (Psi G lam mu E L amax f) s =
-      alphaC lam mu E * Q G lam E L (chi f) s
-        + gammaC lam mu E * ∑ u ∈ ends f, Q G lam E L (Vu G lam L amax u) s := by
+theorem Q_Psi {lam mu E Es : ℝ} {L amax : ℕ} (f : Sym2 V) (s : State V) :
+    Q G lam E L (Psi G lam mu Es L amax f) s =
+      alphaC lam mu Es * Q G lam E L (chi f) s
+        + gammaC lam mu Es * ∑ u ∈ ends f, Q G lam E L (Vu G lam L amax u) s := by
   simp only [Psi, map_add, map_smul, map_sum, Pi.add_apply, Pi.smul_apply, smul_eq_mul, Finset.sum_apply]
 
-theorem Psi_nonneg (hdeg : ∀ x, 1 ≤ deg G x) {lam mu E : ℝ} {L amax : ℕ} (hlam0 : 0 < lam)
-    (hlam1 : lam < 1) (hmu0 : 0 ≤ mu) (hmu : mu ≤ (1 - Real.sqrt lam) / 2) (hE : 1 ≤ E) (ha : 1 ≤ amax)
-    (f : Sym2 V) (s : State V) : 0 ≤ Psi G lam mu E L amax f s := by
-  obtain ⟨-, -, hα0, -, -, hγ0, -⟩ := alphaC_facts hlam0 hlam1 hmu0 hmu hE
+theorem Psi_nonneg (hdeg : ∀ x, 1 ≤ deg G x) {lam mu Es : ℝ} {L amax : ℕ} (hlam0 : 0 < lam)
+    (hlam1 : lam < 1) (hmu0 : 0 ≤ mu) (hmu : mu ≤ (1 - Real.sqrt lam) / 2) (hEs : 1 ≤ Es) (ha : 1 ≤ amax)
+    (f : Sym2 V) (s : State V) : 0 ≤ Psi G lam mu Es L amax f s := by
+  obtain ⟨-, -, hα0, -, -, hγ0, -⟩ := alphaC_facts hlam0 hlam1 hmu0 hmu hEs
   rw [Psi_apply]
   exact add_nonneg (mul_nonneg hα0 (chi_nonneg f s))
     (mul_nonneg hγ0 (sum_nonneg fun u _ => Vu_nonneg hdeg hlam0 hlam1 ha u s))
 
-/-- **Lemma 7 of the note**: `Ψ_f ≥ ω σ_f + ω Q Ψ_f` at active states. -/
-theorem Psi_step (hdeg : ∀ x, 1 ≤ deg G x) {lam mu E : ℝ} {L amax : ℕ} (hlam0 : 0 < lam)
-    (hlam1 : lam < 1) (hmu0 : 0 ≤ mu) (hmu : mu ≤ (1 - Real.sqrt lam) / 2) (hE : 1 ≤ E) (ha : 1 ≤ amax)
+/-- **Lemma 7 of the note**: `Ψ_f ≥ ω σ_f + ω Q Ψ_f` at active states, with `ω = 1 + μ/Es` and
+`E ≤ Es |∂A|`. -/
+theorem Psi_step (hdeg : ∀ x, 1 ≤ deg G x) {lam mu E Es : ℝ} {L amax : ℕ} (hlam0 : 0 < lam)
+    (hlam1 : lam < 1) (hmu0 : 0 ≤ mu) (hmu : mu ≤ (1 - Real.sqrt lam) / 2) (hE0 : 0 < E) (hEs : 1 ≤ Es)
+    (ha : 1 ≤ amax)
     (f : Sym2 V) {s : State V} (hA1 : 1 ≤ s.1.card) (hAm : s.1.card ≤ s.2.2) (hmL : s.2.2 < L)
-    (hB : 1 ≤ (bd G s.1).card) :
-    omC mu E * sig G E f s + omC mu E * Q G lam E L (Psi G lam mu E L amax f) s
-      ≤ Psi G lam mu E L amax f s := by
-  obtain ⟨hom1, -, hα0, hαid, -, hγ0, -⟩ := alphaC_facts hlam0 hlam1 hmu0 hmu hE
-  have hE0 : 0 < E := by linarith
+    (hB : 1 ≤ (bd G s.1).card) (hBs : E ≤ Es * (bd G s.1).card) :
+    omC mu Es * sig G E f s + omC mu Es * Q G lam E L (Psi G lam mu Es L amax f) s
+      ≤ Psi G lam mu Es L amax f s := by
+  obtain ⟨hom1, -, hα0, hαid, -, hγ0, -⟩ := alphaC_facts hlam0 hlam1 hmu0 hmu hEs
+  have hEs0 : 0 < Es := by linarith
   rw [Q_Psi, Psi_apply]
-  set om := omC mu E with hom
-  set α := alphaC lam mu E
-  set γ := gammaC lam mu E with hγ
+  set om := omC mu Es with hom
+  set α := alphaC lam mu Es
+  set γ := gammaC lam mu Es with hγ
   set SV := ∑ u ∈ ends f, Vu G lam L amax u s
   set SQ := ∑ u ∈ ends f, Q G lam E L (Vu G lam L amax u) s
   set SI := ∑ u ∈ ends f, (if u ∈ s.1 then (1 : ℝ) else 0) / E
   have hV : SI + om * SQ ≤ SV := by
     have := sum_le_sum fun u (_ : u ∈ ends f) =>
-      Vu_step (G := G) (L := L) hdeg hlam0 hlam1 hE0 hmu0 hmu ha (amax := amax) u hA1 hAm hmL hB
+      Vu_step (G := G) (L := L) hdeg hlam0 hlam1 hE0 hEs0 hmu0 hmu ha (amax := amax) u hA1 hAm hmL hB hBs
     rw [sum_add_distrib, ← mul_sum] at this
     exact this
   have hSI : 0 ≤ SI := sum_nonneg fun u _ => div_nonneg (by split_ifs <;> norm_num) hE0.le
@@ -202,11 +205,16 @@ theorem Psi_step (hdeg : ∀ x, 1 ≤ deg G x) {lam mu E : ℝ} {L amax : ℕ} (
     rw [hchi] at hQchi hαQ ⊢
     set x := ((bd G s.1).card : ℝ) / E with hx
     have hB' : (1 : ℝ) ≤ (bd G s.1).card := by exact_mod_cast hB
-    have key : om * x + om * α * ((1 - x) * 1 + lam * x) = α - α * mu * (((bd G s.1).card : ℝ) - 1) / E := by
+    have key : om * x + om * α * ((1 - x) * 1 + lam * x)
+        = α - α * mu * (((bd G s.1).card : ℝ) / E - 1 / Es) := by
       rw [hx, hom, omC] at *
       linear_combination (-(((bd G s.1).card : ℝ) / E)) * hαid
-    have hpos : 0 ≤ α * mu * (((bd G s.1).card : ℝ) - 1) / E :=
-      div_nonneg (mul_nonneg (mul_nonneg hα0 hmu0) (by linarith)) hE0.le
+    have hxs : 1 / Es ≤ ((bd G s.1).card : ℝ) / E := by
+      rw [div_le_div_iff₀ hEs0 hE0]
+      have : E ≤ Es * ((bd G s.1).card : ℝ) := hBs
+      linarith
+    have hpos : 0 ≤ α * mu * (((bd G s.1).card : ℝ) / E - 1 / Es) :=
+      mul_nonneg (mul_nonneg hα0 hmu0) (by linarith)
     have hγSI := mul_nonneg hγ0 hSI
     linarith [hαQ, hγV, key, hγSI, hpos]
   · have hchi : chi f s = 0 := by unfold chi; rw [ite_eq_right hf]

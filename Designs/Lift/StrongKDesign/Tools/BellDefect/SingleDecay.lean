@@ -21,6 +21,11 @@ Instantiates `StrongKDesign.SetChain.setChain_decay` for the trajectory
 * `sd_hstep`: the step hypothesis along the shifted trajectory.
 * `sd_static`: the static bound with the entropy production of one step.
 * `qsec_decay_of_family`: `x T ≤ 2 C0 (a E x 0 + β F0)/(1 + μ/E)^T + 2 C0 β F1 (1 + μ/E) E / μ`.
+* `qsec_decay_of_family_cap`: the version of `qsec_decay_of_family_cut` for any positive definite initial state `σ₀` whose
+  trajectory satisfies `re tr(K_S Φ^t σ₀) ≤ 3 u_S` for `1 ≤ |S| ≤ L`.
+* `qsec_decay_of_family_cut`: the same as `qsec_decay_of_family` with a time scale `Es` (`E ≤ Es |∂A|` at active sets,
+  `a Es = ell0 lcE E`) and interval blocks from a mixture of orders; `E` is replaced by `Es` in the decay rate and the
+  first term.
 -/
 
 noncomputable section
@@ -240,6 +245,197 @@ theorem qsec_decay_of_family (hq : 2 ≤ q) (hΔ : 0 < Δ) (hgap : PathGapGe q k
     (fun t => sum_bellH_le_bellHq w A hw hmin hβ (by omega) hR (hσ t))
     (fun t => sum_edgeDF_le_blocks w A G (by omega) φ hφ hω hwφ hmem hw (hσ t) (htr t))
     hsmall1 hsmall2 T
+
+/-- **Decay of the `Q`-sector entropy from a cap on the Bell weights**, with a separate time scale `Es`: `σ₀` is a
+positive definite state of trace one whose trajectory satisfies `re tr(K_S Φ^t σ₀) ≤ 3 u_S` for `1 ≤ |S| ≤ L`. The
+interval blocks come from a mixture of orders (`haarCE_le_family_mix`), every active set has `E ≤ Es |∂A|`, and the
+static coefficient `ell0 lcE E` is written `a Es`. -/
+theorem qsec_decay_of_family_cap (hq : 2 ≤ q) (hΔ : 0 < Δ) (hgap : PathGapGe q k Δ)
+    {G : SimpleGraph (Fin n)} [DecidableRel G.Adj] (hconn : G.Connected) (hn2 : 2 ≤ n)
+    (hrk : (r + 1) + (r' + 1) ≤ k)
+    {ι : Type*} [Fintype ι] (w : ι → ℝ) (A : ι → Finset (Fin n)) (Γ : ι → Finset (Sym2 (Fin n)))
+    (hw : ∀ i, 0 ≤ w i) (hconnB : ∀ i, ConnOn (Γ i) (A i)) (hne : ∀ i, (Γ i).Nonempty)
+    (hsub : ∀ i, (↑(Γ i) : Set (Sym2 (Fin n))) ⊆ G.edgeSet) {amin amax : ℕ}
+    (hmin : ∀ i, amin ≤ (A i).card) (hmax : ∀ i, (A i).card ≤ amax) (hamin : 1 ≤ amin)
+    (hd : 2 * ((r + 1) + (r' + 1)) ≤ q ^ amin) {ell0 : ℝ} (hell0 : 0 ≤ ell0)
+    (hmult : ∀ g, ∑ i, (if g ∈ Γ i then w i else 0) ≤ ell0)
+    (φ : {z // z ∈ G.edgeFinset} → ι) (hφ : Function.Injective φ) {ω : ℝ} (hω : 0 < ω)
+    (hwφ : ∀ z, w (φ z) = ω) (hmem : ∀ z x, x ∈ z.1 → x ∈ A (φ z))
+    {P : Type*} [Fintype P] (π : P → ℝ) (hπ0 : ∀ p, 0 ≤ π p) (hπ1 : ∑ p, π p = 1)
+    (v : P → (Fin n ≃ Fin n)) {M : ℕ} (hM : 32 * pfW q k ≤ M) (hnM : 2 * M ≤ n)
+    (ψ : P × Fin (ivN n M) → ι) (hψ : Function.Injective ψ) (hwψ : ∀ p s, w (ψ (p, s)) = π p)
+    (hsubψ : ∀ p (s : Fin (ivN n M)), pathSitesV (v p) (ivLo M s) (ivHi n M s) ⊆ A (ψ (p, s)))
+    {L : ℕ} (haL : amax < L) (hLn : L ≤ n)
+    (Es : ℝ) (hEs : 1 ≤ Es)
+    (hcut : ∀ A : Finset (Fin n), 1 ≤ A.card → A.card < L → (reE G : ℝ) ≤ Es * (SetChain.bd G A).card)
+    {a : ℝ} (ha0 : 0 ≤ a) (ha : a * Es = ell0 * lcE q k Δ amax * (reE G : ℝ))
+    {σ₀ : LatM} (hσ₀ : σ₀.PosDef) (htr₀ : σ₀.trace.re = 1)
+    (hcap : ∀ t (S : Finset (Fin n)), 1 ≤ S.card → S.card ≤ L →
+      (bellK α S * annChanW (r + 1) (r' + 1) α (reW G) t σ₀).trace.re ≤ 3 * bellU q S)
+    {mu : ℝ} (hmu0 : 0 < mu) (hmu : mu ≤ 1 / 40)
+    (hsmall2 : a * (pfGamma * (3 * M)) * mu ≤ 1 / 4)
+    (hsmall1 : lem7C q r r' amax * (1 / (q : ℝ) ^ amin * (sdCS q k r r' * lcF q k Δ *
+      (SetChain.countConst (stepLam q (1 / 8)) * ell0 * amax)) * (1 / ω)) ≤ 1 / 4) (T : ℕ) :
+    Rqc.Drel (annChanW (r + 1) (r' + 1) α (reW G) T σ₀)
+        (haarCE (r + 1) (r' + 1) α (annChanW (r + 1) (r' + 1) α (reW G) T σ₀)) ≤
+      2 * (pfGamma * (3 * M)) * (a * Es *
+          Rqc.Drel (annChanW (r + 1) (r' + 1) α (reW G) 0 σ₀)
+            (haarCE (r + 1) (r' + 1) α (annChanW (r + 1) (r' + 1) α (reW G) 0 σ₀)) +
+          lem7C q r r' amax * (1 / (q : ℝ) ^ amin * ((∑ i, w i) *
+            (sdB q k r r' * Es / (1 - stepLam q (1 / 8) - mu))))) /
+          (1 + mu / Es) ^ T
+        + 2 * (pfGamma * (3 * M)) * lem7C q r r' amax * (1 / (q : ℝ) ^ amin * ((∑ i, w i) *
+            (stepLam q (1 / 8) * (sdB q k r r' * ((L : ℝ) + 1) / (q : ℝ) ^ L) /
+              (2 * (1 - stepLam q (1 / 8)))))) * (1 + mu / Es) * Es / mu := by
+  have hE : 0 < reE G := reE_pos hn2 hconn
+  have hw0 : ∀ e, 0 ≤ reW G e := reW_nonneg G
+  have hw1 : ∑ e, reW G e = 1 := sum_reW hE
+  have hσ : ∀ t, (annChanW (r + 1) (r' + 1) α (reW G) t σ₀).PosDef :=
+    fun t => posDef_annChanW _ _ α _ hw0 hw1 _ hσ₀
+  have htr : ∀ t, (annChanW (r + 1) (r' + 1) α (reW G) t σ₀).trace.re = 1 := by
+    intro t
+    rw [trace_annChanW _ _ α _ hw1]
+    exact htr₀
+  have hlam0 := stepLam_eighth_pos hq
+  have hlam9 := stepLam_eighth_le hq
+  have hlog := log_nonneg_of_two_le hq
+  -- an index of the family, from an edge of `G`
+  have hEne : G.edgeFinset.Nonempty := by
+    rw [← Finset.card_pos, ← reE_eq_card_edgeFinset]
+    exact hE
+  obtain ⟨z0, hz0⟩ := hEne
+  have hamax : 1 ≤ amax := hamin.trans ((hmin (φ ⟨z0, hz0⟩)).trans (hmax _))
+  have hR : (0 : ℝ) ≤ sdR := by linarith [one_le_sdR]
+  have hB0 := sdB0_nonneg hq k
+  have hβ : ∀ m, 0 ≤ stepBeta (sdB0 q k) 36 m := stepBeta_nonneg hB0 (by norm_num)
+  have hj : ∀ t z, 0 ≤ (if z ∈ G.edgeSet then
+      edgeDF (r + 1) (r' + 1) α (annChanW (r + 1) (r' + 1) α (reW G) t σ₀) z else 0) := by
+    intro t z
+    split_ifs
+    · exact edgeDF_nonneg _ _ α (hσ t) (htr t) z
+    · exact le_rfl
+  have hstatic := fun t => sd_static w A Γ G hq hΔ hgap hrk hE hw hconnB hne hsub hmin hmax hd hell0 hmult
+    (hσ t) (htr t)
+  refine SetChain.setChain_decay_cut (lam := stepLam q (1 / 8)) (mu := mu) (L := L) (amax := amax)
+    (b0 := sdB q k r r') (bL := sdB q k r r' * ((L : ℝ) + 1) / (q : ℝ) ^ L) (cS := sdCS q k r r')
+    (cD := lcF q k Δ) (ell0 := ell0) (a := a) (β := lem7C q r r' amax)
+    (C0 := pfGamma * (3 * M)) (cJ := 1 / ω) (qf := 1 / (q : ℝ) ^ amin) G hconn (reE G : ℝ)
+    (by exact_mod_cast reE_eq_card_edgeFinset G)
+    hlam0 (by linarith) hmu0.le ((hmu.trans (one_div_forty_le hlam0.le hlam9)))
+    hamax haL (by rw [Fintype.card_fin]; exact hLn) Es hEs hcut
+    (fun t S => bellHq α sdR (stepBeta (sdB0 q k) 36) S
+      (annChanW (r + 1) (r' + 1) α (reW G) t σ₀))
+    (fun t S => Rqc.Drel (annChanW (r + 1) (r' + 1) α (reW G) t σ₀)
+      (latIndepCE (r + 1) (r' + 1) α S (annChanW (r + 1) (r' + 1) α (reW G) t σ₀)))
+    (fun t z => if z ∈ G.edgeSet then
+      edgeDF (r + 1) (r' + 1) α (annChanW (r + 1) (r' + 1) α (reW G) t σ₀) z else 0)
+    (sdB_nonneg hq k r r')
+    (div_nonneg (mul_nonneg (sdB_nonneg hq k r r') (by positivity)) (by positivity))
+    (sdCS_nonneg hq k r r') (lcF_nonneg (by omega) k hΔ)
+    (fun t => bellHq_annChanW_empty (by omega) hR _ G hE hσ₀ t)
+    (fun S hS => by
+      rcases S.eq_empty_or_nonempty with rfl | hne'
+      · exact (bellHq_annChanW_empty (by omega) hR _ G hE hσ₀ 0).trans_le (sdB_nonneg hq k r r')
+      · exact bellHq_cap_le_const hq hR hB0 (by norm_num) S (hσ 0) (htr 0)
+          (hcap 0 S (Finset.card_pos.mpr hne') hS.le))
+    (fun t S hS => bellHq_cap_le_top hq hR hB0 (by norm_num) S hS (hσ t) (htr t)
+      (hcap t S (by omega) hS.le))
+    (sd_hstep hq hrk G hE hσ₀ 0 L
+      (fun t S => bellHq α sdR (stepBeta (sdB0 q k) 36) S (annChanW (r + 1) (r' + 1) α (reW G) t σ₀))
+      (fun t S => Rqc.Drel (annChanW (r + 1) (r' + 1) α (reW G) t σ₀)
+        (latIndepCE (r + 1) (r' + 1) α S (annChanW (r + 1) (r' + 1) α (reW G) t σ₀)))
+      (fun s _ => by rw [Nat.zero_add]) (fun s _ => by rw [Nat.zero_add]))
+    (fun Γ' S => GoodSet G Γ' S ∧ Γ'.Nonempty)
+    (fun t Γ' S hG => by
+      obtain ⟨⟨hsub', U, hU, hSU⟩, hne'⟩ := hG
+      exact Drel_latIndepCE_le_good G hq hΔ hgap hrk hsub' hU hne' hSU (hσ t) (htr t))
+    (fun Γ' S p hG hp => by
+      obtain ⟨h1, h2⟩ := goodSet_step hG.1 hp
+      exact ⟨⟨h1, Finset.insert_nonempty _ _⟩, ⟨h2, Finset.insert_nonempty _ _⟩⟩)
+    hj w A Γ hw (fun i => hamin.trans (hmin i)) hmax
+    (fun i => ⟨⟨hsub i, A i, hconnB i, subset_rfl⟩, hne i⟩)
+    (fun i => goodSet_inc (hsub i) (hconnB i)) hmult hmu0
+    (x := fun t => Rqc.Drel (annChanW (r + 1) (r' + 1) α (reW G) t σ₀)
+      (haarCE (r + 1) (r' + 1) α (annChanW (r + 1) (r' + 1) α (reW G) t σ₀)))
+    (y := fun t => ∑ i, w i * Rqc.Drel (annChanW (r + 1) (r' + 1) α (reW G) t σ₀)
+      (latIndepCE (r + 1) (r' + 1) α (A i) (annChanW (r + 1) (r' + 1) α (reW G) t σ₀)))
+    (P := fun t => Rqc.Drel (annChanW (r + 1) (r' + 1) α (reW G) t σ₀)
+        (haarCE (r + 1) (r' + 1) α (annChanW (r + 1) (r' + 1) α (reW G) t σ₀)) -
+      Rqc.Drel (annChanW (r + 1) (r' + 1) α (reW G) (t + 1) σ₀)
+        (haarCE (r + 1) (r' + 1) α (annChanW (r + 1) (r' + 1) α (reW G) (t + 1) σ₀)))
+    (Z := fun t => ∑ i, w i * bellH α sdR (A i)
+      (annChanW (r + 1) (r' + 1) α (reW G) t σ₀))
+    ha0 (lem7C_nonneg (by omega) r r' amax)
+    (mul_nonneg (Real.exp_pos _).le (by positivity)) (one_div_pos.mpr hω).le (by positivity)
+    (fun t => (isCondExp_haarCE (n := n) (q := q) (r + 1) (r' + 1) α).Drel_nonneg_of_posDef (hσ t))
+    (fun t => Finset.sum_nonneg fun i _ => mul_nonneg (hw i) (Drel_latIndepCE_nonneg _ (hσ t)))
+    (fun t => rfl)
+    (fun t => haarCE_le_family_mix w A hq hrk π hπ0 hπ1 v hM hnM ψ hψ hwψ hsubψ hw (hσ t) (htr t))
+    (fun t => by
+      have h := hstatic t
+      rw [← annChanW_succ, ← ha] at h
+      exact h)
+    (fun t => sum_bellH_le_bellHq w A hw hmin hβ (by omega) hR (hσ t))
+    (fun t => sum_edgeDF_le_blocks w A G (by omega) φ hφ hω hwφ hmem hw (hσ t) (htr t))
+    hsmall1 hsmall2 T
+
+/-- **Decay of the `Q`-sector entropy, with a separate time scale `Es`**: the interval blocks come from a
+mixture of orders (`haarCE_le_family_mix`), every active set has `E ≤ Es |∂A|`, and the static coefficient
+`ell0 lcE E` is written `a Es`. -/
+theorem qsec_decay_of_family_cut (hq : 2 ≤ q) (hΔ : 0 < Δ) (hgap : PathGapGe q k Δ)
+    {G : SimpleGraph (Fin n)} [DecidableRel G.Adj] (hconn : G.Connected) (hn2 : 2 ≤ n)
+    (hrk : (r + 1) + (r' + 1) ≤ k)
+    {ι : Type*} [Fintype ι] (w : ι → ℝ) (A : ι → Finset (Fin n)) (Γ : ι → Finset (Sym2 (Fin n)))
+    (hw : ∀ i, 0 ≤ w i) (hconnB : ∀ i, ConnOn (Γ i) (A i)) (hne : ∀ i, (Γ i).Nonempty)
+    (hsub : ∀ i, (↑(Γ i) : Set (Sym2 (Fin n))) ⊆ G.edgeSet) {amin amax : ℕ}
+    (hmin : ∀ i, amin ≤ (A i).card) (hmax : ∀ i, (A i).card ≤ amax) (hamin : 1 ≤ amin)
+    (hd : 2 * ((r + 1) + (r' + 1)) ≤ q ^ amin) {ell0 : ℝ} (hell0 : 0 ≤ ell0)
+    (hmult : ∀ g, ∑ i, (if g ∈ Γ i then w i else 0) ≤ ell0)
+    (φ : {z // z ∈ G.edgeFinset} → ι) (hφ : Function.Injective φ) {ω : ℝ} (hω : 0 < ω)
+    (hwφ : ∀ z, w (φ z) = ω) (hmem : ∀ z x, x ∈ z.1 → x ∈ A (φ z))
+    {P : Type*} [Fintype P] (π : P → ℝ) (hπ0 : ∀ p, 0 ≤ π p) (hπ1 : ∑ p, π p = 1)
+    (v : P → (Fin n ≃ Fin n)) {M : ℕ} (hM : 32 * pfW q k ≤ M) (hnM : 2 * M ≤ n)
+    (ψ : P × Fin (ivN n M) → ι) (hψ : Function.Injective ψ) (hwψ : ∀ p s, w (ψ (p, s)) = π p)
+    (hsubψ : ∀ p (s : Fin (ivN n M)), pathSitesV (v p) (ivLo M s) (ivHi n M s) ⊆ A (ψ (p, s)))
+    {L : ℕ} (haL : amax < L) (hLn : L ≤ n)
+    (Es : ℝ) (hEs : 1 ≤ Es)
+    (hcut : ∀ A : Finset (Fin n), 1 ≤ A.card → A.card < L → (reE G : ℝ) ≤ Es * (SetChain.bd G A).card)
+    {a : ℝ} (ha0 : 0 ≤ a) (ha : a * Es = ell0 * lcE q k Δ amax * (reE G : ℝ))
+    {a0 : ℕ} {η : ℝ} (hW : ParErrLe (iidLawW n q (reW G) a0) 1 1 η) (hη : η ≤ 1 / (q : ℝ) ^ (2 * L))
+    {ρ₀ : LatM} (hρ₀ : ρ₀ ∈ Rqc.stateSet (PReg n q (r + 1) (r' + 1) × α))
+    (hQ : (1 - pairProj (n := n) (q := q) r r' α) * ρ₀ = ρ₀) {δ : ℝ} (hδ0 : 0 < δ) (hδ1 : δ ≤ 1 / 2)
+    (hδL : δ ≤ 1 / (q : ℝ) ^ (2 * L))
+    {mu : ℝ} (hmu0 : 0 < mu) (hmu : mu ≤ 1 / 40)
+    (hsmall2 : a * (pfGamma * (3 * M)) * mu ≤ 1 / 4)
+    (hsmall1 : lem7C q r r' amax * (1 / (q : ℝ) ^ amin * (sdCS q k r r' * lcF q k Δ *
+      (SetChain.countConst (stepLam q (1 / 8)) * ell0 * amax)) * (1 / ω)) ≤ 1 / 4) (T : ℕ) :
+    Rqc.Drel (annChanW (r + 1) (r' + 1) α (reW G) (a0 + T) (Rqc.mixId δ ρ₀))
+        (haarCE (r + 1) (r' + 1) α (annChanW (r + 1) (r' + 1) α (reW G) (a0 + T) (Rqc.mixId δ ρ₀))) ≤
+      2 * (pfGamma * (3 * M)) * (a * Es *
+          Rqc.Drel (annChanW (r + 1) (r' + 1) α (reW G) (a0 + 0) (Rqc.mixId δ ρ₀))
+            (haarCE (r + 1) (r' + 1) α (annChanW (r + 1) (r' + 1) α (reW G) (a0 + 0) (Rqc.mixId δ ρ₀))) +
+          lem7C q r r' amax * (1 / (q : ℝ) ^ amin * ((∑ i, w i) *
+            (sdB q k r r' * Es / (1 - stepLam q (1 / 8) - mu))))) /
+          (1 + mu / Es) ^ T
+        + 2 * (pfGamma * (3 * M)) * lem7C q r r' amax * (1 / (q : ℝ) ^ amin * ((∑ i, w i) *
+            (stepLam q (1 / 8) * (sdB q k r r' * ((L : ℝ) + 1) / (q : ℝ) ^ L) /
+              (2 * (1 - stepLam q (1 / 8)))))) * (1 + mu / Es) * Es / mu := by
+  have hE : 0 < reE G := reE_pos hn2 hconn
+  have hw0 : ∀ e, 0 ≤ reW G e := reW_nonneg G
+  have hw1 : ∑ e, reW G e = 1 := sum_reW hE
+  have hpdδ : (Rqc.mixId δ ρ₀).PosDef := Rqc.posDef_mixId hρ₀.1 hρ₀.2 hδ0 (by linarith)
+  have htr₀ : (annChanW (r + 1) (r' + 1) α (reW G) a0 (Rqc.mixId δ ρ₀)).trace.re = 1 := by
+    rw [trace_annChanW _ _ α _ hw1]
+    exact Rqc.re_trace_mixId hρ₀.2 δ
+  have h := qsec_decay_of_family_cap hq hΔ hgap hconn hn2 hrk w A Γ hw hconnB hne hsub hmin hmax hamin hd hell0
+    hmult φ hφ hω hwφ hmem π hπ0 hπ1 v hM hnM ψ hψ hwψ hsubψ haL hLn Es hEs hcut ha0 ha
+    (posDef_annChanW _ _ α _ hw0 hw1 a0 hpdδ) htr₀
+    (fun t S _ hS => by
+      rw [← annChanW_add]
+      exact re_trace_bellK_seed_le hq hw0 hw1 hW t hρ₀ hQ hδ0 hδ1 hη hδL S hS)
+    hmu0 hmu hsmall2 hsmall1 T
+  simp only [annChanW_add]
+  exact h
 
 end StrongKDesign
 

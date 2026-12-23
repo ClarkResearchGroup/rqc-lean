@@ -1334,7 +1334,94 @@ carry a `#print axioms` line in its own file, plus the PcgLean headline theorems
 #print axioms StrongKDesign.randomEdgeSingleMiddleAll
 #print axioms StrongKDesign.randomEdgeGraphKLiftSingle
 
+-- StrongKDesign random edges of a c-edge-connected graph (statements in RandomEdgeCutStatement.lean)
+#print axioms StrongKDesign.SetChain.setChain_decay_cut
+#print axioms StrongKDesign.graphPacking_rcSigma
+#print axioms StrongKDesign.qsecLeW_cut
+#print axioms StrongKDesign.secLeW_ordinary_cut
+#print axioms StrongKDesign.middleRE_cut
+#print axioms StrongKDesign.middleRE_cut_mid
+#print axioms StrongKDesign.randomEdgeGraphK_lift_cut
+#print axioms StrongKDesign.randomEdgeCutMiddle
+#print axioms StrongKDesign.randomEdgeCutMiddleAll
+#print axioms StrongKDesign.randomEdgeGraphKLiftCut
+
+-- StrongKDesign matched reduction from k to 2 for random edges (statements in MatchedStatement.lean, MatchedConstStatement.lean,
+-- MatchedExpanderStatement.lean, MatchedLogStatement.lean)
+#print axioms StrongKDesign.randomEdgeMatchedDeg
+#print axioms StrongKDesign.randomEdgeUpperDeg
+#print axioms StrongKDesign.randomEdgeMatchedExpander
+#print axioms StrongKDesign.randomEdgeMatchedExpanderConst
+#print axioms StrongKDesign.randomEdgeMatchedExpanderSame
+#print axioms StrongKDesign.randomEdgeMatchedComplete
+#print axioms StrongKDesign.randomEdgeMatchedCompleteConst
+#print axioms StrongKDesign.iidLawW_reW_top
+#print axioms StrongKDesign.randomEdgeStrongMatched
+#print axioms StrongKDesign.randomEdgeStrongMatchedRange
+#print axioms StrongKDesign.randomEdgeStrongMatchedPoly
+#print axioms StrongKDesign.randomEdgeMatchedLog
+#print axioms StrongKDesign.randomEdgeMatchedDegAny
+#print axioms StrongKDesign.windowMatchedEx
+#print axioms StrongKDesign.windowMatchedSparseEx
+#print axioms StrongKDesign.windowTwoPart
+#print axioms StrongKDesign.parErrLe_iidLawW_add_mul
+#print axioms StrongKDesign.aFwdLe_of_sErrLe
+#print axioms StrongKDesign.cut_lower_of_parErrLe
+#print axioms StrongKDesign.graph_log_lower_of_parErrLe
+#print axioms StrongKDesign.ConeLower.cone_lower_diam
+#print axioms StrongKDesign.Coupon.couponLower
+
 -- StrongKDesign star graph, single log (statements in StarStatement.lean)
 #print axioms StrongKDesign.gDomLe_star
 #print axioms StrongKDesign.middleWitDom
 #print axioms StrongKDesign.starKDesignWitness
+
+-- StrongKDesign path gap: positivity (StrongKDesign/Middle/PathGapPos.lean) and the headlines without the hypothesis
+-- `0 < pathGap q k` (statements in Architectures/PathGapFreeStatement.lean)
+#print axioms StrongKDesign.regTwirlR_overlap
+#print axioms StrongKDesign.regTwirlR_union_fixed
+#print axioms StrongKDesign.PathGapAt.interval
+#print axioms StrongKDesign.pathGapAt_of_parts
+#print axioms StrongKDesign.exists_pathGapGe_pos
+#print axioms StrongKDesign.pathGap_pos
+#print axioms StrongKDesign.allToAllKDesignAnnealedPos
+#print axioms StrongKDesign.allToAllKDesignWitnessPos
+#print axioms StrongKDesign.brickworkKDepthGapPos
+#print axioms StrongKDesign.brickworkKSweepsGapPos
+#print axioms StrongKDesign.weakBrickworkSweepsLogGapPos
+#print axioms StrongKDesign.completeKDesignLogGapPos
+#print axioms StrongKDesign.expanderKDesignLogGapPos
+#print axioms StrongKDesign.middleGraphGapSPos
+#print axioms StrongKDesign.expanderGraphKGapSPos
+#print axioms StrongKDesign.expanderGraphKGapAllPos
+#print axioms StrongKDesign.randomEdgeExpanderKGapAllPos
+#print axioms StrongKDesign.randomEdgeMatchedDegPos
+#print axioms StrongKDesign.randomEdgeUpperDegPos
+#print axioms StrongKDesign.randomEdgeMatchedExpanderPos
+#print axioms StrongKDesign.randomEdgeMatchedExpanderConstPos
+#print axioms StrongKDesign.randomEdgeMatchedExpanderSamePos
+#print axioms StrongKDesign.randomEdgeMatchedCompletePos
+#print axioms StrongKDesign.randomEdgeMatchedCompleteConstPos
+#print axioms StrongKDesign.randomEdgeMatchedLogPos
+#print axioms StrongKDesign.randomEdgeMatchedDegAnyPos
+#print axioms StrongKDesign.randomEdgeStrongMatchedPos
+#print axioms StrongKDesign.randomEdgeStrongMatchedRangePos
+#print axioms StrongKDesign.randomEdgeStrongMatchedPolyPos
+#print axioms StrongKDesign.randomEdgeCutMiddlePos
+#print axioms StrongKDesign.randomEdgeCutMiddleAllPos
+#print axioms StrongKDesign.randomEdgeGraphKLiftCutPos
+#print axioms StrongKDesign.randomEdgeGraphKLiftPos
+#print axioms StrongKDesign.randomEdgeGraphKGapCutPos
+#print axioms StrongKDesign.randomEdgeGraphKGapDegPos
+#print axioms StrongKDesign.randomEdgeSingleMiddlePos
+#print axioms StrongKDesign.randomEdgeSingleMiddleAllPos
+#print axioms StrongKDesign.randomEdgeGraphKLiftSinglePos
+#print axioms StrongKDesign.windowMatchedExPos
+#print axioms StrongKDesign.windowMatchedSparseExPos
+#print axioms StrongKDesign.starKDesignWitnessPos
+#print axioms StrongKDesign.middleGSweepGapPPos
+#print axioms StrongKDesign.arbBlocksKGapPPos
+#print axioms StrongKDesign.arbWindowsKGapPPos
+#print axioms StrongKDesign.weakRandomEdgeCutGapPos
+#print axioms StrongKDesign.weakGSweepLogGapRPos
+#print axioms StrongKDesign.windowTwoPartPos

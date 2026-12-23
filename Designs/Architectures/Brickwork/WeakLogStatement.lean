@@ -23,7 +23,9 @@ e^{33/32}` and the sweep constant `midPsweep D q k = 4 (5 + (104/5) k log q) (4D
   `256 · (416/5) e^{33/32} · k² w₀ (log q)² (4D − 2)² / Δ`.
 
 Since `w₀ log q ≤ max (5 log q) (log (896 k²) + log q)`, the rate is polynomial in `k`, `log q`, `D` and `1/Δ`. The
-statement assumes `0 < pathGap q k` (`StrongKDesign/Middle/PathGap.lean`), which is not proved in Lean.
+statement assumes `0 < pathGap q k` (`StrongKDesign/Middle/PathGap.lean`), which holds for `q ≥ 2`, `k ≥ 1` by
+`pathGap_pos` (`StrongKDesign/Middle/PathGapPos.lean`); `WeakBrickworkSweepsLogGapPos`
+(`Architectures/PathGapFreeStatement.lean`) is the statement without this hypothesis.
 
 ## Main definitions
 

@@ -21,8 +21,8 @@ accuracy `min(ε_2, η θ)` of the strong 2-design blocks equals `etaArb n q k �
 not appear. All errors are in the half norm.
 
 The only assumption that is not arithmetic is `0 < pathGap q k` (`StrongKDesign/Middle/PathGap.lean`): the path
-Hamiltonian has a gap bounded below uniformly in the path length, for all orders `1 ≤ r ≤ k`. It is not proved in
-Lean.
+Hamiltonian has a gap bounded below uniformly in the path length, for all orders `1 ≤ r ≤ k`. It holds for
+`q ≥ 2`, `k ≥ 1` by `pathGap_pos` (`StrongKDesign/Middle/PathGapPos.lean`).
 
 ## Scaling
 

@@ -9,7 +9,8 @@ Mathlib (through `StrongKDesign/WeakStatement.lean` and the Statement files it i
 (`StrongKDesign/WeakLogRouteStatement.lean`) and `WeakBrickworkSweepsLogGap` (`Architectures/Brickwork/WeakLogStatement.lean`)
 are asymptotically better.
 
-Both statements assume `0 < pathGap q k` (`StrongKDesign/Middle/PathGap.lean`), which is not proved in Lean. Their
+Both statements assume `0 < pathGap q k` (`StrongKDesign/Middle/PathGap.lean`), which holds for `q ≥ 2`,
+`k ≥ 1` by `pathGap_pos` (`StrongKDesign/Middle/PathGapPos.lean`). Their
 sweep counts are the ordinary-sector counts of the strong middle theorem: `arbNord` for `g`-sweeps and `midNord` for
 brickwork, both of order `k ℓ log q (5 + (104/5) k log q) g² Λ / Δ` with `ℓ` and `Λ` of order `log(n/ε)`. So the depth is
 `O(log²(n/ε))` in `n` and `ε` (for fixed `q`, `k`, `g`).

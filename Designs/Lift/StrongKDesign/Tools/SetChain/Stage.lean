@@ -9,7 +9,8 @@ potential with thresholds `lo < hi` and parameters `δ' ≤ δ` is, at a state `
   `W = ρ^(lo+1) κ^|A| ∑_{x ∈ A} R_{δ'}(x, u)` if `m ≤ lo`, `∑_{x ∈ A} R_δ(x, u)` if `lo < m ≤ hi`, `0` otherwise.
 
 With `hi_j = 2^j a_max`, `lo_0 = 0`, `lo_{j+1} = hi_j`, `δ_j = (1 − λ)/(4 hi_j)`, `δ'_{j+1} = ρ(1 − ρ)/(4 hi_j)`,
-the sum `V_u = ∑_{j ≤ L} W_j` satisfies `V_u ≥ 𝟙[u ∈ A]/E + ω Q V_u` at active states.
+the sum `V_u = ∑_{j ≤ L} W_j` satisfies `V_u ≥ 𝟙[u ∈ A]/E + ω Q V_u` at active states, where `ω = 1 + μ/Es` for a time scale `Es > 0`
+with `E ≤ Es |∂A|` (`Es = E` is the original statement).
 
 ## Main results
 
@@ -75,18 +76,19 @@ theorem W_nonneg {lam : ℝ} (hlam0 : 0 < lam) (hdeg : ∀ x, 1 ≤ deg G x) {u 
 
 /-- **One stage** (the claim in the proof of Lemma 6 of the note). -/
 theorem W_step (hdeg : ∀ x, 1 ≤ deg G x) {lam E mu : ℝ} {L : ℕ} (hlam0 : 0 < lam) (hlam1 : lam < 1)
-    (hE : 0 < E) (hmu0 : 0 ≤ mu) (hmu : mu ≤ (1 - Real.sqrt lam) / 2) {u : V} {lo hi : ℕ} {d' d : ℝ}
+    (hE : 0 < E) {Es : ℝ} (hEs : 0 < Es) (hmu0 : 0 ≤ mu) (hmu : mu ≤ (1 - Real.sqrt lam) / 2) {u : V} {lo hi : ℕ} {d' d : ℝ}
     (hlohi : lo + 1 ≤ hi) (hd' : 0 < d') (hdd : d' ≤ d)
     (hlo : (Real.sqrt lam)⁻¹ * d' * (4 * lo) ≤ 1 - lam * (Real.sqrt lam)⁻¹)
     (hhi : 1 * d * (4 * hi) ≤ 1 - lam * 1)
-    {s : State V} (hA1 : 1 ≤ s.1.card) (hAm : s.1.card ≤ s.2.2) (hB : 1 ≤ (bd G s.1).card) :
+    {s : State V} (hA1 : 1 ≤ s.1.card) (hAm : s.1.card ≤ s.2.2) (hB : 1 ≤ (bd G s.1).card)
+    (hBs : E ≤ Es * (bd G s.1).card) :
     (if u ∈ s.1 ∧ lo < s.2.2 ∧ s.2.2 ≤ hi then 1 else 0) / E
-      + (1 + mu / E) * Q G lam E L (W G lam u lo hi d' d) s ≤ W G lam u lo hi d' d s := by
+      + (1 + mu / Es) * Q G lam E L (W G lam u lo hi d' d) s ≤ W G lam u lo hi d' d s := by
   obtain ⟨hρ0, hρ1, hρρ, hlk, hκ1, hlρ⟩ := sqrt_facts hlam0 hlam1
   set ρ := Real.sqrt lam with hρdef
   set κ := ρ⁻¹ with hκdef
   have hd : 0 < d := lt_of_lt_of_le hd' hdd
-  have hom : 0 ≤ 1 + mu / E := by have := div_nonneg hmu0 hE.le; linarith
+  have hom : 0 ≤ 1 + mu / Es := by have := div_nonneg hmu0 hEs.le; linarith
   have hWnn := W_nonneg (G := G) hlam0 hdeg (u := u) (lo := lo) (hi := hi) hd' hd
   have hr' := res_nonneg (G := G) hlam0.le hd' hdeg u
   have hr := res_nonneg (G := G) hlam0.le hd hdeg u
@@ -116,13 +118,13 @@ theorem W_step (hdeg : ∀ x, 1 ≤ deg G x) {lam E mu : ℝ} {L : ℕ} (hlam0 :
             ← mul_pow, hκdef, mul_inv_cancel₀ hρ0.ne', one_pow, one_mul]
           exact sum_le_sum fun x _ => res_anti hlam0.le hd' hdd hdeg u x
     have hos := onestep (G := G) (S := lo) (u := u) hlam0.le hκ1 (by rw [hlk]; exact hρ1.le) hd' hlo hmu0
-      (by rw [hlk]; exact hmu) hE hA1 (hAm.trans hm) hB hr' (helm_res hlam0.le hd' hdeg u)
+      (by rw [hlk]; exact hmu) hE hEs hA1 (hAm.trans hm) hB hBs hr' (helm_res hlam0.le hd' hdeg u)
     have hI : (0 : ℝ) ≤ (if u ∈ s.1 then 1 else 0) / E := div_nonneg (by split_ifs <;> norm_num) hE.le
     have hind : (if u ∈ s.1 ∧ lo < s.2.2 ∧ s.2.2 ≤ hi then (1 : ℝ) else 0) = 0 :=
       ite_eq_right fun h => absurd hm (not_le.mpr h.2.1)
     rw [hind, zero_div, zero_add, hWs]
     have h1 := mul_le_mul_of_nonneg_left hQ hom
-    have h2 : (1 + mu / E) * Qe G lam E g s.1 ≤ g s.1 := by linarith
+    have h2 : (1 + mu / Es) * Qe G lam E g s.1 ≤ g s.1 := by linarith
     have h3 := mul_le_mul_of_nonneg_left h2 hc0
     nlinarith
   · by_cases hm2 : s.2.2 ≤ hi
@@ -142,7 +144,7 @@ theorem W_step (hdeg : ∀ x, 1 ≤ deg G x) {lam E mu : ℝ} {L : ℕ} (hlam0 :
           · exact le_of_eq (W_mid (t := plus s p) hm' hm3)
           · rw [W_hi (t := plus s p) hm' hm3]; exact hg0 _
       have hos := onestep (G := G) (S := hi) (u := u) hlam0.le le_rfl (by linarith) hd hhi hmu0
-        (by linarith) hE hA1 (hAm.trans hm2) hB hr (helm_res hlam0.le hd hdeg u)
+        (by linarith) hE hEs hA1 (hAm.trans hm2) hB hBs hr (helm_res hlam0.le hd hdeg u)
       have hind : (if u ∈ s.1 ∧ lo < s.2.2 ∧ s.2.2 ≤ hi then (1 : ℝ) else 0)
           = if u ∈ s.1 then 1 else 0 := by
         by_cases hu : u ∈ s.1
@@ -254,21 +256,22 @@ theorem exists_stage {amax L m : ℕ} (ha : 1 ≤ amax) (hm1 : 1 ≤ m) (hmL : m
       unfold hiS at this
       omega
 
-/-- **Lemma 6 of the note**: `V_u ≥ 𝟙[u ∈ A]/E + ω Q V_u` at active states. -/
+/-- **Lemma 6 of the note**: `V_u ≥ 𝟙[u ∈ A]/E + ω Q V_u` at active states, where `ω = 1 + μ/Es` for a time scale `Es > 0`
+with `E ≤ Es |∂A|` (`Es = E` is the original statement). -/
 theorem Vu_step (hdeg : ∀ x, 1 ≤ deg G x) {lam E mu : ℝ} {L amax : ℕ} (hlam0 : 0 < lam) (hlam1 : lam < 1)
-    (hE : 0 < E) (hmu0 : 0 ≤ mu) (hmu : mu ≤ (1 - Real.sqrt lam) / 2) (ha : 1 ≤ amax) (u : V)
+    (hE : 0 < E) {Es : ℝ} (hEs : 0 < Es) (hmu0 : 0 ≤ mu) (hmu : mu ≤ (1 - Real.sqrt lam) / 2) (ha : 1 ≤ amax) (u : V)
     {s : State V} (hA1 : 1 ≤ s.1.card) (hAm : s.1.card ≤ s.2.2) (hmL : s.2.2 < L)
-    (hB : 1 ≤ (bd G s.1).card) :
-    (if u ∈ s.1 then 1 else 0) / E + (1 + mu / E) * Q G lam E L (Vu G lam L amax u) s
+    (hB : 1 ≤ (bd G s.1).card) (hBs : E ≤ Es * (bd G s.1).card) :
+    (if u ∈ s.1 then 1 else 0) / E + (1 + mu / Es) * Q G lam E L (Vu G lam L amax u) s
       ≤ Vu G lam L amax u s := by
   rw [Vu, map_sum, Finset.sum_apply, Finset.sum_apply, mul_sum]
   have hstep : ∀ j ∈ range (L + 1),
       (if u ∈ s.1 ∧ loS amax j < s.2.2 ∧ s.2.2 ≤ hiS amax j then 1 else 0) / E
-        + (1 + mu / E) * Q G lam E L (W G lam u (loS amax j) (hiS amax j) (dS' lam amax j) (dS lam amax j)) s
+        + (1 + mu / Es) * Q G lam E L (W G lam u (loS amax j) (hiS amax j) (dS' lam amax j) (dS lam amax j)) s
         ≤ W G lam u (loS amax j) (hiS amax j) (dS' lam amax j) (dS lam amax j) s := by
     intro j _
     obtain ⟨h1, h2, h3, h4, h5⟩ := stage_params hlam0 hlam1 ha j
-    exact W_step hdeg hlam0 hlam1 hE hmu0 hmu h1 h2 h3 h4 h5 hA1 hAm hB
+    exact W_step hdeg hlam0 hlam1 hE hEs hmu0 hmu h1 h2 h3 h4 h5 hA1 hAm hB hBs
   have hsum := sum_le_sum hstep
   rw [sum_add_distrib] at hsum
   obtain ⟨j0, hj0, hlo, hhi⟩ := exists_stage ha (hA1.trans hAm) hmL
