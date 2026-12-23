@@ -1378,6 +1378,13 @@ carry a `#print axioms` line in its own file, plus the PcgLean headline theorems
 #print axioms StrongKDesign.sweepAnyGraphK
 #print axioms StrongKDesign.sweepExpanderK
 #print axioms StrongKDesign.sweepBrickworkK
+-- StrongKDesign weak relative-error k-designs on every architecture (statements in StrongKDesign/RelDesignStatement.lean)
+#print axioms StrongKDesign.relKDesign
+#print axioms StrongKDesign.relKDesignAdaptive
+#print axioms StrongKDesign.relKDesignWeak
+-- The same for random edges (statements in StrongKDesign/RelDesignRandomStatement.lean)
+#print axioms StrongKDesign.relRandomEdge
+#print axioms StrongKDesign.relRandomEdgeAdaptive
 -- The two-block lift (statement in StrongKDesign/Cascade/Statement.lean, proof in StrongKDesign/Cascade/Proof.lean)
 #print axioms StrongKDesign.cascadeLift
 #print axioms StrongKDesign.sErrLe_of_measure

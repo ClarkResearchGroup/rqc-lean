@@ -80,13 +80,19 @@ The circuits of this subsection are not cut into k − 1 blocks. They have two h
 | Independent random maximum matchings of the complete graph | C A layers | q, γ | `matchingDesign` |
 | Any sweeps of a connected graph, given that R₂(ε') sweeps form a 2-design | 2⌈R₂(c ε⁴/k⁶)⌉ + C A sweeps | q, γ and the sweep parameter g | `sweepSharpDesign` |
 
-A weak k-design in relative error (the circuit's k-fold twirl is between 1 − ε and 1 + ε times the Haar twirl in the completely positive order) is reached after C (k L log(1 + n/L) + log(1/ε)) repetitions of a fixed sweep, L = log(2k), for any maximum degree Δ and C = C(q, Δ, χ, γ) (`IntervalProj.weakRelSweep`).
-
 Lower bounds:
 - A schedule of gates fixed in advance that is a weak k-design with error ε < 1, with k ≤ q^n and q^(−nk) ≤ (1 − ε)⁴, needs depth at least k log q / ((q⁴ − 1) log(2k)) (`OrderLower.orderDepthLower`).
 - On the complete b-ary qubit tree with b ≥ 17, at most exp(c √(log n)) repetitions of one sweep are not a strong k-design for any k ≥ 2 and any fixed error below 1, on tall enough trees; c depends on b (`StrongDesign.TreeSlow.treeSlowDesign`).
 
-Weak k-designs (one parallel use of k copies of U) need O(log(n/ε)) brickwork sweeps in any dimension (`weakBrickworkSweepsLogGap`), and O(log(n/ε)/c) random edges when every cut carries weight at least c (`weakRandomEdgeCutGap`). Depth of order log n is necessary (`weakDepthNecessary`).
+### Weak k-designs
+
+**Weak k-designs with relative error on every architecture** (`relKDesign`). Any fixed circuit of two-site Haar gates that contains C(q, k) log(n/ε) disjoint connected blocks is a weak k-design with relative error ε, for every q ≥ 2, k ≥ 1 and 0 < ε ≤ 1. A connected block is a run of consecutive gates that connects all n sites; its size, the order of its gates, the geometry and the gates between blocks are arbitrary. The same circuits have error at most ε in every adaptive experiment with k queries that are all to U or Uᵀ, or all to U† or Ū (`relKDesignAdaptive`), hence also additive weak error at most ε (`relKDesignWeak`). The constant C(q, k) is existential, and the value from the proof is astronomically large. Mixed experiments, with queries to both U and U†, are not covered.
+
+**The same for random edges** (`relRandomEdge`, `relRandomEdgeAdaptive`). If each gate acts on a random pair of sites, drawn independently from one fixed distribution, and every cut of the sites has probability at least c of being crossed by a gate, then for ε ≤ 1 (C(q, k)/c) log(n/ε) gates give relative error ε and the same adaptive bound. For uniformly random edges of a connected graph with E edges and edge connectivity m, c = m/E. The constant is again existential; for the additive weak error `weakRandomEdgeCutGap` has one that is an explicit function of q, k and `pathGap q k`.
+
+**Repeated sweeps, with explicit dependence on k** (`IntervalProj.weakRelSweep`). For a fixed sweep of a connected graph of any maximum degree Δ, C (k L log(1 + n/L) + log(1/ε)) repetitions give a weak k-design with relative error ε, where L = log(2k) and C = C(q, Δ, χ, γ) does not depend on k (γ and χ as in the previous subsection).
+
+With explicit constants, the additive weak error (one parallel use of k copies of U) needs O(log(n/ε)) brickwork sweeps in any dimension (`weakBrickworkSweepsLogGap`), and O(log(n/ε)/c) random edges when every cut carries weight at least c (`weakRandomEdgeCutGap`). Depth of order log n is necessary (`weakDepthNecessary`).
 
 ## Moment operators
 

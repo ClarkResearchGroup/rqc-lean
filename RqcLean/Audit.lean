@@ -936,6 +936,10 @@ import RqcLean
 -- Graph/ClusterCongestion.lean (closed walks through clusters, congestion sums)
 #print axioms Rqc.sqrt_qjs_triangle_on
 #print axioms Rqc.IsCondExp.qjs_proj_mul
+#print axioms Rqc.IsCondExp.comm_of_range
+#print axioms Rqc.IsCondExp.comm_of_mul_comm
+#print axioms Rqc.exp_avg_le_of_avg_le
+#print axioms Rqc.exp_neg_le_one_sub_half
 #print axioms Rqc.TransportData.qjs_transport_le
 #print axioms Rqc.PatData.isCondExp_patCE
 #print axioms Rqc.PriorBounds.Drel_two_le

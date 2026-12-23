@@ -38,7 +38,9 @@ The inequality `D(E ρ‖E σ) ≤ D(ρ‖σ)` in (4.7) is data processing and i
 * small CE facts: `isCondExp_linearMap_id` (the identity), `IsCondExp.map_mul_mul_of_fixed` (bimodularity over the
   range), `IsCondExp.re_trace_sub_map_sq_le` (`id − E` contracts the Hilbert–Schmidt norm),
   `IsCondExp.comp_of_comm` (two commuting CEs compose to a CE), `IsCondExp.comp_eq_of_comp_eq`
-  (`E ∘ F = F` implies `F ∘ E = F`);
+  (`E ∘ F = F` implies `F ∘ E = F`), `IsCondExp.comm_of_range` (two CEs commute if one preserves the range of the
+  other), `IsCondExp.comm_of_mul_comm` (if `X` commutes with a product `A B`, where `A` and its inverse commute with
+  the range of `E` and `E B = B`, then so does `E X`);
 * `exists_pos_posSemidef_sub_smul_one_of_posDef`: `X ≻ 0 → ∃ r > 0, X − r ⪰ 0` (any finite index type);
 * twirl API: `inRepCommutant_groupTwirl` (the image is in the commutant), `groupTwirl_of_inRepCommutant`
   (the commutant is fixed), `groupTwirl_groupTwirl`, `groupTwirl_one`, `trace_groupTwirl`,
@@ -169,6 +171,36 @@ theorem comp_eq_of_comp_eq {F : Matrix n n ℂ →ₗ[ℂ] Matrix n n ℂ} (hE :
   rw [Matrix.ext_iff_trace_mul_right]
   intro Y
   rw [hF.trace_mul, hE.trace_mul, h, ← hF.trace_mul]
+
+/-- Two conditional expectations commute if one of them preserves the range of the other. -/
+theorem comm_of_range {F : Matrix n n ℂ →ₗ[ℂ] Matrix n n ℂ} (hE : IsCondExp E) (hF : IsCondExp F)
+    (h : ∀ X, F (E (F X)) = E (F X)) (X : Matrix n n ℂ) : E (F X) = F (E X) := by
+  rw [Matrix.ext_iff_trace_mul_right]
+  intro Y
+  rw [← h, hF.trace_mul, hE.trace_mul, hF.trace_mul, h, hF.trace_mul, hE.trace_mul]
+
+/-- Let `A` be invertible with inverse `A'`, let `A` and `A'` commute with the range of `E`, and let `B` be fixed by
+`E`. If `X` commutes with `A B`, then so does `E X`. -/
+theorem comm_of_mul_comm (hE : IsCondExp E) {A A' B X : Matrix n n ℂ} (hA : ∀ Y, A * E Y = E Y * A)
+    (hA' : ∀ Y, A' * E Y = E Y * A') (h1 : A * A' = 1) (h2 : A' * A = 1) (hB : E B = B)
+    (hX : A * B * X = X * (A * B)) : A * B * E X = E X * (A * B) := by
+  have hl : E (B * X) = B * E X := by
+    have h := hE.mul_left B X
+    rwa [hB] at h
+  have hr : E (A' * (X * A) * B) = E (A' * (X * A)) * B := by
+    have h := hE.mul_right (A' * (X * A)) B
+    rwa [hB] at h
+  have hBX : B * X = A' * (X * A) * B := by
+    calc B * X = A' * A * (B * X) := by rw [h2, Matrix.one_mul]
+      _ = A' * (A * B * X) := by simp only [Matrix.mul_assoc]
+      _ = A' * (X * A) * B := by rw [hX]; simp only [Matrix.mul_assoc]
+  have hcyc : E (A' * (X * A)) = E X := by
+    rw [Matrix.ext_iff_trace_mul_right]
+    intro Z
+    rw [hE.trace_mul, hE.trace_mul, Matrix.mul_assoc, Matrix.trace_mul_comm, Matrix.mul_assoc, ← hA',
+      ← Matrix.mul_assoc, Matrix.mul_assoc X, h1, Matrix.mul_one]
+  have hc : B * E X = E X * B := by rw [← hl, hBX, hr, hcyc]
+  rw [Matrix.mul_assoc, hc, ← Matrix.mul_assoc, hA, Matrix.mul_assoc]
 
 /-- **The composition of two commuting conditional expectations is a conditional expectation.** -/
 theorem comp_of_comm {F : Matrix n n ℂ →ₗ[ℂ] Matrix n n ℂ} (hE : IsCondExp E) (hF : IsCondExp F)

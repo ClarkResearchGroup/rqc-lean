@@ -55,7 +55,27 @@ additive error on both sides, no term `(E/c) log n` and no path-gap hypothesis. 
 (`Tools/ScaleChain/`), and `T₂` pays for each level through a lower bound from many disjoint cuts (`RandomEdge/LogLog/ManyCuts`). The
 constant is existential.
 
-Other parts: `WeakLogCount`, `WeakLogRoute*` (weak designs from the ordinary sectors alone, one logarithm), `WeakLower/` (depth of order
+## Weak relative-error designs
+
+`RelDesignStatement`, `RelDesignRandomStatement` and `RelDesign/` are a separate argument: any fixed circuit with `C(q, k) log(n/ε)` disjoint
+connected windows (`relKDesign`), and any circuit of `(C(q, k)/c) log(n/ε)` random gates whose cuts all have weight at least `c`
+(`relRandomEdge`), is a weak `k`-design with relative error `ε`. It uses the path gap but no 2-design count, no entropy and no strong-design result.
+
+1. Read the circuit backwards from single sites and follow a partition of the sites into Haar-twirled blocks. A gate between two blocks
+   merges them with some weight `p` and otherwise splits off its two end sites (`Merge`). `p` is at least the path gap (`PathPair`), and at
+   least `59/100` if one block is large (`CellAverage`, `OneGate`, `CopyPerm`, `LargePair`).
+2. A potential comparable to the number of blocks falls on average at every such gate (`Potential`). One iteration (`Iterate`, `exists_step_count`) uses
+   only this gain, in proportion to the number of blocks, and the bound of step 3 after every number of gates. In a connected window every block meets such a gate, for every order of
+   its gates; a random gate meets on average at least `c` times the number of blocks (`RandomStep`).
+3. The initial cost is at most `κ(q, k)^(blocks − 1)` (`Index`).
+4. The two halves of the circuit together give the two-sided bound on the Choi matrix (`RelSandwich`, `ChoiBridge`, `Proof`; `RandomChoi`, `RandomProof`).
+5. Random gates can miss a site. Each missed site costs a constant factor, and `(C(q, k)/c) log(n/ε)` further gates remove this cost (`RandomTouch`).
+
+The merging inequality and the iteration are due to Li (arXiv:2612.28380), who treats all-to-all and 1D brickwork circuits.
+
+## Other parts
+
+`WeakLogCount`, `WeakLogRoute*` (weak designs from the ordinary sectors alone, one logarithm), `WeakLower/` (depth of order
 `log n` is necessary), `LargeQ*` (large local dimension, conditional on `LargeQSandwich`; proof in `Misc/StrongKDesign/`), `Rows/`
 (definitions for blocks with a given expansion).
 
