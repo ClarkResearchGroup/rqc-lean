@@ -968,3 +968,12 @@ import RqcLean
 #print axioms Rqc.Weingarten.commute_tpowι_of_commute_lieActι_pow
 #print axioms Rqc.Weingarten.lieActι_comm_of_unitary
 #print axioms Rqc.Weingarten.mem_of_lie_overlap
+-- Channel/Cascade/Equivariant.lean, Channel/Cascade/Register.lean (two-factor cascades: an equivariant state family is made
+-- with one use of the representation; one register for the real and the ideal factor)
+#print axioms Rqc.Cascade.Equivariant.exists_input
+#print axioms Rqc.Cascade.exists_commonRegister
+-- Channel/Cascade/FiniteLaw.lean, Channel/Cascade/Call.lean (a finite law with the same means of finitely many continuous
+-- functions; one call to a factor adds at most 2√(2η) to the distance between the real and the ideal experiment)
+#print axioms Rqc.Cascade.exists_finLaw_integral
+#print axioms Rqc.Cascade.hdist_call₁_le
+#print axioms Rqc.Cascade.hdist_call₂_le

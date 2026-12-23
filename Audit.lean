@@ -1378,3 +1378,6 @@ carry a `#print axioms` line in its own file, plus the PcgLean headline theorems
 #print axioms StrongKDesign.sweepAnyGraphK
 #print axioms StrongKDesign.sweepExpanderK
 #print axioms StrongKDesign.sweepBrickworkK
+-- The two-block lift (statement in StrongKDesign/Cascade/Statement.lean, proof in StrongKDesign/Cascade/Proof.lean)
+#print axioms StrongKDesign.cascadeLift
+#print axioms StrongKDesign.sErrLe_of_measure

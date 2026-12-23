@@ -12,6 +12,13 @@ import RqcLean.Analysis.Monotone
 import RqcLean.Analysis.RelaxRec
 import RqcLean.Analysis.SimplexSeparation
 import RqcLean.Analysis.Sums
+import RqcLean.Channel.Cascade.Call
+import RqcLean.Channel.Cascade.Defs
+import RqcLean.Channel.Cascade.Equivariant
+import RqcLean.Channel.Cascade.FiniteLaw
+import RqcLean.Channel.Cascade.Moments
+import RqcLean.Channel.Cascade.Phases
+import RqcLean.Channel.Cascade.Register
 import RqcLean.Channel.Choi
 import RqcLean.Channel.CoStrategyConj
 import RqcLean.Channel.CondExp
