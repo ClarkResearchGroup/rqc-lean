@@ -38,16 +38,22 @@ The blocks of sites in step 2 have about `log n` sites in the simplest version, 
 | Brickwork | `MiddleConst*`, `Brickwork/`, `Middle/SectorInduction` | `O(log² n)` sweeps |
 | Any circuit with enough connected blocks | `MiddleArb*`, `ArbGapPinch*`, `Middle/Arb*` | `O(log² n)` blocks |
 | Random edges of any connected graph with minimum cut `c` | `RandomEdge/MatchedLog/` (theorem `randomEdgeMatchedLog`), `Tools/SetChain/`, `Tools/BellDefect/`, `RandomEdge/{SingleStatement, CutStatement, TreePacking}` | `O((E/c) log n)` gates, plus a constant times the 2-design count |
+| Random edges of any connected graph | `RandomEdge/LogLog/` (theorem `randomEdgeMatchedLogLog`), `Tools/ScaleChain/`, `Tools/SetChain/SignChain` | `O(1 + log(1 + log n))` times the 2-design count |
 | Sweeps of a bounded-degree expander | `Graph/` | `O(log n)` sweeps for large `n` |
 | Tree of blocks on an expander or the complete graph | `BlockMiddle/`, `Cells/`, `Graph/Expander/` | depth `O(log n)`; error measured in total variation, not entropy |
 
 Several files come in two or three versions of the same statement (`MiddleArb`, `MiddleArbRoute`, `MiddleArbPinch`). `Pinch` has the
 best dependence on `k` and is the one `arbWindowsKGapP` uses; the others hold definitions or lemmas that later files need.
 
-Random edges have one proof route. `randomEdgeMatchedLog` turns a strong 2-design count `T₂` into a strong `k`-design count
-`C(q, k) (T₂ + (E/c) log n)` with the same error on both sides, using the lower bounds on `T₂` in `RandomEdge/Matched/`. The gate counts for
+The gate counts for random edges have one proof route. `randomEdgeMatchedLog` turns a strong 2-design count `T₂` into a strong `k`-design
+count `C(q, k) (T₂ + (E/c) log n)` with the same error on both sides, using the lower bounds on `T₂` in `RandomEdge/Matched/`. The gate counts for
 all-to-all circuits, stars, expanders and bounded-degree graphs insert a known `T₂` (`Architectures/RandomEdges/Depth`). The constants
 are defined in `RandomEdge/MatchedLog/ConstStatement`; the theorems with the suffix `Const` state them. Older routes are in `Misc/`.
+
+`randomEdgeMatchedLogLog` is a second reduction: `C(q, k) (1 + log(1 + log n)) T₂` gates on any connected graph, with the same strong
+additive error on both sides, no term `(E/c) log n` and no path-gap hypothesis. The proof runs through the cut levels `κ = 2^j c` from large to small
+(`Tools/ScaleChain/`), and `T₂` pays for each level through a lower bound from many disjoint cuts (`RandomEdge/LogLog/ManyCuts`). The
+constant is existential.
 
 Other parts: `WeakLogCount`, `WeakLogRoute*` (weak designs from the ordinary sectors alone, one logarithm), `WeakLower/` (depth of order
 `log n` is necessary), `LargeQ*` (large local dimension, conditional on `LargeQSandwich`; proof in `Misc/StrongKDesign/`), `Rows/`

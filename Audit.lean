@@ -1309,6 +1309,18 @@ carry a `#print axioms` line in its own file, plus the PcgLean headline theorems
 #print axioms StrongKDesign.ConeLower.cone_lower_diam
 #print axioms StrongKDesign.Coupon.couponLower
 
+-- StrongKDesign matched reduction from k to 2 with a factor log log n, random edges of any connected graph (statement in
+-- RandomEdge/LogLog/Statement.lean)
+#print axioms StrongKDesign.manyCuts_lower
+#print axioms StrongKDesign.classes_log_le
+#print axioms StrongKDesign.decayData_mixed
+#print axioms StrongKDesign.ScaleChain.exists_weightHyp
+#print axioms StrongKDesign.ScaleChain.potential_step
+#print axioms StrongKDesign.ScaleChain.change_of_scale
+#print axioms StrongKDesign.ScaleChain.engine_decay
+#print axioms StrongKDesign.matchedLogLog_middle
+#print axioms StrongKDesign.randomEdgeMatchedLogLog
+
 
 -- StrongKDesign path gap: positivity (StrongKDesign/Middle/PathGapPos.lean) and the headlines without the hypothesis
 -- `0 < pathGap q k` (statements in Architectures/PathGapFreeStatement.lean)

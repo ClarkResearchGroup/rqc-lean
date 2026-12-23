@@ -4,6 +4,7 @@ import EntropyRates
 import Noisy
 import Architectures.Brickwork.BrickworkFree
 import StrongKDesign.ArbGapPinchFree
+import StrongKDesign.RandomEdge.LogLog.Main
 import Architectures.Expander.ExpanderSingleLogFree
 import Architectures.RandomEdges.MatchedExpander
 
@@ -54,6 +55,7 @@ the diff must be empty (the output must match `HeadlineAudit.expected`).
 #print axioms StrongKDesign.expanderGraphKGapAll
 #print axioms StrongKDesign.randomEdgeMatchedLog
 #print axioms StrongKDesign.randomEdgeMatchedLogConst
+#print axioms StrongKDesign.randomEdgeMatchedLogLog
 #print axioms StrongKDesign.randomEdgeExpansion
 #print axioms StrongKDesign.randomEdgeExpansionConst
 #print axioms StrongKDesign.randomEdgeExpansionDeg
@@ -72,6 +74,7 @@ example : StrongKDesign.ArbWindowsKGapP := StrongKDesign.arbWindowsKGapP
 example : StrongKDesign.ExpanderGraphKGapS := StrongKDesign.expanderGraphKGapS
 example : StrongKDesign.ExpanderGraphKGapAll := StrongKDesign.expanderGraphKGapAll
 example : StrongKDesign.RandomEdgeMatchedLogConst := StrongKDesign.randomEdgeMatchedLogConst
+example : StrongKDesign.RandomEdgeMatchedLogLog := StrongKDesign.randomEdgeMatchedLogLog
 example : StrongKDesign.RandomEdgeExpansion := StrongKDesign.randomEdgeExpansion
 example : StrongKDesign.RandomEdgeExpansionConst := StrongKDesign.randomEdgeExpansionConst
 example : StrongKDesign.RandomEdgeExpansionDeg := StrongKDesign.randomEdgeExpansionDeg
