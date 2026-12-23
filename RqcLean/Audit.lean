@@ -642,3 +642,9 @@ import RqcLean
 #print axioms Rqc.norm_layer_sub_le
 #print axioms Rqc.hsRe_even_odd_sub_le
 #print axioms Rqc.hsGap_of_layer_norm
+
+-- labels of qubit Pauli strings; three spin operators; the sum of two projections
+#print axioms Rqc.PauliLabel.eq_combination_of_invariant
+#print axioms Rqc.PauliLabel.antiAdj_sq
+#print axioms Rqc.SpinTriple.spinTriangle_sq_ge
+#print axioms Rqc.SpinTriple.norm_eigProj_eq

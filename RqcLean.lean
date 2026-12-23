@@ -74,12 +74,16 @@ import RqcLean.Matrix.Loewner
 import RqcLean.Matrix.Log
 import RqcLean.Matrix.PartialTrace
 import RqcLean.Matrix.PathFamilies
+import RqcLean.Matrix.PauliLabel
+import RqcLean.Matrix.PauliLabelGraph
 import RqcLean.Matrix.Penrose
 import RqcLean.Matrix.Pivot
 import RqcLean.Matrix.ProjectionChain
 import RqcLean.Matrix.SpecSum
 import RqcLean.Matrix.SpecSumDeriv
+import RqcLean.Matrix.SpinTriangle
 import RqcLean.Matrix.TracePower
+import RqcLean.Matrix.TwoProjections
 import RqcLean.Matrix.UnitaryInvariant
 import RqcLean.Matrix.Weyl
 import RqcLean.Probability.CauchySchwarz

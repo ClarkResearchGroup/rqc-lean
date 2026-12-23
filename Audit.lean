@@ -967,3 +967,8 @@ carry a `#print axioms` line in its own file, plus the PcgLean headline theorems
 #print axioms PathGap.traceCriterion_five
 #print axioms PathGap.casimirSectorBound_of_four_le
 #print axioms PathGap.casimirSectorBound_three
+-- PathGap/Qubit: `q = 2`, orders two and three; the lower bound `1/2` at three sites and order at least four
+#print axioms PathGap.qubitBrickwork_low
+#print axioms PathGap.qubitGap_low
+#print axioms PathGap.pathGap_two_low
+#print axioms PathGap.half_le_of_brickworkBound_three

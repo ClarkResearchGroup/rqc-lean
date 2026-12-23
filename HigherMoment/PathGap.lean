@@ -8,3 +8,8 @@ import PathGap.MainStatement
 import PathGap.Main
 import PathGap.BrickworkStatement
 import PathGap.Brickwork
+import PathGap.Qubit.Statement
+import PathGap.Qubit.Defs
+import PathGap.Qubit.LowOrder
+import PathGap.Qubit.Planes
+import PathGap.Qubit.ThreeSiteWitness
