@@ -16,7 +16,7 @@
 \maketitle
 
 Each statement paraphrases a Lean proposition stated in a Mathlib-only Statement file; the Lean name and file follow
-each theorem (paths relative to \texttt{SecondMoment/}). All proofs print only
+each theorem (paths relative to \texttt{Designs/K2/}, or to \texttt{Designs/} for \texttt{Architectures/...}). All proofs print only
 \texttt{[propext, Classical.choice, Quot.sound]} under \texttt{\#print axioms}. Where Lean proves less than the
 sentence says, a remark says so.
 
@@ -110,7 +110,7 @@ the bound of Theorem~\ref{thm:circuit} with this $\delta$. If $(n-2)\theta^K\le1
 $\delta\le(e-1)(n-2)\,\theta^{K+m^*(U)}$.
 \end{theorem}
 \noindent Lean: \texttt{BlockEquilibration.burnInRatio}, \texttt{burnInSimple}
-(\texttt{BlockEquilibration/WallCostStatement.lean}).
+(\texttt{Misc/BlockEquilibration/WallCostStatement.lean}, from the repository root).
 
 \begin{theorem}[Explicit depth for 1D brickwork and the hypercube]\label{thm:layers}
 \leavevmode
@@ -126,7 +126,7 @@ $\frac{2\log n+\log(1/\varepsilon)}{\log(1/\theta)}+O(1)$ for (a) and $O(\log^2n
 \end{theorem}
 \noindent Lean: \texttt{BlockEquilibration.brickworkRatio}, \texttt{hypercubeRatio}, from
 \texttt{brickworkMstar} ($m^*$ of $L$ brickwork layers is $L-1$) and \texttt{hypercubeMstar}
-(\texttt{BlockEquilibration/WallCostStatement.lean}). The explicit depths in the last sentence are derived on paper
+(\texttt{Misc/BlockEquilibration/WallCostStatement.lean}, from the repository root). The explicit depths in the last sentence are derived on paper
 from the formulas for $\delta$.
 
 \paragraph{Remark (what Lean proves).} For Theorems~\ref{thm:burnin}--\ref{thm:layers} Lean proves the bound for the
@@ -150,7 +150,7 @@ remark above. For qubits, $M\ge(18/c_G)\log(17.2\,n/\varepsilon)$ suffices. Unif
 $O(n\log(n/\varepsilon))$ gates.
 \end{theorem}
 \noindent Lean: \texttt{BlockEquilibration.theoremRDepth}, \texttt{theoremRQubit}
-(\texttt{BlockEquilibration/RandomEdgeStatement.lean}). The completely-positive form for the averaged circuit is not
+(\texttt{BlockEquilibration/RandomEdge/Statement.lean}). The completely-positive form for the averaged circuit is not
 formalized; the strong-design use of the upper half of this bound is (Theorem~\ref{thm:randomedge}).
 
 %======================================================================
@@ -197,7 +197,7 @@ $\log(n/\varepsilon)$.
 \end{corollary}
 \noindent Lean: \texttt{StrongDesign.gridDBrickworkDepthMeas} (upper bound; \texttt{gridDBrickworkDepth} is the form
 in terms of the quantity of Theorem~\ref{thm:lightcone}) and \texttt{gridDBrickworkDepthLower} (lower bound, for any
-order of the layers), in \texttt{StrongDesign/GridDStatement.lean}, with grid side $L=n^{1/D}$. They follow from more
+order of the layers), in \texttt{Architectures/Grid/GridDBrickworkStatement.lean}, with grid side $L=n^{1/D}$. They follow from more
 general statements that count disjoint \emph{rounds}, stretches of the circuit that apply a gate to every
 nearest-neighbour pair at least once in any order: $R\ge78D^2n^{1/D}+97\log(n^2/\varepsilon)+510$ rounds suffice
 (\texttt{gridDBrickworkMeas}, \texttt{gridDBrickwork}), and any $2D$ consecutive brickwork layers form a round. The
@@ -215,7 +215,7 @@ M\ge2\Bigl(\frac{q+1}{q-1}\Bigr)^2\frac{\log(35n/\varepsilon)}{\hat c\,(n-1)},
 \]
 then the measurable error of the ensemble is at most $\varepsilon$.
 \end{theorem}
-\noindent Lean: \texttt{StrongDesign.strongDesignRandomEdge} (\texttt{StrongDesign/RandomStrongStatement.lean}); measurable-error
+\noindent Lean: \texttt{StrongDesign.strongDesignRandomEdge} (\texttt{StrongDesign/RandomEdge/StrongStatement.lean}); measurable-error
 form \texttt{strongDesignRandomEdgeMeas}.
 For uniform pairs of qubits, $\hat c=2/(n(n-1))$ and the thresholds are about
 $9.4(n-1)(3\log n+\log(1/\varepsilon))$ and $9n\log(35n/\varepsilon)$ gates.
@@ -275,7 +275,7 @@ is acted on) $C_S$ is not a strong $\varepsilon$-approximate 2-design for any $\
 \end{theorem}
 \noindent Lean: \texttt{StrongDesign.LightconeGraph}, \texttt{LightconeGrid}, \texttt{LightconeLogDepth} (same file).
 Lean states the conclusion as a bound on the quantity that controls all such experiments, for both $S$ and its
-reverse; the $D$-dimensional grid case of (a) is \texttt{gridDLightcone} (\texttt{StrongDesign/GridDStatement.lean}).
+reverse; the $D$-dimensional grid case of (a) is \texttt{gridDLightcone} (\texttt{Architectures/Grid/GridDBrickworkStatement.lean}).
 
 %======================================================================
 \section{Bounds for specific architectures}\label{sec:arch}
@@ -316,7 +316,7 @@ Theorem~\ref{thm:depthlb}(a) with the distance $n-1$ between the end sites. Stro
 \item \emph{Relative error.} A round is a window, so $\kappa$ rounds suffice (Theorem~\ref{thm:designcor}): depth
   $2D\kappa\approx34D(\log n+\log\frac1\varepsilon)$, independent of the side length.
 \item \emph{Strong.} Corollary~\ref{cor:brickwork}: depth $156D^3n^{1/D}+194D\log\frac{n^2}\varepsilon+1022D$
-  (in Lean: $78D^2n^{1/D}+97\log\frac{n^2}\varepsilon+510$ rounds). The proof (Lean, \texttt{StrongDesign/GridDProof.lean}) runs as
+  (in Lean: $78D^2n^{1/D}+97\log\frac{n^2}\varepsilon+510$ rounds). The proof (Lean, \texttt{Architectures/Grid/GridDProof.lean}) runs as
   follows. Let $A$ be a set with $m=\min(|A|,n-|A|)$. A discrete Loomis--Whitney inequality bounds $m^{(D-1)/D}$ by the
   number of lines in some coordinate direction that meet $A$. A line that meets $A$ either lies inside $A$ (at most
   $m/L\le2^{-1/D}m^{(D-1)/D}$ such lines, as $m\le L^D/2$) or contains a grid edge along the line with exactly one end

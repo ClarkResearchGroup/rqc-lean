@@ -24,21 +24,18 @@ result goes here; constants alone do not keep a result in the main line.
 | `BrickworkGap/Staircase/` | Parts of Section 3 of arXiv 2411.13739 (staircase eigenvalue bound) | Unfinished: Lemma 17 and Theorem 19 are not assembled. `Blocks.lean` does not compile (it was never built before the move: nothing imported it) and is left out of the `Misc` umbrella |
 | `BrauerLevels/SmallQ/` | Structural and no-go results for q < t (no block-adapted basis) | Side results; the main Brauer-level theorems do not use them |
 | `BlockEquilibration/WallCost*` | Wall-cost refinement of the relative-error window bound, explicit brickwork and hypercube ratios, counterexamples on gate order | Refinement nothing downstream uses |
-| `StrongDesign/Theorem4*` | Strong 2-design depth for g-windows (`StrongDesign.theorem4`) | Beaten by `TheoremW` / `StrongDesignBoundedDegree`. The Prop `Theorem4` is still stated in `Designs/K2/StrongDesign/DepthStatement.lean` |
+| `StrongDesign/Theorem4*` | Strong 2-design depth for g-windows (`StrongDesign.theorem4`) | Beaten by `TheoremW` / `StrongDesignBoundedDegree`.  |
 | `StrongKDesign/LargeQ{Proof,Arith}` | Strong k-designs for q ≥ 8k(k−1), forward-only or backward-only queries | Assumes an unproved relative-design hypothesis (`LargeQSandwich`) |
 | `StrongKDesign/RandomLayer/` | All-to-all strong k-design, first route (`allToAllKDesignGap`, depth ~ n log³n · Λ²) | Beaten in n by `AllToAllKDesignAnnealed` (n log² n) and `AllToAllKDesignWitness` (n log n). It keeps a better ε-dependence only for ε ≲ exp(−10⁶ n log³ n) |
 | `StrongKDesign/ArbGap{Statement,Free,RouteStatement,RouteFree}` | General-architecture and row statements with middle counts `Narb` and `NarbR` (`ArbWindowsKGap(R)`, `PathRowKGap(R)`, `ExpanderRowKGap(R)`, `PathStairKGap(R)`, `PathBrickKGap(R)`) | `NarbP` (`ArbGapPinchStatement.lean`) is better in k on the log²n term with the same order in n, ε |
-| `StrongKDesign/WeakProof` | Weak additive k-designs in O(log²(n/ε)) sweeps (`weakGSweepGap`, `weakBrickworkSweepsGap`) | The single-log versions (`WeakLog*`) are asymptotically better. The Props are still stated in `WeakStatement.lean` |
+| `StrongKDesign/WeakProof` | Weak additive k-designs in O(log²(n/ε)) sweeps (`weakGSweepGap`, `weakBrickworkSweepsGap`) | The single-log versions (`WeakLog*`) are asymptotically better. |
 | `ExactEntropy/{VarianceConditional*, VarianceUnconditional*, VarianceThetaFree*, PoincareBridge, ThetaFree/VarianceBound, Variance/Moment*}`, `ExactEntropy/Conc{,ThetaFree}Statement`, `EntropyRates/Conc{,ThetaFree}Proof` | Variance bounds Var1, Var2, Var2′ and the concentration bounds `theoremConc`, `theoremConc2` | The log-free variance bound Var3 and `theoremConc3` are asymptotically better (no log² factor) |
-| `ExactEntropy/{Proof, Main, MainCleanAll}`, `EntropyRates/{Profiles/Main, Theorem3Proof}` | Theorems 1, 2, 3, 3′ of the mean entropy (rate notes 1–3) | Theorem 4 (`EntropyRates/Proof.lean`) and `theoremMeanAllTau` are asymptotically better. The Props stay stated in the frozen `ExactEntropy/Statement.lean` |
+| `ExactEntropy/{Proof, Main, MainCleanAll}`, `EntropyRates/{Profiles/Main, Theorem3Proof}` | Theorems 1, 2, 3, 3′ of the mean entropy (rate notes 1–3) | Theorem 4 (`EntropyRates/Proof.lean`) and `theoremMeanAllTau` are asymptotically better. |
 | `Noisy/SingleKrausProof` | `NoisyStatement.Ex_trace_sq_of_P`, a second proof of `Rqc.HaarStep.Ex_trace_sq` | The core proves the same formula directly |
 
-## Superseded results still in the main line
+## Superseded or conditional results still in the main line
 
-Some superseded statements could not move because their Statement files hold definitions that main-line results
-use; moving them means splitting protected Statement files (pending owner decision). The Statement files named below are in `Designs/Lift/StrongKDesign/` (`RandomEdge/AllToAllStatement`, `WeakStatement`, `RandomEdge/ExpanderStatement`, `Rows/Statement`) `Designs/K2/StrongDesign/` (`DepthStatement`, `RandomEdge/Statement`) and `Designs/Architectures/Grid/` (`GridStatement`). Among them: `AllToAllKDesignGap`
-(`RandomEdge/AllToAllStatement.lean`), `WeakGSweepGap`, `WeakBrickworkSweepsGap` (`WeakStatement.lean`),
-`RandomEdgeExpanderKGapS` (`RandomEdge/ExpanderStatement.lean`), the row Props of
-`Rows/Statement.lean`, `Theorem4`, `Theorem3b`, `Corollary3b` (`StrongDesign/DepthStatement.lean`), the 2D grid
-theorems (`GridStatement.lean`), `PropR1`, `PropR4`, `CompleteK1` (`RandomEdge/Statement.lean`), and Theorems 1, 2, 3, 3′,
-`TheoremVar1`, `TheoremVar2` of `ExactEntropy`.
+- The 2D grid theorems of `Designs/Architectures/Grid/GridStatement.lean` (the `D`-dimensional ones give the same order at `D = 2`), and `Corollary3b`
+  of `Designs/K2/StrongDesign/DepthStatement.lean` (`WallTheorem` contains it). Later proofs use their files.
+- `LargeQTheorem` and `LargeQTradeoff` are stated in `Designs/Lift/StrongKDesign/LargeQStatement.lean` and proved here, because they
+  assume `LargeQSandwich`.

@@ -10,9 +10,9 @@ import Architectures.Expander.ExpanderSingleLogFree
 import Architectures.RandomEdges.RandomEdgeExpanderFree
 
 /-!
-# Headline audit: the 52 headline theorems
+# Headline audit
 
-The headline theorems of the main-line projects (list and informal statements: `README.md`) with their axioms,
+A selection of headline theorems of the main-line projects with their axioms,
 and the statements of some of them.  `theorem4` is proved in `EntropyRates`, hence the import.  Every
 `#print axioms` line must read `[propext, Classical.choice, Quot.sound]`.  The Statement files fix the statements
 (they are the audit surface; the `example` lines check that the `StrongKDesign` proofs prove the Props of their

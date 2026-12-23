@@ -1,0 +1,169 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+
+\newtheorem{theorem}{Theorem}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+\newtheorem{assumption}{Assumption}
+\DeclareMathOperator{\tr}{tr}
+\newcommand{\pathgap}{\Delta_{q,k}}
+\newcommand{\id}{\mathrm{id}}
+\usepackage{url}
+\DeclareUrlCommand\lean{\urlstyle{tt}}
+
+\title{Strong and weak $k$-designs from random circuits:\\ theorems formalized in \texttt{rqc-lean}}
+\date{}
+
+\begin{document}
+\maketitle
+\sloppy\emergencystretch=5em
+
+Each statement paraphrases a Lean proposition; the name and the Statement file follow it (paths relative to
+\lean{Designs/}). The Lean statements have explicit constants. Here they are mostly replaced by $O(\cdot)$, whose
+constants depend on $q$, $k$, $\varepsilon$, $\pathgap$ and the parameters named in the theorem, unless the dependence
+is shown. The $O(\cdot)$ forms are read off from the Lean constants on paper.
+
+%======================================================================
+\section{Setting}
+
+There are $n\ge2$ qudits of dimension $q\ge2$. Every gate is an independent Haar-random element of $U(q^2)$ on a pair
+of sites.
+
+\begin{definition}[Strong and weak designs]
+An \emph{adaptive $k$-query experiment} on a random unitary $U$ prepares a state of the system and an ancilla, makes at
+most $k$ queries with arbitrary channels between them, and measures. Each query applies $U$, $U^T$, $U^\dagger$ or
+$\bar U$ to the system; which one is fixed in advance. $U$ is a \emph{strong $k$-design with error $\varepsilon$} if the
+outcome distribution of every such experiment is within $\varepsilon$ in total variation distance of the one for a
+Haar-random unitary. It is a \emph{weak $k$-design with error $\varepsilon$} if this holds for experiments that apply
+$U^{\otimes r}$, $r\le k$, once. (Lean: \lean{SErrLe}, \lean{WeakErrLe}, as half trace norms.)
+\end{definition}
+
+\begin{definition}[Path gap]
+On an open path of $b$ sites let $E^{(r)}_{i,i+1}$ and $E^{(r)}_{[b]}$ be the $r$-copy twirls
+$X\mapsto\int u^{\otimes r}X(u^{\otimes r})^\dagger\,du$ over a gate on sites $i,i+1$ and over $U(q^b)$. The path gap
+$\pathgap$ is the largest $\Delta$ such that
+\[
+\sum_{i}\tr X^\dagger(\id-E^{(r)}_{i,i+1})X\;\ge\;\Delta\,\tr X^\dagger(\id-E^{(r)}_{[b]})X
+\qquad\text{for all }1\le r\le k,\ b\ge2,\ X .
+\]
+(Lean: \lean{pathGap}, \lean{Lift/StrongKDesign/Middle/PathGap.lean}.)
+\end{definition}
+
+\begin{assumption}\label{gap}
+$\pathgap>0$. Every theorem below has this as a hypothesis, except Theorem~\ref{t:lower}.
+\end{assumption}
+
+\paragraph{Shape of the bounds.}
+The circuit is cut into $k-1$ blocks that are strong $2$-designs, separated by $k-2$ \emph{middle blocks}. For target
+error $\varepsilon$ the middle blocks need accuracy $\theta=68(\varepsilon/136)^{2^{k-3}}$, and the $2$-design blocks
+an accuracy $\eta$ that is a power of $\theta$ divided by a polynomial in $n$ or, in the counts with one logarithm for
+large $n$, a smaller function of the same parameters. The path gap enters only through the
+middle blocks and, in some theorems, the accuracy they need.
+
+%======================================================================
+\section{Strong $k$-designs, $k\ge3$}
+
+\begin{theorem}[Brickwork]\label{t:brick}
+Let $n=L^D$ with $L\ge2$. Brickwork on the $D$-dimensional grid with open boundaries, with its $2D$ layer types in any
+fixed periodic order, is a strong $k$-design with error $\varepsilon$ at depth
+\[
+T\ \ge\ (k-1)\Bigl(156D^3L+194D\ln\frac{n^2}{\eta}+1024D\Bigr)+2D(k-2)N,\qquad N=O(\log^2n).
+\]
+\end{theorem}
+{\raggedright\noindent Lean: \lean{brickworkKDepthGap} (\lean{Architectures/Brickwork/BrickworkGapStatement.lean}). For fixed $D$
+the depth is $O(n^{1/D}+\log^2n)$; the first term cannot be improved in order, already for $k=2$
+(\lean{designs.tex}).\par}
+
+\begin{theorem}[Random pairs]\label{t:ata}
+Let each gate act on a uniformly random pair of the $n$ sites. The circuit is a strong $k$-design with error
+$\varepsilon$ after
+\begin{enumerate}
+\item[(a)] $O(n\log^2n)$ gates, for every $n\ge2$;
+\item[(b)] $O(n\log n)$ gates, for $n\ge n_0(q,k,\varepsilon)$.
+\end{enumerate}
+\end{theorem}
+{\raggedright\noindent Lean: \lean{allToAllKDesignAnnealed}, \lean{allToAllKDesignWitness}
+(\lean{Architectures/AllToAll/AllToAllAnnealedStatement.lean}, \lean{AllToAllWitnessStatement.lean}). The constants
+in (b) are so large that (a) is the smaller count at any realistic size.\par}
+
+\begin{theorem}[Random edges of a star]
+Let each gate act on the centre and a uniformly random leaf. For $n\ge n_0(q,k,\varepsilon)$ the circuit is a strong
+$k$-design with error $\varepsilon$ after $O(n\log n)$ gates.
+\end{theorem}
+{\raggedright\noindent Lean: \lean{starKDesignWitness} (\lean{Architectures/Star/StarStatement.lean}).\par}
+
+\begin{theorem}[Random edges of any connected graph]\label{t:graph}
+Let $G$ be connected with $E$ edges, and let each gate act on a uniformly random edge. Suppose that for every
+$m\ge T_2$ the circuit of $m$ gates is a strong $2$-design with error $\eta$, and that $T_2$ gates also give error at
+most $\eta$ for one copy of $U\otimes\bar U$ applied in parallel. Then the circuit is a strong $k$-design with error
+$\varepsilon$ after
+\[
+(k-1)T_2+(k-2)N\ \text{ gates},\qquad N=\begin{cases}O(E\log^2n)&\text{for every }n,\\ O(E\log n)&\text{for }n\ge n_0(q,k,\varepsilon,\pathgap).\end{cases}
+\]
+The constants do not depend on $G$.
+\end{theorem}
+{\raggedright\noindent Lean: \lean{randomEdgeGraphKLiftSingle}
+(\lean{Architectures/RandomEdges/RandomEdgeSingleStatement.lean}). Versions with a value of $T_2$ filled in:
+\lean{randomEdgeGraphKGapCut} (any $G$), \lean{randomEdgeGraphKGapDeg} (maximum degree at most $q^2$); both have
+$N=O(E\log^2n)$ (\lean{RandomEdgeGraphStatement.lean}).\par}
+
+\begin{theorem}[Expanders]\label{t:exp}
+Let $G$ be connected with maximum degree at most $d$, and suppose every set $A$ of at most $n/2$ sites has at least
+$h|A|$ edges leaving it, $h>0$. Constants may depend on $d$ and $h$.
+\begin{enumerate}
+\item[(a)] Gates on uniformly random edges of $G$ give a strong $k$-design with error $\varepsilon$ after $O(n\log^2n)$
+gates, and after $O(n\log n)$ gates for large $n$.
+\item[(b)] For $d\ge2$ there is a sequence of at most $2d-1$ layers of disjoint edges of $G$, not depending on $q$, $k$
+or $\varepsilon$, whose $R$-fold repetition is a strong $k$-design with error $\varepsilon$ for $R=O(\log^2n)$, and for
+$R=O(\log n)$ when $n$ is large.
+\end{enumerate}
+\end{theorem}
+{\raggedright\noindent Lean: (a) \lean{randomEdgeExpanderKGapAll}
+(\lean{Architectures/Expander/RandomEdgeExpanderStatement.lean}); (b) \lean{expanderKSweepGap}
+(\lean{Architectures/Expander/ExpanderSweepStatement.lean}). Depth $O(\log n)$ for every $n$, with a circuit that
+depends on $k$ and $\varepsilon$, is \lean{expanderKDesignLogGap}; it also assumes Win's criterion for spanning trees of
+small degree (\lean{WinSpanningTree}), which is a hypothesis in Lean.\par}
+
+\begin{theorem}[Complete graph]
+For every $n\ge2$ there is a circuit of depth $O(\log n)$, each layer a set of gates on disjoint pairs of the $n$ sites,
+that is a strong $k$-design with error $\varepsilon$.
+\end{theorem}
+{\raggedright\noindent Lean: \lean{completeKDesignLogGap} (\lean{Architectures/CompleteGraph/CompleteLogStatement.lean}).\par}
+
+\begin{theorem}[Any architecture]\label{t:arb}
+Fix a type of block in which the gates connect all $n$ sites and every gate shares a site with at most $g$ earlier and
+at most $g$ later gates of the block. Suppose that any circuit containing $R_2(\eta)$ disjoint blocks of this type is a
+strong $2$-design with error $\eta$, for every $\eta$. Then any circuit containing
+\[
+(k-1)\bigl(R_2(\eta)+1\bigr)+(k-2)N,\qquad N=O(g^2\log^2n),
+\]
+disjoint blocks of this type, with arbitrary gates between them, is a strong $k$-design with error $\varepsilon$.
+\end{theorem}
+{\raggedright\noindent Lean: \lean{arbWindowsKGapP} (\lean{Lift/StrongKDesign/ArbGapPinchStatement.lean}).\par}
+
+%======================================================================
+\section{Weak $k$-designs}
+
+\begin{theorem}
+Let $k\ge1$.
+\begin{enumerate}
+\item[(a)] $D$-dimensional brickwork is a weak $k$-design with error $\varepsilon\le\frac12$ after $O(\log(n/\varepsilon))$
+sweeps of its $2D$ layers. The constant depends on $D$, $q$, $k$, $\pathgap$.
+\item[(b)] Let each gate act on a random pair drawn from a distribution that gives probability at least $c>0$ to the
+pairs crossing any cut of the sites into two nonempty parts. The circuit is a weak $k$-design with error $\varepsilon$ after
+$\frac{C}{c}\ln\frac{nk\ln q}{\varepsilon^2}$ gates, with $C$ depending on $q$, $k$ and $\pathgap$.
+\end{enumerate}
+\end{theorem}
+{\raggedright\noindent Lean: \lean{weakBrickworkSweepsLogGap} (\lean{Architectures/Brickwork/WeakLogStatement.lean}),
+\lean{weakRandomEdgeCutGap} (\lean{Lift/StrongKDesign/RandomEdge/WeakStatement.lean}). The version of (a) for any
+circuit with enough disjoint blocks as in Theorem~\ref{t:arb} is \lean{weakGSweepLogGapR}
+(\lean{Lift/StrongKDesign/WeakLogRouteStatement.lean}).\par}
+
+\begin{theorem}\label{t:lower}
+Let $k\ge2$. A circuit of $t$ layers of disjoint gates that is a weak $k$-design with error $\varepsilon<1$ has
+$t\ge\bigl(\ln n-c(q,\varepsilon)\bigr)/\bigl(2\ln(q^2+1)\bigr)$, provided $q^n+1\ge2/(1-\varepsilon)$.
+\end{theorem}
+{\raggedright\noindent Lean: \lean{weakDepthNecessary} (\lean{Lift/StrongKDesign/WeakLowerStatement.lean}).\par}
+
+\end{document}

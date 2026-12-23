@@ -1,0 +1,69 @@
+# From strong 2-designs to `k`-designs
+
+Library `StrongKDesign` (srcDir `Designs/Lift`; paths below are relative to `Designs/Lift/StrongKDesign/`). It proves that a circuit which
+is a strong 2-design after some count of gates is a strong `k`-design after about `k` times that count plus `k − 2` middle blocks. The
+statements for specific architectures are in `Designs/Architectures/`; the results are listed in
+[docs/theorems/strong_k_designs.tex](../../docs/theorems/strong_k_designs.tex).
+
+## The argument
+
+Notation: a strong `k`-design error bounds every adaptive experiment with at most `k` queries to `U`, `Uᵀ`, `U†`, `Ū`. A *sector*
+`(p, p')` is the parallel application of `p` copies of `U` and `p'` copies of `Ū`. `θ` is the accuracy asked of a middle block.
+
+1. **2-design blocks.** `Bridge2` turns the measurable-error bounds of `StrongDesign` into the error notions of `Defs` at `k = 2`.
+2. **Middle blocks.** After a sufficiently accurate 2-design block, further gates bring every sector with `p + p' ≤ k` within `θ` of
+   Haar. The quantity followed is the relative entropy to the Haar-twirled state.
+   - *Entropy production.* A stretch of gates lowers the entropy by at least a constant times the sum of the defects of its gates
+     (`Tools/SweepProduction`, `Tools/SweepProductionJS`).
+   - *Ordinary sectors* (`p = 0` or `p' = 0`). The path gap bounds the entropy of a block of sites by the gate defects in it
+     (`Middle/PathBlock`), and blocks are joined with the gluing inequality (`Middle/Gluing`).
+   - *Mixed sectors.* The part of the state in which some forward copy and some conjugate copy are maximally entangled reduces to the
+     sector `(p − 1, p' − 1)`; the rest is handled like the ordinary sectors, using that the 2-design block made the weight of
+     such pairs small (`Tools/MixedPairing`, `Middle/QSector`, `Middle/Pinch`, `Middle/SectorInduction`).
+3. **One more query.** If a circuit starts and ends with a middle block of accuracy `η`, and the rest has strong
+   `(k − 1)`-error `δ`, its strong `k`-error is at most `η + 2δ + 4√(2δ)` (`Recursion`). The input that turns parallel
+   sectors into adaptive experiments is `OneSidedSandwich` (`Hyp`), proved in `Sandwich/`.
+4. **Layout.** `Interval` arranges the circuit as 2-design and middle blocks in alternation, `k − 1` and `k − 2` of them, so that
+   step 3 can be applied `k − 2` times.
+
+The path gap (`Middle/PathGap`) enters only in step 2.
+
+## Which middle count is where
+
+The blocks of sites in step 2 have about `log n` sites in the simplest version, which costs a second factor `log n`.
+
+| Setting | Files | Count of a middle block, fixed `q`, `k`, `ε` |
+|---|---|---|
+| Brickwork | `MiddleConst*`, `Brickwork/`, `Middle/SectorInduction` | `O(log² n)` sweeps |
+| Any circuit with enough connected blocks | `MiddleArb*`, `ArbGapPinch*`, `Middle/Arb*` | `O(log² n)` blocks |
+| Random pairs | `RandomEdge/Annealed/` | `O(n log² n)` gates |
+| Random pairs, large `n` | `Witness/`, `RandomEdge/Witness/` | `O(n log n)` gates |
+| Random edges of any connected graph, large `n` | `Tools/SetChain/`, `Tools/BellDefect/`, `RandomEdge/SingleStatement` (assembled in `Architectures/RandomEdges/`) | `O(E log n)` gates |
+| Sweeps of a bounded-degree expander | `Graph/` | `O(log n)` sweeps for large `n` |
+| Tree of blocks on an expander or the complete graph | `BlockMiddle/`, `Cells/`, `Graph/Expander/` | depth `O(log n)`; error measured in total variation, not entropy |
+
+Several files come in two or three versions of the same statement (`MiddleArb`, `MiddleArbRoute`, `MiddleArbPinch`). `Pinch` has the
+best dependence on `k` and is the one `arbWindowsKGapP` uses; the others hold definitions or lemmas that later files need.
+
+Other parts: `WeakLogCount`, `WeakLogRoute*` (weak designs from the ordinary sectors alone, one logarithm), `WeakLower/` (depth of order
+`log n` is necessary), `LargeQ*` (large local dimension, conditional on `LargeQSandwich`; proof in `Misc/StrongKDesign/`), `Rows/`
+(definitions for blocks with a given expansion).
+
+## Sources
+
+The middle argument follows unpublished notes by Eisert, cited in docstrings as `Notes/strong_designs_lattice_rewrite.pdf` (not in the
+repository), and `Notes/02_12_strong_designs_brickwork_arbitrary.tex`. The one-logarithm count on graphs follows
+`Notes/13_12_single_log_middle_any_graph.tex`.
+
+## Architecture-specific definitions that stay here or in `K2`
+
+General files import them, so they cannot move to `Designs/Architectures/` without splitting Statement files.
+
+| Definitions | File |
+|---|---|
+| expander conditions `MaxDegLe`, `EdgeExpansionGe` | `Graph/ExpanderDefs` |
+| `GraphWin` and the constants `sle*` | `Graph/ExpanderSingleLogStatement`, `Graph/ExpanderSingleLogConst` |
+| uniform edge weight `reW` and the constants `re*` | `RandomEdge/ExpanderStatement` |
+| all-to-all gate law `unifW`, `iidLaw`, constants `ann*`, `wit*` | `RandomEdge/AllToAll{,Annealed,Witness}Statement` |
+| brickwork constants `Nmid`, `etaMid` | `MiddleConst{,Statement}` |
+| `D`-dimensional grid and brickwork | `Designs/K2/StrongDesign/Brickwork/` |

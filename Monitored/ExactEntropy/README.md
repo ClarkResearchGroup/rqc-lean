@@ -21,9 +21,9 @@ All are stated in terms of Mathlib only, in the Statement files below (namespace
 
 | Result | Statement file | Proof |
 |---|---|---|
-| `theorem1` — `\|E S_t − (log d − D(τ))\| ≤ \|p₃\|/p₂ + 3.4 ε² + (1+τ)³ log d / d` | `Statement.lean` | `Misc/ExactEntropy/Proof.lean` (from `Main.main_clean`, `DClosedForm.D_eq`) |
-| `theorem2` — explicit form, with the `τ ≤ d/8` simplification `RHSsimple` | `Statement.lean` | `Misc/ExactEntropy/Proof.lean` (from `Main.main_explicit`) |
-| `theorem3`, `theorem3'`, `theorem4` — second order: exact `g(τ)/d²` coefficient and `(p₃/p₂) φ(τ)` term; explicit remainder for `τ ≤ d/8` (3′); all `τ` (4) | `Statement.lean` | `theorem4`: **`EntropyRates/Proof.lean`**; `theorem3`, `theorem3'`: `Misc/EntropyRates/Theorem3Proof.lean` |
+| `theorem1` — `\|E S_t − (log d − D(τ))\| ≤ \|p₃\|/p₂ + 3.4 ε² + (1+τ)³ log d / d` | `Misc/ExactEntropy/Statement.lean` | `Misc/ExactEntropy/Proof.lean` (from `Main.main_clean`, `DClosedForm.D_eq`) |
+| `theorem2` — explicit form, with the `τ ≤ d/8` simplification `RHSsimple` | `Misc/ExactEntropy/Statement.lean` | `Misc/ExactEntropy/Proof.lean` (from `Main.main_explicit`) |
+| `theorem3`, `theorem3'`, `theorem4` — second order: exact `g(τ)/d²` coefficient and `(p₃/p₂) φ(τ)` term; explicit remainder for `τ ≤ d/8` (3′); all `τ` (4) | `theorem4`: `Statement.lean`; `theorem3`, `theorem3'`: `Misc/ExactEntropy/Statement.lean` | `theorem4`: **`EntropyRates/Proof.lean`**; `theorem3`, `theorem3'`: `Misc/EntropyRates/Theorem3Proof.lean` |
 | `theoremMeanAllTau` — mean for all `τ`, log-free offset `betaOd` | `MeanAllTauStatement.lean` | `MeanAllTauProof.lean` (`LogFree/`) |
 | `theoremVar1`, `theoremVar2` — variance, conditional on `PoincareU'` | `VarianceConditionalStatement.lean` | `Misc/ExactEntropy/VarianceConditionalProof.lean` (`Variance/`) |
 | `theoremVar1_final`, `theoremVar2_final` — the same without the hypothesis | `Misc/ExactEntropy/VarianceUnconditionalStatement.lean` | `Misc/ExactEntropy/VarianceUnconditionalProof.lean`, `Misc/ExactEntropy/PoincareBridge.lean` |
@@ -58,8 +58,8 @@ On the process: `Main.main_clean`, `Main.main_explicit`, `Main.main_explicit_ful
 
 ## Statement (read this first)
 - `Statement.lean` — **imports only Mathlib.** Self-contained definitions of the process, entropy, scalars and `D(τ)` in the closed
-  form `γ + log τ + E₁(τ) − 1 + (1 − e^{−τ})/τ`, and the propositions `Theorem1`, `Theorem2`, `Theorem3`, `Theorem3'`, `Theorem4`
-  (no hypotheses beyond the scalar ones displayed there).
+  form `γ + log τ + E₁(τ) − 1 + (1 − e^{−τ})/τ`, and the proposition `Theorem4`
+  (no hypotheses beyond the scalar ones displayed there). `Theorem1`, `Theorem2`, `Theorem3`, `Theorem3'` are in `Misc/ExactEntropy/Statement.lean`.
 - The other five Statement files in this folder (`ConcLogFreeStatement.lean`, `MeanAllTauStatement.lean`, `Theorem1LimStatement.lean`,
   `Variance{Conditional,LogFree}Statement.lean`) import only `Statement.lean` and one another; they are the audit surface for the table above. The Statement files `Conc{,ThetaFree}Statement.lean` and `Variance{Unconditional,ThetaFree}Statement.lean` are in `Misc/ExactEntropy/`.
 - `Bridge.lean` — the Statement ↔ library bridging lemmas (`pathMeasure_eq`, `S_eq`, `D_eq`, `ε_eq`, `κ_eq`,

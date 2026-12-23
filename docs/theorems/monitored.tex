@@ -16,7 +16,7 @@
 \maketitle
 
 Each statement paraphrases a Lean proposition stated in a Mathlib-only Statement file; the Lean name and file
-follow each theorem (paths relative to \texttt{Monitored/}). All proofs print only
+follow each theorem (paths relative to \texttt{Monitored/}, or to the repository root for \texttt{Misc/...}). All proofs print only
 \texttt{[propext, Classical.choice, Quot.sound]} under \texttt{\#print axioms}.
 
 %======================================================================
@@ -50,7 +50,7 @@ Every theorem in this section assumes $d\ge 16$, $\varepsilon\le 1/33$, $p_2>0$ 
 \;\le\; \frac{|p_3|}{p_2} + 3.4\,\varepsilon^2 + \frac{(1+\tau)^3\log d}{d}.
 \]
 \end{theorem}
-\noindent Lean: \texttt{ExactEntropyStatement.theorem1} (\texttt{ExactEntropy/Statement.lean}).
+\noindent Lean: \texttt{ExactEntropyStatement.theorem1} (\texttt{Misc/ExactEntropy/Statement.lean}).
 An explicit sharper form is \texttt{theorem2}.
 
 \begin{theorem}[Mean entropy, second order, all $\tau$]
@@ -62,7 +62,7 @@ An explicit sharper form is \texttt{theorem2}.
 \end{theorem}
 \noindent Lean: \texttt{ExactEntropyStatement.theorem4} (statement in \texttt{ExactEntropy/Statement.lean},
 proof in \texttt{EntropyRates}). Variants: \texttt{theorem3} (remainder $16\varepsilon^2 + 490(1+\tau)^5/d^3$) and
-\texttt{theorem3'} (explicit remainder for $\tau\le d/8$).
+\texttt{theorem3'} (explicit remainder for $\tau\le d/8$), both in \texttt{Misc/}.
 
 \begin{theorem}[Concentration]
 Let

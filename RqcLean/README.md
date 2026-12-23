@@ -94,7 +94,7 @@ Those files are the audit surface: a reader checks what is proved by reading one
 `hs_eq : hs M = Rqc.hs M := rfl`, `PoincareU'_iff` (`Iff.rfl`), and for the Kraus chain of `Noisy`
 `effStep_eq_krausAdj : effStep K u X = Rqc.krausAdj K (uᴴ * X * u)` (`rfl`). Consequently the *bodies* of `haarU`, `frobSq`, `hs` and
 `PoincareU` must not change, and the core must never import a project or Statement file (the Statement-layer bridge
-`ExactEntropyStatement.poincareU'` therefore lives in `Monitored/ExactEntropy/PoincareBridge.lean`). Do not edit a Statement file
+`ExactEntropyStatement.poincareU'` therefore lives in `Misc/ExactEntropy/PoincareBridge.lean`). Do not edit a Statement file
 without saying so.
 
 **Name traps.** `Rqc.Spectral.psi α X` is the pivot transform (definition); `Rqc.Spherical.alternantPsi α y` is the alternant
@@ -524,12 +524,12 @@ For a finite family `K : ι → M_d(ℂ)` (no trace preservation assumed): `krau
   and `ThetaFree`. Walk-specific material (the walk, the one-step pivot algebra, the Covariance/Coefficient/FirstOrderTerm/AllTau rate notes, the Variance/ThetaFree/LogFree towers) stays in the
   projects. Its Statement files (`Statement.lean`, `*Statement*.lean`) are Mathlib-only and are bridged to the core as in section 2.
   The main theorems use the H-free consequences of `Rqc.HC.harishChandra` (no classical hypotheses); `Rqc.poincareU` is used in
-  `ThetaFree/StepVar.lean` and discharges the Statement-layer hypothesis `PoincareU'` in `Monitored/ExactEntropy/PoincareBridge.lean`.
+  `ThetaFree/StepVar.lean` and discharges the Statement-layer hypothesis `PoincareU'` in `Misc/ExactEntropy/PoincareBridge.lean`.
 - **`Monitored/Noisy/`** (Kraus-family chain `X_s = Φ*(U_s† X_{s-1} U_s)`: Theorems P, P′, N, Born transfer, and Theorem A in
   `Monitored/Noisy/TheoremA/`): 20 of its 34 files import the core; its only import from `ExactEntropy` is the Mathlib-only `Monitored/ExactEntropy/Statement.lean`. The step, the chain and `Ek` of `Monitored/Noisy/Statement.lean` are
   `Rqc.krausAdj`, `Rqc.Chain.chain` and `Rqc.Chain.markovOpPow` (`effStep_eq_krausAdj`, `chain_eq_chain`, `Ek_eq_markovOpPow` in
   `Monitored/Noisy/ExactMomentsProof.lean`), so `integral_chain`, the Markov step, restart and almost-sure nonvanishing come from `Circuit/Chain` and
-  `Channel/{Kraus,EffectChain}`; `Monitored/Noisy/SingleKrausProof.lean` rederives the closed form `Rqc.HaarStep.Ex_trace_sq` of `Channel/HaarStep` from Theorem P for one Kraus operator (`Ex_trace_sq_of_P`). Theorem A uses `Analysis.{Gronwall,Moments,Entropy,Monotone}`, `Haar.{Twirl2,Twirl2Real}`, `Matrix.{Basic,Frame,Loewner,
+  `Channel/{Kraus,EffectChain}`; `Misc/Noisy/SingleKrausProof.lean` rederives the closed form `Rqc.HaarStep.Ex_trace_sq` of `Channel/HaarStep` from Theorem P for one Kraus operator (`Ex_trace_sq_of_P`). Theorem A uses `Analysis.{Gronwall,Moments,Entropy,Monotone}`, `Haar.{Twirl2,Twirl2Real}`, `Matrix.{Basic,Frame,Loewner,
   TracePower}`, with `Channel.Kraus` entering in `Monitored/Noisy/TheoremA/Pathwise.lean`; `Monitored/Noisy/NoiseFloorProof.lean` uses `Analysis.KL`, and
   `Monitored/Noisy/TheoremA/Tools/NoiseBounds.lean` (Kraus noise bounds) sits on `Matrix.{Basic,TracePower}`.
 - **`Misc/PcgLean/`** (perfect-matching ensemble, Theorem 1.1, classical probability on a ring of bits) imports only `Analysis/KL`

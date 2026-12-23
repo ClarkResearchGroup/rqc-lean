@@ -18,8 +18,8 @@ theoremVar3_final}`) uses no module of this library.
 
 | Result | Statement | Proof |
 |---|---|---|
-| `theorem3` — second order: the exact `g(τ)/d²` coefficient and the first-order term `(p₃/p₂) φ(τ)`, all `t ≥ 1`, closed-form `φ` | `ExactEntropy/Statement.lean` | `Misc/EntropyRates/Theorem3Proof.lean` (from `Main.main_eps2_all`) |
-| `theorem3'` — the same with the explicit remainder `R′(τ)/d³` for `τ ≤ d/8` | `ExactEntropy/Statement.lean` | `Misc/EntropyRates/Theorem3Proof.lean` (from `Main.main_eps2_phi`) |
+| `theorem3` — second order: the exact `g(τ)/d²` coefficient and the first-order term `(p₃/p₂) φ(τ)`, all `t ≥ 1`, closed-form `φ` | `Misc/ExactEntropy/Statement.lean` | `Misc/EntropyRates/Theorem3Proof.lean` (from `Main.main_eps2_all`) |
+| `theorem3'` — the same with the explicit remainder `R′(τ)/d³` for `τ ≤ d/8` | `Misc/ExactEntropy/Statement.lean` | `Misc/EntropyRates/Theorem3Proof.lean` (from `Main.main_eps2_phi`) |
 | `theorem4` — second order for all `τ`, remainder `(1+τ)³ log(2+τ)/d³` | `ExactEntropy/Statement.lean` | `Proof.lean` (from `Main.main_eps4_all`) |
 | `theoremConc` — `P(\|S_t − (log d − D(τ))\| ≥ x) ≤ V/(x−β)²` with the moment variance bound | `Misc/ExactEntropy/ConcStatement.lean` | `Misc/EntropyRates/ConcProof.lean` (`theorem4` and `theoremVar2_final`, Chebyshev) |
 | `theoremConc2` — the same with the θ-free variance bound | `Misc/ExactEntropy/ConcThetaFreeStatement.lean` | `Misc/EntropyRates/ConcThetaFreeProof.lean` (`theorem4` and `theoremVar2'_final`) |

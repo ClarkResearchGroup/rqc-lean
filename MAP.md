@@ -12,9 +12,13 @@ The unitary-design work in `Designs/` has three parts: `K2/` (the `k = 2` result
 | `Monitored/` | `ExactEntropy`, `EntropyRates`, `Noisy` |
 | `Designs/K2/` | `BlockEquilibration`, `StrongDesign` (srcDir `Designs/K2`) |
 | `Designs/Lift/` | `StrongKDesign` (srcDir `Designs/Lift`) |
-| `Designs/Architectures/` | `Architectures` (srcDir `Designs`, root `Designs/Architectures.lean`; subfolders `AllToAll/`, `Brickwork/`, `CompleteGraph/`, `Expander/`, `Grid/`, `Matchings/`, `RandomEdges/`, `Star/`, `Tree/`). Many architecture-specific files (grids, random-edge `k = 2` results, all-to-all and expander Statement files) still sit in `K2/` and `Lift/` because general machinery imports them; a later pass will split them |
+| `Designs/Architectures/` | `Architectures` (srcDir `Designs`, root `Designs/Architectures.lean`), one subfolder per architecture: `AllToAll/`, `Brickwork/`, `CompleteGraph/`, `Expander/`, `Grid/`, `Hypercube/`, `Matchings/`, `RandomEdges/`, `Star/`, `Tree/` |
 | `HigherMoment/` | `BrickworkGap`, `BrauerLevels` |
 | `Misc/` | `Misc` (results that are proved but not on the main line, including the former libraries `PcgLean` and `NewEigenvalues`; module names `Misc.<original module>`). Guide: `Misc/README.md` |
+
+Inside `K2/` and `Lift/`, `RandomEdge/` holds what is about random edges, `Brickwork/` what is about brickwork and `Graph/` what is
+about sweeps of a given graph; the rest is general. Some definitions and constants of specific architectures stay in `K2/` or `Lift/`
+because the general machinery imports them; `Designs/Lift/README.md` lists them.
 
 ## The libraries
 
@@ -32,8 +36,8 @@ Projects with their own README describe their layout there.
 | `StrongDesign` | `Designs/K2/StrongDesign/` | Strong additive-error 2-designs: exact reduction to a classical process and depth bounds (general, bounded degree, i.i.d. random edges; the grid bounds are in `Architectures/Grid/`). Guide: its `README.md` | `RqcLean`, `BlockEquilibration` |
 | `BrickworkGap` | `HigherMoment/BrickworkGap/` | Parts of arXiv 2411.13739 (spectral gap of the 1D brickwork): the co-deranged characterization of the Weingarten matrix and supporting lemmas. Guide: its `README.md` | `RqcLean` |
 | `BrauerLevels` | `HigherMoment/BrauerLevels/` | Brauer levels of moment operators: new eigenvalues live on the top level; block-adapted bases. Guide: its `README.md` | `RqcLean`, `BrickworkGap` |
-| `StrongKDesign` | `Designs/Lift/StrongKDesign/` | Strong and weak `k`-designs from strong 2-designs and the path gap: the general lift, plus some architecture-specific statements not yet split off (brickwork is in `Architectures/Brickwork/`) | `RqcLean`, `StrongDesign` |
-| `Architectures` | `Designs/Architectures/<Arch>/` | Corollaries of the `k = 2` results and of the lift for specific architectures: all-to-all, brickwork, complete graph, expanders, grids, matchings, random edges, star. Namespaces are those of the original modules (`StrongKDesign`, `StrongDesign`). Only the audit files and `Misc` import it | `RqcLean`, `StrongDesign`, `StrongKDesign` |
+| `StrongKDesign` | `Designs/Lift/StrongKDesign/` | Strong and weak `k`-designs from strong 2-designs and the path gap. Guide: `Designs/Lift/README.md` | `RqcLean`, `StrongDesign` |
+| `Architectures` | `Designs/Architectures/<Arch>/` | Corollaries of the `k = 2` results and of the lift for specific architectures. Namespaces are those of the original modules (`StrongKDesign`, `StrongDesign`). Only the audit files and `Misc` import it. The tree has its own guide, `Designs/Architectures/Tree/README.md` | `RqcLean`, `StrongDesign`, `StrongKDesign` |
 | `Misc` | `Misc/` | Results that are proved and still compile but are not on the main line: superseded by an asymptotically better result elsewhere, side projects (the perfect-matching ensemble `PcgLean`, `NewEigenvalues`), unfinished parts. Not a default target. Guide: `Misc/README.md` | `RqcLean` and the main-line libraries; nothing imports it |
 
 ## How they relate
@@ -44,8 +48,8 @@ Projects with their own README describe their layout there.
   `Monitored/Noisy/TheoremA/Tools/`), not in the core.
 - **`EntropyRates` is a leaf.** Nothing imports it except `Audit.lean` and `HeadlineAudit.lean`. `Theorem4`, stated in
   `ExactEntropy/Statement.lean`, is proved in it, so checking its axioms needs `import EntropyRates`. The proofs of
-  `Theorem3`, `Theorem3'`, `TheoremConc` and `TheoremConc2` (same Statement file, `Misc/ExactEntropy/ConcStatement.lean`
-  and `Misc/ExactEntropy/ConcThetaFreeStatement.lean`) are in `Misc/EntropyRates/`.
+  `Theorem3`, `Theorem3'`, `TheoremConc` and `TheoremConc2` are in `Misc/EntropyRates/`, their statements in
+  `Misc/ExactEntropy/`.
 - **Statement files are the audit surface.** A project states its headline theorems in `*Statement*.lean` files that
   import only Mathlib (or other Statement files) and define every object from scratch, so a reader checks what is
   proved by reading Mathlib-only files and running `#print axioms`. The proofs bridge to the core, mostly by `rfl`
@@ -59,10 +63,10 @@ checks live in audit files:
 
 - `RqcLean/Audit.lean` (the core), printed by `lake build RqcLean`;
 - `Audit.lean` at the root (project theorems), `lake build Audit`;
-- `HeadlineAudit.lean` at the root (the headline theorems of the original projects that remain on the main line: 35 `#print axioms` lines), `lake build HeadlineAudit`;
+- `HeadlineAudit.lean` at the root (a selection of headline theorems), `lake build HeadlineAudit`;
   its output must match `HeadlineAudit.expected`;
 - `Designs/K2/BlockEquilibrationAudit.lean`, `lake build BlockEquilibrationAudit`;
-- `MiscAudit.lean` at the root (the results in `Misc/`: 236 `#print axioms` lines, among them those of the moved parts of `Audit.lean`, `HeadlineAudit.lean` and `BlockEquilibrationAudit.lean`), `lake build MiscAudit`.
+- `MiscAudit.lean` at the root (the results in `Misc/`), `lake build MiscAudit`.
 
 To check a theorem without editing the repository, write a scratch file outside the repo and run
 `lake env lean Check.lean`:
@@ -79,5 +83,6 @@ import Misc.PcgLean
 
 ## Further reading
 
-`INVENTORY.md` (inventory, follow-up work, open decisions), `docs/RENAMES.md` (old and new module paths after the
-restructuring of 2026-10-24), `CLAUDE.md` (working notes for agents: build status, conventions, rules).
+`INVENTORY.md` (open work and choices made on purpose), `docs/theorems/` (natural-language statements), `docs/RENAMES.md` (old and new
+module paths), `CLAUDE.md` (rules and build instructions for agents). `Notes/` holds dated research notes and plans; they are not kept
+up to date, and `Notes/archive/` holds the ones that are only a record.
