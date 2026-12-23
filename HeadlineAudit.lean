@@ -53,23 +53,37 @@ the diff must be empty (the output must match `HeadlineAudit.expected`).
 #print axioms StrongKDesign.expanderGraphKGapS
 #print axioms StrongKDesign.expanderGraphKGapAll
 #print axioms StrongKDesign.randomEdgeMatchedLog
+#print axioms StrongKDesign.randomEdgeMatchedLogConst
 #print axioms StrongKDesign.randomEdgeExpansion
+#print axioms StrongKDesign.randomEdgeExpansionConst
 #print axioms StrongKDesign.randomEdgeExpansionDeg
+#print axioms StrongKDesign.randomEdgeExpansionDegConst
 #print axioms StrongKDesign.randomEdgeAllToAll
+#print axioms StrongKDesign.randomEdgeAllToAllConst
 #print axioms StrongKDesign.randomEdgeStar
+#print axioms StrongKDesign.randomEdgeStarConst
 #print axioms StrongKDesign.randomEdgeDiam
+#print axioms StrongKDesign.randomEdgeDiamConst
 #print axioms StrongKDesign.randomEdgeMatchedExpanderEx
+#print axioms StrongKDesign.randomEdgeMatchedExpanderExConst
 example : StrongKDesign.BrickworkKDepthGap := StrongKDesign.brickworkKDepthGap
 example : StrongKDesign.BrickworkKSweepsGap := StrongKDesign.brickworkKSweepsGap
 example : StrongKDesign.ArbWindowsKGapP := StrongKDesign.arbWindowsKGapP
 example : StrongKDesign.ExpanderGraphKGapS := StrongKDesign.expanderGraphKGapS
 example : StrongKDesign.ExpanderGraphKGapAll := StrongKDesign.expanderGraphKGapAll
+example : StrongKDesign.RandomEdgeMatchedLogConst := StrongKDesign.randomEdgeMatchedLogConst
 example : StrongKDesign.RandomEdgeExpansion := StrongKDesign.randomEdgeExpansion
+example : StrongKDesign.RandomEdgeExpansionConst := StrongKDesign.randomEdgeExpansionConst
 example : StrongKDesign.RandomEdgeExpansionDeg := StrongKDesign.randomEdgeExpansionDeg
+example : StrongKDesign.RandomEdgeExpansionDegConst := StrongKDesign.randomEdgeExpansionDegConst
 example : StrongKDesign.RandomEdgeAllToAll := StrongKDesign.randomEdgeAllToAll
+example : StrongKDesign.RandomEdgeAllToAllConst := StrongKDesign.randomEdgeAllToAllConst
 example : StrongKDesign.RandomEdgeStar := StrongKDesign.randomEdgeStar
+example : StrongKDesign.RandomEdgeStarConst := StrongKDesign.randomEdgeStarConst
 example : StrongKDesign.RandomEdgeDiam := StrongKDesign.randomEdgeDiam
+example : StrongKDesign.RandomEdgeDiamConst := StrongKDesign.randomEdgeDiamConst
 example : StrongKDesign.RandomEdgeMatchedExpanderEx := StrongKDesign.randomEdgeMatchedExpanderEx
+example : StrongKDesign.RandomEdgeMatchedExpanderExConst := StrongKDesign.randomEdgeMatchedExpanderExConst
 -- statements of headline theorems (types), to diff before/after
 #check @ExactEntropyStatement.theorem1Lim
 #check @NoisyA.theoremA_b

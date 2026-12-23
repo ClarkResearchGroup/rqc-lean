@@ -46,8 +46,8 @@ best dependence on `k` and is the one `arbWindowsKGapP` uses; the others hold de
 
 Random edges have one proof route. `randomEdgeMatchedLog` turns a strong 2-design count `T₂` into a strong `k`-design count
 `C(q, k) (T₂ + (E/c) log n)` with the same error on both sides, using the lower bounds on `T₂` in `RandomEdge/Matched/`. The gate counts for
-all-to-all circuits, stars, expanders and bounded-degree graphs insert a known `T₂` (`Architectures/RandomEdges/Depth`). Older routes with
-explicit constants are in `Misc/`.
+all-to-all circuits, stars, expanders and bounded-degree graphs insert a known `T₂` (`Architectures/RandomEdges/Depth`). The constants
+are defined in `RandomEdge/MatchedLog/ConstStatement`; the theorems with the suffix `Const` state them. Older routes are in `Misc/`.
 
 Other parts: `WeakLogCount`, `WeakLogRoute*` (weak designs from the ordinary sectors alone, one logarithm), `WeakLower/` (depth of order
 `log n` is necessary), `LargeQ*` (large local dimension, conditional on `LargeQSandwich`; proof in `Misc/StrongKDesign/`), `Rows/`

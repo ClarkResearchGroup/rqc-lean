@@ -11,24 +11,26 @@ import StrongKDesign.RandomEdge.MatchedLog.TwoSites
 /-!
 # Matched reduction with an additive `log n` for random edges of any connected graph: proofs
 
-Proofs of the two propositions of `StrongKDesign/RandomEdge/MatchedLog/Statement.lean`. The only non-arithmetic
+Proofs of the propositions of `StrongKDesign/RandomEdge/MatchedLog/Statement.lean`. The only non-arithmetic
 assumption is `0 < pathGap q k`, which is part of the statements.
 
 ## Main results
 
 * `ml_qblk`: on inputs without global pairs, a seed of accuracy `η`, the growth step and the entropy decay give error
   `3 δ` on states and effects.
-* `exists_matchedLog_middle`: `T ≥ C (T₂ + (E/c) (log n + log (1/θ)))` gates have parallel error at most
+* `matchedLog_middle`: `T ≥ mlMidC q k Δ · (T₂ + (E/c) (log n + log (1/θ)))` gates have parallel error at most
   `kTheta 136 θ k` in every sector `p + p' ≤ k`, if `T₂` gates have `(1, 1)`-error at most `θ ≤ 1/4`.
 * **`randomEdgeMatchedLog : RandomEdgeMatchedLog`**: `T ≥ C (T₂ + (E/c) log n)` gates have strong `k`-error at most
   `θ` if `T₂` gates have strong 2-error at most `θ ≤ 1/4`, with `C` depending on `q` and `k` only.
 * **`randomEdgeMatchedDegAny : RandomEdgeMatchedDegAny`**: `T ≥ C T₂` gates suffice at maximum degree at most `D`, with
   `C` depending on `q`, `k` and `D` only.
+* **`randomEdgeMatchedLogConst`, `randomEdgeMatchedDegAnyConst`**: the same with the explicit constants `matchedLogC q k`
+  and `matchedDegC q k D`. The two theorems above are deduced from them.
 
 ## Proof
 
 The seed makes the law of the Bell pattern of every label close to a product law (`patClose_annChanW`). The filter
-(`exists_flat_state`) replaces the seeded state by a close state whose Bell weights decay geometrically in the size of
+(`flat_state`) replaces the seeded state by a close state whose Bell weights decay geometrically in the size of
 the region. For this state the growth step (`bellK_annChanW_cap_of_weight`) and the entropy decay (`qsec_cut_of_cap`)
 apply. `aFwdLe_of_blocks` combines the sectors. Systems with `n = O(log (1/θ))` are covered by the spectral gap
 (`aFwdLe_smallN_of_le`). The term `(E/c) log (1/θ)` is at most `24 T₂` by the cut bound.
@@ -106,23 +108,31 @@ theorem ml_qblk (hq : 2 ≤ q) (hk : 2 ≤ k) (hΔ : 0 < Δ) (hgap : PathGapGe q
   rw [abs_le] at h1 h2 h3 ⊢
   constructor <;> linarith [h1.1, h1.2, h2.1, h2.2, h3.1, h3.2]
 
-/-- **The middle at the accuracy of the ladder.** There is a constant `C`, depending on `q`, `k` and the path gap only,
-such that `T ≥ C (T₂ + (E/c) (log n + log (1/θ)))` gates have parallel error at most `kTheta 136 θ k` in every sector
-`p + p' ≤ k`, if `T₂` gates have `(1, 1)`-error at most `θ ≤ 1/4`. -/
-theorem exists_matchedLog_middle (hq : 2 ≤ q) (hk : 2 ≤ k) (hΔ : 0 < Δ) (hgap : PathGapGe q k Δ) :
-    ∃ C : ℝ, 0 < C ∧ ∀ (n c : ℕ) (θ : ℝ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (T₂ T : ℕ),
+/-- **The middle at the accuracy of the ladder.** `T ≥ mlMidC q k Δ · (T₂ + (E/c) (log n + log (1/θ)))` gates have
+parallel error at most `kTheta 136 θ k` in every sector `p + p' ≤ k`, if `T₂` gates have `(1, 1)`-error at most
+`θ ≤ 1/4`. The constant is positive. -/
+theorem matchedLog_middle (hq : 2 ≤ q) (hk : 2 ≤ k) (hΔ : 0 < Δ) (hgap : PathGapGe q k Δ) :
+    0 < mlMidC q k Δ ∧ ∀ (n c : ℕ) (θ : ℝ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (T₂ T : ℕ),
       2 ≤ n → 0 < θ → θ ≤ 1 / 4 → G.Connected → G.IsEdgeConnected c → 1 ≤ c → c ≤ reE G →
       ParErrLe (iidLawW n q (reW G) T₂) 1 1 θ →
-      C * ((T₂ : ℝ) + (reE G : ℝ) / c * (Real.log n + Real.log (1 / θ))) ≤ T →
+      mlMidC q k Δ * ((T₂ : ℝ) + (reE G : ℝ) / c * (Real.log n + Real.log (1 / θ))) ≤ T →
       AFwdLe (iidLawW n q (reW G) T) k (kTheta 136 θ k) := by
-  obtain ⟨κ, C₀, c₀, m, hκ0, hκ1, hC₀, hc₀, hflat⟩ := exists_flat_state q k hq
-  obtain ⟨A, hA, hcount⟩ := ml_count_exists hq hk hΔ hκ0 hκ1 hC₀
+  obtain ⟨hκ0, hκ1, hflat⟩ := flat_state q k hq hk
+  have hC₀ : (1 : ℝ) ≤ 9 := by norm_num
+  obtain ⟨hA, hcount⟩ := ml_count hq hk hΔ hκ0 hκ1 hC₀
+  set κ := mlKap q k with hκ
+  set A := mlA q k Δ κ 9 with hAdef
+  set m := mlExp k with hm
+  have hm0 : m ≠ 0 := pow_ne_zero _ two_ne_zero
   have hM1 := mlM_ge_one k
   have hKa := maK_ge_one k
   -- the seed accuracy `c₁ δ^m`
-  set c₁ : ℝ := min c₀ (1 / 2) with hc₁
-  have hc₁0 : 0 < c₁ := lt_min hc₀ (by norm_num)
-  have hc₁1 : c₁ ≤ 1 / 2 := min_le_right _ _
+  set c₁ : ℝ := (1 / 64) ^ m with hc₁
+  have hc₁0 : 0 < c₁ := by positivity
+  have hc₁1 : c₁ ≤ 1 / 2 := (pow_le_of_le_one (by norm_num) (by norm_num) hm0).trans (by norm_num)
+  have hc₁l : Real.log (1 / c₁) = m * Real.log 64 := by
+    rw [hc₁, _root_.one_div_pow, one_div_one_div, Real.log_pow]
+  clear_value c₁
   have hlc : 0 ≤ Real.log (1 / c₁) := Real.log_nonneg (by rw [le_div_iff₀ hc₁0]; linarith)
   set M := mlM k
   set M₂ : ℝ := Real.log (1 / c₁) + m * M with hM₂
@@ -141,7 +151,12 @@ theorem exists_matchedLog_middle (hq : 2 ≤ q) (hk : 2 ≤ k) (hΔ : 0 < Δ) (h
   have hC20 : 0 ≤ C2 := by positivity
   have hC30 : 0 ≤ C3 := by positivity
   have hC40 : 0 ≤ C4 := by positivity
-  refine ⟨C1 + C2 + C3 + C4, by positivity, ?_⟩
+  have hC : mlMidC q k Δ = C1 + C2 + C3 + C4 := by
+    have e : M₂ = m * (Real.log 64 + M) := by rw [hM₂, hc₁l]; ring
+    rw [hC1, e]
+    rfl
+  rw [hC]
+  refine ⟨by positivity, ?_⟩
   intro n c θ G _ T₂ T hn hθ hθ4 hconn hc hc1 hcE hS hT
   have hw0 := reW_nonneg G
   have hw1 := sum_reW (G := G) (reE_pos hn hconn)
@@ -175,7 +190,7 @@ theorem exists_matchedLog_middle (hq : 2 ≤ q) (hk : 2 ≤ k) (hΔ : 0 < Δ) (h
   obtain ⟨hcL, hcK, hcT⟩ := hcount n (reE G) c δ hn hc1 hcE hδ0 hδ1
   have hT' : (C1 + C2 + C3) * (T₂ + S) + C4 * (T₂ + S) ≤ T := by linarith
   have hTS : 0 ≤ (T₂ : ℝ) + S := by linarith
-  by_cases hbig : rsL n q k Δ δ ≤ n ∧ mlK q κ C₀ (rsL n q k Δ δ) ≤ n
+  by_cases hbig : rsL n q k Δ δ ≤ n ∧ mlK q κ 9 (rsL n q k Δ δ) ≤ n
   · obtain ⟨hL, hK⟩ := hbig
     -- the seed
     have hδp : 0 < δ ^ m := pow_pos hδ0 m
@@ -201,7 +216,7 @@ theorem exists_matchedLog_middle (hq : 2 ≤ q) (hk : 2 ≤ k) (hΔ : 0 < Δ) (h
     have hseed : ParErrLe (iidLawW n q (reW G) (R * T₂)) 1 1 (c₁ * δ ^ m) :=
       parErrLe_mono (parErrLe_iidLawW_iterate hw0 hw1 hS (one_le_maReps hθ hθ4 hη0 hη1) le_rfl)
         (maReps_spec hθ hθ4 hη0 le_rfl)
-    set T₀ := mlT0 q (reE G) c (mlK q κ C₀ (rsL n q k Δ δ)) (rsL n q k Δ δ)
+    set T₀ := mlT0 q (reE G) c (mlK q κ 9 (rsL n q k Δ δ)) (rsL n q k Δ δ)
     set N₀ := rcN0 n q k (reE G) c Δ δ
     set s := mlS Δ (reE G) c δ
     have hs : (s : ℝ) ≤ 4 / Δ ^ 2 * (W * (M * X)) + 1 := ml_gap_steps_le hΔ hc1 hcE (by positivity) hδM
@@ -242,8 +257,7 @@ theorem exists_matchedLog_middle (hq : 2 ≤ q) (hk : 2 ≤ k) (hΔ : 0 < Δ) (h
     · intro r r' hrk α _ _ ρ hρ hQ M' hM' hM1'
       refine ml_qblk hq hk hΔ hgap hn hconn hc hδ0 hκ0 hκ1 hC₀ (by omega) (fun σ hσ hp => ?_) hseed hL hK
         (mlK_spec hq hκ0 hκ1 hC₀ _) (Nat.le_ceil _) (le_max_left _ _) hρ hQ hM' hM1'
-      exact hflat (by omega) hδ0 (by linarith) hσ
-        (hp.mono (mul_le_mul_of_nonneg_right (min_le_left _ _) hδp.le))
+      exact hflat (by omega) hδ0 (by linarith) hσ hp
   · -- few sites
     have hn0 : (0 : ℝ) < n := by exact_mod_cast (by omega : 0 < n)
     have hsmall : (n : ℝ) ≤ A * (Real.log n + Real.log (1 / δ)) := by
@@ -269,13 +283,19 @@ theorem exists_matchedLog_middle (hq : 2 ≤ q) (hk : 2 ≤ k) (hΔ : 0 < Δ) (h
     rw [hC4]
     linarith
 
-/-- **Matched reduction with an additive `log n`, random edges of any connected graph.** -/
-theorem randomEdgeMatchedLog : RandomEdgeMatchedLog := by
-  intro q k hq hk hΔ
-  obtain ⟨C, hC, hmid⟩ := exists_matchedLog_middle hq (by omega : 2 ≤ k) hΔ (pathGapGe_pathGap q k)
+theorem matchedLogC_pos (hq : 2 ≤ q) (hk : 2 ≤ k) (hΔ : 0 < pathGap q k) : 0 < matchedLogC q k := by
+  have h := (matchedLog_middle hq hk hΔ (pathGapGe_pathGap q k)).1
+  have hk0 : (0 : ℝ) < k := by exact_mod_cast (by omega : 0 < k)
+  unfold matchedLogC
+  positivity
+
+/-- **Matched reduction with an additive `log n`, random edges of any connected graph, explicit constant.** -/
+theorem randomEdgeMatchedLogConst : RandomEdgeMatchedLogConst := by
+  intro q k hq hk hΔ n c θ G _ T₂ T hn hθ hθ4 hconn hc hS hT
+  obtain ⟨hC, hmid⟩ := matchedLog_middle hq (by omega : 2 ≤ k) hΔ (pathGapGe_pathGap q k)
+  unfold matchedLogC at hT
+  set C := mlMidC q k (pathGap q k)
   have hk3 : (3 : ℝ) ≤ k := by exact_mod_cast hk
-  refine ⟨k * (11 * 2 ^ k + 25 * (C + 1)), by positivity, ?_⟩
-  intro n c θ G _ T₂ T hn hθ hθ4 hconn hc hS hT
   obtain ⟨hc1, hcE, -⟩ := hc.bounds hconn
   have hw0 := reW_nonneg G
   have hw1 := sum_reW (G := G) (reE_pos hn hconn)
@@ -345,8 +365,23 @@ theorem randomEdgeMatchedLog : RandomEdgeMatchedLog := by
         linarith
       exact_mod_cast h
 
+/-- **Matched reduction with an additive `log n`, random edges of any connected graph.** -/
+theorem randomEdgeMatchedLog : RandomEdgeMatchedLog := fun q k hq hk hΔ =>
+  ⟨matchedLogC q k, matchedLogC_pos hq (by omega) hΔ, randomEdgeMatchedLogConst q k hq hk hΔ⟩
+
+/-- **Matched reduction at any bounded degree, explicit constant.** -/
+theorem randomEdgeMatchedDegAnyConst : RandomEdgeMatchedDegAnyConst := by
+  intro q k D hq hk hΔ n θ G _ T₂ T hn hθ hθ4 hconn hD hS hT
+  obtain ⟨c, hc⟩ := me_exists_minCut (G := G) hn
+  refine randomEdgeMatchedLogConst q k hq hk hΔ n c θ G T₂ T hn hθ hθ4 hconn hc hS (le_trans ?_ hT)
+  rw [matchedDegC, mul_assoc]
+  refine mul_le_mul_of_nonneg_left ?_ (matchedLogC_pos hq (by omega) hΔ).le
+  linarith [ml_div_mul_log_le hq hn hconn hc hD hθ hθ4 hS]
+
 /-- **Matched reduction at any bounded degree.** -/
-theorem randomEdgeMatchedDegAny : RandomEdgeMatchedDegAny := randomEdgeMatchedLog.degAny
+theorem randomEdgeMatchedDegAny : RandomEdgeMatchedDegAny := fun q k D hq hk hΔ =>
+  ⟨matchedDegC q k D, mul_pos (matchedLogC_pos hq (by omega) hΔ) (by positivity),
+    randomEdgeMatchedDegAnyConst q k D hq hk hΔ⟩
 
 end StrongKDesign
 

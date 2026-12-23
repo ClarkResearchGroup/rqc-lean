@@ -10,18 +10,18 @@ Proofs of the propositions of `Architectures/RandomEdges/DepthStatement.lean`.
 
 ## Main results
 
-* `exists_forward_quarter`: `K (E/h) (log n + 1)` random edges have forward `k`-error at most `1/4`, with `K` depending
-  on `q` and `k` only.
+* `forward_quarter`: `forwardQuarterC q k · (E/h) (log n + 1)` random edges have forward `k`-error at most `1/4`.
 * **`randomEdgeExpansion : RandomEdgeExpansion`**: `T ≥ C (E/h) log (n/ε)` gates give strong `k`-error at most `ε`.
 * `randomEdgeExpansionDeg`, `randomEdgeAllToAll`, `randomEdgeStar`: the corollaries for bounded degree, all-to-all
   circuits and the star.
 * `randomEdgeDiam : RandomEdgeDiam`: `T ≥ C E (diam G + log (1/ε))` on connected graphs of maximum degree at most `q²`.
+* Each of the five theorems has a version with the suffix `Const`, with an explicit constant, from which it is deduced.
 
 ## Proof
 
 Edge expansion at least `h` makes every cut have at least `h` edges, so `E/c ≤ E/h` for the edge connectivity `c`. The
 strong 2-design count at accuracy `θ` is `O((E/h) log (n/θ))` (`k2_iidLawW_reW`, `ex_reT2_le`). The reduction from `k`
-to `2` (`randomEdgeMatchedLog`) adds `(E/c) log n` and a constant factor. For `ε > 1/4` it is used at accuracy `1/4`.
+to `2` (`randomEdgeMatchedLogConst`) adds `(E/c) log n` and a constant factor. For `ε > 1/4` it is used at accuracy `1/4`.
 -/
 
 noncomputable section
@@ -33,10 +33,6 @@ open StrongDesign
 variable {n q k d : ℕ} {h : ℝ}
 
 /-! ## Counting -/
-
-/-- The factor of the strong 2-design count in `ex_reT2_le`. -/
-def exSeedC (q : ℕ) : ℝ :=
-  5 * (((3 * (q : ℝ) ^ 2 + 1) / ((q : ℝ) ^ 2 - 1)) ^ 2 + 4 * (((q : ℝ) + 1) / ((q : ℝ) - 1)) ^ 2) + 1
 
 theorem one_le_exSeedC (q : ℕ) : 1 ≤ exSeedC q := by
   unfold exSeedC
@@ -106,14 +102,17 @@ theorem ex_log_le (hn : 2 ≤ n) {ε : ℝ} (hε : 0 < ε) (hε1 : ε ≤ 1) :
 
 /-! ## The forward error at accuracy `1/4` -/
 
-/-- **Forward error `1/4` on a graph with edge expansion at least `h`**: `K (E/h) (log n + 1)` gates, with `K`
-depending on `q` and `k` only. -/
-theorem exists_forward_quarter (hq : 2 ≤ q) (hk : 2 ≤ k) : ∃ K : ℝ, 1 ≤ K ∧
+/-- **Forward error `1/4` on a graph with edge expansion at least `h`**: `forwardQuarterC q k · (E/h) (log n + 1)`
+gates. -/
+theorem forward_quarter (hq : 2 ≤ q) (hk : 2 ≤ k) : 1 ≤ forwardQuarterC q k ∧
     ∀ (n : ℕ) (h : ℝ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj], 2 ≤ n → 0 < h → EdgeExpansionGe G h →
-      ∃ T₁ : ℕ, (T₁ : ℝ) ≤ K * ((reE G : ℝ) / h * (Real.log n + 1)) ∧ AFwdLe (iidLawW n q (reW G) T₁) k (1 / 4) := by
-  obtain ⟨C, hC, hmid⟩ := exists_matchedLog_middle hq hk (pathGap_pos hq (by omega)) (pathGapGe_pathGap q k)
+      ∃ T₁ : ℕ, (T₁ : ℝ) ≤ forwardQuarterC q k * ((reE G : ℝ) / h * (Real.log n + 1)) ∧
+        AFwdLe (iidLawW n q (reW G) T₁) k (1 / 4) := by
+  obtain ⟨hC, hmid⟩ := matchedLog_middle hq hk (pathGap_pos hq (by omega)) (pathGapGe_pathGap q k)
+  unfold forwardQuarterC
+  set C := mlMidC q k (pathGap q k)
   have hs := one_le_exSeedC q
-  refine ⟨C * (3 * exSeedC q + 2) + 1, by nlinarith, ?_⟩
+  refine ⟨by nlinarith, ?_⟩
   intro n h G _ hn hh hexp
   have hconn := me_connected hn hh hexp
   obtain ⟨c, hc⟩ := me_exists_minCut (G := G) hn
@@ -150,15 +149,28 @@ theorem exists_forward_quarter (hq : 2 ≤ q) (hk : 2 ≤ k) : ∃ K : ℝ, 1 �
       (hT.trans (Nat.le_ceil _))
     exact fun p p' hp => parErrLe_mono (h4 p p' hp) (kTheta_le_self (by norm_num) le_rfl k)
 
+/-- `forward_quarter` with an unspecified constant. -/
+theorem exists_forward_quarter (hq : 2 ≤ q) (hk : 2 ≤ k) : ∃ K : ℝ, 1 ≤ K ∧
+    ∀ (n : ℕ) (h : ℝ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj], 2 ≤ n → 0 < h → EdgeExpansionGe G h →
+      ∃ T₁ : ℕ, (T₁ : ℝ) ≤ K * ((reE G : ℝ) / h * (Real.log n + 1)) ∧ AFwdLe (iidLawW n q (reW G) T₁) k (1 / 4) :=
+  ⟨forwardQuarterC q k, forward_quarter hq hk⟩
+
 /-! ## The headline -/
 
-/-- **Strong `k`-designs from random edges of a graph with edge expansion at least `h`.** -/
-theorem randomEdgeExpansion : RandomEdgeExpansion := by
-  intro q k hq hk
-  obtain ⟨C, hC, hred⟩ := randomEdgeMatchedLog q k hq hk (pathGap_pos hq (by omega))
+theorem randomEdgeC_pos (hq : 2 ≤ q) (hk : 2 ≤ k) : 0 < randomEdgeC q k := by
+  have hC := matchedLogC_pos hq hk (pathGap_pos hq (by omega))
   have hs := one_le_exSeedC q
-  refine ⟨C * (5 * exSeedC q + 1), by positivity, ?_⟩
-  intro n h ε G _ T hn hh hexp hε hε1 hT
+  unfold randomEdgeC
+  positivity
+
+/-- **Strong `k`-designs from random edges of a graph with edge expansion at least `h`.** Explicit constant. -/
+theorem randomEdgeExpansionConst : RandomEdgeExpansionConst := by
+  intro q k hq hk n h ε G _ T hn hh hexp hε hε1 hT
+  have hC := matchedLogC_pos hq (by omega : 2 ≤ k) (pathGap_pos hq (by omega))
+  have hred := randomEdgeMatchedLogConst q k hq hk (pathGap_pos hq (by omega))
+  have hs := one_le_exSeedC q
+  unfold randomEdgeC at hT
+  set C := matchedLogC q k
   have hconn := me_connected hn hh hexp
   obtain ⟨c, hc⟩ := me_exists_minCut (G := G) hn
   obtain ⟨-, hhE, hW⟩ := ex_cut_bounds hn hh hexp hc
@@ -180,6 +192,10 @@ theorem randomEdgeExpansion : RandomEdgeExpansion := by
   refine mul_le_mul_of_nonneg_left ?_ hC.le
   linarith
 
+/-- **Strong `k`-designs from random edges of a graph with edge expansion at least `h`.** -/
+theorem randomEdgeExpansion : RandomEdgeExpansion := fun q k hq hk =>
+  ⟨randomEdgeC q k, randomEdgeC_pos hq (by omega), randomEdgeExpansionConst q k hq hk⟩
+
 /-! ## Corollaries -/
 
 /-- A graph of maximum degree at most `d` has at most `d n / 2` edges. -/
@@ -192,12 +208,11 @@ theorem two_mul_reE_le {G : SimpleGraph (Fin n)} [DecidableRel G.Adj] (hdeg : Ma
   ext w
   simp
 
-/-- **Random edges of a graph of maximum degree at most `d` and edge expansion at least `h`.** -/
-theorem randomEdgeExpansionDeg : RandomEdgeExpansionDeg := by
-  intro q k hq hk
-  obtain ⟨C, hC, H⟩ := randomEdgeExpansion q k hq hk
-  refine ⟨C, hC, ?_⟩
-  intro n d h ε G _ T hn hh hdeg hexp hε hε1 hT
+/-- **Random edges of a graph of maximum degree at most `d` and edge expansion at least `h`.** Explicit constant. -/
+theorem randomEdgeExpansionDegConst : RandomEdgeExpansionDegConst := by
+  intro q k hq hk n d h ε G _ T hn hh hdeg hexp hε hε1 hT
+  have hC := randomEdgeC_pos hq (by omega : 2 ≤ k)
+  have H := randomEdgeExpansionConst q k hq hk
   refine H n h ε G T hn hh hexp hε hε1 (le_trans (mul_le_mul_of_nonneg_left ?_ hC.le) hT)
   have hn1 : (1 : ℝ) ≤ n := by exact_mod_cast (by omega : 1 ≤ n)
   have hL : 0 ≤ Real.log (n / ε) := Real.log_nonneg (by rw [le_div_iff₀ hε]; linarith)
@@ -211,12 +226,15 @@ theorem randomEdgeExpansionDeg : RandomEdgeExpansionDeg := by
         mul_le_mul_of_nonneg_right (div_le_div_of_nonneg_right h1 hh.le) hL
     _ = d / h * (n * Real.log (n / ε)) := by ring
 
-/-- **All-to-all random circuits.** -/
-theorem randomEdgeAllToAll : RandomEdgeAllToAll := by
-  intro q k hq hk
-  obtain ⟨C, hC, H⟩ := randomEdgeExpansionDeg q k hq hk
-  refine ⟨C * 2, by positivity, ?_⟩
-  intro n ε T hn hε hε1 hT
+/-- **Random edges of a graph of maximum degree at most `d` and edge expansion at least `h`.** -/
+theorem randomEdgeExpansionDeg : RandomEdgeExpansionDeg := fun q k hq hk =>
+  ⟨randomEdgeC q k, randomEdgeC_pos hq (by omega), randomEdgeExpansionDegConst q k hq hk⟩
+
+/-- **All-to-all random circuits.** Explicit constant. -/
+theorem randomEdgeAllToAllConst : RandomEdgeAllToAllConst := by
+  intro q k hq hk n ε T hn hε hε1 hT
+  have hC := randomEdgeC_pos hq (by omega : 2 ≤ k)
+  have H := randomEdgeExpansionDegConst q k hq hk
   have hn0 : (0 : ℝ) < n := by exact_mod_cast (by omega : 0 < n)
   have hn1 : (1 : ℝ) ≤ n := by exact_mod_cast (by omega : 1 ≤ n)
   have hL : 0 ≤ Real.log (n / ε) := Real.log_nonneg (by rw [le_div_iff₀ hε]; linarith)
@@ -226,6 +244,10 @@ theorem randomEdgeAllToAll : RandomEdgeAllToAll := by
   refine mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right ?_ (by positivity)) hC.le
   rw [div_le_iff₀ (by positivity)]
   exact me_top_ratio hn
+
+/-- **All-to-all random circuits.** -/
+theorem randomEdgeAllToAll : RandomEdgeAllToAll := fun q k hq hk =>
+  ⟨randomEdgeC q k * 2, mul_pos (randomEdgeC_pos hq (by omega)) two_pos, randomEdgeAllToAllConst q k hq hk⟩
 
 /-! ## The star -/
 
@@ -311,12 +333,11 @@ theorem starGraph_expansion (c : Fin n) : EdgeExpansionGe (starGraph c) 1 := by
     · intro x _ y _ h
       exact (Prod.mk.inj h).1
 
-/-- **Random edges of a star.** -/
-theorem randomEdgeStar : RandomEdgeStar := by
-  intro q k hq hk
-  obtain ⟨C, hC, H⟩ := randomEdgeExpansion q k hq hk
-  refine ⟨C, hC, ?_⟩
-  intro n c ε T hn hε hε1 hT
+/-- **Random edges of a star.** Explicit constant. -/
+theorem randomEdgeStarConst : RandomEdgeStarConst := by
+  intro q k hq hk n c ε T hn hε hε1 hT
+  have hC := randomEdgeC_pos hq (by omega : 2 ≤ k)
+  have H := randomEdgeExpansionConst q k hq hk
   have hn1 : (1 : ℝ) ≤ n := by exact_mod_cast (by omega : 1 ≤ n)
   have hL : 0 ≤ Real.log (n / ε) := Real.log_nonneg (by rw [le_div_iff₀ hε]; linarith)
   refine H n 1 ε (starGraph c) T hn one_pos (starGraph_expansion c) hε hε1 (le_trans ?_ hT)
@@ -324,16 +345,28 @@ theorem randomEdgeStar : RandomEdgeStar := by
   rw [div_one, reE_starGraph]
   exact_mod_cast Nat.sub_le n 1
 
+/-- **Random edges of a star.** -/
+theorem randomEdgeStar : RandomEdgeStar := fun q k hq hk =>
+  ⟨randomEdgeC q k, randomEdgeC_pos hq (by omega), randomEdgeStarConst q k hq hk⟩
+
 /-! ## Bounded degree and diameter -/
 
-/-- **Random edges of a connected graph of maximum degree at most `q²`.** -/
-theorem randomEdgeDiam : RandomEdgeDiam := by
-  intro q k hq hk
-  obtain ⟨C, hC, hred⟩ := randomEdgeMatchedLog q k hq hk (pathGap_pos hq (by omega))
+theorem randomEdgeDiamC_pos (hq : 2 ≤ q) (hk : 2 ≤ k) : 0 < randomEdgeDiamC q k := by
+  have hC := matchedLogC_pos hq hk (pathGap_pos hq (by omega))
   have hs := (mcS_facts hq).2
   have hs0 : 0 ≤ mcS q := by linarith
-  refine ⟨C * (3 * (mcS q * (1 + (q : ℝ) ^ 2)) + (q : ℝ) ^ 2), by positivity, ?_⟩
-  intro n ε G _ T hn hconn hdeg hε hε1 hT
+  unfold randomEdgeDiamC
+  positivity
+
+/-- **Random edges of a connected graph of maximum degree at most `q²`.** Explicit constant. -/
+theorem randomEdgeDiamConst : RandomEdgeDiamConst := by
+  intro q k hq hk n ε G _ T hn hconn hdeg hε hε1 hT
+  have hC := matchedLogC_pos hq (by omega : 2 ≤ k) (pathGap_pos hq (by omega))
+  have hred := randomEdgeMatchedLogConst q k hq hk (pathGap_pos hq (by omega))
+  have hs := (mcS_facts hq).2
+  have hs0 : 0 ≤ mcS q := by linarith
+  unfold randomEdgeDiamC at hT
+  set C := matchedLogC q k
   obtain ⟨c, hc⟩ := me_exists_minCut (G := G) hn
   obtain ⟨hc1, -, -⟩ := hc.bounds hconn
   have hE := reE_pos hn hconn
@@ -364,6 +397,10 @@ theorem randomEdgeDiam : RandomEdgeDiam := by
   rw [mul_assoc C]
   refine mul_le_mul_of_nonneg_left ?_ hC.le
   linarith
+
+/-- **Random edges of a connected graph of maximum degree at most `q²`.** -/
+theorem randomEdgeDiam : RandomEdgeDiam := fun q k hq hk =>
+  ⟨randomEdgeDiamC q k, randomEdgeDiamC_pos hq (by omega), randomEdgeDiamConst q k hq hk⟩
 
 end StrongKDesign
 

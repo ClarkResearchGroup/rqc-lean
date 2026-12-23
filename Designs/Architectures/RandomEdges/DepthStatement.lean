@@ -1,5 +1,6 @@
 import StrongKDesign.Graph.ExpanderDefs
 import StrongKDesign.RandomEdge.ExpanderStatement
+import StrongKDesign.RandomEdge.MatchedLog.ConstStatement
 import StrongKDesign.RandomEdge.WeakStatement
 
 /-!
@@ -22,8 +23,12 @@ are strong additive errors in the half norm (`SErrLe`).
 * `RandomEdgeStar`: gates on uniformly random edges of a star, `T ≥ C n log (n/ε)`.
 * `RandomEdgeDiam`: on connected graphs of maximum degree at most `q²`, `T ≥ C E (diam G + log (1/ε))` gates suffice.
 
-The constant `C` is existential. It is chosen after `q` and `k` and before every other variable, so it depends on `q`
-and `k` only. The statements hold for every `n ≥ 2` and have no path-gap hypothesis.
+* `RandomEdgeExpansionConst`, `RandomEdgeExpansionDegConst`, `RandomEdgeAllToAllConst`, `RandomEdgeStarConst`,
+  `RandomEdgeDiamConst`: the same statements with the explicit constants `randomEdgeC q k` (twice that for all-to-all
+  circuits) and `randomEdgeDiamC q k`. These are functions of `q`, `k` and `pathGap q k`.
+
+In the first five statements the constant `C` is existential. It is chosen after `q` and `k` and before every other
+variable, so it depends on `q` and `k` only. All statements hold for every `n ≥ 2` and have no path-gap hypothesis.
 -/
 
 noncomputable section
@@ -74,6 +79,55 @@ def RandomEdgeDiam : Prop :=
     ∀ (n : ℕ) (ε : ℝ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (T : ℕ),
       2 ≤ n → G.Connected → (∀ v, G.degree v ≤ q ^ 2) → 0 < ε → ε ≤ 1 →
       C * ((reE G : ℝ) * (G.diam + Real.log (1 / ε))) ≤ T → SErrLe (iidLawW n q (reW G) T) k ε
+
+/-! ## Explicit constants -/
+
+/-- The factor of the strong 2-design count: accuracy `η` takes at most `exSeedC q · (E/h) (log n + 1 + log (1/η))`
+gates. -/
+def exSeedC (q : ℕ) : ℝ :=
+  5 * (((3 * (q : ℝ) ^ 2 + 1) / ((q : ℝ) ^ 2 - 1)) ^ 2 + 4 * (((q : ℝ) + 1) / ((q : ℝ) - 1)) ^ 2) + 1
+
+/-- The constant for forward `k`-error `1/4`: `forwardQuarterC q k · (E/h) (log n + 1)` gates suffice. -/
+def forwardQuarterC (q k : ℕ) : ℝ := mlMidC q k (pathGap q k) * (3 * exSeedC q + 2) + 1
+
+/-- **The constant of the theorem for graphs with edge expansion at least `h`.** -/
+def randomEdgeC (q k : ℕ) : ℝ := matchedLogC q k * (5 * exSeedC q + 1)
+
+/-- **The constant of the theorem for connected graphs of maximum degree at most `q²`.** -/
+def randomEdgeDiamC (q k : ℕ) : ℝ := matchedLogC q k * (3 * (mcS q * (1 + (q : ℝ) ^ 2)) + (q : ℝ) ^ 2)
+
+/-- `RandomEdgeExpansion` with the explicit constant `randomEdgeC q k`. -/
+def RandomEdgeExpansionConst : Prop :=
+  ∀ (q k : ℕ), 2 ≤ q → 3 ≤ k →
+    ∀ (n : ℕ) (h ε : ℝ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (T : ℕ),
+      2 ≤ n → 0 < h → EdgeExpansionGe G h → 0 < ε → ε ≤ 1 →
+      randomEdgeC q k * ((reE G : ℝ) / h * Real.log (n / ε)) ≤ T → SErrLe (iidLawW n q (reW G) T) k ε
+
+/-- `RandomEdgeExpansionDeg` with the explicit constant `randomEdgeC q k`. -/
+def RandomEdgeExpansionDegConst : Prop :=
+  ∀ (q k : ℕ), 2 ≤ q → 3 ≤ k →
+    ∀ (n d : ℕ) (h ε : ℝ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (T : ℕ),
+      2 ≤ n → 0 < h → MaxDegLe G d → EdgeExpansionGe G h → 0 < ε → ε ≤ 1 →
+      randomEdgeC q k * ((d : ℝ) / h * (n * Real.log (n / ε))) ≤ T → SErrLe (iidLawW n q (reW G) T) k ε
+
+/-- `RandomEdgeAllToAll` with the explicit constant `randomEdgeC q k * 2`. -/
+def RandomEdgeAllToAllConst : Prop :=
+  ∀ (q k : ℕ), 2 ≤ q → 3 ≤ k →
+    ∀ (n : ℕ) (ε : ℝ) (T : ℕ), 2 ≤ n → 0 < ε → ε ≤ 1 →
+      randomEdgeC q k * 2 * (n * Real.log (n / ε)) ≤ T → SErrLe (iidLaw n q T) k ε
+
+/-- `RandomEdgeStar` with the explicit constant `randomEdgeC q k`. -/
+def RandomEdgeStarConst : Prop :=
+  ∀ (q k : ℕ), 2 ≤ q → 3 ≤ k →
+    ∀ (n : ℕ) (c : Fin n) (ε : ℝ) (T : ℕ), 2 ≤ n → 0 < ε → ε ≤ 1 →
+      randomEdgeC q k * (n * Real.log (n / ε)) ≤ T → SErrLe (iidLawW n q (reW (starGraph c)) T) k ε
+
+/-- `RandomEdgeDiam` with the explicit constant `randomEdgeDiamC q k`. -/
+def RandomEdgeDiamConst : Prop :=
+  ∀ (q k : ℕ), 2 ≤ q → 3 ≤ k →
+    ∀ (n : ℕ) (ε : ℝ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (T : ℕ),
+      2 ≤ n → G.Connected → (∀ v, G.degree v ≤ q ^ 2) → 0 < ε → ε ≤ 1 →
+      randomEdgeDiamC q k * ((reE G : ℝ) * (G.diam + Real.log (1 / ε))) ≤ T → SErrLe (iidLawW n q (reW G) T) k ε
 
 end StrongKDesign
 

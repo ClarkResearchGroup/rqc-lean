@@ -14,7 +14,8 @@ random edges have strong 2-error at most `θ ≤ 1/4`. Two lower bounds on `T₂
 ## Main results
 
 * `ml_div_mul_log_le`: `(E/c) log n ≤ (16 (D + 1) + 209) T₂`.
-* `RandomEdgeMatchedLog.degAny`: `RandomEdgeMatchedLog` implies `RandomEdgeMatchedDegAny`.
+
+`StrongKDesign/RandomEdge/MatchedLog/Main.lean` derives `RandomEdgeMatchedDegAnyConst` from this bound.
 -/
 
 noncomputable section
@@ -84,18 +85,6 @@ theorem ml_div_mul_log_le (hq : 2 ≤ q) (hn : 2 ≤ n) (hconn : G.Connected) {c
       have h8 : (reE G : ℝ) / c * Real.log n ≤ (reE G : ℝ) / c * 12 :=
         mul_le_mul_of_nonneg_left h12.le hEc0
       linarith
-
-/-- **Bounded degree from the additive form**: `RandomEdgeMatchedLog` implies `RandomEdgeMatchedDegAny`. -/
-theorem RandomEdgeMatchedLog.degAny (H : RandomEdgeMatchedLog) : RandomEdgeMatchedDegAny := by
-  intro q k D hq hk hgap
-  obtain ⟨C, hC, h⟩ := H q k hq hk hgap
-  refine ⟨C * (1 + (16 * ((D : ℝ) + 1) + 209)), by positivity, ?_⟩
-  intro n θ G _ T₂ T hn hθ hθ4 hconn hD hS hT
-  obtain ⟨c, hc⟩ := me_exists_minCut (G := G) hn
-  refine h n c θ G T₂ T hn hθ hθ4 hconn hc hS (le_trans ?_ hT)
-  rw [mul_assoc]
-  refine mul_le_mul_of_nonneg_left ?_ hC.le
-  linarith [ml_div_mul_log_le hq hn hconn hc hD hθ hθ4 hS]
 
 end StrongKDesign
 

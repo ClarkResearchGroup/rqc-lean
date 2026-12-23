@@ -12,8 +12,7 @@ the accuracy of a block and `U = log n + log (1/δ)`.
 
 * `mlK`, `mlK_spec`: the pattern size `K` with `C₀ κ^K ≤ q^{−2ℓ}`.
 * `mlT0`: the number of gates of the growth step.
-* `ml_count_exists`: `rsL`, `mlK` are at most `A U`, and `mlT0 + rcN0` is at most `A (E/c) U`, with one constant `A`
-  that depends on `q, k, Δ, κ, C₀` only.
+* `ml_count`: `rsL`, `mlK` are at most `A U`, and `mlT0 + rcN0` is at most `A (E/c) U`, with `A = mlA q k Δ κ C₀`.
 * `mlDel`, `mlDel_spec`, `log_mlDel_le`: the accuracy `δ` of the blocks with `36 (3 δ)^(1/2^(k/2)) = kTheta 136 θ k`, and
   `log (1/δ) ≤ mlM k · log (1/θ)`.
 * `ml_gap_steps`, `ml_gap_steps_le`: the number of gates after which `(1 − mlGap)^s ≤ δ`.
@@ -48,13 +47,14 @@ theorem mlK_spec (hq : 2 ≤ q) {κ C₀ : ℝ} (hκ0 : 0 < κ) (hκ1 : κ < 1) 
 def mlT0 (q E c K ℓ : ℕ) : ℕ :=
   ⌈(E : ℝ) / rcSigma c * ((K + 2 * ℓ : ℕ) : ℝ) * Real.log q / (1 - 2 * (q : ℝ) / ((q : ℝ) ^ 2 + 1))⌉₊
 
-/-- **The counts of one block**: one constant for the cutoffs and for the gates after the seed. -/
-theorem ml_count_exists (hq : 2 ≤ q) (hk : 2 ≤ k) (hΔ : 0 < Δ) {κ C₀ : ℝ} (hκ0 : 0 < κ) (hκ1 : κ < 1)
-    (hC : 1 ≤ C₀) : ∃ A : ℝ, 1 ≤ A ∧ ∀ (n E c : ℕ) (δ : ℝ), 2 ≤ n → 1 ≤ c → c ≤ E → 0 < δ → 1 ≤ Real.log (1 / δ) →
-      (rsL n q k Δ δ : ℝ) ≤ A * (Real.log n + Real.log (1 / δ)) ∧
-      (mlK q κ C₀ (rsL n q k Δ δ) : ℝ) ≤ A * (Real.log n + Real.log (1 / δ)) ∧
+/-- **The counts of one block**: one constant `mlA` for the cutoffs and for the gates after the seed. -/
+theorem ml_count (hq : 2 ≤ q) (hk : 2 ≤ k) (hΔ : 0 < Δ) {κ C₀ : ℝ} (hκ0 : 0 < κ) (hκ1 : κ < 1) (hC : 1 ≤ C₀) :
+    1 ≤ mlA q k Δ κ C₀ ∧
+    ∀ (n E c : ℕ) (δ : ℝ), 2 ≤ n → 1 ≤ c → c ≤ E → 0 < δ → 1 ≤ Real.log (1 / δ) →
+      (rsL n q k Δ δ : ℝ) ≤ mlA q k Δ κ C₀ * (Real.log n + Real.log (1 / δ)) ∧
+      (mlK q κ C₀ (rsL n q k Δ δ) : ℝ) ≤ mlA q k Δ κ C₀ * (Real.log n + Real.log (1 / δ)) ∧
       (mlT0 q E c (mlK q κ C₀ (rsL n q k Δ δ)) (rsL n q k Δ δ) : ℝ) + rcN0 n q k E c Δ δ ≤
-        A * ((E : ℝ) / c * (Real.log n + Real.log (1 / δ))) := by
+        mlA q k Δ κ C₀ * ((E : ℝ) / c * (Real.log n + Real.log (1 / δ))) := by
   have hl : 0 < Real.log (1 / κ) := Real.log_pos (by rw [lt_div_iff₀ hκ0]; linarith)
   have hlq : 0 ≤ Real.log q := Real.log_natCast_nonneg q
   have hlC : 0 ≤ Real.log C₀ := Real.log_nonneg hC
@@ -73,7 +73,9 @@ theorem ml_count_exists (hq : 2 ≤ q) (hk : 2 ≤ k) (hΔ : 0 < Δ) {κ C₀ : 
   have haT0 : 0 ≤ aT := by positivity
   set aN : ℝ := 4 * rsMuInv q k Δ * maCQ q k Δ + (1 + 2 * randTreeC q k Δ) * maCL q k + 2 with haN
   have haN0 : 0 ≤ aN := by positivity
-  refine ⟨Y + aK + aT + aN, by linarith, ?_⟩
+  have hA : mlA q k Δ κ C₀ = Y + aK + aT + aN := rfl
+  rw [hA]
+  refine ⟨by linarith, ?_⟩
   intro n E c δ hn hc1 hcE hδ hx
   have hc0 : (0 : ℝ) < c := by exact_mod_cast hc1
   have hW : 1 ≤ (E : ℝ) / c := by
@@ -123,9 +125,6 @@ theorem ml_count_exists (hq : 2 ≤ q) (hk : 2 ≤ k) (hΔ : 0 < Δ) {κ C₀ : 
 
 /-- The accuracy of the blocks: `36 (3 δ)^(1/2^(k/2)) = kTheta 136 θ k`. -/
 def mlDel (θ : ℝ) (k : ℕ) : ℝ := (kTheta 136 θ k / 36) ^ 2 ^ midJ k / 3
-
-/-- `log (1/mlDel) ≤ mlM k · log (1/θ)`. -/
-def mlM (k : ℕ) : ℝ := 1 + 2 ^ midJ k * (4 + maK k)
 
 theorem mlM_ge_one (k : ℕ) : 1 ≤ mlM k := by
   have := maK_ge_one k

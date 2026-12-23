@@ -214,4 +214,21 @@ def WeakGSweepLogGapRPos : Prop :=
     HasWindows S (weakLogNarbR n q k g (pathGap q k) ε) (IsGSweep g) →
     WeakErrLe (lawAvg (q := q) S) k ε
 
+/-- `RandomEdgeMatchedLogPos` with the explicit constant `matchedLogC q k`. -/
+def RandomEdgeMatchedLogConstPos : Prop :=
+  ∀ (q k : ℕ), 2 ≤ q → 3 ≤ k →
+    ∀ (n c : ℕ) (θ : ℝ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (T₂ T : ℕ),
+      2 ≤ n → 0 < θ → θ ≤ 1 / 4 → G.Connected → IsMinCut G c →
+      SErrLe (iidLawW n q (reW G) T₂) 2 θ →
+      matchedLogC q k * ((T₂ : ℝ) + (reE G : ℝ) / c * Real.log n) ≤ T →
+      SErrLe (iidLawW n q (reW G) T) k θ
+
+/-- `RandomEdgeMatchedDegAnyPos` with the explicit constant `matchedDegC q k D`. -/
+def RandomEdgeMatchedDegAnyConstPos : Prop :=
+  ∀ (q k D : ℕ), 2 ≤ q → 3 ≤ k →
+    ∀ (n : ℕ) (θ : ℝ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (T₂ T : ℕ),
+      2 ≤ n → 0 < θ → θ ≤ 1 / 4 → G.Connected → MaxDegLe G D →
+      SErrLe (iidLawW n q (reW G) T₂) 2 θ → matchedDegC q k D * (T₂ : ℝ) ≤ T →
+      SErrLe (iidLawW n q (reW G) T) k θ
+
 end StrongKDesign

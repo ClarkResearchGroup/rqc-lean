@@ -856,4 +856,5 @@ Split: the part used only by superseded results is in `Misc.<old module>`:
 - `StrongKDesign.Witness.Leaf`
 - `StrongKDesign.Witness.PairWeight`
 
-The definitions still needed from the moved Statement files are in `StrongKDesign.RandomEdge.MatchedLog.CountDefs`.
+The definitions still needed from the moved Statement files are in `StrongKDesign.RandomEdge.MatchedLog.CountDefs`; the constants of the theorems
+are in `StrongKDesign.RandomEdge.MatchedLog.ConstStatement`.

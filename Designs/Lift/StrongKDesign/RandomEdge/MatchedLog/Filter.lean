@@ -1,3 +1,4 @@
+import StrongKDesign.RandomEdge.MatchedLog.ConstStatement
 import StrongKDesign.RandomEdge.MatchedLog.FilterDamage
 import StrongKDesign.RandomEdge.MatchedLog.PatternLaw
 import StrongKDesign.Tools.BellDefect.OpTools
@@ -18,9 +19,9 @@ smoothing parameters are chosen small, depending on the rate reached so far (`fi
 * `exists_filter_all`: the filters of a finite set `s` of labels. The result `Y` satisfies
   `‖∏_{x ∈ A} P_t x · Y‖ ≤ √2 · filRate p |s| ^ |A|` for `t ∈ s`, and `‖Y − X‖ ≤ ε` if the pattern laws of `X` are
   close to the product law up to `(ε / 8) ^ 2 ^ (|s| + 1)`;
-* **`exists_flat_state`**: there are `κ < 1`, `C₀`, `c₀`, `m`, depending on `q` and `k` only, such that every state `σ`
-  with `PatClose q (c₀ δ^m) σ` is `δ`-close on effects to a positive definite state `σ'` with
-  `re tr(Ω_A σ') ≤ C₀ κ^|A|` for all regions `A` and all labels.
+* **`flat_state`**: with `κ = mlKap q k < 1` and `m = mlExp k`, every state `σ` with `PatClose q (64^(−m) δ^m) σ` is
+  `δ`-close on effects to a positive definite state `σ'` with `re tr(Ω_A σ') ≤ 9 κ^|A|` for all regions `A` and all
+  labels. There are at most `k²/4` labels, one per pair of a forward and a conjugate copy.
 -/
 
 open Matrix Rqc
@@ -31,11 +32,6 @@ noncomputable section
 namespace StrongKDesign
 
 /-! ## The rates -/
-
-/-- The rate after the filters of `l` labels: the next smoothing parameter is `(1 − filRate p l) / 2`. -/
-def filRate (p : ℝ) : ℕ → ℝ
-  | 0 => 0
-  | l + 1 => max ((1 + filRate p l) / 2) √(bitKap p ((1 - filRate p l) / 2))
 
 theorem filRate_succ (p : ℝ) (l : ℕ) :
     filRate p (l + 1) = max ((1 + filRate p l) / 2) √(bitKap p ((1 - filRate p l) / 2)) := rfl
@@ -371,17 +367,21 @@ theorem re_trace_latPair (hq : 1 ≤ q) (A : Finset (Fin n)) (i : Fin (r + 1)) (
   push_cast
   ring
 
-/-- **A nearby flat state.** The constants depend on `q` and `k` only. If for every label the Bell pattern of `σ` has a
-law that exceeds `4/3` times the product law by at most `c₀ δ^m`, then `σ` is `δ`-close on effects to a positive definite
-state `σ'` whose weight on every region `A` and every label is at most `C₀ κ^|A|`. -/
-theorem exists_flat_state (q k : ℕ) (hq : 2 ≤ q) : ∃ (κ C₀ c₀ : ℝ) (m : ℕ), 0 < κ ∧ κ < 1 ∧ 1 ≤ C₀ ∧ 0 < c₀ ∧
+/-- **A nearby flat state.** If for every label the Bell pattern of `σ` has a law that exceeds `4/3` times the product law
+by at most `64^(−m) δ^m` with `m = mlExp k`, then `σ` is `δ`-close on effects to a positive definite state `σ'` whose
+weight on every region `A` and every label is at most `9 κ^|A|` with `κ = mlKap q k < 1`. -/
+theorem flat_state (q k : ℕ) (hq : 2 ≤ q) (hk2 : 2 ≤ k) : 0 < mlKap q k ∧ mlKap q k < 1 ∧
     ∀ {n r r' : ℕ}, r + r' + 2 ≤ k → ∀ {α : Type} [Fintype α] [DecidableEq α]
       {σ : Matrix (PReg n q (r + 1) (r' + 1) × α) (PReg n q (r + 1) (r' + 1) × α) ℂ} {δ : ℝ},
-      0 < δ → δ ≤ 1 → σ ∈ Rqc.stateSet (PReg n q (r + 1) (r' + 1) × α) → PatClose q (c₀ * δ ^ m) σ →
+      0 < δ → δ ≤ 1 → σ ∈ Rqc.stateSet (PReg n q (r + 1) (r' + 1) × α) →
+      PatClose q ((1 / 64 : ℝ) ^ mlExp k * δ ^ mlExp k) σ →
       ∃ σ' : Matrix (PReg n q (r + 1) (r' + 1) × α) (PReg n q (r + 1) (r' + 1) × α) ℂ,
         σ'.PosDef ∧ σ'.trace.re = 1 ∧ EffClose δ σ σ' ∧
         ∀ (A : Finset (Fin n)) (i : Fin (r + 1)) (j : Fin (r' + 1)),
-          (latPair α A i j * σ').trace.re ≤ C₀ * κ ^ A.card := by
+          (latPair α A i j * σ').trace.re ≤ 9 * mlKap q k ^ A.card := by
+  unfold mlKap mlExp
+  have hk4 : 2 * 2 ≤ k * k := Nat.mul_le_mul hk2 hk2
+  have hL1 : 1 ≤ k * k / 4 := by omega
   have hq2 : (2 : ℝ) ≤ q := by exact_mod_cast hq
   have hq1 : 1 ≤ q := by omega
   have hq0 : (0 : ℝ) < q := by linarith only [hq2]
@@ -391,12 +391,11 @@ theorem exists_flat_state (q k : ℕ) (hq : 2 ≤ q) : ∃ (κ C₀ c₀ : ℝ) 
     rw [hpdef, inv_le_comm₀ (by positivity) (by norm_num)]
     nlinarith only [hq2]
   have hp1 : p < 1 := by linarith only [hp4]
-  set a := filRate p (k * k + 1) with ha
-  have ha2 : 1 / 2 ≤ a := half_le_filRate hp hp1 (by omega)
+  set a := filRate p (k * k / 4) with ha
+  have ha2 : 1 / 2 ≤ a := half_le_filRate hp hp1 hL1
   have ha1 : a < 1 := filRate_lt_one hp hp1 _
   have ha0 : 0 < a := by linarith only [ha2]
-  refine ⟨a ^ 2, 9, (1 / 64 : ℝ) ^ 2 ^ (k * k + 1), 2 ^ (k * k + 1), by positivity,
-    pow_lt_one₀ ha0.le ha1 two_ne_zero, by norm_num, by positivity, ?_⟩
+  refine ⟨by positivity, pow_lt_one₀ ha0.le ha1 two_ne_zero, ?_⟩
   intro n r r' hk α _ _ σ δ hδ hδ1 hσ hclose
   -- a square root of the state
   set X := Rqc.msqrt σ with hXdef
@@ -407,7 +406,7 @@ theorem exists_flat_state (q k : ℕ) (hq : 2 ≤ q) : ∃ (κ C₀ c₀ : ℝ) 
       Matrix (PReg n q (r + 1) (r' + 1) × α) (PReg n q (r + 1) (r' + 1) × α) ℂ := fun t x => latPair α {x} t.1 t.2
   have hP : ∀ t, IsProjFamily (P t) := fun t => latPat_isProjFamily hq1 t.1 t.2
   have hη : ∀ t, ∑ S, max (hsN (patProj (P t) S * X) - 4 / 3 * bitProd p S) 0 ≤
-      (1 / 64 : ℝ) ^ 2 ^ (k * k + 1) * δ ^ 2 ^ (k * k + 1) := fun t => by
+      (1 / 64 : ℝ) ^ 2 ^ (k * k / 4 + 1) * δ ^ 2 ^ (k * k / 4 + 1) := fun t => by
     refine le_trans (le_of_eq (Finset.sum_congr rfl fun S _ => ?_)) (hclose t.1 t.2)
     rw [hsN_proj_mul ((hP t).conjTranspose_patProj S) ((hP t).patProj_mul_self S), trace_mul_comm, Matrix.mul_assoc, hXX]
     rfl
@@ -421,9 +420,11 @@ theorem exists_flat_state (q k : ℕ) (hq : 2 ≤ q) : ∃ (κ C₀ c₀ : ℝ) 
         · exact Or.inl fun x => latPair_singleton_sandwich hq1 x (Or.inr ⟨h1, h2⟩)
         · exact Or.inr fun x => latPair_comm_of_disjoint_label hq1 h1 h2 _ _)
     hX1.le hη Finset.univ
-  have hN : (Finset.univ : Finset (Fin (r + 1) × Fin (r' + 1))).card ≤ k * k := by
-    rw [Finset.card_univ, Fintype.card_prod, Fintype.card_fin, Fintype.card_fin]
-    exact Nat.mul_le_mul (by omega) (by omega)
+  have hN : (Finset.univ : Finset (Fin (r + 1) × Fin (r' + 1))).card ≤ k * k / 4 := by
+    rw [Finset.card_univ, Fintype.card_prod, Fintype.card_fin, Fintype.card_fin, Nat.le_div_iff_mul_le four_pos]
+    have h1 := four_mul_le_sq_add (r + 1) (r' + 1)
+    have h2 : (r + 1 + (r' + 1)) ^ 2 ≤ k ^ 2 := Nat.pow_le_pow_left (by omega) 2
+    linarith only [h1, h2]
   have hd : hsNorm (Y - X) ≤ δ / 8 := by
     refine hYd (δ / 8) (by positivity) (by linarith only [hδ1]) ?_
     rw [← mul_pow, show 1 / 64 * δ = δ / 8 / 8 by ring]
@@ -441,7 +442,7 @@ theorem exists_flat_state (q k : ℕ) (hq : 2 ≤ q) : ∃ (κ C₀ c₀ : ℝ) 
     rw [regProd_latPair hq1] at h
     have h' : hsNorm (latPair α A i j * Y) ≤ √2 * a ^ A.card :=
       h.trans (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (filRate_nonneg hp hp1 _)
-        (filRate_mono hp hp1 (hN.trans (Nat.le_succ _))) _) (Real.sqrt_nonneg 2))
+        (filRate_mono hp hp1 hN) _) (Real.sqrt_nonneg 2))
     rw [← hsNorm_sq]
     refine (pow_le_pow_left₀ (hsNorm_nonneg _) h' 2).trans (le_of_eq ?_)
     rw [mul_pow, Real.sq_sqrt zero_le_two, ← pow_mul, ← pow_mul, mul_comm A.card 2]

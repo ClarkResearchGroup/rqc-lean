@@ -1,3 +1,4 @@
+import StrongKDesign.RandomEdge.MatchedLog.ConstStatement
 import StrongKDesign.RandomEdge.Exp.Base
 import StrongKDesign.RandomEdge.MatchedLog.HsGap
 
@@ -76,9 +77,6 @@ theorem secLeW_smallN (hq : 2 ≤ q) (hk : 1 ≤ k) (hΔ : 0 < Δ) (hgap : PathG
     refine Drel_annChanW_le_of_index hq hΔ hgap h1 hpk hn hconn hc α ((isCondExp_haarCE p p' α).posDef hpd) rfl
       hpd hρ.2 hR (posSemidef_smul_haarCE_sub p p' α hρ.1 ?_) s
     exact pow_le_pow_left₀ (by positivity) (pow_le_pow_right₀ hq1 (Nat.mul_le_mul_left n hpk)) 2
-
-/-- The constant of the count on small systems. -/
-def mlSmallC (q k : ℕ) (Δ : ℝ) : ℝ := 4 * (4 * k * Real.log q + 2) / Δ ^ 2
 
 theorem mlSmallC_pos (q k : ℕ) (hΔ : 0 < Δ) : 0 < mlSmallC q k Δ := by
   have := Real.log_natCast_nonneg q

@@ -1296,7 +1296,9 @@ carry a `#print axioms` line in its own file, plus the PcgLean headline theorems
 -- MatchedExpanderStatement.lean, MatchedLogStatement.lean)
 #print axioms StrongKDesign.iidLawW_reW_top
 #print axioms StrongKDesign.randomEdgeMatchedLog
+#print axioms StrongKDesign.randomEdgeMatchedLogConst
 #print axioms StrongKDesign.randomEdgeMatchedDegAny
+#print axioms StrongKDesign.randomEdgeMatchedDegAnyConst
 #print axioms StrongKDesign.windowMatchedEx
 #print axioms StrongKDesign.windowMatchedSparseEx
 #print axioms StrongKDesign.windowTwoPart
@@ -1325,7 +1327,9 @@ carry a `#print axioms` line in its own file, plus the PcgLean headline theorems
 #print axioms StrongKDesign.expanderGraphKGapSPos
 #print axioms StrongKDesign.expanderGraphKGapAllPos
 #print axioms StrongKDesign.randomEdgeMatchedLogPos
+#print axioms StrongKDesign.randomEdgeMatchedLogConstPos
 #print axioms StrongKDesign.randomEdgeMatchedDegAnyPos
+#print axioms StrongKDesign.randomEdgeMatchedDegAnyConstPos
 #print axioms StrongKDesign.windowMatchedExPos
 #print axioms StrongKDesign.windowMatchedSparseExPos
 #print axioms StrongKDesign.middleGSweepGapPPos
@@ -1337,11 +1341,18 @@ carry a `#print axioms` line in its own file, plus the PcgLean headline theorems
 
 -- StrongKDesign gate counts for random edges of a graph (statements in Architectures/RandomEdges/DepthStatement.lean and
 -- MatchedExpanderStatement.lean)
-#print axioms StrongKDesign.exists_forward_quarter
+#print axioms StrongKDesign.forward_quarter
 #print axioms StrongKDesign.randomEdgeExpansion
+#print axioms StrongKDesign.randomEdgeExpansionConst
 #print axioms StrongKDesign.randomEdgeExpansionDeg
+#print axioms StrongKDesign.randomEdgeExpansionDegConst
 #print axioms StrongKDesign.randomEdgeAllToAll
+#print axioms StrongKDesign.randomEdgeAllToAllConst
 #print axioms StrongKDesign.randomEdgeStar
+#print axioms StrongKDesign.randomEdgeStarConst
 #print axioms StrongKDesign.randomEdgeDiam
+#print axioms StrongKDesign.randomEdgeDiamConst
 #print axioms StrongKDesign.randomEdgeMatchedExpanderEx
+#print axioms StrongKDesign.randomEdgeMatchedExpanderExConst
 #print axioms StrongKDesign.randomEdgeMatchedAllToAllEx
+#print axioms StrongKDesign.randomEdgeMatchedAllToAllExConst

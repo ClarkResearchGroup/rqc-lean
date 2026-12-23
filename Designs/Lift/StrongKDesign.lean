@@ -137,6 +137,7 @@ import StrongKDesign.RandomEdge.Matched.CutLower
 import StrongKDesign.RandomEdge.Matched.CutLowerNorm
 import StrongKDesign.RandomEdge.Matched.Submult
 import StrongKDesign.RandomEdge.MatchedLog.Arith
+import StrongKDesign.RandomEdge.MatchedLog.ConstStatement
 import StrongKDesign.RandomEdge.MatchedLog.CountDefs
 import StrongKDesign.RandomEdge.MatchedLog.Counts
 import StrongKDesign.RandomEdge.MatchedLog.CutOrdinary

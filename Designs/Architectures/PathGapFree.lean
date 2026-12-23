@@ -48,6 +48,12 @@ theorem randomEdgeMatchedLogPos : RandomEdgeMatchedLogPos := fun q k hq hk =>
 theorem randomEdgeMatchedDegAnyPos : RandomEdgeMatchedDegAnyPos := fun q k D hq hk =>
   randomEdgeMatchedDegAny q k D hq hk (pathGap_pos hq (by omega))
 
+theorem randomEdgeMatchedLogConstPos : RandomEdgeMatchedLogConstPos := fun q k hq hk =>
+  randomEdgeMatchedLogConst q k hq hk (pathGap_pos hq (by omega))
+
+theorem randomEdgeMatchedDegAnyConstPos : RandomEdgeMatchedDegAnyConstPos := fun q k D hq hk =>
+  randomEdgeMatchedDegAnyConst q k D hq hk (pathGap_pos hq (by omega))
+
 theorem windowMatchedExPos : WindowMatchedExPos := fun q k hq hk =>
   windowMatchedEx q k hq hk (pathGap_pos hq (by omega))
 

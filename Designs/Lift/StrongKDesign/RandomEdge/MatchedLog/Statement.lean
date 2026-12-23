@@ -1,5 +1,6 @@
 import StrongKDesign.Graph.ExpanderDefs
 import StrongKDesign.RandomEdge.ExpanderStatement
+import StrongKDesign.RandomEdge.MatchedLog.ConstStatement
 import StrongKDesign.RandomEdge.WeakStatement
 
 /-!
@@ -22,8 +23,11 @@ norm (`SErrLe`), at the same accuracy `θ` on both sides. The only non-arithmeti
 * `RandomEdgeMatchedDegAny`: on graphs of maximum degree at most `D`, every `T ≥ C T₂` suffices, with a constant `C`
   that depends on `q`, `k` and `D` only.
 
-The constants are existential. `C` is chosen after `q, k` (and `D`) and before `n, c, θ, G, T₂, T`, so it cannot
-depend on the latter.
+* `RandomEdgeMatchedLogConst`, `RandomEdgeMatchedDegAnyConst`: the same two statements with the explicit constants
+  `matchedLogC q k` and `matchedDegC q k D` of `StrongKDesign/RandomEdge/MatchedLog/ConstStatement.lean`.
+
+In the first two statements the constants are existential. `C` is chosen after `q, k` (and `D`) and before
+`n, c, θ, G, T₂, T`, so it cannot depend on the latter.
 -/
 
 noncomputable section
@@ -57,6 +61,23 @@ def RandomEdgeMatchedDegAny : Prop :=
     ∀ (n : ℕ) (θ : ℝ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (T₂ T : ℕ),
       2 ≤ n → 0 < θ → θ ≤ 1 / 4 → G.Connected → MaxDegLe G D →
       SErrLe (iidLawW n q (reW G) T₂) 2 θ → C * (T₂ : ℝ) ≤ T →
+      SErrLe (iidLawW n q (reW G) T) k θ
+
+/-- `RandomEdgeMatchedLog` with the explicit constant `matchedLogC q k`. -/
+def RandomEdgeMatchedLogConst : Prop :=
+  ∀ (q k : ℕ), 2 ≤ q → 3 ≤ k → 0 < pathGap q k →
+    ∀ (n c : ℕ) (θ : ℝ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (T₂ T : ℕ),
+      2 ≤ n → 0 < θ → θ ≤ 1 / 4 → G.Connected → IsMinCut G c →
+      SErrLe (iidLawW n q (reW G) T₂) 2 θ →
+      matchedLogC q k * ((T₂ : ℝ) + (reE G : ℝ) / c * Real.log n) ≤ T →
+      SErrLe (iidLawW n q (reW G) T) k θ
+
+/-- `RandomEdgeMatchedDegAny` with the explicit constant `matchedDegC q k D`. -/
+def RandomEdgeMatchedDegAnyConst : Prop :=
+  ∀ (q k D : ℕ), 2 ≤ q → 3 ≤ k → 0 < pathGap q k →
+    ∀ (n : ℕ) (θ : ℝ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (T₂ T : ℕ),
+      2 ≤ n → 0 < θ → θ ≤ 1 / 4 → G.Connected → MaxDegLe G D →
+      SErrLe (iidLawW n q (reW G) T₂) 2 θ → matchedDegC q k D * (T₂ : ℝ) ≤ T →
       SErrLe (iidLawW n q (reW G) T) k θ
 
 end StrongKDesign

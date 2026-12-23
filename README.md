@@ -46,7 +46,7 @@ Counts are for fixed q, k and ε unless ε appears. Outside the random-edge rows
 | Some circuit on the complete graph | depth O(log n) | `completeKDesignLogGap` |
 | Any circuit cut into connected blocks | (k − 1) R₂ + O(log² n) blocks, R₂ the 2-design count | `arbWindowsKGapP` |
 
-The constants of the random-edge rows depend on q and k (and D where shown) but are not given explicitly. All of them follow from `randomEdgeMatchedLog` and a 2-design count; older versions with explicit constants are in `Misc/`. The constants of the "large n" counts are so large that the other count is smaller at any realistic size.
+The constants of the random-edge rows depend on q and k (and D where shown). Each theorem has a version with the suffix `Const` whose constant is an explicit function of q, k (and D) and `pathGap q k`, for example `randomEdgeC q k` in `randomEdgeExpansionConst`; it grows doubly exponentially in k², and `pathGap q k` is known to be positive but has no proved numerical lower bound. All of these rows follow from `randomEdgeMatchedLog` and a 2-design count; older versions are in `Misc/`. The constants of the "large n" counts are so large that the other count is smaller at any realistic size.
 
 Weak k-designs (one parallel use of k copies of U) need O(log(n/ε)) brickwork sweeps in any dimension (`weakBrickworkSweepsLogGap`), and O(log(n/ε)/c) random edges when every cut carries weight at least c (`weakRandomEdgeCutGap`). Depth of order log n is necessary (`weakDepthNecessary`).
 
