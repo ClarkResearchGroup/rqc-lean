@@ -26,11 +26,21 @@ Most architectures form a relative-error weak 2-design in depth O(log n). Measur
 
 Relative-error weak 2-designs need O(log(n/ε)) connected blocks on every architecture (`BlockEquilibration.designCorollary`).
 
+For a connected graph G on n sites, further strong 2-design counts are in `StrongKDesign`. A sweep applies a gate to every edge of G. The matching profile weight W_G is the sum over 1 ≤ s ≤ n/2 of 1/f_G(s), where f_G(s) is the least size, over sets of sites with s or more sites on both sides, of a largest matching of G across the set; W_G ≤ n/2.
+
+| Circuit | Strong 2-design after | Lean (`StrongKDesign`) |
+|---|---|---|
+| Sweeps of any connected graph | (128/3) W_G + 40 log(n/ε) sweeps | `profileK2` |
+| One fixed sweep repeated, maximum degree Δ ≤ q² + 1 | C(q, Δ, χ) (diam G + log(n/ε)) repetitions, χ the number of matching layers of the sweep | `diameterSweeps` |
+| Sweeps, maximum degree at most Δ > q² + 1 | C(q, Δ) (D^α n^(1−α) + log(n/ε)) sweeps, D = diam G, α = log q² / log(Δ − 1) | `pathPowerK2` |
+| A schedule on the edges of G chosen for G and ε, maximum degree Δ | depth C(q, Δ) (diam G + log(n/ε)) | `chosenSchedule` |
+| Independent random maximum matchings of the complete graph | C(q) log(2n/ε) layers | `matchingSeed` |
+
 ## k-designs for k ≥ 3
 
 A strong k-design is indistinguishable from Haar by any adaptive experiment with k queries, each to U, Uᵀ, U† or Ū. The circuit is cut into k − 1 blocks that are strong 2-designs, separated by k − 2 middle blocks, so a k-design costs about k times a 2-design plus the middle blocks.
 
-Counts are for fixed q, k and ε unless ε appears. Outside the random-edge rows, the constants are explicit functions of q, k and `pathGap q k`, the spectral gap of the k-copy Hamiltonian on a path, uniform in its length. It is positive for all q ≥ 2 and k ≥ 1 (`pathGap_pos`), but no numerical lower bound is proved. The theorems named here take its positivity as a hypothesis, except the first five random-edge rows and `randomEdgeMatchedLogLog`, which do not need it; versions without that hypothesis are named `<name>Pos` (`Designs/Architectures/PathGapFree.lean`), except for `expanderKSweepGap`, which has none yet.
+Counts are for fixed q, k and ε unless ε appears. In the table below, outside the random-edge rows, the constants are explicit functions of q, k and `pathGap q k`, the spectral gap of the k-copy Hamiltonian on a path, uniform in its length. It is positive for all q ≥ 2 and k ≥ 1 (`pathGap_pos`), but no numerical lower bound is proved. The theorems named here take its positivity as a hypothesis, except the first five random-edge rows and `randomEdgeMatchedLogLog`, which do not need it; versions without that hypothesis are named `<name>Pos` (`Designs/Architectures/PathGapFree.lean`), except for `expanderKSweepGap`, which has none yet.
 
 | Circuit | Strong k-design after | Lean (`StrongKDesign`) |
 |---|---|---|
@@ -48,6 +58,33 @@ Counts are for fixed q, k and ε unless ε appears. Outside the random-edge rows
 | Any circuit cut into connected blocks | (k − 1) R₂ + O(log² n) blocks, R₂ the 2-design count | `arbWindowsKGapP` |
 
 The constants of the random-edge rows depend on q and k (and D where shown). Except for `randomEdgeMatchedLogLog`, whose constant is only shown to exist, each theorem has a version with the suffix `Const` whose constant is an explicit function of q, k (and D) and `pathGap q k`, for example `randomEdgeC q k` in `randomEdgeExpansionConst`; it grows doubly exponentially in k², and `pathGap q k` is known to be positive but has no proved numerical lower bound. The other random-edge rows follow from `randomEdgeMatchedLog` and a 2-design count; older versions are in `Misc/`. The constants of the "large n" counts are so large that the other count is smaller at any realistic size.
+
+### Total cost k log(2k)
+
+The circuits of this subsection are not cut into k − 1 blocks. They have two halves, each a 2-design seed followed by a middle part (`cascadeLift`), so the 2-design cost enters twice, whatever k is. In the theorems, γ > 0 is a lower bound on the path gap for orders up to k (`PathGapGe q k γ`), and A = k log(2k) log(2nk/ε). The constants C are shown to exist and do not depend on k, n, ε or the graph. Versions for one fixed k without the path-gap hypothesis, with C depending on k, are named `…FixedK` or `…Gap`. A fixed sweep B fires every edge of a connected graph G once, in at most χ layers of disjoint gates (`LayeredSweep`); the circuit repeats B, and counts are repetitions of B.
+
+| Circuit | Strong k-design after | C depends on | Lean (`StrongKDesign`) |
+|---|---|---|---|
+| Fixed sweep, maximum degree Δ | C (min(W_G, Φ) + A), Φ = diam G if Δ ≤ q² + 1 and D^α n^(1−α) above (notation of the 2-design table) | q, Δ, χ, γ | `periodicDesign` |
+| – the same, from W_G alone | (256/3) W_G + C A | q, Δ, γ | `periodicProfileDesign` |
+| – Δ ≤ q² + 1 | C (diam G + A) | q, Δ, χ, γ | `rowDiam` |
+| – paths and cycles | C (n + A) | q, χ, γ | `rowPathCycle` |
+| – every site within distance H of one site, Δ ≤ q² + 1 (trees of height H) | C (H + A) | q, Δ, χ, γ | `rowTree` |
+| – complete b-ary tree, 2 ≤ b ≤ q² | C A | q, b, χ, γ | `rowDaryTree` |
+| – edge expansion at least h > 0, maximum degree Δ | C A | q, Δ, γ, h | `rowExpander` |
+| D-dimensional brickwork on L^D sites | C (L + A) periods of 2D layers | q, D, γ | `rowGrid` |
+| A schedule on the edges of G chosen for G, k and ε, maximum degree Δ | depth C (diam G + k log(2nk/ε)) | q, Δ, γ | `Chosen.chosenDesign` |
+| – every site within distance H of one site (trees of height H) | depth C (H + k log(2nk/ε)) | q, Δ, γ | `Chosen.chosenRowTree` |
+| – edge expansion at least h > 0 | depth C k log(2nk/ε) | q, Δ, γ, h | `Chosen.chosenRowExpander` |
+| A schedule on the complete graph chosen for k and ε | depth C k log(2nk/ε) | q, γ | `Chosen.chosenRowComplete` |
+| Independent random maximum matchings of the complete graph | C A layers | q, γ | `matchingDesign` |
+| Any sweeps of a connected graph, given that R₂(ε') sweeps form a 2-design | 2⌈R₂(c ε⁴/k⁶)⌉ + C A sweeps | q, γ and the sweep parameter g | `sweepSharpDesign` |
+
+A weak k-design in relative error (the circuit's k-fold twirl is between 1 − ε and 1 + ε times the Haar twirl in the completely positive order) is reached after C (k L log(1 + n/L) + log(1/ε)) repetitions of a fixed sweep, L = log(2k), for any maximum degree Δ and C = C(q, Δ, χ, γ) (`IntervalProj.weakRelSweep`).
+
+Lower bounds:
+- A schedule of gates fixed in advance that is a weak k-design with error ε < 1, with k ≤ q^n and q^(−nk) ≤ (1 − ε)⁴, needs depth at least k log q / ((q⁴ − 1) log(2k)) (`OrderLower.orderDepthLower`).
+- On the complete b-ary qubit tree with b ≥ 17, at most exp(c √(log n)) repetitions of one sweep are not a strong k-design for any k ≥ 2 and any fixed error below 1, on tall enough trees; c depends on b (`StrongDesign.TreeSlow.treeSlowDesign`).
 
 Weak k-designs (one parallel use of k copies of U) need O(log(n/ε)) brickwork sweeps in any dimension (`weakBrickworkSweepsLogGap`), and O(log(n/ε)/c) random edges when every cut carries weight at least c (`weakRandomEdgeCutGap`). Depth of order log n is necessary (`weakDepthNecessary`).
 

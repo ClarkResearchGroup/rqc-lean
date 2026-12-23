@@ -1381,3 +1381,61 @@ carry a `#print axioms` line in its own file, plus the PcgLean headline theorems
 -- The two-block lift (statement in StrongKDesign/Cascade/Statement.lean, proof in StrongKDesign/Cascade/Proof.lean)
 #print axioms StrongKDesign.cascadeLift
 #print axioms StrongKDesign.sErrLe_of_measure
+-- Sweeps of a connected graph: strong k-designs in k log(2k) log(2nk/ε) sweeps (statements in
+-- Architectures/Sweeps/HeadlineStatement.lean, RowsSharpStatement.lean and StrongKDesign/SweepSharp/HeadlineStatement.lean)
+#print axioms StrongKDesign.periodicDesign
+#print axioms StrongKDesign.periodicProfileDesign
+#print axioms StrongKDesign.periodicDesignFixedK
+#print axioms StrongKDesign.sweepSharpDesign
+#print axioms StrongKDesign.sweepSharpDesignPoly
+#print axioms StrongKDesign.rowDiam
+#print axioms StrongKDesign.rowPathCycle
+#print axioms StrongKDesign.rowTree
+#print axioms StrongKDesign.rowDaryTree
+#print axioms StrongKDesign.rowExpander
+#print axioms StrongKDesign.rowGrid
+#print axioms StrongKDesign.rowDiamFixedK
+#print axioms StrongKDesign.rowPathCycleFixedK
+#print axioms StrongKDesign.rowTreeFixedK
+#print axioms StrongKDesign.rowDaryTreeFixedK
+#print axioms StrongKDesign.rowExpanderFixedK
+#print axioms StrongKDesign.rowGridFixedK
+-- Middle theorems for sweeps and harmonic reassembly (statements in StrongKDesign/SweepSharp/)
+#print axioms StrongKDesign.middleSweepSharp
+#print axioms StrongKDesign.middleSweepSharp_ge
+#print axioms StrongKDesign.middleSweepSeed
+#print axioms StrongKDesign.harmonicReassembly
+-- Two-copy counts for sweeps (statements in Architectures/Sweeps/ProfileStatement.lean, DiamStatement.lean,
+-- DiamPathStatement.lean, ChosenStatement.lean, TreeSlowStatement.lean)
+#print axioms StrongKDesign.profileK2
+#print axioms StrongKDesign.profileSweepK
+#print axioms StrongKDesign.profileWHalf
+#print axioms StrongKDesign.profileWLog
+#print axioms StrongKDesign.profileVoter
+#print axioms StrongKDesign.diameterSweeps
+#print axioms StrongKDesign.pathPowerK2
+#print axioms StrongKDesign.chosenSchedule
+#print axioms StrongDesign.TreeSlow.treeSlowSegment
+#print axioms StrongDesign.TreeSlow.treeSlowDesign
+-- A designed schedule, weak relative error, the order lower bound, and the seed of random matchings (statements in
+-- StrongKDesign/Chosen/HeadlineStatement.lean, IntervalProj/Statement.lean, OrderLower/Statement.lean,
+-- Matching/Statement.lean)
+#print axioms StrongKDesign.Chosen.chosenDesign
+#print axioms StrongKDesign.Chosen.chosenDesignGap
+#print axioms StrongKDesign.Chosen.chosenRowTree
+#print axioms StrongKDesign.Chosen.chosenRowExpander
+#print axioms StrongKDesign.Chosen.chosenRowComplete
+#print axioms StrongKDesign.Chosen.chosenRowTreeFixedK
+#print axioms StrongKDesign.Chosen.chosenRowExpanderFixedK
+#print axioms StrongKDesign.Chosen.chosenRowCompleteFixedK
+#print axioms StrongKDesign.IntervalProj.weakRelSweep
+#print axioms StrongKDesign.IntervalProj.weakRelSweepGap
+#print axioms StrongKDesign.OrderLower.orderRankBound
+#print axioms StrongKDesign.OrderLower.orderGateLower
+#print axioms StrongKDesign.OrderLower.orderDepthLower
+#print axioms StrongKDesign.matchingSeed
+-- Strong k-designs from independent random matchings (statements in StrongKDesign/Matching/Statement.lean and
+-- HeadlineStatement.lean)
+#print axioms StrongKDesign.middleMatching
+#print axioms StrongKDesign.matchingDesign
+#print axioms StrongKDesign.matchingDesignGap
