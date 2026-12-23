@@ -55,6 +55,8 @@ import Architectures.RandomEdges.MatchedExpanderStatement
 import Architectures.RandomEdges.WindowArith
 import Architectures.RandomEdges.WindowFree
 import Architectures.RandomEdges.WindowStatement
+import Architectures.Sweeps.SweepRows
+import Architectures.Sweeps.SweepRowsStatement
 import Architectures.Tree.Active.Act
 import Architectures.Tree.Active.ActChild
 import Architectures.Tree.Active.ActStep
