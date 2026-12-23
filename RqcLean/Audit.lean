@@ -951,3 +951,20 @@ import RqcLean
 #print axioms Rqc.wordProb_not_wordVisits_le
 #print axioms Rqc.sum_prod_skipBlock
 #print axioms Rqc.sum_skipBlock_count_le
+-- Matrix/PowersStormer.lean, Entropy/PatternFilter.lean, Entropy/PatternOp.lean (Powers-Stormer inequality for effects,
+-- smoothed filters on patterns of commuting projections)
+#print axioms Rqc.trace_sq_sub_le_of_effect
+#print axioms Rqc.abs_bitDiff_bitSmooth_le
+#print axioms Rqc.sum_filter_bitSmooth_le
+#print axioms Rqc.sum_one_sub_filter_le
+#print axioms Rqc.IsProjFamily.patOp_split
+-- Entropy/ProjectionGap.lean, Entropy/CPContraction.lean, Haar/Weingarten/LieIndex.lean, Haar/Weingarten/LieOverlap.lean
+-- (gap of sums of projections, CP order to Hilbert-Schmidt bound, matrix Lie algebra on overlapping tensor factors)
+#print axioms Rqc.hsGap_chain
+#print axioms Rqc.exists_hsGap
+#print axioms Rqc.IsCP.hsRe_map_le
+#print axioms Rqc.hsRe_comp_sub_le_of_cpLe
+#print axioms Rqc.Weingarten.lieActι_commutator
+#print axioms Rqc.Weingarten.commute_tpowι_of_commute_lieActι_pow
+#print axioms Rqc.Weingarten.lieActι_comm_of_unitary
+#print axioms Rqc.Weingarten.mem_of_lie_overlap

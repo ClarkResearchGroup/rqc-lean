@@ -21,8 +21,8 @@ Mathematics
 4. **Further index-generic statements.** The `Fin d`-indexed modules listed in `RqcLean/README.md`, section 4.13, could be generalised mechanically where a consumer for another index type appears. The modules that need a total order would take `[LinearOrder ι]` or a chosen `ι ≃ Fin (card ι)`.
 5. **Rederiving `Walk.hasDerivAt_psi_shift`, `hasDerivAt_psi_first`** from `hasDerivAt_psi_shift_gen` needs `∏ᵢ pᵢ^{(δ+n₀eₘ)ᵢ−δᵢ} = pₘ^{n₀}` and is no shorter than their 5-line proofs. A process-level lemma `∫ W(X_t) · tr X_tⁿ = …` for a weight `W X = ∑ⱼ altRatio αⱼ X` would make `E_master1`, `E_master2` instances of it, but each instance is no shorter than the present proofs (6 and about 12 lines).
 6. **Provenance of `PcgLean`** (now `Misc/PcgLean/`). Locate its origin project ("Perfect Matching 2-designs") and check whether that project has moved on.
-7. **Path gap.** `0 < pathGap q k` is the only non-arithmetic hypothesis of the main strong `k`-design theorems. Sources for a proof: `Notes/plans/PATHGAP_SOURCES.md`.
-8. **Other hypotheses of `k`-design theorems.** `ExpanderKDesignLogGap` also assumes Win's spanning-tree criterion (`WinSpanningTree`); `ExpanderKSweepGap` does not, but its count has a second logarithm when `n` is not large compared with `log(1/ε)`. The large-`q` theorems in `Misc/StrongKDesign/` assume `LargeQSandwich`.
+7. **Path gap.** `pathGap_pos` proves `0 < pathGap q k` for `q ≥ 2`, `k ≥ 1`, without a numerical lower bound. Sources for one: `Notes/plans/PATHGAP_SOURCES.md`. `ExpanderKSweepGap` has no version without the hypothesis in `Designs/Architectures/PathGapFreeStatement.lean` yet.
+8. **Other hypotheses of `k`-design theorems.** `ExpanderKDesignLogGap` and `ExpanderKDesignLogGapPos` assume Win's spanning-tree criterion (`WinSpanningTree`); `ExpanderKSweepGap` does not, but its count has a second logarithm when `n` is not large compared with `log(1/ε)`. The large-`q` theorems in `Misc/StrongKDesign/` assume `LargeQSandwich`.
 
 Code hygiene
 

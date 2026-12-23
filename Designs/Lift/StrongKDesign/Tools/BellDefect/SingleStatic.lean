@@ -22,6 +22,8 @@ family. These are the static hypotheses of the counting theorem (`Notes/13_12_si
 * `static_blocks` (S1): `Σ_i w_i D(σ‖F_{A_i} σ) ≤ ℓ₀ lcE(a_max) · E · gAvgW + lem7C(a_max) Σ_i w_i h_{A_i}(σ)`;
 * `sum_edgeDF_le_blocks` (S2): the edge terms `edgeDF` over `E(G)` against the blocks of an injective edge map;
 * `haarCE_le_family` (S3): `D(σ‖E σ) ≤ γ · 3M · Σ_i w_i D(σ‖F_{A_i} σ)` from the interval blocks;
+* `haarCE_le_family_mix` (S3, mixture form): the same when the interval orders `v p` are drawn with weights `π p`
+  (`Σ π = 1`) and the interval `s` of order `p` sits in the block `ψ (p, s)` of weight `π p`;
 * `sum_bellH_le_bellHq` (S4): `Σ_i w_i h_{A_i} ≤ q^{-a_min} Σ_i w_i H_{A_i}`;
 * `Drel_latIndepCE_le_good` (S5): T3 with the edge terms restricted to `E(G)`.
 -/
@@ -257,6 +259,52 @@ theorem haarCE_le_family {ι : Type*} [Fintype ι] (w : ι → ℝ) (A : ι → 
           rw [hwψ s, one_mul]
           exact Drel_latIndepCE_mono (r + 1) (r' + 1) α hq1 (hsubψ s) hσ htr
     _ ≤ _ := sum_comp_le_of_injective hψ hg0
+
+/-- **S3, mixture form**: the interval orders `v p` are drawn with weights `π p`; the block of the interval `s` of
+order `p` is `ψ (p, s)`, of weight `π p` (`ψ` injective). -/
+theorem haarCE_le_family_mix {ι : Type*} [Fintype ι] (w : ι → ℝ) (A : ι → Finset (Fin n)) (hq : 2 ≤ q)
+    (hpk : (r + 1) + (r' + 1) ≤ k) {P : Type*} [Fintype P] (π : P → ℝ) (hπ0 : ∀ p, 0 ≤ π p)
+    (hπ1 : ∑ p, π p = 1) (v : P → (Fin n ≃ Fin n)) {M : ℕ} (hM : 32 * pfW q k ≤ M) (hn : 2 * M ≤ n)
+    (ψ : P × Fin (ivN n M) → ι) (hψ : Function.Injective ψ) (hwψ : ∀ p s, w (ψ (p, s)) = π p)
+    (hsubψ : ∀ p (s : Fin (ivN n M)), pathSitesV (v p) (ivLo M s) (ivHi n M s) ⊆ A (ψ (p, s)))
+    (hw : ∀ i, 0 ≤ w i) {σ : LatM} (hσ : σ.PosDef) (htr : σ.trace.re = 1) :
+    Rqc.Drel σ (haarCE (r + 1) (r' + 1) α σ) ≤
+      pfGamma * (3 * M) * ∑ i, w i * Rqc.Drel σ (latIndepCE (r + 1) (r' + 1) α (A i) σ) := by
+  have hq1 : 1 ≤ q := by omega
+  have hg0 : ∀ i, 0 ≤ w i * Rqc.Drel σ (latIndepCE (r + 1) (r' + 1) α (A i) σ) :=
+    fun i => mul_nonneg (hw i) (Drel_latIndepCE_nonneg (A i) hσ)
+  have hK : 0 ≤ pfGamma * (3 * (M : ℝ)) := mul_nonneg (Real.exp_pos _).le (by positivity)
+  have hp : ∀ p, Rqc.Drel σ (haarCE (r + 1) (r' + 1) α σ) ≤ pfGamma * (3 * M) *
+      ∑ s : Fin (ivN n M), Rqc.Drel σ (latIndepCE (r + 1) (r' + 1) α (pathSitesV (v p) (ivLo M s) (ivHi n M s)) σ) := by
+    intro p
+    have h := Drel_haarCE_le_blocks hq hpk (v p) hM hn hσ htr
+    rw [Finset.sum_range] at h
+    exact h
+  set D := Rqc.Drel σ (haarCE (r + 1) (r' + 1) α σ) with hD
+  have hDmix : D = ∑ p, π p * D := by rw [← Finset.sum_mul, hπ1, one_mul]
+  have hstep : ∀ p, π p * D ≤ pfGamma * (3 * M) *
+      ∑ s : Fin (ivN n M), w (ψ (p, s)) * Rqc.Drel σ (latIndepCE (r + 1) (r' + 1) α (A (ψ (p, s))) σ) := by
+    intro p
+    calc π p * D ≤ π p * (pfGamma * (3 * M) * ∑ s : Fin (ivN n M),
+          Rqc.Drel σ (latIndepCE (r + 1) (r' + 1) α (pathSitesV (v p) (ivLo M s) (ivHi n M s)) σ)) :=
+          mul_le_mul_of_nonneg_left (hp p) (hπ0 p)
+      _ = pfGamma * (3 * M) * ∑ s : Fin (ivN n M), π p *
+          Rqc.Drel σ (latIndepCE (r + 1) (r' + 1) α (pathSitesV (v p) (ivLo M s) (ivHi n M s)) σ) := by
+          rw [Finset.mul_sum, Finset.mul_sum, Finset.mul_sum]
+          exact Finset.sum_congr rfl fun s _ => by ring
+      _ ≤ _ := by
+          refine mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun s _ => ?_) hK
+          rw [hwψ p s]
+          exact mul_le_mul_of_nonneg_left
+            (Drel_latIndepCE_mono (r + 1) (r' + 1) α hq1 (hsubψ p s) hσ htr) (hπ0 p)
+  calc D = ∑ p, π p * D := hDmix
+    _ ≤ ∑ p, pfGamma * (3 * M) *
+        ∑ s : Fin (ivN n M), w (ψ (p, s)) * Rqc.Drel σ (latIndepCE (r + 1) (r' + 1) α (A (ψ (p, s))) σ) :=
+        Finset.sum_le_sum fun p _ => hstep p
+    _ = pfGamma * (3 * M) * ∑ x : P × Fin (ivN n M),
+        w (ψ x) * Rqc.Drel σ (latIndepCE (r + 1) (r' + 1) α (A (ψ x)) σ) := by
+        rw [← Finset.mul_sum, Fintype.sum_prod_type]
+    _ ≤ _ := mul_le_mul_of_nonneg_left (sum_comp_le_of_injective hψ hg0) hK
 
 /-! ## S4: the Bell weight against `H` -/
 

@@ -5,7 +5,6 @@
 \newtheorem{theorem}{Theorem}
 \theoremstyle{definition}
 \newtheorem{definition}{Definition}
-\newtheorem{assumption}{Assumption}
 \DeclareMathOperator{\tr}{tr}
 \newcommand{\pathgap}{\Delta_{q,k}}
 \newcommand{\id}{\mathrm{id}}
@@ -50,9 +49,14 @@ $\pathgap$ is the largest $\Delta$ such that
 (Lean: \lean{pathGap}, \lean{Lift/StrongKDesign/Middle/PathGap.lean}.)
 \end{definition}
 
-\begin{assumption}\label{gap}
-$\pathgap>0$. Every theorem below has this as a hypothesis, except Theorem~\ref{t:lower}.
-\end{assumption}
+\begin{theorem}[Positivity]\label{gap}
+$\pathgap>0$ for all $q\ge2$ and $k\ge1$.
+\end{theorem}
+{\raggedright\noindent Lean: \lean{pathGap_pos} (\lean{Lift/StrongKDesign/Middle/PathGapPos.lean}). The proof gives no numerical lower
+bound, so counts that contain $\pathgap$ hold without assumptions but are not fully numerical. The Lean propositions named below
+have $\pathgap>0$ as a hypothesis, except in Theorem~\ref{t:lower}. For each of them, except \lean{expanderKSweepGap}, the
+version without the hypothesis has the same name followed by \lean{Pos}
+(\lean{Architectures/PathGapFreeStatement.lean}).\par}
 
 \paragraph{Shape of the bounds.}
 The circuit is cut into $k-1$ blocks that are strong $2$-designs, separated by $k-2$ \emph{middle blocks}. For target
@@ -107,6 +111,23 @@ The constants do not depend on $G$.
 (\lean{Architectures/RandomEdges/RandomEdgeSingleStatement.lean}). Versions with a value of $T_2$ filled in:
 \lean{randomEdgeGraphKGapCut} (any $G$), \lean{randomEdgeGraphKGapDeg} (maximum degree at most $q^2$); both have
 $N=O(E\log^2n)$ (\lean{RandomEdgeGraphStatement.lean}).\par}
+
+\begin{theorem}[The same error on both sides]\label{t:matched}
+Let $G$ be connected with $E$ edges and let each gate act on a uniformly random edge. Suppose $T_2$ gates give a strong
+$2$-design with error $\varepsilon\le\frac14$. Then the circuit is a strong $k$-design with the same error $\varepsilon$ after
+\begin{enumerate}
+\item[(a)] $C\,\bigl(T_2+\frac{E}{c}\ln n\bigr)$ gates, where $c$ is the size of the smallest cut of $G$ and $C$ depends on $q$ and
+$k$ only;
+\item[(b)] $C\,T_2$ gates, if $G$ has maximum degree at most $D$, with $C$ depending on $q$, $k$ and $D$ only.
+\end{enumerate}
+\end{theorem}
+{\raggedright\noindent Lean: \lean{randomEdgeMatchedLog}, \lean{randomEdgeMatchedDegAny}
+(\lean{Architectures/RandomEdges/MatchedLogStatement.lean}). Lean proves only that $C$ exists. Versions with explicit constants
+are \lean{randomEdgeMatchedDeg} (maximum degree at most $q^2$; \lean{MatchedConstStatement.lean}) and
+\lean{randomEdgeMatchedExpander} (degree at most $A$ times the edge expansion, error $\varepsilon$ after
+$C(q,k,A)\ln(1/\varepsilon)\,T_2$ gates with $T_2$ taken at error $\frac14$; \lean{MatchedExpanderStatement.lean}). The count of
+Theorem~\ref{t:graph} with $E/c$ in place of $E$ in its main terms is \lean{randomEdgeGraphKLiftCut}
+(\lean{RandomEdgeCutStatement.lean}).\par}
 
 \begin{theorem}[Expanders]\label{t:exp}
 Let $G$ be connected with maximum degree at most $d$, and suppose every set $A$ of at most $n/2$ sites has at least

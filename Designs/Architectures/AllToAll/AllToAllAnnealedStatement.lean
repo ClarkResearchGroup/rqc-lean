@@ -19,7 +19,9 @@ that the path gap `Δ = pathGap q k` (`StrongKDesign/Middle/PathGap.lean`) is po
 `T ≥ annDepth n q k Δ ε`, the circuit unitary is an `ε`-approximate strong `k`-design (`SErrLe`,
 `StrongKDesign/Defs.lean`).
 
-`0 < pathGap q k` is not proved in Lean; it is the same assumption as in the brickwork headline
+`0 < pathGap q k` holds for `q ≥ 2`, `k ≥ 1` by `pathGap_pos` (`StrongKDesign/Middle/PathGapPos.lean`);
+`AllToAllKDesignAnnealedPos` (`Architectures/PathGapFreeStatement.lean`) is the statement without this hypothesis.
+It is the same hypothesis as in the brickwork headline
 (`Architectures/Brickwork/BrickworkGapStatement.lean`) and in `AllToAllKDesignGap` (`Misc/StrongKDesign/AllToAllStatement.lean`).
 
 ## Depth

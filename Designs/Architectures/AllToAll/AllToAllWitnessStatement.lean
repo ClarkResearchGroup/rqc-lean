@@ -24,9 +24,11 @@ This is the setting and the conclusion of `AllToAllKDesignAnnealed` (`Architectu
 with a different gate count: for fixed `q`, `k`, `ε` the count `witDepth` is `O(n log n)`, where `annDepth` is
 `O(n log² n)`.
 
-## Assumptions that are not proved, and the range of `n`
+## Hypotheses, and the range of `n`
 
-* `0 < pathGap q k` is not proved in Lean. It is the same assumption as in the brickwork headline
+* `0 < pathGap q k` holds for `q ≥ 2`, `k ≥ 1` by `pathGap_pos` (`StrongKDesign/Middle/PathGapPos.lean`);
+  `AllToAllKDesignWitnessPos` (`Architectures/PathGapFreeStatement.lean`) is the statement without this hypothesis.
+  It is the same hypothesis as in the brickwork headline
   (`Architectures/Brickwork/BrickworkGapStatement.lean`), in `AllToAllKDesignGap`
   (`Misc/StrongKDesign/AllToAllStatement.lean`) and in `AllToAllKDesignAnnealed`.
 * The large-system hypothesis `witLarge n q k θ`, at `θ = kTheta 136 ε k`, is the conjunction of two inequalities

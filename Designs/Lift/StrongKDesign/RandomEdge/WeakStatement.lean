@@ -30,7 +30,9 @@ needs at most a constant factor more gates, and far fewer on well-connected `w`.
 * `WeakRandomEdgeCutGap`: if every cut has weight at least `c > 0` (`IsCutBoundE w c`), then
   `T ≥ (randEdgeC q k (pathGap q k) / c) log(n k log q / ε²)` gates have weak `k`-error at most `ε`.
 
-It assumes `0 < pathGap q k` (`StrongKDesign/Middle/PathGap.lean`), which is not proved in Lean.
+It assumes `0 < pathGap q k` (`StrongKDesign/Middle/PathGap.lean`), which holds for `q ≥ 2`, `k ≥ 1` by
+`pathGap_pos` (`StrongKDesign/Middle/PathGapPos.lean`). `WeakRandomEdgeCutGapPos`
+(`Architectures/PathGapFreeStatement.lean`) is the statement without this hypothesis.
 -/
 
 noncomputable section

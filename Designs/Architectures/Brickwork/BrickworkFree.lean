@@ -149,7 +149,7 @@ theorem brickworkKDepth_of_le_pathGap (L D q k T M : ℕ) (σ : ℕ → Fin D ×
 `0 < pathGap q k`, brickwork of `s ≥ (k − 1)(78 D² L + 97 log(L^{2D}/ε_L) + 512) + (k − 2) Nmid(pathGap q k, θ)`
 sweeps (`θ = kTheta κ ε k`, `ε_L = kEpsL κ ε k (etaMid L D q k)`) in a brick order has strong `k`-error at most `ε`.
 `pathGap q k` is the largest `Δ` with `PathGapGe q k Δ` (paths of ALL lengths `b ≥ 2`, all orders `1 ≤ r ≤ k`); its
-positivity is assumed, not proved. The sweep constant inside `Nmid` is `4 (5 + (104/5) k ln q) g²` (`g = 4D − 2`), from
+positivity is a hypothesis here and is proved in `StrongKDesign/Middle/PathGapPos.lean` (`pathGap_pos`). The sweep constant inside `Nmid` is `4 (5 + (104/5) k ln q) g²` (`g = 4D − 2`), from
 Eisert Lemma 4.2 via the quantum Jensen–Shannon divergence, Virosztek's metric theorem and the logarithmic comparison
 `D ≤ (10 + (52/5) ln c) JS` for `ρ ≤ c σ` (`Rqc.Drel_le_log_mul_qjs`). -/
 theorem brickworkKSweeps_pathGap (L D q k s M : ℕ) (σ : ℕ → Fin D × Fin 2) (S : Fin M → Edge (L ^ D)) (κ ε : ℝ)
@@ -167,7 +167,8 @@ theorem brickworkKSweeps_pathGap (L D q k s M : ℕ) (σ : ℕ → Fin D × Fin 
 `0 < pathGap q k`, brickwork of depth `T ≥ (k − 1)(156 D³ L + 194 D log(L^{2D}/ε_L) + 1024 D) + 2D(k − 2)
 Nmid(pathGap q k, θ)` (`θ = kTheta κ ε k`, `ε_L = kEpsL κ ε k (etaMid L D q k)`) in a brick order has strong
 `k`-error at most `ε`. `pathGap q k` is the largest `Δ` with `PathGapGe q k Δ` (paths of ALL lengths `b ≥ 2`, all
-orders `1 ≤ r ≤ k`); its positivity is assumed, not proved. The sweep constant inside `Nmid` is
+orders `1 ≤ r ≤ k`); its positivity is a hypothesis here and is proved in
+`StrongKDesign/Middle/PathGapPos.lean` (`pathGap_pos`). The sweep constant inside `Nmid` is
 `4 (5 + (104/5) k ln q) g²` (`g = 4D − 2`), from Eisert Lemma 4.2 via the quantum Jensen–Shannon divergence, Virosztek's
 metric theorem and the logarithmic comparison `D ≤ (10 + (52/5) ln c) JS` for `ρ ≤ c σ` (`Rqc.Drel_le_log_mul_qjs`). -/
 theorem brickworkKDepth_pathGap (L D q k T M : ℕ) (σ : ℕ → Fin D × Fin 2) (S : Fin M → Edge (L ^ D)) (κ ε : ℝ)

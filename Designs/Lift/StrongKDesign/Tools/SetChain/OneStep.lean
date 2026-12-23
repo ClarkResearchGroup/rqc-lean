@@ -7,9 +7,10 @@ Lemma 5 of `Notes/13_12_single_log_middle_any_graph.tex`, Section 5. The average
 sets is
 `Qe g A = (1 − |∂A|/E) g A + λ/(2E) ∑_{(x,y) ∈ ∂A} (g (A − x) + g (A + y))`.
 For `r = res λ δ u` (or any nonnegative solution of `helm λ δ r = 𝟙_u`) and `g A = κ^|A| ∑_{x ∈ A} r x`,
-if `1 ≤ κ`, `λκ ≤ 1`, `4 S κ δ ≤ 1 − λκ` and `μ ≤ (1 − λκ)/2`, then for `1 ≤ |A| ≤ S` with `|∂A| ≥ 1`
+if `1 ≤ κ`, `λκ ≤ 1`, `4 S κ δ ≤ 1 − λκ` and `μ ≤ (1 − λκ)/2`, then for `1 ≤ |A| ≤ S` with `|∂A| ≥ 1` and `E ≤ Es |∂A|` (`Es > 0` a time scale;
+`Es = E` is the original statement)
 
-  `g A − (1 + μ/E) Qe g A ≥ 𝟙[u ∈ A] / E`.
+  `g A − (1 + μ/Es) Qe g A ≥ 𝟙[u ∈ A] / E`.
 
 ## Main results
 
@@ -39,7 +40,7 @@ def gk (κ : ℝ) (r : V → ℝ) (A : Finset V) : ℝ := κ ^ A.card * ∑ x �
 /-- The algebra of the one-step lemma. `K = κ^(|A|-1)`, `B = |∂A|`, `Sg = ∑_A r`, `P1 = ∑_{∂A} r x`,
 `P2 = ∑_{∂A} r y`, `D1 = ∑_A deg · r`, `I = 𝟙[u ∈ A]`. -/
 theorem onestep_alg {K κ lam mu E B Sg P1 P2 D1 δ I : ℝ} (hK : 1 ≤ K) (hκ : 1 ≤ κ) (hlam : 0 ≤ lam)
-    (hlk : lam * κ ≤ 1) (hmu0 : 0 ≤ mu) (hmu : mu ≤ (1 - lam * κ) / 2) (hE : 0 < E) (hB : 1 ≤ B)
+    (hlk : lam * κ ≤ 1) (hmu0 : 0 ≤ mu) (hE : 0 < E) (hB0 : 0 ≤ B) (hmuB : mu ≤ (1 - lam * κ) / 2 * B)
     (hS : 0 ≤ Sg) (hI : 0 ≤ I) (hP1 : P1 ≤ B * Sg) (hD1 : κ * δ * D1 ≤ (1 - lam * κ) / 2 * B * Sg)
     (hP2 : lam / 2 * P2 = lam / 2 * P1 + δ * D1 - I) :
     I / E ≤ K * κ * Sg - (1 + mu / E) * ((1 - B / E) * (K * κ * Sg)
@@ -66,10 +67,7 @@ theorem onestep_alg {K κ lam mu E B Sg P1 P2 D1 δ I : ℝ} (hK : 1 ≤ K) (hκ
     have := mul_nonneg hom (by linarith : 0 ≤ Y)
     linarith
   have hmuS : mu * κ * Sg ≤ κ / 2 * (1 - lam * κ) * B * Sg := by
-    have h3 : mu ≤ (1 - lam * κ) / 2 * B := by
-      have := mul_le_mul_of_nonneg_left hB (by linarith : (0 : ℝ) ≤ (1 - lam * κ) / 2)
-      linarith
-    have := mul_le_mul_of_nonneg_right h3 (mul_nonneg (by linarith : (0 : ℝ) ≤ κ) hS)
+    have := mul_le_mul_of_nonneg_right hmuB (mul_nonneg (by linarith : (0 : ℝ) ≤ κ) hS)
     linarith
   have hX : κ ^ 2 * I ≤ -(mu * κ * Sg) + (1 + mu / E) * Y := by linarith
   have h5 : I ≤ κ ^ 2 * I := by
@@ -103,9 +101,11 @@ theorem sum_helm_eq {lam δ : ℝ} {r : V → ℝ} {u : V}
 theorem onestep {lam δ κ mu E : ℝ} {S : ℕ} {u : V}
     (hlam : 0 ≤ lam) (hκ : 1 ≤ κ) (hlk : lam * κ ≤ 1) (hδ : 0 < δ)
     (hSδ : κ * δ * (4 * S) ≤ 1 - lam * κ) (hmu0 : 0 ≤ mu) (hmu : mu ≤ (1 - lam * κ) / 2) (hE : 0 < E)
+    {Es : ℝ} (hEs : 0 < Es)
     {A : Finset V} (hA1 : 1 ≤ A.card) (hAS : A.card ≤ S) (hB : 1 ≤ (bd G A).card)
+    (hBs : E ≤ Es * (bd G A).card)
     {r : V → ℝ} (hr : ∀ x, 0 ≤ r x) (hhelm : helm G lam δ r = fun x => if x = u then 1 else 0) :
-    (if u ∈ A then 1 else 0) / E ≤ gk κ r A - (1 + mu / E) * Qe G lam E (gk κ r) A := by
+    (if u ∈ A then 1 else 0) / E ≤ gk κ r A - (1 + mu / Es) * Qe G lam E (gk κ r) A := by
   set a := A.card with ha
   set K := κ ^ (a - 1) with hK
   set Sg := ∑ x ∈ A, r x with hSg
@@ -156,6 +156,17 @@ theorem onestep {lam δ κ mu E : ℝ} {S : ℕ} {u : V}
       linarith [this]
   have hK1 : 1 ≤ K := one_le_pow₀ hκ
   have hI : (0 : ℝ) ≤ if u ∈ A then 1 else 0 := by split_ifs <;> norm_num
-  exact onestep_alg hK1 hκ hlam hlk hmu0 hmu hE hBr hSg0 hI hP1 hD1 (sum_helm_eq hhelm A)
+  have hBs' : E ≤ Es * B := by rw [hBdef]; exact hBs
+  have hmu' : mu * E / Es ≤ (1 - lam * κ) / 2 * B := by
+    have h1 : E / Es ≤ B := by rw [div_le_iff₀ hEs]; linarith
+    have h2 : mu * E / Es = mu * (E / Es) := by ring
+    have h3 : mu * (E / Es) ≤ mu * B := mul_le_mul_of_nonneg_left h1 hmu0
+    have h4 : mu * B ≤ (1 - lam * κ) / 2 * B := mul_le_mul_of_nonneg_right hmu (by linarith)
+    linarith
+  have key := onestep_alg (mu := mu * E / Es) hK1 hκ hlam hlk (by positivity) hE (by linarith) hmu'
+    hSg0 hI hP1 hD1 (sum_helm_eq hhelm A)
+  have e : mu * E / Es / E = mu / Es := by field_simp
+  rw [e] at key
+  exact key
 
 end StrongKDesign.SetChain

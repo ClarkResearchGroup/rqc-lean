@@ -40,6 +40,7 @@ import RqcLean.Entropy.BkmPath
 import RqcLean.Entropy.BlockCE
 import RqcLean.Entropy.BlockFactor
 import RqcLean.Entropy.BlockSum
+import RqcLean.Entropy.CPContraction
 import RqcLean.Entropy.Chi2
 import RqcLean.Entropy.CornerJS
 import RqcLean.Entropy.DPI
@@ -53,9 +54,12 @@ import RqcLean.Entropy.JSRoute
 import RqcLean.Entropy.JensenShannon
 import RqcLean.Entropy.NegTrace
 import RqcLean.Entropy.PatternCE
+import RqcLean.Entropy.PatternFilter
+import RqcLean.Entropy.PatternOp
 import RqcLean.Entropy.PinchCoherence
 import RqcLean.Entropy.Pinching
 import RqcLean.Entropy.Pinsker
+import RqcLean.Entropy.ProjectionGap
 import RqcLean.Entropy.QuasiFactor
 import RqcLean.Entropy.SDivergence
 import RqcLean.Entropy.SectorDefect
@@ -103,6 +107,8 @@ import RqcLean.Haar.Weingarten.GluingRegion
 import RqcLean.Haar.Weingarten.GluingSpectator
 import RqcLean.Haar.Weingarten.Gram
 import RqcLean.Haar.Weingarten.Lie
+import RqcLean.Haar.Weingarten.LieIndex
+import RqcLean.Haar.Weingarten.LieOverlap
 import RqcLean.Haar.Weingarten.Newton
 import RqcLean.Haar.Weingarten.PermCycles
 import RqcLean.Haar.Weingarten.Polarization
@@ -122,6 +128,7 @@ import RqcLean.Matrix.Log
 import RqcLean.Matrix.PartialTrace
 import RqcLean.Matrix.Penrose
 import RqcLean.Matrix.Pivot
+import RqcLean.Matrix.PowersStormer
 import RqcLean.Matrix.SpecSum
 import RqcLean.Matrix.SpecSumDeriv
 import RqcLean.Matrix.TracePower

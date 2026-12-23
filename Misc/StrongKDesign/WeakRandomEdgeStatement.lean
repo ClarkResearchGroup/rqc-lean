@@ -14,7 +14,8 @@ well-connected `w` (uniform all-to-all: `b ~ 1/n²`, cut weight `~ 1/n`) it need
 
 * `WeakRandomEdgeTreeGap`: if `w ≥ b > 0` on a duplicate-free connected gate list `B` (for example a spanning tree;
   cycles are allowed), then `T ≥ (randTreeC q k (pathGap q k) / b) log(n k log q / ε²)` gates have weak `k`-error
-  at most `ε`. It assumes `0 < pathGap q k` (`StrongKDesign/Middle/PathGap.lean`), which is not proved in Lean.
+  at most `ε`. It assumes `0 < pathGap q k` (`StrongKDesign/Middle/PathGap.lean`), which holds for
+  `q ≥ 2`, `k ≥ 1` by `pathGap_pos` (`StrongKDesign/Middle/PathGapPos.lean`).
 -/
 
 noncomputable section

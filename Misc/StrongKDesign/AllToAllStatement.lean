@@ -24,7 +24,7 @@ strong `k`-design: for every adaptive experiment with at most `k` queries (ancil
 each query one of `U, Uᵀ, U†, Ū`, a final measurement), the outcome distributions under the circuit and under the
 Haar measure differ by at most `ε` in total variation (`SErrLe`, `StrongKDesign/Defs.lean`).
 
-`0 < pathGap q k` is not proved in Lean; it is the same assumption as in the brickwork headline
+`0 < pathGap q k` holds for `q ≥ 2`, `k ≥ 1` by `pathGap_pos` (`StrongKDesign/Middle/PathGapPos.lean`). It is the same hypothesis as in the brickwork headline
 (`Architectures/Brickwork/BrickworkGapStatement.lean`).
 
 ## Depth

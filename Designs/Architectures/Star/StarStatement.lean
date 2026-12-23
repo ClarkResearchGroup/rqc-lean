@@ -38,9 +38,11 @@ With `θ = kTheta 136 ε k`, `Λ = arbLam n q k θ` and `η = etaWit n q k θ`:
 For fixed `q`, `k`, `ε`, `Δ` the count is `O(n log n)`, as for `witDepth`, with the same large-system hypothesis
 `witLarge` and a constant larger by the factor `starC` in the middle blocks.
 
-## Assumptions that are not proved
+## Hypotheses
 
-`0 < pathGap q k`, as in `AllToAllKDesignWitness`, and the large-system hypothesis `witLarge n q k θ`.
+`0 < pathGap q k`, as in `AllToAllKDesignWitness`, and the large-system hypothesis `witLarge n q k θ`. The first holds
+for `q ≥ 2`, `k ≥ 1` by `pathGap_pos` (`StrongKDesign/Middle/PathGapPos.lean`); `StarKDesignWitnessPos`
+(`Architectures/PathGapFreeStatement.lean`) is the statement without it.
 
 ## Main statement
 

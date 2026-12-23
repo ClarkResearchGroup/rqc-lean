@@ -26,7 +26,8 @@ Notation: a strong `k`-design error bounds every adaptive experiment with at mos
 4. **Layout.** `Interval` arranges the circuit as 2-design and middle blocks in alternation, `k − 1` and `k − 2` of them, so that
    step 3 can be applied `k − 2` times.
 
-The path gap (`Middle/PathGap`) enters only in step 2.
+The path gap (`Middle/PathGap`) enters only in step 2. It is positive for all `q ≥ 2`, `k ≥ 1` (`Middle/PathGapPos`), with no numerical
+lower bound. The theorems take positivity as a hypothesis; `Architectures/PathGapFree` states them without it.
 
 ## Which middle count is where
 
@@ -39,11 +40,15 @@ The blocks of sites in step 2 have about `log n` sites in the simplest version, 
 | Random pairs | `RandomEdge/Annealed/` | `O(n log² n)` gates |
 | Random pairs, large `n` | `Witness/`, `RandomEdge/Witness/` | `O(n log n)` gates |
 | Random edges of any connected graph, large `n` | `Tools/SetChain/`, `Tools/BellDefect/`, `RandomEdge/SingleStatement` (assembled in `Architectures/RandomEdges/`) | `O(E log n)` gates |
+| The same with minimum cut `c` | `RandomEdge/CutStatement`, `RandomEdge/TreePacking` (assembled in `Architectures/RandomEdges/`) | `O((E/c) log n)` gates plus a term without `log n` |
 | Sweeps of a bounded-degree expander | `Graph/` | `O(log n)` sweeps for large `n` |
 | Tree of blocks on an expander or the complete graph | `BlockMiddle/`, `Cells/`, `Graph/Expander/` | depth `O(log n)`; error measured in total variation, not entropy |
 
 Several files come in two or three versions of the same statement (`MiddleArb`, `MiddleArbRoute`, `MiddleArbPinch`). `Pinch` has the
 best dependence on `k` and is the one `arbWindowsKGapP` uses; the others hold definitions or lemmas that later files need.
+
+`RandomEdge/Matched/` has the lower bounds on the 2-design count that turn these counts into a constant times it, with the same error on
+both sides (`Architectures/RandomEdges/Matched*`).
 
 Other parts: `WeakLogCount`, `WeakLogRoute*` (weak designs from the ordinary sectors alone, one logarithm), `WeakLower/` (depth of order
 `log n` is necessary), `LargeQ*` (large local dimension, conditional on `LargeQSandwich`; proof in `Misc/StrongKDesign/`), `Rows/`
