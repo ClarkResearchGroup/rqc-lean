@@ -14,9 +14,12 @@ import RqcLean.Analysis.Monotone
 # Elementary exponential inequalities
 
 * `Rqc.exp_neg_le_one_sub_add_sq_half`: `e^{−x} ≤ 1 − x + x²/2` for `x ≥ 0`;
+* `Rqc.exp_neg_le_one_sub_half`: `e^{−x} ≤ 1 − x/2` for `0 ≤ x ≤ 1`;
 * `Rqc.exp_le_one_add_add_sq_half_mul_exp`: `e^x ≤ 1 + x + (x²/2) e^x` for `x ≥ 0`;
 * `Rqc.one_add_pow_le_exp_nat_mul`: `(1 + x)^t ≤ e^{t x}` for `x ≥ −1`;
-* `Rqc.abs_exp_neg_sub_one_le`: `|e^{−u} − 1| ≤ |u| e^{|u|}`.
+* `Rqc.abs_exp_neg_sub_one_le`: `|e^{−u} − 1| ≤ |u| e^{|u|}`;
+* `Rqc.exp_avg_le_of_avg_le`: if a bounded two-valued step has average at most `−δ`, then `exp (a · step)` has average
+  at most `e^{−a δ / 2}` for small `a ≥ 0`.
 -/
 
 section ExpInequalities
@@ -102,6 +105,39 @@ theorem abs_exp_neg_sub_one_le (u : ℝ) : |exp (-u) - 1| ≤ |u| * exp |u| := b
       mul_le_mul_of_nonneg_right h1 (Real.exp_pos _).le
     rw [abs_of_nonneg (by linarith)]
     nlinarith
+
+/-- For `0 ≤ x ≤ 1` the exponential `e^{−x}` is at most `1 − x/2`. -/
+theorem exp_neg_le_one_sub_half {x : ℝ} (h0 : 0 ≤ x) (h1 : x ≤ 1) : exp (-x) ≤ 1 - x / 2 := by
+  linarith [exp_neg_le_one_sub_add_sq_half h0, mul_le_mul_of_nonneg_left h1 h0, sq x]
+
+/-- An average decrease of a bounded two-valued step gives an average decrease of its exponential: if `|x|, |y| ≤ D`,
+`c x + (1 − c) y ≤ −δ` and `2 a D² ≤ δ`, then `c e^{a x} + (1 − c) e^{a y} ≤ e^{−a δ / 2}`. -/
+theorem exp_avg_le_of_avg_le {c x y D δ a : ℝ} (hc : 0 ≤ c) (hc' : c ≤ 1) (hx : |x| ≤ D) (hy : |y| ≤ D) (hD : 1 ≤ D)
+    (hδ : δ ≤ 1) (h : c * x + (1 - c) * y ≤ -δ) (ha : 0 ≤ a) (ha' : a * (2 * D ^ 2) ≤ δ) :
+    c * exp (a * x) + (1 - c) * exp (a * y) ≤ exp (-(a * δ / 2)) := by
+  have haD : a * D ≤ 1 := by
+    have h1 : D ≤ D ^ 2 := le_self_pow₀ hD two_ne_zero
+    have h2 := mul_le_mul_of_nonneg_left h1 ha
+    have h3 := mul_nonneg ha (sq_nonneg D)
+    linarith
+  have key : ∀ z : ℝ, |z| ≤ D → exp (a * z) ≤ 1 + a * z + a * (δ / 2) := by
+    intro z hz
+    have h1 : |a * z| ≤ a * D := by
+      rw [abs_mul, abs_of_nonneg ha]
+      exact mul_le_mul_of_nonneg_left hz ha
+    have h2 := (abs_le.1 (Real.abs_exp_sub_one_sub_id_le (h1.trans haD))).2
+    have h3 : (a * z) ^ 2 ≤ (a * D) ^ 2 := by
+      rw [← sq_abs (a * z)]
+      exact pow_le_pow_left₀ (abs_nonneg _) h1 2
+    have h4 : (a * D) ^ 2 ≤ a * (δ / 2) := by
+      have := mul_le_mul_of_nonneg_left ha' ha
+      nlinarith only [this]
+    linarith
+  have e1 := mul_le_mul_of_nonneg_left (key x hx) hc
+  have e2 := mul_le_mul_of_nonneg_left (key y hy) (sub_nonneg.2 hc')
+  have e3 := mul_le_mul_of_nonneg_left h ha
+  have e4 := Real.add_one_le_exp (-(a * δ / 2))
+  nlinarith only [e1, e2, e3, e4]
 
 end Rqc
 
