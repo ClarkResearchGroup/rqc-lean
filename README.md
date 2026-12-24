@@ -62,7 +62,7 @@ The constants of the random-edge rows depend on q and k (and D where shown). Exc
 
 ### Total cost k log(2k)
 
-The circuits of this subsection are not cut into k − 1 blocks. They have two halves, each a 2-design seed followed by a middle part (`cascadeLift`), so the 2-design cost enters twice, whatever k is. Here A = k log(2k) log(2nk/ε). The constants C are shown to exist and do not depend on k, n, ε or the graph; they do not depend on k because the path gap does not (`pathGap_eq`). Versions for one fixed k, with C depending on k and simpler counts, are named `…FixedK`. A fixed sweep B fires every edge of a connected graph G once, in at most χ layers of disjoint gates (`LayeredSweep`); the circuit repeats B, and counts are repetitions of B.
+The circuits of this subsection are not cut into k − 1 blocks. They have two halves, each a 2-design seed followed by a middle part (`cascadeLift`), so the 2-design cost enters twice, whatever k is. Here A = k log(2k) log(2nk/ε). The constants C are shown to exist and do not depend on k, n, ε or the graph; they do not depend on k because the path gap does not (`pathGap_eq`). Versions for one fixed k, with C depending on k and simpler counts, are in `Misc/` (`…FixedK`). A fixed sweep B fires every edge of a connected graph G once, in at most χ layers of disjoint gates (`LayeredSweep`); the circuit repeats B, and counts are repetitions of B.
 
 | Circuit | Strong k-design after | C depends on | Lean (`StrongKDesign`) |
 |---|---|---|---|

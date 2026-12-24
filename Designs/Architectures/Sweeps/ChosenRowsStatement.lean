@@ -17,8 +17,7 @@ strong `k`-design error at most `ε`.
   `R ≤ C k L`;
 * `ChosenRowComplete`: all-to-all (any pair of sites may be a gate), `R ≤ C k L` for every `n ≥ 2`.
 
-The constants are chosen before `k, n, ε` and the graph. In the `…FixedK` versions `C` depends on `k`, and `k L` is
-replaced by `log (n / ε)`.
+The constants are chosen before `k, n, ε` and the graph.
 -/
 
 noncomputable section
@@ -58,36 +57,6 @@ def ChosenRowComplete : Prop :=
         ∃ (L R : ℕ) (S : Fin L → Edge n), IsLayered S R ∧
           (R : ℝ) ≤ C * ((k : ℝ) * Real.log (2 * n * k / ε)) ∧
           SErrLe (lawAvg (q := q) S) k ε
-
-/-! ## One fixed `k` -/
-
-/-- `ChosenRowTree` for one `k`. -/
-def ChosenRowTreeFixedK : Prop :=
-  ∀ (q Δ k : ℕ), 2 ≤ q → 2 ≤ k → ∃ C : ℝ, 0 < C ∧
-    ∀ (n H : ℕ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (r : Fin n),
-      2 ≤ n → G.Connected → (∀ v, G.degree v ≤ Δ) → (∀ v, G.dist r v ≤ H) →
-      ∀ ε : ℝ, 0 < ε → ε ≤ 1 →
-        ∃ (L R : ℕ) (S : Fin L → Edge n), IsLayered S R ∧ (∀ i, G.Adj (S i).1.1 (S i).1.2) ∧
-          (R : ℝ) ≤ C * ((H : ℝ) + Real.log ((n : ℝ) / ε)) ∧
-          SErrLe (lawAvg (q := q) S) k ε
-
-/-- `ChosenRowExpander` for one `k`. -/
-def ChosenRowExpanderFixedK : Prop :=
-  ∀ (q Δ k : ℕ) (h : ℝ), 2 ≤ q → 2 ≤ k → 0 < h → ∃ C : ℝ, 0 < C ∧
-    ∀ (n : ℕ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj],
-      2 ≤ n → G.Connected → (∀ v, G.degree v ≤ Δ) → EdgeExpansionGe G h →
-      ∀ ε : ℝ, 0 < ε → ε ≤ 1 →
-        ∃ (L R : ℕ) (S : Fin L → Edge n), IsLayered S R ∧ (∀ i, G.Adj (S i).1.1 (S i).1.2) ∧
-          (R : ℝ) ≤ C * Real.log ((n : ℝ) / ε) ∧
-          SErrLe (lawAvg (q := q) S) k ε
-
-/-- `ChosenRowComplete` for one `k`. -/
-def ChosenRowCompleteFixedK : Prop :=
-  ∀ (q k : ℕ), 2 ≤ q → 2 ≤ k → ∃ C : ℝ, 0 < C ∧
-    ∀ (n : ℕ), 2 ≤ n → ∀ ε : ℝ, 0 < ε → ε ≤ 1 →
-      ∃ (L R : ℕ) (S : Fin L → Edge n), IsLayered S R ∧
-        (R : ℝ) ≤ C * Real.log ((n : ℝ) / ε) ∧
-        SErrLe (lawAvg (q := q) S) k ε
 
 end Chosen
 

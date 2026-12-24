@@ -14,8 +14,7 @@ two-block lift (`sErrLe_of_measure`) joins them.
 
 ## Main results
 
-* **`matchingDesign : MatchingDesign`**: strong error `ε` for `T ≥ C k log(2k) log(2nk/ε)` layers;
-* `matchingDesignGap : MatchingDesignGap`: the same, with a constant `C` that may depend on `k`.
+* **`matchingDesign : MatchingDesign`**: strong error `ε` for `T ≥ C k log(2k) log(2nk/ε)` layers.
 -/
 
 open Matrix MeasureTheory
@@ -156,12 +155,6 @@ theorem matchingDesign : MatchingDesign := by
     field_simp
     ring
   rwa [hs] at h
-
-/-- **Strong `k`-designs from independent random matchings**, with a constant `C` that may depend on `k`. -/
-theorem matchingDesignGap : MatchingDesignGap := by
-  intro q k hq hk
-  obtain ⟨C, hC, H⟩ := matchingDesign q hq
-  exact ⟨C, hC, fun n ε hn hε hε1 T hT => H k n ε hk hn hε hε1 T hT⟩
 
 end StrongKDesign
 

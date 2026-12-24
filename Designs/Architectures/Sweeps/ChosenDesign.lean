@@ -11,8 +11,7 @@ strong `k`-error at most `ε` by the two-block lift.
 
 ## Main results
 
-* **`chosenDesign`**: `ChosenDesign`;
-* **`chosenDesignGap`**: `ChosenDesignGap`.
+* **`chosenDesign`**: `ChosenDesign`.
 -/
 
 noncomputable section
@@ -123,12 +122,6 @@ theorem chosenDesign : ChosenDesign := by
     rw [e2, div_le_iff₀ (by positivity)]
     have := mul_le_mul_of_nonneg_right (show 2 * (k : ℝ) + 1 ≤ 3 * k by linarith) hε.le
     linarith
-
-/-- **The same with a constant that may depend on `k`.** -/
-theorem chosenDesignGap : ChosenDesignGap := by
-  intro q k Δ hq hk
-  obtain ⟨C, hC, H⟩ := chosenDesign q Δ hq
-  exact ⟨C, hC, fun n G _ hn hconn hΔ ε hε hε1 => H k n G hk hn hconn hΔ ε hε hε1⟩
 
 end Chosen
 

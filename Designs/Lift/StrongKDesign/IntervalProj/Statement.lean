@@ -23,7 +23,6 @@ gates may come before and after them.
 
 * `WeakRelSweep`: for all `q ≥ 2`, `Δ` and `χ` there is `C` such that for all `k ≥ 1`, `n ≥ 2`, `G`, `B`, `ε`, the condition
   `t ≥ C relCount k n ε` implies `WeakRelLe q k S ε`. The constant does not depend on `k`, `n`, `ε` or the graph.
-* `WeakRelSweepGap`: the same with a constant `C` that may depend on `k`.
 
 There is no relation between `Δ` and `q`. The reversed sweep satisfies the same hypotheses, so the statement holds for both
 directions of traversal.
@@ -58,15 +57,6 @@ def WeakRelSweep : Prop :=
     ∀ (k n : ℕ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (B : List (Edge n)) (t : ℕ) (W₀ W₁ : List (Edge n))
       (L : ℕ) (S : Fin L → Edge n) (ε : ℝ),
       1 ≤ k → 2 ≤ n → G.Connected → (∀ v, G.degree v ≤ Δ) → LayeredSweep G χ B →
-      List.ofFn S = W₀ ++ (List.replicate t B).flatten ++ W₁ → 0 < ε → ε ≤ 1 →
-      C * relCount k n ε ≤ t → WeakRelLe q k S ε
-
-/-- **The same with a constant that may depend on `k`.** -/
-def WeakRelSweepGap : Prop :=
-  ∀ (q k Δ χ : ℕ), 2 ≤ q → 1 ≤ k → ∃ C : ℝ, 0 < C ∧
-    ∀ (n : ℕ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (B : List (Edge n)) (t : ℕ) (W₀ W₁ : List (Edge n))
-      (L : ℕ) (S : Fin L → Edge n) (ε : ℝ),
-      2 ≤ n → G.Connected → (∀ v, G.degree v ≤ Δ) → LayeredSweep G χ B →
       List.ofFn S = W₀ ++ (List.replicate t B).flatten ++ W₁ → 0 < ε → ε ≤ 1 →
       C * relCount k n ε ≤ t → WeakRelLe q k S ε
 

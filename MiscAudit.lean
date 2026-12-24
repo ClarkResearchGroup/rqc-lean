@@ -258,6 +258,8 @@ example : StrongKDesign.AllToAllKDesignGap := StrongKDesign.allToAllKDesignGap
 #print axioms StrongDesign.completeK1Tau
 #print axioms StrongDesign.strongDesignRandomEdgeDeg
 #print axioms StrongDesign.strongDesignRandomEdgeDegMeas
+#print axioms StrongDesign.strongDesignTreeSharp
+#print axioms StrongDesign.Local.annAdvantage_le_of_poisson_hit
 #print axioms StrongKDesign.pathRowK
 #print axioms StrongKDesign.pathStairK
 #print axioms StrongKDesign.pathBrickK
@@ -394,3 +396,17 @@ example : StrongKDesign.RandomEdgeExpanderKGapAll := StrongKDesign.randomEdgeExp
 #print axioms StrongKDesign.profileWHalf
 #print axioms StrongKDesign.profileWLog
 #print axioms StrongKDesign.rowExpanderW
+-- constants that may depend on `k`; superseded by the theorems without the suffix, whose constants do not
+#print axioms StrongKDesign.periodicDesignFixedK
+#print axioms StrongKDesign.rowDiamFixedK
+#print axioms StrongKDesign.rowPathCycleFixedK
+#print axioms StrongKDesign.rowTreeFixedK
+#print axioms StrongKDesign.rowDaryTreeFixedK
+#print axioms StrongKDesign.rowExpanderFixedK
+#print axioms StrongKDesign.rowGridFixedK
+#print axioms StrongKDesign.Chosen.chosenDesignGap
+#print axioms StrongKDesign.Chosen.chosenRowTreeFixedK
+#print axioms StrongKDesign.Chosen.chosenRowExpanderFixedK
+#print axioms StrongKDesign.Chosen.chosenRowCompleteFixedK
+#print axioms StrongKDesign.IntervalProj.weakRelSweepGap
+#print axioms StrongKDesign.matchingDesignGap

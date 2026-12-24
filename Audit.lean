@@ -808,7 +808,8 @@ carry a `#print axioms` line in its own file, plus the PcgLean headline theorems
 #print axioms StrongDesign.strongDesignRandomEdgeVol
 #print axioms StrongDesign.strongDesignRandomEdgeFill
 #print axioms StrongDesign.strongDesignRandomEdgeHit
-#print axioms StrongDesign.Local.annAdvantage_le_of_poisson_hit
+#print axioms StrongDesign.Local.hit_fixed_of_poisson
+#print axioms StrongDesign.annAdvantage_le_of_hit
 #print axioms StrongDesign.crossing_seed_hit
 #print axioms StrongDesign.exists_isDaryTree
 #print axioms StrongDesign.treeVoterLower
@@ -1456,7 +1457,6 @@ carry a `#print axioms` line in its own file, plus the PcgLean headline theorems
 -- Architectures/Sweeps/HeadlineStatement.lean, RowsSharpStatement.lean and StrongKDesign/SweepSharp/HeadlineStatement.lean)
 #print axioms StrongKDesign.periodicDesign
 #print axioms StrongKDesign.periodicProfileDesign
-#print axioms StrongKDesign.periodicDesignFixedK
 #print axioms StrongKDesign.sweepSharpDesign
 #print axioms StrongKDesign.sweepSharpDesignPoly
 #print axioms StrongKDesign.rowDiam
@@ -1465,12 +1465,6 @@ carry a `#print axioms` line in its own file, plus the PcgLean headline theorems
 #print axioms StrongKDesign.rowDaryTree
 #print axioms StrongKDesign.rowExpander
 #print axioms StrongKDesign.rowGrid
-#print axioms StrongKDesign.rowDiamFixedK
-#print axioms StrongKDesign.rowPathCycleFixedK
-#print axioms StrongKDesign.rowTreeFixedK
-#print axioms StrongKDesign.rowDaryTreeFixedK
-#print axioms StrongKDesign.rowExpanderFixedK
-#print axioms StrongKDesign.rowGridFixedK
 -- Middle theorems for sweeps and harmonic reassembly (statements in StrongKDesign/SweepSharp/)
 #print axioms StrongKDesign.middleSweepSharp
 #print axioms StrongKDesign.middleSweepSharp_ge
@@ -1494,15 +1488,10 @@ carry a `#print axioms` line in its own file, plus the PcgLean headline theorems
 -- StrongKDesign/Chosen/HeadlineStatement.lean, IntervalProj/Statement.lean, OrderLower/Statement.lean,
 -- Matching/Statement.lean)
 #print axioms StrongKDesign.Chosen.chosenDesign
-#print axioms StrongKDesign.Chosen.chosenDesignGap
 #print axioms StrongKDesign.Chosen.chosenRowTree
 #print axioms StrongKDesign.Chosen.chosenRowExpander
 #print axioms StrongKDesign.Chosen.chosenRowComplete
-#print axioms StrongKDesign.Chosen.chosenRowTreeFixedK
-#print axioms StrongKDesign.Chosen.chosenRowExpanderFixedK
-#print axioms StrongKDesign.Chosen.chosenRowCompleteFixedK
 #print axioms StrongKDesign.IntervalProj.weakRelSweep
-#print axioms StrongKDesign.IntervalProj.weakRelSweepGap
 #print axioms StrongKDesign.OrderLower.orderRankBound
 #print axioms StrongKDesign.OrderLower.orderGateLower
 #print axioms StrongKDesign.OrderLower.orderDepthLower
@@ -1511,4 +1500,3 @@ carry a `#print axioms` line in its own file, plus the PcgLean headline theorems
 -- HeadlineStatement.lean)
 #print axioms StrongKDesign.middleMatching
 #print axioms StrongKDesign.matchingDesign
-#print axioms StrongKDesign.matchingDesignGap
