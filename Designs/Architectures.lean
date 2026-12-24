@@ -6,8 +6,6 @@ import Architectures.Brickwork.BrickworkProof
 import Architectures.Brickwork.BrickworkStatement
 import Architectures.Brickwork.NoOS
 import Architectures.Brickwork.Numeric
-import Architectures.Brickwork.WeakLogProof
-import Architectures.Brickwork.WeakLogStatement
 import Architectures.CompleteGraph.CompleteLogProof
 import Architectures.CompleteGraph.CompleteLogStatement
 import Architectures.CompleteGraph.PathCover
@@ -20,8 +18,6 @@ import Architectures.Expander.ExpanderLogStatement
 import Architectures.Expander.ExpanderSingleLog
 import Architectures.Expander.ExpanderSingleLogFree
 import Architectures.Expander.ExpanderSingleLogStatement
-import Architectures.Expander.ExpanderSweepFree
-import Architectures.Expander.ExpanderSweepStatement
 import Architectures.Expander.Quotient
 import Architectures.Expander.TileDefs
 import Architectures.Expander.TileTree

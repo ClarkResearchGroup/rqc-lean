@@ -1,4 +1,4 @@
-import Architectures.Expander.ExpanderSweepStatement
+import Misc.Architectures.Expander.ExpanderSweepStatement
 import Architectures.Expander.ExpanderSingleLogFree
 
 /-!

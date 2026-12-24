@@ -6,8 +6,8 @@ import StrongKDesign.Middle.PathGapSanity
 /-!
 # Weak additive-error `k`-designs in depth `O(log(n/ε))`: the sweep counts
 
-Arithmetic shared by the weak-design proofs with one logarithm (`Architectures/Brickwork/WeakLogProof.lean`,
-`StrongKDesign/WeakLogRouteProof.lean`, `Misc/StrongKDesign/WeakLogProof.lean`): with the index bound
+Arithmetic shared by the weak-design proofs with one logarithm (`Misc/Architectures/Brickwork/WeakLogProof.lean`,
+`Misc/StrongKDesign/WeakLogRouteProof.lean`, `Misc/StrongKDesign/WeakLogProof.lean`): with the index bound
 `x_0 ≤ 2 k n log q` and the target `2ε²`, the logarithm of the relaxation recursion is `log(k n log q / ε²)`, and it
 is positive for `n ≥ 2`, `q ≥ 2`, `k ≥ 1`, `0 < ε ≤ 1/2`.
 

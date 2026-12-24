@@ -6,7 +6,7 @@ import StrongKDesign.Middle.ArbQSector
 import StrongKDesign.Middle.MixedDischarge
 import StrongKDesign.Middle.Recursion
 import StrongKDesign.Middle.VPathExists
-import StrongKDesign.WeakLogRouteProof
+import StrongKDesign.Middle.OrdinaryRoute
 
 /-!
 # Theorem B: the `Q` sectors and the ordinary sectors along graph windows

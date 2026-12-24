@@ -30,7 +30,7 @@ Relative-error weak 2-designs need O(log(n/ε)) connected blocks on every archit
 
 A strong k-design is indistinguishable from Haar by any adaptive experiment with k queries, each to U, Uᵀ, U† or Ū. The circuit is cut into k − 1 blocks that are strong 2-designs, separated by k − 2 middle blocks, so a k-design costs about k times a 2-design plus the middle blocks.
 
-Counts are for fixed q, k and ε unless ε appears. Outside the random-edge rows, the constants are explicit functions of q, k and `pathGap q k`, the spectral gap of the k-copy Hamiltonian on a path, uniform in its length. It is positive for all q ≥ 2 and k ≥ 1 (`pathGap_pos`), but no numerical lower bound is proved. The theorems named here take its positivity as a hypothesis, except the first five random-edge rows and `randomEdgeMatchedLogLog`, which do not need it; versions without that hypothesis are named `<name>Pos` (`Designs/Architectures/PathGapFree.lean`), except for `expanderKSweepGap`, which has none yet.
+Counts are for fixed q, k and ε unless ε appears. Outside the random-edge rows, the constants are explicit functions of q, k and `pathGap q k`, the spectral gap of the k-copy Hamiltonian on a path, uniform in its length. It is positive for all q ≥ 2 and k ≥ 1 (`pathGap_pos`), but no numerical lower bound is proved. The theorems named here take its positivity as a hypothesis, except the first five random-edge rows and `randomEdgeMatchedLogLog`, which do not need it; versions without that hypothesis are named `<name>Pos` (`Designs/Architectures/PathGapFree.lean`), and `sweepExpanderK` does not need it.
 
 | Circuit | Strong k-design after | Lean (`StrongKDesign`) |
 |---|---|---|
@@ -43,7 +43,7 @@ Counts are for fixed q, k and ε unless ε appears. Outside the random-edge rows
 | Random edges of any connected graph with E edges and minimum cut c | C(q, k) (T₂ + (E/c) log n) gates, T₂ the 2-design count at the same error ε ≤ 1/4 | `randomEdgeMatchedLog` |
 | Random edges of any connected graph | C(q, k) (1 + log(1 + log n)) T₂ gates, T₂ the 2-design count at the same error ε ≤ 1/4 | `randomEdgeMatchedLogLog` |
 | Random edges of a connected graph of maximum degree D | C(q, k, D) T₂ gates, T₂ the 2-design count at the same error ε ≤ 1/4 | `randomEdgeMatchedDegAny` |
-| One sweep of a bounded-degree expander, repeated | O(log² n) repetitions; O(log n) for large n | `expanderKSweepGap` |
+| Consecutive sweeps of a bounded-degree expander (each sweep uses every edge, in any order) | C log n sweeps, C depending on q, k, ε, the degree and the expansion | `sweepExpanderK` |
 | Some circuit on the complete graph | depth O(log n) | `completeKDesignLogGap` |
 | Any circuit cut into connected blocks | (k − 1) R₂ + O(log² n) blocks, R₂ the 2-design count | `arbWindowsKGapP` |
 
@@ -51,9 +51,9 @@ The constants of the random-edge rows depend on q and k (and D where shown). Exc
 
 **Weak k-designs with relative error on every architecture** (`relKDesign`). Any fixed circuit of two-site Haar gates that contains C(q, k) log(n/ε) disjoint connected blocks is a weak k-design with relative error ε, for every q ≥ 2, k ≥ 1 and 0 < ε ≤ 1. A connected block is a run of consecutive gates that connects all n sites; its size, the order of its gates, the geometry and the gates between blocks are arbitrary. The same circuits have error at most ε in every adaptive experiment with k queries that are all to U or Uᵀ, or all to U† or Ū (`relKDesignAdaptive`), hence also additive weak error at most ε (`relKDesignWeak`). The constant C(q, k) is existential, and the value from the proof is astronomically large. Mixed experiments, with queries to both U and U†, are not covered.
 
-**The same for random edges** (`relRandomEdge`, `relRandomEdgeAdaptive`). If each gate acts on a random pair of sites, drawn independently from one fixed distribution, and every cut of the sites has probability at least c of being crossed by a gate, then for ε ≤ 1 (C(q, k)/c) log(n/ε) gates give relative error ε and the same adaptive bound. For uniformly random edges of a connected graph with E edges and edge connectivity m, c = m/E. The constant is again existential; for the additive weak error `weakRandomEdgeCutGap` has one that is an explicit function of q, k and `pathGap q k`.
+**The same for random edges** (`relRandomEdge`, `relRandomEdgeAdaptive`). If each gate acts on a random pair of sites, drawn independently from one fixed distribution, and every cut of the sites has probability at least c of being crossed by a gate, then for ε ≤ 1 (C(q, k)/c) log(n/ε) gates give relative error ε and the same adaptive bound. For uniformly random edges of a connected graph with E edges and edge connectivity m, c = m/E. The constant is again existential.
 
-With explicit constants, the additive weak error (one parallel use of k copies of U) needs O(log(n/ε)) brickwork sweeps in any dimension (`weakBrickworkSweepsLogGap`), and O(log(n/ε)/c) random edges when every cut carries weight at least c (`weakRandomEdgeCutGap`). Depth of order log n is necessary (`weakDepthNecessary`).
+Depth of order log n is necessary (`weakDepthNecessary`). Earlier theorems for the additive weak error, with the same order in n and ε and constants that are explicit functions of q, k and `pathGap q k`, are in `Misc/` (`weakBrickworkSweepsLogGap`, `weakRandomEdgeCutGap`).
 
 ## Moment operators
 

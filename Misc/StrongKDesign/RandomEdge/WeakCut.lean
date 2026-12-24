@@ -1,13 +1,14 @@
-import StrongKDesign.RandomEdge.Assembly
+import Misc.StrongKDesign.RandomEdge.Assembly
 import StrongKDesign.RandomEdge.TreePacking
 
 /-!
 # Weak k-designs from i.i.d. random edges: the min-cut headline
 
-Main result: `weakRandomEdgeCutGap : WeakRandomEdgeCutGap` (stated in `StrongKDesign/WeakRandomEdgeStatement.lean`).
+Main result: `weakRandomEdgeCutGap : WeakRandomEdgeCutGap` (stated in
+`Misc/StrongKDesign/WeakRandomEdgeStatement.lean`).
 If every nonempty proper set of sites has cut weight at least `c > 0` under the edge law `w`, then
 `T ≥ randEdgeC q k Δ / c · log(n k log q / ε²)` i.i.d. random two-site Haar gates (with `Δ = pathGap q k > 0`)
-form a weak `ε`-approximate `k`-design. It combines `weakRandomEdgeCutGap_of_packing` (`RandomEdge/Assembly.lean`)
+form a weak `ε`-approximate `k`-design. It combines `weakRandomEdgeCutGap_of_packing` (`Misc/StrongKDesign/RandomEdge/Assembly.lean`)
 with the fractional tree packing `treePackingE_of_cutBound` (`RandomEdge/TreePacking.lean`).
 -/
 
