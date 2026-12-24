@@ -24,6 +24,17 @@ namespace StrongKDesign
 
 open StrongDesign
 
+/-- **Matched reduction with an additive `log n`, random edges of any connected graph.** Let `c` be the edge
+connectivity of `G` and `θ ≤ 1/4`. If `T₂` uniformly random edges of `G` have strong 2-error at most `θ`, then
+`T ≥ C (T₂ + (E/c) log n)` of them have strong `k`-error at most `θ`, with `C` depending on `q` and `k` only. -/
+def RandomEdgeMatchedLog : Prop :=
+  ∀ (q k : ℕ), 2 ≤ q → 3 ≤ k → ∃ C : ℝ, 0 < C ∧
+    ∀ (n c : ℕ) (θ : ℝ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (T₂ T : ℕ),
+      2 ≤ n → 0 < θ → θ ≤ 1 / 4 → G.Connected → IsMinCut G c →
+      SErrLe (iidLawW n q (reW G) T₂) 2 θ →
+      C * ((T₂ : ℝ) + (reE G : ℝ) / c * Real.log n) ≤ T →
+      SErrLe (iidLawW n q (reW G) T) k θ
+
 /-- **Matched reduction at any bounded degree.** For maximum degree at most `D` and `θ ≤ 1/4`: if `T₂` uniformly
 random edges of `G` have strong 2-error at most `θ`, then `T ≥ C T₂` of them have strong `k`-error at most `θ`, with
 `C` depending on `q`, `k` and `D` only. -/

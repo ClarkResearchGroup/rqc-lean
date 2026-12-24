@@ -623,3 +623,4 @@ example : StrongKDesign.RandomEdgeExpanderKGapAll := StrongKDesign.randomEdgeExp
 #print axioms StrongKDesign.sweepExpanderK
 #print axioms StrongKDesign.sweepBrickworkK
 #print axioms StrongKDesign.profileSweepK
+#print axioms StrongKDesign.k2_of_goodL

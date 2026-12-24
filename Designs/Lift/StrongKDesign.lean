@@ -30,7 +30,6 @@ import StrongKDesign.Chosen.Implement
 import StrongKDesign.Chosen.MixedBlocks
 import StrongKDesign.Defs
 import StrongKDesign.Graph.Cells.CellTwirl
-import StrongKDesign.Graph.Cells.Defs
 import StrongKDesign.Graph.Cells.GraphWindow
 import StrongKDesign.Graph.Expander.Coloring
 import StrongKDesign.Graph.ExpanderSingleLogStatement

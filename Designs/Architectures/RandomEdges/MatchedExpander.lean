@@ -1,4 +1,4 @@
-import Architectures.RandomEdges.MatchedExpanderStatement
+import Architectures.RandomEdges.DepthStatement
 import Architectures.RandomEdges.Depth
 import StrongKDesign.RandomEdge.Matched.CouponLower
 

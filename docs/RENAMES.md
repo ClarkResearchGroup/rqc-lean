@@ -1104,3 +1104,8 @@ the suffix `ConstCasc` replace those without it.
 | `Designs/Lift/StrongKDesign/Witness/K1` | `Misc/StrongKDesign/Witness/K1` | `latQ_isProj`, `regionCE_latQ_of_disjoint`, `latFwdCE_latQ_of_disjoint`, `latConjCE_latQ_of_disjoint`, `latIndepCE_latQ_of_disjoint`, `regionCE_pinch_latQ`, `pinch_latQ_regionCE_of_subset`, `latFwdCE_latQ_mul_mul_specOp`, `latConjCE_latQ_mul_mul_specOp`, `latIndepCE_latQ_mul_mul_specOp`, `latIndepCE_latQ_mul_regionCE_union`, `Drel_witness_le` |
 | `Designs/Lift/StrongKDesign/Witness/PosDrel` | `Misc/StrongKDesign/Witness/PosDrel` | whole file |
 | `Designs/Lift/StrongKDesign/Witness/Support` | `Misc/StrongKDesign/Witness/Support` | `AgreeOffP.trans`, `AgreeOffP.mono`, `AgreeOnP.trans`, `AgreeOnP.mono`, `AgreeOnP.transfer`, `FixesOn.mono`, `locOp_add`, `locOp_sub`, `locOp_neg`, `locOp_smul`, `specOp_mul_locOp` |
+| `Designs/Architectures/AllToAll/RandomLayer/QuenchedK2` | `Misc/Architectures/AllToAll/RandomLayer/QuenchedK2` | the rest of the file |
+| `Designs/Architectures/RandomEdges/MatchedExpanderStatement` | `Misc/Architectures/RandomEdges/MatchedExpanderStatement` | the rest of the file |
+| `Designs/Lift/StrongKDesign/Graph/Cells/Defs` | `Misc/StrongKDesign/Graph/Cells/Defs` | the rest of the file |
+| `Designs/Lift/StrongKDesign/LargeQStatement` | `Misc/StrongKDesign/LargeQStatement` | `thK`, `LargeQSandwich`, `LargeQTheorem`, `LargeQTradeoff` |
+| `Designs/Lift/StrongKDesign/RandomEdge/MatchedLog/Statement` | `Misc/StrongKDesign/RandomEdge/MatchedLog/Statement` | `RandomEdgeMatchedLog` |

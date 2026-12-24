@@ -1,9 +1,8 @@
 import RqcLean.Entropy.PatternCE
 import RqcLean.Entropy.TwoPoint
-import StrongKDesign.Graph.Cells.Defs
+import Misc.StrongKDesign.Graph.Cells.Defs
 import StrongKDesign.Graph.Cells.CellTwirl
 import Misc.StrongKDesign.Graph.Cells.CellTwirl
-import Misc.StrongKDesign.Graph.Cells.Defs
 import Misc.StrongKDesign.Witness.K1
 
 /-!

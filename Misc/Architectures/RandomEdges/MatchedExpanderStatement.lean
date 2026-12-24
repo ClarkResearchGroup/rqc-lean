@@ -1,5 +1,4 @@
 import Misc.Architectures.RandomEdges.MatchedStatement
-import Architectures.RandomEdges.MatchedExpanderStatement
 import Architectures.RandomEdges.DepthStatement
 import Misc.Architectures.RandomEdges.DepthStatement
 
@@ -26,6 +25,9 @@ additive errors in the half norm (`SErrLe`). No path-gap hypothesis is needed (`
 * `RandomEdgeMatchedExpanderConst`: the case of constant accuracy, `T ≥ meF · T₂` gives strong `k`-error at most `1/4`.
 * `RandomEdgeMatchedExpanderSame`: the first statement with the 2-error taken at the same accuracy `θ`.
 * `RandomEdgeMatchedComplete`, `RandomEdgeMatchedCompleteConst`: the first two on the complete graph, `A = 2`.
+
+* `RandomEdgeMatchedExpanderEx`, `RandomEdgeMatchedAllToAllEx`: the first statement, and its case of random pairs (`iidLaw`), with
+  existential constants that depend on `q`, `k` and `A` only.
 
 `meF` does not depend on `n`, `d`, `h`, `G` or `θ`.
 
@@ -123,6 +125,22 @@ def RandomEdgeMatchedAllToAllExConst : Prop :=
   ∀ (q k : ℕ), 2 ≤ q → 3 ≤ k →
     ∀ (n : ℕ) (θ : ℝ) (T₂ T : ℕ), 2 ≤ n → 0 < θ → θ ≤ 1 / 4 → SErrLe (iidLaw n q T₂) 2 (1 / 4) →
       matchedExpanderC q k 2 * Real.log (1 / θ) * T₂ ≤ T → SErrLe (iidLaw n q T) k θ
+
+/-- **Matched reduction on expanders.** Let `G` have maximum degree at most `d` and edge expansion at least `h > 0`, with
+`d ≤ A h`, and let `θ ≤ 1/4`. If `T₂` uniformly random edges have strong 2-error at most `1/4`, then `T ≥ C log (1/θ) T₂`
+of them have strong `k`-error at most `θ`, with `C` depending on `q`, `k` and `A` only. -/
+def RandomEdgeMatchedExpanderEx : Prop :=
+  ∀ (q k : ℕ) (A : ℝ), 2 ≤ q → 3 ≤ k → 0 < A → ∃ C : ℝ, 0 < C ∧
+    ∀ (n d : ℕ) (h θ : ℝ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (T₂ T : ℕ),
+      2 ≤ n → 0 < h → MaxDegLe G d → EdgeExpansionGe G h → (d : ℝ) ≤ A * h → 0 < θ → θ ≤ 1 / 4 →
+      SErrLe (iidLawW n q (reW G) T₂) 2 (1 / 4) → C * Real.log (1 / θ) * T₂ ≤ T →
+      SErrLe (iidLawW n q (reW G) T) k θ
+
+/-- **Matched reduction for all-to-all random circuits**, with `C` depending on `q` and `k` only. -/
+def RandomEdgeMatchedAllToAllEx : Prop :=
+  ∀ (q k : ℕ), 2 ≤ q → 3 ≤ k → ∃ C : ℝ, 0 < C ∧
+    ∀ (n : ℕ) (θ : ℝ) (T₂ T : ℕ), 2 ≤ n → 0 < θ → θ ≤ 1 / 4 → SErrLe (iidLaw n q T₂) 2 (1 / 4) →
+      C * Real.log (1 / θ) * T₂ ≤ T → SErrLe (iidLaw n q T) k θ
 
 end StrongKDesign
 

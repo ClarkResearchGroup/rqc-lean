@@ -1,4 +1,4 @@
-import StrongKDesign.LargeQStatement
+import Misc.StrongKDesign.LargeQStatement
 
 /-!
 # Strong `k`-designs at large local dimension: the rate `th_k`

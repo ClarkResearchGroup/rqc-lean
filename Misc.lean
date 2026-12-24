@@ -316,6 +316,7 @@ import Misc.StrongKDesign.LadderLemmas
 import Misc.StrongKDesign.LadderStatement
 import Misc.StrongKDesign.LargeQArith
 import Misc.StrongKDesign.LargeQProof
+import Misc.StrongKDesign.LargeQStatement
 import Misc.StrongKDesign.Matching.HeadlineStatement
 import Misc.StrongKDesign.Middle.ArbOrdinary
 import Misc.StrongKDesign.Middle.ArbSectors

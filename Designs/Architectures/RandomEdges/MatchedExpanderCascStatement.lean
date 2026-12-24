@@ -1,5 +1,5 @@
 import Architectures.RandomEdges.DepthCascStatement
-import Architectures.RandomEdges.MatchedExpanderStatement
+import Architectures.RandomEdges.DepthStatement
 
 /-!
 # Matched reduction on expanders through the cascade lift: statements

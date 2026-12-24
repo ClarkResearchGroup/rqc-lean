@@ -1,4 +1,3 @@
-import StrongKDesign.Graph.Cells.Defs
 import RqcLean.Entropy.FamilyPinch
 import RqcLean.Graph.ClusterWalk
 import StrongDesign.ExpanderDefs
@@ -53,6 +52,17 @@ namespace StrongKDesign
 open StrongDesign Rqc Rqc.Weingarten
 
 variable {n q : ℕ}
+
+section Positions
+
+variable {m : ℕ}
+
+/-- An interval of positions has at most as many sites as positions. -/
+theorem card_pathSitesV_le (v : Fin n ≃ Fin n) (a b : ℕ) : (pathSitesV v a b).card ≤ b - a := by
+  rw [pathSitesV, Finset.card_map, Finset.card_attachFin, Nat.card_Ico]
+  omega
+
+end Positions
 
 /-! ## Positions of the cells -/
 

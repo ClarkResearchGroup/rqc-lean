@@ -5,7 +5,6 @@ import Misc.Architectures.RandomEdges.MatchedFree
 import StrongKDesign.Middle.PathGapPos
 import Misc.StrongDesign.RandomEdge.StrongStatement
 import Misc.StrongKDesign.RandomEdge.Exp.IidK2W
-import Architectures.RandomEdges.MatchedExpanderStatement
 import Architectures.RandomEdges.Depth
 import StrongKDesign.RandomEdge.Matched.CouponLower
 import Misc.Architectures.RandomEdges.Depth

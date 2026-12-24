@@ -1,4 +1,3 @@
-import Architectures.AllToAll.RandomLayer.QuenchedK2
 import Architectures.Brickwork.BrickworkK2
 import Architectures.Expander.Quotient
 import Architectures.Expander.TileDefs
@@ -21,7 +20,6 @@ import Architectures.RandomEdges.DepthStatement
 import Architectures.RandomEdges.MatchedExpander
 import Architectures.RandomEdges.MatchedExpanderCascProof
 import Architectures.RandomEdges.MatchedExpanderCascStatement
-import Architectures.RandomEdges.MatchedExpanderStatement
 import Architectures.Sweeps.ChosenBlock
 import Architectures.Sweeps.ChosenDesign
 import Architectures.Sweeps.ChosenDesignHalf

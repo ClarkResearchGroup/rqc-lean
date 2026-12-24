@@ -1,7 +1,6 @@
 import RqcLean.Entropy.Transport
-import StrongKDesign.Graph.Cells.Defs
-import StrongKDesign.Graph.Cells.CellTwirl
 import Misc.StrongKDesign.Graph.Cells.Defs
+import StrongKDesign.Graph.Cells.CellTwirl
 import Misc.StrongKDesign.Witness.K1
 
 /-!
