@@ -56,16 +56,7 @@ theorem crossesCuts_of_charges {g : ℕ → ℝ} {β : ℝ} {B : RandomSchedule 
     rw [minCharge_eq_zero g S A hS]
     exact min_le_right _ _
 
-theorem countBlocks_rev {P P' : RandomSchedule n → Prop} (h : ∀ B, P B → P' B.rev) (Bs : List (RandomSchedule n)) :
-    countBlocks P Bs ≤ countBlocks P' (Bs.map RandomSchedule.rev).reverse := by
-  classical
-  unfold countBlocks
-  rw [List.countP_reverse, List.countP_map]
-  refine List.countP_mono_left fun B _ hB => ?_
-  have hB' : P B := by simpa only [decide_eq_true_eq] using hB
-  simpa only [Function.comp_apply, decide_eq_true_eq] using h B hB'
-
-/-! ## The four averaged bounds -/
+/-! ## The averaged bounds -/
 
 /-- The voter part of the bound for the schedule `S`. -/
 def voterPart (q : ℕ) (S : List (Edge n)) : ℝ := ∑ y, Coins.ex q S {y} Coins.notAbs
@@ -91,13 +82,14 @@ theorem classPart_nonneg (hq : 2 ≤ q) (hn : 2 ≤ n) (S : List (Edge n)) : 0 �
     exact add_nonneg (mul_nonneg (by linarith only [h1]) (ih _))
       (mul_nonneg h0 (div_nonneg (add_nonneg (ih _) (ih _)) zero_le_two))
 
-theorem advantage_le_parts [NeZero q] (hq : 2 ≤ q) (hn : 2 ≤ n) (S : List (Edge n)) (Q₁ Q₂ : Query) {α : Type}
-    [Fintype α] [DecidableEq α] (x : Experiment n q α) :
-    StrongDesign.advantage S.get Q₁ Q₂ x ≤
-      if Q₁.forward = Q₂.forward then classPart q (lastSched Q₂ S) else voterPart q (lastSched Q₂ S) := by
-  split_ifs with h
-  · exact advantage_same_le_sameVal hq hn S Q₁ Q₂ h x
-  · exact advantage_mixed_le hq hn S Q₁ Q₂ h x
+/-- A mixed pair for one fixed schedule, from the influence criterion. -/
+theorem advantage_mixed_le_voterPart [NeZero q] (hq : 2 ≤ q) (hn : 2 ≤ n) (S : List (Edge n)) (Q₁ Q₂ : Query)
+    (hQ : Q₁.forward ≠ Q₂.forward) {α : Type} [Fintype α] [DecidableEq α] (x : Experiment n q α) :
+    StrongDesign.advantage S.get Q₁ Q₂ x ≤ 5 / 3 * (((n : ℝ) - 1) * voterPart q S) := by
+  have h := (RandomSchedule.fixed S).advantage_mixed_le_voter hq hn Q₁ Q₂ hQ x
+  unfold RandomSchedule.advantage at h
+  simp only [mean_fixed] at h
+  exact h
 
 section Averages
 
@@ -105,17 +97,19 @@ variable {g : ℕ → ℝ} {β L : ℝ} {Bs : List (RandomSchedule n)} {R : ℕ}
 
 theorem mean_voterPart_le (hq : 2 ≤ q) (hn : 2 ≤ n) (hg : ∀ k, 1 ≤ k → k < n → 1 ≤ g k) (hβ : 0 ≤ β)
     (hR : R ≤ countBlocks (fun B => ∀ A : Finset (Fin n), ¬ Absorbed A →
-      β ≤ B.mean (fun S => min 1 (minCharge g S A))) Bs) (hL : 0 ≤ L)
+      β ≤ B.mean (fun S => min 1 (minCharge g S A))) Bs)
     (h : 8 * ∑ k ∈ Finset.Ico 1 n, 1 / g k + 18 * L ≤ β * R) :
-    (concat Bs).mean (voterPart q) ≤ 2 * n * Real.exp (-L) := by
+    (concat Bs).mean (voterPart q) ≤ n * Real.exp (-L) ^ 2 := by
+  have hG : 0 ≤ ∑ k ∈ Finset.Ico 1 n, 1 / g k := Finset.sum_nonneg fun k hk => by
+    have := hg k (Finset.mem_Ico.1 hk).1 (Finset.mem_Ico.1 hk).2
+    positivity
   unfold voterPart
   rw [mean_sum]
-  refine (Finset.sum_le_sum fun y _ => mean_concat_notAbs_le_charge hq hn hg hβ Bs R hR y).trans ?_
-  rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
-  have h1 : Real.exp ((∑ k ∈ Finset.Ico 1 n, 1 / g k) / 2 - β * R / 16) ≤ Real.exp (-L) :=
-    Real.exp_le_exp.2 (by linarith only [h, hL])
-  have h2 : (0 : ℝ) ≤ n := Nat.cast_nonneg n
-  nlinarith only [mul_le_mul_of_nonneg_left h1 h2]
+  refine (Finset.sum_le_sum fun y _ => mean_concat_notAbs_le_charge hg hq hn hβ Bs R hR y).trans ?_
+  rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, ← Real.exp_nat_mul]
+  refine mul_le_mul_of_nonneg_left (Real.exp_le_exp.2 ?_) (Nat.cast_nonneg n)
+  push_cast
+  linarith only [h, hG]
 
 theorem same_rate (hq : 2 ≤ q) : 1 / 18 ≤ ((q : ℝ) - 1) ^ 2 / (2 * ((q : ℝ) + 1) ^ 2) ∧
     ((q : ℝ) - 1) ^ 2 / (2 * ((q : ℝ) + 1) ^ 2) ≤ 1 := by
@@ -157,29 +151,13 @@ theorem mean_classPart_le (hq : 2 ≤ q) (hn : 2 ≤ n) (hβ : 0 ≤ β)
   rw [rate_eq] at hf
   exact hf.trans (connectivity_exp hq hn hβ hR h)
 
-/-- All four averages are small. -/
-theorem mean_parts_le (hq : 2 ≤ q) (hn : 2 ≤ n) (hg : ∀ k, 1 ≤ k → k < n → 1 ≤ g k) (hβ : 0 ≤ β)
-    (hR : R ≤ countBlocks (RandomSchedule.Charges g β) Bs) (hL : 0 ≤ L)
-    (h : 8 * ∑ k ∈ Finset.Ico 1 n, 1 / g k + 18 * L ≤ β * R) :
-    ((concat Bs).mean (voterPart q) ≤ 2 * n * Real.exp (-L) ∧
-      (concat Bs).mean (fun S => voterPart q S.reverse) ≤ 2 * n * Real.exp (-L)) ∧
-    ((concat Bs).mean (classPart q) ≤ 2 * n * Real.exp (-L) ∧
-      (concat Bs).mean (fun S => classPart q S.reverse) ≤ 2 * n * Real.exp (-L)) := by
-  have hG : 0 ≤ ∑ k ∈ Finset.Ico 1 n, 1 / g k := Finset.sum_nonneg fun k hk => by
-    have := hg k (Finset.mem_Ico.1 hk).1 (Finset.mem_Ico.1 hk).2
-    positivity
-  have h' : 18 * L ≤ β * R := by linarith only [hG, h]
-  have hrev : ∀ f : List (Edge n) → ℝ, (concat Bs).mean (fun S => f S.reverse) =
-      (concat (Bs.map RandomSchedule.rev).reverse).mean f := fun f => by
-    rw [← mean_rev, RandomSchedule.mean_rev_concat]
-  refine ⟨⟨?_, ?_⟩, ?_, ?_⟩
-  · exact mean_voterPart_le hq hn hg hβ (hR.trans (countBlocks_mono (fun B hB A hA => (hB A hA).1) Bs)) hL h
-  · rw [hrev]
-    exact mean_voterPart_le hq hn hg hβ (hR.trans (countBlocks_rev (fun B hB A hA => (hB A hA).2) Bs)) hL h
-  · exact mean_classPart_le hq hn hβ (hR.trans (countBlocks_mono (fun B hB => crossesCuts_of_charges hB) Bs)) h'
-  · rw [hrev]
-    exact mean_classPart_le hq hn hβ (hR.trans (countBlocks_rev
-      (fun B hB => (RandomSchedule.crossesCuts_rev β B).2 (crossesCuts_of_charges hB)) Bs)) h'
+theorem mean_classPart_reverse_le (hq : 2 ≤ q) (hn : 2 ≤ n) (hβ : 0 ≤ β)
+    (hR : R ≤ countBlocks (RandomSchedule.CrossesCuts β) Bs) (h : 18 * L ≤ β * R) :
+    (concat Bs).mean (fun S => classPart q S.reverse) ≤ 2 * n * Real.exp (-L) := by
+  obtain ⟨h0, h1⟩ := theta_bounds hq
+  have hb := mean_concat_rev_sameVal_le_of_crossesCuts hn h0 h1 hβ Bs hR
+  rw [rate_eq, mean_rev] at hb
+  exact hb.trans (connectivity_exp hq hn hβ hR h)
 
 end Averages
 
@@ -191,26 +169,31 @@ private theorem two_mul_exp_neg_log (hn : 2 ≤ n) {ε : ℝ} (hε : 0 < ε) :
   rw [Real.exp_neg, Real.exp_log (by positivity)]
   field_simp
 
-/-- Proof of `BlockCriterion`. -/
+/-- Proof of `BlockCriterion`: `connectivityTheorem` for two queries in the same direction, and the influence criterion
+with the tail lemma for a mixed pair. -/
 theorem blockCriterion : BlockCriterion := by
   intro n q _ hq hn g β ε Bs R hg hβ hε hε1 hR h Q₁ Q₂ α _ _ x
   have hn' : (2 : ℝ) ≤ n := by exact_mod_cast hn
-  have hL : 0 ≤ Real.log (2 * n / ε) := Real.log_nonneg (by rw [le_div_iff₀ hε]; linarith only [hε1, hn'])
-  obtain ⟨⟨a1, a2⟩, b1, b2⟩ := mean_parts_le hq hn hg hβ hR hL h
-  rw [two_mul_exp_neg_log hn hε] at a1 a2 b1 b2
-  refine (RandomSchedule.advantage_le_mean _ Q₁ Q₂ x).trans ?_
-  refine (RandomSchedule.mean_mono _ fun S => advantage_le_parts hq hn S Q₁ Q₂ x).trans ?_
-  split_ifs with hQ
-  · cases Q₂
-    · exact b2
-    · exact b1
-    · exact b1
-    · exact b2
-  · cases Q₂
-    · exact a2
-    · exact a1
-    · exact a1
-    · exact a2
+  have hexp := two_mul_exp_neg_log hn hε
+  set z := Real.exp (-Real.log (2 * n / ε))
+  by_cases hQ : Q₁.forward = Q₂.forward
+  · have hcut := hR.trans (countBlocks_mono (fun B hB => crossesCuts_of_charges hB) Bs)
+    have hG : 0 ≤ ∑ k ∈ Finset.Ico 1 n, 1 / g k := Finset.sum_nonneg fun k hk => by
+      have := hg k (Finset.mem_Ico.1 hk).1 (Finset.mem_Ico.1 hk).2
+      positivity
+    refine (connectivityTheorem n q hq hn Bs R β hβ hcut Q₁ Q₂ hQ α x).trans ?_
+    exact (connectivity_exp hq hn hβ hcut (by linarith only [h, hG])).trans_eq hexp
+  · have hv := mean_voterPart_le hq hn hg hβ
+      (hR.trans (countBlocks_mono (fun B hB A hA => (hB A hA).1) Bs)) h
+    unfold voterPart at hv
+    rw [mean_sum] at hv
+    refine ((concat Bs).advantage_mixed_le_voter hq hn Q₁ Q₂ hQ x).trans ?_
+    have h1 := mul_le_mul_of_nonneg_left hv (by linarith only [hn'] : (0 : ℝ) ≤ n - 1)
+    have h2 : ((n : ℝ) - 1) * (n * z ^ 2) ≤ ε ^ 2 / 4 := by
+      have e : ε ^ 2 / 4 = n * (n * z ^ 2) := by rw [← hexp]; ring
+      rw [e]
+      exact mul_le_mul_of_nonneg_right (by linarith only) (by positivity)
+    nlinarith only [h1, h2, hε, hε1]
 
 open Classical in
 /-- Proof of `BlockCriterionTypical`. -/
@@ -218,31 +201,49 @@ theorem blockCriterionTypical : BlockCriterionTypical := by
   intro n q _ hq hn g β ε δ Bs R hg hβ hε hε1 hδ hδ1 hR h
   have hn' : (2 : ℝ) ≤ n := by exact_mod_cast hn
   have hεδ : 0 < ε * δ := mul_pos hε hδ
-  have hL : 0 ≤ Real.log (8 * n / (ε * δ)) := Real.log_nonneg (by
-    rw [le_div_iff₀ hεδ]
-    nlinarith only [hε1, hδ1, hn', hε, hδ])
-  obtain ⟨⟨a1, a2⟩, b1, b2⟩ := mean_parts_le hq hn hg hβ hR hL h
+  have hG : 0 ≤ ∑ k ∈ Finset.Ico 1 n, 1 / g k := Finset.sum_nonneg fun k hk => by
+    have := hg k (Finset.mem_Ico.1 hk).1 (Finset.mem_Ico.1 hk).2
+    positivity
+  have hcut := hR.trans (countBlocks_mono (fun B hB => crossesCuts_of_charges hB) Bs)
+  have a1 := mean_voterPart_le hq hn hg hβ (hR.trans (countBlocks_mono (fun B hB A hA => (hB A hA).1) Bs)) h
+  have b1 := mean_classPart_le (L := Real.log (8 * n / (ε * δ))) hq hn hβ hcut
+    (by linarith only [h, hG])
+  have b2 := mean_classPart_reverse_le (L := Real.log (8 * n / (ε * δ))) hq hn hβ hcut
+    (by linarith only [h, hG])
   have hval : 2 * (n : ℝ) * Real.exp (-Real.log (8 * n / (ε * δ))) = ε * δ / 4 := by
     rw [Real.exp_neg, Real.exp_log (by positivity)]
     field_simp
     norm_num
-  rw [hval] at a1 a2 b1 b2
+  rw [hval] at b1 b2
+  have a2 : 2 * (n : ℝ) * (concat Bs).mean (voterPart q) ≤ ε * δ / 4 := by
+    refine (mul_le_mul_of_nonneg_left a1 (by positivity)).trans ?_
+    set z := Real.exp (-Real.log (8 * n / (ε * δ)))
+    have e : 2 * (n : ℝ) * (n * z ^ 2) = (ε * δ / 4) ^ 2 / 2 := by rw [← hval]; ring
+    have h1 : ε * δ ≤ 1 := (mul_le_mul hε1 hδ1 hδ.le zero_le_one).trans_eq (one_mul 1)
+    rw [e]
+    nlinarith only [h1, hεδ]
   have key : ∀ S : List (Edge n), (if IsStrongTwoDesign q S ε then (0 : ℝ) else 1) ≤
-      ε⁻¹ * ((voterPart q S + voterPart q S.reverse) + (classPart q S + classPart q S.reverse)) := by
+      ε⁻¹ * (2 * n * voterPart q S + (classPart q S + classPart q S.reverse)) := by
     intro S
     have p1 := voterPart_nonneg (q := q) S
-    have p2 := voterPart_nonneg (q := q) S.reverse
+    have p2 := mul_nonneg (by linarith only [hn'] : (0 : ℝ) ≤ n) p1
     have p3 := classPart_nonneg hq hn S
     have p4 := classPart_nonneg hq hn S.reverse
     split_ifs with hS
     · positivity
     · by_contra hlt
       rw [not_le, inv_mul_lt_iff₀ hε, mul_one] at hlt
-      refine hS fun Q₁ Q₂ α _ _ x => (advantage_le_parts hq hn S Q₁ Q₂ x).trans ?_
-      split_ifs <;> cases Q₂ <;> simp only [lastSched] <;> linarith only [p1, p2, p3, p4, hlt]
+      refine hS fun Q₁ Q₂ α _ _ x => ?_
+      by_cases hQ : Q₁.forward = Q₂.forward
+      · have h1 : StrongDesign.advantage S.get Q₁ Q₂ x ≤ classPart q (lastSched Q₂ S) :=
+          advantage_same_le_sameVal hq hn S Q₁ Q₂ hQ x
+        refine h1.trans ?_
+        cases Q₂ <;> simp only [lastSched] <;> linarith only [p2, p3, p4, hlt]
+      · refine (advantage_mixed_le_voterPart hq hn S Q₁ Q₂ hQ x).trans ?_
+        linarith only [p1, p2, p3, p4, hlt]
   refine (RandomSchedule.mean_mono _ key).trans ?_
-  rw [mean_const_mul, mean_add, mean_add, mean_add, inv_mul_le_iff₀ hε]
-  linarith only [a1, a2, b1, b2]
+  rw [mean_const_mul, mean_add, mean_const_mul, mean_add, inv_mul_le_iff₀ hε]
+  linarith only [a2, b1, b2, hεδ]
 
 /-! ## Special cases -/
 
@@ -408,18 +409,14 @@ theorem influenceTime : InfluenceTime := by
       have := lt_of_mul_lt_mul_left (hT.trans_lt h2) h3.le
       linarith only [this]
     rw [hadv]
-    refine (influenceBlocks n q hq hn _ R (1 / 4) (by norm_num) a ha hcount Q₁ Q₂ α x).1.trans ?_
-    obtain ⟨r0, r1⟩ := same_rate hq
-    set r := ((q : ℝ) - 1) ^ 2 / (2 * ((q : ℝ) + 1) ^ 2)
-    have hb : 0 ≤ 1 - 1 / 4 * r := by linarith only [r1]
-    have hpow : (1 - 1 / 4 * r) ^ R ≤ ε / (n : ℝ) ^ 2 := by
-      refine (pow_le_pow_left₀ hb (Real.one_sub_le_exp_neg (1 / 4 * r)) R).trans ?_
+    refine (influenceBlocks n q hq hn _ R (1 / 4) (by norm_num) a ha hcount Q₁ Q₂ α x).trans ?_
+    have hpow : (1 - 1 / 4 / 18 : ℝ) ^ R ≤ ε / (n : ℝ) ^ 2 := by
+      refine (pow_le_pow_left₀ (by norm_num) (Real.one_sub_le_exp_neg (1 / 4 / 18)) R).trans ?_
       rw [← Real.exp_nat_mul, ← Real.le_log_iff_exp_le (by positivity)]
       have h1 : Real.log (ε / (n : ℝ) ^ 2) = -Real.log ((n : ℝ) ^ 2 / ε) := by rw [← Real.log_inv, inv_div]
-      have h2 : (R : ℝ) * (1 / 18) ≤ R * r := mul_le_mul_of_nonneg_left r0 (Nat.cast_nonneg R)
       rw [h1]
-      linarith only [h2, hR]
-    calc (n : ℝ) ^ 2 * (1 - 1 / 4 * r) ^ R ≤ (n : ℝ) ^ 2 * (ε / (n : ℝ) ^ 2) :=
+      linarith only [hR]
+    calc (n : ℝ) ^ 2 * (1 - 1 / 4 / 18) ^ R ≤ (n : ℝ) ^ 2 * (ε / (n : ℝ) ^ 2) :=
           mul_le_mul_of_nonneg_left hpow (by positivity)
       _ = ε := by field_simp
 

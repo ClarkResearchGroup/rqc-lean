@@ -10,15 +10,15 @@ import StrongDesign.Core.Windows
 
 Proofs of `Sweeps/DiamUnifiedStatement.lean`, and of `DiameterSweeps` and `PathPowerK2` from them.
 
-Two queries in the same direction go through the connectivity criterion (`connectivityWindows`). A mixed pair needs
-only that the biased voter model from each single site reaches consensus, in both orientations of the schedule
-(`advantage_mixed_le`, the reduction behind `influenceUpper`). Consensus is `alpha_le` (`DiamProof.lean`) up to degree
+Two queries in the same direction go through the connectivity criterion (`connectivityWindows`). A mixed pair goes
+through the influence criterion: `RandomSchedule.advantage_mixed_le_voter` needs only that the biased voter model from
+each single site reaches consensus, with error `ε/(2 n²)`. Consensus is `alpha_le` (`DiamProof.lean`) up to degree
 `q² + 1` and `path_alpha_le` (`DiamPath.lean`) above it. For degree at most `q²` and windows with further gates the
 bound is `twoDesignDiamSweeps` (`Architectures/TwoDesign.lean`).
 
 ## Main results
 
-* `advantage_le_of_consensus`: connected windows and consensus in both orientations give a strong 2-design.
+* `advantage_le_of_consensus`: connected windows and consensus give a strong 2-design.
 * **`diameterDesign : DiameterDesign`**, **`repeatedSweepDesign : RepeatedSweepDesign`**.
 * `diameterSweeps : DiameterSweeps`, `pathPowerK2 : PathPowerK2`.
 -/
@@ -36,8 +36,7 @@ variable {n q : ℕ}
 /-- **Connected windows and consensus give a strong 2-design.** -/
 theorem advantage_le_of_consensus [NeZero q] (hq : 2 ≤ q) (hn : 2 ≤ n) {M R : ℕ} (S : Fin M → Edge n) {ε : ℝ}
     (hε : 0 < ε) (hW : HasWindows S R IsWindow) (hR : 9 * Real.log ((n : ℝ) / ε) ≤ R)
-    (h1 : ∀ y, ex q (List.ofFn S) {y} notAbs ≤ ε / n)
-    (h2 : ∀ y, ex q (List.ofFn S).reverse {y} notAbs ≤ ε / n)
+    (h1 : ∀ y, ex q (List.ofFn S) {y} notAbs ≤ ε / (2 * n) / n)
     (Q₁ Q₂ : Query) {α : Type} [Fintype α] [DecidableEq α] (x : Experiment n q α) :
     StrongDesign.advantage S Q₁ Q₂ x ≤ ε := by
   have hn2 : (2 : ℝ) ≤ n := by exact_mod_cast hn
@@ -73,16 +72,50 @@ theorem advantage_le_of_consensus [NeZero q] (hq : 2 ≤ q) (hn : 2 ≤ n) {M R 
     refine (mul_le_mul_of_nonneg_left hpow (by linarith)).trans ?_
     rw [← mul_div_assoc, div_le_iff₀ hn0, mul_comm ε]
     exact mul_le_mul_of_nonneg_right (by linarith) hε.le
-  · have e : StrongDesign.advantage S Q₁ Q₂ x = StrongDesign.advantage (List.ofFn S).get Q₁ Q₂ x :=
-      (Boundary.apply_get_ofFn S fun _ T => StrongDesign.advantage T Q₁ Q₂ x).symm
-    rw [e]
-    refine (StrongDesign.advantage_mixed_le hq hn (List.ofFn S) Q₁ Q₂ hQ x).trans ?_
-    have hy : ∀ y, ex q (lastSched Q₂ (List.ofFn S)) {y} notAbs ≤ ε / n := fun y => by
-      cases Q₂
-      exacts [h2 y, h1 y, h1 y, h2 y]
-    refine (Finset.sum_le_sum fun y _ => hy y).trans_eq ?_
-    rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
-    exact mul_div_cancel₀ ε hn0.ne'
+  · have e : (RandomSchedule.fixed (List.ofFn S)).advantage Q₁ Q₂ x = StrongDesign.advantage S Q₁ Q₂ x := by
+      unfold RandomSchedule.advantage
+      rw [RandomSchedule.mean_fixed]
+      exact Boundary.apply_get_ofFn S fun _ T => StrongDesign.advantage T Q₁ Q₂ x
+    rw [← e]
+    refine (RandomSchedule.advantage_mixed_le_voter hq hn _ Q₁ Q₂ hQ x).trans ?_
+    simp only [RandomSchedule.mean_fixed]
+    have h2 : ∑ y, ex q (List.ofFn S) {y} notAbs ≤ ε / (2 * n) := by
+      refine (Finset.sum_le_sum fun y _ => h1 y).trans_eq ?_
+      rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
+      exact mul_div_cancel₀ _ hn0.ne'
+    have h3 : ((n : ℝ) - 1) * ∑ y, ex q (List.ofFn S) {y} notAbs ≤ ε / 2 := by
+      refine (mul_le_mul_of_nonneg_left h2 (by linarith)).trans ?_
+      rw [← mul_div_assoc, div_le_iff₀ (by positivity)]
+      nlinarith only [hε, hn2]
+    linarith only [h3, hε]
+
+/-- Consensus with error `ε/(2 n²)` costs a constant factor in the count. -/
+theorem log_refine (hn : 2 ≤ n) {ε : ℝ} (hε : 0 < ε) (hε1 : ε ≤ 1) :
+    Real.log ((n : ℝ) / (ε / (2 * n))) ≤ 3 * Real.log ((n : ℝ) / ε) := by
+  have hn2 : (2 : ℝ) ≤ n := by exact_mod_cast hn
+  have hn0 : (0 : ℝ) < n := by linarith only [hn2]
+  have e : (n : ℝ) / (ε / (2 * n)) = 2 * (n * (n / ε)) := by field_simp
+  have h1 : Real.log ((n : ℝ) / (ε / (2 * n))) = Real.log 2 + (Real.log n + Real.log ((n : ℝ) / ε)) := by
+    rw [e, Real.log_mul two_ne_zero (by positivity), Real.log_mul hn0.ne' (by positivity)]
+  have h2 : Real.log 2 ≤ Real.log ((n : ℝ) / ε) :=
+    Real.log_le_log two_pos (hn2.trans (le_div_self hn0.le hε hε1))
+  have h3 : Real.log n ≤ Real.log ((n : ℝ) / ε) := Real.log_le_log hn0 (le_div_self hn0.le hε hε1)
+  linarith only [h1, h2, h3]
+
+/-- The count for the error `ε/(2 n)`, from three times the count for `ε`. -/
+theorem count_refine (hn : 2 ≤ n) {ε C M R : ℝ} (hε : 0 < ε) (hε1 : ε ≤ 1) (hC : 0 ≤ C) (hM : 0 ≤ M)
+    (hR : 3 * C * (M + Real.log ((n : ℝ) / ε)) ≤ R) :
+    C * (M + Real.log ((n : ℝ) / (ε / (2 * n)))) ≤ R := by
+  refine le_trans ?_ hR
+  rw [mul_comm 3 C, mul_assoc]
+  exact mul_le_mul_of_nonneg_left (by linarith only [log_refine hn hε hε1, hM]) hC
+
+theorem refine_bounds (hn : 2 ≤ n) {ε : ℝ} (hε : 0 < ε) (hε1 : ε ≤ 1) :
+    0 < ε / (2 * n) ∧ ε / (2 * n) ≤ 1 := by
+  have hn2 : (2 : ℝ) ≤ n := by exact_mod_cast hn
+  refine ⟨by positivity, ?_⟩
+  rw [div_le_one (by positivity)]
+  linarith only [hn2, hε1]
 
 theorem diamCount_of_le {Δ : ℕ} (h : Δ ≤ q ^ 2 + 1) (G : SimpleGraph (Fin n)) (ε : ℝ) :
     diamCount q Δ G ε = (G.diam : ℝ) + Real.log ((n : ℝ) / ε) := by
@@ -102,7 +135,7 @@ theorem log_div_pos (hn : 2 ≤ n) {ε : ℝ} (hε : 0 < ε) (hε1 : ε ≤ 1) :
 theorem windows_above [NeZero q] {Δ : ℕ} (hq : 2 ≤ q) (hΔ : q ^ 2 + 1 < Δ) {G : SimpleGraph (Fin n)}
     [DecidableRel G.Adj] (hn : 2 ≤ n) (hG : G.Connected) (hdeg : ∀ v, G.degree v ≤ Δ) {ε : ℝ} (hε : 0 < ε)
     (hε1 : ε ≤ 1) {R M : ℕ} (S : Fin M → Edge n) (hadj : ∀ i, G.Adj (S i).1.1 (S i).1.2)
-    (hW : HasWindows S R (CoversG G)) (hR : pathC q Δ * diamCount q Δ G ε ≤ R)
+    (hW : HasWindows S R (CoversG G)) (hR : 3 * pathC q Δ * diamCount q Δ G ε ≤ R)
     (Q₁ Q₂ : Query) {α : Type} [Fintype α] [DecidableEq α] (x : Experiment n q α) :
     StrongDesign.advantage S Q₁ Q₂ x ≤ ε := by
   have : Nontrivial (Fin n) := Fin.nontrivial_iff_two_le.2 hn
@@ -113,28 +146,23 @@ theorem windows_above [NeZero q] {Δ : ℕ} (hq : 2 ≤ q) (hΔ : q ^ 2 + 1 < Δ
   have hM : 1 ≤ sizeM n G.diam (pathAlpha q Δ) := one_le_sizeM hD hα0 hα1 (by omega)
   have hl := log_div_pos hn hε hε1
   rw [diamCount_of_gt (by omega)] at hR
-  have hcov : ∀ B, CoversG G B → CoversG G B.reverse := fun B hB x y h => by
-    obtain ⟨e, he, hs⟩ := hB x y h
-    exact ⟨e, List.mem_reverse.2 he, hs⟩
-  have hrev : List.ofFn (rev S) = (List.ofFn S).reverse := Grid.ofFn_rev S
-  have hWr : Grid.HW (List.ofFn S).reverse R (CoversG G) := hrev ▸ hasWindows_rev_of hcov hW
   have hadjl : ∀ e ∈ List.ofFn S, G.Adj e.1.1 e.1.2 := fun e he => by
     obtain ⟨i, rfl⟩ := List.mem_ofFn.1 he
     exact hadj i
+  have hC := pathC_ge hq hΔ
   have h9 : 9 * Real.log ((n : ℝ) / ε) ≤ R := by
     refine le_trans ?_ hR
-    exact mul_le_mul (le_trans (by norm_num) (pathC_ge hq hΔ)) (le_add_of_nonneg_left (by linarith)) hl.le
-      (le_trans (by norm_num) (pathC_ge hq hΔ))
+    exact mul_le_mul (by linarith only [hC]) (le_add_of_nonneg_left (by linarith)) hl.le (by linarith only [hC])
+  obtain ⟨hε0', hε1'⟩ := refine_bounds hn hε hε1
+  have hR' := count_refine hn hε hε1 (by linarith only [hC]) (zero_le_one.trans hM) hR
   exact advantage_le_of_consensus hq hn S hε (StrongDesign.hasWindows_mono (fun _ => isWindow_of_coversG hG) hW) h9
-    (fun y => path_alpha_le hq hΔ hn hG hdeg hD hε hε1 hR hW hadjl y)
-    (fun y => path_alpha_le hq hΔ hn hG hdeg hD hε hε1 hR hWr (fun e he => hadjl e (List.mem_reverse.1 he)) y)
-    Q₁ Q₂ x
+    (fun y => path_alpha_le hq hΔ hn hG hdeg hD hε0' hε1' hR' hW hadjl y) Q₁ Q₂ x
 
 /-- Part (ii): one fixed layered sweep repeated, up to degree `q² + 1`. -/
 theorem repeated_below [NeZero q] {Δ χ : ℕ} (hq : 2 ≤ q) (hΔ : Δ ≤ q ^ 2 + 1) {G : SimpleGraph (Fin n)}
     [DecidableRel G.Adj] (hn : 2 ≤ n) (hG : G.Connected) (hdeg : ∀ v, G.degree v ≤ Δ) {B₀ : List (Edge n)}
     (hB : LayeredSweep G χ B₀) {ε : ℝ} (hε : 0 < ε) (hε1 : ε ≤ 1) {R M : ℕ} (S : Fin M → Edge n)
-    (hlist : List.ofFn S = (List.replicate R B₀).flatten) (hR : diamC q Δ χ * diamCount q Δ G ε ≤ R)
+    (hlist : List.ofFn S = (List.replicate R B₀).flatten) (hR : 3 * diamC q Δ χ * diamCount q Δ G ε ≤ R)
     (Q₁ Q₂ : Query) {α : Type} [Fintype α] [DecidableEq α] (x : Experiment n q α) :
     StrongDesign.advantage S Q₁ Q₂ x ≤ ε := by
   rw [diamCount_of_le hΔ] at hR
@@ -144,17 +172,16 @@ theorem repeated_below [NeZero q] {Δ χ : ℕ} (hq : 2 ≤ q) (hΔ : Δ ≤ q ^
   have hW : HasWindows S R IsWindow := by
     refine ⟨fun _ => [], fun _ => B₀, fun _ => hwindow, ?_⟩
     simp [hlist, List.ofFn_const]
-  have hrev : (List.ofFn S).reverse = (List.replicate R B₀.reverse).flatten := by
-    rw [hlist, List.reverse_flatten, List.map_replicate, List.reverse_replicate]
+  have hC := diamC_bound hq Δ χ
   have h9 : 9 * Real.log ((n : ℝ) / ε) ≤ R := by
     refine le_trans ?_ hR
-    exact mul_le_mul (le_trans (by norm_num) (diamC_bound hq Δ χ)) (le_add_of_nonneg_left (Nat.cast_nonneg _))
-      hl.le (le_trans (by norm_num) (diamC_bound hq Δ χ))
-  refine advantage_le_of_consensus hq hn S hε hW h9 (fun y => ?_) (fun y => ?_) Q₁ Q₂ x
-  · rw [hlist]
-    exact alpha_le hq hΔ hn hG hdeg hB hε hε1 hR y
-  · rw [hrev]
-    exact alpha_le hq hΔ hn hG hdeg hB.reverse hε hε1 hR y
+    exact mul_le_mul (by linarith only [hC]) (le_add_of_nonneg_left (Nat.cast_nonneg _)) hl.le
+      (by linarith only [hC])
+  obtain ⟨hε0', hε1'⟩ := refine_bounds hn hε hε1
+  have hR' := count_refine hn hε hε1 (by linarith only [hC]) (Nat.cast_nonneg _) hR
+  refine advantage_le_of_consensus hq hn S hε hW h9 (fun y => ?_) Q₁ Q₂ x
+  rw [hlist]
+  exact alpha_le hq hΔ hn hG hdeg hB hε0' hε1' hR' y
 
 end StrongKDesign.Diam
 
@@ -179,10 +206,10 @@ theorem diameterDesign : DiameterDesign := by
       exact mul_le_mul (le_max_left _ _) (by linarith) (add_nonneg (Nat.cast_nonneg _) h0)
         (le_trans zero_le_one (le_max_right _ _))
     · have hgt : q ^ 2 + 1 < Δ := by omega
-      refine ⟨pathC q Δ, lt_of_lt_of_le (by norm_num) (pathC_ge hq hgt), ?_⟩
+      refine ⟨3 * pathC q Δ, by linarith only [pathC_ge hq hgt], ?_⟩
       intro n G _ ε R M S hn hG hdeg hε hε1 hadj hW hR Q₁ Q₂ α _ _ x
       exact windows_above hq hgt hn hG hdeg hε hε1 S hadj hW hR Q₁ Q₂ x
-  · refine ⟨diamC q Δ χ, lt_of_lt_of_le (by norm_num) (diamC_bound hq Δ χ), ?_⟩
+  · refine ⟨3 * diamC q Δ χ, by linarith only [diamC_bound hq Δ χ], ?_⟩
     intro n G _ B₀ ε R M S hn hG hdeg hB hε hε1 hlist hR Q₁ Q₂ α _ _ x
     exact repeated_below hq hΔ.le hn hG hdeg hB hε hε1 S hlist hR Q₁ Q₂ x
 

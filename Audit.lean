@@ -793,6 +793,7 @@ carry a `#print axioms` line in its own file. Every report should read
 #print axioms StrongDesign.influenceLowerSet
 #print axioms StrongDesign.connectivityTheorem
 #print axioms StrongDesign.connectivityWindows
+#print axioms StrongDesign.influence_deficit_concat_le
 #print axioms StrongDesign.influenceBlocks
 -- independent random blocks (statements in StrongDesign/BlockStatement.lean)
 #print axioms StrongDesign.blockCriterion

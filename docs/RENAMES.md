@@ -1110,3 +1110,16 @@ the suffix `ConstCasc` replace those without it.
 | `Designs/Lift/StrongKDesign/Graph/Cells/Defs` | `Misc/StrongKDesign/Graph/Cells/Defs` | the rest of the file |
 | `Designs/Lift/StrongKDesign/LargeQStatement` | `Misc/StrongKDesign/LargeQStatement` | `thK`, `LargeQSandwich`, `LargeQTheorem`, `LargeQTradeoff` |
 | `Designs/Lift/StrongKDesign/RandomEdge/MatchedLog/Statement` | `Misc/StrongKDesign/RandomEdge/MatchedLog/Statement` | `RandomEdgeMatchedLog` |
+
+## `influenceBlocks` through the core criteria (24 Dec 2026)
+
+`InfluenceBlocks` and `StrongDesignTree` have simpler statements with larger constants. The versions with better constants are in
+`Misc/Sharpenings/`.
+
+| from | to | declarations |
+|---|---|---|
+| `Designs/K2/StrongDesign/Core/Voter` | `Misc/Sharpenings/InfluenceBlocks` | `mean_concat_notAbs_le`, `mean_concat_rev`, `mean_concat_rev_notAbs_le` |
+| `Designs/K2/StrongDesign/Core/InfluenceDecay` | `Designs/K2/StrongDesign/Core/Proof` | `influence_deficit_concat_le`; `advantage_mixed_le_of_influences` is removed (use `influenceBlocks`) |
+| `influenceBlocks` with the old constants | `Misc/Sharpenings/InfluenceBlocks`, `Misc/Sharpenings/InfluenceBlocksStatement` | `influenceBlocksSharp`, `InfluenceBlocksSharp` |
+| `Misc/Architectures/Tree/DesignSharp`, `Misc/Architectures/Tree/DesignSharpStatement` | `Misc/Sharpenings/TreeDesign`, `Misc/Sharpenings/TreeDesignStatement` | whole file |
+| `Misc/StrongDesign/RandomEdge/PoissonHit` | `Misc/Sharpenings/PoissonHit` | whole file |
