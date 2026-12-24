@@ -1,4 +1,5 @@
 import StrongKDesign.WeakStatement
+import Misc.StrongKDesign.MiddleConstStatement
 
 /-!
 # Weak additive-error `k`-designs from `g`-sweeps and from brickwork in `O(log²(n/ε))` sweeps: statements

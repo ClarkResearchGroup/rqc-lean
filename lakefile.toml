@@ -1,10 +1,10 @@
 name = "rqc_lean"
-defaultTargets = ["RqcLean", "ExactEntropy", "EntropyRates", "Noisy", "BrickworkGap", "BrauerLevels", "StrongDesign", "StrongKDesign", "Architectures"]
+defaultTargets = ["RqcLean", "ExactEntropy", "EntropyRates", "Noisy", "BrickworkGap", "BrauerLevels", "StrongDesign", "StrongKDesign", "Architectures", "Trees"]
 
 # NOTE: ExactEntropy was developed against Lean 4.34.0-rc2 / Mathlib 403547f,
 # PcgLean (now under `Misc/`) against Mathlib v4.34.0. Unified here on the ExactEntropy pin; the libraries
 # build against it (checked since 2026-10-19). `lean-toolchain` must match the Mathlib revision.
-# Libraries are grouped by line of work: core `RqcLean/`, then `Monitored/`, `Designs/` (`K2/`, `Lift/`, `Architectures/`; import order K2 <- Lift <- Architectures), `HigherMoment/`.
+# Libraries are grouped by line of work: core `RqcLean/`, then `Monitored/`, `Designs/` (`K2/`, `Lift/`, `Architectures/`, `Trees/`; import order K2 <- Lift <- Architectures <- Trees), `HigherMoment/`.
 # `Misc/` is the uncategorized bin (superseded results, side projects such as the former PcgLean and NewEigenvalues libraries).
 # Each library's `srcDir` is its group folder (`Designs/K2`, `Designs/Lift`, `Designs`, ...), so module names do not include the group (`import ExactEntropy`, not `Monitored.ExactEntropy`).
 
@@ -54,8 +54,8 @@ name = "StrongDesign"
 srcDir = "Designs/K2"
 
 # Strong k-designs for k > 2 (Notes/02_12_strong_designs_brickwork_arbitrary.tex, plan Notes/plans/ANALYSIS.md 4(a)).
-# Builds on StrongDesign. TEX Prop 6 is proved; TEX Thm 7 is a hypothesis for general architectures
-# (`StrongKDesign/Hyp.lean`) and proved for brickwork up to the path gap (`Architectures/Brickwork/BrickworkGapStatement.lean`).
+# Builds on StrongDesign. `cascadeLift` joins two halves, each a 2-design and a middle part, into a strong k-design; the middle
+# theorem for windows in which each gate meets boundedly many others is `middleGSweepGapP` (`StrongKDesign/ArbGapPinchFree.lean`).
 [[lean_lib]]
 name = "StrongKDesign"
 srcDir = "Designs/Lift"
@@ -82,9 +82,15 @@ name = "Audit"
 name = "HeadlineAudit"
 
 # Corollaries of the k = 2 results and of the lift for specific architectures (brickwork, grids, expanders,
-# complete graph, matchings, trees, random edges including all-to-all and star). Modules `Architectures.<Arch>.<...>` in `Designs/Architectures/`.
+# complete graph, matchings, random edges including all-to-all and star). Modules `Architectures.<Arch>.<...>` in `Designs/Architectures/`.
 [[lean_lib]]
 name = "Architectures"
+srcDir = "Designs"
+
+# Strong 2-designs from random edges of the complete d-ary tree (`Designs/Trees/README.md`). Separate from the main line:
+# only the audit files and `Misc` import it.
+[[lean_lib]]
+name = "Trees"
 srcDir = "Designs"
 
 # Results kept but not on the main line: superseded by an asymptotically better result, special cases,

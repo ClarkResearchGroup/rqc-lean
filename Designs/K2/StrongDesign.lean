@@ -1,15 +1,6 @@
 import StrongDesign.RandomEdge.Annealed
 import StrongDesign.RandomEdge.AnnealedLyap
-import StrongDesign.RandomEdge.FirstMoment
 import StrongDesign.RandomEdge.Hit
-import StrongDesign.RandomEdge.Local.BlockStep
-import StrongDesign.RandomEdge.Local.Defs
-import StrongDesign.RandomEdge.Local.Poisson
-import StrongDesign.RandomEdge.Local.PoissonFixed
-import StrongDesign.RandomEdge.Local.Resolvent
-import StrongDesign.RandomEdge.Local.Semigroup
-import StrongDesign.RandomEdge.Local.Star
-import StrongDesign.RandomEdge.QuietBranch
 import StrongDesign.RandomEdge.Restart
 import StrongDesign.Basic
 import StrongDesign.BfsMatch

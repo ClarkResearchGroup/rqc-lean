@@ -1,8 +1,9 @@
 import Misc.Architectures.Brickwork.WeakLogStatement
 import Misc.StrongKDesign.WeakLogCount
-import StrongKDesign.Brickwork.Middle.OrdinaryLog
+import Misc.StrongKDesign.Brickwork.Middle.OrdinaryLog
 import StrongKDesign.Middle.PathGapSanity
 import StrongKDesign.Middle.PathGapPos
+import Misc.StrongKDesign.MiddleConstStatement
 
 /-!
 # Weak additive-error `k`-designs from brickwork in depth `O(log(n/ε))`: proof

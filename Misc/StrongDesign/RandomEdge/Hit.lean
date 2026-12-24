@@ -1,5 +1,4 @@
 import StrongDesign.RandomEdge.Hit
-import StrongDesign.RandomEdge.FirstMoment
 import Misc.StrongDesign.RandomEdge.HitStatement
 import StrongDesign.RandomEdge.Restart
 import Misc.StrongDesign.RandomEdge.AnnealedLyap

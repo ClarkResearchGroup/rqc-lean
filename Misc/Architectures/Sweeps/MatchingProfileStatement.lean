@@ -2,6 +2,7 @@ import StrongDesign.ExpanderDefs
 import StrongDesign.UnifiedStatement
 import StrongKDesign.ArbStatement
 import StrongKDesign.SweepStatement
+import Misc.StrongKDesign.SweepStatement
 
 /-!
 # Two copies on any connected graph: the matching profile

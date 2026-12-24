@@ -9,7 +9,7 @@ import StrongKDesign.Brickwork.Middle.Reduction
 Brief `Notes/plans/ARB_BRIEF.md`, track T3. The reverse of a `g`-sweep is a `g`-sweep: the gate graph is unchanged
 (`gateGraph_reverse`), and reversing the list swaps the counts of later and earlier touching gates. So the mirror
 half of `MiddleGSweep` (`StrongKDesign/Hyp.lean`) is the forward entropy bound applied to `rev W` and the reversed
-schedule, as for brickwork (`middleBrickwork_of_entropy`).
+schedule.
 
 ## Main results
 

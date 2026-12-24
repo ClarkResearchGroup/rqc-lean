@@ -5,6 +5,8 @@ import StrongDesign.StrongAssembly
 import StrongKDesign.Bridge2
 import StrongKDesign.Middle.SweepMiddle
 import Misc.StrongDesign.StrongAssembly
+import Misc.StrongKDesign.Middle.SweepMiddle
+import Misc.StrongKDesign.SweepStatement
 
 /-!
 # Two copies on any connected graph: proofs for the matching profile

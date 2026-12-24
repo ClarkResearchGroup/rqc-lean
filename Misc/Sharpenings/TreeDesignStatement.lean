@@ -1,10 +1,10 @@
-import Architectures.Tree.DesignStatement
+import Trees.DesignStatement
 
 /-!
 # Statement: strong 2-designs from random edges of the complete `d`-ary tree, better constant
 
 `StrongDesignTreeSharp`: `(treeTau + 1) (5/2 · log(n/ε) + 1)` gates, where `StrongDesignTree`
-(`Architectures/Tree/DesignStatement.lean`) has `100 · treeTau · log(n/ε)`. It is proved by restarting the voter chain,
+(`Trees/DesignStatement.lean`) has `100 · treeTau · log(n/ε)`. It is proved by restarting the voter chain,
 not through the influence criterion.
 -/
 

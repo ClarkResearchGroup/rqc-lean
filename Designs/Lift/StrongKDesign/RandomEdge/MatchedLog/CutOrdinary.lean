@@ -7,8 +7,9 @@ import StrongKDesign.RandomEdge.Exp.CutStatic
 ## Main results
 
 * `secLeW_ordinary_cut`: for `p = 0` or `p' = 0`, after any `a` gates and `s ≥ (1 + A) Λ` further gates drawn from
-  `reW G` with `A ≥ rcAord q k E c Δ`, `D(Φ^{a+s}ρ‖E Φ^{a+s}ρ) ≤ tmin`. It is `secLeW_ordinary_reW` with the rate
-  `reAord` replaced by `rcAord`.
+  `reW G` with `A ≥ rcAord q k E c Δ`, `D(Φ^{a+s}ρ‖E Φ^{a+s}ρ) ≤ tmin`. It is `secLeW_ordinary_reW`
+  (`Misc/Architectures/Expander/RandomEdgeExp/QSectorW.lean`) with the rate `reAord`
+  (`Misc/StrongKDesign/RandomEdge/ExpanderStatement.lean`) replaced by `rcAord`.
 -/
 
 open Matrix

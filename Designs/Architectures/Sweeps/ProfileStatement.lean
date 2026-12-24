@@ -24,7 +24,6 @@ A window is a gate list that fires every edge of `G` (`CoversG G`); it may conta
 arbitrary gates between windows. The local dimension is any `q ≥ 2`.
 
 * `ProfileK2`: `boundaryR₂` windows give strong 2-error and mixed `(1,1)` error at most `ε`.
-* `ProfileSweepK`: strong `k`-designs from consecutive graph sweeps, with `boundaryR₂` as the count for `k = 2`.
 * `BoundarySumHalf`: `boundarySum G ≤ n/2` on every connected graph.
 * `BoundarySumLog`: edge expansion `≥ h` gives `boundarySum G ≤ (1 + log n) / h`.
 -/
@@ -53,13 +52,6 @@ def boundaryR₂ (Δ : ℕ) (G : SimpleGraph (Fin n)) (ε : ℝ) : ℝ :=
 def ProfileK2 : Prop :=
   ∀ (n q Δ : ℕ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj], 2 ≤ n → 2 ≤ q → G.Connected →
     (∀ v, G.degree v ≤ Δ) → K2Windows n q (CoversG G) (boundaryR₂ Δ G)
-
-/-- Strong `k`-designs from consecutive sweeps, with the edge-boundary count for `k = 2`. -/
-def ProfileSweepK : Prop :=
-  ∀ (n q k g Δ : ℕ) (ε : ℝ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (R M : ℕ) (S : Fin M → Edge n),
-    2 ≤ n → 2 ≤ q → 1 ≤ g → 3 ≤ k → 0 < ε → ε ≤ 1 → G.Connected → (∀ v, G.degree v ≤ Δ) →
-    HasWindows S 1 (Tiled R (GraphSweep G g)) → sweepR (boundaryR₂ Δ G) n q k g (pathGap q k) ε ≤ R →
-    SErrLe (lawAvg (q := q) S) k ε
 
 /-- `boundarySum G ≤ n/2`. -/
 def BoundarySumHalf : Prop := ∀ (n : ℕ) (G : SimpleGraph (Fin n)), G.Connected → boundarySum G ≤ n / 2

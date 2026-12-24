@@ -1,5 +1,6 @@
 import Misc.Architectures.RandomEdges.RandomEdgeGraphStatement
 import Misc.Architectures.RandomEdges.RandomEdgeSingleStatement
+import Misc.StrongKDesign.Graph.ExpanderSingleLogStatement
 
 /-!
 # Matched strong additive reduction from `k` to `2`, every accuracy `θ ≤ 1/4`, bounded degree: statements

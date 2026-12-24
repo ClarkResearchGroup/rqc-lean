@@ -8,9 +8,8 @@ This file imports only Mathlib (through the Statement files it imports) and is p
 `starGraph` and `exSeedC` are those of `Architectures/RandomEdges/DepthStatement.lean`; `mlMidCK` and `maKCasc` are
 defined in `StrongKDesign/RandomEdge/MatchedLog/CascStatement.lean`.
 
-The statements are those of the `Const` statements of `Architectures/RandomEdges/DepthStatement.lean`, with new
-constants and with `k ≥ 2` instead of `k ≥ 3`. The proofs do not go through the matched reduction: the strong 2-design
-seed at accuracy `θ = min ε (1/4)` feeds the middle at accuracy `θ² / (2 (4k + 2)²)` once, and the cascade lift
+The constants are explicit in `q`, `k` and `pathGap q k`. The strong 2-design seed at accuracy `θ = min ε (1/4)` feeds
+the middle at accuracy `θ² / (2 (4k + 2)²)` once, and the cascade lift
 (`StrongKDesign/RandomEdge/CascadeStatement.lean`) turns two halves of `⌈C S⌉` gates into strong error `θ`.
 
 ## Main definitions
@@ -49,33 +48,37 @@ def randomEdgeDiamCascC (q k : ℕ) : ℝ :=
 
 /-! ## The statements -/
 
-/-- `RandomEdgeExpansionConst` through the cascade, with the constant `randomEdgeCascC q k`. -/
+/-- **Random edges of a graph with edge expansion at least `h`**: `T ≥ randomEdgeCascC q k · (E/h) log (n/ε)` gates have
+strong `k`-error at most `ε`. -/
 def RandomEdgeExpansionConstCasc : Prop :=
   ∀ (q k : ℕ), 2 ≤ q → 2 ≤ k →
     ∀ (n : ℕ) (h ε : ℝ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (T : ℕ),
       2 ≤ n → 0 < h → EdgeExpansionGe G h → 0 < ε → ε ≤ 1 →
       randomEdgeCascC q k * ((reE G : ℝ) / h * Real.log (n / ε)) ≤ T → SErrLe (iidLawW n q (reW G) T) k ε
 
-/-- `RandomEdgeExpansionDegConst` through the cascade, with the constant `randomEdgeCascC q k`. -/
+/-- **Random edges of a graph with edge expansion at least `h` and maximum degree at most `d`**:
+`T ≥ randomEdgeCascC q k · (d/h) n log (n/ε)` gates have strong `k`-error at most `ε`. -/
 def RandomEdgeExpansionDegConstCasc : Prop :=
   ∀ (q k : ℕ), 2 ≤ q → 2 ≤ k →
     ∀ (n d : ℕ) (h ε : ℝ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (T : ℕ),
       2 ≤ n → 0 < h → MaxDegLe G d → EdgeExpansionGe G h → 0 < ε → ε ≤ 1 →
       randomEdgeCascC q k * ((d : ℝ) / h * (n * Real.log (n / ε))) ≤ T → SErrLe (iidLawW n q (reW G) T) k ε
 
-/-- `RandomEdgeAllToAllConst` through the cascade, with the constant `randomEdgeCascC q k * 2`. -/
+/-- **All-to-all random circuits**: `T ≥ 2 randomEdgeCascC q k · n log (n/ε)` gates on uniformly random pairs of sites
+have strong `k`-error at most `ε`. -/
 def RandomEdgeAllToAllConstCasc : Prop :=
   ∀ (q k : ℕ), 2 ≤ q → 2 ≤ k →
     ∀ (n : ℕ) (ε : ℝ) (T : ℕ), 2 ≤ n → 0 < ε → ε ≤ 1 →
       randomEdgeCascC q k * 2 * (n * Real.log (n / ε)) ≤ T → SErrLe (iidLaw n q T) k ε
 
-/-- `RandomEdgeStarConst` through the cascade, with the constant `randomEdgeCascC q k`. -/
+/-- **Random edges of a star**: `T ≥ randomEdgeCascC q k · n log (n/ε)` gates have strong `k`-error at most `ε`. -/
 def RandomEdgeStarConstCasc : Prop :=
   ∀ (q k : ℕ), 2 ≤ q → 2 ≤ k →
     ∀ (n : ℕ) (c : Fin n) (ε : ℝ) (T : ℕ), 2 ≤ n → 0 < ε → ε ≤ 1 →
       randomEdgeCascC q k * (n * Real.log (n / ε)) ≤ T → SErrLe (iidLawW n q (reW (starGraph c)) T) k ε
 
-/-- `RandomEdgeDiamConst` through the cascade, with the constant `randomEdgeDiamCascC q k`. -/
+/-- **Random edges of a connected graph of maximum degree at most `q²`**:
+`T ≥ randomEdgeDiamCascC q k · E (diam G + log (1/ε))` gates have strong `k`-error at most `ε`. -/
 def RandomEdgeDiamConstCasc : Prop :=
   ∀ (q k : ℕ), 2 ≤ q → 2 ≤ k →
     ∀ (n : ℕ) (ε : ℝ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (T : ℕ),

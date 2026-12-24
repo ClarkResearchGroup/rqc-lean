@@ -1,4 +1,4 @@
-import StrongKDesign.Middle.ArbSectors
+import StrongKDesign.Middle.ArbQSector
 import StrongKDesign.MiddleArbPinchStatement
 import RqcLean.Entropy.PinchCoherence
 import RqcLean.Analysis.RelaxRec
@@ -6,8 +6,8 @@ import RqcLean.Analysis.RelaxRec
 /-!
 # Pair-removal levels with an abstract coherence step and start value `log 2 + t/4`
 
-The induction on `min(p, p')` of `StrongKDesign/Middle/ArbSectors.lean`, restated with an abstract level step and
-with the count `N₀` of the ordinary and `Q` sectors as a parameter. Notation: sector `(r + 1, r' + 1)`,
+The induction on `min(p, p')` (Eisert §6) along a sequence of `g`-sweeps, with an abstract level step and with the
+count `N₀` of the ordinary and `Q` sectors as a parameter. Notation: sector `(r + 1, r' + 1)`,
 `E = haarCE`, `P = pairProj r r' α`, `Z = pinch P`, `Φ_l = chanList (r + 1) (r' + 1) α l`, `x(ρ) = D(ρ‖Eρ)`.
 
 The coherence step of a window `B` after the gate list `l` is the inequality (`CohStep`)

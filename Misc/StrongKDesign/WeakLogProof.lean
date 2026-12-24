@@ -2,6 +2,7 @@ import Misc.StrongKDesign.WeakLogStatement
 import Misc.StrongKDesign.Middle.OrdinaryLog
 import Misc.Architectures.Brickwork.WeakLogProof
 import StrongKDesign.Middle.PathGapPos
+import Misc.StrongKDesign.Brickwork.Middle.OrdinaryLog
 
 /-!
 # Weak additive-error `k`-designs from `g`-sweeps in depth `O(log(n/ε))`, tree comparison: proof

@@ -5,6 +5,8 @@ import Misc.StrongKDesign.RandomEdge.Witness.DomSectors
 import Misc.StrongKDesign.RandomEdge.Witness.QSectorW
 import StrongKDesign.Middle.PathGapPos
 import Misc.StrongKDesign.RandomEdge.Exp.IidK2W
+import Misc.StrongKDesign.LadderStatement
+import Misc.StrongKDesign.RandomEdge.Annealed.Const
 
 /-!
 # Strong `k`-designs from random gates on a star, single logarithm in `n`: the headline

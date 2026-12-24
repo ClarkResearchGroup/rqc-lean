@@ -14,7 +14,8 @@ subsets of `Fin n` with the absorbed sets `∅`, `univ` fixed.
 * `annVoter_nonneg`, `annVoter_row_sum`, `annVoter_absorbed`, `annVoter_pow_nonneg`.
 * `abarFrom_le_of_lyap`: if `F ≥ 0` vanishes on absorbed sets, `∑_D annVoter V D F D ≤ r F V` for non-absorbed `V`
   and `Fmin ≤ F V` there (`Fmin > 0`), then `abarFrom q w T V ≤ F V / Fmin * r ^ T`.
-* `card_of_not_absorbed` (`1 ≤ |V| ≤ n − 1`), `singleton_not_absorbed`, `coefP_ge` (`p ≥ 4/5` for `q ≥ 2`).
+* `card_of_not_absorbed` (`1 ≤ |V| ≤ n − 1`), `singleton_not_absorbed`, `coefP_ge_half` (`p ≥ 1/2`), `coefP_ge`
+  (`p ≥ 4/5` for `q ≥ 2`).
 -/
 
 open Finset
@@ -185,6 +186,14 @@ theorem singleton_not_absorbed (hn : 2 ≤ n) (y : Fin n) : ¬ Absorbed ({y} : F
   · have := congrArg Finset.card h
     simp at this
     omega
+
+theorem coefP_ge_half (hq : 1 ≤ q) : 1 / 2 ≤ coefP q := by
+  unfold coefP
+  have : (1 : ℝ) ≤ (q : ℝ) ^ 2 := by
+    have : (1 : ℝ) ≤ q := by exact_mod_cast hq
+    nlinarith
+  rw [div_le_div_iff₀ (by norm_num) (by positivity)]
+  nlinarith
 
 theorem coefP_ge (q : ℕ) (hq : 2 ≤ q) : 4 / 5 ≤ coefP q := by
   unfold coefP

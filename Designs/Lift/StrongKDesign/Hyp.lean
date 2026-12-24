@@ -3,13 +3,13 @@ import StrongKDesign.Defs
 /-!
 # Strong `k`-designs: the analytic inputs, as hypotheses
 
-Notes: `Notes/02_12_strong_designs_brickwork_arbitrary.tex` (TEX), Proposition 6 (one-sided sandwiching) and
-Theorem 7 (middle segments); plan `Notes/plans/ANALYSIS.md` §4(a). This file imports only Mathlib (through
-`StrongKDesign/Defs.lean` and the Statement files of `StrongDesign`). Nothing here is proved: these are the
-propositions that the recursion of later files takes as hypotheses. Each is stated so that it is implied by the
-corresponding statement of the notes; the docstrings say how. `OneSidedSandwich` is proved for all `n, q, k`
-(`oneSidedSandwich`, `Sandwich/Assembly3.lean`); `MiddleGSweep` remains a hypothesis for general architectures and is
-discharged for brickwork up to `0 < pathGap q k` (`Architectures/Brickwork/BrickworkGapStatement.lean`).
+Notes: `Notes/02_12_strong_designs_brickwork_arbitrary.tex` (TEX), Proposition 6 (one-sided sandwiching) and Theorem 7
+(middle segments); plan `Notes/plans/ANALYSIS.md` §4(a). This file imports only Mathlib (through
+`StrongKDesign/Defs.lean` and the Statement files of `StrongDesign`). Nothing is proved in this file: it holds
+propositions that other files take as hypotheses or prove. Each is stated so that it is implied by the corresponding
+statement of the notes; the docstrings say how. `MiddleGSweep` is proved for every `q ≥ 2`, `k ≥ 1` with the count
+`NarbP` and the seed accuracy `etaArbP` (`middleGSweepGapP`, `StrongKDesign/ArbGapPinchFree.lean`). `OneSidedSandwich`
+is proved for all `n, q, k` (`oneSidedSandwich`, `Misc/StrongKDesign/Sandwich/Assembly3.lean`).
 
 ## Main definitions
 
@@ -22,7 +22,7 @@ discharged for brickwork up to `0 < pathGap q k` (`Architectures/Brickwork/Brick
 * `MiddleGSweep n q k g N η`: TEX Theorem 7 and its mirror, for `g`-sweeps, with the sweep count `N θ` and the
   target `η θ` for `m(ν_W)` as parameters; the conclusion is `a→_k ≤ θ` (half norm).
 * `MiddleBrickwork L D q k N η`: the same for `s ≥ N θ` brickwork sweeps on the box `{0..L−1}^D`; implied by
-  `MiddleGSweep (L ^ D) q k (4D − 2) N η` (`StrongKDesign/Rows/Brick.lean`).
+  `MiddleGSweep (L ^ D) q k (4D − 2) N η` (`StrongKDesign/Brickwork/Rows/Brick.lean`).
 
 ## Norms and the constants of the notes
 
@@ -103,7 +103,8 @@ def MiddleGSweep (n q k g : ℕ) (N : ℝ → ℕ) (η : ℝ → ℝ) : Prop :=
 /-- Middle segments on `D`-dimensional brickwork: `T` is `s ≥ N θ` sweeps (`2Ds` layers in a periodic order, which
 need not start at layer type `σ 0 = (0, 0)`), and `m(ν_W) ≤ η θ`. Then `a→_k(ν_{cat W T}) ≤ θ` and
 `a→_k(ν_{cat T W}†) ≤ θ`. Brickwork sweeps are `(4D − 2)`-sweeps, so this follows from
-`MiddleGSweep (L ^ D) q k (4 * D - 2) N η` (`middleBrickwork_of_middleGSweep`, `StrongKDesign/Rows/Brick.lean`). -/
+`MiddleGSweep (L ^ D) q k (4 * D - 2) N η` (`middleBrickwork_of_middleGSweep`,
+`StrongKDesign/Brickwork/Rows/Brick.lean`). -/
 def MiddleBrickwork (L D q k : ℕ) (N : ℝ → ℕ) (η : ℝ → ℝ) : Prop :=
   1 ≤ D → 2 ≤ L → 2 ≤ q → ∀ θ : ℝ, 0 < θ → θ ≤ 1 / 2 →
     ∀ (σ : ℕ → Fin D × Fin 2), IsBrickOrder D σ → ∀ s : ℕ, N θ ≤ s →

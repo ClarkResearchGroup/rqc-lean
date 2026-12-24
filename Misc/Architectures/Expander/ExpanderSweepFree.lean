@@ -1,5 +1,10 @@
 import Misc.Architectures.Expander.ExpanderSweepStatement
-import Architectures.Expander.ExpanderSingleLogFree
+import Misc.Architectures.Expander.ExpanderSingleLogFree
+import Misc.Architectures.Expander.ExpanderLogStatement
+import Misc.Architectures.Expander.ExpanderSingleLogStatement
+import Misc.StrongKDesign.Graph.Cells.GraphWindow
+import Misc.StrongKDesign.Graph.Expander.Coloring
+import Misc.StrongKDesign.Graph.Expander.Sweep
 
 /-!
 # Strong `k`-designs from a repeated sweep of a bounded-degree expander: proof

@@ -1,4 +1,4 @@
-import Architectures.AllToAll.RandomLayer.QuenchedK2
+import Misc.Architectures.AllToAll.RandomLayer.QuenchedK2
 import Architectures.Matchings.Complete.RandomMatchings
 import StrongKDesign.Rows.Path
 

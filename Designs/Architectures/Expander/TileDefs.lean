@@ -1,5 +1,9 @@
-import StrongKDesign.Graph.Expander.Sweep
-import Architectures.Expander.ExpanderLogStatement
+import StrongKDesign.Graph.Expander.Coloring
+import StrongKDesign.Hyp
+import StrongKDesign.Rows.Statement
+import StrongKDesign.Middle.PathGap
+import StrongDesign.ExpanderDefs
+import Mathlib
 
 /-!
 # Shared definitions for cutting an expander into a tree of tiles
@@ -11,8 +15,6 @@ Plan: `Notes/plans/EXPANDER_LOGDEPTH_PLAN.md`, Lemma 2.1 of the expander note. C
 
 * `restrG G B`: the graph on `Fin n` with the edges of `G` that lie inside `B`.
 * `ConnIn G B`: any two sites of `B` are joined by a path of `G` inside `B`.
-* `expR D h = 2 + ⌈D (D + 1) / h⌉₊` (defined in `Architectures/Expander/ExpanderLogStatement.lean`): the degree bound of the
-  spanning tree of the quotient graph.
 -/
 
 namespace StrongKDesign

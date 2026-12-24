@@ -1,12 +1,13 @@
 import Misc.StrongKDesign.RandomEdge.AllToAllAnnealedStatement
 import StrongKDesign.Middle.MixedDischarge
 import StrongKDesign.Middle.PathGapSanity
-import StrongKDesign.RandomEdge.Annealed.Const
+import StrongKDesign.LadderLemmas
+import StrongKDesign.MiddleArbConst
+import Misc.StrongKDesign.LadderLemmas
+import Misc.StrongKDesign.LadderStatement
 
 /-!
 # Constants of the annealed all-to-all theorem
-
-This file holds the part of `StrongKDesign/RandomEdge/Annealed/Const.lean` that only superseded results use.
 
 Arithmetic facts about the constants of `StrongKDesign/AllToAllAnnealedStatement.lean` (`annA`, `annA0`, `annNord`,
 `annNq`, `Nann`), proved from `StrongKDesign/MiddleArbConst.lean` and the brickwork constants at `L = n`, `D = 1`.
@@ -15,7 +16,8 @@ Arithmetic facts about the constants of `StrongKDesign/AllToAllAnnealedStatement
 
 * `annA0_nonneg`, `annA_nonneg`, `two_mul_le_annA`, `kblk_mul_le_annA`: signs and comparisons of the rates;
 * `le_annNord`, `le_annNq`, `annNord_le_Nann`: the gate counts;
-* `etaArb_le_one`, `kTheta_136_le_half`.
+* `etaArb_le_one`, `kTheta_136_le_half`;
+* `kEpsL_136_arb`: at `κ = 136` the accuracy of the strong 2-design blocks is `etaArb θ`.
 -/
 
 noncomputable section
@@ -89,5 +91,18 @@ theorem kTheta_136_le_half (hk : 3 ≤ k) (hε0 : 0 < ε) (hε1 : ε ≤ 1) : kT
   have hp : (ε / 136) ^ 2 ^ (k - 3) ≤ ε / 136 :=
     pow_le_of_le_one hx0 (by linarith) (by have _ := hk; positivity)
   linarith
+
+/-! ## The accuracy of the 2-design blocks -/
+
+open StrongDesign
+
+variable {n q k : ℕ} {Δ θ ε : ℝ}
+
+/-- At `κ = 136` the accuracy of the strong 2-design blocks is `etaArb θ` (`kEpsL_136` at `L = n`, `D = 1`). -/
+theorem kEpsL_136_arb (hq : 2 ≤ q) (hn : 2 ≤ n) (hk : 3 ≤ k) (hε0 : 0 < ε) (hε1 : ε ≤ 1) :
+    kEpsL 136 ε k (etaArb n q k) = etaArb n q k (kTheta 136 ε k) := by
+  have h : etaArb n q k = etaMid n 1 q k := funext fun _ => etaArb_eq
+  rw [h]
+  exact kEpsL_136 (L := n) (D := 1) le_rfl hn hq hk hε0 hε1
 
 end StrongKDesign

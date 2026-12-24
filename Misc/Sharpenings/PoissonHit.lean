@@ -1,4 +1,4 @@
-import StrongDesign.RandomEdge.Local.Poisson
+import Trees.Local.Poisson
 import Misc.StrongDesign.RandomEdge.Hit
 import Misc.StrongDesign.RandomEdge.Restart
 

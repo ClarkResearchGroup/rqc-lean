@@ -10,17 +10,14 @@ Arithmetic facts about the constants of `StrongKDesign/MiddleArbPinchStatement.l
 
 ## Main results
 
-* `lvlM_eq_witM1 : lvlM = witM1` (by `rfl`), `two_le_lvlM`, `lvlM_spec_pairs : (32 π)^π ≤ q^(2 lvlM)` and
-  `two_mul_pairs_le_pow_lvlM : 2 (p + p') ≤ q^lvlM` for a sector `(p, p') = (r + 1, r' + 1)` with `p + p' ≤ k`;
+* `two_le_lvlM`, `lvlM_spec_pairs : (32 π)^π ≤ q^(2 lvlM)` and `two_mul_pairs_le_pow_lvlM : 2 (p + p') ≤ q^lvlM` for a
+  sector `(p, p') = (r + 1, r' + 1)` with `p + p' ≤ k`;
 * `lvlK_nonneg`, `lvlAc_nonneg`, `lvlA_nonneg`, `lvlA_le_arbA0R`, `lvlA_cases`;
 * `log_two_div_tmin_nonneg`, `log_two_div_tmin_le_arbLam : log (2 / tmin) ≤ Λ`;
-* `le_lvlN`, `lvlN_mono`, `lvlN_le_arbNqG`; `arbNordR_eq_G` (by `rfl`), `arbNordR_le_NarbP`;
-* **`NarbP_le_NarbR`**: `NarbP ≤ NarbR` for `q ≥ 2`, `k ≥ 1`, `n ≥ 2`, `0 < θ ≤ 1/2`, `Δ > 0`, and
-  `NarbP_pathGap_le_NarbR` at `Δ = pathGap q k`;
+* `lvlN_mono`, `arbNordR_le_NarbP`;
 * `le_sixteen_pow_lvlS : 8 / tmin² ≤ 16^lvlS`; `etaLvl_nonneg`, `etaLvl_pos`;
 * **`lvl_weight_le`**: the budget of the cell weight, `16^{-s} + (2 π)^s etaLvl ≤ tmin²/4` with `s = lvlS`;
-* `etaArbP_le_etaArb`, `etaArbP_le_etaLvl`, `etaArbP_eq_etaArb`, `etaArbP_pos`, `etaArbP_kTheta_pos`;
-* `kEpsL_136_arbP : kEpsL 136 ε k (etaArbP n q k) = etaArbP n q k (kTheta 136 ε k)`.
+* `etaArbP_le_etaArb`, `etaArbP_le_etaLvl`, `etaArbP_pos`, `etaArbP_le_one`.
 -/
 
 noncomputable section
@@ -32,8 +29,6 @@ open StrongDesign
 variable {n q k g : ℕ} {Δ θ ε : ℝ}
 
 /-! ## The cell size `lvlM` -/
-
-theorem lvlM_eq_witM1 : lvlM q k = witM1 q k := rfl
 
 theorem two_le_lvlM : 2 ≤ lvlM q k := le_max_left _ _
 
@@ -109,37 +104,13 @@ theorem log_two_div_tmin_le_arbLam (hq : 2 ≤ q) (hk : 1 ≤ k) (hn : 2 ≤ n) 
   unfold arbLam
   exact Real.log_le_log (div_pos two_pos ht) (div_le_div_of_nonneg_right h2 ht.le)
 
-theorem le_lvlN {a : ℝ} : (1 + a) * Real.log (2 / midTmin k θ) ≤ lvlN a k θ := Nat.le_ceil _
-
 theorem lvlN_mono {a a' : ℝ} (h : a ≤ a') (hθ : 0 < θ) (hθ2 : θ ≤ 1 / 2) : lvlN a k θ ≤ lvlN a' k θ := by
   unfold lvlN
   exact Nat.ceil_mono (mul_le_mul_of_nonneg_right (by linarith) (log_two_div_tmin_nonneg hθ hθ2))
 
-theorem lvlN_le_arbNqG {a : ℝ} (ha : 0 ≤ a) (hq : 2 ≤ q) (hk : 1 ≤ k) (hn : 2 ≤ n) (hθ : 0 < θ) :
-    lvlN a k θ ≤ arbNqG a n q k θ := by
-  unfold lvlN arbNqG
-  exact Nat.ceil_mono (mul_le_mul_of_nonneg_left (log_two_div_tmin_le_arbLam hq hk hn hθ) (by linarith))
-
 /-! ## The count `NarbP` -/
 
-theorem arbNordR_eq_G : arbNordR n q k g Δ θ = arbNordG (arbA0R n q k g Δ θ) n q k θ := rfl
-
 theorem arbNordR_le_NarbP : arbNordR n q k g Δ θ ≤ NarbP n q k g Δ θ := Nat.le_add_right _ _
-
-/-- **The pinched count is smaller**: `NarbP ≤ NarbR`. -/
-theorem NarbP_le_NarbR (hq : 2 ≤ q) (hk : 1 ≤ k) (hn : 2 ≤ n) (hθ : 0 < θ) (hθ2 : θ ≤ 1 / 2) (hΔ : 0 < Δ) :
-    NarbP n q k g Δ θ ≤ NarbR n q k g Δ θ := by
-  have h1 : lvlN (lvlA n q k g Δ θ) k θ ≤ lvlN (arbA0R n q k g Δ θ) k θ :=
-    lvlN_mono lvlA_le_arbA0R hθ hθ2
-  have h2 : lvlN (arbA0R n q k g Δ θ) k θ ≤ arbNqG (arbA0R n q k g Δ θ) n q k θ :=
-    lvlN_le_arbNqG (arbA0R_nonneg hq hΔ) hq hk hn hθ
-  have h3 : arbNlvlP n q k g Δ θ ≤ arbNqR n q k g Δ θ := h1.trans h2
-  unfold NarbP NarbR
-  exact Nat.add_le_add_left (Nat.mul_le_mul_left _ h3) _
-
-theorem NarbP_pathGap_le_NarbR (hq : 2 ≤ q) (hk : 1 ≤ k) (hn : 2 ≤ n) (hθ : 0 < θ) (hθ2 : θ ≤ 1 / 2)
-    (h : 0 < pathGap q k) : NarbP n q k g (pathGap q k) θ ≤ NarbR n q k g (pathGap q k) θ :=
-  NarbP_le_NarbR hq hk hn hθ hθ2 h
 
 /-! ## The number of cells `lvlS` and the accuracy `etaLvl` -/
 
@@ -209,23 +180,18 @@ theorem etaArbP_le_etaArb : etaArbP n q k θ ≤ etaArb n q k θ := min_le_left 
 
 theorem etaArbP_le_etaLvl : etaArbP n q k θ ≤ etaLvl k θ := min_le_right _ _
 
-theorem etaArbP_eq_etaArb (h : etaArb n q k θ ≤ etaLvl k θ) : etaArbP n q k θ = etaArb n q k θ := min_eq_left h
-
 theorem etaArbP_pos (hq : 2 ≤ q) (hk : 2 ≤ k) (hn : 2 ≤ n) (hθ : 0 < θ) : 0 < etaArbP n q k θ :=
   lt_min (etaArb_pos hq (by omega) hn hθ) (etaLvl_pos hk hθ)
 
-/-- `0 < etaArbP n q k θ` at the middle target `θ = kTheta 136 ε k`. -/
-theorem etaArbP_kTheta_pos (hn : 2 ≤ n) (hq : 2 ≤ q) (hk : 3 ≤ k) (hε0 : 0 < ε) :
-    0 < etaArbP n q k (kTheta 136 ε k) :=
-  etaArbP_pos hq (by omega) hn (kTheta_pos (by norm_num) hε0 k)
-
-/-- At `κ = 136` the accuracy of the strong 2-design blocks is `etaArbP θ`. -/
-theorem kEpsL_136_arbP (hq : 2 ≤ q) (hn : 2 ≤ n) (hk : 3 ≤ k) (hε0 : 0 < ε) (hε1 : ε ≤ 1) :
-    kEpsL 136 ε k (etaArbP n q k) = etaArbP n q k (kTheta 136 ε k) := by
-  have h := kEpsL_136_arb hq hn hk hε0 hε1
-  unfold kEpsL at h ⊢
-  unfold etaArbP
-  rw [← min_assoc, h]
+theorem etaArbP_le_one (hk : 2 ≤ k) (hθ : 0 < θ) (hθ2 : θ ≤ 1 / 2) : etaArbP n q k θ ≤ 1 := by
+  refine etaArbP_le_etaLvl.trans ?_
+  have hP : (1 : ℝ) ≤ ((k ^ 2 / 4 : ℕ) : ℝ) := Nat.one_le_cast.mpr (one_le_pairsMax hk)
+  have hD : (1 : ℝ) ≤ (2 * ((k ^ 2 / 4 : ℕ) : ℝ)) ^ lvlS k θ := one_le_pow₀ (by linarith only [hP])
+  have ht : midTmin k θ ^ 2 ≤ 1 :=
+    pow_le_one₀ (midTmin_pos hθ).le ((midTmin_le_half hθ hθ2).trans (by norm_num))
+  unfold etaLvl
+  rw [div_le_one (by linarith only [hD])]
+  linarith only [hD, ht]
 
 end StrongKDesign
 

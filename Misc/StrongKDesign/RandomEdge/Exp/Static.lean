@@ -1,7 +1,10 @@
 import Misc.StrongKDesign.RandomEdge.ExpanderStatement
 import StrongKDesign.Graph.Cells.GraphWindow
-import StrongKDesign.Graph.Cells.TheoremM
+import Misc.StrongKDesign.Graph.Cells.TheoremM
 import StrongKDesign.RandomEdge.Exp.Graph
+import Misc.StrongKDesign.Graph.Cells.BlocksToGates
+import Misc.StrongKDesign.Graph.ExpanderSingleLogConst
+import Misc.StrongKDesign.Graph.ExpanderSingleLogStatement
 
 /-!
 # Static inequalities for random edges of a graph

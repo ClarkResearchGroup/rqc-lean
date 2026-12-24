@@ -1,11 +1,16 @@
 import Misc.StrongKDesign.RandomEdge.Annealed.Const
 import Misc.StrongKDesign.RandomEdge.ExpanderStatement
 import StrongKDesign.RandomEdge.Exp.Const
+import StrongKDesign.Cells.Ladder
+import Misc.StrongKDesign.Graph.ExpanderSingleLogConst
+import StrongKDesign.RandomEdge.Assembly
+import StrongKDesign.RandomEdge.ExpanderStatement
+import Misc.StrongKDesign.Graph.ExpanderSingleLogStatement
 
 /-!
 # Arithmetic for the random-edge constants
 
-This file holds the part of `StrongKDesign/RandomEdge/Exp/Const.lean` that only superseded results use.
+The part of `Designs/Lift/StrongKDesign/RandomEdge/Exp/Const.lean` that the main line does not use.
 
 Arithmetic facts about the constants of `StrongKDesign/RandomEdgeExpanderStatement.lean` (`reAQ`, `reAord`, `reNQ`,
 `reL`, `reAlvl`, `reNstar`, `reChat`, `reT2`, and for every `n` `reAreg`, `reAarb`, `reAlvlArb`, `reNarbQ`, `reNarb`,
@@ -187,6 +192,25 @@ theorem reSeedMid_mem (hq : 2 ≤ q) (hk : 3 ≤ k) (hn : 2 ≤ n) (hd : 1 ≤ d
   have hK := kEpsTwo_mem (k := k) (κ := 136) le_rfl hε0 hε1
   have hθ := kTheta_pos (κ := 136) (by norm_num) hε0 k
   have hS := reEtaMid_pos (n := n) (k := k) (d := d) (Δ := Δ) hq (by omega) hn hd hΔ hθ
+  exact ⟨lt_min hK.1 hS, (min_le_left _ _).trans hK.2⟩
+
+/-! ## The seed accuracy of Theorem RE -/
+
+open StrongDesign
+
+variable {n q k d E : ℕ} {h Δ θ ε : ℝ}
+
+/-! ## Theorem RE: rates and counts -/
+
+/-- The seed accuracy of Theorem RE lies in `(0, 1]`. -/
+theorem reSeed_mem (hq : 2 ≤ q) (hk : 3 ≤ k) (hd : 1 ≤ d) (hΔ : 0 < Δ) (hε0 : 0 < ε) (hε1 : ε ≤ 1)
+    (hL : SleLarge n q k d Δ (kTheta 136 ε k)) :
+    0 < min (kEpsTwo 136 ε k) (sleEta n q k d Δ (kTheta 136 ε k)) ∧
+      min (kEpsTwo 136 ε k) (sleEta n q k d Δ (kTheta 136 ε k)) ≤ 1 := by
+  have hK := kEpsTwo_mem (k := k) (κ := 136) le_rfl hε0 hε1
+  have hn := (sleLarge_cells hq hL).2
+  have hθ := kTheta_pos (κ := 136) (by norm_num) hε0 k
+  have hS := sleEta_pos (n := n) (k := k) (d := d) hq (by omega) (by omega) hd hΔ hθ
   exact ⟨lt_min hK.1 hS, (min_le_left _ _).trans hK.2⟩
 
 end StrongKDesign

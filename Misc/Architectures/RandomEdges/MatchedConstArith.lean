@@ -3,6 +3,8 @@ import Misc.Architectures.RandomEdges.RandomEdgeGraphFree
 import Misc.Architectures.RandomEdges.RandomEdgeSingleFree
 import StrongKDesign.RandomEdge.MatchedLog.SeedLower
 import StrongKDesign.Middle.PathGapPos
+import Misc.StrongKDesign.Graph.ExpanderSingleLogConst
+import Misc.StrongKDesign.Graph.ExpanderSingleLogStatement
 
 /-!
 # Matched strong additive reduction, bounded degree: arithmetic and assembly

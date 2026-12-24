@@ -24,8 +24,6 @@ Most architectures form a relative-error weak 2-design in depth O(log n). Measur
 | Random edges of any connected graph with E edges, edge expansion h and minimum cut c | 16 (E/h) (1 + log max(1, hn/(2c))) + 18 (E/c) log(2n/ε) gates | `twoDesignRandomEdges` |
 | – Random pairs, all-to-all | 17 n log(2n/ε) gates | `twoDesignAllToAll` |
 | Random edges of a connected graph of maximum degree at most q² | O(E (diameter + log(1/ε))) gates | `twoDesignDiam` |
-| Random edges of a complete tree with many children | a bound from the time one site needs to influence all others | `strongDesignTree` |
-| Random edges of a complete d-ary tree of moderate degree (qubits: 2 ≤ d ≤ 22) | O(n log n · log(n/ε)) gates, up to a power of log log n | `strongDesignTreeModerate` |
 
 Most of the strong additive-error bounds go through two criteria for fixed or random schedules (`Designs/K2/StrongDesign/CoreStatement.lean`). For one forward and one backward query, the error is controlled above and below by how far a local operator at one site has spread to each other site (`influenceUpper`, `influenceLower`). For two queries in the same direction, it is enough that independent blocks each cross every cut with probability at least c (`connectivityTheorem`). `blockCriterion` turns both into one condition on independent blocks of gates. For repeated copies of any random block, the 2-design time equals the time in which a local operator spreads to every site, up to a factor O(log(n/ε)) (`influenceTime`). Versions with better constants and separate proofs are in `Misc/Sharpenings/`.
 
@@ -43,32 +41,45 @@ For a connected graph G on n sites, further strong 2-design counts are in `Stron
 | A schedule on the edges of G chosen for G and ε, maximum degree Δ | depth C(q, Δ) (diam G + log(n/ε)) | `twoDesignChosen` |
 | Independent random maximum matchings of the complete graph | C(q) log(2n/ε) layers | `matchingSeed` |
 
+### Random edges of a complete d-ary tree
+
+These are in a separate library, [`Designs/Trees/`](Designs/Trees/README.md). H is the height of the tree. All gates are Haar-random on independent, uniformly random edges.
+
+| Degree | Strong 2-design | Lean (`StrongDesign`) |
+|---|---|---|
+| Moderate: 2 ≤ d ≤ 22 for qubits, (q² + 1 + d)² < d q⁴ in general | after O(n log n · log(n/ε)) gates, up to a power of log log n | `strongDesignTreeModerate` |
+| Large: d ≥ 200 (q² + 1) H log d | after 100 τ log(n/ε) gates, where τ bounds the time in which an operator at one site spreads to all others | `strongDesignTree` |
+| d ≥ 8 q⁴ | not after 2^ℓ ⌊(n − 1)(q² + 1)/(2 q⁴)⌋ gates, for any ℓ with ℓ(ℓ + 1)/2 < H; so more than n (log n)^b gates are needed for every fixed b and any error below 1 − 2/q² | `treeDesignLower` |
+
 ## k-designs for k ≥ 3
 
-A strong k-design is indistinguishable from Haar by any adaptive experiment with k queries, each to U, Uᵀ, U† or Ū. The circuit is cut into k − 1 blocks that are strong 2-designs, separated by k − 2 middle blocks, so a k-design costs about k times a 2-design plus the middle blocks.
+A strong k-design is indistinguishable from Haar by any adaptive experiment with k queries, each to U, Uᵀ, U† or Ū. For
+most of the theorems below the circuit is cut into two halves. Each half contains a 2-design and a middle part, and
+`cascadeLift` joins the halves. For fixed circuits the 2-design cost enters twice, whatever k is; for random edges the
+2-design count T₂ is multiplied by a constant that depends on q and k. The two exceptions to this construction are
+`randomEdgeMatchedLogLog` and `randomEdgeMatchedErrDivNConst`, which use k − 1 strong 2-designs with k − 2 middle parts
+between them; this enters only their constants C(q, k).
 
-Counts are for fixed q, k and ε unless ε appears. In the table below, outside the random-edge rows, the constants are explicit functions of q, k and `pathGap q k`, the spectral gap of the k-copy Hamiltonian on a path, uniform in its length. For q ≥ 2 and k ≥ 2 it is exactly (q−1)²/(q²+1), which is 1/5 for qubits (`pathGap_eq`). None of the theorems named here has a hypothesis on it.
+Counts are for fixed q, k and ε unless ε appears. In the table below, except for `randomEdgeMatchedLogLog`, the constants are explicit functions of q, k (and of D or g where these appear) and `pathGap q k`, the spectral gap of the k-copy Hamiltonian on a path, uniform in its length. For q ≥ 2 and k ≥ 2 it is exactly (q−1)²/(q²+1), which is 1/5 for qubits (`pathGap_eq`). None of the theorems named here has a hypothesis on it.
 
 | Circuit | Strong k-design after | Lean (`StrongKDesign`) |
 |---|---|---|
-| D-dimensional brickwork | depth O(n^(1/D) + log² n) | `brickworkKDepthGap` |
-| Random edges of any graph with E edges and edge expansion h | O((E/h) log(n/ε)) gates | `randomEdgeExpansion` |
-| – Random pairs, all-to-all | O(n log(n/ε)) gates | `randomEdgeAllToAll` |
-| – Random edges of a star | O(n log(n/ε)) gates | `randomEdgeStar` |
-| – Random edges of a graph of maximum degree d and edge expansion h | O((d/h) n log(n/ε)) gates | `randomEdgeExpansionDeg` |
-| Random edges of a connected graph of maximum degree at most q² | O(E (diameter + log(1/ε))) gates | `randomEdgeDiam` |
-| Random edges of any connected graph with E edges and minimum cut c | C(q, k) (T₂ + (E/c) log n) gates, T₂ the 2-design count at the same error ε ≤ 1/4 | `randomEdgeMatchedLog` |
-| Random edges of any connected graph | C(q, k) (1 + log(1 + log n)) T₂ gates, T₂ the 2-design count at the same error ε ≤ 1/4 | `randomEdgeMatchedLogLog` |
-| Random edges of any connected graph | C(q, k) T₂ gates, T₂ the 2-design count at error ε/n, ε ≤ 1/4 (the k-design error is also ε/n) | `randomEdgeMatchedErrDivN` |
-| Random edges of a connected graph of maximum degree D | C(q, k, D) T₂ gates, T₂ the 2-design count at the same error ε ≤ 1/4 | `randomEdgeMatchedDegAny` |
-| Consecutive sweeps of a bounded-degree expander (each sweep uses every edge, in any order) | C log n sweeps, C depending on q, k, ε, the degree and the expansion | `sweepExpanderK` |
-| Any circuit cut into connected blocks | (k − 1) R₂ + O(log² n) blocks, R₂ the 2-design count | `arbWindowsKGapP` |
+| Random edges of any graph with E edges and edge expansion h | O((E/h) log(n/ε)) gates | `randomEdgeExpansionConstCasc` |
+| – Random pairs, all-to-all | O(n log(n/ε)) gates | `randomEdgeAllToAllConstCasc` |
+| – Random edges of a star | O(n log(n/ε)) gates | `randomEdgeStarConstCasc` |
+| – Random edges of a graph of maximum degree d and edge expansion h | O((d/h) n log(n/ε)) gates | `randomEdgeExpansionDegConstCasc` |
+| Random edges of a connected graph of maximum degree at most q² | O(E (diameter + log(1/ε))) gates | `randomEdgeDiamConstCasc` |
+| Random edges of any connected graph with E edges and minimum cut c | C(q, k) (T₂ + (E/c) log n) gates, T₂ the 2-design count at the same error ε ≤ 1/4 | `randomEdgeMatchedLogConstCasc` |
+| Random edges of any connected graph | C(q, k) (1 + log(1 + log n)) T₂ gates, k ≥ 3, T₂ the 2-design count at the same error ε ≤ 1/4 | `randomEdgeMatchedLogLog` |
+| Random edges of any connected graph | C(q, k) T₂ gates, k ≥ 3, T₂ the 2-design count at error ε/n, ε ≤ 1/4 (the k-design error is also ε/n) | `randomEdgeMatchedErrDivNConst` |
+| Random edges of a connected graph of maximum degree D | C(q, k, D) T₂ gates, T₂ the 2-design count at the same error ε ≤ 1/4 | `randomEdgeMatchedDegAnyConstCasc` |
+| Any fixed circuit that contains enough disjoint connected blocks, possibly on different graphs, in which every gate shares a site with at most g earlier and at most g later gates of its block | 2 ⌈R₂⌉ + O(log² n) blocks; the constant depends on g; R₂ is the 2-design count in blocks at a smaller error that depends on n, q, k and ε | `windowsKDesign` |
 
-The constants of the random-edge rows depend on q and k (and D where shown). Except for `randomEdgeMatchedLogLog`, whose constant is only shown to exist, each theorem has a version with the suffix `Const` whose constant is an explicit function of q, k (and D) and `pathGap q k`, for example `randomEdgeC q k` in `randomEdgeExpansionConst`; it grows doubly exponentially in k². The other random-edge rows follow from `randomEdgeMatchedLog` and a 2-design count; older versions are in `Misc/`. The constants of the "large n" counts are so large that the other count is smaller at any realistic size.
+The constant of `randomEdgeMatchedLogLog` is only shown to exist. In the rows with T₂, the theorems with suffix `ConstCasc` need the error bound for T₂ gates only for two copies applied in parallel (`AFwdLe` in Lean); the other two need the strong 2-design error. The rows for expansion, all-to-all, star and diameter combine a known 2-design count with the same middle part as `randomEdgeMatchedLogConstCasc`. Fixed sweeps, brickwork among them, are in the next subsection. Further theorems that use k − 1 strong 2-designs are in `Misc/`.
 
 ### Total cost k log(2k)
 
-The circuits of this subsection are not cut into k − 1 blocks. They have two halves, each a 2-design seed followed by a middle part (`cascadeLift`), so the 2-design cost enters twice, whatever k is. Here A = k log(2k) log(2nk/ε). The constants C are shown to exist and do not depend on k, n, ε or the graph; they do not depend on k because the path gap does not (`pathGap_eq`). Versions for one fixed k, with C depending on k and simpler counts, are in `Misc/` (`…FixedK`). A fixed sweep B fires every edge of a connected graph G once, in at most χ layers of disjoint gates (`LayeredSweep`); the circuit repeats B, and counts are repetitions of B.
+Here A = k log(2k) log(2nk/ε). The constants C are shown to exist and do not depend on k, n, ε or the graph; they do not depend on k because the path gap does not (`pathGap_eq`). Versions for one fixed k, with C depending on k and simpler counts, are in `Misc/` (`…FixedK`). A fixed sweep B fires every edge of a connected graph G once, in at most χ layers of disjoint gates (`LayeredSweep`); the circuit repeats B, and counts are repetitions of B.
 
 | Circuit | Strong k-design after | C depends on | Lean (`StrongKDesign`) |
 |---|---|---|---|

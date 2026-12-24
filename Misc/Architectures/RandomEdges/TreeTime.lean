@@ -1,11 +1,11 @@
 import Mathlib
-import Architectures.Tree.FillStatement
+import Trees.FillStatement
 
 /-!
 # The size of the time scales `U_k` of the tree fill-time bound
 
 Proposition 2 of `Notes/13_12_tree_upper_bound_proof.tex`, for `treeU q d k = U_k` and `treeD q d = D`
-(`Architectures/Tree/FillStatement.lean`).
+(`Trees/FillStatement.lean`).
 
 * `treeU_one`, `treeU_succ_succ_le`, `treeU_succ_succ_eq`: `U_1 = d`; for `j ≤ k`,
   `U_{k+2} ≤ U_{k+1} + U_{k+1-j} + 20 d D^j + 2`, with equality for some `j ≤ k`.

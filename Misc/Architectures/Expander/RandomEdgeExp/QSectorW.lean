@@ -1,6 +1,9 @@
 import Misc.StrongKDesign.RandomEdge.Exp.BadWeightW
 import Misc.StrongKDesign.RandomEdge.Exp.Const
 import Misc.StrongKDesign.RandomEdge.Exp.Static
+import Misc.StrongKDesign.Graph.Cells.TheoremM
+import Misc.StrongKDesign.Graph.ExpanderSingleLogConst
+import Misc.StrongKDesign.Graph.ExpanderSingleLogStatement
 
 /-!
 # The `Q` sectors and the ordinary sectors for random edges of an expander

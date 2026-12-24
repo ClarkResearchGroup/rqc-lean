@@ -6,9 +6,9 @@ import StrongKDesign.MiddleConst
 
 Roadmap `Notes/plans/ROADMAP_no_hypotheses.md`, milestone P4; Eisert notes
 (`Notes/strong_designs_lattice_rewrite.pdf`), Lemma 4.3. A path block is an injective site map `s : Fin b ↪ Fin n`
-(for the snake path: `snakeInterval`), with path edges `blockEdge s i = (s i, s (i + 1))`, `i < b − 1`. On the
-`(p, p')` register `PReg n q p p' × α` (reference `α` included, so the statement is complete), `E_B = blockTwirl` is
-the Haar twirl of the block and `E_i` the twirl over a Haar gate on `blockEdge s i`.
+(for an interval of a virtual order: `vInterval`, `ArbBase.lean`), with path edges `blockEdge s i = (s i, s (i + 1))`,
+`i < b − 1`. On the `(p, p')` register `PReg n q p p' × α` (reference `α` included, so the statement is complete),
+`E_B = blockTwirl` is the Haar twirl of the block and `E_i` the twirl over a Haar gate on `blockEdge s i`.
 
 ## Main results
 
@@ -20,8 +20,6 @@ the Haar twirl of the block and `E_i` the twirl over a Haar gate on `blockEdge s
   `D(ρ‖E_B ρ) ≤ ((2 ln 4 + 4 b r ln q)/Δ + 4/(b − 1)) Σ_i D(ρ‖E_i ρ)`.
 * `blockCoef_le`, `Drel_blockTwirl_le_Kblk`: for `b ≤ 3ℓ` the coefficient is at most `(12 k ℓ ln q + 3)/Δ + 4`
   (`Drel_blockTwirl_le_midKblk`: `midKblk L D q k Δ θ` of `MiddleConstStatement.lean` at `ℓ = midEll L D q k θ`).
-* `snakeInterval`, `blockEdge_snakeInterval`, `Drel_snakeBlock_le_Kblk`: the same for an interval `[a, a + b)` of
-  the snake path, whose block edges are the snake edges `snakeEdge L D (a + i)`.
 
 `Δ` is a lower bound on the path gap for paths of ALL lengths `b ≥ 2`, short paths included.
 -/
@@ -164,43 +162,6 @@ theorem Drel_blockTwirl_le_midKblk (hq : 1 ≤ q) {L D k : ℕ} {Δ θ : ℝ} (h
   Drel_blockTwirl_le_Kblk s p p' α hq hΔ hgap hr hrk hb hbℓ π hπ hρ hρ1
 
 end Block
-
-/-! ## Blocks of the snake path -/
-
-section Snake
-
-/-- The positions `[a, a + b)` of the snake path, as a block `Fin b ↪ Fin (L ^ D)`. -/
-def snakeInterval (L D a b : ℕ) (h : a + b ≤ L ^ D) : Fin b ↪ Fin (L ^ D) :=
-  ⟨fun j => snake L D ⟨a + j, by omega⟩, fun j j' hjj => by
-    have := congrArg Fin.val ((snake L D).injective hjj)
-    exact Fin.ext (by simpa using this)⟩
-
-/-- The block edges of a snake interval are the snake edges. -/
-theorem blockEdge_snakeInterval {L D a b : ℕ} (h : a + b ≤ L ^ D) (i : Fin (b - 1)) :
-    blockEdge (snakeInterval L D a b h) i = snakeEdge L D (a + i) (by have := i.2; omega) :=
-  Subtype.ext rfl
-
-variable (p p' : ℕ) (α : Type*) [Fintype α] [DecidableEq α]
-
-/-- **Eisert Lemma 4.3 on the snake path.** For the block of the positions `[a, a + b)` of the snake,
-`2 ≤ b ≤ 3ℓ`, `1 ≤ p + p' ≤ k`, `PathGapGe q k Δ` with `Δ > 0` (paths of all lengths) and a density matrix `ρ ≻ 0`:
-`D(ρ‖E_B ρ) ≤ ((12 k ℓ ln q + 3)/Δ + 4) Σ_{i < b − 1} D(ρ‖E_{a+i} ρ)`, where `E_{a+i}` is the twirl over a Haar gate
-on the snake edge `snakeEdge L D (a + i)`. -/
-theorem Drel_snakeBlock_le_Kblk {L D a b k ℓ : ℕ} (hq : 1 ≤ q) {Δ : ℝ} (hΔ : 0 < Δ) (hgap : PathGapGe q k Δ)
-    (hr : 1 ≤ p + p') (hrk : p + p' ≤ k) (hab : a + b ≤ L ^ D) (hb : 2 ≤ b) (hbℓ : b ≤ 3 * ℓ)
-    (π : Fin (b - 1) → (UG (Fin q × Fin q) →ₜ* unitaryGroup (PReg (L ^ D) q p p' × α) ℂ))
-    (hπ : ∀ i u, (π i u : Matrix (PReg (L ^ D) q p p' × α) (PReg (L ^ D) q p p' × α) ℂ) =
-      parRep p p' (embedGate (snakeEdge L D (a + i) (by have := i.2; omega))
-        (u : Matrix (Fin q × Fin q) (Fin q × Fin q) ℂ)) ⊗ₖ (1 : Matrix α α ℂ))
-    {ρ : Matrix (PReg (L ^ D) q p p' × α) (PReg (L ^ D) q p p' × α) ℂ} (hρ : ρ.PosDef)
-    (hρ1 : ρ.trace.re = 1) :
-    Drel ρ (blockTwirl (snakeInterval L D a b hab) p p' α ρ) ≤
-      ((12 * (k : ℝ) * (ℓ : ℝ) * Real.log q + 3) / Δ + 4) *
-        ∑ i, Drel ρ (groupTwirl (haar (Fin q × Fin q)) (π i) ρ) :=
-  Drel_blockTwirl_le_Kblk (snakeInterval L D a b hab) p p' α hq hΔ hgap hr hrk hb hbℓ π
-    (fun i u => by rw [hπ i u, blockEdge_snakeInterval]) hρ hρ1
-
-end Snake
 
 end StrongKDesign
 

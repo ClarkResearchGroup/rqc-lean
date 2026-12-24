@@ -2,47 +2,35 @@ import Mathlib.Analysis.Complex.ExponentialBounds
 import StrongKDesign.MiddleConstStatement
 
 /-!
-# Explicit constants of the middle theorem on `D`-dimensional brickwork
+# Constants of the middle theorem: tile length, block coefficient, targets
 
-Roadmap `Notes/plans/ROADMAP_no_hypotheses.md` §2 (milestone P12, arithmetic part). The definitions are in the
-Mathlib-only audit-surface file `StrongKDesign/MiddleConstStatement.lean`; this file explains them and proves their
-arithmetic properties.
-The box `{0, …, L − 1}^D` has `n = L^D` sites; `q` is the local dimension, `k` the moment order, `θ` the half-norm
-target of `AFwdLe`, and `Δ > 0` a lower bound on the path gap `PathGapGe q k Δ` (for paths of ALL lengths `b ≥ 2`,
-short paths included). All logarithms are natural.
+The definitions are in the Mathlib-only audit-surface file `StrongKDesign/MiddleConstStatement.lean`; this file explains
+them and proves their arithmetic properties. They are written for the box `{0, …, L − 1}^D` with `n = L^D` sites. The
+constants of the middle theorem for arbitrary `g`-sweeps are the case `L = n`, `D = 1`
+(`StrongKDesign/MiddleArbConst.lean`). `q` is the local dimension, `k` the moment order, `θ` the half-norm target of
+`AFwdLe`, and `Δ > 0` a lower bound on the path gap `PathGapGe q k Δ` (for paths of ALL lengths `b ≥ 2`, short paths
+included). All logarithms are natural.
 
 ## Definitions (in `MiddleConstStatement.lean`)
 
-* `midG D = 4D − 2` (gate overlap of a brickwork sweep), `midJ k = k / 2` (pair-removal levels);
+* `midJ k = k / 2` (pair-removal levels);
 * `midT θ = 2θ²` (entropy target, Pinsker), `midTmin k θ = midT θ / 4^{midJ k}`;
 * `midEll L D q k θ = ⌈log_q (64 k² n / tmin)⌉₊` (tile length ℓ);
 * `midKblk = (12 k ℓ log q + 3)/Δ + 4` (block coefficient for blocks of at most `3ℓ` sites);
-* `midPsweep D q k = 4 (5 + (104/5) k log q) g²` (entropy produced per sweep, Eisert Lemma 4.2);
-* `midA0 = midKblk · midPsweep`, `midA = 2 midA0` (sweep rates);
 * `midLam = log(4 k n log q / tmin)`;
-* `midNord = ⌈(1 + midA) midLam⌉₊`, `midNq = ⌈(1 + midA0) midLam⌉₊`;
-* **`Nmid L D q k Δ θ = midNord + midJ k · midNq`** and **`etaMid L D q k θ = θ⁴ / (64 · 4^k k³ n log q)`**, the
-  `N` and `η` of `MiddleBrickwork`.
+* **`etaMid L D q k θ = θ⁴ / (64 · 4^k k³ n log q)`**, the seed accuracy.
 
-The rate `midA = 2 midA0` is what the additive gluing route of the roadmap (§1(b)) needs in the ordinary and in the
-`Q` sector (each path edge lies in at most two blocks, gluing factor 1).
+The sweep count `Nmid` of brickwork and its rates are in `Misc/StrongKDesign/MiddleConstStatement.lean`.
 
 ## Main results
 
 For `2 ≤ q`, `1 ≤ k`, `2 ≤ L`, `1 ≤ D`, `0 < θ ≤ 1/2`, `0 < Δ`:
-* `midTmin_pos`, `midTmin_le_half`, `etaMid_pos`, `midLam_pos`, `midA0_nonneg`, `midA0_le_midA`,
-  `two_mul_midA0_le_midA`;
+* `midTmin_pos`, `midTmin_le_half`, `etaMid_pos`, `midLam_pos`, `midKblk_ge_four`;
 * `le_pow_midEll`: `64 k² n / tmin ≤ q^ℓ`; hence `one_le_midEll`, `two_mul_sq_le_pow_midEll` (`2k² ≤ q^ℓ`, SHH's
   condition) and `mul_le_midTmin_mul_pow_midEll` (`64 k² n ≤ tmin q^ℓ`, the size condition for the gluing error);
 * `blockCoeff_le_midKblk`: the coefficient `(4/M) max(1, ⌈log(4C)/(2 log(1/λ))⌉)` of the block factorisation
   (`Rqc.Drel_groupTwirl_le_avg_blockK`, `M = b − 1` path edges) is at most `midKblk` whenever `2 ≤ b ≤ 3ℓ`,
-  `r ≤ k`, `0 ≤ λ ≤ 1 − Δ/M` and `1 ≤ C ≤ q^{2rb}`;
-* `sweepConstJSLog_le_midPsweep`: `4 (5 + (26/5) log c) g² ≤ midPsweep` for `1 ≤ c ≤ q^{4k}` (`g = midG D`);
-* `le_midNord`, `le_midNq`, `midNord_le_Nmid`, `midNq_le_Nmid`.
-
-The sweep constant `midPsweep` is `4 (5 + (104/5) k ln q) g²` (`g = 4D − 2`), from Eisert Lemma 4.2 via the quantum
-Jensen–Shannon divergence, Virosztek's metric theorem and the logarithmic comparison `D ≤ (10 + (52/5) ln c) JS` for
-`ρ ≤ c σ` (`Rqc.Drel_le_log_mul_qjs`).
+  `r ≤ k`, `0 ≤ λ ≤ 1 − Δ/M` and `1 ≤ C ≤ q^{2rb}`.
 -/
 
 noncomputable section
@@ -161,39 +149,6 @@ theorem midKblk_ge_four (hq : 2 ≤ q) (hΔ : 0 < Δ) : 4 ≤ midKblk L D q k Δ
     div_nonneg (by linarith) hΔ.le
   linarith
 
-theorem midPsweep_nonneg : 0 ≤ midPsweep D q k := by
-  unfold midPsweep
-  have hlq : 0 ≤ Real.log q := Real.log_natCast_nonneg q
-  have hkl : 0 ≤ 104 / 5 * (k : ℝ) * Real.log q := mul_nonneg (by positivity) hlq
-  have h2 : (0 : ℝ) ≤ (midG D : ℝ) ^ 2 := by positivity
-  exact mul_nonneg (by linarith) h2
-
-theorem midA0_nonneg (hq : 2 ≤ q) (hΔ : 0 < Δ) : 0 ≤ midA0 L D q k Δ θ :=
-  mul_nonneg (by linarith [midKblk_ge_four (L := L) (D := D) (k := k) (θ := θ) hq hΔ]) midPsweep_nonneg
-
-theorem midA0_le_midA (hq : 2 ≤ q) (hΔ : 0 < Δ) : midA0 L D q k Δ θ ≤ midA L D q k Δ θ := by
-  unfold midA; linarith [midA0_nonneg (L := L) (D := D) (k := k) (θ := θ) hq hΔ]
-
-/-- `midA = 2 midA0` (an equality by definition, stated as the inequality the recursions use). -/
-theorem two_mul_midA0_le_midA : 2 * midA0 L D q k Δ θ ≤ midA L D q k Δ θ := by
-  unfold midA; exact le_rfl
-
-/-- The sweep constant `4 (5 + (26/5) log c) g²` (`sweepConstJSLog`) with `g = 4D − 2` and an index constant
-`1 ≤ c ≤ q^{4k}` is at most `midPsweep = 4 (5 + (104/5) k log q) g²` (it is increasing in `c`, and
-`log q^{4k} = 4 k log q`). The constant comes from Eisert Lemma 4.2 via the quantum Jensen–Shannon divergence,
-Virosztek's metric theorem and the logarithmic comparison `D ≤ (10 + (52/5) ln c) JS` for `ρ ≤ c σ`
-(`Rqc.Drel_le_log_mul_qjs`). -/
-theorem sweepConstJSLog_le_midPsweep {c : ℝ} (hc1 : 1 ≤ c) (hc : c ≤ (q : ℝ) ^ (4 * k)) :
-    4 * (5 + 26 / 5 * Real.log c) * (midG D : ℝ) ^ 2 ≤ midPsweep D q k := by
-  unfold midPsweep
-  have h2 : (0 : ℝ) ≤ (midG D : ℝ) ^ 2 := by positivity
-  have hlog : Real.log c ≤ 4 * (k : ℝ) * Real.log q := by
-    have h := Real.log_le_log (by linarith) hc
-    rw [Real.log_pow] at h
-    push_cast at h
-    exact h
-  exact mul_le_mul_of_nonneg_right (by linarith) h2
-
 /-- The coefficient `(4/M) · max(1, ⌈log(4C) / (2 log(1/λ))⌉₊)` of the block factorisation
 (`Rqc.blockK`, `Rqc.Drel_groupTwirl_le_avg_blockK`) on a path block of `b` sites (`M = b − 1` edges) is at most
 `midKblk`, when `2 ≤ b ≤ 3ℓ`, `r ≤ k`, the averaged edge channel contracts by `0 ≤ λ ≤ 1 − Δ/M` (path gap `Δ`), and
@@ -269,18 +224,6 @@ theorem blockCoeff_le_midKblk (hq : 2 ≤ q) (hΔ : 0 < Δ) {b r : ℕ} (hb2 : 2
         have h2 : 2 * Real.log (4 * C) / Δ ≤ (12 * (k : ℝ) * (ℓ : ℝ) * Real.log q + 3) / Δ :=
           div_le_div_of_nonneg_right (by linarith) hΔ.le
         linarith
-
-theorem le_midNord : (1 + midA L D q k Δ θ) * midLam L D q k θ ≤ midNord L D q k Δ θ := Nat.le_ceil _
-
-theorem le_midNq : (1 + midA0 L D q k Δ θ) * midLam L D q k θ ≤ midNq L D q k Δ θ := Nat.le_ceil _
-
-theorem midNord_le_Nmid : midNord L D q k Δ θ ≤ Nmid L D q k Δ θ := Nat.le_add_right _ _
-
-theorem midNq_le_Nmid (hk : 2 ≤ k) : midNq L D q k Δ θ ≤ Nmid L D q k Δ θ := by
-  unfold Nmid
-  have hJ : 1 ≤ midJ k := by unfold midJ; omega
-  have : midNq L D q k Δ θ ≤ midJ k * midNq L D q k Δ θ := Nat.le_mul_of_pos_left _ hJ
-  omega
 
 end Arith
 

@@ -1,5 +1,6 @@
 import StrongKDesign.Middle.PathFactor
-import StrongKDesign.RandomEdge.Annealed.Const
+import StrongKDesign.LadderLemmas
+import StrongKDesign.MiddleArbConst
 
 /-!
 # The block length `witM1`

@@ -74,7 +74,7 @@ theorem matchedLogCascC_pos {q k : ℕ} (hq : 2 ≤ q) (hk : 2 ≤ k) : 0 < matc
   linarith
 
 /-- **The term `(E/c) log n` is at most a multiple of `T₂`** on graphs of maximum degree at most `D`,
-from the parallel errors alone (`ml_div_mul_log_le` with the weaker hypothesis). -/
+from the parallel errors in the sectors `p + p' ≤ 2` alone. -/
 theorem ml_div_mul_log_le_of_aFwdLe {n q : ℕ} {G : SimpleGraph (Fin n)} [DecidableRel G.Adj]
     (hq : 2 ≤ q) (hn : 2 ≤ n) (hconn : G.Connected) {c D : ℕ} (hc : IsMinCut G c)
     (hD : MaxDegLe G D) {T₂ : ℕ} {θ : ℝ} (hθ : 0 < θ) (hθ4 : θ ≤ 1 / 4)

@@ -1,6 +1,7 @@
 import RqcLean.Entropy.FamilyPinch
 import StrongKDesign.Witness.Leaf
-import StrongKDesign.Witness.PosDrel
+import Misc.StrongKDesign.Witness.PosDrel
+import Misc.StrongKDesign.Witness.K1
 
 /-!
 # Witness blocks of an order: the pinching cost and the per-leaf bound

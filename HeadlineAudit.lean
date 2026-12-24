@@ -3,12 +3,11 @@ import ExactEntropy
 import EntropyRates
 import Noisy
 import PathGap
-import Architectures.Brickwork.BrickworkFree
 import StrongKDesign.ArbGapPinchFree
+import StrongKDesign.SweepSharp.Headline
 import StrongKDesign.Middle.PathGapValue
 import StrongKDesign.RandomEdge.LogLog.Main
 import StrongKDesign.RandomEdge.MatchedLog.ErrDivN
-import Architectures.Expander.ExpanderSingleLogFree
 import Architectures.RandomEdges.MatchedExpander
 
 /-!
@@ -18,7 +17,7 @@ A selection of headline theorems of the main-line projects with their axioms,
 and the statements of some of them.  `theorem4` is proved in `EntropyRates`, hence the import.  Every
 `#print axioms` line must read `[propext, Classical.choice, Quot.sound]`.  The Statement files fix the statements
 (they are the audit surface; the `example` lines check that the `StrongKDesign` proofs prove the Props of their
-Statement files).  Headline theorems that moved to `Misc/` are audited in `MiscAudit.lean`.
+Statement files).  Headline theorems in `Misc/` are audited in `MiscAudit.lean`.
 
 This file is a non-default target (`lake build HeadlineAudit`).  To compare against the recorded output, run
 `lake env lean HeadlineAudit.lean > /tmp/headline.txt` after a build and `diff HeadlineAudit.expected /tmp/headline.txt`;
@@ -58,47 +57,32 @@ the diff must be empty (the output must match `HeadlineAudit.expected`).
 #print axioms PathGap.Qubit.qubitPathGapTheorem
 #print axioms PathGap.Qubit.qubitBrickworkTheorem
 #print axioms StrongKDesign.pathGap_eq
-#print axioms StrongKDesign.brickworkKDepthGap
-#print axioms StrongKDesign.brickworkKSweepsGap
-#print axioms StrongKDesign.arbWindowsKGapP
-#print axioms StrongKDesign.expanderGraphKGapS
-#print axioms StrongKDesign.expanderGraphKGapAll
-#print axioms StrongKDesign.randomEdgeMatchedLog
-#print axioms StrongKDesign.randomEdgeMatchedLogConst
+#print axioms StrongKDesign.windowsKDesign
+#print axioms StrongKDesign.sweepSharpDesign
+#print axioms StrongKDesign.rowExpander
+#print axioms StrongKDesign.rowGrid
+#print axioms StrongKDesign.randomEdgeMatchedLogConstCasc
+#print axioms StrongKDesign.randomEdgeMatchedDegAnyConstCasc
 #print axioms StrongKDesign.randomEdgeMatchedLogLog
 #print axioms StrongKDesign.randomEdgeMatchedErrDivNConst
-#print axioms StrongKDesign.randomEdgeExpansion
-#print axioms StrongKDesign.randomEdgeExpansionConst
-#print axioms StrongKDesign.randomEdgeExpansionDeg
-#print axioms StrongKDesign.randomEdgeExpansionDegConst
-#print axioms StrongKDesign.randomEdgeAllToAll
-#print axioms StrongKDesign.randomEdgeAllToAllConst
-#print axioms StrongKDesign.randomEdgeStar
-#print axioms StrongKDesign.randomEdgeStarConst
-#print axioms StrongKDesign.randomEdgeDiam
-#print axioms StrongKDesign.randomEdgeDiamConst
-#print axioms StrongKDesign.randomEdgeMatchedExpanderEx
-#print axioms StrongKDesign.randomEdgeMatchedExpanderExConst
-example : StrongKDesign.BrickworkKDepthGap := StrongKDesign.brickworkKDepthGap
-example : StrongKDesign.BrickworkKSweepsGap := StrongKDesign.brickworkKSweepsGap
-example : StrongKDesign.ArbWindowsKGapP := StrongKDesign.arbWindowsKGapP
-example : StrongKDesign.ExpanderGraphKGapS := StrongKDesign.expanderGraphKGapS
-example : StrongKDesign.ExpanderGraphKGapAll := StrongKDesign.expanderGraphKGapAll
-example : StrongKDesign.RandomEdgeMatchedLogConst := StrongKDesign.randomEdgeMatchedLogConst
+#print axioms StrongKDesign.randomEdgeExpansionConstCasc
+#print axioms StrongKDesign.randomEdgeExpansionDegConstCasc
+#print axioms StrongKDesign.randomEdgeAllToAllConstCasc
+#print axioms StrongKDesign.randomEdgeStarConstCasc
+#print axioms StrongKDesign.randomEdgeDiamConstCasc
+example : StrongKDesign.WindowsKDesign := StrongKDesign.windowsKDesign
+example : StrongKDesign.SweepSharpDesign := StrongKDesign.sweepSharpDesign
+example : StrongKDesign.RowExpander := StrongKDesign.rowExpander
+example : StrongKDesign.RowGrid := StrongKDesign.rowGrid
+example : StrongKDesign.RandomEdgeMatchedLogConstCasc := StrongKDesign.randomEdgeMatchedLogConstCasc
+example : StrongKDesign.RandomEdgeMatchedDegAnyConstCasc := StrongKDesign.randomEdgeMatchedDegAnyConstCasc
 example : StrongKDesign.RandomEdgeMatchedLogLog := StrongKDesign.randomEdgeMatchedLogLog
 example : StrongKDesign.RandomEdgeMatchedErrDivNConst := StrongKDesign.randomEdgeMatchedErrDivNConst
-example : StrongKDesign.RandomEdgeExpansion := StrongKDesign.randomEdgeExpansion
-example : StrongKDesign.RandomEdgeExpansionConst := StrongKDesign.randomEdgeExpansionConst
-example : StrongKDesign.RandomEdgeExpansionDeg := StrongKDesign.randomEdgeExpansionDeg
-example : StrongKDesign.RandomEdgeExpansionDegConst := StrongKDesign.randomEdgeExpansionDegConst
-example : StrongKDesign.RandomEdgeAllToAll := StrongKDesign.randomEdgeAllToAll
-example : StrongKDesign.RandomEdgeAllToAllConst := StrongKDesign.randomEdgeAllToAllConst
-example : StrongKDesign.RandomEdgeStar := StrongKDesign.randomEdgeStar
-example : StrongKDesign.RandomEdgeStarConst := StrongKDesign.randomEdgeStarConst
-example : StrongKDesign.RandomEdgeDiam := StrongKDesign.randomEdgeDiam
-example : StrongKDesign.RandomEdgeDiamConst := StrongKDesign.randomEdgeDiamConst
-example : StrongKDesign.RandomEdgeMatchedExpanderEx := StrongKDesign.randomEdgeMatchedExpanderEx
-example : StrongKDesign.RandomEdgeMatchedExpanderExConst := StrongKDesign.randomEdgeMatchedExpanderExConst
+example : StrongKDesign.RandomEdgeExpansionConstCasc := StrongKDesign.randomEdgeExpansionConstCasc
+example : StrongKDesign.RandomEdgeExpansionDegConstCasc := StrongKDesign.randomEdgeExpansionDegConstCasc
+example : StrongKDesign.RandomEdgeAllToAllConstCasc := StrongKDesign.randomEdgeAllToAllConstCasc
+example : StrongKDesign.RandomEdgeStarConstCasc := StrongKDesign.randomEdgeStarConstCasc
+example : StrongKDesign.RandomEdgeDiamConstCasc := StrongKDesign.randomEdgeDiamConstCasc
 -- statements of headline theorems (types), to diff before/after
 #check @ExactEntropyStatement.theorem1Lim
 #check @NoisyA.theoremA_b

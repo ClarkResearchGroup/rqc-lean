@@ -1,5 +1,8 @@
 import StrongKDesign.Cells.Ladder
-import StrongKDesign.Graph.ExpanderSingleLogConst
+import StrongKDesign.Graph.ExpanderSingleLogStatement
+import StrongKDesign.MiddleArbPinchConst
+import StrongKDesign.MiddleArbConst
+import StrongKDesign.Middle.PathFactor
 import StrongKDesign.RandomEdge.Assembly
 import StrongKDesign.RandomEdge.ExpanderStatement
 
@@ -10,7 +13,6 @@ Facts about `reChat` and `reT2` (`StrongKDesign/RandomEdge/ExpanderStatement.lea
 
 * `reChat_pos`, `randTreeC_pos`: positivity.
 * `le_of_reT2_le`: a block of `T ≥ reT2` gates has `T ≥ (34/(h/E)) log (2n/η)`.
-* `reSeed_mem`: the seed accuracy `min (kEpsTwo 136 ε k) (sleEta … θ)` lies in `(0, 1]` under `SleLarge`.
 -/
 
 noncomputable section
@@ -43,17 +45,6 @@ theorem le_of_reT2_le {η : ℝ} {T : ℕ} (hT : reT2 n q E h η ≤ T) :
   have hT' : (reT2 n q E h η : ℝ) ≤ T := Nat.cast_le.2 hT
   unfold reT2 at hT'
   exact (Nat.le_ceil _).trans hT'
-
-/-- The seed accuracy of Theorem RE lies in `(0, 1]`. -/
-theorem reSeed_mem (hq : 2 ≤ q) (hk : 3 ≤ k) (hd : 1 ≤ d) (hΔ : 0 < Δ) (hε0 : 0 < ε) (hε1 : ε ≤ 1)
-    (hL : SleLarge n q k d Δ (kTheta 136 ε k)) :
-    0 < min (kEpsTwo 136 ε k) (sleEta n q k d Δ (kTheta 136 ε k)) ∧
-      min (kEpsTwo 136 ε k) (sleEta n q k d Δ (kTheta 136 ε k)) ≤ 1 := by
-  have hK := kEpsTwo_mem (k := k) (κ := 136) le_rfl hε0 hε1
-  have hn := (sleLarge_cells hq hL).2
-  have hθ := kTheta_pos (κ := 136) (by norm_num) hε0 k
-  have hS := sleEta_pos (n := n) (k := k) (d := d) hq (by omega) (by omega) hd hΔ hθ
-  exact ⟨lt_min hK.1 hS, (min_le_left _ _).trans hK.2⟩
 
 end StrongKDesign
 

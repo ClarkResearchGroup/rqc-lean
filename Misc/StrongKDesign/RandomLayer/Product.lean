@@ -1,5 +1,6 @@
 import StrongDesign.RandomEdge.Annealed
 import StrongKDesign.ArbProof
+import Misc.StrongKDesign.ArbProof
 
 /-!
 # Random-pairs layer: products, slices and blocks of i.i.d. schedules

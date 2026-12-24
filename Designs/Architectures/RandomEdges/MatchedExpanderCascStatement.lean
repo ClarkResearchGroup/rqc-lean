@@ -1,27 +1,33 @@
 import Architectures.RandomEdges.DepthCascStatement
-import Architectures.RandomEdges.MatchedExpanderStatement
+import Architectures.RandomEdges.DepthStatement
 
 /-!
 # Matched reduction on expanders through the cascade lift: statements
 
-This file imports only Mathlib (through the Statement files it imports) and is part of the audit surface. The model is
-that of `Architectures/RandomEdges/MatchedExpanderStatement.lean`; `mlMidCK` is defined in
-`StrongKDesign/RandomEdge/MatchedLog/CascStatement.lean` and `exSeedC` in `Architectures/RandomEdges/DepthStatement.lean`.
+This file imports only Mathlib (through the Statement files it imports) and is part of the audit surface. `mlMidCK` is
+defined in `StrongKDesign/RandomEdge/MatchedLog/CascStatement.lean` and `exSeedC` in
+`Architectures/RandomEdges/DepthStatement.lean`.
 
-The statements are those of the `Const` statements of `Architectures/RandomEdges/MatchedExpanderStatement.lean`, with
-new constants, with `k ≥ 2` instead of `k ≥ 3`, and with the strong 2-error `1/4` of `T₂` weakened to the parallel
-error `1/4` in every sector `p + p' ≤ 2` (`AFwdLe`), which is all that the lower bounds `me_lower` and `mc_lower` on
-`T₂` use. The proofs replace the ladder by `RandomEdgeStrongTime`
-(`StrongKDesign/RandomEdge/CascadeStatement.lean`): forward `k`-error `1/4` after `T₁` gates gives strong `k`-error `θ`
-after `2 max(1, ⌈2 log₂ ((4k + 2)/θ)⌉) T₁ ≤ strongRepCascC k · log (1/θ) · T₁` gates.
+## The model
+
+`G` is a graph on `n` sites, and each of `T` gates is an independent Haar gate on `U(q²)` acting on an ordered pair of
+adjacent sites drawn uniformly (`iidLawW n q (reW G) T`). `G` has maximum degree at most `d` and edge expansion at least
+`h`, with `d ≤ A h`. Errors are in the half norm.
+
+The statements are `RandomEdgeMatchedExpanderEx` and `RandomEdgeMatchedAllToAllEx`
+(`Misc/Architectures/RandomEdges/MatchedExpanderStatement.lean`) with explicit constants, with `k ≥ 2` instead of
+`k ≥ 3`, and with the strong 2-error `1/4` of `T₂` weakened to the parallel error `1/4` in every sector `p + p' ≤ 2`
+(`AFwdLe`), which is all that the lower bounds `me_lower` and `mc_lower` on `T₂` use. The proofs use
+`RandomEdgeStrongTime` (`StrongKDesign/RandomEdge/CascadeStatement.lean`): forward `k`-error `1/4` after `T₁` gates
+gives strong `k`-error `θ` after `2 max(1, ⌈2 log₂ ((4k + 2)/θ)⌉) T₁ ≤ strongRepCascC k · log (1/θ) · T₁` gates.
 
 ## Main definitions
 
 * `strongRepCascC k = 4 / log 2 + (4 log (4k + 2) / log 2 + 2) / log 4`: the repetition factor of
   `RandomEdgeStrongTime` divided by `log (1/θ)`, for `θ ≤ 1/4`.
 * `forwardQuarterCascC q k = mlMidCK q k (pathGap q k) 1 · (3 exSeedC q + 2) + 1`: forward `k`-error `1/4` after
-  `forwardQuarterCascC q k · (E/h) (log n + 1)` gates. It is `forwardQuarterC q k` with the middle run at accuracy
-  `1/4` (accuracy exponent `1`) instead of `kTheta 136 (1/4) k` (accuracy exponent `maK k`).
+  `forwardQuarterCascC q k · (E/h) (log n + 1)` gates. The middle runs at accuracy `1/4`, that is at accuracy
+  exponent `1`.
 * **`matchedExpanderCascC q k A = strongRepCascC k · (202 A · forwardQuarterCascC q k)`**.
 
 ## Main statements
@@ -53,8 +59,8 @@ def matchedExpanderCascC (q k : ℕ) (A : ℝ) : ℝ := strongRepCascC k * (202 
 
 /-! ## The statements -/
 
-/-- `RandomEdgeMatchedExpanderExConst` through the cascade, with the constant `matchedExpanderCascC q k A` and the
-hypothesis on `T₂` weakened to parallel 2-error `1/4`. -/
+/-- **Matched reduction on expanders** (`d ≤ A h`), with the explicit constant `matchedExpanderCascC q k A` and the
+hypothesis that `T₂` gates have parallel 2-error at most `1/4`. -/
 def RandomEdgeMatchedExpanderExConstCasc : Prop :=
   ∀ (q k : ℕ) (A : ℝ), 2 ≤ q → 2 ≤ k → 0 < A →
     ∀ (n d : ℕ) (h θ : ℝ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (T₂ T : ℕ),
@@ -62,8 +68,8 @@ def RandomEdgeMatchedExpanderExConstCasc : Prop :=
       AFwdLe (iidLawW n q (reW G) T₂) 2 (1 / 4) → matchedExpanderCascC q k A * Real.log (1 / θ) * T₂ ≤ T →
       SErrLe (iidLawW n q (reW G) T) k θ
 
-/-- `RandomEdgeMatchedAllToAllExConst` through the cascade, with the constant `matchedExpanderCascC q k 2` and the
-hypothesis on `T₂` weakened to parallel 2-error `1/4`. -/
+/-- **Matched reduction for all-to-all random circuits**, with the explicit constant `matchedExpanderCascC q k 2` and
+the hypothesis that `T₂` gates have parallel 2-error at most `1/4`. -/
 def RandomEdgeMatchedAllToAllExConstCasc : Prop :=
   ∀ (q k : ℕ), 2 ≤ q → 2 ≤ k →
     ∀ (n : ℕ) (θ : ℝ) (T₂ T : ℕ), 2 ≤ n → 0 < θ → θ ≤ 1 / 4 → AFwdLe (iidLaw n q T₂) 2 (1 / 4) →

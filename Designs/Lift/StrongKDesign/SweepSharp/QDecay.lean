@@ -39,7 +39,7 @@ local notation "LatM" => Matrix (PReg n q (r + 1) (r' + 1) × α) (PReg n q (r +
 
 /-- **Decay of the `Q`-sector entropy along consecutive graph sweeps**, with the static bound `hstatic` (coefficient `a`
 of the production) and the gluing `hglue` (constant `C0`) as hypotheses. The memory term is that of
-`qsec_decay_of_family_sweep`. -/
+`qsec_decay_of_family_sweep` (`Misc/StrongKDesign/Tools/BellDefect/SweepDecay.lean`). -/
 theorem qsec_decay_of_family_static (hq : 2 ≤ q) (hγ : 0 < γ) (hgap : PathGapGe q k γ)
     {G : SimpleGraph (Fin n)} [DecidableRel G.Adj] (hconn : G.Connected) (hn2 : 2 ≤ n)
     (hrk : (r + 1) + (r' + 1) ≤ k) {Bs : ℕ → List (Edge n)} (hB : ∀ t, GraphSweep G g (Bs t))

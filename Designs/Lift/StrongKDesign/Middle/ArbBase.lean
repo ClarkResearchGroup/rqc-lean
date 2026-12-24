@@ -123,7 +123,8 @@ def SweepSeq.list {g : ℕ} (S : SweepSeq n g) : ℕ → List (Edge n)
 theorem SweepSeq.list_succ {g : ℕ} (S : SweepSeq n g) (s : ℕ) :
     S.list (s + 1) = S.list s ++ (S.win s ++ S.gap s) := rfl
 
-/-- Lemma 6.2 hypothesis form with the region as a parameter (`CohLe` with `pathSites L D 0 b` replaced by `B`). -/
+/-- Lemma 6.2 hypothesis form with the region `B` as a parameter: after the gate list `l`, the coherence of the
+region-twirled state between the paired sector and its complement is at most `t`. -/
 def CohLeR (n q r r' : ℕ) (B : Finset (Fin n)) (l : List (Edge n)) (t : ℝ) : Prop :=
   ∀ (α : Type) [Fintype α] [DecidableEq α]
     (ρ : Matrix (PReg n q (r + 1) (r' + 1) × α) (PReg n q (r + 1) (r' + 1) × α) ℂ),

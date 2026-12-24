@@ -4,12 +4,12 @@ import StrongKDesign.Middle.Lemma52Bridge
 /-!
 # Coherence (Eisert Lemma 6.2) for an arbitrary region
 
-Brief `Notes/plans/ARB_BRIEF.md`, track T5. The brickwork coherence bound `CohLe` (`Middle/SectorInduction.lean`) is
-stated for the snake region `pathSites L D 0 b`; its proof (`cohLe_of_localProj`, `cohLe_of_pairWeightLe` in
-`Middle/LocalProj.lean`) uses only that the region is a `Finset` of sites. Here the region `B` is a parameter
-(`CohLeR`, `Middle/ArbBase.lean`), so the coherence region may change from window to window. Eisert Lemma 5.2
+Brief `Notes/plans/ARB_BRIEF.md`, track T5. Lemma 6.2 bounds the coherence, between the paired sector and its
+complement, of a state twirled over a region `B`. The proof uses only that `B` is a `Finset` of sites, so `B` is a
+parameter (`CohLeR`, `Middle/ArbBase.lean`) and may change from window to window. Eisert Lemma 5.2
 (`pairWeightLe_of_parErrLe`) holds after every list that starts with the prefix `W`, which gives the bound for
-every region of `2 arbEll` sites after `List.ofFn W ++ l`, for any `l`.
+every region of `2 arbEll` sites after `List.ofFn W ++ l`, for any `l`. The versions for the snake region of the
+brickwork (`cohLe_of_localProj`, `cohLe_of_pairWeightLe`) are in `Misc/StrongKDesign/Middle/`.
 
 ## Main results
 
@@ -36,7 +36,7 @@ section Coherence
 
 variable {n q : ℕ}
 
-/-- **Lemma 6.2 for the region `B`** (copy of `cohLe_of_localProj`): a projection `R` with `P R = P` commuting with
+/-- **Lemma 6.2 for the region `B`**: a projection `R` with `P R = P` commuting with
 the region twirl, whose weight above `P` after `l` is at most `τ ≤ 1/2`, gives `CohLeR … t` for `h(τ) ≤ t`. -/
 theorem cohLeR_of_localProj {r r' : ℕ} {B : Finset (Fin n)} {l : List (Edge n)} {t τ : ℝ} (hτ : τ ≤ 1 / 2)
     (hτt : Real.binEntropy τ ≤ t)
@@ -60,7 +60,7 @@ theorem cohLeR_of_localProj {r r' : ℕ} {B : Finset (Fin n)} {l : List (Edge n)
     (by rw [trace_chanList]; exact hρ.2) (hFR α _) (hw α ρ hρ hpd) hτ
   exact h.trans hτt
 
-/-- **`CohLeR` from Eisert Lemma 5.2** (copy of `cohLe_of_pairWeightLe`), with `h(τ) ≤ t`. -/
+/-- **`CohLeR` from Eisert Lemma 5.2**, with `h(τ) ≤ t`. -/
 theorem cohLeR_of_pairWeightLe_binEntropy (hq : 0 < q) {r r' : ℕ} {B : Finset (Fin n)} {l : List (Edge n)}
     {t τ : ℝ} (hτ0 : 0 ≤ τ) (hτ : τ ≤ 1 / 2) (hτt : Real.binEntropy τ ≤ t) (hw : PairWeightLe n q r r' B l τ) :
     CohLeR n q r r' B l t :=
@@ -84,7 +84,7 @@ section Arb
 variable {n q k : ℕ} {θ : ℝ}
 
 /-- **Lemma 5.2 for a region of `2 arbEll` sites** after `List.ofFn W ++ l`, `m(ν_W) ≤ etaArb n q k θ`: the local
-pairing weight is at most `midTmin k θ² / 4` (copy of `pairWeightLe_coherence` at `L = n`, `D = 1`). -/
+pairing weight is at most `midTmin k θ² / 4`. -/
 theorem pairWeightLe_cohRegion_arb (hq : 2 ≤ q) (hk : 1 ≤ k) (hn2 : 2 ≤ n) (hθ : 0 < θ) (hθ2 : θ ≤ 1 / 2)
     {B : Finset (Fin n)} (hB : B.card = 2 * arbEll n q k θ) {a : ℕ} (W : Fin a → Edge n)
     (hW : MErrLe (q := q) W (etaArb n q k θ)) (l : List (Edge n)) {r r' : ℕ} (hrk : r + r' + 2 ≤ k) :
