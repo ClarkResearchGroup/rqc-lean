@@ -20,7 +20,7 @@ Haar-random unitary on `U(q²)`; all pair choices and all gates are independent.
 `StrongKDesign/Defs.lean`).
 
 `Δ` is positive for `q ≥ 2`, `k ≥ 1` (`pathGap_pos`, `StrongKDesign/Middle/PathGapPos.lean`), so the statement has no
-hypothesis on it, unlike `AllToAllKDesignGap` (`Misc/StrongKDesign/AllToAllStatement.lean`).
+hypothesis on it.
 
 ## Depth
 

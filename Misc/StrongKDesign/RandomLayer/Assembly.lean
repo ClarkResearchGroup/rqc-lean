@@ -4,6 +4,7 @@ import Misc.StrongKDesign.RandomLayer.Mix
 import Misc.StrongKDesign.RandomLayer.Product
 import Misc.StrongKDesign.RandomLayer.Window
 import StrongKDesign.MiddleArbFree
+import StrongKDesign.Middle.PathGapPos
 
 /-!
 # Strong `k`-designs from all-to-all random circuits: assembly
@@ -24,7 +25,7 @@ bound, `markov_alpha_either`; at least half of the windows of a block are `g`-sw
 * `a2a_good_sErrLe`: a good schedule has strong `k`-error `≤ ε`.
 * `a2a_prob_bad_le`: the weight of the bad schedules.
 * `allToAllKDesign_explicit`, `allToAllKDesign : AllToAllKDesign` (given `MiddleGSweep`).
-* `allToAllKDesignGap : AllToAllKDesignGap` (given `0 < pathGap q k`, through `middleGSweep_pathGap`).
+* `allToAllKDesignGap : AllToAllKDesignGap` (through `middleGSweep_pathGap`).
 -/
 
 open Finset
@@ -283,11 +284,12 @@ theorem allToAllKDesign : AllToAllKDesign :=
   fun n q k T κ ε N η hn hq hk hκ hε0 hε1 hMid hη hT =>
     allToAllKDesign_explicit n q k T κ ε N η hn hq hk hκ hε0 hε1 hMid hη hT
 
-/-- **Strong `k`-designs from all-to-all random circuits** (`AllToAllKDesignGap`, `AllToAllStatement.lean`), given
-`0 < pathGap q k`: the middle theorem is `middleGSweep_pathGap`. -/
+/-- **Strong `k`-designs from all-to-all random circuits** (`AllToAllKDesignGap`, `AllToAllStatement.lean`):
+the middle theorem is `middleGSweep_pathGap`. -/
 theorem allToAllKDesignGap : AllToAllKDesignGap :=
-  fun n q k T κ ε hn hq hk hκ hε0 hε1 hgap hT =>
-    allToAllKDesign_explicit n q k T κ ε _ _ hn hq hk hκ hε0 hε1 (middleGSweep_pathGap hgap)
+  fun n q k T κ ε hn hq hk hκ hε0 hε1 hT =>
+    allToAllKDesign_explicit n q k T κ ε _ _ hn hq hk hκ hε0 hε1
+      (middleGSweep_pathGap (pathGap_pos hq (by omega)))
       (etaArb_pos hq (by omega) hn (kTheta_pos (by linarith) (half_pos hε0) k)) hT
 
 end StrongKDesign

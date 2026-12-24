@@ -1,6 +1,7 @@
 import Misc.StrongKDesign.WeakLogStatement
 import Misc.StrongKDesign.Middle.OrdinaryLog
 import Misc.Architectures.Brickwork.WeakLogProof
+import StrongKDesign.Middle.PathGapPos
 
 /-!
 # Weak additive-error `k`-designs from `g`-sweeps in depth `O(log(n/ε))`, tree comparison: proof
@@ -64,7 +65,8 @@ theorem weakGSweepLog_explicit {n q k g M : ℕ} {Δ ε : ℝ} (hΔ : 0 < Δ) (h
 
 /-- **Weak `k`-designs from `g`-sweeps, `O(log(n/ε))` windows.** -/
 theorem weakGSweepLogGap : WeakGSweepLogGap := by
-  intro n q k g M S ε hn hq hk hε hε2 hgap hS
+  intro n q k g M S ε hn hq hk hε hε2 hS
+  have hgap : 0 < pathGap q k := pathGap_pos hq (by omega)
   exact weakGSweepLog_explicit hgap (pathGapGe_pathGap q k) hn hq hk hε hε2 S hS
 
 end StrongKDesign

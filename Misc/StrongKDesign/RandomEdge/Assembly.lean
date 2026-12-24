@@ -59,8 +59,8 @@ theorem weakErrLe_iidLawW_of_packing {k : ℕ} {Δ : ℝ} (hq : 2 ≤ q) (hΔ : 
 /-! ## The headline statements -/
 
 theorem weakRandomEdgeTreeGap : WeakRandomEdgeTreeGap := by
-  intro n q k w B b T ε hn hq _ hε hw0 hw1 hB hnd hb hbw hΔ hT
-  exact weakErrLe_iidLawW_of_tree hq hΔ (pathGapGe_pathGap q k) hn hw0 hw1 hB hnd hb hbw hε hT
+  intro n q k w B b T ε hn hq hk hε hw0 hw1 hB hnd hb hbw hT
+  exact weakErrLe_iidLawW_of_tree hq (pathGap_pos hq hk) (pathGapGe_pathGap q k) hn hw0 hw1 hB hnd hb hbw hε hT
 
 /-- `WeakRandomEdgeCutGap` follows from the tree-packing theorem `IsCutBoundE w c → TreePackingE w c`. -/
 theorem weakRandomEdgeCutGap_of_packing

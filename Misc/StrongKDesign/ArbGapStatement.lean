@@ -20,9 +20,9 @@ The statements of `StrongKDesign/ArbStatement.lean` and `Misc/StrongKDesign/Rows
 accuracy `min(ε_2, η θ)` of the strong 2-design blocks equals `etaArb n q k θ` (`kEpsL_136_arb`), so the minimum does
 not appear. All errors are in the half norm.
 
-The only assumption that is not arithmetic is `0 < pathGap q k` (`StrongKDesign/Middle/PathGap.lean`): the path
-Hamiltonian has a gap bounded below uniformly in the path length, for all orders `1 ≤ r ≤ k`. It holds for
-`q ≥ 2`, `k ≥ 1` by `pathGap_pos` (`StrongKDesign/Middle/PathGapPos.lean`).
+There is no hypothesis on the path gap `pathGap q k` (`StrongKDesign/Middle/PathGap.lean`), the gap of the path
+Hamiltonian uniform in the path length, for all orders `1 ≤ r ≤ k`: it is positive for `q ≥ 2`, `k ≥ 1`
+(`pathGap_pos`, `StrongKDesign/Middle/PathGapPos.lean`).
 
 ## Scaling
 
@@ -56,13 +56,13 @@ namespace StrongKDesign
 
 open StrongDesign
 
-/-- **TEX Theorem 9, per-block inputs, given the path gap.** If `0 < pathGap q k`, a circuit `X`, `B 0`, …,
+/-- **TEX Theorem 9, per-block inputs.** A circuit `X`, `B 0`, …,
 `B (2k − 4)`, `Y` (in firing order) whose `L` blocks `B (2i)` (`i < k − 1`) have strong 2-error `≤ kEpsTwo 136 ε k`
 and `m ≤ etaArb n q k θ`, and whose `M` blocks `B (2i+1)` (`i < k − 2`) contain `Narb n q k g (pathGap q k) θ`
 disjoint consecutive `g`-sweeps, has strong `k`-error `≤ ε`; `θ = kTheta 136 ε k`. -/
 def ArbBlocksKGap : Prop :=
   ∀ (n q k g : ℕ) (ε : ℝ) (B : ℕ → List (Edge n)) (X Y : List (Edge n)) (M : ℕ) (S : Fin M → Edge n),
-    2 ≤ n → 2 ≤ q → 1 ≤ g → 3 ≤ k → 0 < ε → ε ≤ 1 → 0 < pathGap q k →
+    2 ≤ n → 2 ≤ q → 1 ≤ g → 3 ≤ k → 0 < ε → ε ≤ 1 →
     (∀ i, i < k - 1 → SErrLe (lawAvg (q := q) (B (2 * i)).get) 2 (kEpsTwo 136 ε k) ∧
       MErrLe (q := q) (B (2 * i)).get (etaArb n q k (kTheta 136 ε k))) →
     (∀ i, i < k - 2 →
@@ -70,13 +70,13 @@ def ArbBlocksKGap : Prop :=
     List.ofFn S = X ++ (List.ofFn fun i : Fin (2 * k - 3) => B i).flatten ++ Y →
     SErrLe (lawAvg (q := q) S) k ε
 
-/-- **TEX Theorem 9, counted in windows, given the path gap.** If `0 < pathGap q k`, every window of type `P` is a
+/-- **TEX Theorem 9, counted in windows.** If every window of type `P` is a
 `g`-sweep and `K2Windows n q P R₂` holds, then a schedule with
 `R ≥ (k − 1)(R₂(etaArb n q k θ) + 1) + (k − 2) Narb n q k g (pathGap q k) θ` disjoint consecutive windows of type `P`
 has strong `k`-error `≤ ε`; `θ = kTheta 136 ε k`. -/
 def ArbWindowsKGap : Prop :=
   ∀ (n q k g : ℕ) (P : List (Edge n) → Prop) (R₂ : ℝ → ℝ) (ε : ℝ) (R M : ℕ) (S : Fin M → Edge n),
-    2 ≤ n → 2 ≤ q → 1 ≤ g → 3 ≤ k → 0 < ε → ε ≤ 1 → 0 < pathGap q k →
+    2 ≤ n → 2 ≤ q → 1 ≤ g → 3 ≤ k → 0 < ε → ε ≤ 1 →
     K2Windows n q P R₂ → (∀ B, P B → IsGSweep g B) →
     0 ≤ R₂ (etaArb n q k (kTheta 136 ε k)) →
     HasWindows S R P →
@@ -84,46 +84,46 @@ def ArbWindowsKGap : Prop :=
         ((k : ℝ) - 2) * Narb n q k g (pathGap q k) (kTheta 136 ε k) ≤ R →
     SErrLe (lawAvg (q := q) S) k ε
 
-/-- **TEX Corollary 10, row "path / cycle", given the path gap.** If `0 < pathGap q k`, a schedule containing
+/-- **TEX Corollary 10, row "path / cycle".** A schedule containing
 `R ≥ (k − 1)(pathR₂ n q (etaArb n q k θ) + 1) + (k − 2) Narb n q k g (pathGap q k) θ` disjoint consecutive
 `g`-sweeps has strong `k`-error `≤ ε`; `θ = kTheta 136 ε k`. -/
 def PathRowKGap : Prop :=
   ∀ (n q k g : ℕ) (ε : ℝ) (R M : ℕ) (S : Fin M → Edge n),
-    2 ≤ n → 2 ≤ q → 1 ≤ g → 3 ≤ k → 0 < ε → ε ≤ 1 → 0 < pathGap q k →
+    2 ≤ n → 2 ≤ q → 1 ≤ g → 3 ≤ k → 0 < ε → ε ≤ 1 →
     HasWindows S R (IsGSweep g) →
     ((k : ℝ) - 1) * (pathR₂ n q (etaArb n q k (kTheta 136 ε k)) + 1) +
         ((k : ℝ) - 2) * Narb n q k g (pathGap q k) (kTheta 136 ε k) ≤ R →
     SErrLe (lawAvg (q := q) S) k ε
 
-/-- **TEX Corollary 10, row "bounded-degree expander", given the path gap.** If `0 < pathGap q k`, a schedule
+/-- **TEX Corollary 10, row "bounded-degree expander".** A schedule
 containing `R ≥ (k − 1)(expanderR₂ n q h (etaArb n q k θ) + 1) + (k − 2) Narb n q k g (pathGap q k) θ` disjoint
 consecutive `g`-sweeps with wall-cost expansion `h` has strong `k`-error `≤ ε`; `θ = kTheta 136 ε k`. -/
 def ExpanderRowKGap : Prop :=
   ∀ (n q k g : ℕ) (h ε : ℝ) (R M : ℕ) (S : Fin M → Edge n),
-    2 ≤ n → 2 ≤ q → 1 ≤ g → 3 ≤ k → 0 < h → h ≤ 1 → 0 < ε → ε ≤ 1 → 0 < pathGap q k →
+    2 ≤ n → 2 ≤ q → 1 ≤ g → 3 ≤ k → 0 < h → h ≤ 1 → 0 < ε → ε ≤ 1 →
     HasWindows S R (ExpanderSweep n g h) →
     ((k : ℝ) - 1) * (expanderR₂ n q h (etaArb n q k (kTheta 136 ε k)) + 1) +
         ((k : ℝ) - 2) * Narb n q k g (pathGap q k) (kTheta 136 ε k) ≤ R →
     SErrLe (lawAvg (q := q) S) k ε
 
-/-- **Staircases on the path, given the path gap.** If `0 < pathGap q k`, `R` staircases
+/-- **Staircases on the path.** `R` staircases
 `(0,1), (1,2), …, (n−2, n−1)` with `R ≥ (k − 1)(pathR₂ n q (etaArb n q k θ) + 1) + (k − 2) Narb n q k 1
 (pathGap q k) θ` give strong `k`-error `≤ ε`; `θ = kTheta 136 ε k`. -/
 def PathStairKGap : Prop :=
   ∀ (n q k : ℕ) (ε : ℝ) (R M : ℕ) (S : Fin M → Edge n),
-    2 ≤ n → 2 ≤ q → 3 ≤ k → 0 < ε → ε ≤ 1 → 0 < pathGap q k →
+    2 ≤ n → 2 ≤ q → 3 ≤ k → 0 < ε → ε ≤ 1 →
     List.ofFn S = (List.replicate R (stair n)).flatten →
     ((k : ℝ) - 1) * (pathR₂ n q (etaArb n q k (kTheta 136 ε k)) + 1) +
         ((k : ℝ) - 2) * Narb n q k 1 (pathGap q k) (kTheta 136 ε k) ≤ R →
     SErrLe (lawAvg (q := q) S) k ε
 
-/-- **Brickwork on the path, given the path gap.** If `0 < pathGap q k`, brickwork on the path of `L` sites with `2s`
+/-- **Brickwork on the path.** Brickwork on the path of `L` sites with `2s`
 layers alternating between the two bond parities (`IsBrickOrder 1 σ`), with
 `s ≥ (k − 1)(pathR₂ L q (etaArb L q k θ) + 1) + (k − 2) Narb L q k 2 (pathGap q k) θ`, has strong `k`-error `≤ ε`;
 `θ = kTheta 136 ε k`. -/
 def PathBrickKGap : Prop :=
   ∀ (L q k : ℕ) (ε : ℝ) (σ : ℕ → Fin 1 × Fin 2) (s M : ℕ) (S : Fin M → Edge (L ^ 1)),
-    2 ≤ L → 2 ≤ q → 3 ≤ k → 0 < ε → ε ≤ 1 → 0 < pathGap q k →
+    2 ≤ L → 2 ≤ q → 3 ≤ k → 0 < ε → ε ≤ 1 →
     IsBrickOrder 1 σ → List.ofFn S = brickwork L 1 (2 * s) σ →
     ((k : ℝ) - 1) * (pathR₂ L q (etaArb L q k (kTheta 136 ε k)) + 1) +
         ((k : ℝ) - 2) * Narb L q k 2 (pathGap q k) (kTheta 136 ε k) ≤ s →

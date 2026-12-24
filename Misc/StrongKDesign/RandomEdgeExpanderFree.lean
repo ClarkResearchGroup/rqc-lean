@@ -1,5 +1,6 @@
 import Misc.StrongKDesign.RandomEdgeExpanderStatement
 import Misc.StrongKDesign.RandomEdgeExp.Assembly
+import StrongKDesign.Middle.PathGapPos
 
 /-!
 # Strong `k`-designs from random edges of an expander under `SleLarge`: the Statement-file theorems
@@ -7,7 +8,7 @@ import Misc.StrongKDesign.RandomEdgeExp.Assembly
 Proofs of the two propositions of `Misc/StrongKDesign/RandomEdgeExpanderStatement.lean`. They are the results of
 `StrongKDesign/RandomEdgeExp/Middle.lean` and `Misc/StrongKDesign/RandomEdgeExp/Assembly.lean` at the lower bound
 `Δ = pathGap q k` on the path gap, which is admissible by `pathGapGe_pathGap`
-(`StrongKDesign/Middle/PathGapSanity.lean`) and positive by hypothesis.
+(`StrongKDesign/Middle/PathGapSanity.lean`) and positive by `pathGap_pos`.
 
 ## Main results
 
@@ -24,12 +25,14 @@ open StrongDesign
 
 /-- **Middle theorem for random edges of an expander, path-gap form.** -/
 theorem middleRandomEdgeGapS : MiddleRandomEdgeGapS := by
-  intro _ q k _ _ _ _ _ _ _ hq hk hd hh hθ hθ2 hΔ hconn hdeg hexp hL hW hb
+  intro _ q k _ _ _ _ _ _ _ hq hk hd hh hθ hθ2 hconn hdeg hexp hL hW hb
+  have hΔ : 0 < pathGap q k := pathGap_pos hq (by omega)
   exact middleRE_explicit hq (by omega) hd hh hΔ (pathGapGe_pathGap q k) hθ hθ2 hconn hdeg hexp hL hW hb
 
 /-- **Theorem RE (single log for random edges of an expander), path-gap form.** -/
 theorem randomEdgeExpanderKGapS : RandomEdgeExpanderKGapS := by
-  intro _ q k _ _ _ _ _ _ hq hk hd hh hε0 hε1 hΔ hconn hdeg hexp hL hT
+  intro _ q k _ _ _ _ _ _ hq hk hd hh hε0 hε1 hconn hdeg hexp hL hT
+  have hΔ : 0 < pathGap q k := pathGap_pos hq (by omega)
   exact randomEdgeExpanderK_explicit hq hk hd hh hε0 hε1 hΔ (pathGapGe_pathGap q k) hconn hdeg hexp hL hT
 
 end StrongKDesign

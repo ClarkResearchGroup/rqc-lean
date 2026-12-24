@@ -18,14 +18,14 @@ This file imports only Mathlib, through the main-line
 Take `n ≥ 2` qudits of local dimension `q ≥ 2` and a circuit of `T` two-qudit gates. Gate `t` acts on a pair of
 distinct qudits chosen uniformly at random (an ordered pair, each with probability `1/(n(n − 1))`) and is a
 Haar-random unitary on `U(q²)`; all pair choices and all gates are independent. Let `k ≥ 3`, `0 < ε ≤ 1`,
-`κ ≥ 136`, and assume that the path gap `Δ = pathGap q k` (`StrongKDesign/Middle/PathGap.lean`) is positive. If
+`κ ≥ 136`, and let `Δ = pathGap q k` be the path gap (`StrongKDesign/Middle/PathGap.lean`). If
 `T ≥ a2aDepth n q k κ ε (Narb n q k (a2aG n) Δ) (etaArb n q k)`, then the circuit unitary is an `ε`-approximate
 strong `k`-design: for every adaptive experiment with at most `k` queries (ancilla, channels between the queries,
 each query one of `U, Uᵀ, U†, Ū`, a final measurement), the outcome distributions under the circuit and under the
 Haar measure differ by at most `ε` in total variation (`SErrLe`, `StrongKDesign/Defs.lean`).
 
-`0 < pathGap q k` holds for `q ≥ 2`, `k ≥ 1` by `pathGap_pos` (`StrongKDesign/Middle/PathGapPos.lean`). It is the same hypothesis as in the brickwork headline
-(`Architectures/Brickwork/BrickworkGapStatement.lean`).
+`Δ` is positive for `q ≥ 2`, `k ≥ 1` (`pathGap_pos`, `StrongKDesign/Middle/PathGapPos.lean`), so the statement has no
+hypothesis on it.
 
 ## Depth
 
@@ -55,7 +55,7 @@ So `a2aDepth = O(k⁵ log² q · n log³ n · (log n + 2^k log(κ/ε))² / Δ²)
 * `AllToAllKDesign`: the theorem with the middle theorem as a hypothesis (`MiddleGSweep n q k (a2aG n) N η`, any
   sweep count `N` and target `η` with `0 < η θ`).
 * `AllToAllKDesignGap`: the theorem with `N = Narb n q k (a2aG n) (pathGap q k)`, `η = etaArb n q k`
-  (`MiddleArbConstStatement.lean`) and the hypothesis `0 < pathGap q k`.
+  (`MiddleArbConstStatement.lean`).
 -/
 
 noncomputable section
@@ -100,12 +100,12 @@ def AllToAllKDesign : Prop :=
     MiddleGSweep n q k (a2aG n) N η → 0 < η (kTheta κ (ε / 2) k) →
     a2aDepth n q k κ ε N η ≤ T → SErrLe (iidLaw n q T) k ε
 
-/-- **Strong `k`-designs from all-to-all random circuits.** If `0 < pathGap q k`, a circuit of
+/-- **Strong `k`-designs from all-to-all random circuits.** A circuit of
 `T ≥ a2aDepth n q k κ ε (Narb n q k (a2aG n) (pathGap q k)) (etaArb n q k)` gates, each Haar-random on `U(q²)` and
 acting on a uniformly random pair of distinct qudits, all independent, has strong `k`-error at most `ε`. -/
 def AllToAllKDesignGap : Prop :=
   ∀ (n q k T : ℕ) (κ ε : ℝ),
-    2 ≤ n → 2 ≤ q → 3 ≤ k → 136 ≤ κ → 0 < ε → ε ≤ 1 → 0 < pathGap q k →
+    2 ≤ n → 2 ≤ q → 3 ≤ k → 136 ≤ κ → 0 < ε → ε ≤ 1 →
     a2aDepth n q k κ ε (Narb n q k (a2aG n) (pathGap q k)) (etaArb n q k) ≤ T →
     SErrLe (iidLaw n q T) k ε
 

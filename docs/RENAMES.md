@@ -895,7 +895,7 @@ Moved so that 2-design statements can use them. The namespace changed as well.
 ## Path-gap hypothesis removed (24 Dec 2026)
 
 `0 < pathGap q k` was removed from 42 statements and from `windowTwoPart`; their proofs use `pathGap_pos`. The second versions `<Name>Pos` / `<name>Pos` are therefore
-gone, and `<Name>` / `<name>` now has the statement that `<Name>Pos` / `<name>Pos` had. `MiddleGSweepGapP` has `2 ≤ q` and `1 ≤ k` in place of the hypothesis. Deleted modules:
+gone, and `<Name>` / `<name>` now has the statement that `<Name>Pos` / `<name>Pos` had. `MiddleGSweepGapP` has `2 ≤ q` and `1 ≤ k` in place of the hypothesis. It was also removed from the 20 other statements of `Misc/` that had it (`ArbGap*`, `WeakGSweepGap`, `AllToAllKDesignGap`, ...), which had no second version. Deleted modules:
 
 - `Architectures.PathGapFree`
 - `Architectures.PathGapFreeStatement`

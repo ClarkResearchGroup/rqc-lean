@@ -1,5 +1,6 @@
 import Misc.StrongKDesign.WeakStatement
 import StrongKDesign.MiddleArbFree
+import StrongKDesign.Middle.PathGapPos
 
 /-!
 # Weak additive-error `k`-designs from `g`-sweeps and from brickwork: proofs
@@ -57,7 +58,8 @@ theorem weakGSweep_explicit {n q k g M : ℕ} {Δ ε : ℝ} (hΔ : 0 < Δ) (hgap
 
 /-- **Weak `k`-designs from `g`-sweeps.** -/
 theorem weakGSweepGap : WeakGSweepGap := by
-  intro n q k g M S ε hn hq hk hε hε2 hgap hS
+  intro n q k g M S ε hn hq hk hε hε2 hS
+  have hgap : 0 < pathGap q k := pathGap_pos hq (by omega)
   exact weakGSweep_explicit hgap (pathGapGe_pathGap q k) hn hq hk hε hε2 S hS
 
 /-- **Weak `k`-designs from `D`-dimensional brickwork, explicit form.** Given a lower bound `Δ > 0` on the path gap,
@@ -81,7 +83,8 @@ theorem weakBrickwork_explicit {L D q k s M : ℕ} {Δ ε : ℝ} (hΔ : 0 < Δ) 
 
 /-- **Weak `k`-designs from `D`-dimensional brickwork.** -/
 theorem weakBrickworkSweepsGap : WeakBrickworkSweepsGap := by
-  intro L D q k s M σ S ε hD hL hq hk hε hε2 hgap hσ hS hN
+  intro L D q k s M σ S ε hD hL hq hk hε hε2 hσ hS hN
+  have hgap : 0 < pathGap q k := pathGap_pos hq (by omega)
   exact weakBrickwork_explicit hgap (pathGapGe_pathGap q k) hD hL hq hk hε hε2 hσ S hS hN
 
 end StrongKDesign

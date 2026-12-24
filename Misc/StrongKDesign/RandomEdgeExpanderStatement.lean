@@ -34,12 +34,12 @@ def reDepth (n q k d E : ℕ) (h Δ ε : ℝ) : ℕ :=
   (k - 1) * reT2 n q E h (min (kEpsTwo 136 ε k) (sleEta n q k d Δ (kTheta 136 ε k))) +
     (k - 2) * reNstar n q k d E h Δ (kTheta 136 ε k)
 
-/-- **Middle theorem for random edges of an expander, given the path gap.** On a connected graph with max degree
+/-- **Middle theorem for random edges of an expander.** On a connected graph with max degree
 `≤ d` and edge expansion `≥ h`, under `SleLarge`, after a seed of `a` random gates with `(1,1)` error `≤ sleEta`,
 `b ≥ reNstar` further random gates bring every sector within the middle target `θ`. -/
 def MiddleRandomEdgeGapS : Prop :=
   ∀ (n q k d : ℕ) (h θ : ℝ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (a b : ℕ),
-    2 ≤ q → 3 ≤ k → 1 ≤ d → 0 < h → 0 < θ → θ ≤ 1 / 2 → 0 < pathGap q k →
+    2 ≤ q → 3 ≤ k → 1 ≤ d → 0 < h → 0 < θ → θ ≤ 1 / 2 →
     G.Connected → MaxDegLe G d → EdgeExpansionGe G h → SleLarge n q k d (pathGap q k) θ →
     ParErrLe (iidLawW n q (reW G) a) 1 1 (sleEta n q k d (pathGap q k) θ) →
     reNstar n q k d (reE G) h (pathGap q k) θ ≤ b → AFwdLe (iidLawW n q (reW G) (a + b)) k θ
@@ -49,7 +49,7 @@ edge expansion `≥ h`, under `SleLarge`, `T ≥ reDepth` i.i.d. Haar gates on u
 graph have strong `k`-error `≤ ε`. -/
 def RandomEdgeExpanderKGapS : Prop :=
   ∀ (n q k d : ℕ) (h ε : ℝ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (T : ℕ),
-    2 ≤ q → 3 ≤ k → 1 ≤ d → 0 < h → 0 < ε → ε ≤ 1 → 0 < pathGap q k →
+    2 ≤ q → 3 ≤ k → 1 ≤ d → 0 < h → 0 < ε → ε ≤ 1 →
     G.Connected → MaxDegLe G d → EdgeExpansionGe G h → SleLarge n q k d (pathGap q k) (kTheta 136 ε k) →
     reDepth n q k d (reE G) h (pathGap q k) ε ≤ T → SErrLe (iidLawW n q (reW G) T) k ε
 

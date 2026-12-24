@@ -1221,7 +1221,7 @@ carry a `#print axioms` line in its own file, plus the PcgLean headline theorems
 #print axioms StrongKDesign.middleGSweep_explicit
 #print axioms StrongKDesign.middleGSweep_pathGap
 
--- StrongKDesign general architectures given the path gap (statements in StrongKDesign/ArbGapStatement.lean)
+-- StrongKDesign general architectures (statements in StrongKDesign/ArbGapStatement.lean)
 
 -- StrongKDesign routed middle count NarbR (Lemma 3.1 routing; Notes/plans/NARB_LEMMA31_PLAN.md; statements in
 -- MiddleArbRouteStatement.lean)
