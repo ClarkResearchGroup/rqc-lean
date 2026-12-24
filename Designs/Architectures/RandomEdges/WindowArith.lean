@@ -18,7 +18,7 @@ applied to `w = reW G`, where `G` consists of two cliques of `m` sites and `β �
 
 ## Main results
 
-* `windowMatchedEx_of_twoPart`: `WinTwoPart q k` for all `q ≥ 2`, `k ≥ 3` with `0 < pathGap q k` implies
+* `windowMatchedEx_of_twoPart`: `WinTwoPart q k` for all `q ≥ 2`, `k ≥ 3` implies
   `WindowMatchedEx`.
 * `windowMatchedSparseEx_of_matched`: `WindowMatchedEx` implies `WindowMatchedSparseEx`.
 -/
@@ -392,10 +392,10 @@ theorem win_cut_lower (hq : 2 ≤ q) {m β T₂ : ℕ} (hm : 2 ≤ m) {G : Simpl
   linarith
 
 /-- R2, headline -/
-theorem windowMatchedEx_of_fwd (H : ∀ q k : ℕ, 2 ≤ q → 3 ≤ k → 0 < pathGap q k → WinFwd q k) :
+theorem windowMatchedEx_of_fwd (H : ∀ q k : ℕ, 2 ≤ q → 3 ≤ k → WinFwd q k) :
     WindowMatchedEx := by
-  intro q k hq hk hΔ
-  obtain ⟨C, hC, H⟩ := H q k hq hk hΔ
+  intro q k hq hk
+  obtain ⟨C, hC, H⟩ := H q k hq hk
   have hk3 : (3 : ℝ) ≤ k := by exact_mod_cast hk
   have hK := maK_ge_one k
   set c : ℝ := ((k : ℝ) - 1) * (15 * 2 ^ k) + ((k : ℝ) - 2) * (3 * maK k * 1) with hc
@@ -448,14 +448,14 @@ theorem windowMatchedEx_of_fwd (H : ∀ q k : ℕ, 2 ≤ q → 3 ≤ k → 0 < p
           exact mul_le_mul_of_nonneg_right hCC hx
 
 /-- **The two-part theorem implies the matched reduction for two cliques.** -/
-theorem windowMatchedEx_of_twoPart (H : ∀ q k : ℕ, 2 ≤ q → 3 ≤ k → 0 < pathGap q k → WinTwoPart q k) :
+theorem windowMatchedEx_of_twoPart (H : ∀ q k : ℕ, 2 ≤ q → 3 ≤ k → WinTwoPart q k) :
     WindowMatchedEx :=
-  windowMatchedEx_of_fwd fun q k hq hk hΔ => win_fwd_of_twoPart hq (by omega) (H q k hq hk hΔ)
+  windowMatchedEx_of_fwd fun q k hq hk => win_fwd_of_twoPart hq (by omega) (H q k hq hk)
 
 /-- **The sparse case follows from the general one, with the same constant.** -/
 theorem windowMatchedSparseEx_of_matched (H : WindowMatchedEx) : WindowMatchedSparseEx := by
-  intro q k hq hk hΔ
-  obtain ⟨C, hC, H⟩ := H q k hq hk hΔ
+  intro q k hq hk
+  obtain ⟨C, hC, H⟩ := H q k hq hk
   refine ⟨C, hC, ?_⟩
   intro a m G _ A β θ T₂ T hm hA h1 h2 hβ hβ1 ha hθ hθ4 hS hT
   refine H m G A β θ T₂ T hm hA h1 h2 hβ hβ1 hθ hθ4 hS (le_trans ?_ hT)

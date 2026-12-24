@@ -14,7 +14,7 @@ As in `Misc/Architectures/RandomEdges/RandomEdgeCutStatement.lean`: `G` is a con
 and each of `T` gates is an independent Haar gate on `U(q²)` acting on an ordered pair of adjacent sites drawn
 uniformly, all choices independent (`iidLawW n q (reW G) T`). `c` is the edge connectivity of `G` (`IsMinCut G c`).
 Both sides of the comparison use the strong additive error `SErrLe` (half trace norm, adaptive words in
-`U, Uᵀ, U†, Ū`), at the same accuracy `θ`. The only non-arithmetic assumption is `0 < pathGap q k`.
+`U, Uᵀ, U†, Ū`), at the same accuracy `θ`. No path-gap hypothesis is needed (`pathGap_pos`).
 
 ## Main statements
 
@@ -103,7 +103,7 @@ connectivity of `G` and `θ ≤ 1/4`. If `T₂` uniformly random edges of `G` ha
 `T ≥ maF · maLoss · (1 + log n / log (1/θ)) · T₂` of them have strong `k`-error at most `θ`. -/
 def RandomEdgeStrongMatched : Prop :=
   ∀ (n q k c : ℕ) (θ : ℝ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (T₂ T : ℕ),
-    2 ≤ n → 2 ≤ q → 3 ≤ k → 0 < θ → θ ≤ 1 / 4 → 0 < pathGap q k → G.Connected → IsMinCut G c →
+    2 ≤ n → 2 ≤ q → 3 ≤ k → 0 < θ → θ ≤ 1 / 4 → G.Connected → IsMinCut G c →
     SErrLe (iidLawW n q (reW G) T₂) 2 θ →
     maF q k (pathGap q k) * maLoss n c θ * (1 + Real.log n / Real.log (1 / θ)) * T₂ ≤ T →
     SErrLe (iidLawW n q (reW G) T) k θ
@@ -112,7 +112,7 @@ def RandomEdgeStrongMatched : Prop :=
 `T ≥ 3 maF (1 + log n / log (1/θ)) T₂`. -/
 def RandomEdgeStrongMatchedRange : Prop :=
   ∀ (n q k c : ℕ) (θ : ℝ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (T₂ T : ℕ),
-    2 ≤ n → 2 ≤ q → 3 ≤ k → 0 < θ → θ ≤ 1 / 4 → 0 < pathGap q k → G.Connected → IsMinCut G c →
+    2 ≤ n → 2 ≤ q → 3 ≤ k → 0 < θ → θ ≤ 1 / 4 → G.Connected → IsMinCut G c →
     (c : ℝ) * Real.log (1 / θ) ≤ n →
     SErrLe (iidLawW n q (reW G) T₂) 2 θ →
     3 * maF q k (pathGap q k) * (1 + Real.log n / Real.log (1 / θ)) * T₂ ≤ T →
@@ -121,7 +121,7 @@ def RandomEdgeStrongMatchedRange : Prop :=
 /-- **Matched reduction at accuracy `θ ≤ 1/n` in the range `c log (1/θ) ≤ n`**: `T ≥ 6 maF T₂`. -/
 def RandomEdgeStrongMatchedPoly : Prop :=
   ∀ (n q k c : ℕ) (θ : ℝ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (T₂ T : ℕ),
-    2 ≤ n → 2 ≤ q → 3 ≤ k → 0 < θ → θ ≤ 1 / 4 → θ ≤ 1 / n → 0 < pathGap q k → G.Connected → IsMinCut G c →
+    2 ≤ n → 2 ≤ q → 3 ≤ k → 0 < θ → θ ≤ 1 / 4 → θ ≤ 1 / n → G.Connected → IsMinCut G c →
     (c : ℝ) * Real.log (1 / θ) ≤ n →
     SErrLe (iidLawW n q (reW G) T₂) 2 θ →
     6 * maF q k (pathGap q k) * T₂ ≤ T →

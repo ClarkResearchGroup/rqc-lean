@@ -3,6 +3,7 @@ import Architectures.Expander.TileTree
 import Architectures.Expander.ExpanderLogStatement
 import StrongKDesign.Graph.Rows.Expander
 import StrongKDesign.Middle.PathGapSanity
+import StrongKDesign.Middle.PathGapPos
 
 /-!
 # Strong `k`-designs in single-logarithmic depth on expanders: proofs
@@ -105,9 +106,10 @@ theorem card_tile_le_block (C : TileTree n) (i : Fin C.t) : (C.tile i).card ≤ 
 
 /-! ## Expanders -/
 
-/-- **Theorem 1.1 on expanders, `k ≥ 3`, given the path gap and Win's criterion.** -/
+/-- **Theorem 1.1 on expanders, `k ≥ 3`, given Win's criterion.** -/
 theorem expanderKDesignLogGap : ExpanderKDesignLogGap := by
-  intro hWin n q k D h ε G _ hn hq hk hD2 hh hε0 hε1 hΔ hconn hdeg hexp
+  intro hWin n q k D h ε G _ hn hq hk hD2 hh hε0 hε1 hconn hdeg hexp
+  have hΔ : 0 < pathGap q k := pathGap_pos hq (by omega)
   obtain ⟨hθ0, hθ2, hvE⟩ := kTheta_facts hk hε0 hε1
   have hv0 : 0 < elV n k (kTheta 136 ε k) := elV_pos (by omega) (by omega) hθ0
   have hv1 : elV n k (kTheta 136 ε k) ≤ 1 := elV_le_one (by omega) (by omega) hθ0 hθ2

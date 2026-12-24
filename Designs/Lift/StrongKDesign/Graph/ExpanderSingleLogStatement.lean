@@ -21,7 +21,7 @@ and those they import) and is part of the audit surface. It holds the definition
 A *graph window* of a graph `G` (`GraphWin G g`) is a `g`-sweep (`IsGSweep g`) in which every edge of `G` is a gate,
 in either orientation. A schedule is counted in disjoint consecutive graph windows (`HasWindows`), extra gates allowed
 before, between and after them. Every gate is an independent Haar gate on `U(q²)`; errors are in the half norm
-(`SErrLe`). The only non-arithmetic assumption is `0 < pathGap q k` (`StrongKDesign/Middle/PathGap.lean`).
+(`SErrLe`). No path-gap hypothesis is needed (`pathGap_pos`).
 
 ## Constants
 

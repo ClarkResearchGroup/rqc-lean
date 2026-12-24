@@ -27,7 +27,7 @@ Notation: a strong `k`-design error bounds every adaptive experiment with at mos
    step 3 can be applied `k − 2` times.
 
 The path gap (`Middle/PathGap`) enters only in step 2. It is positive for all `q ≥ 2`, `k ≥ 1` (`Middle/PathGapPos`) and
-equals `(q − 1)²/(q² + 1)` for `q ≥ 2`, `k ≥ 2` (`Middle/PathGapValue`), so it does not depend on `k`. The theorems with cost `k log(2k)` use this value. The theorems with constants explicit in `pathGap q k` take positivity as a hypothesis; `Architectures/PathGapFree` states them without it.
+equals `(q − 1)²/(q² + 1)` for `q ≥ 2`, `k ≥ 2` (`Middle/PathGapValue`), so it does not depend on `k`. The theorems with cost `k log(2k)` use this value. The theorems with explicit constants write them in terms of `pathGap q k`, with no hypothesis on it.
 
 ## Which middle count is where
 

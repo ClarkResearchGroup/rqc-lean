@@ -12,8 +12,8 @@ proofs are in
 
 As in `RandomEdgeGraphStatement.lean`: `G` is a connected graph on `n` sites with `E = reE G` edges, and each of `T`
 gates is an independent Haar gate on `U(q²)` acting on an ordered pair of adjacent sites drawn uniformly
-(`iidLawW n q (reW G) T`). Errors are strong additive errors in the half norm (`SErrLe`). The only non-arithmetic
-assumption is `0 < pathGap q k`.
+(`iidLawW n q (reW G) T`). Errors are strong additive errors in the half norm (`SErrLe`). No path-gap
+hypothesis is needed (`pathGap_pos`).
 
 ## Main statements
 
@@ -111,14 +111,14 @@ random edges of `G` give strong 2-error at most `θ`, then every `T ≥ mcF q k 
 `k`-error at most `θ`. -/
 def RandomEdgeMatchedDeg : Prop :=
   ∀ (n q k : ℕ) (θ : ℝ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (T₂ T : ℕ),
-    2 ≤ n → 2 ≤ q → 3 ≤ k → 0 < pathGap q k → G.Connected → (∀ v, G.degree v ≤ q ^ 2) → 0 < θ → θ ≤ 1 / 4 →
+    2 ≤ n → 2 ≤ q → 3 ≤ k → G.Connected → (∀ v, G.degree v ≤ q ^ 2) → 0 < θ → θ ≤ 1 / 4 →
     SErrLe (iidLawW n q (reW G) T₂) 2 θ → mcF q k (pathGap q k) * T₂ ≤ T → SErrLe (iidLawW n q (reW G) T) k θ
 
 /-- **Upper bound at every accuracy `θ ≤ 1/4`, maximum degree at most `q²`**: `mcUp · E · (diam G + log (1/θ))`
 gates give strong `k`-error at most `θ`. -/
 def RandomEdgeUpperDeg : Prop :=
   ∀ (n q k : ℕ) (θ : ℝ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (T : ℕ),
-    2 ≤ n → 2 ≤ q → 3 ≤ k → 0 < pathGap q k → G.Connected → (∀ v, G.degree v ≤ q ^ 2) → 0 < θ → θ ≤ 1 / 4 →
+    2 ≤ n → 2 ≤ q → 3 ≤ k → G.Connected → (∀ v, G.degree v ≤ q ^ 2) → 0 < θ → θ ≤ 1 / 4 →
     mcUp q k (pathGap q k) * reE G * (G.diam + Real.log (1 / θ)) ≤ T → SErrLe (iidLawW n q (reW G) T) k θ
 
 end StrongKDesign

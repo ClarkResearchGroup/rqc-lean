@@ -15,8 +15,8 @@ This file imports only Mathlib, through `StrongKDesign/AllToAllWitnessStatement.
 
 Take `n ≥ 2` qudits of local dimension `q ≥ 2` and a circuit of `T` two-qudit gates. Gate `t` acts on a pair of
 distinct qudits chosen uniformly at random (an ordered pair, each with probability `1/(n(n − 1))`) and is a
-Haar-random unitary on `U(q²)`; all pair choices and all gates are independent. Let `k ≥ 3`, `0 < ε ≤ 1`, assume
-that the path gap `Δ = pathGap q k` (`StrongKDesign/Middle/PathGap.lean`) is positive, and assume that the system
+Haar-random unitary on `U(q²)`; all pair choices and all gates are independent. Let `k ≥ 3`, `0 < ε ≤ 1`, let
+`Δ = pathGap q k` be the path gap (`StrongKDesign/Middle/PathGap.lean`), and assume that the system
 is large in the sense of `witLarge` (below). If `T ≥ witDepth n q k Δ ε`, the circuit unitary is an
 `ε`-approximate strong `k`-design (`SErrLe`, `StrongKDesign/Defs.lean`).
 
@@ -26,11 +26,8 @@ with a different gate count: for fixed `q`, `k`, `ε` the count `witDepth` is `O
 
 ## Hypotheses, and the range of `n`
 
-* `0 < pathGap q k` holds for `q ≥ 2`, `k ≥ 1` by `pathGap_pos` (`StrongKDesign/Middle/PathGapPos.lean`);
-  `AllToAllKDesignWitnessPos` (`Architectures/PathGapFreeStatement.lean`) is the statement without this hypothesis.
-  It is the same hypothesis as in the brickwork headline
-  (`Architectures/Brickwork/BrickworkGapStatement.lean`), in `AllToAllKDesignGap`
-  (`Misc/StrongKDesign/AllToAllStatement.lean`) and in `AllToAllKDesignAnnealed`.
+* There is no hypothesis on the path gap, which is positive for `q ≥ 2`, `k ≥ 1` (`pathGap_pos`,
+  `StrongKDesign/Middle/PathGapPos.lean`).
 * The large-system hypothesis `witLarge n q k θ`, at `θ = kTheta 136 ε k`, is the conjunction of two inequalities
   between natural numbers: `2 ℓ ≤ n` with `ℓ = arbEll n q k θ` (room for the region of `2ℓ` sites of a pair-removal
   level), and `2 M m₁ + w₀ ≤ n` with `M = witM n q k θ`, `m₁ = witM1 q k`, `w₀ = witW q k` (room for two disjoint
@@ -83,11 +80,11 @@ open StrongDesign
 def witDepth (n q k : ℕ) (Δ ε : ℝ) : ℕ :=
   (k - 1) * annT2 n q (etaWit n q k (kTheta 136 ε k)) + (k - 2) * Nwit n q k Δ (kTheta 136 ε k)
 
-/-- **Strong `k`-designs from all-to-all random circuits, single logarithm in `n`.** If `0 < pathGap q k` and the
+/-- **Strong `k`-designs from all-to-all random circuits, single logarithm in `n`.** If the
 system is large (`witLarge`), a circuit of `T ≥ witDepth n q k (pathGap q k) ε` gates, each Haar-random on `U(q²)`
 on a uniformly random pair of distinct qudits, all independent, has strong `k`-error at most `ε`. -/
 def AllToAllKDesignWitness : Prop :=
-  ∀ (n q k T : ℕ) (ε : ℝ), 2 ≤ n → 2 ≤ q → 3 ≤ k → 0 < ε → ε ≤ 1 → 0 < pathGap q k →
+  ∀ (n q k T : ℕ) (ε : ℝ), 2 ≤ n → 2 ≤ q → 3 ≤ k → 0 < ε → ε ≤ 1 →
     witLarge n q k (kTheta 136 ε k) → witDepth n q k (pathGap q k) ε ≤ T → SErrLe (iidLaw n q T) k ε
 
 end StrongKDesign

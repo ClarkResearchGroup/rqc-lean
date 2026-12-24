@@ -22,8 +22,8 @@ import) and is part of the audit surface. It holds the model and the constants t
 (`EdgeExpansionGe`); it has `E = reE G` edges (`reEdges G`, each once). Each of `T` gates is an independent Haar
 gate on `U(q²)` acting on an ordered pair of adjacent sites drawn uniformly (`reW G`, weight `1/(2E)` on each of the
 `2E` ordered adjacent pairs), all choices independent: the law `iidLawW n q (reW G) T`. Errors are in the half norm
-(`SErrLe`). Besides the conditions on the graph `G` (connected, maximum degree `d`, edge expansion `h`), the only
-non-arithmetic assumption of the headline Prop is `0 < pathGap q k` (`StrongKDesign/Middle/PathGap.lean`).
+(`SErrLe`). Besides the conditions on the graph `G` (connected, maximum degree `d`, edge expansion `h`), the
+headline Prop has no non-arithmetic assumption.
 
 ## Constants
 

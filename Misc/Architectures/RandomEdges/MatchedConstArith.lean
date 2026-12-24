@@ -2,6 +2,7 @@ import Misc.Architectures.RandomEdges.MatchedConstStatement
 import Misc.Architectures.RandomEdges.RandomEdgeGraphFree
 import Misc.Architectures.RandomEdges.RandomEdgeSingleFree
 import StrongKDesign.RandomEdge.MatchedLog.SeedLower
+import StrongKDesign.Middle.PathGapPos
 
 /-!
 # Matched strong additive reduction, bounded degree: arithmetic and assembly
@@ -1013,14 +1014,16 @@ theorem mc_upper {G : SimpleGraph (Fin n)} [DecidableRel G.Adj] (hq : 2 ≤ q) (
 
 /-- **Upper bound at every accuracy `θ ≤ 1/4`, maximum degree at most `q²`, path-gap form.** -/
 theorem randomEdgeUpperDeg : RandomEdgeUpperDeg := by
-  intro _ q k _ _ _ _ hn hq hk hΔ hconn hdeg hθ hθ4 hT
+  intro _ q k _ _ _ _ hn hq hk hconn hdeg hθ hθ4 hT
+  have hΔ : 0 < pathGap q k := pathGap_pos hq (by omega)
   exact mc_upper hq hk hΔ (pathGapGe_pathGap q k) hn hconn hdeg hθ hθ4 hT
 
 /-! ## The matched reduction -/
 
 /-- **Matched strong additive reduction at every accuracy `θ ≤ 1/4`, maximum degree at most `q²`.** -/
 theorem randomEdgeMatchedDeg : RandomEdgeMatchedDeg := by
-  intro n q k θ G _ T₂ T hn hq hk hΔ hconn hdeg hθ hθ4 h2 hT
+  intro n q k θ G _ T₂ T hn hq hk hconn hdeg hθ hθ4 h2 hT
+  have hΔ : 0 < pathGap q k := pathGap_pos hq (by omega)
   have := nonempty_reg (n := n) (by omega : 1 ≤ q)
   have hA := aFwdLe_of_sErrLe h2
   have hUp := mcUp_ge_one hq hk hΔ
@@ -1033,7 +1036,7 @@ theorem randomEdgeMatchedDeg : RandomEdgeMatchedDeg := by
       exact one_le_mul_of_one_le_of_one_le (by linarith) hUp
     have : (1 : ℝ) ≤ T := (one_le_mul_of_one_le_of_one_le hF h1').trans hT
     exact mc_two_sites (reW_nonneg G) (sum_reW (reE_pos hn hconn)) hθ.le (by exact_mod_cast this)
-  · refine randomEdgeUpperDeg n q k θ G T hn hq hk hΔ hconn hdeg hθ hθ4 (le_trans ?_ hT)
+  · refine randomEdgeUpperDeg n q k θ G T hn hq hk hconn hdeg hθ hθ4 (le_trans ?_ hT)
     have h3 := mc_lower hq hn3 hconn hdeg hθ4 hA
     push_cast at h3
     calc mcUp q k (pathGap q k) * reE G * (G.diam + Real.log (1 / θ))

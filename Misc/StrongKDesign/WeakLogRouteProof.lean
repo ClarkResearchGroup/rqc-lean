@@ -3,6 +3,7 @@ import Misc.StrongKDesign.WeakLogCount
 import Misc.StrongKDesign.WeakLogRouteStatement
 import StrongKDesign.Middle.OrdinaryRoute
 import StrongKDesign.RandomEdge.Assembly
+import StrongKDesign.Middle.PathGapPos
 
 /-!
 # Weak `k`-designs from `g`-sweeps in depth `O(log(n/ε))`, routed comparison
@@ -52,7 +53,8 @@ theorem weakGSweepLog_explicitR {M : ℕ} {ε : ℝ} (hΔ : 0 < Δ) (hgap : Path
 
 /-- **Weak `k`-designs from `g`-sweeps, `O(log(n/ε))` windows, routed count.** -/
 theorem weakGSweepLogGapR : WeakGSweepLogGapR := by
-  intro n q k g M S ε hn hq hk hε hε2 hgap hS
+  intro n q k g M S ε hn hq hk hε hε2 hS
+  have hgap : 0 < pathGap q k := pathGap_pos hq (by omega)
   exact weakGSweepLog_explicitR hgap (pathGapGe_pathGap q k) hn hq hk hε hε2 S hS
 
 /-- **The routed count is smaller**: `weakLogNarbR ≤ weakLogNarb` for `q ≥ 2`, `k ≥ 2`, `0 < Δ ≤ 1`, `0 < ε ≤ 1/2`

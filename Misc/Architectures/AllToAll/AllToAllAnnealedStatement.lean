@@ -14,15 +14,13 @@ Statement files it imports (`StrongKDesign/AllToAllStatement.lean`: `iidLaw`;
 
 Take `n ≥ 2` qudits of local dimension `q ≥ 2` and a circuit of `T` two-qudit gates. Gate `t` acts on a pair of
 distinct qudits chosen uniformly at random (an ordered pair, each with probability `1/(n(n − 1))`) and is a
-Haar-random unitary on `U(q²)`; all pair choices and all gates are independent. Let `k ≥ 3`, `0 < ε ≤ 1`, and assume
-that the path gap `Δ = pathGap q k` (`StrongKDesign/Middle/PathGap.lean`) is positive. If
+Haar-random unitary on `U(q²)`; all pair choices and all gates are independent. Let `k ≥ 3`, `0 < ε ≤ 1`, and let
+`Δ = pathGap q k` be the path gap (`StrongKDesign/Middle/PathGap.lean`). If
 `T ≥ annDepth n q k Δ ε`, the circuit unitary is an `ε`-approximate strong `k`-design (`SErrLe`,
 `StrongKDesign/Defs.lean`).
 
-`0 < pathGap q k` holds for `q ≥ 2`, `k ≥ 1` by `pathGap_pos` (`StrongKDesign/Middle/PathGapPos.lean`);
-`AllToAllKDesignAnnealedPos` (`Architectures/PathGapFreeStatement.lean`) is the statement without this hypothesis.
-It is the same hypothesis as in the brickwork headline
-(`Architectures/Brickwork/BrickworkGapStatement.lean`) and in `AllToAllKDesignGap` (`Misc/StrongKDesign/AllToAllStatement.lean`).
+`Δ` is positive for `q ≥ 2`, `k ≥ 1` (`pathGap_pos`, `StrongKDesign/Middle/PathGapPos.lean`), so the statement has no
+hypothesis on it, unlike `AllToAllKDesignGap` (`Misc/StrongKDesign/AllToAllStatement.lean`).
 
 ## Depth
 
@@ -55,11 +53,11 @@ open StrongDesign
 def annDepth (n q k : ℕ) (Δ ε : ℝ) : ℕ :=
   (k - 1) * annT2 n q (etaArb n q k (kTheta 136 ε k)) + (k - 2) * Nann n q k Δ (kTheta 136 ε k)
 
-/-- **Strong `k`-designs from all-to-all random circuits (annealed constants).** If `0 < pathGap q k`, a circuit
+/-- **Strong `k`-designs from all-to-all random circuits (annealed constants).** A circuit
 of `T ≥ annDepth n q k (pathGap q k) ε` gates, each Haar-random on `U(q²)` on a uniformly random pair of distinct
 qudits, all independent, has strong `k`-error at most `ε`. -/
 def AllToAllKDesignAnnealed : Prop :=
-  ∀ (n q k T : ℕ) (ε : ℝ), 2 ≤ n → 2 ≤ q → 3 ≤ k → 0 < ε → ε ≤ 1 → 0 < pathGap q k →
+  ∀ (n q k T : ℕ) (ε : ℝ), 2 ≤ n → 2 ≤ q → 3 ≤ k → 0 < ε → ε ≤ 1 →
     annDepth n q k (pathGap q k) ε ≤ T → SErrLe (iidLaw n q T) k ε
 
 end StrongKDesign

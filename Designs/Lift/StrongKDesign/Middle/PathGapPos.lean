@@ -8,9 +8,9 @@ import StrongKDesign.Middle.PathGapPos.Assembly
 /-!
 # The path gap is positive
 
-`pathGap_pos`: `0 < pathGap q k` for every local dimension `q ≥ 2` and every order `k ≥ 1`. This is the hypothesis of
-the strong `k`-design headlines, which are restated without it in `Architectures.PathGapFree`. The proof gives existence
-of a positive constant and no useful numerical value.
+`pathGap_pos`: `0 < pathGap q k` for every local dimension `q ≥ 2` and every order `k ≥ 1`. The strong
+`k`-design headlines use it to state their constants in terms of `pathGap q k` without a hypothesis. The proof gives
+existence of a positive constant and no useful numerical value.
 
 ## Main statements
 

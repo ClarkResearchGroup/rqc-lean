@@ -2,6 +2,7 @@ import Misc.Architectures.Brickwork.WeakLogStatement
 import Misc.StrongKDesign.WeakLogCount
 import StrongKDesign.Brickwork.Middle.OrdinaryLog
 import StrongKDesign.Middle.PathGapSanity
+import StrongKDesign.Middle.PathGapPos
 
 /-!
 # Weak additive-error `k`-designs from brickwork in depth `O(log(n/ε))`: proof
@@ -63,7 +64,8 @@ theorem weakBrickworkLog_explicit {L D q k s M : ℕ} {Δ ε : ℝ} (hΔ : 0 < �
 
 /-- **Weak `k`-designs from `D`-dimensional brickwork, `O(log(n/ε))` sweeps.** -/
 theorem weakBrickworkSweepsLogGap : WeakBrickworkSweepsLogGap := by
-  intro L D q k s M σ S ε hD hL hq hk hε _ hgap hσ hS hN
+  intro L D q k s M σ S ε hD hL hq hk hε _ hσ hS hN
+  have hgap : 0 < pathGap q k := pathGap_pos hq (by omega)
   exact weakBrickworkLog_explicit hgap (pathGapGe_pathGap q k) hD hL hq hk hε hσ S hS hN
 
 end StrongKDesign

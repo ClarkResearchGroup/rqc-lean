@@ -25,9 +25,8 @@ e^{33/32}` and the sweep constant `midPsweep D q k = 4 (5 + (104/5) k log q) (4D
   `256 · (416/5) e^{33/32} · k² w₀ (log q)² (4D − 2)² / Δ`.
 
 Since `w₀ log q ≤ max (5 log q) (log (896 k²) + log q)`, the rate is polynomial in `k`, `log q`, `D` and `1/Δ`. The
-statement assumes `0 < pathGap q k` (`StrongKDesign/Middle/PathGap.lean`), which holds for `q ≥ 2`, `k ≥ 1` by
-`pathGap_pos` (`StrongKDesign/Middle/PathGapPos.lean`); `WeakBrickworkSweepsLogGapPos`
-(`Misc/Architectures/PathGapFreeStatement.lean`) is the statement without this hypothesis.
+statement needs no path-gap hypothesis, since `0 < pathGap q k` for `q ≥ 2`, `k ≥ 1` (`pathGap_pos`,
+`StrongKDesign/Middle/PathGapPos.lean`).
 
 ## Main definitions
 
@@ -51,12 +50,12 @@ open StrongDesign
 def weakLogNmid (L D q k : ℕ) (Δ ε : ℝ) : ℕ :=
   ⌈(1 + randEdgeCpath q k Δ * midPsweep D q k) * Real.log ((k : ℝ) * (L : ℝ) ^ D * Real.log q / ε ^ 2)⌉₊
 
-/-- **Weak `k`-designs from `D`-dimensional brickwork, `O(log(n/ε))` sweeps.** If `0 < pathGap q k`, brickwork on
+/-- **Weak `k`-designs from `D`-dimensional brickwork, `O(log(n/ε))` sweeps.** Brickwork on
 the box `{0, …, L−1}^D` of `s ≥ weakLogNmid L D q k (pathGap q k) ε` sweeps (`2Ds` layers) in a brick order has
 weak `k`-error at most `ε`, for `0 < ε ≤ 1/2`. -/
 def WeakBrickworkSweepsLogGap : Prop :=
   ∀ (L D q k s M : ℕ) (σ : ℕ → Fin D × Fin 2) (S : Fin M → Edge (L ^ D)) (ε : ℝ),
-    1 ≤ D → 2 ≤ L → 2 ≤ q → 1 ≤ k → 0 < ε → ε ≤ 1 / 2 → 0 < pathGap q k →
+    1 ≤ D → 2 ≤ L → 2 ≤ q → 1 ≤ k → 0 < ε → ε ≤ 1 / 2 →
     IsBrickOrder D σ → List.ofFn S = brickwork L D (2 * D * s) σ →
     weakLogNmid L D q k (pathGap q k) ε ≤ s →
     WeakErrLe (lawAvg (q := q) S) k ε

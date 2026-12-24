@@ -37,12 +37,12 @@ open StrongDesign
 def weakLogNarbR (n q k g : ℕ) (Δ ε : ℝ) : ℕ :=
   ⌈(1 + 66 * randEdgeCpath q k Δ * arbPsweep q k g) * Real.log ((k : ℝ) * n * Real.log q / ε ^ 2)⌉₊
 
-/-- **Weak `k`-designs from `g`-sweeps, `O(log(n/ε))` windows, routed count.** If `0 < pathGap q k`, every schedule
+/-- **Weak `k`-designs from `g`-sweeps, `O(log(n/ε))` windows, routed count.** Every schedule
 on `n ≥ 2` sites with `weakLogNarbR n q k g (pathGap q k) ε` disjoint windows that are `g`-sweeps has weak `k`-error
 at most `ε`, for `0 < ε ≤ 1/2`. -/
 def WeakGSweepLogGapR : Prop :=
   ∀ (n q k g M : ℕ) (S : Fin M → Edge n) (ε : ℝ),
-    2 ≤ n → 2 ≤ q → 1 ≤ k → 0 < ε → ε ≤ 1 / 2 → 0 < pathGap q k →
+    2 ≤ n → 2 ≤ q → 1 ≤ k → 0 < ε → ε ≤ 1 / 2 →
     HasWindows S (weakLogNarbR n q k g (pathGap q k) ε) (IsGSweep g) →
     WeakErrLe (lawAvg (q := q) S) k ε
 

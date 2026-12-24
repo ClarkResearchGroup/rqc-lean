@@ -13,8 +13,8 @@ This file imports only Mathlib (through the Statement files it imports). The pro
 `G` is a graph on `2m` sites. `A` is a set of `m` sites, any two distinct sites of `A` are adjacent, any two distinct
 sites of `Aᶜ` are adjacent, and there are `β ≥ 1` edges between `A` and `Aᶜ`, at arbitrary positions. Each of `T`
 gates is an independent Haar gate on `U(q²)` acting on an ordered pair of adjacent sites drawn uniformly
-(`iidLawW (2 * m) q (reW G) T`). Errors are strong additive errors in the half norm (`SErrLe`). The only
-non-arithmetic assumption is `0 < pathGap q k`.
+(`iidLawW (2 * m) q (reW G) T`). Errors are strong additive errors in the half norm (`SErrLe`). No path-gap
+hypothesis is needed (`pathGap_pos`).
 
 ## Main statements
 
@@ -37,7 +37,7 @@ open StrongDesign
 `θ ≤ 1/4`.** If `T₂` uniformly random edges of `G` give strong 2-error at most `θ`, then every
 `T ≥ C exp (C β log m / m) · T₂` gives strong `k`-error at most `θ`, with `C` depending on `q` and `k` only. -/
 def WindowMatchedEx : Prop :=
-  ∀ q k : ℕ, 2 ≤ q → 3 ≤ k → 0 < pathGap q k → ∃ C : ℝ, 1 ≤ C ∧
+  ∀ q k : ℕ, 2 ≤ q → 3 ≤ k → ∃ C : ℝ, 1 ≤ C ∧
     ∀ (m : ℕ) (G : SimpleGraph (Fin (2 * m))) [DecidableRel G.Adj] (A : Finset (Fin (2 * m))) (β : ℕ) (θ : ℝ)
       (T₂ T : ℕ),
       1 ≤ m → A.card = m → (∀ x ∈ A, ∀ y ∈ A, x ≠ y → G.Adj x y) → (∀ x ∉ A, ∀ y ∉ A, x ≠ y → G.Adj x y) →
@@ -48,7 +48,7 @@ def WindowMatchedEx : Prop :=
 /-- **Sparse case**: if `β log m ≤ a m`, the factor of the reduction is `C exp (C a)`, with `C` depending on `q` and
 `k` only. -/
 def WindowMatchedSparseEx : Prop :=
-  ∀ q k : ℕ, 2 ≤ q → 3 ≤ k → 0 < pathGap q k → ∃ C : ℝ, 1 ≤ C ∧
+  ∀ q k : ℕ, 2 ≤ q → 3 ≤ k → ∃ C : ℝ, 1 ≤ C ∧
     ∀ (a : ℝ) (m : ℕ) (G : SimpleGraph (Fin (2 * m))) [DecidableRel G.Adj] (A : Finset (Fin (2 * m))) (β : ℕ)
       (θ : ℝ) (T₂ T : ℕ),
       1 ≤ m → A.card = m → (∀ x ∈ A, ∀ y ∈ A, x ≠ y → G.Adj x y) → (∀ x ∉ A, ∀ y ∉ A, x ≠ y → G.Adj x y) →

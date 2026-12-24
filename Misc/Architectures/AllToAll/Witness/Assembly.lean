@@ -1,6 +1,7 @@
 import Misc.Architectures.AllToAll.AllToAllWitnessStatement
 import Misc.Architectures.AllToAll.Annealed.Assembly
 import Misc.StrongKDesign.Witness.QSector
+import StrongKDesign.Middle.PathGapPos
 
 /-!
 # Strong `k`-designs from all-to-all random circuits, single logarithm in `n`: the headline
@@ -61,10 +62,11 @@ theorem middleWit_explicit (hΔ : 0 < Δ) (hgap : PathGapGe q k Δ) (hq : 2 ≤ 
     hp hp' hpk hs
 
 /-- **Strong `k`-designs from all-to-all random circuits, single logarithm in `n`** (`AllToAllKDesignWitness`,
-`Misc/Architectures/AllToAll/AllToAllWitnessStatement.lean`), given `0 < pathGap q k` and the large-system hypothesis
+`Misc/Architectures/AllToAll/AllToAllWitnessStatement.lean`), given the large-system hypothesis
 `witLarge`. -/
 theorem allToAllKDesignWitness : AllToAllKDesignWitness := by
-  intro n q k T ε hn hq hk hε0 hε1 hgap hlarge hT
+  intro n q k T ε hn hq hk hε0 hε1 hlarge hT
+  have hgap : 0 < pathGap q k := pathGap_pos hq (by omega)
   have hk1 : 1 ≤ k := by omega
   have hθ0 : 0 < kTheta 136 ε k := kTheta_pos (by norm_num) hε0 k
   have hθ2 : kTheta 136 ε k ≤ 1 / 2 := kTheta_136_le_half hk hε0 hε1

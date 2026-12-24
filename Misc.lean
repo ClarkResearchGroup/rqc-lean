@@ -17,8 +17,6 @@ import Misc.Architectures.Expander.RandomEdgeExp.Assembly
 import Misc.Architectures.Expander.RandomEdgeExp.Middle
 import Misc.Architectures.Expander.RandomEdgeExp.QSectorW
 import Misc.Architectures.Expander.RandomEdgeExpanderStatement
-import Misc.Architectures.PathGapFree
-import Misc.Architectures.PathGapFreeStatement
 import Misc.Architectures.RandomEdges.MatchedArith
 import Misc.Architectures.RandomEdges.MatchedConstArith
 import Misc.Architectures.RandomEdges.MatchedConstStatement

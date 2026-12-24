@@ -1,5 +1,6 @@
 import Misc.StrongKDesign.WeakRandomEdgeStatement
 import StrongKDesign.RandomEdge.Assembly
+import StrongKDesign.Middle.PathGapPos
 
 /-!
 # Weak `k`-designs from i.i.d. random edges, spanning-tree and cut forms
@@ -65,8 +66,8 @@ theorem weakRandomEdgeTreeGap : WeakRandomEdgeTreeGap := by
 theorem weakRandomEdgeCutGap_of_packing
     (hpack : ∀ (n : ℕ) (w : Edge n → ℝ) (c : ℝ), 2 ≤ n → 0 < c → IsCutBoundE w c → TreePackingE w c) :
     WeakRandomEdgeCutGap := by
-  intro n q k w c T ε hn hq _ hε hc hcut hΔ hT
-  exact weakErrLe_iidLawW_of_packing hq hΔ (pathGapGe_pathGap q k) hn hcut.1 hcut.2.1 hc (hpack n w c hn hc hcut)
-    hε hT
+  intro n q k w c T ε hn hq hk hε hc hcut hT
+  exact weakErrLe_iidLawW_of_packing hq (pathGap_pos hq hk) (pathGapGe_pathGap q k) hn hcut.1 hcut.2.1 hc
+    (hpack n w c hn hc hcut) hε hT
 
 end StrongKDesign

@@ -14,8 +14,8 @@ As in `Misc/Architectures/RandomEdges/RandomEdgeSingleStatement.lean`: `G` is a 
 `E = reE G` edges, and each of `T` gates is an independent Haar gate on `U(q²)` acting on an ordered pair of adjacent
 sites drawn uniformly (`reW G`), all choices independent (`iidLawW n q (reW G) T`). In addition `G` is
 `c`-edge-connected (`G.IsEdgeConnected c`, Mathlib): removing fewer than `c` edges leaves it connected. Every
-connected graph is `1`-edge-connected. Errors are in the half norm (`SErrLe`). The only non-arithmetic assumption is
-`0 < pathGap q k`.
+connected graph is `1`-edge-connected. Errors are in the half norm (`SErrLe`). No path-gap hypothesis is
+needed (`pathGap_pos`).
 
 ## What is new
 
@@ -69,7 +69,7 @@ uniformly random edges of `G` give `(1,1)` parallel error at most `rsEtaStar`, t
 the forward middle bound `AFwdLe … k θ` holds. -/
 def RandomEdgeCutMiddle : Prop :=
   ∀ (n q k c : ℕ) (θ : ℝ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (a b : ℕ),
-    2 ≤ n → 2 ≤ q → 2 ≤ k → 0 < θ → θ ≤ 1 / 2 → 0 < pathGap q k → G.Connected → G.IsEdgeConnected c →
+    2 ≤ n → 2 ≤ q → 2 ≤ k → 0 < θ → θ ≤ 1 / 2 → G.Connected → G.IsEdgeConnected c →
     RsLarge n q k (pathGap q k) θ →
     ParErrLe (iidLawW n q (reW G) a) 1 1 (rsEtaStar n q k (pathGap q k) θ) →
     rcNstar n q k (reE G) c (pathGap q k) θ ≤ b → AFwdLe (iidLawW n q (reW G) (a + b)) k θ
@@ -79,7 +79,7 @@ uniformly random edges of `G` give `(1,1)` parallel error at most `rsEtaMid`, th
 the forward middle bound `AFwdLe … k θ` holds. -/
 def RandomEdgeCutMiddleAll : Prop :=
   ∀ (n q k c : ℕ) (θ : ℝ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (a b : ℕ),
-    2 ≤ n → 2 ≤ q → 2 ≤ k → 0 < θ → θ ≤ 1 / 2 → 0 < pathGap q k → G.Connected → G.IsEdgeConnected c →
+    2 ≤ n → 2 ≤ q → 2 ≤ k → 0 < θ → θ ≤ 1 / 2 → G.Connected → G.IsEdgeConnected c →
     ParErrLe (iidLawW n q (reW G) a) 1 1 (rsEtaMid n q k (pathGap q k) θ) →
     rcNmid n q k (reE G) c (pathGap q k) θ ≤ b → AFwdLe (iidLawW n q (reW G) (a + b)) k θ
 
@@ -88,7 +88,7 @@ strong 2-error at most `rsSeedEta` and `T₂` of them give `(1,1)` parallel erro
 `T ≥ rcDepthLift` of them give strong `k`-error at most `ε`. -/
 def RandomEdgeGraphKLiftCut : Prop :=
   ∀ (n q k c : ℕ) (ε : ℝ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (T₂ T : ℕ),
-    2 ≤ n → 2 ≤ q → 3 ≤ k → 0 < ε → ε ≤ 1 → 0 < pathGap q k → G.Connected → G.IsEdgeConnected c →
+    2 ≤ n → 2 ≤ q → 3 ≤ k → 0 < ε → ε ≤ 1 → G.Connected → G.IsEdgeConnected c →
     (∀ m, T₂ ≤ m → SErrLe (iidLawW n q (reW G) m) 2 (rsSeedEta n q k (pathGap q k) ε)) →
     ParErrLe (iidLawW n q (reW G) T₂) 1 1 (rsSeedEta n q k (pathGap q k) ε) →
     rcDepthLift n q k (reE G) c T₂ (pathGap q k) ε ≤ T → SErrLe (iidLawW n q (reW G) T) k ε

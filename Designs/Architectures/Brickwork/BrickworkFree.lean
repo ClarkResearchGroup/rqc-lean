@@ -2,6 +2,7 @@ import Architectures.Brickwork.NoOS
 import StrongKDesign.Middle.MixedDischarge
 import StrongKDesign.Middle.PathGapSanity
 import Architectures.Brickwork.BrickworkGapStatement
+import StrongKDesign.Middle.PathGapPos
 
 /-!
 # Strong `k`-designs from `D`-dimensional brickwork without `OneSidedSandwich` and `MiddleBrickwork`
@@ -23,7 +24,7 @@ gap of the path Hamiltonian for paths of ALL lengths `b ≥ 2`, short paths incl
 
 With `Δ = pathGap q k` (the largest admissible `Δ`, `StrongKDesign/Middle/PathGap.lean`; the supremum is attained,
 `pathGapGe_pathGap`), the only non-arithmetic hypothesis is `0 < pathGap q k` (`brickworkKDepth_pathGap`,
-`brickworkKSweeps_pathGap`). These prove the Statement Props `BrickworkKDepthGap` / `BrickworkKSweepsGap`
+`brickworkKSweeps_pathGap`). With `pathGap_pos` they prove the Props `BrickworkKDepthGap` / `BrickworkKSweepsGap`
 (`Architectures/Brickwork/BrickworkGapStatement.lean`). Any `0 < Δ ≤ pathGap q k` also works (`brickworkKDepth_of_le_pathGap`,
 `brickworkKSweeps_of_le_pathGap`), with the larger `Nmid L D q k Δ`.
 
@@ -185,14 +186,16 @@ theorem brickworkKDepth_pathGap (L D q k T M : ℕ) (σ : ℕ → Fin D × Fin 2
 /-- **`BrickworkKSweepsGap`** (`Architectures/Brickwork/BrickworkGapStatement.lean`): `brickworkKSweeps_pathGap` at `κ = 136`,
 with the minimum `kEpsL 136 ε k (etaMid L D q k)` evaluated by `kEpsL_136`. -/
 theorem brickworkKSweepsGap : BrickworkKSweepsGap := by
-  intro L D q k s M σ S ε hD hL hq hk hε0 hε1 hgap hσ hS hs
+  intro L D q k s M σ S ε hD hL hq hk hε0 hε1 hσ hS hs
+  have hgap : 0 < pathGap q k := pathGap_pos hq (by omega)
   refine brickworkKSweeps_pathGap L D q k s M σ S 136 ε hD hL hq hk le_rfl hε0 hε1 hgap hσ hS ?_
   rwa [kEpsL_136 hD hL hq hk hε0 hε1]
 
 /-- **`BrickworkKDepthGap`** (`Architectures/Brickwork/BrickworkGapStatement.lean`), the headline of `StrongKDesign`:
 `brickworkKDepth_pathGap` at `κ = 136`, with the minimum evaluated by `kEpsL_136`. -/
 theorem brickworkKDepthGap : BrickworkKDepthGap := by
-  intro L D q k T M σ S ε hD hL hq hk hε0 hε1 hgap hσ hS hT
+  intro L D q k T M σ S ε hD hL hq hk hε0 hε1 hσ hS hT
+  have hgap : 0 < pathGap q k := pathGap_pos hq (by omega)
   refine brickworkKDepth_pathGap L D q k T M σ S 136 ε hD hL hq hk le_rfl hε0 hε1 hgap hσ hS ?_
   rwa [kEpsL_136 hD hL hq hk hε0 hε1]
 
