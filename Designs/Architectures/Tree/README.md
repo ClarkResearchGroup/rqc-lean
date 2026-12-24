@@ -5,7 +5,7 @@ Four theorems, on the tree of degree `d` and height `H` with `n` sites (paper pr
 
 - `treeVoterFill` (`DesignProof.lean`): from any single active site, the voter chain fills the tree within `treeTau`
   gates with probability at least 2/5, if `d ≥ 200 (q² + 1) H log d`.
-- `strongDesignTree` (`DesignProof.lean`): hence `(treeTau + 1)(20/3 log(n/ε) + 1)` random edges give a strong 2-design.
+- `strongDesignTree` (`DesignProof.lean`): hence `(treeTau + 1)(7 log(n/ε) + 1)` random edges give a strong 2-design.
 - `treeVoterLower` (`Lower.lean`): a lower bound on the fill time. Independent of everything below except `Graph` and
   `Chain/Basic`.
 
@@ -15,7 +15,7 @@ Four theorems, on the tree of degree `d` and height `H` with `n` sites (paper pr
 
 Both design theorems use the influence and connectivity criteria of `Designs/K2/StrongDesign/CoreStatement.lean` through
 `annAdvantage_le_of_hit` (`Designs/K2/StrongDesign/Core/RandomEdgeHit.lean`). The version of `strongDesignTree` with
-`5/2` in place of `20/3`, proved by restarting the chain, is `strongDesignTreeSharp` (`Misc/Architectures/Tree/`).
+`5/2` in place of `7`, proved by restarting the chain, is `strongDesignTreeSharp` (`Misc/Architectures/Tree/`).
 
 The definitions and statements are in the five `*Statement.lean` files.
 

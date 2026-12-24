@@ -1,18 +1,21 @@
 import StrongDesign.Core.CutBoundary
+import StrongDesign.Core.InfluenceDecay
 
 /-!
 # Random edges with a hitting bound
 
 `T` independent random edges with law `w`. If `τ` gates make every site active from every other site with
-probability at least `c`, then blocks of `τ` gates have all pair influences at least `c`, and the core theorems
-`influenceBlocks` (one forward and one backward query) and `connectivityTheorem` (same direction) apply.
+probability at least `c`, then blocks of `τ` gates have all pair influences at least `c`, so the influence deficit
+decays geometrically in the number of blocks (`influence_deficit_concat_le`). The influence criterion `influenceUpper`
+then bounds one forward and one backward query. Two queries in the same direction follow from the connectivity criterion
+`connectivityTheorem` and a lower bound on the cut weights.
 
 ## Main results (namespace `StrongDesign`)
 
 * `voterInfluence_iid`: the pair influence of `T` random edges is the probability `∑_{D ∋ x} P^T({y}, D)` of the
   annealed voter chain.
 * `advantage_iid_blocks`: `T = k τ + r` gates are `k` independent blocks of `τ` gates and one block of `r` gates.
-* **`annAdvantage_le_of_hit`**: advantage at most `ε` after `T ≥ τ (4/(3c) log (n²/ε) + 1)` gates, if also
+* **`annAdvantage_le_of_hit`**: advantage at most `ε` after `T ≥ τ (4/(3c) log (2n²/ε) + 1)` gates, if also
   `T ≥ (18/m) log (n/ε)` with `m` a lower bound on every cut weight.
 -/
 
@@ -71,7 +74,7 @@ theorem annAdvantage_le_of_hit [NeZero q] (hq : 2 ≤ q) (hn : 2 ≤ n) (h0 : �
     {τ : ℕ} {c m ε : ℝ} (hτ : 0 < τ) (hc : 0 < c)
     (hhit : ∀ x y : Fin n, x ≠ y → c ≤ ∑ D, (annVoter q w ^ τ) {y} D * if x ∈ D then 1 else 0)
     (hm : 0 < m) (hcut : ∀ A : Finset (Fin n), ¬ Absorbed A → m ≤ cutW w A) (hε : 0 < ε) (hε1 : ε ≤ 1) {T : ℕ}
-    (hT : τ * (4 / (3 * c) * Real.log ((n : ℝ) ^ 2 / ε) + 1) ≤ T) (hTm : 18 / m * Real.log (n / ε) ≤ T)
+    (hT : τ * (4 / (3 * c) * Real.log (2 * (n : ℝ) ^ 2 / ε) + 1) ≤ T) (hTm : 18 / m * Real.log (n / ε) ≤ T)
     (Q₁ Q₂ : Query) (α : Type) [Fintype α] [DecidableEq α] (x : Experiment n q α) :
     annAdvantage (q := q) w T Q₁ Q₂ x ≤ ε := by
   classical
@@ -101,8 +104,9 @@ theorem annAdvantage_le_of_hit [NeZero q] (hq : 2 ≤ q) (hn : 2 ≤ n) (h0 : �
     unfold countBlocks
     rw [List.countP_append, List.countP_replicate, ite_eq_left (by simpa using hinf)]
     exact Nat.le_add_right _ _
-  have hadv : annAdvantage (q := q) w T Q₁ Q₂ x ≤ (n : ℝ) ^ 2 * (1 - c * (1 - 1 / (q : ℝ) ^ 2)) ^ k := by
-    have h := (influenceBlocks n q hq hn _ k c hc.le a ha hcount Q₁ Q₂ α x).2 hQ
+  have hadv : annAdvantage (q := q) w T Q₁ Q₂ x ≤ ((q : ℝ) ^ 2 + 1) / ((q : ℝ) ^ 2 - 1) *
+      (n * (((n : ℝ) - 1) * (1 - c * (1 - 1 / (q : ℝ) ^ 2)) ^ k)) := by
+    have h := advantage_mixed_le_of_influences hq hn _ k hc.le ha hcount Q₁ Q₂ hQ x
     rwa [hB, ← advantage_iid_blocks h0 h1 τ k (T % τ) Q₁ Q₂ x, ← hdecomp] at h
   refine hadv.trans ?_
   have hsq : 1 / (q : ℝ) ^ 2 ≤ 1 / 4 := by
@@ -116,22 +120,31 @@ theorem annAdvantage_le_of_hit [NeZero q] (hq : 2 ≤ q) (hn : 2 ≤ n) (h0 : �
   have hkT : (T : ℝ) < τ * (k + 1) := by
     have h := Nat.lt_mul_div_succ T hτ
     exact_mod_cast h
-  have hk1 : 4 / (3 * c) * Real.log ((n : ℝ) ^ 2 / ε) ≤ k := by
+  have hk1 : 4 / (3 * c) * Real.log (2 * (n : ℝ) ^ 2 / ε) ≤ k := by
     have h := lt_of_mul_lt_mul_left (hT.trans_lt hkT) hτ'.le
     linarith only [h]
-  have hk2 : Real.log ((n : ℝ) ^ 2 / ε) ≤ 3 / 4 * c * k := by
+  have hk2 : Real.log (2 * (n : ℝ) ^ 2 / ε) ≤ 3 / 4 * c * k := by
     have h := mul_le_mul_of_nonneg_left hk1 (by positivity : 0 ≤ 3 / 4 * c)
-    have e : 3 / 4 * c * (4 / (3 * c) * Real.log ((n : ℝ) ^ 2 / ε)) = Real.log ((n : ℝ) ^ 2 / ε) := by
+    have e : 3 / 4 * c * (4 / (3 * c) * Real.log (2 * (n : ℝ) ^ 2 / ε)) = Real.log (2 * (n : ℝ) ^ 2 / ε) := by
       field_simp
     linarith only [h, e]
-  have hpow : (1 - c * (1 - 1 / (q : ℝ) ^ 2)) ^ k ≤ ε / (n : ℝ) ^ 2 := by
+  have hpow : (1 - c * (1 - 1 / (q : ℝ) ^ 2)) ^ k ≤ ε / (2 * (n : ℝ) ^ 2) := by
     refine (pow_le_pow_left₀ hr0 hr1 k).trans ?_
     rw [← Real.exp_nat_mul, ← Real.le_log_iff_exp_le (by positivity)]
-    have e : Real.log (ε / (n : ℝ) ^ 2) = -Real.log ((n : ℝ) ^ 2 / ε) := by rw [← Real.log_inv, inv_div]
+    have e : Real.log (ε / (2 * (n : ℝ) ^ 2)) = -Real.log (2 * (n : ℝ) ^ 2 / ε) := by rw [← Real.log_inv, inv_div]
     rw [e]
     linarith only [hk2]
-  calc (n : ℝ) ^ 2 * (1 - c * (1 - 1 / (q : ℝ) ^ 2)) ^ k ≤ (n : ℝ) ^ 2 * (ε / (n : ℝ) ^ 2) :=
-        mul_le_mul_of_nonneg_left hpow (by positivity)
+  have hfac : ((q : ℝ) ^ 2 + 1) / ((q : ℝ) ^ 2 - 1) ≤ 2 := by
+    rw [div_le_iff₀ (by nlinarith only [hq'])]
+    nlinarith only [hq']
+  have hpow0 := pow_nonneg hr0 k
+  have hn1 : (0 : ℝ) ≤ (n : ℝ) - 1 := by
+    have : (1 : ℝ) ≤ n := by exact_mod_cast (by omega : 1 ≤ n)
+    linarith only [this]
+  calc ((q : ℝ) ^ 2 + 1) / ((q : ℝ) ^ 2 - 1) * (n * (((n : ℝ) - 1) * (1 - c * (1 - 1 / (q : ℝ) ^ 2)) ^ k))
+      ≤ 2 * (n * (n * (ε / (2 * (n : ℝ) ^ 2)))) := by
+        refine mul_le_mul hfac (mul_le_mul_of_nonneg_left ?_ hn0.le) (by positivity) two_pos.le
+        exact mul_le_mul (by linarith only) hpow hpow0 hn0.le
     _ = ε := by field_simp
 
 end StrongDesign

@@ -24,7 +24,7 @@ result goes here; constants alone do not keep a result in the main line.
 | `BrickworkGap/Staircase/` | Parts of Section 3 of arXiv 2411.13739 (staircase eigenvalue bound) | Unfinished: Lemma 17 and Theorem 19 are not assembled. `Blocks.lean` does not compile (it was never built before the move: nothing imported it) and is left out of the `Misc` umbrella |
 | `BrauerLevels/SmallQ/` | Structural and no-go results for q < t (no block-adapted basis) | Side results; the main Brauer-level theorems do not use them |
 | `BlockEquilibration/WallCost*` | Wall-cost refinement of the relative-error window bound, explicit brickwork and hypercube ratios, counterexamples on gate order | Refinement nothing downstream uses |
-| `Architectures/Tree/DesignSharp*` | `strongDesignTreeSharp`: `strongDesignTree` with `5/2` in place of `20/3` | Better constant, proved outside the core criteria |
+| `Architectures/Tree/DesignSharp*` | `strongDesignTreeSharp`: `strongDesignTree` with `5/2` in place of `7` | Better constant, proved outside the core criteria |
 | `StrongDesign/RandomEdge/PoissonHit` | `annAdvantage_le_of_poisson_hit`: a hitting time in continuous time gives a strong 2-design directly | The main line uses a fixed number of gates and the influence criterion |
 | `StrongDesign/Theorem4*` | Strong 2-design depth for g-windows (`StrongDesign.theorem4`) | Beaten by `TheoremW` / `StrongDesignBoundedDegree`.  |
 | `StrongKDesign/LargeQ{Proof,Arith}` | Strong k-designs for q ≥ 8k(k−1), forward-only or backward-only queries | Assumes an unproved relative-design hypothesis (`LargeQSandwich`) |

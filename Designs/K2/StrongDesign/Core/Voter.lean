@@ -15,6 +15,8 @@ connectivity criteria. Throughout, `Q = q²`, `p = Q/(Q+1)` and `w = 1/Q`.
   self-duality of the voter with respect to the symmetric function `(D, B) ↦ w^|D ∩ B|`.
 * `mean_concat_notAbs_le`, `mean_concat_rev_notAbs_le`: `R` independent blocks, each with all pair influences at least
   `c`, leave the voter non-absorbed with probability at most `(n - 1)(1 - c (1 - w))^R`, also in reversed order.
+* `voter_deficit_concat_le`: under the same condition the total deficit `∑_x (haarInfluence - influence(x, y))`
+  is at most `(n - 1)(1 - c (1 - w))^R`.
 * `crossesCuts_of_voterInfluence`: a block with all pair influences at least `c` crosses every cut with probability at
   least `c`.
 -/
@@ -240,12 +242,11 @@ private theorem deficit_pointwise (hq : 2 ≤ q) (hn : 2 ≤ n) (D : Finset (Fin
   rw [div_mul_eq_mul_div, div_sub' hden.ne', le_div_iff₀ hden]
   linarith
 
-private theorem list_deficit (hq : 2 ≤ q) (hn : 2 ≤ n) (S : List (Edge n)) (y : Fin n) :
-    ((q : ℝ) ^ 2 - 1) / ((q : ℝ) ^ 2 + 1) * ex q S {y} notAbs ≤
+/-- The total deficit of the influences on the start site, as an expectation over the final set. -/
+private theorem list_deficit_eq (hq : 2 ≤ q) (S : List (Edge n)) (y : Fin n) :
+    (ex q S {y} fun D => n / (1 - wq q ^ n) * (1 - wq q ^ D.card) - D.card) =
       ∑ x, (haarInfluence n q - ex q S {y} fun D => if x ∈ D then 1 else 0) := by
-  have h := ex_mono q S {y} (fun D => deficit_pointwise hq hn D)
-  rw [ex_smul, ex_sub, ex_smul, ex_sub, ex_const, ex_martingale hq, card_singleton, pow_one] at h
-  refine h.trans (le_of_eq ?_)
+  rw [ex_sub, ex_smul, ex_sub, ex_const, ex_martingale hq, card_singleton, pow_one]
   have hcard : ex q S {y} (fun D => (D.card : ℝ)) = ∑ x, ex q S {y} fun D => if x ∈ D then 1 else 0 := by
     rw [← ex_finset_sum]
     refine ex_congr q S _ fun D => ?_
@@ -255,6 +256,12 @@ private theorem list_deficit (hq : 2 ≤ q) (hn : 2 ≤ n) (S : List (Edge n)) (
     rw [div_pow, one_pow, ← pow_mul]
     ring
   rw [hcard, sum_sub_distrib, sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul, hH]
+
+private theorem list_deficit (hq : 2 ≤ q) (hn : 2 ≤ n) (S : List (Edge n)) (y : Fin n) :
+    ((q : ℝ) ^ 2 - 1) / ((q : ℝ) ^ 2 + 1) * ex q S {y} notAbs ≤
+      ∑ x, (haarInfluence n q - ex q S {y} fun D => if x ∈ D then 1 else 0) := by
+  rw [← list_deficit_eq hq, ← ex_smul]
+  exact ex_mono q S {y} fun D => deficit_pointwise hq hn D
 
 /-- **Deficit bound.** The total deficit of the influences on the start site controls non-absorption. -/
 theorem voter_deficit (hq : 2 ≤ q) (hn : 2 ≤ n) (X : RandomSchedule n) (y : Fin n) :
@@ -541,18 +548,44 @@ private theorem concat_contract (hq : 1 ≤ q) {r : ℝ} (hr : 0 ≤ r) (P : Ran
       exact mul_le_mul_of_nonneg_left
         ((B.mean_mono fun S => ex_inactive_le hq S V).trans_eq (mean_const _ _)) (pow_nonneg hr _)
 
-/-- **Block contraction.** `R` independent blocks with all pair influences at least `c`. -/
-theorem mean_concat_notAbs_le (hq : 2 ≤ q) (hn : 2 ≤ n) (Bs : List (RandomSchedule n)) (R : ℕ) {c : ℝ}
+/-- The total deficit of the influences on the start site is at most the expected number of inactive sites. -/
+private theorem voter_deficit_le_inactive (hq : 2 ≤ q) (hn : 2 ≤ n) (X : RandomSchedule n) (y : Fin n) :
+    ∑ x, (haarInfluence n q - X.voterInfluence q x y) ≤ X.mean fun S => ex q S {y} inactive := by
+  have hw0 : 0 ≤ wq q := (wq_pos hq).le
+  have hw1 : wq q < 1 := by
+    have hqR : (2 : ℝ) ≤ q := by exact_mod_cast hq
+    unfold wq
+    rw [div_lt_one (by positivity)]
+    nlinarith only [hqR]
+  have hden : 0 < 1 - wq q ^ n := sub_pos.2 (pow_lt_one₀ hw0 hw1 (by omega))
+  have hpt : ∀ D : Finset (Fin n), n / (1 - wq q ^ n) * (1 - wq q ^ D.card) - D.card ≤ inactive D := by
+    intro D
+    by_cases hD : D = ∅
+    · simp [hD, inactive]
+    have hin : inactive D = (n : ℝ) - D.card := by simp [inactive, hD]
+    have hcard : D.card ≤ n := (card_le_univ D).trans (by simp)
+    have hpow : wq q ^ n ≤ wq q ^ D.card := pow_le_pow_of_le_one hw0 hw1.le hcard
+    have h : (n : ℝ) / (1 - wq q ^ n) * (1 - wq q ^ D.card) ≤ n := by
+      rw [div_mul_eq_mul_div, div_le_iff₀ hden]
+      exact mul_le_mul_of_nonneg_left (by linarith only [hpow]) (Nat.cast_nonneg n)
+    rw [hin]
+    linarith only [h]
+  have h := X.mean_mono fun S => (list_deficit_eq hq S y).symm.le.trans (ex_mono q S {y} hpt)
+  rw [mean_sum] at h
+  refine le_of_eq_of_le (sum_congr rfl fun x _ => ?_) h
+  rw [mean_sub, mean_const]
+  rfl
+
+/-- **Block contraction** for the number of inactive sites: `R` independent blocks with all pair influences at least
+`c`. -/
+private theorem mean_concat_inactive_le (hq : 2 ≤ q) (hn : 2 ≤ n) (Bs : List (RandomSchedule n)) (R : ℕ) {c : ℝ}
     (hc : 0 ≤ c) (hR : R ≤ countBlocks (fun B => ∀ x y, x ≠ y → c ≤ B.voterInfluence q x y) Bs) (y : Fin n) :
-    (concat Bs).mean (fun S => ex q S {y} notAbs) ≤ ((n : ℝ) - 1) * (1 - c * (1 - 1 / (q : ℝ) ^ 2)) ^ R := by
+    (concat Bs).mean (fun S => ex q S {y} inactive) ≤ ((n : ℝ) - 1) * (1 - c * (1 - 1 / (q : ℝ) ^ 2)) ^ R := by
   classical
   have hq1 : 1 ≤ q := by omega
   have hqR : (2 : ℝ) ≤ q := by exact_mod_cast hq
   have hin : inactive ({y} : Finset (Fin n)) = (n : ℝ) - 1 := by simp [inactive]
   have hn1 : (0 : ℝ) ≤ (n : ℝ) - 1 := hin ▸ inactive_nonneg _
-  have h0 : (concat Bs).mean (fun S => ex q S {y} notAbs) ≤ (concat Bs).mean (fun S => ex q S {y} inactive) :=
-    (concat Bs).mean_mono fun S => ex_mono q _ _ notAbs_le_inactive
-  refine h0.trans ?_
   rcases Nat.eq_zero_or_pos R with rfl | hRpos
   · rw [pow_zero, mul_one, ← hin]
     exact concat_inactive_le hq1 Bs _
@@ -573,6 +606,20 @@ theorem mean_concat_notAbs_le (hq : 2 ≤ q) (hn : 2 ≤ n) (Bs : List (RandomSc
   refine (concat_contract hq1 hr0 _ (fun B hB V => block_contract hq1 B hB V) Bs {y}).trans ?_
   rw [hin, mul_comm]
   exact mul_le_mul_of_nonneg_left (pow_le_pow_of_le_one hr0 hr1 hR) hn1
+
+/-- **Block contraction.** `R` independent blocks with all pair influences at least `c`. -/
+theorem mean_concat_notAbs_le (hq : 2 ≤ q) (hn : 2 ≤ n) (Bs : List (RandomSchedule n)) (R : ℕ) {c : ℝ}
+    (hc : 0 ≤ c) (hR : R ≤ countBlocks (fun B => ∀ x y, x ≠ y → c ≤ B.voterInfluence q x y) Bs) (y : Fin n) :
+    (concat Bs).mean (fun S => ex q S {y} notAbs) ≤ ((n : ℝ) - 1) * (1 - c * (1 - 1 / (q : ℝ) ^ 2)) ^ R :=
+  ((concat Bs).mean_mono fun _ => ex_mono q _ _ notAbs_le_inactive).trans (mean_concat_inactive_le hq hn Bs R hc hR y)
+
+/-- **Decay of the deficit.** After `R` independent blocks with all pair influences at least `c`, the influences on the
+start site are close to their Haar values. -/
+theorem voter_deficit_concat_le (hq : 2 ≤ q) (hn : 2 ≤ n) (Bs : List (RandomSchedule n)) (R : ℕ) {c : ℝ}
+    (hc : 0 ≤ c) (hR : R ≤ countBlocks (fun B => ∀ x y, x ≠ y → c ≤ B.voterInfluence q x y) Bs) (y : Fin n) :
+    ∑ x, (haarInfluence n q - (concat Bs).voterInfluence q x y) ≤
+      ((n : ℝ) - 1) * (1 - c * (1 - 1 / (q : ℝ) ^ 2)) ^ R :=
+  (voter_deficit_le_inactive hq hn (concat Bs) y).trans (mean_concat_inactive_le hq hn Bs R hc hR y)
 
 private theorem mean_concat_append (As Cs : List (RandomSchedule n)) (f : List (Edge n) → ℝ) :
     (concat (As ++ Cs)).mean f = (concat As).mean fun S => (concat Cs).mean fun T => f (S ++ T) := by

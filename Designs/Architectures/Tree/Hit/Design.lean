@@ -144,7 +144,7 @@ theorem strongDesignTreeModerate : StrongDesignTreeModerate := by
     · exact hasCert_two hd h22
     · exact hasCert_of_lt hq h
   obtain ⟨c, hc, C, hC, a, hhit⟩ := tree_hitting_gates hq hd hcert
-  refine ⟨C * (8 / (3 * c) + 2) + 18, by positivity, a, ?_⟩
+  refine ⟨C * (4 / c + 2) + 18, by positivity, a, ?_⟩
   intro n H _ root par ht T hH ε hε hε1 T' hT' Q₁ Q₂ α _ _ x
   have hn : 2 ≤ n := T.two_le_card hd hH
   obtain ⟨N, hN, hNle, hNhit⟩ := hhit n H root par ht T hH
@@ -158,40 +158,43 @@ theorem strongDesignTreeModerate : StrongDesignTreeModerate := by
     rw [le_div_iff₀ hε]
     linarith only [hn2, hε1]
   set L := Real.log (n / ε) with hL
+  have h2L : Real.log 2 ≤ L := Real.log_le_log two_pos hnε
   have hL2 : 1 / 2 ≤ L := by
     have h1 := Real.log_two_gt_d9
-    have h2 : Real.log 2 ≤ L := Real.log_le_log two_pos hnε
     norm_num at h1
-    linarith only [h1, h2]
+    linarith only [h1, h2L]
   have hn0 : (n : ℝ) ≠ 0 := by linarith only [hn2]
   have hlogε : Real.log ε ≤ 0 := Real.log_nonpos hε.le hε1
-  have hLsq : Real.log ((n : ℝ) ^ 2 / ε) ≤ 2 * L := by
-    rw [hL, Real.log_div (pow_ne_zero 2 hn0) hε.ne', Real.log_div hn0 hε.ne', Real.log_pow]
-    push_cast
-    linarith only [hlogε]
+  have hLsq : Real.log (2 * (n : ℝ) ^ 2 / ε) ≤ 3 * L := by
+    have e : Real.log (2 * (n : ℝ) ^ 2 / ε) = Real.log 2 + 2 * L + Real.log ε := by
+      rw [hL, Real.log_div (by positivity) hε.ne', Real.log_mul two_ne_zero (pow_ne_zero 2 hn0),
+        Real.log_div hn0 hε.ne', Real.log_pow]
+      push_cast
+      ring
+    linarith only [e, h2L, hlogε]
   set X : ℝ := H * Real.log (H + 2) ^ a with hX
   have hX1 : 1 ≤ X := one_le_mul_of_one_le_of_one_le hHr (one_le_pow₀ hlog1)
   have hXn : 0 ≤ n * X * L := by positivity
-  have hTe : (C * (8 / (3 * c) + 2) + 18) * n * H * Real.log (H + 2) ^ a * L =
-      C * (8 / (3 * c) + 2) * (n * X * L) + 18 * (n * X * L) := by
+  have hTe : (C * (4 / c + 2) + 18) * n * H * Real.log (H + 2) ^ a * L =
+      C * (4 / c + 2) * (n * X * L) + 18 * (n * X * L) := by
     rw [hX]
     ring
   rw [hTe] at hT'
-  have hCc : 0 ≤ C * (8 / (3 * c) + 2) * (n * X * L) := mul_nonneg (by positivity) hXn
+  have hCc : 0 ≤ C * (4 / c + 2) * (n * X * L) := mul_nonneg (by positivity) hXn
   refine annAdvantage_le_of_hit hq hn (fun e => treeW_nonneg e) (T.sum_treeW hn) hN hc (fun x y _ => hNhit x y)
     (one_div_pos.2 hn1) (fun A hA => T.le_cutW_treeW hA) hε hε1 (le_trans ?_ hT') (le_trans ?_ hT') Q₁ Q₂ α x
-  · have h1 : 4 / (3 * c) * Real.log ((n : ℝ) ^ 2 / ε) + 1 ≤ (8 / (3 * c) + 2) * L := by
+  · have h1 : 4 / (3 * c) * Real.log (2 * (n : ℝ) ^ 2 / ε) + 1 ≤ (4 / c + 2) * L := by
       have h2 := mul_le_mul_of_nonneg_left hLsq (by positivity : 0 ≤ 4 / (3 * c))
-      have h3 : 4 / (3 * c) * (2 * L) = 8 / (3 * c) * L := by ring
+      have h3 : 4 / (3 * c) * (3 * L) = 4 / c * L := by field_simp
       linarith only [h2, h3, hL2]
     have hN' : (N : ℝ) ≤ C * (n * X) := by
       refine hNle.trans_eq ?_
       rw [hX]
       ring
-    calc (N : ℝ) * (4 / (3 * c) * Real.log ((n : ℝ) ^ 2 / ε) + 1) ≤ N * ((8 / (3 * c) + 2) * L) :=
+    calc (N : ℝ) * (4 / (3 * c) * Real.log (2 * (n : ℝ) ^ 2 / ε) + 1) ≤ N * ((4 / c + 2) * L) :=
           mul_le_mul_of_nonneg_left h1 (Nat.cast_nonneg N)
-      _ ≤ C * (n * X) * ((8 / (3 * c) + 2) * L) := mul_le_mul_of_nonneg_right hN' (by positivity)
-      _ = C * (8 / (3 * c) + 2) * (n * X * L) := by ring
+      _ ≤ C * (n * X) * ((4 / c + 2) * L) := mul_le_mul_of_nonneg_right hN' (by positivity)
+      _ = C * (4 / c + 2) * (n * X * L) := by ring
       _ ≤ _ := by linarith only [hXn]
   · rw [div_div_eq_mul_div, div_one]
     have h1 : (n : ℝ) - 1 ≤ n * X := by nlinarith only [hX1, hn2]
