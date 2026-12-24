@@ -7,7 +7,7 @@ This file imports **only** `ExactEntropy/Statement.lean` (which imports only Mat
 conventions: `pathMeasure`, the walk entropy `S B t`, `ε B = maxᵢ |cᵢ|` (`cᵢ` the eigenvalues of
 `Bᴴ B − 1`) and `κ B = d p₂/(d²−1)`.  The variance of `S_t` under the path measure is written out.
 
-Theorem B′ of `writeups/variance/route2_note.tex` in the form of `route2_alt.tex`, Theorem `final`
+Theorem B′ of the route-2 note in the form of `route2_alt.tex`, Theorem `final`
 (Lean constant `3` in place of `2.8`, and `4.5 Ḡ_d ≤ 0.667 log² d + 1.56 log d + 4.6`).  Compared with
 `TheoremVar2Final` the prefactor `θτ = d²ε²t/(d²−1)` is replaced by `τ` and there is no dependence
 on the spectrum of `C` beyond `p₂` and `ε`.  No assumption `p₂ > 0` or `t ≥ 1` is needed.

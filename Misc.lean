@@ -74,6 +74,14 @@ import Misc.Architectures.Sweeps.RowsSharp
 import Misc.Architectures.Sweeps.RowsSharpStatement
 import Misc.Architectures.Tree.DesignSharp
 import Misc.Architectures.Tree.DesignSharpStatement
+import Misc.BlockEquilibration.BrickworkCircuitStatement
+import Misc.BlockEquilibration.BrickworkLower.Layer
+import Misc.BlockEquilibration.BrickworkLower.Main
+import Misc.BlockEquilibration.BrickworkLower.Modes
+import Misc.BlockEquilibration.BrickworkLower.Rayleigh
+import Misc.BlockEquilibration.BrickworkLowerStatement
+import Misc.BlockEquilibration.Quantum.BrickworkCircuit
+import Misc.BlockEquilibration.Quantum.BrickworkLower
 import Misc.BlockEquilibration.RandomEdge.Depth
 import Misc.BlockEquilibration.RandomEdgeStatement
 import Misc.BlockEquilibration.WallCost.Basic
