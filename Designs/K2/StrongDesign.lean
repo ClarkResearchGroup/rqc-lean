@@ -7,6 +7,7 @@ import StrongDesign.RandomEdge.HitStatement
 import StrongDesign.RandomEdge.Local.BlockStep
 import StrongDesign.RandomEdge.Local.Defs
 import StrongDesign.RandomEdge.Local.Poisson
+import StrongDesign.RandomEdge.Local.PoissonFixed
 import StrongDesign.RandomEdge.Local.Resolvent
 import StrongDesign.RandomEdge.Local.Semigroup
 import StrongDesign.RandomEdge.Local.Star
@@ -28,9 +29,11 @@ import StrongDesign.Coins
 import StrongDesign.Core.Basic
 import StrongDesign.Core.BlockProof
 import StrongDesign.Core.Conflicts
+import StrongDesign.Core.CutBoundary
 import StrongDesign.Core.MixedLower
 import StrongDesign.Core.OperatorInfluence
 import StrongDesign.Core.Proof
+import StrongDesign.Core.RandomEdgeHit
 import StrongDesign.Core.SameKernel
 import StrongDesign.Core.SameValue
 import StrongDesign.Core.Tail

@@ -50,6 +50,8 @@ import Misc.Architectures.Sweeps.Headline
 import Misc.Architectures.Sweeps.HeadlineStatement
 import Misc.Architectures.Sweeps.RowsSharp
 import Misc.Architectures.Sweeps.RowsSharpStatement
+import Misc.Architectures.Tree.DesignSharp
+import Misc.Architectures.Tree.DesignSharpStatement
 import Misc.BlockEquilibration.RandomEdge.Depth
 import Misc.BlockEquilibration.RandomEdgeStatement
 import Misc.BlockEquilibration.WallCost.Basic
@@ -151,6 +153,7 @@ import Misc.StrongDesign.MeasurableStatement
 import Misc.StrongDesign.ProofMeasurable
 import Misc.StrongDesign.ProofRandomStrong
 import Misc.StrongDesign.PropR
+import Misc.StrongDesign.RandomEdge.PoissonHit
 import Misc.StrongDesign.RandomEdgeStatement
 import Misc.StrongDesign.RandomStrongStatement
 import Misc.StrongDesign.Theorem4
