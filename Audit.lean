@@ -853,6 +853,36 @@ carry a `#print axioms` line in its own file, plus the PcgLean headline theorems
 #print axioms StrongDesign.strongDesignExpansion
 #print axioms StrongDesign.strongDesignHypercube
 #print axioms StrongDesign.lightconeLowerBound
+-- influence and connectivity criteria (statements in StrongDesign/CoreStatement.lean)
+#print axioms StrongDesign.influenceIndependent
+#print axioms StrongDesign.influenceUpper
+#print axioms StrongDesign.influenceLower
+#print axioms StrongDesign.influenceLowerSet
+#print axioms StrongDesign.connectivityTheorem
+#print axioms StrongDesign.connectivityWindows
+#print axioms StrongDesign.influenceBlocks
+-- independent random blocks (statements in StrongDesign/BlockStatement.lean)
+#print axioms StrongDesign.blockCriterion
+#print axioms StrongDesign.blockCriterionTypical
+#print axioms StrongDesign.wallBlocks
+#print axioms StrongDesign.sweepBoundary
+#print axioms StrongDesign.randomEdgeBoundary
+#print axioms StrongDesign.influenceAmplification
+#print axioms StrongDesign.treeDesignLower
+-- explicit 2-designs per architecture (statements in Architectures/TwoDesignStatement.lean)
+#print axioms StrongDesign.twoDesignExpansion
+#print axioms StrongDesign.twoDesignAllToAll
+#print axioms StrongDesign.twoDesignStar
+#print axioms StrongDesign.twoDesignTypical
+#print axioms StrongDesign.twoDesignTypicalAllToAll
+#print axioms StrongDesign.twoDesignExpanderSweeps
+#print axioms StrongDesign.twoDesignBrickworkWindows
+#print axioms StrongDesign.twoDesignBrickwork
+#print axioms StrongDesign.twoDesignBrickworkLine
+#print axioms StrongDesign.twoDesignHypercube
+#print axioms StrongDesign.twoDesignMatchings
+#print axioms StrongDesign.twoDesignWeak
+#print axioms StrongDesign.twoDesignWeakTree
 #print axioms StrongDesign.lightconeExperiment
 #print axioms StrongDesign.lightconeGraph
 #print axioms StrongDesign.lightconeGrid

@@ -264,7 +264,7 @@ private def clW (D : List (Fin n × Fin n)) (ω : Fin D.length → Bool) (σ τ 
   clusterW (connS (edgeAt D id) ω) (zeta (labels D id) σ τ)
 
 /-- The part of `Z_d(σ, τ)` with a single cluster. -/
-private def Zeq (η : ℝ) (D : List (Fin n × Fin n)) (σ τ : Config n) : ℝ :=
+def Zeq (η : ℝ) (D : List (Fin n × Fin n)) (σ τ : Config n) : ℝ :=
   ∑ ω, bondWeight η ω * (if clusterCount D ω = 1 then clW D ω σ τ else 0)
 
 private theorem bondWeight_nonneg {m : ℕ} {η : ℝ} (h0 : 0 < η) (h1 : η < 1)
@@ -283,7 +283,7 @@ private theorem ZFun_eq (η : ℝ) (D : List (Fin n × Fin n)) (σ τ : Config n
   refine Finset.sum_congr rfl fun T _ => ?_
   congr 1
 
-private theorem Zeq_le {η : ℝ} (h0 : 0 < η) (h1 : η < 1) (D : List (Fin n × Fin n))
+theorem Zeq_le {η : ℝ} (h0 : 0 < η) (h1 : η < 1) (D : List (Fin n × Fin n))
     (σ τ : Config n) : Zeq η D σ τ ≤ ZFun η D σ τ := by
   rw [ZFun_eq]
   refine Finset.sum_le_sum fun ω _ => mul_le_mul_of_nonneg_left ?_ (bondWeight_nonneg h0 h1 ω)
@@ -291,7 +291,7 @@ private theorem Zeq_le {η : ℝ} (h0 : 0 < η) (h1 : η < 1) (D : List (Fin n �
   · exact le_rfl
   · exact clW_nonneg D ω σ τ
 
-private theorem le_Zeq {q : ℝ} (hn : 2 ≤ n) (hq : 1 < q) {δ : ℝ} {D : List (Fin n × Fin n)}
+theorem le_Zeq {q : ℝ} (hn : 2 ≤ n) (hq : 1 < q) {δ : ℝ} {D : List (Fin n × Fin n)}
     (hF : Fval (theta q) D (⊥ : Setoid (Fin n)) ≤ δ) (σ τ : Config n) :
     (1 - δ) * ZFun (eta q) D σ τ ≤ Zeq (eta q) D σ τ := by
   have hη0 := eta_pos hq
@@ -372,7 +372,7 @@ private theorem clW_parity {D : List (Fin n × Fin n)} {ω : Fin D.length → Bo
       simp [charF]
   · rfl
 
-private theorem Zeq_parity (η : ℝ) (D : List (Fin n × Fin n)) {σ σ' : Config n}
+theorem Zeq_parity (η : ℝ) (D : List (Fin n × Fin n)) {σ σ' : Config n}
     (hp : parity σ = parity σ') (τ : Config n) : Zeq η D σ τ = Zeq η D σ' τ := by
   unfold Zeq
   refine Finset.sum_congr rfl fun ω _ => ?_
