@@ -1,3 +1,4 @@
+import StrongDesign.Core.CutBoundary
 import StrongDesign.RandomEdge.ProofVol
 import StrongKDesign.RandomEdge.Exp.Base
 
@@ -16,6 +17,8 @@ uniform weight: the four `Bridge2` arguments only rewrite the outcome probabilit
 
 * `k2_iidLawW`: for `T ≥ ⌈max (randMixedTime n q ĉ ε) (randSameTime n q ĉ ε)⌉₊`, `s_2(iidLawW n q w T) ≤ ε` and
   the `(1,1)` sector of `iidLawW n q w T` has error at most `ε`.
+* `k2_iidLawW_min`: the same after `T ≥ (34/c) log (2n/ε)` gates if every non-absorbed `A` has
+  `c min(|A|, n − |A|) ≤ cutW w A` (`StrongDesign.annAdvantage_le_of_cutW_min`).
 * `k2_iidLawW_deg`: the same for `w` sampling the edges of a connected graph of maximum degree `d < q² + 1`, from
   the threshold of `StrongDesignRandomEdgeVol` with the volume bound `Ω = omegaDeg λ d` of `omegaDegree` (no sparsest
   cut).
@@ -77,6 +80,21 @@ theorem k2_iidLawW (hq : 2 ≤ q) (hn : 2 ≤ n) {w : Edge n → ℝ} (hw0 : ∀
     exact strongDesignRandomEdgeMeas n q w chat ε hq hn hw0 hw1 hc hcut h0 h1 T
       (le_trans (le_max_left _ _) (le_trans hce hT0)) (le_trans (le_max_right _ _) (le_trans hce hT0))
       Q₁ Q₂ α κ Ω c
+  exact ⟨k2w_sErrLe_two (unitarySupp_iidLawW w T) hm, k2w_parErrLe11 hm⟩
+
+/-- **The case `k = 2` from the cut weights.** If `c min(|A|, n − |A|) ≤ cutW w A` on every non-absorbed `A`,
+`c > 0`, then after `T ≥ (34/c) log (2n/ε)` gates the law has strong 2-error at most `ε` and `(1,1)`-sector error at
+most `ε`. -/
+theorem k2_iidLawW_min (hq : 2 ≤ q) (hn : 2 ≤ n) {w : Edge n → ℝ} (hw0 : ∀ e, 0 ≤ w e) (hw1 : ∑ e, w e = 1)
+    {c : ℝ} (hc : 0 < c)
+    (hcut : ∀ A : Finset (Fin n), ¬ Absorbed A → c * (min A.card (n - A.card) : ℕ) ≤ cutW w A)
+    {ε : ℝ} (h0 : 0 < ε) (h1 : ε ≤ 1) {T : ℕ} (hT : 34 / c * Real.log (2 * n / ε) ≤ T) :
+    SErrLe (iidLawW n q w T) 2 ε ∧ ParErrLe (iidLawW n q w T) 1 1 ε := by
+  have : NeZero q := ⟨by omega⟩
+  have hm : K2wMeasErrLe (iidLawW n q w T) ε := by
+    intro Q₁ Q₂ α κ Ω _ _ _ _ _ c'
+    exact annMeasErr_le_of_annAdvantage w T Q₁ Q₂
+      (fun α _ _ x => annAdvantage_le_of_cutW_min hq hn w hw0 hw1 hc hcut h0 h1 T hT Q₁ Q₂ x) c'
   exact ⟨k2w_sErrLe_two (unitarySupp_iidLawW w T) hm, k2w_parErrLe11 hm⟩
 
 /-- **The case `k = 2` for i.i.d. gates on the edges of a bounded-degree graph.** If `w` samples the edges of a

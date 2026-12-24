@@ -2,7 +2,6 @@ import Architectures.Sweeps.DiamStatement
 import Architectures.Tree.GraphStatement
 import StrongDesign.Brickwork.GridDStatement
 import StrongDesign.ExpanderDefs
-import Architectures.Sweeps.ProfileStatement
 import StrongKDesign.SweepStatement
 
 /-!
@@ -18,7 +17,6 @@ constant `C` does not depend on `k`, `n` or `ε`.
 * `RowPathCycle`: `∆ ≤ 2` (paths and cycles), `R ≥ C (n + A)`;
 * `RowTree`: `∆ ≤ q² + 1` and every site within distance `H` of a root (trees of height `H`), `R ≥ C (H + A)`;
 * `RowDaryTree`: the complete `b`-ary tree, `2 ≤ b ≤ q²`, `R ≥ C A`;
-* `RowExpanderW`: edge expansion `≥ h` gives `W_G ≤ (2∆ − 1)(1 + log n) / h`;
 * `RowExpander`: edge expansion `≥ h`, any degree bound `∆`, `R ≥ C A`;
 * `RowGrid`: `D`-dimensional brickwork on `L^D` sites, `s ≥ C (L + A)` periods of `2D` layers.
 -/
@@ -71,11 +69,6 @@ def RowDaryTree : Prop :=
       IsDaryTree b H root par ht → 2 ≤ k → 2 ≤ n → 0 < ε → ε ≤ 1 → LayeredSweep (daryGraph root par) χ B₀ →
       HasWindows S 1 (Tiled R (fun B => B = B₀)) →
       C * rowA k n ε ≤ R → SErrLe (lawAvg (q := q) S) k ε
-
-/-- Edge expansion bounds the matching profile weight. -/
-def RowExpanderW : Prop :=
-  ∀ (n Δ : ℕ) (h : ℝ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj], 1 ≤ Δ → 0 < h → (∀ v, G.degree v ≤ Δ) →
-    EdgeExpansionGe G h → profileW G ≤ (2 * (Δ : ℝ) - 1) * (1 + Real.log n) / h
 
 /-- **Bounded-degree expanders.** -/
 def RowExpander : Prop :=

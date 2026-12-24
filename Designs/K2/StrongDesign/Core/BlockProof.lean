@@ -14,7 +14,7 @@ Proofs of the statements of `StrongDesign/BlockStatement.lean`.
 * `blockCriterion`, `blockCriterionTypical`: the criterion for independent random blocks, for the random circuit and for
   one sampled schedule.
 * `wallBlocks`, `sweepBoundary`, `randomEdgeBoundary`: the special cases.
-* `influenceAmplification`: small mixed advantage `1/2` amplifies to a strong 2-design.
+* `influenceTime`: the 2-design time is the time in which a local operator spreads to every site, up to a logarithm.
 -/
 
 open Finset
@@ -349,44 +349,78 @@ theorem randomEdgeBoundary : RandomEdgeBoundary := by
     rw [h3, ← h4]
     exact h2
 
-/-! ## Amplification -/
+/-! ## The spreading time -/
 
-/-- Proof of `InfluenceAmplification`. -/
-theorem influenceAmplification : InfluenceAmplification := by
-  intro n q _ hq hn X P₁ P₂ hP hX ε R hε hR Q₁ Q₂ α _ _ x
+/-- `R` copies of `τ` copies of a block are `R τ` copies. -/
+theorem mean_concat_replicate (B : RandomSchedule n) (τ R : ℕ) (f : List (Edge n) → ℝ) :
+    (concat (List.replicate R (concat (List.replicate τ B)))).mean f = (concat (List.replicate (R * τ) B)).mean f := by
+  induction R generalizing f with
+  | zero => simp
+  | succ R ih =>
+    rw [List.replicate_succ, show (R + 1) * τ = τ + R * τ by ring, List.replicate_add, mean_concat_append]
+    change ((concat (List.replicate τ B)).append _).mean f = _
+    rw [mean_append]
+    exact congrArg _ (funext fun S => ih _)
+
+/-- The Haar influence is at least `3/4`. -/
+theorem haar_ge (hq : 2 ≤ q) (hn : 2 ≤ n) : 3 / 4 ≤ haarInfluence n q := by
   have hq' : (2 : ℝ) ≤ q := by exact_mod_cast hq
+  have h1 : 1 / (q : ℝ) ^ 2 ≤ 1 / 4 := one_div_le_one_div_of_le (by norm_num) (by nlinarith only [hq'])
+  have h2 : 1 / (q : ℝ) ^ (2 * n) < 1 := by
+    rw [div_lt_one (by positivity)]
+    exact one_lt_pow₀ (by linarith only [hq']) (by omega)
+  have h3 : 0 < 1 / (q : ℝ) ^ (2 * n) := by positivity
+  unfold haarInfluence
+  rw [le_div_iff₀ (by linarith only [h2])]
+  linarith only [h1, h3]
+
+/-- Proof of `InfluenceTime`. -/
+theorem influenceTime : InfluenceTime := by
+  intro n q _ hq hn B a τ ha hτ
   have hn' : (2 : ℝ) ≤ n := by exact_mod_cast hn
-  obtain ⟨a, ha, -⟩ := influence_lower_set (n := n) hq (by omega)
-  have hh : 3 / 4 ≤ haarInfluence n q := by
-    have h1 : 1 / (q : ℝ) ^ 2 ≤ 1 / 4 := one_div_le_one_div_of_le (by norm_num) (by nlinarith only [hq'])
-    have h2 : 1 / (q : ℝ) ^ (2 * n) < 1 := by
-      rw [div_lt_one (by positivity)]
-      exact one_lt_pow₀ (by linarith only [hq']) (by omega)
-    have h3 : 0 < 1 / (q : ℝ) ^ (2 * n) := by positivity
-    unfold haarInfluence
-    rw [le_div_iff₀ (by linarith only [h2])]
-    linarith only [h1, h3]
-  have hinf : X.Influences (1 / 4) a := by
-    intro u v _
-    obtain ⟨y, hy⟩ := influenceLower n q hq hn X a ha P₁ P₂ hP u v
-    linarith only [hy, hX y, hh]
-  have hcount : R ≤ countBlocks (RandomSchedule.Influences (1 / 4) a) (List.replicate R X) := by
-    classical
-    unfold countBlocks
-    rw [List.countP_replicate, ite_eq_left (by simpa using hinf)]
-  refine (influenceBlocks n q hq hn _ R (1 / 4) (by norm_num) a ha hcount Q₁ Q₂ α x).1.trans ?_
-  obtain ⟨r0, r1⟩ := same_rate hq
-  set r := ((q : ℝ) - 1) ^ 2 / (2 * ((q : ℝ) + 1) ^ 2)
-  have hb : 0 ≤ 1 - 1 / 4 * r := by linarith only [r1]
-  have hpow : (1 - 1 / 4 * r) ^ R ≤ ε / (n : ℝ) ^ 2 := by
-    refine (pow_le_pow_left₀ hb (Real.one_sub_le_exp_neg (1 / 4 * r)) R).trans ?_
-    rw [← Real.exp_nat_mul, ← Real.le_log_iff_exp_le (by positivity)]
-    have h1 : Real.log (ε / (n : ℝ) ^ 2) = -Real.log ((n : ℝ) ^ 2 / ε) := by rw [← Real.log_inv, inv_div]
-    have h2 : (R : ℝ) * (1 / 18) ≤ R * r := mul_le_mul_of_nonneg_left r0 (Nat.cast_nonneg R)
-    rw [h1]
-    linarith only [h2, hR]
-  calc (n : ℝ) ^ 2 * (1 - 1 / 4 * r) ^ R ≤ (n : ℝ) ^ 2 * (ε / (n : ℝ) ^ 2) :=
-        mul_le_mul_of_nonneg_left hpow (by positivity)
-    _ = ε := by field_simp
+  refine ⟨fun P₁ P₂ hP h u v _ => ?_, fun h ε T hε hε1 hT Q₁ Q₂ α _ _ x => ?_⟩
+  · obtain ⟨y, hy⟩ := influenceLower n q hq hn _ a ha P₁ P₂ hP u v
+    linarith only [hy, h y, haar_ge hq hn]
+  · set X := concat (List.replicate τ B)
+    set R := T / τ
+    set Bs := List.replicate R X ++ [concat (List.replicate (T % τ) B)] with hBs
+    have hmean : ∀ f, (concat (List.replicate T B)).mean f = (concat Bs).mean f := by
+      intro f
+      have e : T = R * τ + T % τ := by rw [mul_comm]; exact (Nat.div_add_mod T τ).symm
+      conv_lhs => rw [e, List.replicate_add, mean_concat_append, ← mean_concat_replicate]
+      rw [hBs, mean_concat_append]
+      refine congrArg _ (funext fun S => ?_)
+      change _ = ((concat (List.replicate (T % τ) B)).append (concat [])).mean _
+      rw [mean_append]
+      simp only [mean_concat_nil, List.append_nil]
+    have hadv : (concat (List.replicate T B)).advantage Q₁ Q₂ x = (concat Bs).advantage Q₁ Q₂ x := by
+      unfold RandomSchedule.advantage
+      rw [hmean]
+    have hcount : R ≤ countBlocks (RandomSchedule.Influences (1 / 4) a) Bs := by
+      classical
+      unfold countBlocks
+      rw [hBs, List.countP_append, List.countP_replicate, ite_eq_left (by simpa using h)]
+      exact Nat.le_add_right _ _
+    have hR : 72 * Real.log (n ^ 2 / ε) ≤ R := by
+      have h1 : T < τ * (R + 1) := Nat.lt_mul_div_succ T (by omega)
+      have h2 : (T : ℝ) < τ * ((R : ℝ) + 1) := by exact_mod_cast h1
+      have h3 : (0 : ℝ) < τ := by exact_mod_cast hτ
+      have := lt_of_mul_lt_mul_left (hT.trans_lt h2) h3.le
+      linarith only [this]
+    rw [hadv]
+    refine (influenceBlocks n q hq hn _ R (1 / 4) (by norm_num) a ha hcount Q₁ Q₂ α x).1.trans ?_
+    obtain ⟨r0, r1⟩ := same_rate hq
+    set r := ((q : ℝ) - 1) ^ 2 / (2 * ((q : ℝ) + 1) ^ 2)
+    have hb : 0 ≤ 1 - 1 / 4 * r := by linarith only [r1]
+    have hpow : (1 - 1 / 4 * r) ^ R ≤ ε / (n : ℝ) ^ 2 := by
+      refine (pow_le_pow_left₀ hb (Real.one_sub_le_exp_neg (1 / 4 * r)) R).trans ?_
+      rw [← Real.exp_nat_mul, ← Real.le_log_iff_exp_le (by positivity)]
+      have h1 : Real.log (ε / (n : ℝ) ^ 2) = -Real.log ((n : ℝ) ^ 2 / ε) := by rw [← Real.log_inv, inv_div]
+      have h2 : (R : ℝ) * (1 / 18) ≤ R * r := mul_le_mul_of_nonneg_left r0 (Nat.cast_nonneg R)
+      rw [h1]
+      linarith only [h2, hR]
+    calc (n : ℝ) ^ 2 * (1 - 1 / 4 * r) ^ R ≤ (n : ℝ) ^ 2 * (ε / (n : ℝ) ^ 2) :=
+          mul_le_mul_of_nonneg_left hpow (by positivity)
+      _ = ε := by field_simp
 
 end StrongDesign

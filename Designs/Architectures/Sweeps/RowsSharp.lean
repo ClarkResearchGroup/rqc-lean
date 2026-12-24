@@ -11,8 +11,7 @@ Proofs of the statements of `Sweeps/RowsSharpStatement.lean`, from `periodicDesi
 
 ## Main results
 
-* **`rowDiam`**, **`rowPathCycle`**, **`rowTree`**, **`rowDaryTree`**, **`rowExpander`**, **`rowGrid`**;
-* `rowExpanderW`: `W_G ≤ (2∆ − 1)(1 + log n) / h` on a graph with edge expansion `≥ h`.
+* **`rowDiam`**, **`rowPathCycle`**, **`rowTree`**, **`rowDaryTree`**, **`rowExpander`**, **`rowGrid`**.
 -/
 
 noncomputable section
@@ -185,131 +184,24 @@ theorem rowDaryTree : RowDaryTree := by
 
 /-! ## Expanders -/
 
-/-- On a graph of maximum degree `∆`, a largest crossing matching has a `1/(2∆ − 1)` fraction of the cut edges. -/
-theorem card_cut_le_crossMatch {n Δ : ℕ} {G : SimpleGraph (Fin n)} [DecidableRel G.Adj] (hΔ : 1 ≤ Δ)
-    (hdeg : ∀ v, G.degree v ≤ Δ) (A : Finset (Fin n)) :
-    ((A ×ˢ Aᶜ).filter fun x => G.Adj x.1 x.2).card ≤ (2 * Δ - 1) * crossMatch G A := by
-  classical
-  obtain ⟨M, hM, hcard⟩ := exists_crossMatching G A
-  set E := (A ×ˢ Aᶜ).filter fun x => G.Adj x.1 x.2 with hE
-  have memE : ∀ x : Fin n × Fin n, x ∈ E ↔ x.1 ∈ A ∧ x.2 ∉ A ∧ G.Adj x.1 x.2 := fun x => by
-    rw [hE, Finset.mem_filter, Finset.mem_product, Finset.mem_compl, and_assoc]
-  -- every cut edge meets the matching
-  have hmax : ∀ e ∈ E, ∃ m ∈ M, e.1 = m.1 ∨ e.2 = m.2 := by
-    intro e he
-    by_contra hne
-    push Not at hne
-    have heM : e ∉ M := fun h => (hne e h).1 rfl
-    have hins : IsCrossMatching G A (insert e M) := by
-      refine ⟨fun m hm => ?_, fun m hm m' hm' h => ?_⟩
-      · rcases Finset.mem_insert.1 hm with rfl | hm
-        · exact (memE _).1 he
-        · exact hM.1 m hm
-      · rcases Finset.mem_insert.1 hm with h1 | h1 <;> rcases Finset.mem_insert.1 hm' with h2 | h2
-        · rw [h1, h2]
-        · rw [h1] at h
-          exact absurd h (not_or.2 (hne m' h2))
-        · rw [h2] at h
-          exact absurd (h.imp Eq.symm Eq.symm) (not_or.2 (hne m h1))
-        · exact hM.2 m h1 m' h2 h
-    have h := card_le_crossMatch hins
-    rw [Finset.card_insert_of_notMem heM] at h
-    omega
-  -- each edge of the matching meets at most `2∆ − 1` cut edges
-  have hfib : ∀ m ∈ M, (E.filter fun e => e.1 = m.1 ∨ e.2 = m.2).card ≤ 2 * Δ - 1 := by
-    intro m hm
-    have hmE : m ∈ E := (memE _).2 (hM.1 m hm)
-    have h1 : (E.filter fun e => e.1 = m.1).card ≤ Δ := by
-      refine le_trans (Finset.card_le_card_of_injOn (t := G.neighborFinset m.1) Prod.snd (fun e he => ?_)
-        (fun a ha c hc h => ?_)) (by rw [SimpleGraph.card_neighborFinset_eq_degree]; exact hdeg _)
-      · have he' := Finset.mem_filter.1 he
-        rw [Finset.mem_coe, SimpleGraph.mem_neighborFinset, ← he'.2]
-        exact ((memE _).1 he'.1).2.2
-      · have ha' := (Finset.mem_filter.1 ha).2
-        have hc' := (Finset.mem_filter.1 hc).2
-        exact Prod.ext (ha'.trans hc'.symm) h
-    have h2 : (E.filter fun e => e.2 = m.2).card ≤ Δ := by
-      refine le_trans (Finset.card_le_card_of_injOn (t := G.neighborFinset m.2) Prod.fst (fun e he => ?_)
-        (fun a ha c hc h => ?_)) (by rw [SimpleGraph.card_neighborFinset_eq_degree]; exact hdeg _)
-      · have he' := Finset.mem_filter.1 he
-        rw [Finset.mem_coe, SimpleGraph.mem_neighborFinset, ← he'.2]
-        exact ((memE _).1 he'.1).2.2.symm
-      · have ha' := (Finset.mem_filter.1 ha).2
-        have hc' := (Finset.mem_filter.1 hc).2
-        exact Prod.ext h (ha'.trans hc'.symm)
-    have hint : 0 < ((E.filter fun e => e.1 = m.1) ∩ E.filter fun e => e.2 = m.2).card :=
-      Finset.card_pos.2 ⟨m, Finset.mem_inter.2 ⟨Finset.mem_filter.2 ⟨hmE, rfl⟩, Finset.mem_filter.2 ⟨hmE, rfl⟩⟩⟩
-    have h := Finset.card_union_add_card_inter (E.filter fun e => e.1 = m.1) (E.filter fun e => e.2 = m.2)
-    rw [Finset.filter_or]
-    omega
-  have hcover : E ⊆ M.biUnion fun m => E.filter fun e => e.1 = m.1 ∨ e.2 = m.2 := fun e he => by
-    obtain ⟨m, hm, h⟩ := hmax e he
-    exact Finset.mem_biUnion.2 ⟨m, hm, Finset.mem_filter.2 ⟨he, h⟩⟩
-  refine (Finset.card_le_card hcover).trans (Finset.card_biUnion_le.trans ?_)
-  refine (Finset.sum_le_sum hfib).trans (le_of_eq ?_)
-  rw [Finset.sum_const, smul_eq_mul, hcard, mul_comm]
-
-/-- **`RowExpanderW` holds.** -/
-theorem rowExpanderW : RowExpanderW := by
-  intro n Δ h G _ hΔ hh hdeg hexp
-  have hΔ' : (1 : ℝ) ≤ Δ := by exact_mod_cast hΔ
-  have hd : 0 < 2 * (Δ : ℝ) - 1 := by linarith
-  have hcross : ∀ A : Finset (Fin n),
-      h / (2 * Δ - 1) * (min A.card (n - A.card) : ℕ) ≤ crossMatch G A := by
-    intro A
-    have hcut : h * (min A.card (n - A.card) : ℕ) ≤ (((A ×ˢ Aᶜ).filter fun x => G.Adj x.1 x.2).card : ℝ) := by
-      have hAn : A.card ≤ n := (Finset.card_le_univ A).trans_eq (Fintype.card_fin n)
-      rcases Nat.eq_zero_or_pos (min A.card (n - A.card)) with h0 | h0
-      · rw [h0]
-        simp
-      have hcompl : Aᶜ.card = n - A.card := by rw [Finset.card_compl, Fintype.card_fin]
-      rcases Nat.le_total (2 * A.card) n with h2 | h2
-      · rw [show min A.card (n - A.card) = A.card by omega]
-        exact hexp A (by omega) h2
-      · rw [show min A.card (n - A.card) = Aᶜ.card by omega]
-        refine (hexp Aᶜ (by omega) (by omega)).trans (Nat.cast_le.2 ?_)
-        refine Finset.card_le_card_of_injOn Prod.swap (fun x hx => ?_) (Prod.swap_injective.injOn)
-        rw [Finset.mem_coe, Finset.mem_filter, Finset.mem_product, compl_compl] at hx
-        rw [Finset.mem_coe, Finset.mem_filter, Finset.mem_product]
-        exact ⟨⟨hx.1.2, hx.1.1⟩, hx.2.symm⟩
-    have hm : (((A ×ˢ Aᶜ).filter fun x => G.Adj x.1 x.2).card : ℝ) ≤ (2 * Δ - 1) * crossMatch G A := by
-      have h' := Nat.cast_le (α := ℝ) |>.2 (card_cut_le_crossMatch hΔ hdeg A)
-      rw [Nat.cast_mul, Nat.cast_sub (by omega)] at h'
-      simpa using h'
-    rw [div_mul_eq_mul_div, div_le_iff₀ hd, mul_comm (crossMatch G A : ℝ)]
-    exact hcut.trans hm
-  refine (profileWLog n G (h / (2 * Δ - 1)) (div_pos hh hd) hcross).trans (le_of_eq ?_)
-  rw [div_div_eq_mul_div, mul_comm]
-
 /-- **`RowExpander` holds.** -/
 theorem rowExpander : RowExpander := by
   intro q Δ h hq hh
   obtain ⟨C, hC, H⟩ := periodicProfileDesign q Δ hq
-  set c : ℝ := 256 / 3 * (2 * (2 * Δ + 1) / h) with hc
+  set c : ℝ := 96 * Δ / h with hc
   have hc0 : 0 ≤ c := by positivity
   refine ⟨c + C, by linarith, fun k n χ ε G _ B₀ R M S hk hn hε hε1 hconn hdeg hexp hB hS hR => ?_⟩
   refine H k n χ ε G B₀ R M S hk hn hε hε1 hconn hdeg hB hS (le_trans ?_ hR)
-  have : Nontrivial (Fin n) := Fin.nontrivial_iff_two_le.2 hn
-  have hΔ : 1 ≤ Δ := by
-    have h1 := hconn.preconnected.degree_pos_of_nontrivial ⟨0, by omega⟩
-    have h2 := hdeg ⟨0, by omega⟩
-    omega
-  have hW := rowExpanderW n Δ h G hΔ hh hdeg hexp
+  have hW := boundarySumLog n G h hh hexp
   obtain ⟨hA, h1, hln⟩ := log_le_rowA hk hn hε hε1
-  have hln0 : 0 ≤ Real.log n := Real.log_natCast_nonneg n
-  have hW' : profileW G ≤ 2 * (2 * Δ + 1) / h * rowA k n ε := by
+  have hW' : boundarySum G ≤ 2 / h * rowA k n ε := by
     refine hW.trans ?_
     rw [div_mul_eq_mul_div]
-    refine div_le_div_of_nonneg_right ?_ hh.le
-    have a : (2 * (Δ : ℝ) - 1) * (1 + Real.log n) ≤ (2 * Δ + 1) * (1 + Real.log n) :=
-      mul_le_mul_of_nonneg_right (by linarith) (by linarith)
-    have b : (2 * (Δ : ℝ) + 1) * (1 + Real.log n) ≤ (2 * Δ + 1) * (2 * rowA k n ε) :=
-      mul_le_mul_of_nonneg_left (by linarith) (by positivity)
-    linear_combination a + b
+    exact div_le_div_of_nonneg_right (by linarith only [hA, h1, hln]) hh.le
   have e : C * k * Real.log (2 * k) * Real.log (2 * n * k / ε) = C * rowA k n ε := by
     unfold rowA
     ring
-  have hW'' := mul_le_mul_of_nonneg_left hW' (show (0 : ℝ) ≤ 256 / 3 by norm_num)
+  have hW'' := mul_le_mul_of_nonneg_left hW' (show (0 : ℝ) ≤ 48 * Δ by positivity)
   rw [e, hc]
   linear_combination hW''
 

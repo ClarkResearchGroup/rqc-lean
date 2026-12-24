@@ -39,7 +39,6 @@ a linear map on the sector. Identities such as `Φ = (1 − b) Ψ + b X` hold in
 * `IsProbW w`: probability vector; `pushW s w'`: image of a weight on `a` sites under `s : Fin a ↪ Fin n`;
 * `WinSplit w A b v u`: `w = (1 − b) v + b u`, `v` on edges inside the parts, `u` on crossing edges;
 * `winOne b v u H` (mass `winOneC b H`): the part of `H` gates with exactly one crossing gate;
-* `WinTwoPart q k`: statement of the two-part theorem (blueprint section 4).
 -/
 
 open Matrix
@@ -368,21 +367,6 @@ def winOne (b : ℝ) (v u : Edge n → ℝ) (H : ℕ) : WinAlg n :=
 
 /-- The mass of `winOne`. -/
 def winOneC (b : ℝ) (H : ℕ) : ℝ := H * b * (1 - b) ^ (H - 1)
-
-/-- **Two-part theorem** (statement). Let `w` be a probability vector on the edges, `A` a set of sites with crossing
-weight `b = cutW w A ∈ (0, 2/3]`. Inside the parts `w` is `(1 − b)` times the mixture, with weights `c₁, c₂`, of the
-images of a weight `w₁` on `a₁ = |A|` sites and a weight `w₂` on `a₂ = |Aᶜ|` sites; `τᵢ` gates drawn from `wᵢ` have
-forward `k`-error at most `1/4` on part `i`, and `τᵢ ≤ cᵢ M`. Then `T₁ ≤ C e^{C b M} (M + 1/b)` gates drawn from `w`
-have forward `k`-error at most `1/4`. `C` and the minimal size `m₀` of the parts depend on `q` and `k` only. -/
-def WinTwoPart (q k : ℕ) : Prop :=
-  ∃ C : ℝ, 1 ≤ C ∧ ∃ m₀ : ℕ, ∀ (n : ℕ) (w : Edge n → ℝ) (A : Finset (Fin n)) (a₁ a₂ : ℕ) (s₁ : Fin a₁ ↪ Fin n)
-    (s₂ : Fin a₂ ↪ Fin n) (w₁ : Edge a₁ → ℝ) (w₂ : Edge a₂ → ℝ) (b c₁ c₂ M : ℝ) (τ₁ τ₂ : ℕ),
-    m₀ ≤ a₁ → m₀ ≤ a₂ → (∀ x, x ∈ A ↔ ∃ j, s₁ j = x) → (∀ x, x ∈ Aᶜ ↔ ∃ j, s₂ j = x) →
-    IsProbW w → IsProbW w₁ → IsProbW w₂ → 0 ≤ c₁ → 0 ≤ c₂ → c₁ + c₂ = 1 → cutW w A = b → 0 < b → b ≤ 2 / 3 →
-    (∀ e, ¬ IsConflict A e → w e = (1 - b) * (c₁ * pushW s₁ w₁ e + c₂ * pushW s₂ w₂ e)) →
-    1 ≤ τ₁ → 1 ≤ τ₂ → (τ₁ : ℝ) ≤ c₁ * M → (τ₂ : ℝ) ≤ c₂ * M →
-    AFwdLe (iidLawW a₁ q w₁ τ₁) k (1 / 4) → AFwdLe (iidLawW a₂ q w₂ τ₂) k (1 / 4) →
-    ∃ T₁ : ℕ, (T₁ : ℝ) ≤ C * Real.exp (C * (b * M)) * (M + 1 / b) ∧ AFwdLe (iidLawW n q w T₁) k (1 / 4)
 
 end StrongKDesign
 

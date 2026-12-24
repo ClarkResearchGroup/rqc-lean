@@ -1,6 +1,6 @@
 import Misc.Architectures.AllToAll.CutUniform
 import Misc.StrongKDesign.AllToAllStatement
-import StrongDesign.BlockFreeCross
+import Misc.Sharpenings.BlockFreeCross
 
 /-!
 # Windows of i.i.d. uniform random pairs are `g`-sweeps

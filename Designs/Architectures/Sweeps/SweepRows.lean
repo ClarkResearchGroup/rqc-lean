@@ -69,20 +69,22 @@ theorem sweepExpanderK : SweepExpanderK := by
     · exact le_max_left _ _
   have hln : LogB fun n => Real.log n := ⟨1, zero_le_one, fun n _ => by rw [one_mul]⟩
   have hR₂ : LogB fun n => expanderR₂ n q (sleWallH (g + 1) h) (e n) := by
-    unfold expanderR₂ sameTypeCount
-    refine LogB.max (LogB.const_mul_abs ?_ _) (LogB.const_mul_abs ?_ _)
-    · refine ((hln.const_mul (by norm_num : (0 : ℝ) ≤ 3)).add hle).mono fun n hn => ?_
+    have h1 : LogB fun n => 1 + Real.log n := (LogB.const 1).add hln
+    have h2 : LogB fun n => Real.log (2 * n / e n) := by
+      refine (((LogB.const (Real.log 2)).add hln).add hle).mono fun n hn => le_of_eq ?_
       have hn0 : (n : ℝ) ≠ 0 := by exact_mod_cast (by omega : n ≠ 0)
-      have h1 : Real.log (n / e n) = Real.log n + Real.log (1 / e n) := by
-        rw [← Real.log_mul hn0 (one_div_pos.2 (he0 n hn)).ne', mul_one_div]
-      have h2 : 0 ≤ Real.log n := Real.log_natCast_nonneg n
-      have h3 : 0 ≤ Real.log (1 / e n) := Real.log_nonneg (by rw [le_div_iff₀ (he0 n hn)]; linarith [he1 n])
-      rw [h1, abs_of_nonneg (by linarith)]
-      linarith
-    · refine (hln.add hle).mono fun n hn => ?_
-      have h2 : 0 ≤ Real.log n := Real.log_natCast_nonneg n
-      have h3 : 0 ≤ Real.log (1 / e n) := Real.log_nonneg (by rw [le_div_iff₀ (he0 n hn)]; linarith [he1 n])
-      rw [abs_of_nonneg (by linarith)]
+      rw [show (2 : ℝ) * n / e n = 2 * n * (1 / e n) by rw [mul_one_div],
+        Real.log_mul (mul_ne_zero two_ne_zero hn0) (one_div_pos.2 (he0 n hn)).ne', Real.log_mul two_ne_zero hn0]
+    have hw : 0 < sleWallH (g + 1) h := by
+      refine div_pos hh ?_
+      have : (0 : ℝ) ≤ g := Nat.cast_nonneg _
+      push_cast
+      linarith only [this]
+    have hL : (0 : ℝ) ≤ 1 / Real.log 2 := one_div_nonneg.2 (Real.log_nonneg one_le_two)
+    refine (((h1.const_mul (div_nonneg (by norm_num : (0 : ℝ) ≤ 16) hw.le)).add
+      (h2.const_mul (by norm_num : (0 : ℝ) ≤ 18))).const_mul hL).mono fun n _ => le_of_eq ?_
+    unfold expanderR₂
+    ring
   have hN : LogB fun n => (gsNmid n q k g (pathGap q k) (kTheta 136 ε k) : ℝ) :=
     ⟨C₀, hC₀.le, fun n hn => (hlog n hn).1⟩
   obtain ⟨C, hC, hR⟩ := (hR₂.ceil.const_mul (Nat.cast_nonneg (k - 1))).add (hN.const_mul (Nat.cast_nonneg (k - 2)))

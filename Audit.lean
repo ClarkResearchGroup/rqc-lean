@@ -802,18 +802,10 @@ carry a `#print axioms` line in its own file, plus the PcgLean headline theorems
 #print axioms StrongDesign.strongDesignUniversal
 #print axioms StrongDesign.strongDesignGrid
 #print axioms StrongDesign.strongDesignBoundedDegree
-#print axioms StrongDesign.wallTheorem
-#print axioms StrongDesign.wallMatching
-#print axioms StrongDesign.wallTimeLe
-#print axioms StrongDesign.strongDesignWall
-#print axioms StrongDesign.blockFreeTheorem
-#print axioms StrongDesign.strongDesignBlockFree
 #print axioms StrongDesign.annAdvantage_same_le
 #print axioms StrongDesign.strongDesignRandomEdge
 #print axioms StrongDesign.theoremUVolTau
 #print axioms StrongDesign.strongDesignRandomEdgeVol
-#print axioms StrongDesign.profileAbar
-#print axioms StrongDesign.strongDesignRandomEdgeProfile
 #print axioms StrongDesign.strongDesignRandomEdgeFill
 #print axioms StrongDesign.strongDesignRandomEdgeHit
 #print axioms StrongDesign.Local.hit_fixed_of_poisson
@@ -848,12 +840,9 @@ carry a `#print axioms` line in its own file, plus the PcgLean headline theorems
 #print axioms StrongDesign.strongDesignTreeModerate
 #print axioms StrongDesign.theoremV
 #print axioms StrongDesign.theoremVAvg
-#print axioms StrongDesign.corollaryE
 #print axioms StrongDesign.hypercubeWall
 #print axioms StrongDesign.matchingLayerMean
 #print axioms StrongDesign.randomMatchings
-#print axioms StrongDesign.strongDesignExpansion
-#print axioms StrongDesign.strongDesignHypercube
 #print axioms StrongDesign.lightconeLowerBound
 -- influence and connectivity criteria (statements in StrongDesign/CoreStatement.lean)
 #print axioms StrongDesign.influenceIndependent
@@ -869,10 +858,10 @@ carry a `#print axioms` line in its own file, plus the PcgLean headline theorems
 #print axioms StrongDesign.wallBlocks
 #print axioms StrongDesign.sweepBoundary
 #print axioms StrongDesign.randomEdgeBoundary
-#print axioms StrongDesign.influenceAmplification
+#print axioms StrongDesign.influenceTime
 #print axioms StrongDesign.treeDesignLower
 -- explicit 2-designs per architecture (statements in Architectures/TwoDesignStatement.lean)
-#print axioms StrongDesign.twoDesignExpansion
+#print axioms StrongDesign.twoDesignRandomEdges
 #print axioms StrongDesign.twoDesignAllToAll
 #print axioms StrongDesign.twoDesignStar
 #print axioms StrongDesign.twoDesignTypical
@@ -885,6 +874,11 @@ carry a `#print axioms` line in its own file, plus the PcgLean headline theorems
 #print axioms StrongDesign.twoDesignMatchings
 #print axioms StrongDesign.twoDesignWeak
 #print axioms StrongDesign.twoDesignWeakTree
+#print axioms StrongDesign.twoDesignPath
+#print axioms StrongDesign.twoDesignGridRandom
+#print axioms StrongDesign.twoDesignGridRandomSites
+#print axioms StrongDesign.twoDesignDiam
+#print axioms StrongDesign.twoDesignDiamSweeps
 #print axioms StrongDesign.lightconeExperiment
 #print axioms StrongDesign.lightconeGraph
 #print axioms StrongDesign.lightconeGrid
@@ -896,10 +890,6 @@ carry a `#print axioms` line in its own file, plus the PcgLean headline theorems
 #print axioms StrongDesign.strongDesignUniversalMeas
 #print axioms StrongDesign.strongDesignGridMeas
 #print axioms StrongDesign.strongDesignBoundedDegreeMeas
-#print axioms StrongDesign.strongDesignWallMeas
-#print axioms StrongDesign.strongDesignBlockFreeMeas
-#print axioms StrongDesign.strongDesignExpansionMeas
-#print axioms StrongDesign.strongDesignHypercubeMeas
 #print axioms StrongDesign.strongDesignRandomEdgeMeas
 
 -- StrongKDesign (Notes/02_12_strong_designs_brickwork_arbitrary.tex; definitions in StrongKDesign/Defs.lean, hypotheses in StrongKDesign/Hyp.lean)
@@ -1328,9 +1318,7 @@ carry a `#print axioms` line in its own file, plus the PcgLean headline theorems
 #print axioms StrongKDesign.blockMiddle_tv
 #print axioms StrongKDesign.blockMiddle_tv_inv
 #print axioms StrongKDesign.localApprox_sweeps
-#print axioms StrongKDesign.exists_completeSeed
 #print axioms StrongKDesign.expanderKDesignLogGap
-#print axioms StrongKDesign.completeKDesignLogGap
 
 -- StrongKDesign expanders, one logarithm in n, arbitrary window schedules (cells; statements in
 -- Architectures/Expander/ExpanderSingleLogStatement.lean)
@@ -1375,9 +1363,6 @@ carry a `#print axioms` line in its own file, plus the PcgLean headline theorems
 #print axioms StrongKDesign.randomEdgeMatchedLogConst
 #print axioms StrongKDesign.randomEdgeMatchedDegAny
 #print axioms StrongKDesign.randomEdgeMatchedDegAnyConst
-#print axioms StrongKDesign.windowMatchedEx
-#print axioms StrongKDesign.windowMatchedSparseEx
-#print axioms StrongKDesign.windowTwoPart
 #print axioms StrongKDesign.parErrLe_iidLawW_add_mul
 #print axioms StrongKDesign.aFwdLe_of_sErrLe
 #print axioms StrongKDesign.cut_lower_of_parErrLe
@@ -1490,12 +1475,14 @@ carry a `#print axioms` line in its own file, plus the PcgLean headline theorems
 -- DiamPathStatement.lean, ChosenStatement.lean, TreeSlowStatement.lean)
 #print axioms StrongKDesign.profileK2
 #print axioms StrongKDesign.profileSweepK
-#print axioms StrongKDesign.profileWHalf
-#print axioms StrongKDesign.profileWLog
-#print axioms StrongKDesign.profileVoter
+#print axioms StrongKDesign.boundarySumHalf
+#print axioms StrongKDesign.boundarySumLog
 #print axioms StrongKDesign.diameterSweeps
 #print axioms StrongKDesign.pathPowerK2
 #print axioms StrongKDesign.chosenSchedule
+#print axioms StrongKDesign.twoDesignChosen
+#print axioms StrongKDesign.diameterDesign
+#print axioms StrongKDesign.repeatedSweepDesign
 #print axioms StrongDesign.TreeSlow.treeSlowSegment
 #print axioms StrongDesign.TreeSlow.treeSlowDesign
 -- A designed schedule, weak relative error, the order lower bound, and the seed of random matchings (statements in

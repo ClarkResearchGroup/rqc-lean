@@ -14,21 +14,21 @@ measurable error. The count is in windows; `k − 1` blocks `L` of `⌈R₂ ε_L
 `N θ` windows. Constants as in `StrongKDesign/ArbStatement.lean`: `ε_L = kEpsL κ ε k η`, `θ = kTheta κ ε k`.
 
 These rows are special cases of `ArbWindowsK` combined with the main-line `k = 2` inputs `k2Windows_path`
-(`StrongKDesign/Rows/Path.lean`) and `k2Windows_expander` (`StrongKDesign/Rows/Expander.lean`); with the middle
+(`StrongKDesign/Rows/Path.lean`) and `k2Windows_expander` (`StrongKDesign/Graph/Rows/Expander.lean`); with the middle
 count supplied explicitly they are superseded by `ArbWindowsKGapP` (`StrongKDesign/ArbGapPinchStatement.lean`).
 
 ## Main statements
 
-* `PathRowK` (row "path / cycle"): the `k = 2` input is TEX's Theorem 3a in the numeric form of
-  `StrongDesignUniversalMeas`, `R₂ ε' = max(3.11 (n − 2) + 4.49 log(n/ε'), sameTypeCount n q ε')`. It holds on any
+* `PathRowK` (row "path / cycle"): the `k = 2` input is
+  `StrongDesignUniversalMeas`, `R₂ ε' = (16 ⌊n/2⌋ + 18 log(2n/ε'))/log 2`. It holds on any
   architecture whose windows are `g`-sweeps. On a path or an even cycle a brickwork sweep (two layers) is a
   `2`-sweep of depth 2 (TEX `(g, τ) = (2, 2)`; an odd cycle needs three layers), so the leading term is
-  `(k − 1) · 3.11 n` windows.
+  `(k − 1) · 11.6 n` windows.
 * `PathStairK`: `PathRowK` for a concrete schedule, `R` staircases `(0,1), (1,2), …, (n−2, n−1)` on the path
   (`stair`, a `1`-sweep). It shows that the window hypothesis of `PathRowK` is met by actual circuits.
 * `PathBrickK`: `PathRowK` for brickwork on the path, counted in brickwork sweeps (pairs of layers), each a `2`-sweep.
 * `ExpanderRowK` (row "bounded-degree expander"): the windows are `g`-sweeps with wall-cost expansion `h`
-  (`StrongDesignExpansionMeas`), `R₂ ε' = max(4 (1 + m0U q 1)/(cU q 1 · h) · (2 log n + log(n/ε')), sameTypeCount n q ε')`.
+  (block criterion), `R₂ ε' = (16 (1 + log n)/h + 18 log(2n/ε'))/log 2`.
 
 All are conditional on `MiddleGSweep n q k g N η` (TEX Theorem 7), a hypothesis of the statements. TEX
 Proposition 6 (`OneSidedSandwich n q j`), which the proofs use at the levels `3 ≤ j ≤ k`, is proved for all

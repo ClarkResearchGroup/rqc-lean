@@ -9,7 +9,7 @@ import StrongKDesign.Middle.PathGapPos
 # Strong `k`-designs in single-logarithmic depth on expanders: proofs
 
 Proof of `ExpanderKDesignLogGap` (`Architectures/Expander/ExpanderLogStatement.lean`); the constants lemmas here
-are also used by the complete-graph proof `Architectures/CompleteGraph/CompleteLogProof.lean`. With
+are also used by the complete-graph proof `Misc/Architectures/CompleteGraph/CompleteLogProof.lean`. With
 `θ = kTheta 136 ε k` and `v = elV n k θ`: the seed has `s₂ ≤ v` and `m ≤ v` (`⌈expanderR₂⌉₊` copies of
 one sweep of `G` in at most `2D − 1` matching layers), and `v ≤ ε₂` since
 `θ² = 34 ε₂`. The middle is the block middle of a tile tree with tiles of `ℓ = elEll n q k θ` sites

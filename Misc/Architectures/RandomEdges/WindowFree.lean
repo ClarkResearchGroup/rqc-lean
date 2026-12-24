@@ -1,17 +1,17 @@
-import Architectures.RandomEdges.WindowArith
-import StrongKDesign.RandomEdge.Window.TwoPart
+import Misc.Architectures.RandomEdges.WindowArith
+import Misc.StrongKDesign.RandomEdge.Window.TwoPart
 import StrongKDesign.Middle.PathGapPos
 
 /-!
 # Two parts joined by few edges: the closed theorems
 
-Proofs of the propositions of `Architectures/RandomEdges/WindowStatement.lean`. No path-gap hypothesis
+Proofs of the propositions of `Misc/Architectures/RandomEdges/WindowStatement.lean`. No path-gap hypothesis
 is needed (`pathGap_pos`).
 
 ## Main results
 
 * `windowTwoPart`: the two-part theorem for a general edge weight `w` (`WinTwoPart q k`, defined in
-  `StrongKDesign/RandomEdge/Window/Defs.lean`), for every `q ≥ 2` and `k ≥ 2`;
+  `Misc/StrongKDesign/RandomEdge/Window/TwoPart.lean`), for every `q ≥ 2` and `k ≥ 2`;
 * `windowMatchedEx : WindowMatchedEx`: two cliques of `m` sites joined by `β ≥ 1` edges; if `T₂` gates have strong
   2-error at most `θ ≤ 1/4`, then every `T ≥ C exp (C β log m / m) · T₂` has strong `k`-error at most `θ`, with `C`
   depending on `q` and `k` only;
@@ -19,8 +19,9 @@ is needed (`pathGap_pos`).
 
 ## Proof
 
-`win_twoPart` (`StrongKDesign/RandomEdge/Window/TwoPart.lean`) gives the two-part theorem. `WindowArith.lean` applies it
-to the two cliques, bounds the number of gates through the cut between them, and passes from the forward error to the
+`win_twoPart` (`Misc/StrongKDesign/RandomEdge/Window/TwoPart.lean`) gives the two-part theorem.
+`WindowArith.lean` applies it to the two cliques, bounds the number of gates through the cut between them, and passes
+from the forward error to the
 strong error.
 -/
 

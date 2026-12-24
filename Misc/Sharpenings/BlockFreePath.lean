@@ -1,5 +1,5 @@
-import StrongDesign.BlockFreeCross
-import StrongDesign.BlockFreeBands
+import Misc.Sharpenings.BlockFreeCross
+import Misc.Sharpenings.BlockFreeBands
 
 /-!
 # The block-free pathwise argument

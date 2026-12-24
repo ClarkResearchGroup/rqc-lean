@@ -17,7 +17,7 @@ the `2E` ordered adjacent pairs), all choices independent: the law `iidLawW n q 
 
 * `reEdges G`, `reE G`, `reW G`: the edges of `G`, their number, the uniform weight on ordered edges.
 * `reChat = h / (n E)`: sparsest-cut constant of `reW G` for edge expansion at least `h`.
-* `reT2 n q E h η`: gates of a strong 2-design at accuracy `η`.
+* `reT2 n q E h η = ⌈34 (E/h) log (2n/η)⌉`: gates of a strong 2-design at accuracy `η`. It does not depend on `q`.
 
 The constants of the older theorem with explicit constants for expanders are in
 `Misc/StrongKDesign/RandomEdge/ExpanderStatement.lean`.
@@ -43,9 +43,9 @@ def reW {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] : Edge n → �
 /-- Sparsest-cut constant of the uniform ordered-edge weight: `h / (n E)`. -/
 def reChat (n E : ℕ) (h : ℝ) : ℝ := h / ((n : ℝ) * (E : ℝ))
 
-/-- Gates of one strong 2-design block at accuracy `η`. -/
-def reT2 (n q E : ℕ) (h η : ℝ) : ℕ :=
-  ⌈max (randMixedTime n q (reChat n E h) η) (randSameTime n q (reChat n E h) η)⌉₊
+/-- Gates of one strong 2-design block at accuracy `η`, from the edge boundaries. The count is the same for every
+local dimension. -/
+def reT2 (n _q E : ℕ) (h η : ℝ) : ℕ := ⌈34 * ((E : ℝ) / h) * Real.log (2 * n / η)⌉₊
 
 end StrongKDesign
 

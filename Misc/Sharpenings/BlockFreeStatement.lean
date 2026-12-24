@@ -1,9 +1,10 @@
-import StrongDesign.WallStatement
+import Misc.Sharpenings.WallStatement
 
 /-!
 # A depth bound with no blocks: statements
 
-This file imports only Mathlib (through the other Statement files of `StrongDesign`) and is an audit surface.
+This file imports only Mathlib (through other Statement files). It sharpens, for schedules that are not cut into
+blocks in advance, the main-line theorem `StrongDesign.WallBlocks` (`StrongDesign/BlockStatement.lean`).
 Note: `StrongDesign/note/wall_profile.md`, final remark.
 
 `crossTime S s` is the least `ℓ` such that every `ℓ` consecutive gates of `S` contain, for every set `A` with
@@ -21,7 +22,7 @@ and weight `crossTime S u` per stretch, gives the bound.
 * `BlockFreeTheorem`: `L ≥ 27 ∑_{s=1}^{⌊n/2⌋} crossTime S s + (97 log(n/η) + 510) crossTime S 1` gates give
   `alpha(S, V) ≤ η`.
 * `StrongDesignBlockFree`: `L ≥ 27 ∑_s crossTime S s + (97 log(n²/ε) + 510) crossTime S 1` gates give advantage `≤ ε`
-  for every two-query experiment.
+  for every two-query experiment; `StrongDesignBlockFreeMeas`: the same in measurable error.
 -/
 
 open Real
@@ -53,5 +54,11 @@ def StrongDesignBlockFree : Prop :=
   ∀ (n q : ℕ) [NeZero q] (L : ℕ) (S : Fin L → Edge n) (ε : ℝ), 2 ≤ n → 2 ≤ q → 0 < ε → ε ≤ 1 →
     27 * crossSum S + (97 * Real.log ((n : ℝ) ^ 2 / ε) + 510) * crossTime S 1 ≤ L →
     ∀ (Q₁ Q₂ : Query) (α : Type) [Fintype α] [DecidableEq α] (x : Experiment n q α), advantage S Q₁ Q₂ x ≤ ε
+
+/-- `StrongDesignBlockFree` in measurable error. -/
+def StrongDesignBlockFreeMeas : Prop :=
+  ∀ (n q : ℕ) [NeZero q] (L : ℕ) (S : Fin L → Edge n) (ε : ℝ), 2 ≤ n → 2 ≤ q → 0 < ε → ε ≤ 1 →
+    27 * crossSum S + (97 * Real.log ((n : ℝ) ^ 2 / ε) + 510) * crossTime S 1 ≤ L →
+    MeasErrLe (q := q) S ε
 
 end StrongDesign

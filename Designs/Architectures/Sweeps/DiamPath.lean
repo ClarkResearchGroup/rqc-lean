@@ -1,16 +1,16 @@
 import Architectures.Sweeps.DiamPathProof
 
 /-!
-# The `D^α n^{1−α}` bound: proof of `PathPowerK2`
+# The `D^α n^{1−α}` bound: consensus of the voter model
 
 The weights and paths of `DiamPathWeight.lean` are put into the supermartingale of `DiamPathProof.lean`: every pair of
-sites gets a shortest walk between them.
+sites gets a shortest walk between them. `PathPowerK2` follows from `path_alpha_le` in `DiamUnified.lean`.
 
 ## Main results
 
 * `pair_gate`: the one-path inequality at a gate on an edge of `G`.
 * `good_paths`: the chosen paths and weights satisfy `Good`.
-* `pathPowerK2 : PathPowerK2`.
+* `path_alpha_le`: from one site, consensus fails with probability at most `ε / n` after enough windows.
 -/
 
 open Finset
@@ -313,77 +313,5 @@ theorem hw_flatten {α : Type*} {Pw Q : List α → Prop} (h : ∀ B, Pw B → Q
     rw [List.ofFn_succ, List.flatten_cons, List.nil_append]
 
 end StrongKDesign.Diam
-
-namespace StrongKDesign
-
-open StrongDesign StrongDesign.Coins Diam
-
-/-- **Strong `2`-designs from `O (D^α n^{1−α} + log (n / ε))` sweeps above the degree threshold.** -/
-theorem pathPowerK2 : PathPowerK2 := by
-  intro q Δ hq hΔ
-  have hC := pathC_ge hq hΔ
-  refine ⟨pathC q Δ, by linarith, ?_⟩
-  intro n G _ hn hG hdeg ε hε hε1 R M S hS hR
-  have : NeZero q := ⟨by omega⟩
-  have : Nontrivial (Fin n) := Fin.nontrivial_iff_two_le.2 hn
-  have hn2 : (2 : ℝ) ≤ n := by exact_mod_cast hn
-  have hD : 1 ≤ G.diam :=
-    Nat.one_le_iff_ne_zero.2 (SimpleGraph.diam_ne_zero_of_ediam_ne_top
-      (SimpleGraph.connected_iff_ediam_ne_top.1 hG))
-  obtain ⟨hα0, hα1⟩ := alpha_bounds hq hΔ
-  have hMs : 1 ≤ sizeM n G.diam (pathAlpha q Δ) := one_le_sizeM hD hα0 hα1 (by omega)
-  have hR' : pathC q Δ * (sizeM n G.diam (pathAlpha q Δ) + Real.log ((n : ℝ) / ε)) ≤ R := hR
-  have hlpos : 0 < Real.log ((n : ℝ) / ε) := by
-    refine Real.log_pos ?_
-    rw [lt_div_iff₀ hε]; linarith
-  have hR1 : 1 ≤ R := by
-    have : (0 : ℝ) < R := lt_of_lt_of_le (mul_pos (by linarith) (by linarith)) hR'
-    exact_mod_cast this
-  obtain ⟨Bw, hBw, hlist⟩ := hS
-  have hW0 : Grid.HW (List.ofFn S) R (CoversG G) := by
-    rw [hlist]; exact hw_flatten (fun _ h => h.1) R Bw hBw
-  have hadj : ∀ e ∈ List.ofFn S, G.Adj e.1.1 e.1.2 := by
-    intro e he
-    rw [hlist, List.mem_flatten] at he
-    obtain ⟨l, hl, hel⟩ := he
-    obtain ⟨k, rfl⟩ := List.mem_ofFn.1 hl
-    exact (hBw k).2 e hel
-  have hW : HasWindows S R (CoversG G) := hW0
-  have hwin : ∀ B, CoversG G B → IsWindow B := fun B hB => by
-    refine hG.mono fun x y hxy => ?_
-    unfold gateGraph
-    rw [SimpleGraph.fromEdgeSet_adj]
-    obtain ⟨e, he, hes⟩ := hB x y hxy
-    exact ⟨⟨e, he, hes.symm⟩, hxy.ne⟩
-  have hcov : ∀ B, CoversG G B → CoversG G B.reverse := fun B hB x y h => by
-    obtain ⟨e, he, hs⟩ := hB x y h
-    exact ⟨e, List.mem_reverse.2 he, hs⟩
-  have hWr : HasWindows (rev S) R (CoversG G) := hasWindows_rev_of hcov hW
-  have htau : ∀ S' : Fin M → Edge n, HasWindows S' R (CoversG G) → (∀ e ∈ List.ofFn S', G.Adj e.1.1 e.1.2) →
-      tau (q := q) S' ≤ ε := by
-    intro S' hS' hadj'
-    refine tau_le_of_alphaAt hq hn S' (Grid.everyTouched_of hn S' hR1 (hasWindows_mono hwin hS')) ε fun y => ?_
-    rw [Coins.alphaAt_eq_alphaFrom, alphaFrom_eq_ex]
-    exact path_alpha_le hq hΔ hn hG hdeg hD hε hε1 hR' hS' hadj' y
-  have hcount : sameTypeCount n q ε ≤ R := by
-    refine (sameTypeCount_le n q ε (by omega) hq hε hε1).trans (le_trans ?_ hR')
-    have e1 : Real.log ((n : ℝ) / ε) = Real.log n + Real.log (1 / ε) := by
-      rw [← Real.log_mul (by linarith : (n : ℝ) ≠ 0) (one_div_pos.2 hε).ne', mul_one_div]
-    rw [← e1]
-    exact mul_le_mul hC (le_add_of_nonneg_left (by linarith)) hlpos.le (by linarith)
-  have hadjr : ∀ e ∈ List.ofFn (rev S), G.Adj e.1.1 e.1.2 := by
-    intro e he
-    have h : List.ofFn (rev S) = (List.ofFn S).reverse := Grid.ofFn_rev S
-    rw [h, List.mem_reverse] at he
-    exact hadj e he
-  have hmeas : MeasErrLe (q := q) S ε := by
-    refine measErrLe_of_advantage fun Q₁ Q₂ α _ _ x => ?_
-    by_cases hfw : Q₁.forward = Q₂.forward
-    · exact sameTypeWindows n q M R S ε hn hq hε hε1 (hasWindows_mono hwin hW) hcount Q₁ Q₂ hfw α x
-    · exact mixed_le hq S (Grid.everyTouched_of hn S hR1 (hasWindows_mono hwin hW)) ε (htau S hW hadj)
-        (htau (rev S) hWr hadjr) Q₁ Q₂ hfw α x
-  exact ⟨sErrLe_two_of_measErrLe hmeas, mErrLe_of_measErrLe hmeas⟩
-
-end StrongKDesign
 
 end

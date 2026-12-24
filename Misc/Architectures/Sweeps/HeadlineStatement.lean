@@ -6,7 +6,7 @@ import Architectures.Sweeps.HeadlineStatement
 This file imports only Mathlib (through the Statement files it imports).
 The proof is in `Misc/Architectures/Sweeps/Headline.lean`.
 
-* `PeriodicDesignFixedK`: `R ≥ C (min (W_G, Φ) + log(n/ε))` for one `k`, `C = C(q, Δ, χ, k)`.
+* `PeriodicDesignFixedK`: `R ≥ C (min (Σ_G, Φ) + log(n/ε))` for one `k`, `C = C(q, Δ, χ, k)`.
 
 Superseded: it follows from `PeriodicDesign` (`Architectures/Sweeps/HeadlineStatement.lean`),
 where the constant does not depend on `k`.
@@ -25,7 +25,7 @@ def PeriodicDesignFixedK : Prop :=
       (S : Fin M → Edge n),
       2 ≤ n → 0 < ε → ε ≤ 1 → G.Connected → (∀ v, G.degree v ≤ Δ) → LayeredSweep G χ B₀ →
       HasWindows S 1 (Tiled R (fun B => B = B₀)) →
-      C * (min (profileW G) (sweepPhi q Δ G) + Real.log ((n : ℝ) / ε)) ≤ R →
+      C * (min (boundarySum G) (sweepPhi q Δ G) + Real.log ((n : ℝ) / ε)) ≤ R →
       SErrLe (lawAvg (q := q) S) k ε
 
 end StrongKDesign

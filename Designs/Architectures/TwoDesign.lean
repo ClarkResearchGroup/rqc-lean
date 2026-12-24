@@ -6,11 +6,12 @@ import Architectures.RandomEdges.Depth
 import StrongDesign.Brickwork.GridDAdj
 import StrongDesign.Brickwork.GridDBrick
 import StrongDesign.Core.BlockProof
+import StrongDesign.Core.CutBoundary
 import StrongDesign.ProofStrong
-import StrongDesign.RandomEdge.ProofProfile
 import StrongDesign.StrongAssembly
 import StrongDesign.WallProof
 import StrongKDesign.RandomEdge.Annealed.Chan
+import StrongKDesign.RandomEdge.MatchedLog.SeedLower
 
 /-!
 # Strong 2-designs, architecture by architecture: proofs
@@ -25,6 +26,8 @@ random blocks and of the annealed voter bound.
 * `twoDesignExpansion`, `twoDesignAllToAll`, `twoDesignStar`, `twoDesignTypical`, `twoDesignTypicalAllToAll`,
   `twoDesignExpanderSweeps`, `twoDesignBrickworkWindows`, `twoDesignBrickwork`, `twoDesignBrickworkLine`,
   `twoDesignHypercube`, `twoDesignMatchings`, `twoDesignWeak`, `twoDesignWeakTree`.
+* `twoDesignConnected`, `twoDesignPath`, `twoDesignGridRandom`, `twoDesignGridRandomSites`: from the edge boundaries.
+* `twoDesignDiam`, `twoDesignDiamSweeps`: maximum degree at most `q²`, in terms of the diameter.
 -/
 
 open Finset Real
@@ -33,211 +36,21 @@ noncomputable section
 
 namespace StrongDesign
 
-open RandomSchedule StrongKDesign
+open RandomSchedule StrongKDesign Boundary
 
 variable {n q : ℕ}
 
-/-! ## Random edges as independent blocks -/
-
-/-- A function of the length and the tuple of a schedule does not see the passage through lists. -/
-theorem apply_get_ofFn {β : Type*} {T : ℕ} (S : Fin T → Edge n) (F : (M : ℕ) → (Fin M → Edge n) → β) :
-    F (List.ofFn S).length (List.ofFn S).get = F T S :=
-  congrArg (fun p : Σ M, Fin M → Edge n => F p.1 p.2) (List.equivSigmaTuple.right_inv ⟨T, S⟩)
-
-/-- The mean over `T` independent random-edge blocks is the weighted sum over all schedules of length `T`. -/
-theorem mean_concat_edgeBlock (w : Edge n → ℝ) (h0 : ∀ e, 0 ≤ w e) (h1 : ∑ e, w e = 1) (T : ℕ)
-    (f : List (Edge n) → ℝ) :
-    (concat (List.replicate T (edgeBlock w h0 h1))).mean f =
-      ∑ S : Fin T → Edge n, schedWeight w S * f (List.ofFn S) := by
-  induction T generalizing f with
-  | zero =>
-    rw [List.replicate_zero, mean_concat_nil]
-    simp [schedWeight]
-  | succ T ih =>
-    rw [List.replicate_succ]
-    change ((edgeBlock w h0 h1).append (concat (List.replicate T (edgeBlock w h0 h1)))).mean f = _
-    rw [mean_append]
-    change ∑ e : Edge n, w e * (concat (List.replicate T (edgeBlock w h0 h1))).mean (fun S => f ([e] ++ S)) = _
-    rw [← Equiv.sum_comp (Fin.consEquiv fun _ : Fin (T + 1) => Edge n), Fintype.sum_prod_type]
-    refine Finset.sum_congr rfl fun e _ => ?_
-    rw [ih, Finset.mul_sum]
-    refine Finset.sum_congr rfl fun S _ => ?_
-    simp [schedWeight, Fin.consEquiv, Fin.prod_univ_succ, List.ofFn_succ, mul_assoc]
-
-/-- The advantage of `T` i.i.d. gates is the advantage of `T` independent random-edge blocks. -/
-theorem annAdvantage_eq_concat [NeZero q] (w : Edge n → ℝ) (h0 : ∀ e, 0 ≤ w e) (h1 : ∑ e, w e = 1) (T : ℕ)
-    (Q₁ Q₂ : Query) {α : Type*} [Fintype α] [DecidableEq α] (x : Experiment n q α) :
-    annAdvantage (q := q) w T Q₁ Q₂ x = (concat (List.replicate T (edgeBlock w h0 h1))).advantage Q₁ Q₂ x := by
-  unfold annAdvantage RandomSchedule.advantage
-  rw [mean_concat_edgeBlock]
-  congr 2
-  refine Finset.sum_congr rfl fun S _ => ?_
-  congr 1
-  exact (apply_get_ofFn S fun M R => ∫ g, accept Q₁ Q₂ x (circuit R g) ∂ gateMeasure q M).symm
-
 namespace TwoDesign
-
-/-! ## Harmonic sums -/
-
-theorem sum_inv_le {m n : ℕ} (hm : 1 ≤ m) (h : (m : ℝ) ≤ n) :
-    ∑ s ∈ Icc 1 m, ((s : ℝ))⁻¹ ≤ 1 + log n := by
-  have h1 := harmonic_le_one_add_log m
-  rw [harmonic_eq_sum_Icc] at h1
-  push_cast at h1
-  have h2 : log m ≤ log n := log_le_log (by exact_mod_cast hm) h
-  linarith only [h1, h2]
-
-theorem sigma_id_le (hn : 2 ≤ n) : sigmaF n (fun s => (s : ℝ)) ≤ 1 + log ((n : ℝ) / 2) := by
-  unfold sigmaF
-  have h1 := harmonic_le_one_add_log (n / 2)
-  rw [harmonic_eq_sum_Icc] at h1
-  push_cast at h1
-  have h2 : log ((n / 2 : ℕ) : ℝ) ≤ log ((n : ℝ) / 2) :=
-    log_le_log (by exact_mod_cast (by omega : 0 < n / 2)) (by exact_mod_cast Nat.cast_div_le (m := n) (n := 2))
-  simp only [one_div]
-  linarith only [h1, h2]
-
-theorem sum_inv_min_le (hn : 2 ≤ n) :
-    ∑ s ∈ Ico 1 n, (((min s (n - s) : ℕ) : ℝ))⁻¹ ≤ 2 * (1 + log ((n : ℝ) / 2)) := by
-  have hb := sigma_id_le hn
-  unfold sigmaF at hb
-  simp only [one_div] at hb
-  have h1 : ∑ s ∈ (Ico 1 n).filter (fun s => 2 * s ≤ n), (((min s (n - s) : ℕ) : ℝ))⁻¹ ≤
-      ∑ s ∈ Icc 1 (n / 2), ((s : ℝ))⁻¹ := by
-    rw [Finset.sum_congr rfl (g := fun s : ℕ => ((s : ℝ))⁻¹) fun s hs => by
-      rw [mem_filter, mem_Ico] at hs
-      rw [min_eq_left (by omega)]]
-    refine sum_le_sum_of_subset_of_nonneg (fun s hs => ?_) fun s _ _ => by positivity
-    rw [mem_filter, mem_Ico] at hs
-    rw [mem_Icc]
-    omega
-  have h2 : ∑ s ∈ (Ico 1 n).filter (fun s => ¬ 2 * s ≤ n), (((min s (n - s) : ℕ) : ℝ))⁻¹ ≤
-      ∑ s ∈ Icc 1 (n / 2), ((s : ℝ))⁻¹ := by
-    rw [Finset.sum_congr rfl (g := fun s : ℕ => (((n - s : ℕ) : ℝ))⁻¹) fun s hs => by
-      rw [mem_filter, mem_Ico] at hs
-      rw [min_eq_right (by omega)]]
-    rw [← sum_image (s := (Ico 1 n).filter fun s => ¬ 2 * s ≤ n) (g := fun s => n - s)
-      (f := fun t : ℕ => ((t : ℝ))⁻¹)]
-    · refine sum_le_sum_of_subset_of_nonneg (fun t ht => ?_) fun s _ _ => by positivity
-      obtain ⟨s, hs, rfl⟩ := mem_image.1 ht
-      rw [mem_filter, mem_Ico] at hs
-      rw [mem_Icc]
-      omega
-    · intro a ha b hb hab
-      simp only [coe_filter, mem_Ico, Set.mem_ofPred_eq] at ha hb
-      dsimp only at hab
-      omega
-  rw [← sum_filter_add_sum_filter_not (Ico 1 n) (fun s => 2 * s ≤ n)]
-  linarith only [h1, h2, hb]
 
 /-! ## Random edges with a boundary profile -/
 
-/-- Two queries in the same direction: `T ≥ (18/c) log (n/ε)` gates, `c` a lower bound on every cut weight. -/
-theorem same_le [NeZero q] (hq : 2 ≤ q) (hn : 2 ≤ n) (w : Edge n → ℝ) (h0 : ∀ e, 0 ≤ w e) (h1 : ∑ e, w e = 1)
-    {c ε : ℝ} (hc : 0 < c) (hcut : ∀ A : Finset (Fin n), ¬ Absorbed A → c ≤ cutW w A) (hε : 0 < ε) (hε1 : ε ≤ 1)
-    (T : ℕ) (hT : 18 / c * log (n / ε) ≤ T) (Q₁ Q₂ : Query) (hQ : Q₁.forward = Q₂.forward)
-    {α : Type} [Fintype α] [DecidableEq α] (x : Experiment n q α) :
-    annAdvantage (q := q) w T Q₁ Q₂ x ≤ ε := by
-  have hn' : (2 : ℝ) ≤ n := by exact_mod_cast hn
-  have hcross : (edgeBlock w h0 h1).CrossesCuts c := by
-    classical
-    intro A hA hAu
-    refine (hcut A fun h => h.elim hA.ne_empty hAu).trans (le_of_eq ?_)
-    unfold cutW
-    rw [sum_filter]
-    refine sum_congr rfl fun e _ => ?_
-    dsimp only [edgeBlock]
-    by_cases h : IsConflict A e <;> simp [h]
-  have hcount : T ≤ countBlocks (RandomSchedule.CrossesCuts c) (List.replicate T (edgeBlock w h0 h1)) := by
-    classical
-    unfold countBlocks
-    rw [List.countP_replicate, ite_eq_left (by simpa using hcross)]
-  rw [annAdvantage_eq_concat w h0 h1]
-  refine (connectivityTheorem n q hq hn _ T c hc.le hcount Q₁ Q₂ hQ α x).trans ?_
-  obtain ⟨r0, r1⟩ := same_rate hq
-  set r := ((q : ℝ) - 1) ^ 2 / (2 * ((q : ℝ) + 1) ^ 2)
-  have hc1 := le_one_of_crossesCuts hn hcross
-  have hb : 0 ≤ 1 - c * r := by nlinarith only [hc1, hc, r0, r1]
-  have hL : 0 ≤ log (n / ε) := log_nonneg (by rw [le_div_iff₀ hε]; linarith only [hε1, hn'])
-  have h18 : 18 * log (n / ε) ≤ c * T := by
-    have := mul_le_mul_of_nonneg_left hT hc.le
-    have e : c * (18 / c * log (n / ε)) = 18 * log (n / ε) := by field_simp
-    linarith only [this, e]
-  have hpow : (1 - c * r) ^ T ≤ ε / n := by
-    refine (pow_le_pow_left₀ hb (one_sub_le_exp_neg (c * r)) T).trans ?_
-    rw [← exp_nat_mul, ← le_log_iff_exp_le (by positivity)]
-    have e : log (ε / n) = -log (n / ε) := by rw [← log_inv, inv_div]
-    have h3 : c * T * (1 / 18) ≤ c * T * r := mul_le_mul_of_nonneg_left r0 (by positivity)
-    rw [e]
-    linarith only [h3, h18]
-  calc ((n : ℝ) - 1) * (1 - c * r) ^ T ≤ n * (ε / n) :=
-        mul_le_mul (by linarith only) hpow (pow_nonneg hb T) (by positivity)
-    _ = ε := by field_simp
-
-/-- Strong 2-design from `T ≥ (18/c) log (2n/ε)` random edges, for a boundary profile `φ ≥ c` with
-`c ∑ 1/φ ≤ 2 (1 + log n)`. -/
-theorem strong_le [NeZero q] (hq : 2 ≤ q) (hn : 2 ≤ n) (w : Edge n → ℝ) (h0 : ∀ e, 0 ≤ w e) (h1 : ∑ e, w e = 1)
-    (φ : ℕ → ℝ) {c ε : ℝ} (hc : 0 < c) (hφ : ∀ s, 1 ≤ s → s + 1 ≤ n → c ≤ φ s)
-    (hcut : ∀ A : Finset (Fin n), ¬ Absorbed A → φ A.card ≤ cutW w A)
-    (hS : c * profSum n φ ≤ 2 * (1 + log n)) (hε : 0 < ε) (hε1 : ε ≤ 1) (T : ℕ)
-    (hT : 18 / c * log (2 * n / ε) ≤ T) (Q₁ Q₂ : Query) {α : Type} [Fintype α] [DecidableEq α]
-    (x : Experiment n q α) : annAdvantage (q := q) w T Q₁ Q₂ x ≤ ε := by
-  have hn' : (2 : ℝ) ≤ n := by exact_mod_cast hn
-  have hn0 : (0 : ℝ) < n := by linarith only [hn']
-  have hcut' : ∀ A : Finset (Fin n), ¬ Absorbed A → c ≤ cutW w A := fun A hA => by
-    obtain ⟨a1, a2⟩ := not_absorbed_card hA
-    exact (hφ _ a1 a2).trans (hcut A hA)
-  have e1 : log (2 * n / ε) = log 2 + log (n / ε) := by
-    rw [mul_div_assoc, log_mul two_ne_zero (by positivity)]
-  have e2 : log (n / ε) = log n - log ε := log_div hn0.ne' hε.ne'
-  have hl2 : 0 < log 2 := log_pos one_lt_two
-  have hln : log 2 ≤ log n := log_le_log two_pos hn'
-  have hle : log ε ≤ 0 := log_nonpos hε.le hε1
-  by_cases hQ : Q₁.forward = Q₂.forward
-  · refine same_le hq hn w h0 h1 hc hcut' hε hε1 T (le_trans ?_ hT) Q₁ Q₂ hQ x
-    exact mul_le_mul_of_nonneg_left (by linarith only [e1, hl2]) (by positivity)
-  · have y0 : Fin n := ⟨0, by omega⟩
-    have hc1 : c ≤ 1 := (hcut' {y0} (not_absorbed_singleton hn y0)).trans (cutW_le_one h0 h1 _)
-    have hP := coefP_ge q hq
-    have hinv := inv_profA q
-    have hA : 0 < profA q := one_div_pos.1 (by rw [hinv]; linarith only [hP])
-    have hA5 : profA q ≤ 5 := by
-      have hq' : (2 : ℝ) ≤ q := by exact_mod_cast hq
-      have h4 : (4 : ℝ) ≤ (q : ℝ) ^ 2 := by nlinarith only [hq']
-      unfold profA
-      rw [div_le_iff₀ (by linarith only [h4])]
-      linarith only [h4]
-    have hx0 : 0 ≤ c / profA q := (div_pos hc hA).le
-    have hx5 : c / 5 ≤ c / profA q := div_le_div_of_nonneg_left hc.le hA hA5
-    have hx1 : c / profA q ≤ 1 := by
-      have h2 : 1 ≤ profA q := by
-        have hq' : (2 : ℝ) ≤ q := by exact_mod_cast hq
-        have h4 : (4 : ℝ) ≤ (q : ℝ) ^ 2 := by nlinarith only [hq']
-        unfold profA
-        rw [le_div_iff₀ (by linarith only [h4])]
-        linarith only [h4]
-      exact (div_le_one hA).2 (hc1.trans h2)
-    have h18 : 18 * log (2 * n / ε) ≤ c * T := by
-      have := mul_le_mul_of_nonneg_left hT hc.le
-      have e : c * (18 / c * log (2 * n / ε)) = 18 * log (2 * n / ε) := by field_simp
-      linarith only [this, e]
-    have hT' : c * profSum n φ + log (n / ε) ≤ c / profA q * T := by
-      have h3 := mul_le_mul_of_nonneg_right hx5 (Nat.cast_nonneg (α := ℝ) T)
-      have l2 := log_two_gt_d9
-      norm_num at l2
-      linarith only [hS, h3, h18, e1, e2, hln, hle, l2]
-    refine (annAdvantage_le_sum_abar hq hn w h0 h1 T Q₁ Q₂ hQ α x).trans ?_
-    calc ∑ y, abarFrom q w T {y} ≤ ∑ _y : Fin n, exp (c * profSum n φ) * (1 - c / profA q) ^ T :=
-          sum_le_sum fun y _ => profileAbar n q w φ c hq hn h0 h1 hc hφ hcut T y
-      _ = (n : ℝ) * (exp (c * profSum n φ) * (1 - c / profA q) ^ T) := by simp
-      _ ≤ ε := profile_tail hn0 hx1 hε T hT'
-
 open Classical in
-/-- One sample of `T ≥ (34/c) log (8n/(εδ))` random edges, under the hypotheses of `strong_le`. -/
+/-- One sample of `T ≥ (34/c) log (8n/(εδ))` random edges, for a boundary
+profile `φ ≥ c` with `c ∑ 1/φ ≤ 2 (1 + log n)`. -/
 theorem typical_le [NeZero q] (hq : 2 ≤ q) (hn : 2 ≤ n) (w : Edge n → ℝ) (h0 : ∀ e, 0 ≤ w e) (h1 : ∑ e, w e = 1)
     (φ : ℕ → ℝ) {c ε δ : ℝ} (hc : 0 < c) (hφ : ∀ s, 1 ≤ s → s + 1 ≤ n → c ≤ φ s)
     (hcut : ∀ A : Finset (Fin n), ¬ Absorbed A → φ A.card ≤ cutW w A)
-    (hS : c * profSum n φ ≤ 2 * (1 + log n)) (hε : 0 < ε) (hε1 : ε ≤ 1) (hδ : 0 < δ) (hδ1 : δ ≤ 1) (T : ℕ)
+    (hS : c * ∑ s ∈ Ico 1 n, (φ s)⁻¹ ≤ 2 * (1 + log n)) (hε : 0 < ε) (hε1 : ε ≤ 1) (hδ : 0 < δ) (hδ1 : δ ≤ 1) (T : ℕ)
     (hT : 34 / c * log (8 * n / (ε * δ)) ≤ T) :
     (∑ S : Fin T → Edge n, schedWeight w S * if IsStrongTwoDesign q (List.ofFn S) ε then 0 else 1) ≤ δ := by
   have hn' : (2 : ℝ) ≤ n := by exact_mod_cast hn
@@ -265,8 +78,7 @@ theorem typical_le [NeZero q] (hq : 2 ≤ q) (hn : 2 ≤ n) (w : Edge n → ℝ)
     classical
     unfold countBlocks
     rw [List.countP_replicate, ite_eq_left (by simpa using hch)]
-  have hsum : ∑ k ∈ Ico 1 n, 1 / (φ k / c) = c * profSum n φ := by
-    unfold profSum
+  have hsum : ∑ k ∈ Ico 1 n, 1 / (φ k / c) = c * ∑ s ∈ Ico 1 n, (φ s)⁻¹ := by
     rw [mul_sum]
     exact sum_congr rfl fun k _ => by rw [one_div_div, div_eq_mul_inv]
   have hcond : 8 * ∑ k ∈ Ico 1 n, 1 / (φ k / c) + 18 * log (8 * n / (ε * δ)) ≤ c * T := by
@@ -298,7 +110,7 @@ theorem expansion_data (hn : 2 ≤ n) {G : SimpleGraph (Fin n)} [DecidableRel G.
     0 < reE G ∧ 0 < h / reE G ∧
       (∀ s, 1 ≤ s → s + 1 ≤ n → h / reE G ≤ h * (min s (n - s) : ℕ) / reE G) ∧
       (∀ A : Finset (Fin n), ¬ Absorbed A → h * (min A.card (n - A.card) : ℕ) / reE G ≤ cutW (reW G) A) ∧
-      h / reE G * profSum n (fun s => h * (min s (n - s) : ℕ) / reE G) ≤ 2 * (1 + log n) := by
+      h / reE G * ∑ s ∈ Ico 1 n, (h * (min s (n - s) : ℕ) / reE G)⁻¹ ≤ 2 * (1 + log n) := by
   have hn' : (2 : ℝ) ≤ n := by exact_mod_cast hn
   have hE := reE_pos hn (me_connected hn hh hexp)
   have hEr : (0 : ℝ) < reE G := by exact_mod_cast hE
@@ -316,9 +128,8 @@ theorem expansion_data (hn : 2 ≤ n) {G : SimpleGraph (Fin n)} [DecidableRel G.
       rw [card_boundary_compl, hc] at this
       rw [min_eq_right (by omega)]
       exact this
-  · have e : h / reE G * profSum n (fun s => h * (min s (n - s) : ℕ) / reE G) =
+  · have e : h / reE G * ∑ s ∈ Ico 1 n, (h * (min s (n - s) : ℕ) / reE G)⁻¹ =
         ∑ s ∈ Ico 1 n, (((min s (n - s) : ℕ) : ℝ))⁻¹ := by
-      unfold profSum
       rw [mul_sum]
       refine sum_congr rfl fun s _ => ?_
       rw [inv_div]
@@ -353,7 +164,7 @@ theorem complete_data (hn : 2 ≤ n) :
       (∀ s : ℕ, 1 ≤ s → s + 1 ≤ n → (2 : ℝ) / n ≤ 2 * s * ((n : ℝ) - s) / ((n : ℝ) * ((n : ℝ) - 1))) ∧
       (∀ A : Finset (Fin n), ¬ Absorbed A →
         2 * (A.card : ℝ) * ((n : ℝ) - A.card) / ((n : ℝ) * ((n : ℝ) - 1)) ≤ cutW (unifW n) A) ∧
-      (2 : ℝ) / n * profSum n (fun s => 2 * s * ((n : ℝ) - s) / ((n : ℝ) * ((n : ℝ) - 1))) ≤ 2 * (1 + log n) := by
+      (2 : ℝ) / n * ∑ s ∈ Ico 1 n, (2 * s * ((n : ℝ) - s) / ((n : ℝ) * ((n : ℝ) - 1)))⁻¹ ≤ 2 * log (2 * n) := by
   have hn' : (2 : ℝ) ≤ n := by exact_mod_cast hn
   have hn0 : (0 : ℝ) < n := by linarith only [hn']
   have hn1 : (0 : ℝ) < (n : ℝ) - 1 := by linarith only [hn']
@@ -363,13 +174,21 @@ theorem complete_data (hn : 2 ≤ n) :
     rw [div_le_div_iff₀ hn0 (mul_pos hn0 hn1)]
     have := mul_nonneg (sub_nonneg.2 a') (sub_nonneg.2 (le_sub_iff_add_le.2 b'))
     nlinarith only [mul_nonneg hn0.le this]
-  · have hsum : ∑ s ∈ Ico 1 n, ((s : ℝ))⁻¹ ≤ 1 + log n := by
-      have e : Ico 1 n = Icc 1 (n - 1) := by
+  · have hsum : ∑ s ∈ Ico 1 n, ((s : ℝ))⁻¹ ≤ log (2 * n) := by
+      obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
+      have h1 := (eulerMascheroniSeq_lt_eulerMascheroniConstant m).trans eulerMascheroniConstant_lt_two_thirds
+      unfold eulerMascheroniSeq at h1
+      rw [harmonic_eq_sum_Icc] at h1
+      push_cast at h1
+      have e : Ico 1 (m + 1) = Icc 1 m := by
         ext s
         rw [mem_Ico, mem_Icc]
         omega
-      rw [e]
-      exact sum_inv_le (by omega) (by exact_mod_cast Nat.sub_le n 1)
+      have l2 := log_two_gt_d9
+      norm_num at l2
+      rw [e, log_mul two_ne_zero hn0.ne']
+      push_cast
+      linarith only [h1, l2]
     have hrefl : ∑ s ∈ Ico 1 n, ((n : ℝ) - s)⁻¹ = ∑ s ∈ Ico 1 n, ((s : ℝ))⁻¹ := by
       refine sum_nbij' (fun s => n - s) (fun s => n - s) (fun s hs => ?_) (fun s hs => ?_) (fun s hs => ?_)
         (fun s hs => ?_) (fun s hs => ?_)
@@ -383,9 +202,8 @@ theorem complete_data (hn : 2 ≤ n) :
         omega
       · rw [mem_Ico] at hs
         rw [Nat.cast_sub hs.2.le]
-    have hterm : (2 : ℝ) / n * profSum n (fun s => 2 * s * ((n : ℝ) - s) / ((n : ℝ) * ((n : ℝ) - 1))) ≤
+    have hterm : (2 : ℝ) / n * ∑ s ∈ Ico 1 n, (2 * s * ((n : ℝ) - s) / ((n : ℝ) * ((n : ℝ) - 1)))⁻¹ ≤
         ∑ s ∈ Ico 1 n, (((s : ℝ))⁻¹ + ((n : ℝ) - s)⁻¹) := by
-      unfold profSum
       rw [mul_sum]
       refine sum_le_sum fun s hs => ?_
       rw [mem_Ico] at hs
@@ -566,28 +384,242 @@ theorem matchingBlock_charges (hn : 2 ≤ n) :
     rw [cnt_reverse] at h
     exact h
 
+/-! ## Random edges and edge boundaries -/
+
+/-- `randomEdgeBoundary` for uniformly random edges of a graph in which at least `b k ≥ 1` edges leave every set of
+`k` sites. -/
+theorem boundary_le [NeZero q] (hq : 2 ≤ q) (hn : 2 ≤ n) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
+    (b : ℕ → ℝ) (hb : ∀ k, 1 ≤ k → k < n → 1 ≤ b k)
+    (hbd : ∀ A : Finset (Fin n), ¬ Absorbed A → b A.card ≤ ((A ×ˢ Aᶜ).filter fun x => G.Adj x.1 x.2).card)
+    {ε : ℝ} (hε : 0 < ε) (hε1 : ε ≤ 1) (T : ℕ)
+    (hT : 8 * (reE G : ℝ) * ∑ k ∈ Ico 1 n, 1 / b k + 18 * (reE G : ℝ) * log (2 * n / ε) ≤ T)
+    (Q₁ Q₂ : Query) {α : Type} [Fintype α] [DecidableEq α] (x : Experiment n q α) :
+    annAdvantage (q := q) (reW G) T Q₁ Q₂ x ≤ ε := by
+  have hE : 0 < reE G := by
+    have y : Fin n := ⟨0, by omega⟩
+    have hy := not_absorbed_singleton hn y
+    obtain ⟨a1, a2⟩ := not_absorbed_card hy
+    have h1 := (hb _ a1 (by omega)).trans (hbd {y} hy)
+    have h2 : 0 < ((({y} : Finset (Fin n)) ×ˢ ({y} : Finset (Fin n))ᶜ).filter fun x => G.Adj x.1 x.2).card := by
+      exact_mod_cast lt_of_lt_of_le one_pos h1
+    obtain ⟨p, hp⟩ := card_pos.1 h2
+    have hadj := (mem_filter.1 hp).2
+    unfold reE
+    refine card_pos.2 ?_
+    rcases lt_or_gt_of_ne hadj.ne with h | h
+    · exact ⟨⟨(p.1, p.2), hadj.ne⟩, mem_filter.2 ⟨mem_univ _, h, hadj⟩⟩
+    · exact ⟨⟨(p.2, p.1), hadj.ne'⟩, mem_filter.2 ⟨mem_univ _, h, hadj.symm⟩⟩
+  have hEr : (0 : ℝ) < reE G := by exact_mod_cast hE
+  rw [annAdvantage_eq_concat _ (reW_nonneg G) (sum_reW hE)]
+  refine randomEdgeBoundary n q hq hn (reW G) (reW_nonneg G) (sum_reW hE) (fun k => b k / reE G) (1 / reE G) ε T
+    (div_pos one_pos hEr) (fun k a c => div_le_div_of_nonneg_right (hb k a c) hEr.le) (fun A hA => ?_) hε hε1 ?_
+    Q₁ Q₂ α x
+  · rw [cutW_reW]
+    exact div_le_div_of_nonneg_right (hbd A hA) hEr.le
+  · have e : ∑ k ∈ Ico 1 n, 1 / (b k / reE G) = (reE G : ℝ) * ∑ k ∈ Ico 1 n, 1 / b k := by
+      rw [mul_sum]
+      exact sum_congr rfl fun k _ => by rw [one_div_div, mul_one_div]
+    rw [e, div_div_eq_mul_div, div_one, ← mul_assoc]
+    exact hT
+
+/-- The `D`-dimensional grid on `L^D` sites has at most `D L^D` edges. -/
+theorem reE_grid_le {L D : ℕ} (G : SimpleGraph (Fin (L ^ D))) [DecidableRel G.Adj]
+    (hG : ∀ x y, G.Adj x y ↔ gridDAdj L D x y) : reE G ≤ D * L ^ D := by
+  classical
+  have key : ∀ e ∈ reEdges G, ∃ i : Fin D, e.1.2.1 = e.1.1.1 + L ^ i.1 := by
+    intro e he
+    obtain ⟨-, hlt, hadj⟩ := mem_filter.1 he
+    obtain ⟨i, hi, hstep⟩ := (GridD.gridDAdj_iff _ _).1 ((hG _ _).1 hadj)
+    refine ⟨i, ?_⟩
+    set f := finFunctionFinEquiv.symm e.1.1 with hf
+    set g := finFunctionFinEquiv.symm e.1.2 with hg
+    have hx : (finFunctionFinEquiv f : Fin (L ^ D)) = e.1.1 := finFunctionFinEquiv.apply_symm_apply _
+    have hy : (finFunctionFinEquiv g : Fin (L ^ D)) = e.1.2 := finFunctionFinEquiv.apply_symm_apply _
+    have up : ∀ u v : Fin D → Fin L, (∀ j, j ≠ i → u j = v j) → (u i).1 + 1 = (v i).1 →
+        (finFunctionFinEquiv v : Fin (L ^ D)).1 = (finFunctionFinEquiv u : Fin (L ^ D)).1 + L ^ i.1 := by
+      intro u v huv h
+      rw [finFunctionFinEquiv_apply, finFunctionFinEquiv_apply]
+      have : ∀ j : Fin D, (v j : ℕ) * L ^ j.1 = (u j : ℕ) * L ^ j.1 + if j = i then L ^ i.1 else 0 := by
+        intro j
+        by_cases hj : j = i
+        · subst hj
+          rw [ite_eq_left rfl, ← h]
+          ring
+        · rw [ite_eq_right hj, huv j hj, add_zero]
+      rw [sum_congr rfl fun j _ => this j, sum_add_distrib, sum_ite_eq' univ i, ite_eq_left (mem_univ i)]
+    rcases hstep with h | h
+    · have := up f g hi h
+      rwa [hx, hy] at this
+    · have := up g f (fun j hj => (hi j hj).symm) h
+      rw [hx, hy] at this
+      have : e.1.1.1 < e.1.2.1 := hlt
+      omega
+  have hcard : (reEdges G).card ≤ (univ : Finset (Fin D × Fin (L ^ D))).card := by
+    rcases Nat.eq_zero_or_pos D with hD | hD
+    · have : reEdges G = ∅ := by
+        refine eq_empty_of_forall_notMem fun e he => ?_
+        obtain ⟨-, -, hadj⟩ := mem_filter.1 he
+        obtain ⟨i, -⟩ := (hG _ _).1 hadj
+        have := i.2
+        omega
+      simp [this]
+    · have i0 : Fin D := ⟨0, hD⟩
+      have : Nonempty (Fin D) := ⟨i0⟩
+      choose! axis haxis using key
+      refine card_le_card_of_injOn (fun e => (axis e, e.1.1))
+        (fun _ _ => mem_univ _) fun a ha b hb hab => ?_
+      rw [mem_coe] at ha hb
+      simp only [Prod.mk.injEq] at hab
+      have h2 : a.1.2 = b.1.2 := Fin.ext (by rw [haxis a ha, haxis b hb, hab.1, hab.2])
+      exact Subtype.ext (Prod.ext hab.2 h2)
+  simpa [reE] using hcard
+
+/-- `∑_{s ≤ N} 1/max(a, s)` is at most `N/a` for `N ≤ a` and at most `1 + log (N/a)` above. -/
+theorem sum_inv_max_le {a : ℝ} (ha : 0 < a) (N : ℕ) :
+    ((N : ℝ) ≤ a → ∑ s ∈ Icc 1 N, (max a (s : ℝ))⁻¹ ≤ N / a) ∧
+      (a ≤ N → ∑ s ∈ Icc 1 N, (max a (s : ℝ))⁻¹ ≤ 1 + log (N / a)) := by
+  induction N with
+  | zero => exact ⟨fun _ => by simp, fun h => absurd h (by simpa using ha)⟩
+  | succ N ih =>
+    have hN : (0 : ℝ) ≤ N := Nat.cast_nonneg N
+    have hN1 : (0 : ℝ) < (N : ℝ) + 1 := by linarith only [hN]
+    rw [sum_Icc_succ_top (by omega)]
+    push_cast
+    constructor
+    · intro h
+      rw [max_eq_left h, add_div, ← one_div a]
+      linarith only [ih.1 (by linarith only [h])]
+    · intro h
+      rw [max_eq_right h]
+      have hy : 0 < ((N : ℝ) + 1) / a := div_pos hN1 ha
+      rcases le_total a (N : ℝ) with h' | h'
+      · have hN0 : (0 : ℝ) < N := ha.trans_le h'
+        have h1 := one_sub_inv_le_log_of_pos (div_pos hN1 hN0)
+        have e : log (((N : ℝ) + 1) / a) = log (((N : ℝ) + 1) / N) + log (N / a) := by
+          rw [← log_mul (by positivity) (by positivity)]
+          congr 1
+          field_simp
+        have e2 : 1 - (((N : ℝ) + 1) / N)⁻¹ = ((N : ℝ) + 1)⁻¹ := by
+          field_simp
+          ring
+        rw [e2] at h1
+        rw [e]
+        linarith only [ih.2 h', h1]
+      · have h1 := one_sub_inv_le_log_of_pos hy
+        rw [inv_div] at h1
+        have h2 : (N : ℝ) / a + ((N : ℝ) + 1)⁻¹ + a / (N + 1) ≤ 2 := by
+          have e : 2 - ((N : ℝ) / a + ((N : ℝ) + 1)⁻¹ + a / (N + 1)) = (a - N) * (N + 1 - a) / (a * (N + 1)) := by
+            field_simp
+            ring
+          have : 0 ≤ (a - N) * (N + 1 - a) / (a * (N + 1)) :=
+            div_nonneg (mul_nonneg (by linarith only [h']) (by linarith only [h])) (by positivity)
+          linarith only [e, this]
+        linarith only [ih.1 h', h1, h2]
+
+/-- Every cut of an `m`-edge-connected graph has weight at least `m/E`. -/
+theorem edgeConnected_cutW (hn : 2 ≤ n) {G : SimpleGraph (Fin n)} [DecidableRel G.Adj] {m : ℕ} (hm : 1 ≤ m)
+    (hconn : G.IsEdgeConnected m) : 0 < reE G ∧ ∀ A : Finset (Fin n), ¬ Absorbed A →
+      (m : ℝ) / reE G ≤ cutW (reW G) A := by
+  have : Nonempty (Fin n) := ⟨⟨0, by omega⟩⟩
+  have hG := hconn.connected (by omega : m ≠ 0)
+  obtain ⟨-, -, -, hcut⟩ := isCutBoundE_reW hn hG hconn
+  refine ⟨reE_pos hn hG, fun A hA => ?_⟩
+  refine (hcut A (nonempty_iff_ne_empty.2 fun h => hA (Or.inl h)) fun h => hA (Or.inr h)).trans (le_of_eq ?_)
+  unfold cutW
+  rw [sum_filter]
+  refine sum_congr rfl fun e _ => ?_
+  by_cases a : e.1.1 ∈ A <;> by_cases b : e.1.2 ∈ A <;> simp [IsConflict, a, b]
+
+/-- `(34 E/h) log (2n/ε)` random edges of a graph with edge expansion at least `h`. -/
+theorem expansion_le [NeZero q] (hq : 2 ≤ q) (hn : 2 ≤ n) {G : SimpleGraph (Fin n)} [DecidableRel G.Adj] {h : ℝ}
+    (hh : 0 < h) (hexp : EdgeExpansionGe G h) {ε : ℝ} (hε : 0 < ε) (hε1 : ε ≤ 1) (T : ℕ)
+    (hT : 34 * ((reE G : ℝ) / h) * log (2 * n / ε) ≤ T) (Q₁ Q₂ : Query) {α : Type} [Fintype α] [DecidableEq α]
+    (x : Experiment n q α) : annAdvantage (q := q) (reW G) T Q₁ Q₂ x ≤ ε := by
+  have hE := reE_pos hn (me_connected hn hh hexp)
+  refine annAdvantage_le_of_cutW_min hq hn (reW G) (reW_nonneg G) (sum_reW hE)
+    (div_pos hh (by exact_mod_cast hE)) (me_cutW_min hexp) hε hε1 T ?_ Q₁ Q₂ x
+  rwa [div_div_eq_mul_div, mul_div_assoc]
+
+/-- `8 (n − 1) E + 18 E log (2n/ε)` random edges of a connected graph. -/
+theorem connected_le [NeZero q] (hq : 2 ≤ q) (hn : 2 ≤ n) {G : SimpleGraph (Fin n)} [DecidableRel G.Adj]
+    (hG : G.Connected) {ε : ℝ} (hε : 0 < ε) (hε1 : ε ≤ 1) (T : ℕ)
+    (hT : 8 * ((n : ℝ) - 1) * reE G + 18 * (reE G : ℝ) * log (2 * n / ε) ≤ T) (Q₁ Q₂ : Query) {α : Type}
+    [Fintype α] [DecidableEq α] (x : Experiment n q α) : annAdvantage (q := q) (reW G) T Q₁ Q₂ x ≤ ε := by
+  have hbd : ∀ A : Finset (Fin n), ¬ Absorbed A → (1 : ℝ) ≤ ((A ×ˢ Aᶜ).filter fun x => G.Adj x.1 x.2).card := by
+    intro A hA
+    obtain ⟨u, hu⟩ := nonempty_iff_ne_empty.2 fun h => hA (Or.inl h)
+    obtain ⟨v, hv⟩ : ∃ v, v ∉ A := by
+      by_contra h
+      push Not at h
+      exact hA (Or.inr (eq_univ_iff_forall.2 h))
+    obtain ⟨p⟩ := hG.preconnected u v
+    obtain ⟨d, -, d1, d2⟩ := p.exists_boundary_dart (A : Set (Fin n)) (by simpa using hu) (by simpa using hv)
+    have : (d.fst, d.snd) ∈ (A ×ˢ Aᶜ).filter fun x => G.Adj x.1 x.2 :=
+      mem_filter.2 ⟨mem_product.2 ⟨by simpa using d1, mem_compl.2 (by simpa using d2)⟩, d.adj⟩
+    exact_mod_cast card_pos.2 ⟨_, this⟩
+  refine boundary_le hq hn G (fun _ => 1) (fun _ _ _ => le_rfl) hbd hε hε1 T (le_of_eq_of_le ?_ hT) Q₁ Q₂ x
+  rw [sum_const, Nat.card_Ico, nsmul_eq_mul, Nat.cast_sub (by omega)]
+  push_cast
+  ring
+
 end TwoDesign
 
 open TwoDesign
 
 /-! ## Random edges -/
 
-/-- **Uniformly random edges of an expander.** -/
-theorem twoDesignExpansion : TwoDesignExpansion := by
-  intro n q _ G _ h ε T hq hn hh hexp hε hε1 hT Q₁ Q₂ α _ _ x
-  obtain ⟨hE, hc, hφ, hcut, hS⟩ := expansion_data hn hh hexp
-  refine strong_le hq hn (reW G) (reW_nonneg G) (sum_reW hE) _ hc hφ hcut hS hε hε1 T ?_ Q₁ Q₂ x
-  rwa [div_div_eq_mul_div, mul_div_assoc]
+/-- **Random edges of a graph with edge expansion at least `h` and at least `c` edges across every cut.** -/
+theorem twoDesignRandomEdges : TwoDesignRandomEdges := by
+  intro n q _ G _ h c ε T hq hn hh hexp hc hconn hε hε1 hT Q₁ Q₂ α _ _ x
+  obtain ⟨hE, hcutc⟩ := edgeConnected_cutW hn hc hconn
+  obtain ⟨-, -, -, hcuth, -⟩ := expansion_data hn hh hexp
+  have hEr : (0 : ℝ) < reE G := by exact_mod_cast hE
+  have hcr : (0 : ℝ) < c := by exact_mod_cast hc
+  have hn0 : (0 : ℝ) < n := by exact_mod_cast (by omega : 0 < n)
+  have hsum : ∑ s ∈ Ico 1 n, 1 / (max (c : ℝ) (h * (min s (n - s) : ℕ)) / reE G) ≤
+      2 * ((reE G : ℝ) / h) * (1 + log (max 1 (h * n / (2 * c)))) := by
+    have hterm : ∀ s : ℕ, 1 / (max (c : ℝ) (h * (s : ℝ)) / reE G) = (reE G : ℝ) / h * (max (c / h) (s : ℝ))⁻¹ := by
+      intro s
+      have e : max (c : ℝ) (h * s) = h * max (c / h) (s : ℝ) := by
+        rw [mul_max_of_nonneg _ _ hh.le, mul_div_cancel₀ _ hh.ne']
+      rw [e, one_div_div, div_mul_eq_div_div, div_eq_mul_inv]
+    have h1 := sum_min_le (n := n) (fun s => 1 / (max (c : ℝ) (h * (s : ℝ)) / reE G)) fun s _ =>
+      one_div_nonneg.2 (div_nonneg (hcr.le.trans (le_max_left _ _)) hEr.le)
+    simp_rw [hterm] at h1 ⊢
+    rw [← mul_sum (Icc 1 (n / 2))] at h1
+    have ha : 0 < (c : ℝ) / h := div_pos hcr hh
+    have hhalf : ((n / 2 : ℕ) : ℝ) ≤ n / 2 := by exact_mod_cast Nat.cast_div_le (m := n) (n := 2)
+    have h2 : ∑ s ∈ Icc 1 (n / 2), (max ((c : ℝ) / h) (s : ℝ))⁻¹ ≤ 1 + log (max 1 (h * n / (2 * c))) := by
+      obtain ⟨b1, b2⟩ := sum_inv_max_le ha (n / 2)
+      rcases le_total ((n / 2 : ℕ) : ℝ) ((c : ℝ) / h) with hle | hle
+      · have := (div_le_one ha).2 hle
+        have h0 : 0 ≤ log (max 1 (h * n / (2 * c))) := log_nonneg (le_max_left _ _)
+        linarith only [b1 hle, this, h0]
+      · refine (b2 hle).trans (add_le_add le_rfl ?_)
+        refine log_le_log (div_pos (ha.trans_le hle) ha) (le_trans ?_ (le_max_right _ _))
+        refine (div_le_div_of_nonneg_right hhalf ha.le).trans (le_of_eq ?_)
+        field_simp
+    have h3 := mul_le_mul_of_nonneg_left h2 (div_pos hEr hh).le
+    linarith only [h1, h3]
+  refine annAdvantage_le_of_profile hq hn (reW G) (reW_nonneg G) (sum_reW hE)
+    (fun s => max (c : ℝ) (h * (min s (n - s) : ℕ)) / reE G) (div_pos hcr hEr)
+    (fun s _ _ => div_le_div_of_nonneg_right (le_max_left _ _) hEr.le) (fun A hA => ?_) hε hε1 T ?_ Q₁ Q₂ x
+  · rw [← max_div_div_right hEr.le]
+    exact max_le (hcutc A hA) (hcuth A hA)
+  · refine le_trans (add_le_add ?_ (le_of_eq ?_)) hT
+    · linarith only [hsum]
+    · rw [div_div_eq_mul_div, mul_div_assoc]
 
 /-- **All-to-all random circuits.** -/
 theorem twoDesignAllToAll : TwoDesignAllToAll := by
   intro n q _ ε T hq hn hε hε1 hT Q₁ Q₂ α _ _ x
   obtain ⟨hc, hφ, hcut, hS⟩ := complete_data hn
-  refine strong_le hq hn (unifW n) (fun e => ?_) (sum_unifW hn) _ hc hφ hcut hS hε hε1 T ?_ Q₁ Q₂ x
+  refine annAdvantage_le_of_profile_log hq hn (unifW n) (fun e => ?_) (sum_unifW hn) _ hc
+    (fun s a b => hφ s a b) hcut hS hε hε1 T ?_ Q₁ Q₂ x
   · have hn' : (2 : ℝ) ≤ n := by exact_mod_cast hn
     unfold unifW
     exact div_nonneg zero_le_one (mul_nonneg (by positivity) (by linarith only [hn']))
-  · have e : (18 : ℝ) / (2 / n) = 9 * n := by
+  · have e : (34 : ℝ) / (2 / n) = 17 * n := by
       rw [div_div_eq_mul_div]
       ring
     rwa [e]
@@ -595,7 +627,7 @@ theorem twoDesignAllToAll : TwoDesignAllToAll := by
 /-- **Uniformly random edges of a star.** -/
 theorem twoDesignStar : TwoDesignStar := by
   intro n q _ c ε T hq hn hε hε1 hT Q₁ Q₂ α _ _ x
-  refine twoDesignExpansion n q (starGraph c) 1 ε T hq hn one_pos (starGraph_expansion c) hε hε1 ?_ Q₁ Q₂ α x
+  refine expansion_le hq hn one_pos (starGraph_expansion c) hε hε1 T ?_ Q₁ Q₂ x
   rwa [div_one, reE_starGraph, Nat.cast_sub (by omega), Nat.cast_one]
 
 /-- **Typical circuits of random edges of an expander.** -/
@@ -609,7 +641,12 @@ theorem twoDesignTypical : TwoDesignTypical := by
 theorem twoDesignTypicalAllToAll : TwoDesignTypicalAllToAll := by
   intro n q _ ε δ T hq hn hε hε1 hδ hδ1 hT
   obtain ⟨hc, hφ, hcut, hS⟩ := complete_data hn
-  refine typical_le hq hn (unifW n) (fun e => ?_) (sum_unifW hn) _ hc hφ hcut hS hε hε1 hδ hδ1 T ?_
+  have hS' : 2 * log (2 * n) ≤ 2 * (1 + log n) := by
+    have l2 := log_two_lt_d9
+    norm_num at l2
+    rw [log_mul two_ne_zero (by positivity)]
+    linarith only [l2]
+  refine typical_le hq hn (unifW n) (fun e => ?_) (sum_unifW hn) _ hc hφ hcut (hS.trans hS') hε hε1 hδ hδ1 T ?_
   · have hn' : (2 : ℝ) ≤ n := by exact_mod_cast hn
     unfold unifW
     exact div_nonneg zero_le_one (mul_nonneg (by positivity) (by linarith only [hn']))
@@ -621,18 +658,10 @@ theorem twoDesignTypicalAllToAll : TwoDesignTypicalAllToAll := by
 /-- **Weak designs on edge-connected graphs.** -/
 theorem twoDesignWeak : TwoDesignWeak := by
   intro n q _ G _ m ε T hq hn hm hconn hε hε1 hT Q₁ Q₂ hQ α _ _ x
-  have : Nonempty (Fin n) := ⟨⟨0, by omega⟩⟩
-  have hG := hconn.connected (by omega : m ≠ 0)
-  have hE := reE_pos hn hG
-  obtain ⟨h0, h1, -, hcut⟩ := isCutBoundE_reW hn hG hconn
+  obtain ⟨hE, hcut⟩ := edgeConnected_cutW hn hm hconn
   have hc : (0 : ℝ) < m / reE G := div_pos (by exact_mod_cast hm) (by exact_mod_cast hE)
-  refine TwoDesign.same_le hq hn (reW G) h0 h1 hc (fun A hA => ?_) hε hε1 T ?_ Q₁ Q₂ hQ x
-  · refine (hcut A (nonempty_iff_ne_empty.2 fun h => hA (Or.inl h)) fun h => hA (Or.inr h)).trans (le_of_eq ?_)
-    unfold cutW
-    rw [sum_filter]
-    refine sum_congr rfl fun e _ => ?_
-    by_cases a : e.1.1 ∈ A <;> by_cases b : e.1.2 ∈ A <;> simp [IsConflict, a, b]
-  · rwa [div_div_eq_mul_div, mul_div_assoc]
+  refine same_le hq hn (reW G) (reW_nonneg G) (sum_reW hE) hc hcut hε hε1 T ?_ Q₁ Q₂ hQ x
+  rwa [div_div_eq_mul_div, mul_div_assoc]
 
 /-- **Weak designs on trees.** -/
 theorem twoDesignWeakTree : TwoDesignWeakTree := by
@@ -794,32 +823,21 @@ theorem twoDesignBrickworkLine : TwoDesignBrickworkLine := by
   have hL' : (2 : ℝ) ≤ L := by exact_mod_cast hL
   have hW : HasWindows S (T / (2 * 1)) IsWindow :=
     hasWindows_mono (fun B hB => GridD.isWindow_of_gridD (by omega) hB) (GridDBrick.hasWindows_brickwork hσ hS)
+  refine strongDesignUniversal (L ^ 1) q M _ S ε hn hq hε hε1 hW ?_ Q₁ Q₂ α x
   have h1 : T < 2 * (T / (2 * 1) + 1) := by omega
   have h2 : (T : ℝ) < 2 * (((T / (2 * 1) : ℕ) : ℝ) + 1) := by exact_mod_cast h1
-  have h3 : max (3.11 * ((L : ℝ) - 2) + 4.49 * log (L / ε)) (17 * log (L / ε)) ≤ ((T / (2 * 1) : ℕ) : ℝ) := by
-    linarith only [h2, hT]
-  have hlog : 0 ≤ log (L / ε) := log_nonneg (by rw [le_div_iff₀ hε]; linarith only [hε1, hL'])
-  have hcount : sameTypeCount (L ^ 1) q ε ≤ 17 * log (L / ε) := by
-    have hq' : (2 : ℝ) ≤ q := by exact_mod_cast hq
-    have hx : 1 + 1 / 8 ≤ ((q : ℝ) + 1) ^ 2 / (4 * q) := by
-      rw [le_div_iff₀ (by positivity)]
-      nlinarith only [hq']
-    have h4 : 2 / 17 ≤ log (((q : ℝ) + 1) ^ 2 / (4 * q)) := by
-      refine le_trans ?_ (log_le_log (by norm_num) hx)
-      have := le_log_one_add_of_nonneg (x := 1 / 8) (by norm_num)
-      norm_num at this ⊢
-      exact this
-    have e : log ((L ^ 1 : ℕ) : ℝ) + log (1 / ε) = log (L / ε) := by
-      rw [pow_one, ← log_mul (by positivity) (by positivity), mul_one_div]
-    unfold sameTypeCount
-    rw [e]
-    refine mul_le_mul_of_nonneg_right ?_ hlog
-    rw [div_le_iff₀ (by linarith only [h4])]
-    linarith only [h4]
-  refine strongDesignUniversal (L ^ 1) q M _ S ε hn hq hε hε1 hW ?_ (hcount.trans ((le_max_right _ _).trans h3))
-    Q₁ Q₂ α x
   rw [pow_one]
-  exact (le_max_left _ _).trans h3
+  set Λ := log (2 * (L : ℝ) / ε) with hΛ
+  have hΛ0 : 0 ≤ Λ := log_nonneg (by rw [le_div_iff₀ hε]; linarith only [hε1, hL'])
+  have h3 : 11.6 * (L : ℝ) + 26 * Λ ≤ ((T / (2 * 1) : ℕ) : ℝ) := by linarith only [h2, hT]
+  have h4 : ((L / 2 : ℕ) : ℝ) ≤ (L : ℝ) / 2 := by exact_mod_cast (Nat.cast_div_le (α := ℝ) (m := L) (n := 2))
+  have l2 := log_two_gt_d9
+  norm_num at l2
+  have l0 : 0 < log 2 := log_pos one_lt_two
+  have h5 := mul_le_mul_of_nonneg_left h3 l0.le
+  have h6 : 8 * (L : ℝ) ≤ log 2 * (11.6 * L) := by nlinarith only [l2, hL']
+  have h7 : 18 * Λ ≤ log 2 * (26 * Λ) := by nlinarith only [mul_le_mul_of_nonneg_right l2.le hΛ0, hΛ0]
+  linarith only [h4, h5, h6, h7]
 
 /-- **Hypercube blocks.** -/
 theorem twoDesignHypercube : TwoDesignHypercube := by
@@ -872,6 +890,182 @@ theorem twoDesignMatchings : TwoDesignMatchings := by
   have l2 := log_two_gt_d9
   norm_num at l2
   linarith only [hsum, hR, hL, hle, hl2, l2]
+
+/-! ## Paths and grids -/
+
+/-- **Uniformly random edges of a path.** -/
+theorem twoDesignPath : TwoDesignPath := by
+  intro n q _ _ ε T hq hn hε hε1 hT Q₁ Q₂ α _ _ x
+  have hn' : (2 : ℝ) ≤ n := by exact_mod_cast hn
+  have hG : (SimpleGraph.pathGraph n).Connected := by
+    obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
+    exact SimpleGraph.pathGraph_connected m
+  have hE : reE (SimpleGraph.pathGraph n) ≤ n - 1 := by
+    have h : (reEdges (SimpleGraph.pathGraph n)).card ≤ (range (n - 1)).card := by
+      have key : ∀ e ∈ reEdges (SimpleGraph.pathGraph n), e.1.1.1 + 1 = e.1.2.1 := by
+        intro e he
+        obtain ⟨-, hlt, hadj⟩ := mem_filter.1 he
+        have : e.1.1.1 < e.1.2.1 := hlt
+        rcases SimpleGraph.pathGraph_adj.1 hadj with h | h
+        · exact h
+        · omega
+      refine card_le_card_of_injOn (fun e => e.1.1.1) (fun e he => ?_) fun a ha b hb hab => ?_
+      · have h1 := key e he
+        have h2 := e.1.2.2
+        exact mem_range.2 (show e.1.1.1 < n - 1 by omega)
+      · have h1 := key a ha
+        have h2 := key b hb
+        dsimp only at hab
+        exact Subtype.ext (Prod.ext (Fin.ext hab) (Fin.ext (by omega)))
+    rwa [card_range] at h
+  have hEr : (reE (SimpleGraph.pathGraph n) : ℝ) ≤ (n : ℝ) - 1 := by
+    have : (reE (SimpleGraph.pathGraph n) : ℝ) ≤ ((n - 1 : ℕ) : ℝ) := by exact_mod_cast hE
+    rwa [Nat.cast_sub (by omega), Nat.cast_one] at this
+  have hL : 0 ≤ log (2 * n / ε) := log_nonneg (by rw [le_div_iff₀ hε]; linarith only [hε1, hn'])
+  refine connected_le hq hn hG hε hε1 T (le_trans ?_ hT) Q₁ Q₂ x
+  have h1 := mul_le_mul_of_nonneg_left hEr (show (0 : ℝ) ≤ 8 * ((n : ℝ) - 1) by linarith only [hn'])
+  have h2 := mul_le_mul_of_nonneg_right hEr hL
+  linarith only [h1, h2]
+
+/-- **Uniformly random edges of a `D`-dimensional grid.** -/
+theorem twoDesignGridRandom : TwoDesignGridRandom := by
+  intro L D q _ G _ ε T hD hL hq hG hε hε1 hT Q₁ Q₂ α _ _ x
+  have hn : 2 ≤ L ^ D := hL.trans (le_self_pow (by omega) (by omega))
+  have hfD := GridD.admissible_fD (D := D) (L ^ D) hD
+  set b : ℕ → ℝ := fun k => GridD.fD D (min k (L ^ D - k)) with hbdef
+  have hb : ∀ k, 1 ≤ k → k < L ^ D → 1 ≤ b k := fun k a c => hfD.1 _ (by omega) (by omega)
+  have hbd : ∀ A : Finset (Fin (L ^ D)), ¬ Absorbed A →
+      b A.card ≤ ((A ×ˢ Aᶜ).filter fun x => G.Adj x.1 x.2).card := by
+    intro A hA
+    obtain ⟨a1, a2⟩ := not_absorbed_card hA
+    have hm : 1 ≤ min A.card (L ^ D - A.card) := by omega
+    obtain ⟨M, hM, -, hMc⟩ := GridD.iso_match_gridD hD (by omega) A hm
+    have hsub : M ⊆ (A ×ˢ Aᶜ).filter fun x => G.Adj x.1 x.2 := by
+      intro p hp
+      have h := hM hp
+      simp only [GridD.bdGD, mem_filter, mem_univ, true_and] at h
+      obtain ⟨h1, h2, h3⟩ := h
+      exact mem_filter.2 ⟨mem_product.2 ⟨h1, mem_compl.2 h2⟩, (hG _ _).2 h3⟩
+    have hc : (M.card : ℝ) ≤ ((A ×ˢ Aᶜ).filter fun x => G.Adj x.1 x.2).card := by exact_mod_cast card_le_card hsub
+    refine le_trans (max_le ?_ hMc) hc
+    have hr : 0 < 1 - (GridD.rD D)⁻¹ := GridD.one_sub_rD_inv_pos hD
+    have hm' : (0 : ℝ) < ((min A.card (L ^ D - A.card) : ℕ) : ℝ) := by exact_mod_cast hm
+    have h0 : (0 : ℝ) < (M.card : ℝ) :=
+      lt_of_lt_of_le (mul_pos hr (pow_pos (rpow_pos_of_pos hm' _) _)) hMc
+    exact_mod_cast (Nat.cast_pos.1 h0 : 0 < M.card)
+  refine boundary_le hq hn G b hb hbd hε hε1 T (le_trans ?_ hT) Q₁ Q₂ x
+  have hsum : ∑ k ∈ Ico 1 (L ^ D), 1 / b k ≤ 2 * sigmaF (L ^ D) (GridD.fD D) :=
+    sum_min_le (n := L ^ D) (fun s => 1 / GridD.fD D s) fun s hs =>
+      one_div_nonneg.2 (zero_le_one.trans (hfD.1 s (mem_Icc.1 hs).1 (mem_Icc.1 hs).2))
+  have hsig := GridD.sigma_le (L := L) hD
+  have l0 : 0 < log 2 := log_pos one_lt_two
+  set P := (D : ℝ) ^ 2 * L with hP
+  have hP0 : 0 ≤ P := by positivity
+  have h16 : 16 * (P / log 2) ≤ 24 * P := by
+    rw [← mul_div_assoc, div_le_iff₀ l0]
+    have l2 := log_two_gt_d9
+    norm_num at l2
+    nlinarith only [mul_le_mul_of_nonneg_right l2.le hP0, hP0]
+  have h : 8 * ∑ k ∈ Ico 1 (L ^ D), 1 / b k ≤ 24 * P := by linarith only [hsum, hsig, h16]
+  have h' := mul_le_mul_of_nonneg_right h (Nat.cast_nonneg (α := ℝ) (reE G))
+  have e : 24 * (D : ℝ) ^ 2 * L = 24 * P := by rw [hP]; ring
+  rw [e, Nat.cast_pow]
+  linarith only [h']
+
+/-- **Uniformly random edges of a `D`-dimensional grid**, in terms of the number of sites. -/
+theorem twoDesignGridRandomSites : TwoDesignGridRandomSites := by
+  intro L D q _ G _ ε T hD hL hq hG hε hε1 hT Q₁ Q₂ α _ _ x
+  have hn : 2 ≤ L ^ D := hL.trans (le_self_pow (by omega) (by omega))
+  have hE : (reE G : ℝ) ≤ (D : ℝ) * (L : ℝ) ^ D := by exact_mod_cast reE_grid_le G hG
+  have hL0 : 0 ≤ log (2 * (L : ℝ) ^ D / ε) := by
+    refine log_nonneg ?_
+    rw [le_div_iff₀ hε]
+    have : (2 : ℝ) ≤ (L : ℝ) ^ D := by exact_mod_cast hn
+    linarith only [this, hε1]
+  refine twoDesignGridRandom L D q G ε T hD hL hq hG hε hε1 (le_trans ?_ hT) Q₁ Q₂ α x
+  have h1 := mul_le_mul_of_nonneg_left hE (show (0 : ℝ) ≤ 24 * (D : ℝ) ^ 2 * L by positivity)
+  have h2 := mul_le_mul_of_nonneg_right hE hL0
+  have e : 24 * (D : ℝ) ^ 2 * L * ((D : ℝ) * (L : ℝ) ^ D) = 24 * (D : ℝ) ^ 3 * L * (L : ℝ) ^ D := by ring
+  linarith only [h1, h2, e]
+
+/-! ## Bounded degree: the diameter -/
+
+/-- **Uniformly random edges of a connected graph of maximum degree at most `q²`.** -/
+theorem twoDesignDiam : TwoDesignDiam := by
+  intro n q _ G _ ε T hq hn hconn hdeg hε hε1 hT Q₁ Q₂ α _ _ x
+  have hE := reE_pos hn hconn
+  have hEr : (0 : ℝ) < reE G := by exact_mod_cast hE
+  have hD1 := mc_one_le_diam hn hconn
+  have hD : (1 : ℝ) ≤ G.diam := by exact_mod_cast hD1
+  have hlog := mc_log_le_diam hn hconn hdeg
+  obtain ⟨h1, h2, h3, -⟩ := mcLm_facts hq
+  have hX : 0 ≤ log (1 / ε) := log_nonneg (by rwa [le_div_iff₀ hε, one_mul])
+  have hs : 0 ≤ mcS q := zero_le_one.trans (mcS_facts hq).2
+  have hT' : rgT2Deg n q (q ^ 2) (reE G) G.diam (mcLm q) ε ≤ T := by
+    have b := mc_rgT2Deg hq hn hE hD1 hε hε1
+    have b1 : (G.diam : ℝ) + (log n + log (1 / ε)) ≤ ((q : ℝ) ^ 2 + 1) * (G.diam + log (1 / ε)) := by
+      have := mul_nonneg (sq_nonneg (q : ℝ)) hX
+      linarith only [hlog, this]
+    have b2 := mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left b1 hEr.le) hs
+    have : (rgT2Deg n q (q ^ 2) (reE G) G.diam (mcLm q) ε : ℝ) ≤ T :=
+      b.trans (b2.trans (le_of_eq_of_le (by ring) hT))
+    exact_mod_cast this
+  have hce := (Nat.le_ceil _).trans (Nat.cast_le (α := ℝ).2 hT')
+  exact strongDesignRandomEdgeVol n q G (reW G) (mcLm q) (omegaDeg (mcLm q) (q ^ 2)) (1 / (reE G : ℝ)) ε hq hn
+    hconn (reW_isSampling hn hconn) h1 h3 (fun o => omegaDegree n G _ _ o hconn hdeg h2 h1) (div_pos one_pos hEr)
+    (fun _ he => (reW_add_swap he).ge) hε hε1 T ((le_max_left _ _).trans hce) ((le_max_right _ _).trans hce)
+    Q₁ Q₂ α x
+
+/-- **Windows that fire every edge of a graph of maximum degree at most `q²`**, in any order. -/
+theorem twoDesignDiamSweeps : TwoDesignDiamSweeps := by
+  intro n q _ G _ ε L R S hq hn hconn hdeg hε hε1 hSadj hW hR Q₁ Q₂ α _ _ x
+  have hn0 : (0 : ℝ) < n := by exact_mod_cast (by omega : 0 < n)
+  have hD1 := mc_one_le_diam hn hconn
+  have hD : (1 : ℝ) ≤ G.diam := by exact_mod_cast hD1
+  have hlog := mc_log_le_diam hn hconn hdeg
+  obtain ⟨h1, h2, h3, h4⟩ := mcLm_facts hq
+  have hX : 0 ≤ log (1 / ε) := log_nonneg (by rwa [le_div_iff₀ hε, one_mul])
+  have hΩ1 : 1 ≤ omegaDeg (mcLm q) (q ^ 2) := by
+    rw [h4]
+    linarith only [sq_nonneg (q : ℝ)]
+  have hΔ : (0 : ℝ) < ((q ^ 2 : ℕ) : ℝ) := by exact_mod_cast pow_pos (by omega : 0 < q) 2
+  have hρ : 0 < rhoW q (mcLm q) (q ^ 2) (omegaDeg (mcLm q) (q ^ 2)) := by
+    have := cU_pos q (mcLm q) h3
+    have := m0U_pos q (mcLm q) h3
+    have : 0 < mcLm q := by linarith only [h1]
+    have : 0 < omegaDeg (mcLm q) (q ^ 2) := by linarith only [hΩ1]
+    unfold rhoW
+    positivity
+  have hl1 := log_nonneg h1
+  have hl2 := log_nonneg hΩ1
+  have hsame := sameTypeCount_le n q ε (by omega) hq hε hε1
+  have hln : 0 ≤ log (n : ℝ) := log_nonneg (by exact_mod_cast (by omega : 1 ≤ n))
+  have hnum0 : 0 ≤ (log (mcLm q) + 2 * log (omegaDeg (mcLm q) (q ^ 2)) + (q : ℝ) ^ 2 + 1) /
+      rhoW q (mcLm q) (q ^ 2) (omegaDeg (mcLm q) (q ^ 2)) :=
+    div_nonneg (by linarith only [hl1, hl2, sq_nonneg (q : ℝ)]) hρ.le
+  have hDX : 0 ≤ (G.diam : ℝ) + log (1 / ε) := by linarith only [hD, hX]
+  have h18 : 0 ≤ 18 * ((q : ℝ) ^ 2 + 1) := by positivity
+  unfold diamSweepsC at hR
+  rw [add_mul] at hR
+  have hP := mul_nonneg hnum0 hDX
+  have hQ := mul_nonneg h18 hDX
+  have hsplit : log ((n : ℝ) / ε) = log n + log (1 / ε) := by
+    rw [← log_mul hn0.ne' (one_div_pos.2 hε).ne', mul_one_div]
+  refine strongDesignBoundedDegree n q G (q ^ 2) (mcLm q) ε L R S hq hn hconn hdeg h1 h2 h3 hε hε1 hSadj hW
+    ?_ ?_ Q₁ Q₂ α x
+  · refine le_trans ?_ ((le_add_of_nonneg_right hQ).trans hR)
+    rw [div_mul_eq_mul_div]
+    refine div_le_div_of_nonneg_right ?_ hρ.le
+    have e1 := le_mul_of_one_le_right (show 0 ≤ 2 * log (omegaDeg (mcLm q) (q ^ 2)) by linarith only [hl2]) hD
+    have e2 := mul_nonneg (show 0 ≤ log (mcLm q) + 2 * log (omegaDeg (mcLm q) (q ^ 2)) + (q : ℝ) ^ 2 by
+      linarith only [hl1, hl2, sq_nonneg (q : ℝ)]) hX
+    rw [hsplit]
+    linarith only [e1, e2, hlog, hD]
+  · refine hsame.trans (le_trans ?_ ((le_add_of_nonneg_left hP).trans hR))
+    have e1 : log n + log (1 / ε) ≤ ((q : ℝ) ^ 2 + 1) * (G.diam + log (1 / ε)) := by
+      have := mul_nonneg (sq_nonneg (q : ℝ)) hX
+      linarith only [hlog, this, hD]
+    linarith only [e1]
 
 end StrongDesign
 

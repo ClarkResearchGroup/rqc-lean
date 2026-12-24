@@ -1,24 +1,29 @@
 import Architectures.Sweeps.ChosenTiles
 import Architectures.Expander.Tiles
 import Architectures.Expander.Quotient
-import StrongDesign.BridgeBE
+import StrongDesign.Core.Proof
 import StrongDesign.ProofMeasurable
-import StrongDesign.StrongAssembly
 import StrongKDesign.Bridge2
 
 /-!
 # Two-copy mixing with a predetermined schedule, any bounded degree
 
-Proof of `ChosenSchedule` (`ChosenStatement.lean`). A spanning tree of `G` is cut into connected tiles of between `r` and
-`(Δ+1) r` sites, the edges of the tile graph are coloured with `2 d + 1` colours, `d = Δ (Δ+1) r`, and one round runs, for
-each colour in turn and in parallel over its tile pairs, a fixed number of sweeps of all edges of `G` inside the union
+Proofs of `TwoDesignChosen` and `ChosenSchedule` (`ChosenStatement.lean`). A spanning tree of `G` is cut
+into connected tiles of between `r` and `(Δ+1) r` sites, the edges of the tile graph are coloured with `2 d + 1`
+colours, `d = Δ (Δ+1) r`, and one round runs, for each colour in turn and in parallel over its tile pairs, a fixed
+number of sweeps of all edges of `G` inside the union
 of the two tiles. If `n ≤ 2 (Δ+1) r`, one block of all sites is used instead. `r` depends only on `q` and `Δ`.
+
+The round is repeated `O (diam G + log (n / ε))` times. Two queries in the same direction are covered by
+`connectivityWindows` (each repetition is connected), mixed queries by `influenceUpper` and the voter estimate of
+`exists_round` (both from `StrongDesign/CoreStatement.lean`).
 
 ## Main results
 
 * `exists_round`: a round of at most `H(q, Δ)` layers whose repetitions, in either order, take the voter model from one
   site to consensus except with probability `2 a^{diam G} ρ^t`.
-* `chosenSchedule : ChosenSchedule`.
+* `twoDesignChosen : TwoDesignChosen`: the strong 2-design.
+* `chosenSchedule : ChosenSchedule`: the same as bounds on the strong `2`-error and the `(1,1)` error.
 -/
 
 open Finset
@@ -649,47 +654,104 @@ namespace StrongKDesign
 
 open StrongDesign StrongDesign.Coins Chosen
 
-/-- **Two-copy mixing with a predetermined schedule**, at any bounded degree, in depth `O (diam G + log (n / z))`. -/
-theorem chosenSchedule : ChosenSchedule := by
-  intro q Δ hq
-  have : NeZero q := ⟨by omega⟩
+/-! ## The two criteria for one fixed schedule -/
+
+/-- A random schedule whose mean is evaluation at `l` has the advantage of the schedule `l`. -/
+private theorem advantage_eq_of_mean [NeZero q] (X : RandomSchedule n) (l : List (Edge n))
+    (h : ∀ f, X.mean f = f l) (Q₁ Q₂ : Query) {α : Type*} [Fintype α] [DecidableEq α] (x : Experiment n q α) :
+    X.advantage Q₁ Q₂ x = StrongDesign.advantage l.get Q₁ Q₂ x := by
+  unfold RandomSchedule.advantage StrongDesign.advantage
+  rw [h]
+
+private theorem mean_concat_replicate_fixed (B : List (Edge n)) (t : ℕ) (f : List (Edge n) → ℝ) :
+    (RandomSchedule.concat (List.replicate t (RandomSchedule.fixed B))).mean f = f (List.replicate t B).flatten := by
+  induction t generalizing f with
+  | zero => exact RandomSchedule.mean_concat_nil f
+  | succ t ih =>
+    rw [List.replicate_succ, RandomSchedule.mean_concat_cons, RandomSchedule.mean_fixed, ih, List.replicate_succ,
+      List.flatten_cons]
+
+open StrongDesign.Graphical in
+/-- The influence deficit of the pair `(u, v)` is at most the probability that the voter model started at `v` is not
+absorbed, divided by `1 - q⁻²ⁿ`. -/
+private theorem haarInfluence_sub_le (hq : 2 ≤ q) (hn : 2 ≤ n) (l : List (Edge n)) (u v : Fin n) :
+    haarInfluence n q - ex q l {v} (fun D => if u ∈ D then 1 else 0) ≤ 16 / 15 * ex q l {v} notAbs := by
+  have hw0 := (wq_pos hq).le
+  have hw4 : wq q ≤ 1 / 4 := by
+    have hq' : (2 : ℝ) ≤ q := by exact_mod_cast hq
+    exact one_div_le_one_div_of_le (by norm_num) (by nlinarith only [hq'])
+  have hwn : wq q ^ n ≤ 1 / 16 := by
+    refine (pow_le_pow_of_le_one hw0 (by linarith) hn).trans ?_
+    exact (pow_le_pow_left₀ hw0 hw4 2).trans_eq (by norm_num)
+  have hH : haarInfluence n q = (1 - wq q) / (1 - wq q ^ n) := by
+    unfold haarInfluence wq
+    rw [pow_mul, div_pow, one_pow]
+  have hmart : ex q l {v} (fun D => wq q ^ D.card) = wq q := by
+    have h := ex_ofFn_eq q l.get {v} (fun D => wq q ^ D.card)
+    rw [List.ofFn_get] at h
+    rw [h, voterKernel_sum, voter_martingale hq, card_singleton, pow_one]
+  have hpt : ∀ D : Finset (Fin n),
+      1 ≤ wq q ^ D.card + ((1 - wq q ^ n) * (if u ∈ D then 1 else 0) + notAbs D) := by
+    intro D
+    have h1 : 0 ≤ wq q ^ D.card := pow_nonneg hw0 _
+    have h2 : 0 ≤ (1 - wq q ^ n) * (if u ∈ D then (1 : ℝ) else 0) :=
+      mul_nonneg (by linarith) (by split_ifs <;> norm_num)
+    by_cases hD : Absorbed D
+    · rcases hD with rfl | rfl
+      · simp [notAbs, Absorbed]
+      · simp [notAbs, Absorbed]
+    · rw [notAbs, ite_eq_right hD]
+      linarith
+  have h := ex_mono q l {v} hpt
+  rw [ex_const, ex_add, ex_add, ex_smul, hmart] at h
+  have hδ : 0 ≤ ex q l {v} notAbs := ex_nonneg q l {v} fun D => by unfold notAbs; split_ifs <;> norm_num
+  have hden : 0 < 1 - wq q ^ n := by linarith
+  rw [hH, sub_le_iff_le_add, div_le_iff₀ hden]
+  have := mul_le_mul_of_nonneg_right hwn hδ
+  linarith
+
+/-- **Strong 2-designs from a predetermined schedule**, at any bounded degree, in depth `O (diam G + log (n / ε))`. -/
+theorem twoDesignChosen : TwoDesignChosen := by
+  intro q Δ _ hq
   obtain ⟨H, A, ρ, hA, hρ0, hρ1, hround⟩ := exists_round q (Δ + 1) hq (by omega)
   have hlog2 : 0 < Real.log 2 := Real.log_pos (by norm_num)
   have hlρ : 0 < -Real.log ρ := neg_pos.2 (Real.log_neg hρ0 hρ1)
   have hlA : 0 ≤ Real.log A := Real.log_nonneg hA
-  set K : ℝ := 18 + (Real.log A + 2) / (-Real.log ρ) with hK
+  set K : ℝ := 18 + (Real.log A + 4) / (-Real.log ρ) with hK
   have hK18 : 18 ≤ K := le_add_of_nonneg_right (div_nonneg (by linarith) hlρ.le)
   refine ⟨(K + 1 / Real.log 2) * (H + 1), mul_pos (add_pos (by linarith) (div_pos one_pos hlog2))
     (by positivity), ?_⟩
-  intro n G _ hn hG hdeg z hz hz1
+  intro n G _ hn hG hdeg ε hε hε1
   obtain ⟨Ls, hlen, hdisj, hadj, hcov, htail⟩ := hround n G hG fun v => (hdeg v).trans (by omega)
-  set L := Real.log ((n : ℝ) / z) with hL
+  set L := Real.log ((n : ℝ) / ε) with hL
   set D : ℝ := (G.diam : ℝ) with hD
   have hn2 : (2 : ℝ) ≤ n := by exact_mod_cast hn
-  have hnz : (2 : ℝ) ≤ n / z := by
-    rw [le_div_iff₀ hz]; linarith
-  have hL2 : Real.log 2 ≤ L := Real.log_le_log (by norm_num) hnz
+  have hnε : (2 : ℝ) ≤ n / ε := by
+    rw [le_div_iff₀ hε]; linarith
+  have hL2 : Real.log 2 ≤ L := Real.log_le_log (by norm_num) hnε
   have hL0 : 0 < L := lt_of_lt_of_le hlog2 hL2
   have hD0 : 0 ≤ D := Nat.cast_nonneg _
   have hDL : 0 < D + L := by linarith
   set t := ⌈K * (D + L)⌉₊ with ht
   have htlow : K * (D + L) ≤ t := Nat.le_ceil _
-  have ht1 : 1 ≤ t := Nat.one_le_ceil_iff.2 (mul_pos (by linarith) hDL)
   set B := Ls.flatten with hB
   set l := (List.replicate t B).flatten with hl
-  set S : Fin l.length → Edge n := l.get with hS
-  have hlist : List.ofFn S = l := List.ofFn_get l
+  have hlist : List.ofFn l.get = l := List.ofFn_get l
   have hmeml : ∀ e ∈ l, e ∈ B := by
     intro e he
     obtain ⟨x, hx, hex⟩ := List.mem_flatten.1 he
     rwa [(List.mem_replicate.1 hx).2] at hex
+  have hexpL : Real.exp (-L) = ε / n := by
+    rw [Real.exp_neg, hL, Real.exp_log (by positivity), inv_div]
+  have hεn : ε / n ≤ 1 := by
+    rw [div_le_one (by positivity)]; linarith
   -- consensus
-  have hsmall : 2 * A ^ G.diam * ρ ^ t ≤ z / n := by
-    have h1 : D * Real.log A + 2 * L ≤ (-Real.log ρ) * t := by
-      have h2 : (Real.log A + 2) * (D + L) ≤ (-Real.log ρ) * (K * (D + L)) := by
-        have e : (-Real.log ρ) * ((Real.log A + 2) / (-Real.log ρ)) = Real.log A + 2 :=
+  have hsmall : 2 * A ^ G.diam * ρ ^ t ≤ ε / (2 * (n : ℝ) ^ 2) := by
+    have h1 : D * Real.log A + 4 * L ≤ (-Real.log ρ) * t := by
+      have h2 : (Real.log A + 4) * (D + L) ≤ (-Real.log ρ) * (K * (D + L)) := by
+        have e : (-Real.log ρ) * ((Real.log A + 4) / (-Real.log ρ)) = Real.log A + 4 :=
           mul_div_cancel₀ _ hlρ.ne'
-        have h3 : Real.log A + 2 ≤ (-Real.log ρ) * K := by
+        have h3 : Real.log A + 4 ≤ (-Real.log ρ) * K := by
           rw [hK, mul_add, e]
           exact le_add_of_nonneg_left (by positivity)
         rw [← mul_assoc]
@@ -700,45 +762,16 @@ theorem chosenSchedule : ChosenSchedule := by
     have e1 : 2 * A ^ G.diam * ρ ^ t = Real.exp (Real.log 2 + D * Real.log A + t * Real.log ρ) := by
       rw [Real.exp_add, Real.exp_add, Real.exp_log two_pos, hD, Real.exp_nat_mul, Real.exp_nat_mul,
         Real.exp_log (by linarith : 0 < A), Real.exp_log hρ0]
-    have e2 : z / n = Real.exp (-L) := by
-      rw [Real.exp_neg, hL, Real.exp_log (by positivity), inv_div]
+    have e2 : (ε / n) ^ 2 / 2 = Real.exp (-L + -L - Real.log 2) := by
+      rw [Real.exp_sub, Real.exp_add, Real.exp_log two_pos, hexpL, sq]
+    have h3 : (ε / n) ^ 2 / 2 ≤ ε / (2 * (n : ℝ) ^ 2) := by
+      rw [div_pow, div_div, mul_comm ((n : ℝ) ^ 2)]
+      exact div_le_div_of_nonneg_right (by nlinarith only [hε, hε1]) (by positivity)
+    refine le_trans ?_ h3
     rw [e1, e2]
     exact Real.exp_le_exp.2 (by linarith)
-  -- windows
   have hwindow : IsWindow B := isWindow_of_coversG hG hcov
-  have hW : HasWindows S t IsWindow := by
-    refine ⟨fun _ => [], fun _ => B, fun _ => hwindow, ?_⟩
-    rw [hlist]
-    simp [hl, List.ofFn_const]
-  have hrev : List.ofFn (rev S) = (List.replicate t B.reverse).flatten := by
-    have h : List.ofFn (rev S) = (List.ofFn S).reverse := Grid.ofFn_rev S
-    rw [h, hlist, hl, List.reverse_flatten, List.map_replicate, List.reverse_replicate]
-  have hcount : sameTypeCount n q z ≤ t := by
-    refine (sameTypeCount_le n q z (by omega) hq hz hz1).trans (le_trans ?_ htlow)
-    have e1 : Real.log n + Real.log (1 / z) = L := by
-      have : (n : ℝ) ≠ 0 := by linarith
-      rw [hL, Real.log_div this hz.ne', one_div, Real.log_inv]; ring
-    rw [e1]
-    exact mul_le_mul hK18 (le_add_of_nonneg_left hD0) hL0.le (by linarith)
-  have hT := Grid.everyTouched_of hn S ht1 hW
-  have htau : tau (q := q) S ≤ z := by
-    refine tau_le_of_alphaAt hq hn S hT z fun y => ?_
-    rw [Coins.alphaAt_eq_alphaFrom, alphaFrom_eq_ex, hlist]
-    exact (htail t y).1.trans hsmall
-  have htau' : tau (q := q) (rev S) ≤ z := by
-    have hT' : EveryTouched (rev S) := fun k => by
-      obtain ⟨i, hi⟩ := hT k
-      exact ⟨Fin.rev i, by simpa [rev] using hi⟩
-    refine tau_le_of_alphaAt hq hn (rev S) hT' z fun y => ?_
-    rw [Coins.alphaAt_eq_alphaFrom, alphaFrom_eq_ex, hrev]
-    exact (htail t y).2.trans hsmall
-  have hmeas : MeasErrLe (q := q) S z := by
-    refine measErrLe_of_advantage fun Q₁ Q₂ α _ _ x => ?_
-    by_cases hfw : Q₁.forward = Q₂.forward
-    · exact sameTypeWindows n q _ t S z hn hq hz hz1 hW hcount Q₁ Q₂ hfw α x
-    · exact mixed_le hq S hT z htau htau' Q₁ Q₂ hfw α x
-  refine ⟨l.length, t * Ls.length, S, ?_, ?_, fun i => ?_,
-    sErrLe_two_of_measErrLe hmeas, mErrLe_of_measErrLe hmeas⟩
+  refine ⟨l.length, t * Ls.length, l.get, ?_, ?_, fun i => hadj _ (hmeml _ (List.get_mem _ _)), ?_⟩
   · refine ⟨(List.replicate t Ls).flatten, ?_, ?_, ?_⟩
     · simp [List.length_flatten]
     · intro M hM
@@ -757,7 +790,74 @@ theorem chosenSchedule : ChosenSchedule := by
     rw [Nat.cast_mul]
     refine (mul_le_mul h3 h4 (Nat.cast_nonneg _) ((Nat.cast_nonneg t).trans h3)).trans_eq ?_
     ring
-  · exact hadj _ (hmeml _ (List.get_mem _ _))
+  intro Q₁ Q₂ α _ _ x
+  by_cases hfw : Q₁.forward = Q₂.forward
+  · -- same direction: every repetition of the round is connected
+    have hcount : t ≤ countBlocks RandomSchedule.AlwaysConnected (List.replicate t (RandomSchedule.fixed B)) := by
+      have hac : RandomSchedule.AlwaysConnected (RandomSchedule.fixed B) := fun _ _ => hwindow
+      unfold countBlocks
+      rw [List.countP_replicate, ite_eq_left (by simpa using hac)]
+    have h := connectivityWindows n q hq hn _ t hcount Q₁ Q₂ hfw α x
+    rw [advantage_eq_of_mean _ l (mean_concat_replicate_fixed B t)] at h
+    refine h.trans ?_
+    have hθ : 4 * (q : ℝ) / ((q : ℝ) + 1) ^ 2 ≤ Real.exp (-(1 / 9)) := by
+      have hq' : (2 : ℝ) ≤ q := by exact_mod_cast hq
+      have h89 : 4 * (q : ℝ) / ((q : ℝ) + 1) ^ 2 ≤ 8 / 9 := by
+        rw [div_le_div_iff₀ (by positivity) (by norm_num)]
+        nlinarith only [mul_nonneg (sub_nonneg.2 hq') (show (0 : ℝ) ≤ 2 * q - 1 by linarith)]
+      linarith [Real.add_one_le_exp (-(1 / 9) : ℝ)]
+    have hpow : (4 * (q : ℝ) / ((q : ℝ) + 1) ^ 2) ^ t ≤ ε / n := by
+      refine (pow_le_pow_left₀ (theta_bounds hq).1 hθ t).trans ?_
+      rw [← Real.exp_nat_mul, ← hexpL]
+      refine Real.exp_le_exp.2 ?_
+      have h9 : 9 * L ≤ K * (D + L) := mul_le_mul (by linarith) (by linarith) hL0.le (by linarith)
+      linarith
+    refine (mul_le_mul_of_nonneg_left hpow (by linarith)).trans ?_
+    rw [mul_div_assoc', div_le_iff₀ (by positivity)]
+    nlinarith only [hε]
+  · -- mixed queries: every pair influence is close to the Haar value
+    let a : Matrix (Fin q) (Fin q) ℂ := Matrix.diagonal fun i => if (i : ℕ) = 0 then 1 else 0
+    have ha : NotScalar a := by
+      intro c hc
+      have h0 := congrFun (congrFun hc ⟨0, by omega⟩) ⟨0, by omega⟩
+      have h1 := congrFun (congrFun hc ⟨1, by omega⟩) ⟨1, by omega⟩
+      simp [a] at h0 h1
+      rw [← h0] at h1
+      exact one_ne_zero h1.symm
+    have h := influenceUpper n q hq hn (RandomSchedule.fixed l) a ha Q₁ Q₂ hfw α x
+    rw [advantage_eq_of_mean _ l (RandomSchedule.mean_fixed l)] at h
+    refine h.trans ?_
+    have hpair : ∀ u v : Fin n, haarInfluence n q - (RandomSchedule.fixed l).influence a u v ≤
+        16 / 15 * (ε / (2 * (n : ℝ) ^ 2)) := by
+      intro u v
+      rw [RandomSchedule.influence_eq_voterInfluence hq _ ha, RandomSchedule.voterInfluence,
+        RandomSchedule.mean_fixed]
+      exact (haarInfluence_sub_le hq hn l u v).trans
+        (mul_le_mul_of_nonneg_left ((htail t v).1.trans hsmall) (by norm_num))
+    have hsum := sum_le_sum (s := univ) fun u _ => sum_le_sum (s := univ) fun v _ => hpair u v
+    have e : ∑ _u : Fin n, ∑ _v : Fin n, 16 / 15 * (ε / (2 * (n : ℝ) ^ 2)) = 8 / 15 * ε := by
+      simp only [sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul]
+      field_simp
+      ring
+    rw [e] at hsum
+    have hq' : (2 : ℝ) ≤ q := by exact_mod_cast hq
+    have h1 : (0 : ℝ) < (q : ℝ) ^ 2 - 1 := by nlinarith only [hq']
+    have hfac : ((q : ℝ) ^ 2 + 1) / ((q : ℝ) ^ 2 - 1) ≤ 5 / 3 := by
+      rw [div_le_iff₀ h1]
+      nlinarith only [hq']
+    refine (mul_le_mul_of_nonneg_left hsum (div_nonneg (by positivity) h1.le)).trans ?_
+    refine (mul_le_mul_of_nonneg_right hfac (by positivity)).trans ?_
+    linarith
+
+/-- **Two-copy mixing with a predetermined schedule**, at any bounded degree, in depth `O (diam G + log (n / z))`. -/
+theorem chosenSchedule : ChosenSchedule := by
+  intro q Δ hq
+  have : NeZero q := ⟨by omega⟩
+  obtain ⟨C, hC, H⟩ := twoDesignChosen q Δ hq
+  refine ⟨C, hC, fun n G _ hn hG hdeg z hz hz1 => ?_⟩
+  obtain ⟨L, R, S, hlay, hR, hadj, hadv⟩ := H n G hn hG hdeg z hz hz1
+  have hmeas : MeasErrLe (q := q) S z := measErrLe_of_advantage fun Q₁ Q₂ α _ _ x => hadv Q₁ Q₂ α x
+  exact ⟨L, R, S, hlay, hR, hadj, sErrLe_two_of_measErrLe hmeas, mErrLe_of_measErrLe hmeas⟩
 
 end StrongKDesign
 

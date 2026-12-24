@@ -18,11 +18,10 @@ types. The `k = 2` inputs are proved in `StrongKDesign/Rows/Path.lean` (`k2Windo
 
 ## Main definitions
 
-* `pathR₂`: the `k = 2` window count of the path/cycle row, TEX's Theorem 3a in the numeric form of
-  `StrongDesignUniversalMeas`, `R₂ ε' = max(3.11 (n − 2) + 4.49 log(n/ε'), sameTypeCount n q ε')`. It holds on any
-  architecture whose windows are `g`-sweeps.
-* `expanderR₂`, `ExpanderSweep`: the `k = 2` window count of the bounded-degree expander row
-  (`StrongDesignExpansionMeas`), `R₂ ε' = max(4 (1 + m0U q 1)/(cU q 1 · h) · (2 log n + log(n/ε')), sameTypeCount n q ε')`,
+* `pathR₂`: the `k = 2` window count of the path/cycle row, that of `StrongDesignUniversalMeas`,
+  `R₂ ε' = (16 ⌊n/2⌋ + 18 log(2n/ε'))/log 2`. It holds on any architecture whose windows are `g`-sweeps.
+* `expanderR₂`, `ExpanderSweep`: the `k = 2` window count of the bounded-degree expander row (the block criterion
+  `wallBlocks` with wall function `max 1 (h s)`), `R₂ ε' = (16 (1 + log n)/h + 18 log(2n/ε'))/log 2`,
   and its window type, a `g`-sweep with wall-cost expansion `h`.
 * `stairGate`, `stair`: the staircase `(0,1), (1,2), …, (n−2, n−1)` on the path, a `1`-sweep.
 -/
@@ -33,14 +32,13 @@ namespace StrongKDesign
 
 open StrongDesign
 
-/-- The `k = 2` window count of the path/cycle row: `max(3.11 (n − 2) + 4.49 log(n/ε'), sameTypeCount n q ε')`. -/
-def pathR₂ (n q : ℕ) (ε' : ℝ) : ℝ :=
-  max (3.11 * (n - 2 : ℝ) + 4.49 * Real.log (n / ε')) (sameTypeCount n q ε')
+/-- The `k = 2` window count of the path/cycle row: `(16 ⌊n/2⌋ + 18 log(2n/ε'))/log 2`. -/
+def pathR₂ (n _q : ℕ) (ε' : ℝ) : ℝ :=
+  (16 * ((n / 2 : ℕ) : ℝ) + 18 * Real.log (2 * n / ε')) / Real.log 2
 
-/-- The `k = 2` window count of the expander row:
-`max(4 (1 + m0U q 1)/(cU q 1 · h) · (2 log n + log(n/ε')), sameTypeCount n q ε')`. -/
-def expanderR₂ (n q : ℕ) (h ε' : ℝ) : ℝ :=
-  max (4 * (1 + m0U q 1) / (cU q 1 * h) * (2 * Real.log n + Real.log (n / ε'))) (sameTypeCount n q ε')
+/-- The `k = 2` window count of the expander row: `(16 (1 + log n)/h + 18 log(2n/ε'))/log 2`. -/
+def expanderR₂ (n _q : ℕ) (h ε' : ℝ) : ℝ :=
+  (16 * ((1 + Real.log n) / h) + 18 * Real.log (2 * n / ε')) / Real.log 2
 
 /-- The window type of the expander row: a `g`-sweep whose wall cost at every non-absorbed set `A` is at least
 `h · min(|A|, n − |A|)`. -/

@@ -39,8 +39,8 @@ theorem periodicDesignFixedK : PeriodicDesignFixedK := by
     rw [← Real.log_mul (by positivity) (by positivity)]
     congr 1
     ring
-  have hmin : 0 ≤ min (profileW G) (sweepPhi q Δ G) := by
-    refine le_min (profileW_nonneg G) ?_
+  have hmin : 0 ≤ min (boundarySum G) (sweepPhi q Δ G) := by
+    refine le_min (boundarySum_nonneg G) ?_
     unfold sweepPhi
     split_ifs <;> positivity
   rw [mul_assoc C A]

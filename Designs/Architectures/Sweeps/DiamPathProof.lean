@@ -19,7 +19,7 @@ the number of crossings incident to these paths, the change of the weighted mass
 * `ex_le_of_paths`: an exponential supermartingale bound along coin paths.
 * `gate_le_one`: the supermartingale step.
 * `path_lower`: along a path without consensus the exponent is at least linear in the number of windows.
-* `pathPowerK2 : PathPowerK2` (in `DiamPath.lean`).
+* `pathPowerK2 : PathPowerK2` (in `DiamUnified.lean`).
 -/
 
 open Finset

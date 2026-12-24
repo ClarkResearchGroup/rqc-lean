@@ -9,7 +9,7 @@ import StrongKDesign.RandomEdge.ExpanderStatement
 Facts about `reChat` and `reT2` (`StrongKDesign/RandomEdge/ExpanderStatement.lean`). No operators appear in this file.
 
 * `reChat_pos`, `randTreeC_pos`: positivity.
-* `le_of_reT2_le`: a block of `T ≥ reT2` gates meets both 2-design times.
+* `le_of_reT2_le`: a block of `T ≥ reT2` gates has `T ≥ (34/(h/E)) log (2n/η)`.
 * `reSeed_mem`: the seed accuracy `min (kEpsTwo 136 ε k) (sleEta … θ)` lies in `(0, 1]` under `SleLarge`.
 -/
 
@@ -36,14 +36,13 @@ theorem reChat_pos (hh : 0 < h) (hn : 1 ≤ n) (hE : 0 < E) : 0 < reChat n E h :
   unfold reChat
   positivity
 
-/-- A block of `T ≥ reT2` gates meets both strong 2-design times. -/
+/-- A block of `T ≥ reT2` gates meets the strong 2-design time of the cut constant `h/E`. -/
 theorem le_of_reT2_le {η : ℝ} {T : ℕ} (hT : reT2 n q E h η ≤ T) :
-    randMixedTime n q (reChat n E h) η ≤ T ∧ randSameTime n q (reChat n E h) η ≤ T := by
-  have hT' : (reT2 n q E h η : ℝ) ≤ T := by exact_mod_cast hT
+    34 / (h / E) * Real.log (2 * n / η) ≤ T := by
+  rw [div_div_eq_mul_div, mul_div_assoc]
+  have hT' : (reT2 n q E h η : ℝ) ≤ T := Nat.cast_le.2 hT
   unfold reT2 at hT'
-  have hc : (max (randMixedTime n q (reChat n E h) η) (randSameTime n q (reChat n E h) η)) ≤ (T : ℝ) :=
-    (Nat.le_ceil _).trans hT'
-  exact ⟨(le_max_left _ _).trans hc, (le_max_right _ _).trans hc⟩
+  exact (Nat.le_ceil _).trans hT'
 
 /-- The seed accuracy of Theorem RE lies in `(0, 1]`. -/
 theorem reSeed_mem (hq : 2 ≤ q) (hk : 3 ≤ k) (hd : 1 ≤ d) (hΔ : 0 < Δ) (hε0 : 0 < ε) (hε1 : ε ≤ 1)

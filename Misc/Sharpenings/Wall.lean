@@ -1,18 +1,20 @@
+import Misc.Sharpenings.WallStatement
+import StrongDesign.ProofMeasurable
 import StrongDesign.WallProof
-import StrongDesign.ProofStrong
 
 /-!
-# The wall profile: proofs of the statements of `WallStatement.lean`
+# The wall profile: proofs
 
-Theorem 3b with the wall profile as an invariant of the architecture. With `g = wallProfile n Bw` and `f = 2 g`, every
-block `Bw k` satisfies `ConfBound n f` (`WallProof`): a path through a block from `A` makes at least
-`g(min(|A|, n − |A|))` conflicts, by definition of the profile. Corollary 3b with `ConfBound` then gives the result
-with `54 Σ_f = 27 · wallTime`.
+Sharpens the main-line theorem `StrongDesign.wallBlocks` (`StrongDesign/Core/BlockProof.lean`) for schedules whose
+blocks are windows: Theorem 3b with the wall profile as an invariant of the architecture. With `g = wallProfile n Bw`
+and `f = 2 g`, every block `Bw k` satisfies `ConfBound n f` (`WallProof`): a path through a block from `A` makes at
+least `g(min(|A|, n − |A|))` conflicts, by definition of the profile. Corollary 3b with `ConfBound` then gives the
+result with `54 Σ_f = 27 · wallTime`.
 
 ## Main results
 
 * `wallTheorem : WallTheorem`, `wallMatching : WallMatching`, `wallTimeLe : WallTimeLe`,
-  `strongDesignWall : StrongDesignWall`.
+  `strongDesignWall : StrongDesignWall`, `strongDesignWallMeas : StrongDesignWallMeas`.
 -/
 
 open Real
@@ -22,6 +24,36 @@ noncomputable section
 namespace StrongDesign
 
 variable {n : ℕ}
+
+theorem wallProfile_le_wallCost {R : ℕ} (Bw : Fin R → List (Edge n)) (k : Fin R) (A : Finset (Fin n)) :
+    wallProfile n Bw (min A.card (n - A.card)) ≤ wallCost (Bw k) A := by
+  apply Nat.sInf_le
+  have h1 : A.card ≤ n := by simpa using Finset.card_le_univ A
+  exact ⟨k, A, by omega, by omega, rfl⟩
+
+theorem wallProfile_mem {R : ℕ} (Bw : Fin R → List (Edge n)) (hR : 1 ≤ R) {s : ℕ} (hs : s ≤ n / 2) :
+    ∃ (k : Fin R) (A : Finset (Fin n)), s ≤ A.card ∧ A.card ≤ n - s ∧ wallCost (Bw k) A = wallProfile n Bw s := by
+  have hne : {m | ∃ (k : Fin R) (A : Finset (Fin n)), s ≤ A.card ∧ A.card ≤ n - s ∧ wallCost (Bw k) A = m}.Nonempty :=
+      by
+    obtain ⟨A, -, hA⟩ := Finset.exists_subset_card_eq (s := (Finset.univ : Finset (Fin n))) (n := s) (by simp; omega)
+    exact ⟨_, ⟨⟨0, hR⟩, A, by omega, by omega, rfl⟩⟩
+  exact Nat.sInf_mem hne
+
+theorem wallProfile_pos {R : ℕ} (Bw : Fin R → List (Edge n)) (hR : 1 ≤ R) (hW : ∀ k, IsWindow (Bw k)) {s : ℕ}
+    (hs1 : 1 ≤ s) (hs : s ≤ n / 2) : 1 ≤ wallProfile n Bw s := by
+  obtain ⟨k, A, h1, h2, h3⟩ := wallProfile_mem Bw hR hs
+  rw [← h3]
+  refine wallCost_pos (hW k) fun hA => ?_
+  rcases hA with rfl | rfl
+  · simp at h1; omega
+  · simp at h2; omega
+
+theorem wallProfile_mono {R : ℕ} (Bw : Fin R → List (Edge n)) (hR : 1 ≤ R) {s t : ℕ} (hst : s ≤ t)
+    (ht : t ≤ n / 2) : wallProfile n Bw s ≤ wallProfile n Bw t := by
+  obtain ⟨k, A, h1, h2, h3⟩ := wallProfile_mem Bw hR ht
+  rw [← h3]
+  apply Nat.sInf_le
+  exact ⟨k, A, by omega, by omega, rfl⟩
 
 /-- Every non-absorbed `A` has wall cost at least `1` and at least `g(min(|A|, n − |A|))`. -/
 def WallBound (n : ℕ) (g : ℕ → ℕ) (B : List (Edge n)) : Prop :=
@@ -181,3 +213,9 @@ theorem strongDesignWall : StrongDesignWall := by
     refine mixed_le hq S hT ε (tau_le_wall S _ ε hn hq hε hε1 hadm hWw hR') ?_ Q₁ Q₂ hfw α x
     refine tau_le_wall (rev S) _ ε hn hq hε hε1 hadm ?_ hR'
     exact hasWindows_rev_of (fun B hB => ⟨isWindow_reverse hB.1, wallBound_reverse hB.2⟩) hWw
+
+theorem strongDesignWallMeas : StrongDesignWallMeas := by
+  intro n q _ L R S W Bw ε h1 h2 h3 h4 h5 h6 h7
+  exact measErrLe_of_advantage (strongDesignWall n q L R S W Bw ε h1 h2 h3 h4 h5 h6 h7)
+
+end StrongDesign

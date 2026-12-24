@@ -1,5 +1,4 @@
 import StrongDesign.StrongStatement
-import StrongDesign.BlockFreeStatement
 import StrongDesign.TheoremVStatement
 import StrongDesign.RandomEdge.StrongStatement
 
@@ -32,11 +31,8 @@ on `advantage` of this project are bounds on the measurable error.
 * `AnnMeasurableReduction`: the same transfer (one direction) for the i.i.d.-edge ensemble of
   `RandomEdgeStatement.lean`.
 * `StrongDesignTheoremMeas`, `StrongDesignUniversalMeas`, `StrongDesignBoundedDegreeMeas`,
-  `StrongDesignWallMeas`, `StrongDesignBlockFreeMeas`, `StrongDesignExpansionMeas`,
-  `StrongDesignRandomEdgeMeas`: the hypotheses of the strong-design theorems of
-  `StrongStatement.lean`,
-  `WallStatement.lean`, `BlockFreeStatement.lean`, `TheoremVStatement.lean`, `RandomStrongStatement.lean` give
-  measurable error `≤ ε` (`MeasErrLe`).
+  `StrongDesignRandomEdgeMeas`: the hypotheses of the strong-design theorems of `StrongStatement.lean` and
+  `RandomEdge/StrongStatement.lean` give measurable error `≤ ε` (`MeasErrLe`).
 -/
 
 open Matrix MeasureTheory
@@ -118,7 +114,7 @@ def StrongDesignTheoremMeas : Prop :=
 /-- `StrongDesignUniversal` in measurable error. -/
 def StrongDesignUniversalMeas : Prop :=
   ∀ (n q : ℕ) [NeZero q] (L R : ℕ) (S : Fin L → Edge n) (ε : ℝ), 2 ≤ n → 2 ≤ q → 0 < ε → ε ≤ 1 →
-    HasWindows S R IsWindow → 3.11 * (n - 2 : ℝ) + 4.49 * Real.log (n / ε) ≤ R → sameTypeCount n q ε ≤ R →
+    HasWindows S R IsWindow → 16 * ((n / 2 : ℕ) : ℝ) + 18 * Real.log (2 * n / ε) ≤ Real.log 2 * R →
     MeasErrLe (q := q) S ε
 
 /-- `StrongDesignBoundedDegree` in measurable error. -/
@@ -130,29 +126,6 @@ def StrongDesignBoundedDegreeMeas : Prop :=
     (G.diam * Real.log lam + 2 * Real.log (omegaDeg lam Δ) + Real.log (n / ε)) /
         rhoW q lam Δ (omegaDeg lam Δ) ≤ R →
     sameTypeCount n q ε ≤ R →
-    MeasErrLe (q := q) S ε
-
-/-- `StrongDesignWall` in measurable error. -/
-def StrongDesignWallMeas : Prop :=
-  ∀ (n q : ℕ) [NeZero q] (L R : ℕ) (S : Fin L → Edge n) (W : Fin (R + 1) → List (Edge n))
-    (Bw : Fin R → List (Edge n)) (ε : ℝ), 2 ≤ n → 2 ≤ q → 0 < ε → ε ≤ 1 → (∀ k, IsWindow (Bw k)) →
-    List.ofFn S = W 0 ++ (List.ofFn fun k : Fin R => Bw k ++ W k.succ).flatten →
-    27 * wallTime n Bw + 97 * Real.log ((n : ℝ) ^ 2 / ε) + 510 ≤ R →
-    MeasErrLe (q := q) S ε
-
-/-- `StrongDesignBlockFree` in measurable error. -/
-def StrongDesignBlockFreeMeas : Prop :=
-  ∀ (n q : ℕ) [NeZero q] (L : ℕ) (S : Fin L → Edge n) (ε : ℝ), 2 ≤ n → 2 ≤ q → 0 < ε → ε ≤ 1 →
-    27 * crossSum S + (97 * Real.log ((n : ℝ) ^ 2 / ε) + 510) * crossTime S 1 ≤ L →
-    MeasErrLe (q := q) S ε
-
-/-- `StrongDesignExpansion` in measurable error. -/
-def StrongDesignExpansionMeas : Prop :=
-  ∀ (n q : ℕ) [NeZero q] (L R : ℕ) (S : Fin L → Edge n) (h ε : ℝ), 2 ≤ n → 2 ≤ q → 0 < h → h ≤ 1 →
-    0 < ε → ε ≤ 1 →
-    HasWindows S R (fun B => ∀ A : Finset (Fin n), ¬ Absorbed A →
-      h * (min A.card (n - A.card) : ℕ) ≤ (wallCost B A : ℝ)) →
-    4 * (1 + m0U q 1) / (cU q 1 * h) * (2 * Real.log n + Real.log (n / ε)) ≤ R → sameTypeCount n q ε ≤ R →
     MeasErrLe (q := q) S ε
 
 /-- `StrongDesignRandomEdge` in measurable error. -/

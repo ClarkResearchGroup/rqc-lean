@@ -124,33 +124,4 @@ theorem not_absorbed_card {A : Finset (Fin n)} (hA : ¬ Absorbed A) : 1 ≤ A.ca
     have h2 : A.card ≠ n := fun h => hA (Or.inr (Finset.eq_univ_of_card A (by simpa using h)))
     omega
 
-theorem wallProfile_le_wallCost {R : ℕ} (Bw : Fin R → List (Edge n)) (k : Fin R) (A : Finset (Fin n)) :
-    wallProfile n Bw (min A.card (n - A.card)) ≤ wallCost (Bw k) A := by
-  apply Nat.sInf_le
-  have h1 : A.card ≤ n := by simpa using Finset.card_le_univ A
-  exact ⟨k, A, by omega, by omega, rfl⟩
-
-theorem wallProfile_mem {R : ℕ} (Bw : Fin R → List (Edge n)) (hR : 1 ≤ R) {s : ℕ} (hs : s ≤ n / 2) :
-    ∃ (k : Fin R) (A : Finset (Fin n)), s ≤ A.card ∧ A.card ≤ n - s ∧ wallCost (Bw k) A = wallProfile n Bw s := by
-  have hne : {m | ∃ (k : Fin R) (A : Finset (Fin n)), s ≤ A.card ∧ A.card ≤ n - s ∧ wallCost (Bw k) A = m}.Nonempty := by
-    obtain ⟨A, -, hA⟩ := Finset.exists_subset_card_eq (s := (Finset.univ : Finset (Fin n))) (n := s) (by simp; omega)
-    exact ⟨_, ⟨⟨0, hR⟩, A, by omega, by omega, rfl⟩⟩
-  exact Nat.sInf_mem hne
-
-theorem wallProfile_pos {R : ℕ} (Bw : Fin R → List (Edge n)) (hR : 1 ≤ R) (hW : ∀ k, IsWindow (Bw k)) {s : ℕ}
-    (hs1 : 1 ≤ s) (hs : s ≤ n / 2) : 1 ≤ wallProfile n Bw s := by
-  obtain ⟨k, A, h1, h2, h3⟩ := wallProfile_mem Bw hR hs
-  rw [← h3]
-  refine wallCost_pos (hW k) fun hA => ?_
-  rcases hA with rfl | rfl
-  · simp at h1; omega
-  · simp at h2; omega
-
-theorem wallProfile_mono {R : ℕ} (Bw : Fin R → List (Edge n)) (hR : 1 ≤ R) {s t : ℕ} (hst : s ≤ t)
-    (ht : t ≤ n / 2) : wallProfile n Bw s ≤ wallProfile n Bw t := by
-  obtain ⟨k, A, h1, h2, h3⟩ := wallProfile_mem Bw hR ht
-  rw [← h3]
-  apply Nat.sInf_le
-  exact ⟨k, A, by omega, by omega, rfl⟩
-
 end StrongDesign

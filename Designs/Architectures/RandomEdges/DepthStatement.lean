@@ -83,9 +83,8 @@ def RandomEdgeDiam : Prop :=
 /-! ## Explicit constants -/
 
 /-- The factor of the strong 2-design count: accuracy `η` takes at most `exSeedC q · (E/h) (log n + 1 + log (1/η))`
-gates. -/
-def exSeedC (q : ℕ) : ℝ :=
-  5 * (((3 * (q : ℝ) ^ 2 + 1) / ((q : ℝ) ^ 2 - 1)) ^ 2 + 4 * (((q : ℝ) + 1) / ((q : ℝ) - 1)) ^ 2) + 1
+gates. It is the same for every local dimension. -/
+def exSeedC (_q : ℕ) : ℝ := 34
 
 /-- The constant for forward `k`-error `1/4`: `forwardQuarterC q k · (E/h) (log n + 1)` gates suffice. -/
 def forwardQuarterC (q k : ℕ) : ℝ := mlMidC q k (pathGap q k) * (3 * exSeedC q + 2) + 1

@@ -24,6 +24,14 @@ result goes here; constants alone do not keep a result in the main line.
 | `BrickworkGap/Staircase/` | Parts of Section 3 of arXiv 2411.13739 (staircase eigenvalue bound) | Unfinished: Lemma 17 and Theorem 19 are not assembled. `Blocks.lean` does not compile (it was never built before the move: nothing imported it) and is left out of the `Misc` umbrella |
 | `BrauerLevels/SmallQ/` | Structural and no-go results for q < t (no block-adapted basis) | Side results; the main Brauer-level theorems do not use them |
 | `BlockEquilibration/WallCost*` | Wall-cost refinement of the relative-error window bound, explicit brickwork and hypercube ratios, counterexamples on gate order | Refinement nothing downstream uses |
+| `Sharpenings/RandomEdge*` | Random edges with better constants (`twoDesignRandomEdgesSharp`, `twoDesignExpansionSharp`, `twoDesignAllToAllSharp`, `twoDesignStarSharp`), from the profile bound `profileAbar`, `strongDesignRandomEdgeProfile` | `twoDesignRandomEdges` and its corollaries go through the core criteria |
+| `Sharpenings/BrickworkSpeed*` | One-dimensional brickwork in depth `L (q² + 1)/(q² − 1) + O(√(L log(L/ε)) + log(L/ε))`, `5L/3` for qubits (`twoDesignBrickworkLineSpeed`, `twoDesignBrickworkLineRate`) | `twoDesignBrickworkLine` goes through the core criteria |
+| `Sharpenings/Grid2D*` | Brickwork on the `L × L` grid in `9 L + 9 log(L²/ε)` periods of four layers (`twoDesignGrid2Windows`, `twoDesignGrid2Brickwork`) | `twoDesignBrickwork` holds in every dimension and goes through the core criteria |
+| `Sharpenings/PairsStar*` | `(9/2) n log(8n/ε)` random pairs (`twoDesignAllToAllHalf`), `9 (n − 1) log(5n/ε)` random edges of a star (`twoDesignStarHalf`), a sharper bound for queries in the same direction (`twoDesignSameSharp`) | `twoDesignAllToAll`, `twoDesignStar` go through the core criteria |
+| `Sharpenings/Universal*` | Any architecture in `3.11 n + O(log(n/ε))` connected windows (`strongDesignUniversalSharp`), one-dimensional brickwork in depth `6.22 L + O(log(L/ε))` (`twoDesignBrickworkLineSharp`) | `strongDesignUniversal`, `twoDesignBrickworkLine` go through the core criteria |
+| `Sharpenings/{Wall, BlockFree, Expansion, Hypercube}*` | Counts from the wall time (`strongDesignWall`), without blocks (`strongDesignBlockFree`), for expanding blocks (`strongDesignExpansion`, `strongDesignHypercube`) | Covered by `blockCriterion` and `wallBlocks` up to constants |
+| `Architectures/CompleteGraph/`, `Architectures/RandomEdges/Window*`, `StrongKDesign/RandomEdge/Window/` | All-to-all with a designed schedule (`completeKDesignLogGap`); two cliques joined by few edges (`windowTwoPart`) | Special cases, not needed on the main line |
+| `Architectures/Sweeps/MatchingProfile*` | Sweeps counted by the matching profile weight `W_G` (`matchingProfileK2`, `matchingProfileSweepK`) | `profileK2` uses edge boundaries |
 | `Architectures/Tree/DesignSharp*` | `strongDesignTreeSharp`: `strongDesignTree` with `5/2` in place of `7` | Better constant, proved outside the core criteria |
 | `StrongDesign/RandomEdge/PoissonHit` | `annAdvantage_le_of_poisson_hit`: a hitting time in continuous time gives a strong 2-design directly | The main line uses a fixed number of gates and the influence criterion |
 | `StrongDesign/Theorem4*` | Strong 2-design depth for g-windows (`StrongDesign.theorem4`) | Beaten by `TheoremW` / `StrongDesignBoundedDegree`.  |
@@ -48,6 +56,6 @@ Where only part of a main-line file was superseded, the file here has the same p
 ## Superseded or conditional results still in the main line
 
 - The 2D grid theorems of `Designs/Architectures/Grid/GridStatement.lean` (the `D`-dimensional ones give the same order at `D = 2`), and `Corollary3b`
-  of `Designs/K2/StrongDesign/DepthStatement.lean` (`WallTheorem` contains it). Later proofs use their files.
+  of `Designs/K2/StrongDesign/DepthStatement.lean` (`WallTheorem` in `Misc/Sharpenings/` contains it). Later proofs use their files.
 - `LargeQTheorem` and `LargeQTradeoff` are stated in `Designs/Lift/StrongKDesign/LargeQStatement.lean` and proved here, because they
   assume `LargeQSandwich`.
