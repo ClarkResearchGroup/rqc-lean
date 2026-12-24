@@ -7,7 +7,7 @@ Split from `StrongKDesign/Middle/OrdinaryLog.lean`. In the ordinary sectors `p =
 factorization `Drel_haarCE_le_tree` (`StrongKDesign/RandomEdge/PathFactor.lean`) and the entropy produced by a sweep
 (Eisert Lemma 4.2, `sum_Drel_gateSweep_le_vnEntropy`) give a relaxation step `x_{s+1} ≤ c (x_s − x_{s+1})` with rate
 `c = 3 arbK4 q k Δ · pfCpath q k Δ · arbPsweep q k g` for `g`-sweeps, so one logarithm of `n/τ` windows. The routed
-form (`secLe_ordinary_arb_logR`, `StrongKDesign/WeakLogRouteProof.lean`) has the rate `66 · pfCpath · arbPsweep`,
+form (`secLe_ordinary_arb_logR`, `StrongKDesign/Middle/OrdinaryRoute.lean`) has the rate `66 · pfCpath · arbPsweep`,
 smaller by a factor of order `k log q/Δ`.
 
 ## Main results

@@ -11,7 +11,7 @@ import StrongDesign.StrongStatement
 This file imports only Mathlib (through `StrongKDesign/ArbStatement.lean`, `StrongKDesign/MiddleArbConstStatement.lean`,
 `StrongKDesign/Middle/PathGap.lean` and the Statement files of `StrongDesign`) and is part of the audit surface. It
 defines the circuit law shared by the all-to-all, random-edge and star statements
-(`Architectures/AllToAll/AllToAll{Annealed,Witness}Statement.lean`, `StrongKDesign/WeakRandomEdgeStatement.lean`,
+(`Architectures/AllToAll/AllToAll{Annealed,Witness}Statement.lean`, `StrongKDesign/RandomEdge/WeakStatement.lean`,
 the `RandomEdges` and `Star` Statement files) and by the general middle machinery (`StrongKDesign/Annealed/*`,
 `StrongKDesign/RandomEdgeExp/*`).
 

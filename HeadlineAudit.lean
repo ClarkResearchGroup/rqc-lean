@@ -7,6 +7,7 @@ import Architectures.Brickwork.BrickworkFree
 import StrongKDesign.ArbGapPinchFree
 import StrongKDesign.Middle.PathGapValue
 import StrongKDesign.RandomEdge.LogLog.Main
+import StrongKDesign.RandomEdge.MatchedLog.ErrDivN
 import Architectures.Expander.ExpanderSingleLogFree
 import Architectures.RandomEdges.MatchedExpander
 
@@ -62,6 +63,7 @@ the diff must be empty (the output must match `HeadlineAudit.expected`).
 #print axioms StrongKDesign.randomEdgeMatchedLog
 #print axioms StrongKDesign.randomEdgeMatchedLogConst
 #print axioms StrongKDesign.randomEdgeMatchedLogLog
+#print axioms StrongKDesign.randomEdgeMatchedErrDivNConst
 #print axioms StrongKDesign.randomEdgeExpansion
 #print axioms StrongKDesign.randomEdgeExpansionConst
 #print axioms StrongKDesign.randomEdgeExpansionDeg
@@ -81,6 +83,7 @@ example : StrongKDesign.ExpanderGraphKGapS := StrongKDesign.expanderGraphKGapS
 example : StrongKDesign.ExpanderGraphKGapAll := StrongKDesign.expanderGraphKGapAll
 example : StrongKDesign.RandomEdgeMatchedLogConst := StrongKDesign.randomEdgeMatchedLogConst
 example : StrongKDesign.RandomEdgeMatchedLogLog := StrongKDesign.randomEdgeMatchedLogLog
+example : StrongKDesign.RandomEdgeMatchedErrDivNConst := StrongKDesign.randomEdgeMatchedErrDivNConst
 example : StrongKDesign.RandomEdgeExpansion := StrongKDesign.randomEdgeExpansion
 example : StrongKDesign.RandomEdgeExpansionConst := StrongKDesign.randomEdgeExpansionConst
 example : StrongKDesign.RandomEdgeExpansionDeg := StrongKDesign.randomEdgeExpansionDeg

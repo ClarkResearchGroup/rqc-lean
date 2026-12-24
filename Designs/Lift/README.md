@@ -50,6 +50,9 @@ count `C(q, k) (T₂ + (E/c) log n)` with the same error on both sides, using th
 all-to-all circuits, stars, expanders and bounded-degree graphs insert a known `T₂` (`Architectures/RandomEdges/Depth`). The constants
 are defined in `RandomEdge/MatchedLog/ConstStatement`; the theorems with the suffix `Const` state them. Older routes are in `Misc/`.
 
+`randomEdgeMatchedErrDivN` (`RandomEdge/MatchedLog/ErrDivN`) is the case of 2-design error `ε/n`, where the lower bound on `T₂` absorbs the
+term `(E/c) log n`: `C(q, k) T₂(ε/n)` gates on any connected graph, without a path-gap hypothesis.
+
 `randomEdgeMatchedLogLog` is a second reduction: `C(q, k) (1 + log(1 + log n)) T₂` gates on any connected graph, with the same strong
 additive error on both sides, no term `(E/c) log n` and no path-gap hypothesis. The proof runs through the cut levels `κ = 2^j c` from large to small
 (`Tools/ScaleChain/`), and `T₂` pays for each level through a lower bound from many disjoint cuts (`RandomEdge/LogLog/ManyCuts`). The
@@ -75,9 +78,34 @@ The merging inequality and the iteration are due to Li (arXiv:2612.28380), who t
 
 ## Other parts
 
-`WeakLogCount`, `WeakLogRoute*` (weak designs from the ordinary sectors alone, one logarithm), `WeakLower/` (depth of order
-`log n` is necessary), `LargeQ*` (large local dimension, conditional on `LargeQSandwich`; proof in `Misc/StrongKDesign/`), `Rows/`
+`WeakLower/` (depth of order `log n` is necessary for weak designs), `LargeQ*` (large local dimension, conditional on `LargeQSandwich`; proof in `Misc/StrongKDesign/`), `Rows/`
 (definitions for blocks with a given expansion).
+
+## Cost `k log(2k)`: sweeps, designed schedules, random matchings
+
+These theorems have middle parts of count `O(k log(2k) log(2nk/θ))`, linear in `log n`, with constants that do not depend on `k` once
+the path gap has a lower bound.
+
+- **Lift.** `Cascade/` builds the circuit from two halves. If each half (one of them inverted) has small error on parallel sectors, the
+  product has small strong `k`-error. Each half is a 2-design seed followed by a middle part, so there is no recursion over `k` and only
+  two middle parts (`SweepSharp/HeadlineSplit`). The error of the lift is of the order of the square root of the parallel error.
+- **Harmonic sectors.** A sector `(p, r)` splits into harmonic sectors `(p − j, r − j)`, the parts killed by every pair projector
+  (`SweepSharp/Filtration`). It is enough to bring each of them close to Haar (`SweepSharp/Reassemble`, `harmonicReassembly`).
+- **Block estimates.** The cost of a connected block is linear in `k` times its size (`SweepSharp/Local*`), and blocks of
+  `O(log(2k))` sites are glued with a constant factor 2 (`SweepSharp/Glue*`). This handles the ordinary sectors
+  (`SweepSharp/Ordinary`) and, given that the weight of maximally entangled pairs is small, the mixed ones (`SweepSharp/QDecay`).
+- **Seed of constant accuracy.** Colouring the sites turns the two-copy marginals left by the seed into bounds on the weight of
+  entangled pairs on all regions at once (`SweepSharp/Colour*`, `SweepSharp/SeedSum*`). `middleSweepSeed` needs seed error `θ²/(64k²)`,
+  independent of `n`, and gives the strong-design bound `sweepSharpDesign`; `middleSweepSharp` needs a seed error that is a power of
+  `θ/(nk)`, and gives `sweepSharpDesignPoly`. Both handle small `n` by Hilbert–Schmidt contraction alone (`SweepSharp/Small`).
+- **Random matchings** (`Matching/`). The same plan with averages over the matching layers: the seed is `matchingSeed`
+  (`Architectures/Matchings/Complete/SeedLaw`), the middle theorem `middleMatching`, the design
+  `matchingDesign` (`Architectures/Matchings/Complete/MatchingDesign`).
+- **Designed schedules** (`Chosen/`). The connected graph is covered by overlapping connected blocks of `O(log(nk/θ))` sites that are
+  coloured with `4Δ + 2` colours. Sweeps inside the blocks, colour by colour, approximate the block twirls, and their composition is
+  compared with Haar. The assembly is `Architectures/Sweeps/ChosenDesign*`.
+- **Weak designs in relative error** (`IntervalProj/`) use the Choi matrix on two copies of the sites and do not use a 2-design seed.
+- **Depth lower bound** (`OrderLower/`): a rank count, independent of the path gap.
 
 ## Sources
 

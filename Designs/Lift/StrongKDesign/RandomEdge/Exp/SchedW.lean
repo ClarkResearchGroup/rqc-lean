@@ -5,7 +5,7 @@ import StrongKDesign.RandomEdge.WeakStatement
 /-!
 # The law of random gates drawn from `w` as an integral
 
-The law `iidLawW n q w T` (`StrongKDesign/WeakRandomEdgeStatement.lean`) of `T` gates on i.i.d. ordered pairs drawn
+The law `iidLawW n q w T` (`StrongKDesign/RandomEdge/WeakStatement.lean`) of `T` gates on i.i.d. ordered pairs drawn
 from a probability vector `w : Edge n → ℝ` is a finite mixture of the fixed-schedule laws `lawAvg S` with weights
 `schedWeight w S`. This file realizes it as the law of a continuous family of unitaries on a compact probability
 space, as `Annealed/SchedDist.lean` does for `w = unifW n`: the sample space is `IidSpace n q T` (a schedule and its

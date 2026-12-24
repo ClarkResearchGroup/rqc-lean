@@ -6,7 +6,8 @@ import StrongKDesign.WeakStatement
 Split from `StrongKDesign/WeakStatement.lean`, which keeps the error notion `WeakErrLe`. This file imports only
 Mathlib (through `StrongKDesign/WeakStatement.lean` and the Statement files it imports). The proofs are in
 `Misc/StrongKDesign/WeakProof.lean`. The single-log statements `WeakGSweepLogGapR`
-(`StrongKDesign/WeakLogRouteStatement.lean`) and `WeakBrickworkSweepsLogGap` (`Architectures/Brickwork/WeakLogStatement.lean`)
+(`Misc/StrongKDesign/WeakLogRouteStatement.lean`) and `WeakBrickworkSweepsLogGap`
+(`Misc/Architectures/Brickwork/WeakLogStatement.lean`)
 are asymptotically better.
 
 Both statements assume `0 < pathGap q k` (`StrongKDesign/Middle/PathGap.lean`), which holds for `q ≥ 2`,

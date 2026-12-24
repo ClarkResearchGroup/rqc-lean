@@ -3,6 +3,9 @@ import Architectures.PathGapFreeStatement
 import Architectures.RandomEdges.MatchedExpanderStatement
 import Architectures.RandomEdges.WindowStatement
 import Misc.Architectures.AllToAll.AllToAllAnnealedStatement
+import Misc.Architectures.Brickwork.WeakLogStatement
+import Misc.StrongKDesign.WeakLogRouteStatement
+import Misc.StrongKDesign.WeakRandomEdgeStatement
 import Misc.Architectures.AllToAll.AllToAllWitnessStatement
 import Misc.Architectures.Expander.RandomEdgeExpanderStatement
 import Misc.Architectures.RandomEdges.MatchedConstStatement
@@ -247,5 +250,35 @@ def StarKDesignWitnessPos : Prop :=
   ∀ (n q k T : ℕ) (ε : ℝ) (c : Fin n), 2 ≤ n → 2 ≤ q → 3 ≤ k → 0 < ε → ε ≤ 1 →
     witLarge n q k (kTheta 136 ε k) → starDepth n q k (pathGap q k) ε ≤ T →
       SErrLe (iidLawW n q (reW (starGraph c)) T) k ε
+
+/-- **Weak `k`-designs from `D`-dimensional brickwork, `O(log(n/ε))` sweeps.** Brickwork on the box
+`{0, …, L−1}^D` of `s ≥ weakLogNmid L D q k (pathGap q k) ε` sweeps (`2Ds` layers) in a brick order has weak
+`k`-error at most `ε`, for `0 < ε ≤ 1/2`. This is `WeakBrickworkSweepsLogGap` without the hypothesis
+`0 < pathGap q k`. -/
+def WeakBrickworkSweepsLogGapPos : Prop :=
+  ∀ (L D q k s M : ℕ) (σ : ℕ → Fin D × Fin 2) (S : Fin M → Edge (L ^ D)) (ε : ℝ),
+    1 ≤ D → 2 ≤ L → 2 ≤ q → 1 ≤ k → 0 < ε → ε ≤ 1 / 2 →
+    IsBrickOrder D σ → List.ofFn S = brickwork L D (2 * D * s) σ →
+    weakLogNmid L D q k (pathGap q k) ε ≤ s →
+    WeakErrLe (lawAvg (q := q) S) k ε
+
+/-- **Weak `k`-designs from i.i.d. random edges, cut form.** Let `w` be a probability vector on the ordered pairs
+whose cuts all have weight at least `c > 0` (`IsCutBoundE w c`). Then
+`T ≥ (randEdgeC q k (pathGap q k) / c) log(n k log q / ε²)` i.i.d. gates on edges drawn from `w` have weak
+`k`-error at most `ε`. This is `WeakRandomEdgeCutGap` without the hypothesis `0 < pathGap q k`. -/
+def WeakRandomEdgeCutGapPos : Prop :=
+  ∀ (n q k : ℕ) (w : Edge n → ℝ) (c : ℝ) (T : ℕ) (ε : ℝ),
+    2 ≤ n → 2 ≤ q → 1 ≤ k → 0 < ε → 0 < c → IsCutBoundE w c →
+    randEdgeC q k (pathGap q k) / c * Real.log ((n : ℝ) * k * Real.log q / ε ^ 2) ≤ T →
+    WeakErrLe (iidLawW n q w T) k ε
+
+/-- **Weak `k`-designs from `g`-sweeps, `O(log(n/ε))` windows, routed count.** Every schedule on `n ≥ 2` sites
+with `weakLogNarbR n q k g (pathGap q k) ε` disjoint windows that are `g`-sweeps has weak `k`-error at most `ε`,
+for `0 < ε ≤ 1/2`. This is `WeakGSweepLogGapR` without the hypothesis `0 < pathGap q k`. -/
+def WeakGSweepLogGapRPos : Prop :=
+  ∀ (n q k g M : ℕ) (S : Fin M → Edge n) (ε : ℝ),
+    2 ≤ n → 2 ≤ q → 1 ≤ k → 0 < ε → ε ≤ 1 / 2 →
+    HasWindows S (weakLogNarbR n q k g (pathGap q k) ε) (IsGSweep g) →
+    WeakErrLe (lawAvg (q := q) S) k ε
 
 end StrongKDesign
