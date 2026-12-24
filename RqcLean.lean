@@ -63,6 +63,7 @@ import RqcLean.Matrix.Bicommutant
 import RqcLean.Matrix.Cholesky
 import RqcLean.Matrix.CommutingFamilies
 import RqcLean.Matrix.EntropyGrad
+import RqcLean.Matrix.FixedProj
 import RqcLean.Matrix.Frame
 import RqcLean.Matrix.Frobenius
 import RqcLean.Matrix.HSProjection

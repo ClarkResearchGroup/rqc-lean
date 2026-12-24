@@ -1,7 +1,7 @@
 # PathGap
 
-The spectral gap of the path Hamiltonian of random two-site gates, for local dimension `q ≥ 3`, and the norm of
-the brickwork layer operator.
+The spectral gap of the path Hamiltonian of random two-site gates and the norm of the brickwork layer operator, for
+local dimension `q ≥ 3`, and for qubits on at least 16 sites.
 
 Take `n` qudits of dimension `q` on a line and `t` copies of the register. For each pair of neighbouring sites, the
 edge twirl averages an operator over conjugation by `u^{⊗t}` with a Haar-random gate `u` on that pair. The global twirl
@@ -10,7 +10,7 @@ edges, and its gap is the largest `Δ` for which it is at least `Δ (id − glob
 
 ## Results
 
-The main theorems are stated in `MainStatement.lean` and `BrickworkStatement.lean`, and proved in `Main.lean` and
+The main theorems for `q ≥ 3` are stated in `MainStatement.lean` and `BrickworkStatement.lean`, and proved in `Main.lean` and
 `Brickwork.lean`. They have no hypotheses beyond the
 stated ranges of `q`, `t`, `n` and `k`.
 
@@ -52,7 +52,7 @@ The order-five check runs in the Lean kernel (`decide +kernel`) and takes about 
 trusted (`native_decide` is not used), and the theorems depend only on the axioms `propext`, `Classical.choice` and
 `Quot.sound`.
 
-## Components and the case `q = 2`
+## Components
 
 The steps above are separate theorems, stated in `Statement.lean` and `ReductionStatement.lean` for `q ≥ 2`. Some of
 them have the three-site bound as a hypothesis.
@@ -69,14 +69,42 @@ them have the three-site bound as a hypothesis.
 of the Casimir operator with eigenvalue at least a given `L₀`; the reduction uses `L₀ = 2 t₀ q³ − 2 t₀ (t₀ − 1)`. The
 main theorems use `t₀ = 4` for `q ≥ 4` and `t₀ = 6` for `q = 3`.
 
-For `q = 2` the results stay conditional, except for `sharpTheorem`. Numerics give `‖E₁ E₀ − G‖ = 1/2 > 2/5` at
-`t = 4`, and a violation at one order persists at higher orders. If this value is right, `chainTheorem` and
-`brickworkChainTheorem` say nothing for `q = 2`, `t ≥ 4`, `pathGapValue` says nothing for `q = 2`, `k ≥ 4`,
-and the hypotheses of `reductionTheorem` cannot both hold for `q = 2`.
+For `q = 2` the three-site bound fails at every order `t ≥ 4`: there `‖E₁ E₀ − G‖ ≥ 1/2 > 2/5`
+(`half_le_of_brickworkBound_three`). So `chainTheorem` and `brickworkChainTheorem` say nothing for `q = 2`, `t ≥ 4`,
+`pathGapValue` says nothing for `q = 2`, `k ≥ 4`, and the hypotheses of `reductionTheorem` cannot both hold.
+
+## Qubits
+
+The brickwork norm and the gap for `q = 2` are due to Z. Dong and X. Fan, arXiv:2609.40164. The statements are in
+`Qubit/Statement.lean`. The following is proved here.
+
+| Theorem | Content |
+|---|---|
+| `Qubit.qubitBrickworkLargeTheorem` | for `t ≥ 2`, `n ≥ 16`, `‖E_even E_odd − G‖ = (4/5) cos(π/n)` |
+| `Qubit.qubitGapLargeTheorem` | for `t ≥ 2`, `n ≥ 16` the gap is exactly `1 − (4/5) cos(π/n)` |
+| `qubitBrickwork_low`, `qubitGap_low` | the same values for `t = 2, 3` and every `n ≥ 2` |
+| `pathGap_two_low` | `pathGap 2 k = 1/5` for `k = 2, 3` |
+| `half_le_of_brickworkBound_three` | for `n = 3`, `t ≥ 4` the norm is at least `1/2` |
+
+The order `t` has no upper limit. Not proved here: the values for `3 ≤ n ≤ 15`, `t ≥ 4`, and therefore also
+`pathGap 2 k = 1/5` for `k ≥ 4`, which concerns all lengths `n` at once.
+
+Outline for `n ≥ 16`:
+
+1. An operator is fixed by a Haar layer if and only if it is fixed by all Pauli rotations `exp(iθP)` with `P` on an
+   edge of the layer. For each `P` let `F_P` be the projection onto the complement of the operators fixed by the
+   rotations about `P` (`opSystem`).
+2. Replace all rotations by those of angle `π/4`, which belong to the Clifford group. Three neighbouring sites then
+   lead to a finite graph with 336 vertices, and the Clifford layers satisfy the bound `(4/5) cos(π/n)`
+   (`opSystem_cliffordBound`).
+3. More operators are fixed by the Clifford layers than by the Haar layers. For such an operator the vectors `F_P u`
+   turn the comparison into an inequality for functions on the `4ⁿ − 1` nonzero Pauli labels
+   (`haarBound_of_layerForm`). The order `t` does not enter it.
+4. An explicit certificate proves this inequality for `n ≥ 16` (`labelCertificate_large`).
 
 ## Files
 
-The four Statement files import only Mathlib (directly or through `Statement.lean`) and define every object that the
+The five Statement files import only Mathlib (directly or through `Statement.lean`) and define every object that the
 statements use.
 
 | File | Content |
@@ -126,6 +154,20 @@ statements use.
 | `Assembly.lean` | the two vectors satisfy `SectorGram` |
 | `LargeQ.lean`, `QThree.lean` | the relations bound the overlap, for `q ≥ 4` and for `q = 3` |
 | `SectorBound.lean` | `casimirSectorBound_of_four_le`, `casimirSectorBound_three` |
+
+`Qubit/`: local dimension `q = 2`.
+
+| File | Content |
+|---|---|
+| `Statement.lean` | the statements for `q = 2` |
+| `Main.lean` | `qubitBrickworkLargeTheorem`, `qubitGapLargeTheorem` |
+| `LowOrder.lean` | orders two and three; the statements on the gap follow from the one on the norm |
+| `ThreeSiteWitness.lean` | `half_le_of_brickworkBound_three` |
+| `Defs.lean` | `PauliSystem`, the averages on functions of labels, `LayerForm`, `LabelCertificate` |
+| `PauliOps.lean`, `OpSystem.lean` | Pauli strings and rotations; the operators on `t` copies form a `PauliSystem` |
+| `Planes.lean`, `CliffordBound.lean` | the graph with 336 vertices; the bound for the Clifford layers |
+| `System.lean`, `TraceBound.lean`, `Criterion.lean` | from an inequality on labels to the bound for the Haar layers |
+| `Words.lean`, `Sine.lean`, `LargeCertificate.lean` | the certificate for `n ≥ 16` |
 
 The linear algebra that does not refer to the path (chains of projections, group twirls, the Lie algebra generated by
 two overlapping tensor factors, the Casimir bound on traceless operators, invariant sesquilinear forms) is in the core

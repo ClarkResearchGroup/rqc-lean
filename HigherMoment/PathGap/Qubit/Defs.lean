@@ -25,9 +25,11 @@ final statements are in `PathGap/Qubit/Statement.lean`.
 * `edgeAvg i`, `layerAvg ℓ`: the averages over a Clifford edge and a Clifford layer on real functions of labels;
 * `word a b`: the function `2 ^ (-(b - a))` on the nonzero labels supported on the sites `a, …, b - 1`;
 * `LabelGap n c`, `LayerForm n c`: the two statements about functions of labels from which the bound `c` on the norm
-  of the product of the Haar layers follows; `LabelCertificate n c` is a sufficient condition for the second one, and
-  `JointForm n c R S` replaces it for short chains;
+  of the product of the Haar layers follows; `LabelCertificate n c` is a sufficient condition for the second one;
 * `hPauli`, `quarter`, `quarterConj`, `axisFix`, `defectL`: the operators that make `Op n 2 t` a `PauliSystem`.
+
+The proof for `n ≥ 16` does not use `PauliSystem.pairDefect`, `JointForm` and `casimirSpace`. They are meant for the
+shorter chains, which are not treated here.
 -/
 
 open Matrix Rqc Rqc.PauliLabel

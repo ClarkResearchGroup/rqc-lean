@@ -648,3 +648,4 @@ import RqcLean
 #print axioms Rqc.PauliLabel.antiAdj_sq
 #print axioms Rqc.SpinTriple.spinTriangle_sq_ge
 #print axioms Rqc.SpinTriple.norm_eigProj_eq
+#print axioms Rqc.starProjection_sum_smul
