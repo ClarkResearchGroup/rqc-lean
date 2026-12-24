@@ -4,7 +4,7 @@ import StrongDesign.Proof
 /-!
 # Lightcone lower bound: proofs
 
-Note `StrongDesign/note/lightcone_lower_bound_brief.md`; statements in `LightconeStatement.lean`.
+Note `StrongDesign/note/lightcone_lower_bound.md`; statements in `LightconeStatement.lean`.
 
 The support chain under marks (`Graphical.suppMap`, `Marks.lean`) never leaves the lightcone, so by
 `circuitKernel_mul_suppMat` the row `K_S(s, ·)` puts all its mass on strings supported in `lightcone S (supp s)`.
