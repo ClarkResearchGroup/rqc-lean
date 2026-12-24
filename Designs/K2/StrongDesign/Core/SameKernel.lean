@@ -714,7 +714,8 @@ private theorem one_le_sameVal_of_untouched (hn : 2 ≤ n) {th : ℝ} (h0 : 0 �
 
 /-! ## The bound for a schedule -/
 
-private theorem toGateList_get (S : List (Edge n)) : toGateList S.get = (S.map toGate).reverse := by
+/-- The gate list of the circuit `S` in the order of `BlockEquilibration`. -/
+theorem toGateList_get (S : List (Edge n)) : toGateList S.get = (S.map toGate).reverse := by
   unfold toGateList
   congr 1
   exact List.ext_getElem (by simp) (by simp)

@@ -365,6 +365,14 @@ example : StrongKDesign.RandomEdgeExpanderKGapAll := StrongKDesign.randomEdgeExp
 #print axioms StrongDesign.twoDesignStarSharp
 #print axioms StrongDesign.strongDesignUniversalSharp
 #print axioms StrongDesign.strongDesignUniversalSharpMeas
+#print axioms StrongDesign.connectivityPairs
+#print axioms StrongDesign.colouringCriterion
+#print axioms StrongDesign.colouringCriterionQubit
+#print axioms StrongDesign.colouringRateLe
+#print axioms StrongDesign.crossingRateLe
+#print axioms StrongDesign.connectedCriterion
+#print axioms StrongDesign.connectedCriterionQubit
+#print axioms StrongDesign.colouringRateConnected
 #print axioms StrongDesign.twoDesignBrickworkLineSharp
 #print axioms StrongDesign.twoDesignBrickworkLineRate
 #print axioms StrongDesign.twoDesignBrickworkLineSpeed

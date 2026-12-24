@@ -136,7 +136,8 @@ private theorem prod_smul_prodOp (c : Fin n → ℂ) (X : Fin n → SiteOp q) :
   ext f g
   simp [prodOp, Finset.prod_mul_distrib]
 
-private theorem sum_siteProj : ∑ b, siteProj q b = 1 := by
+/-- The two site projectors add up to the identity. -/
+theorem sum_siteProj : ∑ b, siteProj q b = 1 := by
   simp only [Fintype.sum_bool, siteProj, spin, ite_true, Bool.false_eq_true, ite_false]
   push_cast
   module
@@ -218,7 +219,8 @@ private theorem siteSwap_conjTranspose : (siteSwap q)ᴴ = siteSwap q := by
   · have h' : ¬ (b.1 = a.2 ∧ b.2 = a.1) := fun h'' => h ⟨h''.2.symm, h''.1.symm⟩
     simp [h, h']
 
-private theorem siteProj_conjTranspose (b : Bool) : (siteProj q b)ᴴ = siteProj q b := by
+/-- The site projectors are Hermitian. -/
+theorem siteProj_conjTranspose (b : Bool) : (siteProj q b)ᴴ = siteProj q b := by
   simp [siteProj, Matrix.conjTranspose_smul, Matrix.conjTranspose_add, siteSwap_conjTranspose]
 
 theorem Qop_isHermitian (x : Config n) : (Qop (q := q) x).IsHermitian := by

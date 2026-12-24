@@ -15,7 +15,8 @@ open ExactEntropyStatement
 
 variable {n q : ℕ}
 
-private theorem parity_cases (x : Config n) : parity x = 1 ∨ parity x = -1 := by
+/-- The parity of a configuration is `1` or `-1`. -/
+theorem parity_cases (x : Config n) : parity x = 1 ∨ parity x = -1 := by
   have h : parity x ^ 2 = 1 := by
     rw [parity, ← Finset.prod_pow]
     refine Finset.prod_eq_one fun i _ => ?_

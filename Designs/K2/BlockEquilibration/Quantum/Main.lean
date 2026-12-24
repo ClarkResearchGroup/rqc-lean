@@ -25,7 +25,8 @@ private def coeffMat {R : Type} (τ : Config n)
     (X : Matrix ((Basis n q × Basis n q) × R) ((Basis n q × Basis n q) × R) ℂ) : Matrix R R ℂ :=
   fun r r' => qCoeff τ (block X r r')
 
-private theorem Qop_posSemidef (x : Config n) : (Qop (q := q) x).PosSemidef := by
+/-- The projector `Q_x` is positive semidefinite. -/
+theorem Qop_posSemidef (x : Config n) : (Qop (q := q) x).PosSemidef := by
   have h : (Qop (q := q) x)ᴴ * Qop x = Qop x := by
     rw [(Qop_isHermitian x).eq, Qop_mul]
     simp
@@ -134,7 +135,7 @@ theorem mp_lin {R : Type}
   ring
 
 /-- Conjugation by `A ⊗ 1` acts on each ancilla block. -/
-private theorem conj_kron_one {ι R : Type} [Fintype ι] [DecidableEq ι] [Fintype R] [DecidableEq R]
+theorem conj_kron_one {ι R : Type} [Fintype ι] [DecidableEq ι] [Fintype R] [DecidableEq R]
     (A : Matrix ι ι ℂ) (X : Matrix (ι × R) (ι × R) ℂ) (a b : ι × R) :
     ((A ⊗ₖ (1 : Matrix R R ℂ)) * X * (A ⊗ₖ (1 : Matrix R R ℂ))ᴴ) a b =
       (A * (Matrix.of fun s s' => X (s, a.2) (s', b.2)) * Aᴴ) a.1 b.1 := by

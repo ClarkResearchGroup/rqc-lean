@@ -7,7 +7,7 @@ and *Strong additive 2-designs when edges are sampled i.i.d.* (`note/random_edge
 `ε_str` is the measurable error `Err_2` of arXiv:2608.13491 (half norm), and every strong-design theorem holds for
 all two-query combs.
 
-Every Prop of the eight Statement files is proved; all print
+Every Prop of the Statement files is proved; all print
 `[propext, Classical.choice, Quot.sound]` (`lake build Audit`, or `scripts/leancheck.sh` on a file with the
 `#print axioms` lines). Sections 6–9 of the first note (star counterexample, numerics, open problems) are not
 formalized.
@@ -18,6 +18,7 @@ formalized.
 |---|---|
 | `CoreStatement.lean` | the two criteria for fixed or random schedules: `InfluenceUpper`, `InfluenceLower(Set)` (one forward and one backward query: the advantage is controlled above and below by the deficit of the pair influences, which do not depend on the operator, `InfluenceIndependent`), `ConnectivityTheorem`, `ConnectivityWindows` (two queries in the same direction: `R` independent blocks that cross every cut with probability `≥ c`), `InfluenceBlocks` (blocks with pair influences `≥ c`, all query types) |
 | `BlockStatement.lean` | independent blocks, fixed or random: `BlockCriterion` (one condition on the conflicts met in a block, all query types), `BlockCriterionTypical` (one sampled schedule), and the special cases `WallBlocks`, `SweepBoundary` (sweeps of a graph, in terms of its edge boundaries), `RandomEdgeBoundary`; `InfluenceTime` (for copies of one random block, the 2-design time is the time in which a local operator spreads to every site, up to the factor `72 log(n²/ε) + 1`) |
+| `RelativeStatement.lean` | weak 2-designs with relative error (two copies only; nothing here is about higher `k`). The crossing rate `κ(B)` of a random block (`CrossesJointly`, `crossingRate`), the two-copy channel and `MomentLe`, `MomentGe`. `RelativeCriterion` (`R` independent blocks of rate `≥ κ` with `κR ≥ log(2nμ²/ε) + ((q+1)/(q−1))² log(5.4q²n²/((q−1)²ε)) + 2κ`, `μ = q²(q²+1)/2 − 1`), `RelativeCriterionQubit` (`(10/κ) log(27n²/ε) + 2` blocks), `RelativeConverse` (`R` copies of `B` with upper error `1/4` need `R ≥ 1/(8κ(B))`), and bounds on `κ`: `CrossingRateConnected`, `CrossingRateEdge`, `CrossingRateThinned` |
 | `Statement.lean` | `HaarPauliTwirl`, `CircuitPauliTwirl` (Lemmas 1–2), `Theorem1Mixed` (best mixed-type advantage is exactly `τ(S)` or `τ(S^rev)`, attained), `Theorem1Same` (relative error bounds same-type experiments), `SupportLumping`, `Theorem2` (`α/(2n) − q^{−2n} ≤ τ ≤ ∑_y α_y ≤ n α`) |
 | `DepthStatement.lean` | `Theorem3a` (`α ≤ q^{n−1−|V|} η^R`), `Corollary3a`, `Corollary3aNumeric` (`R ≥ 3.11(n−2) + 4.49 log(1/tol)`), `Theorem3b` (`R ≥ 54Σ_f + 14b + 2H(b) + 3 ⇒ α ≤ 191 n e^{−0.15b}`), `Corollary3b` (`R ≥ 54Σ_f + 97 log(n/tol) + 510 ⇒ α ≤ tol`), `Theorem3b'`; in `Misc/StrongDesign/DepthStatement.lean`: `Theorem4` (`α ≤ 2 λ^{diam}(1−c)^R`, `c = c(q, Δ, mult)`, existential) |
 | `UnifiedStatement.lean` | `LemmaA` (one conflict decreases `ψ = 1/(m₀ + M_o)` by `c k_o(j)/(m₀+M)²`, every centre), `OmegaDegree` (`Ω_o ≤ 1 + Δ/(λ−Δ+1)`), `TheoremW` (`R` blocks each firing every edge of `G`, extra `G`-gates anywhere: `α ≤ Ω² λ^{diam}(1−ρ)^R`), `TheoremWTau` (explicit threshold for `τ(S), τ(S^rev) ≤ ε`, maximum degree `Δ < q² + 1`) |
@@ -32,7 +33,9 @@ formalized.
 | `MeasurableStatement.lean` | measurable error (`note/measurable_error.md`, arXiv:2608.13491 Eq. (4)): `Comb` (ancilla, input state, any trace-preserving channel between the two queries, finite POVM), `measErr` (total variation of the outcome laws); `MeasurableEquivalence` (bounds on `advantage` over `Experiment`s and on `measErr` over combs are the same), `AnnMeasurableReduction` (i.i.d. edges), and the strong-design theorems in measurable error (`StrongDesignTheoremMeas`, …, `StrongDesignRandomEdgeMeas`, `StrongDesignRandomEdgeDegMeas`, conclusion `MeasErrLe`; the grid case `StrongDesignGridMeas` is in `Designs/Architectures/Grid/StrongStatement.lean`) |
 
 `Proof.lean` proves each Prop `Foo` by a theorem `foo` (`theorem1Mixed`, `theorem2`, …; the depth
-theorems are proved in `Theorem3a.lean` and `Theorem3b.lean`; `Theorem4` is proved in `Misc/StrongDesign/Theorem4.lean`, since `TheoremW` and `StrongDesignBoundedDegree` beat it.)
+theorems are proved in `Theorem3a.lean` and `Theorem3b.lean`; `Theorem4` is proved in `Misc/StrongDesign/Theorem4.lean`, since `TheoremW` and `StrongDesignBoundedDegree` beat it.) The criteria of `RelativeStatement.lean` are
+proved in `RelativeProof.lean` (`relativeCriterion`, `relativeCriterionQubit`), the converse in
+`Core/RelativeConverse.lean` and the bounds on the crossing rate in `Core/CrossingRate.lean`.
 
 ## Modelling choices
 
@@ -56,6 +59,7 @@ theorems are proved in `Theorem3a.lean` and `Theorem3b.lean`; `Theorem4` is prov
 | `Lumping`, `SuppDefs` | `K_S` lumps onto supports; `τ = tauSupp` |
 | `Marks`, `Voter` | graphical representation, duality (3.1), the sandwich of Theorem 2 |
 | `Core/` | the two criteria: `Basic` (expectations over random schedules), `OperatorInfluence` (operator influence = voter probability), `Voter` (influence deficit, reversal, contraction over blocks), `MixedLower` (the experiment for the lower bound), `SameKernel` and `SameValue` (same directions: the advantage is at most an expected number of classes minus one, which contracts over blocks), `Proof` (the theorems of `CoreStatement.lean`); `Tail` (exponential tail of the total cost of the conflicts), `Conflicts` (conflicts of a sweep, wall cost), `BlockProof` (the theorems of `BlockStatement.lean`); `CutBoundary` (random edges, same directions, from a lower bound on every cut), `RandomEdgeHit` (`annAdvantage_le_of_hit`: random edges, from a hitting bound at a fixed number of gates) |
+| `RelativeProof`, `Core/{Merges, CrossingRate, RelativeChain, RelativeChannel, RelativeConverse}` | the relative-error criterion for two copies: merging of parts along a gate list; the crossing rate and the one-block potential estimate; the sign chain as a process on signed partitions; the comparison of the two-copy channel with Haar in the completely positive order; the converse |
 | `Coins`, `Theorem3a` | coin model, window factorization, Theorem 3a |
 | `Theorem3b{Run,Bands,Tail,Path}`, `Theorem3b` | Lemmas I and 3, band count, exponential tail bounds, Theorems 3b, 3b' |
 | `Theorem4{Graph,Acct,Ign,Const}`, `Theorem4` (in `Misc/StrongDesign/`, module `Misc.StrongDesign.Theorem4*`) | BFS weights, accounting, ignition, the Lyapunov function |

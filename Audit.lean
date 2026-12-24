@@ -850,6 +850,12 @@ carry a `#print axioms` line in its own file, plus the PcgLean headline theorems
 #print axioms StrongDesign.influenceLowerSet
 #print axioms StrongDesign.connectivityTheorem
 #print axioms StrongDesign.connectivityWindows
+#print axioms StrongDesign.relativeCriterion
+#print axioms StrongDesign.relativeCriterionQubit
+#print axioms StrongDesign.relativeConverse
+#print axioms StrongDesign.crossingRateConnected
+#print axioms StrongDesign.crossingRateEdge
+#print axioms StrongDesign.crossingRateThinned
 #print axioms StrongDesign.influenceBlocks
 -- independent random blocks (statements in StrongDesign/BlockStatement.lean)
 #print axioms StrongDesign.blockCriterion

@@ -163,6 +163,10 @@ import Misc.Sharpenings.BlockFreePath
 import Misc.Sharpenings.BlockFreeStatement
 import Misc.Sharpenings.BrickworkSpeed
 import Misc.Sharpenings.BrickworkSpeedStatement
+import Misc.Sharpenings.ColouringRate
+import Misc.Sharpenings.ColouringRateStatement
+import Misc.Sharpenings.Connectivity
+import Misc.Sharpenings.ConnectivityStatement
 import Misc.Sharpenings.Expansion
 import Misc.Sharpenings.ExpansionStatement
 import Misc.Sharpenings.Grid2D
