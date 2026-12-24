@@ -145,6 +145,7 @@ import Misc.BrauerLevels.SmallQ.Site
 import Misc.BrauerLevels.SmallQ.Statement
 import Misc.BrauerLevels.SmallQ.Strata
 import Misc.BrickworkGap.Staircase.BlockBound
+import Misc.BrickworkGap.Staircase.Blocks
 import Misc.BrickworkGap.Staircase.Gershgorin
 import Misc.BrickworkGap.Staircase.Lemma13
 import Misc.BrickworkGap.Staircase.Statement
