@@ -110,8 +110,8 @@ def TwoDesignBrickwork : Prop :=
     2 * D * (67 * (D : ℝ) ^ 2 * L + 26 * log (2 * (L : ℝ) ^ D / ε) + 1) ≤ T →
     ∀ (Q₁ Q₂ : Query) (α : Type) [Fintype α] [DecidableEq α] (x : Experiment (L ^ D) q α), advantage S Q₁ Q₂ x ≤ ε
 
-/-- One-dimensional brickwork on `L` sites (`L ^ 1`), `T` layers. The depth `6.22 L + O(log (L/ε))` is proved in
-`Misc/Sharpenings/UniversalLine.lean`. -/
+/-- One-dimensional brickwork on `L` sites (`L ^ 1`), `T` layers. The leading term is
+improved to `L (q² + 1)/(q² − 1)`, which is `5L/3` for qubits, in `Misc/Sharpenings/BrickworkSpeed.lean`. -/
 def TwoDesignBrickworkLine : Prop :=
   ∀ (L q T M : ℕ) [NeZero q] (σ : ℕ → Fin 1 × Fin 2) (S : Fin M → Edge (L ^ 1)) (ε : ℝ),
     2 ≤ L → 2 ≤ q → 0 < ε → ε ≤ 1 → IsBrickOrder 1 σ → List.ofFn S = brickwork L 1 T σ →

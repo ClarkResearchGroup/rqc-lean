@@ -161,10 +161,16 @@ import Misc.Sharpenings.BlockFreeBands
 import Misc.Sharpenings.BlockFreeCross
 import Misc.Sharpenings.BlockFreePath
 import Misc.Sharpenings.BlockFreeStatement
+import Misc.Sharpenings.BrickworkSpeed
+import Misc.Sharpenings.BrickworkSpeedStatement
 import Misc.Sharpenings.Expansion
 import Misc.Sharpenings.ExpansionStatement
+import Misc.Sharpenings.Grid2D
+import Misc.Sharpenings.Grid2DStatement
 import Misc.Sharpenings.Hypercube
 import Misc.Sharpenings.HypercubeStatement
+import Misc.Sharpenings.PairsStar
+import Misc.Sharpenings.PairsStarStatement
 import Misc.Sharpenings.RandomEdgeProfile
 import Misc.Sharpenings.RandomEdgeProfileStatement
 import Misc.Sharpenings.RandomEdges
