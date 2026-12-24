@@ -66,7 +66,6 @@ formalized.
 | `RandomEdge/Same`, `RandomEdge/ProofStrong` | same-type bound for i.i.d. edges through `BlockEquilibration`'s Theorem R; its threshold for a cut constant |
 | `RandomEdge/ProofVol` | the two theorems of `RandomEdge/VolStatement.lean` (the proofs of `theoremUTau_of` and `strongDesignRandomEdgeDeg` with the volume bound as a hypothesis) |
 | `RandomEdge/Restart`, `RandomEdge/Hit` | monotonicity and powers of the annealed voter; the number of inactive sites. The 2-design theorems from a fill time or a hitting time are in `Misc/StrongDesign/RandomEdge/` |
-| `RandomEdge/Local/` | the annealed voter in continuous time, restricted to a region with killing at its boundary: `Semigroup` (comparison and independence of disjoint regions), `Resolvent` (maximum principle), `Star` (one step along a path from a finite certificate), `BlockStep` (many active sources activate most of a block of targets), `Poisson` (continuous time as an average over a Poisson number of gates), `PoissonFixed` (`hit_fixed_of_poisson`: a hitting bound in continuous time gives one at a fixed number of gates). Used in `Designs/Architectures/Tree/Hit/` |
 | `PropR`, `CompleteK1` (in `Misc/StrongDesign/`) | Propositions R1, R4; the complete-graph bound K1 |
 | `BridgeBEWindows`, `BridgeBE` | schedules, windows, gate and global Haar measures and the Choi matrix of `BlockEquilibration` matched with ours; `RelErr` from `designCorollary` |
 | `StrongAssembly`, `ProofStrong` | the strong-design theorems of `StrongStatement.lean` |

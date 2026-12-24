@@ -1,4 +1,4 @@
-import Architectures.Tree.DesignProof
+import Trees.DesignProof
 import Misc.Sharpenings.TreeDesignStatement
 import StrongDesign.RandomEdge.Restart
 import Misc.StrongDesign.RandomEdge.Restart

@@ -1,4 +1,3 @@
-import StrongDesign.RandomEdge.FirstMoment
 import StrongDesign.RandomEdge.StrongStatement
 import StrongDesign.RandomEdge.Restart
 

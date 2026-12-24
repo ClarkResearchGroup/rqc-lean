@@ -24,8 +24,6 @@ Most architectures form a relative-error weak 2-design in depth O(log n). Measur
 | Random edges of any connected graph with E edges, edge expansion h and minimum cut c | 16 (E/h) (1 + log max(1, hn/(2c))) + 18 (E/c) log(2n/ε) gates | `twoDesignRandomEdges` |
 | – Random pairs, all-to-all | 17 n log(2n/ε) gates | `twoDesignAllToAll` |
 | Random edges of a connected graph of maximum degree at most q² | O(E (diameter + log(1/ε))) gates | `twoDesignDiam` |
-| Random edges of a complete tree with many children | a bound from the time one site needs to influence all others | `strongDesignTree` |
-| Random edges of a complete d-ary tree of moderate degree (qubits: 2 ≤ d ≤ 22) | O(n log n · log(n/ε)) gates, up to a power of log log n | `strongDesignTreeModerate` |
 
 Most of the strong additive-error bounds go through two criteria for fixed or random schedules (`Designs/K2/StrongDesign/CoreStatement.lean`). For one forward and one backward query, the error is controlled above and below by how far a local operator at one site has spread to each other site (`influenceUpper`, `influenceLower`). For two queries in the same direction, it is enough that independent blocks each cross every cut with probability at least c (`connectivityTheorem`). `blockCriterion` turns both into one condition on independent blocks of gates. For repeated copies of any random block, the 2-design time equals the time in which a local operator spreads to every site, up to a factor O(log(n/ε)) (`influenceTime`). Versions with better constants and separate proofs are in `Misc/Sharpenings/`.
 
@@ -40,6 +38,16 @@ For a connected graph G on n sites, further strong 2-design counts are in `Stron
 | One fixed sweep repeated, any maximum degree Δ | the same count with C(q, Δ, χ), χ the number of matching layers of the sweep | `repeatedSweepDesign` |
 | A schedule on the edges of G chosen for G and ε, maximum degree Δ | depth C(q, Δ) (diam G + log(n/ε)) | `twoDesignChosen` |
 | Independent random maximum matchings of the complete graph | C(q) log(2n/ε) layers | `matchingSeed` |
+
+### Random edges of a complete d-ary tree
+
+These are in a separate library, [`Designs/Trees/`](Designs/Trees/README.md). H is the height of the tree. All gates are Haar-random on independent, uniformly random edges.
+
+| Degree | Strong 2-design | Lean (`StrongDesign`) |
+|---|---|---|
+| Moderate: 2 ≤ d ≤ 22 for qubits, (q² + 1 + d)² < d q⁴ in general | after O(n log n · log(n/ε)) gates, up to a power of log log n | `strongDesignTreeModerate` |
+| Large: d ≥ 200 (q² + 1) H log d | after 100 τ log(n/ε) gates, where τ bounds the time in which an operator at one site spreads to all others | `strongDesignTree` |
+| d ≥ 8 q⁴ | not after 2^ℓ ⌊(n − 1)(q² + 1)/(2 q⁴)⌋ gates, for any ℓ with ℓ(ℓ + 1)/2 < H; so more than n (log n)^b gates are needed for every fixed b and any error below 1 − 2/q² | `treeDesignLower` |
 
 ## k-designs for k ≥ 3
 

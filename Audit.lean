@@ -12,6 +12,7 @@ import BrauerLevels.Generic.Basis
 import BrauerLevels.Generic.ClosedForm
 import StrongDesign
 import StrongKDesign
+import Trees
 
 /-!
 # Axiom audit (projects)
@@ -754,10 +755,12 @@ carry a `#print axioms` line in its own file. Every report should read
 #print axioms StrongDesign.annAdvantage_same_le
 #print axioms StrongDesign.theoremUVolTau
 #print axioms StrongDesign.strongDesignRandomEdgeVol
-#print axioms StrongDesign.Local.hit_fixed_of_poisson
 #print axioms StrongDesign.annAdvantage_le_of_hit
-#print axioms StrongDesign.crossing_seed_hit
 #print axioms StrongDesign.exists_isDaryTree
+#print axioms StrongDesign.theoremVAvg
+#print axioms StrongDesign.hypercubeWall
+#print axioms StrongDesign.lightconeLowerBound
+-- random edges of the complete d-ary tree (statements in Designs/Trees/*Statement.lean)
 #print axioms StrongDesign.treeVoterLower
 #print axioms StrongDesign.IsDaryTree.star_fills
 #print axioms StrongDesign.IsDaryTree.persistEv_le
@@ -783,9 +786,9 @@ carry a `#print axioms` line in its own file. Every report should read
 #print axioms StrongDesign.local_survival
 #print axioms StrongDesign.tree_hitting
 #print axioms StrongDesign.strongDesignTreeModerate
-#print axioms StrongDesign.theoremVAvg
-#print axioms StrongDesign.hypercubeWall
-#print axioms StrongDesign.lightconeLowerBound
+#print axioms StrongDesign.Local.hit_fixed_of_poisson
+#print axioms StrongDesign.crossing_seed_hit
+#print axioms StrongDesign.treeDesignLower
 -- influence and connectivity criteria (statements in StrongDesign/CoreStatement.lean)
 #print axioms StrongDesign.influenceIndependent
 #print axioms StrongDesign.influenceUpper
@@ -802,7 +805,6 @@ carry a `#print axioms` line in its own file. Every report should read
 #print axioms StrongDesign.sweepBoundary
 #print axioms StrongDesign.randomEdgeBoundary
 #print axioms StrongDesign.influenceTime
-#print axioms StrongDesign.treeDesignLower
 -- explicit 2-designs per architecture (statements in Architectures/TwoDesignStatement.lean)
 #print axioms StrongDesign.twoDesignRandomEdges
 #print axioms StrongDesign.twoDesignAllToAll

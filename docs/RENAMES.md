@@ -1123,3 +1123,15 @@ the suffix `ConstCasc` replace those without it.
 | `influenceBlocks` with the old constants | `Misc/Sharpenings/InfluenceBlocks`, `Misc/Sharpenings/InfluenceBlocksStatement` | `influenceBlocksSharp`, `InfluenceBlocksSharp` |
 | `Misc/Architectures/Tree/DesignSharp`, `Misc/Architectures/Tree/DesignSharpStatement` | `Misc/Sharpenings/TreeDesign`, `Misc/Sharpenings/TreeDesignStatement` | whole file |
 | `Misc/StrongDesign/RandomEdge/PoissonHit` | `Misc/Sharpenings/PoissonHit` | whole file |
+
+## The library `Trees` (24 Dec 2026)
+
+The detailed results on random edges of the complete `d`-ary tree are now a library of their own, `Designs/Trees/`. Names and
+namespaces are unchanged. `Architectures/Tree/Graph` and `Architectures/Tree/GraphStatement` stay where they are.
+
+| Old module | New module |
+|---|---|
+| `Architectures.Tree.X` (except `Graph`, `GraphStatement`) | `Trees.X` |
+| `StrongDesign.RandomEdge.Local.X` | `Trees.Local.X` |
+| `StrongDesign.RandomEdge.QuietBranch` | `Trees.QuietBranch` |
+| `StrongDesign.RandomEdge.FirstMoment` | `Trees.FirstMoment`; `coefP_ge_half` is in `StrongDesign.RandomEdge.AnnealedLyap` |
