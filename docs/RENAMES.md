@@ -352,3 +352,6 @@ Deleted: `Rqc.instCompactSpaceUG`, `Rqc.instNonemptyUG`, `Rqc.instSecondCountabl
 ## 9. The folder `Misc/` (2026-12-23)
 
 `HigherMoment/BrickworkGap/` and `HigherMoment/BrickworkGap.lean` moved to `Misc/`. Module names and namespaces are unchanged.
+
+`HigherMoment/NewEigenvalues/` and `HigherMoment/NewEigenvalues.lean` moved to `Misc/` as well, with unchanged module names and
+namespaces. The unfinished files `BrickworkGap/Staircase/`, which were not part of the build, were removed.

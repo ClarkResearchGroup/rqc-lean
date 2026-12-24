@@ -10,8 +10,8 @@ Libraries are grouped by line of work. Each group folder is a Lake `srcDir`, so 
 | `RqcLean/` | the core (below) |
 | `Monitored/` | `ExactEntropy`, `EntropyRates`, `Noisy` |
 | `SecondMoment/` | `PcgLean`, `BlockEquilibration`, `StrongDesign` |
-| `HigherMoment/` | `BrauerLevels`, `NewEigenvalues`, `PathGap` |
-| `Misc/` | `BrickworkGap` (older and side projects) |
+| `HigherMoment/` | `BrauerLevels`, `PathGap` |
+| `Misc/` | `BrickworkGap`, `NewEigenvalues` (older and side projects) |
 
 ## The libraries
 
@@ -30,7 +30,7 @@ Projects with their own README describe their layout there.
 | `StrongDesign` | `SecondMoment/StrongDesign/` | Strong additive-error 2-designs: exact reduction to a classical process and depth bounds (general, bounded degree, grids, i.i.d. random edges). Guide: its `README.md` | `RqcLean`, `BlockEquilibration` |
 | `BrickworkGap` | `Misc/BrickworkGap/` | Parts of arXiv 2411.13739: the co-deranged characterization of the Weingarten matrix and supporting lemmas. The spectral gap itself is in `PathGap`. Guide: its `README.md` | `RqcLean` |
 | `BrauerLevels` | `HigherMoment/BrauerLevels/` | Brauer levels of moment operators: new eigenvalues live on the top level; block-adapted bases. Guide: its `README.md` | `RqcLean`, `BrickworkGap` |
-| `NewEigenvalues` | `HigherMoment/NewEigenvalues/` | New eigenvalues of the 3-site, `q = 2` brickwork moment operator. Guide: its `README.md` | `RqcLean` |
+| `NewEigenvalues` | `Misc/NewEigenvalues/` | New eigenvalues of the 3-site, `q = 2` brickwork moment operator. Guide: its `README.md` | `RqcLean` |
 | `PathGap` | `HigherMoment/PathGap/` | Spectral gap of the path Hamiltonian of two-site Haar twirls: for `q ≥ 3` it is `1 − (2q/(q²+1)) cos(π/n)` on `n ≥ 2` sites at every order `t ≥ 2`, and the infimum over `n` is `(q−1)²/(q²+1)`; the brickwork layer operator minus the global twirl has norm `(2q/(q²+1)) cos(π/n)`. For `q = 2` both values are proved for `n ≥ 16`, and for `t = 2, 3` at every `n ≥ 2`. Guide: its `README.md` | `RqcLean` |
 
 ## How they relate

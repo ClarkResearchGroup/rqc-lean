@@ -773,7 +773,7 @@ carry a `#print axioms` line in its own file, plus the PcgLean headline theorems
 -- BrauerLevels/SmallQ/Generic (Prop. strata (c), q ≥ t; statement in BrauerLevels/SmallQ/GenericStatement.lean)
 #print axioms BrauerLevels.strataGeneric
 
--- NewEigenvalues (note HigherMoment/NewEigenvalues/note/main.tex; statements in NewEigenvalues/*/Statement.lean)
+-- NewEigenvalues (note Misc/NewEigenvalues/note/main.tex; statements in NewEigenvalues/*/Statement.lean)
 #print axioms NewEigenvalues.betaMoment
 #print axioms NewEigenvalues.ballRadialLaw
 #print axioms NewEigenvalues.ballMoment

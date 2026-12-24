@@ -20,7 +20,5 @@ Headline theorems are listed in `../../Audit.lean`.
 | Lemma 28 | `lemma28`, `lemma28Labels` | |
 | `⟨σ|τ⟩ = q^{-|σ⁻¹τ|}`; permutation states independent iff `t ≤ q` | `gramFormula`, `permStatesLinearIndependent`, `not_linearIndependent_permState` | |
 
-`Staircase/` has partial work on Section 3 (Lemmas 12–18, Theorem 19, Theorem 56), stated for abstract
-orthogonal projections satisfying the hierarchy relations of Lemma 12. It is not finished and not part of the
-library build. For `q ≥ 3` the exact, unconditional spectral gap is proved by another route in
-`../../HigherMoment/PathGap/`.
+The spectral gap in Section 3 of the paper is not formalized. For `q ≥ 3` the exact, unconditional spectral gap is proved
+by another route in `../../HigherMoment/PathGap/`, and for `q = 2` on at least 16 sites as well.

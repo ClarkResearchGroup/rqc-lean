@@ -45,10 +45,10 @@ srcDir = "Misc"
 name = "BrauerLevels"
 srcDir = "HigherMoment"
 
-# Note "New eigenvalues of the N=3, q=2 brickwork moment operator" (HigherMoment/NewEigenvalues/note/main.tex).
+# Note "New eigenvalues of the N=3, q=2 brickwork moment operator" (Misc/NewEigenvalues/note/main.tex).
 [[lean_lib]]
 name = "NewEigenvalues"
-srcDir = "HigherMoment"
+srcDir = "Misc"
 
 # Spectral gap of the 1D path Hamiltonian and norm of the brickwork layer operator, for local dimension q >= 3
 # and for qubits on at least 16 sites

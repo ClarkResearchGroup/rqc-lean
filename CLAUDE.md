@@ -8,8 +8,8 @@ Orientation: `README.md` (what the repository contains, headline results), `INVE
 - **Project libraries** each import the core, have a root file (`<Name>.lean`) and are a `lean_lib` in `lakefile.toml` (which is the authority on the list and on default targets). They are grouped in folders, and each group folder is a `srcDir`, so module names omit the group (`import ExactEntropy`, not `Monitored.ExactEntropy`). Paths in Lean docstrings, including the Statement files, are relative to the group folder.
   - `Monitored/`: `ExactEntropy`, `EntropyRates`, `Noisy`
   - `SecondMoment/`: `PcgLean`, `StrongDesign`, `BlockEquilibration` (with `BlockEquilibrationAudit`)
-  - `HigherMoment/`: `BrauerLevels`, `NewEigenvalues`, `PathGap`
-  - `Misc/`: `BrickworkGap` (older and side projects; `BrauerLevels` imports it)
+  - `HigherMoment/`: `BrauerLevels`, `PathGap`
+  - `Misc/`: `BrickworkGap`, `NewEigenvalues` (older and side projects; `BrauerLevels` imports `BrickworkGap`)
   - A new project goes into the group of its line of work.
 - **Import structure.** `EntropyRates` imports `RqcLean` and `ExactEntropy`; nothing imports it except the audit files `Audit.lean` and `HeadlineAudit.lean`. Guard: `grep -rn --include="*.lean" "import EntropyRates" RqcLean Monitored/ExactEntropy Monitored/Noisy SecondMoment HigherMoment Misc` must print nothing. `Noisy` imports exactly one `ExactEntropy` module, the Mathlib-only `Monitored/ExactEntropy/Statement.lean`; guard: `grep -rn '^import ExactEntropy' Monitored/Noisy Monitored/Noisy.lean` has the single hit `Monitored/Noisy/Statement.lean`. Removing that import needs a shared Mathlib-only Statement module, which changes Statement files and is an owner decision. `ExactEntropy` and `PcgLean` import no other project. Never import a project file, and never a Statement file, from the core.
 - **Statement files.** Each project states its headline theorems in Statement files and bridges them to the core, mostly by `rfl`. Five propositions stated in `ExactEntropy`'s Statement files (`Theorem3`, `Theorem3'`, `Theorem4`, `TheoremConc`, `TheoremConc2`) are proved in `EntropyRates`.
