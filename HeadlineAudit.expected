@@ -43,8 +43,9 @@
 'PathGap.gapTheorem' depends on axioms: [propext, Classical.choice, Quot.sound]
 'PathGap.pathGapTheorem' depends on axioms: [propext, Classical.choice, Quot.sound]
 'PathGap.brickworkTheorem' depends on axioms: [propext, Classical.choice, Quot.sound]
-'PathGap.Qubit.qubitBrickworkLargeTheorem' depends on axioms: [propext, Classical.choice, Quot.sound]
-'PathGap.Qubit.qubitGapLargeTheorem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathGap.Qubit.qubitGapTheorem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathGap.Qubit.qubitPathGapTheorem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathGap.Qubit.qubitBrickworkTheorem' depends on axioms: [propext, Classical.choice, Quot.sound]
 ExactEntropyStatement.theorem1Lim : ExactEntropyStatement.Theorem1Lim
 @PCG.thm11_q2 : ∀ {k : ℕ},
   1 ≤ k →

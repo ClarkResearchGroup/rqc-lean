@@ -978,3 +978,19 @@ carry a `#print axioms` line in its own file, plus the PcgLean headline theorems
 #print axioms PathGap.Qubit.labelCertificate_large
 #print axioms PathGap.Qubit.qubitBrickworkLargeTheorem
 #print axioms PathGap.Qubit.qubitGapLargeTheorem
+-- PathGap/Qubit: `q = 2`, every order `t ≥ 2` and every length `n ≥ 2`; first the shorter chains, by length
+#print axioms PathGap.Qubit.brickworkBound_three_half
+#print axioms PathGap.Qubit.pairDefect_ge
+#print axioms PathGap.Qubit.pairCertificate_four_252
+#print axioms PathGap.Qubit.pairCertificate_four_234
+#print axioms PathGap.Qubit.pairCertificate_five
+#print axioms PathGap.Qubit.pairCertificate_six
+#print axioms PathGap.Qubit.PauliSystem.haarBound_of_pairCertificate
+#print axioms PathGap.Qubit.haarBound_of_jointForm
+#print axioms PathGap.Qubit.brickworkBound_two_four
+#print axioms PathGap.Qubit.brickworkBound_two_seven
+#print axioms PathGap.Qubit.brickworkBound_two_eight
+#print axioms PathGap.Qubit.brickworkBound_two_mid
+#print axioms PathGap.Qubit.qubitBrickworkTheorem
+#print axioms PathGap.Qubit.qubitGapTheorem
+#print axioms PathGap.Qubit.qubitPathGapTheorem

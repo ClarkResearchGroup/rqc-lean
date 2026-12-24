@@ -26,9 +26,9 @@ Write `overlap q = q / (q² + 1)`.
 * `ThreeSiteBound q t`: on three sites, `‖E₁ E₀ − G‖ ≤ overlap q` for the two edge twirls `E₀, E₁` and the global
   twirl `G`. **This is a hypothesis of `ChainTheorem` and `PathGapValue`.** For `q ≥ 3` it is proved at every order `t`
   (`threeSiteTheorem` in `PathGap/Main.lean`), and `PathGap/MainStatement.lean` states the resulting theorems without
-  the hypothesis. For `q = 2` numerics give `‖E₁ E₀ − G‖ = 1/2 > 2/5` at `t = 4`, and a violation at one order persists
-  at higher orders (tensor with the identity on the extra copies). So for `q = 2` the two conditional theorems have
-  content only at orders up to 3.
+  the hypothesis. For `q = 2` it fails at every order `t ≥ 4`, where `‖E₁ E₀ − G‖ = 1/2 > 2/5` (`qubitBrickworkTheorem`
+  in `PathGap/Qubit/Full.lean`, at `n = 3`). So for `q = 2` the two conditional theorems have content only at orders
+  up to 3.
 * `ChainTheorem`: the three-site bound at order `t` gives gap at least `1 − 2 overlap(q) cos (π / n)` at order `t`, for
   every length `n ≥ 2`.
 * `SharpTheorem`: for `t ≥ 2` no larger constant is possible. No hypothesis is needed.
@@ -122,8 +122,8 @@ def overlap (q : ℕ) : ℝ := (q : ℝ) / ((q : ℝ) ^ 2 + 1)
 
 /-- **The three-site bound** at order `t`: on three sites, `‖(E₁ E₀ − G) X‖ ≤ overlap q ‖X‖` in Hilbert–Schmidt norm,
 where `E₀, E₁` are the twirls on the edges `(0, 1)`, `(1, 2)` and `G` is the global twirl. It is a hypothesis of
-`ChainTheorem` and `PathGapValue`. For `q ≥ 3` it is proved in `PathGap/Main.lean` (`threeSiteTheorem`); numerically it
-fails for `q = 2`, `t ≥ 4` (see the module docstring). -/
+`ChainTheorem` and `PathGapValue`. For `q ≥ 3` it is proved in `PathGap/Main.lean` (`threeSiteTheorem`); it fails
+for `q = 2`, `t ≥ 4` (see the module docstring). -/
 def ThreeSiteBound (q t : ℕ) : Prop :=
   ∀ X : Op 3 q t,
     ((edgeTwirl q t (n := 3) 1 (edgeTwirl q t (n := 3) 0 X) - globalTwirl q t 3 X)ᴴ *
@@ -143,7 +143,7 @@ def SharpTheorem : Prop :=
     Δ ≤ 1 - 2 * overlap q * Real.cos (Real.pi / n)
 
 /-- The value of the path gap of order `k ≥ 2`, given the three-site bound up to order `k`. The hypothesis
-is proved for `q ≥ 3` (`threeSiteTheorem` in `PathGap/Main.lean`) and numerically fails for `q = 2`, `k ≥ 4`. -/
+is proved for `q ≥ 3` (`threeSiteTheorem` in `PathGap/Main.lean`) and fails for `q = 2`, `k ≥ 4`. -/
 def PathGapValue : Prop :=
   ∀ q k : ℕ, 2 ≤ q → 2 ≤ k → (∀ t, 1 ≤ t → t ≤ k → ThreeSiteBound q t) →
     pathGap q k = ((q : ℝ) - 1) ^ 2 / ((q : ℝ) ^ 2 + 1)

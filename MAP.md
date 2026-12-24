@@ -31,7 +31,7 @@ Projects with their own README describe their layout there.
 | `BrickworkGap` | `Misc/BrickworkGap/` | Parts of arXiv 2411.13739: the co-deranged characterization of the Weingarten matrix and supporting lemmas. The spectral gap itself is in `PathGap`. Guide: its `README.md` | `RqcLean` |
 | `BrauerLevels` | `HigherMoment/BrauerLevels/` | Brauer levels of moment operators: new eigenvalues live on the top level; block-adapted bases. Guide: its `README.md` | `RqcLean`, `BrickworkGap` |
 | `NewEigenvalues` | `Misc/NewEigenvalues/` | New eigenvalues of the 3-site, `q = 2` brickwork moment operator. Guide: its `README.md` | `RqcLean` |
-| `PathGap` | `HigherMoment/PathGap/` | Spectral gap of the path Hamiltonian of two-site Haar twirls: for `q ≥ 3` it is `1 − (2q/(q²+1)) cos(π/n)` on `n ≥ 2` sites at every order `t ≥ 2`, and the infimum over `n` is `(q−1)²/(q²+1)`; the brickwork layer operator minus the global twirl has norm `(2q/(q²+1)) cos(π/n)`. For `q = 2` both values are proved for `n ≥ 16`, and for `t = 2, 3` at every `n ≥ 2`. Guide: its `README.md` | `RqcLean` |
+| `PathGap` | `HigherMoment/PathGap/` | Spectral gap of the path Hamiltonian of two-site Haar twirls: for `q ≥ 3` it is `1 − (2q/(q²+1)) cos(π/n)` on `n ≥ 2` sites at every order `t ≥ 2`, and the infimum over `n` is `(q−1)²/(q²+1)`; the brickwork layer operator minus the global twirl has norm `(2q/(q²+1)) cos(π/n)`. For `q = 2` the same values hold, except that for `n = 3`, `t ≥ 4` the gap and the norm are `1/2`. Guide: its `README.md` | `RqcLean` |
 
 ## How they relate
 

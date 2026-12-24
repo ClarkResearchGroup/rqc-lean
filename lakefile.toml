@@ -50,8 +50,8 @@ srcDir = "HigherMoment"
 name = "NewEigenvalues"
 srcDir = "Misc"
 
-# Spectral gap of the 1D path Hamiltonian and norm of the brickwork layer operator, for local dimension q >= 3
-# and for qubits on at least 16 sites
+# Spectral gap of the 1D path Hamiltonian and norm of the brickwork layer operator, for every local
+# dimension q >= 2
 # (HigherMoment/PathGap/{MainStatement, BrickworkStatement, Qubit/Statement}.lean).
 # Not a default target: `lake build PathGap`.
 [[lean_lib]]

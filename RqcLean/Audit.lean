@@ -649,3 +649,6 @@ import RqcLean
 #print axioms Rqc.SpinTriple.spinTriangle_sq_ge
 #print axioms Rqc.SpinTriple.norm_eigProj_eq
 #print axioms Rqc.starProjection_sum_smul
+#print axioms Rqc.PauliLabel.exists_pathGroup_map_tuple
+#print axioms Rqc.QuadCert.bilin_nonneg_of_check
+#print axioms Rqc.Weingarten.le_casimir_of_weight

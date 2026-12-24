@@ -20,5 +20,5 @@ Headline theorems are listed in `../../Audit.lean`.
 | Lemma 28 | `lemma28`, `lemma28Labels` | |
 | `⟨σ|τ⟩ = q^{-|σ⁻¹τ|}`; permutation states independent iff `t ≤ q` | `gramFormula`, `permStatesLinearIndependent`, `not_linearIndependent_permState` | |
 
-The spectral gap in Section 3 of the paper is not formalized. For `q ≥ 3` the exact, unconditional spectral gap is proved
-by another route in `../../HigherMoment/PathGap/`, and for `q = 2` on at least 16 sites as well.
+The spectral gap in Section 3 of the paper is not formalized. The exact, unconditional spectral gap is proved by another
+route in `../../HigherMoment/PathGap/`, for every `q ≥ 2`.

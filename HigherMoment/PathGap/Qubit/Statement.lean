@@ -10,9 +10,9 @@ The results are due to Z. Dong and X. Fan, *Spectral gaps and slow modes of Paul
 circuits*, arXiv:2609.40164. For `q = 2` the three-site bound `ThreeSiteBound 2 t` fails for `t ≥ 4`, so the theorems
 for `q ≥ 3` do not extend to qubits by the same proof.
 
-Only `QubitBrickworkLargeTheorem` and `QubitGapLargeTheorem` are proved in full, in `PathGap/Qubit/Main.lean`. The other
-three statements are proved here only at the orders two and three, in `PathGap/Qubit/LowOrder.lean`; the case
-`3 ≤ n ≤ 15`, `t ≥ 4` is open in this library.
+`QubitBrickworkTheorem`, `QubitGapTheorem` and `QubitPathGapTheorem` are proved in `PathGap/Qubit/Full.lean`. The two
+statements for `n ≥ 16` are special cases; they are proved in `PathGap/Qubit/Main.lean`, without the finite data that
+the shorter chains need.
 
 * `qubitCos n t`: the value of the norm. It is `(4/5) cos (π / n)`, except for three sites and `t ≥ 4`, where it is
   `1/2`.

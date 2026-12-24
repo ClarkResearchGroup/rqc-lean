@@ -28,8 +28,8 @@ final statements are in `PathGap/Qubit/Statement.lean`.
   of the product of the Haar layers follows; `LabelCertificate n c` is a sufficient condition for the second one;
 * `hPauli`, `quarter`, `quarterConj`, `axisFix`, `defectL`: the operators that make `Op n 2 t` a `PauliSystem`.
 
-The proof for `n ≥ 16` does not use `PauliSystem.pairDefect`, `JointForm` and `casimirSpace`. They are meant for the
-shorter chains, which are not treated here.
+`PauliSystem.pairDefect` is used for `n = 4, 5, 6`, `casimirSpace` for `n = 4` and `JointForm` for `n = 7, 8`. The proof
+for `n ≥ 9` uses none of them.
 -/
 
 open Matrix Rqc Rqc.PauliLabel

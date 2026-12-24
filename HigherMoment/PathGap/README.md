@@ -1,7 +1,7 @@
 # PathGap
 
 The spectral gap of the path Hamiltonian of random two-site gates and the norm of the brickwork layer operator, for
-local dimension `q ≥ 3`, and for qubits on at least 16 sites.
+every local dimension `q ≥ 2`.
 
 Take `n` qudits of dimension `q` on a line and `t` copies of the register. For each pair of neighbouring sites, the
 edge twirl averages an operator over conjugation by `u^{⊗t}` with a Haar-random gate `u` on that pair. The global twirl
@@ -50,7 +50,7 @@ two edge twirls and `G` the global twirl.
 
 The order-five check runs in the Lean kernel (`decide +kernel`) and takes about 1.5 minutes. No compiled code is
 trusted (`native_decide` is not used), and the theorems depend only on the axioms `propext`, `Classical.choice` and
-`Quot.sound`.
+`Quot.sound`. The finite checks for qubits are described below; the same holds for them.
 
 ## Components
 
@@ -76,20 +76,18 @@ For `q = 2` the three-site bound fails at every order `t ≥ 4`: there `‖E₁ 
 ## Qubits
 
 The brickwork norm and the gap for `q = 2` are due to Z. Dong and X. Fan, arXiv:2609.40164. The statements are in
-`Qubit/Statement.lean`. The following is proved here.
+`Qubit/Statement.lean`. They have no hypotheses beyond the stated ranges, and the order `t` has no upper limit.
 
 | Theorem | Content |
 |---|---|
-| `Qubit.qubitBrickworkLargeTheorem` | for `t ≥ 2`, `n ≥ 16`, `‖E_even E_odd − G‖ = (4/5) cos(π/n)` |
-| `Qubit.qubitGapLargeTheorem` | for `t ≥ 2`, `n ≥ 16` the gap is exactly `1 − (4/5) cos(π/n)` |
-| `qubitBrickwork_low`, `qubitGap_low` | the same values for `t = 2, 3` and every `n ≥ 2` |
-| `pathGap_two_low` | `pathGap 2 k = 1/5` for `k = 2, 3` |
-| `half_le_of_brickworkBound_three` | for `n = 3`, `t ≥ 4` the norm is at least `1/2` |
+| `Qubit.qubitBrickworkTheorem` | for `t ≥ 2`, `n ≥ 2`, `‖E_even E_odd − G‖ = (4/5) cos(π/n)`, except that the norm is `1/2` for `n = 3`, `t ≥ 4` |
+| `Qubit.qubitGapTheorem` | for `t ≥ 2`, `n ≥ 2` the gap is exactly `1 − (4/5) cos(π/n)`, except that it is `1/2` for `n = 3`, `t ≥ 4` |
+| `Qubit.qubitPathGapTheorem` | `pathGap 2 k = 1/5` for every `k ≥ 2` |
 
-The order `t` has no upper limit. Not proved here: the values for `3 ≤ n ≤ 15`, `t ≥ 4`, and therefore also
-`pathGap 2 k = 1/5` for `k ≥ 4`, which concerns all lengths `n` at once.
+For `n ≥ 16` the first two are also stated separately (`qubitBrickworkLargeTheorem`, `qubitGapLargeTheorem`); their
+proof does not use the finite data for the shorter chains.
 
-Outline for `n ≥ 16`:
+Outline:
 
 1. An operator is fixed by a Haar layer if and only if it is fixed by all Pauli rotations `exp(iθP)` with `P` on an
    edge of the layer. For each `P` let `F_P` be the projection onto the complement of the operators fixed by the
@@ -100,7 +98,23 @@ Outline for `n ≥ 16`:
 3. More operators are fixed by the Clifford layers than by the Haar layers. For such an operator the vectors `F_P u`
    turn the comparison into an inequality for functions on the `4ⁿ − 1` nonzero Pauli labels
    (`haarBound_of_layerForm`). The order `t` does not enter it.
-4. An explicit certificate proves this inequality for `n ≥ 16` (`labelCertificate_large`).
+4. An explicit certificate proves this inequality for `n ≥ 16` (`labelCertificate_large`). For `9 ≤ n ≤ 15` it is the
+   positivity of one finite matrix per length (`layerForm_mid`).
+5. For shorter chains the inequality of step 3 is replaced by others:
+   - `n = 7, 8`: an inequality for both layers at once, again the positivity of finite matrices (`haarBound_of_jointForm`);
+   - `n = 4, 5, 6`: the vectors `F_P F_Q u` for commuting pairs `P, Q` take the place of `F_P u`
+     (`haarBound_of_pairCertificate`). For `n = 4` this also needs a lower bound on the sum of the `F_P F_Q` on each
+     eigenspace of the Casimir operator (`pairDefect_ge`);
+   - `n = 3`, `t ≥ 4`: the reflection of the chain exchanges the two layers, which gives the bound `1/2`
+     (`brickworkBound_three_half`).
+6. The values are attained: for `n = 3`, `t ≥ 4` by an explicit operator (`half_le_of_brickworkBound_three`), otherwise by
+   `sharpTheorem`.
+
+The orders `t = 2, 3` do not need steps 1 to 5, since the three-site bound holds there (`qubitBrickwork_low`).
+
+The finite data for `4 ≤ n ≤ 15` are checked by the Lean kernel (`decide +kernel`). `Qubit/PairDataFour.lean`,
+`PairDataFive.lean` and `PairDataSix.lean` are the slowest files of the library: 9 to 14 minutes and 10 to 14 GB of memory
+each, measured on a loaded machine.
 
 ## Files
 
@@ -160,6 +174,7 @@ statements use.
 | File | Content |
 |---|---|
 | `Statement.lean` | the statements for `q = 2` |
+| `Full.lean` | `qubitBrickworkTheorem`, `qubitGapTheorem`, `qubitPathGapTheorem` |
 | `Main.lean` | `qubitBrickworkLargeTheorem`, `qubitGapLargeTheorem` |
 | `LowOrder.lean` | orders two and three; the statements on the gap follow from the one on the norm |
 | `ThreeSiteWitness.lean` | `half_le_of_brickworkBound_three` |
@@ -168,6 +183,12 @@ statements use.
 | `Planes.lean`, `CliffordBound.lean` | the graph with 336 vertices; the bound for the Clifford layers |
 | `System.lean`, `TraceBound.lean`, `Criterion.lean` | from an inequality on labels to the bound for the Haar layers |
 | `Words.lean`, `Sine.lean`, `LargeCertificate.lean` | the certificate for `n ≥ 16` |
+| `FiniteForms/{OneLayer, OneLayerData, MidChains}.lean` | the matrices and certificates for `9 ≤ n ≤ 15` |
+| `JointCriterion.lean`, `FiniteForms/{TwoLayer, TwoLayerData, SevenEight}.lean` | the inequality for both layers and its certificates, `n = 7, 8` |
+| `PairRelations.lean`, `PairCompare.lean`, `ShortChains.lean` | the comparison through commuting pairs of labels, `n = 4, 5, 6` |
+| `PairCounts.lean`, `PairDataFour.lean`, `PairDataFive.lean`, `PairDataSix.lean` | the finite data of this comparison and an algorithm to count pairs |
+| `FourWeights.lean`, `FourScalar.lean`, `SiteTriangle.lean`, `FourMoments.lean` | `pairDefect_ge`, for `n = 4` |
+| `ThreeSite.lean` | `brickworkBound_three_half`, for `n = 3` |
 
 The linear algebra that does not refer to the path (chains of projections, group twirls, the Lie algebra generated by
 two overlapping tensor factors, the Casimir bound on traceless operators, invariant sesquilinear forms) is in the core
