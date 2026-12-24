@@ -367,3 +367,17 @@ example : StrongKDesign.RandomEdgeExpanderKGapS := StrongKDesign.randomEdgeExpan
 example : StrongKDesign.AllToAllKDesignAnnealed := StrongKDesign.allToAllKDesignAnnealed
 example : StrongKDesign.AllToAllKDesignWitness := StrongKDesign.allToAllKDesignWitness
 example : StrongKDesign.RandomEdgeExpanderKGapAll := StrongKDesign.randomEdgeExpanderKGapAll
+
+-- superseded by weak relative-error designs on every architecture (`relKDesign`, `relRandomEdge`) and by consecutive sweeps
+-- of any connected graph (`sweepExpanderK`)
+#print axioms StrongKDesign.weakGSweepLog_explicitR
+#print axioms StrongKDesign.weakGSweepLogGapR
+#print axioms StrongKDesign.weakBrickworkLog_explicit
+#print axioms StrongKDesign.weakBrickworkSweepsLogGap
+#print axioms StrongKDesign.weakErrLe_iidLawW_of_tree
+#print axioms StrongKDesign.weakErrLe_iidLawW_of_packing
+#print axioms StrongKDesign.weakRandomEdgeCutGap
+#print axioms StrongKDesign.expanderKSweepGap
+#print axioms StrongKDesign.weakBrickworkSweepsLogGapPos
+#print axioms StrongKDesign.weakRandomEdgeCutGapPos
+#print axioms StrongKDesign.weakGSweepLogGapRPos

@@ -858,3 +858,27 @@ Split: the part used only by superseded results is in `Misc.<old module>`:
 
 The definitions still needed from the moved Statement files are in `StrongKDesign.RandomEdge.MatchedLog.CountDefs`; the constants of the theorems
 are in `StrongKDesign.RandomEdge.MatchedLog.ConstStatement`.
+
+## Weak designs and the repeated expander sweep (23 Dec 2026)
+
+Superseded by `relKDesign`, `relRandomEdge` (weak designs) and `sweepExpanderK` (expanders). Namespaces and declaration names did not change.
+
+| Old module | New module |
+|---|---|
+| `Architectures.Brickwork.WeakLogStatement` | `Misc.Architectures.Brickwork.WeakLogStatement` |
+| `Architectures.Brickwork.WeakLogProof` | `Misc.Architectures.Brickwork.WeakLogProof` |
+| `Architectures.Expander.ExpanderSweepStatement` | `Misc.Architectures.Expander.ExpanderSweepStatement` |
+| `Architectures.Expander.ExpanderSweepFree` | `Misc.Architectures.Expander.ExpanderSweepFree` |
+| `StrongKDesign.WeakLogCount` | `Misc.StrongKDesign.WeakLogCount` |
+| `StrongKDesign.WeakLogRouteStatement` | `Misc.StrongKDesign.WeakLogRouteStatement` |
+| `StrongKDesign.RandomEdge.WeakCut` | `Misc.StrongKDesign.RandomEdge.WeakCut` |
+| `StrongKDesign.WeakLogRouteProof` (`winBound_treeR`, `secLe_ordinary_arb_logR`) | `StrongKDesign.Middle.OrdinaryRoute` |
+| `StrongKDesign.WeakLogRouteProof` (the rest) | `Misc.StrongKDesign.WeakLogRouteProof` |
+
+Moved out of files that stay in the main line:
+
+| Declarations | Old module | New module |
+|---|---|---|
+| `WeakRandomEdgeCutGap`, `randEdgeC` | `StrongKDesign.RandomEdge.WeakStatement` | `Misc.StrongKDesign.WeakRandomEdgeStatement` |
+| `weakErrLe_iidLawW_of_tree`, `weakErrLe_iidLawW_of_packing`, `weakRandomEdgeCutGap_of_packing`, `log_natCast_mul` | `StrongKDesign.RandomEdge.Assembly` | `Misc.StrongKDesign.RandomEdge.Assembly` |
+| `WeakBrickworkSweepsLogGapPos`, `WeakRandomEdgeCutGapPos`, `WeakGSweepLogGapRPos` and their proofs | `Architectures.PathGapFree{Statement,}` | `Misc.Architectures.PathGapFree{Statement,}` |

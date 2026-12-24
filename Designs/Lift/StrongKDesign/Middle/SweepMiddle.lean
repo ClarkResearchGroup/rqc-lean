@@ -4,7 +4,7 @@ import StrongKDesign.Middle.MiddleWin
 import StrongKDesign.Middle.PathGapPos
 import StrongKDesign.Middle.SweepQSector
 import StrongKDesign.MiddleArbRoute
-import StrongKDesign.WeakLogRouteProof
+import StrongKDesign.Middle.OrdinaryRoute
 
 /-!
 # Strong `k`-designs from consecutive sweeps of any connected graph

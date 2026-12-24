@@ -1,12 +1,12 @@
-import Architectures.Brickwork.WeakLogStatement
-import StrongKDesign.WeakLogCount
+import Misc.Architectures.Brickwork.WeakLogStatement
+import Misc.StrongKDesign.WeakLogCount
 import StrongKDesign.Brickwork.Middle.OrdinaryLog
 import StrongKDesign.Middle.PathGapSanity
 
 /-!
 # Weak additive-error `k`-designs from brickwork in depth `O(log(n/ε))`: proof
 
-Proof of the Statement Prop of `Architectures/Brickwork/WeakLogStatement.lean`. A weak `k`-design needs only the
+Proof of the Statement Prop of `Misc/Architectures/Brickwork/WeakLogStatement.lean`. A weak `k`-design needs only the
 ordinary sectors `(p, 0)`, `p ≤ k`. There the multiplicative factorization of `StrongKDesign/RandomEdge/PathFactor.lean` gives a
 relaxation step `x_{s+1} ≤ c (x_s − x_{s+1})` for `x_s = D(ρ_s‖Eρ_s)` with a rate `c` that does not depend on the
 number of sites and with no additive term (`StrongKDesign/Middle/OrdinaryLog.lean`). For brickwork this is
@@ -15,8 +15,8 @@ With the index bound `x_0 ≤ 2 k n log q` and the target `2ε²`, `N ≥ (1 + c
 `D(Φρ‖EΦρ) ≤ 2ε²`, and quantum Pinsker (`parErrLe_lawAvg_of_Drel`) gives the parallel error `≤ ε`. There is no case
 split on the system size and no tile length.
 
-The count lemmas `weakLog_arg_eq` and `weakLog_log_pos` (`StrongKDesign/WeakLogCount.lean`) are shared with the
-`g`-sweep proofs (`StrongKDesign/WeakLogRouteProof.lean`, and `Misc/StrongKDesign/WeakLogProof.lean` for
+The count lemmas `weakLog_arg_eq` and `weakLog_log_pos` (`Misc/StrongKDesign/WeakLogCount.lean`) are shared with the
+`g`-sweep proofs (`Misc/StrongKDesign/WeakLogRouteProof.lean`, and `Misc/StrongKDesign/WeakLogProof.lean` for
 `WeakGSweepLogGap`).
 
 ## Main results

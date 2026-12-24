@@ -5,24 +5,20 @@ import StrongKDesign.Middle.SweepBrickwork
 import StrongKDesign.Middle.PathGapSanity
 
 /-!
-# Weak `k`-designs from i.i.d. random edges: assembly
+# Static inequalities for i.i.d. random edges
 
 Plan `Notes/plans/WEAK_RANDOM_EDGE_PROOF.md`, step 4. Notation: `E = haarCE`, `E_e = gateCE e`,
 `D_e = D(ρ‖E_e ρ)`, `g_w(ρ) = Σ_e w_e D_e` (`gAvgW`), `C = 3 arbK4 · pfCpath` (the tree factor of
-`Drel_haarCE_le_tree`). The static inequality `D(ρ‖Eρ) ≤ A g_w(ρ)` is derived from the tree factorization and then
-fed into the final reduction `weakErrLe_iidLawW_of_static`.
+`Drel_haarCE_le_tree`). The static inequality `D(ρ‖Eρ) ≤ A g_w(ρ)` is derived from the tree factorization. The weak
+designs that follow from it with explicit constants are in `Misc/StrongKDesign/RandomEdge/Assembly.lean`.
 
 ## Main results
 
 * `gateCE_edgeSwap`: `E_{swap e} = E_e`.
 * `sum_getElem_eq_sum_count`: `Σ_{i < |B|} f(B_i) = Σ_e count_B(e) f(e)`.
-* `Drel_haarCE_le_gAvgW_of_tree`: if `w ≥ b > 0` on a spanning tree, `D(ρ‖Eρ) ≤ (C / b) g_w(ρ)`;
-  `weakErrLe_iidLawW_of_tree`: hence `T ≥ (C / b) log(n k log q / ε²)` gates give weak error `ε`.
-* `Drel_haarCE_le_gAvgW_of_packing`: from `TreePackingE w c`, `D(ρ‖Eρ) ≤ (2C / c) g_w(ρ)`;
-  `weakErrLe_iidLawW_of_packing`: hence `T ≥ (2C / c) log(n k log q / ε²)` gates give weak error `ε`.
+* `Drel_haarCE_le_gAvgW_of_tree`: if `w ≥ b > 0` on a spanning tree, `D(ρ‖Eρ) ≤ (C / b) g_w(ρ)`.
+* `Drel_haarCE_le_gAvgW_of_packing`: from `TreePackingE w c`, `D(ρ‖Eρ) ≤ (2C / c) g_w(ρ)`.
 * `randEdgeCpath_eq`: the Statement-file constant `randEdgeCpath` is `pfCpath`.
-* `weakRandomEdgeCutGap_of_packing`: `WeakRandomEdgeCutGap` follows from the packing theorem
-  `IsCutBoundE w c → TreePackingE w c`.
 -/
 
 open Matrix
@@ -168,49 +164,8 @@ theorem Drel_haarCE_le_gAvgW_of_packing (hq : 2 ≤ q) (hΔ : 0 < Δ) (hgap : Pa
 
 end Static
 
-/-! ## Weak designs -/
-
-theorem log_natCast_mul (n k : ℕ) (x : ℝ) :
-    Real.log (((n * k : ℕ) : ℝ) * Real.log q / x) = Real.log ((n : ℝ) * k * Real.log q / x) := by
-  push_cast; rfl
-
-/-- **Weak designs from a spanning tree.** If `w` is a probability vector with `w e ≥ b > 0` on a duplicate-free
-window `B`, then `T ≥ (3 arbK4 · pfCpath / b) log(n k log q / ε²)` gates give weak `k`-error `ε`. -/
-theorem weakErrLe_iidLawW_of_tree {k : ℕ} {Δ : ℝ} (hq : 2 ≤ q) (hΔ : 0 < Δ) (hgap : PathGapGe q k Δ) (hn : 2 ≤ n)
-    {w : Edge n → ℝ} (hw0 : ∀ e, 0 ≤ w e) (hw1 : ∑ e, w e = 1) {B : List (Edge n)} (hB : IsWindow B)
-    (hnd : B.Nodup) {b : ℝ} (hb : 0 < b) (hbw : ∀ e ∈ B, b ≤ w e) {ε : ℝ} (hε : 0 < ε) {T : ℕ}
-    (hT : 3 * arbK4 q k Δ * pfCpath q k Δ / b * Real.log ((n : ℝ) * k * Real.log q / ε ^ 2) ≤ T) :
-    WeakErrLe (iidLawW n q w T) k ε := by
-  have hA : 0 < 3 * arbK4 q k Δ * pfCpath q k Δ / b :=
-    div_pos (mul_pos (mul_pos (by norm_num) (arbK4_pos q k hΔ)) (pfCpath_pos (by omega) hΔ)) hb
-  refine weakErrLe_iidLawW_of_static (by omega) hw0 hw1 k hA hε ?_ (by rwa [log_natCast_mul])
-  intro p hp α _ _ ρ hρ htr
-  exact Drel_haarCE_le_gAvgW_of_tree p α hq hΔ hgap hp hn hw0 hB hnd hb hbw hρ htr
-
-/-- **Weak designs from a tree packing.** If `w` is a probability vector with a fractional spanning-tree packing at
-level `c > 0` (`TreePackingE w c`), then `T ≥ (6 arbK4 · pfCpath / c) log(n k log q / ε²)` gates give weak
-`k`-error `ε`. -/
-theorem weakErrLe_iidLawW_of_packing {k : ℕ} {Δ : ℝ} (hq : 2 ≤ q) (hΔ : 0 < Δ) (hgap : PathGapGe q k Δ)
-    (hn : 2 ≤ n) {w : Edge n → ℝ} (hw0 : ∀ e, 0 ≤ w e) (hw1 : ∑ e, w e = 1) {c : ℝ} (hc : 0 < c)
-    (hpack : TreePackingE w c) {ε : ℝ} (hε : 0 < ε) {T : ℕ}
-    (hT : 6 * arbK4 q k Δ * pfCpath q k Δ / c * Real.log ((n : ℝ) * k * Real.log q / ε ^ 2) ≤ T) :
-    WeakErrLe (iidLawW n q w T) k ε := by
-  have hA : 0 < 6 * arbK4 q k Δ * pfCpath q k Δ / c :=
-    div_pos (mul_pos (mul_pos (by norm_num) (arbK4_pos q k hΔ)) (pfCpath_pos (by omega) hΔ)) hc
-  refine weakErrLe_iidLawW_of_static (by omega) hw0 hw1 k hA hε ?_ (by rwa [log_natCast_mul])
-  intro p hp α _ _ ρ hρ htr
-  exact Drel_haarCE_le_gAvgW_of_packing p α hq hΔ hgap hp hn hpack hρ htr
-
-/-! ## The headline statements -/
+/-! ## The Statement-file constant -/
 
 theorem randEdgeCpath_eq (q k : ℕ) (Δ : ℝ) : randEdgeCpath q k Δ = pfCpath q k Δ := rfl
-
-/-- `WeakRandomEdgeCutGap` follows from the tree-packing theorem `IsCutBoundE w c → TreePackingE w c`. -/
-theorem weakRandomEdgeCutGap_of_packing
-    (hpack : ∀ (n : ℕ) (w : Edge n → ℝ) (c : ℝ), 2 ≤ n → 0 < c → IsCutBoundE w c → TreePackingE w c) :
-    WeakRandomEdgeCutGap := by
-  intro n q k w c T ε hn hq _ hε hc hcut hΔ hT
-  exact weakErrLe_iidLawW_of_packing hq hΔ (pathGapGe_pathGap q k) hn hcut.1 hcut.2.1 hc (hpack n w c hn hc hcut)
-    hε hT
 
 end StrongKDesign

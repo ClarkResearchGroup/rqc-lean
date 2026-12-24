@@ -9,6 +9,10 @@ import Misc.Architectures.AllToAll.Annealed.Step1
 import Misc.Architectures.AllToAll.CutUniform
 import Misc.Architectures.AllToAll.RandomLayer.QuenchedK2
 import Misc.Architectures.AllToAll.Witness.Assembly
+import Misc.Architectures.Brickwork.WeakLogProof
+import Misc.Architectures.Brickwork.WeakLogStatement
+import Misc.Architectures.Expander.ExpanderSweepFree
+import Misc.Architectures.Expander.ExpanderSweepStatement
 import Misc.Architectures.Expander.RandomEdgeExp.Assembly
 import Misc.Architectures.Expander.RandomEdgeExp.Middle
 import Misc.Architectures.Expander.RandomEdgeExp.QSectorW
@@ -179,6 +183,7 @@ import Misc.StrongKDesign.RandomEdge.Exp.Static
 import Misc.StrongKDesign.RandomEdge.Exp.Step1W
 import Misc.StrongKDesign.RandomEdge.Exp.WeightW
 import Misc.StrongKDesign.RandomEdge.ExpanderStatement
+import Misc.StrongKDesign.RandomEdge.WeakCut
 import Misc.StrongKDesign.RandomEdge.Witness.Dom
 import Misc.StrongKDesign.RandomEdge.Witness.DomSectors
 import Misc.StrongKDesign.RandomEdge.Witness.PairWeightW
@@ -196,8 +201,10 @@ import Misc.StrongKDesign.Tools.BellDefect.BlockFamily
 import Misc.StrongKDesign.Tools.BellDefect.SeedBoundary
 import Misc.StrongKDesign.Tools.BellDefect.SeedWeight
 import Misc.StrongKDesign.Tools.BellDefect.SingleDecay
+import Misc.StrongKDesign.WeakLogCount
 import Misc.StrongKDesign.WeakLogProof
 import Misc.StrongKDesign.WeakLogRouteProof
+import Misc.StrongKDesign.WeakLogRouteStatement
 import Misc.StrongKDesign.WeakLogStatement
 import Misc.StrongKDesign.WeakProof
 import Misc.StrongKDesign.WeakRandomEdgeStatement

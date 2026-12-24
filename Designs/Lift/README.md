@@ -75,8 +75,7 @@ The merging inequality and the iteration are due to Li (arXiv:2612.28380), who t
 
 ## Other parts
 
-`WeakLogCount`, `WeakLogRoute*` (weak designs from the ordinary sectors alone, one logarithm), `WeakLower/` (depth of order
-`log n` is necessary), `LargeQ*` (large local dimension, conditional on `LargeQSandwich`; proof in `Misc/StrongKDesign/`), `Rows/`
+`WeakLower/` (depth of order `log n` is necessary for weak designs), `LargeQ*` (large local dimension, conditional on `LargeQSandwich`; proof in `Misc/StrongKDesign/`), `Rows/`
 (definitions for blocks with a given expansion).
 
 ## Cost `k log(2k)`: sweeps, designed schedules, random matchings

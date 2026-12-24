@@ -1,8 +1,11 @@
 import Architectures.PathGapFree
+import Misc.Architectures.Brickwork.WeakLogProof
 import Misc.Architectures.PathGapFreeStatement
 import Misc.Architectures.RandomEdges.MatchedExpander
 import Misc.Architectures.RandomEdges.RandomEdgeExpanderFree
 import Misc.Architectures.Star.StarFree
+import Misc.StrongKDesign.RandomEdge.WeakCut
+import Misc.StrongKDesign.WeakLogRouteProof
 
 /-!
 # Strong and weak `k`-designs without a path-gap hypothesis: proofs
@@ -85,5 +88,14 @@ theorem randomEdgeGraphKLiftSinglePos : RandomEdgeGraphKLiftSinglePos := fun n q
 
 theorem starKDesignWitnessPos : StarKDesignWitnessPos := fun n q k T ε c h1 hq hk h4 h5 =>
   starKDesignWitness n q k T ε c h1 hq hk h4 h5 (pathGap_pos hq (by omega))
+
+theorem weakBrickworkSweepsLogGapPos : WeakBrickworkSweepsLogGapPos := fun L D q k s M σ S ε h1 h2 hq hk h5 h6 =>
+  weakBrickworkSweepsLogGap L D q k s M σ S ε h1 h2 hq hk h5 h6 (pathGap_pos hq hk)
+
+theorem weakRandomEdgeCutGapPos : WeakRandomEdgeCutGapPos := fun n q k w c T ε h1 hq hk h4 h5 h6 =>
+  weakRandomEdgeCutGap n q k w c T ε h1 hq hk h4 h5 h6 (pathGap_pos hq hk)
+
+theorem weakGSweepLogGapRPos : WeakGSweepLogGapRPos := fun n q k g M S ε h1 hq hk h4 h5 =>
+  weakGSweepLogGapR n q k g M S ε h1 hq hk h4 h5 (pathGap_pos hq hk)
 
 end StrongKDesign

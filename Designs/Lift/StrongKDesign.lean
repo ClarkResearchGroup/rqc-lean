@@ -121,6 +121,7 @@ import StrongKDesign.Middle.LocalProj
 import StrongKDesign.Middle.MiddleWin
 import StrongKDesign.Middle.MixedDischarge
 import StrongKDesign.Middle.MixedLemmas
+import StrongKDesign.Middle.OrdinaryRoute
 import StrongKDesign.Middle.PairCentral
 import StrongKDesign.Middle.PathBlock
 import StrongKDesign.Middle.PathBlockReg
@@ -220,7 +221,6 @@ import StrongKDesign.RandomEdge.MatchedLog.TwoSites
 import StrongKDesign.RandomEdge.PackingDefs
 import StrongKDesign.RandomEdge.SingleStatement
 import StrongKDesign.RandomEdge.TreePacking
-import StrongKDesign.RandomEdge.WeakCut
 import StrongKDesign.RandomEdge.WeakStatement
 import StrongKDesign.RandomEdge.Window.Bell
 import StrongKDesign.RandomEdge.Window.Defs
@@ -374,9 +374,6 @@ import StrongKDesign.Tools.SlotTwirl
 import StrongKDesign.Tools.SweepPrefix
 import StrongKDesign.Tools.SweepProduction
 import StrongKDesign.Tools.SweepProductionJS
-import StrongKDesign.WeakLogCount
-import StrongKDesign.WeakLogRouteProof
-import StrongKDesign.WeakLogRouteStatement
 import StrongKDesign.WeakLower.Chain
 import StrongKDesign.WeakLower.Proof
 import StrongKDesign.WeakLower.Test

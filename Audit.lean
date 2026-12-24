@@ -1171,7 +1171,7 @@ carry a `#print axioms` line in its own file, plus the PcgLean headline theorems
 -- StrongKDesign general architectures given the path gap (statements in StrongKDesign/ArbGapStatement.lean)
 
 -- StrongKDesign routed middle count NarbR (Lemma 3.1 routing; Notes/plans/NARB_LEMMA31_PLAN.md; statements in
--- MiddleArbRouteStatement.lean, ArbGapRouteStatement.lean, WeakLogRouteStatement.lean)
+-- MiddleArbRouteStatement.lean)
 #print axioms StrongKDesign.embedGate_swap_conj
 #print axioms StrongKDesign.gateCE_permEdge
 #print axioms StrongKDesign.sqrt_qjs_gateCE_route
@@ -1189,8 +1189,6 @@ carry a `#print axioms` line in its own file, plus the PcgLean headline theorems
 #print axioms StrongKDesign.middleGSweep_explicitR
 #print axioms StrongKDesign.middleGSweep_pathGapR
 #print axioms StrongKDesign.winBound_treeR
-#print axioms StrongKDesign.weakGSweepLog_explicitR
-#print axioms StrongKDesign.weakGSweepLogGapR
 
 -- StrongKDesign pair-removal levels without `log n` (NarbP; statements in MiddleArbPinchStatement.lean,
 -- ArbGapPinchStatement.lean)
@@ -1209,10 +1207,7 @@ carry a `#print axioms` line in its own file, plus the PcgLean headline theorems
 #print axioms StrongKDesign.arbBlocksKGapP
 #print axioms StrongKDesign.arbWindowsKGapP
 
--- StrongKDesign weak additive k-designs (Notes/plans/WEAK_K_DESIGN_PLAN.md, M0; statements in WeakStatement.lean)
--- one logarithm: O(log(n/ε)) sweeps (statements in WeakLogStatement.lean)
-#print axioms StrongKDesign.weakBrickworkLog_explicit
-#print axioms StrongKDesign.weakBrickworkSweepsLogGap
+-- StrongKDesign weak additive k-designs (error notion in WeakStatement.lean)
 -- depth lower bound for weak k-designs, Ω(log n) for every error < 1 (statements in WeakLowerStatement.lean)
 #print axioms StrongKDesign.WeakLower.dmass_add
 #print axioms StrongKDesign.WeakLower.dmass_single_lower
@@ -1232,11 +1227,8 @@ carry a `#print axioms` line in its own file, plus the PcgLean headline theorems
 #print axioms StrongKDesign.Drel_haarCE_le_pfCpath_vEdgeSum
 #print axioms StrongKDesign.Drel_haarCE_le_tree
 #print axioms StrongKDesign.gateCE_edgeSwap
-#print axioms StrongKDesign.weakErrLe_iidLawW_of_tree
-#print axioms StrongKDesign.weakErrLe_iidLawW_of_packing
 #print axioms StrongKDesign.exists_connected_cost_le
 #print axioms StrongKDesign.treePackingE_of_cutBound
-#print axioms StrongKDesign.weakRandomEdgeCutGap
 
 -- StrongKDesign/RandomLayer (all-to-all random circuits, Notes/plans/RANDOM_BRIEF.md)
 #print axioms StrongKDesign.k2_of_goodL
@@ -1269,7 +1261,6 @@ carry a `#print axioms` line in its own file, plus the PcgLean headline theorems
 #print axioms StrongKDesign.middleGraphGapS
 #print axioms StrongKDesign.expanderGraphKGapS
 #print axioms StrongKDesign.expanderGraphKGapAll
-#print axioms StrongKDesign.expanderKSweepGap
 
 -- StrongKDesign random edges of an expander, one logarithm in n (statement in
 -- Architectures/Expander/RandomEdgeExpanderStatement.lean)
@@ -1332,7 +1323,6 @@ carry a `#print axioms` line in its own file, plus the PcgLean headline theorems
 #print axioms StrongKDesign.pathGap_pos
 #print axioms StrongKDesign.brickworkKDepthGapPos
 #print axioms StrongKDesign.brickworkKSweepsGapPos
-#print axioms StrongKDesign.weakBrickworkSweepsLogGapPos
 #print axioms StrongKDesign.completeKDesignLogGapPos
 #print axioms StrongKDesign.expanderKDesignLogGapPos
 #print axioms StrongKDesign.middleGraphGapSPos
@@ -1347,8 +1337,6 @@ carry a `#print axioms` line in its own file, plus the PcgLean headline theorems
 #print axioms StrongKDesign.middleGSweepGapPPos
 #print axioms StrongKDesign.arbBlocksKGapPPos
 #print axioms StrongKDesign.arbWindowsKGapPPos
-#print axioms StrongKDesign.weakRandomEdgeCutGapPos
-#print axioms StrongKDesign.weakGSweepLogGapRPos
 #print axioms StrongKDesign.windowTwoPartPos
 
 -- StrongKDesign gate counts for random edges of a graph (statements in Architectures/RandomEdges/DepthStatement.lean and
