@@ -1,4 +1,4 @@
-import StrongKDesign.Graph.ExpanderDefs
+import StrongDesign.ExpanderDefs
 import StrongKDesign.RandomEdge.ExpanderStatement
 import StrongKDesign.RandomEdge.MatchedLog.ConstStatement
 import StrongKDesign.RandomEdge.WeakStatement

@@ -883,6 +883,15 @@ Moved out of files that stay in the main line:
 | `weakErrLe_iidLawW_of_tree`, `weakErrLe_iidLawW_of_packing`, `weakRandomEdgeCutGap_of_packing`, `log_natCast_mul` | `StrongKDesign.RandomEdge.Assembly` | `Misc.StrongKDesign.RandomEdge.Assembly` |
 | `WeakBrickworkSweepsLogGapPos`, `WeakRandomEdgeCutGapPos`, `WeakGSweepLogGapRPos` and their proofs | `Architectures.PathGapFree{Statement,}` | `Misc.Architectures.PathGapFree{Statement,}` |
 
+## Expander conditions (24 Dec 2026)
+
+Moved so that 2-design statements can use them. The namespace changed as well.
+
+| Old | New |
+|---|---|
+| module `StrongKDesign.Graph.ExpanderDefs` | `StrongDesign.ExpanderDefs` |
+| `StrongKDesign.MaxDegLe`, `StrongKDesign.EdgeExpansionGe` | `StrongDesign.MaxDegLe`, `StrongDesign.EdgeExpansionGe` |
+
 ## Path-gap hypothesis removed (24 Dec 2026)
 
 `0 < pathGap q k` was removed from 42 statements and from `windowTwoPart`; their proofs use `pathGap_pos`. The second versions `<Name>Pos` / `<name>Pos` are therefore

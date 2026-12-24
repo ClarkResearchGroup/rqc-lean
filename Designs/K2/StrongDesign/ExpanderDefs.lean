@@ -3,11 +3,9 @@ import Mathlib
 /-!
 # Bounded degree and edge expansion of a graph: definitions
 
-This file imports only Mathlib and is part of the audit surface: the expander headlines
-(`Architectures/Expander/ExpanderLogStatement.lean`, `Architectures/Expander/ExpanderSingleLogStatement.lean`,
-`Misc/Architectures/Expander/RandomEdgeExpanderStatement.lean`) and the core statement files
-`StrongKDesign/ExpanderSingleLogStatement.lean`, `StrongKDesign/RandomEdgeExpanderStatement.lean` state their
-graph conditions with these definitions.
+This file imports only Mathlib and is part of the audit surface: the statements about expanders and about random edges
+of a graph, for 2-designs (`StrongDesign`) and for `k`-designs (`StrongKDesign`, `Architectures`), use these
+definitions for their graph conditions.
 
 ## Main definitions
 
@@ -15,7 +13,7 @@ graph conditions with these definitions.
 * `EdgeExpansionGe G h`: every set `A` with `0 < |A| ≤ n/2` has at least `h|A|` edges leaving it.
 -/
 
-namespace StrongKDesign
+namespace StrongDesign
 
 variable {n : ℕ}
 
@@ -28,4 +26,4 @@ def EdgeExpansionGe (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (h : ℝ) : P
   ∀ A : Finset (Fin n), 0 < A.card → 2 * A.card ≤ n →
     h * A.card ≤ ((A ×ˢ Aᶜ).filter fun x => G.Adj x.1 x.2).card
 
-end StrongKDesign
+end StrongDesign
