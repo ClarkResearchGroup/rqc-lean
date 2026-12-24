@@ -9,7 +9,7 @@ import Misc.StrongKDesign.Tools.SweepProductionJS
 /-!
 # Edge terms along one graph sweep: superseded part
 
-Declarations moved from `Designs/Lift/StrongKDesign/Tools/BellDefect/SweepWindow.lean`; what the main line still uses is there.
+The part of `Designs/Lift/StrongKDesign/Tools/BellDefect/SweepWindow.lean` that the main line does not use.
 
 ## Main declarations
 

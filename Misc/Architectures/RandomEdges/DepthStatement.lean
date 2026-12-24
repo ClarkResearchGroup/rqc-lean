@@ -7,7 +7,7 @@ import StrongKDesign.RandomEdge.WeakStatement
 /-!
 # Strong `k`-designs from random edges of a graph: gate counts, statements: superseded part
 
-Declarations moved from `Designs/Architectures/RandomEdges/DepthStatement.lean`; what the main line still uses is there.
+The part of `Designs/Architectures/RandomEdges/DepthStatement.lean` that the main line does not use.
 
 ## Main declarations
 

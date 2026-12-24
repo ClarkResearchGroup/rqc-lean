@@ -4,7 +4,7 @@ import StrongKDesign.Middle.ArbReverse
 /-!
 # The ordinary-sector recursion for arbitrary `g`-sweeps and the assembly skeleton: superseded part
 
-Declarations moved from `Designs/Lift/StrongKDesign/Middle/ArbOrdinary.lean`; what the main line still uses is there.
+The part of `Designs/Lift/StrongKDesign/Middle/ArbOrdinary.lean` that the main line does not use.
 
 ## Main declarations
 

@@ -6,13 +6,16 @@ import StrongKDesign.RandomEdge.WeakStatement
 import Misc.StrongKDesign.RandomEdge.MatchedLog.ConstStatement
 
 /-!
-# Matched strong additive reduction from `k` to `2` at bounded degree: statements
+# Matched strong additive reduction from `k` to `2` for random edges: statements
 
 The part of `Designs/Lift/StrongKDesign/RandomEdge/MatchedLog/Statement.lean` that the main line does not use. The model
 is that of the main-line file.
 
 ## Main statements
 
+* `RandomEdgeMatchedLog`: on every connected graph with `E` edges and edge connectivity `c`, if `T₂` gates have strong
+  2-error at most `θ ≤ 1/4`, then every `T ≥ C (T₂ + (E/c) log n)` has strong `k`-error at most `θ`. The constant `C` is
+  chosen after `q, k` and before `n, c, θ, G, T₂, T`, so it depends on `q` and `k` only.
 * `RandomEdgeMatchedDegAny`: on graphs of maximum degree at most `D`, every `T ≥ C T₂` suffices, with a constant `C`
   that depends on `q`, `k` and `D` only.
 * `RandomEdgeMatchedDegAnyConst`: the same with the explicit constant `matchedDegC q k D`.

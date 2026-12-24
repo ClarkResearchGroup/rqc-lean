@@ -7,7 +7,7 @@ import Misc.StrongKDesign.Tools.BellDefect.SweepWindow
 /-!
 # Decay of the `Q`-sector entropy along consecutive graph sweeps: superseded part
 
-Declarations moved from `Designs/Lift/StrongKDesign/Tools/BellDefect/SweepDecay.lean`; what the main line still uses is there.
+The part of `Designs/Lift/StrongKDesign/Tools/BellDefect/SweepDecay.lean` that the main line does not use.
 
 ## Main declarations
 

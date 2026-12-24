@@ -22,8 +22,18 @@ Mathematics
 5. **Rederiving `Walk.hasDerivAt_psi_shift`, `hasDerivAt_psi_first`** from `hasDerivAt_psi_shift_gen` needs `∏ᵢ pᵢ^{(δ+n₀eₘ)ᵢ−δᵢ} = pₘ^{n₀}` and is no shorter than their 5-line proofs. A process-level lemma `∫ W(X_t) · tr X_tⁿ = …` for a weight `W X = ∑ⱼ altRatio αⱼ X` would make `E_master1`, `E_master2` instances of it, but each instance is no shorter than the present proofs (6 and about 12 lines).
 6. **Provenance of `PcgLean`** (now `Misc/PcgLean/`). Locate its origin project ("Perfect Matching 2-designs") and check whether that project has moved on.
 7. **Path gap.** `pathGap q k = (q−1)²/(q²+1)` for `q ≥ 2`, `k ≥ 2` (`pathGap_eq`). The theorems with explicit constants write `pathGap q k`. No Statement file has `0 < pathGap q k` as a hypothesis; the proofs use `pathGap_pos`.
-8. **Conditional results.** `LargeQTheorem` and `LargeQTradeoff` (stated in `Designs/Lift/StrongKDesign/LargeQStatement.lean`, proved in `Misc/StrongKDesign/LargeQProof.lean`) assume `LargeQSandwich`, which is not proved. No other `k`-design statement on the main line has an unproved hypothesis.
-9. **Matched reduction from `k` to 2 with a constant factor.** `randomEdgeMatchedLogLog` gives a strong `k`-design from `C(q, k) (1 + log(1 + log n)) T₂` random edges of any connected graph, `T₂` the 2-design count at the same strong additive error. A constant factor on every connected graph is open; it is proved at bounded degree (`randomEdgeMatchedDegAnyConstCasc`, with a constant that depends on the degree). `randomEdgeMatchedLogLog` and `randomEdgeMatchedErrDivNConst` use `k − 1` strong 2-designs and `k ≥ 3`; the other matched theorems use `cascadeLift` and hold for `k ≥ 2`. The constant is existential; no explicit version (`Const`) is written. The weak relative version `relRandomEdgeMatched` has the same factor, and there too a constant factor is open. Both are for uniformly random edges of a graph, not for general laws of the pairs of sites.
+8. **Conditional results.** `LargeQTheorem` and `LargeQTradeoff` (stated in `Misc/StrongKDesign/LargeQStatement.lean`,
+   proved in `Misc/StrongKDesign/LargeQProof.lean`) assume `LargeQSandwich`, which is not proved. No `k`-design
+   statement on the main line has an unproved hypothesis.
+9. **Matched reduction from `k` to 2 with a constant factor.** `randomEdgeMatchedLogLog` gives a strong `k`-design from
+   `C(q, k) (1 + log(1 + log n)) T₂` random edges of any connected graph, `T₂` the 2-design count at the same strong
+   additive error. A constant factor on every connected graph is open; it is proved at bounded degree
+   (`randomEdgeMatchedDegAnyConstCasc`, with a constant that depends on the degree). `randomEdgeMatchedLogLog` and
+   `randomEdgeMatchedErrDivNConst` use `k − 1` strong 2-designs and `k ≥ 3`; the matched theorems with suffix
+   `ConstCasc` use `cascadeLift` and hold for `k ≥ 2`. The constant of `randomEdgeMatchedLogLog` is existential; no
+   explicit version (`Const`) is written. The weak relative version `relRandomEdgeMatched` has the same factor, and
+   there too a constant factor is open. Both are for uniformly random edges of a graph, not for general laws of the
+   pairs of sites.
 10. **Cost `k log(2k)`.** `sweepSharpDesign` uses the 2-design count at error `c ε⁴/k⁶`; error `c ε/k⁴` would need a two-block lift
     whose error is linear in the parallel error. The constants of the `k log(2k)` theorems are only shown to exist. They do not
     depend on `k`.

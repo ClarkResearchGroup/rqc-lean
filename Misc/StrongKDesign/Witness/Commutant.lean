@@ -6,7 +6,7 @@ import Misc.StrongKDesign.Witness.Support
 /-!
 # The range of a region twirl as a sum over walled-Brauer diagrams: superseded part
 
-Declarations moved from `Designs/Lift/StrongKDesign/Witness/Commutant.lean`; what the main line still uses is there.
+The part of `Designs/Lift/StrongKDesign/Witness/Commutant.lean` that the main line does not use.
 
 ## Main declarations
 

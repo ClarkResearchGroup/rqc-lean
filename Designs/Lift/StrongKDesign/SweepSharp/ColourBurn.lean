@@ -8,12 +8,13 @@ A seed with `(1,1)` error `η` — not depending on `n` — on a harmonic input,
 `T ≥ 3 d (log max(4, η⁻¹) + 2 L log q)` graph sweeps, gives a state within half trace norm `√(4 (r+1)(r'+1) η)` of a
 harmonic state whose Bell weights are capped, `tr(K_S σ_t) ≤ 3 u_S` for `|S| ≤ L`, after any further gates.
 
-The argument: replace the seeded state by the harmonic state `σ` of `simultaneous_bell`, with
-`tr(Ω_{ij,A} σ) ≤ D₀ α^{|A|}`. The weights `h(A) = q^{|A|} tr(Ω_{ij,A} σ_t)` obey an exact backward recursion under a
-gate: nothing changes if the gate does not cross `A`, and `h(A)` becomes `q/(q²+1)` times the sum of `h` over the two
-neighbouring sets if it does. `q^{-|A|}` is invariant under this recursion, and `(q α)^{|A|}`, cut off to `0` on `∅`
-and on all sites (harmonicity), is a supersolution which gains a factor `μ < 1` in every sweep of a connected graph.
-So `h_0 ≤ q^{-|A|} + D₀ (q α)^{|A|}` becomes `h_T ≤ q^{-|A|} + D₀ μ^T (q α)^{|A|}`.
+The argument: replace the seeded state by the harmonic state `σ` of `simultaneous_bell`
+(`Misc/StrongKDesign/SweepSharp/ColourLemma.lean`), with `tr(Ω_{ij,A} σ) ≤ D₀ α^{|A|}`. The weights
+`h(A) = q^{|A|} tr(Ω_{ij,A} σ_t)` obey an exact backward recursion under a gate: nothing changes if the gate does not
+cross `A`, and `h(A)` becomes `q/(q²+1)` times the sum of `h` over the two neighbouring sets if it does. `q^{-|A|}` is
+invariant under this recursion, and `(q α)^{|A|}`, cut off to `0` on `∅` and on all sites (harmonicity), is a
+supersolution which gains a factor `μ < 1` in every sweep of a connected graph. So `h_0 ≤ q^{-|A|} + D₀ (q α)^{|A|}`
+becomes `h_T ≤ q^{-|A|} + D₀ μ^T (q α)^{|A|}`.
 
 ## Main results
 

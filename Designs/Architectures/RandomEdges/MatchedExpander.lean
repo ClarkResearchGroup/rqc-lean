@@ -16,8 +16,8 @@ multiple of the strong 2-design time `T₂` at accuracy `1/4`.
 * `me_assemble`: a forward `k`-error `1/4` after `M T₂` gates gives strong `k`-error `θ` after `O(M log (1/θ)) T₂`
   gates, by repetition and the accuracy ladder from `2` to `k`.
 
-The proofs of `RandomEdgeMatchedExpanderEx` and `RandomEdgeMatchedAllToAllEx`
-(`Architectures/RandomEdges/MatchedExpanderStatement.lean`) are in
+`RandomEdgeMatchedExpanderEx` and `RandomEdgeMatchedAllToAllEx`, the versions with existential constants, are stated in
+`Misc/Architectures/RandomEdges/MatchedExpanderStatement.lean` and proved in
 `Misc/Architectures/RandomEdges/MatchedExpander.lean`.
 -/
 

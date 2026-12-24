@@ -4,7 +4,7 @@ import Misc.StrongKDesign.LargeQStatement
 # Strong `k`-designs at large local dimension: the rate `th_k`
 
 Notes: TEX Theorem 11, sketch step (1), and plan `Notes/plans/ANALYSIS.md` E10. Elementary bounds on
-`thK q t = 2 (1 − ∏_{i=1}^{t−1} ((q − i)/(q + i))²)` (`StrongKDesign/LargeQStatement.lean`).
+`thK q t = 2 (1 − ∏_{i=1}^{t−1} ((q − i)/(q + i))²)` (`Misc/StrongKDesign/LargeQStatement.lean`).
 
 ## Main results
 

@@ -6,7 +6,7 @@ import Misc.StrongKDesign.SweepSharp.ColourLemma
 /-!
 # Burn-in: from a seed of constant accuracy to capped Bell weights: superseded part
 
-Declarations moved from `Designs/Lift/StrongKDesign/SweepSharp/ColourBurn.lean`; what the main line still uses is there.
+The part of `Designs/Lift/StrongKDesign/SweepSharp/ColourBurn.lean` that the main line does not use.
 
 ## Main declarations
 

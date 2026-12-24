@@ -9,7 +9,7 @@ import Misc.StrongKDesign.MiddleArbRouteStatement
 /-!
 # Consecutive sweeps of any connected graph: statements: superseded part
 
-Declarations moved from `Designs/Lift/StrongKDesign/SweepStatement.lean`; what the main line still uses is there.
+The part of `Designs/Lift/StrongKDesign/SweepStatement.lean` that the main line does not use.
 
 ## Main declarations
 

@@ -281,7 +281,7 @@ example : StrongKDesign.RandomEdgeExpanderKGapS := StrongKDesign.randomEdgeExpan
 #print axioms BlockEquilibration.theoremRQubit
 #print axioms StrongDesign.treeU_le_exp13
 
--- superseded by the matched reduction for random edges (`randomEdgeMatchedLog`)
+-- superseded by the matched reduction for random edges (`randomEdgeMatchedLogConstCasc`)
 #print axioms StrongKDesign.sum_abar_uniform_le
 #print axioms StrongKDesign.iidLevel
 #print axioms StrongKDesign.k2_iidLaw
@@ -354,7 +354,7 @@ example : StrongKDesign.AllToAllKDesignWitness := StrongKDesign.allToAllKDesignW
 example : StrongKDesign.RandomEdgeExpanderKGapAll := StrongKDesign.randomEdgeExpanderKGapAll
 
 -- superseded by weak relative-error designs on every architecture (`relKDesign`, `relRandomEdge`) and by consecutive sweeps
--- of any connected graph (`sweepExpanderK`)
+-- of any connected graph (`sweepSharpDesign`, `rowExpander`)
 #print axioms StrongKDesign.weakGSweepLog_explicitR
 #print axioms StrongKDesign.weakGSweepLogGapR
 #print axioms StrongKDesign.weakBrickworkLog_explicit
@@ -393,7 +393,7 @@ example : StrongKDesign.RandomEdgeExpanderKGapAll := StrongKDesign.randomEdgeExp
 #print axioms StrongDesign.strongDesignExpansionMeas
 #print axioms StrongDesign.strongDesignHypercubeMeas
 
--- Moved from the main line: random-edge profile, complete graph with a designed schedule, two cliques
+-- Random-edge profile, complete graph with a designed schedule, two cliques
 #print axioms StrongDesign.profileAbar
 #print axioms StrongDesign.strongDesignRandomEdgeProfile
 #print axioms StrongKDesign.exists_completeSeed

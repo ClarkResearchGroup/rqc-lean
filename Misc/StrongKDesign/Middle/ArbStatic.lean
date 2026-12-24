@@ -6,7 +6,7 @@ import Misc.StrongKDesign.Tools.SweepProductionJS
 /-!
 # Per-window bounds for arbitrary `g`-sweeps: superseded part
 
-Declarations moved from `Designs/Lift/StrongKDesign/Middle/ArbStatic.lean`; what the main line still uses is there.
+The part of `Designs/Lift/StrongKDesign/Middle/ArbStatic.lean` that the main line does not use.
 
 ## Main declarations
 

@@ -8,7 +8,7 @@ import Misc.Architectures.RandomEdges.DepthStatement
 /-!
 # Strong `k`-designs from random edges of a graph: gate counts, proofs: superseded part
 
-Declarations moved from `Designs/Architectures/RandomEdges/Depth.lean`; what the main line still uses is there.
+The part of `Designs/Architectures/RandomEdges/Depth.lean` that the main line does not use.
 
 ## Main declarations
 

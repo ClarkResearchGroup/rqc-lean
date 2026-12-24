@@ -8,7 +8,7 @@ import Misc.StrongKDesign.LadderStatement
 /-!
 # The accuracy ladder in closed form, and segments as gate lists: superseded part
 
-Declarations moved from `Designs/Lift/StrongKDesign/LadderLemmas.lean`; what the main line still uses is there.
+The part of `Designs/Lift/StrongKDesign/LadderLemmas.lean` that the main line does not use.
 
 ## Main declarations
 

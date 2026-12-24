@@ -4,19 +4,21 @@ import StrongKDesign.RandomEdge.MatchedLog.Main
 import StrongKDesign.RandomEdge.MatchedLog.SeedLower
 
 /-!
-# Strong `k`-designs from random edges of a graph: gate counts, proofs
+# Arithmetic and graph lemmas for the gate counts of random edges
 
-Proofs of the propositions of `Architectures/RandomEdges/DepthStatement.lean`.
+These lemmas are used in `Architectures/RandomEdges/DepthCascProof.lean`, which proves the gate counts. `G` has `E`
+edges, edge connectivity `c` and edge expansion at least `h`. The theorems with counts from `k − 1` strong 2-designs are
+in `Misc/Architectures/RandomEdges/Depth.lean`.
 
 ## Main results
 
-* Each of the five theorems has a version with the suffix `Const`, with an explicit constant, from which it is deduced.
-
-## Proof
-
-Edge expansion at least `h` makes every cut have at least `h` edges, so `E/c ≤ E/h` for the edge connectivity `c`. The
-strong 2-design count at accuracy `θ` is `O((E/h) log (n/θ))` (`k2_iidLawW_reW`, `ex_reT2_le`). The reduction from `k`
-to `2` (`randomEdgeMatchedLogConst`) adds `(E/c) log n` and a constant factor. For `ε > 1/4` it is used at accuracy `1/4`.
+* `one_le_exSeedC`, `ex_reT2_le`: the strong 2-design count at accuracy `η` is at most
+  `exSeedC q · (E/h) (log n + 1 + log (1/η))`.
+* `ex_cut_bounds`: every cut has at least `h` edges, so `h ≤ c`, `h ≤ E` and `E/c ≤ E/h`.
+* `ex_log_min_le`, `ex_log_le`: bounds on the logarithms at accuracy `min ε (1/4)`.
+* `two_mul_reE_le`: `2 E ≤ n d` for maximum degree at most `d`.
+* `starGraph_adj`, `starGraph_connected`, `reE_starGraph`, `starGraph_expansion`: the star is connected and has `n − 1`
+  edges and edge expansion at least `1`.
 -/
 
 noncomputable section

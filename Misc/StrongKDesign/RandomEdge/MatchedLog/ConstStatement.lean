@@ -4,7 +4,7 @@ import StrongKDesign.RandomEdge.CutStatement
 /-!
 # The constants of the matched reduction for random edges: definitions: superseded part
 
-Declarations moved from `Designs/Lift/StrongKDesign/RandomEdge/MatchedLog/ConstStatement.lean`; what the main line still uses is there.
+The part of `Designs/Lift/StrongKDesign/RandomEdge/MatchedLog/ConstStatement.lean` that the main line does not use.
 
 ## Main declarations
 

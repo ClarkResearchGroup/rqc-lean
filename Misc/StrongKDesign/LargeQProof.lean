@@ -5,7 +5,7 @@ import Misc.StrongKDesign.LargeQArith
 # Strong `k`-designs at large local dimension: TEX Theorem 11
 
 Notes: TEX Theorem 11 and plan `Notes/plans/ANALYSIS.md` §4(c)1 and E10. Statements in
-`StrongKDesign/LargeQStatement.lean`; TEX Imported result 5 is the hypothesis `LargeQSandwich n q`.
+`Misc/StrongKDesign/LargeQStatement.lean`; TEX Imported result 5 is the hypothesis `LargeQSandwich n q`.
 
 ## Main results
 

@@ -149,10 +149,11 @@ theorem wordErrLe_adj {w : Edge n → ℝ} (hw0 : ∀ e, 0 ≤ w e) (hw1 : ∑ e
 
 end IidMeasW
 
-/-- **One level of the recursion for blocks drawn from `w`** (`IidLevelW`, as `iidLevel`). If `v₁ + a = b + v₂`,
-then `s_k ≤ η + 2δ + 4√(2δ)` for `v₁ + a` gates, given `s_{k−1} ≤ δ` for `a` and for `b` gates and `a→_k ≤ η` for
-`v₁` and for `v₂` gates: words whose last letter is `U` or `Ū` use part (i) with `v₁` gates then `a` gates, the
-others part (ii) with `b` gates then `v₂` gates. -/
+/-- **One level of the recursion for blocks drawn from `w`** (`IidLevelW`; `iidLevel` in
+`Misc/Architectures/AllToAll/Annealed/MixSandwich.lean` is the case of uniform pairs). If `v₁ + a = b + v₂`, then
+`s_k ≤ η + 2δ + 4√(2δ)` for `v₁ + a` gates, given `s_{k−1} ≤ δ` for `a` and for `b` gates and `a→_k ≤ η` for `v₁` and
+for `v₂` gates: words whose last letter is `U` or `Ū` use part (i) with `v₁` gates then `a` gates, the others part (ii)
+with `b` gates then `v₂` gates. -/
 theorem iidLevelW {w : Edge n → ℝ} (hw0 : ∀ e, 0 ≤ w e) (hw1 : ∑ e, w e = 1) : IidLevelW n q w := by
   intro k hk δ η a v₁ b v₂ hT hA hV₁ hB hV₂
   have hlen : ∀ (r : ℕ) (wd : Word (r + 1)), r + 1 ≤ k →

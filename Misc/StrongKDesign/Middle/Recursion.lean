@@ -7,7 +7,7 @@ import Misc.StrongKDesign.MiddleConstStatement
 /-!
 # The sweep recursion of the ordinary sector and of the small-system case (Eisert Cor 4.5): superseded part
 
-Declarations moved from `Designs/Lift/StrongKDesign/Middle/Recursion.lean`; what the main line still uses is there.
+The part of `Designs/Lift/StrongKDesign/Middle/Recursion.lean` that the main line does not use.
 
 ## Main declarations
 

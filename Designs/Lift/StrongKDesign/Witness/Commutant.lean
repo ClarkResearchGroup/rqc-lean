@@ -4,15 +4,14 @@ import StrongKDesign.Middle.LocalProj
 /-!
 # The range of a region twirl as a sum over walled-Brauer diagrams
 
-For the witness lemma K1 of the single-log strong `k`-design theorem with random all-to-all gates (section 3 of
-the plan). On the register `PReg n q p p' × α`, `E_S = regionCE S` is the mixed twirl of the sites `S`,
-`Q_J = latQ J` the projector onto "no pair on `J`", and `locOp S A`, `specOp S Z` are an operator on the copies of
-`S` and an operator on the spectator of `S` (`Witness/Support.lean`). Every operator in the range of `E_S` is a
-sum, over the permutations `σ` of the `p + p'` slots, of the walled-Brauer operator `W_σ = mixedPermOp (q^{|S|}) σ`
-on `S` times an operator on the spectator of `S`. Each diagram `σ` either crosses the wall, and then, for
-`S = L ∪ J` with `L`, `J` disjoint, it is killed by `Q_J`; or it preserves the wall, and then `W_σ` commutes with
-the forward and the conjugate unitaries of every region `L ⊆ S`. No linear independence of the walled-Brauer
-operators is used.
+Used for the weak relative `k`-designs (`StrongKDesign/RelDesign/CopyPerm.lean`) and for the witness lemma K1
+(`Misc/StrongKDesign/Witness/K1.lean`). On the register `PReg n q p p' × α`, `E_S = regionCE S` is the mixed twirl of
+the sites `S`, `Q_J = latQ J` the projector onto "no pair on `J`", and `locOp S A`, `specOp S Z` are an operator on the
+copies of `S` and an operator on the spectator of `S` (`Witness/Support.lean`). Every operator in the range of `E_S` is
+a sum, over the permutations `σ` of the `p + p'` slots, of the walled-Brauer operator `W_σ = mixedPermOp (q^{|S|}) σ` on
+`S` times an operator on the spectator of `S`. Each diagram `σ` either crosses the wall, and then, for `S = L ∪ J` with
+`L`, `J` disjoint, it is killed by `Q_J`; or it preserves the wall, and then `W_σ` commutes with the forward and the
+conjugate unitaries of every region `L ⊆ S`. No linear independence of the walled-Brauer operators is used.
 
 ## Main results
 

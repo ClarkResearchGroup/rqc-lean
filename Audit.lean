@@ -17,7 +17,7 @@ import StrongKDesign
 # Axiom audit (projects)
 
 `lake build Audit` prints the axioms of every project theorem (`ExactEntropy`, `EntropyRates`, `Noisy`) that used to
-carry a `#print axioms` line in its own file, plus the PcgLean headline theorems. Every report should read
+carry a `#print axioms` line in its own file. Every report should read
 `[propext, Classical.choice, Quot.sound]` (or a subset). The core library has its own audit file
 `RqcLean/Audit.lean`, which `lake build RqcLean` compiles.
 -/
@@ -30,10 +30,6 @@ carry a `#print axioms` line in its own file, plus the PcgLean headline theorems
 -- EntropyRates/Coefficient/Master2.lean
 #print axioms Coefficient.hasDerivAt_E_master2
 
--- EntropyRates/ConcProof.lean
-
--- EntropyRates/ConcThetaFreeProof.lean
-
 -- EntropyRates/Covariance/Master1.lean
 #print axioms Covariance.hasDerivAt_E_master1
 #print axioms Covariance.hasDerivAt_psi_labL
@@ -43,8 +39,6 @@ carry a `#print axioms` line in its own file, plus the PcgLean headline theorems
 #print axioms Main.main_eps2
 #print axioms Main.main_eps2_envelope
 #print axioms Main.fluct_eps2
-
--- EntropyRates/Profiles/Main.lean
 
 -- EntropyRates/Proof.lean
 #print axioms ExactEntropyStatement.theorem4
@@ -179,10 +173,6 @@ carry a `#print axioms` line in its own file, plus the PcgLean headline theorems
 -- ExactEntropy/LogFree/VarianceBound.lean
 #print axioms LogFree.var_S_logFree
 
--- ExactEntropy/Main.lean
-
--- ExactEntropy/MainCleanAll.lean
-
 -- ExactEntropy/MeanAllTauProof.lean
 #print axioms ExactEntropyStatement.theoremMeanAllTau
 
@@ -225,10 +215,6 @@ carry a `#print axioms` line in its own file, plus the PcgLean headline theorems
 -- ExactEntropy/OneStep/Zeta4Proof.lean
 #print axioms OneStep.zeta4Facts
 
--- ExactEntropy/PoincareBridge.lean
-
--- ExactEntropy/Proof.lean
-
 -- ExactEntropy/Theorem1Lim.lean
 #print axioms ExactEntropyStatement.theorem1Lim
 
@@ -266,8 +252,6 @@ carry a `#print axioms` line in its own file, plus the PcgLean headline theorems
 
 -- ExactEntropy/ThetaFree/StepVar.lean
 #print axioms ThetaFree.cvar_step_le
-
--- ExactEntropy/ThetaFree/VarianceBound.lean
 
 -- ExactEntropy/Tools/ChebSplit.lean
 #print axioms ChebSplit.fluct
@@ -340,10 +324,6 @@ carry a `#print axioms` line in its own file, plus the PcgLean headline theorems
 #print axioms Variance.modulus_P1
 #print axioms Variance.var_S_logSq
 
--- ExactEntropy/Variance/MomentBound.lean
-
--- ExactEntropy/Variance/MomentsScalar.lean
-
 -- ExactEntropy/Variance/Pointwise.lean
 #print axioms Variance.Pointwise.G_le_Gbar
 #print axioms Variance.Pointwise.dG_pointwise
@@ -362,14 +342,8 @@ carry a `#print axioms` line in its own file, plus the PcgLean headline theorems
 #print axioms Variance.continuous_Gamma_g
 #print axioms Variance.continuous_g
 
--- ExactEntropy/VarianceConditionalProof.lean
-
 -- ExactEntropy/VarianceLogFreeProof.lean
 #print axioms ExactEntropyStatement.theoremVar3_final
-
--- ExactEntropy/VarianceThetaFreeProof.lean
-
--- ExactEntropy/VarianceUnconditionalProof.lean
 
 -- ExactEntropy/Walk/GramSchmidt.lean
 #print axioms Walk.mult
@@ -622,8 +596,6 @@ carry a `#print axioms` line in its own file, plus the PcgLean headline theorems
 #print axioms NoisyA.PolyMat.IsPolyMat.trace_re_sub_le
 #print axioms NoisyA.PolyMat.trace_re_add_smul_pow_tail_le
 
--- PcgLean headline theorems (these had no `#print axioms` line of their own)
-
 -- BrickworkGap/Coderanged/Proof.lean (arXiv 2411.13739)
 #print axioms BrickworkGap.theorem34
 #print axioms BrickworkGap.lemma59
@@ -761,12 +733,6 @@ carry a `#print axioms` line in its own file, plus the PcgLean headline theorems
 #print axioms BrauerLevels.genericKernel
 #print axioms BrauerLevels.genericEquivariance
 
--- BrauerLevels/SmallQ (note §5, q < t; statements in BrauerLevels/SmallQ/Statement.lean)
-
--- BrauerLevels/SmallQ/Generic (Prop. strata (c), q ≥ t; statement in BrauerLevels/SmallQ/GenericStatement.lean)
-
--- NewEigenvalues (note HigherMoment/NewEigenvalues/note/main.tex; statements in NewEigenvalues/*/Statement.lean)
-
 -- StrongDesign (notes SecondMoment/StrongDesign/note/*.md; statements in Statement.lean, DepthStatement.lean, UnifiedStatement.lean, RandomEdgeStatement.lean, RandomStrongStatement.lean, StrongStatement.lean, WallStatement.lean, BlockFreeStatement.lean, TheoremVStatement.lean, LightconeStatement.lean, GridDStatement.lean)
 #print axioms StrongDesign.theorem1Mixed
 #print axioms StrongDesign.theorem1Same
@@ -893,7 +859,8 @@ carry a `#print axioms` line in its own file, plus the PcgLean headline theorems
 #print axioms StrongKDesign.period_isGSweep
 #print axioms StrongKDesign.hasWindows_brickwork_gSweep
 #print axioms StrongKDesign.middleBrickwork_of_middleGSweep
--- StrongKDesign, large q (TEX Thm 11; statements in StrongKDesign/LargeQStatement.lean, Imported result 5 is the hypothesis LargeQSandwich)
+-- StrongKDesign/LargeQAdaptive.lean (adaptive step for large q; TEX Thm 11 and its hypothesis LargeQSandwich are in
+-- Misc/StrongKDesign/LargeQStatement.lean)
 #print axioms StrongKDesign.tv_le_of_lower
 #print axioms StrongKDesign.foldl_rep
 #print axioms StrongKDesign.avg_rep
@@ -995,7 +962,7 @@ carry a `#print axioms` line in its own file, plus the PcgLean headline theorems
 #print axioms StrongKDesign.regionCE_glue_cpLe_two_sided
 #print axioms StrongKDesign.haarCE_eq_regionCE_univ
 #print axioms StrongKDesign.gluingError_le_midTmin
--- Wave 4: StrongKDesign/Middle/Cor45.lean (Eisert Cor 4.5 on matrices)
+-- Wave 4: StrongKDesign/Brickwork/Middle/Cor45.lean (Eisert Cor 4.5 on matrices)
 #print axioms StrongKDesign.regionCE_eq_blockTwirl
 #print axioms StrongKDesign.Drel_blockTwirl_le_index
 #print axioms StrongKDesign.sum_blocks_le_two_mul
@@ -1017,7 +984,7 @@ carry a `#print axioms` line in its own file, plus the PcgLean headline theorems
 #print axioms StrongKDesign.pinch_chanList
 #print axioms StrongKDesign.Drel_pinch_le_binEntropy_of_block
 #print axioms StrongKDesign.Drel_haarCE_le_block_add_binEntropy
--- Wave 4: StrongKDesign/Middle/PathGapSanity.lean, NoOS.lean
+-- Wave 4: StrongKDesign/Middle/PathGapSanity.lean
 #print axioms StrongKDesign.pathGapGe_zero
 #print axioms StrongKDesign.PathGapGe.le_one
 #print axioms StrongKDesign.PathGapGe.mono
@@ -1028,8 +995,7 @@ carry a `#print axioms` line in its own file, plus the PcgLean headline theorems
 #print axioms StrongKDesign.le_pathGap
 #print axioms StrongKDesign.pathGapGe_iff_le_pathGap
 #print axioms StrongKDesign.pathGap_zero_right
--- Wave 4: StrongKDesign/Middle/SectorInduction.lean, BrickworkFree.lean (Eisert §6, P12, headline;
--- since wave 5, brickworkK*_free have no MixedInputs hypothesis: only 0 < Δ and PathGapGe q k Δ)
+-- Wave 4: StrongKDesign/Middle/SectorInduction.lean, StrongKDesign/LadderLemmas.lean (Eisert §6)
 #print axioms StrongKDesign.Drel_chanList_le_weight
 #print axioms StrongKDesign.Drel_pinch_chanList_le
 #print axioms StrongKDesign.kTheta_pos
@@ -1055,10 +1021,10 @@ carry a `#print axioms` line in its own file, plus the PcgLean headline theorems
 #print axioms StrongKDesign.coh_const_le
 #print axioms StrongKDesign.coh_weight_le_traj
 #print axioms StrongKDesign.pairDominated_localPairProj
--- Wave 5: StrongKDesign/Middle/MixedDischarge.lean, BrickworkFree.lean (MixedInputs discharged; headline)
+-- Wave 5: StrongKDesign/Middle/MixedDischarge.lean
 #print axioms StrongKDesign.two_mul_etaMid_le_eta2
 
--- StrongKDesign/Tools (machinery of the strong k-design proof; moved from the core on 2026-12-03)
+-- StrongKDesign/Tools (machinery of the strong k-design proof)
 -- Tools/GapSlices.lean
 #print axioms StrongKDesign.sum_trace_sliceMap
 #print axioms StrongKDesign.hsGap_of_slices
@@ -1070,7 +1036,7 @@ carry a `#print axioms` line in its own file, plus the PcgLean headline theorems
 #print axioms StrongKDesign.Drel_sweep_last_le_of_later
 #print axioms StrongKDesign.sum_Drel_sweep_le_of_overlap
 #print axioms StrongKDesign.sum_Drel_sweep_le_vnEntropy_of_overlap
--- Tools/SweepProductionJS.lean
+-- Middle/IndepGlue.lean
 #print axioms StrongKDesign.latConjCE_univ_latConjCE
 -- Tools/MixedPairing.lean
 #print axioms StrongKDesign.posSemidef_pairSum_sub_pairKerCompl
@@ -1093,17 +1059,16 @@ carry a `#print axioms` line in its own file, plus the PcgLean headline theorems
 #print axioms StrongKDesign.Drel_mixedCE_indepCE_le
 #print axioms StrongKDesign.Drel_mixedCE_indepCE_le'
 
--- StrongKDesign/MiddleArbFree.lean (middle theorem for arbitrary g-sweeps, Notes/plans/ARB_BRIEF.md)
+-- StrongKDesign/Middle/{VPathExists, ArbBlock, ArbGluing, ArbCoherence, ArbQSector}.lean (arbitrary g-sweeps,
+-- Notes/plans/ARB_BRIEF.md)
 #print axioms StrongKDesign.vPath_exists
 #print axioms StrongKDesign.sum_Drel_vEdge_le
 #print axioms StrongKDesign.Drel_latIndepCE_le_sum_blocksV
 #print axioms StrongKDesign.cohLeR_arb
 #print axioms StrongKDesign.qsecLe_arb
 
--- StrongKDesign general architectures (statements in StrongKDesign/ArbGapStatement.lean)
-
--- StrongKDesign routed middle count NarbR (Lemma 3.1 routing; Notes/plans/NARB_LEMMA31_PLAN.md; statements in
--- MiddleArbRouteStatement.lean)
+-- StrongKDesign routed comparison of virtual pairs with gates (Lemma 3.1 routing; Notes/plans/NARB_LEMMA31_PLAN.md;
+-- the rate arbA0R is defined in MiddleArbRouteStatement.lean)
 #print axioms StrongKDesign.embedGate_swap_conj
 #print axioms StrongKDesign.gateCE_permEdge
 #print axioms StrongKDesign.sqrt_qjs_gateCE_route
@@ -1152,42 +1117,36 @@ carry a `#print axioms` line in its own file, plus the PcgLean headline theorems
 #print axioms StrongKDesign.exists_connected_cost_le
 #print axioms StrongKDesign.treePackingE_of_cutBound
 
--- StrongKDesign/RandomLayer (all-to-all random circuits, Notes/plans/RANDOM_BRIEF.md)
-
--- StrongKDesign/Annealed (all-to-all random circuits, annealed route, Notes/plans/ANNEALED_BRIEF.md)
-
--- StrongKDesign/Witness (all-to-all random circuits, single logarithm in n; witness pinching)
+-- StrongKDesign/Witness/IndepPath.lean (gluing of the independent twirl along a virtual order)
 #print axioms StrongKDesign.indepF_glue
 
--- StrongKDesign expanders and K_n in single-log depth (Notes/plans/EXPANDER_LOGDEPTH_PLAN.md)
+-- StrongKDesign/BlockMiddle/LocalTv.lean (Notes/plans/EXPANDER_LOGDEPTH_PLAN.md)
 #print axioms StrongKDesign.localApprox_sweeps
 
--- StrongKDesign expanders, one logarithm in n, arbitrary window schedules (cells; statements in
--- Architectures/Expander/ExpanderSingleLogStatement.lean)
+-- StrongKDesign/Graph/Cells/CellTwirl.lean (cells of an order)
 #print axioms StrongKDesign.latIndepCE_latPair
 
--- StrongKDesign random edges of an expander, one logarithm in n (statement in
--- Architectures/Expander/RandomEdgeExpanderStatement.lean)
+-- StrongKDesign/RandomEdge/Exp (random edges of a graph: edge law, cuts, recursion over the number of queries)
 #print axioms StrongKDesign.sum_reW_mul
 #print axioms StrongKDesign.reChat_cut_le
 #print axioms StrongKDesign.iidLevelW
 #print axioms StrongKDesign.sErrLe_iidLawW_of_blocks
 
--- StrongKDesign random edges of any connected graph (statements in RandomEdgeGraphStatement.lean)
+-- StrongKDesign/RandomEdge/Exp/IidK2W.lean (2-design count for random edges at bounded degree)
 #print axioms StrongKDesign.k2_iidLawW_deg
 
--- StrongKDesign random edges of any connected graph, single-log middle (statements in RandomEdgeSingleStatement.lean)
+-- StrongKDesign random edges of any connected graph, single-log middle (constants in RandomEdge/SingleStatement.lean)
 #print axioms StrongKDesign.SetChain.setChain_decay
 #print axioms StrongKDesign.Drel_regionCE_le_connOn
 #print axioms StrongKDesign.Drel_latIndepCE_le_connOn
 
--- StrongKDesign random edges of a c-edge-connected graph (statements in RandomEdgeCutStatement.lean)
+-- StrongKDesign random edges of a c-edge-connected graph (constants in RandomEdge/CutStatement.lean)
 #print axioms StrongKDesign.SetChain.setChain_decay_cut
 #print axioms StrongKDesign.graphPacking_rcSigma
 #print axioms StrongKDesign.secLeW_ordinary_cut
 
--- StrongKDesign matched reduction from k to 2 for random edges (statements in MatchedStatement.lean, MatchedConstStatement.lean,
--- MatchedExpanderStatement.lean, MatchedLogStatement.lean)
+-- StrongKDesign matched reduction from k to 2 for random edges (statement in
+-- RandomEdge/MatchedLog/Statement.lean)
 #print axioms StrongKDesign.iidLawW_reW_top
 #print axioms StrongKDesign.randomEdgeMatchedLogConst
 #print axioms StrongKDesign.parErrLe_iidLawW_add_mul
@@ -1216,7 +1175,6 @@ carry a `#print axioms` line in its own file, plus the PcgLean headline theorems
 #print axioms StrongKDesign.randomEdgeMatchedErrDivN
 #print axioms StrongKDesign.randomEdgeMatchedErrDivNConst
 
-
 -- StrongKDesign path gap: positivity (StrongKDesign/Middle/PathGapPos.lean)
 #print axioms StrongKDesign.regTwirlR_overlap
 #print axioms StrongKDesign.regTwirlR_union_fixed
@@ -1229,11 +1187,6 @@ carry a `#print axioms` line in its own file, plus the PcgLean headline theorems
 #print axioms StrongKDesign.pathGapGe_value
 #print axioms StrongKDesign.exists_pathGapGe
 
--- StrongKDesign gate counts for random edges of a graph (statements in Architectures/RandomEdges/DepthStatement.lean and
--- MatchedExpanderStatement.lean)
-
--- StrongKDesign consecutive sweeps of any connected graph (statements in StrongKDesign/SweepStatement.lean and
--- Architectures/Sweeps/SweepRowsStatement.lean)
 -- StrongKDesign weak relative-error k-designs on every architecture (statements in StrongKDesign/RelDesignStatement.lean)
 #print axioms StrongKDesign.relKDesign
 #print axioms StrongKDesign.relKDesignAdaptive

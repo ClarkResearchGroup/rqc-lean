@@ -11,7 +11,7 @@ import Misc.StrongKDesign.MiddleConstStatement
 /-!
 # Lemma 5.2 for the local pairing projections of the region bridge: superseded part
 
-Declarations moved from `Designs/Lift/StrongKDesign/Middle/Lemma52Bridge.lean`; what the main line still uses is there.
+The part of `Designs/Lift/StrongKDesign/Middle/Lemma52Bridge.lean` that the main line does not use.
 
 ## Main declarations
 

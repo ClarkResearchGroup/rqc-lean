@@ -8,7 +8,7 @@ import Misc.StrongKDesign.Middle.QSector
 /-!
 # Gluing of the independent twirl (the hypothesis `IndepGlue` of Prop 5.4): superseded part
 
-Declarations moved from `Designs/Lift/StrongKDesign/Middle/IndepGlue.lean`; what the main line still uses is there.
+The part of `Designs/Lift/StrongKDesign/Middle/IndepGlue.lean` that the main line does not use.
 
 ## Main declarations
 

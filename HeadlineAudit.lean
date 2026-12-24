@@ -4,6 +4,7 @@ import EntropyRates
 import Noisy
 import PathGap
 import StrongKDesign.ArbGapPinchFree
+import StrongKDesign.SweepSharp.Headline
 import StrongKDesign.Middle.PathGapValue
 import StrongKDesign.RandomEdge.LogLog.Main
 import StrongKDesign.RandomEdge.MatchedLog.ErrDivN
@@ -16,7 +17,7 @@ A selection of headline theorems of the main-line projects with their axioms,
 and the statements of some of them.  `theorem4` is proved in `EntropyRates`, hence the import.  Every
 `#print axioms` line must read `[propext, Classical.choice, Quot.sound]`.  The Statement files fix the statements
 (they are the audit surface; the `example` lines check that the `StrongKDesign` proofs prove the Props of their
-Statement files).  Headline theorems that moved to `Misc/` are audited in `MiscAudit.lean`.
+Statement files).  Headline theorems in `Misc/` are audited in `MiscAudit.lean`.
 
 This file is a non-default target (`lake build HeadlineAudit`).  To compare against the recorded output, run
 `lake env lean HeadlineAudit.lean > /tmp/headline.txt` after a build and `diff HeadlineAudit.expected /tmp/headline.txt`;

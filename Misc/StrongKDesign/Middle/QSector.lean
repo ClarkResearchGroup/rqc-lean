@@ -10,7 +10,7 @@ import Misc.StrongKDesign.MiddleConstStatement
 /-!
 # Eisert's Proposition 5.4: convergence of a mixed sector with small pairing weight: superseded part
 
-Declarations moved from `Designs/Lift/StrongKDesign/Middle/QSector.lean`; what the main line still uses is there.
+The part of `Designs/Lift/StrongKDesign/Middle/QSector.lean` that the main line does not use.
 
 ## Main declarations
 

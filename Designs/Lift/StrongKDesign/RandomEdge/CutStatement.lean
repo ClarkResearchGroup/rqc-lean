@@ -19,8 +19,8 @@ headline statements that use them are in `Misc/Architectures/RandomEdges/RandomE
 * `rcNQ n q k E c Δ θ = ⌈2 (E / rcSigma c) rsMuInv log (2 rsZ0 / midTmin k θ)⌉₊`: gates for the `Q` sectors. It is
   `rsNQ` (`StrongKDesign/RandomEdge/SingleStatement.lean`) with the number of edges `E` replaced by
   `E / rcSigma c`, of order `(E/c) k² rsM² Δ⁻² log (n k/(θ Δ))`.
-* `rcAord q k E c Δ = randTreeC q k Δ · E / rcSigma c`: the per-gate rate of the ordinary sectors, `reAord` with `E`
-  replaced by `E / rcSigma c`.
+* `rcAord q k E c Δ = randTreeC q k Δ · E / rcSigma c`: the per-gate rate of the ordinary sectors. It is `reAord`
+  (`Misc/StrongKDesign/RandomEdge/ExpanderStatement.lean`) with `E` replaced by `E / rcSigma c`.
 -/
 
 noncomputable section

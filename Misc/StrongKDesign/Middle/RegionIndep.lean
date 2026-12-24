@@ -11,7 +11,7 @@ import Misc.StrongKDesign.MiddleConstStatement
 /-!
 # The independent twirl of the region bridge: superseded part
 
-Declarations moved from `Designs/Lift/StrongKDesign/Middle/RegionIndep.lean`; what the main line still uses is there.
+The part of `Designs/Lift/StrongKDesign/Middle/RegionIndep.lean` that the main line does not use.
 
 ## Main declarations
 

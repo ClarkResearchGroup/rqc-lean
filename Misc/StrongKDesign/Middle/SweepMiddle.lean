@@ -17,7 +17,7 @@ import Misc.StrongKDesign.SweepStatement
 /-!
 # Strong `k`-designs from consecutive sweeps of any connected graph: superseded part
 
-Declarations moved from `Designs/Lift/StrongKDesign/Middle/SweepMiddle.lean`; what the main line still uses is there.
+The part of `Designs/Lift/StrongKDesign/Middle/SweepMiddle.lean` that the main line does not use.
 
 ## Main declarations
 

@@ -6,7 +6,7 @@ import StrongKDesign.Tools.BellDefect.SweepWindow
 /-!
 # Block costs against the entropy production of one graph sweep: superseded part
 
-Declarations moved from `Designs/Lift/StrongKDesign/SweepSharp/LocalSweep.lean`; what the main line still uses is there.
+The part of `Designs/Lift/StrongKDesign/SweepSharp/LocalSweep.lean` that the main line does not use.
 
 ## Main declarations
 

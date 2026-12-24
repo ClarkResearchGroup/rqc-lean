@@ -12,7 +12,7 @@ import Misc.StrongKDesign.MiddleConstStatement
 /-!
 # Discharging `MixedInputs` under the path gap: superseded part
 
-Declarations moved from `Designs/Lift/StrongKDesign/Middle/MixedDischarge.lean`; what the main line still uses is there.
+The part of `Designs/Lift/StrongKDesign/Middle/MixedDischarge.lean` that the main line does not use.
 
 ## Main declarations
 

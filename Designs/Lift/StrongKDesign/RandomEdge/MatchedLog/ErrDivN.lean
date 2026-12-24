@@ -6,7 +6,7 @@ import StrongKDesign.RandomEdge.MatchedLog.Main
 # Matched reduction from a 2-design of error `θ/n`, with a constant factor: proofs
 
 `G` is a connected graph with `E` edges and edge connectivity `c`. A strong 2-design of error `δ ≤ 1/4` needs
-`T₂ ≥ (1/24) (E/c) log (1/δ)` gates. For `δ ≤ 1/n` this absorbs the term `(E/c) log n` of `RandomEdgeMatchedLog`.
+`T₂ ≥ (1/24) (E/c) log (1/δ)` gates. For `δ ≤ 1/n` this absorbs the term `(E/c) log n` of `RandomEdgeMatchedLogConst`.
 
 ## Main results
 

@@ -9,7 +9,7 @@ import Misc.StrongKDesign.Tools.SweepProductionJS
 /-!
 # Entropy produced by a brickwork sweep (Eisert Lemma 4.2 on brickwork, Jensen–Shannon route): superseded part
 
-Declarations moved from `Designs/Lift/StrongKDesign/Middle/SweepBrickwork.lean`; what the main line still uses is there.
+The part of `Designs/Lift/StrongKDesign/Middle/SweepBrickwork.lean` that the main line does not use.
 
 ## Main declarations
 

@@ -18,15 +18,13 @@ both sides. No path-gap hypothesis is needed (`pathGap_pos`).
 ## Main statements
 
 * `IsMinCut G c`: the smallest cut of `G` has `c` edges.
-* `RandomEdgeMatchedLog`: if `T₂` gates have strong 2-error at most `θ ≤ 1/4`, then every
-  `T ≥ C (T₂ + (E/c) log n)` has strong `k`-error at most `θ`, with a constant `C` that depends on `q` and `k` only.
-  `C` is chosen after `q, k` and before `n, c, θ, G, T₂, T`, so it cannot depend on the latter.
-* `RandomEdgeMatchedLogConst`: the same with the explicit constant `matchedLogC q k` of
-  `StrongKDesign/RandomEdge/MatchedLog/ConstStatement.lean`.
+* `RandomEdgeMatchedLogConst`: if `T₂` gates have strong 2-error at most `θ ≤ 1/4`, then every
+  `T ≥ matchedLogC q k · (T₂ + (E/c) log n)` has strong `k`-error at most `θ`. The constant `matchedLogC q k` is
+  defined in `StrongKDesign/RandomEdge/MatchedLog/ConstStatement.lean`.
 
-`RandomEdgeMatchedLogConst` is proved in `StrongKDesign/RandomEdge/MatchedLog/Main.lean`, and `RandomEdgeMatchedLog` is
-deduced from it in `Misc/StrongKDesign/RandomEdge/MatchedLog/Main.lean`. For graphs of bounded degree see
-`RandomEdgeMatchedDegAnyConstCasc` (`StrongKDesign/RandomEdge/MatchedLog/CascStatement.lean`).
+The proof is in `StrongKDesign/RandomEdge/MatchedLog/Main.lean`. The version with an existential constant,
+`RandomEdgeMatchedLog`, is in `Misc/StrongKDesign/RandomEdge/MatchedLog/Statement.lean`. For graphs of bounded degree
+see `RandomEdgeMatchedDegAnyConstCasc` (`StrongKDesign/RandomEdge/MatchedLog/CascStatement.lean`).
 -/
 
 noncomputable section

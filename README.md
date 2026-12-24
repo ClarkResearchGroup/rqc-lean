@@ -43,7 +43,12 @@ For a connected graph G on n sites, further strong 2-design counts are in `Stron
 
 ## k-designs for k ≥ 3
 
-A strong k-design is indistinguishable from Haar by any adaptive experiment with k queries, each to U, Uᵀ, U† or Ū. For most of the theorems below the circuit is cut into two halves. Each half contains a 2-design and a middle part, and `cascadeLift` joins the halves, so the 2-design cost enters twice, whatever k is. The two exceptions are `randomEdgeMatchedLogLog` and `randomEdgeMatchedErrDivNConst`, which use k − 1 strong 2-designs with k − 2 middle parts between them; this enters only their constants C(q, k).
+A strong k-design is indistinguishable from Haar by any adaptive experiment with k queries, each to U, Uᵀ, U† or Ū. For
+most of the theorems below the circuit is cut into two halves. Each half contains a 2-design and a middle part, and
+`cascadeLift` joins the halves. For fixed circuits the 2-design cost enters twice, whatever k is; for random edges the
+2-design count T₂ is multiplied by a constant that depends on q and k. The two exceptions to this construction are
+`randomEdgeMatchedLogLog` and `randomEdgeMatchedErrDivNConst`, which use k − 1 strong 2-designs with k − 2 middle parts
+between them; this enters only their constants C(q, k).
 
 Counts are for fixed q, k and ε unless ε appears. In the table below, except for `randomEdgeMatchedLogLog`, the constants are explicit functions of q, k (and of D or g where these appear) and `pathGap q k`, the spectral gap of the k-copy Hamiltonian on a path, uniform in its length. For q ≥ 2 and k ≥ 2 it is exactly (q−1)²/(q²+1), which is 1/5 for qubits (`pathGap_eq`). None of the theorems named here has a hypothesis on it.
 

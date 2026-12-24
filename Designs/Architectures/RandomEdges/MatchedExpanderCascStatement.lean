@@ -4,17 +4,22 @@ import Architectures.RandomEdges.DepthStatement
 /-!
 # Matched reduction on expanders through the cascade lift: statements
 
-This file imports only Mathlib (through the Statement files it imports) and is part of the audit surface. The model is
-that of `Architectures/RandomEdges/MatchedExpanderStatement.lean`; `mlMidCK` is defined in
-`StrongKDesign/RandomEdge/MatchedLog/CascStatement.lean` and `exSeedC` in
+This file imports only Mathlib (through the Statement files it imports) and is part of the audit surface. `mlMidCK` is
+defined in `StrongKDesign/RandomEdge/MatchedLog/CascStatement.lean` and `exSeedC` in
 `Architectures/RandomEdges/DepthStatement.lean`.
 
-The statements are those of `Architectures/RandomEdges/MatchedExpanderStatement.lean` with explicit constants, with
-`k ≥ 2` instead of `k ≥ 3`, and with the strong 2-error `1/4` of `T₂` weakened to the parallel error `1/4` in every
-sector `p + p' ≤ 2` (`AFwdLe`), which is all that the lower bounds `me_lower` and `mc_lower` on `T₂` use. The proofs
-use `RandomEdgeStrongTime` (`StrongKDesign/RandomEdge/CascadeStatement.lean`): forward `k`-error `1/4` after `T₁`
-gates gives strong `k`-error `θ` after `2 max(1, ⌈2 log₂ ((4k + 2)/θ)⌉) T₁ ≤ strongRepCascC k · log (1/θ) · T₁`
-gates.
+## The model
+
+`G` is a graph on `n` sites, and each of `T` gates is an independent Haar gate on `U(q²)` acting on an ordered pair of
+adjacent sites drawn uniformly (`iidLawW n q (reW G) T`). `G` has maximum degree at most `d` and edge expansion at least
+`h`, with `d ≤ A h`. Errors are in the half norm.
+
+The statements are `RandomEdgeMatchedExpanderEx` and `RandomEdgeMatchedAllToAllEx`
+(`Misc/Architectures/RandomEdges/MatchedExpanderStatement.lean`) with explicit constants, with `k ≥ 2` instead of
+`k ≥ 3`, and with the strong 2-error `1/4` of `T₂` weakened to the parallel error `1/4` in every sector `p + p' ≤ 2`
+(`AFwdLe`), which is all that the lower bounds `me_lower` and `mc_lower` on `T₂` use. The proofs use
+`RandomEdgeStrongTime` (`StrongKDesign/RandomEdge/CascadeStatement.lean`): forward `k`-error `1/4` after `T₁` gates
+gives strong `k`-error `θ` after `2 max(1, ⌈2 log₂ ((4k + 2)/θ)⌉) T₁ ≤ strongRepCascC k · log (1/θ) · T₁` gates.
 
 ## Main definitions
 

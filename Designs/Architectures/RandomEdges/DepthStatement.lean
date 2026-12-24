@@ -4,7 +4,7 @@ import StrongKDesign.RandomEdge.MatchedLog.ConstStatement
 import StrongKDesign.RandomEdge.WeakStatement
 
 /-!
-# Strong `k`-designs from random edges of a graph: gate counts, statements
+# Strong `k`-designs from random edges of a graph: definitions for the gate counts
 
 This file imports only Mathlib (through the Statement files it imports) and is part of the audit surface.
 
@@ -15,12 +15,13 @@ an ordered pair of adjacent sites drawn uniformly (`iidLawW n q (reW G) T`). Edg
 (`EdgeExpansionGe G h`) means that every set `A` of at most `n/2` sites has at least `h |A|` edges leaving it. Errors
 are strong additive errors in the half norm (`SErrLe`).
 
-## Main statements
+## Main definitions
 
+* `starGraph c`: the star with centre `c`.
+* `exSeedC q`: the factor of the strong 2-design count.
 
-
-In the first five statements the constant `C` is existential. It is chosen after `q` and `k` and before every other
-variable, so it depends on `q` and `k` only. All statements hold for every `n ≥ 2` and have no path-gap hypothesis.
+The gate counts are stated in `Architectures/RandomEdges/DepthCascStatement.lean`. The versions with existential
+constants are in `Misc/Architectures/RandomEdges/DepthStatement.lean`.
 -/
 
 noncomputable section

@@ -5,8 +5,7 @@ import Misc.Architectures.RandomEdges.DepthStatement
 /-!
 # Matched strong additive reduction from `k` to `2` on expanders and the complete graph: statements
 
-This file imports only Mathlib (through the Statement files it imports) and is part of the audit surface. The proofs
-are in `Misc/Architectures/RandomEdges/MatchedExpander.lean`.
+The proofs are in `Misc/Architectures/RandomEdges/MatchedExpander.lean`.
 
 ## The model
 
@@ -25,9 +24,10 @@ additive errors in the half norm (`SErrLe`). No path-gap hypothesis is needed (`
 * `RandomEdgeMatchedExpanderConst`: the case of constant accuracy, `T ≥ meF · T₂` gives strong `k`-error at most `1/4`.
 * `RandomEdgeMatchedExpanderSame`: the first statement with the 2-error taken at the same accuracy `θ`.
 * `RandomEdgeMatchedComplete`, `RandomEdgeMatchedCompleteConst`: the first two on the complete graph, `A = 2`.
-
-* `RandomEdgeMatchedExpanderEx`, `RandomEdgeMatchedAllToAllEx`: the first statement, and its case of random pairs (`iidLaw`), with
-  existential constants that depend on `q`, `k` and `A` only.
+* `RandomEdgeMatchedExpanderEx`, `RandomEdgeMatchedAllToAllEx`: the first statement, and its case of random pairs
+  (`iidLaw`), with existential constants that depend on `q`, `k` and `A` only.
+* `RandomEdgeMatchedExpanderExConst`, `RandomEdgeMatchedAllToAllExConst`: the same two with the explicit constants
+  `matchedExpanderC q k A` and `matchedExpanderC q k 2`.
 
 `meF` does not depend on `n`, `d`, `h`, `G` or `θ`.
 
@@ -45,6 +45,7 @@ additive errors in the half norm (`SErrLe`). No path-gap hypothesis is needed (`
 * `meMid`: seed and middle together take at most `meMid (E/h) (log n + 1)` gates.
 * `meF`: `(E/d) (log n + 1) ≤ 202 T₂` (coupon collector and one-site cut) turns this into a multiple of `T₂`. The
   factor `maK k log (1/θ)` counts the repetitions that reach the accuracy the ladder from `2` to `k` needs.
+* `matchedExpanderC`: the constant of the reduction that goes through the forward `k`-error `1/4` (`forwardQuarterC`).
 -/
 
 noncomputable section
@@ -102,7 +103,7 @@ def RandomEdgeMatchedCompleteConst : Prop :=
     SErrLe (iidLawW n q (reW (⊤ : SimpleGraph (Fin n))) T₂) 2 (1 / 4) →
     meF q k (pathGap q k) 2 * T₂ ≤ T → SErrLe (iidLawW n q (reW (⊤ : SimpleGraph (Fin n))) T) k (1 / 4)
 
-/-! ## Moved from `Designs/Architectures/RandomEdges/MatchedExpanderStatement.lean` -/
+/-! ## The reduction through the forward `k`-error `1/4` -/
 
 open StrongDesign
 

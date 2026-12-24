@@ -8,7 +8,7 @@ import Misc.StrongKDesign.SweepStatement
 /-!
 # Two copies on any connected graph: edge boundaries: superseded part
 
-Declarations moved from `Designs/Architectures/Sweeps/ProfileStatement.lean`; what the main line still uses is there.
+The part of `Designs/Architectures/Sweeps/ProfileStatement.lean` that the main line does not use.
 
 ## Main declarations
 

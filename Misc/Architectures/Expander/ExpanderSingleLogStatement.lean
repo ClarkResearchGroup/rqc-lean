@@ -7,10 +7,10 @@ import Misc.StrongKDesign.Rows.Statement
 
 Notes: `Notes/wip/witness/single_log_expander.md` (with its referee report and `errata.md`), `mixed_constant.md`
 (Theorem M and its lemmas) and `expander_theorem.md` (Theorem B); the Lean form of the argument is section 2 of
-`Notes/wip/witness/expander_blueprint.md`. This file imports only Mathlib (through the Statement file
-`StrongKDesign/ExpanderSingleLogStatement.lean`, which defines graph windows `GraphWin` and the `sle*` constants, and
-those it imports) and is part of the audit surface. The proofs are in
-`Architectures/Expander/ExpanderSingleLogFree.lean`.
+`Notes/wip/witness/expander_blueprint.md`. Graph windows `GraphWin` are defined in
+`Designs/Lift/StrongKDesign/Graph/ExpanderSingleLogStatement.lean`, the `sle*` constants in
+`Misc/StrongKDesign/Graph/ExpanderSingleLogStatement.lean`. The proofs are in
+`Misc/Architectures/Expander/ExpanderSingleLogFree.lean`.
 
 A schedule is counted in disjoint consecutive graph windows (`HasWindows`), extra gates allowed before, between and
 after them. Every gate is an independent Haar gate on `U(q²)`; errors are in the half norm (`SErrLe`). No path-gap

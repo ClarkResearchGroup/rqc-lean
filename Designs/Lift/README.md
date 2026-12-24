@@ -95,8 +95,9 @@ The merging inequality and the iteration are due to Li (arXiv:2612.28380), who t
 
 ## Other parts
 
-`WeakLower/` (depth of order `log n` is necessary for weak designs), `LargeQ*` (large local dimension, conditional on `LargeQSandwich`; proof in `Misc/StrongKDesign/`), `Rows/`
-(definitions for blocks with a given expansion).
+`WeakLower/` (depth of order `log n` is necessary for weak designs), `LargeQ*` (Choi matrices of `t`-fold twirls and the
+step from a bound on them to adaptive experiments; the theorems for large local dimension, conditional on
+`LargeQSandwich`, are in `Misc/StrongKDesign/LargeQ*`), `Rows/` (definitions for blocks with a given expansion).
 
 ## Cost `k log(2k)`: sweeps, designed schedules, random matchings
 

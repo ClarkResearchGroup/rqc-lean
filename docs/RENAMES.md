@@ -829,8 +829,9 @@ Moved as a whole to `Misc.<old module>`:
 - `StrongKDesign.Witness.Avg`
 - `StrongKDesign.Witness.QSector`
 - `StrongKDesign.Witness.Static`
-- `Architectures.RandomEdges.MatchedExpander` (the main-line module of that name now has the version with an unspecified constant)
-- `Architectures.RandomEdges.MatchedExpanderStatement` (the main-line module of that name now has the version with an unspecified constant)
+- `Architectures.RandomEdges.MatchedExpander` (the main-line module of that name has the lower bound `me_lower` and the
+  assembly `me_assemble`)
+- `Architectures.RandomEdges.MatchedExpanderStatement`
 
 Split: the part used only by superseded results is in `Misc.<old module>`:
 

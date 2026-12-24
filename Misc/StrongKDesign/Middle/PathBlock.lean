@@ -6,7 +6,7 @@ import Misc.StrongKDesign.Brickwork.Middle.Snake
 /-!
 # Entropy factorisation inside a path block (Eisert Lemma 4.3): superseded part
 
-Declarations moved from `Designs/Lift/StrongKDesign/Middle/PathBlock.lean`; what the main line still uses is there.
+The part of `Designs/Lift/StrongKDesign/Middle/PathBlock.lean` that the main line does not use.
 
 ## Main declarations
 

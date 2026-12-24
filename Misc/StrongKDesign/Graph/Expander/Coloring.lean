@@ -4,7 +4,7 @@ import StrongKDesign.Hyp
 /-!
 # Greedy edge colouring of a bounded-degree graph into matching layers: superseded part
 
-Declarations moved from `Designs/Lift/StrongKDesign/Graph/Expander/Coloring.lean`; what the main line still uses is there.
+The part of `Designs/Lift/StrongKDesign/Graph/Expander/Coloring.lean` that the main line does not use.
 
 ## Main declarations
 

@@ -9,7 +9,7 @@ import Misc.StrongKDesign.MiddleConstStatement
 /-!
 # The region bridge: the region twirl as a mixed twirl: superseded part
 
-Declarations moved from `Designs/Lift/StrongKDesign/Middle/RegionBridge.lean`; what the main line still uses is there.
+The part of `Designs/Lift/StrongKDesign/Middle/RegionBridge.lean` that the main line does not use.
 
 ## Main declarations
 

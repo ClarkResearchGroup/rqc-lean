@@ -8,16 +8,20 @@ import Misc.StrongDesign.RandomEdge.TheoremU
 /-!
 # Quenched strong 2-designs for blocks of uniformly random pairs
 
-The part of `Designs/Architectures/AllToAll/RandomLayer/QuenchedK2.lean` that the main line does not use.
-
 The `L` blocks of the all-to-all strong `k`-design need, for each fixed schedule `S` of a block, the bounds
-`s_2(ν_S) ≤ ε₂` and `m(ν_S) ≤ ε_m` (the `L`-block hypotheses of `ArbBlocksK`). The main-line file proves them for every
-schedule of a "good" set. This file bounds the weight of the bad set under i.i.d. uniform ordered pairs
+`s_2(ν_S) ≤ ε₂` and `m(ν_S) ≤ ε_m` (the `L`-block hypotheses of `ArbBlocksK`). `k2_of_goodL` proves them for every
+schedule of a "good" set: the voter bounds `∑_y α_y(S)` and `∑_y α_y(S^rev)` are at most `ε`, and `S` contains at least
+`sameTypeCount n q ε` windows. The file also bounds the weight of the bad set under i.i.d. uniform ordered pairs
 `w ≡ 1/(n(n − 1))`: the proof of `theoremUSparsestTau` at `ĉ = 2/(n(n − 1))` (`cutW_uniform`), stopped before the
 averaging over experiments, bounds `∑_y ᾱ_y(T)`, and Markov's inequality (`markov_alpha_schedFor`) does the rest.
 
 ## Main results
 
+* `measErrLe_of_goodL`: a good schedule has measurable error at most `ε`.
+* `k2_of_measErrLe`, **`k2_of_goodL`**: `s_2(ν_S) ≤ ε₂` and `m(ν_S) ≤ ε_m` for `ε ≤ ε₂`, `ε ≤ ε_m`, from the measurable
+  error and for a good schedule.
+* `markov_alpha_schedFor`: for any nonnegative edge weights, if `∑_y ᾱ_y(T) ≤ δ`, the weight of the schedules with
+  `∑_y α_y(schedFor Q₂ S) > ε` is at most `δ/ε`.
 * `sum_abar_uniform_le`: `T ≥ randMixedTime n q (2/(n(n − 1))) δ` gives `∑_y ᾱ_y(T) ≤ δ` for uniform pairs.
 * `markov_alpha`, `markov_alpha_rev`, `markov_alpha_either`: if `∑_y ᾱ_y(T) ≤ δ`, the weight of the schedules with
   `∑_y α_y(S) > ε` (resp. `S^rev`, resp. either) is at most `δ/ε` (resp. `δ/ε`, `2δ/ε`).
@@ -154,7 +158,7 @@ theorem sum_abar_uniform_le (hq : 2 ≤ q) (hn : 2 ≤ n) {w : Edge n → ℝ}
     _ = (n : ℝ) * ((n : ℝ) ^ 2 * (1 : ℝ) ^ (0 : ℕ) * (1 - x') ^ T) := by simp
     _ ≤ δ := tail_le hn0 hn0 one_pos 0 hx0 hx1 hδ T hT'
 
-/-! ## Markov's inequality for the quenched voter bound -/
+/-! ## Markov's inequality for uniform pairs -/
 
 /-- Markov's inequality for `∑_y α_y(S)` under i.i.d. uniform pairs. -/
 theorem markov_alpha {w : Edge n → ℝ} (hw : w = fun _ => 1 / ((n : ℝ) * (n - 1))) (T : ℕ) {ε δ : ℝ}

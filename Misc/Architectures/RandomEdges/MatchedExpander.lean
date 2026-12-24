@@ -13,9 +13,8 @@ import Misc.Architectures.RandomEdges.DepthStatement
 /-!
 # Matched strong additive reduction on expanders and the complete graph: proofs
 
-Proofs of the propositions of `Misc/Architectures/RandomEdges/MatchedExpanderStatement.lean` and of
-`Designs/Architectures/RandomEdges/MatchedExpanderStatement.lean`. `E` is the number of edges, `h` the edge expansion,
-`d` the maximum degree, `d ≤ A h`.
+Proofs of the propositions of `Misc/Architectures/RandomEdges/MatchedExpanderStatement.lean`. `E` is the number of
+edges, `h` the edge expansion, `d` the maximum degree, `d ≤ A h`.
 
 * **Edge connectivity.** A set of sites or its complement has at most `n/2` sites, so every cut has at least `h`
   edges (`me_le_cut`), and the edge connectivity `c` is at least `h`. In particular `G` is connected.

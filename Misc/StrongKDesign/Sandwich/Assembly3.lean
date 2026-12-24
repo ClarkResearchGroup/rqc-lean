@@ -6,7 +6,7 @@ import StrongKDesign.Sandwich.Assembly2
 /-!
 # Assembly of the sandwiching bound, part (ii), and `OneSidedSandwich` (Eisert notes, §3.3): superseded part
 
-Declarations moved from `Designs/Lift/StrongKDesign/Sandwich/Assembly3.lean`; what the main line still uses is there.
+The part of `Designs/Lift/StrongKDesign/Sandwich/Assembly3.lean` that the main line does not use.
 
 ## Main declarations
 

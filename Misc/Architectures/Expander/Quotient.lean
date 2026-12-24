@@ -7,7 +7,7 @@ import Misc.StrongKDesign.Graph.Expander.Sweep
 /-!
 # The quotient graph of a tiling and its component counts: superseded part
 
-Declarations moved from `Designs/Architectures/Expander/Quotient.lean`; what the main line still uses is there.
+The part of `Designs/Architectures/Expander/Quotient.lean` that the main line does not use.
 
 ## Main declarations
 

@@ -4,11 +4,11 @@ import StrongKDesign.Middle.MixedDischarge
 /-!
 # Eisert's Proposition 5.4 along a sequence of `g`-sweeps
 
-Brief `Notes/plans/ARB_BRIEF.md`, track T4. The `v`-version of `StrongKDesign/Middle/QSector.lean`,
-`RegionIndep.lean` (Prop 5.4 with the gluing discharged) and `MixedDischarge.lean` (the density step), for a
-sequence of `g`-sweeps `S` with arbitrary extra gates after each window. Each window `B = S.win s` brings its own
-virtual order `v_s` (from the per-window hypothesis `WinBlk`), and the static inequality (5.17) is applied at the
-state after that window with the blocks `blockSitesV v_s ℓ i`, `ℓ = arbEll n q k θ`.
+Brief `Notes/plans/ARB_BRIEF.md`, track T4. Eisert's Proposition 5.4, with the gluing discharged, and the density step,
+for a sequence of `g`-sweeps `S` with arbitrary extra gates after each window. The versions for brickwork are in
+`QSector.lean`, `RegionIndep.lean` and `MixedDischarge.lean` in `Misc/StrongKDesign/Middle/`. Each window `B = S.win s`
+brings its own virtual order `v_s` (from the per-window hypothesis `WinBlk`), and the static inequality (5.17) is
+applied at the state after that window with the blocks `blockSitesV v_s ℓ i`, `ℓ = arbEll n q k θ`.
 
 Write `x_s = D(ρ_s‖E ρ_s)` for the state after `s` windows and `x'_s` for the state after window `s` but before its
 extra gates. Per window, (5.17) and `WinBlk` give `x'_s ≤ 2 a0 (x_s − x'_s) + β_tot` (`a0 = arbA0`), and extra

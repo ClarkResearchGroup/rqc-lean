@@ -13,7 +13,7 @@ import Misc.StrongKDesign.Tools.BellDefect.SweepDecay
 /-!
 # The `Q` sectors along consecutive sweeps of a connected graph: superseded part
 
-Declarations moved from `Designs/Lift/StrongKDesign/Middle/SweepQSector.lean`; what the main line still uses is there.
+The part of `Designs/Lift/StrongKDesign/Middle/SweepQSector.lean` that the main line does not use.
 
 ## Main declarations
 

@@ -5,7 +5,7 @@ import StrongKDesign.Middle.PathGap
 import StrongKDesign.RandomEdge.SingleStatement
 
 /-!
-# Consecutive sweeps of any connected graph: statements
+# Consecutive sweeps of any connected graph: definitions
 
 This file imports only Mathlib (through the Statement files it imports) and is part of the audit surface.
 
@@ -14,25 +14,23 @@ This file imports only Mathlib (through the Statement files it imports) and is p
 * `GraphSweep G g B`: `B` is a `g`-sweep that fires every edge of `G` and has no other gates;
 * `Tiled N Pw B`: `B` is the concatenation of `N` lists of the class `Pw`, with no gates between them.
 
+The sweep parameter `g` bounds the number of gates that share a site with a given gate, so `G` has degree at most
+`g + 1`.
+
+## The input for `k = 2`
+
+* `K2Tiled n q Pw R₂`: `R ≥ R₂ ε'` consecutive sweeps of the class `Pw`, with no other gates, have strong 2-error and
+  mixed `(1,1)` error at most `ε'`.
+
 ## Constants
 
-`q` is the local dimension, `k` the moment order, `g` the sweep parameter, `θ` the half-norm target and `Δ > 0` a
-lower bound on the path gap (`PathGapGe q k Δ`). The constants without `n` in their arguments do not depend on the
-number of sites or on the graph.
+`q` is the local dimension, `k` the moment order, `g` the sweep parameter and `Δ > 0` a lower bound on the path gap
+(`PathGapGe q k Δ`). The constants do not depend on the number of sites or on the graph.
 
 * Block scale: `gsM = max (32 pfW) ⌈log₂ gsP1⌉`; blocks have between `2 gsM` and `9 gsM + 1` sites.
-* Rate: the relative entropy to the global twirl decays by a factor `1 + 1/gsMuInv` per window.
-* Cutoff and seed: `gsL = 2 max ⌈log_q gsY⌉ (5 gsM + 1)`, of order `log (n/θ)`; the seed for the `Q` sectors has
-  `(1,1)` error at most `gsEtaQ = q^{−2 gsL}`.
-* Count: `gsNQ` windows for the `Q` sectors, `gsNord` for the ordinary sectors, `gsN` for all sectors, each of
-  order `log (n/θ)`.
 
-## Statements
-
-The graph `G` is any connected graph. There is no expansion hypothesis, no lower bound on the local dimension beyond
-`q ≥ 2` and no spectral hypothesis (`pathGap q k > 0` is a theorem). The sweep parameter `g` bounds the number of
-gates that share a site with a given gate, so `G` has degree at most `g + 1`. The sweeps follow each other without
-gates in between.
+The other constants (`gsMuInv`, `gsL`, `gsEtaQ`, `gsNQ`, `gsNord`, `gsN`) and the theorems stated with them are in
+`Misc/StrongKDesign/SweepStatement.lean`.
 -/
 
 noncomputable section
@@ -49,7 +47,7 @@ def GraphSweep {n : ℕ} (G : SimpleGraph (Fin n)) (g : ℕ) (B : List (Edge n))
 def Tiled {n : ℕ} (N : ℕ) (Pw : List (Edge n) → Prop) (B : List (Edge n)) : Prop :=
   ∃ Bw : Fin N → List (Edge n), (∀ k, Pw (Bw k)) ∧ B = (List.ofFn Bw).flatten
 
-/-! ## Constants of the `Q` sectors -/
+/-! ## The block scale -/
 
 /-- The threshold whose base-2 logarithm sets the block scale. -/
 def gsP1 (q k g : ℕ) (Δ : ℝ) : ℝ :=
@@ -59,7 +57,7 @@ def gsP1 (q k g : ℕ) (Δ : ℝ) : ℝ :=
 /-- The block scale `M = max (32 pfW q k) ⌈log₂ gsP1⌉`. -/
 def gsM (q k g : ℕ) (Δ : ℝ) : ℕ := max (32 * pfW q k) ⌈Real.logb 2 (gsP1 q k g Δ)⌉₊
 
-/-! ## Statements -/
+/-! ## The input for `k = 2` -/
 
 /-- The `k = 2` input for consecutive sweeps: a schedule of `R ≥ R₂ ε'` sweeps of the class `Pw`, with no other gates,
 has strong 2-error at most `ε'` and mixed `(1,1)` error at most `ε'`. It follows from `K2Windows n q Pw R₂`. -/

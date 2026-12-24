@@ -4,10 +4,7 @@ import StrongDesign.ExpanderDefs
 import StrongKDesign.Witness.K1
 
 /-!
-# Cells of an order, the cell graph, leaves and the bad-pattern projector of a leaf: superseded part
-
-Companion of `Designs/Lift/StrongKDesign/Graph/Cells/Defs.lean`,
-which holds the declarations that the main line uses.
+# Cells of an order, the cell graph, leaves and the bad-pattern projector of a leaf
 
 Fix an order `v : Fin n ≃ Fin n` of the sites and a cell size `m ≥ 2` with `n % m ≤ n / m`. The positions `[0, n)` are
 cut into `n / m` consecutive cells: the first `n % m` cells have `m + 1` positions, the others `m`. Cell `i` starts at
@@ -28,6 +25,7 @@ paired cells around `L` has at least `S` members.
 
 ## Main results
 
+* `card_pathSitesV_le`: an interval `[a, b)` of positions has at most `b − a` sites.
 * `cellStart_succ`, `cellStart_top`, `cellStart_le`, `card_cellSites`, `disjoint_cellSites`: the cells partition the
   positions into intervals of `m` or `m + 1` positions.
 * `cellOf_spec`, `cellStart_le_iff`, `lt_cellStart_iff`, `mem_cellSites_iff`, `cellOf_mono`, `cellOf_succ_le`: the

@@ -6,7 +6,7 @@ import StrongKDesign.WeakLower.Test
 /-!
 # Coupon-collector lower bound for random edges at constant error: superseded part
 
-Declarations moved from `Designs/Lift/StrongKDesign/RandomEdge/Matched/CouponLower.lean`; what the main line still uses is there.
+The part of `Designs/Lift/StrongKDesign/RandomEdge/Matched/CouponLower.lean` that the main line does not use.
 
 ## Main declarations
 

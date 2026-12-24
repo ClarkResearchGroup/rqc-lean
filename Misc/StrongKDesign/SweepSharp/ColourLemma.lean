@@ -4,7 +4,7 @@ import StrongKDesign.SweepSharp.ColourSites
 /-!
 # Simultaneous Bell bounds by colouring the sites: superseded part
 
-Declarations moved from `Designs/Lift/StrongKDesign/SweepSharp/ColourLemma.lean`; what the main line still uses is there.
+The part of `Designs/Lift/StrongKDesign/SweepSharp/ColourLemma.lean` that the main line does not use.
 
 ## Main declarations
 

@@ -22,7 +22,7 @@ Proofs of the five propositions of `Architectures/RandomEdges/DepthCascStatement
 The middle `matchedLog_middleK` at accuracy `τ = β` and `K = maKCasc k` gives forward `k`-error `β` in every sector
 after `⌈C S⌉` gates, `S = T₂ + (E/c) (log n + log (1/θ))`. The cascade lift `randomEdgeStrongOfParallel` with `j = 1`
 turns `2 ⌈C S⌉ ≤ 2 (C + 1) S` gates into strong error `(4k + 2) √(2β) = θ`. The seed is the strong 2-design count at
-`θ = min ε (1/4)` (`k2_iidLawW_reW` for expansion, `mc_seed` for bounded degree), and `S` is bounded as in
+`θ = min ε (1/4)` (`k2_iidLawW_reW` for expansion, `mc_seed` for bounded degree), and `S` is bounded with the lemmas of
 `Architectures/RandomEdges/Depth.lean`.
 -/
 

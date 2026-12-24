@@ -6,7 +6,7 @@ import RqcLean.Channel.TesterPerturb
 /-!
 # Total variation over POVM tests: superseded part
 
-Declarations moved from `Designs/Lift/StrongKDesign/BlockMiddle/Tv.lean`; what the main line still uses is there.
+The part of `Designs/Lift/StrongKDesign/BlockMiddle/Tv.lean` that the main line does not use.
 
 ## Main declarations
 

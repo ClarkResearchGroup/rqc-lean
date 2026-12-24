@@ -14,8 +14,7 @@ import Misc.StrongKDesign.MiddleConstStatement
 /-!
 # The induction on `min(p, p')` (Eisert §6) and `MiddleBrickwork` with explicit constants: superseded part
 
-Declarations moved from `Designs/Lift/StrongKDesign/Middle/SectorInduction.lean`; what the main line still uses is
-there.
+The part of `Designs/Lift/StrongKDesign/Middle/SectorInduction.lean` that the main line does not use.
 
 ## Main declarations
 

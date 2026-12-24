@@ -8,7 +8,7 @@ import Misc.StrongKDesign.MiddleConstStatement
 /-!
 # The local pairing projection `P_B` and the coherence bound `CohLe` (Eisert Lemma 6.2): superseded part
 
-Declarations moved from `Designs/Lift/StrongKDesign/Middle/LocalProj.lean`; what the main line still uses is there.
+The part of `Designs/Lift/StrongKDesign/Middle/LocalProj.lean` that the main line does not use.
 
 ## Main declarations
 

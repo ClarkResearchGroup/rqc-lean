@@ -9,8 +9,6 @@ import Misc.StrongKDesign.LadderStatement
 /-!
 # Constants of the annealed all-to-all theorem
 
-This file holds the part of `StrongKDesign/RandomEdge/Annealed/Const.lean` that only superseded results use.
-
 Arithmetic facts about the constants of `StrongKDesign/AllToAllAnnealedStatement.lean` (`annA`, `annA0`, `annNord`,
 `annNq`, `Nann`), proved from `StrongKDesign/MiddleArbConst.lean` and the brickwork constants at `L = n`, `D = 1`.
 
@@ -18,7 +16,8 @@ Arithmetic facts about the constants of `StrongKDesign/AllToAllAnnealedStatement
 
 * `annA0_nonneg`, `annA_nonneg`, `two_mul_le_annA`, `kblk_mul_le_annA`: signs and comparisons of the rates;
 * `le_annNord`, `le_annNq`, `annNord_le_Nann`: the gate counts;
-* `etaArb_le_one`, `kTheta_136_le_half`.
+* `etaArb_le_one`, `kTheta_136_le_half`;
+* `kEpsL_136_arb`: at `κ = 136` the accuracy of the strong 2-design blocks is `etaArb θ`.
 -/
 
 noncomputable section
@@ -93,7 +92,7 @@ theorem kTheta_136_le_half (hk : 3 ≤ k) (hε0 : 0 < ε) (hε1 : ε ≤ 1) : kT
     pow_le_of_le_one hx0 (by linarith) (by have _ := hk; positivity)
   linarith
 
-/-! ## Moved from `Designs/Lift/StrongKDesign/RandomEdge/Annealed/Const.lean` -/
+/-! ## The accuracy of the 2-design blocks -/
 
 open StrongDesign
 

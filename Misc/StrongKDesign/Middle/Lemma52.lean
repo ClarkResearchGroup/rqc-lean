@@ -8,7 +8,7 @@ import Misc.StrongKDesign.Brickwork.Middle.Snake
 /-!
 # Eisert's Lemma 5.2: pairing weights after a two-design prefix: superseded part
 
-Declarations moved from `Designs/Lift/StrongKDesign/Middle/Lemma52.lean`; what the main line still uses is there.
+The part of `Designs/Lift/StrongKDesign/Middle/Lemma52.lean` that the main line does not use.
 
 ## Main declarations
 

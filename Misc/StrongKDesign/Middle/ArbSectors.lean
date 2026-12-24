@@ -4,7 +4,7 @@ import StrongKDesign.Middle.ArbQSector
 # The induction on `min(p, p')` along a sequence of `g`-sweeps
 
 Brief `Notes/plans/ARB_BRIEF.md`, track T4. The `g`-sweep version of the induction of
-`StrongKDesign/Middle/SectorInduction.lean` (Eisert §6). Notation: `ℓ = arbEll n q k θ`, `a0 = arbA0`,
+`Misc/StrongKDesign/Middle/SectorInduction.lean` (Eisert §6). Notation: `ℓ = arbEll n q k θ`, `a0 = arbA0`,
 `ρ_s` the state after the prefix `l` and the first `s` windows of `S` (with their extra gates), `ρ'_s` the state
 after window `s` but before its extra gates, `x_s = D(ρ_s‖E ρ_s)`, `x'_s = D(ρ'_s‖E ρ'_s)`.
 

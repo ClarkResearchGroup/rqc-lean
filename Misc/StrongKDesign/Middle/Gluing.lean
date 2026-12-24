@@ -10,7 +10,7 @@ import Misc.StrongKDesign.Brickwork.Middle.Snake
 /-!
 # Additive gluing along the snake, ordinary sectors (Eisert Lemma 4.4): superseded part
 
-Declarations moved from `Designs/Lift/StrongKDesign/Middle/Gluing.lean`; what the main line still uses is there.
+The part of `Designs/Lift/StrongKDesign/Middle/Gluing.lean` that the main line does not use.
 
 ## Main declarations
 
