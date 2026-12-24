@@ -125,7 +125,7 @@ theorem windows_above [NeZero q] {Δ : ℕ} (hq : 2 ≤ q) (hΔ : q ^ 2 + 1 < Δ
     refine le_trans ?_ hR
     exact mul_le_mul (le_trans (by norm_num) (pathC_ge hq hΔ)) (le_add_of_nonneg_left (by linarith)) hl.le
       (le_trans (by norm_num) (pathC_ge hq hΔ))
-  exact advantage_le_of_consensus hq hn S hε (hasWindows_mono (fun _ => isWindow_of_coversG hG) hW) h9
+  exact advantage_le_of_consensus hq hn S hε (StrongDesign.hasWindows_mono (fun _ => isWindow_of_coversG hG) hW) h9
     (fun y => path_alpha_le hq hΔ hn hG hdeg hD hε hε1 hR hW hadjl y)
     (fun y => path_alpha_le hq hΔ hn hG hdeg hD hε hε1 hR hWr (fun e he => hadjl e (List.mem_reverse.1 he)) y)
     Q₁ Q₂ x

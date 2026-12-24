@@ -19,22 +19,26 @@ Most architectures form a relative-error weak 2-design in depth O(log n). Measur
 | Circuit | Strong 2-design after | Lean (`StrongDesign`) |
 |---|---|---|
 | D-dimensional brickwork | depth O(n^(1/D) + log(n/ε)); depth D(n^(1/D) − 1) is necessary | `gridDBrickworkDepthMeas`, `gridDBrickworkDepthLower` |
-| Blocks with good expansion, e.g. the hypercube | O(log(n/ε)) blocks | `strongDesignExpansion`, `strongDesignHypercube` |
+| Hypercube: independent blocks, each one layer per dimension in some order | O(log(n/ε)) blocks | `twoDesignHypercube` |
 | Any blocks that each connect all sites | O(n + log(n/ε)) blocks | `strongDesignUniversal` |
-| Random edges of any graph | a bound from its sparsest cut, isoperimetric profile, or degree and diameter | `strongDesignRandomEdge`, `strongDesignRandomEdgeProfile`, `strongDesignRandomEdgeVol` |
+| Random edges of any connected graph with E edges, edge expansion h and minimum cut c | 16 (E/h) (1 + log max(1, hn/(2c))) + 18 (E/c) log(2n/ε) gates | `twoDesignRandomEdges` |
+| – Random pairs, all-to-all | 17 n log(2n/ε) gates | `twoDesignAllToAll` |
+| Random edges of a connected graph of maximum degree at most q² | O(E (diameter + log(1/ε))) gates | `twoDesignDiam` |
 | Random edges of a complete tree with many children | a bound from the time one site needs to influence all others | `strongDesignTree` |
 | Random edges of a complete d-ary tree of moderate degree (qubits: 2 ≤ d ≤ 22) | O(n log n · log(n/ε)) gates, up to a power of log log n | `strongDesignTreeModerate` |
 
+Most of the strong additive-error bounds go through two criteria for fixed or random schedules (`Designs/K2/StrongDesign/CoreStatement.lean`). For one forward and one backward query, the error is controlled above and below by how far a local operator at one site has spread to each other site (`influenceUpper`, `influenceLower`). For two queries in the same direction, it is enough that independent blocks each cross every cut with probability at least c (`connectivityTheorem`). `blockCriterion` turns both into one condition on independent blocks of gates. For repeated copies of any random block, the 2-design time equals the time in which a local operator spreads to every site, up to a factor O(log(n/ε)) (`influenceTime`). Versions with better constants and separate proofs are in `Misc/Sharpenings/`.
+
 Relative-error weak 2-designs need O(log(n/ε)) connected blocks on every architecture (`BlockEquilibration.designCorollary`).
 
-For a connected graph G on n sites, further strong 2-design counts are in `StrongKDesign`. A sweep applies a gate to every edge of G. The matching profile weight W_G is the sum over 1 ≤ s ≤ n/2 of 1/f_G(s), where f_G(s) is the least size, over sets of sites with s or more sites on both sides, of a largest matching of G across the set; W_G ≤ n/2.
+For a connected graph G on n sites, further strong 2-design counts are in `StrongKDesign`. A sweep applies a gate to every edge of G. The boundary sum Σ_G is the sum over 1 ≤ s ≤ n/2 of 1/b_G(s), where b_G(s) is the least number of edges between a set of sites and its complement when both have at least s sites; Σ_G ≤ n/2.
 
 | Circuit | Strong 2-design after | Lean (`StrongKDesign`) |
 |---|---|---|
-| Sweeps of any connected graph | (128/3) W_G + 40 log(n/ε) sweeps | `profileK2` |
-| One fixed sweep repeated, maximum degree Δ ≤ q² + 1 | C(q, Δ, χ) (diam G + log(n/ε)) repetitions, χ the number of matching layers of the sweep | `diameterSweeps` |
-| Sweeps, maximum degree at most Δ > q² + 1 | C(q, Δ) (D^α n^(1−α) + log(n/ε)) sweeps, D = diam G, α = log q² / log(Δ − 1) | `pathPowerK2` |
-| A schedule on the edges of G chosen for G and ε, maximum degree Δ | depth C(q, Δ) (diam G + log(n/ε)) | `chosenSchedule` |
+| Sweeps of any connected graph, maximum degree Δ | 24 Δ Σ_G + 26 log(2n/ε) sweeps | `profileK2` |
+| Sweeps, maximum degree at most Δ ≠ q² + 1 | C(q, Δ) (D^α n^(1−α) + log(n/ε)) sweeps, D = diam G, α = min(1, log q² / log(Δ − 1)); so α = 1 for Δ ≤ q² | `diameterDesign` |
+| One fixed sweep repeated, any maximum degree Δ | the same count with C(q, Δ, χ), χ the number of matching layers of the sweep | `repeatedSweepDesign` |
+| A schedule on the edges of G chosen for G and ε, maximum degree Δ | depth C(q, Δ) (diam G + log(n/ε)) | `twoDesignChosen` |
 | Independent random maximum matchings of the complete graph | C(q) log(2n/ε) layers | `matchingSeed` |
 
 ## k-designs for k ≥ 3
@@ -66,8 +70,8 @@ The circuits of this subsection are not cut into k − 1 blocks. They have two h
 
 | Circuit | Strong k-design after | C depends on | Lean (`StrongKDesign`) |
 |---|---|---|---|
-| Fixed sweep, maximum degree Δ | C (min(W_G, Φ) + A), Φ = diam G if Δ ≤ q² + 1 and D^α n^(1−α) above (notation of the 2-design table) | q, Δ, χ | `periodicDesign` |
-| – the same, from W_G alone | (256/3) W_G + C A | q, Δ | `periodicProfileDesign` |
+| Fixed sweep, maximum degree Δ | C (min(Σ_G, Φ) + A), Φ = diam G if Δ ≤ q² + 1 and D^α n^(1−α) above (notation of the 2-design table) | q, Δ, χ | `periodicDesign` |
+| – the same, from Σ_G alone | 48 Δ Σ_G + C A | q, Δ | `periodicProfileDesign` |
 | – Δ ≤ q² + 1 | C (diam G + A) | q, Δ, χ | `rowDiam` |
 | – paths and cycles | C (n + A) | q, χ | `rowPathCycle` |
 | – every site within distance H of one site, Δ ≤ q² + 1 (trees of height H) | C (H + A) | q, Δ, χ | `rowTree` |
