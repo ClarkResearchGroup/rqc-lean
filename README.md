@@ -13,11 +13,11 @@ Most architectures form a relative-error weak 2-design in depth O(log n). Measur
 
 These results rest only on general properties of the architectures. We also have a number of tighter bounds for specific architectures of interest. 
 
-## Higher moments
-The t-th moment operator of any random circuit is block-triangular with respect to a filtration by "Brauer levels". This is just a slightly nicer version of ideas used in arXiv:2411.13739 and arXiv:2511.12700. 
-
 ## Exact spectral gap of 1D random circuits
-The spectral gap of the t-th moment operator of a 1D brickwork circuit with n qudits of dimension q ≥ 3 is exactly 1-(2q/(q²+1)) cos(π/n). The proof extends the ideas of arXiv:2609.40164 to q ≠ 2. For qubits (q = 2) we formalize the result of that paper: the same formula holds, except that for n = 3 and t ≥ 4 the gap is 1/2.
+The spectral gap of the t-th moment operator of a 1D brickwork circuit with n qudits of dimension q ≥ 3 is exactly 1-(2q/(q²+1)) cos(π/n). The proof extends the ideas of arXiv:2609.40164 to q ≠ 2. 
+
+## Moment operator structure
+The t-th moment operator of any random circuit is block-triangular with respect to a filtration by "Brauer levels". This is just a slightly nicer version of ideas used in arXiv:2411.13739 and arXiv:2511.12700. 
 
 ## Weakly monitored circuits
 Consider a d-dimensional system undergoing alternate rounds of random unitary evolution and weak measurement. How fast does an initial mixed state purify? We give an explicit equation for the von Neumann entropy in a suitable limit. Other spectral properties of the resulting state also concentrate. These results are closely related to arXiv:2312.09216 (Bulchandani, Sondhi, Chalker), arXiv:2312.17744 (De Luca, Liu, Nahum, Zhou) and arXiv:2512.02934 (Wang, Altman, Garratt). 
