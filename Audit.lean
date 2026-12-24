@@ -1312,6 +1312,13 @@ carry a `#print axioms` line in its own file, plus the PcgLean headline theorems
 #print axioms StrongKDesign.matchedLogLog_middle
 #print axioms StrongKDesign.randomEdgeMatchedLogLog
 
+-- StrongKDesign matched reduction from k to 2 at 2-design error θ/n with a constant factor (statement in
+-- RandomEdge/MatchedLog/ErrDivNStatement.lean)
+#print axioms StrongKDesign.div_mul_log_le_of_inv
+#print axioms StrongKDesign.matchedLog_of_le_inv
+#print axioms StrongKDesign.randomEdgeMatchedErrDivN
+#print axioms StrongKDesign.randomEdgeMatchedErrDivNConst
+
 
 -- StrongKDesign path gap: positivity (StrongKDesign/Middle/PathGapPos.lean) and the headlines without the hypothesis
 -- `0 < pathGap q k` (statements in Architectures/PathGapFreeStatement.lean)

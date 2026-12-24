@@ -166,6 +166,8 @@ import StrongKDesign.RandomEdge.MatchedLog.Counts
 import StrongKDesign.RandomEdge.MatchedLog.CutOrdinary
 import StrongKDesign.RandomEdge.MatchedLog.CutQSector
 import StrongKDesign.RandomEdge.MatchedLog.Degree
+import StrongKDesign.RandomEdge.MatchedLog.ErrDivN
+import StrongKDesign.RandomEdge.MatchedLog.ErrDivNStatement
 import StrongKDesign.RandomEdge.MatchedLog.Filter
 import StrongKDesign.RandomEdge.MatchedLog.FilterDamage
 import StrongKDesign.RandomEdge.MatchedLog.Growth
