@@ -1,4 +1,8 @@
 import StrongDesign.Theorem3bRun
+import Misc.StrongDesign.Coins
+import Misc.StrongDesign.DepthStatement
+import Misc.StrongDesign.Theorem3a
+import Misc.StrongDesign.Theorem3bRun
 
 /-!
 # Tail bounds for the conflict walk (Step 1 of note §4)

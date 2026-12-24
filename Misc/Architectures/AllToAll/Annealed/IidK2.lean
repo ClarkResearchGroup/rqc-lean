@@ -1,5 +1,7 @@
 import Misc.Architectures.AllToAll.CutUniform
 import Misc.StrongKDesign.RandomEdge.Annealed.Chan
+import Misc.StrongDesign.ProofMeasurable
+import Misc.StrongDesign.RandomEdge.StrongStatement
 
 /-!
 # The case `k = 2` for i.i.d. uniformly random gates

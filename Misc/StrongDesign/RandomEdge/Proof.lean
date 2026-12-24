@@ -1,5 +1,7 @@
 import StrongDesign.RandomEdge.TheoremU
 import StrongDesign.RandomEdge.LemmaBb
+import Misc.StrongDesign.RandomEdge.Statement
+import Misc.StrongDesign.RandomEdge.TheoremU
 
 /-!
 # Proof of the explicit Theorem U

@@ -1,5 +1,6 @@
 import StrongDesign.WallBasic
-import StrongDesign.Theorem3b
+import Misc.StrongDesign.Theorem3b
+import Misc.StrongDesign.WallBasic
 
 /-!
 # Theorem 3b with a conflict-count hypothesis

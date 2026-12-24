@@ -1,5 +1,8 @@
 import Misc.Sharpenings.UniversalStatement
 import StrongDesign.ProofMeasurable
+import Misc.StrongDesign.DepthStatement
+import Misc.StrongDesign.StrongAssembly
+import Misc.StrongDesign.Theorem3a
 
 /-!
 # Any architecture with connected windows: the sharper window count

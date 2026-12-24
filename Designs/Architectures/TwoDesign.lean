@@ -9,7 +9,9 @@ import StrongDesign.Core.BlockProof
 import StrongDesign.Core.CutBoundary
 import StrongDesign.ProofStrong
 import StrongDesign.StrongAssembly
-import StrongDesign.WallProof
+import StrongDesign.WallBasic
+import StrongDesign.DepthStatement
+import StrongDesign.Theorem3bRun
 import StrongKDesign.RandomEdge.Annealed.Chan
 import StrongKDesign.RandomEdge.MatchedLog.SeedLower
 

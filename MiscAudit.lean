@@ -424,3 +424,35 @@ example : StrongKDesign.RandomEdgeExpanderKGapAll := StrongKDesign.randomEdgeExp
 #print axioms StrongKDesign.Chosen.chosenRowCompleteFixedK
 #print axioms StrongKDesign.IntervalProj.weakRelSweepGap
 #print axioms StrongKDesign.matchingDesignGap
+
+-- superseded 2-design results, moved 2026-12-24
+#print axioms StrongDesign.theoremU
+#print axioms StrongDesign.lemmaBa
+#print axioms StrongDesign.theoremUTau
+#print axioms StrongDesign.theoremUSparsestTau
+#print axioms StrongDesign.strongDesignRandomEdge
+#print axioms StrongDesign.strongDesignRandomEdgeFill
+#print axioms StrongDesign.strongDesignRandomEdgeHit
+#print axioms StrongDesign.theoremV
+#print axioms StrongDesign.matchingLayerMean
+#print axioms StrongDesign.randomMatchings
+#print axioms StrongDesign.strongDesignRandomEdgeMeas
+#print axioms StrongKDesign.k2_iidLawW
+
+-- superseded 2-design results, moved 2026-12-24
+#print axioms StrongDesign.theorem3a
+#print axioms StrongDesign.corollary3a
+#print axioms StrongDesign.corollary3aNumeric
+#print axioms StrongDesign.theorem3b
+#print axioms StrongDesign.corollary3b
+#print axioms StrongDesign.theorem3b'
+#print axioms StrongDesign.gridBrickwork
+#print axioms StrongDesign.gridDBrickwork
+#print axioms StrongDesign.gridDBrickworkMeas
+#print axioms StrongDesign.gridDBrickworkDepth
+#print axioms StrongDesign.gridDBrickworkDepthMeas
+#print axioms StrongDesign.strongDesignTheorem
+#print axioms StrongDesign.strongDesignGrid
+#print axioms StrongDesign.lightconeGrid
+#print axioms StrongDesign.strongDesignTheoremMeas
+#print axioms StrongDesign.strongDesignGridMeas

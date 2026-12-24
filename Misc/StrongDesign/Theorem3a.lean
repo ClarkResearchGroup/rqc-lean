@@ -1,4 +1,6 @@
 import StrongDesign.Coins
+import Misc.StrongDesign.Coins
+import Misc.StrongDesign.DepthStatement
 
 /-!
 # Theorem 3a: the voter model absorbs after `R` windows

@@ -11,8 +11,6 @@ subsets of `Fin n` with the absorbed sets `∅`, `univ` fixed.
 
 * `annVoter_apply_sum`: the one-step formula
   `∑_D annVoter q w V D * F D = ∑_e w_e * (if IsConflict V e then p F(V ∪ e) + (1 - p) F(V \ e) else F V)`.
-* `annVoter_apply_sum_card`: for `F D = G |D|`, the same equals `G s + cutW w V * (p G(s+1) + (1-p) G(s-1) - G s)`,
-  `s = |V|`.
 * `annVoter_nonneg`, `annVoter_row_sum`, `annVoter_absorbed`, `annVoter_pow_nonneg`.
 * `abarFrom_le_of_lyap`: if `F ≥ 0` vanishes on absorbed sets, `∑_D annVoter V D F D ≤ r F V` for non-absorbed `V`
   and `Fmin ≤ F V` there (`Fmin > 0`), then `abarFrom q w T V ≤ F V / Fmin * r ^ T`.
@@ -101,27 +99,6 @@ theorem card_conflict {V : Finset (Fin n)} {e : Edge n} (h : IsConflict V e) :
   · constructor
     · rw [Finset.insert_eq_of_mem h2, Finset.card_insert_of_notMem h1]
     · rw [Finset.erase_eq_of_notMem (a := e.1.1) h1, Finset.card_erase_add_one h2]
-
-/-- One step of the annealed voter applied to a function of the cardinality. -/
-theorem annVoter_apply_sum_card (hw : ∑ e, w e = 1) (V : Finset (Fin n)) (G : ℕ → ℝ) :
-    ∑ D, annVoter q w V D * G D.card = G V.card +
-      cutW w V * (coefP q * G (V.card + 1) + (1 - coefP q) * G (V.card - 1) - G V.card) := by
-  rw [annVoter_apply_sum]
-  have key : ∀ e, w e * (if IsConflict V e then
-        coefP q * G (insert e.1.1 (insert e.1.2 V)).card +
-          (1 - coefP q) * G ((V.erase e.1.1).erase e.1.2).card
-       else G V.card) = w e * G V.card + w e * (if IsConflict V e then
-        coefP q * G (V.card + 1) + (1 - coefP q) * G (V.card - 1) - G V.card else 0) := by
-    intro e
-    by_cases h : IsConflict V e
-    · obtain ⟨h1, h2⟩ := card_conflict h
-      have : ((V.erase e.1.1).erase e.1.2).card = V.card - 1 := by omega
-      simp only [h, ↓reduceIte, h1, this]
-      ring
-    · simp [h]
-  simp_rw [key]
-  rw [Finset.sum_add_distrib, ← Finset.sum_mul, hw, one_mul, cutW, Finset.sum_mul, Finset.sum_filter]
-  simp_rw [mul_ite, mul_zero]
 
 /-- Key estimate: the Lyapunov inequality propagates to all powers. -/
 theorem annVoter_pow_lyap {F : Finset (Fin n) → ℝ} {r : ℝ} (hr : 0 ≤ r) (hw : ∀ e, 0 ≤ w e)

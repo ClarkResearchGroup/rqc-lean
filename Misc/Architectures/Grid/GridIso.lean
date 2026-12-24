@@ -1,4 +1,5 @@
-import Architectures.Grid.GridStatement
+import Architectures.Grid.GridDIso
+import Misc.Architectures.Grid.GridStatement
 
 /-!
 # Edge isoperimetry of the square grid
@@ -44,16 +45,6 @@ theorem gridAdj_symm {L : ℕ} {x y : Fin (L * L)} (h : gridAdj L x y) : gridAdj
   · exact Or.inl ⟨h1.symm, Or.inl h2⟩
   · exact Or.inr ⟨h1.symm, Or.inr h2⟩
   · exact Or.inr ⟨h1.symm, Or.inl h2⟩
-
-theorem exists_change (p : ℕ → Prop) {a b : ℕ} (hab : a ≤ b) (h : ¬ (p a ↔ p b)) :
-    ∃ k, a ≤ k ∧ k < b ∧ ¬ (p k ↔ p (k + 1)) := by
-  induction b, hab using Nat.le_induction with
-  | base => exact absurd Iff.rfl h
-  | succ b hab ih =>
-    by_cases hb : (p a ↔ p b)
-    · exact ⟨b, hab, Nat.lt_succ_self b, fun h' => h (hb.trans h')⟩
-    · obtain ⟨k, h1, h2, h3⟩ := ih hb
-      exact ⟨k, h1, Nat.lt_succ_of_lt h2, h3⟩
 
 /-- A row meeting `A` and not contained in `A` carries a horizontal boundary pair. -/
 theorem row_edge {L : ℕ} (A : Finset (Fin L × Fin L)) (i : Fin L)

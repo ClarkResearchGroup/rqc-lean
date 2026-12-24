@@ -1,17 +1,19 @@
 import StrongDesign.TheoremVStatement
 
 /-!
-# Theorem V, Lemma C(c): the mean wall cost of a random perfect-matching layer
+# The wall cost of a matching layer
 
 A layer of pairwise disjoint gates has `minConf = ` the number of gates that straddle `A` (exactly one endpoint in
-`A`), in either orientation. Averaging the number of straddling gates of `matchLayer perm` over all permutations
-gives exactly `|A|(n − |A|)/(n − 1)`.
+`A`), in either orientation. For a fixed gate of `matchLayer perm`, the number of permutations for which it straddles `A`
+is computed exactly. `Architectures/Matchings/Complete/RandomMatchings.lean` deduces that the mean wall cost is at least
+`|A|(n − |A|)/n` for every `n ≥ 2`. For even `n` the exact mean `|A|(n − |A|)/(n − 1)` (`sum_wallCost_matchLayer`) and
+Lemma C(c) of Theorem V (`matchingLayerMean`) are in `Misc/Architectures/Matchings/MatchingLayer.lean`.
 
 ## Main results
 
 * `minConf_eq_cnt`: for pairwise disjoint gates, `minConf B V` is the number of gates straddling `V`.
 * `wallCost_matchLayer_le_card`: `wallCost (matchLayer perm) A ≤ A.card`.
-* `matchingLayerMean`: `MatchingLayerMean`.
+* `straddle_card`: for `a ≠ b`, `n(n − 1) · #{σ : exactly one of σ a, σ b is in A} = 2 |A|(n − |A|) n!`.
 -/
 
 open Finset
@@ -235,55 +237,5 @@ theorem straddle_card {a b : Fin n} (hab : a ≠ b) (A : Finset (Fin n)) :
   · rw [Finset.disjoint_filter]
     intro σ _ h1 h2
     exact (Finset.mem_compl.1 h2.1) h1.1
-
-theorem sum_wallCost_matchLayer (A : Finset (Fin n)) (hn : Even n) (h2 : 2 ≤ n) :
-    (n - 1) * ∑ perm : Equiv.Perm (Fin n), wallCost (matchLayer perm) A =
-      A.card * (n - A.card) * n.factorial := by
-  classical
-  simp only [wallCost_matchLayer, cnt_matchLayer]
-  rw [Finset.sum_comm]
-  have hi : ∀ i : Fin (n / 2), n * (n - 1) *
-      ∑ perm : Equiv.Perm (Fin n), (if (decide (ptA perm i ∈ A) != decide (ptB perm i ∈ A)) = true then 1 else 0) =
-      2 * (A.card * (n - A.card)) * n.factorial := by
-    intro i
-    rw [← Finset.card_filter]
-    exact straddle_card (a := ⟨2 * i.val, by omega⟩) (b := ⟨2 * i.val + 1, by omega⟩)
-      (fun h => by have := congrArg Fin.val h; simp at this) A
-  have h3 : n * (n - 1) * ∑ i : Fin (n / 2), ∑ perm : Equiv.Perm (Fin n),
-      (if (decide (ptA perm i ∈ A) != decide (ptB perm i ∈ A)) = true then 1 else 0) =
-      (n / 2) * (2 * (A.card * (n - A.card)) * n.factorial) := by
-    rw [Finset.mul_sum]
-    simp_rw [hi]
-    simp
-  obtain ⟨m, hm⟩ := hn
-  have hn0 : 0 < n := by omega
-  have h4 : n * ((n - 1) * ∑ i : Fin (n / 2), ∑ perm : Equiv.Perm (Fin n),
-      (if (decide (ptA perm i ∈ A) != decide (ptB perm i ∈ A)) = true then 1 else 0)) =
-      n * (A.card * (n - A.card) * n.factorial) := by
-    rw [← mul_assoc, h3]
-    have : n / 2 = m := by omega
-    rw [this, show m * (2 * (A.card * (n - A.card)) * n.factorial) =
-      (m * 2) * (A.card * (n - A.card) * n.factorial) by ring, show m * 2 = n by omega]
-  exact Nat.eq_of_mul_eq_mul_left hn0 h4
-
-/-- Lemma C(c): the mean wall cost of a random perfect-matching layer is `≥ |A|(n − |A|)/(n − 1)`. -/
-theorem matchingLayerMean : MatchingLayerMean := by
-  intro n A h2 hn
-  have h := sum_wallCost_matchLayer A hn h2
-  have hs : A.card ≤ n := by simpa using Finset.card_le_univ A
-  have hpos : (0 : ℝ) < (n : ℝ) - 1 := by
-    have : (2 : ℝ) ≤ n := by exact_mod_cast h2
-    linarith
-  have hf : (0 : ℝ) < (n.factorial : ℝ) := by exact_mod_cast Nat.factorial_pos n
-  rw [div_le_div_iff₀ hpos hf]
-  have h' : (((n - 1 : ℕ) : ℝ)) * (∑ perm : Equiv.Perm (Fin n), (wallCost (matchLayer perm) A : ℝ)) =
-      (A.card : ℝ) * ((n : ℝ) - A.card) * n.factorial := by
-    have := congrArg (fun k : ℕ => (k : ℝ)) h
-    simp only [Nat.cast_mul, Nat.cast_sum] at this
-    rw [Nat.cast_sub hs] at this
-    exact this
-  rw [Nat.cast_sub (by omega : 1 ≤ n), Nat.cast_one] at h'
-  rw [Nat.cast_mul, Nat.cast_sub hs]
-  linarith
 
 end StrongDesign

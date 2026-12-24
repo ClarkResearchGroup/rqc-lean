@@ -1,10 +1,11 @@
 import StrongDesign.LightconeProof
-import Architectures.Grid.LightconeStatement
+import Misc.Architectures.Grid.LightconeStatement
+import Misc.Architectures.Grid.GridStatement
 
 /-!
 # Lightcone lower bound on the two-dimensional grid: proof
 
-Proof of `LightconeGrid` (`Architectures/Grid/LightconeStatement.lean`): the potential `row + column` changes by at most
+Proof of `LightconeGrid` (`Misc/Architectures/Grid/LightconeStatement.lean`): the potential `row + column` changes by at most
 one along a grid edge (`gridAdj_potential`) and is `0` at one corner and `2(L − 1)` at the opposite one, so
 `tau_ge_of_potential` (`StrongDesign/LightconeProof.lean`) applies.
 

@@ -7,7 +7,7 @@ import StrongDesign.LightconeProof
 # Brickwork on a `D`-dimensional grid: layers and windows
 
 Facts about the brickwork of `StrongDesign/GridDStatement.lean`, used by the brickwork `k`-design machinery of
-`StrongKDesign` and by the depth bounds `GridDBrickworkDepth`, `GridDBrickworkDepthMeas`, `GridDBrickworkDepthLower`
+`StrongKDesign` and by the depth bounds `twoDesignBrickwork` (`Architectures/TwoDesign.lean`) and `gridDBrickworkDepthLower`
 (`Architectures/Grid/GridDBrickworkProof.lean`).
 
 ## Main results

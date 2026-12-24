@@ -920,3 +920,77 @@ Moved to `Misc/`; names, namespaces and statements unchanged (all in namespace `
 | `Designs/Lift/StrongKDesign/IntervalProj/Proof` | `Misc/StrongKDesign/IntervalProj/Proof` | `IntervalProj.weakRelSweepGap` |
 | `Designs/Lift/StrongKDesign/Matching/HeadlineStatement` | `Misc/StrongKDesign/Matching/HeadlineStatement` | `MatchingDesignGap` |
 | `Designs/Architectures/Matchings/Complete/MatchingDesign` | `Misc/Architectures/Matchings/Complete/MatchingDesign` | `matchingDesignGap` |
+
+## Superseded 2-design results (24 Dec 2026)
+
+Moved to `Misc/`; names, namespaces and statements unchanged. `whole file` means that the main-line file is gone.
+
+| from | to | declarations |
+|---|---|---|
+| `Designs/Architectures/Grid/GridDBrickworkProof` | `Misc/Architectures/Grid/GridDBrickworkProof` | `GridDBrick.depth_bound`, `gridDBrickworkDepth`, `gridDBrickworkDepthMeas` |
+| `Designs/Architectures/Grid/GridDBrickworkStatement` | `Misc/Architectures/Grid/GridDBrickworkStatement` | `GridDBrickwork`, `GridDBrickworkMeas`, `GridDBrickworkDepth`, `GridDBrickworkDepthMeas` |
+| `Designs/Architectures/Grid/GridDProof` | `Misc/Architectures/Grid/GridDProof` | `GridD.hasWindows_gridD`, `GridD.bound_gridD`, `gridDBrickwork`, `gridDBrickworkMeas` |
+| `Designs/Architectures/Grid/GridIso` | `Misc/Architectures/Grid/GridIso` | `Grid.adjP`, `Grid.bdP`, `Grid.bdG`, `Grid.gridAdj_symm`, `Grid.row_edge`, `Grid.col_edge`, `Grid.arith_core`, `Grid.iso_P`, `Grid.gridAdj_iff`, `Grid.card_bdG`, `Grid.iso_G`, `Grid.card_bdG_compl`, `Grid.iso_grid` |
+| `Designs/Architectures/Grid/GridMatch` | `Misc/Architectures/Grid/GridMatch` | whole file |
+| `Designs/Architectures/Grid/GridProof` | `Misc/Architectures/Grid/GridProof` | whole file |
+| `Designs/Architectures/Grid/GridStatement` | `Misc/Architectures/Grid/GridStatement` | whole file |
+| `Designs/Architectures/Grid/LightconeProof` | `Misc/Architectures/Grid/LightconeProof` | whole file |
+| `Designs/Architectures/Grid/LightconeStatement` | `Misc/Architectures/Grid/LightconeStatement` | whole file |
+| `Designs/Architectures/Grid/StrongProof` | `Misc/Architectures/Grid/StrongProof` | whole file |
+| `Designs/Architectures/Grid/StrongStatement` | `Misc/Architectures/Grid/StrongStatement` | whole file |
+| `Designs/Architectures/Matchings/MatchingLayer` | `Misc/Architectures/Matchings/MatchingLayer` | `sum_wallCost_matchLayer`, `matchingLayerMean` |
+| `Designs/Architectures/Matchings/TheoremVMatch` | `Misc/Architectures/Matchings/TheoremVMatch` | whole file |
+| `Designs/K2/StrongDesign/Coins` | `Misc/StrongDesign/Coins` | `Coins.alphaFrom_of_absorbed`, `Coins.wt`, `Coins.extC`, `Coins.wt_nonneg`, `Coins.wt_cons`, `Coins.extC_cons`, `Coins.extC_cons_shift`, `Coins.ex_eq_sum`, `Coins.cyl`, `Coins.mem_cyl`, `Coins.sum_wt_cyl`, `Coins.ex_ge_pow`, `Coins.ex_flat`, `Coins.ex_windows` |
+| `Designs/K2/StrongDesign/DepthStatement` | `Misc/StrongDesign/DepthStatement` | `coefEta`, `Theorem3a`, `Corollary3a`, `Corollary3aNumeric`, `bandCount`, `Theorem3b`, `Corollary3b`, `Theorem3b'` |
+| `Designs/K2/StrongDesign/MeasurableStatement` | `Misc/StrongDesign/MeasurableStatement` | `StrongDesignTheoremMeas`, `StrongDesignRandomEdgeMeas` |
+| `Designs/K2/StrongDesign/ProofMeasurable` | `Misc/StrongDesign/ProofMeasurable` | `strongDesignTheoremMeas`, `strongDesignRandomEdgeMeas` |
+| `Designs/K2/StrongDesign/ProofStrong` | `Misc/StrongDesign/ProofStrong` | `strongDesignTheorem` |
+| `Designs/K2/StrongDesign/RandomEdge/AnnealedLyap` | `Misc/StrongDesign/RandomEdge/AnnealedLyap` | `annVoter_apply_sum_card` |
+| `Designs/K2/StrongDesign/RandomEdge/FillStatement` | `Misc/StrongDesign/RandomEdge/FillStatement` | whole file |
+| `Designs/K2/StrongDesign/RandomEdge/Hit` | `Misc/StrongDesign/RandomEdge/Hit` | `annVoter_sum_card`, `annVoter_sum_card_sdiff`, `annVoter_sum_not_subset`, `annVoter_pow_succ_apply_sum`, `sum_card_sdiff_le`, `sum_not_subset_le`, `annVoter_pow_absorbed`, `HitHyp`, `hitHyp_of_fill`, `HitHyp.of_mem`, `HitHyp.le_cut`, `HitHyp.contract`, `HitHyp.contract_iterate`, `HitHyp.abarFrom_le`, `annAdvantage_le_of_cut`, `hit_windows`, `strongDesignRandomEdgeHit` |
+| `Designs/K2/StrongDesign/RandomEdge/HitStatement` | `Misc/StrongDesign/RandomEdge/HitStatement` | whole file |
+| `Designs/K2/StrongDesign/RandomEdge/Proof` | `Misc/StrongDesign/RandomEdge/Proof` | whole file |
+| `Designs/K2/StrongDesign/RandomEdge/ProofStrong` | `Misc/StrongDesign/RandomEdge/ProofStrong` | `sparsestTau_le_randMixedTime`, `isCutBound_gateW`, `randSameTimeCut_eq`, `theoremR_threshold_le`, `sum_offSite_pow_le`, `strongDesignRandomEdge` |
+| `Designs/K2/StrongDesign/RandomEdge/Restart` | `Misc/StrongDesign/RandomEdge/Restart` | `annVoter_apply_sum_mono`, `annVoter_pow_apply_sum_mono`, `annVoter_pow_univ_mono`, `notAbs_le_one`, `abarFrom_eq_sum`, `abarFrom_le_notAbs`, `abarFrom_add_le`, `abarFrom_tau_le`, `abarFrom_restart`, `abarFrom_le_exp`, `strongDesignRandomEdgeFill` |
+| `Designs/K2/StrongDesign/RandomEdge/Statement` | `Misc/StrongDesign/RandomEdge/Statement` | `kappaA`, `TheoremU`, `LemmaBa`, `TheoremUTau`, `TheoremUSparsestTau` |
+| `Designs/K2/StrongDesign/RandomEdge/StrongStatement` | `Misc/StrongDesign/RandomEdge/StrongStatement` | `randMixedTime`, `StrongDesignRandomEdge` |
+| `Designs/K2/StrongDesign/RandomEdge/TheoremU` | `Misc/StrongDesign/RandomEdge/TheoremU` | `theoremU`, `lemmaBa`, `theoremUTau_of`, `theoremUSparsestTau` |
+| `Designs/K2/StrongDesign/StrongAssembly` | `Misc/StrongDesign/StrongAssembly` | `matchingBound_reverse`, `tau_le_of_alphaAt`, `one_le_of_ge_510`, `sigmaF_nonneg`, `tau_le_3b`, `strongDesignTheorem_of` |
+| `Designs/K2/StrongDesign/StrongStatement` | `Misc/StrongDesign/StrongStatement` | `StrongDesignTheorem` |
+| `Designs/K2/StrongDesign/Theorem3a` | `Misc/StrongDesign/Theorem3a` | whole file |
+| `Designs/K2/StrongDesign/Theorem3b` | `Misc/StrongDesign/Theorem3b` | whole file |
+| `Designs/K2/StrongDesign/Theorem3bBands` | `Misc/StrongDesign/Theorem3bBands` | whole file |
+| `Designs/K2/StrongDesign/Theorem3bPath` | `Misc/StrongDesign/Theorem3bPath` | whole file |
+| `Designs/K2/StrongDesign/Theorem3bRun` | `Misc/StrongDesign/Theorem3bRun` | `Thm3b.runC_append`, `Thm3b.le_runC_snd`, `Thm3b.runC_of_absorbed`, `Thm3b.runC_inv`, `Thm3b.sum_wt_eq_one`, `Thm3b.ex_eq_sum_runC`, `Thm3b.xv`, `Thm3b.csum`, `Thm3b.csum_self`, `Thm3b.csum_add`, `Thm3b.card_step_conflict`, `Thm3b.card_runC` |
+| `Designs/K2/StrongDesign/Theorem3bTail` | `Misc/StrongDesign/Theorem3bTail` | whole file |
+| `Designs/K2/StrongDesign/TheoremV` | `Misc/StrongDesign/TheoremV` | `VProof.ex_chain`, `theoremV` |
+| `Designs/K2/StrongDesign/TheoremVBlock` | `Misc/StrongDesign/TheoremVBlock` | `VProof.ex_psi_le_self`, `VProof.ex_Pc_le_self`, `VProof.ex_Pc_block_rho`, `VProof.ex_FW_le_adm`, `VProof.ex_FW_block`, `VProof.rho_le_one` |
+| `Designs/K2/StrongDesign/TheoremVCor` | `Misc/StrongDesign/TheoremVCor` | `randomMatchings_of` |
+| `Designs/K2/StrongDesign/TheoremVStatement` | `Misc/StrongDesign/TheoremVStatement` | `TheoremV`, `MatchingLayerMean`, `RandomMatchings` |
+| `Designs/K2/StrongDesign/WallBasic` | `Misc/StrongDesign/WallBasic` | `minConf_le_runC` |
+| `Designs/K2/StrongDesign/WallProof` | `Misc/StrongDesign/WallProof` | whole file |
+| `Designs/K2/StrongDesign/WindowLists` | `Misc/StrongDesign/WindowLists` | `Grid.voterGate_sum`, `Grid.list_prod_row_sum`, `Grid.voterKernel_row_sum`, `Grid.alphaAt_eq_alphaFrom` |
+| `Designs/Lift/StrongKDesign/RandomEdge/Exp/IidK2W` | `Misc/StrongKDesign/RandomEdge/Exp/IidK2W` | `k2_iidLawW` |
+| `Designs/Lift/StrongKDesign/RandomEdge/Window/Bell` | `Misc/StrongKDesign/RandomEdge/Window/Bell` | `win_embedRegion_eq_submatrix`, `win_kron_conj_embedRegion`, `winSub`, `win_forall_not_mem_iff`, `win_regionEpr_eq`, `win_regionCE_latPair_eq`, `win_two_le_card`, `win_regionCE_latPair_self`, `win_regionCE_latPair_aux`, `win_bellU_union`, `win_trace_latPair`, `win_latPair_mul_of_subset`, `win_regionCE_latPair`, `win_regionCE_latPair_gen`, `win_cap_gateCE`, `win_cap_regionCE`, `win_cap_gateMix`, `win_bellCap_gateCE`, `win_bellCap_regionCE`, `win_bellCap_gateMix`, `win_localPair_le`, `win_posSemidef_proj_mul`, `win_re_trace_effect`, `win_coarsen` |
+| `Designs/Lift/StrongKDesign/RandomEdge/Window/Defs` | `Misc/StrongKDesign/RandomEdge/Window/Defs` | `winP`, `winEv_one_apply`, `winEv_winP_apply`, `winAvg_combo`, `GateMix.nonneg`, `GateMix.mul_one'`, `gateMix_winP`, `WinSplits`, `WinSplits.one`, `WinSplits.mul`, `WinSplits.pow`, `WinEq`, `WinEq.refl`, `WinEq.symm`, `WinEq.trans`, `WinEq.mul`, `WinEq.add`, `WinEq.smul`, `WinErr.mono`, `WinEq.winErr`, `WinErr.symm`, `WinErr.trans`, `Coarse`, `BellCap`, `bellCap_succ_iff`, `bellCap_of_ordinary`, `WinStaticAt`, `WinStatic`, `WinTail`, `pushW`, `winAvg_pushW`, `IsProbW.pushW`, `WinSplit.winAvg_eq`, `WinSplit.isProbW`, `winOne`, `winOneC` |
+| `Designs/Lift/StrongKDesign/RandomEdge/Window/GateMix` | `Misc/StrongKDesign/RandomEdge/Window/GateMix` | `GateMix.ev_haarCE`, `GateMix.Drel_haarCE_le`, `GateMix.winE_mul`, `win_quiet_split`, `win_first_cross`, `win_one_succ`, `win_oneC_succ`, `win_oneCross_split`, `win_P_P`, `win_P_gate`, `win_eq_sum`, `win_P_inner`, `win_inner_P`, `win_P_inner_pow`, `win_inner_P_pow`, `win_oneCross_eq`, `win_seed_eq`, `win_retry` |
+| `Designs/Lift/StrongKDesign/RandomEdge/Window/MapErr` | `Misc/StrongKDesign/RandomEdge/Window/MapErr` | `MapErr.of_effect`, `WinErr.add`, `WinErr.sum`, `WinErr.smul`, `WinErr.mul_left`, `WinErr.mul_right`, `WinErr.pow`, `win_re_trace_mem`, `win_err_le_one`, `winErr_of_aFwdLe` |
+| `Designs/Lift/StrongKDesign/RandomEdge/Window/Mix` | `Misc/StrongKDesign/RandomEdge/Window/Mix` | whole file |
+| `Designs/Lift/StrongKDesign/RandomEdge/Window/Sector` | `Misc/StrongKDesign/RandomEdge/Window/Sector` | `win_seed_coarse'`, `win_tail_pinsker`, `win_qblock`, `win_coherence`, `win_sector_step`, `win_sector` |
+| `Designs/Lift/StrongKDesign/RandomEdge/Window/Static` | `Misc/StrongKDesign/RandomEdge/Window/Static` | whole file |
+
+`StrongDesign.Grid.exists_change` moved from `Designs/Architectures/Grid/GridIso` to `Designs/Architectures/Grid/GridDIso`. `brickworkDepth_k2` is now proved from
+`twoDesignBrickwork`. `StrongKDesign.K2wMeasErrLe`, `k2w_wordErrLe_two`, `k2w_sErrLe_two` and `k2w_parErrLe11` are no longer private.
+
+## `influenceBlocks` through the core criteria (24 Dec 2026)
+
+`InfluenceBlocks` and `StrongDesignTree` have simpler statements with larger constants. The versions with better constants are in
+`Misc/Sharpenings/`.
+
+| from | to | declarations |
+|---|---|---|
+| `Designs/K2/StrongDesign/Core/Voter` | `Misc/Sharpenings/InfluenceBlocks` | `mean_concat_notAbs_le`, `mean_concat_rev`, `mean_concat_rev_notAbs_le` |
+| `Designs/K2/StrongDesign/Core/InfluenceDecay` | `Designs/K2/StrongDesign/Core/Proof` | `influence_deficit_concat_le`; `advantage_mixed_le_of_influences` is removed (use `influenceBlocks`) |
+| `influenceBlocks` with the old constants | `Misc/Sharpenings/InfluenceBlocks`, `Misc/Sharpenings/InfluenceBlocksStatement` | `influenceBlocksSharp`, `InfluenceBlocksSharp` |
+| `Misc/Architectures/Tree/DesignSharp`, `Misc/Architectures/Tree/DesignSharpStatement` | `Misc/Sharpenings/TreeDesign`, `Misc/Sharpenings/TreeDesignStatement` | whole file |
+| `Misc/StrongDesign/RandomEdge/PoissonHit` | `Misc/Sharpenings/PoissonHit` | whole file |

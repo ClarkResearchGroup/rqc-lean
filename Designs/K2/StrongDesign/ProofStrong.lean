@@ -6,15 +6,12 @@ import StrongDesign.StrongAssembly
 # Proofs of the statements of `StrongDesign/StrongStatement.lean`
 
 `sameTypeWindows` (`BridgeBE.lean`) is `theorem1Same` with the relative-error bound of
-`BlockEquilibration.designCorollary`. `strongDesignTheorem` and `strongDesignBoundedDegree` combine it with the
-mixed-type bounds (`StrongAssembly.lean`). `strongDesignUniversal` is `wallBlocks` with the wall function `f = 1`: a
+`BlockEquilibration.designCorollary`. `strongDesignBoundedDegree` combines it with the mixed-type bounds
+(`StrongAssembly.lean`). `strongDesignUniversal` is `wallBlocks` with the wall function `f = 1`: a
 connected window meets at least one conflict from every non-absorbed set (`wallCost_pos`).
 -/
 
 namespace StrongDesign
-
-/-- Strong 2-design, Theorem 3b route. -/
-theorem strongDesignTheorem : StrongDesignTheorem := strongDesignTheorem_of sameTypeWindows
 
 /-- Strong 2-design for any architecture, from the block criterion. -/
 theorem strongDesignUniversal : StrongDesignUniversal := by

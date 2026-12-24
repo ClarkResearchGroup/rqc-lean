@@ -29,8 +29,6 @@ namespace StrongDesign
 
 variable {n q : ℕ}
 
-/-! ## The dilated experiment -/
-
 section Dil
 
 variable {α κ Ω : Type*} [Fintype α] [DecidableEq α] [Fintype κ] [DecidableEq κ] [Fintype Ω]
@@ -107,8 +105,6 @@ theorem half_sum_abs_le {Ω : Type*} [Fintype Ω] (d : Ω → ℝ) (ε : ℝ)
   rw [hs]
   linarith [h1.2, h2.1]
 
-/-! ## The transfer -/
-
 section Transfer
 
 variable {L : ℕ} (S : Fin L → Edge n) (Q₁ Q₂ : Query) {ε : ℝ}
@@ -182,10 +178,6 @@ theorem measErrLe_of_advantage {L : ℕ} {S : Fin L → Edge n} {ε : ℝ}
 
 /-! ## Strong designs in measurable error -/
 
-theorem strongDesignTheoremMeas : StrongDesignTheoremMeas := by
-  intro n q _ L R S f ε h1 h2 h3 h4 h5 h6 h7
-  exact measErrLe_of_advantage (strongDesignTheorem n q L R S f ε h1 h2 h3 h4 h5 h6 h7)
-
 theorem strongDesignUniversalMeas : StrongDesignUniversalMeas := by
   intro n q _ L R S ε h1 h2 h3 h4 h5 h6
   exact measErrLe_of_advantage (strongDesignUniversal n q L R S ε h1 h2 h3 h4 h5 h6)
@@ -194,10 +186,5 @@ theorem strongDesignBoundedDegreeMeas : StrongDesignBoundedDegreeMeas := by
   intro n q _ G _ Δ lam ε L R S h1 h2 h3 h4 h5 h6 h7 h8 h9 h10 h11 h12 h13
   exact measErrLe_of_advantage
     (strongDesignBoundedDegree n q G Δ lam ε L R S h1 h2 h3 h4 h5 h6 h7 h8 h9 h10 h11 h12 h13)
-
-theorem strongDesignRandomEdgeMeas : StrongDesignRandomEdgeMeas := by
-  intro n q _ w chat ε h1 h2 h3 h4 h5 h6 h7 h8 T h9 h10 Q₁ Q₂ α κ Ω _ _ _ _ _ c
-  exact annMeasErr_le_of_annAdvantage w T Q₁ Q₂
-    (strongDesignRandomEdge n q w chat ε h1 h2 h3 h4 h5 h6 h7 h8 T h9 h10 Q₁ Q₂) c
 
 end StrongDesign

@@ -1,11 +1,10 @@
 import StrongDesign.Statement
 
 /-!
-# Depth bounds for the biased voter model: statements of Theorems 3a, 3b and 3b'
+# Windows and matching bounds: definitions
 
 Note: `StrongDesign/note/depth_proofs.md` (2026-11-22). This file imports only Mathlib (through
-`StrongDesign.Statement`) and is the audit surface for the depth bounds; `Theorem 2` (`Statement.lean`) turns them into
-bounds on `τ`.
+`StrongDesign.Statement`) and is an audit surface: it holds the notions of window that the other Statement files use.
 
 The voter model is `voterKernel q S` of `Statement.lean` (firing order; a conflict, i.e. a gate with exactly one
 endpoint in the current set, makes both endpoints join w.p. `p = q²/(q²+1)` and leave otherwise).
@@ -17,17 +16,10 @@ endpoint in the current set, makes both endpoints join w.p. `p = q²/(q²+1)` an
 * `IsWindow B`: the graph of the gate list `B` is connected; `HasWindows S R P`: `S = W₀ B₁ W₁ ⋯ B_R W_R` with every
   `B_k` satisfying `P` and the `W_k` arbitrary.
 * `MatchingBound n f B`: for every non-absorbed `A`, `B` contains `f(min(|A|, n − |A|))` pairwise disjoint conflicts
-  at `A` (the boundary matching number of note §4); `sigmaF`, `bandCount` are `Σ_f` and `H(b)`.
+  at `A` (the boundary matching number of note §4); `sigmaF` is `Σ_f`.
 
-## Main statements
-
-* `Theorem3a`: `alpha(S, V) ≤ q^{n−1−|V|} η^R` with `η = 2q/(q²+1)`, for `R` windows of any architecture;
-  `Corollary3a` (logarithmic form) and `Corollary3aNumeric` (`R ≥ 3.11 (n−2) + 4.49 log(1/tol)`).
-* `Theorem3b`: `R ≥ 54 Σ_f + 14 b + 2 H(b) + 3 ⇒ alpha ≤ 191 n e^{−0.15 b}`; `Corollary3b`:
-  `R ≥ 54 Σ_f + 97 log(n/tol) + 510 ⇒ alpha ≤ tol`; `Theorem3b'`: `R ≥ 112 Σ_f + 28 b + 2 H(b) + 3 ⇒
-  alpha ≤ 49 (n+b) q^{−b}`.
-
-Theorem 4 (`G`-windows on graphs of bounded degree; superseded) is stated in `Misc/StrongDesign/DepthStatement.lean`.
+The depth bounds that used to be stated here (`Theorem3a`, `Theorem3b`, `Theorem3b'`, their corollaries, and `Theorem4`)
+are superseded and are stated in `Misc/StrongDesign/DepthStatement.lean`.
 -/
 
 open Real
@@ -66,30 +58,7 @@ def HasWindows {L : ℕ} (S : Fin L → Edge n) (R : ℕ) (P : List (Edge n) →
   ∃ (W : Fin (R + 1) → List (Edge n)) (Bw : Fin R → List (Edge n)), (∀ k, P (Bw k)) ∧
     List.ofFn S = W 0 ++ (List.ofFn fun k : Fin R => Bw k ++ W k.succ).flatten
 
-/-- `η = 2q/(q² + 1)`. -/
-def coefEta (q : ℕ) : ℝ := 2 * q / ((q : ℝ) ^ 2 + 1)
-
-/-! ## Theorem 3a -/
-
-/-- Theorem 3a: for `R` windows and non-absorbed `V`, `alpha(S, V) ≤ q^{n−1−|V|} η^R`. -/
-def Theorem3a : Prop :=
-  ∀ (n q L R : ℕ) (S : Fin L → Edge n) (V : Finset (Fin n)), 2 ≤ q → HasWindows S R IsWindow →
-    ¬ Absorbed V → alphaFrom q S V ≤ (q : ℝ) ^ (n - 1 - V.card) * coefEta q ^ R
-
-/-- Corollary 3a: `alpha_y ≤ tol` once `R ≥ ((n−2) log q + log(1/tol))/log(1/η)`. -/
-def Corollary3a : Prop :=
-  ∀ (n q L R : ℕ) (S : Fin L → Edge n) (y : Fin n) (tol : ℝ), 2 ≤ q → 2 ≤ n → 0 < tol → tol ≤ 1 →
-    HasWindows S R IsWindow →
-    ((n - 2 : ℝ) * Real.log q + Real.log (1 / tol)) / Real.log (1 / coefEta q) ≤ R →
-    alphaAt q S y ≤ tol
-
-/-- Corollary 3a, numeric form: `R ≥ 3.11 (n−2) + 4.49 log(1/tol)` suffices. -/
-def Corollary3aNumeric : Prop :=
-  ∀ (n q L R : ℕ) (S : Fin L → Edge n) (y : Fin n) (tol : ℝ), 2 ≤ q → 2 ≤ n → 0 < tol → tol ≤ 1 →
-    HasWindows S R IsWindow → 3.11 * (n - 2 : ℝ) + 4.49 * Real.log (1 / tol) ≤ R →
-    alphaAt q S y ≤ tol
-
-/-! ## Theorem 3b -/
+/-! ## Matching bounds -/
 
 /-- Every non-absorbed `A` has `f(min(|A|, n−|A|))` pairwise disjoint conflicts at `A` among the gates of `B`. -/
 def MatchingBound (n : ℕ) (f : ℕ → ℝ) (B : List (Edge n)) : Prop :=
@@ -105,30 +74,5 @@ def AdmissibleF (n : ℕ) (f : ℕ → ℝ) : Prop :=
 
 /-- `Σ_f = ∑_{s=1}^{⌊n/2⌋} 1/f(s)`. -/
 def sigmaF (n : ℕ) (f : ℕ → ℝ) : ℝ := ∑ s ∈ Finset.Icc 1 (n / 2), 1 / f s
-
-/-- `H(b) = #{h ≥ 1 : 2^{h−1} b ≤ ⌊n/2⌋}`. -/
-def bandCount (n b : ℕ) : ℕ := ((Finset.Icc 1 n).filter fun h => 2 ^ (h - 1) * b ≤ n / 2).card
-
-/-- Theorem 3b: `R ≥ 54 Σ_f + 14 b + 2 H(b) + 3` implies `alpha(S, V) ≤ 191 n e^{−0.15 b}`. -/
-def Theorem3b : Prop :=
-  ∀ (n q L R b : ℕ) (S : Fin L → Edge n) (V : Finset (Fin n)) (f : ℕ → ℝ), 2 ≤ q → 2 ≤ n →
-    AdmissibleF n f → HasWindows S R (fun B => IsWindow B ∧ MatchingBound n f B) → 1 ≤ b →
-    54 * sigmaF n f + 14 * b + 2 * bandCount n b + 3 ≤ R →
-    alphaFrom q S V ≤ 191 * n * Real.exp (-0.15 * b)
-
-/-- Corollary 3b: `R ≥ 54 Σ_f + 97 log(n/tol) + 510` implies `alpha(S, V) ≤ tol`. -/
-def Corollary3b : Prop :=
-  ∀ (n q L R : ℕ) (S : Fin L → Edge n) (V : Finset (Fin n)) (f : ℕ → ℝ) (tol : ℝ), 2 ≤ q → 2 ≤ n →
-    AdmissibleF n f → HasWindows S R (fun B => IsWindow B ∧ MatchingBound n f B) → 0 < tol → tol ≤ 1 →
-    54 * sigmaF n f + 97 * Real.log (n / tol) + 510 ≤ R →
-    alphaFrom q S V ≤ tol
-
-/-- Theorem 3b' (elementary constants): `R ≥ 112 Σ_f + 28 b + 2 H(b) + 3` implies
-`alpha(S, V) ≤ 49 (n + b) q^{−b}`. -/
-def Theorem3b' : Prop :=
-  ∀ (n q L R b : ℕ) (S : Fin L → Edge n) (V : Finset (Fin n)) (f : ℕ → ℝ), 2 ≤ q → 2 ≤ n →
-    AdmissibleF n f → HasWindows S R (fun B => IsWindow B ∧ MatchingBound n f B) → 1 ≤ b →
-    112 * sigmaF n f + 28 * b + 2 * bandCount n b + 3 ≤ R →
-    alphaFrom q S V ≤ 49 * (n + b) / (q : ℝ) ^ b
 
 end StrongDesign

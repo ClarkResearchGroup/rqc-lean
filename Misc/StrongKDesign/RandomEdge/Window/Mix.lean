@@ -1,5 +1,8 @@
 import StrongKDesign.RandomEdge.Window.GateMix
-import StrongKDesign.RandomEdge.Window.Static
+import Misc.StrongKDesign.RandomEdge.Window.Static
+import Misc.StrongKDesign.RandomEdge.Window.Bell
+import Misc.StrongKDesign.RandomEdge.Window.Defs
+import Misc.StrongKDesign.RandomEdge.Window.GateMix
 
 /-!
 # Entropy decay over blocks and decay of the pair weights (rows X4, (2a))

@@ -6,7 +6,7 @@ import StrongDesign.DepthStatement
 Note: `StrongDesign/note/lightcone_lower_bound.md`. This file imports only Mathlib and other
 Statement files and is the audit surface; the proofs are in `StrongDesign/LightconeProof.lean`.
 
-The depth theorems (`DepthStatement.lean`, `UnifiedStatement.lean`, `Architectures/Grid/GridStatement.lean`) are
+The depth theorems (`UnifiedStatement.lean`, `Architectures/TwoDesignStatement.lean`) are
 upper bounds. This file states the matching lower bound: if some site's lightcone misses a site, then
 `τ ≥ 1 − q^{−2} ≥ 3/4`, so some two-query experiment has advantage at least `1 − q^{−2}`.
 
@@ -29,8 +29,7 @@ upper bounds. This file states the matching lower bound: if some site's lightcon
   On a `D`-dimensional grid of side `ℓ` (diameter `D(ℓ − 1)`) this says depth `Ω(n^{1/D})` is needed.
 * `LightconeLogDepth`: any architecture, depth `R` with `2^R < n` ⇒ the same (depth `≥ log₂ n` is needed).
 
-The grid cases `LightconeGrid` (`L × L` grid) and `GridDLightcone` (`D`-dimensional grid) are in
-`Architectures/Grid/LightconeStatement.lean` and `Architectures/Grid/GridDBrickworkStatement.lean`.
+The case of the `D`-dimensional grid, `GridDLightcone`, is in `Architectures/Grid/GridDBrickworkStatement.lean`.
 -/
 
 noncomputable section

@@ -206,8 +206,10 @@ theorem blockCriterionTypical : BlockCriterionTypical := by
     positivity
   have hcut := hR.trans (countBlocks_mono (fun B hB => crossesCuts_of_charges hB) Bs)
   have a1 := mean_voterPart_le hq hn hg hβ (hR.trans (countBlocks_mono (fun B hB A hA => (hB A hA).1) Bs)) h
-  have b1 := mean_classPart_le hq hn hβ hcut (by linarith only [h, hG])
-  have b2 := mean_classPart_reverse_le hq hn hβ hcut (by linarith only [h, hG])
+  have b1 := mean_classPart_le (L := Real.log (8 * n / (ε * δ))) hq hn hβ hcut
+    (by linarith only [h, hG])
+  have b2 := mean_classPart_reverse_le (L := Real.log (8 * n / (ε * δ))) hq hn hβ hcut
+    (by linarith only [h, hG])
   have hval : 2 * (n : ℝ) * Real.exp (-Real.log (8 * n / (ε * δ))) = ε * δ / 4 := by
     rw [Real.exp_neg, Real.exp_log (by positivity)]
     field_simp
@@ -217,7 +219,7 @@ theorem blockCriterionTypical : BlockCriterionTypical := by
     refine (mul_le_mul_of_nonneg_left a1 (by positivity)).trans ?_
     set z := Real.exp (-Real.log (8 * n / (ε * δ)))
     have e : 2 * (n : ℝ) * (n * z ^ 2) = (ε * δ / 4) ^ 2 / 2 := by rw [← hval]; ring
-    have h1 : ε * δ ≤ 1 := mul_le_one₀ hε1 hδ.le hδ1
+    have h1 : ε * δ ≤ 1 := (mul_le_mul hε1 hδ1 hδ.le zero_le_one).trans_eq (one_mul 1)
     rw [e]
     nlinarith only [h1, hεδ]
   have key : ∀ S : List (Edge n), (if IsStrongTwoDesign q S ε then (0 : ℝ) else 1) ≤

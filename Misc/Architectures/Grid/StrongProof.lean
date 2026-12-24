@@ -1,17 +1,19 @@
 import StrongDesign.ProofMeasurable
-import Architectures.Grid.GridProof
-import Architectures.Grid.StrongStatement
+import Misc.Architectures.Grid.GridProof
+import Misc.Architectures.Grid.StrongStatement
+import Misc.Architectures.Grid.GridStatement
+import Misc.StrongDesign.StrongAssembly
 
 /-!
 # Strong additive-error 2-designs on the two-dimensional grid: proofs
 
-Proofs of the statements of `Architectures/Grid/StrongStatement.lean`.
+Proofs of the statements of `Misc/Architectures/Grid/StrongStatement.lean`.
 
 ## Main results
 
 * `StrongDesign.strongDesignGrid_of`: `SameTypeWindows → StrongDesignGrid`. Same-type pairs: a grid window is a window
   (`Grid.isWindow_of_grid`) and `sameTypeCount_le` bounds the window count; mixed pairs: `gridBrickwork`
-  (`Architectures/Grid/GridProof.lean`) and `mixed_le` (`StrongDesign/StrongAssembly.lean`).
+  (`Misc/Architectures/Grid/GridProof.lean`) and `mixed_le` (`StrongDesign/StrongAssembly.lean`).
 * `StrongDesign.strongDesignGrid : StrongDesignGrid` (with `sameTypeWindows`, `StrongDesign/BridgeBE.lean`).
 * `StrongDesign.strongDesignGridMeas : StrongDesignGridMeas` (`measErrLe_of_advantage`,
   `StrongDesign/ProofMeasurable.lean`).

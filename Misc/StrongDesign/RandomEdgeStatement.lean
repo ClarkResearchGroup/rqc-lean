@@ -1,4 +1,5 @@
 import StrongDesign.RandomEdge.Statement
+import Misc.StrongDesign.DepthStatement
 
 /-!
 # Gates on independently sampled edges: Propositions R1, R4 and K1 (statements)

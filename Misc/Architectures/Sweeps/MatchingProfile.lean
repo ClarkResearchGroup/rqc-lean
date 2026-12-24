@@ -4,6 +4,7 @@ import StrongDesign.ProofMeasurable
 import StrongDesign.StrongAssembly
 import StrongKDesign.Bridge2
 import StrongKDesign.Middle.SweepMiddle
+import Misc.StrongDesign.StrongAssembly
 
 /-!
 # Two copies on any connected graph: proofs for the matching profile

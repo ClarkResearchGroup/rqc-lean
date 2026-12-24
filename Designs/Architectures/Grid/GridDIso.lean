@@ -1,6 +1,6 @@
 import StrongDesign.Brickwork.GridDAdj
 import Architectures.Grid.GridDLW
-import Architectures.Grid.GridIso
+import StrongDesign.DepthStatement
 
 /-!
 # Edge isoperimetry of the `D`-dimensional grid
@@ -27,6 +27,21 @@ open Finset
 open scoped Classical
 
 noncomputable section
+
+namespace StrongDesign.Grid
+
+/-- A property of `ℕ` that differs at `a ≤ b` changes between two consecutive numbers in between. -/
+theorem exists_change (p : ℕ → Prop) {a b : ℕ} (hab : a ≤ b) (h : ¬ (p a ↔ p b)) :
+    ∃ k, a ≤ k ∧ k < b ∧ ¬ (p k ↔ p (k + 1)) := by
+  induction b, hab using Nat.le_induction with
+  | base => exact absurd Iff.rfl h
+  | succ b hab ih =>
+    by_cases hb : (p a ↔ p b)
+    · exact ⟨b, hab, Nat.lt_succ_self b, fun h' => h (hb.trans h')⟩
+    · obtain ⟨k, h1, h2, h3⟩ := ih hb
+      exact ⟨k, h1, Nat.lt_succ_of_lt h2, h3⟩
+
+end StrongDesign.Grid
 
 namespace StrongDesign.GridD
 

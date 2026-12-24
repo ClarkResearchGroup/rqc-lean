@@ -1,6 +1,12 @@
 import StrongKDesign.Middle.PathGapSanity
 import Misc.StrongKDesign.RandomEdge.Window.Quiet
 import StrongKDesign.RandomEdge.Window.Sector
+import Misc.StrongKDesign.RandomEdge.Window.Defs
+import Misc.StrongKDesign.RandomEdge.Window.GateMix
+import Misc.StrongKDesign.RandomEdge.Window.MapErr
+import Misc.StrongKDesign.RandomEdge.Window.Mix
+import Misc.StrongKDesign.RandomEdge.Window.Sector
+import Misc.StrongKDesign.RandomEdge.Window.Static
 
 /-!
 # The two-part theorem (row K3)

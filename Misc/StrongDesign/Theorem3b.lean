@@ -1,4 +1,9 @@
-import StrongDesign.Theorem3bPath
+import Misc.StrongDesign.Theorem3bPath
+import Misc.StrongDesign.Coins
+import Misc.StrongDesign.DepthStatement
+import Misc.StrongDesign.Theorem3bBands
+import Misc.StrongDesign.Theorem3bRun
+import Misc.StrongDesign.Theorem3bTail
 
 /-!
 # Theorems 3b and 3b': absorption from boundary matchings
