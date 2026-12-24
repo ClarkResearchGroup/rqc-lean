@@ -1,4 +1,3 @@
-import Architectures.Grid.GridIso
 import Misc.Architectures.Grid.GridIso
 import Misc.Architectures.Grid.GridStatement
 

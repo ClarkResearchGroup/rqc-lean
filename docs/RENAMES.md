@@ -961,7 +961,7 @@ Moved to `Misc/`; names, namespaces and statements unchanged. `whole file` means
 | `Designs/K2/StrongDesign/Theorem3b` | `Misc/StrongDesign/Theorem3b` | whole file |
 | `Designs/K2/StrongDesign/Theorem3bBands` | `Misc/StrongDesign/Theorem3bBands` | whole file |
 | `Designs/K2/StrongDesign/Theorem3bPath` | `Misc/StrongDesign/Theorem3bPath` | whole file |
-| `Designs/K2/StrongDesign/Theorem3bRun` | `Misc/StrongDesign/Theorem3bRun` | `Thm3b.runC_nil`, `Thm3b.runC_append`, `Thm3b.le_runC_snd`, `Thm3b.runC_of_absorbed`, `Thm3b.runC_inv`, `Thm3b.sum_wt_eq_one`, `Thm3b.ex_eq_sum_runC`, `Thm3b.xv`, `Thm3b.csum`, `Thm3b.csum_self`, `Thm3b.csum_add`, `Thm3b.card_step_conflict`, `Thm3b.card_runC` |
+| `Designs/K2/StrongDesign/Theorem3bRun` | `Misc/StrongDesign/Theorem3bRun` | `Thm3b.runC_append`, `Thm3b.le_runC_snd`, `Thm3b.runC_of_absorbed`, `Thm3b.runC_inv`, `Thm3b.sum_wt_eq_one`, `Thm3b.ex_eq_sum_runC`, `Thm3b.xv`, `Thm3b.csum`, `Thm3b.csum_self`, `Thm3b.csum_add`, `Thm3b.card_step_conflict`, `Thm3b.card_runC` |
 | `Designs/K2/StrongDesign/Theorem3bTail` | `Misc/StrongDesign/Theorem3bTail` | whole file |
 | `Designs/K2/StrongDesign/TheoremV` | `Misc/StrongDesign/TheoremV` | `VProof.ex_chain`, `theoremV` |
 | `Designs/K2/StrongDesign/TheoremVBlock` | `Misc/StrongDesign/TheoremVBlock` | `VProof.ex_psi_le_self`, `VProof.ex_Pc_le_self`, `VProof.ex_Pc_block_rho`, `VProof.ex_FW_le_adm`, `VProof.ex_FW_block`, `VProof.rho_le_one` |

@@ -31,8 +31,6 @@ namespace StrongDesign.Thm3b
 
 variable {n : ℕ}
 
-@[simp] theorem runC_nil (s : Finset (Fin n) × ℕ) (ξ : ℕ → Bool) : runC [] s ξ = s := rfl
-
 theorem runC_append (B B' : List (Edge n)) (s : Finset (Fin n) × ℕ) (ξ : ℕ → Bool) :
     runC (B ++ B') s ξ = runC B' (runC B s ξ) ξ := by
   induction B generalizing s with

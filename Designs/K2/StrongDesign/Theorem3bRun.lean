@@ -28,6 +28,8 @@ def runC : List (Edge n) → Finset (Fin n) × ℕ → (ℕ → Bool) → Finset
   | [], s, _ => s
   | e :: B, s, ξ => if IsConflict s.1 e then runC B (step s.1 e (ξ s.2), s.2 + 1) ξ else runC B s ξ
 
+@[simp] theorem runC_nil (s : Finset (Fin n) × ℕ) (ξ : ℕ → Bool) : runC [] s ξ = s := rfl
+
 theorem runC_cons (e : Edge n) (B : List (Edge n)) (s : Finset (Fin n) × ℕ) (ξ : ℕ → Bool) :
     runC (e :: B) s ξ =
       if IsConflict s.1 e then runC B (step s.1 e (ξ s.2), s.2 + 1) ξ else runC B s ξ := rfl
