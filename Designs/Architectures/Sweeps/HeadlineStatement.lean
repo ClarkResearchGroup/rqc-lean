@@ -14,10 +14,9 @@ consecutive copies of `B₀` has strong `k`-error at most `ε`. `R` counts sweep
 
 * `PeriodicProfileDesign`: `R ≥ (256/3) W_G + C k log(2k) log(2nk/ε)`, `C = C(q, Δ)`;
 * `PeriodicDesign`: `R ≥ C (min (W_G, Φ) + k log(2k) log(2nk/ε))`, `C = C(q, Δ, χ)`, where `Φ = diam G` for
-  `Δ − 1 ≤ q²` and `Φ = D^α n^{1−α}`, `D = diam G`, above that degree;
-* `PeriodicDesignFixedK`: `R ≥ C (min (W_G, Φ) + log(n/ε))` for one `k`, `C = C(q, Δ, χ, k)`.
+  `Δ − 1 ≤ q²` and `Φ = D^α n^{1−α}`, `D = diam G`, above that degree.
 
-In the first two, `C` does not depend on `k` or `n`.
+`C` does not depend on `k` or `n`.
 -/
 
 noncomputable section
@@ -49,16 +48,6 @@ def PeriodicDesign : Prop :=
       2 ≤ k → 2 ≤ n → 0 < ε → ε ≤ 1 → G.Connected → (∀ v, G.degree v ≤ Δ) → LayeredSweep G χ B₀ →
       HasWindows S 1 (Tiled R (fun B => B = B₀)) →
       C * (min (profileW G) (sweepPhi q Δ G) + k * Real.log (2 * k) * Real.log (2 * n * k / ε)) ≤ R →
-      SErrLe (lawAvg (q := q) S) k ε
-
-/-- **Repeated sweep, fixed `k`.** -/
-def PeriodicDesignFixedK : Prop :=
-  ∀ (q Δ χ k : ℕ), 2 ≤ q → 2 ≤ k → ∃ C : ℝ, 0 < C ∧
-    ∀ (n : ℕ) (ε : ℝ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (B₀ : List (Edge n)) (R M : ℕ)
-      (S : Fin M → Edge n),
-      2 ≤ n → 0 < ε → ε ≤ 1 → G.Connected → (∀ v, G.degree v ≤ Δ) → LayeredSweep G χ B₀ →
-      HasWindows S 1 (Tiled R (fun B => B = B₀)) →
-      C * (min (profileW G) (sweepPhi q Δ G) + Real.log ((n : ℝ) / ε)) ≤ R →
       SErrLe (lawAvg (q := q) S) k ε
 
 end StrongKDesign

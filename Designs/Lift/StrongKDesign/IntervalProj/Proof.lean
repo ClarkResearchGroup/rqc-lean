@@ -11,8 +11,7 @@ depends on `q`, `Δ` and `χ` only.
 
 ## Main results
 
-* `weakRelSweep : WeakRelSweep`;
-* `weakRelSweepGap : WeakRelSweepGap`: the same with a constant that may depend on `k`.
+* `weakRelSweep : WeakRelSweep`.
 
 Proof. For `n` below a multiple of `L` the contraction in Hilbert–Schmidt norm suffices. For larger `n` the Choi matrix is the state
 of two copies of the sites after gates on the left copy, and `4 l + s` sweeps are `l` sweeps on two copies, `s` sweeps on the left
@@ -76,13 +75,6 @@ theorem weakRelSweep : WeakRelSweep := by
     rw [hlogh]
     refine count_small hlam hσ hτ hμ hk (le_trans ?_ hb9) hE ht
     exact_mod_cast (not_le.1 hbn).le
-
-/-- **The same with a constant that may depend on `k`.** -/
-theorem weakRelSweepGap : WeakRelSweepGap := by
-  intro q k Δ χ hq hk
-  obtain ⟨C, hC, h⟩ := weakRelSweep q Δ χ hq
-  exact ⟨C, hC, fun n G _ B t W₀ W₁ L S ε hn hG hdeg hB hS hε hε1 ht =>
-    h k n G B t W₀ W₁ L S ε hk hn hG hdeg hB hS hε hε1 ht⟩
 
 end IntervalProj
 

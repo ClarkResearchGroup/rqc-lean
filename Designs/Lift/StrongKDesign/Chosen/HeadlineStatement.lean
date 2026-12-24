@@ -16,7 +16,6 @@ drawn and may depend on `q`, `G`, `k` and `ε`; its gates are edges of `G`, grou
 * `ChosenDesign`: for all `q ≥ 2` and `Δ` there is `C` such that for all `k ≥ 2`, `n ≥ 2`, `G` and `0 < ε ≤ 1`
   there is such a schedule with `R ≤ C (diam G + k log (2 n k / ε))`. The constant does not depend
   on `k`, `n`, `ε` or the graph.
-* `ChosenDesignGap`: the same with a constant `C` that may depend on `k`.
 
 There is no relation between `Δ` and `q`.
 -/
@@ -35,16 +34,6 @@ def ChosenDesign : Prop :=
   ∀ (q Δ : ℕ), 2 ≤ q → ∃ C : ℝ, 0 < C ∧
     ∀ (k n : ℕ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj],
       2 ≤ k → 2 ≤ n → G.Connected → (∀ v, G.degree v ≤ Δ) →
-      ∀ ε : ℝ, 0 < ε → ε ≤ 1 →
-        ∃ (L R : ℕ) (S : Fin L → Edge n), IsLayered S R ∧ (∀ i, G.Adj (S i).1.1 (S i).1.2) ∧
-          (R : ℝ) ≤ C * ((G.diam : ℝ) + (k : ℝ) * Real.log (2 * n * k / ε)) ∧
-          SErrLe (lawAvg (q := q) S) k ε
-
-/-- **The same with a constant that may depend on `k`.** -/
-def ChosenDesignGap : Prop :=
-  ∀ (q k Δ : ℕ), 2 ≤ q → 2 ≤ k → ∃ C : ℝ, 0 < C ∧
-    ∀ (n : ℕ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj],
-      2 ≤ n → G.Connected → (∀ v, G.degree v ≤ Δ) →
       ∀ ε : ℝ, 0 < ε → ε ≤ 1 →
         ∃ (L R : ℕ) (S : Fin L → Edge n), IsLayered S R ∧ (∀ i, G.Adj (S i).1.1 (S i).1.2) ∧
           (R : ℝ) ≤ C * ((G.diam : ℝ) + (k : ℝ) * Real.log (2 * n * k / ε)) ∧

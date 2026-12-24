@@ -17,6 +17,7 @@ import Misc.Architectures.Expander.RandomEdgeExp.Assembly
 import Misc.Architectures.Expander.RandomEdgeExp.Middle
 import Misc.Architectures.Expander.RandomEdgeExp.QSectorW
 import Misc.Architectures.Expander.RandomEdgeExpanderStatement
+import Misc.Architectures.Matchings.Complete.MatchingDesign
 import Misc.Architectures.RandomEdges.MatchedArith
 import Misc.Architectures.RandomEdges.MatchedConstArith
 import Misc.Architectures.RandomEdges.MatchedConstStatement
@@ -42,6 +43,13 @@ import Misc.Architectures.RandomEdges.TreeTime
 import Misc.Architectures.Star.Compare
 import Misc.Architectures.Star.StarFree
 import Misc.Architectures.Star.StarStatement
+import Misc.Architectures.Sweeps.ChosenDesign
+import Misc.Architectures.Sweeps.ChosenRows
+import Misc.Architectures.Sweeps.ChosenRowsStatement
+import Misc.Architectures.Sweeps.Headline
+import Misc.Architectures.Sweeps.HeadlineStatement
+import Misc.Architectures.Sweeps.RowsSharp
+import Misc.Architectures.Sweeps.RowsSharpStatement
 import Misc.BlockEquilibration.RandomEdge.Depth
 import Misc.BlockEquilibration.RandomEdgeStatement
 import Misc.BlockEquilibration.WallCost.Basic
@@ -155,8 +163,12 @@ import Misc.StrongKDesign.ArbGapFree
 import Misc.StrongKDesign.ArbGapRouteFree
 import Misc.StrongKDesign.ArbGapRouteStatement
 import Misc.StrongKDesign.ArbGapStatement
+import Misc.StrongKDesign.Chosen.HeadlineStatement
+import Misc.StrongKDesign.IntervalProj.Proof
+import Misc.StrongKDesign.IntervalProj.Statement
 import Misc.StrongKDesign.LargeQArith
 import Misc.StrongKDesign.LargeQProof
+import Misc.StrongKDesign.Matching.HeadlineStatement
 import Misc.StrongKDesign.Middle.OrdinaryLog
 import Misc.StrongKDesign.RandomEdge.AllToAllAnnealedStatement
 import Misc.StrongKDesign.RandomEdge.AllToAllWitnessStatement

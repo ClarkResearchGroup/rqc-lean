@@ -355,3 +355,18 @@ example : StrongKDesign.RandomEdgeExpanderKGapAll := StrongKDesign.randomEdgeExp
 #print axioms StrongKDesign.weakErrLe_iidLawW_of_packing
 #print axioms StrongKDesign.weakRandomEdgeCutGap
 #print axioms StrongKDesign.expanderKSweepGap
+
+-- constants that may depend on `k`; superseded by the theorems without the suffix, whose constants do not
+#print axioms StrongKDesign.periodicDesignFixedK
+#print axioms StrongKDesign.rowDiamFixedK
+#print axioms StrongKDesign.rowPathCycleFixedK
+#print axioms StrongKDesign.rowTreeFixedK
+#print axioms StrongKDesign.rowDaryTreeFixedK
+#print axioms StrongKDesign.rowExpanderFixedK
+#print axioms StrongKDesign.rowGridFixedK
+#print axioms StrongKDesign.Chosen.chosenDesignGap
+#print axioms StrongKDesign.Chosen.chosenRowTreeFixedK
+#print axioms StrongKDesign.Chosen.chosenRowExpanderFixedK
+#print axioms StrongKDesign.Chosen.chosenRowCompleteFixedK
+#print axioms StrongKDesign.IntervalProj.weakRelSweepGap
+#print axioms StrongKDesign.matchingDesignGap

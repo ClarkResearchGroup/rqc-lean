@@ -901,3 +901,22 @@ gone, and `<Name>` / `<name>` now has the statement that `<Name>Pos` / `<name>Po
 - `Architectures.PathGapFreeStatement`
 - `Misc.Architectures.PathGapFree`
 - `Misc.Architectures.PathGapFreeStatement`
+
+## Versions with a constant depending on `k` (24 Dec 2026)
+
+Moved to `Misc/`; names, namespaces and statements unchanged (all in namespace `StrongKDesign`).
+
+| from | to | declarations |
+|---|---|---|
+| `Designs/Architectures/Sweeps/HeadlineStatement` | `Misc/Architectures/Sweeps/HeadlineStatement` | `PeriodicDesignFixedK` |
+| `Designs/Architectures/Sweeps/Headline` | `Misc/Architectures/Sweeps/Headline` | `periodicDesignFixedK` |
+| `Designs/Architectures/Sweeps/RowsSharpStatement` | `Misc/Architectures/Sweeps/RowsSharpStatement` | `Row{Diam, PathCycle, Tree, DaryTree, Expander, Grid}FixedK` |
+| `Designs/Architectures/Sweeps/RowsSharp` | `Misc/Architectures/Sweeps/RowsSharp` | the six proofs; `rowK`, `one_le_rowK`, `rowA_le`, `fixedK_bound` |
+| `Designs/Architectures/Sweeps/ChosenRowsStatement` | `Misc/Architectures/Sweeps/ChosenRowsStatement` | `Chosen.ChosenRow{Tree, Expander, Complete}FixedK` |
+| `Designs/Architectures/Sweeps/ChosenRows` | `Misc/Architectures/Sweeps/ChosenRows` | the three proofs; `Chosen.chosenRow_fixedK` |
+| `Designs/Lift/StrongKDesign/Chosen/HeadlineStatement` | `Misc/StrongKDesign/Chosen/HeadlineStatement` | `Chosen.ChosenDesignGap` |
+| `Designs/Architectures/Sweeps/ChosenDesign` | `Misc/Architectures/Sweeps/ChosenDesign` | `Chosen.chosenDesignGap` |
+| `Designs/Lift/StrongKDesign/IntervalProj/Statement` | `Misc/StrongKDesign/IntervalProj/Statement` | `IntervalProj.WeakRelSweepGap` |
+| `Designs/Lift/StrongKDesign/IntervalProj/Proof` | `Misc/StrongKDesign/IntervalProj/Proof` | `IntervalProj.weakRelSweepGap` |
+| `Designs/Lift/StrongKDesign/Matching/HeadlineStatement` | `Misc/StrongKDesign/Matching/HeadlineStatement` | `MatchingDesignGap` |
+| `Designs/Architectures/Matchings/Complete/MatchingDesign` | `Misc/Architectures/Matchings/Complete/MatchingDesign` | `matchingDesignGap` |

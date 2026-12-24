@@ -21,8 +21,6 @@ constant `C` does not depend on `k`, `n` or `ε`.
 * `RowExpanderW`: edge expansion `≥ h` gives `W_G ≤ (2∆ − 1)(1 + log n) / h`;
 * `RowExpander`: edge expansion `≥ h`, any degree bound `∆`, `R ≥ C A`;
 * `RowGrid`: `D`-dimensional brickwork on `L^D` sites, `s ≥ C (L + A)` periods of `2D` layers.
-
-In the `…FixedK` versions `C` depends on `k`, and `A` is replaced by a logarithm.
 -/
 
 noncomputable section
@@ -95,60 +93,6 @@ def RowGrid : Prop :=
       2 ≤ k → 2 ≤ L → 0 < ε → ε ≤ 1 → IsBrickOrder D σ →
       List.ofFn S = brickwork L D (2 * D * s) σ →
       C * ((L : ℝ) + rowA k (L ^ D) ε) ≤ s → SErrLe (lawAvg (q := q) S) k ε
-
-/-! ## One fixed `k` -/
-
-/-- `RowDiam` for one `k`. -/
-def RowDiamFixedK : Prop :=
-  ∀ (q Δ χ k : ℕ), 2 ≤ q → Δ ≤ q ^ 2 + 1 → 2 ≤ k → ∃ C : ℝ, 0 < C ∧
-    ∀ (n : ℕ) (ε : ℝ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (B₀ : List (Edge n)) (R M : ℕ)
-      (S : Fin M → Edge n),
-      2 ≤ n → 0 < ε → ε ≤ 1 → G.Connected → (∀ v, G.degree v ≤ Δ) → LayeredSweep G χ B₀ →
-      HasWindows S 1 (Tiled R (fun B => B = B₀)) →
-      C * ((G.diam : ℝ) + Real.log ((n : ℝ) / ε)) ≤ R → SErrLe (lawAvg (q := q) S) k ε
-
-/-- `RowPathCycle` for one `k`. -/
-def RowPathCycleFixedK : Prop :=
-  ∀ (q χ k : ℕ), 2 ≤ q → 2 ≤ k → ∃ C : ℝ, 0 < C ∧
-    ∀ (n : ℕ) (ε : ℝ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (B₀ : List (Edge n)) (R M : ℕ)
-      (S : Fin M → Edge n),
-      2 ≤ n → 0 < ε → ε ≤ 1 → G.Connected → (∀ v, G.degree v ≤ 2) → LayeredSweep G χ B₀ →
-      HasWindows S 1 (Tiled R (fun B => B = B₀)) →
-      C * ((n : ℝ) + Real.log (1 / ε)) ≤ R → SErrLe (lawAvg (q := q) S) k ε
-
-/-- `RowTree` for one `k`. -/
-def RowTreeFixedK : Prop :=
-  ∀ (q Δ χ k : ℕ), 2 ≤ q → Δ ≤ q ^ 2 + 1 → 2 ≤ k → ∃ C : ℝ, 0 < C ∧
-    ∀ (n H : ℕ) (ε : ℝ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (r : Fin n) (B₀ : List (Edge n)) (R M : ℕ)
-      (S : Fin M → Edge n),
-      2 ≤ n → 0 < ε → ε ≤ 1 → G.Connected → (∀ v, G.degree v ≤ Δ) → (∀ v, G.dist r v ≤ H) →
-      LayeredSweep G χ B₀ → HasWindows S 1 (Tiled R (fun B => B = B₀)) →
-      C * ((H : ℝ) + Real.log ((n : ℝ) / ε)) ≤ R → SErrLe (lawAvg (q := q) S) k ε
-
-/-- `RowDaryTree` for one `k`. -/
-def RowDaryTreeFixedK : Prop :=
-  ∀ (q b χ k : ℕ), 2 ≤ q → 2 ≤ b → b ≤ q ^ 2 → 2 ≤ k → ∃ C : ℝ, 0 < C ∧
-    ∀ (n H : ℕ) (ε : ℝ) (root : Fin n) (par : Fin n → Fin n) (ht : Fin n → ℕ) (B₀ : List (Edge n)) (R M : ℕ)
-      (S : Fin M → Edge n),
-      IsDaryTree b H root par ht → 2 ≤ n → 0 < ε → ε ≤ 1 → LayeredSweep (daryGraph root par) χ B₀ →
-      HasWindows S 1 (Tiled R (fun B => B = B₀)) →
-      C * Real.log ((n : ℝ) / ε) ≤ R → SErrLe (lawAvg (q := q) S) k ε
-
-/-- `RowExpander` for one `k`. -/
-def RowExpanderFixedK : Prop :=
-  ∀ (q Δ k : ℕ) (h : ℝ), 2 ≤ q → 2 ≤ k → 0 < h → ∃ C : ℝ, 0 < C ∧
-    ∀ (n χ : ℕ) (ε : ℝ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (B₀ : List (Edge n)) (R M : ℕ)
-      (S : Fin M → Edge n),
-      2 ≤ n → 0 < ε → ε ≤ 1 → G.Connected → (∀ v, G.degree v ≤ Δ) → EdgeExpansionGe G h →
-      LayeredSweep G χ B₀ → HasWindows S 1 (Tiled R (fun B => B = B₀)) →
-      C * Real.log ((n : ℝ) / ε) ≤ R → SErrLe (lawAvg (q := q) S) k ε
-
-/-- `RowGrid` for one `k`. -/
-def RowGridFixedK : Prop :=
-  ∀ (q D k : ℕ), 2 ≤ q → 1 ≤ D → 2 ≤ k → ∃ C : ℝ, 0 < C ∧
-    ∀ (L s M : ℕ) (ε : ℝ) (σ : ℕ → Fin D × Fin 2) (S : Fin M → Edge (L ^ D)),
-      2 ≤ L → 0 < ε → ε ≤ 1 → IsBrickOrder D σ → List.ofFn S = brickwork L D (2 * D * s) σ →
-      C * ((L : ℝ) + Real.log (1 / ε)) ≤ s → SErrLe (lawAvg (q := q) S) k ε
 
 end StrongKDesign
 
