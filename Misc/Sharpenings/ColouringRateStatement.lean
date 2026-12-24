@@ -15,7 +15,7 @@ block misses the colouring if none of its gates joins two sites of different col
 
 The two rates agree up to constants (`ColouringRateLe`, `CrossingRateLe`). The criterion in terms of `α` has a single
 `log (n/ε)` where the one in terms of `κ` has `log (n²/ε)`: for qubits `(10.5/α) log (61 n/ε) + 2` blocks against
-`(10/κ) log (27 n²/ε) + 2`.
+`(10/κ) log (27 n²/ε) + 2`. The proved comparison of the rates does not make either count the smaller one for every block.
 
 ## Main definitions
 
@@ -65,7 +65,7 @@ open Classical in
 at least `α`, and `R ≥ (1/(α log 2)) log (2 n μ²/ε) + (1/(α γ)) log (5.16 A (q+1) n/((q-1) ε)) + 2` with
 `μ = q²(q²+1)/2 - 1`, `γ = ((q-1)/(q+1))²` and `A = 2q²(1+q^(-n))/(q²-1)`, then the circuit is a 2-design with relative
 error `ε`. The other blocks are arbitrary. The main-line theorem `RelativeCriterion` has the crossing rate `κ` in place
-of `α`, coefficient `1` in place of `1/log 2` in the first term, and `n²` in place of `n` in the second. -/
+of `α`, coefficient `1` in place of `1/log 2` in the first term, and `log (5.4 q² n²/((q-1)² ε))` in the second. -/
 def ColouringCriterion : Prop :=
   ∀ (n q : ℕ) [NeZero q], 2 ≤ q → 2 ≤ n → ∀ (α ε : ℝ) (Bs : List (RandomSchedule n)) (R : ℕ),
     0 < α → 0 < ε → ε ≤ 1 → R ≤ countBlocks (fun B => α ≤ B.colouringRate) Bs →
@@ -76,7 +76,7 @@ def ColouringCriterion : Prop :=
 
 open Classical in
 /-- The criterion for qubits: `(10.5/α) log (61 n/ε) + 2` blocks. The main line has `(10/κ) log (27 n²/ε) + 2`
-(`RelativeCriterionQubit`). -/
+(`RelativeCriterionQubit`), with another rate, so neither count is the smaller one for every block. -/
 def ColouringCriterionQubit : Prop :=
   ∀ (n : ℕ), 2 ≤ n → ∀ (α ε : ℝ) (Bs : List (RandomSchedule n)) (R : ℕ),
     0 < α → 0 < ε → ε ≤ 1 → R ≤ countBlocks (fun B => α ≤ B.colouringRate) Bs →
