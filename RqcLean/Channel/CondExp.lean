@@ -12,7 +12,7 @@ self-adjoint for the Hilbert–Schmidt pairing (`tr(E X · Y) = tr(X · E Y)`): 
 then trace preserving (`IsCondExp.trace`) and maps positive definite matrices to positive definite matrices
 (`IsCondExp.posDef`).
 
-Every group twirl `groupTwirl μ π X = ∫ π(g) X π(g)† dμ` (`RqcLean/Channel/Index.lean`) of a continuous unitary
+Every group twirl `groupTwirl μ π X = ∫ π(g) X π(g)† dμ` (`RqcLean/Haar/GroupTwirl.lean`) of a continuous unitary
 representation `π` of a compact group with a left-invariant probability measure `μ` is a CE onto the commutant
 `{X : π(g) X = X π(g) ∀ g}` (`InRepCommutant π`): `isCondExp_groupTwirl`. Instances: the `k`-fold Haar twirl
 `twirlK k` (`isCondExp_twirlK`), the mixed twirl of `U^{⊗p} ⊗ Ū^{⊗p'}` (`isCondExp_groupTwirl_mixedRep`), and the
@@ -42,10 +42,8 @@ The inequality `D(E ρ‖E σ) ≤ D(ρ‖σ)` in (4.7) is data processing and i
   other), `IsCondExp.comm_of_mul_comm` (if `X` commutes with a product `A B`, where `A` and its inverse commute with
   the range of `E` and `E B = B`, then so does `E X`);
 * `exists_pos_posSemidef_sub_smul_one_of_posDef`: `X ≻ 0 → ∃ r > 0, X − r ⪰ 0` (any finite index type);
-* twirl API: `inRepCommutant_groupTwirl` (the image is in the commutant), `groupTwirl_of_inRepCommutant`
-  (the commutant is fixed), `groupTwirl_groupTwirl`, `groupTwirl_one`, `trace_groupTwirl`,
-  `groupTwirl_mul_left` / `groupTwirl_mul_right` (bimodule over the commutant), `trace_groupTwirl_mul`
-  (Hilbert–Schmidt self-adjointness), `conjTranspose_groupTwirl`, `posSemidef_groupTwirl`, `posDef_groupTwirl`.
+* twirl API: `groupTwirl_one`, `posSemidef_groupTwirl`, `posDef_groupTwirl`; the algebraic part is in
+  `RqcLean/Haar/GroupTwirl.lean`.
 -/
 
 open Matrix MeasureTheory
@@ -257,37 +255,9 @@ section Commutant
 
 variable {G : Type*} [Group G] [TopologicalSpace G] {n : Type*} [Fintype n] [DecidableEq n]
 
-/-- `X` lies in the commutant of the representation `π`: `π(g) X = X π(g)` for all `g`. -/
-def InRepCommutant (π : G →ₜ* Matrix.unitaryGroup n ℂ) (X : Matrix n n ℂ) : Prop :=
-  ∀ g, (π g : Matrix n n ℂ) * X = X * (π g : Matrix n n ℂ)
-
-/-- A matrix commuting with a unitary `U` commutes with `U†`. -/
-theorem mul_conjTranspose_comm_of_comm {U B : Matrix n n ℂ} (hU : U ∈ Matrix.unitaryGroup n ℂ)
-    (h : U * B = B * U) : B * Uᴴ = Uᴴ * B :=
-  calc B * Uᴴ = Uᴴ * U * B * Uᴴ := by rw [conjTranspose_mul_self_of_mem_unitaryGroup hU, Matrix.one_mul]
-    _ = Uᴴ * (U * B) * Uᴴ := by simp only [Matrix.mul_assoc]
-    _ = Uᴴ * (B * U) * Uᴴ := by rw [h]
-    _ = Uᴴ * B * (U * Uᴴ) := by simp only [Matrix.mul_assoc]
-    _ = Uᴴ * B := by rw [mul_conjTranspose_self_of_mem_unitaryGroup hU, Matrix.mul_one]
-
-/-- `U X U† = X` for a unitary `U` implies `U X = X U`. -/
-theorem mul_comm_of_conj_eq {U X : Matrix n n ℂ} (hU : U ∈ Matrix.unitaryGroup n ℂ) (h : U * X * Uᴴ = X) :
-    U * X = X * U :=
-  calc U * X = U * X * (Uᴴ * U) := by rw [conjTranspose_mul_self_of_mem_unitaryGroup hU, Matrix.mul_one]
-    _ = U * X * Uᴴ * U := by simp only [Matrix.mul_assoc]
-    _ = X * U := by rw [h]
-
 namespace InRepCommutant
 
 variable {π : G →ₜ* Matrix.unitaryGroup n ℂ}
-
-theorem conj_eq {X : Matrix n n ℂ} (h : InRepCommutant π X) (g : G) :
-    (π g : Matrix n n ℂ) * X * (π g : Matrix n n ℂ)ᴴ = X := by
-  rw [h g, Matrix.mul_assoc, mul_conjTranspose_self_of_mem_unitaryGroup (π g).2, Matrix.mul_one]
-
-theorem conjTranspose_comm {X : Matrix n n ℂ} (h : InRepCommutant π X) (g : G) :
-    X * (π g : Matrix n n ℂ)ᴴ = (π g : Matrix n n ℂ)ᴴ * X :=
-  mul_conjTranspose_comm_of_comm (π g).2 (h g)
 
 theorem one : InRepCommutant π (1 : Matrix n n ℂ) := fun g => by rw [Matrix.mul_one, Matrix.one_mul]
 
@@ -319,55 +289,9 @@ variable {G : Type*} [Group G] [TopologicalSpace G] [CompactSpace G] [Measurable
   [OpensMeasurableSpace G] (μ : Measure G) [IsProbabilityMeasure μ]
   {n : Type*} [Fintype n] [DecidableEq n]
 
-omit [CompactSpace G] [MeasurableSpace G] [OpensMeasurableSpace G] in
-theorem continuous_conj_rep (π : G →ₜ* Matrix.unitaryGroup n ℂ) (X : Matrix n n ℂ) :
-    Continuous fun g => (π g : Matrix n n ℂ) * X * (π g : Matrix n n ℂ)ᴴ :=
-  ((continuous_rep π).matrix_mul continuous_const).matrix_mul (continuous_rep π).matrix_conjTranspose
-
-/-- The commutant is fixed by the twirl. -/
-theorem groupTwirl_of_inRepCommutant {π : G →ₜ* Matrix.unitaryGroup n ℂ} {Y : Matrix n n ℂ}
-    (h : InRepCommutant π Y) : groupTwirl μ π Y = Y := by
-  rw [groupTwirl_apply]
-  simp only [h.conj_eq]
-  exact mint_const μ Y
-
 /-- The twirl is unital. -/
 theorem groupTwirl_one (π : G →ₜ* Matrix.unitaryGroup n ℂ) : groupTwirl μ π 1 = 1 :=
   groupTwirl_of_inRepCommutant μ InRepCommutant.one
-
-/-- The twirl is trace preserving. -/
-theorem trace_groupTwirl (π : G →ₜ* Matrix.unitaryGroup n ℂ) (X : Matrix n n ℂ) :
-    (groupTwirl μ π X).trace = X.trace := by
-  rw [groupTwirl_apply, trace_mint (continuous_conj_rep π X)]
-  have e : ∀ g, ((π g : Matrix n n ℂ) * X * (π g : Matrix n n ℂ)ᴴ).trace = X.trace := fun g => by
-    rw [trace_mul_comm, ← Matrix.mul_assoc, conjTranspose_mul_self_of_mem_unitaryGroup (π g).2,
-      Matrix.one_mul]
-  simp only [e]
-  simp
-
-/-- **Left bimodule property** over the commutant: `E(A X) = A E(X)`. -/
-theorem groupTwirl_mul_left {π : G →ₜ* Matrix.unitaryGroup n ℂ} {A : Matrix n n ℂ} (hA : InRepCommutant π A)
-    (X : Matrix n n ℂ) : groupTwirl μ π (A * X) = A * groupTwirl μ π X := by
-  rw [groupTwirl_apply, groupTwirl_apply, mint_mul_left A (continuous_conj_rep π X)]
-  congr 1
-  funext g
-  simp only [← Matrix.mul_assoc, hA g]
-
-/-- **Right bimodule property** over the commutant: `E(X B) = E(X) B`. -/
-theorem groupTwirl_mul_right {π : G →ₜ* Matrix.unitaryGroup n ℂ} {B : Matrix n n ℂ} (hB : InRepCommutant π B)
-    (X : Matrix n n ℂ) : groupTwirl μ π (X * B) = groupTwirl μ π X * B := by
-  rw [groupTwirl_apply, groupTwirl_apply, mint_mul_right B (continuous_conj_rep π X)]
-  congr 1
-  funext g
-  simp only [Matrix.mul_assoc, hB.conjTranspose_comm g]
-
-/-- `E(X)† = E(X†)`. -/
-theorem conjTranspose_groupTwirl (π : G →ₜ* Matrix.unitaryGroup n ℂ) (X : Matrix n n ℂ) :
-    (groupTwirl μ π X)ᴴ = groupTwirl μ π Xᴴ := by
-  rw [groupTwirl_apply, groupTwirl_apply, conjTranspose_mint]
-  congr 1
-  funext g
-  rw [conjTranspose_mul, conjTranspose_mul, conjTranspose_conjTranspose, Matrix.mul_assoc]
 
 /-- The twirl maps positive semidefinite matrices to positive semidefinite matrices. -/
 theorem posSemidef_groupTwirl (π : G →ₜ* Matrix.unitaryGroup n ℂ) {X : Matrix n n ℂ} (hX : X.PosSemidef) :
@@ -375,43 +299,7 @@ theorem posSemidef_groupTwirl (π : G →ₜ* Matrix.unitaryGroup n ℂ) {X : Ma
   rw [groupTwirl_apply]
   exact posSemidef_mint (continuous_conj_rep π X) fun g => hX.mul_mul_conjTranspose_same _
 
-/-- `tr(C E(X)) = tr(C X)` for `C` in the commutant. -/
-theorem trace_mul_groupTwirl_of_inRepCommutant {π : G →ₜ* Matrix.unitaryGroup n ℂ} {C : Matrix n n ℂ}
-    (hC : InRepCommutant π C) (X : Matrix n n ℂ) : (C * groupTwirl μ π X).trace = (C * X).trace := by
-  rw [← groupTwirl_mul_left μ hC, trace_groupTwirl]
-
-/-- `tr(E(X) C) = tr(X C)` for `C` in the commutant. -/
-theorem trace_groupTwirl_mul_of_inRepCommutant {π : G →ₜ* Matrix.unitaryGroup n ℂ} {C : Matrix n n ℂ}
-    (hC : InRepCommutant π C) (X : Matrix n n ℂ) : (groupTwirl μ π X * C).trace = (X * C).trace := by
-  rw [← groupTwirl_mul_right μ hC, trace_groupTwirl]
-
 variable [MeasurableMul G] [μ.IsMulLeftInvariant]
-
-/-- **The image of the twirl lies in the commutant** (left invariance of `μ`). -/
-theorem inRepCommutant_groupTwirl (π : G →ₜ* Matrix.unitaryGroup n ℂ) (X : Matrix n n ℂ) :
-    InRepCommutant π (groupTwirl μ π X) := fun h => by
-  refine mul_comm_of_conj_eq (π h).2 ?_
-  rw [groupTwirl_apply]
-  have hcov : ∀ U : G, (π h : Matrix n n ℂ) * ((π U : Matrix n n ℂ) * X * (π U : Matrix n n ℂ)ᴴ) *
-      (π h : Matrix n n ℂ)ᴴ = (π (h * U) : Matrix n n ℂ) * X * (π (h * U) : Matrix n n ℂ)ᴴ := fun U => by
-    have hmul : (π (h * U) : Matrix n n ℂ) = (π h : Matrix n n ℂ) * (π U : Matrix n n ℂ) := by
-      rw [map_mul]; rfl
-    rw [hmul, conjTranspose_mul]
-    simp only [Matrix.mul_assoc]
-  exact integral_conj_invariant_of_integrable (μ := μ)
-    (fun U : G => (π U : Matrix n n ℂ) * X * (π U : Matrix n n ℂ)ᴴ)
-    (fun a b => integrable_of_cont ((continuous_conj_rep π X).matrix_elem a b)) _ h hcov
-
-/-- The twirl is idempotent. -/
-theorem groupTwirl_groupTwirl (π : G →ₜ* Matrix.unitaryGroup n ℂ) (X : Matrix n n ℂ) :
-    groupTwirl μ π (groupTwirl μ π X) = groupTwirl μ π X :=
-  groupTwirl_of_inRepCommutant μ (inRepCommutant_groupTwirl μ π X)
-
-/-- **Hilbert–Schmidt self-adjointness** of the twirl: `tr(E(X) Y) = tr(X E(Y))`. -/
-theorem trace_groupTwirl_mul (π : G →ₜ* Matrix.unitaryGroup n ℂ) (X Y : Matrix n n ℂ) :
-    (groupTwirl μ π X * Y).trace = (X * groupTwirl μ π Y).trace := by
-  rw [← trace_mul_groupTwirl_of_inRepCommutant μ (inRepCommutant_groupTwirl μ π X) Y,
-    trace_groupTwirl_mul_of_inRepCommutant μ (inRepCommutant_groupTwirl μ π Y) X]
 
 /-- **Every group twirl is a conditional expectation** (onto the commutant of `π`). -/
 theorem isCondExp_groupTwirl (π : G →ₜ* Matrix.unitaryGroup n ℂ) : IsCondExp (groupTwirl μ π) where

@@ -1,5 +1,7 @@
 import Mathlib.GroupTheory.Perm.Cycle.Type
 import Mathlib.GroupTheory.Perm.Cycle.Factors
+import Mathlib.GroupTheory.Perm.Centralizer
+import Mathlib.Data.Nat.Choose.Basic
 import Mathlib.Logic.Equiv.Option
 
 /-!
@@ -21,7 +23,8 @@ cardinality of the quotient of `α` by `Equiv.Perm.SameCycle σ` (the definition
 * `card_parts_partition_permCongr`: the count is invariant under transport `e.permCongr σ`;
 * `card_parts_partition_removeNone`: for `σ : Perm (Option α)`, deleting `none` from its cycle
   (`Equiv.removeNone σ`) loses a cycle exactly when `none` is a fixed point:
-  `σ.partition.parts.card = (removeNone σ).partition.parts.card + [σ none = none]`.
+  `σ.partition.parts.card = (removeNone σ).partition.parts.card + [σ none = none]`;
+* `card_isSwap`: `Fin t` has `t choose 2` transpositions.
 -/
 
 open Equiv Equiv.Perm
@@ -193,5 +196,16 @@ theorem card_parts_partition_removeNone (σ : Perm (Option α)) :
       · simp only [Function.comp_apply, hx, Option.elim_some]
         have : τ x = m := Option.some_injective _ ((removeNone_some σ ⟨m, hx⟩).trans hx)
         rw [← this]; exact congrFun h.2 x
+
+/-- `Fin t` has `t choose 2` transpositions. -/
+theorem card_isSwap (t : ℕ) [Fintype {τ : Perm (Fin t) // τ.IsSwap}] :
+    Fintype.card {τ : Perm (Fin t) // τ.IsSwap} = t.choose 2 := by
+  classical
+  rw [Fintype.card_congr (Equiv.subtypeEquivRight fun τ : Perm (Fin t) => Perm.isSwap_iff_cycleType),
+    Fintype.card_subtype, Perm.card_of_cycleType]
+  rcases lt_or_ge t 2 with h | h
+  · rw [ite_eq_right (by simp; omega), Nat.choose_eq_zero_of_lt h]
+  · rw [ite_eq_left (by simp [h]), Nat.choose_eq_factorial_div_factorial h]
+    simp [mul_comm]
 
 end Rqc

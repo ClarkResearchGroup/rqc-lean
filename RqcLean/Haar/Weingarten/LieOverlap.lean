@@ -13,8 +13,8 @@ the identity is in the subspace.
 
 ## Main results
 
-* `single_mem_of_ne_mid`: the units with different middle indices;
-* **`mem_of_lie_overlap`**.
+* `single_mem_of_ne_mid`: matrix units whose middle indices differ belong to such a subspace;
+* **`mem_of_lie_overlap`**: every matrix does.
 -/
 
 open Matrix

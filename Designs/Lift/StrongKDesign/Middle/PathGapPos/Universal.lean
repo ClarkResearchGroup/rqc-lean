@@ -29,7 +29,8 @@ noncomputable section
 namespace StrongKDesign
 
 open StrongDesign
-open Rqc.Weingarten (tpowι lieActι lieCommutant mem_lieCommutant)
+open Rqc (tpowι)
+open Rqc.Weingarten (lieActι lieCommutant mem_lieCommutant)
 
 variable {n q : ℕ}
 

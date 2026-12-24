@@ -23,7 +23,8 @@ it commutes with everything that commutes with all `lieAct k (A ^ j)`.
 * `lieAct_eq_sum_slotOp`, `tpow_eq_prod_slotOp`: `lieAct k A` is the sum and `tpow k A` the product of the
   slot operators (`noncommProd_slotOp` for the partial products);
 * `esymm_fin_self`: `e_k(X_0, …, X_{k-1}) = X_0 ⋯ X_{k-1}` in `k` variables;
-* `commute_tpow_of_commute_lieAct`: commuting with every `lieAct k E` implies commuting with every `tpow k A`;
+* `commute_tpow_of_commute_lieAct_pow`: commuting with `lieAct k (A ^ j)` for all `j ≥ 1` implies commuting with
+  `tpow k A`; `commute_tpow_of_commute_lieAct` is the version with all matrices `E` in the hypothesis;
 * `InCommutant.tpow_comm`: a matrix in the commutant of `U^{⊗k}` commutes with `A^{⊗k}` for every matrix `A`.
 -/
 
@@ -134,9 +135,9 @@ theorem esymm_fin_self (k : ℕ) :
   simp [MvPolynomial.esymm, h]
 
 open scoped IsMulCommutative in
-/-- commuting with every `lieAct k E` implies commuting with every tensor power `tpow k A` -/
-theorem commute_tpow_of_commute_lieAct {Z : Matrix (Idx d k) (Idx d k) ℂ}
-    (hZ : ∀ E : Matrix (Fin d) (Fin d) ℂ, lieAct k E * Z = Z * lieAct k E) (A : Matrix (Fin d) (Fin d) ℂ) :
+/-- commuting with `lieAct k (A ^ j)` for all `j ≥ 1` implies commuting with `tpow k A` (Newton's identities) -/
+theorem commute_tpow_of_commute_lieAct_pow {Z : Matrix (Idx d k) (Idx d k) ℂ}
+    (A : Matrix (Fin d) (Fin d) ℂ) (hZ : ∀ j, 0 < j → lieAct k (A ^ j) * Z = Z * lieAct k (A ^ j)) :
     tpow k A * Z = Z * tpow k A := by
   classical
   let x : Fin k → Matrix (Idx d k) (Idx d k) ℂ := fun m => slotOp m A
@@ -161,7 +162,7 @@ theorem commute_tpow_of_commute_lieAct {Z : Matrix (Idx d k) (Idx d k) ℂ}
       rw [← slotOp_pow m A hj]
       simp [φ, y, x]
     rw [hS, h1]
-    exact (hZ _).symm
+    exact (hZ j hj).symm
   -- Newton's identities: all elementary symmetric polynomials lie in `S`
   have hesymm : ∀ n, MvPolynomial.esymm (Fin k) ℂ n ∈ S := by
     intro n
@@ -194,6 +195,12 @@ theorem commute_tpow_of_commute_lieAct {Z : Matrix (Idx d k) (Idx d k) ℂ}
   have := (hS _).mp (hesymm k)
   rw [hk] at this
   exact this.symm
+
+/-- commuting with every `lieAct k E` implies commuting with every tensor power `tpow k A` -/
+theorem commute_tpow_of_commute_lieAct {Z : Matrix (Idx d k) (Idx d k) ℂ}
+    (hZ : ∀ E : Matrix (Fin d) (Fin d) ℂ, lieAct k E * Z = Z * lieAct k E) (A : Matrix (Fin d) (Fin d) ℂ) :
+    tpow k A * Z = Z * tpow k A :=
+  commute_tpow_of_commute_lieAct_pow A fun j _ => hZ (A ^ j)
 
 /-- a matrix commuting with every `U^{⊗k}` (`U` unitary) commutes with `A^{⊗k}` for every matrix `A` -/
 theorem InCommutant.tpow_comm {Z : Matrix (Idx d k) (Idx d k) ℂ} (hZ : InCommutant d k Z)

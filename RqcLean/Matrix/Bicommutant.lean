@@ -1,5 +1,5 @@
 import RqcLean.Matrix.Basic
-import Mathlib.Analysis.InnerProductSpace.PiL2
+import RqcLean.Matrix.HSProjection
 import Mathlib.Analysis.InnerProductSpace.Projection.FiniteDimensional
 
 /-!
@@ -16,14 +16,12 @@ column, a map commuting with every left multiplication by `b ∈ B` has all its 
 also commutes with left multiplication by any `x` of the bicommutant; therefore `x = x * P 1 = P x ∈ B`.
 
 Matrices carry no inner product instance, so the projection is taken in `EuclideanSpace ℂ (ι × ι)` and transported
-along the vectorisation `vecE`.
+along the vectorisation `vecE` of `Matrix/HSProjection`.
 
 ## Main results
 
 * `commutant`: the commutant of a set of matrices (`commutant_eq_centralizer`: it is Mathlib's `Set.centralizer`);
 * `mem_of_mem_bicommutant` (**bicommutant theorem**);
-* `vecE`, `inner_vecE`: vectorisation `Matrix ι ι ℂ ≃ₗ[ℂ] EuclideanSpace ℂ (ι × ι)`, under which the inner
-  product is `⟪vecE M, vecE N⟫ = tr (Mᴴ N)`;
 * `exists_leftMul_projection`: for `B` closed under products and `ᴴ`, a linear projection of `Matrix ι ι ℂ` onto
   `B` that is a left `B`-module map;
 * `colBlock`, `apply_eq_sum_colBlock`, `colBlock_mem_commutant`, `map_mul_of_mem_bicommutant`: a linear map commuting
@@ -34,31 +32,7 @@ open Matrix
 
 namespace Rqc
 
-variable {ι : Type*}
-
-/-- vectorisation of a square matrix into `EuclideanSpace ℂ (ι × ι)` -/
-noncomputable def vecE : Matrix ι ι ℂ ≃ₗ[ℂ] EuclideanSpace ℂ (ι × ι) where
-  toFun M := WithLp.toLp 2 (fun p => M p.1 p.2)
-  invFun v := Matrix.of fun i j => v (i, j)
-  map_add' _ _ := rfl
-  map_smul' _ _ := rfl
-  left_inv _ := rfl
-  right_inv _ := rfl
-
-@[simp] theorem vecE_apply (M : Matrix ι ι ℂ) (p : ι × ι) : (vecE M).ofLp p = M p.1 p.2 := rfl
-
-variable [Fintype ι]
-
-/-- the Hilbert–Schmidt inner product on `EuclideanSpace ℂ (ι × ι)` is `tr (Mᴴ N)` -/
-theorem inner_vecE (M N : Matrix ι ι ℂ) : inner ℂ (vecE M) (vecE N) = (Mᴴ * N).trace := by
-  rw [EuclideanSpace.inner_eq_star_dotProduct]
-  simp only [dotProduct, Fintype.sum_prod_type, vecE_apply, Matrix.trace, Matrix.diag_apply,
-    Matrix.mul_apply, Matrix.conjTranspose_apply]
-  rw [Finset.sum_comm]
-  refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
-  simp [mul_comm]
-
-variable [DecidableEq ι]
+variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
 /-- the commutant `{Y | ∀ X ∈ S, X * Y = Y * X}` of a set of square matrices -/
 def commutant (S : Set (Matrix ι ι ℂ)) : Set (Matrix ι ι ℂ) := {Y | ∀ X ∈ S, X * Y = Y * X}

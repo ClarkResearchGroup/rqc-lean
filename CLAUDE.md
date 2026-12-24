@@ -6,7 +6,7 @@ Orientation: `MAP.md` (libraries, folders, imports, audits), `README.md` (headli
 
 - The core `RqcLean/` imports only Mathlib. Never import a project file, and never a Statement file, from the core.
 - Each library's `srcDir` is its group folder, so module names omit the group (`import ExactEntropy`, not `Monitored.ExactEntropy`), and paths in Lean docstrings are relative to the `srcDir` (`Designs/K2/`, `Designs/Lift/`, and `Designs/` for `Architectures`). `lakefile.toml` is the authority on libraries and default targets.
-- Unitary designs: **K2 ← Lift ← Architectures, never the reverse.** Only the audit files and `Misc` import `Architectures`. `HigherMoment/` is a separate line of work.
+- Unitary designs: **K2 ← Lift ← Architectures, never the reverse.** Only the audit files and `Misc` import `Architectures`. `HigherMoment/` is a separate line of work; the one import from it is `PathGap` in `Designs/Lift/StrongKDesign/Middle/PathGapValue.lean`.
 - **`Misc/`** holds results that are proved but not on the main line: superseded ones, side projects, unfinished parts. Module names are `Misc.<original module>`, namespaces unchanged. Files there may import the main line; nothing outside `Misc/` imports `Misc`. Owner rule (2026-12-13): a result with better constants but worse asymptotics than another result goes to `Misc/`. Never delete one instead.
 - **Where new lemmas go.** A lemma that does not mention a project's own objects (the walk `W_t`, a Kraus family of `Noisy`, the PCG ring) belongs in `RqcLean`, in the module of its topic (`RqcLean/README.md` section 3 is the module map). Machinery that serves a single paper stays in the project's `Tools/` directory. A new project goes into the group of its line of work.
 - Each of these must print nothing:

@@ -1,17 +1,17 @@
 import RqcLean.Entropy.GapFactor
-import Mathlib.Analysis.InnerProductSpace.Positive
-import Mathlib.Analysis.InnerProductSpace.Spectrum
+import RqcLean.Matrix.ProjectionChain
 
 /-!
 # Spectral gaps of sums of projections
 
 Gaps `Δ ⟨x, x − F x⟩ ≤ Σᵢ ⟨x, x − Pᵢ x⟩` for orthogonal projections `Pᵢ` on a finite-dimensional complex inner
 product space whose common fixed vectors are fixed by the projection `F`, and the same statements for conditional
-expectations on matrices with the Hilbert–Schmidt pairing `hsRe`.
+expectations on matrices with the Hilbert–Schmidt pairing `hsRe`. The general facts on symmetric projections and the
+gap criterion `gap_of_sq_ge` are in `RqcLean/Matrix/ProjectionChain.lean`, which also has the sharper chain bound
+`1 − 2 η cos (π / (N + 1))`.
 
 ## Main results
 
-* `gap_of_sq_ge`: `H ≥ 0` with `H² ≥ c H` and `ker H ⊆ ran F` satisfies `H ≥ c (1 − F)`.
 * `two_projection_anticomm`: `‖P' P − G‖ ≤ η` for a projection `G` below `P` and `P'` implies
   `{1 − P, 1 − P'} ≥ −η ((1 − P) + (1 − P'))`.
 * `symProj_gap_chain`, `hsGap_chain`: a chain of projections in which non-neighbours commute and neighbours satisfy
@@ -28,53 +28,6 @@ open Matrix
 section Projections
 
 variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℂ V]
-
-/-- `P (P x) = P x` for a symmetric projection. -/
-theorem symProj_idem {P : V →ₗ[ℂ] V} (hP : P.IsSymmetricProjection) (x : V) : P (P x) = P x :=
-  LinearMap.congr_fun hP.isIdempotentElem x
-
-/-- `re ⟨x, x − P x⟩ = ‖x − P x‖²` for a symmetric projection. -/
-theorem symProj_re_inner_sub {P : V →ₗ[ℂ] V} (hP : P.IsSymmetricProjection) (x : V) :
-    (inner ℂ x (x - P x)).re = ‖x - P x‖ ^ 2 := by
-  have h0 : inner ℂ (P x) (x - P x) = 0 := by
-    rw [hP.isSymmetric, map_sub, symProj_idem hP, sub_self, inner_zero_right]
-  have h1 : inner ℂ (x - P x) (x - P x) = inner ℂ x (x - P x) := by
-    rw [inner_sub_left, h0, sub_zero]
-  rw [← h1]
-  exact inner_self_eq_norm_sq (𝕜 := ℂ) (x - P x)
-
-/-- `re ⟨x, P x⟩ = ‖P x‖²` for a symmetric projection. -/
-theorem symProj_re_inner {P : V →ₗ[ℂ] V} (hP : P.IsSymmetricProjection) (x : V) :
-    (inner ℂ x (P x)).re = ‖P x‖ ^ 2 := by
-  have h1 : inner ℂ (P x) (P x) = inner ℂ x (P x) := by
-    rw [hP.isSymmetric, symProj_idem hP]
-  rw [← h1]
-  exact inner_self_eq_norm_sq (𝕜 := ℂ) (P x)
-
-/-- The complement of a symmetric projection is a contraction. -/
-theorem symProj_norm_sub_le {P : V →ₗ[ℂ] V} (hP : P.IsSymmetricProjection) (x : V) : ‖x - P x‖ ≤ ‖x‖ := by
-  have h1 := symProj_re_inner_sub hP x
-  have h2 : (inner ℂ x (x - P x)).re ≤ ‖x‖ * ‖x - P x‖ := re_inner_le_norm (𝕜 := ℂ) x (x - P x)
-  by_contra h
-  push Not at h
-  have h3 := norm_nonneg x
-  nlinarith [mul_pos (lt_of_le_of_lt h3 h) (sub_pos.2 h)]
-
-/-- Complements of commuting projections have a nonnegative product. -/
-theorem symProj_inner_sub_nonneg_of_comm {P Q : V →ₗ[ℂ] V} (hP : P.IsSymmetricProjection)
-    (hQ : Q.IsSymmetricProjection) (hPQ : ∀ x, P (Q x) = Q (P x)) (x : V) :
-    0 ≤ (inner ℂ (x - P x) (x - Q x)).re := by
-  have h0 : inner ℂ (x - P x) (Q (x - Q x)) = 0 := by
-    rw [map_sub, symProj_idem hQ, sub_self, inner_zero_right]
-  have h1 : inner ℂ (x - P x) (x - Q x) = inner ℂ ((x - Q x) - P (x - Q x)) (x - Q x) := by
-    have e : (x - Q x) - P (x - Q x) = (x - P x) - Q (x - P x) := by
-      simp only [map_sub, hPQ]
-      abel
-    rw [e, inner_sub_left (x - P x), hQ.isSymmetric, h0, sub_zero]
-  have h2 : (inner ℂ ((x - Q x) - P (x - Q x)) (x - Q x)).re = (inner ℂ (x - Q x) ((x - Q x) - P (x - Q x))).re :=
-    inner_re_symm (𝕜 := ℂ) _ _
-  rw [h1, h2, symProj_re_inner_sub hP]
-  positivity
 
 /-- **Two projections.** If `G` is a projection with `P G = G`, `P' G = G` and `‖P' P − G‖ ≤ η`, then
 `2 re ⟨(1 − P) x, (1 − P') x⟩ ≥ −η (⟨x, (1 − P) x⟩ + ⟨x, (1 − P') x⟩)`. -/
@@ -167,119 +120,6 @@ theorem two_projection_anticomm {P P' G : V →ₗ[ℂ] V} (hP : P.IsSymmetricPr
     have h1 : 0 ≤ (2 * M - s) * ((1 + η) * M - s) := mul_nonneg (by linarith) (by linarith)
     have h2 : 0 ≤ M * (2 * M - 2 * s + 2 * c + η * (2 * M - s)) := by nlinarith only [h1, hsq]
     exact nonneg_of_mul_nonneg_right h2 hpos
-
-section FiniteDim
-
-variable [FiniteDimensional ℂ V]
-
-/-- **Gap from the eigenvalues.** If every nonzero eigenvalue of the symmetric operator `H` is at least `c ≥ 0`, all
-eigenvalues are nonnegative and `ker H ⊆ ran F`, then `H ≥ c (1 − F)`. -/
-theorem gap_of_eigenvalues_ge {H F : V →ₗ[ℂ] V} (hH : H.IsSymmetric) (hF : F.IsSymmetricProjection)
-    (hker : ∀ x, H x = 0 → F x = x) {c : ℝ} (hc : 0 ≤ c)
-    (hev : ∀ i, hH.eigenvalues rfl i = 0 ∨ c ≤ hH.eigenvalues rfl i) (x : V) :
-    c * (inner ℂ x (x - F x)).re ≤ (inner ℂ x (H x)).re := by
-  classical
-  set b := hH.eigenvectorBasis rfl with hb
-  set l := hH.eigenvalues rfl with hl
-  have hHb : ∀ i, H (b i) = ((l i : ℝ) : ℂ) • b i := fun i => hH.apply_eigenvectorBasis rfl i
-  -- the kernel component of `x`
-  obtain ⟨z, hz⟩ : ∃ z, z = ∑ i, (if l i = 0 then inner ℂ (b i) x else 0) • b i := ⟨_, rfl⟩
-  have hHz : H z = 0 := by
-    rw [hz, map_sum]
-    refine Finset.sum_eq_zero fun i _ => ?_
-    rw [map_smul, hHb]
-    by_cases h : l i = 0
-    · simp [h]
-    · simp [h]
-  have hcoef : ∀ j, inner ℂ (b j) (x - z) = if l j = 0 then 0 else inner ℂ (b j) x := fun j => by
-    have h1 : inner ℂ (b j) z = if l j = 0 then inner ℂ (b j) x else 0 := by
-      rw [hz, b.orthonormal.inner_right_fintype]
-    rw [inner_sub_right, h1]
-    split_ifs <;> simp
-  have hnorm : ‖x - z‖ ^ 2 = ∑ i, if l i = 0 then 0 else ‖inner ℂ (b i) x‖ ^ 2 := by
-    rw [← b.sum_sq_norm_inner_right (x - z)]
-    refine Finset.sum_congr rfl fun i _ => ?_
-    rw [hcoef]
-    split_ifs <;> simp
-  have hquad : (inner ℂ x (H x)).re = ∑ i, l i * ‖inner ℂ (b i) x‖ ^ 2 := by
-    rw [← b.sum_inner_mul_inner x (H x), Complex.re_sum]
-    refine Finset.sum_congr rfl fun i _ => ?_
-    have h1 : inner ℂ (b i) (H x) = ((l i : ℝ) : ℂ) * inner ℂ (b i) x := by
-      rw [← hH, hHb, inner_smul_left, Complex.conj_ofReal]
-    rw [h1, ← inner_conj_symm x (b i), mul_left_comm, ← Complex.normSq_eq_conj_mul_self, ← Complex.ofReal_mul,
-      Complex.ofReal_re, Complex.normSq_eq_norm_sq]
-  have hFx : x - F x = (x - z) - F (x - z) := by
-    rw [map_sub, hker z hHz]
-    abel
-  have h1 : (inner ℂ x (x - F x)).re ≤ ‖x - z‖ ^ 2 := by
-    rw [symProj_re_inner_sub hF, hFx]
-    exact pow_le_pow_left₀ (norm_nonneg _) (symProj_norm_sub_le hF _) 2
-  refine (mul_le_mul_of_nonneg_left h1 hc).trans ?_
-  rw [hnorm, hquad, Finset.mul_sum]
-  refine Finset.sum_le_sum fun i _ => ?_
-  rcases eq_or_ne (l i) 0 with h | h
-  · simp [h]
-  · rw [ite_eq_right h]
-    exact mul_le_mul_of_nonneg_right ((hev i).resolve_left h) (sq_nonneg _)
-
-/-- **Gap from `H² ≥ c H`** for `H ≥ 0` with `ker H ⊆ ran F`. -/
-theorem gap_of_sq_ge {H F : V →ₗ[ℂ] V} (hH : H.IsPositive) (hF : F.IsSymmetricProjection)
-    (hker : ∀ x, H x = 0 → F x = x) {c : ℝ}
-    (hsq : ∀ x, c * (inner ℂ x (H x)).re ≤ ‖H x‖ ^ 2) (x : V) :
-    c * (inner ℂ x (x - F x)).re ≤ (inner ℂ x (H x)).re := by
-  have hpos : 0 ≤ (inner ℂ x (H x)).re := hH.re_inner_nonneg_right x
-  rcases le_total c 0 with hc | hc
-  · refine le_trans (mul_nonpos_of_nonpos_of_nonneg hc ?_) hpos
-    rw [symProj_re_inner_sub hF]
-    positivity
-  · refine gap_of_eigenvalues_ge hH.isSymmetric hF hker hc (fun i => ?_) x
-    have h0 : 0 ≤ hH.isSymmetric.eigenvalues rfl i := hH.nonneg_eigenvalues rfl i
-    have h1 := hsq (hH.isSymmetric.eigenvectorBasis rfl i)
-    have hb1 : ‖hH.isSymmetric.eigenvectorBasis rfl i‖ = 1 := (hH.isSymmetric.eigenvectorBasis rfl).orthonormal.1 i
-    rw [hH.isSymmetric.apply_eigenvectorBasis, inner_smul_right, inner_self_eq_norm_sq_to_K, norm_smul, hb1] at h1
-    generalize hH.isSymmetric.eigenvalues rfl i = l at h0 h1 ⊢
-    have h2 : c * l ≤ l ^ 2 := by simpa using h1
-    rcases h0.eq_or_lt with h | h
-    · exact Or.inl h.symm
-    · refine Or.inr (le_of_mul_le_mul_right ?_ h)
-      rw [← sq]
-      exact h2
-
-end FiniteDim
-
-/-- `Σᵢ (1 − Pᵢ)`. -/
-def complSum {κ : Type*} [Fintype κ] (P : κ → V →ₗ[ℂ] V) : V →ₗ[ℂ] V := ∑ i, (LinearMap.id - P i)
-
-theorem complSum_apply {κ : Type*} [Fintype κ] (P : κ → V →ₗ[ℂ] V) (x : V) :
-    complSum P x = ∑ i, (x - P i x) := by
-  simp [complSum, LinearMap.sum_apply]
-
-theorem re_inner_complSum {κ : Type*} [Fintype κ] (P : κ → V →ₗ[ℂ] V) (x : V) :
-    (inner ℂ x (complSum P x)).re = ∑ i, (inner ℂ x (x - P i x)).re := by
-  rw [complSum_apply, inner_sum, Complex.re_sum]
-
-theorem complSum_isPositive {κ : Type*} [Fintype κ] {P : κ → V →ₗ[ℂ] V}
-    (hP : ∀ i, (P i).IsSymmetricProjection) : (complSum P).IsPositive := by
-  have hs : (complSum P).IsSymmetric :=
-    LinearMap.isSymmetric_sum _ fun i _ => LinearMap.IsSymmetric.id.sub (hP i).isSymmetric
-  refine ⟨hs, fun x => ?_⟩
-  rw [hs]
-  change 0 ≤ (inner ℂ x (complSum P x)).re
-  rw [re_inner_complSum]
-  refine Finset.sum_nonneg fun i _ => ?_
-  rw [symProj_re_inner_sub (hP i)]
-  positivity
-
-/-- The kernel of `Σᵢ (1 − Pᵢ)` consists of the common fixed vectors. -/
-theorem fixed_of_complSum_eq_zero {κ : Type*} [Fintype κ] {P : κ → V →ₗ[ℂ] V}
-    (hP : ∀ i, (P i).IsSymmetricProjection) {x : V} (hx : complSum P x = 0) (i : κ) : P i x = x := by
-  have h1 := re_inner_complSum P x
-  rw [hx, inner_zero_right, Complex.zero_re] at h1
-  have h2 := (Finset.sum_eq_zero_iff_of_nonneg fun i _ => by
-    rw [symProj_re_inner_sub (hP i)]; positivity).1 h1.symm i (Finset.mem_univ i)
-  rw [symProj_re_inner_sub (hP i)] at h2
-  have h3 : x - P i x = 0 := norm_eq_zero.1 (pow_eq_zero_iff two_ne_zero |>.1 h2)
-  exact (sub_eq_zero.1 h3).symm
 
 /-- Along a chain, `Σ_{i, j : i + 1 = j} (dᵢ + dⱼ) ≤ 2 Σᵢ dᵢ` for `d ≥ 0`. -/
 theorem sum_neighbour_le {N : ℕ} {d : Fin N → ℝ} (hd : ∀ i, 0 ≤ d i) :
@@ -414,48 +254,14 @@ section HSGap
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 local notation "Mat" => Matrix ι ι ℂ
 
-omit [DecidableEq ι] in
-/-- Matrices as vectors of `EuclideanSpace ℂ (ι × ι)`. -/
-def hsVec : Mat ≃ₗ[ℂ] EuclideanSpace ℂ (ι × ι) :=
-  (LinearEquiv.curry ℂ ℂ ι ι).symm.trans (WithLp.linearEquiv 2 ℂ (ι × ι → ℂ)).symm
-
-omit [DecidableEq ι] in
-theorem inner_hsVec (X Y : Mat) : inner ℂ (hsVec X) (hsVec Y) = (Xᴴ * Y).trace := by
-  rw [trace_conjTranspose_mul_eq_sum, PiLp.inner_apply]
-  refine Finset.sum_congr rfl fun p _ => ?_
-  exact mul_comm _ _
-
-omit [DecidableEq ι] in
-theorem re_inner_hsVec (X Y : Mat) : (inner ℂ (hsVec X) (hsVec Y)).re = hsRe X Y := by
-  rw [inner_hsVec, hsRe]
-
-omit [DecidableEq ι] in
-theorem norm_sq_hsVec (X : Mat) : ‖hsVec X‖ ^ 2 = hsRe X X := by
-  rw [← re_inner_hsVec]
-  exact (inner_self_eq_norm_sq (𝕜 := ℂ) _).symm
-
-omit [DecidableEq ι] in
-/-- A linear map on matrices as an operator on `EuclideanSpace ℂ (ι × ι)`. -/
-def hsOp (E : Mat →ₗ[ℂ] Mat) : EuclideanSpace ℂ (ι × ι) →ₗ[ℂ] EuclideanSpace ℂ (ι × ι) :=
-  hsVec.toLinearMap ∘ₗ E ∘ₗ hsVec.symm.toLinearMap
-
-omit [Fintype ι] [DecidableEq ι] in
-theorem hsOp_hsVec (E : Mat →ₗ[ℂ] Mat) (X : Mat) : hsOp E (hsVec X) = hsVec (E X) := by
-  simp [hsOp]
-
 theorem IsCondExp.isSymmetricProjection_hsOp {E : Mat →ₗ[ℂ] Mat} (hE : IsCondExp E) :
     (hsOp E).IsSymmetricProjection := by
   refine ⟨LinearMap.ext fun x => ?_, fun x y => ?_⟩
-  · obtain ⟨X, rfl⟩ := hsVec.surjective x
-    rw [Module.End.mul_apply, hsOp_hsVec, hsOp_hsVec, hE.idem]
-  · obtain ⟨X, rfl⟩ := hsVec.surjective x
-    obtain ⟨Y, rfl⟩ := hsVec.surjective y
-    rw [hsOp_hsVec, hsOp_hsVec, inner_hsVec, inner_hsVec, ← hE.map_conjTranspose, hE.trace_mul]
-
-omit [DecidableEq ι] in
-theorem re_inner_hsVec_sub_hsOp (E : Mat →ₗ[ℂ] Mat) (X : Mat) :
-    (inner ℂ (hsVec X) (hsVec X - hsOp E (hsVec X))).re = hsRe X (X - E X) := by
-  rw [hsOp_hsVec, ← map_sub, re_inner_hsVec]
+  · obtain ⟨X, rfl⟩ := vecE.surjective x
+    rw [Module.End.mul_apply, hsOp_vecE, hsOp_vecE, hE.idem]
+  · obtain ⟨X, rfl⟩ := vecE.surjective x
+    obtain ⟨Y, rfl⟩ := vecE.surjective y
+    rw [hsOp_vecE, hsOp_vecE, inner_vecE, inner_vecE, ← hE.map_conjTranspose, hE.trace_mul]
 
 /-- **Gap of a chain of conditional expectations.** Conditional expectations `E₀, …, E_{N−1}` in which non-neighbours
 commute, and neighbours satisfy `‖(E_{i+1} Eᵢ − G) X‖_HS ≤ η ‖X‖_HS` for a conditional expectation `G` below both,
@@ -468,25 +274,25 @@ theorem hsGap_chain {N : ℕ} {E : Fin N → Mat →ₗ[ℂ] Mat} {F : Mat →�
       ∀ X, hsRe (E j (E i X) - G X) (E j (E i X) - G X) ≤ η ^ 2 * hsRe X X) (X : Mat) :
     (1 - 2 * η) * hsRe X (X - F X) ≤ ∑ i, hsRe X (X - E i X) := by
   have h := symProj_gap_chain (P := fun i => hsOp (E i)) (F := hsOp F)
-    (fun i => (hE i).isSymmetricProjection_hsOp) hF.isSymmetricProjection_hsOp ?_ ?_ hη ?_ (hsVec X)
-  · simpa only [re_inner_hsVec_sub_hsOp] using h
+    (fun i => (hE i).isSymmetricProjection_hsOp) hF.isSymmetricProjection_hsOp ?_ ?_ hη ?_ (vecE X)
+  · simpa only [re_inner_vecE_sub_hsOp] using h
   · intro x hx
-    obtain ⟨Y, rfl⟩ := hsVec.surjective x
-    rw [hsOp_hsVec, hker Y fun i => hsVec.injective (by rw [← hsOp_hsVec]; exact hx i)]
+    obtain ⟨Y, rfl⟩ := vecE.surjective x
+    rw [hsOp_vecE, hker Y fun i => vecE.injective (by rw [← hsOp_vecE]; exact hx i)]
   · intro i j hij x
-    obtain ⟨Y, rfl⟩ := hsVec.surjective x
-    simp only [hsOp_hsVec, hcomm i j hij]
+    obtain ⟨Y, rfl⟩ := vecE.surjective x
+    simp only [hsOp_vecE, hcomm i j hij]
   · intro i j hij
     obtain ⟨G, hG, h1, h2, h3⟩ := hover i j hij
     refine ⟨hsOp G, hG.isSymmetricProjection_hsOp, fun x => ?_, fun x => ?_, fun x => ?_⟩
-    · obtain ⟨Y, rfl⟩ := hsVec.surjective x
-      simp only [hsOp_hsVec, h1]
-    · obtain ⟨Y, rfl⟩ := hsVec.surjective x
-      simp only [hsOp_hsVec, h2]
-    · obtain ⟨Y, rfl⟩ := hsVec.surjective x
+    · obtain ⟨Y, rfl⟩ := vecE.surjective x
+      simp only [hsOp_vecE, h1]
+    · obtain ⟨Y, rfl⟩ := vecE.surjective x
+      simp only [hsOp_vecE, h2]
+    · obtain ⟨Y, rfl⟩ := vecE.surjective x
       refine (sq_le_sq₀ (norm_nonneg _) (mul_nonneg hη (norm_nonneg _))).1 ?_
-      simp only [hsOp_hsVec]
-      rw [← map_sub, mul_pow, norm_sq_hsVec, norm_sq_hsVec]
+      simp only [hsOp_vecE]
+      rw [← map_sub, mul_pow, norm_sq_vecE, norm_sq_vecE]
       exact h3 Y
 
 /-- **Some positive gap** for finitely many conditional expectations whose common fixed points are fixed by `F`. -/
@@ -495,10 +301,10 @@ theorem exists_hsGap {κ : Type*} [Fintype κ] {E : κ → Mat →ₗ[ℂ] Mat} 
     ∃ Δ : ℝ, 0 < Δ ∧ ∀ X, Δ * hsRe X (X - F X) ≤ ∑ i, hsRe X (X - E i X) := by
   obtain ⟨Δ, hΔ, h⟩ := exists_symProj_gap (P := fun i => hsOp (E i)) (F := hsOp F)
     (fun i => (hE i).isSymmetricProjection_hsOp) hF.isSymmetricProjection_hsOp (fun x hx => by
-      obtain ⟨Y, rfl⟩ := hsVec.surjective x
-      rw [hsOp_hsVec, hker Y fun i => hsVec.injective (by rw [← hsOp_hsVec]; exact hx i)])
+      obtain ⟨Y, rfl⟩ := vecE.surjective x
+      rw [hsOp_vecE, hker Y fun i => vecE.injective (by rw [← hsOp_vecE]; exact hx i)])
   refine ⟨Δ, hΔ, fun X => ?_⟩
-  simpa only [re_inner_hsVec_sub_hsOp] using h (hsVec X)
+  simpa only [re_inner_vecE_sub_hsOp] using h (vecE X)
 
 end HSGap
 

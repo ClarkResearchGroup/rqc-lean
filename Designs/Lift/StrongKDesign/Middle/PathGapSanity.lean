@@ -1,7 +1,7 @@
 import StrongKDesign.Middle.LawCE
 import StrongKDesign.Middle.PathGap
 import RqcLean.Entropy.GapFactor
-import RqcLean.Haar.Weingarten.GluingRegion
+import RqcLean.Haar.TensorPower
 
 /-!
 # Sanity checks for the path-gap hypothesis `PathGapGe`
@@ -38,7 +38,7 @@ namespace StrongKDesign
 open StrongDesign
 open Rqc (groupTwirl IsCondExp isCondExp_groupTwirl hsRe hsRe_condExp hsRe_self_nonneg hsRe_sub_left
   hsRe_sub_right hsRe_symm inRepCommutant_groupTwirl groupTwirl_of_inRepCommutant)
-open Rqc.Weingarten (tpowι_one tpowι_mul tpowι_mem_unitaryGroup continuous_tpowι)
+open Rqc (tpowι_one tpowι_mul tpowι_mem_unitaryGroup continuous_tpowι)
 
 /-! ## The twirls of `PathGapGe` are group twirls -/
 

@@ -89,6 +89,13 @@ theorem twirl2op_swapOp_mul_self :
   · have : ¬ (p.2 = q.2 ∧ p.1 = q.1) := fun hh => h (Prod.ext hh.2 hh.1)
     simp [h, this]
 
+omit [Fintype ι] in
+/-- the swap operator is self-adjoint -/
+theorem conjTranspose_swapOp : (swapOp : Matrix (ι × ι) (ι × ι) ℂ)ᴴ = swapOp := by
+  ext x y
+  simp only [swapOp, Matrix.conjTranspose_apply, Matrix.of_apply, apply_ite star, star_one, star_zero]
+  exact if_congr ⟨fun h => ⟨h.2.symm, h.1.symm⟩, fun h => ⟨h.2.symm, h.1.symm⟩⟩ rfl rfl
+
 theorem twirl2op_trace_swapOp : (swapOp (ι := ι)).trace = (Fintype.card ι : ℂ) := by
   simp only [Matrix.trace, Matrix.diag, swapOp, Matrix.of_apply, Fintype.sum_prod_type]
   have hab : ∀ a b : ι, (a = b ∧ b = a) ↔ a = b := fun a b => ⟨And.left, fun h => ⟨h, h.symm⟩⟩

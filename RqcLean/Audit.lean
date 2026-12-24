@@ -433,6 +433,18 @@ import RqcLean
 #print axioms Rqc.Weingarten.lieAct_single_mul_apply
 #print axioms Rqc.Weingarten.mul_lieAct_single_apply
 
+-- Casimir operator of the adjoint action on `t` copies (Haar/Weingarten/{Casimir, CasimirWeights, CasimirBound})
+#print axioms Rqc.Weingarten.genAct_eq_commutator
+#print axioms Rqc.Weingarten.casimir_genAct
+#print axioms Rqc.Weingarten.casimir_conj
+#print axioms Rqc.Weingarten.casimir_weight_ge
+#print axioms Rqc.Weingarten.casimir_ge_of_isTraceless
+
+-- joint eigenvectors and quadratic forms from eigenvalue bounds (Matrix/JointEigenvector)
+#print axioms Rqc.exists_joint_eigenvector_of_isSymmetric
+#print axioms Rqc.exists_joint_eigenvector
+#print axioms Rqc.hsRe_le_of_eigenvalue_le
+
 -- general Weingarten calculus (Haar/Weingarten/FirstFundamental)
 #print axioms Rqc.Weingarten.inCommutant_apply_eq_zero_of_injective
 #print axioms Rqc.Weingarten.image_update_eq_insert
@@ -981,3 +993,23 @@ import RqcLean
 #print axioms Rqc.Cascade.exists_finLaw_integral
 #print axioms Rqc.Cascade.hdist_call₁_le
 #print axioms Rqc.Cascade.hdist_call₂_le
+-- group twirls as projections, overlapping tensor factors, chains of projections
+#print axioms Rqc.isHSProjection_groupTwirl
+#print axioms Rqc.symProj_gap_chain_cos
+#print axioms Rqc.hsGap_chain_cos
+
+-- Weingarten formula and invariant forms for any index type; traces of powers
+#print axioms Rqc.Weingarten.groupTwirl_tpowRepι_eq_sum
+#print axioms Rqc.Weingarten.eq_zero_of_sum_mul_permOpι
+#print axioms Rqc.exists_apply_eq_sum_perm
+#print axioms Rqc.exists_form_eq_mul_trace
+#print axioms Rqc.invariant_form_scalar
+#print axioms Rqc.invariant_functional_eq_zero
+#print axioms Rqc.trace_pow_eq_of_intertwine
+#print axioms Rqc.sum_finrank_mul_pow_le_trace
+#print axioms Rqc.trace_hsOp_pow
+
+-- two commuting families of projections; the even and odd layers of a chain
+#print axioms Rqc.norm_layer_sub_le
+#print axioms Rqc.hsRe_even_odd_sub_le
+#print axioms Rqc.hsGap_of_layer_norm

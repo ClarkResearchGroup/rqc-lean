@@ -26,8 +26,8 @@ Notation: a strong `k`-design error bounds every adaptive experiment with at mos
 4. **Layout.** `Interval` arranges the circuit as 2-design and middle blocks in alternation, `k − 1` and `k − 2` of them, so that
    step 3 can be applied `k − 2` times.
 
-The path gap (`Middle/PathGap`) enters only in step 2. It is positive for all `q ≥ 2`, `k ≥ 1` (`Middle/PathGapPos`), with no numerical
-lower bound. The theorems take positivity as a hypothesis; `Architectures/PathGapFree` states them without it.
+The path gap (`Middle/PathGap`) enters only in step 2. It is positive for all `q ≥ 2`, `k ≥ 1` (`Middle/PathGapPos`) and
+equals `(q − 1)²/(q² + 1)` for `q ≥ 3`, `k ≥ 2` (`Middle/PathGapValue`); for `q = 2` no numerical lower bound is proved. The theorems take positivity as a hypothesis; `Architectures/PathGapFree` states them without it.
 
 ## Which middle count is where
 

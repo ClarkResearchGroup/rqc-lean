@@ -3,6 +3,7 @@ import ExactEntropy
 import EntropyRates
 import Noisy
 import BrickworkGap
+import PathGap
 import BrauerLevels.Levels.Sharp
 import BrauerLevels.Config.Moment
 import BrauerLevels.Config.Jcomb
@@ -634,6 +635,26 @@ carry a `#print axioms` line in its own file, plus the PcgLean headline theorems
 #print axioms BrickworkGap.gramFormula
 #print axioms BrickworkGap.lemma28Labels
 #print axioms BrickworkGap.not_linearIndependent_permState
+
+-- PathGap: the theorems for `q ≥ 3`, without further hypotheses
+#print axioms PathGap.threeSiteTheorem
+#print axioms PathGap.gapTheorem
+#print axioms PathGap.pathGapTheorem
+#print axioms PathGap.brickworkTheorem
+-- PathGap: components. `chainTheorem`, `brickworkChainTheorem` and `pathGapValue` have the three-site
+-- bound as a hypothesis; `reductionTheorem` has the three-site bound at one order and `CasimirSectorBound` as
+-- hypotheses. Both are proved for `q ≥ 3`.
+#print axioms PathGap.chainTheorem
+#print axioms PathGap.brickworkChainTheorem
+#print axioms PathGap.pathGapAt_of_brickworkBound
+#print axioms PathGap.sharpTheorem
+#print axioms PathGap.pathGapValue
+#print axioms PathGap.reductionTheorem
+#print axioms PathGap.threeSiteBound_of_traceCriterion
+#print axioms PathGap.traceCriterion_three
+#print axioms PathGap.traceCriterion_five
+#print axioms PathGap.casimirSectorBound_of_four_le
+#print axioms PathGap.casimirSectorBound_three
 
 -- BrauerLevels/Levels (note §1; statements in BrauerLevels/Levels/Statement.lean)
 #print axioms BrauerLevels.jEqSpan
@@ -1330,6 +1351,9 @@ carry a `#print axioms` line in its own file, plus the PcgLean headline theorems
 #print axioms StrongKDesign.pathGapAt_of_parts
 #print axioms StrongKDesign.exists_pathGapGe_pos
 #print axioms StrongKDesign.pathGap_pos
+-- the value of the path gap for `q ≥ 3` (StrongKDesign/Middle/PathGapValue.lean, from the library PathGap)
+#print axioms StrongKDesign.pathGap_eq_of_three_le
+#print axioms StrongKDesign.pathGapGe_of_three_le
 #print axioms StrongKDesign.brickworkKDepthGapPos
 #print axioms StrongKDesign.brickworkKSweepsGapPos
 #print axioms StrongKDesign.weakBrickworkSweepsLogGapPos

@@ -2,8 +2,10 @@ import Architectures
 import ExactEntropy
 import EntropyRates
 import Noisy
+import PathGap
 import Architectures.Brickwork.BrickworkFree
 import StrongKDesign.ArbGapPinchFree
+import StrongKDesign.Middle.PathGapValue
 import StrongKDesign.RandomEdge.LogLog.Main
 import Architectures.Expander.ExpanderSingleLogFree
 import Architectures.RandomEdges.MatchedExpander
@@ -48,6 +50,10 @@ the diff must be empty (the output must match `HeadlineAudit.expected`).
 #print axioms NoisyA.theoremA_entropy_a
 #print axioms NoisyA.muExists
 #print axioms NoisyA.hierExists
+#print axioms PathGap.gapTheorem
+#print axioms PathGap.pathGapTheorem
+#print axioms PathGap.brickworkTheorem
+#print axioms StrongKDesign.pathGap_eq_of_three_le
 #print axioms StrongKDesign.brickworkKDepthGap
 #print axioms StrongKDesign.brickworkKSweepsGap
 #print axioms StrongKDesign.arbWindowsKGapP

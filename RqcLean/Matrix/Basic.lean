@@ -18,7 +18,8 @@ import RqcLean.Matrix.Adjoint
 * `Rqc.posDef_conjTranspose_mul_self_of_isUnit`, `Rqc.posDef_mul_conjTranspose_self_of_isUnit`: `Gᴴ G` and `G Gᴴ` are
   positive definite for invertible `G`;
 * `Rqc.reindex_mul_equiv`, `Rqc.reindex_conjTranspose_equiv`, `Rqc.trace_reindex_equiv`: `Matrix.reindex e e` along an
-  equivalence is multiplicative, commutes with `ᴴ` and preserves the trace (any finite index types).
+  equivalence is multiplicative, commutes with `ᴴ` and preserves the trace (any finite index types);
+* `Rqc.eq_sum_smul_single`: expansion in matrix units; `Rqc.kron_sub`, `Rqc.sub_kron`: Kronecker products of differences.
 -/
 
 open Matrix
@@ -150,5 +151,29 @@ theorem trace_reindex_equiv [Fintype ι] [Fintype κ] (e : ι ≃ κ) (M : Matri
   exact Equiv.sum_comp e.symm (fun i => M i i)
 
 end reindex
+
+/-! ## Matrix units and Kronecker products -/
+
+section Kronecker
+
+open scoped Kronecker
+
+variable {m n k l : Type*}
+
+/-- A matrix is the combination of the matrix units with its entries as coefficients. -/
+theorem eq_sum_smul_single [Fintype m] [Fintype n] [DecidableEq m] [DecidableEq n] (X : Matrix m n ℂ) :
+    X = ∑ j, ∑ k, X j k • Matrix.single j k (1 : ℂ) := by
+  conv_lhs => rw [Matrix.matrix_eq_sum_single X]
+  simp [Matrix.smul_single]
+
+theorem kron_sub (B : Matrix m n ℂ) (Z Z' : Matrix k l ℂ) : B ⊗ₖ (Z - Z') = B ⊗ₖ Z - B ⊗ₖ Z' := by
+  ext
+  simp [mul_sub]
+
+theorem sub_kron (B B' : Matrix m n ℂ) (Z : Matrix k l ℂ) : (B - B') ⊗ₖ Z = B ⊗ₖ Z - B' ⊗ₖ Z := by
+  ext
+  simp [sub_mul]
+
+end Kronecker
 
 end Rqc

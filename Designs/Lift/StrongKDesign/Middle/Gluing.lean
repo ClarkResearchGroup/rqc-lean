@@ -174,7 +174,7 @@ theorem regionMat_reindex_eq_glueCopyMat (g : I ≃ (Fin r → Reg n q) × T) (R
     (u : Matrix (↥R → Fin q) (↥R → Fin q) ℂ) :
     Rqc.Weingarten.regionMat κ r e (Matrix.reindex φ φ u) = glueCopyMat g R u := by
   ext X Y
-  simp only [Rqc.Weingarten.regionMat, glueCopyMat, embedRegion, Matrix.of_apply, Rqc.Weingarten.tpowι_apply, he1,
+  simp only [Rqc.Weingarten.regionMat, glueCopyMat, embedRegion, Matrix.of_apply, Rqc.tpowι_apply, he1,
     Matrix.reindex_apply, Matrix.submatrix_apply, Equiv.symm_apply_apply]
   rw [Fintype.prod_ite_zero]
   by_cases h2 : (e X).2 = (e Y).2

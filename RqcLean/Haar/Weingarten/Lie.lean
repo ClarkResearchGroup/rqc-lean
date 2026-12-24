@@ -20,9 +20,11 @@ unitaries through `1` shows that every `Z` in the commutant of `U^{⊗k}` also c
 * `InCommutant.lieAct_comm_of_curve`: velocity of a curve of unitaries through `1`;
 * `exists_unitary_curve_rot`, `hasDerivAt_diagU_apply`: the explicit curves of unitaries (rotation-type
   curves `1 + (cos t - 1) P + sin t X` and diagonal phases);
-* `lieAct_comm_of_smul`, `InCommutant.lieAct_comm_single_self`, `InCommutant.lieAct_comm_single_of_ne`:
-  step L for the diagonal and the off-diagonal matrix units;
+* `mem_of_unitary_curves`: a complex subspace of `Matrix (Fin d) (Fin d) ℂ` that contains the velocity at `1` of every
+  curve of unitaries through `1` is the whole space;
 * `InCommutant.lieAct_comm` (**step L**): `lieAct k E * Z = Z * lieAct k E` for `Z` in the commutant;
+  `InCommutant.lieAct_comm_single_self`, `InCommutant.lieAct_comm_single_of_ne` are its cases of matrix units;
+* `lieAct_comm_of_smul`: the commutation relation for `c • E`, `c ≠ 0`, gives the one for `E`;
 * `lieAct_single_summand`, `lieAct_single_apply_row`, `lieAct_single_apply_col`: the entries of
   `lieAct k (single a b 1)`;
 * `lieAct_single_mul_apply`, `mul_lieAct_single_apply`: the row and column formulas for a matrix unit
@@ -174,78 +176,101 @@ theorem lieAct_comm_of_smul {Z : Matrix (Idx d k) (Idx d k) ℂ} {c : ℂ} (hc :
   rw [lieAct_smul, Matrix.smul_mul, Matrix.mul_smul] at h
   exact smul_right_injective _ hc h
 
-/-- step (L) for the diagonal matrix units -/
-theorem InCommutant.lieAct_comm_single_self {Z : Matrix (Idx d k) (Idx d k) ℂ}
-    (hZ : InCommutant d k Z) (a : Fin d) :
-    lieAct k (Matrix.single a a (1 : ℂ)) * Z = Z * lieAct k (Matrix.single a a (1 : ℂ)) := by
-  refine lieAct_comm_of_smul Complex.I_ne_zero ?_
-  refine hZ.lieAct_comm_of_curve (γ := fun t => diagU (fun x => if x = a then t else 0))
-    (G := Complex.I • Matrix.single a a (1 : ℂ)) (fun p q => ?_) ?_
-  · simpa using hasDerivAt_diagU_apply a p q
-  · apply Subtype.ext
-    simp [diagU_coe]
-
-/-- step (L) for the off-diagonal matrix units -/
-theorem InCommutant.lieAct_comm_single_of_ne {Z : Matrix (Idx d k) (Idx d k) ℂ}
-    (hZ : InCommutant d k Z) {a b : Fin d} (hab : a ≠ b) :
-    lieAct k (Matrix.single a b (1 : ℂ)) * Z = Z * lieAct k (Matrix.single a b (1 : ℂ)) := by
-  have hba : b ≠ a := hab.symm
-  set P : Matrix (Fin d) (Fin d) ℂ := Matrix.single a a 1 + Matrix.single b b 1 with hPdef
-  set J : Matrix (Fin d) (Fin d) ℂ := Matrix.single b a 1 - Matrix.single a b 1 with hJdef
-  set K : Matrix (Fin d) (Fin d) ℂ := Matrix.single a b 1 + Matrix.single b a 1 with hKdef
-  have hP : Pᴴ = P := by
-    simp [hPdef]
-  have hPP : P * P = P := by
-    simp [hPdef, add_mul, mul_add, hab, hba]
-  have hJ : Jᴴ = -J := by
-    simp [hJdef]
-  have hPJ : P * J = J := by
-    simp [hPdef, hJdef, add_mul, mul_sub, hab, hba]
-  have hJP : J * P = J := by
-    simp [hPdef, hJdef, mul_add, sub_mul, hab, hba]
-    abel
-  have hJJ : J * J = -P := by
-    simp [hJdef, hPdef, sub_mul, mul_sub, hab, hba]
-    abel
-  have hK : (Complex.I • K)ᴴ = -(Complex.I • K) := by
-    have hKs : Kᴴ = K := by
-      simp [hKdef, add_comm]
-    rw [Matrix.conjTranspose_smul, hKs]
-    simp
-  have hPK : P * (Complex.I • K) = Complex.I • K := by
-    simp [hPdef, hKdef, add_mul, mul_add, hab, hba]
-  have hKP : (Complex.I • K) * P = Complex.I • K := by
-    simp [hPdef, hKdef, add_mul, mul_add, hab, hba]
-    abel
-  have hKK : (Complex.I • K) * (Complex.I • K) = -P := by
-    simp [hKdef, hPdef, add_mul, mul_add, hab, hba, Matrix.single_neg]
-  obtain ⟨γ₁, h₁0, h₁⟩ := exists_unitary_curve_rot P J hP hPP hJ hPJ hJP hJJ
-  obtain ⟨γ₂, h₂0, h₂⟩ := exists_unitary_curve_rot P (Complex.I • K) hP hPP hK hPK hKP hKK
-  have hcJ := hZ.lieAct_comm_of_curve h₁ h₁0
-  have hcK := lieAct_comm_of_smul Complex.I_ne_zero (hZ.lieAct_comm_of_curve h₂ h₂0)
-  have hsplit : (Matrix.single a b (1 : ℂ)) = (1 / 2 : ℂ) • (K + (-1 : ℂ) • J) := by
-    ext p q
-    simp [hKdef, hJdef, Matrix.add_apply]
-    ring
-  rw [hsplit, lieAct_smul, lieAct_add, lieAct_smul, Matrix.smul_mul, Matrix.mul_smul,
-    Matrix.add_mul, Matrix.mul_add, Matrix.smul_mul, Matrix.mul_smul, hcK, hcJ]
+/-- **Curves of unitaries through `1` span.** A complex subspace that contains the velocity at `1` of every curve of
+unitaries through `1` is the whole matrix space. The proof uses the curves of `exists_unitary_curve_rot` in the
+coordinate planes and the diagonal phases of `hasDerivAt_diagU_apply`. -/
+theorem mem_of_unitary_curves (L : Submodule ℂ (Matrix (Fin d) (Fin d) ℂ))
+    (hL : ∀ (γ : ℝ → UG d) (G : Matrix (Fin d) (Fin d) ℂ), γ 0 = 1 →
+      (∀ a b, HasDerivAt (fun t => (γ t : Matrix (Fin d) (Fin d) ℂ) a b) (G a b) 0) → G ∈ L)
+    (M : Matrix (Fin d) (Fin d) ℂ) : M ∈ L := by
+  have hdiag : ∀ a, Matrix.single a a (1 : ℂ) ∈ L := by
+    intro a
+    refine (L.smul_mem_iff Complex.I_ne_zero).1 ?_
+    refine hL (fun t => diagU (fun x => if x = a then t else 0)) _ ?_ fun p q => ?_
+    · apply Subtype.ext
+      simp [diagU_coe]
+    · simpa using hasDerivAt_diagU_apply a p q
+  have hoff : ∀ a b, a ≠ b → Matrix.single a b (1 : ℂ) ∈ L := by
+    intro a b hab
+    have hba : b ≠ a := hab.symm
+    set P : Matrix (Fin d) (Fin d) ℂ := Matrix.single a a 1 + Matrix.single b b 1 with hPdef
+    set J : Matrix (Fin d) (Fin d) ℂ := Matrix.single b a 1 - Matrix.single a b 1 with hJdef
+    set K : Matrix (Fin d) (Fin d) ℂ := Matrix.single a b 1 + Matrix.single b a 1 with hKdef
+    have hP : Pᴴ = P := by
+      simp [hPdef]
+    have hPP : P * P = P := by
+      simp [hPdef, add_mul, mul_add, hab, hba]
+    have hJ : Jᴴ = -J := by
+      simp [hJdef]
+    have hPJ : P * J = J := by
+      simp [hPdef, hJdef, add_mul, mul_sub, hab, hba]
+    have hJP : J * P = J := by
+      simp [hPdef, hJdef, mul_add, sub_mul, hab, hba]
+      abel
+    have hJJ : J * J = -P := by
+      simp [hJdef, hPdef, sub_mul, mul_sub, hab, hba]
+      abel
+    have hK : (Complex.I • K)ᴴ = -(Complex.I • K) := by
+      have hKs : Kᴴ = K := by
+        simp [hKdef, add_comm]
+      rw [Matrix.conjTranspose_smul, hKs]
+      simp
+    have hPK : P * (Complex.I • K) = Complex.I • K := by
+      simp [hPdef, hKdef, add_mul, mul_add, hab, hba]
+    have hKP : (Complex.I • K) * P = Complex.I • K := by
+      simp [hPdef, hKdef, add_mul, mul_add, hab, hba]
+      abel
+    have hKK : (Complex.I • K) * (Complex.I • K) = -P := by
+      simp [hKdef, hPdef, add_mul, mul_add, hab, hba, Matrix.single_neg]
+    obtain ⟨γ₁, h₁0, h₁⟩ := exists_unitary_curve_rot P J hP hPP hJ hPJ hJP hJJ
+    obtain ⟨γ₂, h₂0, h₂⟩ := exists_unitary_curve_rot P (Complex.I • K) hP hPP hK hPK hKP hKK
+    have hcJ := hL γ₁ J h₁0 h₁
+    have hcK := (L.smul_mem_iff Complex.I_ne_zero).1 (hL γ₂ _ h₂0 h₂)
+    have hsplit : (Matrix.single a b (1 : ℂ)) = (1 / 2 : ℂ) • (K + (-1 : ℂ) • J) := by
+      ext p q
+      simp [hKdef, hJdef, Matrix.add_apply]
+      ring
+    rw [hsplit]
+    exact L.smul_mem _ (L.add_mem hcK (L.smul_mem _ hcJ))
+  have hM : M = ∑ a, ∑ b, M a b • Matrix.single a b (1 : ℂ) := by
+    conv_lhs => rw [Matrix.matrix_eq_sum_single M]
+    simp [Matrix.smul_single]
+  rw [hM]
+  refine L.sum_mem fun a _ => L.sum_mem fun b _ => L.smul_mem _ ?_
+  by_cases hab : a = b
+  · subst hab
+    exact hdiag a
+  · exact hoff a b hab
 
 /-- **Step (L).**  A matrix in the commutant of `U^{⊗k}` commutes with the infinitesimal action of every
 `E : Matrix (Fin d) (Fin d) ℂ`. -/
 theorem InCommutant.lieAct_comm {Z : Matrix (Idx d k) (Idx d k) ℂ} (hZ : InCommutant d k Z)
     (E : Matrix (Fin d) (Fin d) ℂ) :
     lieAct k E * Z = Z * lieAct k E := by
-  have hE : E = ∑ a, ∑ b, E a b • Matrix.single a b (1 : ℂ) := by
-    conv_lhs => rw [Matrix.matrix_eq_sum_single E]
-    simp [Matrix.smul_single]
-  rw [hE]
-  simp only [lieAct_sum, lieAct_smul, Finset.sum_mul, Finset.mul_sum, Matrix.smul_mul, Matrix.mul_smul]
-  refine Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun b _ => ?_
-  congr 1
-  by_cases hab : a = b
-  · subst hab
-    exact hZ.lieAct_comm_single_self a
-  · exact hZ.lieAct_comm_single_of_ne hab
+  let L : Submodule ℂ (Matrix (Fin d) (Fin d) ℂ) :=
+    { carrier := {M | lieAct k M * Z = Z * lieAct k M}
+      add_mem' := fun {M N} hM hN => by
+        simp only [Set.mem_ofPred_eq] at hM hN ⊢
+        rw [lieAct_add, Matrix.add_mul, Matrix.mul_add, hM, hN]
+      zero_mem' := by
+        have h0 : lieAct k (0 : Matrix (Fin d) (Fin d) ℂ) = 0 := by simpa using lieAct_smul k 0 (0 : Matrix _ _ ℂ)
+        simp [h0]
+      smul_mem' := fun c M hM => by
+        simp only [Set.mem_ofPred_eq] at hM ⊢
+        rw [lieAct_smul, Matrix.smul_mul, Matrix.mul_smul, hM] }
+  exact mem_of_unitary_curves L (fun _ _ h0 hγ => hZ.lieAct_comm_of_curve hγ h0) E
+
+/-- step (L) for the diagonal matrix units -/
+theorem InCommutant.lieAct_comm_single_self {Z : Matrix (Idx d k) (Idx d k) ℂ}
+    (hZ : InCommutant d k Z) (a : Fin d) :
+    lieAct k (Matrix.single a a (1 : ℂ)) * Z = Z * lieAct k (Matrix.single a a (1 : ℂ)) :=
+  hZ.lieAct_comm _
+
+/-- step (L) for the off-diagonal matrix units -/
+theorem InCommutant.lieAct_comm_single_of_ne {Z : Matrix (Idx d k) (Idx d k) ℂ}
+    (hZ : InCommutant d k Z) {a b : Fin d} (_hab : a ≠ b) :
+    lieAct k (Matrix.single a b (1 : ℂ)) * Z = Z * lieAct k (Matrix.single a b (1 : ℂ)) :=
+  hZ.lieAct_comm _
 
 /-- the single summand of `lieAct k (single a b 1) i j` -/
 theorem lieAct_single_summand (a b : Fin d) (i j : Idx d k) (m : Fin k) :

@@ -1,4 +1,5 @@
 import RqcLean.Channel.Choi
+import RqcLean.Haar.GroupTwirl
 import RqcLean.Haar.Index
 import RqcLean.Haar.Weingarten.Basic
 import RqcLean.Matrix.Klein
@@ -146,12 +147,6 @@ theorem dotProduct_mint_mulVec {F : Ω → Matrix ι ι ℂ} (hF : Continuous F)
   rw [integral_const_mul, integral_finsetSum _ fun j _ => integrable_of_cont (by fun_prop)]
   simp only [integral_mul_const]
 
-omit [TopologicalSpace Ω] [CompactSpace Ω] [OpensMeasurableSpace Ω] [IsProbabilityMeasure μ] [Fintype ι] in
-theorem conjTranspose_mint {F : Ω → Matrix ι ι ℂ} : (mint μ F)ᴴ = mint μ fun g => (F g)ᴴ := by
-  ext i j
-  simp only [mint, conjTranspose_apply, Matrix.of_apply]
-  exact (integral_conj).symm
-
 /-- An integral of positive semidefinite matrices is positive semidefinite. -/
 theorem posSemidef_mint {F : Ω → Matrix ι ι ℂ} (hF : Continuous F) (hpos : ∀ g, (F g).PosSemidef) :
     (mint μ F).PosSemidef := by
@@ -213,30 +208,6 @@ section GroupTwirl
 variable {G : Type*} [Group G] [TopologicalSpace G] [CompactSpace G] [MeasurableSpace G]
   [OpensMeasurableSpace G] (μ : Measure G) [IsProbabilityMeasure μ]
   {n : Type*} [Fintype n] [DecidableEq n]
-
-omit [CompactSpace G] [MeasurableSpace G] [OpensMeasurableSpace G] in
-theorem continuous_rep (π : G →ₜ* Matrix.unitaryGroup n ℂ) :
-    Continuous fun g => (π g : Matrix n n ℂ) :=
-  continuous_subtype_val.comp π.continuous
-
-/-- The twirl `X ↦ ∫ π(g) X π(g)† dμ` of a continuous unitary representation, as an entrywise integral. -/
-def groupTwirl (π : G →ₜ* Matrix.unitaryGroup n ℂ) : Matrix n n ℂ →ₗ[ℂ] Matrix n n ℂ where
-  toFun X := mint μ fun g => (π g : Matrix n n ℂ) * X * (π g : Matrix n n ℂ)ᴴ
-  map_add' X Y := by
-    have h := continuous_rep π
-    ext i j
-    simp only [mint, Matrix.of_apply, Matrix.add_apply, Matrix.mul_add, Matrix.add_mul]
-    exact integral_add (integrable_of_cont (((h.matrix_mul continuous_const).matrix_mul
-      h.matrix_conjTranspose).matrix_elem i j)) (integrable_of_cont (((h.matrix_mul continuous_const).matrix_mul
-      h.matrix_conjTranspose).matrix_elem i j))
-  map_smul' c X := by
-    ext i j
-    simp only [mint, Matrix.of_apply, Matrix.smul_apply, Matrix.mul_smul, Matrix.smul_mul, smul_eq_mul,
-      RingHom.id_apply]
-    exact integral_const_mul c _
-
-theorem groupTwirl_apply (π : G →ₜ* Matrix.unitaryGroup n ℂ) (X : Matrix n n ℂ) :
-    groupTwirl μ π X = mint μ fun g => (π g : Matrix n n ℂ) * X * (π g : Matrix n n ℂ)ᴴ := rfl
 
 /-- The dimension `dim span {π(g)}` of the linear span of a representation: the index constant. -/
 def twirlDim (π : G →ₜ* Matrix.unitaryGroup n ℂ) : ℕ :=

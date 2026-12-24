@@ -33,9 +33,9 @@ theorem regTwirlR_comm_of_disjoint (r : ℕ) {S T : Finset (Fin n)} (hST : Disjo
     regTwirlR q r S (regTwirlR q r T X) = regTwirlR q r T (regTwirlR q r S X) := by
   refine Rqc.groupTwirl_comm_of_commute _ _ (fun u v => ?_) X
   rw [coe_rCopyRep_comp_regionRep, coe_rCopyRep_comp_regionRep]
-  refine (Rqc.Weingarten.tpowι_mul r _ _).symm.trans ?_
+  refine (Rqc.tpowι_mul r _ _).symm.trans ?_
   rw [embedRegion_comm_of_disjoint hST]
-  exact Rqc.Weingarten.tpowι_mul r _ _
+  exact Rqc.tpowι_mul r _ _
 
 /-- A unitary on `S ⊆ T` is a unitary on `T`. -/
 theorem exists_regionRep_eq_of_subset {S T : Finset (Fin n)} (hST : S ⊆ T) (u : UG (↥S → Fin q)) :

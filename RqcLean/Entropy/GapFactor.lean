@@ -1,4 +1,5 @@
 import RqcLean.Entropy.BlockFactor
+import RqcLean.Matrix.HSProjection
 
 /-!
 # Block factorisation from a spectral gap
@@ -15,14 +16,15 @@ with `λ = max(1 − Δ/M, 0)` (`hsRe_avgMap_sub_le`), and evaluates the coeffic
 
 ## Main results
 
-* `hsRe` (the real Hilbert–Schmidt pairing), `hsRe_condExp` (conditional expectations are self-adjoint for it),
+* `hsRe_condExp` (conditional expectations are self-adjoint for it),
   `sq_hsRe_le` (Cauchy–Schwarz for a positive self-adjoint map).
 * `hsRe_avgMap_sub_le`: gap `Δ` ⟹ `‖(Φ − F) X‖²_HS ≤ max(1 − Δ/M, 0)² ‖X‖²_HS`, for conditional expectations
   `Eᵢ, F` with `Eᵢ ∘ F = F`.
 * `Drel_condExp_le_of_gap`, `Drel_groupTwirl_le_of_gap`: for `0 < Δ`, `C ≥ 1` (`ρ ≤ C F ρ`, resp.
   `C ≥ twirlDim π`) and a density matrix `ρ ≻ 0`:
   `D(ρ‖F ρ) ≤ (2 ln(4C)/Δ + 4/M) Σᵢ D(ρ‖Eᵢ ρ)`.
-* `trace_conjTranspose_mul_eq_sum`: `tr(X† Y) = Σ_{(a, b)} conj(X_{ab}) Y_{ab}`.
+
+The real Hilbert–Schmidt pairing `hsRe` is defined in `RqcLean/Matrix/HSProjection.lean`.
 -/
 
 noncomputable section
@@ -32,21 +34,6 @@ namespace Rqc
 open Matrix MeasureTheory
 open scoped ComplexOrder Kronecker
 
-/-! ## The Hilbert–Schmidt pairing as a sum over entries -/
-
-section Entries
-
-variable {ι : Type*} [Fintype ι]
-
-/-- `tr(X† Y) = Σ_{(a, b)} conj(X_{ab}) Y_{ab}`. -/
-theorem trace_conjTranspose_mul_eq_sum (X Y : Matrix ι ι ℂ) :
-    (Xᴴ * Y).trace = ∑ p : ι × ι, star (X p.1 p.2) * Y p.1 p.2 := by
-  rw [Matrix.trace, Fintype.sum_prod_type]
-  simp only [Matrix.diag, Matrix.mul_apply, Matrix.conjTranspose_apply]
-  exact Finset.sum_comm
-
-end Entries
-
 /-! ## The real Hilbert–Schmidt pairing -/
 
 section HS
@@ -54,19 +41,12 @@ section HS
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 local notation "Mat" => Matrix ι ι ℂ
 
-/-- The real Hilbert–Schmidt pairing `⟨X, Y⟩ = re tr(X† Y)`. -/
-def hsRe (X Y : Mat) : ℝ := (Xᴴ * Y).trace.re
-
 omit [DecidableEq ι] in
 theorem hsRe_symm (X Y : Mat) : hsRe X Y = hsRe Y X := by
   unfold hsRe
   have h : (Yᴴ * X).trace = star ((Xᴴ * Y).trace) := by
     rw [← trace_conjTranspose, conjTranspose_mul, conjTranspose_conjTranspose]
   rw [h, Complex.star_def, Complex.conj_re]
-
-omit [DecidableEq ι] in
-theorem hsRe_self_nonneg (X : Mat) : 0 ≤ hsRe X X :=
-  (Complex.nonneg_iff.1 (posSemidef_conjTranspose_mul_self X).trace_nonneg).1
 
 omit [DecidableEq ι] in
 theorem hsRe_add_left (X Y Z : Mat) : hsRe (X + Y) Z = hsRe X Z + hsRe Y Z := by
@@ -79,10 +59,6 @@ theorem hsRe_add_right (X Y Z : Mat) : hsRe X (Y + Z) = hsRe X Y + hsRe X Z := b
 omit [DecidableEq ι] in
 theorem hsRe_sub_right (X Y Z : Mat) : hsRe X (Y - Z) = hsRe X Y - hsRe X Z := by
   simp [hsRe, Matrix.mul_sub, trace_sub]
-
-omit [DecidableEq ι] in
-theorem hsRe_sub_left (X Y Z : Mat) : hsRe (X - Y) Z = hsRe X Z - hsRe Y Z := by
-  simp [hsRe, conjTranspose_sub, Matrix.sub_mul, trace_sub]
 
 omit [DecidableEq ι] in
 theorem hsRe_smul_left (c : ℝ) (X Y : Mat) : hsRe ((c : ℂ) • X) Y = c * hsRe X Y := by

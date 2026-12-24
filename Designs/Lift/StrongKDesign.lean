@@ -94,6 +94,7 @@ import StrongKDesign.Middle.PathGapPos.Short
 import StrongKDesign.Middle.PathGapPos.Transfer
 import StrongKDesign.Middle.PathGapPos.Universal
 import StrongKDesign.Middle.PathGapSanity
+import StrongKDesign.Middle.PathGapValue
 import StrongKDesign.Middle.Pinch
 import StrongKDesign.Middle.QSector
 import StrongKDesign.Middle.Recursion
