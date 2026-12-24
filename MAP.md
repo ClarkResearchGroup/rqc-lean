@@ -45,10 +45,6 @@ Projects with their own README describe their layout there.
 
 ## How they relate
 
-- **Projects import the core; the core imports no project.** `RqcLean` imports only Mathlib. Generic lemmas that a
-  project proves belong in `RqcLean`; project-specific ones stay in the project. Machinery that serves a single paper
-  lives in the project's `Tools/` directory (`Monitored/ExactEntropy/Tools/`, `Monitored/EntropyRates/Tools/`,
-  `Monitored/Noisy/TheoremA/Tools/`), not in the core.
 - **`EntropyRates` is a leaf.** Nothing imports it except `Audit.lean` and `HeadlineAudit.lean`. `Theorem4`, stated in
   `ExactEntropy/Statement.lean`, is proved in it, so checking its axioms needs `import EntropyRates`. The proofs of
   `Theorem3`, `Theorem3'`, `TheoremConc` and `TheoremConc2` are in `Misc/EntropyRates/`, their statements in
@@ -57,6 +53,37 @@ Projects with their own README describe their layout there.
   import only Mathlib (or other Statement files) and define every object from scratch, so a reader checks what is
   proved by reading Mathlib-only files and running `#print axioms`. The proofs bridge to the core, mostly by `rfl`
   (for example `ExactEntropyStatement.haar_eq : haar = Rqc.haarU`). Statement files that moved to `Misc/` are not part of the audit surface of the main line.
+
+## Layout rules
+
+- **Projects import the core; the core imports no project.** `RqcLean/` imports only Mathlib: never a project file, and never a
+  Statement file.
+- **Module names.** Each library's `srcDir` is its group folder, so module names omit the group (`import ExactEntropy`, not
+  `Monitored.ExactEntropy`), and paths in Lean docstrings are relative to the `srcDir` (`Designs/K2/`, `Designs/Lift/`, and
+  `Designs/` for `Architectures` and `Trees`). `lakefile.toml` is the authority on libraries and default targets.
+- **Unitary designs: `K2` ← `Lift` ← `Architectures` ← `Trees`, never the reverse.** Only `Trees`, the audit files and `Misc` import
+  `Architectures`; only the audit files and `Misc` import `Trees`. `HigherMoment/` is a separate line of work; the one import from
+  it is `PathGap` in `Designs/Lift/StrongKDesign/Middle/PathGapValue.lean`.
+- **Trees.** The detailed results on random edges of complete trees go in `Designs/Trees/`; tree bounds that follow directly from a
+  general theorem stay in `Designs/Architectures/`.
+- **`Misc/`** holds results that are proved but not on the main line: superseded ones, side projects, unfinished parts. Module names
+  are `Misc.<original module>`, namespaces unchanged. Files there may import the main line; nothing outside `Misc/` imports `Misc`,
+  except `MiscAudit.lean`. A result with better constants but worse asymptotics than another result goes to `Misc/`. Never delete
+  one instead.
+- **Where new lemmas go.** A lemma that does not mention a project's own objects (the walk `W_t`, a Kraus family of `Noisy`, the PCG
+  ring) belongs in `RqcLean`, in the module of its topic (`RqcLean/README.md` section 3 is the module map). Machinery that serves a
+  single paper stays in the project's `Tools/` directory (for example `Monitored/ExactEntropy/Tools/`). A new project goes into the
+  group of its line of work.
+- Each of these must print nothing:
+
+```bash
+grep -rn --include="*.lean" "import EntropyRates" RqcLean Monitored/ExactEntropy Monitored/Noisy Designs HigherMoment
+grep -rn --include="*.lean" "^import Trees" RqcLean Monitored HigherMoment Designs/K2 Designs/Lift Designs/Architectures Designs/Architectures.lean
+grep -rn --include="*.lean" "^import Architectures" Designs/K2 Designs/Lift
+grep -rn --include="*.lean" "^import StrongKDesign" Designs/K2
+grep -rn --include="*.lean" "^import Misc" RqcLean Monitored Designs HigherMoment
+grep -rn '^import ExactEntropy' Monitored/Noisy Monitored/Noisy.lean | grep -v '^Monitored/Noisy/Statement.lean'
+```
 
 ## Checking axioms
 
