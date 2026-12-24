@@ -1376,3 +1376,18 @@ carry a `#print axioms` line in its own file, plus the PcgLean headline theorems
 -- The two-block lift (statement in StrongKDesign/Cascade/Statement.lean, proof in StrongKDesign/Cascade/Proof.lean)
 #print axioms StrongKDesign.cascadeLift
 #print axioms StrongKDesign.sErrLe_of_measure
+-- Random edges: strong k-designs from parallel error in every sector (statements in RandomEdge/CascadeStatement.lean)
+#print axioms StrongKDesign.randomEdgeStrongOfParallel
+#print axioms StrongKDesign.randomEdgeStrongTime
+-- Random-edge headlines through the cascade lift, no path-gap hypothesis (statements in
+-- RandomEdge/MatchedLog/CascStatement.lean, Architectures/RandomEdges/DepthCascStatement.lean and
+-- MatchedExpanderCascStatement.lean)
+#print axioms StrongKDesign.randomEdgeMatchedLogConstCasc
+#print axioms StrongKDesign.randomEdgeMatchedDegAnyConstCasc
+#print axioms StrongKDesign.randomEdgeExpansionConstCasc
+#print axioms StrongKDesign.randomEdgeExpansionDegConstCasc
+#print axioms StrongKDesign.randomEdgeAllToAllConstCasc
+#print axioms StrongKDesign.randomEdgeStarConstCasc
+#print axioms StrongKDesign.randomEdgeDiamConstCasc
+#print axioms StrongKDesign.randomEdgeMatchedExpanderExConstCasc
+#print axioms StrongKDesign.randomEdgeMatchedAllToAllExConstCasc
