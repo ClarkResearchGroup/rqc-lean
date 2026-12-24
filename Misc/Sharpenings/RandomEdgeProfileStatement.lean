@@ -4,7 +4,7 @@ import StrongDesign.RandomEdge.StrongStatement
 # Statement: strong 2-designs from i.i.d. edges, in terms of the edge-isoperimetric profile
 
 This file imports only Mathlib (through the other Statement files of `StrongDesign`) and is an audit surface. The
-proofs are in `StrongDesign/ProofRandomEdgeProfile.lean`; the paper proof is in
+proofs are in `RandomEdgeProfile.lean`; the paper proof is in
 `Notes/12_12_random_edge_profile_bound.tex`.
 
 Each of the `T` gates is Haar-random on an independent edge drawn

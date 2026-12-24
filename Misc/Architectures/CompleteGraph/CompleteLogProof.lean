@@ -1,7 +1,7 @@
 import Architectures.Expander.ExpanderLogProof
-import Architectures.CompleteGraph.CompleteLogStatement
-import Architectures.CompleteGraph.Seed
-import Architectures.CompleteGraph.PathCover
+import Misc.Architectures.CompleteGraph.CompleteLogStatement
+import Misc.Architectures.CompleteGraph.Seed
+import Misc.Architectures.CompleteGraph.PathCover
 import StrongKDesign.Middle.PathGapPos
 
 /-!

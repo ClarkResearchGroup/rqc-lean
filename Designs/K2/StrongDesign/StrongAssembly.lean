@@ -5,17 +5,18 @@ import StrongDesign.Theorem3a
 /-!
 # Strong additive-error 2-designs: assembly
 
-Proofs of the three Props of `StrongStatement.lean` from `SameTypeWindows` (the relative-error bound for the experiments
+Proofs of two Props of `StrongStatement.lean` (the third, `StrongDesignUniversal`, is in `ProofStrong.lean`)
+from `SameTypeWindows` (the relative-error bound for the experiments
 with two forward or two backward queries) and the mixed-type bound `theorem1Mixed`.
 
 ## Main results
 
-* `StrongDesign.strongDesignTheorem_of`, `strongDesignUniversal_of`, `strongDesignBoundedDegree_of`:
+* `StrongDesign.strongDesignTheorem_of`, `strongDesignBoundedDegree_of`:
   `SameTypeWindows → ` the respective Prop (the 2D-grid case `strongDesignGrid_of` is in
   `Architectures/Grid/StrongProof.lean`).
 
 For a mixed pair the advantage is at most `τ(S)` or `τ(S^rev)` (`theorem1Mixed`); the routes bound both by `ε`
-(Theorem 2 with Corollary 3b or 3a, `theoremWTau`). Same-type pairs use `SameTypeWindows`, whose window
+(Theorem 2 with Corollary 3b, `theoremWTau`). Same-type pairs use `SameTypeWindows`, whose window
 count is bounded by `18 (log n + log (1/ε))` (`sameTypeCount_le`).
 -/
 
@@ -153,34 +154,6 @@ theorem strongDesignTheorem_of (h : SameTypeWindows) : StrongDesignTheorem := by
     refine mixed_le hq S hT ε (tau_le_3b S f ε hn hq hε hε1 hf hW hR) ?_ Q₁ Q₂ hfw α x
     refine tau_le_3b (rev S) f ε hn hq hε hε1 hf ?_ hR
     exact hasWindows_rev_of (fun B hB => ⟨isWindow_reverse hB.1, matchingBound_reverse hB.2⟩) hW
-
-/-! ## Theorem 3a route -/
-
-theorem tau_le_3a {n q L R : ℕ} [NeZero q] (S : Fin L → Edge n) (ε : ℝ) (hn : 2 ≤ n) (hq : 2 ≤ q)
-    (hε : 0 < ε) (hε1 : ε ≤ 1) (hW : HasWindows S R IsWindow) (hT : EveryTouched S)
-    (hR : 3.11 * (n - 2 : ℝ) + 4.49 * Real.log (n / ε) ≤ R) : tau (q := q) S ≤ ε := by
-  have hn0 : (0 : ℝ) < n := by exact_mod_cast (by omega : 0 < n)
-  refine tau_le_of_alphaAt hq hn S hT ε fun y => ?_
-  refine corollary3aNumeric n q L R S y (ε / n) hq hn (by positivity) ?_ hW ?_
-  · rw [div_le_one hn0]
-    have : (1 : ℝ) ≤ n := by exact_mod_cast (by omega : 1 ≤ n)
-    linarith
-  · rw [one_div_div]; exact hR
-
-theorem strongDesignUniversal_of (h : SameTypeWindows) : StrongDesignUniversal := by
-  intro n q _ L R S ε hn hq hε hε1 hW hR hcnt Q₁ Q₂ α _ _ x
-  by_cases hfw : Q₁.forward = Q₂.forward
-  · exact h n q L R S ε hn hq hε hε1 hW hcnt Q₁ Q₂ hfw α x
-  · have hn0 : (0 : ℝ) < n := by exact_mod_cast (by omega : 0 < n)
-    have hn2 : (2 : ℝ) ≤ n := by exact_mod_cast hn
-    have hl : 0 < Real.log (n / ε) := Real.log_pos (by rw [lt_div_iff₀ hε]; linarith)
-    have hR1 : 1 ≤ R := by
-      have : (0 : ℝ) < R := by nlinarith
-      exact_mod_cast this
-    have hT := Grid.everyTouched_of hn S hR1 hW
-    have hW' := hasWindows_rev_of (fun B hB => isWindow_reverse hB) hW
-    refine mixed_le hq S hT ε (tau_le_3a S ε hn hq hε hε1 hW hT hR) ?_ Q₁ Q₂ hfw α x
-    exact tau_le_3a (rev S) ε hn hq hε hε1 hW' (Grid.everyTouched_of hn (rev S) hR1 hW') hR
 
 /-! ## Bounded degree -/
 

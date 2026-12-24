@@ -15,7 +15,8 @@ Proof of `DiameterSweeps` (`DiamStatement.lean`).
 
 * `block_contract`: over `B₀ ++ B₀` the mass of zeros of the walk tree contracts in expectation.
 * `sweep_tail`: from one site, `2 t` sweeps fail to reach consensus with probability at most `diamMass · a^D ρ^t`.
-* `diameterSweeps : DiameterSweeps`.
+* `alpha_le`: from one site, consensus fails with probability at most `ε / n` after enough repetitions;
+  `diameterSweeps : DiameterSweeps` follows in `DiamUnified.lean`.
 -/
 
 open Finset
@@ -1093,77 +1094,5 @@ theorem diamC_bound (hq : 2 ≤ q) (Δ χ : ℕ) : 18 ≤ diamC q Δ χ := by
   linarith
 
 end StrongKDesign.Diam
-
-namespace StrongKDesign
-
-open StrongDesign StrongDesign.Coins Diam
-
-/-- **Strong `2`-designs from repetitions of one sweep, in depth `O (D + log (n / ε))`.** -/
-theorem diameterSweeps : DiameterSweeps := by
-  intro q Δ χ hq hΔ
-  have hC := diamC_bound hq Δ χ
-  refine ⟨diamC q Δ χ, by linarith, ?_⟩
-  intro n G _ B₀ hn hG hdeg hB ε hε hε1 R M S hS hR
-  have : NeZero q := ⟨by omega⟩
-  have hlist : List.ofFn S = (List.replicate R B₀).flatten := by
-    obtain ⟨Bw, hBw, h⟩ := hS
-    have : Bw = fun _ => B₀ := funext hBw
-    rw [h, this, List.ofFn_const]
-  -- the reversed sweep is a sweep
-  have hB' : LayeredSweep G χ B₀.reverse := hB.reverse
-  have hrev : List.ofFn (rev S) = (List.replicate R B₀.reverse).flatten := by
-    have h : List.ofFn (rev S) = (List.ofFn S).reverse := Grid.ofFn_rev S
-    rw [h, hlist, List.reverse_flatten, List.map_replicate, List.reverse_replicate]
-  have hL : 0 ≤ Real.log ((n : ℝ) / ε) := by
-    have : (2 : ℝ) ≤ n := by exact_mod_cast hn
-    refine Real.log_nonneg ?_
-    rw [le_div_iff₀ hε]; linarith
-  -- windows
-  have hwindow : IsWindow B₀ := by
-    refine hG.mono fun x y hxy => ?_
-    unfold gateGraph
-    rw [SimpleGraph.fromEdgeSet_adj]
-    obtain ⟨e, he, hes⟩ := List.mem_map.1 (hB.2.1 x y hxy)
-    exact ⟨⟨e, he, hes.symm⟩, hxy.ne⟩
-  have hW : HasWindows S R IsWindow := by
-    refine ⟨fun _ => [], fun _ => B₀, fun _ => hwindow, ?_⟩
-    simp [hlist, List.ofFn_const]
-  have hcount : sameTypeCount n q ε ≤ R := by
-    refine (sameTypeCount_le n q ε (by omega) hq hε hε1).trans (le_trans ?_ hR)
-    have e1 : Real.log ((n : ℝ) / ε) = Real.log n + Real.log (1 / ε) := by
-      have : (n : ℝ) ≠ 0 := by
-        have : (2 : ℝ) ≤ n := by exact_mod_cast hn
-        linarith
-      rw [Real.log_div this hε.ne', one_div, Real.log_inv]; ring
-    rw [← e1]
-    exact mul_le_mul hC (le_add_of_nonneg_left (Nat.cast_nonneg _)) hL (by linarith)
-  have hR1 : 1 ≤ R := by
-    have h1 : 0 < Real.log ((n : ℝ) / ε) := by
-      have : (2 : ℝ) ≤ n := by exact_mod_cast hn
-      refine Real.log_pos ?_
-      rw [lt_div_iff₀ hε]; linarith
-    have : (0 : ℝ) < R := lt_of_lt_of_le (mul_pos (by linarith)
-      (add_pos_of_nonneg_of_pos (Nat.cast_nonneg _) h1)) hR
-    exact_mod_cast this
-  have hT := Grid.everyTouched_of hn S hR1 hW
-  have htau : tau (q := q) S ≤ ε := by
-    refine tau_le_of_alphaAt hq hn S hT ε fun y => ?_
-    rw [Coins.alphaAt_eq_alphaFrom, alphaFrom_eq_ex, hlist]
-    exact alpha_le hq hΔ hn hG hdeg hB hε hε1 hR y
-  have htau' : tau (q := q) (rev S) ≤ ε := by
-    have hT' : EveryTouched (rev S) := fun k => by
-      obtain ⟨i, hi⟩ := hT k
-      exact ⟨Fin.rev i, by simpa [rev] using hi⟩
-    refine tau_le_of_alphaAt hq hn (rev S) hT' ε fun y => ?_
-    rw [Coins.alphaAt_eq_alphaFrom, alphaFrom_eq_ex, hrev]
-    exact alpha_le hq hΔ hn hG hdeg hB' hε hε1 hR y
-  have hmeas : MeasErrLe (q := q) S ε := by
-    refine measErrLe_of_advantage fun Q₁ Q₂ α _ _ x => ?_
-    by_cases hfw : Q₁.forward = Q₂.forward
-    · exact sameTypeWindows n q M R S ε hn hq hε hε1 hW hcount Q₁ Q₂ hfw α x
-    · exact mixed_le hq S hT ε htau htau' Q₁ Q₂ hfw α x
-  exact ⟨sErrLe_two_of_measErrLe hmeas, mErrLe_of_measErrLe hmeas⟩
-
-end StrongKDesign
 
 end

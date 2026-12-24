@@ -42,7 +42,7 @@ theorem expanderRowK : ExpanderRowK := by
   obtain ⟨hE0, hE1⟩ := kEpsL_mem hκ hε0 hε1 hη
   exact arbWindowsK n q k g (ExpanderSweep n g h) (expanderR₂ n q h) κ ε N η R M S hn hq hg hk hκ hε0 hε1
     hMid (k2Windows_expander hn hq h0 h1) (fun _ hB => hB.1) hη
-    ((sameTypeCount_nonneg (by omega) hq hE0 hE1).trans (le_max_right _ _)) hS hR
+    (expanderR₂_nonneg (by omega) h0.le hE0 hE1) hS hR
 
 section Brick
 

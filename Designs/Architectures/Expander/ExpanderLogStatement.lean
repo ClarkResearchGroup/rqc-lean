@@ -11,7 +11,7 @@ Note: "Strong unitary designs on expanders and the complete graph" (4 Dec 2026),
 `StrongKDesign/Rows/Statement.lean`, `StrongKDesign/Middle/PathGap.lean`, `StrongDesign/ExpanderDefs.lean`,
 `Architectures/Expander/WinStatement.lean` and those they import). The proof is in
 `Architectures/Expander/ExpanderLogProof.lean`. The complete-graph statement `CompleteKDesignLogGap`, which uses the
-constants of this file, is in `Architectures/CompleteGraph/CompleteLogStatement.lean`.
+constants of this file, is in `Misc/Architectures/CompleteGraph/CompleteLogStatement.lean`.
 
 A schedule is a list of *matching layers* of a graph `G`: each layer is a list of edges of `G`, no two of which share
 a site, so the depth of the schedule is the number of layers. Every gate is an independent Haar gate on `U(q²)`.

@@ -12,7 +12,7 @@ The unitary-design work in `Designs/` has three parts: `K2/` (the `k = 2` result
 | `Monitored/` | `ExactEntropy`, `EntropyRates`, `Noisy` |
 | `Designs/K2/` | `BlockEquilibration`, `StrongDesign` (srcDir `Designs/K2`) |
 | `Designs/Lift/` | `StrongKDesign` (srcDir `Designs/Lift`) |
-| `Designs/Architectures/` | `Architectures` (srcDir `Designs`, root `Designs/Architectures.lean`), one subfolder per architecture: `AllToAll/`, `Brickwork/`, `CompleteGraph/`, `Expander/`, `Grid/`, `Hypercube/`, `Matchings/`, `RandomEdges/` (also all-to-all, star and expander gate counts), `Sweeps/` (sweeps of any connected graph: 2-design counts, strong `k`-designs from one repeated sweep and their rows for graph families, designed schedules, the slow tree), `Tree/`; `TwoDesignStatement.lean` lists the explicit 2-design bounds, one per architecture |
+| `Designs/Architectures/` | `Architectures` (srcDir `Designs`, root `Designs/Architectures.lean`), one subfolder per architecture: `AllToAll/`, `Brickwork/`, `Expander/`, `Grid/`, `Hypercube/`, `Matchings/`, `RandomEdges/` (also all-to-all, star and expander gate counts), `Sweeps/` (sweeps of any connected graph: 2-design counts, strong `k`-designs from one repeated sweep and their rows for graph families, designed schedules, the slow tree), `Tree/`; `TwoDesignStatement.lean` lists the explicit 2-design bounds, one per architecture |
 | `HigherMoment/` | `BrickworkGap`, `BrauerLevels`, `PathGap` |
 | `Misc/` | `Misc` (results that are proved but not on the main line, including the former libraries `PcgLean` and `NewEigenvalues`; module names `Misc.<original module>`). Guide: `Misc/README.md` |
 

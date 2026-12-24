@@ -56,7 +56,6 @@ Counts are for fixed q, k and ε unless ε appears. In the table below, outside 
 | Random edges of any connected graph | C(q, k) T₂ gates, T₂ the 2-design count at error ε/n, ε ≤ 1/4 (the k-design error is also ε/n) | `randomEdgeMatchedErrDivN` |
 | Random edges of a connected graph of maximum degree D | C(q, k, D) T₂ gates, T₂ the 2-design count at the same error ε ≤ 1/4 | `randomEdgeMatchedDegAny` |
 | Consecutive sweeps of a bounded-degree expander (each sweep uses every edge, in any order) | C log n sweeps, C depending on q, k, ε, the degree and the expansion | `sweepExpanderK` |
-| Some circuit on the complete graph | depth O(log n) | `completeKDesignLogGap` |
 | Any circuit cut into connected blocks | (k − 1) R₂ + O(log² n) blocks, R₂ the 2-design count | `arbWindowsKGapP` |
 
 The constants of the random-edge rows depend on q and k (and D where shown). Except for `randomEdgeMatchedLogLog`, whose constant is only shown to exist, each theorem has a version with the suffix `Const` whose constant is an explicit function of q, k (and D) and `pathGap q k`, for example `randomEdgeC q k` in `randomEdgeExpansionConst`; it grows doubly exponentially in k². The other random-edge rows follow from `randomEdgeMatchedLog` and a 2-design count; older versions are in `Misc/`. The constants of the "large n" counts are so large that the other count is smaller at any realistic size.

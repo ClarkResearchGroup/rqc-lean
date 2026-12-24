@@ -8,9 +8,10 @@ import StrongKDesign.Rows.Statement
 # Strong `k`-designs: the path/cycle row
 
 The `k = 2` input of the path/cycle row for `arbWindowsK` (`StrongKDesign/NoOS.lean`) with the window type
-`IsGSweep g`: `strongDesignUniversalMeas` (TEX's Theorem 3a in measurable error), turned into strong 2-error and `m`
-by `sErrLe_two_of_measErrLe` and `mErrLe_of_measErrLe` (`StrongKDesign/Bridge2.lean`). The staircase on the path is a
-`1`-sweep. The row statements themselves (`pathRowK`, `pathStairK`) are in `Misc/StrongKDesign/Rows/Proof.lean`.
+`IsGSweep g`: `strongDesignUniversalMeas` (the block criterion with connected windows, in measurable error), turned
+into strong 2-error and `m` by `sErrLe_two_of_measErrLe` and `mErrLe_of_measErrLe` (`StrongKDesign/Bridge2.lean`). The
+staircase on the path is a `1`-sweep. The row statements themselves (`pathRowK`, `pathStairK`) are in
+`Misc/StrongKDesign/Rows/Proof.lean`.
 
 ## Main results
 
@@ -38,16 +39,21 @@ theorem sameTypeCount_nonneg {n q : ℕ} (hn : 1 ≤ n) (hq : 2 ≤ q) {ε : ℝ
   have h3 : 0 ≤ Real.log (1 / ε) := Real.log_nonneg (by rw [le_div_iff₀ hε0]; linarith)
   positivity
 
-theorem pathR₂_nonneg {n q : ℕ} (hn : 1 ≤ n) (hq : 2 ≤ q) {ε : ℝ} (hε0 : 0 < ε) (hε1 : ε ≤ 1) :
-    0 ≤ pathR₂ n q ε :=
-  (sameTypeCount_nonneg hn hq hε0 hε1).trans (le_max_right _ _)
+theorem pathR₂_nonneg {n q : ℕ} (hn : 1 ≤ n) (_hq : 2 ≤ q) {ε : ℝ} (hε0 : 0 < ε) (hε1 : ε ≤ 1) :
+    0 ≤ pathR₂ n q ε := by
+  have hn' : (1 : ℝ) ≤ n := by exact_mod_cast hn
+  have h1 : 0 ≤ Real.log (2 * n / ε) := Real.log_nonneg (by rw [le_div_iff₀ hε0]; linarith only [hn', hε1])
+  unfold pathR₂
+  have h2 : 0 ≤ Real.log 2 := Real.log_nonneg one_le_two
+  positivity
 
 theorem k2Windows_path {n q g : ℕ} (hn : 2 ≤ n) (hq : 2 ≤ q) :
     K2Windows n q (IsGSweep g) (pathR₂ n q) := by
   intro ε' hε0 hε1 R M S hS hR
   have : NeZero q := ⟨by omega⟩
-  have h := strongDesignUniversalMeas n q M R S ε' hn hq hε0 hε1 (hasWindows_mono hS fun _ hB => hB.1)
-    ((le_max_left _ _).trans hR) ((le_max_right _ _).trans hR)
+  unfold pathR₂ at hR
+  rw [div_le_iff₀' (Real.log_pos one_lt_two)] at hR
+  have h := strongDesignUniversalMeas n q M R S ε' hn hq hε0 hε1 (hasWindows_mono hS fun _ hB => hB.1) hR
   exact ⟨sErrLe_two_of_measErrLe h, mErrLe_of_measErrLe h⟩
 
 /-! ## The staircase -/

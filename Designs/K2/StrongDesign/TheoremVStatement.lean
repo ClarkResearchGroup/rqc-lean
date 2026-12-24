@@ -22,14 +22,13 @@ every weight is `1` and `wallWt` is the wall cost `wallCost` of `WallStatement.l
   `λ = 1` the gates are arbitrary.
 * `TheoremVAvg`: the same with i.i.d. random blocks drawn from a finite family, for the expectation of `alpha`, with
   the expectation of `min(wallWt, m₀ + M_o(A))` in the bound.
-* `CorollaryE` (`λ = 1`): blocks of wall expansion `h` (every orientation and every run of each block from `A` meets
-  at least `h min(|A|, n − |A|)` conflicts) give `alpha(S, V) ≤ n² (1 − c h/(4(1 + m₀)))^R`.
 * `MatchingLayerMean` (Lemma C(c)): a uniformly random perfect-matching layer has mean wall cost
   `≥ |A|(n − |A|)/(n − 1)`.
 * `RandomMatchings`: `L` independent uniformly random perfect-matching layers give
   `E alpha ≤ n² (1 − c/(4(1 + m₀)))^L`.
-* `StrongDesignExpansion`: `R ≥ 4(1 + m₀)/(c h) (2 log n + log(n/ε))` blocks of wall expansion `h > 0` (and
-  `R ≥ sameTypeCount`) give advantage `≤ ε` for every two-query experiment.
+
+The statements for blocks of wall expansion `h` (`CorollaryE`, `StrongDesignExpansion`) are in
+`Misc/Sharpenings/ExpansionStatement.lean`.
 
 The hypercube statements (`hcLayer`, `hcBlock`, `HypercubeWall`, `StrongDesignHypercube`) are in
 `Architectures/Hypercube/HypercubeStatement.lean`.
@@ -89,16 +88,6 @@ def TheoremVAvg : Prop :=
     ∑ f : Fin R → ι, (∏ k, p (f k)) * alphaFrom q (listSched (List.ofFn fun k => B (f k)).flatten) V ≤
       Ω ^ 2 * lam ^ G.diam * (1 - ρ) ^ R
 
-/-- Corollary E (`λ = 1`): blocks of wall expansion `h` give `alpha(S, V) ≤ n² (1 − c h/(4(1 + m₀)))^R`. -/
-def CorollaryE : Prop :=
-  ∀ (n q L R : ℕ) (S : Fin L → Edge n) (W : Fin (R + 1) → List (Edge n)) (Bw : Fin R → List (Edge n)) (h : ℝ)
-    (V : Finset (Fin n)),
-    2 ≤ q → 2 ≤ n → 0 ≤ h → h ≤ 1 →
-    List.ofFn S = W 0 ++ (List.ofFn fun k : Fin R => Bw k ++ W k.succ).flatten →
-    (∀ (k : Fin R) (A : Finset (Fin n)), ¬ Absorbed A →
-      h * (min A.card (n - A.card) : ℕ) ≤ (wallCost (Bw k) A : ℝ)) →
-    alphaFrom q S V ≤ (n : ℝ) ^ 2 * (1 - cU q 1 * h / (4 * (1 + m0U q 1))) ^ R
-
 /-- The perfect-matching layer of a permutation `π`: the gates `(π(2i), π(2i + 1))`, `i < n/2`. -/
 def matchLayer (perm : Equiv.Perm (Fin n)) : List (Edge n) :=
   (List.finRange (n / 2)).map fun i =>
@@ -119,15 +108,5 @@ def RandomMatchings : Prop :=
     (∑ perm : Fin L → Equiv.Perm (Fin n), alphaFrom q (listSched (List.ofFn fun k => matchLayer (perm k)).flatten) V) /
         (n.factorial : ℝ) ^ L ≤
       (n : ℝ) ^ 2 * (1 - cU q 1 / (4 * (1 + m0U q 1))) ^ L
-
-/-- Strong 2-design from blocks of wall expansion `h > 0`: `R ≥ 4(1 + m₀)/(c h) (2 log n + log(n/ε))` and
-`R ≥ sameTypeCount n q ε` give advantage `≤ ε` for every two-query experiment. -/
-def StrongDesignExpansion : Prop :=
-  ∀ (n q : ℕ) [NeZero q] (L R : ℕ) (S : Fin L → Edge n) (h ε : ℝ), 2 ≤ n → 2 ≤ q → 0 < h → h ≤ 1 →
-    0 < ε → ε ≤ 1 →
-    HasWindows S R (fun B => ∀ A : Finset (Fin n), ¬ Absorbed A →
-      h * (min A.card (n - A.card) : ℕ) ≤ (wallCost B A : ℝ)) →
-    4 * (1 + m0U q 1) / (cU q 1 * h) * (2 * Real.log n + Real.log (n / ε)) ≤ R → sameTypeCount n q ε ≤ R →
-    ∀ (Q₁ Q₂ : Query) (α : Type) [Fintype α] [DecidableEq α] (x : Experiment n q α), advantage S Q₁ Q₂ x ≤ ε
 
 end StrongDesign

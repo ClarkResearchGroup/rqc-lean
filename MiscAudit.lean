@@ -355,3 +355,42 @@ example : StrongKDesign.RandomEdgeExpanderKGapAll := StrongKDesign.randomEdgeExp
 #print axioms StrongKDesign.weakErrLe_iidLawW_of_packing
 #print axioms StrongKDesign.weakRandomEdgeCutGap
 #print axioms StrongKDesign.expanderKSweepGap
+
+-- Misc/Sharpenings: better constants than the main line
+#print axioms StrongDesign.twoDesignRandomEdgesSharp
+#print axioms StrongDesign.twoDesignExpansionSharp
+#print axioms StrongDesign.twoDesignAllToAllSharp
+#print axioms StrongDesign.twoDesignStarSharp
+#print axioms StrongDesign.strongDesignUniversalSharp
+#print axioms StrongDesign.strongDesignUniversalSharpMeas
+#print axioms StrongDesign.twoDesignBrickworkLineSharp
+#print axioms StrongDesign.wallTheorem
+#print axioms StrongDesign.wallMatching
+#print axioms StrongDesign.wallTimeLe
+#print axioms StrongDesign.strongDesignWall
+#print axioms StrongDesign.blockFreeTheorem
+#print axioms StrongDesign.strongDesignBlockFree
+#print axioms StrongDesign.corollaryE
+#print axioms StrongDesign.strongDesignExpansion
+#print axioms StrongDesign.strongDesignHypercube
+#print axioms StrongDesign.strongDesignWallMeas
+#print axioms StrongDesign.strongDesignBlockFreeMeas
+#print axioms StrongDesign.strongDesignExpansionMeas
+#print axioms StrongDesign.strongDesignHypercubeMeas
+
+-- Moved from the main line: random-edge profile, complete graph with a designed schedule, two cliques
+#print axioms StrongDesign.profileAbar
+#print axioms StrongDesign.strongDesignRandomEdgeProfile
+#print axioms StrongKDesign.exists_completeSeed
+#print axioms StrongKDesign.windowMatchedEx
+#print axioms StrongKDesign.windowMatchedSparseEx
+#print axioms StrongKDesign.windowTwoPart
+#print axioms StrongKDesign.completeKDesignLogGap
+
+-- Fixed matchings swept in order, spectral-gap form (Misc/Architectures/Sweeps)
+#print axioms StrongKDesign.profileVoter
+#print axioms StrongKDesign.matchingProfileK2
+#print axioms StrongKDesign.matchingProfileSweepK
+#print axioms StrongKDesign.profileWHalf
+#print axioms StrongKDesign.profileWLog
+#print axioms StrongKDesign.rowExpanderW

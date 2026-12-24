@@ -110,8 +110,9 @@ theorem expanderGraphK_explicit {h Δ ε : ℝ} {G : SimpleGraph (Fin n)} [Decid
     (sleNstar n q k g d h Δ (kTheta 136 ε k)) (sleEta n q k d Δ (kTheta 136 ε k)) R M S hn hq hk le_rfl hε0 hε1
     (middleGraph_explicit hq hk hg hd hh hΔ hgap hθ hθ2 hconn hdeg hexp hL)
     (k2Windows_graphWin hn hq hd hdeg hh hexp) hη
-    ((sameTypeCount_nonneg (by omega) hq (lt_min hT0 hη) ((min_le_left _ _).trans hT1)).trans
-      (le_max_right _ _))
+    (expanderR₂_nonneg (by omega) (div_nonneg hh.le (by
+      have : (1 : ℝ) ≤ d := by exact_mod_cast hd
+      linarith only [this])) (lt_min hT0 hη) ((min_le_left _ _).trans hT1))
     hS hR
 
 /-- **Theorem 1′ (every `n ≥ 2`), given a lower bound on the path gap.** As `expanderGraphK_explicit` without
@@ -129,8 +130,9 @@ theorem expanderGraphK_mid {h Δ ε : ℝ} {G : SimpleGraph (Fin n)} [DecidableR
     (sleNmid n q k g d h Δ (kTheta 136 ε k)) (sleEtaMid n q k d Δ (kTheta 136 ε k)) R M S hn hq hk le_rfl hε0 hε1
     (middleGraph_mid hn hq hk hg hd hh hΔ hgap hθ hθ2 hconn hdeg hexp)
     (k2Windows_graphWin hn hq hd hdeg hh hexp) hη
-    ((sameTypeCount_nonneg (by omega) hq (lt_min hT0 hη) ((min_le_left _ _).trans hT1)).trans
-      (le_max_right _ _))
+    (expanderR₂_nonneg (by omega) (div_nonneg hh.le (by
+      have : (1 : ℝ) ≤ d := by exact_mod_cast hd
+      linarith only [this])) (lt_min hT0 hη) ((min_le_left _ _).trans hT1))
     hS hR
 
 end StrongKDesign

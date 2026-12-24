@@ -1,5 +1,5 @@
-import StrongDesign.BlockFreeStatement
-import StrongDesign.Wall
+import Misc.Sharpenings.BlockFreeStatement
+import Misc.Sharpenings.Wall
 
 /-!
 # Elementary facts about `crossTime`
@@ -65,9 +65,6 @@ theorem crossSet_rev {L : ℕ} (S : Fin L → Edge n) (s : ℕ) : crossSet S s �
   · simp only [Fin.val_rev]; omega
   · simp only [Fin.val_rev]; omega
   · simpa [rev] using hc
-
-theorem rev_rev {L : ℕ} (S : Fin L → Edge n) : rev (rev S) = S := by
-  funext i; simp [rev]
 
 theorem crossTime_rev {L : ℕ} (S : Fin L → Edge n) (s : ℕ) : crossTime (rev S) s = crossTime S s := by
   have h1 := crossSet_rev S s

@@ -36,9 +36,7 @@ variable {n q k d : ℕ} {h : ℝ}
 
 theorem one_le_exSeedC (q : ℕ) : 1 ≤ exSeedC q := by
   unfold exSeedC
-  have : 0 ≤ ((3 * (q : ℝ) ^ 2 + 1) / ((q : ℝ) ^ 2 - 1)) ^ 2 + 4 * (((q : ℝ) + 1) / ((q : ℝ) - 1)) ^ 2 := by
-    positivity
-  linarith
+  norm_num
 
 /-- The strong 2-design count at accuracy `η` is at most `exSeedC (E/h) (log n + 1 + log (1/η))`. -/
 theorem ex_reT2_le (hn : 2 ≤ n) {E : ℕ} (hE : 0 < E) (hh : 0 < h) (hhE : h ≤ E) {η : ℝ} (hη : 0 < η) (hη1 : η ≤ 1) :
@@ -46,23 +44,11 @@ theorem ex_reT2_le (hn : 2 ≤ n) {E : ℕ} (hE : 0 < E) (hh : 0 < h) (hhE : h �
   have hΛ := ma_log_n_nonneg n
   have hS : 0 < Real.log n + 1 := by linarith
   have hX : 0 ≤ Real.log (1 / η) := Real.log_nonneg (by rwa [le_div_iff₀ hη, one_mul])
-  have hW : 0 ≤ (E : ℝ) / h := by positivity
   have h1 := me_reT2_le (q := q) hn hE hh hhE (C := Real.log (1 / η) / (2 * (Real.log n + 1))) hη (by positivity)
     (le_of_eq (by field_simp))
-  refine h1.trans ?_
-  set P : ℝ := ((3 * (q : ℝ) ^ 2 + 1) / ((q : ℝ) ^ 2 - 1)) ^ 2 + 4 * (((q : ℝ) + 1) / ((q : ℝ) - 1)) ^ 2 with hP
-  have hP0 : 0 ≤ P := by positivity
-  set W : ℝ := (E : ℝ) / h
-  set X := Real.log (1 / η)
-  have e : (P * (5 + 2 * (X / (2 * (Real.log n + 1)))) + 1) * (W * (Real.log n + 1)) =
-      P * (W * (5 * (Real.log n + 1) + X)) + W * (Real.log n + 1) := by
-    field_simp
-  have h2 : P * (W * (5 * (Real.log n + 1) + X)) ≤ P * (W * (5 * (Real.log n + 1 + X))) :=
-    mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left (by linarith) hW) hP0
-  have h3 : W * (Real.log n + 1) ≤ W * (Real.log n + 1 + X) := mul_le_mul_of_nonneg_left (by linarith) hW
-  have e2 : exSeedC q = 5 * P + 1 := rfl
-  rw [e, e2]
-  linarith
+  refine h1.trans (le_of_eq ?_)
+  unfold exSeedC
+  field_simp
 
 /-- Every cut of a graph with edge expansion at least `h` has at least `h` edges, so `h ≤ c ≤ E`. -/
 theorem ex_cut_bounds {G : SimpleGraph (Fin n)} [DecidableRel G.Adj] (hn : 2 ≤ n) (hh : 0 < h)

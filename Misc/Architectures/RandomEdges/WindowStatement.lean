@@ -5,7 +5,7 @@ import StrongKDesign.RandomEdge.WeakStatement
 # Matched strong additive reduction on two cliques joined by few edges: statements
 
 This file imports only Mathlib (through the Statement files it imports). The proofs are in
-`Architectures/RandomEdges/WindowArith.lean` and `Architectures/RandomEdges/WindowFree.lean`; the plan is
+`Misc/Architectures/RandomEdges/WindowArith.lean` and `Misc/Architectures/RandomEdges/WindowFree.lean`; the plan is
 `Notes/wip/matched/LEAN_PLAN_WINDOW.md`.
 
 ## The model

@@ -1,4 +1,5 @@
-import StrongDesign.BlockFreePath
+import Misc.Sharpenings.BlockFreePath
+import StrongDesign.ProofMeasurable
 
 /-!
 # A depth bound with no blocks: proofs of the statements of `BlockFreeStatement.lean`
@@ -11,7 +12,11 @@ formed by `τ(1)` consecutive gates, and mixed pairs use the block-free theorem 
 ## Main results
 
 * `theorem3b_free`, `corollary3b_free`: Theorem 3b and its corollary with the hypothesis on `L`.
-* `blockFreeTheorem : BlockFreeTheorem`, `strongDesignBlockFree : StrongDesignBlockFree`.
+* `blockFreeTheorem : BlockFreeTheorem`, `strongDesignBlockFree : StrongDesignBlockFree`,
+  `strongDesignBlockFreeMeas : StrongDesignBlockFreeMeas`.
+
+These sharpen the main-line theorem `StrongDesign.wallBlocks` (`StrongDesign/Core/BlockProof.lean`): no blocks are
+chosen in advance.
 -/
 
 open Finset StrongDesign.Coins StrongDesign.Thm3b
@@ -194,5 +199,9 @@ theorem strongDesignBlockFree : StrongDesignBlockFree := by
     refine tau_le_free (rev S) ε hn hq hε hε1 hTr ?_
     rw [crossSum_rev, crossTime_rev]
     exact hL
+
+theorem strongDesignBlockFreeMeas : StrongDesignBlockFreeMeas := by
+  intro n q _ L S ε h1 h2 h3 h4 h5
+  exact measErrLe_of_advantage (strongDesignBlockFree n q L S ε h1 h2 h3 h4 h5)
 
 end StrongDesign

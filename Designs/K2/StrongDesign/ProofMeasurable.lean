@@ -2,8 +2,6 @@ import RqcLean.Channel.Dilation
 import StrongDesign.MeasurableStatement
 import StrongDesign.RandomEdge.Same
 import StrongDesign.ProofStrong
-import StrongDesign.Wall
-import StrongDesign.BlockFree
 import StrongDesign.TheoremVCor
 import StrongDesign.RandomEdge.ProofStrong
 
@@ -189,25 +187,13 @@ theorem strongDesignTheoremMeas : StrongDesignTheoremMeas := by
   exact measErrLe_of_advantage (strongDesignTheorem n q L R S f ε h1 h2 h3 h4 h5 h6 h7)
 
 theorem strongDesignUniversalMeas : StrongDesignUniversalMeas := by
-  intro n q _ L R S ε h1 h2 h3 h4 h5 h6 h7
-  exact measErrLe_of_advantage (strongDesignUniversal n q L R S ε h1 h2 h3 h4 h5 h6 h7)
+  intro n q _ L R S ε h1 h2 h3 h4 h5 h6
+  exact measErrLe_of_advantage (strongDesignUniversal n q L R S ε h1 h2 h3 h4 h5 h6)
 
 theorem strongDesignBoundedDegreeMeas : StrongDesignBoundedDegreeMeas := by
   intro n q _ G _ Δ lam ε L R S h1 h2 h3 h4 h5 h6 h7 h8 h9 h10 h11 h12 h13
   exact measErrLe_of_advantage
     (strongDesignBoundedDegree n q G Δ lam ε L R S h1 h2 h3 h4 h5 h6 h7 h8 h9 h10 h11 h12 h13)
-
-theorem strongDesignWallMeas : StrongDesignWallMeas := by
-  intro n q _ L R S W Bw ε h1 h2 h3 h4 h5 h6 h7
-  exact measErrLe_of_advantage (strongDesignWall n q L R S W Bw ε h1 h2 h3 h4 h5 h6 h7)
-
-theorem strongDesignBlockFreeMeas : StrongDesignBlockFreeMeas := by
-  intro n q _ L S ε h1 h2 h3 h4 h5
-  exact measErrLe_of_advantage (strongDesignBlockFree n q L S ε h1 h2 h3 h4 h5)
-
-theorem strongDesignExpansionMeas : StrongDesignExpansionMeas := by
-  intro n q _ L R S h ε h1 h2 h3 h4 h5 h6 h7 h8 h9
-  exact measErrLe_of_advantage (strongDesignExpansion n q L R S h ε h1 h2 h3 h4 h5 h6 h7 h8 h9)
 
 theorem strongDesignRandomEdgeMeas : StrongDesignRandomEdgeMeas := by
   intro n q _ w chat ε h1 h2 h3 h4 h5 h6 h7 h8 T h9 h10 Q₁ Q₂ α κ Ω _ _ _ _ _ c

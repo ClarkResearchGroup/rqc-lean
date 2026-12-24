@@ -15,11 +15,6 @@ import StrongDesign.RandomEdge.Restart
 import StrongDesign.Basic
 import StrongDesign.BfsMatch
 import StrongDesign.BfsTree
-import StrongDesign.BlockFree
-import StrongDesign.BlockFreeBands
-import StrongDesign.BlockFreeCross
-import StrongDesign.BlockFreePath
-import StrongDesign.BlockFreeStatement
 import StrongDesign.BlockStatement
 import StrongDesign.BridgeBE
 import StrongDesign.BridgeBEWindows
@@ -35,6 +30,7 @@ import StrongDesign.Core.SameKernel
 import StrongDesign.Core.SameValue
 import StrongDesign.Core.Tail
 import StrongDesign.Core.Voter
+import StrongDesign.Core.Windows
 import StrongDesign.CoreStatement
 import StrongDesign.DepthStatement
 import StrongDesign.ExpanderDefs
@@ -94,10 +90,8 @@ import StrongDesign.TheoremWCharge
 import StrongDesign.UnifiedLemmaA
 import StrongDesign.UnifiedStatement
 import StrongDesign.Voter
-import StrongDesign.Wall
 import StrongDesign.WallBasic
 import StrongDesign.WallProof
 import StrongDesign.WallStatement
 import StrongDesign.WindowLists
-import StrongDesign.RandomEdge.ProfileStatement
-import StrongDesign.RandomEdge.ProofProfile
+import StrongDesign.Core.CutBoundary

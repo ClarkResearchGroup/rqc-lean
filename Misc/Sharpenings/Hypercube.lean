@@ -1,12 +1,14 @@
-import StrongDesign.TheoremVCor
-import StrongDesign.ProofMeasurable
+import Misc.Sharpenings.Expansion
+import Misc.Sharpenings.HypercubeStatement
 import Architectures.Hypercube.HypercubeWall
 
 /-!
 # Theorem V: the strong 2-design on the hypercube
 
-Statements in `Architectures/Hypercube/HypercubeStatement.lean`. `strongDesignHypercube_of` applies
-`strongDesignExpansion` (`StrongDesign/TheoremVCor.lean`) with wall expansion `h = 1`; with Lemma C(d),
+Sharpens (in the constants, when `q` is large) the main-line theorem `StrongDesign.twoDesignHypercube`
+(`Architectures/TwoDesign.lean`). Statements in `Misc/Sharpenings/HypercubeStatement.lean`.
+`strongDesignHypercube_of` applies
+`strongDesignExpansion` (`Misc/Sharpenings/Expansion.lean`) with wall expansion `h = 1`; with Lemma C(d),
 `hypercubeWall` (`Architectures/Hypercube/HypercubeWall.lean`), it gives `strongDesignHypercube`. The measurable-error
 version follows from `measErrLe_of_advantage` (`StrongDesign/ProofMeasurable.lean`).
 

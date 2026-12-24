@@ -2,7 +2,9 @@ import Architectures.Hypercube.HypercubeStatement
 import Architectures.RandomEdges.DepthStatement
 import StrongDesign.BlockStatement
 import StrongDesign.Brickwork.GridDStatement
+import StrongDesign.UnifiedStatement
 import StrongKDesign.RandomEdge.AllToAllStatement
+import StrongKDesign.RandomEdge.MatchedLog.ConstStatement
 
 /-!
 # Strong 2-designs, architecture by architecture: statements
@@ -14,20 +16,27 @@ at most `ε`. `E = reE G` is the number of edges of `G` and `h` its edge expansi
 
 ## Main statements
 
-* `TwoDesignExpansion`: `T ≥ 18 (E/h) log (2n/ε)` uniformly random edges of `G`.
-* `TwoDesignAllToAll`: `T ≥ 9 n log (2n/ε)` gates on uniformly random pairs of sites.
-* `TwoDesignStar`: `T ≥ 18 (n − 1) log (2n/ε)` uniformly random edges of a star.
+* `TwoDesignRandomEdges`: `T ≥ 16 (E/h) (1 + log (h n/(2c))) + 18 (E/c) log (2n/ε)` uniformly random edges of `G`,
+  where every cut has at least `c` edges. With `h = 2c/n` this is `8 n E/c + 18 (E/c) log (2n/ε)`.
+* `TwoDesignAllToAll`: `T ≥ 17 n log (2n/ε)` gates on uniformly random pairs of sites.
+* `TwoDesignStar`: `T ≥ 34 (n − 1) log (2n/ε)` uniformly random edges of a star.
 * `TwoDesignTypical`: one sample of `T ≥ 34 (E/h) log (8n/(εδ))` random edges, with probability at least `1 − δ`.
 * `TwoDesignTypicalAllToAll`: the same for `T ≥ 17 n log (8n/(εδ))` random pairs.
 * `TwoDesignExpanderSweeps`: `R ≥ 50 (Δ/h) log (2n/ε)` blocks that fire every edge (maximum degree `Δ`).
 * `TwoDesignBrickworkWindows`: `D`-dimensional grid of side `L`, `R ≥ 67 D² L + 26 log (2n/ε)` grid windows.
 * `TwoDesignBrickwork`: the same for brickwork, at depth `T ≥ 2D (67 D² L + 26 log (2n/ε) + 1)`.
-* `TwoDesignBrickworkLine`: one dimension, depth `T ≥ 2 (max (3.11 (L − 2) + 4.49 log (L/ε), 17 log (L/ε)) + 1)`.
+* `TwoDesignBrickworkLine`: one dimension, depth `T ≥ 2 (11.6 L + 26 log (2L/ε) + 1)`.
 * `TwoDesignHypercube`: `R ≥ 24 (1 + log (n/2)) + 26 log (2n/ε)` hypercube blocks.
 * `TwoDesignMatchings`: `R ≥ 136 log (2n/ε)` independent uniformly random matching layers.
 * `TwoDesignWeak`: two queries in the same direction, `T ≥ 18 (E/m) log (n/ε)` random edges of an `m`-edge-connected
   graph.
 * `TwoDesignWeakTree`: two queries in the same direction, `T ≥ 18 (n − 1) log (n/ε)` random edges of a tree.
+* `TwoDesignPath`: `T ≥ 8 (n − 1)² + 18 (n − 1) log (2n/ε)` random edges of the path.
+* `TwoDesignGridRandom`: `T ≥ 24 D² L E + 18 E log (2n/ε)` random edges of the `D`-dimensional grid of side `L`;
+  `TwoDesignGridRandomSites`: `T ≥ 24 D³ L n + 18 D n log (2n/ε)`.
+* `TwoDesignDiam`: maximum degree at most `q²`, `T ≥ (q² + 1) mcS(q) E (diam G + log (1/ε))` random edges.
+* `TwoDesignDiamSweeps`: maximum degree at most `q²`, `R ≥ diamSweepsC q (diam G + log (1/ε))` disjoint windows
+  that fire every edge, in any order.
 -/
 
 noncomputable section
@@ -36,25 +45,27 @@ namespace StrongDesign
 
 open StrongKDesign Real
 
-/-- Uniformly random edges of a graph with edge expansion at least `h`. -/
-def TwoDesignExpansion : Prop :=
-  ∀ (n q : ℕ) [NeZero q] (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (h ε : ℝ) (T : ℕ),
-    2 ≤ q → 2 ≤ n → 0 < h → EdgeExpansionGe G h → 0 < ε → ε ≤ 1 →
-    18 * ((reE G : ℝ) / h) * log (2 * n / ε) ≤ T →
+/-- Uniformly random edges of a graph with edge expansion at least `h` and at least `c` edges across every cut. For the
+exact values `h n / (2c) ≥ 1`; the maximum with `1` is there because `h` and `c` may be any lower bounds. -/
+def TwoDesignRandomEdges : Prop :=
+  ∀ (n q : ℕ) [NeZero q] (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (h : ℝ) (c : ℕ) (ε : ℝ) (T : ℕ),
+    2 ≤ q → 2 ≤ n → 0 < h → EdgeExpansionGe G h → 1 ≤ c → G.IsEdgeConnected c → 0 < ε → ε ≤ 1 →
+    16 * ((reE G : ℝ) / h) * (1 + log (max 1 (h * n / (2 * c)))) +
+      18 * ((reE G : ℝ) / c) * log (2 * n / ε) ≤ T →
     ∀ (Q₁ Q₂ : Query) (α : Type) [Fintype α] [DecidableEq α] (x : Experiment n q α),
       annAdvantage (q := q) (reW G) T Q₁ Q₂ x ≤ ε
 
 /-- All-to-all: each gate acts on a uniformly random pair of sites. -/
 def TwoDesignAllToAll : Prop :=
   ∀ (n q : ℕ) [NeZero q] (ε : ℝ) (T : ℕ), 2 ≤ q → 2 ≤ n → 0 < ε → ε ≤ 1 →
-    9 * n * log (2 * n / ε) ≤ T →
+    17 * n * log (2 * n / ε) ≤ T →
     ∀ (Q₁ Q₂ : Query) (α : Type) [Fintype α] [DecidableEq α] (x : Experiment n q α),
       annAdvantage (q := q) (unifW n) T Q₁ Q₂ x ≤ ε
 
 /-- Uniformly random edges of a star. -/
 def TwoDesignStar : Prop :=
   ∀ (n q : ℕ) [NeZero q] (c : Fin n) (ε : ℝ) (T : ℕ), 2 ≤ q → 2 ≤ n → 0 < ε → ε ≤ 1 →
-    18 * ((n : ℝ) - 1) * log (2 * n / ε) ≤ T →
+    34 * ((n : ℝ) - 1) * log (2 * n / ε) ≤ T →
     ∀ (Q₁ Q₂ : Query) (α : Type) [Fintype α] [DecidableEq α] (x : Experiment n q α),
       annAdvantage (q := q) (reW (starGraph c)) T Q₁ Q₂ x ≤ ε
 
@@ -99,11 +110,12 @@ def TwoDesignBrickwork : Prop :=
     2 * D * (67 * (D : ℝ) ^ 2 * L + 26 * log (2 * (L : ℝ) ^ D / ε) + 1) ≤ T →
     ∀ (Q₁ Q₂ : Query) (α : Type) [Fintype α] [DecidableEq α] (x : Experiment (L ^ D) q α), advantage S Q₁ Q₂ x ≤ ε
 
-/-- One-dimensional brickwork on `L` sites (`L ^ 1`), `T` layers. -/
+/-- One-dimensional brickwork on `L` sites (`L ^ 1`), `T` layers. The depth `6.22 L + O(log (L/ε))` is proved in
+`Misc/Sharpenings/UniversalLine.lean`. -/
 def TwoDesignBrickworkLine : Prop :=
   ∀ (L q T M : ℕ) [NeZero q] (σ : ℕ → Fin 1 × Fin 2) (S : Fin M → Edge (L ^ 1)) (ε : ℝ),
     2 ≤ L → 2 ≤ q → 0 < ε → ε ≤ 1 → IsBrickOrder 1 σ → List.ofFn S = brickwork L 1 T σ →
-    2 * (max (3.11 * ((L : ℝ) - 2) + 4.49 * log (L / ε)) (17 * log (L / ε)) + 1) ≤ T →
+    2 * (11.6 * (L : ℝ) + 26 * log (2 * L / ε) + 1) ≤ T →
     ∀ (Q₁ Q₂ : Query) (α : Type) [Fintype α] [DecidableEq α] (x : Experiment (L ^ 1) q α), advantage S Q₁ Q₂ x ≤ ε
 
 /-- Hypercube on `n = 2^d` sites: independent blocks, each one layer per dimension in some (possibly random) order. -/
@@ -149,6 +161,58 @@ def TwoDesignWeakTree : Prop :=
     ∀ (Q₁ Q₂ : Query), Q₁.forward = Q₂.forward →
       ∀ (α : Type) [Fintype α] [DecidableEq α] (x : Experiment n q α),
         annAdvantage (q := q) (reW G) T Q₁ Q₂ x ≤ ε
+
+/-! ## Paths and grids -/
+
+/-- Uniformly random edges of the path on `n` sites. -/
+def TwoDesignPath : Prop :=
+  ∀ (n q : ℕ) [NeZero q] [DecidableRel (SimpleGraph.pathGraph n).Adj] (ε : ℝ) (T : ℕ),
+    2 ≤ q → 2 ≤ n → 0 < ε → ε ≤ 1 →
+    8 * ((n : ℝ) - 1) ^ 2 + 18 * ((n : ℝ) - 1) * log (2 * n / ε) ≤ T →
+    ∀ (Q₁ Q₂ : Query) (α : Type) [Fintype α] [DecidableEq α] (x : Experiment n q α),
+      annAdvantage (q := q) (reW (SimpleGraph.pathGraph n)) T Q₁ Q₂ x ≤ ε
+
+/-- Uniformly random edges of the `D`-dimensional grid of side `L` (`n = L^D` sites, `E` grid edges). -/
+def TwoDesignGridRandom : Prop :=
+  ∀ (L D q : ℕ) [NeZero q] (G : SimpleGraph (Fin (L ^ D))) [DecidableRel G.Adj] (ε : ℝ) (T : ℕ),
+    1 ≤ D → 2 ≤ L → 2 ≤ q → (∀ x y, G.Adj x y ↔ gridDAdj L D x y) → 0 < ε → ε ≤ 1 →
+    24 * (D : ℝ) ^ 2 * L * reE G + 18 * (reE G : ℝ) * log (2 * (L : ℝ) ^ D / ε) ≤ T →
+    ∀ (Q₁ Q₂ : Query) (α : Type) [Fintype α] [DecidableEq α] (x : Experiment (L ^ D) q α),
+      annAdvantage (q := q) (reW G) T Q₁ Q₂ x ≤ ε
+
+/-- `TwoDesignGridRandom` with the number of edges bounded by `D n`. -/
+def TwoDesignGridRandomSites : Prop :=
+  ∀ (L D q : ℕ) [NeZero q] (G : SimpleGraph (Fin (L ^ D))) [DecidableRel G.Adj] (ε : ℝ) (T : ℕ),
+    1 ≤ D → 2 ≤ L → 2 ≤ q → (∀ x y, G.Adj x y ↔ gridDAdj L D x y) → 0 < ε → ε ≤ 1 →
+    24 * (D : ℝ) ^ 3 * L * (L : ℝ) ^ D + 18 * (D : ℝ) * (L : ℝ) ^ D * log (2 * (L : ℝ) ^ D / ε) ≤ T →
+    ∀ (Q₁ Q₂ : Query) (α : Type) [Fintype α] [DecidableEq α] (x : Experiment (L ^ D) q α),
+      annAdvantage (q := q) (reW G) T Q₁ Q₂ x ≤ ε
+
+/-! ## Bounded degree: the diameter -/
+
+/-- Uniformly random edges of a connected graph of maximum degree at most `q²`: `O(E (diam G + log (1/ε)))` gates,
+with a constant that depends on `q` only. -/
+def TwoDesignDiam : Prop :=
+  ∀ (n q : ℕ) [NeZero q] (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (ε : ℝ) (T : ℕ),
+    2 ≤ q → 2 ≤ n → G.Connected → (∀ v, G.degree v ≤ q ^ 2) → 0 < ε → ε ≤ 1 →
+    ((q : ℝ) ^ 2 + 1) * mcS q * ((reE G : ℝ) * (G.diam + log (1 / ε))) ≤ T →
+    ∀ (Q₁ Q₂ : Query) (α : Type) [Fintype α] [DecidableEq α] (x : Experiment n q α),
+      annAdvantage (q := q) (reW G) T Q₁ Q₂ x ≤ ε
+
+/-- The constant of `TwoDesignDiamSweeps`; it depends on `q` only. -/
+def diamSweepsC (q : ℕ) : ℝ :=
+  (log (mcLm q) + 2 * log (omegaDeg (mcLm q) (q ^ 2)) + (q : ℝ) ^ 2 + 1) /
+      rhoW q (mcLm q) (q ^ 2) (omegaDeg (mcLm q) (q ^ 2)) +
+    18 * ((q : ℝ) ^ 2 + 1)
+
+/-- A schedule of gates on the edges of a connected graph of maximum degree at most `q²`, with `R` disjoint
+consecutive windows that each fire every edge, in any order. -/
+def TwoDesignDiamSweeps : Prop :=
+  ∀ (n q : ℕ) [NeZero q] (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (ε : ℝ) (L R : ℕ) (S : Fin L → Edge n),
+    2 ≤ q → 2 ≤ n → G.Connected → (∀ v, G.degree v ≤ q ^ 2) → 0 < ε → ε ≤ 1 →
+    (∀ i, G.Adj (S i).1.1 (S i).1.2) → HasWindows S R (CoversG G) →
+    diamSweepsC q * (G.diam + log (1 / ε)) ≤ R →
+    ∀ (Q₁ Q₂ : Query) (α : Type) [Fintype α] [DecidableEq α] (x : Experiment n q α), advantage S Q₁ Q₂ x ≤ ε
 
 end StrongDesign
 

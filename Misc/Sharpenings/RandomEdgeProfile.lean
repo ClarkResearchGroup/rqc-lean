@@ -1,6 +1,6 @@
 import StrongDesign.RandomEdge.ProofStrong
 import StrongDesign.RandomEdge.AnnealedLyap
-import StrongDesign.RandomEdge.ProfileStatement
+import Misc.Sharpenings.RandomEdgeProfileStatement
 
 /-!
 # Strong 2-designs from i.i.d. edges in terms of the edge-isoperimetric profile: proofs

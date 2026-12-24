@@ -1,6 +1,5 @@
 import StrongKDesign.SweepSharp.HeadlinePoly
-import Architectures.Sweeps.DiamPath
-import Architectures.Sweeps.DiamProof
+import Architectures.Sweeps.DiamUnified
 import Architectures.Sweeps.HeadlineStatement
 import Architectures.Sweeps.Profile
 
@@ -120,21 +119,33 @@ theorem headline_seed_log {n k : ℕ} {ε A : ℝ} (hk : 2 ≤ k) (hn : 2 ≤ n)
 theorem periodicProfileDesign : PeriodicProfileDesign := by
   intro q Δ hq
   obtain ⟨C, A, hC, hA, H⟩ := sweepSharpDesignPoly q (2 * Δ + 1) hq (by omega)
-  refine ⟨C + 80 * (1 + A) + 2, by linarith, ?_⟩
+  refine ⟨C + 52 * (2 + A) + 2, by linarith, ?_⟩
   intro k n χ ε G _ B₀ R M S hk hn hε hε1 hconn hdeg hB hS hR
-  refine H k n ε G (fun B => B = B₀) (profileR₂ G) R M S hk hn hε hε1 hconn
+  refine H k n ε G (fun B => B = B₀) (boundaryR₂ Δ G) R M S hk hn hε hε1 hconn
     (fun B h => h ▸ graphSweep_of_layeredSweep hconn hdeg (by omega) hB)
-    (K2Tiled.anti (K2Windows.tiled (profileK2 n q G hn hq hconn))
+    (K2Tiled.anti (K2Windows.tiled (profileK2 n q Δ G hn hq hconn hdeg))
       (fun B h => h ▸ coversG_of_layeredSweep hB)) hS ?_
   obtain ⟨h0, h1, h2⟩ := headline_seed_log hk hn hε hε1 hA
   set ε' := (ε / (2 * n * k)) ^ A
-  have hW := profileW_nonneg G
-  have hR0 : 0 ≤ profileR₂ G ε' := by
-    unfold profileR₂
+  have hW := boundarySum_nonneg G
+  have hn0 : (0 : ℝ) < n := by exact_mod_cast (by omega : 0 < n)
+  have hε' : 0 < ε' := by
+    have : (0 : ℝ) < k := by exact_mod_cast (by omega : 0 < k)
+    positivity
+  have hlog : Real.log (2 * n / ε') = Real.log 2 + Real.log (n / ε') := by
+    rw [mul_div_assoc, Real.log_mul two_ne_zero (div_pos hn0 hε').ne']
+  have hl2 := Real.log_two_lt_d9
+  norm_num at hl2
+  have hR0 : 0 ≤ boundaryR₂ Δ G ε' := by
+    have : 0 ≤ Real.log (2 * n / ε') := by
+      rw [hlog]
+      exact add_nonneg (Real.log_nonneg one_le_two) h0
+    unfold boundaryR₂
     positivity
   have hceil := (Nat.ceil_lt_add_one hR0).le
-  unfold profileR₂ at hceil ⊢
-  linear_combination hR + 2 * hceil + 80 * h1 + 2 * h2
+  unfold boundaryR₂ at hceil ⊢
+  rw [hlog] at hceil ⊢
+  linear_combination hR + 2 * hceil + 52 * h1 + 52 * h2 + 52 * hl2 + 2 * h2
 
 /-- **`PeriodicDesign` holds.** -/
 theorem periodicDesign : PeriodicDesign := by
@@ -154,9 +165,9 @@ theorem periodicDesign : PeriodicDesign := by
       refine ⟨Cd, hCd, fun n G _ B₀ hn hconn hdeg hB => ?_⟩
       simp only [sweepPhi, ite_eq_right hΔ]
       exact K2Tiled.anti (Hd n G hn hconn hdeg) fun B h => h ▸ ⟨coversG_of_layeredSweep hB, hB.1⟩
-  set C₁ := max (256 / 3 : ℝ) Cp with hC₁
+  set C₁ := max (48 * (Δ : ℝ)) Cp with hC₁
   set C₂ := max (2 * Cd) (C + 2 * Cd * (1 + A) + 2) with hC₂
-  refine ⟨max C₁ C₂, lt_max_of_lt_left (lt_max_of_lt_left (by norm_num)), ?_⟩
+  refine ⟨max C₁ C₂, lt_max_of_lt_left (lt_max_of_lt_right hCp), ?_⟩
   intro k n ε G _ B₀ R M S hk hn hε hε1 hconn hdeg hB hS hR
   obtain ⟨h0, h1, h2⟩ := headline_seed_log hk hn hε hε1 hA
   set L := (k : ℝ) * Real.log (2 * k) * Real.log (2 * n * k / ε) with hL
@@ -164,15 +175,15 @@ theorem periodicDesign : PeriodicDesign := by
   have hassoc : ∀ a : ℝ, a * k * Real.log (2 * k) * Real.log (2 * n * k / ε) = a * L := fun a => by
     rw [hL]
     ring
-  have hW := profileW_nonneg G
+  have hW := boundarySum_nonneg G
   have hΦ : 0 ≤ sweepPhi q Δ G := by
     unfold sweepPhi
     split_ifs <;> positivity
-  rcases _root_.le_total (profileW G) (sweepPhi q Δ G) with h | h
+  rcases _root_.le_total (boundarySum G) (sweepPhi q Δ G) with h | h
   · refine Hp k n χ ε G B₀ R M S hk hn hε hε1 hconn hdeg hB hS ?_
     rw [hassoc]
     rw [min_eq_left h] at hR
-    have a := mul_le_mul_of_nonneg_right ((le_max_left _ _).trans (le_max_left C₁ C₂) : (256 / 3 : ℝ) ≤ _) hW
+    have a := mul_le_mul_of_nonneg_right ((le_max_left _ _).trans (le_max_left C₁ C₂) : 48 * (Δ : ℝ) ≤ _) hW
     have b := mul_le_mul_of_nonneg_right ((le_max_right _ _).trans (le_max_left C₁ C₂) : Cp ≤ max C₁ C₂) hL0
     linear_combination hR + a + b
   · refine H k n ε G (fun B => B = B₀) _ R M S hk hn hε hε1 hconn
@@ -214,8 +225,8 @@ theorem periodicDesignFixedK : PeriodicDesignFixedK := by
     rw [← Real.log_mul (by positivity) (by positivity)]
     congr 1
     ring
-  have hmin : 0 ≤ min (profileW G) (sweepPhi q Δ G) := by
-    refine le_min (profileW_nonneg G) ?_
+  have hmin : 0 ≤ min (boundarySum G) (sweepPhi q Δ G) := by
+    refine le_min (boundarySum_nonneg G) ?_
     unfold sweepPhi
     split_ifs <;> positivity
   rw [mul_assoc C A]

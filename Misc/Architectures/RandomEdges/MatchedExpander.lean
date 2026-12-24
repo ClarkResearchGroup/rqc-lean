@@ -12,8 +12,9 @@ Proofs of the propositions of `Misc/Architectures/RandomEdges/MatchedExpanderSta
 
 * **Edge connectivity.** A set of sites or its complement has at most `n/2` sites, so every cut has at least `h`
   edges (`me_le_cut`), and the edge connectivity `c` is at least `h`. In particular `G` is connected.
-* **Upper bound at accuracy `1/4`** (`me_mid`): the seed `reT2` at accuracy polynomial in `1/n`, then the middle
-  theorem on a `c`-edge-connected graph, take at most `meMid (E/h) (log n + 1)` gates.
+* **Upper bound at accuracy `1/4`** (`me_mid`): the sparsest-cut 2-design seed (`me_sparsestT2_le`) at accuracy
+  polynomial in `1/n`, then the middle theorem on a `c`-edge-connected graph, take at most `meMid (E/h) (log n + 1)`
+  gates.
 * **Lower bound** (`me_lower`): the coupon collector bound `(E/(8d)) (log n − 6) ≤ T₂` and `E log 4 ≤ 36 d T₂`
   give `(E/d) (log n + 1) ≤ 202 T₂` for `n ≥ 3`. On two sites one gate is Haar.
 * **Smaller `θ`**: repetition of the forward error (`mc_amplify`) for the middle blocks and of the parallel 2-error
@@ -49,6 +50,70 @@ theorem meMid_ge_one (hq : 2 ≤ q) (hΔ : 0 < Δ) : 1 ≤ meMid q k Δ := by
   unfold meMid
   linarith
 
+/-- The sparsest-cut threshold at accuracy `η` with `log (1/η) ≤ 2 C (log n + 1)`, in units of
+`(E/h) (log n + 1)`. -/
+theorem me_sparsestT2_le (hn : 2 ≤ n) {E : ℕ} (hE : 0 < E) (hh : 0 < h) (hhE : h ≤ E) {η C : ℝ} (hη : 0 < η)
+    (hC : 0 ≤ C) (hl : Real.log (1 / η) ≤ 2 * C * (Real.log n + 1)) :
+    (⌈max (randMixedTime n q (reChat n E h) η) (randSameTime n q (reChat n E h) η)⌉₊ : ℝ) ≤
+      ((((3 * (q : ℝ) ^ 2 + 1) / ((q : ℝ) ^ 2 - 1)) ^ 2 + 4 * (((q : ℝ) + 1) / ((q : ℝ) - 1)) ^ 2) *
+        (5 + 2 * C) + 1) * ((E : ℝ) / h * (Real.log n + 1)) := by
+  have hE0 : (0 : ℝ) < E := by exact_mod_cast hE
+  have hn2 : (2 : ℝ) ≤ n := by exact_mod_cast hn
+  have hn0 : (0 : ℝ) < n := by linarith
+  have hΛ := ma_log_n_nonneg n
+  have hW : 1 ≤ (E : ℝ) / h := by rwa [one_le_div hh]
+  set P : ℝ := ((3 * (q : ℝ) ^ 2 + 1) / ((q : ℝ) ^ 2 - 1)) ^ 2 with hP
+  set R : ℝ := (((q : ℝ) + 1) / ((q : ℝ) - 1)) ^ 2 with hR
+  have hP0 : 0 ≤ P := sq_nonneg _
+  have hR0 : 0 ≤ R := sq_nonneg _
+  set S : ℝ := Real.log n + 1 with hS
+  have hS1 : 1 ≤ S := by linarith
+  set W : ℝ := (E : ℝ) / h with hWd
+  have hCS : 0 ≤ C * S := mul_nonneg hC (by linarith)
+  have hWS : 1 ≤ W * S := one_le_mul_of_one_le_of_one_le hW hS1
+  have hX : 0 ≤ W * ((5 + 2 * C) * S) := by positivity
+  have h1 : randMixedTime n q (reChat n E h) η ≤ P * (W * ((5 + 2 * C) * S)) := by
+    have e : randMixedTime n q (reChat n E h) η = P * (W * (3 * Real.log n + Real.log (1 / η))) := by
+      unfold randMixedTime reChat
+      rw [← hP, hWd]
+      field_simp
+    rw [e]
+    refine mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left ?_ (by linarith)) hP0
+    linarith
+  have h2 : randSameTime n q (reChat n E h) η ≤ 4 * R * (W * ((5 + 2 * C) * S)) := by
+    have hlog : Real.log (35 * n / η) ≤ (5 + 2 * C) * S := by
+      rw [show 35 * (n : ℝ) / η = 35 * n * (1 / η) by ring, Real.log_mul (by positivity) (by positivity),
+        Real.log_mul (by norm_num) hn0.ne']
+      linarith [me_log_35]
+    have hc : 1 / (reChat n E h * ((n : ℝ) - 1)) ≤ 2 * W := by
+      have hn1 : 0 < (n : ℝ) - 1 := by linarith
+      have e : 1 / (reChat n E h * ((n : ℝ) - 1)) = n / (n - 1) * W := by
+        unfold reChat
+        rw [hWd]
+        field_simp
+      rw [e]
+      refine mul_le_mul_of_nonneg_right ?_ (by linarith)
+      rw [div_le_iff₀ hn1]
+      linarith
+    have hpos : 0 ≤ 1 / (reChat n E h * ((n : ℝ) - 1)) := by
+      have := reChat_pos (n := n) hh (by omega) hE
+      have hn1 : 0 < (n : ℝ) - 1 := by linarith
+      positivity
+    have hY : 0 ≤ (5 + 2 * C) * S := by positivity
+    calc randSameTime n q (reChat n E h) η
+        = 2 * R * (Real.log (35 * n / η) * (1 / (reChat n E h * ((n : ℝ) - 1)))) := by
+          unfold randSameTime
+          rw [← hR]
+          ring
+      _ ≤ 2 * R * ((5 + 2 * C) * S * (2 * W)) :=
+          mul_le_mul_of_nonneg_left (mul_le_mul hlog hc hpos hY) (by linarith)
+      _ = _ := by ring
+  have m1 := mul_nonneg hP0 hX
+  have m2 := mul_nonneg hR0 hX
+  refine (ma_ceil_le (max_le (h1.trans (by linarith)) (h2.trans (by linarith)) :
+    _ ≤ (P + 4 * R) * (W * ((5 + 2 * C) * S))) (by positivity)).trans ?_
+  linarith
+
 /-- **Forward error `1/4` on an expander**: `meMid (E/h) (log n + 1)` gates. -/
 theorem me_mid {G : SimpleGraph (Fin n)} [DecidableRel G.Adj] (hq : 2 ≤ q) (hk : 2 ≤ k) (hn : 2 ≤ n)
     (hΔ : 0 < pathGap q k) (hh : 0 < h) (hexp : EdgeExpansionGe G h) :
@@ -81,11 +146,14 @@ theorem me_mid {G : SimpleGraph (Fin n)} [DecidableRel G.Adj] (hq : 2 ≤ q) (hk
     have h2 : maCeta q k Δ * (Real.log n + Real.log 4) ≤ maCeta q k Δ * (2 * (Real.log n + 1)) :=
       mul_le_mul_of_nonneg_left (by linarith) (by linarith)
     linarith
-  have hseed := (k2_iidLawW_reW hq hn hh hconn hexp hη hη1.le
-    (le_refl (reT2 n q (reE G) h (rsEtaMid n q k Δ (1 / 4))))).2
-  refine ⟨reT2 n q (reE G) h (rsEtaMid n q k Δ (1 / 4)) + rcNmid n q k (reE G) c Δ (1 / 4), ?_,
+  set T₀ : ℕ := ⌈max (randMixedTime n q (reChat n (reE G) h) (rsEtaMid n q k Δ (1 / 4)))
+    (randSameTime n q (reChat n (reE G) h) (rsEtaMid n q k Δ (1 / 4)))⌉₊ with hT₀
+  have hseed := (k2_iidLawW hq hn (reW_nonneg G) (sum_reW hE) (reChat_pos hh (by omega) hE) (reChat_cut_le hexp)
+    hη hη1.le (le_refl T₀)).2
+  refine ⟨T₀ + rcNmid n q k (reE G) c Δ (1 / 4), ?_,
     randomEdgeCutMiddleAll n q k c _ G _ _ hn hq hk h4 (by norm_num) hconn hc.1 hseed le_rfl⟩
-  have b1 := me_reT2_le (q := q) hn hE hh hhE hη (by linarith : 0 ≤ maCeta q k Δ) hlη
+  have b1 := me_sparsestT2_le (q := q) hn hE hh hhE hη (by linarith : 0 ≤ maCeta q k Δ) hlη
+  rw [← hT₀] at b1
   have hA := maA_ge (q := q) (k := k) (Δ := Δ)
   have b2 := rcNmid_le (k := k) hq hk hn hΔ hc1 hcE hcn h4 hx (by
     rw [me_log_quarter]

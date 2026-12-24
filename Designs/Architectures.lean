@@ -6,10 +6,6 @@ import Architectures.Brickwork.BrickworkProof
 import Architectures.Brickwork.BrickworkStatement
 import Architectures.Brickwork.NoOS
 import Architectures.Brickwork.Numeric
-import Architectures.CompleteGraph.CompleteLogProof
-import Architectures.CompleteGraph.CompleteLogStatement
-import Architectures.CompleteGraph.PathCover
-import Architectures.CompleteGraph.Seed
 import Architectures.Expander.BlockMiddle.Assembly
 import Architectures.Expander.BlockSweep
 import Architectures.Expander.Cells.QSector
@@ -38,7 +34,6 @@ import Architectures.Grid.StrongProof
 import Architectures.Grid.StrongStatement
 import Architectures.Hypercube.HypercubeStatement
 import Architectures.Hypercube.HypercubeWall
-import Architectures.Hypercube.TheoremVHypercube
 import Architectures.Matchings.Complete.MatchingDesign
 import Architectures.Matchings.Complete.RandomMatchings
 import Architectures.Matchings.Complete.SeedLaw
@@ -52,9 +47,6 @@ import Architectures.RandomEdges.MatchedExpander
 import Architectures.RandomEdges.MatchedExpanderCascProof
 import Architectures.RandomEdges.MatchedExpanderCascStatement
 import Architectures.RandomEdges.MatchedExpanderStatement
-import Architectures.RandomEdges.WindowArith
-import Architectures.RandomEdges.WindowFree
-import Architectures.RandomEdges.WindowStatement
 import Architectures.Sweeps.ChosenBlock
 import Architectures.Sweeps.ChosenDesign
 import Architectures.Sweeps.ChosenDesignHalf
@@ -138,6 +130,8 @@ import Architectures.Tree.Star.Basic
 import Architectures.Tree.Star.Est
 import Architectures.TwoDesign
 import Architectures.TwoDesignStatement
+import Architectures.Sweeps.DiamUnified
+import Architectures.Sweeps.DiamUnifiedStatement
 
 /-! # Architectures
 

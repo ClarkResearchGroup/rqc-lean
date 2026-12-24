@@ -1,16 +1,18 @@
-import Architectures.RandomEdges.WindowStatement
+import Misc.Architectures.RandomEdges.WindowStatement
 import Architectures.RandomEdges.MatchedExpander
-import StrongKDesign.RandomEdge.Window.Defs
+import Misc.StrongKDesign.RandomEdge.Window.TwoPart
 
 /-!
 # Two cliques joined by few edges: from the two-part theorem to the matched reduction
 
-The two-part theorem (`WinTwoPart q k`, `StrongKDesign/RandomEdge/Window/Defs.lean`) is a hypothesis in this file. It is
-applied to `w = reW G`, where `G` consists of two cliques of `m` sites and `β ≥ 1` edges between them, `E = reE G`.
+The two-part theorem (`WinTwoPart q k`, `Misc/StrongKDesign/RandomEdge/Window/TwoPart.lean`) is a
+hypothesis in this file. It is applied to `w = reW G`, where `G` consists of two cliques of `m` sites and `β ≥ 1`
+edges between them, `E = reE G`.
 
 * **Graph facts** (`win_reE`, `win_reW_inner`, `win_cutW`): `E = m (m − 1) + β`; the crossing weight is
   `b = β/E ≤ 2/3`; inside the cliques `reW G` is `(1 − b)` times the average of the images of `reW ⊤` on `m` sites.
-* **Large `m`** (`win_fwd_of_twoPart`): `exists_forward_quarter` on the complete graph gives `τ ≤ K m (log m + 1)` gates for one clique.
+* **Large `m`** (`win_fwd_of_twoPart`): `exists_forward_quarter` on the complete graph gives `τ ≤ K m (log m + 1)`
+  gates for one clique.
   With `M = 2τ`, `b M ≤ 6 K β log m / m` and `M + 1/b = (1 + b M) E/β`.
 * **Small `m`** (`win_fwd_small`): `exists_forward_quarter` on `G` with edge expansion `1/m`.
 * **Headline** (`windowMatchedEx_of_fwd`): the forward bound has no `k = 2` input. The cut bound
@@ -425,7 +427,8 @@ theorem windowMatchedEx_of_fwd (H : ∀ q k : ℕ, 2 ≤ q → 3 ≤ k → WinFw
     refine mc_two_sites hw0 hw1 hθ.le ?_
     have he : 1 ≤ Real.exp (24 * c * C * x) := Real.one_le_exp (mul_nonneg (by linarith) hx)
     have h3 : (1 : ℝ) ≤ T₂ := by exact_mod_cast hT1
-    have : (1 : ℝ) ≤ T := (one_le_mul_of_one_le_of_one_le (one_le_mul_of_one_le_of_one_le (hC.trans hCC) he) h3).trans hT
+    have : (1 : ℝ) ≤ T := (one_le_mul_of_one_le_of_one_le (one_le_mul_of_one_le_of_one_le (hC.trans hCC) he) h3).trans
+      hT
     exact_mod_cast this
   · obtain ⟨T₁, hT₁, hF⟩ := H m G A β hm2 hA h1 h2 hβ hβ1
     have hcut := win_cut_lower hq hm2 hA hβ hθ4 hA2
