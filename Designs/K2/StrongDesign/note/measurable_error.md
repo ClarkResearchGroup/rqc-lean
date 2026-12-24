@@ -109,7 +109,7 @@ unitary, so `Delta(1) = 0`).
 `sup_Experiment advantage = sup_Comb measErr`. For the i.i.d.-edge ensemble of `random_edges.md`, the bound
 transfers in the direction needed (`AnnMeasurableReduction`).
 
-Corollaries (`*Meas` in `MeasurableStatement.lean`). Under their stated hypotheses, the theorems below give measurable
+Corollaries (`*Meas`; `StrongDesignUniversalMeas` and `StrongDesignBoundedDegreeMeas` are in `MeasurableStatement.lean`, the others in `Misc/`). Under their stated hypotheses, the theorems below give measurable
 error `<= eps` for every two-query comb of any query types, that is `Err_2 <= eps` and `Err_2^full <= 2 eps`:
 
 * `StrongDesignTheorem`;

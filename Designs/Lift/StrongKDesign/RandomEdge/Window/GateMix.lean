@@ -32,6 +32,8 @@ section X2
 
 variable {p p' : ℕ} {α : Type} [Fintype α] [DecidableEq α] {a : WinAlg n} {c : ℝ}
 
+local notation "SecM" => Matrix (PReg n q p p' × α) (PReg n q p p' × α) ℂ
+
 theorem GateMix.posDef (h : GateMix c a) (hc : 0 < c) {X : SecM} (hX : X.PosDef) : (winEv q p p' α a X).PosDef := by
   have h1 : GateMix 1 (c⁻¹ • a) := (h.smul (inv_nonneg.mpr hc.le)).congr (inv_mul_cancel₀ hc.ne')
   have h2 : (winEv q p p' α (c⁻¹ • a) X).PosDef :=

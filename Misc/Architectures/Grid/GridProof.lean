@@ -9,7 +9,7 @@ import Misc.StrongDesign.WindowLists
 /-!
 # Explicit depth bound for two-dimensional brickwork: proof
 
-Proof of `GridBrickwork` (`GridStatement.lean`) from Corollary 3b (`StrongDesign/DepthStatement.lean`) and Theorem 2
+Proof of `GridBrickwork` (`GridStatement.lean`) from Corollary 3b (`Misc/StrongDesign/DepthStatement.lean`) and Theorem 2
 (`StrongDesign/Statement.lean`).
 
 ## Main results

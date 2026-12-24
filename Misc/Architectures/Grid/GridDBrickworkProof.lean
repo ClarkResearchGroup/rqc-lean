@@ -11,6 +11,8 @@ Split off from `Designs/Architectures/Grid/GridDBrickworkProof.lean`, which keep
 
 ## Main results
 
+* `StrongDesign.gridDBrickworkDepth : GridDBrickworkDepth`,
+  `StrongDesign.gridDBrickworkDepthMeas : GridDBrickworkDepthMeas`.
 * `StrongDesign.GridDBrick.depth_bound`: `T ≥ 2D (78 D² L + 97 log(L^(2D)/ε) + 511)` gives
   `⌊T/(2D)⌋ ≥ 78 D² L + 97 log(L^(2D)/ε) + 510`.
 -/

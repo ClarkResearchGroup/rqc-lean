@@ -11,8 +11,9 @@ trace by `c`, preserves positivity and maps `1` to `c • 1`, and its trace dual
 ## Main results
 
 * `GateMix.trace`, `GateMix.posSemidef`, `GateMix.map_one`, `GateMix.exists_dual`;
-* `aFwdLe_of_winErr`: for a probability vector `w`, the error of `winAvg w ^ T` against the global
-  twirl is the forward `k`-error `AFwdLe (iidLawW n q w T) k`.
+* `aFwdLe_of_winErr`: for a probability vector `w`, a bound `WinErr q k (winAvg w ^ T) winE ε` gives the forward
+  `k`-error bound `AFwdLe (iidLawW n q w T) k ε`. The converse (`winErr_of_aFwdLe`) is in
+  `Misc/StrongKDesign/RandomEdge/Window/MapErr.lean`.
 -/
 
 open Matrix
@@ -29,6 +30,8 @@ variable {n q k : ℕ}
 section Pos
 
 variable {p p' : ℕ} {α : Type} [Fintype α] [DecidableEq α] {a : WinAlg n} {c : ℝ}
+
+local notation "SecM" => Matrix (PReg n q p p' × α) (PReg n q p p' × α) ℂ
 
 theorem win_ev_smul (t : ℝ) (a : WinAlg n) (X : SecM) :
     winEv q p p' α (t • a) X = (t : ℂ) • winEv q p p' α a X := by

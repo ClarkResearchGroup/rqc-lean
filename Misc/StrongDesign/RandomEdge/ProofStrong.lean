@@ -22,15 +22,12 @@ Proves `strongDesignRandomEdge : StrongDesignRandomEdge` (`RandomStrongStatement
   `randSameTime` (`theoremR_threshold_le`, using `3.44 A_q (q + 1)/(q − 1) ≤ 35`), and the weight of the schedules
   that leave a site untouched, `∑_v (1 − w(∂{v}))^T ≤ n e^{−ĉ (n − 1) T} ≤ ε/2` (`sum_offSite_pow_le`).
 
-The cut-constant versions below serve `strongDesignRandomEdgeVol` (`ProofRandomEdgeVol.lean`), which uses the cut
-constant `c_G = w_min` for same types: on a connected graph every non-absorbed set is crossed by an edge, whose two
-orientations carry weight `≥ w_min` (`wmin_le_cutW`).
+The versions for a cut constant `c_G` (`isCutBound_gateW_of_le`, `theoremR_threshold_le_cut`, `sum_offSite_pow_le_cut`) and
+`wmin_le_cutW`, which `strongDesignRandomEdgeVol` uses, are in `Designs/K2/StrongDesign/RandomEdge/ProofStrong.lean`.
 
 ## Main results
 
-* `sparsestTau_le_randMixedTime`, `isCutBound_gateW`, `theoremR_threshold_le`, `sum_offSite_pow_le`, and their
-  versions for a cut constant `c_G`: `isCutBound_gateW_of_le`, `theoremR_threshold_le_cut`, `sum_offSite_pow_le_cut`;
-* `wmin_le_cutW`;
+* `sparsestTau_le_randMixedTime`, `isCutBound_gateW`, `theoremR_threshold_le`, `sum_offSite_pow_le`;
 * `strongDesignRandomEdge : StrongDesignRandomEdge`.
 -/
 

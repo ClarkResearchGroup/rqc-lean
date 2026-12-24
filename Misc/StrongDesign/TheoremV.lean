@@ -12,13 +12,13 @@ Note: `StrongDesign/note/theorem_v.md`, Section 4c.
 
 The Lyapunov function `F = min_o P_o` of Theorem W (`TheoremW.lean`) is multiplied by `1 − ρ_k` in expectation by
 block `k` (`ex_FW_block`, `TheoremVBlock.lean`) and not increased by the gates between blocks; with
-`1[not absorbed] ≤ Ω² λ^{diam} F` and `F ≤ 1` this gives `alpha(S, V) ≤ Ω² λ^{diam} ∏_k (1 − ρ_k)`. For i.i.d.
-random blocks the expectation over the block index is taken before the bound on `F`.
+`1[not absorbed] ≤ Ω² λ^{diam} F` and `F ≤ 1` this gives `alpha(S, V) ≤ Ω² λ^{diam} ∏_k (1 − ρ_k)`.
 
 ## Main results
 
 * `theoremV : TheoremV`.
-* `theoremVAvg : TheoremVAvg`.
+
+The averaged version `theoremVAvg` is in `Designs/K2/StrongDesign/TheoremV.lean`.
 -/
 
 open Finset

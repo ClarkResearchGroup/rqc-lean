@@ -10,6 +10,8 @@ Split off from `Designs/K2/StrongDesign/TheoremVBlock.lean`, which keeps what th
 ## Main results
 
 * `ex_FW_le_adm`: admissible gates do not increase `E F`.
+* `ex_FW_block`: one fixed block multiplies `E F` by at most `1 − ρ`.
+* `rho_le_one`: the hypotheses of Theorem V force `ρ ≤ 1`.
 -/
 
 open Finset

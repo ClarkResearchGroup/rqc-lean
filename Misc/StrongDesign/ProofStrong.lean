@@ -10,10 +10,8 @@ import Misc.StrongDesign.StrongStatement
 
 Split off from `Designs/K2/StrongDesign/ProofStrong.lean`, which keeps what the main line uses.
 
-`sameTypeWindows` (`BridgeBE.lean`) is `theorem1Same` with the relative-error bound of
-`BlockEquilibration.designCorollary`. `strongDesignTheorem` and `strongDesignBoundedDegree` combine it with the
-mixed-type bounds (`StrongAssembly.lean`). `strongDesignUniversal` is `wallBlocks` with the wall function `f = 1`: a
-connected window meets at least one conflict from every non-absorbed set (`wallCost_pos`).
+`strongDesignTheorem` combines `sameTypeWindows` (`Designs/K2/StrongDesign/BridgeBE.lean`) with the mixed-type bound from
+Corollary 3b (`strongDesignTheorem_of`, `Misc/StrongDesign/StrongAssembly.lean`).
 -/
 
 namespace StrongDesign

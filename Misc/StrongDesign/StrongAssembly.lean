@@ -12,18 +12,17 @@ import Misc.StrongDesign.WindowLists
 
 Split off from `Designs/K2/StrongDesign/StrongAssembly.lean`, which keeps what the main line uses.
 
-Proofs of two Props of `StrongStatement.lean` (the third, `StrongDesignUniversal`, is in `ProofStrong.lean`)
-from `SameTypeWindows` (the relative-error bound for the experiments
-with two forward or two backward queries) and the mixed-type bound `theorem1Mixed`.
+Proof of `StrongDesignTheorem` (`Misc/StrongDesign/StrongStatement.lean`) from `SameTypeWindows` (the relative-error bound
+for the experiments with two forward or two backward queries) and the mixed-type bound `theorem1Mixed`.
 
 ## Main results
 
-* `StrongDesign.strongDesignTheorem_of`, `strongDesignBoundedDegree_of`:
-  `SameTypeWindows → ` the respective Prop (the 2D-grid case `strongDesignGrid_of` is in
-  `Architectures/Grid/StrongProof.lean`).
+* `StrongDesign.strongDesignTheorem_of : SameTypeWindows → StrongDesignTheorem`. The 2D-grid case `strongDesignGrid_of` is
+  in `Misc/Architectures/Grid/StrongProof.lean`; `strongDesignBoundedDegree_of` is in
+  `Designs/K2/StrongDesign/StrongAssembly.lean`.
 
-For a mixed pair the advantage is at most `τ(S)` or `τ(S^rev)` (`theorem1Mixed`); the routes bound both by `ε`
-(Theorem 2 with Corollary 3b, `theoremWTau`). Same-type pairs use `SameTypeWindows`, whose window
+For a mixed pair the advantage is at most `τ(S)` or `τ(S^rev)` (`theorem1Mixed`); Theorem 2 with
+Corollary 3b bounds both by `ε` (`tau_le_3b`). Same-type pairs use `SameTypeWindows`, whose window
 count is bounded by `18 (log n + log (1/ε))` (`sameTypeCount_le`).
 -/
 

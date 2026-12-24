@@ -58,7 +58,7 @@ def HasWindows {L : ℕ} (S : Fin L → Edge n) (R : ℕ) (P : List (Edge n) →
   ∃ (W : Fin (R + 1) → List (Edge n)) (Bw : Fin R → List (Edge n)), (∀ k, P (Bw k)) ∧
     List.ofFn S = W 0 ++ (List.ofFn fun k : Fin R => Bw k ++ W k.succ).flatten
 
-/-! ## Theorem 3b -/
+/-! ## Matching bounds -/
 
 /-- Every non-absorbed `A` has `f(min(|A|, n−|A|))` pairwise disjoint conflicts at `A` among the gates of `B`. -/
 def MatchingBound (n : ℕ) (f : ℕ → ℝ) (B : List (Edge n)) : Prop :=

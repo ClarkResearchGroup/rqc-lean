@@ -22,7 +22,7 @@ namespace StrongDesign
 
 variable {n q : ℕ} {w : Edge n → ℝ}
 
-/-! ## The hitting hypothesis -/
+/-! ## The number of inactive sites -/
 
 /-- Number of inactive sites, set to `0` once the chain has died. -/
 def inactive (D : Finset (Fin n)) : ℝ := if D = ∅ then 0 else (n : ℝ) - D.card

@@ -3,7 +3,7 @@ import Misc.StrongDesign.Theorem3a
 import Misc.StrongDesign.Coins
 
 /-!
-# Conflict-indexed coins (Lemma I) and Lemma 3 (part not on the main line)
+# Conflict-indexed coins (Lemma I) (part not on the main line)
 
 Split off from `Designs/K2/StrongDesign/Theorem3bRun.lean`, which keeps what the main line uses.
 
@@ -17,8 +17,7 @@ of coins used so far, and the `c`-th conflict uses the coin `ξ c`. Gates that a
 * `ex_eq_sum_runC` (Lemma I): `ex q B V F = ∑ ω : Fin N → Bool, wt q ω * F (runC B (V, 0) (extC ω)).1` for every
   `N ≥ |B|`: the gate-indexed expectation equals the expectation over conflict-indexed coins.
 * `card_runC` ((2.1)): `|V_t| = |V| + Sum(c, c_t)` with `Sum(a, b) = ∑_{a ≤ i < b} (±1)`.
-* `matching_le_conflicts` (Lemma 3): `|Mt| ≤ 2 · #conflicts` for a set `Mt` of pairwise disjoint gates of `B` that are
-  conflicts at the starting set.
+* `runC` itself and Lemma 3 (`matching_le_conflicts`) are in `Designs/K2/StrongDesign/Theorem3bRun.lean`.
 * `runC_append`, `runC_of_absorbed`, `le_runC_snd`, `runC_inv` (an invariant preserved by every conflict is preserved by
   the run).
 -/

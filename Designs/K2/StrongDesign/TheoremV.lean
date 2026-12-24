@@ -5,10 +5,10 @@ import StrongDesign.TheoremVBlock
 
 Note: `StrongDesign/note/theorem_v.md`, Section 4c.
 
-The Lyapunov function `F = min_o P_o` of Theorem W (`TheoremW.lean`) is multiplied by `1 − ρ_k` in expectation by
-block `k` (`sum_ex_FW_block`, `TheoremVBlock.lean`) and not increased by the gates between blocks; with
-`1[not absorbed] ≤ Ω² λ^{diam} F` and `F ≤ 1` this gives `alpha(S, V) ≤ Ω² λ^{diam} ∏_k (1 − ρ_k)`. For i.i.d.
-random blocks the expectation over the block index is taken before the bound on `F`.
+The Lyapunov function `F = min_o P_o` of Theorem W (`TheoremW.lean`) is multiplied by at most `1 − ρ` in expectation by
+one random block (`sum_ex_FW_block`, `TheoremVBlock.lean`; the expectation over the block index is taken before the
+bound on `F`). Chaining `R` independent blocks (`sum_ex_iid`), with `1[not absorbed] ≤ Ω² λ^{diam} F` and `F ≤ 1`, gives
+`E alpha(S, V) ≤ Ω² λ^{diam} (1 − ρ)^R`.
 
 ## Main results
 

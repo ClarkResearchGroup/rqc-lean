@@ -13,20 +13,12 @@ Split off from `Designs/K2/StrongDesign/TheoremVCor.lean`, which keeps what the 
 ## Main results
 
 * `randomMatchings_of : MatchingLayerMean → RandomMatchings` (averaged Theorem V; a layer's wall cost is at most
-  `|A|`, `wallCost_le_card`)). The results for blocks of wall expansion are in `Misc/Sharpenings/Expansion.lean`.
+  `|A|`, `wallCost_le_card`). The results for blocks of wall expansion are in `Misc/Sharpenings/Expansion.lean`.
 -/
 
 open Finset
 
 noncomputable section
-
-namespace StrongDesign.VProof
-
-open StrongDesign.Coins StrongDesign.WCharge StrongDesign.WProof
-
-variable {n : ℕ}
-
-end StrongDesign.VProof
 
 namespace StrongDesign
 

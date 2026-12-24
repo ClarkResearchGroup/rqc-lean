@@ -4,12 +4,20 @@ import StrongDesign.BridgeBE
 import StrongDesign.WallBasic
 
 /-!
-# Theorem V at `λ = 1`: random matchings
+# Theorem V at `λ = 1`: the weights and the ratio
 
 Note: `StrongDesign/note/theorem_v.md`, Section 4c (Corollary E, averaged form).
 
 At `λ = 1` every weight `k_o` is `1`, so `M_o(A) = |A|`, `D_o(A) = n − |A|`, `Ω_o = n`, `λ^{diam} = 1`, and
-`wallWt` is the wall cost (`minOuterWt_one`). Theorem V is applied with the complete graph.
+`wallWt` is the wall cost (`minOuterWt_one`). These facts are used to apply Theorem V with the complete graph to random
+matchings (`Architectures/Matchings/Complete/RandomMatchings.lean`); the version for even `n` (`randomMatchings_of`) is
+in `Misc/StrongDesign/TheoremVCor.lean`.
+
+## Main results
+
+* `wallWt_one`, `massW_one_eq`, `defW_one_eq`, `volW_one_eq`, `ratioV_one`: the quantities of Theorem V at `λ = 1`.
+* `wallCost_le_card`: `wallCost B A ≤ |A|`.
+* `ratio_one_ge`: the arithmetic of the ratio.
 -/
 
 open Finset
@@ -116,9 +124,3 @@ theorem top_connected (hn : 2 ≤ n) : (⊤ : SimpleGraph (Fin n)).Connected := 
   exact SimpleGraph.connected_top
 
 end StrongDesign.VProof
-
-namespace StrongDesign
-
-open StrongDesign.Coins StrongDesign.WCharge StrongDesign.WProof StrongDesign.VProof
-
-end StrongDesign

@@ -12,7 +12,8 @@ on absorbed ones, with `P_o(V) = (m₀ + 1) D_o(V) / ((Ω_o − 1)(m₀ + M_o(V)
 
 ## Main results
 
-* `step_bound`: one step multiplies `E F` by at most `1 − c κ`.
+* `step_bound`: from a non-absorbed `V`, `E F(V') ≤ (1 − c κ) P_o(V)` for every centre `o` with `M_o(V) ≥ 1`; at the
+  centre that attains the minimum this is `(1 − c κ) F(V)`.
 * `theoremU_aux`: the resulting bound on `abarFrom`, used by `RandomEdge/ProofVol.lean`.
 -/
 

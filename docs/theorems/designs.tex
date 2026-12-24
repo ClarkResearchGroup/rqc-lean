@@ -16,7 +16,7 @@
 \maketitle
 
 Each statement paraphrases a Lean proposition stated in a Mathlib-only Statement file; the Lean name and file follow
-each theorem (paths relative to \texttt{Designs/K2/}, or to \texttt{Designs/} for \texttt{Architectures/...}). All proofs print only
+each theorem (paths relative to \texttt{Designs/K2/}, to \texttt{Designs/} for \texttt{Architectures/...}, or to the repository root for \texttt{Misc/...}). All proofs print only
 \texttt{[propext, Classical.choice, Quot.sound]} under \texttt{\#print axioms}. Where Lean proves less than the
 sentence says, a remark says so.
 
@@ -69,9 +69,9 @@ channel is a single unitary and whose measurement has two outcomes (dilate the c
 split the outcomes by the sign of the difference of their probabilities). Lean:
 \texttt{StrongDesign.MeasurableEquivalence} (\texttt{StrongDesign/MeasurableStatement.lean}), and
 \texttt{AnnMeasurableReduction} for the ensemble with random pairs. Most strong-design statements in Lean are written
-for the restricted experiments; each has a companion with the suffix \texttt{Meas} (\texttt{strongDesignWallMeas},
-\texttt{strongDesignRandomEdgeMeas}, \dots) that states the measurable-error conclusion, in
-\texttt{StrongDesign/MeasurableStatement.lean}.
+for the restricted experiments; each has a companion with the suffix \texttt{Meas} (\texttt{strongDesignUniversalMeas},
+\texttt{strongDesignBoundedDegreeMeas}, \dots) that states the measurable-error conclusion, in
+\texttt{StrongDesign/MeasurableStatement.lean} or, for superseded results, in \texttt{Misc/}.
 
 %======================================================================
 \section{Relative-error 2-designs}
@@ -197,12 +197,17 @@ $\log(n/\varepsilon)$.
 \end{corollary}
 \noindent Lean: \texttt{StrongDesign.gridDBrickworkDepthMeas} (upper bound; \texttt{gridDBrickworkDepth} is the form
 in terms of the quantity of Theorem~\ref{thm:lightcone}) and \texttt{gridDBrickworkDepthLower} (lower bound, for any
-order of the layers), in \texttt{Architectures/Grid/GridDBrickworkStatement.lean}, with grid side $L=n^{1/D}$. They follow from more
+order of the layers), with grid side $L=n^{1/D}$. The lower bound is stated in
+\texttt{Architectures/Grid/GridDBrickworkStatement.lean}, the upper bound in
+\texttt{Misc/Architectures/Grid/GridDBrickworkStatement.lean}; the main line has the upper bound with smaller constants,
+$T\ge2D(67D^2n^{1/D}+26\log(2n/\varepsilon)+1)$ (\texttt{twoDesignBrickwork},
+\texttt{Architectures/TwoDesignStatement.lean}). The two bounds of the corollary follow from more
 general statements that count disjoint \emph{rounds}, stretches of the circuit that apply a gate to every
 nearest-neighbour pair at least once in any order: $R\ge78D^2n^{1/D}+97\log(n^2/\varepsilon)+510$ rounds suffice
 (\texttt{gridDBrickworkMeas}, \texttt{gridDBrickwork}), and any $2D$ consecutive brickwork layers form a round. The
 lower bound holds for any nearest-neighbour circuit of depth less than $D(n^{1/D}-1)$ (\texttt{gridDLightcone}). For
-$D=2$ this is $312\sqrt n$ rounds, better than the $756\sqrt n$ of \texttt{strongDesignGrid}.
+$D=2$ this is $312\sqrt n$ rounds, better than the $756\sqrt n$ of \texttt{strongDesignGrid}
+(\texttt{Misc/Architectures/Grid/StrongStatement.lean}).
 
 \begin{theorem}[Strong designs from random edges]\label{thm:randomedge}
 Let $w$ be a probability distribution on ordered pairs of distinct sites and $\hat c>0$ a sparsest-cut constant:
@@ -215,7 +220,9 @@ M\ge2\Bigl(\frac{q+1}{q-1}\Bigr)^2\frac{\log(35n/\varepsilon)}{\hat c\,(n-1)},
 \]
 then the measurable error of the ensemble is at most $\varepsilon$.
 \end{theorem}
-\noindent Lean: \texttt{StrongDesign.strongDesignRandomEdge} (\texttt{StrongDesign/RandomEdge/StrongStatement.lean}); measurable-error
+\noindent Lean: \texttt{StrongDesign.strongDesignRandomEdge} (\texttt{Misc/StrongDesign/RandomEdge/StrongStatement.lean};
+the main line has \texttt{twoDesignRandomEdges}, for uniformly random edges of a graph, in
+\texttt{Architectures/TwoDesignStatement.lean}); measurable-error
 form \texttt{strongDesignRandomEdgeMeas}.
 For uniform pairs of qubits, $\hat c=2/(n(n-1))$ and the thresholds are about
 $9.4(n-1)(3\log n+\log(1/\varepsilon))$ and $9n\log(35n/\varepsilon)$ gates.
@@ -242,8 +249,11 @@ $\kappa=\frac{2}{\log((q+1)^2/4q)}(\log n+\log\frac1\varepsilon)$ is the window 
 \item \emph{2D grid:} on an $L\times L$ grid, every gate is a nearest-neighbour pair, every block applies every
   grid edge, and $R\ge756L+97\log(L^4/\varepsilon)+510$ (\texttt{strongDesignGrid}).
 \end{itemize}
-Files: \texttt{StrongDesign/StrongStatement.lean}, \texttt{StrongDesign/TheoremVStatement.lean}. Each Lean name
-here has a \texttt{Meas} companion with the measurable-error conclusion (\texttt{StrongDesign/MeasurableStatement.lean}).
+Files: \texttt{StrongDesign/StrongStatement.lean} (\texttt{strongDesignUniversal}, \texttt{strongDesignBoundedDegree}); the
+superseded variants are in \texttt{Misc/}: \texttt{Misc/StrongDesign/StrongStatement.lean} (\texttt{strongDesignTheorem}),
+\texttt{Misc/Architectures/Grid/StrongStatement.lean} (\texttt{strongDesignGrid}), \texttt{Misc/Sharpenings/}
+(\texttt{strongDesignExpansion}, \texttt{strongDesignHypercube}). Each Lean name here has a \texttt{Meas} companion with
+the measurable-error conclusion.
 
 %======================================================================
 \section{Strong 2-designs: lightcone lower bounds}
@@ -316,7 +326,7 @@ Theorem~\ref{thm:depthlb}(a) with the distance $n-1$ between the end sites. Stro
 \item \emph{Relative error.} A round is a window, so $\kappa$ rounds suffice (Theorem~\ref{thm:designcor}): depth
   $2D\kappa\approx34D(\log n+\log\frac1\varepsilon)$, independent of the side length.
 \item \emph{Strong.} Corollary~\ref{cor:brickwork}: depth $156D^3n^{1/D}+194D\log\frac{n^2}\varepsilon+1022D$
-  (in Lean: $78D^2n^{1/D}+97\log\frac{n^2}\varepsilon+510$ rounds). The proof (Lean, \texttt{Architectures/Grid/GridDProof.lean}) runs as
+  (in Lean: $78D^2n^{1/D}+97\log\frac{n^2}\varepsilon+510$ rounds). The proof (Lean, \texttt{Architectures/Grid/GridDProof.lean} for the matching bound and the sum, \texttt{Misc/Architectures/Grid/GridDProof.lean} for the conclusion) runs as
   follows. Let $A$ be a set with $m=\min(|A|,n-|A|)$. A discrete Loomis--Whitney inequality bounds $m^{(D-1)/D}$ by the
   number of lines in some coordinate direction that meet $A$. A line that meets $A$ either lies inside $A$ (at most
   $m/L\le2^{-1/D}m^{(D-1)/D}$ such lines, as $m\le L^D/2$) or contains a grid edge along the line with exactly one end

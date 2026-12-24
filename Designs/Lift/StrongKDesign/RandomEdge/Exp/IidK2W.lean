@@ -14,8 +14,9 @@ so they hold for any ensemble `μ` (`k2w_wordErrLe_two`, `k2w_sErrLe_two`, `k2w_
 
 ## Main results
 
-* `k2_iidLawW_min`: the same after `T ≥ (34/c) log (2n/ε)` gates if every non-absorbed `A` has
-  `c min(|A|, n − |A|) ≤ cutW w A` (`StrongDesign.annAdvantage_le_of_cutW_min`).
+* `k2_iidLawW_min`: `s_2(iidLawW n q w T) ≤ ε` and the `(1,1)` sector of `iidLawW n q w T` has error at most `ε` after
+  `T ≥ (34/c) log (2n/ε)` gates, if `c > 0` and every non-absorbed `A` has `c min(|A|, n − |A|) ≤ cutW w A`
+  (`StrongDesign.annAdvantage_le_of_cutW_min`).
 * `k2_iidLawW_deg`: the same for `w` sampling the edges of a connected graph of maximum degree `d < q² + 1`, from
   the threshold of `StrongDesignRandomEdgeVol` with the volume bound `Ω = omegaDeg λ d` of `omegaDegree` (no sparsest
   cut).

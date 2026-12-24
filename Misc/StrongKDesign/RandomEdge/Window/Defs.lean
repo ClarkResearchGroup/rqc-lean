@@ -9,6 +9,8 @@ import StrongKDesign.Tools.BellDefect.Crossing
 
 Split off from `Designs/Lift/StrongKDesign/RandomEdge/Window/Defs.lean`, which keeps what the main line uses.
 
+The sites are split into `A` and `Aᶜ`; a gate crosses between the parts with probability `b`.
+
 ## Main results
 
 * `WinSplits a c g`: `a = g + r` with `GateMix c g` and `GateMix (1 − c) r`; closed under products
@@ -19,7 +21,10 @@ Split off from `Designs/Lift/StrongKDesign/RandomEdge/Window/Defs.lean`, which k
   or `p' = 0`);
 * `WinStaticAt`, `WinStatic`: the static inequality `D(σ‖Eσ) ≤ C D(σ‖E_e σ) + ε`; `WinTail`: `a` maps coarse states
   with `BellCap` to states with `D(·‖E·) ≤ ε`.
-* `winOne b v u H` (mass `winOneC b H`): the part of `H` gates with exactly one crossing gate;
+* `winP A`: the twirl of both parts;
+* `pushW s w'`: image of a weight on `a` sites under `s : Fin a ↪ Fin n`;
+* `WinSplit w A b v u`: `w = (1 − b) v + b u`, `v` on edges inside the parts, `u` on crossing edges;
+* `winOne b v u H` (mass `winOneC b H`): the part of `H` gates with exactly one crossing gate.
 -/
 
 open Matrix

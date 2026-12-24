@@ -8,6 +8,9 @@ import Misc.StrongKDesign.RandomEdge.Window.Defs
 
 Split off from `Designs/Lift/StrongKDesign/RandomEdge/Window/Bell.lean`, which keeps what the main line uses.
 
+Sector `(r + 1, r' + 1)`, `Ω_S = latPair α S i j` for a fixed pair `(i, j)`, `u_S = bellU q S = q^(−2|S|)`,
+`E_A = regionCE A`.
+
 ## Main results
 
 * **`win_regionCE_latPair`** (B1): for `S ⊆ A`, `E_A Ω_S = a · 1 + b · Ω_A` with `0 ≤ a ≤ u_S`, `0 ≤ b ≤ 1` and

@@ -141,7 +141,7 @@ theorem gateMix_winAvg {w : Edge n → ℝ} (hw : ∀ e, 0 ≤ w e) : GateMix (�
 
 theorem gateMix_winE : GateMix 1 (winE : WinAlg n) := GateMix.region _
 
-/-! ## Equality and distance in all sectors -/
+/-! ## Distance in all sectors -/
 
 /-- Two linear maps differ by at most `δ` on every state and every effect. -/
 def MapErr {ι : Type*} [Fintype ι] [DecidableEq ι] (Λ Λ' : Matrix ι ι ℂ →ₗ[ℂ] Matrix ι ι ℂ) (δ : ℝ) : Prop :=

@@ -16,7 +16,8 @@ Notation of `StrongKDesign/RandomEdge/Window/Defs.lean`. The theorem on two cliq
 
 * `win_pblock`: input in the paired sector; the polar isometry of `eprIso` transports the statement to the sector
   `(r, r')` with a larger reference.
-* `win_mapErr_of_posDef`, `win_effect_dual`, `win_trace_pinch`, `win_haarCE_ev_one`: the steps it uses.
+* `win_mapErr_of_posDef`, `win_effect_dual`, `win_trace_pinch`, `win_haarCE_ev_one`: general lemmas used together with
+  `win_pblock` in the sector step (`StrongKDesign/RandomEdge/MatchedLog/SectorStep.lean`).
 -/
 
 open Matrix
@@ -54,6 +55,8 @@ section Sec
 
 variable {p p' : ℕ} {α : Type} [Fintype α] [DecidableEq α]
 
+local notation "SecM" => Matrix (PReg n q p p' × α) (PReg n q p p' × α) ℂ
+
 /-- An effect measured after a mixture of mass one is an effect measured before it. -/
 theorem win_effect_dual {a : WinAlg n} (ha : GateMix 1 a) {M : SecM} (hM : M.PosSemidef) (hM1 : (1 - M).PosSemidef) :
     ∃ M' : SecM, M'.PosSemidef ∧ (1 - M').PosSemidef ∧
@@ -73,6 +76,8 @@ end Sec
 section Mixed
 
 variable {r r' : ℕ} {α : Type} [Fintype α] [DecidableEq α]
+
+local notation "SecW" => Matrix (PReg n q (r + 1) (r' + 1) × α) (PReg n q (r + 1) (r' + 1) × α) ℂ
 
 /-- Input in the paired sector: transport to the sector `(r, r')`. -/
 theorem win_pblock {a : WinAlg n} {c : ℝ} (ha : GateMix c a) {δ : ℝ}

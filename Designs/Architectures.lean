@@ -128,6 +128,6 @@ import Architectures.Sweeps.DiamUnifiedStatement
 
 Umbrella of the `Architectures` library: strong 2-design and strong `k`-design corollaries for specific
 architectures (i.i.d. random edges of a graph, including all-to-all and star; expanders, the complete graph,
-random matchings, trees, brickwork, two- and `D`-dimensional grids, the hypercube). General `k = 2` results are in `Designs/K2/` (`BlockEquilibration`, `StrongDesign`), the
+random matchings, trees, brickwork, `D`-dimensional grids, the hypercube). General `k = 2` results are in `Designs/K2/` (`BlockEquilibration`, `StrongDesign`), the
 `k = 2 → k` lift in `Designs/Lift/` (`StrongKDesign`). Module names are `Architectures.<Architecture>.<...>`;
 namespaces are those of the library the file came from. -/

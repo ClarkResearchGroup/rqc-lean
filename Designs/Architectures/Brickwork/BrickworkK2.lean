@@ -8,7 +8,8 @@ import Architectures.TwoDesign
 
 * `StrongKDesign.brickworkDepth_k2`: brickwork on the `D`-dimensional grid of depth `156 D³ L + 194 D log(L^(2D)/ε) + 1022 D` has
   `s_2 ≤ ε` and `m ≤ ε`, from `twoDesignBrickwork` (`Architectures/TwoDesign.lean`, whose depth is smaller) by
-  `measErrLe_of_advantage`, `sErrLe_two_of_measErrLe` and `mErrLe_of_measErrLe` (`StrongKDesign/Bridge2.lean`).
+  `measErrLe_of_advantage` (`StrongDesign/ProofMeasurable.lean`), `sErrLe_two_of_measErrLe` and `mErrLe_of_measErrLe`
+  (`StrongKDesign/Bridge2.lean`).
 -/
 
 noncomputable section

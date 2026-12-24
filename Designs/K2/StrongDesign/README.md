@@ -41,7 +41,7 @@ formalized.
   is needed.
 - Relative error (`RelErr`) is stated as Loewner bounds on the Choi matrix `E[vec(U⊗U) vec(U⊗U)†]`.
 - The voter model is a matrix product of one-gate kernels (`voterKernel`); `Coins.lean` rewrites it as an expectation
-  over gate coins, `Theorem3bRun.lean` as one over conflict-indexed coins (Lemma I).
+  over gate coins, `Misc/StrongDesign/Theorem3bRun.lean` as one over conflict-indexed coins (Lemma I).
 
 ## Layout
 

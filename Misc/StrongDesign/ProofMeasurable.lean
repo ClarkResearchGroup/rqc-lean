@@ -12,7 +12,7 @@ import Misc.StrongDesign.RandomEdge.StrongStatement
 import Misc.StrongDesign.ProofStrong
 
 /-!
-# Strong 2-designs from i.i.d. edges of a bounded-degree graph in measurable error: proof
+# Superseded strong 2-designs in measurable error: proofs
 
 Proves `StrongDesignRandomEdgeDegMeas` (`Misc/StrongDesign/MeasurableStatement.lean`) from
 `strongDesignRandomEdgeDeg` by `annMeasErr_le_of_annAdvantage` (`StrongDesign/ProofMeasurable.lean`).
@@ -20,6 +20,8 @@ Proves `StrongDesignRandomEdgeDegMeas` (`Misc/StrongDesign/MeasurableStatement.l
 ## Main results
 
 * `strongDesignRandomEdgeDegMeas : StrongDesignRandomEdgeDegMeas`.
+* `strongDesignRandomEdgeMeas : StrongDesignRandomEdgeMeas` (from `strongDesignRandomEdge`, by the same transfer).
+* `strongDesignTheoremMeas : StrongDesignTheoremMeas` (from `strongDesignTheorem` by `measErrLe_of_advantage`).
 -/
 
 open Matrix MeasureTheory
@@ -42,8 +44,6 @@ theorem strongDesignRandomEdgeMeas : StrongDesignRandomEdgeMeas := by
   intro n q _ w chat ε h1 h2 h3 h4 h5 h6 h7 h8 T h9 h10 Q₁ Q₂ α κ Ω _ _ _ _ _ c
   exact annMeasErr_le_of_annAdvantage w T Q₁ Q₂
     (strongDesignRandomEdge n q w chat ε h1 h2 h3 h4 h5 h6 h7 h8 T h9 h10 Q₁ Q₂) c
-
-/-! ## Strong designs in measurable error -/
 
 theorem strongDesignTheoremMeas : StrongDesignTheoremMeas := by
   intro n q _ L R S f ε h1 h2 h3 h4 h5 h6 h7

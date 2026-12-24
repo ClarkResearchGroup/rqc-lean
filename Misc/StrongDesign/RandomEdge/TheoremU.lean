@@ -29,12 +29,6 @@ noncomputable section
 
 namespace StrongDesign
 
-namespace TU
-
-variable {n q : ℕ} {G : SimpleGraph (Fin n)} {w : Edge n → ℝ} {lam : ℝ}
-
-end TU
-
 open TU
 
 /-- Theorem U. -/

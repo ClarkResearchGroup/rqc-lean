@@ -16,8 +16,13 @@ every weight is `1` and `wallWt` is the wall cost `wallCost` of `WallStatement.l
 
 ## Main statements
 
-* `TheoremVAvg`: the same with i.i.d. random blocks drawn from a finite family, for the expectation of `alpha`, with
-  the expectation of `min(wallWt, m₀ + M_o(A))` in the bound.
+* `TheoremVAvg`: `R` i.i.d. random blocks `B_i`, `i ∼ p`, from a finite family, and `ρ` a lower bound for
+  `(c/4) E min(wallWt(B_i, A), m₀ + M_o(A)) (m₀ + Ω_o)/((m₀ + M_o(A)) D_o(A))` over centres `o` and non-absorbed `A`
+  with `M_o(A) ≥ 1`. Then `E alpha(S, V) ≤ Ω² λ^{diam G} (1 − ρ)^R`. If `λ > 1` every gate must be an edge of `G`; at
+  `λ = 1` the gates are arbitrary.
+
+The version for fixed blocks (`TheoremV`) and the statements on random perfect matchings (`MatchingLayerMean`,
+`RandomMatchings`) are in `Misc/StrongDesign/TheoremVStatement.lean`.
 
 The statements for blocks of wall expansion `h` (`CorollaryE`, `StrongDesignExpansion`) are in
 `Misc/Sharpenings/ExpansionStatement.lean`.

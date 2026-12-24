@@ -9,7 +9,7 @@ Split off from `Designs/K2/StrongDesign/RandomEdge/AnnealedLyap.lean`, which kee
 
 ## Main results
 
-* `annVoter_apply_sum_card`: for `F D = G |D|`, the same equals `G s + cutW w V * (p G(s+1) + (1-p) G(s-1) - G s)`,
+* `annVoter_apply_sum_card`: `∑_D annVoter q w V D * G |D| = G s + cutW w V * (p G(s+1) + (1-p) G(s-1) - G s)`,
   `s = |V|`.
 -/
 

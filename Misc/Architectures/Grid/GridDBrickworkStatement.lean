@@ -5,9 +5,10 @@ import StrongDesign.Brickwork.GridDStatement
 # Explicit depth bound for brickwork on a `D`-dimensional grid: statements (part not on the main line)
 
 Split off from `Designs/Architectures/Grid/GridDBrickworkStatement.lean`, which keeps what the main line uses.
+The lower bounds `GridDLightcone` and `GridDBrickworkDepthLower` are stated there.
 
 This file imports only Mathlib (through the Statement files of `StrongDesign`); the proofs
-are in `Architectures/Grid/GridDProof.lean` and `Architectures/Grid/GridDBrickworkProof.lean`. The sites, the
+are in `Misc/Architectures/Grid/GridDProof.lean` and `Misc/Architectures/Grid/GridDBrickworkProof.lean`. The sites, the
 adjacency `gridDAdj`, the windows `IsGridDWindow` and the brickwork `brickwork L D T σ`, `IsBrickOrder` are defined in
 `StrongDesign/GridDStatement.lean`.
 
@@ -18,16 +19,12 @@ adjacency `gridDAdj`, the windows `IsGridDWindow` and the brickwork `brickwork L
   `L = n^(1/D)`.
 * `GridDBrickworkMeas`: the same hypotheses give measurable error `≤ ε` (`MeasErrLe`,
   `StrongDesign/MeasurableStatement.lean`) for every two-query experiment, of any query types.
-* `GridDLightcone`: gates on grid edges in depth `R < D (L − 1)` give `τ(S), τ(S^rev) ≥ 1 − q^{−2}`, so the linear
-  dependence on `L` is necessary.
 
 The same results in brickwork depth:
 
 * `GridDBrickworkDepth`, `GridDBrickworkDepthMeas`: brickwork of depth
   `T ≥ 156 D³ L + 194 D log(L^(2D)/ε) + 1022 D` (that is, `2D` times the window bound plus one) gives
   `τ(S), τ(S^rev) ≤ ε`, and measurable error `≤ ε`.
-* `GridDBrickworkDepthLower`: brickwork of depth `T < D (L − 1)`, in any order of layers, gives
-  `τ(S), τ(S^rev) ≥ 1 − q^{−2}`.
 
 Route (`Architectures/Grid/GridDProof.lean`): for `m = min(|A|, n − |A|)`, a matching of
 `≥ (1 − 2^(−1/D)) m^((D−1)/D)` boundary edges, one on each line of a single direction that meets both `A` and its

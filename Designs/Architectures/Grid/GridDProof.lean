@@ -198,7 +198,7 @@ theorem sigma_le (hD : 1 ≤ D) : sigmaF (L ^ D) (fD D) ≤ (D : ℝ) ^ 2 * L / 
         div_le_div_of_nonneg_left (by positivity) (by positivity) (by linarith)
     _ = (D : ℝ) ^ 2 * L / Real.log 2 := by field_simp
 
-/-! ## Assembly -/
+/-! ## The lightcone bound -/
 
 /-- The digit sum changes by at most one along a grid edge. -/
 theorem adjF_pot {f g : Fin D → Fin L} (h : adjF f g) :

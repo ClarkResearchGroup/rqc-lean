@@ -4,8 +4,8 @@ import Misc.Architectures.Grid.GridStatement
 /-!
 # Strong additive-error 2-designs on the two-dimensional grid: statements
 
-This file imports only Mathlib (through Statement files of `StrongDesign` and `Architectures/Grid/GridStatement.lean`)
-and is an audit surface; the proofs are in `Architectures/Grid/StrongProof.lean`.
+This file imports only Mathlib (through Statement files of `StrongDesign` and
+`Misc/Architectures/Grid/GridStatement.lean`); the proofs are in `Misc/Architectures/Grid/StrongProof.lean`.
 
 ## Main statements
 

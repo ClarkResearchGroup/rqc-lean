@@ -68,7 +68,7 @@ theorem annVoter_pow_add_apply_sum (q : ℕ) (w : Edge n → ℝ) (a b : ℕ) (V
   rw [Finset.sum_comm]
   exact Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ => by ring
 
-/-! ## `ᾱ` does not increase in time -/
+/-! ## Row sums of powers -/
 
 theorem annVoter_pow_row_sum (hw1 : ∑ e, w e = 1) (T : ℕ) (V : Finset (Fin n)) :
     ∑ D, (annVoter q w ^ T) V D = 1 := by

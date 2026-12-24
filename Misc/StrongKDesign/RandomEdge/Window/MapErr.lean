@@ -4,13 +4,16 @@ import RqcLean.Entropy.DPI
 import Misc.StrongKDesign.RandomEdge.Window.Defs
 
 /-!
-# Error calculus for mixtures of circuits (row X1 and the positivity part of row X2) (part not on the main line)
+# Error calculus for mixtures of circuits (row X1) (part not on the main line)
 
 Split off from `Designs/Lift/StrongKDesign/RandomEdge/Window/MapErr.lean`, which keeps what the main line uses.
 
 ## Main results
 
-* `WinErr.add`, `WinErr.sum`, `WinErr.smul`, `WinErr.mul_left`, `WinErr.mul_right`, `WinErr.pow`, `win_err_le_one`;
+* `WinErr.add`, `WinErr.sum`, `WinErr.smul`, `WinErr.mul_left`, `WinErr.mul_right`, `WinErr.pow`, `win_err_le_one`.
+* `winErr_of_aFwdLe`: for a probability vector `w`, a forward `k`-error of `iidLawW n q w T` (`AFwdLe`) bounds the error of
+  `winAvg w ^ T` against the global twirl. It needs `IsProbW w`: without it the traces of the two outputs differ, and the
+  half norm of `AFwdLe` only gives `2 ε`.
 -/
 
 open Matrix
@@ -23,14 +26,6 @@ namespace StrongKDesign
 open StrongDesign
 
 variable {n q k : ℕ}
-
-section Pos
-
-variable {p p' : ℕ} {α : Type} [Fintype α] [DecidableEq α] {a : WinAlg n} {c : ℝ}
-
-local notation "SecM" => Matrix (PReg n q p p' × α) (PReg n q p p' × α) ℂ
-
-end Pos
 
 section Scale
 

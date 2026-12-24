@@ -10,7 +10,8 @@ Split off from `Designs/K2/StrongDesign/RandomEdge/Restart.lean`, which keeps wh
 
 Paper proof: `Notes/13_12_tree_upper_bound.tex`, Section 2, Lemma 1 (monotone coupling) and Lemma 2 (restart).
 
-The gate `Coins.step V e β` is monotone in `V` for a fixed edge and coin, so the annealed voter `annVoter q w`
+The gate `Coins.step V e β` is monotone in `V` for a fixed edge and coin (`Coins.step_mono`,
+`Designs/K2/StrongDesign/RandomEdge/Restart.lean`), so the annealed voter `annVoter q w`
 preserves monotone functions of the set. In particular the probability of having reached `Finset.univ` after `T`
 steps is monotone in the starting set. If from every single site the chain fills the whole system within `τ` steps
 with probability at least `c`, then from every non-absorbed set it is absorbed within `τ` steps with probability at
@@ -18,7 +19,6 @@ least `c`, and restarting every `τ` steps gives `ᾱ_V(k τ) ≤ (1 − c)^k`.
 
 ## Main results (namespace `StrongDesign`)
 
-* `Coins.step_mono`: `V ⊆ V' → Coins.step V e β ⊆ Coins.step V' e β`.
 * `annVoter_apply_sum_mono`, `annVoter_pow_apply_sum_mono`: for `w ≥ 0` and `F` monotone, `V ↦ ∑_D P(V, D) F(D)` is
   monotone, for `P = annVoter q w` and its powers; `annVoter_pow_univ_mono`: `P^T(V, univ) ≤ P^T(V', univ)` for
   `V ⊆ V'`.

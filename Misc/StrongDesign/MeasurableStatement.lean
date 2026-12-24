@@ -6,7 +6,7 @@ import StrongDesign.RandomEdge.StrongStatement
 import Misc.StrongDesign.RandomEdge.StrongStatement
 
 /-!
-# Measurable error of strong 2-designs from i.i.d. edges of a bounded-degree graph: statement
+# Superseded strong 2-designs in measurable error: statements
 
 This file imports only Mathlib (through the Statement files of `StrongDesign`). It holds the part of
 `SecondMoment/StrongDesign/MeasurableStatement.lean` that was superseded, together with
@@ -17,6 +17,9 @@ This file imports only Mathlib (through the Statement files of `StrongDesign`). 
 
 * `StrongDesignRandomEdgeDegMeas`: the hypotheses of `StrongDesignRandomEdgeDeg` give measurable error `≤ ε`
   (`annMeasErr`) for every two-query comb.
+* `StrongDesignRandomEdgeMeas`, `StrongDesignTheoremMeas`: the hypotheses of `StrongDesignRandomEdge`
+  (`Misc/StrongDesign/RandomEdge/StrongStatement.lean`) and `StrongDesignTheorem`
+  (`Misc/StrongDesign/StrongStatement.lean`) give measurable error `≤ ε`.
 -/
 
 open Matrix MeasureTheory
@@ -50,8 +53,6 @@ def StrongDesignRandomEdgeMeas : Prop :=
     0 < ε → ε ≤ 1 → ∀ T : ℕ, randMixedTime n q chat ε ≤ T → randSameTime n q chat ε ≤ T →
     ∀ (Q₁ Q₂ : Query) (α κ Ω : Type) [Fintype α] [DecidableEq α] [Fintype κ] [DecidableEq κ] [Fintype Ω]
       (c : Comb n q α κ Ω), annMeasErr w T Q₁ Q₂ c ≤ ε
-
-/-! ## Strong designs in measurable error -/
 
 /-- `StrongDesignTheorem` in measurable error. -/
 def StrongDesignTheoremMeas : Prop :=

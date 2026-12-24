@@ -8,8 +8,8 @@ Split off from `Designs/K2/StrongDesign/RandomEdge/Statement.lean`, which keeps 
 
 ## Main results
 
-* `LemmaBa` (`λ = 1`): the sparsest cut `ĉ` gives `κ = ĉ (n + m₀)/(1 + m₀)`; `LemmaBb`: `κ = (w_min/Ω) min(1, λ/(m₀+1))`,
-  `w_min` a lower bound on the weights of the unordered edges of `G`.
+* `LemmaBa` (`λ = 1`): the sparsest cut `ĉ` gives `κ = ĉ (n + m₀)/(1 + m₀)` (`kappaA`). `LemmaBb` is in
+  `Designs/K2/StrongDesign/RandomEdge/Statement.lean`.
 * `TheoremUTau` (maximum degree `Δ`, `Δ − 1 < λ < q²`) and `TheoremUSparsestTau` (`λ = 1`): the advantage of every
   mixed-type experiment is at most `ε` once `T` exceeds an explicit threshold.
 * `TheoremU`: for `w` supported on the edges of a connected `G`, `1 ≤ λ < q²`, `Ω ≥ volW o` for every `o`, and `κ`

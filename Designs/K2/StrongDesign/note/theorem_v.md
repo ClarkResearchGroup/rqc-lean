@@ -3,7 +3,7 @@
 Excerpt (Sections 4, 4b, 4c) of the unified Lyapunov-bound note (Sections 1–3 and 5–6 not included here; Section 1–2
 notation is that of `unified.md`: `λ, γ, m₀, c, k_o, M_o, D_o, Ω_o, P_o, F, (F1)–(F3), Lemma A`). Not independently checked; every
 step was checked exhaustively on small cases (cf. Section 6 of `unified.md`). Lean statements:
-`TheoremVStatement.lean`.
+`TheoremVStatement.lean` (averaged form) and `Misc/StrongDesign/TheoremVStatement.lean` (fixed blocks, random matchings).
 
 ## 4. Fixed schedules: windows on a bounded-growth graph
 

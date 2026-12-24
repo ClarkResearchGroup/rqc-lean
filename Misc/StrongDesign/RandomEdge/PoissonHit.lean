@@ -6,7 +6,7 @@ import Misc.StrongDesign.RandomEdge.Restart
 # Strong 2-designs from a hitting time in continuous time, directly
 
 If from every site every other site is active at the Poisson time `Λ` with probability at least `c`, then the
-contraction of `StrongDesign/RandomEdge/Hit.lean` holds for this average, and absorption is monotone in the number of gates:
+contraction of `Misc/StrongDesign/RandomEdge/Hit.lean` holds for this average, and absorption is monotone in the number of gates:
 `annAdvantage_le_of_poisson_hit`. The main line passes to a fixed number of gates and applies the influence criterion
 instead (`StrongDesign/Core/RandomEdgeHit.lean`); the constants here are better.
 -/

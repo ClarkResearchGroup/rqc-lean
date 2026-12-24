@@ -1,16 +1,19 @@
 import StrongDesign.TheoremVStatement
 
 /-!
-# Theorem V, Lemma C(c): the mean wall cost of a random perfect-matching layer
+# The wall cost of a matching layer
 
 A layer of pairwise disjoint gates has `minConf = ` the number of gates that straddle `A` (exactly one endpoint in
-`A`), in either orientation. Averaging the number of straddling gates of `matchLayer perm` over all permutations
-gives exactly `|A|(n − |A|)/(n − 1)`.
+`A`), in either orientation. For a fixed gate of `matchLayer perm`, the number of permutations for which it straddles `A`
+is computed exactly. `Architectures/Matchings/Complete/RandomMatchings.lean` deduces that the mean wall cost is at least
+`|A|(n − |A|)/n` for every `n ≥ 2`. For even `n` the exact mean `|A|(n − |A|)/(n − 1)` (`sum_wallCost_matchLayer`) and
+Lemma C(c) of Theorem V (`matchingLayerMean`) are in `Misc/Architectures/Matchings/MatchingLayer.lean`.
 
 ## Main results
 
 * `minConf_eq_cnt`: for pairwise disjoint gates, `minConf B V` is the number of gates straddling `V`.
 * `wallCost_matchLayer_le_card`: `wallCost (matchLayer perm) A ≤ A.card`.
+* `straddle_card`: for `a ≠ b`, `n(n − 1) · #{σ : exactly one of σ a, σ b is in A} = 2 |A|(n − |A|) n!`.
 -/
 
 open Finset

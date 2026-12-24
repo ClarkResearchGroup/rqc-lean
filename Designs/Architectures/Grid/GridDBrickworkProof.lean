@@ -11,12 +11,6 @@ import Architectures.Grid.GridDProof
 
 noncomputable section
 
-namespace StrongDesign.GridDBrick
-
-variable {L D : ℕ}
-
-end StrongDesign.GridDBrick
-
 namespace StrongDesign
 
 open GridDBrick

@@ -1,7 +1,7 @@
 import StrongDesign.RandomEdge.Statement
 
 /-!
-# Strong 2-designs from gates on independently sampled edges: statement
+# Gates on independently sampled edges: thresholds for two queries of the same type (definitions)
 
 This file imports only Mathlib (through the other Statement files of `StrongDesign`) and is an audit surface.
 

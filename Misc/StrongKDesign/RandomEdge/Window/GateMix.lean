@@ -16,10 +16,10 @@ Notation of `StrongKDesign/RandomEdge/Window/Defs.lean`. The basic facts on `Gat
 
 ## Main results
 
-* X2: a mixture maps states to states (`GateMix.mem_stateSet`, `GateMix.posDef`), is absorbed by the global twirl
-  (`GateMix.haarCE_ev`, `GateMix.ev_haarCE`), does not increase `D(·‖E·)` (`GateMix.Drel_haarCE_le`), commutes with
-  multiplication by commutant elements (`GateMix.mul_ev`, `GateMix.ev_mul`, `GateMix.pinch`) and with the transport to a
-  lower sector (`GateMix.polarIso`);
+* X2: a mixture is absorbed by the global twirl (`GateMix.ev_haarCE`, `GateMix.winE_mul`) and does not increase `D(·‖E·)`
+  (`GateMix.Drel_haarCE_le`). The other invariances (`GateMix.mem_stateSet`, `GateMix.posDef`, `GateMix.haarCE_ev`,
+  `GateMix.mul_ev`, `GateMix.ev_mul`, `GateMix.pinch`, `GateMix.polarIso`) are in
+  `Designs/Lift/StrongKDesign/RandomEdge/Window/GateMix.lean`;
 * X3: for `w = (1 − b) v + b u`: quiet runs (`win_quiet_split`), first crossing (`win_first_cross`), exactly one crossing
   (`win_oneCross_split`), absorption of inner gates by `P = winP A` (`win_P_P`, `win_P_inner`, `win_inner_P`), and the
   ideal seed `(P O)^j P = c^j (P U)^j P` (`win_seed_eq`);

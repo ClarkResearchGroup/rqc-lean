@@ -3,17 +3,18 @@ import StrongDesign.StrongAssembly
 import StrongDesign.Theorem3bRun
 
 /-!
-# The wall profile: pathwise conflicts and elementary properties
+# Wall cost: pathwise conflicts and elementary properties
 
-`minConf B A` is the least number of conflicts along a voter path through `B` from `A`. This module shows that every
-conflict-indexed run makes at least that many conflicts, that some run makes exactly that many, and that the wall
-profile is monotone, `≥ 1` for windows, and bounded by the wall cost of every block.
+`minConf B A` is the least number of conflicts along a voter path through `B` from `A`. This module shows that some
+conflict-indexed run makes exactly that many conflicts, and that `minConf` and `wallCost` are `≥ 1` for windows at
+non-absorbed sets. That every run makes at least that many conflicts (`minConf_le_runC`) is in
+`Misc/StrongDesign/WallBasic.lean`; the lemmas on the wall profile are in `Misc/Sharpenings/Wall.lean`.
 
 ## Main results
 
 * `exists_runC_eq_minConf`: some `ξ` attains `minConf B A`.
 * `card_le_two_mul_minConf`: a matching of conflicts at `A` in `B` has at most `2 · minConf B A` gates.
-* `wallProfile_pos`, `wallProfile_mono`, `wallProfile_le_wallCost`, `wallCost_reverse`.
+* `minConf_pos`, `wallCost_pos`, `wallCost_reverse`, `wallCost_le_minConf`.
 -/
 
 open Finset StrongDesign.Coins StrongDesign.Thm3b

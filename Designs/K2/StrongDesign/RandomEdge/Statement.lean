@@ -17,6 +17,12 @@ An unordered edge `{x, y}` has weight `w(x, y) + w(y, x)`.
 
 * `AnnealedReduction`: every mixed-type experiment (one forward and one backward query) has advantage at most
   `∑_y abarFrom q w T {y}` against the i.i.d. ensemble (Theorems 1 and 2, averaged).
+* `LemmaBb`: `κ = (w_min/Ω) min(1, λ/(m₀ + 1))` is a lower bound for the isoperimetric ratio (`KappaBound`), for `w`
+  supported on the edges of a connected `G`, `1 ≤ λ < q²`, `Ω ≥ volW o` for every `o`, and `w_min` a lower bound on the
+  weights of the unordered edges of `G`.
+
+Theorem U, Lemma B(a) and the explicit forms (`TheoremU`, `LemmaBa`, `TheoremUTau`, `TheoremUSparsestTau`) are stated in
+`Misc/StrongDesign/RandomEdge/Statement.lean`.
 
 Propositions R1, R4 and K1 of the note (`PropR1`, `PropR4`, `CompleteK1`, `CompleteK1Tau`; superseded) are stated in
 `Misc/StrongDesign/RandomEdgeStatement.lean`.
