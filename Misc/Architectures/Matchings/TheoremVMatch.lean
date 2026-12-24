@@ -1,5 +1,8 @@
 import StrongDesign.TheoremVCor
 import Architectures.Matchings.MatchingLayer
+import Misc.Architectures.Matchings.MatchingLayer
+import Misc.StrongDesign.TheoremVCor
+import Misc.StrongDesign.TheoremVStatement
 
 /-!
 # Random perfect-matching layers

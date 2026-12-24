@@ -2,30 +2,21 @@ import BlockEquilibration.RandomEdge.Depth
 import StrongDesign.RandomEdge.Same
 import StrongDesign.RandomEdge.StrongStatement
 import StrongDesign.RandomEdge.TheoremU
-import StrongDesign.RandomEdge.Proof
+import StrongDesign.RandomEdge.LemmaBb
 
 /-!
-# Strong 2-designs from gates on independently sampled edges: proof
+# Same-type thresholds for independently sampled edges, from a cut constant
 
-Proves `strongDesignRandomEdge : StrongDesignRandomEdge` (`RandomStrongStatement.lean`).
-
-* Mixed types: `theoremUSparsestTau`, whose threshold is at most `randMixedTime`
-  (`sparsestTau_le_randMixedTime`; `c κ ≥ ĉ n ((q² − 1)/(3q² + 1))²` at `λ = 1`).
-* Same types: `annAdvantage_same_le` (`RandomSame.lean`) with `δ = ε/2` from Theorem R in depth form
-  (`BlockEquilibration.theoremRDepth`, `c_G = ĉ (n − 1)`, `isCutBound_gateW`), whose threshold is at most
-  `randSameTime` (`theoremR_threshold_le`, using `3.44 A_q (q + 1)/(q − 1) ≤ 35`), and the weight of the schedules
-  that leave a site untouched, `∑_v (1 − w(∂{v}))^T ≤ n e^{−ĉ (n − 1) T} ≤ ε/2` (`sum_offSite_pow_le`).
-
-The cut-constant versions below serve `strongDesignRandomEdgeVol` (`ProofRandomEdgeVol.lean`), which uses the cut
-constant `c_G = w_min` for same types: on a connected graph every non-absorbed set is crossed by an edge, whose two
-orientations carry weight `≥ w_min` (`wmin_le_cutW`).
+These bounds serve `strongDesignRandomEdgeVol` (`RandomEdge/ProofVol.lean`), which uses the cut constant `c_G = w_min` for
+two queries of the same type: on a connected graph every non-absorbed set is crossed by an edge, whose two orientations
+carry weight `≥ w_min`. The version with a sparsest-cut constant (`strongDesignRandomEdge`) is in
+`Misc/StrongDesign/RandomEdge/ProofStrong.lean`.
 
 ## Main results
 
-* `sparsestTau_le_randMixedTime`, `isCutBound_gateW`, `theoremR_threshold_le`, `sum_offSite_pow_le`, and their
-  versions for a cut constant `c_G`: `isCutBound_gateW_of_le`, `theoremR_threshold_le_cut`, `sum_offSite_pow_le_cut`;
-* `wmin_le_cutW`;
-* `strongDesignRandomEdge : StrongDesignRandomEdge`.
+* `wmin_le_cutW`: every non-absorbed set has cut weight at least `w_min`.
+* `theoremR_threshold_le_cut`, `sum_offSite_pow_le_cut`: the threshold of Theorem R, and the weight of the schedules that
+  leave a site untouched, for a cut constant `c_G`.
 -/
 
 open Finset
@@ -36,51 +27,6 @@ namespace StrongDesign
 
 variable {n q : ℕ}
 
-/-! ## Mixed types -/
-
-/-- The threshold of Theorem U at `λ = 1` is at most `randMixedTime`. -/
-theorem sparsestTau_le_randMixedTime (hq : 2 ≤ q) (hn : 2 ≤ n) {chat ε : ℝ} (hchat : 0 < chat) (hε : 0 < ε)
-    (hε1 : ε ≤ 1) :
-    (2 * Real.log n + Real.log (n / ε)) / (cU q 1 * kappaA n q chat) ≤ randMixedTime n q chat ε := by
-  obtain ⟨y, hy⟩ : ∃ y, y = (q : ℝ) ^ 2 := ⟨_, rfl⟩
-  have hy4 : (4 : ℝ) ≤ y := by
-    have : (2 : ℝ) ≤ q := by exact_mod_cast hq
-    rw [hy]; nlinarith
-  have hy1 : 0 < y - 1 := by linarith
-  have hy3 : 0 < 3 * y + 1 := by linarith
-  have hnR : (2 : ℝ) ≤ n := by exact_mod_cast hn
-  have hn0 : (0 : ℝ) < n := by linarith
-  have hγ : gamU q 1 = (y - 1) / (y + 1) := by unfold gamU; rw [← hy]
-  have hc : cU q 1 = (y - 1) / (3 * y + 1) := by
-    unfold cU; rw [hγ]; field_simp; ring
-  have hk : kappaA n q chat = chat * (n * (y - 1) + 2 * (y + 1)) / (3 * y + 1) := by
-    unfold kappaA m0U; rw [hγ]; field_simp; ring
-  have hN : 2 * Real.log n + Real.log (n / ε) = 3 * Real.log n + Real.log (1 / ε) := by
-    rw [Real.log_div hn0.ne' hε.ne', one_div, Real.log_inv]; ring
-  have hN0 : 0 ≤ 3 * Real.log n + Real.log (1 / ε) := by
-    have := Real.log_nonneg (by linarith : (1 : ℝ) ≤ n)
-    have := Real.log_nonneg (by rw [le_div_iff₀ hε]; linarith : (1 : ℝ) ≤ 1 / ε)
-    linarith
-  have hD0 : 0 < chat * n * ((y - 1) / (3 * y + 1)) ^ 2 :=
-    mul_pos (mul_pos hchat hn0) (pow_pos (div_pos hy1 hy3) 2)
-  have hD : chat * n * ((y - 1) / (3 * y + 1)) ^ 2 ≤ cU q 1 * kappaA n q chat := by
-    rw [hc, hk]
-    have e : (y - 1) / (3 * y + 1) * (chat * (n * (y - 1) + 2 * (y + 1)) / (3 * y + 1)) =
-        chat * n * ((y - 1) / (3 * y + 1)) ^ 2 + 2 * chat * (y - 1) * (y + 1) / (3 * y + 1) ^ 2 := by
-      field_simp
-    rw [e]
-    have : 0 ≤ 2 * chat * (y - 1) * (y + 1) / (3 * y + 1) ^ 2 := by
-      have := hchat.le; have := hy1.le; positivity
-    linarith
-  rw [hN]
-  calc (3 * Real.log n + Real.log (1 / ε)) / (cU q 1 * kappaA n q chat)
-      ≤ (3 * Real.log n + Real.log (1 / ε)) / (chat * n * ((y - 1) / (3 * y + 1)) ^ 2) :=
-        div_le_div_of_nonneg_left hN0 hD0 hD
-    _ = randMixedTime n q chat ε := by
-        unfold randMixedTime
-        rw [← hy]
-        field_simp
-
 /-! ## Same types -/
 
 theorem not_absorbed_singleton (hn : 2 ≤ n) (v : Fin n) : ¬ Absorbed ({v} : Finset (Fin n)) := by
@@ -89,30 +35,6 @@ theorem not_absorbed_singleton (hn : 2 ≤ n) (v : Fin n) : ¬ Absorbed ({v} : F
   · have := congrArg Finset.card h
     simp at this
     omega
-
-/-- `c_G = ĉ (n − 1)` bounds every cut of `w` moved to gates. -/
-theorem isCutBound_gateW (hn : 2 ≤ n) (w : Edge n → ℝ) (hw : ∀ e, 0 ≤ w e) (hw1 : ∑ e, w e = 1) {chat : ℝ}
-    (hchat : 0 ≤ chat)
-    (hcut : ∀ A : Finset (Fin n), ¬ Absorbed A → chat * (A.card * (n - A.card : ℝ)) ≤ cutW w A) :
-    BlockEquilibration.IsCutBound (gateW w) (chat * ((n : ℝ) - 1)) := by
-  have hnR : (2 : ℝ) ≤ n := by exact_mod_cast hn
-  refine ⟨fun g => hw _, ?_, mul_nonneg hchat (by linarith), fun A hA hAu => ?_⟩
-  · rw [← hw1]
-    exact Equiv.sum_comp toGateEquiv.symm w
-  · rw [cutWeight_gateW]
-    have hab : ¬ Absorbed A := by
-      rintro (h | h)
-      · exact hA.ne_empty h
-      · exact hAu h
-    refine le_trans ?_ (hcut A hab)
-    have h1 : (1 : ℝ) ≤ A.card := by exact_mod_cast hA.card_pos
-    have h2 : (A.card : ℝ) + 1 ≤ n := by
-      have hlt : A.card < n := by
-        have := Finset.card_lt_card (Finset.ssubset_univ_iff.2 hAu)
-        simpa using this
-      exact_mod_cast hlt
-    have : (n : ℝ) - 1 ≤ A.card * (n - A.card) := by nlinarith
-    exact mul_le_mul_of_nonneg_left this hchat
 
 /-- A cut constant `c_G ≤ w(∂A)` of `w` bounds every cut of `w` moved to gates. -/
 theorem isCutBound_gateW_of_le (w : Edge n → ℝ) (hw : ∀ e, 0 ≤ w e) (hw1 : ∑ e, w e = 1) {cG : ℝ} (hcG : 0 ≤ cG)
@@ -205,20 +127,6 @@ theorem theoremR_threshold_le_cut (hq : 2 ≤ q) (hn : 2 ≤ n) {cG ε : ℝ} (h
         mul_le_mul_of_nonneg_left (Real.log_le_log hZ0 hZ) (div_nonneg (by positivity) hc.le)
     _ = randSameTimeCut n q cG ε := by unfold randSameTimeCut; ring
 
-/-- `randSameTime n q ĉ ε = randSameTimeCut n q (ĉ (n − 1)) ε`. -/
-theorem randSameTimeCut_eq (n q : ℕ) (chat ε : ℝ) :
-    randSameTimeCut n q (chat * ((n : ℝ) - 1)) ε = randSameTime n q chat ε := by
-  unfold randSameTimeCut randSameTime; ring
-
-/-- The threshold of Theorem R at `ε/2`, with `c_G = ĉ (n − 1)`, is at most `randSameTime`. -/
-theorem theoremR_threshold_le (hq : 2 ≤ q) (hn : 2 ≤ n) {chat ε : ℝ} (hchat : 0 < chat) (hε : 0 < ε) :
-    2 / (BlockEquilibration.pPrime (q : ℝ) * (chat * ((n : ℝ) - 1))) *
-        Real.log (1.72 * BlockEquilibration.constA n (q : ℝ) * ((q : ℝ) + 1) * n / (((q : ℝ) - 1) * (ε / 2))) ≤
-      randSameTime n q chat ε := by
-  have hnR : (2 : ℝ) ≤ n := by exact_mod_cast hn
-  rw [← randSameTimeCut_eq]
-  exact theoremR_threshold_le_cut hq hn (mul_pos hchat (by linarith)) hε
-
 /-- The schedules that leave a site untouched: `∑_v (1 − w(∂{v}))^T ≤ ε/2` for `T ≥ randSameTimeCut`, when
 `c_G ≤ w(∂{v})` for every site. -/
 theorem sum_offSite_pow_le_cut (hq : 2 ≤ q) (hn : 2 ≤ n) (w : Edge n → ℝ) (hw : ∀ e, 0 ≤ w e)
@@ -259,44 +167,5 @@ theorem sum_offSite_pow_le_cut (hq : 2 ≤ q) (hn : 2 ≤ n) (w : Edge n → ℝ
       _ ≤ ε / (2 * n) := hexp
   calc ∑ v : Fin n, (1 - cutW w {v}) ^ T ≤ ∑ _v : Fin n, ε / (2 * n) := Finset.sum_le_sum fun v _ => hv v
     _ = ε / 2 := by simp; field_simp
-
-/-- The schedules that leave a site untouched: `∑_v (1 − w(∂{v}))^T ≤ ε/2` for `T ≥ randSameTime`. -/
-theorem sum_offSite_pow_le (hq : 2 ≤ q) (hn : 2 ≤ n) (w : Edge n → ℝ) (hw : ∀ e, 0 ≤ w e) (hw1 : ∑ e, w e = 1)
-    {chat ε : ℝ} (hchat : 0 < chat)
-    (hcut : ∀ A : Finset (Fin n), ¬ Absorbed A → chat * (A.card * (n - A.card : ℝ)) ≤ cutW w A)
-    (hε : 0 < ε) (hε1 : ε ≤ 1) {T : ℕ} (hT : randSameTime n q chat ε ≤ T) :
-    ∑ v : Fin n, (1 - cutW w {v}) ^ T ≤ ε / 2 := by
-  have hnR : (2 : ℝ) ≤ n := by exact_mod_cast hn
-  refine sum_offSite_pow_le_cut hq hn w hw hw1 (mul_pos hchat (by linarith)) (fun v => ?_) hε hε1
-    ((randSameTimeCut_eq n q chat ε).trans_le hT)
-  have := hcut {v} (not_absorbed_singleton hn v)
-  simpa using this
-
-/-! ## The theorem -/
-
-/-- Strong 2-design from i.i.d. edges: `T ≥ randMixedTime` and `T ≥ randSameTime` give advantage `≤ ε` for every
-two-query experiment. -/
-theorem strongDesignRandomEdge : StrongDesignRandomEdge := by
-  intro n q _ w chat ε hq hn hw0 hw1 hchat hcut hε hε1 T hTm hTs Q₁ Q₂ α _ _ x
-  by_cases hQ : Q₁.forward = Q₂.forward
-  · have hq' : (1 : ℝ) < q := by exact_mod_cast hq
-    have hnR : (2 : ℝ) ≤ n := by exact_mod_cast hn
-    have hcb := isCutBound_gateW hn w hw0 hw1 hchat.le hcut
-    have hK : ∀ σ τ, BlockEquilibration.parity σ = BlockEquilibration.parity τ →
-        (BlockEquilibration.avgKernel (q : ℝ) (gateW w) ^ T) σ τ ≤
-          (1 + ε / 2) * BlockEquilibration.sectorWeight (q : ℝ) τ := by
-      intro σ τ h
-      have hR := BlockEquilibration.theoremRDepth n (q : ℝ) (gateW w) (chat * ((n : ℝ) - 1)) (ε / 2) hn hq' hcb
-        (mul_pos hchat (by linarith)) (by positivity) (by linarith) T
-        ((theoremR_threshold_le hq hn hchat hε).trans hTs) σ τ h
-      have h1 := (abs_le.1 hR).2
-      have hs := BlockEquilibration.sectorWeight_pos hq' τ
-      rw [← div_le_iff₀ hs]
-      linarith
-    have := annAdvantage_same_le hq hn w hw0 hw1 T (by positivity) hK
-      (sum_offSite_pow_le hq hn w hw0 hw1 hchat hcut hε hε1 hTs) Q₁ Q₂ hQ x
-    linarith
-  · exact theoremUSparsestTau n q w chat ε hq hn hw0 hw1 hchat hcut hε hε1 T
-      ((sparsestTau_le_randMixedTime hq hn hchat hε hε1).trans hTm) Q₁ Q₂ hQ α x
 
 end StrongDesign

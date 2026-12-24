@@ -1,5 +1,9 @@
-import StrongDesign.Theorem3bBands
-import StrongDesign.Theorem3bTail
+import Misc.StrongDesign.Theorem3bBands
+import Misc.StrongDesign.Theorem3bTail
+import Misc.StrongDesign.Coins
+import Misc.StrongDesign.DepthStatement
+import Misc.StrongDesign.Theorem3a
+import Misc.StrongDesign.Theorem3bRun
 
 /-!
 # Theorem 3b, the pathwise part: on `Good` the run is absorbed (Steps 0, 2 and 5 of note §4)

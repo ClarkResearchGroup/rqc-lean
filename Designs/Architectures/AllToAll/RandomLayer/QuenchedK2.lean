@@ -12,7 +12,7 @@ schedule of a "good" set, and bounds the weight of the bad set under i.i.d. unif
   schedule by `∑_y α_y(S)` or `∑_y α_y(S^rev)`; averaging over schedules gives `∑_y ᾱ_y(T)`
   (`sum_schedWeight_alphaAt`), so Markov's inequality bounds the weight of schedules with `∑_y α_y > ε`.
 * **Same-type queries:** `sameTypeWindows`, from `R ≥ sameTypeCount n q ε` connected windows.
-* **Annealed voter bound for uniform pairs:** the proof of `theoremUSparsestTau` at `ĉ = 2/(n(n − 1))`
+* **Annealed voter bound for uniform pairs:** the proof of `theoremUSparsestTau` (`Misc/StrongDesign/RandomEdge/TheoremU.lean`) at `ĉ = 2/(n(n − 1))`
   (`cutW_uniform`), stopped before the averaging over experiments.
 
 ## Main results

@@ -1,10 +1,10 @@
 import StrongDesign.LightconeStatement
-import Architectures.Grid.GridStatement
+import Misc.Architectures.Grid.GridStatement
 
 /-!
 # Lightcone lower bound on the two-dimensional grid: statement
 
-This file imports only Mathlib (through Statement files) and is an audit surface; the proof is in
+This file imports only Mathlib (through Statement files); the proof is in
 `Architectures/Grid/LightconeProof.lean`.
 
 ## Main statements

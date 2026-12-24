@@ -3,7 +3,7 @@ import StrongDesign.RandomEdge.StrongStatement
 /-!
 # Statement: strong 2-designs from i.i.d. edges via a hitting time
 
-This file imports only Mathlib (through the other Statement files of `StrongDesign`) and is an audit surface. The
+This file imports only Mathlib (through the other Statement files of `StrongDesign`). The
 proof is in `StrongDesign/RandomEdge/Hit.lean`.
 
 Each of the `T` gates is Haar-random on an independent edge drawn from `w`. The hitting hypothesis concerns two sites at

@@ -11,7 +11,6 @@ profile is monotone, `≥ 1` for windows, and bounded by the wall cost of every 
 
 ## Main results
 
-* `minConf_le_runC`: `c + minConf B A ≤ (runC B (A, c) ξ).2`.
 * `exists_runC_eq_minConf`: some `ξ` attains `minConf B A`.
 * `card_le_two_mul_minConf`: a matching of conflicts at `A` in `B` has at most `2 · minConf B A` gates.
 * `wallProfile_pos`, `wallProfile_mono`, `wallProfile_le_wallCost`, `wallCost_reverse`.
@@ -24,25 +23,6 @@ noncomputable section
 namespace StrongDesign
 
 variable {n : ℕ}
-
-theorem minConf_le_runC (B : List (Edge n)) (A : Finset (Fin n)) (c : ℕ) (ξ : ℕ → Bool) :
-    c + minConf B A ≤ (runC B (A, c) ξ).2 := by
-  induction B generalizing A c with
-  | nil => simp [minConf]
-  | cons e B ih =>
-    rw [runC_cons]
-    by_cases h : IsConflict A e
-    · simp only [h, ↓reduceIte, minConf]
-      have := ih (step A e (ξ c)) (c + 1)
-      cases hx : ξ c
-      · simp only [hx, step_false h] at this ⊢
-        have := min_le_right (minConf B (insert e.1.1 (insert e.1.2 A))) (minConf B ((A.erase e.1.1).erase e.1.2))
-        omega
-      · simp only [hx, step_true h] at this ⊢
-        have := min_le_left (minConf B (insert e.1.1 (insert e.1.2 A))) (minConf B ((A.erase e.1.1).erase e.1.2))
-        omega
-    · simp only [h, ↓reduceIte, minConf]
-      exact ih A c
 
 theorem exists_runC_eq_minConf (B : List (Edge n)) (A : Finset (Fin n)) :
     ∃ ξ : ℕ → Bool, (runC B (A, 0) ξ).2 = minConf B A := by

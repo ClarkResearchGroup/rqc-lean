@@ -18,7 +18,7 @@ Most architectures form a relative-error weak 2-design in depth O(log n). Measur
 
 | Circuit | Strong 2-design after | Lean (`StrongDesign`) |
 |---|---|---|
-| D-dimensional brickwork | depth O(n^(1/D) + log(n/ε)); depth D(n^(1/D) − 1) is necessary | `gridDBrickworkDepthMeas`, `gridDBrickworkDepthLower` |
+| D-dimensional brickwork | depth O(n^(1/D) + log(n/ε)); depth D(n^(1/D) − 1) is necessary | `twoDesignBrickwork`, `gridDBrickworkDepthLower` |
 | Hypercube: independent blocks, each one layer per dimension in some order | O(log(n/ε)) blocks | `twoDesignHypercube` |
 | Any blocks that each connect all sites | O(n + log(n/ε)) blocks | `strongDesignUniversal` |
 | Random edges of any connected graph with E edges, edge expansion h and minimum cut c | 16 (E/h) (1 + log max(1, hn/(2c))) + 18 (E/c) log(2n/ε) gates | `twoDesignRandomEdges` |

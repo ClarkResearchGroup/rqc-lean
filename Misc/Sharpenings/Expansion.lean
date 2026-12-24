@@ -2,6 +2,8 @@ import Misc.Sharpenings.ExpansionStatement
 import Misc.Sharpenings.BlockFreeCross
 import StrongDesign.ProofMeasurable
 import StrongDesign.TheoremVCor
+import Misc.StrongDesign.TheoremV
+import Misc.StrongDesign.StrongAssembly
 
 /-!
 # Blocks with expansion: proofs

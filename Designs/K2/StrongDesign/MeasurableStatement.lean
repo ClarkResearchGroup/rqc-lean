@@ -30,9 +30,8 @@ on `advantage` of this project are bounds on the measurable error.
   `measErr ≤ ε` for all combs.
 * `AnnMeasurableReduction`: the same transfer (one direction) for the i.i.d.-edge ensemble of
   `RandomEdgeStatement.lean`.
-* `StrongDesignTheoremMeas`, `StrongDesignUniversalMeas`, `StrongDesignBoundedDegreeMeas`,
-  `StrongDesignRandomEdgeMeas`: the hypotheses of the strong-design theorems of `StrongStatement.lean` and
-  `RandomEdge/StrongStatement.lean` give measurable error `≤ ε` (`MeasErrLe`).
+* `StrongDesignUniversalMeas`, `StrongDesignBoundedDegreeMeas`: the
+  hypotheses of the strong-design theorems of `StrongStatement.lean` give measurable error `≤ ε` (`MeasErrLe`).
 -/
 
 open Matrix MeasureTheory
@@ -104,13 +103,6 @@ def AnnMeasurableReduction : Prop :=
 
 /-! ## Strong designs in measurable error -/
 
-/-- `StrongDesignTheorem` in measurable error. -/
-def StrongDesignTheoremMeas : Prop :=
-  ∀ (n q : ℕ) [NeZero q] (L R : ℕ) (S : Fin L → Edge n) (f : ℕ → ℝ) (ε : ℝ), 2 ≤ n → 2 ≤ q → 0 < ε → ε ≤ 1 →
-    AdmissibleF n f → HasWindows S R (fun B => IsWindow B ∧ MatchingBound n f B) →
-    54 * sigmaF n f + 97 * Real.log ((n : ℝ) ^ 2 / ε) + 510 ≤ R →
-    MeasErrLe (q := q) S ε
-
 /-- `StrongDesignUniversal` in measurable error. -/
 def StrongDesignUniversalMeas : Prop :=
   ∀ (n q : ℕ) [NeZero q] (L R : ℕ) (S : Fin L → Edge n) (ε : ℝ), 2 ≤ n → 2 ≤ q → 0 < ε → ε ≤ 1 →
@@ -127,14 +119,5 @@ def StrongDesignBoundedDegreeMeas : Prop :=
         rhoW q lam Δ (omegaDeg lam Δ) ≤ R →
     sameTypeCount n q ε ≤ R →
     MeasErrLe (q := q) S ε
-
-/-- `StrongDesignRandomEdge` in measurable error. -/
-def StrongDesignRandomEdgeMeas : Prop :=
-  ∀ (n q : ℕ) [NeZero q] (w : Edge n → ℝ) (chat ε : ℝ),
-    2 ≤ q → 2 ≤ n → (∀ e, 0 ≤ w e) → ∑ e, w e = 1 → 0 < chat →
-    (∀ A : Finset (Fin n), ¬ Absorbed A → chat * (A.card * (n - A.card : ℝ)) ≤ cutW w A) →
-    0 < ε → ε ≤ 1 → ∀ T : ℕ, randMixedTime n q chat ε ≤ T → randSameTime n q chat ε ≤ T →
-    ∀ (Q₁ Q₂ : Query) (α κ Ω : Type) [Fintype α] [DecidableEq α] [Fintype κ] [DecidableEq κ] [Fintype Ω]
-      (c : Comb n q α κ Ω), annMeasErr w T Q₁ Q₂ c ≤ ε
 
 end StrongDesign

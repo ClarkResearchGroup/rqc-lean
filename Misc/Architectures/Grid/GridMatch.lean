@@ -1,4 +1,6 @@
 import Architectures.Grid.GridIso
+import Misc.Architectures.Grid.GridIso
+import Misc.Architectures.Grid.GridStatement
 
 /-!
 # Matchings in the boundary of a grid set; `MatchingBound` for grid windows

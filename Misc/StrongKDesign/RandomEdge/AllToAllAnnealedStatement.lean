@@ -1,4 +1,5 @@
 import StrongKDesign.RandomEdge.AllToAllStatement
+import Misc.StrongDesign.RandomEdge.StrongStatement
 
 /-!
 # All-to-all random circuits, annealed constants: gate counts

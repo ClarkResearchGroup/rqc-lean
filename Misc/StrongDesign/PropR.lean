@@ -1,5 +1,7 @@
 import StrongDesign.RandomEdge.AnnealedLyap
 import Misc.StrongDesign.RandomEdgeStatement
+import Misc.StrongDesign.RandomEdge.AnnealedLyap
+import Misc.StrongDesign.DepthStatement
 
 /-!
 # Propositions R1 and R4: annealed bounds for independently sampled edges

@@ -1,5 +1,5 @@
 import StrongDesign.MeasurableStatement
-import Architectures.Grid.GridStatement
+import Misc.Architectures.Grid.GridStatement
 
 /-!
 # Strong additive-error 2-designs on the two-dimensional grid: statements

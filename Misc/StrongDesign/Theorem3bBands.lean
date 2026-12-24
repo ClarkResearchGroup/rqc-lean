@@ -1,4 +1,5 @@
 import StrongDesign.DepthStatement
+import Misc.StrongDesign.DepthStatement
 
 /-!
 # Band counting for Theorem 3b (Steps 3 and 4 of note §4)

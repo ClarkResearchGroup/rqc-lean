@@ -4,7 +4,7 @@ import StrongDesign.RandomEdge.VolStatement
 /-!
 # Strong 2-designs from i.i.d. edges under a volume bound: proofs
 
-Proves the Props of `RandomEdgeVolStatement.lean`. The proofs are those of `theoremUTau_of` (`TheoremU.lean`) and
+Proves the Props of `RandomEdgeVolStatement.lean`. The proofs are those of `theoremUTau_of` (`Misc/StrongDesign/RandomEdge/TheoremU.lean`) and
 `strongDesignRandomEdgeDeg` (`ProofRandomStrong.lean`) with the volume bound `Ω` as a hypothesis in place of
 `omegaDegree`.
 

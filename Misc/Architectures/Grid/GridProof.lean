@@ -1,6 +1,10 @@
-import Architectures.Grid.GridMatch
+import Misc.Architectures.Grid.GridMatch
 import StrongDesign.WindowLists
 import StrongDesign.Proof
+import Misc.Architectures.Grid.GridStatement
+import Misc.StrongDesign.DepthStatement
+import Misc.StrongDesign.Theorem3b
+import Misc.StrongDesign.WindowLists
 
 /-!
 # Explicit depth bound for two-dimensional brickwork: proof

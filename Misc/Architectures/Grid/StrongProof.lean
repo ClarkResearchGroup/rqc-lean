@@ -1,6 +1,8 @@
 import StrongDesign.ProofMeasurable
-import Architectures.Grid.GridProof
-import Architectures.Grid.StrongStatement
+import Misc.Architectures.Grid.GridProof
+import Misc.Architectures.Grid.StrongStatement
+import Misc.Architectures.Grid.GridStatement
+import Misc.StrongDesign.StrongAssembly
 
 /-!
 # Strong additive-error 2-designs on the two-dimensional grid: proofs

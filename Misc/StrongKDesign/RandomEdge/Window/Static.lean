@@ -3,6 +3,8 @@ import StrongKDesign.RandomEdge.Window.Bell
 import StrongKDesign.Tools.BellDefect.Defect
 import StrongKDesign.Tools.BellDefect.LocalCompare
 import StrongKDesign.Witness.IndepPath
+import Misc.StrongKDesign.RandomEdge.Window.Bell
+import Misc.StrongKDesign.RandomEdge.Window.Defs
 
 /-!
 # The static inequality for two parts joined by an edge

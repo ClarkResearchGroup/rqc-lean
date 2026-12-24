@@ -5,6 +5,7 @@ import Misc.StrongKDesign.RandomLayer.Product
 import Misc.StrongKDesign.RandomLayer.Window
 import StrongKDesign.MiddleArbFree
 import StrongKDesign.Middle.PathGapPos
+import Misc.StrongDesign.RandomEdge.StrongStatement
 
 /-!
 # Strong `k`-designs from all-to-all random circuits: assembly

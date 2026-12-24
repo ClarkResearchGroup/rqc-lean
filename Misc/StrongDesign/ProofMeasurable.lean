@@ -1,6 +1,15 @@
 import StrongDesign.ProofMeasurable
 import Misc.StrongDesign.MeasurableStatement
 import Misc.StrongDesign.ProofRandomStrong
+import RqcLean.Channel.Dilation
+import StrongDesign.MeasurableStatement
+import StrongDesign.RandomEdge.Same
+import StrongDesign.ProofStrong
+import StrongDesign.TheoremVCor
+import StrongDesign.RandomEdge.ProofStrong
+import Misc.StrongDesign.RandomEdge.ProofStrong
+import Misc.StrongDesign.RandomEdge.StrongStatement
+import Misc.StrongDesign.ProofStrong
 
 /-!
 # Strong 2-designs from i.i.d. edges of a bounded-degree graph in measurable error: proof
@@ -26,5 +35,18 @@ theorem strongDesignRandomEdgeDegMeas : StrongDesignRandomEdgeDegMeas := by
   intro n q _ G _ w Δ lam wmin ε h1 h2 h3 h4 h5 h6 h7 h8 h9 h10 h11 h12 T h13 h14 Q₁ Q₂ α κ Ω _ _ _ _ _ c
   exact annMeasErr_le_of_annAdvantage w T Q₁ Q₂
     (strongDesignRandomEdgeDeg n q G w Δ lam wmin ε h1 h2 h3 h4 h5 h6 h7 h8 h9 h10 h11 h12 T h13 h14 Q₁ Q₂) c
+
+/-! ## Strong designs in measurable error -/
+
+theorem strongDesignRandomEdgeMeas : StrongDesignRandomEdgeMeas := by
+  intro n q _ w chat ε h1 h2 h3 h4 h5 h6 h7 h8 T h9 h10 Q₁ Q₂ α κ Ω _ _ _ _ _ c
+  exact annMeasErr_le_of_annAdvantage w T Q₁ Q₂
+    (strongDesignRandomEdge n q w chat ε h1 h2 h3 h4 h5 h6 h7 h8 T h9 h10 Q₁ Q₂) c
+
+/-! ## Strong designs in measurable error -/
+
+theorem strongDesignTheoremMeas : StrongDesignTheoremMeas := by
+  intro n q _ L R S f ε h1 h2 h3 h4 h5 h6 h7
+  exact measErrLe_of_advantage (strongDesignTheorem n q L R S f ε h1 h2 h3 h4 h5 h6 h7)
 
 end StrongDesign

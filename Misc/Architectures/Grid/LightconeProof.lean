@@ -1,5 +1,6 @@
 import StrongDesign.LightconeProof
-import Architectures.Grid.LightconeStatement
+import Misc.Architectures.Grid.LightconeStatement
+import Misc.Architectures.Grid.GridStatement
 
 /-!
 # Lightcone lower bound on the two-dimensional grid: proof

@@ -3,7 +3,7 @@ import StrongDesign.RandomEdge.StrongStatement
 /-!
 # Statement: strong 2-designs from i.i.d. edges via a fill time
 
-This file imports only Mathlib (through the other Statement files of `StrongDesign`) and is an audit surface. The
+This file imports only Mathlib (through the other Statement files of `StrongDesign`). The
 proof is in `StrongDesign/RandomEdge/Restart.lean`; the paper proof is in `Notes/13_12_tree_upper_bound.tex`,
 Section 2 (Lemmas 1 and 2: monotone coupling and restart).
 

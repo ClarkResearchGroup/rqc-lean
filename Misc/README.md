@@ -34,6 +34,11 @@ result goes here; constants alone do not keep a result in the main line.
 | `Architectures/Sweeps/MatchingProfile*` | Sweeps counted by the matching profile weight `W_G` (`matchingProfileK2`, `matchingProfileSweepK`) | `profileK2` uses edge boundaries |
 | `Architectures/Tree/DesignSharp*` | `strongDesignTreeSharp`: `strongDesignTree` with `5/2` in place of `20/3` | Better constant, proved outside the core criteria |
 | `StrongDesign/RandomEdge/PoissonHit` | `annAdvantage_le_of_poisson_hit`: a hitting time in continuous time gives a strong 2-design directly | The main line uses a fixed number of gates and the influence criterion |
+| `StrongDesign/{Theorem3a, Theorem3b*, Coins, StrongAssembly, WindowLists}`, `StrongDesign/DepthStatement` | Depth bounds from cut sizes (`theorem3a`, `theorem3b`, `corollary3b`, `strongDesignTheorem`) | The core criteria (`blockCriterion`, `wallBlocks`) cover them up to constants |
+| `StrongDesign/{TheoremV*, WallProof}`, `Architectures/Matchings/{MatchingLayer, TheoremVMatch}` | Older block theorem for fixed blocks (`theoremV`), random perfect matchings (`randomMatchings`), the wall version of Theorem 3b | `blockCriterion`, `twoDesignMatchings` |
+| `StrongDesign/RandomEdge/{Hit, Restart}*`, `.../FillStatement` | Random edges from a hitting time or a fill time (`strongDesignRandomEdgeHit`, `strongDesignRandomEdgeFill`) | `influenceBlocks` and `annAdvantage_le_of_hit` (`StrongDesign/Core/`) |
+| `StrongDesign/RandomEdge/{TheoremU, Statement, StrongStatement, ProofStrong, Proof}`, `StrongKDesign/RandomEdge/Exp/IidK2W` | Random edges from the sparsest cut (`theoremU`, `strongDesignRandomEdge`, `k2_iidLawW`) | `twoDesignRandomEdges` |
+| `Architectures/Grid/` | Two-dimensional grid (`strongDesignGrid`, `gridBrickwork`, `lightconeGrid`); brickwork in `D` dimensions with larger constants (`gridDBrickwork`, `gridDBrickworkDepthMeas`) | `twoDesignBrickwork`, `gridDLightcone` |
 | `StrongDesign/Theorem4*` | Strong 2-design depth for g-windows (`StrongDesign.theorem4`) | Beaten by `TheoremW` / `StrongDesignBoundedDegree`.  |
 | `StrongKDesign/LargeQ{Proof,Arith}` | Strong k-designs for q ≥ 8k(k−1), forward-only or backward-only queries | Assumes an unproved relative-design hypothesis (`LargeQSandwich`) |
 | `StrongKDesign/RandomLayer/` | All-to-all strong k-design, first route (`allToAllKDesignGap`, depth ~ n log³n · Λ²) | Beaten by `randomEdgeAllToAll` (n log(n/ε)) |
@@ -55,7 +60,5 @@ Where only part of a main-line file was superseded, the file here has the same p
 
 ## Superseded or conditional results still in the main line
 
-- The 2D grid theorems of `Designs/Architectures/Grid/GridStatement.lean` (the `D`-dimensional ones give the same order at `D = 2`), and `Corollary3b`
-  of `Designs/K2/StrongDesign/DepthStatement.lean` (`WallTheorem` in `Misc/Sharpenings/` contains it). Later proofs use their files.
 - `LargeQTheorem` and `LargeQTradeoff` are stated in `Designs/Lift/StrongKDesign/LargeQStatement.lean` and proved here, because they
   assume `LargeQSandwich`.

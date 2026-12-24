@@ -1,4 +1,6 @@
 import StrongDesign.RandomEdge.Local.Poisson
+import Misc.StrongDesign.RandomEdge.Hit
+import Misc.StrongDesign.RandomEdge.Restart
 
 /-!
 # Strong 2-designs from a hitting time in continuous time, directly

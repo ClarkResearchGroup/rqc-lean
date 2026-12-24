@@ -1,5 +1,6 @@
 import StrongDesign.RandomEdge.ProofStrong
 import Misc.StrongDesign.RandomStrongStatement
+import Misc.StrongDesign.RandomEdge.Proof
 
 /-!
 # Strong 2-designs from i.i.d. edges of a bounded-degree graph: proof
