@@ -9,16 +9,21 @@
 \newcommand{\E}{\mathbb{E}}
 \renewcommand{\P}{\mathbb{P}}
 
-\title{Higher moments of random circuits: Brauer levels\\ theorems formalized in \texttt{rqc-lean}}
+\title{Higher moments of random circuits: Brauer levels and spectral gaps\\ theorems formalized in \texttt{rqc-lean}}
 \date{}
 
 \begin{document}
 \maketitle
 
-Each statement paraphrases Lean propositions stated in the Statement files of the \texttt{BrauerLevels} library
-(paths relative to \texttt{HigherMoment/BrauerLevels/}). All proofs print only
-\texttt{[propext, Classical.choice, Quot.sound]} under \texttt{\#print axioms}. The local dimensions $q_x$ are
-integers throughout; the note's extension to real $q$ is not formalized.
+Each statement paraphrases Lean propositions stated in the Statement files of the \texttt{BrauerLevels} and
+\texttt{PathGap} libraries. All proofs print only
+\texttt{[propext, Classical.choice, Quot.sound]} under \texttt{\#print axioms}. The local dimensions are
+integers throughout.
+
+\section{Brauer levels}
+
+Lean paths in this section are relative to \texttt{HigherMoment/BrauerLevels/}. The extension to real $q$ is not
+formalized.
 
 % Fragment: BrauerLevels (HigherMoment/BrauerLevels). Uses environments theorem, definition.
 % Lean paths are relative to HigherMoment/BrauerLevels/. Namespace BrauerLevels.
@@ -135,5 +140,73 @@ $R$ is \texttt{coderanged N t}, $\beta_c$ is \texttt{stratDual q t c}.
 % - The Lean Statement does NOT state that Phi (e.g. a brickwork moment operator) is triangular w.r.t. the Y_pi grading;
 %   Thm 4.1 only gives the basis and its covariance. The relation to Phi is via Lemma Padm (ConfigPadm) and Prop split, not included here.
 % - Real (non-integer) q is not formalised; q_x are natural numbers.
+
+\section{The spectral gap of one-dimensional random circuits}
+\sloppy
+
+Lean paths in this section are relative to \texttt{HigherMoment/PathGap/}; the namespace is \texttt{PathGap}.
+
+\begin{definition}[Path Hamiltonian and brickwork layers]
+Let $n\ge 2$ qudits of dimension $q$ sit on the open path $0,1,\dots,n-1$, and let $t\ge1$. The operators on
+$((\mathbb C^q)^{\otimes n})^{\otimes t}$ carry the Hilbert--Schmidt inner product
+$\langle X,Y\rangle=\tr(X^\dagger Y)$. For an edge $(i,i+1)$ let
+\[
+E_i(X)=\int u^{\otimes t}X\,(u^{\otimes t})^\dagger\,du,\qquad
+G(X)=\int U^{\otimes t}X\,(U^{\otimes t})^\dagger\,dU,
+\]
+where $u$ is a Haar unitary on the sites $i,i+1$ (acting as the identity on the other sites) and $U$ is a Haar unitary
+on all $n$ sites. Both maps are orthogonal projections.
+The \emph{path Hamiltonian} is $H=\sum_{i=0}^{n-2}(\mathrm{id}-E_i)$. Its \emph{gap} is the largest $\Delta$ with
+$H\ge\Delta(\mathrm{id}-G)$.
+Let $E_{\mathrm{even}}$ and $E_{\mathrm{odd}}$ be the products of the $E_i$ over the even and the odd $i$. The factors of
+each product commute, and $E_{\mathrm{even}}E_{\mathrm{odd}}$ is the $t$-th moment operator of one period (two layers) of the
+brickwork circuit. The norm $\|\cdot\|$ of a map on operators is the operator norm for the Hilbert--Schmidt inner product.
+Finally, $\mathrm{gap}(q,k)$ is the supremum of the $\Delta$ such that $H\ge\Delta(\mathrm{id}-G)$ for all
+$1\le t\le k$ and all $n\ge2$.
+\end{definition}
+
+\begin{theorem}[Exact gap and brickwork norm, $q\ge3$]\label{thm:path-gap}
+Let $q\ge3$, $t\ge2$ and $n\ge2$.
+\begin{enumerate}
+\item[(a)] The gap of the path Hamiltonian is $1-\dfrac{2q}{q^2+1}\cos\dfrac{\pi}{n}$.
+\item[(b)] $\|E_{\mathrm{even}}E_{\mathrm{odd}}-G\|=\dfrac{2q}{q^2+1}\cos\dfrac{\pi}{n}$.
+\item[(c)] $\mathrm{gap}(q,k)=\dfrac{(q-1)^2}{q^2+1}$ for every $k\ge2$.
+\end{enumerate}
+In particular none of these values depends on the order ($t$ or $k$).
+\end{theorem}
+\noindent Lean: (a) is \texttt{GapTheorem} and (c) is \texttt{PathGapTheorem}, both in \texttt{MainStatement.lean}; (b)
+is \texttt{BrickworkTheorem}, in the file \texttt{BrickworkStatement.lean}. The gap is stated as the greatest $\Delta$, and the norm as the
+least $c\ge0$, for which the corresponding inequality holds for every operator $X$. In Lean $q/(q^2+1)$ is
+\texttt{overlap q} and $\mathrm{gap}(q,k)$ is \texttt{pathGap q k}.
+
+\begin{theorem}[Three-site bound]\label{thm:three-site}
+Let $q\ge3$ and let $t\ge0$ be arbitrary. On three sites, $\|E_1E_0-G\|\le\dfrac{q}{q^2+1}$.
+\end{theorem}
+\noindent Lean: \texttt{ThreeSiteTheorem} (\texttt{MainStatement.lean}). This is the main step in the proof of
+Theorem~\ref{thm:path-gap}: for every $q\ge2$, the three-site bound at order $t$ implies
+$H\ge\bigl(1-\frac{2q}{q^2+1}\cos\frac{\pi}{n}\bigr)(\mathrm{id}-G)$ and
+$\|E_{\mathrm{even}}E_{\mathrm{odd}}-G\|\le\frac{2q}{q^2+1}\cos\frac{\pi}{n}$ at the same order for all $n\ge2$
+(\texttt{ChainTheorem}, \texttt{Statement.lean}; \texttt{BrickworkChainTheorem}, \texttt{BrickworkStatement.lean}). For every
+$q\ge2$ and $t\ge2$ the gap is at most $1-\frac{2q}{q^2+1}\cos\frac{\pi}{n}$, with no further hypothesis
+(\texttt{SharpTheorem}, \texttt{Statement.lean}).
+
+For qubits the three-site bound fails at every order $t\ge4$, and the proof is different. The following result is due to
+Z.~Dong and X.~Fan, arXiv:2609.40164.
+
+\begin{theorem}[Exact gap and brickwork norm for qubits]\label{thm:path-gap-qubit}
+Let $q=2$, $t\ge2$ and $n\ge2$, and set
+\[
+c(n,t)=\begin{cases}\tfrac12 & \text{if } n=3 \text{ and } t\ge4,\\[2pt]
+\tfrac45\cos\tfrac{\pi}{n} & \text{otherwise.}\end{cases}
+\]
+Then $\|E_{\mathrm{even}}E_{\mathrm{odd}}-G\|=c(n,t)$, and the gap of the path Hamiltonian is $1-c(n,t)$.
+Moreover $\mathrm{gap}(2,k)=\frac15$ for every $k\ge2$.
+\end{theorem}
+\noindent Lean: \texttt{QubitBrickworkTheorem}, \texttt{QubitGapTheorem} and \texttt{QubitPathGapTheorem}, in the file
+\texttt{Qubit/Statement.lean}; $c(n,t)$ is \texttt{qubitCos n t}. The value $\frac45\cos\frac{\pi}{n}$ is the formula of
+Theorem~\ref{thm:path-gap} at $q=2$.
+
+The proofs of Theorems~\ref{thm:path-gap}--\ref{thm:path-gap-qubit} include finite computations (for $q=3$ and for qubits, the
+largest for qubits with $4\le n\le15$), which are checked by the Lean kernel (\texttt{decide +kernel}); \texttt{native\_decide} is not used.
 
 \end{document}
