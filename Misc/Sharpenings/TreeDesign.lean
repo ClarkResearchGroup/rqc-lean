@@ -1,5 +1,5 @@
 import Architectures.Tree.DesignProof
-import Misc.Architectures.Tree.DesignSharpStatement
+import Misc.Sharpenings.TreeDesignStatement
 import StrongDesign.RandomEdge.Restart
 
 /-!

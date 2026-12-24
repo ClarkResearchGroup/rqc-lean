@@ -16,10 +16,12 @@ Proofs of the statements of `StrongDesign/CoreStatement.lean` (`influenceIndepen
 * `influenceUpper`, `influenceLower`, `influenceLowerSet`: the influence criterion for one forward and one backward
   query.
 * `connectivityTheorem`, `connectivityWindows`: the connectivity criterion for two queries in the same direction.
-* `influenceBlocks`: independent blocks with a lower bound on the pair influences, all query types.
+* `influence_deficit_concat_le`: over independent blocks with a lower bound on the pair influences, the total influence
+  deficit decays geometrically.
+* `influenceBlocks`: hence, by the two criteria, the advantage does as well, for all query types.
 -/
 
-open Finset
+open Finset MeasureTheory
 
 noncomputable section
 
@@ -213,64 +215,103 @@ theorem exists_of_countBlocks_pos {P : RandomSchedule n → Prop} {Bs : List (Ra
   obtain ⟨B, _, hB⟩ := List.countP_pos_iff.1 h
   exact ⟨B, by simpa using hB⟩
 
-/-- Proof of `InfluenceBlocks`. -/
-theorem influenceBlocks : InfluenceBlocks := by
-  intro n q _ hq hn Bs R c hc a ha hR Q₁ Q₂ α _ _ x
-  have hq' : (2 : ℝ) ≤ q := by exact_mod_cast hq
-  have hn' : (2 : ℝ) ≤ n := by exact_mod_cast hn
+/-- **Decay of the influence deficit** over `R` independent blocks with all pair influences at least `c`, and arbitrary
+other blocks. -/
+theorem influence_deficit_concat_le [NeZero q] (hq : 2 ≤ q) (hn : 2 ≤ n) (Bs : List (RandomSchedule n)) (R : ℕ)
+    {c : ℝ} (hc : 0 ≤ c) {a : Matrix (Fin q) (Fin q) ℂ} (ha : NotScalar a)
+    (hR : R ≤ countBlocks (RandomSchedule.Influences c a) Bs) :
+    ∑ u, ∑ v, (haarInfluence n q - (RandomSchedule.concat Bs).influence a u v) ≤
+      n * (((n : ℝ) - 1) * (1 - c * (1 - 1 / (q : ℝ) ^ 2)) ^ R) := by
   have hvot : ∀ B : RandomSchedule n, B.Influences c a → ∀ s t, s ≠ t → c ≤ B.voterInfluence q s t := by
     intro B hB s t hst
     rw [← B.influence_eq_voterInfluence hq ha]
     exact hB s t hst
+  rw [Finset.sum_comm]
+  simp only [fun u v => (RandomSchedule.concat Bs).influence_eq_voterInfluence hq ha u v]
+  refine (Finset.sum_le_sum fun y _ =>
+    voter_deficit_concat_le hq hn Bs R hc (hR.trans (countBlocks_mono hvot Bs)) y).trans_eq ?_
+  rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
+
+/-- An advantage is a difference of two probabilities. -/
+theorem RandomSchedule.advantage_le_one [NeZero q] (X : RandomSchedule n) (Q₁ Q₂ : Query) {α : Type*} [Fintype α]
+    [DecidableEq α] (x : Experiment n q α) : X.advantage Q₁ Q₂ x ≤ 1 := by
+  have hb : ∀ {Ω : Type _} [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasure μ] (f : Ω → ℝ),
+      (∀ ω, 0 ≤ f ω) → (∀ ω, f ω ≤ 1) → 0 ≤ ∫ ω, f ω ∂μ ∧ ∫ ω, f ω ∂μ ≤ 1 := by
+    intro Ω _ μ _ f h0 h1
+    refine ⟨integral_nonneg h0, ?_⟩
+    have h := integral_mono_of_nonneg (μ := μ) (Filter.Eventually.of_forall h0) (integrable_const (1 : ℝ))
+      (Filter.Eventually.of_forall h1)
+    simpa using h
+  have hS := fun S : List (Edge n) => hb (gateMeasure q S.length) (fun g => accept Q₁ Q₂ x (circuit S.get g))
+    (fun g => accept_nonneg Q₁ Q₂ x _) fun g => accept_le_one Q₁ Q₂ x (circuit_mem_unitary S.get g)
+  have hH := hb (haar (Reg n q)) (fun U => accept Q₁ Q₂ x (U : Matrix (Reg n q) (Reg n q) ℂ))
+    (fun U => accept_nonneg Q₁ Q₂ x _) fun U => accept_le_one Q₁ Q₂ x U.2
+  have h0 := (X.mean_const 0).symm.le.trans (X.mean_mono fun S => (hS S).1)
+  have h1 := (X.mean_mono fun S => (hS S).2).trans (X.mean_const 1).le
+  unfold RandomSchedule.advantage
+  rw [abs_le]
+  constructor <;> linarith only [h0, h1, hH.1, hH.2]
+
+/-- Proof of `InfluenceBlocks`: `connectivityTheorem` for two queries in the same direction, and `influenceUpper` with
+the decay of the deficit for a mixed pair. -/
+theorem influenceBlocks : InfluenceBlocks := by
+  intro n q _ hq hn Bs R c hc a ha hR Q₁ Q₂ α _ _ x
+  have hq' : (2 : ℝ) ≤ q := by exact_mod_cast hq
+  have hn' : (2 : ℝ) ≤ n := by exact_mod_cast hn
+  have hn2 : (4 : ℝ) ≤ (n : ℝ) ^ 2 := by nlinarith only [hn']
   have hcut : ∀ B : RandomSchedule n, B.Influences c a → B.CrossesCuts c := fun B hB =>
-    crossesCuts_of_voterInfluence B (hvot B hB)
-  have hRv := hR.trans (countBlocks_mono hvot Bs)
-  have hRc := hR.trans (countBlocks_mono hcut Bs)
-  set r : ℝ := 1 - c * (((q : ℝ) - 1) ^ 2 / (2 * ((q : ℝ) + 1) ^ 2)) with hr
-  set s : ℝ := 1 - c * (1 - 1 / (q : ℝ) ^ 2) with hs
-  have hsq : 1 / (q : ℝ) ^ 2 ≤ 1 / 4 := by
-    apply one_div_le_one_div_of_le (by norm_num)
-    nlinarith only [hq']
-  have hsq0 : 0 < 1 / (q : ℝ) ^ 2 := by positivity
-  have hg : ((q : ℝ) - 1) ^ 2 / (2 * ((q : ℝ) + 1) ^ 2) ≤ 1 / 2 := by
-    rw [div_le_iff₀ (by positivity)]
-    nlinarith only [hq']
-  have hsr : s ≤ r := by
-    rw [hr, hs]
-    have := mul_le_mul_of_nonneg_left (show ((q : ℝ) - 1) ^ 2 / (2 * ((q : ℝ) + 1) ^ 2) ≤ 1 - 1 / (q : ℝ) ^ 2 by
-      linarith only [hg, hsq]) hc
-    linarith only [this]
-  have hpow : 0 ≤ s ^ R ∧ s ^ R ≤ r ^ R := by
-    rcases Nat.eq_zero_or_pos R with rfl | hpos
-    · simp
-    · obtain ⟨B, hB⟩ := exists_of_countBlocks_pos (hpos.trans_le hR)
-      have hc1 := le_one_of_crossesCuts hn (hcut B hB)
-      have hs0 : 0 ≤ s := by
-        rw [hs]
-        nlinarith only [mul_nonneg hc hsq0.le, hc1]
-      exact ⟨pow_nonneg hs0 R, pow_le_pow_left₀ hs0 hsr R⟩
-  have hr0 : 0 ≤ r ^ R := hpow.1.trans hpow.2
-  have hmix : Q₁.forward ≠ Q₂.forward →
-      (RandomSchedule.concat Bs).advantage Q₁ Q₂ x ≤ (n : ℝ) ^ 2 * s ^ R := by
-    intro hQ
-    have hy : ∀ y : Fin n, (((RandomSchedule.concat Bs).orient Q₂).mean fun S => Coins.ex q S {y} Coins.notAbs) ≤
-        ((n : ℝ) - 1) * s ^ R := by
-      intro y
-      have hf := mean_concat_notAbs_le hq hn Bs R hc hRv y
-      have hb := mean_concat_rev_notAbs_le hq hn Bs R hc hRv y
-      cases Q₂
-      · exact hb
-      · exact hf
-      · exact hf
-      · exact hb
-    refine ((RandomSchedule.concat Bs).advantage_mixed_le hq hn Q₁ Q₂ hQ x).trans ?_
-    refine (Finset.sum_le_sum fun y _ => hy y).trans ?_
-    rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
-    nlinarith only [mul_nonneg (show (0 : ℝ) ≤ n by linarith only [hn']) hpow.1]
-  refine ⟨?_, hmix⟩
+    crossesCuts_of_voterInfluence (q := q) B fun s t hst => by
+      rw [← B.influence_eq_voterInfluence hq ha]
+      exact hB s t hst
+  rcases Nat.eq_zero_or_pos R with rfl | hpos
+  · refine (RandomSchedule.advantage_le_one _ Q₁ Q₂ x).trans ?_
+    rw [pow_zero, mul_one]
+    linarith only [hn2]
+  have hc1 : c ≤ 1 := by
+    obtain ⟨B, hB⟩ := exists_of_countBlocks_pos (hpos.trans_le hR)
+    exact le_one_of_crossesCuts hn (hcut B hB)
+  set y : ℝ := (1 - c / 18) ^ R with hy
+  have hy0 : 0 ≤ y := pow_nonneg (by linarith only [hc1]) R
   by_cases hQ : Q₁.forward = Q₂.forward
-  · refine (connectivityTheorem n q hq hn Bs R c hc hRc Q₁ Q₂ hQ α x).trans ?_
-    exact mul_le_mul_of_nonneg_right (by nlinarith only [hn']) hr0
-  · exact (hmix hQ).trans (mul_le_mul_of_nonneg_left hpow.2 (by positivity))
+  · refine (connectivityTheorem n q hq hn Bs R c hc (hR.trans (countBlocks_mono hcut Bs)) Q₁ Q₂ hQ α x).trans ?_
+    have hr0 : 1 / 18 ≤ ((q : ℝ) - 1) ^ 2 / (2 * ((q : ℝ) + 1) ^ 2) := by
+      rw [div_le_div_iff₀ (by norm_num) (by positivity)]
+      nlinarith only [hq', mul_nonneg (sub_nonneg.2 hq') (sub_nonneg.2 hq')]
+    have hr1 : ((q : ℝ) - 1) ^ 2 / (2 * ((q : ℝ) + 1) ^ 2) ≤ 1 := by
+      rw [div_le_one (by positivity)]
+      nlinarith only [hq']
+    set r := ((q : ℝ) - 1) ^ 2 / (2 * ((q : ℝ) + 1) ^ 2)
+    have h1 := mul_le_mul_of_nonneg_left hr0 hc
+    have h2 := mul_le_mul_of_nonneg_left hr1 hc
+    have hp : (1 - c * r) ^ R ≤ y :=
+      pow_le_pow_left₀ (by linarith only [h2, hc1]) (by linarith only [h1]) R
+    exact mul_le_mul (by nlinarith only [hn']) hp (pow_nonneg (by linarith only [h2, hc1]) R) (by positivity)
+  · by_cases hbig : 1 ≤ (n : ℝ) ^ 2 * y
+    · exact (RandomSchedule.advantage_le_one _ Q₁ Q₂ x).trans hbig
+    have hsmall : (n : ℝ) ^ 2 * y ≤ 1 := (lt_of_not_ge hbig).le
+    have hf0 : 0 ≤ ((q : ℝ) ^ 2 + 1) / ((q : ℝ) ^ 2 - 1) := div_nonneg (by positivity) (by nlinarith only [hq'])
+    have hf1 : ((q : ℝ) ^ 2 + 1) / ((q : ℝ) ^ 2 - 1) ≤ 2 := by
+      rw [div_le_iff₀ (by nlinarith only [hq'])]
+      nlinarith only [hq']
+    have hw : 1 / (q : ℝ) ^ 2 ≤ 1 / 4 := one_div_le_one_div_of_le (by norm_num) (by nlinarith only [hq'])
+    have hw0 : 0 ≤ 1 / (q : ℝ) ^ 2 := by positivity
+    have hs0 : 0 ≤ 1 - c * (1 - 1 / (q : ℝ) ^ 2) := by nlinarith only [mul_nonneg hc hw0, hc1]
+    -- the mixed rate is better than the square of the claimed one
+    have hs1 : 1 - c * (1 - 1 / (q : ℝ) ^ 2) ≤ (1 - c / 18) ^ 2 := by
+      nlinarith only [mul_le_mul_of_nonneg_left hw hc, hc, sq_nonneg c]
+    have hp : (1 - c * (1 - 1 / (q : ℝ) ^ 2)) ^ R ≤ y ^ 2 := by
+      refine (pow_le_pow_left₀ hs0 hs1 R).trans_eq ?_
+      rw [hy, ← pow_mul, ← pow_mul, mul_comm]
+    have hp0 := pow_nonneg hs0 R
+    have hd : (n : ℝ) * (((n : ℝ) - 1) * (1 - c * (1 - 1 / (q : ℝ) ^ 2)) ^ R) ≤ (n : ℝ) ^ 2 * y ^ 2 := by
+      rw [← mul_assoc]
+      exact mul_le_mul (by nlinarith only [hn']) hp hp0 (by positivity)
+    refine (influenceUpper n q hq hn (RandomSchedule.concat Bs) a ha Q₁ Q₂ hQ α x).trans ?_
+    refine (mul_le_mul_of_nonneg_left (influence_deficit_concat_le hq hn Bs R hc ha hR) hf0).trans ?_
+    refine (mul_le_mul hf1 hd (mul_nonneg (by linarith only [hn'])
+      (mul_nonneg (by linarith only [hn']) hp0)) two_pos.le).trans ?_
+    have h1 := mul_le_mul_of_nonneg_right hsmall hy0
+    have h2 := mul_le_mul_of_nonneg_right hn2 hy0
+    linarith only [h1, h2, hy0]
 
 end StrongDesign

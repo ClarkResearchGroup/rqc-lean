@@ -809,7 +809,6 @@ carry a `#print axioms` line in its own file, plus the PcgLean headline theorems
 #print axioms StrongDesign.strongDesignRandomEdgeFill
 #print axioms StrongDesign.strongDesignRandomEdgeHit
 #print axioms StrongDesign.Local.hit_fixed_of_poisson
-#print axioms StrongDesign.influence_deficit_concat_le
 #print axioms StrongDesign.annAdvantage_le_of_hit
 #print axioms StrongDesign.crossing_seed_hit
 #print axioms StrongDesign.exists_isDaryTree
@@ -851,6 +850,7 @@ carry a `#print axioms` line in its own file, plus the PcgLean headline theorems
 #print axioms StrongDesign.influenceLowerSet
 #print axioms StrongDesign.connectivityTheorem
 #print axioms StrongDesign.connectivityWindows
+#print axioms StrongDesign.influence_deficit_concat_le
 #print axioms StrongDesign.influenceBlocks
 -- independent random blocks (statements in StrongDesign/BlockStatement.lean)
 #print axioms StrongDesign.blockCriterion

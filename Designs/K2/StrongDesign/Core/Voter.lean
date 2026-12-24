@@ -13,10 +13,9 @@ connectivity criteria. Throughout, `Q = q²`, `p = Q/(Q+1)` and `w = 1/Q`.
   It uses the martingale `E w^|D| = w` and the concavity of `d ↦ n (1 - w^d)/(1 - w^n) - d`.
 * `ex_mem_reverse`, `voterInfluence_rev`: reversing the schedule exchanges the two sites. It follows from the one-gate
   self-duality of the voter with respect to the symmetric function `(D, B) ↦ w^|D ∩ B|`.
-* `mean_concat_notAbs_le`, `mean_concat_rev_notAbs_le`: `R` independent blocks, each with all pair influences at least
-  `c`, leave the voter non-absorbed with probability at most `(n - 1)(1 - c (1 - w))^R`, also in reversed order.
-* `voter_deficit_concat_le`: under the same condition the total deficit `∑_x (haarInfluence - influence(x, y))`
-  is at most `(n - 1)(1 - c (1 - w))^R`.
+* `mean_concat_inactive_le`: after `R` independent blocks, each with all pair influences at least `c`, the expected
+  number of inactive sites is at most `(n - 1)(1 - c (1 - w))^R` (counted as `0` once the voter has died).
+* `voter_deficit_concat_le`: hence the same bound for the total deficit `∑_x (haarInfluence - influence(x, y))`.
 * `crossesCuts_of_voterInfluence`: a block with all pair influences at least `c` crosses every cut with probability at
   least `c`.
 -/
@@ -45,12 +44,6 @@ private theorem ex_sub (S : List (Edge n)) (V : Finset (Fin n)) (F G : Finset (F
   have h := ex_add q S V (fun D => F D - G D) G
   simp only [sub_add_cancel] at h
   linarith
-
-private theorem mean_comm (X Y : RandomSchedule n) (f : List (Edge n) → List (Edge n) → ℝ) :
-    X.mean (fun S => Y.mean fun T => f S T) = Y.mean fun T => X.mean fun S => f S T := by
-  simp only [RandomSchedule.mean, mul_sum]
-  rw [sum_comm]
-  exact sum_congr rfl fun _ _ => sum_congr rfl fun _ _ => by ring
 
 private theorem ex_mean (X : RandomSchedule n) (S : List (Edge n)) (V : Finset (Fin n))
     (F : Finset (Fin n) → List (Edge n) → ℝ) :
@@ -578,7 +571,7 @@ private theorem voter_deficit_le_inactive (hq : 2 ≤ q) (hn : 2 ≤ n) (X : Ran
 
 /-- **Block contraction** for the number of inactive sites: `R` independent blocks with all pair influences at least
 `c`. -/
-private theorem mean_concat_inactive_le (hq : 2 ≤ q) (hn : 2 ≤ n) (Bs : List (RandomSchedule n)) (R : ℕ) {c : ℝ}
+theorem mean_concat_inactive_le (hq : 2 ≤ q) (hn : 2 ≤ n) (Bs : List (RandomSchedule n)) (R : ℕ) {c : ℝ}
     (hc : 0 ≤ c) (hR : R ≤ countBlocks (fun B => ∀ x y, x ≠ y → c ≤ B.voterInfluence q x y) Bs) (y : Fin n) :
     (concat Bs).mean (fun S => ex q S {y} inactive) ≤ ((n : ℝ) - 1) * (1 - c * (1 - 1 / (q : ℝ) ^ 2)) ^ R := by
   classical
@@ -607,12 +600,6 @@ private theorem mean_concat_inactive_le (hq : 2 ≤ q) (hn : 2 ≤ n) (Bs : List
   rw [hin, mul_comm]
   exact mul_le_mul_of_nonneg_left (pow_le_pow_of_le_one hr0 hr1 hR) hn1
 
-/-- **Block contraction.** `R` independent blocks with all pair influences at least `c`. -/
-theorem mean_concat_notAbs_le (hq : 2 ≤ q) (hn : 2 ≤ n) (Bs : List (RandomSchedule n)) (R : ℕ) {c : ℝ}
-    (hc : 0 ≤ c) (hR : R ≤ countBlocks (fun B => ∀ x y, x ≠ y → c ≤ B.voterInfluence q x y) Bs) (y : Fin n) :
-    (concat Bs).mean (fun S => ex q S {y} notAbs) ≤ ((n : ℝ) - 1) * (1 - c * (1 - 1 / (q : ℝ) ^ 2)) ^ R :=
-  ((concat Bs).mean_mono fun _ => ex_mono q _ _ notAbs_le_inactive).trans (mean_concat_inactive_le hq hn Bs R hc hR y)
-
 /-- **Decay of the deficit.** After `R` independent blocks with all pair influences at least `c`, the influences on the
 start site are close to their Haar values. -/
 theorem voter_deficit_concat_le (hq : 2 ≤ q) (hn : 2 ≤ n) (Bs : List (RandomSchedule n)) (R : ℕ) {c : ℝ}
@@ -620,39 +607,6 @@ theorem voter_deficit_concat_le (hq : 2 ≤ q) (hn : 2 ≤ n) (Bs : List (Random
     ∑ x, (haarInfluence n q - (concat Bs).voterInfluence q x y) ≤
       ((n : ℝ) - 1) * (1 - c * (1 - 1 / (q : ℝ) ^ 2)) ^ R :=
   (voter_deficit_le_inactive hq hn (concat Bs) y).trans (mean_concat_inactive_le hq hn Bs R hc hR y)
-
-private theorem mean_concat_append (As Cs : List (RandomSchedule n)) (f : List (Edge n) → ℝ) :
-    (concat (As ++ Cs)).mean f = (concat As).mean fun S => (concat Cs).mean fun T => f (S ++ T) := by
-  induction As generalizing f with
-  | nil => simp [mean_concat_nil]
-  | cons B As ih => simp only [List.cons_append, mean_concat_cons, ih, List.append_assoc]
-
-/-- Reversing a concatenation reverses the order of the blocks and each block. -/
-theorem mean_concat_rev (Bs : List (RandomSchedule n)) (f : List (Edge n) → ℝ) :
-    (concat Bs).rev.mean f = (concat (Bs.reverse.map RandomSchedule.rev)).mean f := by
-  induction Bs generalizing f with
-  | nil => simp [mean_rev, mean_concat_nil]
-  | cons B Bs ih =>
-    rw [List.reverse_cons, List.map_append, mean_concat_append, ← ih, mean_rev, mean_concat_cons]
-    simp only [List.reverse_append, List.map_cons, List.map_nil, mean_concat_cons, mean_concat_nil,
-      List.append_nil, mean_rev]
-    exact mean_comm _ _ _
-
-/-- **Block contraction, reversed order.** -/
-theorem mean_concat_rev_notAbs_le (hq : 2 ≤ q) (hn : 2 ≤ n) (Bs : List (RandomSchedule n)) (R : ℕ) {c : ℝ}
-    (hc : 0 ≤ c) (hR : R ≤ countBlocks (fun B => ∀ x y, x ≠ y → c ≤ B.voterInfluence q x y) Bs) (y : Fin n) :
-    (concat Bs).rev.mean (fun S => ex q S {y} notAbs) ≤ ((n : ℝ) - 1) * (1 - c * (1 - 1 / (q : ℝ) ^ 2)) ^ R := by
-  classical
-  rw [mean_concat_rev]
-  refine mean_concat_notAbs_le hq hn _ R hc (hR.trans ?_) y
-  unfold countBlocks
-  rw [List.countP_map, List.countP_reverse]
-  refine List.countP_mono_left fun B _ hB => ?_
-  have hB' : ∀ x y, x ≠ y → c ≤ B.voterInfluence q x y := by simpa only [decide_eq_true_eq] using hB
-  simp only [Function.comp_apply, decide_eq_true_eq]
-  intro x z hxz
-  rw [voterInfluence_rev hq]
-  exact hB' z x hxz.symm
 
 /-! ## Crossing of cuts -/
 

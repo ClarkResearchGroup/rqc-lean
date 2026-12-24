@@ -25,7 +25,6 @@ import StrongDesign.Core.Basic
 import StrongDesign.Core.BlockProof
 import StrongDesign.Core.Conflicts
 import StrongDesign.Core.CutBoundary
-import StrongDesign.Core.InfluenceDecay
 import StrongDesign.Core.MixedLower
 import StrongDesign.Core.OperatorInfluence
 import StrongDesign.Core.Proof

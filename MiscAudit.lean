@@ -258,8 +258,6 @@ example : StrongKDesign.AllToAllKDesignGap := StrongKDesign.allToAllKDesignGap
 #print axioms StrongDesign.completeK1Tau
 #print axioms StrongDesign.strongDesignRandomEdgeDeg
 #print axioms StrongDesign.strongDesignRandomEdgeDegMeas
-#print axioms StrongDesign.strongDesignTreeSharp
-#print axioms StrongDesign.Local.annAdvantage_le_of_poisson_hit
 #print axioms StrongKDesign.pathRowK
 #print axioms StrongKDesign.pathStairK
 #print axioms StrongKDesign.pathBrickK
@@ -359,6 +357,9 @@ example : StrongKDesign.RandomEdgeExpanderKGapAll := StrongKDesign.randomEdgeExp
 #print axioms StrongKDesign.expanderKSweepGap
 
 -- Misc/Sharpenings: better constants than the main line
+#print axioms StrongDesign.influenceBlocksSharp
+#print axioms StrongDesign.strongDesignTreeSharp
+#print axioms StrongDesign.Local.annAdvantage_le_of_poisson_hit
 #print axioms StrongDesign.twoDesignRandomEdgesSharp
 #print axioms StrongDesign.twoDesignExpansionSharp
 #print axioms StrongDesign.twoDesignAllToAllSharp

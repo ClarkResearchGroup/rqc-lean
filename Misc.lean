@@ -59,8 +59,6 @@ import Misc.Architectures.Sweeps.MatchingProfile
 import Misc.Architectures.Sweeps.MatchingProfileStatement
 import Misc.Architectures.Sweeps.RowsSharp
 import Misc.Architectures.Sweeps.RowsSharpStatement
-import Misc.Architectures.Tree.DesignSharp
-import Misc.Architectures.Tree.DesignSharpStatement
 import Misc.BlockEquilibration.RandomEdge.Depth
 import Misc.BlockEquilibration.RandomEdgeStatement
 import Misc.BlockEquilibration.WallCost.Basic
@@ -169,12 +167,17 @@ import Misc.Sharpenings.Grid2D
 import Misc.Sharpenings.Grid2DStatement
 import Misc.Sharpenings.Hypercube
 import Misc.Sharpenings.HypercubeStatement
+import Misc.Sharpenings.InfluenceBlocks
+import Misc.Sharpenings.InfluenceBlocksStatement
 import Misc.Sharpenings.PairsStar
 import Misc.Sharpenings.PairsStarStatement
+import Misc.Sharpenings.PoissonHit
 import Misc.Sharpenings.RandomEdgeProfile
 import Misc.Sharpenings.RandomEdgeProfileStatement
 import Misc.Sharpenings.RandomEdges
 import Misc.Sharpenings.RandomEdgesStatement
+import Misc.Sharpenings.TreeDesign
+import Misc.Sharpenings.TreeDesignStatement
 import Misc.Sharpenings.Universal
 import Misc.Sharpenings.UniversalLine
 import Misc.Sharpenings.UniversalLineStatement
@@ -187,7 +190,6 @@ import Misc.StrongDesign.MeasurableStatement
 import Misc.StrongDesign.ProofMeasurable
 import Misc.StrongDesign.ProofRandomStrong
 import Misc.StrongDesign.PropR
-import Misc.StrongDesign.RandomEdge.PoissonHit
 import Misc.StrongDesign.RandomEdgeStatement
 import Misc.StrongDesign.RandomStrongStatement
 import Misc.StrongDesign.Theorem4

@@ -408,18 +408,14 @@ theorem influenceTime : InfluenceTime := by
       have := lt_of_mul_lt_mul_left (hT.trans_lt h2) h3.le
       linarith only [this]
     rw [hadv]
-    refine (influenceBlocks n q hq hn _ R (1 / 4) (by norm_num) a ha hcount Q₁ Q₂ α x).1.trans ?_
-    obtain ⟨r0, r1⟩ := same_rate hq
-    set r := ((q : ℝ) - 1) ^ 2 / (2 * ((q : ℝ) + 1) ^ 2)
-    have hb : 0 ≤ 1 - 1 / 4 * r := by linarith only [r1]
-    have hpow : (1 - 1 / 4 * r) ^ R ≤ ε / (n : ℝ) ^ 2 := by
-      refine (pow_le_pow_left₀ hb (Real.one_sub_le_exp_neg (1 / 4 * r)) R).trans ?_
+    refine (influenceBlocks n q hq hn _ R (1 / 4) (by norm_num) a ha hcount Q₁ Q₂ α x).trans ?_
+    have hpow : (1 - 1 / 4 / 18 : ℝ) ^ R ≤ ε / (n : ℝ) ^ 2 := by
+      refine (pow_le_pow_left₀ (by norm_num) (Real.one_sub_le_exp_neg (1 / 4 / 18)) R).trans ?_
       rw [← Real.exp_nat_mul, ← Real.le_log_iff_exp_le (by positivity)]
       have h1 : Real.log (ε / (n : ℝ) ^ 2) = -Real.log ((n : ℝ) ^ 2 / ε) := by rw [← Real.log_inv, inv_div]
-      have h2 : (R : ℝ) * (1 / 18) ≤ R * r := mul_le_mul_of_nonneg_left r0 (Nat.cast_nonneg R)
       rw [h1]
-      linarith only [h2, hR]
-    calc (n : ℝ) ^ 2 * (1 - 1 / 4 * r) ^ R ≤ (n : ℝ) ^ 2 * (ε / (n : ℝ) ^ 2) :=
+      linarith only [hR]
+    calc (n : ℝ) ^ 2 * (1 - 1 / 4 / 18) ^ R ≤ (n : ℝ) ^ 2 * (ε / (n : ℝ) ^ 2) :=
           mul_le_mul_of_nonneg_left hpow (by positivity)
       _ = ε := by field_simp
 
