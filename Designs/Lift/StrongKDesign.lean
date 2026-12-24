@@ -244,10 +244,12 @@ import StrongKDesign.RelDesign.CellAverage
 import StrongKDesign.RelDesign.CellDep
 import StrongKDesign.RelDesign.ChoiBridge
 import StrongKDesign.RelDesign.CopyPerm
+import StrongKDesign.RelDesign.CutClasses
 import StrongKDesign.RelDesign.Defs
 import StrongKDesign.RelDesign.Index
 import StrongKDesign.RelDesign.Iterate
 import StrongKDesign.RelDesign.LargePair
+import StrongKDesign.RelDesign.MatchedProof
 import StrongKDesign.RelDesign.Merge
 import StrongKDesign.RelDesign.OneGate
 import StrongKDesign.RelDesign.PathPair
@@ -259,6 +261,7 @@ import StrongKDesign.RelDesign.RandomStep
 import StrongKDesign.RelDesign.RandomTouch
 import StrongKDesign.RelDesign.RelSandwich
 import StrongKDesign.RelDesign.SiteTwirls
+import StrongKDesign.RelDesignMatchedStatement
 import StrongKDesign.RelDesignRandomStatement
 import StrongKDesign.RelDesignStatement
 import StrongKDesign.Rows.Path

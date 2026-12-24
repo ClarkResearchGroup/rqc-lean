@@ -13,14 +13,17 @@ This file assembles the proofs of the two statements of `StrongKDesign/RelDesign
 * `relRandomEdge`: `(C / c) log (n/ε)` random gates give relative error `ε`, if all cuts have weight at least `c`.
 * `relRandomEdgeAdaptive`: the same number of gates gives error at most `ε` in every adaptive experiment with at most
   `k` queries of one direction.
-* `hsN_annChanW_le`: `(C / c) log (n/ε)` random gates bring the squared norm of every PSD matrix within the factor
+* `LawScales`: scales of a law of the pairs of sites. At each scale partitions with many blocks have a larger rate.
+* `relIidDesignLe_of_scales`: `C ((J + 1) X + log (1/ε) / r 0)` random gates give relative error `ε`, if the law has
+  `J + 1` scales with the time bound `X` and the smallest rate `r 0`. `relRandomEdge` is the case of one scale.
+* `hsN_annChanW_le`: the same number of random gates brings the squared norm of every PSD matrix within the factor
   `1 + ε` of its value after the global Haar twirl.
 * `annK_singlesP_le`: the factor `1 + ε / 3` for the random gates followed by the twirls of all single sites.
 
-**Proof idea.** Each random gate improves exponential bounds on the squared norm at the rate `c / 2` (`stepGain_annK`),
-so the iteration `exists_step_count` gives `annK_singlesP_le` for a first part of the circuit. A second part of the
-circuit replaces the twirls of the single sites (`hsN_annChanW_le_singles`). The norm bound for each of two parts of
-the circuit gives the PSD inequalities (`relIidDesignLe_of_hsN`).
+**Proof idea.** Each random gate improves exponential bounds on the squared norm at the rate of each scale
+(`stepGain_annK`), so the iteration `exists_step_count_scales` gives `annK_singlesP_le` for a first part
+of the circuit. A second part of the circuit replaces the twirls of the single sites (`hsN_annChanW_le_singles`). The
+norm bound for each of two parts of the circuit gives the PSD inequalities (`relIidDesignLe_of_hsN`).
 -/
 
 open Matrix MeasureTheory
@@ -32,152 +35,247 @@ namespace StrongKDesign
 
 open StrongDesign
 
-/-! ## Counting gates -/
+/-! ## Scales of a law of the pairs of sites -/
 
-/-- If `T ≥ ((A + B + 1 / log 2) / c) L` with `L ≥ log 2` and `0 < c ≤ 1`, then `T = a + b` with `a ≥ (A / c) L` and
-`b ≥ (B / c) L`. -/
-private theorem exists_split_count {A B c L : ℝ} {T : ℕ} (hA : 0 ≤ A) (hB : 0 ≤ B) (hc : 0 < c) (hc1 : c ≤ 1)
-    (hL : Real.log 2 ≤ L) (hT : (A + B + 1 / Real.log 2) / c * L ≤ T) :
-    ∃ a b : ℕ, T = a + b ∧ A / c * L ≤ a ∧ B / c * L ≤ b := by
-  have hl2 : 0 < Real.log 2 := Real.log_pos (by norm_num)
-  have hL0 : 0 < L := hl2.trans_le hL
-  have h1 : 1 ≤ 1 / Real.log 2 / c * L := by
-    rw [div_div, div_mul_eq_mul_div, one_mul, one_le_div (by positivity)]
-    exact (mul_le_of_le_one_right hl2.le hc1).trans hL
-  have h2 : (⌈A / c * L⌉₊ : ℝ) < A / c * L + 1 := Nat.ceil_lt_add_one (by positivity)
-  have h3 : B / c * L ≤ T - ⌈A / c * L⌉₊ := by
-    have : (A + B + 1 / Real.log 2) / c * L = A / c * L + B / c * L + 1 / Real.log 2 / c * L := by ring
-    linarith
-  have h4 : ⌈A / c * L⌉₊ ≤ T := by
-    have h5 : (0 : ℝ) ≤ B / c * L := by positivity
-    have : (⌈A / c * L⌉₊ : ℝ) ≤ T := by linarith
-    exact_mod_cast this
-  exact ⟨⌈A / c * L⌉₊, T - ⌈A / c * L⌉₊, by omega, Nat.le_ceil _, by rwa [Nat.cast_sub h4]⟩
+/-- Scales `0, …, J` with the rates `r l` for the law `w` of the pairs of sites, in the sense of `RateScales`. For a
+partition with at least `2 R l` blocks the average number of blocks in conflict with a random gate is at least `2 r l`
+times the number of blocks. A random gate acts on the site `z` with probability at least `d z ≥ 2 r 0`, and at most
+`R (l + 1)` sites have `d z < 2 r (l + 1)`. -/
+structure LawScales {n : ℕ} (w : Edge n → ℝ) (J : ℕ) (R : ℕ → ℕ) (r : ℕ → ℝ) (X : ℝ) (d : Fin n → ℝ) : Prop
+    extends RateScales n J R r X where
+  nonneg : ∀ e, 0 ≤ w e
+  sum_one : ∑ e, w e = 1
+  cut : ∀ l ≤ J, ∀ P : List (Finset (Fin n)), ValidP P → 2 * R l ≤ nBlocks P →
+    2 * r l * nBlocks P ≤ ∑ e, w e * (conflictBlocks P e).card
+  site_le : ∀ z, d z ≤ ∑ e : Edge n, w e * ((if e.1.1 = z then 1 else 0) + if e.1.2 = z then 1 else 0)
+  site_le_one : ∀ z, d z ≤ 1
+  site_ge : ∀ z, 2 * r 0 ≤ d z
+  site_card : ∀ l < J, (Finset.univ.filter fun z => d z < 2 * r (l + 1)).card ≤ R (l + 1)
 
-/-- For `n ≥ 2` and `0 < ε ≤ 1` the logarithm of `n / ε` is at least `log 2`. -/
-private theorem log_two_le_log_div {n : ℕ} (hn : 2 ≤ n) {ε : ℝ} (hε : 0 < ε) (hε1 : ε ≤ 1) :
-    Real.log 2 ≤ Real.log (n / ε) := by
-  have hn' : (2 : ℝ) ≤ n := by exact_mod_cast hn
-  exact Real.log_le_log (by norm_num) (by rw [le_div_iff₀ hε]; nlinarith only [hn', hε1])
+/-- If all cuts have weight at least `c`, then `w` has a single scale with the rate `c / 2`. -/
+theorem IsCutBoundE.lawScales {n : ℕ} (hn : 2 ≤ n) {w : Edge n → ℝ} {c : ℝ} (hc : 0 < c) (hw : IsCutBoundE w c) :
+    LawScales w 0 (fun l => if l = 0 then 1 else n) (fun _ => c / 2) ((1 + Real.log n) / (c / 2)) fun _ => c where
+  toRateScales := RateScales.single (by omega) (by positivity) (by linarith [hw.le_one hn])
+  nonneg := hw.1
+  sum_one := hw.2.1
+  cut l hl P hP h₂ := by
+    obtain rfl : l = 0 := by omega
+    rw [mul_div_cancel₀ c two_ne_zero]
+    exact mul_nBlocks_le_sum_conflictBlocks hw hP (by simpa using h₂)
+  site_le := hw.le_site hn
+  site_le_one _ := hw.le_one hn
+  site_ge _ := (mul_div_cancel₀ c two_ne_zero).le
+  site_card l hl := absurd hl (Nat.not_lt_zero l)
 
-/-- After `s ≥ (2 (log (4 R) / log 2 + 1) / c) log (n/ε)` steps the factor `(1 + R (1 - c / 2) ^ s) ^ n` is at most
-`1 + ε / 3`. -/
-private theorem one_add_mul_pow_pow_le {n s : ℕ} (hn : 2 ≤ n) {ε c R : ℝ} (hε : 0 < ε) (hε1 : ε ≤ 1) (hc : 0 < c)
-    (hc1 : c ≤ 1) (hR : 1 ≤ R)
-    (hs : 2 * (Real.log (4 * R) / Real.log 2 + 1) / c * Real.log (n / ε) ≤ s) :
-    (1 + R * (1 - c / 2) ^ s) ^ n ≤ 1 + ε / 3 := by
-  have hn0 : (0 : ℝ) < n := by exact_mod_cast (by omega : 0 < n)
-  have hl2 : 0 < Real.log 2 := Real.log_pos (by norm_num)
-  have hL := log_two_le_log_div hn hε hε1
-  have hlogR : 0 ≤ Real.log (4 * R) := Real.log_nonneg (by linarith)
-  have h1 : Real.log (4 * R) ≤ Real.log (4 * R) / Real.log 2 * Real.log (n / ε) := by
-    rw [div_mul_eq_mul_div, le_div_iff₀ hl2]
-    exact mul_le_mul_of_nonneg_left hL hlogR
-  have h2 : Real.log (4 * R * (n / ε)) ≤ c / 2 * s := by
-    rw [Real.log_mul (by positivity) (by positivity)]
-    have h3 := mul_le_mul_of_nonneg_left hs (by positivity : 0 ≤ c / 2)
-    have h4 : c / 2 * (2 * (Real.log (4 * R) / Real.log 2 + 1) / c * Real.log (n / ε)) =
-        Real.log (4 * R) / Real.log 2 * Real.log (n / ε) + Real.log (n / ε) := by field_simp
-    linarith
-  have h5 : (1 - c / 2) ^ s ≤ (4 * R * (n / ε))⁻¹ := by
-    calc (1 - c / 2) ^ s ≤ Real.exp (-(c / 2)) ^ s :=
-          pow_le_pow_left₀ (by linarith) (Real.one_sub_le_exp_neg _) s
-      _ = Real.exp (-(c / 2 * s)) := by rw [← Real.exp_nat_mul]; congr 1; ring
-      _ ≤ Real.exp (-Real.log (4 * R * (n / ε))) := Real.exp_le_exp.2 (neg_le_neg h2)
-      _ = _ := by rw [Real.exp_neg, Real.exp_log (by positivity)]
-  have h6 : R * (1 - c / 2) ^ s ≤ ε / 4 / n := by
-    refine (mul_le_mul_of_nonneg_left h5 (by linarith)).trans (le_of_eq ?_)
+section Scales
+
+variable {n J : ℕ} {w : Edge n → ℝ} {R : ℕ → ℕ} {r : ℕ → ℝ} {X : ℝ} {d : Fin n → ℝ}
+
+/-- The sites that no gate has touched after `s` gates, on average and up to constants, sorted by scales. -/
+theorem LawScales.sum_pow_le (h : LawScales w J R r X d) (s : ℕ) :
+    ∑ z, (1 - d z / 2) ^ s ≤ ∑ l ∈ Finset.range (J + 1), R (l + 1) * Real.exp (-(r l * s)) := by
+  classical
+  have hpt : ∀ z, (1 - d z / 2) ^ s ≤
+      ∑ l ∈ Finset.range (J + 1), if l = J ∨ d z < 2 * r (l + 1) then Real.exp (-(r l * s)) else 0 := by
+    intro z
+    have hex : ∃ l, l = J ∨ d z < 2 * r (l + 1) := ⟨J, Or.inl rfl⟩
+    obtain ⟨l, hl, hmin⟩ : ∃ l, (l = J ∨ d z < 2 * r (l + 1)) ∧ ∀ m < l, ¬ (m = J ∨ d z < 2 * r (m + 1)) :=
+      ⟨Nat.find hex, Nat.find_spec hex, fun m hm => Nat.find_min hex hm⟩
+    have hlJ : l ≤ J := by
+      by_contra hlt
+      exact hmin J (by omega) (Or.inl rfl)
+    have hd : 2 * r l ≤ d z := by
+      rcases l with _ | l
+      · exact h.site_ge z
+      · exact not_lt.1 fun h' => hmin l (by omega) (Or.inr h')
+    have h1 : (1 - d z / 2) ^ s ≤ Real.exp (-(r l * s)) := by
+      calc (1 - d z / 2) ^ s ≤ Real.exp (-(d z / 2)) ^ s :=
+            pow_le_pow_left₀ (by linarith [h.site_le_one z]) (by linarith [Real.add_one_le_exp (-(d z / 2))]) s
+        _ = Real.exp (-(d z / 2 * s)) := by rw [← Real.exp_nat_mul]; congr 1; ring
+        _ ≤ _ := Real.exp_le_exp.2 (neg_le_neg (mul_le_mul_of_nonneg_right (by linarith) (Nat.cast_nonneg s)))
+    refine (h1.trans (le_of_eq (ite_eq_left hl).symm)).trans (Finset.single_le_sum
+      (f := fun l => if l = J ∨ d z < 2 * r (l + 1) then Real.exp (-(r l * s)) else 0) (fun i _ => ?_)
+      (Finset.mem_range.2 (by omega)))
+    split_ifs
+    exacts [(Real.exp_pos _).le, le_rfl]
+  refine (Finset.sum_le_sum fun z _ => hpt z).trans ?_
+  rw [Finset.sum_comm]
+  refine Finset.sum_le_sum fun l hl => ?_
+  rw [← Finset.sum_filter, Finset.sum_const, nsmul_eq_mul]
+  refine mul_le_mul_of_nonneg_right ?_ (Real.exp_pos _).le
+  have hl := Finset.mem_range.1 hl
+  rcases eq_or_ne l J with rfl | hne
+  · rw [h.last]
+    exact_mod_cast (Finset.card_le_univ _).trans_eq (Fintype.card_fin n)
+  · simp only [hne, false_or]
+    exact_mod_cast h.site_card l (by omega)
+
+/-- After `s ≥ (log (4 B) + 1) (J + 1) X + log (1 / ε) / r 0` gates the factor for the sites that no gate has touched is
+at most `1 + ε / 3`. -/
+theorem LawScales.prod_le (h : LawScales w J R r X d) {B ε : ℝ} (hB : 1 ≤ B) (hε : 0 < ε) (hε1 : ε ≤ 1) {s : ℕ}
+    (hs : (Real.log (4 * B) + 1) * ((J + 1) * X) + Real.log (1 / ε) / r 0 ≤ s) :
+    ∏ z, (1 + B * (1 - d z / 2) ^ s) ≤ 1 + ε / 3 := by
+  have hl0 : 0 ≤ Real.log (1 / ε) := Real.log_nonneg (by rwa [one_le_div hε])
+  have hterm : ∀ l ∈ Finset.range (J + 1), R (l + 1) * Real.exp (-(r l * s)) ≤ ε / (4 * B) / (J + 1) := by
+    intro l hl
+    have hl : l ≤ J := by have := Finset.mem_range.1 hl; omega
+    have hr := h.rate_pos l hl
+    have hR : (0 : ℝ) < R (l + 1) := by exact_mod_cast h.one_le _
+    have h1 := iter_log_le (J := J) (by linarith : 1 ≤ 4 * B) (h.one_le (l + 1)) hr hε (h.log_le l hl)
+    have h2 : Real.log (1 / ε) / r l ≤ Real.log (1 / ε) / r 0 :=
+      div_le_div_of_nonneg_left hl0 (h.rate_pos 0 (Nat.zero_le _)) (h.rate_ge l hl)
+    have h3 := h1.trans (mul_le_mul_of_nonneg_left ((add_le_add le_rfl h2).trans hs) hr.le)
+    have h4 := Real.exp_le_exp.2 (neg_le_neg h3)
+    rw [Real.exp_neg (Real.log _), Real.exp_log (by positivity)] at h4
+    refine (mul_le_mul_of_nonneg_left h4 hR.le).trans (le_of_eq ?_)
     field_simp
-  have h7 : 0 ≤ R * (1 - c / 2) ^ s := mul_nonneg (by linarith) (pow_nonneg (by linarith) s)
-  calc (1 + R * (1 - c / 2) ^ s) ^ n ≤ Real.exp (ε / 4 / n) ^ n :=
-        pow_le_pow_left₀ (by linarith) (by linarith [Real.add_one_le_exp (ε / 4 / n)]) n
-    _ = Real.exp (ε / 4) := by rw [← Real.exp_nat_mul]; congr 1; field_simp
+  have hsum := (h.sum_pow_le s).trans (Finset.sum_le_card_nsmul _ _ _ hterm)
+  rw [Finset.card_range, nsmul_eq_mul] at hsum
+  have h5 : ((J + 1 : ℕ) : ℝ) * (ε / (4 * B) / (J + 1)) = ε / (4 * B) := by
+    push_cast
+    field_simp
+  rw [h5] at hsum
+  have h6 : B * ∑ z, (1 - d z / 2) ^ s ≤ ε / 4 := by
+    refine (mul_le_mul_of_nonneg_left hsum (by linarith)).trans (le_of_eq ?_)
+    field_simp
+  calc ∏ z, (1 + B * (1 - d z / 2) ^ s) ≤ Real.exp (∑ z, B * (1 - d z / 2) ^ s) :=
+        Real.prod_one_add_le_exp_sum _ fun z =>
+          mul_nonneg (by linarith) (pow_nonneg (by linarith [h.site_le_one z]) s)
+    _ ≤ Real.exp (ε / 4) := by
+        rw [← Finset.mul_sum]
+        exact Real.exp_le_exp.2 h6
     _ ≤ 1 + ε / 3 := by
         have h8 := (abs_le.1 (Real.abs_exp_sub_one_sub_id_le (x := ε / 4) (by rw [abs_of_pos] <;> linarith))).2
         nlinarith only [h8, hε, hε1]
 
+/-- The unit of the gate counts, `(J + 1) X + log (1 / ε) / r 0`, is at least `1`. -/
+theorem LawScales.one_le_unit (h : LawScales w J R r X d) {ε : ℝ} (hε : 0 < ε) (hε1 : ε ≤ 1) :
+    1 ≤ (J + 1) * X + Real.log (1 / ε) / r 0 := by
+  have h1 : 0 ≤ Real.log (1 / ε) / r 0 :=
+    div_nonneg (Real.log_nonneg (by rwa [one_le_div hε])) (h.rate_pos 0 (Nat.zero_le _)).le
+  have h2 := h.one_le_X
+  nlinarith only [h1, h2, mul_nonneg (Nat.cast_nonneg (α := ℝ) J) (by linarith : 0 ≤ X)]
+
+end Scales
+
 /-! ## The norm bound -/
 
-/-- After `(C / c) log (n/ε)` random gates and the twirls of all single sites the squared norm of a PSD matrix is at
-most `1 + ε / 3` times the squared norm after the global Haar twirl. -/
+/-- If `T ≥ (A + B + 1) L` with `L ≥ 1`, then `T = a + b` with `a ≥ A L` and `b ≥ B L`. -/
+private theorem exists_split_count {A B L : ℝ} {T : ℕ} (hA : 0 ≤ A) (hB : 0 ≤ B) (hL : 1 ≤ L)
+    (hT : (A + B + 1) * L ≤ T) : ∃ a b : ℕ, T = a + b ∧ A * L ≤ a ∧ B * L ≤ b := by
+  have h2 := Nat.ceil_lt_add_one (by positivity : 0 ≤ A * L)
+  have h3 : B * L ≤ T - ⌈A * L⌉₊ := by linarith
+  have h4 : ⌈A * L⌉₊ ≤ T := by
+    have h5 : 0 ≤ B * L := by positivity
+    exact_mod_cast (by linarith : (⌈A * L⌉₊ : ℝ) ≤ T)
+  exact ⟨⌈A * L⌉₊, T - ⌈A * L⌉₊, by omega, Nat.le_ceil _, by rwa [Nat.cast_sub h4]⟩
+
+/-- After `C ((J + 1) X + log (1 / ε) / r 0)` random gates and the twirls of all single sites the squared norm of a PSD
+matrix is at most `1 + ε / 3` times the squared norm after the global Haar twirl. -/
 theorem annK_singlesP_le {q k : ℕ} (hq : 2 ≤ q) (hk : 1 ≤ k) : ∃ C : ℝ, 0 < C ∧
-    ∀ (n : ℕ) (w : Edge n → ℝ) (c : ℝ) (T : ℕ) (ε : ℝ), 2 ≤ n → 0 < ε → ε ≤ 1 → 0 < c → IsCutBoundE w c →
-      C / c * Real.log (n / ε) ≤ T → ∀ t ≤ k, ∀ (α : Type*) [Fintype α] [DecidableEq α],
-        ∀ Y : Matrix (PReg n q t 0 × α) (PReg n q t 0 × α) ℂ,
+    ∀ (n J : ℕ) (w : Edge n → ℝ) (R : ℕ → ℕ) (r : ℕ → ℝ) (X : ℝ) (d : Fin n → ℝ) (T : ℕ) (ε : ℝ), 1 ≤ n → 0 < ε →
+      ε ≤ 1 → LawScales w J R r X d → C * ((J + 1) * X + Real.log (1 / ε) / r 0) ≤ T → ∀ t ≤ k,
+        ∀ (α : Type*) [Fintype α] [DecidableEq α], ∀ Y : Matrix (PReg n q t 0 × α) (PReg n q t 0 × α) ℂ,
         Y.PosSemidef → annK t α w Y T (singlesP n) ≤ (1 + ε / 3) * hsN (haarCE t 0 α Y) := by
   have hp : 0 < min (pathGap q k) (18 / 100) := lt_min (pathGap_pos hq hk) (by norm_num)
-  obtain ⟨C, hC, H⟩ := exists_step_count hp (min_le_right _ _) (b₀ := 100 * k.factorial + 3) (by omega)
+  obtain ⟨C, hC, H⟩ := exists_step_count_scales hp (min_le_right _ _) (b₀ := 100 * k.factorial + 3) (by omega)
     (one_le_relKappa (q := q) (k := k) (by omega))
-  refine ⟨6 * C, by positivity, fun n w c T ε hn hε hε1 hc hw hT t ht α _ _ Y hY => ?_⟩
+  refine ⟨3 * C, by positivity, fun n J w R r X d T ε hn hε hε1 hw hT t ht α _ _ Y hY => ?_⟩
   have hidx : ∀ s P, ValidP P → annK t α w Y s P ≤ relKappa q k ^ (nBlocks P - 1) * hsN (haarCE t 0 _ Y) := by
     intro s P hP
-    have h := hsN_partCE_le α hq ht hP (posSemidef_annChanW t 0 _ w hw.1 s hY)
-    rwa [haarCE_annChanW t 0 _ w hw.2.1] at h
+    have h := hsN_partCE_le α hq ht hP (posSemidef_annChanW t 0 _ w hw.nonneg s hY)
+    rwa [haarCE_annChanW t 0 _ w hw.sum_one] at h
   rcases (hsN_nonneg (haarCE t 0 α Y)).eq_or_lt with h0 | h0
   · have h := hidx T _ (validP_singlesP n)
     rwa [← h0, mul_zero] at h ⊢
-  have hn0 : (0 : ℝ) < n := by exact_mod_cast (by omega : 0 < n)
-  have hlog : Real.log (n / (ε / 3)) ≤ 3 * Real.log (n / ε) := by
-    have h3 : Real.log 3 ≤ 2 * Real.log 2 := by
-      rw [← Real.log_rpow (by norm_num)]
-      exact Real.log_le_log (by norm_num) (by norm_num)
-    rw [show (n : ℝ) / (ε / 3) = 3 * (n / ε) by field_simp, Real.log_mul (by norm_num) (by positivity)]
-    linarith [log_two_le_log_div hn hε hε1]
-  have hcount : C * Real.log (n / (ε / 3)) ≤ c / 2 * T := by
-    have h1 := mul_le_mul_of_nonneg_left hT (by positivity : 0 ≤ c / 2)
-    have h2 : c / 2 * (6 * C / c * Real.log (n / ε)) = C * (3 * Real.log (n / ε)) := by field_simp; ring
-    linarith [mul_le_mul_of_nonneg_left hlog hC.le]
-  have h := H n hn (c / 2) (by positivity) (by linarith [hw.le_one hn])
-    (fun s P => (hsN (haarCE t 0 α Y))⁻¹ * annK t α w Y s P) T
+  have hr := hw.rate_pos 0 (Nat.zero_le _)
+  have hcount : C * ((J + 1) * X + Real.log (1 / (ε / 3)) / r 0) ≤ T := by
+    refine le_trans ?_ hT
+    have h3 : Real.log 3 ≤ 2 := by linarith [Real.log_le_sub_one_of_pos (by norm_num : (0 : ℝ) < 3)]
+    have h4 : 1 / r 0 ≤ X := by
+      rw [div_le_iff₀ hr]
+      linarith [hw.log_le 0 (Nat.zero_le _), Real.log_natCast_nonneg (R (0 + 1))]
+    have h5 : Real.log (1 / (ε / 3)) / r 0 = Real.log 3 * (1 / r 0) + Real.log (1 / ε) / r 0 := by
+      rw [show 1 / (ε / 3) = 3 * (1 / ε) by field_simp, Real.log_mul (by norm_num) (by positivity)]
+      ring
+    have h6 : Real.log 3 * (1 / r 0) ≤ 2 * X := mul_le_mul h3 h4 (by positivity) (by norm_num)
+    have h7 : 0 ≤ Real.log (1 / ε) / r 0 := div_nonneg (Real.log_nonneg (by rwa [one_le_div hε])) hr.le
+    have h8 := mul_nonneg (Nat.cast_nonneg (α := ℝ) J) (by linarith [hw.one_le_X] : 0 ≤ X)
+    rw [h5, mul_comm 3 C, mul_assoc]
+    refine mul_le_mul_of_nonneg_left ?_ hC.le
+    linarith
+  have h := H n J R r X hn hw.toRateScales (fun s P => (hsN (haarCE t 0 α Y))⁻¹ * annK t α w Y s P) T
     (fun s P hP => by rw [inv_mul_le_iff₀ h0, mul_comm]; exact hidx s P hP)
-    (fun s _ => by
-      simpa only [add_zero] using (stepGain_annK t α hw hp (min_le_right _ _) (by omega)
-        (fun _ _ _ hAB h₁ h₂ => pairGapAt_mergeP α hq ht hAB h₁ h₂) Y s).affine (inv_nonneg.2 h0.le) 0)
+    (fun s _ l hl => by
+      have h1 := (stepGain_annK t α hw.nonneg hw.sum_one (hw.cut l hl) hp (min_le_right _ _) (by omega)
+        (fun _ _ _ hAB h₁ h₂ => pairGapAt_mergeP α hq ht hAB h₁ h₂) Y s).affine (inv_nonneg.2 h0.le) 0
+      rw [mul_div_cancel_left₀ _ two_ne_zero] at h1
+      simpa only [add_zero] using h1)
     (ε / 3) (by positivity) (by linarith) hcount
   rwa [inv_mul_le_iff₀ h0, mul_comm] at h
 
-/-- **Norm bound after `(C / c) log (n/ε)` random gates.** For every `t ≤ k` and every PSD matrix the squared norm after
-the random gates is at most `1 + ε` times the squared norm after the global Haar twirl. -/
+/-- **Norm bound for random gates with scales.** After `C ((J + 1) X + log (1 / ε) / r 0)` random gates, for every
+`t ≤ k` and every PSD matrix, the squared norm is at most `1 + ε` times the squared norm after the global Haar twirl. -/
 theorem hsN_annChanW_le {q k : ℕ} (hq : 2 ≤ q) (hk : 1 ≤ k) : ∃ C : ℝ, 0 < C ∧
-    ∀ (n : ℕ) (w : Edge n → ℝ) (c : ℝ) (T : ℕ) (ε : ℝ), 2 ≤ n → 0 < ε → ε ≤ 1 → 0 < c → IsCutBoundE w c →
-      C / c * Real.log (n / ε) ≤ T → ∀ t ≤ k,
+    ∀ (n J : ℕ) (w : Edge n → ℝ) (R : ℕ → ℕ) (r : ℕ → ℝ) (X : ℝ) (d : Fin n → ℝ) (T : ℕ) (ε : ℝ), 1 ≤ n → 0 < ε →
+      ε ≤ 1 → LawScales w J R r X d → C * ((J + 1) * X + Real.log (1 / ε) / r 0) ≤ T → ∀ t ≤ k,
         ∀ Y : Matrix (PReg n q t 0 × (Fin t → Reg n q)) (PReg n q t 0 × (Fin t → Reg n q)) ℂ,
         Y.PosSemidef → hsN (annChanW t 0 _ w T Y) ≤ (1 + ε) * hsN (haarCE t 0 _ Y) := by
   obtain ⟨C, hC, H⟩ := annK_singlesP_le hq hk
-  have hl2 : 0 < Real.log 2 := Real.log_pos (by norm_num)
-  have hR : (1 : ℝ) ≤ (q : ℝ) ^ (2 * k) := one_le_pow₀ (by exact_mod_cast (by omega : 1 ≤ q))
-  have hlogR : 0 ≤ Real.log (4 * (q : ℝ) ^ (2 * k)) := Real.log_nonneg (by linarith)
-  refine ⟨C + 2 * (Real.log (4 * (q : ℝ) ^ (2 * k)) / Real.log 2 + 1) + 1 / Real.log 2, by positivity,
-    fun n w c T ε hn hε hε1 hc hw hT t ht Y hY => ?_⟩
-  have hc1 := hw.le_one hn
-  obtain ⟨a, b, rfl, ha, hb⟩ := exists_split_count hC.le (by positivity) hc hc1 (log_two_le_log_div hn hε hε1) hT
-  have h1 := H n w c a ε hn hε hε1 hc hw ha t ht _ Y hY
-  have h2 := hsN_annChanW_le_singles hn _ hq ht hw (posSemidef_annChanW t 0 _ w hw.1 a hY) b
+  have hB : (1 : ℝ) ≤ (q : ℝ) ^ (2 * k) := one_le_pow₀ (by exact_mod_cast (by omega : 1 ≤ q))
+  have hlB : 0 ≤ Real.log (4 * (q : ℝ) ^ (2 * k)) := Real.log_nonneg (by linarith)
+  refine ⟨C + (Real.log (4 * (q : ℝ) ^ (2 * k)) + 1) + 1, by positivity,
+    fun n J w R r X d T ε hn hε hε1 hw hT t ht Y hY => ?_⟩
+  obtain ⟨a, b, rfl, ha, hb⟩ := exists_split_count hC.le (by positivity) (hw.one_le_unit hε hε1) hT
+  have h1 := H n J w R r X d a ε hn hε hε1 hw ha t ht _ Y hY
+  have h2 := hsN_annChanW_le_singles _ hq ht hw.nonneg hw.sum_one
+    (fun z => (mul_pos two_pos (hw.rate_pos 0 (Nat.zero_le _))).le.trans (hw.site_ge z)) hw.site_le_one hw.site_le
+    (posSemidef_annChanW t 0 _ w hw.nonneg a hY) b
+  have hb' : (Real.log (4 * (q : ℝ) ^ (2 * k)) + 1) * ((J + 1) * X) + Real.log (1 / ε) / r 0 ≤ b := by
+    refine le_trans ?_ hb
+    have h3 : 0 ≤ Real.log (1 / ε) / r 0 :=
+      div_nonneg (Real.log_nonneg (by rwa [one_le_div hε])) (hw.rate_pos 0 (Nat.zero_le _)).le
+    linarith [mul_nonneg hlB h3]
   have hH := hsN_nonneg (haarCE t 0 (Fin t → Reg n q) Y)
   rw [annChanW_add]
   calc _ ≤ _ := h2
     _ ≤ (1 + ε / 3) * ((1 + ε / 3) * hsN (haarCE t 0 _ Y)) :=
-        mul_le_mul (one_add_mul_pow_pow_le hn hε hε1 hc hc1 hR hb) h1 (hsN_nonneg _) (by positivity)
+        mul_le_mul (hw.prod_le hB hε hε1 hb') h1 (hsN_nonneg _) (by positivity)
     _ ≤ (1 + ε) * hsN (haarCE t 0 _ Y) := by
         rw [← mul_assoc]
         exact mul_le_mul_of_nonneg_right (by nlinarith only [hε, hε1]) hH
 
-/-! ## The two statements -/
-
-/-- **Weak relative-error `k`-designs from random edges**: the proof of `RelRandomEdge`. The gates are divided into two
-parts, and `hsN_annChanW_le` is applied to both. -/
-theorem relRandomEdge : RelRandomEdge := by
-  intro q k hq hk
+/-- **Relative error for random gates with scales.** `C ((J + 1) X + log (1 / ε) / r 0)` random gates have relative
+error `ε` for every `t ≤ k`. The gates are divided into two parts, and `hsN_annChanW_le` is applied to both. -/
+theorem relIidDesignLe_of_scales {q k : ℕ} (hq : 2 ≤ q) (hk : 1 ≤ k) : ∃ C : ℝ, 0 < C ∧
+    ∀ (n J : ℕ) (w : Edge n → ℝ) (R : ℕ → ℕ) (r : ℕ → ℝ) (X : ℝ) (d : Fin n → ℝ) (T : ℕ) (ε : ℝ), 1 ≤ n → 0 < ε →
+      ε ≤ 1 → LawScales w J R r X d → C * ((J + 1) * X + Real.log (1 / ε) / r 0) ≤ T → ∀ t ≤ k,
+        RelIidDesignLe q t w T ε := by
   obtain ⟨C, hC, H⟩ := hsN_annChanW_le hq hk
-  have hl2 : 0 < Real.log 2 := Real.log_pos (by norm_num)
-  refine ⟨C + C + 1 / Real.log 2, by positivity, fun n w c T ε hn hε hε1 hc hw hT t ht => ?_⟩
-  obtain ⟨a, b, rfl, ha, hb⟩ := exists_split_count hC.le hC.le hc (hw.le_one hn)
-    (log_two_le_log_div hn hε hε1) hT
-  refine relIidDesignLe_of_hsN hw.1 hw.2.1 hε.le fun s hs Y hY => ?_
+  refine ⟨C + C + 1, by positivity, fun n J w R r X d T ε hn hε hε1 hw hT t ht => ?_⟩
+  obtain ⟨a, b, rfl, ha, hb⟩ := exists_split_count hC.le hC.le (hw.one_le_unit hε hε1) hT
+  refine relIidDesignLe_of_hsN hw.nonneg hw.sum_one hε.le fun s hs Y hY => ?_
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hs
   rcases hs with rfl | rfl
-  · exact H n w c _ ε hn hε hε1 hc hw ha t ht Y hY
-  · exact H n w c _ ε hn hε hε1 hc hw hb t ht Y hY
+  · exact H n J w R r X d _ ε hn hε hε1 hw ha t ht Y hY
+  · exact H n J w R r X d _ ε hn hε hε1 hw hb t ht Y hY
+
+/-! ## The two statements -/
+
+/-- **Weak relative-error `k`-designs from random edges**: the proof of `RelRandomEdge`. This is the case of a single
+scale of `relIidDesignLe_of_scales`. -/
+theorem relRandomEdge : RelRandomEdge := by
+  intro q k hq hk
+  obtain ⟨C, hC, H⟩ := relIidDesignLe_of_scales hq hk
+  refine ⟨6 * C, by positivity, fun n w c T ε hn hε hε1 hc hw hT =>
+    H n 0 w _ _ _ _ T ε (by omega) hε hε1 (hw.lawScales hn hc) (le_trans ?_ hT)⟩
+  have h1 := mul_le_mul_of_nonneg_left (iter_log_div_le hn hε hε1) (by positivity : 0 ≤ 2 * C / c)
+  calc _ = 2 * C / c * (1 + Real.log n + Real.log (1 / ε)) := by
+        push_cast
+        field_simp
+        ring
+    _ ≤ _ := h1
+    _ = _ := by ring
 
 /-- **Adaptive experiments with queries of one direction**: the proof of `RelRandomEdgeAdaptive`, from the lower PSD
 inequality of `relRandomEdge`. -/

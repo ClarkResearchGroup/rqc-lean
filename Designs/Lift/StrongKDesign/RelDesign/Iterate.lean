@@ -5,20 +5,25 @@ import StrongKDesign.RelDesign.Potential
 /-!
 # Relative-error `k`-designs: iteration over the windows
 
-Let `F 0, F 1, …` be real functions of a partition `P` of the sites with the start bound `F j P ≤ κ ^ (blocks − 1)`, in
-which each of the first `N` steps improves exponential bounds in the potential `Φ = potPhi p₀ b₀` at a rate `r ≤ 1`
-(`StepGain`). This file shows that `F N` at the partition into single sites is at most `1 + ε` as soon as
-`r N ≥ C log (n / ε)`, with `C` independent of `n`, `r` and `ε`. A real function `K l P` of a gate word `l` that
-satisfies the merge recursion `MergeRec` gives such a sequence with `r = 1`: one step appends one window to the word.
+Let `F 0, F 1, …` be real functions of a partition `P` of the sites with the start bound `F j P ≤ κ ^ (blocks − 1)`.
+Suppose that each of the first `N` steps improves exponential bounds in the potential `Φ = potPhi p₀ b₀` (`StepGain`) at
+the rate `r l` for partitions with at least `2 R l` blocks, for scales `l = 0, …, J` from `R 0 = 1` to `R (J + 1) = n`
+(`RateScales`). This file shows that `F N` at the partition into single sites is at most `1 + ε` as soon as
+`N ≥ C ((J + 1) X + log (1 / ε) / r 0)`, where `X` bounds all `(1 + log R (l + 1)) / r l`. The constant `C` does not
+depend on `n`, on the scales or on `ε`. With a single scale of rate `r` this is `r N ≥ C log (n / ε)`. A real function
+`K l P` of a gate word `l` that satisfies the merge recursion `MergeRec` gives such a sequence with a single scale and
+`r = 1`: one step appends one window to the word.
 
 ## Main results
 
 * `window_claim`: a bound `K l P ≤ exp (b + a Φ(P))` for all partitions improves, after further gates `W`, by a factor
   `exp (−a δ / 4)` for every block of `P` that is in conflict with a gate of `W`; here `δ = p₀ (p₀ / 4) ^ b₀`.
-* `StepGain`: one step improves every exponential bound by a factor `exp (−r a δ / 4)` per nonempty block.
+* `StepGain`: one step improves every exponential bound by a factor `exp (−r a δ / 4)` per nonempty block, for
+  partitions with at least `M` blocks.
 * `StepGain.affine`: this property is stable under `F ↦ x F + y` with `x ≥ 0`.
-* `MergeRec.stepGain`: appending one window to the gate word is such a step, with `r = 1`.
-* `exists_step_count`: the bound `F N (singlesP n) ≤ 1 + ε` after `N ≥ (C / r) log (n / ε)` steps.
+* `MergeRec.stepGain`: appending one window to the gate word is such a step, with `r = 1` and `M = 2`.
+* `exists_step_count_scales`: the bound `F N (singlesP n) ≤ 1 + ε` for a system of scales.
+* `exists_step_count`: the same after `N ≥ (C / r) log (n / ε)` steps with a single scale of rate `r`.
 * `exists_window_count`: the bound `K l (singlesP n) ≤ 1 + ε` for words with `C log (n / ε)` windows.
 
 ## Proof idea
@@ -28,11 +33,15 @@ that joins two blocks uses up at most two blocks in conflict, and the average de
 (`exp_potPhi_merge_le`) pays for both. A window is in conflict with every nonempty block of a partition that
 has at least two of them, so each window gains a factor `exp (−a δ m / 4)`, where `m` is the number of nonempty blocks.
 
-The iteration uses only `StepGain` and the bound `κ ^ (blocks − 1)`, and has two phases. In the first, `F j P ≤ exp (b +
-a Φ(P))` with fixed `a`, and `b` shrinks by a factor `1 − r c₁` per step: either `m` is large and the step gains enough,
-or `m` is small and the start bound is already better. After `O(log n) / r` steps `b ≤ 1`. Then `F` is replaced by `(F −
-1) / C₃ + 1 ≤ exp (a Φ(P))`, and in the second phase the weight `a` shrinks by a factor `1 − r c₂` per step, because
-`Φ(P)` is at most a constant times `m`.
+The iteration uses only `StepGain` and the bound `κ ^ (blocks − 1)`, and has two phases. In the first,
+`F j P ≤ exp (b + a Φ(P))` with fixed `a`, and at the scale `l` the term `b` shrinks by a factor `1 − r l g₁` per step
+down to `2 R l log κ`: either `m` is large and the step gains enough, or `m` is small and the start bound is already
+better. The scales are used from the last to the first, with `O(X)` steps each, and in the end `b = 2 log κ`. Then `F`
+is replaced by `(F − 1) / C₃ + 1 ≤ exp (a Φ(P))`. In the second phase the weight `a` shrinks by a factor `1 − r l g₂`
+per step, because `Φ(P)` is at most a constant times `m`. Here the scales are used from the first to the last. The scale
+`0` makes `a` of the order `ε / ((J + 1) R 1)`, and each further scale `l` replaces `R l` by `R (l + 1)`. Partitions
+with fewer than `2 R l` blocks have no gain at the rate `r l`, but they keep their earlier bound, which costs a term
+`ε / (J + 1)` in the exponent per scale.
 -/
 
 open Matrix MeasureTheory
@@ -201,19 +210,20 @@ theorem iter_window_step {n : ℕ} {p₀ : ℝ} (hp : 0 < p₀) (hp' : p₀ ≤ 
 
 /-! ## Steps that improve an exponential bound -/
 
-/-- `f'` improves exponential bounds on `f` at the rate `r`: whenever `x f + y ≤ exp (b + a Φ)` on all partitions, with
-`x ≥ 0` and small `a ≥ 0`, the same bound holds for `f'` with the additional factor
-`exp (−r a p₀ (p₀ / 4) ^ b₀ / 4)` for every nonempty block, if there are at least two. Here `Φ = potPhi p₀ b₀`. -/
-def StepGain {n : ℕ} (p₀ : ℝ) (b₀ : ℕ) (r : ℝ) (f f' : List (Finset (Fin n)) → ℝ) : Prop :=
+/-- `f'` improves exponential bounds on `f` at the rate `r` for partitions with at least `M` nonempty blocks: whenever
+`x f + y ≤ exp (b + a Φ)` on all partitions, with `x ≥ 0` and small `a ≥ 0`, the same bound holds for `f'` with the
+additional factor `exp (−r a p₀ (p₀ / 4) ^ b₀ / 4)` for every nonempty block, if there are at least `M`. Here
+`Φ = potPhi p₀ b₀`. -/
+def StepGain {n : ℕ} (p₀ : ℝ) (b₀ : ℕ) (r : ℝ) (M : ℕ) (f f' : List (Finset (Fin n)) → ℝ) : Prop :=
   ∀ x y a b : ℝ, 0 ≤ x → 0 ≤ a → a * (8 * ((b₀ : ℝ) + 2) ^ 2) ≤ p₀ * (p₀ / 4) ^ b₀ →
     (∀ P, ValidP P → x * f P + y ≤ Real.exp (b + a * potPhi p₀ b₀ P)) →
-    ∀ P, ValidP P → 2 ≤ nBlocks P →
+    ∀ P, ValidP P → M ≤ nBlocks P →
       x * f' P + y ≤ Real.exp (b + a * potPhi p₀ b₀ P - r * (a * (p₀ * (p₀ / 4) ^ b₀) / 4) * nBlocks P)
 
 /-- The gain of a step is stable under `f ↦ x f + y` with `x ≥ 0`. -/
-theorem StepGain.affine {n : ℕ} {p₀ : ℝ} {b₀ : ℕ} {r : ℝ} {f f' : List (Finset (Fin n)) → ℝ}
-    (h : StepGain p₀ b₀ r f f') {x : ℝ} (hx : 0 ≤ x) (y : ℝ) :
-    StepGain p₀ b₀ r (fun P => x * f P + y) fun P => x * f' P + y := by
+theorem StepGain.affine {n : ℕ} {p₀ : ℝ} {b₀ : ℕ} {r : ℝ} {M : ℕ} {f f' : List (Finset (Fin n)) → ℝ}
+    (h : StepGain p₀ b₀ r M f f') {x : ℝ} (hx : 0 ≤ x) (y : ℝ) :
+    StepGain p₀ b₀ r M (fun P => x * f P + y) fun P => x * f' P + y := by
   intro x' y' a b hx' ha ha' hf P hP h₂
   have e : ∀ z : ℝ, x' * (x * z + y) + y' = x' * x * z + (x' * y + y') := fun z => by ring
   simp only [e] at hf ⊢
@@ -222,12 +232,12 @@ theorem StepGain.affine {n : ℕ} {p₀ : ℝ} {b₀ : ℕ} {r : ℝ} {f f' : Li
 /-- For a function with the merge recursion, appending one window to the gate word is a step with gain at rate `1`. -/
 theorem MergeRec.stepGain {n : ℕ} {p₀ : ℝ} (hp : 0 < p₀) (hp' : p₀ ≤ 18 / 100) {b₀ : ℕ} (hb : 3 ≤ b₀)
     {K : List (Edge n) → List (Finset (Fin n)) → ℝ} (hK : MergeRec p₀ b₀ K) (l : List (Edge n))
-    {W : List (Edge n)} (hW : HasWindowsL W 1 IsWindow) : StepGain p₀ b₀ 1 (K l) (K (l ++ W)) := by
+    {W : List (Edge n)} (hW : HasWindowsL W 1 IsWindow) : StepGain p₀ b₀ 1 2 (K l) (K (l ++ W)) := by
   intro x y a b hx ha ha' hl P hP h₂
   rw [one_mul]
   exact iter_window_step hp hp' hb (hK.affine hx y) ha ha' hl hW hP h₂
 
-/-! ## The two phases -/
+/-! ## The first phase -/
 
 /-- The potential of a partition of at least one site is nonnegative. -/
 theorem iter_potPhi_nonneg {n : ℕ} (hn : 1 ≤ n) {p₀ : ℝ} (hp : 0 < p₀) (hp' : p₀ ≤ 18 / 100) {b₀ : ℕ}
@@ -236,74 +246,96 @@ theorem iter_potPhi_nonneg {n : ℕ} (hn : 1 ≤ n) {p₀ : ℝ} (hp : 0 < p₀)
   have : (1 : ℝ) ≤ nBlocks P := by exact_mod_cast hP.one_le_nBlocks hn
   linarith
 
-/-- The start bound in exponential form. -/
+/-- The start bound as an exponential. -/
 theorem iter_start_le {κ : ℝ} (hκ : 1 ≤ κ) (m : ℕ) : κ ^ (m - 1) ≤ Real.exp (m * Real.log κ) := by
   rw [Real.exp_nat_mul, Real.exp_log (by linarith)]
   exact pow_le_pow_right₀ hκ (Nat.sub_le _ _)
 
-/-- First phase: with fixed weight `a`, the additive term `n log κ` in the exponent shrinks by the factor `1 − c` per
-step. -/
-theorem iter_phase_one {n : ℕ} (hn : 1 ≤ n) {p₀ : ℝ} (hp : 0 < p₀) (hp' : p₀ ≤ 18 / 100) {b₀ : ℕ} {κ : ℝ}
-    (hκ : 1 ≤ κ) {r : ℝ} {F : ℕ → List (Finset (Fin n)) → ℝ} {N : ℕ}
-    (h0 : ∀ j P, ValidP P → F j P ≤ κ ^ (nBlocks P - 1)) (hF : ∀ j < N, StepGain p₀ b₀ r (F j) (F (j + 1)))
-    {a c : ℝ} (ha : 0 ≤ a) (ha' : a * (8 * ((b₀ : ℝ) + 2) ^ 2) ≤ p₀ * (p₀ / 4) ^ b₀) (hc0 : 0 < c) (hc : c ≤ 1 / 2)
-    (hcs : c * (8 * (Real.log κ + 1)) = r * (a * (p₀ * (p₀ / 4) ^ b₀))) :
-    ∀ j ≤ N, ∀ P, ValidP P → F j P ≤ Real.exp ((1 - c) ^ j * (n * Real.log κ) + a * potPhi p₀ b₀ P) := by
+/-- First phase, one step: with fixed weight `a`, the additive term `β` in the exponent shrinks by the factor `1 − c`,
+but not below `M log κ`, if the step has a gain for partitions with at least `M` blocks. -/
+theorem iter_phase_one_step {n : ℕ} (hn : 1 ≤ n) {p₀ : ℝ} (hp : 0 < p₀) (hp' : p₀ ≤ 18 / 100) {b₀ : ℕ} {κ : ℝ}
+    (hκ : 1 ≤ κ) {r : ℝ} {M : ℕ} {f f' : List (Finset (Fin n)) → ℝ} (h0 : ∀ P, ValidP P → f' P ≤ κ ^ (nBlocks P - 1))
+    (hF : StepGain p₀ b₀ r M f f') {a c β : ℝ} (ha : 0 ≤ a) (ha' : a * (8 * ((b₀ : ℝ) + 2) ^ 2) ≤ p₀ * (p₀ / 4) ^ b₀)
+    (hc0 : 0 < c) (hc : c ≤ 1 / 2) (hcs : c * (8 * (Real.log κ + 1)) = r * (a * (p₀ * (p₀ / 4) ^ b₀))) (hβ : 0 ≤ β)
+    (h : ∀ P, ValidP P → f P ≤ Real.exp (β + a * potPhi p₀ b₀ P)) :
+    ∀ P, ValidP P → f' P ≤ Real.exp (max ((1 - c) * β) (M * Real.log κ) + a * potPhi p₀ b₀ P) := by
+  intro P hP
   have hκ0 := Real.log_nonneg hκ
-  intro j
-  induction j with
+  have hΦ := mul_nonneg ha (iter_potPhi_nonneg (b₀ := b₀) hn hp hp' hP)
+  have hN : (0 : ℝ) ≤ nBlocks P := Nat.cast_nonneg _
+  have hm₁ := le_max_left ((1 - c) * β) (M * Real.log κ)
+  have hm₂ := le_max_right ((1 - c) * β) (M * Real.log κ)
+  by_cases hM : M ≤ nBlocks P
+  · by_cases hm : β ≤ 2 * (Real.log κ + 1) * nBlocks P
+    · have h3 := hF 1 0 a β zero_le_one ha ha' (by simpa using h) P hP hM
+      rw [one_mul, add_zero] at h3
+      refine h3.trans (Real.exp_le_exp.2 ?_)
+      have h4 : r * (a * (p₀ * (p₀ / 4) ^ b₀) / 4) * nBlocks P = c * (2 * (Real.log κ + 1) * nBlocks P) := by
+        linear_combination (-(nBlocks P : ℝ) / 4) * hcs
+      linarith [mul_le_mul_of_nonneg_left hm hc0.le]
+    · refine (h0 P hP).trans ((iter_start_le hκ _).trans (Real.exp_le_exp.2 ?_))
+      have h4 := mul_le_mul_of_nonneg_right hc hβ
+      linarith
+  · refine (h0 P hP).trans ((iter_start_le hκ _).trans (Real.exp_le_exp.2 ?_))
+    have h4 : (nBlocks P : ℝ) ≤ M := by exact_mod_cast (not_le.1 hM).le
+    linarith [mul_le_mul_of_nonneg_right h4 hκ0]
+
+/-- First phase, `m` steps with the same rate: the additive term decreases from `β` to `B ≥ M log κ`, if
+`(1 − c) ^ m β ≤ B`. -/
+theorem iter_phase_one {n : ℕ} (hn : 1 ≤ n) {p₀ : ℝ} (hp : 0 < p₀) (hp' : p₀ ≤ 18 / 100) {b₀ : ℕ} {κ : ℝ}
+    (hκ : 1 ≤ κ) {r : ℝ} {M : ℕ} {F : ℕ → List (Finset (Fin n)) → ℝ} {s m : ℕ}
+    (h0 : ∀ j P, ValidP P → F j P ≤ κ ^ (nBlocks P - 1))
+    (hF : ∀ j, s ≤ j → j < s + m → StepGain p₀ b₀ r M (F j) (F (j + 1))) {a c β B : ℝ} (ha : 0 ≤ a)
+    (ha' : a * (8 * ((b₀ : ℝ) + 2) ^ 2) ≤ p₀ * (p₀ / 4) ^ b₀) (hc0 : 0 < c) (hc : c ≤ 1 / 2)
+    (hcs : c * (8 * (Real.log κ + 1)) = r * (a * (p₀ * (p₀ / 4) ^ b₀))) (hB : M * Real.log κ ≤ B)
+    (hm : (1 - c) ^ m * β ≤ B) (h : ∀ P, ValidP P → F s P ≤ Real.exp (β + a * potPhi p₀ b₀ P)) :
+    ∀ P, ValidP P → F (s + m) P ≤ Real.exp (B + a * potPhi p₀ b₀ P) := by
+  have hB0 : 0 ≤ B := (mul_nonneg (Nat.cast_nonneg M) (Real.log_nonneg hκ)).trans hB
+  suffices H : ∀ i ≤ m, ∀ P, ValidP P →
+      F (s + i) P ≤ Real.exp (max ((1 - c) ^ i * β) B + a * potPhi p₀ b₀ P) by
+    intro P hP
+    have := H m le_rfl P hP
+    rwa [max_eq_right hm] at this
+  intro i
+  induction i with
   | zero =>
     intro _ P hP
-    refine (h0 0 P hP).trans ((iter_start_le hκ _).trans (Real.exp_le_exp.2 ?_))
-    have h1 : (nBlocks P : ℝ) ≤ n := by exact_mod_cast hP.nBlocks_le
-    have h2 := mul_le_mul_of_nonneg_right h1 hκ0
-    have h3 := mul_nonneg ha (iter_potPhi_nonneg (b₀ := b₀) hn hp hp' hP)
+    refine (h P hP).trans (Real.exp_le_exp.2 ?_)
     rw [pow_zero, one_mul]
-    linarith
-  | succ j ih =>
-    intro hj P hP
-    have hb0 : 0 ≤ (1 - c) ^ j * (n * Real.log κ) :=
-      mul_nonneg (pow_nonneg (by linarith) _) (mul_nonneg (Nat.cast_nonneg _) hκ0)
-    have hΦ := mul_nonneg ha (iter_potPhi_nonneg (b₀ := b₀) hn hp hp' hP)
-    have ih' := ih (by omega)
-    rw [show (1 - c) ^ (j + 1) * (n * Real.log κ) = (1 - c) * ((1 - c) ^ j * (n * Real.log κ)) by ring]
-    generalize (1 - c) ^ j * (n * Real.log κ) = β at *
-    have h1c : 0 ≤ (1 - c) * β := mul_nonneg (by linarith) hb0
-    by_cases h₂ : 2 ≤ nBlocks P
-    · by_cases hm : β ≤ 2 * (Real.log κ + 1) * nBlocks P
-      · have h3 := hF j (by omega) 1 0 a β zero_le_one ha ha' (by simpa using ih') P hP h₂
-        rw [one_mul, add_zero] at h3
-        refine h3.trans (Real.exp_le_exp.2 ?_)
-        have h4 : r * (a * (p₀ * (p₀ / 4) ^ b₀) / 4) * nBlocks P = c * (2 * (Real.log κ + 1) * nBlocks P) := by
-          linear_combination (-(nBlocks P : ℝ) / 4) * hcs
-        linarith [mul_le_mul_of_nonneg_left hm hc0.le]
-      · refine (h0 _ P hP).trans ((iter_start_le hκ _).trans (Real.exp_le_exp.2 ?_))
-        have h3 : (0 : ℝ) ≤ nBlocks P := Nat.cast_nonneg _
-        have h4 := mul_le_mul_of_nonneg_right hc hb0
-        linarith
-    · refine (h0 _ P hP).trans ?_
-      rw [show nBlocks P - 1 = 0 by omega, pow_zero]
-      exact Real.one_le_exp (by linarith)
+    linarith [le_max_left β B]
+  | succ i ih =>
+    intro hi P hP
+    refine (iter_phase_one_step hn hp hp' hκ (h0 _) (hF (s + i) (by omega) (by omega)) ha ha' hc0 hc hcs
+      (hB0.trans (le_max_right _ _)) (ih (by omega)) P hP).trans (Real.exp_le_exp.2 (add_le_add ?_ le_rfl))
+    refine max_le ?_ (hB.trans (le_max_right _ _))
+    rcases le_total ((1 - c) ^ i * β) B with h1 | h1
+    · rw [max_eq_right h1]
+      exact (mul_le_of_le_one_left hB0 (by linarith)).trans (le_max_right _ _)
+    · rw [max_eq_left h1, ← mul_assoc, ← pow_succ']
+      exact le_max_left _ _
 
-/-- Change of normalisation between the phases: if `1 < x₀ ≤ x` and `k ≤ e x`, then `C₃⁻¹ k + (1 − C₃⁻¹) ≤ x` with
-`C₃ = e x₀ / (x₀ − 1)`. -/
-theorem iter_renorm {x₀ x k : ℝ} (hx₀ : 1 < x₀) (hx : x₀ ≤ x) (hk : k ≤ Real.exp 1 * x) :
-    (Real.exp 1 * x₀ / (x₀ - 1))⁻¹ * k + (1 - (Real.exp 1 * x₀ / (x₀ - 1))⁻¹) ≤ x := by
-  have he := Real.exp_pos 1
+/-- Change of normalisation between the phases: if `1 < x₀ ≤ x` and `k ≤ B x`, then `C₃⁻¹ k + (1 − C₃⁻¹) ≤ x` with
+`C₃ = B x₀ / (x₀ − 1)`. -/
+theorem iter_renorm {B x₀ x k : ℝ} (hB : 0 < B) (hx₀ : 1 < x₀) (hx : x₀ ≤ x) (hk : k ≤ B * x) :
+    (B * x₀ / (x₀ - 1))⁻¹ * k + (1 - (B * x₀ / (x₀ - 1))⁻¹) ≤ x := by
   have h1 : 0 < x₀ - 1 := by linarith
-  have hC : 0 < Real.exp 1 * x₀ / (x₀ - 1) := by positivity
-  have h2 : Real.exp 1 * x ≤ Real.exp 1 * x₀ / (x₀ - 1) * (x - 1) := by
+  have hC : 0 < B * x₀ / (x₀ - 1) := by positivity
+  have h2 : B * x ≤ B * x₀ / (x₀ - 1) * (x - 1) := by
     rw [div_mul_eq_mul_div, le_div_iff₀ h1]
-    nlinarith
-  have h3 : (Real.exp 1 * x₀ / (x₀ - 1))⁻¹ * (k - 1) ≤ x - 1 := by
+    have := mul_le_mul_of_nonneg_left hx hB.le
+    linarith [mul_sub (B * x) x₀ 1, mul_sub (B * x₀) x 1, mul_right_comm B x x₀]
+  have h3 : (B * x₀ / (x₀ - 1))⁻¹ * (k - 1) ≤ x - 1 := by
     rw [inv_mul_le_iff₀ hC]
     linarith
   linarith
 
-/-- Second phase: without additive term, the weight of the potential shrinks by the factor `1 − c` per step. -/
+/-! ## The second phase -/
+
+/-- Second phase: without additive term, the weight of the potential shrinks by the factor `1 − c` per step, if the
+steps have a gain for all partitions with at least two blocks. -/
 theorem iter_phase_two {n : ℕ} (hn : 1 ≤ n) {p₀ : ℝ} (hp : 0 < p₀) (hp' : p₀ ≤ 18 / 100) {b₀ : ℕ} (hb : 3 ≤ b₀)
     {r : ℝ} {F : ℕ → List (Finset (Fin n)) → ℝ} {N : ℕ} (h0 : ∀ j P, ValidP P → nBlocks P = 1 → F j P ≤ 1)
-    (hF : ∀ j < N, StepGain p₀ b₀ r (F j) (F (j + 1))) {a c : ℝ} (ha : 0 ≤ a)
+    (hF : ∀ j < N, StepGain p₀ b₀ r 2 (F j) (F (j + 1))) {a c : ℝ} (ha : 0 ≤ a)
     (ha' : a * (8 * ((b₀ : ℝ) + 2) ^ 2) ≤ p₀ * (p₀ / 4) ^ b₀) (hc0 : 0 ≤ c) (hc : c ≤ 1)
     (hcs : c * (4 * ((b₀ : ℝ) + 2)) = r * (p₀ * (p₀ / 4) ^ b₀))
     (h1 : ∀ P, ValidP P → F 0 P ≤ Real.exp (a * potPhi p₀ b₀ P)) :
@@ -333,6 +365,66 @@ theorem iter_phase_two {n : ℕ} (hn : 1 ≤ n) {p₀ : ℝ} (hp : 0 < p₀) (hp
       exact (h0 _ P hP (by omega)).trans
         (Real.one_le_exp (mul_nonneg (mul_nonneg hs (by linarith)) hΦ))
 
+/-- Second phase at a larger rate `r`, which holds only for partitions with at least `M` blocks: the weight of the
+potential shrinks by the factor `1 − c` per step, at the cost of an additive term `a (b₀ + 2) M` in the exponent. The
+partitions with fewer blocks keep the bound from the start. -/
+theorem iter_phase_two_large {n : ℕ} (hn : 1 ≤ n) {p₀ : ℝ} (hp : 0 < p₀) (hp' : p₀ ≤ 18 / 100) {b₀ : ℕ} (hb : 3 ≤ b₀)
+    {r₀ r : ℝ} {M : ℕ} {F : ℕ → List (Finset (Fin n)) → ℝ} {s m : ℕ}
+    (h0 : ∀ j P, ValidP P → nBlocks P = 1 → F j P ≤ 1) (hr₀ : 0 ≤ r₀)
+    (hF₀ : ∀ j, s ≤ j → j < s + m → StepGain p₀ b₀ r₀ 2 (F j) (F (j + 1)))
+    (hF : ∀ j, s ≤ j → j < s + m → StepGain p₀ b₀ r M (F j) (F (j + 1))) {a b c : ℝ} (ha : 0 ≤ a)
+    (ha' : a * (8 * ((b₀ : ℝ) + 2) ^ 2) ≤ p₀ * (p₀ / 4) ^ b₀) (hb0 : 0 ≤ b) (hc0 : 0 ≤ c) (hc : c ≤ 1)
+    (hcs : c * (4 * ((b₀ : ℝ) + 2)) = r * (p₀ * (p₀ / 4) ^ b₀))
+    (h1 : ∀ P, ValidP P → F s P ≤ Real.exp (b + a * potPhi p₀ b₀ P)) :
+    ∀ i ≤ m, ∀ P, ValidP P → F (s + i) P ≤ Real.exp (b + a * potPhi p₀ b₀ P) ∧
+      F (s + i) P ≤ Real.exp (b + a * (((b₀ : ℝ) + 2) * M) + a * (1 - c) ^ i * potPhi p₀ b₀ P) := by
+  have hM0 : 0 ≤ a * (((b₀ : ℝ) + 2) * M) := by positivity
+  have hδ : 0 ≤ p₀ * (p₀ / 4) ^ b₀ := by positivity
+  intro i
+  induction i with
+  | zero =>
+    intro _ P hP
+    refine ⟨h1 P hP, (h1 P hP).trans (Real.exp_le_exp.2 ?_)⟩
+    rw [pow_zero, mul_one]
+    linarith
+  | succ i ih =>
+    intro hi P hP
+    have hΦ := iter_potPhi_nonneg (b₀ := b₀) hn hp hp' hP
+    have hN : (0 : ℝ) ≤ nBlocks P := Nat.cast_nonneg _
+    have hfirst : F (s + (i + 1)) P ≤ Real.exp (b + a * potPhi p₀ b₀ P) := by
+      by_cases h₂ : 2 ≤ nBlocks P
+      · have h3 := hF₀ (s + i) (by omega) (by omega) 1 0 a b zero_le_one ha ha'
+          (fun P hP => by simpa using (ih (by omega) P hP).1) P hP h₂
+        rw [one_mul, add_zero] at h3
+        refine h3.trans (Real.exp_le_exp.2 ?_)
+        have : 0 ≤ r₀ * (a * (p₀ * (p₀ / 4) ^ b₀) / 4) * nBlocks P := by positivity
+        linarith
+      · have := hP.one_le_nBlocks hn
+        exact (h0 _ P hP (by omega)).trans (Real.one_le_exp (by positivity))
+    refine ⟨hfirst, ?_⟩
+    have hr0 : 0 ≤ (1 - c) ^ i := pow_nonneg (by linarith) _
+    have hr1 : (1 - c) ^ i ≤ 1 := pow_le_one₀ (by linarith) (by linarith)
+    have hs : 0 ≤ a * (1 - c) ^ i := mul_nonneg ha hr0
+    have hs' : a * (1 - c) ^ i * (8 * ((b₀ : ℝ) + 2) ^ 2) ≤ p₀ * (p₀ / 4) ^ b₀ :=
+      (mul_le_mul_of_nonneg_right (mul_le_of_le_one_right ha hr1) (by positivity)).trans ha'
+    rw [show a * (1 - c) ^ (i + 1) = a * (1 - c) ^ i * (1 - c) by ring]
+    by_cases hM : M ≤ nBlocks P
+    · have h3 := hF (s + i) (by omega) (by omega) 1 0 _ (b + a * (((b₀ : ℝ) + 2) * M)) zero_le_one hs hs'
+        (fun P hP => by simpa using (ih (by omega) P hP).2) P hP hM
+      rw [one_mul, add_zero] at h3
+      refine h3.trans (Real.exp_le_exp.2 ?_)
+      generalize a * (1 - c) ^ i = z at *
+      have h4 : r * (z * (p₀ * (p₀ / 4) ^ b₀) / 4) * nBlocks P = z * c * (((b₀ : ℝ) + 2) * nBlocks P) := by
+        linear_combination (-(z * nBlocks P) / 4) * hcs
+      linarith [mul_le_mul_of_nonneg_left (potPhi_le hp hp' hb P) (mul_nonneg hs hc0)]
+    · refine hfirst.trans (Real.exp_le_exp.2 ?_)
+      have h4 : (nBlocks P : ℝ) ≤ M := by exact_mod_cast (not_le.1 hM).le
+      have h5 := mul_le_mul_of_nonneg_left ((potPhi_le hp hp' hb P).trans
+        (mul_le_mul_of_nonneg_left h4 (by positivity : (0 : ℝ) ≤ (b₀ : ℝ) + 2))) ha
+      have h6 : 0 ≤ a * (1 - c) ^ i * (1 - c) * potPhi p₀ b₀ P :=
+        mul_nonneg (mul_nonneg hs (by linarith)) hΦ
+      linarith
+
 /-! ## The number of steps -/
 
 /-- `N ≥ L / c` factors `1 − c` give a factor at most `exp (−L)`. -/
@@ -343,122 +435,190 @@ theorem iter_pow_le {c L : ℝ} (hc : 0 < c) (hc1 : c ≤ 1) {N : ℕ} (hN : L /
     _ = Real.exp (-(N * c)) := by rw [← Real.exp_nat_mul]; congr 1; ring
     _ ≤ _ := Real.exp_le_exp.2 (neg_le_neg ((div_le_iff₀ hc).1 hN))
 
-/-- The bound after `N₁` steps of the first phase and `N₂` of the second. Constants: `a = δ / (8 (b₀ + 2) ^ 2)`,
-`c₁ = r a δ / (8 (log κ + 1))`, `c₂ = r δ / (4 (b₀ + 2))` with `δ = p₀ (p₀ / 4) ^ b₀`, and `C₃` from `iter_renorm`. -/
-theorem iter_two_phases {n : ℕ} (hn : 1 ≤ n) {p₀ : ℝ} (hp : 0 < p₀) (hp' : p₀ ≤ 18 / 100) {b₀ : ℕ} (hb : 3 ≤ b₀)
-    {κ : ℝ} (hκ : 1 ≤ κ) {r : ℝ} {F : ℕ → List (Finset (Fin n)) → ℝ} {N₁ N₂ : ℕ}
-    (h0 : ∀ j P, ValidP P → F j P ≤ κ ^ (nBlocks P - 1))
-    (hF : ∀ j < N₁ + N₂, StepGain p₀ b₀ r (F j) (F (j + 1))) {a c₁ c₂ C₃ : ℝ} (ha : 0 < a)
-    (ha' : a * (8 * ((b₀ : ℝ) + 2) ^ 2) ≤ p₀ * (p₀ / 4) ^ b₀) (hc₁ : 0 < c₁) (hc₁' : c₁ ≤ 1 / 2)
-    (hcs₁ : c₁ * (8 * (Real.log κ + 1)) = r * (a * (p₀ * (p₀ / 4) ^ b₀))) (hc₂ : 0 < c₂) (hc₂' : c₂ ≤ 1)
-    (hcs₂ : c₂ * (4 * ((b₀ : ℝ) + 2)) = r * (p₀ * (p₀ / 4) ^ b₀))
-    (hC₃ : C₃ = Real.exp 1 * Real.exp (a * (p₀ / 4) ^ b₀) / (Real.exp (a * (p₀ / 4) ^ b₀) - 1))
-    (hN₁ : (1 - c₁) ^ N₁ * (n * Real.log κ) ≤ 1) :
-    F (N₁ + N₂) (singlesP n) ≤ 1 + C₃ * (Real.exp (a * (1 - c₂) ^ N₂ * (((b₀ : ℝ) + 2) * n)) - 1) := by
-  have hx₀ : 1 < Real.exp (a * (p₀ / 4) ^ b₀) := Real.one_lt_exp_iff.2 (by positivity)
-  have hC : 0 < C₃ := by
-    rw [hC₃]
-    have : 0 < Real.exp (a * (p₀ / 4) ^ b₀) - 1 := by linarith
-    positivity
-  have hCi : 0 ≤ C₃⁻¹ := (inv_pos.2 hC).le
-  have hone : ∀ j P, ValidP P → nBlocks P - 1 = 0 → C₃⁻¹ * F j P + (1 - C₃⁻¹) ≤ 1 := by
-    intro j P hP h1
-    have h2 := h0 j P hP
-    rw [h1, pow_zero] at h2
-    linarith [mul_le_mul_of_nonneg_left h2 hCi]
-  have key := iter_phase_two (F := fun j P => C₃⁻¹ * F (N₁ + j) P + (1 - C₃⁻¹)) (N := N₂) hn hp hp' hb
-    (fun j P hP h1 => hone _ P hP (by omega)) (fun j hj => (hF (N₁ + j) (by omega)).affine hCi _) ha.le ha'
-    hc₂.le hc₂' hcs₂ (fun P hP => ?_) N₂ le_rfl _ (validP_singlesP n)
-  · have hΦ := potPhi_le hp hp' hb (singlesP n)
-    rw [nBlocks_singlesP] at hΦ
-    have hr : 0 ≤ a * (1 - c₂) ^ N₂ := mul_nonneg ha.le (pow_nonneg (by linarith) _)
-    have h2 := key.trans (Real.exp_le_exp.2 (mul_le_mul_of_nonneg_left hΦ hr))
-    have h3 : C₃⁻¹ * (F (N₁ + N₂) (singlesP n) - 1) ≤
-        Real.exp (a * (1 - c₂) ^ N₂ * (((b₀ : ℝ) + 2) * n)) - 1 := by linarith
-    rw [inv_mul_le_iff₀ hC] at h3
-    linarith
-  · by_cases h₂ : 2 ≤ nBlocks P
-    · have h3 := iter_phase_one (N := N₁) hn hp hp' hκ h0 (fun j hj => hF j (by omega)) ha.le ha' hc₁ hc₁' hcs₁
-        N₁ le_rfl P hP
-      have h4 : F N₁ P ≤ Real.exp 1 * Real.exp (a * potPhi p₀ b₀ P) := by
-        rw [← Real.exp_add]
-        exact h3.trans (Real.exp_le_exp.2 (by linarith))
-      have h5 : (p₀ / 4) ^ b₀ ≤ potPhi p₀ b₀ P := by
-        refine le_trans (le_mul_of_one_le_right (by positivity) ?_) (mul_nBlocks_le_potPhi hp hp' hP)
-        have : (2 : ℝ) ≤ nBlocks P := by exact_mod_cast h₂
-        linarith
-      rw [hC₃]
-      exact iter_renorm hx₀ (Real.exp_le_exp.2 (mul_le_mul_of_nonneg_left h5 ha.le)) h4
-    · exact (hone _ P hP (by omega)).trans
-        (Real.one_le_exp (mul_nonneg ha.le (iter_potPhi_nonneg (b₀ := b₀) hn hp hp' hP)))
+/-- Scales `0, …, J` for the iteration. At the scale `l ≤ J` the steps have the rate `r l` for all partitions with at
+least `2 R l` blocks. The numbers `R` go from `R 0 = 1` to `R (J + 1) = n`, and at each scale `X` bounds the time
+`(1 + log R (l + 1)) / r l` in which the rate `r l` takes `R (l + 1)` blocks to one. -/
+structure RateScales (n J : ℕ) (R : ℕ → ℕ) (r : ℕ → ℝ) (X : ℝ) : Prop where
+  first : R 0 = 1
+  last : R (J + 1) = n
+  one_le : ∀ l, 1 ≤ R l
+  rate_pos : ∀ l ≤ J, 0 < r l
+  rate_le : ∀ l ≤ J, r l ≤ 1
+  rate_ge : ∀ l ≤ J, r 0 ≤ r l
+  log_le : ∀ l ≤ J, 1 + Real.log (R (l + 1)) ≤ X * r l
 
-/-- The first phase needs `(log n + log κ) / c` steps. -/
-theorem iter_count_one {n : ℕ} (hn : 1 ≤ n) {κ c : ℝ} (hκ : 1 ≤ κ) (hc : 0 < c) (hc1 : c ≤ 1) {N : ℕ}
-    (hN : (Real.log n + Real.log κ) / c ≤ N) : (1 - c) ^ N * (n * Real.log κ) ≤ 1 := by
-  have hn0 : (0 : ℝ) < n := by exact_mod_cast hn
-  have hκ0 := Real.log_nonneg hκ
-  have h1 := iter_pow_le hc hc1 hN
-  rw [Real.exp_neg, Real.exp_add, Real.exp_log hn0, Real.exp_log (by linarith)] at h1
-  have h2 : Real.log κ ≤ κ := by linarith [Real.log_le_sub_one_of_pos (by linarith : 0 < κ)]
-  calc (1 - c) ^ N * (n * Real.log κ) ≤ (n * κ)⁻¹ * (n * κ) :=
-        mul_le_mul h1 (mul_le_mul_of_nonneg_left h2 hn0.le) (by positivity) (by positivity)
-    _ = 1 := inv_mul_cancel₀ (by positivity)
+/-- A single scale with the rate `r`. -/
+theorem RateScales.single {n : ℕ} (hn : 1 ≤ n) {r : ℝ} (hr : 0 < r) (hr1 : r ≤ 1) :
+    RateScales n 0 (fun l => if l = 0 then 1 else n) (fun _ => r) ((1 + Real.log n) / r) where
+  first := by simp
+  last := by simp
+  one_le l := by split_ifs <;> omega
+  rate_pos _ _ := hr
+  rate_le _ _ := hr1
+  rate_ge _ _ := le_rfl
+  log_le l _ := by
+    rw [div_mul_cancel₀ _ hr.ne']
+    simp
 
-/-- The second phase needs `(log (n / ε) + 2 C₃ s) / c` steps; `s` bounds weight times potential per site. -/
-theorem iter_count_two {n : ℕ} (hn : 1 ≤ n) {ε c C₃ s : ℝ} (hε : 0 < ε) (hε1 : ε ≤ 1) (hc : 0 < c) (hc1 : c ≤ 1)
-    (hC : 1 ≤ C₃) (hs : 0 < s) {N : ℕ} (hN : (Real.log (n / ε) + 2 * C₃ * s) / c ≤ N) :
-    C₃ * (Real.exp ((1 - c) ^ N * (s * n)) - 1) ≤ ε := by
-  have hn0 : (0 : ℝ) < n := by exact_mod_cast hn
-  have h1 := iter_pow_le hc hc1 hN
-  have hM : 0 < 2 * C₃ * s := by positivity
-  have hr : 0 ≤ (1 - c) ^ N := pow_nonneg (by linarith) _
-  rw [Real.exp_neg, Real.exp_add, Real.exp_log (by positivity)] at h1
-  have h2 : 2 * C₃ * s ≤ Real.exp (2 * C₃ * s) := by linarith [Real.add_one_le_exp (2 * C₃ * s)]
-  have h3 : 2 * C₃ * ((1 - c) ^ N * (s * n)) ≤ ε := by
-    calc 2 * C₃ * ((1 - c) ^ N * (s * n)) = (1 - c) ^ N * (n * (2 * C₃ * s)) := by ring
-      _ ≤ (n / ε * Real.exp (2 * C₃ * s))⁻¹ * (n * Real.exp (2 * C₃ * s)) :=
-        mul_le_mul h1 (mul_le_mul_of_nonneg_left h2 hn0.le) (by positivity) (by positivity)
-      _ = ε := by
-        have := Real.exp_pos (2 * C₃ * s)
-        field_simp
-  have hy : 0 ≤ (1 - c) ^ N * (s * n) := by positivity
-  generalize (1 - c) ^ N * (s * n) = y at *
-  have h4 : y ≤ 1 := by nlinarith
-  have h5 := Real.abs_exp_sub_one_le (abs_le.2 ⟨by linarith, h4⟩)
-  rw [abs_of_nonneg hy] at h5
-  have h6 := mul_le_mul_of_nonneg_left ((le_abs_self _).trans h5) (by linarith : 0 ≤ C₃)
+/-- The time bound of a system of scales is at least `1`. -/
+theorem RateScales.one_le_X {n J : ℕ} {R : ℕ → ℕ} {r : ℕ → ℝ} {X : ℝ} (h : RateScales n J R r X) : 1 ≤ X := by
+  have h1 := h.log_le 0 (Nat.zero_le _)
+  have h2 : 0 ≤ Real.log (R (0 + 1)) := Real.log_natCast_nonneg _
+  have h3 := h.rate_pos 0 (Nat.zero_le _)
+  have h4 := h.rate_le 0 (Nat.zero_le _)
+  by_contra hX
+  have : X * r 0 ≤ 1 * r 0 := mul_le_mul_of_nonneg_right (not_le.1 hX).le h3.le
+  have h5 : X * r 0 = 1 := by linarith
+  have h6 : r 0 = 1 := by linarith
+  rw [h6] at h5
   linarith
 
-/-- If `r N` is at least a constant times `L ≥ 1 / 2`, then `N` steps suffice for both phases, whose shrink rates are
-`r c₁` and `r c₂`. -/
-theorem iter_count_total {L L' c₁ c₂ g M r : ℝ} (hL : 1 / 2 ≤ L) (hL0 : 0 ≤ L') (hL' : L' ≤ L) (hc₁ : 0 < c₁)
-    (hc₂ : 0 < c₂) (hg : 0 ≤ g) (hM : 0 ≤ M) (hr : 0 < r) (hr1 : r ≤ 1) {N : ℕ}
-    (hN : ((1 + 2 * g) / c₁ + (1 + 2 * M) / c₂ + 2) * L ≤ r * N) :
-    ∃ N₁ N₂ : ℕ, N = N₁ + N₂ ∧ (L' + g) / (r * c₁) ≤ N₁ ∧ (L + M) / (r * c₂) ≤ N₂ := by
-  have h1 := (Nat.ceil_lt_add_one (by positivity : 0 ≤ (L' + g) / (r * c₁))).le
-  have h2 : r * ((L' + g) / (r * c₁)) ≤ (1 + 2 * g) / c₁ * L := by
-    rw [← mul_div_assoc, mul_div_mul_left _ _ hr.ne', div_mul_eq_mul_div]
-    exact div_le_div_of_nonneg_right (by nlinarith) hc₁.le
-  have h3 : r * ((L + M) / (r * c₂)) ≤ (1 + 2 * M) / c₂ * L := by
-    rw [← mul_div_assoc, mul_div_mul_left _ _ hr.ne', div_mul_eq_mul_div]
-    exact div_le_div_of_nonneg_right (by nlinarith) hc₂.le
-  have h4 : (⌈(L' + g) / (r * c₁)⌉₊ : ℝ) + (L + M) / (r * c₂) ≤ N := by
-    refine le_of_mul_le_mul_left ?_ hr
-    linarith [mul_le_mul_of_nonneg_left h1 hr.le]
-  have h5 : 0 ≤ (L + M) / (r * c₂) := div_nonneg (by linarith) (by positivity)
-  have h6 : ⌈(L' + g) / (r * c₁)⌉₊ ≤ N := by exact_mod_cast (by linarith : (⌈(L' + g) / (r * c₁)⌉₊ : ℝ) ≤ N)
-  refine ⟨_, N - ⌈(L' + g) / (r * c₁)⌉₊, by omega, Nat.le_ceil _, ?_⟩
-  rw [Nat.cast_sub h6]
+/-- At every scale `m ≥ X / γ` steps give the factor `1 / R (l + 1)`, if the shrink rate is `r l g` with `g ≥ γ`. -/
+theorem RateScales.pow_mul_le {n J : ℕ} {R : ℕ → ℕ} {r : ℕ → ℝ} {X : ℝ} (h : RateScales n J R r X) {l : ℕ} (hl : l ≤ J)
+    {γ g : ℝ} (hγ : 0 < γ) (hg : γ ≤ g) (hg1 : r l * g ≤ 1) {m : ℕ} (hm : X / γ ≤ m) :
+    (1 - r l * g) ^ m * R (l + 1) ≤ 1 := by
+  have hr := h.rate_pos l hl
+  have hR : (0 : ℝ) < R (l + 1) := by exact_mod_cast h.one_le _
+  have h1 : Real.log (R (l + 1)) / (r l * g) ≤ m := by
+    rw [div_le_iff₀ (mul_pos hr (hγ.trans_le hg))]
+    have h2 := mul_le_mul_of_nonneg_right ((div_le_iff₀ hγ).1 hm) hr.le
+    have h3 := mul_le_mul_of_nonneg_left hg (mul_nonneg (Nat.cast_nonneg (α := ℝ) m) hr.le)
+    have h4 := h.log_le l hl
+    linarith
+  have h2 := iter_pow_le (mul_pos hr (hγ.trans_le hg)) hg1 h1
+  rw [Real.exp_neg, Real.exp_log hR] at h2
+  calc _ ≤ (R (l + 1) : ℝ)⁻¹ * R (l + 1) := mul_le_mul_of_nonneg_right h2 hR.le
+    _ = 1 := inv_mul_cancel₀ hR.ne'
+
+/-- The first phase over all scales, from the last to the first: after `m` steps at each scale the additive term is at
+most `2 log κ`. -/
+theorem iter_phase_one_scales {n : ℕ} (hn : 1 ≤ n) {p₀ : ℝ} (hp : 0 < p₀) (hp' : p₀ ≤ 18 / 100) {b₀ : ℕ} {κ : ℝ}
+    (hκ : 1 ≤ κ) {J : ℕ} {R : ℕ → ℕ} {r : ℕ → ℝ} {X : ℝ} (hR : RateScales n J R r X)
+    {F : ℕ → List (Finset (Fin n)) → ℝ} {m : ℕ} (h0 : ∀ j P, ValidP P → F j P ≤ κ ^ (nBlocks P - 1))
+    (hF : ∀ j < (J + 1) * m, ∀ l ≤ J, StepGain p₀ b₀ (r l) (2 * R l) (F j) (F (j + 1))) {a γ g : ℝ} (ha : 0 ≤ a)
+    (ha' : a * (8 * ((b₀ : ℝ) + 2) ^ 2) ≤ p₀ * (p₀ / 4) ^ b₀) (hγ : 0 < γ) (hg : γ ≤ g) (hg1 : g ≤ 1 / 2)
+    (hcs : g * (8 * (Real.log κ + 1)) = a * (p₀ * (p₀ / 4) ^ b₀)) (hm : X / γ ≤ m) :
+    ∀ i l, i + l = J + 1 → ∀ P, ValidP P →
+      F (i * m) P ≤ Real.exp (((2 * R l : ℕ) : ℝ) * Real.log κ + a * potPhi p₀ b₀ P) := by
+  have hκ0 := Real.log_nonneg hκ
+  have hg0 : 0 < g := hγ.trans_le hg
+  intro i
+  induction i with
+  | zero =>
+    intro l hl P hP
+    obtain rfl : l = J + 1 := by omega
+    rw [zero_mul]
+    refine (h0 0 P hP).trans ((iter_start_le hκ _).trans (Real.exp_le_exp.2 ?_))
+    have h1 : (nBlocks P : ℝ) ≤ ((2 * R (J + 1) : ℕ) : ℝ) := by
+      have := hP.nBlocks_le
+      rw [hR.last]
+      exact_mod_cast (by omega : nBlocks P ≤ 2 * n)
+    linarith [mul_le_mul_of_nonneg_right h1 hκ0, mul_nonneg ha (iter_potPhi_nonneg (b₀ := b₀) hn hp hp' hP)]
+  | succ i ih =>
+    intro l hl P hP
+    have hlJ : l ≤ J := by omega
+    have hr := hR.rate_pos l hlJ
+    have hr1 := hR.rate_le l hlJ
+    have hc : r l * g ≤ 1 / 2 := (mul_le_of_le_one_left hg0.le hr1).trans hg1
+    have hi : i * m + m ≤ (J + 1) * m := by
+      rw [← Nat.succ_mul]
+      exact Nat.mul_le_mul_right m (by omega)
+    rw [Nat.succ_mul]
+    refine iter_phase_one hn hp hp' hκ h0 (fun j _ hj => hF j (by omega) l hlJ) ha ha' (mul_pos hr hg0) hc
+      (by rw [mul_assoc, hcs]) le_rfl ?_ (ih (l + 1) (by omega)) P hP
+    have h1 := hR.pow_mul_le hlJ hγ hg (hc.trans (by norm_num)) hm
+    have h2 : (1 : ℝ) ≤ R l := by exact_mod_cast hR.one_le l
+    push_cast
+    calc (1 - r l * g) ^ m * (2 * R (l + 1) * Real.log κ)
+        = (1 - r l * g) ^ m * R (l + 1) * (2 * Real.log κ) := by ring
+      _ ≤ 1 * (2 * Real.log κ) := mul_le_mul_of_nonneg_right h1 (by linarith)
+      _ ≤ R l * (2 * Real.log κ) := mul_le_mul_of_nonneg_right h2 (by linarith)
+      _ = _ := by ring
+
+/-- The second phase over the scales `1, …, J`: with the weight `η / (2 (b₀ + 2) R (l + 1))` at the scale `l`, each
+scale takes `m` steps and adds `η` to the exponent. -/
+theorem iter_phase_two_scales {n : ℕ} (hn : 1 ≤ n) {p₀ : ℝ} (hp : 0 < p₀) (hp' : p₀ ≤ 18 / 100) {b₀ : ℕ} (hb : 3 ≤ b₀)
+    {J : ℕ} {R : ℕ → ℕ} {r : ℕ → ℝ} {X : ℝ} (hR : RateScales n J R r X)
+    {F : ℕ → List (Finset (Fin n)) → ℝ} {s m : ℕ} (h0 : ∀ j P, ValidP P → nBlocks P = 1 → F j P ≤ 1)
+    (hF : ∀ j, s ≤ j → j < s + J * m → ∀ l ≤ J, StepGain p₀ b₀ (r l) (2 * R l) (F j) (F (j + 1))) {η γ g : ℝ}
+    (hη : 0 ≤ η) (hη' : η * (8 * ((b₀ : ℝ) + 2) ^ 2) ≤ p₀ * (p₀ / 4) ^ b₀) (hγ : 0 < γ) (hg : γ ≤ g) (hg1 : g ≤ 1)
+    (hcs : g * (4 * ((b₀ : ℝ) + 2)) = p₀ * (p₀ / 4) ^ b₀) (hm : X / γ ≤ m)
+    (h1 : ∀ P, ValidP P → F s P ≤ Real.exp (η / (2 * ((b₀ : ℝ) + 2) * R 1) * potPhi p₀ b₀ P)) :
+    ∀ i ≤ J, ∀ P, ValidP P →
+      F (s + i * m) P ≤ Real.exp (i * η + η / (2 * ((b₀ : ℝ) + 2) * R (i + 1)) * potPhi p₀ b₀ P) := by
+  have hg0 : 0 < g := hγ.trans_le hg
+  have hB : (2 : ℝ) ≤ (b₀ : ℝ) + 2 := by linarith [Nat.cast_nonneg (α := ℝ) b₀]
+  have hRp : ∀ l, (1 : ℝ) ≤ R l := fun l => by exact_mod_cast hR.one_le l
+  intro i
+  induction i with
+  | zero => simpa using h1
+  | succ i ih =>
+    intro hi P hP
+    have hr := hR.rate_pos (i + 1) hi
+    have hc : r (i + 1) * g ≤ 1 := (mul_le_of_le_one_left hg0.le (hR.rate_le _ hi)).trans hg1
+    have hstep : s + i * m + m ≤ s + J * m := by
+      have := Nat.mul_le_mul_right m hi
+      rw [Nat.succ_mul] at this
+      omega
+    have hden : 0 < 2 * ((b₀ : ℝ) + 2) * R (i + 1) := by have := hRp (i + 1); positivity
+    have ha : 0 ≤ η / (2 * ((b₀ : ℝ) + 2) * R (i + 1)) := div_nonneg hη hden.le
+    have haη : η / (2 * ((b₀ : ℝ) + 2) * R (i + 1)) ≤ η := by
+      refine div_le_self hη ?_
+      nlinarith only [hB, hRp (i + 1)]
+    have h2 := (iter_phase_two_large hn hp hp' hb (s := s + i * m) (m := m) h0
+      (hR.rate_pos 0 (Nat.zero_le _)).le
+      (fun j hj hj' => by simpa only [hR.first, mul_one] using hF j (by omega) (by omega) 0 (Nat.zero_le _))
+      (fun j hj hj' => hF j (by omega) (by omega) (i + 1) hi) ha
+      ((mul_le_mul_of_nonneg_right haη (by positivity)).trans hη') (mul_nonneg (Nat.cast_nonneg i) hη)
+      (mul_pos hr hg0).le hc (by rw [mul_assoc, hcs]) (ih (by omega)) m le_rfl P hP).2
+    rw [Nat.succ_mul, ← add_assoc]
+    refine h2.trans (Real.exp_le_exp.2 (add_le_add (le_of_eq ?_) (mul_le_mul_of_nonneg_right ?_
+      (iter_potPhi_nonneg hn hp hp' hP))))
+    · have := (hRp (i + 1)).trans_lt' one_pos
+      push_cast
+      field_simp
+    · have h3 := hR.pow_mul_le hi hγ hg hc hm
+      have h4 : (0 : ℝ) < R (i + 1 + 1) := one_pos.trans_le (hRp _)
+      have h5 : η / (2 * ((b₀ : ℝ) + 2) * R (i + 1)) ≤ η / (2 * ((b₀ : ℝ) + 2)) := by
+        refine div_le_div_of_nonneg_left hη (by positivity) ?_
+        exact le_mul_of_one_le_right (by positivity) (hRp _)
+      have h6 : 0 ≤ (1 - r (i + 1) * g) ^ m := pow_nonneg (by linarith) _
+      calc _ ≤ η / (2 * ((b₀ : ℝ) + 2)) * (1 - r (i + 1) * g) ^ m := mul_le_mul_of_nonneg_right h5 h6
+        _ ≤ η / (2 * ((b₀ : ℝ) + 2)) * (R (i + 1 + 1) : ℝ)⁻¹ := by
+          refine mul_le_mul_of_nonneg_left ?_ (by positivity)
+          rwa [← one_div, le_div_iff₀ h4]
+        _ = _ := by rw [div_mul_eq_div_div _ (2 * ((b₀ : ℝ) + 2)), ← div_eq_mul_inv]
+
+/-- The number of steps of the scale `0` in the second phase, in logarithms. `A`, `J`, `R` and `ε` enter the ratio of
+the weights before and after. -/
+theorem iter_log_le {A X ρ ε : ℝ} {J R : ℕ} (hA : 1 ≤ A) (hR : 1 ≤ R) (hρ : 0 < ρ) (hε : 0 < ε)
+    (hX : 1 + Real.log R ≤ X * ρ) :
+    Real.log (A * (J + 1) * R / ε) ≤ ρ * ((Real.log A + 1) * ((J + 1) * X) + Real.log (1 / ε) / ρ) := by
+  have hR0 : (0 : ℝ) < R := by exact_mod_cast hR
+  have hJ0 : (0 : ℝ) ≤ J := Nat.cast_nonneg J
+  have hlA := Real.log_nonneg hA
+  have hlR : 0 ≤ Real.log R := Real.log_natCast_nonneg R
+  have h1 : Real.log (J + 1) ≤ J := by linarith [Real.log_le_sub_one_of_pos (by positivity : (0 : ℝ) < J + 1)]
+  rw [mul_div_assoc, div_eq_mul_one_div (R : ℝ) ε, Real.log_mul (by positivity) (by positivity),
+    Real.log_mul (by positivity) (by positivity), Real.log_mul (by positivity) (by positivity), mul_add,
+    mul_div_cancel₀ _ hρ.ne']
+  have h2 : Real.log A + J + Real.log R ≤ (Real.log A + 1) * (J + 1) * (1 + Real.log R) := by
+    nlinarith only [mul_nonneg hlA hJ0, mul_nonneg hlA hlR, mul_nonneg hJ0 hlR, mul_nonneg (mul_nonneg hlA hJ0) hlR,
+      hlA, hJ0, hlR]
+  have h3 := mul_le_mul_of_nonneg_left hX (by positivity : 0 ≤ (Real.log A + 1) * (J + 1))
   linarith
 
 /-- There is a constant `C`, depending only on `p₀`, `b₀` and `κ`, such that a sequence of functions of partitions with
-the bound `κ ^ (blocks − 1)`, in which each of the first `N` steps improves exponential bounds at the rate `r ≤ 1`, is
-at most `1 + ε` at the partition into single sites after `N ≥ (C / r) log (n / ε)` steps. -/
-theorem exists_step_count {p₀ : ℝ} (hp : 0 < p₀) (hp' : p₀ ≤ 18 / 100) {b₀ : ℕ} (hb : 3 ≤ b₀) {κ : ℝ} (hκ : 1 ≤ κ) :
-    ∃ C : ℝ, 0 < C ∧ ∀ n : ℕ, 2 ≤ n → ∀ r : ℝ, 0 < r → r ≤ 1 → ∀ (F : ℕ → List (Finset (Fin n)) → ℝ) (N : ℕ),
-      (∀ j P, ValidP P → F j P ≤ κ ^ (nBlocks P - 1)) → (∀ j < N, StepGain p₀ b₀ r (F j) (F (j + 1))) →
-      ∀ ε : ℝ, 0 < ε → ε ≤ 1 → C * Real.log (n / ε) ≤ r * N → F N (singlesP n) ≤ 1 + ε := by
-  have hg := Real.log_nonneg hκ
+the bound `κ ^ (blocks − 1)`, in which each of the first `N` steps improves exponential bounds at the rate `r l` for
+partitions with at least `2 R l` blocks, for all scales `l ≤ J`, is at most `1 + ε` at the partition into single sites
+after `N ≥ C ((J + 1) X + log (1 / ε) / r 0)` steps. -/
+theorem exists_step_count_scales {p₀ : ℝ} (hp : 0 < p₀) (hp' : p₀ ≤ 18 / 100) {b₀ : ℕ} (hb : 3 ≤ b₀) {κ : ℝ}
+    (hκ : 1 ≤ κ) :
+    ∃ C : ℝ, 0 < C ∧ ∀ (n J : ℕ) (R : ℕ → ℕ) (r : ℕ → ℝ) (X : ℝ), 1 ≤ n → RateScales n J R r X →
+      ∀ (F : ℕ → List (Finset (Fin n)) → ℝ) (N : ℕ), (∀ j P, ValidP P → F j P ≤ κ ^ (nBlocks P - 1)) →
+      (∀ j < N, ∀ l ≤ J, StepGain p₀ b₀ (r l) (2 * R l) (F j) (F (j + 1))) →
+      ∀ ε : ℝ, 0 < ε → ε ≤ 1 → C * ((J + 1) * X + Real.log (1 / ε) / r 0) ≤ N → F N (singlesP n) ≤ 1 + ε := by
+  have hκ0 := Real.log_nonneg hκ
   have hη : 0 < (p₀ / 4) ^ b₀ := by positivity
   obtain ⟨δ, hδ⟩ : ∃ δ, δ = p₀ * (p₀ / 4) ^ b₀ := ⟨_, rfl⟩
   have hδ0 : 0 < δ := by rw [hδ]; positivity
@@ -468,41 +628,191 @@ theorem exists_step_count {p₀ : ℝ} (hp : 0 < p₀) (hp' : p₀ ≤ 18 / 100)
   have hB : (2 : ℝ) ≤ (b₀ : ℝ) + 2 := by linarith [Nat.cast_nonneg (α := ℝ) b₀]
   obtain ⟨a, haδ⟩ : ∃ a, a * (8 * ((b₀ : ℝ) + 2) ^ 2) = δ := ⟨_, div_mul_cancel₀ δ (by positivity)⟩
   have ha : 0 < a := pos_of_mul_pos_left (haδ ▸ hδ0) (by positivity)
-  have ha1 : a ≤ 1 := by nlinarith
-  obtain ⟨c₁, hcs₁⟩ : ∃ c, c * (8 * (Real.log κ + 1)) = a * δ := ⟨_, div_mul_cancel₀ (a * δ) (by positivity)⟩
-  have hc₁ : 0 < c₁ := pos_of_mul_pos_left (hcs₁ ▸ mul_pos ha hδ0) (by positivity)
-  have hc₁' : c₁ ≤ 1 / 2 := by nlinarith [(mul_le_of_le_one_right ha.le hδ1).trans ha1, mul_nonneg hc₁.le hg]
-  obtain ⟨c₂, hcs₂⟩ : ∃ c, c * (4 * ((b₀ : ℝ) + 2)) = δ := ⟨_, div_mul_cancel₀ δ (by positivity)⟩
-  have hc₂ : 0 < c₂ := pos_of_mul_pos_left (hcs₂ ▸ hδ0) (by positivity)
-  have hc₂' : c₂ ≤ 1 := by nlinarith
-  obtain ⟨C₃, hC₃⟩ : ∃ C₃, C₃ = Real.exp 1 * Real.exp (a * (p₀ / 4) ^ b₀) / (Real.exp (a * (p₀ / 4) ^ b₀) - 1) :=
-    ⟨_, rfl⟩
+  have ha1 : a ≤ 1 := by nlinarith only [haδ, hδ1, hB, ha]
+  obtain ⟨g₁, hg₁⟩ : ∃ c, c * (8 * (Real.log κ + 1)) = a * δ := ⟨_, div_mul_cancel₀ (a * δ) (by positivity)⟩
+  have hg₁0 : 0 < g₁ := pos_of_mul_pos_left (hg₁ ▸ mul_pos ha hδ0) (by positivity)
+  have hg₁1 : g₁ ≤ 1 / 2 := by
+    nlinarith only [hg₁, (mul_le_of_le_one_right ha.le hδ1).trans ha1, mul_nonneg hg₁0.le hκ0]
+  obtain ⟨g₂, hg₂⟩ : ∃ c, c * (4 * ((b₀ : ℝ) + 2)) = δ := ⟨_, div_mul_cancel₀ δ (by positivity)⟩
+  have hg₂0 : 0 < g₂ := pos_of_mul_pos_left (hg₂ ▸ hδ0) (by positivity)
+  have hg₂1 : g₂ ≤ 1 := by nlinarith only [hg₂, hδ1, hB, hg₂0]
+  obtain ⟨γ, hγ⟩ : ∃ γ, γ = min g₁ g₂ := ⟨_, rfl⟩
+  have hγ0 : 0 < γ := by rw [hγ]; exact lt_min hg₁0 hg₂0
+  have hγ₁ : γ ≤ g₁ := by rw [hγ]; exact min_le_left _ _
+  have hγ₂ : γ ≤ g₂ := by rw [hγ]; exact min_le_right _ _
+  obtain ⟨x₀, hx₀⟩ : ∃ x₀, x₀ = Real.exp (a * (p₀ / 4) ^ b₀) := ⟨_, rfl⟩
+  have hx₀1 : 1 < x₀ := by rw [hx₀]; exact Real.one_lt_exp_iff.2 (by positivity)
+  obtain ⟨B, hBe⟩ : ∃ B, B = Real.exp (2 * Real.log κ) := ⟨_, rfl⟩
+  have hB1 : 1 ≤ B := by rw [hBe]; exact Real.one_le_exp (by positivity)
+  obtain ⟨C₃, hC₃⟩ : ∃ C₃, C₃ = B * x₀ / (x₀ - 1) := ⟨_, rfl⟩
   have hC : 1 ≤ C₃ := by
-    have hx₀ : 1 < Real.exp (a * (p₀ / 4) ^ b₀) := Real.one_lt_exp_iff.2 (by positivity)
     rw [hC₃, one_le_div (by linarith)]
-    nlinarith [Real.add_one_le_exp (1 : ℝ)]
-  have hs : 0 < a * ((b₀ : ℝ) + 2) := by positivity
-  have hM : 0 < 2 * C₃ * (a * ((b₀ : ℝ) + 2)) := by positivity
-  refine ⟨(1 + 2 * Real.log κ) / c₁ + (1 + 2 * (2 * C₃ * (a * ((b₀ : ℝ) + 2)))) / c₂ + 2, by positivity, ?_⟩
-  intro n hn r hr hr1 F N h0 hF ε hε hε1 hN
-  have hn1 : 1 ≤ n := by omega
-  have hn2 : (2 : ℝ) ≤ n := by exact_mod_cast hn
-  have hnε : (n : ℝ) ≤ n / ε := by
-    rw [le_div_iff₀ hε]
-    nlinarith
-  have hL' : Real.log n ≤ Real.log (n / ε) := Real.log_le_log (by linarith) hnε
-  have hL : 1 / 2 ≤ Real.log n := by
-    linarith [Real.log_le_log (by norm_num) hn2, Real.log_two_gt_d9]
-  have hr₁ : r * c₁ ≤ c₁ := mul_le_of_le_one_left hc₁.le hr1
-  have hr₂ : r * c₂ ≤ c₂ := mul_le_of_le_one_left hc₂.le hr1
-  obtain ⟨N₁, N₂, rfl, hN₁, hN₂⟩ :=
-    iter_count_total (hL.trans hL') (by linarith) hL' hc₁ hc₂ hg hM.le hr hr1 hN
-  refine (iter_two_phases hn1 hp hp' hb hκ h0 hF ha (haδ.trans hδ).le (mul_pos hr hc₁) (hr₁.trans hc₁')
-    (by rw [mul_assoc, hcs₁, hδ]) (mul_pos hr hc₂) (hr₂.trans hc₂') (by rw [mul_assoc, hcs₂, hδ]) hC₃
-    (iter_count_one hn1 hκ (mul_pos hr hc₁) (by linarith) hN₁)).trans ?_
-  have h2 := iter_count_two hn1 hε hε1 (mul_pos hr hc₂) (hr₂.trans hc₂') hC hs hN₂
-  rw [show ∀ x : ℝ, a * x * (((b₀ : ℝ) + 2) * n) = x * (a * ((b₀ : ℝ) + 2) * n) from fun x => by ring]
+    nlinarith only [hB1, hx₀1]
+  have hC0 : 0 < C₃ := by linarith
+  have hCi : 0 ≤ C₃⁻¹ := (inv_pos.2 hC0).le
+  obtain ⟨A, hA⟩ : ∃ A, A = 4 * C₃ * ((b₀ : ℝ) + 2) := ⟨_, rfl⟩
+  have hA1 : 1 ≤ A := by rw [hA]; nlinarith only [hC, hB]
+  have hlA := Real.log_nonneg hA1
+  refine ⟨2 / γ + 2 + (Real.log A + 1) / g₂, by positivity, ?_⟩
+  intro n J R r X hn hR F N h0 hF ε hε hε1 hN
+  have hX := hR.one_le_X
+  have hr0 := hR.rate_pos 0 (Nat.zero_le _)
+  have hJ0 : (0 : ℝ) ≤ J := Nat.cast_nonneg J
+  have hle : 0 ≤ Real.log (1 / ε) / r 0 := div_nonneg (Real.log_nonneg (by rwa [one_le_div hε])) hr0.le
+  -- the division of the steps
+  obtain ⟨m, hm⟩ : ∃ m, m = ⌈X / γ⌉₊ := ⟨_, rfl⟩
+  have hm1 : X / γ ≤ m := by rw [hm]; exact Nat.le_ceil _
+  have hm2 : (m : ℝ) ≤ (1 / γ + 1) * X := by
+    have := Nat.ceil_lt_add_one (by positivity : 0 ≤ X / γ)
+    rw [← hm] at this
+    rw [add_mul, one_mul, one_div_mul_eq_div]
+    linarith
+  have hsplit : ((2 * J + 1 : ℕ) : ℝ) * m +
+      ((Real.log A + 1) * ((J + 1) * X) + Real.log (1 / ε) / r 0) / g₂ ≤ N := by
+    refine le_trans ?_ hN
+    have h1 : ((2 * J + 1 : ℕ) : ℝ) * m ≤ (2 * (J + 1)) * ((1 / γ + 1) * X) := by
+      refine mul_le_mul ?_ hm2 (Nat.cast_nonneg _) (by positivity)
+      push_cast
+      linarith
+    have h2 : 1 / g₂ ≤ 2 / γ + 2 + (Real.log A + 1) / g₂ := by
+      have h3 : 1 / g₂ ≤ (Real.log A + 1) / g₂ := div_le_div_of_nonneg_right (by linarith) hg₂0.le
+      have : 0 ≤ 2 / γ := by positivity
+      linarith
+    have h3 := mul_le_mul_of_nonneg_right h2 hle
+    have e : (2 / γ + 2 + (Real.log A + 1) / g₂) * ((J + 1) * X + Real.log (1 / ε) / r 0) =
+        (2 * (J + 1)) * ((1 / γ + 1) * X) + (Real.log A + 1) * ((J + 1) * X) / g₂ +
+          (2 / γ + 2 + (Real.log A + 1) / g₂) * (Real.log (1 / ε) / r 0) := by ring
+    rw [e, add_div]
+    have e2 : Real.log (1 / ε) / r 0 / g₂ = 1 / g₂ * (Real.log (1 / ε) / r 0) := by ring
+    rw [e2]
+    linarith
+  obtain ⟨m₀, rfl⟩ : ∃ m₀, N = (2 * J + 1) * m + m₀ := by
+    refine Nat.exists_eq_add_of_le ?_
+    have : 0 ≤ ((Real.log A + 1) * ((J + 1) * X) + Real.log (1 / ε) / r 0) / g₂ := by positivity
+    exact_mod_cast (by push_cast at hsplit ⊢; linarith : (((2 * J + 1) * m : ℕ) : ℝ) ≤ N)
+  have hm0 : ((Real.log A + 1) * ((J + 1) * X) + Real.log (1 / ε) / r 0) / g₂ ≤ m₀ := by
+    push_cast at hsplit
+    linarith
+  have hsum : (2 * J + 1) * m + m₀ = (J + 1) * m + m₀ + J * m := by ring
+  rw [hsum] at hF ⊢
+  -- the first phase
+  have h1 := iter_phase_one_scales hn hp hp' hκ hR h0 (fun j hj => hF j (by omega)) ha.le (haδ.trans hδ).le hγ0 hγ₁
+    hg₁1 (by rw [hg₁, hδ]) hm1 (J + 1) 0 rfl
+  rw [hR.first] at h1
+  -- the change of normalisation
+  obtain ⟨G, hG⟩ : ∃ G : ℕ → List (Finset (Fin n)) → ℝ, G = fun j P => C₃⁻¹ * F j P + (1 - C₃⁻¹) := ⟨_, rfl⟩
+  have hG1 : ∀ j P, ValidP P → nBlocks P = 1 → G j P ≤ 1 := by
+    intro j P hP h1
+    have h2 := h0 j P hP
+    rw [h1, Nat.sub_self, pow_zero] at h2
+    rw [hG]
+    linarith [mul_le_mul_of_nonneg_left h2 hCi]
+  have hGF : ∀ j < (J + 1) * m + m₀ + J * m, ∀ l ≤ J, StepGain p₀ b₀ (r l) (2 * R l) (G j) (G (j + 1)) := by
+    intro j hj l hl
+    rw [hG]
+    exact (hF j hj l hl).affine hCi _
+  have hG2 : ∀ P, ValidP P → G ((J + 1) * m) P ≤ Real.exp (a * potPhi p₀ b₀ P) := by
+    intro P hP
+    by_cases h₂ : 2 ≤ nBlocks P
+    · have h3 := h1 P hP
+      rw [Real.exp_add] at h3
+      have h5 : (p₀ / 4) ^ b₀ ≤ potPhi p₀ b₀ P := by
+        refine le_trans (le_mul_of_one_le_right (by positivity) ?_) (mul_nBlocks_le_potPhi hp hp' hP)
+        have : (2 : ℝ) ≤ nBlocks P := by exact_mod_cast h₂
+        linarith
+      rw [hG]
+      simp only [hC₃]
+      refine iter_renorm (by linarith) hx₀1 ?_ (h3.trans_eq ?_)
+      · rw [hx₀]
+        exact Real.exp_le_exp.2 (mul_le_mul_of_nonneg_left h5 ha.le)
+      · rw [hBe]
+        norm_num
+    · have := hP.one_le_nBlocks hn
+      exact (hG1 _ P hP (by omega)).trans
+        (Real.one_le_exp (mul_nonneg ha.le (iter_potPhi_nonneg (b₀ := b₀) hn hp hp' hP)))
+  -- the second phase at the scale `0`
+  obtain ⟨e₁, he₁⟩ : ∃ e₁, e₁ = a * ε / (2 * C₃) / (J + 1) := ⟨_, rfl⟩
+  have he₁0 : 0 < e₁ := by rw [he₁]; positivity
+  have he₁J : (J + 1) * e₁ = a * ε / (2 * C₃) := by rw [he₁]; field_simp
+  have he₁a : e₁ ≤ a := by
+    have h3 : a * ε / (2 * C₃) ≤ a := by
+      rw [div_le_iff₀ (by positivity)]
+      nlinarith only [ha, hC, hε1, mul_le_mul_of_nonneg_left hε1 ha.le, mul_le_mul_of_nonneg_left hC ha.le]
+    nlinarith only [h3, he₁J, mul_nonneg hJ0 he₁0.le]
+  have hR1 : (0 : ℝ) < R 1 := by exact_mod_cast hR.one_le 1
+  have hc₂ : r 0 * g₂ ≤ 1 := (mul_le_of_le_one_left hg₂0.le (hR.rate_le 0 (Nat.zero_le _))).trans hg₂1
+  have h3 := iter_phase_two (F := fun j => G ((J + 1) * m + j)) (N := m₀) hn hp hp' hb (fun j => hG1 _)
+    (fun j hj => by
+      simpa only [hR.first, mul_one, add_assoc] using hGF ((J + 1) * m + j) (by omega) 0 (Nat.zero_le _))
+    ha.le (haδ.trans hδ).le (mul_pos hr0 hg₂0).le hc₂ (by rw [mul_assoc, hg₂, hδ]) hG2 m₀ le_rfl
+  have h4 : a * (1 - r 0 * g₂) ^ m₀ ≤ e₁ / (2 * ((b₀ : ℝ) + 2) * R 1) := by
+    have h5 := iter_log_le (J := J) hA1 (hR.one_le 1) hr0 hε (hR.log_le 0 (Nat.zero_le _))
+    have h6 : Real.log (A * (J + 1) * R 1 / ε) / (r 0 * g₂) ≤ m₀ := by
+      refine le_trans ?_ hm0
+      rw [mul_comm (r 0) g₂, ← div_div]
+      rw [div_right_comm]
+      refine div_le_div_of_nonneg_right ?_ hg₂0.le
+      rw [div_le_iff₀ hr0, mul_comm _ (r 0)]
+      exact h5
+    have h7 := iter_pow_le (mul_pos hr0 hg₂0) hc₂ h6
+    rw [Real.exp_neg, Real.exp_log (by positivity)] at h7
+    refine (mul_le_mul_of_nonneg_left h7 ha.le).trans (le_of_eq ?_)
+    rw [he₁, hA]
+    field_simp
+    ring
+  -- the second phase at the other scales
+  have h5 := iter_phase_two_scales (s := (J + 1) * m + m₀) hn hp hp' hb hR hG1 (fun j _ hj => hGF j hj) he₁0.le
+    ((mul_le_mul_of_nonneg_right he₁a (by positivity)).trans (haδ.trans hδ).le) hγ0 hγ₂ hg₂1 (by rw [hg₂, hδ]) hm1
+    (fun P hP => (h3 P hP).trans (Real.exp_le_exp.2
+      (mul_le_mul_of_nonneg_right h4 (iter_potPhi_nonneg hn hp hp' hP)))) J le_rfl _ (validP_singlesP n)
+  have h6 := potPhi_le hp hp' hb (singlesP n)
+  rw [nBlocks_singlesP] at h6
+  have hn0 : (0 : ℝ) < n := by exact_mod_cast hn
+  have h7 : J * e₁ + e₁ / (2 * ((b₀ : ℝ) + 2) * R (J + 1)) * potPhi p₀ b₀ (singlesP n) ≤ ε / (2 * C₃) := by
+    rw [hR.last]
+    have h8 := mul_le_mul_of_nonneg_left h6 (by positivity : 0 ≤ e₁ / (2 * ((b₀ : ℝ) + 2) * n))
+    have h9 : e₁ / (2 * ((b₀ : ℝ) + 2) * n) * (((b₀ : ℝ) + 2) * n) = e₁ / 2 := by field_simp
+    have h10 : a * ε / (2 * C₃) ≤ ε / (2 * C₃) :=
+      div_le_div_of_nonneg_right (mul_le_of_le_one_left hε.le ha1) (by positivity)
+    linarith
+  have h8 := h5.trans (Real.exp_le_exp.2 h7)
+  have h9 : ε / (2 * C₃) ≤ 1 := by
+    rw [div_le_one (by positivity)]
+    linarith
+  have h10 := Real.abs_exp_sub_one_le (x := ε / (2 * C₃)) (by rwa [abs_of_pos (by positivity)])
+  rw [abs_of_pos (a := ε / (2 * C₃)) (by positivity)] at h10
+  have h11 := (le_abs_self _).trans h10
+  rw [hG] at h8
+  have h12 : C₃⁻¹ * (F ((J + 1) * m + m₀ + J * m) (singlesP n) - 1) ≤ 2 * (ε / (2 * C₃)) := by linarith
+  rw [inv_mul_le_iff₀ hC0] at h12
+  have h13 : C₃ * (2 * (ε / (2 * C₃))) = ε := by field_simp
   linarith
+
+/-- For `n ≥ 2` and `0 < ε ≤ 1` the sum `1 + log n + log (1 / ε)` is at most `3 log (n / ε)`. -/
+theorem iter_log_div_le {n : ℕ} (hn : 2 ≤ n) {ε : ℝ} (hε : 0 < ε) (hε1 : ε ≤ 1) :
+    1 + Real.log n + Real.log (1 / ε) ≤ 3 * Real.log (n / ε) := by
+  have hn2 : (2 : ℝ) ≤ n := by exact_mod_cast hn
+  have h1 : 1 / 2 ≤ Real.log n := by linarith [Real.log_le_log (by norm_num) hn2, Real.log_two_gt_d9]
+  have h2 : 0 ≤ Real.log (1 / ε) := Real.log_nonneg (by rwa [one_le_div hε])
+  rw [div_eq_mul_one_div (n : ℝ) ε, Real.log_mul (by positivity) (by positivity)]
+  linarith
+
+/-- There is a constant `C`, depending only on `p₀`, `b₀` and `κ`, such that a sequence of functions of partitions with
+the bound `κ ^ (blocks − 1)`, in which each of the first `N` steps improves exponential bounds at the rate `r ≤ 1`, is
+at most `1 + ε` at the partition into single sites after `N ≥ (C / r) log (n / ε)` steps. This is the case of a single
+scale of `exists_step_count_scales`. -/
+theorem exists_step_count {p₀ : ℝ} (hp : 0 < p₀) (hp' : p₀ ≤ 18 / 100) {b₀ : ℕ} (hb : 3 ≤ b₀) {κ : ℝ} (hκ : 1 ≤ κ) :
+    ∃ C : ℝ, 0 < C ∧ ∀ n : ℕ, 2 ≤ n → ∀ r : ℝ, 0 < r → r ≤ 1 → ∀ (F : ℕ → List (Finset (Fin n)) → ℝ) (N : ℕ),
+      (∀ j P, ValidP P → F j P ≤ κ ^ (nBlocks P - 1)) → (∀ j < N, StepGain p₀ b₀ r 2 (F j) (F (j + 1))) →
+      ∀ ε : ℝ, 0 < ε → ε ≤ 1 → C * Real.log (n / ε) ≤ r * N → F N (singlesP n) ≤ 1 + ε := by
+  obtain ⟨C, hC, H⟩ := exists_step_count_scales hp hp' hb hκ
+  refine ⟨3 * C, by positivity, fun n hn r hr hr1 F N h0 hF ε hε hε1 hN => ?_⟩
+  refine H n 0 _ _ _ (by omega) (RateScales.single (by omega) hr hr1) F N h0 (fun j hj l hl => ?_) ε hε hε1 ?_
+  · obtain rfl : l = 0 := by omega
+    simpa using hF j hj
+  · have h1 := mul_le_mul_of_nonneg_left (iter_log_div_le hn hε hε1) hC.le
+    rw [Nat.cast_zero, zero_add, one_mul, ← add_div, mul_div_assoc', div_le_iff₀ hr]
+    linarith
 
 /-! ## Gate words with many windows -/
 

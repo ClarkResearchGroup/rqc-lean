@@ -8,15 +8,17 @@ import StrongKDesign.RandomEdge.MatchedLog.HsGap
 
 ## Main results
 
-* `stepGain_annK`: one random gate improves an exponential bound at the rate `c / 2`.
+* `stepGain_annK`: one random gate improves an exponential bound at the rate `c / 2` for partitions with at least `M`
+  blocks, if on average at least `c` times the number of blocks are in conflict with the gate for all such partitions.
 * `card_conflictBlocks_le`: a gate is in conflict with at most two blocks of a partition.
-* `mul_nBlocks_le_sum_conflictBlocks`: the average number of blocks in conflict is at least `c` times the number of
-  nonempty blocks.
+* `sum_conflictBlocks_eq`: the average number of blocks in conflict is the sum of the cut weights of the blocks.
+* `mul_nBlocks_le_sum_conflictBlocks`: it is at least `c` times the number of nonempty blocks, if all cuts have weight
+  at least `c` and there are at least two blocks.
 * `annK_succ_le`: the squared norm after one more random gate is at most the average over the fixed gates.
 
 **Proof idea.** By convexity of the squared norm, one random gate is at most the average over its pair of sites of the
 bound for a fixed gate. A fixed gate gains a constant factor for each of the (at most two) blocks that it is in conflict
-with, and the average number of blocks in conflict is the sum of the cut weights of the blocks, at least `c` per block.
+with, and the average number of blocks in conflict is the sum of the cut weights of the blocks.
 -/
 
 open Matrix MeasureTheory
@@ -51,18 +53,25 @@ theorem card_conflictBlocks_le {n : ℕ} {P : List (Finset (Fin n))} (hP : Valid
   rw [Finset.mem_insert, Finset.mem_singleton, not_or] at h
   exact iter_not_conflict_other hP hA hB h₁ h₂ hCP h.1 h.2 hc
 
-/-- If all cuts have weight at least `c`, then the average number of blocks in conflict with a random gate is at least
-`c` times the number of nonempty blocks, for a partition with at least two of them. -/
-theorem mul_nBlocks_le_sum_conflictBlocks {n : ℕ} {w : Edge n → ℝ} {c : ℝ} (hw : IsCutBoundE w c)
-    {P : List (Finset (Fin n))} (hP : ValidP P) (h₂ : 2 ≤ nBlocks P) :
-    c * nBlocks P ≤ ∑ e, w e * (conflictBlocks P e).card := by
+/-- The average number of blocks in conflict with a random gate is the sum of the cut weights of the blocks. -/
+theorem sum_conflictBlocks_eq {n : ℕ} (w : Edge n → ℝ) (P : List (Finset (Fin n))) :
+    ∑ e, w e * ((conflictBlocks P e).card : ℝ) =
+      ∑ A ∈ P.toFinset.filter fun A => A ≠ ∅, ∑ e : Edge n, if (e.1.1 ∈ A ↔ e.1.2 ∈ A) then 0 else w e := by
   classical
   have h : ∀ e, w e * ((conflictBlocks P e).card : ℝ) =
       ∑ A ∈ P.toFinset.filter fun A => A ≠ ∅, if (e.1.1 ∈ A ↔ e.1.2 ∈ A) then 0 else w e := fun e => by
     rw [conflictBlocks, Finset.card_filter, Nat.cast_sum, Finset.mul_sum]
     refine Finset.sum_congr rfl fun A _ => ?_
     by_cases h₁ : e.1.1 ∈ A <;> by_cases h₂ : e.1.2 ∈ A <;> simp [IsConflict, h₁, h₂]
-  rw [Finset.sum_congr rfl fun e _ => h e, Finset.sum_comm, ← hP.card_blocks, mul_comm, ← nsmul_eq_mul]
+  rw [Finset.sum_congr rfl fun e _ => h e, Finset.sum_comm]
+
+/-- If all cuts have weight at least `c`, then the average number of blocks in conflict with a random gate is at least
+`c` times the number of nonempty blocks, for a partition with at least two of them. -/
+theorem mul_nBlocks_le_sum_conflictBlocks {n : ℕ} {w : Edge n → ℝ} {c : ℝ} (hw : IsCutBoundE w c)
+    {P : List (Finset (Fin n))} (hP : ValidP P) (h₂ : 2 ≤ nBlocks P) :
+    c * nBlocks P ≤ ∑ e, w e * (conflictBlocks P e).card := by
+  classical
+  rw [sum_conflictBlocks_eq, ← hP.card_blocks, mul_comm, ← nsmul_eq_mul]
   refine Finset.card_nsmul_le_sum _ _ _ fun A hA => ?_
   obtain ⟨hA, hne⟩ := Finset.mem_filter.1 hA
   have hne := Finset.nonempty_iff_ne_empty.2 hne
@@ -77,15 +86,18 @@ theorem annK_succ_le {n q : ℕ} (t : ℕ) (α : Type*) [Fintype α] [DecidableE
   simp only [annChanW_succ, avgGateCEw_apply, map_sum, LinearMap.map_smul, chanList_cons, chanList_nil]
   exact hsN_sum_smul_le hw0 hw1 _
 
-/-- One random gate improves an exponential bound in the potential at the rate `c / 2`, if all cuts have weight at least
-`c`. -/
-theorem stepGain_annK {n q : ℕ} (t : ℕ) (α : Type*) [Fintype α] [DecidableEq α] {w : Edge n → ℝ} {c : ℝ}
-    (hw : IsCutBoundE w c) {p₀ : ℝ} (hp : 0 < p₀) (hp' : p₀ ≤ 18 / 100) {b₀ : ℕ} (hb : 3 ≤ b₀)
+/-- One random gate improves an exponential bound in the potential at the rate `c / 2` for partitions with at least `M`
+blocks, if for all of them the average number of blocks in conflict with the gate is at least `c` times the number of
+blocks. -/
+theorem stepGain_annK {n q : ℕ} (t : ℕ) (α : Type*) [Fintype α] [DecidableEq α] {w : Edge n → ℝ}
+    (hw0 : ∀ e, 0 ≤ w e) (hw1 : ∑ e, w e = 1) {c : ℝ} {M : ℕ}
+    (hcut : ∀ P : List (Finset (Fin n)), ValidP P → M ≤ nBlocks P →
+      c * nBlocks P ≤ ∑ e, w e * (conflictBlocks P e).card)
+    {p₀ : ℝ} (hp : 0 < p₀) (hp' : p₀ ≤ 18 / 100) {b₀ : ℕ} (hb : 3 ≤ b₀)
     (hgap : ∀ (A B : Finset (Fin n)) (e : Edge n), Disjoint A B → e.1.1 ∈ A → e.1.2 ∈ B →
       PairGapAt t α q A B e (mergeP p₀ b₀ A.card B.card))
     (Y : Matrix (PReg n q t 0 × α) (PReg n q t 0 × α) ℂ) (s : ℕ) :
-    StepGain p₀ b₀ (c / 2) (annK t α w Y s) (annK t α w Y (s + 1)) := by
-  obtain ⟨hw0, hw1, -, -⟩ := id hw
+    StepGain p₀ b₀ (c / 2) M (annK t α w Y s) (annK t α w Y (s + 1)) := by
   intro x y a b hx ha ha' hf P hP h₂
   set V := annChanW t 0 α w s Y with hV
   have hK := (mergeRec_procK t α (by linarith) hgap V).affine hx y
@@ -103,7 +115,7 @@ theorem stepGain_annK {n q : ℕ} (t : ℕ) (α : Type*) [Fintype α] [Decidable
     exact ⟨List.mem_toFinset.1 hA, Finset.nonempty_iff_ne_empty.2 hne, e, List.mem_singleton_self e, hc⟩
   have hs0 : 0 ≤ a * (p₀ * (p₀ / 4) ^ b₀) / 4 := by positivity
   have hs1 : a * (p₀ * (p₀ / 4) ^ b₀) / 4 ≤ 1 / 4 := by linarith [(mul_le_of_le_one_left hδ0 ha1).trans hδ1]
-  have hcut := mul_nBlocks_le_sum_conflictBlocks hw hP h₂
+  have hcut := hcut P hP h₂
   generalize a * (p₀ * (p₀ / 4) ^ b₀) / 4 = z at *
   generalize b + a * potPhi p₀ b₀ P = X at *
   have hg' : ∀ e, x * procK t α V [e] P + y ≤ Real.exp X * (1 - z / 2 * (conflictBlocks P e).card) := fun e => by

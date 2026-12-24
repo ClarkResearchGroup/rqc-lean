@@ -64,10 +64,15 @@ constant is existential.
 connected windows (`relKDesign`), and any circuit of `(C(q, k)/c) log(n/ε)` random gates whose cuts all have weight at least `c`
 (`relRandomEdge`), is a weak `k`-design with relative error `ε`. It uses the path gap but no 2-design count, no entropy and no strong-design result.
 
+`relRandomEdgeMatched` (`RelDesignMatchedStatement`) is the matched form for uniformly random edges of a connected graph: `T₂` gates with
+relative (or only additive) 2-error `ε` give relative `k`-error `ε` after `C(q, k) (1 + log(1 + log n)) T₂` gates. It takes the bounds on the
+edge cuts from the proof of `randomEdgeMatchedLogLog` (`X_of_design`, `Tools/ScaleChain/Classes`) and the iteration below with one scale for
+each cut level `2^l c` (`RelDesign/CutClasses`, `RelDesign/MatchedProof`).
+
 1. Read the circuit backwards from single sites and follow a partition of the sites into Haar-twirled blocks. A gate between two blocks
    merges them with some weight `p` and otherwise splits off its two end sites (`Merge`). `p` is at least the path gap (`PathPair`), and at
    least `59/100` if one block is large (`CellAverage`, `OneGate`, `CopyPerm`, `LargePair`).
-2. A potential comparable to the number of blocks falls on average at every such gate (`Potential`). One iteration (`Iterate`, `exists_step_count`) uses
+2. A potential comparable to the number of blocks falls on average at every such gate (`Potential`). One iteration (`Iterate`, `exists_step_count_scales`) uses
    only this gain, in proportion to the number of blocks, and the bound of step 3 after every number of gates. In a connected window every block meets such a gate, for every order of
    its gates; a random gate meets on average at least `c` times the number of blocks (`RandomStep`).
 3. The initial cost is at most `κ(q, k)^(blocks − 1)` (`Index`).

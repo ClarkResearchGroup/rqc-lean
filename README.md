@@ -92,6 +92,8 @@ Lower bounds:
 
 **The same for random edges** (`relRandomEdge`, `relRandomEdgeAdaptive`). If each gate acts on a random pair of sites, drawn independently from one fixed distribution, and every cut of the sites has probability at least c of being crossed by a gate, then for ε ≤ 1 (C(q, k)/c) log(n/ε) gates give relative error ε and the same adaptive bound. For uniformly random edges of a connected graph with E edges and edge connectivity m, c = m/E. The constant is again existential.
 
+**From 2 to k with relative error** (`relRandomEdgeMatched`). If T₂ uniformly random edges of a connected graph are a weak 2-design with relative error ε ≤ 1/4, then C(q, k) (1 + log(1 + log n)) T₂ of them are a weak k-design with relative error ε, for every q ≥ 2 and k ≥ 1. There is no condition on the graph. The 2-design needs only additive error ε (`relRandomEdgeMatchedAdd`). The constant is existential.
+
 **Repeated sweeps, with explicit dependence on k** (`IntervalProj.weakRelSweep`). For a fixed sweep of a connected graph of any maximum degree Δ, C (k L log(1 + n/L) + log(1/ε)) repetitions give a weak k-design with relative error ε, where L = log(2k) and C = C(q, Δ, χ) does not depend on k (χ as in the previous subsection).
 
 Depth of order log n is necessary (`weakDepthNecessary`). Earlier theorems for the additive weak error, with the same order in n and ε and constants that are explicit functions of q, k and `pathGap q k`, are in `Misc/` (`weakBrickworkSweepsLogGap`, `weakRandomEdgeCutGap`).

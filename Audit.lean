@@ -1437,6 +1437,9 @@ carry a `#print axioms` line in its own file, plus the PcgLean headline theorems
 -- The same for random edges (statements in StrongKDesign/RelDesignRandomStatement.lean)
 #print axioms StrongKDesign.relRandomEdge
 #print axioms StrongKDesign.relRandomEdgeAdaptive
+-- Matched reduction from k to 2 with relative error (statements in StrongKDesign/RelDesignMatchedStatement.lean)
+#print axioms StrongKDesign.relRandomEdgeMatched
+#print axioms StrongKDesign.relRandomEdgeMatchedAdd
 -- The two-block lift (statement in StrongKDesign/Cascade/Statement.lean, proof in StrongKDesign/Cascade/Proof.lean)
 #print axioms StrongKDesign.cascadeLift
 #print axioms StrongKDesign.sErrLe_of_measure
