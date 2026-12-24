@@ -16,12 +16,13 @@ Proofs of the statements of `StrongDesign/CoreStatement.lean` (`influenceIndepen
 * `influenceUpper`, `influenceLower`, `influenceLowerSet`: the influence criterion for one forward and one backward
   query.
 * `connectivityTheorem`, `connectivityWindows`: the connectivity criterion for two queries in the same direction.
+* `RandomSchedule.advantage_mixed_le_voter`: `influenceUpper` in terms of the voter model from single sites.
 * `influence_deficit_concat_le`: over independent blocks with a lower bound on the pair influences, the total influence
   deficit decays geometrically.
 * `influenceBlocks`: hence, by the two criteria, the advantage does as well, for all query types.
 -/
 
-open Finset MeasureTheory
+open Finset
 
 noncomputable section
 
@@ -113,6 +114,37 @@ theorem influenceUpper : InfluenceUpper := by
   rw [div_mul_eq_mul_div, div_le_iff₀ h2] at h
   rw [div_mul_eq_mul_div, le_div_iff₀ h1]
   linarith only [h]
+
+/-- A one-site operator that is not a scalar. -/
+theorem exists_notScalar (hq : 2 ≤ q) : ∃ a : Matrix (Fin q) (Fin q) ℂ, NotScalar a := by
+  refine ⟨Matrix.single (⟨0, by omega⟩ : Fin q) ⟨0, by omega⟩ (1 : ℂ), fun z hz => ?_⟩
+  have e0 := congrFun (congrFun hz ⟨0, by omega⟩) ⟨0, by omega⟩
+  have e1 := congrFun (congrFun hz ⟨1, by omega⟩) ⟨1, by omega⟩
+  simp [Fin.ext_iff] at e0 e1
+  exact one_ne_zero (e0.trans e1.symm)
+
+/-- **The influence criterion for the voter model.** A mixed pair is controlled by the probabilities that the voter
+model started from one site is not absorbed. One orientation of the schedule is enough. -/
+theorem RandomSchedule.advantage_mixed_le_voter [NeZero q] (hq : 2 ≤ q) (hn : 2 ≤ n) (X : RandomSchedule n)
+    (Q₁ Q₂ : Query) (hQ : Q₁.forward ≠ Q₂.forward) {α : Type} [Fintype α] [DecidableEq α]
+    (x : Experiment n q α) :
+    X.advantage Q₁ Q₂ x ≤ 5 / 3 * (((n : ℝ) - 1) * ∑ y, X.mean fun S => Coins.ex q S {y} Coins.notAbs) := by
+  obtain ⟨a, ha⟩ := exists_notScalar hq
+  have hq' : (2 : ℝ) ≤ q := by exact_mod_cast hq
+  have hn' : (2 : ℝ) ≤ n := by exact_mod_cast hn
+  have hf0 : 0 ≤ ((q : ℝ) ^ 2 + 1) / ((q : ℝ) ^ 2 - 1) := div_nonneg (by positivity) (by nlinarith only [hq'])
+  have hf1 : ((q : ℝ) ^ 2 + 1) / ((q : ℝ) ^ 2 - 1) ≤ 5 / 3 := by
+    rw [div_le_iff₀ (by nlinarith only [hq'])]
+    nlinarith only [hq']
+  have hd : ∑ u, ∑ v, (haarInfluence n q - X.influence a u v) ≤
+      ((n : ℝ) - 1) * ∑ y, X.mean fun S => Coins.ex q S {y} Coins.notAbs := by
+    rw [Finset.sum_comm, Finset.mul_sum]
+    simp only [fun u v => X.influence_eq_voterInfluence hq ha u v]
+    exact Finset.sum_le_sum fun y _ => voter_deficit_le_notAbs hq hn X y
+  have h0 : 0 ≤ ∑ y, X.mean fun S => Coins.ex q S {y} Coins.notAbs := Finset.sum_nonneg fun y _ =>
+    X.mean_nonneg fun S => Coins.ex_nonneg q S {y} fun D => by unfold Coins.notAbs; split_ifs <;> norm_num
+  refine (influenceUpper n q hq hn X a ha Q₁ Q₂ hQ α x).trans ((mul_le_mul_of_nonneg_left hd hf0).trans ?_)
+  exact mul_le_mul_of_nonneg_right hf1 (mul_nonneg (by linarith only [hn']) h0)
 
 /-- The lower bound with the exact Haar value for the set `V`. -/
 theorem influence_lower_haar [NeZero q] (hq : 2 ≤ q) (hn : 2 ≤ n) (X : RandomSchedule n)
@@ -235,17 +267,8 @@ theorem influence_deficit_concat_le [NeZero q] (hq : 2 ≤ q) (hn : 2 ≤ n) (Bs
 /-- An advantage is a difference of two probabilities. -/
 theorem RandomSchedule.advantage_le_one [NeZero q] (X : RandomSchedule n) (Q₁ Q₂ : Query) {α : Type*} [Fintype α]
     [DecidableEq α] (x : Experiment n q α) : X.advantage Q₁ Q₂ x ≤ 1 := by
-  have hb : ∀ {Ω : Type _} [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasure μ] (f : Ω → ℝ),
-      (∀ ω, 0 ≤ f ω) → (∀ ω, f ω ≤ 1) → 0 ≤ ∫ ω, f ω ∂μ ∧ ∫ ω, f ω ∂μ ≤ 1 := by
-    intro Ω _ μ _ f h0 h1
-    refine ⟨integral_nonneg h0, ?_⟩
-    have h := integral_mono_of_nonneg (μ := μ) (Filter.Eventually.of_forall h0) (integrable_const (1 : ℝ))
-      (Filter.Eventually.of_forall h1)
-    simpa using h
-  have hS := fun S : List (Edge n) => hb (gateMeasure q S.length) (fun g => accept Q₁ Q₂ x (circuit S.get g))
-    (fun g => accept_nonneg Q₁ Q₂ x _) fun g => accept_le_one Q₁ Q₂ x (circuit_mem_unitary S.get g)
-  have hH := hb (haar (Reg n q)) (fun U => accept Q₁ Q₂ x (U : Matrix (Reg n q) (Reg n q) ℂ))
-    (fun U => accept_nonneg Q₁ Q₂ x _) fun U => accept_le_one Q₁ Q₂ x U.2
+  have hS := fun S : List (Edge n) => integral_accept_circuit_mem Q₁ Q₂ x S.get
+  have hH := integral_accept_haar_mem (q := q) Q₁ Q₂ x
   have h0 := (X.mean_const 0).symm.le.trans (X.mean_mono fun S => (hS S).1)
   have h1 := (X.mean_mono fun S => (hS S).2).trans (X.mean_const 1).le
   unfold RandomSchedule.advantage

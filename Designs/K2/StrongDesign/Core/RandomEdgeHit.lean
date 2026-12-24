@@ -76,12 +76,7 @@ theorem annAdvantage_le_of_hit [NeZero q] (hq : 2 ≤ q) (hn : 2 ≤ n) (h0 : �
   classical
   have hn0 : (0 : ℝ) < n := by exact_mod_cast (by omega : 0 < n)
   have hτ' : (0 : ℝ) < τ := by exact_mod_cast hτ
-  obtain ⟨a, ha⟩ : ∃ a : Matrix (Fin q) (Fin q) ℂ, NotScalar a := by
-    refine ⟨Matrix.single (⟨0, by omega⟩ : Fin q) ⟨0, by omega⟩ (1 : ℂ), fun z hz => ?_⟩
-    have e0 := congrFun (congrFun hz ⟨0, by omega⟩) ⟨0, by omega⟩
-    have e1 := congrFun (congrFun hz ⟨1, by omega⟩) ⟨1, by omega⟩
-    simp [Fin.ext_iff] at e0 e1
-    exact one_ne_zero (e0.trans e1.symm)
+  obtain ⟨a, ha⟩ := exists_notScalar hq
   set B := concat (List.replicate τ (edgeBlock w h0 h1)) with hB
   have hinf : B.Influences c a := by
     intro s t hst
