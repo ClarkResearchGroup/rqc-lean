@@ -1,4 +1,5 @@
-import StrongKDesign.NoOS
+import StrongKDesign.Sandwich.Assembly3
+import StrongKDesign.ArbProof
 import StrongKDesign.RandomEdge.Annealed.Chan
 
 /-!

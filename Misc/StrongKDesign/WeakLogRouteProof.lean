@@ -1,9 +1,10 @@
 import Misc.StrongKDesign.WeakLogStatement
 import Misc.StrongKDesign.WeakLogCount
 import Misc.StrongKDesign.WeakLogRouteStatement
-import StrongKDesign.Middle.OrdinaryRoute
+import Misc.StrongKDesign.Middle.OrdinaryRoute
 import StrongKDesign.RandomEdge.Assembly
 import StrongKDesign.Middle.PathGapPos
+import Misc.StrongKDesign.Brickwork.Middle.OrdinaryLog
 
 /-!
 # Weak `k`-designs from `g`-sweeps in depth `O(log(n/ε))`, routed comparison

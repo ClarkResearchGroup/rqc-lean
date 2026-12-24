@@ -1,4 +1,7 @@
 import StrongKDesign.Rows.Statement
+import StrongDesign.MeasurableStatement
+import StrongKDesign.ArbStatement
+import Misc.StrongKDesign.LadderStatement
 
 /-!
 # Strong `k`-designs on arbitrary architectures: the rows of TEX Corollary 10, statements (superseded)
@@ -86,5 +89,22 @@ def PathBrickK : Prop :=
     0 < η (kTheta κ ε k) → IsBrickOrder 1 σ → List.ofFn S = brickwork L 1 (2 * s) σ →
     ((k : ℝ) - 1) * (pathR₂ L q (kEpsL κ ε k η) + 1) + ((k : ℝ) - 2) * N (kTheta κ ε k) ≤ s →
     SErrLe (lawAvg (q := q) S) k ε
+
+/-! ## Moved from `Designs/Lift/StrongKDesign/Rows/Statement.lean` -/
+
+open StrongDesign
+
+/-- The `k = 2` window count of the path/cycle row: `(16 ⌊n/2⌋ + 18 log(2n/ε'))/log 2`. -/
+def pathR₂ (n _q : ℕ) (ε' : ℝ) : ℝ :=
+  (16 * ((n / 2 : ℕ) : ℝ) + 18 * Real.log (2 * n / ε')) / Real.log 2
+
+/-- The `k = 2` window count of the expander row: `(16 (1 + log n)/h + 18 log(2n/ε'))/log 2`. -/
+def expanderR₂ (n _q : ℕ) (h ε' : ℝ) : ℝ :=
+  (16 * ((1 + Real.log n) / h) + 18 * Real.log (2 * n / ε')) / Real.log 2
+
+/-- The window type of the expander row: a `g`-sweep whose wall cost at every non-absorbed set `A` is at least
+`h · min(|A|, n − |A|)`. -/
+def ExpanderSweep (n g : ℕ) (h : ℝ) (B : List (Edge n)) : Prop :=
+  IsGSweep g B ∧ ∀ A : Finset (Fin n), ¬ Absorbed A → h * (min A.card (n - A.card) : ℕ) ≤ (wallCost B A : ℝ)
 
 end StrongKDesign

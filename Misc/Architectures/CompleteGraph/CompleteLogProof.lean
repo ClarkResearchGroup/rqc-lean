@@ -1,8 +1,10 @@
-import Architectures.Expander.ExpanderLogProof
+import Misc.Architectures.Expander.ExpanderLogProof
 import Misc.Architectures.CompleteGraph.CompleteLogStatement
 import Misc.Architectures.CompleteGraph.Seed
 import Misc.Architectures.CompleteGraph.PathCover
 import StrongKDesign.Middle.PathGapPos
+import Misc.Architectures.Expander.BlockMiddle.Assembly
+import Misc.Architectures.Expander.ExpanderLogStatement
 
 /-!
 # Strong `k`-designs in single-logarithmic depth on the complete graph: proof

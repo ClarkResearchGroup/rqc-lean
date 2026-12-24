@@ -2,6 +2,7 @@ import StrongKDesign.RandomEdge.Window.Bell
 import StrongKDesign.RandomEdge.Window.Defs
 import StrongKDesign.Witness.PairWeight
 import Misc.StrongKDesign.RandomEdge.Window.Defs
+import Misc.StrongKDesign.Witness.K1
 
 /-!
 # Region twirls of pair projectors, and the condition `BellCap` (part not on the main line)

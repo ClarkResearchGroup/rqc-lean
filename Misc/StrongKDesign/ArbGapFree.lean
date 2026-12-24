@@ -1,8 +1,12 @@
 import Misc.StrongKDesign.ArbGapStatement
 import Misc.StrongKDesign.RandomEdge.Annealed.Const
 import Misc.StrongKDesign.Rows.Proof
-import StrongKDesign.MiddleArbFree
+import Misc.StrongKDesign.MiddleArbFree
 import StrongKDesign.Middle.PathGapPos
+import Misc.StrongKDesign.ArbStatement
+import Misc.StrongKDesign.LadderStatement
+import Misc.StrongKDesign.NoOS
+import Misc.StrongKDesign.Rows.Statement
 
 /-!
 # Strong `k`-designs on arbitrary architectures in terms of the path gap

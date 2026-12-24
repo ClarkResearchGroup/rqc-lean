@@ -1,4 +1,7 @@
 import Misc.Architectures.RandomEdges.MatchedStatement
+import Architectures.RandomEdges.MatchedExpanderStatement
+import Architectures.RandomEdges.DepthStatement
+import Misc.Architectures.RandomEdges.DepthStatement
 
 /-!
 # Matched strong additive reduction from `k` to `2` on expanders and the complete graph: statements
@@ -96,6 +99,30 @@ def RandomEdgeMatchedCompleteConst : Prop :=
   ∀ (n q k : ℕ) (T₂ T : ℕ), 2 ≤ n → 2 ≤ q → 3 ≤ k →
     SErrLe (iidLawW n q (reW (⊤ : SimpleGraph (Fin n))) T₂) 2 (1 / 4) →
     meF q k (pathGap q k) 2 * T₂ ≤ T → SErrLe (iidLawW n q (reW (⊤ : SimpleGraph (Fin n))) T) k (1 / 4)
+
+/-! ## Moved from `Designs/Architectures/RandomEdges/MatchedExpanderStatement.lean` -/
+
+open StrongDesign
+
+/-! ## Explicit constants -/
+
+/-- **The constant of the matched reduction on expanders with `d ≤ A h`.** -/
+def matchedExpanderC (q k : ℕ) (A : ℝ) : ℝ :=
+  ((k : ℝ) - 1) * (15 * 2 ^ k) + ((k : ℝ) - 2) * (3 * maK k * (202 * A * forwardQuarterC q k))
+
+/-- `RandomEdgeMatchedExpanderEx` with the explicit constant `matchedExpanderC q k A`. -/
+def RandomEdgeMatchedExpanderExConst : Prop :=
+  ∀ (q k : ℕ) (A : ℝ), 2 ≤ q → 3 ≤ k → 0 < A →
+    ∀ (n d : ℕ) (h θ : ℝ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (T₂ T : ℕ),
+      2 ≤ n → 0 < h → MaxDegLe G d → EdgeExpansionGe G h → (d : ℝ) ≤ A * h → 0 < θ → θ ≤ 1 / 4 →
+      SErrLe (iidLawW n q (reW G) T₂) 2 (1 / 4) → matchedExpanderC q k A * Real.log (1 / θ) * T₂ ≤ T →
+      SErrLe (iidLawW n q (reW G) T) k θ
+
+/-- `RandomEdgeMatchedAllToAllEx` with the explicit constant `matchedExpanderC q k 2`. -/
+def RandomEdgeMatchedAllToAllExConst : Prop :=
+  ∀ (q k : ℕ), 2 ≤ q → 3 ≤ k →
+    ∀ (n : ℕ) (θ : ℝ) (T₂ T : ℕ), 2 ≤ n → 0 < θ → θ ≤ 1 / 4 → SErrLe (iidLaw n q T₂) 2 (1 / 4) →
+      matchedExpanderC q k 2 * Real.log (1 / θ) * T₂ ≤ T → SErrLe (iidLaw n q T) k θ
 
 end StrongKDesign
 

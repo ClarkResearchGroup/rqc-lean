@@ -2,6 +2,7 @@ import Misc.Architectures.RandomEdges.WindowStatement
 import Architectures.RandomEdges.MatchedExpander
 import Misc.StrongKDesign.RandomEdge.Window.TwoPart
 import Misc.StrongKDesign.RandomEdge.Window.Defs
+import Misc.Architectures.RandomEdges.Depth
 
 /-!
 # Two cliques joined by few edges: from the two-part theorem to the matched reduction

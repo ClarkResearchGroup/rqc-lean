@@ -43,30 +43,28 @@ For a connected graph G on n sites, further strong 2-design counts are in `Stron
 
 ## k-designs for k ≥ 3
 
-A strong k-design is indistinguishable from Haar by any adaptive experiment with k queries, each to U, Uᵀ, U† or Ū. The circuit is cut into k − 1 blocks that are strong 2-designs, separated by k − 2 middle blocks, so a k-design costs about k times a 2-design plus the middle blocks.
+A strong k-design is indistinguishable from Haar by any adaptive experiment with k queries, each to U, Uᵀ, U† or Ū. The circuit is cut into two halves. Each half contains a strong 2-design and a middle part, and `cascadeLift` joins the halves, so the 2-design cost enters twice, whatever k is.
 
-Counts are for fixed q, k and ε unless ε appears. In the table below, outside the random-edge rows, the constants are explicit functions of q, k and `pathGap q k`, the spectral gap of the k-copy Hamiltonian on a path, uniform in its length. For q ≥ 2 and k ≥ 2 it is exactly (q−1)²/(q²+1), which is 1/5 for qubits (`pathGap_eq`). None of the theorems named here has a hypothesis on it.
+Counts are for fixed q, k and ε unless ε appears. In the table below, except for `randomEdgeMatchedLogLog`, the constants are explicit functions of q, k (and D where shown) and `pathGap q k`, the spectral gap of the k-copy Hamiltonian on a path, uniform in its length. For q ≥ 2 and k ≥ 2 it is exactly (q−1)²/(q²+1), which is 1/5 for qubits (`pathGap_eq`). None of the theorems named here has a hypothesis on it.
 
 | Circuit | Strong k-design after | Lean (`StrongKDesign`) |
 |---|---|---|
-| D-dimensional brickwork | depth O(n^(1/D) + log² n) | `brickworkKDepthGap` |
-| Random edges of any graph with E edges and edge expansion h | O((E/h) log(n/ε)) gates | `randomEdgeExpansion` |
-| – Random pairs, all-to-all | O(n log(n/ε)) gates | `randomEdgeAllToAll` |
-| – Random edges of a star | O(n log(n/ε)) gates | `randomEdgeStar` |
-| – Random edges of a graph of maximum degree d and edge expansion h | O((d/h) n log(n/ε)) gates | `randomEdgeExpansionDeg` |
-| Random edges of a connected graph of maximum degree at most q² | O(E (diameter + log(1/ε))) gates | `randomEdgeDiam` |
-| Random edges of any connected graph with E edges and minimum cut c | C(q, k) (T₂ + (E/c) log n) gates, T₂ the 2-design count at the same error ε ≤ 1/4 | `randomEdgeMatchedLog` |
+| Random edges of any graph with E edges and edge expansion h | O((E/h) log(n/ε)) gates | `randomEdgeExpansionConstCasc` |
+| – Random pairs, all-to-all | O(n log(n/ε)) gates | `randomEdgeAllToAllConstCasc` |
+| – Random edges of a star | O(n log(n/ε)) gates | `randomEdgeStarConstCasc` |
+| – Random edges of a graph of maximum degree d and edge expansion h | O((d/h) n log(n/ε)) gates | `randomEdgeExpansionDegConstCasc` |
+| Random edges of a connected graph of maximum degree at most q² | O(E (diameter + log(1/ε))) gates | `randomEdgeDiamConstCasc` |
+| Random edges of any connected graph with E edges and minimum cut c | C(q, k) (T₂ + (E/c) log n) gates, T₂ the 2-design count at the same error ε ≤ 1/4 | `randomEdgeMatchedLogConstCasc` |
 | Random edges of any connected graph | C(q, k) (1 + log(1 + log n)) T₂ gates, T₂ the 2-design count at the same error ε ≤ 1/4 | `randomEdgeMatchedLogLog` |
-| Random edges of any connected graph | C(q, k) T₂ gates, T₂ the 2-design count at error ε/n, ε ≤ 1/4 (the k-design error is also ε/n) | `randomEdgeMatchedErrDivN` |
-| Random edges of a connected graph of maximum degree D | C(q, k, D) T₂ gates, T₂ the 2-design count at the same error ε ≤ 1/4 | `randomEdgeMatchedDegAny` |
-| Consecutive sweeps of a bounded-degree expander (each sweep uses every edge, in any order) | C log n sweeps, C depending on q, k, ε, the degree and the expansion | `sweepExpanderK` |
-| Any circuit cut into connected blocks | (k − 1) R₂ + O(log² n) blocks, R₂ the 2-design count | `arbWindowsKGapP` |
+| Random edges of any connected graph | C(q, k) T₂ gates, T₂ the 2-design count at error ε/n, ε ≤ 1/4 (the k-design error is also ε/n) | `randomEdgeMatchedErrDivNConst` |
+| Random edges of a connected graph of maximum degree D | C(q, k, D) T₂ gates, T₂ the 2-design count at the same error ε ≤ 1/4 | `randomEdgeMatchedDegAnyConstCasc` |
+| Any fixed circuit that contains enough disjoint connected blocks, possibly on different graphs | 2 ⌈R₂⌉ + O(log² n) blocks, R₂ the 2-design count at a smaller error that depends on n, q, k and ε | `windowsKDesign` |
 
-The constants of the random-edge rows depend on q and k (and D where shown). Except for `randomEdgeMatchedLogLog`, whose constant is only shown to exist, each theorem has a version with the suffix `Const` whose constant is an explicit function of q, k (and D) and `pathGap q k`, for example `randomEdgeC q k` in `randomEdgeExpansionConst`; it grows doubly exponentially in k². The other random-edge rows follow from `randomEdgeMatchedLog` and a 2-design count; older versions are in `Misc/`. The constants of the "large n" counts are so large that the other count is smaller at any realistic size.
+The constant of `randomEdgeMatchedLogLog` is only shown to exist. The rows for expansion, all-to-all, star and diameter insert a known 2-design count into the same reduction. Fixed sweeps, brickwork among them, are in the next subsection. Older theorems, which cut the circuit into k − 1 strong 2-designs, are in `Misc/`.
 
 ### Total cost k log(2k)
 
-The circuits of this subsection are not cut into k − 1 blocks. They have two halves, each a 2-design seed followed by a middle part (`cascadeLift`), so the 2-design cost enters twice, whatever k is. Here A = k log(2k) log(2nk/ε). The constants C are shown to exist and do not depend on k, n, ε or the graph; they do not depend on k because the path gap does not (`pathGap_eq`). Versions for one fixed k, with C depending on k and simpler counts, are in `Misc/` (`…FixedK`). A fixed sweep B fires every edge of a connected graph G once, in at most χ layers of disjoint gates (`LayeredSweep`); the circuit repeats B, and counts are repetitions of B.
+Here A = k log(2k) log(2nk/ε). The constants C are shown to exist and do not depend on k, n, ε or the graph; they do not depend on k because the path gap does not (`pathGap_eq`). Versions for one fixed k, with C depending on k and simpler counts, are in `Misc/` (`…FixedK`). A fixed sweep B fires every edge of a connected graph G once, in at most χ layers of disjoint gates (`LayeredSweep`); the circuit repeats B, and counts are repetitions of B.
 
 | Circuit | Strong k-design after | C depends on | Lean (`StrongKDesign`) |
 |---|---|---|---|

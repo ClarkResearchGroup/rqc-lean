@@ -1,5 +1,10 @@
 import Misc.StrongKDesign.RandomEdge.Exp.WeightW
-import StrongKDesign.Graph.Cells.TheoremM
+import Misc.StrongKDesign.Graph.Cells.TheoremM
+import Misc.StrongKDesign.Graph.Cells.BadWeight
+import Misc.StrongKDesign.Graph.Cells.Defs
+import Misc.StrongKDesign.Graph.Cells.PairWeightGen
+import Misc.StrongKDesign.Graph.ExpanderSingleLogConst
+import Misc.StrongKDesign.Graph.ExpanderSingleLogStatement
 
 /-!
 # The bad weight of Theorem M on the averaged trajectory

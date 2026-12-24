@@ -1,6 +1,10 @@
 import Misc.StrongKDesign.WeakStatement
-import StrongKDesign.MiddleArbFree
+import Misc.StrongKDesign.MiddleArbFree
 import StrongKDesign.Middle.PathGapPos
+import Misc.StrongKDesign.Brickwork.Middle.Cor45
+import Misc.StrongKDesign.Middle.ArbStatic
+import Misc.StrongKDesign.Middle.SectorInduction
+import Misc.StrongKDesign.MiddleConstStatement
 
 /-!
 # Weak additive-error `k`-designs from `g`-sweeps and from brickwork: proofs

@@ -15,7 +15,6 @@ the tree path with swap gates (Lemma 3.1 of the bounded-degree notes), and the J
 
 * `arbA0R = 2 · arbKblk · 33 · arbPsweep` (congestion 2), `arbAR = 2 arbA0R`;
 * `arbNordR = ⌈(1 + arbAR) arbLam⌉₊`, `arbNqR = ⌈(1 + arbA0R) arbLam⌉₊`;
-* **`NarbR n q k g Δ θ = arbNordR + midJ k · arbNqR`**.
 
 Since `pathGap q k ≤ 1`, `arbK4 q k Δ > 33` for `k ≥ 3`, `q ≥ 2`, `0 < Δ ≤ 1`, so `NarbR ≤ Narb` there
 (`NarbR_le_Narb`, `StrongKDesign/MiddleArbRoute.lean`).
@@ -33,11 +32,5 @@ def arbAR (n q k g : ℕ) (Δ θ : ℝ) : ℝ := 2 * arbA0R n q k g Δ θ
 
 /-- Sweeps for the ordinary sector: `⌈(1 + a) Λ⌉₊`. -/
 def arbNordR (n q k g : ℕ) (Δ θ : ℝ) : ℕ := ⌈(1 + arbAR n q k g Δ θ) * arbLam n q k θ⌉₊
-
-/-- Sweeps per pair-removal level: `⌈(1 + a0) Λ⌉₊`. -/
-def arbNqR (n q k g : ℕ) (Δ θ : ℝ) : ℕ := ⌈(1 + arbA0R n q k g Δ θ) * arbLam n q k θ⌉₊
-
-/-- The number of sweeps `N(θ)` with the routed comparison: `arbNordR + (k/2) arbNqR`. -/
-def NarbR (n q k g : ℕ) (Δ θ : ℝ) : ℕ := arbNordR n q k g Δ θ + midJ k * arbNqR n q k g Δ θ
 
 end StrongKDesign

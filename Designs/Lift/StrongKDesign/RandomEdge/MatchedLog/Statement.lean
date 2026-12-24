@@ -20,8 +20,6 @@ norm (`SErrLe`), at the same accuracy `θ` on both sides. No path-gap hypothesis
 * `IsMinCut G c`: the smallest cut of `G` has `c` edges.
 * `RandomEdgeMatchedLog`: if `T₂` gates have strong 2-error at most `θ ≤ 1/4`, then every
   `T ≥ C (T₂ + (E/c) log n)` has strong `k`-error at most `θ`, with a constant `C` that depends on `q` and `k` only.
-* `RandomEdgeMatchedDegAny`: on graphs of maximum degree at most `D`, every `T ≥ C T₂` suffices, with a constant `C`
-  that depends on `q`, `k` and `D` only.
 
 * `RandomEdgeMatchedLogConst`, `RandomEdgeMatchedDegAnyConst`: the same two statements with the explicit constants
   `matchedLogC q k` and `matchedDegC q k D` of `StrongKDesign/RandomEdge/MatchedLog/ConstStatement.lean`.
@@ -53,16 +51,6 @@ def RandomEdgeMatchedLog : Prop :=
       C * ((T₂ : ℝ) + (reE G : ℝ) / c * Real.log n) ≤ T →
       SErrLe (iidLawW n q (reW G) T) k θ
 
-/-- **Matched reduction at any bounded degree.** For maximum degree at most `D` and `θ ≤ 1/4`: if `T₂` uniformly
-random edges of `G` have strong 2-error at most `θ`, then `T ≥ C T₂` of them have strong `k`-error at most `θ`, with
-`C` depending on `q`, `k` and `D` only. -/
-def RandomEdgeMatchedDegAny : Prop :=
-  ∀ (q k D : ℕ), 2 ≤ q → 3 ≤ k → ∃ C : ℝ, 0 < C ∧
-    ∀ (n : ℕ) (θ : ℝ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (T₂ T : ℕ),
-      2 ≤ n → 0 < θ → θ ≤ 1 / 4 → G.Connected → MaxDegLe G D →
-      SErrLe (iidLawW n q (reW G) T₂) 2 θ → C * (T₂ : ℝ) ≤ T →
-      SErrLe (iidLawW n q (reW G) T) k θ
-
 /-- `RandomEdgeMatchedLog` with the explicit constant `matchedLogC q k`. -/
 def RandomEdgeMatchedLogConst : Prop :=
   ∀ (q k : ℕ), 2 ≤ q → 3 ≤ k →
@@ -70,14 +58,6 @@ def RandomEdgeMatchedLogConst : Prop :=
       2 ≤ n → 0 < θ → θ ≤ 1 / 4 → G.Connected → IsMinCut G c →
       SErrLe (iidLawW n q (reW G) T₂) 2 θ →
       matchedLogC q k * ((T₂ : ℝ) + (reE G : ℝ) / c * Real.log n) ≤ T →
-      SErrLe (iidLawW n q (reW G) T) k θ
-
-/-- `RandomEdgeMatchedDegAny` with the explicit constant `matchedDegC q k D`. -/
-def RandomEdgeMatchedDegAnyConst : Prop :=
-  ∀ (q k D : ℕ), 2 ≤ q → 3 ≤ k →
-    ∀ (n : ℕ) (θ : ℝ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (T₂ T : ℕ),
-      2 ≤ n → 0 < θ → θ ≤ 1 / 4 → G.Connected → MaxDegLe G D →
-      SErrLe (iidLawW n q (reW G) T₂) 2 θ → matchedDegC q k D * (T₂ : ℝ) ≤ T →
       SErrLe (iidLawW n q (reW G) T) k θ
 
 end StrongKDesign

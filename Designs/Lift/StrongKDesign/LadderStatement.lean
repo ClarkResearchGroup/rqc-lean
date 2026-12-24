@@ -28,7 +28,4 @@ def kEpsTwo (κ ε : ℝ) (k : ℕ) : ℝ := κ * (ε / κ) ^ 2 ^ (k - 2)
 /-- The middle target: `θ = ε_3 / 2 = κ (ε/κ)^(2^(k−3)) / 2`. -/
 def kTheta (κ ε : ℝ) (k : ℕ) : ℝ := κ * (ε / κ) ^ 2 ^ (k - 3) / 2
 
-/-- The accuracy of the `L` blocks: `ε_L = min(ε_2, η θ)`. -/
-def kEpsL (κ ε : ℝ) (k : ℕ) (η : ℝ → ℝ) : ℝ := min (kEpsTwo κ ε k) (η (kTheta κ ε k))
-
 end StrongKDesign

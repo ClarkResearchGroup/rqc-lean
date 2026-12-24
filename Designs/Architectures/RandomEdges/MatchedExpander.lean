@@ -11,7 +11,6 @@ Proofs of the two propositions of `Architectures/RandomEdges/MatchedExpanderStat
 
 * `me_lower`: a strong 2-error at most `1/4` needs `(E/d) (log n + 1) ≤ 202 T₂` at maximum degree at most `d`.
 * `me_assemble`: a forward `k`-error `1/4` after `M T₂` gates gives strong `k`-error `θ` after `O(M log (1/θ)) T₂` gates.
-* **`randomEdgeMatchedExpanderEx : RandomEdgeMatchedExpanderEx`** and `randomEdgeMatchedAllToAllEx`.
 
 ## Proof
 
@@ -119,82 +118,6 @@ theorem me_assemble {w : Edge n → ℝ} (hw0 : ∀ e, 0 ≤ w e) (hw1 : ∑ e, 
       push_cast at c3 ⊢
       linarith
     exact_mod_cast c5
-
-/-! ## The reduction -/
-
-theorem one_le_matchedExpanderC (hq : 2 ≤ q) (hk : 3 ≤ k) {A : ℝ} (hA0 : 0 < A) : 1 ≤ matchedExpanderC q k A := by
-  have hK1 := (forward_quarter hq (by omega : 2 ≤ k)).1
-  unfold matchedExpanderC
-  set K := forwardQuarterC q k
-  have hK := maK_ge_one k
-  have hk3 : (3 : ℝ) ≤ k := by exact_mod_cast hk
-  have h2k : (1 : ℝ) ≤ 2 ^ k := one_le_pow₀ (by norm_num)
-  have hF1 : 1 ≤ ((k : ℝ) - 1) * (15 * 2 ^ k) := one_le_mul_of_one_le_of_one_le (by linarith) (by linarith)
-  have hF2 : 0 ≤ ((k : ℝ) - 2) * (3 * maK k * (202 * A * K)) := by
-    have : 0 ≤ (k : ℝ) - 2 := by linarith
-    positivity
-  linarith
-
-/-- **Matched reduction from accuracy `1/4` on expanders, explicit constant.** -/
-theorem randomEdgeMatchedExpanderExConst : RandomEdgeMatchedExpanderExConst := by
-  intro q k A hq hk hA0 n d h θ G _ T₂ T hn hh hdeg hexp hdA hθ hθ4 hS hT
-  have hC1 := one_le_matchedExpanderC hq hk hA0
-  obtain ⟨hK1, hmid⟩ := forward_quarter hq (by omega : 2 ≤ k)
-  unfold matchedExpanderC at hC1 hT
-  set K := forwardQuarterC q k
-  have hconn := me_connected hn hh hexp
-  have hE := reE_pos hn hconn
-  have hE0 : (0 : ℝ) < reE G := by exact_mod_cast hE
-  have hw0 := reW_nonneg G
-  have hw1 := sum_reW hE
-  have hA2 : AFwdLe (iidLawW n q (reW G) T₂) 2 (1 / 4) := aFwdLe_iidLawW_of_sErrLe (by omega) hS
-  have hd : 0 < d := by
-    have hx : ({⟨0, by omega⟩} : Finset (Fin n)).card = 1 := Finset.card_singleton _
-    have h1 := hexp {⟨0, by omega⟩} (by omega) (by omega)
-    rw [hx, Nat.cast_one, mul_one] at h1
-    have h2 : 0 < (SetChain.bd G {⟨0, by omega⟩}).card := by exact_mod_cast hh.trans_le h1
-    obtain ⟨p, hp⟩ := Finset.card_pos.1 h2
-    refine lt_of_lt_of_le (Finset.card_pos.2 ⟨p.2, ?_⟩) (hdeg p.1)
-    exact Finset.mem_filter.2 ⟨Finset.mem_univ _, (SetChain.mem_bd.1 hp).2.2⟩
-  have hd0 : (0 : ℝ) < d := by exact_mod_cast hd
-  have hL : 1 ≤ Real.log (1 / θ) := by linarith [ma_log_four_le hθ hθ4, ma_log_four.1]
-  rcases hn.eq_or_lt with rfl | hn3
-  · have h1 : (1 : ℝ) ≤ T₂ := by
-      exact_mod_cast one_le_of_parErrLe hq le_rfl hw0 hw1 (by norm_num) (hA2 2 0 (by omega))
-    have h5 := (one_le_mul_of_one_le_of_one_le (one_le_mul_of_one_le_of_one_le hC1 hL) h1).trans hT
-    exact mc_two_sites hw0 hw1 hθ.le (by exact_mod_cast h5)
-  · obtain ⟨T₁, hT1, hF⟩ := hmid n h G hn hh hexp
-    refine me_assemble hw0 hw1 hk hθ hθ4 hF hA2 (hT1.trans ?_) hT
-    have hlow := me_lower hq hn3 hconn hd hdeg hA2
-    have hΛ := ma_log_n_nonneg n
-    have h1 : (reE G : ℝ) / h ≤ A * (reE G / d) := by
-      rw [mul_div_assoc', div_le_div_iff₀ hh hd0]
-      have := mul_le_mul_of_nonneg_left hdA hE0.le
-      linarith
-    have h2 : (reE G : ℝ) / h * (Real.log n + 1) ≤ A * (202 * T₂) := by
-      refine (mul_le_mul_of_nonneg_right h1 (by linarith)).trans ?_
-      rw [mul_assoc]
-      exact mul_le_mul_of_nonneg_left hlow hA0.le
-    calc _ ≤ K * (A * (202 * T₂)) := mul_le_mul_of_nonneg_left h2 (by linarith)
-      _ = _ := by ring
-
-/-- **Matched reduction from accuracy `1/4` on expanders.** -/
-theorem randomEdgeMatchedExpanderEx : RandomEdgeMatchedExpanderEx := fun q k A hq hk hA0 =>
-  ⟨matchedExpanderC q k A, one_pos.trans_le (one_le_matchedExpanderC hq hk hA0),
-    randomEdgeMatchedExpanderExConst q k A hq hk hA0⟩
-
-/-- **Matched reduction from accuracy `1/4` for all-to-all random circuits, explicit constant.** -/
-theorem randomEdgeMatchedAllToAllExConst : RandomEdgeMatchedAllToAllExConst := by
-  intro q k hq hk n θ T₂ T hn hθ hθ4 hS hT
-  have hn0 : (0 : ℝ) < n := by exact_mod_cast (by omega : 0 < n)
-  rw [← iidLawW_reW_top hn] at hS ⊢
-  exact randomEdgeMatchedExpanderExConst q k 2 hq hk two_pos n (n - 1) (n / 2) θ ⊤ T₂ T hn (by positivity)
-    (me_maxDeg_top n) (me_expansion_top n) (me_top_ratio hn) hθ hθ4 hS hT
-
-/-- **Matched reduction from accuracy `1/4` for all-to-all random circuits.** -/
-theorem randomEdgeMatchedAllToAllEx : RandomEdgeMatchedAllToAllEx := fun q k hq hk =>
-  ⟨matchedExpanderC q k 2, one_pos.trans_le (one_le_matchedExpanderC hq hk two_pos),
-    randomEdgeMatchedAllToAllExConst q k hq hk⟩
 
 end StrongKDesign
 

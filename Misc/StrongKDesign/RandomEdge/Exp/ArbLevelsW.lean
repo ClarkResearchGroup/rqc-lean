@@ -1,5 +1,6 @@
 import Misc.StrongKDesign.RandomEdge.Exp.ArbWeightW
 import Misc.StrongKDesign.RandomEdge.Exp.LevelsW
+import Misc.StrongKDesign.Graph.ExpanderSingleLogStatement
 
 /-!
 # Small systems and region levels for random edges

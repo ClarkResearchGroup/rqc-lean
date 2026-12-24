@@ -2,6 +2,8 @@ import Misc.Architectures.AllToAll.AllToAllWitnessStatement
 import Misc.Architectures.AllToAll.Annealed.Assembly
 import Misc.StrongKDesign.Witness.QSector
 import StrongKDesign.Middle.PathGapPos
+import Misc.StrongKDesign.LadderStatement
+import Misc.StrongKDesign.RandomEdge.Annealed.Const
 
 /-!
 # Strong `k`-designs from all-to-all random circuits, single logarithm in `n`: the headline

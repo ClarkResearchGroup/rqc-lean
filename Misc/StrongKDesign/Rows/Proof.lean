@@ -1,7 +1,11 @@
 import Misc.StrongKDesign.Rows.Statement
 import StrongKDesign.Rows.Path
-import StrongKDesign.Graph.Rows.Expander
+import Misc.StrongKDesign.Graph.Rows.Expander
 import StrongKDesign.Brickwork.Rows.Brick
+import Misc.StrongKDesign.LadderLemmas
+import Misc.StrongKDesign.LadderStatement
+import Misc.StrongKDesign.NoOS
+import Misc.StrongKDesign.Rows.Path
 
 /-!
 # Strong `k`-designs: the rows of TEX Corollary 10 (superseded)

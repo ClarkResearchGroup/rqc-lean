@@ -1,6 +1,7 @@
 import StrongKDesign.Graph.ExpanderSingleLogStatement
 import StrongKDesign.RandomEdge.ExpanderStatement
 import StrongKDesign.RandomEdge.WeakStatement
+import Misc.StrongKDesign.Graph.ExpanderSingleLogStatement
 
 /-!
 # Single-log strong `k`-designs from random edges of a bounded-degree expander: constants

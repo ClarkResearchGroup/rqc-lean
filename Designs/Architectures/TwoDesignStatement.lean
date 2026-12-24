@@ -21,11 +21,8 @@ at most `ε`. `E = reE G` is the number of edges of `G` and `h` its edge expansi
 * `TwoDesignAllToAll`: `T ≥ 17 n log (2n/ε)` gates on uniformly random pairs of sites.
 * `TwoDesignStar`: `T ≥ 34 (n − 1) log (2n/ε)` uniformly random edges of a star.
 * `TwoDesignTypical`: one sample of `T ≥ 34 (E/h) log (8n/(εδ))` random edges, with probability at least `1 − δ`.
-* `TwoDesignTypicalAllToAll`: the same for `T ≥ 17 n log (8n/(εδ))` random pairs.
-* `TwoDesignExpanderSweeps`: `R ≥ 50 (Δ/h) log (2n/ε)` blocks that fire every edge (maximum degree `Δ`).
 * `TwoDesignBrickworkWindows`: `D`-dimensional grid of side `L`, `R ≥ 67 D² L + 26 log (2n/ε)` grid windows.
 * `TwoDesignBrickwork`: the same for brickwork, at depth `T ≥ 2D (67 D² L + 26 log (2n/ε) + 1)`.
-* `TwoDesignBrickworkLine`: one dimension, depth `T ≥ 2 (11.6 L + 26 log (2L/ε) + 1)`.
 * `TwoDesignHypercube`: `R ≥ 24 (1 + log (n/2)) + 26 log (2n/ε)` hypercube blocks.
 * `TwoDesignMatchings`: `R ≥ 136 log (2n/ε)` independent uniformly random matching layers.
 * `TwoDesignWeak`: two queries in the same direction, `T ≥ 18 (E/m) log (n/ε)` random edges of an `m`-edge-connected
@@ -77,24 +74,6 @@ def TwoDesignTypical : Prop :=
     34 * ((reE G : ℝ) / h) * log (8 * n / (ε * δ)) ≤ T →
     (∑ S : Fin T → Edge n, schedWeight (reW G) S * if IsStrongTwoDesign q (List.ofFn S) ε then 0 else 1) ≤ δ
 
-open Classical in
-/-- `TwoDesignTypical` for uniformly random pairs of sites. -/
-def TwoDesignTypicalAllToAll : Prop :=
-  ∀ (n q : ℕ) [NeZero q] (ε δ : ℝ) (T : ℕ), 2 ≤ q → 2 ≤ n → 0 < ε → ε ≤ 1 → 0 < δ → δ ≤ 1 →
-    17 * n * log (8 * n / (ε * δ)) ≤ T →
-    (∑ S : Fin T → Edge n, schedWeight (unifW n) S * if IsStrongTwoDesign q (List.ofFn S) ε then 0 else 1) ≤ δ
-
-/-- Independent blocks, fixed or random, that fire every edge of a graph of maximum degree `Δ` and edge expansion at
-least `h`. -/
-def TwoDesignExpanderSweeps : Prop :=
-  ∀ (n q : ℕ) [NeZero q] (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (Δ : ℕ) (h ε : ℝ)
-    (Bs : List (RandomSchedule n)) (R : ℕ),
-    2 ≤ q → 2 ≤ n → MaxDegLe G Δ → 0 < h → EdgeExpansionGe G h → 0 < ε → ε ≤ 1 →
-    R ≤ countBlocks (fun B => ∀ ω, B.prob ω ≠ 0 → CoversG G (B.sched ω)) Bs →
-    50 * ((Δ : ℝ) / h) * log (2 * n / ε) ≤ R →
-    ∀ (Q₁ Q₂ : Query) (α : Type) [Fintype α] [DecidableEq α] (x : Experiment n q α),
-      (RandomSchedule.concat Bs).advantage Q₁ Q₂ x ≤ ε
-
 /-- `D`-dimensional grid with side `L`, `n = L^D` sites: windows that contain every grid edge (for example one period
 of `2D` brickwork layers), with arbitrary gates between them. -/
 def TwoDesignBrickworkWindows : Prop :=
@@ -109,14 +88,6 @@ def TwoDesignBrickwork : Prop :=
     1 ≤ D → 2 ≤ L → 2 ≤ q → 0 < ε → ε ≤ 1 → IsBrickOrder D σ → List.ofFn S = brickwork L D T σ →
     2 * D * (67 * (D : ℝ) ^ 2 * L + 26 * log (2 * (L : ℝ) ^ D / ε) + 1) ≤ T →
     ∀ (Q₁ Q₂ : Query) (α : Type) [Fintype α] [DecidableEq α] (x : Experiment (L ^ D) q α), advantage S Q₁ Q₂ x ≤ ε
-
-/-- One-dimensional brickwork on `L` sites (`L ^ 1`), `T` layers. The leading term is
-improved to `L (q² + 1)/(q² − 1)`, which is `5L/3` for qubits, in `Misc/Sharpenings/BrickworkSpeed.lean`. -/
-def TwoDesignBrickworkLine : Prop :=
-  ∀ (L q T M : ℕ) [NeZero q] (σ : ℕ → Fin 1 × Fin 2) (S : Fin M → Edge (L ^ 1)) (ε : ℝ),
-    2 ≤ L → 2 ≤ q → 0 < ε → ε ≤ 1 → IsBrickOrder 1 σ → List.ofFn S = brickwork L 1 T σ →
-    2 * (11.6 * (L : ℝ) + 26 * log (2 * L / ε) + 1) ≤ T →
-    ∀ (Q₁ Q₂ : Query) (α : Type) [Fintype α] [DecidableEq α] (x : Experiment (L ^ 1) q α), advantage S Q₁ Q₂ x ≤ ε
 
 /-- Hypercube on `n = 2^d` sites: independent blocks, each one layer per dimension in some (possibly random) order. -/
 def TwoDesignHypercube : Prop :=
@@ -177,14 +148,6 @@ def TwoDesignGridRandom : Prop :=
   ∀ (L D q : ℕ) [NeZero q] (G : SimpleGraph (Fin (L ^ D))) [DecidableRel G.Adj] (ε : ℝ) (T : ℕ),
     1 ≤ D → 2 ≤ L → 2 ≤ q → (∀ x y, G.Adj x y ↔ gridDAdj L D x y) → 0 < ε → ε ≤ 1 →
     24 * (D : ℝ) ^ 2 * L * reE G + 18 * (reE G : ℝ) * log (2 * (L : ℝ) ^ D / ε) ≤ T →
-    ∀ (Q₁ Q₂ : Query) (α : Type) [Fintype α] [DecidableEq α] (x : Experiment (L ^ D) q α),
-      annAdvantage (q := q) (reW G) T Q₁ Q₂ x ≤ ε
-
-/-- `TwoDesignGridRandom` with the number of edges bounded by `D n`. -/
-def TwoDesignGridRandomSites : Prop :=
-  ∀ (L D q : ℕ) [NeZero q] (G : SimpleGraph (Fin (L ^ D))) [DecidableRel G.Adj] (ε : ℝ) (T : ℕ),
-    1 ≤ D → 2 ≤ L → 2 ≤ q → (∀ x y, G.Adj x y ↔ gridDAdj L D x y) → 0 < ε → ε ≤ 1 →
-    24 * (D : ℝ) ^ 3 * L * (L : ℝ) ^ D + 18 * (D : ℝ) * (L : ℝ) ^ D * log (2 * (L : ℝ) ^ D / ε) ≤ T →
     ∀ (Q₁ Q₂ : Query) (α : Type) [Fintype α] [DecidableEq α] (x : Experiment (L ^ D) q α),
       annAdvantage (q := q) (reW G) T Q₁ Q₂ x ≤ ε
 

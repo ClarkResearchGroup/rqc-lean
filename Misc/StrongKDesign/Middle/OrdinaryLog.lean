@@ -1,4 +1,6 @@
-import StrongKDesign.Brickwork.Middle.OrdinaryLog
+import Misc.StrongKDesign.Brickwork.Middle.OrdinaryLog
+import Misc.StrongKDesign.Middle.SweepBrickwork
+import Misc.StrongKDesign.Tools.SweepProductionJS
 
 /-!
 # Ordinary sectors for `g`-sweeps without an additive gluing term, tree comparison

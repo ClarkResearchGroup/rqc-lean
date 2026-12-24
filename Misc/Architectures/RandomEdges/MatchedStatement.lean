@@ -1,5 +1,6 @@
 import Misc.Architectures.RandomEdges.RandomEdgeCutStatement
 import StrongKDesign.RandomEdge.MatchedLog.Statement
+import Misc.StrongKDesign.Graph.ExpanderSingleLogStatement
 
 /-!
 # Strong `k`-design time against strong 2-design time for random edges of any connected graph: statements

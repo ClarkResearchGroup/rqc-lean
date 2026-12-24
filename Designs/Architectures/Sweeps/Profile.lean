@@ -118,14 +118,6 @@ theorem profileK2 : ProfileK2 := by
     exact Nat.le_add_right _ _
   exact ⟨sErrLe_two_of_measErrLe hmeas, mErrLe_of_measErrLe hmeas⟩
 
-/-- **`ProfileSweepK` holds.** -/
-theorem profileSweepK : ProfileSweepK := by
-  intro n q k g Δ ε G _ R M S hn hq hg hk hε0 hε1 hG hdeg hS hR
-  exact sweepDesignK n q k g ε G (GraphSweep G g) (boundaryR₂ Δ G) R M S hn hq hg hk hε0 hε1 hG (fun _ h => h)
-    (K2Windows.tiled fun ε' h0 h1 R M S hS hR =>
-      profileK2 n q Δ G hn hq hG hdeg ε' h0 h1 R M S (hasWindows_mono hS fun _ hB => hB.1.2) hR)
-    hS hR
-
 /-! ## The two evaluations -/
 
 /-- **`BoundarySumHalf` holds.** -/

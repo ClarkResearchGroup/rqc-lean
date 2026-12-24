@@ -981,3 +981,126 @@ Moved to `Misc/`; names, namespaces and statements unchanged. `whole file` means
 
 `StrongDesign.Grid.exists_change` moved from `Designs/Architectures/Grid/GridIso` to `Designs/Architectures/Grid/GridDIso`. `brickworkDepth_k2` is now proved from
 `twoDesignBrickwork`. `StrongKDesign.K2wMeasErrLe`, `k2w_wordErrLe_two`, `k2w_sErrLe_two` and `k2w_parErrLe11` are no longer private.
+
+## Older `k`-design route and older random-edge versions (24 Dec 2026)
+
+Moved to `Misc/`; names and namespaces are unchanged. The main line proves strong `k`-designs through `cascadeLift`.
+`StrongKDesign.windowsKDesign` replaces `arbWindowsKGapP` for general fixed circuits, and the random-edge theorems with
+the suffix `ConstCasc` replace those without it.
+
+| Old module | New module | Declarations |
+|---|---|---|
+| `Designs/Architectures/Brickwork/BrickworkFree` | `Misc/Architectures/Brickwork/BrickworkFree` | whole file |
+| `Designs/Architectures/Brickwork/BrickworkGapStatement` | `Misc/Architectures/Brickwork/BrickworkGapStatement` | whole file |
+| `Designs/Architectures/Brickwork/BrickworkProof` | `Misc/Architectures/Brickwork/BrickworkProof` | whole file |
+| `Designs/Architectures/Brickwork/BrickworkStatement` | `Misc/Architectures/Brickwork/BrickworkStatement` | whole file |
+| `Designs/Architectures/Brickwork/NoOS` | `Misc/Architectures/Brickwork/NoOS` | whole file |
+| `Designs/Architectures/Brickwork/Numeric` | `Misc/Architectures/Brickwork/Numeric` | whole file |
+| `Designs/Architectures/Expander/BlockMiddle/Assembly` | `Misc/Architectures/Expander/BlockMiddle/Assembly` | whole file |
+| `Designs/Architectures/Expander/BlockSweep` | `Misc/Architectures/Expander/BlockSweep` | whole file |
+| `Designs/Architectures/Expander/Cells/QSector` | `Misc/Architectures/Expander/Cells/QSector` | whole file |
+| `Designs/Architectures/Expander/ExpanderLogProof` | `Misc/Architectures/Expander/ExpanderLogProof` | whole file |
+| `Designs/Architectures/Expander/ExpanderLogStatement` | `Misc/Architectures/Expander/ExpanderLogStatement` | whole file |
+| `Designs/Architectures/Expander/ExpanderSingleLog` | `Misc/Architectures/Expander/ExpanderSingleLog` | whole file |
+| `Designs/Architectures/Expander/ExpanderSingleLogFree` | `Misc/Architectures/Expander/ExpanderSingleLogFree` | whole file |
+| `Designs/Architectures/Expander/ExpanderSingleLogStatement` | `Misc/Architectures/Expander/ExpanderSingleLogStatement` | whole file |
+| `Designs/Architectures/Expander/Quotient` | `Misc/Architectures/Expander/Quotient` | `card_le_of_expanding`, `quotGraph_compCount` |
+| `Designs/Architectures/Expander/TileTree` | `Misc/Architectures/Expander/TileTree` | whole file |
+| `Designs/Architectures/Expander/WinStatement` | `Misc/Architectures/Expander/WinStatement` | whole file |
+| `Designs/Architectures/RandomEdges/Depth` | `Misc/Architectures/RandomEdges/Depth` | `forward_quarter`, `exists_forward_quarter`, `randomEdgeC_pos`, `randomEdgeExpansionConst`, `randomEdgeExpansion`, `randomEdgeExpansionDegConst`, `randomEdgeExpansionDeg`, `randomEdgeAllToAllConst`, `randomEdgeAllToAll`, `randomEdgeStarConst`, `randomEdgeStar`, `randomEdgeDiamC_pos`, `randomEdgeDiamConst`, `randomEdgeDiam` |
+| `Designs/Architectures/RandomEdges/DepthStatement` | `Misc/Architectures/RandomEdges/DepthStatement` | `RandomEdgeExpansion`, `RandomEdgeExpansionDeg`, `RandomEdgeAllToAll`, `RandomEdgeStar`, `RandomEdgeDiam`, `forwardQuarterC`, `randomEdgeC`, `randomEdgeDiamC`, `RandomEdgeExpansionConst`, `RandomEdgeExpansionDegConst`, `RandomEdgeAllToAllConst`, `RandomEdgeStarConst`, `RandomEdgeDiamConst` |
+| `Designs/Architectures/RandomEdges/MatchedExpander` | `Misc/Architectures/RandomEdges/MatchedExpander` | `one_le_matchedExpanderC`, `randomEdgeMatchedExpanderExConst`, `randomEdgeMatchedExpanderEx`, `randomEdgeMatchedAllToAllExConst`, `randomEdgeMatchedAllToAllEx` |
+| `Designs/Architectures/RandomEdges/MatchedExpanderStatement` | `Misc/Architectures/RandomEdges/MatchedExpanderStatement` | `matchedExpanderC`, `RandomEdgeMatchedExpanderExConst`, `RandomEdgeMatchedAllToAllExConst` |
+| `Designs/Architectures/Sweeps/Profile` | `Misc/Architectures/Sweeps/Profile` | `profileSweepK` |
+| `Designs/Architectures/Sweeps/ProfileStatement` | `Misc/Architectures/Sweeps/ProfileStatement` | `ProfileSweepK` |
+| `Designs/Architectures/Sweeps/SweepRows` | `Misc/Architectures/Sweeps/SweepRows` | `sweepAnyGraphK`, `maxDegLe_of_graphSweep`, `LogB.const_mul_abs`, `sweepExpanderK`, `sweepBrickworkK` |
+| `Designs/Architectures/Sweeps/SweepRowsStatement` | `Misc/Architectures/Sweeps/SweepRowsStatement` | whole file |
+| `Designs/Architectures/TwoDesign` | `Misc/Architectures/TwoDesign` | `TwoDesign.reE_grid_le`, `twoDesignTypicalAllToAll`, `twoDesignExpanderSweeps`, `twoDesignBrickworkLine`, `twoDesignGridRandomSites` |
+| `Designs/Architectures/TwoDesignStatement` | `Misc/Architectures/TwoDesignStatement` | `TwoDesignTypicalAllToAll`, `TwoDesignExpanderSweeps`, `TwoDesignBrickworkLine`, `TwoDesignGridRandomSites` |
+| `Designs/Lift/StrongKDesign/ArbGapPinchFree` | `Misc/StrongKDesign/ArbGapPinchFree` | `arbBlocksKGapP`, `arbWindowsKGapP` |
+| `Designs/Lift/StrongKDesign/ArbGapPinchStatement` | `Misc/StrongKDesign/ArbGapPinchStatement` | `ArbBlocksKGapP`, `ArbWindowsKGapP` |
+| `Designs/Lift/StrongKDesign/ArbProof` | `Misc/StrongKDesign/ArbProof` | `blockCount_succ`, `exists_blocks`, `listSeg`, `ofFn_listSeg`, `ofFn_run_listSeg`, `arb_blocks`, `arbBlocksK_ofOS`, `blocks_count_le_ceil`, `arbWindowsK_ofOS` |
+| `Designs/Lift/StrongKDesign/ArbStatement` | `Misc/StrongKDesign/ArbStatement` | `ArbBlocksK`, `ArbWindowsK` |
+| `Designs/Lift/StrongKDesign/BlockMiddle/GlueChain` | `Misc/StrongKDesign/BlockMiddle/GlueChain` | `TileTree.tile_subset_block`, `TileTree.tile_subset_block_par`, `TileTree.disjoint_block_of_layer`, `TileTree.t_le`, `TileTree.upTo`, `GlueFamily.cpLe_smul`, `cpLe_ceComp_chain`, `pullMap_eq_comp`, `isCP_pullMap`, `cpLe_pullMap`, `pullMap_smul`, `GlueFamily.pull`, `glueFamily_latFwdCE`, `glueFamily_latConjCE`, `ceComp_comm_of_comm`, `ceComp_comp_of_comm`, `cpLe_ceComp_regionCE`, `cpLe_ceComp_latIndepCE` |
+| `Designs/Lift/StrongKDesign/BlockMiddle/Middle` | `Misc/StrongKDesign/BlockMiddle/Middle` | whole file |
+| `Designs/Lift/StrongKDesign/BlockMiddle/MixedIndep` | `Misc/StrongKDesign/BlockMiddle/MixedIndep` | `tvLe_regionCE_latIndepCE` |
+| `Designs/Lift/StrongKDesign/BlockMiddle/Sectors` | `Misc/StrongKDesign/BlockMiddle/Sectors` | whole file |
+| `Designs/Lift/StrongKDesign/BlockMiddle/Tv` | `Misc/StrongKDesign/BlockMiddle/Tv` | `DiffLe.smul`, `DiffLe.neg`, `TvLe.symm`, `sum_re_trace_povm`, `diffLe_of_posSemidef`, `diffLe_sub_of_posSemidef`, `diffLe_of_lower`, `DiffLe.subPovm`, `DiffLe.of_isometry`, `TvContr`, `IsCondExp.tvContr`, `tvContr_id`, `TvContr.comp`, `TvContr.tvLe`, `ceComp_append`, `tvContr_ceComp`, `tvLe_ceComp_hybrid`, `tvLe_of_cpLe`, `abs_re_trace_mul_le_sqrt`, `sum_abs_re_trace_le_sqrt` |
+| `Designs/Lift/StrongKDesign/Brickwork/Middle/Cor45` | `Misc/StrongKDesign/Brickwork/Middle/Cor45` | `mem_pathSites_iff_exists`, `regionCE_pathSites_eq_blockTwirl`, `haarCE_eq_blockTwirl_snake`, `Drel_haarCE_le_index`, `snakeEdgeDrel`, `snakeEdgeDrel_nonneg`, `edgeSum`, `edgeSum_eq_sum_range`, `edgeSum_nonneg`, `Drel_blockTwirl_snakeInterval_le`, `Drel_haarCE_le_edgeSum_large`, `Drel_haarCE_le_edgeSum_small`, `brickwork_two_mul_succ`, `brickState`, `brickState_succ`, `posDef_brickState`, `trace_brickState`, `Drel_brickState_eq`, `psweepJS_eq_midPsweep`, `edgeSum_le_midPsweep_mul`, `midPsweep_pos`, `Drel_brickState_le_large`, `Drel_brickState_le_small`, `midTmin_le_two_sq`, `entropyLe_brickwork_ordinary`, `entropyLe_brickwork_small`, `entropyLe_zero_sector` |
+| `Designs/Lift/StrongKDesign/Brickwork/Middle/OrdinaryLog` | `Misc/StrongKDesign/Brickwork/Middle/OrdinaryLog` | whole file |
+| `Designs/Lift/StrongKDesign/Brickwork/Middle/Reduction` | `Misc/StrongKDesign/Brickwork/Middle/Reduction` | `not_touches_of_gateDisjoint`, `gateCE_chanList_comm`, `chanList_reverse_of_pairwise`, `chanList_flatMap_congr`, `revOrder`, `isBrickOrder_add_mul`, `revOrder_of_lt`, `isBrickOrder_revOrder`, `chanList_brickLayer_reverse`, `chanList_brickwork_reverse`, `entropyLe_append_congr`, `middleBrickwork_of_entropy` |
+| `Designs/Lift/StrongKDesign/Brickwork/Middle/Snake` | `Misc/StrongKDesign/Brickwork/Middle/Snake` | `digVal`, `digVal_eq`, `digVal_symm`, `digVal_injective`, `digVal_succ`, `carry_cases`, `snakeDig`, `snakeDig_succ`, `adjF_cons_same`, `adjF_cons_tail`, `adjF_snakeDig`, `snakeDig_injective`, `snakeDigEquiv`, `snake`, `snake_apply`, `gridDAdj_snake`, `snakeEdge`, `gridDAdj_snakeEdge`, `snakeEdge_mem_period`, `snakeEdge_mem_brickwork_sweep`, `period_isGSweep_snake`, `tile_unique`, `pathSites`, `card_pathSites`, `snake_mem_pathSites`, `blockSites`, `card_blockSites`, `snakeEdge_mem_blockSites` |
+| `Designs/Lift/StrongKDesign/Cells/Ladder` | `Misc/StrongKDesign/Cells/Ladder` | `interval_win`, `arb_blocks_win`, `arbWindowsK_win` |
+| `Designs/Lift/StrongKDesign/Graph/Cells/BadWeight` | `Misc/StrongKDesign/Graph/Cells/BadWeight` | whole file |
+| `Designs/Lift/StrongKDesign/Graph/Cells/BlocksToGates` | `Misc/StrongKDesign/Graph/Cells/BlocksToGates` | whole file |
+| `Designs/Lift/StrongKDesign/Graph/Cells/CellTwirl` | `Misc/StrongKDesign/Graph/Cells/CellTwirl` | `latIndepCE_latQ_mul_comm`, `latIndepCE_localPairProj_mul_eq`, `latIndepCE_localPairProj_mul_ge`, `latIndepCE_localPairProj_mul_le` |
+| `Designs/Lift/StrongKDesign/Graph/Cells/Congestion` | `Misc/StrongKDesign/Graph/Cells/Congestion` | whole file |
+| `Designs/Lift/StrongKDesign/Graph/Cells/Defs` | `Misc/StrongKDesign/Graph/Cells/Defs` | `cellStart`, `cellSites`, `cellOf`, `cellStart_succ`, `cellStart_mono`, `cellStart_top`, `cellStart_le`, `card_cellSites_le`, `card_cellSites`, `disjoint_cellSites`, `cellOf_spec`, `cellStart_le_iff`, `lt_cellStart_iff`, `mem_cellSites_iff`, `cellOf_mono`, `cellOf_succ_le`, `cellQ`, `cellQ_apply`, `isProjFamily_cellQ`, `cellGraph`, `instDecidableRelFinHDivNatAdjCellGraph`, `cellGraph_adj`, `cellGraph_degree_le`, `leafCells`, `leafSites`, `mem_leafCells`, `card_leafCells_le`, `card_leafCells`, `mem_leafSites_iff_exists`, `mem_leafSites_iff`, `leafSites_eq_pathSitesV`, `card_leafSites_le`, `vEdge_mem_leafSites`, `card_leaves_mem_le`, `card_leaves_vEdge_le`, `leafBadProj`, `one_sub_leafBadProj_eq`, `posSemidef_leafBadProj`, `one_sub_leafBadProj_posSemidef`, `conjTranspose_leafBadProj`, `leafBadProj_mul_self` |
+| `Designs/Lift/StrongKDesign/Graph/Cells/Expansion` | `Misc/StrongKDesign/Graph/Cells/Expansion` | whole file |
+| `Designs/Lift/StrongKDesign/Graph/Cells/Gluing` | `Misc/StrongKDesign/Graph/Cells/Gluing` | whole file |
+| `Designs/Lift/StrongKDesign/Graph/Cells/GraphWindow` | `Misc/StrongKDesign/Graph/Cells/GraphWindow` | `degLe_of_maxDegLe`, `edgeBoundary_eq_filter`, `edgeExpansion_of_ge`, `isConflict_iff_of_edgeSym_eq`, `touches_iff_of_edgeSym_eq`, `eq_of_edgeSym_eq_of_mem_gEdges`, `GraphWin.isGSweep`, `sum_gEdges_qjs_le_gates`, `graphWin_expanderSweep`, `k2Windows_graphWin` |
+| `Designs/Lift/StrongKDesign/Graph/Cells/LeafBound` | `Misc/StrongKDesign/Graph/Cells/LeafBound` | whole file |
+| `Designs/Lift/StrongKDesign/Graph/Cells/LeafCE` | `Misc/StrongKDesign/Graph/Cells/LeafCE` | whole file |
+| `Designs/Lift/StrongKDesign/Graph/Cells/PairWeightGen` | `Misc/StrongKDesign/Graph/Cells/PairWeightGen` | whole file |
+| `Designs/Lift/StrongKDesign/Graph/Cells/Route` | `Misc/StrongKDesign/Graph/Cells/Route` | whole file |
+| `Designs/Lift/StrongKDesign/Graph/Cells/TheoremM` | `Misc/StrongKDesign/Graph/Cells/TheoremM` | whole file |
+| `Designs/Lift/StrongKDesign/Graph/Cells/Transport` | `Misc/StrongKDesign/Graph/Cells/Transport` | whole file |
+| `Designs/Lift/StrongKDesign/Graph/Cells/Witness` | `Misc/StrongKDesign/Graph/Cells/Witness` | whole file |
+| `Designs/Lift/StrongKDesign/Graph/Expander/Coloring` | `Misc/StrongKDesign/Graph/Expander/Coloring` | `incEdges`, `card_incEdges_le`, `card_touching_le`, `ProperCol`, `exists_proper_coloring_aux`, `exists_proper_coloring`, `exists_matching_layers` |
+| `Designs/Lift/StrongKDesign/Graph/Expander/Sweep` | `Misc/StrongKDesign/Graph/Expander/Sweep` | whole file |
+| `Designs/Lift/StrongKDesign/Graph/Expander/WallMatching` | `Misc/StrongKDesign/Graph/Expander/WallMatching` | whole file |
+| `Designs/Lift/StrongKDesign/Graph/ExpanderSingleLogConst` | `Misc/StrongKDesign/Graph/ExpanderSingleLogConst` | whole file |
+| `Designs/Lift/StrongKDesign/Graph/ExpanderSingleLogStatement` | `Misc/StrongKDesign/Graph/ExpanderSingleLogStatement` | `sleP`, `SleCellCond`, `sleM0Bound`, `sleM0`, `sleM1`, `sleDc`, `sleXb`, `sleKappa`, `sleTinv`, `sleOmega`, `sleK3`, `sleCT2`, `sleA1`, `sleA2`, `sleHc`, `sleMc`, `sleKJ`, `sleKcell`, `sleKblk`, `sleW`, `sleCpath`, `sleCM`, `sleBL`, `sleBn`, `sleSp`, `sleSstar`, `sleEtaM`, `sleEta`, `sleNQ`, `sleNstar`, `SleLarge`, `sleWallH`, `sleNmid`, `sleEtaMid` |
+| `Designs/Lift/StrongKDesign/Graph/Rows/Expander` | `Misc/StrongKDesign/Graph/Rows/Expander` | whole file |
+| `Designs/Lift/StrongKDesign/Interval` | `Misc/StrongKDesign/Interval` | whole file |
+| `Designs/Lift/StrongKDesign/LadderLemmas` | `Misc/StrongKDesign/LadderLemmas` | `seg_eq_iff`, `ofFn_seg_cat`, `kEpsL_mem`, `kEpsL_136` |
+| `Designs/Lift/StrongKDesign/LadderStatement` | `Misc/StrongKDesign/LadderStatement` | `kEpsL` |
+| `Designs/Lift/StrongKDesign/Middle/ArbOrdinary` | `Misc/StrongKDesign/Middle/ArbOrdinary` | `middleGSweep_of_partsG`, `middleGSweep_of_parts` |
+| `Designs/Lift/StrongKDesign/Middle/ArbSectors` | `Misc/StrongKDesign/Middle/ArbSectors` | whole file |
+| `Designs/Lift/StrongKDesign/Middle/ArbStatic` | `Misc/StrongKDesign/Middle/ArbStatic` | `_private.StrongKDesign.Middle.ArbStatic.0.StrongKDesign.vEdgeSum_chanList_le`, `_private.StrongKDesign.Middle.ArbStatic.0.StrongKDesign.sum_blocksV_chanList_le`, `winBlk_arb`, `winCoh_arb`, `winBound_small`, `winBound_large` |
+| `Designs/Lift/StrongKDesign/Middle/Gluing` | `Misc/StrongKDesign/Middle/Gluing` | `mem_pathSites_iff_symm`, `pathSites_union_pathSites`, `disjoint_pathSites_pathSites`, `pathSites_zero_full`, `regionCE_block_glue_cpLe`, `Drel_haarCE_le_sum_blocks`, `Drel_haarCE_le_sum_blocks_midEll` |
+| `Designs/Lift/StrongKDesign/Middle/IndepGlue` | `Misc/StrongKDesign/Middle/IndepGlue` | `Drel_latFwdCE_le_sum_blocks`, `Drel_latConjCE_le_sum_blocks`, `Drel_latIndepCE_le_sum_blocks`, `indepGlue_of_bridges` |
+| `Designs/Lift/StrongKDesign/Middle/Lemma52` | `Misc/StrongKDesign/Middle/Lemma52` | `brickState_chanList_eq`, `trajWeight_le_general`, `trajWeight_le`, `qsector_weight_le`, `submatrix_sum_equiv` |
+| `Designs/Lift/StrongKDesign/Middle/Lemma52Bridge` | `Misc/StrongKDesign/Middle/Lemma52Bridge` | `pairWeightLe_of_mErrLe`, `qsector_weight_le_regions`, `pairWeightLe_coherence`, `mixedInputs_coherence_etaMid` |
+| `Designs/Lift/StrongKDesign/Middle/LocalProj` | `Misc/StrongKDesign/Middle/LocalProj` | `cohLe_of_pairWeightLe`, `cohLe_of_pairWeightLe_sqrt`, `coherence_of_pairWeightLe` |
+| `Designs/Lift/StrongKDesign/Middle/MixedDischarge` | `Misc/StrongKDesign/Middle/MixedDischarge` | `qsecLe_of_mErrLe`, `mixedInputs_of_pathGap` |
+| `Designs/Lift/StrongKDesign/Middle/OrdinaryRoute` | `Misc/StrongKDesign/Middle/OrdinaryRoute` | whole file |
+| `Designs/Lift/StrongKDesign/Middle/PathBlock` | `Misc/StrongKDesign/Middle/PathBlock` | `snakeInterval`, `blockEdge_snakeInterval`, `Drel_snakeBlock_le_Kblk` |
+| `Designs/Lift/StrongKDesign/Middle/QSector` | `Misc/StrongKDesign/Middle/QSector` | `IndepTwirlData.casesOn`, `IndepGlue`, `sum_Drel_regionCE_blocks_le`, `Drel_haarCE_le_of_indep`, `Drel_brickState_le_qsector`, `indepTwirlData_of_bridges`, `Drel_brickState_le_qsector_explicit`, `Drel_brickState_le_two_sq_qsector` |
+| `Designs/Lift/StrongKDesign/Middle/Recursion` | `Misc/StrongKDesign/Middle/Recursion` | `midStep_large`, `midStep_small`, `midCor45_large`, `midCor45_small`, `le_of_midNq_le`, `le_of_midNord_le` |
+| `Designs/Lift/StrongKDesign/Middle/RegionBridge` | `Misc/StrongKDesign/Middle/RegionBridge` | `Drel_brickState_le_qsector_regions` |
+| `Designs/Lift/StrongKDesign/Middle/RegionIndep` | `Misc/StrongKDesign/Middle/RegionIndep` | `indepGlue_regions`, `Drel_brickState_le_qsector_glued` |
+| `Designs/Lift/StrongKDesign/Middle/SectorInduction` | `Misc/StrongKDesign/Middle/SectorInduction` | `CohLe`, `CohLe.mono`, `cohLe_of_localProj`, `Drel_brickState_le_large_nord`, `secLe_ordinary`, `secLe_step`, `secLe_level`, `entropyLe_mixed`, `MixedInputs.casesOn`, `middleBrickwork_of_inputs`, `middleBrickwork_explicit` |
+| `Designs/Lift/StrongKDesign/Middle/SweepBrickwork` | `Misc/StrongKDesign/Middle/SweepBrickwork` | `sum_Drel_gateSweep_le`, `sum_Drel_gateSweep_le_vnEntropy`, `sweepConstJSLog_pow`, `psweepJS`, `psweepJS_eq`, `sum_Drel_brickworkSweep_le_vnEntropy`, `snakeEdge_edgeSym_inj`, `sum_Drel_snakeEdge_le`, `sum_Drel_snakeEdge_brickworkSweep_le_vnEntropy` |
+| `Designs/Lift/StrongKDesign/Middle/SweepLog` | `Misc/StrongKDesign/Middle/SweepLog` | whole file |
+| `Designs/Lift/StrongKDesign/Middle/SweepMiddle` | `Misc/StrongKDesign/Middle/SweepMiddle` | `hasWindowsL_append_right`, `MiddleWinAt.tiled`, `exists_tiled_blocks`, `EntropyLe.append_right`, `one_le_gsNord`, `middleSweep_large`, `middleSweep_explicit`, `middleSweep`, `gsEta_pos`, `gsEtaMid_pos`, `kTheta_mem`, `sweepDesignK` |
+| `Designs/Lift/StrongKDesign/Middle/SweepQSector` | `Misc/StrongKDesign/Middle/SweepQSector` | `qsec_sweep_of_cap`, `qsecLe_sweep` |
+| `Designs/Lift/StrongKDesign/MiddleArbFree` | `Misc/StrongKDesign/MiddleArbFree` | whole file |
+| `Designs/Lift/StrongKDesign/MiddleArbPinchConst` | `Misc/StrongKDesign/MiddleArbPinchConst` | `lvlM_eq_witM1`, `le_lvlN`, `lvlN_le_arbNqG`, `arbNordR_eq_G`, `NarbP_le_NarbR`, `NarbP_pathGap_le_NarbR`, `etaArbP_eq_etaArb`, `etaArbP_kTheta_pos`, `kEpsL_136_arbP` |
+| `Designs/Lift/StrongKDesign/MiddleArbRoute` | `Misc/StrongKDesign/MiddleArbRoute` | `NarbR_eq_G`, `NarbR_le_Narb`, `NarbR_pathGap_le_Narb`, `middleGSweep_explicitR`, `middleGSweep_pathGapR` |
+| `Designs/Lift/StrongKDesign/MiddleArbRouteStatement` | `Misc/StrongKDesign/MiddleArbRouteStatement` | `arbNqR`, `NarbR` |
+| `Designs/Lift/StrongKDesign/MiddleConst` | `Misc/StrongKDesign/MiddleConst` | `midPsweep_nonneg`, `midA0_nonneg`, `midA0_le_midA`, `two_mul_midA0_le_midA`, `sweepConstJSLog_le_midPsweep`, `le_midNord`, `le_midNq`, `midNord_le_Nmid`, `midNq_le_Nmid` |
+| `Designs/Lift/StrongKDesign/MiddleConstStatement` | `Misc/StrongKDesign/MiddleConstStatement` | `midG`, `midPsweep`, `midA0`, `midA`, `midNord`, `midNq`, `Nmid` |
+| `Designs/Lift/StrongKDesign/NoOS` | `Misc/StrongKDesign/NoOS` | whole file |
+| `Designs/Lift/StrongKDesign/RandomEdge/Annealed/Const` | `Misc/StrongKDesign/RandomEdge/Annealed/Const` | whole file |
+| `Designs/Lift/StrongKDesign/RandomEdge/Exp/Const` | `Misc/StrongKDesign/RandomEdge/Exp/Const` | `reSeed_mem` |
+| `Designs/Lift/StrongKDesign/RandomEdge/Matched/CouponLower` | `Misc/StrongKDesign/RandomEdge/Matched/CouponLower` | `Coupon.sum_outS`, `Coupon.couponLower_all` |
+| `Designs/Lift/StrongKDesign/RandomEdge/MatchedLog/ConstStatement` | `Misc/StrongKDesign/RandomEdge/MatchedLog/ConstStatement` | `matchedDegC` |
+| `Designs/Lift/StrongKDesign/RandomEdge/MatchedLog/Degree` | `Misc/StrongKDesign/RandomEdge/MatchedLog/Degree` | whole file |
+| `Designs/Lift/StrongKDesign/RandomEdge/MatchedLog/Main` | `Misc/StrongKDesign/RandomEdge/MatchedLog/Main` | `randomEdgeMatchedLog`, `randomEdgeMatchedDegAnyConst`, `randomEdgeMatchedDegAny` |
+| `Designs/Lift/StrongKDesign/RandomEdge/MatchedLog/Statement` | `Misc/StrongKDesign/RandomEdge/MatchedLog/Statement` | `RandomEdgeMatchedDegAny`, `RandomEdgeMatchedDegAnyConst` |
+| `Designs/Lift/StrongKDesign/Rows/Path` | `Misc/StrongKDesign/Rows/Path` | `sameTypeCount_nonneg`, `pathR₂_nonneg`, `k2Windows_path` |
+| `Designs/Lift/StrongKDesign/Rows/Statement` | `Misc/StrongKDesign/Rows/Statement` | `pathR₂`, `expanderR₂`, `ExpanderSweep` |
+| `Designs/Lift/StrongKDesign/Sandwich/Assembly3` | `Misc/StrongKDesign/Sandwich/Assembly3` | `integral_prod_perm3`, `wordErrLe_sandwich_adj`, `oneSidedSandwich` |
+| `Designs/Lift/StrongKDesign/SweepSharp/ColourBurn` | `Misc/StrongKDesign/SweepSharp/ColourBurn` | `SweepColour.trace_mul_chanList`, `SweepColour.effClose_chanList`, `SweepColour.proj_mul_eq_zero_of_trace`, `SweepColour.trace_globalPair_chanList`, `SweepColour.harmonic_chanList`, `SweepColour.seed_burn_in` |
+| `Designs/Lift/StrongKDesign/SweepSharp/ColourLemma` | `Misc/StrongKDesign/SweepSharp/ColourLemma` | `SweepColour.simultaneous_bell` |
+| `Designs/Lift/StrongKDesign/SweepSharp/LocalSweep` | `Misc/StrongKDesign/SweepSharp/LocalSweep` | `sum_blocks_Drel_latIndepCE_le`, `sum_edgeDF_le_sum_blocks`, `srcL`, `edgeQJSF_prefix_le`, `Drel_latIndepCE_prefix_le_source`, `sum_srcL_le` |
+| `Designs/Lift/StrongKDesign/SweepStatement` | `Misc/StrongKDesign/SweepStatement` | `gsAS`, `gsB`, `gsC0`, `gsMuInv`, `gsZ0`, `gsY`, `gsL`, `gsEtaQ`, `gsNQ`, `gsCpath`, `gsNord`, `gsN`, `gsEta`, `SweepLarge`, `gsNmid`, `gsEtaMid`, `sweepR`, `MiddleSweep`, `MiddleSweepLog`, `SweepDesignK` |
+| `Designs/Lift/StrongKDesign/Tools/BellDefect/SweepConst` | `Misc/StrongKDesign/Tools/BellDefect/SweepConst` | `gsAS_nonneg`, `gsB_nonneg`, `gsC0_pos`, `forty_le_gsMuInv`, `gsMuInv_pos`, `gsZ0_pos`, `gsY_pos`, `gs_mu`, `gs_coef_le`, `gs_small2`, `amax_lt_gsL`, `gsL_div_le`, `gs_term2`, `gs_term1` |
+| `Designs/Lift/StrongKDesign/Tools/BellDefect/SweepDecay` | `Misc/StrongKDesign/Tools/BellDefect/SweepDecay` | `swA`, `qsec_decay_of_family_sweep` |
+| `Designs/Lift/StrongKDesign/Tools/BellDefect/SweepWindow` | `Misc/StrongKDesign/Tools/BellDefect/SweepWindow` | `sum_edgeDE_le_production` |
+| `Designs/Lift/StrongKDesign/Tools/SweepProductionJS` | `Misc/StrongKDesign/Tools/SweepProductionJS` | `sweepConstJSLog`, `Drel_sweep_last_le_of_later_of_qjs_le`, `Drel_sweep_last_le_of_later_js`, `Drel_sweep_last_le_of_later_js_log`, `sum_Drel_sweep_le_of_overlap_of_qjs_le`, `sum_Drel_sweep_le_of_overlap_js`, `sum_Drel_sweep_le_of_overlap_js_log`, `sum_Drel_sweep_le_vnEntropy_of_overlap_js`, `sum_Drel_sweep_le_vnEntropy_of_overlap_js_log` |
+| `Designs/Lift/StrongKDesign/Witness/Commutant` | `Misc/StrongKDesign/Witness/Commutant` | `mixedPermOp_sumCongr_mem_indepSpan`, `commute_locOp`, `coe_latFwdRep_eq_locOp_of_subset`, `coe_latConjRep_eq_locOp_of_subset`, `commute_latFwdRep_locOp_sumCongr`, `commute_latConjRep_locOp_sumCongr`, `latPair_mul_locOp_mixedPermOp_of_cross`, `latQ_mul_locOp_mixedPermOp_of_cross`, `latQ_mul_locOp_mixedPermOp_eq_zero_or_commute` |
+| `Designs/Lift/StrongKDesign/Witness/K1` | `Misc/StrongKDesign/Witness/K1` | `latQ_isProj`, `regionCE_latQ_of_disjoint`, `latFwdCE_latQ_of_disjoint`, `latConjCE_latQ_of_disjoint`, `latIndepCE_latQ_of_disjoint`, `regionCE_pinch_latQ`, `pinch_latQ_regionCE_of_subset`, `latFwdCE_latQ_mul_mul_specOp`, `latConjCE_latQ_mul_mul_specOp`, `latIndepCE_latQ_mul_mul_specOp`, `latIndepCE_latQ_mul_regionCE_union`, `Drel_witness_le` |
+| `Designs/Lift/StrongKDesign/Witness/PosDrel` | `Misc/StrongKDesign/Witness/PosDrel` | whole file |
+| `Designs/Lift/StrongKDesign/Witness/Support` | `Misc/StrongKDesign/Witness/Support` | `AgreeOffP.trans`, `AgreeOffP.mono`, `AgreeOnP.trans`, `AgreeOnP.mono`, `AgreeOnP.transfer`, `FixesOn.mono`, `locOp_add`, `locOp_sub`, `locOp_neg`, `locOp_smul`, `specOp_mul_locOp` |

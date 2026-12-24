@@ -8,7 +8,6 @@ constants of the theorems of `StrongKDesign/RandomEdge/MatchedLog/Statement.lean
 maximum degree `D` and `pathGap q k`. The path gap is `(q − 1)² / (q² + 1)` (`pathGap_eq`).
 
 * **`matchedLogC q k`**: the constant of `RandomEdgeMatchedLogConst`.
-* **`matchedDegC q k D`**: the constant of `RandomEdgeMatchedDegAnyConst`.
 * `mlMidC q k Δ`: the constant of the middle blocks, for a path gap at least `Δ`.
 * `mlA q k Δ κ C₀`: the constant of the cutoffs and of the gates after the seed.
 * `filRate p l`, `mlKap q k`, `mlExp k`: the decay rate and the accuracy exponent of the pattern filters. The gap
@@ -93,9 +92,6 @@ def mlMidC (q k : ℕ) (Δ : ℝ) : ℝ :=
 
 /-- **The constant of the matched reduction with an additive `log n`.** -/
 def matchedLogC (q k : ℕ) : ℝ := k * (11 * 2 ^ k + 25 * (mlMidC q k (pathGap q k) + 1))
-
-/-- **The constant of the matched reduction at maximum degree at most `D`.** -/
-def matchedDegC (q k D : ℕ) : ℝ := matchedLogC q k * (1 + (16 * ((D : ℝ) + 1) + 209))
 
 end StrongKDesign
 

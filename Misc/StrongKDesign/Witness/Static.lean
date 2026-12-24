@@ -2,6 +2,8 @@ import Misc.StrongKDesign.Witness.Avg
 import Misc.StrongKDesign.Witness.Const
 import Misc.StrongKDesign.Witness.Leaf
 import StrongKDesign.Witness.IndepPath
+import Misc.StrongKDesign.Witness.K1
+import Misc.StrongKDesign.Witness.PosDrel
 
 /-!
 # The static inequality of the `Q` sector with witness blocks

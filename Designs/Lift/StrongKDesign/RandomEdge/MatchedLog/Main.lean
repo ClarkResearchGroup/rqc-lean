@@ -2,7 +2,10 @@ import StrongKDesign.RandomEdge.Exp.IntervalW
 import StrongKDesign.RandomEdge.MatchedLog.Arith
 import StrongKDesign.RandomEdge.MatchedLog.CutOrdinary
 import StrongKDesign.RandomEdge.MatchedLog.CutQSector
-import StrongKDesign.RandomEdge.MatchedLog.Degree
+import StrongKDesign.RandomEdge.Cuts
+import StrongKDesign.RandomEdge.Matched.Convert
+import StrongKDesign.RandomEdge.Matched.CouponLower
+import StrongKDesign.RandomEdge.Matched.CutLower
 import StrongKDesign.RandomEdge.MatchedLog.Filter
 import StrongKDesign.RandomEdge.MatchedLog.SectorStep
 import StrongKDesign.RandomEdge.MatchedLog.SmallN
@@ -21,10 +24,6 @@ hypothesis is needed (`pathGap_pos`).
   `3 δ` on states and effects.
 * `matchedLog_middle`: `T ≥ mlMidC q k Δ · (T₂ + (E/c) (log n + log (1/θ)))` gates have parallel error at most
   `kTheta 136 θ k` in every sector `p + p' ≤ k`, if `T₂` gates have `(1, 1)`-error at most `θ ≤ 1/4`.
-* **`randomEdgeMatchedLog : RandomEdgeMatchedLog`**: `T ≥ C (T₂ + (E/c) log n)` gates have strong `k`-error at most
-  `θ` if `T₂` gates have strong 2-error at most `θ ≤ 1/4`, with `C` depending on `q` and `k` only.
-* **`randomEdgeMatchedDegAny : RandomEdgeMatchedDegAny`**: `T ≥ C T₂` gates suffice at maximum degree at most `D`, with
-  `C` depending on `q`, `k` and `D` only.
 * **`randomEdgeMatchedLogConst`, `randomEdgeMatchedDegAnyConst`**: the same with the explicit constants `matchedLogC q k`
   and `matchedDegC q k D`. The two theorems above are deduced from them.
 
@@ -366,25 +365,6 @@ theorem randomEdgeMatchedLogConst : RandomEdgeMatchedLogConst := by
         push_cast
         linarith
       exact_mod_cast h
-
-/-- **Matched reduction with an additive `log n`, random edges of any connected graph.** -/
-theorem randomEdgeMatchedLog : RandomEdgeMatchedLog := fun q k hq hk =>
-  ⟨matchedLogC q k, matchedLogC_pos hq (by omega) (pathGap_pos hq (by omega)), randomEdgeMatchedLogConst q k hq hk⟩
-
-/-- **Matched reduction at any bounded degree, explicit constant.** -/
-theorem randomEdgeMatchedDegAnyConst : RandomEdgeMatchedDegAnyConst := by
-  intro q k D hq hk n θ G _ T₂ T hn hθ hθ4 hconn hD hS hT
-  have hΔ : 0 < pathGap q k := pathGap_pos hq (by omega)
-  obtain ⟨c, hc⟩ := me_exists_minCut (G := G) hn
-  refine randomEdgeMatchedLogConst q k hq hk n c θ G T₂ T hn hθ hθ4 hconn hc hS (le_trans ?_ hT)
-  rw [matchedDegC, mul_assoc]
-  refine mul_le_mul_of_nonneg_left ?_ (matchedLogC_pos hq (by omega) hΔ).le
-  linarith [ml_div_mul_log_le hq hn hconn hc hD hθ hθ4 hS]
-
-/-- **Matched reduction at any bounded degree.** -/
-theorem randomEdgeMatchedDegAny : RandomEdgeMatchedDegAny := fun q k D hq hk =>
-  ⟨matchedDegC q k D, mul_pos (matchedLogC_pos hq (by omega) (pathGap_pos hq (by omega))) (by positivity),
-    randomEdgeMatchedDegAnyConst q k D hq hk⟩
 
 end StrongKDesign
 

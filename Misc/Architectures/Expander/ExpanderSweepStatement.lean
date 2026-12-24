@@ -1,5 +1,5 @@
-import Architectures.Expander.ExpanderLogStatement
-import Architectures.Expander.ExpanderSingleLogStatement
+import Misc.Architectures.Expander.ExpanderLogStatement
+import Misc.Architectures.Expander.ExpanderSingleLogStatement
 
 /-!
 # Strong `k`-designs from a repeated sweep of a bounded-degree expander: statement

@@ -3,6 +3,7 @@ import Misc.StrongKDesign.RandomEdge.Exp.Static
 import Misc.StrongKDesign.RandomEdge.Exp.WeightW
 import Misc.StrongKDesign.Witness.QSector
 import StrongKDesign.Middle.CellCoherence
+import Misc.StrongKDesign.Graph.ExpanderSingleLogStatement
 
 /-!
 # Lemma C: pair-removal levels by cell pinching averaged over disjoint families

@@ -1,6 +1,6 @@
 import Misc.StrongKDesign.RandomEdge.Annealed.Chan
 import Misc.StrongKDesign.RandomEdge.Annealed.Const
-import StrongKDesign.MiddleArbFree
+import Misc.StrongKDesign.MiddleArbFree
 
 /-!
 # The annealed middle theorem: shared definitions

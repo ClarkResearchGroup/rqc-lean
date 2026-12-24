@@ -1,0 +1,46 @@
+import StrongKDesign.RandomEdge.MatchedLog.Statement
+import StrongDesign.ExpanderDefs
+import StrongKDesign.RandomEdge.ExpanderStatement
+import StrongKDesign.RandomEdge.MatchedLog.ConstStatement
+import StrongKDesign.RandomEdge.WeakStatement
+import Misc.StrongKDesign.RandomEdge.MatchedLog.ConstStatement
+
+/-!
+# Matched strong additive reduction from `k` to `2` with an additive `log n`: statements: superseded part
+
+Declarations moved from `Designs/Lift/StrongKDesign/RandomEdge/MatchedLog/Statement.lean`; what the main line still uses is there.
+
+## Main declarations
+
+* `RandomEdgeMatchedDegAny`: on graphs of maximum degree at most `D`, every `T ≥ C T₂` suffices, with a constant `C`
+  that depends on `q`, `k` and `D` only.
+* `RandomEdgeMatchedDegAnyConst`
+-/
+
+noncomputable section
+
+namespace StrongKDesign
+
+open StrongDesign
+
+/-- **Matched reduction at any bounded degree.** For maximum degree at most `D` and `θ ≤ 1/4`: if `T₂` uniformly
+random edges of `G` have strong 2-error at most `θ`, then `T ≥ C T₂` of them have strong `k`-error at most `θ`, with
+`C` depending on `q`, `k` and `D` only. -/
+def RandomEdgeMatchedDegAny : Prop :=
+  ∀ (q k D : ℕ), 2 ≤ q → 3 ≤ k → ∃ C : ℝ, 0 < C ∧
+    ∀ (n : ℕ) (θ : ℝ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (T₂ T : ℕ),
+      2 ≤ n → 0 < θ → θ ≤ 1 / 4 → G.Connected → MaxDegLe G D →
+      SErrLe (iidLawW n q (reW G) T₂) 2 θ → C * (T₂ : ℝ) ≤ T →
+      SErrLe (iidLawW n q (reW G) T) k θ
+
+/-- `RandomEdgeMatchedDegAny` with the explicit constant `matchedDegC q k D`. -/
+def RandomEdgeMatchedDegAnyConst : Prop :=
+  ∀ (q k D : ℕ), 2 ≤ q → 3 ≤ k →
+    ∀ (n : ℕ) (θ : ℝ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (T₂ T : ℕ),
+      2 ≤ n → 0 < θ → θ ≤ 1 / 4 → G.Connected → MaxDegLe G D →
+      SErrLe (iidLawW n q (reW G) T₂) 2 θ → matchedDegC q k D * (T₂ : ℝ) ≤ T →
+      SErrLe (iidLawW n q (reW G) T) k θ
+
+end StrongKDesign
+
+end

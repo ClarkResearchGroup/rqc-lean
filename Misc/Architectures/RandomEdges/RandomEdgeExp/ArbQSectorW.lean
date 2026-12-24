@@ -2,6 +2,8 @@ import Misc.StrongKDesign.RandomEdge.Annealed.QSector
 import Misc.StrongKDesign.RandomEdge.Exp.ArbWeightW
 import Misc.StrongKDesign.RandomEdge.Exp.Const
 import Misc.StrongKDesign.RandomEdge.Exp.Static
+import Misc.StrongKDesign.Graph.ExpanderSingleLogConst
+import Misc.StrongKDesign.Graph.ExpanderSingleLogStatement
 
 /-!
 # The `Q` sectors on every system size, along the virtual order of `G`

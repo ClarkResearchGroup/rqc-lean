@@ -4,6 +4,8 @@ import Misc.Architectures.AllToAll.Annealed.MiddleFree
 import Misc.Architectures.AllToAll.Annealed.MixSandwich
 import Misc.StrongKDesign.RandomEdge.Annealed.IidInterval
 import StrongKDesign.Middle.PathGapPos
+import Misc.StrongKDesign.LadderStatement
+import Misc.StrongKDesign.RandomEdge.Annealed.Const
 
 /-!
 # Strong `k`-designs from all-to-all random circuits, annealed constants: the headline

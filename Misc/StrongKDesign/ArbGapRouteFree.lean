@@ -3,6 +3,13 @@ import Misc.StrongKDesign.ArbGapFree
 import Misc.StrongKDesign.Rows.Proof
 import StrongKDesign.MiddleArbRoute
 import StrongKDesign.Middle.PathGapPos
+import Misc.StrongKDesign.ArbStatement
+import Misc.StrongKDesign.LadderStatement
+import Misc.StrongKDesign.MiddleArbRoute
+import Misc.StrongKDesign.MiddleArbRouteStatement
+import Misc.StrongKDesign.NoOS
+import Misc.StrongKDesign.RandomEdge.Annealed.Const
+import Misc.StrongKDesign.Rows.Statement
 
 /-!
 # Strong `k`-designs on arbitrary architectures in terms of the path gap, routed middle count

@@ -1,5 +1,9 @@
-import StrongKDesign.Graph.Expander.Sweep
-import Architectures.Expander.ExpanderLogStatement
+import StrongKDesign.Graph.Expander.Coloring
+import StrongKDesign.Hyp
+import StrongKDesign.Rows.Statement
+import StrongKDesign.Middle.PathGap
+import StrongDesign.ExpanderDefs
+import Mathlib
 
 /-!
 # Shared definitions for cutting an expander into a tree of tiles

@@ -1,6 +1,7 @@
 import Misc.Architectures.Expander.RandomEdgeExp.Middle
 import Misc.Architectures.RandomEdges.RandomEdgeExp.ArbQSectorW
 import Misc.StrongKDesign.RandomEdge.Exp.ArbLevelsW
+import Misc.StrongKDesign.Graph.ExpanderSingleLogStatement
 
 /-!
 # The middle theorem for random edges on every system size
