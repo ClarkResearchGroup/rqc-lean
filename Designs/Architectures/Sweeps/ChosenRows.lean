@@ -209,10 +209,10 @@ theorem chosenRow_logs {k n : ℕ} {ε : ℝ} (hk : 2 ≤ k) (hn : 2 ≤ n) (hε
 
 /-- **`ChosenRowTree` holds.** -/
 theorem chosenRowTree : ChosenRowTree := by
-  intro q Δ γ hq hγ
-  obtain ⟨C, hC, H'⟩ := chosenDesign q Δ γ hq hγ
-  refine ⟨2 * C, by positivity, fun k n H G _ r hk hn hgap hconn hdeg hr ε hε hε1 => ?_⟩
-  obtain ⟨L, R, S, hS, hadj, hR, herr⟩ := H' k n G hk hn hgap hconn hdeg ε hε hε1
+  intro q Δ hq
+  obtain ⟨C, hC, H'⟩ := chosenDesign q Δ hq
+  refine ⟨2 * C, by positivity, fun k n H G _ r hk hn hconn hdeg hr ε hε hε1 => ?_⟩
+  obtain ⟨L, R, S, hS, hadj, hR, herr⟩ := H' k n G hk hn hconn hdeg ε hε hε1
   refine ⟨L, R, S, hS, hadj, hR.trans ?_, herr⟩
   have hd : (G.diam : ℝ) ≤ 2 * H := by exact_mod_cast diam_le_two_mul hconn r hr
   have h1 := (chosenRow_logs hk hn hε hε1).1
@@ -221,15 +221,15 @@ theorem chosenRowTree : ChosenRowTree := by
 
 /-- **`ChosenRowExpander` holds.** -/
 theorem chosenRowExpander : ChosenRowExpander := by
-  intro q Δ γ h hq hγ hh
-  obtain ⟨C, hC, H'⟩ := chosenDesign q Δ γ hq hγ
+  intro q Δ h hq hh
+  obtain ⟨C, hC, H'⟩ := chosenDesign q Δ hq
   set c : ℝ := 3 + 2 / Real.log (1 + h / (max Δ 1 : ℕ)) with hc
   have hΔ1 : 1 ≤ max Δ 1 := le_max_right _ _
   have hΔ0 : (0 : ℝ) < (max Δ 1 : ℕ) := by exact_mod_cast hΔ1
   have hl : 0 < Real.log (1 + h / (max Δ 1 : ℕ)) := Real.log_pos (by have := div_pos hh hΔ0; linarith)
   have hc0 : 0 < c := by positivity
-  refine ⟨C * c, mul_pos hC hc0, fun k n G _ hk hn hgap hconn hdeg hexp ε hε hε1 => ?_⟩
-  obtain ⟨L, R, S, hS, hadj, hR, herr⟩ := H' k n G hk hn hgap hconn hdeg ε hε hε1
+  refine ⟨C * c, mul_pos hC hc0, fun k n G _ hk hn hconn hdeg hexp ε hε hε1 => ?_⟩
+  obtain ⟨L, R, S, hS, hadj, hR, herr⟩ := H' k n G hk hn hconn hdeg ε hε hε1
   refine ⟨L, R, S, hS, hadj, hR.trans ?_, herr⟩
   have hd := diam_le_of_expansion hn hΔ1 hh hconn (fun v => (hdeg v).trans (le_max_left _ _)) hexp
   obtain ⟨h1, h2⟩ := chosenRow_logs hk hn hε hε1
@@ -244,11 +244,11 @@ theorem chosenRowExpander : ChosenRowExpander := by
 /-- **`ChosenRowComplete` holds**: the schedule uses the edges of the balanced binary tree. -/
 theorem chosenRowComplete : ChosenRowComplete := by
   classical
-  intro q γ hq hγ
-  obtain ⟨C, hC, H'⟩ := chosenRowTree q 3 γ hq hγ
-  refine ⟨3 * C, by positivity, fun k n hk hn hgap ε hε hε1 => ?_⟩
+  intro q hq
+  obtain ⟨C, hC, H'⟩ := chosenRowTree q 3 hq
+  refine ⟨3 * C, by positivity, fun k n hk hn ε hε hε1 => ?_⟩
   have hn0 : 0 < n := by omega
-  obtain ⟨L, R, S, hS, -, hR, herr⟩ := H' k n (Nat.log 2 n) (heapGraph n) ⟨0, hn0⟩ hk hn hgap
+  obtain ⟨L, R, S, hS, -, hR, herr⟩ := H' k n (Nat.log 2 n) (heapGraph n) ⟨0, hn0⟩ hk hn
     (heapGraph_connected hn0) (fun v => heapGraph_degree v) (heapGraph_dist hn0) ε hε hε1
   refine ⟨L, R, S, hS, hR.trans ?_, herr⟩
   obtain ⟨-, h2⟩ := chosenRow_logs hk hn hε hε1
@@ -288,7 +288,7 @@ theorem chosenRow_fixedK {k n : ℕ} {ε : ℝ} (hk : 2 ≤ k) (hn : 2 ≤ n) (h
 /-- **`ChosenRowTreeFixedK` holds.** -/
 theorem chosenRowTreeFixedK : ChosenRowTreeFixedK := by
   intro q Δ k hq hk
-  obtain ⟨C, hC, H'⟩ := chosenRowTree q Δ (pathGap q k) hq (pathGap_pos hq (by omega))
+  obtain ⟨C, hC, H'⟩ := chosenRowTree q Δ hq
   have hk2 : (2 : ℝ) ≤ k := by exact_mod_cast hk
   set K : ℝ := k * (1 + 2 * Real.log (2 * k)) with hK
   have hK1 : 1 ≤ K := by
@@ -296,7 +296,7 @@ theorem chosenRowTreeFixedK : ChosenRowTreeFixedK := by
     exact one_le_mul_of_one_le_of_one_le (by linarith) (by linarith)
   refine ⟨C * K, mul_pos hC (by linarith), fun n H G _ r hn hconn hdeg hr ε hε hε1 => ?_⟩
   obtain ⟨L, R, S, hS, hadj, hR, herr⟩ :=
-    H' k n H G r hk hn (pathGapGe_pathGap q k) hconn hdeg hr ε hε hε1
+    H' k n H G r hk hn hconn hdeg hr ε hε hε1
   refine ⟨L, R, S, hS, hadj, hR.trans ?_, herr⟩
   have h := (chosenRow_fixedK hk hn hε hε1).1
   refine (mul_le_mul_of_nonneg_left (show _ ≤ K * ((H : ℝ) + Real.log ((n : ℝ) / ε)) from ?_) hC.le).trans_eq
@@ -307,24 +307,24 @@ theorem chosenRowTreeFixedK : ChosenRowTreeFixedK := by
 /-- **`ChosenRowExpanderFixedK` holds.** -/
 theorem chosenRowExpanderFixedK : ChosenRowExpanderFixedK := by
   intro q Δ k h hq hk hh
-  obtain ⟨C, hC, H'⟩ := chosenRowExpander q Δ (pathGap q k) h hq (pathGap_pos hq (by omega)) hh
+  obtain ⟨C, hC, H'⟩ := chosenRowExpander q Δ h hq hh
   have hk2 : (2 : ℝ) ≤ k := by exact_mod_cast hk
   have hl : 0 ≤ Real.log (2 * k) := Real.log_nonneg (by linarith)
   refine ⟨C * (k * (1 + 2 * Real.log (2 * k))), by positivity,
     fun n G _ hn hconn hdeg hexp ε hε hε1 => ?_⟩
   obtain ⟨L, R, S, hS, hadj, hR, herr⟩ :=
-    H' k n G hk hn (pathGapGe_pathGap q k) hconn hdeg hexp ε hε hε1
+    H' k n G hk hn hconn hdeg hexp ε hε hε1
   refine ⟨L, R, S, hS, hadj, hR.trans ?_, herr⟩
   exact (mul_le_mul_of_nonneg_left (chosenRow_fixedK hk hn hε hε1).1 hC.le).trans_eq (by ring)
 
 /-- **`ChosenRowCompleteFixedK` holds.** -/
 theorem chosenRowCompleteFixedK : ChosenRowCompleteFixedK := by
   intro q k hq hk
-  obtain ⟨C, hC, H'⟩ := chosenRowComplete q (pathGap q k) hq (pathGap_pos hq (by omega))
+  obtain ⟨C, hC, H'⟩ := chosenRowComplete q hq
   have hk2 : (2 : ℝ) ≤ k := by exact_mod_cast hk
   have hl : 0 ≤ Real.log (2 * k) := Real.log_nonneg (by linarith)
   refine ⟨C * (k * (1 + 2 * Real.log (2 * k))), by positivity, fun n hn ε hε hε1 => ?_⟩
-  obtain ⟨L, R, S, hS, hR, herr⟩ := H' k n hk hn (pathGapGe_pathGap q k) ε hε hε1
+  obtain ⟨L, R, S, hS, hR, herr⟩ := H' k n hk hn ε hε hε1
   refine ⟨L, R, S, hS, hR.trans ?_, herr⟩
   exact (mul_le_mul_of_nonneg_left (chosenRow_fixedK hk hn hε hε1).1 hC.le).trans_eq (by ring)
 

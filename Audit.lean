@@ -655,6 +655,33 @@ carry a `#print axioms` line in its own file, plus the PcgLean headline theorems
 #print axioms PathGap.traceCriterion_five
 #print axioms PathGap.casimirSectorBound_of_four_le
 #print axioms PathGap.casimirSectorBound_three
+-- PathGap/Qubit: `q = 2`, orders two and three; the lower bound `1/2` at three sites and order at least four
+#print axioms PathGap.qubitBrickwork_low
+#print axioms PathGap.qubitGap_low
+#print axioms PathGap.pathGap_two_low
+#print axioms PathGap.half_le_of_brickworkBound_three
+-- PathGap/Qubit: `q = 2`, every order `t ≥ 2`, at least 16 sites
+#print axioms PathGap.Qubit.opSystem_cliffordBound
+#print axioms PathGap.Qubit.haarBound_of_layerForm
+#print axioms PathGap.Qubit.labelCertificate_large
+#print axioms PathGap.Qubit.qubitBrickworkLargeTheorem
+#print axioms PathGap.Qubit.qubitGapLargeTheorem
+-- PathGap/Qubit: `q = 2`, every order `t ≥ 2` and every length `n ≥ 2`; first the shorter chains, by length
+#print axioms PathGap.Qubit.brickworkBound_three_half
+#print axioms PathGap.Qubit.pairDefect_ge
+#print axioms PathGap.Qubit.pairCertificate_four_252
+#print axioms PathGap.Qubit.pairCertificate_four_234
+#print axioms PathGap.Qubit.pairCertificate_five
+#print axioms PathGap.Qubit.pairCertificate_six
+#print axioms PathGap.Qubit.PauliSystem.haarBound_of_pairCertificate
+#print axioms PathGap.Qubit.haarBound_of_jointForm
+#print axioms PathGap.Qubit.brickworkBound_two_four
+#print axioms PathGap.Qubit.brickworkBound_two_seven
+#print axioms PathGap.Qubit.brickworkBound_two_eight
+#print axioms PathGap.Qubit.brickworkBound_two_mid
+#print axioms PathGap.Qubit.qubitBrickworkTheorem
+#print axioms PathGap.Qubit.qubitGapTheorem
+#print axioms PathGap.Qubit.qubitPathGapTheorem
 
 -- BrauerLevels/Levels (note §1; statements in BrauerLevels/Levels/Statement.lean)
 #print axioms BrauerLevels.jEqSpan
@@ -1354,9 +1381,10 @@ carry a `#print axioms` line in its own file, plus the PcgLean headline theorems
 #print axioms StrongKDesign.pathGapAt_of_parts
 #print axioms StrongKDesign.exists_pathGapGe_pos
 #print axioms StrongKDesign.pathGap_pos
--- the value of the path gap for `q ≥ 3` (StrongKDesign/Middle/PathGapValue.lean, from the library PathGap)
-#print axioms StrongKDesign.pathGap_eq_of_three_le
-#print axioms StrongKDesign.pathGapGe_of_three_le
+-- the value of the path gap (StrongKDesign/Middle/PathGapValue.lean, from the library PathGap)
+#print axioms StrongKDesign.pathGap_eq
+#print axioms StrongKDesign.pathGapGe_value
+#print axioms StrongKDesign.exists_pathGapGe
 #print axioms StrongKDesign.brickworkKDepthGapPos
 #print axioms StrongKDesign.brickworkKSweepsGapPos
 #print axioms StrongKDesign.completeKDesignLogGapPos

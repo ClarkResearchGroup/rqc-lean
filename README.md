@@ -41,7 +41,7 @@ For a connected graph G on n sites, further strong 2-design counts are in `Stron
 
 A strong k-design is indistinguishable from Haar by any adaptive experiment with k queries, each to U, Uᵀ, U† or Ū. The circuit is cut into k − 1 blocks that are strong 2-designs, separated by k − 2 middle blocks, so a k-design costs about k times a 2-design plus the middle blocks.
 
-Counts are for fixed q, k and ε unless ε appears. In the table below, outside the random-edge rows, the constants are explicit functions of q, k and `pathGap q k`, the spectral gap of the k-copy Hamiltonian on a path, uniform in its length. For q ≥ 3 and k ≥ 2 it is exactly (q−1)²/(q²+1) (`pathGap_eq_of_three_le`). For qubits it is proved to be positive (`pathGap_pos`, all q ≥ 2 and k ≥ 1), without a numerical lower bound. The theorems named here take its positivity as a hypothesis, except the first five random-edge rows, `randomEdgeMatchedLogLog` and `randomEdgeMatchedErrDivN`, which do not need it; versions without that hypothesis are named `<name>Pos` (`Designs/Architectures/PathGapFree.lean`), and `sweepExpanderK` does not need it.
+Counts are for fixed q, k and ε unless ε appears. In the table below, outside the random-edge rows, the constants are explicit functions of q, k and `pathGap q k`, the spectral gap of the k-copy Hamiltonian on a path, uniform in its length. For q ≥ 2 and k ≥ 2 it is exactly (q−1)²/(q²+1), which is 1/5 for qubits (`pathGap_eq`). The theorems named here take its positivity as a hypothesis, except the first five random-edge rows, `randomEdgeMatchedLogLog` and `randomEdgeMatchedErrDivN`, which do not need it; versions without that hypothesis are named `<name>Pos` (`Designs/Architectures/PathGapFree.lean`), and `sweepExpanderK` does not need it.
 
 | Circuit | Strong k-design after | Lean (`StrongKDesign`) |
 |---|---|---|
@@ -59,28 +59,28 @@ Counts are for fixed q, k and ε unless ε appears. In the table below, outside 
 | Some circuit on the complete graph | depth O(log n) | `completeKDesignLogGap` |
 | Any circuit cut into connected blocks | (k − 1) R₂ + O(log² n) blocks, R₂ the 2-design count | `arbWindowsKGapP` |
 
-The constants of the random-edge rows depend on q and k (and D where shown). Except for `randomEdgeMatchedLogLog`, whose constant is only shown to exist, each theorem has a version with the suffix `Const` whose constant is an explicit function of q, k (and D) and `pathGap q k`, for example `randomEdgeC q k` in `randomEdgeExpansionConst`; it grows doubly exponentially in k², and for q = 2 `pathGap q k` is known to be positive but has no proved numerical lower bound. The other random-edge rows follow from `randomEdgeMatchedLog` and a 2-design count; older versions are in `Misc/`. The constants of the "large n" counts are so large that the other count is smaller at any realistic size.
+The constants of the random-edge rows depend on q and k (and D where shown). Except for `randomEdgeMatchedLogLog`, whose constant is only shown to exist, each theorem has a version with the suffix `Const` whose constant is an explicit function of q, k (and D) and `pathGap q k`, for example `randomEdgeC q k` in `randomEdgeExpansionConst`; it grows doubly exponentially in k². The other random-edge rows follow from `randomEdgeMatchedLog` and a 2-design count; older versions are in `Misc/`. The constants of the "large n" counts are so large that the other count is smaller at any realistic size.
 
 ### Total cost k log(2k)
 
-The circuits of this subsection are not cut into k − 1 blocks. They have two halves, each a 2-design seed followed by a middle part (`cascadeLift`), so the 2-design cost enters twice, whatever k is. In the theorems, γ > 0 is a lower bound on the path gap for orders up to k (`PathGapGe q k γ`; for q ≥ 3, γ = (q−1)²/(q²+1) works for every k, `pathGapGe_of_three_le`), and A = k log(2k) log(2nk/ε). The constants C are shown to exist and do not depend on k, n, ε or the graph. Versions for one fixed k without the path-gap hypothesis, with C depending on k, are named `…FixedK` or `…Gap`. A fixed sweep B fires every edge of a connected graph G once, in at most χ layers of disjoint gates (`LayeredSweep`); the circuit repeats B, and counts are repetitions of B.
+The circuits of this subsection are not cut into k − 1 blocks. They have two halves, each a 2-design seed followed by a middle part (`cascadeLift`), so the 2-design cost enters twice, whatever k is. Here A = k log(2k) log(2nk/ε). The constants C are shown to exist and do not depend on k, n, ε or the graph; they do not depend on k because the path gap does not (`pathGap_eq`). Versions for one fixed k, with C depending on k and simpler counts, are named `…FixedK`. A fixed sweep B fires every edge of a connected graph G once, in at most χ layers of disjoint gates (`LayeredSweep`); the circuit repeats B, and counts are repetitions of B.
 
 | Circuit | Strong k-design after | C depends on | Lean (`StrongKDesign`) |
 |---|---|---|---|
-| Fixed sweep, maximum degree Δ | C (min(W_G, Φ) + A), Φ = diam G if Δ ≤ q² + 1 and D^α n^(1−α) above (notation of the 2-design table) | q, Δ, χ, γ | `periodicDesign` |
-| – the same, from W_G alone | (256/3) W_G + C A | q, Δ, γ | `periodicProfileDesign` |
-| – Δ ≤ q² + 1 | C (diam G + A) | q, Δ, χ, γ | `rowDiam` |
-| – paths and cycles | C (n + A) | q, χ, γ | `rowPathCycle` |
-| – every site within distance H of one site, Δ ≤ q² + 1 (trees of height H) | C (H + A) | q, Δ, χ, γ | `rowTree` |
-| – complete b-ary tree, 2 ≤ b ≤ q² | C A | q, b, χ, γ | `rowDaryTree` |
-| – edge expansion at least h > 0, maximum degree Δ | C A | q, Δ, γ, h | `rowExpander` |
-| D-dimensional brickwork on L^D sites | C (L + A) periods of 2D layers | q, D, γ | `rowGrid` |
-| A schedule on the edges of G chosen for G, k and ε, maximum degree Δ | depth C (diam G + k log(2nk/ε)) | q, Δ, γ | `Chosen.chosenDesign` |
-| – every site within distance H of one site (trees of height H) | depth C (H + k log(2nk/ε)) | q, Δ, γ | `Chosen.chosenRowTree` |
-| – edge expansion at least h > 0 | depth C k log(2nk/ε) | q, Δ, γ, h | `Chosen.chosenRowExpander` |
-| A schedule on the complete graph chosen for k and ε | depth C k log(2nk/ε) | q, γ | `Chosen.chosenRowComplete` |
-| Independent random maximum matchings of the complete graph | C A layers | q, γ | `matchingDesign` |
-| Any sweeps of a connected graph, given that R₂(ε') sweeps form a 2-design | 2⌈R₂(c ε⁴/k⁶)⌉ + C A sweeps | q, γ and the sweep parameter g | `sweepSharpDesign` |
+| Fixed sweep, maximum degree Δ | C (min(W_G, Φ) + A), Φ = diam G if Δ ≤ q² + 1 and D^α n^(1−α) above (notation of the 2-design table) | q, Δ, χ | `periodicDesign` |
+| – the same, from W_G alone | (256/3) W_G + C A | q, Δ | `periodicProfileDesign` |
+| – Δ ≤ q² + 1 | C (diam G + A) | q, Δ, χ | `rowDiam` |
+| – paths and cycles | C (n + A) | q, χ | `rowPathCycle` |
+| – every site within distance H of one site, Δ ≤ q² + 1 (trees of height H) | C (H + A) | q, Δ, χ | `rowTree` |
+| – complete b-ary tree, 2 ≤ b ≤ q² | C A | q, b, χ | `rowDaryTree` |
+| – edge expansion at least h > 0, maximum degree Δ | C A | q, Δ, h | `rowExpander` |
+| D-dimensional brickwork on L^D sites | C (L + A) periods of 2D layers | q, D | `rowGrid` |
+| A schedule on the edges of G chosen for G, k and ε, maximum degree Δ | depth C (diam G + k log(2nk/ε)) | q, Δ | `Chosen.chosenDesign` |
+| – every site within distance H of one site (trees of height H) | depth C (H + k log(2nk/ε)) | q, Δ | `Chosen.chosenRowTree` |
+| – edge expansion at least h > 0 | depth C k log(2nk/ε) | q, Δ, h | `Chosen.chosenRowExpander` |
+| A schedule on the complete graph chosen for k and ε | depth C k log(2nk/ε) | q | `Chosen.chosenRowComplete` |
+| Independent random maximum matchings of the complete graph | C A layers | q | `matchingDesign` |
+| Any sweeps of a connected graph, given that R₂(ε') sweeps form a 2-design | 2⌈R₂(c ε⁴/k⁶)⌉ + C A sweeps | q and the sweep parameter g | `sweepSharpDesign` |
 
 Lower bounds:
 - A schedule of gates fixed in advance that is a weak k-design with error ε < 1, with k ≤ q^n and q^(−nk) ≤ (1 − ε)⁴, needs depth at least k log q / ((q⁴ − 1) log(2k)) (`OrderLower.orderDepthLower`).
@@ -92,16 +92,17 @@ Lower bounds:
 
 **The same for random edges** (`relRandomEdge`, `relRandomEdgeAdaptive`). If each gate acts on a random pair of sites, drawn independently from one fixed distribution, and every cut of the sites has probability at least c of being crossed by a gate, then for ε ≤ 1 (C(q, k)/c) log(n/ε) gates give relative error ε and the same adaptive bound. For uniformly random edges of a connected graph with E edges and edge connectivity m, c = m/E. The constant is again existential.
 
-**Repeated sweeps, with explicit dependence on k** (`IntervalProj.weakRelSweep`). For a fixed sweep of a connected graph of any maximum degree Δ, C (k L log(1 + n/L) + log(1/ε)) repetitions give a weak k-design with relative error ε, where L = log(2k) and C = C(q, Δ, χ, γ) does not depend on k (γ and χ as in the previous subsection).
+**Repeated sweeps, with explicit dependence on k** (`IntervalProj.weakRelSweep`). For a fixed sweep of a connected graph of any maximum degree Δ, C (k L log(1 + n/L) + log(1/ε)) repetitions give a weak k-design with relative error ε, where L = log(2k) and C = C(q, Δ, χ) does not depend on k (χ as in the previous subsection).
 
 Depth of order log n is necessary (`weakDepthNecessary`). Earlier theorems for the additive weak error, with the same order in n and ε and constants that are explicit functions of q, k and `pathGap q k`, are in `Misc/` (`weakBrickworkSweepsLogGap`, `weakRandomEdgeCutGap`).
 
 ## Exact spectral gap of 1D random circuits
-Take n qudits of dimension q ≥ 3 on a line, with Haar-random gates on neighbouring pairs. The spectral gap of the t-th moment operator is computed exactly, for every n ≥ 2 and every t ≥ 2. It does not depend on t:
-- **Brickwork circuit** (`PathGap.brickworkTheorem`). The moment operator of one period (the odd layer, then the even layer) minus that of a global Haar unitary has operator norm exactly (2q/(q²+1)) cos(π/n).
-- **Path Hamiltonian** (`PathGap.gapTheorem`, `PathGap.pathGapTheorem`). The sum over neighbouring pairs of 1 minus the moment operator of a gate on that pair has gap exactly 1 − (2q/(q²+1)) cos(π/n). The largest constant that works for all n is (q−1)²/(q²+1).
+Take n qudits of dimension q ≥ 2 on a line, with Haar-random gates on neighbouring pairs. The spectral gap of the t-th moment operator is computed exactly, for every n ≥ 2 and every t ≥ 2. Except for three qubits it does not depend on t:
+- **Brickwork circuit** (`PathGap.brickworkTheorem`, `PathGap.Qubit.qubitBrickworkTheorem`). The moment operator of one period (the odd layer, then the even layer) minus that of a global Haar unitary has operator norm exactly (2q/(q²+1)) cos(π/n).
+- **Path Hamiltonian** (`PathGap.gapTheorem`, `PathGap.pathGapTheorem`, `PathGap.Qubit.qubitGapTheorem`, `PathGap.Qubit.qubitPathGapTheorem`). The sum over neighbouring pairs of 1 minus the moment operator of a gate on that pair has gap exactly 1 − (2q/(q²+1)) cos(π/n). The largest constant that works for all n is (q−1)²/(q²+1).
+- **Exception.** For q = 2, n = 3 and t ≥ 4 the norm and the gap are both 1/2. The constant for all n is not affected.
 
-The statements and an outline of the proof are in [HigherMoment/PathGap/README.md](HigherMoment/PathGap/README.md). The proof does not cover qubits (q = 2).
+The result for qubits is that of arXiv:2609.40164 (Dong and Fan); the proof for q ≥ 3 extends its ideas. The statements and an outline of the proof are in [HigherMoment/PathGap/README.md](HigherMoment/PathGap/README.md).
 
 ## Moment operators
 

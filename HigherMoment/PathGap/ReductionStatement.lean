@@ -19,7 +19,7 @@ with all twirls.
 **Both assumptions are hypotheses of `ReductionTheorem`.** For `q ≥ 3` they are proved, with `t₀ = 4` for `q ≥ 4`
 (`L₀ = 8 q³ − 24`) and `t₀ = 6` for `q = 3` (`L₀ = 264`): `CasimirSectorBound` in `PathGap/Sector/SectorBound.lean`, and
 the three-site bound at order `t₀ − 1` in `PathGap/SmallOrder/`. `threeSiteTheorem` in `PathGap/Main.lean` combines
-them. For `q = 2` the conclusion fails numerically at `t = 4` (see `PathGap/Statement.lean`), so there the two
+them. For `q = 2` the conclusion fails at `t = 4` (see `PathGap/Statement.lean`), so there the two
 assumptions cannot both hold.
 -/
 

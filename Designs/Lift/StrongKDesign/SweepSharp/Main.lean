@@ -1,3 +1,4 @@
+import StrongKDesign.Middle.PathGapValue
 import StrongKDesign.SweepSharp.Statement
 import StrongKDesign.SweepSharp.MainWiring
 import StrongKDesign.SweepSharp.Ordinary
@@ -139,10 +140,11 @@ theorem middleSweepSharp_ge (q g : ℕ) (γ : ℝ) (hq : 2 ≤ q) (hg : 1 ≤ g)
 
 /-- **Middle theorem for consecutive sweeps with cost `k log(2k) log(2nk/θ)`.** -/
 theorem middleSweepSharp : MiddleSweepSharp := by
-  intro q g γ hq hg hγ
+  intro q g hq hg
+  obtain ⟨γ, hγ, hgap⟩ := exists_pathGapGe hq
   obtain ⟨C, hC, H⟩ := middleSweepSharp_ge q g γ hq hg hγ
-  refine ⟨C, hC, fun k n θ G hk hn hθ hθ2 hconn hgap => ?_⟩
-  obtain ⟨N, η, hN, hη, hlog, h⟩ := H k n θ G hk hn hθ hθ2 hconn hgap
+  refine ⟨C, hC, fun k n θ G hk hn hθ hθ2 hconn => ?_⟩
+  obtain ⟨N, η, hN, hη, hlog, h⟩ := H k n θ G hk hn hθ hθ2 hconn (hgap k)
   exact ⟨N, η, hN, hη, hlog, h N le_rfl⟩
 
 end StrongKDesign

@@ -3,8 +3,6 @@ import StrongKDesign.Matching.HeadlineStatement
 import StrongKDesign.Matching.Main
 import StrongKDesign.Matching.LawSpace
 import StrongKDesign.Cascade.Proof
-import StrongKDesign.Middle.PathGapSanity
-import StrongKDesign.Middle.PathGapPos
 
 /-!
 # Strong `k`-designs from independent random matchings
@@ -17,7 +15,7 @@ two-block lift (`sErrLe_of_measure`) joins them.
 ## Main results
 
 * **`matchingDesign : MatchingDesign`**: strong error `ε` for `T ≥ C k log(2k) log(2nk/ε)` layers;
-* `matchingDesignGap : MatchingDesignGap`: the same without a gap hypothesis, `C` depending on `q` and `k`.
+* `matchingDesignGap : MatchingDesignGap`: the same, with a constant `C` that may depend on `k`.
 -/
 
 open Matrix MeasureTheory
@@ -38,12 +36,12 @@ theorem sErrLe_matchLaw_of_aFwdLe {n q k T₁ T₂ : ℕ} {θ : ℝ} (h₁ : AFw
 
 /-- **Strong `k`-designs from independent random matchings** in depth `O(k log(2k) log(nk/ε))`. -/
 theorem matchingDesign : MatchingDesign := by
-  intro q γ hq hγ
-  obtain ⟨Cm, hCm, Hm⟩ := middleMatching q γ hq hγ
+  intro q hq
+  obtain ⟨Cm, hCm, Hm⟩ := middleMatching q hq
   obtain ⟨Cs, hCs, Hs⟩ := matchingSeed q hq
   set C : ℝ := 2 * (Cs * (1 + Cm) + 5 * Cm) * 5 + 2 * Cs * (1 + Cm) * 5 + 5 with hC
   have hC0 : 0 < C := by positivity
-  refine ⟨C, hC0, fun k n ε hk hn hε hε1 hgap T hT => ?_⟩
+  refine ⟨C, hC0, fun k n ε hk hn hε hε1 T hT => ?_⟩
   have hk' : (2 : ℝ) ≤ k := by exact_mod_cast hk
   have hn' : (2 : ℝ) ≤ n := by exact_mod_cast hn
   have h2k1 : (0 : ℝ) < 2 * k + 1 := by positivity
@@ -54,7 +52,7 @@ theorem matchingDesign : MatchingDesign := by
     have h1 : ε ^ 2 ≤ 1 := pow_le_one₀ hε.le hε1
     have h2 : (1 : ℝ) ≤ (2 * k + 1) ^ 2 := one_le_pow₀ (by linarith)
     linarith
-  obtain ⟨N, η, hN, hη, hlogη, hmid⟩ := Hm k n θ hk hn hθ hθ2 hgap
+  obtain ⟨N, η, hN, hη, hlogη, hmid⟩ := Hm k n θ hk hn hθ hθ2
   set Λ := Real.log (2 * n * k / θ) with hΛ
   set Λε := Real.log (2 * n * k / ε) with hΛε
   set L := Real.log (2 * k) with hL
@@ -159,11 +157,11 @@ theorem matchingDesign : MatchingDesign := by
     ring
   rwa [hs] at h
 
-/-- **Strong `k`-designs from independent random matchings** without a gap hypothesis, `C` depending on `q` and `k`. -/
+/-- **Strong `k`-designs from independent random matchings**, with a constant `C` that may depend on `k`. -/
 theorem matchingDesignGap : MatchingDesignGap := by
   intro q k hq hk
-  obtain ⟨C, hC, H⟩ := matchingDesign q (pathGap q k) hq (pathGap_pos hq (by omega))
-  exact ⟨C, hC, fun n ε hn hε hε1 T hT => H k n ε hk hn hε hε1 (pathGapGe_pathGap q k) T hT⟩
+  obtain ⟨C, hC, H⟩ := matchingDesign q hq
+  exact ⟨C, hC, fun n ε hn hε hε1 T hT => H k n ε hk hn hε hε1 T hT⟩
 
 end StrongKDesign
 

@@ -91,10 +91,10 @@ theorem fixedK_bound {k n : ℕ} {ε C X : ℝ} (hk : 2 ≤ k) (hn : 2 ≤ n) (h
 
 /-- **`RowDiam` holds.** -/
 theorem rowDiam : RowDiam := by
-  intro q Δ χ γ hq hΔ hγ
-  obtain ⟨C, hC, H⟩ := periodicDesign q Δ χ γ hq hγ
-  refine ⟨C, hC, fun k n ε G _ B₀ R M S hk hn hε hε1 hconn hdeg hB hgap hS hR => ?_⟩
-  refine H k n ε G B₀ R M S hk hn hε hε1 hconn hdeg hB hgap hS (le_trans ?_ hR)
+  intro q Δ χ hq hΔ
+  obtain ⟨C, hC, H⟩ := periodicDesign q Δ χ hq
+  refine ⟨C, hC, fun k n ε G _ B₀ R M S hk hn hε hε1 hconn hdeg hB hS hR => ?_⟩
+  refine H k n ε G B₀ R M S hk hn hε hε1 hconn hdeg hB hS (le_trans ?_ hR)
   rw [rowA, sweepPhi, ite_eq_left hΔ]
   refine mul_le_mul_of_nonneg_left (add_le_add_left (min_le_right _ _) _) hC.le
 
@@ -109,11 +109,11 @@ theorem diam_le_card {n : ℕ} {G : SimpleGraph (Fin n)} (hn : 0 < n) (hconn : G
 
 /-- **`RowPathCycle` holds.** -/
 theorem rowPathCycle : RowPathCycle := by
-  intro q χ γ hq hγ
+  intro q χ hq
   have h4 : 4 ≤ q ^ 2 := by nlinarith
-  obtain ⟨C, hC, H⟩ := rowDiam q 2 χ γ hq (by omega) hγ
-  refine ⟨C, hC, fun k n ε G _ B₀ R M S hk hn hε hε1 hconn hdeg hB hgap hS hR => ?_⟩
-  refine H k n ε G B₀ R M S hk hn hε hε1 hconn hdeg hB hgap hS (le_trans ?_ hR)
+  obtain ⟨C, hC, H⟩ := rowDiam q 2 χ hq (by omega)
+  refine ⟨C, hC, fun k n ε G _ B₀ R M S hk hn hε hε1 hconn hdeg hB hS hR => ?_⟩
+  refine H k n ε G B₀ R M S hk hn hε hε1 hconn hdeg hB hS (le_trans ?_ hR)
   have h : (G.diam : ℝ) ≤ n := by exact_mod_cast diam_le_card (by omega) hconn
   exact mul_le_mul_of_nonneg_left (add_le_add_left h _) hC.le
 
@@ -132,10 +132,10 @@ theorem diam_le_two_mul {n H : ℕ} {G : SimpleGraph (Fin n)} (hconn : G.Connect
 
 /-- **`RowTree` holds.** -/
 theorem rowTree : RowTree := by
-  intro q Δ χ γ hq hΔ hγ
-  obtain ⟨C, hC, H'⟩ := rowDiam q Δ χ γ hq hΔ hγ
-  refine ⟨2 * C, by linarith, fun k n H ε G _ r B₀ R M S hk hn hε hε1 hconn hdeg hr hB hgap hS hR => ?_⟩
-  refine H' k n ε G B₀ R M S hk hn hε hε1 hconn hdeg hB hgap hS (le_trans ?_ hR)
+  intro q Δ χ hq hΔ
+  obtain ⟨C, hC, H'⟩ := rowDiam q Δ χ hq hΔ
+  refine ⟨2 * C, by linarith, fun k n H ε G _ r B₀ R M S hk hn hε hε1 hconn hdeg hr hB hS hR => ?_⟩
+  refine H' k n ε G B₀ R M S hk hn hε hε1 hconn hdeg hB hS (le_trans ?_ hR)
   have h : (G.diam : ℝ) ≤ 2 * H := by exact_mod_cast diam_le_two_mul hconn r hr
   have hA := log_le_rowA hk hn hε hε1
   have hA0 : 0 ≤ rowA k n ε := by linarith [hA.1, hA.2.1]
@@ -220,11 +220,11 @@ end Dary
 /-- **`RowDaryTree` holds.** -/
 theorem rowDaryTree : RowDaryTree := by
   classical
-  intro q b χ γ hq hb hbq hγ
-  obtain ⟨C, hC, H'⟩ := rowTree q (b + 1) χ γ hq (by omega) hγ
-  refine ⟨5 * C, by linarith, fun k n H ε root par ht B₀ R M S T hk hn hε hε1 hB hgap hS hR => ?_⟩
+  intro q b χ hq hb hbq
+  obtain ⟨C, hC, H'⟩ := rowTree q (b + 1) χ hq (by omega)
+  refine ⟨5 * C, by linarith, fun k n H ε root par ht B₀ R M S T hk hn hε hε1 hB hS hR => ?_⟩
   refine H' k n H ε (daryGraph root par) root B₀ R M S hk hn hε hε1 (daryGraph_connected T)
-    (fun v => daryGraph_degree T v) (daryGraph_dist T) hB hgap hS (le_trans ?_ hR)
+    (fun v => daryGraph_degree T v) (daryGraph_dist T) hB hS (le_trans ?_ hR)
   obtain ⟨hA, -, hln⟩ := log_le_rowA hk hn hε hε1
   have hH := dary_height_le T hb
   have h2 : (H : ℝ) * (1 / 2) ≤ H * Real.log 2 :=
@@ -332,12 +332,12 @@ theorem rowExpanderW : RowExpanderW := by
 
 /-- **`RowExpander` holds.** -/
 theorem rowExpander : RowExpander := by
-  intro q Δ γ h hq hγ hh
-  obtain ⟨C, hC, H⟩ := periodicProfileDesign q Δ γ hq hγ
+  intro q Δ h hq hh
+  obtain ⟨C, hC, H⟩ := periodicProfileDesign q Δ hq
   set c : ℝ := 256 / 3 * (2 * (2 * Δ + 1) / h) with hc
   have hc0 : 0 ≤ c := by positivity
-  refine ⟨c + C, by linarith, fun k n χ ε G _ B₀ R M S hk hn hε hε1 hconn hdeg hexp hB hgap hS hR => ?_⟩
-  refine H k n χ ε G B₀ R M S hk hn hε hε1 hconn hdeg hB hgap hS (le_trans ?_ hR)
+  refine ⟨c + C, by linarith, fun k n χ ε G _ B₀ R M S hk hn hε hε1 hconn hdeg hexp hB hS hR => ?_⟩
+  refine H k n χ ε G B₀ R M S hk hn hε hε1 hconn hdeg hB hS (le_trans ?_ hR)
   have : Nontrivial (Fin n) := Fin.nontrivial_iff_two_le.2 hn
   have hΔ : 1 ≤ Δ := by
     have h1 := hconn.preconnected.degree_pos_of_nontrivial ⟨0, by omega⟩
@@ -366,11 +366,11 @@ theorem rowExpander : RowExpander := by
 
 /-- **`RowGrid` holds.** -/
 theorem rowGrid : RowGrid := by
-  intro q D γ hq hD hγ
-  obtain ⟨C, A, hC, hA, H⟩ := sweepSharpDesignPoly q (4 * D - 2) γ hq (by omega) hγ
+  intro q D hq hD
+  obtain ⟨C, A, hC, hA, H⟩ := sweepSharpDesignPoly q (4 * D - 2) hq (by omega)
   set C' : ℝ := 156 * (D : ℝ) ^ 2 + 194 * (2 + A) + 1026 + C with hC'
   have hD2 : (0 : ℝ) ≤ 156 * (D : ℝ) ^ 2 := by positivity
-  refine ⟨C', by linarith, fun k L s M ε σ S hk hL hε hε1 hgap hσ hS hs => ?_⟩
+  refine ⟨C', by linarith, fun k L s M ε σ S hk hL hε hε1 hσ hS hs => ?_⟩
   have : NeZero q := ⟨by omega⟩
   have hn : 2 ≤ L ^ D := GridD.two_le_pow hD hL
   have hB := period_isGSweep hL hσ 0
@@ -390,7 +390,7 @@ theorem rowGrid : RowGrid := by
     ring
   have hln0 : 0 ≤ Real.log ((L ^ D : ℕ) : ℝ) := Real.log_natCast_nonneg _
   refine H k (L ^ D) ε (gateGraph (period L D σ 0)) (fun B => B = period L D σ 0)
-    (fun ε' => 78 * (D : ℝ) ^ 2 * L + 97 * Real.log ((L : ℝ) ^ (2 * D) / ε') + 512) s M S hk hn hε hε1 hB.1 hgap
+    (fun ε' => 78 * (D : ℝ) ^ 2 * L + 97 * Real.log ((L : ℝ) ^ (2 * D) / ε') + 512) s M S hk hn hε hε1 hB.1
     (fun B h => by rw [h]; exact graphSweep_gateGraph hB) ?_ ?_ ?_
   · intro ε'' h0' h1' R M' S' hS' hR
     refine brickworkDepth_k2 L D q (2 * D * R) M' σ S' ε'' hD hL hq h0' h1' hσ
@@ -433,18 +433,18 @@ theorem rowGrid : RowGrid := by
 /-- **`RowDiamFixedK` holds.** -/
 theorem rowDiamFixedK : RowDiamFixedK := by
   intro q Δ χ k hq hΔ hk
-  obtain ⟨C, hC, H⟩ := rowDiam q Δ χ (pathGap q k) hq hΔ (pathGap_pos hq (by omega))
+  obtain ⟨C, hC, H⟩ := rowDiam q Δ χ hq hΔ
   refine ⟨C * rowK k, mul_pos hC (by linarith [one_le_rowK hk]), fun n ε G _ B₀ R M S hn hε hε1 hconn hdeg hB hS hR =>
-    H k n ε G B₀ R M S hk hn hε hε1 hconn hdeg hB (pathGapGe_pathGap q k) hS (le_trans ?_ hR)⟩
+    H k n ε G B₀ R M S hk hn hε hε1 hconn hdeg hB hS (le_trans ?_ hR)⟩
   exact fixedK_bound hk hn hε hε1 hC.le (Nat.cast_nonneg _)
 
 /-- **`RowPathCycleFixedK` holds.** -/
 theorem rowPathCycleFixedK : RowPathCycleFixedK := by
   intro q χ k hq hk
-  obtain ⟨C, hC, H⟩ := rowPathCycle q χ (pathGap q k) hq (pathGap_pos hq (by omega))
+  obtain ⟨C, hC, H⟩ := rowPathCycle q χ hq
   have hK := one_le_rowK hk
   refine ⟨C * rowK k * 2, by positivity, fun n ε G _ B₀ R M S hn hε hε1 hconn hdeg hB hS hR =>
-    H k n ε G B₀ R M S hk hn hε hε1 hconn hdeg hB (pathGapGe_pathGap q k) hS (le_trans ?_ hR)⟩
+    H k n ε G B₀ R M S hk hn hε hε1 hconn hdeg hB hS (le_trans ?_ hR)⟩
   refine (fixedK_bound hk hn hε hε1 hC.le (Nat.cast_nonneg _)).trans ?_
   rw [mul_assoc (C * rowK k) 2]
   refine mul_le_mul_of_nonneg_left ?_ (by positivity)
@@ -458,38 +458,38 @@ theorem rowPathCycleFixedK : RowPathCycleFixedK := by
 /-- **`RowTreeFixedK` holds.** -/
 theorem rowTreeFixedK : RowTreeFixedK := by
   intro q Δ χ k hq hΔ hk
-  obtain ⟨C, hC, H'⟩ := rowTree q Δ χ (pathGap q k) hq hΔ (pathGap_pos hq (by omega))
+  obtain ⟨C, hC, H'⟩ := rowTree q Δ χ hq hΔ
   refine ⟨C * rowK k, mul_pos hC (by linarith [one_le_rowK hk]),
     fun n H ε G _ r B₀ R M S hn hε hε1 hconn hdeg hr hB hS hR =>
-      H' k n H ε G r B₀ R M S hk hn hε hε1 hconn hdeg hr hB (pathGapGe_pathGap q k) hS (le_trans ?_ hR)⟩
+      H' k n H ε G r B₀ R M S hk hn hε hε1 hconn hdeg hr hB hS (le_trans ?_ hR)⟩
   exact fixedK_bound hk hn hε hε1 hC.le (Nat.cast_nonneg _)
 
 /-- **`RowDaryTreeFixedK` holds.** -/
 theorem rowDaryTreeFixedK : RowDaryTreeFixedK := by
   intro q b χ k hq hb hbq hk
-  obtain ⟨C, hC, H'⟩ := rowDaryTree q b χ (pathGap q k) hq hb hbq (pathGap_pos hq (by omega))
+  obtain ⟨C, hC, H'⟩ := rowDaryTree q b χ hq hb hbq
   refine ⟨C * rowK k, mul_pos hC (by linarith [one_le_rowK hk]),
     fun n H ε root par ht B₀ R M S T hn hε hε1 hB hS hR =>
-      H' k n H ε root par ht B₀ R M S T hk hn hε hε1 hB (pathGapGe_pathGap q k) hS (le_trans ?_ hR)⟩
+      H' k n H ε root par ht B₀ R M S T hk hn hε hε1 hB hS (le_trans ?_ hR)⟩
   simpa using fixedK_bound (X := 0) hk hn hε hε1 hC.le le_rfl
 
 /-- **`RowExpanderFixedK` holds.** -/
 theorem rowExpanderFixedK : RowExpanderFixedK := by
   intro q Δ k h hq hk hh
-  obtain ⟨C, hC, H⟩ := rowExpander q Δ (pathGap q k) h hq (pathGap_pos hq (by omega)) hh
+  obtain ⟨C, hC, H⟩ := rowExpander q Δ h hq hh
   refine ⟨C * rowK k, mul_pos hC (by linarith [one_le_rowK hk]),
     fun n χ ε G _ B₀ R M S hn hε hε1 hconn hdeg hexp hB hS hR =>
-      H k n χ ε G B₀ R M S hk hn hε hε1 hconn hdeg hexp hB (pathGapGe_pathGap q k) hS (le_trans ?_ hR)⟩
+      H k n χ ε G B₀ R M S hk hn hε hε1 hconn hdeg hexp hB hS (le_trans ?_ hR)⟩
   simpa using fixedK_bound (X := 0) hk hn hε hε1 hC.le le_rfl
 
 /-- **`RowGridFixedK` holds.** -/
 theorem rowGridFixedK : RowGridFixedK := by
   intro q D k hq hD hk
-  obtain ⟨C, hC, H⟩ := rowGrid q D (pathGap q k) hq hD (pathGap_pos hq (by omega))
+  obtain ⟨C, hC, H⟩ := rowGrid q D hq hD
   have hK := one_le_rowK hk
   have hD0 : (0 : ℝ) ≤ D := Nat.cast_nonneg D
   refine ⟨C * (1 + rowK k * (D + 1)), by positivity, fun L s M ε σ S hL hε hε1 hσ hS hs =>
-    H k L s M ε σ S hk hL hε hε1 (pathGapGe_pathGap q k) hσ hS (le_trans ?_ hs)⟩
+    H k L s M ε σ S hk hL hε hε1 hσ hS (le_trans ?_ hs)⟩
   have hn : 2 ≤ L ^ D := GridD.two_le_pow hD hL
   rw [mul_assoc]
   refine mul_le_mul_of_nonneg_left ?_ hC.le

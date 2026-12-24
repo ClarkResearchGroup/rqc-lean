@@ -15,8 +15,7 @@ second middle part and a second seed. The two seeds use `⌈R₂ ε'⌉` sweeps 
 * `SweepSharpDesignPoly`: the same count with seed accuracy `(ε / (2nk))^A`. For two-copy
   counts that depend on the accuracy through `log (n/ε')` this gives the same depth up to the constant `C`.
 
-The constants depend only on the local dimension `q`, the sweep parameter `g` and the lower bound `γ > 0` on the path
-gap. The dependence on `k` is explicit except through the hypothesis `PathGapGe q k γ`.
+The constants depend only on the local dimension `q` and the sweep parameter `g`. The dependence on `k` is explicit.
 -/
 
 noncomputable section
@@ -28,20 +27,20 @@ open StrongDesign
 /-- **Strong `k`-designs from strong 2-designs, cost `k log(2k) log(2nk/ε)`.** A schedule that contains
 `R ≥ 2 ⌈R₂ (c ε⁴ / k⁶)⌉ + C k log(2k) log(2nk/ε)` consecutive sweeps in `Pw` has strong `k`-error at most `ε`. -/
 def SweepSharpDesign : Prop :=
-  ∀ (q g : ℕ) (γ : ℝ), 2 ≤ q → 1 ≤ g → 0 < γ → ∃ C c : ℝ, 0 < C ∧ 0 < c ∧ c ≤ 1 ∧
+  ∀ (q g : ℕ), 2 ≤ q → 1 ≤ g → ∃ C c : ℝ, 0 < C ∧ 0 < c ∧ c ≤ 1 ∧
     ∀ (k n : ℕ) (ε : ℝ) (G : SimpleGraph (Fin n)) (Pw : List (Edge n) → Prop) (R₂ : ℝ → ℝ) (R M : ℕ)
       (S : Fin M → Edge n),
-      2 ≤ k → 2 ≤ n → 0 < ε → ε ≤ 1 → G.Connected → PathGapGe q k γ → (∀ B, Pw B → GraphSweep G g B) →
+      2 ≤ k → 2 ≤ n → 0 < ε → ε ≤ 1 → G.Connected → (∀ B, Pw B → GraphSweep G g B) →
       K2Tiled n q Pw R₂ → HasWindows S 1 (Tiled R Pw) →
       2 * (⌈R₂ (c * ε ^ 4 / (k : ℝ) ^ 6)⌉₊ : ℝ) + C * k * Real.log (2 * k) * Real.log (2 * n * k / ε) ≤ R →
       SErrLe (lawAvg (q := q) S) k ε
 
 /-- The same count with seed accuracy `(ε / (2nk))^A`. -/
 def SweepSharpDesignPoly : Prop :=
-  ∀ (q g : ℕ) (γ : ℝ), 2 ≤ q → 1 ≤ g → 0 < γ → ∃ C A : ℝ, 0 < C ∧ 0 < A ∧
+  ∀ (q g : ℕ), 2 ≤ q → 1 ≤ g → ∃ C A : ℝ, 0 < C ∧ 0 < A ∧
     ∀ (k n : ℕ) (ε : ℝ) (G : SimpleGraph (Fin n)) (Pw : List (Edge n) → Prop) (R₂ : ℝ → ℝ) (R M : ℕ)
       (S : Fin M → Edge n),
-      2 ≤ k → 2 ≤ n → 0 < ε → ε ≤ 1 → G.Connected → PathGapGe q k γ → (∀ B, Pw B → GraphSweep G g B) →
+      2 ≤ k → 2 ≤ n → 0 < ε → ε ≤ 1 → G.Connected → (∀ B, Pw B → GraphSweep G g B) →
       K2Tiled n q Pw R₂ → HasWindows S 1 (Tiled R Pw) →
       2 * (⌈R₂ ((ε / (2 * n * k)) ^ A)⌉₊ : ℝ) + C * k * Real.log (2 * k) * Real.log (2 * n * k / ε) ≤ R →
       SErrLe (lawAvg (q := q) S) k ε

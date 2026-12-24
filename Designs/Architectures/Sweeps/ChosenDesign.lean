@@ -1,7 +1,7 @@
 import Architectures.Sweeps.ChosenDesignHalf
 import StrongKDesign.Cascade.Proof
 import StrongKDesign.Chosen.HeadlineStatement
-import StrongKDesign.Middle.PathGapPos
+import StrongKDesign.Middle.PathGapValue
 
 /-!
 # Strong `k`-designs from a designed schedule on any bounded-degree graph
@@ -25,9 +25,10 @@ open StrongDesign
 
 /-- **Strong `k`-designs from a designed schedule**, depth `C (diam G + k log (2 n k / ε))`. -/
 theorem chosenDesign : ChosenDesign := by
-  intro q Δ γ hq hγ
+  intro q Δ hq
+  obtain ⟨γ, hγ, hgap⟩ := exists_pathGapGe hq
   obtain ⟨C, hC, H⟩ := exists_half q Δ γ hq hγ
-  refine ⟨12 * C, by positivity, fun k n G _ hk hn hgap hconn hΔ ε hε hε1 => ?_⟩
+  refine ⟨12 * C, by positivity, fun k n G _ hk hn hconn hΔ ε hε hε1 => ?_⟩
   classical
   have hk' : (2 : ℝ) ≤ k := by exact_mod_cast hk
   have hn' : (2 : ℝ) ≤ n := by exact_mod_cast hn
@@ -39,7 +40,7 @@ theorem chosenDesign : ChosenDesign := by
     have : (1 : ℝ) ≤ (k : ℝ) ^ 2 := one_le_pow₀ (by linarith)
     rw [hθdef, div_le_iff₀ (by positivity)]
     linarith
-  obtain ⟨layers, hpw, hadj, hlen, herr⟩ := H k n G hk hn hgap hconn hΔ θ hθ hθ2
+  obtain ⟨layers, hpw, hadj, hlen, herr⟩ := H k n G hk hn (hgap k) hconn hΔ θ hθ hθ2
   set l := layers.flatten with hl
   set layers' := layers ++ (layers.map List.reverse).reverse with hlayers'
   have hfl : layers'.flatten = l ++ l.reverse := by
@@ -123,11 +124,11 @@ theorem chosenDesign : ChosenDesign := by
     have := mul_le_mul_of_nonneg_right (show 2 * (k : ℝ) + 1 ≤ 3 * k by linarith) hε.le
     linarith
 
-/-- **The same without a gap hypothesis**, with a constant that depends on `k`. -/
+/-- **The same with a constant that may depend on `k`.** -/
 theorem chosenDesignGap : ChosenDesignGap := by
   intro q k Δ hq hk
-  obtain ⟨C, hC, H⟩ := chosenDesign q Δ (pathGap q k) hq (pathGap_pos hq (by omega))
-  exact ⟨C, hC, fun n G _ hn hconn hΔ ε hε hε1 => H k n G hk hn (pathGapGe_pathGap q k) hconn hΔ ε hε hε1⟩
+  obtain ⟨C, hC, H⟩ := chosenDesign q Δ hq
+  exact ⟨C, hC, fun n G _ hn hconn hΔ ε hε hε1 => H k n G hk hn hconn hΔ ε hε hε1⟩
 
 end Chosen
 

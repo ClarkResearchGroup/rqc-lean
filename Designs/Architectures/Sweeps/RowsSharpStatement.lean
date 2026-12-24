@@ -11,8 +11,8 @@ import StrongKDesign.SweepStatement
 This file imports only Mathlib (through the Statement files it imports) and is part of the audit surface.
 
 `A = rowA k n ε = k log(2k) log(2nk/ε)`. A fixed sweep `B₀` is a `LayeredSweep` of `G` (every edge once, at most `χ`
-matching layers); the schedule contains `R` consecutive copies of `B₀` and has strong `k`-error at most `ε`. In the rows
-with a hypothesis `PathGapGe q k γ` the constant `C` does not depend on `k`, `n` or `ε`.
+matching layers); the schedule contains `R` consecutive copies of `B₀` and has strong `k`-error at most `ε`. The
+constant `C` does not depend on `k`, `n` or `ε`.
 
 * `RowDiam`: `∆ ≤ q² + 1`, `R ≥ C (diam G + A)`;
 * `RowPathCycle`: `∆ ≤ 2` (paths and cycles), `R ≥ C (n + A)`;
@@ -22,7 +22,7 @@ with a hypothesis `PathGapGe q k γ` the constant `C` does not depend on `k`, `n
 * `RowExpander`: edge expansion `≥ h`, any degree bound `∆`, `R ≥ C A`;
 * `RowGrid`: `D`-dimensional brickwork on `L^D` sites, `s ≥ C (L + A)` periods of `2D` layers.
 
-The `…FixedK` versions have no hypothesis on the path gap, `C` depends on `k`, and `A` is replaced by a logarithm.
+In the `…FixedK` versions `C` depends on `k`, and `A` is replaced by a logarithm.
 -/
 
 noncomputable section
@@ -40,38 +40,38 @@ def daryGraph {n : ℕ} (root : Fin n) (par : Fin n → Fin n) : SimpleGraph (Fi
 
 /-- **Degree at most `q² + 1`**: depth of order `diam G + A`. -/
 def RowDiam : Prop :=
-  ∀ (q Δ χ : ℕ) (γ : ℝ), 2 ≤ q → Δ ≤ q ^ 2 + 1 → 0 < γ → ∃ C : ℝ, 0 < C ∧
+  ∀ (q Δ χ : ℕ), 2 ≤ q → Δ ≤ q ^ 2 + 1 → ∃ C : ℝ, 0 < C ∧
     ∀ (k n : ℕ) (ε : ℝ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (B₀ : List (Edge n)) (R M : ℕ)
       (S : Fin M → Edge n),
       2 ≤ k → 2 ≤ n → 0 < ε → ε ≤ 1 → G.Connected → (∀ v, G.degree v ≤ Δ) → LayeredSweep G χ B₀ →
-      PathGapGe q k γ → HasWindows S 1 (Tiled R (fun B => B = B₀)) →
+      HasWindows S 1 (Tiled R (fun B => B = B₀)) →
       C * ((G.diam : ℝ) + rowA k n ε) ≤ R → SErrLe (lawAvg (q := q) S) k ε
 
 /-- **Paths and cycles** (connected graphs of degree at most `2`). -/
 def RowPathCycle : Prop :=
-  ∀ (q χ : ℕ) (γ : ℝ), 2 ≤ q → 0 < γ → ∃ C : ℝ, 0 < C ∧
+  ∀ (q χ : ℕ), 2 ≤ q → ∃ C : ℝ, 0 < C ∧
     ∀ (k n : ℕ) (ε : ℝ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (B₀ : List (Edge n)) (R M : ℕ)
       (S : Fin M → Edge n),
       2 ≤ k → 2 ≤ n → 0 < ε → ε ≤ 1 → G.Connected → (∀ v, G.degree v ≤ 2) → LayeredSweep G χ B₀ →
-      PathGapGe q k γ → HasWindows S 1 (Tiled R (fun B => B = B₀)) →
+      HasWindows S 1 (Tiled R (fun B => B = B₀)) →
       C * ((n : ℝ) + rowA k n ε) ≤ R → SErrLe (lawAvg (q := q) S) k ε
 
 /-- **Trees of height `H`** and maximum degree at most `q² + 1` (more generally, any such graph of radius `≤ H`). -/
 def RowTree : Prop :=
-  ∀ (q Δ χ : ℕ) (γ : ℝ), 2 ≤ q → Δ ≤ q ^ 2 + 1 → 0 < γ → ∃ C : ℝ, 0 < C ∧
+  ∀ (q Δ χ : ℕ), 2 ≤ q → Δ ≤ q ^ 2 + 1 → ∃ C : ℝ, 0 < C ∧
     ∀ (k n H : ℕ) (ε : ℝ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (r : Fin n) (B₀ : List (Edge n)) (R M : ℕ)
       (S : Fin M → Edge n),
       2 ≤ k → 2 ≤ n → 0 < ε → ε ≤ 1 → G.Connected → (∀ v, G.degree v ≤ Δ) → (∀ v, G.dist r v ≤ H) →
-      LayeredSweep G χ B₀ → PathGapGe q k γ → HasWindows S 1 (Tiled R (fun B => B = B₀)) →
+      LayeredSweep G χ B₀ → HasWindows S 1 (Tiled R (fun B => B = B₀)) →
       C * ((H : ℝ) + rowA k n ε) ≤ R → SErrLe (lawAvg (q := q) S) k ε
 
 /-- **Complete `b`-ary trees**, `2 ≤ b ≤ q²`. -/
 def RowDaryTree : Prop :=
-  ∀ (q b χ : ℕ) (γ : ℝ), 2 ≤ q → 2 ≤ b → b ≤ q ^ 2 → 0 < γ → ∃ C : ℝ, 0 < C ∧
+  ∀ (q b χ : ℕ), 2 ≤ q → 2 ≤ b → b ≤ q ^ 2 → ∃ C : ℝ, 0 < C ∧
     ∀ (k n H : ℕ) (ε : ℝ) (root : Fin n) (par : Fin n → Fin n) (ht : Fin n → ℕ) (B₀ : List (Edge n)) (R M : ℕ)
       (S : Fin M → Edge n),
       IsDaryTree b H root par ht → 2 ≤ k → 2 ≤ n → 0 < ε → ε ≤ 1 → LayeredSweep (daryGraph root par) χ B₀ →
-      PathGapGe q k γ → HasWindows S 1 (Tiled R (fun B => B = B₀)) →
+      HasWindows S 1 (Tiled R (fun B => B = B₀)) →
       C * rowA k n ε ≤ R → SErrLe (lawAvg (q := q) S) k ε
 
 /-- Edge expansion bounds the matching profile weight. -/
@@ -81,22 +81,22 @@ def RowExpanderW : Prop :=
 
 /-- **Bounded-degree expanders.** -/
 def RowExpander : Prop :=
-  ∀ (q Δ : ℕ) (γ h : ℝ), 2 ≤ q → 0 < γ → 0 < h → ∃ C : ℝ, 0 < C ∧
+  ∀ (q Δ : ℕ) (h : ℝ), 2 ≤ q → 0 < h → ∃ C : ℝ, 0 < C ∧
     ∀ (k n χ : ℕ) (ε : ℝ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (B₀ : List (Edge n)) (R M : ℕ)
       (S : Fin M → Edge n),
       2 ≤ k → 2 ≤ n → 0 < ε → ε ≤ 1 → G.Connected → (∀ v, G.degree v ≤ Δ) → EdgeExpansionGe G h →
-      LayeredSweep G χ B₀ → PathGapGe q k γ → HasWindows S 1 (Tiled R (fun B => B = B₀)) →
+      LayeredSweep G χ B₀ → HasWindows S 1 (Tiled R (fun B => B = B₀)) →
       C * rowA k n ε ≤ R → SErrLe (lawAvg (q := q) S) k ε
 
 /-- **Brickwork in `D` dimensions.** The depth is `2 D s` layers. -/
 def RowGrid : Prop :=
-  ∀ (q D : ℕ) (γ : ℝ), 2 ≤ q → 1 ≤ D → 0 < γ → ∃ C : ℝ, 0 < C ∧
+  ∀ (q D : ℕ), 2 ≤ q → 1 ≤ D → ∃ C : ℝ, 0 < C ∧
     ∀ (k L s M : ℕ) (ε : ℝ) (σ : ℕ → Fin D × Fin 2) (S : Fin M → Edge (L ^ D)),
-      2 ≤ k → 2 ≤ L → 0 < ε → ε ≤ 1 → PathGapGe q k γ → IsBrickOrder D σ →
+      2 ≤ k → 2 ≤ L → 0 < ε → ε ≤ 1 → IsBrickOrder D σ →
       List.ofFn S = brickwork L D (2 * D * s) σ →
       C * ((L : ℝ) + rowA k (L ^ D) ε) ≤ s → SErrLe (lawAvg (q := q) S) k ε
 
-/-! ## One fixed `k`, no hypothesis on the path gap -/
+/-! ## One fixed `k` -/
 
 /-- `RowDiam` for one `k`. -/
 def RowDiamFixedK : Prop :=

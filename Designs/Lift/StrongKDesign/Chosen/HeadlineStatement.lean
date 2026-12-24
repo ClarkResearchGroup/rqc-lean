@@ -1,5 +1,4 @@
 import StrongKDesign.Defs
-import StrongKDesign.Middle.PathGap
 import StrongDesign.LightconeStatement
 
 /-!
@@ -14,10 +13,10 @@ drawn and may depend on `q`, `G`, `k` and `ε`; its gates are edges of `G`, grou
 
 ## Statements
 
-* `ChosenDesign`: for all `q ≥ 2`, `Δ` and `γ > 0` there is `C` such that for all `k ≥ 2`, `n ≥ 2`, `G` and `0 < ε ≤ 1`,
-  under `PathGapGe q k γ`, there is such a schedule with `R ≤ C (diam G + k log (2 n k / ε))`. The constant does not depend
+* `ChosenDesign`: for all `q ≥ 2` and `Δ` there is `C` such that for all `k ≥ 2`, `n ≥ 2`, `G` and `0 < ε ≤ 1`
+  there is such a schedule with `R ≤ C (diam G + k log (2 n k / ε))`. The constant does not depend
   on `k`, `n`, `ε` or the graph.
-* `ChosenDesignGap`: the same without a gap hypothesis; here `C` depends on `k` as well (through `pathGap q k`).
+* `ChosenDesignGap`: the same with a constant `C` that may depend on `k`.
 
 There is no relation between `Δ` and `q`.
 -/
@@ -31,17 +30,17 @@ namespace Chosen
 open StrongDesign
 
 /-- **Strong `k`-designs from a designed schedule** on any connected graph of bounded degree, in depth
-`O (diam G + k log (n k / ε))`. The constant is chosen after `q, Δ, γ` and before `k, n, G, ε`. -/
+`O (diam G + k log (n k / ε))`. The constant is chosen after `q, Δ` and before `k, n, G, ε`. -/
 def ChosenDesign : Prop :=
-  ∀ (q Δ : ℕ) (γ : ℝ), 2 ≤ q → 0 < γ → ∃ C : ℝ, 0 < C ∧
+  ∀ (q Δ : ℕ), 2 ≤ q → ∃ C : ℝ, 0 < C ∧
     ∀ (k n : ℕ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj],
-      2 ≤ k → 2 ≤ n → PathGapGe q k γ → G.Connected → (∀ v, G.degree v ≤ Δ) →
+      2 ≤ k → 2 ≤ n → G.Connected → (∀ v, G.degree v ≤ Δ) →
       ∀ ε : ℝ, 0 < ε → ε ≤ 1 →
         ∃ (L R : ℕ) (S : Fin L → Edge n), IsLayered S R ∧ (∀ i, G.Adj (S i).1.1 (S i).1.2) ∧
           (R : ℝ) ≤ C * ((G.diam : ℝ) + (k : ℝ) * Real.log (2 * n * k / ε)) ∧
           SErrLe (lawAvg (q := q) S) k ε
 
-/-- **The same without a gap hypothesis**, with a constant that depends on `k`. -/
+/-- **The same with a constant that may depend on `k`.** -/
 def ChosenDesignGap : Prop :=
   ∀ (q k Δ : ℕ), 2 ≤ q → 2 ≤ k → ∃ C : ℝ, 0 < C ∧
     ∀ (n : ℕ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj],

@@ -9,7 +9,7 @@ import StrongKDesign.RandomEdge.MatchedLog.Statement
 The headline statements of `Architectures/` and `StrongKDesign/` for `k ≥ 3` assume
 `0 < pathGap q k`. This is a theorem, `pathGap_pos` (`StrongKDesign/Middle/PathGapPos.lean`), for `q ≥ 2` and
 `k ≥ 1`. For each headline `X` with that hypothesis, this file states `XPos`: the same statement with the hypothesis
-removed. All constants stay explicit in `pathGap q k`; no numerical lower bound for `pathGap q k` is claimed.
+removed. All constants stay explicit in `pathGap q k`, whose value is `(q − 1)² / (q² + 1)` for `k ≥ 2` (`pathGap_eq`).
 
 `MiddleGSweepGapPPos` gets the hypotheses `2 ≤ q` and `1 ≤ k` instead, which `MiddleGSweepGapP` does not state.
 `ExpanderKDesignLogGapPos` still assumes Win's criterion `WinSpanningTree`.

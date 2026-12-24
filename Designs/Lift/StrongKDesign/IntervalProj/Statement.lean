@@ -1,6 +1,5 @@
 import StrongKDesign.LargeQStatement
 import StrongKDesign.LayeredSweepStatement
-import StrongKDesign.Middle.PathGap
 
 /-!
 # Weak designs in relative error from a fixed sweep: statements
@@ -22,10 +21,9 @@ gates may come before and after them.
 
 ## Statements
 
-* `WeakRelSweep`: for all `q ≥ 2`, `Δ`, `χ` and `γ > 0` there is `C` such that for all `k ≥ 1`, `n ≥ 2`, `G`, `B`, `ε`, the
-  condition `PathGapGe q k γ` and `t ≥ C relCount k n ε` imply `WeakRelLe q k S ε`. The constant does not depend on `k`,
-  `n`, `ε` or the graph. `PathGapGe q k γ` is a bound for all orders `r ≤ k` and all path lengths.
-* `WeakRelSweepGap`: the same without a gap hypothesis; here `C` depends on `k` as well (through `pathGap q k`).
+* `WeakRelSweep`: for all `q ≥ 2`, `Δ` and `χ` there is `C` such that for all `k ≥ 1`, `n ≥ 2`, `G`, `B`, `ε`, the condition
+  `t ≥ C relCount k n ε` implies `WeakRelLe q k S ε`. The constant does not depend on `k`, `n`, `ε` or the graph.
+* `WeakRelSweepGap`: the same with a constant `C` that may depend on `k`.
 
 There is no relation between `Δ` and `q`. The reversed sweep satisfies the same hypotheses, so the statement holds for both
 directions of traversal.
@@ -53,17 +51,17 @@ def WeakRelLe (q k : ℕ) {L : ℕ} (S : Fin L → Edge n) (ε : ℝ) : Prop :=
 def relCount (k n : ℕ) (ε : ℝ) : ℝ :=
   k * Real.log (2 * k) * Real.log (1 + n / Real.log (2 * k)) + Real.log (1 / ε)
 
-/-- **Weak `k`-designs in relative error from a fixed sweep.** The constant is chosen after `q, Δ, χ, γ` and before
+/-- **Weak `k`-designs in relative error from a fixed sweep.** The constant is chosen after `q, Δ, χ` and before
 `k, n, G, B, ε`. -/
 def WeakRelSweep : Prop :=
-  ∀ (q Δ χ : ℕ) (γ : ℝ), 2 ≤ q → 0 < γ → ∃ C : ℝ, 0 < C ∧
+  ∀ (q Δ χ : ℕ), 2 ≤ q → ∃ C : ℝ, 0 < C ∧
     ∀ (k n : ℕ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (B : List (Edge n)) (t : ℕ) (W₀ W₁ : List (Edge n))
       (L : ℕ) (S : Fin L → Edge n) (ε : ℝ),
-      1 ≤ k → 2 ≤ n → PathGapGe q k γ → G.Connected → (∀ v, G.degree v ≤ Δ) → LayeredSweep G χ B →
+      1 ≤ k → 2 ≤ n → G.Connected → (∀ v, G.degree v ≤ Δ) → LayeredSweep G χ B →
       List.ofFn S = W₀ ++ (List.replicate t B).flatten ++ W₁ → 0 < ε → ε ≤ 1 →
       C * relCount k n ε ≤ t → WeakRelLe q k S ε
 
-/-- **The same without a gap hypothesis**, with a constant that depends on `k`. -/
+/-- **The same with a constant that may depend on `k`.** -/
 def WeakRelSweepGap : Prop :=
   ∀ (q k Δ χ : ℕ), 2 ≤ q → 1 ≤ k → ∃ C : ℝ, 0 < C ∧
     ∀ (n : ℕ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (B : List (Edge n)) (t : ℕ) (W₀ W₁ : List (Edge n))

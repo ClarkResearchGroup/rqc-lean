@@ -20,17 +20,17 @@ open StrongDesign
 
 /-- `SweepSharpDesignPoly` from the middle theorem with a seed of error polynomial in `θ / (nk)`. -/
 theorem sweepSharpDesignPoly_of (hm : MiddleSweepSharp) : SweepSharpDesignPoly := by
-  intro q g γ hq hg hγ
-  obtain ⟨Cm, hCm, H⟩ := hm q g γ hq hg hγ
+  intro q g hq hg
+  obtain ⟨Cm, hCm, H⟩ := hm q g hq hg
   refine ⟨10 * Cm, 5 * Cm, by positivity, by positivity,
-    fun k n ε G Pw R₂ R M S hk hn hε hε1 hconn hgap hPw hK hS hR => ?_⟩
+    fun k n ε G Pw R₂ R M S hk hn hε hε1 hconn hPw hK hS hR => ?_⟩
   have hk2 : (2 : ℝ) ≤ k := by exact_mod_cast hk
   have hk0 : (0 : ℝ) < k := by linarith
   have hn2 : (2 : ℝ) ≤ n := by exact_mod_cast hn
   have hn0 : (0 : ℝ) < n := by linarith
   have hθ := headlineTheta_pos (k := k) hε
   obtain ⟨N, η, hN, hη0, hηlog, hmid⟩ :=
-    H k n (headlineTheta ε k) G hk hn hθ (headlineTheta_le_half hε hε1) hconn hgap
+    H k n (headlineTheta ε k) G hk hn hθ (headlineTheta_le_half hε hε1) hconn
   set ε' := (ε / (2 * n * k)) ^ (5 * Cm) with hε'
   have hbase : 0 < ε / (2 * n * k) := by positivity
   have h0 : 0 < ε' := Real.rpow_pos_of_pos hbase _

@@ -5,8 +5,7 @@ import StrongKDesign.RandomEdge.CutStatement
 
 This file imports only Mathlib (through the Statement file it imports) and is part of the audit surface. It holds the
 constants of the theorems of `StrongKDesign/RandomEdge/MatchedLog/Statement.lean`. They are explicit in `q`, `k`, the
-maximum degree `D` and `pathGap q k`. The path gap is positive (`pathGap_pos`); no numerical lower bound for it is
-claimed.
+maximum degree `D` and `pathGap q k`. The path gap is `(q − 1)² / (q² + 1)` (`pathGap_eq`).
 
 * **`matchedLogC q k`**: the constant of `RandomEdgeMatchedLogConst`.
 * **`matchedDegC q k D`**: the constant of `RandomEdgeMatchedDegAnyConst`.

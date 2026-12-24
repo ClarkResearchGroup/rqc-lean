@@ -1,6 +1,7 @@
 import StrongKDesign.Matching.MainDecay
 import StrongKDesign.Matching.Ordinary
 import StrongKDesign.Matching.Small
+import StrongKDesign.Middle.PathGapValue
 import StrongKDesign.SweepSharp.MainWiring
 
 /-!
@@ -166,7 +167,8 @@ theorem mmN2_le {k : ℕ} {γ θ : ℝ} (hγ : 0 < γ) (hk : 2 ≤ k) (hn : 2 �
 
 /-- **The middle theorem for random matchings, cost `k log(2k) log(2nk/θ)`.** -/
 theorem middleMatching : MiddleMatching := by
-  intro q γ hq hγ
+  intro q hq
+  obtain ⟨γ, hγ, hgap⟩ := exists_pathGapGe hq
   have hq1 : 1 ≤ q := by omega
   have hq0 : (0 : ℝ) < q := by exact_mod_cast (by omega : 0 < q)
   have hlq : 0 ≤ Real.log q := Real.log_nonneg (by exact_mod_cast hq1)
@@ -187,7 +189,8 @@ theorem middleMatching : MiddleMatching := by
   have hClarge : 1 + 2 * C₁ + 2 * C₂ + C₃ ≤ C := by rw [hC]; linarith
   have hCeta : 4 * C₂ * Real.log q ≤ C := by rw [hC]; linarith
   have hCpos : 0 < C := lt_of_lt_of_le (by linarith : (0 : ℝ) < 1 + 2 * C₁ + 2 * C₂ + C₃) hClarge
-  refine ⟨C, hCpos, fun k n θ hk hn hθ hθ2 hgap => ?_⟩
+  refine ⟨C, hCpos, fun k n θ hk hn hθ hθ2 => ?_⟩
+  replace hgap := hgap k
   obtain ⟨hΛ1, hL1, hLΛ, hΛt⟩ := mw_logs hk hn hθ hθ2
   have hk' : (2 : ℝ) ≤ k := by exact_mod_cast hk
   have hn' : (2 : ℝ) ≤ n := by exact_mod_cast hn

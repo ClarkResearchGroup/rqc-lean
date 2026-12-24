@@ -105,6 +105,7 @@ import RqcLean.Haar.Weingarten.AllDegrees
 import RqcLean.Haar.Weingarten.Basic
 import RqcLean.Haar.Weingarten.Casimir
 import RqcLean.Haar.Weingarten.CasimirBound
+import RqcLean.Haar.Weingarten.CasimirSpread
 import RqcLean.Haar.Weingarten.CasimirWeights
 import RqcLean.Haar.Weingarten.CycleSum
 import RqcLean.Haar.Weingarten.Degree2
@@ -134,6 +135,7 @@ import RqcLean.Matrix.Bicommutant
 import RqcLean.Matrix.Cholesky
 import RqcLean.Matrix.CommutingFamilies
 import RqcLean.Matrix.EntropyGrad
+import RqcLean.Matrix.FixedProj
 import RqcLean.Matrix.Frame
 import RqcLean.Matrix.Frobenius
 import RqcLean.Matrix.HSProjection
@@ -146,13 +148,19 @@ import RqcLean.Matrix.Loewner
 import RqcLean.Matrix.Log
 import RqcLean.Matrix.PartialTrace
 import RqcLean.Matrix.PathFamilies
+import RqcLean.Matrix.PauliLabel
+import RqcLean.Matrix.PauliLabelGraph
+import RqcLean.Matrix.PauliLabelWitt
 import RqcLean.Matrix.Penrose
 import RqcLean.Matrix.Pivot
 import RqcLean.Matrix.PowersStormer
 import RqcLean.Matrix.ProjectionChain
+import RqcLean.Matrix.QuadFormCert
 import RqcLean.Matrix.SpecSum
 import RqcLean.Matrix.SpecSumDeriv
+import RqcLean.Matrix.SpinTriangle
 import RqcLean.Matrix.TracePower
+import RqcLean.Matrix.TwoProjections
 import RqcLean.Matrix.UnitaryInvariant
 import RqcLean.Matrix.Weyl
 import RqcLean.Probability.Bernoulli

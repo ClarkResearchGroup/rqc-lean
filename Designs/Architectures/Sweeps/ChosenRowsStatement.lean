@@ -1,5 +1,4 @@
 import StrongKDesign.Defs
-import StrongKDesign.Middle.PathGap
 import StrongKDesign.Graph.ExpanderDefs
 import StrongDesign.LightconeStatement
 
@@ -18,8 +17,8 @@ strong `k`-design error at most `ε`.
   `R ≤ C k L`;
 * `ChosenRowComplete`: all-to-all (any pair of sites may be a gate), `R ≤ C k L` for every `n ≥ 2`.
 
-The constants are chosen before `k, n, ε` and the graph, under `PathGapGe q k γ`. The `…FixedK` versions have no
-hypothesis on the path gap, `C` depends on `k`, and `k L` is replaced by `log (n / ε)`.
+The constants are chosen before `k, n, ε` and the graph. In the `…FixedK` versions `C` depends on `k`, and `k L` is
+replaced by `log (n / ε)`.
 -/
 
 noncomputable section
@@ -33,9 +32,9 @@ open StrongDesign
 /-- **Trees of height `H`** (more generally, connected graphs of bounded degree and radius `≤ H`):
 depth `O (H + k log (n k / ε))`. -/
 def ChosenRowTree : Prop :=
-  ∀ (q Δ : ℕ) (γ : ℝ), 2 ≤ q → 0 < γ → ∃ C : ℝ, 0 < C ∧
+  ∀ (q Δ : ℕ), 2 ≤ q → ∃ C : ℝ, 0 < C ∧
     ∀ (k n H : ℕ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (r : Fin n),
-      2 ≤ k → 2 ≤ n → PathGapGe q k γ → G.Connected → (∀ v, G.degree v ≤ Δ) → (∀ v, G.dist r v ≤ H) →
+      2 ≤ k → 2 ≤ n → G.Connected → (∀ v, G.degree v ≤ Δ) → (∀ v, G.dist r v ≤ H) →
       ∀ ε : ℝ, 0 < ε → ε ≤ 1 →
         ∃ (L R : ℕ) (S : Fin L → Edge n), IsLayered S R ∧ (∀ i, G.Adj (S i).1.1 (S i).1.2) ∧
           (R : ℝ) ≤ C * ((H : ℝ) + (k : ℝ) * Real.log (2 * n * k / ε)) ∧
@@ -43,9 +42,9 @@ def ChosenRowTree : Prop :=
 
 /-- **Bounded-degree expanders**: depth `O (k log (n k / ε))`. -/
 def ChosenRowExpander : Prop :=
-  ∀ (q Δ : ℕ) (γ h : ℝ), 2 ≤ q → 0 < γ → 0 < h → ∃ C : ℝ, 0 < C ∧
+  ∀ (q Δ : ℕ) (h : ℝ), 2 ≤ q → 0 < h → ∃ C : ℝ, 0 < C ∧
     ∀ (k n : ℕ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj],
-      2 ≤ k → 2 ≤ n → PathGapGe q k γ → G.Connected → (∀ v, G.degree v ≤ Δ) → EdgeExpansionGe G h →
+      2 ≤ k → 2 ≤ n → G.Connected → (∀ v, G.degree v ≤ Δ) → EdgeExpansionGe G h →
       ∀ ε : ℝ, 0 < ε → ε ≤ 1 →
         ∃ (L R : ℕ) (S : Fin L → Edge n), IsLayered S R ∧ (∀ i, G.Adj (S i).1.1 (S i).1.2) ∧
           (R : ℝ) ≤ C * ((k : ℝ) * Real.log (2 * n * k / ε)) ∧
@@ -53,14 +52,14 @@ def ChosenRowExpander : Prop :=
 
 /-- **All-to-all**: a designed schedule of depth `O (k log (n k / ε))` on every number of sites `n ≥ 2`. -/
 def ChosenRowComplete : Prop :=
-  ∀ (q : ℕ) (γ : ℝ), 2 ≤ q → 0 < γ → ∃ C : ℝ, 0 < C ∧
-    ∀ (k n : ℕ), 2 ≤ k → 2 ≤ n → PathGapGe q k γ →
+  ∀ (q : ℕ), 2 ≤ q → ∃ C : ℝ, 0 < C ∧
+    ∀ (k n : ℕ), 2 ≤ k → 2 ≤ n →
       ∀ ε : ℝ, 0 < ε → ε ≤ 1 →
         ∃ (L R : ℕ) (S : Fin L → Edge n), IsLayered S R ∧
           (R : ℝ) ≤ C * ((k : ℝ) * Real.log (2 * n * k / ε)) ∧
           SErrLe (lawAvg (q := q) S) k ε
 
-/-! ## One fixed `k`, no hypothesis on the path gap -/
+/-! ## One fixed `k` -/
 
 /-- `ChosenRowTree` for one `k`. -/
 def ChosenRowTreeFixedK : Prop :=

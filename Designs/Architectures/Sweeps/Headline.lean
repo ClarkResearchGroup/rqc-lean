@@ -1,4 +1,3 @@
-import StrongKDesign.Middle.PathGapPos
 import StrongKDesign.SweepSharp.HeadlinePoly
 import Architectures.Sweeps.DiamPath
 import Architectures.Sweeps.DiamProof
@@ -119,11 +118,11 @@ theorem headline_seed_log {n k : ℕ} {ε A : ℝ} (hk : 2 ≤ k) (hn : 2 ≤ n)
 
 /-- **`PeriodicProfileDesign` holds.** -/
 theorem periodicProfileDesign : PeriodicProfileDesign := by
-  intro q Δ γ hq hγ
-  obtain ⟨C, A, hC, hA, H⟩ := sweepSharpDesignPoly q (2 * Δ + 1) γ hq (by omega) hγ
+  intro q Δ hq
+  obtain ⟨C, A, hC, hA, H⟩ := sweepSharpDesignPoly q (2 * Δ + 1) hq (by omega)
   refine ⟨C + 80 * (1 + A) + 2, by linarith, ?_⟩
-  intro k n χ ε G _ B₀ R M S hk hn hε hε1 hconn hdeg hB hgap hS hR
-  refine H k n ε G (fun B => B = B₀) (profileR₂ G) R M S hk hn hε hε1 hconn hgap
+  intro k n χ ε G _ B₀ R M S hk hn hε hε1 hconn hdeg hB hS hR
+  refine H k n ε G (fun B => B = B₀) (profileR₂ G) R M S hk hn hε hε1 hconn
     (fun B h => h ▸ graphSweep_of_layeredSweep hconn hdeg (by omega) hB)
     (K2Tiled.anti (K2Windows.tiled (profileK2 n q G hn hq hconn))
       (fun B h => h ▸ coversG_of_layeredSweep hB)) hS ?_
@@ -139,9 +138,9 @@ theorem periodicProfileDesign : PeriodicProfileDesign := by
 
 /-- **`PeriodicDesign` holds.** -/
 theorem periodicDesign : PeriodicDesign := by
-  intro q Δ χ γ hq hγ
-  obtain ⟨Cp, hCp, Hp⟩ := periodicProfileDesign q Δ γ hq hγ
-  obtain ⟨C, A, hC, hA, H⟩ := sweepSharpDesignPoly q (2 * Δ + 1) γ hq (by omega) hγ
+  intro q Δ χ hq
+  obtain ⟨Cp, hCp, Hp⟩ := periodicProfileDesign q Δ hq
+  obtain ⟨C, A, hC, hA, H⟩ := sweepSharpDesignPoly q (2 * Δ + 1) hq (by omega)
   -- the two-copy bound in terms of `sweepPhi`
   obtain ⟨Cd, hCd, Hd⟩ : ∃ Cd : ℝ, 0 < Cd ∧ ∀ (n : ℕ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
       (B₀ : List (Edge n)), 2 ≤ n → G.Connected → (∀ v, G.degree v ≤ Δ) → LayeredSweep G χ B₀ →
@@ -158,7 +157,7 @@ theorem periodicDesign : PeriodicDesign := by
   set C₁ := max (256 / 3 : ℝ) Cp with hC₁
   set C₂ := max (2 * Cd) (C + 2 * Cd * (1 + A) + 2) with hC₂
   refine ⟨max C₁ C₂, lt_max_of_lt_left (lt_max_of_lt_left (by norm_num)), ?_⟩
-  intro k n ε G _ B₀ R M S hk hn hε hε1 hconn hdeg hB hgap hS hR
+  intro k n ε G _ B₀ R M S hk hn hε hε1 hconn hdeg hB hS hR
   obtain ⟨h0, h1, h2⟩ := headline_seed_log hk hn hε hε1 hA
   set L := (k : ℝ) * Real.log (2 * k) * Real.log (2 * n * k / ε) with hL
   have hL0 : 0 ≤ L := by linarith
@@ -170,13 +169,13 @@ theorem periodicDesign : PeriodicDesign := by
     unfold sweepPhi
     split_ifs <;> positivity
   rcases _root_.le_total (profileW G) (sweepPhi q Δ G) with h | h
-  · refine Hp k n χ ε G B₀ R M S hk hn hε hε1 hconn hdeg hB hgap hS ?_
+  · refine Hp k n χ ε G B₀ R M S hk hn hε hε1 hconn hdeg hB hS ?_
     rw [hassoc]
     rw [min_eq_left h] at hR
     have a := mul_le_mul_of_nonneg_right ((le_max_left _ _).trans (le_max_left C₁ C₂) : (256 / 3 : ℝ) ≤ _) hW
     have b := mul_le_mul_of_nonneg_right ((le_max_right _ _).trans (le_max_left C₁ C₂) : Cp ≤ max C₁ C₂) hL0
     linear_combination hR + a + b
-  · refine H k n ε G (fun B => B = B₀) _ R M S hk hn hε hε1 hconn hgap
+  · refine H k n ε G (fun B => B = B₀) _ R M S hk hn hε hε1 hconn
       (fun B h => h ▸ graphSweep_of_layeredSweep hconn hdeg (by omega) hB) (Hd n G B₀ hn hconn hdeg hB) hS ?_
     rw [hassoc]
     rw [min_eq_right h] at hR
@@ -192,8 +191,7 @@ theorem periodicDesign : PeriodicDesign := by
 /-- **`PeriodicDesignFixedK` holds.** -/
 theorem periodicDesignFixedK : PeriodicDesignFixedK := by
   intro q Δ χ k hq hk
-  have hγ := pathGap_pos hq (by omega : 1 ≤ k)
-  obtain ⟨C, hC, H⟩ := periodicDesign q Δ χ (pathGap q k) hq hγ
+  obtain ⟨C, hC, H⟩ := periodicDesign q Δ χ hq
   have hk2 : (2 : ℝ) ≤ k := by exact_mod_cast hk
   have hlk : 0 ≤ Real.log (2 * k) := Real.log_nonneg (by linarith)
   -- `log (2nk/ε) ≤ (1 + log (2k)) * (1 + log (n/ε))` and `log (n/ε) ≥ 1/2`
@@ -203,7 +201,7 @@ theorem periodicDesignFixedK : PeriodicDesignFixedK := by
     linarith
   refine ⟨C * A, by positivity, ?_⟩
   intro n ε G _ B₀ R M S hn hε hε1 hconn hdeg hB hS hR
-  refine H k n ε G B₀ R M S hk hn hε hε1 hconn hdeg hB (pathGapGe_pathGap q k) hS (le_trans ?_ hR)
+  refine H k n ε G B₀ R M S hk hn hε hε1 hconn hdeg hB hS (le_trans ?_ hR)
   have hn2 : (2 : ℝ) ≤ n := by exact_mod_cast hn
   have hn0 : (0 : ℝ) < n := by linarith
   have hx : (2 : ℝ) ≤ n / ε := by

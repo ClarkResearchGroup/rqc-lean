@@ -1,5 +1,4 @@
 import StrongKDesign.Defs
-import StrongKDesign.Middle.PathGap
 import StrongDesign.TheoremVStatement
 
 /-!
@@ -21,7 +20,7 @@ imports) and is part of the audit surface.
 * `MatchLawSelfInverse`: the two laws coincide.
 * `MatchingSeed`: after `C_q log (2n/z)` layers the averaged law has strong 2-error and `(1,1)` error at most `z`.
 * `MiddleMatching`: after a seed with small `(1,1)` error, `C k log(2k) log(2nk/θ)` further layers bring every sector
-  `p + p' ≤ k` within half-norm `θ` of Haar. The constant depends only on `q` and the path-gap bound `γ`.
+  `p + p' ≤ k` within half-norm `θ` of Haar. The constant depends only on `q`.
 -/
 
 noncomputable section
@@ -58,8 +57,8 @@ def MatchingSeed : Prop :=
 
 /-- **Middle theorem for random matchings with cost `k log(2k) log(2nk/θ)`.** -/
 def MiddleMatching : Prop :=
-  ∀ (q : ℕ) (γ : ℝ), 2 ≤ q → 0 < γ → ∃ C : ℝ, 0 < C ∧
-    ∀ (k n : ℕ) (θ : ℝ), 2 ≤ k → 2 ≤ n → 0 < θ → θ ≤ 1 / 2 → PathGapGe q k γ →
+  ∀ (q : ℕ), 2 ≤ q → ∃ C : ℝ, 0 < C ∧
+    ∀ (k n : ℕ) (θ : ℝ), 2 ≤ k → 2 ≤ n → 0 < θ → θ ≤ 1 / 2 →
       ∃ (N : ℕ) (η : ℝ), (N : ℝ) ≤ C * k * Real.log (2 * k) * Real.log (2 * n * k / θ) ∧
         0 < η ∧ Real.log (1 / η) ≤ C * Real.log (2 * n * k / θ) ∧
         ∀ a T : ℕ, ParErrLe (matchLaw n q a) 1 1 η → N ≤ T → AFwdLe (matchLaw n q (a + T)) k θ

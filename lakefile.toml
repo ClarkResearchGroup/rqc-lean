@@ -41,8 +41,8 @@ srcDir = "HigherMoment"
 name = "BrauerLevels"
 srcDir = "HigherMoment"
 
-# Spectral gap of the 1D path Hamiltonian for local dimension q >= 3 and norm of the brickwork layer operator
-# (HigherMoment/PathGap/{MainStatement, BrickworkStatement}.lean).
+# Spectral gap of the 1D path Hamiltonian and norm of the brickwork layer operator, for every local dimension
+# q >= 2 (HigherMoment/PathGap/{MainStatement, BrickworkStatement, Qubit/Statement}.lean).
 # Built with the default targets, because `StrongKDesign.Middle.PathGapValue` imports it.
 [[lean_lib]]
 name = "PathGap"

@@ -21,17 +21,17 @@ open StrongDesign
 
 /-- `SweepSharpDesign` from the middle theorem with a seed of error `c θ² / k²`. -/
 theorem sweepSharpDesign_of (hm : MiddleSweepSeed) : SweepSharpDesign := by
-  intro q g γ hq hg hγ
-  obtain ⟨Cm, cm, hCm, hcm, H⟩ := hm q g γ hq hg hγ
+  intro q g hq hg
+  obtain ⟨Cm, cm, hCm, hcm, H⟩ := hm q g hq hg
   refine ⟨10 * Cm, min cm 1 / 2500, by positivity, by positivity, ?_,
-    fun k n ε G Pw R₂ R M S hk hn hε hε1 hconn hgap hPw hK hS hR => ?_⟩
+    fun k n ε G Pw R₂ R M S hk hn hε hε1 hconn hPw hK hS hR => ?_⟩
   · have := min_le_right cm (1 : ℝ)
     linarith
   have hk2 : (2 : ℝ) ≤ k := by exact_mod_cast hk
   have hk0 : (0 : ℝ) < k := by linarith
   have hθ := headlineTheta_pos (k := k) hε
   obtain ⟨N, hN, hmid⟩ :=
-    H k n (headlineTheta ε k) G hk hn hθ (headlineTheta_le_half hε hε1) hconn hgap
+    H k n (headlineTheta ε k) G hk hn hθ (headlineTheta_le_half hε hε1) hconn
   set ε' := min cm 1 / 2500 * ε ^ 4 / (k : ℝ) ^ 6 with hε'
   have h0 : 0 < ε' := by positivity
   have h1 : ε' ≤ 1 := by

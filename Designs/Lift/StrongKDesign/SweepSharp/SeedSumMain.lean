@@ -1,3 +1,4 @@
+import StrongKDesign.Middle.PathGapValue
 import StrongKDesign.SweepSharp.SeedSumFilter
 import StrongKDesign.SweepSharp.SeedSumStatement
 import StrongKDesign.SweepSharp.MainWiring
@@ -547,7 +548,8 @@ theorem seed_logs (hk : 2 ≤ k) (hn : 2 ≤ n) {θ t z : ℝ} (hθ : 0 < θ) (h
 
 /-- **`MiddleSweepSeed` holds**: seed error `θ² / (64 k²)`. -/
 theorem middleSweepSeed : MiddleSweepSeed := by
-  intro q g γ hq hg hγ
+  intro q g hq hg
+  obtain ⟨γ, hγ, hgap⟩ := exists_pathGapGe hq
   obtain ⟨Cs, hCs, Hs⟩ := qsec_sweep_sharp q g γ hq hγ
   obtain ⟨Co, hCo, Ho⟩ := secLe_ordinary_sweepSharp q g γ hq hg hγ
   obtain ⟨Cb, hCb⟩ : ∃ v, v = 3 * Cs + Co := ⟨_, rfl⟩
@@ -566,7 +568,8 @@ theorem middleSweepSeed : MiddleSweepSeed := by
   have hC1 : Csm ≤ C := hC ▸ le_max_left _ _
   have hC2 : CT + 3 * (Cs + Co) + 1 + Cm ≤ C := hC ▸ le_max_right _ _
   refine ⟨C, 1 / 64, lt_of_lt_of_le hCsm hC1, by norm_num,
-    fun k n θ G hk hn hθ hθ2 hconn hgap => ?_⟩
+    fun k n θ G hk hn hθ hθ2 hconn => ?_⟩
+  replace hgap := hgap k
   classical
   obtain ⟨hΛ1, hL1, hLΛ, -⟩ := mw_logs hk hn hθ hθ2
   obtain ⟨Λ, hΛ⟩ : ∃ v, v = Real.log (2 * n * k / θ) := ⟨_, rfl⟩

@@ -54,7 +54,10 @@ the diff must be empty (the output must match `HeadlineAudit.expected`).
 #print axioms PathGap.gapTheorem
 #print axioms PathGap.pathGapTheorem
 #print axioms PathGap.brickworkTheorem
-#print axioms StrongKDesign.pathGap_eq_of_three_le
+#print axioms PathGap.Qubit.qubitGapTheorem
+#print axioms PathGap.Qubit.qubitPathGapTheorem
+#print axioms PathGap.Qubit.qubitBrickworkTheorem
+#print axioms StrongKDesign.pathGap_eq
 #print axioms StrongKDesign.brickworkKDepthGap
 #print axioms StrongKDesign.brickworkKSweepsGap
 #print axioms StrongKDesign.arbWindowsKGapP

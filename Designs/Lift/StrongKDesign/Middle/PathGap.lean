@@ -34,8 +34,8 @@ P2, not in this file).
 by `1`, and the supremum is attained (`StrongKDesign/Middle/PathGapSanity.lean`), so `pathGap q k` is the largest
 `Δ` for which the path inequality holds for all orders `1 ≤ r ≤ k` and all path lengths `b ≥ 2`, with
 `0 ≤ pathGap q k ≤ 1`, and `PathGapGe q k Δ ↔ Δ ≤ pathGap q k`. It is positive for
-`q ≥ 2`, `k ≥ 1`: `pathGap_pos` (`StrongKDesign/Middle/PathGapPos.lean`). For `q ≥ 3`, `k ≥ 2` it equals
-`(q − 1)² / (q² + 1)`: `pathGap_eq_of_three_le` (`StrongKDesign/Middle/PathGapValue.lean`).
+`q ≥ 2`, `k ≥ 1`: `pathGap_pos` (`StrongKDesign/Middle/PathGapPos.lean`). For `q ≥ 2`, `k ≥ 2` it equals
+`(q − 1)² / (q² + 1)`: `pathGap_eq` (`StrongKDesign/Middle/PathGapValue.lean`).
 -/
 
 open Matrix MeasureTheory
