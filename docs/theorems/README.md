@@ -5,8 +5,8 @@ the Lean proposition it paraphrases and the Statement file that states it.
 
 | Document | Contents |
 |---|---|
-| [designs.tex](designs.tex) | Unitary 2-designs from random circuits: relative-error designs (window count, domain walls, random edges); strong designs in measurable error (domain-wall and random-edge upper bounds, variants, lightcone lower bounds) |
-| [strong_k_designs.tex](strong_k_designs.tex) | Strong and weak `k`-designs for `k ≥ 3`: brickwork, random pairs, random edges of a graph, expanders, arbitrary architectures |
+| [designs.tex](designs.tex) | Unitary 2-designs from random circuits: relative-error designs (window count, domain walls, random edges); strong designs in measurable error (explicit bounds per architecture, domain-wall and random-edge upper bounds, variants, lightcone lower bounds) |
+| [strong_k_designs.tex](strong_k_designs.tex) | Strong and weak `k`-designs: random edges of a graph, fixed circuits (repeated sweeps, brickwork, designed schedules, random matchings, arbitrary architectures), lower bounds, weak designs with relative error |
 | [monitored.tex](monitored.tex) | Weakly monitored circuits: entropy of the random walk (mean, second order, concentration, limit) and the moment hierarchy of the noisy model (Theorem A) |
 | [higher_moments.tex](higher_moments.tex) | Higher moments: Brauer filtration, new eigenvalues on the top level, block-adapted basis |
 

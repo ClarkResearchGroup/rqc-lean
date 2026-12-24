@@ -5,18 +5,16 @@ import StrongKDesign.Sandwich.Assembly3
 import StrongKDesign.Rows.Statement
 
 /-!
-# Strong `k`-designs: the path/cycle row
+# The staircase on the path
 
-The `k = 2` input of the path/cycle row for `arbWindowsK` (`StrongKDesign/NoOS.lean`) with the window type
-`IsGSweep g`: `strongDesignUniversalMeas` (the block criterion with connected windows, in measurable error), turned
-into strong 2-error and `m` by `sErrLe_two_of_measErrLe` and `mErrLe_of_measErrLe` (`StrongKDesign/Bridge2.lean`). The
-staircase on the path is a `1`-sweep. The row statements themselves (`pathRowK`, `pathStairK`) are in
+The staircase `stair n` (`StrongKDesign/Rows/Statement.lean`) as a concrete schedule of windows. The path/cycle row of
+TEX Corollary 10, with its `k = 2` input `k2Windows_path`, is in `Misc/StrongKDesign/Rows/Path.lean` and
 `Misc/StrongKDesign/Rows/Proof.lean`.
 
 ## Main results
 
-* `stair_isGSweep`: the staircase on the path is a `1`-sweep; `hasWindowsL_replicate`: `R` copies of a window are
-  `R` windows.
+* `stair_isGSweep`: the staircase on the path is a `1`-sweep.
+* `hasWindowsL_replicate`: `R` copies of a window are `R` windows.
 -/
 
 noncomputable section

@@ -21,9 +21,10 @@ Declarations moved from `Designs/Lift/StrongKDesign/Middle/SweepMiddle.lean`; wh
 
 ## Main declarations
 
+* `exists_tiled_blocks`: cuts a tiled list into alternating seed and middle blocks;
 * `middleSweep_large`: the middle theorem under `SweepLarge`;
-* **`middleSweep`** : `MiddleSweep`;
-* **`sweepDesignK`** : `SweepDesignK`.
+* **`middleSweep`**: `MiddleSweep`;
+* **`sweepDesignK`**: `SweepDesignK`.
 -/
 
 noncomputable section

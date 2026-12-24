@@ -14,20 +14,21 @@ import Misc.StrongKDesign.MiddleConstStatement
 /-!
 # The induction on `min(p, p')` (Eisert §6) and `MiddleBrickwork` with explicit constants: superseded part
 
-Declarations moved from `Designs/Lift/StrongKDesign/Middle/SectorInduction.lean`; what the main line still uses is there.
+Declarations moved from `Designs/Lift/StrongKDesign/Middle/SectorInduction.lean`; what the main line still uses is
+there.
 
 ## Main declarations
 
 * `CohLe` — Lemma 6.2 after the block twirl `F`; `cohLe_of_localProj` derives it from the local pairing projection
   `R = P_B` (`P ≤ R`, `R` central for `F`) and the weight bound `q_B ≤ τ` of Lemma 5.2
   (`mixedInputs_coherence_etaMid`, `StrongKDesign/Middle/Lemma52Bridge.lean`).
-These three are required only after the prefix `W` (with `m(ν_W) ≤ η θ`) and at least `midNord` sweeps.
 * `Drel_brickState_le_large_nord`: Cor 4.5 in the ordinary sectors after `midNord` sweeps;
+* `secLe_step`: Steps 2–3 of Eisert's proof, one level of the induction;
 * **`secLe_level`**, **`entropyLe_mixed`**: the induction;
+* `MixedInputs`: the inputs of Eisert §5–6 (`PairCentral`, `QSecLe`, `CohLe`), required only after the prefix `W` (with
+  `m(ν_W) ≤ η θ`) and at least `midNord` sweeps;
 * **`middleBrickwork_of_inputs`**, **`middleBrickwork_explicit`**: `MiddleBrickwork L D q k (Nmid L D q k Δ) η`
   (resp. `η = etaMid L D q k`) from `0 < Δ`, `PathGapGe q k Δ` and `MixedInputs`.
-* `cohLe_of_localProj`
-* `middleBrickwork_explicit`
 -/
 
 open Matrix
@@ -386,10 +387,10 @@ variable {L D q k : ℕ} {Δ : ℝ}
 
 /-- **`MiddleBrickwork` from the §5–6 inputs (P11 + P12).** With `PathGapGe q k Δ`, `Δ > 0` (`Δ` bounds the gap of
 paths of ALL lengths) and `MixedInputs L D q k Δ η`: `MiddleBrickwork L D q k (Nmid L D q k Δ) η`. Small systems and
-the ordinary sectors come from Cor 4.5 (`StrongKDesign/Middle/Cor45.lean`), the mixed sectors from the induction
-`entropyLe_mixed`. The sweep constant `midPsweep` inside `Nmid` is `4 (5 + (104/5) k ln q) g²` (`g = 4D − 2`), from
-Eisert Lemma 4.2 via the quantum Jensen–Shannon divergence, Virosztek's metric theorem and the logarithmic comparison
-`D ≤ (10 + (52/5) ln c) JS` for `ρ ≤ c σ` (`Rqc.Drel_le_log_mul_qjs`). -/
+the ordinary sectors come from Cor 4.5 (`StrongKDesign/Brickwork/Middle/Cor45.lean`), the mixed sectors from the
+induction `entropyLe_mixed`. The sweep constant `midPsweep` inside `Nmid` is `4 (5 + (104/5) k ln q) g²`
+(`g = 4D − 2`), from Eisert Lemma 4.2 via the quantum Jensen–Shannon divergence, Virosztek's metric theorem and the
+logarithmic comparison `D ≤ (10 + (52/5) ln c) JS` for `ρ ≤ c σ` (`Rqc.Drel_le_log_mul_qjs`). -/
 theorem middleBrickwork_of_inputs (hΔ : 0 < Δ) (hgap : PathGapGe q k Δ) (η : ℝ → ℝ)
     (hin : MixedInputs L D q k Δ η) : MiddleBrickwork L D q k (Nmid L D q k Δ) η := by
   refine middleBrickwork_of_entropy _ η ?_

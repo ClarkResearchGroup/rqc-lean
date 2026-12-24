@@ -1,24 +1,23 @@
 import StrongKDesign.Bridge2
 
 /-!
-# Quenched strong 2-designs for blocks of uniformly random pairs
+# Quenched strong 2-designs on good schedules
 
-The `L` blocks of the all-to-all strong `k`-design need, for each fixed schedule `S` of a block, the bounds
-`s_2(ν_S) ≤ ε₂` and `m(ν_S) ≤ ε_m` (the `L`-block hypotheses of `ArbBlocksK`). This file proves them for every
-schedule of a "good" set, and bounds the weight of the bad set under i.i.d. uniform ordered pairs
-`w ≡ 1/(n(n − 1))`.
+A fixed schedule `S` is good if its voter bounds `∑_y α_y(S)` and `∑_y α_y(S^rev)` are small and it contains enough
+connected windows. This file proves `s_2(ν_S) ≤ ε₂` and `m(ν_S) ≤ ε_m` for every good schedule, and bounds the weight of
+the schedules with a large voter bound when the gates are drawn independently from a weight `w`.
 
 * **Mixed-type queries** (one forward, one backward): `advantage_le_sum_alphaAt` bounds the advantage of every fixed
   schedule by `∑_y α_y(S)` or `∑_y α_y(S^rev)`; averaging over schedules gives `∑_y ᾱ_y(T)`
   (`sum_schedWeight_alphaAt`), so Markov's inequality bounds the weight of schedules with `∑_y α_y > ε`.
 * **Same-type queries:** `sameTypeWindows`, from `R ≥ sameTypeCount n q ε` connected windows.
-* **Annealed voter bound for uniform pairs:** the proof of `theoremUSparsestTau` (`Misc/StrongDesign/RandomEdge/TheoremU.lean`) at `ĉ = 2/(n(n − 1))`
-  (`cutW_uniform`), stopped before the averaging over experiments.
+
+The case of uniformly random pairs is in `Misc/Architectures/AllToAll/RandomLayer/QuenchedK2.lean`.
 
 ## Main results
 
-* `markov_alpha`, `markov_alpha_rev`, `markov_alpha_either`: the weight of the schedules with
-  `∑_y α_y(S) > ε` (resp. `S^rev`, resp. either) is at most `δ/ε` (resp. `δ/ε`, `2δ/ε`).
+* `markov_alpha_schedFor`: if `∑_y ᾱ_y(T) ≤ δ`, the weight of the schedules with `∑_y α_y(schedFor Q₂ S) > ε` is at
+  most `δ/ε`.
 * `measErrLe_of_goodL`: `∑_y α_y(S) ≤ ε`, `∑_y α_y(S^rev) ≤ ε` and `R ≥ sameTypeCount n q ε` windows give
   `MeasErrLe S ε`.
 * `k2_of_measErrLe`, `k2_of_goodL`: the same hypotheses give `SErrLe (lawAvg S) 2 ε₂ ∧ MErrLe S ε_m` for
@@ -76,7 +75,7 @@ theorem measErrLe_mono {L : ℕ} {S : Fin L → Edge n} {ε ε' : ℝ} (h : Meas
     MeasErrLe (q := q) S ε' :=
   fun Q₁ Q₂ α κ Ω _ _ _ _ _ c => (h Q₁ Q₂ α κ Ω c).trans hle
 
-/-- `MeasErrLe S ε` gives the `L`-block hypotheses of `ArbBlocksK` at any `ε₂, ε_m ≥ ε`. -/
+/-- `MeasErrLe S ε` gives strong 2-error at most `ε₂` and `m(ν_S) ≤ ε_m` at any `ε₂, ε_m ≥ ε`. -/
 theorem k2_of_measErrLe {L : ℕ} {S : Fin L → Edge n} {ε ε₂ εm : ℝ} (h : MeasErrLe (q := q) S ε)
     (h2 : ε ≤ ε₂) (hm : ε ≤ εm) : SErrLe (lawAvg (q := q) S) 2 ε₂ ∧ MErrLe (q := q) S εm :=
   ⟨sErrLe_two_of_measErrLe (measErrLe_mono h h2), mErrLe_of_measErrLe (measErrLe_mono h hm)⟩

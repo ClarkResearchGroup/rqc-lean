@@ -3,14 +3,15 @@ import StrongKDesign.Sandwich.Assembly3
 import StrongKDesign.ArbProof
 
 /-!
-# The interval layout with the middle conclusion for a window class at one `θ`
+# The accuracy `kEpsTwo` lies in `(0, 1]`
 
-`interval_gSweep`, `arb_blocks` and `arbWindowsK_ofOS` (`StrongKDesign/Interval.lean`, `StrongKDesign/ArbProof.lean`)
-take the middle input as `MiddleGSweep n q k g N η`, for all `θ` and all `g`-sweeps. The ladder uses it at the single
-value `θ = kTheta κ ε k` (`= ladder κ ε (k − 3) / 2`, `kTheta_eq`). This file restates the three theorems with the
-middle input `MiddleWinAt n q k Pw (kTheta κ ε k) N η` (`StrongKDesign/MiddleArbPinchStatement.lean`) for a window
-class `Pw`, with `N`, `η` numbers. `OneSidedSandwich` is discharged by `oneSidedSandwich` as in
-`StrongKDesign/NoOS.lean`.
+`kEpsTwo κ ε k` (`StrongKDesign/LadderStatement.lean`) is the last step `ladder κ ε (k − 2)` of the accuracy ladder.
+The random-edge proofs use its range (`StrongKDesign/RandomEdge/MatchedLog/`, `StrongKDesign/RandomEdge/LogLog/`). The
+interval layout with `k − 1` strong 2-design blocks for a window class is in `Misc/StrongKDesign/Cells/Ladder.lean`.
+
+## Main results
+
+* `kEpsTwo_mem`: `0 < kEpsTwo κ ε k ≤ 1` for `κ ≥ 136` and `0 < ε ≤ 1`.
 -/
 
 open Matrix MeasureTheory

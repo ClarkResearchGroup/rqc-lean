@@ -8,14 +8,19 @@ import Misc.StrongKDesign.Tools.BellDefect.SweepDecay
 /-!
 # Constants of the sweep theorem: superseded part
 
-Declarations moved from `Designs/Lift/StrongKDesign/Tools/BellDefect/SweepConst.lean`; what the main line still uses is there.
+Companion of `Designs/Lift/StrongKDesign/Tools/BellDefect/SweepConst.lean`,
+which holds the declarations that the main line uses.
+
+The real-arithmetic inequalities for the constants `gsMuInv`, `gsZ0`, `gsY`, `gsL` of
+`Misc/StrongKDesign/SweepStatement.lean`, in the form in which `qsec_decay_of_family_sweep`
+(`Misc/StrongKDesign/Tools/BellDefect/SweepDecay.lean`) needs them.
 
 ## Main declarations
 
+* `gs_coef_le`: the coefficient of the entropy production is at most `gsB`;
 * `gs_small2`: the rate `1/gsMuInv` is admissible;
-* `gs_term1`, `gs_term2`: each is at most `midTmin k θ / 2`.
-* `gs_coef_le`
-* `amax_lt_gsL`
+* `amax_lt_gsL`: the cutoff `gsL` is larger than the largest block, `9 gsM + 1`;
+* `gs_term1`, `gs_term2`: each of the two terms of the decay bound is at most `midTmin k θ / 2`.
 -/
 
 noncomputable section

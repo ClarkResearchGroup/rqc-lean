@@ -8,16 +8,17 @@ import StrongKDesign.Middle.ArbCoherence
 import StrongKDesign.Middle.PathGapSanity
 
 /-!
-# The middle theorem for arbitrary `g`-sweeps with the routed comparison
+# The rate `arbA0R` of the routed comparison
 
-The middle theorem of `StrongKDesign/MiddleArbFree.lean` with the count `NarbR n q k g Δ`
-(`StrongKDesign/MiddleArbRouteStatement.lean`) in place of `Narb n q k g Δ`: the per-window bounds come from
-`StrongKDesign/Middle/ArbRoute.lean` (virtual pairs routed along tree paths, constant `33` in place of `arbK4`), and
-the rest of the proof is the rate-generic skeleton `middleGSweep_of_partsG` at the rate `arbA0R`.
+Arithmetic facts about `arbA0R` (`StrongKDesign/MiddleArbRouteStatement.lean`), the rate of the per-window bounds of
+`StrongKDesign/Middle/ArbRoute.lean` (virtual pairs routed along tree paths, constant `33` in place of `arbK4`). The
+middle theorem that uses this rate is `middleGSweep_pathGapP` (`StrongKDesign/MiddleArbPinch.lean`); the version with
+the count `NarbR` is in `Misc/StrongKDesign/MiddleArbRoute.lean`.
 
 ## Main results
 
-* `arbA0R_nonneg`, `NarbR_eq_G` (`NarbR = NarbG arbA0R`, by `rfl`);
+* `arbA0R_nonneg`;
+* `thirtyThree_le_arbK4`: `33 ≤ arbK4 q k Δ` for `q ≥ 2`, `k ≥ 3`, `0 < Δ ≤ 1`.
 -/
 
 noncomputable section

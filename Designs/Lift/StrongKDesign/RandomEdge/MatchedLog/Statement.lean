@@ -10,22 +10,23 @@ This file imports only Mathlib (through the Statement files it imports) and is p
 
 ## The model
 
-`G` is a connected graph on `n` sites with `E = reE G` edges
-and edge connectivity `c` (`IsMinCut G c`), and each of `T` gates is an independent Haar gate on `U(q²)` acting on an
-ordered pair of adjacent sites drawn uniformly (`iidLawW n q (reW G) T`). Errors are strong additive errors in the half
-norm (`SErrLe`), at the same accuracy `θ` on both sides. No path-gap hypothesis is needed (`pathGap_pos`).
+`G` is a connected graph on `n` sites with `E = reE G` edges and edge connectivity `c` (`IsMinCut G c`), and each of
+`T` gates is an independent Haar gate on `U(q²)` acting on an ordered pair of adjacent sites drawn uniformly
+(`iidLawW n q (reW G) T`). Errors are strong additive errors in the half norm (`SErrLe`), at the same accuracy `θ` on
+both sides. No path-gap hypothesis is needed (`pathGap_pos`).
 
 ## Main statements
 
 * `IsMinCut G c`: the smallest cut of `G` has `c` edges.
 * `RandomEdgeMatchedLog`: if `T₂` gates have strong 2-error at most `θ ≤ 1/4`, then every
   `T ≥ C (T₂ + (E/c) log n)` has strong `k`-error at most `θ`, with a constant `C` that depends on `q` and `k` only.
+  `C` is chosen after `q, k` and before `n, c, θ, G, T₂, T`, so it cannot depend on the latter.
+* `RandomEdgeMatchedLogConst`: the same with the explicit constant `matchedLogC q k` of
+  `StrongKDesign/RandomEdge/MatchedLog/ConstStatement.lean`.
 
-* `RandomEdgeMatchedLogConst`, `RandomEdgeMatchedDegAnyConst`: the same two statements with the explicit constants
-  `matchedLogC q k` and `matchedDegC q k D` of `StrongKDesign/RandomEdge/MatchedLog/ConstStatement.lean`.
-
-In the first two statements the constants are existential. `C` is chosen after `q, k` (and `D`) and before
-`n, c, θ, G, T₂, T`, so it cannot depend on the latter.
+`RandomEdgeMatchedLogConst` is proved in `StrongKDesign/RandomEdge/MatchedLog/Main.lean`, and `RandomEdgeMatchedLog` is
+deduced from it in `Misc/StrongKDesign/RandomEdge/MatchedLog/Main.lean`. For graphs of bounded degree see
+`RandomEdgeMatchedDegAnyConstCasc` (`StrongKDesign/RandomEdge/MatchedLog/CascStatement.lean`).
 -/
 
 noncomputable section

@@ -7,15 +7,28 @@ import StrongKDesign.Witness.K1
 /-!
 # Cells of an order, the cell graph, leaves and the bad-pattern projector of a leaf: superseded part
 
-Declarations moved from `Designs/Lift/StrongKDesign/Graph/Cells/Defs.lean`; what the main line still uses is there.
+Companion of `Designs/Lift/StrongKDesign/Graph/Cells/Defs.lean`,
+which holds the declarations that the main line uses.
 
-## Main declarations
+Fix an order `v : Fin n ≃ Fin n` of the sites and a cell size `m ≥ 2` with `n % m ≤ n / m`. The positions `[0, n)` are
+cut into `n / m` consecutive cells: the first `n % m` cells have `m + 1` positions, the others `m`. Cell `i` starts at
+the position `cellStart n m i = i m + min i (n % m)`, its sites are `cellSites v m i`, and `cellOf n m x` is the cell of
+the position `x`. `cellQ` is the family of the projectors `Q_{cell i} = latQ (cellSites v m i)` ("no pair on the cell").
+The cell graph `cellGraph G v m` joins two cells when an edge of `G` joins them. The leaf of the virtual edge `j`
+(positions `j`, `j + 1`) is the set `leafCells n m j` of the one or two cells that contain these positions, with sites
+`leafSites v m j`. `leafBadProj Q Gc L S` is the sum of the pattern projectors `patProj Q s` whose cluster of
+paired cells around `L` has at least `S` members.
+
+## Main definitions
 
 * `cellStart`, `cellSites`, `cellOf`: the cells of the order.
 * `cellQ`: the projectors of the cells.
 * `cellGraph`: the cell graph.
 * `leafCells`, `leafSites`: the leaf of a virtual edge.
 * `leafBadProj`: the projector onto the bad patterns of a leaf.
+
+## Main results
+
 * `cellStart_succ`, `cellStart_top`, `cellStart_le`, `card_cellSites`, `disjoint_cellSites`: the cells partition the
   positions into intervals of `m` or `m + 1` positions.
 * `cellOf_spec`, `cellStart_le_iff`, `lt_cellStart_iff`, `mem_cellSites_iff`, `cellOf_mono`, `cellOf_succ_le`: the
@@ -28,9 +41,6 @@ Declarations moved from `Designs/Lift/StrongKDesign/Graph/Cells/Defs.lean`; what
 * `card_leaves_mem_le`, `card_leaves_vEdge_le`: every cell, and every virtual pair, lies in at most `m + 2` leaves.
 * `posSemidef_leafBadProj`, `one_sub_leafBadProj_posSemidef`, `conjTranspose_leafBadProj`,
   `leafBadProj_mul_self`: `leafBadProj` is an orthogonal projection, `0 ≤ B⁺ ≤ 1`.
-* `cellQ_apply`
-* `card_leafSites_le`
-* `leafBadProj_mul_self`
 -/
 
 open Matrix

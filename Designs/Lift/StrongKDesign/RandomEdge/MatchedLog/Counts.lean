@@ -7,8 +7,9 @@ import StrongKDesign.Tools.BellDefect.SingleConst
 /-!
 # Arithmetic of the matched reduction for random edges
 
-Real-number inequalities for the proof of `randomEdgeMatchedLog` (`StrongKDesign/RandomEdge/MatchedLog/Main.lean`). No operators appear
-in this file, except that `IsMinCut` is a condition on a graph. Throughout, `x = log (1/θ)` and `U = log n + x`.
+Real-number inequalities for the proof of `randomEdgeMatchedLogConst`
+(`StrongKDesign/RandomEdge/MatchedLog/Main.lean`). No operators appear in this file; `IsMinCut` is a condition on a
+graph. Throughout, `x = log (1/θ)` and `U = log n + x`.
 
 ## Main results
 

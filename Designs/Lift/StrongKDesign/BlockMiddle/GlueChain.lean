@@ -2,30 +2,27 @@ import StrongKDesign.BlockMiddle.Tv
 import StrongKDesign.Middle.IndepGlue
 
 /-!
-# The gluing chain of a block middle
+# Glue families of region maps; twirls on disjoint regions commute
 
-Plan `Notes/plans/EXPANDER_LOGDEPTH_PLAN.md`, work package 6. For a tile tree `C` (`BlockMiddle/Defs.lean`) the
-blocks of one layer are pairwise disjoint (`disjoint_block_of_layer`), so their twirls commute, and the block `j`
-meets the union of the blocks `i < j` in at least its own tile (which also lies in the block of its parent). Gluing
-the blocks one by one in index order (a block of the late layer on the left, one of the early layer on the right)
-gives, for every family `F` of region maps that is completely positive, commutes on disjoint regions and glues with
-constant `c` along overlaps of size `≥ ℓ` (`GlueFamily`), the bound
-
-  `F_{late blocks} ∘ F_{early blocks} ≤_CP c^{t−1} F_univ`   (`cpLe_ceComp_chain`).
-
-The region twirls of an ordinary sector (`p = 0` or `p' = 0`) form such a family (`glueFamily_regionCE`), and so do
-the forward and conjugate region twirls `latFwdCE`, `latConjCE` of a mixed sector (pulled back from ordinary
-sectors), hence the independent twirls glue with constant `c²` (`cpLe_ceComp_latIndepCE`).
+A family `F` of region maps is a glue family (`GlueFamily ℓ c F`) if every `F S` is completely positive, `F S` and
+`F T` commute for disjoint `S`, `T`, and `F S ∘ F T ≤_CP c · F (S ∪ T)` whenever `S` and `T` share at least `ℓ` sites.
+The region twirls of an ordinary sector (`p = 0` or `p' = 0`) form such a family. The relative-error results use this
+in `StrongKDesign/RelDesign/Index.lean`. The chain that glues all blocks of a tile tree is in
+`Misc/StrongKDesign/BlockMiddle/GlueChain.lean`.
 
 ## Main definitions
 
 * `glueC q k ℓ = exp(4 k² / q^ℓ)`, the gluing constant of one overlap of size `≥ ℓ`.
-* `GlueFamily ℓ c F`: the three properties of a family of region maps used by the chain.
+* `GlueFamily ℓ c F`: the three properties above.
 
 ## Main results
 
-* `regionCE_comm_of_disjoint`: twirls on disjoint regions commute;
-* `ceComp_perm`: the composition along a permutation of pairwise commuting maps;
+* `embedRegion_comm_of_disjoint`, **`regionCE_comm_of_disjoint`**: unitaries on disjoint regions commute, and so do
+  the twirls;
+* `ceComp_perm`: the composition along a permutation of pairwise commuting maps is the same;
+* `regionCE_glue_cpLe'`: `E_S ∘ E_T ≤_CP exp(4 (p + p')² / q^{|S ∩ T|}) E_{S ∪ T}` in an ordinary sector;
+* **`glueFamily_regionCE`**: the region twirls of an ordinary sector are a glue family with constant `glueC q k ℓ`;
+* `isCP_ceComp`: a composition of completely positive maps is completely positive.
 -/
 
 open Matrix
@@ -38,8 +35,6 @@ namespace StrongKDesign
 open StrongDesign
 
 variable {n q : ℕ}
-
-/-! ## Tile trees -/
 
 namespace TileTree
 
@@ -141,7 +136,7 @@ theorem ceComp_perm {L L' : List κ} (h : L.Perm L') (hc : ∀ a ∈ L, ∀ b �
 
 end Perm
 
-/-! ## The abstract chain -/
+/-! ## Glue families -/
 
 section Chain
 
@@ -156,7 +151,7 @@ structure GlueFamily (ℓ : ℕ) (c : ℝ) (F : Finset (Fin n) → (Matrix ι ι
 
 end Chain
 
-/-! ## Instances -/
+/-! ## The region twirls of an ordinary sector -/
 
 /-- The gluing constant of one overlap of at least `ℓ` sites: `exp(4 k² / q^ℓ)`. -/
 def glueC (q k ℓ : ℕ) : ℝ := Real.exp (4 * (k : ℝ) ^ 2 / (q : ℝ) ^ ℓ)
@@ -210,7 +205,7 @@ theorem glueFamily_regionCE (hq : 1 ≤ q) {k ℓ : ℕ} (hs : p = 0 ∨ p' = 0)
 
 end Inst
 
-/-! ## The chains used by the block middle -/
+/-! ## Complete positivity of compositions -/
 
 section Chains
 

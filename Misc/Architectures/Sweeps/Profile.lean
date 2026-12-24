@@ -10,13 +10,13 @@ import Misc.StrongKDesign.Middle.SweepMiddle
 import Misc.StrongKDesign.SweepStatement
 
 /-!
-# Two copies on any connected graph: proofs from the edge boundaries: superseded part
+# Strong `k`-designs from consecutive sweeps of any connected graph, from the edge boundaries
 
-Declarations moved from `Designs/Architectures/Sweeps/Profile.lean`; what the main line still uses is there.
+The part of `Designs/Architectures/Sweeps/Profile.lean` that the main line does not use.
 
-## Main declarations
+## Main results
 
-* `profileSweepK`
+* **`profileSweepK`**: `ProfileSweepK`, from `sweepDesignK` with the count `boundaryR₂` for `k = 2` (`profileK2`).
 -/
 
 open Finset

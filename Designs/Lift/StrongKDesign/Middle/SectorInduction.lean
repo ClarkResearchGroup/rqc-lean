@@ -4,52 +4,39 @@ import StrongKDesign.Middle.Iso
 import StrongKDesign.Middle.Pinch
 
 /-!
-# The induction on `min(p, p')` (Eisert §6) and `MiddleBrickwork` with explicit constants
+# Sector bounds and the pinched state in the induction on `min(p, p')` (Eisert §6)
 
-Roadmap `Notes/plans/ROADMAP_no_hypotheses.md`, milestones P11 and P12; EIS (`Notes/strong_designs_lattice_rewrite.pdf`)
-§6, proof of Theorem 2.2. Notation of `StrongKDesign/Middle/LawCE.lean`; `n = L^D`, `E = haarCE` (global twirl),
-`ρ_s` the state after a prefix `l` and `s` brickwork sweeps. Throughout, `Δ` bounds the path gap for paths of ALL
-lengths (`PathGapGe q k Δ`), not just long ones.
-
-## The induction
+Roadmap `Notes/plans/ROADMAP_no_hypotheses.md`, milestone P11; EIS (`Notes/strong_designs_lattice_rewrite.pdf`)
+§6, proof of Theorem 2.2. Notation of `StrongKDesign/Middle/LawCE.lean`; `E = haarCE` is the global twirl and
+`Φ = chanList l` the channel of a gate list `l`.
 
 For a mixed sector `(p, p') = (r + 1, r' + 1)` let `P = pairProj r r' α` be the range projection of Eisert's
 `A = Σ_{ij} V_{ij}` (the paired sector `ran P`, `StrongKDesign/Middle/Iso.lean`), `Q = 1 − P`, and `Z` the pinching
-`X ↦ P X P + Q X Q`. Let `F` be the region twirl of the first `2ℓ` snake positions (`ℓ = midEll`). Then
-* **Step 1** (`Drel_pinch_chanList_le`, Eisert (6.9)): if the lower sector `(r, r')` is within `t` after the circuit
-  (`SecLe`, transported to `ran P` by Lemma 6.1, `Drel_chanList_le_of_paired`) and the `Q` sector is within `t`
-  (`QSecLe`, Prop 5.4), then `D(Zρ_s‖E Zρ_s) ≤ t` for every input. The pinched state is a mixture of a `P`- and a
-  `Q`-supported state with the weights of the input, and `D` of a block sum is the weighted sum
-  (`Rqc.IsCondExp.Drel_add_of_proj`, `Rqc.IsCondExp.Drel_smul`, `RqcLean/Entropy/BlockSum.lean`).
-* **Steps 2–3** (`secLe_step`, Eisert (6.13)–(6.15)): `D(ρ‖Eρ) ≤ D(ρ‖Fρ) + D(Fρ‖Z Fρ) + D(Zρ‖E Zρ)`
-  (`Rqc.Drel_le_add_pinch`), Lemma 4.3 on the single block (`D(ρ‖Fρ) ≤ midKblk Σ_e D(ρ‖E_e ρ)`) and Lemma 4.2 on the
-  sweep give `x_{s+1} ≤ midA0 (x_s − x_{s+1}) + t/2` once the coherence `D(Fρ_s‖Z Fρ_s) ≤ t/4` (`CohLe`, Lemma 6.2)
-  and the two diagonal sectors are within `t/4`; `midNq` further sweeps give `x ≤ t`.
-* **Induction** (`secLe_level`): level `m = min(p, p')` reaches `4^m · midTmin` after `midNord + m · midNq` sweeps.
-  Level 0 is the ordinary sector (Cor 4.5, `Drel_brickState_le_large_nord`). Since `m ≤ k/2 = midJ k`, every sector
-  is within `4^{midJ k} midTmin = 2θ²` after `Nmid = midNord + midJ k · midNq` sweeps (`entropyLe_mixed`).
+`X ↦ P X P + Q X Q`.
 
-## The inputs of Eisert §5–6
+**Step 1** (`Drel_pinch_chanList_le`, Eisert (6.9)): if the lower sector `(r, r')` is within `t` after the circuit
+(`SecLe`, transported to `ran P` by Lemma 6.1, `Drel_chanList_le_of_paired`) and the `Q` sector is within `t`
+(`QSecLe`, Prop 5.4), then `D(ZΦρ‖E ZΦρ) ≤ t` for every input. The pinched state is a mixture of a `P`- and a
+`Q`-supported state with the weights of the input, and `D` of a block sum is the weighted sum
+(`Rqc.IsCondExp.Drel_add_of_proj`, `Rqc.IsCondExp.Drel_smul`, `RqcLean/Entropy/BlockSum.lean`).
 
-The facts about Eisert's specific projections and the two-design prefix are collected in `MixedInputs`; this file
-uses them as a hypothesis, and `mixedInputs_of_pathGap` (`StrongKDesign/Middle/MixedDischarge.lean`) proves
-`MixedInputs L D q k Δ (etaMid L D q k)` from `0 < Δ` and `PathGapGe q k Δ`:
-* `PairCentral` — `P` is central in the fixed algebra of the global twirl (Eisert (5.9), global form;
-  `pairCentral`, `StrongKDesign/Middle/PairCentral.lean`);
-* `QSecLe` — Prop 5.4 for `Q`-supported inputs. `StrongKDesign/Middle/QSector.lean` reduces it, for positive
-  definite inputs, to `IndepGlue`, `RegionMixedBridge` and a trajectory bound on the pairing weights; these are
-  discharged in `RegionBridge.lean`, `IndepGlue.lean`, `RegionIndep.lean` and (Lemma 5.2) `Lemma52Bridge.lean`, and
-  the density step from positive definite to `Q`-supported inputs is `qsecLe_of_mErrLe` (`MixedDischarge.lean`);
+The remaining steps, a coherence bound for `D(Φρ‖ZΦρ)` and the induction on `min(p, p')`, are in
+`StrongKDesign/Middle/ArbLevels.lean`. The inputs are proved elsewhere: `PairCentral` in
+`StrongKDesign/Middle/PairCentral.lean`, `QSecLe` in `StrongKDesign/Middle/ArbQSector.lean` and
+`StrongKDesign/SweepSharp/QDecay.lean`. The induction for brickwork is in
+`Misc/StrongKDesign/Middle/SectorInduction.lean`.
+
+## Main definitions
+
+* `SecLe`: entropy bound with a raw target (`EntropyLe … θ` is `SecLe … (2θ²)`, `secLe_two_sq_iff`);
+* `pairProj`: the projection `P`; `PairCentral`: `P` is central in the fixed algebra of the global twirl (Eisert (5.9));
+* `QSecLe`: the entropy bound for `Q`-supported inputs.
 
 ## Main results
 
-* `SecLe` (entropy bound with a raw target; `EntropyLe … θ` is `SecLe … (2θ²)`), `pairProj`, `QSecLe`, `CohLe`,
-  `PairCentral`, `MixedInputs`;
-* `Drel_pinch_chanList_le` (Step 1), `secLe_step` (Steps 2–3), `cohLe_of_localProj` (Lemma 6.2 instance);
-
-The sweep constant `midPsweep` inside `midA0`, `midA` and `Nmid` is `4 (5 + (104/5) k ln q) g²` (`g = 4D − 2`), from
-Eisert Lemma 4.2 via the quantum Jensen–Shannon divergence, Virosztek's metric theorem and the logarithmic comparison
-`D ≤ (10 + (52/5) ln c) JS` for `ρ ≤ c σ` (`Rqc.Drel_le_log_mul_qjs`).
+* `conjTranspose_pairProj`, `pairProj_mul_self`, `inRepCommutant_pairProj`, `regionCE_pairProj`: `P` is an orthogonal
+  projection, commutes with the representation and is fixed by every region twirl;
+* **`Drel_pinch_chanList_le`**: Step 1.
 -/
 
 open Matrix

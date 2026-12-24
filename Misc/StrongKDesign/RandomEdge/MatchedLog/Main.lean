@@ -13,16 +13,18 @@ import Misc.StrongKDesign.RandomEdge.MatchedLog.ConstStatement
 import Misc.StrongKDesign.RandomEdge.MatchedLog.Statement
 
 /-!
-# Matched reduction with an additive `log n` for random edges of any connected graph: proofs: superseded part
+# Matched reduction for random edges: existential constants, and bounded degree
 
-Declarations moved from `Designs/Lift/StrongKDesign/RandomEdge/MatchedLog/Main.lean`; what the main line still uses is there.
+The part of `Designs/Lift/StrongKDesign/RandomEdge/MatchedLog/Main.lean` that the main line does not use.
 
-## Main declarations
+## Main results
 
 * **`randomEdgeMatchedLog : RandomEdgeMatchedLog`**: `T ≥ C (T₂ + (E/c) log n)` gates have strong `k`-error at most
   `θ` if `T₂` gates have strong 2-error at most `θ ≤ 1/4`, with `C` depending on `q` and `k` only.
-* **`randomEdgeMatchedDegAny : RandomEdgeMatchedDegAny`**: `T ≥ C T₂` gates suffice at maximum degree at most `D`, with
-  `C` depending on `q`, `k` and `D` only.
+* **`randomEdgeMatchedDegAnyConst : RandomEdgeMatchedDegAnyConst`**: `T ≥ matchedDegC q k D · T₂` gates suffice at
+  maximum degree at most `D`.
+* **`randomEdgeMatchedDegAny : RandomEdgeMatchedDegAny`**: the same with an existential constant that depends on `q`,
+  `k` and `D` only.
 -/
 
 open Matrix

@@ -6,17 +6,15 @@ import StrongKDesign.Middle.PathFactor
 /-!
 # Operators on a region of the parallel lattice register: supports and products: superseded part
 
-Declarations moved from `Designs/Lift/StrongKDesign/Witness/Support.lean`; what the main line still uses is there.
+Companion of `Designs/Lift/StrongKDesign/Witness/Support.lean`,
+which holds the declarations that the main line uses.
 
 ## Main declarations
 
-* `trans`
-* `mono`
-* `locOp_add`
-* `locOp_sub`
-* `locOp_neg`
-* `locOp_smul`
-* `specOp_mul_locOp`
+* `AgreeOnP.transfer`: agreement on a region is transported along a change of the pair of configurations.
+* `FixesOn.mono`: an operator that fixes `S` fixes every subregion of `S`.
+* `locOp_add`, `locOp_sub`, `locOp_neg`, `locOp_smul`: `locOp` is linear.
+* `specOp_mul_locOp`: the product of an operator on the spectator of `B` and one on `B`.
 -/
 
 open Matrix

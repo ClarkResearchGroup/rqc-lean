@@ -9,7 +9,15 @@ import Misc.StrongKDesign.LadderLemmas
 /-!
 # The interval layout with the middle conclusion for a window class at one `θ`: superseded part
 
-Declarations moved from `Designs/Lift/StrongKDesign/Cells/Ladder.lean`; what the main line still uses is there.
+Companion of `Designs/Lift/StrongKDesign/Cells/Ladder.lean`,
+which holds the declarations that the main line uses.
+
+`interval_gSweep`, `arb_blocks` and `arbWindowsK_ofOS` (`Misc/StrongKDesign/Interval.lean`,
+`Misc/StrongKDesign/ArbProof.lean`) take the middle input as `MiddleGSweep n q k g N η`, for all `θ` and all `g`-sweeps.
+The ladder uses it at the single value `θ = kTheta κ ε k` (`= ladder κ ε (k − 3) / 2`, `kTheta_eq`). This file restates
+the three theorems with the middle input `MiddleWinAt n q k Pw (kTheta κ ε k) N η`
+(`StrongKDesign/MiddleArbPinchStatement.lean`) for a window class `Pw`, with `N`, `η` numbers. `OneSidedSandwich` is
+discharged by `oneSidedSandwich` as in `Misc/StrongKDesign/NoOS.lean`.
 
 ## Main declarations
 

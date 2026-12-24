@@ -26,8 +26,8 @@ fit, the level rate `a = min lvlAc arbA0R` is at most the rate `lvlAc` of a pinc
 The levels are covered in three regimes of `n`: if `n < 2 arbEll`, all sectors are within `tmin/2` after `arbNordR`
 windows; if `2 arbEll ≤ n` and `lvlS · lvlM ≤ n`, the levels use the cell pinching (or the region twirl when its
 rate is smaller); otherwise the levels use the region twirl over the first `2 arbEll` positions of a window.
-`NarbP ≤ NarbR` for `q ≥ 2`, `k ≥ 1`, `n ≥ 2`, `0 < θ ≤ 1/2`, `Δ > 0` (`NarbP_le_NarbR`,
-`StrongKDesign/MiddleArbPinchConst.lean`).
+`NarbP` is at most the count `NarbR` without pinching (`NarbP_le_NarbR`,
+`Misc/StrongKDesign/MiddleArbPinchConst.lean`).
 -/
 
 noncomputable section

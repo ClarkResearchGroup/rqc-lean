@@ -3,20 +3,15 @@ import StrongKDesign.Middle.RegionIndep
 import StrongKDesign.Middle.LocalProj
 
 /-!
-# The mixed block twirl against the independent one, in total variation
+# The hypotheses of Eisert Lemma 5.3 for the twirls of a region
 
-Plan `Notes/plans/EXPANDER_LOGDEPTH_PLAN.md`, work package 5. For a region `B` of a mixed sector `(p, p')`
-(`p, p' ≥ 1`) let `E_B = regionCE B` (the mixed twirl of the block), `F_B = latIndepCE B` (independent twirls of the
-forward and conjugate copies) and `P_B = localPairProj B` (the local pairing projection, `Q_B = 1 − P_B`). For every
-state `σ`,
-
-  `TV(E_B σ, F_B σ) ≤ tr(P_B σ) + ζ`,   `ζ = pairZeta (q^{|B|}) p p'`   (`tvLe_regionCE_latIndepCE`).
-
-Proof: `τ = E_B σ` commutes with `Q_B` (`Q_B` is central in the fixed algebra of `E_B`), so
-`τ = Q_B τ Q_B + P_B τ P_B`, and `F_B σ = F_B τ`. On the `Q_B` part `F_B σ_Q ⪰ (1 − ζ) σ_Q`
-(`posSemidef_map_sub_of_sector`, Eisert (5.11)), which costs `ζ tr σ_Q ≤ ζ`; the `P_B` part costs its weight
-`tr(P_B τ) = tr(P_B σ)`. The hypotheses come from `sectorDefectData_mixedCE` pulled back along the region relabelling
-(`SectorDefectData.pull`, `regionMixedBridge`, `indepBridge_regionMixedEquiv`).
+For a region `B` of a mixed sector `(p, p')` (`p, p' ≥ 1`) let `E_B = regionCE B` (the mixed twirl of the block),
+`F_B = latIndepCE B` (independent twirls of the forward and conjugate copies) and `Q_B` the projector onto "no pair on
+`B`". `sectorDefectData_regionCE` states that `E_B`, `F_B`, `Q_B` satisfy `SectorDefectData` with
+`ζ = pairZeta (q^{|B|}) p p'` and index constant `q^{2 (p + p') |B|}`. It is `sectorDefectData_mixedCE` pulled back
+along the region relabelling (`SectorDefectData.pull`, `regionMixedBridge`, `indepBridge_regionMixedEquiv`). It is used
+in `StrongKDesign/Tools/BellDefect/Detect.lean`. The comparison of `E_B` and `F_B` in total variation
+(`tvLe_regionCE_latIndepCE`) is in `Misc/StrongKDesign/BlockMiddle/MixedIndep.lean`.
 -/
 
 open Matrix

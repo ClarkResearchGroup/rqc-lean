@@ -29,8 +29,7 @@ at most `ε`. `E = reE G` is the number of edges of `G` and `h` its edge expansi
   graph.
 * `TwoDesignWeakTree`: two queries in the same direction, `T ≥ 18 (n − 1) log (n/ε)` random edges of a tree.
 * `TwoDesignPath`: `T ≥ 8 (n − 1)² + 18 (n − 1) log (2n/ε)` random edges of the path.
-* `TwoDesignGridRandom`: `T ≥ 24 D² L E + 18 E log (2n/ε)` random edges of the `D`-dimensional grid of side `L`;
-  `TwoDesignGridRandomSites`: `T ≥ 24 D³ L n + 18 D n log (2n/ε)`.
+* `TwoDesignGridRandom`: `T ≥ 24 D² L E + 18 E log (2n/ε)` random edges of the `D`-dimensional grid of side `L`.
 * `TwoDesignDiam`: maximum degree at most `q²`, `T ≥ (q² + 1) mcS(q) E (diam G + log (1/ε))` random edges.
 * `TwoDesignDiamSweeps`: maximum degree at most `q²`, `R ≥ diamSweepsC q (diam G + log (1/ε))` disjoint windows
   that fire every edge, in any order.

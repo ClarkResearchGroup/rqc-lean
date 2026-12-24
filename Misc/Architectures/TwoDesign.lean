@@ -18,16 +18,17 @@ import StrongKDesign.RandomEdge.MatchedLog.SeedLower
 import Misc.Architectures.TwoDesignStatement
 
 /-!
-# Strong 2-designs, architecture by architecture: proofs: superseded part
+# Strong 2-designs, architecture by architecture: proofs of the special cases
 
-Declarations moved from `Designs/Architectures/TwoDesign.lean`; what the main line still uses is there.
+The part of `Designs/Architectures/TwoDesign.lean` that the main line does not use: proofs of the propositions of
+`Misc/Architectures/TwoDesignStatement.lean`.
 
-## Main declarations
+## Main results
 
-* `twoDesignTypicalAllToAll`
-* `twoDesignExpanderSweeps`
-* `twoDesignBrickworkLine`
-* `twoDesignGridRandomSites`
+* `twoDesignTypicalAllToAll`: one sample of a circuit of random pairs.
+* `twoDesignExpanderSweeps`: blocks that fire every edge of an expander.
+* `twoDesignBrickworkLine`: one-dimensional brickwork.
+* `twoDesignGridRandomSites`: random edges of a grid, with the number of edges bounded by `D n` (`reE_grid_le`).
 -/
 
 open Finset Real

@@ -8,20 +8,18 @@ import StrongKDesign.Middle.ArbReverse
 import StrongKDesign.Middle.ArbRoute
 
 /-!
-# Graph windows of a bounded-degree expander
+# Graph windows
 
-A graph window `GraphWin G g B` (`StrongKDesign/ExpanderSingleLogStatement.lean`) is a `g`-sweep `B` in which every
-edge of `G` is a gate, in either orientation. This file bridges the Statement-file graph conditions `MaxDegLe`,
-`EdgeExpansionGe` to `DegLe`, `EdgeExpansion` of `StrongKDesign/Expander/`, and proves the facts about graph windows
-used by the single-log expander theorem: they are closed under reversal, their gate sum dominates the edge sum, and
-(Lemma 16) every graph window is an `ExpanderSweep` with wall-cost expansion `h / (2 (2d − 1))`. The proof of
-Lemma 16 is that of `expanderSweep_layers`: the conflicts of `G` at `A` split into `2d − 1` matching layers; the
-largest share, oriented as gates of `B`, is a matching of conflicts among the gates of `B`, which costs at least half
-its size (`card_le_two_wallCost`).
+A graph window `GraphWin G g B` (`StrongKDesign/Graph/ExpanderSingleLogStatement.lean`) is a `g`-sweep `B` in which
+every edge of `G` is a gate, in either orientation.
 
 ## Main results
 
-* `GraphWin.isGSweep`, `GraphWin.reverse`, `isWindow_gEdges`.
+* `GraphWin.reverse`: the reverse of a graph window is a graph window.
+* `isWindow_gEdges`: the edges of a connected graph, listed once each, form a window.
+
+The wall-cost expansion of a graph window of an expander (`graphWin_expanderSweep`) is in
+`Misc/StrongKDesign/Graph/Cells/GraphWindow.lean`.
 -/
 
 noncomputable section

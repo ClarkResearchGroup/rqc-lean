@@ -9,19 +9,30 @@ import Misc.StrongKDesign.MiddleArbRouteStatement
 /-!
 # Single-log strong `k`-designs on bounded-degree expanders for graph-window schedules: constants: superseded part
 
-Declarations moved from `Designs/Lift/StrongKDesign/Graph/ExpanderSingleLogStatement.lean`; what the main line still uses is there.
+Companion of `Designs/Lift/StrongKDesign/Graph/ExpanderSingleLogStatement.lean`,
+which holds the declarations that the main line uses.
+
+Notes: `Notes/wip/witness/single_log_expander.md` (with its referee report and `errata.md`), `mixed_constant.md`
+(Theorem M and its lemmas) and `expander_theorem.md` (Theorem B); the Lean form of the argument is section 2 of
+`Notes/wip/witness/expander_blueprint.md`. The headline Props `MiddleGraphGapS`, `ExpanderGraphKGapS`,
+`ExpanderGraphKGapAll` and their window counts `sleRstar`, `sleRmid` are in
+`Misc/Architectures/Expander/ExpanderSingleLogStatement.lean`; the proofs are in
+`Misc/Architectures/Expander/ExpanderSingleLogFree.lean`.
 
 ## Main declarations
 
+With `P = ⌊k²/4⌋` (`sleP`), the sites are cut into cells of `m₀` or `m₀ + 1` sites, `m₀ = sleM0 q k d` the least
+`m` with the cell condition `SleCellCond q k d m` (`2 ≤ m`, `2k ≤ q^m`, `32 P (m+1) d ≤ q^{2m}`,
+`(8 ((m+1)d)² P)^P ≤ q^{2m}`), capped at the explicit `sleM0Bound k d`, at which the condition holds. With
+`m₁ = m₀ + 1`, `d_c = m₁ d`, `x̄ = 2P/q^{2m₀}`, `κ = x̄/(1 − x̄)`, `1/t = q^{2m₁}`, `ω = 2P q²`:
 * `sleCM q k d h Δ`: the constant of the static inequality (Theorem M), depending on `q, k, d, h, Δ` only;
 * `sleNstar n q k g d h Δ θ = ⌈(1 + 2g² sleCM) arbLam⌉₊ + ⌊k/2⌋ · lvlN (lvlAc q k g Δ) k θ`: graph windows of the
   middle, with `arbLam n q k θ = log (4 k n log q / tmin)`;
 * `sleEta n q k d Δ θ = min (sleEtaM) (etaLvl k θ)`: seed accuracy of the middle;
 * `SleLarge n q k d Δ θ`: the large-system condition `m₀² ≤ n`, `2 m₁ S★ ≤ n`, `lvlS · lvlM ≤ n`, with
   `S★ = O(log n)`; it holds for all large `n`;
-* `sleNmid = if SleLarge then min sleNstar NarbR else NarbR` and the matching accuracy `sleEtaMid`, for every `n`.
-* `sleCM`, `sleNstar`, `sleEta`, `SleLarge`, `sleNmid`, `sleEtaMid` and the other `sle*` constants.
-* `sleWallH`
+* `sleNmid = if SleLarge then min sleNstar NarbR else NarbR` and the matching accuracy `sleEtaMid`, for every `n`;
+* `sleWallH d h = h / (2 (2d − 1))`: the wall expansion of a graph window.
 -/
 
 noncomputable section

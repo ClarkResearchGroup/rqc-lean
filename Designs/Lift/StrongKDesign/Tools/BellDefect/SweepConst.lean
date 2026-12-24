@@ -5,14 +5,19 @@ import StrongKDesign.Tools.BellDefect.SweepDecay
 /-!
 # Constants of the sweep theorem
 
-The real-arithmetic inequalities for the constants `gsM`, `gsMuInv`, `gsZ0`, `gsY`, `gsL`, `gsNQ` of
-`StrongKDesign/SweepStatement.lean`, in the form in which `qsec_decay_of_family_sweep`
-(`StrongKDesign/Tools/BellDefect/SweepDecay.lean`) needs them.
+Real-arithmetic inequalities for the block scale `gsM` and its threshold `gsP1` (`StrongKDesign/SweepStatement.lean`),
+and for the terms of the closing recursion `sweep_close`. They are used for the `Q` sectors along consecutive sweeps
+in `StrongKDesign/SweepSharp/QDecay.lean` and `StrongKDesign/SweepSharp/Const.lean`.
 
 ## Main results
 
+* `gsM_ge`, `sixteen_le_gsM`, `gsP1_le_two_pow`: lower bounds on `gsM`;
+* `gs_disc`, `gs_disc_ratio`: the discount factor for a rate `mu ≤ 1/40`;
 * `gs_small1`: the memory term of the closing recursion is small;
-* `gs_first_le`, `gs_second_le`: the two terms of the decay bound in terms of `gsZ0` and `gsY`;
+* `gs_first_le`, `gs_second_le`: upper bounds on the two terms of the decay bound, for arbitrary real parameters.
+
+The inequalities for the constants `gsMuInv`, `gsZ0`, `gsY`, `gsL` are in
+`Misc/StrongKDesign/Tools/BellDefect/SweepConst.lean`.
 -/
 
 noncomputable section

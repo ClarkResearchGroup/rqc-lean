@@ -3,32 +3,21 @@ import StrongKDesign.Witness.Commutant
 import StrongKDesign.Middle.IndepGlue
 
 /-!
-# The witness lemma K1
+# The projector `Q_J` and the twirls of a region
 
-For the single-log strong `k`-design theorem with random all-to-all gates (section 3 of the plan). On the register
-`PReg n q p p' × α`, `E_B = regionCE B` is the mixed twirl of the sites `B`, `F_B = latIndepCE B = F⁻_B ∘ F⁺_B`
-the independent twirl (independent Haar unitaries on the forward and on the conjugate copies of `B`) and
-`Q_J = latQ J` the projector onto "no pair on `J`". The witness lemma says that, for disjoint regions `L`, `J`,
-the block of a state on which the witness region `J` carries no pair is as close to its independent twirl on `L` as
-the whole state is to its mixed twirl on `L ∪ J`:
-`D(Q_J ρ Q_J ‖ F_L(Q_J ρ Q_J)) ≤ D(ρ ‖ E_{L∪J} ρ)`.
-
-It is the lattice instance of the generic lemma `Rqc.Drel_compress_le` (`RqcLean/Entropy/BlockCE.lean`) with
-`E = E_{L∪J}`, `F = F_L`, `Q = Q_J`. Its three hypotheses are:
-(a) `F_L Q_J = Q_J` (operators on disjoint regions commute);
-(b) `Q_J` commutes with the range of `E_{L∪J}` (`E_J E_{L∪J} = E_{L∪J}` and `Q_J` is central in the range of `E_J`);
-(c) `F_L` fixes `Q_J · E_{L∪J} X`: the range of `E_{L∪J}` is spanned by walled-Brauer diagrams of `L ∪ J` times
-operators on the spectator (`Witness/Commutant.lean`); `Q_J` kills the diagrams that cross the wall, and the
-wall-preserving diagrams commute with the forward and the conjugate unitaries of `L`.
+On the register `PReg n q p p' × α`, `E_B = regionCE B` is the mixed twirl of the sites `B`,
+`F_B = latIndepCE B = F⁻_B ∘ F⁺_B` the independent twirl (independent Haar unitaries on the forward and on the conjugate
+copies of `B`) and `Q_J = latQ J` the projector onto "no pair on `J`".
 
 ## Main results
 
-* `conjTranspose_latQ`, `latQ_mul_self` (together: `latQ_isProj`): `Q_B` is an orthogonal projection.
+* `conjTranspose_latQ`, `latQ_mul_self`: `Q_B` is an orthogonal projection.
 * `commute_latQ_of_disjoint`: an operator on `B` commutes with `Q_J` for `J` disjoint from `B`.
 * `latQ_mul_regionCE_of_subset`: `Q_J` commutes with the range of `E_S` for `J ⊆ S`.
-* `pinch_latQ_regionCE`, `regionCE_pinch_latQ` (together: `pinch_latQ_regionCE_of_subset`): for `J ⊆ S` the
-  pinching by `Q_J` fixes the range of `E_S` and is absorbed by `E_S`.
+* `pinch_latQ_regionCE`: for `J ⊆ S` the pinching by `Q_J` fixes the range of `E_S`.
 * `posSemidef_smul_latIndepCE_sub`: the index bound `X ⪯ q^{2(p+p')|L|} F_L X` for `X ⪰ 0`.
+
+The witness lemma K1 (`Drel_witness_le`) is in `Misc/StrongKDesign/Witness/K1.lean`.
 -/
 
 open Matrix

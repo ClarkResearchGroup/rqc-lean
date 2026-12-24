@@ -7,15 +7,18 @@ import StrongKDesign.Rows.Statement
 import Misc.StrongKDesign.Rows.Statement
 
 /-!
-# Strong `k`-designs: the path/cycle row: superseded part
+# Strong `k`-designs: the `k = 2` input of the path/cycle row
 
-Declarations moved from `Designs/Lift/StrongKDesign/Rows/Path.lean`; what the main line still uses is there.
+The part of `Designs/Lift/StrongKDesign/Rows/Path.lean` that the main line does not use.
 
-## Main declarations
+The `k = 2` input of the path/cycle row for `arbWindowsK` (`Misc/StrongKDesign/NoOS.lean`) with the window type
+`IsGSweep g`: `strongDesignUniversalMeas` (the block criterion with connected windows, in measurable error), turned
+into strong 2-error and `m` by `sErrLe_two_of_measErrLe` and `mErrLe_of_measErrLe` (`StrongKDesign/Bridge2.lean`). The
+row statements themselves (`pathRowK`, `pathStairK`) are in `Misc/StrongKDesign/Rows/Proof.lean`.
 
-* `sameTypeCount_nonneg`: `sameTypeCount n q ε ≥ 0` for `n ≥ 1`, `q ≥ 2`, `0 < ε ≤ 1`.
-* `k2Windows_path`: `K2Windows n q (IsGSweep g) (pathR₂ n q)`.
-* `pathR₂_nonneg`
+## Main results
+
+* **`k2Windows_path`**: `K2Windows n q (IsGSweep g) (pathR₂ n q)`.
 -/
 
 noncomputable section

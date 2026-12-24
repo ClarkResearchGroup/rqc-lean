@@ -22,20 +22,15 @@ of Haar measure is needed.
 
 * `regionSplit B`, `RegionSpec q B p p' α`, `regionEquiv B φ`;
 * `regionFinEquiv B : (↥B → Fin q) ≃ Fin (q ^ B.card)` and `regionMixedEquiv B p p' α := regionEquiv B
-  (regionFinEquiv B)`, the bridge with the block dimension `h = q^{|B|}` used by `QSector.lean`.
+  (regionFinEquiv B)`, the bridge with the block dimension `h = q^{|B|}`.
 
 ## Main results
 
 * `parRep_embedRegion_kron_one`: the matrix identity behind the bridge;
 * **`regionMixedBridge_regionEquiv`**: `RegionMixedBridge p p' α B h (RegionSpec q B p p' α) (regionEquiv B φ)`,
   i.e. `regionCE p p' α B = pullMap (regionEquiv B φ) (mixedCE h p p' _)`, for every numbering `φ`;
-* **`regionMixedBridge`**: the same for `regionMixedEquiv`, with `h = q ^ B.card` (this discharges the hypotheses
-  `hbr₀` (with `B = univ`, `h₀ = q ^ n`) and `hbr` of `QSector.lean`);
-
-Throughout, `Δ` bounds the path gap for paths of ALL lengths (`PathGapGe q k Δ`), not just long ones. The sweep
-constant `midPsweep` (inside `midNord`) is `4 (5 + (104/5) k ln q) g²` (`g = 4D − 2`), from Eisert Lemma 4.2 via the
-quantum Jensen–Shannon divergence, Virosztek's metric theorem and the logarithmic comparison `D ≤ (10 + (52/5) ln c) JS`
-for `ρ ≤ c σ` (`Rqc.Drel_le_log_mul_qjs`).
+* **`regionMixedBridge`**: the same for `regionMixedEquiv`, with `h = q ^ B.card` (for a block, or with
+  `B = univ` for the whole lattice).
 -/
 
 open Matrix
@@ -201,15 +196,15 @@ theorem regionMixedBridge_regionEquiv (φ : (↥B → Fin q) ≃ Fin h) :
       simp
     rw [coe_pullRep, coe_mixedRepA, parRep_embedRegion_kron_one B p p' α φ, hre]
 
-/-- **The region bridge with block dimension `h = q^{|B|}`** (discharges `RegionMixedBridge` in `QSector.lean`,
-for the blocks and, with `B = univ`, for the whole lattice). -/
+/-- **The region bridge with block dimension `h = q^{|B|}`** (for a block or, with `B = univ`, for the
+whole lattice). -/
 theorem regionMixedBridge :
     RegionMixedBridge p p' α B (q ^ B.card) (RegionSpec q B p p' α) (regionMixedEquiv (q := q) B p p' α) :=
   regionMixedBridge_regionEquiv B p p' α (regionFinEquiv B)
 
 end Bridge
 
-/-! ## Prop 5.4 with the region bridges discharged -/
+/-! ## The reference of a state is nonempty -/
 
 section Explicit
 

@@ -4,16 +4,19 @@ import StrongKDesign.MiddleConstStatement
 import Misc.StrongKDesign.MiddleConstStatement
 
 /-!
-# Explicit constants of the middle theorem on `D`-dimensional brickwork: superseded part
+# Explicit constants of the middle theorem on `D`-dimensional brickwork: rates and sweep counts
 
-Declarations moved from `Designs/Lift/StrongKDesign/MiddleConst.lean`; what the main line still uses is there.
+The part of `Designs/Lift/StrongKDesign/MiddleConst.lean` that the main line does not use. The definitions are in
+`Misc/StrongKDesign/MiddleConstStatement.lean`.
 
-## Main declarations
+The rate `midA = 2 midA0` is what the additive gluing route of `Notes/plans/ROADMAP_no_hypotheses.md` (§1(b)) needs in
+the ordinary and in the `Q` sector (each path edge lies in at most two blocks, gluing factor 1).
 
+## Main results
+
+* `midA0_nonneg`, `midA0_le_midA`, `two_mul_midA0_le_midA`;
 * `sweepConstJSLog_le_midPsweep`: `4 (5 + (26/5) log c) g² ≤ midPsweep` for `1 ≤ c ≤ q^{4k}` (`g = midG D`);
 * `le_midNord`, `le_midNq`, `midNord_le_Nmid`, `midNq_le_Nmid`.
-* `midA0_le_midA`
-* `two_mul_midA0_le_midA`
 -/
 
 noncomputable section

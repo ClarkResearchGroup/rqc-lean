@@ -4,25 +4,31 @@ import StrongKDesign.Brickwork.Rows.Brick
 /-!
 # The snake Hamiltonian path on the `D`-dimensional box, tiles and blocks: superseded part
 
-Declarations moved from `Designs/Lift/StrongKDesign/Brickwork/Middle/Snake.lean`; what the main line still uses is there.
+Companion of `Designs/Lift/StrongKDesign/Brickwork/Middle/Snake.lean`,
+which holds the declarations that the main line uses.
+
+Sites are `Fin (L ^ D)` with base-`L` digits. On digit vectors `p : Fin D → Fin L` (digit `0` lowest), `snakeDig` reads
+the position `p` along the path and returns the site: the lowest coordinate runs along a row, forwards if the position
+`v` of the row along the snake of the remaining `D − 1` coordinates is even and backwards if `v` is odd; the remaining
+coordinates follow the snake in dimension `D − 1`:
+`snakeDig (p₀, t) = (if v even then p₀ else L − 1 − p₀, snakeDig t)`, with `v = ∑ᵢ tᵢ Lⁱ`.
 
 ## Main declarations
 
+* `snakeDig`, `adjF_snakeDig`, `snakeDig_injective`: the snake on digit vectors; consecutive positions give
+  grid-adjacent sites.
 * `snake L D : Fin (L ^ D) ≃ Fin (L ^ D)`: position along the path ↦ site. It is a Hamiltonian path of the grid:
   a bijection (`Equiv`), and `gridDAdj_snake`: the sites at positions `j` and `j + 1` are grid-adjacent.
 * `snakeEdge`, and `snakeEdge_mem_period`: every brickwork sweep (a period of `2D` layers in a periodic layer order,
-  `StrongDesign.GridDBrick.period`) fires every snake edge; `period_infix_brickwork`: the `s` sweeps of brickwork of
-  depth `2Ds` are consecutive sublists of it; `snakeEdge_mem_brickwork_sweep` combines both.
+  `StrongDesign.GridDBrick.period`) fires every snake edge; `snakeEdge_mem_brickwork_sweep`: so does each of the `s`
+  sweeps of brickwork of depth `2Ds`.
 * `period_isGSweep_snake`: every sweep is a `(4D − 2)`-sweep (overlap `g = 4D − 2`: each gate shares a site with at
   most `4D − 2` earlier and at most `4D − 2` later gates of the sweep; this is `period_isGSweep` of
-  `StrongKDesign/Rows/Brick.lean`) and fires each snake edge.
+  `StrongKDesign/Brickwork/Rows/Brick.lean`) and fires each snake edge.
+* `tile_unique`: a position lies in at most one tile.
 * `pathSites L D a b`: the sites at positions `[a, b)`, of cardinality `b − a` (`card_pathSites`), and the block
-  site sets `blockSites`, of cardinality in `[2ℓ, 3ℓ)` (`card_blockSites`).
-* `gridDAdj_snakeEdge`
-* `snakeEdge_mem_brickwork_sweep`
-* `tile_unique`
-* `card_blockSites`
-* `snakeEdge_mem_blockSites`
+  site sets `blockSites`, of cardinality in `[2ℓ, 3ℓ)` (`card_blockSites`); `snakeEdge_mem_blockSites`: both sites of
+  a snake edge in a block lie in `blockSites`.
 -/
 
 noncomputable section

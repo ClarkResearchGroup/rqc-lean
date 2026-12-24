@@ -1,60 +1,72 @@
 # From strong 2-designs to `k`-designs
 
-Library `StrongKDesign` (srcDir `Designs/Lift`; paths below are relative to `Designs/Lift/StrongKDesign/`). It proves that a circuit which
-is a strong 2-design after some count of gates is a strong `k`-design after about `k` times that count plus `k − 2` middle blocks. The
+Library `StrongKDesign` (srcDir `Designs/Lift`; paths below are relative to `Designs/Lift/StrongKDesign/`). It proves that a circuit made
+of a strong 2-design, two middle parts and another strong 2-design is a strong `k`-design, and it counts the gates of the middle parts. The
 statements for specific architectures are in `Designs/Architectures/`; the results are listed in
 [docs/theorems/strong_k_designs.tex](../../docs/theorems/strong_k_designs.tex).
 
 ## The argument
 
 Notation: a strong `k`-design error bounds every adaptive experiment with at most `k` queries to `U`, `Uᵀ`, `U†`, `Ū`. A *sector*
-`(p, p')` is the parallel application of `p` copies of `U` and `p'` copies of `Ū`. `θ` is the accuracy asked of a middle block.
+`(p, p')` is the parallel application of `p` copies of `U` and `p'` copies of `Ū`. `θ` is the accuracy asked of a middle part.
 
 1. **2-design blocks.** `Bridge2` turns the measurable-error bounds of `StrongDesign` into the error notions of `Defs` at `k = 2`.
-2. **Middle blocks.** After a sufficiently accurate 2-design block, further gates bring every sector with `p + p' ≤ k` within `θ` of
+2. **Middle parts.** After a sufficiently accurate 2-design block, further gates bring every sector with `p + p' ≤ k` within `θ` of
    Haar. The quantity followed is the relative entropy to the Haar-twirled state.
    - *Entropy production.* A stretch of gates lowers the entropy by at least a constant times the sum of the defects of its gates
      (`Tools/SweepProduction`, `Tools/SweepProductionJS`).
    - *Ordinary sectors* (`p = 0` or `p' = 0`). The path gap bounds the entropy of a block of sites by the gate defects in it
-     (`Middle/PathBlock`), and blocks are joined with the gluing inequality (`Middle/Gluing`).
+     (`Middle/PathFactor`, `Middle/ArbBlock`), and blocks are joined with a gluing inequality (`Middle/ArbGluing`, `SweepSharp/Glue`).
    - *Mixed sectors.* The part of the state in which some forward copy and some conjugate copy are maximally entangled reduces to the
      sector `(p − 1, p' − 1)`; the rest is handled like the ordinary sectors, using that the 2-design block made the weight of
-     such pairs small (`Tools/MixedPairing`, `Middle/QSector`, `Middle/Pinch`, `Middle/SectorInduction`).
-3. **One more query.** If a circuit starts and ends with a middle block of accuracy `η`, and the rest has strong
-   `(k − 1)`-error `δ`, its strong `k`-error is at most `η + 2δ + 4√(2δ)` (`Recursion`). The input that turns parallel
-   sectors into adaptive experiments is `OneSidedSandwich` (`Hyp`), proved in `Sandwich/`.
-4. **Layout.** `Interval` arranges the circuit as 2-design and middle blocks in alternation, `k − 1` and `k − 2` of them, so that
-   step 3 can be applied `k − 2` times.
+     such pairs small (`Tools/MixedPairing`, `Middle/ArbQSector`, `Middle/Pinch`, `Middle/ArbLevels`).
+3. **Lift.** `cascadeLift` (`Cascade/Statement`, `Cascade/Proof`): if a circuit `S` has error at most `η₁` in every sector with
+   `p + p' ≤ k`, and the inverse of a circuit `T` has error at most `η₂` there, then `S` followed by `T` has strong `k`-error at most
+   `(2k + 1)(√(2η₁) + √(2η₂))`. There is no condition on `n`, `q` or `k`. `sErrLe_of_measure` is the same statement for two independent
+   random circuits.
+4. **Layout.** `S` is a 2-design block followed by a middle part, and `T` is a middle part followed by a 2-design block, so its inverse has
+   the form of step 2. A target `ε` needs middle parts of accuracy `θ = ε²/(8(2k + 1)²)` (`SweepSharp/HeadlineSplit`). For random edges
+   the two halves have the same law (`RandomEdge/CascadeProof`).
+
+Two theorems, `randomEdgeMatchedLogLog` and `randomEdgeMatchedErrDivN` (with its explicit form `randomEdgeMatchedErrDivNConst`), use a
+recursion over the number of queries in place of steps 3 and 4. If a circuit starts and ends with a part of parallel error `η`, and
+what is left after removing either of these parts has strong `(k − 1)`-error `δ`, then its strong `k`-error is at most `η + 2δ + 4√(2δ)`
+(`iidLevelW`, `RandomEdge/Exp/SandwichW`, from the bounds in `Sandwich/`). The layout has `k − 1` strong 2-design blocks and `k − 2` middle parts in
+alternation (`sErrLe_iidLawW_of_blocks`, `RandomEdge/Exp/IntervalW`). The same recursion for fixed circuits, with the theorems that use
+it, is in `Misc/StrongKDesign/`.
 
 The path gap (`Middle/PathGap`) enters only in step 2. It is positive for all `q ≥ 2`, `k ≥ 1` (`Middle/PathGapPos`) and
 equals `(q − 1)²/(q² + 1)` for `q ≥ 2`, `k ≥ 2` (`Middle/PathGapValue`), so it does not depend on `k`. The theorems with cost `k log(2k)` use this value. The theorems with explicit constants write them in terms of `pathGap q k`, with no hypothesis on it.
 
 ## Which middle count is where
 
-The blocks of sites in step 2 have about `log n` sites in the simplest version, which costs a second factor `log n`.
-
-| Setting | Files | Count of a middle block, fixed `q`, `k`, `ε` |
+| Setting | Files | Count of a middle part, fixed `q`, `k`, `θ` |
 |---|---|---|
-| Brickwork | `MiddleConst*`, `Brickwork/`, `Middle/SectorInduction` | `O(log² n)` sweeps |
-| Any circuit with enough connected blocks | `MiddleArb*`, `ArbGapPinch*`, `Middle/Arb*` | `O(log² n)` blocks |
-| Random edges of any connected graph with minimum cut `c` | `RandomEdge/MatchedLog/` (theorem `randomEdgeMatchedLog`), `Tools/SetChain/`, `Tools/BellDefect/`, `RandomEdge/{SingleStatement, CutStatement, TreePacking}` | `O((E/c) log n)` gates, plus a constant times the 2-design count |
-| Random edges of any connected graph | `RandomEdge/LogLog/` (theorem `randomEdgeMatchedLogLog`), `Tools/ScaleChain/`, `Tools/SetChain/SignChain` | `O(1 + log(1 + log n))` times the 2-design count |
-| Sweeps of a bounded-degree expander | `Graph/` | `O(log n)` sweeps for large `n` |
-| Tree of blocks on an expander or the complete graph | `BlockMiddle/`, `Cells/`, `Graph/Expander/` | depth `O(log n)`; error measured in total variation, not entropy |
+| Any fixed circuit with enough connected windows that are `g`-sweeps (theorem `windowsKDesign`) | `ArbGapPinch{Statement,Free}`, `MiddleArbPinch*`, `Middle/Arb*`, `Middle/Cell*` | `O(log² n)` windows (`NarbP`) |
+| Sweeps of a connected graph, brickwork in any dimension (`sweepSharpDesign`, `periodicDesign`, `rowGrid`, `rowExpander`) | `SweepSharp/` | `O(log n)` sweeps |
+| Independent random maximum matchings of the complete graph (`matchingDesign`) | `Matching/` | `O(log n)` layers |
+| Random edges of any connected graph with minimum cut `c` (theorems with suffix `ConstCasc`) | `RandomEdge/MatchedLog/`, `Tools/SetChain/`, `Tools/BellDefect/`, `RandomEdge/{SingleStatement, CutStatement, TreePacking}` | `O((E/c) log n)` gates, plus a constant times the 2-design count |
+| Random edges of any connected graph (`randomEdgeMatchedLogLog`) | `RandomEdge/LogLog/`, `Tools/ScaleChain/`, `Tools/SetChain/SignChain` | `O(1 + log(1 + log n))` times the 2-design count |
 
-Several files come in two or three versions of the same statement (`MiddleArb`, `MiddleArbRoute`, `MiddleArbPinch`). `Pinch` has the
-best dependence on `k` and is the one `arbWindowsKGapP` uses; the others hold definitions or lemmas that later files need.
+Designed schedules (`Chosen/`) are counted in layers, not in repetitions; see the section on cost `k log(2k)`.
 
-The gate counts for random edges have one proof route. `randomEdgeMatchedLog` turns a strong 2-design count `T₂` into a strong `k`-design
-count `C(q, k) (T₂ + (E/c) log n)` with the same error on both sides, using the lower bounds on `T₂` in `RandomEdge/Matched/`. The gate counts for
-all-to-all circuits, stars, expanders and bounded-degree graphs insert a known `T₂` (`Architectures/RandomEdges/Depth`). The constants
-are defined in `RandomEdge/MatchedLog/ConstStatement`; the theorems with the suffix `Const` state them. Older routes are in `Misc/`.
+**General windows.** In `windowsKDesign` the windows may be sweeps of different graphs, with arbitrary gates between them. Its middle
+theorem is `middleGSweepGapP`. Blocks of about `log n` sites cost a second factor `log n`. The files `MiddleArbConst*` and
+`MiddleArbRoute*` hold constants and lemmas that `MiddleArbPinch*` uses.
 
-`randomEdgeMatchedErrDivN` (`RandomEdge/MatchedLog/ErrDivN`) is the case of 2-design error `ε/n`, where the lower bound on `T₂` absorbs the
-term `(E/c) log n`: `C(q, k) T₂(ε/n)` gates on any connected graph, without a path-gap hypothesis.
+**Random edges.** `randomEdgeMatchedLogConstCasc` (`RandomEdge/MatchedLog/CascStatement`) turns a 2-design count `T₂` into a strong
+`k`-design count `C(q, k) (T₂ + (E/c) log n)` with the same error on both sides; for `T₂` it needs only the parallel error of two copies. The proof uses the
+lower bounds on `T₂` in `RandomEdge/Matched/`. At maximum degree `D` the second term is absorbed, at the price of a constant that depends on
+`D` (`randomEdgeMatchedDegAnyConstCasc`). The gate counts for all-to-all circuits, stars, expanders and graphs of degree at most `q²`
+(`Architectures/RandomEdges/DepthCasc{Statement,Proof}`) combine a known 2-design count with the same middle part (`matchedLog_middleK`,
+`RandomEdge/MatchedLog/MiddleAt`). All these constants are explicit.
 
-`randomEdgeMatchedLogLog` is a second reduction: `C(q, k) (1 + log(1 + log n)) T₂` gates on any connected graph, with the same strong
-additive error on both sides, no term `(E/c) log n` and no path-gap hypothesis. The proof runs through the cut levels `κ = 2^j c` from large to small
+`randomEdgeMatchedErrDivNConst` (`RandomEdge/MatchedLog/ErrDivN`) is the case of 2-design error `θ/n`, where the lower bound on `T₂` absorbs the
+term `(E/c) log n`: `C(q, k) T₂(θ/n)` gates on any connected graph, for `k ≥ 3`. It is derived from `randomEdgeMatchedLogConst`
+(`RandomEdge/MatchedLog/Main`), the version of the matched theorem with the recursion over queries.
+
+`randomEdgeMatchedLogLog` gives `C(q, k) (1 + log(1 + log n)) T₂` gates on any connected graph for `k ≥ 3`, with the same strong
+additive error on both sides and no term `(E/c) log n`. The proof runs through the cut levels `κ = 2^j c` from large to small
 (`Tools/ScaleChain/`), and `T₂` pays for each level through a lower bound from many disjoint cuts (`RandomEdge/LogLog/ManyCuts`). The
 constant is existential.
 
@@ -88,12 +100,11 @@ The merging inequality and the iteration are due to Li (arXiv:2612.28380), who t
 
 ## Cost `k log(2k)`: sweeps, designed schedules, random matchings
 
-These theorems have middle parts of count `O(k log(2k) log(2nk/θ))`, linear in `log n`, with constants that do not depend on `k` once
-the path gap has a lower bound.
+These theorems have middle parts of count `O(k log(2k) log(2nk/θ))`, linear in `log n`, with constants that do not depend on `k`, because
+the path gap does not.
 
-- **Lift.** `Cascade/` builds the circuit from two halves. If each half (one of them inverted) has small error on parallel sectors, the
-  product has small strong `k`-error. Each half is a 2-design seed followed by a middle part, so there is no recursion over `k` and only
-  two middle parts (`SweepSharp/HeadlineSplit`). The error of the lift is of the order of the square root of the parallel error.
+- **Lift.** The two halves of step 4 above, so only two middle parts (`SweepSharp/HeadlineSplit`). The error of the lift is of the order of the
+  square root of the parallel error.
 - **Harmonic sectors.** A sector `(p, r)` splits into harmonic sectors `(p − j, r − j)`, the parts killed by every pair projector
   (`SweepSharp/Filtration`). It is enough to bring each of them close to Haar (`SweepSharp/Reassemble`, `harmonicReassembly`).
 - **Block estimates.** The cost of a connected block is linear in `k` times its size (`SweepSharp/Local*`), and blocks of
@@ -125,8 +136,8 @@ General files import them, so they cannot move to `Designs/Architectures/` witho
 | Definitions | File |
 |---|---|
 | expander conditions `MaxDegLe`, `EdgeExpansionGe` | `StrongDesign/ExpanderDefs` in `K2` |
-| `GraphWin` and the constants `sle*` | `Graph/ExpanderSingleLogStatement`, `Graph/ExpanderSingleLogConst` |
+| `GraphWin`, a window in which every edge of a graph fires | `Graph/ExpanderSingleLogStatement` |
 | uniform edge weight `reW`, 2-design count `reT2` | `RandomEdge/ExpanderStatement` |
 | all-to-all gate law `unifW`, `iidLaw` | `RandomEdge/AllToAllStatement` |
-| brickwork constants `Nmid`, `etaMid` | `MiddleConst{,Statement}` |
+| constants `midEll`, `midKblk`, `midLam`, `etaMid` on a grid of `L^D` sites | `MiddleConst{,Statement}` |
 | `D`-dimensional grid and brickwork | `Designs/K2/StrongDesign/Brickwork/` |

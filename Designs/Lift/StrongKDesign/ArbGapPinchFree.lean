@@ -6,11 +6,11 @@ import StrongKDesign.ArbProof
 import StrongKDesign.Middle.PathGapPos
 
 /-!
-# Strong `k`-designs on arbitrary architectures in terms of the path gap, pinched levels
+# Strong `k`-designs for general fixed circuits in terms of the path gap
 
-Proofs of the statements of `StrongKDesign/ArbGapPinchStatement.lean`: `arbBlocksK`, `arbWindowsK` (`StrongKDesign/NoOS.lean`)
-with the middle theorem supplied by `middleGSweep_pathGapP` (`StrongKDesign/MiddleArbPinch.lean`), whose count is
-`NarbP` and whose seed accuracy is `etaArbP`.
+Proofs of the statements of `StrongKDesign/ArbGapPinchStatement.lean`. The middle theorem is `middleGSweep_pathGapP`
+(`StrongKDesign/MiddleArbPinch.lean`), whose count is `NarbP` and whose seed accuracy is `etaArbP`; `pathGap_pos`
+discharges its hypothesis.
 
 ## Main results
 
@@ -28,9 +28,9 @@ open StrongDesign
 theorem middleGSweepGapP : MiddleGSweepGapP := fun _ _ _ _ hq hk =>
   middleGSweep_pathGapP (pathGap_pos hq hk)
 
-/-- **`WindowsKDesign`** (`StrongKDesign/ArbGapPinchStatement.lean`). The windows are dealt out in order as seed, middle,
-middle, seed. The middle theorem `middleGSweepGapP` bounds the first half for the forward law and the second half for
-the inverse law, and `cascadeLift` joins the halves. -/
+/-- **`WindowsKDesign`** (`StrongKDesign/ArbGapPinchStatement.lean`). The windows are dealt out in order as seed,
+middle, middle, seed. The middle theorem `middleGSweepGapP` bounds the first half for the forward law and the second
+half for the inverse law, and `cascadeLift` joins the halves. -/
 theorem windowsKDesign : WindowsKDesign := by
   intro n q k g P R₂ ε R M S hn hq hg hk hε0 hε1 hK2 hP hS hR
   change 2 * ⌈R₂ (etaArbP n q k (headlineTheta ε k))⌉₊ + 2 * NarbP n q k g (pathGap q k) (headlineTheta ε k) ≤ R at hR

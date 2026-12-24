@@ -15,8 +15,9 @@ import StrongKDesign.Middle.PathGapPos
 /-!
 # Matched reduction with an additive `log n` for random edges of any connected graph: proofs
 
-Proofs of the propositions of `StrongKDesign/RandomEdge/MatchedLog/Statement.lean`. No path-gap
-hypothesis is needed (`pathGap_pos`).
+Proof of `RandomEdgeMatchedLogConst` (`StrongKDesign/RandomEdge/MatchedLog/Statement.lean`). No path-gap hypothesis is
+needed (`pathGap_pos`). The versions with existential constants and at bounded degree are in
+`Misc/StrongKDesign/RandomEdge/MatchedLog/Main.lean`.
 
 ## Main results
 
@@ -24,8 +25,8 @@ hypothesis is needed (`pathGap_pos`).
   `3 δ` on states and effects.
 * `matchedLog_middle`: `T ≥ mlMidC q k Δ · (T₂ + (E/c) (log n + log (1/θ)))` gates have parallel error at most
   `kTheta 136 θ k` in every sector `p + p' ≤ k`, if `T₂` gates have `(1, 1)`-error at most `θ ≤ 1/4`.
-* **`randomEdgeMatchedLogConst`, `randomEdgeMatchedDegAnyConst`**: the same with the explicit constants `matchedLogC q k`
-  and `matchedDegC q k D`. The two theorems above are deduced from them.
+* **`randomEdgeMatchedLogConst`**: `T ≥ matchedLogC q k · (T₂ + (E/c) log n)` gates have strong `k`-error at most `θ` if
+  `T₂` gates have strong 2-error at most `θ ≤ 1/4`.
 
 ## Proof
 

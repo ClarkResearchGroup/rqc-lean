@@ -10,14 +10,16 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 import StrongKDesign.Rows.Path
 
 /-!
-# Strong `k`-designs from consecutive sweeps: proofs for the architectures
+# Sweeps as graph sweeps, and brickwork as copies of one period
 
-Each statement of `Architectures/Sweeps/SweepRowsStatement.lean` is `sweepDesignK`
-(`StrongKDesign/Middle/SweepMiddle.lean`) with a count for `k = 2` that is already in the library.
+Facts about schedules that `Architectures/Sweeps/RowsSharp.lean` uses. The strong `k`-designs from consecutive sweeps
+with the constants of `sweepDesignK` are in `Misc/Architectures/Sweeps/SweepRows.lean`.
 
 ## Main results
 
-* `graphSweep_gateGraph`: a `g`-sweep is a graph sweep of its own gate graph;
+* `graphSweep_gateGraph`: a `g`-sweep is a graph sweep of its own gate graph.
+* `period_eq_zero`: all periods of a brick order are the same gate list.
+* `brickwork_eq_replicate`: brickwork of depth `2Ds` is `s` copies of its first period.
 -/
 
 noncomputable section
@@ -26,7 +28,7 @@ namespace StrongKDesign
 
 open StrongDesign StrongDesign.GridDBrick
 
-/-! ## Brickwork -/
+/-! ## The gate graph of a sweep -/
 
 /-- A `g`-sweep is a graph sweep of the graph of its gates. -/
 theorem graphSweep_gateGraph {n g : ℕ} {B : List (Edge n)} (hB : IsGSweep g B) : GraphSweep (gateGraph B) g B := by
@@ -34,6 +36,8 @@ theorem graphSweep_gateGraph {n g : ℕ} {B : List (Edge n)} (hB : IsGSweep g B)
   · obtain ⟨⟨e, he, hs⟩, -⟩ := (SimpleGraph.fromEdgeSet_adj _).1 huv
     exact ⟨e, he, hs.symm⟩
   · exact (SimpleGraph.fromEdgeSet_adj _).2 ⟨⟨e, he, rfl⟩, e.2⟩
+
+/-! ## Brickwork -/
 
 /-- All periods of a brick order are the same gate list. -/
 theorem period_eq_zero {L D : ℕ} {σ : ℕ → Fin D × Fin 2} (hσ : IsBrickOrder D σ) (j : ℕ) :

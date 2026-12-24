@@ -3,14 +3,19 @@ import Mathlib.Analysis.SpecialFunctions.Log.Base
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
 /-!
-# Explicit constants of the middle theorem on `D`-dimensional brickwork: definitions: superseded part
+# Explicit constants of the middle theorem on `D`-dimensional brickwork: rates and sweep counts
 
-Declarations moved from `Designs/Lift/StrongKDesign/MiddleConstStatement.lean`; what the main line still uses is there.
+The part of `Designs/Lift/StrongKDesign/MiddleConstStatement.lean` that the main line does not use. `Nmid` and `etaMid`
+(in that file) are the constants of the brickwork strong `k`-design in
+`Misc/Architectures/Brickwork/BrickworkGapStatement.lean`.
 
-## Main declarations
+## Main definitions
 
+* `midG D = 4D − 2` (gate overlap of a brickwork sweep);
+* `midPsweep D q k = 4 (5 + (104/5) k log q) g²` (`g = midG D`; entropy produced per sweep);
+* `midA0 = midKblk · midPsweep`, `midA = 2 midA0` (sweep rates);
 * `midNord = ⌈(1 + midA) midLam⌉₊`, `midNq = ⌈(1 + midA0) midLam⌉₊`;
-* **`Nmid L D q k Δ θ = midNord + midJ k · midNq`** and **`etaMid L D q k θ = θ⁴ / (64 · 4^k k³ n log q)`**.
+* **`Nmid L D q k Δ θ = midNord + midJ k · midNq`**.
 -/
 
 noncomputable section

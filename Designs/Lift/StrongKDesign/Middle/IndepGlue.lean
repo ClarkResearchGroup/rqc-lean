@@ -2,41 +2,27 @@ import RqcLean.Channel.PullTwirl
 import StrongKDesign.Middle.QSector
 
 /-!
-# Gluing of the independent twirl (the hypothesis `IndepGlue` of Prop 5.4)
+# Forward, conjugate and independent region twirls on the lattice register
 
 Roadmap `Notes/plans/ROADMAP_no_hypotheses.md`, wave 5 step 3; Eisert notes
-(`Notes/strong_designs_lattice_rewrite.pdf`) Prop. 5.4, first line of (5.17). The hypothesis `IndepGlue`
-(`Middle/QSector.lean`) asks for `D(ρ‖Fρ) ≤ Σ_i D(ρ‖F_i ρ) + β` for the independent twirls `F` (all sites) and
-`F_i` (block `B_i`). Eisert proves the multiplicative form (coefficient 8) by applying Lemma 4.4 to `F` directly;
-here the additive form with coefficient 1 is derived from the ordinary-sector gluing, without any gluing of mixed
-twirls (Wave-3 audit, problem 1).
+(`Notes/strong_designs_lattice_rewrite.pdf`) Prop. 5.4, first line of (5.17), which glues the independent twirl from
+its blocks. This file defines the twirls and proves the facts that the gluing uses; the gluing itself is
+`Drel_latIndepCE_le_sum_blocksV` (`Middle/ArbGluing.lean`).
 
 **Lattice twirls.** On the register `PReg n q p p' × α` of the sector `(p, p')`, `latFwdCE B` twirls the `p` forward
 copies by a Haar unitary on the sites of `B`, and `latConjCE B` twirls the `p'` conjugate copies by an independent
 Haar unitary on `B`. Each is an ordinary-sector region twirl read through a relabelling of the basis
 (`fwdSplit`, `conjSplit`: the other family of copies goes into the reference), so the ordinary-sector gluing
-`Drel_haarCE_le_sum_blocks_midEll` (`Middle/Gluing.lean`) applies to each family. The independent twirl is
+applies to each family. The independent twirl is
 `latIndepCE B = latConjCE B ∘ latFwdCE B`. Forward and conjugate twirls commute for any two regions
 (`latFwdCE_latConjCE_comm`), since their representations are `(P ⊗ 1) ⊗ 1` and `(1 ⊗ Q) ⊗ 1`.
 
-**Proof of the gluing.** Write `F⁺`, `F⁻` for the forward and conjugate twirls of all sites, `F⁺_i`, `F⁻_i` on the
-block `B_i`, and `F_i = F⁻_i F⁺_i`. Then
-* `D(ρ‖F⁻F⁺ρ) = D(ρ‖F⁻ρ) + D(F⁻ρ‖F⁺F⁻ρ)` (chain rule for the CE `F⁻`, and `F⁻F⁺ = F⁺F⁻`);
-* `D(F⁻ρ‖F⁺F⁻ρ) ≤ Σ_i D(F⁻ρ‖F⁺_i F⁻ρ) + midTmin/16` (forward gluing applied to the state `F⁻ρ`), and
-  `F⁻ρ = F⁻(F⁻_i ρ)` and `F⁺_i F⁻ρ = F⁻F⁺_i ρ = F⁻(F_i ρ)` (absorption `F⁻F⁻_i = F⁻`, commutation), so
-  `D(F⁻ρ‖F⁺_i F⁻ρ) ≤ D(F⁻_i ρ‖F_i ρ)` (data processing under `F⁻`);
-* `D(ρ‖F⁻ρ) ≤ Σ_i D(ρ‖F⁻_i ρ) + midTmin/16` (conjugate gluing);
-* `D(ρ‖F⁻_i ρ) + D(F⁻_i ρ‖F_i ρ) = D(ρ‖F_i ρ)` (chain rule for the CE `F⁻_i`, `F_i = F⁻_i F⁺_i`).
-
-Adding the two block terms gives `D(ρ‖Fρ) ≤ Σ_i D(ρ‖F_i ρ) + error`, with coefficient 1.
-
-The error is `midTmin/16 + midTmin/16 = midTmin/8`, the value `QSector` requires.
-
-**Bridge.** `QSector` states `IndepGlue` for `regionIndepCE e`, the independent twirl pulled back along a region
-bridge `e`. A `RegionMixedBridge` alone (an identity between mixed twirls) does not determine `regionIndepCE e`, so
-the transfer needs the extra identity `IndepBridge`: `regionIndepCE e = latIndepCE B`. For the natural bridge
-(region configurations times the outside configurations and the reference) it holds by the same range argument as
-the mixed bridge, one family at a time (`latFwdCE_eq_groupTwirl`, `coe_latFwdRep` give the representations).
+**Bridge.** `regionIndepCE e` (`Middle/MixedLemmas.lean`) is the independent twirl pulled back along a region bridge
+`e`. A `RegionMixedBridge` alone (an identity between mixed twirls) does not determine it, so statements about
+`regionIndepCE e` need the extra identity `IndepBridge`: `regionIndepCE e = latIndepCE B`. For the natural bridge
+(region configurations times the outside configurations and the reference) it holds by the same range argument as the
+mixed bridge, one family at a time (`latFwdCE_eq_groupTwirl`, `coe_latFwdRep` give the representations); see
+`Middle/RegionIndep.lean`.
 
 ## Main definitions
 
@@ -48,6 +34,9 @@ the mixed bridge, one family at a time (`latFwdCE_eq_groupTwirl`, `coe_latFwdRep
 
 * `Drel_submatrix_le`: data processing under a relabelling of the basis;
 * `latFwdCE_latConjCE_comm`: forward and conjugate region twirls commute;
+* `isCondExp_latFwdCE`, `isCondExp_latConjCE`, `isCondExp_latIndepCE`: the three twirls are conditional expectations;
+* `Drel_latFwdCE_le_latIndepCE`, `Drel_latConjCE_le_latIndepCE`: `D(ρ‖F⁺_B ρ), D(ρ‖F⁻_B ρ) ≤ D(ρ‖F_B ρ)`;
+* `latConjCE_univ_latConjCE`: the conjugate twirl of all sites absorbs that of any region.
 -/
 
 open Matrix
@@ -171,7 +160,7 @@ theorem isCondExp_latIndepCE (B : Finset (Fin n)) : IsCondExp (latIndepCE (q := 
 
 end Lattice
 
-/-! ## The gluing -/
+/-! ## Comparison of the twirls -/
 
 section Glue
 
@@ -213,7 +202,7 @@ theorem latConjCE_univ_latConjCE {n : ℕ} (B : Finset (Fin n))
   rw [pullMap_apply, pullMap_apply, pullMap_apply, submatrix_submatrix_symm, ← haarCE_eq_regionCE_univ,
     haarCE_regionCE]
 
-/-! ## Transfer to the pulled-back independent twirls of `QSector` -/
+/-! ## The pulled-back independent twirls -/
 
 /-- **Independent bridge** (hypothesis of a precisely stated form on a region bridge `e` of the region `B`): the
 independent twirl pulled back along `e` is the lattice independent twirl of `B`. For the natural bridge this follows

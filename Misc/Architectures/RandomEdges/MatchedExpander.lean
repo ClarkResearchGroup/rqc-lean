@@ -14,16 +14,18 @@ import Misc.Architectures.RandomEdges.DepthStatement
 /-!
 # Matched strong additive reduction on expanders and the complete graph: proofs
 
-Proofs of the propositions of `Misc/Architectures/RandomEdges/MatchedExpanderStatement.lean`. `E` is the number of edges,
-`h` the edge expansion, `d` the maximum degree, `d ≤ A h`.
+Proofs of the propositions of `Misc/Architectures/RandomEdges/MatchedExpanderStatement.lean` and of
+`Designs/Architectures/RandomEdges/MatchedExpanderStatement.lean`. `E` is the number of edges, `h` the edge expansion,
+`d` the maximum degree, `d ≤ A h`.
 
 * **Edge connectivity.** A set of sites or its complement has at most `n/2` sites, so every cut has at least `h`
   edges (`me_le_cut`), and the edge connectivity `c` is at least `h`. In particular `G` is connected.
 * **Upper bound at accuracy `1/4`** (`me_mid`): the sparsest-cut 2-design seed (`me_sparsestT2_le`) at accuracy
   polynomial in `1/n`, then the middle theorem on a `c`-edge-connected graph, take at most `meMid (E/h) (log n + 1)`
   gates.
-* **Lower bound** (`me_lower`): the coupon collector bound `(E/(8d)) (log n − 6) ≤ T₂` and `E log 4 ≤ 36 d T₂`
-  give `(E/d) (log n + 1) ≤ 202 T₂` for `n ≥ 3`. On two sites one gate is Haar.
+* **Lower bound** (`me_lower`, `Designs/Architectures/RandomEdges/MatchedExpander.lean`): the coupon collector bound
+  `(E/(8d)) (log n − 6) ≤ T₂` and `E log 4 ≤ 36 d T₂` give `(E/d) (log n + 1) ≤ 202 T₂` for `n ≥ 3`. On two sites one
+  gate is Haar.
 * **Smaller `θ`**: repetition of the forward error (`mc_amplify`) for the middle blocks and of the parallel 2-error
   for the 2-design blocks, then `sErrLe_iidLawW_of_blocks`.
 
@@ -31,7 +33,9 @@ Proofs of the propositions of `Misc/Architectures/RandomEdges/MatchedExpanderSta
 
 * `randomEdgeMatchedExpander`, `randomEdgeMatchedExpanderConst`, `randomEdgeMatchedExpanderSame`;
 * `randomEdgeMatchedComplete`, `randomEdgeMatchedCompleteConst`;
-* `iidLawW_reW_top`: random edges of the complete graph are the all-to-all model `iidLaw`.
+* `randomEdgeMatchedExpanderExConst`, `randomEdgeMatchedAllToAllExConst`: the reduction from accuracy `1/4` with the
+  explicit constant `matchedExpanderC q k A`, from the forward `k`-error `1/4` of `forward_quarter`;
+* `randomEdgeMatchedExpanderEx`, `randomEdgeMatchedAllToAllEx`: the same with existential constants.
 -/
 
 noncomputable section
@@ -297,13 +301,11 @@ theorem randomEdgeMatchedCompleteConst : RandomEdgeMatchedCompleteConst := by
   exact randomEdgeMatchedExpanderConst n q k (n - 1) (n / 2) 2 ⊤ T₂ T hn hq hk (by positivity) (me_maxDeg_top n)
     (me_expansion_top n) (me_top_ratio hn) hS hT
 
-/-! ## Moved from `Designs/Architectures/RandomEdges/MatchedExpander.lean` -/
-
 open StrongDesign
 
 variable {n q k d : ℕ} {Δ θ h A : ℝ}
 
-/-! ## The reduction -/
+/-! ## The reduction from accuracy `1/4` -/
 
 theorem one_le_matchedExpanderC (hq : 2 ≤ q) (hk : 3 ≤ k) {A : ℝ} (hA0 : 0 < A) : 1 ≤ matchedExpanderC q k A := by
   have hK1 := (forward_quarter hq (by omega : 2 ≤ k)).1

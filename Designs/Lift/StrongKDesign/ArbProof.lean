@@ -2,15 +2,12 @@ import StrongKDesign.ArbStatement
 import StrongKDesign.LadderLemmas
 
 /-!
-# Strong `k`-designs on arbitrary architectures: proofs
+# Windows of a gate list
 
-Proofs of `ArbBlocksK` and `ArbWindowsK` (`StrongKDesign/ArbStatement.lean`) with the hypothesis `OneSidedSandwich`
-(`arbBlocksK_ofOS`, `arbWindowsK_ofOS`); `StrongKDesign/NoOS.lean` discharges it and proves the Statement Props
-(`arbBlocksK`, `arbWindowsK`). The per-block form is
-`interval_gSweep` (`StrongKDesign/Interval.lean`) for blocks given as gate lists, with the extra gates before and
-after the blocks absorbed by monotonicity (`sErrLe_cat_sandwich`). For the window form, the windows of the schedule
-are dealt out in order: the first `s_L = ⌈R₂ ε_L⌉₊` windows (with the gates before and between them) form `L₀`, the
-next `N θ` windows form `M₁`, and so on (`exists_blocks`); the gates after the last block fire afterwards.
+`HasWindows S R P` (`R` disjoint consecutive windows of type `P` in the schedule `S`) for gate lists, and the splitting
+of a list with many windows into lists with prescribed numbers of windows. `windowsKDesign`
+(`StrongKDesign/ArbGapPinchFree.lean`) deals out the windows of a circuit in this way. The proofs of `ArbBlocksK` and
+`ArbWindowsK` are in `Misc/StrongKDesign/ArbProof.lean` and `Misc/StrongKDesign/NoOS.lean`.
 
 ## Main definitions
 
@@ -20,6 +17,7 @@ next `N θ` windows form `M₁`, and so on (`exists_blocks`); the gates after th
 
 * `hasWindowsL_succ`: a list with `R + 1` windows is `x ++ B ++ y` with `P B` and `y` having `R` windows.
 * `hasWindowsL_split`: `a + b` windows split into a prefix with `a` windows and a suffix with `b` windows.
+* `hasWindowsL_mono`, `hasWindows_mono`: a weaker window type.
 -/
 
 open Matrix MeasureTheory

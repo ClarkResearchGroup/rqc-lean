@@ -1,20 +1,21 @@
 import StrongKDesign.Middle.ArbBlock
 
 /-!
-# Per-window bounds for arbitrary `g`-sweeps
+# Static bounds along a virtual order
 
-Brief `Notes/plans/ARB_BRIEF.md`, track T2. For a window `B` (an `IsGSweep g` list) with a virtual path `VP`
-(`ArbBase.lean`; existence is the hypothesis `hVP`, proved in track T1), and `ρ' = chanList B ρ`:
+Brief `Notes/plans/ARB_BRIEF.md`, track T2. For a virtual order `v` of the sites (`ArbBase.lean`) and a positive
+definite state `ρ`, the relative entropy to a region twirl along `v` is bounded by
+`vEdgeSum v ρ = Σ_j D(ρ‖E_{vEdge v j} ρ)`, the sum over the virtual pairs (Lemma 4.3):
 
-* blocks: `Σ_i D(ρ'‖E_{B_i} ρ') ≤ 2 Kblk · vEdgeSum ≤ 2 a0 (S(ρ') − S(ρ))` (each virtual pair lies in at most two
-  blocks; congestion 2 in `sum_Drel_vEdge_le`; Lemma 4.2 for `g`-sweeps, `sum_Drel_gateSweep_le_vnEntropy`);
-* a single region `pathSitesV v 0 b`, `2 ≤ b ≤ 3ℓ`: `D(ρ'‖E_R ρ') ≤ a0 (S(ρ') − S(ρ))`.
+* blocks: `Σ_i D(ρ‖E_{B_i} ρ) ≤ 2 Kblk · vEdgeSum v ρ` (each virtual pair lies in at most two blocks);
+* a single region `R = pathSitesV v 0 b`, `2 ≤ b ≤ 3ℓ`: `D(ρ‖E_R ρ) ≤ Kblk · vEdgeSum v ρ`.
 
-Here `ℓ = arbEll`, `Kblk = arbKblk`, `a0 = arbA0 = 2 Kblk K4 P` (`MiddleArbConstStatement.lean`).
+Here `ℓ = arbEll` and `Kblk = arbKblk` (`MiddleArbConstStatement.lean`). `ArbRoute.lean` bounds `vEdgeSum` after a
+window by the entropy that the window produces, which gives the per-window bounds.
 
 ## Main results
 
-* `sum_Drel_regionCE_blocksV_le`, `Drel_pathSitesV_le`: the static block and single-region bounds along `v`.
+* `sum_Drel_regionCE_blocksV_le`, `Drel_pathSitesV_le`: the block and single-region bounds along `v`.
 -/
 
 open Matrix

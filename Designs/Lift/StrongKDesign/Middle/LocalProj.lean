@@ -2,7 +2,7 @@ import StrongKDesign.Middle.RegionBridge
 import StrongKDesign.Middle.SectorInduction
 
 /-!
-# The local pairing projection `P_B` and the coherence bound `CohLe` (Eisert Lemma 6.2)
+# The local pairing projection `P_B` and the weight of Eisert Lemma 6.2
 
 Roadmap `Notes/plans/ROADMAP_no_hypotheses.md`, wave 5, step 6; Eisert notes
 (`Notes/strong_designs_lattice_rewrite.pdf`) §6.2, Lemma 6.2 and Step 2 of the proof of Theorem 2.2.
@@ -20,7 +20,7 @@ properties of `P_B` that Lemma 6.2 uses:
   `Q_B A = 0` for Eisert's `A = Σ V_{ij}` (`regionPairKerProj_mul_eprIso`), and `P = rangeProj A` has its range in
   that of `A`.
 
-With these, `cohLe_of_localProj` (`StrongKDesign/Middle/SectorInduction.lean`) reduces `CohLe` to the weight
+With these, `cohLeR_of_localProj` (`StrongKDesign/Middle/ArbCoherence.lean`) reduces `CohLeR` to the weight
 `tr(F Φρ (P_B − P))`. That weight is converted here into the form of Eisert Lemma 5.2: for a positive definite input
 `ρ`, `tr(F Φρ (P_B − P)) = tr(P_B Φ(QρQ))` (`F` fixes `Q P_B Q = P_B − P` and is trace self-adjoint; `Q` commutes
 with the circuit), and `QρQ` is a `Q`-supported state times its weight `≤ 1` (`weight_le_of_pairWeightLe`). The input
@@ -35,7 +35,7 @@ of Lemma 5.2 is the hypothesis `PairWeightLe`: `tr(P_B Φρ₀) ≤ τ` for ever
 
 * `regionPairKerProj_mul_eprIso`, **`pairProj_mul_localPairProj`** (`P ≤ P_B`);
 * `regionCE_mul_localPairProj`, `regionCE_localPairProj`;
-* `weight_le_of_pairWeightLe`: the weight of `cohLe_of_localProj` from `PairWeightLe`;
+* `weight_le_of_pairWeightLe`: the weight of `cohLeR_of_localProj` from `PairWeightLe`.
 -/
 
 open Matrix

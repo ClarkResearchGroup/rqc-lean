@@ -13,7 +13,6 @@ Declarations moved from `Designs/Lift/StrongKDesign/Middle/ArbStatic.lean`; what
 * **`winBlk_arb`**, **`winCoh_arb`**: the per-window block and single-region bounds (`WinBlk`, `WinCoh`).
 * **`winBound_small`** (`n < 2ℓ`, every sector) and **`winBound_large`** (`2ℓ ≤ n`, given the gluing bound
   `hglue` along every virtual order): the per-window bounds `WinBound` on `D(ρ'‖E ρ')`.
-* `winBound_large`
 -/
 
 open Matrix

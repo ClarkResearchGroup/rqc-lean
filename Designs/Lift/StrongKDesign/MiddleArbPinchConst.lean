@@ -10,12 +10,14 @@ Arithmetic facts about the constants of `StrongKDesign/MiddleArbPinchStatement.l
 
 ## Main results
 
+* `two_le_lvlM`, `lvlM_spec_pairs : (32 π)^π ≤ q^(2 lvlM)` and `two_mul_pairs_le_pow_lvlM : 2 (p + p') ≤ q^lvlM` for a
+  sector `(p, p') = (r + 1, r' + 1)` with `p + p' ≤ k`;
 * `lvlK_nonneg`, `lvlAc_nonneg`, `lvlA_nonneg`, `lvlA_le_arbA0R`, `lvlA_cases`;
 * `log_two_div_tmin_nonneg`, `log_two_div_tmin_le_arbLam : log (2 / tmin) ≤ Λ`;
-* `le_lvlN`, `lvlN_mono`, `lvlN_le_arbNqG`; `arbNordR_eq_G` (by `rfl`), `arbNordR_le_NarbP`;
+* `lvlN_mono`, `arbNordR_le_NarbP`;
 * `le_sixteen_pow_lvlS : 8 / tmin² ≤ 16^lvlS`; `etaLvl_nonneg`, `etaLvl_pos`;
 * **`lvl_weight_le`**: the budget of the cell weight, `16^{-s} + (2 π)^s etaLvl ≤ tmin²/4` with `s = lvlS`;
-* `etaArbP_le_etaArb`, `etaArbP_le_etaLvl`, `etaArbP_eq_etaArb`, `etaArbP_pos`, `etaArbP_kTheta_pos`;
+* `etaArbP_le_etaArb`, `etaArbP_le_etaLvl`, `etaArbP_pos`, `etaArbP_le_one`.
 -/
 
 noncomputable section

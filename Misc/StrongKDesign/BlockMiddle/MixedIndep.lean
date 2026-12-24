@@ -7,11 +7,20 @@ import Misc.StrongKDesign.BlockMiddle.Tv
 /-!
 # The mixed block twirl against the independent one, in total variation: superseded part
 
-Declarations moved from `Designs/Lift/StrongKDesign/BlockMiddle/MixedIndep.lean`; what the main line still uses is there.
+Companion of `Designs/Lift/StrongKDesign/BlockMiddle/MixedIndep.lean`,
+which holds the declarations that the main line uses.
+
+Notation: `E_B = regionCE B`, `F_B = latIndepCE B`, `P_B = localPairProj B` and `Q_B = 1 − P_B`, for a region `B` of a
+mixed sector `(p, p')` (`p, p' ≥ 1`).
 
 ## Main declarations
 
-* `tvLe_regionCE_latIndepCE`
+* **`tvLe_regionCE_latIndepCE`**: `TV(E_B σ, F_B σ) ≤ tr(P_B σ) + ζ` for every state `σ`, `ζ = pairZeta (q^{|B|}) p p'`.
+
+Proof: `τ = E_B σ` commutes with `Q_B` (`Q_B` is central in the fixed algebra of `E_B`), so
+`τ = Q_B τ Q_B + P_B τ P_B`, and `F_B σ = F_B τ`. On the `Q_B` part `F_B σ_Q ⪰ (1 − ζ) σ_Q`
+(`posSemidef_map_sub_of_sector`, Eisert (5.11)), which costs `ζ tr σ_Q ≤ ζ`; the `P_B` part costs its weight
+`tr(P_B τ) = tr(P_B σ)`.
 -/
 
 open Matrix

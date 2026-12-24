@@ -3,34 +3,28 @@ import StrongKDesign.Middle.Lemma52Bridge
 import StrongKDesign.Middle.PairCentral
 
 /-!
-# Discharging `MixedInputs` under the path gap
+# Tools for Eisert's Prop 5.4 with `Q`-supported inputs
 
-Wave 5, step 5 and the final assembly; Eisert notes (`Notes/strong_designs_lattice_rewrite.pdf`) Prop 5.4, Lemma 5.2,
-Lemma 6.2, (5.9). Notation of `StrongKDesign/Middle/SectorInduction.lean`: `n = L^D`, `ℓ = midEll L D q k θ`,
-`P = pairProj r r' α`, `Q = 1 − P`, `Φ = chanList (W ++ brickwork)`, `E = haarCE`.
+Eisert notes (`Notes/strong_designs_lattice_rewrite.pdf`) Prop 5.4 and Lemma 5.2. Notation: `P = pairProj r r' α`,
+`Q = 1 − P`, `Φ = chanList l`, `E = haarCE`.
 
-## The density step (field `qsector`)
+## The density step
 
-Prop 5.4 (`Drel_brickState_le_qsector_glued`, `StrongKDesign/Middle/RegionIndep.lean`) is proved for positive
-definite inputs under the trajectory weight bound `re tr((1 − Q_{B_i}) ρ_{s+1}) ≤ w` with
-`96 k n log q · w ≤ midTmin k θ`. A `QSecLe` input `ρ₀` is supported on `Q`, hence not positive definite. We apply
-Prop 5.4 to `ρ_δ = (1 − δ) ρ₀ + δ 1/N` (`Rqc.mixId`), which is positive definite. The weight is linear in the input,
-so the weight of `ρ_δ` is at most `(1 − δ) w₀ + δ ≤ w₀ + δ`, where `w₀ = (k²/2)(q^{-4ℓ} + etaMid)` is the bound of
-Lemma 5.2 for `ρ₀` (`qsector_weight_le_regions`) and `δ` bounds the weight of the identity part. Since
-`2 etaMid ≤ eta2` (`two_mul_etaMid_le_eta2`), `w₀ + δ` still satisfies `96 k n log q (w₀ + δ) ≤ midTmin` for
-`δ ≤ k² etaMid / 2` (`weight_const_le_midTmin`). Finally `D(Φρ‖EΦρ) = S(EΦρ) − S(Φρ)` is continuous on states, so
-the bound passes to the limit `δ → 0⁺` (`qsecLe_of_mErrLe`).
+Prop 5.4 along a sequence of windows (`Drel_sweepSeq_le_qsector`, `StrongKDesign/Middle/ArbQSector.lean`) is proved
+for positive definite inputs under a weight bound `re tr((1 − Q_{B_i}) ρ) ≤ w` with `96 k n log q · w ≤ midTmin k θ`.
+A `QSecLe` input `ρ₀` is supported on `Q`, hence not positive definite. `qsecLe_arbG` (same file) applies the
+proposition to `ρ_δ = (1 − δ) ρ₀ + δ 1/N` (`Rqc.mixId`), which is positive definite. The weight is linear in the
+input, so the weight of `ρ_δ` is at most `(1 − δ) w₀ + δ ≤ w₀ + δ`, where `w₀ = (k²/2)(q^{-4ℓ} + etaMid)` is the bound
+of Lemma 5.2 for `ρ₀` and `δ` bounds the weight of the identity part. Since `2 etaMid ≤ eta2`, `w₀ + δ` still
+satisfies `96 k n log q (w₀ + δ) ≤ midTmin` for `δ ≤ k² etaMid / 2` (`weight_const_le_midTmin`). Finally
+`D(Φρ‖EΦρ) = S(EΦρ) − S(Φρ)` is continuous on states, so the bound passes to the limit `δ → 0⁺`. This file proves the
+three facts that the step uses.
 
 ## Main results
 
 * `two_mul_etaMid_le_eta2`: `2 etaMid ≤ eta2`;
 * `re_trace_one_sub_regionPairKerProj_mul_le`: `re tr((1 − Q_B) Y) ≤ re tr Y` for `Y ⪰ 0`;
-* `continuousWithinAt_Drel_chanList`: continuity of `ρ ↦ D(Φρ‖EΦρ)` on states;
-
-Throughout, `Δ` bounds the path gap for paths of ALL lengths (`PathGapGe q k Δ`), not just long ones. The sweep
-constant `midPsweep` (inside `midNord`) is `4 (5 + (104/5) k ln q) g²` (`g = 4D − 2`), from Eisert Lemma 4.2 via the
-quantum Jensen–Shannon divergence, Virosztek's metric theorem and the logarithmic comparison `D ≤ (10 + (52/5) ln c) JS`
-for `ρ ≤ c σ` (`Rqc.Drel_le_log_mul_qjs`).
+* `continuousWithinAt_Drel_chanList`: continuity of `ρ ↦ D(Φρ‖EΦρ)` on states.
 -/
 
 open Matrix Filter Topology

@@ -8,16 +8,17 @@ import StrongKDesign.RandomEdge.AllToAllStatement
 import StrongKDesign.RandomEdge.MatchedLog.ConstStatement
 
 /-!
-# Strong 2-designs, architecture by architecture: statements: superseded part
+# Strong 2-designs, architecture by architecture: statements of the special cases
 
-Declarations moved from `Designs/Architectures/TwoDesignStatement.lean`; what the main line still uses is there.
+The part of `Designs/Architectures/TwoDesignStatement.lean` that the main line does not use. The model and the notation
+are those of that file.
 
-## Main declarations
+## Main statements
 
-* `TwoDesignTypicalAllToAll`: the same for `T ≥ 17 n log (8n/(εδ))` random pairs.
+* `TwoDesignTypicalAllToAll`: one sample of `T ≥ 17 n log (8n/(εδ))` random pairs, with probability at least `1 − δ`.
 * `TwoDesignExpanderSweeps`: `R ≥ 50 (Δ/h) log (2n/ε)` blocks that fire every edge (maximum degree `Δ`).
 * `TwoDesignBrickworkLine`: one dimension, depth `T ≥ 2 (11.6 L + 26 log (2L/ε) + 1)`.
-* `TwoDesignGridRandomSites`
+* `TwoDesignGridRandomSites`: `T ≥ 24 D³ L n + 18 D n log (2n/ε)` random edges of the `D`-dimensional grid of side `L`.
 -/
 
 noncomputable section

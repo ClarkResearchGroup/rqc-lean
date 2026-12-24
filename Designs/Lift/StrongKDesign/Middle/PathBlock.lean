@@ -6,9 +6,9 @@ import StrongKDesign.MiddleConst
 
 Roadmap `Notes/plans/ROADMAP_no_hypotheses.md`, milestone P4; Eisert notes
 (`Notes/strong_designs_lattice_rewrite.pdf`), Lemma 4.3. A path block is an injective site map `s : Fin b ↪ Fin n`
-(for the snake path: `snakeInterval`), with path edges `blockEdge s i = (s i, s (i + 1))`, `i < b − 1`. On the
-`(p, p')` register `PReg n q p p' × α` (reference `α` included, so the statement is complete), `E_B = blockTwirl` is
-the Haar twirl of the block and `E_i` the twirl over a Haar gate on `blockEdge s i`.
+(for an interval of a virtual order: `vInterval`, `ArbBase.lean`), with path edges `blockEdge s i = (s i, s (i + 1))`,
+`i < b − 1`. On the `(p, p')` register `PReg n q p p' × α` (reference `α` included, so the statement is complete),
+`E_B = blockTwirl` is the Haar twirl of the block and `E_i` the twirl over a Haar gate on `blockEdge s i`.
 
 ## Main results
 

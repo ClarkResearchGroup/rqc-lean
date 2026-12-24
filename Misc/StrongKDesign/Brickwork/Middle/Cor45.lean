@@ -14,10 +14,22 @@ import Misc.StrongKDesign.MiddleConstStatement
 /-!
 # Eisert Cor 4.5 on matrices: the forward entropy bound for brickwork: superseded part
 
-Declarations moved from `Designs/Lift/StrongKDesign/Brickwork/Middle/Cor45.lean`; what the main line still uses is there.
+Companion of `Designs/Lift/StrongKDesign/Brickwork/Middle/Cor45.lean`,
+which holds the declarations that the main line uses.
+
+This file instantiates the real-number recursion `midCor45_large`, `midCor45_small`
+(`Misc/StrongKDesign/Middle/Recursion.lean`) with `x_s = D(ρ_s‖E ρ_s)`, where `ρ_s` is the state after `s` brickwork
+sweeps and `E = haarCE` is the global twirl. The labels P4 to P6 in the docstrings below are these inputs:
+* P6, `sum_Drel_snakeEdge_brickworkSweep_le_vnEntropy` (Eisert Lemma 4.2): `σ_s ≤ midPsweep (x_s − x_{s+1})`, with `σ_s`
+  the sum over the snake edges of `D(ρ_{s+1}‖E_e ρ_{s+1})`;
+* P5, `Drel_haarCE_le_sum_blocks_midEll` (Lemma 4.4, ordinary sectors), and P4, `Drel_snakeBlock_le_Kblk` (Lemma 4.3),
+  on the blocks of the snake: `x_{s+1} ≤ 2 midKblk σ_s + midTmin/16` on a large system (`2ℓ ≤ n`), and
+  `x_{s+1} ≤ midKblk σ_s` on a small one (`n < 2ℓ`), where the whole snake is one block.
 
 ## Main declarations
 
+* `regionCE_pathSites_eq_blockTwirl`, `haarCE_eq_blockTwirl_snake`: the twirls of a snake interval and of the whole
+  snake are block twirls; `Drel_haarCE_le_index`: `D(ρ‖E ρ) ≤ 2 n (p + p') log q`.
 * `Drel_blockTwirl_snakeInterval_le`: Lemma 4.3 on a snake interval in every sector, including `p + p' = 0`.
 * `Drel_haarCE_le_edgeSum_large` (ordinary sectors, `2ℓ ≤ n`) and `Drel_haarCE_le_edgeSum_small` (`n < 2ℓ`).
 * `brickState_succ`, `edgeSum_le_midPsweep_mul`: P6 for the sweep `s` located inside brickwork of depth `2D(s+1)`.
@@ -25,7 +37,7 @@ Declarations moved from `Designs/Lift/StrongKDesign/Brickwork/Middle/Cor45.lean`
   (ordinary sector, large system) and `≤ midTmin / 2` after `N ≥ midNord` sweeps (small system, any sector).
 * **`entropyLe_brickwork_ordinary`**, **`entropyLe_brickwork_small`**, `entropyLe_zero_sector`: the forward bound
   `EntropyLe (L^D) q p p' (l ++ brickwork L D (2Ds) σ) θ` of `middleBrickwork_of_entropy` for every prefix `l`.
-  The mixed sectors `p, p' ≥ 1` on large systems are treated in `StrongKDesign/Middle/SectorInduction.lean`
+  The mixed sectors `p, p' ≥ 1` on large systems are treated in `Misc/StrongKDesign/Middle/SectorInduction.lean`
   (`middleBrickwork_of_inputs`).
 -/
 

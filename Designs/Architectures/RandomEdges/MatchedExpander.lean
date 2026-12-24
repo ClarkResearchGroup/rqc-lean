@@ -3,19 +3,22 @@ import Architectures.RandomEdges.Depth
 import StrongKDesign.RandomEdge.Matched.CouponLower
 
 /-!
-# Matched strong additive reduction on expanders: proofs
+# Matched strong additive reduction on expanders: the lower bound and the assembly
 
-Proofs of the two propositions of `Architectures/RandomEdges/MatchedExpanderStatement.lean`.
+`G` has `E` edges and maximum degree at most `d`. The lower bound turns a gate count `O((E/d) (log n + 1))` into a
+multiple of the strong 2-design time `T₂` at accuracy `1/4`.
 
 ## Main results
 
-* `me_lower`: a strong 2-error at most `1/4` needs `(E/d) (log n + 1) ≤ 202 T₂` at maximum degree at most `d`.
-* `me_assemble`: a forward `k`-error `1/4` after `M T₂` gates gives strong `k`-error `θ` after `O(M log (1/θ)) T₂` gates.
+* `me_lower`: a parallel error at most `1/4` in every sector `p + p' ≤ 2` after `T₂` gates needs
+  `(E/d) (log n + 1) ≤ 202 T₂` on at least three sites. It is the lower bound used in
+  `Architectures/RandomEdges/MatchedExpanderCascProof.lean`.
+* `me_assemble`: a forward `k`-error `1/4` after `M T₂` gates gives strong `k`-error `θ` after `O(M log (1/θ)) T₂`
+  gates, by repetition and the accuracy ladder from `2` to `k`.
 
-## Proof
-
-`exists_forward_quarter` gives forward `k`-error `1/4` after `O((E/h) (log n + 1))` gates. For `d ≤ A h` the lower bound
-`me_lower` makes this count `O(A T₂)`, and repetition reaches the accuracy `θ`.
+The proofs of `RandomEdgeMatchedExpanderEx` and `RandomEdgeMatchedAllToAllEx`
+(`Architectures/RandomEdges/MatchedExpanderStatement.lean`) are in
+`Misc/Architectures/RandomEdges/MatchedExpander.lean`.
 -/
 
 noncomputable section

@@ -25,10 +25,10 @@ commutation of operators on disjoint regions and the product of pair projectors 
 
 * `mul_apply_of_supp`, `mul_apply_of_supp'`: a product `X * Y` (`Y * X`) of a matrix supported on pairs that agree
   off `B` and one supported on pairs that agree on `B` has a single intermediate configuration.
-* **`ActsOn.commute`**: `ActsOn B X → FixesOn B Y → Commute X Y`; `ActsOn.fixesOn_of_disjoint`, `FixesOn.mono`,
+* **`ActsOn.commute`**: `ActsOn B X → FixesOn B Y → Commute X Y`; `ActsOn.fixesOn_of_disjoint`,
   `ActsOn.commute_of_disjoint`; `ActsOn` is closed under `0`, `1`, `+`, `-`, `•`, finite sums and `1 - ·`.
-* `locOp_apply`, `specOp_apply` (entries), `actsOn_locOp`, `fixesOn_specOp`, `locOp_mul`, `locOp_one`, `locOp_add`,
-  `locOp_sub`, `locOp_smul`, `locOp_sum`, `locOp_mul_specOp`.
+* `locOp_apply`, `specOp_apply` (entries), `actsOn_locOp`, `fixesOn_specOp`, `locOp_mul`, `locOp_one`,
+  `locOp_sum`, `locOp_mul_specOp`.
 * `latQ_eq_locOp`, `latPair_eq_locOp`, `coe_latFwdRep_eq_locOp`, `coe_latConjRep_eq_locOp`,
   `coe_parRepA_regionRep_eq_locOp`: the existing operators of a region are `locOp`s; hence `actsOn_latQ`,
   `actsOn_latPair`, `actsOn_latFwdRep`, `actsOn_latConjRep`, `actsOn_parRepA_regionRep`.

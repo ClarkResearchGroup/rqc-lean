@@ -14,13 +14,14 @@ Declarations moved from `Designs/Lift/StrongKDesign/Middle/QSector.lean`; what t
 
 ## Main declarations
 
+* `IndepTwirlData`: the static data of (5.17): CEs `F`, `F_i` with `E F = F`, `E_i F_i = F_i`, and the Lemma 5.3
+  bound `D(E_i ρ‖F_i ρ) ≤ c · re tr(P_i ρ) + δ`;
 * `IndepGlue`: Eisert Lemma 4.4 for the independent twirl, in additive form with coefficient 1:
   `D(ρ‖Fρ) ≤ Σ_i D(ρ‖F_i ρ) + β_glue`. Since `F = F^{fwd} F^{conj}` is a product of two commuting ordinary-sector
   twirls, this follows from the ordinary-sector gluing (`Drel_haarCE_le_sum_blocks_midEll`, one family at a time with
   the other family in the reference) and a data-processing argument that combines the two block terms into
   `D(ρ‖F_i ρ)` (`Middle/IndepGlue.lean`), with `β_glue = midTmin/8`. No tensor product of CP inequalities is needed
   (Wave-3 audit, problem 1).
-* `IndepGlue`: the gluing hypothesis above.
 * `sum_Drel_regionCE_blocks_le`: Lemma 4.3 on the blocks, `Σ_i D(ρ‖E_i ρ) ≤ 2 midKblk Σ_e D(ρ‖E_e ρ)`;
 * `Drel_haarCE_le_of_indep`: (5.17) for one state;
 * **`Drel_brickState_le_qsector`**: Prop 5.4 with abstract data: if `m (c w + δ) + β_glue ≤ midTmin/2`, then
@@ -29,7 +30,7 @@ Declarations moved from `Designs/Lift/StrongKDesign/Middle/QSector.lean`; what t
   `δ = 4 k²/q^{4ℓ}` (Lemma 5.3 via `Drel_regionCE_le'`, block size `2ℓ ≤ |B_i| < 3ℓ`);
 * **`Drel_brickState_le_qsector_explicit`**: Prop 5.4 with explicit constants: `β_glue ≤ midTmin/8`,
   `96 k n log q · w ≤ midTmin`, `N ≥ midNord L D q k Δ θ` give `x_N ≤ midTmin k θ ≤ 2θ²`.
-* `Drel_brickState_le_two_sq_qsector`
+* `Drel_brickState_le_two_sq_qsector`: the same with target `2θ²`.
 -/
 
 open Matrix

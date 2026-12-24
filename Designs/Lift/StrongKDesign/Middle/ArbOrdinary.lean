@@ -1,21 +1,22 @@
 import StrongKDesign.Middle.ArbReverse
 
 /-!
-# The ordinary-sector recursion for arbitrary `g`-sweeps and the assembly skeleton
+# The ordinary-sector recursion for arbitrary `g`-sweeps
 
 Brief `Notes/plans/ARB_BRIEF.md`, track T3. A schedule with `R ≥ 1` windows that are `g`-sweeps is a prefix followed
 by a `SweepSeq` (`exists_sweepSeq`). Along a `SweepSeq`, a per-window bound `WinBound` (after every `g`-sweep,
 `D(ρ'‖Eρ') ≤ c (S(ρ') − S(ρ)) + β`) gives the relaxation step `x_{s+1} ≤ c (x_s − x_{s+1}) + β` for
 `x_s = D(ρ_s‖Eρ_s)` (the extra gates after a window only decrease `x`), and the relaxation recursion
 (`RqcLean/Analysis/RelaxRec.lean`) gives `x_N ≤ τ + β` after `N ≥ (1 + c) log(2 k n log q / τ)` windows
-(`secLe_of_winBound_log`; `secLe_of_winBound` is the case `τ = tmin/2`). The assembly `middleGSweep_of_parts` takes
-the per-window bounds of the ordinary sectors (large and small systems) and the mixed-sector bound as hypotheses.
+(`secLe_of_winBound_log`; `secLe_of_winBound` is the case `τ = tmin/2`). The per-window bounds are hypotheses here;
+`winBound_largeR` and `winBound_smallR` (`Middle/ArbRoute.lean`) supply them.
 
 ## Main results
 
 * `exists_sweepSeq`: a list with `R ≥ 1` windows is `x ++ S.list R`;
 * `secLe_of_winBound_log`, `secLe_of_winBound`, `secLe_ordinary_arbG`, `secLe_small_arbG` (generic rate `a0`) and
-  their instances `secLe_ordinary_arb`, `secLe_small_arb`, `secLe_zero_zero`;
+  their instances `secLe_ordinary_arb`, `secLe_small_arb`;
+* `secLe_zero_zero`: the sector `(0, 0)`.
 -/
 
 open Matrix

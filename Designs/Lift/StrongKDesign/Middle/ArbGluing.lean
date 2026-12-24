@@ -4,11 +4,24 @@ import StrongKDesign.Middle.IndepGlue
 /-!
 # Additive gluing along a virtual order (Eisert Lemma 4.4 for arbitrary `g`-sweeps)
 
-Brief `Notes/plans/ARB_BRIEF.md`, track T5. The brickwork gluing of `Middle/Gluing.lean` (section `Snake`) and of
-the independent twirl (`Middle/IndepGlue.lean`) used the snake only through the intervals `pathSites L D a b`;
-here the snake is replaced by an arbitrary order `v : Fin n ≃ Fin n` of the sites, with intervals
+Brief `Notes/plans/ARB_BRIEF.md`, track T5. The sites are ordered by an arbitrary `v : Fin n ≃ Fin n`, with intervals
 `pathSitesV v a b`, tiles `[tileStart n ℓ i, tileStart n ℓ (i + 1))` and blocks `blockSitesV v ℓ i` (tiles `i` and
-`i + 1`). The proofs are copies of the brickwork ones.
+`i + 1`). One gluing step is `regionCE_glue_cpLe` (`Middle/Gluing.lean`), for the ordinary sectors. The independent
+twirl is glued one family of copies at a time (`Middle/IndepGlue.lean`). The versions for the snake of the brickwork
+are in `Misc/StrongKDesign/Middle/` (`Gluing.lean`, `IndepGlue.lean`).
+
+## Gluing of the independent twirl
+
+Write `F⁺`, `F⁻` for the forward and conjugate twirls of all sites, `F⁺_i`, `F⁻_i` for those on the block `B_i`,
+`F = F⁻ F⁺` and `F_i = F⁻_i F⁺_i`. Then
+* `D(ρ‖F⁻F⁺ρ) = D(ρ‖F⁻ρ) + D(F⁻ρ‖F⁺F⁻ρ)` (chain rule for the CE `F⁻`, and `F⁻F⁺ = F⁺F⁻`);
+* `D(F⁻ρ‖F⁺F⁻ρ) ≤ Σ_i D(F⁻ρ‖F⁺_i F⁻ρ) + midTmin/16` (forward gluing applied to the state `F⁻ρ`), and
+  `F⁻ρ = F⁻(F⁻_i ρ)` and `F⁺_i F⁻ρ = F⁻F⁺_i ρ = F⁻(F_i ρ)` (absorption `F⁻F⁻_i = F⁻`, commutation), so
+  `D(F⁻ρ‖F⁺_i F⁻ρ) ≤ D(F⁻_i ρ‖F_i ρ)` (data processing under `F⁻`);
+* `D(ρ‖F⁻ρ) ≤ Σ_i D(ρ‖F⁻_i ρ) + midTmin/16` (conjugate gluing);
+* `D(ρ‖F⁻_i ρ) + D(F⁻_i ρ‖F_i ρ) = D(ρ‖F_i ρ)` (chain rule for the CE `F⁻_i`).
+
+Adding the two block terms gives `D(ρ‖Fρ) ≤ Σ_i D(ρ‖F_i ρ) + midTmin/8`, with coefficient 1.
 
 ## Main results
 
@@ -280,9 +293,8 @@ variable {k : ℕ} {θ : ℝ}
 /-- **Gluing of the independent twirl along `v`** (Eisert (5.17), first line, additive form): on a large system
 (`2 arbEll ≤ n`), for `p + p' ≤ k` and every `ρ ≻ 0` of trace one,
 `D(ρ‖Fρ) ≤ Σ_{i < n/ℓ − 1} D(ρ‖F_{B_i} ρ) + midTmin k θ / 8`, `ℓ = arbEll n q k θ`, `F = latIndepCE univ`,
-`F_{B_i} = latIndepCE (blockSitesV v ℓ i)`. The proof is that of `Drel_latIndepCE_le_sum_blocks`
-(`Middle/IndepGlue.lean`): the two per-block terms combine to `D(ρ‖F_{B_i} ρ)` by absorption, data processing
-under `F⁻` and the chain rule for `F⁻_{B_i}`. -/
+`F_{B_i} = latIndepCE (blockSitesV v ℓ i)`. Proof: the two per-block terms combine to `D(ρ‖F_{B_i} ρ)` by absorption,
+data processing under `F⁻` and the chain rule for `F⁻_{B_i}`. -/
 theorem Drel_latIndepCE_le_sum_blocksV (v : Fin n ≃ Fin n) (hq : 2 ≤ q) (hk : 1 ≤ k) (hn2 : 2 ≤ n)
     (hθ : 0 < θ) (hθ2 : θ ≤ 1 / 2) (hn : 2 * arbEll n q k θ ≤ n) {p p' : ℕ} (hpk : p + p' ≤ k)
     {α : Type*} [Fintype α] [DecidableEq α]

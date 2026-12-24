@@ -2,49 +2,23 @@ import StrongKDesign.Brickwork.Middle.Cor45
 import StrongKDesign.Middle.MixedLemmas
 
 /-!
-# Eisert's Proposition 5.4: convergence of a mixed sector with small pairing weight
+# Lemma 5.3 on a block with explicit constants
 
 Roadmap `Notes/plans/ROADMAP_no_hypotheses.md`, milestone P9; Eisert notes (`Notes/strong_designs_lattice_rewrite.pdf`)
-Proposition 5.4, eqs. (5.16)–(5.18). Sector `(p, p')` with `p, p' ≥ 1`, `p + p' ≤ k`, on the brickwork of
-`n = L^D` sites, tile length `ℓ = midEll L D q k θ` and the snake blocks `B_i = blockSites L D ℓ i`.
+Lemma 5.3 and Proposition 5.4. Sector `(p, p')` with `p, p' ≥ 1`, `p + p' ≤ k`. For a region `B` with a region bridge
+`e` (`RegionMixedBridge`, `MixedLemmas.lean`), `E_B = regionCE B` is the mixed twirl (one unitary for both families of
+copies), `F_B = regionIndepCE e` the independent twirl (independent unitaries on the forward and on the conjugate
+copies) and `Q_B = regionPairKerProj e` the projector without a local pair. This file bounds the defect
+`D(E_B ρ‖F_B ρ)` by the pairing weight `re tr((1 − Q_B) ρ)`, with explicit constants for blocks of `2ℓ` to `3ℓ` sites.
 
-Write `E = haarCE`, `E_i = regionCE B_i` (the mixed twirls, one unitary for both families), `F`, `F_i` for the
-independent twirls (independent unitaries on the forward and on the conjugate copies) and
-`x_s = D(ρ_s‖E ρ_s)` for the state `ρ_s` after `s` brickwork sweeps. The proof is Eisert's (5.17):
-
-  `D(ρ‖Eρ) ≤ D(ρ‖Fρ)`                                  (`F = E F`, chain rule)
-  `        ≤ Σ_i D(ρ‖F_i ρ) + β_glue`                  (gluing of the independent twirl, hypothesis `IndepGlue`)
-  `        = Σ_i [D(ρ‖E_i ρ) + D(E_i ρ‖F_i ρ)] + β_glue` (`F_i = E_i F_i`, chain rule)
-  `        ≤ 2 midKblk Σ_e D(ρ‖E_e ρ) + m (c w + δ) + β_glue`  (Lemma 4.3 on the blocks; Lemma 5.3),
-
-where `m = n/ℓ − 1` is the number of blocks and `w` bounds the pairing weights `tr(P_{B_i} ρ_s)` along the
-trajectory. With Lemma 4.2 (`edgeSum_le_midPsweep_mul`) this gives `x_{s+1} ≤ midA (x_s − x_{s+1}) + β`
-(`midA = 2 midA0`, `midA0 = midKblk · midPsweep`), and the relaxation recursion (`midRec_le_half`) gives
-`x_N ≤ midTmin` after `N ≥ midNord` sweeps.
-
-**Hypotheses of this file** (each of a precisely stated form; all three are supplied for the concrete bridges
-`regionMixedEquiv` in `RegionBridge.lean`, `IndepGlue.lean`, `RegionIndep.lean` and `Lemma52Bridge.lean`, and the
-result is assembled in `Drel_brickState_le_qsector_glued` and `MixedDischarge.lean`):
-* the region bridges `RegionMixedBridge` of `MixedLemmas.lean` for every block and for the whole lattice (they
-  identify `regionCE` with `mixedCE` and define `F_i`, `F`, `Q_{B_i}` on the lattice register);
-* Eisert Lemma 5.2 (pairing weights after a two-design prefix): the trajectory hypothesis
-  `re tr((1 − Q_{B_i}) ρ_{s+1}) ≤ w` for all `s < N` and all blocks, with `96 k n log q · w ≤ midTmin`.
-
-The Q-supported input of Eisert's statement enters only through Lemma 5.2, so the statements here hold for every
-positive definite input state `ρ` (the state at the end of the prefix) that satisfies the weight hypothesis.
-
-## Main definitions
-
-* `IndepTwirlData`: the static data of (5.17) — CEs `F`, `F_i` with `E F = F`, `E_i F_i = F_i`, and the Lemma 5.3
-  bound `D(E_i ρ‖F_i ρ) ≤ c · re tr(P_i ρ) + δ`;
+The bound is one step of Eisert's (5.17), which proves Prop 5.4; (5.17) along a sequence of `g`-sweeps is in
+`ArbQSector.lean`, and the version for brickwork in `Misc/StrongKDesign/Middle/QSector.lean`.
 
 ## Main results
 
-
-Throughout, `Δ` bounds the path gap for paths of ALL lengths (`PathGapGe q k Δ`), not just long ones. The sweep
-constant `midPsweep` (inside `midA`, `midNord`) is `4 (5 + (104/5) k ln q) g²` (`g = 4D − 2`), from Eisert Lemma 4.2 via
-the quantum Jensen–Shannon divergence, Virosztek's metric theorem and the logarithmic comparison
-`D ≤ (10 + (52/5) ln c) JS` for `ρ ≤ c σ` (`Rqc.Drel_le_log_mul_qjs`).
+* **`Drel_regionCE_le_explicit`**: `D(E_B ρ‖F_B ρ) ≤ 6 k ℓ log q · re tr((1 − Q_B) ρ) + 4 k²/q^{4ℓ}` for
+  `2ℓ ≤ |B| ≤ 3ℓ` and `2k² ≤ q^ℓ`;
+* `pullMap_mixedCE_regionIndepCE`: the pulled-back mixed twirl fixes the output of the pulled-back independent twirl.
 -/
 
 open Matrix
@@ -56,7 +30,7 @@ namespace StrongKDesign
 
 open StrongDesign StrongDesign.GridDBrick Rqc Rqc.Weingarten
 
-/-! ## Two elementary facts -/
+/-! ## Elementary facts -/
 
 /-- `−log(1 − ζ) ≤ 2ζ` for `0 ≤ ζ ≤ 1/2`. -/
 theorem neg_log_one_sub_le_two_mul {ζ : ℝ} (h0 : 0 ≤ ζ) (h1 : ζ ≤ 1 / 2) : -Real.log (1 - ζ) ≤ 2 * ζ := by
@@ -92,7 +66,7 @@ theorem pullMap_mixedCE_regionIndepCE {n q p p' h : ℕ} {α β : Type*} [Fintyp
     pullMap e (mixedCE h p p' β) (regionIndepCE e X) = regionIndepCE e X := by
   rw [regionIndepCE, pullMap_apply, pullMap_apply, submatrix_submatrix_symm, mixedCE_indepCE]
 
-/-! ## The data from the region bridges, and Prop 5.4 with explicit constants -/
+/-! ## Lemma 5.3 with explicit constants -/
 
 section Explicit
 

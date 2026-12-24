@@ -7,7 +7,16 @@ import StrongKDesign.Middle.SweepBrickwork
 /-!
 # `MiddleBrickwork` from a forward entropy bound: superseded part
 
-Declarations moved from `Designs/Lift/StrongKDesign/Brickwork/Middle/Reduction.lean`; what the main line still uses is there.
+Companion of `Designs/Lift/StrongKDesign/Brickwork/Middle/Reduction.lean`,
+which holds the declarations that the main line uses.
+
+`chanList p p' α l` is the composition of the gate twirls along the edge list `l` (head first), and
+`EntropyLe n q p p' l θ` says `D(Φρ ‖ E Φρ) ≤ 2θ²` for `Φ = chanList l`, every finite reference and every positive
+definite state `ρ`.
+`middle_of_Drel` (`StrongKDesign/Middle/Reduction.lean`) needs an entropy bound for the forward channel (`W`, then the
+brickwork) and one for the mirror channel (both reversed). For brickwork the second follows from the first: the gates
+of a layer are disjoint, so reversed brickwork acts like brickwork in the reversed layer order, which is again a
+periodic brick order, and `rev W` satisfies `MErrLe` whenever `W` does (`mErrLe_rev`).
 
 ## Main declarations
 
@@ -142,7 +151,7 @@ theorem chanList_brickwork_reverse {L D : ℕ} (hD : 1 ≤ D) {σ : ℕ → Fin 
 
 end Brick
 
-/-! ## The interface for P12 -/
+/-! ## The reduction to the forward bound -/
 
 /-- `EntropyLe` only sees the channel of the last part of the edge list. -/
 theorem entropyLe_append_congr {p p' : ℕ} (l : List (Edge n)) {m m' : List (Edge n)}

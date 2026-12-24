@@ -14,9 +14,7 @@ Declarations moved from `Designs/Lift/StrongKDesign/Middle/Lemma52.lean`; what t
 
 * `brickState_chanList_eq`, **`trajWeight_le_general`**, **`trajWeight_le`** (along `W ++ brickwork`);
 * **`qsector_weight_le`**: the hypothesis `hw` of `Drel_brickState_le_qsector_explicit` with
-  `w = (k²/2)(q^{-4ℓ} + η)` for the input `chanList W ρ₀`;
-* `trajWeight_le_general`
-* `submatrix_sum_equiv`
+  `w = (k²/2)(q^{-4ℓ} + η)` for the input `chanList W ρ₀`.
 -/
 
 open Matrix MeasureTheory

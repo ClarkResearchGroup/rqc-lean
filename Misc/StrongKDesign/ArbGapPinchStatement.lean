@@ -4,14 +4,26 @@ import StrongKDesign.Middle.PathGap
 import StrongKDesign.MiddleArbPinchStatement
 
 /-!
-# Strong `k`-designs on arbitrary architectures in terms of the path gap, pinched levels: statements: superseded part
+# Theorem 9 in terms of the path gap, pinched levels: statements
 
-Declarations moved from `Designs/Lift/StrongKDesign/ArbGapPinchStatement.lean`; what the main line still uses is there.
+The part of `Designs/Lift/StrongKDesign/ArbGapPinchStatement.lean` that the main line does not use; the main-line
+statement for fixed circuits is `WindowsKDesign`.
 
-## Main declarations
+These are the path-gap versions of Theorem 9 (`ArbBlocksK`, `ArbWindowsK` of `Misc/StrongKDesign/ArbStatement.lean`)
+with the middle count `NarbP n q k g (pathGap q k) θ` in place of `Narb` and `NarbR`, and the seed accuracy
+`etaArbP n q k θ` in place of `etaArb n q k θ`. All other conventions (`κ = 136`, `θ = kTheta 136 ε k`, the half norm)
+are the same.
 
-* `ArbBlocksKGapP`, `ArbWindowsKGapP`: Theorem 9 per block and counted in windows, with
-  `NarbP` as the middle count and `etaArbP` as the seed accuracy.
+`NarbP ≤ NarbR` (`NarbP_le_NarbR`, `Misc/StrongKDesign/MiddleArbPinchConst.lean`), but the seed accuracy is
+`etaArbP = min etaArb etaLvl ≤ etaArb`: when `etaLvl < etaArb`, a statement here asks for more accurate seeds than its
+twin in `Misc/StrongKDesign/ArbGapRouteStatement.lean` and therefore does not imply it. `etaArb` decreases like `1/n`
+and `etaLvl` does not depend on `n`, so this happens for `n` below a threshold that depends on `q`, `k`, `ε`: at
+`q = 2`, `ε = 0.01` for `n ≲ 100` when `k = 3` and for `n ≲ 3·10¹⁸` when `k = 4`.
+
+## Main statements
+
+* `ArbBlocksKGapP`, `ArbWindowsKGapP`: Theorem 9 per block and counted in windows, with `NarbP` as the middle count and
+  `etaArbP` as the seed accuracy.
 -/
 
 noncomputable section

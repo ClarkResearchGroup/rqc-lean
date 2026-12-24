@@ -7,17 +7,20 @@ import StrongKDesign.Tools.BellDefect.PackFamily
 import StrongKDesign.Tools.BellDefect.SweepConst
 
 /-!
-# The `Q` sectors along consecutive sweeps of a connected graph
+# Tools for the `Q` sectors along consecutive windows
 
-The windows are consecutive graph sweeps (`GraphSweep G g`) of a connected graph `G`. The abstract decay theorem
-`qsec_decay_of_family_sweep` (`Tools/BellDefect/SweepDecay.lean`) is applied to one family of blocks
-(`Tools/BellDefect/PackFamily.lean` with a single edge list, the edges of `G`): the interval blocks of a virtual path
-of `G`, and one block per edge. Its cap on the Bell weights comes from the seed: after a seed of small `(1,1)` error
-and any later gates, a pair of a `Q`-supported state has weight at most `q^{−2|S|} + η` on a set `S`.
+The decay of the `Q` sectors along consecutive sweeps of a connected graph is proved in
+`StrongKDesign/SweepSharp/QDecay.lean`. This file has the index bound that starts the decay, the cap on the Bell
+weights that comes from the seed (after a seed of small `(1,1)` error and any later gates, a pair of a `Q`-supported
+state has weight at most `q^{−2|S|} + η` on a set `S`), and the state after consecutive windows as the state after one
+gate list.
 
 ## Main results
 
 * `Drel_latIndepCE_le_index`: `D(ρ‖F_A ρ) ≤ 2 (p + p') |A| log q`;
+* **`bellK_cap_of_seed`**: the cap on the Bell weights on sets of at most `L` sites after a seed of `(1,1)` error
+  `q^{−2L}`;
+* `winList`, `winState_eq_chanList`, `sweepState_gateSeq_take`: consecutive windows as one gate list.
 -/
 
 open Matrix

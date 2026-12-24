@@ -2,19 +2,12 @@ import StrongDesign.MeasurableStatement
 import StrongKDesign.ArbStatement
 
 /-!
-# Strong `k`-designs on arbitrary architectures: the rows of TEX Corollary 10, window counts and window types
+# The staircase on the path: definition
 
-Notes: `Notes/02_12_strong_designs_brickwork_arbitrary.tex` (TEX), Corollary 10; plan `Notes/plans/ANALYSIS.md`
-§4(b). This file imports only Mathlib (through `StrongKDesign/ArbStatement.lean` and the Statement files of
-`StrongDesign`).
-
-Each row of TEX Corollary 10 instantiates `ArbWindowsK` (TEX Theorem 9, interval form) with a window type `P` whose
-windows are `g`-sweeps and with the `k = 2` input `K2Windows` supplied by a proved strong 2-design theorem of
-`StrongDesign` in measurable error. This file holds the data of the rows: the `k = 2` window counts and the window
-types. The `k = 2` inputs are proved in `StrongKDesign/Rows/Path.lean` (`k2Windows_path`) and
-`StrongKDesign/Rows/Expander.lean` (`k2Windows_expander`); brickwork sweeps are shown to be `(4D − 2)`-sweeps in
-`StrongKDesign/Rows/Brick.lean`. The row statements with a hypothetical middle count (`PathRowK`, `ExpanderRowK`,
-`PathStairK`, `PathBrickK`) are in `Misc/StrongKDesign/Rows/Statement.lean`.
+This file imports only Mathlib (through `StrongKDesign/ArbStatement.lean` and the Statement files of `StrongDesign`).
+The staircase is a concrete schedule on the path; `StrongKDesign/Rows/Path.lean` proves that it is a `1`-sweep. The rows
+of TEX Corollary 10 (`Notes/02_12_strong_designs_brickwork_arbitrary.tex`), with their window counts and window types,
+are in `Misc/StrongKDesign/Rows/Statement.lean`.
 
 ## Main definitions
 

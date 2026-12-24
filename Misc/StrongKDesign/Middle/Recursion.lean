@@ -16,8 +16,6 @@ Declarations moved from `Designs/Lift/StrongKDesign/Middle/Recursion.lean`; what
 * **`midCor45_large`**: ordinary sector, `N ≥ Nmid` sweeps, `β ≤ tmin/2`: `x_N ≤ tmin`;
 * **`midCor45_small`**: small system, `N ≥ midNq` sweeps (in particular `N ≥ Nmid` when `k ≥ 2`, and
   `N ≥ midNord`): `x_N ≤ tmin / 2`.
-* `le_of_midNq_le`
-* `le_of_midNord_le`
 -/
 
 noncomputable section

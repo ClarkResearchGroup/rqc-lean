@@ -8,14 +8,16 @@ import RqcLean.Haar.Twirl1
 /-!
 # The independent twirl of a cell: composition, single-copy twirl and prior bounds: superseded part
 
-Declarations moved from `Designs/Lift/StrongKDesign/Graph/Cells/CellTwirl.lean`; what the main line still uses is there.
+Companion of `Designs/Lift/StrongKDesign/Graph/Cells/CellTwirl.lean`,
+which holds the declarations that the main line uses.
+Notation as there: `F_B = latIndepCE B`, `Q_B = latQ B`, `z_B = 1 − Q_B`, `D_B = q^{|B|}`, `P_r = (r + 1)(r' + 1)`.
 
 ## Main declarations
 
+* **`latIndepCE_latQ_mul_comm`**: `Q_B` commutes with the range of `F_L` for `B ⊆ L`.
+* `latIndepCE_localPairProj_mul_eq`: `F_L(z_B X) = F_L(F_B(z_B) X)` for `B ⊆ L` and `X` fixed by `F_B`.
 * **`latIndepCE_localPairProj_mul_ge`**, **`latIndepCE_localPairProj_mul_le`** (M3(c)): for `B ⊆ L` and `X ⪰ 0`
-  fixed by `F_B`, `D_B^{−2} F_L(X) ≤ F_L(z_B X) ≤ (2 P_r / D_B²) F_L(X)`.
-* `latIndepCE_latQ_mul_comm`
-* `latIndepCE_localPairProj_mul_le`
+  fixed by `F_B`, `D_B^{−2} F_L(X) ≤ F_L(z_B X) ≤ (2 P_r / D_B²) F_L(X)` (the upper bound for `2(r + r' + 2) ≤ D_B`).
 -/
 
 open Matrix

@@ -9,18 +9,19 @@ import StrongKDesign.Middle.PathFactor
 import StrongKDesign.Middle.ArbRoute
 
 /-!
-# Strong `k`-designs from consecutive sweeps of any connected graph
+# Tilings of a gate list by consecutive windows
 
-Proofs of `MiddleSweep` and `SweepDesignK` (`StrongKDesign/SweepStatement.lean`). A block of `N` consecutive graph
-sweeps is one window of the class `Tiled N (GraphSweep G g)`: the gates before the block belong to the seed, and the
-gates after it do not increase the error. On a large system the ordinary sectors come from
-`secLe_ordinary_arb_logR`, the `Q` sectors from `qsecLe_sweep`, and the pair-removal levels from `cohStep_cells`; on a
-small system the bound for arbitrary sweeps `middleGSweep_explicitR` is used. The strong `k`-design follows from the
-interval layout `arb_blocks_win`.
+`Tiled N Pw B` (`StrongKDesign/SweepStatement.lean`) says that `B` is the concatenation of `N` lists of the class `Pw`.
+A block of `N` consecutive sweeps is one window of the class `Tiled N Pw`. The lemmas here are used for strong
+`k`-designs from consecutive sweeps of a connected graph (`StrongKDesign/SweepSharp/`).
 
 ## Main results
 
-* `tiled_reverse`, `tiled_split`, `exists_tiled_blocks`: tilings of a gate list;
+* `tiled_iff`, `tiled_const_iff`, `tiled_split`, `tiled_reverse`, `Tiled.mono`: tilings of a gate list;
+* `hasWindowsL_of_tiled`, `hasWindowsL_one_tiled`: tiles as windows, and a tiled block as one window;
+* `K2Windows.tiled`: the `k = 2` input for windows with gaps gives the one for consecutive windows;
+* `MiddleWinAt.anti`: a middle bound for a class of windows holds for every subclass;
+* `winList_eq`, `graphSweep_reverse`: the list of consecutive windows, and the reverse of a graph sweep.
 -/
 
 noncomputable section

@@ -8,9 +8,8 @@ Declarations moved from `Designs/Lift/StrongKDesign/Middle/ArbOrdinary.lean`; wh
 
 ## Main declarations
 
-* `middleGSweep_of_partsG` (generic rate `A θ`) and `middleGSweep_of_parts`: `MiddleGSweep n q k g (Narb n q k g Δ) (etaArb n q k)` from the per-window bounds and
-  the mixed-sector bound.
-* `middleGSweep_of_parts`
+* **`middleGSweep_of_partsG`** (generic rate `A θ`) and `middleGSweep_of_parts`:
+  `MiddleGSweep n q k g (Narb n q k g Δ) (etaArb n q k)` from the per-window bounds and the mixed-sector bound.
 -/
 
 open Matrix
@@ -26,10 +25,10 @@ variable {n q k g : ℕ} {Δ θ : ℝ}
 
 /-! ## Assembly -/
 
-/-- **`MiddleGSweep` from its parts, generic rate.** For a rate `A θ` (depending on `θ`, nonnegative when `2 ≤ q`): the per-window bounds
-of the ordinary sectors on a large system (`hlarge`: rate `2 A θ`, gluing error `tmin/16`), of all sectors on a
-small system (`hsmall`: rate `A θ`), and the entropy bound of the mixed sectors after `NarbG (A θ)` windows
-(`hmixed`) give `MiddleGSweep n q k g (fun θ => NarbG (A θ) n q k θ) (etaArb n q k)`. -/
+/-- **`MiddleGSweep` from its parts, generic rate.** For a rate `A θ` (depending on `θ`, nonnegative when
+`2 ≤ q`): the per-window bounds of the ordinary sectors on a large system (`hlarge`: rate `2 A θ`, gluing error
+`tmin/16`), of all sectors on a small system (`hsmall`: rate `A θ`), and the entropy bound of the mixed sectors after
+`NarbG (A θ)` windows (`hmixed`) give `MiddleGSweep n q k g (fun θ => NarbG (A θ) n q k θ) (etaArb n q k)`. -/
 theorem middleGSweep_of_partsG (A : ℝ → ℝ) (hA : 2 ≤ q → ∀ θ, 0 ≤ A θ)
     (hlarge : 2 ≤ n → 2 ≤ q → 1 ≤ k → ∀ θ : ℝ, 0 < θ → θ ≤ 1 / 2 → 2 * arbEll n q k θ ≤ n →
       ∀ p p', (p = 0 ∨ p' = 0) → p + p' ≤ k →

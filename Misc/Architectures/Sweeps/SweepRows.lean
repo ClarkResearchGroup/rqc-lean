@@ -13,16 +13,17 @@ import Misc.StrongKDesign.Rows.Statement
 import Misc.StrongKDesign.SweepStatement
 
 /-!
-# Strong `k`-designs from consecutive sweeps: proofs for the architectures: superseded part
+# Strong `k`-designs from consecutive sweeps: proofs for the architectures
 
-Declarations moved from `Designs/Architectures/Sweeps/SweepRows.lean`; what the main line still uses is there.
+The part of `Designs/Architectures/Sweeps/SweepRows.lean` that the main line does not use. Each statement of
+`Misc/Architectures/Sweeps/SweepRowsStatement.lean` is `sweepDesignK` (`Misc/StrongKDesign/Middle/SweepMiddle.lean`)
+with a proved count for `k = 2`.
 
-## Main declarations
+## Main results
 
-* **`sweepAnyGraphK`**, **`sweepExpanderK`**, **`sweepBrickworkK`**.
-* `const_mul_abs`
-* `sweepExpanderK`
-* `sweepBrickworkK`
+* **`sweepAnyGraphK`**: any connected graph.
+* **`sweepExpanderK`**: connected graphs with edge expansion at least `h`.
+* **`sweepBrickworkK`**: `D`-dimensional brickwork.
 -/
 
 noncomputable section

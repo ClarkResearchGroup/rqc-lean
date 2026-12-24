@@ -5,9 +5,10 @@ import StrongKDesign.Middle.MixedLemmas
 import RqcLean.Haar.Twirl1
 
 /-!
-# The independent twirl of a cell: composition, single-copy twirl and prior bounds
+# The independent twirl of a region: composition, single-copy twirl and prior bounds
 
-For the single-log strong `k`-design theorem on expander graphs. On the register `PReg n q p p' × α` of the sector
+These facts are used by the Bell-defect estimates (`StrongKDesign/Tools/BellDefect/`) and by the gluing of blocks along
+sweeps (`StrongKDesign/SweepSharp/`). On the register `PReg n q p p' × α` of the sector
 `(p, p')`, `F_B = latIndepCE B = F⁻_B ∘ F⁺_B` is the independent twirl of the sites `B` (independent Haar unitaries
 on the forward and on the conjugate copies of `B`, `Middle/IndepGlue.lean`), `Q_B = latQ B` the projector onto
 "no pair on `B`", `z_B = 1 − Q_B = localPairProj B` and `Ω^{ij}_B = latPair α B i j` the pair projector of the
@@ -25,14 +26,15 @@ of `(Idx D_B p × Idx D_B p') × β` (`indepBridge_regionMixedEquiv`), which map
 * `latFwdCE_latFwdCE_of_superset`, `latConjCE_latConjCE_of_superset`: `F^±_B ∘ F^±_L = F^±_L` for `B ⊆ L`;
 * **`latIndepCE_comp_of_subset`** (`F_L ∘ F_B = F_L`) and **`latIndepCE_latIndepCE_of_subset`**
   (`F_B ∘ F_L = F_L`) for `B ⊆ L`;
-* `latQ_mul_latIndepCE`, **`latIndepCE_latQ_mul_comm`**: `Q_B` commutes with the range of `F_B`, hence with the
-  range of `F_L` for `B ⊆ L`;
+* `latQ_mul_latIndepCE`: `Q_B` commutes with the range of `F_B`;
 * **`latIndepCE_latPair`** (M3): `F_B(Ω^{ij}_B) = D_B^{−2} · 1`; `latIndepCE_sum_latPair`;
 * `latPair_le_localPairProj`: `Ω^{ij}_B ≤ z_B`;
 * **`latIndepCE_localPairProj_ge`**, **`latIndepCE_localPairProj_le`** (M3(a)):
   `D_B^{−2} ≤ F_B(z_B) ≤ 2 P_r / D_B²` (the upper bound for `2(r + r' + 2) ≤ D_B`);
-* `latIndepCE_localPairProj_mul_eq`, `commute_latIndepCE_localPairProj`: for `X` fixed by `F_B`,
-  `F_L(z_B X) = F_L(F_B(z_B) X)` (`B ⊆ L`) and `F_B(z_B)` commutes with `X`;
+* `latIndepCE_localPairProj_mul_fix`, `commute_latIndepCE_localPairProj`: for `X` fixed by `F_B`,
+  `F_B(z_B) X = F_B(z_B X)` and `F_B(z_B)` commutes with `X`.
+
+The conditional prior bounds for `F_L(z_B X)`, `B ⊆ L`, are in `Misc/StrongKDesign/Graph/Cells/CellTwirl.lean`.
 -/
 
 open Matrix

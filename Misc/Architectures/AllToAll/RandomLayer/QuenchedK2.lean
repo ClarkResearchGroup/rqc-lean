@@ -8,23 +8,19 @@ import Misc.StrongDesign.RandomEdge.TheoremU
 /-!
 # Quenched strong 2-designs for blocks of uniformly random pairs
 
-This file holds the part of `Architectures/AllToAll/RandomLayer/QuenchedK2.lean` that only superseded results use.
+The part of `Designs/Architectures/AllToAll/RandomLayer/QuenchedK2.lean` that the main line does not use.
 
 The `L` blocks of the all-to-all strong `k`-design need, for each fixed schedule `S` of a block, the bounds
-`s_2(ν_S) ≤ ε₂` and `m(ν_S) ≤ ε_m` (the `L`-block hypotheses of `ArbBlocksK`). This file proves them for every
-schedule of a "good" set, and bounds the weight of the bad set under i.i.d. uniform ordered pairs
-`w ≡ 1/(n(n − 1))`.
-
-* **Mixed-type queries** (one forward, one backward): `advantage_le_sum_alphaAt` bounds the advantage of every fixed
-  schedule by `∑_y α_y(S)` or `∑_y α_y(S^rev)`; averaging over schedules gives `∑_y ᾱ_y(T)`
-  (`sum_schedWeight_alphaAt`), so Markov's inequality bounds the weight of schedules with `∑_y α_y > ε`.
-* **Same-type queries:** `sameTypeWindows`, from `R ≥ sameTypeCount n q ε` connected windows.
-* **Annealed voter bound for uniform pairs:** the proof of `theoremUSparsestTau` at `ĉ = 2/(n(n − 1))`
-  (`cutW_uniform`), stopped before the averaging over experiments.
+`s_2(ν_S) ≤ ε₂` and `m(ν_S) ≤ ε_m` (the `L`-block hypotheses of `ArbBlocksK`). The main-line file proves them for every
+schedule of a "good" set. This file bounds the weight of the bad set under i.i.d. uniform ordered pairs
+`w ≡ 1/(n(n − 1))`: the proof of `theoremUSparsestTau` at `ĉ = 2/(n(n − 1))` (`cutW_uniform`), stopped before the
+averaging over experiments, bounds `∑_y ᾱ_y(T)`, and Markov's inequality (`markov_alpha_schedFor`) does the rest.
 
 ## Main results
 
 * `sum_abar_uniform_le`: `T ≥ randMixedTime n q (2/(n(n − 1))) δ` gives `∑_y ᾱ_y(T) ≤ δ` for uniform pairs.
+* `markov_alpha`, `markov_alpha_rev`, `markov_alpha_either`: if `∑_y ᾱ_y(T) ≤ δ`, the weight of the schedules with
+  `∑_y α_y(S) > ε` (resp. `S^rev`, resp. either) is at most `δ/ε` (resp. `δ/ε`, `2δ/ε`).
 -/
 
 open Finset

@@ -7,22 +7,18 @@ import Misc.StrongKDesign.MiddleArbRouteStatement
 import Misc.StrongKDesign.RandomEdge.Annealed.Const
 
 /-!
-# Constants of the middle theorem with pinched levels: superseded part
+# Constants of the middle theorem with pinched levels: comparison with the other counts
 
-Declarations moved from `Designs/Lift/StrongKDesign/MiddleArbPinchConst.lean`; what the main line still uses is there.
+The part of `Designs/Lift/StrongKDesign/MiddleArbPinchConst.lean` that the main line does not use.
 
-## Main declarations
+## Main results
 
-* `lvlM_eq_witM1 : lvlM = witM1` (by `rfl`), `two_le_lvlM`, `lvlM_spec_pairs : (32 π)^π ≤ q^(2 lvlM)` and
-  `two_mul_pairs_le_pow_lvlM : 2 (p + p') ≤ q^lvlM` for a sector `(p, p') = (r + 1, r' + 1)` with `p + p' ≤ k`;
+* `lvlM_eq_witM1 : lvlM = witM1` (by `rfl`);
+* `lvlN_le_arbNqG`: a pinched level has at most as many windows as a level of the rate-generic count;
 * **`NarbP_le_NarbR`**: `NarbP ≤ NarbR` for `q ≥ 2`, `k ≥ 1`, `n ≥ 2`, `0 < θ ≤ 1/2`, `Δ > 0`, and
   `NarbP_pathGap_le_NarbR` at `Δ = pathGap q k`;
-* `kEpsL_136_arbP : kEpsL 136 ε k (etaArbP n q k) = etaArbP n q k (kTheta 136 ε k)`.
-* `le_lvlN`
-* `arbNordR_eq_G`
-* `NarbP_pathGap_le_NarbR`
-* `etaArbP_eq_etaArb`
-* `etaArbP_kTheta_pos`
+* `etaArbP_eq_etaArb`: `etaArbP = etaArb` when `etaArb ≤ etaLvl`;
+* `etaArbP_kTheta_pos`, `kEpsL_136_arbP : kEpsL 136 ε k (etaArbP n q k) = etaArbP n q k (kTheta 136 ε k)`.
 -/
 
 noncomputable section

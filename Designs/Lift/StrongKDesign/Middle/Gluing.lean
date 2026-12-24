@@ -6,11 +6,13 @@ import StrongKDesign.Brickwork.Middle.Snake
 import StrongKDesign.MiddleConst
 
 /-!
-# Additive gluing along the snake, ordinary sectors (Eisert Lemma 4.4)
+# Gluing of region twirls, ordinary sectors (Eisert Lemma 4.4)
 
 Roadmap `Notes/plans/ROADMAP_no_hypotheses.md`, milestone P5; EIS (`Notes/strong_designs_lattice_rewrite.pdf`)
-Lemma 4.4 in additive form. Notation of `StrongKDesign/Middle/LawCERegion.lean`: `regionCE p p' α R` is the twirl
-over a Haar unitary on the sites of `R`, acting on the parallel register `PReg n q p p' × α`.
+Lemma 4.4. This file proves one gluing step for three disjoint regions; `ArbGluing.lean` iterates it along an order
+of the sites and derives the additive form (`Drel_haarCE_le_sum_blocksV`). Notation of
+`StrongKDesign/Middle/LawCERegion.lean`: `regionCE p p' α R` is the twirl over a Haar unitary on the sites of `R`,
+acting on the parallel register `PReg n q p p' × α`.
 
 **Sectors.** Only the ordinary sectors `(p, 0)` and `(0, p')` are treated (hypothesis `p = 0 ∨ p' = 0`). The gluing
 inequality of Schuster–Haferkamp–Huang (`RqcLean/Haar/Weingarten/Gluing.lean`) is about `U^{⊗k}` twirls. In the
@@ -33,17 +35,16 @@ decomposition (`groupTwirl_eq_regionTwirl_of_copyRange`); the Haar measures on `
 * `cpLe_glue_of_copyRange`, **`regionCE_glue_cpLe`**: for disjoint `A, B, C` and `2 r² ≤ q^{|B|}`, `r = p + p'`,
   `E_{B ∪ C} ∘ E_{A ∪ B} ≤_CP exp (4 r² / q^{|B|}) · E_{A ∪ B ∪ C}` (the twirl on `A ∪ B` is applied first);
 * `haarCE_eq_regionCE_univ`: the global twirl is the region twirl of all sites;
-* `gluingError_le_midTmin`: with `ℓ = midEll` and `r ≤ k`, the additive error is at most `midTmin k θ / 16`;
-  **`Drel_haarCE_le_sum_blocks_midEll`**: the combined statement with `ℓ = midEll L D q k θ`.
+* `gluingError_le_midTmin`: with `ℓ = midEll` and `r ≤ k`, the additive error is at most `midTmin k θ / 16`.
 
 ## Gluing order
 
 `Rqc.cpLe_ofFn_prod_of_chain` needs `E_j ∘ G_{j+1} ≤_CP c G_j` (`G_{j+1}` applied first), and the SHH bound is
-`twBC ∘ twAB` (`AB` applied first). The chain is therefore indexed from the END of the snake (audit problem 3):
-`E_j` is the twirl on block `m − 2 − j` (`Fin.rev j`), `G_j` the twirl on the tiles `0, …, m − 1 − j`
-(sites at positions `[0, tileStart (m − j))`), `G_{m−1} = id`. A step merges the tile `C = tile (i + 1)` into the
-union `A ∪ B` of the tiles `0, …, i` through the block `B ∪ C` (`B = tile i`, `i = m − 2 − j`); the last step
-(`i = 0`) is an equality.
+`twBC ∘ twAB` (`AB` applied first). In `ArbGluing.lean` the chain is therefore indexed from the END of the order
+(audit problem 3): `E_j` is the twirl on block `m − 2 − j` (`Fin.rev j`), `G_j` the twirl on the tiles
+`0, …, m − 1 − j` (sites at positions `[0, tileStart (m − j))`), `G_{m−1} = id`. A step merges the tile
+`C = tile (i + 1)` into the union `A ∪ B` of the tiles `0, …, i` through the block `B ∪ C` (`B = tile i`,
+`i = m − 2 − j`); the last step (`i = 0`) is an equality.
 -/
 
 open Matrix MeasureTheory

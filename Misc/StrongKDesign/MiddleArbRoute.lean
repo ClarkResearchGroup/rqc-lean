@@ -6,17 +6,23 @@ import Misc.StrongKDesign.Middle.ArbSectors
 import Misc.StrongKDesign.MiddleArbRouteStatement
 
 /-!
-# The middle theorem for arbitrary `g`-sweeps with the routed comparison: superseded part
+# The middle theorem for arbitrary `g`-sweeps with the routed comparison
 
-Declarations moved from `Designs/Lift/StrongKDesign/MiddleArbRoute.lean`; what the main line still uses is there.
+The part of `Designs/Lift/StrongKDesign/MiddleArbRoute.lean` that the main line does not use.
 
-## Main declarations
+The middle theorem of `Misc/StrongKDesign/MiddleArbFree.lean` with the count `NarbR n q k g Δ`
+(`Misc/StrongKDesign/MiddleArbRouteStatement.lean`) in place of `Narb n q k g Δ`: the per-window bounds come from
+`Designs/Lift/StrongKDesign/Middle/ArbRoute.lean` (virtual pairs routed along tree paths, constant `33` in place of
+`arbK4`), and the rest of the proof is the rate-generic skeleton `middleGSweep_of_partsG` at the rate `arbA0R`.
 
+## Main results
+
+* `NarbR_eq_G`: `NarbR = NarbG arbA0R`, by `rfl`;
 * **`NarbR_le_Narb`**: `NarbR ≤ Narb` for `q ≥ 2`, `k ≥ 3`, `0 < Δ ≤ 1` (`arbK4 q k Δ ≥ 33` there), and
   `NarbR_pathGap_le_Narb` at `Δ = pathGap q k`;
-* **`middleGSweep_explicitR`**: `MiddleGSweep n q k g (NarbR n q k g Δ) (etaArb n q k)` given `PathGapGe q k Δ`, `0 < Δ`;
+* **`middleGSweep_explicitR`**: `MiddleGSweep n q k g (NarbR n q k g Δ) (etaArb n q k)` given `PathGapGe q k Δ`,
+  `0 < Δ`;
 * **`middleGSweep_pathGapR`**: the same with `Δ = pathGap q k`, given `0 < pathGap q k`.
-* `NarbR_pathGap_le_Narb`
 -/
 
 noncomputable section

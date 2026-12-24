@@ -27,20 +27,19 @@ reference `PReg n q r r' × α` (`pairTest`), so it differs from its Haar value 
 Summing over the `p p'` pairs and using Eisert's Lemma 5.1 (`P_B ≤ α_h⁻¹ Σ_{ij} Ω_{ij,B}`) gives (5.5):
 `re tr(P_B Φ_S ρ) ≤ (p p'/α_h)(h⁻² + η)` for `Q`-supported states (`proj_weight_le_of_Q`). The Lemma 5.1 comparison
 is taken as a hypothesis `PairDominated` of a precise form, because the local projectors used downstream
-(`1 − regionPairKerProj e`, `QSector.lean`) live on the register of a region bridge; `pairDominated_of_compat` derives
-it from Lemma 5.1 (`pairKerCompl_le_pairSum_div`) for a bridge that carries `pairOp h i j ⊗ 1` to
+(`1 − regionPairKerProj e`, `MixedLemmas.lean`) live on the register of a region bridge; `pairDominated_of_compat`
+derives it from Lemma 5.1 (`pairKerCompl_le_pairSum_div`) for a bridge that carries `pairOp h i j ⊗ 1` to
 `h • latPair B i j α` (`BridgePairCompat`).
 
-## The trajectory and the constants
+## Later gates and the constants
 
 * Appending gates does not increase the `(1,1)` error (`mErrLe_cat_right`), so the bound holds for the state after
-  the prefix `W` followed by any number of brickwork sweeps (`trajWeight_le`).
-* `QSector.lean` needs `96 k n log q · w ≤ midTmin k θ` for the weight bound `w` (`hwt` of
-  `Drel_brickState_le_qsector_explicit`). With the blocks of `QSector` (`|B_i| ≥ 2ℓ`, `α_h ≥ 1/2`, `p p' ≤ k²/4`)
-  the weight is at most `w₂ = (k²/2)(q^{-4ℓ} + η)`. We take the two-design accuracy
+  the prefix `W` followed by any further gates.
+* Prop 5.4 (`Drel_sweepSeq_le_qsector`, `ArbQSector.lean`) needs `96 k n log q · w ≤ midTmin k θ` for the weight
+  bound `w`. With its blocks (`|B_i| ≥ 2ℓ`, `α_h ≥ 1/2`, `p p' ≤ k²/4`) the weight is at most
+  `w₂ = (k²/2)(q^{-4ℓ} + η)`. We take the two-design accuracy
   **`eta2 L D q k θ = midTmin k θ / (96 k³ n log q)`** and prove `etaMid L D q k θ ≤ eta2 L D q k θ`
-  (`etaMid_le_eta2`, no change to `etaMid`) and `96 k n log q · w₂ ≤ midTmin k θ` for `η ≤ eta2`
-  (`weight_const_le_midTmin`).
+  (`etaMid_le_eta2`) and `96 k n log q · w₂ ≤ midTmin k θ` for `η ≤ eta2` (`weight_const_le_midTmin`).
 
 ## Main results
 
@@ -53,7 +52,7 @@ it from Lemma 5.1 (`pairKerCompl_le_pairSum_div`) for a bridge that carries `pai
 * `PairDominated`, **`proj_weight_le`**, **`proj_weight_le_of_Q`** (eq. (5.5));
 * `BridgePairCompat`, `pairDominated_of_compat` (Lemma 5.1 through a region bridge);
 * `eta2`, **`etaMid_le_eta2`**, **`weight_const_le_midTmin`**, **`coh_const_le`**, `two_mul_pairs_le`;
-* **`coh_weight_le`**, **`coh_weight_le_traj`**: Eisert (6.10), the hypothesis `hw` of `cohLe_of_localProj`, for a
+* **`coh_weight_le`**, **`coh_weight_le_traj`**: Eisert (6.10), the hypothesis `hw` of `cohLeR_of_localProj`, for a
   local projector `R` with `P R = P`, `F R = R`, `R ≤ c Σ Ω_{ij,B}`.
 -/
 
@@ -545,7 +544,7 @@ theorem etaMid_le_eta2 (hq : 2 ≤ q) (hk : 1 ≤ k) (hL : 2 ≤ L) (hθ : 0 < �
 
 /-- **The weight constant of Prop 5.4.** For `η ≤ eta2 L D q k θ` and `ℓ = midEll L D q k θ`, the weight bound
 `w₂ = (k²/2)(q^{-4ℓ} + η)` satisfies `96 k n log q · w₂ ≤ midTmin k θ` (`hwt` of
-`Drel_brickState_le_qsector_explicit`). -/
+`Drel_sweepSeq_le_qsector`). -/
 theorem weight_const_le_midTmin (hq : 2 ≤ q) (hk : 1 ≤ k) (hL : 2 ≤ L) (hD : 1 ≤ D) (hθ : 0 < θ)
     (hθ2 : θ ≤ 1 / 2) {η : ℝ} (hη : η ≤ eta2 L D q k θ) :
     96 * (k : ℝ) * (L : ℝ) ^ D * Real.log q *
@@ -619,7 +618,7 @@ theorem two_mul_pairs_le {r r' : ℕ} (h : r + 1 + (r' + 1) ≤ k) :
 
 /-- **The coherence weight constant** (Eisert, Step 2 of Theorem 2.2): with `η = etaMid L D q k θ` the weight bound
 `(k²/2)(q^{-4ℓ} + η)`, `ℓ = midEll L D q k θ`, is at most `midTmin k θ² / 4`, the `τ` of
-`coherence_of_pairWeightLe` (`StrongKDesign/Middle/LocalProj.lean`, `h(τ) ≤ 2√τ = midTmin`). -/
+`cohLeR_of_pairWeightLe` (`StrongKDesign/Middle/ArbCoherence.lean`, `h(τ) ≤ 2√τ = midTmin`). -/
 theorem coh_const_le (hq : 2 ≤ q) (hk : 1 ≤ k) (hL : 2 ≤ L) (hD : 1 ≤ D) (hθ : 0 < θ) (hθ2 : θ ≤ 1 / 2) :
     (k : ℝ) ^ 2 / 2 * (1 / ((q : ℝ) ^ midEll L D q k θ) ^ 4 + etaMid L D q k θ) ≤ midTmin k θ ^ 2 / 4 := by
   set X := (q : ℝ) ^ midEll L D q k θ with hXdef
@@ -743,7 +742,7 @@ variable {n q r r' : ℕ} {α : Type} [Fintype α] [DecidableEq α]
 paired projector, and `R` a Hermitian projector-like operator with `P R = P` (Eisert (6.8)), `F R = R` and
 `R ≤ c Σ_{ij} Ω_{ij,B}` (Lemma 5.1; `R = P_B`). If the prefix `S` has `(1,1)` error at most `η ≥ 0`, then for
 every state `ρ`, `re tr(F(Φ_S ρ)(R − P)) ≤ c (r + 1)(r' + 1)(h⁻² + η)`, `h = q^{|B|}`. This is the hypothesis `hw` of
-`cohLe_of_localProj` with `τ = c (r + 1)(r' + 1)(h⁻² + η)`.
+`cohLeR_of_localProj` with `τ = c (r + 1)(r' + 1)(h⁻² + η)`.
 
 Proof: `R − P = Q R Q` (`Q = 1 − P`), `F(Q X Q) = Q F(X) Q` (`P` is fixed by `F`, bimodularity), `F` is
 trace-self-adjoint with `F R = R`, and `Q Φ(ρ) Q = Φ(Q ρ Q)`; so the weight is `re tr(R Φ(QρQ))`, and `QρQ` is
@@ -831,8 +830,8 @@ theorem coh_weight_le (hq : 2 ≤ q) (hn : 1 ≤ n) (B : Finset (Fin n)) {a : �
     rw [hσ'ps.trace_eq_zero_iff.1 htr, map_zero, Matrix.mul_zero, trace_zero, Complex.zero_re]
     exact hb0
 
-/-- **Eisert (6.10) along the trajectory**, in the form of the hypothesis `hw` of `cohLe_of_localProj`: for the
-edge list `List.ofFn W ++ brickwork L D (2 D s) σ` of `MixedInputs.coherence`, with `m(ν_W) ≤ η`. -/
+/-- **Eisert (6.10) along the trajectory**, in the form of the hypothesis `hw` of `cohLeR_of_localProj`:
+for the edge list `List.ofFn W ++ brickwork L D (2 D s) σ`, with `m(ν_W) ≤ η`. -/
 theorem coh_weight_le_traj {L D : ℕ} (hq : 2 ≤ q) (hn : 1 ≤ L ^ D) (B : Finset (Fin (L ^ D))) {a : ℕ}
     (W : Fin a → Edge (L ^ D)) {η c : ℝ} (hW : MErrLe (q := q) W η) (hη : 0 ≤ η) (hc : 0 ≤ c)
     (σ : ℕ → Fin D × Fin 2) (s : ℕ)

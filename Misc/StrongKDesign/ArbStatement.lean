@@ -4,11 +4,26 @@ import StrongKDesign.LadderStatement
 import Misc.StrongKDesign.LadderStatement
 
 /-!
-# Strong `k`-designs on arbitrary architectures: statements: superseded part
+# Strong `k`-designs on arbitrary architectures: statements of TEX Theorem 9
 
-Declarations moved from `Designs/Lift/StrongKDesign/ArbStatement.lean`; what the main line still uses is there.
+The part of `Designs/Lift/StrongKDesign/ArbStatement.lean` that the main line does not use.
 
-## Main declarations
+Notes: `Notes/02_12_strong_designs_brickwork_arbitrary.tex` (TEX), Theorem 9, in the interval layout of plan
+`Notes/plans/ANALYSIS.md` §2.1 (E1) and §4(b). The proofs are in `Misc/StrongKDesign/ArbProof.lean` and
+`Misc/StrongKDesign/NoOS.lean`.
+
+The circuit is cut into the interval layout `L₀ M₁ L₂ … L_{2k−4}` in firing order (`Misc/StrongKDesign/Interval.lean`):
+`k − 1` blocks `L` and `k − 2` blocks `M`. TEX Theorem 9 uses `2k − 3` lightcone-sized blocks; the interval layout
+needs only the `k − 1` blocks `L` to be strong 2-designs, and each block `M` is a stack of `g`-sweeps
+(`IsGSweep`, `StrongKDesign/Hyp.lean`: a connected gate list in which each gate meets at most `g` earlier and `g`
+later gates).
+
+## Constants
+
+The ladder `ε_{r−1} = ε_r² / κ` (`κ ≥ 136`) gives `ε_2 = kEpsTwo κ ε k = κ (ε/κ)^(2^(k−2))`, the middle target
+`θ = kTheta κ ε k = κ (ε/κ)^(2^(k−3)) / 2`, and `ε_L = kEpsL κ ε k η = min(ε_2, η θ)`. All errors are in the half norm.
+
+## Main statements
 
 * `ArbBlocksK` (TEX Theorem 9, interval form, per-block inputs): if the circuit is `X ++ B₀ ++ B₁ ++ ⋯ ++ B_{2k−4} ++ Y`
   with every `L` block `B_{2i}` a strong 2-design with `s_2 ≤ ε_2` and `m ≤ η θ`, and every `M` block `B_{2i+1}`
@@ -17,6 +32,10 @@ Declarations moved from `Designs/Lift/StrongKDesign/ArbStatement.lean`; what the
 * `ArbWindowsK` (TEX Theorem 9, interval form, depth): if every window of type `P` is a `g`-sweep and `K2Windows n q
   P R₂` holds, any schedule with `R ≥ (k − 1)(R₂ ε_L + 1) + (k − 2) N θ` disjoint consecutive windows of type `P`
   has strong `k`-error `≤ ε`.
+
+Both are conditional on `MiddleGSweep n q k g N η` (TEX Theorem 7), a hypothesis of the statements. TEX
+Proposition 6 (`OneSidedSandwich n q j`), which the proofs use at the levels `3 ≤ j ≤ k`, is proved for all
+`n, q, j` (`oneSidedSandwich`, `Misc/StrongKDesign/Sandwich/Assembly3.lean`) and is not a hypothesis.
 -/
 
 noncomputable section

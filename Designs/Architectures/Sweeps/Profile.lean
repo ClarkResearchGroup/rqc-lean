@@ -13,8 +13,8 @@ windows of the schedule as deterministic blocks.
 
 ## Main results
 
-* **`profileK2`**, **`profileSweepK`**.
-* **`boundarySumHalf`**, **`boundarySumLog`**.
+* **`profileK2`**: `boundaryR₂` windows give a strong 2-design.
+* **`boundarySumHalf`**, **`boundarySumLog`**: the two evaluations of `boundarySum G`.
 -/
 
 open Finset

@@ -4,47 +4,39 @@ import RqcLean.Entropy.JSMetric
 import StrongKDesign.Tools.SweepProduction
 
 /-!
-# Entropy produced by a bounded-overlap sweep (Eisert notes Lemma 4.2, Jensen–Shannon route)
+# Entropy produced by a bounded-overlap sweep (Eisert notes Lemma 4.2, Jensen–Shannon form)
 
-Setting of `StrongKDesign/Tools/SweepProduction.lean`: conditional expectations `F₀, …, F_{M−1}` with index constant
-`c ≥ 1` (`X ≤ c F_j X` for `X ⪰ 0`), each failing to commute with at most `g` later and at most `g` earlier
-updates, applied to `ρ ≻ 0` (`ρ_j = sweepState F ρ j`). With the triangle inequality of `√JS` on positive
-definite matrices (Virosztek, `sqrt_qjs_triangle` in `RqcLean/Entropy/JSMetric.lean`), Eisert's argument
-(4.16)–(4.17) gives
+Setting of `StrongKDesign/Tools/SweepProduction.lean`: conditional expectations `F₀, …, F_{M−1}`, each failing to
+commute with at most `g` later and at most `g` earlier updates, applied to `ρ ≻ 0` (`ρ_j = sweepState F ρ j`). With the
+triangle inequality of `√JS` on positive definite matrices (Virosztek, `sqrt_qjs_triangle` in
+`RqcLean/Entropy/JSMetric.lean`), Eisert's argument (4.16)–(4.17) gives
 
-  `Σ_{i<M} D(ρ_M‖F_i ρ_M) ≤ 16 (c + 1) g² · Σ_{j<M} D(ρ_j‖F_j ρ_j) = 16 (c + 1) g² · (S(ρ_M) − S(ρ₀))`,
+  `Σ_{i<M} JS(ρ_M, F_i ρ_M) ≤ 2 g² · Σ_{j<M} D(ρ_j‖F_j ρ_j) = 2 g² · (S(ρ_M) − S(ρ₀))`,
 
-and the same bounds hold with `4 (5 + 26/5 · log c)` in place of `16 (c + 1)`. The two versions differ only in
-the comparison `D(ρ‖σ) ≤ K · JS(ρ, σ)` for `ρ ≤ c σ` that is used in step 4 below: `K = 8 (c + 1)`
-(`Drel_le_mul_qjs`) or `K = 10 + 52/5 · log c` (`Drel_le_log_mul_qjs`). The argument is carried out once for an
-abstract `K ≥ 0` and gives the constant `2 K g²`.
+the last equality for a state `ρ`. No index constant enters. A comparison `D(ρ‖σ) ≤ K · JS(ρ, σ)` turns this into a
+bound on `Σ_i D(ρ_M‖F_i ρ_M)` with constant `2 K g²`; that form is in `Misc/StrongKDesign/Tools/SweepProductionJS.lean`.
 
 ## Proof
 
 Fix `i`, let `S` be the later updates that do not commute with `F_i`, `P_m` the pruned suffixes (updates in `S`
-skipped) and `x_m = P_m ρ_m`, so `x_M = ρ_M` and `ω = x_{i+1}` is fixed by `F_i`. With `β = F_i ρ_M`:
+skipped) and `x_m = P_m ρ_m`, so `x_M = ρ_M` and `ω = x_{i+1}` is fixed by `F_i`. With `β = F_i ρ_M`, and L3 the
+data-processing inequality for `JS`, L4 the inequality `JS(ρ, σ) ≤ ½ D(ρ‖σ)`:
 
 1. `√JS(ρ_M, β) ≤ √JS(ρ_M, ω) + √JS(F_i ω, F_i ρ_M) ≤ 2 √JS(ρ_M, ω)` (triangle inequality, L3 for `F_i`);
 2. `√JS(ω, ρ_M) ≤ Σ_{i<m<M} √JS(x_m, x_{m+1}) ≤ Σ_{m∈S} √JS(ρ_m, ρ_{m+1})` (triangle inequality along the chain;
    `x_m = x_{m+1}` for `m ∉ S`, and L3 for `P_{m+1}` for `m ∈ S`);
 3. Cauchy–Schwarz: `JS(ρ_M, β) ≤ 4 |S| Σ_{m∈S} JS(ρ_m, ρ_{m+1})`;
-4. `D(ρ_M‖β) ≤ K · JS(ρ_M, β)` (`ρ_M ≤ c β`; L5′ for `K = 8 (c + 1)`) and
-   `JS(ρ_m, ρ_{m+1}) ≤ ½ D(ρ_m‖ρ_{m+1})` (L4).
+4. `JS(ρ_m, ρ_{m+1}) ≤ ½ D(ρ_m‖ρ_{m+1})` (L4).
 
-So `D(ρ_M‖F_i ρ_M) ≤ 2 K g Σ_{m∈S_i} D(ρ_m‖F_m ρ_m)`, and each `m` lies in at most `g` of the `S_i`.
+So `JS(ρ_M, F_i ρ_M) ≤ 2 g Σ_{m∈S_i} D(ρ_m‖F_m ρ_m)`, and each `m` lies in at most `g` of the `S_i`.
 
 ## Main results
 
-* Jensen–Shannon form (no comparison constant): `qjs_sweep_last_le_of_later` (`JS(ρ_M, F_i ρ_M) ≤ 2 g Σ_{j∈S_i} D`),
-  `sum_qjs_sweep_le_of_overlap` (constant `2 g²`), `sum_qjs_sweep_le_vnEntropy_of_overlap` (entropy form);
-* `sweepConstJS g c = 16 (c + 1) g²` and `sweepConstJSLog g c = 4 (5 + 26/5 · log c) g²`;
-* for an abstract comparison constant `K`: `Drel_sweep_last_le_of_later_of_qjs_le` (one `i`, constant `2 K g`) and
-  `sum_Drel_sweep_le_of_overlap_of_qjs_le` (sum form, constant `2 K g²`);
-* with `16 (c + 1)`: `Drel_sweep_last_le_of_later_js` (one `i`), `sum_Drel_sweep_le_of_overlap_js` (sum form),
-  `sum_Drel_sweep_le_vnEntropy_of_overlap_js` (entropy form, `ρ` a positive definite state);
-* with `4 (5 + 26/5 · log c)`: `Drel_sweep_last_le_of_later_js_log`, `sum_Drel_sweep_le_of_overlap_js_log`,
-  `sum_Drel_sweep_le_vnEntropy_of_overlap_js_log`;
-* `sum_Drel_sweepState_eq_vnEntropy_sub`: `Σ_{j<M} D(ρ_j‖F_j ρ_j) = S(ρ_M) − S(ρ)` for a positive definite state.
+* `qjs_sweep_last_le_of_later`: one `i`, `JS(ρ_M, F_i ρ_M) ≤ 2 g Σ_{j∈S_i} D(ρ_j‖F_j ρ_j)`;
+* `sum_qjs_sweep_le_of_overlap` (sum form, constant `2 g²`), **`sum_qjs_sweep_le_vnEntropy_of_overlap`** (entropy form,
+  `ρ` a positive definite state);
+* `sum_Drel_sweepState_eq_vnEntropy_sub`: `Σ_{j<M} D(ρ_j‖F_j ρ_j) = S(ρ_M) − S(ρ)` for a positive definite state;
+* `sweepConstJS g c = 16 (c + 1) g²`: the constant of the relative-entropy form for index constant `c`.
 -/
 
 noncomputable section

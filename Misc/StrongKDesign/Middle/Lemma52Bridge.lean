@@ -15,11 +15,11 @@ Declarations moved from `Designs/Lift/StrongKDesign/Middle/Lemma52Bridge.lean`; 
 
 ## Main declarations
 
+* `pairWeightLe_of_mErrLe`: `PairWeightLe` after `W ++ brickwork` from the error of the prefix `W`;
 * **`pairWeightLe_coherence`**, **`mixedInputs_coherence_etaMid`**: the field `coherence` of
   `MixedInputs L D q k Δ (etaMid L D q k)` (with `coherence_of_pairWeightLe`, `LocalProj.lean`);
 * **`qsector_weight_le_regions`**: the hypothesis `hw` of `Drel_brickState_le_qsector_regions` (`RegionBridge.lean`)
   for the input `chanList W ρ₀`, `ρ₀` supported on the global `Q`, with `w = (k²/2)(q^{-4ℓ} + η)`.
-* `mixedInputs_coherence_etaMid`
 -/
 
 open Matrix

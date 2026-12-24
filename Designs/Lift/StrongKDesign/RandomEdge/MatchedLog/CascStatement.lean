@@ -4,16 +4,15 @@ import StrongKDesign.RandomEdge.MatchedLog.Statement
 # Matched reduction for random edges through the cascade lift: statements
 
 This file imports only Mathlib (through the Statement files it imports) and is part of the audit surface. The model,
-`IsMinCut` and the old constants are those of `StrongKDesign/RandomEdge/MatchedLog/Statement.lean` and
-`StrongKDesign/RandomEdge/MatchedLog/ConstStatement.lean`.
+`IsMinCut` and the constants `mlMidC`, `mlA`, `mlKap` are those of
+`StrongKDesign/RandomEdge/MatchedLog/Statement.lean` and `StrongKDesign/RandomEdge/MatchedLog/ConstStatement.lean`.
 
 The theorems here go through the cascade lift (`StrongKDesign/RandomEdge/CascadeStatement.lean`) instead of the ladder:
 the middle blocks are run once, at the accuracy `θ² / (2 (4k + 2)²)`, and two halves of them give strong error `θ`.
-Compared with `RandomEdgeMatchedLogConst` and `RandomEdgeMatchedDegAnyConst`:
+Compared with `RandomEdgeMatchedLogConst`:
 
-* there is no hypothesis on `pathGap q k` (it is positive, `pathGap_pos`);
 * the hypothesis on `T₂` is the parallel error in every sector `p + p' ≤ 2` (`AFwdLe`), which is implied by the strong
-  2-error of the old statements (`aFwdLe_of_sErrLe`). The proofs use the sectors `(1, 1)` (the seed), `(2, 0)` (the
+  2-error of that statement (`aFwdLe_of_sErrLe`). The proofs use the sectors `(1, 1)` (the seed), `(2, 0)` (the
   cut lower bound `(E/c) log (1/θ) ≤ 24 T₂`) and, at bounded degree, `(1, 0)` (the coupon lower bound);
 * `k ≥ 2` instead of `k ≥ 3`.
 

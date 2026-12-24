@@ -8,17 +8,17 @@ Notes `Notes/strong_designs_lattice_rewrite.pdf`, Lemmas 5.1–5.2; wave-5 step 
 proves Eisert's Lemma 5.2 for any projector `P` with `P ≤ c Σ_{ij} Ω_{ij,B}` (`PairDominated`). This file supplies that
 hypothesis for the local pairing projection `P_B = 1 − regionPairKerProj (regionMixedEquiv B …)` of
 `StrongKDesign/Middle/RegionBridge.lean` and `StrongKDesign/Middle/LocalProj.lean`: the region relabelling carries
-`pairOp h i j ⊗ 1` to `h Ω_{ij,B}` (`bridgePairCompat_regionMixedEquiv`, an entry computation), so Lemma 5.1 gives
+`pairOp h i j ⊗ 1` to `h Ω_{ij,B}` (`bridgePairCompat_regionEquiv`, an entry computation), so Lemma 5.1 gives
 `P_B ≤ α_h⁻¹ Σ_{ij} Ω_{ij,B}` (`pairDominated_localPairProj`).
 
 ## Main results
 
 * `pairOp_apply_iff`: the entries of the pair operator `pairOp d i j`;
 * `latPair_apply`, `pairOpSub_apply`: the entries of `Ω_{ij,B}` and of `pairOp h i j ⊗ 1` in the region relabelling;
-* **`bridgePairCompat_regionMixedEquiv`**, **`pairDominated_localPairProj`**, `PairDominated.mono`;
-* **`pairWeightLe_of_parErrLe`**, **`pairWeightLe_of_mErrLe`**: the hypothesis `PairWeightLe` of `LocalProj.lean`
+* **`bridgePairCompat_regionEquiv`**, **`pairDominated_localPairProj`**, `PairDominated.mono`;
+* **`pairWeightLe_of_parErrLe`**: the hypothesis `PairWeightLe` of `LocalProj.lean`
   (Lemma 5.2 in hypothesis form) from the `(1,1)` error of the prefix, with
-  `τ = α_h⁻¹ (r + 1)(r' + 1)(h⁻² + η)`, `h = q^{|B|}`;
+  `τ = α_h⁻¹ (r + 1)(r' + 1)(h⁻² + η)`, `h = q^{|B|}`.
 -/
 
 open Matrix
@@ -204,7 +204,7 @@ theorem pairDominated_localPairProj (hq : 1 ≤ q) (B : Finset (Fin n))
 
 end Compat
 
-/-! ## `PairWeightLe` and the weight hypothesis of Prop 5.4 -/
+/-! ## `PairWeightLe` from the `(1,1)` error -/
 
 section Weight
 

@@ -1,30 +1,22 @@
 import StrongKDesign.Brickwork.Rows.Brick
 
 /-!
-# The snake Hamiltonian path on the `D`-dimensional box, tiles and blocks
+# Tiles and blocks of path positions
 
-Roadmap `Notes/plans/ROADMAP_no_hypotheses.md`, milestone P3; EIS (`Notes/strong_designs_lattice_rewrite.pdf`) §4.3
-and (4.18), (4.22). Sites are `Fin (L ^ D)` with base-`L` digits, as in `StrongDesign/GridDStatement.lean`.
-
-## The snake
-
-On digit vectors `p : Fin D → Fin L` (digit `0` lowest), `snakeDig` reads the position `p` along the path and
-returns the site: the lowest coordinate runs along a row, forwards if the position `v` of the row along the snake of
-the remaining `D − 1` coordinates is even and backwards if `v` is odd; the remaining coordinates follow the snake in
-dimension `D − 1`:
-`snakeDig (p₀, t) = (if v even then p₀ else L − 1 − p₀, snakeDig t)`, with `v = ∑ᵢ tᵢ Lⁱ`.
-So consecutive positions give grid-adjacent sites (`adjF_snakeDig`): either the row coordinate moves by one, or
-(at the end of a row) the row coordinate stays at `0` or `L − 1` and the remaining coordinates move to the next
-site of the lower-dimensional snake. `snakeDig` is injective, hence a bijection.
+The positions `[0, n)` along a path through all sites are cut into tiles and overlapping blocks of two tiles
+(EIS, `Notes/strong_designs_lattice_rewrite.pdf`, (4.22)). The gluing along an arbitrary order of the sites
+(`StrongKDesign/Middle/ArbGluing.lean`, `StrongKDesign/Middle/ArbStatic.lean`) uses them. The snake, a Hamiltonian path
+of the `D`-dimensional box, is in `Misc/StrongKDesign/Brickwork/Middle/Snake.lean`.
 
 ## Main results
 
-* Tiles and blocks of path positions (EIS (4.22)), for `1 ≤ ℓ` and `2ℓ ≤ n`: `m = n / ℓ ≥ 2` tiles
-  `[tileStart i, tileStart (i + 1))`, `i < m`, the first `m − 1` of size `ℓ` and the last of size in `[ℓ, 2ℓ)`
-  (`tile_size`); they partition `[0, n)` (`tileIdx_spec`, `tile_unique`). Block `i < m − 1` is
-  `[tileStart i, tileStart (i + 2))` (tiles `i` and `i + 1`), of size in `[2ℓ, 3ℓ)` (`block_size`). Every path edge
-  `(j, j + 1)` with `j + 1 < n` lies in some block (`exists_block_of_edge`) and in at most two blocks
-  (`card_blocks_of_edge_le`).
+* Tiles, for `1 ≤ ℓ` and `2ℓ ≤ n`: there are `m = n / ℓ ≥ 2` tiles `[tileStart i, tileStart (i + 1))`, `i < m`, the
+  first `m − 1` of size `ℓ` and the last of size in `[ℓ, 2ℓ)` (`tile_size`); every position lies in the tile
+  `tileIdx` (`tileIdx_spec`).
+* Blocks: block `i < m − 1` is `[tileStart i, tileStart (i + 2))` (tiles `i` and `i + 1`), of size in `[2ℓ, 3ℓ)`
+  (`block_size`). Every path edge `(j, j + 1)` with `j + 1 < n` lies in some block (`exists_block_of_edge`) and in at
+  most two blocks (`card_blocks_of_edge_le`).
+* `period_infix_brickwork`: the sweeps of brickwork of depth `2Ds` are consecutive sublists of it.
 -/
 
 noncomputable section
@@ -33,7 +25,7 @@ namespace StrongKDesign
 
 open StrongDesign StrongDesign.GridDBrick StrongDesign.GridD
 
-/-! ## Brickwork sweeps fire every snake edge -/
+/-! ## The sweeps of brickwork -/
 
 /-- The sweeps of brickwork: for `k < s`, the sweep `k` is a consecutive sublist of brickwork of depth `2Ds`. -/
 theorem period_infix_brickwork {L D : ℕ} (σ : ℕ → Fin D × Fin 2) {k s : ℕ} (hk : k < s) :

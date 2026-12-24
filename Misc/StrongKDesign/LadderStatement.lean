@@ -2,13 +2,16 @@ import StrongKDesign.LadderStatement
 import Mathlib.Basic.Real.Basic
 
 /-!
-# The accuracy ladder of the strong `k`-design interval induction: constants: superseded part
+# The accuracy ladder of the strong `k`-design interval induction: accuracy of the 2-design blocks
 
-Declarations moved from `Designs/Lift/StrongKDesign/LadderStatement.lean`; what the main line still uses is there.
+The part of `Designs/Lift/StrongKDesign/LadderStatement.lean` that the main line does not use.
 
-## Main declarations
+The strong 2-design blocks need `s_2 ≤ ε_2` (`kEpsTwo`) and `m ≤ η θ`, the target of the middle theorem at `θ = kTheta`,
+so their accuracy is `ε_L = min(ε_2, η θ)`.
 
-* `kEpsL`
+## Main definitions
+
+* `kEpsL κ ε k η = min(kEpsTwo, η kTheta)`.
 -/
 
 noncomputable section

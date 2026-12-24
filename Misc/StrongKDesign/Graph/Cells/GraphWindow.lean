@@ -12,15 +12,22 @@ import Misc.StrongKDesign.Rows.Statement
 /-!
 # Graph windows of a bounded-degree expander: superseded part
 
-Declarations moved from `Designs/Lift/StrongKDesign/Graph/Cells/GraphWindow.lean`; what the main line still uses is there.
+Companion of `Designs/Lift/StrongKDesign/Graph/Cells/GraphWindow.lean`,
+which holds the declarations that the main line uses.
+
+Every graph window of a connected graph of maximum degree `≤ d` with edge expansion `h` is an `ExpanderSweep` with
+wall-cost expansion `h / (2 (2d − 1))` (Lemma 16). The proof is that of `expanderSweep_layers`: the conflicts of `G` at
+`A` split into `2d − 1` matching layers; the largest share, oriented as gates of `B`, is a matching of conflicts among
+the gates of `B`, which costs at least half its size (`card_le_two_wallCost`).
 
 ## Main declarations
 
-* `degLe_of_maxDegLe`, `edgeExpansion_of_ge`: the Statement-file graph conditions in the form of `Expander/`.
+* `degLe_of_maxDegLe`, `edgeExpansion_of_ge`: the Statement-file graph conditions `MaxDegLe`, `EdgeExpansionGe` in the
+  form `DegLe`, `EdgeExpansion`.
+* `GraphWin.isGSweep`: a graph window is a `g`-sweep.
 * `sum_gEdges_qjs_le_gates`: `Σ_{e ∈ gEdges G} JS(ρ, E_e ρ) ≤ Σ_{i < |B|} JS(ρ, E_{B_i} ρ)` for a graph window `B`.
 * **`graphWin_expanderSweep`** (Lemma 16): `GraphWin G g B → ExpanderSweep n g (sleWallH d h) B`.
 * `k2Windows_graphWin`: `K2Windows n q (GraphWin G g) (expanderR₂ n q (sleWallH d h))`.
-* `isGSweep`
 -/
 
 noncomputable section
@@ -31,7 +38,7 @@ open StrongDesign
 
 variable {n : ℕ}
 
-/-! ## Bridges to the graph conditions of `Expander/` -/
+/-! ## Bridges to the graph conditions of `Graph/Expander/` -/
 
 theorem degLe_of_maxDegLe {G : SimpleGraph (Fin n)} [DecidableRel G.Adj] {d : ℕ} (h : MaxDegLe G d) :
     DegLe G d := h

@@ -8,18 +8,33 @@ import Misc.StrongKDesign.Witness.Support
 /-!
 # The witness lemma K1: superseded part
 
-Declarations moved from `Designs/Lift/StrongKDesign/Witness/K1.lean`; what the main line still uses is there.
+Companion of `Designs/Lift/StrongKDesign/Witness/K1.lean`,
+which holds the declarations that the main line uses.
+
+Notation as there: `E_B = regionCE B`, `F_B = latIndepCE B`, `Q_J = latQ J`. The witness lemma says that, for disjoint
+regions `L`, `J`, the block of a state on which the witness region `J` carries no pair is as close to its independent
+twirl on `L` as the whole state is to its mixed twirl on `L ∪ J`:
+`D(Q_J ρ Q_J ‖ F_L(Q_J ρ Q_J)) ≤ D(ρ ‖ E_{L∪J} ρ)`.
+
+It is the lattice instance of the generic lemma `Rqc.Drel_compress_le` (`RqcLean/Entropy/BlockCE.lean`) with
+`E = E_{L∪J}`, `F = F_L`, `Q = Q_J`. Its three hypotheses are:
+(a) `F_L Q_J = Q_J` (operators on disjoint regions commute);
+(b) `Q_J` commutes with the range of `E_{L∪J}` (`E_J E_{L∪J} = E_{L∪J}` and `Q_J` is central in the range of `E_J`);
+(c) `F_L` fixes `Q_J · E_{L∪J} X`: the range of `E_{L∪J}` is spanned by walled-Brauer diagrams of `L ∪ J` times
+operators on the spectator (`StrongKDesign/Witness/Commutant.lean`); `Q_J` kills the diagrams that cross the wall, and
+the wall-preserving diagrams commute with the forward and the conjugate unitaries of `L`.
 
 ## Main declarations
 
+* `latQ_isProj`: `Q_B` is an orthogonal projection.
 * `regionCE_latQ_of_disjoint`, `latFwdCE_latQ_of_disjoint`, `latConjCE_latQ_of_disjoint`,
   `latIndepCE_latQ_of_disjoint`: the twirls of a region fix `Q_J` for `J` disjoint from the region.
+* `regionCE_pinch_latQ`, `pinch_latQ_regionCE_of_subset`: for `J ⊆ S` the pinching by `Q_J` is absorbed by `E_S` and
+  fixes its range.
 * `latIndepCE_latQ_mul_mul_specOp`: `F_L` fixes `Q_J · W · Z` when `W` commutes with the forward and the conjugate
   unitaries of `L`, `Z` is an operator on the spectator of `S ⊇ L` and `J` is disjoint from `L`.
 * `latIndepCE_latQ_mul_regionCE_union`: hypothesis (c), `F_L(Q_J · E_{L∪J} X) = Q_J · E_{L∪J} X`.
 * **`Drel_witness_le`**: the witness lemma K1.
-* `latQ_isProj`
-* `pinch_latQ_regionCE_of_subset`
 -/
 
 open Matrix

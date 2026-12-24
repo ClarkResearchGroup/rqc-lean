@@ -4,34 +4,22 @@ import StrongKDesign.Middle.Recursion
 import StrongKDesign.Brickwork.Middle.Reduction
 
 /-!
-# Eisert Cor 4.5 on matrices: the forward entropy bound for brickwork
+# The region twirl of a block is the block twirl; index bound; counting blocks
 
-Roadmap `Notes/plans/ROADMAP_no_hypotheses.md`, milestone P7; EIS (`Notes/strong_designs_lattice_rewrite.pdf`)
-Corollary 4.5 and the small-system case. This file instantiates the real-number recursion of
-`StrongKDesign/Middle/Recursion.lean` (`midCor45_large`, `midCor45_small`) with
-`x_s = D(ρ_s‖E ρ_s)`, where `ρ_s` is the state after `s` brickwork sweeps and `E = haarCE` is the global twirl.
-The per-sweep inequalities come from:
-* P6 (`sum_Drel_snakeEdge_brickworkSweep_le_vnEntropy`, Lemma 4.2, Jensen–Shannon route):
-  `σ_s ≤ midPsweep (x_s − x_{s+1})`,
-  with `σ_s` the sum over the snake edges of `D(ρ_{s+1}‖E_e ρ_{s+1})`, since `x_s = S(E ρ) − S(ρ_s)`
-  (Eisert (4.6), `E ρ_s = E ρ`). Monotonicity `x_{s+1} ≤ x_s` follows from the same inequality.
-* P5 (`Drel_haarCE_le_sum_blocks_midEll`, Lemma 4.4, ordinary sectors) and P4 (`Drel_snakeBlock_le_Kblk`,
-  Lemma 4.3) on the blocks of the snake, through the bridge `regionCE (range s) = blockTwirl s`: on a large system
-  (`2ℓ ≤ n`), `x_{s+1} ≤ 2 midKblk σ_s + midTmin/16` (each snake edge lies in at most two blocks).
-* small system (`n < 2ℓ`, any sector): the whole snake is one block, `x_{s+1} ≤ midKblk σ_s`.
-* the index bound `x_0 ≤ 2 n (p + p') log q ≤ 2 k n log q` (Eisert (4.8)) from `Rqc.Drel_groupTwirl_le_log`.
+Auxiliary facts for path blocks. `blockTwirl s` is the twirl over a Haar unitary on the sites `s(Fin b)` of a path
+block, with the sites listed by `s`, and `regionCE B` the twirl over a Haar unitary on a set `B` of sites.
+The first result identifies the two, so that bounds for path blocks (Eisert Lemma 4.3) and gluing of regions (Eisert
+Lemma 4.4) can be combined.
 
 ## Main results
 
-* `regionCE_eq_blockTwirl`: the region twirl over the sites `B = s(Fin b)` is the block twirl of `s`;
-  `regionCE_pathSites_eq_blockTwirl`, `haarCE_eq_blockTwirl_snake` for snake intervals and for the whole snake.
-* `Drel_blockTwirl_le_index`, `Drel_haarCE_le_index`: `D(ρ‖E_B ρ) ≤ 2 b (p + p') log q`.
+* **`regionCE_eq_blockTwirl`**: the region twirl over the sites `B = s(Fin b)` is the block twirl of `s`. For the
+  intervals of an order of the sites see `regionCE_pathSitesV_eq_blockTwirl` (`StrongKDesign/Middle/ArbBlock.lean`).
+* `Drel_blockTwirl_le_index`: `D(ρ‖E_B ρ) ≤ 2 b (p + p') log q` for a density matrix `ρ ≻ 0`.
 * `sum_blocks_le_two_mul`: a sum over the blocks of the sums over their edges is at most twice the edge sum.
 
-Throughout, `Δ` bounds the path gap for paths of ALL lengths (`PathGapGe q k Δ`), not just long ones. The sweep
-constant `midPsweep` is `4 (5 + (104/5) k ln q) g²` (`g = 4D − 2`), from Eisert Lemma 4.2 via the quantum Jensen–Shannon
-divergence, Virosztek's metric theorem and the logarithmic comparison `D ≤ (10 + (52/5) ln c) JS` for `ρ ≤ c σ`
-(`Rqc.Drel_le_log_mul_qjs`).
+The entropy bound for brickwork along the snake (Eisert Corollary 4.5) is in
+`Misc/StrongKDesign/Brickwork/Middle/Cor45.lean`.
 -/
 
 open Matrix MeasureTheory
@@ -82,7 +70,7 @@ theorem embedBlock_eq_embedRegion (U : Matrix (Reg b q) (Reg b q) ℂ) :
 
 variable (p p' : ℕ) (α : Type*) [Fintype α] [DecidableEq α]
 
-/-- **Bridge P5 ↔ P4**: the region twirl over the sites `B = s(Fin b)` is the block twirl of `s`. -/
+/-- **Region twirl and block twirl**: the region twirl over the sites `B = s(Fin b)` is the block twirl of `s`. -/
 theorem regionCE_eq_blockTwirl : regionCE (q := q) p p' α B = blockTwirl s p p' α := by
   set e := blockConfEquiv (q := q) s hB
   refine LinearMap.ext fun X => Rqc.groupTwirl_eq_of_range (haar (↥B → Fin q)) (haar (Reg b q)) ?_ ?_ X

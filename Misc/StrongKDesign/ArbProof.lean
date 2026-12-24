@@ -6,15 +6,27 @@ import Misc.StrongKDesign.LadderLemmas
 import Misc.StrongKDesign.LadderStatement
 
 /-!
-# Strong `k`-designs on arbitrary architectures: proofs: superseded part
+# Strong `k`-designs on arbitrary architectures: proofs
 
-Declarations moved from `Designs/Lift/StrongKDesign/ArbProof.lean`; what the main line still uses is there.
+The part of `Designs/Lift/StrongKDesign/ArbProof.lean` that the main line does not use.
 
-## Main declarations
+Proofs of `ArbBlocksK` and `ArbWindowsK` (`Misc/StrongKDesign/ArbStatement.lean`) with the hypothesis
+`OneSidedSandwich`; `Misc/StrongKDesign/NoOS.lean` discharges it and proves the Statement Props (`arbBlocksK`,
+`arbWindowsK`). The per-block form is `interval_gSweep` (`Misc/StrongKDesign/Interval.lean`) for blocks given as gate
+lists, with the extra gates before and after the blocks absorbed by monotonicity (`sErrLe_cat_sandwich`). For the
+window form, the windows of the schedule are dealt out in order: the first `s_L = ⌈R₂ ε_L⌉₊` windows (with the gates
+before and between them) form `L₀`, the next `N θ` windows form `M₁`, and so on (`exists_blocks`); the gates after the
+last block fire afterwards.
+
+## Main definitions
 
 * `listSeg l`: a gate list as a segment.
+
+## Main results
+
 * `exists_blocks`: the cut into blocks with prescribed window counts.
-* `arb_blocks`, `arbBlocksK_ofOS`, `arbWindowsK_ofOS`.
+* `arb_blocks`, `arbBlocksK_ofOS`: the per-block form.
+* `arbWindowsK_ofOS`: the window form.
 -/
 
 open Matrix MeasureTheory

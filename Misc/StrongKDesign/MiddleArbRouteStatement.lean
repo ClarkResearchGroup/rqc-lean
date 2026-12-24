@@ -2,12 +2,13 @@ import StrongKDesign.MiddleArbRouteStatement
 import StrongKDesign.MiddleArbConstStatement
 
 /-!
-# Explicit constants of the middle theorem for arbitrary `g`-sweeps, routed comparison: definitions: superseded part
+# Explicit constants of the middle theorem for arbitrary `g`-sweeps, routed comparison: the count `NarbR`
 
-Declarations moved from `Designs/Lift/StrongKDesign/MiddleArbRouteStatement.lean`; what the main line still uses is there.
+The part of `Designs/Lift/StrongKDesign/MiddleArbRouteStatement.lean` that the main line does not use.
 
-## Main declarations
+## Main definitions
 
+* `arbNqR = ⌈(1 + arbA0R) arbLam⌉₊`: windows per pair-removal level;
 * **`NarbR n q k g Δ θ = arbNordR + midJ k · arbNqR`**.
 -/
 

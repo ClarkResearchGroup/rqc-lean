@@ -6,17 +6,25 @@ import Misc.StrongKDesign.BlockMiddle.Tv
 /-!
 # The gluing chain of a block middle: superseded part
 
-Declarations moved from `Designs/Lift/StrongKDesign/BlockMiddle/GlueChain.lean`; what the main line still uses is there.
+Companion of `Designs/Lift/StrongKDesign/BlockMiddle/GlueChain.lean`,
+which holds the declarations that the main line uses.
+
+For a tile tree `C` (`StrongKDesign/BlockMiddle/Defs.lean`) the blocks of one layer are pairwise disjoint, so their
+twirls commute, and the block `j` meets the union of the blocks `i < j` in at least its own tile (which also lies in
+the block of its parent). Gluing the blocks one by one in index order (a block of the late layer on the left, one of
+the early layer on the right) gives, for every glue family `F` with constant `c` and tiles of size `≥ ℓ`,
+
+  `F_{late blocks} ∘ F_{early blocks} ≤_CP c^{t−1} F_univ`   (`cpLe_ceComp_chain`).
 
 ## Main declarations
 
 * `TileTree.disjoint_block_of_layer`, `TileTree.tile_subset_block`, `TileTree.tile_subset_block_par`,
-  `TileTree.t_le`;
-* **`cpLe_ceComp_chain`**: the chain for an abstract family;
-* `cpLe_ceComp_regionCE` (ordinary sectors, target `haarCE`) and **`cpLe_ceComp_latIndepCE`** (mixed sectors, target
-  `latIndepCE univ`).
-* `t_le`
-* `cpLe_ceComp_latIndepCE`
+  `TileTree.t_le`: the blocks of one layer are disjoint; tiles and blocks; there are at most `n` tiles;
+* **`cpLe_ceComp_chain`**: the chain for an abstract glue family;
+* `GlueFamily.pull`, `glueFamily_latFwdCE`, `glueFamily_latConjCE`: glue families pulled back along a relabelling; the
+  forward and the conjugate region twirls;
+* `cpLe_ceComp_regionCE` (ordinary sectors, target `haarCE`) and **`cpLe_ceComp_latIndepCE`** (every sector, target
+  `latIndepCE univ`, constant `c²` per overlap).
 -/
 
 open Matrix

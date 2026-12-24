@@ -4,16 +4,17 @@ import StrongKDesign.Middle.LawCE
 import StrongKDesign.Brickwork.Middle.Snake
 
 /-!
-# Entropy produced by a brickwork sweep (Eisert Lemma 4.2 on brickwork, Jensen–Shannon route)
+# The gate twirls of an edge list as a sweep (inputs of Eisert Lemma 4.2)
 
 Roadmap `Notes/plans/ROADMAP_no_hypotheses.md`, milestone P6; Eisert notes (`Notes/strong_designs_lattice_rewrite.pdf`)
 Lemma 4.2. Notation of `StrongKDesign/Middle/LawCE.lean`: on the parallel register `PReg n q p p' × α` of the sector
 `(p, p')` with reference `α`, `gateCE p p' α e` is the twirl over a Haar gate on the edge `e`, and
 `chanList p p' α B` is the composition of the gate twirls along the edge list `B` (head first).
 
-We instantiate the abstract sweep bound `sum_Drel_sweep_le_of_overlap_js_log`
-(`StrongKDesign/Tools/SweepProductionJS.lean`)
-with the gate CEs `F_j = gateCE p p' α B[j]` (`gateSeq`). Its two inputs:
+The abstract sweep bounds of `StrongKDesign/Tools/SweepProductionJS.lean` (Lemma 4.2 through the quantum
+Jensen–Shannon divergence) are applied to the gate CEs `F_j = gateCE p p' α B[j]` (`gateSeq`); the result for a
+`g`-sweep is `sum_qjs_gateSweep_le_vnEntropy` (`StrongKDesign/Middle/ArbRoute.lean`). This file proves the facts about
+the gate CEs that enter:
 
 * **Index constant `c = q^{4k}`** (`posSemidef_smul_gateCE_sub`): `X ≤ q^{4k} E_e X` for `X ⪰ 0`, when
   `p + p' ≤ k` and `q ≥ 1`. The representation `u ↦ R(G_u) ⊗ 1` of the gate factors linearly through the local
@@ -24,19 +25,16 @@ with the gate CEs `F_j = gateCE p p' α B[j]` (`gateSeq`). Its two inputs:
 * **Overlap `g`**: gates on edges that share no site commute (`embedGate_comm_of_not_touches`), hence so do their
   twirls (`gateCE_comm_of_not_touches`, through `Rqc.groupTwirl_comm_of_commute`). In a `g`-sweep (`IsGSweep g B`,
   `StrongKDesign/Hyp.lean`) each gate shares a site with at most `g` later and at most `g` earlier gates, which are
-  the two one-sided overlap hypotheses of `sum_Drel_sweep_le_of_overlap_js_log`.
+  the two one-sided overlap hypotheses of `sum_qjs_sweep_le_vnEntropy_of_overlap`.
 
 ## Main results
 
-
-The constant comes from Eisert Lemma 4.2 proved through the quantum Jensen–Shannon divergence, Virosztek's theorem
-that `√JS` is a metric and the logarithmic comparison `D ≤ (10 + (52/5) ln c) JS` for `ρ ≤ c σ`
-(`Rqc.Drel_le_log_mul_qjs`; `sum_Drel_sweep_le_of_overlap_js_log`, `StrongKDesign/Tools/SweepProductionJS.lean`), at
-the index constant `c = q^{4k}`, `ln c = 4 k ln q`.
-
-Also: `gateSeq` (the gate CEs of `B` as a sequence, the identity beyond `|B|`), `sweepState_gateSeq`
-(`sweepState (gateSeq B) ρ |B| = chanList B ρ`), `isCondExp_gateSeq`, `card_later_sweepNonComm_le`,
-`card_earlier_sweepNonComm_le`.
+* **`posSemidef_smul_gateCE_sub`**: `X ≤ q^{4k} E_e X` for `X ⪰ 0`;
+* `gateCE_comm_of_not_touches`: gate twirls on edges without a common site commute;
+* `gateSeq` (the gate CEs of `B` as a sequence, the identity beyond `|B|`), `isCondExp_gateSeq`,
+  `sweepState_gateSeq` (`sweepState (gateSeq B) ρ |B| = chanList B ρ`);
+* `card_later_sweepNonComm_le`, `card_earlier_sweepNonComm_le`: the overlap bounds for a `g`-sweep;
+* `gateCE_revEdge`, `gateCE_eq_of_edgeSym_eq`: the gate twirl does not depend on the orientation of the edge.
 -/
 
 open Matrix MeasureTheory
@@ -323,7 +321,7 @@ theorem card_earlier_sweepNonComm_le {g : ℕ} {B : List (Edge n)} (hB : IsGSwee
 
 end Sweep
 
-/-! ## Orientation of an edge, and the snake edges of a brickwork sweep -/
+/-! ## Orientation of an edge -/
 
 section Snake
 

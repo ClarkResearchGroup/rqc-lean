@@ -17,7 +17,7 @@ Declarations moved from `Designs/Lift/StrongKDesign/Middle/Gluing.lean`; what th
 * **`Drel_haarCE_le_sum_blocks`** (Lemma 4.4, additive): on `n = L^D` sites cut along the snake into
   `m = n / ℓ` tiles (`1 ≤ ℓ`, `2ℓ ≤ n`), with blocks `i < m − 1` of two consecutive tiles, and `2 r² ≤ q^ℓ`:
   `D(ρ‖E ρ) ≤ Σ_{i < m−1} D(ρ‖E_{block i} ρ) + (m − 1) · 4 r² / q^ℓ` for every `ρ ≻ 0` of trace one;
-* `Drel_haarCE_le_sum_blocks_midEll`
+* `Drel_haarCE_le_sum_blocks_midEll`: the same with `ℓ = midEll L D q k θ` and error `midTmin k θ / 16`.
 -/
 
 open Matrix MeasureTheory

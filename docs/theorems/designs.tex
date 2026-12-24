@@ -14,6 +14,7 @@
 
 \begin{document}
 \maketitle
+\sloppy\emergencystretch=5em
 
 Each statement paraphrases a Lean proposition stated in a Mathlib-only Statement file; the Lean name and file follow
 each theorem (paths relative to \texttt{Designs/K2/}, to \texttt{Designs/} for \texttt{Architectures/...}, or to the repository root for \texttt{Misc/...}). All proofs print only
@@ -26,8 +27,8 @@ sentence says, a remark says so.
   blocks of gates that connect all sites (Theorems~\ref{thm:circuit}--\ref{thm:designcor}). A finer count by domain
   walls gives depth $O(\log(n/\varepsilon))$ even for 1D brickwork (Theorems~\ref{thm:burnin}--\ref{thm:layers}).
 \item \emph{Strong designs in measurable error} (two adaptive queries, including $U^\dagger$, $U^T$, $\bar U$). The depth is set by
-  lightcones: upper bounds from domain walls (Theorem~\ref{thm:wall}) and from random edges
-  (Theorem~\ref{thm:randomedge}), and matching lightcone lower bounds (Theorems~\ref{thm:lightcone}--\ref{thm:depthlb}).
+  lightcones: explicit upper bounds for the standard architectures (Theorem~\ref{thm:arch}), general upper bounds from domain
+  walls (Theorem~\ref{thm:wall}) and from random edges (Theorem~\ref{thm:randomedge}), and matching lightcone lower bounds (Theorems~\ref{thm:lightcone}--\ref{thm:depthlb}).
   On $D$-dimensional grids the depth is $\Theta(n^{1/D})+O(\log(n/\varepsilon))$; on expanding architectures it is
   $\Theta(\log n)+O(\log(1/\varepsilon))$.
 \end{itemize}
@@ -161,11 +162,44 @@ remark above. For qubits, $M\ge(18/c_G)\log(17.2\,n/\varepsilon)$ suffices. Unif
 $O(n\log(n/\varepsilon))$ gates.
 \end{theorem}
 \noindent Lean: \texttt{BlockEquilibration.theoremRDepth}, \texttt{theoremRQubit}
-(\texttt{BlockEquilibration/RandomEdge/Statement.lean}). The completely-positive form for the averaged circuit is not
+(\texttt{BlockEquilibration/RandomEdge/Statement.lean} and, for the qubit form,
+\texttt{Misc/BlockEquilibration/RandomEdgeStatement.lean}). The completely-positive form for the averaged circuit is not
 formalized; the strong-design use of the upper half of this bound is (Theorem~\ref{thm:randomedge}).
 
 %======================================================================
 \section{Strong 2-designs: upper bounds}
+
+\begin{theorem}[Explicit bounds, architecture by architecture]\label{thm:arch}
+Let $q\ge2$, $n\ge2$ and $0<\varepsilon\le1$. For a connected graph $G$ let $E$ be its number of edges and $c$ the size of its smallest
+cut, and let every set $A$ of at most $n/2$ sites have at least $h|A|$ edges leaving it, $h>0$. Each of the following circuits is a
+strong $\varepsilon$-approximate 2-design. For random schedules the acceptance probability is averaged over the schedule as well as
+the gates, except in (d).
+\begin{enumerate}
+\item[(a)] $16\frac Eh\bigl(1+\log\max(1,\frac{hn}{2c})\bigr)+18\frac Ec\log\frac{2n}\varepsilon$ gates on independent, uniformly random edges
+  of $G$.
+\item[(b)] $17\,n\log\frac{2n}\varepsilon$ gates on independent, uniformly random pairs of sites.
+\item[(c)] $34(n-1)\log\frac{2n}\varepsilon$ gates on independent, uniformly random edges of a star.
+\item[(d)] $34\frac Eh\log\frac{8n}{\varepsilon\delta}$ gates on independent, uniformly random edges of $G$: one sample of the schedule
+  is good with probability at least $1-\delta$, for $0<\delta\le1$.
+\item[(e)] Brickwork of depth $2D\bigl(67D^2n^{1/D}+26\log\frac{2n}\varepsilon+1\bigr)$ on the $D$-dimensional grid of side
+  $n^{1/D}\ge2$, or any circuit with $67D^2n^{1/D}+26\log\frac{2n}\varepsilon$ disjoint blocks of gates on grid edges that each apply every grid edge.
+\item[(f)] $24\bigl(1+\log\frac n2\bigr)+26\log\frac{2n}\varepsilon$ independent blocks on the hypercube with $n=2^d$ sites, each one
+  layer per direction, in any order.
+\item[(g)] $136\log\frac{2n}\varepsilon$ layers, each on an independent, uniformly random matching of $\lfloor n/2\rfloor$ pairs.
+\item[(h)] $8(n-1)^2+18(n-1)\log\frac{2n}\varepsilon$ gates on independent, uniformly random edges of a path, or
+  $24D^2n^{1/D}E+18E\log\frac{2n}\varepsilon$ on those of the $D$-dimensional grid of side $n^{1/D}\ge2$.
+\item[(i)] If $G$ has maximum degree at most $q^2$: $C(q)\,E\bigl(\diam G+\log\frac1\varepsilon\bigr)$ gates on independent, uniformly random edges
+  of $G$, or any circuit of gates on edges of $G$ with $C'(q)\bigl(\diam G+\log\frac1\varepsilon\bigr)$ disjoint blocks that each apply every edge of $G$.
+\end{enumerate}
+\end{theorem}
+\noindent Lean (\texttt{StrongDesign}): \texttt{twoDesignRandomEdges}, \texttt{twoDesignAllToAll}, \texttt{twoDesignStar},
+\texttt{twoDesignTypical}, \texttt{twoDesignBrickwork}, \texttt{twoDesignBrickworkWindows}, \texttt{twoDesignHypercube},
+\texttt{twoDesignMatchings}, \texttt{twoDesignPath}, \texttt{twoDesignGridRandom}, \texttt{twoDesignDiam},
+\texttt{twoDesignDiamSweeps} (\texttt{Architectures/TwoDesignStatement.lean}). The constants in (i) are explicit in Lean. Two queries in
+the same direction need only $18\frac Ec\log\frac n\varepsilon$ random edges of $G$ (\texttt{twoDesignWeak}). In (a) and (d), $h$ and $c$
+may be any lower bounds for the expansion and the smallest cut.
+
+The remaining results of this section are more general criteria, and earlier counts that are in \texttt{Misc/}.
 
 \begin{definition}[Wall cost and wall time]
 Let $B$ be a block and $A$ a set of sites. Mark the sites of $A$ and go through the gates of $B$ in order. Whenever a
@@ -182,12 +216,14 @@ $f$ is nondecreasing; if every block is a connected block then $f\ge1$ and $T\le
 \begin{theorem}[Strong designs from domain walls]\label{thm:wall}
 Suppose $S$ contains $R$ connected blocks, with wall time $T$. If $0<\varepsilon\le1$ and
 \[
-R\;\ge\;27\,T+97\log\frac{n^2}{\varepsilon}+510,
+R\,\log2\;\ge\;16\,T+18\log\frac{2n}{\varepsilon},
 \]
 then $C_S$ is a strong $\varepsilon$-approximate 2-design.
 \end{theorem}
-\noindent Lean: \texttt{StrongDesign.strongDesignWall} (\texttt{StrongDesign/WallStatement.lean}); measurable-error form
-\texttt{strongDesignWallMeas}.
+\noindent Lean: \texttt{StrongDesign.wallBlocks} (\texttt{StrongDesign/BlockStatement.lean}; the wall cost is defined in
+\texttt{StrongDesign/WallStatement.lean}). Lean allows the blocks to be random and independent, and takes for $f$ any nondecreasing lower
+bound $f\ge1$ on the wall cost. An earlier version, with $27\,T+97\log(n^2/\varepsilon)+510$ blocks, is \texttt{strongDesignWall}
+(\texttt{Misc/Sharpenings/WallStatement.lean}).
 
 Brickwork on a $D$-dimensional grid has $f(s)\sim s^{(D-1)/D}$, so $T=O(n^{1/D})$ (Corollary~\ref{cor:brickwork}). Blocks whose gates form an
 expander, and hypercube blocks (one layer per direction, $f(s)\ge s$; Lean: \texttt{StrongDesign.hypercubeWall}), have
@@ -200,25 +236,21 @@ $p\in\{0,1\}$, the layer $(i,p)$ applies independent Haar-random two-qudit gates
 $x_i\equiv p\pmod 2$. A brickwork circuit of depth $T$ applies $T$ such layers, cycling through the $2D$ layers
 $(i,p)$ in a fixed order. If $0<\varepsilon\le1$ and
 \[
-T\;\ge\;156\,D^3n^{1/D}+194\,D\log\frac{n^2}{\varepsilon}+1022\,D,
+T\;\ge\;2D\Bigl(67\,D^2n^{1/D}+26\log\frac{2n}{\varepsilon}+1\Bigr),
 \]
 the circuit is a strong $\varepsilon$-approximate 2-design. If $T<D(n^{1/D}-1)$, it is not a strong $\varepsilon$-approximate
 2-design for any $\varepsilon<1-q^{-2}$. So for fixed $D$ the required depth is $\Theta(n^{1/D})$ up to the additive
 $\log(n/\varepsilon)$.
 \end{corollary}
-\noindent Lean: \texttt{StrongDesign.gridDBrickworkDepthMeas} (upper bound; \texttt{gridDBrickworkDepth} is the form
-in terms of the quantity of Theorem~\ref{thm:lightcone}) and \texttt{gridDBrickworkDepthLower} (lower bound, for any
-order of the layers), with grid side $L=n^{1/D}$. The lower bound is stated in
-\texttt{Architectures/Grid/GridDBrickworkStatement.lean}, the upper bound in
-\texttt{Misc/Architectures/Grid/GridDBrickworkStatement.lean}; the main line has the upper bound with smaller constants,
-$T\ge2D(67D^2n^{1/D}+26\log(2n/\varepsilon)+1)$ (\texttt{twoDesignBrickwork},
-\texttt{Architectures/TwoDesignStatement.lean}). The two bounds of the corollary follow from more
+\noindent Lean: \texttt{StrongDesign.twoDesignBrickwork} (upper bound, \texttt{Architectures/TwoDesignStatement.lean}) and
+\texttt{gridDBrickworkDepthLower} (lower bound, for any order of the layers,
+\texttt{Architectures/Grid/GridDBrickworkStatement.lean}), with grid side $L=n^{1/D}$. The two bounds follow from more
 general statements that count disjoint \emph{rounds}, stretches of the circuit that apply a gate to every
-nearest-neighbour pair at least once in any order: $R\ge78D^2n^{1/D}+97\log(n^2/\varepsilon)+510$ rounds suffice
-(\texttt{gridDBrickworkMeas}, \texttt{gridDBrickwork}), and any $2D$ consecutive brickwork layers form a round. The
-lower bound holds for any nearest-neighbour circuit of depth less than $D(n^{1/D}-1)$ (\texttt{gridDLightcone}). For
-$D=2$ this is $312\sqrt n$ rounds, better than the $756\sqrt n$ of \texttt{strongDesignGrid}
-(\texttt{Misc/Architectures/Grid/StrongStatement.lean}).
+nearest-neighbour pair at least once in any order: $R\ge67D^2n^{1/D}+26\log(2n/\varepsilon)$ rounds suffice
+(\texttt{twoDesignBrickworkWindows}), and any $2D$ consecutive brickwork layers form a round. The
+lower bound holds for any nearest-neighbour circuit of depth less than $D(n^{1/D}-1)$ (\texttt{gridDLightcone}). Earlier
+upper bounds with larger constants are in \texttt{Misc/Architectures/Grid/} (\texttt{gridDBrickworkDepthMeas},
+\texttt{strongDesignGrid}).
 
 \begin{theorem}[Strong designs from random edges]\label{thm:randomedge}
 Let $w$ be a probability distribution on ordered pairs of distinct sites and $\hat c>0$ a sparsest-cut constant:
@@ -232,8 +264,7 @@ M\ge2\Bigl(\frac{q+1}{q-1}\Bigr)^2\frac{\log(35n/\varepsilon)}{\hat c\,(n-1)},
 then the measurable error of the ensemble is at most $\varepsilon$.
 \end{theorem}
 \noindent Lean: \texttt{StrongDesign.strongDesignRandomEdge} (\texttt{Misc/StrongDesign/RandomEdge/StrongStatement.lean};
-the main line has \texttt{twoDesignRandomEdges}, for uniformly random edges of a graph, in
-\texttt{Architectures/TwoDesignStatement.lean}); measurable-error
+for uniformly random edges of a graph see Theorem~\ref{thm:arch}(a)); measurable-error
 form \texttt{strongDesignRandomEdgeMeas}.
 For uniform pairs of qubits, $\hat c=2/(n(n-1))$ and the thresholds are about
 $9.4(n-1)(3\log n+\log(1/\varepsilon))$ and $9n\log(35n/\varepsilon)$ gates.
@@ -242,8 +273,9 @@ $9.4(n-1)(3\log n+\log(1/\varepsilon))$ and $9n\log(35n/\varepsilon)$ gates.
 ($\gamma=\frac{q^2-1}{q^2+1}$, $m_0=2/\gamma$, $c=\gamma/(2+\gamma)$;
 $\kappa=\frac{2}{\log((q+1)^2/4q)}(\log n+\log\frac1\varepsilon)$ is the number of connected blocks in Theorem~\ref{thm:designcor}).
 \begin{itemize}
-\item \emph{Connectivity only:} $R\ge3.11(n-2)+4.49\log(n/\varepsilon)$ and $R\ge\kappa$ connected blocks
-  (\texttt{strongDesignUniversal}).
+\item \emph{Connectivity only:} $R\log2\ge16\lfloor n/2\rfloor+18\log(2n/\varepsilon)$ connected blocks, that is, about
+  $11.6\,n+26\log(2n/\varepsilon)$ (\texttt{strongDesignUniversal}). With better constants, $R\ge3.11(n-2)+4.49\log(n/\varepsilon)$ and
+  $R\ge\kappa$ are enough (\texttt{strongDesignUniversalSharp}).
 \item \emph{Boundary matchings:} for a nondecreasing $f\ge1$, every connected block contains, for every set $A$, at least
   $f(\min(|A|,n-|A|))$ pairwise disjoint gates with exactly one site in $A$; and
   $R\ge54\sum_{s\le n/2}1/f(s)+97\log(n^2/\varepsilon)+510$ (\texttt{strongDesignTheorem}).
@@ -263,8 +295,8 @@ $\kappa=\frac{2}{\log((q+1)^2/4q)}(\log n+\log\frac1\varepsilon)$ is the number 
 Files: \texttt{StrongDesign/StrongStatement.lean} (\texttt{strongDesignUniversal}, \texttt{strongDesignBoundedDegree}); the
 superseded variants are in \texttt{Misc/}: \texttt{Misc/StrongDesign/StrongStatement.lean} (\texttt{strongDesignTheorem}),
 \texttt{Misc/Architectures/Grid/StrongStatement.lean} (\texttt{strongDesignGrid}), \texttt{Misc/Sharpenings/}
-(\texttt{strongDesignExpansion}, \texttt{strongDesignHypercube}). Each Lean name here has a \texttt{Meas} companion with
-the measurable-error conclusion.
+(\texttt{strongDesignUniversalSharp}, \texttt{strongDesignExpansion}, \texttt{strongDesignHypercube}). Each Lean name in this list has a \texttt{Meas} companion with the
+measurable-error conclusion.
 
 %======================================================================
 \section{Strong 2-designs: lightcone lower bounds}
@@ -294,7 +326,8 @@ is acted on) $C_S$ is not a strong $\varepsilon$-approximate 2-design for any $\
 \item[(b)] any architecture of depth $R$ with $2^R<n$: depth at least $\log_2n$ is needed.
 \end{enumerate}
 \end{theorem}
-\noindent Lean: \texttt{StrongDesign.LightconeGraph}, \texttt{LightconeGrid}, \texttt{LightconeLogDepth} (same file).
+\noindent Lean: \texttt{StrongDesign.LightconeGraph}, \texttt{LightconeLogDepth} (same file) and, for the $L\times L$ grid,
+\texttt{LightconeGrid} (\texttt{Misc/Architectures/Grid/LightconeStatement.lean}).
 Lean states the conclusion as a bound on the quantity that controls all such experiments, for both $S$ and its
 reverse; the $D$-dimensional grid case of (a) is \texttt{gridDLightcone} (\texttt{Architectures/Grid/GridDBrickworkStatement.lean}).
 
@@ -302,9 +335,11 @@ reverse; the $D$-dimensional grid case of (a) is \texttt{gridDLightcone} (\textt
 \section{Bounds for specific architectures}\label{sec:arch}
 
 This section specialises the theorems above. Each bound is either a Lean statement for that architecture (named)
-or a short derivation from the general theorems, given here on paper. Numbers are for qubits ($q=2$), where
+or a short derivation from the general theorems, given here on paper. The strong upper bounds are those of
+Theorem~\ref{thm:arch}, which hold for every $q\ge2$, except for 1D brickwork, where the count in \texttt{Misc/} is smaller. The
+other numbers are for qubits ($q=2$), where
 $\log(1/\theta)=\log(9/8)\approx0.118$, the number of connected blocks in Theorem~\ref{thm:designcor} is
-$\kappa\approx17(\log n+\log\frac1\varepsilon)$, and the expansion constant $4(1+m_0)/c$ equals $676/9\approx75$.
+$\kappa\approx17(\log n+\log\frac1\varepsilon)$.
 Logarithms are natural, and depth is counted in layers.
 
 \begin{center}
@@ -314,11 +349,11 @@ Logarithms are natural, and depth is counted in layers.
 Architecture & Relative error & Strong (upper) & Strong (lower) \\
 \hline
 1D brickwork & $17(2\log n+\log\frac1\varepsilon)$ & $6.2\,n+9\log\frac n\varepsilon$ & $n-1$ \\
-$D$-dim.\ brickwork & $34D\log\frac n\varepsilon$ & $156D^3n^{1/D}+O(D\log\frac n\varepsilon)$ & $D(n^{1/D}-1)$ \\
-Hypercube, $n=2^d$ & $O(\log^2n+\log\frac1\varepsilon)$ & $75\,d\,\log\frac{n^3}\varepsilon$ & $d$ \\
-Random matchings & $51\log\frac n\varepsilon$ (typical) & $75\log\frac{n^3}\varepsilon$ (one query pair type) & $\log_2n$ \\
-Complete graph, random pairs & $9n\log\frac{17n}\varepsilon$ gates & $9.4\,n\log\frac{n^3}\varepsilon$ gates & -- \\
-Star, random edges & $18n\log\frac{17n}\varepsilon$ gates & $19\,n\log\frac{n^3}\varepsilon$ gates & -- \\
+$D$-dim.\ brickwork & $34D\log\frac n\varepsilon$ & $134D^3n^{1/D}+O(D\log\frac n\varepsilon)$ & $D(n^{1/D}-1)$ \\
+Hypercube, $n=2^d$ & $O(\log^2n+\log\frac1\varepsilon)$ & $d\,(24\log n+26\log\frac{2n}\varepsilon+8)$ & $d$ \\
+Random matchings & $51\log\frac n\varepsilon$ (typical) & $136\log\frac{2n}\varepsilon$ & $\log_2n$ \\
+Complete graph, random pairs & $9n\log\frac{17n}\varepsilon$ gates & $17\,n\log\frac{2n}\varepsilon$ gates & -- \\
+Star, random edges & $18n\log\frac{17n}\varepsilon$ gates & $34\,n\log\frac{2n}\varepsilon$ gates & -- \\
 \hline
 \end{tabular}
 \end{center}
@@ -328,7 +363,8 @@ over the pairs.
 
 \paragraph{1D brickwork} ($n\ge4$ qudits on a line, layers alternating between the even and the odd bonds).
 Relative error: Theorem~\ref{thm:layers}(a). Strong: two consecutive layers form a connected block, so the connectivity-only
-variant applies with $R\ge3.11(n-2)+4.49\log(n/\varepsilon)$ and $R\ge\kappa$ pairs of layers. Lower bound:
+variant applies with $R\ge3.11(n-2)+4.49\log(n/\varepsilon)$ and $R\ge\kappa$ pairs of layers
+(\texttt{strongDesignUniversalSharp}, \texttt{Misc/Sharpenings/UniversalStatement.lean}). Lower bound:
 Theorem~\ref{thm:depthlb}(a) with the distance $n-1$ between the end sites. Strong depth is $\Theta(n)$.
 
 \paragraph{$D$-dimensional brickwork} ($n=L^D$ sites, side $L=n^{1/D}$, of the grid $\{1,\dots,L\}^D$ with open boundaries; a
@@ -336,15 +372,15 @@ Theorem~\ref{thm:depthlb}(a) with the distance $n-1$ between the end sites. Stro
 \begin{itemize}
 \item \emph{Relative error.} A round is a connected block, so $\kappa$ rounds suffice (Theorem~\ref{thm:designcor}): depth
   $2D\kappa\approx34D(\log n+\log\frac1\varepsilon)$, independent of the side length.
-\item \emph{Strong.} Corollary~\ref{cor:brickwork}: depth $156D^3n^{1/D}+194D\log\frac{n^2}\varepsilon+1022D$
-  (in Lean: $78D^2n^{1/D}+97\log\frac{n^2}\varepsilon+510$ rounds). The proof (Lean, \texttt{Architectures/Grid/GridDProof.lean} for the matching bound and the sum, \texttt{Misc/Architectures/Grid/GridDProof.lean} for the conclusion) runs as
-  follows. Let $A$ be a set with $m=\min(|A|,n-|A|)$. A discrete Loomis--Whitney inequality bounds $m^{(D-1)/D}$ by the
+\item \emph{Strong.} Corollary~\ref{cor:brickwork}: $67D^2n^{1/D}+26\log\frac{2n}\varepsilon$ rounds. The proof (Lean,
+  \texttt{Architectures/Grid/GridDProof.lean} for the matching bound and the sum, \texttt{Architectures/TwoDesign.lean} for the
+  conclusion) runs as follows. Let $A$ be a set with $m=\min(|A|,n-|A|)$. A discrete Loomis--Whitney inequality bounds $m^{(D-1)/D}$ by the
   number of lines in some coordinate direction that meet $A$. A line that meets $A$ either lies inside $A$ (at most
   $m/L\le2^{-1/D}m^{(D-1)/D}$ such lines, as $m\le L^D/2$) or contains a grid edge along the line with exactly one end
   in $A$. Edges on distinct parallel lines are disjoint, so the boundary contains a matching of at least
-  $(1-2^{-1/D})m^{(D-1)/D}$ edges, and the boundary-matchings variant applies with
-  $f(s)=\max(1,(1-2^{-1/D})s^{(D-1)/D})$ and $\sum_{s\le n/2}1/f(s)\le DL/(2^{1/D}-1)\le D^2L/\log2$; finally
-  $54/\log2\le78$.
+  $(1-2^{-1/D})m^{(D-1)/D}$ edges. The wall cost is at least half the size of such a matching, so Theorem~\ref{thm:wall} applies with
+  $f(s)=\max(1,\frac12(1-2^{-1/D})s^{(D-1)/D})$ and $\sum_{s\le n/2}1/f(s)\le2DL/(2^{1/D}-1)\le2D^2L/\log2$; finally
+  $32/(\log2)^2\le67$.
 \item \emph{Lower bound.} The diameter of the grid is $D(L-1)$, so depth less than $D(L-1)$ fails
   (Theorem~\ref{thm:depthlb}(a)). Strong depth is $\Theta(n^{1/D})$ for fixed $D$, up to the additive
   $\log(n/\varepsilon)$.
@@ -355,10 +391,9 @@ Theorem~\ref{thm:depthlb}(a) with the distance $n-1$ between the end sites. Stro
 \item \emph{Relative error.} A sweep is a connected block, so $\kappa$ sweeps suffice: depth $d\kappa=O(\log n\log\frac
   n\varepsilon)$. With the layers cycling through the directions, Theorem~\ref{thm:layers}(b) improves this to
   $O(\log^2n+\log\frac1\varepsilon)$.
-\item \emph{Strong.} A sweep has wall cost at least $\min(|A|,n-|A|)$ for every $A$ (\texttt{hypercubeWall}), so the
-  expansion variant applies with $h=1$: $R\ge\frac{4(1+m_0)}{c}\bigl(2\log n+\log\frac n\varepsilon\bigr)$ and
-  $R\ge\kappa$ sweeps (\texttt{strongDesignHypercube}). At $q=2$ this is $75\log(n^3/\varepsilon)$ sweeps, depth
-  $75\,d\log(n^3/\varepsilon)=O(\log n\,\log\frac n\varepsilon)$.
+\item \emph{Strong.} A sweep has wall cost at least $\min(|A|,n-|A|)$ for every $A$ (\texttt{hypercubeWall}), so
+  Theorem~\ref{thm:wall} applies with $f(s)=s$: $24(1+\log\frac n2)+26\log\frac{2n}\varepsilon$ sweeps
+  (\texttt{twoDesignHypercube}), depth $O(\log n\,\log\frac n\varepsilon)$.
 \item \emph{Lower bound.} Depth $d=\log_2n$ (Theorem~\ref{thm:depthlb}(b), or (a) with diameter $d$). The upper bound
   is a factor $O(\log n)$ above it: the wall cost is only guaranteed per sweep, not per layer, since the half-cube
   $\{x:x_k=0\}$ is crossed only by the layers of direction $k$.
@@ -367,30 +402,22 @@ Theorem~\ref{thm:depthlb}(a) with the distance $n-1$ between the end sites. Stro
 \paragraph{Random perfect matchings} ($n$ even; each layer applies gates to the pairs of an independent, uniformly
 random perfect matching).
 \begin{itemize}
-\item \emph{Experiments with one query from $\{U,U^T\}$ and one from $\{U^\dagger,\bar U\}$.} A random matching layer
-  has mean wall cost at least $|A|(n-|A|)/(n-1)$ (\texttt{matchingLayerMean}). From this Lean derives, averaged over the
-  matchings, a bound $n^2\bigl(1-\frac{c}{4(1+m_0)}\bigr)^L$ on the quantity of Theorem~\ref{thm:lightcone} started from
-  any set (\texttt{randomMatchings}). Combining this with the step from that quantity to the advantage that the proof
-  of \texttt{strongDesignExpansion} uses gives, on paper: after
-  $L\ge\frac{4(1+m_0)}c\log\frac{n^3}\varepsilon\approx75\log\frac{n^3}\varepsilon$ layers, these experiments have
-  advantage at most $\varepsilon$, averaged over the matchings. By Markov's inequality a single draw satisfies the
-  same bound with $\varepsilon/\eta$ in place of $\varepsilon$, except with probability $\eta$.
-\item \emph{The other query pairs} need connected blocks (the relative-error bound). For a fixed pair of sites, the chance that
+\item \emph{Relative error.} For a fixed pair of sites, the chance that
   three independent random matchings all match it is $(n-1)^{-3}$; such isolated pairs are the dominant way the union
   of three random matchings can be disconnected, and we expect it to be connected except with probability $O(1/n)$. So a typical draw has a
   connected block in every three consecutive layers, and $3\kappa\approx51\log\frac n\varepsilon$ layers give a relative-error
-  $\varepsilon$ design and the remaining strong-design condition. This step is not in Lean.
-\item \emph{Lower bound.} Depth $\log_2n$ (Theorem~\ref{thm:depthlb}(b)). For the first class of experiments the depth
-  is $\Theta(\log n)$.
+  $\varepsilon$ design. This step is not in Lean.
+\item \emph{Strong.} $136\log\frac{2n}\varepsilon$ layers, for all query types and averaged over the matchings
+  (\texttt{twoDesignMatchings}).
+\item \emph{Lower bound.} Every single draw needs depth $\log_2n$ (Theorem~\ref{thm:depthlb}(b)).
 \end{itemize}
 
 \paragraph{Complete graph} (the $M$ gates act on independent, uniformly random pairs of distinct sites). The cut
-weights are $w(\partial A)=2|A|(n-|A|)/(n(n-1))$, so $c_G=2/n$ and $\hat c=2/(n(n-1))$.
+weights are $w(\partial A)=2|A|(n-|A|)/(n(n-1))$, so $c_G=2/n$.
 \begin{itemize}
 \item \emph{Relative error} (averaged reduced chain, qubits): $M\ge9n\log(17.2\,n/\varepsilon)$ gates
   (\texttt{theoremRQubit}).
-\item \emph{Strong} (averaged over the pairs, qubits): $M\ge9.4(n-1)(3\log n+\log\frac1\varepsilon)$ and
-  $M\ge9n\log(35n/\varepsilon)$ gates (\texttt{strongDesignRandomEdge}).
+\item \emph{Strong} (averaged over the pairs): $M\ge17\,n\log\frac{2n}\varepsilon$ gates (\texttt{twoDesignAllToAll}).
 \end{itemize}
 Both are $O(n\log(n/\varepsilon))$ gates. The lightcone bounds of Theorem~\ref{thm:depthlb} are stated for fixed
 schedules; for random pairs, a site that no gate touches already gives a large advantage, which forces $M$ of order
@@ -399,12 +426,11 @@ are the layered counterparts.
 
 \paragraph{Star} (sites $0,1,\dots,n-1$ with centre $0$; the $M$ gates act on independent, uniformly random edges
 $\{0,i\}$). Every gate acts on the centre, so depth equals the number of gates. The cut weights are smallest for a
-single leaf: $c_G=1/(n-1)$ and $\hat c=1/(n-1)^2$ (the extreme sets are one leaf and its complement).
+single leaf: $c_G=1/(n-1)$.
 \begin{itemize}
 \item \emph{Relative error} (averaged reduced chain, qubits): $M\ge18(n-1)\log(17.2\,n/\varepsilon)$
   (\texttt{theoremRQubit}).
-\item \emph{Strong} (averaged, qubits): $M\ge18.8\,\frac{(n-1)^2}{n}(3\log n+\log\frac1\varepsilon)$ and
-  $M\ge18(n-1)\log(35n/\varepsilon)$ (\texttt{strongDesignRandomEdge}).
+\item \emph{Strong} (averaged): $M\ge34(n-1)\log\frac{2n}\varepsilon$ (\texttt{twoDesignStar}).
 \end{itemize}
 This is about twice the gate count of the complete graph. If instead every block applies the $n-1$ edges in a fixed
 order, then a set consisting of the centre and the first $s$ leaves in that order has wall cost $1$, so the wall time is

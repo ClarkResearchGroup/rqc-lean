@@ -25,10 +25,10 @@ random blocks and of the annealed voter bound.
 
 * `StrongDesign.mean_concat_edgeBlock`, `StrongDesign.annAdvantage_eq_concat`: `T` independent random edges, as a sum
   over schedules and as `T` independent random blocks.
-* `twoDesignExpansion`, `twoDesignAllToAll`, `twoDesignStar`, `twoDesignTypical`, `twoDesignTypicalAllToAll`,
-  `twoDesignExpanderSweeps`, `twoDesignBrickworkWindows`, `twoDesignBrickwork`, `twoDesignBrickworkLine`,
-  `twoDesignHypercube`, `twoDesignMatchings`, `twoDesignWeak`, `twoDesignWeakTree`.
-* `twoDesignConnected`, `twoDesignPath`, `twoDesignGridRandom`, `twoDesignGridRandomSites`: from the edge boundaries.
+* `twoDesignRandomEdges`, `twoDesignAllToAll`, `twoDesignStar`, `twoDesignTypical`, `twoDesignWeak`,
+  `twoDesignWeakTree`: random edges.
+* `twoDesignBrickworkWindows`, `twoDesignBrickwork`, `twoDesignHypercube`, `twoDesignMatchings`: independent blocks.
+* `twoDesignPath`, `twoDesignGridRandom`: from the edge boundaries.
 * `twoDesignDiam`, `twoDesignDiamSweeps`: maximum degree at most `q²`, in terms of the diameter.
 -/
 

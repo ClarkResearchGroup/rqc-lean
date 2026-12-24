@@ -10,11 +10,13 @@ import Misc.StrongKDesign.LadderStatement
 import Misc.StrongKDesign.MiddleArbPinchConst
 
 /-!
-# Strong `k`-designs on arbitrary architectures in terms of the path gap, pinched levels: superseded part
+# Theorem 9 in terms of the path gap, pinched levels: proofs
 
-Declarations moved from `Designs/Lift/StrongKDesign/ArbGapPinchFree.lean`; what the main line still uses is there.
+The part of `Designs/Lift/StrongKDesign/ArbGapPinchFree.lean` that the main line does not use: `arbBlocksK` and
+`arbWindowsK` (`Misc/StrongKDesign/NoOS.lean`) with the middle theorem `middleGSweepGapP`. The main-line theorem for
+fixed circuits is `windowsKDesign`.
 
-## Main declarations
+## Main results
 
 * `arbBlocksKGapP : ArbBlocksKGapP`;
 * `arbWindowsKGapP : ArbWindowsKGapP`.

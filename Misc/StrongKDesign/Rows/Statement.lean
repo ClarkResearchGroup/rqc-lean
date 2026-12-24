@@ -8,17 +8,22 @@ import Misc.StrongKDesign.LadderStatement
 
 Notes: `Notes/02_12_strong_designs_brickwork_arbitrary.tex` (TEX), Corollary 10; plan `Notes/plans/ANALYSIS.md`
 §4(b). This file imports only Mathlib (through the main-line Statement file `StrongKDesign/Rows/Statement.lean`,
-which keeps the window counts `pathR₂`, `expanderR₂`, the window type `ExpanderSweep` and the staircase `stair`).
-The proofs are in `Misc/StrongKDesign/Rows/Proof.lean`.
+which defines the staircase `stair`). The proofs are in `Misc/StrongKDesign/Rows/Proof.lean`.
 
 Each row instantiates `ArbWindowsK` (TEX Theorem 9, interval form) with a window type `P` whose windows are
 `g`-sweeps and with the `k = 2` input `K2Windows` supplied by a proved strong 2-design theorem of `StrongDesign` in
 measurable error. The count is in windows; `k − 1` blocks `L` of `⌈R₂ ε_L⌉₊` windows and `k − 2` blocks `M` of
-`N θ` windows. Constants as in `StrongKDesign/ArbStatement.lean`: `ε_L = kEpsL κ ε k η`, `θ = kTheta κ ε k`.
+`N θ` windows. Constants as in `Misc/StrongKDesign/ArbStatement.lean`: `ε_L = kEpsL κ ε k η`, `θ = kTheta κ ε k`.
 
-These rows are special cases of `ArbWindowsK` combined with the main-line `k = 2` inputs `k2Windows_path`
-(`StrongKDesign/Rows/Path.lean`) and `k2Windows_expander` (`StrongKDesign/Graph/Rows/Expander.lean`); with the middle
-count supplied explicitly they are superseded by `ArbWindowsKGapP` (`StrongKDesign/ArbGapPinchStatement.lean`).
+These rows are special cases of `ArbWindowsK` combined with the `k = 2` inputs `k2Windows_path`
+(`Misc/StrongKDesign/Rows/Path.lean`) and `k2Windows_expander` (`Misc/StrongKDesign/Graph/Rows/Expander.lean`). They are
+superseded by `WindowsKDesign` (`Designs/Lift/StrongKDesign/ArbGapPinchStatement.lean`), which has no hypothesis on the
+middle.
+
+## Main definitions
+
+* `pathR₂`, `expanderR₂`: the `k = 2` window counts of the two rows.
+* `ExpanderSweep n g h`: the window type of the expander row, a `g`-sweep with wall-cost expansion `h`.
 
 ## Main statements
 
@@ -35,7 +40,7 @@ count supplied explicitly they are superseded by `ArbWindowsKGapP` (`StrongKDesi
 
 All are conditional on `MiddleGSweep n q k g N η` (TEX Theorem 7), a hypothesis of the statements. TEX
 Proposition 6 (`OneSidedSandwich n q j`), which the proofs use at the levels `3 ≤ j ≤ k`, is proved for all
-`n, q, j` (`oneSidedSandwich`, `StrongKDesign/Sandwich/Assembly3.lean`) and is not a hypothesis.
+`n, q, j` (`oneSidedSandwich`, `Misc/StrongKDesign/Sandwich/Assembly3.lean`) and is not a hypothesis.
 -/
 
 noncomputable section
@@ -90,7 +95,7 @@ def PathBrickK : Prop :=
     ((k : ℝ) - 1) * (pathR₂ L q (kEpsL κ ε k η) + 1) + ((k : ℝ) - 2) * N (kTheta κ ε k) ≤ s →
     SErrLe (lawAvg (q := q) S) k ε
 
-/-! ## Moved from `Designs/Lift/StrongKDesign/Rows/Statement.lean` -/
+/-! ## Window counts and window types -/
 
 open StrongDesign
 

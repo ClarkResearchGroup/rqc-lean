@@ -54,8 +54,8 @@ name = "StrongDesign"
 srcDir = "Designs/K2"
 
 # Strong k-designs for k > 2 (Notes/02_12_strong_designs_brickwork_arbitrary.tex, plan Notes/plans/ANALYSIS.md 4(a)).
-# Builds on StrongDesign. TEX Prop 6 is proved; TEX Thm 7 is a hypothesis for general architectures
-# (`StrongKDesign/Hyp.lean`) and proved for brickwork up to the path gap (`Architectures/Brickwork/BrickworkGapStatement.lean`).
+# Builds on StrongDesign. `cascadeLift` joins two halves, each a 2-design and a middle part, into a strong k-design; the middle
+# theorem for windows in which each gate meets boundedly many others is `middleGSweepGapP` (`StrongKDesign/ArbGapPinchFree.lean`).
 [[lean_lib]]
 name = "StrongKDesign"
 srcDir = "Designs/Lift"

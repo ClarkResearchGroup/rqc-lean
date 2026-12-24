@@ -6,15 +6,16 @@ import StrongKDesign.RandomEdge.WeakStatement
 import Misc.StrongKDesign.RandomEdge.MatchedLog.ConstStatement
 
 /-!
-# Matched strong additive reduction from `k` to `2` with an additive `log n`: statements: superseded part
+# Matched strong additive reduction from `k` to `2` at bounded degree: statements
 
-Declarations moved from `Designs/Lift/StrongKDesign/RandomEdge/MatchedLog/Statement.lean`; what the main line still uses is there.
+The part of `Designs/Lift/StrongKDesign/RandomEdge/MatchedLog/Statement.lean` that the main line does not use. The model
+is that of the main-line file.
 
-## Main declarations
+## Main statements
 
 * `RandomEdgeMatchedDegAny`: on graphs of maximum degree at most `D`, every `T ≥ C T₂` suffices, with a constant `C`
   that depends on `q`, `k` and `D` only.
-* `RandomEdgeMatchedDegAnyConst`
+* `RandomEdgeMatchedDegAnyConst`: the same with the explicit constant `matchedDegC q k D`.
 -/
 
 noncomputable section

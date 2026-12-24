@@ -25,8 +25,6 @@ Declarations moved from `Designs/Lift/StrongKDesign/Middle/SweepBrickwork.lean`;
   `gateCE_revEdge` (the gate twirl does not depend on the orientation of the edge).
 * `sum_Drel_brickworkSweep_le_vnEntropy`: every brickwork sweep (`period L D σ s`, which fires every snake edge,
   `period_isGSweep_snake`) satisfies the bound with constant `psweepJS D q k`.
-* `sum_Drel_gateSweep_le`
-* `psweepJS_eq`
 -/
 
 open Matrix MeasureTheory

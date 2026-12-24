@@ -7,14 +7,23 @@ import StrongKDesign.Tools.SweepProduction
 /-!
 # Entropy produced by a bounded-overlap sweep (Eisert notes Lemma 4.2, Jensen–Shannon route): superseded part
 
-Declarations moved from `Designs/Lift/StrongKDesign/Tools/SweepProductionJS.lean`; what the main line still uses is there.
+Companion of `Designs/Lift/StrongKDesign/Tools/SweepProductionJS.lean`,
+which holds the declarations that the main line uses.
+
+The bounds there have `JS(ρ_M, F_i ρ_M)` on the left. Here the left side is `D(ρ_M‖F_i ρ_M)`, for conditional
+expectations with index constant `c ≥ 1` (`X ≤ c F_j X` for `X ⪰ 0`). The comparison `D(ρ‖σ) ≤ K · JS(ρ, σ)` for
+`ρ ≤ c σ` holds with `K = 8 (c + 1)` (`Drel_le_mul_qjs`) and with `K = 10 + 52/5 · log c` (`Drel_le_log_mul_qjs`); the
+argument is carried out for an abstract `K ≥ 0` and gives the constant `2 K g²`.
 
 ## Main declarations
 
-* `Drel_sweep_last_le_of_later_js`
-* `Drel_sweep_last_le_of_later_js_log`
-* `sum_Drel_sweep_le_vnEntropy_of_overlap_js`
-* `sum_Drel_sweep_le_vnEntropy_of_overlap_js_log`
+* `sweepConstJSLog g c = 4 (5 + 26/5 · log c) g²`;
+* for an abstract comparison constant `K`: `Drel_sweep_last_le_of_later_of_qjs_le` (one `i`, constant `2 K g`) and
+  `sum_Drel_sweep_le_of_overlap_of_qjs_le` (sum form, constant `2 K g²`);
+* with `16 (c + 1)`: `Drel_sweep_last_le_of_later_js` (one `i`), `sum_Drel_sweep_le_of_overlap_js` (sum form),
+  `sum_Drel_sweep_le_vnEntropy_of_overlap_js` (entropy form, `ρ` a positive definite state);
+* with `4 (5 + 26/5 · log c)`: `Drel_sweep_last_le_of_later_js_log`, `sum_Drel_sweep_le_of_overlap_js_log`,
+  `sum_Drel_sweep_le_vnEntropy_of_overlap_js_log`.
 -/
 
 noncomputable section

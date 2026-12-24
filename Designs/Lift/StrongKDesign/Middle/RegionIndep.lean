@@ -4,24 +4,19 @@ import StrongKDesign.Middle.RegionBridge
 /-!
 # The independent twirl of the region bridge
 
-Wave 5; Eisert notes (`Notes/strong_designs_lattice_rewrite.pdf`) (5.17). `StrongKDesign/Middle/IndepGlue.lean` proves
-the gluing hypothesis `IndepGlue` of Prop 5.4 for any region bridges `e` that satisfy `IndepBridge`
-(`regionIndepCE e = latIndepCE B`). This file proves `IndepBridge` for the region relabelling `regionEquiv B φ` of
-`StrongKDesign/Middle/RegionBridge.lean`. As for the mixed twirl (`regionMixedBridge_regionEquiv`), the forward and
-the conjugate representations of the two sides have the same range of matrices, so the twirls agree
-(`Rqc.groupTwirl_eq_of_range`); the independent twirl is their composition.
+Wave 5; Eisert notes (`Notes/strong_designs_lattice_rewrite.pdf`) (5.17). The independent twirl pulled
+back along a region bridge `e` equals the lattice twirl `latIndepCE B` if `IndepBridge` holds
+(`regionIndepCE e = latIndepCE B`, `StrongKDesign/Middle/IndepGlue.lean`). This file proves `IndepBridge` for the
+region relabelling `regionEquiv B φ` of `StrongKDesign/Middle/RegionBridge.lean`. As for the mixed twirl
+(`regionMixedBridge_regionEquiv`), the forward and the conjugate representations of the two sides have the same range
+of matrices, so the twirls agree (`Rqc.groupTwirl_eq_of_range`); the independent twirl is their composition.
 
 ## Main results
 
 * `fwd_embedRegion_kron_one`, `conj_embedRegion_kron_one`: the matrix identities behind the bridges;
 * `pullMap_regionEquiv_fwdCE`, `pullMap_regionEquiv_conjCE`: `pullMap e fwdCE = latFwdCE B`,
   `pullMap e conjCE = latConjCE B` for `e = regionEquiv B φ`;
-* **`indepBridge_regionEquiv`**, **`indepBridge_regionMixedEquiv`**: `IndepBridge` for the region relabelling;
-
-Throughout, `Δ` bounds the path gap for paths of ALL lengths (`PathGapGe q k Δ`), not just long ones. The sweep
-constant `midPsweep` (inside `midNord`) is `4 (5 + (104/5) k ln q) g²` (`g = 4D − 2`), from Eisert Lemma 4.2 via the
-quantum Jensen–Shannon divergence, Virosztek's metric theorem and the logarithmic comparison `D ≤ (10 + (52/5) ln c) JS`
-for `ρ ≤ c σ` (`Rqc.Drel_le_log_mul_qjs`).
+* **`indepBridge_regionEquiv`**, **`indepBridge_regionMixedEquiv`**: `IndepBridge` for the region relabelling.
 -/
 
 open Matrix
