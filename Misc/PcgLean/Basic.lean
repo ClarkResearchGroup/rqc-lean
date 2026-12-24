@@ -52,8 +52,7 @@ def F3 (θ C a_s a₀ a₁ a_σ s t₀ t₁ : ℝ) : ℝ :=
     - klb ((1 - s) * t₀ + s * t₁) a_σ
 
 /-- The two-variable functional `G(s,p) = F(s, t_{a₀}(p), t_{a₁}(p))` that
-`twobit_certificate_v2.py` certifies to be `≥ 0` on `[0,1]²`
-(its docstring line 6 and `Case(...)` construction). -/
+the two-bit numerical certificate shows to be `≥ 0` on `[0,1]²`. -/
 def G2 (θ C a_s a₀ a₁ a_σ s p : ℝ) : ℝ :=
   F3 θ C a_s a₀ a₁ a_σ s (tilt a₀ p) (tilt a₁ p)
 

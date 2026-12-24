@@ -14,18 +14,18 @@ preservation), `Φ*(X) = ∑ᵢ Kᵢ† X Kᵢ`. The *effect chain* is `X_s = Φ
 * `Ek K t f X` is `E f(X_t)` for the chain started at `X_0 = X` (Markov form, as `HaarStep.Ex`).
 * `chain K t X V` is `X_t` as a function of the path `V : Fin t → U(d)` (`V 0` is the first step).
 
-**Theorem P** (`TheoremP`, blueprint `exact_purity.tex`, Theorem 1): for every `t` and every `X`,
+**Theorem P** (`TheoremP`, `exact_purity.tex`, Theorem 1): for every `t` and every `X`,
 `(E (tr X_t)², E tr X_t²)ᵀ = M^t ((tr X)², tr X²)ᵀ` with the explicit `2×2` matrix
 `M = (d²−1)⁻¹ [[u − w'/d, w' − u/d], [w − r/d, r − w/d]]`, `u = (tr L)²`, `w = tr L²`, `w' = tr L'²`,
 `r = ∑ᵢⱼ |tr Kᵢ†Kⱼ|²`; and `E tr X_t = (tr L / d)^t tr X`.
 
-**Theorem P′** (`TheoremPineq`, blueprint Theorem 5, the one-sided bound): with `tr L = d`, for every Hermitian
+**Theorem P′** (`TheoremPineq`, `exact_purity.tex`, Theorem 5, the one-sided bound): with `tr L = d`, for every Hermitian
 start with `tr X ≠ 0`, the excess-purity ratio `y_t = d E tr X_t² / E (tr X_t)² − 1` satisfies `y_t ≥ 0`,
 the exact recursion `y_{t+1} = (v* + p̂ y_t)/(1 + ε y_t)`, the one-sided inequality `y_{t+1} ≤ v* + p y_t`,
 and `y_t ≤ v* ∑_{j<t} p^j + p^t y_0`, where `v* = tr(L−1)²/d`, `v♯ = tr(L'−1)²/d`, `p = d⁻²∑ᵢⱼ|tr Kᵢ†Kⱼ|²`,
 `ε = v♯/(d²−1)`, `p̂ = (d²p − 1 − v* − v♯)/(d²−1)`. Also `p ≤ 1`.
 
-**Theorem N(1)** (`TheoremN1`, blueprint `noise_floor.tex`, Theorem N(1), here for the chain `effStep` started at
+**Theorem N(1)** (`TheoremN1`, `noise_floor.tex`, Theorem N(1), here for the chain `effStep` started at
 `X_0 = 1`): with `tr L = d`, for all `t`, `0 < s < 1`, `u > 0`,
 `P(log d − S(ρ_t) ≥ log(1+u)) ≤ ŷ_t/((1−s)²u) + (W_t − 1)/s²`, `ρ_t = X_t / tr X_t`, where `(W_t, ŷ_t)` is the
 explicit linear recursion `W_{t+1} = W_t + ε ŷ_t`, `ŷ_{t+1} = v* W_t + p̂ ŷ_t` from `(1, 0)`; moreover
@@ -171,7 +171,7 @@ def TheoremN1explicit : Prop :=
 
 /-! ## Theorem N(1) for an arbitrary deterministic start; Theorem N(2); Corollary N(a)
 
-**Theorem N(1), arbitrary start** (`TheoremN1start`, blueprint `noise_floor.tex`, Proposition "master bound"): for a
+**Theorem N(1), arbitrary start** (`TheoremN1start`, `noise_floor.tex`, Proposition "master bound"): for a
 deterministic start `Y ⪰ 0` with `tr Y > 0` (not normalised; `Z_t = tr X_t / tr Y`), `(W_t, ŷ_t)` follows the same
 linear recursion from `(1, y₀(Y))`, `y₀(Y) = (d tr Y² − (tr Y)²)/(tr Y)²` (`= tr Y²/d − 1` when `tr Y = d`), and the
 tail bound of N(1) holds. `TheoremN1startExplicit`: with `p < 1`, `ŷ_t ≤ (ȳ + p^t y₀) e^Γ`, `W_t ≤ e^Γ`,
@@ -179,12 +179,12 @@ tail bound of N(1) holds. `TheoremN1startExplicit`: with `p < 1`, `ŷ_t ≤ (ȳ 
 
 **Theorem N(2)** (`TheoremN2`, uniform in `t`, by restart): for every `k` and every `t`,
 `P(tr X_t > 0, log d − S(ρ_t) ≥ log(1+u)) ≤ A_k e^{Γ_k}/((1−s)²u) + (e^{Γ_k} − 1)/s²`,
-`A_k = ȳ + p^k (d−1)`, `Γ_k = ε (k ȳ + (d−1)/(1−p))`. As in the blueprint, the deficit is considered on
+`A_k = ȳ + p^k (d−1)`, `Γ_k = ε (k ȳ + (d−1)/(1−p))`. As in `noise_floor.tex`, the deficit is considered on
 `{tr X_t > 0}` (there `ρ_t = X_t / tr X_t` is a state); `vNE 0 = 0`, so without this intersection the event would
 contain `{X_t = 0}`.
 
 **Corollary N(a)** (`CorollaryN`, noise-dominated regime): for sequences `(d_n, K_n)` with `tr L_n = d_n`, `p_n < 1`,
-`ȳ_n = v*_n/(1−p_n) → 0` (i.e. `θ_n → ∞`, blueprint's `θ = (1−p)/v` with its `v` our `v*`) and
+`ȳ_n = v*_n/(1−p_n) → 0` (i.e. `θ_n → ∞`, the `θ = (1−p)/v` of `noise_floor.tex`, with its `v` our `v*`) and
 `v♯_n/((d_n+1)(1−p_n)) → 0` (i.e. `(d_n+1) θ♯_n → ∞`, which is what makes `Γ → 0`), for every `x > 0`,
 `sup_t P(tr X_t > 0, log d_n − S(ρ_t) ≥ x) → 0`, stated as: for every `δ > 0`, eventually in `n`, for all `t`, the
 probability is `≤ δ`.
