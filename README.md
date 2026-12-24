@@ -23,6 +23,7 @@ Most architectures form a relative-error weak 2-design in depth O(log n). Measur
 | Any blocks that each connect all sites | O(n + log(n/ε)) blocks | `strongDesignUniversal` |
 | Random edges of any graph | a bound from its sparsest cut, isoperimetric profile, or degree and diameter | `strongDesignRandomEdge`, `strongDesignRandomEdgeProfile`, `strongDesignRandomEdgeVol` |
 | Random edges of a complete tree with many children | a bound from the time one site needs to influence all others | `strongDesignTree` |
+| Random edges of a complete d-ary tree of moderate degree (qubits: 2 ≤ d ≤ 22) | O(n log n · log(n/ε)) gates, up to a power of log log n | `strongDesignTreeModerate` |
 
 Relative-error weak 2-designs need O(log(n/ε)) connected blocks on every architecture (`BlockEquilibration.designCorollary`).
 

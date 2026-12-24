@@ -4,6 +4,12 @@ import StrongDesign.RandomEdge.FillStatement
 import StrongDesign.RandomEdge.FirstMoment
 import StrongDesign.RandomEdge.Hit
 import StrongDesign.RandomEdge.HitStatement
+import StrongDesign.RandomEdge.Local.BlockStep
+import StrongDesign.RandomEdge.Local.Defs
+import StrongDesign.RandomEdge.Local.Poisson
+import StrongDesign.RandomEdge.Local.Resolvent
+import StrongDesign.RandomEdge.Local.Semigroup
+import StrongDesign.RandomEdge.Local.Star
 import StrongDesign.RandomEdge.QuietBranch
 import StrongDesign.RandomEdge.Restart
 import StrongDesign.Basic

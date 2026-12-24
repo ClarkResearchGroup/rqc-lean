@@ -768,6 +768,7 @@ carry a `#print axioms` line in its own file, plus the PcgLean headline theorems
 #print axioms StrongDesign.strongDesignRandomEdgeProfile
 #print axioms StrongDesign.strongDesignRandomEdgeFill
 #print axioms StrongDesign.strongDesignRandomEdgeHit
+#print axioms StrongDesign.Local.annAdvantage_le_of_poisson_hit
 #print axioms StrongDesign.crossing_seed_hit
 #print axioms StrongDesign.exists_isDaryTree
 #print axioms StrongDesign.treeVoterLower
@@ -792,6 +793,9 @@ carry a `#print axioms` line in its own file, plus the PcgLean headline theorems
 #print axioms StrongDesign.treeDesign_tau_le
 #print axioms StrongDesign.treeVoterFill
 #print axioms StrongDesign.strongDesignTree
+#print axioms StrongDesign.local_survival
+#print axioms StrongDesign.tree_hitting
+#print axioms StrongDesign.strongDesignTreeModerate
 #print axioms StrongDesign.theoremV
 #print axioms StrongDesign.theoremVAvg
 #print axioms StrongDesign.corollaryE

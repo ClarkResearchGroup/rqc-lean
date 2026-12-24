@@ -113,8 +113,14 @@ import Architectures.Tree.FirstLife.Main
 import Architectures.Tree.FirstLife.Terms
 import Architectures.Tree.Graph
 import Architectures.Tree.GraphStatement
+import Architectures.Tree.Hit.Cert
+import Architectures.Tree.Hit.Design
+import Architectures.Tree.Hit.Geometry
+import Architectures.Tree.Hit.Hitting
+import Architectures.Tree.Hit.Survive
 import Architectures.Tree.Lower
 import Architectures.Tree.LowerStatement
+import Architectures.Tree.ModerateStatement
 import Architectures.Tree.Pulse.Main
 import Architectures.Tree.Pulse.Path
 import Architectures.Tree.Pulse.Spread
