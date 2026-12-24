@@ -17,11 +17,7 @@ These results rest only on general properties of the architectures. We also have
 The t-th moment operator of any random circuit is block-triangular with respect to a filtration by "Brauer levels". This is just a slightly nicer version of ideas used in arXiv:2411.13739 and arXiv:2511.12700. 
 
 ## Exact spectral gap of 1D random circuits
-Take n qudits of dimension q ≥ 3 on a line, with Haar-random gates on neighbouring pairs. We compute the spectral gap of the t-th moment operator exactly, for every n ≥ 2 and every t ≥ 2. It does not depend on t:
-- **Brickwork circuit.** The moment operator of one period (the odd layer, then the even layer) minus that of a global Haar unitary has operator norm exactly (2q/(q²+1)) cos(π/n).
-- **Path Hamiltonian.** The sum over neighbouring pairs of 1 minus the moment operator of a gate on that pair has gap exactly 1 − (2q/(q²+1)) cos(π/n). The largest constant that works for all n is (q−1)²/(q²+1).
-
-In Lean these are `PathGap.brickworkTheorem`, `PathGap.gapTheorem` and `PathGap.pathGapTheorem`. The statements and an outline of the proof are in [HigherMoment/PathGap/README.md](HigherMoment/PathGap/README.md). The proof does not cover qubits (q = 2), which are treated in arXiv:2609.40164 (Dong, Fan); that result is not formalized here.
+The spectral gap of the t-th moment operator of a 1D brickwork circuit with n qudits of dimension q ≥ 3 is exactly 1-(2q/(q²+1)) cos(π/n). The proof extends the ideas of arXiv:2609.40164 to q ≠ 2. 
 
 ## Weakly monitored circuits
 Consider a d-dimensional system undergoing alternate rounds of random unitary evolution and weak measurement. How fast does an initial mixed state purify? We give an explicit equation for the von Neumann entropy in a suitable limit. Other spectral properties of the resulting state also concentrate. These results are closely related to arXiv:2312.09216 (Bulchandani, Sondhi, Chalker), arXiv:2312.17744 (De Luca, Liu, Nahum, Zhou) and arXiv:2512.02934 (Wang, Altman, Garratt). 
