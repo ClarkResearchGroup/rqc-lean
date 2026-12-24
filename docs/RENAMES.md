@@ -981,3 +981,16 @@ Moved to `Misc/`; names, namespaces and statements unchanged. `whole file` means
 
 `StrongDesign.Grid.exists_change` moved from `Designs/Architectures/Grid/GridIso` to `Designs/Architectures/Grid/GridDIso`. `brickworkDepth_k2` is now proved from
 `twoDesignBrickwork`. `StrongKDesign.K2wMeasErrLe`, `k2w_wordErrLe_two`, `k2w_sErrLe_two` and `k2w_parErrLe11` are no longer private.
+
+## `influenceBlocks` through the core criteria (24 Dec 2026)
+
+`InfluenceBlocks` and `StrongDesignTree` have simpler statements with larger constants. The versions with better constants are in
+`Misc/Sharpenings/`.
+
+| from | to | declarations |
+|---|---|---|
+| `Designs/K2/StrongDesign/Core/Voter` | `Misc/Sharpenings/InfluenceBlocks` | `mean_concat_notAbs_le`, `mean_concat_rev`, `mean_concat_rev_notAbs_le` |
+| `Designs/K2/StrongDesign/Core/InfluenceDecay` | `Designs/K2/StrongDesign/Core/Proof` | `influence_deficit_concat_le`; `advantage_mixed_le_of_influences` is removed (use `influenceBlocks`) |
+| `influenceBlocks` with the old constants | `Misc/Sharpenings/InfluenceBlocks`, `Misc/Sharpenings/InfluenceBlocksStatement` | `influenceBlocksSharp`, `InfluenceBlocksSharp` |
+| `Misc/Architectures/Tree/DesignSharp`, `Misc/Architectures/Tree/DesignSharpStatement` | `Misc/Sharpenings/TreeDesign`, `Misc/Sharpenings/TreeDesignStatement` | whole file |
+| `Misc/StrongDesign/RandomEdge/PoissonHit` | `Misc/Sharpenings/PoissonHit` | whole file |

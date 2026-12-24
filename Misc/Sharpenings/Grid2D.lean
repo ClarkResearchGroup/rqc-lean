@@ -827,8 +827,8 @@ theorem twoDesignGrid2Windows : TwoDesignGrid2Windows := by
     have key : ∀ F : (M : ℕ) → (Fin M → Edge (L ^ 2)) → ℝ,
         F (List.ofFn S).length (List.ofFn S).get = F M S := fun F =>
       congrArg (fun p : Σ M, Fin M → Edge (L ^ 2) => F p.1 p.2) (List.equivSigmaTuple.right_inv ⟨M, S⟩)
-    have h := advantage_le_parts hq hn2 (List.ofFn S) Q₁ Q₂ x
-    rw [ite_eq_right hQ, key fun M R => advantage R Q₁ Q₂ x] at h
+    have h := advantage_mixed_le hq hn2 (List.ofFn S) Q₁ Q₂ hQ x
+    rw [key fun M R => advantage R Q₁ Q₂ x] at h
     refine h.trans (hb _ ?_)
     cases Q₂
       <;> first | exact Or.inl rfl | exact Or.inr rfl
