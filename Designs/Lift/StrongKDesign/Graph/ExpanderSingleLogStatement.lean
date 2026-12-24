@@ -1,4 +1,4 @@
-import StrongKDesign.Graph.ExpanderDefs
+import StrongDesign.ExpanderDefs
 import StrongKDesign.Rows.Statement
 import StrongKDesign.Middle.PathGap
 import StrongKDesign.MiddleArbPinchStatement
@@ -10,7 +10,7 @@ import StrongKDesign.ArbStatement
 Notes: `Notes/wip/witness/single_log_expander.md` (with its referee report and `errata.md`), `mixed_constant.md`
 (Theorem M and its lemmas) and `expander_theorem.md` (Theorem B); the Lean form of the argument is section 2 of
 `Notes/wip/witness/expander_blueprint.md` ("The mathematics in the form the Lean files prove"). This file imports only
-Mathlib (through the Statement files `StrongKDesign/ExpanderDefs.lean`, `StrongKDesign/Rows/Statement.lean`,
+Mathlib (through the Statement files `StrongDesign/ExpanderDefs.lean`, `StrongKDesign/Rows/Statement.lean`,
 `StrongKDesign/Middle/PathGap.lean`, `StrongKDesign/MiddleArbPinchStatement.lean`, `StrongKDesign/ArbStatement.lean`
 and those they import) and is part of the audit surface. It holds the definitions that the general cell machinery
 (`StrongKDesign/Cells/`, `StrongKDesign/RandomEdgeExp/`) uses. The headline Props `MiddleGraphGapS`,

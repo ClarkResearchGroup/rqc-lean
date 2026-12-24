@@ -1,7 +1,7 @@
 import Architectures.Sweeps.DiamStatement
 import Architectures.Tree.GraphStatement
 import StrongDesign.Brickwork.GridDStatement
-import StrongKDesign.Graph.ExpanderDefs
+import StrongDesign.ExpanderDefs
 import Architectures.Sweeps.ProfileStatement
 import StrongKDesign.SweepStatement
 

@@ -1,6 +1,6 @@
 import StrongKDesign.Rows.Statement
 import StrongKDesign.Middle.PathGap
-import StrongKDesign.Graph.ExpanderDefs
+import StrongDesign.ExpanderDefs
 import Architectures.Expander.WinStatement
 
 /-!
@@ -8,7 +8,7 @@ import Architectures.Expander.WinStatement
 
 Note: "Strong unitary designs on expanders and the complete graph" (4 Dec 2026), Theorem 1.1 for `k ≥ 3`; plan
 `Notes/plans/EXPANDER_LOGDEPTH_PLAN.md`. This file imports only Mathlib (through the Statement files
-`StrongKDesign/Rows/Statement.lean`, `StrongKDesign/Middle/PathGap.lean`, `StrongKDesign/ExpanderDefs.lean`,
+`StrongKDesign/Rows/Statement.lean`, `StrongKDesign/Middle/PathGap.lean`, `StrongDesign/ExpanderDefs.lean`,
 `Architectures/Expander/WinStatement.lean` and those they import). The proof is in
 `Architectures/Expander/ExpanderLogProof.lean`. The complete-graph statement `CompleteKDesignLogGap`, which uses the
 constants of this file, is in `Architectures/CompleteGraph/CompleteLogStatement.lean`.

@@ -1,5 +1,5 @@
 import StrongKDesign.Defs
-import StrongKDesign.Graph.ExpanderDefs
+import StrongDesign.ExpanderDefs
 import StrongDesign.LightconeStatement
 
 /-!

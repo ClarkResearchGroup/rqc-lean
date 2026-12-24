@@ -119,7 +119,7 @@ General files import them, so they cannot move to `Designs/Architectures/` witho
 
 | Definitions | File |
 |---|---|
-| expander conditions `MaxDegLe`, `EdgeExpansionGe` | `Graph/ExpanderDefs` |
+| expander conditions `MaxDegLe`, `EdgeExpansionGe` | `StrongDesign/ExpanderDefs` in `K2` |
 | `GraphWin` and the constants `sle*` | `Graph/ExpanderSingleLogStatement`, `Graph/ExpanderSingleLogConst` |
 | uniform edge weight `reW`, 2-design count `reT2` | `RandomEdge/ExpanderStatement` |
 | all-to-all gate law `unifW`, `iidLaw` | `RandomEdge/AllToAllStatement` |

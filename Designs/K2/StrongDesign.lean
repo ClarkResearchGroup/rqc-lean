@@ -25,6 +25,7 @@ import StrongDesign.BridgeBEWindows
 import StrongDesign.CircuitTwirl
 import StrongDesign.Coins
 import StrongDesign.DepthStatement
+import StrongDesign.ExpanderDefs
 import StrongDesign.GateTwirl
 import StrongDesign.Brickwork.GridDAdj
 import StrongDesign.Brickwork.GridDBrick
