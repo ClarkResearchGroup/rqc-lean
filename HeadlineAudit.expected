@@ -32,6 +32,7 @@
 'StrongKDesign.randomEdgeMatchedLog' depends on axioms: [propext, Classical.choice, Quot.sound]
 'StrongKDesign.randomEdgeMatchedLogConst' depends on axioms: [propext, Classical.choice, Quot.sound]
 'StrongKDesign.randomEdgeMatchedLogLog' depends on axioms: [propext, Classical.choice, Quot.sound]
+'StrongKDesign.randomEdgeMatchedErrDivNConst' depends on axioms: [propext, Classical.choice, Quot.sound]
 'StrongKDesign.randomEdgeExpansion' depends on axioms: [propext, Classical.choice, Quot.sound]
 'StrongKDesign.randomEdgeExpansionConst' depends on axioms: [propext, Classical.choice, Quot.sound]
 'StrongKDesign.randomEdgeExpansionDeg' depends on axioms: [propext, Classical.choice, Quot.sound]

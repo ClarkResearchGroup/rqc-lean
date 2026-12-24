@@ -47,8 +47,12 @@ import Architectures.Matchings.TheoremVMatch
 import Architectures.PathGapFree
 import Architectures.PathGapFreeStatement
 import Architectures.RandomEdges.Depth
+import Architectures.RandomEdges.DepthCascProof
+import Architectures.RandomEdges.DepthCascStatement
 import Architectures.RandomEdges.DepthStatement
 import Architectures.RandomEdges.MatchedExpander
+import Architectures.RandomEdges.MatchedExpanderCascProof
+import Architectures.RandomEdges.MatchedExpanderCascStatement
 import Architectures.RandomEdges.MatchedExpanderStatement
 import Architectures.RandomEdges.WindowArith
 import Architectures.RandomEdges.WindowFree

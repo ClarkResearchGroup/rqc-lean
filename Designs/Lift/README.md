@@ -50,6 +50,9 @@ count `C(q, k) (T₂ + (E/c) log n)` with the same error on both sides, using th
 all-to-all circuits, stars, expanders and bounded-degree graphs insert a known `T₂` (`Architectures/RandomEdges/Depth`). The constants
 are defined in `RandomEdge/MatchedLog/ConstStatement`; the theorems with the suffix `Const` state them. Older routes are in `Misc/`.
 
+`randomEdgeMatchedErrDivN` (`RandomEdge/MatchedLog/ErrDivN`) is the case of 2-design error `ε/n`, where the lower bound on `T₂` absorbs the
+term `(E/c) log n`: `C(q, k) T₂(ε/n)` gates on any connected graph, without a path-gap hypothesis.
+
 `randomEdgeMatchedLogLog` is a second reduction: `C(q, k) (1 + log(1 + log n)) T₂` gates on any connected graph, with the same strong
 additive error on both sides, no term `(E/c) log n` and no path-gap hypothesis. The proof runs through the cut levels `κ = 2^j c` from large to small
 (`Tools/ScaleChain/`), and `T₂` pays for each level through a lower bound from many disjoint cuts (`RandomEdge/LogLog/ManyCuts`). The

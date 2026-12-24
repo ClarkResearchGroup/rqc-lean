@@ -40,7 +40,7 @@ For a connected graph G on n sites, further strong 2-design counts are in `Stron
 
 A strong k-design is indistinguishable from Haar by any adaptive experiment with k queries, each to U, Uᵀ, U† or Ū. The circuit is cut into k − 1 blocks that are strong 2-designs, separated by k − 2 middle blocks, so a k-design costs about k times a 2-design plus the middle blocks.
 
-Counts are for fixed q, k and ε unless ε appears. In the table below, outside the random-edge rows, the constants are explicit functions of q, k and `pathGap q k`, the spectral gap of the k-copy Hamiltonian on a path, uniform in its length. It is positive for all q ≥ 2 and k ≥ 1 (`pathGap_pos`), but no numerical lower bound is proved. The theorems named here take its positivity as a hypothesis, except the first five random-edge rows and `randomEdgeMatchedLogLog`, which do not need it; versions without that hypothesis are named `<name>Pos` (`Designs/Architectures/PathGapFree.lean`), and `sweepExpanderK` does not need it.
+Counts are for fixed q, k and ε unless ε appears. In the table below, outside the random-edge rows, the constants are explicit functions of q, k and `pathGap q k`, the spectral gap of the k-copy Hamiltonian on a path, uniform in its length. It is positive for all q ≥ 2 and k ≥ 1 (`pathGap_pos`), but no numerical lower bound is proved. The theorems named here take its positivity as a hypothesis, except the first five random-edge rows, `randomEdgeMatchedLogLog` and `randomEdgeMatchedErrDivN`, which do not need it; versions without that hypothesis are named `<name>Pos` (`Designs/Architectures/PathGapFree.lean`), and `sweepExpanderK` does not need it.
 
 | Circuit | Strong k-design after | Lean (`StrongKDesign`) |
 |---|---|---|
@@ -52,6 +52,7 @@ Counts are for fixed q, k and ε unless ε appears. In the table below, outside 
 | Random edges of a connected graph of maximum degree at most q² | O(E (diameter + log(1/ε))) gates | `randomEdgeDiam` |
 | Random edges of any connected graph with E edges and minimum cut c | C(q, k) (T₂ + (E/c) log n) gates, T₂ the 2-design count at the same error ε ≤ 1/4 | `randomEdgeMatchedLog` |
 | Random edges of any connected graph | C(q, k) (1 + log(1 + log n)) T₂ gates, T₂ the 2-design count at the same error ε ≤ 1/4 | `randomEdgeMatchedLogLog` |
+| Random edges of any connected graph | C(q, k) T₂ gates, T₂ the 2-design count at error ε/n, ε ≤ 1/4 (the k-design error is also ε/n) | `randomEdgeMatchedErrDivN` |
 | Random edges of a connected graph of maximum degree D | C(q, k, D) T₂ gates, T₂ the 2-design count at the same error ε ≤ 1/4 | `randomEdgeMatchedDegAny` |
 | Consecutive sweeps of a bounded-degree expander (each sweep uses every edge, in any order) | C log n sweeps, C depending on q, k, ε, the degree and the expansion | `sweepExpanderK` |
 | Some circuit on the complete graph | depth O(log n) | `completeKDesignLogGap` |
