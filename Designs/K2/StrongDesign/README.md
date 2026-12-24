@@ -16,6 +16,8 @@ formalized.
 
 | File | Props |
 |---|---|
+| `CoreStatement.lean` | the two criteria for fixed or random schedules: `InfluenceUpper`, `InfluenceLower(Set)` (one forward and one backward query: the advantage is controlled above and below by the deficit of the pair influences, which do not depend on the operator, `InfluenceIndependent`), `ConnectivityTheorem`, `ConnectivityWindows` (two queries in the same direction: `R` independent blocks that cross every cut with probability `≥ c`), `InfluenceBlocks` (blocks with pair influences `≥ c`, all query types) |
+| `BlockStatement.lean` | independent blocks, fixed or random: `BlockCriterion` (one condition on the conflicts met in a block, all query types), `BlockCriterionTypical` (one sampled schedule), and the special cases `WallBlocks`, `SweepBoundary` (sweeps of a graph, in terms of its edge boundaries), `RandomEdgeBoundary`; `InfluenceAmplification` (mixed advantage `≤ 1/2` amplifies to a strong 2-design in `72 log(n²/ε)` copies) |
 | `Statement.lean` | `HaarPauliTwirl`, `CircuitPauliTwirl` (Lemmas 1–2), `Theorem1Mixed` (best mixed-type advantage is exactly `τ(S)` or `τ(S^rev)`, attained), `Theorem1Same` (relative error bounds same-type experiments), `SupportLumping`, `Theorem2` (`α/(2n) − q^{−2n} ≤ τ ≤ ∑_y α_y ≤ n α`) |
 | `DepthStatement.lean` | `Theorem3a` (`α ≤ q^{n−1−|V|} η^R`), `Corollary3a`, `Corollary3aNumeric` (`R ≥ 3.11(n−2) + 4.49 log(1/tol)`), `Theorem3b` (`R ≥ 54Σ_f + 14b + 2H(b) + 3 ⇒ α ≤ 191 n e^{−0.15b}`), `Corollary3b` (`R ≥ 54Σ_f + 97 log(n/tol) + 510 ⇒ α ≤ tol`), `Theorem3b'`; in `Misc/StrongDesign/DepthStatement.lean`: `Theorem4` (`α ≤ 2 λ^{diam}(1−c)^R`, `c = c(q, Δ, mult)`, existential) |
 | `UnifiedStatement.lean` | `LemmaA` (one conflict decreases `ψ = 1/(m₀ + M_o)` by `c k_o(j)/(m₀+M)²`, every centre), `OmegaDegree` (`Ω_o ≤ 1 + Δ/(λ−Δ+1)`), `TheoremW` (`R` blocks each firing every edge of `G`, extra `G`-gates anywhere: `α ≤ Ω² λ^{diam}(1−ρ)^R`), `TheoremWTau` (explicit threshold for `τ(S), τ(S^rev) ≤ ε`, maximum degree `Δ < q² + 1`) |
@@ -55,6 +57,7 @@ theorems are proved in `Theorem3a.lean` and `Theorem3b.lean`; `Theorem4` is prov
 | `SameTypes` | Theorem 1, same types |
 | `Lumping`, `SuppDefs` | `K_S` lumps onto supports; `τ = tauSupp` |
 | `Marks`, `Voter` | graphical representation, duality (3.1), the sandwich of Theorem 2 |
+| `Core/` | the two criteria: `Basic` (expectations over random schedules), `OperatorInfluence` (operator influence = voter probability), `Voter` (influence deficit, reversal, contraction over blocks), `MixedLower` (the experiment for the lower bound), `SameKernel` and `SameValue` (same directions: the advantage is at most an expected number of classes minus one, which contracts over blocks), `Proof` (the theorems of `CoreStatement.lean`); `Tail` (exponential tail of the total cost of the conflicts), `Conflicts` (conflicts of a sweep, wall cost), `BlockProof` (the theorems of `BlockStatement.lean`) |
 | `Coins`, `Theorem3a` | coin model, window factorization, Theorem 3a |
 | `Theorem3b{Run,Bands,Tail,Path}`, `Theorem3b` | Lemmas I and 3, band count, exponential tail bounds, Theorems 3b, 3b' |
 | `Theorem4{Graph,Acct,Ign,Const}`, `Theorem4` (in `Misc/StrongDesign/`, module `Misc.StrongDesign.Theorem4*`) | BFS weights, accounting, ignition, the Lyapunov function |

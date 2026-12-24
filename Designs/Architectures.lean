@@ -94,6 +94,8 @@ import Architectures.Tree.Chain.Embed
 import Architectures.Tree.Chain.Word
 import Architectures.Tree.Chain.WordSub
 import Architectures.Tree.Design
+import Architectures.Tree.DesignLower
+import Architectures.Tree.DesignLowerStatement
 import Architectures.Tree.DesignProof
 import Architectures.Tree.DesignStatement
 import Architectures.Tree.Fill.Absorb
@@ -134,6 +136,8 @@ import Architectures.Tree.Scales.DesignArith
 import Architectures.Tree.Scales.TimeV
 import Architectures.Tree.Star.Basic
 import Architectures.Tree.Star.Est
+import Architectures.TwoDesign
+import Architectures.TwoDesignStatement
 
 /-! # Architectures
 
