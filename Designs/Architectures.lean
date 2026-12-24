@@ -44,8 +44,6 @@ import Architectures.Matchings.Complete.RandomMatchings
 import Architectures.Matchings.Complete.SeedLaw
 import Architectures.Matchings.MatchingLayer
 import Architectures.Matchings.TheoremVMatch
-import Architectures.PathGapFree
-import Architectures.PathGapFreeStatement
 import Architectures.RandomEdges.Depth
 import Architectures.RandomEdges.DepthCascProof
 import Architectures.RandomEdges.DepthCascStatement

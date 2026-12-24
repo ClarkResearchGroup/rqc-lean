@@ -3,6 +3,7 @@ import Misc.Architectures.RandomEdges.RandomEdgeExp.AnyGraph
 import Misc.Architectures.Star.Compare
 import Misc.StrongKDesign.RandomEdge.Witness.DomSectors
 import Misc.StrongKDesign.RandomEdge.Witness.QSectorW
+import StrongKDesign.Middle.PathGapPos
 
 /-!
 # Strong `k`-designs from random gates on a star, single logarithm in `n`: the headline
@@ -57,9 +58,10 @@ theorem middleWitDom (hΔ : 0 < Δ) (hgap : PathGapGe q k Δ) (hq : 2 ≤ q) (hk
     exact lvlStepW_dom hq hk hn2 hθ hθ2 hΔ hgap hlarge.1 hw0 hw1 hdom hrk hW' s
 
 /-- **Strong `k`-designs from random gates on a star, single logarithm in `n`** (`StarKDesignWitness`,
-`StrongKDesign/StarStatement.lean`), given `0 < pathGap q k` and the large-system hypothesis `witLarge`. -/
+`Misc/Architectures/Star/StarStatement.lean`), given the large-system hypothesis `witLarge`. -/
 theorem starKDesignWitness : StarKDesignWitness := by
-  intro n q k T ε c hn hq hk hε0 hε1 hgap hlarge hT
+  intro n q k T ε c hn hq hk hε0 hε1 hlarge hT
+  have hgap : 0 < pathGap q k := pathGap_pos hq (by omega)
   have hk1 : 1 ≤ k := by omega
   have hΔ := hgap
   have hgapGe := pathGapGe_pathGap q k

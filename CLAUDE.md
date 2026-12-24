@@ -35,7 +35,8 @@ grep -rn '^import ExactEntropy' Monitored/Noisy Monitored/Noisy.lean | grep -v '
 - **Statement files** import only Mathlib or other protected files (those of `BrauerLevels` also import its `PermDefs.lean`) and are the audit surface for what is proved. Do not change them without saying so. They are:
   - every file outside `Misc/` whose name ends in `Statement.lean`;
   - `Monitored/Noisy/TheoremA/Hierarchy.lean`;
-  - in `Designs/Lift/StrongKDesign/`: `Defs.lean`, `Hyp.lean`, `Middle/PathGap.lean` and `Graph/ExpanderDefs.lean`.
+  - in `Designs/Lift/StrongKDesign/`: `Defs.lean`, `Hyp.lean` and `Middle/PathGap.lean`;
+  - `Designs/K2/StrongDesign/ExpanderDefs.lean`.
 
   Say so as well when you change a Statement file in `Misc/`; those are not part of the audit surface of the main line.
 - The `Prop` names and the namespaces `ExactEntropyStatement`, `NoisyStatement`, `NoisyA` and `PCG` are fixed.

@@ -50,7 +50,6 @@ import StrongKDesign.Graph.Cells.Witness
 import StrongKDesign.Graph.Expander.Coloring
 import StrongKDesign.Graph.Expander.Sweep
 import StrongKDesign.Graph.Expander.WallMatching
-import StrongKDesign.Graph.ExpanderDefs
 import StrongKDesign.Graph.ExpanderSingleLogConst
 import StrongKDesign.Graph.ExpanderSingleLogStatement
 import StrongKDesign.Graph.Rows.Expander

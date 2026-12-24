@@ -167,7 +167,7 @@ theorem randomEdgeC_pos (hq : 2 ≤ q) (hk : 2 ≤ k) : 0 < randomEdgeC q k := b
 theorem randomEdgeExpansionConst : RandomEdgeExpansionConst := by
   intro q k hq hk n h ε G _ T hn hh hexp hε hε1 hT
   have hC := matchedLogC_pos hq (by omega : 2 ≤ k) (pathGap_pos hq (by omega))
-  have hred := randomEdgeMatchedLogConst q k hq hk (pathGap_pos hq (by omega))
+  have hred := randomEdgeMatchedLogConst q k hq hk
   have hs := one_le_exSeedC q
   unfold randomEdgeC at hT
   set C := matchedLogC q k
@@ -362,7 +362,7 @@ theorem randomEdgeDiamC_pos (hq : 2 ≤ q) (hk : 2 ≤ k) : 0 < randomEdgeDiamC 
 theorem randomEdgeDiamConst : RandomEdgeDiamConst := by
   intro q k hq hk n ε G _ T hn hconn hdeg hε hε1 hT
   have hC := matchedLogC_pos hq (by omega : 2 ≤ k) (pathGap_pos hq (by omega))
-  have hred := randomEdgeMatchedLogConst q k hq hk (pathGap_pos hq (by omega))
+  have hred := randomEdgeMatchedLogConst q k hq hk
   have hs := (mcS_facts hq).2
   have hs0 : 0 ≤ mcS q := by linarith
   unfold randomEdgeDiamC at hT

@@ -1,5 +1,6 @@
 import Misc.Architectures.RandomEdges.MatchedStatement
 import Misc.Architectures.RandomEdges.RandomEdgeExp.CutMiddle
+import StrongKDesign.Middle.PathGapPos
 
 /-!
 # Arithmetic of the matched reduction for random edges
@@ -896,9 +897,10 @@ theorem maLoss_le_three {c : ℕ} (hn : 2 ≤ n) (hc1 : 1 ≤ c) (hl : 0 ≤ Rea
 
 /-- The statement in the range `c log (1/θ) ≤ n` follows from the main statement. -/
 theorem RandomEdgeStrongMatched.range (h : RandomEdgeStrongMatched) : RandomEdgeStrongMatchedRange := by
-  intro n q k c θ G _ T₂ T hn hq hk hθ hθ4 hΔ hconn hc hr hS hT
+  intro n q k c θ G _ T₂ T hn hq hk hθ hθ4 hconn hc hr hS hT
+  have hΔ : 0 < pathGap q k := pathGap_pos hq (by omega)
   have hl : 0 < Real.log (1 / θ) := by linarith [ma_log_four_le hθ hθ4, ma_log_four.1]
-  refine h n q k c θ G T₂ T hn hq hk hθ hθ4 hΔ hconn hc hS (le_trans ?_ hT)
+  refine h n q k c θ G T₂ T hn hq hk hθ hθ4 hconn hc hS (le_trans ?_ hT)
   have h1 := mul_le_mul_of_nonneg_left (maLoss_le_three hn (hc.bounds hconn).1 hl.le hr) (maF_nonneg hq hk hΔ)
   have h2 : 0 ≤ Real.log n / Real.log (1 / θ) := div_nonneg (ma_log_n_nonneg n) hl.le
   refine mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right ?_ (by linarith)) (Nat.cast_nonneg _)
@@ -906,10 +908,11 @@ theorem RandomEdgeStrongMatched.range (h : RandomEdgeStrongMatched) : RandomEdge
 
 /-- The statement at accuracy `θ ≤ 1/n` follows from the one in the range `c log (1/θ) ≤ n`. -/
 theorem RandomEdgeStrongMatchedRange.poly (h : RandomEdgeStrongMatchedRange) : RandomEdgeStrongMatchedPoly := by
-  intro n q k c θ G _ T₂ T hn hq hk hθ hθ4 hθn hΔ hconn hc hr hS hT
+  intro n q k c θ G _ T₂ T hn hq hk hθ hθ4 hθn hconn hc hr hS hT
+  have hΔ : 0 < pathGap q k := pathGap_pos hq (by omega)
   have hl : 0 < Real.log (1 / θ) := by linarith [ma_log_four_le hθ hθ4, ma_log_four.1]
   have hn0 : (0 : ℝ) < n := by exact_mod_cast (by omega : 0 < n)
-  refine h n q k c θ G T₂ T hn hq hk hθ hθ4 hΔ hconn hc hr hS (le_trans ?_ hT)
+  refine h n q k c θ G T₂ T hn hq hk hθ hθ4 hconn hc hr hS (le_trans ?_ hT)
   have h1 : Real.log n ≤ Real.log (1 / θ) := by
     refine Real.log_le_log hn0 ?_
     rw [le_div_iff₀ hθ, mul_comm]

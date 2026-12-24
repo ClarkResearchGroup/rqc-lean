@@ -65,7 +65,7 @@ theorem matchedLog_of_le_inv (hq : 2 ≤ q) (hk : 3 ≤ k) (hn : 2 ≤ n) (hconn
     (hT : 25 * matchedLogC q k * (T₂ : ℝ) ≤ T) : SErrLe (iidLawW n q (reW G) T) k δ := by
   have hΔ : 0 < pathGap q k := pathGap_pos hq (by omega)
   obtain ⟨c, hc⟩ := me_exists_minCut (G := G) hn
-  refine randomEdgeMatchedLogConst q k hq hk hΔ n c δ G T₂ T hn hδ hδ4 hconn hc h (le_trans ?_ hT)
+  refine randomEdgeMatchedLogConst q k hq hk n c δ G T₂ T hn hδ hδ4 hconn hc h (le_trans ?_ hT)
   have h1 := mul_le_mul_of_nonneg_left (div_mul_log_le_of_inv hq hn hconn hc hδ hδ4 hδn h)
     (matchedLogC_pos hq (by omega) hΔ).le
   linarith

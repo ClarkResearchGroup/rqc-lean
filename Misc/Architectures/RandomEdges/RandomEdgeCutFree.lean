@@ -1,11 +1,12 @@
 import Misc.Architectures.RandomEdges.RandomEdgeExp.CutMiddle
+import StrongKDesign.Middle.PathGapPos
 
 /-!
 # Random edges of a `c`-edge-connected graph: the Statement-file theorems
 
 Proofs of the three propositions of `Misc/Architectures/RandomEdges/RandomEdgeCutStatement.lean`. They are the results
 of `Misc/Architectures/RandomEdges/RandomEdgeExp/CutMiddle.lean` at the lower bound `Δ = pathGap q k` on the path gap,
-which is admissible by `pathGapGe_pathGap` (`StrongKDesign/Middle/PathGapSanity.lean`) and positive by hypothesis.
+which is admissible by `pathGapGe_pathGap` (`StrongKDesign/Middle/PathGapSanity.lean`) and positive by `pathGap_pos`.
 
 ## Main results
 
@@ -22,17 +23,20 @@ open StrongDesign
 
 /-- **Middle theorem for random edges of a `c`-edge-connected graph, path-gap form.** -/
 theorem randomEdgeCutMiddle : RandomEdgeCutMiddle := by
-  intro _ q k _ _ _ _ _ _ hn hq hk hθ hθ2 hΔ hconn hc hL hW hb
+  intro _ q k _ _ _ _ _ _ hn hq hk hθ hθ2 hconn hc hL hW hb
+  have hΔ : 0 < pathGap q k := pathGap_pos hq (by omega)
   exact middleRE_cut hq hk hn hΔ (pathGapGe_pathGap q k) hθ hθ2 hconn hc hL hW hb
 
 /-- **Middle theorem for random edges of a `c`-edge-connected graph on every system size, path-gap form.** -/
 theorem randomEdgeCutMiddleAll : RandomEdgeCutMiddleAll := by
-  intro _ q k _ _ _ _ _ _ hn hq hk hθ hθ2 hΔ hconn hc hW hb
+  intro _ q k _ _ _ _ _ _ hn hq hk hθ hθ2 hconn hc hW hb
+  have hΔ : 0 < pathGap q k := pathGap_pos hq (by omega)
   exact middleRE_cut_mid hq hk hn hΔ (pathGapGe_pathGap q k) hθ hθ2 hconn hc hW hb
 
 /-- **Lifting a `k = 2` seed on a `c`-edge-connected graph, path-gap form.** -/
 theorem randomEdgeGraphKLiftCut : RandomEdgeGraphKLiftCut := by
-  intro _ q k _ _ _ _ _ _ hn hq hk hε0 hε1 hΔ hconn hc hL hP hT
+  intro _ q k _ _ _ _ _ _ hn hq hk hε0 hε1 hconn hc hL hP hT
+  have hΔ : 0 < pathGap q k := pathGap_pos hq (by omega)
   exact randomEdgeGraphK_lift_cut hn hq hk hε0 hε1 hΔ (pathGapGe_pathGap q k) hconn hc hL hP hT
 
 end StrongKDesign

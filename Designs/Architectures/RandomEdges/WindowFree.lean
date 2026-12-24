@@ -1,11 +1,12 @@
 import Architectures.RandomEdges.WindowArith
 import StrongKDesign.RandomEdge.Window.TwoPart
+import StrongKDesign.Middle.PathGapPos
 
 /-!
 # Two parts joined by few edges: the closed theorems
 
-Proofs of the propositions of `Architectures/RandomEdges/WindowStatement.lean`. The only non-arithmetic assumption is
-`0 < pathGap q k`.
+Proofs of the propositions of `Architectures/RandomEdges/WindowStatement.lean`. No path-gap hypothesis
+is needed (`pathGap_pos`).
 
 ## Main results
 
@@ -25,13 +26,13 @@ strong error.
 
 namespace StrongKDesign
 
-/-- **The two-part theorem**, for every edge weight, from `0 < pathGap q k`. -/
-theorem windowTwoPart : ∀ q k : ℕ, 2 ≤ q → 2 ≤ k → 0 < pathGap q k → WinTwoPart q k :=
-  fun _ _ hq hk hΔ => win_twoPart hq hk hΔ
+/-- **The two-part theorem**, for every edge weight. -/
+theorem windowTwoPart : ∀ q k : ℕ, 2 ≤ q → 2 ≤ k → WinTwoPart q k :=
+  fun _ _ hq hk => win_twoPart hq hk (pathGap_pos hq (by omega))
 
 /-- **Matched strong additive reduction for two cliques joined by `β ≥ 1` edges.** -/
 theorem windowMatchedEx : WindowMatchedEx :=
-  windowMatchedEx_of_twoPart fun q k hq hk hΔ => windowTwoPart q k hq (by omega) hΔ
+  windowMatchedEx_of_twoPart fun q k hq hk => windowTwoPart q k hq (by omega)
 
 /-- **Matched strong additive reduction for two cliques joined by few edges**, `β log m ≤ a m`. -/
 theorem windowMatchedSparseEx : WindowMatchedSparseEx :=

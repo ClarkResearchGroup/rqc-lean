@@ -1373,8 +1373,7 @@ carry a `#print axioms` line in its own file, plus the PcgLean headline theorems
 #print axioms StrongKDesign.randomEdgeMatchedErrDivNConst
 
 
--- StrongKDesign path gap: positivity (StrongKDesign/Middle/PathGapPos.lean) and the headlines without the hypothesis
--- `0 < pathGap q k` (statements in Architectures/PathGapFreeStatement.lean)
+-- StrongKDesign path gap: positivity (StrongKDesign/Middle/PathGapPos.lean)
 #print axioms StrongKDesign.regTwirlR_overlap
 #print axioms StrongKDesign.regTwirlR_union_fixed
 #print axioms StrongKDesign.PathGapAt.interval
@@ -1385,23 +1384,6 @@ carry a `#print axioms` line in its own file, plus the PcgLean headline theorems
 #print axioms StrongKDesign.pathGap_eq
 #print axioms StrongKDesign.pathGapGe_value
 #print axioms StrongKDesign.exists_pathGapGe
-#print axioms StrongKDesign.brickworkKDepthGapPos
-#print axioms StrongKDesign.brickworkKSweepsGapPos
-#print axioms StrongKDesign.completeKDesignLogGapPos
-#print axioms StrongKDesign.expanderKDesignLogGapPos
-#print axioms StrongKDesign.middleGraphGapSPos
-#print axioms StrongKDesign.expanderGraphKGapSPos
-#print axioms StrongKDesign.expanderGraphKGapAllPos
-#print axioms StrongKDesign.randomEdgeMatchedLogPos
-#print axioms StrongKDesign.randomEdgeMatchedLogConstPos
-#print axioms StrongKDesign.randomEdgeMatchedDegAnyPos
-#print axioms StrongKDesign.randomEdgeMatchedDegAnyConstPos
-#print axioms StrongKDesign.windowMatchedExPos
-#print axioms StrongKDesign.windowMatchedSparseExPos
-#print axioms StrongKDesign.middleGSweepGapPPos
-#print axioms StrongKDesign.arbBlocksKGapPPos
-#print axioms StrongKDesign.arbWindowsKGapPPos
-#print axioms StrongKDesign.windowTwoPartPos
 
 -- StrongKDesign gate counts for random edges of a graph (statements in Architectures/RandomEdges/DepthStatement.lean and
 -- MatchedExpanderStatement.lean)
@@ -1437,9 +1419,6 @@ carry a `#print axioms` line in its own file, plus the PcgLean headline theorems
 -- The same for random edges (statements in StrongKDesign/RelDesignRandomStatement.lean)
 #print axioms StrongKDesign.relRandomEdge
 #print axioms StrongKDesign.relRandomEdgeAdaptive
--- Matched reduction from k to 2 with relative error (statements in StrongKDesign/RelDesignMatchedStatement.lean)
-#print axioms StrongKDesign.relRandomEdgeMatched
-#print axioms StrongKDesign.relRandomEdgeMatchedAdd
 -- The two-block lift (statement in StrongKDesign/Cascade/Statement.lean, proof in StrongKDesign/Cascade/Proof.lean)
 #print axioms StrongKDesign.cascadeLift
 #print axioms StrongKDesign.sErrLe_of_measure

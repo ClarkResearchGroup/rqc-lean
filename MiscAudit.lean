@@ -341,29 +341,6 @@ example : StrongKDesign.RandomEdgeExpanderKGapS := StrongKDesign.randomEdgeExpan
 #print axioms StrongKDesign.gDomLe_star
 #print axioms StrongKDesign.middleWitDom
 #print axioms StrongKDesign.starKDesignWitness
-#print axioms StrongKDesign.allToAllKDesignAnnealedPos
-#print axioms StrongKDesign.allToAllKDesignWitnessPos
-#print axioms StrongKDesign.randomEdgeExpanderKGapAllPos
-#print axioms StrongKDesign.randomEdgeMatchedDegPos
-#print axioms StrongKDesign.randomEdgeUpperDegPos
-#print axioms StrongKDesign.randomEdgeMatchedExpanderPos
-#print axioms StrongKDesign.randomEdgeMatchedExpanderConstPos
-#print axioms StrongKDesign.randomEdgeMatchedExpanderSamePos
-#print axioms StrongKDesign.randomEdgeMatchedCompletePos
-#print axioms StrongKDesign.randomEdgeMatchedCompleteConstPos
-#print axioms StrongKDesign.randomEdgeStrongMatchedPos
-#print axioms StrongKDesign.randomEdgeStrongMatchedRangePos
-#print axioms StrongKDesign.randomEdgeStrongMatchedPolyPos
-#print axioms StrongKDesign.randomEdgeCutMiddlePos
-#print axioms StrongKDesign.randomEdgeCutMiddleAllPos
-#print axioms StrongKDesign.randomEdgeGraphKLiftCutPos
-#print axioms StrongKDesign.randomEdgeGraphKLiftPos
-#print axioms StrongKDesign.randomEdgeGraphKGapCutPos
-#print axioms StrongKDesign.randomEdgeGraphKGapDegPos
-#print axioms StrongKDesign.randomEdgeSingleMiddlePos
-#print axioms StrongKDesign.randomEdgeSingleMiddleAllPos
-#print axioms StrongKDesign.randomEdgeGraphKLiftSinglePos
-#print axioms StrongKDesign.starKDesignWitnessPos
 example : StrongKDesign.AllToAllKDesignAnnealed := StrongKDesign.allToAllKDesignAnnealed
 example : StrongKDesign.AllToAllKDesignWitness := StrongKDesign.allToAllKDesignWitness
 example : StrongKDesign.RandomEdgeExpanderKGapAll := StrongKDesign.randomEdgeExpanderKGapAll
@@ -378,6 +355,3 @@ example : StrongKDesign.RandomEdgeExpanderKGapAll := StrongKDesign.randomEdgeExp
 #print axioms StrongKDesign.weakErrLe_iidLawW_of_packing
 #print axioms StrongKDesign.weakRandomEdgeCutGap
 #print axioms StrongKDesign.expanderKSweepGap
-#print axioms StrongKDesign.weakBrickworkSweepsLogGapPos
-#print axioms StrongKDesign.weakRandomEdgeCutGapPos
-#print axioms StrongKDesign.weakGSweepLogGapRPos

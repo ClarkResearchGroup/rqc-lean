@@ -1,5 +1,5 @@
 import StrongKDesign.Graph.Expander.Coloring
-import StrongKDesign.Graph.ExpanderDefs
+import StrongDesign.ExpanderDefs
 import StrongKDesign.RandomEdge.Assembly
 import StrongKDesign.RandomEdge.ExpanderStatement
 import StrongKDesign.RandomEdge.TreePacking

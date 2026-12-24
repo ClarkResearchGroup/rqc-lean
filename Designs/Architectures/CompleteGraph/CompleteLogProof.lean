@@ -2,6 +2,7 @@ import Architectures.Expander.ExpanderLogProof
 import Architectures.CompleteGraph.CompleteLogStatement
 import Architectures.CompleteGraph.Seed
 import Architectures.CompleteGraph.PathCover
+import StrongKDesign.Middle.PathGapPos
 
 /-!
 # Strong `k`-designs in single-logarithmic depth on the complete graph: proof
@@ -43,9 +44,10 @@ theorem mem_pathPair {a b : ℕ} {L : List (Edge n)} (hL : L ∈ [pathEven n a b
   · exact isMatchingLayer_top (pathEven_pairwise a b)
   · exact isMatchingLayer_top (pathOdd_pairwise a b)
 
-/-- **Theorem 1.1 on the complete graph, `k ≥ 3`, given the path gap.** -/
+/-- **Theorem 1.1 on the complete graph, `k ≥ 3`.** -/
 theorem completeKDesignLogGap : CompleteKDesignLogGap := by
-  intro n q k ε hn hq hk hε0 hε1 hΔ
+  intro n q k ε hn hq hk hε0 hε1
+  have hΔ : 0 < pathGap q k := pathGap_pos hq (by omega)
   have : NeZero q := ⟨by omega⟩
   obtain ⟨hθ0, hθ2, hvE⟩ := kTheta_facts hk hε0 hε1
   have hv0 : 0 < elV n k (kTheta 136 ε k) := elV_pos (by omega) (by omega) hθ0

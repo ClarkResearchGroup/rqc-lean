@@ -16,7 +16,8 @@ with the middle count
 accuracy `etaArbP n q k θ` in place of `etaArb n q k θ`: each pair-removal level starts from `log 2 + t/4` instead of
 `2 k n log q`, so a level costs `⌈(1 + a) log (2 / tmin)⌉₊` windows (no `log n`), and, when the
 cells fit, the level rate `a` is at most that of a pinching over `lvlS` disjoint cells of `lvlM` sites each. All other conventions (`κ = 136`,
-`θ = kTheta 136 ε k`, the half norm) are the same; the only assumption that is not arithmetic is `0 < pathGap q k`.
+`θ = kTheta 136 ε k`, the half norm) are the same; no path-gap hypothesis is needed
+(`pathGap_pos`).
 
 `NarbP ≤ NarbR` (`NarbP_le_NarbR`, `StrongKDesign/MiddleArbPinchConst.lean`), but the seed accuracy is
 `etaArbP = min etaArb etaLvl ≤ etaArb`: when `etaLvl < etaArb`, a statement here asks for more accurate seeds than its `R` twin and therefore does not
@@ -28,8 +29,8 @@ exact seeds there; the headlines assume `3 ≤ k`.
 ## Main statements
 
 * `MiddleGSweepGapP`: the middle theorem `MiddleGSweep n q k g (NarbP n q k g (pathGap q k)) (etaArbP n q k)`
-  given `0 < pathGap q k`;
-* `ArbBlocksKGapP`, `ArbWindowsKGapP`: Theorem 9 per block and counted in windows, given `0 < pathGap q k`, with
+  for `q ≥ 2`, `k ≥ 1`;
+* `ArbBlocksKGapP`, `ArbWindowsKGapP`: Theorem 9 per block and counted in windows, with
   `NarbP` as the middle count and `etaArbP` as the seed accuracy.
 -/
 
@@ -39,20 +40,20 @@ namespace StrongKDesign
 
 open StrongDesign
 
-/-- **Middle theorem for arbitrary `g`-sweeps with pinched levels, given the path gap.** If `0 < pathGap q k`, the
+/-- **Middle theorem for arbitrary `g`-sweeps with pinched levels.** For `q ≥ 2` and `k ≥ 1`, the
 middle theorem (TEX Theorem 7) holds for `g`-sweeps with the count `NarbP n q k g (pathGap q k) θ` and the seed
 accuracy `etaArbP n q k θ`. -/
 def MiddleGSweepGapP : Prop :=
-  ∀ (n q k g : ℕ), 0 < pathGap q k →
+  ∀ (n q k g : ℕ), 2 ≤ q → 1 ≤ k →
     MiddleGSweep n q k g (NarbP n q k g (pathGap q k)) (etaArbP n q k)
 
-/-- **TEX Theorem 9, per-block inputs, given the path gap, pinched levels.** If `0 < pathGap q k`, a circuit `X`,
+/-- **TEX Theorem 9, per-block inputs, pinched levels.** A circuit `X`,
 `B 0`, …, `B (2k − 4)`, `Y` (in firing order) whose `L` blocks `B (2i)` (`i < k − 1`) have strong 2-error
 `≤ kEpsTwo 136 ε k` and `m ≤ etaArbP n q k θ`, and whose `M` blocks `B (2i+1)` (`i < k − 2`) contain
 `NarbP n q k g (pathGap q k) θ` disjoint consecutive `g`-sweeps, has strong `k`-error `≤ ε`; `θ = kTheta 136 ε k`. -/
 def ArbBlocksKGapP : Prop :=
   ∀ (n q k g : ℕ) (ε : ℝ) (B : ℕ → List (Edge n)) (X Y : List (Edge n)) (M : ℕ) (S : Fin M → Edge n),
-    2 ≤ n → 2 ≤ q → 1 ≤ g → 3 ≤ k → 0 < ε → ε ≤ 1 → 0 < pathGap q k →
+    2 ≤ n → 2 ≤ q → 1 ≤ g → 3 ≤ k → 0 < ε → ε ≤ 1 →
     (∀ i, i < k - 1 → SErrLe (lawAvg (q := q) (B (2 * i)).get) 2 (kEpsTwo 136 ε k) ∧
       MErrLe (q := q) (B (2 * i)).get (etaArbP n q k (kTheta 136 ε k))) →
     (∀ i, i < k - 2 →
@@ -60,13 +61,13 @@ def ArbBlocksKGapP : Prop :=
     List.ofFn S = X ++ (List.ofFn fun i : Fin (2 * k - 3) => B i).flatten ++ Y →
     SErrLe (lawAvg (q := q) S) k ε
 
-/-- **TEX Theorem 9, counted in windows, given the path gap, pinched levels.** If `0 < pathGap q k`, every window of
+/-- **TEX Theorem 9, counted in windows, pinched levels.** If every window of
 type `P` is a `g`-sweep and `K2Windows n q P R₂` holds, then a schedule with
 `R ≥ (k − 1)(R₂(etaArbP n q k θ) + 1) + (k − 2) NarbP n q k g (pathGap q k) θ` disjoint consecutive windows of type
 `P` has strong `k`-error `≤ ε`; `θ = kTheta 136 ε k`. -/
 def ArbWindowsKGapP : Prop :=
   ∀ (n q k g : ℕ) (P : List (Edge n) → Prop) (R₂ : ℝ → ℝ) (ε : ℝ) (R M : ℕ) (S : Fin M → Edge n),
-    2 ≤ n → 2 ≤ q → 1 ≤ g → 3 ≤ k → 0 < ε → ε ≤ 1 → 0 < pathGap q k →
+    2 ≤ n → 2 ≤ q → 1 ≤ g → 3 ≤ k → 0 < ε → ε ≤ 1 →
     K2Windows n q P R₂ → (∀ B, P B → IsGSweep g B) →
     0 ≤ R₂ (etaArbP n q k (kTheta 136 ε k)) →
     HasWindows S R P →

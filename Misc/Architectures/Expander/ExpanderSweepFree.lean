@@ -36,8 +36,8 @@ theorem exists_graphWin_layers {G : SimpleGraph (Fin n)} [DecidableRel G.Adj] {D
 theorem expanderKSweepGap : ExpanderKSweepGap := by
   intro n D h G _ hn hD hh hconn hdeg hexp
   obtain ⟨layers, hlen, hmatch, hwin⟩ := exists_graphWin_layers (degLe_of_maxDegLe hdeg) (by omega) hconn
-  refine ⟨layers, hlen, hmatch, fun q k R ε hq hk hε0 hε1 hgap hR => ?_⟩
-  refine expanderGraphKGapAll n q k (2 * D - 2) D h ε G R _ _ hn hq (by omega) hk (by omega) hh hε0 hε1 hgap hconn
+  refine ⟨layers, hlen, hmatch, fun q k R ε hq hk hε0 hε1 _ hR => ?_⟩
+  refine expanderGraphKGapAll n q k (2 * D - 2) D h ε G R _ _ hn hq (by omega) hk (by omega) hh hε0 hε1 hconn
     hdeg hexp ?_ hR
   rw [hasWindows_get_iff]
   refine ⟨fun _ => [], fun _ => layers.flatten, fun _ => hwin, ?_⟩

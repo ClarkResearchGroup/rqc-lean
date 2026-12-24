@@ -10,7 +10,7 @@ are in `Misc/Architectures/RandomEdges/MatchedExpander.lean`.
 
 As in `RandomEdgeGraphStatement.lean`: `G` is a graph on `n` sites, and each of `T` gates is an independent Haar gate
 on `U(q²)` acting on an ordered pair of adjacent sites drawn uniformly (`iidLawW n q (reW G) T`). Errors are strong
-additive errors in the half norm (`SErrLe`). The only non-arithmetic assumption is `0 < pathGap q k`.
+additive errors in the half norm (`SErrLe`). No path-gap hypothesis is needed (`pathGap_pos`).
 
 `G` has maximum degree at most `d` (`MaxDegLe G d`) and edge expansion at least `h` (`EdgeExpansionGe G h`), with
 `d ≤ A h`. Both `d` and `h` may grow with `n`; the constant depends on the ratio `A` only. The complete graph has
@@ -64,7 +64,7 @@ def meF (q k : ℕ) (Δ A : ℝ) : ℝ :=
 `G` give strong 2-error at most `1/4`, then every `T ≥ meF · log (1/θ) · T₂` gives strong `k`-error at most `θ`. -/
 def RandomEdgeMatchedExpander : Prop :=
   ∀ (n q k d : ℕ) (h A θ : ℝ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (T₂ T : ℕ),
-    2 ≤ n → 2 ≤ q → 3 ≤ k → 0 < pathGap q k → 0 < h → MaxDegLe G d → EdgeExpansionGe G h → (d : ℝ) ≤ A * h →
+    2 ≤ n → 2 ≤ q → 3 ≤ k → 0 < h → MaxDegLe G d → EdgeExpansionGe G h → (d : ℝ) ≤ A * h →
     0 < θ → θ ≤ 1 / 4 → SErrLe (iidLawW n q (reW G) T₂) 2 (1 / 4) →
     meF q k (pathGap q k) A * Real.log (1 / θ) * T₂ ≤ T → SErrLe (iidLawW n q (reW G) T) k θ
 
@@ -72,7 +72,7 @@ def RandomEdgeMatchedExpander : Prop :=
 strong 2-error at most `1/4`, then every `T ≥ meF · T₂` gives strong `k`-error at most `1/4`. -/
 def RandomEdgeMatchedExpanderConst : Prop :=
   ∀ (n q k d : ℕ) (h A : ℝ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (T₂ T : ℕ),
-    2 ≤ n → 2 ≤ q → 3 ≤ k → 0 < pathGap q k → 0 < h → MaxDegLe G d → EdgeExpansionGe G h → (d : ℝ) ≤ A * h →
+    2 ≤ n → 2 ≤ q → 3 ≤ k → 0 < h → MaxDegLe G d → EdgeExpansionGe G h → (d : ℝ) ≤ A * h →
     SErrLe (iidLawW n q (reW G) T₂) 2 (1 / 4) →
     meF q k (pathGap q k) A * T₂ ≤ T → SErrLe (iidLawW n q (reW G) T) k (1 / 4)
 
@@ -80,20 +80,20 @@ def RandomEdgeMatchedExpanderConst : Prop :=
 `T ≥ meF · log (1/θ) · T₂` has strong `k`-error at most `θ`. -/
 def RandomEdgeMatchedExpanderSame : Prop :=
   ∀ (n q k d : ℕ) (h A θ : ℝ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (T₂ T : ℕ),
-    2 ≤ n → 2 ≤ q → 3 ≤ k → 0 < pathGap q k → 0 < h → MaxDegLe G d → EdgeExpansionGe G h → (d : ℝ) ≤ A * h →
+    2 ≤ n → 2 ≤ q → 3 ≤ k → 0 < h → MaxDegLe G d → EdgeExpansionGe G h → (d : ℝ) ≤ A * h →
     0 < θ → θ ≤ 1 / 4 → SErrLe (iidLawW n q (reW G) T₂) 2 θ →
     meF q k (pathGap q k) A * Real.log (1 / θ) * T₂ ≤ T → SErrLe (iidLawW n q (reW G) T) k θ
 
 /-- **Matched reduction on the complete graph, every accuracy `θ ≤ 1/4`** (`A = 2`). -/
 def RandomEdgeMatchedComplete : Prop :=
-  ∀ (n q k : ℕ) (θ : ℝ) (T₂ T : ℕ), 2 ≤ n → 2 ≤ q → 3 ≤ k → 0 < pathGap q k → 0 < θ → θ ≤ 1 / 4 →
+  ∀ (n q k : ℕ) (θ : ℝ) (T₂ T : ℕ), 2 ≤ n → 2 ≤ q → 3 ≤ k → 0 < θ → θ ≤ 1 / 4 →
     SErrLe (iidLawW n q (reW (⊤ : SimpleGraph (Fin n))) T₂) 2 (1 / 4) →
     meF q k (pathGap q k) 2 * Real.log (1 / θ) * T₂ ≤ T →
     SErrLe (iidLawW n q (reW (⊤ : SimpleGraph (Fin n))) T) k θ
 
 /-- **Matched reduction on the complete graph, constant accuracy** (`A = 2`). -/
 def RandomEdgeMatchedCompleteConst : Prop :=
-  ∀ (n q k : ℕ) (T₂ T : ℕ), 2 ≤ n → 2 ≤ q → 3 ≤ k → 0 < pathGap q k →
+  ∀ (n q k : ℕ) (T₂ T : ℕ), 2 ≤ n → 2 ≤ q → 3 ≤ k →
     SErrLe (iidLawW n q (reW (⊤ : SimpleGraph (Fin n))) T₂) 2 (1 / 4) →
     meF q k (pathGap q k) 2 * T₂ ≤ T → SErrLe (iidLawW n q (reW (⊤ : SimpleGraph (Fin n))) T) k (1 / 4)
 

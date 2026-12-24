@@ -4,6 +4,7 @@ import StrongKDesign.RandomEdge.Matched.Convert
 import StrongKDesign.RandomEdge.Matched.CutLower
 import StrongKDesign.RandomEdge.Matched.Submult
 import StrongKDesign.RandomEdge.MatchedLog.TwoSites
+import StrongKDesign.Middle.PathGapPos
 
 /-!
 # Matched strong additive reduction for random edges of any connected graph: proofs
@@ -74,7 +75,7 @@ theorem assemble_three {n q k c : ℕ} {θ : ℝ} {G : SimpleGraph (Fin n)} [Dec
       (maReps_spec hθ hθ4 hs0 le_rfl)
   have hblock : AFwdLe (iidLawW n q (reW G) (maBlock n q k (reE G) c T₂ (pathGap q k) θ)) k
       (maTheta0 n q k c (pathGap q k) θ) :=
-    randomEdgeCutMiddleAll n q k c _ G _ _ hn2 hq (by omega) hθ0 (by linarith) hΔ hconn hc.1 hseed le_rfl
+    randomEdgeCutMiddleAll n q k c _ G _ _ hn2 hq (by omega) hθ0 (by linarith) hconn hc.1 hseed le_rfl
   have hk1 : kTheta 136 θ k < 1 := by linarith [kTheta_le_self hθ hθ4 k]
   refine sErrLe_iidLawW_of_blocks (iidLevelW hw0 hw1) hk (κ := 136) le_rfl hθ (by linarith) hL
     (TM := maTM n q k (reE G) c T₂ (pathGap q k) θ) (fun m hm p p' hp => ?_) hcount
@@ -105,7 +106,8 @@ theorem maLoss_ge_one {n c : ℕ} {θ : ℝ} (hl : 0 ≤ Real.log (1 / θ)) : 1 
 
 /-- **Matched strong additive reduction for random edges of any connected graph.** -/
 theorem randomEdgeStrongMatched : RandomEdgeStrongMatched := by
-  intro n q k c θ G _ T₂ T hn hq hk hθ hθ4 hΔ hconn hc hS hT
+  intro n q k c θ G _ T₂ T hn hq hk hθ hθ4 hconn hc hS hT
+  have hΔ : 0 < pathGap q k := pathGap_pos hq (by omega)
   rcases hn.eq_or_lt with h2 | h3
   · subst h2
     have hw0 := reW_nonneg G

@@ -41,7 +41,7 @@ For a connected graph G on n sites, further strong 2-design counts are in `Stron
 
 A strong k-design is indistinguishable from Haar by any adaptive experiment with k queries, each to U, Uᵀ, U† or Ū. The circuit is cut into k − 1 blocks that are strong 2-designs, separated by k − 2 middle blocks, so a k-design costs about k times a 2-design plus the middle blocks.
 
-Counts are for fixed q, k and ε unless ε appears. In the table below, outside the random-edge rows, the constants are explicit functions of q, k and `pathGap q k`, the spectral gap of the k-copy Hamiltonian on a path, uniform in its length. For q ≥ 2 and k ≥ 2 it is exactly (q−1)²/(q²+1), which is 1/5 for qubits (`pathGap_eq`). The theorems named here take its positivity as a hypothesis, except the first five random-edge rows, `randomEdgeMatchedLogLog` and `randomEdgeMatchedErrDivN`, which do not need it; versions without that hypothesis are named `<name>Pos` (`Designs/Architectures/PathGapFree.lean`), and `sweepExpanderK` does not need it.
+Counts are for fixed q, k and ε unless ε appears. In the table below, outside the random-edge rows, the constants are explicit functions of q, k and `pathGap q k`, the spectral gap of the k-copy Hamiltonian on a path, uniform in its length. For q ≥ 2 and k ≥ 2 it is exactly (q−1)²/(q²+1), which is 1/5 for qubits (`pathGap_eq`). None of the theorems named here has a hypothesis on it.
 
 | Circuit | Strong k-design after | Lean (`StrongKDesign`) |
 |---|---|---|

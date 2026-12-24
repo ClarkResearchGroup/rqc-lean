@@ -11,8 +11,8 @@ it imports) and is part of the audit surface. The proof is in `Misc/Architecture
 `G` is a connected graph on the `n` sites with max degree `≤ d` (`MaxDegLe`) and edge expansion `≥ h`
 (`EdgeExpansionGe`) and `E = reE G` edges. Each of `T` gates is an independent Haar gate on `U(q²)` acting on an
 ordered pair of adjacent sites drawn uniformly (`reW G`): the law `iidLawW n q (reW G) T`. Errors are in the half norm
-(`SErrLe`). Besides the conditions on `G`, the only non-arithmetic assumption is `0 < pathGap q k`
-(`StrongKDesign/Middle/PathGap.lean`).
+(`SErrLe`). Besides the conditions on `G` there is no non-arithmetic assumption; in particular no
+path-gap hypothesis is needed (`pathGap_pos`).
 
 ## Constants
 
@@ -48,7 +48,7 @@ def reDepthAll (n q k d E : ℕ) (h Δ ε : ℝ) : ℕ :=
 `T ≥ reDepthAll` i.i.d. Haar gates on uniformly random ordered edges of the graph have strong `k`-error `≤ ε`. -/
 def RandomEdgeExpanderKGapAll : Prop :=
   ∀ (n q k d : ℕ) (h ε : ℝ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (T : ℕ),
-    2 ≤ n → 2 ≤ q → 3 ≤ k → 1 ≤ d → 0 < h → 0 < ε → ε ≤ 1 → 0 < pathGap q k →
+    2 ≤ n → 2 ≤ q → 3 ≤ k → 1 ≤ d → 0 < h → 0 < ε → ε ≤ 1 →
     G.Connected → MaxDegLe G d → EdgeExpansionGe G h →
     reDepthAll n q k d (reE G) h (pathGap q k) ε ≤ T → SErrLe (iidLawW n q (reW G) T) k ε
 

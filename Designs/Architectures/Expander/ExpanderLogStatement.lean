@@ -1,6 +1,6 @@
 import StrongKDesign.Rows.Statement
 import StrongKDesign.Middle.PathGap
-import StrongKDesign.Graph.ExpanderDefs
+import StrongDesign.ExpanderDefs
 import Architectures.Expander.WinStatement
 
 /-!
@@ -8,7 +8,7 @@ import Architectures.Expander.WinStatement
 
 Note: "Strong unitary designs on expanders and the complete graph" (4 Dec 2026), Theorem 1.1 for `k ≥ 3`; plan
 `Notes/plans/EXPANDER_LOGDEPTH_PLAN.md`. This file imports only Mathlib (through the Statement files
-`StrongKDesign/Rows/Statement.lean`, `StrongKDesign/Middle/PathGap.lean`, `StrongKDesign/ExpanderDefs.lean`,
+`StrongKDesign/Rows/Statement.lean`, `StrongKDesign/Middle/PathGap.lean`, `StrongDesign/ExpanderDefs.lean`,
 `Architectures/Expander/WinStatement.lean` and those they import). The proof is in
 `Architectures/Expander/ExpanderLogProof.lean`. The complete-graph statement `CompleteKDesignLogGap`, which uses the
 constants of this file, is in `Architectures/CompleteGraph/CompleteLogStatement.lean`.
@@ -19,8 +19,8 @@ Errors are in the half norm (`SErrLe`, fixed-word adaptive tests with queries `U
 
 The construction alternates `k − 1` strong 2-design seeds with `k − 2` *block middles*: two layers of disjoint
 blocks of about `log_q(n/θ²)` sites, each block running sweeps of a spanning tree of the block, which approximate the
-Haar twirl on the block; the block twirls are glued in CP order. The only non-arithmetic assumptions are
-`0 < pathGap q k` (`StrongKDesign/Middle/PathGap.lean`) and, on expanders, Win's spanning-tree criterion
+Haar twirl on the block; the block twirls are glued in CP order. No path-gap hypothesis
+is needed (`pathGap_pos`). The only non-arithmetic assumption is, on expanders, Win's spanning-tree criterion
 `WinSpanningTree` (`Architectures/Expander/WinStatement.lean`), a published theorem of graph theory not proved in
 Lean.
 
@@ -74,13 +74,13 @@ def expDepth (n q k D : ℕ) (h Δ ε : ℝ) : ℕ :=
     (k - 2) * (2 * (2 * D - 1) *
       elSweeps n q k ((expR D h + 1) * (D + 1) * elEll n q k (kTheta 136 ε k)) (2 * D - 2) Δ (kTheta 136 ε k))
 
-/-- **Theorem 1.1 on expanders, `k ≥ 3`, given the path gap and Win's criterion.** On a connected graph `G` with
+/-- **Theorem 1.1 on expanders, `k ≥ 3`, given Win's criterion.** On a connected graph `G` with
 maximum degree `≤ D` (`D ≥ 2`) and edge expansion `≥ h > 0`, there is a schedule of at most `expDepth` matching layers
 of `G` with strong `k`-error `≤ ε`. -/
 def ExpanderKDesignLogGap : Prop :=
   WinSpanningTree →
   ∀ (n q k D : ℕ) (h ε : ℝ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj],
-    2 ≤ n → 2 ≤ q → 3 ≤ k → 2 ≤ D → 0 < h → 0 < ε → ε ≤ 1 → 0 < pathGap q k →
+    2 ≤ n → 2 ≤ q → 3 ≤ k → 2 ≤ D → 0 < h → 0 < ε → ε ≤ 1 →
     G.Connected → MaxDegLe G D → EdgeExpansionGe G h →
     ∃ layers : List (List (Edge n)), (∀ l ∈ layers, IsMatchingLayer G l) ∧
       layers.length ≤ expDepth n q k D h (pathGap q k) ε ∧

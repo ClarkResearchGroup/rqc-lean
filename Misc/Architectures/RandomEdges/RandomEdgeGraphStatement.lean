@@ -12,7 +12,7 @@ those it imports) and is part of the audit surface. The proofs are in `StrongKDe
 `G` is a connected graph on the `n` sites with `E = reE G` edges. Each of `T` gates is an independent Haar gate on
 `U(q²)` acting on an ordered pair of adjacent sites drawn uniformly (`reW G`), all choices independent: the law
 `iidLawW n q (reW G) T`, as in `RandomEdgeExpanderStatement.lean`, but with no expansion or degree condition on the
-middle. Errors are in the half norm (`SErrLe`). The only non-arithmetic assumption is `0 < pathGap q k`.
+middle. Errors are in the half norm (`SErrLe`). No path-gap hypothesis is needed (`pathGap_pos`).
 
 ## The argument
 
@@ -76,7 +76,7 @@ def rgDepthDeg (n q k d E D : ℕ) (lam Δ ε : ℝ) : ℕ :=
 them give strong `k`-error at most `ε`. -/
 def RandomEdgeGraphKLift : Prop :=
   ∀ (n q k : ℕ) (ε : ℝ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (T₂ T : ℕ),
-    2 ≤ n → 2 ≤ q → 3 ≤ k → 0 < ε → ε ≤ 1 → 0 < pathGap q k → G.Connected →
+    2 ≤ n → 2 ≤ q → 3 ≤ k → 0 < ε → ε ≤ 1 → G.Connected →
     (∀ m, T₂ ≤ m → SErrLe (iidLawW n q (reW G) m) 2 (rgEta n q k ε)) →
     ParErrLe (iidLawW n q (reW G) T₂) 1 1 (rgEta n q k ε) →
     rgDepthLift n q k (reE G) T₂ (pathGap q k) ε ≤ T → SErrLe (iidLawW n q (reW G) T) k ε
@@ -86,7 +86,7 @@ def RandomEdgeGraphKLift : Prop :=
 `G` give strong `k`-error at most `ε`. -/
 def RandomEdgeGraphKGapCut : Prop :=
   ∀ (n q k : ℕ) (chat ε : ℝ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (T : ℕ),
-    2 ≤ n → 2 ≤ q → 3 ≤ k → 0 < chat → 0 < ε → ε ≤ 1 → 0 < pathGap q k → G.Connected →
+    2 ≤ n → 2 ≤ q → 3 ≤ k → 0 < chat → 0 < ε → ε ≤ 1 → G.Connected →
     (∀ A : Finset (Fin n), ¬ Absorbed A → chat * (A.card * (n - A.card : ℝ)) ≤ cutW (reW G) A) →
     rgDepthCut n q k (reE G) chat (pathGap q k) ε ≤ T → SErrLe (iidLawW n q (reW G) T) k ε
 
@@ -96,7 +96,7 @@ with `d − 1 < λ < q²`, `1 ≤ λ`, `T ≥ rgDepthDeg` uniformly random edges
 def RandomEdgeGraphKGapDeg : Prop :=
   ∀ (n q k d : ℕ) (lam ε : ℝ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (T : ℕ),
     2 ≤ n → 2 ≤ q → 3 ≤ k → 1 ≤ lam → (d : ℝ) - 1 < lam → lam < (q : ℝ) ^ 2 → 0 < ε → ε ≤ 1 →
-    0 < pathGap q k → G.Connected → (∀ v, G.degree v ≤ d) →
+    G.Connected → (∀ v, G.degree v ≤ d) →
     rgDepthDeg n q k d (reE G) G.diam lam (pathGap q k) ε ≤ T → SErrLe (iidLawW n q (reW G) T) k ε
 
 end StrongKDesign

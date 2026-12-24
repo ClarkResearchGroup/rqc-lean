@@ -33,12 +33,12 @@ open StrongDesign
 def randEdgeC (q k : ℕ) (Δ : ℝ) : ℝ := 6 * arbK4 q k Δ * randEdgeCpath q k Δ
 
 /-- **Weak `k`-designs from i.i.d. random edges, cut form.** Let `w` be a probability vector on the ordered pairs
-whose cuts all have weight at least `c > 0` (`IsCutBoundE w c`). If `0 < pathGap q k`, then
+whose cuts all have weight at least `c > 0` (`IsCutBoundE w c`). Then
 `T ≥ (randEdgeC q k (pathGap q k) / c) log(n k log q / ε²)` i.i.d. gates on edges drawn from `w` have weak
 `k`-error at most `ε`. -/
 def WeakRandomEdgeCutGap : Prop :=
   ∀ (n q k : ℕ) (w : Edge n → ℝ) (c : ℝ) (T : ℕ) (ε : ℝ),
-    2 ≤ n → 2 ≤ q → 1 ≤ k → 0 < ε → 0 < c → IsCutBoundE w c → 0 < pathGap q k →
+    2 ≤ n → 2 ≤ q → 1 ≤ k → 0 < ε → 0 < c → IsCutBoundE w c →
     randEdgeC q k (pathGap q k) / c * Real.log ((n : ℝ) * k * Real.log q / ε ^ 2) ≤ T →
     WeakErrLe (iidLawW n q w T) k ε
 

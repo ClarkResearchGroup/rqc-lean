@@ -41,9 +41,8 @@ For fixed `q`, `k`, `ε`, `Δ` the count is `O(n log n)`, as for `witDepth`, wit
 
 ## Hypotheses
 
-`0 < pathGap q k`, as in `AllToAllKDesignWitness`, and the large-system hypothesis `witLarge n q k θ`. The first holds
-for `q ≥ 2`, `k ≥ 1` by `pathGap_pos` (`StrongKDesign/Middle/PathGapPos.lean`); `StarKDesignWitnessPos`
-(`Architectures/PathGapFreeStatement.lean`) is the statement without it.
+The large-system hypothesis `witLarge n q k θ`, as in `AllToAllKDesignWitness`. There is no hypothesis on the path gap,
+which is positive for `q ≥ 2`, `k ≥ 1` (`pathGap_pos`, `StrongKDesign/Middle/PathGapPos.lean`).
 
 ## Main statement
 
@@ -74,12 +73,12 @@ def starT2 (n q : ℕ) (η : ℝ) : ℕ := rgT2Cut n q (1 / ((n : ℝ) - 1) ^ 2)
 def starDepth (n q k : ℕ) (Δ ε : ℝ) : ℕ :=
   (k - 1) * starT2 n q (etaWit n q k (kTheta 136 ε k)) + (k - 2) * Nstar n q k Δ (kTheta 136 ε k)
 
-/-- **Strong `k`-designs from random gates on a star, single logarithm in `n`.** If `0 < pathGap q k` and the
+/-- **Strong `k`-designs from random gates on a star, single logarithm in `n`.** If the
 system is large (`witLarge`), a circuit of `T ≥ starDepth n q k (pathGap q k) ε` gates, each Haar-random on
 `U(q²)` on a uniformly random ordered edge of the star with centre `c`, all independent, has strong `k`-error at
 most `ε`. -/
 def StarKDesignWitness : Prop :=
-  ∀ (n q k T : ℕ) (ε : ℝ) (c : Fin n), 2 ≤ n → 2 ≤ q → 3 ≤ k → 0 < ε → ε ≤ 1 → 0 < pathGap q k →
+  ∀ (n q k T : ℕ) (ε : ℝ) (c : Fin n), 2 ≤ n → 2 ≤ q → 3 ≤ k → 0 < ε → ε ≤ 1 →
     witLarge n q k (kTheta 136 ε k) → starDepth n q k (pathGap q k) ε ≤ T →
       SErrLe (iidLawW n q (reW (starGraph c)) T) k ε
 

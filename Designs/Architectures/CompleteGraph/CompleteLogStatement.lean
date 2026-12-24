@@ -38,10 +38,10 @@ def knDepth (n q k : ℕ) (Δ ε : ℝ) : ℕ :=
   (k - 1) * knSeedDepth n q (elV n k (kTheta 136 ε k)) +
     (k - 2) * (2 * 2 * elSweeps n q k (3 * elEll n q k (kTheta 136 ε k)) 2 Δ (kTheta 136 ε k))
 
-/-- **Theorem 1.1 on the complete graph, `k ≥ 3`, given the path gap.** On `K_n` there is a schedule of at most
+/-- **Theorem 1.1 on the complete graph, `k ≥ 3`.** On `K_n` there is a schedule of at most
 `knDepth` matching layers with strong `k`-error `≤ ε`. -/
 def CompleteKDesignLogGap : Prop :=
-  ∀ (n q k : ℕ) (ε : ℝ), 2 ≤ n → 2 ≤ q → 3 ≤ k → 0 < ε → ε ≤ 1 → 0 < pathGap q k →
+  ∀ (n q k : ℕ) (ε : ℝ), 2 ≤ n → 2 ≤ q → 3 ≤ k → 0 < ε → ε ≤ 1 →
     ∃ layers : List (List (Edge n)), (∀ l ∈ layers, IsMatchingLayer ⊤ l) ∧
       layers.length ≤ knDepth n q k (pathGap q k) ε ∧
       SErrLe (lawAvg (q := q) (layers.flatten).get) k ε

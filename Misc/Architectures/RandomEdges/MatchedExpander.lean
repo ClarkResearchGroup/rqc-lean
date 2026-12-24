@@ -2,6 +2,7 @@ import Architectures.RandomEdges.MatchedExpander
 import Misc.Architectures.RandomEdges.MatchedConstArith
 import Misc.Architectures.RandomEdges.MatchedExpanderStatement
 import Misc.Architectures.RandomEdges.MatchedFree
+import StrongKDesign.Middle.PathGapPos
 
 /-!
 # Matched strong additive reduction on expanders and the complete graph: proofs
@@ -83,7 +84,7 @@ theorem me_mid {G : SimpleGraph (Fin n)} [DecidableRel G.Adj] (hq : 2 ≤ q) (hk
   have hseed := (k2_iidLawW_reW hq hn hh hconn hexp hη hη1.le
     (le_refl (reT2 n q (reE G) h (rsEtaMid n q k Δ (1 / 4))))).2
   refine ⟨reT2 n q (reE G) h (rsEtaMid n q k Δ (1 / 4)) + rcNmid n q k (reE G) c Δ (1 / 4), ?_,
-    randomEdgeCutMiddleAll n q k c _ G _ _ hn hq hk h4 (by norm_num) hΔ hconn hc.1 hseed le_rfl⟩
+    randomEdgeCutMiddleAll n q k c _ G _ _ hn hq hk h4 (by norm_num) hconn hc.1 hseed le_rfl⟩
   have b1 := me_reT2_le (q := q) hn hE hh hhE hη (by linarith : 0 ≤ maCeta q k Δ) hlη
   have hA := maA_ge (q := q) (k := k) (Δ := Δ)
   have b2 := rcNmid_le (k := k) hq hk hn hΔ hc1 hcE hcn h4 hx (by
@@ -181,7 +182,8 @@ theorem me_A_nonneg (hh : 0 < h) (hdA : (d : ℝ) ≤ A * h) : 0 ≤ A :=
 
 /-- **Matched strong additive reduction on expanders, every accuracy `θ ≤ 1/4`.** -/
 theorem randomEdgeMatchedExpander : RandomEdgeMatchedExpander := by
-  intro n q k d h A θ G _ T₂ T hn hq hk hΔ hh hdeg hexp hdA hθ hθ4 hS hT
+  intro n q k d h A θ G _ T₂ T hn hq hk hh hdeg hexp hdA hθ hθ4 hS hT
+  have hΔ : 0 < pathGap q k := pathGap_pos hq (by omega)
   refine me_half hn hq hk hΔ hh hdeg hexp hdA hθ hθ4 hS (le_trans ?_ hT)
   have hL : 0 ≤ Real.log (1 / θ) := by linarith [ma_log_four_le hθ hθ4, ma_log_four.1]
   have hF := meF_nonneg hq hk hΔ (me_A_nonneg hh hdA)
@@ -189,7 +191,8 @@ theorem randomEdgeMatchedExpander : RandomEdgeMatchedExpander := by
 
 /-- **Matched strong additive reduction on expanders, constant accuracy.** -/
 theorem randomEdgeMatchedExpanderConst : RandomEdgeMatchedExpanderConst := by
-  intro n q k d h A G _ T₂ T hn hq hk hΔ hh hdeg hexp hdA hS hT
+  intro n q k d h A G _ T₂ T hn hq hk hh hdeg hexp hdA hS hT
+  have hΔ : 0 < pathGap q k := pathGap_pos hq (by omega)
   refine me_half hn hq hk hΔ hh hdeg hexp hdA (by norm_num) le_rfl hS (le_trans ?_ hT)
   have hF := meF_nonneg hq hk hΔ (me_A_nonneg hh hdA)
   refine mul_le_mul_of_nonneg_right ?_ (Nat.cast_nonneg _)
@@ -200,23 +203,23 @@ theorem randomEdgeMatchedExpanderConst : RandomEdgeMatchedExpanderConst := by
 
 /-- **Matched strong additive reduction on expanders, the same accuracy on both sides.** -/
 theorem randomEdgeMatchedExpanderSame : RandomEdgeMatchedExpanderSame := by
-  intro n q k d h A θ G _ T₂ T hn hq hk hΔ hh hdeg hexp hdA hθ hθ4 hS hT
-  exact randomEdgeMatchedExpander n q k d h A θ G T₂ T hn hq hk hΔ hh hdeg hexp hdA hθ hθ4 (sErrLe_mono hS hθ4) hT
+  intro n q k d h A θ G _ T₂ T hn hq hk hh hdeg hexp hdA hθ hθ4 hS hT
+  exact randomEdgeMatchedExpander n q k d h A θ G T₂ T hn hq hk hh hdeg hexp hdA hθ hθ4 (sErrLe_mono hS hθ4) hT
 
 /-! ## The complete graph -/
 
 /-- **Matched reduction on the complete graph, every accuracy `θ ≤ 1/4`.** -/
 theorem randomEdgeMatchedComplete : RandomEdgeMatchedComplete := by
-  intro n q k θ T₂ T hn hq hk hΔ hθ hθ4 hS hT
+  intro n q k θ T₂ T hn hq hk hθ hθ4 hS hT
   have hn0 : (0 : ℝ) < n := by exact_mod_cast (by omega : 0 < n)
-  exact randomEdgeMatchedExpander n q k (n - 1) (n / 2) 2 θ ⊤ T₂ T hn hq hk hΔ (by positivity) (me_maxDeg_top n)
+  exact randomEdgeMatchedExpander n q k (n - 1) (n / 2) 2 θ ⊤ T₂ T hn hq hk (by positivity) (me_maxDeg_top n)
     (me_expansion_top n) (me_top_ratio hn) hθ hθ4 hS hT
 
 /-- **Matched reduction on the complete graph, constant accuracy.** -/
 theorem randomEdgeMatchedCompleteConst : RandomEdgeMatchedCompleteConst := by
-  intro n q k T₂ T hn hq hk hΔ hS hT
+  intro n q k T₂ T hn hq hk hS hT
   have hn0 : (0 : ℝ) < n := by exact_mod_cast (by omega : 0 < n)
-  exact randomEdgeMatchedExpanderConst n q k (n - 1) (n / 2) 2 ⊤ T₂ T hn hq hk hΔ (by positivity) (me_maxDeg_top n)
+  exact randomEdgeMatchedExpanderConst n q k (n - 1) (n / 2) 2 ⊤ T₂ T hn hq hk (by positivity) (me_maxDeg_top n)
     (me_expansion_top n) (me_top_ratio hn) hS hT
 
 end StrongKDesign

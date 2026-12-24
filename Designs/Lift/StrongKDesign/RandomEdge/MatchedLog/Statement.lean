@@ -1,4 +1,4 @@
-import StrongKDesign.Graph.ExpanderDefs
+import StrongDesign.ExpanderDefs
 import StrongKDesign.RandomEdge.ExpanderStatement
 import StrongKDesign.RandomEdge.MatchedLog.ConstStatement
 import StrongKDesign.RandomEdge.WeakStatement
@@ -13,7 +13,7 @@ This file imports only Mathlib (through the Statement files it imports) and is p
 `G` is a connected graph on `n` sites with `E = reE G` edges
 and edge connectivity `c` (`IsMinCut G c`), and each of `T` gates is an independent Haar gate on `U(q²)` acting on an
 ordered pair of adjacent sites drawn uniformly (`iidLawW n q (reW G) T`). Errors are strong additive errors in the half
-norm (`SErrLe`), at the same accuracy `θ` on both sides. The only non-arithmetic assumption is `0 < pathGap q k`.
+norm (`SErrLe`), at the same accuracy `θ` on both sides. No path-gap hypothesis is needed (`pathGap_pos`).
 
 ## Main statements
 
@@ -46,7 +46,7 @@ def IsMinCut {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (c : ℕ) 
 connectivity of `G` and `θ ≤ 1/4`. If `T₂` uniformly random edges of `G` have strong 2-error at most `θ`, then
 `T ≥ C (T₂ + (E/c) log n)` of them have strong `k`-error at most `θ`, with `C` depending on `q` and `k` only. -/
 def RandomEdgeMatchedLog : Prop :=
-  ∀ (q k : ℕ), 2 ≤ q → 3 ≤ k → 0 < pathGap q k → ∃ C : ℝ, 0 < C ∧
+  ∀ (q k : ℕ), 2 ≤ q → 3 ≤ k → ∃ C : ℝ, 0 < C ∧
     ∀ (n c : ℕ) (θ : ℝ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (T₂ T : ℕ),
       2 ≤ n → 0 < θ → θ ≤ 1 / 4 → G.Connected → IsMinCut G c →
       SErrLe (iidLawW n q (reW G) T₂) 2 θ →
@@ -57,7 +57,7 @@ def RandomEdgeMatchedLog : Prop :=
 random edges of `G` have strong 2-error at most `θ`, then `T ≥ C T₂` of them have strong `k`-error at most `θ`, with
 `C` depending on `q`, `k` and `D` only. -/
 def RandomEdgeMatchedDegAny : Prop :=
-  ∀ (q k D : ℕ), 2 ≤ q → 3 ≤ k → 0 < pathGap q k → ∃ C : ℝ, 0 < C ∧
+  ∀ (q k D : ℕ), 2 ≤ q → 3 ≤ k → ∃ C : ℝ, 0 < C ∧
     ∀ (n : ℕ) (θ : ℝ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (T₂ T : ℕ),
       2 ≤ n → 0 < θ → θ ≤ 1 / 4 → G.Connected → MaxDegLe G D →
       SErrLe (iidLawW n q (reW G) T₂) 2 θ → C * (T₂ : ℝ) ≤ T →
@@ -65,7 +65,7 @@ def RandomEdgeMatchedDegAny : Prop :=
 
 /-- `RandomEdgeMatchedLog` with the explicit constant `matchedLogC q k`. -/
 def RandomEdgeMatchedLogConst : Prop :=
-  ∀ (q k : ℕ), 2 ≤ q → 3 ≤ k → 0 < pathGap q k →
+  ∀ (q k : ℕ), 2 ≤ q → 3 ≤ k →
     ∀ (n c : ℕ) (θ : ℝ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (T₂ T : ℕ),
       2 ≤ n → 0 < θ → θ ≤ 1 / 4 → G.Connected → IsMinCut G c →
       SErrLe (iidLawW n q (reW G) T₂) 2 θ →
@@ -74,7 +74,7 @@ def RandomEdgeMatchedLogConst : Prop :=
 
 /-- `RandomEdgeMatchedDegAny` with the explicit constant `matchedDegC q k D`. -/
 def RandomEdgeMatchedDegAnyConst : Prop :=
-  ∀ (q k D : ℕ), 2 ≤ q → 3 ≤ k → 0 < pathGap q k →
+  ∀ (q k D : ℕ), 2 ≤ q → 3 ≤ k →
     ∀ (n : ℕ) (θ : ℝ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (T₂ T : ℕ),
       2 ≤ n → 0 < θ → θ ≤ 1 / 4 → G.Connected → MaxDegLe G D →
       SErrLe (iidLawW n q (reW G) T₂) 2 θ → matchedDegC q k D * (T₂ : ℝ) ≤ T →

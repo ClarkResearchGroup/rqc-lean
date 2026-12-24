@@ -3,6 +3,7 @@ import Misc.Architectures.AllToAll.Annealed.IidK2
 import Misc.Architectures.AllToAll.Annealed.MiddleFree
 import Misc.Architectures.AllToAll.Annealed.MixSandwich
 import Misc.StrongKDesign.RandomEdge.Annealed.IidInterval
+import StrongKDesign.Middle.PathGapPos
 
 /-!
 # Strong `k`-designs from all-to-all random circuits, annealed constants: the headline
@@ -26,9 +27,10 @@ namespace StrongKDesign
 open StrongDesign
 
 /-- **Strong `k`-designs from all-to-all random circuits, annealed constants** (`AllToAllKDesignAnnealed`,
-`Misc/Architectures/AllToAll/AllToAllAnnealedStatement.lean`), given `0 < pathGap q k`. -/
+`Misc/Architectures/AllToAll/AllToAllAnnealedStatement.lean`). -/
 theorem allToAllKDesignAnnealed : AllToAllKDesignAnnealed := by
-  intro n q k T ε hn hq hk hε0 hε1 hgap hT
+  intro n q k T ε hn hq hk hε0 hε1 hT
+  have hgap : 0 < pathGap q k := pathGap_pos hq (by omega)
   have hk1 : 1 ≤ k := by omega
   have hθ0 : 0 < kTheta 136 ε k := kTheta_pos (by norm_num) hε0 k
   have hθ2 : kTheta 136 ε k ≤ 1 / 2 := kTheta_136_le_half hk hε0 hε1

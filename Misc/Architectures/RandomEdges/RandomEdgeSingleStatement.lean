@@ -14,7 +14,7 @@ Section 9.
 `G` is a connected graph on the `n` sites with `E = reE G` edges. Each of `T` gates is an independent Haar gate on
 `U(q²)` acting on an ordered pair of adjacent sites drawn uniformly (`reW G`), all choices independent: the law
 `iidLawW n q (reW G) T`, as in `Misc/Architectures/RandomEdges/RandomEdgeGraphStatement.lean`. There is no expansion or
-degree condition. Errors are in the half norm (`SErrLe`). The only non-arithmetic assumption is `0 < pathGap q k`.
+degree condition. Errors are in the half norm (`SErrLe`). No path-gap hypothesis is needed (`pathGap_pos`).
 
 ## What is new
 
@@ -81,7 +81,7 @@ first `a` uniformly random edges of `G` give `(1,1)` parallel error at most `rsE
 further ones the forward middle bound `AFwdLe … k θ` holds. -/
 def RandomEdgeSingleMiddle : Prop :=
   ∀ (n q k : ℕ) (θ : ℝ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (a b : ℕ),
-    2 ≤ n → 2 ≤ q → 2 ≤ k → 0 < θ → θ ≤ 1 / 2 → 0 < pathGap q k → G.Connected →
+    2 ≤ n → 2 ≤ q → 2 ≤ k → 0 < θ → θ ≤ 1 / 2 → G.Connected →
     RsLarge n q k (pathGap q k) θ →
     ParErrLe (iidLawW n q (reW G) a) 1 1 (rsEtaStar n q k (pathGap q k) θ) →
     rsNstar n q k (reE G) (pathGap q k) θ ≤ b → AFwdLe (iidLawW n q (reW G) (a + b)) k θ
@@ -91,7 +91,7 @@ random edges of `G` give `(1,1)` parallel error at most `rsEtaMid`, then after `
 forward middle bound `AFwdLe … k θ` holds. -/
 def RandomEdgeSingleMiddleAll : Prop :=
   ∀ (n q k : ℕ) (θ : ℝ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (a b : ℕ),
-    2 ≤ n → 2 ≤ q → 2 ≤ k → 0 < θ → θ ≤ 1 / 2 → 0 < pathGap q k → G.Connected →
+    2 ≤ n → 2 ≤ q → 2 ≤ k → 0 < θ → θ ≤ 1 / 2 → G.Connected →
     ParErrLe (iidLawW n q (reW G) a) 1 1 (rsEtaMid n q k (pathGap q k) θ) →
     rsNmid n q k (reE G) (pathGap q k) θ ≤ b → AFwdLe (iidLawW n q (reW G) (a + b)) k θ
 
@@ -100,7 +100,7 @@ random edges of `G` give strong 2-error at most `rsSeedEta` and `T₂` of them g
 `rsSeedEta`, then `T ≥ rsDepthLift` of them give strong `k`-error at most `ε`. -/
 def RandomEdgeGraphKLiftSingle : Prop :=
   ∀ (n q k : ℕ) (ε : ℝ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (T₂ T : ℕ),
-    2 ≤ n → 2 ≤ q → 3 ≤ k → 0 < ε → ε ≤ 1 → 0 < pathGap q k → G.Connected →
+    2 ≤ n → 2 ≤ q → 3 ≤ k → 0 < ε → ε ≤ 1 → G.Connected →
     (∀ m, T₂ ≤ m → SErrLe (iidLawW n q (reW G) m) 2 (rsSeedEta n q k (pathGap q k) ε)) →
     ParErrLe (iidLawW n q (reW G) T₂) 1 1 (rsSeedEta n q k (pathGap q k) ε) →
     rsDepthLift n q k (reE G) T₂ (pathGap q k) ε ≤ T → SErrLe (iidLawW n q (reW G) T) k ε
