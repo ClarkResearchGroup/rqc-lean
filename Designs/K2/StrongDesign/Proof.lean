@@ -3,7 +3,8 @@ import StrongDesign.Voter
 import StrongDesign.SameTypes
 import StrongDesign.CircuitTwirl
 import StrongDesign.MixedTypes
-import StrongDesign.Theorem3b
+import StrongDesign.DepthStatement
+import StrongDesign.Theorem3bRun
 import StrongDesign.WindowLists
 
 /-!
@@ -13,8 +14,6 @@ import StrongDesign.WindowLists
   `tauSupp` (`theorem2_supp`, `Voter.lean`);
 * `theorem1Mixed : Theorem1Mixed` (note §2): `theorem1Mixed_of` (`MixedTypes.lean`) applied to the Pauli twirls
   `haarPauliTwirl` (`GateTwirl.lean`) and `circuitPauliTwirl` (`CircuitTwirl.lean`);
-* `corollary3b : Corollary3b` is proved in `Theorem3b.lean`; the 2D brickwork bound `gridBrickwork` that uses it
-  with Theorem 2 is in `Architectures/Grid/GridProof.lean`;
 * `supportLumping : SupportLumping` (`Lumping.lean`) and `theorem1Same : Theorem1Same` (`SameTypes.lean`) are
   proved in their own files.
 -/

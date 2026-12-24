@@ -1,9 +1,7 @@
 import StrongDesign.RandomEdge.Annealed
 import StrongDesign.RandomEdge.AnnealedLyap
-import StrongDesign.RandomEdge.FillStatement
 import StrongDesign.RandomEdge.FirstMoment
 import StrongDesign.RandomEdge.Hit
-import StrongDesign.RandomEdge.HitStatement
 import StrongDesign.RandomEdge.Local.BlockStep
 import StrongDesign.RandomEdge.Local.Defs
 import StrongDesign.RandomEdge.Local.Poisson
@@ -64,7 +62,6 @@ import StrongDesign.MixedZero
 import StrongDesign.OmegaDegree
 import StrongDesign.Proof
 import StrongDesign.ProofMeasurable
-import StrongDesign.RandomEdge.Proof
 import StrongDesign.RandomEdge.ProofVol
 import StrongDesign.RandomEdge.ProofStrong
 import StrongDesign.ProofStrong
@@ -77,12 +74,7 @@ import StrongDesign.Statement
 import StrongDesign.StrongAssembly
 import StrongDesign.StrongStatement
 import StrongDesign.SuppDefs
-import StrongDesign.Theorem3a
-import StrongDesign.Theorem3b
-import StrongDesign.Theorem3bBands
-import StrongDesign.Theorem3bPath
 import StrongDesign.Theorem3bRun
-import StrongDesign.Theorem3bTail
 import StrongDesign.RandomEdge.TheoremU
 import StrongDesign.TheoremV
 import StrongDesign.TheoremVBlock
@@ -94,7 +86,6 @@ import StrongDesign.UnifiedLemmaA
 import StrongDesign.UnifiedStatement
 import StrongDesign.Voter
 import StrongDesign.WallBasic
-import StrongDesign.WallProof
 import StrongDesign.WallStatement
 import StrongDesign.WindowLists
 import StrongDesign.Core.CrossingRate

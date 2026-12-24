@@ -5,15 +5,13 @@ import StrongDesign.LightconeStatement
 # Brickwork on a `D`-dimensional grid: definitions
 
 This file imports only Mathlib (through the other Statement files of `StrongDesign`) and is an audit surface. The
-headline statements about it (`GridDBrickwork`, `GridDBrickworkMeas`, `GridDLightcone`, `GridDBrickworkDepth`,
-`GridDBrickworkDepthMeas`, `GridDBrickworkDepthLower`) are in `Architectures/Grid/GridDBrickworkStatement.lean`;
-the brickwork `k`-design statements of `StrongKDesign` use the definitions here.
+headline statements about it are `TwoDesignBrickwork` (`Architectures/TwoDesignStatement.lean`) and the lower bounds
+`GridDLightcone`, `GridDBrickworkDepthLower` (`Architectures/Grid/GridDBrickworkStatement.lean`); the brickwork `k`-design statements of `StrongKDesign` use the definitions here.
 
 The sites `Fin (L ^ D)` are the `L × ⋯ × L` grid in `D` dimensions (open boundary): site `x` has coordinates
 `x / L ^ i % L` for `i < D` (base-`L` digits). Two sites are grid-adjacent if their coordinates agree except one,
 which differs by `1`. A `D`-grid window is a gate list of grid edges that fires every grid edge at least once (in any
-order, with repetitions); one period of the standard brickwork (two layers per axis) is a `D`-grid window. For
-`D = 2` the encoding differs from `Architectures/Grid/GridStatement.lean` only by the order of the two coordinates.
+order, with repetitions); one period of the standard brickwork (two layers per axis) is a `D`-grid window.
 
 ## Main definitions
 

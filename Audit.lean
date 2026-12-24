@@ -767,47 +767,27 @@ carry a `#print axioms` line in its own file, plus the PcgLean headline theorems
 
 -- NewEigenvalues (note HigherMoment/NewEigenvalues/note/main.tex; statements in NewEigenvalues/*/Statement.lean)
 
--- StrongDesign (notes SecondMoment/StrongDesign/note/*.md; statements in Statement.lean, DepthStatement.lean, Architectures/Grid/*Statement.lean, UnifiedStatement.lean, RandomEdgeStatement.lean, RandomStrongStatement.lean, StrongStatement.lean, WallStatement.lean, BlockFreeStatement.lean, TheoremVStatement.lean, LightconeStatement.lean, GridDStatement.lean)
+-- StrongDesign (notes SecondMoment/StrongDesign/note/*.md; statements in Statement.lean, DepthStatement.lean, UnifiedStatement.lean, RandomEdgeStatement.lean, RandomStrongStatement.lean, StrongStatement.lean, WallStatement.lean, BlockFreeStatement.lean, TheoremVStatement.lean, LightconeStatement.lean, GridDStatement.lean)
 #print axioms StrongDesign.theorem1Mixed
 #print axioms StrongDesign.theorem1Same
 #print axioms StrongDesign.haarPauliTwirl
 #print axioms StrongDesign.circuitPauliTwirl
 #print axioms StrongDesign.supportLumping
 #print axioms StrongDesign.theorem2
-#print axioms StrongDesign.theorem3a
-#print axioms StrongDesign.corollary3a
-#print axioms StrongDesign.corollary3aNumeric
-#print axioms StrongDesign.theorem3b
-#print axioms StrongDesign.corollary3b
-#print axioms StrongDesign.theorem3b'
-#print axioms StrongDesign.gridBrickwork
-#print axioms StrongDesign.gridDBrickwork
-#print axioms StrongDesign.gridDBrickworkMeas
 #print axioms StrongDesign.gridDLightcone
-#print axioms StrongDesign.gridDBrickworkDepth
-#print axioms StrongDesign.gridDBrickworkDepthMeas
 #print axioms StrongDesign.gridDBrickworkDepthLower
 #print axioms StrongDesign.lemmaA
 #print axioms StrongDesign.omegaDegree
 #print axioms StrongDesign.annealedReduction
-#print axioms StrongDesign.theoremU
-#print axioms StrongDesign.lemmaBa
 #print axioms StrongDesign.lemmaBb
-#print axioms StrongDesign.theoremUTau
-#print axioms StrongDesign.theoremUSparsestTau
 #print axioms StrongDesign.theoremW
 #print axioms StrongDesign.theoremWTau
 #print axioms StrongDesign.sameTypeWindows
-#print axioms StrongDesign.strongDesignTheorem
 #print axioms StrongDesign.strongDesignUniversal
-#print axioms StrongDesign.strongDesignGrid
 #print axioms StrongDesign.strongDesignBoundedDegree
 #print axioms StrongDesign.annAdvantage_same_le
-#print axioms StrongDesign.strongDesignRandomEdge
 #print axioms StrongDesign.theoremUVolTau
 #print axioms StrongDesign.strongDesignRandomEdgeVol
-#print axioms StrongDesign.strongDesignRandomEdgeFill
-#print axioms StrongDesign.strongDesignRandomEdgeHit
 #print axioms StrongDesign.Local.hit_fixed_of_poisson
 #print axioms StrongDesign.annAdvantage_le_of_hit
 #print axioms StrongDesign.crossing_seed_hit
@@ -837,11 +817,8 @@ carry a `#print axioms` line in its own file, plus the PcgLean headline theorems
 #print axioms StrongDesign.local_survival
 #print axioms StrongDesign.tree_hitting
 #print axioms StrongDesign.strongDesignTreeModerate
-#print axioms StrongDesign.theoremV
 #print axioms StrongDesign.theoremVAvg
 #print axioms StrongDesign.hypercubeWall
-#print axioms StrongDesign.matchingLayerMean
-#print axioms StrongDesign.randomMatchings
 #print axioms StrongDesign.lightconeLowerBound
 -- influence and connectivity criteria (statements in StrongDesign/CoreStatement.lean)
 #print axioms StrongDesign.influenceIndependent
@@ -886,16 +863,12 @@ carry a `#print axioms` line in its own file, plus the PcgLean headline theorems
 #print axioms StrongDesign.twoDesignDiamSweeps
 #print axioms StrongDesign.lightconeExperiment
 #print axioms StrongDesign.lightconeGraph
-#print axioms StrongDesign.lightconeGrid
 #print axioms StrongDesign.lightconeLogDepth
 -- measurable error (note SecondMoment/StrongDesign/note/measurable_error.md; statements in MeasurableStatement.lean)
 #print axioms StrongDesign.measurableEquivalence
 #print axioms StrongDesign.annMeasurableReduction
-#print axioms StrongDesign.strongDesignTheoremMeas
 #print axioms StrongDesign.strongDesignUniversalMeas
-#print axioms StrongDesign.strongDesignGridMeas
 #print axioms StrongDesign.strongDesignBoundedDegreeMeas
-#print axioms StrongDesign.strongDesignRandomEdgeMeas
 
 -- StrongKDesign (Notes/02_12_strong_designs_brickwork_arbitrary.tex; definitions in StrongKDesign/Defs.lean, hypotheses in StrongKDesign/Hyp.lean)
 #print axioms StrongKDesign.circuit_cat
@@ -1346,7 +1319,6 @@ carry a `#print axioms` line in its own file, plus the PcgLean headline theorems
 #print axioms StrongKDesign.reChat_cut_le
 #print axioms StrongKDesign.iidLevelW
 #print axioms StrongKDesign.sErrLe_iidLawW_of_blocks
-#print axioms StrongKDesign.k2_iidLawW
 
 -- StrongKDesign random edges of any connected graph (statements in RandomEdgeGraphStatement.lean)
 #print axioms StrongKDesign.k2_iidLawW_deg

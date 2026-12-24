@@ -23,7 +23,7 @@ result goes here; constants alone do not keep a result in the main line.
 | `PcgLean/` (whole library) | L^p → L² bound for the perfect-matching ensemble on a ring (`PCG.thm11`, conditional on Conjecture A; `PCG.thm11_q2`, unconditional at q = 2 by a checked certificate) | Side project from an outside line of work; not connected to the rest |
 | `BrickworkGap/Staircase/` | Parts of Section 3 of arXiv 2411.13739 (staircase eigenvalue bound) | Unfinished: Lemma 17 and Theorem 19 are not assembled. `Blocks.lean` does not compile (it was never built before the move: nothing imported it) and is left out of the `Misc` umbrella |
 | `BrauerLevels/SmallQ/` | Structural and no-go results for q < t (no block-adapted basis) | Side results; the main Brauer-level theorems do not use them |
-| `BlockEquilibration/WallCost*` | Wall-cost refinement of the relative-error window bound, explicit brickwork and hypercube ratios, counterexamples on gate order | Refinement nothing downstream uses |
+| `BlockEquilibration/WallCost*` | Wall-cost refinement of the relative-error window bound, explicit brickwork and hypercube ratios, counterexamples on gate order; `BrickworkCircuitStatement`, `BrickworkLowerStatement` (with `BrickworkLower/`, `Quantum/Brickwork*`): the 1D brickwork ratio for the circuit, and a lower bound on its relative error with exact finite-`n` amplitudes | Refinement nothing downstream uses |
 | `Sharpenings/RandomEdge*` | Random edges with better constants (`twoDesignRandomEdgesSharp`, `twoDesignExpansionSharp`, `twoDesignAllToAllSharp`, `twoDesignStarSharp`), from the profile bound `profileAbar`, `strongDesignRandomEdgeProfile` | `twoDesignRandomEdges` and its corollaries go through the core criteria |
 | `Sharpenings/BrickworkSpeed*` | One-dimensional brickwork in depth `L (q² + 1)/(q² − 1) + O(√(L log(L/ε)) + log(L/ε))`, `5L/3` for qubits (`twoDesignBrickworkLineSpeed`, `twoDesignBrickworkLineRate`) | `twoDesignBrickworkLine` goes through the core criteria |
 | `Sharpenings/Grid2D*` | Brickwork on the `L × L` grid in `9 L + 9 log(L²/ε)` periods of four layers (`twoDesignGrid2Windows`, `twoDesignGrid2Brickwork`) | `twoDesignBrickwork` holds in every dimension and goes through the core criteria |
@@ -36,6 +36,11 @@ result goes here; constants alone do not keep a result in the main line.
 | `Architectures/Sweeps/MatchingProfile*` | Sweeps counted by the matching profile weight `W_G` (`matchingProfileK2`, `matchingProfileSweepK`) | `profileK2` uses edge boundaries |
 | `Architectures/Tree/DesignSharp*` | `strongDesignTreeSharp`: `strongDesignTree` with `5/2` in place of `20/3` | Better constant, proved outside the core criteria |
 | `StrongDesign/RandomEdge/PoissonHit` | `annAdvantage_le_of_poisson_hit`: a hitting time in continuous time gives a strong 2-design directly | The main line uses a fixed number of gates and the influence criterion |
+| `StrongDesign/{Theorem3a, Theorem3b*, Coins, StrongAssembly, WindowLists, StrongStatement, ProofStrong}`, `StrongDesign/DepthStatement` | Depth bounds from the number of connected windows (`theorem3a`) and from cut sizes (`theorem3b`, `corollary3b`, `strongDesignTheorem`) | The core criteria (`blockCriterion`, `wallBlocks`) cover them up to constants |
+| `StrongDesign/{TheoremV*, WallProof}`, `Architectures/Matchings/{MatchingLayer, TheoremVMatch}` | Older block theorem for fixed blocks (`theoremV`), random perfect matchings (`randomMatchings`), the wall version of Theorem 3b | `theoremVAvg` (the same bound for independent random blocks), `theoremW` (sweeps of a bounded-degree graph); `twoDesignMatchings`; `wallBlocks` |
+| `StrongDesign/RandomEdge/{Hit, Restart}*`, `.../FillStatement` | Random edges from a hitting time or a fill time (`strongDesignRandomEdgeHit`, `strongDesignRandomEdgeFill`) | `influenceBlocks` and `annAdvantage_le_of_hit` (`StrongDesign/Core/`) |
+| `StrongDesign/RandomEdge/{TheoremU, Statement, StrongStatement, ProofStrong, Proof}`, `StrongKDesign/RandomEdge/Exp/IidK2W` | Random edges from the sparsest cut (`strongDesignRandomEdge`, `k2_iidLawW`), and the general bound behind it (`theoremU`) | `annAdvantage_le_of_cutW_min` and `k2_iidLawW_min` (any edge weights), `twoDesignRandomEdges` (uniform edges of a graph); for `theoremU`, `theoremU_aux` and `strongDesignRandomEdgeVol` |
+| `Architectures/Grid/` | Two-dimensional grid (`strongDesignGrid`, `gridBrickwork`, `lightconeGrid`); brickwork in `D` dimensions with larger constants (`gridDBrickwork`, `gridDBrickworkDepthMeas`) | `twoDesignBrickworkWindows`, `twoDesignBrickwork`, `gridDLightcone` |
 | `StrongDesign/Theorem4*` | Strong 2-design depth for g-windows (`StrongDesign.theorem4`) | Beaten by `TheoremW` / `StrongDesignBoundedDegree`.  |
 | `StrongKDesign/LargeQ{Proof,Arith}` | Strong k-designs for q ≥ 8k(k−1), forward-only or backward-only queries | Assumes an unproved relative-design hypothesis (`LargeQSandwich`) |
 | `StrongKDesign/RandomLayer/` | All-to-all strong k-design, first route (`allToAllKDesignGap`, depth ~ n log³n · Λ²) | Beaten by `randomEdgeAllToAll` (n log(n/ε)) |
@@ -57,7 +62,5 @@ Where only part of a main-line file was superseded, the file here has the same p
 
 ## Superseded or conditional results still in the main line
 
-- The 2D grid theorems of `Designs/Architectures/Grid/GridStatement.lean` (the `D`-dimensional ones give the same order at `D = 2`), and `Corollary3b`
-  of `Designs/K2/StrongDesign/DepthStatement.lean` (`WallTheorem` in `Misc/Sharpenings/` contains it). Later proofs use their files.
 - `LargeQTheorem` and `LargeQTradeoff` are stated in `Designs/Lift/StrongKDesign/LargeQStatement.lean` and proved here, because they
   assume `LargeQSandwich`.

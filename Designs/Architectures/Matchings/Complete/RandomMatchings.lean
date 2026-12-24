@@ -1,9 +1,10 @@
-import Architectures.Matchings.TheoremVMatch
+import StrongDesign.TheoremVCor
+import Architectures.Matchings.MatchingLayer
 
 /-!
 # Random near-perfect matching layers, every `n ≥ 2`
 
-`StrongDesign.randomMatchings` (`SecondMoment/StrongDesign/TheoremVMatch.lean`) is stated for even `n`. For odd `n`
+`StrongDesign.randomMatchings` (`Misc/Architectures/Matchings/TheoremVMatch.lean`) is stated for even `n`. For odd `n`
 the layer `matchLayer perm` has `(n − 1)/2` gates and leaves one site idle. The same count as in the even case
 (each ordered pair of sites is the pair `(π(2i), π(2i + 1))` for a `1/(n(n − 1))` fraction of the permutations `π`)
 gives the mean wall cost `≥ |A|(n − |A|)/n` for every `n ≥ 2`, which is enough for the averaged Theorem V with the same

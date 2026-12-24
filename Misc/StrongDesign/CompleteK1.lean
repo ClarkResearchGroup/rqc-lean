@@ -1,5 +1,6 @@
 import Misc.Architectures.AllToAll.CutUniform
 import Misc.StrongDesign.PropR
+import Misc.StrongDesign.RandomEdge.AnnealedLyap
 
 /-!
 # K1: the complete graph with uniformly sampled ordered pairs

@@ -1,5 +1,9 @@
 import Architectures.AllToAll.RandomLayer.QuenchedK2
 import Misc.Architectures.AllToAll.CutUniform
+import Misc.StrongDesign.RandomEdge.ProofStrong
+import Misc.StrongDesign.RandomEdge.Statement
+import Misc.StrongDesign.RandomEdge.StrongStatement
+import Misc.StrongDesign.RandomEdge.TheoremU
 
 /-!
 # Quenched strong 2-designs for blocks of uniformly random pairs

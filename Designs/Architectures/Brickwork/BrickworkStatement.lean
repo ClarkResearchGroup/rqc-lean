@@ -14,7 +14,7 @@ The circuit is brickwork on the box `{0, …, L−1}^D` (`n = L^D` sites, `brick
 periodic layer order (`IsBrickOrder`). A *sweep* is one period of `2D` layers. Its sweeps are cut into the interval
 layout `L₀ M₁ L₂ … L_{2k−4}` (`StrongKDesign/Interval.lean`): `k − 1` blocks `L` of `s_L` sweeps each and `k − 2`
 blocks `M` of `s_M` sweeps each; extra sweeps or layers after them are allowed. Each `L` block is an approximate
-strong 2-design with small `m` (`GridDBrickworkDepthMeas`, proved); each pair `L M` and `M L` has small `a→_k`
+strong 2-design with small `m` (`brickworkDepth_k2`, proved); each pair `L M` and `M L` has small `a→_k`
 (the hypothesis `MiddleBrickwork`, TEX Theorem 7); the interval induction uses `OneSidedSandwich` (TEX
 Proposition 6) at the levels `3, …, k`, which is proved for all `n, q, k` (`oneSidedSandwich`,
 `StrongKDesign/Sandwich/Assembly3.lean`) and is therefore not a hypothesis of the statements.
@@ -25,8 +25,8 @@ The accuracy ladder `ε_{r−1} = ε_r² / κ` (`κ ≥ 136`; TEX uses `κ = 512
 `ε_r = κ (ε/κ)^(2^(k−r))`. The `L` blocks need `s_2 ≤ ε_2 = κ (ε/κ)^(2^(k−2))` (`kEpsTwo`); the middle target is
 `θ = ε_3 / 2 = κ (ε/κ)^(2^(k−3)) / 2` (`kTheta`; these constants are defined in `StrongKDesign/LadderStatement.lean`);
 the `L` blocks also need `m ≤ η θ`, the target of TEX Theorem 7.
-With `ε_L = min(ε_2, η θ)` (`kEpsL`), the `L` blocks have `s_L ≥ 78 D² L + 97 log(L^(2D)/ε_L) + 512` sweeps (the
-window bound of `GridDBrickworkMeas`, one extra sweep for the integer part and one for the rounding up), and the
+With `ε_L = min(ε_2, η θ)` (`kEpsL`), the `L` blocks have `s_L ≥ 78 D² L + 97 log(L^(2D)/ε_L) + 512` sweeps (a
+window bound that suffices for a 2-design, one extra sweep for the integer part and one for the rounding up), and the
 `M` blocks `s_M ≥ N θ` sweeps. All errors are in the half norm (`StrongKDesign/Defs.lean`).
 
 ## Main statements

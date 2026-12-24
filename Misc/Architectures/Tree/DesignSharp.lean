@@ -1,6 +1,7 @@
 import Architectures.Tree.DesignProof
 import Misc.Architectures.Tree.DesignSharpStatement
 import StrongDesign.RandomEdge.Restart
+import Misc.StrongDesign.RandomEdge.Restart
 
 /-!
 # Strong 2-designs from random edges of the complete `d`-ary tree, better constant

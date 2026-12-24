@@ -32,7 +32,7 @@ query types; `StrongDesign/MeasurableStatement.lean`). This file derives from it
 * `parErrLe11_of_measErrLe`, `parErrLe11_inv_of_measErrLe`, `mErrLe_of_measErrLe`: `MeasErrLe S ε → MErrLe S ε`.
 * `lawInvAvg_eq_lawAvg_rev`: `lawInvAvg S = lawAvg (rev S)`.
 
-The brickwork case `brickworkDepth_k2` (with `GridDBrickworkDepthMeas`) is in
+The brickwork case `brickworkDepth_k2` (with `twoDesignBrickwork`) is in
 `Architectures/Brickwork/BrickworkK2.lean`.
 -/
 

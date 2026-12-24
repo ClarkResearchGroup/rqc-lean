@@ -233,9 +233,7 @@ import StrongKDesign.RandomEdge.Window.Bell
 import StrongKDesign.RandomEdge.Window.Defs
 import StrongKDesign.RandomEdge.Window.GateMix
 import StrongKDesign.RandomEdge.Window.MapErr
-import StrongKDesign.RandomEdge.Window.Mix
 import StrongKDesign.RandomEdge.Window.Sector
-import StrongKDesign.RandomEdge.Window.Static
 import StrongKDesign.Recursion
 import StrongKDesign.RelDesign.CellAverage
 import StrongKDesign.RelDesign.CellDep

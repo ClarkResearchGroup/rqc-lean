@@ -2,6 +2,8 @@ import RqcLean.Channel.PullTwirl
 import StrongKDesign.BlockMiddle.Parallel
 import StrongKDesign.Brickwork.Middle.Cor45
 import StrongKDesign.RandomEdge.Window.GateMix
+import Misc.StrongKDesign.RandomEdge.Window.Defs
+import Misc.StrongKDesign.RandomEdge.Window.MapErr
 
 /-!
 # Quiet runs approximate the twirl of both parts (rows Q1, Q2)

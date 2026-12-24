@@ -1,5 +1,13 @@
 import Misc.Sharpenings.BlockFreePath
 import StrongDesign.ProofMeasurable
+import Misc.StrongDesign.Coins
+import Misc.StrongDesign.DepthStatement
+import Misc.StrongDesign.StrongAssembly
+import Misc.StrongDesign.Theorem3b
+import Misc.StrongDesign.Theorem3bPath
+import Misc.StrongDesign.Theorem3bRun
+import Misc.StrongDesign.Theorem3bTail
+import Misc.StrongDesign.WindowLists
 
 /-!
 # A depth bound with no blocks: proofs of the statements of `BlockFreeStatement.lean`

@@ -1,4 +1,5 @@
-import StrongDesign.Theorem3bBands
+import Misc.StrongDesign.Theorem3bBands
+import Misc.StrongDesign.DepthStatement
 
 /-!
 # Weighted band counting for the block-free depth bound

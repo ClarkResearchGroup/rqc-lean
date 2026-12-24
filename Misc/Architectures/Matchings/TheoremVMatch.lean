@@ -1,0 +1,22 @@
+import StrongDesign.TheoremVCor
+import Architectures.Matchings.MatchingLayer
+import Misc.Architectures.Matchings.MatchingLayer
+import Misc.StrongDesign.TheoremVCor
+import Misc.StrongDesign.TheoremVStatement
+
+/-!
+# Random perfect-matching layers
+
+Note: `StrongDesign/note/theorem_v.md`, Section 4c (averaged form).
+
+## Main results
+
+* `randomMatchings : RandomMatchings`, from `randomMatchings_of` and Lemma C(c) (`matchingLayerMean`).
+-/
+
+namespace StrongDesign
+
+/-- Independent uniformly random perfect-matching layers: `E alpha ≤ n² (1 − c/(4(1 + m₀)))^L`. -/
+theorem randomMatchings : RandomMatchings := randomMatchings_of matchingLayerMean
+
+end StrongDesign

@@ -24,21 +24,12 @@ import Architectures.Grid.GridDBrickworkStatement
 import Architectures.Grid.GridDIso
 import Architectures.Grid.GridDLW
 import Architectures.Grid.GridDProof
-import Architectures.Grid.GridIso
-import Architectures.Grid.GridMatch
-import Architectures.Grid.GridProof
-import Architectures.Grid.GridStatement
-import Architectures.Grid.LightconeProof
-import Architectures.Grid.LightconeStatement
-import Architectures.Grid.StrongProof
-import Architectures.Grid.StrongStatement
 import Architectures.Hypercube.HypercubeStatement
 import Architectures.Hypercube.HypercubeWall
 import Architectures.Matchings.Complete.MatchingDesign
 import Architectures.Matchings.Complete.RandomMatchings
 import Architectures.Matchings.Complete.SeedLaw
 import Architectures.Matchings.MatchingLayer
-import Architectures.Matchings.TheoremVMatch
 import Architectures.RandomEdges.Depth
 import Architectures.RandomEdges.DepthCascProof
 import Architectures.RandomEdges.DepthCascStatement
@@ -137,6 +128,6 @@ import Architectures.Sweeps.DiamUnifiedStatement
 
 Umbrella of the `Architectures` library: strong 2-design and strong `k`-design corollaries for specific
 architectures (i.i.d. random edges of a graph, including all-to-all and star; expanders, the complete graph,
-random matchings, trees, brickwork, two- and `D`-dimensional grids, the hypercube). General `k = 2` results are in `Designs/K2/` (`BlockEquilibration`, `StrongDesign`), the
+random matchings, trees, brickwork, `D`-dimensional grids, the hypercube). General `k = 2` results are in `Designs/K2/` (`BlockEquilibration`, `StrongDesign`), the
 `k = 2 → k` lift in `Designs/Lift/` (`StrongKDesign`). Module names are `Architectures.<Architecture>.<...>`;
 namespaces are those of the library the file came from. -/

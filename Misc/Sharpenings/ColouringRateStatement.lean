@@ -15,7 +15,8 @@ block misses the colouring if none of its gates joins two sites of different col
 
 The two rates agree up to constants (`ColouringRateLe`, `CrossingRateLe`). The criterion in terms of `α` has a single
 `log (n/ε)` where the one in terms of `κ` has `log (n²/ε)`: for qubits `(10.5/α) log (61 n/ε) + 2` blocks against
-`(10/κ) log (27 n²/ε) + 2`. The proved comparison of the rates does not make either count the smaller one for every block.
+`(10/κ) log (27 n²/ε) + 2`. The proved comparison of the rates does not make either count the
+smaller one for every block.
 
 ## Main definitions
 

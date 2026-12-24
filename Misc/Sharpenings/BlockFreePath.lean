@@ -1,5 +1,9 @@
 import Misc.Sharpenings.BlockFreeCross
 import Misc.Sharpenings.BlockFreeBands
+import Misc.StrongDesign.DepthStatement
+import Misc.StrongDesign.Theorem3bPath
+import Misc.StrongDesign.Theorem3bRun
+import Misc.StrongDesign.Theorem3bTail
 
 /-!
 # The block-free pathwise argument

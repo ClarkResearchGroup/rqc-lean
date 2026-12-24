@@ -1,6 +1,8 @@
 import Misc.Sharpenings.WallStatement
 import StrongDesign.ProofMeasurable
-import StrongDesign.WallProof
+import Misc.StrongDesign.WallProof
+import Misc.StrongDesign.StrongAssembly
+import Misc.StrongDesign.WindowLists
 
 /-!
 # The wall profile: proofs

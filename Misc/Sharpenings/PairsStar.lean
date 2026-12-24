@@ -1,6 +1,7 @@
 import Architectures.TwoDesign
 import Misc.Sharpenings.RandomEdgeProfile
 import Misc.Sharpenings.PairsStarStatement
+import Misc.StrongDesign.RandomEdge.AnnealedLyap
 
 /-!
 # Random pairs, the star, and queries in the same direction

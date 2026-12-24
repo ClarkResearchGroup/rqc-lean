@@ -1,5 +1,6 @@
 import Misc.Architectures.Expander.RandomEdgeExp.Assembly
 import Misc.Architectures.RandomEdges.RandomEdgeGraphStatement
+import Misc.StrongKDesign.RandomEdge.Exp.IidK2W
 
 /-!
 # Strong `k`-designs from random edges of any connected graph: assembly

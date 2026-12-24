@@ -3,6 +3,8 @@ import Misc.Architectures.RandomEdges.MatchedConstArith
 import Misc.Architectures.RandomEdges.MatchedExpanderStatement
 import Misc.Architectures.RandomEdges.MatchedFree
 import StrongKDesign.Middle.PathGapPos
+import Misc.StrongDesign.RandomEdge.StrongStatement
+import Misc.StrongKDesign.RandomEdge.Exp.IidK2W
 
 /-!
 # Matched strong additive reduction on expanders and the complete graph: proofs
