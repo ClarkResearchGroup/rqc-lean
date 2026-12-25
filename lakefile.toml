@@ -1,5 +1,5 @@
 name = "rqc_lean"
-defaultTargets = ["RqcLean", "ExactEntropy", "EntropyRates", "Noisy", "PcgLean", "BrickworkGap", "BrauerLevels", "NewEigenvalues", "StrongDesign"]
+defaultTargets = ["RqcLean", "ExactEntropy", "EntropyRates", "Noisy", "PcgLean", "BrickworkGap", "BrauerLevels", "NewEigenvalues", "StrongDesign", "ApproxDesign"]
 
 # NOTE: ExactEntropy was developed against Lean 4.34.0-rc2 / Mathlib 403547f,
 # PcgLean against Mathlib v4.34.0. Unified here on the ExactEntropy pin; all five libraries
@@ -61,6 +61,12 @@ srcDir = "HigherMoment"
 # Note "Strong additive-error 2-designs" (SecondMoment/StrongDesign/note/strong_additive.md, depth_proofs.md).
 [[lean_lib]]
 name = "StrongDesign"
+srcDir = "SecondMoment"
+
+# Operational definitions of approximate designs, their equivalence with the usual ones, and the design theorems restated
+# with them (SecondMoment/ApproxDesign/{Statement, EquivalenceStatement, CircuitStatement}.lean).
+[[lean_lib]]
+name = "ApproxDesign"
 srcDir = "SecondMoment"
 
 # Side project, not on the main line of the repo: relative-error equilibration in connected blocks.

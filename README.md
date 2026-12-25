@@ -9,7 +9,7 @@ A few of the results were found by humans, but most came from Claude making subs
 # Noteworthy results
 Complete natural-language theorem statements are in [docs/theorems/](docs/theorems/), one document per section below (the 1D spectral gap has its own README). Here I gloss the results I find most interesting.
 ## 2-designs in arbitrary geometries
-Most architectures form a relative-error weak 2-design in depth O(log n). Measurable-error strong 2-design depths are controlled by lightcone size; generally nonlocal architectures need depth O(log n) and d-dimensional architectures need depth O(n^(1/d)). 
+We define approximate designs by what an experimenter can learn from black-box queries, and prove that this agrees with the usual definitions. Most architectures form a relative-error weak 2-design in depth O(log n). Strong 2-design depths are controlled by lightcone size; generally nonlocal architectures need depth O(log n) and d-dimensional architectures need depth O(n^(1/d)). 
 
 These results rest only on general properties of the architectures. We also have a number of tighter bounds for specific architectures of interest. 
 
