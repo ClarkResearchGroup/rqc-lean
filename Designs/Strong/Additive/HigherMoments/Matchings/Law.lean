@@ -170,11 +170,6 @@ theorem matchAvg_nonneg {F : List (Edge n) → ℝ} (h : ∀ l, 0 ≤ F l) : 0 �
   unfold matchAvg
   exact Finset.sum_nonneg fun σ _ => mul_nonneg (inv_nonneg.2 (card_matchIdx_pos).le) (h _)
 
-theorem abs_matchAvg_le (F : List (Edge n) → ℝ) : |matchAvg n T F| ≤ matchAvg n T fun l => |F l| := by
-  unfold matchAvg
-  refine (Finset.abs_sum_le_sum_abs _ _).trans_eq (Finset.sum_congr rfl fun σ _ => ?_)
-  rw [abs_mul, abs_of_nonneg (inv_nonneg.2 (card_matchIdx_pos).le)]
-
 /-- The first `a` and the last `b` layers are independent. -/
 theorem matchAvg_append (a b : ℕ) (F : List (Edge n) → ℝ) :
     matchAvg n (a + b) F = matchAvg n a fun l => matchAvg n b fun l' => F (l ++ l') := by

@@ -2,6 +2,7 @@ import Designs.Graphs.StaircaseStatement
 import Designs.TwoCopies.MeasurableError.Statement
 import Designs.Model.WindowsStatement
 import Misc.Designs.StrongKDesign.LadderStatement
+import Designs.TwoCopies.ConflictCounts.WallCostStatement
 
 /-!
 # Strong `k`-designs on arbitrary architectures: the rows of TEX Corollary 10, statements (superseded)
