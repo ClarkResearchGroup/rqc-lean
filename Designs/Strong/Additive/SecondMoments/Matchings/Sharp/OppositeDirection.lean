@@ -62,9 +62,9 @@ theorem matchAvg_siteGap_le (hq : 2 ≤ q) (hn : Even n) (hn1 : 1 ≤ n) (T : �
 
 /-- For even `n` one layer touches every site. -/
 theorem mean_untouched_matchingSchedule (hn : Even n) {T : ℕ} (hT : 1 ≤ T) :
-    (matchingSchedule n T).mean untouched = 0 := by
+    (matchingSchedule n T).mean untouchedInd = 0 := by
   refine sum_eq_zero fun σ _ => mul_eq_zero_of_right _ ?_
-  unfold untouched
+  unfold untouchedInd
   refine ite_eq_left fun x => ?_
   obtain ⟨e, he, h⟩ := exists_mem_matchLayer hn (σ ⟨0, hT⟩) x
   have hmem : e ∈ matchSched σ :=

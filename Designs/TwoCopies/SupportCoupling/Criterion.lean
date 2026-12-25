@@ -38,10 +38,10 @@ theorem suppKernel_get_ofFn (q : ℕ) {L : ℕ} (S : Fin L → Edge n) :
 
 open Classical in
 /-- `1` if some site is touched by no gate of `S`, and `0` otherwise. -/
-def untouched (S : List (Edge n)) : ℝ := if EveryTouched S.get then 0 else 1
+def untouchedInd (S : List (Edge n)) : ℝ := if EveryTouched S.get then 0 else 1
 
-theorem untouched_nonneg (S : List (Edge n)) : 0 ≤ untouched S := by
-  unfold untouched
+theorem untouchedInd_nonneg (S : List (Edge n)) : 0 ≤ untouchedInd S := by
+  unfold untouchedInd
   split_ifs <;> norm_num
 
 /-- The bound for one schedule, with weights that do not depend on the schedule. -/
@@ -49,7 +49,7 @@ theorem exists_weights_advantage_le [NeZero q] (hq : 2 ≤ q) (hn : 1 ≤ n) {Q�
     (hQ : Q₁.forward ≠ Q₂.forward) {α : Type} [Fintype α] [DecidableEq α] (x : Experiment n q α) :
     ∃ p : PString n q → ℝ, (∀ s, 0 ≤ p s) ∧ ∑ s, p s = 1 ∧ ∀ S : List (Edge n),
       advantage S.get Q₁ Q₂ x ≤ (∑ s, p s * (siteLag q (lastSched Q₂ S) (pickSite hn (supp s)) +
-        ∑ A, pihat q n A * siteLag q (lastSched Q₂ S) (pickSite hn A))) + untouched S := by
+        ∑ A, pihat q n A * siteLag q (lastSched Q₂ S) (pickSite hn A))) + untouchedInd S := by
   have hq1 : 1 ≤ q := le_trans (by norm_num) hq
   obtain ⟨p, hp0, hp1, hp⟩ := oppositeRows hq hn hQ α x
   refine ⟨p, hp0, hp1, fun S => ?_⟩
@@ -58,14 +58,14 @@ theorem exists_weights_advantage_le [NeZero q] (hq : 2 ≤ q) (hn : 1 ≤ n) {Q�
     mul_nonneg (hp0 s) (add_nonneg (siteLag_nonneg hq1 _ _)
       (sum_nonneg fun A _ => mul_nonneg (Graphical.pihat_nonneg hq hn A) (siteLag_nonneg hq1 _ _)))
   by_cases hS : EveryTouched S.get
-  · refine (hp _ S.get hS).trans (le_add_of_le_of_nonneg (sum_le_sum fun s _ => ?_) (untouched_nonneg S))
+  · refine (hp _ S.get hS).trans (le_add_of_le_of_nonneg (sum_le_sum fun s _ => ?_) (untouchedInd_nonneg S))
     split_ifs with hs
     · exact hnn s
     · refine mul_le_mul_of_nonneg_left ?_ (hp0 s)
       rw [tv_eq hq _ (everyTouched_schedFor hS Q₂) s hs, suppKernel_get_ofFn, ofFn_schedFor]
       exact tv_suppKernel_le_siteLag hq hn _ (nonempty_iff_ne_empty.2 fun h => hs ((supp_eq_empty_iff s).1 h))
-  · have h1 : untouched S = 1 := by
-      unfold untouched
+  · have h1 : untouchedInd S = 1 := by
+      unfold untouchedInd
       rw [ite_eq_right hS]
     have h2 : advantage S.get Q₁ Q₂ x ≤ 1 := by
       have h := integral_accept_circuit_mem Q₁ Q₂ x S.get
@@ -82,7 +82,7 @@ namespace RandomSchedule
 theorem advantage_opposite_le [NeZero q] (hq : 2 ≤ q) (hn : 1 ≤ n) (X : RandomSchedule n) {Q₁ Q₂ : Query}
     (hQ : Q₁.forward ≠ Q₂.forward) {d : ℝ} (hd : ∀ u, (X.orient Q₂).mean (fun S => siteLag q S u) ≤ d)
     {α : Type} [Fintype α] [DecidableEq α] (x : Experiment n q α) :
-    X.advantage Q₁ Q₂ x ≤ 2 * d + X.mean untouched := by
+    X.advantage Q₁ Q₂ x ≤ 2 * d + X.mean untouchedInd := by
   obtain ⟨p, hp0, hp1, hp⟩ := exists_weights_advantage_le hq hn hQ x
   refine (X.advantage_le_mean Q₁ Q₂ x).trans ((X.mean_mono hp).trans ?_)
   rw [mean_add, mean_sum]
@@ -107,7 +107,7 @@ with one forward and one backward query has advantage at most `2 d + P(some site
 theorem advantage_opposite_le_siteLag [NeZero q] (hq : 2 ≤ q) (hn : 1 ≤ n) (X : RandomSchedule n) {Q₁ Q₂ : Query}
     (hQ : Q₁.forward ≠ Q₂.forward) {d : ℝ} (hd : ∀ u, X.mean (fun S => siteLag q S u) ≤ d)
     (hd' : ∀ u, X.rev.mean (fun S => siteLag q S u) ≤ d) {α : Type} [Fintype α] [DecidableEq α]
-    (x : Experiment n q α) : X.advantage Q₁ Q₂ x ≤ 2 * d + X.mean untouched := by
+    (x : Experiment n q α) : X.advantage Q₁ Q₂ x ≤ 2 * d + X.mean untouchedInd := by
   refine X.advantage_opposite_le hq hn hQ (fun u => ?_) x
   cases Q₂
   · exact hd' u
@@ -119,7 +119,7 @@ theorem advantage_opposite_le_siteLag [NeZero q] (hq : 2 ≤ q) (hn : 1 ≤ n) (
 theorem advantage_opposite_le_siteGap [NeZero q] (hq : 2 ≤ q) (hn : 1 ≤ n) (X : RandomSchedule n) {Q₁ Q₂ : Query}
     (hQ : Q₁.forward ≠ Q₂.forward) {d : ℝ} (hd : ∀ u, X.mean (fun S => siteGap q S u) ≤ d)
     (hd' : ∀ u, X.rev.mean (fun S => siteGap q S u) ≤ d) {α : Type} [Fintype α] [DecidableEq α]
-    (x : Experiment n q α) : X.advantage Q₁ Q₂ x ≤ 2 * d + X.mean untouched :=
+    (x : Experiment n q α) : X.advantage Q₁ Q₂ x ≤ 2 * d + X.mean untouchedInd :=
   have hq1 : 1 ≤ q := le_trans (by norm_num) hq
   X.advantage_opposite_le_siteLag hq hn hQ
     (fun u => (X.mean_mono fun S => siteLag_le_siteGap hq1 S u).trans (hd u))
@@ -136,8 +136,8 @@ theorem advantage_opposite_le_of_touched [NeZero q] (hq : 2 ≤ q) (hn : 1 ≤ n
   have h := (RandomSchedule.fixed S).advantage_opposite_le hq hn hQ (d := d) (fun u => by
     rw [← RandomSchedule.mean_lastSched _ Q₂ fun S => siteLag q S u, RandomSchedule.mean_fixed]
     exact hd u) x
-  have h0 : untouched S = 0 := by
-    unfold untouched
+  have h0 : untouchedInd S = 0 := by
+    unfold untouchedInd
     rw [ite_eq_left hS]
   unfold RandomSchedule.advantage at h
   rw [RandomSchedule.mean_fixed, RandomSchedule.mean_fixed, h0, add_zero] at h
