@@ -1,5 +1,6 @@
-import Designs.Model.TwoQueries.WeightStatement
 import Designs.Model.SweepStatement
+import Designs.Model.TwoQueries.WeightStatement
+import Results.Constants
 
 /-!
 # Two-copy count above the degree threshold: statements
@@ -19,9 +20,6 @@ noncomputable section
 namespace StrongKDesign
 
 open StrongDesign
-
-/-- The exponent `α = log (q²) / log (Δ − 1)`. -/
-def pathAlpha (q Δ : ℕ) : ℝ := Real.log ((q : ℝ) ^ 2) / Real.log ((Δ : ℝ) - 1)
 
 /-- Every gate is on an edge of `G` and every edge of `G` fires. -/
 def EdgeSweep {n : ℕ} (G : SimpleGraph (Fin n)) (B : List (Edge n)) : Prop :=

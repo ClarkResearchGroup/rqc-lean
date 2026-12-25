@@ -1,8 +1,9 @@
-import Designs.Strong.Additive.SecondMoments.Sweeps.ProfileStatement
-import Designs.Strong.Additive.SecondMoments.Architectures
-import Designs.TwoCopies.ConflictCounts.BlockCriterionProof
 import Designs.Graphs.TiledSweeps
 import Designs.Operational.TwoQuery
+import Designs.Strong.Additive.SecondMoments.Architectures
+import Designs.Strong.Additive.SecondMoments.Sweeps.ProfileStatement
+import Designs.TwoCopies.ConflictCounts.BlockCriterionProof
+import Results.Strong.Additive.SecondMoments.Sweeps.AnyGraph
 
 /-!
 # Two copies on any connected graph: proofs from the edge boundaries

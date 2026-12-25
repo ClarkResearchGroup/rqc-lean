@@ -1,9 +1,10 @@
-import RqcLean.Matrix.HilbertSchmidt.ConditionalExpectation
-import Designs.Weak.Relative.HigherMoments.Sweeps.Statement
-import Designs.Model.ChoiStatement
 import Designs.KCopies.Averages.Circuit
+import Designs.Model.ChoiStatement
+import Designs.Model.LayeredSweepStatement
 import Designs.Operational.ChoiForms
+import Results.Definitions.Laws
 import RqcLean.Channel.PullTwirl
+import RqcLean.Matrix.HilbertSchmidt.ConditionalExpectation
 
 /-!
 # From an operator-norm bound to a relative bound for Choi matrices

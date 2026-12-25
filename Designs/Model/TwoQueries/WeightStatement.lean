@@ -1,4 +1,5 @@
 import Designs.Model.TwoQueries.WindowStatement
+import Results.ConstantsInternal
 
 /-!
 # One Lyapunov function for the voter model on every graph: statements (windows)
@@ -44,21 +45,9 @@ def defW (G : SimpleGraph (Fin n)) (lam : ℝ) (o : Fin n) (V : Finset (Fin n)) 
 /-- Weighted volume `Ω_o = ∑_z k_o(z)`. -/
 def volW (G : SimpleGraph (Fin n)) (lam : ℝ) (o : Fin n) : ℝ := ∑ z, kWt G lam o z
 
-/-- `γ = (q² − λ)/(q² + 1)`. -/
-def gamU (q : ℕ) (lam : ℝ) : ℝ := ((q : ℝ) ^ 2 - lam) / ((q : ℝ) ^ 2 + 1)
-
-/-- `m₀ = 2/γ`. -/
-def m0U (q : ℕ) (lam : ℝ) : ℝ := 2 / gamU q lam
-
-/-- `c = γ/(2 + γ)`. -/
-def cU (q : ℕ) (lam : ℝ) : ℝ := gamU q lam / (2 + gamU q lam)
-
 /-- The contraction rate of Theorem W, `ρ = c (m₀ + 1)/(4 λ Δ Ω² (m₀ + Ω))`. -/
 def rhoW (q : ℕ) (lam : ℝ) (Δ : ℕ) (Ω : ℝ) : ℝ :=
   cU q lam * (m0U q lam + 1) / (4 * lam * Δ * Ω ^ 2 * (m0U q lam + Ω))
-
-/-- The volume bound for maximum degree `Δ`: `Ω = 1 + Δ/(λ − Δ + 1)`. -/
-def omegaDeg (lam : ℝ) (Δ : ℕ) : ℝ := 1 + Δ / (lam - Δ + 1)
 
 /-- A block fires every edge of `G` at least once. -/
 def CoversG (G : SimpleGraph (Fin n)) (B : List (Edge n)) : Prop :=

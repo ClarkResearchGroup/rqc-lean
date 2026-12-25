@@ -1,5 +1,5 @@
-import Designs.ApproxDesign.LawStatement
-import Designs.Strong.Additive.HigherMoments.RandomEdges.Statement
+import Designs.Model.MinCutDefsStatement
+import Results.Definitions.Laws
 
 /-!
 # Matched reduction from a 2-design of error `θ/n`, with a constant factor: statement
@@ -14,7 +14,6 @@ every sector `p + p' ≤ 2` (`AFwdLe`; see `matchedLog_of_le_inv` in the proof f
 
 * `RandomEdgeMatchedErrDivN`: if `T₂` gates form a strong `θ/n`-approximate 2-design, `θ ≤ 1/4`, then every `T ≥ C T₂`
   gates form a strong `θ/n`-approximate `k`-design, with a constant `C` that depends on `q` and `k` only.
-* `RandomEdgeMatchedErrDivNConst`: the same with the explicit constant `25 · matchedLogCascC q k`.
 
 There is no condition on the degrees, the expansion or the edge connectivity of `G`, and no hypothesis on the path gap.
 -/
@@ -34,14 +33,6 @@ def RandomEdgeMatchedErrDivN : Prop :=
     ∀ (n : ℕ) (θ : ℝ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (T₂ T : ℕ),
       2 ≤ n → 0 < θ → θ ≤ 1 / 4 → G.Connected →
       IsStrongDesign (randomEdgeLaw q (reW G) T₂) 2 (θ / n) → C * (T₂ : ℝ) ≤ T →
-      IsStrongDesign (randomEdgeLaw q (reW G) T) k (θ / n)
-
-/-- `RandomEdgeMatchedErrDivN` with the explicit constant `25 · matchedLogCascC q k`. -/
-def RandomEdgeMatchedErrDivNConst : Prop :=
-  ∀ (q k : ℕ), 2 ≤ q → 2 ≤ k →
-    ∀ (n : ℕ) (θ : ℝ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (T₂ T : ℕ),
-      2 ≤ n → 0 < θ → θ ≤ 1 / 4 → G.Connected →
-      IsStrongDesign (randomEdgeLaw q (reW G) T₂) 2 (θ / n) → 25 * matchedLogCascC q k * (T₂ : ℝ) ≤ T →
       IsStrongDesign (randomEdgeLaw q (reW G) T) k (θ / n)
 
 end StrongKDesign

@@ -1,7 +1,8 @@
-import Designs.ApproxDesign.LawStatement
 import Designs.Model.GraphWeightStatement
 import Designs.Model.RandomEdgeStatement
 import Designs.Model.RelativeErrorStatement
+import Results.Definitions.Laws
+import Results.LowerBounds.RelativeError
 
 /-!
 # Relative error from random edges: lower bounds linear in the order `k`
@@ -28,8 +29,6 @@ random circuit is at most `C` times that of Haar in the completely positive orde
 * `RelIidOrderLower`: under the same conditions `(1 − c) ((k−1) log(16/15) − log C) ≤ c T`.
 * `RelIidDesignOrderLower`: the same with `C = 1 + ε` for a `k`-design with relative error `ε`
   (`ApproxDesign.IsRelativeDesign`).
-* `RelRandomEdgeOrderLower`: for uniformly random edges of a graph with `E` edges and `m` edges across `A`,
-  `(E − m) ((k−1) log(16/15) − log C) ≤ m T`, so `T` is at least of order `(E/m) k`.
 -/
 
 open Matrix
@@ -75,17 +74,6 @@ def RelIidDesignOrderLower : Prop :=
     A.Nonempty → A ≠ Finset.univ → (∀ e, 0 ≤ w e) → ∑ e, w e = 1 →
     IsRelativeDesign (randomEdgeLaw q w T) k ε →
       (1 - cutW w A) * (((k : ℝ) - 1) * Real.log (16 / 15) - Real.log (1 + ε)) ≤ cutW w A * T
-
-/-- The number of edges of `G` from `A` to its complement. -/
-def cutEdges {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (A : Finset (Fin n)) : ℕ :=
-  ((A ×ˢ Aᶜ).filter fun x => G.Adj x.1 x.2).card
-
-/-- **Uniformly random edges of a graph.** `G` has `E = reE G ≥ 1` edges, `m = cutEdges G A` of them across the
-nonempty proper set `A`, and `1 ≤ k ≤ q^n`. Then `(E − m) ((k−1) log(16/15) − log C) ≤ m T`. -/
-def RelRandomEdgeOrderLower : Prop :=
-  ∀ (n q k T : ℕ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (A : Finset (Fin n)) (C : ℝ), 2 ≤ q → 1 ≤ k →
-    k ≤ q ^ n → A.Nonempty → A ≠ Finset.univ → 1 ≤ reE G → SecRelUpper (iidLawW n q (reW G) T) k 0 C →
-      ((reE G : ℝ) - cutEdges G A) * (((k : ℝ) - 1) * Real.log (16 / 15) - Real.log C) ≤ cutEdges G A * T
 
 end StrongKDesign
 

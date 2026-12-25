@@ -1,14 +1,18 @@
-import Designs.Strong.Additive.HigherMoments.RandomEdges.GateCountStatement
-import Designs.Strong.Additive.HigherMoments.RandomEdges.GateCountTools
+import Designs.Model.MinCutDefsStatement
 import Designs.Operational.Graph
 import Designs.Strong.Additive.HigherMoments.RandomEdges.Cascade
 import Designs.Strong.Additive.HigherMoments.RandomEdges.Design
+import Designs.Strong.Additive.HigherMoments.RandomEdges.GateCountDefsStatement
+import Designs.Strong.Additive.HigherMoments.RandomEdges.GateCountTools
 import Designs.Strong.Additive.HigherMoments.RandomEdges.Middle
+import Results.Definitions.Laws
+import Results.Strong.Additive.HigherMoments.RandomEdges.Architectures
 
 /-!
 # Strong `k`-designs from random edges of a graph through the cascade lift: proofs
 
-Proofs of the five propositions of `GateCountStatement.lean`.
+Proofs of the propositions named below. They are stated in the files `AnyGraph.lean` and `Architectures.lean` of the same
+folder; the first of the two is `Results/Strong/Additive/HigherMoments/RandomEdges/AnyGraph.lean`.
 
 ## Main results
 
@@ -82,18 +86,12 @@ theorem depthCasc_core (hq : 2 ≤ q) (hk : 2 ≤ k) :
 
 /-! ## Edge expansion -/
 
-theorem randomEdgeCascC_pos (hq : 2 ≤ q) (hk : 2 ≤ k) : 0 < randomEdgeCascC q k := by
-  have hC := (depthCasc_core hq hk).1
-  have hs := one_le_exSeedC q
-  unfold randomEdgeCascC
-  exact mul_pos (mul_pos (by norm_num) (by linarith only [hs])) (by linarith only [hC])
-
 /-- **Strong `k`-designs from random edges of a graph with edge expansion at least `h`, through the cascade.** -/
 theorem randomEdgeExpansionConstCasc : RandomEdgeExpansionConstCasc := by
   intro q k hq hk n h ε G _ T hn hh hexp hε hε1 hT
   obtain ⟨hC, hcore⟩ := depthCasc_core hq hk
   have hs := one_le_exSeedC q
-  unfold randomEdgeCascC at hT
+  unfold middleC at hT
   set C := mlMidCK q k (((q : ℝ) - 1) ^ 2 / ((q : ℝ) ^ 2 + 1)) (maKCasc k)
   have hconn := me_connected hn hh hexp
   obtain ⟨c, hc⟩ := me_exists_minCut (G := G) hn
@@ -120,7 +118,9 @@ theorem randomEdgeExpansionConstCasc : RandomEdgeExpansionConstCasc := by
       (reE G : ℝ) / c * (Real.log n + Real.log (1 / min ε (1 / 4))) ≤
       5 * (exSeedC q + 1) * ((reE G : ℝ) / h * Real.log (n / ε)) := by
     linarith only [b3, b4]
+  have h34 : exSeedC q = 34 := rfl
   have := mul_le_mul_of_nonneg_left hsum (by linarith only [hC] : (0 : ℝ) ≤ 2 * (C + 1))
+  rw [h34] at this
   linarith only [this]
 
 /-! ## Corollaries -/
@@ -128,7 +128,7 @@ theorem randomEdgeExpansionConstCasc : RandomEdgeExpansionConstCasc := by
 /-- **Bounded degree and edge expansion, through the cascade.** -/
 theorem randomEdgeExpansionDegConstCasc : RandomEdgeExpansionDegConstCasc := by
   intro q k hq hk n d h ε G _ T hn hh hdeg hexp hε hε1 hT
-  have hC := randomEdgeCascC_pos hq hk
+  have hC : 0 < 350 * middleC q k := mul_pos (by norm_num) (middleC_pos hq hk)
   have H := randomEdgeExpansionConstCasc q k hq hk
   refine H n h ε G T hn hh hexp hε hε1 (le_trans (mul_le_mul_of_nonneg_left ?_ hC.le) hT)
   have hn1 : (1 : ℝ) ≤ n := by exact_mod_cast (by omega : 1 ≤ n)
@@ -146,14 +146,14 @@ theorem randomEdgeExpansionDegConstCasc : RandomEdgeExpansionDegConstCasc := by
 /-- **All-to-all random circuits, through the cascade.** -/
 theorem randomEdgeAllToAllConstCasc : RandomEdgeAllToAllConstCasc := by
   intro q k hq hk n ε T hn hε hε1 hT
-  have hC := randomEdgeCascC_pos hq hk
+  have hC : 0 < 350 * middleC q k := mul_pos (by norm_num) (middleC_pos hq hk)
   have H := randomEdgeExpansionDegConstCasc q k hq hk
   have hn0 : (0 : ℝ) < n := by exact_mod_cast (by omega : 0 < n)
   have hn1 : (1 : ℝ) ≤ n := by exact_mod_cast (by omega : 1 ≤ n)
   have hL : 0 ≤ Real.log (n / ε) := Real.log_nonneg (by rw [le_div_iff₀ hε]; linarith)
   rw [← ApproxDesign.randomEdgeLaw_reW_top hn]
   refine H n (n - 1) (n / 2) ε ⊤ T hn (by positivity) (me_maxDeg_top n) (me_expansion_top n) hε hε1 (le_trans ?_ hT)
-  rw [mul_assoc]
+  rw [show (700 : ℝ) * middleC q k * (n * Real.log (n / ε)) = 350 * middleC q k * (2 * (n * Real.log (n / ε))) by ring]
   refine mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right ?_ (by positivity)) hC.le
   rw [div_le_iff₀ (by positivity)]
   exact me_top_ratio hn
@@ -161,7 +161,7 @@ theorem randomEdgeAllToAllConstCasc : RandomEdgeAllToAllConstCasc := by
 /-- **Random edges of a star, through the cascade.** -/
 theorem randomEdgeStarConstCasc : RandomEdgeStarConstCasc := by
   intro q k hq hk n c ε T hn hε hε1 hT
-  have hC := randomEdgeCascC_pos hq hk
+  have hC : 0 < 350 * middleC q k := mul_pos (by norm_num) (middleC_pos hq hk)
   have H := randomEdgeExpansionConstCasc q k hq hk
   have hn1 : (1 : ℝ) ≤ n := by exact_mod_cast (by omega : 1 ≤ n)
   have hL : 0 ≤ Real.log (n / ε) := Real.log_nonneg (by rw [le_div_iff₀ hε]; linarith)
@@ -178,7 +178,7 @@ theorem randomEdgeDiamConstCasc : RandomEdgeDiamConstCasc := by
   obtain ⟨hC, hcore⟩ := depthCasc_core hq hk
   have hs := (mcS_facts hq).2
   have hs0 : 0 ≤ mcS q := by linarith
-  unfold randomEdgeDiamCascC at hT
+  unfold middleC at hT
   set C := mlMidCK q k (((q : ℝ) - 1) ^ 2 / ((q : ℝ) ^ 2 + 1)) (maKCasc k)
   obtain ⟨c, hc⟩ := me_exists_minCut (G := G) hn
   obtain ⟨hc1, -, -⟩ := hc.bounds hconn

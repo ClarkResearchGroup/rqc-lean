@@ -1,4 +1,5 @@
 import Designs.Strong.Additive.SecondMoments.Sweeps.DiamPathProof
+import Results.Constants
 
 /-!
 # The `D^α n^{1−α}` bound: consensus of the voter model

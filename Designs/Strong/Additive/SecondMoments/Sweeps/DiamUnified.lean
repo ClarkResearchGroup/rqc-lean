@@ -1,15 +1,19 @@
-import Designs.Strong.Additive.SecondMoments.Sweeps.DiamPath
-import Designs.Strong.Additive.SecondMoments.Sweeps.DiamProof
-import Designs.Strong.Additive.SecondMoments.Sweeps.DiamUnifiedStatement
-import Designs.Strong.Additive.SecondMoments.Architectures
-import Designs.TwoCopies.Criteria.CriteriaProof
-import Designs.TwoCopies.ConflictCounts.FixedSchedule
+import Designs.Model.LayeredSweepStatement
 import Designs.Operational.TwoQuery
+import Designs.Strong.Additive.SecondMoments.Architectures
+import Designs.Strong.Additive.SecondMoments.Sweeps.DiamPath
+import Designs.Strong.Additive.SecondMoments.Sweeps.DiamPathStatement
+import Designs.Strong.Additive.SecondMoments.Sweeps.DiamProof
+import Designs.TwoCopies.ConflictCounts.FixedSchedule
+import Designs.TwoCopies.Criteria.CriteriaProof
+import Results.Definitions.Laws
+import Results.Strong.Additive.SecondMoments.Sweeps.AnyGraph
 
 /-!
 # Repeated sweeps of a bounded-degree graph: proofs
 
-Proofs of `DiamUnifiedStatement.lean`, and of `DiameterSweeps` and `PathPowerK2` from them.
+Proofs of `Results/Strong/Additive/SecondMoments/Sweeps/AnyGraph.lean`, and of `DiameterSweeps` and `PathPowerK2` from
+them.
 
 Two queries in the same direction go through the connectivity criterion (`connectivityWindows`). A mixed pair goes
 through the influence criterion: `RandomSchedule.advantage_mixed_le_voter` needs only that the biased voter model from

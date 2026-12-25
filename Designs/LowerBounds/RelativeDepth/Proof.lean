@@ -1,8 +1,13 @@
+import Designs.LowerBounds.RelativeMixed.Proof
+import Designs.LowerBounds.RelativeMixed.Statement
+import Designs.Model.MatchingStatement
+import Designs.Model.PathGapStatement
+import Designs.Operational.Relative
 import Designs.Strong.Relative.BrickworkDesign
 import Designs.Strong.Relative.MatchingDesign
-import Designs.LowerBounds.RelativeDepth.Statement
-import Designs.LowerBounds.RelativeMixed.Proof
-import Designs.Operational.Relative
+import Results.Definitions.DesignVariants
+import Results.Definitions.Laws
+import Results.Definitions.ScheduleLaw
 
 /-!
 # The order of the strong relative-error depth of random matchings and of brickwork: proofs

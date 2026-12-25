@@ -1,12 +1,12 @@
-import Designs.ApproxDesign.LawStatement
-import Designs.Strong.Additive.HigherMoments.RandomEdges.GateCountStatement
+import Designs.Model.MinCutDefsStatement
 import Designs.Strong.Additive.HigherMoments.RandomEdges.GateCountDefsStatement
+import Results.Definitions.Laws
 
 /-!
 # Matched reduction on expanders through the cascade lift: statements
 
 This file imports only Mathlib (through the Statement files it imports) and is part of the audit surface. `mlMidCK` is
-defined in `Designs/Strong/Additive/HigherMoments/RandomEdges/Statement.lean` and `exSeedC` in
+defined in `Results/ConstantsInternal.lean` and `exSeedC` in
 `GateCountDefsStatement.lean`.
 
 ## The model

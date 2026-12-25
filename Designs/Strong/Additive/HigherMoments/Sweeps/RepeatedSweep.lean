@@ -1,12 +1,18 @@
+import Designs.Model.SweepStatement
 import Designs.Strong.Additive.HigherMoments.Sweeps.DesignPoly
+import Designs.Strong.Additive.SecondMoments.Sweeps.DiamPathStatement
+import Designs.Strong.Additive.SecondMoments.Sweeps.DiamStatement
 import Designs.Strong.Additive.SecondMoments.Sweeps.DiamUnified
-import Designs.Strong.Additive.HigherMoments.Sweeps.RepeatedSweepStatement
 import Designs.Strong.Additive.SecondMoments.Sweeps.Profile
+import Designs.Strong.Additive.SecondMoments.Sweeps.ProfileStatement
+import Results.Definitions.Laws
+import Results.Strong.Additive.HigherMoments.Sweeps.AnyGraph
 
 /-!
 # One fixed sweep repeated: strong `k`-designs
 
-Proofs of the statements of `RepeatedSweepStatement.lean`: the two-copy counts `profileK2`, `diameterSweeps` and
+Proofs of the statements of `Results/Strong/Additive/HigherMoments/Sweeps/AnyGraph.lean`: the two-copy counts
+`profileK2`, `diameterSweeps` and
 `pathPowerK2` are inserted into `SweepSharpDesignPoly`.
 
 ## Main results

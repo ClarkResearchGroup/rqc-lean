@@ -1,6 +1,7 @@
-import Designs.TwoCopies.VoterReduction.ConnectedBlocksBridge
 import Designs.TwoCopies.Criteria.ScheduleAverages
+import Designs.TwoCopies.VoterReduction.ConnectedBlocksBridge
 import Designs.Weak.Relative.SecondMoments.CriterionStatement
+import Results.Weak.Relative.SecondMoments
 
 /-!
 # A 2-design with bounded relative error needs blocks of large crossing rate

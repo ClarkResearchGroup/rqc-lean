@@ -1,8 +1,8 @@
-import Designs.Strong.Additive.HigherMoments.Criteria.SwapRouting
-import Designs.Strong.Additive.HigherMoments.Criteria.OneState
-import Designs.Constants.RoutedSweepStatement
-import Designs.Strong.Additive.HigherMoments.Criteria.Definitions
+import Designs.Constants.AnyGraphStatement
 import Designs.KCopies.Step1EntropyGrows.Production
+import Designs.Strong.Additive.HigherMoments.Criteria.Definitions
+import Designs.Strong.Additive.HigherMoments.Criteria.OneState
+import Designs.Strong.Additive.HigherMoments.Criteria.SwapRouting
 
 /-!
 # Per-window bounds for arbitrary `g`-sweeps with the routed comparison
@@ -13,7 +13,7 @@ The virtual pairs of a window are compared with its gates without the path gap: 
 of Eisert Lemma 4.2 (`Σ_e JS(ρ', E_e ρ') ≤ 2 g² (S(ρ') − S(ρ))`;
 `sum_qjs_gateSweep_le_vnEntropy` in `Designs/KCopies/Step1EntropyGrows/Production.lean`):
 `Σ_f D(ρ'‖E_f ρ') ≤ 2 · 33 · arbPsweep · (S(ρ') − S(ρ))`. The rest is as in `OneState.lean` with
-`a0 = arbA0R = 2 Kblk · 33 · Psweep` (`Designs/Constants/RoutedSweepStatement.lean`).
+`a0 = arbA0R = 2 Kblk · 33 · Psweep` (`Results/ConstantsInternal.lean`).
 
 ## Main results
 

@@ -1,11 +1,12 @@
 import Designs.Constants.AnyGraphStatement
-import Designs.Constants.PathFactorStatement
+import Mathlib.Analysis.SpecialFunctions.Log.Base
+import Mathlib.Data.Nat.Log
 
 /-!
 # Single-log `Q` sectors for random edges of any connected graph: constants
 
 This file imports only Mathlib (through the Statement files `Designs/Constants/AnyGraphStatement.lean` and
-`Designs/Constants/PathFactorStatement.lean`) and is part of the audit surface. It holds the constants of the
+`Results/ConstantsInternal.lean`) and is part of the audit surface. It holds the constants of the
 `Q`-sector bound `qsecLeW_single` (`Misc/Designs/Architectures/RandomEdges/RandomEdgeExp/SingleQSectorW.lean`) for gates on
 uniformly random edges of a connected graph with `E` edges on `n` sites: no degree or expansion condition, and a
 number of gates with one factor `log n`. The headline statements that use them are in
@@ -16,7 +17,7 @@ Section 9.
 `q` is the local dimension, `k` the moment order, `θ` the half-norm target and `Δ > 0` a lower bound on the path
 gap (`PathGapGe q k Δ`, `Designs/Model/PathGapStatement.lean`). All logarithms are natural unless a base is written.
 
-## Constants
+## Constants, here and in `Results/ConstantsInternal.lean`
 
 * Local comparison on a connected edge set (`Designs/KCopies/Step2GatesToRegion/RelativeEntropyForm.lean`):
   `lcC q k Δ M = (2 log 4 + 4 M k log q)/Δ + 4`, `lcE q k Δ b = 2 arbK4 · lcC q k Δ b` (shared twirl on `b` sites),
@@ -41,54 +42,7 @@ namespace StrongKDesign
 
 /-! ## Local comparison -/
 
-/-- The coefficient of Lemma 4.3 on at most `M` sites, `(2 log 4 + 4 M k log q)/Δ + 4`. -/
-def lcC (q k : ℕ) (Δ : ℝ) (M : ℕ) : ℝ := (2 * Real.log 4 + 4 * (M : ℝ) * (k : ℝ) * Real.log q) / Δ + 4
-
-/-- The constant of the local comparison for the shared twirl on `b` sites. -/
-def lcE (q k : ℕ) (Δ : ℝ) (b : ℕ) : ℝ := 2 * arbK4 q k Δ * lcC q k Δ b
-
-/-- The constant of the local comparison for the independent twirl; it does not depend on the size of the set. -/
-def lcF (q k : ℕ) (Δ : ℝ) : ℝ := 2 * pfGamma * lcE q k Δ (32 * pfW q k)
-
 /-! ## The single-log `Q`-sector constants -/
-
-/-- The ratio parameter of the one-gate inequality, `2^97 − 1`. -/
-def rsR : ℝ := 2 ^ 97 - 1
-
-/-- The entropy scale of the one-gate inequality, `128 k log q`. -/
-def rsB0 (q k : ℕ) : ℝ := 128 * k * Real.log q
-
-/-- Upper bound on the constant of the one-gate inequality. -/
-def rsCSk (q k : ℕ) : ℝ := 2 ^ 97 * (3 + 8 * k * Real.log q) + rsB0 q k * 36 * 66 * (131 / 65)
-
-/-- Upper bound on the coefficient of the static bound on blocks of at most `9 M + 1` sites. -/
-def rsC7k (q k M : ℕ) : ℝ := 6 * (k : ℝ) ^ 2 * (10 + 104 / 5 * k * ((9 * M + 1 : ℕ) : ℝ) * Real.log q)
-
-/-- Upper bound on the boundary values after the seed. -/
-def rsBk (q k : ℕ) : ℝ := (6 * k + 6 + 2 * rsR * k) * Real.log q + 2 + 296 * rsB0 q k
-
-/-- The threshold whose base-2 logarithm sets the block scale. -/
-def rsP1 (q k : ℕ) (Δ : ℝ) : ℝ := 13200 * (k : ℝ) ^ 3 * Real.log q * (rsCSk q k * lcF q k Δ * 2700000 * 600)
-
-/-- The block scale `M = max (32 pfW q k) ⌈log₂ rsP1⌉`. -/
-def rsM (q k : ℕ) (Δ : ℝ) : ℕ := max (32 * pfW q k) ⌈Real.logb 2 (rsP1 q k Δ)⌉₊
-
-/-- The constant of the static bound, `6 lcE` on `9 M + 1` sites. -/
-def rsAS (q k : ℕ) (Δ : ℝ) : ℝ := 6 * lcE q k Δ (9 * rsM q k Δ + 1)
-
-/-- The constant of the gluing over blocks, `e^{33/32} · 3 M`. -/
-def rsC0 (q k : ℕ) (Δ : ℝ) : ℝ := pfGamma * (3 * rsM q k Δ)
-
-/-- The inverse rate per gate, in units of the number of edges: `4 rsAS rsC0 + 40`. -/
-def rsMuInv (q k : ℕ) (Δ : ℝ) : ℝ := 4 * rsAS q k Δ * rsC0 q k Δ + 40
-
-/-- Upper bound on the initial value of the decaying quantity. -/
-def rsZ0 (n q k : ℕ) (Δ : ℝ) : ℝ :=
-  2 * rsC0 q k Δ * (n : ℝ) ^ 4 * (2 * rsAS q k Δ * k * Real.log q + 14 * rsC7k q k (rsM q k Δ) * rsBk q k)
-
-/-- The quantity whose base-`q` logarithm sets the cutoff `rsL`. -/
-def rsY (n q k : ℕ) (Δ θ : ℝ) : ℝ :=
-  80 * rsC0 q k Δ * rsC7k q k (rsM q k Δ) * (n : ℝ) ^ 4 * rsMuInv q k Δ * rsBk q k / midTmin k θ
 
 /-- The cutoff `2 max ⌈log_q rsY⌉ (5 M + 1)`; the single-log bound needs `rsL ≤ n`. -/
 def rsL (n q k : ℕ) (Δ θ : ℝ) : ℕ := 2 * max ⌈Real.logb q (rsY n q k Δ θ)⌉₊ (5 * rsM q k Δ + 1)

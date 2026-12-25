@@ -3,13 +3,10 @@ import Designs.LowerBounds.AdditiveInK.Proof
 import Designs.LowerBounds.AdditiveInK.Statement
 import Designs.LowerBounds.GateCount.Proof
 import Designs.LowerBounds.GateCount.Sign
-import Designs.LowerBounds.GateCount.Statement
 import Designs.LowerBounds.NestedCuts.Proof
 import Designs.LowerBounds.NestedCuts.Statement
 import Designs.LowerBounds.RandomEdge.Proof
-import Designs.LowerBounds.RandomEdge.Statement
 import Designs.LowerBounds.RelativeDepth.Proof
-import Designs.LowerBounds.RelativeDepth.Statement
 import Designs.LowerBounds.RelativeInK.Haar
 import Designs.LowerBounds.RelativeInK.Proof
 import Designs.LowerBounds.RelativeInK.Statement

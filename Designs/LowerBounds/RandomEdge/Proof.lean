@@ -1,13 +1,19 @@
-import Designs.LowerBounds.RandomEdge.Statement
-import Designs.Strong.Additive.HigherMoments.RandomEdges.GateCountTools
-import Designs.Operational.Graph
+import Designs.CutBounds.LightCone
+import Designs.CutBounds.ManyCuts
 import Designs.CutBounds.OneCut
 import Designs.CutBounds.UntouchedSites
-import Designs.CutBounds.LightCone
-import Designs.Model.RandomEdgeErrors
-import Designs.CutBounds.ManyCuts
-import Designs.Strong.Additive.HigherMoments.Criteria.WitnessWeight
+import Designs.Graphs.ExpansionStatement
 import Designs.KCopies.Step6DefectShrinks.Scaled
+import Designs.Model.GraphWeightStatement
+import Designs.Model.RandomEdgeErrors
+import Designs.Model.RandomEdgeStatement
+import Designs.Operational.Graph
+import Designs.Strong.Additive.HigherMoments.Criteria.WitnessWeight
+import Designs.Strong.Additive.HigherMoments.RandomEdges.GateCountDefsStatement
+import Designs.Strong.Additive.HigherMoments.RandomEdges.GateCountTools
+import Results.Definitions.DesignVariants
+import Results.Definitions.Laws
+import Results.LowerBounds.Geometry
 
 /-!
 # Lower bounds on the number of gates for circuits on random edges of a graph: proofs

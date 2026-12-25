@@ -4,7 +4,7 @@ import Designs.Operational.Strong
 /-!
 # Two copies with a predetermined schedule: strong 2-error and `(1,1)` error together
 
-`ChosenSchedule` is `TwoDesignChosen` (`Designs/Strong/Additive/SecondMoments/Sweeps/Chosen/Statement.lean`) with the
+`ChosenSchedule` is `TwoDesignChosen` (`Results/Strong/Additive/SecondMoments/Sweeps/AnyGraph.lean`) with the
 additional conclusion `MErrLe S z`, the bound on the `(1,1)` error of the circuit and of its inverse. That bound follows
 from the strong 2-error (`mErrLe_of_sErrLe_two`, `Designs/Operational/TwoQuery.lean`), so the main line states only
 `TwoDesignChosen`.

@@ -1,5 +1,6 @@
-import Mathlib.Analysis.Complex.ExponentialBounds
 import Designs.Constants.BasicStatement
+import Mathlib.Analysis.Complex.ExponentialBounds
+import Results.ConstantsInternal
 
 /-!
 # Constants of the middle theorem: tile length, block coefficient, targets

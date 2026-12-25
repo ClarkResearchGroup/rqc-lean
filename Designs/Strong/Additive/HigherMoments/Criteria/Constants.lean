@@ -1,6 +1,7 @@
 import Designs.Model.MiddleWinStatement
 import Designs.Strong.Additive.HigherMoments.Criteria.RouteConstants
 import Designs.Strong.Additive.HigherMoments.Criteria.WitnessLength
+import Results.Constants
 
 /-!
 # Constants of the middle theorem with pinched levels

@@ -1,5 +1,6 @@
+import Designs.Model.MinCutDefsStatement
 import Designs.Strong.Additive.HigherMoments.RandomEdges.NoGlobalPair
-import Designs.Strong.Additive.HigherMoments.RandomEdges.Statement
+import Results.Definitions.Laws
 
 /-!
 # The matched middle for random edges at a general target accuracy

@@ -19,10 +19,7 @@ relative-error counterpart of the connectivity criterion (`ConnectivityTheorem` 
 
 ## Main statements
 
-* `RelativeCriterion`: enough independent blocks of crossing rate at least `κ` form a 2-design with relative error `ε`.
 * `RelativeCriterionQubit`: for qubits `(10/κ) log (27 n²/ε) + 2` blocks suffice.
-* `RelativeConverse`: if `R` independent copies of `B` satisfy the upper bound with error `1/4`, then
-  `R ≥ 1/(8 crossingRate B)`.
 * `CrossingRateConnected`, `CrossingRateEdge`, `CrossingRateThinned`: the crossing rate is `1` for a block that always
   connects all sites, at least `c/2` for one random edge whose cuts have weight at least `c`, and at least `p` for a
   connected list whose gates are present independently with probability `p`.
@@ -83,30 +80,12 @@ def RandomSchedule.MomentGe (q : ℕ) (X : RandomSchedule n) (a : ℝ) : Prop :=
 /-! ## Statements -/
 
 open Classical in
-/-- **Relative-error criterion.** If `R` of the independent blocks of `Bs` have crossing rate at least `κ`, and
-`κ R ≥ log (2 n μ²/ε) + ((q+1)/(q-1))² log (5.4 q² n²/((q-1)² ε)) + 2 κ` with `μ = q²(q²+1)/2 - 1`, then the circuit is
-a 2-design with relative error `ε`. The other blocks are arbitrary. -/
-def RelativeCriterion : Prop :=
-  ∀ (n q : ℕ) [NeZero q], 2 ≤ q → 2 ≤ n → ∀ (κ ε : ℝ) (Bs : List (RandomSchedule n)) (R : ℕ),
-    0 < κ → 0 < ε → ε ≤ 1 → R ≤ countBlocks (fun B => κ ≤ B.crossingRate) Bs →
-    1 / κ * Real.log (2 * n * ((q : ℝ) ^ 2 * ((q : ℝ) ^ 2 + 1) / 2 - 1) ^ 2 / ε) +
-      1 / κ * (((q : ℝ) + 1) / ((q : ℝ) - 1)) ^ 2 *
-        Real.log (5.4 * (q : ℝ) ^ 2 * (n : ℝ) ^ 2 / (((q : ℝ) - 1) ^ 2 * ε)) + 2 ≤ R →
-    (RandomSchedule.concat Bs).MomentGe q (1 - ε) ∧ (RandomSchedule.concat Bs).MomentLe q (1 + ε)
-
-open Classical in
 /-- The criterion for qubits. -/
 def RelativeCriterionQubit : Prop :=
   ∀ (n : ℕ), 2 ≤ n → ∀ (κ ε : ℝ) (Bs : List (RandomSchedule n)) (R : ℕ),
     0 < κ → 0 < ε → ε ≤ 1 → R ≤ countBlocks (fun B => κ ≤ B.crossingRate) Bs →
     10 / κ * Real.log (27 * (n : ℝ) ^ 2 / ε) + 2 ≤ R →
     (RandomSchedule.concat Bs).MomentGe 2 (1 - ε) ∧ (RandomSchedule.concat Bs).MomentLe 2 (1 + ε)
-
-/-- **Converse.** If `R` independent copies of `B` satisfy the upper bound with error `1/4`, then
-`R ≥ 1/(8 crossingRate B)`. -/
-def RelativeConverse : Prop :=
-  ∀ (n q : ℕ) [NeZero q], 2 ≤ q → 2 ≤ n → ∀ (B : RandomSchedule n) (R : ℕ),
-    (RandomSchedule.concat (List.replicate R B)).MomentLe q (5 / 4) → 1 / 8 ≤ R * B.crossingRate
 
 /-! ## Crossing rates -/
 

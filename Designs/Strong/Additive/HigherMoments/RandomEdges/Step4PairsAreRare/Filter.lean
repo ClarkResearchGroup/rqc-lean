@@ -1,8 +1,8 @@
-import Designs.Strong.Additive.HigherMoments.RandomEdges.Law.ConstantsStatement
-import RqcLean.Entropy.Pinching.PatternDamage
+import Designs.Model.MinCutStatement
 import Designs.Strong.Additive.HigherMoments.RandomEdges.Step4PairsAreRare.PatternLaw
-import RqcLean.Matrix.Functions.OperatorJensen
 import RqcLean.Channel.EffectDistance
+import RqcLean.Entropy.Pinching.PatternDamage
+import RqcLean.Matrix.Functions.OperatorJensen
 
 /-!
 # A nearby state with small Bell weight on every region and for every label

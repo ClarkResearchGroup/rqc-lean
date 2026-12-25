@@ -1,14 +1,14 @@
-import Designs.ApproxDesign.LawStatement
 import Designs.ApproxDesign.MomentOrder
-import Designs.ApproxDesign.ScheduleLawStatement
 import Designs.ApproxDesign.StrongMono
-import Designs.ApproxDesign.VariantStatement
-import Designs.Operational.Strong
 import Designs.Model.RandomEdgeErrors
 import Designs.Model.RandomSchedule
 import Designs.Operational.RelativeForms
+import Designs.Operational.Strong
 import Designs.Strong.Relative.Adaptive
 import Designs.Strong.Relative.Contraction
+import Results.Definitions.DesignVariants
+import Results.Definitions.Laws
+import Results.Definitions.ScheduleLaw
 
 /-!
 # Relative error: the operational definitions and the order of the Choi matrices

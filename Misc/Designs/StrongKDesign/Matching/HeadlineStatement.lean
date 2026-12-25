@@ -1,6 +1,7 @@
-import Designs.ApproxDesign.LawStatement
-import Designs.ApproxDesign.ScheduleLawStatement
-import Designs.Strong.Additive.HigherMoments.Matchings.Statement
+import Designs.Model.ErrorStatement
+import Designs.Model.MatchingStatement
+import Results.Definitions.Laws
+import Results.Definitions.ScheduleLaw
 
 /-!
 # Strong `k`-designs from independent random matchings, constant depending on `k`: statement
@@ -11,7 +12,7 @@ The proof is in
 
 * `MatchingDesignGap`: `MatchingDesign` with a constant `C` that may depend on `k`.
 
-Superseded: it follows from `MatchingDesign` (`Designs/Strong/Additive/HigherMoments/Matchings/Statement.lean`),
+Superseded: it follows from `MatchingDesign` (`Results/Strong/Additive/HigherMoments/Matchings.lean`),
 where the constant does not depend on `k`.
 -/
 

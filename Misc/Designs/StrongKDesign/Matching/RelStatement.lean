@@ -1,4 +1,6 @@
-import Designs.Strong.Relative.MatchingStatement
+import Designs.Model.MatchingStatement
+import Results.Definitions.DesignVariants
+import Results.Definitions.ScheduleLaw
 import Misc.Designs.StrongKDesign.StrongRelStatement
 
 /-!
@@ -10,7 +12,7 @@ This file imports only Mathlib (through the Statement files it imports). The pro
 * `MatchingRelDesignAdaptive`: after the number of layers of `MatchingRelDesign`, every outcome of every adaptive experiment
   with at most `k` queries `U, Uᵀ, U†, Ū` has a probability within a factor `1 ± ε` of its Haar value.
 
-Superseded: `MatchingRelDesign` (`Designs/Strong/Relative/MatchingStatement.lean`) says the same with the definition
+Superseded: `MatchingRelDesign` (`Results/Strong/Relative.lean`) says the same with the definition
 `ApproxDesign.IsStrongRelativeDesign`.
 -/
 
@@ -24,7 +26,8 @@ open StrongDesign
 its Haar value. -/
 def MatchingRelDesignAdaptive : Prop :=
   ∀ (q k n : ℕ) (ε : ℝ), 2 ≤ q → 2 ≤ n → 0 < ε →
-    ∀ T : ℕ, (2 * n * k * Real.log q + Real.log (1 / ε)) / matchRate q ≤ T → StrongRelProbLe (matchLaw n q T) k ε
+    ∀ T : ℕ, (2 * n * k * Real.log q + Real.log (1 / ε)) / Real.log (2 * ((q : ℝ) ^ 2 + 1) / ((q : ℝ) + 1) ^ 2) ≤ T →
+      StrongRelProbLe (matchLaw n q T) k ε
 
 end StrongKDesign
 

@@ -1,6 +1,7 @@
 import Designs.Constants.AnyGraph
-import Designs.Constants.PairDefectStatement
 import Designs.Constants.GateStep
+import Designs.Constants.PairDefectStatement
+import Results.ConstantsInternal
 
 /-!
 # Numbers in the bounds for the pair defect

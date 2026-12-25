@@ -1,10 +1,11 @@
-import Designs.Strong.Additive.HigherMoments.RandomEdges.Law.CountUpper
 import Designs.CutBounds.LightCone
-import Designs.Model.RandomEdgeErrors
 import Designs.CutBounds.OneCut
-import Designs.Strong.Additive.HigherMoments.RandomEdges.Law.Submultiplicative
-import Designs.Strong.Additive.HigherMoments.RandomEdges.Law.CountDefs
+import Designs.Model.RandomEdgeErrors
 import Designs.Strong.Additive.HigherMoments.Criteria.WitnessWeight
+import Designs.Strong.Additive.HigherMoments.RandomEdges.Law.CountDefs
+import Designs.Strong.Additive.HigherMoments.RandomEdges.Law.CountUpper
+import Designs.Strong.Additive.HigherMoments.RandomEdges.Law.Submultiplicative
+import Results.Constants
 
 /-!
 # Random edges: the bounded-degree seed, the diameter, and small cases of the 2-design count

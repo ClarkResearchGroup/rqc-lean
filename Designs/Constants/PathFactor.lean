@@ -1,10 +1,12 @@
 import Mathlib.Analysis.Complex.ExponentialBounds
-import Designs.Constants.PathFactorStatement
+import Mathlib.Analysis.SpecialFunctions.Log.Base
+import Mathlib.Data.Nat.Log
+import Results.ConstantsInternal
 
 /-!
 # The constants of the entropy factorization along a path
 
-`pfW` and `pfGamma = e^{33/32}` are defined in the Statement file `Designs/Constants/PathFactorStatement.lean`. The
+`pfW` and `pfGamma = e^{33/32}` are defined in the Statement file `Results/ConstantsInternal.lean`. The
 theorem that uses these constants is in `Designs/KCopies/Step3RegionsToAll/Bisection.lean`.
 
 ## Main definitions

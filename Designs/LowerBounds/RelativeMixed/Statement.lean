@@ -1,6 +1,7 @@
-import Designs.Model.RandomScheduleStatement
 import Designs.Model.RandomEdgeStatement
+import Designs.Model.RandomScheduleStatement
 import Designs.Model.RelativeErrorStatement
+import Results.LowerBounds.RelativeError
 
 /-!
 # Relative error with one forward and one conjugate query forces order `n` gates across every cut: statements
@@ -26,10 +27,6 @@ gates), and `randLaw q X` is the law of its circuit with independent Haar gates.
 ## Main statements
 
 * `MixedCutBound`: `𝔼_X (Q+1)^(−cutGates A) ≤ C (Q^|A| − 1)/(Q^n − 1)` for every nonempty proper `A`.
-* `MixedFixedBound`: a fixed circuit has at least `((n−1) log Q − log C)/log(Q+1)` gates at every site, hence at least
-  `n/2` times this number of gates.
-* `MixedRandomBound`: for every random schedule the same bound holds for the expected number of gates at each site, and
-  `n/2` times it bounds the expected number of gates.
 * `MixedIidBound`: for `T` independent edges with law `w` and a cut `A` of least weight `c`,
   `n log q − log C ≤ 3 c T` when `n ≥ 3`.
 -/
@@ -50,13 +47,6 @@ variable {n : ℕ}
 /-- The number of gates of the list `S` with exactly one end in `A`. -/
 def cutGates (A : Finset (Fin n)) (S : List (Edge n)) : ℕ := S.countP fun e => decide (¬(e.1.1 ∈ A ↔ e.1.2 ∈ A))
 
-/-- The number of gates of the list `S` that act on the site `v`. -/
-def siteGates (v : Fin n) (S : List (Edge n)) : ℕ := S.countP fun e => decide (e.1.1 = v ∨ e.1.2 = v)
-
-/-- The number of gates per site that the bounds require: `((n−1) log q² − log C)/log(q²+1)`. -/
-def mixedGateBound (n q : ℕ) (C : ℝ) : ℝ :=
-  (((n : ℝ) - 1) * Real.log ((q : ℝ) ^ 2) - Real.log C) / Real.log ((q : ℝ) ^ 2 + 1)
-
 /-- The weight of the cut `A` for the edge weights `w`: the total weight of the pairs with exactly one end in `A`. -/
 def edgeCutWeight (w : Edge n → ℝ) (A : Finset (Fin n)) : ℝ :=
   ∑ e : Edge n, if (e.1.1 ∈ A ↔ e.1.2 ∈ A) then 0 else w e
@@ -71,19 +61,6 @@ def MixedCutBound : Prop :=
     ∀ A : Finset (Fin n), A.Nonempty → A ≠ Finset.univ →
       X.mean (fun S => ((((q : ℝ) ^ 2 + 1) ^ cutGates A S))⁻¹) ≤
         C * ((((q : ℝ) ^ 2) ^ A.card - 1) / (((q : ℝ) ^ 2) ^ n - 1))
-
-/-- **Fixed circuits.** Every site carries at least `((n−1) log q² − log C)/log(q²+1)` gates, and the circuit has at
-least `n/2` times this number of gates. -/
-def MixedFixedBound : Prop :=
-  ∀ (n q L : ℕ), 2 ≤ q → 2 ≤ n → ∀ (S : Fin L → Edge n) (C : ℝ), SecRelUpper (lawAvg (q := q) S) 1 1 C →
-    (∀ v : Fin n, mixedGateBound n q C ≤ siteGates v (List.ofFn S)) ∧ (n : ℝ) / 2 * mixedGateBound n q C ≤ L
-
-/-- **Random circuits.** The expected number of gates at every site is at least
-`((n−1) log q² − log C)/log(q²+1)`, and the expected number of gates is at least `n/2` times this. -/
-def MixedRandomBound : Prop :=
-  ∀ (n q : ℕ), 2 ≤ q → 2 ≤ n → ∀ (X : RandomSchedule n) (C : ℝ), SecRelUpper (randLaw q X) 1 1 C →
-    (∀ v : Fin n, mixedGateBound n q C ≤ X.mean fun S => (siteGates v S : ℝ)) ∧
-      (n : ℝ) / 2 * mixedGateBound n q C ≤ X.mean fun S => (S.length : ℝ)
 
 /-- **Independent random edges.** `w` is a probability vector on ordered pairs of distinct sites and `A` a nonempty
 proper set of least cut weight `c`. If `T` independent edges drawn from `w` satisfy the hypothesis with constant `C`

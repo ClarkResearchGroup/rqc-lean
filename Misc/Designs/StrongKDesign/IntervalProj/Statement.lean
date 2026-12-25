@@ -1,5 +1,7 @@
-import Designs.Weak.Relative.HigherMoments.Sweeps.Statement
 import Designs.Model.ChoiStatement
+import Designs.Model.LayeredSweepStatement
+import Results.Definitions.Laws
+import Results.Weak.Relative.HigherMoments
 
 /-!
 # Weak designs in relative error from a fixed sweep, constant depending on `k`: statement
@@ -13,7 +15,7 @@ The proof is in
   (`Designs/Model/RelativeErrorStatement.lean`) instead.
 * `WeakRelSweepGap`: `WeakRelSweep` with a constant `C` that may depend on `k`.
 
-Superseded: it follows from `WeakRelSweep` (`Designs/Weak/Relative/HigherMoments/Sweeps/Statement.lean`),
+Superseded: it follows from `WeakRelSweep` (`Results/Weak/Relative/HigherMoments.lean`),
 where the constant does not depend on `k`.
 -/
 

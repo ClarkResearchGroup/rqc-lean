@@ -1,9 +1,9 @@
-import Designs.ApproxDesign.LawStatement
-import Designs.Model.WindowsStatement
-import Designs.Model.GraphWindowStatement
-import Mathlib.Basic.Real.Basic
-import Designs.Model.PathGapStatement
 import Designs.Constants.PairDefectStatement
+import Designs.Model.GraphWindowStatement
+import Designs.Model.PathGapStatement
+import Designs.Model.WindowsStatement
+import Mathlib.Basic.Real.Basic
+import Results.Definitions.Laws
 
 /-!
 # Consecutive sweeps of any connected graph: definitions
@@ -21,7 +21,7 @@ The sweep parameter `g` bounds the number of gates that share a site with a give
 ## The input for `k = 2`
 
 * `K2Tiled n q Pw R₂`: `R ≥ R₂ ε'` consecutive sweeps of the class `Pw`, with no other gates, are a strong
-  `ε'`-approximate 2-design (`ApproxDesign.IsStrongDesign`, `Designs/ApproxDesign/Statement.lean`).
+  `ε'`-approximate 2-design (`ApproxDesign.IsStrongDesign`, `Results/Definitions/Designs.lean`).
 
 ## Constants
 

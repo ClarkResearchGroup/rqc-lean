@@ -1,11 +1,13 @@
-import Designs.Strong.Additive.SecondMoments.Trees.Hit.Cert
-import Designs.Strong.Additive.SecondMoments.Trees.Hit.Hitting
-import Designs.Strong.Additive.SecondMoments.Trees.ModerateStatement
-import Designs.Strong.Additive.SecondMoments.Trees.Scales.Big
-import Designs.Strong.Additive.SecondMoments.RandomEdges.HittingBound
+import Designs.Graphs.CompleteTreeStatement
 import Designs.Operational.Strong
 import Designs.Operational.TwoQuery
+import Designs.Strong.Additive.SecondMoments.RandomEdges.HittingBound
+import Designs.Strong.Additive.SecondMoments.Trees.Hit.Cert
+import Designs.Strong.Additive.SecondMoments.Trees.Hit.Hitting
 import Designs.Strong.Additive.SecondMoments.Trees.Local.PoissonFixed
+import Designs.Strong.Additive.SecondMoments.Trees.Scales.Big
+import Results.Definitions.Laws
+import Results.Strong.Additive.SecondMoments.Trees
 
 /-!
 # Strong 2-designs from random edges of complete trees of moderate degree

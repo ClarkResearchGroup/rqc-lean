@@ -19,8 +19,6 @@ definitions only. The additive weak-design statements with explicit constants (`
   has cut weight at least `c`, where the cut weight is the total weight of the ordered pairs with exactly one
   endpoint in `A` (both orientations counted). This is the normalization of the k = 2 `IsCutBound`
   (`Misc/Designs/BlockEquilibration/RandomEdgeStatement.lean`), stated on `Edge n` instead of `Gate n`.
-* `randEdgeCpath q k Δ`, `randTreeC q k Δ = 3 arbK4 q k Δ · randEdgeCpath q k Δ`: closed-form constants of the static
-  inequality for a spanning tree.
 -/
 
 noncomputable section
@@ -41,14 +39,5 @@ def IsCutBoundE {n : ℕ} (w : Edge n → ℝ) (c : ℝ) : Prop :=
   (∀ e, 0 ≤ w e) ∧ ∑ e, w e = 1 ∧ 0 ≤ c ∧
     ∀ A : Finset (Fin n), A.Nonempty → A ≠ Finset.univ →
       c ≤ ∑ e : Edge n, if (e.1.1 ∈ A ↔ e.1.2 ∈ A) then 0 else w e
-
-/-- The path-factorization constant `C_path = K_leaf · e^{33/32}`, with `w₀ = max 5 ⌈log_q (896 k²)⌉` and
-`K_leaf = (32 k (8 w₀) log q + 8) / Δ + 4`. -/
-def randEdgeCpath (q k : ℕ) (Δ : ℝ) : ℝ :=
-  ((32 * (k : ℝ) * ((8 * max 5 (Nat.clog q (896 * k ^ 2)) : ℕ) : ℝ) * Real.log q + 8) / Δ + 4) *
-    Real.exp (33 / 32)
-
-/-- The constant of the static inequality for a spanning tree: `3 arbK4 q k Δ · C_path`. -/
-def randTreeC (q k : ℕ) (Δ : ℝ) : ℝ := 3 * arbK4 q k Δ * randEdgeCpath q k Δ
 
 end StrongKDesign

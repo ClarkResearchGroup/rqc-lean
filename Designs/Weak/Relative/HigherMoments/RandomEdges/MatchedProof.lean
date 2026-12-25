@@ -1,16 +1,19 @@
+import Designs.CutBounds.CutFacts
+import Designs.KCopies.Averages.TwoSites
+import Designs.Model.GraphWeightStatement
+import Designs.Model.RandomEdgeStatement
 import Designs.Operational.Graph
 import Designs.Operational.Relative
-import Designs.Strong.Additive.HigherMoments.RandomEdges.LogLog.Links
-import Designs.KCopies.Averages.TwoSites
-import Designs.Weak.Relative.HigherMoments.RandomEdges.CutLevels
 import Designs.Operational.RelativeForms
-import Designs.Weak.Relative.HigherMoments.RandomEdges.MatchedStatement
-import Designs.CutBounds.CutFacts
+import Designs.Strong.Additive.HigherMoments.RandomEdges.LogLog.Links
+import Designs.Weak.Relative.HigherMoments.RandomEdges.CutLevels
+import Results.Definitions.DesignVariants
+import Results.Definitions.Laws
 
 /-!
 # Matched weak reduction from `k` to `2` with relative error: proofs
 
-This file proves the statements of `Designs/Weak/Relative/HigherMoments/RandomEdges/MatchedStatement.lean`.
+This file proves the statements of `Results/Weak/Relative/HigherMoments.lean`.
 
 ## Main results
 

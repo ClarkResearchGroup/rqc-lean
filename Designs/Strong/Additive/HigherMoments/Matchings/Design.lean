@@ -1,9 +1,13 @@
-import Designs.Strong.Additive.SecondMoments.Matchings.SeedLaw
-import Designs.Strong.Additive.HigherMoments.Matchings.Statement
-import Designs.Strong.Additive.HigherMoments.Matchings.Middle
-import Designs.Strong.Additive.HigherMoments.Matchings.LawSpace
 import Designs.KCopies.TwoHalves.Proof
+import Designs.Model.ErrorStatement
+import Designs.Model.MatchingStatement
 import Designs.Operational.Strong
+import Designs.Strong.Additive.HigherMoments.Matchings.LawSpace
+import Designs.Strong.Additive.HigherMoments.Matchings.Middle
+import Designs.Strong.Additive.SecondMoments.Matchings.SeedLaw
+import Results.Definitions.Laws
+import Results.Definitions.ScheduleLaw
+import Results.Strong.Additive.HigherMoments.Matchings
 
 /-!
 # Strong `k`-designs from independent random matchings

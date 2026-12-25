@@ -1,12 +1,12 @@
-import Designs.ApproxDesign.LawStatement
-import Designs.ApproxDesign.ScheduleLawStatement
-import Designs.ApproxDesign.VariantStatement
-import Designs.Model.RandomScheduleStatement
-import Designs.Model.RandomEdgeStatement
 import Designs.Model.GraphWeightStatement
 import Designs.Model.MatchingStatement
-import Designs.Model.WeakStatement
+import Designs.Model.RandomEdgeStatement
+import Designs.Model.RandomScheduleStatement
 import Designs.Model.TwoQueries.LightConeStatement
+import Designs.Model.WeakStatement
+import Results.Definitions.DesignVariants
+import Results.Definitions.Laws
+import Results.Definitions.ScheduleLaw
 
 /-!
 # Lower bounds in the order `k`, for fixed and random schedules: statements
@@ -35,11 +35,7 @@ under this weaker hypothesis (names ending in `_of_weakErrLe`). `ε < 1` here is
 
 * `OrderRankBound`: `(1 − ε)² q^{2nk} ≤ |𝒮| · orderRank q k ^ L · k!`.
 * `OrderGateLower`: for `k ≤ q^n`, `n k log q + 2 log(1 − ε) ≤ L (q⁴ − 1) log(k + 1) + log |𝒮|`.
-* `OrderDepthLower`: for a fixed schedule of `t` layers of disjoint gates, `n ≥ 1`, `1 ≤ k ≤ q^n` and
-  `q^{−nk} ≤ (1 − ε)⁴`: `k log q / ((q⁴ − 1) log(2k)) ≤ t`.
 * `OrderIidLower`: for `T` i.i.d. pairs from a set `F`: `n k log q + 2 log(1 − ε) ≤ T ((q⁴ − 1) log(k + 1) + log |F|)`.
-* `OrderGraphLower`: the same for `T` uniformly random edges of a graph with `E` edges, with `log(2E)` for `log |F|`.
-* `OrderMatchingLower`: for `T` random matchings, `2 k log q + 4 log(1 − ε)/n ≤ T ((q⁴ − 1) log(k + 1) + 2 log n)`.
 -/
 
 noncomputable section
@@ -68,13 +64,6 @@ def OrderGateLower : Prop :=
       (n : ℝ) * k * Real.log q + 2 * Real.log (1 - ε)
         ≤ L * ((q : ℝ) ^ 4 - 1) * Real.log ((k : ℝ) + 1) + Real.log 𝒮.card
 
-/-- **Depth needed by a fixed schedule**, `Ω(k / log(2k))`. A schedule of `t` layers of pairwise disjoint gates that is a
-weak `ε`-approximate `k`-design with `ε < 1`, where `1 ≤ k ≤ q^n` and `1 ≤ (1 − ε)⁴ q^{nk}`, has `k log q / ((q⁴ − 1) log(2k)) ≤ t`. -/
-def OrderDepthLower : Prop :=
-  ∀ (n q L t k : ℕ) (S : Fin L → Edge n) (ε : ℝ), 2 ≤ q → 1 ≤ n → 1 ≤ k → k ≤ q ^ n → IsLayered S t → ε < 1 →
-    1 ≤ (1 - ε) ^ 4 * (q : ℝ) ^ (n * k) → IsWeakDesign (circuitLaw q S) k ε →
-      (k : ℝ) * Real.log q / (((q : ℝ) ^ 4 - 1) * Real.log (2 * k)) ≤ t
-
 /-- **I.i.d. random gates**, order `n k / log(k |F|)` of them. If the pairs are drawn from a probability vector `w` that
 vanishes outside `F`, and `T` gates form a weak `ε`-approximate `k`-design, `ε < 1`, `k ≤ q^n`, then
 `n k log q + 2 log(1 − ε) ≤ T ((q⁴ − 1) log(k + 1) + log |F|)`. -/
@@ -83,22 +72,5 @@ def OrderIidLower : Prop :=
     (∀ e, 0 ≤ w e) → ∑ e, w e = 1 → (∀ e, w e ≠ 0 → e ∈ F) → IsWeakDesign (randomEdgeLaw q w T) k ε →
       (n : ℝ) * k * Real.log q + 2 * Real.log (1 - ε)
         ≤ T * (((q : ℝ) ^ 4 - 1) * Real.log ((k : ℝ) + 1) + Real.log F.card)
-
-/-- **Uniformly random edges of a graph** with `E ≥ 1` edges. If `T` of them form a weak `ε`-approximate `k`-design, `ε < 1`,
-`k ≤ q^n`, then `n k log q + 2 log(1 − ε) ≤ T ((q⁴ − 1) log(k + 1) + log(2E))`. -/
-def OrderGraphLower : Prop :=
-  ∀ (n q T k : ℕ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (ε : ℝ), 1 ≤ q → k ≤ q ^ n → ε < 1 →
-    1 ≤ reE G → IsWeakDesign (randomEdgeLaw q (reW G) T) k ε →
-      (n : ℝ) * k * Real.log q + 2 * Real.log (1 - ε)
-        ≤ T * (((q : ℝ) ^ 4 - 1) * Real.log ((k : ℝ) + 1) + Real.log (2 * reE G))
-
-/-- **Independent random matchings** of the complete graph, order `k / log(k n)` layers. If `T` layers form a weak
-`ε`-approximate `k`-design, `ε < 1`, `n ≥ 1` and `k ≤ q^n`, then
-`2 k log q + 4 log(1 − ε) / n ≤ T ((q⁴ − 1) log(k + 1) + 2 log n)`. -/
-def OrderMatchingLower : Prop :=
-  ∀ (n q T k : ℕ) (ε : ℝ), 1 ≤ q → 1 ≤ n → k ≤ q ^ n → ε < 1 →
-    IsWeakDesign (scheduleLaw q (matchingSchedule n T)) k ε →
-    2 * (k : ℝ) * Real.log q + 4 * Real.log (1 - ε) / n
-      ≤ T * (((q : ℝ) ^ 4 - 1) * Real.log ((k : ℝ) + 1) + 2 * Real.log n)
 
 end StrongKDesign

@@ -1,5 +1,6 @@
-import Designs.TwoCopies.WeightFunction.WeightRandomBlocksUnit
 import Designs.Strong.Additive.SecondMoments.Matchings.MatchingLayer
+import Designs.TwoCopies.WeightFunction.WeightRandomBlocksUnit
+import Results.ConstantsInternal
 
 /-!
 # Random near-perfect matching layers, every `n ≥ 2`

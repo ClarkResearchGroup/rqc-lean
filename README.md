@@ -12,7 +12,7 @@ A few of the results were found by humans, but most came from Claude making subs
 
 Natural-language theorem statements are in [docs/theorems/](docs/theorems/). Below, n is the number of qudits, q their dimension and ε the error; constants depend on the other parameters.
 
-**Definitions of designs.** Except for the general criteria for two copies and a few theorems on two queries, the design theorems are stated with definitions in terms of experiments ([`Designs/ApproxDesign/`](Designs/ApproxDesign/), `Statement.lean` and `VariantStatement.lean`). An experimenter makes k adaptive queries to an unknown unitary, which is, with equal probability, the circuit or Haar-random.
+**Definitions of designs.** Except for the general criteria for two copies and a few theorems on two queries, the design theorems are stated with definitions in terms of experiments ([`Designs/ApproxDesign/`](Designs/ApproxDesign/), `Statement.lean` and `Results/Definitions/DesignVariants.lean`). An experimenter makes k adaptive queries to an unknown unitary, which is, with equal probability, the circuit or Haar-random.
 - *Strong k-design with error ε* (`IsStrongDesign`): the queries are to U, Uᵀ, U† or Ū, and the experimenter tells the two cases apart with probability at most 1/2 + ε/2.
 - *Weak k-design with error ε* (`IsWeakDesign`): the same for queries to U only.
 - *Weak k-design with relative error ε* (`IsRelativeDesign`): queries to U only, and the probability of every outcome is within a factor 1 ± ε of its value for a Haar-random unitary.

@@ -1,22 +1,27 @@
-import Designs.Strong.Additive.SecondMoments.ArchitecturesStatement
-import Designs.Strong.Additive.SecondMoments.Sweeps.Grid.MatchingIsoperimetry
-import Designs.Strong.Additive.SecondMoments.Sweeps.HypercubeWall
-import Designs.Strong.Additive.SecondMoments.Matchings.RandomMatchings
-import Designs.Strong.Additive.SecondMoments.Matchings.TwoQuery
-import Designs.Strong.Additive.HigherMoments.RandomEdges.GateCountTools
 import Designs.Graphs.GridDAdj
 import Designs.Graphs.GridDBrick
-import Designs.TwoCopies.ConflictCounts.BlockCriterionProof
-import Designs.Strong.Additive.SecondMoments.RandomEdges.CutBoundary
-import Designs.TwoCopies.WeightFunction.WindowDesigns
-import Designs.TwoCopies.ConflictCounts.WindowTools
-import Designs.TwoCopies.ConflictCounts.WallCost
-import Designs.Model.TwoQueries.WindowStatement
-import Designs.TwoCopies.ConflictCounts.MatchingConflicts
-import Designs.Operational.Strong
 import Designs.Model.RandomEdgeUniform
-import Designs.Strong.Additive.HigherMoments.RandomEdges.BoundedDegree
+import Designs.Model.TwoQueries.WindowStatement
+import Designs.Operational.Strong
 import Designs.Operational.TwoQuery
+import Designs.Strong.Additive.HigherMoments.RandomEdges.BoundedDegree
+import Designs.Strong.Additive.HigherMoments.RandomEdges.GateCountTools
+import Designs.Strong.Additive.SecondMoments.ArchitecturesStatement
+import Designs.Strong.Additive.SecondMoments.Matchings.RandomMatchings
+import Designs.Strong.Additive.SecondMoments.Matchings.TwoQuery
+import Designs.Strong.Additive.SecondMoments.RandomEdges.CutBoundary
+import Designs.Strong.Additive.SecondMoments.Sweeps.Grid.MatchingIsoperimetry
+import Designs.Strong.Additive.SecondMoments.Sweeps.HypercubeWall
+import Designs.TwoCopies.ConflictCounts.BlockCriterionProof
+import Designs.TwoCopies.ConflictCounts.MatchingConflicts
+import Designs.TwoCopies.ConflictCounts.WallCost
+import Designs.TwoCopies.ConflictCounts.WindowTools
+import Designs.TwoCopies.WeightFunction.WindowDesigns
+import Results.Constants
+import Results.Strong.Additive.SecondMoments.Matchings
+import Results.Strong.Additive.SecondMoments.RandomEdges.AnyGraph
+import Results.Strong.Additive.SecondMoments.RandomEdges.Architectures
+import Results.Strong.Additive.SecondMoments.Sweeps.Architectures
 
 /-!
 # Strong 2-designs, architecture by architecture: proofs

@@ -1,6 +1,6 @@
-import Designs.ApproxDesign.LawStatement
 import Designs.Model.MiddleStatement
 import Mathlib.Basic.Real.Basic
+import Results.Definitions.Laws
 
 /-!
 # Strong `k`-designs on arbitrary architectures: the `k = 2` input
@@ -18,7 +18,7 @@ TEX Theorem 9
 
 * `K2Windows n q P R₂`: the `k = 2` input of an architecture, as a guarantee per block: every schedule containing
   `R ≥ R₂ ε'` disjoint consecutive windows satisfying `P` is a strong `ε'`-approximate 2-design
-  (`ApproxDesign.IsStrongDesign`, `Designs/ApproxDesign/Statement.lean`).
+  (`ApproxDesign.IsStrongDesign`, `Results/Definitions/Designs.lean`).
   An example is `ProfileK2` (`Designs/Strong/Additive/SecondMoments/Sweeps/ProfileStatement.lean`), for any connected
   graph.
 -/

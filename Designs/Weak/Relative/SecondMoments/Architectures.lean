@@ -1,9 +1,10 @@
-import Designs.Weak.Relative.SecondMoments.ArchitecturesStatement
-import Designs.Strong.Additive.SecondMoments.Architectures
-import Designs.TwoCopies.VoterReduction.ConnectedBlocksBridge
-import Designs.Weak.Relative.SecondMoments.CriterionProof
 import Designs.Operational.Relative
 import Designs.Operational.RelativeForms
+import Designs.Strong.Additive.SecondMoments.Architectures
+import Designs.TwoCopies.VoterReduction.ConnectedBlocksBridge
+import Designs.Weak.Relative.SecondMoments.ArchitecturesStatement
+import Designs.Weak.Relative.SecondMoments.CriterionProof
+import Results.Weak.Relative.SecondMoments
 
 /-!
 # Weak 2-designs with relative error, architecture by architecture: proofs

@@ -33,4 +33,4 @@ They stay with the proofs that use them or share their files.
 | brickwork on a `D`-dimensional grid | `Designs/Strong/Additive/SecondMoments/Sweeps/Grid/DepthLowerStatement.lean` |
 | repeating one sweep of the `b`-ary qubit tree, `b ≥ 17`, needs at least `exp(c √(log n))` sweeps (`TreeSlow.treeSlowDesign`) | `Designs/Strong/Additive/SecondMoments/Trees/SlowSweeps/Statement.lean` |
 | proofs behind `RandomEdge/`: least cut, low-degree sites, distance, many disjoint cuts | `Designs/CutBounds/{OneCut, UntouchedSites, LightCone}.lean`, `Designs/CutBounds/ManyCuts.lean` |
-| random edges of the `d`-ary tree of large degree | `Designs/Strong/Additive/SecondMoments/Trees/DesignLowerStatement.lean` |
+| random edges of the `d`-ary tree of large degree | `Results/Strong/Additive/SecondMoments/Trees.lean` |

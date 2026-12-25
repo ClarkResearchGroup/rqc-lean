@@ -14,7 +14,7 @@ An ensemble of unitaries is given by its expectation functional `μ : Avg n q` (
 Strong relative error of the Choi matrices, `StrongRelLe μ k ε` (`Designs/Model/RelativeErrorStatement.lean`), implies
 it with the same `k` and `ε` (`strongRelProbLe_of_strongRelLe` in `Misc/Designs/StrongKDesign/StrongRelAdaptive.lean`).
 
-Superseded by `ApproxDesign.IsStrongRelativeDesign` (`Designs/ApproxDesign/VariantStatement.lean`).
+Superseded by `ApproxDesign.IsStrongRelativeDesign` (`Results/Definitions/DesignVariants.lean`).
 -/
 
 noncomputable section

@@ -1,19 +1,20 @@
-import Designs.TwoCopies.ConflictCounts.WindowTools
-import Designs.Model.TwoQueries.WindowLists
-import Designs.Model.ChoiAdaptive
 import Designs.Graphs.ReverseSweeps
 import Designs.KCopies.Step2GatesToRegion.PathGapValue
-import Designs.Operational.Relative
+import Designs.Model.ChoiAdaptive
 import Designs.Model.RandomEdgeErrors
-import Designs.Weak.Relative.HigherMoments.Merging.Choi
+import Designs.Model.TwoQueries.WindowLists
+import Designs.Operational.Relative
 import Designs.Operational.RelativeForms
+import Designs.TwoCopies.ConflictCounts.WindowTools
+import Designs.Weak.Relative.HigherMoments.Criteria.Statement
+import Designs.Weak.Relative.HigherMoments.Merging.Choi
 import Designs.Weak.Relative.HigherMoments.Merging.InitialCost
 import Designs.Weak.Relative.HigherMoments.Merging.Iterate
 import Designs.Weak.Relative.HigherMoments.Merging.LargePair
 import Designs.Weak.Relative.HigherMoments.Merging.Merge
 import Designs.Weak.Relative.HigherMoments.Merging.PathPair
+import Results.Weak.Relative.HigherMoments
 import RqcLean.Channel.HSToRelativeError
-import Designs.Weak.Relative.HigherMoments.Criteria.Statement
 
 /-!
 # Weak relative-error `k`-designs on every architecture: proof

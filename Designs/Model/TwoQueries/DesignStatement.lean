@@ -14,8 +14,6 @@ mixed-type bounds, so that every two-query experiment, whatever its query types,
 
 * `SameTypeWindows`: `R ≥ (2/log((q+1)²/(4q))) (log n + log(1/ε))` windows (connected gate lists) give advantage
   `≤ ε` for every experiment with two forward or two backward queries.
-* `StrongDesignUniversal` (block criterion, any architecture): `R log 2 ≥ 16 ⌊n/2⌋ + 18 log(2n/ε)`. The sharper
-  count `3.11 (n−2) + 4.49 log(n/ε)` is in `Misc/Designs/Sharpenings/UniversalStatement.lean`.
 * `StrongDesignBoundedDegree` (Theorem W route): the hypotheses of `TheoremWTau` and `R` at least the same-type
   count.
 
@@ -38,14 +36,6 @@ def SameTypeWindows : Prop :=
     HasWindows S R IsWindow → sameTypeCount n q ε ≤ R →
     ∀ Q₁ Q₂ : Query, Q₁.forward = Q₂.forward →
       ∀ (α : Type) [Fintype α] [DecidableEq α] (x : Experiment n q α), advantage S Q₁ Q₂ x ≤ ε
-
-/-- Strong 2-design for any architecture: `R` disjoint connected windows with
-`R log 2 ≥ 16 ⌊n/2⌋ + 18 log(2n/ε)` (about `11.6 n + 26 log(2n/ε)`) give advantage `≤ ε` for every two-query
-experiment. This is `wallBlocks` with the wall function `f = 1`. -/
-def StrongDesignUniversal : Prop :=
-  ∀ (n q : ℕ) [NeZero q] (L R : ℕ) (S : Fin L → Edge n) (ε : ℝ), 2 ≤ n → 2 ≤ q → 0 < ε → ε ≤ 1 →
-    HasWindows S R IsWindow → 16 * ((n / 2 : ℕ) : ℝ) + 18 * Real.log (2 * n / ε) ≤ Real.log 2 * R →
-    ∀ (Q₁ Q₂ : Query) (α : Type) [Fintype α] [DecidableEq α] (x : Experiment n q α), advantage S Q₁ Q₂ x ≤ ε
 
 /-- Strong 2-design on a graph of maximum degree `Δ` (Theorem W route): the hypotheses of `TheoremWTau` and
 `R ≥ sameTypeCount n q ε` give advantage `≤ ε` for every two-query experiment. -/

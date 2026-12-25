@@ -81,9 +81,6 @@ def KappaBound (G : SimpleGraph (Fin n)) (w : Edge n → ℝ) (q : ℕ) (lam κ 
   ∀ (o : Fin n) (V : Finset (Fin n)), ¬ Absorbed V → 1 ≤ massW G lam o V →
     κ * ((m0U q lam + massW G lam o V) * defW G lam o V) ≤ boundaryW G w lam o V * (m0U q lam + volW G lam o)
 
-/-- The bound of Lemma B(b), `κ = (w_min/Ω) min(1, λ/(m₀ + 1))`. -/
-def kappaB (q : ℕ) (lam wmin Ω : ℝ) : ℝ := wmin / Ω * min 1 (lam / (m0U q lam + 1))
-
 /-! ## Statements -/
 
 /-- Theorems 1 and 2 for the i.i.d. ensemble: mixed-type advantage `≤ ∑_y ᾱ_y(T)`. -/

@@ -1,5 +1,8 @@
-import Designs.Strong.Relative.BrickworkStatement
+import Designs.Model.PathGapStatement
 import Designs.Strong.Relative.MatchingNorm
+import Results.Definitions.DesignVariants
+import Results.Definitions.Laws
+import Results.Strong.Relative
 
 /-!
 # The norm of one-dimensional brickwork

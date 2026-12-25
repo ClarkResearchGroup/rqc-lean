@@ -1,7 +1,14 @@
-import Designs.Strong.Additive.HigherMoments.Sweeps.RepeatedSweep
-import Designs.Strong.Additive.HigherMoments.Sweeps.ArchitecturesStatement
-import Designs.Strong.Additive.HigherMoments.Sweeps.BrickworkPeriods
 import Designs.Graphs.CompleteTree
+import Designs.Graphs.CompleteTreeStatement
+import Designs.Graphs.ExpansionStatement
+import Designs.Graphs.GridDStatement
+import Designs.Model.SweepStatement
+import Designs.Strong.Additive.HigherMoments.Sweeps.BrickworkPeriods
+import Designs.Strong.Additive.HigherMoments.Sweeps.RepeatedSweep
+import Designs.Strong.Additive.SecondMoments.Sweeps.DiamStatement
+import Results.Definitions.Laws
+import Results.Strong.Additive.HigherMoments.Sweeps.AnyGraph
+import Results.Strong.Additive.HigherMoments.Sweeps.Architectures
 
 /-!
 # Table rows for one fixed sweep, cost `k log(2k)`

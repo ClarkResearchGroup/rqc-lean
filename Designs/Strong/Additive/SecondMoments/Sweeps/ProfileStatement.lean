@@ -1,7 +1,8 @@
 import Designs.Graphs.ExpansionStatement
+import Designs.Model.SweepStatement
 import Designs.Model.TwoQueries.WeightStatement
 import Designs.Model.WindowsStatement
-import Designs.Model.SweepStatement
+import Results.Constants
 
 /-!
 # Two copies on any connected graph: edge boundaries
@@ -10,20 +11,16 @@ Sweeps of a connected graph `G` of maximum degree `Δ` give a strong 2-design af
 `O(Δ · boundarySum G + log (n/ε))` of them, where `boundarySum G` is read off from the edge boundaries of `G`. This
 file imports only Mathlib (through the Statement and Defs files it imports) and is part of the audit surface.
 
-## Main definitions
+## Definitions, in `Results/Constants.lean`
 
-* `edgeProfile G s`: the least number of edges between `A` and its complement over the sets `A` with `s ≤ |A|` and
-  `s ≤ n − |A|` (`0` if there is no such set, that is for `s > n/2`).
 * `boundarySum G = ∑_{1 ≤ s ≤ n/2} 1 / edgeProfile G s`. It is meaningful for connected `G`, where
   `edgeProfile G s ≥ 1` on this range.
-* `boundaryR₂ Δ G ε = 24 Δ · boundarySum G + 26 log (2n/ε)`, the count of windows.
 
 ## Statements
 
 A window is a gate list that fires every edge of `G` (`CoversG G`); it may contain other gates, and there may be
 arbitrary gates between windows. The local dimension is any `q ≥ 2`.
 
-* `ProfileK2`: `boundaryR₂` windows give a strong `ε`-approximate 2-design.
 * `BoundarySumHalf`: `boundarySum G ≤ n/2` on every connected graph.
 * `BoundarySumLog`: edge expansion `≥ h` gives `boundarySum G ≤ (1 + log n) / h`.
 -/
@@ -35,23 +32,6 @@ namespace StrongKDesign
 open StrongDesign
 
 variable {n : ℕ}
-
-open Classical in
-/-- The least number of edges between `A` and its complement over `A` whose two sides both have at least `s` sites. -/
-def edgeProfile (G : SimpleGraph (Fin n)) (s : ℕ) : ℕ :=
-  sInf {m | ∃ A : Finset (Fin n), s ≤ A.card ∧ s ≤ n - A.card ∧ ((A ×ˢ Aᶜ).filter fun x => G.Adj x.1 x.2).card = m}
-
-/-- `∑_{1 ≤ s ≤ n/2} 1 / edgeProfile G s`. -/
-def boundarySum (G : SimpleGraph (Fin n)) : ℝ := ∑ s ∈ Finset.Icc 1 (n / 2), 1 / (edgeProfile G s : ℝ)
-
-/-- The number of windows for `k = 2`. -/
-def boundaryR₂ (Δ : ℕ) (G : SimpleGraph (Fin n)) (ε : ℝ) : ℝ :=
-  24 * Δ * boundarySum G + 26 * Real.log (2 * n / ε)
-
-/-- The `k = 2` input from the edge boundaries. -/
-def ProfileK2 : Prop :=
-  ∀ (n q Δ : ℕ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj], 2 ≤ n → 2 ≤ q → G.Connected →
-    (∀ v, G.degree v ≤ Δ) → K2Windows n q (CoversG G) (boundaryR₂ Δ G)
 
 /-- `boundarySum G ≤ n/2`. -/
 def BoundarySumHalf : Prop := ∀ (n : ℕ) (G : SimpleGraph (Fin n)), G.Connected → boundarySum G ≤ n / 2

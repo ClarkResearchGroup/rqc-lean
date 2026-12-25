@@ -1,0 +1,80 @@
+import Designs.Model.LayeredSweepStatement
+import Designs.Model.TwoQueries.LightConeStatement
+import Designs.Model.TwoQueries.Statement
+import Designs.Model.TwoQueries.WeightStatement
+import Designs.Model.TwoQueries.WindowStatement
+import Designs.Model.WindowsStatement
+import Results.Constants
+import Results.Definitions.Designs
+import Results.Definitions.Laws
+
+/-!
+# Strong 2-designs from sweeps of a graph
+
+The schedule is fixed and is counted in sweeps: a sweep is a window of consecutive gates that contains every edge of
+the graph. Constants may depend on `q` and on the bound on the degree, and for a layered sweep repeated on its number
+of layers.
+
+* `DiameterDesign`: a number of sweeps of order `diam G + log (n/ε)` is enough for maximum degree at most `q² + 1`;
+  above that degree the count is `D^α n^(1−α) + log (n/ε)` with `D = diam G` and an exponent `α < 1` (`diamCount`).
+  The sweeps may differ from each other, except in the case `Δ = q² + 1`, which is for one layered sweep repeated.
+* `RepeatedSweepDesign`: one fixed sweep repeated, which fires every edge once in a bounded number of layers of
+  disjoint gates; for every degree.
+* `ProfileK2`: a count from the edge boundaries of the graph, with explicit constants. The sweeps may differ.
+* `TwoDesignChosen`: not a repeated sweep, but a schedule chosen for the graph, `q` and `ε`. It has depth of order
+  `diam G + log (n/ε)` at every bounded degree.
+-/
+
+noncomputable section
+
+namespace StrongKDesign
+
+open StrongDesign
+open ApproxDesign (IsStrongDesign circuitLaw)
+
+/-- **The diameter bound for repeated sweeps, at every degree.** -/
+def DiameterDesign : Prop :=
+  ∀ (q Δ : ℕ) [NeZero q], 2 ≤ q →
+    (Δ ≠ q ^ 2 + 1 → ∃ C : ℝ, 0 < C ∧
+      ∀ (n : ℕ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (ε : ℝ) (R M : ℕ) (S : Fin M → Edge n),
+        2 ≤ n → G.Connected → (∀ v, G.degree v ≤ Δ) → 0 < ε → ε ≤ 1 →
+        (∀ i, G.Adj (S i).1.1 (S i).1.2) → HasWindows S R (CoversG G) → C * diamCount q Δ G ε ≤ R →
+        IsStrongDesign (circuitLaw q S) 2 ε) ∧
+    (Δ = q ^ 2 + 1 → ∀ χ : ℕ, ∃ C : ℝ, 0 < C ∧
+      ∀ (n : ℕ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (B₀ : List (Edge n)) (ε : ℝ) (R M : ℕ)
+        (S : Fin M → Edge n),
+        2 ≤ n → G.Connected → (∀ v, G.degree v ≤ Δ) → LayeredSweep G χ B₀ → 0 < ε → ε ≤ 1 →
+        List.ofFn S = (List.replicate R B₀).flatten → C * diamCount q Δ G ε ≤ R →
+        IsStrongDesign (circuitLaw q S) 2 ε)
+
+/-- **One fixed layered sweep repeated, at every degree.** -/
+def RepeatedSweepDesign : Prop :=
+  ∀ (q Δ χ : ℕ) [NeZero q], 2 ≤ q → ∃ C : ℝ, 0 < C ∧
+    ∀ (n : ℕ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (B₀ : List (Edge n)) (ε : ℝ) (R M : ℕ)
+      (S : Fin M → Edge n),
+      2 ≤ n → G.Connected → (∀ v, G.degree v ≤ Δ) → LayeredSweep G χ B₀ → 0 < ε → ε ≤ 1 →
+      List.ofFn S = (List.replicate R B₀).flatten → C * diamCount q Δ G ε ≤ R →
+      IsStrongDesign (circuitLaw q S) 2 ε
+
+/-- **Sweeps of a graph, count from the edge boundaries.** In a connected graph of maximum degree at most `Δ`,
+`boundaryR₂ Δ G ε = 24 Δ ∑_{s ≤ n/2} 1/b(s) + 26 log (2n/ε)` windows that each fire every edge of `G` at least once
+give a strong `ε`-approximate 2-design; `b(s)` is the least number of edges between two sets of at least `s` sites
+that together are all sites (`edgeProfile`). The windows need not be equal. -/
+def ProfileK2 : Prop :=
+  ∀ (n q Δ : ℕ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj], 2 ≤ n → 2 ≤ q → G.Connected →
+    (∀ v, G.degree v ≤ Δ) → K2Windows n q (CoversG G) (boundaryR₂ Δ G)
+
+/-- **Strong 2-designs from a predetermined schedule** at any bounded degree: depth `O (diam G + log (n / ε))`. -/
+def TwoDesignChosen : Prop :=
+  ∀ q Δ : ℕ, 2 ≤ q →
+    ∃ C : ℝ, 0 < C ∧ ∀ (n : ℕ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj],
+      2 ≤ n → G.Connected → (∀ v, G.degree v ≤ Δ) →
+      ∀ ε : ℝ, 0 < ε → ε ≤ 1 →
+        ∃ (L R : ℕ) (S : Fin L → Edge n), IsLayered S R ∧
+          (R : ℝ) ≤ C * ((G.diam : ℝ) + Real.log ((n : ℝ) / ε)) ∧
+          (∀ i, G.Adj (S i).1.1 (S i).1.2) ∧
+          IsStrongDesign (circuitLaw q S) 2 ε
+
+end StrongKDesign
+
+end

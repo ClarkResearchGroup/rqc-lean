@@ -1,6 +1,6 @@
-import Designs.ApproxDesign.LawStatement
-import Designs.Model.ErrorStatement
 import Designs.Graphs.CompleteTreeStatement
+import Designs.Model.ErrorStatement
+import Results.Definitions.Laws
 
 /-!
 # Statement: fixed sweeps of the `b`-ary qubit tree are slow for `b ≥ 17`
@@ -16,8 +16,6 @@ same `B`. A segment is any contiguous part of `B B ⋯ B`, so it may start and s
 * `TreeSlowWitness`: if `ℓ² + 20ℓ + 1 ≤ H`, then `2^ℓ` sweeps have `τ ≥ 1 − 4^{-ℓ} − ℓ (2 (5/6)^9)^ℓ`, the error of
   a two-query test (`2 (5/6)^9 < 0.388`).
 * `TreeSlowSegment`: hence no segment of `2^ℓ` sweeps is a strong `k`-design, `k ≥ 2`, with error below that number.
-* `TreeSlowDesign`: for fixed `b` and `ε < 1`, a segment of at most `exp(c √(log n))` sweeps of a tall enough tree is
-  not a strong `ε`-approximate `k`-design. The constant `c` depends on `b` only.
 -/
 
 noncomputable section
@@ -53,15 +51,6 @@ def TreeSlowSegment : Prop :=
     17 ≤ b → ℓ ^ 2 + 20 * ℓ + 1 ≤ H → ∀ B : List (Edge n), IsTreeSweep root par B →
     ∀ (L : ℕ) (S : Fin L → Edge n), List.ofFn S <:+: (List.replicate (2 ^ ℓ) B).flatten →
     ∀ (k : ℕ) (ε : ℝ), 2 ≤ k → ε < treeSlowBias ℓ → ¬ IsStrongDesign (circuitLaw 2 S) k ε
-
-/-- **Fixed sweeps of the `b`-ary qubit tree, `b ≥ 17`, need more than `exp(c √(log n))` sweeps.** -/
-def TreeSlowDesign : Prop :=
-  ∀ b : ℕ, 17 ≤ b → ∃ c : ℝ, 0 < c ∧ ∀ ε : ℝ, ε < 1 → ∃ H₀ : ℕ,
-    ∀ (n H : ℕ) (root : Fin n) (par : Fin n → Fin n) (ht : Fin n → ℕ), IsDaryTree b H root par ht → H₀ ≤ H →
-    ∀ B : List (Edge n), IsTreeSweep root par B →
-    ∀ (N L : ℕ) (S : Fin L → Edge n), List.ofFn S <:+: (List.replicate N B).flatten →
-      (N : ℝ) ≤ Real.exp (c * Real.sqrt (Real.log n)) →
-    ∀ k : ℕ, 2 ≤ k → ¬ IsStrongDesign (circuitLaw 2 S) k ε
 
 end StrongKDesign
 

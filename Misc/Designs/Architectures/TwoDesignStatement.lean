@@ -1,12 +1,12 @@
+import Designs.Graphs.GridDStatement
+import Designs.Model.AllToAllStatement
+import Designs.Model.MinCutStatement
+import Designs.Model.RandomEdgeStatement
+import Designs.Model.TwoQueries.WeightStatement
+import Designs.Strong.Additive.HigherMoments.RandomEdges.GateCountDefsStatement
 import Designs.Strong.Additive.SecondMoments.ArchitecturesStatement
 import Designs.Strong.Additive.SecondMoments.Sweeps.HypercubeStatement
-import Designs.Strong.Additive.HigherMoments.RandomEdges.GateCountDefsStatement
 import Designs.TwoCopies.ConflictCounts.BlockCriterionStatement
-import Designs.Graphs.GridDStatement
-import Designs.Model.TwoQueries.WeightStatement
-import Designs.Model.AllToAllStatement
-import Designs.Strong.Additive.HigherMoments.RandomEdges.Law.ConstantsStatement
-import Designs.Model.RandomEdgeStatement
 
 /-!
 # Strong 2-designs, architecture by architecture: statements of the special cases

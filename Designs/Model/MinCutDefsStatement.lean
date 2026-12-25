@@ -1,6 +1,6 @@
 import Designs.Graphs.ExpansionStatement
 import Designs.Model.GraphWeightStatement
-import Designs.Strong.Additive.HigherMoments.RandomEdges.Law.ConstantsStatement
+import Designs.Model.MinCutStatement
 import Designs.Model.RandomEdgeStatement
 
 /-!
@@ -18,9 +18,9 @@ This file imports only Mathlib (through the Statement files it imports) and is p
 
 * `IsMinCut G c`: the smallest cut of `G` has `c` edges.
 
-The theorems are stated in `Designs/Strong/Additive/HigherMoments/RandomEdges/Statement.lean`,
+The theorems are stated in `Results/Strong/Additive/HigherMoments/RandomEdges/AnyGraph.lean`,
 `Designs/Strong/Additive/HigherMoments/RandomEdges/ErrorOverNStatement.lean` and
-`Designs/Strong/Additive/HigherMoments/RandomEdges/LogLog/Statement.lean`.
+`Results/Strong/Additive/HigherMoments/RandomEdges/AnyGraph.lean`.
 -/
 
 noncomputable section

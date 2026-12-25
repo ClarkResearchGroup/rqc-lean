@@ -1,6 +1,7 @@
-import Designs.ApproxDesign.LawStatement
-import Designs.Model.WindowsStatement
 import Designs.Model.MiddleWinStatement
+import Designs.Model.WindowsStatement
+import Results.Constants
+import Results.Definitions.Laws
 
 /-!
 # Strong `k`-designs for general fixed circuits: statements
@@ -15,7 +16,7 @@ The circuit has two halves, each a 2-design seed and a middle part, joined by th
 (`Designs/Model/MiddleWinStatement.lean`): a pair-removal level costs `⌈(1 + a) log (2 / tmin)⌉₊` windows
 (no `log n`), and, when the cells fit, the level rate `a` is at most that of a pinching over `lvlS` disjoint cells of
 `lvlM` sites each. The errors of the middle theorem are in the half norm; "strong `k`-design" is
-`ApproxDesign.IsStrongDesign` (`Designs/ApproxDesign/Statement.lean`) for the law `circuitLaw q S` of the circuit.
+`ApproxDesign.IsStrongDesign` (`Results/Definitions/Designs.lean`) for the law `circuitLaw q S` of the circuit.
 
 The seed accuracy is `etaArbP = min etaArb etaLvl`, where `etaArb` decreases like `1/n` and `etaLvl` does not depend on
 `n`. All statements assume `2 ≤ k`.
@@ -24,8 +25,6 @@ The seed accuracy is `etaArbP = min etaArb etaLvl`, where `etaArb` decreases lik
 
 * `MiddleGSweepGapP`: the middle theorem `MiddleGSweep n q k g (NarbP n q k g ((q − 1)² / (q² + 1))) (etaArbP n q k)`
   for `q ≥ 2`, `k ≥ 2`.
-* **`WindowsKDesign`**: a fixed circuit with `2 ⌈R₂⌉ + 2 NarbP` disjoint connected windows, possibly on different
-  graphs, is a strong `k`-design.
 -/
 
 noncomputable section
@@ -41,19 +40,5 @@ seed accuracy `etaArbP n q k θ`. -/
 def MiddleGSweepGapP : Prop :=
   ∀ (n q k g : ℕ), 2 ≤ q → 2 ≤ k →
     MiddleGSweep n q k g (NarbP n q k g (((q : ℝ) - 1) ^ 2 / ((q : ℝ) ^ 2 + 1))) (etaArbP n q k)
-
-/-- **Strong `k`-designs for general fixed circuits.** Every window of type `P` is a `g`-sweep, and the `k = 2` input
-`K2Windows n q P R₂` holds. Then a schedule with
-`R ≥ 2 ⌈R₂ (etaArbP n q k θ)⌉ + 2 NarbP n q k g ((q − 1)² / (q² + 1)) θ` disjoint consecutive windows of type `P`
-is a strong `ε`-approximate `k`-design, where `θ = ε² / (8 (2k+1)²)`. The windows may be sweeps of different graphs, and
-any gates may fire before, between and after them. -/
-def WindowsKDesign : Prop :=
-  ∀ (n q k g : ℕ) (P : List (Edge n) → Prop) (R₂ : ℝ → ℝ) (ε : ℝ) (R M : ℕ) (S : Fin M → Edge n),
-    2 ≤ n → 2 ≤ q → 1 ≤ g → 2 ≤ k → 0 < ε → ε ≤ 1 →
-    K2Windows n q P R₂ → (∀ B, P B → IsGSweep g B) → HasWindows S R P →
-    2 * ⌈R₂ (etaArbP n q k (ε ^ 2 / (8 * (2 * (k : ℝ) + 1) ^ 2)))⌉₊ +
-        2 * NarbP n q k g (((q : ℝ) - 1) ^ 2 / ((q : ℝ) ^ 2 + 1))
-          (ε ^ 2 / (8 * (2 * (k : ℝ) + 1) ^ 2)) ≤ R →
-    IsStrongDesign (circuitLaw q S) k ε
 
 end StrongKDesign

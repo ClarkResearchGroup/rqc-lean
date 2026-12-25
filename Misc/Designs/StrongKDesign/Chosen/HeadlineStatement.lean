@@ -1,5 +1,6 @@
-import Designs.ApproxDesign.LawStatement
-import Designs.Strong.Additive.HigherMoments.Sweeps.Chosen.Statement
+import Designs.Model.ErrorStatement
+import Designs.Model.TwoQueries.LightConeStatement
+import Results.Definitions.Laws
 
 /-!
 # Strong `k`-designs from a designed schedule, constant depending on `k`: statement
@@ -10,7 +11,7 @@ The proof is in
 
 * `ChosenDesignGap`: `ChosenDesign` with a constant `C` that may depend on `k`.
 
-Superseded: it follows from `ChosenDesign` (`Designs/Strong/Additive/HigherMoments/Sweeps/Chosen/Statement.lean`),
+Superseded: it follows from `ChosenDesign` (`Results/Strong/Additive/HigherMoments/Sweeps/AnyGraph.lean`),
 where the constant does not depend on `k`.
 -/
 

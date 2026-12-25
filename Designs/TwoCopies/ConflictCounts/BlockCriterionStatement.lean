@@ -18,8 +18,6 @@ one theorem for circuits made of independent blocks of gates, fixed or random, a
 
 ## Main statements
 
-* `BlockCriterion`: if `R` of the independent blocks satisfy `Charges g β` for some `g ≥ 1`, and
-  `β R ≥ 8 ∑_{0<k<n} 1/g(k) + 18 log (2n/ε)`, every two-query experiment has advantage at most `ε`.
 * `BlockCriterionTypical`: with `log (8n/(ε δ))` in place of `log (2n/ε)`, a schedule sampled once is, with probability at
   least `1 - δ`, a strong 2-design with error `ε`.
 * `WallBlocks`: blocks that always meet at least `f(min(|A|, n-|A|))` conflicts from `A`: about
@@ -28,8 +26,6 @@ one theorem for circuits made of independent blocks of gates, fixed or random, a
   leave every set with `s` sites on its smaller side: about `23 Δ ∑_{s ≤ n/2} 1/b(s) + 26 log (2n/ε)` blocks.
 * `RandomEdgeBoundary`: independent random edges for which every set of `k` sites has boundary weight at least
   `φ(k) ≥ c`: `8 ∑_{0<k<n} 1/φ(k) + (18/c) log (2n/ε)` gates.
-* `InfluenceTime`: for copies of one random block, the 2-design time is the time in which a local operator spreads to
-  every site, up to the factor `72 log (n²/ε) + 1`.
 -/
 
 noncomputable section
@@ -64,15 +60,6 @@ def IsStrongTwoDesign (q : ℕ) [NeZero q] (S : List (Edge n)) (ε : ℝ) : Prop
   ∀ (Q₁ Q₂ : Query) (α : Type) [Fintype α] [DecidableEq α] (x : Experiment n q α), advantage S.get Q₁ Q₂ x ≤ ε
 
 /-! ## The criterion -/
-
-/-- **Independent random blocks.** The blocks of `Bs` without the property `Charges g β` are arbitrary. -/
-def BlockCriterion : Prop :=
-  ∀ (n q : ℕ) [NeZero q], 2 ≤ q → 2 ≤ n → ∀ (g : ℕ → ℝ) (β ε : ℝ) (Bs : List (RandomSchedule n)) (R : ℕ),
-    (∀ k, 1 ≤ k → k < n → 1 ≤ g k) → 0 ≤ β → 0 < ε → ε ≤ 1 →
-    R ≤ countBlocks (RandomSchedule.Charges g β) Bs →
-    8 * ∑ k ∈ Finset.Ico 1 n, 1 / g k + 18 * Real.log (2 * n / ε) ≤ β * R →
-    ∀ (Q₁ Q₂ : Query) (α : Type) [Fintype α] [DecidableEq α] (x : Experiment n q α),
-      (RandomSchedule.concat Bs).advantage Q₁ Q₂ x ≤ ε
 
 open Classical in
 /-- **Typical samples.** One schedule sampled from the independent blocks fails to be a strong 2-design with error `ε`
@@ -118,22 +105,5 @@ def RandomEdgeBoundary : Prop :=
       (RandomSchedule.concat (List.replicate T (edgeBlock w h0 h1))).advantage Q₁ Q₂ x ≤ ε
 
 /-! ## The influence criterion is exact up to a logarithm -/
-
-/-- The 2-design time is the time in which a local operator spreads to every site, up to a logarithm. Let `B` be a random
-block and `a` any one-site operator that is not a scalar.
-* If `τ` independent copies of `B` have advantage at most `1/2` for one pair of queries of opposite directions, then
-  after these `τ` copies `a` placed at any site has influence at least `1/4` on every other site.
-* If the influences are at least `1/4` after `τ` copies, then `τ (72 log (n²/ε) + 1)` copies have advantage at most
-  `ε` for every two-query experiment. -/
-def InfluenceTime : Prop :=
-  ∀ (n q : ℕ) [NeZero q], 2 ≤ q → 2 ≤ n → ∀ (B : RandomSchedule n) (a : Matrix (Fin q) (Fin q) ℂ) (τ : ℕ),
-    NotScalar a → 1 ≤ τ →
-    (∀ P₁ P₂ : Query, P₁.forward ≠ P₂.forward →
-      (∀ x : Experiment n q (Reg n q), (RandomSchedule.concat (List.replicate τ B)).advantage P₁ P₂ x ≤ 1 / 2) →
-      (RandomSchedule.concat (List.replicate τ B)).Influences (1 / 4) a) ∧
-    ((RandomSchedule.concat (List.replicate τ B)).Influences (1 / 4) a →
-      ∀ (ε : ℝ) (T : ℕ), 0 < ε → ε ≤ 1 → τ * (72 * Real.log (n ^ 2 / ε) + 1) ≤ T →
-        ∀ (Q₁ Q₂ : Query) (α : Type) [Fintype α] [DecidableEq α] (x : Experiment n q α),
-          (RandomSchedule.concat (List.replicate T B)).advantage Q₁ Q₂ x ≤ ε)
 
 end StrongDesign

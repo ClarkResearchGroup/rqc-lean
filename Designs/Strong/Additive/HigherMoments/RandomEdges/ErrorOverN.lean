@@ -11,7 +11,7 @@ import Designs.Strong.Additive.HigherMoments.RandomEdges.Design
 ## Main results
 
 * `div_mul_log_le_of_inv`: `(E/c) log n ≤ 24 T₂` if `T₂` gates have parallel 2-error at most `δ ≤ min (1/n) (1/4)`.
-* `matchedLog_of_le_inv`: at every error `δ ≤ min (1/n) (1/4)`, `T ≥ 25 · matchedLogCascC q k · T₂` gates suffice.
+* `matchedLog_of_le_inv`: at every error `δ ≤ min (1/n) (1/4)`, `T ≥ 1250 · middleC q k · T₂` gates suffice.
 * **`randomEdgeMatchedErrDivN`, `randomEdgeMatchedErrDivNConst`**: the case `δ = θ/n`.
 -/
 
@@ -58,14 +58,14 @@ theorem div_mul_log_le_of_inv (hq : 2 ≤ q) (hn : 2 ≤ n) (hconn : G.Connected
     linarith
 
 /-- **Constant loss at every error `δ ≤ min (1/n) (1/4)`**: if `T₂` gates have parallel 2-error at most `δ`, then
-`T ≥ 25 · matchedLogCascC q k · T₂` gates have strong `k`-error at most `δ`. -/
+`T ≥ 1250 · middleC q k · T₂` gates have strong `k`-error at most `δ`. -/
 theorem matchedLog_of_le_inv (hq : 2 ≤ q) (hk : 2 ≤ k) (hn : 2 ≤ n) (hconn : G.Connected) {T₂ T : ℕ} {δ : ℝ}
     (hδ : 0 < δ) (hδ4 : δ ≤ 1 / 4) (hδn : δ ≤ 1 / n) (h : AFwdLe (iidLawW n q (reW G) T₂) 2 δ)
-    (hT : 25 * matchedLogCascC q k * (T₂ : ℝ) ≤ T) : SErrLe (iidLawW n q (reW G) T) k δ := by
+    (hT : 1250 * middleC q k * (T₂ : ℝ) ≤ T) : SErrLe (iidLawW n q (reW G) T) k δ := by
   obtain ⟨c, hc⟩ := me_exists_minCut (G := G) hn
   refine matchedLog_of_aFwdLe q k hq hk n c δ G T₂ T hn hδ hδ4 hconn hc h (le_trans ?_ hT)
   have h1 := mul_le_mul_of_nonneg_left (div_mul_log_le_of_inv hq hn hconn hc hδ hδ4 hδn h)
-    (matchedLogCascC_pos hq hk).le
+    (middleC_pos hq hk).le
   linarith
 
 /-- **Matched reduction at 2-design error `θ/n`, explicit constant.** -/
@@ -80,7 +80,7 @@ theorem randomEdgeMatchedErrDivNConst : RandomEdgeMatchedErrDivNConst := by
 
 /-- **Matched reduction at 2-design error `θ/n`, random edges of any connected graph.** -/
 theorem randomEdgeMatchedErrDivN : RandomEdgeMatchedErrDivN := fun q k hq hk =>
-  ⟨25 * matchedLogCascC q k, mul_pos (by norm_num) (matchedLogCascC_pos hq hk),
+  ⟨1250 * middleC q k, mul_pos (by norm_num) (middleC_pos hq hk),
     randomEdgeMatchedErrDivNConst q k hq hk⟩
 
 end StrongKDesign

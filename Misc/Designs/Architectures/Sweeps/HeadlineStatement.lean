@@ -1,5 +1,9 @@
-import Designs.ApproxDesign.LawStatement
-import Designs.Strong.Additive.HigherMoments.Sweeps.RepeatedSweepStatement
+import Designs.Model.SweepStatement
+import Designs.Strong.Additive.SecondMoments.Sweeps.DiamPathStatement
+import Designs.Strong.Additive.SecondMoments.Sweeps.DiamStatement
+import Designs.Strong.Additive.SecondMoments.Sweeps.ProfileStatement
+import Results.Definitions.Laws
+import Results.Strong.Additive.HigherMoments.Sweeps.AnyGraph
 
 /-!
 # One fixed sweep repeated, one `k`: statement
@@ -10,7 +14,7 @@ The proof is in `Misc/Designs/Architectures/Sweeps/Headline.lean`.
 * `PeriodicDesignFixedK`: `R ≥ C (min (Σ_G, Φ) + log(n/ε))` for one `k`, `C = C(q, Δ, χ, k)`.
 
 Superseded: it follows from `PeriodicDesign`
-(`Designs/Strong/Additive/HigherMoments/Sweeps/RepeatedSweepStatement.lean`), where the constant does not depend on `k`.
+(`Results/Strong/Additive/HigherMoments/Sweeps/AnyGraph.lean`), where the constant does not depend on `k`.
 -/
 
 noncomputable section

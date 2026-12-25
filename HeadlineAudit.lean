@@ -1,15 +1,16 @@
 import Designs
-import ExactEntropy
 import EntropyRates
+import ExactEntropy
 import Noisy
 import PathGap
+import Results
 
 /-!
 # Headline audit
 
-The headline theorems of the main-line projects with their axioms. For unitary designs these are all the main-line theorems that
-the root `README.md` names, in the same order; a theorem that is added to or removed from those sections of the README is
-added or removed here as well. `theorem4` is proved in `EntropyRates`, hence the import.  Every
+The headline theorems of the main-line projects with their axioms. For unitary designs these are the proofs of all statements in
+`Results/`, in the order of its files; a statement that is added to or removed from `Results/` is added or removed here as well.
+`theorem4` is proved in `EntropyRates`, hence the import.  Every
 `#print axioms` line must read `[propext, Classical.choice, Quot.sound]`.  The Statement files fix the statements
 (they are the audit surface; the `example` lines check that the proofs of the design theorems prove the Props of their
 Statement files).  Headline theorems in `Misc/` are audited in `MiscAudit.lean`.
@@ -53,176 +54,220 @@ the diff must be empty (the output must match `HeadlineAudit.expected`).
 #print axioms PathGap.Qubit.qubitGapTheorem
 #print axioms PathGap.Qubit.qubitPathGapTheorem
 #print axioms PathGap.Qubit.qubitBrickworkTheorem
+#print axioms StrongKDesign.pathGapGe_value
 
-/-! ### 2-designs in arbitrary geometries -/
+/-! ### `Results/Strong/Additive/SecondMoments/Criteria.lean` -/
 
-#print axioms StrongDesign.twoDesignBrickwork
-#print axioms StrongDesign.gridDBrickworkDepthLower
-#print axioms StrongDesign.twoDesignHypercube
-#print axioms StrongDesign.strongDesignUniversal
-#print axioms StrongDesign.twoDesignRandomEdges
-#print axioms StrongDesign.twoDesignAllToAll
-#print axioms StrongDesign.twoDesignDiam
 #print axioms StrongDesign.influenceUpper
 #print axioms StrongDesign.influenceLower
 #print axioms StrongDesign.connectivityTheorem
 #print axioms StrongDesign.blockCriterion
 #print axioms StrongDesign.influenceTime
-#print axioms StrongDesign.relativeCriterion
-#print axioms StrongDesign.relativeConverse
-#print axioms StrongDesign.relativeDesignFixedSchedule
-#print axioms StrongKDesign.profileK2
+#print axioms StrongDesign.strongDesignUniversal
+
+/-! ### `Results/Strong/Additive/SecondMoments/Sweeps/AnyGraph.lean` -/
+
 #print axioms StrongKDesign.diameterDesign
 #print axioms StrongKDesign.repeatedSweepDesign
+#print axioms StrongKDesign.profileK2
 #print axioms StrongKDesign.twoDesignChosen
+
+/-! ### `Results/Strong/Additive/SecondMoments/Sweeps/Architectures.lean` -/
+
+#print axioms StrongDesign.twoDesignBrickwork
+
+/-! ### `Results/Strong/Additive/SecondMoments/RandomEdges/AnyGraph.lean` -/
+
+#print axioms StrongDesign.twoDesignRandomEdges
+#print axioms StrongDesign.twoDesignDiam
+
+/-! ### `Results/Strong/Additive/SecondMoments/RandomEdges/Architectures.lean` -/
+
+#print axioms StrongDesign.twoDesignAllToAll
+#print axioms StrongDesign.twoDesignHypercube
+#print axioms StrongDesign.twoDesignStar
+#print axioms StrongDesign.twoDesignPath
+#print axioms StrongDesign.twoDesignGridRandom
+
+/-! ### `Results/Strong/Additive/SecondMoments/Matchings.lean` -/
+
 #print axioms StrongDesign.twoDesignMatchings
 
-/-! ### Random edges of a complete d-ary tree -/
+/-! ### `Results/Strong/Additive/SecondMoments/Trees.lean` -/
 
 #print axioms StrongDesign.strongDesignTreeModerate
 #print axioms StrongDesign.strongDesignTree
 #print axioms StrongDesign.treeDesignLower
+#print axioms StrongDesign.TreeSlow.treeSlowDesign
 
-/-! ### k-designs for k ≥ 3 -/
+/-! ### `Results/Strong/Additive/HigherMoments/Criteria.lean` -/
 
-#print axioms StrongKDesign.pathGapGe_value
 #print axioms StrongKDesign.cascadeLift
-#print axioms StrongKDesign.randomEdgeMatchedLogLog
-#print axioms StrongKDesign.randomEdgeExpansionConstCasc
-#print axioms StrongKDesign.randomEdgeAllToAllConstCasc
-#print axioms StrongKDesign.randomEdgeStarConstCasc
-#print axioms StrongKDesign.randomEdgeExpansionDegConstCasc
-#print axioms StrongKDesign.randomEdgeDiamConstCasc
-#print axioms StrongKDesign.randomEdgeMatchedLogConstCasc
-#print axioms StrongKDesign.randomEdgeMatchedErrDivNConst
-#print axioms StrongKDesign.randomEdgeMatchedDegAnyConstCasc
 #print axioms StrongKDesign.windowsKDesign
 
-/-! ### Total cost k log(2k), and lower bounds -/
+/-! ### `Results/Strong/Additive/HigherMoments/Sweeps/AnyGraph.lean` -/
 
+#print axioms StrongKDesign.sweepSharpDesign
 #print axioms StrongKDesign.periodicDesign
-#print axioms StrongKDesign.periodicProfileDesign
 #print axioms StrongKDesign.rowDiam
+#print axioms StrongKDesign.periodicProfileDesign
+#print axioms StrongKDesign.Chosen.chosenDesign
+
+/-! ### `Results/Strong/Additive/HigherMoments/Sweeps/Architectures.lean` -/
+
+#print axioms StrongKDesign.rowGrid
 #print axioms StrongKDesign.rowPathCycle
 #print axioms StrongKDesign.rowTree
 #print axioms StrongKDesign.rowDaryTree
 #print axioms StrongKDesign.rowExpander
-#print axioms StrongKDesign.rowGrid
-#print axioms StrongKDesign.Chosen.chosenDesign
-#print axioms StrongKDesign.Chosen.chosenRowTree
-#print axioms StrongKDesign.Chosen.chosenRowExpander
-#print axioms StrongKDesign.Chosen.chosenRowComplete
-#print axioms StrongKDesign.matchingDesign
-#print axioms StrongKDesign.sweepSharpDesign
-#print axioms StrongKDesign.gateCountLower
-#print axioms StrongKDesign.matchingDepthLower
-#print axioms StrongKDesign.OrderLower.orderDepthLower
-#print axioms StrongKDesign.OrderLower.orderGraphLower
-#print axioms StrongKDesign.OrderLower.orderMatchingLower
-#print axioms StrongKDesign.randomEdgeLower
-#print axioms StrongKDesign.randomEdgeLowerComplete
-#print axioms StrongKDesign.randomEdgeLowerStar
-#print axioms StrongKDesign.randomEdgeLowerPath
-#print axioms StrongKDesign.nestedCuts_design
-#print axioms StrongDesign.TreeSlow.treeSlowDesign
 
-/-! ### Strong k-designs with relative error -/
+/-! ### `Results/Strong/Additive/HigherMoments/RandomEdges/AnyGraph.lean` -/
+
+#print axioms StrongKDesign.randomEdgeMatchedLogLog
+#print axioms StrongKDesign.randomEdgeMatchedLogConstCasc
+#print axioms StrongKDesign.randomEdgeMatchedDegAnyConstCasc
+#print axioms StrongKDesign.randomEdgeMatchedErrDivNConst
+#print axioms StrongKDesign.randomEdgeExpansionConstCasc
+#print axioms StrongKDesign.randomEdgeExpansionDegConstCasc
+#print axioms StrongKDesign.randomEdgeDiamConstCasc
+
+/-! ### `Results/Strong/Additive/HigherMoments/RandomEdges/Architectures.lean` -/
+
+#print axioms StrongKDesign.randomEdgeAllToAllConstCasc
+#print axioms StrongKDesign.randomEdgeStarConstCasc
+
+/-! ### `Results/Strong/Additive/HigherMoments/Matchings.lean` -/
+
+#print axioms StrongKDesign.matchingDesign
+
+/-! ### `Results/Strong/Relative.lean` -/
 
 #print axioms StrongKDesign.matchingRelDesign
 #print axioms StrongKDesign.brickworkRelDesign
 #print axioms StrongKDesign.matchingRelOrder
 #print axioms StrongKDesign.brickworkRelOrder
 
-/-! ### Weak k-designs -/
+/-! ### `Results/Weak/Additive.lean` -/
+
+#print axioms ApproxDesign.relativeImpliesWeak
+
+/-! ### `Results/Weak/Relative/SecondMoments.lean` -/
+
+#print axioms StrongDesign.relativeCriterion
+#print axioms StrongDesign.relativeConverse
+#print axioms StrongDesign.relativeDesignFixedSchedule
+#print axioms StrongDesign.relativeDesignEdges
+#print axioms StrongDesign.relativeDesignTree
+
+/-! ### `Results/Weak/Relative/HigherMoments.lean` -/
 
 #print axioms StrongKDesign.relKDesign
-#print axioms StrongKDesign.relKDesignAdaptive
 #print axioms StrongKDesign.relRandomEdge
-#print axioms StrongKDesign.relRandomEdgeAdaptive
-#print axioms StrongKDesign.relRandomEdgeMatched
 #print axioms StrongKDesign.relRandomEdgeMatchedAdd
+#print axioms StrongKDesign.relRandomEdgeMatched
 #print axioms StrongKDesign.IntervalProj.weakRelSweep
-#print axioms StrongKDesign.RelativeOrder.relRandomEdgeOrderLower
-#print axioms StrongKDesign.mixedFixedBound
-#print axioms StrongKDesign.mixedRandomBound
+
+/-! ### `Results/LowerBounds/GateCount.lean` -/
+
+#print axioms StrongKDesign.gateCountLower
+#print axioms StrongKDesign.matchingDepthLower
 #print axioms StrongKDesign.weakDepthNecessary
+#print axioms StrongKDesign.OrderLower.orderDepthLower
+#print axioms StrongKDesign.OrderLower.orderGraphLower
+#print axioms StrongKDesign.OrderLower.orderMatchingLower
 
-/-! ### The design theorems prove the statements of their Statement files -/
+/-! ### `Results/LowerBounds/Geometry.lean` -/
 
-example : StrongDesign.TwoDesignBrickwork := StrongDesign.twoDesignBrickwork
-example : StrongDesign.GridDBrickworkDepthLower := StrongDesign.gridDBrickworkDepthLower
-example : StrongDesign.TwoDesignHypercube := StrongDesign.twoDesignHypercube
-example : StrongDesign.StrongDesignUniversal := StrongDesign.strongDesignUniversal
-example : StrongDesign.TwoDesignRandomEdges := StrongDesign.twoDesignRandomEdges
-example : StrongDesign.TwoDesignAllToAll := StrongDesign.twoDesignAllToAll
-example : StrongDesign.TwoDesignDiam := StrongDesign.twoDesignDiam
+#print axioms StrongDesign.gridDBrickworkDepthLower
+#print axioms StrongKDesign.randomEdgeLower
+#print axioms StrongKDesign.randomEdgeLowerComplete
+#print axioms StrongKDesign.randomEdgeLowerStar
+#print axioms StrongKDesign.randomEdgeLowerPath
+#print axioms StrongKDesign.nestedCuts_design
+
+/-! ### `Results/LowerBounds/RelativeError.lean` -/
+
+#print axioms StrongKDesign.mixedRandomBound
+#print axioms StrongKDesign.mixedFixedBound
+#print axioms StrongKDesign.RelativeOrder.relRandomEdgeOrderLower
+
+/-! ### The design theorems prove the statements in `Results/` -/
+
 example : StrongDesign.InfluenceUpper := StrongDesign.influenceUpper
 example : StrongDesign.InfluenceLower := StrongDesign.influenceLower
 example : StrongDesign.ConnectivityTheorem := StrongDesign.connectivityTheorem
 example : StrongDesign.BlockCriterion := StrongDesign.blockCriterion
 example : StrongDesign.InfluenceTime := StrongDesign.influenceTime
-example : StrongDesign.RelativeCriterion := StrongDesign.relativeCriterion
-example : StrongDesign.RelativeConverse := StrongDesign.relativeConverse
-example : StrongDesign.RelativeDesignFixedSchedule := StrongDesign.relativeDesignFixedSchedule
-example : StrongKDesign.ProfileK2 := StrongKDesign.profileK2
+example : StrongDesign.StrongDesignUniversal := StrongDesign.strongDesignUniversal
 example : StrongKDesign.DiameterDesign := StrongKDesign.diameterDesign
 example : StrongKDesign.RepeatedSweepDesign := StrongKDesign.repeatedSweepDesign
+example : StrongKDesign.ProfileK2 := StrongKDesign.profileK2
 example : StrongKDesign.TwoDesignChosen := StrongKDesign.twoDesignChosen
+example : StrongDesign.TwoDesignBrickwork := StrongDesign.twoDesignBrickwork
+example : StrongDesign.TwoDesignRandomEdges := StrongDesign.twoDesignRandomEdges
+example : StrongDesign.TwoDesignDiam := StrongDesign.twoDesignDiam
+example : StrongDesign.TwoDesignAllToAll := StrongDesign.twoDesignAllToAll
+example : StrongDesign.TwoDesignHypercube := StrongDesign.twoDesignHypercube
+example : StrongDesign.TwoDesignStar := StrongDesign.twoDesignStar
+example : StrongDesign.TwoDesignPath := StrongDesign.twoDesignPath
+example : StrongDesign.TwoDesignGridRandom := StrongDesign.twoDesignGridRandom
 example : StrongDesign.TwoDesignMatchings := StrongDesign.twoDesignMatchings
 example : StrongDesign.StrongDesignTreeModerate := StrongDesign.strongDesignTreeModerate
 example : StrongDesign.StrongDesignTree := StrongDesign.strongDesignTree
 example : StrongDesign.TreeDesignLower := StrongDesign.treeDesignLower
+example : StrongKDesign.TreeSlowDesign := StrongDesign.TreeSlow.treeSlowDesign
 example : StrongKDesign.CascadeLift := StrongKDesign.cascadeLift
-example : StrongKDesign.RandomEdgeMatchedLogLog := StrongKDesign.randomEdgeMatchedLogLog
-example : StrongKDesign.RandomEdgeExpansionConstCasc := StrongKDesign.randomEdgeExpansionConstCasc
-example : StrongKDesign.RandomEdgeAllToAllConstCasc := StrongKDesign.randomEdgeAllToAllConstCasc
-example : StrongKDesign.RandomEdgeStarConstCasc := StrongKDesign.randomEdgeStarConstCasc
-example : StrongKDesign.RandomEdgeExpansionDegConstCasc := StrongKDesign.randomEdgeExpansionDegConstCasc
-example : StrongKDesign.RandomEdgeDiamConstCasc := StrongKDesign.randomEdgeDiamConstCasc
-example : StrongKDesign.RandomEdgeMatchedLogConstCasc := StrongKDesign.randomEdgeMatchedLogConstCasc
-example : StrongKDesign.RandomEdgeMatchedErrDivNConst := StrongKDesign.randomEdgeMatchedErrDivNConst
-example : StrongKDesign.RandomEdgeMatchedDegAnyConstCasc := StrongKDesign.randomEdgeMatchedDegAnyConstCasc
 example : StrongKDesign.WindowsKDesign := StrongKDesign.windowsKDesign
+example : StrongKDesign.SweepSharpDesign := StrongKDesign.sweepSharpDesign
 example : StrongKDesign.PeriodicDesign := StrongKDesign.periodicDesign
-example : StrongKDesign.PeriodicProfileDesign := StrongKDesign.periodicProfileDesign
 example : StrongKDesign.RowDiam := StrongKDesign.rowDiam
+example : StrongKDesign.PeriodicProfileDesign := StrongKDesign.periodicProfileDesign
+example : StrongKDesign.Chosen.ChosenDesign := StrongKDesign.Chosen.chosenDesign
+example : StrongKDesign.RowGrid := StrongKDesign.rowGrid
 example : StrongKDesign.RowPathCycle := StrongKDesign.rowPathCycle
 example : StrongKDesign.RowTree := StrongKDesign.rowTree
 example : StrongKDesign.RowDaryTree := StrongKDesign.rowDaryTree
 example : StrongKDesign.RowExpander := StrongKDesign.rowExpander
-example : StrongKDesign.RowGrid := StrongKDesign.rowGrid
-example : StrongKDesign.Chosen.ChosenDesign := StrongKDesign.Chosen.chosenDesign
-example : StrongKDesign.Chosen.ChosenRowTree := StrongKDesign.Chosen.chosenRowTree
-example : StrongKDesign.Chosen.ChosenRowExpander := StrongKDesign.Chosen.chosenRowExpander
-example : StrongKDesign.Chosen.ChosenRowComplete := StrongKDesign.Chosen.chosenRowComplete
+example : StrongKDesign.RandomEdgeMatchedLogLog := StrongKDesign.randomEdgeMatchedLogLog
+example : StrongKDesign.RandomEdgeMatchedLogConstCasc := StrongKDesign.randomEdgeMatchedLogConstCasc
+example : StrongKDesign.RandomEdgeMatchedDegAnyConstCasc := StrongKDesign.randomEdgeMatchedDegAnyConstCasc
+example : StrongKDesign.RandomEdgeMatchedErrDivNConst := StrongKDesign.randomEdgeMatchedErrDivNConst
+example : StrongKDesign.RandomEdgeExpansionConstCasc := StrongKDesign.randomEdgeExpansionConstCasc
+example : StrongKDesign.RandomEdgeExpansionDegConstCasc := StrongKDesign.randomEdgeExpansionDegConstCasc
+example : StrongKDesign.RandomEdgeDiamConstCasc := StrongKDesign.randomEdgeDiamConstCasc
+example : StrongKDesign.RandomEdgeAllToAllConstCasc := StrongKDesign.randomEdgeAllToAllConstCasc
+example : StrongKDesign.RandomEdgeStarConstCasc := StrongKDesign.randomEdgeStarConstCasc
 example : StrongKDesign.MatchingDesign := StrongKDesign.matchingDesign
-example : StrongKDesign.SweepSharpDesign := StrongKDesign.sweepSharpDesign
+example : StrongKDesign.MatchingRelDesign := StrongKDesign.matchingRelDesign
+example : StrongKDesign.BrickworkRelDesign := StrongKDesign.brickworkRelDesign
+example : StrongKDesign.MatchingRelOrder := StrongKDesign.matchingRelOrder
+example : StrongKDesign.BrickworkRelOrder := StrongKDesign.brickworkRelOrder
+example : ApproxDesign.RelativeImpliesWeak := ApproxDesign.relativeImpliesWeak
+example : StrongDesign.RelativeCriterion := StrongDesign.relativeCriterion
+example : StrongDesign.RelativeConverse := StrongDesign.relativeConverse
+example : StrongDesign.RelativeDesignFixedSchedule := StrongDesign.relativeDesignFixedSchedule
+example : StrongDesign.RelativeDesignEdges := StrongDesign.relativeDesignEdges
+example : StrongDesign.RelativeDesignTree := StrongDesign.relativeDesignTree
+example : StrongKDesign.RelKDesign := StrongKDesign.relKDesign
+example : StrongKDesign.RelRandomEdge := StrongKDesign.relRandomEdge
+example : StrongKDesign.RelRandomEdgeMatchedAdd := StrongKDesign.relRandomEdgeMatchedAdd
+example : StrongKDesign.RelRandomEdgeMatched := StrongKDesign.relRandomEdgeMatched
+example : StrongKDesign.IntervalProj.WeakRelSweep := StrongKDesign.IntervalProj.weakRelSweep
 example : StrongKDesign.GateCountLower := StrongKDesign.gateCountLower
 example : StrongKDesign.MatchingDepthLower := StrongKDesign.matchingDepthLower
+example : StrongKDesign.WeakDepthNecessary := StrongKDesign.weakDepthNecessary
 example : StrongKDesign.OrderDepthLower := StrongKDesign.OrderLower.orderDepthLower
 example : StrongKDesign.OrderGraphLower := StrongKDesign.OrderLower.orderGraphLower
 example : StrongKDesign.OrderMatchingLower := StrongKDesign.OrderLower.orderMatchingLower
+example : StrongDesign.GridDBrickworkDepthLower := StrongDesign.gridDBrickworkDepthLower
 example : StrongKDesign.RandomEdgeLower := StrongKDesign.randomEdgeLower
 example : StrongKDesign.RandomEdgeLowerComplete := StrongKDesign.randomEdgeLowerComplete
 example : StrongKDesign.RandomEdgeLowerStar := StrongKDesign.randomEdgeLowerStar
 example : StrongKDesign.RandomEdgeLowerPath := StrongKDesign.randomEdgeLowerPath
 example : StrongKDesign.NestedCutsDesign := StrongKDesign.nestedCuts_design
-example : StrongKDesign.TreeSlowDesign := StrongDesign.TreeSlow.treeSlowDesign
-example : StrongKDesign.MatchingRelDesign := StrongKDesign.matchingRelDesign
-example : StrongKDesign.BrickworkRelDesign := StrongKDesign.brickworkRelDesign
-example : StrongKDesign.MatchingRelOrder := StrongKDesign.matchingRelOrder
-example : StrongKDesign.BrickworkRelOrder := StrongKDesign.brickworkRelOrder
-example : StrongKDesign.RelKDesign := StrongKDesign.relKDesign
-example : StrongKDesign.RelKDesignAdaptive := StrongKDesign.relKDesignAdaptive
-example : StrongKDesign.RelRandomEdge := StrongKDesign.relRandomEdge
-example : StrongKDesign.RelRandomEdgeAdaptive := StrongKDesign.relRandomEdgeAdaptive
-example : StrongKDesign.RelRandomEdgeMatched := StrongKDesign.relRandomEdgeMatched
-example : StrongKDesign.RelRandomEdgeMatchedAdd := StrongKDesign.relRandomEdgeMatchedAdd
-example : StrongKDesign.IntervalProj.WeakRelSweep := StrongKDesign.IntervalProj.weakRelSweep
-example : StrongKDesign.RelRandomEdgeOrderLower := StrongKDesign.RelativeOrder.relRandomEdgeOrderLower
-example : StrongKDesign.MixedFixedBound := StrongKDesign.mixedFixedBound
 example : StrongKDesign.MixedRandomBound := StrongKDesign.mixedRandomBound
-example : StrongKDesign.WeakDepthNecessary := StrongKDesign.weakDepthNecessary
+example : StrongKDesign.MixedFixedBound := StrongKDesign.mixedFixedBound
+example : StrongKDesign.RelRandomEdgeOrderLower := StrongKDesign.RelativeOrder.relRandomEdgeOrderLower
 
 -- statements of headline theorems (types), to diff before/after
 #check @ExactEntropyStatement.theorem1Lim

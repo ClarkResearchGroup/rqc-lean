@@ -1,8 +1,9 @@
 import Designs.TwoCopies.ConflictCounts.Conflicts
-import Designs.TwoCopies.Criteria.CriteriaProof
 import Designs.TwoCopies.ConflictCounts.Tail
-import Designs.TwoCopies.WeightFunction.CutConstants
 import Designs.TwoCopies.ConflictCounts.WallCost
+import Designs.TwoCopies.Criteria.CriteriaProof
+import Designs.TwoCopies.WeightFunction.CutConstants
+import Results.Strong.Additive.SecondMoments.Criteria
 
 /-!
 # Strong 2-designs from independent random blocks: proofs

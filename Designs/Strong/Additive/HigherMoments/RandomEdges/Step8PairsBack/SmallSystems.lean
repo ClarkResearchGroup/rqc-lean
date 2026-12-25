@@ -1,6 +1,6 @@
-import Designs.Strong.Additive.HigherMoments.RandomEdges.Law.ConstantsStatement
-import Designs.Strong.Additive.HigherMoments.RandomEdges.Law.PathConstants
+import Designs.Model.MinCutStatement
 import Designs.Strong.Additive.HigherMoments.RandomEdges.Law.HsGap
+import Designs.Strong.Additive.HigherMoments.RandomEdges.Law.PathConstants
 
 /-!
 # Random edges of a connected graph on small systems

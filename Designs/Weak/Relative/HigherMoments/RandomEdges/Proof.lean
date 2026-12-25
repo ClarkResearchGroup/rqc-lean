@@ -3,8 +3,9 @@ import Designs.Operational.RelativeForms
 import Designs.Weak.Relative.HigherMoments.Criteria.Proof
 import Designs.Weak.Relative.HigherMoments.RandomEdges.Choi
 import Designs.Weak.Relative.HigherMoments.RandomEdges.OneGate
-import Designs.Weak.Relative.HigherMoments.RandomEdges.UntouchedSites
 import Designs.Weak.Relative.HigherMoments.RandomEdges.Statement
+import Designs.Weak.Relative.HigherMoments.RandomEdges.UntouchedSites
+import Results.Weak.Relative.HigherMoments
 
 /-!
 # Weak relative-error `k`-designs from random edges

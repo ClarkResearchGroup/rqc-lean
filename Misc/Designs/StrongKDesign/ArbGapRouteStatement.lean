@@ -1,18 +1,18 @@
+import Designs.Constants.AnyGraphStatement
 import Misc.Designs.StrongKDesign.ArbGapStatement
-import Designs.Constants.RoutedSweepStatement
+import Misc.Designs.StrongKDesign.LadderStatement
 import Misc.Designs.StrongKDesign.MiddleArbRouteStatement
 import Misc.Designs.StrongKDesign.Rows.Statement
-import Misc.Designs.StrongKDesign.LadderStatement
 
 /-!
 # Strong `k`-designs on arbitrary architectures in terms of the path gap, routed middle count: statements
 
 This file imports only Mathlib (through the Statement files `Misc/Designs/StrongKDesign/ArbGapStatement.lean`,
-`Designs/Constants/RoutedSweepStatement.lean` and those they import). The proofs are in
+`Results/ConstantsInternal.lean` and those they import). The proofs are in
 `Misc/Designs/StrongKDesign/ArbGapRouteFree.lean`.
 
 The statements are those of `Misc/Designs/StrongKDesign/ArbGapStatement.lean` with the middle count
-`NarbR n q k g (pathGap q k) θ` (`Designs/Constants/RoutedSweepStatement.lean`) in place of `Narb`: the comparison of
+`NarbR n q k g (pathGap q k) θ` (`Results/ConstantsInternal.lean`) in place of `Narb`: the comparison of
 a virtual pair with the gates of its tree path is routed with swap gates instead of using the path gap, so the factor
 `arbK4 ≈ 16 k log q/Δ` of `Narb` becomes `33`. `NarbR ≤ Narb` for `k ≥ 3` (`NarbR_pathGap_le_Narb`,
 `Designs/Strong/Additive/HigherMoments/Criteria/RouteConstants.lean`), so each statement here implies the corresponding

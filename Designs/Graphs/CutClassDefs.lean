@@ -5,7 +5,7 @@ import Designs.Graphs.ConnectedEdgeSets
 # Classes of sites at a cut level, and blocks of edges: definitions
 
 Definitions for the engine behind `RandomEdgeMatchedLogLog`
-(`Designs/Strong/Additive/HigherMoments/RandomEdges/LogLog/Statement.lean`). The file contains no theorems. `G` is a
+(`Results/Strong/Additive/HigherMoments/RandomEdges/AnyGraph.lean`). The file contains no theorems. `G` is a
 finite graph and `SetChain.bd G A` is the set of ordered pairs `(x, y)` of adjacent sites with `x ∈ A`, `y ∉ A`.
 
 ## Main definitions

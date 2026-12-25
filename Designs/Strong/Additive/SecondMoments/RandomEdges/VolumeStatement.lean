@@ -1,4 +1,5 @@
 import Designs.Model.TwoQueries.SameTypeTimeStatement
+import Results.ConstantsInternal
 
 /-!
 # Strong 2-designs from i.i.d. edges under a volume bound: statements

@@ -1,11 +1,12 @@
-import Designs.LowerBounds.AdditiveInK.Statement
-import Designs.LowerBounds.AdditiveInK.Haar
-import Designs.Model.Compose
-import Designs.Operational.Graph
-import Designs.Model.RandomSchedule
 import Designs.Graphs.EdgeWeight
+import Designs.LowerBounds.AdditiveInK.Haar
+import Designs.LowerBounds.AdditiveInK.Statement
+import Designs.Model.Compose
+import Designs.Model.RandomSchedule
 import Designs.Model.Sanity
+import Designs.Operational.Graph
 import Designs.TwoCopies.VoterReduction.MixedUnitary
+import Results.LowerBounds.GateCount
 
 /-!
 # Lower bounds in the order `k`, for fixed and random schedules: proofs

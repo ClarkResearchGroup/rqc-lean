@@ -1,11 +1,12 @@
-import Designs.KCopies.Step3RegionsToAll.TwoRegionsLower
-import Designs.Strong.Additive.HigherMoments.Criteria.OneState
-import Designs.Strong.Additive.HigherMoments.Criteria.AdditiveGluing
-import Designs.Graphs.VirtualPathExists
-import Designs.Constants.PathFactorStatement
-import RqcLean.Entropy.Factorization.QuasiFactor
-import Mathlib.Analysis.Complex.ExponentialBounds
 import Designs.Constants.PathFactor
+import Designs.Graphs.VirtualPathExists
+import Designs.KCopies.Step3RegionsToAll.TwoRegionsLower
+import Designs.Strong.Additive.HigherMoments.Criteria.AdditiveGluing
+import Designs.Strong.Additive.HigherMoments.Criteria.OneState
+import Mathlib.Analysis.Complex.ExponentialBounds
+import Mathlib.Analysis.SpecialFunctions.Log.Base
+import Mathlib.Data.Nat.Log
+import RqcLean.Entropy.Factorization.QuasiFactor
 
 /-!
 # Uniform factorization of the relative entropy on a path and on a tree
@@ -41,7 +42,7 @@ interval would give a multiplicity of order `2^{log* n}`.
 
 The constants are defined elsewhere: `pfKleaf` and `pfCpath = pfKleaf · pfGamma` in
 `Designs/Constants/PathFactor.lean`, `pfW` and `pfGamma = e^{33/32}` in the Statement file
-`Designs/Constants/PathFactorStatement.lean`.
+`Results/ConstantsInternal.lean`.
 
 ## Main results
 

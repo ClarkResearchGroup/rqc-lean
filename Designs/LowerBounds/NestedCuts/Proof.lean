@@ -1,7 +1,8 @@
-import Designs.LowerBounds.NestedCuts.Statement
-import Designs.Operational.Graph
 import Designs.CutBounds.LightCone
+import Designs.LowerBounds.NestedCuts.Statement
 import Designs.Model.RandomEdgeErrors
+import Designs.Operational.Graph
+import Results.LowerBounds.Geometry
 
 /-!
 # Nested-cuts lower bound for random edges: proofs

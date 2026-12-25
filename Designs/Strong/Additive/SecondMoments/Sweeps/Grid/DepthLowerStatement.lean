@@ -14,8 +14,6 @@ adjacency `gridDAdj`, the windows `IsGridDWindow` and the brickwork `brickwork L
 
 * `GridDLightcone`: gates on grid edges in depth `R < D (L − 1)` give `τ(S), τ(S^rev) ≥ 1 − q^{−2}`, so the linear
   dependence on `L = n^(1/D)` is necessary.
-* `GridDBrickworkDepthLower`: brickwork of depth `T < D (L − 1)`, in any order of layers, gives
-  `τ(S), τ(S^rev) ≥ 1 − q^{−2}`.
 -/
 
 noncomputable section
@@ -29,11 +27,5 @@ def GridDLightcone : Prop :=
       1 - 1 / (q : ℝ) ^ 2 ≤ tau (q := q) S ∧ 1 - 1 / (q : ℝ) ^ 2 ≤ tau (q := q) (rev S)
 
 /-! ## Brickwork in depth -/
-
-/-- Brickwork of depth `T < D (L − 1)`, in any order of layers, is too shallow. -/
-def GridDBrickworkDepthLower : Prop :=
-  ∀ (L D q T M : ℕ) [NeZero q] (σ : ℕ → Fin D × Fin 2) (S : Fin M → Edge (L ^ D)), 2 ≤ q →
-    List.ofFn S = brickwork L D T σ → T < D * (L - 1) →
-      1 - 1 / (q : ℝ) ^ 2 ≤ tau (q := q) S ∧ 1 - 1 / (q : ℝ) ^ 2 ≤ tau (q := q) (rev S)
 
 end StrongDesign

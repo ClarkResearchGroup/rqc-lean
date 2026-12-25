@@ -1,7 +1,7 @@
-import Designs.ApproxDesign.LawStatement
 import Designs.Model.ErrorStatement
-import Designs.Model.RandomEdgeStatement
 import Designs.Model.GraphWeightStatement
+import Designs.Model.RandomEdgeStatement
+import Results.Definitions.Laws
 
 /-!
 # Nested-cuts lower bound for random edges: statements
@@ -30,8 +30,6 @@ This file has definitions and statements only; the proofs are in `Proof.lean`.
 * `NestedCutsGraphUniform`: uniformly random edges of a graph with `E` edges and `levelE ≤ B` imply
   `T ≥ (E / (4 B)) (f y - f x)`.
 * `NestedCutsGraphSum`: the same with `levelE i ≤ B i`: `T ≥ (E / 10) ∑_i 1 / B_i`.
-* `NestedCutsDesign`: hence the same bound for strong `ε`-approximate `k`-designs (`ApproxDesign.IsStrongDesign`), `k ≥ 2`,
-  `ε ≤ 1/4`.
 
 All sums and differences run over the levels `f x ≤ i < f y`; if `f y ≤ f x` the bounds say nothing.
 -/
@@ -94,15 +92,6 @@ def NestedCutsGraphSum : Prop :=
     2 ≤ q → (∀ u v, G.Adj u v → f u ≤ f v + 1) → (∀ i ∈ Finset.Ico (f x) (f y), 0 < B i) →
     (∀ i ∈ Finset.Ico (f x) (f y), (levelE G f i : ℝ) ≤ B i) → ε ≤ 1 / 4 →
     ParErrLe (iidLawW n q (reW G) T) 1 1 ε →
-    (reE G : ℝ) / 10 * ∑ i ∈ Finset.Ico (f x) (f y), 1 / B i ≤ T
-
-/-- **Nested cuts for strong designs.** If `T` uniformly random edges of `G` form a strong `ε`-approximate `k`-design,
-`ε ≤ 1/4`, `k ≥ 2`, then `T ≥ (E / 10) ∑_{f x ≤ i < f y} 1 / B i`, with `f` and `B` as in `NestedCutsGraphSum`. -/
-def NestedCutsDesign : Prop :=
-  ∀ (n q k T : ℕ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (f : Fin n → ℕ) (B : ℕ → ℝ) (ε : ℝ) (x y : Fin n),
-    2 ≤ q → 2 ≤ k → (∀ u v, G.Adj u v → f u ≤ f v + 1) → (∀ i ∈ Finset.Ico (f x) (f y), 0 < B i) →
-    (∀ i ∈ Finset.Ico (f x) (f y), (levelE G f i : ℝ) ≤ B i) → ε ≤ 1 / 4 →
-    IsStrongDesign (randomEdgeLaw q (reW G) T) k ε →
     (reE G : ℝ) / 10 * ∑ i ∈ Finset.Ico (f x) (f y), 1 / B i ≤ T
 
 end StrongKDesign

@@ -1,10 +1,13 @@
-import RqcLean.Channel.HSToRelativeError
-import Designs.Strong.Additive.HigherMoments.Matchings.LawSpace
-import Designs.Strong.Relative.MatchingNorm
-import Designs.Strong.Relative.MatchingStatement
+import Designs.Model.MatchingStatement
 import Designs.Operational.Relative
+import Designs.Strong.Additive.HigherMoments.Matchings.LawSpace
 import Designs.Strong.Relative.Adaptive
 import Designs.Strong.Relative.Contraction
+import Designs.Strong.Relative.MatchingNorm
+import Results.Definitions.DesignVariants
+import Results.Definitions.ScheduleLaw
+import Results.Strong.Relative
+import RqcLean.Channel.HSToRelativeError
 
 /-!
 # Strong relative-error `k`-designs from independent random matchings
@@ -135,6 +138,9 @@ theorem matchOut_sandwich (hq : 2 ≤ q) (hn : 2 ≤ n) (T : ℕ)
 end Channel
 
 /-! ## The number of layers -/
+
+/-- The rate `log (2 (q² + 1) / (q + 1)²)` of one random matching layer. -/
+def matchRate (q : ℕ) : ℝ := Real.log (2 * ((q : ℝ) ^ 2 + 1) / ((q : ℝ) + 1) ^ 2)
 
 /-- The rate of a random matching layer is positive for `q ≥ 2`. -/
 theorem matchRate_pos {q : ℕ} (hq : 2 ≤ q) : 0 < matchRate q := by

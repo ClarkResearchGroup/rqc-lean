@@ -1,9 +1,10 @@
+import Designs.TwoCopies.Criteria.InfluenceDecay
 import Designs.TwoCopies.Criteria.MixedLower
 import Designs.TwoCopies.Criteria.OperatorInfluence
+import Designs.TwoCopies.Criteria.RandomEdgeReduction
 import Designs.TwoCopies.Criteria.SameKernel
 import Designs.TwoCopies.Criteria.SameValue
-import Designs.TwoCopies.Criteria.InfluenceDecay
-import Designs.TwoCopies.Criteria.RandomEdgeReduction
+import Results.Strong.Additive.SecondMoments.Criteria
 
 /-!
 # The influence and connectivity criteria: proofs

@@ -1,9 +1,10 @@
+import Designs.KCopies.TwoHalves.ChargeSectors
+import Designs.KCopies.TwoHalves.Hybrid
+import Designs.Model.ErrorStatement
+import Designs.Model.Segments
+import Results.Strong.Additive.HigherMoments.Criteria
 import RqcLean.Channel.Cascade.FiniteLaw
 import RqcLean.Channel.Cascade.Phases
-import Designs.KCopies.TwoHalves.Hybrid
-import Designs.KCopies.TwoHalves.ChargeSectors
-import Designs.KCopies.TwoHalves.Statement
-import Designs.Model.Segments
 
 /-!
 # The two-block lift: proof

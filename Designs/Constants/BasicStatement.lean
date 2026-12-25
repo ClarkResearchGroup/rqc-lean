@@ -1,5 +1,6 @@
 import Mathlib.Analysis.SpecialFunctions.Log.Base
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
+import Results.ConstantsInternal
 
 /-!
 # Constants of the middle theorem: tile length, block coefficient, targets
@@ -14,7 +15,6 @@ lengths `b ≥ 2`, short paths included). All logarithms are natural. The sweep 
 
 ## Definitions
 
-* `midJ k = k / 2`, `midT θ = 2θ²`, `midTmin k θ = midT θ / 4^{midJ k}`;
 * `midEll L D q k θ = ⌈log_q (64 k² n / tmin)⌉₊`;
 * `midKblk = (12 k ℓ log q + 3)/Δ + 4`, `midLam = log(4 k n log q / tmin)`;
 * `etaMid L D q k θ = θ⁴ / (64 · 4^k k³ n log q)`.
@@ -23,15 +23,6 @@ lengths `b ≥ 2`, short paths included). All logarithms are natural. The sweep 
 noncomputable section
 
 namespace StrongKDesign
-
-/-- Number of pair-removal levels of the induction on `min(p, p')`. -/
-def midJ (k : ℕ) : ℕ := k / 2
-
-/-- Entropy target `2θ²` corresponding to the half-norm target `θ` (Pinsker). -/
-def midT (θ : ℝ) : ℝ := 2 * θ ^ 2
-
-/-- Entropy target at the deepest level: `2θ² / 4^{k/2}` (the target shrinks by 4 per level). -/
-def midTmin (k : ℕ) (θ : ℝ) : ℝ := midT θ / 4 ^ midJ k
 
 /-- Tile length `ℓ = ⌈log_q (64 k² n / tmin)⌉₊`, `n = L^D`. -/
 def midEll (L D q k : ℕ) (θ : ℝ) : ℕ := ⌈Real.logb q (64 * (k : ℝ) ^ 2 * (L : ℝ) ^ D / midTmin k θ)⌉₊

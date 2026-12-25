@@ -7,7 +7,7 @@ import Designs.Strong.Additive.HigherMoments.RandomEdges.Step7SetProcess.StartBo
 # The numerical input of the scale engine: definitions
 
 The interface between the quantum half and the combinatorial half of the proof of `RandomEdgeMatchedLogLog`
-(`Designs/Strong/Additive/HigherMoments/RandomEdges/LogLog/Statement.lean`). No quantum object occurs here. The labels
+(`Results/Strong/Additive/HigherMoments/RandomEdges/AnyGraph.lean`). No quantum object occurs here. The labels
 (E1) to (E8) are defined by the docstrings of the fields of `DecayData`.
 
 ## Main definitions

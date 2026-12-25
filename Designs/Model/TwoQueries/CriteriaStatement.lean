@@ -19,12 +19,7 @@ two theorems about circuits of Haar two-site gates whose schedule is fixed or ra
 ## Main statements
 
 * `InfluenceIndependent`: the influence is the same for every `a` that is not a multiple of the identity.
-* `InfluenceUpper`: with one forward and one backward query, the advantage is at most
-  `(q² + 1)/(q² - 1) · ∑_{x,y} (haarInfluence - influence)`.
-* `InfluenceLower`: for every pair `x, y` some experiment has advantage at least `haarInfluence - influence`.
 * `InfluenceLowerSet`: the same for a set of target sites.
-* `ConnectivityTheorem`: with two queries in the same direction, `R` independent blocks that each cross every cut with
-  probability at least `c` give advantage at most `(n - 1)(1 - c (q - 1)²/(2 (q + 1)²))^R`.
 * `ConnectivityWindows`: if the blocks are connected with probability one, the bound is `(n - 1)(4q/(q + 1)²)^R`.
 * `InfluenceBlocks`: if every pair influence of each of `R` independent blocks is at least `c`, every two-query
   experiment has advantage at most `n² (1 - c/18)^R`.
@@ -147,37 +142,12 @@ def InfluenceIndependent : Prop :=
   ∀ (n q : ℕ) [NeZero q], 2 ≤ q → ∀ (X : RandomSchedule n) (a b : Matrix (Fin q) (Fin q) ℂ),
     NotScalar a → NotScalar b → ∀ x y : Fin n, X.influence a x y = X.influence b x y
 
-/-- **Influence criterion, upper bound.** With one forward and one backward query the advantage is at most
-`(q² + 1)/(q² - 1)` times the total deficit of the pair influences. -/
-def InfluenceUpper : Prop :=
-  ∀ (n q : ℕ) [NeZero q], 2 ≤ q → 2 ≤ n → ∀ (X : RandomSchedule n) (a : Matrix (Fin q) (Fin q) ℂ), NotScalar a →
-    ∀ Q₁ Q₂ : Query, Q₁.forward ≠ Q₂.forward →
-      ∀ (α : Type) [Fintype α] [DecidableEq α] (x : Experiment n q α),
-        X.advantage Q₁ Q₂ x ≤
-          ((q : ℝ) ^ 2 + 1) / ((q : ℝ) ^ 2 - 1) * ∑ u, ∑ v, (haarInfluence n q - X.influence a u v)
-
-/-- **Influence criterion, lower bound.** For every pair of sites some experiment has advantage at least the deficit. -/
-def InfluenceLower : Prop :=
-  ∀ (n q : ℕ) [NeZero q], 2 ≤ q → 2 ≤ n → ∀ (X : RandomSchedule n) (a : Matrix (Fin q) (Fin q) ℂ), NotScalar a →
-    ∀ Q₁ Q₂ : Query, Q₁.forward ≠ Q₂.forward → ∀ u v : Fin n,
-      ∃ x : Experiment n q (Reg n q), haarInfluence n q - X.influence a u v ≤ X.advantage Q₁ Q₂ x
-
 /-- The lower bound for a set `V` of target sites. -/
 def InfluenceLowerSet : Prop :=
   ∀ (n q : ℕ) [NeZero q], 2 ≤ q → 2 ≤ n → ∀ (X : RandomSchedule n) (a : Matrix (Fin q) (Fin q) ℂ), NotScalar a →
     ∀ Q₁ Q₂ : Query, Q₁.forward ≠ Q₂.forward → ∀ (u : Fin n) (V : Finset (Fin n)),
       ∃ x : Experiment n q (Reg n q),
         1 - 1 / (q : ℝ) ^ (2 * V.card) - ∑ v ∈ V, X.influenceFor Q₂ a u v ≤ X.advantage Q₁ Q₂ x
-
-/-- **Connectivity criterion.** With two queries in the same direction, `R` independent blocks that each cross every
-cut with probability at least `c` suffice. The other blocks of `Bs` are arbitrary. -/
-def ConnectivityTheorem : Prop :=
-  ∀ (n q : ℕ) [NeZero q], 2 ≤ q → 2 ≤ n → ∀ (Bs : List (RandomSchedule n)) (R : ℕ) (c : ℝ), 0 ≤ c →
-    R ≤ countBlocks (RandomSchedule.CrossesCuts c) Bs →
-    ∀ Q₁ Q₂ : Query, Q₁.forward = Q₂.forward →
-      ∀ (α : Type) [Fintype α] [DecidableEq α] (x : Experiment n q α),
-        (RandomSchedule.concat Bs).advantage Q₁ Q₂ x ≤
-          ((n : ℝ) - 1) * (1 - c * (((q : ℝ) - 1) ^ 2 / (2 * ((q : ℝ) + 1) ^ 2))) ^ R
 
 /-- The connectivity criterion for blocks that are always connected, for example fixed connected blocks. -/
 def ConnectivityWindows : Prop :=

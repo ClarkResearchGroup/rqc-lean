@@ -8,7 +8,6 @@ import Designs.Strong.Additive.SecondMoments.Trees.Chain.Word
 import Designs.Strong.Additive.SecondMoments.Trees.Chain.WordSub
 import Designs.Strong.Additive.SecondMoments.Trees.Design
 import Designs.Strong.Additive.SecondMoments.Trees.DesignLower
-import Designs.Strong.Additive.SecondMoments.Trees.DesignLowerStatement
 import Designs.Strong.Additive.SecondMoments.Trees.DesignProof
 import Designs.Strong.Additive.SecondMoments.Trees.DesignStatement
 import Designs.Strong.Additive.SecondMoments.Trees.Fill.Absorb
@@ -39,7 +38,6 @@ import Designs.Strong.Additive.SecondMoments.Trees.Local.Semigroup
 import Designs.Strong.Additive.SecondMoments.Trees.Local.Star
 import Designs.Strong.Additive.SecondMoments.Trees.Lower
 import Designs.Strong.Additive.SecondMoments.Trees.LowerStatement
-import Designs.Strong.Additive.SecondMoments.Trees.ModerateStatement
 import Designs.Strong.Additive.SecondMoments.Trees.Pulse.Main
 import Designs.Strong.Additive.SecondMoments.Trees.Pulse.Path
 import Designs.Strong.Additive.SecondMoments.Trees.Pulse.Spread

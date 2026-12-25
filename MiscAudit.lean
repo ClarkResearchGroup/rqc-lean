@@ -426,6 +426,10 @@ example : StrongKDesign.RandomEdgeExpanderKGapAll := StrongKDesign.randomEdgeExp
 #print axioms StrongKDesign.rowExpanderW
 -- `twoDesignChosen` together with the bound on the `(1,1)` error, which it implies
 #print axioms StrongKDesign.chosenSchedule
+-- corollaries of `chosenDesign` for trees, expanders and the complete graph
+#print axioms StrongKDesign.Chosen.chosenRowTree
+#print axioms StrongKDesign.Chosen.chosenRowExpander
+#print axioms StrongKDesign.Chosen.chosenRowComplete
 -- constants that may depend on `k`; superseded by the theorems without the suffix, whose constants do not
 #print axioms StrongKDesign.periodicDesignFixedK
 #print axioms StrongKDesign.rowDiamFixedK
@@ -441,7 +445,7 @@ example : StrongKDesign.RandomEdgeExpanderKGapAll := StrongKDesign.randomEdgeExp
 #print axioms StrongKDesign.IntervalProj.weakRelSweepGap
 #print axioms StrongKDesign.intervalProj_weakRelLe_iff_weakRelLe
 #print axioms StrongKDesign.matchingDesignGap
--- error notions replaced by the definitions of Designs/ApproxDesign/VariantStatement.lean
+-- error notions replaced by the definitions of Results/Definitions/DesignVariants.lean
 #print axioms StrongKDesign.matchingRelDesignAdaptive
 #print axioms StrongKDesign.brickworkRelDesignAdaptive
 #print axioms StrongKDesign.relKDesignWeak

@@ -10,7 +10,7 @@ import Designs.KCopies.Step2GatesToRegion.PathGapBasic
 /-!
 # The rate `arbA0R` of the routed comparison
 
-Arithmetic facts about `arbA0R` (`Designs/Constants/RoutedSweepStatement.lean`), the rate of the per-window bounds of
+Arithmetic facts about `arbA0R` (`Results/ConstantsInternal.lean`), the rate of the per-window bounds of
 `Designs/Strong/Additive/HigherMoments/Criteria/WindowBounds.lean` (virtual pairs routed along tree paths, constant `33`
 in place of `arbK4`). The middle theorem that uses this rate is `middleGSweep_pathGapP` (`Middle.lean`); the version
 with the count `NarbR` is in `Misc/Designs/StrongKDesign/MiddleArbRoute.lean`.

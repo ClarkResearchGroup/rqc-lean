@@ -7,7 +7,7 @@ import Designs.Strong.Relative.Contraction
 
 `T` alternating layers of brickwork on an open chain of `n ≥ 2` sites, with independent Haar gates on `U(q²)` and
 `q ≥ 2`, form a strong `k`-design with two-sided relative error `ε` if `T ≥ 1 + (2 n k log q + log (1/ε)) / brickRate q`.
-The matching lower bound is in `Designs/LowerBounds/RelativeDepth/Statement.lean`.
+The matching lower bound is in `Results/Strong/Relative.lean`.
 
 ## Proof
 
@@ -29,6 +29,9 @@ namespace StrongKDesign
 open StrongDesign
 
 /-! ## The rate of a layer -/
+
+/-- The rate `log ((q² + 1) / (2 q))` of one brickwork layer. -/
+def brickRate (q : ℕ) : ℝ := Real.log (((q : ℝ) ^ 2 + 1) / (2 * q))
 
 /-- The rate of a brickwork layer is positive for `q ≥ 2`. -/
 theorem brickRate_pos {q : ℕ} (hq : 2 ≤ q) : 0 < brickRate q := by

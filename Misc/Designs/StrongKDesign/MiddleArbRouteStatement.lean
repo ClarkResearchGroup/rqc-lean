@@ -1,10 +1,9 @@
-import Designs.Constants.RoutedSweepStatement
 import Designs.Constants.AnyGraphStatement
 
 /-!
 # Explicit constants of the middle theorem for arbitrary `g`-sweeps, routed comparison: the count `NarbR`
 
-The part of `Designs/Constants/RoutedSweepStatement.lean` that the main line does not use.
+The part of `Results/ConstantsInternal.lean` that the main line does not use.
 
 ## Main definitions
 

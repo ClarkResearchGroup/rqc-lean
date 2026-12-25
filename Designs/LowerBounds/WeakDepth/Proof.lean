@@ -1,8 +1,9 @@
-import Designs.Operational.Strong
-import Designs.LowerBounds.WeakDepth.Statement
-import Designs.LowerBounds.WeakDepth.Chain
 import Designs.CutBounds.CollisionTest
+import Designs.LowerBounds.WeakDepth.Chain
+import Designs.LowerBounds.WeakDepth.Statement
 import Designs.Model.TwoQueries.CircuitTwirl
+import Designs.Operational.Strong
+import Results.LowerBounds.GateCount
 
 /-!
 # Depth lower bound for weak `k`-designs: proofs

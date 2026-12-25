@@ -1,0 +1,74 @@
+import Designs.Model.MatchingStatement
+import Designs.Model.PathGapStatement
+import Designs.Model.TwoQueries.Statement
+import Results.Definitions.DesignVariants
+import Results.Definitions.Laws
+import Results.Definitions.ScheduleLaw
+import Results.LowerBounds.RelativeError
+
+/-!
+# Strong `k`-designs with relative error
+
+Bob queries any of `U`, `Uᵀ`, `U†`, `Ū`, and every outcome of every experiment has the right probability up to a
+factor `1 ± ε` (`ApproxDesign.IsStrongRelativeDesign`). For fixed `k` and `ε` the depth is of order `n`, for upper and
+lower bounds.
+
+* `MatchingRelDesign`, `BrickworkRelDesign`: independent random matchings and one-dimensional brickwork, order
+  `n k + log (1/ε)` layers for fixed `q`.
+* `MatchingRelOrder`, `BrickworkRelOrder`: the same with the lower bound `mixedGateBound n q (1 + ε)`, which is of
+  order `n`.
+-/
+
+noncomputable section
+
+namespace StrongKDesign
+
+open StrongDesign
+open ApproxDesign (IsStrongRelativeDesign scheduleLaw circuitLaw)
+
+/-- **Strong relative-error `k`-designs from independent random matchings** in depth
+`(2 n k log q + log (1/ε)) / log (2 (q² + 1) / (q + 1)²)`. -/
+def MatchingRelDesign : Prop :=
+  ∀ (q k n : ℕ) (ε : ℝ), 2 ≤ q → 2 ≤ n → 0 < ε →
+    ∀ T : ℕ, (2 * n * k * Real.log q + Real.log (1 / ε)) /
+        Real.log (2 * ((q : ℝ) ^ 2 + 1) / ((q : ℝ) + 1) ^ 2) ≤ T →
+      IsStrongRelativeDesign (scheduleLaw q (matchingSchedule n T)) k ε
+
+/-- The edges `(i, i + 1)` of the open chain of `n` sites with `i % 2 = r`. -/
+def chainLayer (n r : ℕ) : List (Edge n) :=
+  ((List.finRange (n - 1)).filter fun i => i.1 % 2 = r).map (pathEdge n)
+
+/-- Brickwork on the open chain: `T` layers in firing order; layer `t` consists of the edges `(i, i + 1)` with
+`i % 2 = (s + t) % 2`. -/
+def chainBrickwork (n s T : ℕ) : List (Edge n) :=
+  (List.range T).flatMap fun t => chainLayer n ((s + t) % 2)
+
+/-- **Strong relative-error `k`-designs from one-dimensional brickwork** in depth
+`1 + (2 n k log q + log (1/ε)) / log ((q² + 1) / (2 q))`. -/
+def BrickworkRelDesign : Prop :=
+  ∀ (q k n s : ℕ) (ε : ℝ), 2 ≤ q → 2 ≤ n → 0 < ε →
+    ∀ T : ℕ, 1 + (2 * n * k * Real.log q + Real.log (1 / ε)) / Real.log (((q : ℝ) ^ 2 + 1) / (2 * q)) ≤ T →
+      IsStrongRelativeDesign (circuitLaw q (chainBrickwork n s T).get) k ε
+
+/-- **Linear depth from both sides, random matchings.** For `k ≥ 2` and `ε > 0`, `T` independent random matching layers
+form a strong `k`-design with relative error `ε` only if `T ≥ ((n − 1) log q² − log (1 + ε)) / log (q² + 1)`, and always
+if `T ≥ (2 n k log q + log (1/ε)) / log (2 (q² + 1) / (q + 1)²)`. -/
+def MatchingRelOrder : Prop :=
+  ∀ (q k n : ℕ) (ε : ℝ), 2 ≤ q → 2 ≤ k → 2 ≤ n → 0 < ε →
+    (∀ T : ℕ, IsStrongRelativeDesign (scheduleLaw q (matchingSchedule n T)) k ε → mixedGateBound n q (1 + ε) ≤ T) ∧
+      ∀ T : ℕ, (2 * n * k * Real.log q + Real.log (1 / ε)) /
+          Real.log (2 * ((q : ℝ) ^ 2 + 1) / ((q : ℝ) + 1) ^ 2) ≤ T →
+        IsStrongRelativeDesign (scheduleLaw q (matchingSchedule n T)) k ε
+
+/-- **Linear depth from both sides, one-dimensional brickwork.** For `k ≥ 2` and `ε > 0`, `T` layers of brickwork form a
+strong `k`-design with relative error `ε` only if `T ≥ ((n − 1) log q² − log (1 + ε)) / log (q² + 1)`, and always if
+`T ≥ 1 + (2 n k log q + log (1/ε)) / log ((q² + 1) / (2 q))`. -/
+def BrickworkRelOrder : Prop :=
+  ∀ (q k n s : ℕ) (ε : ℝ), 2 ≤ q → 2 ≤ k → 2 ≤ n → 0 < ε →
+    (∀ T : ℕ, IsStrongRelativeDesign (circuitLaw q (chainBrickwork n s T).get) k ε → mixedGateBound n q (1 + ε) ≤ T) ∧
+      ∀ T : ℕ, 1 + (2 * n * k * Real.log q + Real.log (1 / ε)) / Real.log (((q : ℝ) ^ 2 + 1) / (2 * q)) ≤ T →
+        IsStrongRelativeDesign (circuitLaw q (chainBrickwork n s T).get) k ε
+
+end StrongKDesign
+
+end

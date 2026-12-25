@@ -1,9 +1,9 @@
-import Designs.Strong.Additive.HigherMoments.RandomEdges.Law.ConstantsStatement
+import Designs.Model.MinCutStatement
 
 /-!
 # Gate counts in the matched reduction
 
-Definitions only. The constants of the theorems are in `ConstantsStatement.lean`.
+Definitions only. The constants of the theorems are in `Results/ConstantsInternal.lean`.
 
 * `rcN0`: gates for the ordinary and `Q` sectors on a `c`-edge-connected graph, used in the middle theorem
   `matchedLog_middleK`.

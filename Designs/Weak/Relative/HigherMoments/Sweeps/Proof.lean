@@ -1,7 +1,8 @@
-import Designs.Weak.Relative.HigherMoments.Sweeps.Numerics
 import Designs.KCopies.Step2GatesToRegion.PathGapValue
 import Designs.Operational.Relative
 import Designs.Operational.RelativeForms
+import Designs.Weak.Relative.HigherMoments.Sweeps.Numerics
+import Results.Weak.Relative.HigherMoments
 
 /-!
 # Weak `k`-designs in relative error from a fixed sweep

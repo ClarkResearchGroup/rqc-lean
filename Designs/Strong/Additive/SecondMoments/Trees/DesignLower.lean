@@ -1,15 +1,16 @@
-import Designs.Strong.Additive.SecondMoments.Trees.DesignLowerStatement
 import Designs.Graphs.CompleteTree
+import Designs.Graphs.CompleteTreeStatement
 import Designs.Strong.Additive.SecondMoments.Trees.Lower
 import Designs.TwoCopies.Criteria.CriteriaProof
 import Designs.TwoCopies.Criteria.RandomEdgeReduction
+import Results.Strong.Additive.SecondMoments.Trees
 
 /-!
 # Design lower bound for random edges of the complete `d`-ary tree
 
 ## Main results
 
-* `treeDesignLower : TreeDesignLower` (`DesignLowerStatement.lean`): on the complete `d`-ary tree
+* `treeDesignLower : TreeDesignLower` (`Results/Strong/Additive/SecondMoments/Trees.lean`): on the complete `d`-ary tree
   of height `H` with `d ≥ 8 q⁴`, after `T ≤ 2^ℓ ⌊(n - 1)/(2 p q²)⌋` gates on uniformly random edges, with
   `ℓ(ℓ+1)/2 + m ≤ H` and `1 ≤ m`, each mixed pair of query types has a two-query experiment with advantage at
   least `1 - 2 q^(-2m)`.

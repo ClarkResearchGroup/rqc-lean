@@ -1,7 +1,9 @@
-import Designs.Strong.Additive.HigherMoments.RandomEdges.LogLog.Links
-import Designs.Strong.Additive.HigherMoments.RandomEdges.LogLog.Statement
-import Designs.Strong.Additive.HigherMoments.RandomEdges.Design
 import Designs.CutBounds.CutFacts
+import Designs.Model.GraphWeightStatement
+import Designs.Model.RandomEdgeStatement
+import Designs.Strong.Additive.HigherMoments.RandomEdges.Design
+import Designs.Strong.Additive.HigherMoments.RandomEdges.LogLog.Links
+import Results.Definitions.Laws
 
 /-!
 # Matched reduction with a factor `log log n`: assembly from the entropy theorem

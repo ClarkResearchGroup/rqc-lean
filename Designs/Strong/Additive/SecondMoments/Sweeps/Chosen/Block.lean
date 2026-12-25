@@ -1,5 +1,7 @@
-import Designs.Strong.Additive.SecondMoments.Sweeps.Chosen.Statement
+import Designs.Model.ErrorStatement
+import Designs.Model.TwoQueries.LightConeStatement
 import Designs.TwoCopies.VoterReduction.Coins
+import Results.Definitions.Laws
 
 /-!
 # Voter lemmas for one bounded block of sites

@@ -1,7 +1,8 @@
-import Designs.Strong.Additive.SecondMoments.Trees.SlowSweeps.Recursion
-import Designs.TwoCopies.VoterReduction.LightConeProof
 import Designs.Operational.Strong
 import Designs.Operational.TwoQuery
+import Designs.Strong.Additive.SecondMoments.Trees.SlowSweeps.Recursion
+import Designs.TwoCopies.VoterReduction.LightConeProof
+import Results.Strong.Additive.SecondMoments.Trees
 
 /-!
 # Fixed sweeps of the `b`-ary qubit tree are slow for `b ≥ 17`

@@ -79,7 +79,7 @@ Projects with their own README describe their layout there.
 - **File names in `Designs/`.** A folder per topic, and a file name that says what the file proves; a file with the statements of a folder is
   called `Statement.lean`. No two paths differ only in upper and lower case.
 - **Definitions of approximate designs.** `Designs/ApproxDesign/` holds the operational definitions; `Statement.lean`,
-  `EquivalenceStatement.lean`, `LawStatement.lean` and the proofs of the equivalences (`Basic`, `Parallel`, `MomentOrder`, `Equivalence`,
+  `Results/Definitions/Equivalence.lean`, `Results/Definitions/Laws.lean` and the proofs of the equivalences (`Basic`, `Parallel`, `MomentOrder`, `Equivalence`,
   `StrongMono`) are the same files as in the public repository, except for import lines and for paths in docstrings, and are changed only
   together with it. The other
   notions of error (`SErrLe`, `MeasErrLe`, `WeakRelLe`, Choi matrices, two-copy channels) are intermediate forms for proofs.

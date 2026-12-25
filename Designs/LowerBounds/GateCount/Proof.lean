@@ -1,8 +1,13 @@
-import Designs.LowerBounds.GateCount.Statement
-import Designs.LowerBounds.GateCount.Sign
-import Designs.Operational.Graph
 import Designs.CutBounds.ManyCuts
+import Designs.LowerBounds.GateCount.Sign
+import Designs.Model.MatchingStatement
 import Designs.Model.RandomSchedule
+import Designs.Model.RandomScheduleStatement
+import Designs.Model.WeakStatement
+import Designs.Operational.Graph
+import Results.Definitions.DesignVariants
+import Results.Definitions.ScheduleLaw
+import Results.LowerBounds.GateCount
 
 /-!
 # Every random circuit needs order `n log n` gates to be a weak `k`-design

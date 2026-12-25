@@ -1,5 +1,5 @@
 name = "rqc_lean"
-defaultTargets = ["RqcLean", "ExactEntropy", "EntropyRates", "Noisy", "BrickworkGap", "BrauerLevels", "Designs"]
+defaultTargets = ["RqcLean", "ExactEntropy", "EntropyRates", "Noisy", "BrickworkGap", "BrauerLevels", "Designs", "Results"]
 
 # NOTE: ExactEntropy was developed against Lean 4.34.0-rc2 / Mathlib 403547f,
 # PcgLean (now under `Misc/`) against Mathlib v4.34.0. Unified here on the ExactEntropy pin; the libraries
@@ -56,6 +56,11 @@ srcDir = "HigherMoment"
 # `Designs.KCopies.Step2GatesToRegion.PathGapValue` imports the library `PathGap`.
 [[lean_lib]]
 name = "Designs"
+
+# The statements of the design theorems, in the order of `Results/README.md`. Definitions and statements only; the proofs in
+# `Designs/` import these files, and nothing here imports a proof.
+[[lean_lib]]
+name = "Results"
 
 # Prints the axioms of every project theorem (see `Audit.lean`). Not a default target: `lake build Audit`.
 [[lean_lib]]

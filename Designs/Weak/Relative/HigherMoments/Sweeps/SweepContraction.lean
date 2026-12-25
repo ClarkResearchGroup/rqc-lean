@@ -1,6 +1,7 @@
-import Designs.KCopies.HilbertSchmidt.Sweep
-import Designs.Weak.Relative.HigherMoments.Sweeps.Statement
 import Designs.Graphs.Brickwork
+import Designs.KCopies.HilbertSchmidt.Sweep
+import Designs.Model.LayeredSweepStatement
+import Results.Definitions.Laws
 
 /-!
 # The sum bound and the contraction of one sweep

@@ -1,5 +1,6 @@
 import Designs.Graphs.GridDBrick
 import Designs.Strong.Additive.SecondMoments.Sweeps.Grid.MatchingIsoperimetry
+import Results.LowerBounds.Geometry
 
 /-!
 # Brickwork on a `D`-dimensional grid: the lower bound in depth

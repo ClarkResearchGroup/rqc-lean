@@ -1,9 +1,10 @@
-import Designs.Strong.Additive.SecondMoments.Sweeps.Chosen.Tiles
 import Designs.Graphs.ConnectedTiles
 import Designs.Graphs.TileQuotient
-import Designs.TwoCopies.Criteria.CriteriaProof
 import Designs.Operational.Strong
 import Designs.Operational.TwoQuery
+import Designs.Strong.Additive.SecondMoments.Sweeps.Chosen.Tiles
+import Designs.TwoCopies.Criteria.CriteriaProof
+import Results.Strong.Additive.SecondMoments.Sweeps.AnyGraph
 
 /-!
 # Two-copy mixing with a predetermined schedule, any bounded degree

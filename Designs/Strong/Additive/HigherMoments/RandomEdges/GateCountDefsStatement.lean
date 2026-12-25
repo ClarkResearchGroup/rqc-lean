@@ -1,6 +1,6 @@
 import Designs.Graphs.ExpansionStatement
 import Designs.Model.GraphWeightStatement
-import Designs.Strong.Additive.HigherMoments.RandomEdges.Law.ConstantsStatement
+import Designs.Model.MinCutStatement
 import Designs.Model.RandomEdgeStatement
 
 /-!
@@ -20,7 +20,8 @@ conclusions are strong approximate designs (`ApproxDesign.IsStrongDesign`).
 * `starGraph c`: the star with centre `c`.
 * `exSeedC q`: the factor of the strong 2-design count.
 
-The gate counts are stated in `GateCountStatement.lean`. The versions with existential
+The gate counts are stated in `Results/Strong/Additive/HigherMoments/RandomEdges/AnyGraph.lean`. The versions with
+existential
 constants are in `Misc/Designs/Architectures/RandomEdges/DepthStatement.lean`.
 -/
 

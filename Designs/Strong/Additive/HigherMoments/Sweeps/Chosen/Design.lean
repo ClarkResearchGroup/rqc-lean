@@ -1,7 +1,10 @@
-import Designs.Strong.Additive.HigherMoments.Sweeps.Chosen.Half
-import Designs.KCopies.TwoHalves.Proof
-import Designs.Strong.Additive.HigherMoments.Sweeps.Chosen.Statement
 import Designs.KCopies.Step2GatesToRegion.PathGapValue
+import Designs.KCopies.TwoHalves.Proof
+import Designs.Model.ErrorStatement
+import Designs.Model.TwoQueries.LightConeStatement
+import Designs.Strong.Additive.HigherMoments.Sweeps.Chosen.Half
+import Results.Definitions.Laws
+import Results.Strong.Additive.HigherMoments.Sweeps.AnyGraph
 
 /-!
 # Strong `k`-designs from a designed schedule on any bounded-degree graph

@@ -1,8 +1,9 @@
-import Designs.Strong.Additive.HigherMoments.RandomEdges.GateCountDefsStatement
 import Designs.Graphs.ExpansionStatement
 import Designs.Model.GraphWeightStatement
-import Designs.Strong.Additive.HigherMoments.RandomEdges.Law.ConstantsStatement
+import Designs.Model.MinCutStatement
 import Designs.Model.RandomEdgeStatement
+import Designs.Strong.Additive.HigherMoments.RandomEdges.GateCountDefsStatement
+import Results.Constants
 import Misc.Designs.StrongKDesign.RandomEdge.MatchedLog.ConstStatement
 
 /-!

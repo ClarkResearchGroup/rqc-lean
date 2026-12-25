@@ -1,16 +1,16 @@
 import Designs.ApproxDesign.Equivalence
-import Designs.ApproxDesign.LawStatement
 import Designs.ApproxDesign.Parallel
-import Designs.ApproxDesign.ScheduleLawStatement
 import Designs.ApproxDesign.StrongMono
-import Designs.ApproxDesign.VariantStatement
-import RqcLean.Channel.Dilation
-import RqcLean.Probability.Integrable
-import Designs.TwoCopies.VoterReduction.MixedUnitary
-import Designs.TwoCopies.Criteria.RandomEdgeReduction
 import Designs.Model.RandomEdgeMeasure
 import Designs.Model.RandomSchedule
 import Designs.Model.WeakStatement
+import Designs.TwoCopies.Criteria.RandomEdgeReduction
+import Designs.TwoCopies.VoterReduction.MixedUnitary
+import Results.Definitions.DesignVariants
+import Results.Definitions.Laws
+import Results.Definitions.ScheduleLaw
+import RqcLean.Channel.Dilation
+import RqcLean.Probability.Integrable
 
 /-!
 # The operational definitions and the additive errors `SErrLe`, `WeakErrLe`
@@ -19,7 +19,7 @@ import Designs.Model.WeakStatement
 achieve, for an ensemble given by a measure `ν` on the unitary group. The proofs in `StrongKDesign` use an expectation
 functional `μ : Avg n q` and the errors `SErrLe μ k ε` (adaptive experiments, any queries) and `WeakErrLe μ k ε` (all
 queries to `U`, made in parallel). This file relates the two for `measureLaw ν`, the functional `f ↦ ∫ f dν`, and for
-the laws of random circuits (`Designs/ApproxDesign/LawStatement.lean`).
+the laws of random circuits (`Results/Definitions/Laws.lean`).
 
 ## Averages
 
@@ -299,6 +299,11 @@ theorem IsStrongDesign.isWeakDesign (h : IsStrongDesign ν t ε) : IsWeakDesign 
 /-- A design with relative error `ε` is a weak design with additive error `ε / 2`. -/
 theorem IsRelativeDesign.isWeakDesign (h : IsRelativeDesign ν t ε) : IsWeakDesign ν t (ε / 2) :=
   ⟨h.1, fun x hx guess => (relativeSuccess ι ν t ε h x hx guess).trans (by linarith)⟩
+
+/-- Relative error `ε` implies the weak design property with error `ε / 2`, for every ensemble. -/
+theorem relativeImpliesWeak : RelativeImpliesWeak := by
+  intro ι _ _ ν t ε h
+  exact h.isWeakDesign
 
 /-- A weak design for `t + 1` queries is one for `t` queries. -/
 theorem IsWeakDesign.of_succ (h : IsWeakDesign ν (t + 1) ε) : IsWeakDesign ν t ε := by

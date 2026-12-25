@@ -1,15 +1,16 @@
-import Designs.Strong.Additive.HigherMoments.Criteria.Statement
-import Designs.Strong.Additive.HigherMoments.Criteria.Middle
 import Designs.KCopies.TwoHalves.Layout
-import Designs.Model.TwoCopies
-import Designs.Model.MiddleStatement
-import RqcLean.Channel.Index
+import Designs.Model.ChoiAdaptive
 import Designs.Model.Compose
 import Designs.Model.ErrorStatement
-import Designs.Model.ChoiAdaptive
+import Designs.Model.MiddleStatement
+import Designs.Model.TwoCopies
 import Designs.Model.Windows
 import Designs.Operational.Strong
 import Designs.Operational.TwoQuery
+import Designs.Strong.Additive.HigherMoments.Criteria.Middle
+import Designs.Strong.Additive.HigherMoments.Criteria.Statement
+import Results.Strong.Additive.HigherMoments.Criteria
+import RqcLean.Channel.Index
 
 /-!
 # Strong `k`-designs for general fixed circuits: proofs

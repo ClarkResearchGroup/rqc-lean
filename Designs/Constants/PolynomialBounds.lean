@@ -1,12 +1,14 @@
 import Mathlib.Analysis.Complex.ExponentialBounds
+import Mathlib.Analysis.SpecialFunctions.Log.Base
+import Mathlib.Data.Nat.Log
 import Mathlib.Tactic.FieldSimp
-import Designs.Constants.PathFactorStatement
+import Results.ConstantsInternal
 
 /-!
 # Logarithms and polynomially bounded constants
 
 Real-number inequalities for the constants of the `k`-design theorems. No operators appear in this file. `pfW q k` is
-the overlap length of `Designs/Constants/PathFactorStatement.lean`.
+the overlap length of `Results/ConstantsInternal.lean`.
 
 ## Main definitions
 

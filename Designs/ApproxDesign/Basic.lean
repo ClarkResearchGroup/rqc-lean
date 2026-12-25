@@ -1,5 +1,5 @@
-import Designs.ApproxDesign.EquivalenceStatement
 import Designs.TwoCopies.VoterReduction.SameTypes
+import Results.Definitions.Equivalence
 
 /-!
 # Operational designs: basic facts about experiments

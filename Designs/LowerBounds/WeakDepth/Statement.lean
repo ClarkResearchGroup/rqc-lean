@@ -1,7 +1,7 @@
-import Designs.ApproxDesign.LawStatement
-import Designs.ApproxDesign.VariantStatement
-import Designs.Model.WeakStatement
 import Designs.Model.TwoQueries.LightConeStatement
+import Designs.Model.WeakStatement
+import Results.Definitions.DesignVariants
+import Results.Definitions.Laws
 
 /-!
 # Depth lower bound for weak `k`-designs: statements
@@ -39,10 +39,6 @@ lightcones and `γ = ((q − 1)/q) (q + 1)⁻¹ (2/(q² + 1))^t`.
 * `WeakDepthLowerErr`: so for `k ≥ 2` a depth-`t` schedule is not a weak `ε`-approximate `k`-design
   (`ApproxDesign.IsWeakDesign`) for any `ε < weakLowerBound n q t`.
 * `WeakDepthLowerQubit`: the same at `q = 2` with the paper's constants, `1 − 2 exp(−n/(72 · 25^t)) − 1/(2^n + 1)`.
-* `WeakDepthNecessary`: the depth needed. If a depth-`t` schedule is a weak `ε`-approximate `k`-design with
-  `k ≥ 2`, `ε < 1` and `2/(1 − ε) ≤ q^n + 1`, then
-  `log n − log(2 q² (q + 1)² (q − 1)⁻² log(4/(1 − ε))) ≤ 2 t log(q² + 1)`; at `q = 2`,
-  `t ≥ (log n − log(72 log(4/(1 − ε)))) / log 25`.
 
 The last three are also proved with the weaker error against parallel queries, `WeakErrLe`, in place of `IsWeakDesign`:
 `not_weakErrLe_of_isLayered`, `not_weakErrLe_of_isLayered_two` and `depthNecessary_of_weakErrLe` in the proof file.
@@ -80,14 +76,5 @@ def WeakDepthLowerQubit : Prop :=
   ∀ (n L t k : ℕ) (S : Fin L → Edge n) (ε : ℝ), 2 ≤ k → IsLayered S t →
     ε < 1 - 2 * Real.exp (-((n : ℝ) / (72 * 25 ^ t))) - 1 / (2 ^ n + 1) →
       ¬ IsWeakDesign (circuitLaw 2 S) k ε
-
-/-- **Depth needed** (Corollary 1.2, lower half, explicit). If a schedule of depth `t` on `n ≥ 1` sites is a weak
-`ε`-approximate `k`-design with `ε < 1`, `k ≥ 2` and `2/(1 − ε) ≤ q^n + 1`, then
-`log n − log(2 q² (q + 1)² (q − 1)⁻² log(4/(1 − ε))) ≤ 2 t log(q² + 1)`. -/
-def WeakDepthNecessary : Prop :=
-  ∀ (n q L t k : ℕ) (S : Fin L → Edge n) (ε : ℝ), 2 ≤ q → 2 ≤ k → 1 ≤ n → IsLayered S t → ε < 1 →
-    2 / (1 - ε) ≤ (q : ℝ) ^ n + 1 → IsWeakDesign (circuitLaw q S) k ε →
-      Real.log n - Real.log (2 * (q : ℝ) ^ 2 * ((q : ℝ) + 1) ^ 2 / ((q : ℝ) - 1) ^ 2 * Real.log (4 / (1 - ε))) ≤
-        2 * t * Real.log ((q : ℝ) ^ 2 + 1)
 
 end StrongKDesign

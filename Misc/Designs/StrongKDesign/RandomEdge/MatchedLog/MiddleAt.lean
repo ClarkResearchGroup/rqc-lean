@@ -1,6 +1,7 @@
+import Designs.Model.MinCutDefsStatement
 import Designs.Strong.Additive.HigherMoments.RandomEdges.Middle
 import Designs.Strong.Additive.HigherMoments.RandomEdges.NoGlobalPair
-import Designs.Strong.Additive.HigherMoments.RandomEdges.Statement
+import Results.Definitions.Laws
 import Misc.Designs.StrongKDesign.RandomEdge.MatchedLog.ConstStatement
 
 /-!
