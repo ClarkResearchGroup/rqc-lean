@@ -1,6 +1,6 @@
 # RqcLean: core library for moments of Haar-random unitary circuits
 
-Guide for a mathematician who wants to *use* the library. 60.4k lines in 205 files (204 modules plus `Audit.lean`), no `sorry`, no `axiom`, no `native_decide`; every
+Guide for a mathematician who wants to *use* the library. 59.4k lines in 203 files (202 modules plus `Audit.lean`), no `sorry`, no `axiom`, no `native_decide`; every
 `#print axioms` output of `lake build RqcLean` is `[propext, Classical.choice, Quot.sound]` or a subset
 (`Rqc.Chain.chain_split` prints `[propext, Quot.sound]`).
 
@@ -192,7 +192,7 @@ The first eight modules are listed in import order (`Basic`, `Conj`, `MatrixInte
 | `Haar/Twirl2Operator` | degree-2 twirl of an arbitrary operator on `ℂ^ι ⊗ ℂ^ι`, `twirl2_operatorι` (`2 ≤ card ι`), and `twirl2_operator` for `ι = Fin d`, by the commutant argument (`eq_of_invariantι`); a second, independent proof from the Weingarten formula is `twirl2_operator_of_weingarten` in `Weingarten/Degree2`; `conjTranspose_swapOp` |
 | `Haar/Twirl2` | degree-2 twirl in product form for any finite index type (`twirl2gι`, `twirl2ι`; `twirl2gι_eq`, `twirl2ι_eq`, `twirl2ι_traceless`, the case `X = A ⊗ B` of the operator form) and its `Fin d` forms (`twirl2g`, `twirl2`, `rfl` bridges `twirl2g_eq_twirl2gι`, `twirl2_eq_twirl2ι`; `twirl2g_eq`, `twirl2_eq`, `twirl2_traceless`); the master trace integrals (`Fin d`) in the `U† X U` and `U X U†` conventions |
 | `Haar/Twirl2Real` | real and Hermitian corollaries of degrees 1 and 2 (`integral_re_trace_conj*`, `integral_trace_conj_sq_real`, `trace_herm_sq_re_nonneg`) |
-| `Haar/Twirl3` | degree-3 moments of `U diag(c) U†` for `Σc = 0` (`Rqc.Cubic`) |
+| `Haar/Twirl3` | degree-3 moments of `U diag(c) U†` for `Σc = 0` (`Rqc.Cubic`), read off the Weingarten formula (`m3_eq`) |
 | `Haar/DiagMoments` | degree-2/3/4 moment tables for the diagonal and off-diagonal entries, each moment stated once with named constants (`Rqc.DiagMoments`) |
 | `Haar/RowDirichlet` | a Haar row has Dirichlet(1,…,1) squared moduli; Dirichlet moments |
 | `Haar/TensorPower` | `tpowι k A = A^{⊗k}` for any finite index type, and `tpowRepι`, the representation `U ↦ U^{⊗k}` |
@@ -229,7 +229,7 @@ The first eight modules are listed in import order (`Basic`, `Conj`, `MatrixInte
 | `Weingarten/AllDegrees` | the first fundamental theorem for all `k`, `d` (`exists_eq_sum_permOp`, `mem_span_permOp`, `inCommutant_iff_mem_span`; proof by the bicommutant theorem), and the Weingarten and moment formulas in Gram-system form (`twirlK_eq_sum_of_gram_mulVec_eq`, `integral_prod_mul_prod_star_of_gram_mulVec_eq`, with solvability `exists_gram_mulVec_eq`, `exists_gram_mulVec_eq_indicator`); the span of the permutation operators is a unital `ᴴ`-closed subalgebra (`mul_mem_span_permOp`, `conjTranspose_mem_span_permOp`) |
 | `Weingarten/InvariantForm` | sesquilinear forms and functionals on operators on `ℂ^ι ⊗ ℂ^ι` that are invariant under conjugation by `U ⊗ U`: on the operators `Z` with `swapOp * Z = Z * swapOp = ε Z`, `ε = ±1`, and vanishing partial trace (`IsTracelessSym ε`) an invariant form is a multiple of the trace form, and it vanishes between the two types (`invariant_form_scalar`); an invariant functional vanishes on `Z` with `tr Z = tr (swapOp * Z) = 0` (`invariant_functional_eq_zero`); the first fundamental theorem for any finite index type, entrywise (`exists_apply_eq_sum_perm`) |
 | `Weingarten/Degree2` | bridge to the `Fin d × Fin d` operator API: `idxTwoEquiv`, `reindex_tpow_two` (`= A ⊗ₖ A`), `reindex_permOp_swap` (`= swapOp`), `reindex_permOp_one`, `reindex_twirlK_two`, and `twirl2_operator_of_weingarten` (a second proof of `twirl2_operator`) |
-| `Weingarten/Degree3` | the case `k = 3` written out (`3 ≤ d`): `cycles3`, `numCycles_fin_three` (`numCycles` on `Perm (Fin 3)`), `gram_k3_apply` (`d³`, `d²`, `d`), `wg3` and `Wg_k3_apply : Wg d 3 σ τ = wg3 d (σ⁻¹ * τ)`, `sum_wg3`, `integral_prod_mul_prod_star_k3`, `twirlK_k3`; the sixth moment of an entry (`integral_norm_pow_six`) and a cross-check against `Haar/Twirl3` (`integral_cj_diagonal_pow_three`, `E_diag_cube_of_weingarten`) |
+| `Weingarten/Degree3` | the case `k = 3` written out (`3 ≤ d`): `cycles3`, `numCycles_fin_three` (`numCycles` on `Perm (Fin 3)`), `gram_k3_apply` (`d³`, `d²`, `d`), `wg3` and `Wg_k3_apply : Wg d 3 σ τ = wg3 d (σ⁻¹ * τ)`, `sum_wg3`, `integral_prod_mul_prod_star_k3`, `twirlK_k3`; the sixth moment of an entry (`integral_norm_pow_six`) and the third moments of `U diag(c) U†` (`integral_cj_diagonal_pow_three`; for `Σ c = 0`, `twirlK_k3_tpow_diagonal_apply`, used by `Haar/Twirl3`) |
 
 ### Haar/Poincare (all in `Rqc.Poincare` except the statement and the headline)
 | Module | Provides |
@@ -408,9 +408,8 @@ The first eight modules are listed in import order (`Basic`, `Conj`, `MatrixInte
   (`C′ = U C U†`) and their means are developed in the project that uses them.
 
 ### 4.4 Degree-3 moments (`Haar/Twirl3`, `Haar/DiagMoments`)
-Assume `Σ cᵢ = 0`. `Rqc.Cubic` (proved by invariance under phases, permutations and one rational rotation, plus the
-degree-2 twirl, without the Weingarten calculus; section 4.5 rederives `E_diag_cube` from the explicit degree-3 Weingarten function
-(`E_diag_cube_of_weingarten`) and none of the other statements):
+Assume `Σ cᵢ = 0`. The third moments `m3 c i j k l m n = E C̃_ij C̃_kl C̃_mn` (`3 ≤ d`) are read off the degree-3 Weingarten formula of
+section 4.5 (`Rqc.Cubic.m3_eq`); the second moments come from the degree-2 twirl. `Rqc.Cubic`:
 - `E_diag`: `E C̃_kk = 0`. `E_diag_sq` (`2 ≤ d`): `E C̃_kk² = p₂/(d(d+1))`. `E_offdiag_sq` (`2 ≤ d`, `i ≠ k`):
   `E |C̃_ik|² = p₂/(d²-1)`. `E_diag_cube` (`3 ≤ d`): `E C̃_kk³ = 2p₃/(d(d+1)(d+2))`.
 - `E_colAbove_normSq`: `E Σ_{i<k} |C̃_ik|² = k p₂/(d²-1)`. `E_bCb` (`3 ≤ d`): `E b†C'b = k(dk-2)p₃/((d-2)(d-1)(d+1)(d+2))`
@@ -477,8 +476,7 @@ Weingarten matrix `Wg d k = (gram d k)⁻¹` for `k ≤ d` and, for every `k` an
   `1/60`); `sum_wg3 : ∑_π wg3 d π = 1/(d (d+1)(d+2))`; `integral_prod_mul_prod_star_k3` (the degree-3 moment formula with `Wg d 3` written
   out) and `twirlK_k3` (the operator form of the degree-3 twirl). Checks: `integral_norm_pow_six : ∫ ‖U a b‖⁶ = 6/(d (d+1)(d+2))`;
   `integral_cj_diagonal_pow_three : ∫ ((U diag(c) U†)ₓₓ)³ = (p₁³ + 3 p₁ p₂ + 2 p₃)/(d (d+1)(d+2))` for arbitrary complex `c`, `p_j = Σ cᵢʲ`;
-  `E_diag_cube_of_weingarten`, the statement of `Rqc.Cubic.E_diag_cube` (`E C̃_kk³ = 2p₃/(d(d+1)(d+2))` for `Σ c = 0`, `3 ≤ d`)
-  derived from `twirlK_k3`, a second proof (the first, by invariance, is in `Haar/Twirl3`).
+  `twirlK_k3_tpow_diagonal_apply`: all entries of the twirl of `diag(c)^{⊗3}` for `Σ c = 0`, from which `Haar/Twirl3` reads off its moments.
 - **Bridge to the degree-2 operator API** (`Weingarten/Degree2`, `e = idxTwoEquiv d : Idx d 2 ≃ Fin d × Fin d`, `i ↦ (i 0, i 1)`):
   `reindex_tpow_two : reindex e e (tpow 2 A) = A ⊗ₖ A`, `reindex_permOp_swap : reindex e e (permOp d (swap 0 1)) = swapOp`,
   `reindex_permOp_one`, `reindex_twirlK_two`, and `twirl2_operator_of_weingarten (2 ≤ d)`: the statement of `twirl2_operator`
@@ -492,9 +490,8 @@ Weingarten matrix `Wg d k = (gram d k)⁻¹` for `k ≤ d` and, for every `k` an
 Mathlib's junk value `0`, not a pseudo-inverse (a mathematical fact, not proved in the library), so `twirlK_eq_sum_Wg` and `integral_prod_mul_prod_star` carry `k ≤ d`; for `d < k` use
 the Gram-system forms of `Weingarten/AllDegrees`, which hold for every `k` and `d` (`gram_symm`, `Wg_symm`, `gram_mul_left`, `Wg_mul_left`, `Wg_apply_eq_Wg_one` and
 `gram_eq_pow_numCycles` hold for all `d`, `k` as well). A Moore-Penrose version of `Wg` is not developed. Not included either: asymptotics and combinatorial expansions of `Wg` (genus expansion, Möbius function of the non-crossing
-partitions), the orthogonal and symplectic groups, the explicit Weingarten function for `k ≥ 4`, and, apart from `E_diag_cube`, the moments of
-`Haar/Twirl3` and `Haar/DiagMoments` (section 4.4), which are proved separately and not rederived from this calculus (the off-diagonal degree-3 tables of
-`DiagMoments` were not cross-checked against the `k = 3` formula).
+partitions), the orthogonal and symplectic groups, and the explicit Weingarten function for `k ≥ 4` (the degree-4
+moments of `Haar/DiagMoments`, section 4.4, are proved separately).
 
 ### 4.6 Law of a Haar row (`Haar/RowDirichlet`, namespace `Rqc.HC`)
 - `map_rowNormSq_haar`: for `V` Haar on `U(k+1)`, `w = (|V₀ᵢ|²)ᵢ` is Dirichlet(1,…,1): its law is the image of `k!·Lebesgue`

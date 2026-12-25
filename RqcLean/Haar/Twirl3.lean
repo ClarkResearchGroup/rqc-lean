@@ -1,22 +1,23 @@
 import RqcLean.Haar.Twirl2
+import RqcLean.Haar.Weingarten.Degree3
 import RqcLean.Matrix.Pivots.SchurPivot
 import RqcLean.Spectral.PowerSums
 
 /-!
 # Haar moments of degree at most three
 
-`C = diag(c)` with `Σ c_i = 0`, `C̃ = U C U†` under Haar measure on `U(d)`. By invariance only
-(no Weingarten calculus): diagonal phases (`m3_phase`), permutations (`m3_perm`), the polarised
-degree-two twirl (`polar`, from `Rqc.twirl2_eq`), `tr C̃ = 0`, and one rational rotation
-(`rel_R`, via `rotU`), the five pattern moments `h₃, k₃, g₃, l₃, f₃` are determined (`solve`).
+`C = diag(c)` with `Σ c_i = 0`, `C̃ = U C U†` under Haar measure on `U(d)`. The third moments
+`m3 c i j k l m n = E C̃_ij C̃_kl C̃_mn` are the entries of the degree-three twirl of `C^{⊗3}`, which the Weingarten
+formula gives (`m3_eq`, from `Rqc.Weingarten.twirlK_k3_tpow_diagonal_apply`). `H_val`, `K_val`, `G_val`, `L_val`,
+`F_val` and `D_val` are its values on the six index patterns that occur. The second moments come from `Rqc.twirl2_eq`.
 Main results: `E_diag`, `E_offdiag_sq`, `E_diag_sq`, `E_diag_cube`, `E_colAbove_normSq`, `E_bCb`
 (`E b†C'b`, `b` the column above the diagonal and `C'` the top-left block of `C̃`).
 
-All declarations live in the nested namespace `Rqc.Cubic` (flat names such as `solve`, `polar`, `d_ne`,
-`K_eq` are too generic for `Rqc`). `Dm` and `Ct` are abbreviations, so `Ct c U = cj U (Dm c)`
-(`Ct_eq_cj`) is seen through by `simp`, `rfl` and `change`. The lemma `continuous_Ct_apply` carries the
-`fun_prop` attribute: the continuity of `U ↦ Ct c U i j` is what `fun_prop` uses for all integrability side goals
-of this file and of the downstream moment tables (`RqcLean.Haar.DiagMoments`).
+All declarations live in the nested namespace `Rqc.Cubic` (flat names such as `d_ne` and `H_val` are too generic
+for `Rqc`). `Dm` and `Ct` are abbreviations, so `Ct c U = cj U (Dm c)` (`Ct_eq_cj`) is seen through by `simp`, `rfl`
+and `change`. The lemma `continuous_Ct_apply` carries the `fun_prop` attribute: the continuity of `U ↦ Ct c U i j` is
+what `fun_prop` uses for all integrability side goals of this file and of the downstream moment tables
+(`RqcLean.Haar.DiagMoments`).
 -/
 
 open MeasureTheory Matrix
@@ -39,12 +40,6 @@ theorem Ct_eq_cj (U : UG d) :
 
 theorem Ct_mul (V U : UG d) : Ct c (V * U) = cj V (Ct c U) := by
   simp only [Ct, cj, Submonoid.coe_mul, Matrix.conjTranspose_mul, Matrix.mul_assoc]
-
-/-- the basic invariance: `E f(V C̃ V†) = E f(C̃)` -/
-theorem E_inv (V : UG d) (f : Matrix (Fin d) (Fin d) ℂ → ℂ) :
-    ∫ U, f (cj V (Ct c U)) ∂haarU = ∫ U, f (Ct c U) ∂haarU := by
-  simp_rw [← Ct_mul]
-  exact integral_mul_left_eq_self (fun U => f (Ct c U)) V
 
 @[fun_prop]
 theorem continuous_Ct_apply (i j : Fin d) : Continuous fun U : UG d => Ct c U i j :=
@@ -81,57 +76,6 @@ theorem cj_perm_apply (σ : Equiv.Perm (Fin d)) (M : Matrix (Fin d) (Fin d) ℂ)
   simp only [Equiv.Perm.permMatrix, PEquiv.mul_toMatrix_toPEquiv, PEquiv.toMatrix_toPEquiv_mul,
     Matrix.submatrix_apply, id, Equiv.Perm.inv_def, Equiv.symm_symm]
 
-theorem m3_perm (σ : Equiv.Perm (Fin d)) (i j k l m n : Fin d) :
-    m3 c (σ i) (σ j) (σ k) (σ l) (σ m) (σ n) = m3 c i j k l m n := by
-  have := E_inv c (permU σ) fun M => M i j * M k l * M m n
-  simp only [cj_perm_apply] at this
-  exact this
-
-
-/-! ### Diagonal phases -/
-
-/-- multiplicity of `a` in the index triple `(x, y, z)` -/
-def cnt3 (a x y z : Fin d) : ℕ :=
-  (if x = a then 1 else 0) + (if y = a then 1 else 0) + (if z = a then 1 else 0)
-
-theorem cnt3_le (a x y z : Fin d) : cnt3 a x y z ≤ 3 := by
-  unfold cnt3; split_ifs <;> omega
-
-theorem phase_fn (a x : Fin d) :
-    (if x = a then Complex.I else 1) = Complex.I ^ (if x = a then 1 else 0) := by
-  split_ifs <;> simp
-
-theorem cj_phase_apply (a : Fin d) (M : Matrix (Fin d) (Fin d) ℂ) (i j : Fin d) :
-    cj (phaseU a) M i j
-      = Complex.I ^ (if i = a then 1 else 0) * M i j * (star Complex.I) ^ (if j = a then 1 else 0) := by
-  simp only [cj, phaseU, Matrix.diagonal_conjTranspose,
-    Matrix.diagonal_mul, Matrix.mul_diagonal, Pi.star_apply]
-  rw [phase_fn, phase_fn, star_pow]
-
-/-- **(Φ)**: a degree-three moment vanishes unless the row and column multisets agree -/
-theorem m3_phase (a : Fin d) {i j k l m n : Fin d} (h : cnt3 a i k m ≠ cnt3 a j l n) :
-    m3 c i j k l m n = 0 := by
-  have hE := E_inv c (phaseU a) fun M => M i j * M k l * M m n
-  simp only [cj_phase_apply] at hE
-  set z := Complex.I ^ cnt3 a i k m * (star Complex.I) ^ cnt3 a j l n with hz
-  have hpt : ∀ U : UG d, Complex.I ^ (if i = a then 1 else 0) * Ct c U i j *
-      (star Complex.I) ^ (if j = a then 1 else 0) *
-      (Complex.I ^ (if k = a then 1 else 0) * Ct c U k l * (star Complex.I) ^ (if l = a then 1 else 0)) *
-      (Complex.I ^ (if m = a then 1 else 0) * Ct c U m n * (star Complex.I) ^ (if n = a then 1 else 0))
-      = z * (Ct c U i j * Ct c U k l * Ct c U m n) := by
-    intro U
-    simp only [hz, cnt3, pow_add]
-    ring
-  simp only [hpt, integral_const_mul] at hE
-  have hne : z ≠ 1 := phase_ne_one (cnt3_le _ _ _ _) (cnt3_le _ _ _ _) h
-  have h2 : (z - 1) * m3 c i j k l m n = 0 := by
-    unfold m3; rw [sub_mul, hE, one_mul, sub_self]
-  rcases mul_eq_zero.mp h2 with h0 | h0
-  · exact absurd (sub_eq_zero.mp h0) hne
-  · exact h0
-
-/-! ### Permutations -/
-
 /-- a permutation sending a given triple of distinct indices to another -/
 theorem exists_perm_triple {a b e a' b' e' : Fin d} (hab : a ≠ b) (hae : a ≠ e) (hbe : b ≠ e)
     (hab' : a' ≠ b') (hae' : a' ≠ e') (hbe' : b' ≠ e') :
@@ -144,81 +88,11 @@ theorem exists_perm_triple {a b e a' b' e' : Fin d} (hab : a ≠ b) (hae : a ≠
 theorem m3_def (i j k l m n : Fin d) :
     ∫ U, Ct c U i j * Ct c U k l * Ct c U m n ∂haarU = m3 c i j k l m n := rfl
 
-/-! ### The polarised degree-two twirl -/
-
 theorem twirl2_apply (X : Matrix (Fin d) (Fin d) ℂ) (p q : Fin d × Fin d) :
     twirl2 X p q = ∫ U, cj U X p.1 q.1 * cj U X p.2 q.2 ∂haarU := by
   simp only [twirl2, Matrix.of_apply]; rfl
 
-/-- polarisation of `twirl2_eq`: the symmetrised bilinear degree-two twirl -/
-theorem polar (X Y : Matrix (Fin d) (Fin d) ℂ) (hd : 2 ≤ d) (p q : Fin d × Fin d) :
-    ∫ U, (cj U X p.1 q.1 * cj U Y p.2 q.2 + cj U Y p.1 q.1 * cj U X p.2 q.2) ∂haarU
-      = (2 * d * X.trace * Y.trace - (X * Y).trace - (Y * X).trace) / (d * (d ^ 2 - 1))
-          * (1 : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ) p q
-        + (d * ((X * Y).trace + (Y * X).trace) - 2 * X.trace * Y.trace) / (d * (d ^ 2 - 1))
-          * swapOp p q := by
-  have e1 := congrFun (congrFun (twirl2_eq (X + Y) hd) p) q
-  have e2 := congrFun (congrFun (twirl2_eq X hd) p) q
-  have e3 := congrFun (congrFun (twirl2_eq Y hd) p) q
-  rw [twirl2_apply] at e1 e2 e3
-  simp only [Matrix.add_apply, Matrix.smul_apply, smul_eq_mul, cj_add] at e1 e2 e3
-  have hX : Continuous fun U : UG d => cj U X p.1 q.1 := (continuous_cj X).matrix_elem _ _
-  have hX' : Continuous fun U : UG d => cj U X p.2 q.2 := (continuous_cj X).matrix_elem _ _
-  have hY : Continuous fun U : UG d => cj U Y p.1 q.1 := (continuous_cj Y).matrix_elem _ _
-  have hY' : Continuous fun U : UG d => cj U Y p.2 q.2 := (continuous_cj Y).matrix_elem _ _
-  have hpt : ∀ U : UG d, cj U X p.1 q.1 * cj U Y p.2 q.2 + cj U Y p.1 q.1 * cj U X p.2 q.2
-      = (cj U X p.1 q.1 + cj U Y p.1 q.1) * (cj U X p.2 q.2 + cj U Y p.2 q.2)
-        - cj U X p.1 q.1 * cj U X p.2 q.2 - cj U Y p.1 q.1 * cj U Y p.2 q.2 := fun U => by ring
-  simp only [hpt]
-  have i1 : Integrable (fun U : UG d => (cj U X p.1 q.1 + cj U Y p.1 q.1) *
-      (cj U X p.2 q.2 + cj U Y p.2 q.2)) haarU := integrable_haarU_of_continuous _ ((hX.add hY).mul (hX'.add hY'))
-  have i2 : Integrable (fun U : UG d => cj U X p.1 q.1 * cj U X p.2 q.2) haarU := integrable_haarU_of_continuous _ (hX.mul hX')
-  have i3 : Integrable (fun U : UG d => cj U Y p.1 q.1 * cj U Y p.2 q.2) haarU := integrable_haarU_of_continuous _ (hY.mul hY')
-  have i12 : Integrable (fun U : UG d => (cj U X p.1 q.1 + cj U Y p.1 q.1) *
-      (cj U X p.2 q.2 + cj U Y p.2 q.2) - cj U X p.1 q.1 * cj U X p.2 q.2) haarU := i1.sub i2
-  rw [integral_sub i12 i3, integral_sub i1 i2, e1, e2, e3]
-  simp only [Matrix.trace_add, Matrix.add_mul, Matrix.mul_add]
-  ring
-
-/-! ### Pattern constants -/
-
-section patterns
-
-variable {c}
-
-theorem K_eq {x y x' y' : Fin d} (h : x ≠ y) (h' : x' ≠ y') :
-    m3 c x x x x y y = m3 c x' x' x' x' y' y' := by
-  obtain ⟨σ, h1, h2⟩ := exists_perm_pair h h'
-  have := m3_perm c σ x x x x y y
-  rw [h1, h2] at this; exact this.symm
-
-theorem G_eq {x y x' y' : Fin d} (h : x ≠ y) (h' : x' ≠ y') :
-    m3 c x x x y y x = m3 c x' x' x' y' y' x' := by
-  obtain ⟨σ, h1, h2⟩ := exists_perm_pair h h'
-  have := m3_perm c σ x x x y y x
-  rw [h1, h2] at this; exact this.symm
-
-theorem H_eq (x x' : Fin d) : m3 c x x x x x x = m3 c x' x' x' x' x' x' := by
-  have := m3_perm c (Equiv.swap x x') x x x x x x
-  rw [Equiv.swap_apply_left] at this; exact this.symm
-
-theorem L_eq {x y z x' y' z' : Fin d} (hxy : x ≠ y) (hxz : x ≠ z) (hyz : y ≠ z)
-    (hxy' : x' ≠ y') (hxz' : x' ≠ z') (hyz' : y' ≠ z') :
-    m3 c z z x y y x = m3 c z' z' x' y' y' x' := by
-  obtain ⟨σ, h1, h2, h3⟩ := exists_perm_triple hxy hxz hyz hxy' hxz' hyz'
-  have := m3_perm c σ z z x y y x
-  rw [h1, h2, h3] at this; exact this.symm
-
-theorem F_eq {x y z x' y' z' : Fin d} (hxy : x ≠ y) (hxz : x ≠ z) (hyz : y ≠ z)
-    (hxy' : x' ≠ y') (hxz' : x' ≠ z') (hyz' : y' ≠ z') :
-    m3 c x y y z z x = m3 c x' y' y' z' z' x' := by
-  obtain ⟨σ, h1, h2, h3⟩ := exists_perm_triple hxy hxz hyz hxy' hxz' hyz'
-  have := m3_perm c σ x y y z z x
-  rw [h1, h2, h3] at this; exact this.symm
-
-end patterns
-
-/-! ### Splitting sums over `Fin d` -/
+/-! ### Splitting a sum over `Fin d` -/
 
 theorem sum_split1 (x : Fin d) (F : Fin d → ℂ) (A Z : ℂ)
     (hA : F x = A) (hZ : ∀ z, z ≠ x → F z = Z) : ∑ z, F z = A + ((d : ℂ) - 1) * Z := by
@@ -228,223 +102,14 @@ theorem sum_split1 (x : Fin d) (F : Fin d → ℂ) (A Z : ℂ)
   have : 1 ≤ d := Nat.one_le_iff_ne_zero.mpr (fun h => by subst h; exact x.elim0)
   push_cast [this]; ring
 
-theorem sum_split2 {x y : Fin d} (hxy : x ≠ y) (F : Fin d → ℂ) (A B Z : ℂ)
-    (hA : F x = A) (hB : F y = B) (hZ : ∀ z, z ≠ x → z ≠ y → F z = Z) :
-    ∑ z, F z = A + B + ((d : ℂ) - 2) * Z := by
-  rw [← Finset.add_sum_erase _ _ (Finset.mem_univ x), hA,
-    ← Finset.add_sum_erase _ _ (Finset.mem_erase.mpr ⟨hxy.symm, Finset.mem_univ y⟩), hB,
-    Finset.sum_congr rfl fun z hz => hZ z (Finset.ne_of_mem_erase (Finset.mem_of_mem_erase hz))
-      (Finset.ne_of_mem_erase hz), Finset.sum_const,
-    Finset.card_erase_of_mem (Finset.mem_erase.mpr ⟨hxy.symm, Finset.mem_univ y⟩),
-    Finset.card_erase_of_mem (Finset.mem_univ x), Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
-  have : 2 ≤ d := by
-    have := Fintype.card_le_of_injective (fun i : Fin 2 => if i = 0 then x else y) (by
-      intro i j hij; fin_cases i <;> fin_cases j <;> simp_all [eq_comm])
-    simpa using this
-  have h2 : ((d - 1 - 1 : ℕ) : ℂ) = (d : ℂ) - 2 := by
-    rw [Nat.sub_sub, Nat.cast_sub this]; norm_num
-  rw [h2]; ring
+/-! ### The values -/
 
-
-/-! ### Five linear relations -/
-
-section relations
+section values
 
 variable {c}
 
 theorem trace_Dm : (Dm c).trace = ((∑ i, c i : ℝ) : ℂ) := by
   simp [Matrix.trace, Matrix.diagonal_apply_eq]
-
-theorem trace_Dm3 : (Dm c * (Dm c * Dm c)).trace = ((Rqc.PowerSums.p c 3 : ℝ) : ℂ) := by
-  simp only [Matrix.diagonal_mul_diagonal, Matrix.trace, Matrix.diag, Matrix.diagonal_apply_eq,
-    Rqc.PowerSums.p]
-  push_cast; congr 1; ext i; ring
-
-theorem trace_Dm3' : (Dm c * Dm c * Dm c).trace = ((Rqc.PowerSums.p c 3 : ℝ) : ℂ) := by
-  rw [Matrix.mul_assoc]; exact trace_Dm3
-
-theorem cj_sq_apply (U : UG d) (i j : Fin d) :
-    cj U (Dm c * Dm c) i j = ∑ z, Ct c U i z * Ct c U z j := by
-  rw [← cj_mul, Matrix.mul_apply]
-
-
-/-- (v) `h₃ + (d-1) k₃ = 0` -/
-theorem rel_v (hc0 : ∑ i, c i = 0) {a b : Fin d} (hab : a ≠ b) :
-    m3 c a a a a a a + ((d : ℂ) - 1) * m3 c a a a a b b = 0 := by
-  have hs : ∑ z, m3 c a a a a z z = 0 := by
-    unfold m3
-    rw [← integral_finsetSum _ (fun z _ => integrable_haarU_of_continuous _ (by fun_prop))]
-    have : ∀ U : UG d, ∑ z, Ct c U a a * Ct c U a a * Ct c U z z = 0 := by
-      intro U; rw [← Finset.mul_sum, trace_Ct c U hc0, mul_zero]
-    simp [this]
-  rwa [sum_split1 a (fun z => m3 c a a a a z z) (m3 c a a a a a a) (m3 c a a a a b b) rfl
-    (fun z hz => K_eq (Ne.symm hz) hab)] at hs
-
-/-- (vii) `2 g₃ + (d-2) l₃ = 0` -/
-theorem rel_vii (hc0 : ∑ i, c i = 0) {a b e : Fin d} (hab : a ≠ b) (hae : a ≠ e) (hbe : b ≠ e) :
-    2 * m3 c a a a b b a + ((d : ℂ) - 2) * m3 c e e a b b a = 0 := by
-  have hs : ∑ z, m3 c z z a b b a = 0 := by
-    unfold m3
-    rw [← integral_finsetSum _ (fun z _ => integrable_haarU_of_continuous _ (by fun_prop))]
-    have : ∀ U : UG d, ∑ z, Ct c U z z * Ct c U a b * Ct c U b a = 0 := by
-      intro U; rw [← Finset.sum_mul, ← Finset.sum_mul, trace_Ct c U hc0, zero_mul, zero_mul]
-    simp [this]
-  rw [sum_split2 hab (fun z => m3 c z z a b b a) (m3 c a a a b b a) (m3 c a a a b b a) (m3 c e e a b b a) rfl
-    (by rw [m3_swap23 c b b a b b a]; exact G_eq (Ne.symm hab) hab)
-    (fun z hza hzb => L_eq hab (Ne.symm hza) (Ne.symm hzb) hab hae hbe)] at hs
-  linear_combination hs
-
-theorem polar_Ct (hd : 2 ≤ d) (p q : Fin d × Fin d) :
-    ∫ U, (Ct c U p.1 q.1 * (∑ z, Ct c U p.2 z * Ct c U z q.2)
-      + (∑ z, Ct c U p.1 z * Ct c U z q.1) * Ct c U p.2 q.2) ∂haarU
-      = (2 * d * (Dm c).trace * (Dm c * Dm c).trace - 2 * ((Rqc.PowerSums.p c 3 : ℝ) : ℂ))
-            / (d * (d ^ 2 - 1)) * (1 : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ) p q
-        + (2 * d * ((Rqc.PowerSums.p c 3 : ℝ) : ℂ) - 2 * (Dm c).trace * (Dm c * Dm c).trace)
-            / (d * (d ^ 2 - 1)) * swapOp p q := by
-  have := polar (Dm c) (Dm c * Dm c) hd p q
-  simp only [cj_sq_apply, trace_Dm3, trace_Dm3'] at this
-  rw [this]; ring
-
-/-- (viii) `2 k₃ + 2 g₃ + 2 (d-2) l₃ = -2 p₃/(d(d²-1))` -/
-theorem rel_viii (hc0 : ∑ i, c i = 0) {a b e : Fin d} (hab : a ≠ b) (hae : a ≠ e) (hbe : b ≠ e)
-    (hd : 2 ≤ d) :
-    2 * m3 c a a a a b b + 2 * m3 c a a a b b a + 2 * ((d : ℂ) - 2) * m3 c e e a b b a
-      = -2 * ((Rqc.PowerSums.p c 3 : ℝ) : ℂ) / (d * (d ^ 2 - 1)) := by
-  have h := polar_Ct (c := c) hd (a, b) (a, b)
-  have htr : (Dm c).trace = 0 := by rw [trace_Dm, hc0]; simp
-  simp only [htr, Matrix.one_apply_eq, swapOp, Matrix.of_apply, hab, false_and, ite_false,
-    mul_zero, zero_mul, add_zero, mul_one] at h
-  have hs : ∫ U, (Ct c U a a * (∑ z, Ct c U b z * Ct c U z b)
-      + (∑ z, Ct c U a z * Ct c U z a) * Ct c U b b) ∂haarU
-      = ∑ z, (m3 c a a b z z b + m3 c a z z a b b) := by
-    unfold m3
-    have : ∀ U : UG d, Ct c U a a * (∑ z, Ct c U b z * Ct c U z b)
-        + (∑ z, Ct c U a z * Ct c U z a) * Ct c U b b
-        = ∑ z, (Ct c U a a * Ct c U b z * Ct c U z b + Ct c U a z * Ct c U z a * Ct c U b b) := by
-      intro U
-      rw [Finset.mul_sum, Finset.sum_mul, ← Finset.sum_add_distrib]
-      refine Finset.sum_congr rfl fun z _ => by ring
-    simp only [this]
-    rw [integral_finsetSum _ (fun z _ => integrable_haarU_of_continuous _ (by fun_prop))]
-    refine Finset.sum_congr rfl fun z _ => ?_
-    exact integral_add (integrable_haarU_of_continuous _ (by fun_prop)) (integrable_haarU_of_continuous _ (by fun_prop))
-  rw [hs, sum_split2 hab (fun z => m3 c a a b z z b + m3 c a z z a b b)
-      (m3 c a a a b b a + m3 c a a a a b b)
-      (m3 c a a a a b b + m3 c a a a b b a) (m3 c e e a b b a + m3 c e e a b b a)
-      (by rw [m3_swap23 c a a b a a b])
-      (by
-        rw [m3_swap12 c a a b b b b, m3_swap23 c b b a a b b, K_eq (Ne.symm hab) hab,
-          m3_swap23 c a b b a b b, m3_swap12 c a b b b b a, m3_swap23 c b b a b b a,
-          G_eq (Ne.symm hab) hab])
-      (fun z hza hzb => by
-        rw [L_eq (x := b) (y := z) (z := a) (Ne.symm hzb) hab.symm hza hab hae hbe,
-          m3_swap23 c a z z a b b, m3_swap12 c a z b b z a,
-          L_eq (x := a) (y := z) (z := b) (Ne.symm hza) hab hzb hab hae hbe])] at h
-  linear_combination h
-
-/-- (iv) `4 g₃ + 2 (d-2) f₃ = 2 d p₃/(d(d²-1))` -/
-theorem rel_iv (hc0 : ∑ i, c i = 0) {a b e : Fin d} (hab : a ≠ b) (hae : a ≠ e) (hbe : b ≠ e)
-    (hd : 2 ≤ d) :
-    4 * m3 c a a a b b a + 2 * ((d : ℂ) - 2) * m3 c a b b e e a
-      = 2 * d * ((Rqc.PowerSums.p c 3 : ℝ) : ℂ) / (d * (d ^ 2 - 1)) := by
-  have h := polar_Ct (c := c) hd (a, b) (b, a)
-  have htr : (Dm c).trace = 0 := by rw [trace_Dm, hc0]; simp
-  simp only [htr, Matrix.one_apply, swapOp, Matrix.of_apply, Prod.mk.injEq, hab, Ne.symm hab,
-    and_self, ite_true, ite_false, mul_zero, zero_mul, zero_add, mul_one,
-    sub_zero] at h
-  have hs : ∫ U, (Ct c U a b * (∑ z, Ct c U b z * Ct c U z a)
-      + (∑ z, Ct c U a z * Ct c U z b) * Ct c U b a) ∂haarU
-      = ∑ z, (m3 c a b b z z a + m3 c a z z b b a) := by
-    unfold m3
-    have : ∀ U : UG d, Ct c U a b * (∑ z, Ct c U b z * Ct c U z a)
-        + (∑ z, Ct c U a z * Ct c U z b) * Ct c U b a
-        = ∑ z, (Ct c U a b * Ct c U b z * Ct c U z a + Ct c U a z * Ct c U z b * Ct c U b a) := by
-      intro U
-      rw [Finset.mul_sum, Finset.sum_mul, ← Finset.sum_add_distrib]
-      refine Finset.sum_congr rfl fun z _ => by ring
-    simp only [this]
-    rw [integral_finsetSum _ (fun z _ => integrable_haarU_of_continuous _ (by fun_prop))]
-    refine Finset.sum_congr rfl fun z _ => ?_
-    exact integral_add (integrable_haarU_of_continuous _ (by fun_prop)) (integrable_haarU_of_continuous _ (by fun_prop))
-  have hGb : m3 c a b b b b a = m3 c a a a b b a := by
-    rw [m3_swap12 c a b b b b a, m3_swap23 c b b a b b a]; exact G_eq (Ne.symm hab) hab
-  rw [hs, sum_split2 hab (fun z => m3 c a b b z z a + m3 c a z z b b a)
-      (m3 c a a a b b a + m3 c a a a b b a)
-      (m3 c a a a b b a + m3 c a a a b b a) (m3 c a b b e e a + m3 c a b b e e a)
-      (by rw [m3_swap23 c a b b a a a, m3_swap12 c a b a a b a])
-      (by rw [hGb])
-      (fun z hza hzb => by
-        rw [F_eq (x := a) (y := b) (z := z) hab (Ne.symm hza) (Ne.symm hzb) hab hae hbe,
-          F_eq (x := a) (y := z) (z := b) (Ne.symm hza) hab hzb hab hae hbe])] at h
-  linear_combination h
-
-theorem cj_rot_apply {a b : Fin d} (hab : a ≠ b) (M : Matrix (Fin d) (Fin d) ℂ) :
-    cj (rotU a b hab) M a a
-      = 9/25 * M a a + 12/25 * M a b + 12/25 * M b a + 16/25 * M b b := by
-  have hl : ∀ g : Fin d → ℂ, ∑ y, rotM a b a y * g y = 3/5 * g a + 4/5 * g b := by
-    intro g
-    simp only [rotM_row_i a b hab, add_mul, ite_mul, zero_mul, Finset.sum_add_distrib,
-      Finset.sum_ite_eq', Finset.mem_univ, ite_true]
-    push_cast; ring
-  have hr : ∀ g : Fin d → ℂ, ∑ y, g y * star (rotM a b a y) = 3/5 * g a + 4/5 * g b := by
-    intro g
-    simp only [rotM_row_i a b hab, star_add, apply_ite star, star_zero, mul_add, mul_ite,
-      mul_zero, Finset.sum_add_distrib, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
-    simp only [Complex.star_def, Complex.conj_ofReal]
-    push_cast; ring
-  simp only [cj, rotU, Matrix.mul_apply, Matrix.conjTranspose_apply]
-  rw [hr, hl, hl]
-  ring
-
-/-- (R) the rotation relation `h₃ = k₃ + 2 g₃` -/
-theorem rel_R {a b : Fin d} (hab : a ≠ b) :
-    m3 c a a a a a a = m3 c a a a a b b + 2 * m3 c a a a b b a := by
-  have hE := E_inv c (rotU a b hab) fun M => M a a ^ 3
-  simp only [cj_rot_apply] at hE
-  have hpt : ∀ U : UG d, (9/25 * Ct c U a a + 12/25 * Ct c U a b + 12/25 * Ct c U b a
-      + 16/25 * Ct c U b b) ^ 3 =
-      (729/15625:ℂ) * (Ct c U a a * Ct c U a a * Ct c U a a) +
-        (3888/15625:ℂ) * (Ct c U a a * Ct c U a a * Ct c U b b) +
-        (2916/15625:ℂ) * (Ct c U a a * Ct c U a a * Ct c U a b) +
-        (2916/15625:ℂ) * (Ct c U a a * Ct c U a a * Ct c U b a) +
-        (6912/15625:ℂ) * (Ct c U a a * Ct c U b b * Ct c U b b) +
-        (10368/15625:ℂ) * (Ct c U a a * Ct c U b b * Ct c U a b) +
-        (10368/15625:ℂ) * (Ct c U a a * Ct c U b b * Ct c U b a) +
-        (3888/15625:ℂ) * (Ct c U a a * Ct c U a b * Ct c U a b) +
-        (7776/15625:ℂ) * (Ct c U a a * Ct c U a b * Ct c U b a) +
-        (3888/15625:ℂ) * (Ct c U a a * Ct c U b a * Ct c U b a) +
-        (4096/15625:ℂ) * (Ct c U b b * Ct c U b b * Ct c U b b) +
-        (9216/15625:ℂ) * (Ct c U b b * Ct c U b b * Ct c U a b) +
-        (9216/15625:ℂ) * (Ct c U b b * Ct c U b b * Ct c U b a) +
-        (6912/15625:ℂ) * (Ct c U b b * Ct c U a b * Ct c U a b) +
-        (13824/15625:ℂ) * (Ct c U b b * Ct c U a b * Ct c U b a) +
-        (6912/15625:ℂ) * (Ct c U b b * Ct c U b a * Ct c U b a) +
-        (1728/15625:ℂ) * (Ct c U a b * Ct c U a b * Ct c U a b) +
-        (5184/15625:ℂ) * (Ct c U a b * Ct c U a b * Ct c U b a) +
-        (5184/15625:ℂ) * (Ct c U a b * Ct c U b a * Ct c U b a) +
-        (1728/15625:ℂ) * (Ct c U b a * Ct c U b a * Ct c U b a) := fun U => by ring
-  have h3 : ∀ U : UG d, Ct c U a a ^ 3 = Ct c U a a * Ct c U a a * Ct c U a a := fun U => by ring
-  simp only [hpt, h3] at hE
-  simp (disch := exact integrable_haarU_of_continuous _ (by fun_prop)) only [integral_add, integral_const_mul, m3_def] at hE
-  rw [m3_phase c a (i := a) (j := a) (k := a) (l := a) (m := a) (n := b) (by simp [cnt3, hab.symm]),
-    m3_phase c a (i := a) (j := a) (k := a) (l := a) (m := b) (n := a) (by simp [cnt3, hab.symm]),
-    m3_phase c a (i := a) (j := a) (k := b) (l := b) (m := a) (n := b) (by simp [cnt3, hab.symm]),
-    m3_phase c a (i := a) (j := a) (k := b) (l := b) (m := b) (n := a) (by simp [cnt3, hab.symm]),
-    m3_phase c a (i := a) (j := a) (k := a) (l := b) (m := a) (n := b) (by simp [cnt3, hab.symm]),
-    m3_phase c a (i := a) (j := a) (k := b) (l := a) (m := b) (n := a) (by simp [cnt3, hab.symm]),
-    m3_phase c a (i := b) (j := b) (k := b) (l := b) (m := a) (n := b) (by simp [cnt3, hab.symm]),
-    m3_phase c a (i := b) (j := b) (k := b) (l := b) (m := b) (n := a) (by simp [cnt3, hab.symm]),
-    m3_phase c a (i := b) (j := b) (k := a) (l := b) (m := a) (n := b) (by simp [cnt3, hab.symm]),
-    m3_phase c a (i := b) (j := b) (k := b) (l := a) (m := b) (n := a) (by simp [cnt3, hab.symm]),
-    m3_phase c a (i := a) (j := b) (k := a) (l := b) (m := a) (n := b) (by simp [cnt3, hab.symm]),
-    m3_phase c a (i := a) (j := b) (k := a) (l := b) (m := b) (n := a) (by simp [cnt3, hab.symm]),
-    m3_phase c a (i := a) (j := b) (k := b) (l := a) (m := b) (n := a) (by simp [cnt3, hab.symm]),
-    m3_phase c a (i := b) (j := a) (k := b) (l := a) (m := b) (n := a) (by simp [cnt3, hab.symm])] at hE
-  rw [H_eq b a, m3_swap12 c a a b b b b, m3_swap23 c b b a a b b, K_eq (Ne.symm hab) hab,
-    m3_swap23 c b b a b b a, G_eq (Ne.symm hab) hab] at hE
-  linear_combination (-15625 / 10800 : ℂ) * hE
-
-/-! ### Solving the linear system -/
 
 theorem d_ne (hd : 3 ≤ d) :
     (d : ℂ) ≠ 0 ∧ (d : ℂ) - 1 ≠ 0 ∧ (d : ℂ) + 1 ≠ 0 ∧ (d : ℂ) + 2 ≠ 0 ∧ (d : ℂ) - 2 ≠ 0 := by
@@ -461,64 +126,103 @@ theorem d_ne (hd : 3 ≤ d) :
   · have : ((d - 2 : ℝ) : ℂ) = ((0 : ℝ) : ℂ) := by push_cast; exact h
     have := Complex.ofReal_injective this; linarith
 
-/-- the solution of the five relations: `g₃`, `f₃`, `h₃` -/
-theorem solve (hc0 : ∑ i, c i = 0) (hd : 3 ≤ d) {a b e : Fin d} (hab : a ≠ b) (hae : a ≠ e)
-    (hbe : b ≠ e) :
-    m3 c a a a b b a = ((Rqc.PowerSums.p c 3 : ℝ) : ℂ) / (((d : ℂ) - 1) * (d + 1) * (d + 2)) ∧
-    m3 c a b b e e a
-      = (d : ℂ) * ((Rqc.PowerSums.p c 3 : ℝ) : ℂ) / (((d : ℂ) - 2) * (d - 1) * (d + 1) * (d + 2)) ∧
-    m3 c a a a a a a = 2 * ((Rqc.PowerSums.p c 3 : ℝ) : ℂ) / ((d : ℂ) * (d + 1) * (d + 2)) := by
+/-- **The third moments from the Weingarten formula.** The three brackets with coefficient `-2d` are the
+transpositions, the two with coefficient `d²` the 3-cycles, matching the column indices `(j, l, n)` with the row
+indices `(i, k, m)`. -/
+theorem m3_eq (hc0 : ∑ i, c i = 0) (hd : 3 ≤ d) (i j k l m n : Fin d) :
+    m3 c i j k l m n
+      = ((Rqc.PowerSums.p c 3 : ℝ) : ℂ) / ((d : ℂ) * (d - 1) * (d + 1) * (d - 2) * (d + 2)) *
+          (4 * (if j = i ∧ l = k ∧ n = m then 1 else 0)
+            - 2 * d * ((if j = k ∧ l = i ∧ n = m then 1 else 0) + (if j = m ∧ l = k ∧ n = i then 1 else 0)
+                + (if j = i ∧ l = m ∧ n = k then 1 else 0))
+            + d ^ 2 * ((if j = k ∧ l = m ∧ n = i then 1 else 0) + (if j = m ∧ l = i ∧ n = k then 1 else 0))) := by
+  have h : m3 c i j k l m n
+      = Weingarten.twirlK 3 (Weingarten.tpow 3 (Dm c)) ![i, k, m] ![j, l, n] := by
+    rw [Weingarten.twirlK_apply]
+    refine integral_congr_ae (Filter.Eventually.of_forall fun U => ?_)
+    beta_reduce
+    rw [Weingarten.conjTranspose_tpow, ← Weingarten.tpow_mul, ← Weingarten.tpow_mul, Weingarten.tpow_apply,
+      Fin.prod_univ_three]
+    rfl
+  have hc0' : ∑ a, (c a : ℂ) = 0 := by exact_mod_cast hc0
+  have hp : ∑ a, (c a : ℂ) ^ 3 = ((Rqc.PowerSums.p c 3 : ℝ) : ℂ) := by simp [Rqc.PowerSums.p]
+  have hvec : ∀ f : Fin 3 → Fin d, ![j, l, n] = f ↔ j = f 0 ∧ l = f 1 ∧ n = f 2 := fun f => by
+    rw [eq_comm, Weingarten.idx_three_ext_iff, eq_comm, @eq_comm _ (f 1), @eq_comm _ (f 2)]
+  have e1 : (![j, l, n] = ![i, k, m] ∘ ⇑(1 : Equiv.Perm (Fin 3))) ↔ j = i ∧ l = k ∧ n = m := hvec _
+  have e2 : (![j, l, n] = ![i, k, m] ∘ ⇑(Equiv.swap (0 : Fin 3) 1)) ↔ j = k ∧ l = i ∧ n = m := hvec _
+  have e3 : (![j, l, n] = ![i, k, m] ∘ ⇑(Equiv.swap (0 : Fin 3) 2)) ↔ j = m ∧ l = k ∧ n = i := hvec _
+  have e4 : (![j, l, n] = ![i, k, m] ∘ ⇑(Equiv.swap (1 : Fin 3) 2)) ↔ j = i ∧ l = m ∧ n = k := hvec _
+  have e5 : (![j, l, n] = ![i, k, m] ∘ ⇑(Equiv.swap 0 1 * Equiv.swap 1 2 : Equiv.Perm (Fin 3))) ↔ j = k ∧ l = m ∧ n = i :=
+    hvec _
+  have e6 : (![j, l, n] = ![i, k, m] ∘ ⇑(Equiv.swap 1 2 * Equiv.swap 0 1 : Equiv.Perm (Fin 3))) ↔ j = m ∧ l = i ∧ n = k :=
+    hvec _
+  have c1 : Weingarten.cycles3 1 = 3 := by decide
+  have c2 : Weingarten.cycles3 (Equiv.swap 0 1) = 2 := by decide
+  have c3 : Weingarten.cycles3 (Equiv.swap 0 2) = 2 := by decide
+  have c4 : Weingarten.cycles3 (Equiv.swap 1 2) = 2 := by decide
+  have c5 : Weingarten.cycles3 (Equiv.swap 0 1 * Equiv.swap 1 2) = 1 := by decide
+  have c6 : Weingarten.cycles3 (Equiv.swap 1 2 * Equiv.swap 0 1) = 1 := by decide
+  have hq : (d : ℂ) * ((d : ℂ) ^ 2 - 1) * ((d : ℂ) ^ 2 - 4) = (d : ℂ) * (d - 1) * (d + 1) * (d - 2) * (d + 2) := by
+    ring
+  rw [h, Weingarten.twirlK_k3_tpow_diagonal_apply hd _ hc0', hp, hq, Weingarten.sum_perm_fin_three]
+  simp only [e1, e2, e3, e4, e5, e6, c1, c2, c3, c4, c5, c6]
+  norm_num only [ite_true, ite_false]
+  ring
+
+/-- `E C̃_xx³` -/
+theorem H_val (hc0 : ∑ i, c i = 0) (hd : 3 ≤ d) (x : Fin d) :
+    m3 c x x x x x x = 2 * ((Rqc.PowerSums.p c 3 : ℝ) : ℂ) / ((d : ℂ) * (d + 1) * (d + 2)) := by
   obtain ⟨h0, h1, h1', h2', h2⟩ := d_ne hd
-  have hv := rel_v hc0 hab
-  have hR := rel_R (c := c) hab
-  have hvii := rel_vii hc0 hab hae hbe
-  have hviii := rel_viii hc0 hab hae hbe (by omega)
-  have hiv := rel_iv hc0 hab hae hbe (by omega)
-  set P := ((Rqc.PowerSums.p c 3 : ℝ) : ℂ)
-  set D := (d : ℂ)
-  have hden : D * (D ^ 2 - 1) ≠ 0 := by
-    have : D ^ 2 - 1 = (D - 1) * (D + 1) := by ring
-    rw [this]; exact mul_ne_zero h0 (mul_ne_zero h1 h1')
-  rw [eq_div_iff hden] at hviii hiv
-  have hG : m3 c a a a b b a * ((D - 1) * (D + 1) * (D + 2)) = P := by
-    linear_combination (-1/2 : ℂ) * hviii + D * (D ^ 2 - 1) * hvii + (D ^ 2 - 1) * (hv - hR)
-  refine ⟨?_, ?_, ?_⟩
-  · rw [eq_div_iff (mul_ne_zero (mul_ne_zero h1 h1') h2')]; exact hG
-  · rw [eq_div_iff (mul_ne_zero (mul_ne_zero (mul_ne_zero h2 h1) h1') h2')]
-    refine mul_left_cancel₀ (mul_ne_zero two_ne_zero h0) ?_
-    linear_combination (D + 2) * hiv - 4 * D * hG
-  · rw [eq_div_iff (mul_ne_zero (mul_ne_zero h0 h1') h2')]
-    linear_combination (D + 1) * (D + 2) * ((D - 1) * hR + hv) + 2 * hG
+  simp only [m3_eq hc0 hd, and_self, ite_true]
+  field_simp
+  ring
 
-end relations
+/-- `E C̃_xx² C̃_yy` -/
+theorem K_val (hc0 : ∑ i, c i = 0) (hd : 3 ≤ d) {x y : Fin d} (hxy : x ≠ y) :
+    m3 c x x x x y y
+      = -(2 * ((Rqc.PowerSums.p c 3 : ℝ) : ℂ)) / ((d : ℂ) * (d + 1) * (d + 2) * (d - 1)) := by
+  obtain ⟨h0, h1, h1', h2', h2⟩ := d_ne hd
+  simp only [m3_eq hc0 hd, hxy, hxy.symm, and_self, and_false, ite_true, ite_false]
+  field_simp
+  ring
 
-/-! ### The pattern values at arbitrary indices -/
-
-section values
-
-variable {c}
-
-theorem three_distinct (hd : 3 ≤ d) :
-    ∃ a b e : Fin d, a ≠ b ∧ a ≠ e ∧ b ≠ e :=
-  ⟨⟨0, by omega⟩, ⟨1, by omega⟩, ⟨2, by omega⟩, by simp [Fin.ext_iff], by simp [Fin.ext_iff],
-    by simp [Fin.ext_iff]⟩
-
+/-- `E C̃_xx |C̃_xy|²` -/
 theorem G_val (hc0 : ∑ i, c i = 0) (hd : 3 ≤ d) {x y : Fin d} (hxy : x ≠ y) :
     m3 c x x x y y x = ((Rqc.PowerSums.p c 3 : ℝ) : ℂ) / (((d : ℂ) - 1) * (d + 1) * (d + 2)) := by
-  obtain ⟨a, b, e, hab, hae, hbe⟩ := three_distinct hd
-  rw [G_eq hxy hab]; exact (solve hc0 hd hab hae hbe).1
+  obtain ⟨h0, h1, h1', h2', h2⟩ := d_ne hd
+  simp only [m3_eq hc0 hd, hxy, hxy.symm, and_self, and_false, false_and, ite_true, ite_false]
+  field_simp
+  ring
 
+/-- `E C̃_zz |C̃_xy|²` -/
+theorem L_val (hc0 : ∑ i, c i = 0) (hd : 3 ≤ d) {x y z : Fin d} (hxy : x ≠ y) (hxz : x ≠ z) (hyz : y ≠ z) :
+    m3 c z z x y y x
+      = -(2 * ((Rqc.PowerSums.p c 3 : ℝ) : ℂ)) / (((d : ℂ) - 2) * (d - 1) * (d + 1) * (d + 2)) := by
+  obtain ⟨h0, h1, h1', h2', h2⟩ := d_ne hd
+  simp only [m3_eq hc0 hd, hxy, hxy.symm, hxz, hxz.symm, hyz, hyz.symm, and_self, and_false, false_and, ite_true,
+    ite_false]
+  field_simp
+  ring
+
+/-- `E C̃_xy C̃_yz C̃_zx` -/
 theorem F_val (hc0 : ∑ i, c i = 0) (hd : 3 ≤ d) {x y z : Fin d} (hxy : x ≠ y) (hxz : x ≠ z)
     (hyz : y ≠ z) :
     m3 c x y y z z x
       = (d : ℂ) * ((Rqc.PowerSums.p c 3 : ℝ) : ℂ) / (((d : ℂ) - 2) * (d - 1) * (d + 1) * (d + 2)) := by
-  obtain ⟨a, b, e, hab, hae, hbe⟩ := three_distinct hd
-  rw [F_eq hxy hxz hyz hab hae hbe]; exact (solve hc0 hd hab hae hbe).2.1
+  obtain ⟨h0, h1, h1', h2', h2⟩ := d_ne hd
+  simp only [m3_eq hc0 hd, hxy, hxy.symm, hxz, hxz.symm, hyz, hyz.symm, and_self, and_false, false_and, ite_true,
+    ite_false]
+  field_simp
+  ring
 
-theorem H_val (hc0 : ∑ i, c i = 0) (hd : 3 ≤ d) (x : Fin d) :
-    m3 c x x x x x x = 2 * ((Rqc.PowerSums.p c 3 : ℝ) : ℂ) / ((d : ℂ) * (d + 1) * (d + 2)) := by
-  obtain ⟨a, b, e, hab, hae, hbe⟩ := three_distinct hd
-  rw [H_eq x a]; exact (solve hc0 hd hab hae hbe).2.2
+/-- `E C̃_xx C̃_yy C̃_zz` -/
+theorem D_val (hc0 : ∑ i, c i = 0) (hd : 3 ≤ d) {x y z : Fin d} (hxy : x ≠ y) (hxz : x ≠ z)
+    (hyz : y ≠ z) :
+    m3 c x x y y z z
+      = 4 * ((Rqc.PowerSums.p c 3 : ℝ) : ℂ) / ((d : ℂ) * (d - 1) * (d + 1) * (d - 2) * (d + 2)) := by
+  simp only [m3_eq hc0 hd, hxy, hxy.symm, hxz, hxz.symm, hyz, hyz.symm, and_self, and_false, false_and, ite_true,
+    ite_false]
+  ring
 
 end values
 
@@ -682,7 +386,6 @@ theorem E_bCb (hc0 : ∑ i, c i = 0) (hd : 3 ≤ d) (k : ℕ) (hk : k < d) :
     field_simp
     ring
   rw [this, Complex.ofReal_re]
-
 
 end main
 

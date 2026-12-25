@@ -1,5 +1,5 @@
+import RqcLean.Haar.Conj
 import RqcLean.Haar.Twirl2Operator
-import RqcLean.Haar.Twirl3
 import RqcLean.Haar.Weingarten.Formula
 
 /-!
@@ -33,14 +33,14 @@ The cycle count of a permutation of `Fin 3` is `3` for the identity, `2` for a t
 * sanity check, the sixth moment of a matrix entry: `integral_pow_three_mul_star_pow_three`,
   `∫ (U a b)³ conj (U a b)³ dU = 6 / (d (d + 1) (d + 2))`, and its real form `integral_norm_pow_six`,
   `∫ ‖U a b‖⁶ dU = 6 / (d (d + 1) (d + 2))`;
-* cross-check against the invariance-based table `Rqc.Cubic` of `RqcLean.Haar.Twirl3`: the third moment of a
-  diagonal entry of `U diag(c) U†` for arbitrary complex `c`, `integral_cj_diagonal_pow_three`,
+* the third moment of a diagonal entry of `U diag(c) U†` for arbitrary complex `c`, `integral_cj_diagonal_pow_three`,
   `∫ ((U diag(c) U†)_{xx})³ dU = (p₁³ + 3 p₁ p₂ + 2 p₃) / (d (d + 1) (d + 2))` (through
   `integral_cj_diagonal_pow_three_eq_twirlK`, `twirlK_k3_const_apply`,
   `trace_conjTranspose_permOp_mul_tpow_diagonal` and the finite sums `univ_perm_fin_three`, `sum_perm_fin_three`,
-  `sum_idx_three`, `card_stab_idx_three`, `sum_triple_weighted`), and `E_diag_cube_of_weingarten`, the
-  statement of `Rqc.Cubic.E_diag_cube` (`E (C̃_kk)³ = 2 p₃ / (d (d + 1) (d + 2))` for `Σ c = 0`) rederived
-  from it.
+  `sum_idx_three`, `card_stab_idx_three`, `sum_triple_weighted`);
+* for `Σ c = 0`, the entries of `E (U diag(c) U†)^{⊗3}`, `twirlK_k3_tpow_diagonal_apply`: only the two 3-cycles
+  have a non-zero trace (`trace_conjTranspose_permOp_mul_tpow_diagonal_three`), and `sum_threeCycle_mul_wg3` sums the
+  Weingarten function over them. The table of third moments in `RqcLean.Haar.Twirl3` is read off this formula.
 -/
 
 open MeasureTheory Matrix
@@ -166,6 +166,18 @@ theorem pairs_cycles3 (l : Equiv.Perm (Fin 3)) :
   revert l
   decide
 
+/-- `∑_π F (#cycles π) wg3 (π⁻¹ l)` as a sum over the table `pairs_cycles3` -/
+theorem sum_comp_cycles3_mul_wg3 (F : ℕ → ℂ) (l : Equiv.Perm (Fin 3)) :
+    ∑ π : Equiv.Perm (Fin 3), F (cycles3 π) * wg3 d (π⁻¹ * l)
+      = ((if cycles3 l = 3 then ({(3, 3), (2, 2), (2, 2), (2, 2), (1, 1), (1, 1)} : Multiset (ℕ × ℕ))
+          else if cycles3 l = 2 then {(3, 2), (2, 3), (2, 1), (2, 1), (1, 2), (1, 2)}
+          else {(3, 1), (1, 3), (1, 1), (2, 2), (2, 2), (2, 2)}).map fun p : ℕ × ℕ => F p.1 *
+            (if p.2 = 3 then ((d : ℂ) ^ 2 - 2) / ((d : ℂ) * ((d : ℂ) ^ 2 - 1) * ((d : ℂ) ^ 2 - 4))
+              else if p.2 = 2 then -1 / (((d : ℂ) ^ 2 - 1) * ((d : ℂ) ^ 2 - 4))
+              else 2 / ((d : ℂ) * ((d : ℂ) ^ 2 - 1) * ((d : ℂ) ^ 2 - 4)))).sum := by
+  rw [← pairs_cycles3, Multiset.map_map, Finset.sum_eq_multiset_sum]
+  exact congrArg _ (Multiset.map_congr rfl fun π _ => by simp only [Function.comp_apply, wg3_eq_cycles3])
+
 /-- the row sums of `gram d 3 * W` with `W σ τ = wg3 d (σ⁻¹ * τ)`: `∑_π d ^ #cycles π * wg3 (π⁻¹ l)` is
 `1` for `l = 1` and `0` otherwise -/
 theorem sum_pow_cycles_mul_wg3 (hd : 3 ≤ d) (l : Equiv.Perm (Fin 3)) :
@@ -173,28 +185,11 @@ theorem sum_pow_cycles_mul_wg3 (hd : 3 ≤ d) (l : Equiv.Perm (Fin 3)) :
   have hd0 : (d : ℂ) ≠ 0 := natCast_ne_zero_of_two_le (by omega)
   have h1 : (d : ℂ) ^ 2 - 1 ≠ 0 := natCast_sq_sub_one_ne_zero (by omega)
   have h4 : (d : ℂ) ^ 2 - 4 ≠ 0 := natCast_sq_sub_four_ne_zero hd
-  set W : ℕ → ℂ := fun n => if n = 3 then ((d : ℂ) ^ 2 - 2) / ((d : ℂ) * ((d : ℂ) ^ 2 - 1) * ((d : ℂ) ^ 2 - 4))
-      else if n = 2 then -1 / (((d : ℂ) ^ 2 - 1) * ((d : ℂ) ^ 2 - 4))
-      else 2 / ((d : ℂ) * ((d : ℂ) ^ 2 - 1) * ((d : ℂ) ^ 2 - 4)) with hW
-  have hrw : ∑ π : Equiv.Perm (Fin 3), (d : ℂ) ^ numCycles π * wg3 d (π⁻¹ * l)
-      = ((Finset.univ.val.map fun π : Equiv.Perm (Fin 3) => (cycles3 π, cycles3 (π⁻¹ * l))).map
-          fun p : ℕ × ℕ => (d : ℂ) ^ p.1 * W p.2).sum := by
-    rw [Multiset.map_map, Finset.sum_eq_multiset_sum]
-    congr 1
-    refine Multiset.map_congr rfl fun π _ => ?_
-    simp only [Function.comp_apply, numCycles_fin_three, wg3_eq_cycles3, hW]
-  rw [hrw, pairs_cycles3]
-  rcases cycles3_cases l with ⟨h, hl⟩ | ⟨h, hl⟩ | ⟨h, hl⟩
-  · simp only [h, eq_true hl, ite_true, hW]
-    norm_num
-    field_simp
-    ring
-  · simp only [h, eq_false hl, ite_false, hW]
-    norm_num
-    field_simp
-    ring
-  · simp only [h, eq_false hl, ite_false, hW]
-    norm_num
+  simp only [numCycles_fin_three]
+  rw [sum_comp_cycles3_mul_wg3 (fun n => (d : ℂ) ^ n)]
+  rcases cycles3_cases l with ⟨h, hl⟩ | ⟨h, hl⟩ | ⟨h, hl⟩ <;>
+  · simp only [h]
+    norm_num [hl]
     field_simp
     ring
 
@@ -334,6 +329,14 @@ theorem sum_perm_fin_three {M : Type*} [AddCommMonoid M] (f : Equiv.Perm (Fin 3)
     Finset.sum_singleton]
   abel
 
+/-- equality with an index `(a, b, e)`, entry by entry -/
+theorem idx_three_ext_iff {f : Fin 3 → Fin d} {a b e : Fin d} :
+    f = ![a, b, e] ↔ f 0 = a ∧ f 1 = b ∧ f 2 = e :=
+  ⟨by rintro rfl; exact ⟨rfl, rfl, rfl⟩, fun h => by
+    funext m
+    fin_cases m
+    exacts [h.1, h.2.1, h.2.2]⟩
+
 /-- the number of permutations of `Fin 3` fixing the index `(a, b, e)`, `#{σ | (a, b, e) ∘ σ = (a, b, e)}`:
 `1 + [a = b] + [a = e] + [b = e] + 2 [a = b = e]` (the order of the stabilizer) -/
 theorem card_stab_idx_three (a b e : Fin d) :
@@ -439,27 +442,88 @@ theorem integral_cj_diagonal_pow_three (hd : 3 ≤ d) (c : Fin d → ℂ) (x : F
   rw [sum_triple_weighted c]
   ring
 
-/-- **`Rqc.Cubic.E_diag_cube` from the Weingarten calculus.**  For `Σ c = 0` and `3 ≤ d`,
-`E (C̃_kk)³ = 2 p₃ / (d (d + 1) (d + 2))` with `C̃ = U diag(c) U†`: the statement of `Rqc.Cubic.E_diag_cube`
-(there proved by invariance and a linear system for the pattern moments), rederived from
-`integral_cj_diagonal_pow_three`, i.e. from the degree-three Weingarten function. -/
-theorem E_diag_cube_of_weingarten (c : Fin d → ℝ) (hc0 : ∑ i, c i = 0) (hd : 3 ≤ d) (k : Fin d) :
-    ∫ U : UG d, (Cubic.Ct c U k k).re ^ 3 ∂haarU
-      = 2 * Rqc.PowerSums.p c 3 / ((d : ℝ) * (d + 1) * (d + 2)) := by
-  have hpt : ∀ U : UG d, (Cubic.Ct c U k k).re ^ 3 = ((Cubic.Ct c U k k) ^ 3).re := fun U => by
-    conv_rhs => rw [← Cubic.Ct_diag_real U k]
-    rw [← Complex.ofReal_pow, Complex.ofReal_re]
-  simp only [hpt]
-  have h := integral_cj_diagonal_pow_three hd (fun i => (c i : ℂ)) k
-  rw [integral_re_haarU (by fun_prop), show (∫ U : UG d, (Cubic.Ct c U k k) ^ 3 ∂haarU) = _ from h]
-  have hc0' : (∑ a, (c a : ℂ)) = 0 := by exact_mod_cast hc0
-  rw [hc0']
-  have : ((0 : ℂ) ^ 3 + 3 * 0 * (∑ a, (c a : ℂ) ^ 2) + 2 * ∑ a, (c a : ℂ) ^ 3)
-        / ((d : ℂ) * (d + 1) * (d + 2))
-      = ((2 * Rqc.PowerSums.p c 3 / ((d : ℝ) * (d + 1) * (d + 2)) : ℝ) : ℂ) := by
-    simp only [Rqc.PowerSums.p]
-    push_cast
+/-! ## The twirl of `diag(c)^{⊗3}` for `Σ c = 0` -/
+
+/-- for `Σ c = 0`, `tr (P_σ† (diag c)^{⊗3})` is `Σ c³` on the two 3-cycles and `0` on the other permutations -/
+theorem trace_conjTranspose_permOp_mul_tpow_diagonal_three (c : Fin d → ℂ) (hc0 : ∑ a, c a = 0)
+    (σ : Equiv.Perm (Fin 3)) :
+    trace ((permOp d σ)ᴴ * tpow 3 (Matrix.diagonal c)) = if cycles3 σ = 1 then ∑ a, c a ^ 3 else 0 := by
+  -- `P a b e` says that `σ⁻¹` fixes the index `(a, b, e)`
+  have key : ∀ (σ : Equiv.Perm (Fin 3)) (P : Fin d → Fin d → Fin d → Prop) [∀ a b e, Decidable (P a b e)],
+      (∀ a b e, (![a, b, e] ∘ ⇑σ⁻¹ = ![a, b, e]) ↔ P a b e) →
+      trace ((permOp d σ)ᴴ * tpow 3 (Matrix.diagonal c))
+        = ∑ a, ∑ b, ∑ e, if P a b e then c a * c b * c e else 0 := by
+    intro σ P _ hP
+    rw [trace_conjTranspose_permOp_mul_tpow_diagonal, sum_idx_three]
+    refine Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun b _ => Finset.sum_congr rfl fun e _ => ?_
+    rw [Fin.prod_univ_three]
+    exact if_congr (hP a b e) rfl rfl
+  have h6 : ∀ σ : Equiv.Perm (Fin 3), σ = 1 ∨ σ = Equiv.swap 0 1 ∨ σ = Equiv.swap 0 2 ∨ σ = Equiv.swap 1 2 ∨
+      σ = Equiv.swap 0 1 * Equiv.swap 1 2 ∨ σ = Equiv.swap 1 2 * Equiv.swap 0 1 := by decide
+  rcases h6 σ with rfl | rfl | rfl | rfl | rfl | rfl
+  · rw [key 1 (fun _ _ _ => True) fun a b e => iff_of_true (idx_three_ext_iff.2 ⟨rfl, rfl, rfl⟩) trivial,
+      ite_eq_right (by decide)]
+    simp only [ite_true, ← Finset.mul_sum, hc0, mul_zero, Finset.sum_const_zero]
+  · rw [key (Equiv.swap 0 1) (fun a b _ => a = b) fun a b e => idx_three_ext_iff.trans
+      ⟨fun h => h.2.1, by rintro rfl; exact ⟨rfl, rfl, rfl⟩⟩, ite_eq_right (by decide)]
+    refine Finset.sum_eq_zero fun a _ => Finset.sum_eq_zero fun b _ => ?_
+    split_ifs
+    · rw [← Finset.mul_sum, hc0, mul_zero]
+    · exact Finset.sum_const_zero
+  · rw [key (Equiv.swap 0 2) (fun a _ e => a = e) fun a b e => idx_three_ext_iff.trans
+      ⟨fun h => h.2.2, by rintro rfl; exact ⟨rfl, rfl, rfl⟩⟩, ite_eq_right (by decide)]
+    simp only [Finset.sum_ite_eq, Finset.mem_univ, ite_true]
+    exact Finset.sum_eq_zero fun a _ => by rw [← Finset.sum_mul, ← Finset.mul_sum, hc0, mul_zero, zero_mul]
+  · rw [key (Equiv.swap 1 2) (fun _ b e => b = e) fun a b e => idx_three_ext_iff.trans
+      ⟨fun h => h.2.2, by rintro rfl; exact ⟨rfl, rfl, rfl⟩⟩, ite_eq_right (by decide)]
+    simp only [Finset.sum_ite_eq, Finset.mem_univ, ite_true]
+    rw [Finset.sum_comm]
+    exact Finset.sum_eq_zero fun b _ => by rw [← Finset.sum_mul, ← Finset.sum_mul, hc0, zero_mul, zero_mul]
+  · rw [key (Equiv.swap 0 1 * Equiv.swap 1 2) (fun a b e => b = e ∧ a = b) fun a b e => by
+      rw [show (Equiv.swap 0 1 * Equiv.swap 1 2 : Equiv.Perm (Fin 3))⁻¹ = Equiv.swap 1 2 * Equiv.swap 0 1 by decide]
+      exact idx_three_ext_iff.trans
+        ⟨fun h => ⟨h.2.2, h.2.1⟩, by rintro ⟨rfl, rfl⟩; exact ⟨rfl, rfl, rfl⟩⟩, ite_eq_left (by decide)]
+    simp only [ite_and, Finset.sum_ite_eq, Finset.mem_univ, ite_true]
+    exact Finset.sum_congr rfl fun a _ => by ring
+  · rw [key (Equiv.swap 1 2 * Equiv.swap 0 1) (fun a b e => b = e ∧ a = b) fun a b e => by
+      rw [show (Equiv.swap 1 2 * Equiv.swap 0 1 : Equiv.Perm (Fin 3))⁻¹ = Equiv.swap 0 1 * Equiv.swap 1 2 by decide]
+      exact idx_three_ext_iff.trans
+        ⟨fun h => ⟨h.2.1.symm, h.1.symm⟩, by rintro ⟨rfl, rfl⟩; exact ⟨rfl, rfl, rfl⟩⟩, ite_eq_left (by decide)]
+    simp only [ite_and, Finset.sum_ite_eq, Finset.mem_univ, ite_true]
+    exact Finset.sum_congr rfl fun a _ => by ring
+
+/-- `∑ wg3 (π⁻¹ l)` over the two 3-cycles `π`, by the class of `l` -/
+theorem sum_threeCycle_mul_wg3 (hd : 3 ≤ d) (l : Equiv.Perm (Fin 3)) :
+    ∑ π : Equiv.Perm (Fin 3), (if cycles3 π = 1 then 1 else 0) * wg3 d (π⁻¹ * l)
+      = (if cycles3 l = 3 then 4 else if cycles3 l = 2 then -2 * (d : ℂ) else (d : ℂ) ^ 2)
+          / ((d : ℂ) * ((d : ℂ) ^ 2 - 1) * ((d : ℂ) ^ 2 - 4)) := by
+  have hd0 : (d : ℂ) ≠ 0 := natCast_ne_zero_of_two_le (by omega)
+  have h1 : (d : ℂ) ^ 2 - 1 ≠ 0 := natCast_sq_sub_one_ne_zero (by omega)
+  have h4 : (d : ℂ) ^ 2 - 4 ≠ 0 := natCast_sq_sub_four_ne_zero hd
+  rw [sum_comp_cycles3_mul_wg3 (fun n => if n = 1 then 1 else 0)]
+  rcases cycles3_cases l with ⟨h, _⟩ | ⟨h, _⟩ | ⟨h, _⟩ <;>
+  · simp only [h]
+    norm_num
+    field_simp
     ring
-  rw [this, Complex.ofReal_re]
+
+/-- **The degree-three twirl of `diag(c)^{⊗3}` for `Σ c = 0`** (`3 ≤ d`), entry by entry: the coefficient of
+`P_τ` is `Σ c³ / (d (d² - 1) (d² - 4))` times `4` (identity), `-2d` (transposition) or `d²` (3-cycle) -/
+theorem twirlK_k3_tpow_diagonal_apply (hd : 3 ≤ d) (c : Fin d → ℂ) (hc0 : ∑ a, c a = 0) (i j : Idx d 3) :
+    twirlK 3 (tpow 3 (Matrix.diagonal c)) i j
+      = (∑ a, c a ^ 3) / ((d : ℂ) * ((d : ℂ) ^ 2 - 1) * ((d : ℂ) ^ 2 - 4)) * ∑ τ : Equiv.Perm (Fin 3),
+          (if cycles3 τ = 3 then 4 else if cycles3 τ = 2 then -2 * (d : ℂ) else (d : ℂ) ^ 2)
+            * (if j = i ∘ ⇑τ then 1 else 0) := by
+  rw [twirlK_k3 hd]
+  simp only [Matrix.sum_apply, Matrix.smul_apply, permOp_apply, smul_eq_mul,
+    trace_conjTranspose_permOp_mul_tpow_diagonal_three c hc0]
+  rw [Finset.mul_sum]
+  refine Finset.sum_congr rfl fun τ _ => ?_
+  have h : ∑ σ : Equiv.Perm (Fin 3), wg3 d (σ⁻¹ * τ) * (if cycles3 σ = 1 then ∑ a, c a ^ 3 else 0)
+      = (∑ a, c a ^ 3) * ∑ σ : Equiv.Perm (Fin 3), (if cycles3 σ = 1 then 1 else 0) * wg3 d (σ⁻¹ * τ) := by
+    rw [Finset.mul_sum]
+    exact Finset.sum_congr rfl fun σ _ => by split_ifs <;> ring
+  rw [h, sum_threeCycle_mul_wg3 hd]
+  ring
 
 end Rqc.Weingarten

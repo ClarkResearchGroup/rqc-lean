@@ -227,6 +227,7 @@ import RqcLean
 #print axioms Rqc.poincareU
 
 -- degree-3 twirl table, diagonal moment tables, Dirichlet moments: headline results, expected `[propext, Classical.choice, Quot.sound]`
+#print axioms Rqc.Cubic.m3_eq
 #print axioms Rqc.Cubic.E_diag
 #print axioms Rqc.Cubic.E_offdiag_sq
 #print axioms Rqc.Cubic.E_diag_sq
@@ -503,7 +504,9 @@ import RqcLean
 #print axioms Rqc.Weingarten.integral_cj_diagonal_pow_three_eq_twirlK
 #print axioms Rqc.Weingarten.twirlK_k3_const_apply
 #print axioms Rqc.Weingarten.integral_cj_diagonal_pow_three
-#print axioms Rqc.Weingarten.E_diag_cube_of_weingarten
+#print axioms Rqc.Weingarten.trace_conjTranspose_permOp_mul_tpow_diagonal_three
+#print axioms Rqc.Weingarten.sum_threeCycle_mul_wg3
+#print axioms Rqc.Weingarten.twirlK_k3_tpow_diagonal_apply
 
 -- Haar measure on U(ι) for an arbitrary finite index type (Haar/Basic, Haar/Index) and the generic twirls (Haar/Commutant,
 -- Haar/Twirl2Operator, Haar/Twirl2)
