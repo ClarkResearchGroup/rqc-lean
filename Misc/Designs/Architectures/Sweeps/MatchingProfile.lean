@@ -4,6 +4,7 @@ import StrongDesign.ProofMeasurable
 import StrongDesign.StrongAssembly
 import StrongKDesign.Bridge2
 import StrongKDesign.Middle.SweepMiddle
+import StrongKDesign.Operational.Strong
 import Misc.Designs.StrongDesign.StrongAssembly
 import Misc.Designs.StrongKDesign.Middle.SweepMiddle
 import Misc.Designs.StrongKDesign.SweepStatement
@@ -626,7 +627,7 @@ theorem matchingProfileK2 : MatchingProfileK2 := by
     · exact sameTypeWindows n q M R S ε hn hq hε hε1 (hasWindows_mono hS hwin) hcount Q₁ Q₂ hfw α x
     · exact mixed_le hq S (Grid.everyTouched_of hn S hR1 (hasWindows_mono hS hwin)) ε (htau S hS)
         (htau (rev S) (hasWindows_rev_of hcov hS)) Q₁ Q₂ hfw α x
-  exact sErrLe_two_of_measErrLe hmeas
+  exact (ApproxDesign.isStrongDesign_circuitLaw_iff_sErrLe S 2 ε).2 (sErrLe_two_of_measErrLe hmeas)
 
 /-- **`MatchingProfileSweepK` holds.** -/
 theorem matchingProfileSweepK : MatchingProfileSweepK := by

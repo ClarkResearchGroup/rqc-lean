@@ -1,3 +1,4 @@
+import ApproxDesign.LawStatement
 import Architectures.Sweeps.RowsSharpStatement
 
 /-!
@@ -18,6 +19,7 @@ noncomputable section
 namespace StrongKDesign
 
 open StrongDesign
+open ApproxDesign (IsStrongDesign circuitLaw)
 
 /-- `RowDiam` for one `k`. -/
 def RowDiamFixedK : Prop :=
@@ -26,7 +28,7 @@ def RowDiamFixedK : Prop :=
       (S : Fin M → Edge n),
       2 ≤ n → 0 < ε → ε ≤ 1 → G.Connected → (∀ v, G.degree v ≤ Δ) → LayeredSweep G χ B₀ →
       HasWindows S 1 (Tiled R (fun B => B = B₀)) →
-      C * ((G.diam : ℝ) + Real.log ((n : ℝ) / ε)) ≤ R → SErrLe (lawAvg (q := q) S) k ε
+      C * ((G.diam : ℝ) + Real.log ((n : ℝ) / ε)) ≤ R → IsStrongDesign (circuitLaw q S) k ε
 
 /-- `RowPathCycle` for one `k`. -/
 def RowPathCycleFixedK : Prop :=
@@ -35,7 +37,7 @@ def RowPathCycleFixedK : Prop :=
       (S : Fin M → Edge n),
       2 ≤ n → 0 < ε → ε ≤ 1 → G.Connected → (∀ v, G.degree v ≤ 2) → LayeredSweep G χ B₀ →
       HasWindows S 1 (Tiled R (fun B => B = B₀)) →
-      C * ((n : ℝ) + Real.log (1 / ε)) ≤ R → SErrLe (lawAvg (q := q) S) k ε
+      C * ((n : ℝ) + Real.log (1 / ε)) ≤ R → IsStrongDesign (circuitLaw q S) k ε
 
 /-- `RowTree` for one `k`. -/
 def RowTreeFixedK : Prop :=
@@ -44,7 +46,7 @@ def RowTreeFixedK : Prop :=
       (S : Fin M → Edge n),
       2 ≤ n → 0 < ε → ε ≤ 1 → G.Connected → (∀ v, G.degree v ≤ Δ) → (∀ v, G.dist r v ≤ H) →
       LayeredSweep G χ B₀ → HasWindows S 1 (Tiled R (fun B => B = B₀)) →
-      C * ((H : ℝ) + Real.log ((n : ℝ) / ε)) ≤ R → SErrLe (lawAvg (q := q) S) k ε
+      C * ((H : ℝ) + Real.log ((n : ℝ) / ε)) ≤ R → IsStrongDesign (circuitLaw q S) k ε
 
 /-- `RowDaryTree` for one `k`. -/
 def RowDaryTreeFixedK : Prop :=
@@ -53,7 +55,7 @@ def RowDaryTreeFixedK : Prop :=
       (S : Fin M → Edge n),
       IsDaryTree b H root par ht → 2 ≤ n → 0 < ε → ε ≤ 1 → LayeredSweep (daryGraph root par) χ B₀ →
       HasWindows S 1 (Tiled R (fun B => B = B₀)) →
-      C * Real.log ((n : ℝ) / ε) ≤ R → SErrLe (lawAvg (q := q) S) k ε
+      C * Real.log ((n : ℝ) / ε) ≤ R → IsStrongDesign (circuitLaw q S) k ε
 
 /-- `RowExpander` for one `k`. -/
 def RowExpanderFixedK : Prop :=
@@ -62,14 +64,14 @@ def RowExpanderFixedK : Prop :=
       (S : Fin M → Edge n),
       2 ≤ n → 0 < ε → ε ≤ 1 → G.Connected → (∀ v, G.degree v ≤ Δ) → EdgeExpansionGe G h →
       LayeredSweep G χ B₀ → HasWindows S 1 (Tiled R (fun B => B = B₀)) →
-      C * Real.log ((n : ℝ) / ε) ≤ R → SErrLe (lawAvg (q := q) S) k ε
+      C * Real.log ((n : ℝ) / ε) ≤ R → IsStrongDesign (circuitLaw q S) k ε
 
 /-- `RowGrid` for one `k`. -/
 def RowGridFixedK : Prop :=
   ∀ (q D k : ℕ), 2 ≤ q → 1 ≤ D → 2 ≤ k → ∃ C : ℝ, 0 < C ∧
     ∀ (L s M : ℕ) (ε : ℝ) (σ : ℕ → Fin D × Fin 2) (S : Fin M → Edge (L ^ D)),
       2 ≤ L → 0 < ε → ε ≤ 1 → IsBrickOrder D σ → List.ofFn S = brickwork L D (2 * D * s) σ →
-      C * ((L : ℝ) + Real.log (1 / ε)) ≤ s → SErrLe (lawAvg (q := q) S) k ε
+      C * ((L : ℝ) + Real.log (1 / ε)) ≤ s → IsStrongDesign (circuitLaw q S) k ε
 
 end StrongKDesign
 

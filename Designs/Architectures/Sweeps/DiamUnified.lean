@@ -120,7 +120,7 @@ theorem windows_above [NeZero q] {Δ : ℕ} (hq : 2 ≤ q) (hΔ : q ^ 2 + 1 < Δ
     [DecidableRel G.Adj] (hn : 2 ≤ n) (hG : G.Connected) (hdeg : ∀ v, G.degree v ≤ Δ) {ε : ℝ} (hε : 0 < ε)
     (hε1 : ε ≤ 1) {R M : ℕ} (S : Fin M → Edge n) (hadj : ∀ i, G.Adj (S i).1.1 (S i).1.2)
     (hW : HasWindows S R (CoversG G)) (hR : 3 * pathC q Δ * diamCount q Δ G ε ≤ R) :
-    SErrLe (lawAvg (q := q) S) 2 ε := by
+    ApproxDesign.IsStrongDesign (ApproxDesign.circuitLaw q S) 2 ε := by
   have : Nontrivial (Fin n) := Fin.nontrivial_iff_two_le.2 hn
   have hD : 1 ≤ G.diam :=
     Nat.one_le_iff_ne_zero.2 (SimpleGraph.diam_ne_zero_of_ediam_ne_top
@@ -138,6 +138,7 @@ theorem windows_above [NeZero q] {Δ : ℕ} (hq : 2 ≤ q) (hΔ : q ^ 2 + 1 < Δ
     exact mul_le_mul (by linarith only [hC]) (le_add_of_nonneg_left (by linarith)) hl.le (by linarith only [hC])
   obtain ⟨hε0', hε1'⟩ := refine_bounds hn hε hε1
   have hR' := count_refine hn hε hε1 (by linarith only [hC]) (zero_le_one.trans hM) hR
+  refine (ApproxDesign.isStrongDesign_circuitLaw_iff_sErrLe S 2 ε).2 ?_
   refine sErrLe_lawAvg_two_iff.2 fun Q₁ Q₂ α _ _ x => ?_
   exact advantage_le_of_consensus hq hn S hε (StrongDesign.hasWindows_mono (fun _ => isWindow_of_coversG hG) hW) h9
     (fun y => path_alpha_le hq hΔ hn hG hdeg hD hε0' hε1' hR' hW hadjl y) Q₁ Q₂ x
@@ -147,7 +148,7 @@ theorem repeated_below [NeZero q] {Δ χ : ℕ} (hq : 2 ≤ q) (hΔ : Δ ≤ q ^
     [DecidableRel G.Adj] (hn : 2 ≤ n) (hG : G.Connected) (hdeg : ∀ v, G.degree v ≤ Δ) {B₀ : List (Edge n)}
     (hB : LayeredSweep G χ B₀) {ε : ℝ} (hε : 0 < ε) (hε1 : ε ≤ 1) {R M : ℕ} (S : Fin M → Edge n)
     (hlist : List.ofFn S = (List.replicate R B₀).flatten) (hR : 3 * diamC q Δ χ * diamCount q Δ G ε ≤ R) :
-    SErrLe (lawAvg (q := q) S) 2 ε := by
+    ApproxDesign.IsStrongDesign (ApproxDesign.circuitLaw q S) 2 ε := by
   rw [diamCount_of_le hΔ] at hR
   have hl := log_div_pos hn hε hε1
   have hwindow : IsWindow B₀ :=
@@ -162,6 +163,7 @@ theorem repeated_below [NeZero q] {Δ χ : ℕ} (hq : 2 ≤ q) (hΔ : Δ ≤ q ^
       (by linarith only [hC])
   obtain ⟨hε0', hε1'⟩ := refine_bounds hn hε hε1
   have hR' := count_refine hn hε hε1 (by linarith only [hC]) (Nat.cast_nonneg _) hR
+  refine (ApproxDesign.isStrongDesign_circuitLaw_iff_sErrLe S 2 ε).2 ?_
   refine sErrLe_lawAvg_two_iff.2 fun Q₁ Q₂ α _ _ x => ?_
   refine advantage_le_of_consensus hq hn S hε hW h9 (fun y => ?_) Q₁ Q₂ x
   rw [hlist]

@@ -8,6 +8,7 @@ import StrongKDesign.Mono
 import StrongKDesign.Defs
 import StrongKDesign.LargeQAdaptive
 import StrongKDesign.ArbProof
+import StrongKDesign.Operational.Strong
 import StrongKDesign.RandomSchedule.TwoQuery
 
 /-!
@@ -55,7 +56,8 @@ theorem windowsKDesign : WindowsKDesign := by
   obtain ⟨l₄, z, rfl, h₄, -⟩ := hasWindowsL_split _ _ _ hm₃
   have hseed : ∀ w : List (Edge n), HasWindowsL w s P →
       MErrLe (q := q) w.get (etaArbP n q k (headlineTheta ε k)) := fun w hw =>
-    mErrLe_of_sErrLe_two (hK2 _ hη0 hη1 s _ w.get ((hasWindows_get_iff _ _ _).2 hw) (Nat.le_ceil _))
+    mErrLe_of_sErrLe_two ((ApproxDesign.isStrongDesign_circuitLaw_iff_sErrLe w.get 2 _).1
+      (hK2 _ hη0 hη1 s _ w.get ((hasWindows_get_iff _ _ _).2 hw) (Nat.le_ceil _)))
   have hwin : ∀ w : List (Edge n), HasWindowsL w N P → HasWindows w.get N (IsGSweep g) := fun w hw =>
     (hasWindows_get_iff _ _ _).2 (hasWindowsL_mono hw hP)
   have hA := (hmid _ _ l₁.get l₂.get (hseed _ h₁) (hwin _ h₂)).1
@@ -68,6 +70,7 @@ theorem windowsKDesign : WindowsKDesign := by
     simp only [cat, List.ofFn_fin_append, List.ofFn_get]
     rw [hl]
     simp only [List.nil_append, List.append_assoc]
+  refine (ApproxDesign.isStrongDesign_circuitLaw_iff_sErrLe S k ε).2 ?_
   rw [headline_lawAvg_congr e]
   exact h'
 

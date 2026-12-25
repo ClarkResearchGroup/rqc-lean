@@ -1,3 +1,4 @@
+import ApproxDesign.LawStatement
 import StrongKDesign.SweepStatement
 import Architectures.Sweeps.DiamPathStatement
 import Architectures.Sweeps.DiamStatement
@@ -10,7 +11,8 @@ This file imports only Mathlib (through the Statement files it imports) and is p
 
 `G` is a connected graph on `n` sites with maximum degree at most `Δ`, and `B₀` is a fixed sweep: every edge of `G`
 exactly once, in at most `χ` layers of vertex-disjoint gates (`LayeredSweep`). A schedule that contains `R`
-consecutive copies of `B₀` has strong `k`-error at most `ε`. `R` counts sweeps, so the depth is at most `χ R`.
+consecutive copies of `B₀` is a strong `ε`-approximate `k`-design (`ApproxDesign.IsStrongDesign (circuitLaw q S) k ε`,
+`ApproxDesign/Statement.lean`). `R` counts sweeps, so the depth is at most `χ R`.
 
 * `PeriodicProfileDesign`: `R ≥ 48 Δ Σ_G + C k log(2k) log(2nk/ε)`, `C = C(q, Δ)`, where `Σ_G = boundarySum G` is
   the edge-boundary sum;
@@ -25,6 +27,7 @@ noncomputable section
 namespace StrongKDesign
 
 open StrongDesign
+open ApproxDesign (IsStrongDesign circuitLaw)
 
 /-- `Φ(G)`: the diameter for `Δ − 1 ≤ q²`, and `D^α n^{1−α}` with `α = log (q²) / log (Δ − 1)` above. -/
 def sweepPhi (q Δ : ℕ) {n : ℕ} (G : SimpleGraph (Fin n)) : ℝ :=
@@ -39,7 +42,7 @@ def PeriodicProfileDesign : Prop :=
       2 ≤ k → 2 ≤ n → 0 < ε → ε ≤ 1 → G.Connected → (∀ v, G.degree v ≤ Δ) → LayeredSweep G χ B₀ →
       HasWindows S 1 (Tiled R (fun B => B = B₀)) →
       48 * Δ * boundarySum G + C * k * Real.log (2 * k) * Real.log (2 * n * k / ε) ≤ R →
-      SErrLe (lawAvg (q := q) S) k ε
+      IsStrongDesign (circuitLaw q S) k ε
 
 /-- **Repeated sweep.** -/
 def PeriodicDesign : Prop :=
@@ -49,7 +52,7 @@ def PeriodicDesign : Prop :=
       2 ≤ k → 2 ≤ n → 0 < ε → ε ≤ 1 → G.Connected → (∀ v, G.degree v ≤ Δ) → LayeredSweep G χ B₀ →
       HasWindows S 1 (Tiled R (fun B => B = B₀)) →
       C * (min (boundarySum G) (sweepPhi q Δ G) + k * Real.log (2 * k) * Real.log (2 * n * k / ε)) ≤ R →
-      SErrLe (lawAvg (q := q) S) k ε
+      IsStrongDesign (circuitLaw q S) k ε
 
 end StrongKDesign
 

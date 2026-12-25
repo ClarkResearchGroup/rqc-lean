@@ -1,3 +1,4 @@
+import ApproxDesign.LawStatement
 import Architectures.Sweeps.HeadlineStatement
 
 /-!
@@ -17,6 +18,7 @@ noncomputable section
 namespace StrongKDesign
 
 open StrongDesign
+open ApproxDesign (IsStrongDesign circuitLaw)
 
 /-- **Repeated sweep, fixed `k`.** -/
 def PeriodicDesignFixedK : Prop :=
@@ -26,7 +28,7 @@ def PeriodicDesignFixedK : Prop :=
       2 ≤ n → 0 < ε → ε ≤ 1 → G.Connected → (∀ v, G.degree v ≤ Δ) → LayeredSweep G χ B₀ →
       HasWindows S 1 (Tiled R (fun B => B = B₀)) →
       C * (min (boundarySum G) (sweepPhi q Δ G) + Real.log ((n : ℝ) / ε)) ≤ R →
-      SErrLe (lawAvg (q := q) S) k ε
+      IsStrongDesign (circuitLaw q S) k ε
 
 end StrongKDesign
 

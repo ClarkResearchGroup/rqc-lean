@@ -1,3 +1,4 @@
+import ApproxDesign.LawStatement
 import StrongKDesign.Defs
 import StrongDesign.LightconeStatement
 
@@ -8,8 +9,9 @@ This file imports only Mathlib (through the Statement files it imports) and is p
 
 `G` is a connected graph on `n ≥ 2` sites with maximum degree at most `Δ`. The schedule `S` is fixed before the gates are
 drawn and may depend on `q`, `G`, `k` and `ε`; its gates are edges of `G`, grouped into `R` layers of disjoint gates
-(`IsLayered`), with independent Haar gates on `U(q²)`. `SErrLe (lawAvg S) k ε` is strong `k`-design error at most `ε`
-(all queries `U, Uᵀ, U†, Ū`, adaptive, half trace norm).
+(`IsLayered`), with independent Haar gates on `U(q²)`. The conclusion is `ApproxDesign.IsStrongDesign (circuitLaw q S) k ε`
+(`ApproxDesign/Statement.lean`): with `k` adaptive queries to any of `U, Uᵀ, U†, Ū` the circuit is told apart from a
+Haar random unitary with probability at most `1/2 + ε/2`.
 
 ## Statements
 
@@ -27,6 +29,7 @@ namespace StrongKDesign
 namespace Chosen
 
 open StrongDesign
+open ApproxDesign (IsStrongDesign circuitLaw)
 
 /-- **Strong `k`-designs from a designed schedule** on any connected graph of bounded degree, in depth
 `O (diam G + k log (n k / ε))`. The constant is chosen after `q, Δ` and before `k, n, G, ε`. -/
@@ -37,7 +40,7 @@ def ChosenDesign : Prop :=
       ∀ ε : ℝ, 0 < ε → ε ≤ 1 →
         ∃ (L R : ℕ) (S : Fin L → Edge n), IsLayered S R ∧ (∀ i, G.Adj (S i).1.1 (S i).1.2) ∧
           (R : ℝ) ≤ C * ((G.diam : ℝ) + (k : ℝ) * Real.log (2 * n * k / ε)) ∧
-          SErrLe (lawAvg (q := q) S) k ε
+          IsStrongDesign (circuitLaw q S) k ε
 
 end Chosen
 

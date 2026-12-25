@@ -10,7 +10,7 @@ This file imports only Mathlib (through the Statement files it imports) and is p
 Put `α = log (q²) / log (Δ − 1)`, a number in `(0, 1)`. A sweep is a list of gates on edges of `G` that fires
 every edge of `G`, in any order and any number of times (`EdgeSweep G`).
 
-* `PathPowerK2`: `C (D^α n^{1−α} + log (n / ε))` consecutive sweeps give strong `2`-error at most `ε`;
+* `PathPowerK2`: `C (D^α n^{1−α} + log (n / ε))` consecutive sweeps are a strong `ε`-approximate 2-design;
   `C` depends only on `q` and `Δ`.
 -/
 

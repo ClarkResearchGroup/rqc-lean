@@ -1,4 +1,5 @@
 import StrongKDesign.IntervalProj.Proof
+import StrongKDesign.Operational.Relative
 import StrongKDesign.RelDesign.ErrorForms
 import Misc.Designs.StrongKDesign.IntervalProj.Statement
 
@@ -38,7 +39,7 @@ theorem weakRelSweepGap : WeakRelSweepGap := by
   obtain ⟨C, hC, h⟩ := weakRelSweep q Δ χ hq
   exact ⟨C, hC, fun n G _ B t W₀ W₁ L S ε hn hG hdeg hB hS hε hε1 ht =>
     (intervalProj_weakRelLe_iff_weakRelLe (q := q) (by omega) k S ε).2
-      (h k n G B t W₀ W₁ L S ε hk hn hG hdeg hB hS hε hε1 ht)⟩
+      ((isRelativeDesign_circuitLaw_iff (by omega) S k ε).1 (h k n G B t W₀ W₁ L S ε hk hn hG hdeg hB hS hε hε1 ht))⟩
 
 end IntervalProj
 

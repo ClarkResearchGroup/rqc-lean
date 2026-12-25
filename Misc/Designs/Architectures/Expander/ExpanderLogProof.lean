@@ -4,6 +4,7 @@ import Misc.Designs.Architectures.Expander.ExpanderLogStatement
 import Misc.Designs.StrongKDesign.Graph.Rows.Expander
 import StrongKDesign.Middle.PathGapSanity
 import Misc.Designs.StrongKDesign.Middle.PathGapPos
+import StrongKDesign.Operational.Strong
 import StrongKDesign.RandomSchedule.TwoQuery
 import Misc.Designs.Architectures.Expander.BlockSweep
 import Misc.Designs.Architectures.Expander.WinStatement
@@ -136,7 +137,8 @@ theorem expanderKDesignLogGap : ExpanderKDesignLogGap := by
     refine ⟨fun _ => [], fun _ => lay.flatten, fun _ => hsw, ?_⟩
     simp only [List.append_nil, List.ofFn_const, List.nil_append]
     rw [hSdef, flatten_flatten_replicate]
-  have hS2 := k2Windows_expander hn hq hw0 hw1 _ hv0 hv1 R _ S.flatten.get hSwin (Nat.le_ceil _)
+  have hS2 := (ApproxDesign.isStrongDesign_circuitLaw_iff_sErrLe S.flatten.get 2 _).1
+    (k2Windows_expander hn hq hw0 hw1 _ hv0 hv1 R _ S.flatten.get hSwin (Nat.le_ceil _))
   have hSm := mErrLe_of_sErrLe_two hS2
   have hSmatch : ∀ L ∈ S, IsMatchingLayer G L := fun L hL => by
     obtain ⟨L', hL', hL⟩ := List.mem_flatten.1 hL

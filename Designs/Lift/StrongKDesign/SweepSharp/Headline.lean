@@ -59,8 +59,8 @@ theorem sweepSharpDesign_of (hm : MiddleSweepSeed) : SweepSharpDesign := by
     rw [hA, hB]
     exact div_le_div₀ (by positivity) (mul_le_mul_of_nonneg_right (min_le_left _ _) (by positivity))
       (by positivity) hD
-  refine sErrLe_of_middleWinAt (R := R) (N := N) hK
-    (hmid.anti fun _ h => Tiled.mono h hPw) hε h0 h1 hη hS ?_
+  refine (ApproxDesign.isStrongDesign_circuitLaw_iff_sErrLe S k ε).2 (sErrLe_of_middleWinAt (R := R) (N := N) hK
+    (hmid.anti fun _ h => Tiled.mono h hPw) hε h0 h1 hη hS ?_)
   have hlog := headline_log hk hn hε hε1
   have hl2k := (headline_logs hk hn hε hε1).1
   have hNle : (N : ℝ) ≤ 5 * (Cm * k * Real.log (2 * k) * Real.log (2 * n * k / ε)) := by

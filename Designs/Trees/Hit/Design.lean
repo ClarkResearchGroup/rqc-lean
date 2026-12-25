@@ -3,6 +3,7 @@ import Trees.Hit.Hitting
 import Trees.ModerateStatement
 import Trees.Scales.Big
 import StrongDesign.Core.RandomEdgeHit
+import StrongKDesign.Operational.Strong
 import StrongKDesign.RandomSchedule.TwoQuery
 import Trees.Local.PoissonFixed
 
@@ -13,7 +14,7 @@ import Trees.Local.PoissonFixed
 * `tree_hitting_gates`: the hitting bound `tree_hitting` at a fixed number of gates (`hit_fixed_of_poisson`).
 * `strongDesignTreeModerate : StrongDesignTreeModerate`, from the certificates of `Hit/Cert.lean` and
   `tree_hitting_gates` through the block form of the core criteria (`annAdvantage_le_of_hit`) and
-  `sErrLe_iidLawW_two_iff`.
+  `sErrLe_iidLawW_two_iff`, `isStrongDesign_randomEdgeLaw_iff`.
 -/
 
 open Finset
@@ -171,6 +172,7 @@ theorem strongDesignTreeModerate : StrongDesignTreeModerate := by
     push_cast
     linarith only [hlogε]
   set X : ℝ := H * Real.log (H + 2) ^ a with hX
+  refine (ApproxDesign.isStrongDesign_randomEdgeLaw_iff (fun e => treeW_nonneg e) (T.sum_treeW hn) T' 2 ε).2 ?_
   refine (StrongKDesign.sErrLe_iidLawW_two_iff (q := q) (w := treeW root par) (fun e => treeW_nonneg e)
     (T.sum_treeW hn)).2 fun Q₁ Q₂ α _ _ x => ?_
   refine annAdvantage_le_of_hit hq hn (fun e => treeW_nonneg e) (T.sum_treeW hn) hN hc (fun x y _ => hNhit x y) hε

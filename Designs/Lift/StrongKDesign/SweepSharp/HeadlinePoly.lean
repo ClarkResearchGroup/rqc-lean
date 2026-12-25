@@ -46,8 +46,8 @@ theorem sweepSharpDesignPoly_of (hm : MiddleSweepSharp) : SweepSharpDesignPoly :
     rw [one_div, Real.log_inv] at hηlog
     have := mul_le_mul_of_nonneg_left hlog hCm.le
     linarith only [this, hηlog]
-  refine sErrLe_of_middleWinAt (R := R) (N := N) hK
-    (hmid.anti fun _ h => Tiled.mono h hPw) hε h0 h1 hη hS ?_
+  refine (ApproxDesign.isStrongDesign_circuitLaw_iff_sErrLe S k ε).2 (sErrLe_of_middleWinAt (R := R) (N := N) hK
+    (hmid.anti fun _ h => Tiled.mono h hPw) hε h0 h1 hη hS ?_)
   have hl2k := (headline_logs hk hn hε hε1).1
   have hNle : (N : ℝ) ≤ 5 * (Cm * k * Real.log (2 * k) * Real.log (2 * n * k / ε)) := by
     refine hN.trans ?_

@@ -1,3 +1,4 @@
+import ApproxDesign.LawStatement
 import StrongKDesign.Defs
 import StrongDesign.ExpanderDefs
 import StrongDesign.LightconeStatement
@@ -8,8 +9,8 @@ import StrongDesign.LightconeStatement
 This file imports only Mathlib (through the Statement files it imports) and is part of the audit surface.
 
 `L = log (2 n k / ε)`. In each row a schedule `S` of two-site gates is fixed before the gates are drawn and may depend on
-`q`, the graph, `k` and `ε`; it consists of `R` layers of disjoint gates (`IsLayered`), and `SErrLe (lawAvg S) k ε` is
-strong `k`-design error at most `ε`.
+`q`, the graph, `k` and `ε`; it consists of `R` layers of disjoint gates (`IsLayered`), and its circuit is a
+strong `ε`-approximate `k`-design (`ApproxDesign.IsStrongDesign (circuitLaw q S) k ε`, `ApproxDesign/Statement.lean`).
 
 * `ChosenRowTree`: gates on the edges of a connected graph of maximum degree `≤ Δ` with every site within distance `H`
   of a root (trees of height `H`), `R ≤ C (H + k L)`;
@@ -27,6 +28,7 @@ namespace StrongKDesign
 namespace Chosen
 
 open StrongDesign
+open ApproxDesign (IsStrongDesign circuitLaw)
 
 /-- **Trees of height `H`** (more generally, connected graphs of bounded degree and radius `≤ H`):
 depth `O (H + k log (n k / ε))`. -/
@@ -37,7 +39,7 @@ def ChosenRowTree : Prop :=
       ∀ ε : ℝ, 0 < ε → ε ≤ 1 →
         ∃ (L R : ℕ) (S : Fin L → Edge n), IsLayered S R ∧ (∀ i, G.Adj (S i).1.1 (S i).1.2) ∧
           (R : ℝ) ≤ C * ((H : ℝ) + (k : ℝ) * Real.log (2 * n * k / ε)) ∧
-          SErrLe (lawAvg (q := q) S) k ε
+          IsStrongDesign (circuitLaw q S) k ε
 
 /-- **Bounded-degree expanders**: depth `O (k log (n k / ε))`. -/
 def ChosenRowExpander : Prop :=
@@ -47,7 +49,7 @@ def ChosenRowExpander : Prop :=
       ∀ ε : ℝ, 0 < ε → ε ≤ 1 →
         ∃ (L R : ℕ) (S : Fin L → Edge n), IsLayered S R ∧ (∀ i, G.Adj (S i).1.1 (S i).1.2) ∧
           (R : ℝ) ≤ C * ((k : ℝ) * Real.log (2 * n * k / ε)) ∧
-          SErrLe (lawAvg (q := q) S) k ε
+          IsStrongDesign (circuitLaw q S) k ε
 
 /-- **All-to-all**: a designed schedule of depth `O (k log (n k / ε))` on every number of sites `n ≥ 2`. -/
 def ChosenRowComplete : Prop :=
@@ -56,7 +58,7 @@ def ChosenRowComplete : Prop :=
       ∀ ε : ℝ, 0 < ε → ε ≤ 1 →
         ∃ (L R : ℕ) (S : Fin L → Edge n), IsLayered S R ∧
           (R : ℝ) ≤ C * ((k : ℝ) * Real.log (2 * n * k / ε)) ∧
-          SErrLe (lawAvg (q := q) S) k ε
+          IsStrongDesign (circuitLaw q S) k ε
 
 end Chosen
 

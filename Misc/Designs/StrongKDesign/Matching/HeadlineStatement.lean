@@ -1,3 +1,5 @@
+import ApproxDesign.LawStatement
+import ApproxDesign.ScheduleLawStatement
 import StrongKDesign.Matching.HeadlineStatement
 
 /-!
@@ -18,12 +20,14 @@ noncomputable section
 namespace StrongKDesign
 
 open StrongDesign
+open ApproxDesign (IsStrongDesign scheduleLaw)
 
 /-- **The same with a constant that may depend on `k`.** -/
 def MatchingDesignGap : Prop :=
   ∀ (q k : ℕ), 2 ≤ q → 2 ≤ k → ∃ C : ℝ, 0 < C ∧
     ∀ (n : ℕ) (ε : ℝ), 2 ≤ n → 0 < ε → ε ≤ 1 →
-      ∀ T : ℕ, C * k * Real.log (2 * k) * Real.log (2 * n * k / ε) ≤ T → SErrLe (matchLaw n q T) k ε
+      ∀ T : ℕ, C * k * Real.log (2 * k) * Real.log (2 * n * k / ε) ≤ T →
+        IsStrongDesign (scheduleLaw q (matchingSchedule n T)) k ε
 
 end StrongKDesign
 

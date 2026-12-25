@@ -1,3 +1,4 @@
+import ApproxDesign.LawStatement
 import Architectures.Sweeps.ChosenRowsStatement
 
 /-!
@@ -20,6 +21,7 @@ namespace StrongKDesign
 namespace Chosen
 
 open StrongDesign
+open ApproxDesign (IsStrongDesign circuitLaw)
 
 /-- `ChosenRowTree` for one `k`. -/
 def ChosenRowTreeFixedK : Prop :=
@@ -29,7 +31,7 @@ def ChosenRowTreeFixedK : Prop :=
       ∀ ε : ℝ, 0 < ε → ε ≤ 1 →
         ∃ (L R : ℕ) (S : Fin L → Edge n), IsLayered S R ∧ (∀ i, G.Adj (S i).1.1 (S i).1.2) ∧
           (R : ℝ) ≤ C * ((H : ℝ) + Real.log ((n : ℝ) / ε)) ∧
-          SErrLe (lawAvg (q := q) S) k ε
+          IsStrongDesign (circuitLaw q S) k ε
 
 /-- `ChosenRowExpander` for one `k`. -/
 def ChosenRowExpanderFixedK : Prop :=
@@ -39,7 +41,7 @@ def ChosenRowExpanderFixedK : Prop :=
       ∀ ε : ℝ, 0 < ε → ε ≤ 1 →
         ∃ (L R : ℕ) (S : Fin L → Edge n), IsLayered S R ∧ (∀ i, G.Adj (S i).1.1 (S i).1.2) ∧
           (R : ℝ) ≤ C * Real.log ((n : ℝ) / ε) ∧
-          SErrLe (lawAvg (q := q) S) k ε
+          IsStrongDesign (circuitLaw q S) k ε
 
 /-- `ChosenRowComplete` for one `k`. -/
 def ChosenRowCompleteFixedK : Prop :=
@@ -47,7 +49,7 @@ def ChosenRowCompleteFixedK : Prop :=
     ∀ (n : ℕ), 2 ≤ n → ∀ ε : ℝ, 0 < ε → ε ≤ 1 →
       ∃ (L R : ℕ) (S : Fin L → Edge n), IsLayered S R ∧
         (R : ℝ) ≤ C * Real.log ((n : ℝ) / ε) ∧
-        SErrLe (lawAvg (q := q) S) k ε
+        IsStrongDesign (circuitLaw q S) k ε
 
 end Chosen
 

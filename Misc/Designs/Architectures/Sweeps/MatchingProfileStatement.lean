@@ -29,7 +29,7 @@ arbitrary gates between windows. The local dimension is any `q ≥ 2`.
 
 * `ProfileVoter`: after `R` windows the voter model started at one site is not absorbed with probability at most
   `exp (((32/3) W_G − R/4) / 10)`.
-* `MatchingProfileK2`: `profileR₂` windows give strong 2-error at most `ε`.
+* `MatchingProfileK2`: `profileR₂` windows give a strong `ε`-approximate 2-design.
 * `MatchingProfileSweepK`: strong `k`-designs from consecutive graph sweeps, with `profileR₂` as the count for `k = 2`.
 * `ProfileWHalf`: `W_G ≤ n/2` on every connected graph.
 * `ProfileWLog`: if every cut has a crossing matching of size at least `h · min (|A|, n − |A|)`, then

@@ -1,3 +1,5 @@
+import ApproxDesign.LawStatement
+import ApproxDesign.ScheduleLawStatement
 import StrongKDesign.Defs
 import StrongKDesign.Matching.Statement
 
@@ -6,9 +8,11 @@ import StrongKDesign.Matching.Statement
 
 This file imports only Mathlib (through the Statement files it imports) and is part of the audit surface.
 
-`matchLaw n q T` is the law of the circuit on `n` sites of local dimension `q` made of `T` layers, each a uniformly
-random maximum matching of the complete graph with independent Haar gates on `U(q²)` (`Matching/Statement.lean`).
-`SErrLe μ k ε` is strong `k`-design error at most `ε` (all queries `U, Uᵀ, U†, Ū`, adaptive, half trace norm).
+`scheduleLaw q (matchingSchedule n T)` is the law of the circuit on `n` sites of local dimension `q` made of `T` layers,
+each a uniformly random maximum matching of the complete graph with independent Haar gates on `U(q²)`
+(`Matching/Statement.lean`). `ApproxDesign.IsStrongDesign ν k ε` (`ApproxDesign/Statement.lean`) says that with `k`
+adaptive queries to any of `U, Uᵀ, U†, Ū` the circuit is told apart from a Haar random unitary with probability at most
+`1/2 + ε/2`.
 
 ## Statements
 
@@ -21,12 +25,14 @@ noncomputable section
 namespace StrongKDesign
 
 open StrongDesign
+open ApproxDesign (IsStrongDesign scheduleLaw)
 
 /-- **Strong `k`-designs from independent random matchings** in depth `O(k log(2k) log(nk/ε))`. -/
 def MatchingDesign : Prop :=
   ∀ (q : ℕ), 2 ≤ q → ∃ C : ℝ, 0 < C ∧
     ∀ (k n : ℕ) (ε : ℝ), 2 ≤ k → 2 ≤ n → 0 < ε → ε ≤ 1 →
-      ∀ T : ℕ, C * k * Real.log (2 * k) * Real.log (2 * n * k / ε) ≤ T → SErrLe (matchLaw n q T) k ε
+      ∀ T : ℕ, C * k * Real.log (2 * k) * Real.log (2 * n * k / ε) ≤ T →
+        IsStrongDesign (scheduleLaw q (matchingSchedule n T)) k ε
 
 end StrongKDesign
 

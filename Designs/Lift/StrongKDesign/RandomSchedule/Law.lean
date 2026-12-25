@@ -8,7 +8,8 @@ import StrongDesign.RandomEdge.Annealed
 
 * `randLaw_fixed`: the law of a fixed schedule `S`.
 * `iidSchedule`, `randLaw_iidSchedule`: `T` i.i.d. edges drawn from `w`; the law is `iidLawW n q w T`.
-* `matchingSchedule`, `randLaw_matchingSchedule`: `T` independent random matchings; the law is `matchLaw n q T`.
+* `randLaw_matchingSchedule`: the law of `T` independent random matchings (`matchingSchedule n T`,
+  `StrongKDesign/Matching/Statement.lean`) is `matchLaw n q T`.
 * `RandomSchedule.exists_prob_ne_zero`, `RandomSchedule.mean_eq_const`: two facts about means.
 -/
 
@@ -59,16 +60,6 @@ theorem randLaw_iidSchedule (w : Edge n → ℝ) (h0 : ∀ e, 0 ≤ w e) (h1 : �
   show ∑ S : Fin T → Edge n, schedWeight w S * lawAvg (q := q) (List.ofFn S).get f = _
   simp only [lawAvg_get_ofFn]
   rfl
-
-/-- `T` independent uniform maximum matchings of the complete graph. -/
-def matchingSchedule (n T : ℕ) : RandomSchedule n where
-  Ω := Fin T → Equiv.Perm (Fin n)
-  prob _ := (Fintype.card (Fin T → Equiv.Perm (Fin n)) : ℝ)⁻¹
-  prob_nonneg _ := by positivity
-  sum_prob := by
-    rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
-    exact mul_inv_cancel₀ (Nat.cast_ne_zero.mpr Fintype.card_ne_zero)
-  sched σ := matchSched σ
 
 theorem randLaw_matchingSchedule (T : ℕ) : randLaw q (matchingSchedule n T) = matchLaw n q T := rfl
 

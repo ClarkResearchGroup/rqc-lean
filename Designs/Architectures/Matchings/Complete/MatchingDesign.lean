@@ -3,6 +3,7 @@ import StrongKDesign.Matching.HeadlineStatement
 import StrongKDesign.Matching.Main
 import StrongKDesign.Matching.LawSpace
 import StrongKDesign.Cascade.Proof
+import StrongKDesign.Operational.Strong
 
 /-!
 # Strong `k`-designs from independent random matchings
@@ -40,7 +41,7 @@ theorem matchingDesign : MatchingDesign := by
   obtain ⟨Cs, hCs, Hs⟩ := matchingSeed q hq
   set C : ℝ := 2 * (Cs * (1 + Cm) + 5 * Cm) * 5 + 2 * Cs * (1 + Cm) * 5 + 5 with hC
   have hC0 : 0 < C := by positivity
-  refine ⟨C, hC0, fun k n ε hk hn hε hε1 T hT => ?_⟩
+  refine ⟨C, hC0, fun k n ε hk hn hε hε1 T hT => (ApproxDesign.isStrongDesign_matchingSchedule_iff T k ε).2 ?_⟩
   have hk' : (2 : ℝ) ≤ k := by exact_mod_cast hk
   have hn' : (2 : ℝ) ≤ n := by exact_mod_cast hn
   have h2k1 : (0 : ℝ) < 2 * k + 1 := by positivity

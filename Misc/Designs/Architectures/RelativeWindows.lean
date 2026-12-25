@@ -1,6 +1,7 @@
 import Architectures.RelativeTwoDesign
 import Misc.Designs.Architectures.RelativeWindowsStatement
 import StrongDesign.Core.Windows
+import StrongKDesign.Operational.Relative
 import StrongKDesign.RelDesign.ErrorForms
 
 /-!
@@ -72,7 +73,8 @@ theorem relativeDesignWindows : RelativeDesignWindows := by
     rw [List.map_cons, List.countP_cons]
     exact Nat.le_add_right _ _
   have h := (isRelativeTwoDesign_iff_weakRelLe (q := q) (by omega) _ ε).2
-    (relativeDesignBlocks n q hq hn 1 ε _ R one_pos hε hε1 hcount (by rwa [div_one]))
+    ((isRelativeDesign_scheduleLaw_iff (by omega) _ 2 ε).1
+      (relativeDesignBlocks n q hq hn 1 ε _ R one_pos hε hε1 hcount (by rwa [div_one])))
   rw [hflat]
   refine ⟨fun A _ _ ρ hρ => ?_, fun A _ _ ρ hρ => ?_⟩
   · rw [← moment_concat_fixed]

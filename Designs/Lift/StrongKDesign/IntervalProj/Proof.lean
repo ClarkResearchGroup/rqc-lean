@@ -1,5 +1,6 @@
 import StrongKDesign.IntervalProj.Numerics
 import StrongKDesign.Middle.PathGapValue
+import StrongKDesign.Operational.Relative
 import StrongKDesign.RelDesign.ErrorForms
 
 /-!
@@ -63,6 +64,7 @@ theorem weakRelSweep : WeakRelSweep := by
   obtain ⟨b, hb1, hb, hLb, hb9⟩ := exists_block hk
   have hbq : 24 * k ^ 2 ≤ q ^ b := hb.trans (Nat.pow_le_pow_left hq b)
   rw [relCount] at ht
+  refine (isRelativeDesign_circuitLaw_iff (by omega) S k ε).2 ?_
   refine (relDesignLe_iff_weakRelLe (q := q) (by omega) k S ε).1
     (weakRelLe_of_op k (by omega) hγ hgap hk hn hG hdeg hfo hS hM hMε ?_)
   by_cases hbn : b ≤ n

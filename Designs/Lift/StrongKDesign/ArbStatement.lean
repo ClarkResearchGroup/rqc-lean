@@ -1,3 +1,4 @@
+import ApproxDesign.LawStatement
 import StrongKDesign.Hyp
 import Mathlib.Basic.Real.Basic
 
@@ -15,8 +16,8 @@ An architecture enters the strong `k`-design theorem for fixed circuits, `Window
 ## Main definitions
 
 * `K2Windows n q P R₂`: the `k = 2` input of an architecture, as a guarantee per block: every schedule containing
-  `R ≥ R₂ ε'` disjoint consecutive windows satisfying `P` has strong 2-error `≤ ε'`, in the half norm. This also bounds
-  the `(1,1)` error `MErrLe` (`mErrLe_of_sErrLe_two`, `StrongKDesign/RandomSchedule/TwoQuery.lean`).
+  `R ≥ R₂ ε'` disjoint consecutive windows satisfying `P` is a strong `ε'`-approximate 2-design
+  (`ApproxDesign.IsStrongDesign`, `ApproxDesign/Statement.lean`).
   An example is `ProfileK2` (`Architectures/Sweeps/ProfileStatement.lean`), for any connected graph.
 -/
 
@@ -25,12 +26,13 @@ noncomputable section
 namespace StrongKDesign
 
 open StrongDesign
+open ApproxDesign (IsStrongDesign circuitLaw)
 
 /-- The `k = 2` input of an architecture: every schedule with at least `R₂ ε'` disjoint consecutive windows
-satisfying `P` (extra gates allowed before, between and after them) has strong 2-error `≤ ε'`, for every
+satisfying `P` (extra gates allowed before, between and after them) is a strong `ε'`-approximate 2-design, for every
 `0 < ε' ≤ 1`. -/
 def K2Windows (n q : ℕ) (P : List (Edge n) → Prop) (R₂ : ℝ → ℝ) : Prop :=
   ∀ ε' : ℝ, 0 < ε' → ε' ≤ 1 → ∀ (R M : ℕ) (S : Fin M → Edge n), HasWindows S R P → R₂ ε' ≤ R →
-    SErrLe (lawAvg (q := q) S) 2 ε'
+    IsStrongDesign (circuitLaw q S) 2 ε'
 
 end StrongKDesign

@@ -2,6 +2,7 @@ import StrongKDesign.Rows.Path
 import StrongDesign.ProofMeasurable
 import StrongKDesign.ArbProof
 import StrongKDesign.Bridge2
+import StrongKDesign.Operational.Strong
 import Misc.Designs.StrongKDesign.NoOS
 import StrongKDesign.Rows.Statement
 import Misc.Designs.StrongKDesign.Rows.Statement
@@ -54,6 +55,6 @@ theorem k2Windows_path {n q g : ℕ} (hn : 2 ≤ n) (hq : 2 ≤ q) :
   unfold pathR₂ at hR
   rw [div_le_iff₀' (Real.log_pos one_lt_two)] at hR
   have h := strongDesignUniversalMeas n q M R S ε' hn hq hε0 hε1 (hasWindows_mono hS fun _ hB => hB.1) hR
-  exact sErrLe_two_of_measErrLe h
+  exact (ApproxDesign.isStrongDesign_circuitLaw_iff_sErrLe S 2 ε').2 (sErrLe_two_of_measErrLe h)
 
 end StrongKDesign

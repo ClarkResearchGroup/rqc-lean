@@ -112,7 +112,7 @@ theorem chosenDesign : ChosenDesign := by
       rw [show List.ofFn (cat l.get l.reverse.get) = List.ofFn l.get ++ List.ofFn l.reverse.get from
         List.ofFn_fin_append _ _, List.ofFn_get, List.ofFn_get, List.ofFn_get, hfl]
     rw [e] at h
-    refine sErrLe_mono h ?_
+    refine (ApproxDesign.isStrongDesign_circuitLaw_iff_sErrLe _ k ε).2 (sErrLe_mono h ?_)
     have hs : Real.sqrt (2 * θ) = ε / (6 * k) := by
       rw [show 2 * θ = (ε / (6 * k)) ^ 2 by rw [hθdef]; ring, Real.sqrt_sq (by positivity)]
     rw [hs]

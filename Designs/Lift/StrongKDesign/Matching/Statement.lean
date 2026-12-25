@@ -1,4 +1,5 @@
 import StrongKDesign.Defs
+import StrongDesign.CoreStatement
 import StrongDesign.TheoremVStatement
 
 /-!
@@ -12,6 +13,7 @@ imports) and is part of the audit surface.
 ## Main definitions
 
 * `matchSched σ`: the gate list of the layers `σ 0, σ 1, …`, in firing order.
+* `matchingSchedule n T`: the `T` random matching layers as a `RandomSchedule`.
 * `matchAvg n T F`: the average of `F (matchSched σ)` over uniform `σ : Fin T → Perm (Fin n)`.
 * `matchLaw n q T`: the law of the circuit of `T` random matching layers; `matchInvLaw n q T`: its inverse law.
 
@@ -32,6 +34,16 @@ open StrongDesign
 /-- The gate list of the matching layers `σ 0, σ 1, …, σ (T - 1)`, in firing order. -/
 def matchSched {n T : ℕ} (σ : Fin T → Equiv.Perm (Fin n)) : List (Edge n) :=
   (List.ofFn fun t => matchLayer (σ t)).flatten
+
+/-- `T` independent uniform maximum matchings of the complete graph. -/
+def matchingSchedule (n T : ℕ) : RandomSchedule n where
+  Ω := Fin T → Equiv.Perm (Fin n)
+  prob _ := (Fintype.card (Fin T → Equiv.Perm (Fin n)) : ℝ)⁻¹
+  prob_nonneg _ := by positivity
+  sum_prob := by
+    rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
+    exact mul_inv_cancel₀ (Nat.cast_ne_zero.mpr Fintype.card_ne_zero)
+  sched σ := matchSched σ
 
 /-- The average of a function of the gate list over `T` independent uniform matching layers. -/
 def matchAvg (n T : ℕ) (F : List (Edge n) → ℝ) : ℝ :=

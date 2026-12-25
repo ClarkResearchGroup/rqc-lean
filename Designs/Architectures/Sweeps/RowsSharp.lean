@@ -236,8 +236,8 @@ theorem rowGrid : RowGrid := by
     (fun ε' => 78 * (D : ℝ) ^ 2 * L + 97 * Real.log ((L : ℝ) ^ (2 * D) / ε') + 512) s M S hk hn hε hε1 hB.1
     (fun B h => by rw [h]; exact graphSweep_gateGraph hB) ?_ ?_ ?_
   · intro ε'' h0' h1' R M' S' hS' hR
-    refine brickworkDepth_k2 L D q (2 * D * R) M' σ S' ε'' hD hL hq h0' h1' hσ
-      ((tiled_const_iff.1 hS').trans (brickwork_eq_replicate hσ R).symm) ?_
+    refine (ApproxDesign.isStrongDesign_circuitLaw_iff_sErrLe S' 2 ε'').2 (brickworkDepth_k2 L D q (2 * D * R) M' σ S' ε'' hD hL hq h0' h1' hσ
+      ((tiled_const_iff.1 hS').trans (brickwork_eq_replicate hσ R).symm) ?_)
     have hD0 : (1 : ℝ) ≤ D := by exact_mod_cast hD
     push_cast
     have h2 := mul_le_mul_of_nonneg_left hR (by linarith : (0 : ℝ) ≤ 2 * D)

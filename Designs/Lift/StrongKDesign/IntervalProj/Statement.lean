@@ -1,5 +1,5 @@
+import ApproxDesign.LawStatement
 import StrongKDesign.LayeredSweepStatement
-import StrongKDesign.RelErrorStatement
 
 /-!
 # Weak designs in relative error from a fixed sweep: statements
@@ -11,9 +11,9 @@ every edge of `G` occurs exactly once, and `B` is a concatenation of at most `χ
 (`LayeredSweep`). The circuit contains `t` consecutive repetitions of `B`, with independent Haar gates on `U(q²)`; other
 gates may come before and after them.
 
-`lawAvg S` is the law of the circuit, and `WeakRelLe μ k ε` (`StrongKDesign/RelErrorStatement.lean`) is weak relative
-error `ε` of order `k`: for every `r ≤ k` the twirl `X ↦ 𝔼_μ U^{⊗r} X (U^{⊗r})†` lies between `1 − ε` and `1 + ε` times
-that of Haar in the completely positive order.
+`circuitLaw q S` is the law of the circuit, and `ApproxDesign.IsRelativeDesign ν k ε` (`ApproxDesign/Statement.lean`) is
+weak relative error `ε` of order `k`: every outcome of every experiment with `k` queries to `U` has the same probability
+as for a Haar random `U`, up to a factor `1 ± ε`.
 
 ## Main definitions
 
@@ -22,7 +22,7 @@ that of Haar in the completely positive order.
 ## Statements
 
 * `WeakRelSweep`: for all `q ≥ 2`, `Δ` and `χ` there is `C` such that for all `k ≥ 1`, `n ≥ 2`, `G`, `B`, `ε`, the condition
-  `t ≥ C relCount k n ε` implies `WeakRelLe (lawAvg S) k ε`. The constant does not depend on `k`, `n`, `ε` or the graph.
+  `t ≥ C relCount k n ε` implies `IsRelativeDesign (circuitLaw q S) k ε`. The constant does not depend on `k`, `n`, `ε` or the graph.
 
 There is no relation between `Δ` and `q`. The reversed sweep satisfies the same hypotheses, so the statement holds for both
 directions of traversal.
@@ -38,6 +38,7 @@ namespace StrongKDesign
 namespace IntervalProj
 
 open StrongDesign
+open ApproxDesign (IsRelativeDesign circuitLaw)
 
 /-- The count of sweeps up to a constant: `k L log (1 + n / L) + log (1/ε)` with `L = log (2k)`. -/
 def relCount (k n : ℕ) (ε : ℝ) : ℝ :=
@@ -51,7 +52,7 @@ def WeakRelSweep : Prop :=
       (L : ℕ) (S : Fin L → Edge n) (ε : ℝ),
       1 ≤ k → 2 ≤ n → G.Connected → (∀ v, G.degree v ≤ Δ) → LayeredSweep G χ B →
       List.ofFn S = W₀ ++ (List.replicate t B).flatten ++ W₁ → 0 < ε → ε ≤ 1 →
-      C * relCount k n ε ≤ t → WeakRelLe (lawAvg (q := q) S) k ε
+      C * relCount k n ε ≤ t → IsRelativeDesign (circuitLaw q S) k ε
 
 end IntervalProj
 

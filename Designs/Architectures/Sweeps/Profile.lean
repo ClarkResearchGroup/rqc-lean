@@ -102,6 +102,7 @@ theorem profileK2 : ProfileK2 := by
     have h2 := mul_le_mul_of_nonneg_right l2.le hx
     have h3 := mul_le_mul_of_nonneg_right l2.le hL
     linarith only [h1, h2, h3, hx, hL]
+  refine (ApproxDesign.isStrongDesign_circuitLaw_iff_sErrLe S 2 ε).2 ?_
   refine sErrLe_lawAvg_two_iff.2 fun Q₁ Q₂ α _ _ x => ?_
   rw [← TwoDesign.advantage_concat_fixed S _ hflat]
   refine sweepBoundary n q G hq hn Δ (fun s => (edgeProfile G s : ℝ)) ε _ R hdeg (admissibleF_edgeProfile hG)

@@ -1,3 +1,4 @@
+import ApproxDesign.LawStatement
 import Architectures.Sweeps.DiamStatement
 import Architectures.Tree.GraphStatement
 import StrongDesign.Brickwork.GridDStatement
@@ -10,8 +11,8 @@ import StrongKDesign.SweepStatement
 This file imports only Mathlib (through the Statement files it imports) and is part of the audit surface.
 
 `A = rowA k n ε = k log(2k) log(2nk/ε)`. A fixed sweep `B₀` is a `LayeredSweep` of `G` (every edge once, at most `χ`
-matching layers); the schedule contains `R` consecutive copies of `B₀` and has strong `k`-error at most `ε`. The
-constant `C` does not depend on `k`, `n` or `ε`.
+matching layers); the schedule contains `R` consecutive copies of `B₀`, and its circuit is a strong `ε`-approximate
+`k`-design (`ApproxDesign.IsStrongDesign (circuitLaw q S) k ε`, `ApproxDesign/Statement.lean`). The constant `C` does not depend on `k`, `n` or `ε`.
 
 * `RowDiam`: `∆ ≤ q² + 1`, `R ≥ C (diam G + A)`;
 * `RowPathCycle`: `∆ ≤ 2` (paths and cycles), `R ≥ C (n + A)`;
@@ -26,6 +27,7 @@ noncomputable section
 namespace StrongKDesign
 
 open StrongDesign
+open ApproxDesign (IsStrongDesign circuitLaw)
 
 /-- `A = k log(2k) log(2nk/ε)`. -/
 def rowA (k n : ℕ) (ε : ℝ) : ℝ := k * Real.log (2 * k) * Real.log (2 * n * k / ε)
@@ -41,7 +43,7 @@ def RowDiam : Prop :=
       (S : Fin M → Edge n),
       2 ≤ k → 2 ≤ n → 0 < ε → ε ≤ 1 → G.Connected → (∀ v, G.degree v ≤ Δ) → LayeredSweep G χ B₀ →
       HasWindows S 1 (Tiled R (fun B => B = B₀)) →
-      C * ((G.diam : ℝ) + rowA k n ε) ≤ R → SErrLe (lawAvg (q := q) S) k ε
+      C * ((G.diam : ℝ) + rowA k n ε) ≤ R → IsStrongDesign (circuitLaw q S) k ε
 
 /-- **Paths and cycles** (connected graphs of degree at most `2`). -/
 def RowPathCycle : Prop :=
@@ -50,7 +52,7 @@ def RowPathCycle : Prop :=
       (S : Fin M → Edge n),
       2 ≤ k → 2 ≤ n → 0 < ε → ε ≤ 1 → G.Connected → (∀ v, G.degree v ≤ 2) → LayeredSweep G χ B₀ →
       HasWindows S 1 (Tiled R (fun B => B = B₀)) →
-      C * ((n : ℝ) + rowA k n ε) ≤ R → SErrLe (lawAvg (q := q) S) k ε
+      C * ((n : ℝ) + rowA k n ε) ≤ R → IsStrongDesign (circuitLaw q S) k ε
 
 /-- **Trees of height `H`** and maximum degree at most `q² + 1` (more generally, any such graph of radius `≤ H`). -/
 def RowTree : Prop :=
@@ -59,7 +61,7 @@ def RowTree : Prop :=
       (S : Fin M → Edge n),
       2 ≤ k → 2 ≤ n → 0 < ε → ε ≤ 1 → G.Connected → (∀ v, G.degree v ≤ Δ) → (∀ v, G.dist r v ≤ H) →
       LayeredSweep G χ B₀ → HasWindows S 1 (Tiled R (fun B => B = B₀)) →
-      C * ((H : ℝ) + rowA k n ε) ≤ R → SErrLe (lawAvg (q := q) S) k ε
+      C * ((H : ℝ) + rowA k n ε) ≤ R → IsStrongDesign (circuitLaw q S) k ε
 
 /-- **Complete `b`-ary trees**, `2 ≤ b ≤ q²`. -/
 def RowDaryTree : Prop :=
@@ -68,7 +70,7 @@ def RowDaryTree : Prop :=
       (S : Fin M → Edge n),
       IsDaryTree b H root par ht → 2 ≤ k → 2 ≤ n → 0 < ε → ε ≤ 1 → LayeredSweep (daryGraph root par) χ B₀ →
       HasWindows S 1 (Tiled R (fun B => B = B₀)) →
-      C * rowA k n ε ≤ R → SErrLe (lawAvg (q := q) S) k ε
+      C * rowA k n ε ≤ R → IsStrongDesign (circuitLaw q S) k ε
 
 /-- **Bounded-degree expanders.** -/
 def RowExpander : Prop :=
@@ -77,7 +79,7 @@ def RowExpander : Prop :=
       (S : Fin M → Edge n),
       2 ≤ k → 2 ≤ n → 0 < ε → ε ≤ 1 → G.Connected → (∀ v, G.degree v ≤ Δ) → EdgeExpansionGe G h →
       LayeredSweep G χ B₀ → HasWindows S 1 (Tiled R (fun B => B = B₀)) →
-      C * rowA k n ε ≤ R → SErrLe (lawAvg (q := q) S) k ε
+      C * rowA k n ε ≤ R → IsStrongDesign (circuitLaw q S) k ε
 
 /-- **Brickwork in `D` dimensions.** The depth is `2 D s` layers. -/
 def RowGrid : Prop :=
@@ -85,7 +87,7 @@ def RowGrid : Prop :=
     ∀ (k L s M : ℕ) (ε : ℝ) (σ : ℕ → Fin D × Fin 2) (S : Fin M → Edge (L ^ D)),
       2 ≤ k → 2 ≤ L → 0 < ε → ε ≤ 1 → IsBrickOrder D σ →
       List.ofFn S = brickwork L D (2 * D * s) σ →
-      C * ((L : ℝ) + rowA k (L ^ D) ε) ≤ s → SErrLe (lawAvg (q := q) S) k ε
+      C * ((L : ℝ) + rowA k (L ^ D) ε) ≤ s → IsStrongDesign (circuitLaw q S) k ε
 
 end StrongKDesign
 

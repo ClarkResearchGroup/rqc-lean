@@ -13,6 +13,7 @@ import StrongDesign.StrongAssembly
 import StrongDesign.WallBasic
 import StrongDesign.DepthStatement
 import StrongDesign.Theorem3bRun
+import StrongKDesign.Operational.Strong
 import StrongKDesign.RandomEdge.Annealed.Chan
 import StrongKDesign.RandomEdge.MatchedLog.SeedLower
 import StrongKDesign.RandomSchedule.TwoQuery
@@ -22,7 +23,8 @@ import StrongKDesign.RandomSchedule.TwoQuery
 
 Proofs of the propositions of `Architectures/TwoDesignStatement.lean`, as corollaries of the criteria for independent
 random blocks and of the annealed voter bound. The criteria bound the advantage of every two-query experiment; the
-equivalences of `StrongKDesign/RandomSchedule/TwoQuery.lean` turn that into the strong 2-error `SErrLe`.
+equivalences of `StrongKDesign/RandomSchedule/TwoQuery.lean` turn that into the strong 2-error `SErrLe`, which is the
+operational definition `ApproxDesign.IsStrongDesign` by `StrongKDesign/Operational/Strong.lean`.
 
 ## Main results
 
@@ -398,7 +400,7 @@ theorem boundary_le [NeZero q] (hq : 2 ≤ q) (hn : 2 ≤ n) (G : SimpleGraph (F
     (hbd : ∀ A : Finset (Fin n), ¬ Absorbed A → b A.card ≤ ((A ×ˢ Aᶜ).filter fun x => G.Adj x.1 x.2).card)
     {ε : ℝ} (hε : 0 < ε) (hε1 : ε ≤ 1) (T : ℕ)
     (hT : 8 * (reE G : ℝ) * ∑ k ∈ Ico 1 n, 1 / b k + 18 * (reE G : ℝ) * log (2 * n / ε) ≤ T) :
-    SErrLe (iidLawW n q (reW G) T) 2 ε := by
+    ApproxDesign.IsStrongDesign (ApproxDesign.randomEdgeLaw q (reW G) T) 2 ε := by
   have hE : 0 < reE G := by
     have y : Fin n := ⟨0, by omega⟩
     have hy := not_absorbed_singleton hn y
@@ -414,6 +416,7 @@ theorem boundary_le [NeZero q] (hq : 2 ≤ q) (hn : 2 ≤ n) (G : SimpleGraph (F
     · exact ⟨⟨(p.1, p.2), hadj.ne⟩, mem_filter.2 ⟨mem_univ _, h, hadj⟩⟩
     · exact ⟨⟨(p.2, p.1), hadj.ne'⟩, mem_filter.2 ⟨mem_univ _, h, hadj.symm⟩⟩
   have hEr : (0 : ℝ) < reE G := by exact_mod_cast hE
+  refine (ApproxDesign.isStrongDesign_randomEdgeLaw_iff (reW_nonneg G) (sum_reW hE) T 2 ε).2 ?_
   refine (sErrLe_iidLawW_two_iff (q := q) (reW_nonneg G) (sum_reW hE)).2 fun Q₁ Q₂ α _ _ x => ?_
   rw [annAdvantage_eq_concat _ (reW_nonneg G) (sum_reW hE)]
   refine randomEdgeBoundary n q hq hn (reW G) (reW_nonneg G) (sum_reW hE) (fun k => b k / reE G) (1 / reE G) ε T
@@ -486,8 +489,10 @@ theorem edgeConnected_cutW (hn : 2 ≤ n) {G : SimpleGraph (Fin n)} [DecidableRe
 /-- `(34 E/h) log (2n/ε)` random edges of a graph with edge expansion at least `h`. -/
 theorem expansion_le [NeZero q] (hq : 2 ≤ q) (hn : 2 ≤ n) {G : SimpleGraph (Fin n)} [DecidableRel G.Adj] {h : ℝ}
     (hh : 0 < h) (hexp : EdgeExpansionGe G h) {ε : ℝ} (hε : 0 < ε) (hε1 : ε ≤ 1) (T : ℕ)
-    (hT : 34 * ((reE G : ℝ) / h) * log (2 * n / ε) ≤ T) : SErrLe (iidLawW n q (reW G) T) 2 ε := by
+    (hT : 34 * ((reE G : ℝ) / h) * log (2 * n / ε) ≤ T) :
+    ApproxDesign.IsStrongDesign (ApproxDesign.randomEdgeLaw q (reW G) T) 2 ε := by
   have hE := reE_pos hn (me_connected hn hh hexp)
+  refine (ApproxDesign.isStrongDesign_randomEdgeLaw_iff (reW_nonneg G) (sum_reW hE) T 2 ε).2 ?_
   refine (sErrLe_iidLawW_two_iff (q := q) (reW_nonneg G) (sum_reW hE)).2 fun Q₁ Q₂ α _ _ x => ?_
   refine annAdvantage_le_of_cutW_min hq hn (reW G) (reW_nonneg G) (sum_reW hE)
     (div_pos hh (by exact_mod_cast hE)) (me_cutW_min hexp) hε hε1 T ?_ Q₁ Q₂ x
@@ -497,7 +502,7 @@ theorem expansion_le [NeZero q] (hq : 2 ≤ q) (hn : 2 ≤ n) {G : SimpleGraph (
 theorem connected_le [NeZero q] (hq : 2 ≤ q) (hn : 2 ≤ n) {G : SimpleGraph (Fin n)} [DecidableRel G.Adj]
     (hG : G.Connected) {ε : ℝ} (hε : 0 < ε) (hε1 : ε ≤ 1) (T : ℕ)
     (hT : 8 * ((n : ℝ) - 1) * reE G + 18 * (reE G : ℝ) * log (2 * n / ε) ≤ T) :
-    SErrLe (iidLawW n q (reW G) T) 2 ε := by
+    ApproxDesign.IsStrongDesign (ApproxDesign.randomEdgeLaw q (reW G) T) 2 ε := by
   have hbd : ∀ A : Finset (Fin n), ¬ Absorbed A → (1 : ℝ) ≤ ((A ×ˢ Aᶜ).filter fun x => G.Adj x.1 x.2).card := by
     intro A hA
     obtain ⟨u, hu⟩ := nonempty_iff_ne_empty.2 fun h => hA (Or.inl h)
@@ -554,6 +559,7 @@ theorem twoDesignRandomEdges : TwoDesignRandomEdges := by
         field_simp
     have h3 := mul_le_mul_of_nonneg_left h2 (div_pos hEr hh).le
     linarith only [h1, h3]
+  refine (ApproxDesign.isStrongDesign_randomEdgeLaw_iff (reW_nonneg G) (sum_reW hE) T 2 ε).2 ?_
   refine (sErrLe_iidLawW_two_iff (q := q) (reW_nonneg G) (sum_reW hE)).2 fun Q₁ Q₂ α _ _ x => ?_
   refine annAdvantage_le_of_profile hq hn (reW G) (reW_nonneg G) (sum_reW hE)
     (fun s => max (c : ℝ) (h * (min s (n - s) : ℕ)) / reE G) (div_pos hcr hEr)
@@ -573,6 +579,7 @@ theorem twoDesignAllToAll : TwoDesignAllToAll := by
     have hn' : (2 : ℝ) ≤ n := by exact_mod_cast hn
     unfold unifW
     exact div_nonneg zero_le_one (mul_nonneg (by positivity) (by linarith only [hn']))
+  refine (ApproxDesign.isStrongDesign_randomEdgeLaw_iff h0 (sum_unifW hn) T 2 ε).2 ?_
   refine (sErrLe_iidLawW_two_iff (q := q) h0 (sum_unifW hn)).2 fun Q₁ Q₂ α _ _ x => ?_
   refine annAdvantage_le_of_profile_log hq hn (unifW n) h0 (sum_unifW hn) _ hc
     (fun s a b => hφ s a b) hcut hS hε hε1 T ?_ Q₁ Q₂ x
@@ -596,7 +603,8 @@ theorem twoDesignTypical : TwoDesignTypical := by
     (by rwa [div_div_eq_mul_div, mul_div_assoc])
   refine Eq.trans_le ?_ h
   exact sum_congr rfl fun S _ => congrArg (fun r : ℝ => schedWeight (reW G) S * r)
-    (if_congr isStrongTwoDesign_ofFn_iff.symm rfl rfl)
+    (if_congr ((ApproxDesign.isStrongDesign_circuitLaw_iff_sErrLe S 2 ε).trans isStrongTwoDesign_ofFn_iff.symm)
+      rfl rfl)
 
 /-- **Weak designs on edge-connected graphs.** -/
 theorem twoDesignWeak : TwoDesignWeak := by
@@ -629,6 +637,7 @@ theorem twoDesignBrickworkWindows : TwoDesignBrickworkWindows := by
   have hf : AdmissibleF (L ^ D) f :=
     ⟨fun _ _ _ => le_max_left _ _, fun s t a b c =>
       max_le_max le_rfl (div_le_div_of_nonneg_right (hfD.2 s t a b c) zero_le_two)⟩
+  refine (ApproxDesign.isStrongDesign_circuitLaw_iff_sErrLe S 2 ε).2 ?_
   refine sErrLe_lawAvg_two_iff.2 fun Q₁ Q₂ α _ _ x => ?_
   refine advantage_le_of_windows hq hn S f hf hε hε1 (hasWindows_mono (fun B hB A hA => ?_) hW) ?_ Q₁ Q₂ x
   · obtain ⟨Mt, m1, m2, m3, m4⟩ := GridD.matchingBound_gridD hD hL B hB A hA
@@ -697,6 +706,7 @@ theorem twoDesignHypercube : TwoDesignHypercube := by
   have hn : 2 ≤ 2 ^ d := le_self_pow (by omega) (by omega)
   have hf : AdmissibleF (2 ^ d) fun s => (s : ℝ) :=
     ⟨fun _ hs _ => Nat.one_le_cast.2 hs, fun _ _ _ hst _ => Nat.cast_le.2 hst⟩
+  refine (ApproxDesign.isStrongDesign_scheduleLaw_iff _ 2 ε).2 ?_
   refine sErrLe_randLaw_two_iff.2 fun Q₁ Q₂ α _ _ x => ?_
   refine wallBlocks (2 ^ d) q hq hn _ ε Bs R hf hε hε1
     (hR.trans (countBlocks_mono (fun B hB ω hω A _ => ?_) Bs)) ?_ Q₁ Q₂ α x
@@ -732,6 +742,7 @@ theorem twoDesignMatchings : TwoDesignMatchings := by
     classical
     unfold countBlocks
     rw [List.countP_replicate, ite_eq_left (by simpa using matchingBlock_charges hn)]
+  refine (ApproxDesign.isStrongDesign_matchingSchedule_iff R 2 ε).2 ?_
   refine sErrLe_matchLaw_two_iff.2 fun Q₁ Q₂ α _ _ x => ?_
   refine blockCriterion n q hq hn _ (1 / 4) ε _ R
     (fun k a b => by exact_mod_cast (by omega : 1 ≤ min k (n - k))) (by norm_num) hε hε1 hcount ?_ Q₁ Q₂ α x
@@ -849,6 +860,7 @@ theorem twoDesignDiam : TwoDesignDiam := by
       b.trans (b2.trans (le_of_eq_of_le (by ring) hT))
     exact_mod_cast this
   have hce := (Nat.le_ceil _).trans (Nat.cast_le (α := ℝ).2 hT')
+  refine (ApproxDesign.isStrongDesign_randomEdgeLaw_iff (reW_nonneg G) (sum_reW hE) T 2 ε).2 ?_
   refine (sErrLe_iidLawW_two_iff (q := q) (reW_nonneg G) (sum_reW hE)).2 fun Q₁ Q₂ α _ _ x => ?_
   exact strongDesignRandomEdgeVol n q G (reW G) (mcLm q) (omegaDeg (mcLm q) (q ^ 2)) (1 / (reE G : ℝ)) ε hq hn
     hconn (reW_isSampling hn hconn) h1 h3 (fun o => omegaDegree n G _ _ o hconn hdeg h2 h1) (div_pos one_pos hEr)
@@ -890,6 +902,7 @@ theorem twoDesignDiamSweeps : TwoDesignDiamSweeps := by
   have hQ := mul_nonneg h18 hDX
   have hsplit : log ((n : ℝ) / ε) = log n + log (1 / ε) := by
     rw [← log_mul hn0.ne' (one_div_pos.2 hε).ne', mul_one_div]
+  refine (ApproxDesign.isStrongDesign_circuitLaw_iff_sErrLe S 2 ε).2 ?_
   refine sErrLe_lawAvg_two_iff.2 fun Q₁ Q₂ α _ _ x => ?_
   refine strongDesignBoundedDegree n q G (q ^ 2) (mcLm q) ε L R S hq hn hconn hdeg h1 h2 h3 hε hε1 hSadj hW
     ?_ ?_ Q₁ Q₂ α x

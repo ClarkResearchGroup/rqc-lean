@@ -1,18 +1,18 @@
+import ApproxDesign.LawStatement
 import Architectures.Tree.GraphStatement
-import StrongKDesign.RandomEdge.WeakStatement
 
 /-!
 # Statement: strong 2-designs from random edges of complete trees of moderate degree
 
 This file imports only Mathlib (through `Architectures/Tree/GraphStatement.lean` and
-`StrongKDesign/RandomEdge/WeakStatement.lean`) and is an audit surface. The proof is in `Trees/Hit/`.
+`ApproxDesign/LawStatement.lean`) and is an audit surface. The proof is in `Trees/Hit/`.
 
 Each gate is Haar-random on an independent, uniformly random edge of the complete `d`-ary tree of height `H`
 (`n = 1 + d + ... + d^H` sites, local dimension `q`).
 
 * `StrongDesignTreeModerate`: if `q = 2` and `2 ≤ d ≤ 22`, or `(q² + 1 + d)² < d q⁴`, then
-  `C n H (log (H + 2))^a log(n/ε)` gates give strong 2-error at most `ε` (`SErrLe` of the law
-  `iidLawW n q (treeW root par) T`), where `C` and `a` depend only on `q` and `d`.
+  `C n H (log (H + 2))^a log(n/ε)` gates give a strong `ε`-approximate 2-design
+  (`ApproxDesign.IsStrongDesign`) for the law `randomEdgeLaw q (treeW root par) T`, where `C` and `a` depend only on `q` and `d`.
   Since `H ≤ log₂ n`, this is `n log n log(n/ε)` up to a power of `log log n`.
 
 The second condition holds for `d` from `2` up to about `q⁴` (for `q = 3`, `2 ≤ d ≤ 59`) and never for `q = 2`.
@@ -25,6 +25,7 @@ noncomputable section
 namespace StrongDesign
 
 open StrongKDesign
+open ApproxDesign (IsStrongDesign randomEdgeLaw)
 
 /-- Strong 2-design from i.i.d. uniform edges of the complete `d`-ary tree of moderate degree. -/
 def StrongDesignTreeModerate : Prop :=
@@ -32,7 +33,7 @@ def StrongDesignTreeModerate : Prop :=
     ∃ C : ℝ, 0 < C ∧ ∃ a : ℕ,
       ∀ (n H : ℕ) [NeZero q] (root : Fin n) (par : Fin n → Fin n) (ht : Fin n → ℕ), IsDaryTree d H root par ht → 1 ≤ H →
         ∀ ε : ℝ, 0 < ε → ε ≤ 1 → ∀ T : ℕ, C * n * H * Real.log (H + 2) ^ a * Real.log (n / ε) ≤ T →
-          SErrLe (iidLawW n q (treeW root par) T) 2 ε
+          IsStrongDesign (randomEdgeLaw q (treeW root par) T) 2 ε
 
 end StrongDesign
 

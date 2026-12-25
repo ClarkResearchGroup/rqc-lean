@@ -1,6 +1,7 @@
 import Architectures.Sweeps.ChosenDesignSweep
 import Architectures.Sweeps.ChosenProof
 import StrongKDesign.Chosen.MixedBlocks
+import StrongKDesign.Operational.Strong
 import StrongKDesign.RandomSchedule.TwoQuery
 import RqcLean.Matrix.PowersStormer
 
@@ -441,7 +442,7 @@ theorem exists_half (q Δ : ℕ) (γ : ℝ) (hq : 2 ≤ q) (hγ : 0 < γ) :
   rw [← hΛ] at hℓup hnz hδlog
   -- the seed
   obtain ⟨L, R0, S0, ⟨lay0, hlen0, hpw0, hfl0⟩, hR0, hadj0, hs0⟩ := Hs n G hn hconn hΔ z hz0 hz1
-  have hm0 : MErrLe (q := q) S0 z := mErrLe_of_sErrLe_two hs0
+  have hm0 : MErrLe (q := q) S0 z := mErrLe_of_sErrLe_two ((ApproxDesign.isStrongDesign_circuitLaw_iff_sErrLe S0 2 z).1 hs0)
   have hlen0' : (lay0.length : ℝ) ≤ Cs * ((G.diam : ℝ) + 4 * Λ) := by
     rw [hlen0]
     exact hR0.trans (mul_le_mul_of_nonneg_left (by linarith) hCs.le)

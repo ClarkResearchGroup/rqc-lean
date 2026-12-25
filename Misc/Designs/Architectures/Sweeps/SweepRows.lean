@@ -3,6 +3,7 @@ import Architectures.Brickwork.BrickworkK2
 import Misc.Designs.Architectures.Sweeps.SweepRowsStatement
 import StrongKDesign.Brickwork.Rows.Brick
 import StrongKDesign.Graph.Cells.GraphWindow
+import StrongKDesign.Operational.Strong
 import Misc.Designs.StrongKDesign.Middle.SweepLog
 import StrongKDesign.Rows.Path
 import Misc.Designs.StrongKDesign.Graph.Cells.GraphWindow
@@ -130,8 +131,8 @@ theorem sweepBrickworkK : SweepBrickworkK := by
   refine sweepDesignK (L ^ D) q k (4 * D - 2) ε (gateGraph (period L D σ 0)) (fun B => B = period L D σ 0) _ s M S
     (GridD.two_le_pow hD hL) hq (by omega) hk hε0 hε1 hB.1 (fun B hBe => by rw [hBe]; exact graphSweep_gateGraph hB) ?_ ?_ hs
   · intro ε' h0 h1 R M S hS hR
-    refine brickworkDepth_k2 L D q (2 * D * R) M σ S ε' hD hL hq h0 h1 hσ
-      ((tiled_const_iff.1 hS).trans (brickwork_eq_replicate hσ R).symm) ?_
+    refine (ApproxDesign.isStrongDesign_circuitLaw_iff_sErrLe S 2 ε').2 (brickworkDepth_k2 L D q (2 * D * R) M σ S ε' hD hL hq h0 h1 hσ
+      ((tiled_const_iff.1 hS).trans (brickwork_eq_replicate hσ R).symm) ?_)
     push_cast
     have h2 := mul_le_mul_of_nonneg_left hR (by linarith : (0 : ℝ) ≤ 2 * D)
     nlinarith

@@ -1,3 +1,5 @@
+import ApproxDesign.LawStatement
+import ApproxDesign.ScheduleLawStatement
 import Architectures.Hypercube.HypercubeStatement
 import Architectures.RandomEdges.DepthStatement
 import StrongDesign.BlockStatement
@@ -7,20 +9,19 @@ import StrongKDesign.Matching.Statement
 import StrongKDesign.RandomEdge.AllToAllStatement
 import StrongKDesign.RandomEdge.MatchedLog.ConstStatement
 import StrongKDesign.RandomEdge.WeakStatement
-import StrongKDesign.RandomSchedule.LawStatement
 
 /-!
 # Strong 2-designs, architecture by architecture: statements
 
 This file imports only Mathlib (through the Statement files it imports) and is an audit surface; the proofs are in
 `Architectures/TwoDesign.lean`. Gates are independent Haar unitaries on `U(q²)`, `q ≥ 2`, on `n ≥ 2` sites, and
-`0 < ε ≤ 1`. "Strong 2-design with error `ε`" means `SErrLe μ 2 ε` (`StrongKDesign/Defs.lean`) for the law `μ` of the
-circuit: `lawAvg S` for a fixed schedule `S`, `iidLawW n q w T` for `T` independent edges with weights `w`,
-`matchLaw n q R` for `R` random matchings, `randLaw q X` for any other random schedule `X`. Equivalently, every
-two-query experiment, of any query types, has advantage at most `ε` (`sErrLe_randLaw_two_iff`,
-`StrongKDesign/RandomSchedule/TwoQuery.lean`). The two statements about queries in the same direction bound the
-advantage of those experiments only. `E = reE G` is the number of edges of `G` and `h` its edge expansion
-(`EdgeExpansionGe G h`).
+`0 < ε ≤ 1`. "Strong 2-design with error `ε`" means `ApproxDesign.IsStrongDesign ν 2 ε`
+(`ApproxDesign/Statement.lean`): with two queries to any of `U, Uᵀ, U†, Ū`, a unitary drawn from `ν` is told apart
+from a Haar random one with probability at most `1/2 + ε/2`. The measure `ν` is the law of the circuit
+(`ApproxDesign/LawStatement.lean`, `ApproxDesign/ScheduleLawStatement.lean`): `circuitLaw q S` for a fixed schedule
+`S`, `randomEdgeLaw q w T` for `T` independent edges with weights `w`, `scheduleLaw q X` for any other random schedule
+`X`. The two statements about queries in the same direction bound the advantage of those experiments only. `E = reE G`
+is the number of edges of `G` and `h` its edge expansion (`EdgeExpansionGe G h`).
 
 ## Main statements
 
@@ -48,6 +49,7 @@ noncomputable section
 namespace StrongDesign
 
 open StrongKDesign Real
+open ApproxDesign (IsStrongDesign circuitLaw randomEdgeLaw scheduleLaw)
 
 /-- Uniformly random edges of a graph with edge expansion at least `h` and at least `c` edges across every cut. For the
 exact values `h n / (2c) ≥ 1`; the maximum with `1` is there because `h` and `c` may be any lower bounds. -/
@@ -56,19 +58,19 @@ def TwoDesignRandomEdges : Prop :=
     2 ≤ q → 2 ≤ n → 0 < h → EdgeExpansionGe G h → 1 ≤ c → G.IsEdgeConnected c → 0 < ε → ε ≤ 1 →
     16 * ((reE G : ℝ) / h) * (1 + log (max 1 (h * n / (2 * c)))) +
       18 * ((reE G : ℝ) / c) * log (2 * n / ε) ≤ T →
-    SErrLe (iidLawW n q (reW G) T) 2 ε
+    IsStrongDesign (randomEdgeLaw q (reW G) T) 2 ε
 
 /-- All-to-all: each gate acts on a uniformly random pair of sites. -/
 def TwoDesignAllToAll : Prop :=
   ∀ (n q : ℕ) [NeZero q] (ε : ℝ) (T : ℕ), 2 ≤ q → 2 ≤ n → 0 < ε → ε ≤ 1 →
     17 * n * log (2 * n / ε) ≤ T →
-    SErrLe (iidLawW n q (unifW n) T) 2 ε
+    IsStrongDesign (randomEdgeLaw q (unifW n) T) 2 ε
 
 /-- Uniformly random edges of a star. -/
 def TwoDesignStar : Prop :=
   ∀ (n q : ℕ) [NeZero q] (c : Fin n) (ε : ℝ) (T : ℕ), 2 ≤ q → 2 ≤ n → 0 < ε → ε ≤ 1 →
     34 * ((n : ℝ) - 1) * log (2 * n / ε) ≤ T →
-    SErrLe (iidLawW n q (reW (starGraph c)) T) 2 ε
+    IsStrongDesign (randomEdgeLaw q (reW (starGraph c)) T) 2 ε
 
 open Classical in
 /-- A sample of `T` uniformly random edges of an expander fails to be a strong 2-design with probability at most `δ`. -/
@@ -76,7 +78,7 @@ def TwoDesignTypical : Prop :=
   ∀ (n q : ℕ) [NeZero q] (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (h ε δ : ℝ) (T : ℕ),
     2 ≤ q → 2 ≤ n → 0 < h → EdgeExpansionGe G h → 0 < ε → ε ≤ 1 → 0 < δ → δ ≤ 1 →
     34 * ((reE G : ℝ) / h) * log (8 * n / (ε * δ)) ≤ T →
-    (∑ S : Fin T → Edge n, schedWeight (reW G) S * if SErrLe (lawAvg (q := q) S) 2 ε then 0 else 1) ≤ δ
+    (∑ S : Fin T → Edge n, schedWeight (reW G) S * if IsStrongDesign (circuitLaw q S) 2 ε then 0 else 1) ≤ δ
 
 /-- `D`-dimensional grid with side `L`, `n = L^D` sites: windows that contain every grid edge (for example one period
 of `2D` brickwork layers), with arbitrary gates between them. -/
@@ -84,14 +86,14 @@ def TwoDesignBrickworkWindows : Prop :=
   ∀ (L D q M R : ℕ) [NeZero q] (S : Fin M → Edge (L ^ D)) (ε : ℝ), 1 ≤ D → 2 ≤ L → 2 ≤ q → 0 < ε → ε ≤ 1 →
     HasWindows S R (IsGridDWindow L D) →
     67 * (D : ℝ) ^ 2 * L + 26 * log (2 * (L : ℝ) ^ D / ε) ≤ R →
-    SErrLe (lawAvg (q := q) S) 2 ε
+    IsStrongDesign (circuitLaw q S) 2 ε
 
 /-- `D`-dimensional brickwork in depth (number of layers `T`). -/
 def TwoDesignBrickwork : Prop :=
   ∀ (L D q T M : ℕ) [NeZero q] (σ : ℕ → Fin D × Fin 2) (S : Fin M → Edge (L ^ D)) (ε : ℝ),
     1 ≤ D → 2 ≤ L → 2 ≤ q → 0 < ε → ε ≤ 1 → IsBrickOrder D σ → List.ofFn S = brickwork L D T σ →
     2 * D * (67 * (D : ℝ) ^ 2 * L + 26 * log (2 * (L : ℝ) ^ D / ε) + 1) ≤ T →
-    SErrLe (lawAvg (q := q) S) 2 ε
+    IsStrongDesign (circuitLaw q S) 2 ε
 
 /-- Hypercube on `n = 2^d` sites: independent blocks, each one layer per dimension in some (possibly random) order. -/
 def TwoDesignHypercube : Prop :=
@@ -99,13 +101,13 @@ def TwoDesignHypercube : Prop :=
     1 ≤ d → 2 ≤ q → 0 < ε → ε ≤ 1 →
     R ≤ countBlocks (fun B => ∀ ω, B.prob ω ≠ 0 → ∃ σ : Equiv.Perm (Fin d), B.sched ω = hcBlock d σ) Bs →
     24 * (1 + log ((2 : ℝ) ^ d / 2)) + 26 * log (2 * (2 : ℝ) ^ d / ε) ≤ R →
-    SErrLe (randLaw q (RandomSchedule.concat Bs)) 2 ε
+    IsStrongDesign (scheduleLaw q (RandomSchedule.concat Bs)) 2 ε
 
 /-- Independent uniformly random matching layers. -/
 def TwoDesignMatchings : Prop :=
   ∀ (n q : ℕ) [NeZero q] (ε : ℝ) (R : ℕ), 2 ≤ q → 2 ≤ n → 0 < ε → ε ≤ 1 →
     136 * log (2 * n / ε) ≤ R →
-    SErrLe (matchLaw n q R) 2 ε
+    IsStrongDesign (scheduleLaw q (matchingSchedule n R)) 2 ε
 
 /-- **Weak designs** (both queries in the same direction): random edges of an `m`-edge-connected graph. -/
 def TwoDesignWeak : Prop :=
@@ -132,14 +134,14 @@ def TwoDesignPath : Prop :=
   ∀ (n q : ℕ) [NeZero q] [DecidableRel (SimpleGraph.pathGraph n).Adj] (ε : ℝ) (T : ℕ),
     2 ≤ q → 2 ≤ n → 0 < ε → ε ≤ 1 →
     8 * ((n : ℝ) - 1) ^ 2 + 18 * ((n : ℝ) - 1) * log (2 * n / ε) ≤ T →
-    SErrLe (iidLawW n q (reW (SimpleGraph.pathGraph n)) T) 2 ε
+    IsStrongDesign (randomEdgeLaw q (reW (SimpleGraph.pathGraph n)) T) 2 ε
 
 /-- Uniformly random edges of the `D`-dimensional grid of side `L` (`n = L^D` sites, `E` grid edges). -/
 def TwoDesignGridRandom : Prop :=
   ∀ (L D q : ℕ) [NeZero q] (G : SimpleGraph (Fin (L ^ D))) [DecidableRel G.Adj] (ε : ℝ) (T : ℕ),
     1 ≤ D → 2 ≤ L → 2 ≤ q → (∀ x y, G.Adj x y ↔ gridDAdj L D x y) → 0 < ε → ε ≤ 1 →
     24 * (D : ℝ) ^ 2 * L * reE G + 18 * (reE G : ℝ) * log (2 * (L : ℝ) ^ D / ε) ≤ T →
-    SErrLe (iidLawW (L ^ D) q (reW G) T) 2 ε
+    IsStrongDesign (randomEdgeLaw q (reW G) T) 2 ε
 
 /-! ## Bounded degree: the diameter -/
 
@@ -149,7 +151,7 @@ def TwoDesignDiam : Prop :=
   ∀ (n q : ℕ) [NeZero q] (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (ε : ℝ) (T : ℕ),
     2 ≤ q → 2 ≤ n → G.Connected → (∀ v, G.degree v ≤ q ^ 2) → 0 < ε → ε ≤ 1 →
     ((q : ℝ) ^ 2 + 1) * mcS q * ((reE G : ℝ) * (G.diam + log (1 / ε))) ≤ T →
-    SErrLe (iidLawW n q (reW G) T) 2 ε
+    IsStrongDesign (randomEdgeLaw q (reW G) T) 2 ε
 
 /-- The constant of `TwoDesignDiamSweeps`; it depends on `q` only. -/
 def diamSweepsC (q : ℕ) : ℝ :=
@@ -164,7 +166,7 @@ def TwoDesignDiamSweeps : Prop :=
     2 ≤ q → 2 ≤ n → G.Connected → (∀ v, G.degree v ≤ q ^ 2) → 0 < ε → ε ≤ 1 →
     (∀ i, G.Adj (S i).1.1 (S i).1.2) → HasWindows S R (CoversG G) →
     diamSweepsC q * (G.diam + log (1 / ε)) ≤ R →
-    SErrLe (lawAvg (q := q) S) 2 ε
+    IsStrongDesign (circuitLaw q S) 2 ε
 
 end StrongDesign
 

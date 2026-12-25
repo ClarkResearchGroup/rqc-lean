@@ -1,4 +1,5 @@
 import Architectures.Sweeps.ChosenProof
+import StrongKDesign.Operational.Strong
 
 /-!
 # Two copies with a predetermined schedule: strong 2-error and `(1,1)` error together
@@ -37,7 +38,8 @@ theorem chosenSchedule : ChosenSchedule := by
   obtain ⟨C, hC, H⟩ := twoDesignChosen q Δ hq
   refine ⟨C, hC, fun n G _ hn hG hdeg z hz hz1 => ?_⟩
   obtain ⟨L, R, S, hlay, hR, hadj, hS⟩ := H n G hn hG hdeg z hz hz1
-  exact ⟨L, R, S, hlay, hR, hadj, hS, mErrLe_of_sErrLe_two hS⟩
+  have hS' := (ApproxDesign.isStrongDesign_circuitLaw_iff_sErrLe S 2 z).1 hS
+  exact ⟨L, R, S, hlay, hR, hadj, hS', mErrLe_of_sErrLe_two hS'⟩
 
 /-- A strong 2-design for every experiment gives the strong 2-error and the `(1,1)` error. -/
 theorem sErrLe_and_mErrLe {n q M : ℕ} [NeZero q] {S : Fin M → Edge n} {ε : ℝ}

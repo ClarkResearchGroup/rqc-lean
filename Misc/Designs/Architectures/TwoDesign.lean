@@ -13,6 +13,7 @@ import StrongDesign.StrongAssembly
 import StrongDesign.WallBasic
 import StrongDesign.DepthStatement
 import StrongDesign.Theorem3bRun
+import StrongKDesign.Operational.Graph
 import StrongKDesign.RandomEdge.Annealed.Chan
 import StrongKDesign.RandomEdge.MatchedLog.SeedLower
 import Misc.Designs.Architectures.TwoDesignStatement
@@ -227,7 +228,8 @@ theorem twoDesignGridRandomSites : TwoDesignGridRandomSites := by
     rw [le_div_iff₀ hε]
     have : (2 : ℝ) ≤ (L : ℝ) ^ D := by exact_mod_cast hn
     linarith only [this, hε1]
-  refine twoDesignGridRandom L D q G ε T hD hL hq hG hε hε1 (le_trans ?_ hT)
+  refine ApproxDesign.sErrLe_iidLawW_of_isStrongDesign (reW_nonneg G)
+    (twoDesignGridRandom L D q G ε T hD hL hq hG hε hε1 (le_trans ?_ hT))
   have h1 := mul_le_mul_of_nonneg_left hE (show (0 : ℝ) ≤ 24 * (D : ℝ) ^ 2 * L by positivity)
   have h2 := mul_le_mul_of_nonneg_right hE hL0
   have e : 24 * (D : ℝ) ^ 2 * L * ((D : ℝ) * (L : ℝ) ^ D) = 24 * (D : ℝ) ^ 3 * L * (L : ℝ) ^ D := by ring

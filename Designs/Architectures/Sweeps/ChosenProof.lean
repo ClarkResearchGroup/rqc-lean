@@ -2,6 +2,7 @@ import Architectures.Sweeps.ChosenTiles
 import Architectures.Expander.Tiles
 import Architectures.Expander.Quotient
 import StrongDesign.Core.Proof
+import StrongKDesign.Operational.Strong
 import StrongKDesign.RandomSchedule.TwoQuery
 
 /-!
@@ -789,6 +790,7 @@ theorem twoDesignChosen : TwoDesignChosen := by
     rw [Nat.cast_mul]
     refine (mul_le_mul h3 h4 (Nat.cast_nonneg _) ((Nat.cast_nonneg t).trans h3)).trans_eq ?_
     ring
+  refine (ApproxDesign.isStrongDesign_circuitLaw_iff_sErrLe _ 2 ε).2 ?_
   refine sErrLe_lawAvg_two_iff.2 fun Q₁ Q₂ α _ _ x => ?_
   by_cases hfw : Q₁.forward = Q₂.forward
   · -- same direction: every repetition of the round is connected

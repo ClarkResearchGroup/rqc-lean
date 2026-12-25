@@ -1,3 +1,4 @@
+import ApproxDesign.LawStatement
 import StrongKDesign.Chosen.HeadlineStatement
 
 /-!
@@ -20,6 +21,7 @@ namespace StrongKDesign
 namespace Chosen
 
 open StrongDesign
+open ApproxDesign (IsStrongDesign circuitLaw)
 
 /-- **The same with a constant that may depend on `k`.** -/
 def ChosenDesignGap : Prop :=
@@ -29,7 +31,7 @@ def ChosenDesignGap : Prop :=
       ∀ ε : ℝ, 0 < ε → ε ≤ 1 →
         ∃ (L R : ℕ) (S : Fin L → Edge n), IsLayered S R ∧ (∀ i, G.Adj (S i).1.1 (S i).1.2) ∧
           (R : ℝ) ≤ C * ((G.diam : ℝ) + (k : ℝ) * Real.log (2 * n * k / ε)) ∧
-          SErrLe (lawAvg (q := q) S) k ε
+          IsStrongDesign (circuitLaw q S) k ε
 
 end Chosen
 

@@ -13,7 +13,8 @@ import StrongKDesign.RandomEdge.WeakStatement
 
 The part of `Designs/Architectures/TwoDesignStatement.lean` that the main line does not use. The model and the notation
 are those of that file. `TwoDesignTypicalAllToAll`, `TwoDesignExpanderSweeps` and `TwoDesignBrickworkLine` bound the
-advantage of every two-query experiment instead of `SErrLe _ 2 ε`; the two are equivalent
+advantage of every two-query experiment, and `TwoDesignGridRandomSites` the strong 2-error `SErrLe _ 2 ε`; the two are
+equivalent
 (`StrongKDesign/RandomSchedule/TwoQuery.lean`).
 
 ## Main statements

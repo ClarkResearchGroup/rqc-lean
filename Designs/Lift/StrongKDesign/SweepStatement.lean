@@ -1,3 +1,4 @@
+import ApproxDesign.LawStatement
 import StrongKDesign.ArbStatement
 import StrongKDesign.Graph.ExpanderSingleLogStatement
 import Mathlib.Basic.Real.Basic
@@ -19,8 +20,8 @@ The sweep parameter `g` bounds the number of gates that share a site with a give
 
 ## The input for `k = 2`
 
-* `K2Tiled n q Pw R₂`: `R ≥ R₂ ε'` consecutive sweeps of the class `Pw`, with no other gates, have strong 2-error
-  at most `ε'`.
+* `K2Tiled n q Pw R₂`: `R ≥ R₂ ε'` consecutive sweeps of the class `Pw`, with no other gates, are a strong
+  `ε'`-approximate 2-design (`ApproxDesign.IsStrongDesign`, `ApproxDesign/Statement.lean`).
 
 ## Constants
 
@@ -38,6 +39,7 @@ noncomputable section
 namespace StrongKDesign
 
 open StrongDesign
+open ApproxDesign (IsStrongDesign circuitLaw)
 
 /-- A graph sweep: a `g`-sweep in which every edge of `G` is a gate and every gate is on an edge of `G`. -/
 def GraphSweep {n : ℕ} (G : SimpleGraph (Fin n)) (g : ℕ) (B : List (Edge n)) : Prop :=
@@ -60,10 +62,10 @@ def gsM (q k g : ℕ) (Δ : ℝ) : ℕ := max (32 * pfW q k) ⌈Real.logb 2 (gsP
 /-! ## The input for `k = 2` -/
 
 /-- The `k = 2` input for consecutive sweeps: a schedule of `R ≥ R₂ ε'` sweeps of the class `Pw`, with no other gates,
-has strong 2-error at most `ε'`. It follows from `K2Windows n q Pw R₂`. -/
+is a strong `ε'`-approximate 2-design. It follows from `K2Windows n q Pw R₂`. -/
 def K2Tiled (n q : ℕ) (Pw : List (Edge n) → Prop) (R₂ : ℝ → ℝ) : Prop :=
   ∀ ε' : ℝ, 0 < ε' → ε' ≤ 1 → ∀ (R M : ℕ) (S : Fin M → Edge n), Tiled R Pw (List.ofFn S) → R₂ ε' ≤ R →
-    SErrLe (lawAvg (q := q) S) 2 ε'
+    IsStrongDesign (circuitLaw q S) 2 ε'
 
 end StrongKDesign
 

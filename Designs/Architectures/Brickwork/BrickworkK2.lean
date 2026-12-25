@@ -36,7 +36,8 @@ theorem brickworkDepth_k2 (L D q T M : ℕ) [NeZero q] (σ : ℕ → Fin D × Fi
     mul_le_mul_of_nonneg_left h2 (by linarith)
   have h5 : 0 ≤ (D : ℝ) * Real.log ((L : ℝ) ^ (2 * D) / ε) := mul_nonneg (by linarith) h3
   have h6 : 0 ≤ (D : ℝ) ^ 3 * L := by positivity
-  refine twoDesignBrickwork L D q T M σ S ε hD hL hq hε hε1 hσ hS ?_
+  refine (ApproxDesign.isStrongDesign_circuitLaw_iff_sErrLe S 2 ε).1
+    (twoDesignBrickwork L D q T M σ S ε hD hL hq hε hε1 hσ hS ?_)
   have h7 : 2 * (D : ℝ) * (67 * (D : ℝ) ^ 2 * L + 26 * Real.log (2 * (L : ℝ) ^ D / ε) + 1)
       = 134 * ((D : ℝ) ^ 3 * L) + 52 * (D * Real.log (2 * (L : ℝ) ^ D / ε)) + 2 * D := by ring
   rw [h7]; linarith
