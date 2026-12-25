@@ -3,7 +3,7 @@ import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Commute
 import PathGap.Qubit.Criterion
 import PathGap.Qubit.OpSystem
 import PathGap.Qubit.PairRelations
-import RqcLean.Matrix.PauliLabelWitt
+import RqcLean.Pauli.Witt
 
 /-!
 # Comparison of Haar and Clifford layers through commuting pairs of labels

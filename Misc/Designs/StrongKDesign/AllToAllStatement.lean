@@ -1,4 +1,4 @@
-import StrongKDesign.RandomEdge.AllToAllStatement
+import Designs.Model.AllToAllStatement
 import Misc.Designs.StrongDesign.RandomEdge.StrongStatement
 import Misc.Designs.StrongKDesign.LadderStatement
 import Misc.Designs.StrongKDesign.Middle.PathGap
@@ -6,14 +6,14 @@ import Misc.Designs.StrongKDesign.Middle.PathGap
 /-!
 # Strong `k`-designs from all-to-all random circuits, first route: statements
 
-Superseded statements split off from `StrongKDesign/AllToAllStatement.lean`: the depth constants `a2a*` and
+Superseded statements split off from `Misc/Designs/StrongKDesign/AllToAllStatement.lean`: the depth constants `a2a*` and
 the Props `AllToAllKDesign`, `AllToAllKDesignGap`. `AllToAllKDesignAnnealed`
 (`Misc/Designs/Architectures/AllToAll/AllToAllAnnealedStatement.lean`, `O(n log² n)` gates) and `AllToAllKDesignWitness`
 (`Misc/Designs/Architectures/AllToAll/AllToAllWitnessStatement.lean`, `O(n log n)` gates) beat the gate count below in `n`.
 This file imports only Mathlib, through the main-line
-`StrongKDesign/AllToAllStatement.lean` (`unifW`, `iidLaw`) and the Statement files it imports
-(`StrongKDesign/ArbStatement.lean`, `StrongKDesign/MiddleArbConstStatement.lean`: `Narb`, `etaArb`;
-`StrongKDesign/Middle/PathGap.lean`: `pathGap`; the Statement files of `StrongDesign`). The proofs are in
+`Misc/Designs/StrongKDesign/AllToAllStatement.lean` (`unifW`, `iidLaw`) and the Statement files it imports
+(`Designs/Model/WindowsStatement.lean`, `Designs/Constants/AnyGraphStatement.lean`: `Narb`, `etaArb`;
+`Designs/Model/PathGapStatement.lean`: `pathGap`; the Statement files of `StrongDesign`). The proofs are in
 `Misc/Designs/StrongKDesign/RandomLayer/Assembly.lean`.
 
 ## The theorem in words
@@ -21,14 +21,14 @@ This file imports only Mathlib, through the main-line
 Take `n ≥ 2` qudits of local dimension `q ≥ 2` and a circuit of `T` two-qudit gates. Gate `t` acts on a pair of
 distinct qudits chosen uniformly at random (an ordered pair, each with probability `1/(n(n − 1))`) and is a
 Haar-random unitary on `U(q²)`; all pair choices and all gates are independent. Let `k ≥ 3`, `0 < ε ≤ 1`,
-`κ ≥ 136`, and let `Δ = pathGap q k` be the path gap (`StrongKDesign/Middle/PathGap.lean`). If
+`κ ≥ 136`, and let `Δ = pathGap q k` be the path gap (`Designs/Model/PathGapStatement.lean`). If
 `T ≥ a2aDepth n q k κ ε (Narb n q k (a2aG n) Δ) (etaArb n q k)`, then the circuit unitary is an `ε`-approximate
 strong `k`-design: for every adaptive experiment with at most `k` queries (ancilla, channels between the queries,
 each query one of `U, Uᵀ, U†, Ū`, a final measurement), the outcome distributions under the circuit and under the
-Haar measure differ by at most `ε` in total variation (`SErrLe`, `StrongKDesign/Defs.lean`).
+Haar measure differ by at most `ε` in total variation (`SErrLe`, `Designs/Model/ErrorStatement.lean`).
 
-`Δ` is positive for `q ≥ 2`, `k ≥ 1` (`pathGap_pos`, `StrongKDesign/Middle/PathGapPos.lean`), so the statement has no
-hypothesis on it.
+`Δ` is positive for `q ≥ 2`, `k ≥ 1` (`pathGap_pos`, `Misc/Designs/StrongKDesign/Middle/PathGapPos.lean`), so the
+statement has no hypothesis on it.
 
 ## Depth
 
@@ -58,7 +58,7 @@ So `a2aDepth = O(k⁵ log² q · n log³ n · (log n + 2^k log(κ/ε))² / Δ²)
 * `AllToAllKDesign`: the theorem with the middle theorem as a hypothesis (`MiddleGSweep n q k (a2aG n) N η`, any
   sweep count `N` and target `η` with `0 < η θ`).
 * `AllToAllKDesignGap`: the theorem with `N = Narb n q k (a2aG n) (pathGap q k)`, `η = etaArb n q k`
-  (`MiddleArbConstStatement.lean`).
+  (`Designs/Constants/AnyGraphStatement.lean`).
 -/
 
 noncomputable section

@@ -1,15 +1,15 @@
-import StrongKDesign.RandomEdge.AllToAllStatement
+import Designs.Model.AllToAllStatement
 import Misc.Designs.StrongDesign.RandomEdge.StrongStatement
 
 /-!
 # All-to-all random circuits, annealed constants: gate counts
 
-This file imports only Mathlib, through `StrongKDesign/AllToAllStatement.lean` (`unifW`, `iidLaw`) and the Statement
-files it imports (`StrongKDesign/MiddleArbConstStatement.lean`: `arbEll`, `arbKblk`, `arbLam`, `etaArb`;
-`StrongKDesign/LadderStatement.lean`: `kTheta`; `StrongDesign/RandomStrongStatement.lean`: `randMixedTime`,
-`randSameTime`; `StrongKDesign/Middle/PathGap.lean`: `pathGap`), and is part of the audit surface. It defines the
-gate counts of the annealed all-to-all theorem. The headline itself (`annDepth`, `AllToAllKDesignAnnealed`) is
-stated in `Misc/Designs/Architectures/AllToAll/AllToAllAnnealedStatement.lean`; the general middle machinery
+This file imports only Mathlib, through `Misc/Designs/StrongKDesign/AllToAllStatement.lean` (`unifW`, `iidLaw`) and the
+Statement files it imports (`Designs/Constants/AnyGraphStatement.lean`: `arbEll`, `arbKblk`, `arbLam`, `etaArb`;
+`Misc/Designs/StrongKDesign/LadderStatement.lean`: `kTheta`; `Misc/Designs/StrongDesign/RandomStrongStatement.lean`:
+`randMixedTime`, `randSameTime`; `Designs/Model/PathGapStatement.lean`: `pathGap`), and is part of the audit surface. It
+defines the gate counts of the annealed all-to-all theorem. The headline itself (`annDepth`, `AllToAllKDesignAnnealed`)
+is stated in `Misc/Designs/Architectures/AllToAll/AllToAllAnnealedStatement.lean`; the general middle machinery
 (`StrongKDesign/Annealed/*`, `StrongKDesign/Witness/*`) and other Statement files use the definitions below.
 
 With `Kblk = arbKblk`, `ℓ = arbEll`, `Λ = arbLam` (the brickwork constants at `L = n`, `D = 1`), a middle block

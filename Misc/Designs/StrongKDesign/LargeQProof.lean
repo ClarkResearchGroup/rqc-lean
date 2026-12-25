@@ -1,4 +1,4 @@
-import StrongKDesign.LargeQAdaptive
+import Designs.Model.ChoiAdaptive
 import Misc.Designs.StrongKDesign.LargeQArith
 
 /-!

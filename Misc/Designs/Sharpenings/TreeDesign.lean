@@ -1,6 +1,6 @@
-import Trees.DesignProof
+import Designs.Strong.Additive.SecondMoments.Trees.DesignProof
 import Misc.Designs.Sharpenings.TreeDesignStatement
-import StrongDesign.RandomEdge.Restart
+import Designs.TwoCopies.Criteria.RandomEdgePowers
 import Misc.Designs.StrongDesign.RandomEdge.Restart
 
 /-!

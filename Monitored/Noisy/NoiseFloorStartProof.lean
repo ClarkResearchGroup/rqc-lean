@@ -1,5 +1,5 @@
 import Noisy.NoiseFloorProof
-import RqcLean.Matrix.TracePower
+import RqcLean.Matrix.Eigenvalues.TracePower
 
 /-!
 # Theorem N(1) for an arbitrary deterministic start

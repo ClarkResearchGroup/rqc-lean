@@ -6,9 +6,9 @@ import ExactEntropy.EntropyIdentity
 import RqcLean.Analysis.LogTaylor
 import ExactEntropy.OneStep.Em2SqAlg
 import ExactEntropy.OneStep.Zeta4
-import RqcLean.Matrix.SpecSum
+import RqcLean.Matrix.Eigenvalues.SpectralSum
 import ExactEntropy.Walk.Process
-import RqcLean.Matrix.Cholesky
+import RqcLean.Matrix.Pivots.Cholesky
 import RqcLean.Spectral.Alternant
 import RqcLean.Spectral.CharFormula
 import RqcLean.Spectral.Labels

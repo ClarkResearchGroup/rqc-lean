@@ -1,5 +1,5 @@
-import ApproxDesign.LawStatement
-import StrongKDesign.Chosen.HeadlineStatement
+import Designs.ApproxDesign.LawStatement
+import Designs.Strong.Additive.HigherMoments.Sweeps.Chosen.Statement
 
 /-!
 # Strong `k`-designs from a designed schedule, constant depending on `k`: statement
@@ -10,7 +10,7 @@ The proof is in
 
 * `ChosenDesignGap`: `ChosenDesign` with a constant `C` that may depend on `k`.
 
-Superseded: it follows from `ChosenDesign` (`StrongKDesign/Chosen/HeadlineStatement.lean`),
+Superseded: it follows from `ChosenDesign` (`Designs/Strong/Additive/HigherMoments/Sweeps/Chosen/Statement.lean`),
 where the constant does not depend on `k`.
 -/
 

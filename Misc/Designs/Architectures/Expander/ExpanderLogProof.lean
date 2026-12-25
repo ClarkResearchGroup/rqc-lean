@@ -2,10 +2,10 @@ import Misc.Designs.Architectures.Expander.BlockMiddle.Assembly
 import Misc.Designs.Architectures.Expander.TileTree
 import Misc.Designs.Architectures.Expander.ExpanderLogStatement
 import Misc.Designs.StrongKDesign.Graph.Rows.Expander
-import StrongKDesign.Middle.PathGapSanity
+import Designs.KCopies.Step2GatesToRegion.PathGapBasic
 import Misc.Designs.StrongKDesign.Middle.PathGapPos
-import StrongKDesign.Operational.Strong
-import StrongKDesign.RandomSchedule.TwoQuery
+import Designs.Operational.Strong
+import Designs.Operational.TwoQuery
 import Misc.Designs.Architectures.Expander.BlockSweep
 import Misc.Designs.Architectures.Expander.WinStatement
 import Misc.Designs.StrongKDesign.Graph.Expander.Sweep
@@ -15,8 +15,8 @@ import Misc.Designs.StrongKDesign.LadderStatement
 /-!
 # Strong `k`-designs in single-logarithmic depth on expanders: proofs
 
-Proof of `ExpanderKDesignLogGap` (`Architectures/Expander/ExpanderLogStatement.lean`); the constants lemmas here
-are also used by the complete-graph proof `Misc/Designs/Architectures/CompleteGraph/CompleteLogProof.lean`. With
+Proof of `ExpanderKDesignLogGap` (`Misc/Designs/Architectures/Expander/ExpanderLogStatement.lean`); the constants lemmas
+here are also used by the complete-graph proof `Misc/Designs/Architectures/CompleteGraph/CompleteLogProof.lean`. With
 `θ = kTheta 136 ε k` and `v = elV n k θ`: the seed has `s₂ ≤ v` and `m ≤ v` (`⌈expanderR₂⌉₊` copies of
 one sweep of `G` in at most `2D − 1` matching layers), and `v ≤ ε₂` since
 `θ² = 34 ε₂`. The middle is the block middle of a tile tree with tiles of `ℓ = elEll n q k θ` sites

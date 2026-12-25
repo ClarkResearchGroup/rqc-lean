@@ -1,5 +1,5 @@
 import Misc.Designs.StrongKDesign.RandomEdge.Annealed.IidInterval
-import StrongKDesign.RandomEdge.Exp.SchedW
+import Designs.Model.RandomEdgeSchedule
 import Misc.Designs.StrongKDesign.RandomEdge.Exp.SchedW
 import Misc.Designs.StrongKDesign.Recursion
 import Misc.Designs.StrongKDesign.LadderStatement

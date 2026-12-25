@@ -1,10 +1,11 @@
-import Architectures.Sweeps.Headline
+import Designs.Strong.Additive.HigherMoments.Sweeps.RepeatedSweep
 import Misc.Designs.Architectures.Sweeps.HeadlineStatement
 
 /-!
 # One fixed sweep repeated, one `k`
 
-* `periodicDesignFixedK : PeriodicDesignFixedK`, from `periodicDesign` (`Architectures/Sweeps/Headline.lean`).
+* `periodicDesignFixedK : PeriodicDesignFixedK`, from `periodicDesign`
+  (`Designs/Strong/Additive/HigherMoments/Sweeps/RepeatedSweep.lean`).
 -/
 
 noncomputable section

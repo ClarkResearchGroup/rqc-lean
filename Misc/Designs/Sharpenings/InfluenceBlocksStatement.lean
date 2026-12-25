@@ -1,9 +1,9 @@
-import StrongDesign.CoreStatement
+import Designs.Model.TwoQueries.CriteriaStatement
 
 /-!
 # Independent blocks with a lower bound on the influences, better constants: statement
 
-`InfluenceBlocksSharp`: `InfluenceBlocks` (`StrongDesign/CoreStatement.lean`) with the rate
+`InfluenceBlocksSharp`: `InfluenceBlocks` (`Designs/Model/TwoQueries/CriteriaStatement.lean`) with the rate
 `1 - c (q - 1)²/(2 (q + 1)²)` in place of `1 - c/18`, and `1 - c (1 - q⁻²)` for one forward and one backward query.
 -/
 

@@ -6,7 +6,8 @@ import Misc.Designs.StrongKDesign.Middle.PathGapPos
 
 Proof of the proposition of `Misc/Designs/Architectures/Expander/RandomEdgeExpanderStatement.lean`. It is the result of
 `Misc/Designs/Architectures/Expander/RandomEdgeExp/Assembly.lean` at the lower bound `Δ = pathGap q k` on the path gap, which is
-admissible by `pathGapGe_pathGap` (`StrongKDesign/Middle/PathGapSanity.lean`) and positive by `pathGap_pos`.
+admissible by `pathGapGe_pathGap` (`Designs/KCopies/Step2GatesToRegion/PathGapBasic.lean`) and positive by
+`pathGap_pos`.
 
 ## Main results
 

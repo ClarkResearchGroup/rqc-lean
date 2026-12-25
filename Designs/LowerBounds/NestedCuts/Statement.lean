@@ -1,7 +1,7 @@
-import ApproxDesign.LawStatement
-import StrongKDesign.Defs
-import StrongKDesign.RandomEdge.WeakStatement
-import StrongKDesign.RandomEdge.ExpanderStatement
+import Designs.ApproxDesign.LawStatement
+import Designs.Model.ErrorStatement
+import Designs.Model.RandomEdgeStatement
+import Designs.Model.GraphWeightStatement
 
 /-!
 # Nested-cuts lower bound for random edges: statements
@@ -14,7 +14,7 @@ sum over the levels `i` between two sites `x` and `y` of `1 / b_i`, where `b_i` 
 between the levels `i` and `i + 1`. This covers graphs whose bottlenecks are small cuts, such as a chain of cliques
 joined by single edges.
 
-This file has definitions and statements only; the proofs are in `LowerBounds/NestedCuts/Proof.lean`.
+This file has definitions and statements only; the proofs are in `Proof.lean`.
 
 ## Main definitions
 

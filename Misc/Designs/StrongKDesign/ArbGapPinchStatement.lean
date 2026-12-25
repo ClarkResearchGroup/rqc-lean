@@ -1,15 +1,15 @@
-import StrongKDesign.ArbGapPinchStatement
-import StrongKDesign.ArbStatement
-import StrongKDesign.Middle.PathGap
-import StrongKDesign.MiddleArbPinchStatement
+import Designs.Strong.Additive.HigherMoments.Criteria.Statement
+import Designs.Model.WindowsStatement
+import Designs.Model.PathGapStatement
+import Designs.Model.MiddleWinStatement
 import Misc.Designs.StrongKDesign.LadderStatement
 import Misc.Designs.StrongKDesign.Middle.PathGap
 
 /-!
 # Theorem 9 in terms of the path gap, pinched levels: statements
 
-The part of `Designs/Lift/StrongKDesign/ArbGapPinchStatement.lean` that the main line does not use; the main-line
-statement for fixed circuits is `WindowsKDesign`.
+The part of `Designs/Strong/Additive/HigherMoments/Criteria/Statement.lean` that the main line does not use; the
+main-line statement for fixed circuits is `WindowsKDesign`.
 
 These are the path-gap versions of Theorem 9 (`ArbBlocksK`, `ArbWindowsK` of `Misc/Designs/StrongKDesign/ArbStatement.lean`)
 with the middle count `NarbP n q k g (pathGap q k) θ` in place of `Narb` and `NarbR`, and the seed accuracy

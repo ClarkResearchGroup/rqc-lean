@@ -1,17 +1,17 @@
-import StrongDesign.RandomEdge.TheoremU
-import StrongDesign.UnifiedLemmaA
-import StrongDesign.RandomEdge.AnnealedLyap
-import StrongDesign.RandomEdge.Annealed
-import StrongDesign.OmegaDegree
+import Designs.TwoCopies.WeightFunction.WeightRandomEdges
+import Designs.TwoCopies.WeightFunction.WeightOneGate
+import Designs.TwoCopies.Criteria.RandomEdgeLyapunov
+import Designs.TwoCopies.Criteria.RandomEdgeReduction
+import Designs.TwoCopies.WeightFunction.VolumeFromDegree
 import Misc.Designs.StrongDesign.RandomEdge.Statement
 
 /-!
 # Theorem U and Lemma B(a) for independently sampled edges (part not on the main line)
 
-Split off from `Designs/K2/StrongDesign/RandomEdge/TheoremU.lean`, which keeps what the main line uses.
+Split off from `Designs/TwoCopies/WeightFunction/WeightRandomEdges.lean`, which keeps what the main line uses.
 
 Proofs of `TheoremU`, `LemmaBa`, `TheoremUSparsestTau` and, given `LemmaBb`, `TheoremUTau`
-(note `StrongDesign/note/unified.md`, Section 3).
+(note `Designs/TwoCopies/note/unified.md`, Section 3).
 
 The Lyapunov function is `F(V) = min_o P_o(V)` on non-absorbed sets and `0` on absorbed ones, with
 `P_o(V) = (m₀ + 1) D_o(V) / ((Ω_o − 1)(m₀ + M_o(V)))`. Lemma A, summed over the sampled edge, shows

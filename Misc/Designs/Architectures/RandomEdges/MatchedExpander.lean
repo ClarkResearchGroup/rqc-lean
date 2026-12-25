@@ -1,15 +1,15 @@
-import Architectures.RandomEdges.MatchedExpander
+import Designs.Strong.Additive.HigherMoments.RandomEdges.ExpanderLower
 import Misc.Designs.Architectures.RandomEdges.MatchedConstArith
 import Misc.Designs.Architectures.RandomEdges.MatchedExpanderStatement
 import Misc.Designs.Architectures.RandomEdges.MatchedFree
 import Misc.Designs.StrongKDesign.Middle.PathGapPos
 import Misc.Designs.StrongDesign.RandomEdge.StrongStatement
 import Misc.Designs.StrongKDesign.RandomEdge.Exp.IidK2W
-import Architectures.RandomEdges.Depth
-import StrongKDesign.RandomEdge.Matched.CouponLower
+import Designs.Strong.Additive.HigherMoments.RandomEdges.GateCountTools
+import Designs.CutBounds.UntouchedSites
 import Misc.Designs.Architectures.RandomEdges.Depth
 import Misc.Designs.Architectures.RandomEdges.DepthStatement
-import Architectures.RandomEdges.DepthStatement
+import Designs.Strong.Additive.HigherMoments.RandomEdges.GateCountDefsStatement
 import Misc.Designs.StrongKDesign.RandomEdge.Matched.Convert
 import Misc.Designs.StrongKDesign.Recursion
 import Misc.Designs.StrongKDesign.RandomEdge.Exp.SandwichW
@@ -31,9 +31,9 @@ edges, `h` the edge expansion, `d` the maximum degree, `d ≤ A h`.
 * **Upper bound at accuracy `1/4`** (`me_mid`): the sparsest-cut 2-design seed (`me_sparsestT2_le`) at accuracy
   polynomial in `1/n`, then the middle theorem on a `c`-edge-connected graph, take at most `meMid (E/h) (log n + 1)`
   gates.
-* **Lower bound** (`me_lower`, `Designs/Architectures/RandomEdges/MatchedExpander.lean`): the coupon collector bound
-  `(E/(8d)) (log n − 6) ≤ T₂` and `E log 4 ≤ 36 d T₂` give `(E/d) (log n + 1) ≤ 202 T₂` for `n ≥ 3`. On two sites one
-  gate is Haar.
+* **Lower bound** (`me_lower`, `Designs/Strong/Additive/HigherMoments/RandomEdges/ExpanderLower.lean`): the coupon
+  collector bound `(E/(8d)) (log n − 6) ≤ T₂` and `E log 4 ≤ 36 d T₂` give `(E/d) (log n + 1) ≤ 202 T₂` for `n ≥ 3`. On
+  two sites one gate is Haar.
 * **Smaller `θ`**: repetition of the forward error (`mc_amplify`) for the middle blocks and of the parallel 2-error
   for the 2-design blocks, then `sErrLe_iidLawW_of_blocks`.
 

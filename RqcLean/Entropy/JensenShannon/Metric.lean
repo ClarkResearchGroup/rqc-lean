@@ -1,5 +1,5 @@
 import RqcLean.Entropy.JensenShannon.Basic
-import RqcLean.Entropy.NegTrace
+import RqcLean.Matrix.Functions.NegativePart
 import RqcLean.Entropy.JensenShannon.SDivergence
 
 /-!

@@ -12,7 +12,8 @@ import Misc.Designs.StrongKDesign.RandomEdge.MatchedLog.ConstStatement
 /-!
 # Arithmetic of the matched reduction for random edges
 
-This file holds the part of `StrongKDesign/RandomEdge/MatchedLog/Counts.lean` that only superseded results use.
+This file holds the part of `Designs/Strong/Additive/HigherMoments/RandomEdges/Law/CountArith.lean` that only superseded
+results use.
 
 Real-number inequalities for the statements of `Misc/Designs/Architectures/RandomEdges/MatchedStatement.lean`. No operators appear
 in this file, except that `IsMinCut` is a condition on a graph. Throughout, `x = log (1/θ)` and `U = log n + x`.

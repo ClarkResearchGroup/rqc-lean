@@ -1,11 +1,11 @@
-import StrongDesign.RandomEdge.Statement
+import Designs.Model.TwoQueries.RandomEdgeStatement
 import Misc.Designs.StrongDesign.DepthStatement
 
 /-!
 # Gates on independently sampled edges: Propositions R1, R4 and K1 (statements)
 
-Note: `StrongDesign/note/random_edges.md` (R1, R4, K1), 2026-11-22. This file imports only Mathlib (through
-`StrongDesign.RandomEdgeStatement`). It holds the part of `SecondMoment/StrongDesign/RandomEdgeStatement.lean` that was
+Note: `Designs/TwoCopies/note/random_edges.md` (R1, R4, K1), 2026-11-22. This file imports only Mathlib (through
+`StrongDesign.RandomEdgeStatement`). It holds the part of `Misc/Designs/StrongDesign/RandomEdgeStatement.lean` that was
 superseded by Theorem U and the profile bound (`StrongDesignRandomEdgeProfile`). The model and the annealed voter
 `abarFrom` are those of `StrongDesign.RandomEdgeStatement`. Proofs: `Misc/Designs/StrongDesign/PropR.lean`,
 `Misc/Designs/StrongDesign/CompleteK1.lean`.

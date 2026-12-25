@@ -1,5 +1,5 @@
 import Misc.Designs.BlockEquilibration.WallCost.Basic
-import BlockEquilibration.Gate
+import Designs.TwoCopies.ConnectedBlocks.GateOnCharacters
 
 /-!
 # The geometry of `L²(π)` for the wall theorem

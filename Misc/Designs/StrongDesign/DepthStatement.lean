@@ -1,12 +1,12 @@
-import StrongDesign.DepthStatement
-import StrongDesign.Statement
+import Designs.Model.TwoQueries.WindowStatement
+import Designs.Model.TwoQueries.Statement
 
 /-!
 # Depth bounds for the biased voter model: statements of Theorems 3a, 3b, 3b' and 4
 
-Note: `StrongDesign/note/depth_proofs.md` (2026-11-22). This file imports only Mathlib (through
-`StrongDesign.DepthStatement`). It holds the superseded part of
-`Designs/K2/StrongDesign/DepthStatement.lean`. The core criteria replace Theorems 3a, 3b and 3b' (proofs in
+Note: `Designs/TwoCopies/note/depth_proofs.md` (2026-11-22). This file imports only Mathlib (through
+`Designs.Model.TwoQueries.WindowStatement`). It holds the superseded part of
+`Designs/Model/TwoQueries/WindowStatement.lean`. The core criteria replace Theorems 3a, 3b and 3b' (proofs in
 `Misc/Designs/StrongDesign/Theorem3{a,b}.lean`); Theorem 4 is beaten by `TheoremW` / `StrongDesignBoundedDegree` (proof in
 `Misc/Designs/StrongDesign/Theorem4.lean`).
 

@@ -1,11 +1,11 @@
-import Architectures.Sweeps.ChosenRows
+import Designs.Strong.Additive.HigherMoments.Sweeps.Chosen.Architectures
 import Misc.Designs.Architectures.Sweeps.ChosenRowsStatement
 
 /-!
 # Table rows for designed schedules, one `k`
 
 `chosenRowTreeFixedK`, `chosenRowExpanderFixedK`, `chosenRowCompleteFixedK`, from the theorems without the suffix
-(`Architectures/Sweeps/ChosenRows.lean`) and `chosenRow_fixedK`.
+(`Designs/Strong/Additive/HigherMoments/Sweeps/Chosen/Architectures.lean`) and `chosenRow_fixedK`.
 -/
 
 noncomputable section

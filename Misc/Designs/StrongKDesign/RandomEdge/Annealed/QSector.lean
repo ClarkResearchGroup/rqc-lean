@@ -3,9 +3,10 @@ import Misc.Designs.StrongKDesign.RandomEdge.Annealed.Base
 /-!
 # Eisert's Proposition 5.4 for the i.i.d. channel
 
-Brief `Notes/plans/ANNEALED_BRIEF.md`, track T5. The annealed version of `StrongKDesign/Middle/ArbQSector.lean`:
-the trajectory is `Φ^s ρ` (`annChan`) instead of a sequence of `g`-sweeps, and the per-window block bound is
-replaced by averaging over virtual orders (`VAvg`) and the per-gate relaxation engine (`AnnEngine`).
+Brief `Notes/plans/ANNEALED_BRIEF.md`, track T5. The annealed version of
+`Designs/Strong/Additive/HigherMoments/Criteria/MixedSectors.lean`: the trajectory is `Φ^s ρ` (`annChan`) instead of a
+sequence of `g`-sweeps, and the per-window block bound is replaced by averaging over virtual orders (`VAvg`) and the
+per-gate relaxation engine (`AnnEngine`).
 
 For a positive definite state `σ` of the sector `(r + 1, r' + 1)` whose pairing weights on all blocks of all
 virtual orders are at most `w`, the static inequality (5.17) along any order `v` and Lemma 4.3 on its blocks give
@@ -30,9 +31,9 @@ open StrongDesign Rqc
 
 variable {n q k : ℕ} {Δ θ : ℝ}
 
-/-- The constants of (5.17) (copy of the private `betaTot_le` of `ArbQSector.lean`): with
-`96 k n log q · w ≤ midTmin` and `ℓ = arbEll`, the total error `m (6 k ℓ log q · w + 4 k²/q^{4ℓ}) + midTmin/8`
-lies in `[0, midTmin/2]`. -/
+/-- The constants of (5.17) (copy of the private `betaTot_le` of
+`Designs/Strong/Additive/HigherMoments/Criteria/MixedSectors.lean`): with `96 k n log q · w ≤ midTmin` and `ℓ = arbEll`,
+the total error `m (6 k ℓ log q · w + 4 k²/q^{4ℓ}) + midTmin/8` lies in `[0, midTmin/2]`. -/
 private theorem annQ_betaTot_le (hq : 2 ≤ q) (hk : 1 ≤ k) (hn2 : 2 ≤ n) (hθ : 0 < θ) {w : ℝ} (hw0 : 0 ≤ w)
     (hwt : 96 * (k : ℝ) * (n : ℝ) * Real.log q * w ≤ midTmin k θ) :
     0 ≤ ((n / arbEll n q k θ - 1 : ℕ) : ℝ) * (6 * k * arbEll n q k θ * Real.log q * w +

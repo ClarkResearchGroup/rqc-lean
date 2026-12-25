@@ -1,7 +1,7 @@
 import RqcLean.Channel.Index
 import RqcLean.Matrix.Adjoint
-import RqcLean.Matrix.Klein
-import RqcLean.Matrix.Log
+import RqcLean.Entropy.Klein
+import RqcLean.Matrix.Functions.Log
 
 /-!
 # Conditional expectations and Haar twirls

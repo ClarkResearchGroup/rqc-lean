@@ -1,5 +1,5 @@
 import RqcLean.Entropy.Chi2
-import RqcLean.Matrix.Loewner
+import RqcLean.Matrix.Positive.Loewner
 
 /-!
 # The BKM path formula for the relative entropy

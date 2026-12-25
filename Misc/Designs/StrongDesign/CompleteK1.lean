@@ -5,7 +5,7 @@ import Misc.Designs.StrongDesign.RandomEdge.AnnealedLyap
 /-!
 # K1: the complete graph with uniformly sampled ordered pairs
 
-Note `StrongDesign/note/random_edges.md` (K1, mixed). With `q = 2` (`p = 4/5`, `drift = 3/5`) and `n ≥ 107`, the
+Note `Designs/TwoCopies/note/random_edges.md` (K1, mixed). With `q = 2` (`p = 4/5`, `drift = 3/5`) and `n ≥ 107`, the
 function `F(s) = (n - s)(1/s + 2000 s 4^{-s})` of `s = |V|` contracts by `1 - 1/(n - 1)` in one annealed step.
 
 ## Main results (namespace `StrongDesign`)
@@ -18,7 +18,7 @@ The one-step inequality is, for `2 ≤ s ≤ n - 1`, equivalent to `R(s, n) ≥ 
 (`k1_identity`); `k1_R_small` treats `s ≤ 12` numerically at `n = 107` and `k1_R_large` treats `s ≥ 13`.
 
 The Props are stated in `Misc/Designs/StrongDesign/RandomEdgeStatement.lean`; the counting lemmas `card_conflicts`,
-`cutW_uniform`, `card_edge` are in `StrongDesign/CutUniform.lean`.
+`cutW_uniform`, `card_edge` are in `Misc/Designs/Architectures/AllToAll/CutUniform.lean`.
 -/
 
 open Finset

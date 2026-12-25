@@ -1,4 +1,4 @@
-import Architectures.TwoDesignStatement
+import Designs.Strong.Additive.SecondMoments.ArchitecturesStatement
 
 /-!
 # Random pairs, the star, and queries in the same direction: statements

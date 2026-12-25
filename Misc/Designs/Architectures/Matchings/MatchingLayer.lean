@@ -1,11 +1,12 @@
-import Architectures.Matchings.MatchingLayer
-import StrongDesign.TheoremVStatement
+import Designs.Strong.Additive.SecondMoments.Matchings.MatchingLayer
+import Designs.TwoCopies.WeightFunction.WeightRandomBlocksStatement
 import Misc.Designs.StrongDesign.TheoremVStatement
 
 /-!
 # Theorem V, Lemma C(c): the mean wall cost of a random perfect-matching layer (part not on the main line)
 
-Split off from `Designs/Architectures/Matchings/MatchingLayer.lean`, which keeps what the main line uses.
+Split off from `Designs/Strong/Additive/SecondMoments/Matchings/MatchingLayer.lean`, which keeps what the main line
+uses.
 
 ## Main results
 

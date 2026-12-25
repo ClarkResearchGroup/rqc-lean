@@ -1,17 +1,17 @@
-import StrongKDesign.Middle.QSector
-import StrongKDesign.Brickwork.Middle.Cor45
-import StrongKDesign.Middle.MixedLemmas
+import Designs.Strong.Additive.HigherMoments.Criteria.LargeRegions
+import Designs.KCopies.Step2GatesToRegion.BlockAsRegion
+import Designs.KCopies.Pairs.PairProjection
 import Misc.Designs.StrongKDesign.Brickwork.Middle.Cor45
 import Misc.Designs.StrongKDesign.Brickwork.Middle.Snake
 import Misc.Designs.StrongKDesign.Middle.PathBlock
 import Misc.Designs.StrongKDesign.MiddleConst
 import Misc.Designs.StrongKDesign.MiddleConstStatement
-import StrongKDesign.Middle.RegionIndep
+import Designs.KCopies.Averages.IndependentSplit
 
 /-!
 # Eisert's Proposition 5.4: convergence of a mixed sector with small pairing weight: superseded part
 
-The part of `Designs/Lift/StrongKDesign/Middle/QSector.lean` that the main line does not use.
+The part of `Designs/Strong/Additive/HigherMoments/Criteria/LargeRegions.lean` that the main line does not use.
 
 ## Main declarations
 

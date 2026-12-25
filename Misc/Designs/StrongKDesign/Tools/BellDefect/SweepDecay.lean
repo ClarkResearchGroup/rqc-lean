@@ -1,13 +1,13 @@
-import StrongKDesign.Tools.BellDefect.SweepDecay
-import StrongKDesign.Tools.BellDefect.SweepStep
-import StrongKDesign.Tools.BellDefect.SweepWindow
-import StrongKDesign.Tools.SetChain.SweepClose
+import Designs.KCopies.Step7CloseRecursion.DefectSum
+import Designs.KCopies.Step7CloseRecursion.OneGate
+import Designs.Graphs.SweepIndex
+import Designs.KCopies.Step7CloseRecursion.Close
 import Misc.Designs.StrongKDesign.Tools.BellDefect.SweepWindow
 
 /-!
 # Decay of the `Q`-sector entropy along consecutive graph sweeps: superseded part
 
-The part of `Designs/Lift/StrongKDesign/Tools/BellDefect/SweepDecay.lean` that the main line does not use.
+The part of `Designs/KCopies/Step7CloseRecursion/DefectSum.lean` that the main line does not use.
 
 ## Main declarations
 

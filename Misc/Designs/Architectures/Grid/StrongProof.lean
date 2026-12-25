@@ -1,4 +1,4 @@
-import StrongDesign.ProofMeasurable
+import Designs.TwoCopies.MeasurableError.Proof
 import Misc.Designs.Architectures.Grid.GridProof
 import Misc.Designs.Architectures.Grid.StrongStatement
 import Misc.Designs.Architectures.Grid.GridStatement
@@ -13,10 +13,12 @@ Proofs of the statements of `Misc/Designs/Architectures/Grid/StrongStatement.lea
 
 * `StrongDesign.strongDesignGrid_of`: `SameTypeWindows → StrongDesignGrid`. Same-type pairs: a grid window is a window
   (`Grid.isWindow_of_grid`) and `sameTypeCount_le` bounds the window count; mixed pairs: `gridBrickwork`
-  (`Misc/Designs/Architectures/Grid/GridProof.lean`) and `mixed_le` (`StrongDesign/StrongAssembly.lean`).
-* `StrongDesign.strongDesignGrid : StrongDesignGrid` (with `sameTypeWindows`, `StrongDesign/BridgeBE.lean`).
+  (`Misc/Designs/Architectures/Grid/GridProof.lean`) and `mixed_le`
+  (`Designs/TwoCopies/ConflictCounts/WindowTools.lean`).
+* `StrongDesign.strongDesignGrid : StrongDesignGrid` (with `sameTypeWindows`,
+  `Designs/TwoCopies/VoterReduction/ConnectedBlocksBridge.lean`).
 * `StrongDesign.strongDesignGridMeas : StrongDesignGridMeas` (`measErrLe_of_advantage`,
-  `StrongDesign/ProofMeasurable.lean`).
+  `Designs/TwoCopies/MeasurableError/Proof.lean`).
 -/
 
 open Real

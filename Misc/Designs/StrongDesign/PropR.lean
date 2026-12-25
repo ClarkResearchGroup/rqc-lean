@@ -1,4 +1,4 @@
-import StrongDesign.RandomEdge.AnnealedLyap
+import Designs.TwoCopies.Criteria.RandomEdgeLyapunov
 import Misc.Designs.StrongDesign.RandomEdgeStatement
 import Misc.Designs.StrongDesign.RandomEdge.AnnealedLyap
 import Misc.Designs.StrongDesign.DepthStatement
@@ -6,7 +6,7 @@ import Misc.Designs.StrongDesign.DepthStatement
 /-!
 # Propositions R1 and R4: annealed bounds for independently sampled edges
 
-Note `StrongDesign/note/random_edges.md`. Both are Lyapunov bounds for the annealed voter model
+Note `Designs/TwoCopies/note/random_edges.md`. Both are Lyapunov bounds for the annealed voter model
 (`abarFrom_le_of_lyap`); the Props are stated in `Misc/Designs/StrongDesign/RandomEdgeStatement.lean`. The helpers
 `card_of_not_absorbed`, `singleton_not_absorbed`, `coefP_ge` are in `StrongDesign/AnnealedLyap.lean`.
 

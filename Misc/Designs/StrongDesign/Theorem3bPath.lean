@@ -8,7 +8,7 @@ import Misc.Designs.StrongDesign.Theorem3bRun
 /-!
 # Theorem 3b, the pathwise part: on `Good` the run is absorbed (Steps 0, 2 and 5 of note §4)
 
-Note `StrongDesign/note/depth_proofs.md`, Section 4.
+Note `Designs/TwoCopies/note/depth_proofs.md`, Section 4.
 
 ## Main results (namespace `StrongDesign.Thm3b`)
 

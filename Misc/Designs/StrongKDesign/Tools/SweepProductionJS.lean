@@ -1,13 +1,13 @@
-import StrongKDesign.Tools.SweepProductionJS
+import Designs.KCopies.Step1EntropyGrows.Production
 import RqcLean.Entropy.JensenShannon.Bounds
 import RqcLean.Entropy.JensenShannon.LogBound
 import RqcLean.Entropy.JensenShannon.Metric
-import StrongKDesign.Tools.SweepProduction
+import Designs.KCopies.Step1EntropyGrows.SweepStates
 
 /-!
 # Entropy produced by a bounded-overlap sweep (Eisert notes Lemma 4.2, Jensen–Shannon route): superseded part
 
-Companion of `Designs/Lift/StrongKDesign/Tools/SweepProductionJS.lean`,
+Companion of `Designs/KCopies/Step1EntropyGrows/Production.lean`,
 which holds the declarations that the main line uses.
 
 The bounds there have `JS(ρ_M, F_i ρ_M)` on the left. Here the left side is `D(ρ_M‖F_i ρ_M)`, for conditional

@@ -1,8 +1,8 @@
 import Misc.Designs.Sharpenings.Grid2DStatement
-import Architectures.Grid.GridDIso
-import StrongDesign.Brickwork.GridDBrick
-import StrongDesign.Core.Windows
-import StrongDesign.StrongAssembly
+import Designs.Strong.Additive.SecondMoments.Sweeps.Grid.Isoperimetry
+import Designs.Graphs.GridDBrick
+import Designs.TwoCopies.ConflictCounts.FixedSchedule
+import Designs.TwoCopies.ConflictCounts.WindowTools
 
 /-!
 # Strong 2-designs on the two-dimensional grid: `9 L + 9 log (L²/ε)` windows

@@ -8,7 +8,7 @@ Note: `NewEigenvalues/note/main.tex`, §5.2, "Pointwise eigenvalue facts" (layer
 (Weyl monotonicity and Cauchy interlacing, here proved for `3 × 3` real symmetric matrices with the
 Rayleigh–Ritz definitions `numax`, `numid`, `numin` of `Kernel/Statement.lean`). This file imports
 only Mathlib and other Statement files and is the audit surface. Proofs are in
-`NewEigenvalues/Pointwise/Proof.lean`.
+`Misc/NewEigenvalues/Pointwise/Proof.lean`.
 
 ## Main definitions
 

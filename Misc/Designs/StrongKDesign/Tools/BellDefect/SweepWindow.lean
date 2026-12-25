@@ -1,15 +1,15 @@
-import StrongKDesign.Tools.BellDefect.SweepWindow
-import StrongKDesign.Graph.Cells.GraphWindow
-import StrongKDesign.SweepStatement
-import StrongKDesign.Tools.BellDefect.SingleStatic
-import StrongKDesign.Tools.SweepPrefix
+import Designs.Graphs.SweepIndex
+import Designs.Graphs.GraphWindow
+import Designs.Model.SweepStatement
+import Designs.Strong.Additive.HigherMoments.RandomEdges.Step3RegionsToAll.BlockSums
+import Designs.KCopies.Step1EntropyGrows.Prefix
 import Misc.Designs.StrongKDesign.Middle.SweepBrickwork
 import Misc.Designs.StrongKDesign.Tools.SweepProductionJS
 
 /-!
 # Edge terms along one graph sweep: superseded part
 
-The part of `Designs/Lift/StrongKDesign/Tools/BellDefect/SweepWindow.lean` that the main line does not use.
+The part of `Designs/Graphs/SweepIndex.lean` that the main line does not use.
 
 ## Main declarations
 

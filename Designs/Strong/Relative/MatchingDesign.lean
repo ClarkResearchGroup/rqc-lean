@@ -1,0 +1,194 @@
+import RqcLean.Channel.HSToRelativeError
+import Designs.Strong.Additive.HigherMoments.Matchings.LawSpace
+import Designs.Strong.Relative.MatchingNorm
+import Designs.Strong.Relative.MatchingStatement
+import Designs.Operational.Relative
+import Designs.Strong.Relative.Adaptive
+import Designs.Strong.Relative.Contraction
+
+/-!
+# Strong relative-error `k`-designs from independent random matchings
+
+`T` layers of independent uniform maximum matchings of the complete graph with independent Haar gates have two-sided
+relative error `ε` in every sector `p + p' ≤ k`, for `T ≥ (2 n k log q + log (1/ε)) / matchRate q`.
+
+## Proof
+
+Fix a sector `(p, p')`, and let `ω` be the unnormalized maximally entangled state between the register `PReg n q p p'`
+and a second copy of it (`bellOmega`).
+
+* `matchAvgC n q T` is the complex expectation of the ensemble. It gives the same Choi matrices as `matchLaw n q T`
+  (`secChoi_matchLaw`).
+* The Choi matrix of the circuit in this sector is `Φ_T ω`, with `Φ_T` the averaged channel `matchOut` of the `T`
+  layers, and the one of Haar is `E ω`, with `E` the global twirl `haarCE` (`secChoi_matchAvgC`, `secChoi_haarAvgC`).
+* `‖Φ_T X − E X‖ ≤ κ^T ‖X‖` with `κ = (q + 1)² / (2 (q² + 1)) = exp (− matchRate q)`
+  (`hsN_matchOut_sub_haarCE_le_rate`). By `relSandwich_of_contraction` the relative error is at most `κ^T N`, where
+  `N ≤ q^(2nk)` is the dimension of register and copy. The bound on `T` gives `κ^T q^(2nk) ≤ ε`
+  (`layerFactor_pow_mul_le`).
+* Relative error `ε` of the Choi matrices in every sector is equivalent to the operational definition
+  (`isStrongRelativeDesign_matchingSchedule_iff`).
+
+## Main results
+
+* **`matchingRelDesign : MatchingRelDesign`**: the strong `k`-design with relative error `ε`.
+-/
+
+open Matrix MeasureTheory
+open scoped Kronecker ComplexOrder
+
+noncomputable section
+
+namespace StrongKDesign
+
+open StrongDesign
+
+/-! ## The complex average -/
+
+/-- The complex expectation of `T` independent uniform maximum matchings with independent Haar gates. `matchLaw n q T`
+is the real one. -/
+def matchAvgC (n q T : ℕ) : (Matrix (Reg n q) (Reg n q) ℂ → ℂ) → ℂ :=
+  fun F => ∑ σ : Fin T → Equiv.Perm (Fin n), (Fintype.card (Fin T → Equiv.Perm (Fin n)) : ℂ)⁻¹ *
+    ∫ g, F (circuit (matchSched σ).get g) ∂gateMeasure q (matchSched σ).length
+
+/-- `matchLaw` and `matchAvgC` have the same Choi matrices. -/
+theorem secChoi_matchLaw (n q p p' T : ℕ) :
+    secChoi p p' (cAvg (matchLaw n q T)) = secChoi p p' (matchAvgC n q T) := by
+  rw [← randLaw_matchingSchedule, secChoi_randLaw]
+  ext s s'
+  show ∑ σ : Fin T → Equiv.Perm (Fin n), (((Fintype.card (Fin T → Equiv.Perm (Fin n)) : ℝ)⁻¹ : ℝ) : ℂ) *
+      ∫ g, parRep p p' (circuit (matchSched σ).get g) s.1 s.2 *
+        star (parRep p p' (circuit (matchSched σ).get g) s'.1 s'.2) ∂gateMeasure q (matchSched σ).length =
+    ∑ σ : Fin T → Equiv.Perm (Fin n), (Fintype.card (Fin T → Equiv.Perm (Fin n)) : ℂ)⁻¹ *
+      ∫ g, parRep p p' (circuit (matchSched σ).get g) s.1 s.2 *
+        star (parRep p p' (circuit (matchSched σ).get g) s'.1 s'.2) ∂gateMeasure q (matchSched σ).length
+  rw [Complex.ofReal_inv, Complex.ofReal_natCast]
+
+/-- Strong relative error of `T` random matching layers, with the complex averages `matchAvgC` and `haarAvgC`. -/
+theorem strongRelLe_matchLaw_iff (n q T k : ℕ) (ε : ℝ) :
+    StrongRelLe (matchLaw n q T) k ε ↔ ∀ p p' : ℕ, p + p' ≤ k →
+      (secChoi p p' (matchAvgC n q T) - ((1 - ε : ℝ) : ℂ) • secChoi p p' (haarAvgC n q)).PosSemidef ∧
+        (((1 + ε : ℝ) : ℂ) • secChoi p p' (haarAvgC n q) - secChoi p p' (matchAvgC n q T)).PosSemidef :=
+  strongRelLe_iff_of_secChoi (fun p p' => secChoi_matchLaw n q p p' T) k ε
+
+/-! ## The Choi matrices as values of the channels -/
+
+/-- The Choi matrix of `T` random matching layers is the image of the entangled state under the averaged channel. -/
+theorem secChoi_matchAvgC (n q p p' T : ℕ) :
+    secChoi p p' (matchAvgC n q T) =
+      matchOut p p' (PReg n q p p') n T (bellOmega (PReg n q p p')) := by
+  ext s s'
+  have key : ∀ l : List (Edge n), chanList p p' (PReg n q p p') l (bellOmega (PReg n q p p')) s s' =
+      ∫ g, parRep p p' (circuit l.get g) s.1 s.2 * star (parRep p p' (circuit l.get g) s'.1 s'.2)
+        ∂gateMeasure q l.length := by
+    intro l
+    rw [← secChoi_circuitAvgC]
+    rfl
+  have hL : secChoi p p' (matchAvgC n q T) s s' = ∑ σ : Fin T → Equiv.Perm (Fin n),
+      (Fintype.card (Fin T → Equiv.Perm (Fin n)) : ℂ)⁻¹ *
+        ∫ g, parRep p p' (circuit (matchSched σ).get g) s.1 s.2 *
+          star (parRep p p' (circuit (matchSched σ).get g) s'.1 s'.2) ∂gateMeasure q (matchSched σ).length := rfl
+  rw [hL, matchOut_apply, Matrix.sum_apply]
+  refine Finset.sum_congr rfl fun σ _ => ?_
+  rw [Matrix.smul_apply, key, Complex.real_smul, Complex.ofReal_inv, Complex.ofReal_natCast]
+
+/-! ## The averaged channel -/
+
+section Channel
+
+variable {n q : ℕ} (p p' : ℕ) (α : Type*) [Fintype α] [DecidableEq α]
+
+/-- The averaged channel is positive. -/
+theorem posSemidef_matchOut (T : ℕ) {X : Matrix (PReg n q p p' × α) (PReg n q p p' × α) ℂ} (hX : X.PosSemidef) :
+    (matchOut p p' α n T X).PosSemidef := by
+  rw [matchOut_apply]
+  exact Rqc.posSemidef_sum_smul _ _ _ (fun _ _ => inv_nonneg.2 (card_matchIdx_pos).le)
+    (fun σ _ => posSemidef_chanList p p' α _ hX)
+
+/-- The averaged channel fixes the range of the global twirl. -/
+theorem matchOut_haarCE (T : ℕ) (X : Matrix (PReg n q p p' × α) (PReg n q p p' × α) ℂ) :
+    matchOut p p' α n T (haarCE p p' α X) = haarCE p p' α X := by
+  rw [matchOut_apply]
+  simp only [chanList_haarCE]
+  rw [← Finset.sum_smul, sum_matchWeight, one_smul]
+
+/-- The averaged channel is bimodular over the matrices fixed by the global twirl. -/
+theorem matchOut_mul_mul_of_haarCE_fixed (T : ℕ) {A B : Matrix (PReg n q p p' × α) (PReg n q p p' × α) ℂ}
+    (hA : haarCE p p' α A = A) (hB : haarCE p p' α B = B) (X : Matrix (PReg n q p p' × α) (PReg n q p p' × α) ℂ) :
+    matchOut p p' α n T (A * X * B) = A * matchOut p p' α n T X * B := by
+  rw [matchOut_apply, matchOut_apply, Matrix.mul_sum, Matrix.sum_mul]
+  refine Finset.sum_congr rfl fun σ _ => ?_
+  rw [chanList_mul_mul_of_haarCE_fixed p p' α _ hA hB, Matrix.mul_smul, Matrix.smul_mul]
+
+/-- The averaged channel of `T` layers is within a factor `1 ± κ^T N` of the global twirl on every positive matrix,
+where `κ = (q + 1)² / (2 (q² + 1))` and `N` is the dimension of register and reference. -/
+theorem matchOut_sandwich (hq : 2 ≤ q) (hn : 2 ≤ n) (T : ℕ)
+    {Ω : Matrix (PReg n q p p' × α) (PReg n q p p' × α) ℂ} (hΩ : Ω.PosSemidef) :
+    (matchOut p p' α n T Ω - ((1 - (((q : ℝ) + 1) ^ 2 / (2 * ((q : ℝ) ^ 2 + 1))) ^ T *
+        Fintype.card (PReg n q p p' × α) : ℝ) : ℂ) • haarCE p p' α Ω).PosSemidef ∧
+      (((1 + (((q : ℝ) + 1) ^ 2 / (2 * ((q : ℝ) ^ 2 + 1))) ^ T *
+        Fintype.card (PReg n q p p' × α) : ℝ) : ℂ) • haarCE p p' α Ω - matchOut p p' α n T Ω).PosSemidef :=
+  relSandwich_of_contraction (M := matchOut p p' α n T) (isCondExp_haarCE p p' α)
+    (fun _ hX => posSemidef_matchOut p p' α T hX) (matchOut_haarCE p p' α T)
+    (fun _ _ X hA hB => matchOut_mul_mul_of_haarCE_fixed p p' α T hA hB X) (by positivity)
+    (hsN_matchOut_sub_haarCE_le_rate p p' α hq hn T) hΩ
+
+end Channel
+
+/-! ## The number of layers -/
+
+/-- The rate of a random matching layer is positive for `q ≥ 2`. -/
+theorem matchRate_pos {q : ℕ} (hq : 2 ≤ q) : 0 < matchRate q := by
+  have hq' : (2 : ℝ) ≤ q := by exact_mod_cast hq
+  have h1 : 0 < ((q : ℝ) - 1) ^ 2 := pow_pos (by linarith only [hq']) 2
+  unfold matchRate
+  refine Real.log_pos ?_
+  rw [lt_div_iff₀ (by positivity), one_mul]
+  nlinarith only [h1]
+
+/-- `log ((q + 1)² / (2 (q² + 1))) = − matchRate q`. -/
+theorem log_layerFactor (q : ℕ) :
+    Real.log (((q : ℝ) + 1) ^ 2 / (2 * ((q : ℝ) ^ 2 + 1))) = -matchRate q := by
+  rw [matchRate, ← Real.log_inv, inv_div]
+
+/-- For `T ≥ (2 n k log q + log (1/ε)) / matchRate q` the contraction factor of `T` layers times `q^(2nk)` is at most
+`ε`. -/
+theorem layerFactor_pow_mul_le {q k n T : ℕ} {ε : ℝ} (hq : 2 ≤ q) (hε : 0 < ε)
+    (hT : (2 * n * k * Real.log q + Real.log (1 / ε)) / matchRate q ≤ T) :
+    (((q : ℝ) + 1) ^ 2 / (2 * ((q : ℝ) ^ 2 + 1))) ^ T * ((q : ℝ) ^ (k * n) * (q : ℝ) ^ (k * n)) ≤ ε := by
+  have hq0 : (0 : ℝ) < q := by exact_mod_cast (show 0 < q by omega)
+  have hκ : (0 : ℝ) < ((q : ℝ) + 1) ^ 2 / (2 * ((q : ℝ) ^ 2 + 1)) := by positivity
+  have hQ : (0 : ℝ) < (q : ℝ) ^ (k * n) := pow_pos hq0 _
+  have hκT := pow_pos hκ T
+  rw [div_le_iff₀ (matchRate_pos hq), Real.log_div one_ne_zero hε.ne', Real.log_one] at hT
+  refine (Real.log_le_log_iff (mul_pos hκT (mul_pos hQ hQ)) hε).1 ?_
+  rw [Real.log_mul hκT.ne' (mul_pos hQ hQ).ne', Real.log_mul hQ.ne' hQ.ne', Real.log_pow, Real.log_pow,
+    log_layerFactor, Nat.cast_mul]
+  linarith only [hT]
+
+/-! ## Relative error of the Choi matrices -/
+
+/-- **Strong relative-error `k`-designs from independent random matchings** in depth
+`(2 n k log q + log (1/ε)) / matchRate q`, for all `q ≥ 2`, `n ≥ 2`, `k` and `ε > 0`. -/
+theorem matchingRelDesign : MatchingRelDesign := by
+  intro q k n ε hq hn hε T hT
+  refine (isStrongRelativeDesign_matchingSchedule_iff (by omega) T k ε).2
+    ((strongRelLe_matchLaw_iff n q T k ε).2 fun p p' hpk => ?_)
+  have hΩ := posSemidef_bellOmega (PReg n q p p')
+  have hδ : (0 : ℝ) ≤ (((q : ℝ) + 1) ^ 2 / (2 * ((q : ℝ) ^ 2 + 1))) ^ T := by positivity
+  have hs := matchOut_sandwich p p' (PReg n q p p') hq hn T hΩ
+  have hN : (Fintype.card (PReg n q p p') : ℝ) ≤ (q : ℝ) ^ (k * n) := card_preg_le (by omega) hpk
+  have hc0 : (0 : ℝ) ≤ Fintype.card (PReg n q p p') := Nat.cast_nonneg _
+  have hcard : (Fintype.card (PReg n q p p' × PReg n q p p') : ℝ) =
+      Fintype.card (PReg n q p p') * Fintype.card (PReg n q p p') := by
+    rw [Fintype.card_prod (PReg n q p p') (PReg n q p p'), Nat.cast_mul]
+  have hle : (((q : ℝ) + 1) ^ 2 / (2 * ((q : ℝ) ^ 2 + 1))) ^ T *
+      (Fintype.card (PReg n q p p' × PReg n q p p') : ℝ) ≤ ε := by
+    rw [hcard]
+    exact (mul_le_mul_of_nonneg_left (mul_le_mul hN hN hc0 (hc0.trans hN)) hδ).trans
+      (layerFactor_pow_mul_le hq hε hT)
+  rw [secChoi_matchAvgC, secChoi_haarAvgC]
+  exact relBound_mono (posSemidef_haarCE p p' (PReg n q p p') hΩ) hle hs
+
+end StrongKDesign
+
+end

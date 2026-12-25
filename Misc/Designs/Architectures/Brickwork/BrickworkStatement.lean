@@ -1,33 +1,34 @@
-import StrongKDesign.Hyp
+import Designs.Model.MiddleStatement
 import Misc.Designs.StrongKDesign.LadderStatement
 
 /-!
 # Strong `k`-designs from `D`-dimensional brickwork: statements
 
 Notes: `Notes/02_12_strong_designs_brickwork_arbitrary.tex` (TEX), Theorem 9; plan `Notes/plans/ANALYSIS.md` §2.1
-(E1). This file imports only Mathlib (through `StrongKDesign/Hyp.lean`, `StrongKDesign/LadderStatement.lean`,
-`StrongKDesign/Defs.lean` and the Statement files of `StrongDesign`). The proofs are in
-`Architectures/Brickwork/BrickworkProof.lean`, `Architectures/Brickwork/Numeric.lean` and
-`Architectures/Brickwork/NoOS.lean`.
+(E1). This file imports only Mathlib (through `Designs/Model/MiddleStatement.lean`,
+`Misc/Designs/StrongKDesign/LadderStatement.lean`, `Designs/Model/ErrorStatement.lean` and the Statement files of
+`StrongDesign`). The proofs are in `Misc/Designs/Architectures/Brickwork/BrickworkProof.lean`,
+`Misc/Designs/Architectures/Brickwork/Numeric.lean` and `Misc/Designs/Architectures/Brickwork/NoOS.lean`.
 
-The circuit is brickwork on the box `{0, …, L−1}^D` (`n = L^D` sites, `brickwork`, `GridDStatement.lean`) in any
-periodic layer order (`IsBrickOrder`). A *sweep* is one period of `2D` layers. Its sweeps are cut into the interval
-layout `L₀ M₁ L₂ … L_{2k−4}` (`StrongKDesign/Interval.lean`): `k − 1` blocks `L` of `s_L` sweeps each and `k − 2`
-blocks `M` of `s_M` sweeps each; extra sweeps or layers after them are allowed. Each `L` block is an approximate
+The circuit is brickwork on the box `{0, …, L−1}^D` (`n = L^D` sites, `brickwork`, `Designs/Graphs/GridDStatement.lean`)
+in any periodic layer order (`IsBrickOrder`). A *sweep* is one period of `2D` layers. Its sweeps are cut into the
+interval
+layout `L₀ M₁ L₂ … L_{2k−4}` (`Misc/Designs/StrongKDesign/Interval.lean`): `k − 1` blocks `L` of `s_L` sweeps each and
+`k − 2` blocks `M` of `s_M` sweeps each; extra sweeps or layers after them are allowed. Each `L` block is an approximate
 strong 2-design with small `m` (`brickworkDepth_k2`, proved); each pair `L M` and `M L` has small `a→_k`
 (the hypothesis `MiddleBrickwork`, TEX Theorem 7); the interval induction uses `OneSidedSandwich` (TEX
 Proposition 6) at the levels `3, …, k`, which is proved for all `n, q, k` (`oneSidedSandwich`,
-`StrongKDesign/Sandwich/Assembly3.lean`) and is therefore not a hypothesis of the statements.
+`Misc/Designs/StrongKDesign/Sandwich/Assembly3.lean`) and is therefore not a hypothesis of the statements.
 
 ## Constants
 
 The accuracy ladder `ε_{r−1} = ε_r² / κ` (`κ ≥ 136`; TEX uses `κ = 512`) starting from `ε_k = ε` has the closed form
 `ε_r = κ (ε/κ)^(2^(k−r))`. The `L` blocks need `s_2 ≤ ε_2 = κ (ε/κ)^(2^(k−2))` (`kEpsTwo`); the middle target is
-`θ = ε_3 / 2 = κ (ε/κ)^(2^(k−3)) / 2` (`kTheta`; these constants are defined in `StrongKDesign/LadderStatement.lean`);
-the `L` blocks also need `m ≤ η θ`, the target of TEX Theorem 7.
+`θ = ε_3 / 2 = κ (ε/κ)^(2^(k−3)) / 2` (`kTheta`; these constants are defined in
+`Misc/Designs/StrongKDesign/LadderStatement.lean`); the `L` blocks also need `m ≤ η θ`, the target of TEX Theorem 7.
 With `ε_L = min(ε_2, η θ)` (`kEpsL`), the `L` blocks have `s_L ≥ 78 D² L + 97 log(L^(2D)/ε_L) + 512` sweeps (a
 window bound that suffices for a 2-design, one extra sweep for the integer part and one for the rounding up), and the
-`M` blocks `s_M ≥ N θ` sweeps. All errors are in the half norm (`StrongKDesign/Defs.lean`).
+`M` blocks `s_M ≥ N θ` sweeps. All errors are in the half norm (`Designs/Model/ErrorStatement.lean`).
 
 ## Main statements
 
@@ -37,8 +38,9 @@ window bound that suffices for a 2-design, one extra sweep for the integer part 
   `T ≥ (k − 1) (156 D³ L + 194 D log(L^(2D)/ε_L) + 1024 D) + 2 D (k − 2) N θ` has strong `k`-error `≤ ε`.
 
 Both are conditional on `MiddleBrickwork L D q k N η`, a hypothesis of the statement, and require `0 < η θ`. The
-proofs are completed in `Architectures/Brickwork/NoOS.lean`. For the explicit `N = Nmid`, `η = etaMid`, `MiddleBrickwork` is
-discharged under the path gap: see `Architectures/Brickwork/BrickworkGapStatement.lean`.
+proofs are completed in `Misc/Designs/Architectures/Brickwork/NoOS.lean`. For the explicit `N = Nmid`, `η = etaMid`,
+`MiddleBrickwork` is discharged under the path gap: see
+`Misc/Designs/Architectures/Brickwork/BrickworkGapStatement.lean`.
 -/
 
 noncomputable section

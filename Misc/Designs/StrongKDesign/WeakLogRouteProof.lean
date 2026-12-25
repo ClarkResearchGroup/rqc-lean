@@ -2,7 +2,7 @@ import Misc.Designs.StrongKDesign.WeakLogStatement
 import Misc.Designs.StrongKDesign.WeakLogCount
 import Misc.Designs.StrongKDesign.WeakLogRouteStatement
 import Misc.Designs.StrongKDesign.Middle.OrdinaryRoute
-import StrongKDesign.RandomEdge.Assembly
+import Designs.Strong.Additive.HigherMoments.RandomEdges.Law.EdgeSums
 import Misc.Designs.StrongKDesign.Middle.PathGapPos
 import Misc.Designs.StrongKDesign.Brickwork.Middle.OrdinaryLog
 
@@ -10,7 +10,8 @@ import Misc.Designs.StrongKDesign.Brickwork.Middle.OrdinaryLog
 # Weak `k`-designs from `g`-sweeps in depth `O(log(n/ε))`, routed comparison
 
 Proof of `WeakGSweepLogGapR` from the ordinary sectors (`secLe_ordinary_arb_logR`,
-`StrongKDesign/Middle/OrdinaryRoute.lean`) and quantum Pinsker. Also compares the routed window count `weakLogNarbR`
+`Misc/Designs/StrongKDesign/Middle/OrdinaryRoute.lean`) and quantum Pinsker. Also compares the routed window count
+`weakLogNarbR`
 (`Misc/Designs/StrongKDesign/WeakLogRouteStatement.lean`) with the tree count `weakLogNarb` (`Misc/Designs/StrongKDesign/WeakLogStatement.lean`).
 
 ## Main results

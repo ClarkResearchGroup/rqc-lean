@@ -1,10 +1,11 @@
 import Misc.Designs.BlockEquilibration.RandomEdgeStatement
-import StrongDesign.RandomEdge.Same
+import Designs.TwoCopies.Criteria.RandomEdgeSameTypes
 
 /-!
 # Same-type experiments against gates on independently sampled edges
 
-Split off from `Designs/K2/StrongDesign/RandomEdge/Same.lean`, which keeps the output map and the complementary outcome.
+Split off from `Designs/TwoCopies/Criteria/RandomEdgeSameTypes.lean`, which keeps the output map and the complementary
+outcome.
 
 Let `w` be a probability vector on the edges, `P̄ = ∑_e w_e P_e` the averaged sign-chain kernel of
 `BlockEquilibration` (`avgKernel`, with `w` moved to gates by `gateW`), and `π_s` the sector weights. If

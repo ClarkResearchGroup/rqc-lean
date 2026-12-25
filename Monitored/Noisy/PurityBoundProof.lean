@@ -1,5 +1,5 @@
 import Noisy.ExactMomentsProof
-import RqcLean.Matrix.TracePower
+import RqcLean.Matrix.Eigenvalues.TracePower
 
 /-!
 # Theorem P′: the excess-purity ratio of the effect chain

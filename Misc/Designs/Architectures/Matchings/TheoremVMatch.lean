@@ -1,5 +1,5 @@
-import StrongDesign.TheoremVCor
-import Architectures.Matchings.MatchingLayer
+import Designs.TwoCopies.WeightFunction.WeightRandomBlocksUnit
+import Designs.Strong.Additive.SecondMoments.Matchings.MatchingLayer
 import Misc.Designs.Architectures.Matchings.MatchingLayer
 import Misc.Designs.StrongDesign.TheoremVCor
 import Misc.Designs.StrongDesign.TheoremVStatement
@@ -7,7 +7,7 @@ import Misc.Designs.StrongDesign.TheoremVStatement
 /-!
 # Random perfect-matching layers
 
-Note: `StrongDesign/note/theorem_v.md`, Section 4c (averaged form).
+Note: `Designs/TwoCopies/note/theorem_v.md`, Section 4c (averaged form).
 
 ## Main results
 

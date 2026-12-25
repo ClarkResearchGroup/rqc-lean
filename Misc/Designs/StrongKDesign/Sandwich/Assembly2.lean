@@ -10,7 +10,7 @@ import Misc.Designs.StrongKDesign.Sandwich.Link
 
 Eisert notes (`Notes/strong_designs_lattice_rewrite.pdf`), proof of Theorem 2.1 in §3.3, assembled from the tester
 core `abs_sub_le_sandwich_core` (`Sandwich/Assembly.lean`). This file proves part (i) of `OneSidedSandwich`
-(`StrongKDesign/Hyp.lean`): the last letter of the word is `U` or `Ū`.
+(`Designs/Model/MiddleStatement.lean`): the last letter of the word is `U` or `Ū`.
 
 ## Main results
 

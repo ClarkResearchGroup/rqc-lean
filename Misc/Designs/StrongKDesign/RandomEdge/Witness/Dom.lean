@@ -1,5 +1,5 @@
 import Misc.Designs.StrongKDesign.RandomEdge.Annealed.Base
-import StrongKDesign.RandomEdge.Chan
+import Designs.KCopies.Averages.RandomEdge
 
 /-!
 # Domination of the uniform entropy production by a gate law

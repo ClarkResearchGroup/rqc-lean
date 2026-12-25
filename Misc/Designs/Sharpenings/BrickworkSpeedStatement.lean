@@ -1,4 +1,4 @@
-import StrongDesign.Brickwork.GridDStatement
+import Designs.Graphs.GridDStatement
 
 /-!
 # One-dimensional brickwork at the speed of the walls (statement)

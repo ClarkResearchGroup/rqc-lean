@@ -1,8 +1,8 @@
-import Architectures.RelativeTwoDesign
+import Designs.Weak.Relative.SecondMoments.Architectures
 import Misc.Designs.Architectures.RelativeWindowsStatement
-import StrongDesign.Core.Windows
-import StrongKDesign.Operational.Relative
-import StrongKDesign.RelDesign.ErrorForms
+import Designs.TwoCopies.ConflictCounts.FixedSchedule
+import Designs.Operational.Relative
+import Designs.Operational.RelativeForms
 
 /-!
 # Relative error for fixed schedules through the crossing rate: proofs

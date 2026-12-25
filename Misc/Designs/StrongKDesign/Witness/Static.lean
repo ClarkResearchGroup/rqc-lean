@@ -2,7 +2,7 @@ import Misc.RqcLean.Entropy.FamilyPinch
 import Misc.Designs.StrongKDesign.Witness.Avg
 import Misc.Designs.StrongKDesign.Witness.Const
 import Misc.Designs.StrongKDesign.Witness.Leaf
-import StrongKDesign.Witness.IndepPath
+import Designs.KCopies.Step3RegionsToAll.IndependentBisection
 import Misc.Designs.StrongKDesign.Witness.K1
 import Misc.Designs.StrongKDesign.Witness.PosDrel
 

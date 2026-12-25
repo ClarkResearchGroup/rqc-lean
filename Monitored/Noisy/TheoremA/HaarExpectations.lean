@@ -1,8 +1,8 @@
 import RqcLean.Haar.Twirl2
 import Noisy.TheoremA.Rates
 import RqcLean.Analysis.Moments
-import RqcLean.Matrix.Loewner
-import RqcLean.Matrix.TracePower
+import RqcLean.Matrix.Positive.Loewner
+import RqcLean.Matrix.Eigenvalues.TracePower
 
 /-!
 # Noisy/TheoremA/HaarExpectations: exact Haar expectations of Lemma 5, Step 2, in `C_B` form

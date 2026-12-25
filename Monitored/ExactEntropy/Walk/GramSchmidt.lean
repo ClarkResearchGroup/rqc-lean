@@ -1,5 +1,5 @@
 import ExactEntropy.Walk.Process
-import RqcLean.Matrix.Cholesky
+import RqcLean.Matrix.Pivots.Cholesky
 import RqcLean.Probability.Integrable
 import RqcLean.Haar.Basic
 import RqcLean.Probability.Path
@@ -17,7 +17,7 @@ import Mathlib.LinearAlgebra.Vandermonde
 
 The ingredients (pivots as leading-minor ratios, multiplicativity of pivots along upper-triangular conjugation, QR
 decomposition, right- and inversion-invariance of `haarU`, and the peeling step `pivotTransform_peel`:
-`E_u T(N u B) = T(N) T(B)` for `T(G) := pivotTransform s (G†G)`) are in `RqcLean.Matrix.Cholesky`
+`E_u T(N u B) = T(N) T(B)` for `T(G) := pivotTransform s (G†G)`) are in `RqcLean.Matrix.Pivots.Cholesky`
 and `RqcLean.Haar.Basic`; here `mult` is the induction over `t` (`Rqc.integral_pi_cons`: Fubini over
 `Fin (t+1) → U(d)`, peeling the first coordinate).
 -/

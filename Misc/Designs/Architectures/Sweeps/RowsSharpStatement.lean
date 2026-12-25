@@ -1,5 +1,5 @@
-import ApproxDesign.LawStatement
-import Architectures.Sweeps.RowsSharpStatement
+import Designs.ApproxDesign.LawStatement
+import Designs.Strong.Additive.HigherMoments.Sweeps.ArchitecturesStatement
 
 /-!
 # Table rows for one fixed sweep, one `k`: statements
@@ -8,8 +8,8 @@ This file imports only Mathlib (through the Statement files it imports).
 The proofs are in `Misc/Designs/Architectures/Sweeps/RowsSharp.lean`.
 
 `RowDiamFixedK`, `RowPathCycleFixedK`, `RowTreeFixedK`, `RowDaryTreeFixedK`, `RowExpanderFixedK`, `RowGridFixedK`: the
-statements of `Architectures/Sweeps/RowsSharpStatement.lean` for one `k`. `C` depends on `k`, and
-`A = k log(2k) log(2nk/ε)` is replaced by a logarithm.
+statements of `Designs/Strong/Additive/HigherMoments/Sweeps/ArchitecturesStatement.lean` for one `k`. `C` depends on
+`k`, and `A = k log(2k) log(2nk/ε)` is replaced by a logarithm.
 
 Superseded: they follow from the statements without the suffix, whose constant does not depend on `k`.
 -/

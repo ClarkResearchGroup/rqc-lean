@@ -1,13 +1,13 @@
-import StrongDesign.Brickwork.GridDStatement
-import StrongKDesign.Rows.Statement
-import StrongKDesign.SweepStatement
+import Designs.Graphs.GridDStatement
+import Designs.Graphs.StaircaseStatement
+import Designs.Model.SweepStatement
 import Misc.Designs.StrongKDesign.Rows.Statement
 import Misc.Designs.StrongKDesign.SweepStatement
 
 /-!
 # Strong `k`-designs from consecutive sweeps: architectures
 
-Instances of `SweepDesignK` (`StrongKDesign/SweepStatement.lean`). This file imports only Mathlib (through the Statement
+Instances of `SweepDesignK` (`Designs/Model/SweepStatement.lean`). This file imports only Mathlib (through the Statement
 files it imports) and is part of the audit surface. The architecture enters only through its count for `k = 2`; the
 additional `(k − 2) gsNmid` sweeps are `O(log n)` for every connected graph (`MiddleSweepLog`).
 

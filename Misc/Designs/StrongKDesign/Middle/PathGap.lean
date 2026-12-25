@@ -1,9 +1,10 @@
-import StrongKDesign.Middle.PathGap
+import Designs.Model.PathGapStatement
 
 /-!
 # The path gap `pathGap q k`
 
-`PathGapGe q k Δ` (`StrongKDesign/Middle/PathGap.lean`) says that `Δ` is a lower bound on the gap of the path Hamiltonian
+`PathGapGe q k Δ` (`Designs/Model/PathGapStatement.lean`) says that `Δ` is a lower bound on the gap of the path
+Hamiltonian
 for all orders `1 ≤ r ≤ k` and all lengths `b ≥ 2`. This file defines the largest such `Δ`. It states a definition only and
 imports only Mathlib (through Statement files).
 
@@ -11,7 +12,8 @@ imports only Mathlib (through Statement files).
 
 For `q ≥ 2`, `k ≥ 2` it equals `(q − 1)² / (q² + 1)`: `pathGap_eq` (`Misc/Designs/StrongKDesign/Middle/PathGapValue.lean`).
 The main line writes this number and does not use `pathGap`; the inequality it needs is `pathGapGe_value`
-(`StrongKDesign/Middle/PathGapValue.lean`). Several theorems in `Misc/` state their constants in terms of `pathGap q k`.
+(`Designs/KCopies/Step2GatesToRegion/PathGapValue.lean`). Several theorems in `Misc/` state their constants in terms of
+`pathGap q k`.
 -/
 
 noncomputable section

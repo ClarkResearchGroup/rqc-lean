@@ -1,7 +1,7 @@
-import StrongKDesign.MiddleArbPinchConst
-import StrongKDesign.MiddleArbPinchStatement
-import StrongKDesign.MiddleArbRoute
-import StrongKDesign.Witness.Const
+import Designs.Strong.Additive.HigherMoments.Criteria.Constants
+import Designs.Model.MiddleWinStatement
+import Designs.Strong.Additive.HigherMoments.Criteria.RouteConstants
+import Designs.Strong.Additive.HigherMoments.Criteria.WitnessLength
 import Misc.Designs.StrongKDesign.LadderStatement
 import Misc.Designs.StrongKDesign.MiddleArbRouteStatement
 import Misc.Designs.StrongKDesign.RandomEdge.Annealed.Const
@@ -11,7 +11,7 @@ import Misc.Designs.StrongKDesign.Middle.PathGap
 /-!
 # Constants of the middle theorem with pinched levels: comparison with the other counts
 
-The part of `Designs/Lift/StrongKDesign/MiddleArbPinchConst.lean` that the main line does not use.
+The part of `Designs/Strong/Additive/HigherMoments/Criteria/Constants.lean` that the main line does not use.
 
 ## Main results
 

@@ -1,5 +1,5 @@
 import Misc.Designs.Sharpenings.BlockFreePath
-import StrongDesign.ProofMeasurable
+import Designs.TwoCopies.MeasurableError.Proof
 import Misc.Designs.StrongDesign.Coins
 import Misc.Designs.StrongDesign.DepthStatement
 import Misc.Designs.StrongDesign.StrongAssembly
@@ -23,8 +23,8 @@ formed by `τ(1)` consecutive gates, and mixed pairs use the block-free theorem 
 * `blockFreeTheorem : BlockFreeTheorem`, `strongDesignBlockFree : StrongDesignBlockFree`,
   `strongDesignBlockFreeMeas : StrongDesignBlockFreeMeas`.
 
-These sharpen the main-line theorem `StrongDesign.wallBlocks` (`StrongDesign/Core/BlockProof.lean`): no blocks are
-chosen in advance.
+These sharpen the main-line theorem `StrongDesign.wallBlocks`
+(`Designs/TwoCopies/ConflictCounts/BlockCriterionProof.lean`): no blocks are chosen in advance.
 -/
 
 open Finset StrongDesign.Coins StrongDesign.Thm3b

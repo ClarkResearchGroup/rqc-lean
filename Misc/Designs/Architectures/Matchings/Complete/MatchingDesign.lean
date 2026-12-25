@@ -1,11 +1,11 @@
-import Architectures.Matchings.Complete.MatchingDesign
+import Designs.Strong.Additive.HigherMoments.Matchings.Design
 import Misc.Designs.StrongKDesign.Matching.HeadlineStatement
 
 /-!
 # Strong `k`-designs from independent random matchings, constant depending on `k`
 
 * `matchingDesignGap : MatchingDesignGap`, from `matchingDesign`
-  (`Architectures/Matchings/Complete/MatchingDesign.lean`).
+  (`Designs/Strong/Additive/HigherMoments/Matchings/Design.lean`).
 -/
 
 open Matrix MeasureTheory

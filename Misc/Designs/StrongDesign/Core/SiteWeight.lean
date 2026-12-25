@@ -1,6 +1,6 @@
-import StrongDesign.Core.OperatorInfluence
-import StrongDesign.Core.MixedLower
-import StrongDesign.LightconeStatement
+import Designs.TwoCopies.Criteria.OperatorInfluence
+import Designs.TwoCopies.Criteria.MixedLower
+import Designs.Model.TwoQueries.LightConeStatement
 
 /-!
 # The weight of an operator on single sites

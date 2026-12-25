@@ -1,13 +1,13 @@
-import StrongDesign.RandomEdge.Hit
+import Designs.TwoCopies.Criteria.HittingRate
 import Misc.Designs.StrongDesign.RandomEdge.HitStatement
-import StrongDesign.RandomEdge.Restart
+import Designs.TwoCopies.Criteria.RandomEdgePowers
 import Misc.Designs.StrongDesign.RandomEdge.AnnealedLyap
 import Misc.Designs.StrongDesign.RandomEdge.Restart
 
 /-!
 # Strong 2-designs from a hitting time (part not on the main line)
 
-Split off from `Designs/K2/StrongDesign/RandomEdge/Hit.lean`, which keeps what the main line uses.
+Split off from `Designs/TwoCopies/Criteria/HittingRate.lean`, which keeps what the main line uses.
 
 Write `D_t` for the annealed voter `annVoter q w`, `p = coefP q = q²/(q² + 1)`. Suppose `P[x ∈ D_τ | D_0 = {y}] ≥ c`
 for all sites `x ≠ y`. Then the chain is absorbed with high probability after `O(τ log(n/ε)/c)` steps:

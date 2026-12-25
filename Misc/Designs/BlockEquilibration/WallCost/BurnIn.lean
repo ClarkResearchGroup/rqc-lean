@@ -2,12 +2,12 @@ import Misc.Designs.BlockEquilibration.WallCost.Moment
 import Misc.Designs.BlockEquilibration.WallCost.Union
 import Misc.Designs.BlockEquilibration.WallCost.Layers
 import Misc.Designs.BlockEquilibration.WallCost.Hypercube
-import BlockEquilibration.Main
+import Designs.TwoCopies.ConnectedBlocks.Equilibration
 
 /-!
 # Burn-in, then walls (Corollary 5.1, Corollary 5.4) and Proposition 7
 
-Proofs of the statements of `BlockEquilibration/WallCostStatement.lean` for sections 6 and 8 of
+Proofs of the statements of `Misc/Designs/BlockEquilibration/WallCostStatement.lean` for sections 6 and 8 of
 `note/wall_cost.md`:
 
 * `burnIn` (`BurnIn`, Corollary 5.1): `advValue (L W)` is `advValue` of `L` against the terminal function

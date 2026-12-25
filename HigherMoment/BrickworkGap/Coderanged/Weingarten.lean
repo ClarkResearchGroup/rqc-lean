@@ -1,5 +1,5 @@
 import BrickworkGap.Coderanged.Statement
-import RqcLean.Matrix.Penrose
+import RqcLean.Matrix.Positive.PseudoInverse
 
 /-!
 # The Weingarten matrix: existence, uniqueness, and the invertible case
@@ -8,7 +8,7 @@ Statement.lean characterizes the (pseudo-normalized) Weingarten matrix as the Mo
 pseudo-inverse of the Gram matrix `gram1 q t`, via the four Penrose equations (`IsWeingarten`).
 This file proves that such a matrix exists and is unique (`weingartenExistsUnique`), and that it is
 the ordinary inverse when the Gram matrix is invertible (`isWeingarten_iff_of_isUnit`,
-`isWeingarten_inv`), from the general pseudo-inverse facts of the core (`RqcLean/Matrix/Penrose.lean`:
+`isWeingarten_inv`), from the general pseudo-inverse facts of the core (`RqcLean/Matrix/Positive/PseudoInverse.lean`:
 `Rqc.penrose_unique`, `Rqc.penrose_exists_of_isHermitian`, `Rqc.isPenroseInverse_inv`). These serve the hypotheses `IsWeingarten` of Lemma 59, Theorem 34 and
 Corollary 33, and `WeingartenInv`.
 -/

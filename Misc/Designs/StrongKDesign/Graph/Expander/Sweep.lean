@@ -1,6 +1,6 @@
-import StrongKDesign.Graph.Expander.Coloring
+import Designs.Graphs.EdgeColouring
 import Misc.Designs.StrongKDesign.Graph.Expander.WallMatching
-import StrongKDesign.Rows.Statement
+import Designs.Graphs.StaircaseStatement
 import Misc.Designs.StrongKDesign.Graph.Expander.Coloring
 import Misc.Designs.StrongKDesign.Rows.Statement
 

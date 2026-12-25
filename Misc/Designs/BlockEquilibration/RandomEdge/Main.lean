@@ -1,5 +1,5 @@
 import Misc.Designs.BlockEquilibration.RandomEdge.Algebra
-import BlockEquilibration.RandomEdge.GateSplit
+import Designs.Weak.Relative.SecondMoments.SignChain.GateSplit
 import Misc.Designs.BlockEquilibration.RandomEdge.Labels
 import Misc.Designs.BlockEquilibration.RandomEdgeStatement
 
@@ -7,7 +7,8 @@ import Misc.Designs.BlockEquilibration.RandomEdgeStatement
 # Theorem R: relative error of the i.i.d.-edge sign chain
 
 Proof of `TheoremR` (`Misc/Designs/BlockEquilibration/RandomEdgeStatement.lean`) following
-`BlockEquilibration/note/weak_random_edges.md`. The depth forms are in `Misc/Designs/BlockEquilibration/RandomEdge/Depth.lean`.
+`Designs/TwoCopies/ConnectedBlocks/note/weak_random_edges.md`. The depth forms are in
+`Misc/Designs/BlockEquilibration/RandomEdge/Depth.lean`.
 
 The note runs a tilted Markov chain `Q` on signed partitions. Here the same argument is an
 induction on `T` over all signed labellings `X` at once, applying the one-gate identity to the

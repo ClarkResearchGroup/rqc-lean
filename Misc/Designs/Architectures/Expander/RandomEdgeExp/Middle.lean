@@ -11,8 +11,8 @@ Gates are Haar on `U(q²)` on an ordered edge of a connected graph `G` of maxima
 `h`, drawn uniformly (`reW G`). After a seed of `a` gates whose `(1,1)` parallel error is at most `sleEta`, a
 further `b ≥ reNstar` gates give the forward middle bound `AFwdLe` at accuracy `θ`.
 
-The parts are assembled by `aFwdLe_iidLawW_of_levels` (`RandomEdgeExp/SectorsW.lean`) with `N₀ = reNQ` and
-level rate `reAlvl`:
+The parts are assembled by `aFwdLe_iidLawW_of_levels` (`Misc/Designs/StrongKDesign/RandomEdge/Exp/SectorsW.lean`) with
+`N₀ = reNQ` and level rate `reAlvl`:
 
 * ordinary sectors: `secLeW_ordinary_reW` with `A = max reAQ reAord`;
 * `Q` sectors (Theorem B_RE): `qsecLeW_RE`, seed accuracy `sleEta ≤ sleEtaM`;

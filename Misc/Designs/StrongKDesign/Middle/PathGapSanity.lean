@@ -1,5 +1,5 @@
 import Misc.Designs.StrongKDesign.Middle.PathGap
-import StrongKDesign.Middle.PathGapSanity
+import Designs.KCopies.Step2GatesToRegion.PathGapBasic
 
 /-!
 # Elementary facts on the path gap `pathGap q k`

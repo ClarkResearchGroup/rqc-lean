@@ -8,7 +8,7 @@ import Misc.Designs.StrongDesign.Theorem3bTail
 /-!
 # Theorems 3b and 3b': absorption from boundary matchings
 
-Note `StrongDesign/note/depth_proofs.md`, Section 4. The proof runs the voter model with conflict-indexed coins
+Note `Designs/TwoCopies/note/depth_proofs.md`, Section 4. The proof runs the voter model with conflict-indexed coins
 (Lemma I, `Theorem3bRun`), shows that on the event `Good` every run is absorbed (`Theorem3bPath`, with the band count of
 `Theorem3bBands`) and bounds `Pr[not Good]` by the union bound and the exponential Markov inequality
 (`Theorem3bTail`).

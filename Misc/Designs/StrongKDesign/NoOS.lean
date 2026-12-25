@@ -1,5 +1,5 @@
 import Misc.Designs.StrongKDesign.Sandwich.Assembly3
-import StrongKDesign.ArbProof
+import Designs.Model.Windows
 import Misc.Designs.StrongKDesign.ArbProof
 import Misc.Designs.StrongKDesign.ArbStatement
 import Misc.Designs.StrongKDesign.Interval
@@ -9,12 +9,12 @@ import Misc.Designs.StrongKDesign.Recursion
 /-!
 # The strong `k`-design theorems without the one-sided sandwich hypothesis
 
-`OneSidedSandwich n q j` holds for all `n, q, j` (`oneSidedSandwich`, `StrongKDesign/Sandwich/Assembly3.lean`). This
-file restates every theorem of `Interval.lean` and `ArbProof.lean` that takes the hypothesis
-`hOS : ∀ j, 3 ≤ j → j ≤ k → OneSidedSandwich n q j` with that hypothesis discharged by
-`fun j _ _ => oneSidedSandwich n q j`. The statements are otherwise unchanged. The Statement Props `ArbBlocksK`,
-`ArbWindowsK` do not take `OneSidedSandwich` as a hypothesis; they are proved here (`arbBlocksK`, `arbWindowsK`). The
-brickwork theorems are restated in the same way in `Architectures/Brickwork/NoOS.lean`.
+`OneSidedSandwich n q j` holds for all `n, q, j` (`oneSidedSandwich`,
+`Misc/Designs/StrongKDesign/Sandwich/Assembly3.lean`). This file restates every theorem of `Interval.lean` and
+`ArbProof.lean` that takes the hypothesis `hOS : ∀ j, 3 ≤ j → j ≤ k → OneSidedSandwich n q j` with that hypothesis
+discharged by `fun j _ _ => oneSidedSandwich n q j`. The statements are otherwise unchanged. The Statement Props
+`ArbBlocksK`, `ArbWindowsK` do not take `OneSidedSandwich` as a hypothesis; they are proved here (`arbBlocksK`,
+`arbWindowsK`). The brickwork theorems are restated in the same way in `Misc/Designs/Architectures/Brickwork/NoOS.lean`.
 
 ## Main results
 

@@ -4,7 +4,7 @@ import Mathlib
 # Gamma-function identities, arcsine moments and the A-symbol (note §6.1, §5.5): statements
 
 Note: `NewEigenvalues/note/main.tex`, §6.1 (layer A) and the corner mass `m(p)` of §5.5. This file
-imports only Mathlib and is the audit surface. Proofs are in `NewEigenvalues/Gamma/Proof.lean`.
+imports only Mathlib and is the audit surface. Proofs are in `Misc/NewEigenvalues/Gamma/Proof.lean`.
 
 ## Main definitions
 

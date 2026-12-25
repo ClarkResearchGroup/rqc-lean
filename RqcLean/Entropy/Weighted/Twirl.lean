@@ -1,5 +1,5 @@
 import RqcLean.Entropy.Weighted.Hellinger
-import RqcLean.Matrix.Factorization
+import RqcLean.Matrix.Positive.Factorization
 
 /-!
 # Twirling the first argument of a weighted divergence

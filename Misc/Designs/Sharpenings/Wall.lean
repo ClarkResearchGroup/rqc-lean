@@ -1,5 +1,5 @@
 import Misc.Designs.Sharpenings.WallStatement
-import StrongDesign.ProofMeasurable
+import Designs.TwoCopies.MeasurableError.Proof
 import Misc.Designs.StrongDesign.WallProof
 import Misc.Designs.StrongDesign.StrongAssembly
 import Misc.Designs.StrongDesign.WindowLists
@@ -7,11 +7,11 @@ import Misc.Designs.StrongDesign.WindowLists
 /-!
 # The wall profile: proofs
 
-Sharpens the main-line theorem `StrongDesign.wallBlocks` (`StrongDesign/Core/BlockProof.lean`) for schedules whose
-blocks are windows: Theorem 3b with the wall profile as an invariant of the architecture. With `g = wallProfile n Bw`
-and `f = 2 g`, every block `Bw k` satisfies `ConfBound n f` (`WallProof`): a path through a block from `A` makes at
-least `g(min(|A|, n − |A|))` conflicts, by definition of the profile. Corollary 3b with `ConfBound` then gives the
-result with `54 Σ_f = 27 · wallTime`.
+Sharpens the main-line theorem `StrongDesign.wallBlocks` (`Designs/TwoCopies/ConflictCounts/BlockCriterionProof.lean`)
+for schedules whose blocks are windows: Theorem 3b with the wall profile as an invariant of the architecture. With
+`g = wallProfile n Bw` and `f = 2 g`, every block `Bw k` satisfies `ConfBound n f` (`WallProof`): a path through a block
+from `A` makes at least `g(min(|A|, n − |A|))` conflicts, by definition of the profile. Corollary 3b with `ConfBound`
+then gives the result with `54 Σ_f = 27 · wallTime`.
 
 ## Main results
 

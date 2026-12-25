@@ -1,12 +1,13 @@
-import StrongKDesign.RandomEdge.Window.MapErr
-import StrongKDesign.RandomEdge.Window.Defs
+import Designs.Strong.Additive.HigherMoments.RandomEdges.Step8PairsBack.MixtureError
+import Designs.Strong.Additive.HigherMoments.RandomEdges.Step8PairsBack.Mixtures
 import RqcLean.Entropy.DPI
 import Misc.Designs.StrongKDesign.RandomEdge.Window.Defs
 
 /-!
 # Error calculus for mixtures of circuits (row X1) (part not on the main line)
 
-Split off from `Designs/Lift/StrongKDesign/RandomEdge/Window/MapErr.lean`, which keeps what the main line uses.
+Split off from `Designs/Strong/Additive/HigherMoments/RandomEdges/Step8PairsBack/MixtureError.lean`, which keeps what
+the main line uses.
 
 ## Main results
 

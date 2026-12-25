@@ -1,4 +1,4 @@
-import RqcLean.Matrix.Cholesky
+import RqcLean.Matrix.Pivots.Cholesky
 import RqcLean.Spectral.Psi
 import RqcLean.Probability.Integrable
 import Mathlib.LinearAlgebra.Matrix.SchurComplement
@@ -11,7 +11,7 @@ import RqcLean.Spectral.Alternant
 
 The identity `ψ_α = E[π₁^{s₁} ψ^{(d−1)}(N)]`; the matrix part (the Schur
 complement `schurC`, `posDef_schurC`, `pivots_succ`, `schurC_inv`, the block-diagonal unitary `embedU` and
-`schurC_cj_embedU`) is in `RqcLean.Matrix.Cholesky` (namespace `Rqc.HC`).
+`schurC_cj_embedU`) is in `RqcLean.Matrix.Pivots.Cholesky` (namespace `Rqc.HC`).
 
 * `psi_peel`: `ψ_α(X) = E_V[ π₀(VXV†)^{α₀−δ₀} · ψ_{α∘succ}(schurC(VXV†)) ]`.
 -/

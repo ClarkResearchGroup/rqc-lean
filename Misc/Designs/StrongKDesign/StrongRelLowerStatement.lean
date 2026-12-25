@@ -1,19 +1,19 @@
-import StrongKDesign.RandomSchedule.LawStatement
-import StrongKDesign.RelErrorStatement
-import StrongDesign.CoreStatement
-import StrongDesign.LightconeStatement
+import Designs.Model.RandomScheduleStatement
+import Designs.Model.RelativeErrorStatement
+import Designs.Model.TwoQueries.CriteriaStatement
+import Designs.Model.TwoQueries.LightConeStatement
 
 /-!
 # Strong relative error needs linear depth: statements
 
 This file imports only Mathlib (through the Statement files it imports). The proofs are in `StrongRelLower.lean`. For
-large `n` the bound has a better constant than `mixedRandomBound` (`LowerBounds/RelativeMixed/Statement.lean`), which
-holds for circuits without layers as well.
+large `n` the bound has a better constant than `mixedRandomBound` (`Designs/LowerBounds/RelativeMixed/Statement.lean`),
+which holds for circuits without layers as well.
 
 The ensemble is a random circuit of two-site Haar gates with law `randLaw q X`. The schedule `X` is random
 (`RandomSchedule`), and every schedule of the sample space consists of `T` layers of disjoint gates (`IsLayered`). The
 geometry is arbitrary, and the layers may be correlated. Relative error is two-sided (`StrongRelLe`,
-`StrongKDesign/RelErrorStatement.lean`).
+`Designs/Model/RelativeErrorStatement.lean`).
 
 The bound already holds in the sector `p = p' = 1`, so it applies to every order `k ≥ 2`. Start from a traceless
 operator on one site. After `T` layers at least the fraction `(2 / (q² + 1))^T` of its weight is still on single sites.

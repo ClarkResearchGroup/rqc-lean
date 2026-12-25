@@ -1,5 +1,5 @@
 import ExactEntropy.LogFree.StepM2
-import RqcLean.Matrix.Frobenius
+import RqcLean.Matrix.HilbertSchmidt.Norm
 import ExactEntropy.Tools.SqrtResolvent
 import RqcLean.Spectral.PowerSums
 

@@ -1,5 +1,5 @@
 import RqcLean.Channel.Index
-import RqcLean.Matrix.Klein
+import RqcLean.Entropy.Klein
 import Mathlib.LinearAlgebra.Lagrange
 
 /-!

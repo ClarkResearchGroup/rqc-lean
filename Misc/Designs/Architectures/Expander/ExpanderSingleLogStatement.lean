@@ -1,4 +1,4 @@
-import StrongKDesign.Graph.ExpanderSingleLogStatement
+import Designs.Model.GraphWindowStatement
 import Misc.Designs.StrongKDesign.Graph.ExpanderSingleLogStatement
 import Misc.Designs.StrongKDesign.Rows.Statement
 import Misc.Designs.StrongKDesign.LadderStatement
@@ -10,7 +10,7 @@ import Misc.Designs.StrongKDesign.Middle.PathGap
 Notes: `Notes/wip/witness/single_log_expander.md` (with its referee report and `errata.md`), `mixed_constant.md`
 (Theorem M and its lemmas) and `expander_theorem.md` (Theorem B); the Lean form of the argument is section 2 of
 `Notes/wip/witness/expander_blueprint.md`. Graph windows `GraphWin` are defined in
-`Designs/Lift/StrongKDesign/Graph/ExpanderSingleLogStatement.lean`, the `sle*` constants in
+`Designs/Model/GraphWindowStatement.lean`, the `sle*` constants in
 `Misc/Designs/StrongKDesign/Graph/ExpanderSingleLogStatement.lean`. The proofs are in
 `Misc/Designs/Architectures/Expander/ExpanderSingleLogFree.lean`.
 

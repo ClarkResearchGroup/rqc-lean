@@ -6,9 +6,9 @@ import Misc.Designs.StrongKDesign.LadderStatement
 
 Note: "Strong unitary designs on expanders and the complete graph" (4 Dec 2026), Theorem 1.1 for `k ≥ 3` on `K_n`;
 plan `Notes/plans/EXPANDER_LOGDEPTH_PLAN.md`. This file imports only Mathlib (through the Statement file
-`Architectures/Expander/ExpanderLogStatement.lean`, which defines the matching layers `IsMatchingLayer` and the
-constants `elV`, `elEll`, `elSweeps`, and those it imports). The proof is in
-`Architectures/CompleteGraph/CompleteLogProof.lean`.
+`Misc/Designs/Architectures/Expander/ExpanderLogStatement.lean`, which defines the matching layers `IsMatchingLayer` and
+the constants `elV`, `elEll`, `elSweeps`, and those it imports). The proof is in
+`Misc/Designs/Architectures/CompleteGraph/CompleteLogProof.lean`.
 
 ## Constants
 

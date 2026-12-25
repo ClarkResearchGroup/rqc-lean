@@ -8,7 +8,7 @@ import BrickworkGap.Coderanged.Product
 /-!
 # Proposition ev: the evaluation picture (note §5, L295–302)
 
-Proofs for `BrauerLevels/SmallQ/Statement.lean`; line numbers refer to `BrauerLevels/note/main.tex`.
+Proofs for `Misc/BrauerLevels/SmallQ/Statement.lean`; line numbers refer to `BrauerLevels/note/main.tex`.
 Valid for every integer `q : Fin N → ℕ` (no assumption `q < t`).
 
 Main results:

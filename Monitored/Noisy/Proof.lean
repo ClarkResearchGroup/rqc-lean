@@ -28,6 +28,6 @@ The statements are in `Noisy/Statement.lean` (self-contained; imports only
   `NoisyStatement.corollaryN' : CorollaryN'` (`Noisy/ChainNonzeroProof.lean`): `P(X_t = 0) = 0`, hence N(2) and the
   corollary for the plain events (no restriction to `{tr X_t > 0}`).
 
-The single-Kraus-operator corollary `NoisyStatement.Ex_trace_sq_of_P` of Theorem P (`Noisy/SingleKrausProof.lean`) is
-not imported here.
+The single-Kraus-operator corollary `NoisyStatement.Ex_trace_sq_of_P` of Theorem P (`Misc/Noisy/SingleKrausProof.lean`)
+is not imported here.
 -/

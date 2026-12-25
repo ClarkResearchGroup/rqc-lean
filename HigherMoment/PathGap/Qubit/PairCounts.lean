@@ -1,5 +1,5 @@
 import PathGap.Qubit.PairRelations
-import RqcLean.Matrix.QuadFormCert
+import RqcLean.Matrix.Positive.IntegerCertificate
 
 /-!
 # Counting pairs of labels site by site

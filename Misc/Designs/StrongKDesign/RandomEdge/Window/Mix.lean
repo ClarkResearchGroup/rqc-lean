@@ -1,15 +1,15 @@
-import StrongKDesign.RandomEdge.Window.GateMix
+import Designs.Strong.Additive.HigherMoments.RandomEdges.Step8PairsBack.MixtureInvariance
 import Misc.Designs.StrongKDesign.RandomEdge.Window.Static
 import Misc.Designs.StrongKDesign.RandomEdge.Window.Bell
 import Misc.Designs.StrongKDesign.RandomEdge.Window.Defs
 import Misc.Designs.StrongKDesign.RandomEdge.Window.GateMix
-import StrongKDesign.Middle.Lemma52
+import Designs.KCopies.Step4PairsAreRare.TwoDesign
 
 /-!
 # Entropy decay over blocks and decay of the pair weights (rows X4, (2a))
 
-Notation of `StrongKDesign/RandomEdge/Window/Defs.lean`; `Φ = winAvg w`, `w = (1 − b) v + b u`, `P = winP A`,
-`U = winAvg u`, `x(σ) = D(σ‖Eσ)` (`winX`).
+Notation of `Designs/Strong/Additive/HigherMoments/RandomEdges/Step8PairsBack/Mixtures.lean`; `Φ = winAvg w`,
+`w = (1 − b) v + b u`, `P = winP A`, `U = winAvg u`, `x(σ) = D(σ‖Eσ)` (`winX`).
 
 ## Main results
 
@@ -24,7 +24,7 @@ Notation of `StrongKDesign/RandomEdge/Window/Defs.lean`; `Φ = winAvg w`, `w = (
   `(2 t + q²/q^(2m))/(q² + 1)`.
 
 The mass of the blocks "quiet, exactly one crossing gate" is in `win_oneCross_split` and `win_seed_eq`
-(`StrongKDesign/RandomEdge/Window/GateMix.lean`).
+(`Designs/Strong/Additive/HigherMoments/RandomEdges/Step8PairsBack/MixtureInvariance.lean`).
 -/
 
 open Matrix

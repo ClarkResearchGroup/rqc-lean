@@ -12,7 +12,7 @@ import Misc.Designs.StrongKDesign.Middle.PathGapSanity
 `pathGap_pos`: `0 < pathGap q k` for every local dimension `q ≥ 2` and every order `k ≥ 1`. The theorems
 of `Misc/` whose constants are written in terms of `pathGap q k` use it. The proof gives existence of a positive constant
 and no useful numerical value. The main line uses the value `(q − 1)² / (q² + 1)` instead (`pathGapGe_value`,
-`StrongKDesign/Middle/PathGapValue.lean`), whose proof is independent of this one.
+`Designs/KCopies/Step2GatesToRegion/PathGapValue.lean`), whose proof is independent of this one.
 
 ## Main statements
 

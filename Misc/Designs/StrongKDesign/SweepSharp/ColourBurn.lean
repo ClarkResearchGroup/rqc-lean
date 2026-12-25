@@ -1,12 +1,12 @@
-import StrongKDesign.SweepSharp.ColourBurn
-import StrongKDesign.Middle.SweepQSector
-import StrongKDesign.SweepSharp.ColourLemma
+import Designs.Strong.Additive.HigherMoments.Sweeps.ColouringBurnIn
+import Designs.KCopies.Step4PairsAreRare.AfterLaterGates
+import Designs.Strong.Additive.HigherMoments.Sweeps.Colouring
 import Misc.Designs.StrongKDesign.SweepSharp.ColourLemma
 
 /-!
 # Burn-in: from a seed of constant accuracy to capped Bell weights: superseded part
 
-The part of `Designs/Lift/StrongKDesign/SweepSharp/ColourBurn.lean` that the main line does not use.
+The part of `Designs/Strong/Additive/HigherMoments/Sweeps/ColouringBurnIn.lean` that the main line does not use.
 
 ## Main declarations
 

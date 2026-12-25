@@ -1,7 +1,7 @@
 import ExactEntropy.Variance.UpperGrad
 import RqcLean.Probability.Integrable
 import RqcLean.Channel.HaarStep
-import RqcLean.Matrix.Klein
+import RqcLean.Entropy.Klein
 import RqcLean.Haar.Poincare.Defs
 
 /-!

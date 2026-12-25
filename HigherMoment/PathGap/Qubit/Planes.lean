@@ -1,5 +1,5 @@
-import RqcLean.Matrix.PauliLabel
-import RqcLean.Matrix.HSProjection
+import RqcLean.Pauli.Labels
+import RqcLean.Matrix.HilbertSchmidt.Projection
 
 /-!
 # Nondegenerate planes of `𝔽₂⁶` and the three-site Clifford angle

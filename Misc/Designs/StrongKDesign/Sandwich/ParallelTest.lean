@@ -1,12 +1,12 @@
 import Misc.AdaptiveTests.EffectFactor
-import StrongKDesign.Mono
+import Designs.Model.Compose
 import Misc.Designs.StrongKDesign.Sandwich.Link
 
 /-!
 # An invariant normalization gives a parallel test (Eisert notes, Lemma 3.3)
 
 Eisert notes (`Notes/strong_designs_lattice_rewrite.pdf`), Lemma 3.3, stated in the parallel-test language of
-`StrongKDesign/Defs.lean`. Write `R = R_{p,p'}` (`parRep p p'`, on `PReg n q p p'`) and
+`Designs/Model/ErrorStatement.lean`. Write `R = R_{p,p'}` (`parRep p p'`, on `PReg n q p p'`) and
 `J_μ = E_μ |R(U)⟩⟩⟨⟨R(U)|` (`vecProj`, `Misc/AdaptiveTests/Link.lean`). Let `H ⪰ 0` commute with every
 `R(U) ⊗ 1` (`U` unitary) and satisfy `⟨⟨I|H|I⟩⟩ = 1`. Then every effect `0 ⪯ T₀ ⪯ H` obeys
 

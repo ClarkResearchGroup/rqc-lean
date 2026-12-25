@@ -1,6 +1,6 @@
 import PathGap.Spectral
 import PathGap.SmallOrder.Multiplicity
-import RqcLean.Matrix.LinearMapTrace
+import RqcLean.Matrix.Eigenvalues.LinearMapTrace
 
 /-!
 # The trace criterion for the three-site bound

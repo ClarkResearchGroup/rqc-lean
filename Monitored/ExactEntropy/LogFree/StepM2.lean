@@ -4,10 +4,10 @@ import ExactEntropy.Variance.LogSqBound
 import RqcLean.Analysis.Gronwall
 import RqcLean.Haar.Twirl2Real
 import ExactEntropy.Tools.IncrementTraces
-import RqcLean.Matrix.Frobenius
+import RqcLean.Matrix.HilbertSchmidt.Norm
 import RqcLean.Matrix.Basic
 import ExactEntropy.Tools.SqrtResolvent
-import RqcLean.Matrix.UnitaryInvariant
+import RqcLean.Matrix.Eigenvalues.UnitaryInvariant
 import RqcLean.Spectral.PowerSums
 
 /-!

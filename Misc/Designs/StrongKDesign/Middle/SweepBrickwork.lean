@@ -1,15 +1,15 @@
-import StrongKDesign.Middle.SweepBrickwork
+import Designs.KCopies.Averages.GateRules
 import RqcLean.Channel.TwirlCommute
-import StrongKDesign.Tools.SweepProductionJS
-import StrongKDesign.Middle.LawCE
-import StrongKDesign.Brickwork.Middle.Snake
+import Designs.KCopies.Step1EntropyGrows.Production
+import Designs.KCopies.Averages.Circuit
+import Designs.Graphs.Tiles
 import Misc.Designs.StrongKDesign.Brickwork.Middle.Snake
 import Misc.Designs.StrongKDesign.Tools.SweepProductionJS
 
 /-!
 # Entropy produced by a brickwork sweep (Eisert Lemma 4.2 on brickwork, Jensen–Shannon route): superseded part
 
-The part of `Designs/Lift/StrongKDesign/Middle/SweepBrickwork.lean` that the main line does not use.
+The part of `Designs/KCopies/Averages/GateRules.lean` that the main line does not use.
 
 ## Main declarations
 

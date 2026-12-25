@@ -1,8 +1,8 @@
 import Noisy.ChainNonzeroProof
 import Noisy.TheoremA.Statement
 import RqcLean.Analysis.Moments
-import RqcLean.Matrix.Loewner
-import RqcLean.Matrix.TracePower
+import RqcLean.Matrix.Positive.Loewner
+import RqcLean.Matrix.Eigenvalues.TracePower
 
 /-!
 # Noisy/TheoremA/ChainMarkov: path-space plumbing for the effect chain

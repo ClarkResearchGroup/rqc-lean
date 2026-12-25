@@ -6,8 +6,8 @@ import EntropyRates.Tools.DiagMomentClosedForms
 import ExactEntropy.OneStep.Rel
 import RqcLean.Analysis.LogTaylor
 import RqcLean.Analysis.Monotone
-import RqcLean.Matrix.Cholesky
-import RqcLean.Matrix.Pivot
+import RqcLean.Matrix.Pivots.Cholesky
+import RqcLean.Matrix.Pivots.SchurPivot
 import RqcLean.Spectral.Alternant
 import RqcLean.Spectral.PowerSums
 import RqcLean.Spectral.Psi

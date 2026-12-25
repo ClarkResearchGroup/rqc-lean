@@ -7,8 +7,8 @@ import Misc.Designs.StrongKDesign.Middle.PathGap
 # Strong `k`-designs from random edges of an expander under `SleLarge` (Theorem RE): statements
 
 Note: `Notes/wip/witness/random_edge_expander.md` (Theorem RE). This file imports only Mathlib (through the
-Statement file `StrongKDesign/RandomEdgeExpanderStatement.lean`, which holds the model and the shared constants, and
-those it imports). The proofs are in `Misc/Designs/StrongKDesign/RandomEdgeExpanderFree.lean`.
+Statement file `Misc/Designs/StrongKDesign/RandomEdgeExpanderStatement.lean`, which holds the model and the shared
+constants, and those it imports). The proofs are in `Misc/Designs/StrongKDesign/RandomEdgeExpanderFree.lean`.
 
 Theorem RE assumes the threshold `SleLarge` and uses the gate count
 **`reDepth = (k − 1) reT2(ε_L) + (k − 2) reNstar`**, `ε_L = min (kEpsTwo 136 ε k) (sleEta … θ)`, `θ = kTheta 136 ε k`.

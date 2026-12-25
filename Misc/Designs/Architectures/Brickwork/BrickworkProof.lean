@@ -1,19 +1,19 @@
 import Misc.Designs.StrongKDesign.Interval
 import Misc.Designs.StrongKDesign.LadderLemmas
 import Misc.Designs.Architectures.Brickwork.BrickworkStatement
-import Architectures.Brickwork.BrickworkK2
-import StrongKDesign.RandomSchedule.TwoQuery
+import Designs.Strong.Additive.SecondMoments.Sweeps.BrickworkErrorForm
+import Designs.Operational.TwoQuery
 import Misc.Designs.StrongKDesign.Hyp
 import Misc.Designs.StrongKDesign.Recursion
 
 /-!
 # Strong `k`-designs from `D`-dimensional brickwork: the block decomposition
 
-Brickwork of depth `T` is cut into the interval layout of `StrongKDesign/Interval.lean`. Under a periodic layer
-order (`IsBrickOrder`) every block that starts at a multiple of `2D` layers is again brickwork in the same order
+Brickwork of depth `T` is cut into the interval layout of `Misc/Designs/StrongKDesign/Interval.lean`. Under a periodic
+layer order (`IsBrickOrder`) every block that starts at a multiple of `2D` layers is again brickwork in the same order
 (`brickwork_add`, `brickwork_shift`), so all `L` blocks are `brickwork L D (2D s_L) σ` and all `M` blocks are
 `brickwork L D (2D s_M) σ`. The `L` blocks get `s_2 ≤ ε_L` and `m ≤ ε_L` from `brickworkDepth_k2`
-(`Architectures/Brickwork/BrickworkK2.lean`) and `mErrLe_of_sErrLe_two`,
+(`Designs/Strong/Additive/SecondMoments/Sweeps/BrickworkErrorForm.lean`) and `mErrLe_of_sErrLe_two`,
 and the pairs `L M`, `M L` get `a→_k ≤ θ` from the hypothesis `MiddleBrickwork`.
 
 ## Main definitions

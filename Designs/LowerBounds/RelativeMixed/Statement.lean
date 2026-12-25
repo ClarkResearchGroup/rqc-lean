@@ -1,20 +1,21 @@
-import StrongKDesign.RandomSchedule.LawStatement
-import StrongKDesign.RandomEdge.WeakStatement
-import StrongKDesign.RelErrorStatement
+import Designs.Model.RandomScheduleStatement
+import Designs.Model.RandomEdgeStatement
+import Designs.Model.RelativeErrorStatement
 
 /-!
 # Relative error with one forward and one conjugate query forces order `n` gates across every cut: statements
 
 This file imports only Mathlib (through the Statement files it imports) and is part of the audit surface. The proofs
-are in `LowerBounds/RelativeMixed/Proof.lean`.
+are in `Proof.lean`.
 
 ## The hypothesis
 
-`R(U) = U ⊗ Ū` (`parRep 1 1 U`, `StrongKDesign/Defs.lean`) is one copy of `U` and one copy of its entrywise complex
-conjugate. The only hypothesis of the results is `SecRelUpper μ 1 1 C` (`StrongKDesign/RelErrorStatement.lean`): for the
-ensemble `μ` the channel `Y ↦ 𝔼_μ R(U) Y R(U)ᴴ` is at most `C` times that of Haar in the completely positive order.
-This is one half (the upper bound) of relative error `C − 1` in the sector with one copy of `U` and one of `Ū`. Strong
-relative error `ε` of order `k ≥ 2` (`StrongRelLe μ k ε`) implies it with `C = 1 + ε`.
+`R(U) = U ⊗ Ū` (`parRep 1 1 U`, `Designs/Model/ErrorStatement.lean`) is one copy of `U` and one copy of its entrywise
+complex
+conjugate. The only hypothesis of the results is `SecRelUpper μ 1 1 C` (`Designs/Model/RelativeErrorStatement.lean`):
+for the ensemble `μ` the channel `Y ↦ 𝔼_μ R(U) Y R(U)ᴴ` is at most `C` times that of Haar in the completely positive
+order. This is one half (the upper bound) of relative error `C − 1` in the sector with one copy of `U` and one of `Ū`.
+Strong relative error `ε` of order `k ≥ 2` (`StrongRelLe μ k ε`) implies it with `C = 1 + ε`.
 
 ## Notation
 

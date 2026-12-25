@@ -1,8 +1,8 @@
 import Misc.Designs.StrongKDesign.Graph.Cells.Defs
 import Misc.RqcLean.Graph.ClusterWalk
 import Misc.Designs.StrongKDesign.Graph.Cells.PairWeightGen
-import StrongKDesign.Graph.ExpanderSingleLogStatement
-import StrongKDesign.Middle.Lemma52
+import Designs.Model.GraphWindowStatement
+import Designs.KCopies.Step4PairsAreRare.TwoDesign
 import Misc.Designs.StrongKDesign.Graph.ExpanderSingleLogStatement
 
 /-!

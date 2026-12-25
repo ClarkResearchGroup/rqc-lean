@@ -10,7 +10,7 @@ The projections onto the operators on `t` copies of `n` qubits that are fixed by
 
 For two neighbouring edges on the sites `i, i + 1, i + 2`, the bound `2 / 5` is
 `PathGap.Planes.norm_siteProj_comp_sub_le` for the group `threeGroup s`, which acts on the whole space of operators
-on `n` qubits. The bound for the layers follows with the path matrix of `RqcLean/Matrix/PathFamilies.lean`.
+on `n` qubits. The bound for the layers follows with the path matrix of `RqcLean/Matrix/Projections/EvenOddChain.lean`.
 
 ## Main results
 

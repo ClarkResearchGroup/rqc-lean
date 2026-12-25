@@ -1,13 +1,13 @@
-import StrongKDesign.LargeQStatement
+import Designs.Model.ChoiStatement
 
 /-!
 # Strong `k`-designs at large local dimension: statements
 
 Notes: `Notes/02_12_strong_designs_brickwork_arbitrary.tex` (TEX), Imported result 5 (large-`q` relative
 `t`-designs) and Theorem 11 (any architecture, any `k`, forward/transpose queries). The definitions of the errors and of
-the Choi matrices are in `Designs/Lift/StrongKDesign/LargeQStatement.lean`. The proofs are in
+the Choi matrices are in `Designs/Model/ChoiStatement.lean`. The proofs are in
 `Misc/Designs/StrongKDesign/LargeQArith.lean`, `Misc/Designs/StrongKDesign/LargeQProof.lean` and
-`Designs/Lift/StrongKDesign/LargeQAdaptive.lean`.
+`Designs/Model/ChoiAdaptive.lean`.
 
 ## The hypothesis
 

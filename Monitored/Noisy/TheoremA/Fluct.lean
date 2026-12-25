@@ -3,7 +3,7 @@ import Noisy.TheoremA.Normalise
 import Noisy.TheoremA.Rates
 import RqcLean.Analysis.Moments
 import RqcLean.Matrix.Basic
-import RqcLean.Matrix.Loewner
+import RqcLean.Matrix.Positive.Loewner
 
 /-!
 # Noisy/TheoremA/Fluct: Lemma 6 of `moment_theorem.tex` (one-step fluctuations)

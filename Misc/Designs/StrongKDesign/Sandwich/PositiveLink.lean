@@ -1,5 +1,5 @@
 import Misc.AdaptiveTests.CoStrategyConj
-import StrongKDesign.Mono
+import Designs.Model.Compose
 import Misc.Designs.StrongKDesign.Sandwich.Link
 
 /-!

@@ -1,13 +1,13 @@
-import StrongKDesign.WeakStatement
-import StrongKDesign.RandomEdge.WeakStatement
+import Designs.Model.WeakStatement
+import Designs.Model.RandomEdgeStatement
 import Misc.Designs.StrongKDesign.MiddleConstStatement
 import Misc.Designs.StrongKDesign.Middle.PathGap
 
 /-!
 # Weak additive-error `k`-designs from brickwork in depth `O(log(n/ε))`: statement
 
-This file imports only Mathlib (through `StrongKDesign/WeakStatement.lean`,
-`StrongKDesign/RandomEdge/WeakStatement.lean` and the Statement files they import). The proof is in
+This file imports only Mathlib (through `Designs/Model/WeakStatement.lean`,
+`Designs/Model/RandomEdgeStatement.lean` and the Statement files they import). The proof is in
 `Misc/Designs/Architectures/Brickwork/WeakLogProof.lean`. The `g`-sweep statement with one logarithm is `WeakGSweepLogGapR`
 (`Misc/Designs/StrongKDesign/WeakLogRouteStatement.lean`). `RelKDesignWeak` (`Misc/Designs/StrongKDesign/RelDesignStatement.lean`) has the
 same order in `n` and `ε` for every circuit, with a constant that does not depend on `D`; that constant is existential,
@@ -28,7 +28,7 @@ e^{33/32}` and the sweep constant `midPsweep D q k = 4 (5 + (104/5) k log q) (4D
 
 Since `w₀ log q ≤ max (5 log q) (log (896 k²) + log q)`, the rate is polynomial in `k`, `log q`, `D` and `1/Δ`. The
 statement needs no path-gap hypothesis, since `0 < pathGap q k` for `q ≥ 2`, `k ≥ 1` (`pathGap_pos`,
-`StrongKDesign/Middle/PathGapPos.lean`).
+`Misc/Designs/StrongKDesign/Middle/PathGapPos.lean`).
 
 ## Main definitions
 
@@ -48,7 +48,7 @@ open StrongDesign
 
 /-- Sweeps for weak `k`-designs from `D`-dimensional brickwork:
 `⌈(1 + randEdgeCpath · midPsweep) log(k L^D log q / ε²)⌉₊`, with `randEdgeCpath q k Δ`
-(`StrongKDesign/RandomEdge/WeakStatement.lean`) and `midPsweep D q k = 4 (5 + (104/5) k log q) (4D − 2)²`. -/
+(`Designs/Model/RandomEdgeStatement.lean`) and `midPsweep D q k = 4 (5 + (104/5) k log q) (4D − 2)²`. -/
 def weakLogNmid (L D q k : ℕ) (Δ ε : ℝ) : ℕ :=
   ⌈(1 + randEdgeCpath q k Δ * midPsweep D q k) * Real.log ((k : ℝ) * (L : ℝ) ^ D * Real.log q / ε ^ 2)⌉₊
 

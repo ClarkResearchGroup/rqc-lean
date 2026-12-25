@@ -2,7 +2,7 @@ import Misc.Designs.StrongKDesign.RandomEdge.Exp.Const
 import Misc.Designs.StrongKDesign.RandomEdge.Exp.Static
 import Misc.Designs.StrongKDesign.RandomEdge.Exp.WeightW
 import Misc.Designs.StrongKDesign.Witness.QSector
-import StrongKDesign.Middle.CellCoherence
+import Designs.Strong.Additive.HigherMoments.Criteria.CellCoherence
 import Misc.Designs.StrongKDesign.Graph.ExpanderSingleLogStatement
 
 /-!

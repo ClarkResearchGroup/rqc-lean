@@ -1,5 +1,5 @@
-import StrongKDesign.StrongRelAdaptive
-import StrongKDesign.StrongRelChannel
+import Designs.Strong.Relative.Adaptive
+import Designs.Strong.Relative.Contraction
 import Misc.Designs.StrongKDesign.StrongRelStatement
 
 /-!
@@ -9,7 +9,7 @@ import Misc.Designs.StrongKDesign.StrongRelStatement
   probability measure under a continuous map into matrices.
 * `strongRelProbLe_of_circuitAvgC`: the case of a fixed circuit.
 
-Superseded: `isStrongRelativeDesign_iff_strongRelLe` (`StrongKDesign/Operational/Relative.lean`) is the equivalence with
+Superseded: `isStrongRelativeDesign_iff_strongRelLe` (`Designs/Operational/Relative.lean`) is the equivalence with
 the operational definition `ApproxDesign.IsStrongRelativeDesign`.
 -/
 

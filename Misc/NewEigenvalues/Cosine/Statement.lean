@@ -5,7 +5,7 @@ import Mathlib
 
 Note: `NewEigenvalues/note/main.tex`, Lemmas 7.5, 7.6 (layer A) and Corollary 7.7 (layer B, modulo
 (I4)). This file imports only Mathlib and is the audit surface. Proofs are in
-`NewEigenvalues/Cosine/Proof.lean`.
+`Misc/NewEigenvalues/Cosine/Proof.lean`.
 
 ## Main definitions
 

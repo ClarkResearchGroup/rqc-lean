@@ -1,8 +1,8 @@
-import Architectures.RandomEdges.Depth
-import Architectures.RandomEdges.DepthStatement
+import Designs.Strong.Additive.HigherMoments.RandomEdges.GateCountTools
+import Designs.Strong.Additive.HigherMoments.RandomEdges.GateCountDefsStatement
 import Misc.Designs.StrongKDesign.Middle.PathGapPos
-import StrongKDesign.RandomEdge.MatchedLog.Main
-import StrongKDesign.RandomEdge.MatchedLog.SeedLower
+import Designs.Strong.Additive.HigherMoments.RandomEdges.NoGlobalPair
+import Designs.Strong.Additive.HigherMoments.RandomEdges.BoundedDegree
 import Misc.Designs.Architectures.RandomEdges.DepthStatement
 import Misc.Designs.StrongKDesign.RandomEdge.MatchedLog.Counts
 import Misc.Designs.StrongKDesign.RandomEdge.MatchedLog.ConstStatement
@@ -11,7 +11,7 @@ import Misc.Designs.StrongKDesign.RandomEdge.MatchedLog.Main
 /-!
 # Strong `k`-designs from random edges of a graph: gate counts, proofs: superseded part
 
-The part of `Designs/Architectures/RandomEdges/Depth.lean` that the main line does not use.
+The part of `Designs/Strong/Additive/HigherMoments/RandomEdges/GateCountTools.lean` that the main line does not use.
 
 ## Main declarations
 

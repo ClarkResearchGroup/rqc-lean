@@ -6,7 +6,7 @@ import Misc.NewEigenvalues.Kernel.Statement
 
 Note: `NewEigenvalues/note/main.tex`, Lemma 5.4 (K1, K2, K4). These are polynomial identities (the
 note checks them with sympy in generic symbols). This file imports only Mathlib and other Statement
-files and is the audit surface. Proofs are in `NewEigenvalues/Quartic/Proof.lean`.
+files and is the audit surface. Proofs are in `Misc/NewEigenvalues/Quartic/Proof.lean`.
 
 ## Conventions
 

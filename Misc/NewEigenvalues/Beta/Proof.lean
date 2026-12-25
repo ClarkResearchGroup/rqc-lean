@@ -4,7 +4,7 @@ import Misc.NewEigenvalues.Beta.Statement
 /-!
 # Beta moment and characteristic function of the `[t,t]` law: proofs
 
-Proves the statements of `NewEigenvalues/Beta/Statement.lean`:
+Proves the statements of `Misc/NewEigenvalues/Beta/Statement.lean`:
 
 * `betaMoment : BetaMoment`
 * `ballRadialLaw : BallRadialLaw`, `ballMoment : BallMoment`, `ballTotalMass : BallTotalMass`

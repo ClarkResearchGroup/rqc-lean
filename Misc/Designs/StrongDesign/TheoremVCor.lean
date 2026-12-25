@@ -1,14 +1,14 @@
-import StrongDesign.TheoremVCor
-import StrongDesign.TheoremV
-import StrongDesign.StrongAssembly
-import StrongDesign.BridgeBE
-import StrongDesign.WallBasic
+import Designs.TwoCopies.WeightFunction.WeightRandomBlocksUnit
+import Designs.TwoCopies.WeightFunction.WeightRandomBlocks
+import Designs.TwoCopies.ConflictCounts.WindowTools
+import Designs.TwoCopies.VoterReduction.ConnectedBlocksBridge
+import Designs.TwoCopies.ConflictCounts.WallCost
 import Misc.Designs.StrongDesign.TheoremVStatement
 
 /-!
 # Theorem V at `λ = 1`: random matchings (part not on the main line)
 
-Split off from `Designs/K2/StrongDesign/TheoremVCor.lean`, which keeps what the main line uses.
+Split off from `Designs/TwoCopies/WeightFunction/WeightRandomBlocksUnit.lean`, which keeps what the main line uses.
 
 ## Main results
 

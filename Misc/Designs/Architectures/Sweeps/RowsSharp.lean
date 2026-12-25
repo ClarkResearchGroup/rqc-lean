@@ -1,11 +1,12 @@
-import Architectures.Sweeps.RowsSharp
+import Designs.Strong.Additive.HigherMoments.Sweeps.Architectures
 import Misc.Designs.Architectures.Sweeps.RowsSharpStatement
 
 /-!
 # Table rows for one fixed sweep, one `k`
 
 `rowDiamFixedK`, `rowPathCycleFixedK`, `rowTreeFixedK`, `rowDaryTreeFixedK`, `rowExpanderFixedK`, `rowGridFixedK`, from
-the theorems without the suffix (`Architectures/Sweeps/RowsSharp.lean`) and `rowA k n ε ≤ rowK k · log (n/ε)`
+the theorems without the suffix (`Designs/Strong/Additive/HigherMoments/Sweeps/Architectures.lean`) and
+`rowA k n ε ≤ rowK k · log (n/ε)`
 (`rowA_le`).
 -/
 

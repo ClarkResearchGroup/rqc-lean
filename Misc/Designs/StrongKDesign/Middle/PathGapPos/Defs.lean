@@ -1,5 +1,5 @@
-import StrongKDesign.Middle.PathGapSanity
-import StrongKDesign.Middle.LawCERegion
+import Designs.KCopies.Step2GatesToRegion.PathGapBasic
+import Designs.KCopies.Averages.Region
 
 /-!
 # Region twirls on `r` copies of the path register

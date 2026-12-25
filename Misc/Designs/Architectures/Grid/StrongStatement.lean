@@ -1,4 +1,4 @@
-import StrongDesign.MeasurableStatement
+import Designs.TwoCopies.MeasurableError.Statement
 import Misc.Designs.Architectures.Grid.GridStatement
 
 /-!
@@ -11,9 +11,9 @@ This file imports only Mathlib (through Statement files of `StrongDesign` and
 
 * `StrongDesignGrid`: the hypotheses of `GridBrickwork` (`L × L` grid, `R ≥ 756 L + 97 log(L⁴/ε) + 510`) give
   advantage `≤ ε` for every two-query experiment, of any query types (the 2D-grid case of
-  `StrongDesign/StrongStatement.lean`).
+  `Designs/Model/TwoQueries/DesignStatement.lean`).
 * `StrongDesignGridMeas`: the same hypotheses give measurable error `≤ ε` (`MeasErrLe`,
-  `StrongDesign/MeasurableStatement.lean`).
+  `Designs/TwoCopies/MeasurableError/Statement.lean`).
 -/
 
 open Real

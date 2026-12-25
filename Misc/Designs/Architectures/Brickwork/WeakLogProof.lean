@@ -1,7 +1,7 @@
 import Misc.Designs.Architectures.Brickwork.WeakLogStatement
 import Misc.Designs.StrongKDesign.WeakLogCount
 import Misc.Designs.StrongKDesign.Brickwork.Middle.OrdinaryLog
-import StrongKDesign.Middle.PathGapSanity
+import Designs.KCopies.Step2GatesToRegion.PathGapBasic
 import Misc.Designs.StrongKDesign.Middle.PathGapPos
 import Misc.Designs.StrongKDesign.MiddleConstStatement
 
@@ -11,7 +11,7 @@ import Misc.Designs.StrongKDesign.MiddleConstStatement
 Proof of the Statement Prop of `Misc/Designs/Architectures/Brickwork/WeakLogStatement.lean`. A weak `k`-design needs only the
 ordinary sectors `(p, 0)`, `p ≤ k`. There the multiplicative factorization of `StrongKDesign/RandomEdge/PathFactor.lean` gives a
 relaxation step `x_{s+1} ≤ c (x_s − x_{s+1})` for `x_s = D(ρ_s‖Eρ_s)` with a rate `c` that does not depend on the
-number of sites and with no additive term (`StrongKDesign/Middle/OrdinaryLog.lean`). For brickwork this is
+number of sites and with no additive term (`Misc/Designs/StrongKDesign/Middle/OrdinaryLog.lean`). For brickwork this is
 `secLe_ordinary_log` (rate `pfCpath · midPsweep = randEdgeCpath · midPsweep`).
 With the index bound `x_0 ≤ 2 k n log q` and the target `2ε²`, `N ≥ (1 + c) log(k n log q / ε²)` sweeps give
 `D(Φρ‖EΦρ) ≤ 2ε²`, and quantum Pinsker (`parErrLe_lawAvg_of_Drel`) gives the parallel error `≤ ε`. There is no case

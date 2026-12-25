@@ -1,10 +1,10 @@
-import StrongKDesign.Graph.Cells.GraphWindow
-import StrongKDesign.Graph.ExpanderSingleLogStatement
+import Designs.Graphs.GraphWindow
+import Designs.Model.GraphWindowStatement
 import Misc.Designs.StrongKDesign.Graph.Expander.Sweep
 import Misc.Designs.StrongKDesign.Graph.Expander.WallMatching
 import Misc.Designs.StrongKDesign.Graph.Rows.Expander
-import StrongKDesign.Middle.ArbReverse
-import StrongKDesign.Middle.ArbRoute
+import Designs.Graphs.ReverseSweeps
+import Designs.Strong.Additive.HigherMoments.Criteria.WindowBounds
 import Misc.Designs.StrongKDesign.Graph.Expander.Coloring
 import Misc.Designs.StrongKDesign.Graph.ExpanderSingleLogStatement
 import Misc.Designs.StrongKDesign.Rows.Statement
@@ -12,7 +12,7 @@ import Misc.Designs.StrongKDesign.Rows.Statement
 /-!
 # Graph windows of a bounded-degree expander: superseded part
 
-Companion of `Designs/Lift/StrongKDesign/Graph/Cells/GraphWindow.lean`,
+Companion of `Designs/Graphs/GraphWindow.lean`,
 which holds the declarations that the main line uses.
 
 Every graph window of a connected graph of maximum degree `≤ d` with edge expansion `h` is an `ExpanderSweep` with

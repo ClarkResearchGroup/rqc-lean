@@ -1,10 +1,10 @@
-import StrongKDesign.Middle.ArbOrdinary
-import StrongKDesign.Middle.ArbReverse
+import Designs.Strong.Additive.HigherMoments.Criteria.Ordinary
+import Designs.Graphs.ReverseSweeps
 
 /-!
 # The ordinary-sector recursion for arbitrary `g`-sweeps and the assembly skeleton: superseded part
 
-The part of `Designs/Lift/StrongKDesign/Middle/ArbOrdinary.lean` that the main line does not use.
+The part of `Designs/Strong/Additive/HigherMoments/Criteria/Ordinary.lean` that the main line does not use.
 
 ## Main declarations
 

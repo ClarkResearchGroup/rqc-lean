@@ -1,6 +1,6 @@
 import Noisy.PurityBoundProof
 import RqcLean.Analysis.KL
-import RqcLean.Matrix.TracePower
+import RqcLean.Matrix.Eigenvalues.TracePower
 
 /-!
 # Theorem N(1): the noise-floor bound for the effect chain started at `1`

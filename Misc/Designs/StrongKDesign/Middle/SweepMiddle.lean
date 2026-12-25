@@ -1,12 +1,12 @@
-import StrongKDesign.Middle.SweepMiddle
+import Designs.Graphs.TiledSweeps
 import Misc.Designs.StrongKDesign.Cells.Ladder
-import StrongKDesign.Middle.CellCoherence
-import StrongKDesign.Middle.MiddleWin
+import Designs.Strong.Additive.HigherMoments.Criteria.CellCoherence
+import Designs.Strong.Additive.HigherMoments.Criteria.FromLevels
 import Misc.Designs.StrongKDesign.Middle.PathGapPos
-import StrongKDesign.Middle.SweepQSector
-import StrongKDesign.MiddleArbRoute
-import StrongKDesign.Operational.Strong
-import StrongKDesign.RandomSchedule.TwoQuery
+import Designs.KCopies.Step4PairsAreRare.AfterLaterGates
+import Designs.Strong.Additive.HigherMoments.Criteria.RouteConstants
+import Designs.Operational.Strong
+import Designs.Operational.TwoQuery
 import Misc.Designs.StrongKDesign.Middle.OrdinaryRoute
 import Misc.Designs.StrongKDesign.ArbProof
 import Misc.Designs.StrongKDesign.Brickwork.Middle.OrdinaryLog
@@ -19,7 +19,7 @@ import Misc.Designs.StrongKDesign.LadderStatement
 /-!
 # Strong `k`-designs from consecutive sweeps of any connected graph: superseded part
 
-The part of `Designs/Lift/StrongKDesign/Middle/SweepMiddle.lean` that the main line does not use.
+The part of `Designs/Graphs/TiledSweeps.lean` that the main line does not use.
 
 ## Main declarations
 

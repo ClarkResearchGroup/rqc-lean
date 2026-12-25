@@ -1,16 +1,16 @@
-import StrongKDesign.RandomEdge.MatchedLog.SeedLower
-import StrongKDesign.RandomEdge.Exp.IidK2W
-import StrongKDesign.RandomEdge.Matched.ConeLower
-import StrongKDesign.RandomEdge.Matched.Convert
-import StrongKDesign.RandomEdge.Matched.CutLower
-import StrongKDesign.RandomEdge.Matched.Submult
-import StrongKDesign.RandomEdge.MatchedLog.CountDefs
-import StrongKDesign.Witness.PairWeight
+import Designs.Strong.Additive.HigherMoments.RandomEdges.BoundedDegree
+import Designs.Strong.Additive.HigherMoments.RandomEdges.Law.CountUpper
+import Designs.CutBounds.LightCone
+import Designs.Model.RandomEdgeErrors
+import Designs.CutBounds.OneCut
+import Designs.Strong.Additive.HigherMoments.RandomEdges.Law.Submultiplicative
+import Designs.Strong.Additive.HigherMoments.RandomEdges.Law.CountDefs
+import Designs.Strong.Additive.HigherMoments.Criteria.WitnessWeight
 
 /-!
 # Random edges: the bounded-degree seed, amplification, and lower bounds on the 2-design count: superseded part
 
-The part of `Designs/Lift/StrongKDesign/RandomEdge/MatchedLog/SeedLower.lean` that the main line does not use.
+The part of `Designs/Strong/Additive/HigherMoments/RandomEdges/BoundedDegree.lean` that the main line does not use.
 
 ## Main declarations
 

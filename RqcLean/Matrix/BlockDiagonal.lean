@@ -1,6 +1,6 @@
 import RqcLean.Haar.GroupTwirl
 import RqcLean.Matrix.Adjoint
-import RqcLean.Matrix.SquareRoot
+import RqcLean.Matrix.Functions.SquareRoot
 import Mathlib.Data.Matrix.Block
 import Mathlib.Topology.Instances.Matrix
 

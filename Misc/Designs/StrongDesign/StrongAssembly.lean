@@ -1,6 +1,6 @@
-import StrongDesign.StrongAssembly
-import StrongDesign.StrongStatement
-import StrongDesign.TheoremW
+import Designs.TwoCopies.ConflictCounts.WindowTools
+import Designs.Model.TwoQueries.DesignStatement
+import Designs.TwoCopies.WeightFunction.WeightWindows
 import Misc.Designs.StrongDesign.Theorem3a
 import Misc.Designs.StrongDesign.DepthStatement
 import Misc.Designs.StrongDesign.StrongStatement
@@ -10,7 +10,7 @@ import Misc.Designs.StrongDesign.WindowLists
 /-!
 # Strong additive-error 2-designs: assembly (part not on the main line)
 
-Split off from `Designs/K2/StrongDesign/StrongAssembly.lean`, which keeps what the main line uses.
+Split off from `Designs/TwoCopies/ConflictCounts/WindowTools.lean`, which keeps what the main line uses.
 
 Proof of `StrongDesignTheorem` (`Misc/Designs/StrongDesign/StrongStatement.lean`) from `SameTypeWindows` (the relative-error bound
 for the experiments with two forward or two backward queries) and the mixed-type bound `theorem1Mixed`.
@@ -19,7 +19,7 @@ for the experiments with two forward or two backward queries) and the mixed-type
 
 * `StrongDesign.strongDesignTheorem_of : SameTypeWindows → StrongDesignTheorem`. The 2D-grid case `strongDesignGrid_of` is
   in `Misc/Designs/Architectures/Grid/StrongProof.lean`; `strongDesignBoundedDegree` is in
-  `Designs/K2/StrongDesign/ProofStrong.lean`.
+  `Designs/TwoCopies/WeightFunction/WindowDesigns.lean`.
 
 For a mixed pair the advantage is at most `τ(S)` or `τ(S^rev)` (`theorem1Mixed`); Theorem 2 with
 Corollary 3b bounds both by `ε` (`tau_le_3b`). Same-type pairs use `SameTypeWindows`, whose window

@@ -1,13 +1,14 @@
 import Misc.Designs.Sharpenings.Universal
 import Misc.Designs.Sharpenings.UniversalLineStatement
-import StrongDesign.Brickwork.GridDAdj
-import StrongDesign.Brickwork.GridDBrick
+import Designs.Graphs.GridDAdj
+import Designs.Graphs.GridDBrick
 
 /-!
 # One-dimensional brickwork: the sharper depth
 
-Sharpens the main-line theorem `StrongDesign.twoDesignBrickworkLine` (`Architectures/TwoDesign.lean`), using
-`strongDesignUniversalSharp` in place of `strongDesignUniversal`.
+Sharpens the main-line theorem `StrongDesign.twoDesignBrickworkLine`
+(`Designs/Strong/Additive/SecondMoments/Architectures.lean`), using `strongDesignUniversalSharp` in place of
+`strongDesignUniversal`.
 
 ## Main results
 

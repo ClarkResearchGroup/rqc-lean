@@ -1,6 +1,6 @@
-import StrongKDesign.Middle.RegionIndep
-import StrongKDesign.Middle.IndepGlue
-import StrongKDesign.Middle.RegionBridge
+import Designs.KCopies.Averages.IndependentSplit
+import Designs.KCopies.Averages.Independent
+import Designs.KCopies.Averages.RegionSplit
 import Misc.Designs.StrongKDesign.Brickwork.Middle.Cor45
 import Misc.Designs.StrongKDesign.Brickwork.Middle.Snake
 import Misc.Designs.StrongKDesign.Middle.IndepGlue
@@ -11,7 +11,7 @@ import Misc.Designs.StrongKDesign.MiddleConstStatement
 /-!
 # The independent twirl of the region bridge: superseded part
 
-The part of `Designs/Lift/StrongKDesign/Middle/RegionIndep.lean` that the main line does not use.
+The part of `Designs/KCopies/Averages/IndependentSplit.lean` that the main line does not use.
 
 ## Main declarations
 

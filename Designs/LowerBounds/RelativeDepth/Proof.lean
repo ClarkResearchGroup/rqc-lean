@@ -1,18 +1,18 @@
-import Architectures.Brickwork.BrickworkRelDesign
-import Architectures.Matchings.Complete.MatchingRelDesign
-import LowerBounds.RelativeDepth.Statement
-import LowerBounds.RelativeMixed.Proof
-import StrongKDesign.Operational.Relative
+import Designs.Strong.Relative.BrickworkDesign
+import Designs.Strong.Relative.MatchingDesign
+import Designs.LowerBounds.RelativeDepth.Statement
+import Designs.LowerBounds.RelativeMixed.Proof
+import Designs.Operational.Relative
 
 /-!
 # The order of the strong relative-error depth of random matchings and of brickwork: proofs
 
-The statements are in `LowerBounds/RelativeDepth/Statement.lean`.
+The statements are in `Statement.lean`.
 
 The upper half of strong relative error `ε` in the sector `p = p' = 1` is `SecRelUpper μ 1 1 (1 + ε)`, the hypothesis
-of the lower bounds in `LowerBounds/RelativeMixed/`. By `mixedFixedBound` and `mixedRandomBound` every site then carries
-at least `mixedGateBound n q (1 + ε)` gates, on average over the schedule. A circuit of `T` layers of disjoint gates has
-at most `T` gates at a site (`siteGates_le_of_isLayered`). The upper bounds are `matchingRelDesign` and
+of the lower bounds in `Designs/LowerBounds/RelativeMixed/`. By `mixedFixedBound` and `mixedRandomBound` every site then
+carries at least `mixedGateBound n q (1 + ε)` gates, on average over the schedule. A circuit of `T` layers of disjoint
+gates has at most `T` gates at a site (`siteGates_le_of_isLayered`). The upper bounds are `matchingRelDesign` and
 `brickworkRelDesign`.
 
 ## Main results

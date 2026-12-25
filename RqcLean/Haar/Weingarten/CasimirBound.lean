@@ -1,6 +1,6 @@
 import RqcLean.Haar.Weingarten.Casimir
 import RqcLean.Haar.Weingarten.CasimirWeights
-import RqcLean.Matrix.HSProjection
+import RqcLean.Matrix.HilbertSchmidt.Projection
 
 /-!
 # A lower bound for the Casimir operator on traceless operators

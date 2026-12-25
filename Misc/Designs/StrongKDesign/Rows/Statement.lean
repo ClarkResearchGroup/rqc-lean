@@ -1,13 +1,13 @@
-import StrongKDesign.Rows.Statement
-import StrongDesign.MeasurableStatement
-import StrongKDesign.ArbStatement
+import Designs.Graphs.StaircaseStatement
+import Designs.TwoCopies.MeasurableError.Statement
+import Designs.Model.WindowsStatement
 import Misc.Designs.StrongKDesign.LadderStatement
 
 /-!
 # Strong `k`-designs on arbitrary architectures: the rows of TEX Corollary 10, statements (superseded)
 
 Notes: `Notes/02_12_strong_designs_brickwork_arbitrary.tex` (TEX), Corollary 10; plan `Notes/plans/ANALYSIS.md`
-§4(b). This file imports only Mathlib (through the main-line Statement file `StrongKDesign/Rows/Statement.lean`,
+§4(b). This file imports only Mathlib (through the main-line Statement file `Designs/Graphs/StaircaseStatement.lean`,
 which defines the staircase `stair`). The proofs are in `Misc/Designs/StrongKDesign/Rows/Proof.lean`.
 
 Each row instantiates `ArbWindowsK` (TEX Theorem 9, interval form) with a window type `P` whose windows are
@@ -17,8 +17,8 @@ measurable error. The count is in windows; `k − 1` blocks `L` of `⌈R₂ ε_L
 
 These rows are special cases of `ArbWindowsK` combined with the `k = 2` inputs `k2Windows_path`
 (`Misc/Designs/StrongKDesign/Rows/Path.lean`) and `k2Windows_expander` (`Misc/Designs/StrongKDesign/Graph/Rows/Expander.lean`). They are
-superseded by `WindowsKDesign` (`Designs/Lift/StrongKDesign/ArbGapPinchStatement.lean`), which has no hypothesis on the
-middle.
+superseded by `WindowsKDesign` (`Designs/Strong/Additive/HigherMoments/Criteria/Statement.lean`), which has no
+hypothesis on the middle.
 
 ## Main definitions
 

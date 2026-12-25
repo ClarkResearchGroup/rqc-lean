@@ -1,5 +1,5 @@
 import RqcLean.Haar.Basic
-import RqcLean.Matrix.Frobenius
+import RqcLean.Matrix.HilbertSchmidt.Norm
 import RqcLean.Probability.Integrable
 import Mathlib.MeasureTheory.Integral.Prod
 import Mathlib.MeasureTheory.Integral.Bochner.Set

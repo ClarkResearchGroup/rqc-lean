@@ -3,7 +3,7 @@ import Misc
 /-! # Misc audit
 
 Axioms of the results in the `Misc` library (moved here from `Audit.lean`, `HeadlineAudit.lean`
-and `BlockEquilibrationAudit.lean`). `lake build MiscAudit`. -/
+and `Designs/TwoCopies/ConnectedBlocksAudit.lean`). `lake build MiscAudit`. -/
 
 -- from Audit.lean
 #print axioms ExactEntropyStatement.theoremConc
@@ -212,7 +212,7 @@ and `BlockEquilibrationAudit.lean`). `lake build MiscAudit`. -/
 example : StrongKDesign.AllToAllKDesignGap := StrongKDesign.allToAllKDesignGap
 #check @PCG.thm11_q2
 
--- from SecondMoment/BlockEquilibrationAudit.lean
+-- from Designs/TwoCopies/ConnectedBlocksAudit.lean
 #print axioms BlockEquilibration.wallL2Strong
 #print axioms BlockEquilibration.wallL2
 #print axioms BlockEquilibration.mstarReverse
@@ -441,7 +441,7 @@ example : StrongKDesign.RandomEdgeExpanderKGapAll := StrongKDesign.randomEdgeExp
 #print axioms StrongKDesign.IntervalProj.weakRelSweepGap
 #print axioms StrongKDesign.intervalProj_weakRelLe_iff_weakRelLe
 #print axioms StrongKDesign.matchingDesignGap
--- error notions replaced by the definitions of ApproxDesign/VariantStatement.lean
+-- error notions replaced by the definitions of Designs/ApproxDesign/VariantStatement.lean
 #print axioms StrongKDesign.matchingRelDesignAdaptive
 #print axioms StrongKDesign.brickworkRelDesignAdaptive
 #print axioms StrongKDesign.relKDesignWeak
@@ -704,20 +704,22 @@ example : StrongKDesign.RandomEdgeExpanderKGapAll := StrongKDesign.randomEdgeExp
 #print axioms StrongKDesign.strongRelDepthHalf
 
 -- general theory of adaptive tests (`Misc/AdaptiveTests/`)
--- AdaptiveTests/Strategy.lean, AdaptiveTests/Link.lean (quantum strategies, link operators; Eisert notes section 3)
+-- Misc/AdaptiveTests/Strategy.lean, Misc/AdaptiveTests/Link.lean (quantum strategies, link operators; Eisert notes
+-- section 3)
 #print axioms Rqc.trace_mul_eq_one
 #print axioms Rqc.IsTester.re_trace_mul_mem
 #print axioms Rqc.isStrategy_linkOp
 #print axioms Rqc.reindex_wireSwap_linkOp
 #print axioms Rqc.vecProj_mul_mul
--- AdaptiveTests/TesterPerturb.lean, EffectFactor.lean, PositiveLink.lean, CoStrategyConj.lean (Eisert Lemmas 3.2-3.4, core parts)
+-- Misc/AdaptiveTests/TesterPerturb.lean, EffectFactor.lean, PositiveLink.lean, CoStrategyConj.lean (Eisert Lemmas
+-- 3.2-3.4, core parts)
 #print axioms Rqc.exists_uniform_perturb
 #print axioms Rqc.exists_uniform_perturb_of_le
 #print axioms Rqc.exists_sqrt_factor_effect
 #print axioms Rqc.posSemidef_linkMapL
 #print axioms Rqc.trace_linkMapL_kronecker_mul_lastJoin
 #print axioms Rqc.IsCoStrategy.conj_localOp
--- AdaptiveTests/StrategyDuality.lean (Gutoski-Watrous dualities; Eisert Lemma 3.1, positive envelopes)
+-- Misc/AdaptiveTests/StrategyDuality.lean (Gutoski-Watrous dualities; Eisert Lemma 3.1, positive envelopes)
 #print axioms Rqc.exists_posEnvelope
 #print axioms Rqc.exists_strategy_of_tester_le
 #print axioms Rqc.exists_strategy_smul_sub_add_posSemidef
@@ -730,53 +732,56 @@ example : StrongKDesign.RandomEdgeExpanderKGapAll := StrongKDesign.randomEdgeExp
 #print axioms Rqc.isCompact_setOf_isCoStrategy
 #print axioms Rqc.convex_setOf_isStrategy
 #print axioms Rqc.convex_setOf_isCoStrategy
--- AdaptiveTests/TesterRealize.lean (every tester is realized by a sequential experiment)
+-- Misc/AdaptiveTests/TesterRealize.lean (every tester is realized by a sequential experiment)
 #print axioms Rqc.exists_effect_factor
 #print axioms Rqc.exists_seqOutput_eq_of_isCoStrategy
 #print axioms Rqc.IsTester.exists_seqRealization
--- AdaptiveTests/TesterRepresent.lean (every sequential experiment is represented by a tester)
+-- Misc/AdaptiveTests/TesterRepresent.lean (every sequential experiment is represented by a tester)
 #print axioms Rqc.trace_mul_seqOutput
 #print axioms Rqc.posSemidef_combTester
 #print axioms Rqc.isCoStrategy_combTester_one
 #print axioms Rqc.isTester_combTester
 #print axioms Rqc.exists_isTester_trace_mul_seqOutput
--- AdaptiveTests/LinkAvg.lean (links of unitary channels, linear maps and entrywise integrals)
+-- Misc/AdaptiveTests/LinkAvg.lean (links of unitary channels, linear maps and entrywise integrals)
 #print axioms Rqc.linkMapL_vecProj
 #print axioms Rqc.linearMap_mint
 #print axioms Rqc.mint_mul_right_eq_self
 
 -- parts of the core and of the design libraries without a main-line user, moved 2026-12-25
--- RqcLean/Entropy/BlockCE.lean (block conditional expectation), RqcLean/Entropy/FamilyPinch.lean (witness bound)
+-- Misc/RqcLean/Entropy/BlockCE.lean (block conditional expectation), Misc/RqcLean/Entropy/FamilyPinch.lean (witness
+-- bound)
 #print axioms Rqc.isCondExp_blockCE
 #print axioms Rqc.Drel_compress_le
 #print axioms Rqc.IsCondExp.Drel_block_le_log
 #print axioms Rqc.IsProjFamily.Drel_famPinch_le_witness
--- RqcLean/Entropy/{Transport, PatternCE, TwoPoint}.lean (transport of blocks, pattern conditional expectation, prior bounds)
+-- Misc/RqcLean/Entropy/{Transport, PatternCE, TwoPoint}.lean (transport of blocks, pattern conditional expectation,
+-- prior bounds)
 #print axioms Rqc.TransportData.qjs_transport_le
 #print axioms Rqc.PatData.isCondExp_patCE
 #print axioms Rqc.PriorBounds.Drel_two_le
--- RqcLean/Graph/{ClusterWalk, ClusterCongestion}.lean, RqcLean/Probability/IIDSkipCount.lean
+-- Misc/RqcLean/Graph/{ClusterWalk, ClusterCongestion}.lean, Misc/RqcLean/Probability/IIDSkipCount.lean
 #print axioms Rqc.exists_closedWalk_card
 #print axioms Rqc.sum_good_le_congestion
 #print axioms Rqc.sum_skipBlock_count_le
--- Designs/StrongKDesign/{MiddleConst, Middle/Lemma52}.lean
+-- Misc/Designs/StrongKDesign/MiddleConst.lean, Misc/Designs/StrongKDesign/Middle/Lemma52.lean
 #print axioms StrongKDesign.blockCoeff_le_midKblk
 #print axioms StrongKDesign.etaMid_le_eta2
 #print axioms StrongKDesign.coh_weight_le_traj
--- Designs/StrongKDesign/Tools/SweepProduction.lean
+-- Misc/Designs/StrongKDesign/Tools/SweepProduction.lean
 #print axioms StrongKDesign.sum_Drel_sweep_le
 #print axioms StrongKDesign.sum_Drel_sweep_le_vnEntropy
 #print axioms StrongKDesign.Drel_sweep_last_le
 #print axioms StrongKDesign.Drel_sweep_last_le_of_later
 #print axioms StrongKDesign.sum_Drel_sweep_le_of_overlap
 #print axioms StrongKDesign.sum_Drel_sweep_le_vnEntropy_of_overlap
--- Designs/StrongKDesign/RandomEdge/Chan.lean, Designs/StrongKDesign/Tools/SetChain/Engine.lean
+-- Misc/Designs/StrongKDesign/RandomEdge/Chan.lean, Misc/Designs/StrongKDesign/Tools/SetChain/Engine.lean
 #print axioms StrongKDesign.Drel_haarCE_annChanW_le_exp
 #print axioms StrongKDesign.parErrLe_iidLawW_of_static
 #print axioms StrongKDesign.weakErrLe_iidLawW_of_static
 #print axioms StrongKDesign.SetChain.setChain_decay
 
--- the path gap as a number (Designs/StrongKDesign/Middle/{PathGap, PathGapSanity, PathGapValue}.lean), moved 2026-12-25
+-- the path gap as a number (Misc/Designs/StrongKDesign/Middle/{PathGap, PathGapSanity, PathGapValue}.lean), moved
+-- 2026-12-25
 #print axioms StrongKDesign.pathGapGe_zero
 #print axioms StrongKDesign.isClosed_setOf_pathGapGe
 #print axioms StrongKDesign.pathGapGe_pathGap
@@ -786,7 +791,8 @@ example : StrongKDesign.RandomEdgeExpanderKGapAll := StrongKDesign.randomEdgeExp
 #print axioms StrongKDesign.pathGapGe_iff_le_pathGap
 #print axioms StrongKDesign.pathGap_zero_right
 #print axioms StrongKDesign.pathGap_eq
--- a positive path gap without its value (Designs/StrongKDesign/Middle/PathGapPos.lean, RqcLean/Entropy/ProjectionGap.lean)
+-- a positive path gap without its value (Misc/Designs/StrongKDesign/Middle/PathGapPos.lean,
+-- Misc/RqcLean/Entropy/ProjectionGap.lean)
 #print axioms Rqc.hsGap_chain
 #print axioms Rqc.exists_hsGap
 #print axioms StrongKDesign.regTwirlR_overlap

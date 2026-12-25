@@ -5,7 +5,7 @@ import Mathlib
 
 Note: `NewEigenvalues/note/main.tex`, Theorem L (5.7) (closed form and inequality, layer A) and
 Theorem U (5.8)(a) (the integral, layer A). This file imports only Mathlib and is the audit surface.
-Proofs are in `NewEigenvalues/RectBounds/Proof.lean`.
+Proofs are in `Misc/NewEigenvalues/RectBounds/Proof.lean`.
 
 ## Main definitions
 

@@ -1,10 +1,10 @@
-import StrongKDesign.RandomEdge.Chan
-import StrongKDesign.Brickwork.Middle.Cor45
+import Designs.KCopies.Averages.RandomEdge
+import Designs.KCopies.Step2GatesToRegion.BlockAsRegion
 
 /-!
 # The averaged channel of i.i.d. random edges: decay from a static inequality
 
-Setting of `StrongKDesign/RandomEdge/Chan.lean`: `E = haarCE`, `Φ = Σ_e w_e E_e` (`avgGateCEw`), `x(ρ) = D(ρ‖Eρ)`,
+Setting of `Designs/KCopies/Averages/RandomEdge.lean`: `E = haarCE`, `Φ = Σ_e w_e E_e` (`avgGateCEw`), `x(ρ) = D(ρ‖Eρ)`,
 `g_w(ρ) = Σ_e w_e D(ρ‖E_e ρ)` (`gAvgW`).
 
 ## Main results

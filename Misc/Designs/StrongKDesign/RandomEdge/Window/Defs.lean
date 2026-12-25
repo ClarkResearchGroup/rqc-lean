@@ -1,13 +1,14 @@
-import StrongKDesign.RandomEdge.Window.Defs
-import StrongKDesign.Middle.Gluing
-import StrongKDesign.Middle.PathBlockReg
-import StrongKDesign.RandomEdge.Matched.Submult
-import StrongKDesign.Tools.BellDefect.Crossing
+import Designs.Strong.Additive.HigherMoments.RandomEdges.Step8PairsBack.Mixtures
+import Designs.KCopies.Step3RegionsToAll.TwoRegions
+import Designs.KCopies.Step2GatesToRegion.PathBlockRegister
+import Designs.Strong.Additive.HigherMoments.RandomEdges.Law.Submultiplicative
+import Designs.KCopies.Step6DefectShrinks.NonCrossing
 
 /-!
 # Two parts joined by few edges: definitions shared by the files of `RandomEdge/Window/` (part not on the main line)
 
-Split off from `Designs/Lift/StrongKDesign/RandomEdge/Window/Defs.lean`, which keeps what the main line uses.
+Split off from `Designs/Strong/Additive/HigherMoments/RandomEdges/Step8PairsBack/Mixtures.lean`, which keeps what the
+main line uses.
 
 The sites are split into `A` and `Aᶜ`; a gate crosses between the parts with probability `b`.
 

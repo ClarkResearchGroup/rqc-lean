@@ -1,13 +1,13 @@
-import StrongKDesign.BlockMiddle.Tv
-import StrongKDesign.Middle.Reduction
+import Designs.KCopies.Averages.TotalVariation
+import Designs.KCopies.Averages.EntropyToError
 import Misc.AdaptiveTests.TesterPerturb
 import Misc.Designs.StrongKDesign.BlockMiddle.TileTree
-import StrongKDesign.BlockMiddle.GlueChain
+import Designs.KCopies.Step3RegionsToAll.GlueFamilies
 
 /-!
 # Total variation over POVM tests: superseded part
 
-The part of `Designs/Lift/StrongKDesign/BlockMiddle/Tv.lean` that the main line does not use.
+The part of `Designs/KCopies/Averages/TotalVariation.lean` that the main line does not use.
 
 ## Main declarations
 

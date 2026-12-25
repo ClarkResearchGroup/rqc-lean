@@ -6,7 +6,7 @@ import Mathlib
 Note: `NewEigenvalues/note/main.tex`, Lemma 5.1 (the density `6(l₁-l₂)` and its marginal) and
 Lemma 5.2(iii), (iv) (layer A). (F4) is used only to say that two coordinates of a uniform point of
 `S²` have the density `discDensity`; the lemmas are stated for that density. This file imports only
-Mathlib and is the audit surface. Proofs are in `NewEigenvalues/LawP/Proof.lean`.
+Mathlib and is the audit surface. Proofs are in `Misc/NewEigenvalues/LawP/Proof.lean`.
 
 ## Main definitions
 

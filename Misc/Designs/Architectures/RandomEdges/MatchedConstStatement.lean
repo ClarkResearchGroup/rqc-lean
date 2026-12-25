@@ -7,7 +7,8 @@ import Misc.Designs.StrongKDesign.Graph.ExpanderSingleLogStatement
 
 This file imports only Mathlib (through the Statement files it imports) and is part of the audit surface. The
 proofs are in
-`StrongKDesign/RandomEdge/MatchedLog/SeedLower.lean`; the plan is `Notes/wip/matched/LEAN_PLAN_CONST.md`.
+`Designs/Strong/Additive/HigherMoments/RandomEdges/BoundedDegree.lean`; the plan is
+`Notes/wip/matched/LEAN_PLAN_CONST.md`.
 
 ## The model
 
@@ -24,8 +25,8 @@ hypothesis is needed (`pathGap_pos`).
 * `RandomEdgeUpperDeg`: the upper bound behind it, `T ≥ mcUp · E · (diam G + log (1/θ))` gates suffice.
 
 The matching lower bound on `T₂` has two parts, at maximum degree `d`: the light cone, `E diam G ≤ 12 d T₂`
-(`StrongKDesign/RandomEdge/Matched/ConeLower.lean`), and the cut around one site, `E log (1/θ) ≤ 24 d T₂` for `n ≥ 3`
-(`StrongKDesign/RandomEdge/Matched/CutLower.lean`). No separate `E log n` bound is needed, because a graph of maximum
+(`Designs/CutBounds/LightCone.lean`), and the cut around one site, `E log (1/θ) ≤ 24 d T₂` for `n ≥ 3`
+(`Designs/CutBounds/OneCut.lean`). No separate `E log n` bound is needed, because a graph of maximum
 degree `d` has `n ≤ (d + 1)^(diam G)`. On two sites one gate is already Haar on the whole system.
 
 ## Constants

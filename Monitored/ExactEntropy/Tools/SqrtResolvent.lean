@@ -1,6 +1,6 @@
-import RqcLean.Matrix.Log
-import RqcLean.Matrix.Frame
-import RqcLean.Matrix.SpecSum
+import RqcLean.Matrix.Functions.Log
+import RqcLean.Matrix.Eigenvalues.Diagonalization
+import RqcLean.Matrix.Eigenvalues.SpectralSum
 import RqcLean.Matrix.Basic
 import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.ArctanDeriv

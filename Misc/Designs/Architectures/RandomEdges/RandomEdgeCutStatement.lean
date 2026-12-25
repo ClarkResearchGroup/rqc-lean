@@ -1,11 +1,11 @@
 import Misc.Designs.Architectures.RandomEdges.RandomEdgeSingleStatement
-import StrongKDesign.RandomEdge.MatchedLog.CountDefs
+import Designs.Strong.Additive.HigherMoments.RandomEdges.Law.CountDefs
 import Misc.Designs.StrongKDesign.LadderStatement
 
 /-!
 # Strong `k`-designs from random edges of a `c`-edge-connected graph: statements
 
-This file imports only Mathlib (through the Statement files `StrongKDesign/RandomEdge/CutStatement.lean` and
+This file imports only Mathlib (through the Statement files `Designs/Model/MinCutStatement.lean` and
 `Misc/Designs/Architectures/RandomEdges/RandomEdgeSingleStatement.lean` and those they import) and is part of the audit surface.
 The proofs are in `Misc/Designs/Architectures/RandomEdges/RandomEdgeCutFree.lean`. Write-up: `Notes/14_12_tree_packing_lift.tex`.
 
@@ -22,7 +22,7 @@ needed (`pathGap_pos`).
 
 The single-log middle count `rsNstar` of `RandomEdgeSingleStatement.lean` spends `O(E log n)` gates on the `Q`
 sectors and on the ordinary sectors. Here these two parts take `O((E / c) log n)` gates: `E` is replaced by
-`E / rcSigma c` with `rcSigma c = max 1 (c/2)` (`StrongKDesign/RandomEdge/CutStatement.lean`). The proof averages
+`E / rcSigma c` with `rcSigma c = max 1 (c/2)` (`Designs/Model/MinCutStatement.lean`). The proof averages
 the blocks of the single-log argument over a fractional packing of spanning trees in which every edge has
 probability at most `1/rcSigma c`, and runs the count of the `Q` sectors on the time scale `E / rcSigma c`, which
 is possible because every set of sites that the count follows has at least `c` crossing edges. The pair-removal

@@ -1,7 +1,7 @@
 import Misc.Designs.Sharpenings.ExpansionStatement
 import Misc.Designs.Sharpenings.BlockFreeCross
-import StrongDesign.ProofMeasurable
-import StrongDesign.TheoremVCor
+import Designs.TwoCopies.MeasurableError.Proof
+import Designs.TwoCopies.WeightFunction.WeightRandomBlocksUnit
 import Misc.Designs.StrongDesign.TheoremV
 import Misc.Designs.StrongDesign.StrongAssembly
 
@@ -9,7 +9,8 @@ import Misc.Designs.StrongDesign.StrongAssembly
 # Blocks with expansion: proofs
 
 Sharpens (in the constants, when `q` is large) the main-line theorem `StrongDesign.wallBlocks`
-(`StrongDesign/Core/BlockProof.lean`) for blocks of wall expansion `h`, from Theorem V at `λ = 1`.
+(`Designs/TwoCopies/ConflictCounts/BlockCriterionProof.lean`) for blocks of wall expansion `h`, from Theorem V at
+`λ = 1`.
 
 ## Main results
 

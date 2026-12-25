@@ -1,5 +1,5 @@
 import Misc.Designs.Sharpenings.UniversalStatement
-import StrongDesign.ProofMeasurable
+import Designs.TwoCopies.MeasurableError.Proof
 import Misc.Designs.StrongDesign.DepthStatement
 import Misc.Designs.StrongDesign.StrongAssembly
 import Misc.Designs.StrongDesign.Theorem3a
@@ -7,9 +7,10 @@ import Misc.Designs.StrongDesign.Theorem3a
 /-!
 # Any architecture with connected windows: the sharper window count
 
-Sharpens the main-line theorem `StrongDesign.strongDesignUniversal` (`StrongDesign/ProofStrong.lean`):
-`3.11 (n − 2) + 4.49 log (n/ε)` windows in place of about `11.6 n + 26 log (2n/ε)`, with a separate proof (mixed
-pairs from Theorem 3a, `corollary3aNumeric`; same-type pairs from `sameTypeWindows`).
+Sharpens the main-line theorem `StrongDesign.strongDesignUniversal`
+(`Designs/TwoCopies/WeightFunction/WindowDesigns.lean`): `3.11 (n − 2) + 4.49 log (n/ε)` windows in place of about
+`11.6 n + 26 log (2n/ε)`, with a separate proof (mixed pairs from Theorem 3a, `corollary3aNumeric`; same-type pairs from
+`sameTypeWindows`).
 
 ## Main results
 

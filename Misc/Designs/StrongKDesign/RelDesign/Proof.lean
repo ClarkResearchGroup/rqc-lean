@@ -1,10 +1,11 @@
-import StrongKDesign.RelDesign.Proof
+import Designs.Weak.Relative.HigherMoments.Criteria.Proof
 import Misc.Designs.StrongKDesign.RelDesignStatement
 
 /-!
 # Weak additive `k`-error on every architecture
 
-* `relKDesignWeak : RelKDesignWeak`, from `relKDesignAdaptive` (`StrongKDesign/RelDesign/Proof.lean`).
+* `relKDesignWeak : RelKDesignWeak`, from `relKDesignAdaptive`
+  (`Designs/Weak/Relative/HigherMoments/Criteria/Proof.lean`).
 -/
 
 noncomputable section

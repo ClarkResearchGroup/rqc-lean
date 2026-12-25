@@ -1,11 +1,11 @@
-import RqcLean.Matrix.Frobenius
+import RqcLean.Matrix.HilbertSchmidt.Norm
 import RqcLean.Analysis.LogTaylor
 import RqcLean.Matrix.Basic
-import RqcLean.Matrix.EntropyGrad
-import RqcLean.Matrix.Frame
-import RqcLean.Matrix.Klein
-import RqcLean.Matrix.Loewner
-import RqcLean.Matrix.Log
+import RqcLean.Entropy.Gradient
+import RqcLean.Matrix.Eigenvalues.Diagonalization
+import RqcLean.Entropy.Klein
+import RqcLean.Matrix.Positive.Loewner
+import RqcLean.Matrix.Functions.Log
 import ExactEntropy.Tools.SchurTest
 import ExactEntropy.ThetaFree.Gradient
 

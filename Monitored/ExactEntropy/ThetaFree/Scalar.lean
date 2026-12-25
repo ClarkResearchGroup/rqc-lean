@@ -1,6 +1,6 @@
 import ExactEntropy.Variance.Klein2
-import RqcLean.Matrix.SpecSum
-import RqcLean.Matrix.Klein
+import RqcLean.Matrix.Eigenvalues.SpectralSum
+import RqcLean.Entropy.Klein
 
 /-!
 # Route 2: scalar (pure real arithmetic) parts of the final assembly

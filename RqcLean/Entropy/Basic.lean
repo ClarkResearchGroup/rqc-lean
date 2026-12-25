@@ -1,5 +1,5 @@
-import RqcLean.Matrix.Klein
-import RqcLean.Matrix.Log
+import RqcLean.Entropy.Klein
+import RqcLean.Matrix.Functions.Log
 import RqcLean.Matrix.Adjoint
 import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
 import Mathlib.Analysis.Convex.Jensen

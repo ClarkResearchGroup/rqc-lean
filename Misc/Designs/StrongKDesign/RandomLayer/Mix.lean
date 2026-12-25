@@ -1,6 +1,6 @@
-import StrongKDesign.LargeQAdaptive
+import Designs.Model.ChoiAdaptive
 import Misc.Designs.StrongKDesign.Sandwich.Assembly2
-import StrongKDesign.RandomEdge.AllToAllStatement
+import Designs.Model.AllToAllStatement
 
 /-!
 # Random-pairs layer: finite mixtures of schedule laws
@@ -12,7 +12,7 @@ schedules plus the weight of the bad set, because the total variation distance i
 ## Main definitions
 
 * `unifW n`: the uniform weight `1 / (n (n − 1))` on the ordered pairs `Edge n` (defined in
-  `StrongKDesign/AllToAllStatement.lean`).
+  `Misc/Designs/StrongKDesign/AllToAllStatement.lean`).
 
 ## Main results
 

@@ -10,10 +10,11 @@ import Misc.Designs.StrongKDesign.LadderStatement
 /-!
 # Strong `k`-designs in single-logarithmic depth on the complete graph: proof
 
-Proof of `CompleteKDesignLogGap` (`Architectures/CompleteGraph/CompleteLogStatement.lean`). With
+Proof of `CompleteKDesignLogGap` (`Misc/Designs/Architectures/CompleteGraph/CompleteLogStatement.lean`). With
 `θ = kTheta 136 ε k` and `v = elV n k θ`: the seed `exists_completeSeed` has `s₂ ≤ v` and `m ≤ v`, and `v ≤ ε₂`
-since `θ² = 34 ε₂` (`kTheta_facts`, `Architectures/Expander/ExpanderLogProof.lean`). The middle is the block middle
-of the path tile tree `pathTileTree` with tiles of `ℓ = elEll n q k θ` sites and `elSweeps` sweeps per block
+since `θ² = 34 ε₂` (`kTheta_facts`, `Misc/Designs/Architectures/Expander/ExpanderLogProof.lean`). The middle is the
+block middle of the path tile tree `pathTileTree` with tiles of `ℓ = elEll n q k θ` sites and `elSweeps` sweeps per
+block
 (`tileMiddle`), or a single block of all sites if `n < ℓ` (`singleMiddle`). `ladder_layers` assembles `k − 1` seeds
 and `k − 2` middles.
 

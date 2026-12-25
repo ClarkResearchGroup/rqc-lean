@@ -1,11 +1,11 @@
-import StrongDesign.DepthStatement
+import Designs.Model.TwoQueries.WindowStatement
 import Misc.Designs.StrongDesign.DepthStatement
 
 /-!
 # Band counting for Theorem 3b (Steps 3 and 4 of note §4)
 
-Note `StrongDesign/note/depth_proofs.md`, Section 4. Pure arithmetic about two sequences: `s k` (the size of the set at
-the start of window `k`) and `C k` (the number of conflicts before window `k`). The hypotheses are what the event
+Note `Designs/TwoCopies/note/depth_proofs.md`, Section 4. Pure arithmetic about two sequences: `s k` (the size of the
+set at the start of window `k`) and `C k` (the number of conflicts before window `k`). The hypotheses are what the event
 `Good` (slope `θ`, slack `b`) and Lemma 3 give along a run in which all `R` windows start at a non-absorbed set.
 
 ## Main results (namespace `StrongDesign.Thm3b`)

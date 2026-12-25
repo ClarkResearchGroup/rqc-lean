@@ -1,0 +1,146 @@
+# Two copies: strong 2-designs and the voter process
+
+Namespace `StrongDesign`. Paths below are relative to the repository root.
+
+Lean formalization of the notes *Strong additive-error 2-designs: exact reduction and depth bounds*
+(`Designs/TwoCopies/note/strong_additive.md`, Sections 0–3) and *detailed proofs for formalization (Theorems 3a, 3b, 4)*
+(`Designs/TwoCopies/note/depth_proofs.md`), and the follow-ups *One Lyapunov function for the voter bound on every graph* (`Designs/TwoCopies/note/unified.md`)
+and *Strong additive 2-designs when edges are sampled i.i.d.* (`Designs/TwoCopies/note/random_edges.md`), and *Strong 2-designs in measurable error* (`Designs/TwoCopies/note/measurable_error.md`): the project's strong additive error
+`ε_str` is the measurable error `Err_2` of arXiv:2608.13491 (half norm), and every strong-design theorem holds for
+all two-query combs.
+
+Every Prop of the Statement files is proved; all print
+`[propext, Classical.choice, Quot.sound]` (`lake build Audit`, or `scripts/leancheck.sh` on a file with the
+`#print axioms` lines). Sections 6–9 of the first note (star counterexample, numerics, open problems) are not
+formalized.
+
+## Statement files (audit surface; Mathlib only)
+
+| File | Props |
+|---|---|
+| `Designs/Model/TwoQueries/CriteriaStatement.lean` | the two criteria for fixed or random schedules: `InfluenceUpper`, `InfluenceLower(Set)` (one forward and one backward query: the advantage is controlled above and below by the deficit of the pair influences, which do not depend on the operator, `InfluenceIndependent`), `ConnectivityTheorem`, `ConnectivityWindows` (two queries in the same direction: `R` independent blocks that cross every cut with probability `≥ c`), `InfluenceBlocks` (`R` blocks with pair influences `≥ c`: advantage at most `n²(1 − c/18)^R` for every two queries, a corollary of both criteria) |
+| `Designs/TwoCopies/ConflictCounts/BlockCriterionStatement.lean` | independent blocks, fixed or random: `BlockCriterion` (one condition on the conflicts met in a block, all query types), `BlockCriterionTypical` (one sampled schedule), and the special cases `WallBlocks`, `SweepBoundary` (sweeps of a graph, in terms of its edge boundaries), `RandomEdgeBoundary`; `InfluenceTime` (for copies of one random block, the 2-design time is the time in which a local operator spreads to every site, up to the factor `72 log(n²/ε) + 1`) |
+| `Designs/Weak/Relative/SecondMoments/CriterionStatement.lean` | weak 2-designs with relative error (two copies only; nothing here is about higher `k`). The crossing rate `κ(B)` of a random block (`CrossesJointly`, `crossingRate`), the two-copy channel and `MomentLe`, `MomentGe`. `RelativeCriterion` (`R` independent blocks of rate `≥ κ` with `κR ≥ log(2nμ²/ε) + ((q+1)/(q−1))² log(5.4q²n²/((q−1)²ε)) + 2κ`, `μ = q²(q²+1)/2 − 1`), `RelativeCriterionQubit` (`(10/κ) log(27n²/ε) + 2` blocks), `RelativeConverse` (`R` copies of `B` with upper error `1/4` need `R ≥ 1/(8κ(B))`), and bounds on `κ`: `CrossingRateConnected`, `CrossingRateEdge`, `CrossingRateThinned` |
+| `Designs/Model/TwoQueries/Statement.lean` | `HaarPauliTwirl`, `CircuitPauliTwirl` (Lemmas 1–2), `Theorem1Mixed` (best mixed-type advantage is exactly `τ(S)` or `τ(S^rev)`, attained), `Theorem1Same` (relative error bounds same-type experiments), `SupportLumping`, `Theorem2` (`α/(2n) − q^{−2n} ≤ τ ≤ ∑_y α_y ≤ n α`) |
+| `Designs/Model/TwoQueries/WindowStatement.lean` | definitions only: windows (`IsWindow`, `HasWindows`), `alphaFrom`, `MatchingBound`, `sigmaF`. The depth bounds `Theorem3a`, `Theorem3b`, `Theorem3b'`, their corollaries and `Theorem4` are in `Misc/Designs/StrongDesign/DepthStatement.lean` |
+| `Designs/Model/TwoQueries/WeightStatement.lean` | `LemmaA` (one conflict decreases `ψ = 1/(m₀ + M_o)` by `c k_o(j)/(m₀+M)²`, every centre), `OmegaDegree` (`Ω_o ≤ 1 + Δ/(λ−Δ+1)`), `TheoremW` (`R` blocks each firing every edge of `G`, extra `G`-gates anywhere: `α ≤ Ω² λ^{diam}(1−ρ)^R`), `TheoremWTau` (explicit threshold for `τ(S), τ(S^rev) ≤ ε`, maximum degree `Δ < q² + 1`) |
+| `Designs/Model/TwoQueries/RandomEdgeStatement.lean` | i.i.d. edges: `AnnealedReduction` (mixed advantage `≤ ∑_y ᾱ_y(T)`), `LemmaBb` (a bound on `κ` for a connected graph). `TheoremU` and its explicit forms, and the complete-graph bounds `PropR1`, `PropR4`, `CompleteK1`, are in `Misc/Designs/StrongDesign/` |
+| `Designs/Model/TwoQueries/SameTypeTimeStatement.lean` | definitions only: the same-type thresholds `randSameTime`, `randSameTimeCut`. The theorems with a sparsest-cut constant (`StrongDesignRandomEdge`) and with a degree bound (`StrongDesignRandomEdgeDeg`) are in `Misc/Designs/StrongDesign/` |
+| `Designs/Strong/Additive/SecondMoments/RandomEdges/VolumeStatement.lean` | i.i.d. edges with a volume bound in place of the degree bound: `TheoremUVolTau` (mixed types) and `StrongDesignRandomEdgeVol` (all four query-type pairs) for a connected graph with `Ω ≥ volW G λ o = ∑_z λ^{−dist(o, z)}` for every `o`, `1 ≤ λ < q²`: the thresholds of `TheoremUTau` and `StrongDesignRandomEdgeDeg` with `Ω` in place of `omegaDeg λ Δ`; no degree condition, of the same order as the degree version when `Ω` is bounded (sphere growth below `λ^r`, e.g. lattices of any dimension) |
+| `Designs/Model/TwoQueries/DesignStatement.lean` | all four query-type pairs at once: `SameTypeWindows` (`R ≥ (2/log((q+1)²/(4q)))(log n + log(1/ε))` connected windows bound every same-type experiment, through `BlockEquilibration.designCorollary`), `StrongDesignUniversal` (any windows, `R log 2 ≥ 16⌊n/2⌋ + 18 log(2n/ε)`, from `WallBlocks`; the sharper count is in `Misc/Designs/Sharpenings/`), `StrongDesignBoundedDegree` (hypotheses of `TheoremWTau` and the same-type count): every two-query experiment has advantage `≤ ε` |
+| `Designs/TwoCopies/ConflictCounts/WallCostStatement.lean` | definitions only: `minConf` (fewest conflicts on any voter path through a block), `wallCost` (both orientations), used by `WallBlocks`. The wall-time and block-free theorems are in `Misc/Designs/Sharpenings/` |
+| `Designs/Graphs/GridDStatement.lean` | definitions only: the `D`-dimensional grid and its brickwork (`gridDAdj`, `IsGridDWindow`, `brickGate`, `brickLayer`, `brickwork`, `IsBrickOrder`), used by `StrongKDesign`. The upper bound `TwoDesignBrickwork` is in `Designs/Strong/Additive/SecondMoments/ArchitecturesStatement.lean`, the lower bounds `GridDLightcone` and `GridDBrickworkDepthLower` in `Designs/Strong/Additive/SecondMoments/Sweeps/Grid/` |
+| `Designs/Model/TwoQueries/LightConeStatement.lean` | matching lower bounds: `LightconeLowerBound` (the backward lightcone of a site misses a site ⇒ `τ(S) ≥ 1 − q^{−2}`), `LightconeExperiment` (then some mixed-type experiment has advantage `≥ 1 − q^{−2}`), `LightconeGraph` (gates on a graph, depth below a graph distance), `LightconeLogDepth` (any architecture, `2^depth < n`) |
+| `Designs/TwoCopies/MeasurableError/Statement.lean` | measurable error (`Designs/TwoCopies/note/measurable_error.md`, arXiv:2608.13491 Eq. (4)): `Comb` (ancilla, input state, any trace-preserving channel between the two queries, finite POVM), `measErr` (total variation of the outcome laws); `MeasurableEquivalence` (bounds on `advantage` over `Experiment`s and on `measErr` over combs are the same), `AnnMeasurableReduction` (i.i.d. edges), and the strong-design theorems in measurable error (`StrongDesignUniversalMeas`, `StrongDesignBoundedDegreeMeas`, conclusion `MeasErrLe`) |
+
+`Designs/TwoCopies/VoterReduction/ReductionProof.lean` proves each Prop `Foo` by a theorem `foo` (`theorem1Mixed`, `theorem2`, …). The criteria of
+`Designs/Weak/Relative/SecondMoments/CriterionStatement.lean` are proved in `Designs/Weak/Relative/SecondMoments/CriterionProof.lean` (`relativeCriterion`, `relativeCriterionQubit`), the converse
+in `Designs/Weak/Relative/SecondMoments/Converse.lean` and the bounds on the crossing rate in `Designs/Weak/Relative/SecondMoments/CrossingRate.lean`.
+
+## Modelling choices
+
+- Sites `Fin n`, register basis `Fin n → Fin q`; a schedule is `S : Fin L → Edge n` (ordered pairs of distinct
+  sites) in firing order, `U = U_L ⋯ U_1`, gates i.i.d. Haar on `U(q²)`.
+- An experiment has an ancilla type `α`, a state `ρ`, a unitary `V` between the two queries and a two-outcome effect
+  `E`; the advantage is `|E_S tr(E σ_U) − E_Haar tr(E σ_U)|`. The sup over `E` is the trace distance, so no trace norm
+  is needed.
+- Relative error (`RelErr`) is stated as Loewner bounds on the Choi matrix `E[vec(U⊗U) vec(U⊗U)†]`.
+- The voter model is a matrix product of one-gate kernels (`voterKernel`); `Designs/TwoCopies/VoterReduction/Coins.lean` rewrites it as an expectation
+  over gate coins, `Misc/Designs/StrongDesign/Theorem3bRun.lean` as one over conflict-indexed coins (Lemma I).
+
+## Layout
+
+File names in a row are relative to the folder above the table.
+
+`Designs/Model/TwoQueries/`:
+
+| Files | Content |
+|---|---|
+| `CircuitMeasure` | probability instances, continuity of the circuit, integrability |
+| `GateTwirl`, `CircuitTwirl` | Lemma 1 on two sites, the pair kernel, Lemma 2 |
+| `WindowLists` | `Grid.HW` (list form of `HasWindows`), `Grid.everyTouched_of` |
+
+`Designs/TwoCopies/VoterReduction/`:
+
+| Files | Content |
+|---|---|
+| `Mixed*` (14 files) | Theorem 1, mixed types: four base cases and complex conjugation of experiments |
+| `SameTypes` | Theorem 1, same types |
+| `SupportChain`, `SupportChainDefs` | `K_S` lumps onto supports; `τ = tauSupp` |
+| `VoterCoupling`, `VoterBounds` | graphical representation, duality (3.1), the sandwich of Theorem 2 |
+| `Coins` | coin model of the voter; the number of inactive sites |
+| `ReductionProof` | the theorems of `Designs/Model/TwoQueries/Statement.lean` |
+| `LightConeProof` | the theorems of `Designs/Model/TwoQueries/LightConeStatement.lean` |
+| `ConnectedBlocksWindows`, `ConnectedBlocksBridge` | schedules, windows, gate and global Haar measures and the Choi matrix of `Designs/TwoCopies/ConnectedBlocks/` matched with ours; `RelErr` from `designCorollary` |
+
+`Designs/TwoCopies/Criteria/`, the two criteria:
+
+| Files | Content |
+|---|---|
+| `ScheduleAverages` | expectations over random schedules |
+| `OperatorInfluence` | operator influence = voter probability |
+| `InfluenceDecay` | influence deficit and its decay over blocks, reversal |
+| `MixedLower` | the experiment for the lower bound |
+| `SameKernel`, `SameValue` | same directions: the advantage is at most an expected number of classes minus one, which contracts over blocks |
+| `CriteriaProof` | the theorems of `Designs/Model/TwoQueries/CriteriaStatement.lean` |
+| `RandomEdgeReduction`, `RandomEdgeLyapunov` | the i.i.d. ensemble as an average over schedules, Lyapunov lemma for the annealed voter |
+| `RandomEdgeSameTypes` | the output state as a linear function of the Choi matrix, the complementary outcome. The same-type bound for i.i.d. edges through Theorem R is in `Misc/Designs/StrongDesign/RandomEdge/` |
+| `RandomEdgePowers`, `HittingRate` | monotonicity and powers of the annealed voter; the rate of the contraction for the number of inactive sites. The 2-design theorems from a fill time or a hitting time are in `Misc/Designs/StrongDesign/RandomEdge/` |
+
+`Designs/TwoCopies/ConflictCounts/`, independent blocks:
+
+| Files | Content |
+|---|---|
+| `Tail` | the voter model from one site is not absorbed with probability at most `exp(G/2 − βR/9)` |
+| `Conflicts` | conflicts of a sweep, wall cost |
+| `WallCost` | minimum conflicts along paths |
+| `MatchingConflicts` | conflict-indexed coins, Lemma 3 |
+| `WindowTools`, `FixedSchedule` | tools for windows; blocks of a fixed schedule |
+| `BlockCriterionProof` | the theorems of `BlockCriterionStatement.lean` |
+
+`Designs/TwoCopies/WeightFunction/`:
+
+| Files | Content |
+|---|---|
+| `WeightOneGate`, `VolumeFromDegree` | Lemma A and the weight API; sphere sizes and the volume bound |
+| `WeightWindowsCharge`, `WeightWindows` | expected gain along a gate list, charging of a matching, Theorem W |
+| `WeightRandomBlocks*`, `WeightRandomBlockStep` | the same weight for independent random blocks |
+| `WeightRandomEdges`, `CutGain`, `CutConstants` | the Lyapunov function for i.i.d. edges, Lemma B(b), `wmin_le_cutW` |
+| `WindowDesigns` | the strong-design theorems of `Designs/Model/TwoQueries/DesignStatement.lean`, through the two criteria |
+
+Other folders:
+
+| Files | Content |
+|---|---|
+| `Designs/TwoCopies/MeasurableError/Proof` | the dilated experiment `dilExp` of a comb (unitary dilation `RqcLean/Channel/Dilation`), subset sums of a total variation, the measurable-error theorems |
+| `Designs/Graphs/{BfsTree, BfsMatch}` | breadth-first tree, tops and entries, subtree weights, matchings of tree edges |
+| `Designs/Graphs/{GridDAdj, GridDBrick}` | adjacency and windows of the `D`-dimensional grid; brickwork layers and their windows (the grid proofs and the isoperimetry are in `Designs/Strong/Additive/SecondMoments/Sweeps/Grid/`) |
+| `Designs/Strong/Additive/SecondMoments/RandomEdges/{CutBoundary, HittingBound, Volume}` | random edges: same directions, from a lower bound on every cut; from a hitting bound at a fixed number of gates (`annAdvantage_le_of_hit`); the two theorems of `VolumeStatement.lean`, through the two criteria |
+| `Designs/Weak/Relative/SecondMoments/{CriterionProof, Merges, CrossingRate, SignChain/JointBlocks, ChannelComparison, Converse}` | the relative-error criterion for two copies: merging of parts along a gate list; the crossing rate and the one-block potential estimate; the sign chain as a process on signed partitions; the comparison of the two-copy channel with Haar in the completely positive order; the converse |
+| `Misc/Designs/StrongDesign/` | the older depth bounds and their tools (`Theorem3a`, `Theorem3b*`, `Theorem4*`, `WallProof`, `TheoremVMatch`); Propositions R1 and R4 (`PropR`); the complete-graph bound K1 (`CompleteK1`) |
+
+Core additions: `RqcLean/Pauli/Weyl.lean` (Weyl/Pauli basis), `RqcLean/Haar/PauliTwirl.lean` (Haar twirl in an
+orthogonal unitary basis, lift to an extra tensor factor), `RqcLean/Channel/Dilation.lean` (unitary dilation of a Kraus
+family on a system with an ancilla).
+
+## Deviations from the notes
+
+- Theorem 1 mixed: the four non-base type pairs come from complex conjugation of the experiment, not from transposition
+  of the ensemble.
+- `AnnealedReduction` is an upper bound, not the identity `ε_mix(E_T) = max TV(K̄^T(P, ·), uniform)` of
+  `random_edges.md`: that identity needs every site to be touched, which fails with positive probability. The bound
+  `≤ ∑_y ᾱ_y` holds for every schedule (an untouched site `y` has `α_y = 1`).
+- Theorem W: the gain per conflict is bounded with `(m₀ + Ω_o)²` for the minimising centre `o` (the note writes
+  `m₀ + M ≤ m₀ + Ω_o`; with `Ω_max` the factors do not cancel). The stated `ρ` is unchanged.
+
+- Wall profile: `minConf` is the least number of conflicts on any voter path through the block, which reproduces the
+  note's constant 27; the note's Sections 1–3, which define the wall cost `m_W(A)`, are not formalized. The spectral
+  lower bound on the profile is not formalized.
+
+## Not formalized
+
+Theorem 3b's corollaries for `D`-dimensional grids and expanders (need Bollobás–Leader
+and random-graph expansion), the growth version of Theorem 4, and Section 6 (star counterexample) are not formalized. From `random_edges.md`: R2, R3 (birth–death comparison),
+the same-type results R5 and K2 (they need a sign-chain analysis not formalized here), the exact values and the cutoff
+conjecture. From `unified.md`: the per-graph numerical corollaries (path, binary tree) are instances of
+`TheoremUTau` / `TheoremWTau` and are not stated separately.

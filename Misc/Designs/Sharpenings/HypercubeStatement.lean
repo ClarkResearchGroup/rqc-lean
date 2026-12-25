@@ -1,11 +1,12 @@
-import Architectures.Hypercube.HypercubeStatement
+import Designs.Strong.Additive.SecondMoments.Sweeps.HypercubeStatement
 import Misc.Designs.Sharpenings.ExpansionStatement
 
 /-!
 # Strong 2-designs on the hypercube from the expansion bound: statements
 
 This file imports only Mathlib (through other Statement files). It sharpens (in the constants, when `q` is large) the
-main-line theorem `StrongDesign.TwoDesignHypercube` (`Architectures/TwoDesignStatement.lean`).
+main-line theorem `StrongDesign.TwoDesignHypercube`
+(`Designs/Strong/Additive/SecondMoments/ArchitecturesStatement.lean`).
 
 ## Main statements
 

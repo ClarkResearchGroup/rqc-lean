@@ -1,8 +1,8 @@
-import StrongKDesign.Brickwork.Middle.Cor45
-import StrongKDesign.Middle.Gluing
-import StrongKDesign.Middle.PathBlock
-import StrongKDesign.Middle.Recursion
-import StrongKDesign.Brickwork.Middle.Reduction
+import Designs.KCopies.Step2GatesToRegion.BlockAsRegion
+import Designs.KCopies.Step3RegionsToAll.TwoRegions
+import Designs.KCopies.Step2GatesToRegion.PathBlock
+import Designs.Constants.PairRecursion
+import Designs.Strong.Additive.HigherMoments.Criteria.ReversedCircuit
 import Misc.Designs.StrongKDesign.Brickwork.Middle.Snake
 import Misc.Designs.StrongKDesign.Middle.Gluing
 import Misc.Designs.StrongKDesign.Middle.PathBlock
@@ -14,7 +14,7 @@ import Misc.Designs.StrongKDesign.MiddleConstStatement
 /-!
 # Eisert Cor 4.5 on matrices: the forward entropy bound for brickwork: superseded part
 
-Companion of `Designs/Lift/StrongKDesign/Brickwork/Middle/Cor45.lean`,
+Companion of `Designs/KCopies/Step2GatesToRegion/BlockAsRegion.lean`,
 which holds the declarations that the main line uses.
 
 This file instantiates the real-number recursion `midCor45_large`, `midCor45_small`

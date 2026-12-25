@@ -1,13 +1,13 @@
 import ExactEntropy.ThetaFree.Gradient
 import ExactEntropy.Variance.UpperGrad
-import RqcLean.Matrix.Frobenius
+import RqcLean.Matrix.HilbertSchmidt.Norm
 import RqcLean.Channel.HaarStep
-import RqcLean.Matrix.AffSq
-import RqcLean.Matrix.EntropyGrad
-import RqcLean.Matrix.Frame
-import RqcLean.Matrix.Klein
-import RqcLean.Matrix.Loewner
-import RqcLean.Matrix.Log
+import RqcLean.Matrix.Positive.AffineInvariantForm
+import RqcLean.Entropy.Gradient
+import RqcLean.Matrix.Eigenvalues.Diagonalization
+import RqcLean.Entropy.Klein
+import RqcLean.Matrix.Positive.Loewner
+import RqcLean.Matrix.Functions.Log
 
 /-!
 # The upper gradient of the remainder `R = h − h₀ − ℓ`

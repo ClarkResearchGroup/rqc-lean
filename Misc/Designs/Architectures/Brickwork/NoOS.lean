@@ -9,11 +9,15 @@ import Misc.Designs.StrongKDesign.Recursion
 /-!
 # Strong `k`-designs from `D`-dimensional brickwork without the one-sided sandwich hypothesis
 
-`OneSidedSandwich n q j` holds for all `n, q, j` (`oneSidedSandwich`, `StrongKDesign/Sandwich/Assembly3.lean`). This
-file restates the theorems of `Architectures/Brickwork/BrickworkProof.lean` and `Architectures/Brickwork/Numeric.lean`
-that take the hypothesis `hOS : ∀ j, 3 ≤ j → j ≤ k → OneSidedSandwich (L^D) q j` with that hypothesis discharged by
-`fun j _ _ => oneSidedSandwich (L ^ D) q j`, as `StrongKDesign/NoOS.lean` does for the general theorems. The Statement
-Props `BrickworkKSweeps`, `BrickworkKDepth` (`Architectures/Brickwork/BrickworkStatement.lean`) are proved here.
+`OneSidedSandwich n q j` holds for all `n, q, j` (`oneSidedSandwich`,
+`Misc/Designs/StrongKDesign/Sandwich/Assembly3.lean`). This
+file restates the theorems of `Misc/Designs/Architectures/Brickwork/BrickworkProof.lean` and
+`Misc/Designs/Architectures/Brickwork/Numeric.lean` that take the hypothesis
+`hOS : ∀ j, 3 ≤ j → j ≤ k → OneSidedSandwich (L^D) q j` with that hypothesis discharged by
+`fun j _ _ => oneSidedSandwich (L ^ D) q j`, as `Misc/Designs/StrongKDesign/NoOS.lean` does for the general theorems.
+The Statement
+Props `BrickworkKSweeps`, `BrickworkKDepth` (`Misc/Designs/Architectures/Brickwork/BrickworkStatement.lean`) are proved
+here.
 
 ## Main results
 

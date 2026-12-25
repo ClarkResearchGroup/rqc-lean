@@ -1,5 +1,5 @@
 import Misc.Designs.BlockEquilibration.WallCostStatement
-import BlockEquilibration.Gate
+import Designs.TwoCopies.ConnectedBlocks.GateOnCharacters
 
 /-!
 # Wall cost: the smoothing factorization (Theorem 6, first part)

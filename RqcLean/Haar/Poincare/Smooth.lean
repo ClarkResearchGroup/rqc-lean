@@ -3,7 +3,7 @@ import RqcLean.Haar.Poincare.Coupling
 import RqcLean.Haar.Poincare.Mollifier
 import RqcLean.Haar.Poincare.Path
 import RqcLean.Haar.Poincare.ShortLog
-import RqcLean.Matrix.Frobenius
+import RqcLean.Matrix.HilbertSchmidt.Norm
 import Mathlib.Analysis.Calculus.ParametricIntegral
 
 /-!

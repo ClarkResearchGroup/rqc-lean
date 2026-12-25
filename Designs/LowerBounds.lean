@@ -1,21 +1,24 @@
-import LowerBounds.GateCount.Proof
-import LowerBounds.GateCount.Sign
-import LowerBounds.GateCount.Statement
-import LowerBounds.NestedCuts.Proof
-import LowerBounds.NestedCuts.Statement
-import LowerBounds.Order.Haar
-import LowerBounds.Order.Proof
-import LowerBounds.Order.Statement
-import LowerBounds.RandomEdge.Proof
-import LowerBounds.RandomEdge.Statement
-import LowerBounds.RelativeDepth.Proof
-import LowerBounds.RelativeDepth.Statement
-import LowerBounds.RelativeMixed.Proof
-import LowerBounds.RelativeMixed.Statement
-import LowerBounds.RelativeOrder.Haar
-import LowerBounds.RelativeOrder.Proof
-import LowerBounds.RelativeOrder.Statement
-import LowerBounds.TreeSlow.Proof
-import LowerBounds.TreeSlow.Recursion
-import LowerBounds.TreeSlow.Statement
-import LowerBounds.TreeSlow.Support
+import Designs.LowerBounds.AdditiveInK.Haar
+import Designs.LowerBounds.AdditiveInK.Proof
+import Designs.LowerBounds.AdditiveInK.Statement
+import Designs.LowerBounds.GateCount.Proof
+import Designs.LowerBounds.GateCount.Sign
+import Designs.LowerBounds.GateCount.Statement
+import Designs.LowerBounds.NestedCuts.Proof
+import Designs.LowerBounds.NestedCuts.Statement
+import Designs.LowerBounds.RandomEdge.Proof
+import Designs.LowerBounds.RandomEdge.Statement
+import Designs.LowerBounds.RelativeDepth.Proof
+import Designs.LowerBounds.RelativeDepth.Statement
+import Designs.LowerBounds.RelativeInK.Haar
+import Designs.LowerBounds.RelativeInK.Proof
+import Designs.LowerBounds.RelativeInK.Statement
+import Designs.LowerBounds.RelativeMixed.Proof
+import Designs.LowerBounds.RelativeMixed.Statement
+import Designs.LowerBounds.WeakDepth.Chain
+import Designs.LowerBounds.WeakDepth.Proof
+import Designs.LowerBounds.WeakDepth.Statement
+
+/-! # Lower bounds on designs
+
+This file only imports every module in `Designs/LowerBounds/`. The theorems are listed in `Designs/LowerBounds/README.md`. -/

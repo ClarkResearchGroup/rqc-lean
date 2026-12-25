@@ -1,12 +1,12 @@
-import Architectures.RandomEdges.Depth
+import Designs.Strong.Additive.HigherMoments.RandomEdges.GateCountTools
 import Misc.Designs.Architectures.Star.StarStatement
 import Misc.Designs.StrongKDesign.RandomEdge.Witness.Dom
 
 /-!
 # The star against the complete graph
 
-For the star `starGraph c` (`StrongKDesign/StarStatement.lean`), the entropy produced by a gate on a uniformly
-random pair of sites is at most `starC = 2 arbK4` times the entropy produced by a gate on a uniformly random
+For the star `starGraph c` (`Misc/Designs/Architectures/Star/StarStatement.lean`), the entropy produced by a gate on a
+uniformly random pair of sites is at most `starC = 2 arbK4` times the entropy produced by a gate on a uniformly random
 ordered edge of the star. A leaf pair `(i, j)` is compared with the path `i – c – j` (`Drel_gateCE_le_seg` on three
 sites): `D(ρ‖E_{ij} ρ) ≤ arbK4 (D(ρ‖E_{ic} ρ) + D(ρ‖E_{cj} ρ))`. The star also has cut constant `1/(n − 1)²`.
 

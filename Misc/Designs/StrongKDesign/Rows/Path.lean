@@ -1,20 +1,20 @@
-import StrongKDesign.Rows.Path
-import StrongDesign.ProofMeasurable
-import StrongKDesign.ArbProof
-import StrongKDesign.Bridge2
-import StrongKDesign.Operational.Strong
+import Designs.Graphs.Staircase
+import Designs.TwoCopies.MeasurableError.Proof
+import Designs.Model.Windows
+import Designs.Model.TwoCopies
+import Designs.Operational.Strong
 import Misc.Designs.StrongKDesign.NoOS
-import StrongKDesign.Rows.Statement
+import Designs.Graphs.StaircaseStatement
 import Misc.Designs.StrongKDesign.Rows.Statement
 
 /-!
 # Strong `k`-designs: the `k = 2` input of the path/cycle row
 
-The part of `Designs/Lift/StrongKDesign/Rows/Path.lean` that the main line does not use.
+The part of `Designs/Graphs/Staircase.lean` that the main line does not use.
 
 The `k = 2` input of the path/cycle row for `arbWindowsK` (`Misc/Designs/StrongKDesign/NoOS.lean`) with the window type
 `IsGSweep g`: `strongDesignUniversalMeas` (the block criterion with connected windows, in measurable error), turned
-into strong 2-error by `sErrLe_two_of_measErrLe` (`StrongKDesign/Bridge2.lean`). The
+into strong 2-error by `sErrLe_two_of_measErrLe` (`Designs/Model/TwoCopies.lean`). The
 row statements themselves (`pathRowK`, `pathStairK`) are in `Misc/Designs/StrongKDesign/Rows/Proof.lean`.
 
 ## Main results

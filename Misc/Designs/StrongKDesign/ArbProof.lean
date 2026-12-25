@@ -1,7 +1,7 @@
-import StrongKDesign.ArbProof
-import StrongKDesign.ArbStatement
-import StrongKDesign.Operational.Strong
-import StrongKDesign.RandomSchedule.TwoQuery
+import Designs.Model.Windows
+import Designs.Model.WindowsStatement
+import Designs.Operational.Strong
+import Designs.Operational.TwoQuery
 import Misc.Designs.StrongKDesign.LadderLemmas
 import Misc.Designs.StrongKDesign.Interval
 import Misc.Designs.StrongKDesign.LadderStatement
@@ -10,7 +10,7 @@ import Misc.Designs.StrongKDesign.Hyp
 /-!
 # Strong `k`-designs on arbitrary architectures: proofs
 
-The part of `Designs/Lift/StrongKDesign/ArbProof.lean` that the main line does not use.
+The part of `Designs/Model/Windows.lean` that the main line does not use.
 
 Proofs of `ArbBlocksK` and `ArbWindowsK` (`Misc/Designs/StrongKDesign/ArbStatement.lean`) with the hypothesis
 `OneSidedSandwich`; `Misc/Designs/StrongKDesign/NoOS.lean` discharges it and proves the Statement Props (`arbBlocksK`,
@@ -119,7 +119,8 @@ theorem arb_blocks {k g : ℕ} {κ ε : ℝ} {N : ℝ → ℕ} {η : ℝ → ℝ
   rw [hsplit]
   exact sErrLe_cat_sandwich _ _ _ hrun
 
-/-- `ArbBlocksK` with the hypothesis `OneSidedSandwich` (discharged in `arbBlocksK`, `StrongKDesign/NoOS.lean`). -/
+/-- `ArbBlocksK` with the hypothesis `OneSidedSandwich` (discharged in `arbBlocksK`,
+`Misc/Designs/StrongKDesign/NoOS.lean`). -/
 theorem arbBlocksK_ofOS (n q k g : ℕ) (κ ε : ℝ) (N : ℝ → ℕ) (η : ℝ → ℝ) (B : ℕ → List (Edge n))
     (X Y : List (Edge n)) (M : ℕ) (S : Fin M → Edge n)
     (hn : 2 ≤ n) (hq : 2 ≤ q) (hg : 1 ≤ g) (hk : 3 ≤ k) (hκ : 136 ≤ κ) (hε0 : 0 < ε) (hε1 : ε ≤ 1)
@@ -144,7 +145,8 @@ theorem blocks_count_le_ceil {k : ℕ} (hk : 3 ≤ k) {x : ℝ} (hx : 0 ≤ x) (
   push_cast [h1, h2]
   nlinarith only [hc, hk1]
 
-/-- `ArbWindowsK` with the hypothesis `OneSidedSandwich` (discharged in `arbWindowsK`, `StrongKDesign/NoOS.lean`). -/
+/-- `ArbWindowsK` with the hypothesis `OneSidedSandwich` (discharged in `arbWindowsK`,
+`Misc/Designs/StrongKDesign/NoOS.lean`). -/
 theorem arbWindowsK_ofOS (n q k g : ℕ) (P : List (Edge n) → Prop) (R₂ : ℝ → ℝ) (κ ε : ℝ) (N : ℝ → ℕ)
     (η : ℝ → ℝ) (R M : ℕ) (S : Fin M → Edge n)
     (hn : 2 ≤ n) (hq : 2 ≤ q) (hg : 1 ≤ g) (hk : 3 ≤ k) (hκ : 136 ≤ κ) (hε0 : 0 < ε) (hε1 : ε ≤ 1)

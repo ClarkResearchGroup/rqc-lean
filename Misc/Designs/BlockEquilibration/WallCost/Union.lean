@@ -1,5 +1,5 @@
 import Misc.Designs.BlockEquilibration.WallCost.Basic
-import BlockEquilibration.Partition
+import Designs.TwoCopies.ConnectedBlocks.SetPartitions
 
 /-!
 # Wall union bound and the fixed-direction lower bound

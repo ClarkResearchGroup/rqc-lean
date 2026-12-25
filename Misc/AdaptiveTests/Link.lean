@@ -1,6 +1,6 @@
 import Mathlib.Logic.Equiv.Prod
 import Misc.AdaptiveTests.Strategy
-import RqcLean.Matrix.KronPi
+import RqcLean.Matrix.KroneckerProduct
 
 /-!
 # Vectorization, link operators of query sequences, and the wire permutation to parallel moments
@@ -20,9 +20,9 @@ output and input of every slot with `s j = true` and then groups all outputs bef
 
 `Π (⊗_j |V_j⟩⟩⟨⟨V_j|) Π† = |kronPi W⟩⟩⟨⟨kronPi W|`, `V_j = if s j then (W j)ᵀ else W j`,
 
-where `kronPi W = ⊗_j W_j` on `κ → ι` (`kronPi`, `RqcLean/Matrix/KronPi.lean`). This is Eisert (3.14): the letters `Uᵀ` and `U† = Ūᵀ` are
-swapped slots with `W_j = U` and `W_j = Ū`. Sorting the slots into two groups identifies `kronPi` of a
-`Sum.elim` with a Kronecker product (`reindex_kronPi_sumElim`), and a relabelling of slots is a reindexing
+where `kronPi W = ⊗_j W_j` on `κ → ι` (`kronPi`, `RqcLean/Matrix/KroneckerProduct.lean`). This is Eisert (3.14): the
+letters `Uᵀ` and `U† = Ūᵀ` are swapped slots with `W_j = U` and `W_j = Ū`. Sorting the slots into two groups identifies
+`kronPi` of a `Sum.elim` with a Kronecker product (`reindex_kronPi_sumElim`), and a relabelling of slots is a reindexing
 (`reindex_kronPi_arrowCongr`); `Misc/Designs/StrongKDesign/Sandwich/Link.lean` combines them into `R_w(U) ≅ U^{⊗p} ⊗ Ū^{⊗p'}`.
 
 Main results:

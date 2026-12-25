@@ -1,4 +1,4 @@
-import StrongDesign.RandomEdge.ProofStrong
+import Designs.TwoCopies.WeightFunction.CutConstants
 import Misc.Designs.StrongDesign.RandomEdge.ProofStrong
 import Misc.Designs.StrongDesign.RandomStrongStatement
 import Misc.Designs.StrongDesign.RandomEdge.Proof
@@ -9,7 +9,7 @@ import Misc.Designs.StrongDesign.RandomEdge.Proof
 Proves `strongDesignRandomEdgeDeg : StrongDesignRandomEdgeDeg` (`Misc/Designs/StrongDesign/RandomStrongStatement.lean`) with
 Theorem U at `Δ − 1 < λ < q²` (`theoremUTau`) for mixed types and the cut constant `c_G = w_min` for same types: on a
 connected graph every non-absorbed set is crossed by an edge, whose two orientations carry weight `≥ w_min`
-(`wmin_le_cutW`). The helpers are in `StrongDesign/ProofRandomStrong.lean`.
+(`wmin_le_cutW`). The helpers are in `Misc/Designs/StrongDesign/ProofRandomStrong.lean`.
 
 ## Main results
 

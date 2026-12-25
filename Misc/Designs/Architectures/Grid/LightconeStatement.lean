@@ -1,4 +1,4 @@
-import StrongDesign.LightconeStatement
+import Designs.Model.TwoQueries.LightConeStatement
 import Misc.Designs.Architectures.Grid.GridStatement
 
 /-!
@@ -10,7 +10,7 @@ This file imports only Mathlib (through Statement files); the proof is in
 ## Main statements
 
 * `LightconeGrid`: on the `L × L` grid of `Misc/Designs/Architectures/Grid/GridStatement.lean`, gates on grid edges in depth
-  `R < 2(L − 1)` (`IsLayered`, `StrongDesign/LightconeStatement.lean`) give `τ(S), τ(S^rev) ≥ 1 − q^{−2}`.
+  `R < 2(L − 1)` (`IsLayered`, `Designs/Model/TwoQueries/LightConeStatement.lean`) give `τ(S), τ(S^rev) ≥ 1 − q^{−2}`.
 -/
 
 noncomputable section

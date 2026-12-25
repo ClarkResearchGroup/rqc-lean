@@ -1,17 +1,17 @@
-import StrongKDesign.Graph.ExpanderSingleLogStatement
-import StrongKDesign.RandomEdge.ExpanderStatement
-import StrongKDesign.RandomEdge.WeakStatement
+import Designs.Model.GraphWindowStatement
+import Designs.Model.GraphWeightStatement
+import Designs.Model.RandomEdgeStatement
 import Misc.Designs.StrongKDesign.Graph.ExpanderSingleLogStatement
 
 /-!
 # Single-log strong `k`-designs from random edges of a bounded-degree expander: constants
 
-This file holds the part of `StrongKDesign/RandomEdge/ExpanderStatement.lean` that only superseded results use.
+This file holds the part of `Designs/Model/GraphWeightStatement.lean` that only superseded results use.
 
 Note: `Notes/wip/witness/random_edge_expander.md` (Theorem RE′); the Lean form of the argument is section 2 of
 `Notes/wip/witness/random_edge_blueprint.md`. This file imports only Mathlib (through the Statement files
-`StrongKDesign/ExpanderSingleLogStatement.lean`, `StrongKDesign/WeakRandomEdgeStatement.lean` and those they
-import) and is part of the audit surface. It holds the model and the constants that the general machinery
+`StrongKDesign/ExpanderSingleLogStatement.lean`, `Misc/Designs/StrongKDesign/WeakRandomEdgeStatement.lean` and those
+they import) and is part of the audit surface. It holds the model and the constants that the general machinery
 (`StrongKDesign/RandomEdgeExp/`) and the other random-edge statements use. The headline Prop
 `RandomEdgeExpanderKGapAll` and its gate count `reDepthAll` are in
 `Misc/Designs/Architectures/Expander/RandomEdgeExpanderStatement.lean`; the proof is in

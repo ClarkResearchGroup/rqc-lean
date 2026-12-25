@@ -1,12 +1,12 @@
-import LowerBounds.NestedCuts.Statement
-import StrongKDesign.Operational.Graph
-import StrongKDesign.RandomEdge.Matched.ConeLower
-import StrongKDesign.RandomEdge.Matched.Convert
+import Designs.LowerBounds.NestedCuts.Statement
+import Designs.Operational.Graph
+import Designs.CutBounds.LightCone
+import Designs.Model.RandomEdgeErrors
 
 /-!
 # Nested-cuts lower bound for random edges: proofs
 
-The statements are in `LowerBounds/NestedCuts/Statement.lean`.
+The statements are in `Statement.lean`.
 
 By `ConeLower.cone_error_lower`, a `(1, 1)` error at most `1/4` forces the light cone of `x` to contain `y` with
 probability at least `1/4`. Let `M` be the largest level of a site in the light cone. One gate raises `M` by at most

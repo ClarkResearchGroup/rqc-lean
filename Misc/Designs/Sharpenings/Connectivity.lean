@@ -1,14 +1,15 @@
-import StrongDesign.Core.Proof
+import Designs.TwoCopies.Criteria.CriteriaProof
 import Misc.Designs.Sharpenings.ConnectivityStatement
 
 /-!
 # The connectivity criterion with a faster rate
 
-Proof of `Misc/Designs/Sharpenings/ConnectivityStatement.lean`. The main-line proof (`Core/SameValue.lean`) follows the expected
-number of classes in the merge/move process on partitions of the sites. Here the expected number of pairs of classes is
-followed instead. If a block can cause `d` merges of `m` classes and each happens with probability at least `γ`, the
-expected number of pairs is at most that of `m - Bin(d, γ)` classes (`classVal_pairs_le_join`), and a block that crosses
-`T ≤ min(2d, m)` classes removes at least `T γ (1 - γ/4)(m - 1)/2` pairs (`binPairs_le_of_crossed`).
+Proof of `Misc/Designs/Sharpenings/ConnectivityStatement.lean`. The main-line proof
+(`Designs/TwoCopies/Criteria/SameValue.lean`) follows the expected number of classes in the merge/move process on
+partitions of the sites. Here the expected number of pairs of classes is followed instead. If a block can cause `d`
+merges of `m` classes and each happens with probability at least `γ`, the expected number of pairs is at most that of
+`m - Bin(d, γ)` classes (`classVal_pairs_le_join`), and a block that crosses `T ≤ min(2d, m)` classes removes at least
+`T γ (1 - γ/4)(m - 1)/2` pairs (`binPairs_le_of_crossed`).
 
 ## Main results
 
@@ -21,7 +22,7 @@ namespace StrongDesign
 
 open BlockEquilibration
 open private pairS_comm numClasses_joinGates_moveS_le classSet mem_classSet Crossed numClasses_joinGates_add_le
-  countBlocks_reverse_map_rev from StrongDesign.Core.SameValue
+  countBlocks_reverse_map_rev from Designs.TwoCopies.Criteria.SameValue
 
 variable {n q : ℕ}
 

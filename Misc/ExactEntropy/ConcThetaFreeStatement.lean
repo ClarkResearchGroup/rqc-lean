@@ -4,7 +4,7 @@ import Misc.ExactEntropy.ConcStatement
 /-!
 # Concentration of `S_t` with the θ-free variance bound (self-contained statement)
 
-This file imports only `ExactEntropy/Statement.lean` and `ExactEntropy/ConcStatement.lean` (for the
+This file imports only `ExactEntropy/Statement.lean` and `Misc/ExactEntropy/ConcStatement.lean` (for the
 mean offset `betaB`; that file imports only `Statement.lean`).  It is `TheoremConc` with the
 variance bound `VB` replaced by the θ-free `VB2` (the right-hand side of `TheoremVar2'Final`):
 with `τ = κ t`,
@@ -13,7 +13,7 @@ with `τ = κ t`,
 
 Unlike `VB`, `VB2` does not contain `θτ = d²ε²t/(d²−1)`: it is small as soon as
 `τ(1+τ)(1 + log²(1+τ)) e^{3τ/d} / d² → 0`, for every spectrum of `C`.
-Proof: `ExactEntropyStatement.theoremConc2` in `EntropyRates/ConcThetaFreeProof.lean` (library `EntropyRates`).
+Proof: `ExactEntropyStatement.theoremConc2` in `Misc/EntropyRates/ConcThetaFreeProof.lean` (library `EntropyRates`).
 -/
 
 open Matrix MeasureTheory Real

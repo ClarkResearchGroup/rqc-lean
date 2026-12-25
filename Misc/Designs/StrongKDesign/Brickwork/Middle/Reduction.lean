@@ -1,21 +1,21 @@
-import StrongKDesign.Brickwork.Middle.Reduction
-import StrongDesign.Brickwork.GridDBrick
-import StrongKDesign.Hyp
-import StrongKDesign.Middle.Reduction
-import StrongKDesign.Middle.SweepBrickwork
+import Designs.Strong.Additive.HigherMoments.Criteria.ReversedCircuit
+import Designs.Graphs.GridDBrick
+import Designs.Model.MiddleStatement
+import Designs.KCopies.Averages.EntropyToError
+import Designs.KCopies.Averages.GateRules
 
 /-!
 # `MiddleBrickwork` from a forward entropy bound: superseded part
 
-Companion of `Designs/Lift/StrongKDesign/Brickwork/Middle/Reduction.lean`,
+Companion of `Designs/Strong/Additive/HigherMoments/Criteria/ReversedCircuit.lean`,
 which holds the declarations that the main line uses.
 
 `chanList p p' α l` is the composition of the gate twirls along the edge list `l` (head first), and
 `EntropyLe n q p p' l θ` says `D(Φρ ‖ E Φρ) ≤ 2θ²` for `Φ = chanList l`, every finite reference and every positive
 definite state `ρ`.
-`middle_of_Drel` (`StrongKDesign/Middle/Reduction.lean`) needs an entropy bound for the forward channel (`W`, then the
-brickwork) and one for the mirror channel (both reversed). For brickwork the second follows from the first: the gates
-of a layer are disjoint, so reversed brickwork acts like brickwork in the reversed layer order, which is again a
+`middle_of_Drel` (`Designs/KCopies/Averages/EntropyToError.lean`) needs an entropy bound for the forward channel (`W`,
+then the brickwork) and one for the mirror channel (both reversed). For brickwork the second follows from the first: the
+gates of a layer are disjoint, so reversed brickwork acts like brickwork in the reversed layer order, which is again a
 periodic brick order, and `rev W` satisfies `MErrLe` whenever `W` does (`mErrLe_rev`).
 
 ## Main declarations

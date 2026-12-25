@@ -2,7 +2,7 @@ import RqcLean.Entropy.Weighted.Klein
 import RqcLean.Entropy.DPI
 import RqcLean.Channel.CondExp
 import RqcLean.Channel.PolarIsometry
-import RqcLean.Matrix.Factorization
+import RqcLean.Matrix.Positive.Factorization
 
 /-!
 # A weighted divergence with a weight commuting with the second argument

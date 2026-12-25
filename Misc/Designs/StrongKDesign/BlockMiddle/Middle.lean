@@ -1,8 +1,8 @@
 import Misc.Designs.StrongKDesign.BlockMiddle.Sectors
-import StrongKDesign.Middle.Lemma52Bridge
-import StrongKDesign.Brickwork.Middle.Reduction
+import Designs.KCopies.Pairs.PairBridge
+import Designs.Strong.Additive.HigherMoments.Criteria.ReversedCircuit
 import Misc.Designs.StrongKDesign.BlockMiddle.GlueChain
-import StrongKDesign.Middle.Lemma52
+import Designs.KCopies.Step4PairsAreRare.TwoDesign
 
 /-!
 # The block middle theorem

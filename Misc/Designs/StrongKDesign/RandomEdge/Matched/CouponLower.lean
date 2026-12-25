@@ -1,12 +1,12 @@
-import StrongKDesign.RandomEdge.Matched.CouponLower
-import StrongKDesign.RandomEdge.Exp.Graph
-import StrongKDesign.Sanity
-import StrongKDesign.WeakLower.Test
+import Designs.CutBounds.UntouchedSites
+import Designs.Graphs.EdgeWeight
+import Designs.Model.Sanity
+import Designs.CutBounds.CollisionTest
 
 /-!
 # Coupon-collector lower bound for random edges at constant error: superseded part
 
-The part of `Designs/Lift/StrongKDesign/RandomEdge/Matched/CouponLower.lean` that the main line does not use.
+The part of `Designs/CutBounds/UntouchedSites.lean` that the main line does not use.
 
 ## Main declarations
 

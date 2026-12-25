@@ -1,14 +1,14 @@
-import StrongKDesign.RandomEdge.MatchedLog.Statement
-import StrongDesign.ExpanderDefs
-import StrongKDesign.RandomEdge.ExpanderStatement
-import StrongKDesign.RandomEdge.MatchedLog.ConstStatement
-import StrongKDesign.RandomEdge.WeakStatement
+import Designs.Model.MinCutDefsStatement
+import Designs.Graphs.ExpansionStatement
+import Designs.Model.GraphWeightStatement
+import Designs.Strong.Additive.HigherMoments.RandomEdges.Law.ConstantsStatement
+import Designs.Model.RandomEdgeStatement
 import Misc.Designs.StrongKDesign.RandomEdge.MatchedLog.ConstStatement
 
 /-!
 # Matched strong additive reduction from `k` to `2` for random edges: statements
 
-The part of `Designs/Lift/StrongKDesign/RandomEdge/MatchedLog/Statement.lean` that the main line does not use. The model
+The part of `Designs/Model/MinCutDefsStatement.lean` that the main line does not use. The model
 is that of the main-line file.
 
 ## Main statements

@@ -3,7 +3,7 @@ import RqcLean.Haar.Twirl2Real
 import RqcLean.Analysis.Moments
 import Noisy.TheoremA.Statement
 import RqcLean.Matrix.Basic
-import RqcLean.Matrix.TracePower
+import RqcLean.Matrix.Eigenvalues.TracePower
 
 /-!
 # Noisy/TheoremA/Normalise: Lemma 5, Step 3 of `moment_theorem.tex` (the normalisation `(1+ξ)^{-n}`)

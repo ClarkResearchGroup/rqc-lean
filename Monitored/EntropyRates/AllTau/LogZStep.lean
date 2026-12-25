@@ -1,5 +1,5 @@
 import EntropyRates.AllTau.XiBound
-import RqcLean.Matrix.SpecSum
+import RqcLean.Matrix.Eigenvalues.SpectralSum
 import RqcLean.Analysis.LogTaylor
 import RqcLean.Probability.Integrable
 import RqcLean.Spectral.PowerSums

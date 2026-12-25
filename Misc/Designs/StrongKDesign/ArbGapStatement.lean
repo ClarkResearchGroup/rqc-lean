@@ -1,30 +1,31 @@
-import StrongKDesign.Rows.Statement
+import Designs.Graphs.StaircaseStatement
 import Misc.Designs.StrongKDesign.Rows.Statement
-import StrongKDesign.MiddleArbConstStatement
-import StrongKDesign.Middle.PathGap
+import Designs.Constants.AnyGraphStatement
+import Designs.Model.PathGapStatement
 import Misc.Designs.StrongKDesign.LadderStatement
 import Misc.Designs.StrongKDesign.Middle.PathGap
 
 /-!
 # Strong `k`-designs on arbitrary architectures in terms of the path gap: statements
 
-This file imports only Mathlib (through the Statement files `StrongKDesign/Rows/Statement.lean`,
-`Misc/Designs/StrongKDesign/Rows/Statement.lean`, `StrongKDesign/ArbStatement.lean`,
-`StrongKDesign/MiddleArbConstStatement.lean`, `StrongKDesign/Middle/PathGap.lean` and those of `StrongDesign`).
-The proofs are in `StrongKDesign/ArbGapFree.lean`.
+This file imports only Mathlib (through the Statement files `Designs/Graphs/StaircaseStatement.lean`,
+`Misc/Designs/StrongKDesign/Rows/Statement.lean`, `Designs/Model/WindowsStatement.lean`,
+`Designs/Constants/AnyGraphStatement.lean`, `Designs/Model/PathGapStatement.lean` and those of `StrongDesign`).
+The proofs are in `Misc/Designs/StrongKDesign/ArbGapFree.lean`.
 
-The statements of `StrongKDesign/ArbStatement.lean` and `Misc/Designs/StrongKDesign/Rows/Statement.lean` take the middle theorem
+The statements of `Designs/Model/WindowsStatement.lean` and `Misc/Designs/StrongKDesign/Rows/Statement.lean` take the
+middle theorem
 (`MiddleGSweep n q k g N η`, TEX Theorem 7) as a hypothesis. Here it is supplied by its proof for arbitrary `g`-sweeps
-(`middleGSweep_pathGap`, `StrongKDesign/MiddleArbFree.lean`) with the explicit constants
+(`middleGSweep_pathGap`, `Misc/Designs/StrongKDesign/MiddleArbFree.lean`) with the explicit constants
 `N θ = Narb n q k g (pathGap q k) θ` and `η = etaArb n q k`, `etaArb n q k θ = θ⁴/(64 · 4^k k³ n log q)`
-(`StrongKDesign/MiddleArbConstStatement.lean`). The ladder constant is fixed at `κ = 136`:
+(`Designs/Constants/AnyGraphStatement.lean`). The ladder constant is fixed at `κ = 136`:
 `θ = kTheta 136 ε k = 68 (ε/136)^(2^(k−3))` and `ε_2 = kEpsTwo 136 ε k = 136 (ε/136)^(2^(k−2))`. At `κ = 136` the
 accuracy `min(ε_2, η θ)` of the strong 2-design blocks equals `etaArb n q k θ` (`kEpsL_136_arb`), so the minimum does
 not appear. All errors are in the half norm.
 
-There is no hypothesis on the path gap `pathGap q k` (`StrongKDesign/Middle/PathGap.lean`), the gap of the path
+There is no hypothesis on the path gap `pathGap q k` (`Designs/Model/PathGapStatement.lean`), the gap of the path
 Hamiltonian uniform in the path length, for all orders `1 ≤ r ≤ k`: it is positive for `q ≥ 2`, `k ≥ 1`
-(`pathGap_pos`, `StrongKDesign/Middle/PathGapPos.lean`).
+(`pathGap_pos`, `Misc/Designs/StrongKDesign/Middle/PathGapPos.lean`).
 
 ## Scaling
 

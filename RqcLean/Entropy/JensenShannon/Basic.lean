@@ -3,7 +3,7 @@ import RqcLean.Entropy.Chi2
 /-!
 # The quantum Jensen–Shannon divergence
 
-`qjs ρ σ = ½ D(ρ‖m) + ½ D(σ‖m)` with `m = ½(ρ + σ)` and `D = Drel` (`RqcLean/Matrix/Klein.lean`), for matrices
+`qjs ρ σ = ½ D(ρ‖m) + ½ D(σ‖m)` with `m = ½(ρ + σ)` and `D = Drel` (`RqcLean/Entropy/Klein.lean`), for matrices
 `Matrix ι ι ℂ` over any finite index type. For positive definite `ρ, σ` it equals
 `½ tr η(ρ) + ½ tr η(σ) − tr η(m)` with `η(x) = x log x`, with no condition on the traces.
 

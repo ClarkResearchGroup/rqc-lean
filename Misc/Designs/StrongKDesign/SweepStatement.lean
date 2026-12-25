@@ -1,16 +1,16 @@
-import StrongKDesign.SweepStatement
-import StrongKDesign.ArbStatement
-import StrongKDesign.Graph.ExpanderSingleLogStatement
+import Designs.Model.SweepStatement
+import Designs.Model.WindowsStatement
+import Designs.Model.GraphWindowStatement
 import Misc.Designs.StrongKDesign.LadderStatement
-import StrongKDesign.Middle.PathGap
-import StrongKDesign.RandomEdge.SingleStatement
+import Designs.Model.PathGapStatement
+import Designs.Constants.PairDefectStatement
 import Misc.Designs.StrongKDesign.MiddleArbRouteStatement
 import Misc.Designs.StrongKDesign.Middle.PathGap
 
 /-!
 # Consecutive sweeps of any connected graph: statements: superseded part
 
-The part of `Designs/Lift/StrongKDesign/SweepStatement.lean` that the main line does not use.
+The part of `Designs/Model/SweepStatement.lean` that the main line does not use.
 
 ## Main declarations
 

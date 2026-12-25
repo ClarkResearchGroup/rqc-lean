@@ -2,7 +2,7 @@ import Mathlib
 import RqcLean.Entropy.DPI
 import RqcLean.Entropy.Pinching.BlockSum
 import RqcLean.Entropy.Weighted.Hellinger
-import RqcLean.Matrix.SquareRoot
+import RqcLean.Matrix.Functions.SquareRoot
 
 /-!
 # The Hellinger distance to a conditional expectation is at most the relative entropy

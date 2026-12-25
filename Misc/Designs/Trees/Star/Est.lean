@@ -1,9 +1,10 @@
-import Trees.Star.Est
+import Designs.Strong.Additive.SecondMoments.Trees.Star.Est
 
 /-!
 # Weakly good sites stay weakly good with a relaxed threshold
 
-Setting of `Trees/Star/Est.lean`: `T : IsDaryTree d H root par ht`, `2 ≤ n`, `2 ≤ q`, `p = coefP q ≥ 4/5`.
+Setting of `Designs/Strong/Additive/SecondMoments/Trees/Star/Est.lean`: `T : IsDaryTree d H root par ht`, `2 ≤ n`,
+`2 ≤ q`, `p = coefP q ≥ 4/5`.
 
 ## Main definitions (namespace `StrongDesign`)
 

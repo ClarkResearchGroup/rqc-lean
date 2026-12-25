@@ -4,7 +4,7 @@ import Misc.Designs.StrongDesign.DepthStatement
 /-!
 # Theorem 4: drift, accounting and contraction of the deficit
 
-Lemmas 5.2 to 5.5 of `StrongDesign/note/depth_proofs.md`, Section 5.
+Lemmas 5.2 to 5.5 of `Designs/TwoCopies/note/depth_proofs.md`, Section 5.
 
 The supermartingale of Lemma 5.3 and the pathwise accounting of Lemma 5.4 are proved together as one induction over the
 gate list (`ex_accounting`): if `M` is a family of pairwise disjoint conflicts at `V` occurring in `B`, and a

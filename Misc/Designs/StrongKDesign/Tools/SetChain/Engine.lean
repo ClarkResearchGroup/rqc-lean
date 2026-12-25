@@ -1,4 +1,4 @@
-import StrongKDesign.Tools.SetChain.Engine
+import Designs.Strong.Additive.HigherMoments.RandomEdges.Step7SetProcess.Decay
 import Misc.Designs.StrongKDesign.Tools.SetChain.WeightedCount
 
 /-!
@@ -6,9 +6,10 @@ import Misc.Designs.StrongKDesign.Tools.SetChain.WeightedCount
 
 ## Main results
 
-* `setChain_decay`: the case `Es = E` of `setChain_decay_cut` (`StrongKDesign/Tools/SetChain/Engine.lean`):
-  `x T ≤ 2 C0 (a E x 0 + β F0) / (1 + μ/E)^T + 2 C0 β F1 (1 + μ/E) E / μ` with
-  `F0 = qf (∑ w) (b0 E/(1 − λ − μ))`, `F1 = qf (∑ w) (λ bL/(2(1 − λ)))`.
+* `setChain_decay`: the case `Es = E` of `setChain_decay_cut`
+  (`Designs/Strong/Additive/HigherMoments/RandomEdges/Step7SetProcess/Decay.lean`):
+  `x T ≤ 2 C0 (a E x 0 + β F0) / (1 + μ/E)^T + 2 C0 β F1 (1 + μ/E) E / μ` with `F0 = qf (∑ w) (b0 E/(1 − λ − μ))`,
+  `F1 = qf (∑ w) (λ bL/(2(1 − λ)))`.
 -/
 
 noncomputable section

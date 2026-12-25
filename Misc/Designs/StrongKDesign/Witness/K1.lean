@@ -1,14 +1,14 @@
-import StrongKDesign.Witness.K1
+import Designs.KCopies.Pairs.NoPair
 import Misc.RqcLean.Entropy.BlockCE
-import StrongKDesign.Witness.Commutant
-import StrongKDesign.Middle.IndepGlue
+import Designs.KCopies.Pairs.Diagrams
+import Designs.KCopies.Averages.Independent
 import Misc.Designs.StrongKDesign.Witness.Commutant
 import Misc.Designs.StrongKDesign.Witness.Support
 
 /-!
 # The witness lemma K1: superseded part
 
-Companion of `Designs/Lift/StrongKDesign/Witness/K1.lean`,
+Companion of `Designs/KCopies/Pairs/NoPair.lean`,
 which holds the declarations that the main line uses.
 
 Notation as there: `E_B = regionCE B`, `F_B = latIndepCE B`, `Q_J = latQ J`. The witness lemma says that, for disjoint
@@ -21,7 +21,7 @@ It is the lattice instance of the generic lemma `Rqc.Drel_compress_le` (`Misc/Rq
 (a) `F_L Q_J = Q_J` (operators on disjoint regions commute);
 (b) `Q_J` commutes with the range of `E_{L∪J}` (`E_J E_{L∪J} = E_{L∪J}` and `Q_J` is central in the range of `E_J`);
 (c) `F_L` fixes `Q_J · E_{L∪J} X`: the range of `E_{L∪J}` is spanned by walled-Brauer diagrams of `L ∪ J` times
-operators on the spectator (`StrongKDesign/Witness/Commutant.lean`); `Q_J` kills the diagrams that cross the wall, and
+operators on the spectator (`Designs/KCopies/Pairs/Diagrams.lean`); `Q_J` kills the diagrams that cross the wall, and
 the wall-preserving diagrams commute with the forward and the conjugate unitaries of `L`.
 
 ## Main declarations

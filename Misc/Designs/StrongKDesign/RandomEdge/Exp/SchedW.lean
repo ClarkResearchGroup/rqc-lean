@@ -1,12 +1,12 @@
-import StrongKDesign.RandomEdge.Exp.SchedW
-import StrongKDesign.Bridge2
-import StrongKDesign.RandomEdge.Annealed.SchedDist
-import StrongKDesign.RandomEdge.WeakStatement
+import Designs.Model.RandomEdgeSchedule
+import Designs.Model.TwoCopies
+import Designs.Model.RandomEdgeMeasure
+import Designs.Model.RandomEdgeStatement
 
 /-!
 # The law of random gates drawn from `w` as an integral: superseded part
 
-The part of `Designs/Lift/StrongKDesign/RandomEdge/Exp/SchedW.lean` that the main line does not use.
+The part of `Designs/Model/RandomEdgeSchedule.lean` that the main line does not use.
 
 ## Main declarations
 

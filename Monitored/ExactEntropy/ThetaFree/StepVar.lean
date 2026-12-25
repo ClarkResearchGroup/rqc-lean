@@ -4,15 +4,15 @@ import ExactEntropy.ThetaFree.Increment
 import ExactEntropy.ThetaFree.Scalar
 import RqcLean.Haar.Poincare.Coupling
 import RqcLean.Haar.Poincare.Main
-import RqcLean.Matrix.Frobenius
-import RqcLean.Matrix.SpecSum
+import RqcLean.Matrix.HilbertSchmidt.Norm
+import RqcLean.Matrix.Eigenvalues.SpectralSum
 import RqcLean.Probability.Integrable
-import RqcLean.Matrix.EntropyGrad
-import RqcLean.Matrix.Frame
-import RqcLean.Matrix.Klein
-import RqcLean.Matrix.Loewner
+import RqcLean.Entropy.Gradient
+import RqcLean.Matrix.Eigenvalues.Diagonalization
+import RqcLean.Entropy.Klein
+import RqcLean.Matrix.Positive.Loewner
 import ExactEntropy.Tools.SchurTest
-import RqcLean.Matrix.UnitaryInvariant
+import RqcLean.Matrix.Eigenvalues.UnitaryInvariant
 
 /-!
 # One martingale step

@@ -1,11 +1,11 @@
-import StrongDesign.RandomEdge.AnnealedLyap
-import StrongDesign.RandomEdge.Statement
-import StrongDesign.Coins
+import Designs.TwoCopies.Criteria.RandomEdgeLyapunov
+import Designs.Model.TwoQueries.RandomEdgeStatement
+import Designs.TwoCopies.VoterReduction.Coins
 
 /-!
 # Lyapunov bounds for the annealed voter model (part not on the main line)
 
-Split off from `Designs/K2/StrongDesign/RandomEdge/AnnealedLyap.lean`, which keeps what the main line uses.
+Split off from `Designs/TwoCopies/Criteria/RandomEdgeLyapunov.lean`, which keeps what the main line uses.
 
 ## Main results
 

@@ -1,7 +1,7 @@
 import RqcLean.Entropy.JensenShannon.Basic
 import RqcLean.Analysis.LogCosh
 import RqcLean.Matrix.Adjoint
-import RqcLean.Matrix.KyFan
+import RqcLean.Matrix.Eigenvalues.KyFan
 
 /-!
 # The square root of the S-divergence is a metric (Sra)
@@ -12,7 +12,7 @@ import RqcLean.Matrix.KyFan
 1. congruence invariance `sdiv (Pᴴ A P) (Pᴴ B P) = sdiv A B` for `det P ≠ 0`;
 2. reduction to `A = 1` through `P = U D^{-1/2}` (`U` the eigenvector unitary of `A`);
 3. `sdiv 1 M = Σᵢ δ²(1, μᵢ)` over the eigenvalues `μ` of `M`, with `δ² = sdivReal` (`RqcLean/Analysis/LogCosh.lean`);
-4. the Fiedler bound `∏ (b↓ᵢ + c↓ᵢ) ≤ det (B + C)` (`RqcLean/Matrix/KyFan.lean`) gives
+4. the Fiedler bound `∏ (b↓ᵢ + c↓ᵢ) ≤ det (B + C)` (`RqcLean/Matrix/Eigenvalues/KyFan.lean`) gives
    `Σᵢ δ²(b↓ᵢ, c↓ᵢ) ≤ sdiv B C`;
 5. the scalar triangle inequality for `√δ²` and Minkowski in `ℝⁿ` assemble the triangle inequality.
 
@@ -201,7 +201,7 @@ theorem sum_sdivReal_le_sdiv {B C : Matrix ι ι ℂ} (hB : B.PosDef) (hC : C.Po
 
 /-- **Sra's theorem**: `√sdiv` satisfies the triangle inequality on positive definite matrices,
 `√(sdiv A C) ≤ √(sdiv A B) + √(sdiv B C)`. The Fiedler bound `∏ (λ↓ᵢ(B) + λ↓ᵢ(C)) ≤ det (B + C)` enters through
-`prod_eigenvalues₀_add_le_det` (`RqcLean/Matrix/KyFan.lean`). -/
+`prod_eigenvalues₀_add_le_det` (`RqcLean/Matrix/Eigenvalues/KyFan.lean`). -/
 theorem sqrt_sdiv_triangle {A B C : Matrix ι ι ℂ} (hA : A.PosDef) (hB : B.PosDef) (hC : C.PosDef) :
     √(sdiv A C) ≤ √(sdiv A B) + √(sdiv B C) := by
   obtain ⟨P, hP, hPA⟩ := exists_conjTranspose_mul_mul_eq_one hA

@@ -1,6 +1,6 @@
 import RqcLean.Entropy.Tangent
 import RqcLean.Entropy.Weighted.Hellinger
-import RqcLean.Matrix.SquareRoot
+import RqcLean.Matrix.Functions.SquareRoot
 
 /-!
 # Bounds for weighted divergences under an order bound

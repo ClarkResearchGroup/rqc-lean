@@ -19,7 +19,7 @@ with `q = |p₃|/p₂ ≤ ε`, `c = c(ε)` the ‖C‖-channel constant, and
         + (τ(2.75 + 2.61 τ) + τ²(1.16 τ + 2.27 log(d/2)))/d + 2.84 τ²(1 + 0.41 τ)/d²,
 
 where `δD`, `K` are `EulerMaclaurin.δD`, `EulerMaclaurin.K` (`ExactEntropy/EulerMaclaurin.lean`; the Mathlib-only
-copies in `ExactEntropy/Statement.lean` are bridged to them in `ExactEntropy/Proof.lean`).
+copies in `ExactEntropy/Statement.lean` are bridged to them in `Misc/ExactEntropy/Proof.lean`).
 Theorem 1 says the right-hand side is at most `q + 15 ε² + (1+τ)³ log d / d` when `ε ≤ 1/100`; on the pivot route
 used here (`cPivot`, `RHSp`) the sharper form `q + 3.4 ε² + (1+τ)³ log d / d` holds for `ε ≤ 1/33`.
 This file proves that implication in two halves:

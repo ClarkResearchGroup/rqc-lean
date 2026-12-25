@@ -10,11 +10,11 @@ Gates are Haar on `U(q²)` on an ordered edge of a connected graph `G`, drawn un
 `a` gates whose `(1,1)` parallel error is at most `etaArbP`, a further `b ≥ reNarb` gates give the forward middle
 bound `AFwdLe` at accuracy `θ`, for every `n ≥ 2` (no largeness condition on `n`).
 
-* Small systems (`n < 2ℓ`): every sector from `secLeW_small_reW` (`RandomEdgeExp/ArbLevelsW.lean`), with
-  `tmin / 2 ≤ 2θ²`.
-* Large systems (`2ℓ ≤ n`): `aFwdLe_iidLawW_of_levels` (`RandomEdgeExp/SectorsW.lean`) with `N₀ = reNarbQ` and
-  level rate `reAlvlArb`; ordinary sectors from `secLeW_ordinary_reW` with `A = reAarb`, `Q` sectors from
-  `qsecLeW_arb` (seed accuracy `etaArbP ≤ etaArb`), levels from `lvlStepW_reAlvlArb`.
+* Small systems (`n < 2ℓ`): every sector from `secLeW_small_reW`
+  (`Misc/Designs/StrongKDesign/RandomEdge/Exp/ArbLevelsW.lean`), with `tmin / 2 ≤ 2θ²`.
+* Large systems (`2ℓ ≤ n`): `aFwdLe_iidLawW_of_levels` (`Misc/Designs/StrongKDesign/RandomEdge/Exp/SectorsW.lean`) with
+  `N₀ = reNarbQ` and level rate `reAlvlArb`; ordinary sectors from `secLeW_ordinary_reW` with `A = reAarb`, `Q` sectors
+  from `qsecLeW_arb` (seed accuracy `etaArbP ≤ etaArb`), levels from `lvlStepW_reAlvlArb`.
 
 The Theorem RE′ middle takes the better of this and `middleRE_explicit` when `SleLarge` holds.
 

@@ -1,6 +1,6 @@
-import StrongKDesign.Middle.RegionBridge
+import Designs.KCopies.Averages.RegionSplit
 import RqcLean.Channel.PullTwirl
-import StrongKDesign.Middle.QSector
+import Designs.Strong.Additive.HigherMoments.Criteria.LargeRegions
 import Misc.Designs.StrongKDesign.Brickwork.Middle.Cor45
 import Misc.Designs.StrongKDesign.Brickwork.Middle.Snake
 import Misc.Designs.StrongKDesign.Middle.QSector
@@ -9,7 +9,7 @@ import Misc.Designs.StrongKDesign.MiddleConstStatement
 /-!
 # The region bridge: the region twirl as a mixed twirl: superseded part
 
-The part of `Designs/Lift/StrongKDesign/Middle/RegionBridge.lean` that the main line does not use.
+The part of `Designs/KCopies/Averages/RegionSplit.lean` that the main line does not use.
 
 ## Main declarations
 

@@ -1,15 +1,15 @@
-import StrongDesign.MeasurableStatement
+import Designs.TwoCopies.MeasurableError.Statement
 import Misc.Designs.StrongDesign.RandomStrongStatement
-import StrongDesign.StrongStatement
-import StrongDesign.TheoremVStatement
-import StrongDesign.RandomEdge.StrongStatement
+import Designs.Model.TwoQueries.DesignStatement
+import Designs.TwoCopies.WeightFunction.WeightRandomBlocksStatement
+import Designs.Model.TwoQueries.SameTypeTimeStatement
 import Misc.Designs.StrongDesign.RandomEdge.StrongStatement
 
 /-!
 # Superseded strong 2-designs in measurable error: statements
 
 This file imports only Mathlib (through the Statement files of `StrongDesign`). It holds the part of
-`SecondMoment/StrongDesign/MeasurableStatement.lean` that was superseded, together with
+`Designs/TwoCopies/MeasurableError/Statement.lean` that was superseded, together with
 `StrongDesignRandomEdgeDeg` (`Misc/Designs/StrongDesign/RandomStrongStatement.lean`). The proof is in
 `Misc/Designs/StrongDesign/ProofMeasurable.lean`.
 

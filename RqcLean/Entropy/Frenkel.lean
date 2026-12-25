@@ -1,6 +1,6 @@
-import RqcLean.Entropy.NegTrace
-import RqcLean.Matrix.Klein
-import RqcLean.Matrix.Log
+import RqcLean.Matrix.Functions.NegativePart
+import RqcLean.Entropy.Klein
+import RqcLean.Matrix.Functions.Log
 import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 import Mathlib.MeasureTheory.Group.LIntegral
@@ -18,7 +18,7 @@ For positive definite `ρ, σ` (any finite index type, any traces) we prove Fren
 
 (`Drel_eq_frenkel`, with integrability `integrable_frenkel`; both in `frenkel_integral`), and deduce
 the data processing inequality for positive trace-preserving maps (`Drel_map_le`) and joint convexity
-(`Drel_convex_comb_le`) from the monotonicity and convexity of `tr₋` (`RqcLean/Entropy/NegTrace`).
+(`Drel_convex_comb_le`) from the monotonicity and convexity of `tr₋` (`RqcLean/Matrix/Functions/NegativePart`).
 
 The proof does not follow Frenkel's residue computation. It is real-variable:
 * **Layer cake** (`ofReal_negTrace_eq_lintegral`): `tr₋ Y = ∫₀^∞ negCount(Y + r) dr`, where `negCount X` is the

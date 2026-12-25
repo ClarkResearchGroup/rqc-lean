@@ -6,7 +6,7 @@ import Mathlib
 Note: `NewEigenvalues/note/main.tex`, proof of Theorem U (5.8)(b), steps 1 and 5(i). The note gives
 Theorem U(b) as a proof sketch with computer-assisted arithmetic; only the self-contained lemmas of
 the sketch are stated here. This file imports only Mathlib and is the audit surface. Proofs are in
-`NewEigenvalues/UpperB/Proof.lean`.
+`Misc/NewEigenvalues/UpperB/Proof.lean`.
 
 ## Main statements
 

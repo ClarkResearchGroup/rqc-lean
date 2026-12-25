@@ -1,12 +1,12 @@
-import StrongDesign.Core.Windows
-import StrongKDesign.Operational.Strong
-import StrongKDesign.Rows.Path
+import Designs.TwoCopies.ConflictCounts.FixedSchedule
+import Designs.Operational.Strong
+import Designs.Graphs.Staircase
 import Misc.Designs.StrongKDesign.Rows.Statement
 
 /-!
 # Strong `k`-designs: the expander row
 
-The `k = 2` input of the expander row for `arbWindowsK` (`StrongKDesign/NoOS.lean`) with the window type
+The `k = 2` input of the expander row for `arbWindowsK` (`Misc/Designs/StrongKDesign/NoOS.lean`) with the window type
 `ExpanderSweep n g h` (a `g`-sweep with wall-cost expansion `h`): the block criterion `wallBlocks` with wall function
 `max 1 (h s)`. The row statement itself (`expanderRowK`) is in `Misc/Designs/StrongKDesign/Rows/Proof.lean`.
 

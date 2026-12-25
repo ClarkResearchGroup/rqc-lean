@@ -1,9 +1,9 @@
 import Misc.Designs.Architectures.RandomEdges.MatchedArith
 import Misc.Designs.Architectures.RandomEdges.RandomEdgeCutFree
-import StrongKDesign.RandomEdge.Matched.Convert
-import StrongKDesign.RandomEdge.Matched.CutLower
-import StrongKDesign.RandomEdge.Matched.Submult
-import StrongKDesign.RandomEdge.MatchedLog.TwoSites
+import Designs.Model.RandomEdgeErrors
+import Designs.CutBounds.OneCut
+import Designs.Strong.Additive.HigherMoments.RandomEdges.Law.Submultiplicative
+import Designs.KCopies.Averages.TwoSites
 import Misc.Designs.StrongKDesign.Middle.PathGapPos
 import Misc.Designs.StrongKDesign.RandomEdge.Matched.Convert
 import Misc.Designs.StrongKDesign.Recursion
@@ -19,7 +19,7 @@ import Misc.Designs.StrongKDesign.RandomEdge.Exp.IntervalW
 /-!
 # Matched strong additive reduction for random edges of any connected graph: proofs
 
-This file holds the part of `StrongKDesign/RandomEdge/MatchedLog/TwoSites.lean` that only superseded results use.
+This file holds the part of `Designs/KCopies/Averages/TwoSites.lean` that only superseded results use.
 
 Proofs of the propositions of `Misc/Designs/Architectures/RandomEdges/MatchedStatement.lean`. Plan and orders of the constants:
 `Notes/wip/matched/LEAN_PLAN.md`.
@@ -34,10 +34,10 @@ Proofs of the propositions of `Misc/Designs/Architectures/RandomEdges/MatchedSta
 ## Proof
 
 For `n ≥ 3` (`assemble_three`): the smallest cut gives `(1/24) (E/c) log (1/θ) ≤ T₂`
-(`RandomEdge/Matched/CutLower.lean`); repetition (`RandomEdge/Matched/Submult.lean`) brings the 2-error to the
-accuracies of the seed; the middle theorem `randomEdgeCutMiddleAll` is run at the accuracy `maTheta0` and its
-`k`-error is amplified by repetition; `sErrLe_iidLawW_of_blocks` assembles the blocks. For `n = 2` one gate is
-already Haar (`aFwdLe_two`).
+(`Designs/CutBounds/OneCut.lean`); repetition
+(`Designs/Strong/Additive/HigherMoments/RandomEdges/Law/Submultiplicative.lean`) brings the 2-error to the accuracies of
+the seed; the middle theorem `randomEdgeCutMiddleAll` is run at the accuracy `maTheta0` and its `k`-error is amplified
+by repetition; `sErrLe_iidLawW_of_blocks` assembles the blocks. For `n = 2` one gate is already Haar (`aFwdLe_two`).
 -/
 
 noncomputable section

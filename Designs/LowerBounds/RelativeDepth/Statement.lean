@@ -1,15 +1,15 @@
-import ApproxDesign.LawStatement
-import ApproxDesign.ScheduleLawStatement
-import ApproxDesign.VariantStatement
-import LowerBounds.RelativeMixed.Statement
-import StrongKDesign.Brickwork.RelStatement
-import StrongKDesign.Matching.RelStatement
+import Designs.ApproxDesign.LawStatement
+import Designs.ApproxDesign.ScheduleLawStatement
+import Designs.ApproxDesign.VariantStatement
+import Designs.LowerBounds.RelativeMixed.Statement
+import Designs.Strong.Relative.BrickworkStatement
+import Designs.Strong.Relative.MatchingStatement
 
 /-!
 # The order of the strong relative-error depth of random matchings and of brickwork: statements
 
 This file imports only Mathlib (through the Statement files it imports) and is part of the audit surface. The proofs are
-in `LowerBounds/RelativeDepth/Proof.lean`.
+in `Proof.lean`.
 
 Strong relative error is `ApproxDesign.IsStrongRelativeDesign`. In a circuit of `T` layers of disjoint gates every site
 carries at most `T` gates. Strong relative error `ε` at order `k ≥ 2` needs at least

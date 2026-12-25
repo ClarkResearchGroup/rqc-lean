@@ -1,10 +1,10 @@
-import StrongKDesign.RandomEdge.MatchedLog.TwoSites
-import StrongKDesign.RandomEdge.Chan
+import Designs.KCopies.Averages.TwoSites
+import Designs.KCopies.Averages.RandomEdge
 
 /-!
 # Two sites: superseded part
 
-The part of `Designs/Lift/StrongKDesign/RandomEdge/MatchedLog/TwoSites.lean` that the main line does not use.
+The part of `Designs/KCopies/Averages/TwoSites.lean` that the main line does not use.
 
 ## Main declarations
 

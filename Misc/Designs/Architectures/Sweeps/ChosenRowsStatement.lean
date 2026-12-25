@@ -1,5 +1,5 @@
-import ApproxDesign.LawStatement
-import Architectures.Sweeps.ChosenRowsStatement
+import Designs.ApproxDesign.LawStatement
+import Designs.Strong.Additive.HigherMoments.Sweeps.Chosen.ArchitecturesStatement
 
 /-!
 # Table rows for designed schedules, one `k`: statements
@@ -8,8 +8,8 @@ This file imports only Mathlib (through the Statement files it imports).
 The proofs are in `Misc/Designs/Architectures/Sweeps/ChosenRows.lean`.
 
 `ChosenRowTreeFixedK`, `ChosenRowExpanderFixedK`, `ChosenRowCompleteFixedK`: the statements of
-`Architectures/Sweeps/ChosenRowsStatement.lean` for one `k`. `C` depends on `k`, and `k log(2nk/ε)` is replaced by
-`log(n/ε)`.
+`Designs/Strong/Additive/HigherMoments/Sweeps/Chosen/ArchitecturesStatement.lean` for one `k`. `C` depends on `k`, and
+`k log(2nk/ε)` is replaced by `log(n/ε)`.
 
 Superseded: they follow from the statements without the suffix, whose constant does not depend on `k`.
 -/

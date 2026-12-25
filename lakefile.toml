@@ -1,12 +1,12 @@
 name = "rqc_lean"
-defaultTargets = ["RqcLean", "ExactEntropy", "EntropyRates", "Noisy", "BrickworkGap", "BrauerLevels", "StrongDesign", "ApproxDesign", "StrongKDesign", "Architectures", "Trees", "LowerBounds"]
+defaultTargets = ["RqcLean", "ExactEntropy", "EntropyRates", "Noisy", "BrickworkGap", "BrauerLevels", "Designs"]
 
 # NOTE: ExactEntropy was developed against Lean 4.34.0-rc2 / Mathlib 403547f,
 # PcgLean (now under `Misc/`) against Mathlib v4.34.0. Unified here on the ExactEntropy pin; the libraries
 # build against it (checked since 2026-10-19). `lean-toolchain` must match the Mathlib revision.
-# Libraries are grouped by line of work: core `RqcLean/`, then `Monitored/`, `Designs/` (`K2/`, `Lift/`, `Architectures/`, `Trees/`, `LowerBounds/`; import order K2 <- Lift <- Architectures <- Trees, and K2, Lift, Architectures <- LowerBounds), `HigherMoment/`.
+# Libraries are grouped by line of work: core `RqcLean/`, then `Monitored/`, `Designs/`, `HigherMoment/`.
 # `Misc/` is the uncategorized bin (superseded results, side projects such as the former PcgLean and NewEigenvalues libraries).
-# Each library's `srcDir` is its group folder (`Designs/K2`, `Designs/Lift`, `Designs`, ...), so module names do not include the group (`import ExactEntropy`, not `Monitored.ExactEntropy`).
+# For `Monitored/` and `HigherMoment/` the `srcDir` is the group folder, so module names do not include the group (`import ExactEntropy`, not `Monitored.ExactEntropy`).
 
 [[require]]
 name = "mathlib"
@@ -43,40 +43,19 @@ srcDir = "HigherMoment"
 
 # Spectral gap of the 1D path Hamiltonian and norm of the brickwork layer operator, for every local dimension
 # q >= 2 (HigherMoment/PathGap/{MainStatement, BrickworkStatement, Qubit/Statement}.lean).
-# Built with the default targets, because `StrongKDesign.Middle.PathGapValue` imports it.
+# Built with the default targets, because `Designs.KCopies.Step2GatesToRegion.PathGapValue` imports it.
 [[lean_lib]]
 name = "PathGap"
 srcDir = "HigherMoment"
 
-# Note "Strong additive-error 2-designs" (Designs/K2/StrongDesign/note/strong_additive.md, depth_proofs.md).
+# Unitary designs. One library: module names equal file paths (`Designs/KCopies/Averages/Circuit.lean` is
+# `Designs.KCopies.Averages.Circuit`). The folders are described in `MAP.md`. Two umbrella files can be built alone:
+# `lake build Designs.LowerBounds` (lower bounds that no upper-bound proof uses) and
+# `lake build Designs.Strong.Additive.SecondMoments.Trees` (random edges of the complete `d`-ary tree); only the audit files
+# and `Misc` import them. `lake build Designs.TwoCopies.ConnectedBlocksAudit` prints the axioms of `TwoCopies/ConnectedBlocks`.
+# `Designs.KCopies.Step2GatesToRegion.PathGapValue` imports the library `PathGap`.
 [[lean_lib]]
-name = "StrongDesign"
-srcDir = "Designs/K2"
-
-# Operational definitions of approximate designs, their equivalence with total variation distance and with the order of the
-# moment operators (the same files as in the public repository, see MAP.md), and the laws of random circuits.
-[[lean_lib]]
-name = "ApproxDesign"
-srcDir = "Designs/K2"
-
-# Strong k-designs for k > 2 (Notes/02_12_strong_designs_brickwork_arbitrary.tex, plan Notes/plans/ANALYSIS.md 4(a)).
-# Builds on StrongDesign. `cascadeLift` joins two halves, each a 2-design and a middle part, into a strong k-design; the middle
-# theorem for windows in which each gate meets boundedly many others is `middleGSweepGapP` (`StrongKDesign/ArbGapPinchFree.lean`).
-[[lean_lib]]
-name = "StrongKDesign"
-srcDir = "Designs/Lift"
-
-# Side project, not on the main line of the repo: relative-error equilibration in connected blocks.
-# Not a default target: `lake build BlockEquilibration` (built anyway as a dependency of StrongDesign).
-[[lean_lib]]
-name = "BlockEquilibration"
-srcDir = "Designs/K2"
-roots = ["BlockEquilibration"]
-
-[[lean_lib]]
-name = "BlockEquilibrationAudit"
-srcDir = "Designs/K2"
-roots = ["BlockEquilibrationAudit"]
+name = "Designs"
 
 # Prints the axioms of every project theorem (see `Audit.lean`). Not a default target: `lake build Audit`.
 [[lean_lib]]
@@ -86,23 +65,6 @@ name = "Audit"
 # Not a default target: `lake build HeadlineAudit`.
 [[lean_lib]]
 name = "HeadlineAudit"
-
-# Corollaries of the k = 2 results and of the lift for specific architectures (brickwork, grids, expanders,
-# complete graph, matchings, random edges including all-to-all and star). Modules `Architectures.<Arch>.<...>` in `Designs/Architectures/`.
-[[lean_lib]]
-name = "Architectures"
-srcDir = "Designs"
-
-# Lower bounds that no upper-bound proof uses (`Designs/LowerBounds/README.md`). Only the audit files and `Misc` import it.
-[[lean_lib]]
-name = "LowerBounds"
-srcDir = "Designs"
-
-# Strong 2-designs from random edges of the complete d-ary tree (`Designs/Trees/README.md`). Separate from the main line:
-# only the audit files and `Misc` import it.
-[[lean_lib]]
-name = "Trees"
-srcDir = "Designs"
 
 # Results kept but not on the main line: superseded by an asymptotically better result, special cases,
 # side projects (`Misc/README.md`). Module names are `Misc.<original module>`, for the design libraries

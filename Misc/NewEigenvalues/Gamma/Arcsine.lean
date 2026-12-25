@@ -6,7 +6,7 @@ import Misc.NewEigenvalues.Gamma.Statement
 
 Proves `ArcsineMoment`, `ArcsineMomentReal`, `ArcsineMass`, `ArcsineMean`, `ASymbol`,
 `ASymbolImag`, `ASymbolZero`, `CothBound`, `ASymbolBound` and `ASymbolSup` of
-`NewEigenvalues/Gamma/Statement.lean`.
+`Misc/NewEigenvalues/Gamma/Statement.lean`.
 -/
 
 open MeasureTheory Real Complex

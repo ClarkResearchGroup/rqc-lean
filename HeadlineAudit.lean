@@ -1,12 +1,8 @@
-import Architectures
+import Designs
 import ExactEntropy
 import EntropyRates
-import LowerBounds
 import Noisy
 import PathGap
-import StrongDesign
-import StrongKDesign
-import Trees
 
 /-!
 # Headline audit

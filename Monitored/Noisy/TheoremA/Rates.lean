@@ -2,7 +2,7 @@ import Noisy.TheoremA.Statement
 import Noisy.PurityBoundProof
 import Mathlib.Analysis.Matrix.Order
 import RqcLean.Matrix.Basic
-import RqcLean.Matrix.Loewner
+import RqcLean.Matrix.Positive.Loewner
 
 /-!
 # Noisy/TheoremA/Rates: Lemma 0(a), comparison of rates (`moment_theorem.tex` §1.2, (eq:Cnorm), (eq:facts))

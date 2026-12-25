@@ -1,5 +1,5 @@
-import StrongKDesign.RandomEdge.Window.Sector
-import StrongKDesign.Middle.PairCentral
+import Designs.Strong.Additive.HigherMoments.RandomEdges.Step8PairsBack.SectorReduction
+import Designs.KCopies.Pairs.GlobalPairsCentral
 import Misc.Designs.StrongKDesign.RandomEdge.Window.Mix
 import Misc.Designs.StrongKDesign.RandomEdge.Window.Bell
 import Misc.Designs.StrongKDesign.RandomEdge.Window.Defs
@@ -7,11 +7,13 @@ import Misc.Designs.StrongKDesign.RandomEdge.Window.Defs
 /-!
 # Sector induction for mixtures of circuits (row K2) (part not on the main line)
 
-Split off from `Designs/Lift/StrongKDesign/RandomEdge/Window/Sector.lean`, which keeps what the main line uses.
+Split off from `Designs/Strong/Additive/HigherMoments/RandomEdges/Step8PairsBack/SectorReduction.lean`, which keeps what
+the main line uses.
 
-Notation of `StrongKDesign/RandomEdge/Window/Defs.lean`; `P = winP A`, `U = winAvg u`, `S = (P U)^j P` (the seed),
-`E` the global twirl. Let `L` be a mixture of mass one that maps coarse states with `BellCap` to states with
-`D(·‖E·) ≤ ε` (`WinTail`). Then `L S` is close to `E` in every sector `p + p' ≤ k`, for all states and references
+Notation of `Designs/Strong/Additive/HigherMoments/RandomEdges/Step8PairsBack/Mixtures.lean`; `P = winP A`,
+`U = winAvg u`, `S = (P U)^j P` (the seed), `E` the global twirl. Let `L` be a mixture of mass one that maps coarse
+states with `BellCap` to states with `D(·‖E·) ≤ ε` (`WinTail`). Then `L S` is close to `E` in every sector `p + p' ≤ k`,
+for all states and references
 (**`win_sector`**). The induction lowers `p` and `p'` together, on the measured error `MapErr`:
 
 * ordinary sectors (`p = 0` or `p' = 0`): `BellCap` is empty, so Pinsker gives `√(ε/2)` (`win_tail_pinsker`);

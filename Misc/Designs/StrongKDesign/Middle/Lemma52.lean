@@ -1,15 +1,15 @@
-import StrongKDesign.Middle.Lemma52
+import Designs.KCopies.Step4PairsAreRare.TwoDesign
 import RqcLean.Haar.Mixed.Twirl11
-import StrongKDesign.Middle.QSector
-import StrongKDesign.Middle.SectorInduction
+import Designs.Strong.Additive.HigherMoments.Criteria.LargeRegions
+import Designs.KCopies.Pairs.Sectors
 import Misc.Designs.StrongKDesign.Brickwork.Middle.Cor45
 import Misc.Designs.StrongKDesign.Brickwork.Middle.Snake
-import StrongKDesign.Criteria.PairConstants
+import Designs.Strong.Additive.HigherMoments.Criteria.PairConstants
 
 /-!
 # Eisert's Lemma 5.2: pairing weights after a two-design prefix: superseded part
 
-The part of `Designs/Lift/StrongKDesign/Middle/Lemma52.lean` that the main line does not use.
+The part of `Designs/KCopies/Step4PairsAreRare/TwoDesign.lean` that the main line does not use.
 
 ## Main declarations
 

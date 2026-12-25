@@ -1,14 +1,14 @@
-import StrongKDesign.RandomEdge.WeakStatement
+import Designs.Model.RandomEdgeStatement
 import Misc.Designs.StrongKDesign.Middle.PathGap
 
 /-!
 # Weak designs from random-edge circuits, cut and spanning-tree forms: statements
 
-The definitions (`iidLawW`, `IsCutBoundE`, `randTreeC`) are in `StrongKDesign/RandomEdge/WeakStatement.lean`. This file
+The definitions (`iidLawW`, `IsCutBoundE`, `randTreeC`) are in `Designs/Model/RandomEdgeStatement.lean`. This file
 imports only Mathlib (through that file and the Statement files it imports). The proofs are in
 `Misc/Designs/StrongKDesign/RandomEdge/Assembly.lean` (`weakRandomEdgeTreeGap`) and `Misc/Designs/StrongKDesign/RandomEdge/WeakCut.lean`
-(`weakRandomEdgeCutGap`). `RelRandomEdge` (`StrongKDesign/RelDesignRandomStatement.lean`) has the same order in `n`, `ε`
-and `c` for the relative error, with an existential constant; the constants here are explicit.
+(`weakRandomEdgeCutGap`). `RelRandomEdge` (`Designs/Weak/Relative/HigherMoments/RandomEdges/Statement.lean`) has the
+same order in `n`, `ε` and `c` for the relative error, with an existential constant; the constants here are explicit.
 
 Every cut crosses an edge of a connected `B`, so the cut weight is at least `b`, and the cut form needs at most twice as
 many gates as the tree form; on well-connected `w` (uniform all-to-all: `b ~ 1/n²`, cut weight `~ 1/n`) it needs far fewer.
@@ -23,7 +23,7 @@ many gates as the tree form; on well-connected `w` (uniform all-to-all: `b ~ 1/n
   at most `ε`.
 
 Neither has a hypothesis on the path gap, which is positive for `q ≥ 2`, `k ≥ 1` (`pathGap_pos`,
-`StrongKDesign/Middle/PathGapPos.lean`).
+`Misc/Designs/StrongKDesign/Middle/PathGapPos.lean`).
 -/
 
 noncomputable section

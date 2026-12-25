@@ -1,6 +1,6 @@
 #!/bin/bash
 # Compile one module to .lake/build/lib/lean without lake (lake 5.0.0-src crashes with SIGTRAP on macOS 27).
-# usage: scripts/leanmk.sh <path/to/File.lean> [srcDir]   e.g. scripts/leanmk.sh SecondMoment/StrongDesign/Statement.lean SecondMoment
+# usage: scripts/leanmk.sh <path/to/File.lean> [srcDir]   e.g. scripts/leanmk.sh Monitored/ExactEntropy/Statement.lean Monitored
 # Dependencies must already be compiled (run this in import order). Without srcDir the root is the repo.
 set -e
 cd "$(dirname "$0")/.."

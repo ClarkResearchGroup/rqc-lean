@@ -3,9 +3,9 @@ import RqcLean.Spectral.Master
 import ExactEntropy.Variance.LogSqBound
 import Misc.ExactEntropy.Variance.Moments
 import ExactEntropy.Fluct.VarZ
-import RqcLean.Matrix.SpecSum
+import RqcLean.Matrix.Eigenvalues.SpectralSum
 import RqcLean.Analysis.Entropy
-import RqcLean.Matrix.Klein
+import RqcLean.Entropy.Klein
 import RqcLean.Spectral.PowerSums
 import RqcLean.Haar.Poincare.Defs
 

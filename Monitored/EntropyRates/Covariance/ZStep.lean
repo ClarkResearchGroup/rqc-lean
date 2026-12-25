@@ -4,7 +4,7 @@ import ExactEntropy.Walk.Chain
 import ExactEntropy.Setting
 import EntropyRates.Covariance.Diag4
 import RqcLean.Haar.DiagMoments
-import RqcLean.Matrix.SpecSum
+import RqcLean.Matrix.Eigenvalues.SpectralSum
 import RqcLean.Matrix.Basic
 import RqcLean.Probability.Integrable
 import RqcLean.Probability.Path

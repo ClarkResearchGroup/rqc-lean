@@ -1,5 +1,5 @@
-import StrongKDesign.MiddleArbRoute
-import StrongKDesign.Middle.ArbRoute
+import Designs.Strong.Additive.HigherMoments.Criteria.RouteConstants
+import Designs.Strong.Additive.HigherMoments.Criteria.WindowBounds
 import Misc.Designs.StrongKDesign.MiddleArbFree
 import Misc.Designs.StrongKDesign.Middle.ArbOrdinary
 import Misc.Designs.StrongKDesign.Middle.ArbSectors
@@ -8,12 +8,13 @@ import Misc.Designs.StrongKDesign.MiddleArbRouteStatement
 /-!
 # The middle theorem for arbitrary `g`-sweeps with the routed comparison
 
-The part of `Designs/Lift/StrongKDesign/MiddleArbRoute.lean` that the main line does not use.
+The part of `Designs/Strong/Additive/HigherMoments/Criteria/RouteConstants.lean` that the main line does not use.
 
 The middle theorem of `Misc/Designs/StrongKDesign/MiddleArbFree.lean` with the count `NarbR n q k g Δ`
 (`Misc/Designs/StrongKDesign/MiddleArbRouteStatement.lean`) in place of `Narb n q k g Δ`: the per-window bounds come from
-`Designs/Lift/StrongKDesign/Middle/ArbRoute.lean` (virtual pairs routed along tree paths, constant `33` in place of
-`arbK4`), and the rest of the proof is the rate-generic skeleton `middleGSweep_of_partsG` at the rate `arbA0R`.
+`Designs/Strong/Additive/HigherMoments/Criteria/WindowBounds.lean` (virtual pairs routed along tree paths, constant `33`
+in place of `arbK4`), and the rest of the proof is the rate-generic skeleton `middleGSweep_of_partsG` at the rate
+`arbA0R`.
 
 ## Main results
 

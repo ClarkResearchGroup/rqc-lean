@@ -1,13 +1,13 @@
-import StrongKDesign.RandomEdge.Window.Bell
-import StrongKDesign.RandomEdge.Window.Defs
-import StrongKDesign.Witness.PairWeight
+import Designs.KCopies.Pairs.PairWeightOperator
+import Designs.Strong.Additive.HigherMoments.RandomEdges.Step8PairsBack.Mixtures
+import Designs.Strong.Additive.HigherMoments.Criteria.WitnessWeight
 import Misc.Designs.StrongKDesign.RandomEdge.Window.Defs
 import Misc.Designs.StrongKDesign.Witness.K1
 
 /-!
 # Region twirls of pair projectors, and the condition `BellCap` (part not on the main line)
 
-Split off from `Designs/Lift/StrongKDesign/RandomEdge/Window/Bell.lean`, which keeps what the main line uses.
+Split off from `Designs/KCopies/Pairs/PairWeightOperator.lean`, which keeps what the main line uses.
 
 Sector `(r + 1, r' + 1)`, `Ω_S = latPair α S i j` for a fixed pair `(i, j)`, `u_S = bellU q S = q^(−2|S|)`,
 `E_A = regionCE A`.

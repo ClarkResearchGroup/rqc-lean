@@ -1,6 +1,6 @@
 import RqcLean.Channel.PolarIsometry
 import RqcLean.Entropy.DPI
-import RqcLean.Matrix.HSNorm
+import RqcLean.Matrix.HilbertSchmidt.ConditionalExpectation
 import RqcLean.Entropy.JensenShannon.Hellinger
 import Mathlib.Data.Matrix.Block
 

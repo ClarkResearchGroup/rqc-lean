@@ -1,7 +1,7 @@
 import Misc.Designs.BlockEquilibration.RandomEdge.Algebra
 import Batteries.Tactic.OpenPrivate
 import Misc.Designs.Sharpenings.ColouringRateStatement
-import StrongDesign.RelativeProof
+import Designs.Weak.Relative.SecondMoments.CriterionProof
 
 /-!
 # The colouring rate of a random block: proofs
@@ -20,23 +20,25 @@ Proofs of the statements of `Misc/Designs/Sharpenings/ColouringRateStatement.lea
 
 ## Proof of the criterion
 
-The process on signed partitions is that of `StrongDesign/Core/RelativeChain.lean`, with the potential
-`(1 + a)^(K-1)` in place of `(1+a)^K - 1 - a K`, `K` the number of parts. One fixed block that causes `d` merges on `m`
-parts multiplies the potential by at most `(1 - t)^d`, `t = γ a/(1+a) ≤ 1/2` (`tilt_pow_le`). By Jensen's inequality for
-`y ↦ y^p`, `1 - t = 2^(-p)`, and Bernoulli's inequality, `E (1 - t)^d ≤ (1 - α t)^(m-1)` (`mean_pow_merges_le`). So one
-random block replaces `a` by `(1 - α γ) a` (`mean_powPot_le`). The untouched sites are handled as on the main line,
-since the block satisfies `CrossesJointly (1 - 2^(-α))`.
+The process on signed partitions is that of `Designs/Weak/Relative/SecondMoments/SignChain/JointBlocks.lean`, with the
+potential `(1 + a)^(K-1)` in place of `(1+a)^K - 1 - a K`, `K` the number of parts. One fixed block that causes `d`
+merges on `m` parts multiplies the potential by at most `(1 - t)^d`, `t = γ a/(1+a) ≤ 1/2` (`tilt_pow_le`). By Jensen's
+inequality for `y ↦ y^p`, `1 - t = 2^(-p)`, and Bernoulli's inequality, `E (1 - t)^d ≤ (1 - α t)^(m-1)`
+(`mean_pow_merges_le`). So one random block replaces `a` by `(1 - α γ) a` (`mean_powPot_le`). The untouched sites are
+handled as on the main line, since the block satisfies `CrossesJointly (1 - 2^(-α))`.
 
-This file uses private lemmas of `StrongDesign/Core/{CrossingRate, RelativeChain, RelativeChannel}.lean` and of
-`StrongDesign/RelativeProof.lean` through `open private`.
+This file uses private lemmas of `Designs/Weak/Relative/SecondMoments/CrossingRate.lean`,
+`Designs/Weak/Relative/SecondMoments/SignChain/JointBlocks.lean`,
+`Designs/Weak/Relative/SecondMoments/ChannelComparison.lean` and of
+`Designs/Weak/Relative/SecondMoments/CriterionProof.lean` through `open private`.
 -/
 
-open private mergeList_eq_comp sum_powerset_disjoint from StrongDesign.Core.CrossingRate
+open private mergeList_eq_comp sum_powerset_disjoint from Designs.Weak.Relative.SecondMoments.CrossingRate
 open private move_cases mergeList_le one_le_numLabels tilt tilt_append tilt_mono tilt_const_mul tilt_add tilt_h
-  mean_tilt pPrime_nonneg mean_mul_const oneG oneG_le den_pos kernel_eq from StrongDesign.Core.RelativeChain
+  mean_tilt pPrime_nonneg mean_mul_const oneG oneG_le den_pos kernel_eq from Designs.Weak.Relative.SecondMoments.SignChain.JointBlocks
 open private IsCPMap.smul isCPMap_sum isCPMap_mpMap mpMap_sub mpMap_smul mpMap_sum mean_kernel_parity
-  from StrongDesign.Core.RelativeChannel
-open private channel_concat_append exists_split exp_sub_le exp_neg_le pPrime_pos from StrongDesign.RelativeProof
+  from Designs.Weak.Relative.SecondMoments.ChannelComparison
+open private channel_concat_append exists_split exp_sub_le exp_neg_le pPrime_pos from Designs.Weak.Relative.SecondMoments.CriterionProof
 
 open Finset
 

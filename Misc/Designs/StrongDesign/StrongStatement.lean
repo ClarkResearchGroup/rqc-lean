@@ -1,10 +1,10 @@
-import StrongDesign.StrongStatement
-import StrongDesign.UnifiedStatement
+import Designs.Model.TwoQueries.DesignStatement
+import Designs.Model.TwoQueries.WeightStatement
 
 /-!
 # Strong additive-error 2-designs, all experiments: statements (part not on the main line)
 
-Split off from `Designs/K2/StrongDesign/StrongStatement.lean`, which keeps what the main line uses.
+Split off from `Designs/Model/TwoQueries/DesignStatement.lean`, which keeps what the main line uses.
 
 ## Main results
 

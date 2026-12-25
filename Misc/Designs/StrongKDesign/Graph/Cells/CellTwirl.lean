@@ -1,14 +1,14 @@
-import StrongKDesign.Graph.Cells.CellTwirl
-import StrongKDesign.Witness.K1
-import StrongKDesign.Witness.IndepPath
-import StrongKDesign.Middle.Lemma52Bridge
-import StrongKDesign.Middle.MixedLemmas
+import Designs.KCopies.Pairs.IndependentPairs
+import Designs.KCopies.Pairs.NoPair
+import Designs.KCopies.Step3RegionsToAll.IndependentBisection
+import Designs.KCopies.Pairs.PairBridge
+import Designs.KCopies.Pairs.PairProjection
 import RqcLean.Haar.Twirl1
 
 /-!
 # The independent twirl of a cell: composition, single-copy twirl and prior bounds: superseded part
 
-Companion of `Designs/Lift/StrongKDesign/Graph/Cells/CellTwirl.lean`,
+Companion of `Designs/KCopies/Pairs/IndependentPairs.lean`,
 which holds the declarations that the main line uses.
 Notation as there: `F_B = latIndepCE B`, `Q_B = latQ B`, `z_B = 1 − Q_B`, `D_B = q^{|B|}`, `P_r = (r + 1)(r' + 1)`.
 

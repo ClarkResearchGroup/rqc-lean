@@ -1,10 +1,10 @@
 import Misc.Designs.Architectures.Expander.Cells.QSector
 import Misc.Designs.Architectures.Expander.ExpanderSingleLogStatement
 import Misc.Designs.StrongKDesign.Cells.Ladder
-import StrongKDesign.Graph.Cells.GraphWindow
+import Designs.Graphs.GraphWindow
 import Misc.Designs.StrongKDesign.Graph.ExpanderSingleLogConst
-import StrongKDesign.MiddleArbRoute
-import StrongKDesign.Middle.CellCoherence
+import Designs.Strong.Additive.HigherMoments.Criteria.RouteConstants
+import Designs.Strong.Additive.HigherMoments.Criteria.CellCoherence
 import Misc.Designs.StrongKDesign.Graph.Cells.GraphWindow
 import Misc.Designs.StrongKDesign.Graph.ExpanderSingleLogStatement
 import Misc.Designs.StrongKDesign.Graph.Rows.Expander
@@ -16,14 +16,16 @@ import Misc.Designs.StrongKDesign.LadderStatement
 /-!
 # Single-log strong `k`-designs on bounded-degree expanders, given a lower bound on the path gap
 
-The middle theorem and Theorems 1, 1′ of `Architectures/Expander/ExpanderSingleLogStatement.lean` for a lower bound `Δ` on
-the path gap (`PathGapGe q k Δ`). Graph windows (`GraphWin G g`) of a connected graph `G` with max degree `≤ d` and
-edge expansion `≥ h` are a reversal-closed class of `g`-sweeps. The middle conclusion is assembled by
-`middleWinAt_of_levels` (`StrongKDesign/Middle/MiddleWin.lean`) from the ordinary sectors
-(`secLe_ordinary_graphWin`), the `Q` sectors (`qsecLe_graphWin`, Theorem B, `Architectures/Expander/Cells/QSector.lean`) and
-the cell coherence step (`cohStep_cells`, `StrongKDesign/Middle/CellCoherence.lean`); its count is `sleNstar` by
-definition. The interval layout at the single middle target `θ = kTheta 136 ε k` is `arbWindowsK_win`
-(`StrongKDesign/Cells/Ladder.lean`), with the `k = 2` input `k2Windows_graphWin`
+The middle theorem and Theorems 1, 1′ of `Misc/Designs/Architectures/Expander/ExpanderSingleLogStatement.lean` for a
+lower bound `Δ` on the path gap (`PathGapGe q k Δ`). Graph windows (`GraphWin G g`) of a connected graph `G` with max
+degree `≤ d` and edge expansion `≥ h` are a reversal-closed class of `g`-sweeps. The middle conclusion is assembled by
+`middleWinAt_of_levels` (`Designs/Strong/Additive/HigherMoments/Criteria/FromLevels.lean`) from the ordinary sectors
+(`secLe_ordinary_graphWin`), the `Q` sectors (`qsecLe_graphWin`, Theorem B,
+`Misc/Designs/Architectures/Expander/Cells/QSector.lean`) and
+the cell coherence step (`cohStep_cells`, `Designs/Strong/Additive/HigherMoments/Criteria/CellCoherence.lean`); its
+count is `sleNstar` by definition. The interval layout at the single middle target `θ = kTheta 136 ε k` is
+`arbWindowsK_win`
+(`Misc/Designs/StrongKDesign/Cells/Ladder.lean`), with the `k = 2` input `k2Windows_graphWin`
 (`StrongKDesign/Cells/GraphWindow.lean`).
 
 ## Main results

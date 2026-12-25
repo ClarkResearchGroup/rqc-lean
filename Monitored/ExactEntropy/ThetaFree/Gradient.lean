@@ -3,14 +3,14 @@ import Mathlib.Analysis.CStarAlgebra.Matrix
 import Mathlib.Analysis.Matrix.HermitianFunctionalCalculus
 import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Continuity
 import Mathlib.Analysis.Matrix.Order
-import RqcLean.Matrix.Frobenius
-import RqcLean.Matrix.SpecSum
+import RqcLean.Matrix.HilbertSchmidt.Norm
+import RqcLean.Matrix.Eigenvalues.SpectralSum
 import RqcLean.Probability.Integrable
 import RqcLean.Haar.MatrixIntegral
 import RqcLean.Channel.HaarStep
-import RqcLean.Matrix.EntropyGrad
-import RqcLean.Matrix.Klein
-import RqcLean.Matrix.Loewner
+import RqcLean.Entropy.Gradient
+import RqcLean.Entropy.Klein
+import RqcLean.Matrix.Positive.Loewner
 
 /-!
 # The entropy gradient, its pulled-back average, and Jensen

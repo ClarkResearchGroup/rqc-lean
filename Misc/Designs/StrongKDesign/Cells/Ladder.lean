@@ -1,8 +1,8 @@
-import StrongKDesign.Middle.MiddleWin
-import StrongKDesign.Operational.Strong
-import StrongKDesign.RandomSchedule.TwoQuery
+import Designs.Strong.Additive.HigherMoments.Criteria.FromLevels
+import Designs.Operational.Strong
+import Designs.Operational.TwoQuery
 import Misc.Designs.StrongKDesign.NoOS
-import StrongKDesign.ArbProof
+import Designs.Model.Windows
 import Misc.Designs.StrongKDesign.ArbProof
 import Misc.Designs.StrongKDesign.Interval
 import Misc.Designs.StrongKDesign.LadderLemmas
@@ -17,7 +17,7 @@ import Misc.Designs.StrongKDesign.Recursion
 `Misc/Designs/StrongKDesign/ArbProof.lean`) take the middle input as `MiddleGSweep n q k g N η`, for all `θ` and all `g`-sweeps.
 The ladder uses it at the single value `θ = kTheta κ ε k` (`= ladder κ ε (k − 3) / 2`, `kTheta_eq`). This file restates
 the three theorems with the middle input `MiddleWinAt n q k Pw (kTheta κ ε k) N η`
-(`StrongKDesign/MiddleArbPinchStatement.lean`) for a window class `Pw`, with `N`, `η` numbers. `OneSidedSandwich` is
+(`Designs/Model/MiddleWinStatement.lean`) for a window class `Pw`, with `N`, `η` numbers. `OneSidedSandwich` is
 discharged by `oneSidedSandwich` as in `Misc/Designs/StrongKDesign/NoOS.lean`.
 
 ## Main declarations

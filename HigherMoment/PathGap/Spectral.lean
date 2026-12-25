@@ -1,5 +1,5 @@
 import PathGap.Chain
-import RqcLean.Matrix.JointEigenvector
+import RqcLean.Matrix.Projections.Eigenspaces
 
 /-!
 # The three-site bound as a statement on eigenvalues

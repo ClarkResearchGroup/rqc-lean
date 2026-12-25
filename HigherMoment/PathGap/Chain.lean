@@ -1,5 +1,5 @@
 import PathGap.Slices
-import RqcLean.Matrix.ProjectionChain
+import RqcLean.Matrix.Projections.Chain
 
 /-!
 # The gap of the path from the three-site bound

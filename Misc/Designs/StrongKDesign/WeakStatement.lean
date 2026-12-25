@@ -1,19 +1,19 @@
-import StrongKDesign.WeakStatement
+import Designs.Model.WeakStatement
 import Misc.Designs.StrongKDesign.MiddleConstStatement
 import Misc.Designs.StrongKDesign.Middle.PathGap
 
 /-!
 # Weak additive-error `k`-designs from `g`-sweeps and from brickwork in `O(log²(n/ε))` sweeps: statements
 
-Split from `StrongKDesign/WeakStatement.lean`, which keeps the error notion `WeakErrLe`. This file imports only
-Mathlib (through `StrongKDesign/WeakStatement.lean` and the Statement files it imports). The proofs are in
+Split from `Designs/Model/WeakStatement.lean`, which keeps the error notion `WeakErrLe`. This file imports only
+Mathlib (through `Designs/Model/WeakStatement.lean` and the Statement files it imports). The proofs are in
 `Misc/Designs/StrongKDesign/WeakProof.lean`. The single-log statements `WeakGSweepLogGapR`
 (`Misc/Designs/StrongKDesign/WeakLogRouteStatement.lean`) and `WeakBrickworkSweepsLogGap`
 (`Misc/Designs/Architectures/Brickwork/WeakLogStatement.lean`)
 are asymptotically better.
 
 Neither statement has a hypothesis on the path gap, which is positive for `q ≥ 2`, `k ≥ 1` (`pathGap_pos`,
-`StrongKDesign/Middle/PathGapPos.lean`). Their
+`Misc/Designs/StrongKDesign/Middle/PathGapPos.lean`). Their
 sweep counts are the ordinary-sector counts of the strong middle theorem: `arbNord` for `g`-sweeps and `midNord` for
 brickwork, both of order `k ℓ log q (5 + (104/5) k log q) g² Λ / Δ` with `ℓ` and `Λ` of order `log(n/ε)`. So the depth is
 `O(log²(n/ε))` in `n` and `ε` (for fixed `q`, `k`, `g`).

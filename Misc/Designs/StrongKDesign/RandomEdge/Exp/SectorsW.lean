@@ -1,6 +1,6 @@
 import Misc.Designs.StrongKDesign.RandomEdge.Exp.Step1W
-import StrongKDesign.Middle.ArbLevels
-import StrongKDesign.RandomEdge.MatchedLog.SmallN
+import Designs.Strong.Additive.HigherMoments.Criteria.Levels
+import Designs.Strong.Additive.HigherMoments.RandomEdges.Step8PairsBack.SmallSystems
 
 /-!
 # The induction on `min(p, p')` for random gates drawn from `w`

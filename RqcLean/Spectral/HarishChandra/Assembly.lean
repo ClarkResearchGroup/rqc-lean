@@ -4,8 +4,8 @@ import Mathlib.Data.Fin.Tuple.Sort
 import RqcLean.Haar.Basic
 import RqcLean.Haar.Commutant
 import RqcLean.Haar.Conj
-import RqcLean.Matrix.Cholesky
-import RqcLean.Matrix.Frame
+import RqcLean.Matrix.Pivots.Cholesky
+import RqcLean.Matrix.Eigenvalues.Diagonalization
 import RqcLean.Spectral.Alternant
 import RqcLean.Spectral.Psi
 

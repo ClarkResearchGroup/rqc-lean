@@ -1,5 +1,5 @@
 import Misc.Designs.StrongKDesign.RandomEdge.ExpanderStatement
-import StrongKDesign.RandomEdge.MatchedLog.CountDefs
+import Designs.Strong.Additive.HigherMoments.RandomEdges.Law.CountDefs
 import Misc.Designs.StrongDesign.RandomEdge.StrongStatement
 import Misc.Designs.StrongKDesign.LadderStatement
 import Misc.Designs.StrongKDesign.Middle.PathGap
@@ -7,8 +7,10 @@ import Misc.Designs.StrongKDesign.Middle.PathGap
 /-!
 # Strong `k`-designs from random edges of any connected graph: statements
 
-This file imports only Mathlib (through the Statement file `StrongKDesign/RandomEdgeExpanderStatement.lean` and
-those it imports) and is part of the audit surface. The proofs are in `StrongKDesign/RandomEdgeGraphFree.lean`.
+This file imports only Mathlib (through the Statement file `Misc/Designs/StrongKDesign/RandomEdgeExpanderStatement.lean`
+and
+those it imports) and is part of the audit surface. The proofs are in
+`Misc/Designs/Architectures/RandomEdges/RandomEdgeGraphFree.lean`.
 
 ## The model
 
@@ -40,8 +42,8 @@ With `θ = kTheta 136 ε k`:
 
 On a `D`-dimensional lattice of side `L` (`n = L^D`, degree `2D ≤ q²`) `rgDepthDeg` is `O(n (L + log n) + n log² n)`
 gates, i.e. parallel depth `O(L + log² n)`: linear in `L`, the order of the light-cone lower bound for strong
-2-designs from layered schedules (`LightconeGraph`, `StrongDesign/LightconeStatement.lean`). On a complete binary or ternary tree it is
-`O(n log² n)` (all for fixed `q`, `k`, `ε`, `Δ`).
+2-designs from layered schedules (`LightconeGraph`, `Designs/Model/TwoQueries/LightConeStatement.lean`). On a complete
+binary or ternary tree it is `O(n log² n)` (all for fixed `q`, `k`, `ε`, `Δ`).
 
 ## Main statements
 

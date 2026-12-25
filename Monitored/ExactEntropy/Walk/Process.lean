@@ -1,7 +1,7 @@
-import RqcLean.Matrix.Pivot
+import RqcLean.Matrix.Pivots.SchurPivot
 import Mathlib.MeasureTheory.Constructions.Pi
 import Mathlib.LinearAlgebra.Matrix.PosDef
-import RqcLean.Matrix.Frobenius
+import RqcLean.Matrix.HilbertSchmidt.Norm
 import RqcLean.Haar.Basic
 import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.Calculus.Deriv.Slope

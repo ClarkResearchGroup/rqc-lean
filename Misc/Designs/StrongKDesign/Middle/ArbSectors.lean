@@ -1,4 +1,4 @@
-import StrongKDesign.Middle.ArbQSector
+import Designs.Strong.Additive.HigherMoments.Criteria.MixedSectors
 
 /-!
 # The induction on `min(p, p')` along a sequence of `g`-sweeps

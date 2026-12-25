@@ -1,12 +1,12 @@
-import StrongKDesign.Middle.PathBlock
-import StrongKDesign.Middle.PathBlockReg
-import StrongKDesign.MiddleConst
+import Designs.KCopies.Step2GatesToRegion.PathBlock
+import Designs.KCopies.Step2GatesToRegion.PathBlockRegister
+import Designs.Constants.Basic
 import Misc.Designs.StrongKDesign.Brickwork.Middle.Snake
 
 /-!
 # Entropy factorisation inside a path block (Eisert Lemma 4.3): superseded part
 
-The part of `Designs/Lift/StrongKDesign/Middle/PathBlock.lean` that the main line does not use.
+The part of `Designs/KCopies/Step2GatesToRegion/PathBlock.lean` that the main line does not use.
 
 ## Main declarations
 

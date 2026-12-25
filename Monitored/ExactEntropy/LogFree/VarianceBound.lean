@@ -1,7 +1,7 @@
 import ExactEntropy.LogFree.Moments
 import ExactEntropy.ThetaFree.Assembly
-import RqcLean.Matrix.Frobenius
-import RqcLean.Matrix.Klein
+import RqcLean.Matrix.HilbertSchmidt.Norm
+import RqcLean.Entropy.Klein
 import RqcLean.Spectral.PowerSums
 
 /-!

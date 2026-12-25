@@ -10,10 +10,13 @@ Assembles the sector bounds of the annealed route into the middle theorem: if th
 form a `(1,1)` test design with error `etaArb θ` and `b ≥ Nann` further gates follow, the circuit of `a + b` gates
 has forward error at most `θ` in every sector `p + p' ≤ k`.
 
-The pieces: `secLeI_small` and `secLeI_ordinary` (`Annealed/Ordinary.lean`), `qsecLeI_ann` (`Annealed/QSector.lean`)
-with the gluing `Drel_latIndepCE_le_sum_blocksV` and the pair weights `pairWeightLeI_arb`, the coherence bound
-`cohLeRI_arb` and the reduction `aFwdLe_iidLaw_of_entropyLeI` (`Annealed/Weight.lean`), the engine `annEngine` and
-the order average `vAvg` (`Annealed/Engine.lean`), and the induction `entropyLeI_mixed_ann`, `middleAnn_of_parts`
+The pieces: `secLeI_small` and `secLeI_ordinary` (`Misc/Designs/StrongKDesign/RandomEdge/Annealed/Ordinary.lean`),
+`qsecLeI_ann` (`Misc/Designs/StrongKDesign/RandomEdge/Annealed/QSector.lean`) with the gluing
+`Drel_latIndepCE_le_sum_blocksV` and the pair weights `pairWeightLeI_arb`, the coherence bound
+`cohLeRI_arb` and the reduction `aFwdLe_iidLaw_of_entropyLeI`
+(`Misc/Designs/StrongKDesign/RandomEdge/Annealed/Weight.lean`), the engine `annEngine` and
+the order average `vAvg` (`Misc/Designs/StrongKDesign/RandomEdge/Annealed/Engine.lean`), and the induction
+`entropyLeI_mixed_ann`, `middleAnn_of_parts`
 (`Annealed/Sectors.lean`).
 
 ## Main results

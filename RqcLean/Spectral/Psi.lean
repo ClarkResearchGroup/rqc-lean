@@ -1,5 +1,5 @@
-import RqcLean.Matrix.Cholesky
-import RqcLean.Matrix.SpecSum
+import RqcLean.Matrix.Pivots.Cholesky
+import RqcLean.Matrix.Eigenvalues.SpectralSum
 import RqcLean.Spectral.Alternant
 import RqcLean.Spectral.CharFormula
 import RqcLean.Spectral.Labels
@@ -7,7 +7,7 @@ import RqcLean.Probability.Integrable
 import RqcLean.Haar.Conj
 import RqcLean.Haar.Twirl1
 import RqcLean.Haar.Basic
-import RqcLean.Matrix.Pivot
+import RqcLean.Matrix.Pivots.SchurPivot
 
 /-!
 # The spherical function as a pivot transform

@@ -1,5 +1,5 @@
 import Misc.AdaptiveTests.Link
-import StrongKDesign.Defs
+import Designs.Model.ErrorStatement
 
 /-!
 # The link operator of a query word and the wire permutation to `U^{⊗p} ⊗ Ū^{⊗p'}`
@@ -12,7 +12,7 @@ Each letter is a base matrix (`U` for the forward letters `U, Uᵀ`, `Ū` for `U
 the letters `Uᵀ` and `U† = Ūᵀ` (`Query.swaps`). The canonical wire ordering `canonWires w` swaps output and input in
 the transposed slots, groups all outputs before all inputs, and sorts the slots into the `p = numFwd w` forward
 slots and the `p' = numBwd w` backward ones. In this ordering the link operator is the rank-one operator of the
-parallel moment `R_{p,p'}(U) = U^{⊗p} ⊗ Ū^{⊗p'}` (`parRep`, `StrongKDesign/Defs.lean`):
+parallel moment `R_{p,p'}(U) = U^{⊗p} ⊗ Ū^{⊗p'}` (`parRep`, `Designs/Model/ErrorStatement.lean`):
 
 `Π_w J_w(U) Π_w† = |R_{p,p'}(U)⟩⟩⟨⟨R_{p,p'}(U)|` (`reindex_canonWires_wordLink`).
 

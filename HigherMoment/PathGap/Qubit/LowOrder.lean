@@ -1,7 +1,7 @@
 import PathGap.Brickwork
 import PathGap.Contraction
 import PathGap.Qubit.Statement
-import RqcLean.Matrix.TwoProjections
+import RqcLean.Matrix.Projections.TwoProjections
 
 /-!
 # Qubits: orders two and three, three sites, and the reduction to the brickwork norm

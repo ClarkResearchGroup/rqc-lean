@@ -1,11 +1,11 @@
-import StrongKDesign.Middle.SweepQSector
-import StrongKDesign.Middle.ArbBase
-import StrongKDesign.Middle.Lemma52
-import StrongKDesign.Middle.MixedDischarge
-import StrongKDesign.RandomEdge.MatchedLog.Growth
-import StrongKDesign.RandomEdge.MatchedLog.SingleQSector
-import StrongKDesign.Tools.BellDefect.PackFamily
-import StrongKDesign.Tools.BellDefect.SweepConst
+import Designs.KCopies.Step4PairsAreRare.AfterLaterGates
+import Designs.Graphs.VirtualPath
+import Designs.KCopies.Step4PairsAreRare.TwoDesign
+import Designs.Strong.Additive.HigherMoments.Criteria.StartValues
+import Designs.Strong.Additive.HigherMoments.RandomEdges.Step4PairsAreRare.Growth
+import Designs.Strong.Additive.HigherMoments.RandomEdges.Step7SetProcess.RemainderTerms
+import Designs.Graphs.PackingFamily
+import Designs.KCopies.Step7CloseRecursion.SweepConstants
 import Misc.Designs.StrongKDesign.SweepStatement
 import Misc.Designs.StrongKDesign.Tools.BellDefect.SweepConst
 import Misc.Designs.StrongKDesign.Tools.BellDefect.SweepDecay
@@ -13,7 +13,7 @@ import Misc.Designs.StrongKDesign.Tools.BellDefect.SweepDecay
 /-!
 # The `Q` sectors along consecutive sweeps of a connected graph: superseded part
 
-The part of `Designs/Lift/StrongKDesign/Middle/SweepQSector.lean` that the main line does not use.
+The part of `Designs/KCopies/Step4PairsAreRare/AfterLaterGates.lean` that the main line does not use.
 
 ## Main declarations
 

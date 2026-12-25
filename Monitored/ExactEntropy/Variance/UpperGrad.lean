@@ -1,15 +1,15 @@
 import ExactEntropy.Variance.Klein2
 import ExactEntropy.Variance.LipschitzStep
-import RqcLean.Matrix.Frobenius
-import RqcLean.Matrix.SpecSum
+import RqcLean.Matrix.HilbertSchmidt.Norm
+import RqcLean.Matrix.Eigenvalues.SpectralSum
 import RqcLean.Probability.Integrable
 import RqcLean.Channel.HaarStep
 import RqcLean.Analysis.Entropy
-import RqcLean.Matrix.AffSq
-import RqcLean.Matrix.Frame
-import RqcLean.Matrix.Klein
-import RqcLean.Matrix.Loewner
-import RqcLean.Matrix.UnitaryInvariant
+import RqcLean.Matrix.Positive.AffineInvariantForm
+import RqcLean.Matrix.Eigenvalues.Diagonalization
+import RqcLean.Entropy.Klein
+import RqcLean.Matrix.Positive.Loewner
+import RqcLean.Matrix.Eigenvalues.UnitaryInvariant
 
 /-!
 # The upper gradient of `g u = P^s S (step B u Y)` (moment variance bound)

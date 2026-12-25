@@ -1,25 +1,27 @@
-import StrongKDesign.RandomEdge.Window.GateMix
-import StrongKDesign.BlockMiddle.GlueChain
-import StrongKDesign.Middle.Iso
-import StrongKDesign.Middle.Pinch
-import StrongKDesign.RandomEdge.Window.MapErr
+import Designs.Strong.Additive.HigherMoments.RandomEdges.Step8PairsBack.MixtureInvariance
+import Designs.KCopies.Step3RegionsToAll.GlueFamilies
+import Designs.KCopies.Pairs.PairInsertion
+import Designs.KCopies.Pairs.Pinching
+import Designs.Strong.Additive.HigherMoments.RandomEdges.Step8PairsBack.MixtureError
 import Misc.Designs.StrongKDesign.RandomEdge.Window.Defs
 import Misc.Designs.StrongKDesign.RandomEdge.Window.MapErr
 
 /-!
 # Mixtures of circuits: invariances, crossing decompositions, retry (rows X2, X3, X5) (part not on the main line)
 
-Split off from `Designs/Lift/StrongKDesign/RandomEdge/Window/GateMix.lean`, which keeps what the main line uses.
+Split off from `Designs/Strong/Additive/HigherMoments/RandomEdges/Step8PairsBack/MixtureInvariance.lean`, which keeps
+what the main line uses.
 
-Notation of `StrongKDesign/RandomEdge/Window/Defs.lean`. The basic facts on `GateMix` (trace, positivity, dual) are in
-`StrongKDesign/RandomEdge/Window/MapErr.lean`.
+Notation of `Designs/Strong/Additive/HigherMoments/RandomEdges/Step8PairsBack/Mixtures.lean`. The basic facts on
+`GateMix` (trace, positivity, dual) are in
+`Designs/Strong/Additive/HigherMoments/RandomEdges/Step8PairsBack/MixtureError.lean`.
 
 ## Main results
 
 * X2: a mixture is absorbed by the global twirl (`GateMix.ev_haarCE`, `GateMix.winE_mul`) and does not increase `D(·‖E·)`
   (`GateMix.Drel_haarCE_le`). The other invariances (`GateMix.mem_stateSet`, `GateMix.posDef`, `GateMix.haarCE_ev`,
   `GateMix.mul_ev`, `GateMix.ev_mul`, `GateMix.pinch`, `GateMix.polarIso`) are in
-  `Designs/Lift/StrongKDesign/RandomEdge/Window/GateMix.lean`;
+  `Designs/Strong/Additive/HigherMoments/RandomEdges/Step8PairsBack/MixtureInvariance.lean`;
 * X3: for `w = (1 − b) v + b u`: quiet runs (`win_quiet_split`), first crossing (`win_first_cross`), exactly one crossing
   (`win_oneCross_split`), absorption of inner gates by `P = winP A` (`win_P_P`, `win_P_inner`, `win_inner_P`), and the
   ideal seed `(P O)^j P = c^j (P U)^j P` (`win_seed_eq`);

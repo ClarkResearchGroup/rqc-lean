@@ -1,5 +1,5 @@
 import Misc.Designs.BlockEquilibration.BrickworkCircuitStatement
-import BlockEquilibration.Quantum.Main
+import Designs.TwoCopies.ConnectedBlocks.CircuitDesign
 import Misc.Designs.BlockEquilibration.WallCost.Main
 
 /-!

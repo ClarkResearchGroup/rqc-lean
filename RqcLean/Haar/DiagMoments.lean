@@ -1,7 +1,7 @@
 import RqcLean.Haar.Twirl2
 import RqcLean.Haar.Twirl3
 import RqcLean.Haar.RowDirichlet
-import RqcLean.Matrix.Pivot
+import RqcLean.Matrix.Pivots.SchurPivot
 import RqcLean.Spectral.PowerSums
 import RqcLean.Haar.Basic
 import RqcLean.Haar.Conj

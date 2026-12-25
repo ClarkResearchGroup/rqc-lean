@@ -1,5 +1,5 @@
-import Architectures.Brickwork.BrickworkRelDesign
-import StrongKDesign.Operational.Relative
+import Designs.Strong.Relative.BrickworkDesign
+import Designs.Operational.Relative
 import Misc.Designs.StrongKDesign.Brickwork.RelStatement
 import Misc.Designs.StrongKDesign.StrongRelAdaptive
 
@@ -7,7 +7,7 @@ import Misc.Designs.StrongKDesign.StrongRelAdaptive
 # One-dimensional brickwork against adaptive experiments, with expectation functionals
 
 * `brickworkRelDesignAdaptive : BrickworkRelDesignAdaptive`, from `brickworkRelDesign`
-  (`Architectures/Brickwork/BrickworkRelDesign.lean`).
+  (`Designs/Strong/Relative/BrickworkDesign.lean`).
 -/
 
 open Matrix MeasureTheory

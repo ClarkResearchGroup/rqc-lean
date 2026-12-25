@@ -1,6 +1,6 @@
-import StrongDesign.RandomEdge.ProofStrong
+import Designs.TwoCopies.WeightFunction.CutConstants
 import Misc.Designs.StrongDesign.RandomEdge.ProofStrong
-import StrongDesign.RandomEdge.AnnealedLyap
+import Designs.TwoCopies.Criteria.RandomEdgeLyapunov
 import Misc.Designs.Sharpenings.RandomEdgeProfileStatement
 import Misc.Designs.StrongDesign.RandomEdge.AnnealedLyap
 

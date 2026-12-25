@@ -14,11 +14,12 @@ import Misc.Designs.StrongKDesign.RandomEdge.Exp.IntervalW
 /-!
 # Strong `k`-designs from random gates on a star, single logarithm in `n`: the headline
 
-Proof of `StarKDesignWitness` (`StrongKDesign/StarStatement.lean`).
+Proof of `StarKDesignWitness` (`Misc/Designs/Architectures/Star/StarStatement.lean`).
 
 The middle theorem for a dominated gate law. If the entropy produced by a uniformly random pair is at most `C`
-times the entropy produced by a gate drawn from `w` (`GDomLe n q k w C`, `Witness/Dom.lean`), every static
-inequality of the all-to-all single-log proof holds for `w` with its rate multiplied by `C`: the ordinary sectors
+times the entropy produced by a gate drawn from `w` (`GDomLe n q k w C`,
+`Misc/Designs/StrongKDesign/RandomEdge/Witness/Dom.lean`), every static inequality of the all-to-all single-log proof
+holds for `w` with its rate multiplied by `C`: the ordinary sectors
 (`secLeW_ordinary_dom`), the `Q` sectors (`qsecLeW_witDom`) and the level steps of the pair-removal levels
 (`lvlStepW_dom`). The level assembly `aFwdLe_iidLawW_of_levels` combines them into the forward middle bound after
 `⌈(1 + C witA) Λ⌉₊ + ⌊k/2⌋ lvlN (C annA0) k θ` gates.

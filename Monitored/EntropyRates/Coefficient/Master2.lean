@@ -1,8 +1,8 @@
 import EntropyRates.Covariance.Master1
 import EntropyRates.Coefficient.Defs
-import RqcLean.Matrix.SpecSum
-import RqcLean.Matrix.Frobenius
-import RqcLean.Matrix.Cholesky
+import RqcLean.Matrix.Eigenvalues.SpectralSum
+import RqcLean.Matrix.HilbertSchmidt.Norm
+import RqcLean.Matrix.Pivots.Cholesky
 import RqcLean.Spectral.Labels
 import RqcLean.Spectral.Psi
 import RqcLean.Spectral.Master

@@ -1,10 +1,10 @@
-import StrongDesign.RandomEdge.StrongStatement
+import Designs.Model.TwoQueries.SameTypeTimeStatement
 
 /-!
 # Strong 2-designs from i.i.d. edges of a bounded-degree graph: statement
 
 This file imports only Mathlib (through the Statement files of `StrongDesign`). It holds the part of
-`SecondMoment/StrongDesign/RandomStrongStatement.lean` that was superseded: `StrongDesignRandomEdgeDeg` is
+`Misc/Designs/StrongDesign/RandomStrongStatement.lean` that was superseded: `StrongDesignRandomEdgeDeg` is
 `StrongDesignRandomEdgeVol` (`RandomEdgeVolStatement.lean`) with `Ω = omegaDeg λ Δ`, which bounds every `volW o` by
 `omegaDegree`, with the same thresholds. The proof is in `Misc/Designs/StrongDesign/ProofRandomStrong.lean`.
 

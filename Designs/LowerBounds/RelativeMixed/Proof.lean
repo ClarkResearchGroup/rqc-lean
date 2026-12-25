@@ -1,13 +1,13 @@
-import LowerBounds.RelativeMixed.Statement
-import StrongKDesign.RandomSchedule.Law
-import StrongKDesign.WeakLower.Chain
-import StrongDesign.CircuitTwirl
-import StrongDesign.Core.MixedLower
+import Designs.LowerBounds.RelativeMixed.Statement
+import Designs.Model.RandomSchedule
+import Designs.LowerBounds.WeakDepth.Chain
+import Designs.Model.TwoQueries.CircuitTwirl
+import Designs.TwoCopies.Criteria.MixedLower
 
 /-!
 # Relative error with one forward and one conjugate query forces order `n` gates across every cut: proofs
 
-The statements are in `LowerBounds/RelativeMixed/Statement.lean`.
+The statements are in `Statement.lean`.
 
 The test: for a Pauli string `s` supported in `A`, the weight of `Uᴴ P_s U` on the nonidentity strings supported in `A`
 is a sum of squared moduli of linear functions of `U ⊗ Ū`. The hypothesis `SecRelUpper μ 1 1 C` therefore bounds its

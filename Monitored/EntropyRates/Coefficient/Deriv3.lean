@@ -1,6 +1,6 @@
 import EntropyRates.Coefficient.Deriv3Haar
 import ExactEntropy.OneStep.Pivots
-import RqcLean.Matrix.Cholesky
+import RqcLean.Matrix.Pivots.Cholesky
 import RqcLean.Spectral.Alternant
 import RqcLean.Spectral.Labels
 import RqcLean.Spectral.PartitionPivots

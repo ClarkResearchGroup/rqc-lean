@@ -1,7 +1,7 @@
-import StrongKDesign.Middle.MixedDischarge
-import StrongKDesign.Middle.RegionIndep
-import StrongKDesign.Middle.Lemma52Bridge
-import StrongKDesign.Middle.PairCentral
+import Designs.Strong.Additive.HigherMoments.Criteria.StartValues
+import Designs.KCopies.Averages.IndependentSplit
+import Designs.KCopies.Pairs.PairBridge
+import Designs.KCopies.Pairs.GlobalPairsCentral
 import Misc.Designs.StrongKDesign.Brickwork.Middle.Cor45
 import Misc.Designs.StrongKDesign.Brickwork.Middle.Snake
 import Misc.Designs.StrongKDesign.Middle.Lemma52Bridge
@@ -12,7 +12,7 @@ import Misc.Designs.StrongKDesign.MiddleConstStatement
 /-!
 # Discharging `MixedInputs` under the path gap: superseded part
 
-The part of `Designs/Lift/StrongKDesign/Middle/MixedDischarge.lean` that the main line does not use.
+The part of `Designs/Strong/Additive/HigherMoments/Criteria/StartValues.lean` that the main line does not use.
 
 ## Main declarations
 
@@ -130,8 +130,8 @@ variable {L D q k : ℕ} {Δ : ℝ}
 
 /-- **The §5–6 inputs of the mixed sectors hold under the path gap**: for `0 < Δ` and `PathGapGe q k Δ` (`Δ` bounds
 the gap of paths of ALL lengths), `MixedInputs L D q k Δ (etaMid L D q k)`. The fields are `pairCentral` (Eisert
-(5.9), `StrongKDesign/Middle/PairCentral.lean`), `qsecLe_of_mErrLe` (Prop 5.4 for `Q`-supported inputs) and
-`mixedInputs_coherence_etaMid` (Lemmas 5.2 and 6.2, `StrongKDesign/Middle/Lemma52Bridge.lean`). The sweep constant
+(5.9), `Designs/KCopies/Pairs/GlobalPairsCentral.lean`), `qsecLe_of_mErrLe` (Prop 5.4 for `Q`-supported inputs) and
+`mixedInputs_coherence_etaMid` (Lemmas 5.2 and 6.2, `Designs/KCopies/Pairs/PairBridge.lean`). The sweep constant
 `midPsweep` (inside `midNord`) is `4 (5 + (104/5) k ln q) g²` (`g = 4D − 2`), from Eisert Lemma 4.2 via the quantum
 Jensen–Shannon divergence, Virosztek's metric theorem and the logarithmic comparison `D ≤ (10 + (52/5) ln c) JS` for
 `ρ ≤ c σ` (`Rqc.Drel_le_log_mul_qjs`). -/

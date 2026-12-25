@@ -1,4 +1,4 @@
-import RqcLean.Matrix.PauliLabelGraph
+import RqcLean.Pauli.AnticommutationGraph
 
 /-!
 # Four qubits: weights of the entries

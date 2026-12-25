@@ -1,7 +1,7 @@
-import StrongDesign.ExpanderDefs
-import StrongDesign.UnifiedStatement
-import StrongKDesign.ArbStatement
-import StrongKDesign.SweepStatement
+import Designs.Graphs.ExpansionStatement
+import Designs.Model.TwoQueries.WeightStatement
+import Designs.Model.WindowsStatement
+import Designs.Model.SweepStatement
 import Misc.Designs.StrongKDesign.SweepStatement
 
 /-!
@@ -10,7 +10,7 @@ import Misc.Designs.StrongKDesign.SweepStatement
 Sweeps of a connected graph `G` give a strong 2-design after `O(W_G + log (n/ε))` of them, where `W_G` is read off
 from the crossing matchings of `G`. This file imports only Mathlib (through the Statement and Defs files it imports).
 The main line states these results with the edge-boundary sum `boundarySum G` instead
-(`Architectures/Sweeps/ProfileStatement.lean`).
+(`Designs/Strong/Additive/SecondMoments/Sweeps/ProfileStatement.lean`).
 
 ## Main definitions
 

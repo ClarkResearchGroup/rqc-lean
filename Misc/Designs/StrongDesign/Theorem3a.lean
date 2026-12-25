@@ -1,11 +1,11 @@
-import StrongDesign.Coins
+import Designs.TwoCopies.VoterReduction.Coins
 import Misc.Designs.StrongDesign.Coins
 import Misc.Designs.StrongDesign.DepthStatement
 
 /-!
 # Theorem 3a: the voter model absorbs after `R` windows
 
-Proof A of `StrongDesign/note/depth_proofs.md`, Section 3, with the Lyapunov function `g(V) = q^{-|V|}` on
+Proof A of `Designs/TwoCopies/note/depth_proofs.md`, Section 3, with the Lyapunov function `g(V) = q^{-|V|}` on
 non-absorbed sets and `g = 0` on absorbed sets.
 
 ## Main results

@@ -6,7 +6,7 @@ import RqcLean.Spectral.PowerSums
 /-!
 # Proof of the θ-free variance bound `TheoremVar2'Final`
 
-`ThetaFree.var_S_thetaFree` (`ExactEntropy/ThetaFree/VarianceBound.lean`) gives the bound with
+`ThetaFree.var_S_thetaFree` (`Misc/ExactEntropy/ThetaFree/VarianceBound.lean`) gives the bound with
 `4.5 Ḡ_d τ/d`; `ThetaFree.Gbar_explicit` gives `4.5 Ḡ_d ≤ 0.667 log² d + 1.56 log d + 4.6`.
 -/
 

@@ -5,9 +5,9 @@ import Misc.Designs.StrongKDesign.RandomEdge.Annealed.Base
 
 Brief `Notes/plans/ANNEALED_BRIEF.md`, track T6. The averaged channel `annChan p p' α T = Φ^T` of `T` i.i.d.
 uniformly random gates (`StrongKDesign/Annealed/Chan.lean`) replaces the circuit channel `chanList … l` of
-`StrongKDesign/Middle/Iso.lean` and of Step 1 in `StrongKDesign/Middle/SectorInduction.lean`. The proofs are those of
-the per-list versions: they use only linearity, positivity, trace preservation and the commutation of the channel with
-the polar isometry, the range projection and the pinching, all of which hold for `annChan` (Step 0).
+`Designs/KCopies/Pairs/PairInsertion.lean` and of Step 1 in `Designs/KCopies/Pairs/Sectors.lean`. The proofs are those
+of the per-list versions: they use only linearity, positivity, trace preservation and the commutation of the channel
+with the polar isometry, the range projection and the pinching, all of which hold for `annChan` (Step 0).
 
 ## Main results
 

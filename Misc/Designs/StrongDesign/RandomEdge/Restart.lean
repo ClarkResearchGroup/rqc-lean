@@ -1,18 +1,18 @@
-import StrongDesign.RandomEdge.Restart
-import StrongDesign.RandomEdge.ProofStrong
+import Designs.TwoCopies.Criteria.RandomEdgePowers
+import Designs.TwoCopies.WeightFunction.CutConstants
 import Misc.Designs.StrongDesign.RandomEdge.ProofStrong
-import StrongDesign.RandomEdge.AnnealedLyap
+import Designs.TwoCopies.Criteria.RandomEdgeLyapunov
 import Misc.Designs.StrongDesign.RandomEdge.FillStatement
 
 /-!
 # Monotone coupling and restart for the annealed voter model (part not on the main line)
 
-Split off from `Designs/K2/StrongDesign/RandomEdge/Restart.lean`, which keeps what the main line uses.
+Split off from `Designs/TwoCopies/Criteria/RandomEdgePowers.lean`, which keeps what the main line uses.
 
 Paper proof: `Notes/13_12_tree_upper_bound.tex`, Section 2, Lemma 1 (monotone coupling) and Lemma 2 (restart).
 
 The gate `Coins.step V e β` is monotone in `V` for a fixed edge and coin (`Coins.step_mono`,
-`Designs/K2/StrongDesign/RandomEdge/Restart.lean`), so the annealed voter `annVoter q w`
+`Designs/TwoCopies/Criteria/RandomEdgePowers.lean`), so the annealed voter `annVoter q w`
 preserves monotone functions of the set. In particular the probability of having reached `Finset.univ` after `T`
 steps is monotone in the starting set. If from every single site the chain fills the whole system within `τ` steps
 with probability at least `c`, then from every non-absorbed set it is absorbed within `τ` steps with probability at

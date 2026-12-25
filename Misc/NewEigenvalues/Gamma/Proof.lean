@@ -4,7 +4,7 @@ import Misc.NewEigenvalues.Gamma.Statement
 /-!
 # Gamma-function identities and Beta integrals (note §6.1, §5.5): proofs
 
-Proves, from `NewEigenvalues/Gamma/Statement.lean`:
+Proves, from `Misc/NewEigenvalues/Gamma/Statement.lean`:
 
 * `gammaIdentity`, `gammaIdentityCenter`, `tanRatioGt`, `cornerMassGe` (Prop. 6.1),
 * `betaUnit`, `betaHalfLine`, `cornerMass` (the Beta integrals of Thm. 5.8(b), step 4, and the

@@ -2,8 +2,8 @@ import Misc.ExactEntropy.VarianceConditionalStatement
 import ExactEntropy.Bridge
 import ExactEntropy.Variance.LogSqBound
 import Misc.ExactEntropy.Variance.MomentBound
-import RqcLean.Matrix.Frobenius
-import RqcLean.Matrix.Klein
+import RqcLean.Matrix.HilbertSchmidt.Norm
+import RqcLean.Entropy.Klein
 import RqcLean.Haar.Poincare.Defs
 
 /-!
@@ -40,7 +40,7 @@ theorem theoremVar1 : TheoremVar1 := by
   rw [VarS_eq B hB t]
   exact Variance.var_S_logSq hd ((PoincareU'_iff d).mp hP) B hε0 hε heig t
 
-/-- Moment bound (Theorem B), from `Variance.var_S_moment` (`ExactEntropy/Variance/MomentBound.lean`). -/
+/-- Moment bound (Theorem B), from `Variance.var_S_moment` (`Misc/ExactEntropy/Variance/MomentBound.lean`). -/
 theorem theoremVar2 : TheoremVar2 := by
   intro d B htr hd hP hε t τ θτ
   have hB : IsUnit B.det := isUnit_det_of_ε_lt_one B (hε.trans_lt (by norm_num))

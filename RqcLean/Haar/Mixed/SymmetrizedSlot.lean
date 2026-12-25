@@ -1,7 +1,7 @@
 import RqcLean.Entropy.Sector.MixedTwirl
 import RqcLean.Haar.Weingarten.AllDegrees
 import RqcLean.Haar.Weingarten.Polarization
-import RqcLean.Matrix.KronPi
+import RqcLean.Matrix.KroneckerProduct
 
 /-!
 # Symmetrized slot operators, and the commutant of the independent twirl

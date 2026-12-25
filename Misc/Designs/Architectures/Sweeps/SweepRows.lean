@@ -1,11 +1,11 @@
-import Architectures.Sweeps.SweepRows
-import Architectures.Brickwork.BrickworkK2
+import Designs.Strong.Additive.HigherMoments.Sweeps.BrickworkPeriods
+import Designs.Strong.Additive.SecondMoments.Sweeps.BrickworkErrorForm
 import Misc.Designs.Architectures.Sweeps.SweepRowsStatement
-import StrongKDesign.Brickwork.Rows.Brick
-import StrongKDesign.Graph.Cells.GraphWindow
-import StrongKDesign.Operational.Strong
+import Designs.Graphs.Brickwork
+import Designs.Graphs.GraphWindow
+import Designs.Operational.Strong
 import Misc.Designs.StrongKDesign.Middle.SweepLog
-import StrongKDesign.Rows.Path
+import Designs.Graphs.Staircase
 import Misc.Designs.StrongKDesign.Graph.Cells.GraphWindow
 import Misc.Designs.StrongKDesign.Graph.ExpanderSingleLogStatement
 import Misc.Designs.StrongKDesign.Middle.SweepMiddle
@@ -18,7 +18,8 @@ import Misc.Designs.StrongKDesign.Cells.Ladder
 /-!
 # Strong `k`-designs from consecutive sweeps: proofs for the architectures
 
-The part of `Designs/Architectures/Sweeps/SweepRows.lean` that the main line does not use. Each statement of
+The part of `Designs/Strong/Additive/HigherMoments/Sweeps/BrickworkPeriods.lean` that the main line does not use. Each
+statement of
 `Misc/Designs/Architectures/Sweeps/SweepRowsStatement.lean` is `sweepDesignK` (`Misc/Designs/StrongKDesign/Middle/SweepMiddle.lean`)
 with a proved count for `k = 2`.
 

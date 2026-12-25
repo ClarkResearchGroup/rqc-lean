@@ -1,11 +1,12 @@
-import Architectures.TwoDesignStatement
+import Designs.Strong.Additive.SecondMoments.ArchitecturesStatement
 
 /-!
 # Random edges, sharper constants: statements
 
-Strong 2-designs from random edges with better constants than the main line (`Architectures/TwoDesignStatement.lean`).
-For mixed queries the proofs do not go through the criteria of `StrongDesign/CoreStatement.lean` and
-`StrongDesign/BlockStatement.lean`; they use the supermartingale bound `ProfileAbar`.
+Strong 2-designs from random edges with better constants than the main line
+(`Designs/Strong/Additive/SecondMoments/ArchitecturesStatement.lean`). For mixed queries the proofs do not go through
+the criteria of `Designs/Model/TwoQueries/CriteriaStatement.lean` and
+`Designs/TwoCopies/ConflictCounts/BlockCriterionStatement.lean`; they use the supermartingale bound `ProfileAbar`.
 
 ## Main statements
 

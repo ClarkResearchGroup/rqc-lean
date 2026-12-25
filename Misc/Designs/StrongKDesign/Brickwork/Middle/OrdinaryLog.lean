@@ -1,5 +1,5 @@
-import StrongKDesign.Middle.ArbOrdinary
-import StrongKDesign.Middle.PathFactor
+import Designs.Strong.Additive.HigherMoments.Criteria.Ordinary
+import Designs.KCopies.Step3RegionsToAll.Bisection
 import Misc.Designs.StrongKDesign.Brickwork.Middle.Cor45
 import Misc.Designs.StrongKDesign.Brickwork.Middle.Snake
 import Misc.Designs.StrongKDesign.MiddleConst
@@ -20,7 +20,7 @@ gluing of `Middle/ArbStatic.lean` and `Middle/Cor45.lean` has rate `c` of order 
 The rate is `c = pfCpath q k Δ · midPsweep D q k` for `D`-dimensional brickwork, with `PathGapGe q k Δ`, `Δ > 0`,
 `q ≥ 2`. For `g`-sweeps, the tree form (rate `3 arbK4 q k Δ · pfCpath q k Δ · arbPsweep q k g`) is in
 `Misc/Designs/StrongKDesign/Middle/OrdinaryLog.lean` and the routed form (rate `66 · pfCpath q k Δ · arbPsweep q k g`) in
-`StrongKDesign/Middle/OrdinaryRoute.lean`.
+`Misc/Designs/StrongKDesign/Middle/OrdinaryRoute.lean`.
 
 ## Main results
 

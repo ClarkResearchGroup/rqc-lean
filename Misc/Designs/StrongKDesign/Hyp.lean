@@ -1,10 +1,10 @@
-import StrongKDesign.Hyp
-import StrongKDesign.Defs
+import Designs.Model.MiddleStatement
+import Designs.Model.ErrorStatement
 
 /-!
 # Strong `k`-designs: the analytic inputs, as hypotheses: superseded part
 
-The part of `Designs/Lift/StrongKDesign/Hyp.lean` that the main line does not use.
+The part of `Designs/Model/MiddleStatement.lean` that the main line does not use.
 
 ## Main declarations
 

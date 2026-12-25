@@ -5,7 +5,7 @@ import BrickworkGap.Coderanged.GramFormula
 /-!
 # Proposition strata: band-limited strata (note §5, L304–321)
 
-Proofs for `BrauerLevels/SmallQ/Statement.lean`; line numbers refer to `BrauerLevels/note/main.tex`.
+Proofs for `Misc/BrauerLevels/SmallQ/Statement.lean`; line numbers refer to `BrauerLevels/note/main.tex`.
 Valid for every integer `q : Fin N → ℕ`. Throughout `T = (configTower q hq).top t`,
 `U_π = ∑_{σ > π} 𝒮_σ` and `Ŷ_π = (𝒮_π ∩ T) ⊖ (U_π ∩ T)`.
 

@@ -1,14 +1,14 @@
-import Architectures.Sweeps.ProfileStatement
-import StrongDesign.ExpanderDefs
-import StrongDesign.UnifiedStatement
-import StrongKDesign.ArbStatement
-import StrongKDesign.SweepStatement
+import Designs.Strong.Additive.SecondMoments.Sweeps.ProfileStatement
+import Designs.Graphs.ExpansionStatement
+import Designs.Model.TwoQueries.WeightStatement
+import Designs.Model.WindowsStatement
+import Designs.Model.SweepStatement
 import Misc.Designs.StrongKDesign.SweepStatement
 
 /-!
 # Two copies on any connected graph: edge boundaries: superseded part
 
-The part of `Designs/Architectures/Sweeps/ProfileStatement.lean` that the main line does not use.
+The part of `Designs/Strong/Additive/SecondMoments/Sweeps/ProfileStatement.lean` that the main line does not use.
 
 ## Main declarations
 

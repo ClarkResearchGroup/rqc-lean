@@ -1,4 +1,4 @@
-import StrongDesign.DepthStatement
+import Designs.Model.TwoQueries.WindowStatement
 
 /-!
 # Explicit depth bound for two-dimensional brickwork: statement

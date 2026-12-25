@@ -1,13 +1,14 @@
 import Misc.RqcLean.Entropy.FamilyPinch
-import StrongKDesign.Witness.Leaf
+import Designs.Strong.Additive.HigherMoments.Criteria.WitnessBlocks
 import Misc.Designs.StrongKDesign.Witness.PosDrel
 import Misc.Designs.StrongKDesign.Witness.K1
-import StrongKDesign.KCopies.Averages.IndependentRules
+import Designs.KCopies.Averages.IndependentRules
 
 /-!
 # Witness blocks of an order: the pinching cost and the per-leaf bound
 
-This file holds the part of `StrongKDesign/Witness/Leaf.lean` that only superseded results use.
+This file holds the part of `Designs/Strong/Additive/HigherMoments/Criteria/WitnessBlocks.lean` that only superseded
+results use.
 
 For the single-log strong `k`-design theorem with random all-to-all gates (steps S3, S4, S6 and the leaf of S7 of
 the plan). Fix an order `v : Fin n ≃ Fin n` of the sites, a number `N` of prefix positions and a block length

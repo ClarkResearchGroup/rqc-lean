@@ -1,10 +1,10 @@
 import Misc.Designs.StrongKDesign.RandomEdge.Annealed.Const
 import Misc.Designs.StrongKDesign.RandomEdge.ExpanderStatement
-import StrongKDesign.RandomEdge.Exp.Const
+import Designs.Strong.Additive.HigherMoments.RandomEdges.Law.CountUpperArith
 import Misc.Designs.StrongKDesign.Cells.Ladder
 import Misc.Designs.StrongKDesign.Graph.ExpanderSingleLogConst
-import StrongKDesign.RandomEdge.Assembly
-import StrongKDesign.RandomEdge.ExpanderStatement
+import Designs.Strong.Additive.HigherMoments.RandomEdges.Law.EdgeSums
+import Designs.Model.GraphWeightStatement
 import Misc.Designs.StrongKDesign.Graph.ExpanderSingleLogStatement
 import Misc.Designs.StrongKDesign.LadderStatement
 import Misc.Designs.StrongKDesign.LadderLemmas
@@ -12,11 +12,12 @@ import Misc.Designs.StrongKDesign.LadderLemmas
 /-!
 # Arithmetic for the random-edge constants
 
-The part of `Designs/Lift/StrongKDesign/RandomEdge/Exp/Const.lean` that the main line does not use.
+The part of `Designs/Strong/Additive/HigherMoments/RandomEdges/Law/CountUpperArith.lean` that the main line does not
+use.
 
-Arithmetic facts about the constants of `StrongKDesign/RandomEdgeExpanderStatement.lean` (`reAQ`, `reAord`, `reNQ`,
-`reL`, `reAlvl`, `reNstar`, `reChat`, `reT2`, and for every `n` `reAreg`, `reAarb`, `reAlvlArb`, `reNarbQ`, `reNarb`,
-`reNmid`, `reEtaMid`). No operators appear in this file.
+Arithmetic facts about the constants of `Misc/Designs/StrongKDesign/RandomEdgeExpanderStatement.lean` (`reAQ`, `reAord`,
+`reNQ`, `reL`, `reAlvl`, `reNstar`, `reChat`, `reT2`, and for every `n` `reAreg`, `reAarb`, `reAlvlArb`, `reNarbQ`,
+`reNarb`, `reNmid`, `reEtaMid`). No operators appear in this file.
 
 ## Main results
 

@@ -13,7 +13,7 @@ A random circuit of `T` layers of disjoint two-site Haar gates that is a strong 
 ## Proof
 
 Let `A` be a traceless operator on one site, and let `siteWeight` be the squared norm of the part of an operator that
-acts on single sites (`Core/SiteWeight.lean`).
+acts on single sites (`Misc/Designs/StrongDesign/Core/SiteWeight.lean`).
 
 * Each entry of `avgOn {j}ᶜ (C† A C)` is a linear combination of the numbers `conj(C a b) · C d e`, so strong relative
   error bounds the average of its square by `1 + ε` times the Haar average (`mean_sq_avgOn_le_of_strongRelLe`). The sum

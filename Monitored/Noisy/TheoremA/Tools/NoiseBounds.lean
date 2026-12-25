@@ -1,4 +1,4 @@
-import RqcLean.Matrix.TracePower
+import RqcLean.Matrix.Eigenvalues.TracePower
 import RqcLean.Matrix.Basic
 
 /-!
@@ -7,7 +7,7 @@ import RqcLean.Matrix.Basic
 The bounds on `tr (·)ⁿ` of `𝒩(σ) = ∑ᵢ Kᵢ σ Kᵢ†` and of the monitored sum `B σ B† + s 𝒩(σ)` that feed the pathwise expansion of
 `Noisy/TheoremA/Pathwise.lean`.  Hypotheses are `∑ KᵢKᵢ† ⪯ η`, `∑ Kᵢ†Kᵢ ⪯ η`, `B B† ⪯ β`, `B† B ⪯ β`; all of them are
 consequences of the Peierls–Jensen, Minkowski and Hölder inequalities for positive semidefinite matrices in
-`RqcLean.Matrix.TracePower`.
+`RqcLean.Matrix.Eigenvalues.TracePower`.
 
 * `NoisyA.NoiseBounds.quad_le_of_le`, `trace_mul_le_of_le`: `⟨v, M v⟩ ≤ η ⟨v, v⟩` and `tr(P M) ≤ η tr P` for `M ⪯ η`;
 * `noise_pow_le`: `tr 𝒩(σ)ⁿ ≤ ηⁿ tr σⁿ`; `conj_pow_le`: the single-operator case `tr (BσB†)ⁿ ≤ βⁿ tr σⁿ`;

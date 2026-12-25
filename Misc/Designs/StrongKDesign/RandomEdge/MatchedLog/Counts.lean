@@ -1,9 +1,9 @@
-import StrongKDesign.RandomEdge.MatchedLog.Counts
-import StrongKDesign.RandomEdge.Exp.Const
-import StrongKDesign.RandomEdge.GraphPacking
-import StrongKDesign.RandomEdge.MatchedLog.CountDefs
-import StrongKDesign.RandomEdge.MatchedLog.Statement
-import StrongKDesign.Tools.BellDefect.SingleConst
+import Designs.Strong.Additive.HigherMoments.RandomEdges.Law.CountArith
+import Designs.Strong.Additive.HigherMoments.RandomEdges.Law.CountUpperArith
+import Designs.Graphs.GraphPacking
+import Designs.Strong.Additive.HigherMoments.RandomEdges.Law.CountDefs
+import Designs.Model.MinCutDefsStatement
+import Designs.Constants.PairDefect
 import Misc.Designs.StrongKDesign.LadderStatement
 import Misc.Designs.StrongKDesign.Cells.Ladder
 import Misc.Designs.StrongKDesign.LadderLemmas
@@ -12,7 +12,7 @@ import Misc.Designs.StrongKDesign.RandomEdge.MatchedLog.ConstStatement
 /-!
 # Arithmetic of the matched reduction for random edges: superseded part
 
-The part of `Designs/Lift/StrongKDesign/RandomEdge/MatchedLog/Counts.lean` that the main line does not use.
+The part of `Designs/Strong/Additive/HigherMoments/RandomEdges/Law/CountArith.lean` that the main line does not use.
 
 ## Main declarations
 

@@ -1,15 +1,15 @@
-import StrongKDesign.Graph.ExpanderSingleLogStatement
-import StrongDesign.ExpanderDefs
-import StrongKDesign.Rows.Statement
-import StrongKDesign.Middle.PathGap
-import StrongKDesign.MiddleArbPinchStatement
-import StrongKDesign.ArbStatement
+import Designs.Model.GraphWindowStatement
+import Designs.Graphs.ExpansionStatement
+import Designs.Graphs.StaircaseStatement
+import Designs.Model.PathGapStatement
+import Designs.Model.MiddleWinStatement
+import Designs.Model.WindowsStatement
 import Misc.Designs.StrongKDesign.MiddleArbRouteStatement
 
 /-!
 # Single-log strong `k`-designs on bounded-degree expanders for graph-window schedules: constants: superseded part
 
-Companion of `Designs/Lift/StrongKDesign/Graph/ExpanderSingleLogStatement.lean`,
+Companion of `Designs/Model/GraphWindowStatement.lean`,
 which holds the declarations that the main line uses.
 
 Notes: `Notes/wip/witness/single_log_expander.md` (with its referee report and `errata.md`), `mixed_constant.md`

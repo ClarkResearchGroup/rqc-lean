@@ -4,8 +4,9 @@ import Misc.Designs.Sharpenings.WallStatement
 # A depth bound with no blocks: statements
 
 This file imports only Mathlib (through other Statement files). It sharpens, for schedules that are not cut into
-blocks in advance, the main-line theorem `StrongDesign.WallBlocks` (`StrongDesign/BlockStatement.lean`).
-Note: `StrongDesign/note/wall_profile.md`, final remark.
+blocks in advance, the main-line theorem `StrongDesign.WallBlocks`
+(`Designs/TwoCopies/ConflictCounts/BlockCriterionStatement.lean`). Note: `Designs/TwoCopies/note/wall_profile.md`, final
+remark.
 
 `crossTime S s` is the least `ℓ` such that every `ℓ` consecutive gates of `S` contain, for every set `A` with
 `s ≤ |A| ≤ n − s`, a gate with exactly one endpoint in `A`: one more than the longest stretch of the schedule during

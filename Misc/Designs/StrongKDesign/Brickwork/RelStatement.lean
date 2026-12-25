@@ -1,4 +1,4 @@
-import StrongKDesign.Brickwork.RelStatement
+import Designs.Strong.Relative.BrickworkStatement
 import Misc.Designs.StrongKDesign.StrongRelStatement
 
 /-!
@@ -10,7 +10,7 @@ This file imports only Mathlib (through the Statement files it imports). The pro
 * `BrickworkRelDesignAdaptive`: after the number of layers of `BrickworkRelDesign`, every outcome of every adaptive experiment
   with at most `k` queries `U, Uᵀ, U†, Ū` has a probability within a factor `1 ± ε` of its Haar value.
 
-Superseded: `BrickworkRelDesign` (`StrongKDesign/Brickwork/RelStatement.lean`) says the same with the definition
+Superseded: `BrickworkRelDesign` (`Designs/Strong/Relative/BrickworkStatement.lean`) says the same with the definition
 `ApproxDesign.IsStrongRelativeDesign`.
 -/
 

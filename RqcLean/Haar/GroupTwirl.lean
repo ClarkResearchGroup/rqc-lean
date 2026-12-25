@@ -1,5 +1,5 @@
 import RqcLean.Haar.MatrixIntegral
-import RqcLean.Matrix.HSProjection
+import RqcLean.Matrix.HilbertSchmidt.Projection
 import Mathlib.Topology.Algebra.ContinuousMonoidHom
 
 /-!

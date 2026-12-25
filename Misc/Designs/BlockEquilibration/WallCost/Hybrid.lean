@@ -1,7 +1,7 @@
 import Misc.Designs.BlockEquilibration.WallCost.Smoothing
 import Misc.Designs.BlockEquilibration.WallCost.Chars
 import Misc.Designs.BlockEquilibration.WallCostStatement
-import BlockEquilibration.Main
+import Designs.TwoCopies.ConnectedBlocks.Equilibration
 
 /-!
 # Wall cost: the hybrid theorem (Theorem 6, second part)

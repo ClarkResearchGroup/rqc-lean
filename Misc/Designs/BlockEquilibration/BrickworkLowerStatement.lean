@@ -1,4 +1,4 @@
-import BlockEquilibration.Quantum.Statement
+import Designs.TwoCopies.ConnectedBlocks.CircuitDesignStatement
 import Misc.Designs.BlockEquilibration.WallCostStatement
 
 /-!

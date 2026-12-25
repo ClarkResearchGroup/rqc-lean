@@ -1,4 +1,4 @@
-import StrongKDesign.Tools.SweepProduction
+import Designs.KCopies.Step1EntropyGrows.SweepStates
 
 /-!
 # Entropy produced by a bounded-overlap sweep (Eisert notes Lemma 4.2, BKM route)
@@ -20,7 +20,7 @@ The Jensen–Shannon route (`Misc/Designs/StrongKDesign/Tools/SweepProductionJS.
 constants linear in `c` (`sweepConstJS g c = 16 (c + 1) g²` for the sweep) or logarithmic in `c`
 (`sweepConstJSLog g c = 4 (5 + 26/5 · log c) g²`). The form of the bound that keeps the Jensen–Shannon
 divergence on the left, with constant `2 g²`, is `sum_qjs_sweep_le_vnEntropy_of_overlap`
-(`StrongKDesign/Tools/SweepProductionJS.lean`).
+(`Designs/KCopies/Step1EntropyGrows/Production.lean`).
 
 ## Proof (BKM route instead of the √JS metric of Eisert (4.12)–(4.17))
 
@@ -52,8 +52,8 @@ most `g` of the sets `S_i` (`sum_sum_le_mul_sum_of_card_le`).
   `g`-sweep of gates (each gate shares a site with at most `g` later and `g` earlier gates) this keeps the overlap
   at `g` instead of `2g`.
 
-The definitions `sweepState`, `sweepComp`, `sweepNonComm` are in `StrongKDesign/Tools/SweepProduction.lean`. Core helpers used:
-`isCondExp_linearMap_id`, `IsCondExp.map_mul_mul_of_fixed`, `IsCondExp.re_trace_sub_map_sq_le`
+The definitions `sweepState`, `sweepComp`, `sweepNonComm` are in `Designs/KCopies/Step1EntropyGrows/SweepStates.lean`.
+Core helpers used: `isCondExp_linearMap_id`, `IsCondExp.map_mul_mul_of_fixed`, `IsCondExp.re_trace_sub_map_sq_le`
 (`RqcLean/Channel/CondExp.lean`), `IsCondExp.cfc_mem_fixed` (`RqcLean/Entropy/DPI.lean`), `bkm_sum_le`
 (`RqcLean/Entropy/Chi2.lean`), `sum_sum_le_mul_sum_of_card_le` (`RqcLean/Analysis/Sums.lean`).
 

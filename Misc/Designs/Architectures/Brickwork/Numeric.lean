@@ -7,10 +7,12 @@ import Misc.Designs.StrongKDesign.Recursion
 /-!
 # Strong `k`-designs from `D`-dimensional brickwork: explicit depth
 
-Proofs of `BrickworkKSweeps` and `BrickworkKDepth` (`Architectures/Brickwork/BrickworkStatement.lean`) with the
-hypothesis `OneSidedSandwich`, from `brickwork_kDesign_blocks` (`Architectures/Brickwork/BrickworkProof.lean`);
-`Architectures/Brickwork/NoOS.lean` discharges it and proves the Statement Props. The ladder has the closed form
-`ladder κ ε j = κ (ε/κ)^(2^j)` (`ladder_eq`, `StrongKDesign/LadderLemmas.lean`), so
+Proofs of `BrickworkKSweeps` and `BrickworkKDepth` (`Misc/Designs/Architectures/Brickwork/BrickworkStatement.lean`) with
+the
+hypothesis `OneSidedSandwich`, from `brickwork_kDesign_blocks`
+(`Misc/Designs/Architectures/Brickwork/BrickworkProof.lean`);
+`Misc/Designs/Architectures/Brickwork/NoOS.lean` discharges it and proves the Statement Props. The ladder has the closed
+form `ladder κ ε j = κ (ε/κ)^(2^j)` (`ladder_eq`, `Misc/Designs/StrongKDesign/LadderLemmas.lean`), so
 `kEpsTwo κ ε k = ladder κ ε (k − 2)` and `kTheta κ ε k = ladder κ ε (k − 3) / 2`. The block sizes are
 `s_L = ⌈78 D² L + 97 log(L^(2D)/ε_L) + 511⌉₊` and `s_M = N θ`.
 
@@ -63,7 +65,7 @@ theorem brickwork_kDesign_ceil {L D q k T M : ℕ} (σ : ℕ → Fin D × Fin 2)
   exact brickwork_kDesign_blocks hD hL hq hk hκ hε0 hε1 hOS hMid hη hσ hS (Nat.le_ceil _) le_rfl hT
 
 /-- Strong `k`-designs from `D`-dimensional brickwork, counted in sweeps, with the hypothesis `OneSidedSandwich`
-(discharged in `brickworkKSweeps`, `Architectures/Brickwork/NoOS.lean`). -/
+(discharged in `brickworkKSweeps`, `Misc/Designs/Architectures/Brickwork/NoOS.lean`). -/
 theorem brickworkKSweeps_ofOS (L D q k s M : ℕ) (σ : ℕ → Fin D × Fin 2) (S : Fin M → Edge (L ^ D)) (κ ε : ℝ)
     (N : ℝ → ℕ) (η : ℝ → ℝ)
     (hD : 1 ≤ D) (hL : 2 ≤ L) (hq : 2 ≤ q) (hk : 3 ≤ k) (hκ : 136 ≤ κ) (hε0 : 0 < ε) (hε1 : ε ≤ 1)
@@ -80,7 +82,7 @@ theorem brickworkKSweeps_ofOS (L D q k s M : ℕ) (σ : ℕ → Fin D × Fin 2) 
   exact_mod_cast this.trans hs
 
 /-- Strong `k`-designs from `D`-dimensional brickwork, counted in layers, with the hypothesis `OneSidedSandwich`
-(discharged in `brickworkKDepth`, `Architectures/Brickwork/NoOS.lean`). -/
+(discharged in `brickworkKDepth`, `Misc/Designs/Architectures/Brickwork/NoOS.lean`). -/
 theorem brickworkKDepth_ofOS (L D q k T M : ℕ) (σ : ℕ → Fin D × Fin 2) (S : Fin M → Edge (L ^ D)) (κ ε : ℝ)
     (N : ℝ → ℕ) (η : ℝ → ℝ)
     (hD : 1 ≤ D) (hL : 2 ≤ L) (hq : 2 ≤ q) (hk : 3 ≤ k) (hκ : 136 ≤ κ) (hε0 : 0 < ε) (hε1 : ε ≤ 1)

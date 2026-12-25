@@ -1,24 +1,24 @@
-import StrongDesign.TheoremV
-import StrongDesign.TheoremVBlock
+import Designs.TwoCopies.WeightFunction.WeightRandomBlocks
+import Designs.TwoCopies.WeightFunction.WeightRandomBlockStep
 import Misc.Designs.StrongDesign.TheoremVBlock
 import Misc.Designs.StrongDesign.TheoremVStatement
 
 /-!
 # Theorem V: blocks in general (part not on the main line)
 
-Split off from `Designs/K2/StrongDesign/TheoremV.lean`, which keeps what the main line uses.
+Split off from `Designs/TwoCopies/WeightFunction/WeightRandomBlocks.lean`, which keeps what the main line uses.
 
-Note: `StrongDesign/note/theorem_v.md`, Section 4c.
+Note: `Designs/TwoCopies/note/theorem_v.md`, Section 4c.
 
-The Lyapunov function `F = min_o P_o` of Theorem W (`TheoremW.lean`) is multiplied by `1 − ρ_k` in expectation by
-block `k` (`ex_FW_block`, `TheoremVBlock.lean`) and not increased by the gates between blocks; with
-`1[not absorbed] ≤ Ω² λ^{diam} F` and `F ≤ 1` this gives `alpha(S, V) ≤ Ω² λ^{diam} ∏_k (1 − ρ_k)`.
+The Lyapunov function `F = min_o P_o` of Theorem W (`Designs/TwoCopies/WeightFunction/WeightWindows.lean`) is multiplied
+by `1 − ρ_k` in expectation by block `k` (`ex_FW_block`, `TheoremVBlock.lean`) and not increased by the gates between
+blocks; with `1[not absorbed] ≤ Ω² λ^{diam} F` and `F ≤ 1` this gives `alpha(S, V) ≤ Ω² λ^{diam} ∏_k (1 − ρ_k)`.
 
 ## Main results
 
 * `theoremV : TheoremV`.
 
-The averaged version `theoremVAvg` is in `Designs/K2/StrongDesign/TheoremV.lean`.
+The averaged version `theoremVAvg` is in `Designs/TwoCopies/WeightFunction/WeightRandomBlocks.lean`.
 -/
 
 open Finset

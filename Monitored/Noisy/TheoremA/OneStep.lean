@@ -3,8 +3,8 @@ import Noisy.TheoremA.HaarExpectations
 import Noisy.TheoremA.Normalise
 import Noisy.NoiseFloorProof
 import Noisy.ExactMomentsProof
-import RqcLean.Matrix.Loewner
-import RqcLean.Matrix.TracePower
+import RqcLean.Matrix.Positive.Loewner
+import RqcLean.Matrix.Eigenvalues.TracePower
 
 /-!
 # Noisy/TheoremA/OneStep: Lemma 5 of `moment_theorem.tex` (one-step mean expansion), effect-chain form

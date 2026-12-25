@@ -5,7 +5,7 @@ import Mathlib
 
 Note: `NewEigenvalues/note/main.tex`, §4.2 (layer A) and the closed form of Theorem 4.1 (layer B,
 modulo (I1)). This file imports only Mathlib and is the audit surface for §4.2. Proofs are in
-`NewEigenvalues/Beta/Proof.lean`.
+`Misc/NewEigenvalues/Beta/Proof.lean`.
 
 ## Main definitions
 

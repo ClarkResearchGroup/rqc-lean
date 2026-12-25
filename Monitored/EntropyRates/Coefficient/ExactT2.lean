@@ -3,8 +3,8 @@ import ExactEntropy.OneStep.Zeta3
 import EntropyRates.Covariance.CovComp
 import ExactEntropy.Brownian.Model
 import ExactEntropy.Tools.EulerMaclaurinKernel
-import RqcLean.Matrix.SpecSum
-import RqcLean.Matrix.Cholesky
+import RqcLean.Matrix.Eigenvalues.SpectralSum
+import RqcLean.Matrix.Pivots.Cholesky
 import RqcLean.Spectral.Alternant
 import RqcLean.Spectral.Labels
 import RqcLean.Spectral.PartitionPivots

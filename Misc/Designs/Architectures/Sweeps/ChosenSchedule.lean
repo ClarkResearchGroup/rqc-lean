@@ -1,12 +1,12 @@
-import Architectures.Sweeps.ChosenProof
-import StrongKDesign.Operational.Strong
+import Designs.Strong.Additive.SecondMoments.Sweeps.Chosen.Proof
+import Designs.Operational.Strong
 
 /-!
 # Two copies with a predetermined schedule: strong 2-error and `(1,1)` error together
 
-`ChosenSchedule` is `TwoDesignChosen` (`Architectures/Sweeps/ChosenStatement.lean`) with the additional conclusion
-`MErrLe S z`, the bound on the `(1,1)` error of the circuit and of its inverse. That bound follows from the strong
-2-error (`mErrLe_of_sErrLe_two`, `StrongKDesign/RandomSchedule/TwoQuery.lean`), so the main line states only
+`ChosenSchedule` is `TwoDesignChosen` (`Designs/Strong/Additive/SecondMoments/Sweeps/Chosen/Statement.lean`) with the
+additional conclusion `MErrLe S z`, the bound on the `(1,1)` error of the circuit and of its inverse. That bound follows
+from the strong 2-error (`mErrLe_of_sErrLe_two`, `Designs/Operational/TwoQuery.lean`), so the main line states only
 `TwoDesignChosen`.
 
 ## Main results

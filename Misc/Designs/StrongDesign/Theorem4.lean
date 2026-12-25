@@ -3,8 +3,8 @@ import Misc.Designs.StrongDesign.Theorem4Const
 /-!
 # Theorem 4: the Lyapunov function and the depth bound for `G`-windows
 
-Section 5 of `StrongDesign/note/depth_proofs.md`: the Lyapunov function `Ly` on subsets, its properties F0 to F5, the
-contraction Lemma 5.7 and the proof of Theorem 4.
+Section 5 of `Designs/TwoCopies/note/depth_proofs.md`: the Lyapunov function `Ly` on subsets, its properties F0 to F5,
+the contraction Lemma 5.7 and the proof of Theorem 4.
 
 `Ly V = 0` if `V` is absorbed, and otherwise the least of `Lam D_o(V)` over `o ∈ V` and `val_r` over those
 `r < j₁` for which some ball `B(o, r)` lies in `V`, with `Lam = lam^diam` and `val_r = 2 Lam d₁ (1 - θ_r)`.

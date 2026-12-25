@@ -1,11 +1,12 @@
-import StrongKDesign.RandomEdge.MatchedLog.ConstStatement
-import StrongKDesign.RandomEdge.CutStatement
+import Designs.Strong.Additive.HigherMoments.RandomEdges.Law.ConstantsStatement
+import Designs.Model.MinCutStatement
 import Misc.Designs.StrongKDesign.Middle.PathGap
 
 /-!
 # The constants of the matched reduction for random edges: superseded part
 
-The part of `Designs/Lift/StrongKDesign/RandomEdge/MatchedLog/ConstStatement.lean` that the main line does not use.
+The part of `Designs/Strong/Additive/HigherMoments/RandomEdges/Law/ConstantsStatement.lean` that the main line does not
+use.
 
 ## Main declarations
 

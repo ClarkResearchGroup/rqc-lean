@@ -1,12 +1,12 @@
-import StrongDesign.WallBasic
-import StrongDesign.WallStatement
-import StrongDesign.StrongAssembly
-import StrongDesign.Theorem3bRun
+import Designs.TwoCopies.ConflictCounts.WallCost
+import Designs.TwoCopies.ConflictCounts.WallCostStatement
+import Designs.TwoCopies.ConflictCounts.WindowTools
+import Designs.TwoCopies.ConflictCounts.MatchingConflicts
 
 /-!
 # The wall profile: pathwise conflicts and elementary properties (part not on the main line)
 
-Split off from `Designs/K2/StrongDesign/WallBasic.lean`, which keeps what the main line uses.
+Split off from `Designs/TwoCopies/ConflictCounts/WallCost.lean`, which keeps what the main line uses.
 
 ## Main results
 

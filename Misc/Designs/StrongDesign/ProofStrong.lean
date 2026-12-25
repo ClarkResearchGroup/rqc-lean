@@ -1,17 +1,17 @@
-import StrongDesign.ProofStrong
-import StrongDesign.BridgeBE
-import StrongDesign.Core.Windows
-import StrongDesign.StrongAssembly
+import Designs.TwoCopies.WeightFunction.WindowDesigns
+import Designs.TwoCopies.VoterReduction.ConnectedBlocksBridge
+import Designs.TwoCopies.ConflictCounts.FixedSchedule
+import Designs.TwoCopies.ConflictCounts.WindowTools
 import Misc.Designs.StrongDesign.StrongAssembly
 import Misc.Designs.StrongDesign.StrongStatement
 
 /-!
-# Proofs of the statements of `StrongDesign/StrongStatement.lean` (part not on the main line)
+# Proofs of the statements of `Designs/Model/TwoQueries/DesignStatement.lean` (part not on the main line)
 
-Split off from `Designs/K2/StrongDesign/ProofStrong.lean`, which keeps what the main line uses.
+Split off from `Designs/TwoCopies/WeightFunction/WindowDesigns.lean`, which keeps what the main line uses.
 
-`strongDesignTheorem` combines `sameTypeWindows` (`Designs/K2/StrongDesign/BridgeBE.lean`) with the mixed-type bound from
-Corollary 3b (`strongDesignTheorem_of`, `Misc/Designs/StrongDesign/StrongAssembly.lean`).
+`strongDesignTheorem` combines `sameTypeWindows` (`Designs/TwoCopies/VoterReduction/ConnectedBlocksBridge.lean`) with
+the mixed-type bound from Corollary 3b (`strongDesignTheorem_of`, `Misc/Designs/StrongDesign/StrongAssembly.lean`).
 -/
 
 namespace StrongDesign

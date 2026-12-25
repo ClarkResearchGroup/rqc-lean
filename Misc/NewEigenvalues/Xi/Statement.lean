@@ -5,7 +5,7 @@ import Mathlib
 
 Note: `NewEigenvalues/note/main.tex`, Definition 7.1 and the facts after it (layer A), Theorem 7.2
 and Prop. 7.3 (layer B, modulo (I3) and the computer check), Conjecture 7.4 (equivalent forms).
-This file imports only Mathlib and is the audit surface. Proofs are in `NewEigenvalues/Xi/Proof.lean`.
+This file imports only Mathlib and is the audit surface. Proofs are in `Misc/NewEigenvalues/Xi/Proof.lean`.
 
 ## Main definitions
 

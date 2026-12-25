@@ -1,8 +1,8 @@
-import StrongKDesign.Middle.SectorInduction
+import Designs.KCopies.Pairs.Sectors
 import RqcLean.Entropy.Pinching.BlockSum
-import StrongKDesign.Brickwork.Middle.Cor45
-import StrongKDesign.Middle.Iso
-import StrongKDesign.Middle.Pinch
+import Designs.KCopies.Step2GatesToRegion.BlockAsRegion
+import Designs.KCopies.Pairs.PairInsertion
+import Designs.KCopies.Pairs.Pinching
 import Misc.Designs.StrongKDesign.Brickwork.Middle.Cor45
 import Misc.Designs.StrongKDesign.Brickwork.Middle.Reduction
 import Misc.Designs.StrongKDesign.Brickwork.Middle.Snake
@@ -14,13 +14,13 @@ import Misc.Designs.StrongKDesign.MiddleConstStatement
 /-!
 # The induction on `min(p, p')` (Eisert §6) and `MiddleBrickwork` with explicit constants: superseded part
 
-The part of `Designs/Lift/StrongKDesign/Middle/SectorInduction.lean` that the main line does not use.
+The part of `Designs/KCopies/Pairs/Sectors.lean` that the main line does not use.
 
 ## Main declarations
 
 * `CohLe` — Lemma 6.2 after the block twirl `F`; `cohLe_of_localProj` derives it from the local pairing projection
   `R = P_B` (`P ≤ R`, `R` central for `F`) and the weight bound `q_B ≤ τ` of Lemma 5.2
-  (`mixedInputs_coherence_etaMid`, `StrongKDesign/Middle/Lemma52Bridge.lean`).
+  (`mixedInputs_coherence_etaMid`, `Designs/KCopies/Pairs/PairBridge.lean`).
 * `Drel_brickState_le_large_nord`: Cor 4.5 in the ordinary sectors after `midNord` sweeps;
 * `secLe_step`: Steps 2–3 of Eisert's proof, one level of the induction;
 * **`secLe_level`**, **`entropyLe_mixed`**: the induction;
@@ -363,14 +363,14 @@ section Explicit
 /-- **The inputs of Eisert §5–6** for every mixed sector `(r + 1, r' + 1)`, `r + r' + 2 ≤ k`, on a large system
 (`2 midEll ≤ L^D`), after a prefix `W` with `m(ν_W) ≤ η θ` and `s ≥ midNord` brickwork sweeps in any brick order:
 * `central`: `PairCentral` (Eisert (5.9), global form);
-* `qsector`: Prop 5.4 for `Q`-supported inputs, target `midTmin k θ` (`StrongKDesign/Middle/QSector.lean` reduces it,
-  for positive definite inputs, to `IndepGlue`, `RegionMixedBridge` and the weight bound of Lemma 5.2; a density
-  step passes to `Q`-supported inputs);
+* `qsector`: Prop 5.4 for `Q`-supported inputs, target `midTmin k θ`
+  (`Designs/Strong/Additive/HigherMoments/Criteria/LargeRegions.lean` reduces it, for positive definite inputs, to
+  `IndepGlue`, `RegionMixedBridge` and the weight bound of Lemma 5.2; a density step passes to `Q`-supported inputs);
 * `coherence`: Lemma 6.2 after the block twirl of the first `2 midEll` snake positions, target `midTmin k θ`
   (`cohLe_of_localProj` reduces it to the local pairing projection and Lemma 5.2).
 The field `qsector` refers to `midNord L D q k Δ θ`, so it can only hold for a `Δ` that bounds the path gap: this
 structure is meant to be discharged under `PathGapGe q k Δ`, which `mixedInputs_of_pathGap`
-(`StrongKDesign/Middle/MixedDischarge.lean`) does for `η = etaMid L D q k` and `0 < Δ`. -/
+(`Designs/Strong/Additive/HigherMoments/Criteria/StartValues.lean`) does for `η = etaMid L D q k` and `0 < Δ`. -/
 structure MixedInputs (L D q k : ℕ) (Δ : ℝ) (η : ℝ → ℝ) : Prop where
   central : ∀ r r', r + r' + 2 ≤ k → PairCentral (L ^ D) q r r'
   qsector : 1 ≤ D → 2 ≤ L → 2 ≤ q → ∀ θ : ℝ, 0 < θ → θ ≤ 1 / 2 → 2 * midEll L D q k θ ≤ L ^ D →
@@ -386,8 +386,8 @@ variable {L D q k : ℕ} {Δ : ℝ}
 
 /-- **`MiddleBrickwork` from the §5–6 inputs (P11 + P12).** With `PathGapGe q k Δ`, `Δ > 0` (`Δ` bounds the gap of
 paths of ALL lengths) and `MixedInputs L D q k Δ η`: `MiddleBrickwork L D q k (Nmid L D q k Δ) η`. Small systems and
-the ordinary sectors come from Cor 4.5 (`StrongKDesign/Brickwork/Middle/Cor45.lean`), the mixed sectors from the
-induction `entropyLe_mixed`. The sweep constant `midPsweep` inside `Nmid` is `4 (5 + (104/5) k ln q) g²`
+the ordinary sectors come from Cor 4.5 (`Designs/KCopies/Step2GatesToRegion/BlockAsRegion.lean`), the mixed sectors from
+the induction `entropyLe_mixed`. The sweep constant `midPsweep` inside `Nmid` is `4 (5 + (104/5) k ln q) g²`
 (`g = 4D − 2`), from Eisert Lemma 4.2 via the quantum Jensen–Shannon divergence, Virosztek's metric theorem and the
 logarithmic comparison `D ≤ (10 + (52/5) ln c) JS` for `ρ ≤ c σ` (`Rqc.Drel_le_log_mul_qjs`). -/
 theorem middleBrickwork_of_inputs (hΔ : 0 < Δ) (hgap : PathGapGe q k Δ) (η : ℝ → ℝ)

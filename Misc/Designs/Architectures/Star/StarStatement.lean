@@ -1,4 +1,4 @@
-import Architectures.RandomEdges.DepthStatement
+import Designs.Strong.Additive.HigherMoments.RandomEdges.GateCountDefsStatement
 import Misc.Designs.Architectures.RandomEdges.RandomEdgeGraphStatement
 import Misc.Designs.StrongKDesign.RandomEdge.AllToAllWitnessStatement
 import Misc.Designs.StrongKDesign.LadderStatement
@@ -6,9 +6,10 @@ import Misc.Designs.StrongKDesign.LadderStatement
 /-!
 # Strong `k`-designs from random gates on a star, single logarithm in `n`: statements
 
-This file imports only Mathlib (through the Statement files `StrongKDesign/RandomEdgeGraphStatement.lean`,
-`StrongKDesign/AllToAllWitnessStatement.lean` and those they import) and is part of the audit surface. The proofs
-are in `StrongKDesign/StarFree.lean`.
+This file imports only Mathlib (through the Statement files
+`Misc/Designs/Architectures/RandomEdges/RandomEdgeGraphStatement.lean`, `StrongKDesign/AllToAllWitnessStatement.lean`
+and those they import) and is part of the audit surface. The proofs are in
+`Misc/Designs/Architectures/Star/StarFree.lean`.
 
 ## The model
 
@@ -43,7 +44,7 @@ For fixed `q`, `k`, `ε`, `Δ` the count is `O(n log n)`, as for `witDepth`, wit
 ## Hypotheses
 
 The large-system hypothesis `witLarge n q k θ`, as in `AllToAllKDesignWitness`. There is no hypothesis on the path gap,
-which is positive for `q ≥ 2`, `k ≥ 1` (`pathGap_pos`, `StrongKDesign/Middle/PathGapPos.lean`).
+which is positive for `q ≥ 2`, `k ≥ 1` (`pathGap_pos`, `Misc/Designs/StrongKDesign/Middle/PathGapPos.lean`).
 
 ## Main statement
 

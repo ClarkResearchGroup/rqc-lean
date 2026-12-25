@@ -1,6 +1,6 @@
-import StrongKDesign.Middle.IndepGlue
+import Designs.KCopies.Averages.Independent
 import RqcLean.Channel.PullTwirl
-import StrongKDesign.Middle.QSector
+import Designs.Strong.Additive.HigherMoments.Criteria.LargeRegions
 import Misc.Designs.StrongKDesign.Brickwork.Middle.Snake
 import Misc.Designs.StrongKDesign.Middle.Gluing
 import Misc.Designs.StrongKDesign.Middle.QSector
@@ -8,7 +8,7 @@ import Misc.Designs.StrongKDesign.Middle.QSector
 /-!
 # Gluing of the independent twirl (the hypothesis `IndepGlue` of Prop 5.4): superseded part
 
-The part of `Designs/Lift/StrongKDesign/Middle/IndepGlue.lean` that the main line does not use.
+The part of `Designs/KCopies/Averages/Independent.lean` that the main line does not use.
 
 ## Main declarations
 

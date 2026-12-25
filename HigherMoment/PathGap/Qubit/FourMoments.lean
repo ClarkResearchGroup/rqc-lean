@@ -3,7 +3,7 @@ import PathGap.Qubit.OpSystem
 import PathGap.Qubit.PairRelations
 import PathGap.Qubit.SiteTriangle
 import RqcLean.Haar.Weingarten.CasimirSpread
-import RqcLean.Matrix.PauliLabelWitt
+import RqcLean.Pauli.Witt
 
 /-!
 # Four qubits: the bound on the pair defect

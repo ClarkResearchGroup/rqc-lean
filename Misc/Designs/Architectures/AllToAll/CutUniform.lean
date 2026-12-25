@@ -1,5 +1,5 @@
-import StrongDesign.RandomEdge.Annealed
-import StrongDesign.RandomEdge.AnnealedLyap
+import Designs.TwoCopies.Criteria.RandomEdgeReduction
+import Designs.TwoCopies.Criteria.RandomEdgeLyapunov
 
 /-!
 # Uniformly sampled ordered pairs: counting lemmas

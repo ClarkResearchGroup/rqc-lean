@@ -1,11 +1,11 @@
-import StrongDesign.TheoremVBlock
-import StrongDesign.TheoremW
-import StrongDesign.TheoremVStatement
+import Designs.TwoCopies.WeightFunction.WeightRandomBlockStep
+import Designs.TwoCopies.WeightFunction.WeightWindows
+import Designs.TwoCopies.WeightFunction.WeightRandomBlocksStatement
 
 /-!
 # Theorem V: the decrease of the Lyapunov function along one block (part not on the main line)
 
-Split off from `Designs/K2/StrongDesign/TheoremVBlock.lean`, which keeps what the main line uses.
+Split off from `Designs/TwoCopies/WeightFunction/WeightRandomBlockStep.lean`, which keeps what the main line uses.
 
 ## Main results
 

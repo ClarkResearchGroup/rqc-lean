@@ -1,7 +1,7 @@
-import StrongKDesign.RandomEdge.MatchedLog.Arith
-import StrongKDesign.RandomEdge.MatchedLog.Counts
-import StrongKDesign.RandomEdge.MatchedLog.Growth
-import StrongKDesign.RandomEdge.MatchedLog.HsGap
+import Designs.Strong.Additive.HigherMoments.RandomEdges.Arith
+import Designs.Strong.Additive.HigherMoments.RandomEdges.Law.CountArith
+import Designs.Strong.Additive.HigherMoments.RandomEdges.Step4PairsAreRare.Growth
+import Designs.Strong.Additive.HigherMoments.RandomEdges.Law.HsGap
 import Misc.Designs.StrongKDesign.LadderStatement
 import Misc.Designs.StrongKDesign.RandomEdge.MatchedLog.Counts
 import Misc.Designs.StrongKDesign.LadderLemmas
@@ -10,7 +10,7 @@ import Misc.Designs.StrongKDesign.RandomEdge.MatchedLog.ConstStatement
 /-!
 # Matched reduction with an additive `log n`: arithmetic: superseded part
 
-The part of `Designs/Lift/StrongKDesign/RandomEdge/MatchedLog/Arith.lean` that the main line does not use.
+The part of `Designs/Strong/Additive/HigherMoments/RandomEdges/Arith.lean` that the main line does not use.
 
 ## Main declarations
 

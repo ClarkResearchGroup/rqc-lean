@@ -1,9 +1,9 @@
-import StrongKDesign.Middle.ArbBlock
+import Designs.KCopies.Step2GatesToRegion.VirtualPairs
 
 /-!
 # The relative entropy to the gate twirl of a pair of positions of a virtual order
 
-For a virtual order `v : Fin n ≃ Fin n` of the sites (`Middle/ArbBase.lean`) and two positions `i`, `j`
+For a virtual order `v : Fin n ≃ Fin n` of the sites (`Designs/Graphs/VirtualPath.lean`) and two positions `i`, `j`
 given as natural numbers, `posDrelN v ρ i j` is `D(ρ‖E_{(v i, v j)} ρ)`, the relative entropy of `ρ` to its
 twirl over a Haar gate on the pair of sites at the positions `i` and `j`. It is `0` when `i = j` or when a
 position is `≥ n`, so it is a total function of `i j : ℕ` and statements can name positions such as

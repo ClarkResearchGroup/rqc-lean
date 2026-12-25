@@ -3,7 +3,7 @@ import Misc.PcgLean.Basic
 /-!
 # Scalar facts shared by the files of `PcgLean`
 
-* `klb` (the Bernoulli relative entropy of `PcgLean/Basic.lean`) is the core `Rqc.klBern`
+* `klb` (the Bernoulli relative entropy of `Misc/PcgLean/Basic.lean`) is the core `Rqc.klBern`
   (`klb_eq_klBern`, by `rfl`), so `klb_nonneg` is `Rqc.klBern_nonneg`; the pointwise Gibbs
   inequality and the `x log (x/y)` identities used throughout are `Rqc.sub_le_mul_log_sub_log`,
   `Rqc.mul_log_div_eq`, `Rqc.mul_log_div_sub` (`RqcLean/Analysis/KL.lean`);

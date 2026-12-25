@@ -1,21 +1,21 @@
-import Architectures.TwoDesignStatement
-import Architectures.Hypercube.HypercubeStatement
-import Architectures.RandomEdges.DepthStatement
-import StrongDesign.BlockStatement
-import StrongDesign.Brickwork.GridDStatement
-import StrongDesign.UnifiedStatement
-import StrongKDesign.RandomEdge.AllToAllStatement
-import StrongKDesign.RandomEdge.MatchedLog.ConstStatement
-import StrongKDesign.RandomEdge.WeakStatement
+import Designs.Strong.Additive.SecondMoments.ArchitecturesStatement
+import Designs.Strong.Additive.SecondMoments.Sweeps.HypercubeStatement
+import Designs.Strong.Additive.HigherMoments.RandomEdges.GateCountDefsStatement
+import Designs.TwoCopies.ConflictCounts.BlockCriterionStatement
+import Designs.Graphs.GridDStatement
+import Designs.Model.TwoQueries.WeightStatement
+import Designs.Model.AllToAllStatement
+import Designs.Strong.Additive.HigherMoments.RandomEdges.Law.ConstantsStatement
+import Designs.Model.RandomEdgeStatement
 
 /-!
 # Strong 2-designs, architecture by architecture: statements of the special cases
 
-The part of `Designs/Architectures/TwoDesignStatement.lean` that the main line does not use. The model and the notation
-are those of that file. `TwoDesignTypicalAllToAll`, `TwoDesignExpanderSweeps` and `TwoDesignBrickworkLine` bound the
-advantage of every two-query experiment, and `TwoDesignGridRandomSites` the strong 2-error `SErrLe _ 2 ε`; the two are
-equivalent
-(`StrongKDesign/RandomSchedule/TwoQuery.lean`).
+The part of `Designs/Strong/Additive/SecondMoments/ArchitecturesStatement.lean` that the main line does not use. The
+model and the notation are those of that file. `TwoDesignTypicalAllToAll`, `TwoDesignExpanderSweeps` and
+`TwoDesignBrickworkLine` bound the advantage of every two-query experiment, and `TwoDesignGridRandomSites` the strong
+2-error `SErrLe _ 2 ε`; the two are equivalent
+(`Designs/Operational/TwoQuery.lean`).
 
 ## Main statements
 

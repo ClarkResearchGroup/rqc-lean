@@ -2,8 +2,8 @@ import ExactEntropy.Variance.AffSq
 import ExactEntropy.Variance.Spectral
 import ExactEntropy.Variance.Pointwise
 import ExactEntropy.Walk.Moments
-import RqcLean.Matrix.SpecSum
-import RqcLean.Matrix.Klein
+import RqcLean.Matrix.Eigenvalues.SpectralSum
+import RqcLean.Entropy.Klein
 
 /-!
 # The two-sided Klein bound and `G = |∇_aff S|²`
@@ -20,7 +20,7 @@ import RqcLean.Matrix.Klein
   the pointwise splits of `MomentBound` and `ThetaFree` use.
 -/
 
-/-! Everything except `continuous_Gm_X` is in `RqcLean.Matrix.Klein`. -/
+/-! Everything except `continuous_Gm_X` is in `RqcLean.Entropy.Klein`. -/
 
 open Rqc
 open Matrix

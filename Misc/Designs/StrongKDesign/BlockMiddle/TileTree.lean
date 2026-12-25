@@ -1,4 +1,4 @@
-import StrongDesign.Statement
+import Designs.Model.TwoQueries.Statement
 
 /-!
 # Tiles in a rooted tree
@@ -6,7 +6,8 @@ import StrongDesign.Statement
 Plan: `Notes/plans/EXPANDER_LOGDEPTH_PLAN.md`. A *block middle* is a middle segment made of two layers of block
 circuits: the sites are cut into tiles arranged in a rooted tree, the block of a tile is the tile together with the
 tiles of its children, and the blocks of one depth parity form one layer (they are disjoint). Each block runs a
-circuit that approximates the Haar twirl on the block (`LocalApprox`, `StrongKDesign/BlockMiddle/LocalTv.lean`).
+circuit that approximates the Haar twirl on the block (`LocalApprox`,
+`Designs/KCopies/HilbertSchmidt/BlockSweeps.lean`).
 
 ## Main definitions
 

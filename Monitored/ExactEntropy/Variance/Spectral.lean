@@ -1,8 +1,8 @@
 import ExactEntropy.Fluct.Process
-import RqcLean.Matrix.SpecSum
+import RqcLean.Matrix.Eigenvalues.SpectralSum
 import RqcLean.Channel.HaarStep
-import RqcLean.Matrix.Klein
-import RqcLean.Matrix.UnitaryInvariant
+import RqcLean.Entropy.Klein
+import RqcLean.Matrix.Eigenvalues.UnitaryInvariant
 
 /-!
 # Spectral infrastructure for the variance bound
@@ -16,7 +16,9 @@ import RqcLean.Matrix.UnitaryInvariant
 * `S_eq_Sm : Fluct.S B t U = vnEntropy (Walk.X B t U)`: the bridge to the von Neumann entropy `Rqc.vnEntropy` of the core.
 -/
 
-/-! The unitarily invariant functions and the von Neumann entropy `Sm` (`Rqc.vnEntropy`) are in `RqcLean.Matrix.UnitaryInvariant` and `RqcLean.Matrix.Klein`; what is here is walk-specific (`step_eq`, `IsSpectral.P1`, `S_eq_Sm`). -/
+/-! The unitarily invariant functions and the von Neumann entropy `Sm` (`Rqc.vnEntropy`) are in
+`RqcLean.Matrix.Eigenvalues.UnitaryInvariant` and `RqcLean.Entropy.Klein`; what is here is walk-specific (`step_eq`,
+`IsSpectral.P1`, `S_eq_Sm`). -/
 
 open Rqc
 open MeasureTheory Matrix

@@ -1,13 +1,13 @@
 import ExactEntropy.ThetaFree.StepVar
 import ExactEntropy.Variance.ExpectedGradient
-import RqcLean.Matrix.SpecSum
-import RqcLean.Matrix.Frobenius
+import RqcLean.Matrix.Eigenvalues.SpectralSum
+import RqcLean.Matrix.HilbertSchmidt.Norm
 import RqcLean.Matrix.Basic
 import RqcLean.Channel.HaarStep
-import RqcLean.Matrix.Frame
-import RqcLean.Matrix.Klein
-import RqcLean.Matrix.Loewner
-import RqcLean.Matrix.UnitaryInvariant
+import RqcLean.Matrix.Eigenvalues.Diagonalization
+import RqcLean.Entropy.Klein
+import RqcLean.Matrix.Positive.Loewner
+import RqcLean.Matrix.Eigenvalues.UnitaryInvariant
 
 /-!
 # Normalised moments (`od_note.tex` §1)

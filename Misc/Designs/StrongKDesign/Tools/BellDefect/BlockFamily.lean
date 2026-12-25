@@ -1,9 +1,9 @@
-import StrongKDesign.Tools.BellDefect.BlockFamily
+import Designs.Graphs.BlockFamily
 
 /-!
 # The block family on a graph with a virtual path
 
-This file holds the part of `StrongKDesign/Tools/BellDefect/BlockFamily.lean` that only superseded results use.
+This file holds the part of `Designs/Graphs/BlockFamily.lean` that only superseded results use.
 
 For a graph `G` on `n` sites, a virtual path `VP : VPath (gEdges G).toList` and a block length `M`
 (`1 ≤ M`, `2 M ≤ n`), the index type `BlockIdx G n M` has one interval block for each `s < ivN n M` and one

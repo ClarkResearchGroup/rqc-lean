@@ -3,8 +3,9 @@ import Misc.Designs.Architectures.AllToAll.Annealed.Step1
 /-!
 # The induction on `min(p, p')` for i.i.d. random gates and the middle assembly
 
-Brief `Notes/plans/ANNEALED_BRIEF.md`, track T6. The i.i.d. version of `StrongKDesign/Middle/ArbSectors.lean`.
-Notation: `ℓ = arbEll n q k θ`, `a0 = annA0`, `Φ = avgGateCE`, `x(σ) = D(σ‖E σ)`, `g = gAvg`.
+Brief `Notes/plans/ANNEALED_BRIEF.md`, track T6. The i.i.d. version of
+`Misc/Designs/StrongKDesign/Middle/ArbSectors.lean`. Notation: `ℓ = arbEll n q k θ`, `a0 = annA0`, `Φ = avgGateCE`,
+`x(σ) = D(σ‖E σ)`, `g = gAvg`.
 
 For a mixed sector `(r + 1, r' + 1)` and a trajectory state `σ = Φ^{a + N₁ + s} ρ₀`, the order `v` given by `hreg`
 at `σ` and the region twirl `F` of the first `2ℓ` sites of `v`,

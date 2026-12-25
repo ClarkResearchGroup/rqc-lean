@@ -1,11 +1,12 @@
 import Misc.Designs.StrongKDesign.Tools.SetChain.Engine
 import Misc.Designs.StrongKDesign.Tools.BellDefect.SeedBoundary
-import StrongKDesign.Tools.BellDefect.SingleDecay
+import Designs.Strong.Additive.HigherMoments.RandomEdges.Step7SetProcess.MixedDecay
 
 /-!
 # Decay of the `Q`-sector entropy for an abstract block family
 
-This file holds the part of `StrongKDesign/Tools/BellDefect/SingleDecay.lean` that only superseded results use.
+This file holds the part of `Designs/Strong/Additive/HigherMoments/RandomEdges/Step7SetProcess/MixedDecay.lean` that
+only superseded results use.
 
 Instantiates `StrongKDesign.SetChain.setChain_decay` for the trajectory
 `σ t = Φ^{a+t}(mixId δ ρ₀)` of the random-edge channel on a connected graph `G`, with a weighted block family

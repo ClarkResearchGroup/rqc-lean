@@ -3,8 +3,8 @@ import RqcLean.Probability.IIDTail
 /-!
 # Generic facts on i.i.d. words used for seeding through a path
 
-Tools for `Trees/Pulse/Main.lean` (`Notes/13_12_tree_upper_bound_proof.tex`, Lemma 9 and
-Section 10, item "Seeding through a path"), stated for i.i.d. words `Fin T → α` with letter law `π`
+Tools for `Designs/Strong/Additive/SecondMoments/Trees/Pulse/Main.lean` (`Notes/13_12_tree_upper_bound_proof.tex`, Lemma
+9 and Section 10, item "Seeding through a path"), stated for i.i.d. words `Fin T → α` with letter law `π`
 (`Rqc.wordEx`, `Rqc.wordProb` of `RqcLean/Probability/IIDWord.lean`).
 
 ## Main definitions (namespace `Rqc`)

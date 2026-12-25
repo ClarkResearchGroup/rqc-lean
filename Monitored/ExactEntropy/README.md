@@ -47,7 +47,7 @@ On the process: `Main.main_clean`, `Main.main_explicit`, `Main.main_explicit_ful
 - **Not on the spine, still here:** `OneStep/{Pivots, Zeta3}`, `Fluct/EntropyBounds`, `Analysis/DBounds` and `CleanFromExplicit`, which the rate notes in `EntropyRates` and the proofs in `Misc/` use.
 - **Moved to `Misc/ExactEntropy/`:** the proofs of Theorems 1 and 2 (`Proof`, `Main`, `MainCleanAll`), the conditional, unconditional and θ-free variance proofs with the
   unconditional and θ-free Statement files and `PoincareBridge`, the Statement files `ConcStatement` and `ConcThetaFreeStatement`, and the helper modules of the moment variance bound
-  (`Variance/{Moments, MomentsScalar, MomentBound}`, `ThetaFree/VarianceBound`). Nothing here imports them; none of them reaches `EntropyRates`.
+  (`Misc/ExactEntropy/Variance/{Moments, MomentsScalar, MomentBound}`, `Misc/ExactEntropy/ThetaFree/VarianceBound`). Nothing here imports them; none of them reaches `EntropyRates`.
 - **Leaf.** The rate notes, the closed-form profiles and `Proof.lean` of Theorem 4 (62 files) are the library
   `EntropyRates`, which imports `ExactEntropy` and the core; nothing in `ExactEntropy` imports it. The modules that both sides need are here:
   `OneStep/Pivots` (the pivots `π_m(I + C̃)`), `OneStep/Zeta3` (the degree-three partition values),
@@ -71,7 +71,7 @@ On the process: `Main.main_clean`, `Main.main_explicit`, `Main.main_explicit_ful
 ## §1′ Harish-Chandra's formula (core: `RqcLean/Spectral/HarishChandra/`)
 In the core: `Rqc.HC.harishChandra : ∀ d, Rqc.Spectral.HarishChandra d` is proved by induction on `d` through the
 first pivot (Gelfand–Tsetlin / Dixon–Anderson) in `RqcLean/Spectral/HarishChandra/{BoxIntegral,Secular,Peel,Assembly}.lean`, with the
-Schur-complement pivots in `RqcLean/Matrix/Cholesky.lean` and the Dirichlet law of a Haar row in `RqcLean/Haar/RowDirichlet.lean`.
+Schur-complement pivots in `RqcLean/Matrix/Pivots/Cholesky.lean` and the Dirichlet law of a Haar row in `RqcLean/Haar/RowDirichlet.lean`.
 The statement `Rqc.Spectral.HarishChandra d` is declared in `RqcLean/Spectral/Psi.lean`; its consequences (`Rqc.Spectral.master`, the
 degree-two and degree-four expansions) are in `RqcLean/Spectral/Master.lean`, which rests on the Pieri rule of `RqcLean/Spectral/Pieri.lean`, and take no `HarishChandra` argument. Here:
 - `Tools/ConfluentWeights.lean` — the node-shift weights `cOne`, `Rfac` near `n = 1` and their derivatives (`Spherical.cm_succ_hasDerivAt`, …).
@@ -87,8 +87,8 @@ degree-two and degree-four expansions) are in `RqcLean/Spectral/Master.lean`, wh
 
 ## §1 Spectral functions and pivots (`sec:spectral`)
 All in the core: alternants and `master_pointwise` (`RqcLean/Spectral/Alternant.lean`), spectral sums and their continuity
-(`RqcLean/Matrix/SpecSum.lean`), `ψ` as a pivot transform (`RqcLean/Spectral/Psi.lean`), `Rqc.Spectral.master` (`RqcLean/Spectral/Master.lean`), the pivots
-`schurPivot`, `topLeft`, `colAbove` (`RqcLean/Matrix/Pivot.lean`), the character formula `p₂² = Σ_μ χ_μ s_μ`
+(`RqcLean/Matrix/Eigenvalues/SpectralSum.lean`), `ψ` as a pivot transform (`RqcLean/Spectral/Psi.lean`), `Rqc.Spectral.master` (`RqcLean/Spectral/Master.lean`), the pivots
+`schurPivot`, `topLeft`, `colAbove` (`RqcLean/Matrix/Pivots/SchurPivot.lean`), the character formula `p₂² = Σ_μ χ_μ s_μ`
 (`RqcLean/Spectral/CharFormula.lean`), the Pieri rule for power sums with an arbitrary base label (`Rqc.Spectral.pieri`, `RqcLean/Spectral/Pieri.lean`), the labels of the partitions `(2)`, `(1,1)` shifted at one node (`RqcLean/Spectral/PartitionPivots.lean`), Haar measure and twirls (`RqcLean/Haar/*`),
 and the process `X_t = B† U_t† X_{t−1} U_t B` with its trace moments (`RqcLean/Channel/HaarStep.lean`, namespace `Rqc.HaarStep`: `step`, `Ex`, `zetaP`, `var_Z`, …; `Ex` is `Rqc.Chain.markovOpPow haarU (step B)`; the files here `open Rqc` and write `HaarStep.step`); nothing of this section is in this library.
 
@@ -98,9 +98,9 @@ and the process `X_t = B† U_t† X_{t−1} U_t B` with its trace moments (`Rqc
   The same file proves the general newest-first lemmas (`Chain.eq_chain_comp_rev`, `Chain.integral_eq_chain`, `Chain.ChainIntegrable.of_continuous_process`).
 - `Tools/IncrementTraces.lean` — the real traces `reTrCp`, `reTrCpCp`, `reTrCpSq` of `C′ = U C U†` and their Haar means (from the core degree-1/2 twirls).
 - `Walk/GramSchmidt.lean` — Theorem mult via the Gram–Schmidt (Iwasawa) walk (pivots, QR and the peeling step `pivotTransform_peel` are in
-  `RqcLean/Matrix/Cholesky.lean`).
+  `RqcLean/Matrix/Pivots/Cholesky.lean`).
 - `Walk/Moments.lean` — exact moments `E Z`, `E Z²`, `E m̂₂`, `E m̂₂²` (`Em2sq_exact`), `E D̂` (`cor:moments`, `cor:ED`, `lem:det`),
-  `E_altRatio_trace_rpow` (`E[altRatio α (X_t) · tr X_tⁿ]` for an arbitrary base label `α`, from the core `Rqc.Spectral.pieri`) and its case `E_trace_rpow`, and the label and `E`-derivatives (`hasDerivAt_E_mul_trace_rpow` for any bounded measurable weight of the path, `hasDerivAt_E_trace_pow_mul_trace_rpow` for the weights `(tr X_t)^j` at `n = 1`; short corollaries of the core lemmas `Rqc.hasDerivAt_integral_mul_rpow` (`Analysis/MellinDeriv`; label derivatives) and `Rqc.hasDerivAt_integral_mul_specSum_rpow` (`Matrix/SpecSumDeriv`; `E`-derivatives)).
+  `E_altRatio_trace_rpow` (`E[altRatio α (X_t) · tr X_tⁿ]` for an arbitrary base label `α`, from the core `Rqc.Spectral.pieri`) and its case `E_trace_rpow`, and the label and `E`-derivatives (`hasDerivAt_E_mul_trace_rpow` for any bounded measurable weight of the path, `hasDerivAt_E_trace_pow_mul_trace_rpow` for the weights `(tr X_t)^j` at `n = 1`; short corollaries of the core lemmas `Rqc.hasDerivAt_integral_mul_rpow` (`Analysis/MellinDeriv`; label derivatives) and `Rqc.hasDerivAt_integral_mul_specSum_rpow` (`RqcLean/Matrix/Eigenvalues/SpectralSumDeriv`; `E`-derivatives)).
 
 ## §3 One step (`sec:onestep`)
 The Haar moments of degree ≤ 3 are `Rqc.Cubic.*` (`RqcLean/Haar/Twirl3.lean`) and `Rqc.DiagMoments.*` (`RqcLean/Haar/DiagMoments.lean`).
@@ -108,8 +108,8 @@ The Haar moments of degree ≤ 3 are `Rqc.Cubic.*` (`RqcLean/Haar/Twirl3.lean`) 
 - `OneStep/PivotRel.lean` — Proposition `relnew` (per-step eigenvalue via the pivot formula), `ρmP`.
 - `OneStep/PivotM1.lean` — the label `m = 1` (`m1P_rel`, `ρ₁P`, `ρ₁P_term`).
 - `OneStep/Rel.lean` — `prop:rel` and `lem:m1` on the concrete process.
-- `OneStep/Pivots.lean` — the pivots `π_m(I + C̃)` of `V diag(y_A) V†` (`OneStep.piv`, `piv_one`, `continuous_piv`, `diag_stepEig`, `cj_stepEig`; shared by `Zeta3`, `Variance/Moments` and the rate notes in `EntropyRates`).
-- `OneStep/Zeta3.lean` — the degree-three partition values `ζ₍₃₎, ζ₍₂,₁₎, ζ₍₁³₎` of the step operator, their pivot-integral forms and closed forms (`OneStep.zeta3_val`, ...); used by `Variance/Moments` and `EntropyRates/Coefficient/*`.
+- `OneStep/Pivots.lean` — the pivots `π_m(I + C̃)` of `V diag(y_A) V†` (`OneStep.piv`, `piv_one`, `continuous_piv`, `diag_stepEig`, `cj_stepEig`; shared by `Zeta3`, `Misc/ExactEntropy/Variance/Moments` and the rate notes in `EntropyRates`).
+- `OneStep/Zeta3.lean` — the degree-three partition values `ζ₍₃₎, ζ₍₂,₁₎, ζ₍₁³₎` of the step operator, their pivot-integral forms and closed forms (`OneStep.zeta3_val`, ...); used by `Misc/ExactEntropy/Variance/Moments` and `EntropyRates/Coefficient/*`.
 
 ## §4 The Brownian model (`sec:brownian`)
 - `EulerMaclaurin.lean` — `EDEM`, `D(τ)`, `δD`, `K(τ)` (the one definition of `δD` and `K`; `CleanFromExplicit` states its bounds for them, and `Proof.lean` bridges them to the copies in `Statement.lean` by `δD_eq`, `K_eq`), `EDbound_of_integral_bound` (one proof for any bound `M` of `∫₀¹ |g⁗|`), `EDbound` (`M = τ⁵/5`); the generic Euler–Maclaurin formula is in `RqcLean/Analysis/EulerMaclaurin.lean`,

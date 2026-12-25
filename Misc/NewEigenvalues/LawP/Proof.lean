@@ -4,7 +4,7 @@ import Misc.NewEigenvalues.LawP.Statement
 /-!
 # The law of `P` and the Jacobi density: proofs
 
-Proves the `Prop`s of `NewEigenvalues/LawP/Statement.lean`:
+Proves the `Prop`s of `Misc/NewEigenvalues/LawP/Statement.lean`:
 
 * `jacobiMass : JacobiMass`, `jacobiMarginal : JacobiMarginal` (direct integrals);
 * `discMass : DiscMass`, `discMarginal : DiscMarginal` (Fubini, with

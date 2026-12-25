@@ -1,12 +1,12 @@
-import StrongKDesign.SweepSharp.LocalSweep
-import StrongKDesign.SweepSharp.Local
-import StrongKDesign.Middle.ArbRoute
-import StrongKDesign.Tools.BellDefect.SweepWindow
+import Designs.KCopies.Step2GatesToRegion.OneSweep
+import Designs.KCopies.Step2GatesToRegion.ConnectedRegion
+import Designs.Strong.Additive.HigherMoments.Criteria.WindowBounds
+import Designs.Graphs.SweepIndex
 
 /-!
 # Block costs against the entropy production of one graph sweep: superseded part
 
-The part of `Designs/Lift/StrongKDesign/SweepSharp/LocalSweep.lean` that the main line does not use.
+The part of `Designs/KCopies/Step2GatesToRegion/OneSweep.lean` that the main line does not use.
 
 ## Main declarations
 

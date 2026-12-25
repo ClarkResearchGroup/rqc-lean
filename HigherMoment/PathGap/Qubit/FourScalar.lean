@@ -1,5 +1,5 @@
 import PathGap.Qubit.FourWeights
-import RqcLean.Matrix.SpinTriangle
+import RqcLean.Matrix.Projections.SpinTriangle
 
 /-!
 # Four qubits: the scalar part of the bound on the pair defect

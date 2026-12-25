@@ -14,10 +14,10 @@ Proof of `AllToAllKDesignWitness` (`Misc/Designs/Architectures/AllToAll/AllToAll
 The middle theorem. On a large system (`witLarge n q k θ`), if the first `a` i.i.d. gates form a `(1,1)` test
 design with error `etaWit θ` and `b ≥ Nwit = witNord + ⌊k/2⌋ annNq` further gates follow, the circuit of `a + b`
 gates has forward error at most `θ` in every sector `p + p' ≤ k`. The ordinary sectors (`secLeI_ordinary_pf`) and
-the `Q` sectors (`qsecLeI_wit`, `Witness/QSector.lean`) are within `midTmin` after `witNord` gates; the pair-removal
-levels are those of the annealed route (`entropyLeI_mixed_ann_of` with `N₀ = witNord`, the coherence bound
-`cohLeRI_arb` and the region bound `regionStat_ann`, which need the prefix error `etaArb θ ≥ etaWit θ`), and
-`aFwdLe_iidLaw_of_entropyLeI` reduces the forward error to the entropy bounds of the sectors.
+the `Q` sectors (`qsecLeI_wit`, `Misc/Designs/StrongKDesign/Witness/QSector.lean`) are within `midTmin` after `witNord`
+gates; the pair-removal levels are those of the annealed route (`entropyLeI_mixed_ann_of` with `N₀ = witNord`, the
+coherence bound `cohLeRI_arb` and the region bound `regionStat_ann`, which need the prefix error `etaArb θ ≥ etaWit θ`),
+and `aFwdLe_iidLaw_of_entropyLeI` reduces the forward error to the entropy bounds of the sectors.
 
 The headline. With `θ = kTheta 136 ε k`, `η = etaWit n q k θ` and `Δ = pathGap q k`, the circuit of `T` i.i.d.
 gates is cut into `k − 1` blocks of `TL = annT2 n q η` gates (strong 2-designs with error `η`, `k2_iidLaw`) and

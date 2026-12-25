@@ -1,14 +1,15 @@
 import Misc.Designs.StrongKDesign.Brickwork.Middle.OrdinaryLog
-import StrongKDesign.Middle.ArbOrdinary
-import StrongKDesign.Middle.ArbRoute
-import StrongKDesign.Middle.PathFactor
+import Designs.Strong.Additive.HigherMoments.Criteria.Ordinary
+import Designs.Strong.Additive.HigherMoments.Criteria.WindowBounds
+import Designs.KCopies.Step3RegionsToAll.Bisection
 
 /-!
 # Ordinary sectors for `g`-sweeps with one logarithm, routed comparison
 
 The per-window bound comes from the path factorization `D(ρ‖Eρ) ≤ C_path · vEdgeSum` along a virtual order of a
 spanning tree (`Drel_haarCE_le_pfCpath_vEdgeSum`). The virtual pairs are compared with the gates by routing
-(`vEdgeSum_chanList_le_route`, `StrongKDesign/Middle/ArbRoute.lean`): `vEdgeSum ≤ 66 · arbPsweep · (S(ρ') − S(ρ))`. The
+(`vEdgeSum_chanList_le_route`, `Designs/Strong/Additive/HigherMoments/Criteria/WindowBounds.lean`):
+`vEdgeSum ≤ 66 · arbPsweep · (S(ρ') − S(ρ))`. The
 tree comparison (`Misc/Designs/StrongKDesign/Middle/OrdinaryLog.lean`) has a rate larger by a factor of order `k log q/Δ`.
 
 ## Main results

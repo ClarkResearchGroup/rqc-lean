@@ -1,4 +1,4 @@
-import StrongKDesign.Matching.RelStatement
+import Designs.Strong.Relative.MatchingStatement
 import Misc.Designs.StrongKDesign.StrongRelStatement
 
 /-!
@@ -10,7 +10,7 @@ This file imports only Mathlib (through the Statement files it imports). The pro
 * `MatchingRelDesignAdaptive`: after the number of layers of `MatchingRelDesign`, every outcome of every adaptive experiment
   with at most `k` queries `U, Uᵀ, U†, Ū` has a probability within a factor `1 ± ε` of its Haar value.
 
-Superseded: `MatchingRelDesign` (`StrongKDesign/Matching/RelStatement.lean`) says the same with the definition
+Superseded: `MatchingRelDesign` (`Designs/Strong/Relative/MatchingStatement.lean`) says the same with the definition
 `ApproxDesign.IsStrongRelativeDesign`.
 -/
 

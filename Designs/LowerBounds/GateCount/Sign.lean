@@ -1,5 +1,5 @@
-import StrongKDesign.Tools.SetChain.SignChain
-import StrongDesign.RandomEdge.Statement
+import Designs.CutBounds.SignChain
+import Designs.Model.TwoQueries.RandomEdgeStatement
 
 /-!
 # The swap signs of a fixed list of gates

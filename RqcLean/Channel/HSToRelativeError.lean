@@ -1,8 +1,8 @@
 import RqcLean.Entropy.Factorization.GapFactor
 import RqcLean.Entropy.DPI
 import RqcLean.Entropy.Weighted.Klein
-import RqcLean.Matrix.HSNorm
-import RqcLean.Matrix.OperatorJensen
+import RqcLean.Matrix.HilbertSchmidt.ConditionalExpectation
+import RqcLean.Matrix.Functions.OperatorJensen
 
 /-!
 # From Hilbert–Schmidt bounds to a two-sided PSD bound

@@ -1,6 +1,6 @@
 import Misc.Designs.Architectures.AllToAll.RandomLayer.QuenchedK2
-import Architectures.Matchings.Complete.RandomMatchings
-import StrongKDesign.Rows.Path
+import Designs.Strong.Additive.SecondMoments.Matchings.RandomMatchings
+import Designs.Graphs.Staircase
 
 /-!
 # A deterministic strong 2-design seed on the complete graph, every `n ≥ 2`

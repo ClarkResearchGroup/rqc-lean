@@ -1,7 +1,7 @@
 import ExactEntropy.LogFree.StepM3
 import ExactEntropy.LogFree.StepMh
 import ExactEntropy.LogFree.Renyi
-import RqcLean.Matrix.Klein
+import RqcLean.Entropy.Klein
 import RqcLean.Spectral.PowerSums
 
 /-!

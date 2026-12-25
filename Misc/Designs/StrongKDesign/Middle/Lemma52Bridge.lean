@@ -1,6 +1,6 @@
-import StrongKDesign.Middle.Lemma52Bridge
-import StrongKDesign.Middle.Lemma52
-import StrongKDesign.Middle.LocalProj
+import Designs.KCopies.Pairs.PairBridge
+import Designs.KCopies.Step4PairsAreRare.TwoDesign
+import Designs.KCopies.Pairs.LocalPairs
 import Misc.Designs.StrongKDesign.Brickwork.Middle.Cor45
 import Misc.Designs.StrongKDesign.Brickwork.Middle.Snake
 import Misc.Designs.StrongKDesign.Middle.Lemma52
@@ -11,7 +11,7 @@ import Misc.Designs.StrongKDesign.MiddleConstStatement
 /-!
 # Lemma 5.2 for the local pairing projections of the region bridge: superseded part
 
-The part of `Designs/Lift/StrongKDesign/Middle/Lemma52Bridge.lean` that the main line does not use.
+The part of `Designs/KCopies/Pairs/PairBridge.lean` that the main line does not use.
 
 ## Main declarations
 

@@ -1,14 +1,14 @@
-import StrongKDesign.Tools.BellDefect.SweepConst
-import StrongKDesign.SweepStatement
-import StrongKDesign.Tools.BellDefect.SingleConst
-import StrongKDesign.Tools.BellDefect.SweepDecay
+import Designs.KCopies.Step7CloseRecursion.SweepConstants
+import Designs.Model.SweepStatement
+import Designs.Constants.PairDefect
+import Designs.KCopies.Step7CloseRecursion.DefectSum
 import Misc.Designs.StrongKDesign.SweepStatement
 import Misc.Designs.StrongKDesign.Tools.BellDefect.SweepDecay
 
 /-!
 # Constants of the sweep theorem: superseded part
 
-Companion of `Designs/Lift/StrongKDesign/Tools/BellDefect/SweepConst.lean`,
+Companion of `Designs/KCopies/Step7CloseRecursion/SweepConstants.lean`,
 which holds the declarations that the main line uses.
 
 The real-arithmetic inequalities for the constants `gsMuInv`, `gsZ0`, `gsY`, `gsL` of

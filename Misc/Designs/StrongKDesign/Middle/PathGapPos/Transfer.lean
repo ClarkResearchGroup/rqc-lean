@@ -1,6 +1,6 @@
 import Misc.Designs.StrongKDesign.Middle.PathGapPos.Defs
-import StrongKDesign.Middle.PathBlock
-import StrongKDesign.Brickwork.Middle.Cor45
+import Designs.KCopies.Step2GatesToRegion.PathBlock
+import Designs.KCopies.Step2GatesToRegion.BlockAsRegion
 
 /-!
 # The path inequality on an interval of a longer path

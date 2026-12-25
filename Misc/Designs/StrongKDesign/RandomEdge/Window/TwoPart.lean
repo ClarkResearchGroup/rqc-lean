@@ -1,6 +1,6 @@
-import StrongKDesign.Middle.PathGapSanity
+import Designs.KCopies.Step2GatesToRegion.PathGapBasic
 import Misc.Designs.StrongKDesign.RandomEdge.Window.Quiet
-import StrongKDesign.RandomEdge.Window.Sector
+import Designs.Strong.Additive.HigherMoments.RandomEdges.Step8PairsBack.SectorReduction
 import Misc.Designs.StrongKDesign.RandomEdge.Window.Defs
 import Misc.Designs.StrongKDesign.RandomEdge.Window.GateMix
 import Misc.Designs.StrongKDesign.RandomEdge.Window.MapErr
@@ -12,9 +12,10 @@ import Misc.Designs.StrongKDesign.Middle.PathGapSanity
 /-!
 # The two-part theorem (row K3)
 
-Notation of `StrongKDesign/RandomEdge/Window/Defs.lean`. For a weight `w` on the edges and a set `A` of sites with
-crossing weight `b = cutW w A ∈ (0, 2/3]`, let `M` be a number of gates after which both parts are mixed. If
-`0 < pathGap q k`, then `C e^{C b M} (M + 1/b)` gates drawn from `w` have forward `k`-error at most `1/4`
+Notation of `Designs/Strong/Additive/HigherMoments/RandomEdges/Step8PairsBack/Mixtures.lean`. For a weight `w` on the
+edges and a set `A` of sites with crossing weight `b = cutW w A ∈ (0, 2/3]`, let `M` be a number of gates after which
+both parts are mixed. If `0 < pathGap q k`, then `C e^{C b M} (M + 1/b)` gates drawn from `w` have forward `k`-error at
+most `1/4`
 (**`win_twoPart`**, statement `WinTwoPart`); `C` and the minimal size of the parts depend on `q, k` only.
 No `k = 2` input is used.
 

@@ -1,4 +1,4 @@
-import StrongDesign.LightconeProof
+import Designs.TwoCopies.VoterReduction.LightConeProof
 import Misc.Designs.Architectures.Grid.LightconeStatement
 import Misc.Designs.Architectures.Grid.GridStatement
 
@@ -7,7 +7,7 @@ import Misc.Designs.Architectures.Grid.GridStatement
 
 Proof of `LightconeGrid` (`Misc/Designs/Architectures/Grid/LightconeStatement.lean`): the potential `row + column` changes by at most
 one along a grid edge (`gridAdj_potential`) and is `0` at one corner and `2(L − 1)` at the opposite one, so
-`tau_ge_of_potential` (`StrongDesign/LightconeProof.lean`) applies.
+`tau_ge_of_potential` (`Designs/TwoCopies/VoterReduction/LightConeProof.lean`) applies.
 
 ## Main results
 

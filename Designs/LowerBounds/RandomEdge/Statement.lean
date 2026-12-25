@@ -1,15 +1,15 @@
-import ApproxDesign.LawStatement
-import ApproxDesign.VariantStatement
-import StrongKDesign.RandomEdge.ExpanderStatement
-import StrongKDesign.RandomEdge.WeakStatement
-import StrongDesign.ExpanderDefs
-import Architectures.RandomEdges.DepthStatement
+import Designs.ApproxDesign.LawStatement
+import Designs.ApproxDesign.VariantStatement
+import Designs.Model.GraphWeightStatement
+import Designs.Model.RandomEdgeStatement
+import Designs.Graphs.ExpansionStatement
+import Designs.Strong.Additive.HigherMoments.RandomEdges.GateCountDefsStatement
 
 /-!
 # Lower bounds on the number of gates for circuits on random edges of a graph: statements
 
 This file imports only Mathlib (through the Statement and Defs files listed above and the files they import) and is
-part of the audit surface. The proofs are in `LowerBounds/RandomEdge/Proof.lean`.
+part of the audit surface. The proofs are in `Proof.lean`.
 
 ## Setting
 

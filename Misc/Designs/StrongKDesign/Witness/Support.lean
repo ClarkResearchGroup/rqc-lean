@@ -1,12 +1,12 @@
-import StrongKDesign.Witness.Support
-import StrongKDesign.Middle.RegionIndep
-import StrongKDesign.Middle.Lemma52Bridge
-import StrongKDesign.Middle.PathFactor
+import Designs.KCopies.Averages.Support
+import Designs.KCopies.Averages.IndependentSplit
+import Designs.KCopies.Pairs.PairBridge
+import Designs.KCopies.Step3RegionsToAll.Bisection
 
 /-!
 # Operators on a region of the parallel lattice register: supports and products: superseded part
 
-Companion of `Designs/Lift/StrongKDesign/Witness/Support.lean`,
+Companion of `Designs/KCopies/Averages/Support.lean`,
 which holds the declarations that the main line uses.
 
 ## Main declarations

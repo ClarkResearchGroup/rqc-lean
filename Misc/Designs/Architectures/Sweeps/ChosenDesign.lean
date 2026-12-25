@@ -1,10 +1,11 @@
-import Architectures.Sweeps.ChosenDesign
+import Designs.Strong.Additive.HigherMoments.Sweeps.Chosen.Design
 import Misc.Designs.StrongKDesign.Chosen.HeadlineStatement
 
 /-!
 # Strong `k`-designs from a designed schedule, constant depending on `k`
 
-* `chosenDesignGap : ChosenDesignGap`, from `chosenDesign` (`Architectures/Sweeps/ChosenDesign.lean`).
+* `chosenDesignGap : ChosenDesignGap`, from `chosenDesign`
+  (`Designs/Strong/Additive/HigherMoments/Sweeps/Chosen/Design.lean`).
 -/
 
 noncomputable section

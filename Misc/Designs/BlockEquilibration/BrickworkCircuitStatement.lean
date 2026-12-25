@@ -1,4 +1,4 @@
-import BlockEquilibration.Quantum.Statement
+import Designs.TwoCopies.ConnectedBlocks.CircuitDesignStatement
 import Misc.Designs.BlockEquilibration.WallCostStatement
 
 /-!
@@ -6,7 +6,8 @@ import Misc.Designs.BlockEquilibration.WallCostStatement
 
 Audit surface for the circuit form of Corollary 5.4(a) (`BrickworkRatio`), with the explicit
 `δ = ((1 + θ^K)^{n-2} - 1) θ^{2(P-K)-1}` for `P` periods (`2P` layers) on `n ≥ 4` sites with `K`
-periods of burn-in. `MomentBetween` is the completely positive order of `Quantum/Statement.lean`.
+periods of burn-in. `MomentBetween` is the completely positive order of
+`Designs/TwoCopies/ConnectedBlocks/CircuitDesignStatement.lean`.
 
 ## Main statements
 

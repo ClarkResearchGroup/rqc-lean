@@ -10,11 +10,13 @@ import Misc.Designs.StrongKDesign.RandomEdge.Exp.SandwichW
 # The sandwich step for i.i.d. random circuits
 
 The one-sided sandwiching bound (Eisert Theorem 2.1, TEX Proposition 6) for the law `iidLaw n q T` of `T` i.i.d.
-random gates, and the one-step recursion `IidLevel` (`Annealed/Chan.lean`) built from it. The proofs are those of
-`wordErrLe_sandwich_fwd` (`Sandwich/Assembly2.lean`) and `wordErrLe_sandwich_adj` (`Sandwich/Assembly3.lean`), with
-the tester bound `abs_sub_le_sandwich_tester` applied to the continuous families `IidMeas.circ` on the sample spaces
-`IidSpace` (`Annealed/SchedDist.lean`). An i.i.d. block of `v + a` gates is a block of `v` gates followed by an
-independent block of `a` gates (`IidMeas.law_add_eq_integral`), so the empty third segment of the recursion is the
+random gates, and the one-step recursion `IidLevel` (`Designs/Model/RandomEdgeUniform.lean`) built from it. The proofs
+are those of
+`wordErrLe_sandwich_fwd` (`Misc/Designs/StrongKDesign/Sandwich/Assembly2.lean`) and `wordErrLe_sandwich_adj`
+(`Misc/Designs/StrongKDesign/Sandwich/Assembly3.lean`), with the tester bound `abs_sub_le_sandwich_tester` applied to
+the continuous families `IidMeas.circ` on the sample spaces
+`IidSpace` (`Designs/Model/RandomEdgeMeasure.lean`). An i.i.d. block of `v + a` gates is a block of `v` gates followed
+by an independent block of `a` gates (`IidMeas.law_add_eq_integral`), so the empty third segment of the recursion is the
 one-point space `Unit` with the constant unitary `1`, and no schedule casts arise.
 
 ## Main results
@@ -24,7 +26,7 @@ one-point space `Unit` with the constant unitary `1`, and no schedule casts aris
 * `IidMeas.wordErrLe_adj`: part (ii), last letter `U†` or `Uᵀ`: `b` gates then `v` gates, given `s_{k−1}` of the
   first `b` gates and `a→_k` of the last `v` gates (the inverse law is the law, `IidMeas.law_conjTranspose`).
 * `iidLevel`: **`IidLevel n q`**, one level of the recursion for i.i.d. blocks (as `sErrLe_level`,
-  `StrongKDesign/Recursion.lean`).
+  `Misc/Designs/StrongKDesign/Recursion.lean`).
 -/
 
 open Matrix MeasureTheory

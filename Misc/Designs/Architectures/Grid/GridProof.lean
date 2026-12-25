@@ -1,6 +1,6 @@
 import Misc.Designs.Architectures.Grid.GridMatch
-import StrongDesign.WindowLists
-import StrongDesign.Proof
+import Designs.Model.TwoQueries.WindowLists
+import Designs.TwoCopies.VoterReduction.ReductionProof
 import Misc.Designs.Architectures.Grid.GridStatement
 import Misc.Designs.StrongDesign.DepthStatement
 import Misc.Designs.StrongDesign.Theorem3b
@@ -10,7 +10,7 @@ import Misc.Designs.StrongDesign.WindowLists
 # Explicit depth bound for two-dimensional brickwork: proof
 
 Proof of `GridBrickwork` (`GridStatement.lean`) from Corollary 3b (`Misc/Designs/StrongDesign/DepthStatement.lean`) and Theorem 2
-(`StrongDesign/Statement.lean`).
+(`Designs/Model/TwoQueries/Statement.lean`).
 
 ## Main results
 
@@ -18,10 +18,11 @@ Proof of `GridBrickwork` (`GridStatement.lean`) from Corollary 3b (`Misc/Designs
 * `StrongDesign.Grid.matchingBound_grid` (`GridMatch.lean`), `StrongDesign.Grid.iso_grid` (`GridIso.lean`):
   the matching bound of a grid window, from the edge isoperimetry of the grid.
 * `StrongDesign.Grid.hasWindows_rev`: reversing a schedule with `R` grid windows gives one with `R` grid windows
-  (the list lemmas `HW`, `HW_reverse` are in `StrongDesign/WindowLists.lean`).
+  (the list lemmas `HW`, `HW_reverse` are in `Designs/Model/TwoQueries/WindowLists.lean`).
 * `StrongDesign.Grid.tau_le`: `τ(S) ≤ ε` for `R ≥ 756 L + 97 log(L⁴/ε) + 510` grid windows.
 * `StrongDesign.gridBrickwork_of`: `Corollary3b → Theorem2 → GridBrickwork`;
-  `StrongDesign.gridBrickwork : GridBrickwork` with `corollary3b` and `theorem2` (`StrongDesign/Proof.lean`).
+  `StrongDesign.gridBrickwork : GridBrickwork` with `corollary3b` and `theorem2`
+  (`Designs/TwoCopies/VoterReduction/ReductionProof.lean`).
 -/
 
 open Finset

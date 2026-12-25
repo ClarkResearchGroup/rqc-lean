@@ -8,7 +8,7 @@ import Misc.NewEigenvalues.RectBounds.Statement
 Note: `NewEigenvalues/note/main.tex`, §5.1 (the kernel), (E1), (E2), Theorem P(b) (the explicit
 point `X_σ`), K1 (the map `τ_c`), Theorem L (5.7) and Theorem U (5.8)(a). This file imports only
 Mathlib and other Statement files and is the audit surface. Proofs are in
-`NewEigenvalues/Kernel/Proof.lean`.
+`Misc/NewEigenvalues/Kernel/Proof.lean`.
 
 ## Main definitions
 

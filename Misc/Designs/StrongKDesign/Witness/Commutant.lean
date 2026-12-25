@@ -1,12 +1,12 @@
-import StrongKDesign.Witness.Commutant
-import StrongKDesign.Witness.Support
-import StrongKDesign.Middle.LocalProj
+import Designs.KCopies.Pairs.Diagrams
+import Designs.KCopies.Averages.Support
+import Designs.KCopies.Pairs.LocalPairs
 import Misc.Designs.StrongKDesign.Witness.Support
 
 /-!
 # The range of a region twirl as a sum over walled-Brauer diagrams: superseded part
 
-The part of `Designs/Lift/StrongKDesign/Witness/Commutant.lean` that the main line does not use.
+The part of `Designs/KCopies/Pairs/Diagrams.lean` that the main line does not use.
 
 ## Main declarations
 

@@ -13,7 +13,7 @@ import RqcLean.Spectral.PowerSums
 * `main_eps2_all`: `|E S_t − (log d − D(τ) + (p₃/p₂)φ(τ) + g(τ)/d²)| ≤ 16ε² + 490(1+τ)⁵/d³` for all `τ`.
 For `τ > d/8` the right-hand sides exceed the trivial bound from `0 ≤ S_t ≤ log d`
 (see the all-`τ` derivation). The same extension of `Main.main_clean` to all `τ`, `Main.main_clean_all`,
-is in `ExactEntropy/MainCleanAll.lean`.
+is in `Misc/ExactEntropy/MainCleanAll.lean`.
 -/
 
 open MeasureTheory Real Setting

@@ -2,8 +2,8 @@ import PathGap.Layer
 import PathGap.Qubit.Statement
 import RqcLean.Haar.Weingarten.Casimir
 import RqcLean.Haar.Weingarten.LieIndex
-import RqcLean.Matrix.PauliLabelGraph
-import RqcLean.Matrix.Weyl
+import RqcLean.Pauli.AnticommutationGraph
+import RqcLean.Pauli.Weyl
 
 /-!
 # Qubits: definitions for the comparison of Haar and Clifford layers

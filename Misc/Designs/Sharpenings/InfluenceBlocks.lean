@@ -1,5 +1,5 @@
 import Misc.Designs.Sharpenings.InfluenceBlocksStatement
-import StrongDesign.Core.Proof
+import Designs.TwoCopies.Criteria.CriteriaProof
 
 /-!
 # Independent blocks with a lower bound on the influences, better constants

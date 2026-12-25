@@ -1,5 +1,5 @@
 import PathGap.Qubit.Words
-import RqcLean.Matrix.QuadFormCert
+import RqcLean.Matrix.Positive.IntegerCertificate
 
 /-!
 # Reduction of the form of one layer to a finite matrix

@@ -1,12 +1,12 @@
-import StrongKDesign.RandomEdge.MatchedLog.MiddleAt
-import StrongKDesign.RandomEdge.MatchedLog.Main
-import StrongKDesign.RandomEdge.MatchedLog.CascStatement
+import Designs.Strong.Additive.HigherMoments.RandomEdges.Middle
+import Designs.Strong.Additive.HigherMoments.RandomEdges.NoGlobalPair
+import Designs.Strong.Additive.HigherMoments.RandomEdges.Statement
 import Misc.Designs.StrongKDesign.RandomEdge.MatchedLog.ConstStatement
 
 /-!
 # The matched middle for random edges at a general target accuracy: superseded part
 
-The part of `Designs/Lift/StrongKDesign/RandomEdge/MatchedLog/MiddleAt.lean` that the main line does not use.
+The part of `Designs/Strong/Additive/HigherMoments/RandomEdges/Middle.lean` that the main line does not use.
 
 ## Main declarations
 

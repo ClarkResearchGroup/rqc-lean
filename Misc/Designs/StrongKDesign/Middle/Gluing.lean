@@ -1,16 +1,16 @@
-import StrongKDesign.Middle.Gluing
+import Designs.KCopies.Step3RegionsToAll.TwoRegions
 import RqcLean.Haar.Weingarten.GluingSpectator
 import RqcLean.Entropy.Factorization.AdditiveGluing
 import RqcLean.Channel.TwirlCommute
-import StrongKDesign.Middle.LawCERegion
-import StrongKDesign.Brickwork.Middle.Snake
-import StrongKDesign.MiddleConst
+import Designs.KCopies.Averages.Region
+import Designs.Graphs.Tiles
+import Designs.Constants.Basic
 import Misc.Designs.StrongKDesign.Brickwork.Middle.Snake
 
 /-!
 # Additive gluing along the snake, ordinary sectors (Eisert Lemma 4.4): superseded part
 
-The part of `Designs/Lift/StrongKDesign/Middle/Gluing.lean` that the main line does not use.
+The part of `Designs/KCopies/Step3RegionsToAll/TwoRegions.lean` that the main line does not use.
 
 ## Main declarations
 

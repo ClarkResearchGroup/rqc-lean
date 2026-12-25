@@ -1,5 +1,5 @@
 import Misc.Designs.BlockEquilibration.BrickworkLower.Main
-import BlockEquilibration.Quantum.Main
+import Designs.TwoCopies.ConnectedBlocks.CircuitDesign
 
 /-!
 # The brickwork lower bound for the circuit

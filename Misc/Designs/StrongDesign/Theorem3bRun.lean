@@ -1,13 +1,13 @@
-import StrongDesign.Theorem3bRun
+import Designs.TwoCopies.ConflictCounts.MatchingConflicts
 import Misc.Designs.StrongDesign.Theorem3a
 import Misc.Designs.StrongDesign.Coins
 
 /-!
 # Conflict-indexed coins (Lemma I) (part not on the main line)
 
-Split off from `Designs/K2/StrongDesign/Theorem3bRun.lean`, which keeps what the main line uses.
+Split off from `Designs/TwoCopies/ConflictCounts/MatchingConflicts.lean`, which keeps what the main line uses.
 
-Note `StrongDesign/note/depth_proofs.md`, Sections 2 and 4.
+Note `Designs/TwoCopies/note/depth_proofs.md`, Sections 2 and 4.
 
 The conflict-indexed run `runC B (V, c) ξ` runs the gate list `B` from the set `V`; its state carries the number `c`
 of coins used so far, and the `c`-th conflict uses the coin `ξ c`. Gates that are not conflicts use no coin.
@@ -17,7 +17,7 @@ of coins used so far, and the `c`-th conflict uses the coin `ξ c`. Gates that a
 * `ex_eq_sum_runC` (Lemma I): `ex q B V F = ∑ ω : Fin N → Bool, wt q ω * F (runC B (V, 0) (extC ω)).1` for every
   `N ≥ |B|`: the gate-indexed expectation equals the expectation over conflict-indexed coins.
 * `card_runC` ((2.1)): `|V_t| = |V| + Sum(c, c_t)` with `Sum(a, b) = ∑_{a ≤ i < b} (±1)`.
-* `runC` itself and Lemma 3 (`matching_le_conflicts`) are in `Designs/K2/StrongDesign/Theorem3bRun.lean`.
+* `runC` itself and Lemma 3 (`matching_le_conflicts`) are in `Designs/TwoCopies/ConflictCounts/MatchingConflicts.lean`.
 * `runC_append`, `runC_of_absorbed`, `le_runC_snd`, `runC_inv` (an invariant preserved by every conflict is preserved by
   the run).
 -/

@@ -1,6 +1,6 @@
 import Misc.Designs.StrongKDesign.WeakRandomEdgeStatement
 import Misc.Designs.StrongKDesign.RandomEdge.Chan
-import StrongKDesign.RandomEdge.Assembly
+import Designs.Strong.Additive.HigherMoments.RandomEdges.Law.EdgeSums
 import Misc.Designs.StrongKDesign.Middle.PathGapPos
 
 /-!

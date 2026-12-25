@@ -1,4 +1,4 @@
-import RqcLean.Matrix.SpinTriangle
+import RqcLean.Matrix.Projections.SpinTriangle
 
 /-!
 # The site triangle on a Clifford-fixed vector

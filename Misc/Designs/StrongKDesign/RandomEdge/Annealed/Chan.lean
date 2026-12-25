@@ -1,17 +1,17 @@
 import Misc.Designs.StrongKDesign.RandomEdge.AllToAllAnnealedStatement
-import StrongKDesign.Middle.Iso
-import StrongKDesign.Middle.Pinch
-import StrongKDesign.RandomEdge.Annealed.Chan
+import Designs.KCopies.Pairs.PairInsertion
+import Designs.KCopies.Pairs.Pinching
+import Designs.Model.RandomEdgeUniform
 
 /-!
 # The averaged channel of i.i.d. uniformly random gates
 
-This file holds the part of `StrongKDesign/RandomEdge/Annealed/Chan.lean` that only superseded results use.
+This file holds the part of `Designs/Model/RandomEdgeUniform.lean` that only superseded results use.
 
-Notation of `StrongKDesign/Middle/LawCE.lean`. One gate on a uniformly random ordered pair of distinct sites acts on
-the parallel register as the average `Φ = Σ_e w_e E_e` of the gate twirls (`w_e = unifW n e = 1/(n(n − 1))`), and
-`T` i.i.d. gates as `Φ^T` (`annChan`). All per-gate and per-list facts of `LawCE.lean`, `Iso.lean` and `Pinch.lean`
-pass to `Φ^T` by linearity.
+Notation of `Designs/KCopies/Averages/Circuit.lean`. One gate on a uniformly random ordered pair of distinct sites acts
+on the parallel register as the average `Φ = Σ_e w_e E_e` of the gate twirls (`w_e = unifW n e = 1/(n(n − 1))`), and
+`T` i.i.d. gates as `Φ^T` (`annChan`). All per-gate and per-list facts of `Designs/KCopies/Averages/Circuit.lean`,
+`Designs/KCopies/Pairs/PairInsertion.lean` and `Designs/KCopies/Pairs/Pinching.lean` pass to `Φ^T` by linearity.
 
 ## Main definitions
 

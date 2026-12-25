@@ -1,10 +1,10 @@
 import Misc.Designs.StrongKDesign.Tools.BellDefect.SeedWeight
-import StrongKDesign.Tools.BellDefect.SeedBoundary
+import Designs.KCopies.Step6DefectShrinks.StartValue
 
 /-!
 # The boundary bound for the seed state
 
-This file holds the part of `StrongKDesign/Tools/BellDefect/SeedBoundary.lean` that only superseded results use.
+This file holds the part of `Designs/KCopies/Step6DefectShrinks/StartValue.lean` that only superseded results use.
 
 For the seed `σ = Φ^{a+t}(mixId δ ρ)` (sector `(r + 1, r' + 1)`), `|S| ≤ L`, `η, δ ≤ q^(-2L)`:
 

@@ -1,7 +1,7 @@
 import Misc.Designs.StrongKDesign.Interval
-import StrongKDesign.Hyp
+import Designs.Model.MiddleStatement
 import Misc.Designs.StrongKDesign.LadderStatement
-import StrongKDesign.MiddleConst
+import Designs.Constants.Basic
 import Misc.Designs.StrongKDesign.Recursion
 
 /-!
@@ -17,7 +17,7 @@ constants of `Misc/Designs/StrongKDesign/LadderStatement.lean` are `kEpsTwo κ �
   concatenation;
 * `ladder_eq`, `kEpsTwo_eq`, `kTheta_eq`: the closed form of the ladder;
 * `kEpsL_mem`: `ε_L ∈ (0, 1]`; `kTheta_pos`: `0 < kTheta κ ε k`.
-* `kEpsL_136`: at `κ = 136` and `η = etaMid L D q k` (`StrongKDesign/MiddleConstStatement.lean`) the block accuracy
+* `kEpsL_136`: at `κ = 136` and `η = etaMid L D q k` (`Designs/Constants/BasicStatement.lean`) the block accuracy
   `min(ε_2, etaMid θ)` is `etaMid θ`.
 -/
 

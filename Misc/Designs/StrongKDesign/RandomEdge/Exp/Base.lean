@@ -1,11 +1,12 @@
-import StrongKDesign.RandomEdge.Exp.Base
+import Designs.Strong.Additive.HigherMoments.RandomEdges.Law.PathConstants
 
 /-!
 # Random gates drawn from a weight `w`: sector bounds, engine, transport
 
-This file holds the part of `StrongKDesign/RandomEdge/Exp/Base.lean` that only superseded results use.
+This file holds the part of `Designs/Strong/Additive/HigherMoments/RandomEdges/Law/PathConstants.lean` that only
+superseded results use.
 
-Notation of `StrongKDesign/RandomEdge/Chan.lean`: `w : Edge n → ℝ` a probability vector (`hw0 : ∀ e, 0 ≤ w e`,
+Notation of `Designs/KCopies/Averages/RandomEdge.lean`: `w : Edge n → ℝ` a probability vector (`hw0 : ∀ e, 0 ≤ w e`,
 `hw1 : ∑ e, w e = 1`), `Φ = Σ_e w_e E_e` (`avgGateCEw`), `Φ^T = annChanW p p' α w T`, `E = haarCE`,
 `x(ρ) = D(ρ‖Eρ)`, `g_w(ρ) = Σ_e w_e D(ρ‖E_e ρ)` (`gAvgW`). This file holds the `w`-copies of the definitions and
 general facts of `Annealed/Base.lean`, `Annealed/Chan.lean` (transport, pinching), `Annealed/Engine.lean`

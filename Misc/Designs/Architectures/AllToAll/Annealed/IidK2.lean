@@ -9,9 +9,10 @@ import Misc.Designs.StrongDesign.RandomEdge.StrongStatement
 `T` gates on i.i.d. uniformly random ordered pairs of distinct sites, each Haar on `U(q²)`, have law `iidLaw n q T`.
 `StrongDesign` bounds the measurable error of this ensemble (`strongDesignRandomEdgeMeas`, with the uniform weight
 `unifW n` and the sparsest-cut constant `ĉ = 2/(n(n − 1))`, for which the cut condition is the equality
-`cutW_uniform`). This file transfers that bound to the error notions of `StrongKDesign/Defs.lean` at `k = 2`, as
-`Bridge2.lean` does for a fixed schedule: the four `Bridge2` arguments only rewrite the outcome probabilities, so they
-hold for any ensemble `μ` in place of `lawAvg S` (private copies `wordErrLe_two_of_measErrLeμ`,
+`cutW_uniform`). This file transfers that bound to the error notions of `Designs/Model/ErrorStatement.lean` at `k = 2`,
+as
+`Designs/Model/TwoCopies.lean` does for a fixed schedule: the four `Bridge2` arguments only rewrite the outcome
+probabilities, so they hold for any ensemble `μ` in place of `lawAvg S` (private copies `wordErrLe_two_of_measErrLeμ`,
 `sErrLe_two_of_measErrLeμ`, `parErrLe11_of_measErrLeμ`, with the measurable error of `μ` as `MeasErrLeμ`). The
 inverse law is not needed: `iidLaw` is its own inverse.
 

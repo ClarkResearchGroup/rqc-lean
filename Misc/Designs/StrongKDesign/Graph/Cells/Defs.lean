@@ -1,7 +1,7 @@
 import RqcLean.Entropy.Pinching.Family
 import Misc.RqcLean.Graph.ClusterWalk
-import StrongDesign.ExpanderDefs
-import StrongKDesign.Witness.K1
+import Designs.Graphs.ExpansionStatement
+import Designs.KCopies.Pairs.NoPair
 
 /-!
 # Cells of an order, the cell graph, leaves and the bad-pattern projector of a leaf

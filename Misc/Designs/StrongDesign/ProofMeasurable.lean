@@ -1,12 +1,12 @@
-import StrongDesign.ProofMeasurable
+import Designs.TwoCopies.MeasurableError.Proof
 import Misc.Designs.StrongDesign.MeasurableStatement
 import Misc.Designs.StrongDesign.ProofRandomStrong
 import RqcLean.Channel.Dilation
-import StrongDesign.MeasurableStatement
-import StrongDesign.RandomEdge.Same
-import StrongDesign.ProofStrong
-import StrongDesign.TheoremVCor
-import StrongDesign.RandomEdge.ProofStrong
+import Designs.TwoCopies.MeasurableError.Statement
+import Designs.TwoCopies.Criteria.RandomEdgeSameTypes
+import Designs.TwoCopies.WeightFunction.WindowDesigns
+import Designs.TwoCopies.WeightFunction.WeightRandomBlocksUnit
+import Designs.TwoCopies.WeightFunction.CutConstants
 import Misc.Designs.StrongDesign.RandomEdge.ProofStrong
 import Misc.Designs.StrongDesign.RandomEdge.StrongStatement
 import Misc.Designs.StrongDesign.ProofStrong
@@ -15,7 +15,7 @@ import Misc.Designs.StrongDesign.ProofStrong
 # Superseded strong 2-designs in measurable error: proofs
 
 Proves `StrongDesignRandomEdgeDegMeas` (`Misc/Designs/StrongDesign/MeasurableStatement.lean`) from
-`strongDesignRandomEdgeDeg` by `annMeasErr_le_of_annAdvantage` (`StrongDesign/ProofMeasurable.lean`).
+`strongDesignRandomEdgeDeg` by `annMeasErr_le_of_annAdvantage` (`Designs/TwoCopies/MeasurableError/Proof.lean`).
 
 ## Main results
 

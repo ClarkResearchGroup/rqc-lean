@@ -1,7 +1,7 @@
 import RqcLean.Entropy.Pinching.Coherence
-import StrongKDesign.Graph.Cells.CellTwirl
+import Designs.KCopies.Pairs.IndependentPairs
 import Misc.Designs.StrongKDesign.Graph.Cells.Defs
-import StrongKDesign.Witness.Leaf
+import Designs.Strong.Additive.HigherMoments.Criteria.WitnessBlocks
 
 /-!
 # Pinching by the cells and gluing of the leaves

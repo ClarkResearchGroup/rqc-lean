@@ -1,8 +1,8 @@
-import LowerBounds.GateCount.Statement
-import LowerBounds.GateCount.Sign
-import StrongKDesign.Operational.Graph
-import StrongKDesign.RandomEdge.LogLog.ManyCuts
-import StrongKDesign.RandomSchedule.Law
+import Designs.LowerBounds.GateCount.Statement
+import Designs.LowerBounds.GateCount.Sign
+import Designs.Operational.Graph
+import Designs.CutBounds.ManyCuts
+import Designs.Model.RandomSchedule
 
 /-!
 # Every random circuit needs order `n log n` gates to be a weak `k`-design

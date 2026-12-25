@@ -1,12 +1,12 @@
 import RqcLean.Entropy.Weighted.Divergence
-import RqcLean.Matrix.Factorization
-import RqcLean.Matrix.SquareRoot
+import RqcLean.Matrix.Positive.Factorization
+import RqcLean.Matrix.Functions.SquareRoot
 
 /-!
 # A weighted squared Hellinger distance with a weight commuting with the second argument
 
 For `W ⪰ 0` and matrices `x, y` put `U_W(x, y) = re tr(W (√x − √y)²)` (`whell`), where `√X = msqrt X`
-(`RqcLean/Matrix/SquareRoot.lean`). This is the square-root analogue of the weighted divergence of
+(`RqcLean/Matrix/Functions/SquareRoot.lean`). This is the square-root analogue of the weighted divergence of
 `RqcLean/Entropy/Weighted/Divergence.lean`.
 
 Write `W = K K` with `K = √W` (Hermitian, commuting with `y`), diagonalize `x = Σ a_i |i⟩⟨i|`,

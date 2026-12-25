@@ -1,12 +1,12 @@
 import ExactEntropy.Variance.Spectral
 import ExactEntropy.Variance.AffSq
 import ExactEntropy.Variance.Telescope
-import RqcLean.Matrix.Frobenius
+import RqcLean.Matrix.HilbertSchmidt.Norm
 import RqcLean.Channel.HaarStep
-import RqcLean.Matrix.AffSq
-import RqcLean.Matrix.Frame
-import RqcLean.Matrix.Loewner
-import RqcLean.Matrix.UnitaryInvariant
+import RqcLean.Matrix.Positive.AffineInvariantForm
+import RqcLean.Matrix.Eigenvalues.Diagonalization
+import RqcLean.Matrix.Positive.Loewner
+import RqcLean.Matrix.Eigenvalues.UnitaryInvariant
 
 /-!
 # One-step Loewner comparison and the Lipschitz bound (`log²` variance bound, step 3)
@@ -14,7 +14,7 @@ import RqcLean.Matrix.UnitaryInvariant
 Setting: `B Bᴴ = A = 1 + C`, `C` Hermitian with `−ε ⪯ C ⪯ ε` (explicit `PosSemidef` hypotheses
 as in `AffSq`), and `g u = F (HaarStep.step B u Y) = F (Bᴴ uᴴ Y u B)` for a spectral `F`.
 
-* `Rqc.abs_re_quad_le` : `|re ⟨x, E x⟩| ≤ hs E · ‖x‖²` (Cauchy–Schwarz; core, `RqcLean/Matrix/Loewner.lean`);
+* `Rqc.abs_re_quad_le` : `|re ⟨x, E x⟩| ≤ hs E · ‖x‖²` (Cauchy–Schwarz; core, `RqcLean/Matrix/Positive/Loewner.lean`);
 * `quad_comm_bound` : for `R = uᴴ v`, `|re ⟨x, (R C Rᴴ − C) x⟩| ≤ min (2ε hs(u − v)) (2ε) · ‖x‖²`;
 * `loewner_A` / `step_loewner` : with `η = min (2ε hs(u − v)) (2ε) / (1 − ε)`,
   `(1 − η) K(uAuᴴ)Kᴴ ⪯ K(vAvᴴ)Kᴴ ⪯ (1 + η) K(uAuᴴ)Kᴴ` for every `K`;

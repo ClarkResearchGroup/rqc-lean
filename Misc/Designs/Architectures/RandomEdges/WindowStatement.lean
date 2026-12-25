@@ -1,5 +1,5 @@
-import StrongKDesign.RandomEdge.ExpanderStatement
-import StrongKDesign.RandomEdge.WeakStatement
+import Designs.Model.GraphWeightStatement
+import Designs.Model.RandomEdgeStatement
 
 /-!
 # Matched strong additive reduction on two cliques joined by few edges: statements

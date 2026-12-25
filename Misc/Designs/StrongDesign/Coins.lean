@@ -1,10 +1,10 @@
-import StrongDesign.Coins
-import StrongDesign.DepthStatement
+import Designs.TwoCopies.VoterReduction.Coins
+import Designs.Model.TwoQueries.WindowStatement
 
 /-!
 # Coin expectations for the biased voter model (part not on the main line)
 
-Split off from `Designs/K2/StrongDesign/Coins.lean`, which keeps what the main line uses.
+Split off from `Designs/TwoCopies/VoterReduction/Coins.lean`, which keeps what the main line uses.
 
 ## Main results
 

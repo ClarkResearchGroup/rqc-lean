@@ -1,6 +1,6 @@
 import Misc.Designs.StrongKDesign.Graph.Cells.Defs
-import StrongKDesign.Graph.Expander.Coloring
-import StrongKDesign.Middle.CellCost
+import Designs.Graphs.EdgeColouring
+import Designs.Strong.Additive.HigherMoments.Criteria.CellCost
 import Misc.Designs.StrongKDesign.Witness.PosDrel
 
 /-!

@@ -1,5 +1,5 @@
-import Architectures.Expander.Quotient
-import Architectures.Expander.TileDefs
+import Designs.Graphs.TileQuotient
+import Designs.Graphs.ConnectedTilesDefs
 import Misc.Designs.Architectures.Expander.WinStatement
 import Misc.Designs.Architectures.Expander.ExpanderLogStatement
 import Misc.Designs.StrongKDesign.Graph.Expander.Sweep
@@ -7,7 +7,7 @@ import Misc.Designs.StrongKDesign.Graph.Expander.Sweep
 /-!
 # The quotient graph of a tiling and its component counts: superseded part
 
-The part of `Designs/Architectures/Expander/Quotient.lean` that the main line does not use.
+The part of `Designs/Graphs/TileQuotient.lean` that the main line does not use.
 
 ## Main declarations
 

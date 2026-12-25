@@ -12,7 +12,7 @@ A few of the results were found by humans, but most came from Claude making subs
 
 Natural-language theorem statements are in [docs/theorems/](docs/theorems/). Below, n is the number of qudits, q their dimension and ε the error; constants depend on the other parameters.
 
-**Definitions of designs.** The design theorems outside `Designs/K2` are stated with definitions in terms of experiments ([`Designs/K2/ApproxDesign/`](Designs/K2/ApproxDesign/), `Statement.lean` and `VariantStatement.lean`). An experimenter makes k adaptive queries to an unknown unitary, which is, with equal probability, the circuit or Haar-random.
+**Definitions of designs.** Except for the general criteria for two copies and a few theorems on two queries, the design theorems are stated with definitions in terms of experiments ([`Designs/ApproxDesign/`](Designs/ApproxDesign/), `Statement.lean` and `VariantStatement.lean`). An experimenter makes k adaptive queries to an unknown unitary, which is, with equal probability, the circuit or Haar-random.
 - *Strong k-design with error ε* (`IsStrongDesign`): the queries are to U, Uᵀ, U† or Ū, and the experimenter tells the two cases apart with probability at most 1/2 + ε/2.
 - *Weak k-design with error ε* (`IsWeakDesign`): the same for queries to U only.
 - *Weak k-design with relative error ε* (`IsRelativeDesign`): queries to U only, and the probability of every outcome is within a factor 1 ± ε of its value for a Haar-random unitary.
@@ -31,13 +31,13 @@ Most architectures form a relative-error weak 2-design in depth O(log n). Measur
 | – Random pairs, all-to-all | 17 n log(2n/ε) gates | `twoDesignAllToAll` |
 | Random edges of a connected graph of maximum degree at most q² | O(E (diameter + log(1/ε))) gates | `twoDesignDiam` |
 
-Most of the strong additive-error bounds go through two criteria for fixed or random schedules (`Designs/K2/StrongDesign/CoreStatement.lean`). For one forward and one backward query, the error is controlled above and below by how far a local operator at one site has spread to each other site (`influenceUpper`, `influenceLower`). For two queries in the same direction, it is enough that independent blocks each cross every cut with probability at least c (`connectivityTheorem`). `blockCriterion` turns both into one condition on independent blocks of gates. For repeated copies of any random block, the 2-design time equals the time in which a local operator spreads to every site, up to a factor O(log(n/ε)) (`influenceTime`). Versions with better constants and separate proofs are in `Misc/Designs/Sharpenings/`.
+Most of the strong additive-error bounds go through two criteria for fixed or random schedules (`Designs/Model/TwoQueries/CriteriaStatement.lean`). For one forward and one backward query, the error is controlled above and below by how far a local operator at one site has spread to each other site (`influenceUpper`, `influenceLower`). For two queries in the same direction, it is enough that independent blocks each cross every cut with probability at least c (`connectivityTheorem`). `blockCriterion` turns both into one condition on independent blocks of gates. For repeated copies of any random block, the 2-design time equals the time in which a local operator spreads to every site, up to a factor O(log(n/ε)) (`influenceTime`). Versions with better constants and separate proofs are in `Misc/Designs/Sharpenings/`.
 
-For relative error there is a criterion for two copies only (`Designs/K2/StrongDesign/RelativeStatement.lean`): enough independent blocks of crossing rate at least κ form a weak 2-design with relative error ε (`relativeCriterion`), and a block repeated R times with upper error at most 1/4 has κ ≥ 1/(8R) (`relativeConverse`); it says nothing about k > 2. Its consequences for random edges and random pairs are in `Designs/Architectures/RelativeTwoDesignStatement.lean`; for fixed circuits with connected windows, such as brickwork, the theorem is `relativeDesignFixedSchedule` in the same file.
+For relative error there is a criterion for two copies only (`Designs/Weak/Relative/SecondMoments/CriterionStatement.lean`): enough independent blocks of crossing rate at least κ form a weak 2-design with relative error ε (`relativeCriterion`), and a block repeated R times with upper error at most 1/4 has κ ≥ 1/(8R) (`relativeConverse`); it says nothing about k > 2. Its consequences for random edges and random pairs are in `Designs/Weak/Relative/SecondMoments/ArchitecturesStatement.lean`; for fixed circuits with connected windows, such as brickwork, the theorem is `relativeDesignFixedSchedule` in the same file.
 
 Relative-error weak 2-designs need O(log(n/ε)) connected blocks on every architecture (`relativeDesignFixedSchedule`; the proof is `BlockEquilibration.designCorollary`).
 
-For a connected graph G on n sites, further strong 2-design counts are in `StrongKDesign`. A sweep applies a gate to every edge of G. The boundary sum Σ_G is the sum over 1 ≤ s ≤ n/2 of 1/b_G(s), where b_G(s) is the least number of edges between a set of sites and its complement when both have at least s sites; Σ_G ≤ n/2.
+For a connected graph G on n sites, further strong 2-design counts are in the namespace `StrongKDesign`. A sweep applies a gate to every edge of G. The boundary sum Σ_G is the sum over 1 ≤ s ≤ n/2 of 1/b_G(s), where b_G(s) is the least number of edges between a set of sites and its complement when both have at least s sites; Σ_G ≤ n/2.
 
 | Circuit | Strong 2-design after | Lean (`StrongKDesign`) |
 |---|---|---|
@@ -49,7 +49,7 @@ For a connected graph G on n sites, further strong 2-design counts are in `Stron
 
 ### Random edges of a complete d-ary tree
 
-These are in a separate library, [`Designs/Trees/`](Designs/Trees/README.md). H is the height of the tree. All gates are Haar-random on independent, uniformly random edges.
+These are in a separate folder, [`Designs/Strong/Additive/SecondMoments/Trees/`](Designs/Strong/Additive/SecondMoments/Trees/README.md). H is the height of the tree. All gates are Haar-random on independent, uniformly random edges.
 
 | Degree | Strong 2-design | Lean (`StrongDesign`) |
 |---|---|---|

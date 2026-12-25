@@ -1,11 +1,11 @@
-import StrongKDesign.MiddleConstStatement
+import Designs.Constants.BasicStatement
 import Mathlib.Analysis.SpecialFunctions.Log.Base
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
 /-!
 # Explicit constants of the middle theorem on `D`-dimensional brickwork: rates and sweep counts
 
-The part of `Designs/Lift/StrongKDesign/MiddleConstStatement.lean` that the main line does not use. `Nmid` and `etaMid`
+The part of `Designs/Constants/BasicStatement.lean` that the main line does not use. `Nmid` and `etaMid`
 (in that file) are the constants of the brickwork strong `k`-design in
 `Misc/Designs/Architectures/Brickwork/BrickworkGapStatement.lean`.
 

@@ -1,8 +1,8 @@
-import Architectures.Grid.GridDProof
-import Architectures.Grid.GridDIso
-import Architectures.Grid.GridDBrickworkStatement
-import StrongDesign.ProofMeasurable
-import StrongDesign.LightconeProof
+import Designs.Strong.Additive.SecondMoments.Sweeps.Grid.MatchingIsoperimetry
+import Designs.Strong.Additive.SecondMoments.Sweeps.Grid.Isoperimetry
+import Designs.Strong.Additive.SecondMoments.Sweeps.Grid.DepthLowerStatement
+import Designs.TwoCopies.MeasurableError.Proof
+import Designs.TwoCopies.VoterReduction.LightConeProof
 import Misc.Designs.Architectures.Grid.GridDBrickworkStatement
 import Misc.Designs.StrongDesign.ProofMeasurable
 import Misc.Designs.StrongDesign.StrongAssembly
@@ -10,12 +10,13 @@ import Misc.Designs.StrongDesign.StrongAssembly
 /-!
 # Explicit depth bound for brickwork on a `D`-dimensional grid: proof (part not on the main line)
 
-Split off from `Designs/Architectures/Grid/GridDProof.lean`, which keeps what the main line uses.
+Split off from `Designs/Strong/Additive/SecondMoments/Sweeps/Grid/MatchingIsoperimetry.lean`, which keeps what the main
+line uses.
 
 ## Main results
 
 * `StrongDesign.GridD.hasWindows_gridD`: `D`-grid windows are windows (`isWindow_of_gridD`,
-  `StrongDesign/GridDAdj.lean`) with the matching bound of `fD D`.
+  `Designs/Graphs/GridDAdj.lean`) with the matching bound of `fD D`.
 * `StrongDesign.gridDBrickwork : GridDBrickwork`, `StrongDesign.gridDBrickworkMeas : GridDBrickworkMeas`: through
   `tau_le_3b` and `strongDesignTheoremMeas` with `f = fD D`.
 -/

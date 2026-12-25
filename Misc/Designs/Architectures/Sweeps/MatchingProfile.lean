@@ -1,10 +1,10 @@
 import Misc.Designs.Architectures.Sweeps.MatchingProfileStatement
-import StrongDesign.BridgeBE
-import StrongDesign.ProofMeasurable
-import StrongDesign.StrongAssembly
-import StrongKDesign.Bridge2
-import StrongKDesign.Middle.SweepMiddle
-import StrongKDesign.Operational.Strong
+import Designs.TwoCopies.VoterReduction.ConnectedBlocksBridge
+import Designs.TwoCopies.MeasurableError.Proof
+import Designs.TwoCopies.ConflictCounts.WindowTools
+import Designs.Model.TwoCopies
+import Designs.Graphs.TiledSweeps
+import Designs.Operational.Strong
 import Misc.Designs.StrongDesign.StrongAssembly
 import Misc.Designs.StrongKDesign.Middle.SweepMiddle
 import Misc.Designs.StrongKDesign.SweepStatement

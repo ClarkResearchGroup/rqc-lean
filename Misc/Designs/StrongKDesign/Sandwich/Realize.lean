@@ -1,5 +1,5 @@
 import Misc.AdaptiveTests.TesterRealize
-import StrongKDesign.LargeQAdaptive
+import Designs.Model.ChoiAdaptive
 import Misc.Designs.StrongKDesign.Sandwich.ParallelTest
 import Misc.Designs.StrongKDesign.Sandwich.Link
 
@@ -8,8 +8,8 @@ import Misc.Designs.StrongKDesign.Sandwich.Link
 
 Eisert notes (`Notes/strong_designs_lattice_rewrite.pdf`), §3.1 after (3.4) and §3.3: the operational distance of
 two strategies is a supremum over testers `0 ⪯ T ⪯ N_r` (`IsTester r T`), while the audit surface `WordErrLe`
-(`StrongKDesign/Defs.lean`) quantifies over adaptive experiments `KComb`. Here every tester on the physical wires of
-a word `w` (`Fin r → Reg × Reg`, `(output, input)` per round) is realized by a `KComb` with memory
+(`Designs/Model/ErrorStatement.lean`) quantifies over adaptive experiments `KComb`. Here every tester on the physical
+wires of a word `w` (`Fin r → Reg × Reg`, `(output, input)` per round) is realized by a `KComb` with memory
 `RealMem (Reg n q) (r + 1)` (a type in `Type`), two Kraus operators per channel and two outcomes: for every matrix
 `U`, the probability of the outcome `true` is `Tr(T J_w(U))` with `J_w(U) = wordLink w U` (Eisert (3.2)).
 Consequently `WordErrLe μ w ε` bounds the acceptance bias of every tester (`abs_sub_le_of_wordErrLe`), which is the

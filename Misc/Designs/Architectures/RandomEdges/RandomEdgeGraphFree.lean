@@ -4,9 +4,12 @@ import Misc.Designs.StrongKDesign.Middle.PathGapPos
 /-!
 # Strong `k`-designs from random edges of any connected graph: the Statement-file theorems
 
-Proofs of the three propositions of `StrongKDesign/RandomEdgeGraphStatement.lean`. They are the results of
-`StrongKDesign/RandomEdgeExp/AnyGraph.lean` at the lower bound `Δ = pathGap q k` on the path gap, which is
-admissible by `pathGapGe_pathGap` (`StrongKDesign/Middle/PathGapSanity.lean`) and positive by `pathGap_pos`.
+Proofs of the three propositions of `Misc/Designs/Architectures/RandomEdges/RandomEdgeGraphStatement.lean`. They are the
+results of
+`Misc/Designs/Architectures/RandomEdges/RandomEdgeExp/AnyGraph.lean` at the lower bound `Δ = pathGap q k` on the path
+gap, which is
+admissible by `pathGapGe_pathGap` (`Designs/KCopies/Step2GatesToRegion/PathGapBasic.lean`) and positive by
+`pathGap_pos`.
 
 ## Main results
 

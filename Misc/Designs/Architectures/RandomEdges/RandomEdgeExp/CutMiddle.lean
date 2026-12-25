@@ -1,7 +1,7 @@
 import Misc.Designs.Architectures.RandomEdges.RandomEdgeCutStatement
 import Misc.Designs.Architectures.RandomEdges.RandomEdgeExp.CutQSectorW
 import Misc.Designs.Architectures.RandomEdges.RandomEdgeExp.SingleMiddle
-import StrongKDesign.RandomEdge.MatchedLog.CutOrdinary
+import Designs.Strong.Additive.HigherMoments.RandomEdges.Step3RegionsToAll.Ordinary
 import Misc.Designs.StrongKDesign.RandomEdge.Exp.SandwichW
 import Misc.Designs.StrongKDesign.LadderStatement
 import Misc.Designs.StrongKDesign.LadderLemmas

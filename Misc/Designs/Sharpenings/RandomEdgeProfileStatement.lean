@@ -1,4 +1,4 @@
-import StrongDesign.RandomEdge.StrongStatement
+import Designs.Model.TwoQueries.SameTypeTimeStatement
 
 /-!
 # Statement: strong 2-designs from i.i.d. edges, in terms of the edge-isoperimetric profile

@@ -4,7 +4,7 @@ import Mathlib
 # The B and B' cusp symbols at `y = 0` (note §6.1, Props. 6.4, 6.5): statements
 
 Note: `NewEigenvalues/note/main.tex`, Props. 6.4 and 6.5 (layer A). This file imports only Mathlib
-and is the audit surface. Proofs are in `NewEigenvalues/Symbols/Proof.lean`.
+and is the audit surface. Proofs are in `Misc/NewEigenvalues/Symbols/Proof.lean`.
 
 ## Main definitions
 

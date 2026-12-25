@@ -4,7 +4,7 @@ import Misc.BrauerLevels.SmallQ.Strata
 /-!
 # Proposition nogo: no adapted basis beyond Möbius (note §5, L323–340)
 
-Proofs for `BrauerLevels/SmallQ/Statement.lean`; line numbers refer to `BrauerLevels/note/main.tex`.
+Proofs for `Misc/BrauerLevels/SmallQ/Statement.lean`; line numbers refer to `BrauerLevels/note/main.tex`.
 Hypothesis (H) (L325) enters as the explicit hypothesis `HypH q hq t`.
 
 Main results:

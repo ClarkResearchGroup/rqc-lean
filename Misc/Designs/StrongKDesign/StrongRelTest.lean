@@ -1,7 +1,7 @@
 import Misc.Designs.StrongKDesign.StrongRelLowerStatement
-import StrongKDesign.Matching.Edge
-import StrongKDesign.Mono
-import StrongKDesign.StrongRelAdaptive
+import Designs.Strong.Additive.HigherMoments.Matchings.OneLayer
+import Designs.Model.Compose
+import Designs.Strong.Relative.Adaptive
 
 /-!
 # Strong relative error bounds averages of squares of linear functions of the representation

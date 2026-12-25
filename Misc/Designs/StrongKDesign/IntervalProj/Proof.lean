@@ -1,14 +1,14 @@
-import StrongKDesign.IntervalProj.Proof
-import StrongKDesign.Operational.Relative
-import StrongKDesign.RelDesign.ErrorForms
+import Designs.Weak.Relative.HigherMoments.Sweeps.Proof
+import Designs.Operational.Relative
+import Designs.Operational.RelativeForms
 import Misc.Designs.StrongKDesign.IntervalProj.Statement
 
 /-!
 # Weak `k`-designs in relative error from a fixed sweep, constant depending on `k`
 
 * `intervalProj_weakRelLe_iff_sector`, `intervalProj_weakRelLe_iff_weakRelLe`: `IntervalProj.WeakRelLe` is the general
-  weak relative error of `StrongKDesign/RelErrorStatement.lean`.
-* `weakRelSweepGap : WeakRelSweepGap`, from `weakRelSweep` (`StrongKDesign/IntervalProj/Proof.lean`).
+  weak relative error of `Designs/Model/RelativeErrorStatement.lean`.
+* `weakRelSweepGap : WeakRelSweepGap`, from `weakRelSweep` (`Designs/Weak/Relative/HigherMoments/Sweeps/Proof.lean`).
 -/
 
 open Matrix

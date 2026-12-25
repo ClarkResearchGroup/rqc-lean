@@ -3,8 +3,8 @@ import Noisy.TheoremA.Statement
 import Mathlib.Tactic.Module
 import RqcLean.Channel.Kraus
 import RqcLean.Matrix.Basic
-import RqcLean.Matrix.Frame
-import RqcLean.Matrix.TracePower
+import RqcLean.Matrix.Eigenvalues.Diagonalization
+import RqcLean.Matrix.Eigenvalues.TracePower
 import Noisy.TheoremA.Tools.PolyMat
 import Noisy.TheoremA.Tools.NoiseBounds
 

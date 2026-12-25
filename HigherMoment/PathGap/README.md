@@ -194,6 +194,6 @@ The linear algebra that does not refer to the path (chains of projections, group
 two overlapping tensor factors, the Casimir bound on traceless operators, invariant sesquilinear forms) is in the core
 library `RqcLean`.
 
-Build with `lake build PathGap`. In this repository `Designs/Lift/StrongKDesign/Middle/PathGapValue.lean` uses
+Build with `lake build PathGap`. In this repository `Designs/KCopies/Step2GatesToRegion/PathGapValue.lean` uses
 `chainTheorem` with `threeSiteTheorem` and `threeSiteBound_two`, and `Qubit.qubitGapTheorem`, to prove the lower bound
 `(q − 1)²/(q² + 1)` on the path gap (`pathGapGe_value`) that the design theorems use.

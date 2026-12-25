@@ -1,6 +1,6 @@
 import ExactEntropy.Walk.Moments
 import RqcLean.Spectral.PowerSums
-import RqcLean.Matrix.Cholesky
+import RqcLean.Matrix.Pivots.Cholesky
 import RqcLean.Spectral.Psi
 
 /-!

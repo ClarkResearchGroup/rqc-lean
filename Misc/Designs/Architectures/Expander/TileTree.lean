@@ -1,6 +1,6 @@
 import Misc.Designs.Architectures.Expander.BlockSweep
-import Architectures.Expander.Quotient
-import Architectures.Expander.Tiles
+import Designs.Graphs.TileQuotient
+import Designs.Graphs.ConnectedTiles
 import Misc.Designs.Architectures.Expander.ExpanderLogStatement
 import Misc.Designs.Architectures.Expander.Quotient
 import Misc.Designs.Architectures.Expander.WinStatement

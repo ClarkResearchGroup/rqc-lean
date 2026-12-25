@@ -1,6 +1,6 @@
 import EntropyRates.Coefficient.HaarMoments3
 import ExactEntropy.OneStep.Pivots
-import RqcLean.Matrix.Pivot
+import RqcLean.Matrix.Pivots.SchurPivot
 import RqcLean.Spectral.PowerSums
 import RqcLean.Haar.DiagMoments
 import RqcLean.Haar.Twirl3

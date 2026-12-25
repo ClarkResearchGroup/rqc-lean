@@ -5,8 +5,9 @@ import Misc.Designs.Architectures.Expander.ExpanderSingleLogStatement
 # Strong `k`-designs from a repeated sweep of a bounded-degree expander: statement
 
 This file imports only Mathlib (through the Statement files of `Architectures/Expander/`). The proof is in
-`Misc/Designs/Architectures/Expander/ExpanderSweepFree.lean`. `SweepExpanderK` (`Architectures/Sweeps/SweepRowsStatement.lean`)
-is asymptotically better: `C log n` repetitions at every `n ≥ 2`, for every order of the gates in the sweep.
+`Misc/Designs/Architectures/Expander/ExpanderSweepFree.lean`. `SweepExpanderK`
+(`Misc/Designs/Architectures/Sweeps/SweepRowsStatement.lean`) is asymptotically better: `C log n` repetitions at every
+`n ≥ 2`, for every order of the gates in the sweep.
 
 A graph `G` of maximum degree `≤ D` has one fixed sweep of at most `2D − 1` matching layers (a layer is a list of edges
 of `G`, no two sharing a site). Repeating it `R ≥ sleRmid` times is a strong `k`-design, for every `q`, `k` and `ε`; the

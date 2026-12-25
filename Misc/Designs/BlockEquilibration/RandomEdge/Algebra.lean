@@ -1,4 +1,4 @@
-import BlockEquilibration.RandomEdge.Algebra
+import Designs.Weak.Relative.SecondMoments.SignChain.Algebra
 import Misc.Designs.BlockEquilibration.RandomEdgeStatement
 
 /-!

@@ -1,10 +1,10 @@
 import ExactEntropy.ThetaFree.StepVar
 import RqcLean.Spectral.Master
-import RqcLean.Matrix.SpecSum
+import RqcLean.Matrix.Eigenvalues.SpectralSum
 import RqcLean.Probability.Minkowski
-import RqcLean.Matrix.Frobenius
-import RqcLean.Matrix.Klein
-import RqcLean.Matrix.Loewner
+import RqcLean.Matrix.HilbertSchmidt.Norm
+import RqcLean.Entropy.Klein
+import RqcLean.Matrix.Positive.Loewner
 import RqcLean.Spectral.PowerSums
 
 /-!
@@ -21,8 +21,10 @@ import RqcLean.Spectral.PowerSums
 * `assembly_scalar'`: the scalar corollary for the `Λ'` produced here (constant `3`).
 
 The moment inputs at time `t'` (`dint_Gm_le_23`, `int_dqf_le`, which need the degree-2 and -3 moment formulas of
-`Variance/Moments.lean`) and the main theorem `var_S_thetaFree` (`Var S_t ≤ finalBound d Ḡ_d τ ε`) are in
-`ThetaFree/VarianceBound.lean`; the rest of this file is used by `LogFree/*` and does not depend on the rate notes.
+`Misc/ExactEntropy/Variance/Moments.lean`) and the main theorem `var_S_thetaFree` (`Var S_t ≤ finalBound d Ḡ_d τ ε`) are
+in
+`Misc/ExactEntropy/ThetaFree/VarianceBound.lean`; the rest of this file is used by `LogFree/*` and does not depend on
+the rate notes.
 
 **Deviation from `route2_alt.tex`.**  The pointwise bound available in `Increment.D_hs_le` has
 `(1-ε)⁻²` in front of every term (the note has `c_ε/(1-ε)` and `(1-ε)⁻¹` on two of them), so the

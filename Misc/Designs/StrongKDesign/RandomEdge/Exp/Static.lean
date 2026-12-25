@@ -1,11 +1,11 @@
 import Misc.Designs.StrongKDesign.RandomEdge.ExpanderStatement
-import StrongKDesign.Graph.Cells.GraphWindow
+import Designs.Graphs.GraphWindow
 import Misc.Designs.StrongKDesign.Graph.Cells.TheoremM
-import StrongKDesign.RandomEdge.Exp.Graph
+import Designs.Graphs.EdgeWeight
 import Misc.Designs.StrongKDesign.Graph.Cells.BlocksToGates
 import Misc.Designs.StrongKDesign.Graph.ExpanderSingleLogConst
 import Misc.Designs.StrongKDesign.Graph.ExpanderSingleLogStatement
-import StrongKDesign.RandomEdge.Assembly
+import Designs.Strong.Additive.HigherMoments.RandomEdges.Law.EdgeSums
 
 /-!
 # Static inequalities for random edges of a graph

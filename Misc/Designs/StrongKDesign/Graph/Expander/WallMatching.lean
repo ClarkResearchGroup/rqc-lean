@@ -1,4 +1,4 @@
-import StrongKDesign.Hyp
+import Designs.Model.MiddleStatement
 
 /-!
 # Wall cost from a crossing matching

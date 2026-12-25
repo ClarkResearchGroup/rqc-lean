@@ -3,7 +3,7 @@ import Misc.Designs.StrongDesign.Theorem4Ign
 /-!
 # Theorem 4: the constants
 
-The constants of `StrongDesign/note/depth_proofs.md`, Section 5, with all rational algebra in `q²` and `Δ`:
+The constants of `Designs/TwoCopies/note/depth_proofs.md`, Section 5, with all rational algebra in `q²` and `Δ`:
 `lam4 = (Δ - 1 + q²)/2`, `mu`, `gam`, `kap`, `rho`, `ddf j = Δ mu^j / (lam - Δ + 1)` (written as `(1 - mu)⁻¹ (Δ/lam) mu^j`),
 the ignition probability `piN`, the contraction rate `cc`, and the sequence `theta` with `π θ_{r+1} = c + θ_r`
 and `θ_r ≤ 1/2` for `r ≤ j₁`.

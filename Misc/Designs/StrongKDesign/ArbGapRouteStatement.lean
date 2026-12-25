@@ -1,5 +1,5 @@
 import Misc.Designs.StrongKDesign.ArbGapStatement
-import StrongKDesign.MiddleArbRouteStatement
+import Designs.Constants.RoutedSweepStatement
 import Misc.Designs.StrongKDesign.MiddleArbRouteStatement
 import Misc.Designs.StrongKDesign.Rows.Statement
 import Misc.Designs.StrongKDesign.LadderStatement
@@ -7,17 +7,17 @@ import Misc.Designs.StrongKDesign.LadderStatement
 /-!
 # Strong `k`-designs on arbitrary architectures in terms of the path gap, routed middle count: statements
 
-This file imports only Mathlib (through the Statement files `StrongKDesign/ArbGapStatement.lean`,
-`StrongKDesign/MiddleArbRouteStatement.lean` and those they import). The proofs are in
-`StrongKDesign/ArbGapRouteFree.lean`.
+This file imports only Mathlib (through the Statement files `Misc/Designs/StrongKDesign/ArbGapStatement.lean`,
+`Designs/Constants/RoutedSweepStatement.lean` and those they import). The proofs are in
+`Misc/Designs/StrongKDesign/ArbGapRouteFree.lean`.
 
-The statements are those of `StrongKDesign/ArbGapStatement.lean` with the middle count
-`NarbR n q k g (pathGap q k) θ` (`StrongKDesign/MiddleArbRouteStatement.lean`) in place of `Narb`: the comparison of
+The statements are those of `Misc/Designs/StrongKDesign/ArbGapStatement.lean` with the middle count
+`NarbR n q k g (pathGap q k) θ` (`Designs/Constants/RoutedSweepStatement.lean`) in place of `Narb`: the comparison of
 a virtual pair with the gates of its tree path is routed with swap gates instead of using the path gap, so the factor
 `arbK4 ≈ 16 k log q/Δ` of `Narb` becomes `33`. `NarbR ≤ Narb` for `k ≥ 3` (`NarbR_pathGap_le_Narb`,
-`StrongKDesign/MiddleArbRoute.lean`), so each statement here implies the corresponding one there. All other
-conventions (`κ = 136`, `θ = kTheta 136 ε k`, `etaArb`, the half norm) are the same; no path-gap hypothesis is
-needed (`pathGap_pos`).
+`Designs/Strong/Additive/HigherMoments/Criteria/RouteConstants.lean`), so each statement here implies the corresponding
+one there. All other conventions (`κ = 136`, `θ = kTheta 136 ε k`, `etaArb`, the half norm) are the same; no path-gap
+hypothesis is needed (`pathGap_pos`).
 
 ## Scaling
 

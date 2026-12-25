@@ -3,7 +3,7 @@ import Misc.Designs.StrongDesign.Theorem4Acct
 /-!
 # Theorem 4: ignition (Lemma 5.6)
 
-Lemma 5.6 of `StrongDesign/note/depth_proofs.md`, Section 5: if the ball `B(o, r)` is inside `V` and `B` is a
+Lemma 5.6 of `Designs/TwoCopies/note/depth_proofs.md`, Section 5: if the ball `B(o, r)` is inside `V` and `B` is a
 `G`-window, then with probability `≥ p^{N₁}` the ball `B(o, r + 1)` is inside the final set, where `N₁` bounds the
 number of gates touching `B(o, r + 1)`; `N₁` depends only on `(Δ, mult, r)`.
 

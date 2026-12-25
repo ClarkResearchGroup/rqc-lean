@@ -1,5 +1,5 @@
-import StrongKDesign.RandomEdge.Exp.Base
-import StrongKDesign.RandomEdge.Exp.SchedW
+import Designs.Strong.Additive.HigherMoments.RandomEdges.Law.PathConstants
+import Designs.Model.RandomEdgeSchedule
 import Misc.Designs.StrongKDesign.RandomEdge.Exp.SchedW
 import Misc.Designs.StrongKDesign.Sandwich.Assembly2
 import Misc.Designs.StrongKDesign.Sandwich.OuterAvg

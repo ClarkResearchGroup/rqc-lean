@@ -1,7 +1,7 @@
 import Misc.Designs.StrongKDesign.RandomEdge.Annealed.Chan
 import Misc.Designs.StrongKDesign.Sandwich.Assembly3
-import StrongKDesign.ArbProof
-import StrongKDesign.RandomEdge.Annealed.Chan
+import Designs.Model.Windows
+import Designs.Model.RandomEdgeUniform
 import Misc.Designs.StrongKDesign.Recursion
 import Misc.Designs.StrongKDesign.LadderStatement
 import Misc.Designs.StrongKDesign.LadderLemmas
@@ -9,9 +9,9 @@ import Misc.Designs.StrongKDesign.LadderLemmas
 /-!
 # The interval layout for i.i.d. uniformly random gates
 
-The analogue of `StrongKDesign/Interval.lean` (and of `interval_ladder_noOS`, `NoOS.lean`) for the circuit of `T`
-i.i.d. uniformly random gates, whose law is `iidLaw n q T`. A block of `ℓ` i.i.d. gates has law `iidLaw n q ℓ`, the
-concatenation of blocks of lengths `ℓ₁, ℓ₂` is the block of length `ℓ₁ + ℓ₂`, and the law is its own inverse. So the
+The analogue of `Misc/Designs/StrongKDesign/Interval.lean` (and of `interval_ladder_noOS`, `NoOS.lean`) for the circuit
+of `T` i.i.d. uniformly random gates, whose law is `iidLaw n q T`. A block of `ℓ` i.i.d. gates has law `iidLaw n q ℓ`,
+the concatenation of blocks of lengths `ℓ₁, ℓ₂` is the block of length `ℓ₁ + ℓ₂`, and the law is its own inverse. So the
 layout is described by block lengths alone: the blocks `L₀ M₁ L₂ … L_{2k−4}` have lengths `ℓ 0, ℓ 1, …`, and a run of
 `j` consecutive blocks from block `i` has `runLen ℓ i j = Σ_{t < j} ℓ (i + t)` gates. The step from level `r − 1` to
 `r` is the hypothesis `hlev : IidLevel n q` (`Annealed/Chan.lean`), the i.i.d. form of `sErrLe_level`.

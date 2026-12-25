@@ -1,4 +1,4 @@
-import StrongDesign.Theorem3bRun
+import Designs.TwoCopies.ConflictCounts.MatchingConflicts
 import Misc.Designs.StrongDesign.Coins
 import Misc.Designs.StrongDesign.DepthStatement
 import Misc.Designs.StrongDesign.Theorem3a
@@ -7,8 +7,8 @@ import Misc.Designs.StrongDesign.Theorem3bRun
 /-!
 # Tail bounds for the conflict walk (Step 1 of note §4)
 
-Note `StrongDesign/note/depth_proofs.md`, Section 4. The coins `ξ` are independent with `Pr[ξ_i = 1] = p`; the event
-`Good θ b M ξ` says that every partial sum `Sum(m', m) = x_{m'} + ⋯ + x_{m−1}` with `m' ≤ m ≤ M` is at least
+Note `Designs/TwoCopies/note/depth_proofs.md`, Section 4. The coins `ξ` are independent with `Pr[ξ_i = 1] = p`; the
+event `Good θ b M ξ` says that every partial sum `Sum(m', m) = x_{m'} + ⋯ + x_{m−1}` with `m' ≤ m ≤ M` is at least
 `θ (m − m') − b`. Its complement is bounded by the union bound and the exponential Markov inequality
 `1[Sum < c] ≤ exp(λ (c − Sum))`.
 

@@ -1,6 +1,6 @@
 import Misc.Designs.Architectures.Expander.RandomEdgeExpanderStatement
 import Misc.Designs.Architectures.RandomEdges.RandomEdgeExp.ArbMiddle
-import StrongKDesign.RandomEdge.Cuts
+import Designs.Strong.Additive.HigherMoments.RandomEdges.Law.MinCutLaw
 import Misc.Designs.StrongKDesign.RandomEdge.Exp.IntervalW
 import Misc.Designs.StrongKDesign.RandomEdge.Exp.SandwichW
 import Misc.Designs.StrongKDesign.LadderStatement
@@ -14,8 +14,8 @@ the law of `T` gates is `iidLawW n q (reW G) T`. With `θ = kTheta 136 ε k` the
 of `TL = reT2 … ε_L` gates (strong 2-designs with error `ε_L`, `k2_iidLawW_reW`) and `k − 2` blocks of `TM` gates
 (the middle theorem, whose `(1,1)` seed condition is the second half of `k2_iidLawW_reW`), and
 `sErrLe_iidLawW_of_blocks` with the sandwich step `iidLevelW` combines them, as in `allToAllKDesignAnnealed`
-(`Annealed/Assembly.lean`). The seed accuracy `ε_L` is the minimum of the 2-design target `kEpsTwo 136 ε k` and
-the accuracy the middle theorem needs.
+(`Misc/Designs/Architectures/AllToAll/Annealed/Assembly.lean`). The seed accuracy `ε_L` is the minimum of the 2-design
+target `kEpsTwo 136 ε k` and the accuracy the middle theorem needs.
 
 ## Main results
 

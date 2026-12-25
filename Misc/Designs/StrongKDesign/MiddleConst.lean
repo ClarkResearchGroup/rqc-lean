@@ -1,12 +1,12 @@
-import StrongKDesign.MiddleConst
+import Designs.Constants.Basic
 import Mathlib.Analysis.Complex.ExponentialBounds
-import StrongKDesign.MiddleConstStatement
+import Designs.Constants.BasicStatement
 import Misc.Designs.StrongKDesign.MiddleConstStatement
 
 /-!
 # Explicit constants of the middle theorem on `D`-dimensional brickwork: rates and sweep counts
 
-The part of `Designs/Lift/StrongKDesign/MiddleConst.lean` that the main line does not use. The definitions are in
+The part of `Designs/Constants/Basic.lean` that the main line does not use. The definitions are in
 `Misc/Designs/StrongKDesign/MiddleConstStatement.lean`.
 
 The rate `midA = 2 midA0` is what the additive gluing route of `Notes/plans/ROADMAP_no_hypotheses.md` (§1(b)) needs in

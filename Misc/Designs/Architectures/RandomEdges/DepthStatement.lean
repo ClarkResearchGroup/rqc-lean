@@ -1,14 +1,15 @@
-import Architectures.RandomEdges.DepthStatement
-import StrongDesign.ExpanderDefs
-import StrongKDesign.RandomEdge.ExpanderStatement
-import StrongKDesign.RandomEdge.MatchedLog.ConstStatement
-import StrongKDesign.RandomEdge.WeakStatement
+import Designs.Strong.Additive.HigherMoments.RandomEdges.GateCountDefsStatement
+import Designs.Graphs.ExpansionStatement
+import Designs.Model.GraphWeightStatement
+import Designs.Strong.Additive.HigherMoments.RandomEdges.Law.ConstantsStatement
+import Designs.Model.RandomEdgeStatement
 import Misc.Designs.StrongKDesign.RandomEdge.MatchedLog.ConstStatement
 
 /-!
 # Strong `k`-designs from random edges of a graph: gate counts, statements: superseded part
 
-The part of `Designs/Architectures/RandomEdges/DepthStatement.lean` that the main line does not use.
+The part of `Designs/Strong/Additive/HigherMoments/RandomEdges/GateCountDefsStatement.lean` that the main line does not
+use.
 
 ## Main declarations
 

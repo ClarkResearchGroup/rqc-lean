@@ -1,7 +1,7 @@
 import Misc.Designs.StrongKDesign.Rows.Statement
-import StrongKDesign.Rows.Path
+import Designs.Graphs.Staircase
 import Misc.Designs.StrongKDesign.Graph.Rows.Expander
-import StrongKDesign.Brickwork.Rows.Brick
+import Designs.Graphs.Brickwork
 import Misc.Designs.StrongKDesign.LadderLemmas
 import Misc.Designs.StrongKDesign.LadderStatement
 import Misc.Designs.StrongKDesign.NoOS
@@ -10,10 +10,11 @@ import Misc.Designs.StrongKDesign.Rows.Path
 /-!
 # Strong `k`-designs: the rows of TEX Corollary 10 (superseded)
 
-Proofs of the statements of `Misc/Designs/StrongKDesign/Rows/Statement.lean` from `arbWindowsK` (`StrongKDesign/NoOS.lean`)
-and the main-line `k = 2` inputs and window lemmas: `k2Windows_path`, `stair_isGSweep`, `hasWindowsL_replicate`
-(`StrongKDesign/Rows/Path.lean`), `k2Windows_expander` (`StrongKDesign/Rows/Expander.lean`) and
-`hasWindows_brickwork_gSweep` (`StrongKDesign/Rows/Brick.lean`).
+Proofs of the statements of `Misc/Designs/StrongKDesign/Rows/Statement.lean` from `arbWindowsK`
+(`Misc/Designs/StrongKDesign/NoOS.lean`) and the main-line `k = 2` inputs and window lemmas: `k2Windows_path`,
+`stair_isGSweep`, `hasWindowsL_replicate`
+(`Designs/Graphs/Staircase.lean`), `k2Windows_expander` (`Misc/Designs/StrongKDesign/Graph/Rows/Expander.lean`) and
+`hasWindows_brickwork_gSweep` (`Designs/Graphs/Brickwork.lean`).
 
 ## Main results
 

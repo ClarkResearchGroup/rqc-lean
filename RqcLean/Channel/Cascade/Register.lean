@@ -2,8 +2,8 @@ import Mathlib.Analysis.CStarAlgebra.Matrix
 import Mathlib.Data.Matrix.ColumnRowPartitioned
 import Mathlib.Topology.Sion
 import RqcLean.Channel.Cascade.Equivariant
-import RqcLean.Matrix.PowersStormer
-import RqcLean.Matrix.Factorization
+import RqcLean.Matrix.Functions.PowersStormer
+import RqcLean.Matrix.Positive.Factorization
 
 /-!
 # Two-factor cascades: one register for the real and the ideal factor

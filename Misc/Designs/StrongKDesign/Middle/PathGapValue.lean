@@ -6,7 +6,7 @@ import PathGap.Qubit.Full
 # The value of `pathGap q k`
 
 The library `PathGap` (`HigherMoment/PathGap/`) computes the gap of the path Hamiltonian for every local dimension
-`q ≥ 2`. Its definitions agree with those of `StrongKDesign/Middle/PathGap.lean`, so its value is the value of
+`q ≥ 2`. Its definitions agree with those of `Designs/Model/PathGapStatement.lean`, so its value is the value of
 `StrongKDesign.pathGap`.
 
 ## Main results
@@ -14,7 +14,8 @@ The library `PathGap` (`HigherMoment/PathGap/`) computes the gap of the path Ham
 * `pathGap_eq_pathGap`: `StrongKDesign.pathGap q k = PathGap.pathGap q k`;
 * **`pathGap_eq`**: `pathGap q k = (q − 1)² / (q² + 1)` for `q ≥ 2` and `k ≥ 2`; it does not depend on `k`.
 
-The main line uses the inequality `pathGapGe_value` (`StrongKDesign/Middle/PathGapValue.lean`), which holds for every `k`.
+The main line uses the inequality `pathGapGe_value` (`Designs/KCopies/Step2GatesToRegion/PathGapValue.lean`), which
+holds for every `k`.
 -/
 
 noncomputable section

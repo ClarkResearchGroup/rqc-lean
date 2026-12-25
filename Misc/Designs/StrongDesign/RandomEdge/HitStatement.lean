@@ -1,4 +1,4 @@
-import StrongDesign.RandomEdge.StrongStatement
+import Designs.Model.TwoQueries.SameTypeTimeStatement
 
 /-!
 # Statement: strong 2-designs from i.i.d. edges via a hitting time

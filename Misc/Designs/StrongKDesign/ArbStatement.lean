@@ -1,11 +1,11 @@
-import StrongKDesign.ArbStatement
-import StrongKDesign.Hyp
+import Designs.Model.WindowsStatement
+import Designs.Model.MiddleStatement
 import Misc.Designs.StrongKDesign.LadderStatement
 
 /-!
 # Strong `k`-designs on arbitrary architectures: statements of TEX Theorem 9
 
-The part of `Designs/Lift/StrongKDesign/ArbStatement.lean` that the main line does not use.
+The part of `Designs/Model/WindowsStatement.lean` that the main line does not use.
 
 Notes: `Notes/02_12_strong_designs_brickwork_arbitrary.tex` (TEX), Theorem 9, in the interval layout of plan
 `Notes/plans/ANALYSIS.md` §2.1 (E1) and §4(b). The proofs are in `Misc/Designs/StrongKDesign/ArbProof.lean` and
@@ -14,8 +14,8 @@ Notes: `Notes/02_12_strong_designs_brickwork_arbitrary.tex` (TEX), Theorem 9, in
 The circuit is cut into the interval layout `L₀ M₁ L₂ … L_{2k−4}` in firing order (`Misc/Designs/StrongKDesign/Interval.lean`):
 `k − 1` blocks `L` and `k − 2` blocks `M`. TEX Theorem 9 uses `2k − 3` lightcone-sized blocks; the interval layout
 needs only the `k − 1` blocks `L` to be strong 2-designs, and each block `M` is a stack of `g`-sweeps
-(`IsGSweep`, `StrongKDesign/Hyp.lean`: a connected gate list in which each gate meets at most `g` earlier and `g`
-later gates).
+(`IsGSweep`, `Designs/Model/MiddleStatement.lean`: a connected gate list in which each gate meets at most `g` earlier
+and `g` later gates).
 
 ## Constants
 

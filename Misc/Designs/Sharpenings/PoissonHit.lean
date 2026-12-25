@@ -1,4 +1,4 @@
-import Trees.Local.Poisson
+import Designs.Strong.Additive.SecondMoments.Trees.Local.Poisson
 import Misc.Designs.StrongDesign.RandomEdge.Hit
 import Misc.Designs.StrongDesign.RandomEdge.Restart
 
@@ -8,7 +8,8 @@ import Misc.Designs.StrongDesign.RandomEdge.Restart
 If from every site every other site is active at the Poisson time `Λ` with probability at least `c`, then the
 contraction of `Misc/Designs/StrongDesign/RandomEdge/Hit.lean` holds for this average, and absorption is monotone in the
 number of gates: `annAdvantage_le_of_poisson_hit`. The main line passes to a fixed number of gates and applies the
-influence criterion instead (`StrongDesign/Core/RandomEdgeHit.lean`); the constants here are better.
+influence criterion instead (`Designs/Strong/Additive/SecondMoments/RandomEdges/HittingBound.lean`); the constants here
+are better.
 -/
 
 open Finset

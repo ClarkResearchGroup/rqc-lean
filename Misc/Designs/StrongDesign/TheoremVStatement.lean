@@ -1,10 +1,10 @@
-import StrongDesign.TheoremVStatement
-import StrongDesign.WallStatement
+import Designs.TwoCopies.WeightFunction.WeightRandomBlocksStatement
+import Designs.TwoCopies.ConflictCounts.WallCostStatement
 
 /-!
 # Theorem V: blocks in general: statements (part not on the main line)
 
-Split off from `Designs/K2/StrongDesign/TheoremVStatement.lean`, which keeps what the main line uses.
+Split off from `Designs/TwoCopies/WeightFunction/WeightRandomBlocksStatement.lean`, which keeps what the main line uses.
 
 ## Main results
 

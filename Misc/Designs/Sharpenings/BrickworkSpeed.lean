@@ -1,8 +1,8 @@
 import Misc.Designs.Sharpenings.BrickworkSpeedStatement
-import StrongDesign.Brickwork.GridDBrick
-import StrongDesign.Core.CutBoundary
-import StrongDesign.Core.Proof
-import StrongDesign.Core.SameKernel
+import Designs.Graphs.GridDBrick
+import Designs.Strong.Additive.SecondMoments.RandomEdges.CutBoundary
+import Designs.TwoCopies.Criteria.CriteriaProof
+import Designs.TwoCopies.Criteria.SameKernel
 
 /-!
 # One-dimensional brickwork at the speed of the walls

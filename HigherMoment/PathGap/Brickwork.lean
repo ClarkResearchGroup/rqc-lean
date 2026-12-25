@@ -1,7 +1,7 @@
 import PathGap.Layer
 import PathGap.Main
-import RqcLean.Matrix.LayerGap
-import RqcLean.Matrix.PathFamilies
+import RqcLean.Matrix.Projections.TwoLayers
+import RqcLean.Matrix.Projections.EvenOddChain
 
 /-!
 # The norm of the brickwork layer operator

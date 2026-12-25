@@ -9,7 +9,7 @@ The exponent `n` of a Mellin-type moment `n ↦ E[F · gⁿ]` is differentiated 
 dominated differentiation (`hasDerivAt_integral_of_dominated_loc_of_deriv_le`).  The domination is automatic
 as soon as `log g` is bounded, which is the case for a positive continuous `g` on a compact space and for
 values in a window `[a, b]` with `0 < a`.  (The version for spectral sums `n ↦ E[F · tr Mⁿ]` is
-`Rqc.hasDerivAt_integral_mul_specSum_rpow` in `RqcLean.Matrix.SpecSumDeriv`.)
+`Rqc.hasDerivAt_integral_mul_specSum_rpow` in `RqcLean.Matrix.Eigenvalues.SpectralSumDeriv`.)
 
 Main results:
 * `Rqc.exists_bound_rpow_log`: if `|log y| ≤ L` then `|y^x|` and `|y^x log y|` are bounded by one constant `K`,

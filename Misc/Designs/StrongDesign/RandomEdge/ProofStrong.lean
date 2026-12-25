@@ -1,8 +1,8 @@
-import StrongDesign.RandomEdge.ProofStrong
+import Designs.TwoCopies.WeightFunction.CutConstants
 import Misc.Designs.BlockEquilibration.RandomEdge.Depth
 import Misc.Designs.StrongDesign.RandomEdge.Same
-import StrongDesign.RandomEdge.StrongStatement
-import StrongDesign.RandomEdge.TheoremU
+import Designs.Model.TwoQueries.SameTypeTimeStatement
+import Designs.TwoCopies.WeightFunction.WeightRandomEdges
 import Misc.Designs.StrongDesign.RandomEdge.Proof
 import Misc.Designs.StrongDesign.RandomEdge.Statement
 import Misc.Designs.StrongDesign.RandomEdge.StrongStatement
@@ -11,7 +11,7 @@ import Misc.Designs.StrongDesign.RandomEdge.TheoremU
 /-!
 # Strong 2-designs from gates on independently sampled edges: proof (part not on the main line)
 
-Split off from `Designs/K2/StrongDesign/RandomEdge/ProofStrong.lean`, which keeps what the main line uses.
+Split off from `Designs/TwoCopies/WeightFunction/CutConstants.lean`, which keeps what the main line uses.
 
 Proves `strongDesignRandomEdge : StrongDesignRandomEdge` (`RandomStrongStatement.lean`).
 

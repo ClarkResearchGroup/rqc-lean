@@ -1,7 +1,7 @@
 import Misc.RqcLean.Entropy.PatternCE
 import Misc.RqcLean.Entropy.TwoPoint
 import Misc.Designs.StrongKDesign.Graph.Cells.Defs
-import StrongKDesign.Graph.Cells.CellTwirl
+import Designs.KCopies.Pairs.IndependentPairs
 import Misc.Designs.StrongKDesign.Graph.Cells.CellTwirl
 import Misc.Designs.StrongKDesign.Witness.K1
 

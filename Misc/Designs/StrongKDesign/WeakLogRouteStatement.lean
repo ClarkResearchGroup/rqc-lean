@@ -1,18 +1,20 @@
-import StrongKDesign.WeakStatement
-import StrongKDesign.RandomEdge.WeakStatement
+import Designs.Model.WeakStatement
+import Designs.Model.RandomEdgeStatement
 import Misc.Designs.StrongKDesign.Middle.PathGap
 
 /-!
 # Weak additive-error `k`-designs from `g`-sweeps in depth `O(log(n/ε))`, routed comparison: statement
 
-This file imports only Mathlib (through `StrongKDesign/WeakStatement.lean`,
-`StrongKDesign/RandomEdge/WeakStatement.lean` and the Statement files they import). The proof is in `Misc/Designs/StrongKDesign/WeakLogRouteProof.lean`.
+This file imports only Mathlib (through `Designs/Model/WeakStatement.lean`,
+`Designs/Model/RandomEdgeStatement.lean` and the Statement files they import). The proof is in
+`Misc/Designs/StrongKDesign/WeakLogRouteProof.lean`.
 `RelKDesignWeak` (`Misc/Designs/StrongKDesign/RelDesignStatement.lean`) needs `C(q, k) log(n/ε)` windows for every overlap `g`, while
 the count here grows like `g²`.
 
 The per-window bound compares a virtual pair of a spanning tree of each window with the gates of the window. The
-virtual pair is routed along the tree path with swap gates (`StrongKDesign/Middle/RouteSwap.lean`), which is gap-free
-and gives the rate `66 · C_path · arbPsweep` (constant `33`, congestion 2), with `C_path = randEdgeCpath q k Δ` and
+virtual pair is routed along the tree path with swap gates
+(`Designs/Strong/Additive/HigherMoments/Criteria/SwapRouting.lean`), which is gap-free and gives the rate
+`66 · C_path · arbPsweep` (constant `33`, congestion 2), with `C_path = randEdgeCpath q k Δ` and
 `arbPsweep q k g = 4 (5 + (104/5) k log q) g²`. The leading term of the rate is
 `66 · 256 · (416/5) e^{33/32} · k² w₀ (log q)² g² / Δ`, with `w₀ = max 5 ⌈log_q (896 k²)⌉`. The earlier statement
 `WeakGSweepLogGap` (`Misc/Designs/StrongKDesign/WeakLogStatement.lean`) compares through the path gap instead, with rate

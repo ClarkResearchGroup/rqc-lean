@@ -12,11 +12,11 @@ import Misc.Designs.StrongKDesign.LadderLemmas
 /-!
 # Strong `k`-designs on arbitrary architectures in terms of the path gap
 
-Proofs of the statements of `StrongKDesign/ArbGapStatement.lean`. Each is the corresponding statement of
-`StrongKDesign/ArbStatement.lean` or `Misc/Designs/StrongKDesign/Rows/Statement.lean` (`arbBlocksK`, `arbWindowsK`, `pathRowK`,
-`expanderRowK`, `pathStairK`, `pathBrickK`) at `κ = 136`, with the middle theorem supplied by
-`middleGSweep_pathGap` (`StrongKDesign/MiddleArbFree.lean`), the positivity `0 < etaArb n q k θ` by `etaArb_pos`, and
-the block accuracy `kEpsL 136 ε k (etaArb n q k)` evaluated to `etaArb n q k θ` by `kEpsL_136_arb`.
+Proofs of the statements of `Misc/Designs/StrongKDesign/ArbGapStatement.lean`. Each is the corresponding statement of
+`Designs/Model/WindowsStatement.lean` or `Misc/Designs/StrongKDesign/Rows/Statement.lean` (`arbBlocksK`, `arbWindowsK`,
+`pathRowK`, `expanderRowK`, `pathStairK`, `pathBrickK`) at `κ = 136`, with the middle theorem supplied by
+`middleGSweep_pathGap` (`Misc/Designs/StrongKDesign/MiddleArbFree.lean`), the positivity `0 < etaArb n q k θ` by
+`etaArb_pos`, and the block accuracy `kEpsL 136 ε k (etaArb n q k)` evaluated to `etaArb n q k θ` by `kEpsL_136_arb`.
 
 ## Main results
 
@@ -39,7 +39,7 @@ theorem etaArb_kTheta_pos {n q k : ℕ} {ε : ℝ} (hn : 2 ≤ n) (hq : 2 ≤ q)
     0 < etaArb n q k (kTheta 136 ε k) :=
   etaArb_pos hq (by omega) hn (kTheta_pos (by norm_num) hε0 k)
 
-/-- **`ArbBlocksKGap`** (`StrongKDesign/ArbGapStatement.lean`): `arbBlocksK` at `κ = 136` with
+/-- **`ArbBlocksKGap`** (`Misc/Designs/StrongKDesign/ArbGapStatement.lean`): `arbBlocksK` at `κ = 136` with
 `middleGSweep_pathGap`. -/
 theorem arbBlocksKGap : ArbBlocksKGap := by
   intro n q k g ε B X Y M S hn hq hg hk hε0 hε1 hL hM hS
@@ -47,7 +47,7 @@ theorem arbBlocksKGap : ArbBlocksKGap := by
   exact arbBlocksK n q k g 136 ε (Narb n q k g (pathGap q k)) (etaArb n q k) B X Y M S hn hq hg hk le_rfl hε0 hε1
     (middleGSweep_pathGap hgap) hL hM hS
 
-/-- **`ArbWindowsKGap`** (`StrongKDesign/ArbGapStatement.lean`): `arbWindowsK` at `κ = 136` with
+/-- **`ArbWindowsKGap`** (`Misc/Designs/StrongKDesign/ArbGapStatement.lean`): `arbWindowsK` at `κ = 136` with
 `middleGSweep_pathGap`, the minimum evaluated by `kEpsL_136_arb`. -/
 theorem arbWindowsKGap : ArbWindowsKGap := by
   intro n q k g P R₂ ε R M S hn hq hg hk hε0 hε1 hK2 hP hR2 hS hR
@@ -57,8 +57,8 @@ theorem arbWindowsKGap : ArbWindowsKGap := by
     hε1 (middleGSweep_pathGap hgap) hK2 hP (etaArb_kTheta_pos hn hq hk hε0) (by rwa [e]) hS ?_
   rwa [e]
 
-/-- **`PathRowKGap`** (`StrongKDesign/ArbGapStatement.lean`): `pathRowK` at `κ = 136` with `middleGSweep_pathGap`,
-the minimum evaluated by `kEpsL_136_arb`. -/
+/-- **`PathRowKGap`** (`Misc/Designs/StrongKDesign/ArbGapStatement.lean`): `pathRowK` at `κ = 136` with
+`middleGSweep_pathGap`, the minimum evaluated by `kEpsL_136_arb`. -/
 theorem pathRowKGap : PathRowKGap := by
   intro n q k g ε R M S hn hq hg hk hε0 hε1 hS hR
   have hgap : 0 < pathGap q k := pathGap_pos hq (by omega)
@@ -66,7 +66,7 @@ theorem pathRowKGap : PathRowKGap := by
     (middleGSweep_pathGap hgap) (etaArb_kTheta_pos hn hq hk hε0) hS ?_
   rwa [kEpsL_136_arb hq hn hk hε0 hε1]
 
-/-- **`ExpanderRowKGap`** (`StrongKDesign/ArbGapStatement.lean`): `expanderRowK` at `κ = 136` with
+/-- **`ExpanderRowKGap`** (`Misc/Designs/StrongKDesign/ArbGapStatement.lean`): `expanderRowK` at `κ = 136` with
 `middleGSweep_pathGap`, the minimum evaluated by `kEpsL_136_arb`. -/
 theorem expanderRowKGap : ExpanderRowKGap := by
   intro n q k g h ε R M S hn hq hg hk h0 h1 hε0 hε1 hS hR
@@ -75,7 +75,7 @@ theorem expanderRowKGap : ExpanderRowKGap := by
     hε0 hε1 (middleGSweep_pathGap hgap) (etaArb_kTheta_pos hn hq hk hε0) hS ?_
   rwa [kEpsL_136_arb hq hn hk hε0 hε1]
 
-/-- **`PathStairKGap`** (`StrongKDesign/ArbGapStatement.lean`): `pathStairK` at `κ = 136` with
+/-- **`PathStairKGap`** (`Misc/Designs/StrongKDesign/ArbGapStatement.lean`): `pathStairK` at `κ = 136` with
 `middleGSweep_pathGap` (`g = 1`), the minimum evaluated by `kEpsL_136_arb`. -/
 theorem pathStairKGap : PathStairKGap := by
   intro n q k ε R M S hn hq hk hε0 hε1 hS hR
@@ -84,7 +84,7 @@ theorem pathStairKGap : PathStairKGap := by
     (middleGSweep_pathGap hgap) (etaArb_kTheta_pos hn hq hk hε0) hS ?_
   rwa [kEpsL_136_arb hq hn hk hε0 hε1]
 
-/-- **`PathBrickKGap`** (`StrongKDesign/ArbGapStatement.lean`): `pathBrickK` at `κ = 136` with
+/-- **`PathBrickKGap`** (`Misc/Designs/StrongKDesign/ArbGapStatement.lean`): `pathBrickK` at `κ = 136` with
 `middleGSweep_pathGap` (`g = 2`), the minimum evaluated by `kEpsL_136_arb`. -/
 theorem pathBrickKGap : PathBrickKGap := by
   intro L q k ε σ s M S hL hq hk hε0 hε1 hσ hS hR

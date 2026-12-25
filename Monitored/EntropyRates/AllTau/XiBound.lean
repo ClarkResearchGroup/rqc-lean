@@ -2,8 +2,8 @@ import Mathlib.LinearAlgebra.Matrix.Charpoly.Basic
 import Mathlib.Analysis.Matrix.Spectrum
 import EntropyRates.Covariance.ZStep
 import ExactEntropy.Fluct.Process
-import RqcLean.Matrix.SpecSum
-import RqcLean.Matrix.Loewner
+import RqcLean.Matrix.Eigenvalues.SpectralSum
+import RqcLean.Matrix.Positive.Loewner
 import RqcLean.Spectral.PowerSums
 
 /-!

@@ -1,17 +1,18 @@
 import Misc.Designs.StrongKDesign.Tools.BellDefect.BlockFamily
 import Misc.Designs.StrongKDesign.Tools.BellDefect.SingleDecay
-import StrongKDesign.RandomEdge.MatchedLog.SingleQSector
+import Designs.Strong.Additive.HigherMoments.RandomEdges.Step7SetProcess.RemainderTerms
 
 /-!
 # The `Q` sectors with a single logarithm, random edges of any connected graph
 
-This file holds the part of `StrongKDesign/RandomEdge/MatchedLog/SingleQSector.lean` that only superseded results use.
+This file holds the part of `Designs/Strong/Additive/HigherMoments/RandomEdges/Step7SetProcess/RemainderTerms.lean` that
+only superseded results use.
 
 Gates are Haar on `U(q²)` on an ordered edge of a connected graph `G`, drawn uniformly (`reW G`). The abstract decay
-theorem `qsec_decay_of_family` (`Tools/BellDefect/SingleDecay.lean`) is applied to the block family of
-`Tools/BellDefect/BlockFamily.lean` (interval blocks of a virtual path of `G` with weight `1`, one block for each
-edge of `G` with weight `1/(25 M²)`, `M = rsM q k Δ`), with the explicit constants of
-`Tools/BellDefect/SingleConst.lean`. The input is first mixed with the maximally mixed state (`Rqc.mixId δ ρ₀`),
+theorem `qsec_decay_of_family` (`Designs/Strong/Additive/HigherMoments/RandomEdges/Step7SetProcess/MixedDecay.lean`) is
+applied to the block family of `Designs/Graphs/BlockFamily.lean` (interval blocks of a virtual path of `G` with weight
+`1`, one block for each edge of `G` with weight `1/(25 M²)`, `M = rsM q k Δ`), with the explicit constants of
+`Designs/Constants/PairDefect.lean`. The input is first mixed with the maximally mixed state (`Rqc.mixId δ ρ₀`),
 and `δ → 0` at the end (`annW_continuousWithinAt`).
 
 ## Main results

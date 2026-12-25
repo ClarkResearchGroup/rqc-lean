@@ -1,13 +1,13 @@
-import StrongKDesign.Middle.Recursion
+import Designs.Constants.PairRecursion
 import RqcLean.Analysis.RelaxRec
-import StrongKDesign.MiddleConst
+import Designs.Constants.Basic
 import Misc.Designs.StrongKDesign.MiddleConst
 import Misc.Designs.StrongKDesign.MiddleConstStatement
 
 /-!
 # The sweep recursion of the ordinary sector and of the small-system case (Eisert Cor 4.5): superseded part
 
-The part of `Designs/Lift/StrongKDesign/Middle/Recursion.lean` that the main line does not use.
+The part of `Designs/Constants/PairRecursion.lean` that the main line does not use.
 
 ## Main declarations
 

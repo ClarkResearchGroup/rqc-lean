@@ -1,6 +1,6 @@
 import PathGap.Qubit.CliffordBound
 import PathGap.Qubit.PairCompare
-import RqcLean.Matrix.SpinTriangle
+import RqcLean.Matrix.Projections.SpinTriangle
 
 /-!
 # Four, five and six qubits: the brickwork norm from the finite data

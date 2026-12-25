@@ -1,7 +1,7 @@
 import PathGap.Contraction
 import PathGap.Spectral
 import RqcLean.Haar.Weingarten.CasimirBound
-import RqcLean.Matrix.JointEigenvector
+import RqcLean.Matrix.Projections.Eigenspaces
 
 /-!
 # Reduction of the three-site bound to finitely many orders: proof

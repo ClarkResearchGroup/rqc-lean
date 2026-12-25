@@ -1,12 +1,12 @@
-import StrongKDesign.BlockMiddle.GlueChain
-import StrongKDesign.BlockMiddle.Tv
-import StrongKDesign.Middle.IndepGlue
+import Designs.KCopies.Step3RegionsToAll.GlueFamilies
+import Designs.KCopies.Averages.TotalVariation
+import Designs.KCopies.Averages.Independent
 import Misc.Designs.StrongKDesign.BlockMiddle.Tv
 
 /-!
 # The gluing chain of a block middle: superseded part
 
-Companion of `Designs/Lift/StrongKDesign/BlockMiddle/GlueChain.lean`,
+Companion of `Designs/KCopies/Step3RegionsToAll/GlueFamilies.lean`,
 which holds the declarations that the main line uses.
 
 For a tile tree `C` (`Misc/Designs/StrongKDesign/BlockMiddle/TileTree.lean`) the blocks of one layer are pairwise

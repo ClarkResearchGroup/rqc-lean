@@ -1,7 +1,7 @@
 import RqcLean.Entropy.Factorization.CPContraction
-import StrongKDesign.BlockMiddle.GlueChain
-import StrongKDesign.Middle.GluingLower
-import StrongKDesign.Middle.PathFactor
+import Designs.KCopies.Step3RegionsToAll.GlueFamilies
+import Designs.KCopies.Step3RegionsToAll.TwoRegionsLower
+import Designs.KCopies.Step3RegionsToAll.Bisection
 import Misc.Designs.StrongKDesign.Middle.PathGapPos.Defs
 
 /-!

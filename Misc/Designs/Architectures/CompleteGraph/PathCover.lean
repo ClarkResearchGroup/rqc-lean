@@ -1,6 +1,6 @@
-import StrongKDesign.Hyp
+import Designs.Model.MiddleStatement
 import Misc.Designs.StrongKDesign.BlockMiddle.TileTree
-import StrongKDesign.BlockMiddle.LocalTv
+import Designs.KCopies.HilbertSchmidt.BlockSweeps
 
 /-!
 # The path cover of `K_n` for a tile length `ℓ`

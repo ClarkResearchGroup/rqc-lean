@@ -1,9 +1,9 @@
-import StrongDesign.Coins
+import Designs.TwoCopies.VoterReduction.Coins
 
 /-!
 # Theorem 4: graph lemmas and the deficit
 
-Sections 5.1 (graph lemmas G0 to G4, Lemma 5.1) of `StrongDesign/note/depth_proofs.md`.
+Sections 5.1 (graph lemmas G0 to G4, Lemma 5.1) of `Designs/TwoCopies/note/depth_proofs.md`.
 
 Fix a connected graph `G` on `Fin n` of maximum degree `≤ Δ`, a root `o` and a real `lam > 1`. The depth of
 `z` is `G.dist o z`, the weight is `wgt lam G o z = lam ^ (-depth z)`, and `par G o z` is a parent (a neighbour of

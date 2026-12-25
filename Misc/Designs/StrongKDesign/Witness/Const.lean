@@ -4,7 +4,8 @@ import Misc.Designs.StrongKDesign.RandomEdge.Annealed.Const
 /-!
 # Constants of the single-log all-to-all theorem
 
-This file holds the part of `StrongKDesign/Witness/Const.lean` that only superseded results use.
+This file holds the part of `Designs/Strong/Additive/HigherMoments/Criteria/WitnessLength.lean` that only superseded
+results use.
 
 Arithmetic facts about the constants of `StrongKDesign/AllToAllWitnessStatement.lean` (`witW`, `witM1`, `witM`,
 `witKleaf`, `witGamma`, `witA`, `witNord`, `Nwit`, `etaWit`), proved from `StrongKDesign/Annealed/Const.lean` and the

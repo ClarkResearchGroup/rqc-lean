@@ -1,7 +1,7 @@
 import Misc.Designs.StrongKDesign.BlockMiddle.Middle
-import StrongKDesign.BlockMiddle.LocalTv
-import StrongKDesign.BlockMiddle.Parallel
-import StrongKDesign.BlockMiddle.GlueChain
+import Designs.KCopies.HilbertSchmidt.BlockSweeps
+import Designs.KCopies.Averages.DisjointGates
+import Designs.KCopies.Step3RegionsToAll.GlueFamilies
 import Misc.Designs.Architectures.Expander.ExpanderLogStatement
 import Misc.Designs.StrongKDesign.NoOS
 import Misc.Designs.StrongKDesign.ArbProof

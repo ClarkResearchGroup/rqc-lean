@@ -33,7 +33,7 @@ The results of the table that are proved here, and `main_eps4_all`, have a `#pri
 ## Layout
 
 The four rate notes are developed in four directories, in the order in which they build on one another; each directory has its own
-namespace (the directory name). The assemblies `FirstOrderTerm/Main.lean`, `AllTau/Main.lean` and `Profiles/Main.lean` put their theorems into the
+namespace (the directory name). The assemblies `FirstOrderTerm/Main.lean`, `AllTau/Main.lean` and `Misc/EntropyRates/Profiles/Main.lean` put their theorems into the
 namespace `Main` (`Main.main_eps2`, `Main.main_eps4`, ..., next to `Main.main_clean` of `Misc/ExactEntropy/Main.lean`). Docstrings say "rate note k" for the
 provenance; the notes themselves (`notes/rate_note*/`) and the formalisation plans are not part of this repository.
 
@@ -43,7 +43,7 @@ provenance; the notes themselves (`notes/rate_note*/`) and the formalisation pla
 | `Coefficient/` | `Coefficient` (`Coefficient.ThirdOrder`, `Coefficient.ExpPoly`) | 20 | note 2: the exact `d⁻²` coefficient `g(τ)` |
 | `FirstOrderTerm/` | `FirstOrderTerm` | 15 | note 3: the first-order term `(p₃/p₂) φ(τ)` and the `d⁻²` coefficient with `q`, `ε²` bookkeeping (`Main.main_eps2`) |
 | `AllTau/` | `AllTau` | 11 | note 4: all `τ` at second order (`Main.main_eps4`) |
-| `Profiles/` | `Profiles` | 2 | the closed-form profiles `φ(τ)`, `g(τ)` and their finite-`d` gap (the final forms for all `τ`, `Profiles/Main.lean`, are in `Misc/EntropyRates/Profiles/`) |
+| `Profiles/` | `Profiles` | 2 | the closed-form profiles `φ(τ)`, `g(τ)` and their finite-`d` gap (the final forms for all `τ`, `Misc/EntropyRates/Profiles/Main.lean`, are in `Misc/EntropyRates/Profiles/`) |
 | `Tools/` | `DiagMomentClosedForms` | 1 | closed forms of the core diagonal moments, used by `Covariance/PivotMoments` only |
 | top level | `ExactEntropyStatement` | 1 | `Proof.lean` (`theorem4`; the leaf reopens the Statement namespace) |
 

@@ -1,6 +1,6 @@
 import PathGap.BrickworkStatement
 import PathGap.Region
-import RqcLean.Matrix.CommutingFamilies
+import RqcLean.Matrix.Projections.CommutingFamilies
 
 /-!
 # The layer twirls are Hilbert–Schmidt projections

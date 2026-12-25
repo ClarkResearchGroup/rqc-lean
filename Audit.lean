@@ -1,4 +1,4 @@
-import Architectures
+import Designs
 import ExactEntropy
 import EntropyRates
 import Noisy
@@ -10,10 +10,6 @@ import BrauerLevels.Config.Jcomb
 import BrauerLevels.Config.Split
 import BrauerLevels.Generic.Basis
 import BrauerLevels.Generic.ClosedForm
-import StrongDesign
-import StrongKDesign
-import LowerBounds
-import Trees
 
 /-!
 # Axiom audit (projects)
@@ -735,7 +731,7 @@ carry a `#print axioms` line in its own file. Every report should read
 #print axioms BrauerLevels.genericKernel
 #print axioms BrauerLevels.genericEquivariance
 
--- StrongDesign (notes SecondMoment/StrongDesign/note/*.md; statements in Statement.lean, DepthStatement.lean, UnifiedStatement.lean, RandomEdgeStatement.lean, RandomStrongStatement.lean, StrongStatement.lean, WallStatement.lean, BlockFreeStatement.lean, TheoremVStatement.lean, LightconeStatement.lean, GridDStatement.lean)
+-- StrongDesign (notes in Designs/TwoCopies/note/; statements in Designs/Model/TwoQueries/ and Designs/TwoCopies/)
 #print axioms StrongDesign.theorem1Mixed
 #print axioms StrongDesign.theorem1Same
 #print axioms StrongDesign.haarPauliTwirl
@@ -760,7 +756,8 @@ carry a `#print axioms` line in its own file. Every report should read
 #print axioms StrongDesign.theoremVAvg
 #print axioms StrongDesign.hypercubeWall
 #print axioms StrongDesign.lightconeLowerBound
--- random edges of the complete d-ary tree (statements in Designs/Trees/*Statement.lean)
+-- random edges of the complete d-ary tree (statements in the Statement files of
+-- Designs/Strong/Additive/SecondMoments/Trees/)
 #print axioms StrongDesign.treeVoterLower
 #print axioms StrongDesign.IsDaryTree.star_fills
 #print axioms StrongDesign.IsDaryTree.persistEv_le
@@ -789,7 +786,7 @@ carry a `#print axioms` line in its own file. Every report should read
 #print axioms StrongDesign.Local.hit_fixed_of_poisson
 #print axioms StrongDesign.crossing_seed_hit
 #print axioms StrongDesign.treeDesignLower
--- influence and connectivity criteria (statements in StrongDesign/CoreStatement.lean)
+-- influence and connectivity criteria (statements in Designs/Model/TwoQueries/CriteriaStatement.lean)
 #print axioms StrongDesign.influenceIndependent
 #print axioms StrongDesign.influenceUpper
 #print axioms StrongDesign.influenceLower
@@ -804,14 +801,14 @@ carry a `#print axioms` line in its own file. Every report should read
 #print axioms StrongDesign.crossingRateThinned
 #print axioms StrongDesign.influence_deficit_concat_le
 #print axioms StrongDesign.influenceBlocks
--- independent random blocks (statements in StrongDesign/BlockStatement.lean)
+-- independent random blocks (statements in Designs/TwoCopies/ConflictCounts/BlockCriterionStatement.lean)
 #print axioms StrongDesign.blockCriterion
 #print axioms StrongDesign.blockCriterionTypical
 #print axioms StrongDesign.wallBlocks
 #print axioms StrongDesign.sweepBoundary
 #print axioms StrongDesign.randomEdgeBoundary
 #print axioms StrongDesign.influenceTime
--- explicit 2-designs per architecture (statements in Architectures/TwoDesignStatement.lean)
+-- explicit 2-designs per architecture (statements in Designs/Strong/Additive/SecondMoments/ArchitecturesStatement.lean)
 #print axioms StrongDesign.twoDesignRandomEdges
 #print axioms StrongDesign.twoDesignAllToAll
 #print axioms StrongDesign.twoDesignStar
@@ -822,7 +819,7 @@ carry a `#print axioms` line in its own file. Every report should read
 #print axioms StrongDesign.twoDesignMatchings
 #print axioms StrongDesign.twoDesignWeak
 #print axioms StrongDesign.twoDesignWeakTree
--- weak 2-designs with relative error (statements in Architectures/RelativeTwoDesignStatement.lean)
+-- weak 2-designs with relative error (statements in Designs/Weak/Relative/SecondMoments/ArchitecturesStatement.lean)
 #print axioms StrongDesign.relativeDesignFixedSchedule
 #print axioms StrongDesign.relativeDesignBlocks
 #print axioms StrongDesign.relativeDesignEdges
@@ -836,13 +833,15 @@ carry a `#print axioms` line in its own file. Every report should read
 #print axioms StrongDesign.lightconeExperiment
 #print axioms StrongDesign.lightconeGraph
 #print axioms StrongDesign.lightconeLogDepth
--- measurable error (note SecondMoment/StrongDesign/note/measurable_error.md; statements in MeasurableStatement.lean)
+-- measurable error (note Designs/TwoCopies/note/measurable_error.md; statements in
+-- Designs/TwoCopies/MeasurableError/Statement.lean)
 #print axioms StrongDesign.measurableEquivalence
 #print axioms StrongDesign.annMeasurableReduction
 #print axioms StrongDesign.strongDesignUniversalMeas
 #print axioms StrongDesign.strongDesignBoundedDegreeMeas
 
--- StrongKDesign (Notes/02_12_strong_designs_brickwork_arbitrary.tex; definitions in StrongKDesign/Defs.lean, hypotheses in StrongKDesign/Hyp.lean)
+-- StrongKDesign (Notes/02_12_strong_designs_brickwork_arbitrary.tex; definitions in Designs/Model/ErrorStatement.lean,
+-- hypotheses in Designs/Model/MiddleStatement.lean)
 #print axioms StrongKDesign.circuit_cat
 #print axioms StrongKDesign.lawAvg_cat
 #print axioms StrongKDesign.circuit_rev_adjGates
@@ -877,7 +876,7 @@ carry a `#print axioms` line in its own file. Every report should read
 #print axioms StrongKDesign.period_isGSweep
 #print axioms StrongKDesign.hasWindows_brickwork_gSweep
 #print axioms StrongKDesign.middleBrickwork_of_middleGSweep
--- StrongKDesign/LargeQAdaptive.lean (adaptive step for large q; TEX Thm 11 and its hypothesis LargeQSandwich are in
+-- Designs/Model/ChoiAdaptive.lean (adaptive step for large q; TEX Thm 11 and its hypothesis LargeQSandwich are in
 -- Misc/Designs/StrongKDesign/LargeQStatement.lean)
 #print axioms StrongKDesign.tv_le_of_lower
 #print axioms StrongKDesign.foldl_rep
@@ -885,12 +884,12 @@ carry a `#print axioms` line in its own file. Every report should read
 #print axioms StrongKDesign.wordErrLe_of_choi_lower
 
 
--- StrongKDesign/Middle (snake Hamiltonian path through the D-dimensional grid, tiles and blocks)
+-- StrongKDesign (snake Hamiltonian path through the D-dimensional grid, tiles and blocks)
 #print axioms StrongKDesign.tileIdx_spec
 #print axioms StrongKDesign.block_size
 #print axioms StrongKDesign.exists_block_of_edge
 #print axioms StrongKDesign.card_blocks_of_edge_le
--- StrongKDesign/Middle, wave 3 (P1 reduction, P4 Lemma 4.3, P6 Lemma 4.2 on brickwork, P7 recursion, constants)
+-- StrongKDesign, wave 3 (P1 reduction, P4 Lemma 4.3, P6 Lemma 4.2 on brickwork, P7 recursion, constants)
 #print axioms StrongKDesign.circChan_eq_chanList
 #print axioms StrongKDesign.lawAvg_parProb
 #print axioms StrongKDesign.haarLaw_parProb
@@ -927,7 +926,7 @@ carry a `#print axioms` line in its own file. Every report should read
 #print axioms StrongKDesign.midLam_pos
 #print axioms StrongKDesign.etaMid_pos
 #print axioms StrongKDesign.midRec_le_half
--- Wave 4: StrongKDesign/Middle/Gluing.lean (Eisert Lemma 4.4, ordinary sectors)
+-- Wave 4: Designs/KCopies/Step3RegionsToAll/TwoRegions.lean (Eisert Lemma 4.4, ordinary sectors)
 #print axioms StrongKDesign.groupTwirl_eq_regionTwirl_of_copyRange
 #print axioms StrongKDesign.cpLe_glue_of_copyRange
 #print axioms StrongKDesign.regionCE_glue_cpLe
@@ -935,11 +934,12 @@ carry a `#print axioms` line in its own file. Every report should read
 #print axioms StrongKDesign.regionCE_glue_cpLe_two_sided
 #print axioms StrongKDesign.haarCE_eq_regionCE_univ
 #print axioms StrongKDesign.gluingError_le_midTmin
--- Wave 4: StrongKDesign/Brickwork/Middle/Cor45.lean (Eisert Cor 4.5 on matrices)
+-- Wave 4: Designs/KCopies/Step2GatesToRegion/BlockAsRegion.lean (Eisert Cor 4.5 on matrices)
 #print axioms StrongKDesign.regionCE_eq_blockTwirl
 #print axioms StrongKDesign.Drel_blockTwirl_le_index
 #print axioms StrongKDesign.sum_blocks_le_two_mul
--- Wave 4: StrongKDesign/Middle/MixedLemmas.lean, QSector.lean (Eisert Lemma 5.3 on a region, Prop 5.4)
+-- Wave 4: Designs/KCopies/Pairs/PairProjection.lean, Designs/Strong/Additive/HigherMoments/Criteria/LargeRegions.lean
+-- (Eisert Lemma 5.3 on a region, Prop 5.4)
 #print axioms StrongKDesign.Drel_regionCE_le
 #print axioms StrongKDesign.Drel_regionCE_le'
 #print axioms StrongKDesign.pairAlpha_ge_half
@@ -948,7 +948,7 @@ carry a `#print axioms` line in its own file. Every report should read
 #print axioms StrongKDesign.regionPairWeight_nonneg
 #print axioms StrongKDesign.pullMap_mixedCE_regionIndepCE
 #print axioms StrongKDesign.Drel_regionCE_le_explicit
--- Wave 4: StrongKDesign/Middle/Iso.lean, Pinch.lean (Eisert Lemmas 6.1, 6.2)
+-- Wave 4: Designs/KCopies/Pairs/PairInsertion.lean, Designs/KCopies/Pairs/Pinching.lean (Eisert Lemmas 6.1, 6.2)
 #print axioms StrongKDesign.entropyLe_psd
 #print axioms StrongKDesign.Drel_chanList_le_of_intertwiner
 #print axioms StrongKDesign.isSectorIntertwiner_eprIso
@@ -957,39 +957,44 @@ carry a `#print axioms` line in its own file. Every report should read
 #print axioms StrongKDesign.pinch_chanList
 #print axioms StrongKDesign.Drel_pinch_le_binEntropy_of_block
 #print axioms StrongKDesign.Drel_haarCE_le_block_add_binEntropy
--- Wave 4: StrongKDesign/Middle/PathGapSanity.lean
+-- Wave 4: Designs/KCopies/Step2GatesToRegion/PathGapBasic.lean
 #print axioms StrongKDesign.PathGapGe.le_one
 #print axioms StrongKDesign.PathGapGe.mono
--- Wave 4: StrongKDesign/Middle/SectorInduction.lean, StrongKDesign/LadderLemmas.lean (Eisert §6)
+-- Wave 4: Designs/KCopies/Pairs/Sectors.lean, Misc/Designs/StrongKDesign/LadderLemmas.lean (Eisert §6)
 #print axioms StrongKDesign.Drel_chanList_le_weight
 #print axioms StrongKDesign.Drel_pinch_chanList_le
--- Wave 5: StrongKDesign/Middle/RegionBridge.lean, PairCentral.lean (region bridges, Eisert (5.9))
+-- Wave 5: Designs/KCopies/Averages/RegionSplit.lean, Designs/KCopies/Pairs/GlobalPairsCentral.lean (region bridges,
+-- Eisert (5.9))
 #print axioms StrongKDesign.regionMixedBridge_regionEquiv
 #print axioms StrongKDesign.regionMixedBridge
 #print axioms StrongKDesign.pairProj_eq_one_sub_regionPairKerProj
 #print axioms StrongKDesign.pairCentral
--- Wave 5: StrongKDesign/Middle/IndepGlue.lean, RegionIndep.lean (gluing of the independent twirl)
+-- Wave 5: Designs/KCopies/Averages/Independent.lean, Designs/KCopies/Averages/IndependentSplit.lean (gluing of the
+-- independent twirl)
 #print axioms StrongKDesign.latFwdCE_latConjCE_comm
 #print axioms StrongKDesign.pullMap_regionEquiv_fwdCE
 #print axioms StrongKDesign.pullMap_regionEquiv_conjCE
 #print axioms StrongKDesign.indepBridge_regionMixedEquiv
--- Wave 5: StrongKDesign/Middle/LocalProj.lean (Eisert Lemma 6.2, local pairing projection)
+-- Wave 5: Designs/KCopies/Pairs/LocalPairs.lean (Eisert Lemma 6.2, local pairing projection)
 #print axioms StrongKDesign.pairProj_mul_localPairProj
 #print axioms StrongKDesign.regionCE_mul_localPairProj
--- Wave 5: StrongKDesign/Middle/Lemma52.lean, Lemma52Bridge.lean (Eisert Lemma 5.2)
+-- Wave 5: Designs/KCopies/Step4PairsAreRare/TwoDesign.lean, Designs/KCopies/Pairs/PairBridge.lean (Eisert Lemma 5.2)
 #print axioms StrongKDesign.latPair_weight_le
 #print axioms StrongKDesign.latPair_weight_le_of_Q
 #print axioms StrongKDesign.proj_weight_le_of_Q
 #print axioms StrongKDesign.weight_const_le_midTmin
 #print axioms StrongKDesign.coh_const_le
 #print axioms StrongKDesign.pairDominated_localPairProj
--- Wave 5: StrongKDesign/Middle/MixedDischarge.lean
+-- Wave 5: Designs/Strong/Additive/HigherMoments/Criteria/StartValues.lean
 #print axioms StrongKDesign.two_mul_etaMid_le_eta2
 
--- StrongKDesign/Middle/IndepGlue.lean
+-- Designs/KCopies/Averages/Independent.lean
 #print axioms StrongKDesign.latConjCE_univ_latConjCE
 
--- StrongKDesign/Middle/{VPathExists, ArbBlock, ArbGluing, ArbCoherence, ArbQSector}.lean (arbitrary g-sweeps,
+-- Designs/Graphs/VirtualPathExists.lean, Designs/KCopies/Step2GatesToRegion/VirtualPairs.lean,
+-- Designs/Strong/Additive/HigherMoments/Criteria/AdditiveGluing.lean,
+-- Designs/Strong/Additive/HigherMoments/Criteria/Coherence.lean,
+-- Designs/Strong/Additive/HigherMoments/Criteria/MixedSectors.lean (arbitrary g-sweeps,
 -- Notes/plans/ARB_BRIEF.md)
 #print axioms StrongKDesign.vPath_exists
 #print axioms StrongKDesign.sum_Drel_vEdge_le
@@ -998,7 +1003,7 @@ carry a `#print axioms` line in its own file. Every report should read
 #print axioms StrongKDesign.qsecLe_arb
 
 -- StrongKDesign routed comparison of virtual pairs with gates (Lemma 3.1 routing; Notes/plans/NARB_LEMMA31_PLAN.md;
--- the rate arbA0R is defined in MiddleArbRouteStatement.lean)
+-- the rate arbA0R is defined in Designs/Constants/RoutedSweepStatement.lean)
 #print axioms StrongKDesign.embedGate_swap_conj
 #print axioms StrongKDesign.gateCE_permEdge
 #print axioms StrongKDesign.sqrt_qjs_gateCE_route
@@ -1010,8 +1015,8 @@ carry a `#print axioms` line in its own file. Every report should read
 #print axioms StrongKDesign.winBound_largeR
 #print axioms StrongKDesign.winBound_smallR
 
--- StrongKDesign pair-removal levels without `log n` (NarbP; statements in MiddleArbPinchStatement.lean,
--- ArbGapPinchStatement.lean)
+-- StrongKDesign pair-removal levels without `log n` (NarbP; statements in Designs/Model/MiddleWinStatement.lean,
+-- Designs/Strong/Additive/HigherMoments/Criteria/Statement.lean)
 #print axioms StrongKDesign.PairAsg.re_trace_mul_cylProj_le_of_caps
 #print axioms StrongKDesign.cells_weight_le_of_Q
 #print axioms StrongKDesign.winCell_route
@@ -1024,8 +1029,9 @@ carry a `#print axioms` line in its own file. Every report should read
 #print axioms StrongKDesign.middleGSweep_pathGapP
 #print axioms StrongKDesign.middleGSweepGapP
 
--- StrongKDesign weak additive k-designs (error notion in WeakStatement.lean)
--- depth lower bound for weak k-designs, Ω(log n) for every error < 1 (statements in WeakLowerStatement.lean)
+-- StrongKDesign weak additive k-designs (error notion in Designs/Model/WeakStatement.lean)
+-- depth lower bound for weak k-designs, Ω(log n) for every error < 1 (statements in
+-- Designs/LowerBounds/WeakDepth/Statement.lean)
 #print axioms StrongKDesign.WeakLower.dmass_add
 #print axioms StrongKDesign.WeakLower.dmass_single_lower
 #print axioms StrongKDesign.WeakLower.exists_packing
@@ -1044,33 +1050,35 @@ carry a `#print axioms` line in its own file. Every report should read
 #print axioms StrongKDesign.exists_connected_cost_le
 #print axioms StrongKDesign.treePackingE_of_cutBound
 
--- StrongKDesign/Witness/IndepPath.lean (gluing of the independent twirl along a virtual order)
+-- Designs/KCopies/Step3RegionsToAll/IndependentBisection.lean (gluing of the independent twirl along a virtual order)
 #print axioms StrongKDesign.indepF_glue
 
--- StrongKDesign/BlockMiddle/LocalTv.lean (Notes/plans/EXPANDER_LOGDEPTH_PLAN.md)
+-- Designs/KCopies/HilbertSchmidt/BlockSweeps.lean (Notes/plans/EXPANDER_LOGDEPTH_PLAN.md)
 #print axioms StrongKDesign.localApprox_sweeps
 
--- StrongKDesign/Graph/Cells/CellTwirl.lean (cells of an order)
+-- Designs/KCopies/Pairs/IndependentPairs.lean (cells of an order)
 #print axioms StrongKDesign.latIndepCE_latPair
 
--- StrongKDesign/RandomEdge/Exp (random edges of a graph: edge law, cuts, recursion over the number of queries)
+-- StrongKDesign (random edges of a graph: edge law, cuts, recursion over the number of queries)
 #print axioms StrongKDesign.sum_reW_mul
 #print axioms StrongKDesign.reChat_cut_le
 
--- StrongKDesign/RandomEdge/Exp/IidK2W.lean (2-design count for random edges at bounded degree)
+-- Designs/Strong/Additive/HigherMoments/RandomEdges/Law/CountUpper.lean (2-design count for random edges at bounded
+-- degree)
 #print axioms StrongKDesign.k2_iidLawW_deg
 
--- StrongKDesign random edges of any connected graph, single-log middle (constants in RandomEdge/SingleStatement.lean)
+-- StrongKDesign random edges of any connected graph, single-log middle (constants in
+-- Designs/Constants/PairDefectStatement.lean)
 #print axioms StrongKDesign.Drel_regionCE_le_connOn
 #print axioms StrongKDesign.Drel_latIndepCE_le_connOn
 
--- StrongKDesign random edges of a c-edge-connected graph (constants in RandomEdge/CutStatement.lean)
+-- StrongKDesign random edges of a c-edge-connected graph (constants in Designs/Model/MinCutStatement.lean)
 #print axioms StrongKDesign.SetChain.setChain_decay_cut
 #print axioms StrongKDesign.graphPacking_rcSigma
 #print axioms StrongKDesign.secLeW_ordinary_cut
 
 -- StrongKDesign matched reduction from k to 2 for random edges (statement in
--- RandomEdge/MatchedLog/Statement.lean)
+-- Designs/Model/MinCutDefsStatement.lean)
 #print axioms StrongKDesign.iidLawW_reW_top
 #print axioms StrongKDesign.parErrLe_iidLawW_add_mul
 #print axioms StrongKDesign.aFwdLe_of_sErrLe
@@ -1080,7 +1088,7 @@ carry a `#print axioms` line in its own file. Every report should read
 #print axioms StrongKDesign.Coupon.couponLower
 
 -- StrongKDesign matched reduction from k to 2 with a factor log log n, random edges of any connected graph (statement in
--- RandomEdge/LogLog/Statement.lean)
+-- Designs/Strong/Additive/HigherMoments/RandomEdges/LogLog/Statement.lean)
 #print axioms StrongKDesign.manyCuts_lower
 #print axioms StrongKDesign.classes_log_le
 #print axioms StrongKDesign.decayData_mixed
@@ -1092,24 +1100,26 @@ carry a `#print axioms` line in its own file. Every report should read
 #print axioms StrongKDesign.randomEdgeMatchedLogLog
 
 -- StrongKDesign matched reduction from k to 2 at 2-design error θ/n with a constant factor (statement in
--- RandomEdge/MatchedLog/ErrDivNStatement.lean)
+-- Designs/Strong/Additive/HigherMoments/RandomEdges/ErrorOverNStatement.lean)
 #print axioms StrongKDesign.div_mul_log_le_of_inv
 #print axioms StrongKDesign.matchedLog_of_le_inv
 #print axioms StrongKDesign.randomEdgeMatchedErrDivN
 #print axioms StrongKDesign.randomEdgeMatchedErrDivNConst
 
--- the path inequality with the value of the path gap (StrongKDesign/Middle/PathGapValue.lean, from the library PathGap)
+-- the path inequality with the value of the path gap (Designs/KCopies/Step2GatesToRegion/PathGapValue.lean, from the
+-- library PathGap)
 #print axioms StrongKDesign.pathGapAt_value
 #print axioms StrongKDesign.pathGapGe_value
 #print axioms StrongKDesign.exists_pathGapGe
 
--- StrongKDesign weak relative-error k-designs on every architecture (statements in StrongKDesign/RelDesignStatement.lean)
+-- StrongKDesign weak relative-error k-designs on every architecture (statements in
+-- Designs/Weak/Relative/HigherMoments/Criteria/Statement.lean)
 #print axioms StrongKDesign.relKDesign
 #print axioms StrongKDesign.relKDesignAdaptive
--- The same for random edges (statements in StrongKDesign/RelDesignRandomStatement.lean)
+-- The same for random edges (statements in Designs/Weak/Relative/HigherMoments/RandomEdges/Statement.lean)
 #print axioms StrongKDesign.relRandomEdge
 #print axioms StrongKDesign.relRandomEdgeAdaptive
--- The forms of relative error agree (definitions in StrongKDesign/RelErrorStatement.lean)
+-- The forms of relative error agree (definitions in Designs/Model/RelativeErrorStatement.lean)
 #print axioms StrongKDesign.relDesignLe_iff_weakRelLe
 #print axioms StrongKDesign.relIidDesignLe_iff_weakRelLe
 #print axioms StrongKDesign.momentLe_iff_secRelUpper
@@ -1117,17 +1127,21 @@ carry a `#print axioms` line in its own file. Every report should read
 #print axioms StrongKDesign.moment_iff_weakRelLe
 #print axioms StrongKDesign.relErr_iff_weakRelLe
 #print axioms StrongKDesign.momentBetween_iff_weakRelLe
--- The two-block lift (statement in StrongKDesign/Cascade/Statement.lean, proof in StrongKDesign/Cascade/Proof.lean)
+-- The two-block lift (statement in Designs/KCopies/TwoHalves/Statement.lean, proof in
+-- Designs/KCopies/TwoHalves/Proof.lean)
 #print axioms StrongKDesign.cascadeLift
--- Strong k-designs for general fixed circuits (statement in StrongKDesign/ArbGapPinchStatement.lean)
+-- Strong k-designs for general fixed circuits (statement in
+-- Designs/Strong/Additive/HigherMoments/Criteria/Statement.lean)
 #print axioms StrongKDesign.windowsKDesign
 #print axioms StrongKDesign.sErrLe_of_measure
--- Random edges: strong k-designs from parallel error in every sector (statements in RandomEdge/CascadeStatement.lean)
+-- Random edges: strong k-designs from parallel error in every sector (statements in
+-- Designs/Strong/Additive/HigherMoments/RandomEdges/CascadeStatement.lean)
 #print axioms StrongKDesign.randomEdgeStrongOfParallel
 #print axioms StrongKDesign.randomEdgeStrongTime
 -- Random-edge headlines through the cascade lift, no path-gap hypothesis (statements in
--- RandomEdge/MatchedLog/CascStatement.lean, Architectures/RandomEdges/DepthCascStatement.lean and
--- MatchedExpanderCascStatement.lean)
+-- Designs/Strong/Additive/HigherMoments/RandomEdges/Statement.lean,
+-- Designs/Strong/Additive/HigherMoments/RandomEdges/GateCountStatement.lean and
+-- Designs/Strong/Additive/HigherMoments/RandomEdges/ExpanderStatement.lean)
 #print axioms StrongKDesign.randomEdgeMatchedLogConstCasc
 #print axioms StrongKDesign.randomEdgeMatchedDegAnyConstCasc
 #print axioms StrongKDesign.randomEdgeExpansionConstCasc
@@ -1138,7 +1152,9 @@ carry a `#print axioms` line in its own file. Every report should read
 #print axioms StrongKDesign.randomEdgeMatchedExpanderExConstCasc
 #print axioms StrongKDesign.randomEdgeMatchedAllToAllExConstCasc
 -- Sweeps of a connected graph: strong k-designs in k log(2k) log(2nk/ε) sweeps (statements in
--- Architectures/Sweeps/HeadlineStatement.lean, RowsSharpStatement.lean and StrongKDesign/SweepSharp/HeadlineStatement.lean)
+-- Designs/Strong/Additive/HigherMoments/Sweeps/RepeatedSweepStatement.lean,
+-- Designs/Strong/Additive/HigherMoments/Sweeps/ArchitecturesStatement.lean and
+-- Designs/Strong/Additive/HigherMoments/Sweeps/Statement.lean)
 #print axioms StrongKDesign.periodicDesign
 #print axioms StrongKDesign.periodicProfileDesign
 #print axioms StrongKDesign.sweepSharpDesign
@@ -1149,13 +1165,15 @@ carry a `#print axioms` line in its own file. Every report should read
 #print axioms StrongKDesign.rowDaryTree
 #print axioms StrongKDesign.rowExpander
 #print axioms StrongKDesign.rowGrid
--- Middle theorems for sweeps and harmonic reassembly (statements in StrongKDesign/SweepSharp/)
+-- Middle theorems for sweeps and harmonic reassembly (statements in Designs/Strong/Additive/HigherMoments/Sweeps/)
 #print axioms StrongKDesign.middleSweepSharp
 #print axioms StrongKDesign.middleSweepSharp_ge
 #print axioms StrongKDesign.middleSweepSeed
 #print axioms StrongKDesign.harmonicReassembly
--- Two-copy counts for sweeps (statements in Architectures/Sweeps/ProfileStatement.lean, DiamStatement.lean,
--- DiamPathStatement.lean, ChosenStatement.lean)
+-- Two-copy counts for sweeps (statements in Designs/Strong/Additive/SecondMoments/Sweeps/ProfileStatement.lean,
+-- Designs/Strong/Additive/SecondMoments/Sweeps/DiamStatement.lean,
+-- Designs/Strong/Additive/SecondMoments/Sweeps/DiamPathStatement.lean,
+-- Designs/Strong/Additive/SecondMoments/Sweeps/Chosen/Statement.lean)
 #print axioms StrongKDesign.profileK2
 #print axioms StrongKDesign.boundarySumHalf
 #print axioms StrongKDesign.boundarySumLog
@@ -1165,25 +1183,26 @@ carry a `#print axioms` line in its own file. Every report should read
 #print axioms StrongKDesign.diameterDesign
 #print axioms StrongKDesign.repeatedSweepDesign
 -- A designed schedule, weak relative error, and the seed of random matchings (statements in
--- StrongKDesign/Chosen/HeadlineStatement.lean, IntervalProj/Statement.lean,
--- Matching/Statement.lean)
+-- Designs/Strong/Additive/HigherMoments/Sweeps/Chosen/Statement.lean,
+-- Designs/Weak/Relative/HigherMoments/Sweeps/Statement.lean,
+-- Designs/Model/MatchingStatement.lean)
 #print axioms StrongKDesign.Chosen.chosenDesign
 #print axioms StrongKDesign.Chosen.chosenRowTree
 #print axioms StrongKDesign.Chosen.chosenRowExpander
 #print axioms StrongKDesign.Chosen.chosenRowComplete
 #print axioms StrongKDesign.IntervalProj.weakRelSweep
 #print axioms StrongKDesign.matchingSeed
--- Strong k-designs from independent random matchings (statements in StrongKDesign/Matching/Statement.lean and
--- HeadlineStatement.lean)
+-- Strong k-designs from independent random matchings (statements in Designs/Model/MatchingStatement.lean and
+-- Designs/Strong/Additive/HigherMoments/Matchings/Statement.lean)
 #print axioms StrongKDesign.middleMatching
 #print axioms StrongKDesign.matchingDesign
--- Strong relative error for independent random matchings (statements in StrongKDesign/Matching/RelStatement.lean,
--- definition in ApproxDesign/VariantStatement.lean)
+-- Strong relative error for independent random matchings (statements in Designs/Strong/Relative/MatchingStatement.lean,
+-- definition in Designs/ApproxDesign/VariantStatement.lean)
 #print axioms StrongKDesign.matchingRelDesign
--- Strong relative error for one-dimensional brickwork (statements in StrongKDesign/Brickwork/RelStatement.lean)
+-- Strong relative error for one-dimensional brickwork (statements in Designs/Strong/Relative/BrickworkStatement.lean)
 #print axioms StrongKDesign.brickworkRelDesign
 -- Relative error: the operational definitions and the order of the Choi matrices
--- (StrongKDesign/Operational/Relative.lean)
+-- (Designs/Operational/Relative.lean)
 #print axioms StrongKDesign.isRelativeDesign_circuitLaw_iff
 #print axioms StrongKDesign.isRelativeDesign_randomEdgeLaw_iff
 #print axioms StrongKDesign.isRelativeDesign_scheduleLaw_iff
@@ -1223,7 +1242,7 @@ carry a `#print axioms` line in its own file. Every report should read
 #print axioms StrongKDesign.RelativeOrder.relIidDesignOrderLower
 #print axioms StrongKDesign.RelativeOrder.relRandomEdgeOrderLower
 
--- The operational definitions and the additive errors `SErrLe`, `WeakErrLe` (StrongKDesign/Operational/Strong.lean)
+-- The operational definitions and the additive errors `SErrLe`, `WeakErrLe` (Designs/Operational/Strong.lean)
 #print axioms ApproxDesign.isStrongDesign_iff_sErrLe
 #print axioms ApproxDesign.isStrongDesign_scheduleLaw_iff
 #print axioms ApproxDesign.isStrongDesign_circuitLaw_iff_sErrLe

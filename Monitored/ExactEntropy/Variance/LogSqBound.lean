@@ -3,13 +3,13 @@ import ExactEntropy.Variance.UpperGrad
 import RqcLean.Haar.Poincare.Defs
 import ExactEntropy.Variance.Telescope
 import ExactEntropy.Walk.Moments
-import RqcLean.Matrix.SpecSum
+import RqcLean.Matrix.Eigenvalues.SpectralSum
 import RqcLean.Probability.Integrable
 import RqcLean.Channel.HaarStep
-import RqcLean.Matrix.Frame
-import RqcLean.Matrix.Klein
-import RqcLean.Matrix.Loewner
-import RqcLean.Matrix.UnitaryInvariant
+import RqcLean.Matrix.Eigenvalues.Diagonalization
+import RqcLean.Entropy.Klein
+import RqcLean.Matrix.Positive.Loewner
+import RqcLean.Matrix.Eigenvalues.UnitaryInvariant
 
 /-!
 # The `log²` variance bound: `Var S_t ≤ 138 t ε² log² d / d`

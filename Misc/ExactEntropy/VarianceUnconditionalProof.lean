@@ -5,7 +5,7 @@ import Misc.ExactEntropy.PoincareBridge
 /-!
 # Unconditional variance bounds
 
-`TheoremVar1Final`, `TheoremVar2Final` (`ExactEntropy/VarianceUnconditionalStatement.lean`): the Poincaré
+`TheoremVar1Final`, `TheoremVar2Final` (`Misc/ExactEntropy/VarianceUnconditionalStatement.lean`): the Poincaré
 hypothesis of `theoremVar1` / `theoremVar2` is discharged by `ExactEntropyStatement.poincareU'`.
 -/
 

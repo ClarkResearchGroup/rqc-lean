@@ -1,5 +1,5 @@
-import StrongKDesign.RelDesignStatement
-import StrongKDesign.WeakStatement
+import Designs.Weak.Relative.HigherMoments.Criteria.Statement
+import Designs.Model.WeakStatement
 
 /-!
 # Weak additive `k`-error on every architecture: statement
@@ -10,7 +10,7 @@ This file imports only Mathlib (through the Statement files it imports). The pro
 * `RelKDesignWeak`: under the hypotheses of `RelKDesign` the additive weak error `WeakErrLe` is at most `ε`.
 
 Superseded: a relative-error design is a weak design (`ApproxDesign.IsRelativeDesign.isWeakDesign`), so `RelKDesign`
-(`StrongKDesign/RelDesignStatement.lean`) says more.
+(`Designs/Weak/Relative/HigherMoments/Criteria/Statement.lean`) says more.
 -/
 
 noncomputable section

@@ -1,10 +1,10 @@
-import StrongKDesign.Graph.Expander.Coloring
-import StrongKDesign.Hyp
+import Designs.Graphs.EdgeColouring
+import Designs.Model.MiddleStatement
 
 /-!
 # Greedy edge colouring of a bounded-degree graph into matching layers: superseded part
 
-The part of `Designs/Lift/StrongKDesign/Graph/Expander/Coloring.lean` that the main line does not use.
+The part of `Designs/Graphs/EdgeColouring.lean` that the main line does not use.
 
 ## Main declarations
 

@@ -1,5 +1,5 @@
 import RqcLean.Entropy.Factorization.GapFactor
-import RqcLean.Matrix.ProjectionChain
+import RqcLean.Matrix.Projections.Chain
 
 /-!
 # Spectral gaps of sums of projections
@@ -7,7 +7,7 @@ import RqcLean.Matrix.ProjectionChain
 Gaps `Δ ⟨x, x − F x⟩ ≤ Σᵢ ⟨x, x − Pᵢ x⟩` for orthogonal projections `Pᵢ` on a finite-dimensional complex inner
 product space whose common fixed vectors are fixed by the projection `F`, and the same statements for conditional
 expectations on matrices with the Hilbert–Schmidt pairing `hsRe`. The general facts on symmetric projections and the
-gap criterion `gap_of_sq_ge` are in `RqcLean/Matrix/ProjectionChain.lean`, which also has the sharper chain bound
+gap criterion `gap_of_sq_ge` are in `RqcLean/Matrix/Projections/Chain.lean`, which also has the sharper chain bound
 `1 − 2 η cos (π / (N + 1))`.
 
 ## Main results

@@ -1,4 +1,4 @@
-import RqcLean.Matrix.Pivot
+import RqcLean.Matrix.Pivots.SchurPivot
 import ExactEntropy.Tools.PivotPerturbation
 import Mathlib.LinearAlgebra.Matrix.Hermitian
 import Mathlib.LinearAlgebra.Matrix.ToLinearEquiv

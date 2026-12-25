@@ -1,17 +1,19 @@
 import Misc.Designs.Architectures.RandomEdges.RandomEdgeExp.SingleQSectorW
-import StrongKDesign.RandomEdge.MatchedLog.CutQSector
+import Designs.Strong.Additive.HigherMoments.RandomEdges.Step7SetProcess.Mixed
 
 /-!
 # The `Q` sectors on a `c`-edge-connected graph
 
-This file holds the part of `StrongKDesign/RandomEdge/MatchedLog/CutQSector.lean` that only superseded results use.
+This file holds the part of `Designs/Strong/Additive/HigherMoments/RandomEdges/Step7SetProcess/Mixed.lean` that only
+superseded results use.
 
 Gates are Haar on `U(q²)` on an ordered edge of a connected graph `G`, drawn uniformly (`reW G`), and `G` is
 `c`-edge-connected. With `σ = rcSigma c = max 1 (c/2)` and `E = reE G`, the abstract decay theorem
-`qsec_decay_of_family_cap` (`Tools/BellDefect/SingleDecay.lean`) is applied on the time scale `Es = E/σ` to the
-block family of a fractional packing of spanning trees (`Tools/BellDefect/PackFamily.lean`): the interval blocks of a
-virtual path of each tree, with the tree's probability as weight, and one block per edge of `G` with weight
-`1/(σ · 25 M²)`, `M = rsM q k Δ`. Every edge lies in blocks of total weight at most `6/σ`
+`qsec_decay_of_family_cap` (`Designs/Strong/Additive/HigherMoments/RandomEdges/Step7SetProcess/MixedDecay.lean`) is
+applied on the time scale `Es = E/σ` to the block family of a fractional packing of spanning trees
+(`Designs/Graphs/PackingFamily.lean`): the interval blocks of a virtual path of each tree, with the tree's probability
+as weight, and one block per edge of `G` with weight `1/(σ · 25 M²)`, `M = rsM q k Δ`. Every edge lies in blocks of
+total weight at most `6/σ`
 (`graphPacking_rcSigma`, `pblk_mult_le`), and every set of sites with `1 ≤ |A| < n` has at least `σ` crossing edges
 (`rcSigma_le_card_bd`). The constants are those of `qsecLeW_single` with `E` replaced by `Es`. Write-up:
 `Notes/14_12_tree_packing_lift.tex`, Sections 2–4.

@@ -4,7 +4,7 @@ import Mathlib
 # Positive-operator lemmas (note §2): statements
 
 Note: `NewEigenvalues/note/main.tex`, §2 (layer A). This file imports only Mathlib and is the audit
-surface for §2. Proofs are in `NewEigenvalues/PositiveOp/Proof.lean`.
+surface for §2. Proofs are in `Misc/NewEigenvalues/PositiveOp/Proof.lean`.
 
 ## Main definitions
 

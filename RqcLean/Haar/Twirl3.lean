@@ -1,5 +1,5 @@
 import RqcLean.Haar.Twirl2
-import RqcLean.Matrix.Pivot
+import RqcLean.Matrix.Pivots.SchurPivot
 import RqcLean.Spectral.PowerSums
 
 /-!

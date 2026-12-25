@@ -2,8 +2,8 @@ import ExactEntropy.OneStep.Pivots
 import ExactEntropy.Setting
 import ExactEntropy.OneStep.PivotAlgebra
 import RqcLean.Spectral.PartitionPivots
-import RqcLean.Matrix.Cholesky
-import RqcLean.Matrix.Pivot
+import RqcLean.Matrix.Pivots.Cholesky
+import RqcLean.Matrix.Pivots.SchurPivot
 import RqcLean.Spectral.PowerSums
 import RqcLean.Haar.DiagMoments
 import RqcLean.Haar.Twirl3
@@ -25,8 +25,8 @@ degree-three partitions `μ = (3), (2,1), (1³)`, as pivot integrals and in clos
 * **Lemma 5.1** (`lem:deg3`): `zeta3_val`, `zeta21_val`, `zeta111_val` (the error form `zeta_deg3_err` is in
   `EntropyRates/Coefficient/BulkLabels`).
 
-These are the values the variance moments (`Variance/Moments`) need from the rate notes; they depend only
-on `OneStep/Pivots` and the core, not on the covariance and coefficient files of the leaf.
+These are the values the variance moments (`Misc/ExactEntropy/Variance/Moments`) need from the rate notes; they depend
+only on `OneStep/Pivots` and the core, not on the covariance and coefficient files of the leaf.
 -/
 
 open Rqc.DiagMoments (E_det3 E_g3 E_h3 E_k3 E_offdiag E_uw det3 g3 h3 k111 k3 l3 omg)

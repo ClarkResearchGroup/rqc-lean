@@ -1,7 +1,7 @@
 import Misc.RqcLean.Entropy.FamilyPinch
 import Misc.RqcLean.Entropy.Transport
 import Misc.Designs.StrongKDesign.Graph.Cells.Defs
-import StrongKDesign.Graph.Cells.CellTwirl
+import Designs.KCopies.Pairs.IndependentPairs
 import Misc.Designs.StrongKDesign.Witness.K1
 
 /-!

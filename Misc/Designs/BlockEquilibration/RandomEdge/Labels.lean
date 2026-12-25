@@ -1,4 +1,4 @@
-import BlockEquilibration.RandomEdge.Labels
+import Designs.Weak.Relative.SecondMoments.SignChain.Labels
 
 /-!
 # Signed labellings: moves and the cut count

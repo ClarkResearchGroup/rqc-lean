@@ -2,10 +2,10 @@ import ExactEntropy.LogFree.Normalised
 import ExactEntropy.LogFree.Scalar
 import ExactEntropy.Variance.LogSqBound
 import ExactEntropy.Tools.IncrementTraces
-import RqcLean.Matrix.SpecSum
+import RqcLean.Matrix.Eigenvalues.SpectralSum
 import RqcLean.Matrix.Basic
-import RqcLean.Matrix.Frame
-import RqcLean.Matrix.Klein
+import RqcLean.Matrix.Eigenvalues.Diagonalization
+import RqcLean.Entropy.Klein
 import ExactEntropy.Tools.SqrtResolvent
 import RqcLean.Spectral.PowerSums
 

@@ -1,5 +1,5 @@
 import Misc.Designs.Architectures.RandomEdges.RandomEdgeCutStatement
-import StrongKDesign.RandomEdge.MatchedLog.Statement
+import Designs.Model.MinCutDefsStatement
 import Misc.Designs.StrongKDesign.Graph.ExpanderSingleLogStatement
 import Misc.Designs.StrongKDesign.RandomEdge.MatchedLog.ConstStatement
 
@@ -8,7 +8,7 @@ import Misc.Designs.StrongKDesign.RandomEdge.MatchedLog.ConstStatement
 
 This file imports only Mathlib (through the Statement file `Misc/Designs/Architectures/RandomEdges/RandomEdgeCutStatement.lean`
 and those it imports) and is part of the audit surface. The arithmetic of the constants is in
-`StrongKDesign/RandomEdge/MatchedLog/Counts.lean`.
+`Designs/Strong/Additive/HigherMoments/RandomEdges/Law/CountArith.lean`.
 
 ## The model
 

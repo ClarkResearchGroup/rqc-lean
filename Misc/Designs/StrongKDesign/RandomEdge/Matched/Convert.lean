@@ -1,11 +1,11 @@
-import StrongKDesign.RandomEdge.Matched.Convert
+import Designs.Model.RandomEdgeErrors
 import Misc.Designs.StrongKDesign.RandomEdge.Exp.SandwichW
 import Misc.AdaptiveTests.CoStrategyConj
 
 /-!
 # Strong and parallel errors of random gates drawn from `w`: superseded part
 
-The part of `Designs/Lift/StrongKDesign/RandomEdge/Matched/Convert.lean` that the main line does not use.
+The part of `Designs/Model/RandomEdgeErrors.lean` that the main line does not use.
 
 ## Main declarations
 

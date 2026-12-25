@@ -1,6 +1,6 @@
 import Misc.AdaptiveTests.EffectFactor
 import Misc.AdaptiveTests.Link
-import RqcLean.Matrix.Factorization
+import RqcLean.Matrix.Positive.Factorization
 
 /-!
 # Every tester is the acceptance operator of an adaptive experiment
@@ -24,10 +24,11 @@ Write the co-strategy as `N_{k+1} = 1_{O} ⊗ Ξ_{k+1}`, `Tr_{I} Ξ_{k+1} = N_k`
 on `k` there are `B_k` with `B_kᴴ B_k = N_k` and channels such that after `k` queries the state is the pure state
 `E_k B_k |t_k⟩⟩`, `t_k = tvec V` (`E_k` the embedding of `Wires ι ι k` into `ι × RealMem`). The reshaped matrix
 `A = R` (`reshapeRight`) satisfies `Aᴴ A = Tr_I(Rᴴ R) = N_k = B_kᴴ B_k`, so `A = W B_k` with a contraction `W`
-(`exists_contraction_mul_eq` in `RqcLean/Matrix/Factorization.lean`, a Moore–Penrose construction). The next channel has the Kraus operators
-`C = E_in W E_kᴴ` and `D` with `Dᴴ D = 1 − Cᴴ C`; `D` annihilates the reachable states (`D E_k B_k = 0`), and the
-query maps `E_in A |t_k⟩⟩` to `E_{k+1} B_{k+1} |t_{k+1}⟩⟩` with `B_{k+1} = 1_O ⊗ R` (`idLastOut R`). Finally
-`T ⪯ N_r = B_rᴴ B_r` gives `T = B_rᴴ F₀ B_r` with an effect `F₀` (`exists_effect_factor`), and `F = E_r F₀ E_rᴴ`.
+(`exists_contraction_mul_eq` in `RqcLean/Matrix/Positive/Factorization.lean`, a Moore–Penrose construction). The next
+channel has the Kraus operators `C = E_in W E_kᴴ` and `D` with `Dᴴ D = 1 − Cᴴ C`; `D` annihilates the reachable states
+(`D E_k B_k = 0`), and the query maps `E_in A |t_k⟩⟩` to `E_{k+1} B_{k+1} |t_{k+1}⟩⟩` with `B_{k+1} = 1_O ⊗ R`
+(`idLastOut R`). Finally `T ⪯ N_r = B_rᴴ B_r` gives `T = B_rᴴ F₀ B_r` with an effect `F₀` (`exists_effect_factor`), and
+`F = E_r F₀ E_rᴴ`.
 
 ## Main results
 

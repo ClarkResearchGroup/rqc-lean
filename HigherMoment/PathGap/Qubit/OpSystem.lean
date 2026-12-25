@@ -1,7 +1,7 @@
 import PathGap.Qubit.PauliOps
 import PathGap.Qubit.System
-import RqcLean.Matrix.PathFamilies
-import RqcLean.Matrix.SpinTriangle
+import RqcLean.Matrix.Projections.EvenOddChain
+import RqcLean.Matrix.Projections.SpinTriangle
 
 /-!
 # The operators on `t` copies of `n` qubits as a `PauliSystem`

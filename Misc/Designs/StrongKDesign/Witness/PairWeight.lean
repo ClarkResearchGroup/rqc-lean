@@ -1,11 +1,12 @@
 import Misc.Designs.StrongKDesign.RandomEdge.Annealed.Weight
 import Misc.RqcLean.Entropy.FamilyPinch
-import StrongKDesign.Witness.PairWeight
+import Designs.Strong.Additive.HigherMoments.Criteria.WitnessWeight
 
 /-!
 # Lemma W: the bad witness patterns have small weight
 
-This file holds the part of `StrongKDesign/Witness/PairWeight.lean` that only superseded results use.
+This file holds the part of `Designs/Strong/Additive/HigherMoments/Criteria/WitnessWeight.lean` that only superseded
+results use.
 
 For the single-log strong `k`-design theorem with random all-to-all gates (section 4 of the plan). Sector
 `(r + 1, r' + 1)`, `P = (r + 1)(r' + 1)` pairs `x = (i, j)` of a forward and a conjugate copy. `J b`, `b < M`, are

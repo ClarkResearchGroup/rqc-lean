@@ -1,20 +1,20 @@
-import StrongKDesign.RandomEdge.MatchedLog.Main
+import Designs.Strong.Additive.HigherMoments.RandomEdges.NoGlobalPair
 import Misc.Designs.StrongKDesign.RandomEdge.Exp.IntervalW
-import StrongKDesign.RandomEdge.MatchedLog.Arith
-import StrongKDesign.RandomEdge.MatchedLog.CutOrdinary
-import StrongKDesign.RandomEdge.MatchedLog.CutQSector
+import Designs.Strong.Additive.HigherMoments.RandomEdges.Arith
+import Designs.Strong.Additive.HigherMoments.RandomEdges.Step3RegionsToAll.Ordinary
+import Designs.Strong.Additive.HigherMoments.RandomEdges.Step7SetProcess.Mixed
 import Misc.Designs.StrongKDesign.RandomEdge.MatchedLog.Degree
-import StrongKDesign.RandomEdge.MatchedLog.Filter
-import StrongKDesign.RandomEdge.MatchedLog.SectorStep
-import StrongKDesign.RandomEdge.MatchedLog.SmallN
-import StrongKDesign.RandomEdge.MatchedLog.TwoSites
+import Designs.Strong.Additive.HigherMoments.RandomEdges.Step4PairsAreRare.Filter
+import Designs.Strong.Additive.HigherMoments.RandomEdges.Step8PairsBack.SectorStep
+import Designs.Strong.Additive.HigherMoments.RandomEdges.Step8PairsBack.SmallSystems
+import Designs.KCopies.Averages.TwoSites
 import Misc.Designs.StrongKDesign.Middle.PathGapPos
 import Misc.Designs.StrongKDesign.RandomEdge.MatchedLog.ConstStatement
 import Misc.Designs.StrongKDesign.RandomEdge.MatchedLog.Statement
-import StrongKDesign.RandomEdge.Cuts
-import StrongKDesign.RandomEdge.Matched.Convert
-import StrongKDesign.RandomEdge.Matched.CouponLower
-import StrongKDesign.RandomEdge.Matched.CutLower
+import Designs.Strong.Additive.HigherMoments.RandomEdges.Law.MinCutLaw
+import Designs.Model.RandomEdgeErrors
+import Designs.CutBounds.UntouchedSites
+import Designs.CutBounds.OneCut
 import Misc.Designs.StrongKDesign.RandomEdge.Matched.Convert
 import Misc.Designs.StrongKDesign.Recursion
 import Misc.Designs.StrongKDesign.RandomEdge.MatchedLog.TwoSites
@@ -28,10 +28,10 @@ import Misc.Designs.StrongKDesign.RandomEdge.MatchedLog.Arith
 /-!
 # Matched reduction for random edges with `k − 1` strong 2-designs
 
-The part of `Designs/Lift/StrongKDesign/RandomEdge/MatchedLog/Main.lean` that the main line does not use.
+The part of `Designs/Strong/Additive/HigherMoments/RandomEdges/NoGlobalPair.lean` that the main line does not use.
 
 The main line proves these results through the cascade lift, with a weaker hypothesis on `T₂`
-(`Designs/Lift/StrongKDesign/RandomEdge/MatchedLog/CascProof.lean`).
+(`Designs/Strong/Additive/HigherMoments/RandomEdges/Design.lean`).
 
 ## Main results
 

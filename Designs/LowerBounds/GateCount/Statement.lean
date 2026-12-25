@@ -1,8 +1,8 @@
-import ApproxDesign.ScheduleLawStatement
-import ApproxDesign.VariantStatement
-import StrongKDesign.RandomSchedule.LawStatement
-import StrongKDesign.WeakStatement
-import StrongKDesign.Matching.Statement
+import Designs.ApproxDesign.ScheduleLawStatement
+import Designs.ApproxDesign.VariantStatement
+import Designs.Model.RandomScheduleStatement
+import Designs.Model.WeakStatement
+import Designs.Model.MatchingStatement
 
 /-!
 # Every random circuit needs order `n log n` gates to be a weak `k`-design

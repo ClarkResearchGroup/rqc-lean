@@ -2,29 +2,42 @@
 
 ## Folder layout
 
-Libraries are grouped by line of work. Each library's Lake `srcDir` is its group folder, so module names do not contain the group
-(`import ExactEntropy`, file `Monitored/ExactEntropy.lean`), and paths written inside Lean docstrings are relative to the library's `srcDir`.
-The unitary-design work in `Designs/` has three parts on the main line: `K2/` (the `k = 2` results), `Lift/` (the lift from `k = 2` to `k`-designs) and `Architectures/` (corollaries for specific architectures). `Trees/` is a separate study of random edges of complete trees. The import order is `K2` ← `Lift` ← `Architectures` ← `Trees`, never the reverse.
+Libraries are grouped by line of work. For `Monitored/` and `HigherMoment/` the Lake `srcDir` is the group folder, so module names do not
+contain the group (`import ExactEntropy`, file `Monitored/ExactEntropy.lean`). Everything about unitary designs is one library, `Designs`,
+whose module names equal the file paths (`import Designs.Model.ErrorStatement`).
 
 | Folder | Libraries |
 |---|---|
 | `RqcLean/` | the core (below) |
 | `Monitored/` | `ExactEntropy`, `EntropyRates`, `Noisy` |
-| `Designs/K2/` | `BlockEquilibration`, `StrongDesign` (srcDir `Designs/K2`) |
-| `Designs/Lift/` | `StrongKDesign` (srcDir `Designs/Lift`) |
-| `Designs/Architectures/` | `Architectures` (srcDir `Designs`, root `Designs/Architectures.lean`), one subfolder per architecture: `AllToAll/` (a lemma on 2-designs from fixed good schedules), `Brickwork/` (2-designs, and strong relative-error `k`-designs on the open chain), `Expander/` (cutting a bounded-degree graph into tiles, used by the designed schedules), `Grid/`, `Hypercube/`, `Matchings/`, `RandomEdges/` (also all-to-all, star and expander gate counts), `Sweeps/` (sweeps of any connected graph: 2-design counts, strong `k`-designs from one repeated sweep and their rows for graph families, brickwork and expanders among them, designed schedules, the slow tree), `Tree/` (only the definition of the complete `d`-ary tree and basic facts); `TwoDesignStatement.lean` lists the explicit 2-design bounds, one per architecture |
-| `Designs/Trees/` | `Trees` (srcDir `Designs`, root `Designs/Trees.lean`): random edges of the complete `d`-ary tree |
+| `Designs/` | `Designs` (root `Designs.lean`) |
 | `HigherMoment/` | `BrickworkGap`, `BrauerLevels`, `PathGap` |
-| `Misc/` | `Misc` (results that are proved but not on the main line, including the former libraries `PcgLean` and `NewEigenvalues`; module names `Misc.<original module>`, for the design results `Misc.Designs.<original module>`). Guide: `Misc/README.md` |
+| `Misc/` | `Misc` (results that are proved but not on the main line, including the former libraries `PcgLean` and `NewEigenvalues`; module names `Misc.<original module>`, for the design results `Misc.Designs.<module name before 25 Dec 2026>`). Guide: `Misc/README.md` |
 
-Inside `K2/` and `Lift/`, `RandomEdge/` holds what is about random edges, `Brickwork/` what is about brickwork and `Graph/` what is
-about sweeps of a given graph; the rest is general. Some definitions and constants of specific architectures stay in `K2/` or `Lift/`
-because the general machinery imports them; `Designs/Lift/README.md` lists them.
+Folders of `Designs/`:
+
+| Folder | Content |
+|---|---|
+| `ApproxDesign/` | the operational definitions of approximate designs and the equivalences between them; shared with the public repository |
+| `Model/` | the objects that the statements are about, and what follows directly from the definitions: gates, schedules, random edges and matchings, the notions of error used in proofs; `TwoQueries/` for experiments with two queries |
+| `Graphs/` | graphs without gates: grids, trees, tilings, packings, colourings, edge weights |
+| `Constants/` | the explicit constants of the theorems for `k` copies, and their arithmetic |
+| `Operational/` | the operational definitions are equivalent to the errors used in the proofs |
+| `CutBounds/` | lower bounds on errors from one or several cuts, which upper-bound proofs use |
+| `TwoCopies/` | general theory of 2-designs: `VoterReduction/` (two-query experiments reduce to a classical process), `Criteria/` (influence and connectivity), `ConflictCounts/` (independent blocks), `WeightFunction/`, `ConnectedBlocks/` (relative error from connected windows), `MeasurableError/`. Guide: `Designs/TwoCopies/README.md` |
+| `KCopies/` | the steps of the `k`-design proof that do not depend on the architecture: averages, pairs of a forward and a conjugate copy, `Step1EntropyGrows/` to `Step8PairsBack/`, and `TwoHalves/` (`cascadeLift`, joining the two halves of a circuit). Guide: `Designs/KCopies/README.md` |
+| `Strong/Additive/SecondMoments/` | strong 2-designs per architecture: `Sweeps/`, `RandomEdges/`, `Matchings/`, `Trees/`; `ArchitecturesStatement.lean` lists the explicit bounds, one per architecture |
+| `Strong/Additive/HigherMoments/` | strong `k`-designs: `Criteria/` (any fixed circuit with enough connected windows), `Sweeps/` (with designed schedules in `Sweeps/Chosen/`), `RandomEdges/`, `Matchings/` |
+| `Strong/Relative/` | strong `k`-designs with relative error: random matchings and one-dimensional brickwork |
+| `Weak/Relative/SecondMoments/` | weak 2-designs with relative error: the crossing-rate criterion and its consequences per architecture |
+| `Weak/Relative/HigherMoments/` | weak `k`-designs with relative error: `Merging/` (the merging inequality), `Criteria/` (any fixed circuit), `RandomEdges/`, `Sweeps/` |
+| `LowerBounds/` | lower bounds on designs that no upper-bound proof uses, one folder per theorem. Guide: `Designs/LowerBounds/README.md` |
 
 ## The libraries
 
 Each library has a root file (`RqcLean.lean`, `Monitored/ExactEntropy.lean`, ...) and is a `lean_lib` in `lakefile.toml`.
-`lake build` builds all of them except `BlockEquilibration`, which is compiled anyway because `StrongDesign` imports it, and `Misc`, which is not a default target (`lake build Misc`).
+`lake build` builds all of them except `Misc`, which is not a default target (`lake build Misc`). Two parts of `Designs` can be built alone:
+`lake build Designs.LowerBounds` and `lake build Designs.Strong.Additive.SecondMoments.Trees`.
 Projects with their own README describe their layout there.
 
 | Library | Folder | Content | Imports |
@@ -33,15 +46,10 @@ Projects with their own README describe their layout there.
 | `ExactEntropy` | `Monitored/ExactEntropy/` | Entropy of the weakly monitored walk `W_t = U_t B ⋯ U_1 B`: mean to `O(1/d)`, variance, concentration, convergence in probability. Guide: `Monitored/ExactEntropy/README.md` | `RqcLean` |
 | `EntropyRates` | `Monitored/EntropyRates/` | The mean entropy to second order (exact `1/d²` coefficient) and the concentration bounds that use it. A leaf: only the audit files import it. Guide: `Monitored/EntropyRates/README.md` | `RqcLean`, `ExactEntropy` |
 | `Noisy` | `Monitored/Noisy/` | Random compositions of a Kraus family: exact second moments, purity and noise-floor bounds, Born/forced measure transfer, and Theorem A (the moment hierarchy, `Monitored/Noisy/TheoremA/`) | `RqcLean`, `Monitored/ExactEntropy/Statement.lean` (Mathlib-only) |
-| `BlockEquilibration` | `Designs/K2/BlockEquilibration/` | Relative-error 2-designs from `O(log n)` connected blocks of any architecture. Guide: its `README.md` | `RqcLean`, `Monitored/ExactEntropy/Statement.lean` |
-| `StrongDesign` | `Designs/K2/StrongDesign/` | Strong additive-error 2-designs: exact reduction to a classical process and depth bounds (general, bounded degree, i.i.d. random edges; the grid upper bounds are in `Architectures/TwoDesignStatement.lean`, the lower bounds in `Architectures/Grid/`). Guide: its `README.md` | `RqcLean`, `BlockEquilibration` |
+| `Designs` | `Designs/` | Unitary designs from random circuits: additive and relative error, two copies and `k` copies, upper and lower bounds. Folders above. Namespaces are those of the former libraries (`StrongDesign`, `StrongKDesign`, `BlockEquilibration`, `ApproxDesign`). Guides: `Designs/TwoCopies/README.md`, `Designs/KCopies/README.md`, `Designs/LowerBounds/README.md`, `Designs/Strong/Additive/SecondMoments/Trees/README.md` | `RqcLean`, `PathGap` (only `Designs/KCopies/Step2GatesToRegion/PathGapValue.lean`), `Monitored/ExactEntropy/Statement.lean` (only `Designs/TwoCopies/ConnectedBlocks/`) |
 | `BrickworkGap` | `HigherMoment/BrickworkGap/` | Parts of arXiv 2411.13739: the co-deranged characterization of the Weingarten matrix and supporting lemmas. The spectral gap itself is in `PathGap`. Guide: its `README.md` | `RqcLean` |
 | `PathGap` | `HigherMoment/PathGap/` | Spectral gap of the path Hamiltonian of two-site Haar twirls: for `q ≥ 2` it is `1 − (2q/(q²+1)) cos(π/n)` on `n ≥ 2` sites at every order `t ≥ 2`, and the infimum over `n` is `(q−1)²/(q²+1)`; the brickwork layer operator minus the global twirl has norm `(2q/(q²+1)) cos(π/n)`. Exception: for `q = 2`, `n = 3`, `t ≥ 4` both are `1/2`. Guide: its `README.md` | `RqcLean` |
 | `BrauerLevels` | `HigherMoment/BrauerLevels/` | Brauer levels of moment operators: new eigenvalues live on the top level; block-adapted bases. Guide: its `README.md` | `RqcLean`, `BrickworkGap` |
-| `StrongKDesign` | `Designs/Lift/StrongKDesign/` | Strong and weak `k`-designs from strong 2-designs and the path gap; the lift that joins two halves of a circuit, `cascadeLift` (`Cascade/`); fixed circuits with enough connected windows, `windowsKDesign` (`ArbGapPinch*`, `MiddleArb*`); for random edges of any connected graph a matched reduction from `k` to 2 with a factor `log log n` (`RandomEdge/LogLog/`, `Tools/ScaleChain/`); middle theorems with cost `k log(2k)` for sweeps (`SweepSharp/`), designed schedules (`Chosen/`) and random matchings (`Matching/`); strong relative-error `k`-designs from random matchings and one-dimensional brickwork (`StrongRel*`, `Matching/{RelStatement,LayerNorm}`, `Brickwork/`); weak relative-error `k`-designs on every architecture (`RelDesign/`), and for repeated sweeps with explicit dependence on `k` (`IntervalProj/`). Guide: `Designs/Lift/README.md` | `RqcLean`, `StrongDesign`, `ApproxDesign`, `PathGap` (only `Middle/PathGapValue`) |
-| `Architectures` | `Designs/Architectures/<Arch>/` | Corollaries of the `k = 2` results and of the lift for specific architectures. Namespaces are those of the original modules (`StrongKDesign`, `StrongDesign`). Only `Trees`, the audit files and `Misc` import it | `RqcLean`, `StrongDesign`, `ApproxDesign`, `StrongKDesign` |
-| `Trees` | `Designs/Trees/` | Strong 2-designs from random edges of the complete `d`-ary tree: upper bounds for large and for moderate `d`, a lower bound for `d ≥ 8 q⁴`. Namespace `StrongDesign`. Not on the main line: only the audit files and `Misc` import it. Guide: `Designs/Trees/README.md` | `RqcLean`, `StrongDesign`, `ApproxDesign`, `StrongKDesign` (the error `SErrLe`, its two-query form and `Operational/`), `Architectures` (only `Tree/Graph*`) |
-| `LowerBounds` | `Designs/LowerBounds/` | Lower bounds on the number of gates or layers of a design that no upper-bound proof uses. Namespace `StrongKDesign`. Only the audit files and `Misc` import it. The guide also lists the lower bounds that stay elsewhere: `Designs/LowerBounds/README.md` | `RqcLean`, `StrongDesign`, `ApproxDesign`, `StrongKDesign`; may import `Architectures` |
 | `Misc` | `Misc/` | Results that are proved and still compile but are not on the main line: superseded by an asymptotically better result elsewhere, side projects (the perfect-matching ensemble `PcgLean`, `NewEigenvalues`), general theory that the main line does not use (`AdaptiveTests`), unfinished parts. Not a default target. Guide: `Misc/README.md` | `RqcLean` and the main-line libraries; nothing imports it |
 
 ## How they relate
@@ -59,30 +67,35 @@ Projects with their own README describe their layout there.
 
 - **Projects import the core; the core imports no project.** `RqcLean/` imports only Mathlib: never a project file, and never a
   Statement file.
-- **Module names.** Each library's `srcDir` is its group folder, so module names omit the group (`import ExactEntropy`, not
-  `Monitored.ExactEntropy`), and paths in Lean docstrings are relative to the `srcDir` (`Designs/K2/`, `Designs/Lift/`, and
-  `Designs/` for `Architectures` and `Trees`). `lakefile.toml` is the authority on libraries and default targets.
-- **Unitary designs: `K2` ← `Lift` ← `Architectures` ← `Trees`, never the reverse.** Only `Trees`, the audit files and `Misc` import
-  `Architectures`; only the audit files and `Misc` import `Trees`. `HigherMoment/` is a separate line of work; the one import from
-  it is `PathGap` in `Designs/Lift/StrongKDesign/Middle/PathGapValue.lean` (`Misc` may import it too).
-- **Definitions of approximate designs.** `Designs/K2/ApproxDesign/` holds the operational definitions; `Statement.lean`,
-  `EquivalenceStatement.lean` and the proofs of the equivalences (`Basic`, `Parallel`, `MomentOrder`, `Equivalence`, `StrongMono`)
-  are the same files as in the public repository and are changed only together with it (`LawStatement.lean` too, except for one
-  import line). The other
+- **Module names.** In `Designs`, `RqcLean` and `Misc` a module name is the file path. In `Monitored/` and `HigherMoment/` the `srcDir` is the
+  group folder, so module names omit the group (`import ExactEntropy`, not `Monitored.ExactEntropy`). Docstrings give paths relative to the
+  repository root. `lakefile.toml` is the authority on libraries and default targets.
+- **Folders of `Designs/`.** The order `Model`, `Graphs`, `Constants`, `TwoCopies`, `KCopies`, then `Strong` and `Weak`, is the order in which to
+  read; it is not yet the import order, because some general files import a file of `Strong/` or `Weak/`. These rules do hold:
+  `Designs/TwoCopies/` imports nothing from `KCopies/`, `Strong/`, `Weak/` or `LowerBounds/`; no file outside them imports
+  `Designs/LowerBounds/` or `Designs/Strong/Additive/SecondMoments/Trees/`, except the umbrella files, the audit files and `Misc`.
+  `HigherMoment/` is a separate line of work; the one import from it is `PathGap` in
+  `Designs/KCopies/Step2GatesToRegion/PathGapValue.lean` (`Misc` may import it too).
+- **File names in `Designs/`.** A folder per topic, and a file name that says what the file proves; a file with the statements of a folder is
+  called `Statement.lean`. No two paths differ only in upper and lower case.
+- **Definitions of approximate designs.** `Designs/ApproxDesign/` holds the operational definitions; `Statement.lean`,
+  `EquivalenceStatement.lean`, `LawStatement.lean` and the proofs of the equivalences (`Basic`, `Parallel`, `MomentOrder`, `Equivalence`,
+  `StrongMono`) are the same files as in the public repository, except for import lines and for paths in docstrings, and are changed only
+  together with it. The other
   notions of error (`SErrLe`, `MeasErrLe`, `WeakRelLe`, Choi matrices, two-copy channels) are intermediate forms for proofs.
-  A headline theorem on designs outside `Designs/K2` is stated with `IsStrongDesign`, `IsWeakDesign`, `IsRelativeDesign` or
-  `IsStrongRelativeDesign`; its proof ends with an equivalence from `StrongKDesign/Operational/{Strong,Relative,Graph}.lean`.
-  Exceptions: bounds that need less than a design (`SecRelUpper` or `ParErrLe`, see `Designs/LowerBounds/README.md`), statements about
+  A headline theorem on designs is stated with `IsStrongDesign`, `IsWeakDesign`, `IsRelativeDesign` or
+  `IsStrongRelativeDesign`; its proof ends with an equivalence from `Designs/Operational/{Strong, Relative, Graph}.lean`.
+  Exceptions: the two-query theorems of `Designs/TwoCopies/` and `Designs/Weak/Relative/SecondMoments/`, bounds that need less than a design (`SecRelUpper` or `ParErrLe`, see `Designs/LowerBounds/README.md`), statements about
   restricted queries (`RelKDesignAdaptive`, `RelRandomEdgeAdaptive`, `TreeDesignLower`, `TwoDesignWeak*`) and the tool `CascadeLift`.
-- **Trees.** The detailed results on random edges of complete trees go in `Designs/Trees/`; tree bounds that follow directly from a
-  general theorem stay in `Designs/Architectures/`.
+- **Trees.** The detailed results on random edges of complete trees go in `Designs/Strong/Additive/SecondMoments/Trees/`; tree bounds that follow directly from a
+  general theorem stay with that theorem.
 - **Lower bounds.** A lower bound on a design goes in `Designs/LowerBounds/`, one folder per theorem (`Statement.lean` and
-  proofs). Only the audit files and `Misc` import that library. A lower bound that an upper-bound proof uses stays in the library
-  of that proof (for example `StrongKDesign/RandomEdge/Matched/CutLower.lean`), and tree bounds stay in `Designs/Trees/`.
+  proofs). Only the audit files and `Misc` import them. A lower bound that an upper-bound proof uses goes in `Designs/CutBounds/` or
+  stays with that proof (for example `Designs/CutBounds/OneCut.lean`), and tree bounds stay in `Designs/Strong/Additive/SecondMoments/Trees/`.
 - **`Misc/`** holds results that are proved but not on the main line: superseded ones, side projects, unfinished parts. It is divided
-  by topic: everything about unitary designs is in `Misc/Designs/<Library>/`, the general theory of adaptive tests in
+  by topic: everything about unitary designs is in `Misc/Designs/<library before 25 Dec 2026>/`, the general theory of adaptive tests in
   `Misc/AdaptiveTests/`, core files that no main-line result uses in `Misc/RqcLean/` (module `Misc.RqcLean.<Path>`), and the other
-  libraries keep one folder each. Module names are `Misc.Designs.<original module>` for the
+  libraries keep one folder each. Module names are `Misc.Designs.<module name before 25 Dec 2026>` for the
   design results and `Misc.<original module>` otherwise, namespaces unchanged. `Misc/AdaptiveTests/` and `Misc/RqcLean/` import only `RqcLean`. Files in `Misc/` may import the main line; nothing outside `Misc/` imports `Misc`,
   except `MiscAudit.lean`. A result with better constants but worse asymptotics than another result goes to `Misc/`. Never delete
   one instead.
@@ -98,12 +111,12 @@ Projects with their own README describe their layout there.
 
 ```bash
 grep -rn --include="*.lean" "import EntropyRates" RqcLean Monitored/ExactEntropy Monitored/Noisy Designs HigherMoment
-grep -rn --include="*.lean" "^import Trees" RqcLean Monitored HigherMoment Designs/K2 Designs/Lift Designs/Architectures Designs/Architectures.lean
-grep -rn --include="*.lean" "^import Architectures" Designs/K2 Designs/Lift
-grep -rn --include="*.lean" "^import LowerBounds" RqcLean Monitored HigherMoment Designs | grep -v "^Designs/LowerBounds"
-grep -rn --include="*.lean" "^import StrongKDesign" Designs/K2
-grep -rn --include="*.lean" "^import Misc" RqcLean Monitored Designs HigherMoment
-grep -rnE --include="*.lean" "^import (Misc.Designs|StrongDesign|StrongKDesign|Architectures|BlockEquilibration)" Misc/AdaptiveTests
+grep -rn --include="*.lean" "^import Designs.Strong.Additive.SecondMoments.Trees" RqcLean Monitored HigherMoment Designs | grep -v "^Designs/Strong/Additive/SecondMoments/Trees"
+grep -rn --include="*.lean" "^import Designs.LowerBounds" RqcLean Monitored HigherMoment Designs | grep -v "^Designs/LowerBounds"
+grep -rnE --include="*.lean" "^import Designs.(KCopies|Strong|Weak|LowerBounds)" Designs/TwoCopies
+grep -rnE --include="*.lean" "^import Designs$" RqcLean Monitored HigherMoment Designs Misc
+grep -rn --include="*.lean" "^import Misc" RqcLean Monitored Designs Designs.lean HigherMoment
+grep -rnE --include="*.lean" "^import (Misc.Designs|Designs)" Misc/AdaptiveTests Misc/RqcLean
 grep -rn '^import ExactEntropy' Monitored/Noisy Monitored/Noisy.lean | grep -v '^Monitored/Noisy/Statement.lean'
 ```
 
@@ -117,7 +130,7 @@ checks live in audit files:
 - `Audit.lean` at the root (project theorems), `lake build Audit`;
 - `HeadlineAudit.lean` at the root (all design theorems that the root `README.md` names, and the headline theorems of the other projects), `lake build HeadlineAudit`;
   its output must match `HeadlineAudit.expected`;
-- `Designs/K2/BlockEquilibrationAudit.lean`, `lake build BlockEquilibrationAudit`;
+- `Designs/TwoCopies/ConnectedBlocksAudit.lean`, `lake build Designs.TwoCopies.ConnectedBlocksAudit`;
 - `MiscAudit.lean` at the root (the results in `Misc/`), `lake build MiscAudit`.
 
 To check a theorem without editing the repository, write a scratch file outside the repo and run

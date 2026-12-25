@@ -4,7 +4,7 @@ import Misc.NewEigenvalues.Pointwise.Statement
 /-!
 # Pointwise eigenvalue facts (E1)-(E6) and Weyl monotonicity: proofs
 
-Proves the Props of `NewEigenvalues/Pointwise/Statement.lean`:
+Proves the Props of `Misc/NewEigenvalues/Pointwise/Statement.lean`:
 
 * `nuOrder`, `weylMono` (via the spectral theorem and a dimension count for the middle eigenvalue),
 * `e1`, `e2`, `e3`, `e4RankOne`, `e4`, `e5`, `e5Det`, `e6Sy`, `e6Exp`.

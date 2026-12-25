@@ -1,15 +1,15 @@
 import Misc.Designs.StrongKDesign.RandomEdge.AllToAllAnnealedStatement
-import StrongKDesign.Middle.MixedDischarge
-import StrongKDesign.Middle.PathGapSanity
+import Designs.Strong.Additive.HigherMoments.Criteria.StartValues
+import Designs.KCopies.Step2GatesToRegion.PathGapBasic
 import Misc.Designs.StrongKDesign.LadderLemmas
-import StrongKDesign.MiddleArbConst
+import Designs.Constants.AnyGraph
 import Misc.Designs.StrongKDesign.LadderStatement
 
 /-!
 # Constants of the annealed all-to-all theorem
 
 Arithmetic facts about the constants of `StrongKDesign/AllToAllAnnealedStatement.lean` (`annA`, `annA0`, `annNord`,
-`annNq`, `Nann`), proved from `StrongKDesign/MiddleArbConst.lean` and the brickwork constants at `L = n`, `D = 1`.
+`annNq`, `Nann`), proved from `Designs/Constants/AnyGraph.lean` and the brickwork constants at `L = n`, `D = 1`.
 
 ## Main results
 

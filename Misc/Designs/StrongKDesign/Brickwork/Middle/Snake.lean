@@ -1,10 +1,10 @@
-import StrongKDesign.Brickwork.Middle.Snake
-import StrongKDesign.Brickwork.Rows.Brick
+import Designs.Graphs.Tiles
+import Designs.Graphs.Brickwork
 
 /-!
 # The snake Hamiltonian path on the `D`-dimensional box, tiles and blocks: superseded part
 
-Companion of `Designs/Lift/StrongKDesign/Brickwork/Middle/Snake.lean`,
+Companion of `Designs/Graphs/Tiles.lean`,
 which holds the declarations that the main line uses.
 
 Sites are `Fin (L ^ D)` with base-`L` digits. On digit vectors `p : Fin D → Fin L` (digit `0` lowest), `snakeDig` reads
@@ -24,7 +24,7 @@ coordinates follow the snake in dimension `D − 1`:
   sweeps of brickwork of depth `2Ds`.
 * `period_isGSweep_snake`: every sweep is a `(4D − 2)`-sweep (overlap `g = 4D − 2`: each gate shares a site with at
   most `4D − 2` earlier and at most `4D − 2` later gates of the sweep; this is `period_isGSweep` of
-  `StrongKDesign/Brickwork/Rows/Brick.lean`) and fires each snake edge.
+  `Designs/Graphs/Brickwork.lean`) and fires each snake edge.
 * `tile_unique`: a position lies in at most one tile.
 * `pathSites L D a b`: the sites at positions `[a, b)`, of cardinality `b − a` (`card_pathSites`), and the block
   site sets `blockSites`, of cardinality in `[2ℓ, 3ℓ)` (`card_blockSites`); `snakeEdge_mem_blockSites`: both sites of

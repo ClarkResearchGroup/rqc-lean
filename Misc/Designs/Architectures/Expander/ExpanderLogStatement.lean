@@ -1,6 +1,6 @@
-import StrongKDesign.Rows.Statement
-import StrongKDesign.Middle.PathGap
-import StrongDesign.ExpanderDefs
+import Designs.Graphs.StaircaseStatement
+import Designs.Model.PathGapStatement
+import Designs.Graphs.ExpansionStatement
 import Misc.Designs.Architectures.Expander.WinStatement
 import Misc.Designs.StrongKDesign.Rows.Statement
 import Misc.Designs.StrongKDesign.LadderStatement
@@ -11,10 +11,11 @@ import Misc.Designs.StrongKDesign.Middle.PathGap
 
 Note: "Strong unitary designs on expanders and the complete graph" (4 Dec 2026), Theorem 1.1 for `k ≥ 3`; plan
 `Notes/plans/EXPANDER_LOGDEPTH_PLAN.md`. This file imports only Mathlib (through the Statement files
-`StrongKDesign/Rows/Statement.lean`, `StrongKDesign/Middle/PathGap.lean`, `StrongDesign/ExpanderDefs.lean`,
-`Architectures/Expander/WinStatement.lean` and those they import). The proof is in
-`Architectures/Expander/ExpanderLogProof.lean`. The complete-graph statement `CompleteKDesignLogGap`, which uses the
-constants of this file, is in `Misc/Designs/Architectures/CompleteGraph/CompleteLogStatement.lean`.
+`Designs/Graphs/StaircaseStatement.lean`, `Designs/Model/PathGapStatement.lean`,
+`Designs/Graphs/ExpansionStatement.lean`, `Misc/Designs/Architectures/Expander/WinStatement.lean` and those they
+import). The proof is in
+`Misc/Designs/Architectures/Expander/ExpanderLogProof.lean`. The complete-graph statement `CompleteKDesignLogGap`, which
+uses the constants of this file, is in `Misc/Designs/Architectures/CompleteGraph/CompleteLogStatement.lean`.
 
 A schedule is a list of *matching layers* of a graph `G`: each layer is a list of edges of `G`, no two of which share
 a site, so the depth of the schedule is the number of layers. Every gate is an independent Haar gate on `U(q²)`.
@@ -24,8 +25,8 @@ The construction alternates `k − 1` strong 2-design seeds with `k − 2` *bloc
 blocks of about `log_q(n/θ²)` sites, each block running sweeps of a spanning tree of the block, which approximate the
 Haar twirl on the block; the block twirls are glued in CP order. No path-gap hypothesis
 is needed (`pathGap_pos`). The only non-arithmetic assumption is, on expanders, Win's spanning-tree criterion
-`WinSpanningTree` (`Architectures/Expander/WinStatement.lean`), a published theorem of graph theory not proved in
-Lean.
+`WinSpanningTree` (`Misc/Designs/Architectures/Expander/WinStatement.lean`), a published theorem of graph theory not
+proved in Lean.
 
 ## Constants
 

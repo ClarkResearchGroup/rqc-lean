@@ -1,11 +1,11 @@
 import Misc.Designs.StrongKDesign.Graph.Cells.TheoremM
 import Misc.Designs.StrongKDesign.Graph.Cells.BadWeight
-import StrongKDesign.Graph.Cells.GraphWindow
+import Designs.Graphs.GraphWindow
 import Misc.Designs.StrongKDesign.Graph.ExpanderSingleLogConst
-import StrongKDesign.Middle.ArbQSector
-import StrongKDesign.Middle.MixedDischarge
-import StrongKDesign.Middle.Recursion
-import StrongKDesign.Middle.VPathExists
+import Designs.Strong.Additive.HigherMoments.Criteria.MixedSectors
+import Designs.Strong.Additive.HigherMoments.Criteria.StartValues
+import Designs.Constants.PairRecursion
+import Designs.Graphs.VirtualPathExists
 import Misc.Designs.StrongKDesign.Middle.OrdinaryRoute
 import Misc.Designs.StrongKDesign.Graph.Cells.GraphWindow
 import Misc.Designs.StrongKDesign.Graph.ExpanderSingleLogStatement

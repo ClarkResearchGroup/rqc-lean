@@ -1,7 +1,7 @@
 import RqcLean.Entropy.Basic
-import RqcLean.Matrix.HSNorm
+import RqcLean.Matrix.HilbertSchmidt.ConditionalExpectation
 import RqcLean.Matrix.Basic
-import RqcLean.Matrix.Factorization
+import RqcLean.Matrix.Positive.Factorization
 
 /-!
 # From a Hilbert–Schmidt bound to a total-variation bound

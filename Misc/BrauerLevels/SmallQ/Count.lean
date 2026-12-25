@@ -4,7 +4,7 @@ import Misc.BrauerLevels.SmallQ.Site
 /-!
 # Proposition site (c): the counting input (note §5, L347, L361–364)
 
-Proofs for `BrauerLevels/SmallQ/Statement.lean`; line numbers refer to `BrauerLevels/note/main.tex`.
+Proofs for `Misc/BrauerLevels/SmallQ/Statement.lean`; line numbers refer to `BrauerLevels/note/main.tex`.
 
 Main results:
 

@@ -1,7 +1,7 @@
-import StrongKDesign.Graph.ExpanderSingleLogStatement
-import StrongKDesign.MiddleArbPinchConst
-import StrongKDesign.MiddleArbConst
-import StrongKDesign.Middle.PathFactor
+import Designs.Model.GraphWindowStatement
+import Designs.Strong.Additive.HigherMoments.Criteria.Constants
+import Designs.Constants.AnyGraph
+import Designs.KCopies.Step3RegionsToAll.Bisection
 import Misc.Designs.StrongKDesign.Graph.ExpanderSingleLogStatement
 import Misc.Designs.StrongKDesign.LadderStatement
 import Misc.Designs.StrongKDesign.MiddleArbRouteStatement

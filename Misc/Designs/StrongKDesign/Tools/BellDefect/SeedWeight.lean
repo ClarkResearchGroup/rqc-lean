@@ -1,5 +1,5 @@
 import Misc.Designs.StrongKDesign.RandomEdge.Exp.WeightW
-import StrongKDesign.Tools.BellDefect.CrossTransfer
+import Designs.KCopies.Step6DefectShrinks.Transfer
 
 /-!
 # The Bell weight after the seed

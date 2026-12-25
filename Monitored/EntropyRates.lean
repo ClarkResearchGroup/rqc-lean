@@ -71,15 +71,19 @@ except the audit files `Audit.lean` and `HeadlineAudit.lean`. It holds the four 
 error term of `Main.main_clean` (Theorem 1 of `ExactEntropy`) to the exact `1/d²` coefficient and to a second-order
 remainder, and the two concentration bounds that need the second-order mean.
 
-* `EntropyRates/Proof.lean` (`theorem4`) and `EntropyRates/Theorem3Proof.lean` (`theorem3`, `theorem3'`): the proofs of the propositions `Theorem3`, `Theorem3'`,
-  `Theorem4` stated in `ExactEntropy/Statement.lean` (namespace `ExactEntropyStatement`, shared with `ExactEntropy`).
-* `EntropyRates/ConcProof.lean`, `EntropyRates/ConcThetaFreeProof.lean`: `theoremConc` and `theoremConc2`, the Chebyshev bounds of
-  `ExactEntropy/ConcStatement.lean` and `ExactEntropy/ConcThetaFreeStatement.lean`; their mean offset `mean_offset_le` is `theorem4`.
+* `EntropyRates/Proof.lean` (`theorem4`) and `Misc/EntropyRates/Theorem3Proof.lean` (`theorem3`, `theorem3'`): the
+  proofs of the propositions `Theorem3`, `Theorem3'`, `Theorem4` stated in `ExactEntropy/Statement.lean` (namespace
+  `ExactEntropyStatement`, shared with `ExactEntropy`).
+* `Misc/EntropyRates/ConcProof.lean`, `Misc/EntropyRates/ConcThetaFreeProof.lean`: `theoremConc` and `theoremConc2`, the
+  Chebyshev bounds of
+  `Misc/ExactEntropy/ConcStatement.lean` and `Misc/ExactEntropy/ConcThetaFreeStatement.lean`; their mean offset
+  `mean_offset_le` is `theorem4`.
 * `Covariance/` (rate note 1; the bound `K(τ)` is `Covariance/KBound.lean`), `Coefficient/` (rate note 2: the exact `1/d²`
   coefficient `g(τ)`; its glue lemmas are `Coefficient/Glue.lean`), `FirstOrderTerm/` (rate note 3: first order in `q, ε²`; `Main.main_eps2`,
   `Main.main_eps2_envelope`, `Main.fluct_eps2`), `AllTau/` (rate note 4: all `τ` at second order; `Main.main_eps4`,
   `Main.main_eps4_envelope`), `Profiles/` (the closed-form profiles `φ`, `g` in `Profiles/PhiG.lean`, their finite-`d` gap in
-  `Profiles/PhiGap.lean`, and the final forms for all `τ` in `Profiles/Main.lean`), `Tools/DiagMomentClosedForms`.
+  `Profiles/PhiGap.lean`, and the final forms for all `τ` in `Misc/EntropyRates/Profiles/Main.lean`),
+  `Tools/DiagMomentClosedForms`.
 
 The statements of `Theorem3`, `Theorem3'`, `Theorem4`, `TheoremConc` and `TheoremConc2` are in `ExactEntropy`'s Statement
 files; to audit them run `#print axioms ExactEntropyStatement.theorem3` (and so on) after `import EntropyRates`.

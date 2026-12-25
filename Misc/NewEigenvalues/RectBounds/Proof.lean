@@ -4,7 +4,7 @@ import Mathlib
 /-!
 # Elementary bounds for the `[k⁴, k⁴]` eigenvalue: proofs
 
-Proves the statements of `NewEigenvalues/RectBounds/Statement.lean`:
+Proves the statements of `Misc/NewEigenvalues/RectBounds/Statement.lean`:
 
 * `lkClosedForm : LkClosedForm`, `lkGt : LkGt`, `lkValues : LkValues` (Theorem L (5.7)),
 * `upperTrivialIntegral : UpperTrivialIntegral`, `upperTrivial : UpperTrivial` (Theorem U (5.8)(a)).

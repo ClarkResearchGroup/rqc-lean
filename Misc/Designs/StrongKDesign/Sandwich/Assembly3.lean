@@ -1,5 +1,5 @@
-import StrongKDesign.Bridge2
-import StrongKDesign.Hyp
+import Designs.Model.TwoCopies
+import Designs.Model.MiddleStatement
 import Misc.Designs.StrongKDesign.Sandwich.Assembly2
 import Misc.Designs.StrongKDesign.Hyp
 import Misc.Designs.StrongKDesign.Sandwich.OuterAvg

@@ -17,7 +17,7 @@
 \sloppy\emergencystretch=5em
 
 Each statement paraphrases a Lean proposition stated in a Mathlib-only Statement file; the Lean name and file follow
-each theorem (paths relative to \texttt{Designs/K2/}, to \texttt{Designs/} for \texttt{Architectures/...}, or to the repository root for \texttt{Misc/...}). All proofs print only
+each theorem (paths relative to the repository root). All proofs print only
 \texttt{[propext, Classical.choice, Quot.sound]} under \texttt{\#print axioms}. Where Lean proves less than the
 sentence says, a remark says so.
 
@@ -62,7 +62,7 @@ of Parella-Dilm\'e, Barber\`a-Rodr\'iguez, Oliviero and Mele (arXiv:2608.13491).
 \noindent Lean states most strong-design results for experiments whose intermediate channel is a single unitary and
 whose measurement has two outcomes; \texttt{StrongDesign.MeasurableEquivalence} shows this loses nothing, and the
 companions with suffix \texttt{Meas} (\texttt{strongDesignUniversalMeas}, \dots) state the measurable-error conclusions
-(\texttt{StrongDesign/MeasurableStatement.lean} or, for superseded results, \texttt{Misc/}).
+(\texttt{Designs/TwoCopies/MeasurableError/Statement.lean} or, for superseded results, \texttt{Misc/}).
 
 %======================================================================
 \section{Relative-error 2-designs}
@@ -73,7 +73,7 @@ If $S$ contains $K\ge1$ connected blocks and $\delta=(n-2)\,\theta^K<1$, then
 (1-\delta)\,\Phi_{\mathrm{Haar}}\;\preceq\;\Phi_{C_S}\;\preceq\;\frac1{1-\delta}\,\Phi_{\mathrm{Haar}} .
 \]
 \end{theorem}
-\noindent Lean: \texttt{BlockEquilibration.circuitTheorem} (\texttt{BlockEquilibration/Quantum/Statement.lean}).
+\noindent Lean: \texttt{BlockEquilibration.circuitTheorem} (\texttt{Designs/TwoCopies/ConnectedBlocks/CircuitDesignStatement.lean}).
 
 \begin{theorem}[Design depth]\label{thm:designcor}
 If $0<\varepsilon\le1$ and $S$ contains
@@ -164,9 +164,9 @@ the Haar one in the completely positive order. In particular each of the followi
 Conversely, if $R$ independent copies of $B$ satisfy the upper bound with error $\frac14$, then $R\ge\frac1{8\kappa(B)}$.
 \end{theorem}
 \noindent Lean (\texttt{StrongDesign}): \texttt{relativeCriterion}, \texttt{relativeConverse}
-(\texttt{StrongDesign/RelativeStatement.lean}), \texttt{relativeDesignBlocks}, \texttt{relativeDesignEdges},
+(\texttt{Designs/Weak/Relative/SecondMoments/CriterionStatement.lean}), \texttt{relativeDesignBlocks}, \texttt{relativeDesignEdges},
 \texttt{relativeDesignTree}, \texttt{relativeDesignAllToAll}, \texttt{relativeDesignThinned}
-(\texttt{Architectures/RelativeTwoDesignStatement.lean}). Fixed circuits with connected windows are covered by
+(\texttt{Designs/Weak/Relative/SecondMoments/ArchitecturesStatement.lean}). Fixed circuits with connected windows are covered by
 Theorem~\ref{thm:designcor}.
 
 %======================================================================
@@ -198,7 +198,7 @@ the gates, except in (d).
 \noindent Lean (\texttt{StrongDesign}): \texttt{twoDesignRandomEdges}, \texttt{twoDesignAllToAll}, \texttt{twoDesignStar},
 \texttt{twoDesignTypical}, \texttt{twoDesignBrickwork}, \texttt{twoDesignBrickworkWindows}, \texttt{twoDesignHypercube},
 \texttt{twoDesignMatchings}, \texttt{twoDesignPath}, \texttt{twoDesignGridRandom}, \texttt{twoDesignDiam},
-\texttt{twoDesignDiamSweeps} (\texttt{Architectures/TwoDesignStatement.lean}). The constants in (i) are explicit in Lean. Two queries in
+\texttt{twoDesignDiamSweeps} (\texttt{Designs/Strong/Additive/SecondMoments/ArchitecturesStatement.lean}). The constants in (i) are explicit in Lean. Two queries in
 the same direction need only $18\frac Ec\log\frac n\varepsilon$ random edges of $G$ (\texttt{twoDesignWeak}). In (a) and (d), $h$ and $c$
 may be any lower bounds for the expansion and the smallest cut.
 
@@ -223,8 +223,8 @@ R\,\log2\;\ge\;16\,T+18\log\frac{2n}{\varepsilon},
 \]
 then $C_S$ is a strong $\varepsilon$-approximate 2-design.
 \end{theorem}
-\noindent Lean: \texttt{StrongDesign.wallBlocks} (\texttt{StrongDesign/BlockStatement.lean}; the wall cost is defined in
-\texttt{StrongDesign/WallStatement.lean}). Lean allows the blocks to be random and independent, and takes for $f$ any nondecreasing lower
+\noindent Lean: \texttt{StrongDesign.wallBlocks} (\texttt{Designs/TwoCopies/ConflictCounts/BlockCriterionStatement.lean}; the wall cost is defined in
+\texttt{Designs/TwoCopies/ConflictCounts/WallCostStatement.lean}). Lean allows the blocks to be random and independent, and takes for $f$ any nondecreasing lower
 bound $f\ge1$ on the wall cost. An earlier version, with $27\,T+97\log(n^2/\varepsilon)+510$ blocks, is \texttt{strongDesignWall}
 (\texttt{Misc/Designs/Sharpenings/WallStatement.lean}).
 
@@ -245,9 +245,9 @@ the circuit is a strong $\varepsilon$-approximate 2-design. If $T<D(n^{1/D}-1)$,
 2-design for any $\varepsilon<1-q^{-2}$. So for fixed $D$ the required depth is $\Theta(n^{1/D})$ up to the additive
 $\log(n/\varepsilon)$.
 \end{corollary}
-\noindent Lean: \texttt{StrongDesign.twoDesignBrickwork} (upper bound, \texttt{Architectures/TwoDesignStatement.lean}) and
+\noindent Lean: \texttt{StrongDesign.twoDesignBrickwork} (upper bound, \texttt{Designs/Strong/Additive/SecondMoments/ArchitecturesStatement.lean}) and
 \texttt{gridDBrickworkDepthLower} (lower bound, for any order of the layers,
-\texttt{Architectures/Grid/GridDBrickworkStatement.lean}), with grid side $L=n^{1/D}$. The two bounds follow from more
+\texttt{Designs/Strong/Additive/SecondMoments/Sweeps/Grid/DepthLowerStatement.lean}), with grid side $L=n^{1/D}$. The two bounds follow from more
 general statements that count disjoint \emph{rounds}, stretches of the circuit that apply a gate to every
 nearest-neighbour pair at least once in any order: $R\ge67D^2n^{1/D}+26\log(2n/\varepsilon)$ rounds suffice
 (\texttt{twoDesignBrickworkWindows}), and any $2D$ consecutive brickwork layers form a round. The
@@ -295,7 +295,7 @@ $\kappa=\frac{2}{\log((q+1)^2/4q)}(\log n+\log\frac1\varepsilon)$ is the number 
 \item \emph{2D grid:} on an $L\times L$ grid, every gate is a nearest-neighbour pair, every block applies every
   grid edge, and $R\ge756L+97\log(L^4/\varepsilon)+510$ (\texttt{strongDesignGrid}).
 \end{itemize}
-Files: \texttt{StrongDesign/StrongStatement.lean} (\texttt{strongDesignUniversal}, \texttt{strongDesignBoundedDegree}); the
+Files: \texttt{Designs/Model/TwoQueries/DesignStatement.lean} (\texttt{strongDesignUniversal}, \texttt{strongDesignBoundedDegree}); the
 superseded variants are in \texttt{Misc/}: \texttt{Misc/Designs/StrongDesign/StrongStatement.lean} (\texttt{strongDesignTheorem}),
 \texttt{Misc/Designs/Architectures/Grid/StrongStatement.lean} (\texttt{strongDesignGrid}), \texttt{Misc/Designs/Sharpenings/}
 (\texttt{strongDesignUniversalSharp}, \texttt{strongDesignExpansion}, \texttt{strongDesignHypercube}). Each Lean name in this list has a \texttt{Meas} companion with the
@@ -317,7 +317,7 @@ some two-query experiment with these queries has advantage at least $1-q^{-2}\ge
 lightcone when the second query is $U$ or $\bar U$.
 \end{theorem}
 \noindent Lean: \texttt{StrongDesign.LightconeExperiment}, with the companion \texttt{LightconeLowerBound}
-(\texttt{StrongDesign/LightconeStatement.lean}).
+(\texttt{Designs/Model/TwoQueries/LightConeStatement.lean}).
 
 \begin{theorem}[Depth lower bounds]\label{thm:depthlb}
 In each of the following cases some backward lightcone and some forward lightcone miss a qudit, so (when every qudit
@@ -332,7 +332,7 @@ is acted on) $C_S$ is not a strong $\varepsilon$-approximate 2-design for any $\
 \noindent Lean: \texttt{StrongDesign.LightconeGraph}, \texttt{LightconeLogDepth} (same file) and, for the $L\times L$ grid,
 \texttt{LightconeGrid} (\texttt{Misc/Designs/Architectures/Grid/LightconeStatement.lean}).
 Lean states the conclusion as a bound on the quantity that controls all such experiments, for both $S$ and its
-reverse; the $D$-dimensional grid case of (a) is \texttt{gridDLightcone} (\texttt{Architectures/Grid/GridDBrickworkStatement.lean}).
+reverse; the $D$-dimensional grid case of (a) is \texttt{gridDLightcone} (\texttt{Designs/Strong/Additive/SecondMoments/Sweeps/Grid/DepthLowerStatement.lean}).
 
 %======================================================================
 \section{Bounds for specific architectures}\label{sec:arch}
@@ -376,7 +376,7 @@ Theorem~\ref{thm:depthlb}(a) with the distance $n-1$ between the end sites. Stro
 \item \emph{Relative error.} A round is a connected block, so $\kappa$ rounds suffice (Theorem~\ref{thm:designcor}): depth
   $2D\kappa\approx34D(\log n+\log\frac1\varepsilon)$, independent of the side length.
 \item \emph{Strong.} Corollary~\ref{cor:brickwork}: $67D^2n^{1/D}+26\log\frac{2n}\varepsilon$ rounds. The proof (Lean,
-  \texttt{Architectures/Grid/GridDProof.lean} for the matching bound and the sum, \texttt{Architectures/TwoDesign.lean} for the
+  \texttt{Designs/Strong/Additive/SecondMoments/Sweeps/Grid/MatchingIsoperimetry.lean} for the matching bound and the sum, \texttt{Designs/Strong/Additive/SecondMoments/Architectures.lean} for the
   conclusion) runs as follows. Let $A$ be a set with $m=\min(|A|,n-|A|)$. A discrete Loomis--Whitney inequality bounds $m^{(D-1)/D}$ by the
   number of lines in some coordinate direction that meet $A$. A line that meets $A$ either lies inside $A$ (at most
   $m/L\le2^{-1/D}m^{(D-1)/D}$ such lines, as $m\le L^D/2$) or contains a grid edge along the line with exactly one end

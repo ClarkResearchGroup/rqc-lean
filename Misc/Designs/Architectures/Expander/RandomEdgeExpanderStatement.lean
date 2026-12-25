@@ -7,7 +7,8 @@ import Misc.Designs.StrongKDesign.Middle.PathGap
 
 Note: `Notes/wip/witness/random_edge_expander.md` (Theorem RE′); the Lean form of the argument is section 2 of
 `Notes/wip/witness/random_edge_blueprint.md`. This file imports only Mathlib (through the Statement file
-`StrongKDesign/RandomEdgeExpanderStatement.lean`, which defines the model `reW G` and the `re*` constants, and those
+`Misc/Designs/StrongKDesign/RandomEdgeExpanderStatement.lean`, which defines the model `reW G` and the `re*` constants,
+and those
 it imports) and is part of the audit surface. The proof is in `Misc/Designs/Architectures/RandomEdges/RandomEdgeExpanderFree.lean`.
 
 `G` is a connected graph on the `n` sites with max degree `≤ d` (`MaxDegLe`) and edge expansion `≥ h`

@@ -1,13 +1,13 @@
-import StrongKDesign.Middle.ArbStatic
-import StrongKDesign.Middle.ArbBlock
+import Designs.Strong.Additive.HigherMoments.Criteria.OneState
+import Designs.KCopies.Step2GatesToRegion.VirtualPairs
 import Misc.Designs.StrongKDesign.Middle.SweepBrickwork
 import Misc.Designs.StrongKDesign.Tools.SweepProductionJS
-import StrongKDesign.Criteria.Definitions
+import Designs.Strong.Additive.HigherMoments.Criteria.Definitions
 
 /-!
 # Per-window bounds for arbitrary `g`-sweeps: superseded part
 
-The part of `Designs/Lift/StrongKDesign/Middle/ArbStatic.lean` that the main line does not use.
+The part of `Designs/Strong/Additive/HigherMoments/Criteria/OneState.lean` that the main line does not use.
 
 ## Main declarations
 

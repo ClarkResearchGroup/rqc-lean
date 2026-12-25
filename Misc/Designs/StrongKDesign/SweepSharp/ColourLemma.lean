@@ -1,10 +1,10 @@
-import StrongKDesign.SweepSharp.ColourLemma
-import StrongKDesign.SweepSharp.ColourSites
+import Designs.Strong.Additive.HigherMoments.Sweeps.Colouring
+import Designs.Strong.Additive.HigherMoments.Sweeps.ColouringSites
 
 /-!
 # Simultaneous Bell bounds by colouring the sites: superseded part
 
-The part of `Designs/Lift/StrongKDesign/SweepSharp/ColourLemma.lean` that the main line does not use.
+The part of `Designs/Strong/Additive/HigherMoments/Sweeps/Colouring.lean` that the main line does not use.
 
 ## Main declarations
 

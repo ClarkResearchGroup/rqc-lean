@@ -1,4 +1,4 @@
-import BlockEquilibration.Partition
+import Designs.TwoCopies.ConnectedBlocks.SetPartitions
 
 /-!
 # Proposition 8(b): percolation along a list of edges

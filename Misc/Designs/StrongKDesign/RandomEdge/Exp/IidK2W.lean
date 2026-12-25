@@ -1,14 +1,15 @@
-import StrongKDesign.RandomEdge.Exp.IidK2W
-import StrongDesign.Core.CutBoundary
-import StrongDesign.RandomEdge.ProofVol
-import StrongKDesign.RandomEdge.Exp.Base
+import Designs.Strong.Additive.HigherMoments.RandomEdges.Law.CountUpper
+import Designs.Strong.Additive.SecondMoments.RandomEdges.CutBoundary
+import Designs.Strong.Additive.SecondMoments.RandomEdges.Volume
+import Designs.Strong.Additive.HigherMoments.RandomEdges.Law.PathConstants
 import Misc.Designs.StrongDesign.ProofMeasurable
 import Misc.Designs.StrongDesign.RandomEdge.StrongStatement
 
 /-!
 # The case `k = 2` for random gates drawn from `w` (part not on the main line)
 
-Split off from `Designs/Lift/StrongKDesign/RandomEdge/Exp/IidK2W.lean`, which keeps what the main line uses.
+Split off from `Designs/Strong/Additive/HigherMoments/RandomEdges/Law/CountUpper.lean`, which keeps what the main line
+uses.
 
 ## Main results
 

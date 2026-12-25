@@ -1,5 +1,5 @@
 import Misc.Designs.Architectures.RandomEdges.WindowStatement
-import Architectures.RandomEdges.MatchedExpander
+import Designs.Strong.Additive.HigherMoments.RandomEdges.ExpanderLower
 import Misc.Designs.StrongKDesign.RandomEdge.Window.TwoPart
 import Misc.Designs.StrongKDesign.RandomEdge.Window.Defs
 import Misc.Designs.Architectures.RandomEdges.Depth

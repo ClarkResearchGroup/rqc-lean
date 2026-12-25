@@ -338,7 +338,7 @@ import RqcLean
 #print axioms Rqc.reindex_conjTranspose_equiv
 #print axioms Rqc.trace_reindex_equiv
 
--- the bicommutant theorem for unital star-closed subspaces of square matrices (Matrix/Bicommutant)
+-- the bicommutant theorem for unital star-closed subspaces of square matrices (Matrix/HilbertSchmidt/Bicommutant)
 #print axioms Rqc.commutant_eq_centralizer
 #print axioms Rqc.vecE
 #print axioms Rqc.inner_vecE
@@ -440,7 +440,7 @@ import RqcLean
 #print axioms Rqc.Weingarten.casimir_weight_ge
 #print axioms Rqc.Weingarten.casimir_ge_of_isTraceless
 
--- joint eigenvectors and quadratic forms from eigenvalue bounds (Matrix/JointEigenvector)
+-- joint eigenvectors and quadratic forms from eigenvalue bounds (Matrix/Projections/Eigenspaces)
 #print axioms Rqc.exists_joint_eigenvector_of_isSymmetric
 #print axioms Rqc.exists_joint_eigenvector
 #print axioms Rqc.hsRe_le_of_eigenvalue_le
@@ -602,7 +602,7 @@ import RqcLean
 #print axioms Rqc.twirlSites_eq
 #print axioms Rqc.ptraceSites_twirlSites
 
--- the Moore–Penrose pseudo-inverse (Matrix/Penrose)
+-- the Moore–Penrose pseudo-inverse (Matrix/Positive/PseudoInverse)
 #print axioms Rqc.penrose_unique
 #print axioms Rqc.penrose_conj_diagonal
 #print axioms Rqc.penrose_exists_of_isHermitian
@@ -657,7 +657,7 @@ import RqcLean
 #print axioms Rqc.continuousOn_vnEntropy_map
 #print axioms Rqc.continuousOn_Drel_left
 #print axioms Rqc.le_of_le_on_posDef
--- Entropy/NegTrace.lean (negative trace)
+-- Matrix/Functions/NegativePart.lean (negative trace)
 #print axioms Rqc.negTrace_le
 #print axioms Rqc.negTrace_eq_sum
 #print axioms Rqc.negTrace_eq_half
@@ -686,7 +686,7 @@ import RqcLean
 #print axioms Rqc.Drel_eq_frenkel_of_trace_eq
 #print axioms Rqc.Drel_map_le
 #print axioms Rqc.Drel_convex_comb_le
--- factorization through a contraction (Matrix/Factorization)
+-- factorization through a contraction (Matrix/Positive/Factorization)
 #print axioms Rqc.exists_contraction_mul_eq
 -- Channel/CondExp.lean (conditional expectations, group twirls, relative-entropy chain identity)
 #print axioms Rqc.exists_pos_posSemidef_sub_smul_one_of_posDef
@@ -774,7 +774,7 @@ import RqcLean
 #print axioms Rqc.posSemidef_smul_groupTwirl_sub_of_le
 #print axioms Rqc.groupTwirl_comm_of_commute
 #print axioms Rqc.groupTwirl_eq_of_range
--- Analysis/LogCosh, Matrix/KyFan, Entropy/JensenShannon/{SDivergence, Metric, Bounds, LogBound}.lean
+-- Analysis/LogCosh, Matrix/Eigenvalues/KyFan, Entropy/JensenShannon/{SDivergence, Metric, Bounds, LogBound}.lean
 -- (Sra, Ky Fan/Fiedler, Virosztek; tools for Eisert Lemma 4.2 by the Jensen-Shannon route)
 #print axioms Rqc.sqrt_log_cosh_add_le
 #print axioms Rqc.sqrt_sdivReal_triangle
@@ -919,7 +919,8 @@ import RqcLean
 #print axioms Rqc.wordProb_wordVisits_le_leak
 #print axioms Rqc.wordProb_not_wordVisits_le
 #print axioms Rqc.sum_prod_skipBlock
--- Matrix/PowersStormer.lean, Entropy/Pinching/PatternFilter.lean, Entropy/Pinching/PatternOp.lean (Powers-Stormer
+-- Matrix/Functions/PowersStormer.lean, Entropy/Pinching/PatternFilter.lean, Entropy/Pinching/PatternOp.lean
+-- (Powers-Stormer
 -- inequality for effects, smoothed filters on patterns of commuting projections)
 #print axioms Rqc.trace_sq_sub_le_of_effect
 #print axioms Rqc.abs_bitDiff_bitSmooth_le
@@ -1030,7 +1031,8 @@ import RqcLean
 -- Haar/Mixed/Twirl11Operator.lean
 #print axioms StrongKDesign.mint_conj_submatrix_kron_one
 #print axioms StrongKDesign.mixTwirl11_eq
--- Matrix/{HSNorm, SquareRoot, BlockDiagonal, OperatorJensen, ProjectionAtoms}.lean
+-- Matrix/HilbertSchmidt/ConditionalExpectation.lean, Matrix/Functions/SquareRoot.lean, Matrix/BlockDiagonal.lean,
+-- Matrix/Functions/OperatorJensen.lean, Matrix/Projections/Atoms.lean
 #print axioms StrongKDesign.hsN_pythagoras
 #print axioms StrongKDesign.hsF_le_of_comp
 #print axioms StrongKDesign.IntervalProj.norm_trace_sq_le

@@ -1,5 +1,5 @@
-import StrongDesign.RandomEdge.Annealed
-import StrongKDesign.ArbProof
+import Designs.TwoCopies.Criteria.RandomEdgeReduction
+import Designs.Model.Windows
 import Misc.Designs.StrongKDesign.ArbProof
 
 /-!

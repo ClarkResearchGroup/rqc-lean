@@ -1,13 +1,13 @@
 import Misc.Designs.StrongKDesign.RandomEdge.ExpanderStatement
-import StrongKDesign.RandomEdge.SingleStatement
+import Designs.Constants.PairDefectStatement
 import Misc.Designs.StrongKDesign.LadderStatement
 import Misc.Designs.StrongKDesign.Middle.PathGap
 
 /-!
 # Strong `k`-designs from random edges of any connected graph, single-log middle: statements
 
-This file imports only Mathlib (through the Statement files `StrongKDesign/RandomEdge/ExpanderStatement.lean` and
-`StrongKDesign/RandomEdge/SingleStatement.lean`) and is part of the audit surface. The proofs are in
+This file imports only Mathlib (through the Statement files `Designs/Model/GraphWeightStatement.lean` and
+`Designs/Constants/PairDefectStatement.lean`) and is part of the audit surface. The proofs are in
 `Misc/Designs/Architectures/RandomEdges/RandomEdgeSingleFree.lean`. Write-up: `Notes/13_12_single_log_middle_any_graph.tex`,
 Section 9.
 
@@ -21,7 +21,7 @@ degree condition. Errors are in the half norm (`SErrLe`). No path-gap hypothesis
 ## What is new
 
 The middle count `reNarb = O(E log² n)` of `RandomEdgeGraphStatement.lean` has two factors `log n` in the `Q`
-sectors. Here the `Q` sectors take `rsNQ = O(E log n)` gates (`StrongKDesign/RandomEdge/SingleStatement.lean`), on
+sectors. Here the `Q` sectors take `rsNQ = O(E log n)` gates (`Designs/Constants/PairDefectStatement.lean`), on
 systems with `rsL ≤ n`, where `rsL = O(log n)`. The dependence on the other parameters is
 `rsNQ = O(E k² M² Δ⁻² log (n k/(θ Δ)))` with `M = rsM = O(log k + log (1/Δ))`; the constants are explicit and
 large, so `rsNmid` below takes the smaller of the two counts.

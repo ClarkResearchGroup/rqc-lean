@@ -1,4 +1,4 @@
-import RqcLean.Matrix.Pivot
+import RqcLean.Matrix.Pivots.SchurPivot
 import RqcLean.Matrix.Basic
 import Mathlib.LinearAlgebra.Matrix.Hermitian
 import Mathlib.LinearAlgebra.Matrix.ToLinearEquiv
@@ -8,7 +8,8 @@ import Mathlib.LinearAlgebra.Matrix.ToLinearEquiv
 
 For `C` a small Hermitian perturbation (`|x† C x| ≤ ε |x|²`, `ε < 1`) the pivot of `1 + C` is
 `π_k(1 + C) = 1 + C_kk − |b|² + b† C' b − b† C'² (1 + C')⁻¹ b`, with `C' = C_[k]` the top-left block and `b` the part of
-column `k` above the diagonal.  The generic block algebra (`topLeft`, `colAbove`, `schurPivot`) is in `RqcLean.Matrix.Pivot`.
+column `k` above the diagonal.  The generic block algebra (`topLeft`, `colAbove`, `schurPivot`) is in
+`RqcLean.Matrix.Pivots.SchurPivot`.
 
 * `PivotPerturbation.two_mul_re_dotProduct_le`: `2 t Re(x† y) ≤ t² |x|² + |y|²`;
 * `PivotPerturbation.det_one_add_ne_zero`: `1 + A` is invertible when `|x† A x| ≤ ε |x|²`, `ε < 1`;

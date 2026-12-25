@@ -5,7 +5,7 @@ import Misc.Designs.StrongKDesign.Sandwich.Link
 # Every adaptive experiment on a word is a family of testers
 
 Eisert notes (`Notes/strong_designs_lattice_rewrite.pdf`), §3.1, eqs. (3.2)–(3.4): the outcome probabilities of an
-adaptive experiment `c : KComb n q r α κ Ω` (`StrongKDesign/Defs.lean`) on the word `w` are
+adaptive experiment `c : KComb n q r α κ Ω` (`Designs/Model/ErrorStatement.lean`) on the word `w` are
 
   `kProb w c U o = re Tr(T_o · J_w(U))`,   `J_w(U) = wordLink w U` (Eisert (3.2)),
 

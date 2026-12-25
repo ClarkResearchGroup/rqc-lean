@@ -3,7 +3,8 @@ import RqcLean.Probability.IIDSkip
 /-!
 # Blocks of class words that a functional does not read; first letters of a kind
 
-Generic tools for the first-life lemma (`Trees/FirstLife/Main.lean`), namespace `Rqc`.
+Generic tools for the first-life lemma (`Designs/Strong/Additive/SecondMoments/Trees/FirstLife/Main.lean`), namespace
+`Rqc`.
 
 ## Main definitions
 

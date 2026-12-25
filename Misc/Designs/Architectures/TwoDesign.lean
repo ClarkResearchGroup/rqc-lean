@@ -1,28 +1,28 @@
-import Architectures.TwoDesign
-import Architectures.TwoDesignStatement
-import Architectures.Grid.GridDProof
-import Architectures.Hypercube.HypercubeWall
-import Architectures.Matchings.Complete.RandomMatchings
-import Architectures.RandomEdges.Depth
-import StrongDesign.Brickwork.GridDAdj
-import StrongDesign.Brickwork.GridDBrick
-import StrongDesign.Core.BlockProof
-import StrongDesign.Core.CutBoundary
-import StrongDesign.ProofStrong
-import StrongDesign.StrongAssembly
-import StrongDesign.WallBasic
-import StrongDesign.DepthStatement
-import StrongDesign.Theorem3bRun
-import StrongKDesign.Operational.Graph
-import StrongKDesign.RandomEdge.Annealed.Chan
-import StrongKDesign.RandomEdge.MatchedLog.SeedLower
+import Designs.Strong.Additive.SecondMoments.Architectures
+import Designs.Strong.Additive.SecondMoments.ArchitecturesStatement
+import Designs.Strong.Additive.SecondMoments.Sweeps.Grid.MatchingIsoperimetry
+import Designs.Strong.Additive.SecondMoments.Sweeps.HypercubeWall
+import Designs.Strong.Additive.SecondMoments.Matchings.RandomMatchings
+import Designs.Strong.Additive.HigherMoments.RandomEdges.GateCountTools
+import Designs.Graphs.GridDAdj
+import Designs.Graphs.GridDBrick
+import Designs.TwoCopies.ConflictCounts.BlockCriterionProof
+import Designs.Strong.Additive.SecondMoments.RandomEdges.CutBoundary
+import Designs.TwoCopies.WeightFunction.WindowDesigns
+import Designs.TwoCopies.ConflictCounts.WindowTools
+import Designs.TwoCopies.ConflictCounts.WallCost
+import Designs.Model.TwoQueries.WindowStatement
+import Designs.TwoCopies.ConflictCounts.MatchingConflicts
+import Designs.Operational.Graph
+import Designs.Model.RandomEdgeUniform
+import Designs.Strong.Additive.HigherMoments.RandomEdges.BoundedDegree
 import Misc.Designs.Architectures.TwoDesignStatement
 
 /-!
 # Strong 2-designs, architecture by architecture: proofs of the special cases
 
-The part of `Designs/Architectures/TwoDesign.lean` that the main line does not use: proofs of the propositions of
-`Misc/Designs/Architectures/TwoDesignStatement.lean`.
+The part of `Designs/Strong/Additive/SecondMoments/Architectures.lean` that the main line does not use: proofs of the
+propositions of `Misc/Designs/Architectures/TwoDesignStatement.lean`.
 
 ## Main results
 

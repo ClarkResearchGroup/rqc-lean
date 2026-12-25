@@ -1,9 +1,10 @@
-import StrongKDesign.Tools.SetChain.WeightedCount
+import Designs.Strong.Additive.HigherMoments.RandomEdges.Step7SetProcess.WeightedCount
 
 /-!
 # The weighted count on any connected graph, with the number of edges as time scale
 
-The case `Es = E` of `weighted_count_cut` (`StrongKDesign/Tools/SetChain/WeightedCount.lean`), which is Theorem 3 of
+The case `Es = E` of `weighted_count_cut`
+(`Designs/Strong/Additive/HigherMoments/RandomEdges/Step7SetProcess/WeightedCount.lean`), which is Theorem 3 of
 `Notes/13_12_single_log_middle_any_graph.tex`, Section 5.
 
 ## Main results

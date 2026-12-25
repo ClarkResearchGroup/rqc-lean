@@ -1,7 +1,7 @@
-import StrongKDesign.RandomEdge.Cuts
-import StrongKDesign.RandomEdge.Matched.Convert
-import StrongKDesign.RandomEdge.Matched.CouponLower
-import StrongKDesign.RandomEdge.Matched.CutLower
+import Designs.Strong.Additive.HigherMoments.RandomEdges.Law.MinCutLaw
+import Designs.Model.RandomEdgeErrors
+import Designs.CutBounds.UntouchedSites
+import Designs.CutBounds.OneCut
 
 /-!
 # Matched reduction at any bounded degree, from the reduction with an additive `log n`
@@ -15,7 +15,8 @@ random edges have strong 2-error at most `θ ≤ 1/4`. Two lower bounds on `T₂
 
 * `ml_div_mul_log_le`: `(E/c) log n ≤ (16 (D + 1) + 209) T₂`.
 
-`StrongKDesign/RandomEdge/MatchedLog/Main.lean` derives `RandomEdgeMatchedDegAnyConst` from this bound.
+`Designs/Strong/Additive/HigherMoments/RandomEdges/NoGlobalPair.lean` derives `RandomEdgeMatchedDegAnyConst` from this
+bound.
 -/
 
 noncomputable section

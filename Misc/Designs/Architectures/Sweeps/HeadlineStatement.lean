@@ -1,5 +1,5 @@
-import ApproxDesign.LawStatement
-import Architectures.Sweeps.HeadlineStatement
+import Designs.ApproxDesign.LawStatement
+import Designs.Strong.Additive.HigherMoments.Sweeps.RepeatedSweepStatement
 
 /-!
 # One fixed sweep repeated, one `k`: statement
@@ -9,8 +9,8 @@ The proof is in `Misc/Designs/Architectures/Sweeps/Headline.lean`.
 
 * `PeriodicDesignFixedK`: `R ≥ C (min (Σ_G, Φ) + log(n/ε))` for one `k`, `C = C(q, Δ, χ, k)`.
 
-Superseded: it follows from `PeriodicDesign` (`Architectures/Sweeps/HeadlineStatement.lean`),
-where the constant does not depend on `k`.
+Superseded: it follows from `PeriodicDesign`
+(`Designs/Strong/Additive/HigherMoments/Sweeps/RepeatedSweepStatement.lean`), where the constant does not depend on `k`.
 -/
 
 noncomputable section

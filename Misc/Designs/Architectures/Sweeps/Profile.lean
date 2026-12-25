@@ -1,10 +1,10 @@
-import Architectures.Sweeps.Profile
-import Architectures.Sweeps.ProfileStatement
-import Architectures.TwoDesign
-import StrongDesign.Core.BlockProof
-import StrongDesign.ProofMeasurable
-import StrongKDesign.Bridge2
-import StrongKDesign.Middle.SweepMiddle
+import Designs.Strong.Additive.SecondMoments.Sweeps.Profile
+import Designs.Strong.Additive.SecondMoments.Sweeps.ProfileStatement
+import Designs.Strong.Additive.SecondMoments.Architectures
+import Designs.TwoCopies.ConflictCounts.BlockCriterionProof
+import Designs.TwoCopies.MeasurableError.Proof
+import Designs.Model.TwoCopies
+import Designs.Graphs.TiledSweeps
 import Misc.Designs.Architectures.Sweeps.ProfileStatement
 import Misc.Designs.StrongKDesign.Middle.SweepMiddle
 import Misc.Designs.StrongKDesign.SweepStatement
@@ -12,7 +12,7 @@ import Misc.Designs.StrongKDesign.SweepStatement
 /-!
 # Strong `k`-designs from consecutive sweeps of any connected graph, from the edge boundaries
 
-The part of `Designs/Architectures/Sweeps/Profile.lean` that the main line does not use.
+The part of `Designs/Strong/Additive/SecondMoments/Sweeps/Profile.lean` that the main line does not use.
 
 ## Main results
 

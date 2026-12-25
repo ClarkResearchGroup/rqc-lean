@@ -6,10 +6,10 @@ import Misc.Designs.StrongKDesign.Middle.PathGap
 # Strong `k`-designs from all-to-all random circuits, annealed constants: statements
 
 This file imports only Mathlib, through `StrongKDesign/AllToAllAnnealedStatement.lean` (`annT2`, `Nann`) and the
-Statement files it imports (`StrongKDesign/AllToAllStatement.lean`: `iidLaw`;
-`StrongKDesign/MiddleArbConstStatement.lean`: `arbEll`, `arbKblk`, `arbLam`, `etaArb`;
-`StrongKDesign/LadderStatement.lean`: `kTheta`; `StrongKDesign/Middle/PathGap.lean`: `pathGap`;
-`StrongKDesign/Defs.lean`: `SErrLe`), and is part of the audit surface. The proofs are in
+Statement files it imports (`Misc/Designs/StrongKDesign/AllToAllStatement.lean`: `iidLaw`;
+`Designs/Constants/AnyGraphStatement.lean`: `arbEll`, `arbKblk`, `arbLam`, `etaArb`;
+`Misc/Designs/StrongKDesign/LadderStatement.lean`: `kTheta`; `Designs/Model/PathGapStatement.lean`: `pathGap`;
+`Designs/Model/ErrorStatement.lean`: `SErrLe`), and is part of the audit surface. The proofs are in
 `Misc/Designs/Architectures/AllToAll/Annealed/Assembly.lean`.
 
 ## The theorem in words
@@ -17,12 +17,12 @@ Statement files it imports (`StrongKDesign/AllToAllStatement.lean`: `iidLaw`;
 Take `n ≥ 2` qudits of local dimension `q ≥ 2` and a circuit of `T` two-qudit gates. Gate `t` acts on a pair of
 distinct qudits chosen uniformly at random (an ordered pair, each with probability `1/(n(n − 1))`) and is a
 Haar-random unitary on `U(q²)`; all pair choices and all gates are independent. Let `k ≥ 3`, `0 < ε ≤ 1`, and let
-`Δ = pathGap q k` be the path gap (`StrongKDesign/Middle/PathGap.lean`). If
+`Δ = pathGap q k` be the path gap (`Designs/Model/PathGapStatement.lean`). If
 `T ≥ annDepth n q k Δ ε`, the circuit unitary is an `ε`-approximate strong `k`-design (`SErrLe`,
-`StrongKDesign/Defs.lean`).
+`Designs/Model/ErrorStatement.lean`).
 
-`Δ` is positive for `q ≥ 2`, `k ≥ 1` (`pathGap_pos`, `StrongKDesign/Middle/PathGapPos.lean`), so the statement has no
-hypothesis on it.
+`Δ` is positive for `q ≥ 2`, `k ≥ 1` (`pathGap_pos`, `Misc/Designs/StrongKDesign/Middle/PathGapPos.lean`), so the
+statement has no hypothesis on it.
 
 ## Depth
 

@@ -1,13 +1,13 @@
-import Architectures.Grid.GridDBrickworkProof
-import StrongDesign.Brickwork.GridDBrick
-import Architectures.Grid.GridDProof
+import Designs.Strong.Additive.SecondMoments.Sweeps.Grid.DepthLower
+import Designs.Graphs.GridDBrick
+import Designs.Strong.Additive.SecondMoments.Sweeps.Grid.MatchingIsoperimetry
 import Misc.Designs.Architectures.Grid.GridDBrickworkStatement
 import Misc.Designs.Architectures.Grid.GridDProof
 
 /-!
 # Brickwork on a `D`-dimensional grid in depth: proof (part not on the main line)
 
-Split off from `Designs/Architectures/Grid/GridDBrickworkProof.lean`, which keeps what the main line uses.
+Split off from `Designs/Strong/Additive/SecondMoments/Sweeps/Grid/DepthLower.lean`, which keeps what the main line uses.
 
 ## Main results
 

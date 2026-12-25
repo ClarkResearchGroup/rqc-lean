@@ -1,13 +1,13 @@
 import Misc.Designs.StrongKDesign.RandomEdge.Annealed.Chan
-import StrongKDesign.RandomEdge.Annealed.SchedDist
+import Designs.Model.RandomEdgeMeasure
 
 /-!
 # The law of `T` i.i.d. random gates as an integral
 
-This file holds the part of `StrongKDesign/RandomEdge/Annealed/SchedDist.lean` that only superseded results use.
+This file holds the part of `Designs/Model/RandomEdgeMeasure.lean` that only superseded results use.
 
-The law `iidLaw n q T` (`StrongKDesign/AllToAllStatement.lean`) is a finite mixture of the fixed-schedule laws
-`lawAvg S`. The sandwich core (`Sandwich/Assembly2.lean`) takes laws of continuous families of unitaries on compact
+The law `iidLaw n q T` (`Misc/Designs/StrongKDesign/AllToAllStatement.lean`) is a finite mixture of the fixed-schedule
+laws `lawAvg S`. The sandwich core (`Sandwich/Assembly2.lean`) takes laws of continuous families of unitaries on compact
 probability spaces. This file realizes `iidLaw n q T` as such a law: the sample space `IidSpace n q T` is a schedule
 together with its gates, with the product of the i.i.d. schedule law and the Haar gate measure, and `IidMeas.circ x` is
 the circuit. The two agree on continuous test functions, and every test function in the error notions is
@@ -43,7 +43,7 @@ variable {n q : ℕ}
 namespace IidMeas
 
 /-! ## Schedule weights (copies of `sum_append`, `schedWeight_append` of `RandomLayer/Product.lean` and of
-`sum_schedWeight`, `schedWeight_nonneg` of `StrongDesign/Annealed.lean`) -/
+`sum_schedWeight`, `schedWeight_nonneg` of `Designs/TwoCopies/Criteria/RandomEdgeReduction.lean`) -/
 
 private theorem sd_schedWeight_append (w : Edge n → ℝ) {a b : ℕ} (x : Fin a → Edge n) (y : Fin b → Edge n) :
     schedWeight w (Fin.append x y) = schedWeight w x * schedWeight w y := by

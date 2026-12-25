@@ -1,18 +1,18 @@
-import LowerBounds.RandomEdge.Statement
-import Architectures.RandomEdges.Depth
-import StrongKDesign.Operational.Graph
-import StrongKDesign.RandomEdge.Matched.CutLower
-import StrongKDesign.RandomEdge.Matched.CouponLower
-import StrongKDesign.RandomEdge.Matched.ConeLower
-import StrongKDesign.RandomEdge.Matched.Convert
-import StrongKDesign.RandomEdge.LogLog.ManyCuts
-import StrongKDesign.Witness.PairWeight
-import StrongKDesign.Tools.BellDefect.DefectStep
+import Designs.LowerBounds.RandomEdge.Statement
+import Designs.Strong.Additive.HigherMoments.RandomEdges.GateCountTools
+import Designs.Operational.Graph
+import Designs.CutBounds.OneCut
+import Designs.CutBounds.UntouchedSites
+import Designs.CutBounds.LightCone
+import Designs.Model.RandomEdgeErrors
+import Designs.CutBounds.ManyCuts
+import Designs.Strong.Additive.HigherMoments.Criteria.WitnessWeight
+import Designs.KCopies.Step6DefectShrinks.Scaled
 
 /-!
 # Lower bounds on the number of gates for circuits on random edges of a graph: proofs
 
-The statements are in `LowerBounds/RandomEdge/Statement.lean`. Errors are half norms, logarithms natural, `T` is the
+The statements are in `Statement.lean`. Errors are half norms, logarithms natural, `T` is the
 number of Haar gates on uniformly random edges of the graph, `q ≥ 2` the local dimension and `k ≥ 2` the design order.
 
 ## Main results

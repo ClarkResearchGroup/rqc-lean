@@ -1,13 +1,13 @@
 import ExactEntropy.Walk.Moments
 import RqcLean.Analysis.MellinDeriv
-import RqcLean.Matrix.SpecSumDeriv
+import RqcLean.Matrix.Eigenvalues.SpectralSumDeriv
 import ExactEntropy.Tools.ConfluentWeights
 import ExactEntropy.Tools.EulerMaclaurinKernel
-import RqcLean.Matrix.SpecSum
-import RqcLean.Matrix.Frobenius
+import RqcLean.Matrix.Eigenvalues.SpectralSum
+import RqcLean.Matrix.HilbertSchmidt.Norm
 import RqcLean.Probability.Integrable
 import ExactEntropy.Walk.Process
-import RqcLean.Matrix.Cholesky
+import RqcLean.Matrix.Pivots.Cholesky
 import RqcLean.Spectral.Alternant
 import RqcLean.Spectral.Labels
 import RqcLean.Spectral.Psi

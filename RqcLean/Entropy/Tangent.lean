@@ -1,5 +1,5 @@
-import RqcLean.Matrix.Klein
-import RqcLean.Matrix.Log
+import RqcLean.Entropy.Klein
+import RqcLean.Matrix.Functions.Log
 import Mathlib.Algebra.QuadraticDiscriminant
 
 /-!

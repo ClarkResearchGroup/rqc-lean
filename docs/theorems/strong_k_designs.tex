@@ -50,14 +50,14 @@ $\pathgap$ is the largest $\Delta$ such that
 \sum_{i}\tr X^\dagger(\id-E^{(r)}_{i,i+1})X\;\ge\;\Delta\,\tr X^\dagger(\id-E^{(r)}_{[b]})X
 \qquad\text{for all }1\le r\le k,\ b\ge2,\ X .
 \]
-(Lean: \lean{PathGap.pathGap}, \lean{HigherMoment/PathGap/Statement.lean}. The inequality with a given $\Delta$ is \lean{PathGapGe}, \lean{Lift/StrongKDesign/Middle/PathGap.lean}.)
+(Lean: \lean{PathGap.pathGap}, \lean{HigherMoment/PathGap/Statement.lean}. The inequality with a given $\Delta$ is \lean{PathGapGe}, \lean{Designs/Model/PathGapStatement.lean}.)
 \end{definition}
 
 \begin{theorem}[Value]\label{gap}
 $\pathgap=\dfrac{(q-1)^2}{q^2+1}$ for all $q\ge2$ and $k\ge2$.
 \end{theorem}
 {\raggedright\noindent Lean: \lean{PathGap.pathGapTheorem} for $q\ge3$, \lean{PathGap.Qubit.qubitPathGapTheorem} for $q=2$;
-the theorems below use the lower bound \lean{pathGapGe_value} (\lean{Lift/StrongKDesign/Middle/PathGapValue.lean}). The value does not
+the theorems below use the lower bound \lean{pathGapGe_value} (\lean{Designs/KCopies/Step2GatesToRegion/PathGapValue.lean}). The value does not
 depend on $k$. Explicit constants contain this value.\par}
 
 \begin{theorem}[Joining two halves]\label{t:cascade}
@@ -65,7 +65,7 @@ Let $S$ and $T$ be fixed circuits of independent Haar gates. If $S$ has parallel
 parallel $k$-error at most $\eta_2$, then $S$ followed by $T$ has strong $k$-error at most
 $(2k+1)\bigl(\sqrt{2\eta_1}+\sqrt{2\eta_2}\bigr)$.
 \end{theorem}
-{\raggedright\noindent Lean: \lean{cascadeLift} (\lean{Lift/StrongKDesign/Cascade/Statement.lean}).\par}
+{\raggedright\noindent Lean: \lean{cascadeLift} (\lean{Designs/KCopies/TwoHalves/Statement.lean}).\par}
 
 \paragraph{Shape of the bounds.}
 The circuit is cut into two halves. The first is a $2$-design followed by a \emph{middle part}, the second a middle part
@@ -96,7 +96,7 @@ $q^2$.
 \end{theorem}
 {\raggedright\noindent Lean: \lean{randomEdgeExpansionConstCasc}, \lean{randomEdgeExpansionDegConstCasc},
 \lean{randomEdgeAllToAllConstCasc}, \lean{randomEdgeStarConstCasc}, \lean{randomEdgeDiamConstCasc}
-(\lean{Architectures/RandomEdges/DepthCascStatement.lean}).\par}
+(\lean{Designs/Strong/Additive/HigherMoments/RandomEdges/GateCountStatement.lean}).\par}
 
 \begin{theorem}[From $2$ to $k$ with the same error]\label{t:matched}
 Let $k\ge2$, let $G$ be connected, and suppose that $T_2$ gates have parallel $2$-error at most $\varepsilon\le\frac14$. This holds
@@ -114,8 +114,8 @@ $0<\varepsilon\le\frac14$. The same holds for random pairs, with $C(q,k)$.
 \end{enumerate}
 \end{theorem}
 {\raggedright\noindent Lean: \lean{randomEdgeMatchedLogConstCasc}, \lean{randomEdgeMatchedDegAnyConstCasc}
-(\lean{Lift/StrongKDesign/RandomEdge/MatchedLog/CascStatement.lean}); \lean{randomEdgeMatchedExpanderExConstCasc},
-\lean{randomEdgeMatchedAllToAllExConstCasc} (\lean{Architectures/RandomEdges/MatchedExpanderCascStatement.lean}).\par}
+(\lean{Designs/Strong/Additive/HigherMoments/RandomEdges/Statement.lean}); \lean{randomEdgeMatchedExpanderExConstCasc},
+\lean{randomEdgeMatchedAllToAllExConstCasc} (\lean{Designs/Strong/Additive/HigherMoments/RandomEdges/ExpanderStatement.lean}).\par}
 
 \begin{theorem}[From $2$ to $k$ on every connected graph]\label{t:matched2}
 Let $k\ge2$ and $0<\varepsilon\le\frac14$, and let $G$ be connected.
@@ -126,8 +126,8 @@ a strong $k$-design with error $\varepsilon$. The constant is existential.
 with error $\varepsilon/n$.
 \end{enumerate}
 \end{theorem}
-{\raggedright\noindent Lean: (a) \lean{randomEdgeMatchedLogLog} (\lean{Lift/StrongKDesign/RandomEdge/LogLog/Statement.lean});
-(b) \lean{randomEdgeMatchedErrDivNConst} (\lean{Lift/StrongKDesign/RandomEdge/MatchedLog/ErrDivNStatement.lean}).\par}
+{\raggedright\noindent Lean: (a) \lean{randomEdgeMatchedLogLog} (\lean{Designs/Strong/Additive/HigherMoments/RandomEdges/LogLog/Statement.lean});
+(b) \lean{randomEdgeMatchedErrDivNConst} (\lean{Designs/Strong/Additive/HigherMoments/RandomEdges/ErrorOverNStatement.lean}).\par}
 
 %======================================================================
 \section{Strong $k$-designs: fixed circuits}
@@ -144,7 +144,7 @@ disjoint blocks of this type, with arbitrary gates before, between and after the
 Here $\eta$ is an explicit function of $n$, $q$, $k$ and $\varepsilon$, and $N$ one of $n$, $q$, $k$, $g$ and $\varepsilon$. The blocks
 may use different graphs.
 \end{theorem}
-{\raggedright\noindent Lean: \lean{windowsKDesign} (\lean{Lift/StrongKDesign/ArbGapPinchStatement.lean}). $N$ is \lean{NarbP} and
+{\raggedright\noindent Lean: \lean{windowsKDesign} (\lean{Designs/Strong/Additive/HigherMoments/Criteria/Statement.lean}). $N$ is \lean{NarbP} and
 $\eta$ is \lean{etaArbP}, both at $\theta=\varepsilon^2/(8(2k+1)^2)$. The form $O(\log^2n)$, for fixed $q$, $k$, $g$,
 $\varepsilon$, is read off from the formula on paper.\par}
 
@@ -176,14 +176,14 @@ In particular it is enough that
 \end{enumerate}
 \end{theorem}
 {\raggedright\noindent Lean: \lean{periodicProfileDesign}, \lean{periodicDesign}
-(\lean{Architectures/Sweeps/HeadlineStatement.lean}); \lean{rowDiam}, \lean{rowPathCycle}, \lean{rowTree}, \lean{rowDaryTree},
-\lean{rowExpander} (\lean{Architectures/Sweeps/RowsSharpStatement.lean}).\par}
+(\lean{Designs/Strong/Additive/HigherMoments/Sweeps/RepeatedSweepStatement.lean}); \lean{rowDiam}, \lean{rowPathCycle}, \lean{rowTree}, \lean{rowDaryTree},
+\lean{rowExpander} (\lean{Designs/Strong/Additive/HigherMoments/Sweeps/ArchitecturesStatement.lean}).\par}
 
 \begin{theorem}[Brickwork]\label{t:brick}
 Let $n=L^D$ with $L\ge2$, $D\ge1$. Brickwork on the $D$-dimensional grid with open boundaries, with its $2D$ layer types in any
 fixed periodic order, is a strong $k$-design with error $\varepsilon$ after $s\ge C(q,D)(L+A)$ periods, that is, at depth $2Ds$.
 \end{theorem}
-{\raggedright\noindent Lean: \lean{rowGrid} (\lean{Architectures/Sweeps/RowsSharpStatement.lean}). For fixed $q$, $D$, $k$, $\varepsilon$ the depth
+{\raggedright\noindent Lean: \lean{rowGrid} (\lean{Designs/Strong/Additive/HigherMoments/Sweeps/ArchitecturesStatement.lean}). For fixed $q$, $D$, $k$, $\varepsilon$ the depth
 is $O(n^{1/D})$, which cannot be improved in order, already for $k=2$ (\lean{designs.tex}).\par}
 
 \begin{theorem}[Any sweeps, from a $2$-design count]
@@ -193,7 +193,7 @@ form a strong $2$-design with error $\eta$ and have error at most $\eta$ for one
 $2\lceil R_2(c\,\varepsilon^4/k^6)\rceil+C\,A$ consecutive sweeps of the class form a strong $k$-design with error $\varepsilon$, where
 $C$ and $c>0$ depend on $q$ and $g$. The maximum degree of $G$ does not enter separately.
 \end{theorem}
-{\raggedright\noindent Lean: \lean{sweepSharpDesign} (\lean{Lift/StrongKDesign/SweepSharp/HeadlineStatement.lean}).\par}
+{\raggedright\noindent Lean: \lean{sweepSharpDesign} (\lean{Designs/Strong/Additive/HigherMoments/Sweeps/Statement.lean}).\par}
 
 \begin{theorem}[Schedules chosen for the graph]\label{t:chosen}
 There is a circuit of layers of disjoint gates on the edges of $G$, chosen for $G$, $k$ and $\varepsilon$, that is a strong $k$-design
@@ -205,15 +205,15 @@ with error $\varepsilon$ and has depth at most
 \end{enumerate}
 With gates allowed on all pairs of sites, depth $C(q)\,k\log\frac{2nk}\varepsilon$ is enough.
 \end{theorem}
-{\raggedright\noindent Lean: \lean{Chosen.chosenDesign} (\lean{Lift/StrongKDesign/Chosen/HeadlineStatement.lean});
+{\raggedright\noindent Lean: \lean{Chosen.chosenDesign} (\lean{Designs/Strong/Additive/HigherMoments/Sweeps/Chosen/Statement.lean});
 \lean{Chosen.chosenRowTree}, \lean{Chosen.chosenRowExpander}, \lean{Chosen.chosenRowComplete}
-(\lean{Architectures/Sweeps/ChosenRowsStatement.lean}).\par}
+(\lean{Designs/Strong/Additive/HigherMoments/Sweeps/Chosen/ArchitecturesStatement.lean}).\par}
 
 \begin{theorem}[Random matchings]
 Let each layer apply gates to an independent, uniformly random matching of $\lfloor n/2\rfloor$ pairs of the $n$ sites. After $C(q)\,A$
 layers the circuit is a strong $k$-design with error $\varepsilon$.
 \end{theorem}
-{\raggedright\noindent Lean: \lean{matchingDesign} (\lean{Lift/StrongKDesign/Matching/HeadlineStatement.lean}).\par}
+{\raggedright\noindent Lean: \lean{matchingDesign} (\lean{Designs/Strong/Additive/HigherMoments/Matchings/Statement.lean}).\par}
 
 %======================================================================
 \section{Lower bounds}
@@ -227,7 +227,7 @@ L\ \ge\ \frac{n(\log n-9)}{4\log(q^2+1)} .
 If $T$ independent, uniformly random maximum matchings have weak $k$-design error at most $\tfrac14$, then
 $T\ge(\log n-9)/(2\log(q^2+1))$.
 \end{theorem}
-{\raggedright\noindent Lean: \lean{gateCountLower}, \lean{matchingDepthLower} (\lean{LowerBounds/GateCount/Statement.lean}).\par}
+{\raggedright\noindent Lean: \lean{gateCountLower}, \lean{matchingDepthLower} (\lean{Designs/LowerBounds/GateCount/Statement.lean}).\par}
 
 \begin{theorem}[Depth in $k$]
 Let $1\le k\le q^n$, $\varepsilon<1$ and $q^{-nk}\le(1-\varepsilon)^4$. A schedule of $t$ layers of disjoint gates, fixed in advance, that
@@ -236,7 +236,7 @@ is a weak $k$-design with error $\varepsilon$ has
 t\ \ge\ \frac{k\log q}{(q^4-1)\log(2k)} .
 \]
 \end{theorem}
-{\raggedright\noindent Lean: \lean{OrderLower.orderDepthLower} (\lean{LowerBounds/Order/Statement.lean}).\par}
+{\raggedright\noindent Lean: \lean{OrderLower.orderDepthLower} (\lean{Designs/LowerBounds/AdditiveInK/Statement.lean}).\par}
 
 \begin{theorem}[Random circuits, growth in $k$]
 Let $k\le q^n$ and $\varepsilon<1$. If $T$ independent, uniformly random edges of a graph with $E\ge1$ edges form a weak $k$-design with error
@@ -250,7 +250,7 @@ T\,\bigl((q^4-1)\log(k+1)+2\log n\bigr)\ \ge\ 2k\log q+\tfrac4n\log(1-\varepsilo
 \]
 \end{theorem}
 {\raggedright\noindent Lean: \lean{OrderLower.orderGraphLower}, \lean{OrderLower.orderMatchingLower}; for any random schedule
-\lean{OrderLower.orderGateLower} (\lean{LowerBounds/Order/Statement.lean}).\par}
+\lean{OrderLower.orderGateLower} (\lean{Designs/LowerBounds/AdditiveInK/Statement.lean}).\par}
 
 \begin{theorem}[Growth in $k$, relative error]
 Let $1\le k\le q^n$. If $T$ independent, uniformly random edges of a graph with $E\ge1$ edges form a weak $k$-design with relative error
@@ -260,7 +260,7 @@ m\,T\ \ge\ (E-m)\bigl((k-1)\log\tfrac{16}{15}-\log(1+\varepsilon)\bigr).
 \]
 \end{theorem}
 {\raggedright\noindent Lean: \lean{RelativeOrder.relRandomEdgeOrderLower} with $C=1+\varepsilon$
-(\lean{LowerBounds/RelativeOrder/Statement.lean}). It uses only the upper bound on the Choi matrix.\par}
+(\lean{Designs/LowerBounds/RelativeInK/Statement.lean}). It uses only the upper bound on the Choi matrix.\par}
 
 \begin{theorem}[Relative error with one $U$ and one $\bar U$]
 Suppose the Choi matrix of the average channel of $U\otimes\bar U$ for a circuit on $n\ge2$ sites is at most $C$ times that of Haar. If the
@@ -270,7 +270,7 @@ schedule is fixed, every site carries at least
 \]
 gates. If the schedule is random, the expected number of gates at every site is at least this.
 \end{theorem}
-{\raggedright\noindent Lean: \lean{mixedFixedBound}, \lean{mixedRandomBound} (\lean{LowerBounds/RelativeMixed/Statement.lean}).\par}
+{\raggedright\noindent Lean: \lean{mixedFixedBound}, \lean{mixedRandomBound} (\lean{Designs/LowerBounds/RelativeMixed/Statement.lean}).\par}
 
 \begin{theorem}[Random edges, growth in $n$]
 Let $k\ge2$, $n\ge3$ and $\varepsilon\le\tfrac14$, and let $T$ independent, uniformly random edges of a graph with $E$ edges form a weak
@@ -279,7 +279,7 @@ complement, and $T\ge\frac{E}{8d}(\log m-6)$ if $m$ sites have degree at most $d
 maximum degree at most $D$, then also $T\ge\frac{\log2}{8}\,\frac ED\,\mathrm{diam}$.
 \end{theorem}
 {\raggedright\noindent Lean: \lean{randomEdgeLower}; rows \lean{randomEdgeLowerComplete}, \lean{randomEdgeLowerStar},
-\lean{randomEdgeLowerPath} (\lean{LowerBounds/RandomEdge/Statement.lean}).\par}
+\lean{randomEdgeLowerPath} (\lean{Designs/LowerBounds/RandomEdge/Statement.lean}).\par}
 
 \begin{theorem}[Graphs with bottlenecks]
 Let $f$ assign an integer level to every site of a graph with $E$ edges and change by at most 1 along every edge, and let at most $B_i>0$
@@ -289,21 +289,21 @@ $\tfrac14$, then for all sites $x$, $y$
 T\ \ge\ \frac{E}{10}\sum_{f(x)\le i<f(y)}\frac1{B_i} .
 \]
 \end{theorem}
-{\raggedright\noindent Lean: \lean{nestedCuts_design} (\lean{LowerBounds/NestedCuts/Statement.lean}).\par}
+{\raggedright\noindent Lean: \lean{nestedCuts_design} (\lean{Designs/LowerBounds/NestedCuts/Statement.lean}).\par}
 
 \begin{theorem}[A tree on which sweeps are slow]
 Let $q=2$ and $b\ge17$. There is $c>0$, depending on $b$, such that for every fixed $\varepsilon<1$ and $k\ge2$, on tall enough complete
 $b$-ary trees with $n$ sites, a circuit of at most $\exp(c\sqrt{\log n})$ repetitions of one sweep of the tree is not a strong $k$-design with
 error $\varepsilon$.
 \end{theorem}
-{\raggedright\noindent Lean: \lean{StrongDesign.TreeSlow.treeSlowDesign} (\lean{LowerBounds/TreeSlow/Statement.lean}). The degree
+{\raggedright\noindent Lean: \lean{StrongDesign.TreeSlow.treeSlowDesign} (\lean{Designs/Strong/Additive/SecondMoments/Trees/SlowSweeps/Statement.lean}). The degree
 of these trees is above the bound $q^2+1$ of Theorem~\ref{t:sweep}(c).\par}
 
 \begin{theorem}[Depth in $n$]\label{t:lower}
 Let $k\ge2$. A circuit of $t$ layers of disjoint gates that is a weak $k$-design with error $\varepsilon<1$ has
 $t\ge\bigl(\log n-c(q,\varepsilon)\bigr)/\bigl(2\log(q^2+1)\bigr)$, provided $q^n+1\ge2/(1-\varepsilon)$.
 \end{theorem}
-{\raggedright\noindent Lean: \lean{weakDepthNecessary} (\lean{Lift/StrongKDesign/WeakLowerStatement.lean}).\par}
+{\raggedright\noindent Lean: \lean{weakDepthNecessary} (\lean{Designs/LowerBounds/WeakDepth/Statement.lean}).\par}
 
 %======================================================================
 \section{Weak $k$-designs}
@@ -325,8 +325,8 @@ In both cases every adaptive experiment with $k$ queries that are all to $U$ or 
 at most $\varepsilon$. In particular the circuit is a weak $k$-design with error $\varepsilon$.
 \end{theorem}
 {\raggedright\noindent Lean: \lean{relKDesign}, \lean{relKDesignAdaptive}
-(\lean{Lift/StrongKDesign/RelDesignStatement.lean}); \lean{relRandomEdge}, \lean{relRandomEdgeAdaptive}
-(\lean{Lift/StrongKDesign/RelDesignRandomStatement.lean}). Theorems for the additive weak error with explicit constants are in
+(\lean{Designs/Weak/Relative/HigherMoments/Criteria/Statement.lean}); \lean{relRandomEdge}, \lean{relRandomEdgeAdaptive}
+(\lean{Designs/Weak/Relative/HigherMoments/RandomEdges/Statement.lean}). Theorems for the additive weak error with explicit constants are in
 \lean{Misc/} (\lean{weakBrickworkSweepsLogGap}, \lean{weakGSweepLogGapR}, \lean{weakRandomEdgeCutGap}).\par}
 
 \begin{theorem}[From $2$ to $k$ with relative error]
@@ -335,13 +335,13 @@ form a weak $2$-design with relative error $\varepsilon$, or only with additive 
 $C(q,k)\bigl(1+\log(1+\log n)\bigr)T_2$ gates form a weak $k$-design with relative error $\varepsilon$.
 \end{theorem}
 {\raggedright\noindent Lean: \lean{relRandomEdgeMatched}, \lean{relRandomEdgeMatchedAdd}
-(\lean{Lift/StrongKDesign/RelDesignMatchedStatement.lean}).\par}
+(\lean{Designs/Weak/Relative/HigherMoments/RandomEdges/MatchedStatement.lean}).\par}
 
 \begin{theorem}[One sweep, repeated]
 Let $G$ be a connected graph of maximum degree at most $\Delta$, $k\ge1$, $0<\varepsilon\le1$ and $\ell=\log(2k)$. A circuit of
 $C(q,\Delta,\chi)\bigl(k\,\ell\log(1+\frac n\ell)+\log\frac1\varepsilon\bigr)$ repetitions of one layered sweep of $G$ with $\chi$ layers is a weak
 $k$-design with relative error $\varepsilon$.
 \end{theorem}
-{\raggedright\noindent Lean: \lean{IntervalProj.weakRelSweep} (\lean{Lift/StrongKDesign/IntervalProj/Statement.lean}).\par}
+{\raggedright\noindent Lean: \lean{IntervalProj.weakRelSweep} (\lean{Designs/Weak/Relative/HigherMoments/Sweeps/Statement.lean}).\par}
 
 \end{document}

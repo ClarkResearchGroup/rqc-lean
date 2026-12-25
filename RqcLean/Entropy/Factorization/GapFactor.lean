@@ -1,5 +1,5 @@
 import RqcLean.Entropy.Factorization.BlockFactor
-import RqcLean.Matrix.HSProjection
+import RqcLean.Matrix.HilbertSchmidt.Projection
 
 /-!
 # Block factorisation from a spectral gap
@@ -24,7 +24,7 @@ with `λ = max(1 − Δ/M, 0)` (`hsRe_avgMap_sub_le`), and evaluates the coeffic
   `C ≥ twirlDim π`) and a density matrix `ρ ≻ 0`:
   `D(ρ‖F ρ) ≤ (2 ln(4C)/Δ + 4/M) Σᵢ D(ρ‖Eᵢ ρ)`.
 
-The real Hilbert–Schmidt pairing `hsRe` is defined in `RqcLean/Matrix/HSProjection.lean`.
+The real Hilbert–Schmidt pairing `hsRe` is defined in `RqcLean/Matrix/HilbertSchmidt/Projection.lean`.
 -/
 
 noncomputable section

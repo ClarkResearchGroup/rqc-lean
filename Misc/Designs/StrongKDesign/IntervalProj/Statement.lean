@@ -1,5 +1,5 @@
-import StrongKDesign.IntervalProj.Statement
-import StrongKDesign.LargeQStatement
+import Designs.Weak.Relative.HigherMoments.Sweeps.Statement
+import Designs.Model.ChoiStatement
 
 /-!
 # Weak designs in relative error from a fixed sweep, constant depending on `k`: statement
@@ -10,10 +10,10 @@ The proof is in
 
 * `IntervalProj.WeakRelLe q k S ε`: `(1 − ε) haarChoi k ≤ lawChoi k S ≤ (1 + ε) haarChoi k` in PSD order, the weak
   relative error of order `k` in terms of the `k`-fold Choi matrices. The main line uses `WeakRelLe μ k ε`
-  (`StrongKDesign/RelErrorStatement.lean`) instead.
+  (`Designs/Model/RelativeErrorStatement.lean`) instead.
 * `WeakRelSweepGap`: `WeakRelSweep` with a constant `C` that may depend on `k`.
 
-Superseded: it follows from `WeakRelSweep` (`StrongKDesign/IntervalProj/Statement.lean`),
+Superseded: it follows from `WeakRelSweep` (`Designs/Weak/Relative/HigherMoments/Sweeps/Statement.lean`),
 where the constant does not depend on `k`.
 -/
 

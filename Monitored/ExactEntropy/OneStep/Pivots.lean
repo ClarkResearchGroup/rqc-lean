@@ -2,8 +2,8 @@ import ExactEntropy.Setting
 import ExactEntropy.OneStep.PivotAlgebra
 import ExactEntropy.Walk.Moments
 import RqcLean.Haar.Twirl3
-import RqcLean.Matrix.Cholesky
-import RqcLean.Matrix.Pivot
+import RqcLean.Matrix.Pivots.Cholesky
+import RqcLean.Matrix.Pivots.SchurPivot
 import RqcLean.Spectral.PowerSums
 
 /-!

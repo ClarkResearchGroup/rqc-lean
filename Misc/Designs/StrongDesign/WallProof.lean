@@ -1,4 +1,4 @@
-import StrongDesign.WallBasic
+import Designs.TwoCopies.ConflictCounts.WallCost
 import Misc.Designs.StrongDesign.Theorem3b
 import Misc.Designs.StrongDesign.WallBasic
 

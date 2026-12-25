@@ -11,9 +11,9 @@ import Misc.Designs.StrongKDesign.RandomEdge.Exp.IntervalW
 /-!
 # Strong `k`-designs from random edges of an expander under `SleLarge`: assembly of Theorem RE
 
-The assembly of `StrongKDesign/RandomEdgeExp/Assembly.lean` with the middle count `reNstar` and the seed accuracy
-`min (kEpsTwo 136 ε k) (sleEta … θ)`: `k − 1` strong 2-design blocks of `reT2 … ε_L` gates (`k2_iidLawW_reW`) and
-`k − 2` middle blocks (`middleRE_explicit`, under `SleLarge`), combined by `sErrLe_iidLawW_of_blocks`.
+The assembly of `Misc/Designs/StrongKDesign/RandomEdgeExp/Assembly.lean` with the middle count `reNstar` and the seed
+accuracy `min (kEpsTwo 136 ε k) (sleEta … θ)`: `k − 1` strong 2-design blocks of `reT2 … ε_L` gates (`k2_iidLawW_reW`)
+and `k − 2` middle blocks (`middleRE_explicit`, under `SleLarge`), combined by `sErrLe_iidLawW_of_blocks`.
 
 ## Main results
 

@@ -1,11 +1,11 @@
-import StrongKDesign.Brickwork.Middle.Cor45
-import StrongKDesign.RandomEdge.Window.Bell
-import StrongKDesign.Tools.BellDefect.Defect
-import StrongKDesign.Tools.BellDefect.LocalCompare
-import StrongKDesign.Witness.IndepPath
+import Designs.KCopies.Step2GatesToRegion.BlockAsRegion
+import Designs.KCopies.Pairs.PairWeightOperator
+import Designs.KCopies.Step5OneUnitaryOrTwo.Defect
+import Designs.KCopies.Step2GatesToRegion.RelativeEntropyForm
+import Designs.KCopies.Step3RegionsToAll.IndependentBisection
 import Misc.Designs.StrongKDesign.RandomEdge.Window.Bell
 import Misc.Designs.StrongKDesign.RandomEdge.Window.Defs
-import StrongKDesign.KCopies.Step3RegionsToAll.IndependentConnected
+import Designs.KCopies.Step3RegionsToAll.IndependentConnected
 
 /-!
 # The static inequality for two parts joined by an edge

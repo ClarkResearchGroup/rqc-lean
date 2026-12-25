@@ -6,7 +6,8 @@ import Misc.Designs.StrongKDesign.Middle.PathGapPos
 
 Proofs of the three propositions of `Misc/Designs/Architectures/RandomEdges/RandomEdgeCutStatement.lean`. They are the results
 of `Misc/Designs/Architectures/RandomEdges/RandomEdgeExp/CutMiddle.lean` at the lower bound `Δ = pathGap q k` on the path gap,
-which is admissible by `pathGapGe_pathGap` (`StrongKDesign/Middle/PathGapSanity.lean`) and positive by `pathGap_pos`.
+which is admissible by `pathGapGe_pathGap` (`Designs/KCopies/Step2GatesToRegion/PathGapBasic.lean`) and positive by
+`pathGap_pos`.
 
 ## Main results
 

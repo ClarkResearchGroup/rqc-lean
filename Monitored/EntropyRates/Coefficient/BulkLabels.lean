@@ -4,8 +4,8 @@ import RqcLean.Spectral.PartitionPivots
 import EntropyRates.Coefficient.HaarMoments3
 import EntropyRates.Coefficient.Bulk
 import ExactEntropy.OneStep.Pivots
-import RqcLean.Matrix.Cholesky
-import RqcLean.Matrix.Pivot
+import RqcLean.Matrix.Pivots.Cholesky
+import RqcLean.Matrix.Pivots.SchurPivot
 import RqcLean.Spectral.PowerSums
 import RqcLean.Haar.DiagMoments
 import RqcLean.Haar.Twirl3

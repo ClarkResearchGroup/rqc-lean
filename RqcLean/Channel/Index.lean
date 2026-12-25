@@ -2,7 +2,7 @@ import RqcLean.Channel.Choi
 import RqcLean.Haar.GroupTwirl
 import RqcLean.Haar.Index
 import RqcLean.Haar.Weingarten.Basic
-import RqcLean.Matrix.Klein
+import RqcLean.Entropy.Klein
 import Mathlib.Analysis.Matrix.Spectrum
 import Mathlib.Analysis.Matrix.Hermitian
 import Mathlib.LinearAlgebra.Matrix.Rank

@@ -1,5 +1,5 @@
 import RqcLean.Haar.Basic
-import RqcLean.Matrix.Frobenius
+import RqcLean.Matrix.HilbertSchmidt.Norm
 
 /-!
 # The Poincaré inequality on `U(d)`: definition

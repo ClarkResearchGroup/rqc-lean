@@ -1,13 +1,13 @@
-import StrongKDesign.BlockMiddle.MixedIndep
-import StrongKDesign.BlockMiddle.Tv
-import StrongKDesign.Middle.RegionIndep
-import StrongKDesign.Middle.LocalProj
+import Designs.KCopies.Pairs.SectorData
+import Designs.KCopies.Averages.TotalVariation
+import Designs.KCopies.Averages.IndependentSplit
+import Designs.KCopies.Pairs.LocalPairs
 import Misc.Designs.StrongKDesign.BlockMiddle.Tv
 
 /-!
 # The mixed block twirl against the independent one, in total variation: superseded part
 
-Companion of `Designs/Lift/StrongKDesign/BlockMiddle/MixedIndep.lean`,
+Companion of `Designs/KCopies/Pairs/SectorData.lean`,
 which holds the declarations that the main line uses.
 
 Notation: `E_B = regionCE B`, `F_B = latIndepCE B`, `P_B = localPairProj B` and `Q_B = 1 − P_B`, for a region `B` of a

@@ -1,5 +1,5 @@
-import Architectures.Matchings.Complete.MatchingRelDesign
-import StrongKDesign.Operational.Relative
+import Designs.Strong.Relative.MatchingDesign
+import Designs.Operational.Relative
 import Misc.Designs.StrongKDesign.Matching.RelStatement
 import Misc.Designs.StrongKDesign.StrongRelAdaptive
 
@@ -9,7 +9,7 @@ import Misc.Designs.StrongKDesign.StrongRelAdaptive
 * `matchAvgC_eq_integral`: the complex expectation `matchAvgC` of the ensemble is an integral over the sample space of
   matchings and gates.
 * `matchingRelDesignAdaptive : MatchingRelDesignAdaptive`, from `matchingRelDesign`
-  (`Architectures/Matchings/Complete/MatchingRelDesign.lean`).
+  (`Designs/Strong/Relative/MatchingDesign.lean`).
 -/
 
 open Matrix MeasureTheory

@@ -1,6 +1,6 @@
 import RqcLean.Haar.Basic
-import RqcLean.Matrix.Frame
-import RqcLean.Matrix.Frobenius
+import RqcLean.Matrix.Eigenvalues.Diagonalization
+import RqcLean.Matrix.HilbertSchmidt.Norm
 import Mathlib.Analysis.Normed.Algebra.MatrixExponential
 import Mathlib.Analysis.SpecialFunctions.Exponential
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds

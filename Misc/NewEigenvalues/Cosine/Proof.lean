@@ -4,7 +4,7 @@ import Misc.NewEigenvalues.Cosine.Statement
 /-!
 # Cosines, projectors and the dual-unitary limit: proofs
 
-Proves the statements of `NewEigenvalues/Cosine/Statement.lean`:
+Proves the statements of `Misc/NewEigenvalues/Cosine/Statement.lean`:
 
 * `cosMoment : CosMoment` (Lemma 7.5, cosine moments),
 * `cosSqLaw : CosSqLaw` (Lemma 7.5, law of `cos² θ`),

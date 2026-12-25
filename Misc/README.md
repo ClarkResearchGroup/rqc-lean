@@ -7,13 +7,14 @@ result goes here; constants alone do not keep a result in the main line.
 
 ## Layout and build
 
-- A file that was `<Group>/<Lib>/<Path>.lean` (module `<Lib>.<Path>`) is now `Misc/<Lib>/<Path>.lean`, module
+- `<Lib>` below is the library of the original file before 25 Dec 2026; the folders of `Misc/Designs/` keep those names although the main line
+  is now one library `Designs` with other folders. A file that was `<Group>/<Lib>/<Path>.lean` (module `<Lib>.<Path>`) is now `Misc/<Lib>/<Path>.lean`, module
   `Misc.<Lib>.<Path>`; for the design libraries (`StrongDesign`, `StrongKDesign`, `BlockEquilibration`, `Architectures`, `Trees`) and
   `Sharpenings` it is `Misc/Designs/<Lib>/<Path>.lean`, module `Misc.Designs.<Lib>.<Path>`. Namespaces and declaration names
   did not change.
 - `lake build Misc` builds everything here (not a default target). `lake build MiscAudit` prints the axioms of the
   results here; those `#print axioms` lines were moved out of `Audit.lean`, `HeadlineAudit.lean` and
-  `Designs/K2/BlockEquilibrationAudit.lean`.
+  `Designs/TwoCopies/ConnectedBlocksAudit.lean`.
 - Files here may import the main line; nothing outside `Misc/` imports `Misc`.
 - Statement files that moved here are no longer part of the audit surface of the main line.
 

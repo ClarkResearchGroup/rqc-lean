@@ -1,10 +1,10 @@
-import StrongKDesign.Middle.VPathExists
-import StrongKDesign.Middle.ArbStatic
-import StrongKDesign.Middle.ArbOrdinary
+import Designs.Graphs.VirtualPathExists
+import Designs.Strong.Additive.HigherMoments.Criteria.OneState
+import Designs.Strong.Additive.HigherMoments.Criteria.Ordinary
 import Misc.Designs.StrongKDesign.Middle.ArbSectors
-import StrongKDesign.Middle.ArbGluing
-import StrongKDesign.Middle.ArbCoherence
-import StrongKDesign.Middle.PathGapSanity
+import Designs.Strong.Additive.HigherMoments.Criteria.AdditiveGluing
+import Designs.Strong.Additive.HigherMoments.Criteria.Coherence
+import Designs.KCopies.Step2GatesToRegion.PathGapBasic
 import Misc.Designs.StrongKDesign.Middle.ArbOrdinary
 import Misc.Designs.StrongKDesign.Middle.ArbStatic
 import Misc.Designs.StrongKDesign.Middle.PathGapSanity
@@ -14,7 +14,7 @@ import Misc.Designs.StrongKDesign.Middle.PathGapSanity
 
 For every `g`-sweep schedule (any connected gate window per sweep, the spanning tree free to change from window to
 window), TEX Theorem 7 and its mirror hold with the explicit constants of
-`StrongKDesign/MiddleArbConstStatement.lean`: `Narb n q k g Δ` sweeps and the target `etaArb n q k` for `m(ν_W)`.
+`Designs/Constants/AnyGraphStatement.lean`: `Narb n q k g Δ` sweeps and the target `etaArb n q k` for `m(ν_W)`.
 The only hypothesis is a lower bound `Δ > 0` on the path gap (`PathGapGe q k Δ`), or `0 < pathGap q k`.
 
 The proof assembles the parts of `Notes/plans/ARB_BRIEF.md`: the virtual Hamiltonian path of each window

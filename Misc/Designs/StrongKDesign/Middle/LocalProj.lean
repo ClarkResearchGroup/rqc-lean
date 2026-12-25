@@ -1,6 +1,6 @@
-import StrongKDesign.Middle.LocalProj
-import StrongKDesign.Middle.RegionBridge
-import StrongKDesign.Middle.SectorInduction
+import Designs.KCopies.Pairs.LocalPairs
+import Designs.KCopies.Averages.RegionSplit
+import Designs.KCopies.Pairs.Sectors
 import Misc.Designs.StrongKDesign.Brickwork.Middle.Snake
 import Misc.Designs.StrongKDesign.Middle.SectorInduction
 import Misc.Designs.StrongKDesign.MiddleConstStatement
@@ -8,7 +8,7 @@ import Misc.Designs.StrongKDesign.MiddleConstStatement
 /-!
 # The local pairing projection `P_B` and the coherence bound `CohLe` (Eisert Lemma 6.2): superseded part
 
-The part of `Designs/Lift/StrongKDesign/Middle/LocalProj.lean` that the main line does not use.
+The part of `Designs/KCopies/Pairs/LocalPairs.lean` that the main line does not use.
 
 ## Main declarations
 

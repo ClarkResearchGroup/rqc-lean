@@ -1,16 +1,16 @@
-import Architectures.Grid.GridDBrickworkStatement
-import StrongDesign.Brickwork.GridDStatement
+import Designs.Strong.Additive.SecondMoments.Sweeps.Grid.DepthLowerStatement
+import Designs.Graphs.GridDStatement
 
 /-!
 # Explicit depth bound for brickwork on a `D`-dimensional grid: statements (part not on the main line)
 
-Split off from `Designs/Architectures/Grid/GridDBrickworkStatement.lean`, which keeps what the main line uses.
-The lower bounds `GridDLightcone` and `GridDBrickworkDepthLower` are stated there.
+Split off from `Designs/Strong/Additive/SecondMoments/Sweeps/Grid/DepthLowerStatement.lean`, which keeps what the main
+line uses. The lower bounds `GridDLightcone` and `GridDBrickworkDepthLower` are stated there.
 
 This file imports only Mathlib (through the Statement files of `StrongDesign`); the proofs
 are in `Misc/Designs/Architectures/Grid/GridDProof.lean` and `Misc/Designs/Architectures/Grid/GridDBrickworkProof.lean`. The sites, the
 adjacency `gridDAdj`, the windows `IsGridDWindow` and the brickwork `brickwork L D T σ`, `IsBrickOrder` are defined in
-`StrongDesign/GridDStatement.lean`.
+`Designs/Graphs/GridDStatement.lean`.
 
 ## Main statements
 
@@ -18,7 +18,7 @@ adjacency `gridDAdj`, the windows `IsGridDWindow` and the brickwork `brickwork L
   `R ≥ 78 D² L + 97 log(L^(2D)/ε) + 510`, then `τ(S) ≤ ε` and `τ(S^rev) ≤ ε`. The depth is linear in
   `L = n^(1/D)`.
 * `GridDBrickworkMeas`: the same hypotheses give measurable error `≤ ε` (`MeasErrLe`,
-  `StrongDesign/MeasurableStatement.lean`) for every two-query experiment, of any query types.
+  `Designs/TwoCopies/MeasurableError/Statement.lean`) for every two-query experiment, of any query types.
 
 The same results in brickwork depth:
 
@@ -26,11 +26,13 @@ The same results in brickwork depth:
   `T ≥ 156 D³ L + 194 D log(L^(2D)/ε) + 1022 D` (that is, `2D` times the window bound plus one) gives
   `τ(S), τ(S^rev) ≤ ε`, and measurable error `≤ ε`.
 
-Route (`Architectures/Grid/GridDProof.lean`): for `m = min(|A|, n − |A|)`, a matching of
-`≥ (1 − 2^(−1/D)) m^((D−1)/D)` boundary edges, one on each line of a single direction that meets both `A` and its
-complement (`Architectures/Grid/GridDIso.lean`, from the discrete Loomis–Whitney inequality,
-`Architectures/Grid/GridDLW.lean`); so `f(s) = max(1, (1 − 2^(−1/D)) s^((D−1)/D))` and
-`Σ_f ≤ D L / (2^(1/D) − 1) ≤ D² L / log 2`, and `54 / log 2 ≤ 78`; then `StrongDesignTheorem` route (Corollary 3b
+Route (`Designs/Strong/Additive/SecondMoments/Sweeps/Grid/MatchingIsoperimetry.lean`): for `m = min(|A|, n − |A|)`, a
+matching of `≥ (1 − 2^(−1/D)) m^((D−1)/D)` boundary edges, one on each line of a single direction that meets both `A`
+and its
+complement (`Designs/Strong/Additive/SecondMoments/Sweeps/Grid/Isoperimetry.lean`, from the discrete Loomis–Whitney
+inequality,
+`Designs/Strong/Additive/SecondMoments/Sweeps/Grid/LoomisWhitney.lean`); so `f(s) = max(1, (1 − 2^(−1/D)) s^((D−1)/D))`
+and `Σ_f ≤ D L / (2^(1/D) − 1) ≤ D² L / log 2`, and `54 / log 2 ≤ 78`; then `StrongDesignTheorem` route (Corollary 3b
 with `tol = ε/n` and Theorem 2).
 -/
 

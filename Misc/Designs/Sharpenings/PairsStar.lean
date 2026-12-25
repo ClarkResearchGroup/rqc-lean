@@ -1,4 +1,4 @@
-import Architectures.TwoDesign
+import Designs.Strong.Additive.SecondMoments.Architectures
 import Misc.Designs.Sharpenings.RandomEdgeProfile
 import Misc.Designs.Sharpenings.PairsStarStatement
 import Misc.Designs.StrongDesign.RandomEdge.AnnealedLyap

@@ -6,9 +6,11 @@ import Misc.Designs.StrongKDesign.Graph.ExpanderSingleLogStatement
 /-!
 # Single-log strong `k`-designs on bounded-degree expanders: the Statement-file theorems
 
-Proofs of the three propositions of `Architectures/Expander/ExpanderSingleLogStatement.lean`. They are the results of
-`Architectures/Expander/ExpanderSingleLog.lean` at the lower bound `Δ = pathGap q k` on the path gap, which is admissible by
-`pathGapGe_pathGap` (`StrongKDesign/Middle/PathGapSanity.lean`) and positive by `pathGap_pos`.
+Proofs of the three propositions of `Misc/Designs/Architectures/Expander/ExpanderSingleLogStatement.lean`. They are the
+results of
+`Misc/Designs/Architectures/Expander/ExpanderSingleLog.lean` at the lower bound `Δ = pathGap q k` on the path gap, which
+is admissible by `pathGapGe_pathGap` (`Designs/KCopies/Step2GatesToRegion/PathGapBasic.lean`) and positive by
+`pathGap_pos`.
 
 ## Main results
 

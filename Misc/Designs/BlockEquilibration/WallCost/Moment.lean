@@ -1,5 +1,5 @@
 import Misc.Designs.BlockEquilibration.WallCost.Basic
-import BlockEquilibration.ClusterProcess
+import Designs.TwoCopies.ConnectedBlocks.ClusterProcess
 
 /-!
 # Exponential moments of the partition process (Lemma 4, Corollary 4.1)

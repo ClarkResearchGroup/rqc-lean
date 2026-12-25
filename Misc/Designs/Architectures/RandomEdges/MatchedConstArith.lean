@@ -1,7 +1,7 @@
 import Misc.Designs.Architectures.RandomEdges.MatchedConstStatement
 import Misc.Designs.Architectures.RandomEdges.RandomEdgeGraphFree
 import Misc.Designs.Architectures.RandomEdges.RandomEdgeSingleFree
-import StrongKDesign.RandomEdge.MatchedLog.SeedLower
+import Designs.Strong.Additive.HigherMoments.RandomEdges.BoundedDegree
 import Misc.Designs.StrongKDesign.Middle.PathGapPos
 import Misc.Designs.StrongKDesign.Graph.ExpanderSingleLogConst
 import Misc.Designs.StrongKDesign.Graph.ExpanderSingleLogStatement
@@ -15,7 +15,8 @@ import Misc.Designs.StrongKDesign.RandomEdge.Exp.IntervalW
 /-!
 # Matched strong additive reduction, bounded degree: arithmetic and assembly
 
-This file holds the part of `StrongKDesign/RandomEdge/MatchedLog/SeedLower.lean` that only superseded results use.
+This file holds the part of `Designs/Strong/Additive/HigherMoments/RandomEdges/BoundedDegree.lean` that only superseded
+results use.
 
 Proofs of the two propositions of `Misc/Designs/Architectures/RandomEdges/MatchedConstStatement.lean`. Notation: `L = log (1/θ)`,
 `s = log n + L`, `D = diam G`, `E` the number of edges, `R = mcR`.

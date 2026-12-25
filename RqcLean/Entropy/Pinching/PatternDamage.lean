@@ -1,5 +1,5 @@
 import RqcLean.Entropy.Pinching.PatternOp
-import RqcLean.Matrix.HSNorm
+import RqcLean.Matrix.HilbertSchmidt.ConditionalExpectation
 
 /-!
 # The effect of a pattern filter on a second family of projections

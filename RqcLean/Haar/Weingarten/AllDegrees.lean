@@ -1,4 +1,4 @@
-import RqcLean.Matrix.Bicommutant
+import RqcLean.Matrix.HilbertSchmidt.Bicommutant
 import RqcLean.Haar.Weingarten.Newton
 import RqcLean.Haar.Weingarten.Polarization
 

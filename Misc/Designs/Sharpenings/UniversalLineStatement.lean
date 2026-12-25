@@ -1,11 +1,11 @@
-import StrongDesign.Brickwork.GridDStatement
+import Designs.Graphs.GridDStatement
 
 /-!
 # One-dimensional brickwork: the sharper depth (statement)
 
 This file imports only Mathlib (through the Statement files of `StrongDesign`). It sharpens the main-line theorem
-`StrongDesign.TwoDesignBrickworkLine` (`Architectures/TwoDesignStatement.lean`): the depth here is
-`2 (max (3.11 (L − 2) + 4.49 log (L/ε), 17 log (L/ε)) + 1)`, from `StrongDesignUniversalSharp`.
+`StrongDesign.TwoDesignBrickworkLine` (`Designs/Strong/Additive/SecondMoments/ArchitecturesStatement.lean`): the depth
+here is `2 (max (3.11 (L − 2) + 4.49 log (L/ε), 17 log (L/ε)) + 1)`, from `StrongDesignUniversalSharp`.
 
 ## Main statements
 

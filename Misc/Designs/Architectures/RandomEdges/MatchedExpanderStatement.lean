@@ -1,5 +1,5 @@
 import Misc.Designs.Architectures.RandomEdges.MatchedStatement
-import Architectures.RandomEdges.DepthStatement
+import Designs.Strong.Additive.HigherMoments.RandomEdges.GateCountDefsStatement
 import Misc.Designs.Architectures.RandomEdges.DepthStatement
 import Misc.Designs.StrongKDesign.RandomEdge.MatchedLog.ConstStatement
 

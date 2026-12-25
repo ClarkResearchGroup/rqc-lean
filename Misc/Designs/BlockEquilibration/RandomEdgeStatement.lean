@@ -1,17 +1,19 @@
-import BlockEquilibration.RandomEdge.Statement
+import Designs.Weak.Relative.SecondMoments.SignChain.Statement
 
 /-!
 # Relative error when edges are sampled i.i.d.: statements
 
-Theorem R of `BlockEquilibration/note/weak_random_edges.md`. Imports only Mathlib (through
-`BlockEquilibration.RandomEdge.Statement`). The proofs are in `Misc/Designs/BlockEquilibration/RandomEdge/`.
+Theorem R of `Designs/TwoCopies/ConnectedBlocks/note/weak_random_edges.md`. Imports only Mathlib (through
+`Designs.Weak.Relative.SecondMoments.SignChain.Statement`). The proofs are in
+`Misc/Designs/BlockEquilibration/RandomEdge/`.
 
 Model: `w : Gate n → ℝ` is a probability vector on ordered pairs of distinct sites; each step of the sign chain applies
 `P_e` for an independent `e ∼ w`, so the `T`-step kernel is `P̄^T`, `P̄ = ∑_e w_e P_e` (`avgKernel`). `cG` is any
 nonnegative lower bound for the cut weights `w(∂A)` of the nonempty proper subsets `A`.
 
 This is the sign chain only, not the circuit. The circuit-level theorem on the main line is `RelativeDesignEdges`
-(`Architectures/RelativeTwoDesignStatement.lean`), with `log (16 q n²/ε)` where the bounds here have `log (n/ε)`.
+(`Designs/Weak/Relative/SecondMoments/ArchitecturesStatement.lean`), with `log (16 q n²/ε)` where the bounds here have
+`log (n/ε)`.
 
 ## Main statements
 

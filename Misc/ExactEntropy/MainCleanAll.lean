@@ -10,7 +10,7 @@ import RqcLean.Spectral.PowerSums
 exceeds the trivial bound from `0 ≤ S_t ≤ log d` (`EntropyBounds.integral_S_nonneg`, `EntropyBounds.integral_S_le_log`,
 `ExactEntropy/Fluct/EntropyBounds.lean`) and `0 ≤ D(τ) ≤ log(1+τ)` (`DBounds.D_nonneg`, `DBounds.D_le_log`,
 `ExactEntropy/Analysis/DBounds.lean`) It is used by `theorem1`
-(`ExactEntropy/Proof.lean`).
+(`Misc/ExactEntropy/Proof.lean`).
 -/
 
 open MeasureTheory Real Setting

@@ -4,7 +4,7 @@ import Misc.BrauerLevels.SmallQ.NoGo
 /-!
 # Proposition site: no coset-adapted single-site basis (note §5, L342–368), parts (a)–(c)
 
-Proofs for `BrauerLevels/SmallQ/Statement.lean`; line numbers refer to `BrauerLevels/note/main.tex`.
+Proofs for `Misc/BrauerLevels/SmallQ/Statement.lean`; line numbers refer to `BrauerLevels/note/main.tex`.
 One site of dimension `q`, so `Hilb (fun _ : Fin 1 => q) t`; the note's level `t` is `t + 1` here.
 
 Main results:

@@ -1,7 +1,7 @@
-import StrongKDesign.WeakStatement
-import StrongKDesign.RandomEdge.WeakStatement
+import Designs.Model.WeakStatement
+import Designs.Model.RandomEdgeStatement
 import Misc.Designs.StrongKDesign.Brickwork.Middle.OrdinaryLog
-import StrongKDesign.Middle.PathGapSanity
+import Designs.KCopies.Step2GatesToRegion.PathGapBasic
 
 /-!
 # Weak additive-error `k`-designs in depth `O(log(n/ε))`: the sweep counts

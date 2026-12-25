@@ -1,10 +1,10 @@
-import StrongDesign.WindowLists
-import StrongDesign.DepthStatement
+import Designs.Model.TwoQueries.WindowLists
+import Designs.Model.TwoQueries.WindowStatement
 
 /-!
 # Windows as lists, voter-kernel rows, every site touched (part not on the main line)
 
-Split off from `Designs/K2/StrongDesign/WindowLists.lean`, which keeps what the main line uses.
+Split off from `Designs/Model/TwoQueries/WindowLists.lean`, which keeps what the main line uses.
 
 ## Main results
 

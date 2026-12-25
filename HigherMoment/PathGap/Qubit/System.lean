@@ -1,5 +1,5 @@
 import PathGap.Qubit.Defs
-import RqcLean.Matrix.FixedProj
+import RqcLean.Matrix.Projections.FixedVectors
 
 /-!
 # Pauli systems: orbits, the vector `u` and the map `T`

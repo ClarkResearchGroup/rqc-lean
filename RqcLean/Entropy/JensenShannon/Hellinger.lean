@@ -1,5 +1,5 @@
 import RqcLean.Entropy.Weighted.Hellinger
-import RqcLean.Matrix.OperatorJensen
+import RqcLean.Matrix.Functions.OperatorJensen
 import RqcLean.Entropy.Frenkel
 import RqcLean.Entropy.JensenShannon.Corner
 import RqcLean.Entropy.JensenShannon.Bounds

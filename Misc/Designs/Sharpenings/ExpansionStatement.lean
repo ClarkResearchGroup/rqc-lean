@@ -1,11 +1,11 @@
-import StrongDesign.MeasurableStatement
+import Designs.TwoCopies.MeasurableError.Statement
 
 /-!
 # Blocks with expansion: statements
 
 This file imports only Mathlib (through the Statement files of `StrongDesign`). It sharpens (in the constants, when
-`q` is large) the main-line theorem `StrongDesign.WallBlocks` (`StrongDesign/BlockStatement.lean`) for blocks of wall
-expansion `h`.
+`q` is large) the main-line theorem `StrongDesign.WallBlocks`
+(`Designs/TwoCopies/ConflictCounts/BlockCriterionStatement.lean`) for blocks of wall expansion `h`.
 
 ## Main statements
 

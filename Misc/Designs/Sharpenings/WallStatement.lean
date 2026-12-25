@@ -1,12 +1,13 @@
-import StrongDesign.MeasurableStatement
+import Designs.TwoCopies.MeasurableError.Statement
 
 /-!
 # The wall profile of an architecture: statements
 
 This file imports only Mathlib (through the Statement files of `StrongDesign`). It sharpens, for schedules whose
-blocks are windows, the main-line theorem `StrongDesign.WallBlocks` (`StrongDesign/BlockStatement.lean`): the profile
-is an invariant of the architecture instead of a hypothesis, and the blocks need not all meet the same bound. The
-price is the additive term `97 log(n²/ε) + 510` and the constant `27` in front of the wall time.
+blocks are windows, the main-line theorem `StrongDesign.WallBlocks`
+(`Designs/TwoCopies/ConflictCounts/BlockCriterionStatement.lean`): the profile is an invariant of the architecture
+instead of a hypothesis, and the blocks need not all meet the same bound. The price is the additive term
+`97 log(n²/ε) + 510` and the constant `27` in front of the wall time.
 
 The wall profile `wallProfile n Bw s` is the least wall cost (`wallCost`) over the blocks and over the sets `A` with
 `s ≤ |A| ≤ n − s`; it is nondecreasing in `s` by construction, and it is `≥ 1` when every block is a window. The wall

@@ -1,13 +1,14 @@
-import Architectures.Matchings.Complete.MatchingRelDesign
-import LowerBounds.RelativeMixed.Proof
-import StrongKDesign.RelDesign.ErrorForms
+import Designs.Strong.Relative.MatchingDesign
+import Designs.LowerBounds.RelativeMixed.Proof
+import Designs.Operational.RelativeForms
 
 /-!
 # Earlier hypotheses of the relative-error lower bounds
 
-The lower bounds in `LowerBounds/RelativeOrder/` and `LowerBounds/RelativeMixed/` assume one half of a relative error,
-the upper bound by `C` times Haar. They are stated with `SecRelUpper` (`StrongKDesign/RelErrorStatement.lean`). `IidChoiLe`
-and `MixedRelLe` are the definitions that they used before; no other result uses them.
+The lower bounds in `Designs/LowerBounds/RelativeInK/` and `Designs/LowerBounds/RelativeMixed/` assume one half of a
+relative error,
+the upper bound by `C` times Haar. They are stated with `SecRelUpper` (`Designs/Model/RelativeErrorStatement.lean`).
+`IidChoiLe` and `MixedRelLe` are the definitions that they used before; no other result uses them.
 
 ## Main results
 

@@ -9,8 +9,9 @@ import Misc.Designs.StrongKDesign.Graph.ExpanderSingleLogStatement
 # The `Q` sectors on every system size, along the virtual order of `G`
 
 Theorem RE′ of `Notes/wip/witness/random_edge_expander.md` (blueprint section 5.AQ, section 2 M12): the
-`w`-copy of `qsecLeI_ann` (`Annealed/QSector.lean`) for random edges of a connected graph `G`, with the
-averaging over virtual orders replaced by one fixed virtual order `v = VP.v` of the window `(gEdges G).toList`.
+`w`-copy of `qsecLeI_ann` (`Misc/Designs/StrongKDesign/RandomEdge/Annealed/QSector.lean`) for random edges of a
+connected graph `G`, with the averaging over virtual orders replaced by one fixed virtual order `v = VP.v` of the window
+`(gEdges G).toList`.
 
 For a positive definite state `σ` of the sector `(r + 1, r' + 1)` whose pairing weights on the blocks of `v` are
 at most `w`, the static inequality (5.17) along `v` (`Drel_haarCE_le_of_indepV`) and Lemma 4.3 on its blocks
@@ -37,9 +38,9 @@ open StrongDesign Rqc
 
 variable {n q k : ℕ} {Δ θ : ℝ}
 
-/-- The constants of (5.17) (copy of the private `annQ_betaTot_le` of `Annealed/QSector.lean`): with
-`96 k n log q · w ≤ midTmin` and `ℓ = arbEll`, the total error `m (6 k ℓ log q · w + 4 k²/q^{4ℓ}) + midTmin/8`
-lies in `[0, midTmin/2]`. -/
+/-- The constants of (5.17) (copy of the private `annQ_betaTot_le` of
+`Misc/Designs/StrongKDesign/RandomEdge/Annealed/QSector.lean`): with `96 k n log q · w ≤ midTmin` and `ℓ = arbEll`, the
+total error `m (6 k ℓ log q · w + 4 k²/q^{4ℓ}) + midTmin/8` lies in `[0, midTmin/2]`. -/
 private theorem aq_betaTot_le (hq : 2 ≤ q) (hk : 1 ≤ k) (hn2 : 2 ≤ n) (hθ : 0 < θ) {w : ℝ} (hw0 : 0 ≤ w)
     (hwt : 96 * (k : ℝ) * (n : ℝ) * Real.log q * w ≤ midTmin k θ) :
     0 ≤ ((n / arbEll n q k θ - 1 : ℕ) : ℝ) * (6 * k * arbEll n q k θ * Real.log q * w +

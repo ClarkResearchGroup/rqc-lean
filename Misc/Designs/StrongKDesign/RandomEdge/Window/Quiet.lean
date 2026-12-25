@@ -1,14 +1,14 @@
 import RqcLean.Channel.PullTwirl
-import StrongKDesign.BlockMiddle.Parallel
-import StrongKDesign.Brickwork.Middle.Cor45
-import StrongKDesign.RandomEdge.Window.GateMix
+import Designs.KCopies.Averages.DisjointGates
+import Designs.KCopies.Step2GatesToRegion.BlockAsRegion
+import Designs.Strong.Additive.HigherMoments.RandomEdges.Step8PairsBack.MixtureInvariance
 import Misc.Designs.StrongKDesign.RandomEdge.Window.Defs
 import Misc.Designs.StrongKDesign.RandomEdge.Window.MapErr
 
 /-!
 # Quiet runs approximate the twirl of both parts (rows Q1, Q2)
 
-Notation of `StrongKDesign/RandomEdge/Window/Defs.lean`.
+Notation of `Designs/Strong/Additive/HigherMoments/RandomEdges/Step8PairsBack/Mixtures.lean`.
 
 * `winEv_pushW_pow`: `T` gates drawn from the image of a weight `w'` under `s : Fin a ↪ Fin n` act on the register of `n`
   sites as `T` gates drawn from `w'` act on the register of `a` sites, with the sites outside `s` added to the reference;

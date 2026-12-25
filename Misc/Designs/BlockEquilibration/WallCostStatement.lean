@@ -1,11 +1,11 @@
-import BlockEquilibration.Statement
+import Designs.TwoCopies.ConnectedBlocks.EquilibrationStatement
 
 /-!
 # Wall cost `m*` in place of the window count: statements
 
 Audit surface for the note *Wall cost m\* in place of the window count K* (2026-11-26,
-`BlockEquilibration/note/wall_cost.md`). Imports only Mathlib (through `BlockEquilibration/Statement.lean`).
-The proofs are in `BlockEquilibration/WallCost/`.
+`BlockEquilibration/note/wall_cost.md`). Imports only Mathlib (through
+`Designs/TwoCopies/ConnectedBlocks/EquilibrationStatement.lean`). The proofs are in `BlockEquilibration/WallCost/`.
 
 Conventions of the note. A schedule `S : List (Gate n)` fires in list order, `P_S = P_{e₁} ⋯ P_{e_m}`
 (`schedKernel`). `Π` is the projection onto `span{1, χ}` in `L²(π)` (`projPi`). A *wall* through a list `W`,
@@ -20,8 +20,8 @@ conflict and directions chosen by an adaptive adversary. Here it is represented 
 and any merge probability in `[1 - θ, 1]` at each conflict, knowing the past). Every process satisfying
 condition (P) of the note has `E f(p_end) ≤ advValue`, so the bounds below are the note's bounds.
 `fixValue θ D t` is the expectation for fixed directions `D` and merge probability exactly `1 - θ`; it is the
-function `Fval` of `ClusterProcess.lean`, and `fixValue θ D ⊥` over the orientations `D` of `S.reverse` is the
-quantity `δ(S)` of the log-depth proof.
+function `Fval` of `Designs/TwoCopies/ConnectedBlocks/ClusterProcess.lean`, and `fixValue θ D ⊥` over the orientations
+`D` of `S.reverse` is the quantity `δ(S)` of the log-depth proof.
 
 ## Main statements
 
@@ -123,7 +123,7 @@ def advValue (th : ℝ) (f : Setoid (Fin n) → ℝ) : List (Gate n) → Setoid 
 def excess (t : Setoid (Fin n)) : ℝ := (nParts t : ℝ) - 1
 
 /-- The process with fixed directions (`(u, v)`: `u` joins the part of `v`) and merge probability `1 - th`:
-the expected final excess (the function `Fval` of `ClusterProcess.lean`). -/
+the expected final excess (the function `Fval` of `Designs/TwoCopies/ConnectedBlocks/ClusterProcess.lean`). -/
 def fixValue (th : ℝ) : List (Fin n × Fin n) → Setoid (Fin n) → ℝ
   | [], t => excess t
   | d :: D, t => (1 - th) * fixValue th D (t ⊔ joinPair d.1 d.2) + th * fixValue th D (moveTo t d.1 d.2)

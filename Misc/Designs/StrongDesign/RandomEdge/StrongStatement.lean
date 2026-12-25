@@ -1,10 +1,10 @@
-import StrongDesign.RandomEdge.StrongStatement
-import StrongDesign.RandomEdge.Statement
+import Designs.Model.TwoQueries.SameTypeTimeStatement
+import Designs.Model.TwoQueries.RandomEdgeStatement
 
 /-!
 # Strong 2-designs from gates on independently sampled edges: statement (part not on the main line)
 
-Split off from `Designs/K2/StrongDesign/RandomEdge/StrongStatement.lean`, which keeps what the main line uses.
+Split off from `Designs/Model/TwoQueries/SameTypeTimeStatement.lean`, which keeps what the main line uses.
 
 ## Main results
 

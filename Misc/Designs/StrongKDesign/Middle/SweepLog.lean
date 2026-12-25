@@ -1,4 +1,4 @@
-import StrongKDesign.Middle.SweepMiddle
+import Designs.Graphs.TiledSweeps
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 import Misc.Designs.StrongKDesign.Brickwork.Middle.OrdinaryLog

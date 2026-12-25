@@ -1,4 +1,4 @@
-import Architectures.Grid.GridDIso
+import Designs.Strong.Additive.SecondMoments.Sweeps.Grid.Isoperimetry
 import Misc.Designs.Architectures.Grid.GridStatement
 
 /-!
