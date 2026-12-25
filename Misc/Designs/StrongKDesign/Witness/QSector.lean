@@ -1,3 +1,4 @@
+import Misc.RqcLean.Entropy.FamilyPinch
 import Misc.Designs.StrongKDesign.RandomEdge.Annealed.Ordinary
 import Misc.Designs.StrongKDesign.RandomEdge.Annealed.QSector
 import Misc.Designs.StrongKDesign.Witness.PairWeight

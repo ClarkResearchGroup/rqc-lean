@@ -1,3 +1,4 @@
+import Misc.RqcLean.Entropy.FamilyPinch
 import Misc.Designs.StrongKDesign.RandomEdge.Exp.WeightW
 
 /-!

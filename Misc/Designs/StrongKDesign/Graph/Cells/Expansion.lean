@@ -1,5 +1,5 @@
 import Misc.Designs.StrongKDesign.Graph.Cells.Defs
-import RqcLean.Graph.ClusterCongestion
+import Misc.RqcLean.Graph.ClusterCongestion
 
 /-!
 # Expansion of the cell graph

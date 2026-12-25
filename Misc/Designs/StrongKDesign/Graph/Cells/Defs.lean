@@ -1,5 +1,5 @@
 import RqcLean.Entropy.FamilyPinch
-import RqcLean.Graph.ClusterWalk
+import Misc.RqcLean.Graph.ClusterWalk
 import StrongDesign.ExpanderDefs
 import StrongKDesign.Witness.K1
 

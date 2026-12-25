@@ -1,5 +1,6 @@
+import Misc.Designs.BlockEquilibration.RandomEdge.Algebra
 import BlockEquilibration.RandomEdge.GateSplit
-import BlockEquilibration.RandomEdge.Labels
+import Misc.Designs.BlockEquilibration.RandomEdge.Labels
 import Misc.Designs.BlockEquilibration.RandomEdgeStatement
 
 /-!

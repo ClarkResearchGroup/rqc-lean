@@ -1,4 +1,4 @@
-import RqcLean.Entropy.FamilyPinch
+import Misc.RqcLean.Entropy.FamilyPinch
 import RqcLean.Entropy.SectorDefect
 
 /-!

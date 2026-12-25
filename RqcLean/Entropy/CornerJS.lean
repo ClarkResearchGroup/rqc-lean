@@ -19,7 +19,7 @@ nonnegative without a trace condition.
 
 * `drelU_nonneg`: Klein's inequality for unnormalized positive definite matrices, `0 ≤ D̃(A‖B)`.
 * `drelU_add_drelU`: `D̃(A‖W) + D̃(B‖W) = 2 JS(A, B) + 2 D̃(M‖W)`, `M = ½(A + B)`; hence `drelU_add_drelU_mid`,
-  `qjs_nonneg_of_posDef`, `two_mul_qjs_le_drelU_add_of_posDef`.
+  `qjs_nonneg_of_posDef`, `two_mul_qjs_le_drelU_add_of_posDef`; the squared triangle inequality `qjs_le_two_mul_add`.
 * `PosDefOn.posSemidef`, `PosDefOn.add`, `PosDefOn.smul`, `posDefOn_one_sub_of_posDef` (`P A P` for `A ≻ 0`),
   `IsCondExp.posDefOn`.
 * Padding: `Drel_pad`, `qjs_pad`, `drelU_pad` (and `Drel_add_smul_one_sub`, `qjs_add_smul_one_sub` for the padding
@@ -28,7 +28,7 @@ nonnegative without a trace condition.
   `sqrt_qjs_triangle_on`, `two_mul_qjs_le_drelU_add`, `IsCondExp.qjs_le_on`, `IsCondExp.Drel_le_on`,
   `Drel_le_log_mul_qjs_on`, `Drel_le_log_mul_trace_on` (`D(A‖B) ≤ log c · tr A` for `A ≤ c B`).
 * Subadditivity and homogeneity of `JS`: `Drel_add_le_add`, `qjs_add_le`, `qjs_add_le_on`, `qjs_add_same_le_on`,
-  `qjs_smul_smul`.
+  `qjs_smul_smul`, `drelU_smul_smul`.
 * `IsCondExp.drelU_chain`: `D̃(ρ‖m) = D(ρ‖Eρ) + D̃(Eρ‖m)` for `E m = m`.
 -/
 
@@ -114,6 +114,11 @@ theorem PosDefOn.smul {P : Mat} (hPh : Pᴴ = P) (hPP : P * P = P) {A : Mat} (hA
   refine ⟨by rw [Matrix.mul_smul, hA.proj_mul], by rw [Matrix.smul_mul, hA.mul_proj], ?_⟩
   rw [Complex.coe_smul]
   simpa only [one_smul] using hA.posDef_smul_add_smul hPh hPP hc one_pos
+
+theorem PosDefOn.real_smul {P A : Mat} (hPh : Pᴴ = P) (hPP : P * P = P) (hA : PosDefOn P A) {c : ℝ}
+    (hc : 0 < c) : PosDefOn P (c • A) := by
+  have h := hA.smul hPh hPP hc
+  rwa [Complex.coe_smul] at h
 
 /-- The compression `P A P` of a positive definite `A` is positive definite on `P`. -/
 theorem posDefOn_one_sub_of_posDef {P : Mat} (hPh : Pᴴ = P) (hPP : P * P = P) {A : Mat} (hA : A.PosDef) :
@@ -248,6 +253,18 @@ theorem qjs_nonneg_of_posDef {A B : Mat} (hA : A.PosDef) (hB : B.PosDef) : 0 ≤
   have h1 := drelU_nonneg hA hM
   have h2 := drelU_nonneg hB hM
   linarith
+
+/-- **Squared triangle inequality**: `JS(A, C) ≤ 2 JS(A, B) + 2 JS(B, C)` for positive definite `A, B, C`. -/
+theorem qjs_le_two_mul_add {A B C : Mat} (hA : A.PosDef) (hB : B.PosDef) (hC : C.PosDef) :
+    qjs A C ≤ 2 * qjs A B + 2 * qjs B C := by
+  have h := sqrt_qjs_triangle hA hB hC
+  have h1 := Real.sq_sqrt (qjs_nonneg_of_posDef hA hB)
+  have h2 := Real.sq_sqrt (qjs_nonneg_of_posDef hB hC)
+  have h3 := Real.sq_sqrt (qjs_nonneg_of_posDef hA hC)
+  have n1 := Real.sqrt_nonneg (qjs A B)
+  have n2 := Real.sqrt_nonneg (qjs B C)
+  have n3 := Real.sqrt_nonneg (qjs A C)
+  nlinarith [sq_nonneg (√(qjs A B) - √(qjs B C)), mul_le_mul h h n3 (add_nonneg n1 n2)]
 
 /-! ## Corner versions -/
 
@@ -385,6 +402,14 @@ theorem qjs_smul_smul {A B : Mat} {c : ℝ} (hc : 0 < c) (hA : A.PosDef) (hB : B
   rw [e]
   simp only [Complex.coe_smul]
   rw [Drel_smul_smul_eq hA hM hc, Drel_smul_smul_eq hB hM hc]
+  ring
+
+/-- **Homogeneity of `D̃`** for positive definite matrices. -/
+theorem drelU_smul_smul {A B : Mat} (hA : A.PosDef) (hB : B.PosDef) {c : ℝ} (hc : 0 < c) :
+    drelU (c • A) (c • B) = c * drelU A B := by
+  unfold drelU
+  rw [Drel_smul_smul_eq hA hB hc, trace_smul, trace_smul, Complex.smul_re, Complex.smul_re, smul_eq_mul,
+    smul_eq_mul]
   ring
 
 /-! ## Chain rule for the unnormalized relative entropy -/

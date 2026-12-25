@@ -1,4 +1,3 @@
-import RqcLean.Entropy.Transport
 import RqcLean.Entropy.WeightedKlein
 
 /-!
@@ -6,7 +5,7 @@ import RqcLean.Entropy.WeightedKlein
 
 Elementary matrix and real-number facts used in `StrongKDesign/Tools/BellDefect/Detect.lean`. The fact
 `M − c·1 ⪰ 0`, `c > 0` ⇒ `M ≻ 0` used there is `Rqc.posDef_of_posSemidef_sub_smul_one`
-(`RqcLean/Entropy/Transport.lean`).
+(`RqcLean/Channel/CondExp.lean`).
 
 ## Main results
 

@@ -1,3 +1,4 @@
+import Misc.RqcLean.Entropy.FamilyPinch
 import Misc.Designs.StrongKDesign.Witness.Avg
 import Misc.Designs.StrongKDesign.Witness.Const
 import Misc.Designs.StrongKDesign.Witness.Leaf

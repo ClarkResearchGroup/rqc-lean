@@ -53,7 +53,8 @@ error `ε` after `T ≥ (2/(p' c_G)) log(1.72 A_q (q+1) n/((q−1)ε))` steps (`
 |---|---|
 | Step 1, signed partitions | `Defs.lean`: `SLab` (a label per site, a sign per label; empty labels give the factor `1 ± 1`) |
 | Step 2, one gate; Step 4, merge weight | `GateSplit.lean` (`gate_same`, `gate_split`, `h_split`, `h_merge_ge`) |
-| Step 5, counting parts; Step 6, base case | `Labels.lean`; scalar inequalities in `Algebra.lean` |
+| Step 6, base case | `Labels.lean`; scalar inequalities in `Algebra.lean` |
+| Step 5, counting parts | `Misc/Designs/BlockEquilibration/RandomEdge/{Labels, Algebra}.lean` |
 | Steps 3, 5, 6 | `Misc/Designs/BlockEquilibration/RandomEdge/Main.lean`: no Markov chain `Q`; an induction on `T` over all signed labellings, splitting off the first step (`claim`) |
 | Depth corollaries | `Misc/Designs/BlockEquilibration/RandomEdge/Depth.lean` |
 

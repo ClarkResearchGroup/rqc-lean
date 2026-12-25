@@ -14,7 +14,10 @@ The part of `Designs/Lift/StrongKDesign/Middle/Lemma52.lean` that the main line 
 
 * `brickState_chanList_eq`, **`trajWeight_le_general`**, **`trajWeight_le`** (along `W ++ brickwork`);
 * **`qsector_weight_le`**: the hypothesis `hw` of `Drel_brickState_le_qsector_explicit` with
-  `w = (k²/2)(q^{-4ℓ} + η)` for the input `chanList W ρ₀`.
+  `w = (k²/2)(q^{-4ℓ} + η)` for the input `chanList W ρ₀`;
+* `etaMid_le_eta2`: `etaMid L D q k θ ≤ eta2 L D q k θ`;
+* `coh_weight_le`, `coh_weight_le_traj`: Eisert (6.10), the hypothesis `hw` of `cohLeR_of_localProj`, for a
+  local projector `R` with `P R = P`, `F R = R`, `R ≤ c Σ Ω_{ij,B}`.
 -/
 
 open Matrix MeasureTheory
@@ -131,6 +134,159 @@ theorem submatrix_sum_equiv {ι κ : Type*} [Fintype ι] (e : κ ≃ ι) {γ : T
   simp [Matrix.sum_apply]
 
 end Compat
+
+/-! ## The two-design accuracy -/
+
+section Const
+
+variable {L D q k : ℕ} {θ : ℝ}
+
+/-- `etaMid ≤ eta2`: the prefix accuracy `etaMid` of `MiddleBrickwork` is enough for Lemma 5.2 (no change to
+`etaMid` is needed). -/
+theorem etaMid_le_eta2 (hq : 2 ≤ q) (hk : 1 ≤ k) (hL : 2 ≤ L) (hθ : 0 < θ) (hθ2 : θ ≤ 1 / 2) :
+    etaMid L D q k θ ≤ eta2 L D q k θ := by
+  have hK : 0 < (k : ℝ) ^ 3 * (L : ℝ) ^ D * Real.log q := by
+    have hk0 : (0 : ℝ) < k := by exact_mod_cast (by omega : 0 < k)
+    have hL0 : (0 : ℝ) < L := by exact_mod_cast (by omega : 0 < L)
+    exact mul_pos (mul_pos (pow_pos hk0 3) (pow_pos hL0 D)) (log_q_pos hq)
+  set K := (k : ℝ) ^ 3 * (L : ℝ) ^ D * Real.log q
+  have hj : (4 : ℝ) ^ midJ k ≤ 4 ^ k := pow_le_pow_right₀ (by norm_num) (Nat.div_le_self k 2)
+  have hj0 : (0 : ℝ) < 4 ^ midJ k := by positivity
+  have hθsq : θ ^ 2 ≤ 1 / 4 := by nlinarith
+  have e1 : etaMid L D q k θ = θ ^ 4 / (64 * 4 ^ k * K) := by
+    unfold etaMid; congr 1; simp only [K]; ring
+  have e2 : eta2 L D q k θ = 2 * θ ^ 2 / (4 ^ midJ k * (96 * K)) := by
+    unfold eta2 midTmin midT; rw [div_div]; congr 1; simp only [K]; ring
+  rw [e1, e2, div_le_div_iff₀ (by positivity) (by positivity)]
+  have h4 : θ ^ 4 * (4 ^ midJ k * (96 * K)) ≤ θ ^ 2 * (1 / 4) * (4 ^ k * (96 * K)) := by
+    have : θ ^ 4 = θ ^ 2 * θ ^ 2 := by ring
+    rw [this]
+    have hθ2' : 0 ≤ θ ^ 2 := by positivity
+    have := mul_le_mul hθsq (mul_le_mul_of_nonneg_right hj (by positivity)) (by positivity) (by norm_num)
+    nlinarith [mul_le_mul_of_nonneg_left this hθ2']
+  nlinarith [mul_pos (pow_pos hθ 2) (mul_pos (show (0 : ℝ) < 4 ^ k by positivity) hK)]
+
+end Const
+
+/-! ## The coherence weight of Eisert (6.10) -/
+
+section Coh
+
+variable {n q r r' : ℕ} {α : Type} [Fintype α] [DecidableEq α]
+
+/-- **Eisert (6.10) from Lemma 5.2.** Let `F = regionCE B` be the twirl of the region `B`, `P = pairProj` the global
+paired projector, and `R` a Hermitian projector-like operator with `P R = P` (Eisert (6.8)), `F R = R` and
+`R ≤ c Σ_{ij} Ω_{ij,B}` (Lemma 5.1; `R = P_B`). If the prefix `S` has `(1,1)` error at most `η ≥ 0`, then for
+every state `ρ`, `re tr(F(Φ_S ρ)(R − P)) ≤ c (r + 1)(r' + 1)(h⁻² + η)`, `h = q^{|B|}`. This is the hypothesis `hw` of
+`cohLeR_of_localProj` with `τ = c (r + 1)(r' + 1)(h⁻² + η)`.
+
+Proof: `R − P = Q R Q` (`Q = 1 − P`), `F(Q X Q) = Q F(X) Q` (`P` is fixed by `F`, bimodularity), `F` is
+trace-self-adjoint with `F R = R`, and `Q Φ(ρ) Q = Φ(Q ρ Q)`; so the weight is `re tr(R Φ(QρQ))`, and `QρQ` is
+`Q`-supported with trace at most `1` (`proj_weight_le_of_Q`). -/
+theorem coh_weight_le (hq : 2 ≤ q) (hn : 1 ≤ n) (B : Finset (Fin n)) {a : ℕ} (S : Fin a → Edge n) {η c : ℝ}
+    (hS : ParErrLe (lawAvg (q := q) S) 1 1 η) (hη : 0 ≤ η) (hc : 0 ≤ c)
+    {R : Matrix (PReg n q (r + 1) (r' + 1) × α) (PReg n q (r + 1) (r' + 1) × α) ℂ} (hRh : Rᴴ = R)
+    (hPR : pairProj (n := n) (q := q) r r' α * R = pairProj r r' α)
+    (hFR : regionCE (r + 1) (r' + 1) α B R = R) (hdom : PairDominated α B c R)
+    {ρ : Matrix (PReg n q (r + 1) (r' + 1) × α) (PReg n q (r + 1) (r' + 1) × α) ℂ}
+    (hρ : ρ ∈ Rqc.stateSet (PReg n q (r + 1) (r' + 1) × α)) :
+    (regionCE (r + 1) (r' + 1) α B (chanList (r + 1) (r' + 1) α (List.ofFn S) ρ) *
+      (R - pairProj r r' α)).trace.re ≤
+      c * (((r : ℝ) + 1) * ((r' : ℝ) + 1) * (1 / ((q : ℝ) ^ B.card) ^ 2 + η)) := by
+  set P := pairProj (n := n) (q := q) r r' α with hPdef
+  set F := regionCE (q := q) (r + 1) (r' + 1) α B with hFdef
+  set Φ := chanList (q := q) (r + 1) (r' + 1) α (List.ofFn S) with hΦdef
+  set bound := c * (((r : ℝ) + 1) * ((r' : ℝ) + 1) * (1 / ((q : ℝ) ^ B.card) ^ 2 + η)) with hbound
+  have hb0 : 0 ≤ bound := by positivity
+  have hP2 : P * P = P := pairProj_mul_self α
+  have hPh : Pᴴ = P := conjTranspose_pairProj α
+  have hRP : R * P = P := by
+    have h := congrArg Matrix.conjTranspose hPR
+    rwa [conjTranspose_mul, hRh, hPh] at h
+  have hE := isCondExp_regionCE (q := q) (r + 1) (r' + 1) α B
+  have hFP : F P = P := regionCE_pairProj α B
+  have hFl : ∀ X, F (P * X) = P * F X := fun X => by
+    have h := hE.mul_left P X; rwa [hFP] at h
+  have hFr : ∀ X, F (X * P) = F X * P := fun X => by
+    have h := hE.mul_right X P; rwa [hFP] at h
+  have hQXQ : ∀ X : Matrix (PReg n q (r + 1) (r' + 1) × α) (PReg n q (r + 1) (r' + 1) × α) ℂ,
+      (1 - P) * X * (1 - P) = X - P * X - X * P + P * X * P := fun X => by
+    simp only [sub_mul, mul_sub, Matrix.one_mul, Matrix.mul_one]; abel
+  have hFQ : ∀ X, F ((1 - P) * X * (1 - P)) = (1 - P) * F X * (1 - P) := fun X => by
+    rw [hQXQ, hQXQ, map_add, map_sub, map_sub, hFl, hFr, Matrix.mul_assoc, hFl, hFr, ← Matrix.mul_assoc]
+  have hRmP : R - P = (1 - P) * R * (1 - P) := by
+    rw [hQXQ, hPR, hRP, hP2]; abel
+  -- `Q Φ(X) Q = Φ(Q X Q)`
+  have hA := isSectorIntertwiner_eprIso (n := n) (q := q) r r' α
+  have hΦl : ∀ X, P * Φ X = Φ (P * X) := fun X => rangeProj_mul_chanList hA _ X
+  have hΦr : ∀ X, Φ X * P = Φ (X * P) := fun X => chanList_mul_rangeProj hA _ X
+  have hΦQ : ∀ X, (1 - P) * Φ X * (1 - P) = Φ ((1 - P) * X * (1 - P)) := fun X => by
+    rw [hQXQ, hQXQ, map_add, map_sub, map_sub, hΦl, hΦr, hΦr]
+  -- the weight is `re tr(R Φ(QρQ))`
+  set σ' := (1 - P) * ρ * (1 - P) with hσ'def
+  have hweight : (F (Φ ρ) * (R - P)).trace = (R * Φ σ').trace := by
+    rw [hRmP, ← Matrix.mul_assoc, ← Matrix.mul_assoc, Matrix.trace_mul_comm, ← Matrix.mul_assoc,
+      ← Matrix.mul_assoc, ← hFQ, hE.trace_mul, hFR, hΦQ, Matrix.trace_mul_comm]
+  rw [hweight]
+  -- `σ' = QρQ` is positive semidefinite, `Q`-supported, with trace `t ∈ [0, 1]`
+  have hQh : (1 - P)ᴴ = 1 - P := by rw [conjTranspose_sub, conjTranspose_one, hPh]
+  have hQ2 : (1 - P) * (1 - P) = 1 - P := by
+    simp only [sub_mul, mul_sub, Matrix.one_mul, Matrix.mul_one, hP2, sub_self, sub_zero]
+  have hσ'ps : σ'.PosSemidef := by
+    have h := hρ.1.mul_mul_conjTranspose_same (1 - P)
+    rwa [hQh] at h
+  set t := σ'.trace.re with htdef
+  have ht0 : 0 ≤ t := by simpa using re_trace_mul_nonneg PosSemidef.one hσ'ps
+  have ht1 : t ≤ 1 := by
+    have e : σ'.trace = ρ.trace - (P * ρ).trace := by
+      rw [hσ'def, Matrix.trace_mul_comm, ← Matrix.mul_assoc, hQ2, sub_mul, Matrix.one_mul, trace_sub]
+    have hPρ := re_trace_mul_nonneg (Rqc.posSemidef_of_proj hPh hP2) hρ.1
+    rw [htdef, e, Complex.sub_re, hρ.2]
+    linarith
+  rcases ht0.lt_or_eq with htpos | htz
+  · -- normalize
+    set σ := ((t⁻¹ : ℝ) : ℂ) • σ' with hσdef
+    have hσ : σ ∈ Rqc.stateSet (PReg n q (r + 1) (r' + 1) × α) := by
+      refine ⟨hσ'ps.smul (Complex.zero_le_real.2 (by positivity)), ?_⟩
+      rw [hσdef, trace_smul, smul_eq_mul, Complex.re_ofReal_mul, ← htdef, inv_mul_cancel₀ htpos.ne']
+    have hσQ : (1 - P) * σ = σ := by
+      rw [hσdef, Matrix.mul_smul, hσ'def, ← Matrix.mul_assoc, ← Matrix.mul_assoc, hQ2]
+    have h := proj_weight_le_of_Q hq hn B S hS hc hdom hσ hσQ
+    have hlin : Φ σ' = (t : ℂ) • Φ σ := by
+      rw [hσdef, map_smul, smul_smul, ← Complex.ofReal_mul, mul_inv_cancel₀ htpos.ne',
+        Complex.ofReal_one, one_smul]
+    rw [hlin, Matrix.mul_smul, trace_smul, smul_eq_mul, Complex.re_ofReal_mul]
+    calc t * (R * Φ σ).trace.re ≤ t * bound := mul_le_mul_of_nonneg_left h ht0
+      _ ≤ 1 * bound := mul_le_mul_of_nonneg_right ht1 hb0
+      _ = bound := one_mul _
+  · -- `σ' = 0`
+    have htr : σ'.trace = 0 := by
+      have him := (Complex.nonneg_iff.1 hσ'ps.trace_nonneg).2
+      exact Complex.ext (by rw [← htdef, ← htz]; rfl) (by simpa using him.symm)
+    rw [hσ'ps.trace_eq_zero_iff.1 htr, map_zero, Matrix.mul_zero, trace_zero, Complex.zero_re]
+    exact hb0
+
+/-- **Eisert (6.10) along the trajectory**, in the form of the hypothesis `hw` of `cohLeR_of_localProj`:
+for the edge list `List.ofFn W ++ brickwork L D (2 D s) σ`, with `m(ν_W) ≤ η`. -/
+theorem coh_weight_le_traj {L D : ℕ} (hq : 2 ≤ q) (hn : 1 ≤ L ^ D) (B : Finset (Fin (L ^ D))) {a : ℕ}
+    (W : Fin a → Edge (L ^ D)) {η c : ℝ} (hW : MErrLe (q := q) W η) (hη : 0 ≤ η) (hc : 0 ≤ c)
+    (σ : ℕ → Fin D × Fin 2) (s : ℕ)
+    {R : Matrix (PReg (L ^ D) q (r + 1) (r' + 1) × α) (PReg (L ^ D) q (r + 1) (r' + 1) × α) ℂ} (hRh : Rᴴ = R)
+    (hPR : pairProj (n := L ^ D) (q := q) r r' α * R = pairProj r r' α)
+    (hFR : regionCE (r + 1) (r' + 1) α B R = R) (hdom : PairDominated α B c R)
+    {ρ : Matrix (PReg (L ^ D) q (r + 1) (r' + 1) × α) (PReg (L ^ D) q (r + 1) (r' + 1) × α) ℂ}
+    (hρ : ρ ∈ Rqc.stateSet (PReg (L ^ D) q (r + 1) (r' + 1) × α)) :
+    (regionCE (r + 1) (r' + 1) α B
+        (chanList (r + 1) (r' + 1) α (List.ofFn W ++ brickwork L D (2 * D * s) σ) ρ) *
+      (R - pairProj r r' α)).trace.re ≤
+      c * (((r : ℝ) + 1) * ((r' : ℝ) + 1) * (1 / ((q : ℝ) ^ B.card) ^ 2 + η)) := by
+  have e : List.ofFn W ++ brickwork L D (2 * D * s) σ =
+      List.ofFn (cat W (brickwork L D (2 * D * s) σ).get) := by
+    rw [List.ofFn_fin_append, List.ofFn_get]
+  rw [e]
+  exact coh_weight_le hq hn B _ (mErrLe_cat_right W _ hW).1 hη hc hRh hPR hFR hdom hρ
+
+end Coh
 
 end StrongKDesign
 

@@ -6,7 +6,7 @@ import StrongKDesign.Tools.SetChain.Engine
 /-!
 # Decay of the `Q`-sector entropy for an abstract block family
 
-Instantiates `StrongKDesign.SetChain.setChain_decay` for the trajectory
+Instantiates `StrongKDesign.SetChain.setChain_decay_cut` for the trajectory
 `σ t = Φ^t σ₀` of the random-edge channel on a connected graph `G`, with a weighted block family
 `(w, A, Γ)` that contains edge blocks (weight `ω`) and interval blocks (weight `1`).
 
@@ -73,7 +73,7 @@ variable {n q r r' k : ℕ} {Δ : ℝ} {α : Type} [Fintype α] [DecidableEq α]
 
 local notation "LatM" => Matrix (PReg n q (r + 1) (r' + 1) × α) (PReg n q (r + 1) (r' + 1) × α) ℂ
 
-/-- The step hypothesis of `setChain_decay` along `t ↦ Φ^{a+t} ρ0`. -/
+/-- The step hypothesis of `setChain_decay_cut` along `t ↦ Φ^{a+t} ρ0`. -/
 theorem sd_hstep (hq : 2 ≤ q) (hrk : (r + 1) + (r' + 1) ≤ k) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
     (hE : 0 < reE G) {ρ0 : LatM} (hρ0 : ρ0.PosDef) (a L : ℕ) (H D : ℕ → Finset (Fin n) → ℝ)
     (hH : ∀ s A, H s A =

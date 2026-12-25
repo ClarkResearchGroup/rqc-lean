@@ -1,4 +1,5 @@
-import RqcLean.Entropy.Transport
+import Misc.RqcLean.Entropy.FamilyPinch
+import Misc.RqcLean.Entropy.Transport
 import Misc.Designs.StrongKDesign.Graph.Cells.Defs
 import StrongKDesign.Graph.Cells.CellTwirl
 import Misc.Designs.StrongKDesign.Witness.K1
@@ -21,7 +22,7 @@ cell is pair-free to the part in which the cell is paired. Pattern projectors `P
 
 * **`transportData_cell`**: `(F_i, Q_i)` satisfy `Rqc.TransportData` with `x = 2 P_r / q^{2m}` and
   `t = q^{−2(m+1)}` (`P_r = (r + 1)(r' + 1)`), for `2(r + r' + 2) ≤ q^m`. So all the transport estimates of
-  `RqcLean/Entropy/Transport.lean` apply to `Φ_i` (positivity, trace, `qjs` and `drelU` contraction by `x/(1 − x)`).
+  `Misc/RqcLean/Entropy/Transport.lean` apply to `Φ_i` (positivity, trace, `qjs` and `drelU` contraction by `x/(1 − x)`).
 * **`cellTransport_comm`**: the transports of two different cells commute.
 * **`cellTransport_patProj`**: `Φ_i` maps the block `s[i ↦ true]` into the block `s`:
   `P_s Φ_i(P_{s'} X P_{s'}) P_s = Φ_i(P_{s'} X P_{s'})`, `s' = s[i ↦ true]`, `s i = false`

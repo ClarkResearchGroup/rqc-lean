@@ -1,5 +1,4 @@
 import RqcLean.Entropy.WeightedKlein
-import RqcLean.Entropy.Transport
 import RqcLean.Entropy.Frenkel
 
 /-!

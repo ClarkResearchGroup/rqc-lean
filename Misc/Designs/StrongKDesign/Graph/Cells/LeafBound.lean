@@ -1,4 +1,4 @@
-import RqcLean.Entropy.TwoPoint
+import Misc.RqcLean.Entropy.TwoPoint
 import Misc.Designs.StrongKDesign.Graph.Cells.Witness
 import Misc.Designs.StrongKDesign.Graph.Cells.Defs
 import Misc.Designs.StrongKDesign.Graph.Cells.LeafCE
@@ -29,7 +29,7 @@ The chain rule of the leaf (`Drel_leaf_eq`) splits `D(ρ̃ ‖ F_L ρ̃)` into `
 leaf cell cost at most `D(ρ ‖ E_L ρ)` (N0), the fully paired good ones are bounded by N2 and the bad ones by the
 index bound (`lb_T1_le`). For `T2` the outside patterns `y` (patterns that are `false` on `L`) give orthogonal
 projections `R_y = patProj (offFam cellQ L) y` fixed by `F_L`; `T2` is additive over them (`lb_T2_eq`), and each
-block is bounded by the two-point bounds of `RqcLean/Entropy/TwoPoint.lean` (one or two cells,
+block is bounded by the two-point bounds of `Misc/RqcLean/Entropy/TwoPoint.lean` (one or two cells,
 `priorBounds_Drel_le_of_card`) with the coefficients identified as cell blocks of `τ` and their transports
 (`lb_cellBlk_eq`, `lb_transport_eq`) and then by N1 (`qjs_tau_le`), or by the log bound for bad `y`
 (`lb_T2_block`, `lb_T2_le`).

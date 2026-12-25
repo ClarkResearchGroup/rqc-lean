@@ -1,5 +1,5 @@
 import Misc.Designs.StrongKDesign.Graph.Cells.Defs
-import RqcLean.Graph.ClusterWalk
+import Misc.RqcLean.Graph.ClusterWalk
 import Misc.Designs.StrongKDesign.Graph.Cells.PairWeightGen
 import StrongKDesign.Graph.ExpanderSingleLogStatement
 import StrongKDesign.Middle.Lemma52

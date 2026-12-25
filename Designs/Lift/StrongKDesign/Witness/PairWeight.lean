@@ -7,7 +7,7 @@ import StrongKDesign.Witness.K1
 Sector `(r + 1, r' + 1)`, `P = (r + 1)(r' + 1)` pairs `x = (i, j)` of a forward and a conjugate copy. `J b`, `b < M`, are
 pairwise disjoint blocks of `m1` sites, `Q_b = latQ (J b)` is the projector onto "no pair on the block `b`" and
 `Ω^x_B = latPair B i j` the pair projector of the region `B`. A pattern is bad when fewer than half of the blocks
-are pair-free; `badProj` is the sum of the projectors of the bad patterns. Lemma W bounds the weight of the bad
+are pair-free; `badProj` (`Misc/RqcLean/Entropy/FamilyPinch.lean`) is the sum of the projectors of the bad patterns. Lemma W bounds the weight of the bad
 patterns in a state `σ ⪰ 0` whose pair weights are at most `q^{-2|B|} + η` on every region `B`, by
 `2^{-M} + (4 P)^M η`.
 

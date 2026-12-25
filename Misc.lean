@@ -130,7 +130,9 @@ import Misc.Designs.BlockEquilibration.BrickworkLower.Rayleigh
 import Misc.Designs.BlockEquilibration.BrickworkLowerStatement
 import Misc.Designs.BlockEquilibration.Quantum.BrickworkCircuit
 import Misc.Designs.BlockEquilibration.Quantum.BrickworkLower
+import Misc.Designs.BlockEquilibration.RandomEdge.Algebra
 import Misc.Designs.BlockEquilibration.RandomEdge.Depth
+import Misc.Designs.BlockEquilibration.RandomEdge.Labels
 import Misc.Designs.BlockEquilibration.RandomEdge.Main
 import Misc.Designs.BlockEquilibration.RandomEdgeStatement
 import Misc.Designs.BlockEquilibration.WallCost.Basic
@@ -328,6 +330,7 @@ import Misc.Designs.StrongKDesign.RandomEdge.Annealed.QSector
 import Misc.Designs.StrongKDesign.RandomEdge.Annealed.SchedDist
 import Misc.Designs.StrongKDesign.RandomEdge.Annealed.Weight
 import Misc.Designs.StrongKDesign.RandomEdge.Assembly
+import Misc.Designs.StrongKDesign.RandomEdge.Chan
 import Misc.Designs.StrongKDesign.RandomEdge.Exp.ArbLevelsW
 import Misc.Designs.StrongKDesign.RandomEdge.Exp.ArbWeightW
 import Misc.Designs.StrongKDesign.RandomEdge.Exp.BadWeightW
@@ -399,6 +402,9 @@ import Misc.Designs.StrongKDesign.Tools.BellDefect.SingleDecay
 import Misc.Designs.StrongKDesign.Tools.BellDefect.SweepConst
 import Misc.Designs.StrongKDesign.Tools.BellDefect.SweepDecay
 import Misc.Designs.StrongKDesign.Tools.BellDefect.SweepWindow
+import Misc.Designs.StrongKDesign.Tools.SetChain.Engine
+import Misc.Designs.StrongKDesign.Tools.SetChain.WeightedCount
+import Misc.Designs.StrongKDesign.Tools.SweepProduction
 import Misc.Designs.StrongKDesign.Tools.SweepProductionJS
 import Misc.Designs.StrongKDesign.WeakLogCount
 import Misc.Designs.StrongKDesign.WeakLogProof
@@ -418,6 +424,7 @@ import Misc.Designs.StrongKDesign.Witness.PosDrel
 import Misc.Designs.StrongKDesign.Witness.QSector
 import Misc.Designs.StrongKDesign.Witness.Static
 import Misc.Designs.StrongKDesign.Witness.Support
+import Misc.Designs.Trees.Star.Est
 import Misc.EntropyRates.ConcProof
 import Misc.EntropyRates.ConcThetaFreeProof
 import Misc.EntropyRates.Profiles.Main
@@ -470,6 +477,14 @@ import Misc.PcgLean.Thm11
 import Misc.PcgLean.Thm11OfCert
 import Misc.PcgLean.ThmDefs
 import Misc.PcgLean.TwoBitReduction
+import Misc.RqcLean.Entropy.BlockCE
+import Misc.RqcLean.Entropy.FamilyPinch
+import Misc.RqcLean.Entropy.PatternCE
+import Misc.RqcLean.Entropy.Transport
+import Misc.RqcLean.Entropy.TwoPoint
+import Misc.RqcLean.Graph.ClusterCongestion
+import Misc.RqcLean.Graph.ClusterWalk
+import Misc.RqcLean.Probability.IIDSkipCount
 
 /-! # Misc
 

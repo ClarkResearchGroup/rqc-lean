@@ -1,5 +1,5 @@
 import Misc.Designs.StrongKDesign.RandomEdge.Annealed.Weight
-import RqcLean.Entropy.FamilyPinch
+import Misc.RqcLean.Entropy.FamilyPinch
 import StrongKDesign.Witness.PairWeight
 
 /-!
