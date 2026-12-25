@@ -50,20 +50,20 @@ theorem labelKernel_matchingBlock (g : Config n → ℝ) :
 theorem labelKernel_matchingBlock_rev (hq : 2 ≤ q) :
     labelKernel q (matchingBlock n).rev = labelKernel q (matchingBlock n) := by
   have hq' : (1 : ℝ) < q := by exact_mod_cast hq
+  have key : ∀ σ : Equiv.Perm (Fin n), schedKernel (q : ℝ) ((matchLayer σ).reverse.map toGate) =
+      schedKernel (q : ℝ) ((matchLayer σ).map toGate) := fun σ => by
+    have h := pairwise_gateAt σ _ (List.nodup_finRange (n / 2))
+    rw [← layer_toGate] at h
+    exact (schedKernel_perm hq' ((List.reverse_perm (matchLayer σ)).symm.map toGate) h).symm
   ext x y
   rw [labelKernel_apply, labelKernel_apply, RandomSchedule.mean_rev]
-  refine Finset.sum_congr rfl fun σ _ => ?_
-  change _ * schedKernel (q : ℝ) ((matchLayer σ).reverse.map toGate) x y =
-    _ * schedKernel (q : ℝ) ((matchLayer σ).map toGate) x y
-  have h := pairwise_gateAt σ _ (List.nodup_finRange (n / 2))
-  rw [← layer_toGate] at h
-  rw [schedKernel_perm hq' ((List.reverse_perm (matchLayer σ)).symm.map toGate) h]
+  exact Finset.sum_congr rfl fun σ _ => congrArg (_ * · x y) (key σ)
 
 theorem labelKernel_matchingSchedule (T : ℕ) :
     labelKernel q (matchingSchedule n T) = labelKernel q (matchingBlock n) ^ T := by
   rw [← labelKernel_concat_replicate]
   ext x y
-  exact (mean_concat_matchingBlock T _).symm
+  exact (mean_concat_matchingBlock T fun S => schedKernel (q : ℝ) (S.map toGate) x y).symm
 
 theorem labelKernel_matchingSchedule_rev (hq : 2 ≤ q) (T : ℕ) :
     labelKernel q (matchingSchedule n T).rev = labelKernel q (matchingBlock n) ^ T := by
@@ -74,7 +74,7 @@ theorem labelKernel_matchingSchedule_rev (hq : 2 ≤ q) (T : ℕ) :
     fun S => schedKernel (q : ℝ) (S.map toGate) x y
   rw [List.map_replicate, List.reverse_replicate] at h
   rw [← h, RandomSchedule.mean_rev]
-  exact (mean_concat_matchingBlock T _).symm
+  exact (mean_concat_matchingBlock T fun S => schedKernel (q : ℝ) (S.reverse.map toGate) x y).symm
 
 /-- **One step after `T` layers.** Two strings that differ at two sites: the bound for the average of a function with values
 in `[0, 1]`. -/
@@ -184,7 +184,6 @@ theorem everyTouched_matchSched (hn : Even n) {T : ℕ} (hT : 1 ≤ T) (σ : Fin
   have hk : σ ⟨0, hT⟩ j = k := by simp [hj]
   have hmem : ∃ e ∈ matchLayer (σ ⟨0, hT⟩), e.1.1 = k ∨ e.1.2 = k := by
     refine ⟨_, List.mem_map.2 ⟨pairOf hn j, List.mem_finRange _, rfl⟩, ?_⟩
-    have h1 := spin_pairOf
     rcases Nat.mod_two_eq_zero_or_one j.val with h | h
     · left
       rw [← hk]

@@ -120,7 +120,7 @@ end Mean
 theorem labelMoment_two {N S : ℝ} (hN : 8 ≤ N) : labelMoment N S 2 = labM2 N (S ^ 2) := by
   have h0 : N ≠ 0 := by linarith
   have h1 : N - 1 ≠ 0 := by intro h; linarith
-  simp only [labelMoment, labM2, Nat.cast_zero, Nat.cast_one, zero_add]
+  simp only [labelMoment, labM2, Nat.cast_zero, zero_add]
   field_simp
 
 theorem labelMoment_four {N S : ℝ} (hN : 8 ≤ N) : labelMoment N S 4 = labM4 N (S ^ 2) := by
