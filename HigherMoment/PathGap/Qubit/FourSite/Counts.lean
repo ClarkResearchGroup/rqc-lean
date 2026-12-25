@@ -39,7 +39,7 @@ lemma label_onC (c : ℕ) (b : Bool) (f : Loc) (η : Fin n → Site) :
   funext k
   change toZZ (onC c b f k (η k)) = if side c k = b then toZZ (f k (η k)) else 0
   unfold onC
-  cases side c k <;> cases b <;> simp [toZZ, toZ]
+  cases side c k <;> cases b <;> simp [toZZ, PairCount.toZ]
 
 /-- The bits that determine the digit of the block `b`. -/
 def blkC (c : ℕ) (b : Bool) : List Test :=
@@ -133,15 +133,15 @@ lemma isPair_iff_word (c : ℕ) (ω : LabelPair n) : IsPair ω ↔ validW (word 
     · simp [h3]
     · simp [h3]
     · simp [h3]
-  have ha : ∀ b, toZ (Nat.beq (dig c b ω) 5) = sympl (FourSite.res c b ω.1) (FourSite.res c b ω.2) := by
+  have ha : ∀ b, PairCount.toZ (Nat.beq (dig c b ω) 5) = sympl (FourSite.res c b ω.1) (FourSite.res c b ω.2) := by
     intro b
     rw [dig_def]
     split_ifs with h1 h2 h2 h3 h4
-    · simp [h1, toZ]
-    · simp [h1, toZ]
-    · simp [h2, toZ]
-    · simp [h3, toZ]
-    · simp [h4, toZ]
+    · simp [h1, PairCount.toZ]
+    · simp [h1, PairCount.toZ]
+    · simp [h2, PairCount.toZ]
+    · simp [h3, PairCount.toZ]
+    · simp [h4, PairCount.toZ]
     · rcases zmod_two_cases (sympl (FourSite.res c b ω.1) (FourSite.res c b ω.2)) with h5 | h5
       · exact absurd h5 h4
       · rw [h5]; rfl
@@ -266,8 +266,9 @@ theorem avg_of_counts (hn : 2 ≤ n) (hK : IsCount n c c' K) {g z' : ℕ → ℝ
     {ψ : LabelPair n → ℝ} (hψ : CutInvariant c ψ) :
     ∑ ω ∈ pairs n, z' (word c' ω) * ψ ω = ∑ ω ∈ pairs n, g (word c ω) * ψ ω := by
   obtain ⟨φ, hφ⟩ := exists_eq_word hn hψ
-  rw [Finset.sum_congr rfl fun ω hω => by rw [hφ ω (mem_pairs.1 hω)], sum_words n c c' fun a b => z' b * φ a,
-    Finset.sum_congr rfl fun ω hω => by rw [hφ ω (mem_pairs.1 hω)], sum_words n c c' fun a _ => g a * φ a]
+  have hφ' : ∀ f : LabelPair n → ℝ, ∑ ω ∈ pairs n, f ω * ψ ω = ∑ ω ∈ pairs n, f ω * φ (word c ω) := fun f =>
+    Finset.sum_congr rfl fun ω hω => by rw [hφ ω (mem_pairs.1 hω)]
+  rw [hφ', hφ', sum_words n c c' fun a b => z' b * φ a, sum_words n c c' fun a _ => g a * φ a]
   refine Finset.sum_congr rfl fun a _ => ?_
   by_cases hv : validW a = true
   · have e : ∀ F : ℕ → ℝ, ∑ b : Fin 36, (((pairs n).filter fun ω => word c ω = a ∧ word c' ω = b).card : ℝ) * F b =
@@ -292,6 +293,7 @@ theorem value_of_counts (hn : 2 ≤ n) (hK : IsCount n c c' K) {sz : ℕ → ℕ
     ∑ ω ∈ pairs n, ∑ η ∈ pairs n, x (word c ω) * z (word c η) * μ (rel ω η) =
       ∑ i : Fin 17, (∑ a : Fin 36, (sz a : ℝ) * x a * W a i) * μ i := by
   set h : LabelPair n → ℝ := fun ω => ∑ η ∈ pairs n, z (word c η) * μ (rel ω η) with hh
+  clear_value h
   have h1 : CutInvariant c h := fun r hr ω _ => by
     simp only [hh]
     rw [← sum_pairs_transPair hn r]
@@ -320,8 +322,7 @@ theorem value_of_counts (hn : 2 ≤ n) (hK : IsCount n c c' K) {sz : ℕ → ℕ
     congr 1
     rcases ho' with ho' | ho'
     · exact eq_of_word_eq hn h1 (mem_pairs.1 hω) ho'.symm
-    · rw [← h2 (o _)]
-      exact eq_of_word_eq hn h1 (mem_pairs.1 hω) ho'.symm
+    · exact (eq_of_word_eq hn h1 (η := (o (word c ω)).swap) (mem_pairs.1 hω) ho'.symm).trans (h2 _)
   rw [Finset.sum_congr rfl e1, sum_word_eq hK hsz fun a => x a * ∑ i : Fin 17, W a i * μ i]
   simp only [Finset.mul_sum, Finset.sum_mul]
   rw [Finset.sum_comm]
