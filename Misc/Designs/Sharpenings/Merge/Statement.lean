@@ -6,8 +6,8 @@ import Designs.Weak.Relative.HigherMoments.Merging.Partitions
 A Haar random gate joins two blocks of sites on which the circuit is already Haar random. In the recursion for the
 squared norm after the gate and the block twirls, the merged partition gets the weight `1 - f`. The weight `f` goes to
 the partition in which the two ends of the gate are taken out of their blocks and form a block of their own. So the
-number of blocks decreases by one or increases by at most one. Here `f = mergeLoss q` is `2 / (q² + 1)` for `q ≥ 3` and `9/20`
-for qubits. It depends neither on the sizes of the blocks, nor on the number of copies, nor on a graph.
+number of blocks decreases by one or increases by at most one. Here `f = mergeLoss q` is `2 / (q² + 1)` for `q ≥ 3`
+and `9/20` for qubits. It depends neither on the sizes of the blocks, nor on the number of copies, nor on a graph.
 
 ## Main statements
 
@@ -26,8 +26,8 @@ namespace StrongKDesign
 
 open StrongDesign
 
-/-- The weight `f` of a failed merge: `9/20` for qubits and `2 / (q² + 1)` for
-`q ≥ 3`. It is less than `1/2` for all `q ≥ 2`. -/
+/-- The weight `f` of a failed merge: `9/20` for qubits and `2 / (q² + 1)` for `q ≥ 3`. It is less than `1/2` for all
+`q ≥ 2`. -/
 def mergeLoss (q : ℕ) : ℝ := if q = 2 then 9 / 20 else 2 / ((q : ℝ) ^ 2 + 1)
 
 /-- **The merging bound.** Let the gate `e` join the disjoint blocks `A` and `B`. On matrices that are fixed by the
@@ -37,8 +37,8 @@ def MergingBound : Prop :=
   ∀ (n q t : ℕ) (α : Type) [Fintype α] [DecidableEq α] (A B : Finset (Fin n)) (e : Edge n), 2 ≤ q → Disjoint A B →
     e.1.1 ∈ A → e.1.2 ∈ B → PairGapAt t α q A B e (1 - mergeLoss q)
 
-/-- The partition `A :: B :: R` after a failed merge at the gate `e`: the two ends of `e` are taken out of `A` and `B` and
-form one block. The remainders of `A` and `B` may be empty. -/
+/-- The partition `A :: B :: R` after a failed merge at the gate `e`: the two ends of `e` are taken out of `A` and `B`
+and form one block. The remainders of `A` and `B` may be empty. -/
 def keepGateP {n : ℕ} (e : Edge n) (A B : Finset (Fin n)) (R : List (Finset (Fin n))) : List (Finset (Fin n)) :=
   A.erase e.1.1 :: {e.1.1, e.1.2} :: B.erase e.1.2 :: R
 

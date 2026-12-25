@@ -16,8 +16,8 @@ import Misc.Designs.Sharpenings.Merge.Walls
 
 The potential is the number `w` of walls (`Walls.lean`). In the first phase the bound is `exp (β + w / 20)`, where
 `β = Λ (2 τ + 1) w₀` for `τ` layers and a final partition with `w₀` walls: the walls that `τ` layers can produce are
-within the distance `τ` of these. One layer changes `β` into `(1 - 1 / (800 Λ)) β`. After `τ = 800 Λ (24 + 4 log Λ)` layers
-`β ≤ w₀ / 20`. This number does not depend on `n`, since `w₀` is a factor of both sides.
+within the distance `τ` of these. One layer changes `β` into `(1 - 1 / (800 Λ)) β`. After `τ = 800 Λ (24 + 4 log Λ)`
+layers `β ≤ w₀ / 20`. This number does not depend on `n`, since `w₀` is a factor of both sides.
 -/
 
 open Matrix
@@ -171,10 +171,12 @@ theorem MergeRecC.brick_decay (hK : MergeRecC c K) (hc : 11 / 20 ≤ c) (hc1 : c
     have h2 := (abs_le.1 (Real.abs_exp_sub_one_sub_id_le (x := (1 / 10 : ℝ)) (by norm_num [abs_le]))).2
     refine ⟨Real.exp (1 / 10) - 1, by linarith only [h1], by linarith only [h2], by
       rw [pow_zero]; linarith only [h2], fun r l hl P hP hr => ?_⟩
+    rw [Nat.add_zero] at hl
     refine (hK.brick_start hc hc1 hn hΛ hidx hl hP hr).trans ?_
     rw [add_sub_cancel, ← Real.exp_nat_mul]
     refine Real.exp_le_exp.2 ?_
     have h3 := mul_le_mul_of_nonneg_right (brick_start_count hΛ hτ) (Nat.cast_nonneg (α := ℝ) (walls P).card)
+    generalize (1 - 1 / (800 * Λ)) ^ τ = p at *
     linarith only [h3]
   | succ t ih =>
     obtain ⟨x, hx0, hx1, hx, ih⟩ := ih
@@ -228,7 +230,11 @@ theorem MergeRecC.brick_le (hK : MergeRecC c K) (hc : 11 / 20 ≤ c) (hc1 : c �
     have h5 := mul_le_mul_of_nonneg_left hx1.le hx0
     linarith only [h4, h5, hx0]
   have h6 : ∏ i ∈ walls (singlesP n), (if i ∈ I then c + (1 - c) * (1 + x) ^ 2 else 1 + x) ≤ (1 + x) ^ n := by
-    refine (Finset.prod_le_pow_card _ _ (1 + x) fun i _ => ?_).trans (pow_le_pow_right₀ (by linarith only [hx0]) ?_)
+    refine (Finset.prod_le_prod₀ (g := fun _ => 1 + x) (fun i _ => ?_) fun i _ => ?_).trans
+      ((Finset.prod_const _).trans_le (pow_le_pow_right₀ (by linarith only [hx0]) ?_))
+    · split_ifs
+      exacts [add_nonneg (by linarith only [hc]) (mul_nonneg (by linarith only [hc1]) (sq_nonneg _)),
+        by linarith only [hx0]]
     · split_ifs
       exacts [h3, le_rfl]
     · exact (Finset.card_le_univ _).trans (by rw [Fintype.card_fin]; omega)

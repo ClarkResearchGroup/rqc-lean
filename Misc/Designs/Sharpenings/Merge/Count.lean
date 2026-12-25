@@ -21,8 +21,9 @@ every attempt. A window contains at least `m / 2` attempts.
 
 The bound `K l P ≤ exp (x + (m - 1) / 20)` holds for the empty word with `x = β`. One window changes `x` into
 `(1 - 1 / (1600 Λ)) x`: either `m ≥ x / (2 Λ)`, and the window gains enough, or the bound `exp (Λ (m - 1))` is already
-better. After `1600 Λ y` windows `x ≤ β / (1 + β / (2 Λ)) ≤ 2 Λ y`. One window also decreases `x` by at least `1/400`, so
-`800 Λ y` more windows give `x = 0`. From then on `K l P ≤ exp (a (m - 1))`, and each window changes `a` into `39/40 a`.
+better. After `1600 Λ y` windows `x ≤ β / (1 + β / (2 Λ)) ≤ 2 Λ y`. One window also decreases `x` by at least `1/400`,
+so `800 Λ y` more windows give `x = 0`. From then on `K l P ≤ exp (a (m - 1))`, and each window changes `a` into
+`39/40 a`.
 -/
 
 open Matrix
@@ -47,8 +48,9 @@ theorem merge_exp_avg_le {a : ℝ} (hc : 11 / 20 ≤ c) (ha0 : 0 ≤ a) (ha : a 
   rw [neg_sq] at h2
   linarith only [h1, h2, h3, h4, h5]
 
-/-- If `K l P ≤ exp (b + a m)` for all partitions, where `m` is the number of blocks of `P`, then after further gates `W`
-the bound improves by the factor `exp (-a / 40)` for every nonempty block of `P` that is in conflict with a gate of `W`. -/
+/-- If `K l P ≤ exp (b + a m)` for all partitions, where `m` is the number of blocks of `P`, then after further gates
+`W` the bound improves by the factor `exp (-a / 40)` for every nonempty block of `P` that is in conflict with a gate of
+`W`. -/
 theorem MergeRecC.gates (hK : MergeRecC c K) (hc : 11 / 20 ≤ c) (hc1 : c ≤ 1) {a b : ℝ} (ha0 : 0 ≤ a) (ha : a ≤ 1 / 20)
     (l : List (Edge n)) (hl : ∀ P, ValidP P → K l P ≤ Real.exp (b + a * nBlocks P)) (W : List (Edge n)) :
     ∀ P, ValidP P → ∀ U : Finset (Finset (Fin n)), (∀ A ∈ U, A ∈ P ∧ A.Nonempty ∧ ∃ e ∈ W, IsConflict A e) →
@@ -131,8 +133,8 @@ theorem MergeRecC.window (hK : MergeRecC c K) (hc : 11 / 20 ≤ c) (hc1 : c ≤ 
     (hW : HasWindowsL W 1 IsWindow) {P : List (Finset (Fin n))} (hP : ValidP P) (h₂ : 2 ≤ nBlocks P) :
     K (l ++ W) P ≤ Real.exp (b + a * (nBlocks P - 1) - a / 40 * nBlocks P) := by
   obtain ⟨x, B, y, hB, -, rfl⟩ := hasWindowsL_succ.1 hW
-  have h := hK.gates hc hc1 (b := b - a) ha0 ha l (fun P hP => (hl P hP).trans_eq (by congr 1; ring)) (x ++ (B ++ y)) P hP
-    (P.toFinset.filter fun A => A ≠ ∅) fun A hA => ?_
+  have h := hK.gates hc hc1 (b := b - a) ha0 ha l (fun P hP => (hl P hP).trans_eq (by congr 1; ring))
+    (x ++ (B ++ y)) P hP (P.toFinset.filter fun A => A ≠ ∅) fun A hA => ?_
   · rw [hP.card_blocks] at h
     exact h.trans_eq (by congr 1; ring)
   · obtain ⟨hA, hne⟩ := Finset.mem_filter.1 hA
@@ -141,8 +143,8 @@ theorem MergeRecC.window (hK : MergeRecC c K) (hc : 11 / 20 ≤ c) (hc1 : c ≤ 
     obtain ⟨e, he, hc⟩ := Coins.exists_conflict_of_isWindow hB (hP.not_absorbed h₂ hA hne)
     exact ⟨hA, hne, e, by simp [he], hc⟩
 
-/-- Induction over the windows: a property that holds with the index `0` after `M` windows, and that passes from the index
-`j` to `j + 1` with every window, holds with the index `N` after `M + N` windows. -/
+/-- Induction over the windows: a property that holds with the index `0` after `M` windows, and that passes from the
+index `j` to `j + 1` with every window, holds with the index `N` after `M + N` windows. -/
 theorem windows_induction {Q : List (Edge n) → Prop} {G : ℕ → List (Edge n) → Prop} {M : ℕ}
     (h0 : ∀ l, HasWindowsL l M Q → G 0 l) (h : ∀ j l W, HasWindowsL W 1 Q → G j l → G (j + 1) (l ++ W)) (N : ℕ) :
     ∀ l, HasWindowsL l (M + N) Q → G N l := by
@@ -153,9 +155,9 @@ theorem windows_induction {Q : List (Edge n) → Prop} {G : ℕ → List (Edge n
     obtain ⟨l₁, W, rfl, h₁, h₂⟩ := hasWindowsL_split (M + N) 1 l hl
     exact h N _ _ h₂ (ih l₁ h₁)
 
-/-- **The number of windows.** Let `K` satisfy the merge recursion with a weight `c ≥ 11/20` of the merged partition, and
-let `K l P ≤ exp (Λ (m - 1))` and `K l P ≤ exp β` for all words and all partitions, where `m` is the number of blocks and
-`Λ ≥ 1`. With `y = log (1 + β / (2 Λ))`, `K` is at most `1 + ε` at the partition into single sites after
+/-- **The number of windows.** Let `K` satisfy the merge recursion with a weight `c ≥ 11/20` of the merged partition,
+and let `K l P ≤ exp (Λ (m - 1))` and `K l P ≤ exp β` for all words and all partitions, where `m` is the number of
+blocks and `Λ ≥ 1`. With `y = log (1 + β / (2 Λ))`, `K` is at most `1 + ε` at the partition into single sites after
 `1600 Λ y + 800 Λ y + 40 log (n / ε)` windows. -/
 theorem MergeRecC.le_of_windows (hK : MergeRecC c K) (hc : 11 / 20 ≤ c) (hc1 : c ≤ 1) (hn : 1 ≤ n) {Λ β y ε : ℝ}
     (hΛ : 1 ≤ Λ) (hβ : 0 ≤ β) (hy : y = Real.log (1 + β / (2 * Λ))) (hε : 0 < ε) (hε1 : ε ≤ 1)

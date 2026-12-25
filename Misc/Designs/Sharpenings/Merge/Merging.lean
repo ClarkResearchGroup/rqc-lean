@@ -56,7 +56,8 @@ theorem symProj_inner_sub_ge {P Q G : V →ₗ[ℂ] V} (hP : P.IsSymmetricProjec
   have h1 := symProj_norm_sub_le_of_ker hP hQ hG hPG hQG hη hle
     (by rw [ha, map_sub, symProj_idem hP, sub_self] : P a = 0) hPa
   have h2 : -(η * (‖a‖ * ‖b‖)) ≤ (inner ℂ a b).re := by
-    have e : inner ℂ a b = inner ℂ (a - Q a) b := by rw [inner_sub_left, hQ.isSymmetric, hQb, inner_zero_right, sub_zero]
+    have e : inner ℂ a b = inner ℂ (a - Q a) b := by
+      rw [inner_sub_left, hQ.isSymmetric, hQb, inner_zero_right, sub_zero]
     have h3 := (abs_le.1 (Complex.abs_re_le_norm (inner ℂ (a - Q a) b))).1
     have h4 := (norm_inner_le_norm (𝕜 := ℂ) (a - Q a) b).trans (mul_le_mul_of_nonneg_right h1 (norm_nonneg b))
     rw [e]

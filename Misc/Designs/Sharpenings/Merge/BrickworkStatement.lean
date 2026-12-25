@@ -8,8 +8,8 @@ import Results.Strong.Relative
 
 `RelKDesignBrickwork`: the depth is `2 log (n / ε) / log ((q² + 1) / 4)` plus a number that depends only on `k` and `q`.
 So the coefficient of `log (n / ε)` does not depend on `k`. The lower bound for `k = 2` has the coefficient
-`1 / log ((q² + 1) / (2 q))` (`RelativeDesignBrickwork1D` in `Results/Weak/Relative/SecondMoments.lean`). The ratio of the
-two is 1.11 for `q = 3` and tends to `1` as `q → ∞`. For qubits the coefficient here is `2 / log (10 / 9) ≈ 19`.
+`1 / log ((q² + 1) / (2 q))` (`RelativeDesignBrickwork1D` in `Results/Weak/Relative/SecondMoments.lean`). The ratio of
+the two is 1.11 for `q = 3` and tends to `1` as `q → ∞`. For qubits the coefficient here is `2 / log (10 / 9) ≈ 19`.
 -/
 
 noncomputable section
