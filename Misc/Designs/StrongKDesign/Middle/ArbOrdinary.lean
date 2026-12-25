@@ -1,5 +1,6 @@
 import Designs.Strong.Additive.HigherMoments.Criteria.Ordinary
 import Designs.Graphs.ReverseSweeps
+import Designs.Strong.Additive.HigherMoments.Criteria.ReversedCircuit
 
 /-!
 # The ordinary-sector recursion for arbitrary `g`-sweeps and the assembly skeleton: superseded part

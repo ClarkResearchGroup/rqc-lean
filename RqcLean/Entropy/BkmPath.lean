@@ -20,7 +20,7 @@ which resolvents, traces and hence `bkm` and the resolvent form of `D` are invar
 * `posDef_path`: `τ + t(ρ − τ) ≻ 0` for `ρ, τ ≻ 0` and `t ∈ [0, 1]`;
 * `exists_common_shift_psd`: a uniform lower bound `τ + s(ρ − τ) ⪰ c` (`c > 0`) along the segment (`Fin d`);
 * `integral_res_sub_eq_bkm_path`: the formula in resolvent form for `Fin d`;
-* `trace_submatrix_equiv'`, `resolventAt_submatrix`, `bkmInner_submatrix`, `bkm_submatrix`: invariance under
+* `resolventAt_submatrix`, `bkmInner_submatrix`, `bkm_submatrix`: invariance under
   reindexing by an equivalence;
 * `Drel_eq_integral_bkm`: the formula, with integrability of the integrand, for any finite index type.
 -/
@@ -50,8 +50,8 @@ local notation "Mat" => Matrix (Fin d) (Fin d) ℂ
 /-- A uniform positive lower bound along the segment `τ + s(ρ − τ)`, `s ∈ [0, 1]`. -/
 theorem exists_common_shift_psd {ρ τ : Mat} (hρ : ρ.PosDef) (hτ : τ.PosDef) :
     ∃ c : ℝ, 0 < c ∧ ∀ s ∈ Icc (0:ℝ) 1, (τ + s • (ρ - τ) - c • (1 : Mat)).PosSemidef := by
-  obtain ⟨a, ha, hA⟩ := exists_shift_psd hρ
-  obtain ⟨b, hb, hB⟩ := exists_shift_psd hτ
+  obtain ⟨a, ha, hA⟩ := exists_pos_posSemidef_sub_smul_one_of_posDef hρ
+  obtain ⟨b, hb, hB⟩ := exists_pos_posSemidef_sub_smul_one_of_posDef hτ
   refine ⟨min a b, lt_min ha hb, fun s hs => ?_⟩
   have e : τ + s • (ρ - τ) - min a b • (1 : Mat)
       = (1 - s) • (τ - b • (1 : Mat)) + s • (ρ - a • (1 : Mat))
@@ -100,12 +100,6 @@ section Transport
 variable {ι : Type*} [Fintype ι] [DecidableEq ι] {κ : Type*} [Fintype κ] [DecidableEq κ] (e : κ ≃ ι)
 local notation "Mat" => Matrix ι ι ℂ
 
-omit [DecidableEq ι] [DecidableEq κ] in
-/-- the trace is invariant under reindexing by an equivalence -/
-theorem trace_submatrix_equiv' (A : Mat) : (A.submatrix e e).trace = A.trace := by
-  simp only [Matrix.trace, Matrix.diag_apply, Matrix.submatrix_apply]
-  exact Equiv.sum_comp e (fun i => A i i)
-
 /-- resolvents commute with reindexing by an equivalence -/
 theorem resolventAt_submatrix (A : Mat) (u : ℝ) :
     resolventAt (A.submatrix e e) u = (resolventAt A u).submatrix e e := by
@@ -120,7 +114,7 @@ theorem bkmInner_submatrix (ω X Y : Mat) :
     bkmInner (ω.submatrix e e) (X.submatrix e e) (Y.submatrix e e) = bkmInner ω X Y := by
   unfold bkmInner
   refine setIntegral_congr_fun measurableSet_Ioi fun u _ => ?_
-  simp only [resolventAt_submatrix, conjTranspose_submatrix, submatrix_mul_equiv, trace_submatrix_equiv']
+  simp only [resolventAt_submatrix, conjTranspose_submatrix, submatrix_mul_equiv, trace_submatrix_equiv]
 
 /-- the BKM norm is invariant under reindexing by an equivalence -/
 theorem bkm_submatrix (ω X : Mat) : bkm (ω.submatrix e e) (X.submatrix e e) = bkm ω X :=
@@ -142,7 +136,7 @@ theorem Drel_eq_integral_bkm {ρ τ : Mat} (hρ : ρ.PosDef) (hτ : τ.PosDef) (
   have hρ' := hρ.submatrix e.injective
   have hτ' := hτ.submatrix e.injective
   have htr' : (ρ.submatrix e e).trace = (τ.submatrix e e).trace := by
-    rw [trace_submatrix_equiv', trace_submatrix_equiv', htr]
+    rw [trace_submatrix_equiv, trace_submatrix_equiv, htr]
   obtain ⟨h1, h2⟩ := integral_res_sub_eq_bkm_path hρ' hτ' htr'
   have hf : (fun t : ℝ => (1 - t) * bkm (τ.submatrix e e + t • (ρ.submatrix e e - τ.submatrix e e))
       (ρ.submatrix e e - τ.submatrix e e)) = fun t => (1 - t) * bkm (τ + t • (ρ - τ)) (ρ - τ) := by
@@ -159,7 +153,7 @@ theorem Drel_eq_integral_bkm {ρ τ : Mat} (hρ : ρ.PosDef) (hτ : τ.PosDef) (
   rw [re_trace_mul_mlog_sub_eq_integral ρ hτ hρ]
   refine setIntegral_congr_fun measurableSet_Ioi fun u _ => ?_
   simp only [Matrix.mul_sub, trace_sub, Complex.sub_re, resolventAt_submatrix, submatrix_mul_equiv,
-    trace_submatrix_equiv']
+    trace_submatrix_equiv]
 
 end General
 

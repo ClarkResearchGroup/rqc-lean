@@ -73,13 +73,6 @@ theorem gateCE_latPair_cross' (hq : 2 ≤ q) (e : Edge n) {A : Finset (Fin n)} (
   rw [← gateCE_revEdge]
   exact gateCE_latPair_cross α hq (revEdge e) hy hx i j
 
-/-- A combination `P⁻¹ Σ_{ij} (a X_{ij} + b Y_{ij}) = a (P⁻¹ Σ X) + b (P⁻¹ Σ Y)`. -/
-theorem smul_sum_sum_add {ι κ M : Type*} [Fintype ι] [Fintype κ] [AddCommGroup M] [Module ℂ M] (c a b : ℂ)
-    (X Y : ι → κ → M) :
-    c • ∑ i, ∑ j, (a • X i j + b • Y i j) = a • (c • ∑ i, ∑ j, X i j) + b • (c • ∑ i, ∑ j, Y i j) := by
-  simp only [Finset.sum_add_distrib, ← Finset.smul_sum, smul_add]
-  rw [smul_comm c a, smul_comm c b]
-
 end Cross
 
 /-! ## Edges inside `A` -/

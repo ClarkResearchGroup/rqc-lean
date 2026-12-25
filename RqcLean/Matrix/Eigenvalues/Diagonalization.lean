@@ -22,6 +22,9 @@ import Mathlib.Topology.Instances.Matrix
   `exists_diag_pd`, `exists_factor_of_posDef`;
 * `Rqc.conjDiag U x = U diag(x) U*` with the lemmas `conjDiag_mul_conjDiag`, `trace_conjDiag`, `conjDiag_one`,
   `conjDiag_add_smul_one`, `smul_conjDiag`, `trace_mul_conjDiag`, `re_trace_sandwich_conjDiag`; `real_smul_eq`;
+* in the eigenbasis of a Hermitian matrix: `conjDiag_mul_conjDiag_real`, `one_eq_conjDiag`, `one_eq_conjDiag_real`,
+  `re_trace_eq_sum_eigenvalues` (`re tr X = Σ λᵢ`), and the projections `eigProj hρ j = uⱼ uⱼᴴ` onto the eigenvectors
+  with `sum_eigProj` and `eq_sum_eigProj` (`ρ = Σ λⱼ uⱼ uⱼᴴ`);
 * the frame `F = V diag(√λ)` of a positive semidefinite `σ` (`frame`, `frame_mul_conjTranspose`,
   `conjTranspose_frame_mul`) and the Gram-matrix identities `frame_pow`, `trace_gram_word`, `trace_gram_mul`,
   `trace_gram_pow`, `trace_conj_pow_eq_gram`.
@@ -263,6 +266,89 @@ theorem conjDiag_one {U : Mat} (hU : U ∈ unitaryGroup (ι) ℂ) : Rqc.conjDiag
   unfold Rqc.conjDiag
   have : diagonal (fun _ : ι => (((1 : ℝ) : ℝ) : ℂ)) = 1 := by simp
   rw [this, Matrix.mul_one, h]
+
+end
+
+section
+open Matrix
+open scoped ComplexOrder
+variable {ι : Type*} [Fintype ι] [DecidableEq ι]
+local notation "Mat" => Matrix (ι) (ι) ℂ
+
+/-! ## The eigenbasis of a Hermitian matrix -/
+
+theorem conjDiag_mul_conjDiag_real {x : Mat} (hx : x.IsHermitian) (α β : ι → ℝ) :
+    (hx.eigenvectorUnitary : Mat) * diagonal (fun i => ((α i : ℝ) : ℂ)) * (hx.eigenvectorUnitary : Mat)ᴴ *
+        ((hx.eigenvectorUnitary : Mat) * diagonal (fun i => ((β i : ℝ) : ℂ)) * (hx.eigenvectorUnitary : Mat)ᴴ) =
+      (hx.eigenvectorUnitary : Mat) * diagonal (fun i => ((α i * β i : ℝ) : ℂ)) *
+        (hx.eigenvectorUnitary : Mat)ᴴ := by
+  calc _ = (hx.eigenvectorUnitary : Mat) * (diagonal (fun i => ((α i : ℝ) : ℂ)) *
+        ((hx.eigenvectorUnitary : Mat)ᴴ * (hx.eigenvectorUnitary : Mat)) *
+          diagonal (fun i => ((β i : ℝ) : ℂ))) * (hx.eigenvectorUnitary : Mat)ᴴ := by
+        simp only [Matrix.mul_assoc]
+    _ = _ := by
+        rw [eig_unitary hx, Matrix.mul_one, diagonal_mul_diagonal]
+        congr 3
+        funext i
+        push_cast
+        rfl
+
+theorem one_eq_conjDiag {x : Mat} (hx : x.IsHermitian) :
+    (1 : Mat) = (hx.eigenvectorUnitary : Mat) * diagonal (fun _ => (1 : ℂ)) * (hx.eigenvectorUnitary : Mat)ᴴ := by
+  rw [diagonal_one, Matrix.mul_one, eig_unitary' hx]
+
+theorem one_eq_conjDiag_real {x : Mat} (hx : x.IsHermitian) :
+    (1 : Mat) = (hx.eigenvectorUnitary : Mat) * diagonal (fun _ => ((1 : ℝ) : ℂ)) *
+      (hx.eigenvectorUnitary : Mat)ᴴ := by
+  rw [Complex.ofReal_one]
+  exact one_eq_conjDiag hx
+
+/-- `re tr X = Σᵢ λᵢ` -/
+theorem re_trace_eq_sum_eigenvalues {X : Mat} (hX : X.IsHermitian) : X.trace.re = ∑ i, hX.eigenvalues i := by
+  have h := trace_mul_conjDiag hX.eigenvectorUnitary.2 (lam := hX.eigenvalues) (c := fun _ => 1) (spec_eq hX)
+  rw [conjDiag_one hX.eigenvectorUnitary.2, Matrix.mul_one] at h
+  rw [h, Complex.ofReal_re]
+  simp only [mul_one]
+
+/-- a diagonal matrix as a combination of the diagonal matrix units -/
+theorem diagonal_eq_sum_single (x : ι → ℂ) :
+    diagonal x = ∑ j, x j • diagonal (Pi.single j (1 : ℂ)) := by
+  ext a b
+  rw [Matrix.sum_apply]
+  by_cases h : a = b
+  · subst h; simp [Pi.single_apply]
+  · simp [diagonal_apply_ne _ h]
+
+/-- the rank-one projector `uⱼ uⱼᴴ` onto the `j`-th eigenvector of a Hermitian `ρ` -/
+def eigProj {ρ : Mat} (hρ : ρ.IsHermitian) (j : ι) : Mat :=
+  (hρ.eigenvectorUnitary : Mat) * diagonal (Pi.single j (1 : ℂ)) * (hρ.eigenvectorUnitary : Mat)ᴴ
+
+theorem posSemidef_eigProj {ρ : Mat} (hρ : ρ.IsHermitian) (j : ι) : (eigProj hρ j).PosSemidef := by
+  unfold eigProj
+  refine PosSemidef.mul_mul_conjTranspose_same ?_ _
+  refine posSemidef_diagonal_iff.mpr fun i => ?_
+  by_cases h : i = j
+  · subst h; simp
+  · simp [h]
+
+theorem trace_eigProj {ρ : Mat} (hρ : ρ.IsHermitian) (j : ι) : (eigProj hρ j).trace = 1 := by
+  unfold eigProj
+  rw [trace_mul_comm, ← Matrix.mul_assoc, eig_unitary hρ, Matrix.one_mul, trace_diagonal]
+  simp
+
+theorem sum_eigProj {ρ : Mat} (hρ : ρ.IsHermitian) : ∑ j, eigProj hρ j = 1 := by
+  unfold eigProj
+  rw [← Finset.sum_mul, ← Finset.mul_sum]
+  have h := diagonal_eq_sum_single (ι := ι) (fun _ => 1)
+  simp only [one_smul] at h
+  rw [← h, diagonal_one, Matrix.mul_one, eig_unitary' hρ]
+
+/-- spectral decomposition `ρ = Σⱼ λⱼ uⱼ uⱼᴴ` -/
+theorem eq_sum_eigProj {ρ : Mat} (hρ : ρ.IsHermitian) :
+    ρ = ∑ j, (hρ.eigenvalues j : ℂ) • eigProj hρ j := by
+  refine (spec_eq hρ).trans ?_
+  rw [diagonal_eq_sum_single, Finset.mul_sum, Finset.sum_mul]
+  simp only [eigProj, Matrix.mul_smul, Matrix.smul_mul]
 
 end
 

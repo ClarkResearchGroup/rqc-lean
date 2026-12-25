@@ -1,4 +1,3 @@
-import Designs.Strong.Additive.HigherMoments.Criteria.WitnessWeight
 import Designs.KCopies.Pairs.IndependentPairs
 
 /-!

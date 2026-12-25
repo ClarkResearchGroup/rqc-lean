@@ -1,4 +1,4 @@
-import RqcLean.Matrix.HilbertSchmidt.ConditionalExpectation
+import RqcLean.Channel.CondExp
 import RqcLean.Entropy.Factorization.BlockFactor
 import RqcLean.Entropy.JensenShannon.Bounds
 import RqcLean.Entropy.Frenkel

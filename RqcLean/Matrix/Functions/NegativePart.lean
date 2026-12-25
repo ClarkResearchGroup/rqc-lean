@@ -157,13 +157,6 @@ theorem posSemidef_one_sub_negSpecProj {X : Mat} (hX : X.IsHermitian) : (1 - neg
   rw [← conjDiag_one hX.eigenvectorUnitary.2, conjDiag_sub]
   exact posSemidef_conjDiag _ fun i => by split_ifs <;> norm_num
 
-/-- `re tr X = Σᵢ λᵢ` -/
-theorem re_trace_eq_sum_eigenvalues {X : Mat} (hX : X.IsHermitian) : X.trace.re = ∑ i, hX.eigenvalues i := by
-  have h := trace_mul_conjDiag hX.eigenvectorUnitary.2 (lam := hX.eigenvalues) (c := fun _ => 1) (spec_eq hX)
-  rw [conjDiag_one hX.eigenvectorUnitary.2, Matrix.mul_one] at h
-  rw [h, Complex.ofReal_re]
-  simp only [mul_one]
-
 /-- `re tr(P₋ X) = −Σᵢ max(−λᵢ, 0)` -/
 theorem re_trace_negSpecProj_mul {X : Mat} (hX : X.IsHermitian) :
     (negSpecProj hX * X).trace.re = -∑ i, max (-hX.eigenvalues i) 0 := by

@@ -34,7 +34,8 @@ All statements are for `Matrix ι ι ℂ` with `ι` any finite index type. A *st
 * **Density device** (positive definite to positive semidefinite): `mixId δ ρ = (1 − δ) ρ + δ I/|ι|`
   (`posDef_mixId`, `re_trace_mixId`, `tendsto_mixId`, `sum_smul_mixId`), and `le_of_le_on_posDef`: an inequality
   `f ≤ g` between functions continuous within `stateSet ι` that holds on positive definite states holds on all
-  states.
+  states;
+* `StrongKDesign.trace_eq_one_of_mem_stateSet`: a state has trace `1` (as a complex number).
 -/
 
 noncomputable section
@@ -71,7 +72,7 @@ open scoped ComplexOrder
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 local notation "Mat" => Matrix ι ι ℂ
 
-/-! ## Entropy as a sum over eigenvalues; eigenprojectors -/
+/-! ## Entropy as a sum over eigenvalues -/
 
 /-- `S(ρ) = Σ η(λᵢ)` for a Hermitian `ρ` of trace one -/
 theorem vnEntropy_eq_sum_negMulLog {ρ : Mat} (hρ : ρ.IsHermitian) (htr : ρ.trace.re = 1) :
@@ -82,46 +83,6 @@ theorem vnEntropy_eq_sum_negMulLog {ρ : Mat} (hρ : ρ.IsHermitian) (htr : ρ.t
     rw [h]; rfl
   rw [vnEntropy_of_isHermitian hρ, entVec, hs]
   simp only [div_one, Real.negMulLog, neg_mul, Finset.sum_neg_distrib]
-
-/-- a diagonal matrix as a combination of the diagonal matrix units -/
-theorem diagonal_eq_sum_single (x : ι → ℂ) :
-    diagonal x = ∑ j, x j • diagonal (Pi.single j (1 : ℂ)) := by
-  ext a b
-  rw [Matrix.sum_apply]
-  by_cases h : a = b
-  · subst h; simp [Pi.single_apply]
-  · simp [diagonal_apply_ne _ h]
-
-/-- the rank-one projector `uⱼ uⱼᴴ` onto the `j`-th eigenvector of a Hermitian `ρ` -/
-def eigProj {ρ : Mat} (hρ : ρ.IsHermitian) (j : ι) : Mat :=
-  (hρ.eigenvectorUnitary : Mat) * diagonal (Pi.single j (1 : ℂ)) * (hρ.eigenvectorUnitary : Mat)ᴴ
-
-theorem posSemidef_eigProj {ρ : Mat} (hρ : ρ.IsHermitian) (j : ι) : (eigProj hρ j).PosSemidef := by
-  unfold eigProj
-  refine PosSemidef.mul_mul_conjTranspose_same ?_ _
-  refine posSemidef_diagonal_iff.mpr fun i => ?_
-  by_cases h : i = j
-  · subst h; simp
-  · simp [h]
-
-theorem trace_eigProj {ρ : Mat} (hρ : ρ.IsHermitian) (j : ι) : (eigProj hρ j).trace = 1 := by
-  unfold eigProj
-  rw [trace_mul_comm, ← Matrix.mul_assoc, eig_unitary hρ, Matrix.one_mul, trace_diagonal]
-  simp
-
-theorem sum_eigProj {ρ : Mat} (hρ : ρ.IsHermitian) : ∑ j, eigProj hρ j = 1 := by
-  unfold eigProj
-  rw [← Finset.sum_mul, ← Finset.mul_sum]
-  have h := diagonal_eq_sum_single (ι := ι) (fun _ => 1)
-  simp only [one_smul] at h
-  rw [← h, diagonal_one, Matrix.mul_one, eig_unitary' hρ]
-
-/-- spectral decomposition `ρ = Σⱼ λⱼ uⱼ uⱼᴴ` -/
-theorem eq_sum_eigProj {ρ : Mat} (hρ : ρ.IsHermitian) :
-    ρ = ∑ j, (hρ.eigenvalues j : ℂ) • eigProj hρ j := by
-  refine (spec_eq hρ).trans ?_
-  rw [diagonal_eq_sum_single, Finset.mul_sum, Finset.sum_mul]
-  simp only [eigProj, Matrix.mul_smul, Matrix.smul_mul]
 
 /-! ## Entropy increase under unital positive trace-preserving maps -/
 
@@ -190,15 +151,11 @@ def conjLin (U : Mat) : Mat →ₗ[ℂ] Mat where
 omit [DecidableEq ι] in
 theorem conjLin_apply (U X : Mat) : conjLin U X = U * X * Uᴴ := rfl
 
-theorem trace_conj_unitary {U : Mat} (hU : U ∈ unitaryGroup ι ℂ) (X : Mat) :
-    (U * X * Uᴴ).trace = X.trace := by
-  rw [trace_mul_comm, ← Matrix.mul_assoc, conjTranspose_mul_self_of_mem_unitaryGroup hU, Matrix.one_mul]
-
 theorem vnEntropy_le_conj {U : Mat} (hU : U ∈ unitaryGroup ι ℂ) {ρ : Mat} (hρ : ρ.PosSemidef)
     (htr : ρ.trace.re = 1) : vnEntropy ρ ≤ vnEntropy (U * ρ * Uᴴ) :=
   vnEntropy_le_map (conjLin U) (fun X hX => hX.mul_mul_conjTranspose_same U)
     (by rw [conjLin_apply, Matrix.mul_one, mul_conjTranspose_self_of_mem_unitaryGroup hU])
-    (fun X => trace_conj_unitary hU X) hρ htr
+    (fun X => trace_conj_of_isometry (conjTranspose_mul_self_of_mem_unitaryGroup hU) X) hρ htr
 
 /-- **Unitary invariance** of the entropy of a state -/
 theorem vnEntropy_conj {U : Mat} (hU : U ∈ unitaryGroup ι ℂ) {ρ : Mat} (hρ : ρ.PosSemidef)
@@ -206,7 +163,7 @@ theorem vnEntropy_conj {U : Mat} (hU : U ∈ unitaryGroup ι ℂ) {ρ : Mat} (h�
   refine le_antisymm ?_ (vnEntropy_le_conj hU hρ htr)
   have hU' := conjTranspose_mem_unitaryGroup hU
   have h := vnEntropy_le_conj hU' (hρ.mul_mul_conjTranspose_same U)
-    (by rw [trace_conj_unitary hU]; exact htr)
+    (by rw [trace_conj_of_isometry (conjTranspose_mul_self_of_mem_unitaryGroup hU)]; exact htr)
   have e : Uᴴ * (U * ρ * Uᴴ) * Uᴴᴴ = ρ := by
     rw [conjTranspose_conjTranspose, Matrix.mul_assoc, Matrix.mul_assoc,
       conjTranspose_mul_self_of_mem_unitaryGroup hU, Matrix.mul_one, ← Matrix.mul_assoc,
@@ -286,7 +243,7 @@ theorem vnEntropy_le_unitary_mix {κ : Type*} (s : Finset κ) (p : κ → ℝ) (
     (fun i _ => hρ.mul_mul_conjTranspose_same (U i))
     (fun i hi => by
       show (U i * ρ * (U i)ᴴ).trace.re = 1
-      rw [trace_conj_unitary (hU i hi)]; exact htr)
+      rw [trace_conj_of_isometry (conjTranspose_mul_self_of_mem_unitaryGroup (hU i hi))]; exact htr)
   have e : ∑ i ∈ s, p i * vnEntropy (U i * ρ * (U i)ᴴ) = vnEntropy ρ := by
     rw [Finset.sum_congr rfl fun i hi => by rw [vnEntropy_conj (hU i hi) hρ htr], ← Finset.sum_mul,
       hp1, one_mul]
@@ -595,5 +552,18 @@ theorem vnEntropy_mix_le {κ : Type*} (s : Finset κ) (p : κ → ℝ) (ρ : κ 
 end Continuity
 
 end Rqc
+
+namespace StrongKDesign
+
+open Matrix
+open scoped ComplexOrder
+
+/-- A state has trace `1`. -/
+theorem trace_eq_one_of_mem_stateSet {κ : Type*} [Fintype κ] {σ : Matrix κ κ ℂ} (hσ : σ ∈ Rqc.stateSet κ) :
+    σ.trace = 1 := by
+  have him := (Complex.nonneg_iff.1 hσ.1.trace_nonneg).2
+  exact Complex.ext (by simpa using hσ.2) (by simpa using him.symm)
+
+end StrongKDesign
 
 end

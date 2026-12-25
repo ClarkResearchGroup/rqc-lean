@@ -1,5 +1,6 @@
 import Designs.KCopies.TwoHalves.Layout
 import Designs.Strong.Additive.HigherMoments.Sweeps.MiddleSeed
+import Designs.Strong.Additive.HigherMoments.Sweeps.Statement
 import Results.Strong.Additive.HigherMoments.Sweeps.AnyGraph
 
 /-!

@@ -86,29 +86,6 @@ theorem trace_kron_conj_eq {κ β : Type*} [Fintype κ] [DecidableEq κ] [Fintyp
 
 end Split
 
-/-! ## Projections and states -/
-
-section Proj
-
-variable {κ : Type*} [Fintype κ] [DecidableEq κ]
-
-/-- For a Hermitian idempotent `P`, `1 − P` is positive semidefinite. -/
-theorem posSemidef_one_sub_of_proj {P : Matrix κ κ ℂ} (hh : Pᴴ = P) (hP : P * P = P) : (1 - P).PosSemidef := by
-  have : (1 - P) = (1 - P)ᴴ * (1 - P) := by
-    rw [conjTranspose_sub, conjTranspose_one, hh, Matrix.sub_mul, Matrix.mul_sub, Matrix.mul_sub, Matrix.one_mul,
-      Matrix.mul_one, Matrix.one_mul, hP]
-    abel
-  rw [this]
-  exact posSemidef_conjTranspose_mul_self _
-
-end Proj
-
-/-- A state has trace `1`. -/
-theorem trace_eq_one_of_mem_stateSet {κ : Type*} [Fintype κ] {σ : Matrix κ κ ℂ} (hσ : σ ∈ Rqc.stateSet κ) :
-    σ.trace = 1 := by
-  have him := (Complex.nonneg_iff.1 hσ.1.trace_nonneg).2
-  exact Complex.ext (by simpa using hσ.2) (by simpa using him.symm)
-
 /-! ## The local and the global pair projections -/
 
 section Obs

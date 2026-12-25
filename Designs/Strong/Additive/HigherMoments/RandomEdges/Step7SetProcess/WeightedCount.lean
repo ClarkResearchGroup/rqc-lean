@@ -11,8 +11,8 @@ under the steps of the process), then for weighted starts `(Aᵢ, Γᵢ, wᵢ)`
   `∑_{t ≤ T} ω^t ∑ᵢ wᵢ H(t, Aᵢ) ≤ (∑ᵢ wᵢ) (b₀ E/(1 − λ − μ) + λ b_L/(2(1 − λ)) ∑_{t ≤ T} ω^t)
       + c_S c_D (countConst λ · ℓ₀ a_max) ∑_{t < T} ω^t ∑_f j(t, f)`,
 
-with `countConst λ = 2/(1 − λ) + 4 (2/(1 − λ) + 1) (4/(1 − λ) + 4/(1 − √λ)^3)` (`StartBound.lean`). The constant
-does not depend on the degrees, on `n`, `L`, `T` or `E`.
+with `countConst λ = 2/(1 − λ) + 4 (2/(1 − λ) + 1) (4/(1 − λ) + 4/(1 − √λ)^3)` (`Designs/Constants/GateStep.lean`). The
+constant does not depend on the degrees, on `n`, `L`, `T` or `E`.
 
 ## Main results
 

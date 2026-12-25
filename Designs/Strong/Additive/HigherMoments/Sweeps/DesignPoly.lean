@@ -1,5 +1,6 @@
 import Designs.KCopies.TwoHalves.Layout
 import Designs.Strong.Additive.HigherMoments.Sweeps.Middle
+import Designs.Strong.Additive.HigherMoments.Sweeps.Statement
 
 /-!
 # Strong `k`-designs from consecutive sweeps: the version with an accurate seed

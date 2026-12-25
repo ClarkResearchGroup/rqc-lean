@@ -1,6 +1,5 @@
 import Designs.Graphs.GraphWindow
 import Designs.Model.SweepStatement
-import Designs.Strong.Additive.HigherMoments.RandomEdges.Step3RegionsToAll.BlockSums
 import Designs.KCopies.Step1EntropyGrows.Prefix
 
 /-!

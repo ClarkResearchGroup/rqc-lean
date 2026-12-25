@@ -1,5 +1,4 @@
 import Designs.KCopies.Step6DefectShrinks.StartValue
-import Designs.Strong.Additive.HigherMoments.RandomEdges.Step3RegionsToAll.BlockSums
 
 /-!
 # Explicit constants of the single-sector Bell-defect bound

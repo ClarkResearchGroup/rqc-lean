@@ -2,6 +2,7 @@ import Designs.KCopies.Step7CloseRecursion.Constants
 import Designs.KCopies.Step3RegionsToAll.WeightedFamily
 import Designs.KCopies.Step2GatesToRegion.OneSweep
 import Designs.KCopies.Step4PairsAreRare.AfterLaterGates
+import Designs.KCopies.Step5OneUnitaryOrTwo.Detect
 
 /-!
 # The `Q` sectors along consecutive sweeps, with cost `k log(2k)`

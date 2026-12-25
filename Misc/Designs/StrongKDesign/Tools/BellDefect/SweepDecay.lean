@@ -3,6 +3,7 @@ import Designs.KCopies.Step7CloseRecursion.OneGate
 import Designs.Graphs.SweepIndex
 import Designs.KCopies.Step7CloseRecursion.Close
 import Misc.Designs.StrongKDesign.Tools.BellDefect.SweepWindow
+import Designs.Constants.PairDefectArith
 
 /-!
 # Decay of the `Q`-sector entropy along consecutive graph sweeps: superseded part

@@ -142,28 +142,6 @@ section Spectral
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 local notation "Mat" => Matrix ι ι ℂ
 
-theorem conjDiag_mul_conjDiag_real {x : Mat} (hx : x.IsHermitian) (α β : ι → ℝ) :
-    (hx.eigenvectorUnitary : Mat) * diagonal (fun i => ((α i : ℝ) : ℂ)) * (hx.eigenvectorUnitary : Mat)ᴴ *
-        ((hx.eigenvectorUnitary : Mat) * diagonal (fun i => ((β i : ℝ) : ℂ)) * (hx.eigenvectorUnitary : Mat)ᴴ) =
-      (hx.eigenvectorUnitary : Mat) * diagonal (fun i => ((α i * β i : ℝ) : ℂ)) *
-        (hx.eigenvectorUnitary : Mat)ᴴ := by
-  calc _ = (hx.eigenvectorUnitary : Mat) * (diagonal (fun i => ((α i : ℝ) : ℂ)) *
-        ((hx.eigenvectorUnitary : Mat)ᴴ * (hx.eigenvectorUnitary : Mat)) *
-          diagonal (fun i => ((β i : ℝ) : ℂ))) * (hx.eigenvectorUnitary : Mat)ᴴ := by
-        simp only [Matrix.mul_assoc]
-    _ = _ := by
-        rw [eig_unitary hx, Matrix.mul_one, diagonal_mul_diagonal]
-        congr 3
-        funext i
-        push_cast
-        rfl
-
-theorem one_eq_conjDiag_real {x : Mat} (hx : x.IsHermitian) :
-    (1 : Mat) = (hx.eigenvectorUnitary : Mat) * diagonal (fun _ => ((1 : ℝ) : ℂ)) *
-      (hx.eigenvectorUnitary : Mat)ᴴ := by
-  rw [Complex.ofReal_one]
-  exact one_eq_conjDiag hx
-
 /-- `re tr(Kᴴ (U diag α Uᴴ) K (V diag β Vᴴ)) = Σᵢⱼ α_i β_j |k_ij|²`. -/
 theorem re_trace_sandwich_eq_sum {x y : Mat} (hx : x.IsHermitian) (hy : y.IsHermitian) (K : Mat)
     (α β : ι → ℝ) :

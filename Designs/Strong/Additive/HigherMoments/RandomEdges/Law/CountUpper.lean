@@ -1,16 +1,16 @@
 import Designs.Strong.Additive.SecondMoments.RandomEdges.CutBoundary
 import Designs.Strong.Additive.SecondMoments.RandomEdges.Volume
 import Designs.Strong.Additive.HigherMoments.RandomEdges.Law.PathConstants
+import Designs.Model.TwoCopies
 
 /-!
 # The case `k = 2` for random gates drawn from `w`
 
 `T` gates on i.i.d. ordered pairs of distinct sites drawn from a probability vector `w`, each Haar on `U(q²)`, have
 law `iidLawW n q w T`. `StrongDesign` bounds the measurable error of this ensemble. This file transfers such bounds to the
-error notions of `Designs/Model/ErrorStatement.lean` at `k = 2`: the four arguments of `Designs/Model/TwoCopies.lean` only rewrite the outcome probabilities,
-so they hold for any ensemble `μ` (`k2w_wordErrLe_two`, `k2w_sErrLe_two`, `k2w_parErrLe11`, with the measurable error of
-`μ` as `K2wMeasErrLe`). The version with a sparsest-cut constant (`k2_iidLawW`) is in
-`Misc/Designs/StrongKDesign/RandomEdge/Exp/IidK2W.lean`.
+error notions of `Designs/Model/ErrorStatement.lean` at `k = 2`, by the lemmas on the measurable error `K2wMeasErrLe`
+of any ensemble (`k2w_sErrLe_two`, `k2w_parErrLe11`) in `Designs/Model/TwoCopies.lean`. The version with a sparsest-cut
+constant (`k2_iidLawW`) is in `Misc/Designs/StrongKDesign/RandomEdge/Exp/IidK2W.lean`.
 
 ## Main results
 
@@ -31,34 +31,6 @@ namespace StrongKDesign
 open StrongDesign
 
 variable {n q : ℕ}
-
-/-- The measurable error of an ensemble: every two-query comb, of any query types, has error at most `ε`. -/
-def K2wMeasErrLe (μ : Avg n q) (ε : ℝ) : Prop :=
-  ∀ (Q₁ Q₂ : Query) (α κ Ω : Type) [Fintype α] [DecidableEq α] [Fintype κ] [DecidableEq κ] [Fintype Ω]
-    (c : Comb n q α κ Ω),
-    tv (fun o => μ fun U => combProb Q₁ Q₂ c U o) (fun o => haarLaw fun U => combProb Q₁ Q₂ c U o) ≤ ε
-
-theorem k2w_wordErrLe_two {μ : Avg n q} {ε : ℝ} (h : K2wMeasErrLe μ ε) (w : Word 2) :
-    WordErrLe μ w ε := by
-  intro α κ Ω _ _ _ _ _ c
-  have h1 := h (w 0) (w 1) α κ Ω (toComb c)
-  simp_rw [combProb_toComb] at h1
-  exact h1
-
-theorem k2w_sErrLe_two {μ : Avg n q} (hμ : UnitarySupp μ) {ε : ℝ} (h : K2wMeasErrLe μ ε) :
-    SErrLe μ 2 ε := by
-  intro r hr w
-  have h2 := k2w_wordErrLe_two h
-  interval_cases r
-  · exact wordErrLe_of_snoc hμ .fwd (wordErrLe_of_snoc hμ .fwd (h2 _))
-  · exact wordErrLe_of_snoc hμ .fwd (h2 _)
-  · exact h2 w
-
-theorem k2w_parErrLe11 {μ : Avg n q} {ε : ℝ} (h : K2wMeasErrLe μ ε) : ParErrLe μ 1 1 ε := by
-  intro α Ω _ _ _ t
-  have h1 := h .fwd .conj (Reg n q × α) Unit Ω (parComb t)
-  simp_rw [combProb_parComb] at h1
-  exact h1
 
 /-- **The case `k = 2` from the cut weights.** If `c min(|A|, n − |A|) ≤ cutW w A` on every non-absorbed `A`,
 `c > 0`, then after `T ≥ (34/c) log (2n/ε)` gates the law has strong 2-error at most `ε` and `(1,1)`-sector error at

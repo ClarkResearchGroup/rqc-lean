@@ -18,7 +18,7 @@ It is the degree-two twirl `twirl2gι_eq` applied to `A ⊗ B` and contracted wi
   `kron_one_mul_mul_apply`.
 * Blocks `blk M a b` of a matrix on `n × α`: `blk_kron_one_mul`, `blk_mul_kron_one`, `blk_kron_one_mul_mul`
   (`(A ⊗ 1) M (B ⊗ 1)` has blocks `A (blk M a b) B`), `blk_ext`, `ofBlk` (the matrix with given blocks),
-  `commute_kron_one_of_blk`; `sub_kronecker'`.
+  `commute_kron_one_of_blk`.
 -/
 
 open MeasureTheory Matrix
@@ -239,11 +239,6 @@ end Lift
 section Blocks
 
 variable {n α : Type*} [Fintype n] [DecidableEq n] [Fintype α] [DecidableEq α]
-
-theorem sub_kronecker' {m k : Type*} (A B : Matrix m m ℂ) (C : Matrix k k ℂ) :
-    (A - B) ⊗ₖ C = A ⊗ₖ C - B ⊗ₖ C := by
-  ext x y
-  simp only [kroneckerMap_apply, Matrix.sub_apply, sub_mul]
 
 omit [DecidableEq n] in
 theorem blk_kron_one_mul (A : Matrix n n ℂ) (M : Matrix (n × α) (n × α) ℂ) (a b : α) :

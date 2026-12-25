@@ -1,4 +1,4 @@
-import RqcLean.Matrix.HilbertSchmidt.ConditionalExpectation
+import RqcLean.Channel.CondExp
 import Designs.KCopies.Pairs.Sectors
 
 /-!

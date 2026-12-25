@@ -220,7 +220,7 @@ theorem muhalf_eq {X : Mat} (hX : X.PosDef) (hd : 0 < d) :
           / ((d : ℝ) * √((d : ℝ) * X.trace.re)) := by
   set l := hX.1.eigenvalues
   have hl : ∀ k, 0 < l k := hX.eigenvalues_pos
-  have hT : X.trace.re = ∑ k, l k := Rqc.trace_re_eq_sum hX.1
+  have hT : X.trace.re = ∑ k, l k := Rqc.re_trace_eq_sum_eigenvalues hX.1
   set T := X.trace.re
   have hT0 : 0 < T := by
     rw [hT]; exact Finset.sum_pos (fun k _ => hl k) ⟨⟨0, hd⟩, Finset.mem_univ _⟩
@@ -276,7 +276,7 @@ theorem int_mhn_frame_le {M C : Mat} (hρ : (M * Mᴴ).PosDef) (hN : (Mᴴ * M).
   have hp : 0 ≤ p₂ := trace_herm_sq_re_nonneg C hC
   -- traces and spectral sums
   set T := (M * Mᴴ).trace.re with hTdef
-  have hTl : T = ∑ k, l k := Rqc.trace_re_eq_sum hρ.1
+  have hTl : T = ∑ k, l k := Rqc.re_trace_eq_sum_eigenvalues hρ.1
   have hT : 0 < T := by
     rw [hTl]; exact Finset.sum_pos (fun k _ => hl k) ⟨⟨0, hd0⟩, Finset.mem_univ _⟩
   set S := ∑ k, √(l k) with hSdef

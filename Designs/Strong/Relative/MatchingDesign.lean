@@ -1,7 +1,7 @@
 import Designs.Model.MatchingStatement
+import Designs.Operational.AdaptiveExperiments
 import Designs.Operational.Relative
 import Designs.Strong.Additive.HigherMoments.Matchings.LawSpace
-import Designs.Strong.Relative.Adaptive
 import Designs.Strong.Relative.Contraction
 import Designs.Strong.Relative.MatchingNorm
 import Results.Definitions.DesignVariants

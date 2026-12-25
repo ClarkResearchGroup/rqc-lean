@@ -1,11 +1,12 @@
 import Designs.KCopies.HilbertSchmidt.WindowGap
 import Designs.KCopies.Averages.GateRules
+import Designs.Graphs.EdgeColouring
 
 /-!
 # Contraction of the Hilbert–Schmidt norm by a sweep
 
 Plan: `Notes/plans/EXPANDER_LOGDEPTH_PLAN.md`, package 2. Notation of
-`RqcLean/Matrix/HilbertSchmidt/ConditionalExpectation.lean` and `Designs/KCopies/Averages/Circuit.lean`: on the
+`RqcLean/Channel/CondExp.lean` and `Designs/KCopies/Averages/Circuit.lean`: on the
 `(p, p')` register, `P_e = gateCE p p' α e`, `E = haarCE p p' α`, `chanList l` the composition of the gate CEs along `l`
 (head first).
 
@@ -40,10 +41,6 @@ open StrongDesign
 def sweepRate (g : ℕ) (Δ : ℝ) : ℝ := 1 / (1 + Δ ^ 2 / (2 * (g : ℝ) ^ 2))
 
 variable {n q : ℕ} (p p' : ℕ) (α : Type*) [Fintype α] [DecidableEq α]
-
-theorem touches_comm {e f : Edge n} : Touches e f ↔ Touches f e := by
-  unfold Touches
-  constructor <;> rintro (h | h | h | h) <;> simp [h]
 
 theorem card_filter_fin_eq (M : ℕ) (P : ℕ → Prop) [DecidablePred P] :
     (Finset.univ.filter fun j : Fin M => P j.val).card = ((Finset.range M).filter P).card := by

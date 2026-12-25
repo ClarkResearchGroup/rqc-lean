@@ -18,14 +18,12 @@ for every positive definite state `ρ`, if `p, p' ≥ 1`, `α > 0`, `ζ < 1` (`D
 `0 ≤ ζ` the weaker form `≤ 2(p + p') log d · w − log(1 − ζ)` is `Drel_mixedCE_indepCE_le'`.
 
 The spectator is treated blockwise: a matrix `M` on `n × α` commutes with every `π(g) ⊗ 1` iff each block
-`blk M a b = (M (i, a) (j, b))_{ij}` commutes with every `π(g)` (`inRepCommutant_kronRep_one_iff`), and
-`(A ⊗ 1) M (B ⊗ 1)` has blocks `A (blk M a b) B`. So the compression and the centrality of `Q` follow block by
-block from the `Fin d` statements of `Haar/Mixed/Commutant.lean`.
+`blk M a b = (M (i, a) (j, b))_{ij}` commutes with every `π(g)` (`inRepCommutant_kronRep_one_iff` in
+`RqcLean/Haar/Mixed/IndependentTwirl.lean`), and `(A ⊗ 1) M (B ⊗ 1)` has blocks `A (blk M a b) B`. So the compression
+and the centrality of `Q` follow block by block from the `Fin d` statements of `Haar/Mixed/Commutant.lean`.
 
 ## Main results
 
-* `inRepCommutant_kronRep_one_iff` (from the block algebra `blk_kron_one_mul`, `blk_mul_kron_one`, `blk_ext` of
-  `RqcLean/Haar/PauliTwirl.lean`);
 * `commute_pairKerProjA_of_mixedCE` (`Q` central in `Fix E`), `exists_indepCE_compress` (`Q Fix(E) Q = Q Fix(F) Q`);
 * `posSemidef_indepCE_pairKerProjA_sub` (`F Q ⪰ (1 − ζ) 1`, from `pairKerCompl_le_pairSum_div` and `F(Ω_{ij}) = I/d²`),
   `posDef_indepCE_pairKerComplA` (`F(1 − Q) ⪰ d⁻² 1 ≻ 0`);
@@ -41,32 +39,6 @@ noncomputable section
 namespace StrongKDesign
 
 open Rqc Rqc.Weingarten
-
-/-! ## The commutant of `π ⊗ 1`, blockwise -/
-
-section Blocks
-
-variable {n α : Type*} [Fintype n] [DecidableEq n] [Fintype α] [DecidableEq α]
-variable {G : Type*} [Group G] [TopologicalSpace G]
-
-/-- **The commutant of `π ⊗ 1`, blockwise**: `M` commutes with every `π(g) ⊗ 1_α` iff every block of `M` commutes
-with every `π(g)`. -/
-theorem inRepCommutant_kronRep_one_iff (π : G →ₜ* unitaryGroup n ℂ) (M : Matrix (n × α) (n × α) ℂ) :
-    InRepCommutant (kronRep π (1 : G →ₜ* unitaryGroup α ℂ)) M ↔ ∀ a b, InRepCommutant π (blk M a b) := by
-  constructor
-  · intro h a b g
-    have := congrArg (fun X => blk X a b) (h g)
-    simp only [coe_kronRep] at this
-    rw [show ((1 : G →ₜ* unitaryGroup α ℂ) g : Matrix α α ℂ) = 1 from rfl, blk_kron_one_mul,
-      blk_mul_kron_one] at this
-    exact this
-  · intro h g
-    rw [coe_kronRep, show ((1 : G →ₜ* unitaryGroup α ℂ) g : Matrix α α ℂ) = 1 from rfl]
-    refine blk_ext fun a b => ?_
-    rw [blk_kron_one_mul, blk_mul_kron_one]
-    exact h a b g
-
-end Blocks
 
 /-! ## The mixed and the independent twirl on `Q` -/
 
@@ -86,7 +58,7 @@ theorem pairKerProjA_mul_self : pairKerProjA d p p' α * pairKerProjA d p p' α 
 
 theorem one_sub_pairKerProjA :
     1 - pairKerProjA d p p' α = (1 - pairKerProj d p p') ⊗ₖ (1 : Matrix α α ℂ) := by
-  rw [pairKerProjA, sub_kronecker', one_kronecker_one]
+  rw [pairKerProjA, sub_kron, one_kronecker_one]
 
 theorem inRepCommutant_mixedRepA_iff (M : Matrix (MReg d p p' α) (MReg d p p' α) ℂ) :
     InRepCommutant (mixedRepA d p p' α) M ↔ ∀ a b, InRepCommutant (mixedRep d p p') (blk M a b) :=
@@ -114,11 +86,6 @@ theorem commute_pairKerProjA_of_mixedCE {Y : Matrix (MReg d p p' α) (MReg d p p
     (hY : mixedCE d p p' α Y = Y) : Commute (pairKerProjA d p p' α) Y := by
   have h := (inRepCommutant_mixedRepA_iff Y).1 (inRepCommutant_of_mixedCE hY)
   exact commute_kron_one_of_blk fun a b => commute_pairKerProj_of_inRepCommutant (h a b)
-
-theorem tpow_map_conj (k : ℕ) (A : Matrix (Fin d) (Fin d) ℂ) :
-    (tpow k A).map (starRingEnd ℂ) = tpow k (A.map (starRingEnd ℂ)) := by
-  ext x y
-  simp only [map_apply, tpow_apply, map_prod]
 
 /-- Elements of the independent commutant commute with `U^{⊗p} ⊗ 1` and with `1 ⊗ V̄^{⊗p'}`. -/
 theorem commute_of_mem_indepSpan {Y : Matrix (Idx d p × Idx d p') (Idx d p × Idx d p') ℂ}
@@ -187,7 +154,7 @@ theorem posSemidef_indepCE_pairKerProjA_sub (hd : 0 < d) (hα : 0 < pairAlpha d 
   have h51 := pairKerCompl_le_pairSum_div (p := p) (p' := p') hd hα
   have hk := (h51.kronecker (PosSemidef.one (n := α) (R := ℂ)))
   have hF := (isCondExp_indepCE d p p' α).posSemidef _ hk
-  rw [sub_kronecker', smul_kronecker, map_sub, LinearMap.map_smul_of_tower, indepCE_pairSum_kron_one hd,
+  rw [sub_kron, smul_kronecker, map_sub, LinearMap.map_smul_of_tower, indepCE_pairSum_kron_one hd,
     ← one_sub_pairKerProjA, map_sub, (isCondExp_indepCE d p p' α).map_one, smul_smul] at hF
   convert hF using 1
   rw [pairZeta, sub_smul, one_smul]
@@ -203,7 +170,7 @@ theorem posDef_indepCE_pairKerComplA [Nonempty α] (hd : 0 < d) (hp : 1 ≤ p) (
   have h := posSemidef_smul_pairKerCompl_sub_pairOp (p := p) (p' := p') hd ⟨0, hp⟩ ⟨0, hp'⟩
   have hk := (h.kronecker (PosSemidef.one (n := α) (R := ℂ)))
   have hF := (isCondExp_indepCE d p p' α).posSemidef _ hk
-  rw [sub_kronecker', smul_kronecker, map_sub, LinearMap.map_smul_of_tower, indepCE_pairOp_kron_one hd,
+  rw [sub_kron, smul_kronecker, map_sub, LinearMap.map_smul_of_tower, indepCE_pairOp_kron_one hd,
     ← one_sub_pairKerProjA] at hF
   -- `F(1 − Q) = d⁻¹ (d F(1 − Q) − d⁻¹ 1) + d⁻² 1`
   have hpd : ((((d : ℝ) ^ 2)⁻¹ : ℝ) • (1 : Matrix (MReg d p p' α) (MReg d p p' α) ℂ)).PosDef :=

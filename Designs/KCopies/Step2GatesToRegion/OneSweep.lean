@@ -1,5 +1,4 @@
 import Designs.KCopies.Step2GatesToRegion.ConnectedRegion
-import Designs.Strong.Additive.HigherMoments.Criteria.WindowBounds
 import Designs.Graphs.SweepIndex
 
 /-!

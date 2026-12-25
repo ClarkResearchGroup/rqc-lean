@@ -205,6 +205,7 @@ import Designs.Model.TwoQueries.WindowStatement
 import Designs.Model.WeakStatement
 import Designs.Model.Windows
 import Designs.Model.WindowsStatement
+import Designs.Operational.AdaptiveExperiments
 import Designs.Operational.ChoiForms
 import Designs.Operational.Graph
 import Designs.Operational.Relative
@@ -442,7 +443,6 @@ import Designs.Strong.Additive.SecondMoments.Trees.SlowSweeps.Statement
 import Designs.Strong.Additive.SecondMoments.Trees.SlowSweeps.Support
 import Designs.Strong.Additive.SecondMoments.Trees.Star.Basic
 import Designs.Strong.Additive.SecondMoments.Trees.Star.Est
-import Designs.Strong.Relative.Adaptive
 import Designs.Strong.Relative.BrickworkDesign
 import Designs.Strong.Relative.BrickworkNorm
 import Designs.Strong.Relative.Contraction

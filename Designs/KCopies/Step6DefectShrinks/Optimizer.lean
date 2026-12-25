@@ -30,8 +30,8 @@ All for `1 ≤ q`, `0 ≤ R` and `ρ ≻ 0`.
 * `posSemidef_smul_sub_bellZ`, `posSemidef_smul_sub_bellOm`: `Z ⪯ c X` and `ω ⪯ c X` for the index constant
   `c = (q^{|A|})^{2((r+1)+(r'+1))}`.
 
-On the way: `posSemidef_one_sub_bellK` (`K ⪯ 1`), the bimodule properties of `Ψ`. `IsCondExp.map_mul_comm` and
-`whell_eq` are in `RqcLean/Entropy/Weighted/Bounds.lean`.
+On the way: `posSemidef_one_sub_bellK` (`K ⪯ 1`), the bimodule properties of `Ψ`. `IsCondExp.map_mul_comm` is
+in `RqcLean/Channel/CondExp.lean`, `whell_eq` in `RqcLean/Entropy/Weighted/Bounds.lean`.
 -/
 
 open Matrix

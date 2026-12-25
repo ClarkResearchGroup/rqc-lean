@@ -2,6 +2,9 @@ import Designs.Graphs.VirtualPath
 import Designs.Strong.Additive.HigherMoments.Criteria.StartValues
 import Designs.Strong.Additive.HigherMoments.Criteria.Definitions
 import Designs.KCopies.Step4PairsAreRare.TwoDesign
+import Designs.Strong.Additive.HigherMoments.Criteria.LargeRegions
+import Designs.KCopies.Step2GatesToRegion.BlockAsRegion
+import Designs.Constants.PairRecursion
 
 /-!
 # Eisert's Proposition 5.4 along a sequence of `g`-sweeps

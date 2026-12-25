@@ -2,13 +2,13 @@ import Designs.ApproxDesign.MomentOrder
 import Designs.ApproxDesign.StrongMono
 import Designs.Model.RandomEdgeErrors
 import Designs.Model.RandomSchedule
+import Designs.Operational.AdaptiveExperiments
 import Designs.Operational.RelativeForms
 import Designs.Operational.Strong
-import Designs.Strong.Relative.Adaptive
-import Designs.Strong.Relative.Contraction
 import Results.Definitions.DesignVariants
 import Results.Definitions.Laws
 import Results.Definitions.ScheduleLaw
+import RqcLean.Channel.Choi
 
 /-!
 # Relative error: the operational definitions and the order of the Choi matrices
@@ -42,7 +42,8 @@ conditions, for every `k` and `ε` and for `q ≥ 1`.
   which queries only `U` if `p' = 0` (`exists_prob_eq_formAvg`). Designs for `k` queries are designs for `p + p' ≤ k`
   queries, which gives all sectors.
 * **From Choi matrices to experiments.** For strong error an outcome probability is a linear function of the Choi matrix
-  of one sector, nonnegative on positive semidefinite matrices (`choiProb`, `Designs/Strong/Relative/Adaptive.lean`).
+  of one sector, nonnegative on positive semidefinite matrices (`choiProb`,
+  `Designs/Operational/AdaptiveExperiments.lean`).
   For experiments that query only `U` it is a finite sum of values `formAvg ν z` in the sector `(k, 0)`
   (`prob_eq_sum_copyForm`, `Designs/ApproxDesign/MomentOrder.lean`).
 -/

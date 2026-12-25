@@ -98,7 +98,7 @@ theorem pairDominated_of_compat (hh : 0 < h) (hα : 0 < pairAlpha h (r + 1) (r' 
       (pairKerProjA h (r + 1) (r' + 1) β).submatrix e e = _
     rw [submatrix_one_equiv]
     rfl
-  rw [Rqc.sub_kronecker']
+  rw [Rqc.sub_kron]
   change _ = (((a * h)⁻¹ • Rqc.Weingarten.pairSum h (r + 1) (r' + 1)) ⊗ₖ (1 : Matrix β β ℂ)).submatrix e e -
     ((1 - Rqc.Weingarten.pairKerProj h (r + 1) (r' + 1)) ⊗ₖ (1 : Matrix β β ℂ)).submatrix e e
   rw [hsum, hone]

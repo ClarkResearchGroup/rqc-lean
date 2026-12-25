@@ -23,8 +23,8 @@ import RqcLean.Haar.Basic
   `(u, V)`, `B V† = Q R`, `Φ(N u Q R) = Φ(N u Q) Φ(R)` and right-invariance in `u` (the multiplicativity of the Mellin
   transform along a product of i.i.d. Haar-rotated factors);
 * (namespace `Rqc.HC`) the Schur complement `schurC M` of the `(0,0)` entry, the block form of a Hermitian matrix,
-  `det_eq_mul_schurC`, `posDef_schurC`, the telescoping of pivots `pivots_succ`, `schurC_inv`, and the block-diagonal
-  unitary `embedU` with `schurC_cj_embedU` (the matrix part of the Harish-Chandra induction).
+  `det_eq_mul_schurC`, `posDef_schurC`, the telescoping of pivots `pivots_succ`, `schurC_inv` (used in the
+  Harish-Chandra induction).
 -/
 
 open MeasureTheory Matrix
@@ -372,7 +372,6 @@ theorem continuous_leadingMinor {Y : Type*} [TopologicalSpace Y] {F : Y → Matr
     (hF : Continuous F) (k : ℕ) (hk : k ≤ d) : Continuous fun y => leadingMinor k hk (F y) :=
   Complex.continuous_re.comp (Continuous.matrix_det (continuous_matrix fun _ _ => hF.matrix_elem _ _))
 
-
 /-- continuity of `Φ_s` along continuous families of invertible matrices -/
 theorem continuous_pivotPowProd {Y : Type*} [TopologicalSpace Y] (s : Fin d → ℝ)
     {F : Y → Matrix (Fin d) (Fin d) ℂ} (hF : Continuous F) (hu : ∀ y, IsUnit (F y).det) :
@@ -678,86 +677,6 @@ theorem schurC_inv {M : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ} (hM : M.PosDef) 
   rw [← inv_submatrix_equiv M (splitZero k).symm (splitZero k).symm, hblocks, hinv]
   simp only [Matrix.fromBlocks_apply₂₂]
   rw [schurC_eq_block M hM.1 h00]
-
-/-! ## The block-diagonal unitary `diag(1, U′)` -/
-
-/-- the block-diagonal unitary `diag(1, U′)` -/
-def embedU (U' : Rqc.UG k) : Rqc.UG (k + 1) :=
-  ⟨(Matrix.fromBlocks (1 : Matrix (Fin 1) (Fin 1) ℂ) 0 0 (U' : Matrix (Fin k) (Fin k) ℂ)).submatrix
-      (splitZero k) (splitZero k), by
-    rw [mem_unitaryGroup_iff_mul_conjTranspose, conjTranspose_submatrix,
-      submatrix_mul_equiv, Matrix.fromBlocks_conjTranspose, Matrix.fromBlocks_multiply]
-    have hU' : (U' : Matrix (Fin k) (Fin k) ℂ) * (U' : Matrix (Fin k) (Fin k) ℂ)ᴴ = 1 :=
-      mul_conjTranspose_self_of_mem_unitaryGroup U'.2
-    simp [hU']⟩
-
-theorem cj_embedU_eq (U' : Rqc.UG k) (M : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ)
-    (hM : M.IsHermitian) :
-    Rqc.cj (embedU U') M =
-      (Matrix.fromBlocks (blockA M) (blockB M * (U' : Matrix (Fin k) (Fin k) ℂ)ᴴ)
-          ((U' : Matrix (Fin k) (Fin k) ℂ) * (blockB M)ᴴ)
-          ((U' : Matrix (Fin k) (Fin k) ℂ) * blockD M * (U' : Matrix (Fin k) (Fin k) ℂ)ᴴ)
-        ).submatrix (splitZero k) (splitZero k) := by
-  have hA : (embedU U' : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ) =
-      (Matrix.fromBlocks (1 : Matrix (Fin 1) (Fin 1) ℂ) 0 0
-        (U' : Matrix (Fin k) (Fin k) ℂ)).submatrix (splitZero k) (splitZero k) := rfl
-  have hM' : M = (Matrix.fromBlocks (blockA M) (blockB M) (blockB M)ᴴ (blockD M)).submatrix
-      (splitZero k) (splitZero k) := by
-    rw [← submatrix_splitZero_symm M hM, Matrix.submatrix_submatrix]
-    have hcomp : (splitZero k).symm ∘ (splitZero k) = id :=
-      funext fun x => (splitZero k).symm_apply_apply x
-    rw [hcomp, Matrix.submatrix_id_id]
-  have hstar : (embedU U' : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ)ᴴ =
-      (Matrix.fromBlocks (1 : Matrix (Fin 1) (Fin 1) ℂ) 0 0
-        ((U' : Matrix (Fin k) (Fin k) ℂ)ᴴ)).submatrix (splitZero k) (splitZero k) := by
-    rw [hA, conjTranspose_submatrix, Matrix.fromBlocks_conjTranspose]
-    simp
-  show (embedU U' : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ) * M *
-      (embedU U' : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ)ᴴ = _
-  rw [hstar, hA]
-  conv_lhs => rw [hM']
-  rw [submatrix_mul_equiv, submatrix_mul_equiv]
-  congr 1
-  simp [Matrix.fromBlocks_multiply]
-
-/-- conjugation by `embedU U′` fixes the `(0,0)` entry. -/
-theorem cj_embedU_zero_zero (U' : Rqc.UG k) {M : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ}
-    (hM : M.IsHermitian) : Rqc.cj (embedU U') M 0 0 = M 0 0 := by
-  rw [cj_embedU_eq U' M hM]
-  simp [Matrix.submatrix_apply, blockA]
-
-/-- conjugation by `embedU U′` conjugates the Schur complement by `U′`. -/
-theorem schurC_cj_embedU {M : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ} (hM : M.PosDef)
-    (U' : Rqc.UG k) :
-    schurC (Rqc.cj (embedU U') M) = Rqc.cj U' (schurC M) := by
-  have h00 := posDef_diag_ne_zero hM
-  have hcj00 : Rqc.cj (embedU U') M 0 0 = M 0 0 := cj_embedU_zero_zero U' hM.1
-  have hcjHerm : (Rqc.cj (embedU U') M).IsHermitian :=
-    (Rqc.cj_posDef hM (embedU U')).1
-  have hblockA : blockA (Rqc.cj (embedU U') M) = blockA M := by
-    ext i j; simp [blockA, hcj00]
-  have hblockB : blockB (Rqc.cj (embedU U') M) =
-      blockB M * (U' : Matrix (Fin k) (Fin k) ℂ)ᴴ := by
-    ext i j
-    have hij : i = 0 := Subsingleton.elim i 0
-    subst hij
-    rw [cj_embedU_eq U' M hM.1]
-    simp [blockB, Matrix.submatrix_apply]
-  have hblockD : blockD (Rqc.cj (embedU U') M) =
-      (U' : Matrix (Fin k) (Fin k) ℂ) * blockD M * (U' : Matrix (Fin k) (Fin k) ℂ)ᴴ := by
-    ext i j
-    rw [cj_embedU_eq U' M hM.1]
-    simp [blockD, Matrix.submatrix_apply]
-  rw [← schurC_eq_block _ hcjHerm (hcj00 ▸ h00), hblockA, hblockB, hblockD]
-  rw [← schurC_eq_block M hM.1 h00]
-  have hBH : (blockB M * (U' : Matrix (Fin k) (Fin k) ℂ)ᴴ)ᴴ =
-      (U' : Matrix (Fin k) (Fin k) ℂ) * (blockB M)ᴴ := by
-    rw [Matrix.conjTranspose_mul]
-    congr 1
-    exact Matrix.conjTranspose_conjTranspose _
-  rw [hBH]
-  unfold Rqc.cj
-  simp only [Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_assoc]
 
 end HC
 

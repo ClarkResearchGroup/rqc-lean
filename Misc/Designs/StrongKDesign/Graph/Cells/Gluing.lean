@@ -131,7 +131,7 @@ theorem Drel_latFwdCE_univ_le_leaves (hq : 2 ≤ q) {k : ℕ} {Δ : ℝ} (hΔ : 
   have hσ' : (σ.submatrix (fwdSplit p p' α).symm (fwdSplit p p' α).symm).PosDef :=
     hσ.submatrix (fwdSplit p p' α).symm.injective
   have htr' : (σ.submatrix (fwdSplit p p' α).symm (fwdSplit p p' α).symm).trace.re = 1 := by
-    rw [Rqc.trace_submatrix_equiv']
+    rw [Rqc.trace_submatrix_equiv]
     exact htr
   have hC : 0 ≤ pfCpath q k Δ :=
     mul_nonneg (le_trans (by norm_num) (pfKleaf_ge_four (by omega) hΔ)) (by unfold pfGamma; positivity)
@@ -156,7 +156,7 @@ theorem Drel_latConjCE_univ_le_leaves (hq : 2 ≤ q) {k : ℕ} {Δ : ℝ} (hΔ :
   have hσ' : (σ.submatrix (conjSplit p p' α).symm (conjSplit p p' α).symm).PosDef :=
     hσ.submatrix (conjSplit p p' α).symm.injective
   have htr' : (σ.submatrix (conjSplit p p' α).symm (conjSplit p p' α).symm).trace.re = 1 := by
-    rw [Rqc.trace_submatrix_equiv']
+    rw [Rqc.trace_submatrix_equiv]
     exact htr
   have hC : 0 ≤ pfCpath q k Δ :=
     mul_nonneg (le_trans (by norm_num) (pfKleaf_ge_four (by omega) hΔ)) (by unfold pfGamma; positivity)

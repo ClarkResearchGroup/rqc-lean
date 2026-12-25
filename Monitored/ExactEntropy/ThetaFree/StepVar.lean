@@ -77,7 +77,7 @@ theorem qf_nonneg {X : Mat} (hX : X.IsHermitian) : 0 ≤ qf X := by
 
 theorem qf_le_one {X : Mat} (hX : X.PosDef) (hd : 0 < d) : qf X ≤ 1 := by
   unfold qf
-  rw [Rqc.trace_sq_eq_sum hX.1, Rqc.trace_re_eq_sum hX.1]
+  rw [Rqc.trace_sq_eq_sum hX.1, Rqc.re_trace_eq_sum_eigenvalues hX.1]
   have hp := hX.eigenvalues_pos
   have hs : 0 < ∑ i, hX.1.eigenvalues i :=
     Finset.sum_pos (fun j _ => hp j) ⟨⟨0, hd⟩, Finset.mem_univ _⟩

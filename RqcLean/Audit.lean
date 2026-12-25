@@ -688,8 +688,9 @@ import RqcLean
 #print axioms Rqc.Drel_convex_comb_le
 -- factorization through a contraction (Matrix/Positive/Factorization)
 #print axioms Rqc.exists_contraction_mul_eq
--- Channel/CondExp.lean (conditional expectations, group twirls, relative-entropy chain identity)
+-- Matrix/Positive/Loewner.lean
 #print axioms Rqc.exists_pos_posSemidef_sub_smul_one_of_posDef
+-- Channel/CondExp.lean (conditional expectations, group twirls, relative-entropy chain identity)
 #print axioms Rqc.IsCondExp.posDef
 #print axioms Rqc.IsCondExp.Drel_chain
 #print axioms Rqc.IsCondExp.Drel_eq_vnEntropy_sub
@@ -1031,8 +1032,8 @@ import RqcLean
 -- Haar/Mixed/Twirl11Operator.lean
 #print axioms StrongKDesign.mint_conj_submatrix_kron_one
 #print axioms StrongKDesign.mixTwirl11_eq
--- Matrix/HilbertSchmidt/ConditionalExpectation.lean, Matrix/Functions/SquareRoot.lean, Matrix/BlockDiagonal.lean,
--- Matrix/Functions/OperatorJensen.lean, Matrix/Projections/Atoms.lean
+-- Channel/CondExp.lean, Matrix/HilbertSchmidt/Norm.lean, Matrix/Functions/SquareRoot.lean, Matrix/BlockDiagonal.lean,
+-- Matrix/Functions/OperatorJensen.lean, Matrix/Positive/Loewner.lean, Matrix/Projections/Atoms.lean
 #print axioms StrongKDesign.hsN_pythagoras
 #print axioms StrongKDesign.hsF_le_of_comp
 #print axioms StrongKDesign.IntervalProj.norm_trace_sq_le

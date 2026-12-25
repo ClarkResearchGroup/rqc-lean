@@ -16,7 +16,9 @@ import Mathlib.Tactic.Ring
 * `Rqc.sum_sum_le_mul_sum_of_card_le` (double counting): if each `j < M` lies in at most `g` of the sets
   `S_i ⊆ [0, M)`, then `Σ_{i<M} Σ_{j∈S_i} a_j ≤ g Σ_{j<M} a_j` for `a ≥ 0`;
 * `StrongKDesign.sum_by_parts`: summation by parts with the weights `ω^t`;
-* `StrongKDesign.sum_comp_le_of_injective`: a sum of nonnegative terms over an injective reindexing is at most the full sum.
+* `StrongKDesign.sum_comp_le_of_injective`: a sum of nonnegative terms over an injective reindexing is
+  at most the full sum;
+* `StrongKDesign.smul_sum_sum_add`: a multiple of a double sum of `a X_{ij} + b Y_{ij}` is split into the two parts.
 -/
 
 open Real Finset BigOperators
@@ -95,5 +97,12 @@ theorem sum_comp_le_of_injective {κ ι : Type*} [Fintype κ] [Fintype ι] {φ :
   have h := Finset.sum_map Finset.univ ⟨φ, hφ⟩ g
   calc ∑ z, g (φ z) = ∑ x ∈ Finset.univ.map ⟨φ, hφ⟩, g x := h.symm
     _ ≤ ∑ i, g i := Finset.sum_le_sum_of_subset_of_nonneg (Finset.subset_univ _) fun i _ _ => hg i
+
+/-- A combination `P⁻¹ Σ_{ij} (a X_{ij} + b Y_{ij}) = a (P⁻¹ Σ X) + b (P⁻¹ Σ Y)`. -/
+theorem smul_sum_sum_add {ι κ M : Type*} [Fintype ι] [Fintype κ] [AddCommGroup M] [Module ℂ M] (c a b : ℂ)
+    (X Y : ι → κ → M) :
+    c • ∑ i, ∑ j, (a • X i j + b • Y i j) = a • (c • ∑ i, ∑ j, X i j) + b • (c • ∑ i, ∑ j, Y i j) := by
+  simp only [Finset.sum_add_distrib, ← Finset.smul_sum, smul_add]
+  rw [smul_comm c a, smul_comm c b]
 
 end StrongKDesign

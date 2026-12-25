@@ -1,6 +1,7 @@
 import RqcLean.Haar.Mixed.Pairing
 import RqcLean.Haar.Twirl1
 import RqcLean.Channel.TwirlCommute
+import RqcLean.Haar.PauliTwirl
 
 /-!
 # The independent twirl of `U^{⊗p} ⊗ V̄^{⊗p'}` and the value `F(Ω_{ij}) = I/d²`
@@ -15,6 +16,9 @@ reference `α`), let
 
 ## Main results
 
+* `inRepCommutant_kronRep_one_iff`: a matrix commutes with every `π(g) ⊗ 1` iff each of its blocks commutes with every
+  `π(g)` (from the block algebra `blk_kron_one_mul`, `blk_mul_kron_one`, `blk_ext` of `RqcLean/Haar/PauliTwirl.lean`);
+* `tpow_map_conj`: the entrywise conjugate of a tensor power is the tensor power of the conjugate;
 * `slotOp i M` (the operator `M` on slot `i`, identity elsewhere): `slotOp_one'`, `slotOp_sum`, `slotOp_smul`,
   `tpow_mul_slotOp_mul`: `U^{⊗p} (M on slot i) U^{⊗p}† = (U M U†) on slot i`;
 * `pairOp_eq_sum_kron_slotOp`: `pairOp d i j = Σ_{c,c'} (e_{cc'} on slot i) ⊗ (e_{cc'} on slot j)`;
@@ -33,6 +37,32 @@ namespace StrongKDesign
 
 open Rqc Rqc.Weingarten
 
+/-! ## The commutant of `π ⊗ 1`, blockwise -/
+
+section Blocks
+
+variable {n α : Type*} [Fintype n] [DecidableEq n] [Fintype α] [DecidableEq α]
+variable {G : Type*} [Group G] [TopologicalSpace G]
+
+/-- **The commutant of `π ⊗ 1`, blockwise**: `M` commutes with every `π(g) ⊗ 1_α` iff every block of `M` commutes
+with every `π(g)`. -/
+theorem inRepCommutant_kronRep_one_iff (π : G →ₜ* unitaryGroup n ℂ) (M : Matrix (n × α) (n × α) ℂ) :
+    InRepCommutant (kronRep π (1 : G →ₜ* unitaryGroup α ℂ)) M ↔ ∀ a b, InRepCommutant π (blk M a b) := by
+  constructor
+  · intro h a b g
+    have := congrArg (fun X => blk X a b) (h g)
+    simp only [coe_kronRep] at this
+    rw [show ((1 : G →ₜ* unitaryGroup α ℂ) g : Matrix α α ℂ) = 1 from rfl, blk_kron_one_mul,
+      blk_mul_kron_one] at this
+    exact this
+  · intro h g
+    rw [coe_kronRep, show ((1 : G →ₜ* unitaryGroup α ℂ) g : Matrix α α ℂ) = 1 from rfl]
+    refine blk_ext fun a b => ?_
+    rw [blk_kron_one_mul, blk_mul_kron_one]
+    exact h a b g
+
+end Blocks
+
 /-! ## Slot operators under conjugation by a tensor power -/
 
 section Slot
@@ -45,6 +75,11 @@ theorem conjTranspose_tensorProd (A : Fin p → Matrix (Fin d) (Fin d) ℂ) :
     (tensorProd A)ᴴ = tensorProd fun m => (A m)ᴴ := by
   ext a x
   simp only [conjTranspose_apply, tensorProd_apply, star_prod]
+
+theorem tpow_map_conj (k : ℕ) (A : Matrix (Fin d) (Fin d) ℂ) :
+    (tpow k A).map (starRingEnd ℂ) = tpow k (A.map (starRingEnd ℂ)) := by
+  ext x y
+  simp only [map_apply, tpow_apply, map_prod]
 
 theorem slotOp_one' (i : Fin p) : slotOp (d := d) i 1 = 1 := by
   rw [slotOp_eq_tensorProd, Function.update_eq_self_iff.2 rfl, tensorProd_one]

@@ -4,6 +4,7 @@ import Mathlib.LinearAlgebra.Matrix.Kronecker
 import Mathlib.Data.Matrix.Block
 import Mathlib.Data.Matrix.ColumnRowPartitioned
 import RqcLean.Matrix.Adjoint
+import RqcLean.Matrix.Basic
 
 /-!
 # Unitary dilation of a Kraus family on a system with an ancilla
@@ -60,12 +61,6 @@ omit [DecidableEq m] [DecidableEq n] in
 theorem trace_fromBlocks' (A : Matrix m m ℂ) (B : Matrix m n ℂ) (C : Matrix n m ℂ) (D : Matrix n n ℂ) :
     (fromBlocks A B C D).trace = A.trace + D.trace := by
   simp [Matrix.trace, Fintype.sum_sum_type]
-
-omit [DecidableEq m] in
-theorem trace_submatrix_equiv {l : Type*} [Fintype l] (M : Matrix m m ℂ) (e : l ≃ m) :
-    (M.submatrix e e).trace = M.trace := by
-  simp only [Matrix.trace, Matrix.diag, Matrix.submatrix_apply]
-  exact e.sum_comp fun i => M i i
 
 end Blocks
 

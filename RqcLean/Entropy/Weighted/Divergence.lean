@@ -149,10 +149,6 @@ theorem trace_sandwich_conjDiag (A B U V : Mat) (α β : ι → ℂ) :
 def ovl {x y : Mat} (hx : x.IsHermitian) (hy : y.IsHermitian) (M : Mat) : Mat :=
   (hx.eigenvectorUnitary : Mat)ᴴ * M * (hy.eigenvectorUnitary : Mat)
 
-theorem one_eq_conjDiag {x : Mat} (hx : x.IsHermitian) :
-    (1 : Mat) = (hx.eigenvectorUnitary : Mat) * diagonal (fun _ => (1 : ℂ)) * (hx.eigenvectorUnitary : Mat)ᴴ := by
-  rw [diagonal_one, Matrix.mul_one, eig_unitary' hx]
-
 theorem self_mul_mlog_eq_conjDiag {x : Mat} (hx : x.IsHermitian) :
     x * mlog x = (hx.eigenvectorUnitary : Mat) *
       diagonal (fun i => ((hx.eigenvalues i * Real.log (hx.eigenvalues i) : ℝ) : ℂ)) *

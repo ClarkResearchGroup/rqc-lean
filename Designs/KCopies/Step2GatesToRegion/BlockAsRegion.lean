@@ -1,7 +1,8 @@
 import Designs.KCopies.Step3RegionsToAll.TwoRegions
 import Designs.KCopies.Step2GatesToRegion.PathBlock
+import Designs.Graphs.VirtualPath
 import Designs.Constants.PairRecursion
-import Designs.Strong.Additive.HigherMoments.Criteria.ReversedCircuit
+import Designs.KCopies.Pairs.Sectors
 
 /-!
 # The region twirl of a block is the block twirl; index bound; counting blocks

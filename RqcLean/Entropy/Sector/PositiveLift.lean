@@ -18,8 +18,7 @@ projector `Q` commuting with a self-adjoint `Y`, the positive part `X = cfc (max
   matrices have a positive product;
 * `re_trace_mul_pos_of_proj`: `re tr(P ρ) > 0` for a nonzero projector `P` and `ρ ≻ 0`; `ne_zero_of_map_posDef`;
 * relabelling `e : κ ≃ ι` of the basis: `pullMap e E Y = (E (Y ∘ e⁻¹)) ∘ e`, `IsCondExp.pullMap` (a CE pulls back
-  to a CE), `submatrix_mul_submatrix_equiv`, `submatrix_submatrix_symm`, `submatrix_symm_submatrix`,
-  `trace_submatrix_equiv'`.
+  to a CE), `submatrix_mul_submatrix_equiv`, `submatrix_submatrix_symm`, `submatrix_symm_submatrix`.
 
 The abstract Lemma 5.3 built on these (`Drel_condExp_sector_le`, `SectorDefectData`) is in
 `RqcLean/Entropy/Sector/CentralDefect.lean`.
@@ -223,11 +222,6 @@ theorem submatrix_symm_submatrix (e : κ ≃ ι) (Y : Matrix κ κ ℂ) :
     (Y.submatrix e.symm e.symm).submatrix e e = Y := by
   simp [submatrix_submatrix]
 
-omit [DecidableEq ι] [DecidableEq κ] in
-theorem trace_submatrix_equiv' (e : κ ≃ ι) (A : Mat) : (A.submatrix e e).trace = A.trace := by
-  simp only [Matrix.trace, Matrix.diag, submatrix_apply]
-  exact Equiv.sum_comp e (fun i => A i i)
-
 /-- A conditional expectation pulls back to a conditional expectation. -/
 theorem IsCondExp.pullMap (e : κ ≃ ι) {E : Mat →ₗ[ℂ] Mat} (hE : IsCondExp E) : IsCondExp (pullMap e E) where
   idem Y := by simp only [pullMap_apply, submatrix_submatrix_symm, hE.idem]
@@ -246,9 +240,9 @@ theorem IsCondExp.pullMap (e : κ ≃ ι) {E : Mat →ₗ[ℂ] Mat} (hE : IsCond
       submatrix_mul_submatrix_equiv]
   trace_mul Y Z := by
     simp only [pullMap_apply]
-    rw [← submatrix_symm_submatrix e Z, submatrix_mul_submatrix_equiv, trace_submatrix_equiv', hE.trace_mul,
+    rw [← submatrix_symm_submatrix e Z, submatrix_mul_submatrix_equiv, trace_submatrix_equiv, hE.trace_mul,
       ← submatrix_symm_submatrix e Y, submatrix_submatrix_symm, submatrix_submatrix_symm,
-      submatrix_mul_submatrix_equiv, trace_submatrix_equiv']
+      submatrix_mul_submatrix_equiv, trace_submatrix_equiv]
 
 end Transport
 

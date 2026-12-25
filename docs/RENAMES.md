@@ -2257,3 +2257,47 @@ To find the old module name of an old path, drop `Designs/K2/`, `Designs/Lift/` 
 | `Designs/K2/StrongDesign/note/wall_profile.md` | `Designs/TwoCopies/note/wall_profile.md` |
 | `Designs/Lift/README.md` | `Designs/KCopies/README.md` |
 | `Designs/Trees/README.md` | `Designs/Strong/Additive/SecondMoments/Trees/README.md` |
+
+## General lemmas moved to the file of their topic (25 Dec 2026, after the move to one library `Designs`)
+
+Names, statements and proofs are unchanged unless the second table says otherwise. Paths are without `.lean`.
+
+| declarations | old file | new file |
+|---|---|---|
+| `StrongKDesign.inRepCommutant_kronRep_one_iff`, `tpow_map_conj` | `RqcLean/Entropy/Sector/MixedTwirl` | `RqcLean/Haar/Mixed/IndependentTwirl` |
+| `Rqc.conjDiag_mul_conjDiag_real`, `one_eq_conjDiag_real` | `RqcLean/Entropy/Weighted/Hellinger` | `RqcLean/Matrix/Eigenvalues/Diagonalization` |
+| `Rqc.one_eq_conjDiag` | `RqcLean/Entropy/Weighted/Divergence` | `RqcLean/Matrix/Eigenvalues/Diagonalization` |
+| `Rqc.diagonal_eq_sum_single`, `eigProj`, `posSemidef_eigProj`, `trace_eigProj`, `sum_eigProj`, `eq_sum_eigProj` | `RqcLean/Entropy/Basic` | `RqcLean/Matrix/Eigenvalues/Diagonalization` |
+| `Rqc.re_trace_eq_sum_eigenvalues` | `RqcLean/Matrix/Functions/NegativePart` | `RqcLean/Matrix/Eigenvalues/Diagonalization` |
+| `Rqc.mlog_eq_cfc_log` | `RqcLean/Entropy/Pinching/BlockSum` | `RqcLean/Matrix/Functions/Log` |
+| `Rqc.dualOf`, `trace_dualOf_mul`, `dualOf_sum`, `dualOf_one`, `posSemidef_dualOf` | `RqcLean/Entropy/Pinching/Reassembly` | `RqcLean/Channel/TraceAdjoint` (new) |
+| `Rqc.IsCondExp.map_mul_comm` | `RqcLean/Entropy/Weighted/Bounds` | `RqcLean/Channel/CondExp` |
+| `StrongKDesign.sigmaRep`, `coe_sigmaRep` | `RqcLean/Matrix/BlockDiagonal` | `RqcLean/Haar/GroupTwirl` |
+| `StrongKDesign.posDef_sum_smul_one` | `RqcLean/Matrix/Functions/OperatorJensen` | `RqcLean/Matrix/Positive/Loewner` |
+| `StrongKDesign.posSemidef_one_sub_of_proj` | `Designs/KCopies/Pairs/PairOperators` | `RqcLean/Matrix/Positive/Loewner` |
+| `Rqc.exists_pos_posSemidef_sub_smul_one_of_posDef`, `posDef_of_posSemidef_sub_smul_one` | `RqcLean/Channel/CondExp` | `RqcLean/Matrix/Positive/Loewner` |
+| `StrongKDesign.trace_eq_one_of_mem_stateSet` | `Designs/KCopies/Pairs/PairOperators` | `RqcLean/Entropy/Basic` |
+| `StrongKDesign.smul_sum_sum_add` | `Designs/KCopies/Step4PairsAreRare/OneGate` | `RqcLean/Analysis/Sums` |
+| `Rqc.HC.embedU`, `cj_embedU_eq`, `cj_embedU_zero_zero`, `schurC_cj_embedU` | `RqcLean/Matrix/Pivots/Cholesky` | `RqcLean/Spectral/HarishChandra/Peel` |
+| `Rqc.exists_hermitian_penrose_of_isHermitian` | `RqcLean/Matrix/Positive/Factorization` | `RqcLean/Matrix/Positive/PseudoInverse` |
+| `hsN`, `hsNorm` and their lemmas | `RqcLean/Matrix/HilbertSchmidt/ConditionalExpectation` (removed) | `RqcLean/Matrix/HilbertSchmidt/Norm` |
+| `hsF`, `re_trace_map_conjTranspose_mul`, `hsN_pythagoras`, `hsN_map_le` and the other lemmas on conditional expectations | `RqcLean/Matrix/HilbertSchmidt/ConditionalExpectation` (removed) | `RqcLean/Channel/CondExp` |
+| `Rqc.trace_submatrix_equiv` | `RqcLean/Channel/Dilation` | `RqcLean/Matrix/Basic` |
+| `StrongKDesign.bellVec`, `bellOmega`, `posSemidef_bellOmega`, `kron_one_mulVec_bellVec`, `bellOmega_conj_apply` | `Designs/Strong/Relative/Contraction` | `RqcLean/Channel/Choi` |
+| `StrongKDesign.SetChain.countConst` | `Designs/Strong/Additive/HigherMoments/RandomEdges/Step7SetProcess/StartBound` | `Designs/Constants/GateStep` |
+| `StrongKDesign.K2wMeasErrLe`, `k2w_wordErrLe_two`, `k2w_sErrLe_two`, `k2w_parErrLe11` | `Designs/Strong/Additive/HigherMoments/RandomEdges/Law/CountUpper` | `Designs/Model/TwoCopies` |
+| `StrongKDesign.me_reW_top` | `Designs/Strong/Additive/HigherMoments/RandomEdges/Law/MinCutLaw` | `Designs/Graphs/EdgeWeight` |
+| the whole file | `Designs/Strong/Relative/Adaptive` | `Designs/Operational/AdaptiveExperiments` |
+
+Duplicates. The users of the removed lemma now use the one in the second column.
+
+| removed | kept |
+|---|---|
+| `Rqc.commute_inv_of_commute` | `Rqc.commute_nonsing_inv_left` |
+| `StrongKDesign.Touches.symm'` in `Designs/KCopies/Averages/DisjointGates` and `StrongKDesign.touches_comm` (two copies, there and in `Designs/KCopies/HilbertSchmidt/Sweep`) | one copy of each in `Designs/Graphs/EdgeColouring`; `touches_comm` has implicit arguments |
+| `Rqc.sub_kronecker'` | `Rqc.sub_kron` |
+| `Rqc.trace_mul_herm_real`, `Rqc.ofReal_re_trace_mul` | `Rqc.trace_mul_eq_ofReal` (now for any finite index type) |
+| `Rqc.trace_re_eq_sum` | `Rqc.re_trace_eq_sum_eigenvalues` |
+| `Rqc.trace_conj_unitary` | `Rqc.trace_conj_of_isometry` (now for any finite index type) |
+| `Rqc.exists_shift_psd` | `Rqc.exists_pos_posSemidef_sub_smul_one_of_posDef` |
+| `Rqc.trace_submatrix_equiv'` (two copies), `StrongKDesign.trace_submatrix_equiv` | `Rqc.trace_submatrix_equiv` |

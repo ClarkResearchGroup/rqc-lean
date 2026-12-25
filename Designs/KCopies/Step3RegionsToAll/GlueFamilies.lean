@@ -1,6 +1,7 @@
 import Designs.KCopies.Averages.TotalVariation
 import Designs.KCopies.Averages.Independent
 import Designs.KCopies.Averages.DisjointGates
+import Designs.KCopies.Step3RegionsToAll.TwoRegions
 
 /-!
 # Glue families of region maps

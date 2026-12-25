@@ -1,4 +1,3 @@
-import RqcLean.Haar.GroupTwirl
 import RqcLean.Matrix.Adjoint
 import RqcLean.Matrix.Functions.SquareRoot
 import Mathlib.Data.Matrix.Block
@@ -11,8 +10,7 @@ Matrices on a direct sum `Σ x, K x` of finite index types.
 
 ## Main definitions
 
-* `blockIncl K x`: the inclusion of the block `x` into the direct sum;
-* `sigmaRep π`: the direct sum of the unitary representations `π x`.
+* `blockIncl K x`: the inclusion of the block `x` into the direct sum.
 
 ## Main results
 
@@ -20,7 +18,8 @@ Matrices on a direct sum `Σ x, K x` of finite index types.
 * `posSemidef_blockDiag`, `msqrt_blockDiagonal'`: positivity and the square root are taken block by block;
 * `blockDiagonal'_mul_apply`: the entries of a product with a block-diagonal matrix.
 
-The pinching onto the blocks is `blockPinch_eq_blockDiagonal'` in `RqcLean/Entropy/Pinching/Reassembly.lean`.
+The direct sum `sigmaRep π` of unitary representations is in `RqcLean/Haar/GroupTwirl.lean`; the pinching onto the
+blocks is `blockPinch_eq_blockDiagonal'` in `RqcLean/Entropy/Pinching/Reassembly.lean`.
 -/
 
 open Matrix
@@ -92,31 +91,6 @@ theorem msqrt_blockDiagonal' {M : ∀ x, Matrix (K x) (K x) ℂ} (hM : ∀ x, (M
   refine msqrt_eq_of_sq (posSemidef_blockDiag fun x => Rqc.msqrt_posSemidef (hM x)) ?_
   rw [← blockDiagonal'_mul]
   exact congrArg _ (funext fun x => Rqc.msqrt_mul_msqrt_of_posSemidef (hM x))
-
-/-- The direct sum of representations. -/
-def sigmaRep {G : Type*} [Group G] [TopologicalSpace G] (π : ∀ x, G →ₜ* unitaryGroup (K x) ℂ) :
-    G →ₜ* unitaryGroup (Σ y, K y) ℂ where
-  toFun g := ⟨blockDiagonal' fun x => (π x g : Matrix (K x) (K x) ℂ), by
-    rw [Rqc.mem_unitaryGroup_iff_conjTranspose_mul, blockDiagonal'_conjTranspose, ← blockDiagonal'_mul,
-      ← blockDiagonal'_one]
-    exact congrArg _ (funext fun x => mem_unitaryGroup_iff'.1 (π x g).2)⟩
-  map_one' := Subtype.ext (by
-    change (blockDiagonal' fun x => (π x 1 : Matrix (K x) (K x) ℂ)) = 1
-    simp only [map_one, OneMemClass.coe_one]
-    exact blockDiagonal'_one)
-  map_mul' g h := Subtype.ext (by
-    change (blockDiagonal' fun x => (π x (g * h) : Matrix (K x) (K x) ℂ)) =
-      (blockDiagonal' fun x => (π x g : Matrix (K x) (K x) ℂ)) *
-        blockDiagonal' fun x => (π x h : Matrix (K x) (K x) ℂ)
-    rw [← blockDiagonal'_mul]
-    simp only [map_mul, Submonoid.coe_mul])
-  continuous_toFun := by
-    refine Continuous.subtype_mk ?_ _
-    exact Continuous.matrix_blockDiagonal' (continuous_pi fun x => Rqc.continuous_rep (π x))
-
-theorem coe_sigmaRep {G : Type*} [Group G] [TopologicalSpace G] (π : ∀ x, G →ₜ* unitaryGroup (K x) ℂ)
-    (g : G) : (sigmaRep π g : Matrix (Σ y, K y) (Σ y, K y) ℂ) =
-      blockDiagonal' fun x => (π x g : Matrix (K x) (K x) ℂ) := rfl
 
 omit [(x : κ) → DecidableEq (K x)] in
 theorem blockDiagonal'_mul_apply {l : Type*} (M : ∀ x, Matrix (K x) (K x) ℂ) (N : Matrix (Σ y, K y) l ℂ) (x : κ)

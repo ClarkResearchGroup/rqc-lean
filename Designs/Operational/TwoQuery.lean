@@ -1,5 +1,5 @@
 import Designs.TwoCopies.MeasurableError.Proof
-import Designs.Strong.Additive.HigherMoments.RandomEdges.Law.CountUpper
+import Designs.Model.TwoCopies
 import Designs.Model.RandomSchedule
 
 /-!

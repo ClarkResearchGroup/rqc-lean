@@ -4,6 +4,7 @@ import Designs.Model.TwoQueries.CircuitMeasure
 import Designs.TwoCopies.VoterReduction.MixedUnitary
 import Designs.Operational.Relative
 import Designs.Operational.RelativeForms
+import Designs.Graphs.EdgeWeight
 
 /-!
 # Relative error from random edges: lower bounds linear in the order `k`, proofs

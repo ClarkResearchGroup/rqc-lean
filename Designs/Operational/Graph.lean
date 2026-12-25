@@ -1,5 +1,4 @@
 import Designs.Operational.Strong
-import Designs.Strong.Additive.HigherMoments.RandomEdges.Law.MinCutLaw
 import Designs.Graphs.EdgeWeight
 import Designs.Model.RandomEdgeErrors
 

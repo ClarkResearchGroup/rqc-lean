@@ -1,5 +1,6 @@
-import Designs.Strong.Additive.HigherMoments.RandomEdges.Step7SetProcess.MixedDecay
+import Designs.KCopies.Step6DefectShrinks.Scaled
 import Designs.KCopies.Step7CloseRecursion.Count
+import Designs.Constants.PairDefectBasic
 
 /-!
 # The one-step inequality for a single gate

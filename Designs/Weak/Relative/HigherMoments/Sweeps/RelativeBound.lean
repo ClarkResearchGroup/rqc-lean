@@ -3,8 +3,8 @@ import Designs.Model.ChoiStatement
 import Designs.Model.LayeredSweepStatement
 import Designs.Operational.ChoiForms
 import Results.Definitions.Laws
+import RqcLean.Channel.CondExp
 import RqcLean.Channel.PullTwirl
-import RqcLean.Matrix.HilbertSchmidt.ConditionalExpectation
 
 /-!
 # From an operator-norm bound to a relative bound for Choi matrices

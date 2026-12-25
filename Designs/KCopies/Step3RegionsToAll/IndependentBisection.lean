@@ -96,7 +96,7 @@ theorem Drel_latFwdCE_pathSitesV_glue (hq : 1 ≤ q) (hpk : p ≤ k) (v : Fin n 
   have hρ' : (ρ.submatrix (fwdSplit p p' α).symm (fwdSplit p p' α).symm).PosDef :=
     hρ.submatrix (fwdSplit p p' α).symm.injective
   have htr' : (ρ.submatrix (fwdSplit p p' α).symm (fwdSplit p p' α).symm).trace.re = 1 := by
-    rw [Rqc.trace_submatrix_equiv']; exact htr
+    rw [Rqc.trace_submatrix_equiv]; exact htr
   rw [Drel_latFwdCE_eq p p' α (pathSitesV v a c) hρ, Drel_latFwdCE_eq p p' α (pathSitesV v a (s + w)) hρ,
     Drel_latFwdCE_eq p p' α (pathSitesV v s c) hρ]
   exact Drel_regionCE_pathSitesV_glue p 0 ((Fin p' → StrongDesign.Reg n q) × α) hq (Or.inr rfl) (by omega) v
@@ -113,7 +113,7 @@ theorem Drel_latConjCE_pathSitesV_glue (hq : 1 ≤ q) (hpk : p' ≤ k) (v : Fin 
   have hρ' : (ρ.submatrix (conjSplit p p' α).symm (conjSplit p p' α).symm).PosDef :=
     hρ.submatrix (conjSplit p p' α).symm.injective
   have htr' : (ρ.submatrix (conjSplit p p' α).symm (conjSplit p p' α).symm).trace.re = 1 := by
-    rw [Rqc.trace_submatrix_equiv']; exact htr
+    rw [Rqc.trace_submatrix_equiv]; exact htr
   rw [Drel_latConjCE_eq p p' α (pathSitesV v a c) hρ, Drel_latConjCE_eq p p' α (pathSitesV v a (s + w)) hρ,
     Drel_latConjCE_eq p p' α (pathSitesV v s c) hρ]
   exact Drel_regionCE_pathSitesV_glue 0 p' ((Fin p → StrongDesign.Reg n q) × α) hq (Or.inl rfl) (by omega) v

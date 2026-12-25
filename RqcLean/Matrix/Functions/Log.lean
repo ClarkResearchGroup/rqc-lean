@@ -201,6 +201,11 @@ theorem mlog_mono {X Y : Mat} (hX : X.PosDef) (hXY : (Y - X).PosSemidef) :
 
 end CFCBridge
 
+/-- `mlog = cfc Real.log`. -/
+theorem mlog_eq_cfc_log (X : Mat) : mlog X = cfc Real.log X := by
+  rw [mlog_eq_log]
+  rfl
+
 end
 
 section

@@ -65,8 +65,8 @@ theorem integral_re_trace_conj_mul (X Y P Q : 𝕄) (hX : X.IsHermitian) (hY : Y
   have hpt : ∀ U : UG d, (X * ((U : 𝕄)ᴴ * P * (U : 𝕄))).trace.re
         * (Y * ((U : 𝕄)ᴴ * Q * (U : 𝕄))).trace.re
       = ((X * ((U : 𝕄)ᴴ * P * (U : 𝕄))).trace * (Y * ((U : 𝕄)ᴴ * Q * (U : 𝕄))).trace).re :=
-    fun U => re_mul_re_of_ofReal (trace_mul_herm_real X _ hX (isHermitian_conjTranspose_mul_mul_ug hP U))
-      (trace_mul_herm_real Y _ hY (isHermitian_conjTranspose_mul_mul_ug hQ U))
+    fun U => re_mul_re_of_ofReal (trace_mul_eq_ofReal hX (isHermitian_conjTranspose_mul_mul_ug hP U)).symm
+      (trace_mul_eq_ofReal hY (isHermitian_conjTranspose_mul_mul_ug hQ U)).symm
   simp_rw [hpt]
   have hc : Continuous fun U : UG d => (X * ((U : 𝕄)ᴴ * P * (U : 𝕄))).trace
       * (Y * ((U : 𝕄)ᴴ * Q * (U : 𝕄))).trace :=

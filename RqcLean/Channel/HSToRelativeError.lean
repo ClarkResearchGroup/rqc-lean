@@ -1,7 +1,7 @@
 import RqcLean.Entropy.Factorization.GapFactor
 import RqcLean.Entropy.DPI
 import RqcLean.Entropy.Weighted.Klein
-import RqcLean.Matrix.HilbertSchmidt.ConditionalExpectation
+import RqcLean.Channel.CondExp
 import RqcLean.Matrix.Functions.OperatorJensen
 
 /-!

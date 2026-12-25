@@ -10,7 +10,6 @@ import RqcLean.Matrix.Positive.PseudoInverse
 
 * `exists_eq_conjTranspose_mul_self_of_posSemidef`: a positive semidefinite matrix is `yᴴ y`;
 * `exists_hermitian_sqrt`: a positive semidefinite `H` has a Hermitian square root that commutes with the commutant of `H`;
-* `exists_hermitian_penrose_of_isHermitian`: a Hermitian matrix has a Hermitian pseudo-inverse that commutes with it;
 * `exists_contraction_mul_eq`: if `Aᴴ A = Bᴴ B`, then `A = W B` with `Wᴴ W ⪯ 1`.
 -/
 
@@ -49,30 +48,6 @@ theorem exists_hermitian_sqrt {H : Matrix m m ℂ} (hH : H.PosSemidef) :
         obtain ⟨i, rfl⟩ := hx
         exact Real.mul_self_sqrt (hH.eigenvalues_nonneg i)
     _ = H := cfc_id ℝ H hHsa
-
-/-- A Hermitian matrix has a Hermitian Moore–Penrose pseudo-inverse, which commutes with it. -/
-theorem exists_hermitian_penrose_of_isHermitian {A : Matrix m m ℂ} (hA : A.IsHermitian) :
-    ∃ W : Matrix m m ℂ, Wᴴ = W ∧ A * W * A = A ∧ W * A * W = W ∧ A * W = W * A := by
-  obtain ⟨W, h1, h2, h3, h4⟩ := penrose_exists_of_isHermitian hA
-  have hAh : Aᴴ = A := hA
-  have hWh : Wᴴ = W := by
-    refine penrose_unique A Wᴴ W ⟨?_, ?_, ?_, ?_⟩ ⟨h1, h2, h3, h4⟩
-    · have := congrArg conjTranspose h1
-      simpa only [conjTranspose_mul, hAh, Matrix.mul_assoc] using this
-    · have := congrArg conjTranspose h2
-      simpa only [conjTranspose_mul, hAh, Matrix.mul_assoc] using this
-    · have h4' := h4
-      rw [conjTranspose_mul, hAh] at h4'
-      rw [conjTranspose_mul, conjTranspose_conjTranspose, hAh]
-      exact h4'.symm
-    · have h3' := h3
-      rw [conjTranspose_mul, hAh] at h3'
-      rw [conjTranspose_mul, conjTranspose_conjTranspose, hAh]
-      exact h3'.symm
-  refine ⟨W, hWh, h1, h2, ?_⟩
-  have h3' := h3
-  rw [conjTranspose_mul, hWh, hAh] at h3'
-  exact h3'.symm
 
 section Contraction
 

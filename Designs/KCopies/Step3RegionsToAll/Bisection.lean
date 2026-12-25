@@ -1,8 +1,7 @@
 import Designs.Constants.PathFactor
 import Designs.Graphs.VirtualPathExists
+import Designs.KCopies.Step2GatesToRegion.VirtualPairs
 import Designs.KCopies.Step3RegionsToAll.TwoRegionsLower
-import Designs.Strong.Additive.HigherMoments.Criteria.AdditiveGluing
-import Designs.Strong.Additive.HigherMoments.Criteria.OneState
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Analysis.SpecialFunctions.Log.Base
 import Mathlib.Data.Nat.Log

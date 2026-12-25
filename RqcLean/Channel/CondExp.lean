@@ -2,6 +2,7 @@ import RqcLean.Channel.Index
 import RqcLean.Matrix.Adjoint
 import RqcLean.Entropy.Klein
 import RqcLean.Matrix.Functions.Log
+import RqcLean.Matrix.HilbertSchmidt.Norm
 
 /-!
 # Conditional expectations and Haar twirls
@@ -41,9 +42,11 @@ The inequality `D(E ρ‖E σ) ≤ D(ρ‖σ)` in (4.7) is data processing and i
   (`E ∘ F = F` implies `F ∘ E = F`), `IsCondExp.comm_of_range` (two CEs commute if one preserves the range of the
   other), `IsCondExp.comm_of_mul_comm` (if `X` commutes with a product `A B`, where `A` and its inverse commute with
   the range of `E` and `E B = B`, then so does `E X`), `IsCondExp.inv_fixed` (the inverse of a
-  positive definite fixed point is fixed);
-* `exists_pos_posSemidef_sub_smul_one_of_posDef`: `X ≻ 0 → ∃ r > 0, X − r ⪰ 0` (any finite index type), and the
-  converse `posDef_of_posSemidef_sub_smul_one`;
+  positive definite fixed point is fixed), `IsCondExp.map_mul_comm` (a matrix that commutes with all fixed points of `E`
+  can be moved cyclically under `E`);
+* the quadratic form `StrongKDesign.hsF E X = re tr(Xᴴ (X − E X))` of `id − E`: `hsN_pythagoras`
+  (`‖X‖² = ‖E X‖² + ‖X − E X‖²`), `hsF_eq` (`hsF E X = ‖X − E X‖²`), `hsF_nonneg`, `hsN_map_le`, `hsN_sub_map_le`, and
+  `hsF_le_of_comp` (`F ∘ E = F ⇒ hsF E ≤ hsF F`);
 * twirl API: `groupTwirl_one`, `posSemidef_groupTwirl`, `posDef_groupTwirl`; the algebraic part is in
   `RqcLean/Haar/GroupTwirl.lean`.
 -/
@@ -54,40 +57,6 @@ open scoped ComplexOrder
 noncomputable section
 
 namespace Rqc
-
-/-! ## Strictly positive matrices dominate a positive multiple of the identity -/
-
-section PosDef
-
-variable {n : Type*} [Fintype n] [DecidableEq n]
-
-open scoped Matrix.Norms.L2Operator MatrixOrder in
-/-- A positive definite matrix dominates a positive multiple of the identity: `X ≻ 0 → ∃ r > 0, X − r ⪰ 0`. -/
-theorem exists_pos_posSemidef_sub_smul_one_of_posDef {X : Matrix n n ℂ} (hX : X.PosDef) :
-    ∃ r : ℝ, 0 < r ∧ (X - r • (1 : Matrix n n ℂ)).PosSemidef := by
-  rcases isEmpty_or_nonempty n with hn | hn
-  · refine ⟨1, one_pos, ?_⟩
-    have h0 : X - (1 : ℝ) • (1 : Matrix n n ℂ) = 0 := by
-      ext i
-      exact isEmptyElim i
-    rw [h0]
-    exact PosSemidef.zero
-  · obtain ⟨r, hr, hle⟩ := (CFC.exists_pos_algebraMap_le_iff X hX.isHermitian.isSelfAdjoint).2
-      fun x hx => hX.isStrictlyPositive.spectrum_pos hx
-    refine ⟨r, hr, ?_⟩
-    rw [Algebra.algebraMap_eq_smul_one] at hle
-    exact Matrix.le_iff.1 hle
-
-omit [Fintype n] in
-/-- `X − c ⪰ 0` with `c > 0` gives `X ≻ 0`. -/
-theorem posDef_of_posSemidef_sub_smul_one {X : Matrix n n ℂ} {c : ℝ} (hc : 0 < c)
-    (h : (X - (c : ℂ) • (1 : Matrix n n ℂ)).PosSemidef) : X.PosDef := by
-  rw [Complex.coe_smul] at h
-  have e : X = (X - c • (1 : Matrix n n ℂ)) + c • (1 : Matrix n n ℂ) := (sub_add_cancel _ _).symm
-  rw [e]
-  exact Matrix.PosDef.posSemidef_add h (Matrix.PosDef.one.smul hc)
-
-end PosDef
 
 /-! ## Conditional expectations -/
 
@@ -249,6 +218,21 @@ theorem IsCondExp.inv_fixed {E : Matrix n n ℂ →ₗ[ℂ] Matrix n n ℂ} (hE 
     exact h.symm
   exact (Matrix.inv_eq_right_inv h1).symm
 
+/-- **(cyc)** If `a` commutes with every fixed point of the conditional expectation `E`, then
+`E(a b) = E(b a)`. -/
+theorem IsCondExp.map_mul_comm {E : Matrix n n ℂ →ₗ[ℂ] Matrix n n ℂ} (hE : IsCondExp E) {a : Matrix n n ℂ}
+    (ha : ∀ Y : Matrix n n ℂ, E Y = Y → Commute a Y) (b : Matrix n n ℂ) : E (a * b) = E (b * a) := by
+  have key : ∀ Y : Matrix n n ℂ, ((E (a * b) - E (b * a)) * Y).trace = 0 := by
+    intro Y
+    have hY : E (E Y) = E Y := hE.idem Y
+    rw [Matrix.sub_mul, trace_sub, hE.trace_mul, hE.trace_mul, sub_eq_zero]
+    calc (a * b * E Y).trace = (b * E Y * a).trace := by
+          rw [Matrix.mul_assoc a b (E Y), trace_mul_comm a (b * E Y)]
+      _ = (b * a * E Y).trace := by rw [Matrix.mul_assoc b (E Y) a, ← (ha _ hY).eq, ← Matrix.mul_assoc]
+  have h := key (E (a * b) - E (b * a))ᴴ
+  rw [Matrix.trace_mul_conjTranspose_self_eq_zero_iff, sub_eq_zero] at h
+  exact h
+
 /-- The identity map is a conditional expectation. -/
 theorem isCondExp_linearMap_id : IsCondExp (LinearMap.id : Matrix n n ℂ →ₗ[ℂ] Matrix n n ℂ) where
   idem _ := rfl
@@ -390,3 +374,67 @@ theorem Drel_twirlK_eq_vnEntropy_sub {d : ℕ} (k : ℕ) {ρ : Matrix (Idx d k) 
 end HaarTwirls
 
 end Rqc
+
+/-! ## The quadratic form of `id − E` for the Hilbert–Schmidt pairing -/
+
+namespace StrongKDesign
+
+section HS
+
+variable {ι : Type*} [Fintype ι]
+
+/-- The quadratic form `re tr(Xᴴ (X − E X))` of `id − E`. -/
+def hsF (E : Matrix ι ι ℂ →ₗ[ℂ] Matrix ι ι ℂ) (X : Matrix ι ι ℂ) : ℝ := (Xᴴ * (X - E X)).trace.re
+
+/-! ## Conditional expectations as orthogonal projections -/
+
+variable [DecidableEq ι] {E F : Matrix ι ι ℂ →ₗ[ℂ] Matrix ι ι ℂ}
+
+/-- `re tr((E X)ᴴ X) = re tr((E X)ᴴ (E X))`. -/
+theorem re_trace_map_conjTranspose_mul (hE : Rqc.IsCondExp E) (X : Matrix ι ι ℂ) :
+    ((E X)ᴴ * X).trace = ((E X)ᴴ * E X).trace := by
+  rw [← hE.map_conjTranspose, hE.trace_mul, hE.trace_mul, hE.idem]
+
+/-- **Pythagoras**: `‖X‖² = ‖E X‖² + ‖X − E X‖²`. -/
+theorem hsN_pythagoras (hE : Rqc.IsCondExp E) (X : Matrix ι ι ℂ) :
+    hsN X = hsN (E X) + hsN (X - E X) := by
+  have h := hsN_add (E X) (X - E X)
+  rw [add_sub_cancel] at h
+  rw [h, Matrix.mul_sub, trace_sub, re_trace_map_conjTranspose_mul hE, sub_self, Complex.zero_re, mul_zero,
+    add_zero]
+
+/-- `hsF E X = ‖X − E X‖²`. -/
+theorem hsF_eq (hE : Rqc.IsCondExp E) (X : Matrix ι ι ℂ) : hsF E X = hsN (X - E X) := by
+  have h1 := hsN_pythagoras hE X
+  have h2 : hsN (E X) = (Xᴴ * E X).trace.re := by
+    rw [hsN, ← re_trace_map_conjTranspose_mul hE, ← hE.map_conjTranspose, hE.trace_mul]
+  rw [hsF, Matrix.mul_sub, trace_sub, Complex.sub_re]
+  rw [hsN] at h1
+  linarith
+
+theorem hsF_nonneg (hE : Rqc.IsCondExp E) (X : Matrix ι ι ℂ) : 0 ≤ hsF E X := by
+  rw [hsF_eq hE]
+  exact hsN_nonneg _
+
+theorem hsN_map_le (hE : Rqc.IsCondExp E) (X : Matrix ι ι ℂ) : hsN (E X) ≤ hsN X := by
+  have := hsN_pythagoras hE X
+  linarith [hsN_nonneg (X - E X)]
+
+theorem hsN_sub_map_le (hE : Rqc.IsCondExp E) (X : Matrix ι ι ℂ) : hsN (X - E X) ≤ hsN X := by
+  have := hsN_pythagoras hE X
+  linarith [hsN_nonneg (E X)]
+
+/-- `hsF E X = ‖X‖² − ‖E X‖²`. -/
+theorem hsF_eq_sub (hE : Rqc.IsCondExp E) (X : Matrix ι ι ℂ) : hsF E X = hsN X - hsN (E X) := by
+  rw [hsF_eq hE, hsN_pythagoras hE X]
+  ring
+
+/-- **Monotonicity**: if `F ∘ E = F` (the range of `F` lies in the range of `E`), then `hsF E X ≤ hsF F X`. -/
+theorem hsF_le_of_comp (hE : Rqc.IsCondExp E) (hF : Rqc.IsCondExp F) (h : ∀ X, F (E X) = F X)
+    (X : Matrix ι ι ℂ) : hsF E X ≤ hsF F X := by
+  rw [hsF_eq_sub hE, hsF_eq_sub hF, ← h X]
+  linarith [hsN_map_le hF (E X)]
+
+end HS
+
+end StrongKDesign

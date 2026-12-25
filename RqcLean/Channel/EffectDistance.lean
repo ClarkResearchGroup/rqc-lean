@@ -1,4 +1,4 @@
-import RqcLean.Entropy.Pinching.Reassembly
+import RqcLean.Channel.TraceAdjoint
 
 /-!
 # Distance of two matrices on tests

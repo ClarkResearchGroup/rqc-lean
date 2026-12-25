@@ -95,7 +95,7 @@ constant is existential.
 ## Strong relative-error designs
 
 `Designs/Model/RelativeErrorStatement` defines two-sided relative error in every sector `p + p' ≤ k` (`StrongRelLe`). It is equivalent to
-`IsStrongRelativeDesign` (`Designs/Operational/Relative`, with the lemmas on adaptive experiments in `Designs/Strong/Relative/Adaptive`). A Hilbert–Schmidt contraction by `δ` gives
+`IsStrongRelativeDesign` (`Designs/Operational/Relative`, with the lemmas on adaptive experiments in `Designs/Operational/AdaptiveExperiments`). A Hilbert–Schmidt contraction by `δ` gives
 relative error `δ q^(2nk)` (`relSandwich_of_contraction` in `RqcLean/Channel/HSToRelativeError`). For random matchings one layer contracts by
 `(q + 1)²/(2(q² + 1))` (`matchLayer_norm` in `Designs/Strong/Relative/MatchingNorm`, from the brickwork norm on the path), which gives `matchingRelDesign`
 (`Designs/Strong/Relative/MatchingDesign`) in depth `O(nk + log(1/ε))` with explicit constants. No 2-design seed is used.
