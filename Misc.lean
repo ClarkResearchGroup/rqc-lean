@@ -79,6 +79,8 @@ import Misc.Architectures.RandomEdges.TreeTime
 import Misc.Architectures.RandomEdges.WindowArith
 import Misc.Architectures.RandomEdges.WindowFree
 import Misc.Architectures.RandomEdges.WindowStatement
+import Misc.Architectures.RelativeWindows
+import Misc.Architectures.RelativeWindowsStatement
 import Misc.Architectures.Star.Compare
 import Misc.Architectures.Star.StarFree
 import Misc.Architectures.Star.StarStatement

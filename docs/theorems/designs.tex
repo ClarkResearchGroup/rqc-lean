@@ -159,15 +159,15 @@ the Haar one in the completely positive order. In particular each of the followi
 \item[(a)] $20\frac Em\Lambda$ independent, uniformly random edges of an $m$-edge-connected graph with $E$ edges; for a tree this is
   $20(n-1)\Lambda$.
 \item[(b)] $10\,n\,\Lambda$ gates on independent, uniformly random pairs of sites.
-\item[(c)] Any fixed circuit with $10\Lambda$ disjoint connected windows; for $D$-dimensional brickwork, depth $2D(10\Lambda+1)$.
-\item[(d)] $\frac{10}p\Lambda$ repetitions of a connected list of gates, each gate being present independently with probability $p$.
+\item[(c)] $\frac{10}p\Lambda$ repetitions of a connected list of gates, each gate being present independently with probability $p$.
 \end{enumerate}
 Conversely, if $R$ independent copies of $B$ satisfy the upper bound with error $\frac14$, then $R\ge\frac1{8\kappa(B)}$.
 \end{theorem}
 \noindent Lean (\texttt{StrongDesign}): \texttt{relativeCriterion}, \texttt{relativeConverse}
 (\texttt{StrongDesign/RelativeStatement.lean}), \texttt{relativeDesignBlocks}, \texttt{relativeDesignEdges},
-\texttt{relativeDesignTree}, \texttt{relativeDesignAllToAll}, \texttt{relativeDesignWindows}, \texttt{relativeDesignBrickwork},
-\texttt{relativeDesignThinned} (\texttt{Architectures/RelativeTwoDesignStatement.lean}).
+\texttt{relativeDesignTree}, \texttt{relativeDesignAllToAll}, \texttt{relativeDesignThinned}
+(\texttt{Architectures/RelativeTwoDesignStatement.lean}). Fixed circuits with connected windows are covered by
+Theorem~\ref{thm:designcor}.
 
 %======================================================================
 \section{Strong 2-designs: upper bounds}
