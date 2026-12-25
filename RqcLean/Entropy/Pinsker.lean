@@ -154,15 +154,6 @@ end Diagonal
 
 /-! ## Traces of products of Hermitian matrices -/
 
-omit [DecidableEq ι] in
-/-- `tr(AB)` is real for Hermitian `A, B`. -/
-theorem ofReal_re_trace_mul {A B : Mat} (hA : A.IsHermitian) (hB : B.IsHermitian) :
-    (((A * B).trace.re : ℝ) : ℂ) = (A * B).trace := by
-  rw [← Complex.conj_eq_iff_re]
-  have h := trace_conjTranspose (A * B)
-  rw [conjTranspose_mul, hA.eq, hB.eq, trace_mul_comm] at h
-  exact h.symm
-
 /-- `re tr(M X) > 0` for `M ⪰ 0`, `M ≠ 0` and `X ≻ 0`. -/
 theorem re_trace_mul_pos_of_posDef {M X : Mat} (hM : M.PosSemidef) (hM0 : M ≠ 0) (hX : X.PosDef) :
     0 < (M * X).trace.re := by
@@ -208,7 +199,7 @@ theorem povmMap_eq_diagonal_re {M : Ω → Mat} (hM : ∀ o, (M o).IsHermitian) 
   rw [povmMap_apply]
   congr 1
   funext o
-  exact (ofReal_re_trace_mul (hM o) hX).symm
+  exact trace_mul_eq_ofReal (hM o) hX
 
 theorem povmMap_posSemidef {M : Ω → Mat} (hM : ∀ o, (M o).PosSemidef) (X : Mat) (hX : X.PosSemidef) :
     (povmMap M X).PosSemidef := by

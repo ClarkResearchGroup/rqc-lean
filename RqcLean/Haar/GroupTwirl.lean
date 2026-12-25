@@ -1,6 +1,8 @@
 import RqcLean.Haar.MatrixIntegral
 import RqcLean.Matrix.HilbertSchmidt.Projection
 import Mathlib.Topology.Algebra.ContinuousMonoidHom
+import Mathlib.Data.Matrix.Block
+import Mathlib.Topology.Instances.Matrix
 
 /-!
 # Twirls over unitary representations of compact groups
@@ -19,7 +21,8 @@ Hilbert–Schmidt pairing `tr(Xᴴ Y)`.
 * **`isHSProjection_groupTwirl`**: the twirl is a Hilbert–Schmidt projection;
 * `groupTwirl_comm_of_commute`: twirls over representations that commute elementwise commute;
 * `groupTwirl_eq_of_range`: representations with the same image have the same twirl;
-* **`map_groupTwirl`**: a linear map that intertwines conjugation by two representations intertwines their twirls.
+* **`map_groupTwirl`**: a linear map that intertwines conjugation by two representations intertwines their twirls;
+* `StrongKDesign.sigmaRep π`: the direct sum of the unitary representations `π x`.
 -/
 
 open Matrix MeasureTheory
@@ -315,5 +318,42 @@ theorem map_groupTwirl {π : G →ₜ* Matrix.unitaryGroup m ℂ} {σ : G →ₜ
 end Intertwiner
 
 end Rqc
+
+/-! ## Direct sums of representations -/
+
+namespace StrongKDesign
+
+section Blocks
+
+variable {κ : Type*} [Fintype κ] [DecidableEq κ] {K : κ → Type*} [∀ x, Fintype (K x)] [∀ x, DecidableEq (K x)]
+
+/-- The direct sum of representations. -/
+def sigmaRep {G : Type*} [Group G] [TopologicalSpace G] (π : ∀ x, G →ₜ* unitaryGroup (K x) ℂ) :
+    G →ₜ* unitaryGroup (Σ y, K y) ℂ where
+  toFun g := ⟨blockDiagonal' fun x => (π x g : Matrix (K x) (K x) ℂ), by
+    rw [Rqc.mem_unitaryGroup_iff_conjTranspose_mul, blockDiagonal'_conjTranspose, ← blockDiagonal'_mul,
+      ← blockDiagonal'_one]
+    exact congrArg _ (funext fun x => mem_unitaryGroup_iff'.1 (π x g).2)⟩
+  map_one' := Subtype.ext (by
+    change (blockDiagonal' fun x => (π x 1 : Matrix (K x) (K x) ℂ)) = 1
+    simp only [map_one, OneMemClass.coe_one]
+    exact blockDiagonal'_one)
+  map_mul' g h := Subtype.ext (by
+    change (blockDiagonal' fun x => (π x (g * h) : Matrix (K x) (K x) ℂ)) =
+      (blockDiagonal' fun x => (π x g : Matrix (K x) (K x) ℂ)) *
+        blockDiagonal' fun x => (π x h : Matrix (K x) (K x) ℂ)
+    rw [← blockDiagonal'_mul]
+    simp only [map_mul, Submonoid.coe_mul])
+  continuous_toFun := by
+    refine Continuous.subtype_mk ?_ _
+    exact Continuous.matrix_blockDiagonal' (continuous_pi fun x => Rqc.continuous_rep (π x))
+
+theorem coe_sigmaRep {G : Type*} [Group G] [TopologicalSpace G] (π : ∀ x, G →ₜ* unitaryGroup (K x) ℂ)
+    (g : G) : (sigmaRep π g : Matrix (Σ y, K y) (Σ y, K y) ℂ) =
+      blockDiagonal' fun x => (π x g : Matrix (K x) (K x) ℂ) := rfl
+
+end Blocks
+
+end StrongKDesign
 
 end

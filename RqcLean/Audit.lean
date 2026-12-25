@@ -1031,8 +1031,8 @@ import RqcLean
 -- Haar/Mixed/Twirl11Operator.lean
 #print axioms StrongKDesign.mint_conj_submatrix_kron_one
 #print axioms StrongKDesign.mixTwirl11_eq
--- Matrix/HilbertSchmidt/ConditionalExpectation.lean, Matrix/Functions/SquareRoot.lean, Matrix/BlockDiagonal.lean,
--- Matrix/Functions/OperatorJensen.lean, Matrix/Projections/Atoms.lean
+-- Channel/CondExp.lean, Matrix/HilbertSchmidt/Norm.lean, Matrix/Functions/SquareRoot.lean, Matrix/BlockDiagonal.lean,
+-- Matrix/Functions/OperatorJensen.lean, Matrix/Positive/Loewner.lean, Matrix/Projections/Atoms.lean
 #print axioms StrongKDesign.hsN_pythagoras
 #print axioms StrongKDesign.hsF_le_of_comp
 #print axioms StrongKDesign.IntervalProj.norm_trace_sq_le

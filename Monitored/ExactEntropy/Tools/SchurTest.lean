@@ -423,7 +423,7 @@ theorem logterm_hs_le {M C : Mat} (hM : IsUnit M.det) (hC : C.IsHermitian) {ε :
     rw [hWdef]
     simp only [conjTranspose_mul, conjTranspose_conjTranspose, conjTranspose_sub, mlog_conjTranspose,
       Matrix.mul_assoc]
-  obtain ⟨a, ha, hpsd⟩ := exists_shift_psd (posDef_mul_conjTranspose_self_of_isUnit hM)
+  obtain ⟨a, ha, hpsd⟩ := exists_pos_posSemidef_sub_smul_one_of_posDef (posDef_mul_conjTranspose_self_of_isUnit hM)
   have hc : 0 < (1 - ε) * a := mul_pos hε1' ha
   have hΩ : ∀ s ∈ Icc (0:ℝ) 1,
       (M * Mᴴ + s • (M * C * Mᴴ) - ((1 - ε) * a) • (1 : Mat)).PosSemidef := by

@@ -18,6 +18,7 @@ import Mathlib.Analysis.Matrix.PosDef
 import Mathlib.LinearAlgebra.Matrix.PosDef
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.LinearAlgebra.UnitaryGroup
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
 
 /-!
 # Loewner-order micro-lemmas
@@ -26,7 +27,11 @@ Loewner order is never the matrix `≤`: it is `(B - A).PosSemidef`, `(c • 1 -
 
 * quadratic forms: `vecNormSq`, `re_quad_*`, `psd_of_re`, `re_dot_self`;
 * eigen/diagonal bounds: `psd_sub_of_eig_ge`, `psd_sub_of_eig_le` (`λᵢ ≥ c ⇒ H − c ⪰ 0`, `λᵢ ≤ c ⇒ c − H ⪰ 0`), `eig_conj_add_smul`, `eig_conj_smul_sub`, `eig_abs_le`, `le_eigenvalues`, `diag_ge_of_psd`,
-  `diag_le_of_psd`, `diag_conj_bounds`, `posDef_shift`, `posDef_one_add`, `exists_shift_psd`, `posDef_mem_specIn`, `specIn_posDef`;
+  `diag_le_of_psd`, `diag_conj_bounds`, `posDef_shift`, `posDef_one_add`, `posDef_mem_specIn`, `specIn_posDef`;
+* `exists_pos_posSemidef_sub_smul_one_of_posDef`: `X ≻ 0 → ∃ r > 0, X − r ⪰ 0` (any finite index type), and the converse
+  `posDef_of_posSemidef_sub_smul_one`; `StrongKDesign.posDef_sum_smul_one`: a finite convex combination of positive
+  definite matrices is positive definite; `StrongKDesign.posSemidef_one_sub_of_proj`: `1 − P ⪰ 0` for an orthogonal
+  projection `P`;
 * squares and traces: `sq_le_of_bounds` (`−c ⪯ H ⪯ c ⇒ H² ⪯ c²`), `sq_le_of_abs_le`, `herm_sq_bounds`,
   `re_trace_nonneg`, `re_trace_smul_one`, `abs_re_trace_mul_le_of_bounds`, `re_trace_sq_le`, `trace_re_pos`,
   `trace_re_smul_sub`, `trace_re_sub_smul`; `abs_re_quad_le` (Cauchy-Schwarz `|re ⟨x, E x⟩| ≤ hs E ‖x‖²`).
@@ -317,18 +322,6 @@ theorem eig_abs_le {C : Mat} (hC : C.IsHermitian) {ε : ℝ} (hlo : (C + ε • 
   rw [e1] at h1; rw [e2] at h2
   constructor <;> linarith
 
-/-- `X ≻ 0 ⇒ ∃ a > 0, X − a ⪰ 0` -/
-theorem exists_shift_psd {X : Mat} (hX : X.PosDef) :
-    ∃ a : ℝ, 0 < a ∧ (X - a • (1 : Mat)).PosSemidef := by
-  obtain ⟨a, b, ha, hab⟩ := Rqc.posDef_mem_specIn hX
-  refine ⟨a, ha, Rqc.psd_of_re (hX.1.sub (isHermitian_real_smul_one a)) fun x => ?_⟩
-  have h := (hab.2 x).1
-  have e : (star x ⬝ᵥ ((X - a • (1 : Mat)) *ᵥ x)).re
-      = (star x ⬝ᵥ X *ᵥ x).re - a * (star x ⬝ᵥ x).re := by
-    rw [Matrix.sub_mulVec, dotProduct_sub, Matrix.smul_mulVec, Matrix.one_mulVec,
-      dotProduct_smul, Complex.sub_re, Complex.smul_re, smul_eq_mul]
-  rw [e]; linarith
-
 end
 
 section
@@ -591,6 +584,82 @@ theorem abs_re_quad_le (E : Mat) (x : Fin d → ℂ) :
 
 end
 
+/-! ## Strictly positive matrices dominate a positive multiple of the identity -/
+
+section PosDef
+open Matrix
+open scoped ComplexOrder
+
+variable {n : Type*} [Fintype n] [DecidableEq n]
+
+open scoped Matrix.Norms.L2Operator MatrixOrder in
+/-- A positive definite matrix dominates a positive multiple of the identity: `X ≻ 0 → ∃ r > 0, X − r ⪰ 0`. -/
+theorem exists_pos_posSemidef_sub_smul_one_of_posDef {X : Matrix n n ℂ} (hX : X.PosDef) :
+    ∃ r : ℝ, 0 < r ∧ (X - r • (1 : Matrix n n ℂ)).PosSemidef := by
+  rcases isEmpty_or_nonempty n with hn | hn
+  · refine ⟨1, one_pos, ?_⟩
+    have h0 : X - (1 : ℝ) • (1 : Matrix n n ℂ) = 0 := by
+      ext i
+      exact isEmptyElim i
+    rw [h0]
+    exact PosSemidef.zero
+  · obtain ⟨r, hr, hle⟩ := (CFC.exists_pos_algebraMap_le_iff X hX.isHermitian.isSelfAdjoint).2
+      fun x hx => hX.isStrictlyPositive.spectrum_pos hx
+    refine ⟨r, hr, ?_⟩
+    rw [Algebra.algebraMap_eq_smul_one] at hle
+    exact Matrix.le_iff.1 hle
+
+omit [Fintype n] in
+/-- `X − c ⪰ 0` with `c > 0` gives `X ≻ 0`. -/
+theorem posDef_of_posSemidef_sub_smul_one {X : Matrix n n ℂ} {c : ℝ} (hc : 0 < c)
+    (h : (X - (c : ℂ) • (1 : Matrix n n ℂ)).PosSemidef) : X.PosDef := by
+  rw [Complex.coe_smul] at h
+  have e : X = (X - c • (1 : Matrix n n ℂ)) + c • (1 : Matrix n n ℂ) := (sub_add_cancel _ _).symm
+  rw [e]
+  exact Matrix.PosDef.posSemidef_add h (Matrix.PosDef.one.smul hc)
+
+end PosDef
+
 end Rqc
+
+/-! ## Convex combinations and projections -/
+
+namespace StrongKDesign
+
+open Matrix
+open scoped ComplexOrder
+
+/-- A finite convex combination of positive definite matrices (zero weights allowed) is positive definite. -/
+theorem posDef_sum_smul_one {ι : Type*} [Fintype ι] {κ : Type*} (s : Finset κ) (c : κ → ℝ)
+    (xs : κ → Matrix ι ι ℂ) (hc : ∀ i ∈ s, 0 ≤ c i) (hc1 : ∑ i ∈ s, c i = 1)
+    (hx : ∀ i ∈ s, (xs i).PosDef) : (∑ i ∈ s, c i • xs i).PosDef := by
+  classical
+  obtain ⟨i0, hi0, hci0⟩ : ∃ i ∈ s, c i ≠ 0 := by
+    by_contra h
+    push Not at h
+    rw [Finset.sum_eq_zero h] at hc1
+    exact zero_ne_one hc1
+  have hpos : 0 < c i0 := lt_of_le_of_ne (hc i0 hi0) (Ne.symm hci0)
+  rw [← Finset.add_sum_erase s _ hi0]
+  exact ((hx i0 hi0).smul hpos).add_posSemidef
+    (posSemidef_sum _ fun i hi =>
+      (hx i (Finset.mem_of_mem_erase hi)).posSemidef.smul (hc i (Finset.mem_of_mem_erase hi)))
+
+section Proj
+
+variable {κ : Type*} [Fintype κ] [DecidableEq κ]
+
+/-- For a Hermitian idempotent `P`, `1 − P` is positive semidefinite. -/
+theorem posSemidef_one_sub_of_proj {P : Matrix κ κ ℂ} (hh : Pᴴ = P) (hP : P * P = P) : (1 - P).PosSemidef := by
+  have : (1 - P) = (1 - P)ᴴ * (1 - P) := by
+    rw [conjTranspose_sub, conjTranspose_one, hh, Matrix.sub_mul, Matrix.mul_sub, Matrix.mul_sub, Matrix.one_mul,
+      Matrix.mul_one, Matrix.one_mul, hP]
+    abel
+  rw [this]
+  exact posSemidef_conjTranspose_mul_self _
+
+end Proj
+
+end StrongKDesign
 
 end

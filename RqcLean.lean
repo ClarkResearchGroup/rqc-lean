@@ -32,6 +32,7 @@ import RqcLean.Channel.Index
 import RqcLean.Channel.Kraus
 import RqcLean.Channel.PolarIsometry
 import RqcLean.Channel.PullTwirl
+import RqcLean.Channel.TraceAdjoint
 import RqcLean.Channel.TwirlCommute
 import RqcLean.Circuit.Chain
 import RqcLean.Circuit.Local
@@ -154,7 +155,6 @@ import RqcLean.Matrix.Functions.OperatorJensen
 import RqcLean.Matrix.Functions.PowersStormer
 import RqcLean.Matrix.Functions.SquareRoot
 import RqcLean.Matrix.HilbertSchmidt.Bicommutant
-import RqcLean.Matrix.HilbertSchmidt.ConditionalExpectation
 import RqcLean.Matrix.HilbertSchmidt.Norm
 import RqcLean.Matrix.HilbertSchmidt.Projection
 import RqcLean.Matrix.KroneckerProduct

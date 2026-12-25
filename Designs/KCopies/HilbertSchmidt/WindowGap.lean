@@ -1,4 +1,4 @@
-import RqcLean.Matrix.HilbertSchmidt.ConditionalExpectation
+import RqcLean.Channel.CondExp
 import Designs.Graphs.VirtualPathExists
 import Designs.KCopies.Step2GatesToRegion.VirtualPairs
 
@@ -6,7 +6,7 @@ import Designs.KCopies.Step2GatesToRegion.VirtualPairs
 # The tree comparison: gates of a window against the global twirl
 
 Plan: `Notes/plans/EXPANDER_LOGDEPTH_PLAN.md`, package 3. On the `(p, p')` register `PReg n q p p' × α`, with
-`hsF E X = re tr(Xᴴ (X − E X))` (`RqcLean/Matrix/HilbertSchmidt/ConditionalExpectation.lean`), the gates of a window `T`
+`hsF E X = re tr(Xᴴ (X − E X))` (`RqcLean/Channel/CondExp.lean`), the gates of a window `T`
 (a gate list whose graph is connected) dominate the global twirl:
 
   `(Δ² / 2) hsF E X ≤ Σ_{m < |T|} hsF E_{T_m} X`,  `E = haarCE`,

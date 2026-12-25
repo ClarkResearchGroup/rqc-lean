@@ -1,4 +1,4 @@
-import RqcLean.Matrix.HilbertSchmidt.ConditionalExpectation
+import RqcLean.Channel.CondExp
 import Designs.Weak.Relative.HigherMoments.Sweeps.Statement
 import Designs.Model.ChoiStatement
 import Designs.KCopies.Averages.Circuit

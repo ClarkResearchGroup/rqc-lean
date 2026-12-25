@@ -1,5 +1,5 @@
 import Designs.Graphs.VirtualPath
-import RqcLean.Matrix.HilbertSchmidt.ConditionalExpectation
+import RqcLean.Channel.CondExp
 import Designs.KCopies.Step2GatesToRegion.BlockAsRegion
 import Designs.KCopies.Step1EntropyGrows.GateSequence
 

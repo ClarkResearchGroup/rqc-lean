@@ -37,6 +37,8 @@ theorem mem_gEdges {G : SimpleGraph (Fin n)} [DecidableRel G.Adj] {e : Edge n} :
 theorem Touches.symm' {e f : Edge n} (h : Touches e f) : Touches f e := by
   unfold Touches at *; tauto
 
+theorem touches_comm {e f : Edge n} : Touches e f ↔ Touches f e := ⟨Touches.symm', Touches.symm'⟩
+
 /-- Every adjacent pair of `G` is the sites of exactly the gate of `gEdges G` of that pair. -/
 theorem exists_gEdge_of_adj {G : SimpleGraph (Fin n)} [DecidableRel G.Adj] {u v : Fin n} (h : G.Adj u v) :
     ∃ e ∈ gEdges G, edgeSym e = s(u, v) := by

@@ -2,7 +2,7 @@ import RqcLean.Entropy.Factorization.BlockFactor
 import Designs.KCopies.HilbertSchmidt.WindowGap
 import Designs.Graphs.GraphPacking
 import Designs.KCopies.Step6DefectShrinks.Scaled
-import RqcLean.Matrix.HilbertSchmidt.ConditionalExpectation
+import RqcLean.Channel.CondExp
 import Designs.Strong.Additive.HigherMoments.RandomEdges.Law.EdgeSums
 
 /-!

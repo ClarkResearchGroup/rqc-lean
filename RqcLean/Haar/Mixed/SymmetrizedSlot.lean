@@ -1,6 +1,6 @@
-import RqcLean.Entropy.Sector.MixedTwirl
 import RqcLean.Haar.Weingarten.AllDegrees
 import RqcLean.Haar.Weingarten.Polarization
+import RqcLean.Haar.Mixed.IndependentTwirl
 import RqcLean.Matrix.KroneckerProduct
 
 /-!

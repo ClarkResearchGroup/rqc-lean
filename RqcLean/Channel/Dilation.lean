@@ -61,12 +61,6 @@ theorem trace_fromBlocks' (A : Matrix m m ℂ) (B : Matrix m n ℂ) (C : Matrix 
     (fromBlocks A B C D).trace = A.trace + D.trace := by
   simp [Matrix.trace, Fintype.sum_sum_type]
 
-omit [DecidableEq m] in
-theorem trace_submatrix_equiv {l : Type*} [Fintype l] (M : Matrix m m ℂ) (e : l ≃ m) :
-    (M.submatrix e e).trace = M.trace := by
-  simp only [Matrix.trace, Matrix.diag, Matrix.submatrix_apply]
-  exact e.sum_comp fun i => M i i
-
 end Blocks
 
 /-! ## Isometric dilation -/

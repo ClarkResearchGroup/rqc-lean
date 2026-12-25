@@ -32,11 +32,6 @@ variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
 local notation "Mat" => Matrix ι ι ℂ
 
-/-- `mlog = cfc Real.log`. -/
-theorem mlog_eq_cfc_log (X : Mat) : mlog X = cfc Real.log X := by
-  rw [mlog_eq_log]
-  rfl
-
 /-- `P f(A) = f(A)` for a self-adjoint `A` supported on an idempotent `P` (`P A = A = A P`), `f 0 = 0`. -/
 theorem mul_cfc_of_proj_supp {P A : Mat} (hPP : P * P = P) (hA : IsSelfAdjoint A) (hPA : P * A = A)
     (hAP : A * P = A) (f : ℝ → ℝ) (hf0 : f 0 = 0) : P * cfc f A = cfc f A := by

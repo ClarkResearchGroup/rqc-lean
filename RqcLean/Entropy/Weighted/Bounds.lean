@@ -14,11 +14,9 @@ For a weight `K²` with `K = Kᴴ` commuting with `y`, and positive definite `x,
   the double eigenbasis expansion and the scalar bound `relEntFn_le_log_add`;
 * `re_trace_sandwich_le`: `re tr(K x² K y⁻¹) ≤ re tr(x y⁻¹ x)` for `K² ⪯ 1`;
 * `re_trace_mul_inv_mul_le`: `re tr(x y⁻¹ x) ≤ c re tr x` for `x ⪯ c y`;
-* `whell_eq`: `tr(W (√x − √y)²) = tr(W x) + tr(W y) − 2 re tr(W √x √y)` for `W` commuting with `√y`;
-* `IsCondExp.map_mul_comm`: a matrix that commutes with all fixed points of a conditional expectation `E` can be moved
-  cyclically under `E`.
+* `whell_eq`: `tr(W (√x − √y)²) = tr(W x) + tr(W y) − 2 re tr(W √x √y)` for `W` commuting with `√y`.
 
-On the way: `inv_eq_conjDiag` and `commute_inv_of_commute` for the inverse of a matrix.
+On the way: `inv_eq_conjDiag` for the inverse of a matrix.
 -/
 
 open Matrix
@@ -62,14 +60,6 @@ theorem inv_eq_conjDiag {y : Mat} (hy : y.PosDef) :
       fun _ => ((1 : ℝ) : ℂ) :=
     funext fun i => by rw [mul_inv_cancel₀ (hy.eigenvalues_pos i).ne']
   rw [e, ← one_eq_conjDiag_real]
-
-theorem commute_inv_of_commute {K y : Mat} (hy : IsUnit y.det) (h : Commute K y) : Commute K y⁻¹ := by
-  show K * y⁻¹ = y⁻¹ * K
-  calc K * y⁻¹ = y⁻¹ * y * K * y⁻¹ := by rw [nonsing_inv_mul _ hy, Matrix.one_mul]
-    _ = y⁻¹ * (y * K) * y⁻¹ := by simp only [Matrix.mul_assoc]
-    _ = y⁻¹ * (K * y) * y⁻¹ := by rw [h.eq]
-    _ = y⁻¹ * K * (y * y⁻¹) := by simp only [Matrix.mul_assoc]
-    _ = y⁻¹ * K := by rw [mul_nonsing_inv _ hy, Matrix.mul_one]
 
 /-- **Spectral bound for a weighted divergence.** For positive definite `x, y`, `K = Kᴴ` commuting with `y` and
 `s > 0`: `re tr(K² f(x, y)) ≤ log s · re tr(K x K) + s⁻¹ re tr(K x² K y⁻¹) − re tr(K x K) + re tr(K K y)`. -/
@@ -132,7 +122,7 @@ theorem re_trace_sandwich_le {K x y : Mat} (hy : y.PosDef) (hK : Kᴴ = K) (hK1 
     (hKy : Commute K y) (hx : xᴴ = x) : (Kᴴ * (x * x) * K * y⁻¹).trace.re ≤ (x * y⁻¹ * x).trace.re := by
   have hyu : IsUnit y.det := (Matrix.isUnit_iff_isUnit_det y).mp hy.isUnit
   have hyi : (y⁻¹).PosSemidef := hy.inv.posSemidef
-  have hKyi : Commute K y⁻¹ := commute_inv_of_commute hyu hKy
+  have hKyi : Commute K y⁻¹ := (commute_nonsing_inv_left hyu hKy.symm).symm
   set S := msqrt y⁻¹ with hSdef
   have hS2 : S * S = y⁻¹ := msqrt_mul_msqrt_of_posSemidef hyi
   have hSh : Sᴴ = S := msqrt_conjTranspose _
@@ -162,21 +152,6 @@ theorem re_trace_sandwich_le {K x y : Mat} (hy : y.PosDef) (hK : Kᴴ = K) (hK1 
       _ = (x * (K * y⁻¹ * K) * x).trace := by simp only [Matrix.mul_assoc]
   rw [e2]
   linarith
-
-/-- **(cyc)** If `a` commutes with every fixed point of the conditional expectation `E`, then
-`E(a b) = E(b a)`. -/
-theorem IsCondExp.map_mul_comm {E : Mat →ₗ[ℂ] Mat} (hE : IsCondExp E) {a : Mat}
-    (ha : ∀ Y : Mat, E Y = Y → Commute a Y) (b : Mat) : E (a * b) = E (b * a) := by
-  have key : ∀ Y : Mat, ((E (a * b) - E (b * a)) * Y).trace = 0 := by
-    intro Y
-    have hY : E (E Y) = E Y := hE.idem Y
-    rw [Matrix.sub_mul, trace_sub, hE.trace_mul, hE.trace_mul, sub_eq_zero]
-    calc (a * b * E Y).trace = (b * E Y * a).trace := by
-          rw [Matrix.mul_assoc a b (E Y), trace_mul_comm a (b * E Y)]
-      _ = (b * a * E Y).trace := by rw [Matrix.mul_assoc b (E Y) a, ← (ha _ hY).eq, ← Matrix.mul_assoc]
-  have h := key (E (a * b) - E (b * a))ᴴ
-  rw [Matrix.trace_mul_conjTranspose_self_eq_zero_iff, sub_eq_zero] at h
-  exact h
 
 /-- Expansion of the weighted Hellinger distance: for `x, y ⪰ 0` and `W` commuting with `√y`,
 `tr(W (√x − √y)²) = tr(W x) + tr(W y) − 2 re tr(W √x √y)`. -/

@@ -1,5 +1,5 @@
 import RqcLean.Entropy.Basic
-import RqcLean.Matrix.HilbertSchmidt.ConditionalExpectation
+import RqcLean.Channel.CondExp
 import RqcLean.Matrix.Basic
 import RqcLean.Matrix.Positive.Factorization
 

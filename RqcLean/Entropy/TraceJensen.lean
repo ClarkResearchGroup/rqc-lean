@@ -1,5 +1,5 @@
 import RqcLean.Entropy.Basic
-import RqcLean.Entropy.Weighted.Hellinger
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Commute
 
 /-!
 # The trace Jensen inequality for `x log x`

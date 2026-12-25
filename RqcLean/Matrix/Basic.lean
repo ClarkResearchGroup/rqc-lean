@@ -9,8 +9,8 @@ import RqcLean.Matrix.Adjoint
 # Basic facts on traces, vector norms and Gram matrices of complex matrices
 
 * `Rqc.mul_pow_succ_eq`, `Rqc.trace_pow_mul_comm`: `(PQ)^{n+1} = P (QP)^n Q` and `tr (PQ)ⁿ = tr (QP)ⁿ`;
-* `Rqc.trace_mul_herm_real`, `Rqc.trace_mul_eq_ofReal`: the trace of a product of two Hermitian matrices is
-  real (the two orientations of the same fact); `Rqc.trace_eq_ofReal`: the trace of a Hermitian matrix is real;
+* `Rqc.trace_mul_eq_ofReal`: the trace of a product of two Hermitian matrices is real; `Rqc.trace_eq_ofReal`: the trace of
+  a Hermitian matrix is real;
 * `Rqc.re_trace_mul_nonneg`: `0 ≤ re tr (P Q)` for positive semidefinite `P, Q`;
 * `Rqc.trace_conj_of_isometry`, `Rqc.conj_mul_conj_of_isometry`: conjugation by an isometry `Vᴴ V = 1`;
 * squared Euclidean norms: `Rqc.re_star_dotProduct_self` (`re ⟨x, x⟩ = Σ ‖xᵢ‖²`),
@@ -19,6 +19,7 @@ import RqcLean.Matrix.Adjoint
   positive definite for invertible `G`;
 * `Rqc.reindex_mul_equiv`, `Rqc.reindex_conjTranspose_equiv`, `Rqc.trace_reindex_equiv`: `Matrix.reindex e e` along an
   equivalence is multiplicative, commutes with `ᴴ` and preserves the trace (any finite index types);
+  `Rqc.trace_submatrix_equiv`: `submatrix e e` preserves the trace;
 * `Rqc.eq_sum_smul_single`: expansion in matrix units; `Rqc.kron_sub`, `Rqc.sub_kron`: Kronecker products of differences.
 -/
 
@@ -41,15 +42,7 @@ theorem trace_pow_mul_comm (P Q : Matrix (Fin d) (Fin d) ℂ) (n : ℕ) : ((P * 
     rw [mul_pow_succ_eq, Matrix.mul_assoc, Matrix.trace_mul_comm, Matrix.mul_assoc, ← pow_succ]
 
 /-- the trace of a product of two Hermitian matrices is real -/
-theorem trace_mul_herm_real {d : ℕ} (A B : Matrix (Fin d) (Fin d) ℂ)
-    (hA : A.IsHermitian) (hB : B.IsHermitian) :
-    (((A * B).trace.re : ℝ) : ℂ) = (A * B).trace := by
-  have h : star (A * B).trace = (A * B).trace := by
-    rw [← Matrix.trace_conjTranspose, Matrix.conjTranspose_mul, hA.eq, hB.eq, Matrix.trace_mul_comm]
-  exact (Complex.conj_eq_iff_re.mp h)
-
-/-- the trace of a product of two Hermitian matrices is real -/
-theorem trace_mul_eq_ofReal {P Q : Matrix (Fin d) (Fin d) ℂ} (hP : P.IsHermitian) (hQ : Q.IsHermitian) :
+theorem trace_mul_eq_ofReal {ι : Type*} [Fintype ι] {P Q : Matrix ι ι ℂ} (hP : P.IsHermitian) (hQ : Q.IsHermitian) :
     (P * Q).trace = (((P * Q).trace.re : ℝ) : ℂ) := by
   have h : (starRingEnd ℂ) (P * Q).trace = (P * Q).trace := by
     rw [← Complex.star_def, ← Matrix.trace_conjTranspose, Matrix.conjTranspose_mul, hP.eq, hQ.eq,
@@ -85,8 +78,8 @@ theorem conj_mul_conj_of_isometry {V : Matrix (Fin d) (Fin d) ℂ} (hV : Vᴴ * 
   rw [← Matrix.mul_assoc Vᴴ V, hV, Matrix.one_mul]
 
 /-- `tr(V X Vᴴ) = tr X` for an isometry `Vᴴ V = 1` -/
-theorem trace_conj_of_isometry {V : Matrix (Fin d) (Fin d) ℂ} (hV : Vᴴ * V = 1)
-    (X : Matrix (Fin d) (Fin d) ℂ) : (V * X * Vᴴ).trace = X.trace := by
+theorem trace_conj_of_isometry {ι : Type*} [Fintype ι] [DecidableEq ι] {V : Matrix ι ι ℂ} (hV : Vᴴ * V = 1)
+    (X : Matrix ι ι ℂ) : (V * X * Vᴴ).trace = X.trace := by
   rw [Matrix.trace_mul_comm, ← Matrix.mul_assoc, hV, Matrix.one_mul]
 
 end Isometry
@@ -149,6 +142,12 @@ theorem trace_reindex_equiv [Fintype ι] [Fintype κ] (e : ι ≃ κ) (M : Matri
     (Matrix.reindex e e M).trace = M.trace := by
   simp only [Matrix.trace, Matrix.diag, Matrix.reindex_apply, Matrix.submatrix_apply]
   exact Equiv.sum_comp e.symm (fun i => M i i)
+
+/-- Relabelling the basis does not change the trace. -/
+theorem trace_submatrix_equiv [Fintype ι] [Fintype κ] (M : Matrix ι ι ℂ) (e : κ ≃ ι) :
+    (M.submatrix e e).trace = M.trace := by
+  simp only [Matrix.trace, Matrix.diag, Matrix.submatrix_apply]
+  exact e.sum_comp fun i => M i i
 
 end reindex
 

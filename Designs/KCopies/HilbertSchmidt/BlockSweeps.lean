@@ -242,11 +242,6 @@ end Transport
 
 /-! ## Total variation is invariant under relabelling -/
 
-theorem trace_submatrix_equiv {ι κ : Type*} [Fintype ι] [Fintype κ] (e : κ ≃ ι) (A : Matrix ι ι ℂ) :
-    (A.submatrix e e).trace = A.trace := by
-  simp only [Matrix.trace, Matrix.diag, Matrix.submatrix_apply]
-  exact Equiv.sum_comp e fun i => A i i
-
 theorem tvLe_of_submatrix {ι κ : Type*} [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ] (e : κ ≃ ι)
     {A B : Matrix ι ι ℂ} {δ : ℝ} (h : TvLe (A.submatrix e e) (B.submatrix e e) δ) : TvLe A B δ := by
   intro Ω _ M hM hsum
@@ -255,7 +250,7 @@ theorem tvLe_of_submatrix {ι κ : Type*} [Fintype ι] [DecidableEq ι] [Fintype
     ext i j
     simp [Matrix.sum_apply]
   have h' := h Ω (fun o => (M o).submatrix e e) (fun o => (hM o).submatrix e) hsum'
-  simpa only [submatrix_mul_equiv, trace_submatrix_equiv] using h'
+  simpa only [submatrix_mul_equiv, Rqc.trace_submatrix_equiv] using h'
 
 /-! ## The local approximation -/
 
@@ -303,7 +298,7 @@ theorem localApprox_of_pullback (hq : 2 ≤ q) (hΔ : 0 < Δ) (hgap : PathGapGe 
     rw [submatrix_submatrix, Equiv.symm_comp_self, submatrix_id_id]
   rw [hpull, hpull, pullMap_chanList_map, pullMap_regionCE σ p p' α hB]
   have hρ' : ρ' ∈ Rqc.stateSet (PReg b q p p' × (RestReg σ p p' α q)) :=
-    ⟨hρ.1.submatrix _, by rw [trace_submatrix_equiv]; exact hρ.2⟩
+    ⟨hρ.1.submatrix _, by rw [Rqc.trace_submatrix_equiv]; exact hρ.2⟩
   intro Ω _ M hM hsum
   set D₁ := chanList (q := q) p p' (RestReg σ p p' α q) L - haarCE p p' (RestReg σ p p' α q)
   set D₂ := chanList (q := q) p p' (PReg b q p p') L - haarCE p p' (PReg b q p p')

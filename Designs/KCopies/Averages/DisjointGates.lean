@@ -2,6 +2,7 @@ import RqcLean.Channel.TwirlCommute
 import Designs.KCopies.Averages.Circuit
 import Designs.Model.MiddleStatement
 import Designs.KCopies.Averages.Region
+import Designs.Graphs.EdgeColouring
 
 /-!
 # Gates and region twirls on disjoint sites commute; parallel rounds
@@ -31,12 +32,6 @@ namespace StrongKDesign
 open StrongDesign
 
 variable {n q : ℕ}
-
-theorem Touches.symm' {e f : Edge n} (h : Touches e f) : Touches f e := by
-  unfold Touches at *
-  rcases h with h | h | h | h <;> simp [h]
-
-theorem touches_comm (e f : Edge n) : Touches e f ↔ Touches f e := ⟨Touches.symm', Touches.symm'⟩
 
 theorem not_touches_iff {e f : Edge n} :
     ¬ Touches e f ↔ e.1.1 ≠ f.1.1 ∧ e.1.1 ≠ f.1.2 ∧ e.1.2 ≠ f.1.1 ∧ e.1.2 ≠ f.1.2 := by

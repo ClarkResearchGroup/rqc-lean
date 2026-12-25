@@ -15,9 +15,8 @@ permutation operators, singular when `d < k`, this is the Weingarten matrix in a
 * `penrose_conj_diagonal`: for `U` with `Uᴴ U = 1` and `D` diagonal, `U D⁺ Uᴴ` is a pseudo-inverse of `U D Uᴴ`,
   where `D⁺` inverts the diagonal entries (with `0⁻¹ = 0`);
 * `penrose_exists_of_isHermitian`: a Hermitian matrix has a pseudo-inverse (spectral theorem);
+* `exists_hermitian_penrose_of_isHermitian`: a Hermitian matrix has a Hermitian pseudo-inverse that commutes with it;
 * `isPenroseInverse_inv`, `isPenroseInverse_iff_of_isUnit`: for invertible `A` the pseudo-inverse is `A⁻¹`.
-
-Moved from `BrickworkGap/Coderanged/Weingarten.lean` (2026-11-07).
 -/
 
 open Matrix
@@ -136,5 +135,35 @@ theorem isPenroseInverse_inv {n : Type*} [Fintype n] [DecidableEq n] {A : Matrix
 theorem isPenroseInverse_iff_of_isUnit {n : Type*} [Fintype n] [DecidableEq n] {A : Matrix n n ℂ}
     (h : IsUnit A) (W : Matrix n n ℂ) : IsPenroseInverse A W ↔ W = A⁻¹ :=
   ⟨fun hW => penrose_unique A W _ hW (isPenroseInverse_inv h), fun hW => hW ▸ isPenroseInverse_inv h⟩
+
+section Hermitian
+
+variable {m : Type*} [Fintype m] [DecidableEq m]
+
+/-- A Hermitian matrix has a Hermitian Moore–Penrose pseudo-inverse, which commutes with it. -/
+theorem exists_hermitian_penrose_of_isHermitian {A : Matrix m m ℂ} (hA : A.IsHermitian) :
+    ∃ W : Matrix m m ℂ, Wᴴ = W ∧ A * W * A = A ∧ W * A * W = W ∧ A * W = W * A := by
+  obtain ⟨W, h1, h2, h3, h4⟩ := penrose_exists_of_isHermitian hA
+  have hAh : Aᴴ = A := hA
+  have hWh : Wᴴ = W := by
+    refine penrose_unique A Wᴴ W ⟨?_, ?_, ?_, ?_⟩ ⟨h1, h2, h3, h4⟩
+    · have := congrArg conjTranspose h1
+      simpa only [conjTranspose_mul, hAh, Matrix.mul_assoc] using this
+    · have := congrArg conjTranspose h2
+      simpa only [conjTranspose_mul, hAh, Matrix.mul_assoc] using this
+    · have h4' := h4
+      rw [conjTranspose_mul, hAh] at h4'
+      rw [conjTranspose_mul, conjTranspose_conjTranspose, hAh]
+      exact h4'.symm
+    · have h3' := h3
+      rw [conjTranspose_mul, hAh] at h3'
+      rw [conjTranspose_mul, conjTranspose_conjTranspose, hAh]
+      exact h3'.symm
+  refine ⟨W, hWh, h1, h2, ?_⟩
+  have h3' := h3
+  rw [conjTranspose_mul, hWh, hAh] at h3'
+  exact h3'.symm
+
+end Hermitian
 
 end Rqc

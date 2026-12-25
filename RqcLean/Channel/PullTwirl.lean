@@ -90,7 +90,7 @@ theorem Drel_submatrix_le (e : κ ≃ ι) {ρ σ : Matrix ι ι ℂ} (hρ : ρ.P
     Drel (ρ.submatrix e e) (σ.submatrix e e) ≤ Drel ρ σ := by
   have h := Drel_map_le_of_unital (reindexL e.symm)
     (fun X hX => by rw [reindexL_symm_eq_submatrix]; exact hX.submatrix _)
-    (fun X => by rw [reindexL_symm_eq_submatrix]; exact trace_submatrix_equiv' e X)
+    (fun X => by rw [reindexL_symm_eq_submatrix]; exact trace_submatrix_equiv X e)
     (by rw [reindexL_symm_eq_submatrix]; exact submatrix_one_equiv e) hρ hσ
   rwa [reindexL_symm_eq_submatrix, reindexL_symm_eq_submatrix] at h
 

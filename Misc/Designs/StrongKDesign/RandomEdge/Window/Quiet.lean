@@ -85,9 +85,9 @@ theorem MapErr.pullMap {ι κ : Type*} [Fintype ι] [DecidableEq ι] [Fintype κ
     intro Y
     have h1 : M * Y.submatrix e e = (M.submatrix e.symm e.symm * Y).submatrix e e := by
       rw [← submatrix_mul_equiv _ _ e e e, submatrix_submatrix, Equiv.symm_comp_self, submatrix_id_id]
-    rw [h1, Rqc.trace_submatrix_equiv']
+    rw [h1, Rqc.trace_submatrix_equiv]
   rw [Rqc.pullMap_apply, Rqc.pullMap_apply, key, key]
-  refine h _ ⟨hρ.1.submatrix _, by rw [Rqc.trace_submatrix_equiv']; exact hρ.2⟩ _ (hM.submatrix _) ?_
+  refine h _ ⟨hρ.1.submatrix _, by rw [Rqc.trace_submatrix_equiv]; exact hρ.2⟩ _ (hM.submatrix _) ?_
   have h2 := hM1.submatrix e.symm
   have h3 : (1 - M).submatrix e.symm e.symm = 1 - M.submatrix e.symm e.symm := by
     rw [← submatrix_one_equiv (α := ℂ) e.symm]

@@ -465,7 +465,7 @@ theorem p2_eq_trace (B : Mat) :
   rw [e, trace_add, trace_sub, trace_smul, e1, e2, trace_one, Fintype.card_fin]
   unfold Rqc.PowerSums.p Setting.stepC Setting.stepEig
   have h1 := Rqc.trace_sq_eq_sum hA
-  have h2 := Rqc.trace_re_eq_sum hA
+  have h2 := Rqc.re_trace_eq_sum_eigenvalues hA
   simp only [Setting.stepMat] at h1 h2
   simp only [Complex.add_re, Complex.sub_re, smul_eq_mul, Complex.mul_re, Complex.natCast_re]
   rw [h1, h2]

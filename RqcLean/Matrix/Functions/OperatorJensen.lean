@@ -14,7 +14,6 @@ Matrices are complex over finite index types; `√X = msqrt X` (`RqcLean/Matrix/
 * (KS) `posSemidef_map_sq_sub`: `(Ψ a)² ⪯ Ψ(a²)` for a positive linear `Ψ`, Hermitian `a`, `E = Ψ a` with
   `Ψ(a E) = E²`, `Ψ(E a) = E²`, `Ψ(E²) = E²`.
 * (JΨ) `posSemidef_msqrt_map_sub`: `Ψ(√ρ) ⪯ √(Ψ ρ)` for `ρ ⪰ 0` under the hypotheses of (KS) for `a = √ρ`.
-* `StrongKDesign.posDef_sum_smul_one`: a finite convex combination of positive definite matrices is positive definite.
 -/
 
 noncomputable section
@@ -104,26 +103,3 @@ theorem posSemidef_msqrt_map_sub (Ψ : Mat →ₗ[ℂ] Mat) (hpos : ∀ X : Mat,
   exact posSemidef_msqrt_sub_of_sq_le (hpos _ ha) (hpos _ hρ) hKS
 
 end Rqc
-
-namespace StrongKDesign
-
-open Matrix
-open scoped ComplexOrder
-
-/-- A finite convex combination of positive definite matrices (zero weights allowed) is positive definite. -/
-theorem posDef_sum_smul_one {ι : Type*} [Fintype ι] {κ : Type*} (s : Finset κ) (c : κ → ℝ)
-    (xs : κ → Matrix ι ι ℂ) (hc : ∀ i ∈ s, 0 ≤ c i) (hc1 : ∑ i ∈ s, c i = 1)
-    (hx : ∀ i ∈ s, (xs i).PosDef) : (∑ i ∈ s, c i • xs i).PosDef := by
-  classical
-  obtain ⟨i0, hi0, hci0⟩ : ∃ i ∈ s, c i ≠ 0 := by
-    by_contra h
-    push Not at h
-    rw [Finset.sum_eq_zero h] at hc1
-    exact zero_ne_one hc1
-  have hpos : 0 < c i0 := lt_of_le_of_ne (hc i0 hi0) (Ne.symm hci0)
-  rw [← Finset.add_sum_erase s _ hi0]
-  exact ((hx i0 hi0).smul hpos).add_posSemidef
-    (posSemidef_sum _ fun i hi =>
-      (hx i (Finset.mem_of_mem_erase hi)).posSemidef.smul (hc i (Finset.mem_of_mem_erase hi)))
-
-end StrongKDesign

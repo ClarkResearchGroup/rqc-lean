@@ -64,9 +64,6 @@ theorem gradS_eq_eig {Y : Mat} (hY : Y.IsHermitian) :
 theorem gradS_isHermitian (Y : Mat) (hY : Y.IsHermitian) : (gradS Y)ᴴ = gradS Y := by
   rw [gradS_eq_eig hY, conjTranspose_conjDiag]
 
-theorem trace_re_eq_sum {Y : Mat} (hY : Y.IsHermitian) : Y.trace.re = ∑ j, hY.eigenvalues j := by
-  rw [hY.trace_eq_sum_eigenvalues, Complex.re_sum]; rfl
-
 /-- `tr(Y · gradS Y) = 0` (`tr(ρ L(ρ)) = 0`) -/
 theorem trace_mul_gradS {Y : Mat} (hY : Y.PosDef) : (Y * gradS Y).trace = 0 := by
   have hH := hY.1
@@ -75,11 +72,11 @@ theorem trace_mul_gradS {Y : Mat} (hY : Y.PosDef) : (Y * gradS Y).trace = 0 := b
   · subst hd; simp
   have hp := hY.eigenvalues_pos
   have hT : 0 < Y.trace.re := by
-    rw [trace_re_eq_sum hH]
+    rw [re_trace_eq_sum_eigenvalues hH]
     exact Finset.sum_pos (fun j _ => hp j) ⟨⟨0, hd⟩, Finset.mem_univ _⟩
   have hS := vnEntropy_eq_log_specSum hY hd
   simp only [Rqc.specSum_of_isHermitian hH, id] at hS
-  rw [← trace_re_eq_sum hH] at hS
+  rw [← re_trace_eq_sum_eigenvalues hH] at hS
   norm_cast
   unfold Rqc.gradSWeights
   have e : ∀ i, hH.eigenvalues i * (-(Real.log (hH.eigenvalues i) + (Rqc.vnEntropy Y - Real.log Y.trace.re))
@@ -87,7 +84,7 @@ theorem trace_mul_gradS {Y : Mat} (hY : Y.PosDef) : (Y * gradS Y).trace = 0 := b
         - hH.eigenvalues i * (Rqc.vnEntropy Y - Real.log Y.trace.re) / Y.trace.re := fun i => by ring
   simp_rw [e]
   rw [Finset.sum_sub_distrib, ← Finset.sum_div, ← Finset.sum_div, ← Finset.sum_mul,
-    ← trace_re_eq_sum hH, Finset.sum_neg_distrib, hS]
+    ← re_trace_eq_sum_eigenvalues hH, Finset.sum_neg_distrib, hS]
   field_simp
   ring
 
@@ -130,13 +127,13 @@ theorem sandwichNormSq_gradS {Y : Mat} (hY : Y.PosDef) : Rqc.sandwichNormSq Y (g
   · subst hd; simp [Rqc.sqLogVar]
   have hp := hY.eigenvalues_pos
   have hT : 0 < Y.trace.re := by
-    rw [trace_re_eq_sum hH]
+    rw [re_trace_eq_sum_eigenvalues hH]
     exact Finset.sum_pos (fun j _ => hp j) ⟨⟨0, hd⟩, Finset.mem_univ _⟩
   unfold Rqc.sqLogVar
   rw [← vnEntropy_eq_Sent hH]
   refine Finset.sum_congr rfl fun i _ => ?_
   unfold normEig Rqc.gradSWeights
-  rw [← trace_re_eq_sum hH, Real.log_div (hp i).ne' hT.ne']
+  rw [← re_trace_eq_sum_eigenvalues hH, Real.log_div (hp i).ne' hT.ne']
   field_simp
   ring
 
@@ -151,7 +148,7 @@ theorem vnEntropy_eq_trace {Y : Mat} (hY : Y.PosDef) (hd : 0 < d) :
     Rqc.vnEntropy Y = Real.log Y.trace.re - (Y * cfc Real.log Y).trace.re / Y.trace.re := by
   have hH := hY.1
   rw [vnEntropy_eq_log_specSum hY hd, cfc_log_eq_conjDiag hH, trace_mul_conjDiag hH.eigenvectorUnitary.2 (spec_eq hH),
-    Complex.ofReal_re, trace_re_eq_sum hH]
+    Complex.ofReal_re, re_trace_eq_sum_eigenvalues hH]
   simp only [Rqc.specSum_of_isHermitian hH, id]
 
 theorem continuous_trace_re : Continuous fun Y : Mat => Y.trace.re :=
@@ -233,7 +230,6 @@ theorem sandwichNormSq_mint_le {Y : Mat} (hY : Y.PosDef) {A F : Ω → Mat} (hA 
   simp only [conjTranspose_mul, conjTranspose_conjTranspose, Matrix.mul_assoc]
 
 end mint
-
 
 /-! ## Klein's inequality in gradient form -/
 

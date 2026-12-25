@@ -64,7 +64,7 @@ theorem m2n_def (X : Mat) : m2n X = (d : ℝ) * (X * X).trace.re / X.trace.re ^ 
 
 theorem m2n_eq_mt {X : Mat} (hX : X.IsHermitian) :
     m2n X = Variance.Pointwise.mt (Rqc.normEig hX) 2 := by
-  rw [m2n_def, Rqc.trace_sq_eq_sum hX, Rqc.trace_re_eq_sum hX]
+  rw [m2n_def, Rqc.trace_sq_eq_sum hX, Rqc.re_trace_eq_sum_eigenvalues hX]
   unfold Variance.Pointwise.mt Rqc.normEig
   set S := ∑ j, hX.eigenvalues j
   rcases Nat.eq_zero_or_pos d with hd | hd
@@ -78,7 +78,7 @@ theorem m2n_eq_mt {X : Mat} (hX : X.IsHermitian) :
 theorem m3n_eq_mt {X : Mat} (hX : X.IsHermitian) :
     m3n X = Variance.Pointwise.mt (Rqc.normEig hX) 3 := by
   unfold m3n
-  rw [Rqc.trace_cube_eq_sum hX, Rqc.trace_re_eq_sum hX]
+  rw [Rqc.trace_cube_eq_sum hX, Rqc.re_trace_eq_sum_eigenvalues hX]
   unfold Variance.Pointwise.mt Rqc.normEig
   set S := ∑ j, hX.eigenvalues j
   rcases Nat.eq_zero_or_pos d with hd | hd
@@ -92,7 +92,7 @@ theorem m3n_eq_mt {X : Mat} (hX : X.IsHermitian) :
 theorem mhn_eq_normEig (hd : 0 < d) {X : Mat} (hX : X.PosDef) :
     mhn X = (1 / (d : ℝ)) * ∑ i, Real.sqrt ((d : ℝ) * Rqc.normEig hX.1 i) := by
   unfold mhn Rqc.normEig
-  rw [Rqc.specSum_of_isHermitian hX.1, Rqc.trace_re_eq_sum hX.1]
+  rw [Rqc.specSum_of_isHermitian hX.1, Rqc.re_trace_eq_sum_eigenvalues hX.1]
   have hp := hX.eigenvalues_pos
   set S := ∑ j, hX.1.eigenvalues j
   have hS : 0 < S := Finset.sum_pos (fun j _ => hp j) ⟨⟨0, hd⟩, Finset.mem_univ _⟩
@@ -178,7 +178,7 @@ theorem m2n_le : m2n X ≤ d :=
   mul_le_of_le_one_right (Nat.cast_nonneg _) (ThetaFree.qf_le_one hX hd)
 
 theorem one_le_m2n : 1 ≤ m2n X := by
-  rw [m2n_def, Rqc.trace_sq_eq_sum hX.1, Rqc.trace_re_eq_sum hX.1]
+  rw [m2n_def, Rqc.trace_sq_eq_sum hX.1, Rqc.re_trace_eq_sum_eigenvalues hX.1]
   have hS := sum_pos' hd hX
   have h := sq_sum_le_card_mul (fun i => hX.1.eigenvalues i)
   rw [le_div_iff₀ (by positivity), one_mul]
@@ -186,14 +186,14 @@ theorem one_le_m2n : 1 ≤ m2n X := by
 
 theorem m3n_nonneg : 0 ≤ m3n X := by
   unfold m3n
-  rw [Rqc.trace_cube_eq_sum hX.1, Rqc.trace_re_eq_sum hX.1]
+  rw [Rqc.trace_cube_eq_sum hX.1, Rqc.re_trace_eq_sum_eigenvalues hX.1]
   have hS := sum_pos' hd hX
   exact div_nonneg (mul_nonneg (by positivity)
     (Finset.sum_nonneg fun i _ => pow_nonneg (hX.eigenvalues_pos i).le 3)) (by positivity)
 
 theorem m2n_sq_le_m3n : m2n X ^ 2 ≤ m3n X := by
   rw [m2n_def]; unfold m3n
-  rw [Rqc.trace_cube_eq_sum hX.1, Rqc.trace_sq_eq_sum hX.1, Rqc.trace_re_eq_sum hX.1]
+  rw [Rqc.trace_cube_eq_sum hX.1, Rqc.trace_sq_eq_sum hX.1, Rqc.re_trace_eq_sum_eigenvalues hX.1]
   have hS := sum_pos' hd hX
   set S := ∑ i, hX.1.eigenvalues i
   have hp := hX.eigenvalues_pos
@@ -216,7 +216,7 @@ theorem m2n_sq_le_m3n : m2n X ^ 2 ≤ m3n X := by
 
 theorem m3n_le : m3n X ≤ (d : ℝ) ^ 2 := by
   unfold m3n
-  rw [Rqc.trace_cube_eq_sum hX.1, Rqc.trace_re_eq_sum hX.1]
+  rw [Rqc.trace_cube_eq_sum hX.1, Rqc.re_trace_eq_sum_eigenvalues hX.1]
   have hS := sum_pos' hd hX
   have hp := hX.eigenvalues_pos
   rw [mul_div_assoc]
@@ -242,7 +242,7 @@ theorem mhn_pos : 0 < mhn X := by
 
 theorem mhn_le_one : mhn X ≤ 1 := by
   unfold mhn
-  rw [Rqc.specSum_of_isHermitian hX.1, Rqc.trace_re_eq_sum hX.1]
+  rw [Rqc.specSum_of_isHermitian hX.1, Rqc.re_trace_eq_sum_eigenvalues hX.1]
   have hp := hX.eigenvalues_pos
   have hS := sum_pos' hd hX
   have hdr : (0 : ℝ) < d := by exact_mod_cast hd

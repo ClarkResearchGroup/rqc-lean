@@ -46,7 +46,7 @@ theorem Drel_latFwdCE_le_sum_blocks (hq : 2 ≤ q) (hk : 1 ≤ k) (hL : 2 ≤ L)
   have hρ' : (ρ.submatrix (fwdSplit p p' α).symm (fwdSplit p p' α).symm).PosDef :=
     hρ.submatrix (fwdSplit p p' α).symm.injective
   have htr' : (ρ.submatrix (fwdSplit p p' α).symm (fwdSplit p p' α).symm).trace.re = 1 := by
-    rw [Rqc.trace_submatrix_equiv']; exact htr
+    rw [Rqc.trace_submatrix_equiv]; exact htr
   have h := Drel_haarCE_le_sum_blocks_midEll hq hk hL hD hθ hθ2 hn p 0 (Or.inr rfl) (by omega)
     ((Fin p' → StrongDesign.Reg (L ^ D) q) × α) hρ' htr'
   rw [haarCE_eq_regionCE_univ] at h
@@ -85,7 +85,7 @@ theorem Drel_latConjCE_le_sum_blocks (hq : 2 ≤ q) (hk : 1 ≤ k) (hL : 2 ≤ L
   have hρ' : (ρ.submatrix (conjSplit p p' α).symm (conjSplit p p' α).symm).PosDef :=
     hρ.submatrix (conjSplit p p' α).symm.injective
   have htr' : (ρ.submatrix (conjSplit p p' α).symm (conjSplit p p' α).symm).trace.re = 1 := by
-    rw [Rqc.trace_submatrix_equiv']; exact htr
+    rw [Rqc.trace_submatrix_equiv]; exact htr
   have h := Drel_haarCE_le_sum_blocks_midEll hq hk hL hD hθ hθ2 hn 0 p' (Or.inl rfl) (by omega)
     ((Fin p → StrongDesign.Reg (L ^ D) q) × α) hρ' htr'
   rw [haarCE_eq_regionCE_univ] at h
