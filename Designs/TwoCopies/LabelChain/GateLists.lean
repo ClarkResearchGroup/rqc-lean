@@ -107,17 +107,6 @@ theorem sched_mulVec_const (hr : 1 < r) (R : List (Gate n)) (c : ℝ) (x : Confi
   | cons e R ih =>
     rw [sched_cons_mulVec, gate_mulVec hr, ih, ih, ← add_mul, coin_add_not, one_mul]
 
-theorem flip_comm {d e : Gate n} (x : Config n) (h1 : e.Avoids d.fst) (h2 : e.Avoids d.snd) :
-    e.flip (d.flip x) = d.flip (e.flip x) := by
-  funext i
-  by_cases hd : i = d.fst ∨ i = d.snd
-  · have he : e.Avoids i := by rcases hd with rfl | rfl <;> assumption
-    rw [he.flip_apply]
-    simp only [Gate.flip, ite_eq_left hd, ite_eq_right (not_or.2 he)]
-  · have hd' : d.Avoids i := not_or.1 hd
-    rw [hd'.flip_apply]
-    simp only [Gate.flip, ite_eq_right hd]
-
 theorem Gate.Avoids.symm_of {d e : Gate n} (h1 : e.Avoids d.fst) (h2 : e.Avoids d.snd) :
     d.Avoids e.fst ∧ d.Avoids e.snd :=
   ⟨⟨h1.1.symm, h2.1.symm⟩, ⟨h1.2.symm, h2.2.symm⟩⟩
@@ -133,7 +122,7 @@ theorem sched_mulVec_flip (hr : 1 < r) (R : List (Gate n)) (d : Gate n)
     obtain ⟨h3, h4⟩ := h1.symm_of h2
     have ih' := ih fun e' he' => hd e' (List.mem_cons_of_mem _ he')
     rw [sched_cons_mulVec, sched_cons_mulVec, gate_mulVec hr, gate_mulVec hr, ih', ih', h3.flip_apply, h4.flip_apply,
-      flip_comm x h1 h2]
+      flip_comm e d x]
 
 /-- The gate `e` with its sites relabelled by `τ`. -/
 def Gate.relabel (τ : Equiv.Perm (Fin n)) (e : Gate n) : Gate n := ⟨τ e.fst, τ e.snd, fun h => e.ne (τ.injective h)⟩
@@ -221,7 +210,7 @@ theorem gateKernel_comm (hr : 1 < r) {d e : Gate n} (h : d.Disj e) :
   obtain ⟨h1, h2⟩ := h
   obtain ⟨h3, h4⟩ := h1.symm_of h2
   rw [← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec]
-  simp only [gate_mulVec hr, h1.flip_apply, h2.flip_apply, h3.flip_apply, h4.flip_apply, flip_comm x h1 h2]
+  simp only [gate_mulVec hr, h1.flip_apply, h2.flip_apply, h3.flip_apply, h4.flip_apply, flip_comm e d x]
   ring
 
 /-- Disjoint gates can be reordered. -/

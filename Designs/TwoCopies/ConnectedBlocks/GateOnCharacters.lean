@@ -85,6 +85,10 @@ theorem flip_flip (e : Gate n) (x : Config n) : e.flip (e.flip x) = x := by
   funext k
   by_cases h : k = e.fst ∨ k = e.snd <;> simp [Gate.flip, h]
 
+theorem flip_comm (e e' : Gate n) (x : Config n) : e.flip (e'.flip x) = e'.flip (e.flip x) := by
+  funext k
+  by_cases h : k = e.fst ∨ k = e.snd <;> by_cases h' : k = e'.fst ∨ k = e'.snd <;> simp [Gate.flip, h, h']
+
 theorem spin_not (b : Bool) : spin (!b) = -spin b := by
   cases b <;> simp [spin]
 

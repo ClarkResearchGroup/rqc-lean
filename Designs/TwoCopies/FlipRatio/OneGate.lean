@@ -59,10 +59,6 @@ theorem eta_le_one {q : ℝ} (hq : 1 < q) : eta q ≤ 1 := by
 
 /-! ## The mean over one gate -/
 
-theorem flip_comm (e e' : Gate n) (x : Config n) : e.flip (e'.flip x) = e'.flip (e.flip x) := by
-  funext k
-  by_cases h : k = e.fst ∨ k = e.snd <;> by_cases h' : k = e'.fst ∨ k = e'.snd <;> simp [Gate.flip, h, h']
-
 /-- The bias of a gate at the label `x`: `1` or `-1` if the two signs agree, and `0` otherwise. -/
 def bias (e : Gate n) (x : Config n) : ℝ := (spin (x e.fst) + spin (x e.snd)) / 2
 
