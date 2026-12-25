@@ -97,9 +97,6 @@ theorem brickworkBurnInDesign : BrickworkBurnInDesign := by
     hweak k n _ K _ 1 hk hn one_pos le_rfl ((hasWindows_get_iff _ _ _).2 (hasWindowsL_chainBrickwork hn K s))
       (Nat.le_ceil _)
   have := nonempty_reg (n := n) (show 1 ≤ q by omega)
-  have := hburn.1
-  have : IsProbabilityMeasure (circuitLaw q (chainBrickwork n s (2 * K + (T₁ + 1))).get) :=
-    (isLawOf_circuitLaw _).isProbabilityMeasure (lawAvg_const_one _)
   refine isStrongRelativeDesign_of_burnIn_count (D := T₁ * brickRate q) (by omega) hk hε (fun p p' hp V =>
     (formAvg_sectorVec_le hburn hp V).trans (by linarith only [(Nat.cast_nonneg k.factorial : (0 : ℝ) ≤ _)])) (fun p p' _ => ?_) ?_
   · have h := hsN_chainBrickwork_sub_haarCE_le p p' (PReg n q p p') hq hn (s + 2 * K) (T₁ + 1)
