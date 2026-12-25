@@ -1495,3 +1495,98 @@ square root has its own file, and the trace Jensen inequality is in `Entropy/`.
 |---|---|
 | `StrongKDesign.SweepColour.EffClose` | now `StrongKDesign.EffClose` in `RqcLean/Channel/EffectDistance`, same arguments `EffClose ρ σ β` |
 | `StrongKDesign.EffClose δ σ σ'` (`RandomEdge/MatchedLog/Filter`) | the same definition as the previous row; written `EffClose σ σ' δ` |
+
+## Files of the `k`-design proof split by topic (25 Dec 2026)
+
+Declarations that belong to another step of the proof than the rest of their file moved to a new or an existing file of
+`Designs/Lift/StrongKDesign/`. Full names, statements and proofs are unchanged. All names below are in `StrongKDesign`. The module of
+`Designs/Lift/StrongKDesign/X/Y` is `StrongKDesign.X.Y`. The file `BlockMiddle/Defs` no longer exists; the part of it that only
+`Misc` uses is `Misc/Designs/StrongKDesign/BlockMiddle/TileTree`.
+
+| from | to | declarations |
+|---|---|---|
+| `Designs/Lift/StrongKDesign/BlockMiddle/Defs` | `Designs/Lift/StrongKDesign/BlockMiddle/LocalTv` | `LocalApprox`, `IsBlockSweep` |
+| `Designs/Lift/StrongKDesign/BlockMiddle/Defs` | `Designs/Lift/StrongKDesign/BlockMiddle/Tv` | `ChanTvLe` |
+| `Designs/Lift/StrongKDesign/BlockMiddle/Defs` | `Misc/Designs/StrongKDesign/BlockMiddle/TileTree` | `TileTree`, `TileTree.children`, `TileTree.block`, `TileTree.layerList`, `bmV` |
+| `Designs/Lift/StrongKDesign/BlockMiddle/GlueChain` | `Designs/Lift/StrongKDesign/BlockMiddle/Parallel` | `embedRegion_mul_apply_of_disjoint`, `embedRegion_comm_of_disjoint`, `coe_parRepA_comp_regionRep`, `regionCE_comm_of_disjoint` |
+| `Designs/Lift/StrongKDesign/BlockMiddle/TreeGap` | `Designs/Lift/StrongKDesign/Middle/ArbBlock` | `hsF_gateCE_le_seg` |
+| `Designs/Lift/StrongKDesign/BlockMiddle/Tv` | `Designs/Lift/StrongKDesign/BlockMiddle/GlueChain` | `ceComp`, `ceComp_nil`, `ceComp_cons` |
+| `Designs/Lift/StrongKDesign/Graph/Cells/CellTwirl` | `Designs/Lift/StrongKDesign/KCopies/Averages/IndependentRules` | `latIndepCE_apply`, `latFwdCE_comm_of_disjoint`, `latConjCE_comm_of_disjoint`, `latIndepCE_comm_of_disjoint`, `latFwdCE_latFwdCE_of_superset`, `latConjCE_latConjCE_of_superset`, `latIndepCE_comp_of_subset`, `latIndepCE_latIndepCE_of_subset` |
+| `Designs/Lift/StrongKDesign/IntervalProj/SweepContraction` | `Designs/Lift/StrongKDesign/Brickwork/Rows/Brick` | `IntervalProj.SiteLe`, `IntervalProj.SiteLe.sublist`, `IntervalProj.SiteLe.reverse`, `IntervalProj.SiteLe.touch` |
+| `Designs/Lift/StrongKDesign/Matching/Law` | `Designs/Lift/StrongKDesign/Segment` | `lawAvg_comp_cast`, `lawAvg_get_ofFn` |
+| `Designs/Lift/StrongKDesign/Middle/ArbBase` | `Designs/Lift/StrongKDesign/Brickwork/Middle/Cor45` | `Drel_haarCE_le_index_n` |
+| `Designs/Lift/StrongKDesign/Middle/ArbBase` | `Designs/Lift/StrongKDesign/Criteria/Definitions` | `CohLeR`, `WinBound`, `WinBlk`, `WinCoh` |
+| `Designs/Lift/StrongKDesign/Middle/ArbBase` | `Designs/Lift/StrongKDesign/Middle/Reduction` | `vnEntropy_le_chanList`, `Drel_haarCE_eq_vnEntropy_sub`, `Drel_haarCE_chanList_le` |
+| `Designs/Lift/StrongKDesign/Middle/ArbBase` | `Designs/Lift/StrongKDesign/Middle/SectorInduction` | `QSecLe.append`, `SecLe.append` |
+| `Designs/Lift/StrongKDesign/Middle/ArbGluing` | `Designs/Lift/StrongKDesign/Middle/ArbBase` | `pathSitesV_union_pathSitesV`, `disjoint_pathSitesV_pathSitesV` |
+| `Designs/Lift/StrongKDesign/Middle/ArbOrdinary` | `Designs/Lift/StrongKDesign/Brickwork/Middle/Cor45` | `secLe_zero_zero` |
+| `Designs/Lift/StrongKDesign/Middle/ArbReverse` | `Designs/Lift/StrongKDesign/Brickwork/Middle/Reduction` | `middleGSweep_of_entropy` |
+| `Designs/Lift/StrongKDesign/Middle/ArbRoute` | `Designs/Lift/StrongKDesign/Tools/SweepProductionJS` | `sum_qjs_gateSweep_le_vnEntropy` |
+| `Designs/Lift/StrongKDesign/Middle/Gluing` | `Designs/Lift/StrongKDesign/Middle/LawCERegion` | `agreeOff_iff_compl`, `haarCE_eq_regionCE_univ` |
+| `Designs/Lift/StrongKDesign/Middle/Lemma52` | `Designs/Lift/StrongKDesign/Criteria/PairConstants` | `eta2`, `weight_const_le_midTmin`, `two_mul_pairs_le`, `coh_const_le` |
+| `Designs/Lift/StrongKDesign/Middle/Lemma52` | `Designs/Lift/StrongKDesign/KCopies/Pairs/PairOperators` | `pairSplit`, `parRep_kron_one_submatrix_pairSplit`, `trace_kron_conj_eq`, `posSemidef_one_sub_of_proj`, `trace_eq_one_of_mem_stateSet`, `pairRegionSplit`, `regionEpr`, `card_region`, `card_region_pos`, `conjTranspose_regionEpr`, `regionEpr_mul_self`, `latPair`, `globalPair`, `globalPair_eq`, `latPair_mul_self`, `conjTranspose_latPair`, `posSemidef_latPair`, `posSemidef_one_sub_latPair` |
+| `Designs/Lift/StrongKDesign/Middle/Lemma52` | `Designs/Lift/StrongKDesign/Middle/Lemma52Bridge` | `PairDominated`, `BridgePairCompat`, `pairDominated_of_compat` |
+| `Designs/Lift/StrongKDesign/Middle/Lemma52Bridge` | `Designs/Lift/StrongKDesign/Middle/Lemma52` | `pairWeightLe_of_parErrLe` |
+| `Designs/Lift/StrongKDesign/Middle/MixedDischarge` | `Designs/Lift/StrongKDesign/Middle/Reduction` | `continuousWithinAt_Drel_chanList` |
+| `Designs/Lift/StrongKDesign/Middle/MixedLemmas` | `Designs/Lift/StrongKDesign/Middle/RegionBridge` | `RegionMixedBridge`, `regionIndepCE` |
+| `Designs/Lift/StrongKDesign/Middle/PathBlockReg` | `Designs/Lift/StrongKDesign/Tools/BellDefect/EdgeSet` | `mapEdge`, `blockEdge` |
+| `Designs/Lift/StrongKDesign/Middle/PathFactor` | `Designs/Lift/StrongKDesign/Constants/PathFactor` | `pfKleaf`, `pfCpath`, `pfGamma_le`, `pfKleaf_ge_four` |
+| `Designs/Lift/StrongKDesign/Middle/PathFactor` | `Designs/Lift/StrongKDesign/Middle/LawCERegion` | `subLocal`, `embedRegion_subLocal`, `subLocal_mem`, `subLocalU`, `regionRep_subLocalU`, `exists_regionRep_eq_of_subset`, `regionCE_regionCE_of_subset` |
+| `Designs/Lift/StrongKDesign/Middle/QSector` | `Designs/Lift/StrongKDesign/Middle/RegionIndep` | `pullMap_mixedCE_regionIndepCE` |
+| `Designs/Lift/StrongKDesign/Middle/SweepBrickwork` | `Designs/Lift/StrongKDesign/KCopies/Step1EntropyGrows/GateSequence` | `gateSeq`, `gateSeq_of_lt`, `gateSeq_cons_succ`, `gateSeq_cons_zero`, `isCondExp_gateSeq`, `sweepState_succ_eq`, `sweepState_gateSeq`, `gateSeq_comm`, `touches_of_mem_sweepNonComm`, `card_later_sweepNonComm_le`, `card_earlier_sweepNonComm_le` |
+| `Designs/Lift/StrongKDesign/Middle/SweepQSector` | `Designs/Lift/StrongKDesign/KCopies/Averages/IndependentRules` | `Drel_latIndepCE_le_index` |
+| `Designs/Lift/StrongKDesign/Middle/SweepQSector` | `Designs/Lift/StrongKDesign/KCopies/Step1EntropyGrows/GateSequence` | `sweepState_gateSeq_take`, `winState_eq_chanList` |
+| `Designs/Lift/StrongKDesign/Middle/SweepQSector` | `Designs/Lift/StrongKDesign/Middle/SweepMiddle` | `winList` |
+| `Designs/Lift/StrongKDesign/RandomEdge/Assembly` | `Designs/Lift/StrongKDesign/RandomEdge/Chan` | `edgeSwap_edgeSwap`, `gateCE_edgeSwap` |
+| `Designs/Lift/StrongKDesign/RandomEdge/Cuts` | `Designs/Lift/StrongKDesign/Graphs/MinCuts` | `me_isEdgeConnected`, `me_exists_minCut`, `me_card_bd_compl` |
+| `Designs/Lift/StrongKDesign/RandomEdge/Exp/Base` | `Designs/Lift/StrongKDesign/RandomEdge/Chan` | `annChanW_one`, `trace_avgGateCEw_mul`, `trace_annChanW_mul`, `unitarySupp_iidLawW` |
+| `Designs/Lift/StrongKDesign/RandomEdge/Exp/Base` | `Designs/Lift/StrongKDesign/RandomEdge/MatchedLog/SmallN` | `aFwdLe_iidLawW_of_secLeW` |
+| `Designs/Lift/StrongKDesign/RandomEdge/Exp/Graph` | `Designs/Lift/StrongKDesign/RandomEdge/Chan` | `sum_gEdges_Drel_eq` |
+| `Designs/Lift/StrongKDesign/RandomEdge/LogLog/Links` | `Designs/Lift/StrongKDesign/CutBounds/CutFacts` | `X_of_design`, `cut_facts` |
+| `Designs/Lift/StrongKDesign/RandomEdge/MatchedLog/Counts` | `Designs/Lift/StrongKDesign/Constants/PolynomialBounds` | `ma_ceil_le`, `ma_log_n_nonneg`, `ma_log_four`, `ma_log_four_le` |
+| `Designs/Lift/StrongKDesign/RandomEdge/MatchedLog/Counts` | `Designs/Lift/StrongKDesign/Graphs/MinCuts` | `IsMinCut.bounds` |
+| `Designs/Lift/StrongKDesign/RandomEdge/MatchedLog/Growth` | `Designs/Lift/StrongKDesign/RandomEdge/Window/Bell` | `re_trace_latPair_le_one`, `re_trace_bellK_le_of_latPair` |
+| `Designs/Lift/StrongKDesign/RandomEdge/MatchedLog/HsGap` | `Designs/Lift/StrongKDesign/RandomEdge/Chan` | `annChanW_mul_mul_of_fixed` |
+| `Designs/Lift/StrongKDesign/RandomEdge/MatchedLog/SeedLower` | `Designs/Lift/StrongKDesign/RandomEdge/Matched/ConeLower` | `mc_lower` |
+| `Designs/Lift/StrongKDesign/RandomEdge/MatchedLog/SingleQSector` | `Designs/Lift/StrongKDesign/Tools/BellDefect/IvBlocks` | `add_card_edgeFinset_le_sq`, `nonempty_of_connOn` |
+| `Designs/Lift/StrongKDesign/RelDesign/Proof` | `Designs/Lift/StrongKDesign/RelDesign/Merge` | `pairGapAt_mono`, `pairGapAt_zero`, `pairGapAt_mergeP` |
+| `Designs/Lift/StrongKDesign/SweepSharp/ColourLemma` | `Designs/Lift/StrongKDesign/KCopies/Step4PairsAreRare/PairMarginal` | `SweepColour.tauPair`, `SweepColour.PairMarg`, `SweepColour.two_le_card_reg`, `SweepColour.re_trace_regionEpr_tauPair_le`, `SweepColour.posSemidef_tauPair` |
+| `Designs/Lift/StrongKDesign/SweepSharp/ColourSites` | `Designs/Lift/StrongKDesign/KCopies/Pairs/PairOperators` | `SweepColour.pairLift`, `SweepColour.latPair_eq_pairLift`, `SweepColour.globalPair_eq_pairLift`, `SweepColour.pairLift_mul`, `SweepColour.pairLift_one`, `SweepColour.pairLift_add`, `SweepColour.pairLift_sub`, `SweepColour.pairLift_zero`, `SweepColour.pairLift_sum`, `SweepColour.conjTranspose_pairLift`, `SweepColour.pairLift_injective`, `SweepColour.isProj_of_pairLift`, `SweepColour.card_reg_compl`, `SweepColour.trace_regionEpr`, `SweepColour.trace_regionEpr_mul_eprOp`, `SweepColour.regionEpr_univ`, `SweepColour.latPair_univ` |
+| `Designs/Lift/StrongKDesign/SweepSharp/Const` | `Designs/Lift/StrongKDesign/Constants/PolynomialBounds` | `PolyBdd`, `polyBdd_const`, `polyBdd_cast`, `PolyBdd.add`, `PolyBdd.mul`, `PolyBdd.of_le`, `one_le_log_two_mul`, `PolyBdd.log_le`, `pfW_le_sq`, `pfW_le_log`, `polyBdd_pfW` |
+| `Designs/Lift/StrongKDesign/SweepSharp/LocalSweep` | `Designs/Lift/StrongKDesign/KCopies/Averages/IndependentRules` | `Drel_latIndepCE_eq_add` |
+| `Designs/Lift/StrongKDesign/SweepSharp/MainWiring` | `Designs/Lift/StrongKDesign/Constants/PolynomialBounds` | `mw_logs` |
+| `Designs/Lift/StrongKDesign/SweepSharp/Ordinary` | `Designs/Lift/StrongKDesign/Constants/PolynomialBounds` | `pfW_le_twelve_log` |
+| `Designs/Lift/StrongKDesign/SweepSharp/Ordinary` | `Designs/Lift/StrongKDesign/Middle/Reduction` | `Drel_regionCE_mono_sharp` |
+| `Designs/Lift/StrongKDesign/Tools/BellDefect/BlockGlue` | `Designs/Lift/StrongKDesign/KCopies/Averages/IndependentRules` | `Drel_latIndepCE_mono'` |
+| `Designs/Lift/StrongKDesign/Tools/BellDefect/BlockGlue` | `Designs/Lift/StrongKDesign/KCopies/Step3RegionsToAll/IntervalBlocks` | `Drel_latIndepCE_univ_le_blocks`, `Drel_haarCE_le_blocks` |
+| `Designs/Lift/StrongKDesign/Tools/BellDefect/CrossEstimate` | `Designs/Lift/StrongKDesign/Tools/BellDefect/DefectStepArith` | `crossIdx`, `crossLam`, `crossLam_eq`, `one_le_crossIdx`, `crossIdx_mono`, `crossLam_nonneg`, `log_crossIdx_sq` |
+| `Designs/Lift/StrongKDesign/Tools/BellDefect/CrossTransfer` | `Designs/Lift/StrongKDesign/RandomEdge/Window/Bell` | `posSemidef_bellK` |
+| `Designs/Lift/StrongKDesign/Tools/BellDefect/Crossing` | `Designs/Lift/StrongKDesign/KCopies/Step4PairsAreRare/OneGate` | `gateCE_latPair_cross`, `gateCE_latPair_cross'`, `smul_sum_sum_add`, `gateCE_latPair_of_subset` |
+| `Designs/Lift/StrongKDesign/Tools/BellDefect/Crossing` | `Designs/Lift/StrongKDesign/RandomEdge/Window/Bell` | `bellU`, `bellK`, `bellW`, `latIndepCE_bellK` |
+| `Designs/Lift/StrongKDesign/Tools/BellDefect/Defect` | `Designs/Lift/StrongKDesign/KCopies/Averages/IndependentRules` | `fixesOn_empty`, `latFwdCE_empty`, `latConjCE_empty`, `latIndepCE_empty`, `regionCE_latIndepCE`, `actsOn_gateRep`, `gateCE_latFwdCE_comm`, `gateCE_latConjCE_comm`, `gateCE_latIndepCE_comm` |
+| `Designs/Lift/StrongKDesign/Tools/BellDefect/Defect` | `Designs/Lift/StrongKDesign/RandomEdge/Window/Bell` | `bellU_nonneg`, `posSemidef_bellW` |
+| `Designs/Lift/StrongKDesign/Tools/BellDefect/Defect` | `Designs/Lift/StrongKDesign/Tools/BellDefect/Crossing` | `bellH_gateCE_le` |
+| `Designs/Lift/StrongKDesign/Tools/BellDefect/DefectStep` | `Designs/Lift/StrongKDesign/KCopies/Averages/IndependentRules` | `Drel_latIndepCE_nonneg` |
+| `Designs/Lift/StrongKDesign/Tools/BellDefect/DefectStep` | `Designs/Lift/StrongKDesign/RandomEdge/Exp/Graph` | `sum_edge_cross`, `sum_edge_cross'`, `sum_adj_const`, `sum_edge_bound`, `reE_eq_card_edgeFinset` |
+| `Designs/Lift/StrongKDesign/Tools/BellDefect/DefectStep` | `Designs/Lift/StrongKDesign/RandomEdges/Step7SetProcess/OneGate` | `avgGateCEw_eq_sum_smul`, `bellHq_avgGateCEw_le`, `bellHq_annChanW_step`, `bellHq_hstep`, `bellHq_annChanW_empty`, `bellHq_annChanW_nonneg`, `Drel_annChanW_nonneg` |
+| `Designs/Lift/StrongKDesign/Tools/BellDefect/DefectStep` | `Designs/Lift/StrongKDesign/Tools/BellDefect/DefectStepArith` | `crossLam_insert` |
+| `Designs/Lift/StrongKDesign/Tools/BellDefect/GateReduce` | `Designs/Lift/StrongKDesign/KCopies/Pairs/PairOperators` | `regionEpr_apply` |
+| `Designs/Lift/StrongKDesign/Tools/BellDefect/HellDefect` | `Designs/Lift/StrongKDesign/Tools/BellDefect/Crossing` | `bellG_gateCE_le` |
+| `Designs/Lift/StrongKDesign/Tools/BellDefect/LocalCompare` | `Designs/Lift/StrongKDesign/Constants/PairDefectBasic` | `lcC_nonneg`, `lcE_nonneg`, `blockCoef_le_lcC` |
+| `Designs/Lift/StrongKDesign/Tools/BellDefect/LocalCompare` | `Designs/Lift/StrongKDesign/KCopies/Averages/IndependentRules` | `Drel_latIndepCE_mono` |
+| `Designs/Lift/StrongKDesign/Tools/BellDefect/LocalCompare` | `Designs/Lift/StrongKDesign/KCopies/Step3RegionsToAll/IndependentConnected` | `Drel_latIndepCE_le_connOn` |
+| `Designs/Lift/StrongKDesign/Tools/BellDefect/Optimizer` | `Designs/Lift/StrongKDesign/KCopies/Averages/IndependentRules` | `posSemidef_smul_latIndepCE_sub'` |
+| `Designs/Lift/StrongKDesign/Tools/BellDefect/Optimizer` | `Designs/Lift/StrongKDesign/RandomEdge/Window/Bell` | `bellU_pos` |
+| `Designs/Lift/StrongKDesign/Tools/BellDefect/SeedBoundary` | `Designs/Lift/StrongKDesign/Constants/PairDefectBasic` | `seedC1`, `seedC2`, `seedC1_nonneg`, `seedC2_nonneg` |
+| `Designs/Lift/StrongKDesign/Tools/BellDefect/SingleDecay` | `Designs/Lift/StrongKDesign/Constants/PairDefectBasic` | `sdR`, `sdB0`, `sdCS`, `sdB`, `one_le_sdR`, `sdB0_nonneg`, `sdCS_nonneg`, `sdB_nonneg` |
+| `Designs/Lift/StrongKDesign/Tools/BellDefect/SingleStatic` | `Designs/Lift/StrongKDesign/Constants/PairDefectBasic` | `lem7C`, `bellK0_nonneg`, `lem7C_mono`, `lem7C_nonneg`, `lcE_mono`, `lcF_nonneg` |
+| `Designs/Lift/StrongKDesign/Tools/BellDefect/SingleStatic` | `Designs/Lift/StrongKDesign/Tools/BellDefect/DefectStep` | `sum_bellH_le_bellHq`, `Drel_latIndepCE_le_good` |
+| `Designs/Lift/StrongKDesign/Tools/BellDefect/SingleStatic` | `Designs/Lift/StrongKDesign/Tools/BellDefect/LocalCompare` | `sum_edgeFinset_edgeDE`, `sum_edgeDF_le_blocks` |
+| `Designs/Lift/StrongKDesign/Tools/BellDefect/SweepDecay` | `Designs/Lift/StrongKDesign/KCopies/Step1EntropyGrows/GateSequence` | `winState` |
+| `Designs/Lift/StrongKDesign/Tools/BellDefect/SweepWindow` | `Designs/Lift/StrongKDesign/KCopies/Step7CloseRecursion/EdgeTerms` | `swK`, `swK_nonneg`, `edgeDF_prefix_le` |
+| `Designs/Lift/StrongKDesign/Witness/IndepPath` | `Designs/Lift/StrongKDesign/KCopies/Averages/IndependentRules` | `latConjCE_latConjCE_of_subset`, `latFwdCE_latFwdCE_of_subset` |
+| `Designs/Lift/StrongKDesign/Witness/IndepPath` | `Designs/Lift/StrongKDesign/Middle/RegionIndep` | `Drel_latFwdCE_eq`, `Drel_latConjCE_eq` |
+| `Designs/Lift/StrongKDesign/Witness/K1` | `Designs/Lift/StrongKDesign/KCopies/Averages/IndependentRules` | `posSemidef_smul_latIndepCE_sub` |
+| `Designs/Lift/StrongKDesign/Witness/PairWeight` | `Designs/Lift/StrongKDesign/KCopies/Pairs/PairSupport` | `latPair_empty` |
+| `Designs/Lift/StrongKDesign/Witness/PairWeight` | `Designs/Lift/StrongKDesign/Mono` | `parErrLe_mono` |
+| `Designs/Lift/StrongKDesign/Witness/Support` | `Designs/Lift/StrongKDesign/KCopies/Pairs/PairSupport` | `latQ`, `latQ_eq_locOp`, `actsOn_latQ`, `PairOn`, the instance of decidability of `PairOn`, `PairOn.mono`, `PairOn.of_agreeOnP`, `pairOn_union`, `pairOn_glueP_iff`, `locOp_pairOp_apply`, `latPair_eq_locOp`, `actsOn_latPair`, `latPair_apply_pairOn`, `latPair_mul_of_disjoint` |

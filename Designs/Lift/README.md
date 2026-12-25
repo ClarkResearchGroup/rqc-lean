@@ -64,6 +64,11 @@ lower bound on the gap (`Middle/PathGap`). The final theorems insert `Î” = (q âˆ
 | Random edges of any connected graph with minimum cut `c` (theorems with suffix `ConstCasc`) | `RandomEdge/MatchedLog/`, `Tools/SetChain/`, `Tools/BellDefect/`, `RandomEdge/{SingleStatement, CutStatement, TreePacking}` | `O((E/c) log n)` gates, plus a constant times the 2-design count |
 | Random edges of any connected graph (`randomEdgeMatchedLogLog`) | `RandomEdge/LogLog/`, `Tools/ScaleChain/`, `Tools/SetChain/SignChain` | `O(1 + log(1 + log n))` times the 2-design count |
 
+Parts that several of these proofs share have their own folders: `Constants/` (constants and their polynomial bounds), `Criteria/` (the
+per-window bounds as definitions, and the accuracy asked of the 2-design), `Graphs/` and `CutBounds/` (minimum cuts), and `KCopies/`
+(entropy bounds for the twirls on `k` copies, by step of the proof). `RandomEdges/Step7SetProcess/` holds the one-gate inequality for
+random edges.
+
 Designed schedules (`Chosen/`) are counted in layers, not in repetitions; see the section on cost `k log(2k)`.
 
 **General windows.** In `windowsKDesign` the windows may be sweeps of different graphs, with arbitrary gates between them. Its middle
