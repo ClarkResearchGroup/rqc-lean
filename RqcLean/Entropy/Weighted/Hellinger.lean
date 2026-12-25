@@ -1,11 +1,12 @@
 import RqcLean.Entropy.Weighted.Divergence
 import RqcLean.Matrix.Factorization
+import RqcLean.Matrix.SquareRoot
 
 /-!
 # A weighted squared Hellinger distance with a weight commuting with the second argument
 
-For `W ⪰ 0` and matrices `x, y` put `U_W(x, y) = re tr(W (√x − √y)²)` (`whell`), where `√X = cfc Real.sqrt X`
-(`msqrt`; for `X ⪰ 0` the positive square root). This is the square-root analogue of the weighted divergence of
+For `W ⪰ 0` and matrices `x, y` put `U_W(x, y) = re tr(W (√x − √y)²)` (`whell`), where `√X = msqrt X`
+(`RqcLean/Matrix/SquareRoot.lean`). This is the square-root analogue of the weighted divergence of
 `RqcLean/Entropy/Weighted/Divergence.lean`.
 
 Write `W = K K` with `K = √W` (Hermitian, commuting with `y`), diagonalize `x = Σ a_i |i⟩⟨i|`,
@@ -130,24 +131,12 @@ theorem integral_hellKer {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
   have h := integral_hellKer_sq (Real.sqrt_pos.2 ha) (Real.sqrt_pos.2 hb)
   rwa [Real.sq_sqrt ha.le, Real.sq_sqrt hb.le] at h
 
-/-! ## The matrix square root and the double eigenbasis expansion -/
+/-! ## The double eigenbasis expansion -/
 
 section Spectral
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 local notation "Mat" => Matrix ι ι ℂ
-
-/-- The matrix square root `√X = cfc Real.sqrt X` (the positive square root for `X ⪰ 0`). -/
-def msqrt (X : Mat) : Mat := cfc Real.sqrt X
-
-theorem msqrt_conjTranspose (X : Mat) : (msqrt X)ᴴ = msqrt X :=
-  (cfc_predicate Real.sqrt X : IsSelfAdjoint (cfc Real.sqrt X)).star_eq
-
-theorem msqrt_eq_eig {X : Mat} (hX : X.IsHermitian) :
-    msqrt X = (hX.eigenvectorUnitary : Mat) *
-      diagonal (fun i => ((Real.sqrt (hX.eigenvalues i) : ℝ) : ℂ)) * (hX.eigenvectorUnitary : Mat)ᴴ := by
-  rw [msqrt, hX.cfc_eq, IsHermitian.cfc, Unitary.conjStarAlgAut_apply]
-  rfl
 
 theorem conjDiag_mul_conjDiag_real {x : Mat} (hx : x.IsHermitian) (α β : ι → ℝ) :
     (hx.eigenvectorUnitary : Mat) * diagonal (fun i => ((α i : ℝ) : ℂ)) * (hx.eigenvectorUnitary : Mat)ᴴ *

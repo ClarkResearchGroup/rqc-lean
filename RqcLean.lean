@@ -70,6 +70,7 @@ import RqcLean.Entropy.Sector.CentralDefect
 import RqcLean.Entropy.Sector.MixedTwirl
 import RqcLean.Entropy.Sector.PositiveLift
 import RqcLean.Entropy.Tangent
+import RqcLean.Entropy.TraceJensen
 import RqcLean.Entropy.Weighted.Divergence
 import RqcLean.Entropy.Weighted.Hellinger
 import RqcLean.Entropy.Weighted.Klein
@@ -167,6 +168,7 @@ import RqcLean.Matrix.QuadFormCert
 import RqcLean.Matrix.SpecSum
 import RqcLean.Matrix.SpecSumDeriv
 import RqcLean.Matrix.SpinTriangle
+import RqcLean.Matrix.SquareRoot
 import RqcLean.Matrix.TracePower
 import RqcLean.Matrix.TwoProjections
 import RqcLean.Matrix.UnitaryInvariant

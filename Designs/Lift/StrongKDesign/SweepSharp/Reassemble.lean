@@ -54,21 +54,6 @@ theorem continuousOn_msqrt_stateSet : ContinuousOn (Rqc.msqrt (ι := ι)) (Rqc.s
     CFC.continuousOn_sqrt.mono fun X hX => Matrix.nonneg_iff_posSemidef.2 hX.1
   exact h.congr fun X hX => Rqc.msqrt_eq_cfc_sqrt hX.1
 
-open scoped MatrixOrder Matrix.Norms.L2Operator in
-/-- A positive semidefinite square root is the square root. -/
-theorem msqrt_eq_of_sq {X Y : Matrix ι ι ℂ} (hY : Y.PosSemidef) (h : Y * Y = X) : Rqc.msqrt X = Y := by
-  have hX : X.PosSemidef := by
-    have := posSemidef_conjTranspose_mul_self Y
-    rwa [hY.isHermitian.eq, h] at this
-  rw [Rqc.msqrt_eq_cfc_sqrt hX]
-  exact CFC.sqrt_unique h (Matrix.nonneg_iff_posSemidef.2 hY)
-
-theorem msqrt_smul_nonneg {X : Matrix ι ι ℂ} (hX : X.PosSemidef) {w : ℝ} (hw : 0 ≤ w) :
-    Rqc.msqrt (w • X) = Real.sqrt w • Rqc.msqrt X := by
-  have hs : (Rqc.msqrt X).PosSemidef := Rqc.msqrt_posSemidef hX
-  refine msqrt_eq_of_sq (hs.smul (Real.sqrt_nonneg _)) ?_
-  rw [Matrix.smul_mul, Matrix.mul_smul, smul_smul, Real.mul_self_sqrt hw, Rqc.msqrt_mul_msqrt_of_posSemidef hX]
-
 /-- `tr (√x − √(Ex))² ≤ D(x‖Ex)` for every state `x`. -/
 theorem hell_le_Drel {E : Matrix ι ι ℂ →ₗ[ℂ] Matrix ι ι ℂ} (hE : Rqc.IsCondExp E) {x : Matrix ι ι ℂ}
     (hx : x ∈ Rqc.stateSet ι) :
