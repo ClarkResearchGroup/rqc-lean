@@ -2,6 +2,7 @@ import RqcLean.Entropy.Factorization.BlockFactor
 import StrongKDesign.BlockMiddle.TreeGap
 import StrongKDesign.RandomEdge.GraphPacking
 import StrongKDesign.Tools.BellDefect.DefectStep
+import RqcLean.Matrix.HSNorm
 
 /-!
 # The Hilbert–Schmidt gap of random edges of a connected graph, and the relaxation of bounded-index states
@@ -58,27 +59,6 @@ theorem mlGap_le_one (hq : 2 ≤ q) (hk : 1 ≤ k) (hΔ : 0 < Δ) (hgap : PathGa
     exact h1.trans h2
   have h := mul_le_mul hΔ1 hσ (rcSigma_pos c).le one_pos.le
   rw [mlGap, div_le_one (by positivity)]
-  linarith
-
-/-- Convexity of the squared Hilbert–Schmidt norm: `‖Σ w_i X_i‖² ≤ Σ w_i ‖X_i‖²` for a probability vector `w`. -/
-theorem hsN_sum_smul_le {ι κ : Type*} [Fintype ι] [Fintype κ] {w : κ → ℝ} (hw0 : ∀ i, 0 ≤ w i)
-    (hw1 : ∑ i, w i = 1) (X : κ → Matrix ι ι ℂ) :
-    hsN (∑ i, ((w i : ℝ) : ℂ) • X i) ≤ ∑ i, w i * hsN (X i) := by
-  set Y := ∑ i, ((w i : ℝ) : ℂ) • X i with hY
-  have h2 : ∀ i, (Yᴴ * X i).trace.re ≤ (hsN Y + hsN (X i)) / 2 := fun i => by
-    have h := hsN_nonneg (Y + -X i)
-    rw [hsN_add, hsN_neg, Matrix.mul_neg, trace_neg, Complex.neg_re] at h
-    linarith
-  have h1 : hsN Y = ∑ i, w i * (Yᴴ * X i).trace.re := by
-    conv_lhs => rw [hsN]
-    nth_rewrite 2 [hY]
-    simp only [Matrix.mul_sum, Matrix.mul_smul, trace_sum, trace_smul, Complex.re_sum, smul_eq_mul,
-      Complex.re_ofReal_mul]
-  have h3 : hsN Y ≤ ∑ i, w i * ((hsN Y + hsN (X i)) / 2) :=
-    h1.le.trans (Finset.sum_le_sum fun i _ => mul_le_mul_of_nonneg_left (h2 i) (hw0 i))
-  have h4 : ∑ i, w i * ((hsN Y + hsN (X i)) / 2) = hsN Y / 2 + (∑ i, w i * hsN (X i)) / 2 := by
-    calc _ = ∑ i, (w i * (hsN Y / 2) + w i * hsN (X i) / 2) := Finset.sum_congr rfl fun i _ => by ring
-      _ = _ := by rw [Finset.sum_add_distrib, ← Finset.sum_mul, hw1, one_mul, Finset.sum_div]
   linarith
 
 section Gap

@@ -1,5 +1,6 @@
 import StrongKDesign.Tools.BellDefect.Optimizer
 import StrongKDesign.Tools.BellDefect.HellDefect
+import RqcLean.Matrix.OperatorJensen
 
 /-!
 # Convexity of the Bell-weighted defects over finite weighted sums
@@ -9,12 +10,11 @@ Sector `(r + 1, r' + 1)`, a set `A`, `h_A = bellH α R A`, `g_A = bellG α A`. F
 
 ## Main results
 
-* `posDef_sum_smul_one`: `Σ c_i ρ_i ≻ 0`;
 * `bellH_sum_smul_le`: `h_A(Σ c_i ρ_i) ≤ Σ c_i h_A(ρ_i)` (`1 ≤ q`, `0 ≤ R`);
 * `bellG_sum_smul_le`: `g_A(Σ c_i ρ_i) ≤ Σ c_i g_A(ρ_i)` (`1 ≤ q`);
 * `bellHG_sum_smul_le`: the same for `𝔥_A = h_A + b g_A` (`bellHG`) with `b ≥ 0`.
 
-The proof for `h_A` tests the infimum with `Σ c_i ω_i`, `ω_i = bellOm α R A ρ_i` the optimizer of `h_A(ρ_i)`
+`Σ c_i ρ_i ≻ 0` is `posDef_sum_smul_one` (`RqcLean/Matrix/OperatorJensen.lean`). The proof for `h_A` tests the infimum with `Σ c_i ω_i`, `ω_i = bellOm α R A ρ_i` the optimizer of `h_A(ρ_i)`
 (`bellH_eq_bellV_bellOm`), and uses joint convexity of the weighted divergence (`wdiv_sum_smul_le`). The proof
 for `g_A` uses linearity of `F_A` and joint convexity of the weighted Hellinger distance (`whell_sum_smul_le`).
 -/
@@ -28,22 +28,6 @@ namespace StrongKDesign
 
 open StrongDesign Rqc.Weingarten
 open Rqc hiding Reg UG embedGate
-
-/-- A finite convex combination of positive definite matrices (zero weights allowed) is positive definite. -/
-theorem posDef_sum_smul_one {ι : Type*} [Fintype ι] {κ : Type*} (s : Finset κ) (c : κ → ℝ)
-    (xs : κ → Matrix ι ι ℂ) (hc : ∀ i ∈ s, 0 ≤ c i) (hc1 : ∑ i ∈ s, c i = 1)
-    (hx : ∀ i ∈ s, (xs i).PosDef) : (∑ i ∈ s, c i • xs i).PosDef := by
-  classical
-  obtain ⟨i0, hi0, hci0⟩ : ∃ i ∈ s, c i ≠ 0 := by
-    by_contra h
-    push Not at h
-    rw [Finset.sum_eq_zero h] at hc1
-    exact zero_ne_one hc1
-  have hpos : 0 < c i0 := lt_of_le_of_ne (hc i0 hi0) (Ne.symm hci0)
-  rw [← Finset.add_sum_erase s _ hi0]
-  exact ((hx i0 hi0).smul hpos).add_posSemidef
-    (posSemidef_sum_smul _ _ _ (fun i hi => hc i (Finset.mem_of_mem_erase hi))
-      (fun i hi => (hx i (Finset.mem_of_mem_erase hi)).posSemidef))
 
 section Convex
 

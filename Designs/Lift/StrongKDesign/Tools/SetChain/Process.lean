@@ -1,10 +1,11 @@
 import StrongKDesign.Tools.SetChain.OneStep
+import RqcLean.Graph.EdgeBoundary
 
 /-!
 # The set process and its one-step operator
 
 Section 5.1 of `Notes/13_12_single_log_middle_any_graph.tex`. A state is a triple `(A, Γ, m)`: a set of sites, the
-set of edges kept so far and the largest size the set has had. It is active if `1 ≤ |A| < L`. One step at an
+set of edges kept so far and the largest size the set has had. It is active if `1 ≤ |A| < L` (`ind`). One step at an
 active state picks a crossing edge `p = (x, y) ∈ ∂A`, keeps the edge `xy`, and moves to `minus s p = (A − x, Γ', m)`
 or `plus s p = (A + y, Γ', max m (|A| + 1))`; terms at inactive states count as `0`. The operator is
 
@@ -12,7 +13,7 @@ or `plus s p = (A + y, Γ', max m (|A| + 1))`; terms at inactive states count as
 
 ## Main results
 
-* `State`, `ind`, `minus`, `plus`, `Q` (a linear map), `Inv` (the invariant: `Good Γ A`, `|A| ≤ m < L`).
+* `State`, `minus`, `plus`, `Q` (a linear map), `Inv` (the invariant: `Good Γ A`, `|A| ≤ m < L`).
 * `Q_le_Qe`: comparison of `Q φ` with `Qe g` of `Notes` Lemma 5 when `φ ≤ c · g` at the state and its successors.
 * `Q_mono`, `Q_nonneg`: monotonicity at a state, using only the active successors.
 * `Q_one_le`: `Q 1 ≤ 1 − (1 − λ)|∂A|/E`.
@@ -29,10 +30,6 @@ variable {V : Type*} [Fintype V] [DecidableEq V] (G : SimpleGraph V) [DecidableR
 
 /-- A state `(A, Γ, m)`. -/
 abbrev State (V : Type*) := Finset V × Finset (Sym2 V) × ℕ
-
-omit [Fintype V] [DecidableEq V] in
-/-- `𝟙[1 ≤ |A| < L]`. -/
-def ind (L : ℕ) (A : Finset V) : ℝ := if 1 ≤ A.card ∧ A.card < L then 1 else 0
 
 /-- Remove the inside endpoint and keep the edge. -/
 def minus (s : State V) (p : V × V) : State V := (s.1.erase p.1, insert s(p.1, p.2) s.2.1, s.2.2)

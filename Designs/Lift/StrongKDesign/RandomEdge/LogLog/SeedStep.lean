@@ -30,7 +30,7 @@ theorem ml_qblk_of_decay (hq : 2 ≤ q) (hn : 2 ≤ n) (hconn : G.Connected) {δ
     (hflat : ∀ σ : Matrix (PReg n q (r + 1) (r' + 1) × α) (PReg n q (r + 1) (r' + 1) × α) ℂ,
       σ ∈ Rqc.stateSet (PReg n q (r + 1) (r' + 1) × α) → PatClose q η σ →
       ∃ σ' : Matrix (PReg n q (r + 1) (r' + 1) × α) (PReg n q (r + 1) (r' + 1) × α) ℂ,
-        σ'.PosDef ∧ σ'.trace.re = 1 ∧ EffClose δ σ σ' ∧
+        σ'.PosDef ∧ σ'.trace.re = 1 ∧ EffClose σ σ' δ ∧
         ∀ (A : Finset (Fin n)) (i : Fin (r + 1)) (j : Fin (r' + 1)),
           (latPair α A i j * σ').trace.re ≤ C₀ * κ ^ A.card)
     {T₁ N : ℕ} (hS : ParErrLe (iidLawW n q (reW G) T₁) 1 1 η)

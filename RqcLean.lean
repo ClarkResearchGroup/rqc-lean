@@ -24,6 +24,7 @@ import RqcLean.Channel.Choi
 import RqcLean.Channel.CondExp
 import RqcLean.Channel.Dilation
 import RqcLean.Channel.EffectChain
+import RqcLean.Channel.EffectDistance
 import RqcLean.Channel.HSToRelativeError
 import RqcLean.Channel.HSToTotalVariation
 import RqcLean.Channel.HaarStep
@@ -71,9 +72,12 @@ import RqcLean.Entropy.Sector.MixedTwirl
 import RqcLean.Entropy.Sector.PositiveLift
 import RqcLean.Entropy.Tangent
 import RqcLean.Entropy.TraceJensen
+import RqcLean.Entropy.Weighted.Bounds
 import RqcLean.Entropy.Weighted.Divergence
 import RqcLean.Entropy.Weighted.Hellinger
+import RqcLean.Entropy.Weighted.HellingerDrel
 import RqcLean.Entropy.Weighted.Klein
+import RqcLean.Entropy.Weighted.Twirl
 import RqcLean.Graph.EdgeBoundary
 import RqcLean.Graph.TreeBlockCover
 import RqcLean.Graph.TreeListing
@@ -88,6 +92,7 @@ import RqcLean.Haar.MatrixIntegral
 import RqcLean.Haar.Mixed.Commutant
 import RqcLean.Haar.Mixed.IndependentTwirl
 import RqcLean.Haar.Mixed.Pairing
+import RqcLean.Haar.Mixed.SymmetrizedSlot
 import RqcLean.Haar.Mixed.Twirl11
 import RqcLean.Haar.Mixed.Twirl11Operator
 import RqcLean.Haar.PauliTwirl
@@ -136,6 +141,7 @@ import RqcLean.Matrix.Adjoint
 import RqcLean.Matrix.AffSq
 import RqcLean.Matrix.Basic
 import RqcLean.Matrix.Bicommutant
+import RqcLean.Matrix.BlockDiagonal
 import RqcLean.Matrix.Cholesky
 import RqcLean.Matrix.CommutingFamilies
 import RqcLean.Matrix.EntropyGrad

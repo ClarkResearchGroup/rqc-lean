@@ -2,6 +2,7 @@ import RqcLean.Channel.PolarIsometry
 import RqcLean.Entropy.DPI
 import RqcLean.Matrix.HSNorm
 import RqcLean.Entropy.JensenShannon.Hellinger
+import Mathlib.Data.Matrix.Block
 
 /-!
 # Reassembly of a state from its diagonal blocks
@@ -577,5 +578,36 @@ theorem tv_reassemble {κ Ω : Type*} [Fintype κ] [DecidableEq κ] [Fintype Ω]
         rw [Finset.sum_add_distrib]; exact add_le_add part1 part2
 
 end Rqc
+
+/-! ## The pinching of a direct sum -/
+
+namespace StrongKDesign
+
+variable {κ : Type*} [Fintype κ] [DecidableEq κ] {K : κ → Type*} [∀ x, Fintype (K x)] [∀ x, DecidableEq (K x)]
+
+/-- On a direct sum, the pinching onto the summands keeps the diagonal blocks. -/
+theorem blockPinch_eq_blockDiagonal' (X : Matrix (Σ y, K y) (Σ y, K y) ℂ) :
+    Rqc.blockPinch Sigma.fst X = blockDiagonal' fun x => X.submatrix (Sigma.mk x) (Sigma.mk x) := by
+  ext ⟨y, i⟩ ⟨z, j⟩
+  have h : ∀ k, (Rqc.blockP (Sigma.fst : (Σ y, K y) → κ) k * X * Rqc.blockP (Sigma.fst : (Σ y, K y) → κ) k) ⟨y, i⟩ ⟨z, j⟩ =
+      (if y = k then 1 else 0) * X ⟨y, i⟩ ⟨z, j⟩ * (if z = k then 1 else 0) := fun k => by
+    rw [Rqc.blockP, mul_diagonal, diagonal_mul]
+  rw [Rqc.blockPinch, Matrix.sum_apply]
+  simp only [h]
+  by_cases hyz : y = z
+  · subst hyz
+    rw [blockDiagonal'_apply_eq, Finset.sum_eq_single y]
+    · simp
+    · intro k _ hk
+      simp [Ne.symm hk]
+    · simp
+  · rw [blockDiagonal'_apply_ne _ _ _ hyz, Finset.sum_eq_zero]
+    intro k _
+    by_cases h1 : y = k
+    · have h2 : z ≠ k := fun h2 => hyz (h1.trans h2.symm)
+      simp [h2]
+    · simp [h1]
+
+end StrongKDesign
 
 end

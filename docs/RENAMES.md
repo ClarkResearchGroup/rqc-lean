@@ -1390,3 +1390,42 @@ Whole files that mention no circuit moved from `Designs/Lift/StrongKDesign/` to 
 | `Rqc.msqrt_mul_self` | removed, use `Rqc.msqrt_mul_msqrt_of_posSemidef` (same statement) |
 | `Rqc.posDef_map_of_posDef` | removed, use `Rqc.posDef_map_of_unital` (same statement) |
 | `Rqc.re_trace_conjTranspose_mul_eq` | removed, use `StrongKDesign.re_trace_conjTranspose_mul_eq_sum`, now stated for rectangular matrices |
+
+## General lemmas split off files of `StrongKDesign` (25 Dec 2026)
+
+The parts of `Designs/Lift/StrongKDesign/` that mention no circuit moved to `RqcLean/`; the rest of each file stays where it was. Full
+names are unchanged; names without a namespace below are in `StrongKDesign`, and a prefix `Rqc.` holds for its whole row. The matrix
+square root has its own file, and the trace Jensen inequality is in `Entropy/`.
+
+| from | to | declarations |
+|---|---|---|
+| `RqcLean/Entropy/Weighted/Hellinger` | `RqcLean/Matrix/SquareRoot` | `Rqc.msqrt`, `msqrt_conjTranspose`, `msqrt_eq_eig` |
+| `RqcLean/Matrix/OperatorJensen` | `RqcLean/Matrix/SquareRoot` | `Rqc.commute_msqrt`, `msqrt_eq_isHermitian_cfc`, `msqrt_eq_cfc_sqrt`, `msqrt_mul_msqrt_of_posSemidef`, `msqrt_posSemidef` |
+| `RqcLean/Matrix/OperatorJensen` | `RqcLean/Entropy/TraceJensen` | `Rqc.commute_mlog`, `conjDiag_eq_sum_eigProj`, `mul_mlog_eq_sum_eigProj`, `re_trace_mul_mlog_map_le` |
+| `Designs/Lift/StrongKDesign/SweepSharp/Reassemble` | `RqcLean/Matrix/SquareRoot` | `msqrt_eq_of_sq`, `msqrt_smul_nonneg` |
+| `Designs/Lift/StrongKDesign/SweepSharp/Reassemble` | `RqcLean/Matrix/BlockDiagonal` | `blockIncl`, `mul_blockIncl`, `blockDiagonal'_mul_blockIncl`, `blockDiagonal'_eq_sum_incl`, `posSemidef_blockDiag`, `msqrt_blockDiagonal'`, `sigmaRep`, `coe_sigmaRep`, `blockDiagonal'_mul_apply` |
+| `Designs/Lift/StrongKDesign/SweepSharp/Reassemble` | `RqcLean/Entropy/Pinching/Reassembly` | `blockPinch_eq_blockDiagonal'` |
+| `Designs/Lift/StrongKDesign/SweepSharp/Reassemble` | `RqcLean/Entropy/Weighted/HellingerDrel` | `continuousOn_msqrt_stateSet`, `hell_le_Drel`, `hell_le_Drel_of_posSemidef` |
+| `Designs/Lift/StrongKDesign/SweepSharp/Reassemble` | `RqcLean/Channel/EffectDistance` | `abs_effect_le_of_povm` |
+| `Designs/Lift/StrongKDesign/SweepSharp/SeedSumFilter` | `RqcLean/Channel/EffectDistance` | `effClose_map`, `sum_abs_povm_le_of_effClose` |
+| `Designs/Lift/StrongKDesign/BlockMiddle/Defs` | `RqcLean/Channel/EffectDistance` | `TvLe` |
+| `Designs/Lift/StrongKDesign/BlockMiddle/Tv` | `RqcLean/Channel/EffectDistance` | `DiffLe`, `tvLe_iff_diffLe`, `DiffLe.mono`, `DiffLe.add`, `diffLe_zero`, `TvLe.mono`, `TvLe.trans`, `tvLe_self` |
+| `Designs/Lift/StrongKDesign/Chosen/MixedBlocks` | `RqcLean/Channel/EffectDistance` | `Chosen.effClose_trans`, `Chosen.effClose_refl`, `Chosen.effClose_symm`, `Chosen.effClose_mono` |
+| `Designs/Lift/StrongKDesign/Tools/BellDefect/Boundary` | `RqcLean/Entropy/Weighted/Bounds` | `Rqc.relEntFn_le_log_add`, `inv_eq_conjDiag`, `commute_inv_of_commute`, `re_trace_mul_drelDens_le`, `re_trace_mul_inv_mul_le`, `re_trace_sandwich_le` |
+| `Designs/Lift/StrongKDesign/Tools/BellDefect/Optimizer` | `RqcLean/Entropy/Weighted/Bounds` | `Rqc.IsCondExp.map_mul_comm`, `Rqc.whell_eq` |
+| `Designs/Lift/StrongKDesign/Tools/BellDefect/CrossTransfer` | `RqcLean/Entropy/Weighted/Twirl` | the part in namespace `Rqc`: `wdLag_conj_gen` to `whell_groupTwirl_left_le` |
+| `Designs/Lift/StrongKDesign/Tools/BellDefect/HellDefect` | `RqcLean/Entropy/Weighted/Hellinger` | `Rqc.hellFn_le_relEntFn`, `re_trace_mul_sq_nonneg`, `whell_triangle`, `whell_le_wdiv`, `whell_one_le_drelU` |
+| `Designs/Lift/StrongKDesign/Tools/BellDefect/CrossEstimate` | `RqcLean/Entropy/Weighted/Hellinger` | `whell_swap` |
+| `Designs/Lift/StrongKDesign/Tools/BellDefect/Commute` | `RqcLean/Haar/Mixed/SymmetrizedSlot` | `symSlot` to `commute_pairSum_of_indepCE` |
+| `Designs/Lift/StrongKDesign/Tools/BellDefect/DefectConvex` | `RqcLean/Matrix/OperatorJensen` | `posDef_sum_smul_one` |
+| `Designs/Lift/StrongKDesign/RandomEdge/MatchedLog/HsGap` | `RqcLean/Matrix/HSNorm` | `hsN_sum_smul_le` |
+| `Designs/Lift/StrongKDesign/Mono` | `RqcLean/Matrix/KronPi` | `kron_one_mul` |
+| `Designs/Lift/StrongKDesign/Tools/BellDefect/SingleStatic` | `RqcLean/Analysis/Sums` | `sum_comp_le_of_injective` |
+| `Designs/Lift/StrongKDesign/Tools/SetChain/CloseRec` | `RqcLean/Analysis/Sums` | `sum_by_parts` |
+| `Designs/Lift/StrongKDesign/Tools/SetChain/OneStep` | `RqcLean/Graph/EdgeBoundary` | `SetChain.Qe` |
+| `Designs/Lift/StrongKDesign/Tools/SetChain/Process` | `RqcLean/Graph/EdgeBoundary` | `SetChain.ind` |
+
+| declaration | change |
+|---|---|
+| `StrongKDesign.SweepColour.EffClose` | now `StrongKDesign.EffClose` in `RqcLean/Channel/EffectDistance`, same arguments `EffClose ρ σ β` |
+| `StrongKDesign.EffClose δ σ σ'` (`RandomEdge/MatchedLog/Filter`) | the same definition as the previous row; written `EffClose σ σ' δ` |

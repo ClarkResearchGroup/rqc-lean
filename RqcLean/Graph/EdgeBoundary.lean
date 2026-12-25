@@ -15,6 +15,8 @@ For a finite simple graph `G` and a set of vertices `A`,
 * `sum_sum_nbr`: `∑ₓ ∑_{y ∼ x} f y = ∑_y deg y · f y`.
 * `sum_nbr_sub_eq_bd`: `∑_{x ∈ A} ∑_{y ∼ x} (r y − r x) = ∑_{(x, y) ∈ ∂A} (r y − r x)` (the pairs inside `A`
   cancel).
+* `Qe`: the averaged step `A ↦ A − x` or `A ↦ A + y` along a random crossing edge `(x, y)`, on functions of sets;
+  `ind L`: the indicator of `1 ≤ |A| < L`.
 -/
 
 noncomputable section
@@ -134,5 +136,15 @@ theorem sum_nbr_sub_eq_bd (A : Finset V) (r : V → ℝ) :
     intro x _
     rw [sum_add_sum_compl, nbr, sum_filter]
   rw [sum_congr rfl h, sum_add_distrib, sum_in_antisymm, zero_add]
+
+/-! ## Functions of sets -/
+
+/-- The averaged one-step operator on functions of sets. -/
+def Qe (lam E : ℝ) (g : Finset V → ℝ) (A : Finset V) : ℝ :=
+  (1 - (bd G A).card / E) * g A + lam / (2 * E) * ∑ p ∈ bd G A, (g (A.erase p.1) + g (insert p.2 A))
+
+omit [Fintype V] [DecidableEq V] in
+/-- `𝟙[1 ≤ |A| < L]`. -/
+def ind (L : ℕ) (A : Finset V) : ℝ := if 1 ≤ A.card ∧ A.card < L then 1 else 0
 
 end StrongKDesign.SetChain

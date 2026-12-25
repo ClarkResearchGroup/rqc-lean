@@ -1,10 +1,12 @@
 import Mathlib.Analysis.Complex.Basic
 import Mathlib.Data.Matrix.Mul
+import Mathlib.LinearAlgebra.Matrix.Kronecker
 
 /-!
 # Kronecker products over a family of slots
 
 `kronPi W = ⊗_j W_j` for a family `W : κ → Matrix ι ι ℂ`, as a matrix on `κ → ι`; it is multiplicative (`kronPi_mul`).
+For two factors, `StrongKDesign.kron_one_mul`: `(A B) ⊗ 1 = (A ⊗ 1)(B ⊗ 1)`.
 -/
 
 open Matrix
@@ -27,3 +29,14 @@ theorem kronPi_mul [Fintype ι] [DecidableEq κ] (A B : κ → Matrix ι ι ℂ)
   exact (Fintype.prod_sum fun j (c : ι) => A j (x j) c * B j c (y j)).symm
 
 end Rqc
+
+namespace StrongKDesign
+
+open scoped Kronecker
+
+/-- `(A B) ⊗ 1 = (A ⊗ 1)(B ⊗ 1)`. -/
+theorem kron_one_mul {ι α : Type*} [Fintype ι] [Fintype α] [DecidableEq α] (A B : Matrix ι ι ℂ) :
+    (A * B) ⊗ₖ (1 : Matrix α α ℂ) = (A ⊗ₖ (1 : Matrix α α ℂ)) * (B ⊗ₖ (1 : Matrix α α ℂ)) := by
+  rw [← mul_kronecker_mul, Matrix.one_mul]
+
+end StrongKDesign

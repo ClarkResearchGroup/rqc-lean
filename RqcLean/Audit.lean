@@ -993,6 +993,8 @@ import RqcLean
 #print axioms StrongKDesign.isCondExp_indepCE
 #print axioms StrongKDesign.indepCE_pairOp_kron_one
 #print axioms StrongKDesign.posSemidef_smul_indepCE_sub
+-- Haar/Mixed/SymmetrizedSlot.lean
+#print axioms StrongKDesign.commute_pairSum_of_indepCE
 -- Entropy/Sector/MixedTwirl.lean
 #print axioms StrongKDesign.exists_indepCE_compress
 #print axioms StrongKDesign.sectorDefectData_mixedCE
@@ -1006,29 +1008,47 @@ import RqcLean
 #print axioms Rqc.drelU_le_six_qjs_add_log_mul_hell_of_one_le
 #print axioms StrongKDesign.Drel_lazy_pow_le
 #print axioms StrongKDesign.Drel_le_sum_qjs
--- Entropy/Weighted/{Divergence, Hellinger}.lean (weighted divergences: joint convexity, contraction under twirls)
+-- Entropy/TraceJensen.lean
+#print axioms Rqc.re_trace_mul_mlog_map_le
+-- Entropy/Weighted/{Divergence, Hellinger, Twirl, Bounds, HellingerDrel}.lean (weighted divergences: joint convexity,
+-- contraction under twirls, twirl of the first argument, bounds by traces, Hellinger distance against relative entropy)
 #print axioms Rqc.wdiv_nonneg
 #print axioms Rqc.wdiv_sum_smul_le
 #print axioms Rqc.wdiv_groupTwirl_le
 #print axioms Rqc.whell_sum_smul_le
 #print axioms Rqc.whell_groupTwirl_le
+#print axioms Rqc.whell_triangle
+#print axioms Rqc.whell_le_wdiv
+#print axioms Rqc.wdiv_groupTwirl_left_le
+#print axioms Rqc.whell_groupTwirl_left_le
+#print axioms Rqc.re_trace_mul_drelDens_le
+#print axioms StrongKDesign.hell_le_Drel_of_posSemidef
 -- Entropy/Pinching/{PatternDamage, Reassembly}.lean
 #print axioms StrongKDesign.hsNorm_regProd_mul_patOp_le
 #print axioms Rqc.tv_reassemble
+#print axioms StrongKDesign.blockPinch_eq_blockDiagonal'
 -- Haar/Mixed/Twirl11Operator.lean
 #print axioms StrongKDesign.mint_conj_submatrix_kron_one
 #print axioms StrongKDesign.mixTwirl11_eq
--- Matrix/{HSNorm, OperatorJensen, ProjectionAtoms}.lean
+-- Matrix/{HSNorm, SquareRoot, BlockDiagonal, OperatorJensen, ProjectionAtoms}.lean
 #print axioms StrongKDesign.hsN_pythagoras
 #print axioms StrongKDesign.hsF_le_of_comp
 #print axioms StrongKDesign.IntervalProj.norm_trace_sq_le
-#print axioms Rqc.re_trace_mul_mlog_map_le
+#print axioms StrongKDesign.hsN_sum_smul_le
+#print axioms Rqc.msqrt_eq_cfc_sqrt
+#print axioms StrongKDesign.msqrt_eq_of_sq
+#print axioms StrongKDesign.blockDiagonal'_eq_sum_incl
+#print axioms StrongKDesign.msqrt_blockDiagonal'
 #print axioms Rqc.posSemidef_msqrt_sub_of_sq_le
 #print axioms Rqc.posSemidef_msqrt_convex_sub
 #print axioms Rqc.posSemidef_msqrt_map_sub
+#print axioms StrongKDesign.posDef_sum_smul_one
 #print axioms StrongKDesign.SweepColour.exists_reject_proj
 #print axioms StrongKDesign.SweepColour.gentle_average
--- Channel/{CellDepolariser, HSToTotalVariation, HSToRelativeError}.lean
+-- Channel/{EffectDistance, CellDepolariser, HSToTotalVariation, HSToRelativeError}.lean
+#print axioms StrongKDesign.effClose_map
+#print axioms StrongKDesign.sum_abs_povm_le_of_effClose
+#print axioms StrongKDesign.abs_effect_le_of_povm
 #print axioms StrongKDesign.isCondExp_cellDep
 #print axioms StrongKDesign.cellDep_cellDep
 #print axioms StrongKDesign.tv_le_of_natural

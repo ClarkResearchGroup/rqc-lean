@@ -3,6 +3,9 @@ import StrongKDesign.SweepSharp.FiltrationDecomp
 import RqcLean.Entropy.Pinching.Reassembly
 import StrongKDesign.Tools.BellDefect.HellDefect
 import RqcLean.Matrix.OperatorJensen
+import RqcLean.Channel.EffectDistance
+import RqcLean.Entropy.Weighted.HellingerDrel
+import RqcLean.Matrix.BlockDiagonal
 
 /-!
 # Reassembly of a sector from its harmonic parts (PDF Lemmas 9.1 and 9.2)
@@ -23,12 +26,14 @@ Three pieces, each usable alone:
 ## Main results
 
 * **`harmonicReassembly`** : `HarmonicReassembly`, the composition for states of `K_{p,r}`;
-* `abs_effect_le_of_povm`: from POVM bounds to effects `0 ≤ M ≤ 1`;
 * **`parErrLe_cat_of_harm`**: the same as a parallel error of the circuit `S` then `T`;
 * `harmLe_of_qsecLe`, `harmLe_of_secLe`: the harmonic hypothesis from `QSecLe` (mixed sectors) and `SecLe`
   (one-sided sectors);
-* `hsContr_sweeps`: the contraction hypothesis for consecutive sweeps;
-* `hell_le_Drel`: `tr (√ρ − √(E ρ))² ≤ D(ρ‖E ρ)` for every state and conditional expectation.
+* `hsContr_sweeps`: the contraction hypothesis for consecutive sweeps.
+
+The general facts used here are in `RqcLean/Matrix/BlockDiagonal.lean` (matrices on a direct sum),
+`RqcLean/Entropy/Weighted/HellingerDrel.lean` (`tr (√ρ − √(E ρ))² ≤ D(ρ‖E ρ)`) and
+`RqcLean/Channel/EffectDistance.lean` (from POVM bounds to effects).
 -/
 
 open Matrix MeasureTheory
@@ -41,44 +46,6 @@ namespace StrongKDesign
 open StrongDesign
 
 variable {n q : ℕ}
-
-/-! ## Hellinger distance to a conditional expectation, every state -/
-
-section Hell
-
-variable {ι : Type*} [Fintype ι] [DecidableEq ι]
-
-open scoped MatrixOrder Matrix.Norms.L2Operator in
-theorem continuousOn_msqrt_stateSet : ContinuousOn (Rqc.msqrt (ι := ι)) (Rqc.stateSet ι) := by
-  have h : ContinuousOn (CFC.sqrt : Matrix ι ι ℂ → Matrix ι ι ℂ) (Rqc.stateSet ι) :=
-    CFC.continuousOn_sqrt.mono fun X hX => Matrix.nonneg_iff_posSemidef.2 hX.1
-  exact h.congr fun X hX => Rqc.msqrt_eq_cfc_sqrt hX.1
-
-/-- `tr (√x − √(Ex))² ≤ D(x‖Ex)` for every state `x`. -/
-theorem hell_le_Drel {E : Matrix ι ι ℂ →ₗ[ℂ] Matrix ι ι ℂ} (hE : Rqc.IsCondExp E) {x : Matrix ι ι ℂ}
-    (hx : x ∈ Rqc.stateSet ι) :
-    ((Rqc.msqrt x - Rqc.msqrt (E x)) ^ 2).trace.re ≤ Rqc.Drel x (E x) := by
-  have hEs : Set.MapsTo E (Rqc.stateSet ι) (Rqc.stateSet ι) := fun σ hσ =>
-    ⟨hE.posSemidef σ hσ.1, by rw [hE.trace]; exact hσ.2⟩
-  have hEc : Continuous E := LinearMap.continuous_of_finiteDimensional E
-  have heq : ∀ σ ∈ Rqc.stateSet ι, Rqc.Drel σ (E σ) = Rqc.vnEntropy (E σ) - Rqc.vnEntropy σ := fun σ hσ =>
-    hE.Drel_eq_vnEntropy_sub' hσ.1 hσ.2
-  have hf : ContinuousOn (fun σ => ((Rqc.msqrt σ - Rqc.msqrt (E σ)) ^ 2).trace.re) (Rqc.stateSet ι) := by
-    have h1 : ContinuousOn (fun σ => Rqc.msqrt σ - Rqc.msqrt (E σ)) (Rqc.stateSet ι) :=
-      continuousOn_msqrt_stateSet.sub (continuousOn_msqrt_stateSet.comp hEc.continuousOn hEs)
-    have h2 : Continuous fun Y : Matrix ι ι ℂ => (Y ^ 2).trace.re :=
-      Complex.continuous_re.comp (continuous_id.pow 2).matrix_trace
-    exact h2.comp_continuousOn h1
-  have hg : ContinuousOn (fun σ => Rqc.vnEntropy (E σ) - Rqc.vnEntropy σ) (Rqc.stateSet ι) :=
-    (Rqc.continuousOn_vnEntropy_stateSet.comp hEc.continuousOn hEs).sub Rqc.continuousOn_vnEntropy_stateSet
-  rw [heq x hx]
-  refine Rqc.le_of_le_on_posDef (f := fun σ => ((Rqc.msqrt σ - Rqc.msqrt (E σ)) ^ 2).trace.re) hx
-    (hf x hx) (hg x hx) fun σ hσ hpd => ?_
-  have h := Rqc.whell_one_le_drelU hpd (hE.posDef hpd)
-  rw [Rqc.whell, Rqc.drelU, Matrix.one_mul, hE.trace, heq σ hσ] at h
-  linarith
-
-end Hell
 
 /-! ## Channels of a representation -/
 
@@ -214,130 +181,6 @@ theorem repHaar_repMix_eq {σ : Type*} [Fintype σ] {p p' : ℕ} {α : Type*} [F
 
 end RepChan
 
-/-! ## Direct sums -/
-
-section Blocks
-
-variable {κ : Type*} [Fintype κ] [DecidableEq κ] {K : κ → Type*} [∀ x, Fintype (K x)] [∀ x, DecidableEq (K x)]
-
-/-- The inclusion of the block `x` into the direct sum. -/
-def blockIncl (K : κ → Type*) [∀ x, DecidableEq (K x)] (x : κ) : Matrix (Σ y, K y) (K x) ℂ := (1 : Matrix (Σ y, K y) (Σ y, K y) ℂ).submatrix id (Sigma.mk x)
-
-theorem mul_blockIncl {l : Type*} [Fintype l] (A : Matrix l (Σ y, K y) ℂ) (x : κ) :
-    A * blockIncl K x = A.submatrix id (Sigma.mk x) := by
-  ext i j
-  simp only [blockIncl, mul_apply, submatrix_apply, id, one_apply, mul_ite, mul_one, mul_zero,
-    Finset.sum_ite_eq', Finset.mem_univ, ite_true]
-
-theorem blockDiagonal'_mul_blockIncl (M : ∀ x, Matrix (K x) (K x) ℂ) (x : κ) :
-    blockDiagonal' M * blockIncl K x = blockIncl K x * M x := by
-  ext ⟨y, i⟩ j
-  rw [mul_blockIncl]
-  have h : (blockIncl K x * M x : Matrix (Σ y, K y) (K x) ℂ) ⟨y, i⟩ j =
-      ∑ a, (1 : Matrix (Σ y, K y) (Σ y, K y) ℂ) ⟨y, i⟩ ⟨x, a⟩ * M x a j := rfl
-  rw [h, submatrix_apply, id]
-  by_cases hyx : y = x
-  · subst hyx
-    rw [blockDiagonal'_apply_eq, Finset.sum_eq_single i]
-    · rw [one_apply_eq, one_mul]
-    · intro a _ ha
-      rw [one_apply_ne (fun e => ha (eq_of_heq (Sigma.mk.inj e).2).symm), zero_mul]
-    · simp
-  · rw [blockDiagonal'_apply_ne _ _ _ hyx, Finset.sum_eq_zero]
-    intro a _
-    rw [one_apply_ne (fun e => hyx (Sigma.mk.inj e).1), zero_mul]
-
-theorem blockDiagonal'_eq_sum_incl (M : ∀ x, Matrix (K x) (K x) ℂ) :
-    blockDiagonal' M = ∑ x, blockIncl K x * M x * (blockIncl K x)ᴴ := by
-  have h1 : ∑ x, blockIncl K x * (blockIncl K x)ᴴ = 1 := by
-    ext ⟨y, i⟩ ⟨z, j⟩
-    have h : ∀ x, (blockIncl K x * (blockIncl K x)ᴴ) ⟨y, i⟩ ⟨z, j⟩ =
-        ∑ a, (1 : Matrix (Σ y, K y) (Σ y, K y) ℂ) ⟨y, i⟩ ⟨x, a⟩ *
-          star ((1 : Matrix (Σ y, K y) (Σ y, K y) ℂ) ⟨z, j⟩ ⟨x, a⟩) := fun x => rfl
-    rw [Matrix.sum_apply]
-    simp only [h]
-    rw [← Fintype.sum_sigma' (fun x a => (1 : Matrix (Σ y, K y) (Σ y, K y) ℂ) ⟨y, i⟩ ⟨x, a⟩ *
-          star ((1 : Matrix (Σ y, K y) (Σ y, K y) ℂ) ⟨z, j⟩ ⟨x, a⟩)), Finset.sum_eq_single ⟨y, i⟩]
-    · rw [one_apply_eq, one_mul, one_apply, one_apply]
-      by_cases e : (⟨y, i⟩ : Σ y, K y) = ⟨z, j⟩
-      · rw [ite_eq_left e, ite_eq_left e.symm, star_one]
-      · rw [ite_eq_right e, ite_eq_right (Ne.symm e), star_zero]
-    · intro a _ ha
-      rw [one_apply_ne ha.symm, zero_mul]
-    · simp
-  conv_lhs => rw [← Matrix.mul_one (blockDiagonal' M), ← h1, Matrix.mul_sum]
-  exact Finset.sum_congr rfl fun x _ => by rw [← Matrix.mul_assoc, blockDiagonal'_mul_blockIncl]
-
-theorem posSemidef_blockDiag {M : ∀ x, Matrix (K x) (K x) ℂ} (hM : ∀ x, (M x).PosSemidef) :
-    (blockDiagonal' M).PosSemidef := by
-  rw [blockDiagonal'_eq_sum_incl]
-  exact posSemidef_sum _ fun x _ => (hM x).mul_mul_conjTranspose_same _
-
-theorem msqrt_blockDiagonal' {M : ∀ x, Matrix (K x) (K x) ℂ} (hM : ∀ x, (M x).PosSemidef) :
-    Rqc.msqrt (blockDiagonal' M) = blockDiagonal' fun x => Rqc.msqrt (M x) := by
-  refine msqrt_eq_of_sq (posSemidef_blockDiag fun x => Rqc.msqrt_posSemidef (hM x)) ?_
-  rw [← blockDiagonal'_mul]
-  exact congrArg _ (funext fun x => Rqc.msqrt_mul_msqrt_of_posSemidef (hM x))
-
-theorem blockPinch_eq_blockDiagonal' (X : Matrix (Σ y, K y) (Σ y, K y) ℂ) :
-    Rqc.blockPinch Sigma.fst X = blockDiagonal' fun x => X.submatrix (Sigma.mk x) (Sigma.mk x) := by
-  ext ⟨y, i⟩ ⟨z, j⟩
-  have h : ∀ k, (Rqc.blockP (Sigma.fst : (Σ y, K y) → κ) k * X * Rqc.blockP (Sigma.fst : (Σ y, K y) → κ) k) ⟨y, i⟩ ⟨z, j⟩ =
-      (if y = k then 1 else 0) * X ⟨y, i⟩ ⟨z, j⟩ * (if z = k then 1 else 0) := fun k => by
-    rw [Rqc.blockP, mul_diagonal, diagonal_mul]
-  rw [Rqc.blockPinch, Matrix.sum_apply]
-  simp only [h]
-  by_cases hyz : y = z
-  · subst hyz
-    rw [blockDiagonal'_apply_eq, Finset.sum_eq_single y]
-    · simp
-    · intro k _ hk
-      simp [Ne.symm hk]
-    · simp
-  · rw [blockDiagonal'_apply_ne _ _ _ hyz, Finset.sum_eq_zero]
-    intro k _
-    by_cases h1 : y = k
-    · have h2 : z ≠ k := fun h2 => hyz (h1.trans h2.symm)
-      simp [h2]
-    · simp [h1]
-
-/-- The direct sum of representations. -/
-def sigmaRep {G : Type*} [Group G] [TopologicalSpace G] (π : ∀ x, G →ₜ* unitaryGroup (K x) ℂ) :
-    G →ₜ* unitaryGroup (Σ y, K y) ℂ where
-  toFun g := ⟨blockDiagonal' fun x => (π x g : Matrix (K x) (K x) ℂ), by
-    rw [Rqc.mem_unitaryGroup_iff_conjTranspose_mul, blockDiagonal'_conjTranspose, ← blockDiagonal'_mul,
-      ← blockDiagonal'_one]
-    exact congrArg _ (funext fun x => mem_unitaryGroup_iff'.1 (π x g).2)⟩
-  map_one' := Subtype.ext (by
-    change (blockDiagonal' fun x => (π x 1 : Matrix (K x) (K x) ℂ)) = 1
-    simp only [map_one, OneMemClass.coe_one]
-    exact blockDiagonal'_one)
-  map_mul' g h := Subtype.ext (by
-    change (blockDiagonal' fun x => (π x (g * h) : Matrix (K x) (K x) ℂ)) =
-      (blockDiagonal' fun x => (π x g : Matrix (K x) (K x) ℂ)) *
-        blockDiagonal' fun x => (π x h : Matrix (K x) (K x) ℂ)
-    rw [← blockDiagonal'_mul]
-    simp only [map_mul, Submonoid.coe_mul])
-  continuous_toFun := by
-    refine Continuous.subtype_mk ?_ _
-    exact Continuous.matrix_blockDiagonal' (continuous_pi fun x => Rqc.continuous_rep (π x))
-
-theorem coe_sigmaRep {G : Type*} [Group G] [TopologicalSpace G] (π : ∀ x, G →ₜ* unitaryGroup (K x) ℂ)
-    (g : G) : (sigmaRep π g : Matrix (Σ y, K y) (Σ y, K y) ℂ) =
-      blockDiagonal' fun x => (π x g : Matrix (K x) (K x) ℂ) := rfl
-
-omit [(x : κ) → DecidableEq (K x)] in
-theorem blockDiagonal'_mul_apply {l : Type*} (M : ∀ x, Matrix (K x) (K x) ℂ) (N : Matrix (Σ y, K y) l ℂ) (x : κ)
-    (s : K x) (c : l) :
-    (blockDiagonal' M * N) ⟨x, s⟩ c = ∑ t, M x s t * N ⟨x, t⟩ c := by
-  rw [mul_apply, Fintype.sum_sigma, Finset.sum_eq_single x]
-  · simp only [blockDiagonal'_apply_eq]
-  · intro z _ hz
-    simp [blockDiagonal'_apply_ne _ _ _ hz.symm]
-  · simp
-
-end Blocks
-
 /-! ## Sector facts -/
 
 section Sector
@@ -401,37 +244,6 @@ theorem eq_zero_of_harm_ref [NeZero q] {P1 R1 P2 R2 e : ℕ} (hP : P2 + e + 1 = 
 end Sector
 
 /-! ## The direct sum of the levels -/
-
-/-- `tr (√x − √(Ex))² ≤ D(x‖Ex)` for every positive semidefinite `x`. -/
-theorem hell_le_Drel_of_posSemidef {ι : Type*} [Fintype ι] [DecidableEq ι] {E : Matrix ι ι ℂ →ₗ[ℂ] Matrix ι ι ℂ}
-    (hE : Rqc.IsCondExp E) {x : Matrix ι ι ℂ} (hx : x.PosSemidef) :
-    ((Rqc.msqrt x - Rqc.msqrt (E x)) ^ 2).trace.re ≤ Rqc.Drel x (E x) := by
-  have hnn : 0 ≤ x.trace.re := (Complex.le_def.mp hx.trace_nonneg).1
-  rcases hnn.eq_or_lt with h0 | hpos
-  · have him : x.trace.im = 0 := ((Complex.le_def.mp hx.trace_nonneg).2).symm
-    have hx0 : x = 0 := hx.trace_eq_zero_iff.1 (Complex.ext (by rw [← h0]; rfl) (by rw [him]; rfl))
-    subst hx0
-    have hs0 : Rqc.msqrt (0 : Matrix ι ι ℂ) = 0 := msqrt_eq_of_sq PosSemidef.zero (Matrix.zero_mul _)
-    simp [hs0, Rqc.Drel]
-  · set w := x.trace.re with hw
-    set y := (w⁻¹ : ℝ) • x with hy
-    have hys : y ∈ Rqc.stateSet ι := by
-      refine ⟨hx.smul (inv_nonneg.2 hpos.le), ?_⟩
-      rw [hy, trace_smul, Complex.smul_re, smul_eq_mul, ← hw, inv_mul_cancel₀ hpos.ne']
-    have e : x = w • y := by rw [hy, smul_smul, mul_inv_cancel₀ hpos.ne', one_smul]
-    have hEy : E x = w • E y := by rw [e, LinearMap.map_smul_of_tower]
-    have hD : Rqc.Drel x (E x) = w * Rqc.Drel y (E y) := by
-      conv_lhs => rw [e]
-      exact hE.Drel_smul hys.1.isHermitian hpos
-    have hH : ((Rqc.msqrt x - Rqc.msqrt (E x)) ^ 2).trace.re =
-        w * ((Rqc.msqrt y - Rqc.msqrt (E y)) ^ 2).trace.re := by
-      rw [hEy]
-      conv_lhs => rw [e]
-      rw [msqrt_smul_nonneg hys.1 hpos.le, msqrt_smul_nonneg (hE.posSemidef _ hys.1) hpos.le, ← smul_sub, sq,
-        Matrix.smul_mul, Matrix.mul_smul, smul_smul, Real.mul_self_sqrt hpos.le, ← sq, trace_smul,
-        Complex.smul_re, smul_eq_mul]
-    rw [hH, hD]
-    exact mul_le_mul_of_nonneg_left (hell_le_Drel hE hys) hpos.le
 
 namespace Levels
 
@@ -903,24 +715,6 @@ theorem harmonicReassembly : HarmonicReassembly := by
   refine D.sum_povm_le_of_lift (by positivity) (fun M' hM' hsum' => ?_) M hM hsum
   rw [D.lift_mixChan, ← hρh, ← hEσ, D.lift_haarCE, ← hρh]
   exact D.reassembly hw₂ hc0 hc hρhpsd hρhtr hHρh (Real.sqrt_nonneg t) hhell M' hM' hsum'
-
-/-- A bound against POVMs bounds every effect `0 ≤ M ≤ 1` by half, for two matrices of equal trace. -/
-theorem abs_effect_le_of_povm {ι : Type*} [Fintype ι] [DecidableEq ι] {X Y : Matrix ι ι ℂ}
-    (htr : X.trace = Y.trace) {B : ℝ}
-    (h : ∀ M : Bool → Matrix ι ι ℂ, (∀ o, (M o).PosSemidef) → ∑ o, M o = 1 →
-      ∑ o, |(M o * X).trace.re - (M o * Y).trace.re| ≤ B)
-    {M : Matrix ι ι ℂ} (hM : M.PosSemidef) (hM1 : (1 - M).PosSemidef) :
-    |(M * X).trace.re - (M * Y).trace.re| ≤ B / 2 := by
-  have h2 := h (fun o => bif o then M else 1 - M) (fun o => by cases o <;> assumption)
-    (by rw [Fintype.sum_bool]; exact add_sub_cancel M 1)
-  rw [Fintype.sum_bool] at h2
-  have e : ((1 - M) * X).trace.re - ((1 - M) * Y).trace.re = -((M * X).trace.re - (M * Y).trace.re) := by
-    rw [Matrix.sub_mul, Matrix.sub_mul, Matrix.one_mul, Matrix.one_mul, trace_sub, trace_sub, Complex.sub_re,
-      Complex.sub_re, htr]
-    ring
-  simp only [Bool.cond_true, Bool.cond_false] at h2
-  rw [e, abs_neg] at h2
-  linarith
 
 /-! ## Consequences and the hypotheses -/
 

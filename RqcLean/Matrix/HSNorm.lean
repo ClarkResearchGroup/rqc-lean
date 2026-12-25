@@ -110,6 +110,27 @@ theorem IntervalProj.norm_trace_sq_le (W : Matrix ι ι ℂ) : ‖W.trace‖ ^ 2
   calc ‖W.trace‖ ^ 2 ≤ (∑ i, ‖W i i‖) ^ 2 := pow_le_pow_left₀ (norm_nonneg _) h1 2
     _ ≤ _ := h2.trans (mul_le_mul_of_nonneg_left h3 (Nat.cast_nonneg _))
 
+/-- Convexity of the squared Hilbert–Schmidt norm: `‖Σ w_i X_i‖² ≤ Σ w_i ‖X_i‖²` for a probability vector `w`. -/
+theorem hsN_sum_smul_le {ι κ : Type*} [Fintype ι] [Fintype κ] {w : κ → ℝ} (hw0 : ∀ i, 0 ≤ w i)
+    (hw1 : ∑ i, w i = 1) (X : κ → Matrix ι ι ℂ) :
+    hsN (∑ i, ((w i : ℝ) : ℂ) • X i) ≤ ∑ i, w i * hsN (X i) := by
+  set Y := ∑ i, ((w i : ℝ) : ℂ) • X i with hY
+  have h2 : ∀ i, (Yᴴ * X i).trace.re ≤ (hsN Y + hsN (X i)) / 2 := fun i => by
+    have h := hsN_nonneg (Y + -X i)
+    rw [hsN_add, hsN_neg, Matrix.mul_neg, trace_neg, Complex.neg_re] at h
+    linarith
+  have h1 : hsN Y = ∑ i, w i * (Yᴴ * X i).trace.re := by
+    conv_lhs => rw [hsN]
+    nth_rewrite 2 [hY]
+    simp only [Matrix.mul_sum, Matrix.mul_smul, trace_sum, trace_smul, Complex.re_sum, smul_eq_mul,
+      Complex.re_ofReal_mul]
+  have h3 : hsN Y ≤ ∑ i, w i * ((hsN Y + hsN (X i)) / 2) :=
+    h1.le.trans (Finset.sum_le_sum fun i _ => mul_le_mul_of_nonneg_left (h2 i) (hw0 i))
+  have h4 : ∑ i, w i * ((hsN Y + hsN (X i)) / 2) = hsN Y / 2 + (∑ i, w i * hsN (X i)) / 2 := by
+    calc _ = ∑ i, (w i * (hsN Y / 2) + w i * hsN (X i) / 2) := Finset.sum_congr rfl fun i _ => by ring
+      _ = _ := by rw [Finset.sum_add_distrib, ← Finset.sum_mul, hw1, one_mul, Finset.sum_div]
+  linarith
+
 /-! ## Conditional expectations as orthogonal projections -/
 
 variable [DecidableEq ι] {E F : Matrix ι ι ℂ →ₗ[ℂ] Matrix ι ι ℂ}

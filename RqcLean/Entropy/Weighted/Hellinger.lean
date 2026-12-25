@@ -24,7 +24,11 @@ Write `W = K K` with `K = √W` (Hermitian, commuting with `y`), diagonalize `x 
 * (c) `whell_conj_unitary`: `U_W(U x Uᴴ, U y Uᴴ) = U_W(x, y)` for a unitary `U` commuting with `W`;
 * (d) `whell_groupTwirl_le`: `U_W(T x, T y) ≤ U_W(x, y)` for a group twirl `T = groupTwirl μ π` whose unitaries
   commute with `W`, and `x, y ≻ 0` with `Commute W y`;
-* (e) `whell_mono`: `U_W(x, y) ≤ U_{W'}(x, y)` for `W ⪯ W'`.
+* (e) `whell_mono`: `U_W(x, y) ≤ U_{W'}(x, y)` for `W ⪯ W'`;
+* (f) `whell_triangle`: `U_W(x, z) ≤ (1 + t) U_W(x, y) + (1 + 1/t) U_W(y, z)` for `W ⪰ 0` and `t > 0`;
+  `StrongKDesign.whell_swap`: symmetry;
+* (g) `whell_le_wdiv`: `U_W(x, y) ≤ re tr(W f(x, y))` for `W ⪰ 0`, `x, y ≻ 0` and `Commute W y` (termwise in the double
+  eigenbasis, from `hellFn_le_relEntFn`); in particular `whell_one_le_drelU`: `U_1(x, y) ≤ D̃(x‖y)`.
 
 On the way: `re_trace_whell_eq_sum` (the double eigenbasis expansion), `integral_hellKer`,
 `re_trace_whell_eq_integral`.
@@ -444,4 +448,109 @@ end Twirl
 
 end Main
 
+/-! ## Triangle inequality and comparison with the weighted divergence -/
+
+/-- `(√a − √b)² ≤ a log a − a log b − a + b` for `a, b > 0`. -/
+theorem hellFn_le_relEntFn {a b : ℝ} (ha : 0 < a) (hb : 0 < b) : hellFn a b ≤ relEntFn a b := by
+  have sa := Real.sqrt_pos.2 ha
+  have sb := Real.sqrt_pos.2 hb
+  have haa : Real.sqrt a * Real.sqrt a = a := Real.mul_self_sqrt ha.le
+  have h := Real.log_le_sub_one_of_pos (div_pos sb sa)
+  rw [Real.log_div sb.ne' sa.ne', Real.log_sqrt hb.le, Real.log_sqrt ha.le] at h
+  have h2 := mul_le_mul_of_nonneg_left h ha.le
+  have e : a * (Real.sqrt b / Real.sqrt a - 1) = Real.sqrt a * Real.sqrt b - a := by
+    calc a * (Real.sqrt b / Real.sqrt a - 1) = Real.sqrt a * Real.sqrt a * (Real.sqrt b / Real.sqrt a) - a := by
+          rw [haa]; ring
+      _ = Real.sqrt a * Real.sqrt b - a := by field_simp
+  rw [e] at h2
+  have hh : hellFn a b = a + b - 2 * (Real.sqrt a * Real.sqrt b) := by
+    unfold hellFn
+    rw [sub_sq, Real.sq_sqrt ha.le, Real.sq_sqrt hb.le]
+    ring
+  rw [hh]
+  unfold relEntFn
+  linarith
+
+section Compare
+
+variable {ι : Type*} [Fintype ι] [DecidableEq ι]
+local notation "Mat" => Matrix ι ι ℂ
+
+/-- `0 ≤ re tr(W M²)` for `W ⪰ 0` and Hermitian `M`. -/
+theorem re_trace_mul_sq_nonneg {W M : Mat} (hW : W.PosSemidef) (hM : Mᴴ = M) : 0 ≤ (W * M ^ 2).trace.re := by
+  obtain ⟨K, hK, hKK, -⟩ := exists_hermitian_sqrt hW
+  have e : (W * M ^ 2).trace = ((M * K)ᴴ * (M * K)).trace := by
+    rw [← hKK, conjTranspose_mul, hM, hK, sq, Matrix.mul_assoc, trace_mul_comm K]
+    simp only [Matrix.mul_assoc]
+  rw [e]
+  exact (Complex.nonneg_iff.mp (Matrix.posSemidef_conjTranspose_mul_self (M * K)).trace_nonneg).1
+
+/-- **Weighted squared triangle inequality**: `U_W(x, z) ≤ (1 + t) U_W(x, y) + (1 + 1/t) U_W(y, z)` for `W ⪰ 0`
+and `t > 0`. -/
+theorem whell_triangle {W : Mat} (hW : W.PosSemidef) (x y z : Mat) {t : ℝ} (ht : 0 < t) :
+    whell W x z ≤ (1 + t) * whell W x y + (1 + 1 / t) * whell W y z := by
+  set P := msqrt x - msqrt y with hPdef
+  set Q := msqrt y - msqrt z with hQdef
+  have hPQ : msqrt x - msqrt z = P + Q := by rw [hPdef, hQdef]; abel
+  have hPh : Pᴴ = P := by rw [hPdef, conjTranspose_sub, msqrt_conjTranspose, msqrt_conjTranspose]
+  have hQh : Qᴴ = Q := by rw [hQdef, conjTranspose_sub, msqrt_conjTranspose, msqrt_conjTranspose]
+  have hM : ((t : ℂ) • P - Q)ᴴ = (t : ℂ) • P - Q := by
+    rw [conjTranspose_sub, conjTranspose_smul, hPh, hQh, Complex.star_def, Complex.conj_ofReal]
+  have h0 := re_trace_mul_sq_nonneg hW hM
+  have e1 : (W * (P + Q) ^ 2).trace =
+      (W * (P * P)).trace + (W * (P * Q)).trace + (W * (Q * P)).trace + (W * (Q * Q)).trace := by
+    simp only [sq, Matrix.add_mul, Matrix.mul_add, trace_add]
+    ring
+  have e2 : (W * ((t : ℂ) • P - Q) ^ 2).trace = ((t ^ 2 : ℝ) : ℂ) * (W * (P * P)).trace -
+      (t : ℂ) * (W * (P * Q)).trace - (t : ℂ) * (W * (Q * P)).trace + (W * (Q * Q)).trace := by
+    simp only [sq, Matrix.sub_mul, Matrix.mul_sub, Matrix.smul_mul, Matrix.mul_smul, trace_sub, trace_smul,
+      smul_eq_mul]
+    push_cast
+    ring
+  rw [e2] at h0
+  unfold whell
+  rw [hPQ, e1, sq P, sq Q]
+  simp only [Complex.add_re, Complex.sub_re, Complex.re_ofReal_mul] at h0 ⊢
+  set A := (W * (P * P)).trace.re
+  set B := (W * (P * Q)).trace.re
+  set C := (W * (Q * P)).trace.re
+  set D := (W * (Q * Q)).trace.re
+  have h1 := div_nonneg h0 ht.le
+  have e3 : (t ^ 2 * A - t * B - t * C + D) / t = t * A - B - C + D / t := by
+    field_simp
+  have e4 : (1 + t) * A + (1 + 1 / t) * D - (A + B + C + D) = t * A - B - C + D / t := by ring
+  linarith
+
+/-- **`H² ≤ D`**: `U_W(x, y) ≤ re tr(W f(x, y))` for `W ⪰ 0`, `x, y ≻ 0` and `Commute W y`. -/
+theorem whell_le_wdiv {W x y : Mat} (hW : W.PosSemidef) (hx : x.PosDef) (hy : y.PosDef) (hWy : Commute W y) :
+    whell W x y ≤ (W * drelDens x y).trace.re := by
+  obtain ⟨K, hK, hKK, hKc⟩ := exists_hermitian_sqrt hW
+  unfold whell
+  rw [← hKK, re_trace_whell_eq_sum hx.isHermitian hy.isHermitian hK (hKc _ hWy),
+    re_trace_mul_drelDens_eq_sum hx.isHermitian hy.isHermitian hK (hKc _ hWy)]
+  exact Finset.sum_le_sum fun i _ => Finset.sum_le_sum fun j _ =>
+    mul_le_mul_of_nonneg_right (hellFn_le_relEntFn (hx.eigenvalues_pos i) (hy.eigenvalues_pos j))
+      (Complex.normSq_nonneg _)
+
+/-- `U_1(x, y) ≤ D̃(x‖y)` for `x, y ≻ 0`. -/
+theorem whell_one_le_drelU {x y : Mat} (hx : x.PosDef) (hy : y.PosDef) : whell 1 x y ≤ drelU x y := by
+  refine (whell_le_wdiv PosSemidef.one hx hy (Commute.one_left y)).trans_eq ?_
+  rw [re_trace_mul_drelDens]
+  unfold drelU Drel
+  simp only [Matrix.one_mul]
+
+end Compare
+
 end Rqc
+
+namespace StrongKDesign
+
+open Rqc
+
+/-- `U_W(x, y) = U_W(y, x)`. -/
+theorem whell_swap {ι : Type*} [Fintype ι] [DecidableEq ι] (W x y : Matrix ι ι ℂ) :
+    whell W x y = whell W y x := by
+  unfold whell
+  rw [← neg_sub (msqrt x) (msqrt y), neg_sq]
+
+end StrongKDesign
