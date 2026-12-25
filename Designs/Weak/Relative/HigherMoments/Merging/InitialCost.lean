@@ -11,13 +11,15 @@ the product of the twirls of the blocks of a partition `P` is bounded by the glo
 constant per additional block.
 
 * `one_le_relKappa`: the constant is at least one.
+* `relKappa_log_le`: its logarithm is at most a constant times `k log (2 k)`.
 * `regionCE_comp_cpLe`: `E_S ∘ E_T ≤_CP κ E_{S ∪ T}` for all regions `S`, `T`, also disjoint ones.
 * `hsN_le_of_cpLe`: for conditional expectations, `E ≤_CP C E'` gives `‖E Z‖² ≤ C ‖E' Z‖²` on PSD matrices.
 * `hsN_partCE_le`: `‖E_P Z‖² ≤ κ^(blocks − 1) ‖E_haar Z‖²` for every positive semidefinite `Z`.
+* `hsN_partCE_le_pow`: `‖E_P Z‖² ≤ q^(2 n k) ‖E_haar Z‖²`, which is better for partitions with many blocks.
 
-**Proof idea.** Choose `S₀ ⊆ S` and `T₀ ⊆ T` with `2 k + 1` sites each (or the whole region if it is smaller). The
+**Proof idea.** Choose `S₀ ⊆ S` and `T₀ ⊆ T` with `ℓ = relOverlap q k` sites each (or the whole region if it is smaller). The
 identity channel is at most `q^(2 |W| t)` times the twirl of the small region `W = S₀ ∪ T₀`. Insert this twirl between
-`E_S` and `E_T`. Now consecutive regions overlap in at least `2 k + 1` sites, or one contains the other, so the gluing
+`E_S` and `E_T`. Now consecutive regions overlap in at least `ℓ` sites, or one contains the other, so the gluing
 bound for overlapping regions applies twice. The bound for partitions follows by induction over the blocks, and the norm
 bound because `‖E Z‖² = tr (Z · E Z)` for a conditional expectation `E`.
 -/
@@ -31,9 +33,12 @@ namespace StrongKDesign
 
 open StrongDesign
 
-/-- The constant `κ(q, k)` in the comparison of `E_S ∘ E_T` with `E_{S ∪ T}`: the index of the twirl of `4 k + 2` sites
-times the square of the gluing constant of an overlap of `2 k + 1` sites. -/
-def relKappa (q k : ℕ) : ℝ := (q : ℝ) ^ (8 * k ^ 2 + 4 * k) * glueC q k (2 * k + 1) ^ 2
+/-- The number of common sites that the gluing bound uses: the smallest `ℓ` with `q ^ ℓ ≥ 24 k ^ 2`. -/
+def relOverlap (q k : ℕ) : ℕ := Nat.clog q (24 * k ^ 2)
+
+/-- The constant `κ(q, k)` in the comparison of `E_S ∘ E_T` with `E_{S ∪ T}`: the index of the twirl of `2 ℓ` sites
+times the square of the gluing constant of an overlap of `ℓ = relOverlap q k` sites. -/
+def relKappa (q k : ℕ) : ℝ := (q : ℝ) ^ (4 * relOverlap q k * k) * glueC q k (relOverlap q k) ^ 2
 
 /-- The constant `relKappa q k` is at least one. -/
 theorem one_le_relKappa {q k : ℕ} (hq : 1 ≤ q) : 1 ≤ relKappa q k :=
@@ -41,12 +46,17 @@ theorem one_le_relKappa {q k : ℕ} (hq : 1 ≤ q) : 1 ≤ relKappa q k :=
 
 /-! ## Two regions -/
 
-/-- An overlap of `2 k + 1` sites is large enough for the gluing bound. -/
-theorem relIdx_two_mul_sq_le {q : ℕ} (hq : 2 ≤ q) (k : ℕ) : 2 * k ^ 2 ≤ q ^ (2 * k + 1) := by
-  have h1 : k ^ 2 ≤ (2 ^ k) ^ 2 := Nat.pow_le_pow_left Nat.lt_two_pow_self.le 2
-  calc 2 * k ^ 2 ≤ 2 * (2 ^ k) ^ 2 := Nat.mul_le_mul_left 2 h1
-    _ = 2 ^ (2 * k + 1) := by ring
-    _ ≤ q ^ (2 * k + 1) := Nat.pow_le_pow_left hq _
+/-- The overlap `relOverlap q k` satisfies `q ^ ℓ ≥ 24 k ^ 2`. -/
+theorem le_pow_relOverlap {q : ℕ} (hq : 2 ≤ q) (k : ℕ) : 24 * k ^ 2 ≤ q ^ relOverlap q k :=
+  Nat.le_pow_clog (by omega) _
+
+/-- An overlap of `relOverlap q k` sites is large enough for the gluing bound. -/
+theorem relIdx_two_mul_sq_le {q : ℕ} (hq : 2 ≤ q) (k : ℕ) : 2 * k ^ 2 ≤ q ^ relOverlap q k :=
+  (Nat.mul_le_mul_right _ (by norm_num)).trans (le_pow_relOverlap hq k)
+
+/-- The overlap `relOverlap q k` has at least one site. -/
+theorem one_le_relOverlap {q k : ℕ} (hq : 2 ≤ q) (hk : 1 ≤ k) : 1 ≤ relOverlap q k :=
+  Nat.clog_pos (by omega) (by nlinarith only [hk])
 
 /-- A region contains a subset that is the whole region or has exactly `ℓ` sites, and at most `ℓ` in both cases. -/
 theorem relIdx_exists_core {n : ℕ} (ℓ : ℕ) (S : Finset (Fin n)) :
@@ -79,11 +89,11 @@ theorem relIdx_id_cpLe (hq : 1 ≤ q) (ht : t ≤ k) {W : Finset (Fin n)} {b : �
   rw [regionCE_eq_blockTwirl σ hσ]
   exact h'
 
-/-- Gluing on the left: `E_S ∘ E_V ≤_CP c E_{S ∪ V}` if `V` contains all of `S` or `2 k + 1` sites of `S`. -/
+/-- Gluing on the left: `E_S ∘ E_V ≤_CP c E_{S ∪ V}` if `V` contains all of `S` or `relOverlap q k` sites of `S`. -/
 theorem relIdx_glue_left (hq : 2 ≤ q) (ht : t ≤ k) {S S₀ V : Finset (Fin n)} (h₀ : S₀ ⊆ S)
-    (hc : S₀ = S ∨ S₀.card = 2 * k + 1) (hV : S₀ ⊆ V) :
+    (hc : S₀ = S ∨ S₀.card = relOverlap q k) (hV : S₀ ⊆ V) :
     Rqc.CPLe (regionCE (q := q) t 0 α S ∘ₗ regionCE t 0 α V)
-      ((glueC q k (2 * k + 1) : ℂ) • regionCE t 0 α (S ∪ V)) := by
+      ((glueC q k (relOverlap q k) : ℂ) • regionCE t 0 α (S ∪ V)) := by
   rcases hc with rfl | hc
   · have h1 : regionCE (q := q) t 0 α S₀ ∘ₗ regionCE t 0 α V = ((1 : ℝ) : ℂ) • regionCE t 0 α V := by
       rw [Complex.ofReal_one, one_smul]
@@ -94,11 +104,11 @@ theorem relIdx_glue_left (hq : 2 ≤ q) (ht : t ≤ k) {S S₀ V : Finset (Fin n
     rw [← hc]
     exact Finset.card_le_card (Finset.subset_inter h₀ hV)
 
-/-- Gluing on the right: `E_V ∘ E_T ≤_CP c E_{V ∪ T}` if `V` contains all of `T` or `2 k + 1` sites of `T`. -/
+/-- Gluing on the right: `E_V ∘ E_T ≤_CP c E_{V ∪ T}` if `V` contains all of `T` or `relOverlap q k` sites of `T`. -/
 theorem relIdx_glue_right (hq : 2 ≤ q) (ht : t ≤ k) {T T₀ V : Finset (Fin n)} (h₀ : T₀ ⊆ T)
-    (hc : T₀ = T ∨ T₀.card = 2 * k + 1) (hV : T₀ ⊆ V) :
+    (hc : T₀ = T ∨ T₀.card = relOverlap q k) (hV : T₀ ⊆ V) :
     Rqc.CPLe (regionCE (q := q) t 0 α V ∘ₗ regionCE t 0 α T)
-      ((glueC q k (2 * k + 1) : ℂ) • regionCE t 0 α (V ∪ T)) := by
+      ((glueC q k (relOverlap q k) : ℂ) • regionCE t 0 α (V ∪ T)) := by
   rcases hc with rfl | hc
   · have h1 : regionCE (q := q) t 0 α V ∘ₗ regionCE t 0 α T₀ = ((1 : ℝ) : ℂ) • regionCE t 0 α V := by
       rw [Complex.ofReal_one, one_smul]
@@ -117,14 +127,14 @@ theorem regionCE_comp_cpLe {n q k t : ℕ} (α : Type*) [Fintype α] [DecidableE
     (S T : Finset (Fin n)) :
     Rqc.CPLe (regionCE (q := q) t 0 α S ∘ₗ regionCE t 0 α T)
       ((relKappa q k : ℂ) • regionCE t 0 α (S ∪ T)) := by
-  obtain ⟨S₀, hS, hSc, hS'⟩ := relIdx_exists_core (2 * k + 1) S
-  obtain ⟨T₀, hT, hTc, hT'⟩ := relIdx_exists_core (2 * k + 1) T
+  obtain ⟨S₀, hS, hSc, hS'⟩ := relIdx_exists_core (relOverlap q k) S
+  obtain ⟨T₀, hT, hTc, hT'⟩ := relIdx_exists_core (relOverlap q k) T
   have hcp : ∀ U : Finset (Fin n), Rqc.IsCP (regionCE (q := q) t 0 α U) := fun U => Rqc.isCP_groupTwirl _ _
-  set g : ℝ := glueC q k (2 * k + 1) with hg
+  set g : ℝ := glueC q k (relOverlap q k) with hg
   have hg0 : (0 : ℂ) ≤ (g : ℂ) := Complex.zero_le_real.2 (zero_le_one.trans (one_le_glueC q k _))
-  set C : ℝ := (q : ℝ) ^ (2 * (2 * (2 * k + 1)) * k) with hC
+  set C : ℝ := (q : ℝ) ^ (2 * (2 * relOverlap q k) * k) with hC
   have hC0 : (0 : ℂ) ≤ (C : ℂ) := Complex.zero_le_real.2 (by positivity)
-  have hW : (S₀ ∪ T₀).card ≤ 2 * (2 * k + 1) := (Finset.card_union_le _ _).trans (by omega)
+  have hW : (S₀ ∪ T₀).card ≤ 2 * relOverlap q k := (Finset.card_union_le _ _).trans (by omega)
   have h1 := Rqc.CPLe.comp_left (hcp S)
     (Rqc.CPLe.comp_right (hcp T) (relIdx_id_cpLe (q := q) α (by omega) ht hW))
   have h2 := Rqc.CPLe.comp_right (hcp T)
@@ -243,6 +253,65 @@ theorem hsN_partCE_le {n q k t : ℕ} (α : Type*) [Fintype α] [DecidableEq α]
     (hZ : Z.PosSemidef) :
     hsN (partCE t α P Z) ≤ relKappa q k ^ (nBlocks P - 1) * hsN (haarCE t 0 α Z) :=
   hsN_le_of_cpLe (isCondExp_partCE t α hP.1) (isCondExp_haarCE t 0 α) (relIdx_partCE_cpLe α hq ht hP) hZ
+
+/-- **The trivial bound.** For every partition `P` of the sites and a positive semidefinite `Z`, the squared norm of `Z`
+after the twirls of the blocks is at most `q^(2 n k)` times the squared norm of the global Haar twirl of `Z`. -/
+theorem hsN_partCE_le_pow {n q k t : ℕ} (α : Type*) [Fintype α] [DecidableEq α] (hq : 1 ≤ q) (ht : t ≤ k)
+    {P : List (Finset (Fin n))} (hP : ValidP P) {Z : Matrix (PReg n q t 0 × α) (PReg n q t 0 × α) ℂ}
+    (hZ : Z.PosSemidef) :
+    hsN (partCE t α P Z) ≤ (q : ℝ) ^ (2 * n * k) * hsN (haarCE t 0 α Z) := by
+  have hid : Rqc.IsCondExp (LinearMap.id : Matrix (PReg n q t 0 × α) (PReg n q t 0 × α) ℂ →ₗ[ℂ] _) := by
+    have h := isCondExp_regionCE (q := q) t 0 α (∅ : Finset (Fin n))
+    rwa [regionCE_empty] at h
+  have h := relIdx_id_cpLe (q := q) (t := t) α hq ht (W := (Finset.univ : Finset (Fin n))) (b := n) (by simp)
+  rw [← haarCE_eq_regionCE_univ] at h
+  exact (hsN_map_le (isCondExp_partCE t α hP.1) Z).trans (hsN_le_of_cpLe hid (isCondExp_haarCE t 0 α) h hZ)
+
+/-- The logarithm of `relKappa q k` is at most a constant, which depends only on `q`, times `k log (2 k)`. -/
+theorem relKappa_log_le {q k : ℕ} (hq : 2 ≤ q) (hk : 1 ≤ k) :
+    1 + Real.log (relKappa q k) ≤ (34 + 4 * (Real.log q / Real.log 2)) * (k * Real.log (2 * k)) := by
+  have hq0 : (0 : ℝ) < q := by exact_mod_cast (by omega : 0 < q)
+  have hk1 : (1 : ℝ) ≤ k := by exact_mod_cast hk
+  have hlog2 := Real.log_two_gt_d9
+  have h2q : Real.log 2 ≤ Real.log q := Real.log_le_log two_pos (by exact_mod_cast hq)
+  have hL : Real.log 2 ≤ Real.log (2 * k) := Real.log_le_log two_pos (by linarith only [hk1])
+  have hlq : 0 < Real.log q := by linarith only [hlog2, h2q]
+  -- the overlap: `q ^ ℓ ≤ 24 q k ^ 2`
+  have hℓ : relOverlap q k * Real.log q ≤ Real.log q + 2 * Real.log (2 * k) + 3 * Real.log 2 := by
+    have h1 : q ^ (relOverlap q k - 1) < 24 * k ^ 2 :=
+      Nat.pow_pred_clog_lt_self (by omega) (by nlinarith only [hk])
+    have h2 : ((q : ℝ) ^ (relOverlap q k - 1)) ≤ 2 ^ 3 * (2 * k) ^ 2 := by
+      have h3 : ((q : ℝ) ^ (relOverlap q k - 1)) ≤ 24 * k ^ 2 := by exact_mod_cast h1.le
+      have h4 : (0 : ℝ) ≤ k ^ 2 := by positivity
+      linarith only [h3, h4]
+    have h3 := Real.log_le_log (by positivity) h2
+    rw [Real.log_pow, Real.log_mul (by positivity) (by positivity), Real.log_pow, Real.log_pow,
+      Nat.cast_sub (one_le_relOverlap hq hk)] at h3
+    push_cast at h3
+    linarith only [h3]
+  -- the gluing constant
+  have hglue : Real.log (glueC q k (relOverlap q k)) ≤ 1 / 6 := by
+    have h1 : (24 * (k : ℝ) ^ 2) ≤ (q : ℝ) ^ relOverlap q k := by exact_mod_cast le_pow_relOverlap hq k
+    rw [glueC, Real.log_exp, div_le_iff₀ (by positivity)]
+    linarith only [h1]
+  have hg0 : 0 < glueC q k (relOverlap q k) := one_pos.trans_le (one_le_glueC q k _)
+  have e : Real.log (relKappa q k) =
+      4 * k * (relOverlap q k * Real.log q) + 2 * Real.log (glueC q k (relOverlap q k)) := by
+    rw [relKappa, Real.log_mul (by positivity) (by positivity), Real.log_pow, Real.log_pow]
+    push_cast
+    ring
+  have h1 := mul_le_mul_of_nonneg_left hℓ (by positivity : (0 : ℝ) ≤ 4 * k)
+  have h2 : Real.log q ≤ Real.log q / Real.log 2 * Real.log (2 * k) := by
+    rw [div_mul_eq_mul_div, le_div_iff₀ (Real.log_pos one_lt_two)]
+    exact mul_le_mul_of_nonneg_left hL hlq.le
+  have h3 := mul_le_mul_of_nonneg_left h2 (by positivity : (0 : ℝ) ≤ 4 * k)
+  have h4 := mul_le_mul_of_nonneg_left hL (by positivity : (0 : ℝ) ≤ 12 * k)
+  have h5 : 4 / 3 ≤ 2 * (k * Real.log (2 * k)) := by
+    have := mul_le_mul hk1 hL (Real.log_pos one_lt_two).le (by positivity)
+    linarith only [this, hlog2]
+  rw [e]
+  have h6 : 0 ≤ k * Real.log (2 * k) := by linarith only [h5]
+  linarith only [h1, h3, h4, h5, h6, hglue]
 
 end StrongKDesign
 

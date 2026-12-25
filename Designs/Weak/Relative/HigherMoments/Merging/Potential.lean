@@ -192,7 +192,7 @@ theorem exp_potPhi_merge_le {e : Edge n} {A B : Finset (Fin n)} {R : List (Finse
       rw [hx, potPsi_eq, potPsi_eq, potPsi_eq, pow_add]
       ring
     have h2 := mul_nonneg (sub_nonneg.2 h1) (sub_nonneg.2 h1')
-    have h3 := mul_le_one₀ (sub_le_self 1 h0) (sub_nonneg.2 h1') (sub_le_self 1 h0')
+    have h3 := (mul_le_of_le_one_right (sub_nonneg.2 h1) (sub_le_self 1 h0')).trans (sub_le_self 1 h0)
     rw [ex, abs_neg, abs_of_nonneg (by linarith only [h2])]
     linarith only [h3]
   have hy20 : |y| ≤ 20 := by

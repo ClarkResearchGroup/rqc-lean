@@ -137,7 +137,7 @@ theorem threeCE_le (hc0 : 0 < c) (hs0 : 0 ≤ s) (hcs : c + s < 1) {Λ₀ : ℝ}
         refine le_of_mul_le_mul_left ?_ hs1
         rw [hcd] at h
         linarith only [h]
-    have h := hm ▸ csInf_le hbdd hmem
+    have h : m ≤ d / (d + (1 - m)) := hm.trans_le (csInf_le hbdd hmem)
     rw [le_div_iff₀ hpos] at h
     have := mul_pos (sub_pos.2 hlt') (sub_pos.2 hm1)
     linarith only [h, this]
@@ -207,15 +207,19 @@ theorem siteGap_of_subset {c s : ℝ} (hc0 : 0 < c) (hs0 : 0 ≤ s) (hcs : c + s
     Finset.insert_subset (Finset.mem_insert_of_mem hx) (Finset.singleton_subset_iff.2 (Finset.mem_insert_self y X))
   have hpA : ({x, y} : Finset (Fin n)) ⊆ insert y A :=
     Finset.insert_subset (Finset.mem_insert_of_mem hxA) (Finset.singleton_subset_iff.2 (Finset.mem_insert_self y A))
-  refine threeCE_le (E := regionCE t 0 α A) (G := regionCE t 0 α (insert y A)) (J := regionCE t 0 α (insert y X))
-    (P := regionCE t 0 α {x, y}) (Q := regionCE t 0 α (A.erase x)) (R := regionCE t 0 α X)
-    (isCondExp_regionCE t 0 α _) (isCondExp_regionCE t 0 α _) (isCondExp_regionCE t 0 α _) (isCondExp_regionCE t 0 α _)
-    (isCondExp_regionCE t 0 α _) (siteTw_regionCE_subset_fix α t 0 (Finset.erase_subset x A))
-    (siteTw_regionCE_subset_fix α t 0 hX) (siteTw_regionCE_subset_fix α t 0 (Finset.subset_insert y X))
-    (siteTw_regionCE_subset_fix α t 0 hpX) (siteTw_regionCE_subset_fix α t 0 (Finset.subset_insert y A))
-    (siteTw_regionCE_subset_fix α t 0 hpA) (fun Z => LinearMap.congr_fun (regionCE_comm_of_disjoint t 0 α hd) Z)
-    hc hs hc0 hs0 hcs (Λ₀ := 16 / 25) (by norm_num) (fun U h₁ h₂ => ?_) hAV h0
-  exact siteGap_of_pos (Finset.card_pos.2 ⟨x, hxA⟩) A x y rfl hxA hy U h₁ h₂
+  have hcomm : ∀ Z : Matrix (PReg n 2 t 0 × α) (PReg n 2 t 0 × α) ℂ,
+      regionCE t 0 α {x, y} (regionCE t 0 α (A.erase x) Z) = regionCE t 0 α (A.erase x) (regionCE t 0 α {x, y} Z) := by
+    intro Z
+    have h := LinearMap.congr_fun (regionCE_comm_of_disjoint (q := 2) t 0 α hd) Z
+    rwa [LinearMap.comp_apply, LinearMap.comp_apply] at h
+  have hstart : ∀ U : Matrix (PReg n 2 t 0 × α) (PReg n 2 t 0 × α) ℂ, regionCE t 0 α A U = U →
+      regionCE t 0 α (insert y A) U = 0 → hsN (regionCE t 0 α {x, y} U) ≤ 16 / 25 * hsN U :=
+    siteGap_of_pos (n := n) (t := t) (α := α) (Finset.card_pos.2 ⟨x, hxA⟩) A x y rfl hxA hy
+  have hE := fun B : Finset (Fin n) => isCondExp_regionCE (q := 2) t 0 α B
+  have hfix := fun {S T : Finset (Fin n)} (h : S ⊆ T) => siteTw_regionCE_subset_fix (q := 2) α t 0 h
+  exact threeCE_le (hE A) (hE (insert y A)) (hE (insert y X)) (hE {x, y}) (hE X) (hfix (Finset.erase_subset x A))
+    (hfix hX) (hfix (Finset.subset_insert y X)) (hfix hpX) (hfix (Finset.subset_insert y A)) (hfix hpA) hcomm hc hs hc0
+    hs0 hcs (by norm_num) hstart hAV h0
 
 /-- A block of three qubits against a single site: the factor `1/3`. -/
 theorem siteGap_three : SiteGap n t α 3 (1 / 3) := by
