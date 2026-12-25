@@ -410,7 +410,9 @@ theorem randomEdgeMatchedLogLog_of_engine (h : EngineStmt) : RandomEdgeMatchedLo
   have hℓ : 0 ≤ Real.log (1 + Real.log n) := Real.log_nonneg (by linarith [ma_log_n_nonneg n])
   set ℓ := Real.log (1 + Real.log n)
   set S : ℝ := (1 + ℓ) * T₂ with hSdef
-  have hS1 : 1 ≤ S := one_le_mul_of_one_le_of_one_le (by linarith) hT2
+  have hS1 : 1 ≤ S := by
+    rw [hSdef]
+    exact one_le_mul_of_one_le_of_one_le (by linarith) hT2
   have hT' : 2 * ((C + 1) * S) ≤ T := by
     refine le_trans (le_of_eq ?_) hT
     rw [hSdef]; ring
@@ -429,7 +431,7 @@ theorem randomEdgeMatchedLogLog_of_engine (h : EngineStmt) : RandomEdgeMatchedLo
       rw [mul_assoc]
       exact Nat.le_ceil _
     have h2M : 2 * (1 * ⌈C * S⌉₊) ≤ T := by
-      have h1 := ma_ceil_le (le_refl (C * S)) (by positivity)
+      have h1 := ma_ceil_le (le_refl (C * S)) (mul_nonneg hC.le (by linarith))
       have h4 : ((2 * (1 * ⌈C * S⌉₊) : ℕ) : ℝ) ≤ T := by
         push_cast
         linarith
