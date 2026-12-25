@@ -3,15 +3,15 @@ import Misc.Designs.Sharpenings.Sharp1D.Jump
 /-!
 # From the layers to a bound for all walls
 
-Fix a matrix `Y` and let `K T S` be the squared norm after `T` layers of brickwork and the twirl of the intervals between
-the walls `S`, and `H` the squared norm after the global Haar twirl. The number of layers is divided into four parts, from
+Fix a matrix `Y`. Let `K T S` be the squared norm after `T` layers of brickwork and the twirl of the intervals between
+the walls `S`, and let `H` be the squared norm after the global Haar twirl. The layers are divided into four parts, from
 the first layer to the last one.
 
 ## Main results
 
 * `start_le`: from `K T S ≤ H κ ^ |S|` to `K T S ≤ H (10/9) ^ |S|`, in a number of layers that depends on `κ` only.
 * `decay_le`: then `K (T + i) S ≤ H (1 + x) ^ |S|` with `x = (19/20) ^ i / 9`.
-* **`hsN_jump_le`**, `jump_le`: `j` layers whose rate is the exact one. Every run of walls disappears with weight `1 - r ^ (2 j)`,
+* **`hsN_jump_le`**: `j` layers whose rate is the exact one. Every run of walls disappears with weight `1 - r ^ (2 j)`,
   so `K` is bounded by `runSum`, with a factor of order `r ^ (2 j)` for every run.
 * `top_le`: in the last layers the weight of a wall in `runSum` decays by `19/20` per layer.
 -/
@@ -200,10 +200,10 @@ variable {n q : ℕ} (t : ℕ) (α : Type*) [Fintype α] [DecidableEq α]
 
 local notation "MatA" => Matrix (PReg n q t 0 × α) (PReg n q t 0 × α) ℂ
 
-/-- **The jump over `j` layers.** Suppose that before the jump every wall costs at most a factor `1 + x`, with `x` so small
-that the `j + 1` descendants of a wall cost at most `1 + b / 2`. Then after the jump the bound is `runSum`, with a factor
-`η` of order `r ^ (2 j)` for every run of walls. The runs are treated one after the other, from left to right, and `D` is
-the set of the descendants of the runs that are done. -/
+/-- **The jump over `j` layers.** Suppose that before the jump every wall costs at most a factor `1 + x`, with `x` so
+small that the `j + 1` descendants of a wall cost at most `1 + b / 2`. Then after the jump the bound is `runSum`, with a
+factor `η` of order `r ^ (2 j)` for every run of walls. The runs are treated one after the other, from left to right,
+and `D` is the set of the descendants of the runs that are done. -/
 theorem hsN_jump_le (hq : 2 ≤ q) {j m : ℕ} (hj : 1 ≤ j) {Z : MatA} {H x b η : ℝ} (hH : 0 ≤ H) (hx : 0 ≤ x)
     (hZ : ∀ X, Par m X → hsN (wallCE t α X Z) ≤ H * (1 + x) ^ #X) (hb : 0 < b) (hb2 : b ≤ 2)
     (hxb : (1 + x) ^ (j + 1) ≤ 1 + b / 2) (hη1 : η ≤ 1)

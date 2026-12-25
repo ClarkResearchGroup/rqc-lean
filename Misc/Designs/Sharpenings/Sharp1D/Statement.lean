@@ -7,9 +7,10 @@ import Results.Strong.Relative
 This file imports only Mathlib (through the Statement files it imports).
 
 `BrickworkWeakRelSharp`: brickwork on an open chain of `n` sites is a weak `k`-design with relative error `ε` in depth
-`log (n/ε) / log ((q² + 1)/(2 q))`, up to a term of order `log log (n/ε)` and a term that depends only on `k` and `q`. The
-coefficient of `log (n/ε)` is the same for every `k`, and for `k ≥ 2` it is the best possible one, because a `k`-design is a
-2-design (`BlockEquilibration.BrickworkDepthLower` in `Misc/`). The other two constants are far from optimal.
+`log (n/ε) / log ((q² + 1)/(2 q))`, up to a term of order `log log (n/ε)` and a term that depends only on `k` and `q`.
+The coefficient of `log (n/ε)` is the same for every `k`. For `k ≥ 2` it cannot be improved, because a `k`-design is a
+2-design: the lower bound for brickwork on an even number of sites, `BlockEquilibration.BrickworkDepthLower` in `Misc/`,
+has the same one as `n → ∞`. The other two constants are far from optimal.
 -/
 
 noncomputable section

@@ -11,9 +11,9 @@ import Misc.Designs.Sharpenings.Sharp1D.Walls
 
 * `hsN_le_mix`: the inequality `‖E M Z‖² ≤ (1 - η) ‖F Z‖² + η ‖Q Z‖²` for conditional expectations `E`, `F`, `Q` and a
   map `M`, where `η` bounds the squared norm of the adjoint of `M` between the ranges of `E` and `F`.
-* `hsN_cutWord_le`: the gates at a set `Γ` of walls of equal parity contract the squared norm by `r ^ 2` on matrices that
-  are fixed by the twirl with the walls `D ∪ Γ` and killed by the one with the walls `D`, if no wall of `D` lies between
-  walls of `Γ`. This is the norm of brickwork on the interval between two walls of `D`.
+* `hsN_cutWord_le`: the gates at a set `Γ` of walls of equal parity contract the squared norm by `r ^ 2` on matrices
+  that are fixed by the twirl with the walls `D ∪ Γ` and killed by the one with the walls `D`, if no wall of `D` lies
+  between walls of `Γ`. This is the norm of brickwork on the interval between two walls of `D`.
 * **`hsN_cluster_le`**: with probability `1 - r ^ (2 j)` the walls `Γ` disappear in `j` layers, and otherwise they turn
   into the walls `dil^[j] Γ`.
 * **`hsN_layer_le`**: in one layer every wall independently disappears with probability `11/20` and otherwise turns into
@@ -98,8 +98,8 @@ theorem exists_interval {S : Finset ℤ} {I : Finset (Fin n)} (hI : I ∈ blocks
   have hM := (I.max' hne).2
   have hmM := hle _ (I.max'_mem hne)
   refine ⟨(I.min' hne : Fin n), (I.max' hne : Fin n) - (I.min' hne : Fin n) + 1,
-    ⟨fun j => ⟨(I.min' hne : Fin n) + j, by omega⟩, fun j j' h => Fin.ext (Nat.add_left_cancel (Fin.ext_iff.1 h))⟩, fun _ => rfl,
-    fun x => ⟨fun hx => ?_, ?_⟩⟩
+    ⟨fun j => ⟨(I.min' hne : Fin n) + j, by omega⟩, fun j j' h => Fin.ext (Nat.add_left_cancel (Fin.ext_iff.1 h))⟩,
+    fun _ => rfl, fun x => ⟨fun hx => ?_, ?_⟩⟩
   · have := hle x hx
     exact ⟨⟨(x : ℕ) - (I.min' hne : Fin n), by omega⟩, Fin.ext (Nat.add_sub_cancel' this.1)⟩
   · rintro ⟨j, rfl⟩
@@ -112,8 +112,8 @@ theorem exists_interval {S : Finset ℤ} {I : Finset (Fin n)} (hI : I ∈ blocks
     have hmem : ∀ y, y ∈ I ↔ wallIdx S y = i := fun y => by rw [← hi]; simp
     exact (hmem _).2 ((le_antisymm (h2.trans_eq h0.symm) h1).trans ((hmem _).1 (I.min'_mem hne)))
 
-/-- If all walls of `Γ` lie in the interval `I` between two walls of `D`, then on matrices that are fixed by the twirl with
-the walls `D ∪ Γ` the twirl with the walls `D` acts like the twirl of `I`. -/
+/-- If all walls of `Γ` lie in the interval `I` between two walls of `D`, then on matrices that are fixed by the twirl
+with the walls `D ∪ Γ` the twirl with the walls `D` acts like the twirl of `I`. -/
 theorem regionCE_eq_wallCE {D Γ : Finset ℤ} {I : Finset (Fin n)} (hI : I ∈ blocks n D)
     (hΓ : ∀ i : Fin (n - 1), ((i : ℕ) : ℤ) ∈ Γ → (pathEdge n i).1.1 ∈ I) {V : MatA}
     (hV : wallCE t α (D ∪ Γ) V = V) : regionCE t 0 α I V = wallCE t α D V := by
@@ -144,8 +144,8 @@ theorem regionCE_eq_wallCE {D Γ : Finset ℤ} {I : Finset (Fin n)} (hI : I ∈ 
     rw [← hV]
     exact regionCE_partCE t α (validP_blocks n _).1 hA hBA V
 
-/-- If `Γ` contains no cut of the chain, then only `0` is fixed by the twirl with the walls `D ∪ Γ` and killed by the one
-with the walls `D`. -/
+/-- If `Γ` contains no cut of the chain, then only `0` is fixed by the twirl with the walls `D ∪ Γ` and killed by the
+one with the walls `D`. -/
 theorem eq_zero_of_no_wall {D Γ : Finset ℤ} (h : ¬ ∃ i : Fin (n - 1), ((i : ℕ) : ℤ) ∈ Γ) {V : MatA}
     (hV : wallCE t α (D ∪ Γ) V = V) (h0 : wallCE t α D V = 0) : V = 0 := by
   rw [← h0, ← hV]
@@ -365,11 +365,12 @@ theorem hsN_coneWord_mix {D Γ : Finset ℤ} {j m : ℕ} (hΓ : Par (m + j) Γ)
       (1 - η) * hsN (wallCE t α D Z) + η * hsN (wallCE t α (D ∪ dil^[j] Γ) Z) :=
   hsN_le_mix (isCondExp_wallCE t α _) (isCondExp_wallCE t α _) (isCondExp_wallCE t α _)
     (fun X Y => hsRe_chanList t α _ X Y) (wallCE_wallCE t α subset_union_left) (chanList_wallCE_of_avoid t α hD)
-    (wallCE_chanList_of_avoid t α hD) (wallCE_wallCE t α subset_union_left) (wallCE_coneWord_wallCE t α D j hΓ) hη hgap Z
+    (wallCE_chanList_of_avoid t α hD) (wallCE_wallCE t α subset_union_left) (wallCE_coneWord_wallCE t α D j hΓ)
+    hη hgap Z
 
 /-- **`j` layers at a cluster of walls.** With the weight `1 - r ^ (2 j)`, `r = 2 q / (q ^ 2 + 1)`, the walls `Γ`
-disappear, and otherwise they become `dil^[j] Γ`, if all other walls are to the left or to the right of `Γ` at distance at
-least `j`. -/
+disappear, and otherwise they become `dil^[j] Γ`, if all other walls are to the left or to the right of `Γ` at distance
+at least `j`. -/
 theorem hsN_cluster_le (hq : 2 ≤ q) {D Γ : Finset ℤ} {j m : ℕ} (hΓ : Par (m + j) Γ)
     (hD : ∀ d ∈ D, (∀ c ∈ Γ, d + j ≤ c) ∨ ∀ c ∈ Γ, c + j ≤ d) (Z : MatA) :
     hsN (wallCE t α (D ∪ Γ) (chanList t 0 α (coneWord n j Γ) Z)) ≤
@@ -529,8 +530,8 @@ theorem hsN_wall_le (hq : 2 ≤ q) {D : Finset ℤ} {c : ℤ} (hc : c ∉ D) (Z 
     exact absurd (congrArg _ (Fin.ext (by exact_mod_cast mem_singleton.1 hi'))) hfe
   exact hsN_gate_le t α hq hc hV h0
 
-/-- **One layer.** In a layer of gates at walls `S` of equal parity, every wall independently disappears with probability
-`11/20` and otherwise turns into its two neighbours. -/
+/-- **One layer.** In a layer of gates at walls `S` of equal parity, every wall independently disappears with
+probability `11/20` and otherwise turns into its two neighbours. -/
 theorem hsN_layer_le (hq : 2 ≤ q) {m : ℕ} (S : Finset ℤ) : ∀ D : Finset ℤ, Par m S → Disjoint D S → ∀ Z : MatA,
     hsN (wallCE t α (D ∪ S) (chanList t 0 α (cutWord n S) Z)) ≤
       coinAvg (9 / 20) S fun A => hsN (wallCE t α (D ∪ dil A) Z) := by

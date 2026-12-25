@@ -8,25 +8,25 @@ import Misc.Designs.Sharpenings.Sharp1D.Statement
 
 ## Main results
 
-* `hsN_chainBrickwork_le_wallCE`: the squared norm after `T + 2` layers is at most the one after `T + 1` layers and the
-  twirl of pairs of neighbouring sites.
+* `hsN_chainBrickwork_eq_wallCE`: the squared norm after `T + 2` layers is the one after `T + 1` layers and the twirl of
+  the intervals between the walls that the last layer does not cross.
 * `hsN_chainBrickwork_half`: `T ≥ log (n/ε) / (2 log (1/r)) + …` layers bring the squared norm of every positive
   semidefinite matrix within the factor `1 + ε` of its value after the global Haar twirl, `r = 2 q / (q² + 1)`.
 * **`brickworkWeakRelSharp`**: the proof of `BrickworkWeakRelSharp`.
 
 ## Proof
 
-A circuit whose first half and reversed second half satisfy the norm bound has relative error `ε` (`relDesignLe_of_hsN`).
-For one half, follow the partition of the chain into intervals from the last layer to the first one. A layer removes a wall
-between two intervals with probability at least `11/20` and otherwise replaces it by its two neighbours (`hsN_layer_le`).
-This alone gives a rate per layer that depends on the merging bound. It is used only in two stretches of order
-`log log (n/ε)` layers, and in the first layers, whose number depends on `k` and `q`.
+A circuit whose first half and reversed second half satisfy the norm bound has relative error `ε`
+(`relDesignLe_of_hsN`). For one half, follow the partition of the chain into intervals from the last layer to the first
+one. A layer removes a wall between two intervals with probability at least `11/20` and otherwise replaces it by its two
+neighbours (`hsN_layer_le`). This alone gives a rate per layer that depends on the merging bound. It is
+used only in two stretches of order `log log (n/ε)` layers, and in the first layers, whose number depends on `k` and `q`.
 
 * After the last stretch the walls are rare, so that they form short runs at large distance.
 * In between, `j` layers remove a run of walls with probability `1 - r ^ (2 j)`, where `r` is the exact norm of two
   layers on any interval (`hsN_cluster_le`). There are at most `n` runs, so `n r ^ (2 j) ≤ ε` is enough.
-* If the `j` layers fail at a run, they leave about `j` walls for each of its walls. After the first stretch this costs a
-  bounded factor only.
+* If the `j` layers fail at a run, they leave about `j` walls for each of its walls. After the first stretch this costs
+  a bounded factor only.
 
 The sum over the positions of the walls is `runSum`.
 -/
@@ -60,9 +60,10 @@ theorem mem_chainLayer {r : ℕ} {e : Edge n} :
     e ∈ chainLayer n r ↔ ∃ i : Fin (n - 1), (i : ℕ) % 2 = r ∧ pathEdge n i = e := by
   simp [chainLayer]
 
-/-- The last layer consists of gates between the walls of one parity, so the output of `T + 2` layers is fixed by the
-twirl of these intervals, and this twirl absorbs the last layer. -/
-theorem hsN_chainBrickwork_le_wallCE (hn : 2 ≤ n) (s T : ℕ) (Y : Matrix (PReg n q t 0 × α) (PReg n q t 0 × α) ℂ) :
+/-- The last layer crosses only walls of one parity. The walls of the other parity divide the chain into the pairs of
+sites of its gates and at most two single sites at the ends. The output of `T + 2` layers is fixed by the twirl of these
+intervals, and this twirl absorbs the last layer. -/
+theorem hsN_chainBrickwork_eq_wallCE (hn : 2 ≤ n) (s T : ℕ) (Y : Matrix (PReg n q t 0 × α) (PReg n q t 0 × α) ℂ) :
     hsN (chanList t 0 α (chainBrickwork n s (T + 2)) Y) =
       hsN (wallCE t α ((Ico (0 : ℤ) n).filter fun c => (c + (s + (T + 1) : ℕ)) % 2 = 1)
         (chanList t 0 α (chainBrickwork n s (T + 1)) Y)) := by
@@ -294,7 +295,8 @@ theorem hsN_chainBrickwork_half {n q k : ℕ} (hq : 2 ≤ q) (hn : 2 ≤ n) (hk 
       have h4 : (100 : ℝ) ≤ Real.exp 5 := by
         have h6 : Real.exp 5 = Real.exp 1 ^ 5 := by rw [← Real.exp_nat_mul]; norm_num
         rw [h6]
-        exact le_trans (by norm_num) (pow_le_pow_left₀ (by norm_num : (0 : ℝ) ≤ 2.7) (by linarith [Real.exp_one_gt_d9]) 5)
+        exact le_trans (by norm_num)
+          (pow_le_pow_left₀ (by norm_num : (0 : ℝ) ≤ 2.7) (by linarith [Real.exp_one_gt_d9]) 5)
       have h5 := mul_le_mul_of_nonneg_right h4 (by linarith : 0 ≤ 1 + ℓ)
       rw [div_le_iff₀ (by norm_num)]
       linarith only [h5, hj3, hℓ]
@@ -409,7 +411,7 @@ theorem hsN_chainBrickwork_half {n q k : ℕ} (hq : 2 ≤ q) (hn : 2 ≤ n) (hk 
   have s5 := runSum_le (b := (19 / 20 : ℝ) ^ i / 9) (η := 18 * ρ) (G := 38 * j + 2 * i) (by positivity) (by positivity)
     (by push_cast; linarith only [hi1]) hfar
   obtain ⟨T', hT'⟩ : ∃ T', a + i' + j + i = T' + 1 := ⟨a + i' + j + i - 1, by omega⟩
-  have htop := hsN_chainBrickwork_le_wallCE t α hn s T' Y
+  have htop := hsN_chainBrickwork_eq_wallCE t α hn s T' Y
   rw [show T' + 2 = a + i' + j + i + 1 by omega, ← hT', ← hS₀] at htop
   rw [htop]
   refine s4.trans ?_

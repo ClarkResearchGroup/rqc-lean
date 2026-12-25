@@ -4,8 +4,8 @@ import Mathlib
 # Sums over sets of integers with one factor `η` per run
 
 A run of a finite set `C` of integers is a maximal subset in which neighbouring elements are at most `G` apart.
-`runSum b η G p S` is the sum over all `C ⊆ S` of `b` to the number of elements of `C` times `η` to the number of runs of
-`C`, where a run that begins at distance at most `G` after the integer `p` is not counted.
+`runSum b η G p S` is the sum over all `C ⊆ S` of `b` to the number of elements of `C` times `η` to the number of runs
+of `C`, where a run that begins at distance at most `G` after the integer `p` is not counted.
 
 ## Main results
 
@@ -146,7 +146,8 @@ theorem runSum_mono_set (hb : 0 ≤ b) (hη : 0 ≤ η) (G : ℕ) (p : ℤ) {S T
 
 theorem runSum_mono_pos (hb : 0 ≤ b) (hη : 0 ≤ η) (hη1 : η ≤ 1) (G : ℕ) {p p' : ℤ} (h : p ≤ p') (S : Finset ℤ) :
     runSum b η G p S ≤ runSum b η G p' S := by
-  refine sum_le_sum fun C _ => mul_le_mul_of_nonneg_left (pow_le_pow_of_le_one hη hη1 (card_le_card ?_)) (pow_nonneg hb _)
+  refine sum_le_sum fun C _ => mul_le_mul_of_nonneg_left (pow_le_pow_of_le_one hη hη1 (card_le_card ?_))
+    (pow_nonneg hb _)
   intro c hc
   obtain ⟨h1, h2, h3⟩ := mem_filter.1 hc
   exact mem_filter.2 ⟨h1, by omega, h3⟩
@@ -184,8 +185,8 @@ theorem runSum_insert (G : ℕ) {p m : ℤ} (hp : p ≤ m) {S : Finset ℤ} (hS 
 
 /-! ## One layer -/
 
-/-- One layer on `runSum`: every element is removed with probability `1 − u` and otherwise replaced by its two neighbours.
-The weight `b` becomes `u (2 b + b ^ 2)`, and runs may have gaps that are longer by two. -/
+/-- One layer on `runSum`: every element is removed with probability `1 − u` and otherwise replaced by its two
+neighbours. The weight `b` becomes `u (2 b + b ^ 2)`, and runs may have gaps that are longer by two. -/
 theorem coinAvg_runSum_dil_le {u : ℝ} (hb : 0 ≤ b) (hη : 0 ≤ η) (hη1 : η ≤ 1) (hu0 : 0 ≤ u) (hu1 : u ≤ 1) (G : ℕ)
     {S : Finset ℤ} (hS : ∀ c ∈ S, ∀ d ∈ S, c < d → c + 2 ≤ d) {p : ℤ} (hp : ∀ c ∈ S, p + 2 ≤ c) :
     (coinAvg u S fun A => runSum b η G (p + 1) (dil A)) ≤ runSum (u * (2 * b + b ^ 2)) η (G + 2) p S := by

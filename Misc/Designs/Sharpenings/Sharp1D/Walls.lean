@@ -6,17 +6,17 @@ import Misc.Designs.Sharpenings.Sharp1D.RunSum
 /-!
 # Partitions of a chain into intervals, and layers of gates across their walls
 
-A finite set `S` of integers, the walls, divides the sites `0, …, n - 1` into intervals: the wall `c` separates the sites
-`c` and `c + 1`. `wallCE S` is the product of the Haar twirls of these intervals. Integers outside `0, …, n - 2` have no
-effect. `cutWord n C` is the list of the gates `(c, c + 1)` with `c ∈ C`.
+A finite set `S` of integers, the walls, divides the sites `0, …, n - 1` into intervals: the wall `c` separates the
+sites `c` and `c + 1`. `wallCE S` is the product of the Haar twirls of these intervals. Integers outside
+`0, …, n - 2` have no effect. `cutWord n C` is the list of the gates `(c, c + 1)` with `c ∈ C`.
 
 ## Main results
 
 * `hsN_wallCE_mono`: more walls, larger norm. `hsN_wallCE_le`: at most `κ ^ |S|` times the norm of the global twirl.
 * `wallCE_chanList_of_avoid`, `chanList_wallCE_of_avoid`: a gate away from the walls is absorbed.
 * `wallCE_chainLayer`: from a layer of brickwork, `wallCE S` absorbs all gates except those at the walls.
-* **`wallCE_cutWord_wallCE`**: before the gates at the walls `C`, the walls `C` can be replaced by the walls `dil C`, the
-  two neighbours of every wall. `wallCE_cutWord_fixed` is the adjoint statement.
+* **`wallCE_cutWord_wallCE`**: before the gates at the walls `C`, the walls `C` can be replaced by the walls `dil C`,
+  the two neighbours of every wall. `wallCE_cutWord_fixed` is the adjoint statement.
 -/
 
 open Matrix Finset
@@ -319,7 +319,8 @@ theorem wallCE_chanList_of_avoid {S : Finset ℤ} {w : List (Edge n)}
 theorem wallCE_chainLayer {S : Finset ℤ} {r : ℕ} (hS : ∀ c ∈ S, c % 2 = r) (X : MatA) :
     wallCE t α S (chanList t 0 α (chainLayer n r) X) = wallCE t α S (chanList t 0 α (cutWord n S) X) := by
   set L := (List.finRange (n - 1)).filter fun i => i.1 % 2 = r with hL
-  have h1 : L.filter (fun i : Fin (n - 1) => ((i : ℕ) : ℤ) ∈ S) = (List.finRange (n - 1)).filter fun i : Fin (n - 1) => ((i : ℕ) : ℤ) ∈ S := by
+  have h1 : L.filter (fun i : Fin (n - 1) => ((i : ℕ) : ℤ) ∈ S) =
+      (List.finRange (n - 1)).filter fun i : Fin (n - 1) => ((i : ℕ) : ℤ) ∈ S := by
     rw [hL, List.filter_filter]
     refine List.filter_congr fun i _ => ?_
     by_cases h : ((i : ℕ) : ℤ) ∈ S
