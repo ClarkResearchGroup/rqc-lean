@@ -1210,6 +1210,14 @@ carry a `#print axioms` line in its own file. Every report should read
 -- Strong relative error for one-dimensional brickwork (statements in StrongKDesign/Brickwork/RelStatement.lean)
 #print axioms StrongKDesign.brickworkRelDesign
 #print axioms StrongKDesign.brickworkRelDesignAdaptive
+-- Relative error: the operational definitions and the order of the Choi matrices
+-- (StrongKDesign/Operational/Relative.lean)
+#print axioms StrongKDesign.isRelativeDesign_circuitLaw_iff
+#print axioms StrongKDesign.isRelativeDesign_randomEdgeLaw_iff
+#print axioms StrongKDesign.isRelativeDesign_scheduleLaw_iff
+#print axioms StrongKDesign.isStrongRelativeDesign_circuitLaw_iff
+#print axioms StrongKDesign.isStrongRelativeDesign_randomEdgeLaw_iff
+#print axioms StrongKDesign.isStrongRelativeDesign_scheduleLaw_iff
 -- Lower bounds that no upper-bound proof uses (`Designs/LowerBounds/`)
 #print axioms StrongKDesign.OrderLower.orderRankBound
 #print axioms StrongKDesign.OrderLower.orderGateLower
