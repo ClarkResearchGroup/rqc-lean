@@ -652,6 +652,8 @@ carry a `#print axioms` line in its own file. Every report should read
 #print axioms PathGap.Qubit.qubitBrickworkTheorem
 #print axioms PathGap.Qubit.qubitGapTheorem
 #print axioms PathGap.Qubit.qubitPathGapTheorem
+-- PathGap/Qubit/FourSite: four qubits, the twirls over the sites {0,1} and {1,2,3}, every order
+#print axioms PathGap.fourSiteTheorem
 
 -- BrauerLevels/Levels (note §1; statements in BrauerLevels/Levels/Statement.lean)
 #print axioms BrauerLevels.jEqSpan
