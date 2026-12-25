@@ -16,8 +16,8 @@ and both are monotone in `ε` (`Equivalence.lean`); a design for `t` queries is 
 * `MomentOrder ν t a b`: `a Φ_Haar ≼ Φ_ν ≼ b Φ_Haar` in the completely positive order, where
   `Φ_ν(X) = E_ν (U^{⊗t} ⊗ 1) X (U^{⊗t} ⊗ 1)†` is the `t`-copy channel (`moment`) with a reference system.
 
-The *additive error*, the diamond norm of `Φ_ν - Φ_Haar`, is a third and weaker notion, not treated here: it covers only
-experiments that make all queries in parallel.
+The *additive error*, the diamond norm of `Φ_ν - Φ_Haar`, covers only experiments that make all queries in parallel.
+`AdditiveStatement.lean` compares it with strong designs.
 
 ## Main statements
 

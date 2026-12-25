@@ -95,10 +95,35 @@ before the measurement. The measurable error for queries to $U$ alone is due to 
 $\varepsilon$-approximate design here is a strong $2\varepsilon$-approximate design there. For $t=2$ the smallest
 such $\varepsilon$ is the quantity $\mathrm{Err}_2$ of Parella-Dilm\'e, Barber\`a-Rodr\'iguez, Oliviero and Mele (arXiv:2608.13491).
 
-The \emph{additive error} is a different and weaker notion. It is the diamond norm
-$\|\Phi_\nu-\Phi_{\mathrm{Haar}}\|_\diamond$, or its analogue for a mixture of $U$ and $\bar U$, and it covers only
-experiments that make all $t$ queries in parallel. It is at most the measurable error in the trace-norm convention
-(arXiv:2509.26310, Lemmas 6 and 7). These comparisons are not in Lean.
+These comparisons with the measurable error are not in Lean.
+
+\paragraph{Additive error.} The usual \emph{additive error} is the diamond norm
+$\|\Phi_\nu-\Phi_{\mathrm{Haar}}\|_\diamond$, which covers experiments that make all $t$ queries to $U$ in parallel. To
+compare it with strong designs, choose a type $w_k(U)\in\{U,U^T,U^\dagger,\bar U\}$ for each copy, let
+\[
+\Phi^w_\nu(X)=\mathbb E_\nu\,W X W^\dagger,\qquad W=w_1(U)\otimes\cdots\otimes w_t(U),
+\]
+and call $\max_w\|\Phi^w_\nu-\Phi^w_{\mathrm{Haar}}\|_\diamond$ the additive error for all query types. The usual one is
+the term in which every $w_k(U)$ is $U$.
+
+\begin{theorem}[Strong designs and additive error]\label{thm:additive}
+\leavevmode
+\begin{enumerate}
+\item[(a)] For every $t$, a strong $\varepsilon$-approximate $t$-design has additive error at most $2\varepsilon$ for all
+  query types.
+\item[(b)] Let $\nu$ be an ensemble on $n$ qudits such that $(v_1\otimes\cdots\otimes v_n)U$ and
+  $U(v_1\otimes\cdots\otimes v_n)$ have the same law as $U$ for all single-site unitaries $v_i$. Then $\nu$ is a strong
+  $\varepsilon$-approximate 2-design if and only if its additive error for all query types is at most $2\varepsilon$, so
+  adaptive queries gain nothing. This holds for every circuit $C_S$ in which every site is touched by a gate.
+\end{enumerate}
+\end{theorem}
+\noindent Lean: \texttt{ApproxDesign.additiveOfStrong}, \texttt{strongIffAdditive}, \texttt{strongIffAdditiveCircuit}
+(\texttt{ApproxDesign/AdditiveStatement.lean}).
+
+In (b), Bob replaces an adaptive experiment by a parallel one through teleportation, and may have to change the types: $U$
+followed by $U^\dagger$ becomes $U^T$ and $U^\dagger$ in parallel. Copies of $U$ and $\bar U$ alone, as in the additive
+error of strong designs in arXiv:2509.26310, do not suffice. For the gates $(1,2),(3,4),(2,3)$ on four qubits, half the
+largest diamond norm is $64/85$ with $U$ and $\bar U$ and $16/17$ with all four types (an exact computation, not in Lean).
 
 \paragraph{Lean names.} The main theorems below are stated with Definition~\ref{def:designs} in
 \texttt{ApproxDesign/CircuitStatement.lean}. They are derived from theorems of \texttt{StrongDesign} and

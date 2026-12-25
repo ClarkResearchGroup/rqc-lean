@@ -5,10 +5,12 @@ import ApproxDesign.Basic
 
 `exists_parallel`: Bob can apply `U^{⊗t} ⊗ 1` to any state on `t` copies and a reference and then measure, with `t`
 queries to `U` one after the other. He keeps the copies in his memory and swaps them into the black box one by one.
+`exists_parallel_piTensor` is the general version, where copy `k` is queried with its own type `w k`.
 
 * `piTensor A` is the tensor product `⨂ j, A j` of a family of matrices; `tensorPow t U` is the constant case.
 * `swapMat k` exchanges the system with copy `k`. Conjugating `U ⊗ 1` by it gives `U` on copy `k`
-  (`swapMat_conj_query`), so after `k` queries `U` has been applied to the first `k` copies (`piTensor_step`).
+  (`swapMat_conj_query`), so after `k` queries `A j` has been applied to every copy `j < k` (`piTensor_step`), where
+  `A j` is the operator of the `j`-th query.
 -/
 
 open Matrix MeasureTheory
@@ -37,10 +39,10 @@ theorem piTensor_one {t : ℕ} : piTensor (fun _ : Fin t => (1 : Matrix ι ι �
   ext f g
   simp [piTensor, one_apply, Finset.prod_ite_zero, funext_iff]
 
-/-- Applying `U` to copy `k`, after it was applied to the copies before `k`. -/
-theorem piTensor_step {t : ℕ} (U : Matrix ι ι ℂ) (k : Fin t) :
-    piTensor (fun j => if j = k then U else 1) * piTensor (fun j => if (j : ℕ) < k then U else 1) =
-      piTensor fun j => if (j : ℕ) < k + 1 then U else 1 := by
+/-- Applying `A k` to copy `k`, after `A j` was applied to every copy `j` before `k`. -/
+theorem piTensor_step {t : ℕ} (A : Fin t → Matrix ι ι ℂ) (k : Fin t) :
+    piTensor (fun j => if j = k then A k else 1) * piTensor (fun j => if (j : ℕ) < k then A j else 1) =
+      piTensor fun j => if (j : ℕ) < k + 1 then A j else 1 := by
   rw [piTensor_mul]
   congr 1
   funext j
@@ -130,27 +132,29 @@ theorem position_unitary (k : ℕ) :
   · by_cases h : k < t <;> simp [position, h, swapMat_conjTranspose, swapMat_mul_self]
 
 /-- One round: bring copy `k` into the system and query. -/
-theorem query_step (U : Matrix ι ι ℂ) (k : Fin t) :
-    (U ⊗ₖ (1 : Matrix ((Fin t → ι) × R) ((Fin t → ι) × R) ℂ)) * (swapMat k * (position t k)ᴴ) *
-        (position t k * (1 ⊗ₖ (piTensor (fun j => if (j : ℕ) < k then U else 1) ⊗ₖ (1 : Matrix R R ℂ)))) =
+theorem query_step (A : Fin t → Matrix ι ι ℂ) (k : Fin t) :
+    (A k ⊗ₖ (1 : Matrix ((Fin t → ι) × R) ((Fin t → ι) × R) ℂ)) * (swapMat k * (position t k)ᴴ) *
+        (position t k * (1 ⊗ₖ (piTensor (fun j => if (j : ℕ) < k then A j else 1) ⊗ₖ (1 : Matrix R R ℂ)))) =
       position t (k + 1) *
-        (1 ⊗ₖ (piTensor (fun j => if (j : ℕ) < k + 1 then U else 1) ⊗ₖ (1 : Matrix R R ℂ))) := by
-  have h : (1 : Matrix ι ι ℂ) ⊗ₖ (piTensor (fun j => if (j : ℕ) < k + 1 then U else 1) ⊗ₖ (1 : Matrix R R ℂ)) =
-      swapMat k * (U ⊗ₖ 1) * swapMat k *
-        (1 ⊗ₖ (piTensor (fun j => if (j : ℕ) < k then U else 1) ⊗ₖ (1 : Matrix R R ℂ))) := by
+        (1 ⊗ₖ (piTensor (fun j => if (j : ℕ) < k + 1 then A j else 1) ⊗ₖ (1 : Matrix R R ℂ))) := by
+  have h : (1 : Matrix ι ι ℂ) ⊗ₖ (piTensor (fun j => if (j : ℕ) < k + 1 then A j else 1) ⊗ₖ (1 : Matrix R R ℂ)) =
+      swapMat k * (A k ⊗ₖ 1) * swapMat k *
+        (1 ⊗ₖ (piTensor (fun j => if (j : ℕ) < k then A j else 1) ⊗ₖ (1 : Matrix R R ℂ))) := by
     rw [swapMat_conj_query, ← mul_kronecker_mul, ← mul_kronecker_mul, piTensor_step, one_mul, one_mul]
   rw [h, position_succ]
   simp only [← Matrix.mul_assoc, swapMat_mul_self, Matrix.one_mul]
   simp only [Matrix.mul_assoc]
   rw [← Matrix.mul_assoc (position t k)ᴴ, (position_unitary _).1, Matrix.one_mul]
 
-/-- Every measurement on `(U^{⊗t} ⊗ 1) ρ (U^{⊗t} ⊗ 1)†` is an experiment with `t` queries to `U`. -/
-theorem exists_parallel [Nonempty ι] (t : ℕ) {R Ω : Type} [Fintype R] [DecidableEq R] [Fintype Ω]
+/-- Every measurement after `t` parallel queries, the `k`-th of type `w k`, is an experiment with `t` queries of these
+types. -/
+theorem exists_parallel_piTensor [Nonempty ι] (w : Fin t → StrongDesign.Query) {R Ω : Type} [Fintype R]
+    [DecidableEq R] [Fintype Ω]
     (ρ : Matrix ((Fin t → ι) × R) ((Fin t → ι) × R) ℂ) (hρ : ρ.PosSemidef) (hρ1 : ρ.trace = 1)
     (M : Ω → Matrix ((Fin t → ι) × R) ((Fin t → ι) × R) ℂ) (hM : ∀ o, (M o).PosSemidef) (hM1 : ∑ o, M o = 1) :
-    ∃ (x : Experiment ι t) (e : x.Outcome ≃ Ω), x.QueriesOnlyU ∧ ∀ (U : Matrix ι ι ℂ) (o : x.Outcome),
-      (x.M o * x.run U).trace =
-        (M (e o) * ((tensorPow t U ⊗ₖ (1 : Matrix R R ℂ)) * ρ * (tensorPow t U ⊗ₖ (1 : Matrix R R ℂ))ᴴ)).trace := by
+    ∃ (x : Experiment ι t) (e : x.Outcome ≃ Ω), x.query = w ∧ ∀ (U : Matrix ι ι ℂ) (o : x.Outcome),
+      (x.M o * x.run U).trace = (M (e o) * ((piTensor (fun k => (w k).apply U) ⊗ₖ (1 : Matrix R R ℂ)) * ρ *
+        (piTensor (fun k => (w k).apply U) ⊗ₖ (1 : Matrix R R ℂ))ᴴ)).trace := by
   obtain ⟨i₀⟩ := ‹Nonempty ι›
   let C : ℕ → Matrix (ι × ((Fin t → ι) × R)) (ι × ((Fin t → ι) × R)) ℂ := position t
   have hC (k : ℕ) : (C k)ᴴ * C k = 1 ∧ C k * (C k)ᴴ = 1 := position_unitary k
@@ -158,7 +162,7 @@ theorem exists_parallel [Nonempty ι] (t : ℕ) {R Ω : Type} [Fintype R] [Decid
     { Memory := (Fin t → ι) × R
       Kraus := Unit
       Outcome := Ω
-      query := fun _ => .fwd
+      query := w
       ρ := single i₀ i₀ 1 ⊗ₖ ρ
       ρ_psd := by
         refine PosSemidef.kronecker ?_ hρ
@@ -177,24 +181,24 @@ theorem exists_parallel [Nonempty ι] (t : ℕ) {R Ω : Type} [Fintype R] [Decid
           ext a b
           simp [Matrix.sum_apply, Finset.mul_sum]
         rw [← Finset.sum_mul, ← Finset.mul_sum, h, Matrix.mul_one, (hC t).2] }
-  refine ⟨x, Equiv.refl _, fun _ => rfl, fun U o => ?_⟩
+  refine ⟨x, Equiv.refl _, rfl, fun U o => ?_⟩
+  let A : Fin t → Matrix ι ι ℂ := fun k => (w k).apply U
   -- the operator applied to the initial state in the first `k` queries
   let B : ℕ → Matrix (ι × ((Fin t → ι) × R)) (ι × ((Fin t → ι) × R)) ℂ := fun k =>
-    C k * (1 ⊗ₖ (piTensor (fun j : Fin t => if (j : ℕ) < k then U else 1) ⊗ₖ (1 : Matrix R R ℂ)))
+    C k * (1 ⊗ₖ (piTensor (fun j : Fin t => if (j : ℕ) < k then A j else 1) ⊗ₖ (1 : Matrix R R ℂ)))
   have hB0 : B 0 = 1 := by simp [B, C, position, piTensor_one]
-  have hBt : B t = C t * (1 ⊗ₖ (tensorPow t U ⊗ₖ (1 : Matrix R R ℂ))) := by
+  have hBt : B t = C t * (1 ⊗ₖ (piTensor A ⊗ₖ (1 : Matrix R R ℂ))) := by
     simp only [B, Fin.is_lt, ite_true]
-    rfl
   have hrun : x.run U = B t * x.ρ * (B t)ᴴ := by
     have h := foldl_eq (fun σ (k : Fin t) =>
-      let A := (x.query k).apply U ⊗ₖ (1 : Matrix x.Memory x.Memory ℂ)
-      A * (∑ j, x.K k j * σ * (x.K k j)ᴴ) * Aᴴ) (fun k => B k * x.ρ * (B k)ᴴ) fun k => by
-        have hs : B (k + 1) = (U ⊗ₖ 1) * (swapMat k * (C k)ᴴ) * B k := (query_step U k).symm
+      let Q := (x.query k).apply U ⊗ₖ (1 : Matrix x.Memory x.Memory ℂ)
+      Q * (∑ j, x.K k j * σ * (x.K k j)ᴴ) * Qᴴ) (fun k => B k * x.ρ * (B k)ᴴ) fun k => by
+        have hs : B (k + 1) = (A k ⊗ₖ 1) * (swapMat k * (C k)ᴴ) * B k := (query_step A k).symm
         simp only [hs, conjTranspose_mul, Matrix.mul_assoc]
-        simp [x, StrongDesign.Query.apply, Matrix.mul_assoc]
+        simp [x, A, Matrix.mul_assoc]
     simp only [hB0, Matrix.one_mul, conjTranspose_one, Matrix.mul_one] at h
     exact h
-  set T := tensorPow t U ⊗ₖ (1 : Matrix R R ℂ)
+  set T := piTensor A ⊗ₖ (1 : Matrix R R ℂ)
   calc (x.M o * x.run U).trace
       = (C t * ((1 ⊗ₖ M o) * ((C t)ᴴ * C t) * (1 ⊗ₖ T) * x.ρ * (1 ⊗ₖ T)ᴴ) * (C t)ᴴ).trace := by
         rw [hrun, hBt, conjTranspose_mul]
@@ -205,5 +209,15 @@ theorem exists_parallel [Nonempty ι] (t : ℕ) {R Ω : Type} [Fintype R] [Decid
         rw [conjTranspose_kronecker, conjTranspose_one, ← mul_kronecker_mul, ← mul_kronecker_mul,
           ← mul_kronecker_mul, trace_kronecker]
         simp [Matrix.mul_assoc]
+
+/-- Every measurement on `(U^{⊗t} ⊗ 1) ρ (U^{⊗t} ⊗ 1)†` is an experiment with `t` queries to `U`. -/
+theorem exists_parallel [Nonempty ι] (t : ℕ) {R Ω : Type} [Fintype R] [DecidableEq R] [Fintype Ω]
+    (ρ : Matrix ((Fin t → ι) × R) ((Fin t → ι) × R) ℂ) (hρ : ρ.PosSemidef) (hρ1 : ρ.trace = 1)
+    (M : Ω → Matrix ((Fin t → ι) × R) ((Fin t → ι) × R) ℂ) (hM : ∀ o, (M o).PosSemidef) (hM1 : ∑ o, M o = 1) :
+    ∃ (x : Experiment ι t) (e : x.Outcome ≃ Ω), x.QueriesOnlyU ∧ ∀ (U : Matrix ι ι ℂ) (o : x.Outcome),
+      (x.M o * x.run U).trace =
+        (M (e o) * ((tensorPow t U ⊗ₖ (1 : Matrix R R ℂ)) * ρ * (tensorPow t U ⊗ₖ (1 : Matrix R R ℂ))ᴴ)).trace := by
+  obtain ⟨x, e, hx, h⟩ := exists_parallel_piTensor (fun _ : Fin t => .fwd) ρ hρ hρ1 M hM hM1
+  exact ⟨x, e, congrFun hx, h⟩
 
 end ApproxDesign

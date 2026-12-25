@@ -16,7 +16,8 @@ A relative-error design need not be a strong one, because it bounds only queries
 
 These are the definitions that the theorems about circuits use (`CircuitStatement.lean`). `EquivalenceStatement.lean`
 states that they agree with the usual ones: total variation distance for adaptive experiments, and the completely
-positive order of the `t`-copy channels. The `ε` of a strong design is a total variation distance. The papers on strong
+positive order of the `t`-copy channels. `AdditiveStatement.lean` compares strong designs with additive error, the
+diamond norm for parallel queries. The `ε` of a strong design is a total variation distance. The papers on strong
 designs (arXiv:2509.26310) bound the trace norm between Bob's final states, so their `ε` is twice the one here.
 
 An ensemble is a measure `ν` on the unitary group `UG ι`; `haar ι` is Haar measure, and `Query` lists the four query

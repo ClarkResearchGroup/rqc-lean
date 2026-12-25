@@ -1016,3 +1016,6 @@ carry a `#print axioms` line in its own file, plus the PcgLean headline theorems
 #print axioms ApproxDesign.IsRelativeDesign.of_le
 #print axioms ApproxDesign.isStrongDesign_circuitLaw_iff
 #print axioms ApproxDesign.isRelativeDesign_circuitLaw_iff
+#print axioms ApproxDesign.additiveOfStrong
+#print axioms ApproxDesign.strongIffAdditive
+#print axioms ApproxDesign.strongIffAdditiveCircuit
