@@ -1,3 +1,4 @@
+import ApproxDesign.LawStatement
 import Architectures.RandomEdges.DepthStatement
 import StrongKDesign.RandomEdge.MatchedLog.CascStatement
 
@@ -21,7 +22,7 @@ seed at accuracy `θ = min ε (1/4)` feeds the middle at accuracy `θ² / (2 (4k
 
 ## Main statements
 
-* `RandomEdgeExpansionConstCasc`: `T ≥ randomEdgeCascC q k · (E/h) log (n/ε)` gates have strong `k`-error at most `ε`.
+* `RandomEdgeExpansionConstCasc`: `T ≥ randomEdgeCascC q k · (E/h) log (n/ε)` gates form a strong `ε`-approximate `k`-design.
 * `RandomEdgeExpansionDegConstCasc`: at maximum degree at most `d`, `T ≥ randomEdgeCascC q k · (d/h) n log (n/ε)`.
 * `RandomEdgeAllToAllConstCasc`: all-to-all circuits, `T ≥ 2 randomEdgeCascC q k · n log (n/ε)`.
 * `RandomEdgeStarConstCasc`: random edges of a star, `T ≥ randomEdgeCascC q k · n log (n/ε)`.
@@ -36,6 +37,7 @@ noncomputable section
 namespace StrongKDesign
 
 open StrongDesign
+open ApproxDesign (IsStrongDesign randomEdgeLaw)
 
 /-! ## Explicit constants -/
 
@@ -49,43 +51,47 @@ def randomEdgeDiamCascC (q k : ℕ) : ℝ :=
 
 /-! ## The statements -/
 
-/-- **Random edges of a graph with edge expansion at least `h`**: `T ≥ randomEdgeCascC q k · (E/h) log (n/ε)` gates have
-strong `k`-error at most `ε`. -/
+/-- **Random edges of a graph with edge expansion at least `h`**: `T ≥ randomEdgeCascC q k · (E/h) log (n/ε)` gates form a
+strong `ε`-approximate `k`-design. -/
 def RandomEdgeExpansionConstCasc : Prop :=
   ∀ (q k : ℕ), 2 ≤ q → 2 ≤ k →
     ∀ (n : ℕ) (h ε : ℝ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (T : ℕ),
       2 ≤ n → 0 < h → EdgeExpansionGe G h → 0 < ε → ε ≤ 1 →
-      randomEdgeCascC q k * ((reE G : ℝ) / h * Real.log (n / ε)) ≤ T → SErrLe (iidLawW n q (reW G) T) k ε
+      randomEdgeCascC q k * ((reE G : ℝ) / h * Real.log (n / ε)) ≤ T →
+      IsStrongDesign (randomEdgeLaw q (reW G) T) k ε
 
 /-- **Random edges of a graph with edge expansion at least `h` and maximum degree at most `d`**:
-`T ≥ randomEdgeCascC q k · (d/h) n log (n/ε)` gates have strong `k`-error at most `ε`. -/
+`T ≥ randomEdgeCascC q k · (d/h) n log (n/ε)` gates form a strong `ε`-approximate `k`-design. -/
 def RandomEdgeExpansionDegConstCasc : Prop :=
   ∀ (q k : ℕ), 2 ≤ q → 2 ≤ k →
     ∀ (n d : ℕ) (h ε : ℝ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (T : ℕ),
       2 ≤ n → 0 < h → MaxDegLe G d → EdgeExpansionGe G h → 0 < ε → ε ≤ 1 →
-      randomEdgeCascC q k * ((d : ℝ) / h * (n * Real.log (n / ε))) ≤ T → SErrLe (iidLawW n q (reW G) T) k ε
+      randomEdgeCascC q k * ((d : ℝ) / h * (n * Real.log (n / ε))) ≤ T →
+      IsStrongDesign (randomEdgeLaw q (reW G) T) k ε
 
 /-- **All-to-all random circuits**: `T ≥ 2 randomEdgeCascC q k · n log (n/ε)` gates on uniformly random pairs of sites
-have strong `k`-error at most `ε`. -/
+form a strong `ε`-approximate `k`-design. -/
 def RandomEdgeAllToAllConstCasc : Prop :=
   ∀ (q k : ℕ), 2 ≤ q → 2 ≤ k →
     ∀ (n : ℕ) (ε : ℝ) (T : ℕ), 2 ≤ n → 0 < ε → ε ≤ 1 →
-      randomEdgeCascC q k * 2 * (n * Real.log (n / ε)) ≤ T → SErrLe (iidLaw n q T) k ε
+      randomEdgeCascC q k * 2 * (n * Real.log (n / ε)) ≤ T →
+      IsStrongDesign (randomEdgeLaw q (unifW n) T) k ε
 
-/-- **Random edges of a star**: `T ≥ randomEdgeCascC q k · n log (n/ε)` gates have strong `k`-error at most `ε`. -/
+/-- **Random edges of a star**: `T ≥ randomEdgeCascC q k · n log (n/ε)` gates form a strong `ε`-approximate `k`-design. -/
 def RandomEdgeStarConstCasc : Prop :=
   ∀ (q k : ℕ), 2 ≤ q → 2 ≤ k →
     ∀ (n : ℕ) (c : Fin n) (ε : ℝ) (T : ℕ), 2 ≤ n → 0 < ε → ε ≤ 1 →
-      randomEdgeCascC q k * (n * Real.log (n / ε)) ≤ T → SErrLe (iidLawW n q (reW (starGraph c)) T) k ε
+      randomEdgeCascC q k * (n * Real.log (n / ε)) ≤ T →
+      IsStrongDesign (randomEdgeLaw q (reW (starGraph c)) T) k ε
 
 /-- **Random edges of a connected graph of maximum degree at most `q²`**:
-`T ≥ randomEdgeDiamCascC q k · E (diam G + log (1/ε))` gates have strong `k`-error at most `ε`. -/
+`T ≥ randomEdgeDiamCascC q k · E (diam G + log (1/ε))` gates form a strong `ε`-approximate `k`-design. -/
 def RandomEdgeDiamConstCasc : Prop :=
   ∀ (q k : ℕ), 2 ≤ q → 2 ≤ k →
     ∀ (n : ℕ) (ε : ℝ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (T : ℕ),
       2 ≤ n → G.Connected → (∀ v, G.degree v ≤ q ^ 2) → 0 < ε → ε ≤ 1 →
       randomEdgeDiamCascC q k * ((reE G : ℝ) * (G.diam + Real.log (1 / ε))) ≤ T →
-      SErrLe (iidLawW n q (reW G) T) k ε
+      IsStrongDesign (randomEdgeLaw q (reW G) T) k ε
 
 end StrongKDesign
 

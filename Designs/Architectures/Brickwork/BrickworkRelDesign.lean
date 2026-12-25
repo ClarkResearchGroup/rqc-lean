@@ -1,4 +1,5 @@
 import StrongKDesign.Brickwork.RelNorm
+import StrongKDesign.Operational.Relative
 import StrongKDesign.StrongRelChannel
 
 /-!
@@ -17,8 +18,6 @@ By `hsN_chainBrickwork_sub_haarCE_le` the averaged channel of the circuit differ
 ## Main results
 
 * **`brickworkRelDesign : BrickworkRelDesign`**: the strong `k`-design with relative error `ε`.
-* **`brickworkRelDesignAdaptive : BrickworkRelDesignAdaptive`**: the same bound for the outcome probabilities of
-  adaptive experiments with at most `k` queries `U, Uᵀ, U†, Ū`.
 -/
 
 open Matrix MeasureTheory
@@ -66,14 +65,9 @@ theorem brickFactor_pow_mul_le {q k n T : ℕ} {ε : ℝ} (hq : 2 ≤ q) (hε : 
 `T ≥ 1 + (2 n k log q + log (1/ε)) / brickRate q`. -/
 theorem brickworkRelDesign : BrickworkRelDesign := by
   intro q k n s ε hq hn hε T hT
-  exact strongRelLe_of_chanList_contraction (by omega) (by positivity) (chainBrickwork n s T)
-    (fun p p' _ X => hsN_chainBrickwork_sub_haarCE_le p p' _ hq hn s T X) (brickFactor_pow_mul_le hq hε hT)
-
-/-- **Adaptive experiments**: after `1 + (2 n k log q + log (1/ε)) / brickRate q` layers of brickwork, every outcome of
-every adaptive experiment with at most `k` queries `U, Uᵀ, U†, Ū` has a probability within a factor `1 ± ε` of its Haar
-value. -/
-theorem brickworkRelDesignAdaptive : BrickworkRelDesignAdaptive := fun q k n s ε hq hn hε T hT =>
-  strongRelProbLe_of_circuitAvgC (brickworkRelDesign q k n s ε hq hn hε T hT)
+  exact (isStrongRelativeDesign_circuitLaw_iff (by omega) _ k ε).2
+    (strongRelLe_of_chanList_contraction (by omega) (by positivity) (chainBrickwork n s T)
+      (fun p p' _ X => hsN_chainBrickwork_sub_haarCE_le p p' _ hq hn s T X) (brickFactor_pow_mul_le hq hε hT))
 
 end StrongKDesign
 

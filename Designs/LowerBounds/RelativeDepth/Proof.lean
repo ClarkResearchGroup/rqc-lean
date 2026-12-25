@@ -2,6 +2,7 @@ import Architectures.Brickwork.BrickworkRelDesign
 import Architectures.Matchings.Complete.MatchingRelDesign
 import LowerBounds.RelativeDepth.Statement
 import LowerBounds.RelativeMixed.Proof
+import StrongKDesign.Operational.Relative
 
 /-!
 # The order of the strong relative-error depth of random matchings and of brickwork: proofs
@@ -90,7 +91,7 @@ theorem matchingRelOrder : MatchingRelOrder := by
   refine ⟨fun T h => ?_, matchingRelDesign q k n ε hq hn hε⟩
   have hrel : SecRelUpper (randLaw q (matchingSchedule n T)) 1 1 (1 + ε) := by
     rw [randLaw_matchingSchedule]
-    exact (h 1 1 hk).2
+    exact ((isStrongRelativeDesign_matchingSchedule_iff (by omega) T k ε).1 h 1 1 hk).2
   let v : Fin n := ⟨0, by omega⟩
   refine ((mixedRandomBound n q hq hn (matchingSchedule n T) (1 + ε) hrel).1 v).trans ?_
   calc (matchingSchedule n T).mean (fun S => (siteGates v S : ℝ))
@@ -106,7 +107,8 @@ suffice. -/
 theorem brickworkRelOrder : BrickworkRelOrder := by
   intro q k n s ε hq hk hn hε
   refine ⟨fun T h => ?_, brickworkRelDesign q k n s ε hq hn hε⟩
-  have hrel : SecRelUpper (lawAvg (q := q) (chainBrickwork n s T).get) 1 1 (1 + ε) := (h 1 1 hk).2
+  have hrel : SecRelUpper (lawAvg (q := q) (chainBrickwork n s T).get) 1 1 (1 + ε) :=
+    ((isStrongRelativeDesign_circuitLaw_iff (by omega) _ k ε).1 h 1 1 hk).2
   let v : Fin n := ⟨0, by omega⟩
   have hv := (mixedFixedBound n q _ hq hn (chainBrickwork n s T).get (1 + ε) hrel).1 v
   rw [List.ofFn_get] at hv

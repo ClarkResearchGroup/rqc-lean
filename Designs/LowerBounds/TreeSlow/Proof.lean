@@ -1,5 +1,6 @@
 import LowerBounds.TreeSlow.Recursion
 import StrongDesign.LightconeProof
+import StrongKDesign.Operational.Strong
 import StrongKDesign.RandomSchedule.TwoQuery
 
 /-!
@@ -278,6 +279,7 @@ theorem everyTouched_sweeps (T : IsDaryTree b H root par ht) (hb : 1 ≤ b) (hH 
 
 theorem treeSlowSegment : TreeSlowSegment := by
   intro n b H ℓ root par ht T hb hH B hB L S hS k ε hk hε hdes
+  replace hdes := (ApproxDesign.isStrongDesign_circuitLaw_iff_sErrLe S k ε).1 hdes
   obtain ⟨A, C, hAC⟩ := hS
   set F := cat (cat A.get S) C.get with hF
   have hFl : List.ofFn F = (List.replicate (2 ^ ℓ) B).flatten := by

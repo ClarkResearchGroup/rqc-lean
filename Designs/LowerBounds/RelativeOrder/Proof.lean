@@ -2,6 +2,7 @@ import LowerBounds.RelativeOrder.Statement
 import LowerBounds.RelativeOrder.Haar
 import StrongDesign.Basic
 import StrongDesign.MixedUnitary
+import StrongKDesign.Operational.Relative
 import StrongKDesign.RelDesign.ErrorForms
 
 /-!
@@ -615,7 +616,8 @@ theorem relIidOrderLower : RelIidOrderLower := by
 
 theorem relIidDesignOrderLower : RelIidDesignOrderLower := by
   intro n q k T w A ε hq hk hkn hA hAu hw0 hw hD
-  exact relIidOrderLower n q k T w A (1 + ε) hq hk hkn hA hAu hw0 hw (hD k le_rfl).2
+  exact relIidOrderLower n q k T w A (1 + ε) hq hk hkn hA hAu hw0 hw
+    ((isRelativeDesign_randomEdgeLaw_iff (by omega) hw0 hw T k ε).1 hD k le_rfl).2
 
 theorem relRandomEdgeOrderLower : RelRandomEdgeOrderLower := by
   intro n q k T G _ A C hq hk hkn hA hAu hE hC

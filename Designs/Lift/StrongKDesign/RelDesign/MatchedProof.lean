@@ -1,3 +1,5 @@
+import StrongKDesign.Operational.Graph
+import StrongKDesign.Operational.Relative
 import StrongKDesign.RandomEdge.LogLog.Links
 import StrongKDesign.RandomEdge.MatchedLog.TwoSites
 import StrongKDesign.RelDesign.CutClasses
@@ -11,8 +13,9 @@ This file proves the statements of `StrongKDesign/RelDesignMatchedStatement.lean
 
 ## Main results
 
-* `relRandomEdgeMatchedAdd`: if `T₂` random edges have weak additive 2-error `ε ≤ 1/4`, then
+* `weakRelLe_of_parErrLe_two`: if the 2-fold channel of `T₂` random edges has error at most `ε ≤ 1/4`, then
   `C (1 + log (1 + log n)) T₂` random edges have weak relative error `ε` of order `k`.
+* `relRandomEdgeMatchedAdd`: the same from a weak `ε`-approximate 2-design.
 * `relRandomEdgeMatched`: the same for relative 2-error `ε`.
 * `relIidDesignLe_of_classes`: relative error from the bounds `E / c ≤ X` and `(E / κ) log |classes G κ| ≤ X`.
 
@@ -91,9 +94,12 @@ theorem relIidDesignLe_two {q t : ℕ} {w : Edge 2 → ℝ} (hw0 : ∀ e, 0 ≤ 
   rw [h]
   exact le_mul_of_one_le_left (hsN_nonneg _) (by linarith)
 
-/-- **From additive 2-error to relative `k`-error**: the proof of `RelRandomEdgeMatchedAdd`. -/
-theorem relRandomEdgeMatchedAdd : RelRandomEdgeMatchedAdd := by
-  intro q k hq _
+/-- **From the error of the 2-fold channel to relative `k`-error.** If `T₂` random edges have parallel error at most
+`ε ≤ 1/4` in the sector `(2, 0)`, then `T ≥ C (1 + log (1 + log n)) T₂` have weak relative error `ε` of order `k`. -/
+theorem weakRelLe_of_parErrLe_two {q k : ℕ} (hq : 2 ≤ q) : ∃ C : ℝ, 0 < C ∧
+    ∀ (n : ℕ) (ε : ℝ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (T₂ T : ℕ),
+      2 ≤ n → 0 < ε → ε ≤ 1 / 4 → G.Connected → ParErrLe (iidLawW n q (reW G) T₂) 2 0 ε →
+      C * (1 + Real.log (1 + Real.log n)) * T₂ ≤ T → WeakRelLe (iidLawW n q (reW G) T) k ε := by
   obtain ⟨C, hC, H⟩ := relIidDesignLe_of_classes (k := k) hq
   refine ⟨280 * C + 2, by positivity, fun n ε G _ T₂ T hn hε hε4 hconn h₂ hT => ?_⟩
   refine (forall_relIidDesignLe_iff_weakRelLe (q := q) (reW G) T k ε).1 ?_
@@ -126,6 +132,15 @@ theorem relRandomEdgeMatchedAdd : RelRandomEdgeMatchedAdd := by
     have h9 : 0 ≤ (1 + Real.log (1 + Real.log n)) * (T₂ : ℝ) := by positivity
     linarith
 
+/-- **From additive 2-error to relative `k`-error**: the proof of `RelRandomEdgeMatchedAdd`. -/
+theorem relRandomEdgeMatchedAdd : RelRandomEdgeMatchedAdd := by
+  intro q k hq _
+  obtain ⟨C, hC, H⟩ := weakRelLe_of_parErrLe_two (k := k) hq
+  refine ⟨C, hC, fun n ε G _ T₂ T hn hε hε4 hconn h₂ hT => ?_⟩
+  exact (isRelativeDesign_randomEdgeLaw_iff (by omega) (reW_nonneg G) (sum_reW (reE_pos hn hconn)) T k ε).2
+    (H n ε G T₂ T hn hε hε4 hconn
+      (ApproxDesign.parErrLe_iidLawW_of_isWeakDesign (by omega) (reW_nonneg G) h₂) hT)
+
 /-- Relative `r`-error `ε` of random gates bounds the weak additive `r`-error. -/
 theorem parErrLe_of_relIidDesignLe {n q r T : ℕ} (hq : 1 ≤ q) {w : Edge n → ℝ} (hw0 : ∀ e, 0 ≤ w e)
     (hw1 : ∑ e, w e = 1) {ε : ℝ} (hε : 0 ≤ ε) (h : RelIidDesignLe q r w T ε) : ParErrLe (iidLawW n q w T) r 0 ε := by
@@ -137,11 +152,15 @@ theorem parErrLe_of_relIidDesignLe {n q r T : ℕ} (hq : 1 ≤ q) {w : Edge n �
 
 /-- **Matched weak reduction with relative error**: the proof of `RelRandomEdgeMatched`. -/
 theorem relRandomEdgeMatched : RelRandomEdgeMatched := by
-  intro q k hq hk
-  obtain ⟨C, hC, H⟩ := relRandomEdgeMatchedAdd q k hq hk
-  refine ⟨C, hC, fun n ε G _ T₂ T hn hε hε4 hconn h₂ hT => H n ε G T₂ T hn hε hε4 hconn ?_ hT⟩
-  exact parErrLe_of_relIidDesignLe (by omega) (reW_nonneg G) (sum_reW (reE_pos hn hconn)) hε.le
-    ((forall_relIidDesignLe_iff_weakRelLe (q := q) (reW G) T₂ 2 ε).2 h₂ 2 le_rfl)
+  intro q k hq _
+  obtain ⟨C, hC, H⟩ := weakRelLe_of_parErrLe_two (k := k) hq
+  refine ⟨C, hC, fun n ε G _ T₂ T hn hε hε4 hconn h₂ hT => ?_⟩
+  have hw0 := reW_nonneg G
+  have hw1 := sum_reW (G := G) (reE_pos hn hconn)
+  have h₂' := (isRelativeDesign_randomEdgeLaw_iff (by omega) hw0 hw1 T₂ 2 ε).1 h₂
+  exact (isRelativeDesign_randomEdgeLaw_iff (by omega) hw0 hw1 T k ε).2
+    (H n ε G T₂ T hn hε hε4 hconn (parErrLe_of_relIidDesignLe (by omega) hw0 hw1 hε.le
+      ((forall_relIidDesignLe_iff_weakRelLe (q := q) (reW G) T₂ 2 ε).2 h₂' 2 le_rfl)) hT)
 
 end StrongKDesign
 

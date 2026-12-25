@@ -11,9 +11,9 @@ This file imports only Mathlib (through the Statement files it imports) and is p
 ## The model
 
 `G` is a graph on `n` sites with `E = reE G` edges. Each of `T` gates is an independent Haar gate on `U(q²)` acting on
-an ordered pair of adjacent sites drawn uniformly (`iidLawW n q (reW G) T`). Edge expansion at least `h`
-(`EdgeExpansionGe G h`) means that every set `A` of at most `n/2` sites has at least `h |A|` edges leaving it. Errors
-are strong additive errors in the half norm (`SErrLe`).
+an ordered pair of adjacent sites drawn uniformly (`ApproxDesign.randomEdgeLaw q (reW G) T`). Edge expansion at least `h`
+(`EdgeExpansionGe G h`) means that every set `A` of at most `n/2` sites has at least `h |A|` edges leaving it. The
+conclusions are strong approximate designs (`ApproxDesign.IsStrongDesign`).
 
 ## Main definitions
 

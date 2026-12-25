@@ -1,3 +1,5 @@
+import ApproxDesign.LawStatement
+import ApproxDesign.VariantStatement
 import StrongKDesign.RandomEdge.ExpanderStatement
 import StrongKDesign.RandomEdge.WeakStatement
 import StrongDesign.ExpanderDefs
@@ -12,13 +14,14 @@ part of the audit surface. The proofs are in `LowerBounds/RandomEdge/Proof.lean`
 ## Setting
 
 `q ≥ 2` is the local dimension, `G` a graph on `n ≥ 3` sites with `E = reE G` edges, and the circuit is `T`
-independent Haar gates on `U(q²)`, each on a uniformly random edge of `G` (law `iidLawW n q (reW G) T`). For `k ≥ 2`
+independent Haar gates on `U(q²)`, each on a uniformly random edge of `G` (law `randomEdgeLaw q (reW G) T`). For `k ≥ 2`
 and `ε ≤ 1/4`, the hypothesis on the circuit is one of
 
-* `WeakErrLe _ k ε`: weak (forward, parallel queries) `k`-design error at most `ε`;
-* `SErrLe _ k ε`: strong `k`-design error at most `ε` (adaptive queries to `U`, `Uᵀ`, `U†`, `Ū`).
+* `IsWeakDesign _ k ε`: weak `ε`-approximate `k`-design (adaptive queries to `U`);
+* `IsStrongDesign _ k ε`: strong `ε`-approximate `k`-design (adaptive queries to `U`, `Uᵀ`, `U†`, `Ū`).
 
-Errors are half norms (total variation distances of outcome distributions). All logarithms are natural.
+In both the circuit is distinguished from Haar with probability at most `1/2 + ε/2`. For the weak designs the proofs use
+only parallel queries (`randomEdgeForwardBounds_of_weakErrLe` in the proof file). All logarithms are natural.
 
 ## The bounds
 
@@ -26,22 +29,21 @@ Errors are half norms (total variation distances of outcome distributions). All 
 
 1. Cut: `T ≥ (1/24) (E / c) log(1/ε)`, `c = reBd G S`, for every nonempty proper set of sites `S`.
 2. Low-degree sites: `T ≥ (E / (8 d)) (log |F| − 6)`, for every set of sites `F` whose members have degree at most `d`.
-3. Diameter: `T ≥ (log 2 / 8) (E / D) diam G`, `D` an upper bound on all degrees. Needs `SErrLe` and `G` connected.
+3. Diameter: `T ≥ (log 2 / 8) (E / D) diam G`, `D` an upper bound on all degrees. Needs a strong design and `G` connected.
 4. Many cuts: `T ≥ (E / (4 b)) (log r − 9)`, for any `r` pairwise disjoint nonempty proper sets of sites with at most
    `b > 0` boundary edges each.
 
-Bounds 1, 2 and 4 hold for every graph under `WeakErrLe`, hence also under `SErrLe`.
+Bounds 1, 2 and 4 hold for every graph and for weak designs, hence also for strong ones.
 
 ## Main statements
 
 * `RandomEdgeForwardBounds G T ε`: bounds 1, 2 and 4 for `T` gates.
 * `RandomEdgeDiameterBound G T`: bound 3 for `T` gates.
-* `RandomEdgeLower`: a weak error at most `ε` forces 1, 2, 4; a strong error at most `ε` forces 1, 2, 4, and also 3 if
-  `G` is connected.
-* `RandomEdgeLowerComplete` (all pairs, weak error): `T ≥ (n/48) log(1/ε)` and `T ≥ (n/16) (log n − 6)`.
-* `RandomEdgeLowerStar` (star with any centre, weak error): `T ≥ ((n−1)/24) log(1/ε)` and
+* `RandomEdgeLower`: a weak design forces 1, 2, 4; a strong design forces 1, 2, 4, and also 3 if `G` is connected.
+* `RandomEdgeLowerComplete` (all pairs, weak design): `T ≥ (n/48) log(1/ε)` and `T ≥ (n/16) (log n − 6)`.
+* `RandomEdgeLowerStar` (star with any centre, weak design): `T ≥ ((n−1)/24) log(1/ε)` and
   `T ≥ ((n−1)/8) (log(n−1) − 6)`.
-* `RandomEdgeLowerPath` (path, strong error): `T ≥ (log 2 / 16) (n−1)²`.
+* `RandomEdgeLowerPath` (path, strong design): `T ≥ (log 2 / 16) (n−1)²`.
 -/
 
 noncomputable section
@@ -49,6 +51,7 @@ noncomputable section
 namespace StrongKDesign
 
 open StrongDesign
+open ApproxDesign (IsStrongDesign IsWeakDesign randomEdgeLaw)
 
 /-- The number of edges of `G` with exactly one endpoint in `S`: adjacent pairs `(x, y)` with `x ∈ S`, `y ∉ S`. -/
 def reBd {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (S : Finset (Fin n)) : ℕ :=
@@ -68,31 +71,31 @@ def RandomEdgeForwardBounds {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.
 def RandomEdgeDiameterBound {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (T : ℕ) : Prop :=
   ∀ D : ℕ, MaxDegLe G D → Real.log 2 / 8 * ((reE G : ℝ) / D) * G.diam ≤ T
 
-/-- **Lower bounds for random edges.** `q ≥ 2`, `k ≥ 2`, `n ≥ 3`, `ε ≤ 1/4`, `T` uniformly random edges of `G`. Weak
-`k`-design error at most `ε` forces bounds 1, 2 and 4; strong `k`-design error at most `ε` forces bounds 1, 2 and 4,
-and also bound 3 if `G` is connected. -/
+/-- **Lower bounds for random edges.** `q ≥ 2`, `k ≥ 2`, `n ≥ 3`, `ε ≤ 1/4`, `T` uniformly random edges of `G`. A
+weak `ε`-approximate `k`-design has bounds 1, 2 and 4; a strong one has bounds 1, 2 and 4, and also bound 3 if `G` is
+connected. -/
 def RandomEdgeLower : Prop :=
   ∀ (n q k T : ℕ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (ε : ℝ), 2 ≤ q → 2 ≤ k → 3 ≤ n → ε ≤ 1 / 4 →
-    (WeakErrLe (iidLawW n q (reW G) T) k ε → RandomEdgeForwardBounds G T ε) ∧
-    (SErrLe (iidLawW n q (reW G) T) k ε →
+    (IsWeakDesign (randomEdgeLaw q (reW G) T) k ε → RandomEdgeForwardBounds G T ε) ∧
+    (IsStrongDesign (randomEdgeLaw q (reW G) T) k ε →
       RandomEdgeForwardBounds G T ε ∧ (G.Connected → RandomEdgeDiameterBound G T))
 
-/-- All pairs of sites, weak error: `T ≥ (n/48) log(1/ε)` and `T ≥ (n/16) (log n − 6)`. -/
+/-- All pairs of sites, weak design: `T ≥ (n/48) log(1/ε)` and `T ≥ (n/16) (log n − 6)`. -/
 def RandomEdgeLowerComplete : Prop :=
   ∀ (n q k T : ℕ) (ε : ℝ), 2 ≤ q → 2 ≤ k → 3 ≤ n → ε ≤ 1 / 4 →
-    WeakErrLe (iidLawW n q (reW (⊤ : SimpleGraph (Fin n))) T) k ε →
+    IsWeakDesign (randomEdgeLaw q (reW (⊤ : SimpleGraph (Fin n))) T) k ε →
       (n : ℝ) / 48 * Real.log (1 / ε) ≤ T ∧ (n : ℝ) / 16 * (Real.log n - 6) ≤ T
 
-/-- Star with any centre `c`, weak error: `T ≥ ((n−1)/24) log(1/ε)` and `T ≥ ((n−1)/8) (log(n−1) − 6)`. -/
+/-- Star with any centre `c`, weak design: `T ≥ ((n−1)/24) log(1/ε)` and `T ≥ ((n−1)/8) (log(n−1) − 6)`. -/
 def RandomEdgeLowerStar : Prop :=
   ∀ (n q k T : ℕ) (c : Fin n) (ε : ℝ), 2 ≤ q → 2 ≤ k → 3 ≤ n → ε ≤ 1 / 4 →
-    WeakErrLe (iidLawW n q (reW (starGraph c)) T) k ε →
+    IsWeakDesign (randomEdgeLaw q (reW (starGraph c)) T) k ε →
       ((n : ℝ) - 1) / 24 * Real.log (1 / ε) ≤ T ∧ ((n : ℝ) - 1) / 8 * (Real.log ((n : ℝ) - 1) - 6) ≤ T
 
-/-- Path, strong error: `T ≥ (log 2 / 16) (n−1)²`. -/
+/-- Path, strong design: `T ≥ (log 2 / 16) (n−1)²`. -/
 def RandomEdgeLowerPath : Prop :=
   ∀ (n q k T : ℕ) [DecidableRel (SimpleGraph.pathGraph n).Adj] (ε : ℝ), 2 ≤ q → 2 ≤ k → 3 ≤ n → ε ≤ 1 / 4 →
-    SErrLe (iidLawW n q (reW (SimpleGraph.pathGraph n)) T) k ε →
+    IsStrongDesign (randomEdgeLaw q (reW (SimpleGraph.pathGraph n)) T) k ε →
       Real.log 2 / 16 * ((n : ℝ) - 1) ^ 2 ≤ T
 
 end StrongKDesign

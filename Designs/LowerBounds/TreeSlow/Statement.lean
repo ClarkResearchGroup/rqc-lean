@@ -1,3 +1,4 @@
+import ApproxDesign.LawStatement
 import StrongKDesign.Defs
 import Architectures.Tree.GraphStatement
 
@@ -24,6 +25,7 @@ noncomputable section
 namespace StrongKDesign
 
 open StrongDesign
+open ApproxDesign (IsStrongDesign circuitLaw)
 
 variable {n : ℕ}
 
@@ -44,12 +46,13 @@ def TreeSlowWitness : Prop :=
     ∀ (L : ℕ) (S : Fin L → Edge n), List.ofFn S = (List.replicate (2 ^ ℓ) B).flatten →
       treeSlowBias ℓ ≤ tau (q := 2) S
 
-/-- Under the same hypotheses no segment of `2^ℓ` sweeps is a strong `k`-design with error `ε < treeSlowBias ℓ`. -/
+/-- Under the same hypotheses no segment of `2^ℓ` sweeps is a strong `ε`-approximate `k`-design for
+`ε < treeSlowBias ℓ`. -/
 def TreeSlowSegment : Prop :=
   ∀ (n b H ℓ : ℕ) (root : Fin n) (par : Fin n → Fin n) (ht : Fin n → ℕ), IsDaryTree b H root par ht →
     17 ≤ b → ℓ ^ 2 + 20 * ℓ + 1 ≤ H → ∀ B : List (Edge n), IsTreeSweep root par B →
     ∀ (L : ℕ) (S : Fin L → Edge n), List.ofFn S <:+: (List.replicate (2 ^ ℓ) B).flatten →
-    ∀ (k : ℕ) (ε : ℝ), 2 ≤ k → ε < treeSlowBias ℓ → ¬ SErrLe (lawAvg (q := 2) S) k ε
+    ∀ (k : ℕ) (ε : ℝ), 2 ≤ k → ε < treeSlowBias ℓ → ¬ IsStrongDesign (circuitLaw 2 S) k ε
 
 /-- **Fixed sweeps of the `b`-ary qubit tree, `b ≥ 17`, need more than `exp(c √(log n))` sweeps.** -/
 def TreeSlowDesign : Prop :=
@@ -58,7 +61,7 @@ def TreeSlowDesign : Prop :=
     ∀ B : List (Edge n), IsTreeSweep root par B →
     ∀ (N L : ℕ) (S : Fin L → Edge n), List.ofFn S <:+: (List.replicate N B).flatten →
       (N : ℝ) ≤ Real.exp (c * Real.sqrt (Real.log n)) →
-    ∀ k : ℕ, 2 ≤ k → ¬ SErrLe (lawAvg (q := 2) S) k ε
+    ∀ k : ℕ, 2 ≤ k → ¬ IsStrongDesign (circuitLaw 2 S) k ε
 
 end StrongKDesign
 

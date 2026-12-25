@@ -1,3 +1,4 @@
+import ApproxDesign.LawStatement
 import StrongKDesign.RandomEdge.ExpanderStatement
 import StrongKDesign.RandomEdge.WeakStatement
 import StrongKDesign.RelErrorStatement
@@ -17,7 +18,7 @@ pairs with exactly one end in `A`. Put `a = q^|A|` and `b = q^(n-|A|)`.
 
 Only the upper half of the relative error is assumed, and only for `k` copies of `U`: the twirl by `U^{⊗k}` of the
 random circuit is at most `C` times that of Haar in the completely positive order (`SecRelUpper (iidLawW n q w T) k 0 C`,
-`StrongKDesign/RelErrorStatement.lean`). A weak `k`-design with relative error `ε` satisfies it with `C = 1 + ε`.
+`StrongKDesign/RelErrorStatement.lean`). A `k`-design with relative error `ε` satisfies it with `C = 1 + ε`.
 
 ## Main statements
 
@@ -25,7 +26,8 @@ random circuit is at most `C` times that of Haar in the completely positive orde
   No condition on `k`, `A` or `c`.
 * `RelIidCutGeom`: for `A` nonempty and proper and `k ≤ q^n`, `(1 − c)^T ≤ C (15/16)^(k−1)`.
 * `RelIidOrderLower`: under the same conditions `(1 − c) ((k−1) log(16/15) − log C) ≤ c T`.
-* `RelIidDesignOrderLower`: the same with `C = 1 + ε` for weak relative error `ε` of order `k` (`WeakRelLe`).
+* `RelIidDesignOrderLower`: the same with `C = 1 + ε` for a `k`-design with relative error `ε`
+  (`ApproxDesign.IsRelativeDesign`).
 * `RelRandomEdgeOrderLower`: for uniformly random edges of a graph with `E` edges and `m` edges across `A`,
   `(E − m) ((k−1) log(16/15) − log C) ≤ m T`, so `T` is at least of order `(E/m) k`.
 -/
@@ -38,6 +40,7 @@ noncomputable section
 namespace StrongKDesign
 
 open StrongDesign
+open ApproxDesign (IsRelativeDesign randomEdgeLaw)
 
 /-- `∏_{j<k} (a+j)(b+j) / ((1+j)(ab+j))`: the probability that the `k` copies of a Haar random pure state of
 `ℂ^a ⊗ ℂ^b` pass the projection onto the symmetric subspace of the `k` copies of `ℂ^a`. -/
@@ -65,12 +68,12 @@ def RelIidOrderLower : Prop :=
     SecRelUpper (iidLawW n q w T) k 0 C →
       (1 - cutW w A) * (((k : ℝ) - 1) * Real.log (16 / 15) - Real.log C) ≤ cutW w A * T
 
-/-- **Relative-error designs.** A weak `k`-design with relative error `ε` from i.i.d. pairs has
+/-- **Relative-error designs.** A `k`-design with relative error `ε` from i.i.d. pairs has
 `(1 − c) ((k−1) log(16/15) − log(1+ε)) ≤ c T`, where `c` is the weight of any cut and `k ≤ q^n`. -/
 def RelIidDesignOrderLower : Prop :=
   ∀ (n q k T : ℕ) (w : Edge n → ℝ) (A : Finset (Fin n)) (ε : ℝ), 2 ≤ q → 1 ≤ k → k ≤ q ^ n →
     A.Nonempty → A ≠ Finset.univ → (∀ e, 0 ≤ w e) → ∑ e, w e = 1 →
-    WeakRelLe (iidLawW n q w T) k ε →
+    IsRelativeDesign (randomEdgeLaw q w T) k ε →
       (1 - cutW w A) * (((k : ℝ) - 1) * Real.log (16 / 15) - Real.log (1 + ε)) ≤ cutW w A * T
 
 /-- The number of edges of `G` from `A` to its complement. -/

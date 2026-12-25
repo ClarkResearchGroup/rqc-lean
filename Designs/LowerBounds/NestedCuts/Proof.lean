@@ -1,4 +1,5 @@
 import LowerBounds.NestedCuts.Statement
+import StrongKDesign.Operational.Graph
 import StrongKDesign.RandomEdge.Matched.ConeLower
 import StrongKDesign.RandomEdge.Matched.Convert
 
@@ -385,7 +386,7 @@ theorem nestedCuts_graph_sum : NestedCutsGraphSum := by
 theorem nestedCuts_design : NestedCutsDesign := by
   intro n q k T G _ f B ε x y hq hk hf hB hcut hε4 hε
   exact nestedCuts_graph_sum n q T G f B ε x y hq hf hB hcut hε4
-    (aFwdLe_iidLawW_of_sErrLe (by omega) hε 1 1 (by omega))
+    (ApproxDesign.aFwdLe_iidLawW_of_isStrongDesign (by omega) (reW_nonneg G) hε 1 1 (by omega))
 
 end StrongKDesign
 

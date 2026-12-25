@@ -1,5 +1,6 @@
 import LowerBounds.RandomEdge.Statement
 import Architectures.RandomEdges.Depth
+import StrongKDesign.Operational.Graph
 import StrongKDesign.RandomEdge.Matched.CutLower
 import StrongKDesign.RandomEdge.Matched.CouponLower
 import StrongKDesign.RandomEdge.Matched.ConeLower
@@ -48,7 +49,10 @@ theorem randomEdgeForwardBounds_of_weakErrLe {G : SimpleGraph (Fin n)} [Decidabl
 /-- **Lower bounds for random edges.** -/
 theorem randomEdgeLower : RandomEdgeLower := by
   intro n q k T G _ ε hq hk hn hε
-  refine ⟨fun h => randomEdgeForwardBounds_of_weakErrLe hq hk hn hε h, fun h => ⟨?_, fun hconn D hD => ?_⟩⟩
+  refine ⟨fun h => randomEdgeForwardBounds_of_weakErrLe hq hk hn hε
+    (ApproxDesign.weakErrLe_iidLawW_of_isWeakDesign (by omega) (reW_nonneg G) h), fun h => ?_⟩
+  replace h := ApproxDesign.sErrLe_iidLawW_of_isStrongDesign (reW_nonneg G) h
+  refine ⟨?_, fun hconn D hD => ?_⟩
   · exact randomEdgeForwardBounds_of_weakErrLe hq hk hn hε (weakErrLe_iidLawW_of_sErrLe (by omega) h)
   · exact ConeLower.cone_lower_diam hq (by omega) hconn hD hε
       (aFwdLe_iidLawW_of_sErrLe (by omega) h 1 1 (by omega))
@@ -58,6 +62,7 @@ theorem randomEdgeLower : RandomEdgeLower := by
 /-- All pairs of sites. -/
 theorem randomEdgeLowerComplete : RandomEdgeLowerComplete := by
   intro n q k T ε hq hk hn hε h
+  replace h := ApproxDesign.weakErrLe_iidLawW_of_isWeakDesign (by omega) (reW_nonneg _) h
   have : Nonempty (Fin n) := ⟨⟨0, by omega⟩⟩
   obtain ⟨h1, h2, -⟩ := randomEdgeForwardBounds_of_weakErrLe hq hk hn hε h
   have hn1 : (1 : ℕ) ≤ n := by omega
@@ -103,6 +108,7 @@ theorem randomEdgeLowerComplete : RandomEdgeLowerComplete := by
 /-- The star with centre `z`. -/
 theorem randomEdgeLowerStar : RandomEdgeLowerStar := by
   intro n q k T z ε hq hk hn hε h
+  replace h := ApproxDesign.weakErrLe_iidLawW_of_isWeakDesign (by omega) (reW_nonneg _) h
   obtain ⟨h1, h2, -⟩ := randomEdgeForwardBounds_of_weakErrLe hq hk hn hε h
   have hn1 : (1 : ℕ) ≤ n := by omega
   have hleaves : (Finset.univ.erase z).card = n - 1 := by
@@ -167,6 +173,7 @@ private theorem pathGraph_val_le_add_length {a b : Fin n} (p : (SimpleGraph.path
 /-- The path. -/
 theorem randomEdgeLowerPath : RandomEdgeLowerPath := by
   intro n q k T _ ε hq hk hn hε h
+  replace h := ApproxDesign.sErrLe_iidLawW_of_isStrongDesign (reW_nonneg _) h
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
   have hconn := SimpleGraph.pathGraph_connected m
   have hdeg : MaxDegLe (SimpleGraph.pathGraph (m + 1)) 2 := by

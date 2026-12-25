@@ -1,6 +1,6 @@
+import ApproxDesign.LawStatement
+import ApproxDesign.VariantStatement
 import StrongKDesign.Middle.PathGap
-import StrongKDesign.RelErrorStatement
-import StrongKDesign.StrongRelStatement
 
 /-!
 # Strong relative-error `k`-designs from one-dimensional brickwork: statements
@@ -10,8 +10,9 @@ in `Architectures/Brickwork/BrickworkRelDesign.lean`.
 
 The circuit is brickwork on an open chain of `n` sites: `T` layers of independent Haar gates on `U(q²)`, alternating
 between the edges `(i, i + 1)` with `i` even and those with `i` odd. The first layer may be of either kind. The schedule
-is fixed, and the error averages over the gates only; `lawAvg S` is the law of the circuit. Relative error is two-sided
-(`StrongRelLe`, `StrongKDesign/RelErrorStatement.lean`).
+is fixed, and the error averages over the gates only; `circuitLaw q S` is the law of the circuit. Strong
+relative error `ε` (`ApproxDesign.IsStrongRelativeDesign`) means that every outcome of every adaptive experiment with `k`
+queries, each to `U, Uᵀ, U†` or `Ū`, has a probability within a factor `1 ± ε` of its Haar value.
 
 ## Main definitions
 
@@ -24,8 +25,6 @@ is fixed, and the error averages over the gates only; `lawAvg S` is the law of t
 
 * `BrickworkRelDesign`: `T ≥ 1 + (2 n k log q + log (1/ε)) / brickRate q` layers form a strong `k`-design with
   relative error `ε`. For qubits this is `1 + 6.3 n k + 4.5 log (1/ε)`.
-* `BrickworkRelDesignAdaptive`: after the same number of layers, every outcome of every adaptive experiment with at most
-  `k` queries `U, Uᵀ, U†, Ū` has a probability within a factor `1 ± ε` of its Haar value.
 -/
 
 open Matrix MeasureTheory
@@ -35,6 +34,7 @@ noncomputable section
 namespace StrongKDesign
 
 open StrongDesign
+open ApproxDesign (IsStrongRelativeDesign circuitLaw)
 
 /-- The edges `(i, i + 1)` of the open chain of `n` sites with `i % 2 = r`. -/
 def chainLayer (n r : ℕ) : List (Edge n) :=
@@ -53,14 +53,7 @@ def brickRate (q : ℕ) : ℝ := Real.log (((q : ℝ) ^ 2 + 1) / (2 * q))
 def BrickworkRelDesign : Prop :=
   ∀ (q k n s : ℕ) (ε : ℝ), 2 ≤ q → 2 ≤ n → 0 < ε →
     ∀ T : ℕ, 1 + (2 * n * k * Real.log q + Real.log (1 / ε)) / brickRate q ≤ T →
-      StrongRelLe (lawAvg (q := q) (chainBrickwork n s T).get) k ε
-
-/-- **Adaptive experiments**: after the same number of layers every outcome probability is within a factor `1 ± ε` of
-its Haar value. -/
-def BrickworkRelDesignAdaptive : Prop :=
-  ∀ (q k n s : ℕ) (ε : ℝ), 2 ≤ q → 2 ≤ n → 0 < ε →
-    ∀ T : ℕ, 1 + (2 * n * k * Real.log q + Real.log (1 / ε)) / brickRate q ≤ T →
-      StrongRelProbLe (lawAvg (q := q) (chainBrickwork n s T).get) k ε
+      IsStrongRelativeDesign (circuitLaw q (chainBrickwork n s T).get) k ε
 
 end StrongKDesign
 

@@ -2,6 +2,7 @@ import StrongKDesign.RandomEdge.MatchedLog.MiddleAt
 import StrongKDesign.RandomEdge.CascadeProof
 import StrongKDesign.RandomEdge.MatchedLog.SeedLower
 import StrongKDesign.Middle.PathGapValue
+import StrongKDesign.Operational.Graph
 
 /-!
 # Matched reduction for random edges through the cascade lift: proofs
@@ -14,6 +15,7 @@ turns two halves of it into strong error `θ`. The lower bound on the path gap i
 
 * `casc_beta_facts`: `0 < β ≤ θ`, `log (1/β) ≤ maKCasc k · log (1/θ)` and `(4k + 2) √(2β) = θ`.
 * `matchedLogCascC_pos`, `ml_div_mul_log_le_of_aFwdLe`.
+* `matchedLog_of_aFwdLe`, `matchedDegAny_of_aFwdLe`: the matched reductions from the parallel 2-error in every sector.
 * **`randomEdgeMatchedLogConstCasc`**: `RandomEdgeMatchedLogConstCasc`.
 * **`randomEdgeMatchedDegAnyConstCasc`**: `RandomEdgeMatchedDegAnyConstCasc`.
 -/
@@ -134,9 +136,14 @@ theorem ml_div_mul_log_le_of_aFwdLe {n q : ℕ} {G : SimpleGraph (Fin n)} [Decid
         mul_le_mul_of_nonneg_left h12.le hEc0
       linarith
 
-/-- **Matched reduction through the cascade, additive `log n`.** -/
-theorem randomEdgeMatchedLogConstCasc : RandomEdgeMatchedLogConstCasc := by
-  intro q k hq hk n c θ G _ T₂ T hn hθ hθ4 hconn hc hA2 hT
+/-- **Matched reduction from the parallel 2-error, additive `log n`.** If `T₂` random edges have parallel error at most
+`θ ≤ 1/4` in every sector `p + p' ≤ 2`, then `T ≥ matchedLogCascC q k · (T₂ + (E/c) log n)` have strong `k`-error at
+most `θ`. -/
+theorem matchedLog_of_aFwdLe (q k : ℕ) (hq : 2 ≤ q) (hk : 2 ≤ k) (n c : ℕ) (θ : ℝ) (G : SimpleGraph (Fin n))
+    [DecidableRel G.Adj] (T₂ T : ℕ) (hn : 2 ≤ n) (hθ : 0 < θ) (hθ4 : θ ≤ 1 / 4) (hconn : G.Connected)
+    (hc : IsMinCut G c) (hA2 : AFwdLe (iidLawW n q (reW G) T₂) 2 θ)
+    (hT : matchedLogCascC q k * ((T₂ : ℝ) + (reE G : ℝ) / c * Real.log n) ≤ T) :
+    SErrLe (iidLawW n q (reW G) T) k θ := by
   obtain ⟨hC, hmid⟩ := matchedLog_middleK hq hk (pathGapGe_value_pos hq) (pathGapGe_value hq k)
     (maKCasc_nonneg k)
   unfold matchedLogCascC at hT
@@ -185,14 +192,30 @@ theorem randomEdgeMatchedLogConstCasc : RandomEdgeMatchedLogConstCasc := by
     have h := randomEdgeStrongOfParallel n q k (reW G) hw0 hw1 _ 1 T β le_rfl hM h2M
     rwa [hβ] at h
 
-/-- **Matched reduction through the cascade at any bounded degree.** -/
-theorem randomEdgeMatchedDegAnyConstCasc : RandomEdgeMatchedDegAnyConstCasc := by
-  intro q k D hq hk n θ G _ T₂ T hn hθ hθ4 hconn hD hA hT
+/-- **Matched reduction from the parallel 2-error at any bounded degree.** -/
+theorem matchedDegAny_of_aFwdLe (q k D : ℕ) (hq : 2 ≤ q) (hk : 2 ≤ k) (n : ℕ) (θ : ℝ) (G : SimpleGraph (Fin n))
+    [DecidableRel G.Adj] (T₂ T : ℕ) (hn : 2 ≤ n) (hθ : 0 < θ) (hθ4 : θ ≤ 1 / 4) (hconn : G.Connected)
+    (hD : MaxDegLe G D) (hA : AFwdLe (iidLawW n q (reW G) T₂) 2 θ)
+    (hT : matchedDegCascC q k D * (T₂ : ℝ) ≤ T) : SErrLe (iidLawW n q (reW G) T) k θ := by
   obtain ⟨c, hc⟩ := me_exists_minCut (G := G) hn
-  refine randomEdgeMatchedLogConstCasc q k hq hk n c θ G T₂ T hn hθ hθ4 hconn hc hA (le_trans ?_ hT)
+  refine matchedLog_of_aFwdLe q k hq hk n c θ G T₂ T hn hθ hθ4 hconn hc hA (le_trans ?_ hT)
   rw [matchedDegCascC, mul_assoc]
   refine mul_le_mul_of_nonneg_left ?_ (matchedLogCascC_pos hq hk).le
   linarith [ml_div_mul_log_le_of_aFwdLe hq hn hconn hc hD hθ hθ4 hA]
+
+/-- **Matched reduction through the cascade, additive `log n`.** -/
+theorem randomEdgeMatchedLogConstCasc : RandomEdgeMatchedLogConstCasc := by
+  intro q k hq hk n c θ G _ T₂ T hn hθ hθ4 hconn hc hS hT
+  exact (ApproxDesign.isStrongDesign_reW_iff hn hconn T k _).2
+    (matchedLog_of_aFwdLe q k hq hk n c θ G T₂ T hn hθ hθ4 hconn hc
+      (ApproxDesign.aFwdLe_iidLawW_of_isStrongDesign (by omega) (reW_nonneg G) hS) hT)
+
+/-- **Matched reduction through the cascade at any bounded degree.** -/
+theorem randomEdgeMatchedDegAnyConstCasc : RandomEdgeMatchedDegAnyConstCasc := by
+  intro q k D hq hk n θ G _ T₂ T hn hθ hθ4 hconn hD hS hT
+  exact (ApproxDesign.isStrongDesign_reW_iff hn hconn T k _).2
+    (matchedDegAny_of_aFwdLe q k D hq hk n θ G T₂ T hn hθ hθ4 hconn hD
+      (ApproxDesign.aFwdLe_iidLawW_of_isStrongDesign (by omega) (reW_nonneg G) hS) hT)
 
 end StrongKDesign
 

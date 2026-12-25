@@ -3,6 +3,7 @@ import StrongDesign.WindowLists
 import StrongKDesign.LargeQAdaptive
 import StrongKDesign.Middle.ArbReverse
 import StrongKDesign.Middle.PathGapValue
+import StrongKDesign.Operational.Relative
 import StrongKDesign.RandomEdge.Matched.Convert
 import StrongKDesign.RelDesign.ChoiBridge
 import StrongKDesign.RelDesign.ErrorForms
@@ -17,7 +18,7 @@ import StrongKDesign.RelDesignStatement
 /-!
 # Weak relative-error `k`-designs on every architecture: proof
 
-This file assembles the proofs of the three statements of `StrongKDesign/RelDesignStatement.lean`.
+This file assembles the proofs of the two statements of `StrongKDesign/RelDesignStatement.lean`.
 
 ## Main results
 
@@ -25,7 +26,6 @@ This file assembles the proofs of the three statements of `StrongKDesign/RelDesi
   There is no condition on the geometry, the degree or the order of the gates.
 * `relKDesignAdaptive`: the same number of windows gives error at most `ε` against adaptive experiments with at most `k`
   queries of one direction.
-* `relKDesignWeak`: the same number of windows gives additive weak `k`-error at most `ε`.
 * `hsN_chanList_le`: `C log (n/ε)` windows bring the squared norm of every PSD matrix within the factor `1 + ε` of its
   value after the global Haar twirl.
 * `relDesignLe_of_hsN`: this norm bound for a first part of the circuit and for the reversed second part gives relative
@@ -140,7 +140,8 @@ theorem relKDesign : RelKDesign := by
   obtain ⟨C, hC, H⟩ := hsN_chanList_le (k := k) hq
   have hl2 : 0 < Real.log 2 := Real.log_pos (by norm_num)
   refine ⟨2 * C + 2 / Real.log 2, by positivity, fun n L K S ε hn hε hε1 hS hK =>
-    (forall_relDesignLe_iff_weakRelLe (q := q) S k ε).1 fun t ht => ?_⟩
+    (isRelativeDesign_circuitLaw_iff (by omega) S k ε).2
+      ((forall_relDesignLe_iff_weakRelLe (q := q) S k ε).1 fun t ht => ?_)⟩
   have hn' : (2 : ℝ) ≤ n := by exact_mod_cast hn
   have hlog : Real.log 2 ≤ Real.log (n / ε) :=
     Real.log_le_log (by norm_num) (by rw [le_div_iff₀ hε]; nlinarith)
@@ -165,22 +166,11 @@ theorem relKDesignAdaptive : RelKDesignAdaptive := by
   intro q k hq hk
   obtain ⟨C, hC, H⟩ := relKDesign q k hq hk
   refine ⟨C, hC, fun n L K S ε hn hε hε1 hS hK => ?_⟩
-  have h := (forall_relDesignLe_iff_weakRelLe (q := q) S k ε).2 (H n L K S ε hn hε hε1 hS hK)
+  have h := (forall_relDesignLe_iff_weakRelLe (q := q) S k ε).2
+    ((isRelativeDesign_circuitLaw_iff (by omega) S k ε).1 (H n L K S ε hn hε hε1 hS hK))
   refine ⟨fun r hr w hw => ?_, fun r hr w hw => ?_⟩
   · exact wordErrLe_of_choi_lower S true w hw hε.le (h r hr).1
   · exact wordErrLe_of_choi_lower S false w hw hε.le (h r hr).1
-
-/-- **Weak additive error**: the proof of `RelKDesignWeak`. A parallel test is an adaptive experiment with the word
-`U, …, U`. -/
-theorem relKDesignWeak : RelKDesignWeak := by
-  intro q k hq hk
-  obtain ⟨C, hC, H⟩ := relKDesignAdaptive q k hq hk
-  refine ⟨C, hC, fun n L K S ε hn hε hε1 hS hK p hp => ?_⟩
-  have := nonempty_reg (n := n) (q := q) (by omega)
-  refine parErrLe_of_wordErrLe ((H n L K S ε hn hε hε1 hS hK).1 p hp (parWord p 0) fun j => ?_)
-  have hj : parWord p 0 j = Query.fwd := Fin.append_left (fun _ : Fin p => Query.fwd) (fun _ : Fin 0 => Query.conj) j
-  rw [hj]
-  rfl
 
 end StrongKDesign
 

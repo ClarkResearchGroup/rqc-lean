@@ -233,7 +233,6 @@ import StrongKDesign.Sanity
 import StrongKDesign.Segment
 import StrongKDesign.StrongRelAdaptive
 import StrongKDesign.StrongRelChannel
-import StrongKDesign.StrongRelStatement
 import StrongKDesign.SweepSharp.ColourAtoms
 import StrongKDesign.SweepSharp.ColourBurn
 import StrongKDesign.SweepSharp.ColourLemma

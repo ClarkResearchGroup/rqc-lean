@@ -25,9 +25,6 @@ Here `N ≤ q^(2nk)` is the dimension of register and copy.
 * `strongRelLe_lawAvg_iff_circuitAvgC`: strong relative error of a fixed circuit in terms of these Choi matrices.
 * `chanList_sandwich`: `(1 − δ N) E Ω ≤ Φ Ω ≤ (1 + δ N) E Ω` for every positive semidefinite `Ω` and every reference.
 * **`strongRelLe_of_chanList_contraction`**: the criterion for strong relative error stated above.
-* **`strongRelProbLe_of_circuitAvgC`**: strong relative error `ε` at order `k` of a fixed circuit bounds every outcome
-  probability of every adaptive experiment with at most `k` queries `U, Uᵀ, U†, Ū` within a factor `1 ± ε` of its Haar
-  value.
 -/
 
 open Matrix MeasureTheory
@@ -169,15 +166,6 @@ theorem strongRelLe_of_chanList_contraction {n q k : ℕ} {ε δ : ℝ} (hq : 1 
     exact (mul_le_mul_of_nonneg_left (mul_le_mul hN hN hc0 (hc0.trans hN)) hδ).trans hε
   rw [secChoi_circuitAvgC, secChoi_haarAvgC]
   exact relBound_mono (posSemidef_haarCE p p' (PReg n q p p') hΩ) hle hs
-
-/-! ## Adaptive experiments -/
-
-/-- **Adaptive experiments.** If the circuit with gate list `l` has strong relative error `ε` at order `k`, then every
-outcome of every adaptive experiment with at most `k` queries `U, Uᵀ, U†, Ū` has a probability within a factor `1 ± ε`
-of its Haar value. -/
-theorem strongRelProbLe_of_circuitAvgC {n q k : ℕ} {ε : ℝ} {l : List (Edge n)}
-    (h : StrongRelLe (lawAvg (q := q) l.get) k ε) : StrongRelProbLe (lawAvg (q := q) l.get) k ε :=
-  strongRelProbLe_of_strongRelLe (gateMeasure q l.length) (Ψ := circuit l.get) (continuous_circuit l.get) h
 
 end StrongKDesign
 

@@ -1,3 +1,4 @@
+import StrongKDesign.Operational.Relative
 import StrongKDesign.RelDesign.ErrorForms
 import StrongKDesign.RelDesign.Proof
 import StrongKDesign.RelDesign.RandomChoi
@@ -270,8 +271,9 @@ theorem relRandomEdge : RelRandomEdge := by
   intro q k hq _
   obtain ⟨C, hC, H⟩ := relIidDesignLe_of_scales (k := k) hq
   refine ⟨6 * C, by positivity, fun n w c T ε hn hε hε1 hc hw hT =>
-    (forall_relIidDesignLe_iff_weakRelLe (q := q) w T k ε).1
-      (H n 0 w _ _ _ _ T ε (by omega) hε hε1 (hw.lawScales hn hc) (le_trans ?_ hT))⟩
+    (isRelativeDesign_randomEdgeLaw_iff (by omega) hw.1 hw.2.1 T k ε).2
+      ((forall_relIidDesignLe_iff_weakRelLe (q := q) w T k ε).1
+        (H n 0 w _ _ _ _ T ε (by omega) hε hε1 (hw.lawScales hn hc) (le_trans ?_ hT)))⟩
   have h1 := mul_le_mul_of_nonneg_left (iter_log_div_le hn hε hε1) (by positivity : 0 ≤ 2 * C / c)
   calc _ = 2 * C / c * (1 + Real.log n + Real.log (1 / ε)) := by
         push_cast
@@ -286,7 +288,8 @@ theorem relRandomEdgeAdaptive : RelRandomEdgeAdaptive := by
   intro q k hq hk
   obtain ⟨C, hC, H⟩ := relRandomEdge q k hq hk
   refine ⟨C, hC, fun n w c T ε hn hε hε1 hc hw hT => ?_⟩
-  have h := (forall_relIidDesignLe_iff_weakRelLe (q := q) w T k ε).2 (H n w c T ε hn hε hε1 hc hw hT)
+  have h := (forall_relIidDesignLe_iff_weakRelLe (q := q) w T k ε).2
+    ((isRelativeDesign_randomEdgeLaw_iff (by omega) hw.1 hw.2.1 T k ε).1 (H n w c T ε hn hε hε1 hc hw hT))
   refine ⟨fun r hr v hv => ?_, fun r hr v hv => ?_⟩
   · exact wordErrLe_iidLawW_of_choi_lower hw.1 hw.2.1 T true v hv hε.le (h r hr).1
   · exact wordErrLe_iidLawW_of_choi_lower hw.1 hw.2.1 T false v hv hε.le (h r hr).1

@@ -1,3 +1,4 @@
+import ApproxDesign.LawStatement
 import StrongKDesign.RandomEdge.ExpanderStatement
 import StrongKDesign.RandomEdge.WeakStatement
 
@@ -9,14 +10,14 @@ This file imports only Mathlib (through the Statement files it imports) and is p
 ## The model
 
 `G` is a connected graph on `n` sites, and each of `T` gates is an independent Haar gate on `U(q²)` acting on an
-ordered pair of adjacent sites drawn uniformly (`iidLawW n q (reW G) T`). All errors are additive, in the half norm, at
-the same accuracy `θ` on both sides. The hypothesis is the parallel error in every sector `p + p' ≤ 2` (`AFwdLe`), which
-the strong 2-error bounds (`aFwdLe_of_sErrLe`). The conclusion is the strong `k`-error (`SErrLe`).
+ordered pair of adjacent sites drawn uniformly (`randomEdgeLaw q (reW G) T`). The accuracy `θ` is the same on both
+sides. Of the strong 2-design the proof uses only its parallel error in every sector `p + p' ≤ 2` (`AFwdLe`; see
+`matchedLogLog_of_aFwdLe` in `StrongKDesign/RandomEdge/LogLog/Main.lean`).
 
 ## Main statement
 
-* `RandomEdgeMatchedLogLog`: if `T₂` gates have parallel 2-error at most `θ ≤ 1/4`, then every
-  `T ≥ C (1 + log (1 + log n)) T₂` has strong `k`-error at most `θ`, with a constant `C` that depends on `q` and `k`
+* `RandomEdgeMatchedLogLog`: if `T₂` gates form a strong `θ`-approximate 2-design, `θ ≤ 1/4`, then every
+  `T ≥ C (1 + log (1 + log n)) T₂` gates form a strong `θ`-approximate `k`-design, with a constant `C` that depends on `q` and `k`
   only.
 
 There is no condition on the degrees, the expansion or the edge connectivity of `G`, and no hypothesis on the path gap.
@@ -29,17 +30,18 @@ noncomputable section
 namespace StrongKDesign
 
 open StrongDesign
+open ApproxDesign (IsStrongDesign randomEdgeLaw)
 
 /-- **Matched reduction with a factor `log log n`, random edges of any connected graph.** Let `θ ≤ 1/4`. If `T₂`
-uniformly random edges of `G` have parallel 2-error at most `θ`, then `T ≥ C (1 + log (1 + log n)) T₂` of them have
-strong `k`-error at most `θ`, with `C` depending on `q` and `k` only. -/
+uniformly random edges of `G` form a strong `θ`-approximate 2-design, then `T ≥ C (1 + log (1 + log n)) T₂` of them form
+a strong `θ`-approximate `k`-design, with `C` depending on `q` and `k` only. -/
 def RandomEdgeMatchedLogLog : Prop :=
   ∀ (q k : ℕ), 2 ≤ q → 2 ≤ k → ∃ C : ℝ, 0 < C ∧
     ∀ (n : ℕ) (θ : ℝ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (T₂ T : ℕ),
       2 ≤ n → 0 < θ → θ ≤ 1 / 4 → G.Connected →
-      AFwdLe (iidLawW n q (reW G) T₂) 2 θ →
+      IsStrongDesign (randomEdgeLaw q (reW G) T₂) 2 θ →
       C * (1 + Real.log (1 + Real.log n)) * T₂ ≤ T →
-      SErrLe (iidLawW n q (reW G) T) k θ
+      IsStrongDesign (randomEdgeLaw q (reW G) T) k θ
 
 end StrongKDesign
 

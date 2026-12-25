@@ -6,7 +6,7 @@ import StrongKDesign.RandomEdge.MatchedLog.CascProof
 
 `G` is a connected graph with `E` edges and edge connectivity `c`. A parallel 2-error `δ ≤ 1/4` needs
 `T₂ ≥ (1/24) (E/c) log (1/δ)` gates. For `δ ≤ 1/n` this absorbs the term `(E/c) log n` of
-`RandomEdgeMatchedLogConstCasc`.
+`matchedLog_of_aFwdLe`.
 
 ## Main results
 
@@ -63,7 +63,7 @@ theorem matchedLog_of_le_inv (hq : 2 ≤ q) (hk : 2 ≤ k) (hn : 2 ≤ n) (hconn
     (hδ : 0 < δ) (hδ4 : δ ≤ 1 / 4) (hδn : δ ≤ 1 / n) (h : AFwdLe (iidLawW n q (reW G) T₂) 2 δ)
     (hT : 25 * matchedLogCascC q k * (T₂ : ℝ) ≤ T) : SErrLe (iidLawW n q (reW G) T) k δ := by
   obtain ⟨c, hc⟩ := me_exists_minCut (G := G) hn
-  refine randomEdgeMatchedLogConstCasc q k hq hk n c δ G T₂ T hn hδ hδ4 hconn hc h (le_trans ?_ hT)
+  refine matchedLog_of_aFwdLe q k hq hk n c δ G T₂ T hn hδ hδ4 hconn hc h (le_trans ?_ hT)
   have h1 := mul_le_mul_of_nonneg_left (div_mul_log_le_of_inv hq hn hconn hc hδ hδ4 hδn h)
     (matchedLogCascC_pos hq hk).le
   linarith
@@ -73,8 +73,10 @@ theorem randomEdgeMatchedErrDivNConst : RandomEdgeMatchedErrDivNConst := by
   intro q k hq hk n θ G _ T₂ T hn hθ hθ4 hconn hS hT
   have hn1 : (1 : ℝ) ≤ n := by exact_mod_cast (by omega : 1 ≤ n)
   have hn0 : (0 : ℝ) < n := by linarith
-  exact matchedLog_of_le_inv hq hk hn hconn (div_pos hθ hn0) ((div_le_self hθ.le hn1).trans hθ4)
-    (div_le_div_of_nonneg_right (by linarith) hn0.le) hS hT
+  exact (ApproxDesign.isStrongDesign_reW_iff hn hconn T k _).2
+    (matchedLog_of_le_inv hq hk hn hconn (div_pos hθ hn0) ((div_le_self hθ.le hn1).trans hθ4)
+      (div_le_div_of_nonneg_right (by linarith) hn0.le)
+      (ApproxDesign.aFwdLe_iidLawW_of_isStrongDesign (by omega) (reW_nonneg G) hS) hT)
 
 /-- **Matched reduction at 2-design error `θ/n`, random edges of any connected graph.** -/
 theorem randomEdgeMatchedErrDivN : RandomEdgeMatchedErrDivN := fun q k hq hk =>

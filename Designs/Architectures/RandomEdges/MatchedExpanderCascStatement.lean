@@ -1,3 +1,4 @@
+import ApproxDesign.LawStatement
 import Architectures.RandomEdges.DepthCascStatement
 import Architectures.RandomEdges.DepthStatement
 
@@ -11,13 +12,13 @@ defined in `StrongKDesign/RandomEdge/MatchedLog/CascStatement.lean` and `exSeedC
 ## The model
 
 `G` is a graph on `n` sites, and each of `T` gates is an independent Haar gate on `U(q²)` acting on an ordered pair of
-adjacent sites drawn uniformly (`iidLawW n q (reW G) T`). `G` has maximum degree at most `d` and edge expansion at least
-`h`, with `d ≤ A h`. Errors are in the half norm.
+adjacent sites drawn uniformly (`randomEdgeLaw q (reW G) T`). `G` has maximum degree at most `d` and edge expansion at least
+`h`, with `d ≤ A h`.
 
 The statements are `RandomEdgeMatchedExpanderEx` and `RandomEdgeMatchedAllToAllEx`
-(`Misc/Designs/Architectures/RandomEdges/MatchedExpanderStatement.lean`) with explicit constants, with `k ≥ 2` instead of
-`k ≥ 3`, and with the strong 2-error `1/4` of `T₂` weakened to the parallel error `1/4` in every sector `p + p' ≤ 2`
-(`AFwdLe`), which is all that the lower bounds `me_lower` and `mc_lower` on `T₂` use. The proofs use
+(`Misc/Designs/Architectures/RandomEdges/MatchedExpanderStatement.lean`) with explicit constants and with `k ≥ 2` instead of
+`k ≥ 3`. Of the strong 2-design the proofs use only its parallel error `1/4` in every sector `p + p' ≤ 2` (`AFwdLe`; see
+`matchedExpander_of_aFwdLe` and `matchedAllToAll_of_aFwdLe` in the proof file). They use
 `RandomEdgeStrongTime` (`StrongKDesign/RandomEdge/CascadeStatement.lean`): forward `k`-error `1/4` after `T₁` gates
 gives strong `k`-error `θ` after `2 max(1, ⌈2 log₂ ((4k + 2)/θ)⌉) T₁ ≤ strongRepCascC k · log (1/θ) · T₁` gates.
 
@@ -33,8 +34,9 @@ gives strong `k`-error `θ` after `2 max(1, ⌈2 log₂ ((4k + 2)/θ)⌉) T₁ �
 
 ## Main statements
 
-* `RandomEdgeMatchedExpanderExConstCasc`: if `T₂` gates have parallel 2-error at most `1/4`, then
-  `T ≥ matchedExpanderCascC q k A · log (1/θ) · T₂` gates have strong `k`-error at most `θ`, for every `θ ≤ 1/4`.
+* `RandomEdgeMatchedExpanderExConstCasc`: if `T₂` gates form a strong `1/4`-approximate 2-design, then
+  `T ≥ matchedExpanderCascC q k A · log (1/θ) · T₂` gates form a strong `θ`-approximate `k`-design, for every
+  `θ ≤ 1/4`.
 * `RandomEdgeMatchedAllToAllExConstCasc`: the case of gates on uniformly random pairs of sites, with `A = 2`.
 -/
 
@@ -43,6 +45,7 @@ noncomputable section
 namespace StrongKDesign
 
 open StrongDesign
+open ApproxDesign (IsStrongDesign randomEdgeLaw)
 
 /-! ## Explicit constants -/
 
@@ -62,20 +65,23 @@ def matchedExpanderCascC (q k : ℕ) (A : ℝ) : ℝ := strongRepCascC k * (202 
 /-! ## The statements -/
 
 /-- **Matched reduction on expanders** (`d ≤ A h`), with the explicit constant `matchedExpanderCascC q k A` and the
-hypothesis that `T₂` gates have parallel 2-error at most `1/4`. -/
+hypothesis that `T₂` gates form a strong `1/4`-approximate 2-design. -/
 def RandomEdgeMatchedExpanderExConstCasc : Prop :=
   ∀ (q k : ℕ) (A : ℝ), 2 ≤ q → 2 ≤ k → 0 < A →
     ∀ (n d : ℕ) (h θ : ℝ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (T₂ T : ℕ),
       2 ≤ n → 0 < h → MaxDegLe G d → EdgeExpansionGe G h → (d : ℝ) ≤ A * h → 0 < θ → θ ≤ 1 / 4 →
-      AFwdLe (iidLawW n q (reW G) T₂) 2 (1 / 4) → matchedExpanderCascC q k A * Real.log (1 / θ) * T₂ ≤ T →
-      SErrLe (iidLawW n q (reW G) T) k θ
+      IsStrongDesign (randomEdgeLaw q (reW G) T₂) 2 (1 / 4) →
+      matchedExpanderCascC q k A * Real.log (1 / θ) * T₂ ≤ T →
+      IsStrongDesign (randomEdgeLaw q (reW G) T) k θ
 
 /-- **Matched reduction for all-to-all random circuits**, with the explicit constant `matchedExpanderCascC q k 2` and
-the hypothesis that `T₂` gates have parallel 2-error at most `1/4`. -/
+the hypothesis that `T₂` gates form a strong `1/4`-approximate 2-design. -/
 def RandomEdgeMatchedAllToAllExConstCasc : Prop :=
   ∀ (q k : ℕ), 2 ≤ q → 2 ≤ k →
-    ∀ (n : ℕ) (θ : ℝ) (T₂ T : ℕ), 2 ≤ n → 0 < θ → θ ≤ 1 / 4 → AFwdLe (iidLaw n q T₂) 2 (1 / 4) →
-      matchedExpanderCascC q k 2 * Real.log (1 / θ) * T₂ ≤ T → SErrLe (iidLaw n q T) k θ
+    ∀ (n : ℕ) (θ : ℝ) (T₂ T : ℕ), 2 ≤ n → 0 < θ → θ ≤ 1 / 4 →
+      IsStrongDesign (randomEdgeLaw q (unifW n) T₂) 2 (1 / 4) →
+      matchedExpanderCascC q k 2 * Real.log (1 / θ) * T₂ ≤ T →
+      IsStrongDesign (randomEdgeLaw q (unifW n) T) k θ
 
 end StrongKDesign
 

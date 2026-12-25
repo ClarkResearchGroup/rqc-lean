@@ -1,6 +1,7 @@
 import LowerBounds.Order.Statement
 import LowerBounds.Order.Haar
 import StrongKDesign.Mono
+import StrongKDesign.Operational.Graph
 import StrongKDesign.RandomSchedule.Law
 import StrongKDesign.RandomEdge.Exp.Graph
 import StrongKDesign.Sanity
@@ -26,7 +27,8 @@ entangled state, so the output for the unitary `U` is the pure state of `phi U =
 
 ## Main results
 
-* `orderRankBound`, `orderGateLower`: any random schedule.
+* `rankBound_of_weakErrLe`, `gateLower_of_weakErrLe`: any random schedule, from the error against parallel queries.
+* `orderRankBound`, `orderGateLower`: any random schedule that is a weak `k`-design.
 * `orderDepthLower`, `orderIidLower`, `orderGraphLower`, `orderMatchingLower`.
 -/
 
@@ -603,9 +605,11 @@ theorem one_sub_le_integral_accept (hq : 1 ≤ q) (X : RandomSchedule n)
 
 /-! ## The statements for a general random schedule -/
 
-/-- **Rank bound.** -/
-theorem orderRankBound : OrderRankBound := by
-  intro n q L k X 𝒮 ε hq hε h𝒮 hL hw
+/-- **Rank bound** from the error against parallel queries. -/
+theorem rankBound_of_weakErrLe (n q L k : ℕ) (X : RandomSchedule n) (𝒮 : Finset (List (Edge n))) (ε : ℝ) (hq : 1 ≤ q)
+    (hε : ε < 1) (h𝒮 : ∀ ω, X.prob ω ≠ 0 → X.sched ω ∈ 𝒮) (hL : ∀ S ∈ 𝒮, S.length ≤ L)
+    (hw : WeakErrLe (randLaw q X) k ε) :
+    (1 - ε) ^ 2 * (q : ℝ) ^ (2 * n * k) ≤ 𝒮.card * (orderRank q k : ℝ) ^ L * (k.factorial : ℝ) := by
   have h1 := one_sub_le_integral_accept (k := k) hq X (setSpan (q := q) k 𝒮)
     (fun ω hω g => phi_circuit_mem_setSpan (h𝒮 ω hω) g) ε hw
   have hsq := pow_le_pow_left₀ (by linarith : (0 : ℝ) ≤ 1 - ε) h1 2
@@ -623,6 +627,10 @@ theorem orderRankBound : OrderRankBound := by
   rw [hpow, ← le_div_iff₀ (by positivity), mul_div_assoc]
   refine h5.trans (mul_le_mul_of_nonneg_right ?_ (by positivity))
   exact_mod_cast finrank_setSpan_le (k := k) hq 𝒮 hL
+
+/-- **Rank bound.** -/
+theorem orderRankBound : OrderRankBound := fun n q L k X 𝒮 ε hq hε h𝒮 hL hw =>
+  rankBound_of_weakErrLe n q L k X 𝒮 ε hq hε h𝒮 hL (ApproxDesign.weakErrLe_randLaw_of_isWeakDesign hq hw)
 
 /-- A multiset of size `k` on `m + 1` letters is given by `m` multiplicities, each at most `k`. -/
 theorem multichoose_le_pow (m k : ℕ) : (m + 1).multichoose k ≤ (k + 1) ^ m := by
@@ -647,10 +655,13 @@ theorem multichoose_le_pow (m k : ℕ) : (m + 1).multichoose k ≤ (k + 1) ^ m :
   rw [Sym.card_sym_eq_multichoose] at h
   simpa using h
 
-/-- **Number of gates needed.** -/
-theorem orderGateLower : OrderGateLower := by
-  intro n q L k X 𝒮 ε hq hk hε h𝒮 hL hw
-  have h := orderRankBound n q L k X 𝒮 ε hq hε h𝒮 hL hw
+/-- **Number of gates needed** from the error against parallel queries. -/
+theorem gateLower_of_weakErrLe (n q L k : ℕ) (X : RandomSchedule n) (𝒮 : Finset (List (Edge n))) (ε : ℝ) (hq : 1 ≤ q)
+    (hk : k ≤ q ^ n) (hε : ε < 1) (h𝒮 : ∀ ω, X.prob ω ≠ 0 → X.sched ω ∈ 𝒮) (hL : ∀ S ∈ 𝒮, S.length ≤ L)
+    (hw : WeakErrLe (randLaw q X) k ε) :
+    (n : ℝ) * k * Real.log q + 2 * Real.log (1 - ε)
+      ≤ L * ((q : ℝ) ^ 4 - 1) * Real.log ((k : ℝ) + 1) + Real.log 𝒮.card := by
+  have h := rankBound_of_weakErrLe n q L k X 𝒮 ε hq hε h𝒮 hL hw
   have hN : (0 : ℝ) < 𝒮.card := by
     obtain ⟨ω, hω⟩ := RandomSchedule.exists_prob_ne_zero X
     exact_mod_cast Finset.card_pos.mpr ⟨_, h𝒮 ω hω⟩
@@ -678,6 +689,10 @@ theorem orderGateLower : OrderGateLower := by
   rw [Nat.cast_sub hq4] at h3
   push_cast at h3
   linarith
+
+/-- **Number of gates needed.** -/
+theorem orderGateLower : OrderGateLower := fun n q L k X 𝒮 ε hq hk hε h𝒮 hL hw =>
+  gateLower_of_weakErrLe n q L k X 𝒮 ε hq hk hε h𝒮 hL (ApproxDesign.weakErrLe_randLaw_of_isWeakDesign hq hw)
 
 /-! ## Fixed layered schedules -/
 
@@ -718,7 +733,8 @@ theorem two_mul_card_le_of_isLayered {L t : ℕ} {S : Fin L → Edge n} (hS : Is
 /-- **Depth needed**, `Ω(k / log(2k))`. -/
 theorem orderDepthLower : OrderDepthLower := by
   intro n q L t k S ε hq hn hk1 hk hS hε hsmall hw
-  have h := orderGateLower n q L k (RandomSchedule.fixed (List.ofFn S)) {List.ofFn S} ε (by omega) hk hε
+  replace hw := ApproxDesign.weakErrLe_lawAvg_of_isWeakDesign (by omega) hw
+  have h := gateLower_of_weakErrLe n q L k (RandomSchedule.fixed (List.ofFn S)) {List.ofFn S} ε (by omega) hk hε
     (fun _ _ => Finset.mem_singleton_self _) (fun T hT => by rw [Finset.mem_singleton.mp hT, List.length_ofFn])
     (by rw [randLaw_fixed]; exact hw)
   rw [Finset.card_singleton, Nat.cast_one, Real.log_one, add_zero] at h
@@ -763,7 +779,8 @@ theorem orderIidLower : OrderIidLower := by
   have hlen : ∀ S ∈ 𝒮, S.length ≤ T := fun S hS => by
     obtain ⟨S', -, rfl⟩ := Finset.mem_image.mp hS
     rw [List.length_ofFn]
-  have h := orderGateLower n q T k (iidSchedule w h0 h1 T) 𝒮 ε hq hk hε hmem hlen
+  replace hw := ApproxDesign.weakErrLe_iidLawW_of_isWeakDesign hq h0 hw
+  have h := gateLower_of_weakErrLe n q T k (iidSchedule w h0 h1 T) 𝒮 ε hq hk hε hmem hlen
     (by rw [randLaw_iidSchedule]; exact hw)
   have hN : (0 : ℝ) < 𝒮.card := by
     obtain ⟨ω, hω⟩ := RandomSchedule.exists_prob_ne_zero (iidSchedule w h0 h1 T)

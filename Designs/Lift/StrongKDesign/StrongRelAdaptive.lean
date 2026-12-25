@@ -1,13 +1,12 @@
 import StrongKDesign.LargeQAdaptive
 import StrongKDesign.RelDesign.ErrorForms
-import StrongKDesign.StrongRelStatement
 
 /-!
 # Strong relative error controls adaptive experiments
 
 If the Choi matrices of an ensemble satisfy `(1 − ε) J₀ ≤ J ≤ (1 + ε) J₀` in every sector `p + p' ≤ k`
 (`StrongRelLe`), then in every adaptive experiment with at most `k` queries, each one of `U, Uᵀ, U†, Ū`, every outcome
-has a probability within a factor `1 ± ε` of its Haar value (`StrongRelProbLe`). The ensemble is the image of a
+has a probability within a factor `1 ± ε` of its Haar value (`abs_integral_kProb_sub_le`). The ensemble is the image of a
 probability measure under a continuous map into matrices; the matrices need not be unitary.
 
 ## Proof
@@ -29,7 +28,6 @@ probability measure under a continuous map into matrices; the matrices need not 
 ## Main results
 
 * `abs_integral_kProb_sub_le`: the bound for one word, one experiment and one outcome.
-* `strongRelProbLe_of_strongRelLe`: `StrongRelLe` implies `StrongRelProbLe`, with the same `k` and `ε`.
 -/
 
 open Matrix MeasureTheory
@@ -350,16 +348,6 @@ theorem abs_integral_kProb_sub_le {α : Type} [Fintype α] [DecidableEq α] {κ 
   rw [choiProb_sub, choiProb_smul] at tl tu
   rw [h1, h2, abs_le]
   constructor <;> linarith
-
-/-- **Strong relative error controls adaptive experiments.** If the Choi matrices of the ensemble `Ψ_* μ` satisfy
-`(1 − ε) J₀ ≤ J ≤ (1 + ε) J₀` in every sector `p + p' ≤ k`, then every outcome of every adaptive experiment with at most
-`k` queries `U, Uᵀ, U†, Ū` has a probability within a factor `1 ± ε` of its Haar value. -/
-theorem strongRelProbLe_of_strongRelLe (μ : Measure G) [IsProbabilityMeasure μ]
-    {Ψ : G → Matrix (Reg n q) (Reg n q) ℂ} (hΨ : Continuous Ψ) {k : ℕ} {ε : ℝ}
-    (h : StrongRelLe (n := n) (q := q) (fun f => ∫ g, f (Ψ g) ∂μ) k ε) :
-    StrongRelProbLe (n := n) (q := q) (fun f => ∫ g, f (Ψ g) ∂μ) k ε := by
-  intro r hr w α κ Ω _ _ _ _ _ c o
-  exact abs_integral_kProb_sub_le μ hΨ h hr w c o
 
 end Adaptive
 

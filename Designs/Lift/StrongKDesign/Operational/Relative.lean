@@ -26,7 +26,8 @@ every `k` and `ε` and for `q ≥ 1`.
 * `isRelativeDesign_circuitLaw_iff`, `isRelativeDesign_randomEdgeLaw_iff`, `isRelativeDesign_scheduleLaw_iff`: weak
   relative error of a fixed circuit, of random edges and of a random schedule.
 * `isStrongRelativeDesign_circuitLaw_iff`, `isStrongRelativeDesign_randomEdgeLaw_iff`,
-  `isStrongRelativeDesign_scheduleLaw_iff`: the same for strong relative error.
+  `isStrongRelativeDesign_scheduleLaw_iff`, `isStrongRelativeDesign_matchingSchedule_iff`: the same for strong relative
+  error.
 * `ApproxDesign.IsStrongRelativeDesign.of_le`: a strong relative-error design for `k` queries is one for fewer queries.
 
 ## Proof
@@ -512,6 +513,11 @@ theorem isStrongRelativeDesign_randomEdgeLaw_iff (hq : 1 ≤ q) {w : Edge n → 
 theorem isStrongRelativeDesign_scheduleLaw_iff (hq : 1 ≤ q) (X : RandomSchedule n) (k : ℕ) (ε : ℝ) :
     IsStrongRelativeDesign (scheduleLaw q X) k ε ↔ StrongRelLe (randLaw q X) k ε :=
   isStrongRelativeDesign_iff_strongRelLe hq (isLawOf_scheduleLaw X) (randLaw_const_one X) k ε
+
+/-- Strong relative error of independent random matchings of the complete graph. -/
+theorem isStrongRelativeDesign_matchingSchedule_iff (hq : 1 ≤ q) (T k : ℕ) (ε : ℝ) :
+    IsStrongRelativeDesign (scheduleLaw q (matchingSchedule n T)) k ε ↔ StrongRelLe (matchLaw n q T) k ε := by
+  rw [isStrongRelativeDesign_scheduleLaw_iff hq, randLaw_matchingSchedule]
 
 end StrongKDesign
 

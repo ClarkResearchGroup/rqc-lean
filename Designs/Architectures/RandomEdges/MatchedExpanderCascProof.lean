@@ -1,6 +1,7 @@
 import Architectures.RandomEdges.MatchedExpanderCascStatement
 import Architectures.RandomEdges.MatchedExpander
 import StrongKDesign.Middle.PathGapValue
+import StrongKDesign.Operational.Graph
 import StrongKDesign.RandomEdge.CascadeProof
 import StrongKDesign.RandomEdge.MatchedLog.MiddleAt
 
@@ -14,6 +15,8 @@ Proofs of the two propositions of `Architectures/RandomEdges/MatchedExpanderCasc
 * `forward_quarter_casc`: `forwardQuarterCascC q k · (E/h) (log n + 1)` random edges have forward `k`-error at most
   `1/4`.
 * `strongRepCascC_bound`: `2 max(1, ⌈2 log₂((4k + 2)/θ)⌉) ≤ strongRepCascC k · log (1/θ)` for `θ ≤ 1/4`.
+* `matchedExpander_of_aFwdLe`, `matchedAllToAll_of_aFwdLe`: the matched reductions from parallel 2-error `1/4` in every
+  sector.
 * **`randomEdgeMatchedExpanderExConstCasc : RandomEdgeMatchedExpanderExConstCasc`** and
   **`randomEdgeMatchedAllToAllExConstCasc`**.
 
@@ -121,9 +124,14 @@ theorem strongRepCascC_pos (k : ℕ) : 0 < strongRepCascC k := by
   unfold strongRepCascC
   positivity
 
-/-- **Matched reduction from accuracy `1/4` on expanders, through the cascade.** -/
-theorem randomEdgeMatchedExpanderExConstCasc : RandomEdgeMatchedExpanderExConstCasc := by
-  intro q k A hq hk hA0 n d h θ G _ T₂ T hn hh hdeg hexp hdA hθ hθ4 hA2 hT
+/-- **Matched reduction on expanders from parallel 2-error `1/4`.** If `T₂` gates have parallel error at most `1/4` in
+every sector `p + p' ≤ 2`, then `T ≥ matchedExpanderCascC q k A · log (1/θ) · T₂` gates have strong `k`-error at most
+`θ`. -/
+theorem matchedExpander_of_aFwdLe (q k : ℕ) (A : ℝ) (hq : 2 ≤ q) (hk : 2 ≤ k) (hA0 : 0 < A) (n d : ℕ) (h θ : ℝ)
+    (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (T₂ T : ℕ) (hn : 2 ≤ n) (hh : 0 < h) (hdeg : MaxDegLe G d)
+    (hexp : EdgeExpansionGe G h) (hdA : (d : ℝ) ≤ A * h) (hθ : 0 < θ) (hθ4 : θ ≤ 1 / 4)
+    (hA2 : AFwdLe (iidLawW n q (reW G) T₂) 2 (1 / 4))
+    (hT : matchedExpanderCascC q k A * Real.log (1 / θ) * T₂ ≤ T) : SErrLe (iidLawW n q (reW G) T) k θ := by
   obtain ⟨hK1, hmid⟩ := forward_quarter_casc hq hk
   unfold matchedExpanderCascC at hT
   set K := forwardQuarterCascC q k
@@ -175,13 +183,28 @@ theorem randomEdgeMatchedExpanderExConstCasc : RandomEdgeMatchedExpanderExConstC
     rw [mul_assoc] at c2
     exact_mod_cast c2
 
+/-- **Matched reduction for all-to-all random circuits from parallel 2-error `1/4`.** -/
+theorem matchedAllToAll_of_aFwdLe (q k : ℕ) (hq : 2 ≤ q) (hk : 2 ≤ k) (n : ℕ) (θ : ℝ) (T₂ T : ℕ) (hn : 2 ≤ n)
+    (hθ : 0 < θ) (hθ4 : θ ≤ 1 / 4) (hS : AFwdLe (iidLaw n q T₂) 2 (1 / 4))
+    (hT : matchedExpanderCascC q k 2 * Real.log (1 / θ) * T₂ ≤ T) : SErrLe (iidLaw n q T) k θ := by
+  have hn0 : (0 : ℝ) < n := by exact_mod_cast (by omega : 0 < n)
+  rw [← iidLawW_reW_top hn] at hS ⊢
+  exact matchedExpander_of_aFwdLe q k 2 hq hk two_pos n (n - 1) (n / 2) θ ⊤ T₂ T hn (by positivity)
+    (me_maxDeg_top n) (me_expansion_top n) (me_top_ratio hn) hθ hθ4 hS hT
+
+/-- **Matched reduction from accuracy `1/4` on expanders, through the cascade.** -/
+theorem randomEdgeMatchedExpanderExConstCasc : RandomEdgeMatchedExpanderExConstCasc := by
+  intro q k A hq hk hA0 n d h θ G _ T₂ T hn hh hdeg hexp hdA hθ hθ4 hS hT
+  exact (ApproxDesign.isStrongDesign_reW_iff hn (me_connected hn hh hexp) T k θ).2
+    (matchedExpander_of_aFwdLe q k A hq hk hA0 n d h θ G T₂ T hn hh hdeg hexp hdA hθ hθ4
+      (ApproxDesign.aFwdLe_iidLawW_of_isStrongDesign (by omega) (reW_nonneg G) hS) hT)
+
 /-- **Matched reduction from accuracy `1/4` for all-to-all random circuits, through the cascade.** -/
 theorem randomEdgeMatchedAllToAllExConstCasc : RandomEdgeMatchedAllToAllExConstCasc := by
   intro q k hq hk n θ T₂ T hn hθ hθ4 hS hT
-  have hn0 : (0 : ℝ) < n := by exact_mod_cast (by omega : 0 < n)
-  rw [← iidLawW_reW_top hn] at hS ⊢
-  exact randomEdgeMatchedExpanderExConstCasc q k 2 hq hk two_pos n (n - 1) (n / 2) θ ⊤ T₂ T hn (by positivity)
-    (me_maxDeg_top n) (me_expansion_top n) (me_top_ratio hn) hθ hθ4 hS hT
+  exact (ApproxDesign.isStrongDesign_unifW_iff hn T k θ).2
+    (matchedAllToAll_of_aFwdLe q k hq hk n θ T₂ T hn hθ hθ4
+      (ApproxDesign.aFwdLe_iidLawW_of_isStrongDesign (by omega) (ApproxDesign.unifW_nonneg hn) hS) hT)
 
 end StrongKDesign
 

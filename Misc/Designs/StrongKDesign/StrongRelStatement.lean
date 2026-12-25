@@ -3,8 +3,7 @@ import StrongKDesign.Defs
 /-!
 # Relative error against adaptive experiments: definition
 
-This file imports only Mathlib (through `StrongKDesign/Defs.lean`) and is part of the audit surface. It has one
-definition.
+This file imports only Mathlib (through `StrongKDesign/Defs.lean`). It has one definition.
 
 An ensemble of unitaries is given by its expectation functional `μ : Avg n q` (`StrongKDesign/Defs.lean`).
 
@@ -13,7 +12,9 @@ An ensemble of unitaries is given by its expectation functional `μ : Avg n q` (
   depend on earlier outcomes; the word of query types is fixed in advance, as in `SErrLe`.
 
 Strong relative error of the Choi matrices, `StrongRelLe μ k ε` (`StrongKDesign/RelErrorStatement.lean`), implies it
-with the same `k` and `ε` (`strongRelProbLe_of_strongRelLe` in `StrongKDesign/StrongRelAdaptive.lean`).
+with the same `k` and `ε` (`strongRelProbLe_of_strongRelLe` in `Misc/Designs/StrongKDesign/StrongRelAdaptive.lean`).
+
+Superseded by `ApproxDesign.IsStrongRelativeDesign` (`Designs/K2/ApproxDesign/VariantStatement.lean`).
 -/
 
 noncomputable section

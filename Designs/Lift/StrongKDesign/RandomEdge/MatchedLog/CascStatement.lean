@@ -1,3 +1,4 @@
+import ApproxDesign.LawStatement
 import StrongKDesign.RandomEdge.MatchedLog.Statement
 
 /-!
@@ -8,9 +9,9 @@ This file imports only Mathlib (through the Statement files it imports) and is p
 `StrongKDesign/RandomEdge/MatchedLog/Statement.lean` and `StrongKDesign/RandomEdge/MatchedLog/ConstStatement.lean`.
 
 The theorems go through the cascade lift (`StrongKDesign/RandomEdge/CascadeStatement.lean`): the middle blocks run at
-the accuracy `θ² / (2 (4k + 2)²)`, and two halves of them give strong error `θ`. The hypothesis on `T₂` is the parallel
-error in every sector `p + p' ≤ 2` (`AFwdLe`), which the strong 2-error bounds (`aFwdLe_of_sErrLe`). The proofs use the
-sectors `(1, 1)` (the seed), `(2, 0)` (the cut lower bound `(E/c) log (1/θ) ≤ 24 T₂`) and, at bounded degree, `(1, 0)`
+the accuracy `θ² / (2 (4k + 2)²)`, and two halves of them give strong error `θ`. Of the strong
+2-design the proofs use only its parallel error in the sectors `p + p' ≤ 2` (`AFwdLe`; see `matchedLog_of_aFwdLe` and
+`matchedDegAny_of_aFwdLe` in the proof file): the sectors `(1, 1)` (the seed), `(2, 0)` (the cut lower bound `(E/c) log (1/θ) ≤ 24 T₂`) and, at bounded degree, `(1, 0)`
 (the coupon lower bound).
 
 The version whose proof uses `k − 1` strong 2-designs is `RandomEdgeMatchedLogConst`
@@ -28,8 +29,8 @@ The version whose proof uses `k − 1` strong 2-designs is `RandomEdgeMatchedLog
 
 ## Main statements
 
-* `RandomEdgeMatchedLogConstCasc`: if `T₂` gates have parallel 2-error at most `θ ≤ 1/4`, then every
-  `T ≥ matchedLogCascC q k · (T₂ + (E/c) log n)` has strong `k`-error at most `θ`.
+* `RandomEdgeMatchedLogConstCasc`: if `T₂` gates form a strong `θ`-approximate 2-design, `θ ≤ 1/4`, then every
+  `T ≥ matchedLogCascC q k · (T₂ + (E/c) log n)` gates form a strong `θ`-approximate `k`-design.
 * `RandomEdgeMatchedDegAnyConstCasc`: on graphs of maximum degree at most `D`, every `T ≥ matchedDegCascC q k D · T₂`
   suffices.
 -/
@@ -39,6 +40,7 @@ noncomputable section
 namespace StrongKDesign
 
 open StrongDesign
+open ApproxDesign (IsStrongDesign randomEdgeLaw)
 
 /-! ## The constants of the middle at a general accuracy exponent -/
 
@@ -69,25 +71,25 @@ def matchedDegCascC (q k D : ℕ) : ℝ := matchedLogCascC q k * (1 + (16 * ((D 
 /-! ## The statements -/
 
 /-- **Matched reduction through the cascade, additive `log n`.** Let `c` be the edge connectivity of the connected
-graph `G` and `θ ≤ 1/4`. If `T₂` uniformly random edges of `G` have parallel error at most `θ` in every sector
-`p + p' ≤ 2`, then every `T ≥ matchedLogCascC q k · (T₂ + (E/c) log n)` has strong `k`-error at most `θ`. -/
+graph `G` and `θ ≤ 1/4`. If `T₂` uniformly random edges of `G` form a strong `θ`-approximate 2-design, then every
+`T ≥ matchedLogCascC q k · (T₂ + (E/c) log n)` of them form a strong `θ`-approximate `k`-design. -/
 def RandomEdgeMatchedLogConstCasc : Prop :=
   ∀ (q k : ℕ), 2 ≤ q → 2 ≤ k →
     ∀ (n c : ℕ) (θ : ℝ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (T₂ T : ℕ),
       2 ≤ n → 0 < θ → θ ≤ 1 / 4 → G.Connected → IsMinCut G c →
-      AFwdLe (iidLawW n q (reW G) T₂) 2 θ →
+      IsStrongDesign (randomEdgeLaw q (reW G) T₂) 2 θ →
       matchedLogCascC q k * ((T₂ : ℝ) + (reE G : ℝ) / c * Real.log n) ≤ T →
-      SErrLe (iidLawW n q (reW G) T) k θ
+      IsStrongDesign (randomEdgeLaw q (reW G) T) k θ
 
 /-- **Matched reduction through the cascade at any bounded degree.** For maximum degree at most `D` and `θ ≤ 1/4`: if
-`T₂` uniformly random edges of `G` have parallel error at most `θ` in every sector `p + p' ≤ 2`, then every
-`T ≥ matchedDegCascC q k D · T₂` has strong `k`-error at most `θ`. -/
+`T₂` uniformly random edges of `G` form a strong `θ`-approximate 2-design, then every `T ≥ matchedDegCascC q k D · T₂`
+of them form a strong `θ`-approximate `k`-design. -/
 def RandomEdgeMatchedDegAnyConstCasc : Prop :=
   ∀ (q k D : ℕ), 2 ≤ q → 2 ≤ k →
     ∀ (n : ℕ) (θ : ℝ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (T₂ T : ℕ),
       2 ≤ n → 0 < θ → θ ≤ 1 / 4 → G.Connected → MaxDegLe G D →
-      AFwdLe (iidLawW n q (reW G) T₂) 2 θ → matchedDegCascC q k D * (T₂ : ℝ) ≤ T →
-      SErrLe (iidLawW n q (reW G) T) k θ
+      IsStrongDesign (randomEdgeLaw q (reW G) T₂) 2 θ → matchedDegCascC q k D * (T₂ : ℝ) ≤ T →
+      IsStrongDesign (randomEdgeLaw q (reW G) T) k θ
 
 end StrongKDesign
 

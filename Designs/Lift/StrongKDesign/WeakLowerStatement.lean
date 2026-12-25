@@ -1,3 +1,5 @@
+import ApproxDesign.LawStatement
+import ApproxDesign.VariantStatement
 import StrongKDesign.WeakStatement
 import StrongDesign.LightconeStatement
 
@@ -9,7 +11,7 @@ Corollary 1.2; plan note `Notes/plans/30_11_brickwork_log_depth_lower_bound.md`.
 (through `StrongKDesign/WeakStatement.lean`, `StrongDesign/LightconeStatement.lean` and the Statement files they
 import). The proofs are in `StrongKDesign/WeakLower/Proof.lean`.
 
-The weak upper bound `RelKDesignWeak` (`StrongKDesign/RelDesignStatement.lean`) gives error `ε` in depth
+The weak upper bound `RelKDesign` (`StrongKDesign/RelDesignStatement.lean`) gives error `ε` in depth
 `O(log(n/ε))` for brickwork. The statements here say that depth `Ω(log n)` is necessary for every error `ε < 1` (half norm; `ε < 2` in the full
 diamond norm of the paper), for every schedule of two-site Haar gates in layers of pairwise disjoint gates
 (`IsLayered`, any matchings, not necessarily repeating).
@@ -33,11 +35,11 @@ lightcones and `γ = ((q − 1)/q) (q + 1)⁻¹ (2/(q² + 1))^t`.
 
 * `WeakDepthLower`: every schedule of depth `t` has a two-copy parallel test (sector `(2, 0)`, no reference, two
   outcomes) with error at least `weakLowerBound n q t`.
-* `WeakDepthLowerErr`: so for `k ≥ 2` the weak error (`WeakErrLe`) of a depth-`t` schedule is not below
-  `weakLowerBound n q t`.
+* `WeakDepthLowerErr`: so for `k ≥ 2` a depth-`t` schedule is not a weak `ε`-approximate `k`-design
+  (`ApproxDesign.IsWeakDesign`) for any `ε < weakLowerBound n q t`.
 * `WeakDepthLowerQubit`: the same at `q = 2` with the paper's constants, `1 − 2 exp(−n/(72 · 25^t)) − 1/(2^n + 1)`.
-* `WeakDepthNecessary`: the depth needed. If the weak `k`-error (`k ≥ 2`) of a depth-`t` schedule is at most
-  `ε < 1` and `2/(1 − ε) ≤ q^n + 1`, then
+* `WeakDepthNecessary`: the depth needed. If a depth-`t` schedule is a weak `ε`-approximate `k`-design with
+  `k ≥ 2`, `ε < 1` and `2/(1 − ε) ≤ q^n + 1`, then
   `log n − log(2 q² (q + 1)² (q − 1)⁻² log(4/(1 − ε))) ≤ 2 t log(q² + 1)`; at `q = 2`,
   `t ≥ (log n − log(72 log(4/(1 − ε)))) / log 25`.
 -/
@@ -47,6 +49,7 @@ noncomputable section
 namespace StrongKDesign
 
 open StrongDesign
+open ApproxDesign (IsWeakDesign circuitLaw)
 
 /-- The exponent `n (q − 1)² / (2 q² (q + 1)² (q² + 1)^{2t})`; at `q = 2` it is `n/(72 · 25^t)`. -/
 def weakLowerExp (n q t : ℕ) : ℝ :=
@@ -62,24 +65,24 @@ def WeakDepthLower : Prop :=
   ∀ (n q L t : ℕ) (S : Fin L → Edge n), 2 ≤ q → IsLayered S t →
     ∃ test : ParTest n q 2 0 Unit Bool, weakLowerBound n q t ≤ parErr (lawAvg (q := q) S) test
 
-/-- **Theorem 8.1 for the weak error.** For `k ≥ 2`, the weak `k`-error of a schedule of depth `t` is not below
-`weakLowerBound n q t`. -/
+/-- **Theorem 8.1 for the weak error.** For `k ≥ 2` and `ε < weakLowerBound n q t`, no schedule of depth `t` is a
+weak `ε`-approximate `k`-design. -/
 def WeakDepthLowerErr : Prop :=
   ∀ (n q L t k : ℕ) (S : Fin L → Edge n) (ε : ℝ), 2 ≤ q → 2 ≤ k → IsLayered S t →
-    ε < weakLowerBound n q t → ¬ WeakErrLe (lawAvg (q := q) S) k ε
+    ε < weakLowerBound n q t → ¬ IsWeakDesign (circuitLaw q S) k ε
 
 /-- **Theorem 8.1, qubits, with the paper's constants** (half norm). -/
 def WeakDepthLowerQubit : Prop :=
   ∀ (n L t k : ℕ) (S : Fin L → Edge n) (ε : ℝ), 2 ≤ k → IsLayered S t →
     ε < 1 - 2 * Real.exp (-((n : ℝ) / (72 * 25 ^ t))) - 1 / (2 ^ n + 1) →
-      ¬ WeakErrLe (lawAvg (q := 2) S) k ε
+      ¬ IsWeakDesign (circuitLaw 2 S) k ε
 
-/-- **Depth needed** (Corollary 1.2, lower half, explicit). If a schedule of depth `t` on `n ≥ 1` sites has weak
-`k`-error at most `ε < 1` (`k ≥ 2`) and `2/(1 − ε) ≤ q^n + 1`, then
+/-- **Depth needed** (Corollary 1.2, lower half, explicit). If a schedule of depth `t` on `n ≥ 1` sites is a weak
+`ε`-approximate `k`-design with `ε < 1`, `k ≥ 2` and `2/(1 − ε) ≤ q^n + 1`, then
 `log n − log(2 q² (q + 1)² (q − 1)⁻² log(4/(1 − ε))) ≤ 2 t log(q² + 1)`. -/
 def WeakDepthNecessary : Prop :=
   ∀ (n q L t k : ℕ) (S : Fin L → Edge n) (ε : ℝ), 2 ≤ q → 2 ≤ k → 1 ≤ n → IsLayered S t → ε < 1 →
-    2 / (1 - ε) ≤ (q : ℝ) ^ n + 1 → WeakErrLe (lawAvg (q := q) S) k ε →
+    2 / (1 - ε) ≤ (q : ℝ) ^ n + 1 → IsWeakDesign (circuitLaw q S) k ε →
       Real.log n - Real.log (2 * (q : ℝ) ^ 2 * ((q : ℝ) + 1) ^ 2 / ((q : ℝ) - 1) ^ 2 * Real.log (4 / (1 - ε))) ≤
         2 * t * Real.log ((q : ℝ) ^ 2 + 1)
 

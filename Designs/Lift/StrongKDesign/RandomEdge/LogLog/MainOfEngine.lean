@@ -13,7 +13,8 @@ The hypothesis `h : EngineStmt` of the two main theorems is the statement of the
 * `matchedLogLog_middle_of_engine`: `T ≥ C (1 + log (1 + log n)) T₂` gates have parallel error at most `τ` in every
   sector `p + p' ≤ k`, if `T₂` gates have `(1, 1)`- and `(2, 0)`-error at most `θ ≤ 1/4`, for every `0 < τ ≤ θ` with
   `log (1/τ) ≤ L log (1/θ)`.
-* **`randomEdgeMatchedLogLog_of_engine : EngineStmt → RandomEdgeMatchedLogLog`**.
+* **`matchedLogLog_of_engine`**: if `T₂` gates have parallel error at most `θ ≤ 1/4` in every sector `p + p' ≤ 2`, then
+  `T ≥ C (1 + log (1 + log n)) T₂` gates have strong `k`-error at most `θ`.
 
 ## Proof
 
@@ -399,8 +400,10 @@ theorem matchedLogLog_middle_of_engine (h : EngineStmt) (hq : 2 ≤ q) (hk : 2 �
 
 /-- **Matched reduction with a factor `log log n`, random edges of any connected graph, from the entropy theorem.** Two
 halves of parallel error `θ² / (2 (4k + 2)²)` in every sector give strong error `θ` (`randomEdgeStrongOfParallel`). -/
-theorem randomEdgeMatchedLogLog_of_engine (h : EngineStmt) : RandomEdgeMatchedLogLog := by
-  intro q k hq hk
+theorem matchedLogLog_of_engine (h : EngineStmt) (hq : 2 ≤ q) (hk : 2 ≤ k) : ∃ C : ℝ, 0 < C ∧
+    ∀ (n : ℕ) (θ : ℝ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (T₂ T : ℕ),
+      2 ≤ n → 0 < θ → θ ≤ 1 / 4 → G.Connected → AFwdLe (iidLawW n q (reW G) T₂) 2 θ →
+      C * (1 + Real.log (1 + Real.log n)) * T₂ ≤ T → SErrLe (iidLawW n q (reW G) T) k θ := by
   obtain ⟨C, hC, hmid⟩ := matchedLogLog_middle_of_engine h hq hk (maKCasc_nonneg k)
   refine ⟨2 * (C + 1), by positivity, ?_⟩
   intro n θ G _ T₂ T hn hθ hθ4 hconn hA2 hT

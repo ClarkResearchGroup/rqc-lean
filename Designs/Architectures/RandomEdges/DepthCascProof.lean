@@ -1,5 +1,6 @@
 import Architectures.RandomEdges.DepthCascStatement
 import Architectures.RandomEdges.Depth
+import StrongKDesign.Operational.Graph
 import StrongKDesign.RandomEdge.CascadeProof
 import StrongKDesign.RandomEdge.MatchedLog.CascProof
 import StrongKDesign.RandomEdge.MatchedLog.MiddleAt
@@ -103,7 +104,8 @@ theorem randomEdgeExpansionConstCasc : RandomEdgeExpansionConstCasc := by
   have hθ1 : min ε (1 / 4) ≤ 1 := (min_le_left _ _).trans hε1
   have hθ4 : min ε (1 / 4) ≤ 1 / 4 := min_le_right _ _
   have hS := (k2_iidLawW_reW hq hn hh hconn hexp hθ0 hθ1 (le_refl (reT2 n q (reE G) h (min ε (1 / 4))))).2
-  refine sErrLe_mono (hcore n c _ G _ T hn hθ0 hθ4 hconn hc hS (le_trans ?_ hT)) (min_le_left _ _)
+  refine (ApproxDesign.isStrongDesign_reW_iff hn hconn T k ε).2
+    (sErrLe_mono (hcore n c _ G _ T hn hθ0 hθ4 hconn hc hS (le_trans ?_ hT)) (min_le_left _ _))
   have b1 := ex_reT2_le (q := q) hn hE hh hhE hθ0 hθ1
   have b2 := ex_log_le hn hε hε1
   have hW0 : 0 ≤ (reE G : ℝ) / h := by positivity
@@ -149,7 +151,7 @@ theorem randomEdgeAllToAllConstCasc : RandomEdgeAllToAllConstCasc := by
   have hn0 : (0 : ℝ) < n := by exact_mod_cast (by omega : 0 < n)
   have hn1 : (1 : ℝ) ≤ n := by exact_mod_cast (by omega : 1 ≤ n)
   have hL : 0 ≤ Real.log (n / ε) := Real.log_nonneg (by rw [le_div_iff₀ hε]; linarith)
-  rw [← iidLawW_reW_top hn]
+  rw [← ApproxDesign.randomEdgeLaw_reW_top hn]
   refine H n (n - 1) (n / 2) ε ⊤ T hn (by positivity) (me_maxDeg_top n) (me_expansion_top n) hε hε1 (le_trans ?_ hT)
   rw [mul_assoc]
   refine mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right ?_ (by positivity)) hC.le
@@ -189,7 +191,8 @@ theorem randomEdgeDiamConstCasc : RandomEdgeDiamConstCasc := by
   have hD1 := mc_one_le_diam hn hconn
   have hD : (1 : ℝ) ≤ G.diam := by exact_mod_cast hD1
   have hS := (mc_seed hq hn hconn hdeg hθ0 hθ1 le_rfl).2
-  refine sErrLe_mono (hcore n c _ G _ T hn hθ0 hθ4 hconn hc hS (le_trans ?_ hT)) (min_le_left _ _)
+  refine (ApproxDesign.isStrongDesign_reW_iff hn hconn T k ε).2
+    (sErrLe_mono (hcore n c _ G _ T hn hθ0 hθ4 hconn hc hS (le_trans ?_ hT)) (min_le_left _ _))
   have b1 := mc_rgT2Deg hq hn hE hD1 hθ0 hθ1
   have b2 := mc_log_le_diam hn hconn hdeg
   have b3 := ex_log_min_le hε hε1

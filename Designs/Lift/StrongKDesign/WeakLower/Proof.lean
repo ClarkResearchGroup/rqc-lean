@@ -1,3 +1,4 @@
+import StrongKDesign.Operational.Strong
 import StrongKDesign.WeakLowerStatement
 import StrongKDesign.WeakLower.Chain
 import StrongKDesign.WeakLower.Test
@@ -525,7 +526,7 @@ theorem weakDepthLower : WeakDepthLower := by
 theorem weakDepthLowerErr : WeakDepthLowerErr := by
   intro n q L t k S ε hq hk hS hε hW
   obtain ⟨test, hb⟩ := weakDepthLower n q L t S hq hS
-  have := hW 2 hk Unit Bool test
+  have := ApproxDesign.weakErrLe_lawAvg_of_isWeakDesign (by omega) hW 2 hk Unit Bool test
   linarith
 
 /-- The exponent at `q = 2`. -/
@@ -547,7 +548,7 @@ theorem weakDepthLowerQubit : WeakDepthLowerQubit := by
 theorem weakDepthNecessary : WeakDepthNecessary := by
   intro n q L t k S ε hq hk hn hS hε1 hN hW
   obtain ⟨test, hb⟩ := weakDepthLower n q L t S hq hS
-  have hle := hW 2 hk Unit Bool test
+  have hle := ApproxDesign.weakErrLe_lawAvg_of_isWeakDesign (by omega) hW 2 hk Unit Bool test
   have h0 := WeakLower.parErr_nonneg (μ := lawAvg (q := q) S) test
   have hq' : (2 : ℝ) ≤ q := by exact_mod_cast hq
   set γ : ℝ := 1 - ε with hγ

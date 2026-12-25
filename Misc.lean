@@ -35,6 +35,7 @@ import Misc.Designs.Architectures.AllToAll.Witness.Assembly
 import Misc.Designs.Architectures.Brickwork.BrickworkFree
 import Misc.Designs.Architectures.Brickwork.BrickworkGapStatement
 import Misc.Designs.Architectures.Brickwork.BrickworkProof
+import Misc.Designs.Architectures.Brickwork.BrickworkRelDesign
 import Misc.Designs.Architectures.Brickwork.BrickworkStatement
 import Misc.Designs.Architectures.Brickwork.NoOS
 import Misc.Designs.Architectures.Brickwork.Numeric
@@ -73,6 +74,7 @@ import Misc.Designs.Architectures.Grid.LightconeStatement
 import Misc.Designs.Architectures.Grid.StrongProof
 import Misc.Designs.Architectures.Grid.StrongStatement
 import Misc.Designs.Architectures.Matchings.Complete.MatchingDesign
+import Misc.Designs.Architectures.Matchings.Complete.MatchingRelDesign
 import Misc.Designs.Architectures.Matchings.MatchingLayer
 import Misc.Designs.Architectures.Matchings.TheoremVMatch
 import Misc.Designs.Architectures.RandomEdges.Depth
@@ -260,6 +262,7 @@ import Misc.Designs.StrongKDesign.Brickwork.Middle.Cor45
 import Misc.Designs.StrongKDesign.Brickwork.Middle.OrdinaryLog
 import Misc.Designs.StrongKDesign.Brickwork.Middle.Reduction
 import Misc.Designs.StrongKDesign.Brickwork.Middle.Snake
+import Misc.Designs.StrongKDesign.Brickwork.RelStatement
 import Misc.Designs.StrongKDesign.Cells.Ladder
 import Misc.Designs.StrongKDesign.Chosen.HeadlineStatement
 import Misc.Designs.StrongKDesign.Graph.Cells.BadWeight
@@ -293,6 +296,7 @@ import Misc.Designs.StrongKDesign.LargeQArith
 import Misc.Designs.StrongKDesign.LargeQProof
 import Misc.Designs.StrongKDesign.LargeQStatement
 import Misc.Designs.StrongKDesign.Matching.HeadlineStatement
+import Misc.Designs.StrongKDesign.Matching.RelStatement
 import Misc.Designs.StrongKDesign.Middle.ArbOrdinary
 import Misc.Designs.StrongKDesign.Middle.ArbSectors
 import Misc.Designs.StrongKDesign.Middle.ArbStatic
@@ -392,6 +396,8 @@ import Misc.Designs.StrongKDesign.RandomLayer.Mix
 import Misc.Designs.StrongKDesign.RandomLayer.Product
 import Misc.Designs.StrongKDesign.RandomLayer.Window
 import Misc.Designs.StrongKDesign.Recursion
+import Misc.Designs.StrongKDesign.RelDesign.Proof
+import Misc.Designs.StrongKDesign.RelDesignStatement
 import Misc.Designs.StrongKDesign.Rows.Path
 import Misc.Designs.StrongKDesign.Rows.Proof
 import Misc.Designs.StrongKDesign.Rows.Statement
@@ -404,9 +410,11 @@ import Misc.Designs.StrongKDesign.Sandwich.ParallelTest
 import Misc.Designs.StrongKDesign.Sandwich.PositiveLink
 import Misc.Designs.StrongKDesign.Sandwich.Realize
 import Misc.Designs.StrongKDesign.Sandwich.Represent
+import Misc.Designs.StrongKDesign.StrongRelAdaptive
 import Misc.Designs.StrongKDesign.StrongRelLower
 import Misc.Designs.StrongKDesign.StrongRelLowerArith
 import Misc.Designs.StrongKDesign.StrongRelLowerStatement
+import Misc.Designs.StrongKDesign.StrongRelStatement
 import Misc.Designs.StrongKDesign.StrongRelTest
 import Misc.Designs.StrongKDesign.SweepSharp.ColourBurn
 import Misc.Designs.StrongKDesign.SweepSharp.ColourLemma

@@ -1,5 +1,6 @@
 import LowerBounds.GateCount.Statement
 import LowerBounds.GateCount.Sign
+import StrongKDesign.Operational.Strong
 import StrongKDesign.RandomEdge.LogLog.ManyCuts
 import StrongKDesign.RandomSchedule.Law
 
@@ -13,6 +14,7 @@ ensemble with probability at most `1/5`.
 
 ## Main results
 
+* `gateCount_of_weakErrLe`: the gate count from the error against parallel queries.
 * `gateCountLower : GateCountLower`.
 * `matchingDepthLower : MatchingDepthLower`.
 -/
@@ -313,10 +315,11 @@ end GateCount
 
 /-! ## The theorems -/
 
-/-- **Gate count.** A random circuit whose schedules all have at most `L` gates and whose weak `k`-design error is at
-most `1/4` (`k ≥ 2`) has `L ≥ n (log n − 9) / (4 log (q² + 1))`. -/
-theorem gateCountLower : GateCountLower := by
-  intro n q k L hq hk X hlen hweak
+/-- **Gate count from the error against parallel queries.** A random circuit whose schedules all have at most `L` gates
+and whose weak `k`-error `WeakErrLe` is at most `1/4` (`k ≥ 2`) has `L ≥ n (log n − 9) / (4 log (q² + 1))`. -/
+theorem gateCount_of_weakErrLe (n q k L : ℕ) (hq : 2 ≤ q) (hk : 2 ≤ k) (X : RandomSchedule n)
+    (hlen : ∀ ω, X.prob ω ≠ 0 → (X.sched ω).length ≤ L) (hweak : WeakErrLe (randLaw q X) k (1 / 4)) :
+    (n : ℝ) * (Real.log n - 9) / (4 * Real.log ((q : ℝ) ^ 2 + 1)) ≤ L := by
   have : NeZero q := ⟨by omega⟩
   have hqr : (2 : ℝ) ≤ q := by exact_mod_cast hq
   have hlam0 : 0 < Real.log ((q : ℝ) ^ 2 + 1) := Real.log_pos (by nlinarith only [hqr])
@@ -369,8 +372,13 @@ theorem gateCountLower : GateCountLower := by
   rw [← hQ] at h2
   linarith
 
-/-- **Depth of random matchings.** `T` layers of independent random maximum matchings with weak `k`-design error at
-most `1/4` (`k ≥ 2`) have `T ≥ (log n − 9) / (2 log (q² + 1))`. -/
+/-- **Gate count.** A random circuit whose schedules all have at most `L` gates and that is a weak `1/4`-approximate
+`k`-design (`k ≥ 2`) has `L ≥ n (log n − 9) / (4 log (q² + 1))`. -/
+theorem gateCountLower : GateCountLower := fun n q k L hq hk X hlen hweak =>
+  gateCount_of_weakErrLe n q k L hq hk X hlen (ApproxDesign.weakErrLe_randLaw_of_isWeakDesign (by omega) hweak)
+
+/-- **Depth of random matchings.** `T` layers of independent random maximum matchings that form a weak
+`1/4`-approximate `k`-design (`k ≥ 2`) have `T ≥ (log n − 9) / (2 log (q² + 1))`. -/
 theorem matchingDepthLower : MatchingDepthLower := by
   intro n q k T hq hk hweak
   have hqr : (2 : ℝ) ≤ q := by exact_mod_cast hq
@@ -382,7 +390,6 @@ theorem matchingDepthLower : MatchingDepthLower := by
   have hlen : ∀ σ : Fin T → Equiv.Perm (Fin n), (matchSched σ).length = T * (n / 2) := by
     intro σ
     simp [matchSched, matchLayer, List.length_flatten, Function.comp_def]
-  rw [← randLaw_matchingSchedule] at hweak
   have h := gateCountLower n q k (T * (n / 2)) hq hk (matchingSchedule n T) (fun σ _ => (hlen σ).le) hweak
   have h2 : ((T * (n / 2) : ℕ) : ℝ) ≤ T * n / 2 := by
     rw [Nat.cast_mul, mul_div_assoc]
