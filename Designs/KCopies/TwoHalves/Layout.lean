@@ -6,7 +6,6 @@ import Designs.Constants.Basic
 import Designs.Graphs.TiledSweeps
 import Designs.Operational.Strong
 import Designs.Operational.TwoQuery
-import Designs.Strong.Additive.HigherMoments.Sweeps.Statement
 
 /-!
 # Seed, middle, middle, seed

@@ -2,7 +2,8 @@ import Designs.KCopies.HilbertSchmidt.Sweep
 import Designs.KCopies.HilbertSchmidt.BlockSweeps
 import Designs.KCopies.Averages.Circuit
 import RqcLean.Channel.HSToRelativeError
-import Designs.Strong.Relative.Adaptive
+import Designs.Operational.AdaptiveExperiments
+import RqcLean.Channel.Choi
 
 /-!
 # Strong relative error of a fixed circuit from a Hilbert–Schmidt contraction
@@ -35,33 +36,6 @@ noncomputable section
 namespace StrongKDesign
 
 open StrongDesign
-
-/-! ## The maximally entangled state -/
-
-/-- The unnormalized maximally entangled vector `∑ₓ eₓ ⊗ eₓ`. -/
-def bellVec (X : Type*) [DecidableEq X] (x : X × X) : ℂ := if x.1 = x.2 then 1 else 0
-
-/-- The unnormalized maximally entangled state `|v⟩⟨v|`, `v = bellVec X`. -/
-def bellOmega (X : Type*) [DecidableEq X] : Matrix (X × X) (X × X) ℂ :=
-  Matrix.vecMulVec (bellVec X) (star (bellVec X))
-
-/-- The entangled state is positive semidefinite. -/
-theorem posSemidef_bellOmega (X : Type*) [Fintype X] [DecidableEq X] : (bellOmega X).PosSemidef :=
-  Matrix.posSemidef_vecMulVec_self_star _
-
-/-- `M ⊗ 1` maps the entangled vector to the vector of the entries of `M`. -/
-theorem kron_one_mulVec_bellVec {X : Type*} [Fintype X] [DecidableEq X] (M : Matrix X X ℂ) (s : X × X) :
-    ((M ⊗ₖ (1 : Matrix X X ℂ)) *ᵥ bellVec X) s = M s.1 s.2 := by
-  simp only [Matrix.mulVec, dotProduct, Fintype.sum_prod_type, Matrix.kroneckerMap_apply, bellVec, Matrix.one_apply,
-    mul_ite, mul_one, mul_zero]
-  simp
-
-/-- Conjugation of the entangled state by `M ⊗ 1` has the entries `M_s conj M_{s'}`. -/
-theorem bellOmega_conj_apply {X : Type*} [Fintype X] [DecidableEq X] (M : Matrix X X ℂ) (s s' : X × X) :
-    ((M ⊗ₖ (1 : Matrix X X ℂ)) * bellOmega X * (M ⊗ₖ (1 : Matrix X X ℂ))ᴴ : Matrix (X × X) (X × X) ℂ) s s' =
-      M s.1 s.2 * star (M s'.1 s'.2) := by
-  rw [bellOmega, Matrix.mul_vecMulVec, Matrix.vecMulVec_mul, ← Matrix.star_mulVec, Matrix.vecMulVec_apply,
-    Pi.star_apply, kron_one_mulVec_bellVec, kron_one_mulVec_bellVec]
 
 /-! ## The Choi matrices as values of the channels -/
 

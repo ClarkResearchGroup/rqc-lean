@@ -3,7 +3,7 @@ import Designs.Strong.Additive.HigherMoments.Matchings.LawSpace
 import Designs.Strong.Relative.MatchingNorm
 import Designs.Strong.Relative.MatchingStatement
 import Designs.Operational.Relative
-import Designs.Strong.Relative.Adaptive
+import Designs.Operational.AdaptiveExperiments
 import Designs.Strong.Relative.Contraction
 
 /-!

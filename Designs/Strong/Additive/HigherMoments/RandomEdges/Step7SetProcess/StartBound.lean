@@ -1,4 +1,5 @@
 import Designs.Strong.Additive.HigherMoments.RandomEdges.Step7SetProcess.EdgePotential
+import Designs.Constants.GateStep
 
 /-!
 # The potentials at the starts
@@ -22,10 +23,6 @@ noncomputable section
 namespace StrongKDesign.SetChain
 
 open Finset
-
-/-- The constant of the weighted count. -/
-def countConst (lam : ℝ) : ℝ :=
-  2 / (1 - lam) + 4 * (2 / (1 - lam) + 1) * (4 / (1 - lam) + 4 / (1 - Real.sqrt lam) ^ 3)
 
 theorem sum_succ_mul_pow_le {ρ : ℝ} (h0 : 0 ≤ ρ) (h1 : ρ < 1) (M : ℕ) :
     ∑ n ∈ range M, ((n : ℝ) + 1) * ρ ^ n ≤ 1 / (1 - ρ) ^ 2 := by

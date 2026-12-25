@@ -1,5 +1,4 @@
 import Designs.KCopies.Step3RegionsToAll.Chain
-import Designs.Strong.Additive.HigherMoments.RandomEdges.Step3RegionsToAll.BlockSums
 
 /-!
 # The global twirl against a weighted family of blocks, with an absolute constant

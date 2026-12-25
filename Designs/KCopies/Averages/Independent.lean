@@ -1,5 +1,5 @@
+import Designs.KCopies.Averages.RegionSplit
 import RqcLean.Channel.PullTwirl
-import Designs.Strong.Additive.HigherMoments.Criteria.LargeRegions
 
 /-!
 # Forward, conjugate and independent region twirls on the lattice register

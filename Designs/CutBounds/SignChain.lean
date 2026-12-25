@@ -1,4 +1,4 @@
-import Designs.Strong.Additive.HigherMoments.RandomEdges.Step7SetProcess.OneStep
+import RqcLean.Graph.EdgeBoundary
 
 /-!
 # The sign chain on a graph: many disjoint sets at once

@@ -1,4 +1,7 @@
 import Designs.Graphs.SweepIndex
+import Designs.KCopies.Step2GatesToRegion.RelativeEntropyForm
+import Designs.KCopies.Averages.IndependentRules
+import RqcLean.Entropy.Pinching.BlockCE
 
 /-!
 # The independent twirl of one edge inside a sweep

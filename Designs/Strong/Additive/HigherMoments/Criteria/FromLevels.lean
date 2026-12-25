@@ -5,6 +5,7 @@ import Designs.Model.TwoCopies
 import Designs.Model.MiddleStatement
 import Mathlib.Basic.Real.Basic
 import Designs.Constants.Basic
+import Designs.Strong.Additive.HigherMoments.Criteria.ReversedCircuit
 
 /-!
 # The middle conclusion for a window class, from the pair-removal levels

@@ -1,9 +1,8 @@
 import Designs.KCopies.Step3RegionsToAll.TwoRegionsLower
-import Designs.Strong.Additive.HigherMoments.Criteria.OneState
-import Designs.Strong.Additive.HigherMoments.Criteria.AdditiveGluing
 import Designs.Graphs.VirtualPathExists
 import Designs.Constants.PathFactorStatement
 import RqcLean.Entropy.Factorization.QuasiFactor
+import Designs.KCopies.Step2GatesToRegion.VirtualPairs
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Designs.Constants.PathFactor
 

@@ -14,7 +14,9 @@ channel (`Designs/KCopies/Step6DefectShrinks/Scaled.lean`). Sector `(r + 1, r' +
 * `stepLam q δ = (1 + δ) · 2q/(q² + 1)`: the coefficient `λ` of the neighbour terms;
 * `stepKappa q r r' R t β a = ((1 + R)(6 + 2Λ_a) + β(a)(1 + 1/t)(2 + t)) / q^a`: the defect coefficient `κ`;
 * `stepBeta B0 N a = B0 (a + N)`: the Hellinger weights;
-* `stepCS q r r' R B0 N t = (1 + R)(3 + 8 K0 log q) + B0 N (1 + 1/t)(2 + t)`: the uniform bound on `κ`.
+* `stepCS q r r' R B0 N t = (1 + R)(3 + 8 K0 log q) + B0 N (1 + 1/t)(2 + t)`: the uniform bound on `κ`;
+* `SetChain.countConst λ = 2/(1 − λ) + 4 (2/(1 − λ) + 1) (4/(1 − λ) + 4/(1 − √λ)³)`: the constant of the weighted count
+  of starts (`Designs/Strong/Additive/HigherMoments/RandomEdges/Step7SetProcess/StartBound.lean`).
 
 ## Main results
 
@@ -202,6 +204,16 @@ theorem crossLam_insert {n q r r' : ℕ} {A : Finset (Fin n)} {y : Fin n} (hy : 
   rfl
 
 end CrossingInsert
+
+/-! ## The constant of the weighted count -/
+
+namespace SetChain
+
+/-- The constant of the weighted count. -/
+def countConst (lam : ℝ) : ℝ :=
+  2 / (1 - lam) + 4 * (2 / (1 - lam) + 1) * (4 / (1 - lam) + 4 / (1 - Real.sqrt lam) ^ 3)
+
+end SetChain
 
 end StrongKDesign
 

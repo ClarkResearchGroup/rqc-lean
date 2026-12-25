@@ -1,4 +1,6 @@
 import Designs.Strong.Additive.HigherMoments.Criteria.MixedSectors
+import Designs.Constants.PairRecursion
+import Designs.KCopies.Step2GatesToRegion.BlockAsRegion
 
 /-!
 # The induction on `min(p, p')` along a sequence of `g`-sweeps

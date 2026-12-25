@@ -1,4 +1,3 @@
-import Designs.Strong.Additive.HigherMoments.RandomEdges.Law.PathConstants
 import Designs.Model.RandomEdgeSchedule
 import RqcLean.Matrix.KroneckerProduct
 

@@ -71,7 +71,10 @@ Projects with their own README describe their layout there.
   group folder, so module names omit the group (`import ExactEntropy`, not `Monitored.ExactEntropy`). Docstrings give paths relative to the
   repository root. `lakefile.toml` is the authority on libraries and default targets.
 - **Folders of `Designs/`.** The order `Model`, `Graphs`, `Constants`, `TwoCopies`, `KCopies`, then `Strong` and `Weak`, is the order in which to
-  read; it is not yet the import order, because some general files import a file of `Strong/` or `Weak/`. These rules do hold:
+  read. The general folders (`Model`, `Graphs`, `Constants`, `Operational`, `CutBounds`, `KCopies`, `TwoCopies`) import nothing from `Strong/` or
+  `Weak/`, with two exceptions: `Designs/Operational/RelativeForms.lean` imports `Weak/Relative/SecondMoments/ChannelComparison` (the two-copy moment
+  operators are defined in a Statement file there), and `Designs/Model/MinCutDefsStatement.lean` imports
+  `Strong/Additive/HigherMoments/RandomEdges/Law/ConstantsStatement`. Among the general folders the reading order is not the import order. Further rules:
   `Designs/TwoCopies/` imports nothing from `KCopies/`, `Strong/`, `Weak/` or `LowerBounds/`; no file outside them imports
   `Designs/LowerBounds/` or `Designs/Strong/Additive/SecondMoments/Trees/`, except the umbrella files, the audit files and `Misc`.
   `HigherMoment/` is a separate line of work; the one import from it is `PathGap` in
@@ -114,6 +117,7 @@ grep -rn --include="*.lean" "import EntropyRates" RqcLean Monitored/ExactEntropy
 grep -rn --include="*.lean" "^import Designs.Strong.Additive.SecondMoments.Trees" RqcLean Monitored HigherMoment Designs | grep -v "^Designs/Strong/Additive/SecondMoments/Trees"
 grep -rn --include="*.lean" "^import Designs.LowerBounds" RqcLean Monitored HigherMoment Designs | grep -v "^Designs/LowerBounds"
 grep -rnE --include="*.lean" "^import Designs.(KCopies|Strong|Weak|LowerBounds)" Designs/TwoCopies
+grep -rnE --include="*.lean" "^import Designs\.(Strong|Weak)\." Designs/{Model,Graphs,Constants,Operational,CutBounds,KCopies,TwoCopies} | grep -vE "^Designs/(Operational/RelativeForms|Model/MinCutDefsStatement).lean"
 grep -rnE --include="*.lean" "^import Designs$" RqcLean Monitored HigherMoment Designs Misc
 grep -rn --include="*.lean" "^import Misc" RqcLean Monitored Designs Designs.lean HigherMoment
 grep -rnE --include="*.lean" "^import (Misc.Designs|Designs)" Misc/AdaptiveTests Misc/RqcLean

@@ -1,5 +1,4 @@
 import RqcLean.Haar.Mixed.Twirl11
-import Designs.Strong.Additive.HigherMoments.Criteria.LargeRegions
 import Designs.KCopies.Pairs.Sectors
 import Designs.KCopies.Pairs.PairBridge
 

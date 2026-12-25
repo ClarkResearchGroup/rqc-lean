@@ -3,6 +3,7 @@ import Designs.Graphs.ExpansionStatement
 import Designs.Model.GraphWeightStatement
 import Designs.Graphs.TreePacking
 import RqcLean.Graph.EdgeBoundary
+import Designs.Model.RandomEdgeUniform
 
 /-!
 # The uniform ordered-edge weight of a graph
@@ -25,6 +26,7 @@ section 5.GR of `Notes/wip/witness/random_edge_blueprint.md`, section 2 M1, M2.
   `|∂Aᶜ| = |∂A|`.
 * `reChat_cut_le` (**Lemma B(2)**): under `EdgeExpansionGe G h`, every non-absorbed `A` has
   `reChat n E h · |A| (n − |A|) ≤ cutW (reW G) A`.
+* `me_reW_top`: on the complete graph `reW` is the uniform weight `unifW n` on ordered pairs.
 -/
 
 noncomputable section
@@ -293,6 +295,25 @@ theorem reE_eq_card_edgeFinset (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] :
       rcases lt_or_gt_of_ne (G.ne_of_adj hz) with h | h
       · exact ⟨⟨(u, v), G.ne_of_adj hz⟩, mem_gEdges.2 ⟨h, hz⟩, rfl⟩
       · exact ⟨⟨(v, u), (G.ne_of_adj hz).symm⟩, mem_gEdges.2 ⟨h, hz.symm⟩, Sym2.eq_swap⟩
+
+/-- The uniform weight on the ordered edges of the complete graph is `unifW`. -/
+theorem me_reW_top (hn : 2 ≤ n) : reW (⊤ : SimpleGraph (Fin n)) = unifW n := by
+  have hconn : (⊤ : SimpleGraph (Fin n)).Connected := by
+    have : Nonempty (Fin n) := ⟨⟨0, by omega⟩⟩
+    exact SimpleGraph.connected_top
+  have h1 := sum_reW (reE_pos hn hconn)
+  have h2 := sum_unifW hn
+  have e1 : ∀ e : Edge n, reW (⊤ : SimpleGraph (Fin n)) e = 1 / (2 * (reE (⊤ : SimpleGraph (Fin n)) : ℝ)) := fun e => by
+    unfold reW
+    exact ite_eq_left e.2
+  simp only [e1, unifW, Finset.sum_const, nsmul_eq_mul] at h1 h2
+  funext e
+  rw [e1 e]
+  unfold unifW
+  have h3 : ((Finset.univ : Finset (Edge n)).card : ℝ) ≠ 0 := fun h0 => by
+    rw [h0, zero_mul] at h1
+    exact zero_ne_one h1
+  exact mul_left_cancel₀ h3 (h1.trans h2.symm)
 
 end CrossingSums
 

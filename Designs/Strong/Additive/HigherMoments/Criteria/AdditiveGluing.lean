@@ -1,6 +1,8 @@
 import Designs.Graphs.VirtualPath
 import Designs.KCopies.Averages.Independent
 import RqcLean.Entropy.BkmPath
+import Designs.KCopies.Step3RegionsToAll.TwoRegions
+import RqcLean.Entropy.Factorization.AdditiveGluing
 
 /-!
 # Additive gluing along a virtual order (Eisert Lemma 4.4 for arbitrary `g`-sweeps)

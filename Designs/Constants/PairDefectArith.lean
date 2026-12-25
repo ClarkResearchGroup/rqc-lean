@@ -1,4 +1,3 @@
-import Designs.Strong.Additive.HigherMoments.RandomEdges.Step7SetProcess.StartBound
 import Designs.Constants.GateStep
 
 /-!

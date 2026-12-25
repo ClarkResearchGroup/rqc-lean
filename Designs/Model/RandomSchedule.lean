@@ -1,7 +1,8 @@
 import Designs.Model.RandomScheduleStatement
 import Designs.Model.RandomEdgeStatement
-import Designs.Strong.Additive.HigherMoments.Matchings.Law
+import Designs.Model.MatchingStatement
 import Designs.TwoCopies.Criteria.RandomEdgeReduction
+import Designs.Model.Segments
 
 /-!
 # Fixed schedules, i.i.d. edges and random matchings as random schedules

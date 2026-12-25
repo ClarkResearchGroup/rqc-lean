@@ -9,8 +9,8 @@ import RqcLean.Matrix.Adjoint
 # Basic facts on traces, vector norms and Gram matrices of complex matrices
 
 * `Rqc.mul_pow_succ_eq`, `Rqc.trace_pow_mul_comm`: `(PQ)^{n+1} = P (QP)^n Q` and `tr (PQ)ⁿ = tr (QP)ⁿ`;
-* `Rqc.trace_mul_eq_ofReal`: the trace of a product of two Hermitian matrices is real; `Rqc.trace_eq_ofReal`: the trace of
-  a Hermitian matrix is real;
+* `Rqc.trace_mul_eq_ofReal`: the trace of a product of two Hermitian matrices is real; `Rqc.trace_eq_ofReal`: the trace
+  of a Hermitian matrix is real;
 * `Rqc.re_trace_mul_nonneg`: `0 ≤ re tr (P Q)` for positive semidefinite `P, Q`;
 * `Rqc.trace_conj_of_isometry`, `Rqc.conj_mul_conj_of_isometry`: conjugation by an isometry `Vᴴ V = 1`;
 * squared Euclidean norms: `Rqc.re_star_dotProduct_self` (`re ⟨x, x⟩ = Σ ‖xᵢ‖²`),

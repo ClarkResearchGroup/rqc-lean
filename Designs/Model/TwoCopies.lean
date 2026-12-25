@@ -30,6 +30,8 @@ query types; `Designs/TwoCopies/MeasurableError/Statement.lean`). This file deri
 
 * `wordErrLe_two_of_measErrLe`, `sErrLe_two_of_measErrLe`: `MeasErrLe S ε → SErrLe (lawAvg S) 2 ε`.
 * `parErrLe11_of_measErrLe`, `parErrLe11_inv_of_measErrLe`, `mErrLe_of_measErrLe`: `MeasErrLe S ε → MErrLe S ε`.
+* `K2wMeasErrLe μ ε`: the measurable error of any ensemble `μ`; `k2w_wordErrLe_two`, `k2w_sErrLe_two`, `k2w_parErrLe11`:
+  the same bounds for `μ`.
 * `lawInvAvg_eq_lawAvg_rev`: `lawInvAvg S = lawAvg (rev S)`.
 
 The brickwork case `brickworkDepth_k2` (with `twoDesignBrickwork`) is in
@@ -429,6 +431,36 @@ theorem parErrLe11_inv_of_measErrLe {L : ℕ} {S : Fin L → Edge n} {ε : ℝ} 
 theorem mErrLe_of_measErrLe {L : ℕ} {S : Fin L → Edge n} {ε : ℝ} (h : MeasErrLe (q := q) S ε) :
     MErrLe (q := q) S ε :=
   ⟨parErrLe11_of_measErrLe h, parErrLe11_inv_of_measErrLe h⟩
+
+/-! ## The same for any ensemble -/
+
+/-- The measurable error of an ensemble: every two-query comb, of any query types, has error at most `ε`. -/
+def K2wMeasErrLe (μ : Avg n q) (ε : ℝ) : Prop :=
+  ∀ (Q₁ Q₂ : Query) (α κ Ω : Type) [Fintype α] [DecidableEq α] [Fintype κ] [DecidableEq κ] [Fintype Ω]
+    (c : Comb n q α κ Ω),
+    tv (fun o => μ fun U => combProb Q₁ Q₂ c U o) (fun o => haarLaw fun U => combProb Q₁ Q₂ c U o) ≤ ε
+
+theorem k2w_wordErrLe_two {μ : Avg n q} {ε : ℝ} (h : K2wMeasErrLe μ ε) (w : Word 2) :
+    WordErrLe μ w ε := by
+  intro α κ Ω _ _ _ _ _ c
+  have h1 := h (w 0) (w 1) α κ Ω (toComb c)
+  simp_rw [combProb_toComb] at h1
+  exact h1
+
+theorem k2w_sErrLe_two {μ : Avg n q} (hμ : UnitarySupp μ) {ε : ℝ} (h : K2wMeasErrLe μ ε) :
+    SErrLe μ 2 ε := by
+  intro r hr w
+  have h2 := k2w_wordErrLe_two h
+  interval_cases r
+  · exact wordErrLe_of_snoc hμ .fwd (wordErrLe_of_snoc hμ .fwd (h2 _))
+  · exact wordErrLe_of_snoc hμ .fwd (h2 _)
+  · exact h2 w
+
+theorem k2w_parErrLe11 {μ : Avg n q} {ε : ℝ} (h : K2wMeasErrLe μ ε) : ParErrLe μ 1 1 ε := by
+  intro α Ω _ _ _ t
+  have h1 := h .fwd .conj (Reg n q × α) Unit Ω (parComb t)
+  simp_rw [combProb_parComb] at h1
+  exact h1
 
 /-! ## The inverse law is the law of the reversed schedule -/
 

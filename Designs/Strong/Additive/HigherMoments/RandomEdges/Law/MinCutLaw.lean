@@ -2,6 +2,7 @@ import Designs.Model.RandomEdgeUniform
 import Designs.Strong.Additive.HigherMoments.RandomEdges.Law.CountUpper
 import Designs.Strong.Additive.HigherMoments.RandomEdges.Law.CountArith
 import Designs.Graphs.MinCuts
+import Designs.Graphs.EdgeWeight
 
 /-!
 # Cuts, edge expansion and the 2-design count of a graph
@@ -141,25 +142,6 @@ theorem me_top_ratio (hn : 2 ≤ n) : ((n - 1 : ℕ) : ℝ) ≤ 2 * ((n : ℝ) /
   rw [Nat.cast_sub (by omega)]
   push_cast
   linarith
-
-/-- The uniform weight on the ordered edges of the complete graph is `unifW`. -/
-theorem me_reW_top (hn : 2 ≤ n) : reW (⊤ : SimpleGraph (Fin n)) = unifW n := by
-  have hconn : (⊤ : SimpleGraph (Fin n)).Connected := by
-    have : Nonempty (Fin n) := ⟨⟨0, by omega⟩⟩
-    exact SimpleGraph.connected_top
-  have h1 := sum_reW (reE_pos hn hconn)
-  have h2 := sum_unifW hn
-  have e1 : ∀ e : Edge n, reW (⊤ : SimpleGraph (Fin n)) e = 1 / (2 * (reE (⊤ : SimpleGraph (Fin n)) : ℝ)) := fun e => by
-    unfold reW
-    exact ite_eq_left e.2
-  simp only [e1, unifW, Finset.sum_const, nsmul_eq_mul] at h1 h2
-  funext e
-  rw [e1 e]
-  unfold unifW
-  have h3 : ((Finset.univ : Finset (Edge n)).card : ℝ) ≠ 0 := fun h0 => by
-    rw [h0, zero_mul] at h1
-    exact zero_ne_one h1
-  exact mul_left_cancel₀ h3 (h1.trans h2.symm)
 
 /-- **Random edges of the complete graph are the all-to-all model** `iidLaw`. -/
 theorem iidLawW_reW_top (hn : 2 ≤ n) (T : ℕ) : iidLawW n q (reW (⊤ : SimpleGraph (Fin n))) T = iidLaw n q T := by

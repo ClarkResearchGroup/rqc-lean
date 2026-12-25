@@ -1,4 +1,4 @@
-import Designs.Strong.Relative.Adaptive
+import Designs.Operational.AdaptiveExperiments
 import Designs.Strong.Relative.Contraction
 import Misc.Designs.StrongKDesign.StrongRelStatement
 

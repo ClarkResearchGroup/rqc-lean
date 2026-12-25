@@ -1,5 +1,6 @@
 import Designs.KCopies.TwoHalves.Layout
 import Designs.Strong.Additive.HigherMoments.Sweeps.MiddleSeed
+import Designs.Strong.Additive.HigherMoments.Sweeps.Statement
 
 /-!
 # Strong `k`-designs from strong 2-designs at accuracy `c ε⁴ / k⁶`

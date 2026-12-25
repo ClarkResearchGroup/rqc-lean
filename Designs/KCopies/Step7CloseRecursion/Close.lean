@@ -1,4 +1,5 @@
-import Designs.Strong.Additive.HigherMoments.RandomEdges.Step7SetProcess.Close
+import Mathlib
+import RqcLean.Analysis.Sums
 
 /-!
 # Closing recursion for windows of gates
