@@ -28,8 +28,9 @@ two edge twirls and `G` the global twirl.
 
 1. **From three sites to `n` sites** (`chainTheorem`). The edge twirls are orthogonal projections, and those on
    disjoint edges commute. The three-site bound controls neighbouring edges, and a general bound for chains of
-   projections gives the gap `1 − (2q/(q²+1)) cos(π/n)` for every `n`. An explicit test operator shows that no larger
-   constant holds (`sharpTheorem`).
+   projections bounds the norm of the brickwork step by `(2q/(q²+1)) cos(π/n)` for every `n` (`brickworkChainTheorem`).
+   This implies the gap `1 − (2q/(q²+1)) cos(π/n)`. An explicit test operator shows that no larger constant holds
+   (`sharpTheorem`).
 2. **From all orders to one order** (`reductionTheorem`). Suppose the three-site bound holds at order `t` and fails at
    order `t + 1`. Then `E₀ E₁ E₀` has an eigenvector at order `t + 1` with eigenvalue strictly between `(q/(q²+1))²`
    and `1`, and all its contractions to order `t` vanish. The Casimir operator of the unitary group of the three sites
@@ -127,12 +128,12 @@ statements use.
 | `Main.lean` | `threeSiteTheorem`, `gapTheorem`, `pathGapTheorem` |
 | `BrickworkStatement.lean` | the layer twirl, and statements of `brickworkChainTheorem`, `brickworkTheorem` |
 | `Layer.lean` | the layer twirls are Hilbert–Schmidt projections; what both layers fix, the global twirl fixes |
-| `Brickwork.lean` | `brickworkChainTheorem`, `brickworkTheorem` |
+| `Brickwork.lean` | `brickworkTheorem` |
 | `Statement.lean` | definitions, and statements of `chainTheorem`, `sharpTheorem`, `pathGapValue` |
 | `Twirl.lean` | the two twirls as Hilbert–Schmidt projections |
 | `Region.lean` | twirls over a set of sites; overlapping regions; what all edge twirls fix, the global twirl fixes |
 | `Slices.lean` | three consecutive sites inside a longer path |
-| `Chain.lean` | `chainTheorem` |
+| `Chain.lean` | `brickworkChainTheorem`, `pathGapAt_of_brickworkBound`, `chainTheorem` |
 | `Modes.lean` | the second-order vectors (identity on the first `k` sites, swap on the rest) |
 | `Sharp.lean` | `sharpTheorem` |
 | `Value.lean` | `pathGapValue` |
