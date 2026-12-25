@@ -1224,6 +1224,10 @@ carry a `#print axioms` line in its own file. Every report should read
 #print axioms StrongDesign.TreeSlow.treeSlowDesign
 #print axioms StrongKDesign.gateCountLower
 #print axioms StrongKDesign.matchingDepthLower
+#print axioms StrongKDesign.randomEdgeLower
+#print axioms StrongKDesign.randomEdgeLowerComplete
+#print axioms StrongKDesign.randomEdgeLowerStar
+#print axioms StrongKDesign.randomEdgeLowerPath
 #print axioms StrongKDesign.nestedCuts_uniform
 #print axioms StrongKDesign.nestedCuts_sum
 #print axioms StrongKDesign.nestedCuts_graph_uniform

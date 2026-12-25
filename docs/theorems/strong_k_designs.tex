@@ -270,6 +270,15 @@ gates. If the schedule is random, the expected number of gates at every site is 
 \end{theorem}
 {\raggedright\noindent Lean: \lean{mixedFixedBound}, \lean{mixedRandomBound} (\lean{LowerBounds/RelativeMixed/Statement.lean}).\par}
 
+\begin{theorem}[Random edges, growth in $n$]
+Let $k\ge2$, $n\ge3$ and $\varepsilon\le\tfrac14$, and let $T$ independent, uniformly random edges of a graph with $E$ edges form a weak
+$k$-design with error $\varepsilon$. Then $T\ge\frac{E}{24c}\log\frac1\varepsilon$ if $c$ edges join some nonempty proper set of sites to its
+complement, and $T\ge\frac{E}{8d}(\log m-6)$ if $m$ sites have degree at most $d$. If the design is strong and the graph is connected with
+maximum degree at most $D$, then also $T\ge\frac{\log2}{8}\,\frac ED\,\mathrm{diam}$.
+\end{theorem}
+{\raggedright\noindent Lean: \lean{randomEdgeLower}; rows \lean{randomEdgeLowerComplete}, \lean{randomEdgeLowerStar},
+\lean{randomEdgeLowerPath} (\lean{LowerBounds/RandomEdge/Statement.lean}).\par}
+
 \begin{theorem}[Graphs with bottlenecks]
 Let $f$ assign an integer level to every site of a graph with $E$ edges and change by at most 1 along every edge, and let at most $B_i>0$
 edges join the levels $i$ and $i+1$. If $T$ independent, uniformly random edges form a strong $k$-design, $k\ge2$, with error at most
