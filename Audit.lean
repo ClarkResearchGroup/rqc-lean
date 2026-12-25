@@ -1144,6 +1144,18 @@ carry a `#print axioms` line in its own file. Every report should read
 -- The same for random edges (statements in StrongKDesign/RelDesignRandomStatement.lean)
 #print axioms StrongKDesign.relRandomEdge
 #print axioms StrongKDesign.relRandomEdgeAdaptive
+-- The forms of relative error agree (definitions in StrongKDesign/RelErrorStatement.lean)
+#print axioms StrongKDesign.relDesignLe_iff_weakRelLe
+#print axioms StrongKDesign.intervalProj_weakRelLe_iff_weakRelLe
+#print axioms StrongKDesign.relIidDesignLe_iff_weakRelLe
+#print axioms StrongKDesign.momentLe_iff_secRelUpper
+#print axioms StrongKDesign.momentGe_iff_secRelLower
+#print axioms StrongKDesign.moment_iff_weakRelLe
+#print axioms StrongKDesign.relErr_iff_weakRelLe
+#print axioms StrongKDesign.momentBetween_iff_weakRelLe
+#print axioms StrongDesign.isRelativeTwoDesign_iff_weakRelLe
+#print axioms StrongKDesign.iidChoiLe_iff_secRelUpper
+#print axioms StrongKDesign.mixedRelLe_iff_secRelUpper
 -- The two-block lift (statement in StrongKDesign/Cascade/Statement.lean, proof in StrongKDesign/Cascade/Proof.lean)
 #print axioms StrongKDesign.cascadeLift
 -- Strong k-designs for general fixed circuits (statement in StrongKDesign/ArbGapPinchStatement.lean)

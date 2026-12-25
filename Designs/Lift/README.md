@@ -67,6 +67,10 @@ constant is existential.
 
 ## Weak relative-error designs
 
+Relative error of any ensemble is defined in `RelErrorStatement`: `WeakRelLe μ k ε` (copies of `U` only) and `StrongRelLe μ k ε` (copies of
+`U` and `Ū`), both through the Choi matrices `secChoi`. `RelDesign/ErrorForms` proves that the other forms in the repository (`RelDesignLe`,
+`RelIidDesignLe`, the two-copy forms `MomentLe`, `MomentGe`, `RelErr` and `MomentBetween`) are the same condition.
+
 `RelDesignStatement`, `RelDesignRandomStatement` and `RelDesign/` are a separate argument: any fixed circuit with `C(q, k) log(n/ε)` disjoint
 connected windows (`relKDesign`), and any circuit of `(C(q, k)/c) log(n/ε)` random gates whose cuts all have weight at least `c`
 (`relRandomEdge`), is a weak `k`-design with relative error `ε`. It uses the path gap but no 2-design count, no entropy and no strong-design result.

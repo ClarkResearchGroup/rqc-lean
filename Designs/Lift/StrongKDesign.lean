@@ -205,6 +205,7 @@ import StrongKDesign.RelDesign.ChoiBridge
 import StrongKDesign.RelDesign.CopyPerm
 import StrongKDesign.RelDesign.CutClasses
 import StrongKDesign.RelDesign.Defs
+import StrongKDesign.RelDesign.ErrorForms
 import StrongKDesign.RelDesign.Index
 import StrongKDesign.RelDesign.Iterate
 import StrongKDesign.RelDesign.LargePair
@@ -223,6 +224,7 @@ import StrongKDesign.RelDesign.SiteTwirls
 import StrongKDesign.RelDesignMatchedStatement
 import StrongKDesign.RelDesignRandomStatement
 import StrongKDesign.RelDesignStatement
+import StrongKDesign.RelErrorStatement
 import StrongKDesign.Rows.Path
 import StrongKDesign.Rows.Statement
 import StrongKDesign.Sanity

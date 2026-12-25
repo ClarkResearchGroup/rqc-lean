@@ -1,5 +1,6 @@
 import StrongKDesign.RandomSchedule.LawStatement
 import StrongKDesign.RandomEdge.WeakStatement
+import StrongKDesign.RelErrorStatement
 
 /-!
 # Relative error with one forward and one conjugate query forces order `n` gates across every cut: statements
@@ -12,7 +13,9 @@ are in `LowerBounds/RelativeMixed/Proof.lean`.
 `R(U) = U ⊗ Ū` (`parRep 1 1 U`, `StrongKDesign/Defs.lean`) is one copy of `U` and one copy of its entrywise complex
 conjugate. For an ensemble `μ`, `mixedChoi μ` is the Choi matrix of the channel `Y ↦ 𝔼_μ R(U) Y R(U)ᴴ`. The only
 hypothesis of the results is `MixedRelLe μ C`: `mixedChoi μ ≤ C · mixedChoi Haar` in the positive semidefinite
-order. This is one half (the upper bound) of relative error `C − 1` in the sector with one copy of `U` and one of `Ū`.
+order. This is one half (the upper bound) of relative error `C − 1` in the sector with one copy of `U` and one of `Ū`:
+it is `SecRelUpper μ 1 1 C` of `StrongKDesign/RelErrorStatement.lean` (`mixedRelLe_iff_secRelUpper`,
+`LowerBounds/RelErrorForms.lean`). The average `cAvg μ` of a complex function is defined there.
 
 ## Notation
 
@@ -43,10 +46,6 @@ open StrongDesign
 variable {n q : ℕ}
 
 /-! ## Relative error for one copy of `U` and one of `Ū` -/
-
-/-- The average of a complex function of `U` for the ensemble `μ`: `μ` applied to the real and imaginary parts. -/
-def cAvg (μ : Avg n q) (F : Matrix (Reg n q) (Reg n q) ℂ → ℂ) : ℂ :=
-  ⟨μ fun U => (F U).re, μ fun U => (F U).im⟩
 
 /-- Row or column index of the Choi matrix: an output and an input basis label of `U ⊗ Ū`. -/
 abbrev MixedIdx (n q : ℕ) := PReg n q 1 1 × PReg n q 1 1

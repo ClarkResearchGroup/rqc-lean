@@ -1,6 +1,7 @@
 import Architectures.RelativeTwoDesignStatement
 import Architectures.TwoDesign
 import StrongDesign.RelativeProof
+import StrongKDesign.RelDesign.ErrorForms
 
 /-!
 # Weak 2-designs with relative error, architecture by architecture: proofs
@@ -14,6 +15,8 @@ connected list whose gates are present with probability `p`.
 * `relativeDesignBlocks`: `(10/κ) log (16 q n²/ε)` blocks of crossing rate at least `κ`, for every `q`.
 * `relativeDesignEdges`, `relativeDesignTree`, `relativeDesignAllToAll`: random edges.
 * `relativeDesignThinned`: gates that are present at random.
+* `isRelativeTwoDesign_iff_weakRelLe`: `X.IsRelativeTwoDesign q ε` is the general weak relative error of order 2,
+  `WeakRelLe (randLaw q X) 2 ε` (`StrongKDesign/RelErrorStatement.lean`).
 -/
 
 open Finset Real
@@ -25,6 +28,11 @@ namespace StrongDesign
 open RandomSchedule StrongKDesign
 
 variable {n q : ℕ}
+
+/-- `IsRelativeTwoDesign` is weak relative error of order `2` for the law of the random circuit. -/
+theorem isRelativeTwoDesign_iff_weakRelLe (hq : 1 ≤ q) (X : RandomSchedule n) (ε : ℝ) :
+    X.IsRelativeTwoDesign q ε ↔ WeakRelLe (randLaw q X) 2 ε :=
+  moment_iff_weakRelLe hq X ε
 
 /-- `log (2 n μ²/ε) + ((q+1)/(q-1))² log (5.4 q² n²/((q-1)² ε)) + 2 ≤ 10 log (16 q n²/ε)`, with `x = q`, `y = n`. -/
 private theorem rate_le {x y ε : ℝ} (hx : 2 ≤ x) (hy : 2 ≤ y) (hε : 0 < ε) (hε1 : ε ≤ 1) :
