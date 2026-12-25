@@ -12,7 +12,7 @@ edges of a connected graph `G` on `n` sites, with strong additive errors in the 
 
 * `RandomEdgeMatchedErrDivN`: if `T₂` gates have strong 2-error at most `θ/n`, `θ ≤ 1/4`, then every `T ≥ C T₂` has
   strong `k`-error at most `θ/n`, with a constant `C` that depends on `q` and `k` only.
-* `RandomEdgeMatchedErrDivNConst`: the same with the explicit constant `25 · matchedLogC q k`.
+* `RandomEdgeMatchedErrDivNConst`: the same with the explicit constant `25 · matchedLogCascC q k`.
 
 There is no condition on the degrees, the expansion or the edge connectivity of `G`, and no hypothesis on the path gap.
 -/
@@ -33,12 +33,12 @@ def RandomEdgeMatchedErrDivN : Prop :=
       SErrLe (iidLawW n q (reW G) T₂) 2 (θ / n) → C * (T₂ : ℝ) ≤ T →
       SErrLe (iidLawW n q (reW G) T) k (θ / n)
 
-/-- `RandomEdgeMatchedErrDivN` with the explicit constant `25 · matchedLogC q k`. -/
+/-- `RandomEdgeMatchedErrDivN` with the explicit constant `25 · matchedLogCascC q k`. -/
 def RandomEdgeMatchedErrDivNConst : Prop :=
   ∀ (q k : ℕ), 2 ≤ q → 3 ≤ k →
     ∀ (n : ℕ) (θ : ℝ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (T₂ T : ℕ),
       2 ≤ n → 0 < θ → θ ≤ 1 / 4 → G.Connected →
-      SErrLe (iidLawW n q (reW G) T₂) 2 (θ / n) → 25 * matchedLogC q k * (T₂ : ℝ) ≤ T →
+      SErrLe (iidLawW n q (reW G) T₂) 2 (θ / n) → 25 * matchedLogCascC q k * (T₂ : ℝ) ≤ T →
       SErrLe (iidLawW n q (reW G) T) k (θ / n)
 
 end StrongKDesign
