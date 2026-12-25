@@ -47,6 +47,7 @@ theorem bkm_add_le_weighted {ω : Mat} (hω : ω.PosDef) (X Y : Mat) {s : ℝ} (
   have e : s * (bkm ω X + 2 * -(1 / s) * bkmInner ω X Y + (-(1 / s)) ^ 2 * bkm ω Y) =
       s * bkm ω X - 2 * bkmInner ω X Y + 1 / s * bkm ω Y := by
     field_simp
+    ring
   rw [e] at h3
   rw [h1]
   linarith

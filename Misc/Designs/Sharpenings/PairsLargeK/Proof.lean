@@ -209,7 +209,8 @@ theorem randomPairsLargeK : RandomPairsLargeK := by
       rw [hP]
       ring
     rw [e] at hT
-    linarith
+    rw [← hxd, show 2 * (n : ℝ) / (1 / 5) ^ 2 = 50 * n by ring]
+    linarith only [h, hT, hTT, hn4]
   have h := randomEdgeStrongOfParallel n q k (reW (⊤ : SimpleGraph (Fin n))) (reW_nonneg _)
     (sum_reW (reE_top_pos hn2)) T₀ 1 T β le_rfl hF (by omega)
   rw [hβe] at h
