@@ -29,6 +29,7 @@ For all `k` and all `ε > 0` the criterion `strongRelLe_of_chanList_contraction`
 -/
 
 open Matrix MeasureTheory
+open scoped ComplexOrder
 
 noncomputable section
 
