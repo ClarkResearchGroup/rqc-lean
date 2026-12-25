@@ -104,12 +104,13 @@ relative error `δ q^(2nk)` (`relSandwich_of_contraction` in `RqcLean/Channel/HS
 For many sites `matchingRelDesign` (`Designs/Strong/Relative/Matchings/`) has a smaller depth, from two improvements. The norm of one layer is at most `r` for
 every `r > 2/(q² + 1)` and `n ≥ n₀(q, r)`, uniformly in `k` (`BlockNorms` to `LayerNorm`): the twirls over a pair of sites and over the other sites are compared
 with bounds for overlapping blocks, which start from three sites and, for qubits, from `PathGap.fourSiteTheorem`. The factor `q^(2nk)` is replaced by
-`q^(nk) m_k^(n/2)` up to a factor `q^k` (`GateMoment` to `Conversion`), where `m_k` is the average of `|tr u|^k` over `U(q²)`: a positive matrix fixed by one layer of gates is
+`q^(nk) m_k^(n/2)` up to a factor `q^k` (`Designs/Strong/Relative/Layers/`), where `m_k` is the average of `|tr u|^k` over `U(q²)`: a positive matrix fixed by one layer of gates is
 not much larger in norm than its global twirl.
 
 For a fixed circuit only the contraction is needed: `strongRelLe_of_chanList_contraction` in `Designs/Strong/Relative/Contraction` turns a contraction by `δ`
-in every sector into relative error `δ q^(2nk)`. For brickwork on the open chain every layer after the first contracts by
-`2q/(q² + 1)` (`Designs/Strong/Relative/BrickworkNorm`), which gives `brickworkRelDesign` (`Designs/Strong/Relative/BrickworkDesign`).
+in every sector into relative error `δ q^(2nk)`. If the circuit begins and ends with a layer of `L` disjoint gates, `strongRelLe_of_layers`
+(`Designs/Strong/Relative/Layers/Conversion`) has the factor `q^(nk) q^((n − 2L) k) m_k^L` instead. For brickwork on the open chain every layer after the first
+contracts by `2q/(q² + 1)` (`Designs/Strong/Relative/BrickworkNorm`), which gives `brickworkRelDesign` (`Designs/Strong/Relative/BrickworkDesign`).
 
 Depth of order `n` is necessary for every `k ≥ 2`: `matchingRelOrder` and `brickworkRelOrder` in `Designs/LowerBounds/RelativeDepth/`.
 

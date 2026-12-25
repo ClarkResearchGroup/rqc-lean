@@ -1222,6 +1222,10 @@ carry a `#print axioms` line in its own file. Every report should read
 #print axioms StrongKDesign.hsN_le_of_inRepCommutant
 -- Strong relative error for one-dimensional brickwork (statements in Results/Strong/Relative.lean)
 #print axioms StrongKDesign.brickworkRelDesign
+#print axioms StrongKDesign.brickworkRelDesign_all
+#print axioms StrongKDesign.brickwork_count_le
+#print axioms StrongKDesign.brickwork_count_le_all
+#print axioms StrongKDesign.strongRelLe_of_layers
 -- Relative error: the operational definitions and the order of the Choi matrices
 -- (Designs/Operational/Relative.lean)
 #print axioms StrongKDesign.isRelativeDesign_circuitLaw_iff
