@@ -17,6 +17,8 @@ noncomputable section
 
 namespace StrongDesign
 
+open StrongKDesign (unifW)
+
 /-- **Uniformly random pairs of sites.** For every `c > (q² + 1)/(2 (q² - 1))`, that is, `c > 5/6` for qubits, and
 `n ≥ n₀(q, c)` sites, `T ≥ c n log (n/ε)` independent gates on uniformly random pairs form a weak 2-design with relative
 error `ε ≤ 1`. The constant is the best possible one: on paper, a circuit with fewer than
