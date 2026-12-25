@@ -2,6 +2,7 @@ import Misc.Designs.StrongKDesign.BlockMiddle.Sectors
 import StrongKDesign.Middle.Lemma52Bridge
 import StrongKDesign.Brickwork.Middle.Reduction
 import Misc.Designs.StrongKDesign.BlockMiddle.GlueChain
+import StrongKDesign.Middle.Lemma52
 
 /-!
 # The block middle theorem

@@ -11,8 +11,6 @@ The abstract decay theorem of `StrongKDesign/Tools/BellDefect/SingleDecay.lean` 
 `G` with block length `M = rsM q k Δ`; its bound has two terms.
 
 * `rs_first_le`, `rs_second_le`: the two terms, bounded by closed-form constants.
-* `add_card_edgeFinset_le_sq`: `n + |E(G)| ≤ n²`.
-* `nonempty_of_connOn`: a set of sites connected by edges is nonempty.
 -/
 
 open Matrix
@@ -25,26 +23,6 @@ namespace StrongKDesign
 open StrongDesign Rqc
 
 variable {n q k : ℕ} {Δ θ : ℝ}
-
-/-- `n + |E(G)| ≤ n²`. -/
-theorem add_card_edgeFinset_le_sq (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] :
-    n + G.edgeFinset.card ≤ n ^ 2 := by
-  have h1 := G.card_edgeFinset_le_card_choose_two
-  rw [Fintype.card_fin, Nat.choose_two_right] at h1
-  rcases n with _ | m
-  · simp only [zero_mul, Nat.zero_div, nonpos_iff_eq_zero] at h1
-    simp [h1]
-  · have h2 : (m + 1) * (m + 1 - 1) / 2 ≤ (m + 1) * (m + 1 - 1) := Nat.div_le_self _ _
-    have e : (m + 1) * (m + 1 - 1) + (m + 1) = (m + 1) ^ 2 := by
-      rw [Nat.add_sub_cancel]; ring
-    omega
-
-/-- A connected edge set on a nonempty vertex set is nonempty. -/
-theorem nonempty_of_connOn {V : Type*} {Γ : Finset (Sym2 V)} {U : Finset V} (h : ConnOn Γ U)
-    (hU : U.Nonempty) : Γ.Nonempty := by
-  obtain ⟨x, hx⟩ := hU
-  obtain ⟨z, hz, _⟩ := (h.2.1 x).1 hx
-  exact ⟨z, hz⟩
 
 /-- The first term of `qsec_decay_of_family` (`Misc/Designs/StrongKDesign/Tools/BellDefect/SingleDecay.lean`), before the
 division by `(1 + μ/E)^T`. -/

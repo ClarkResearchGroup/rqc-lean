@@ -14,6 +14,7 @@ The algebra of concatenated and inverted schedules (`StrongKDesign/Defs.lean`).
 * `circuit_cat`: `circuit (cat S T) (Fin.append g h) = circuit T h * circuit S g`: the segment `S` fires first.
 * `lawAvg_cat`: the law of `cat S T` is the law of `V_T V_S` with independent `V_S ~ ν_S`, `V_T ~ ν_T`, as an
   integral over the product of the two gate measures.
+* `lawAvg_comp_cast`, `lawAvg_get_ofFn`: the law under a change of the length index and for a schedule given as a list.
 * `circuit_rev_adjGates`: `circuit (rev S) (adjGates g) = (circuit S g)ᴴ`: the inverse circuit is the reversed
   schedule with adjoint gates.
 -/
@@ -74,5 +75,20 @@ theorem circuit_rev_adjGates {L : ℕ} (S : Fin L → Edge n) (g : Fin L → UG 
   rw [h1, ofFn_comp_rev' (fun i => (embedGate (S i) (g i : Matrix (Fin q × Fin q) (Fin q × Fin q) ℂ))ᴴ),
     List.reverse_reverse, List.map_ofFn]
   rfl
+
+section Relabel
+
+theorem lawAvg_comp_cast {L L' : ℕ} (h : L = L') (S : Fin L' → Edge n) :
+    lawAvg (q := q) (S ∘ Fin.cast h) = lawAvg S := by
+  subst h
+  rfl
+
+theorem lawAvg_get_ofFn {L : ℕ} (S : Fin L → Edge n) : lawAvg (q := q) (List.ofFn S).get = lawAvg S := by
+  have h : (List.ofFn S).get = S ∘ Fin.cast (List.length_ofFn) := by
+    funext i
+    exact List.get_ofFn _ _
+  rw [h, lawAvg_comp_cast]
+
+end Relabel
 
 end StrongKDesign

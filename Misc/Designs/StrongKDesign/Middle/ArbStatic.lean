@@ -2,6 +2,7 @@ import StrongKDesign.Middle.ArbStatic
 import StrongKDesign.Middle.ArbBlock
 import Misc.Designs.StrongKDesign.Middle.SweepBrickwork
 import Misc.Designs.StrongKDesign.Tools.SweepProductionJS
+import StrongKDesign.Criteria.Definitions
 
 /-!
 # Per-window bounds for arbitrary `g`-sweeps: superseded part

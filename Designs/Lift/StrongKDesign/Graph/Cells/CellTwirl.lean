@@ -5,7 +5,7 @@ import StrongKDesign.Middle.MixedLemmas
 import RqcLean.Haar.Twirl1
 
 /-!
-# The independent twirl of a region: composition, single-copy twirl and prior bounds
+# The independent twirl of a region: single-copy twirl and prior bounds
 
 These facts are used by the Bell-defect estimates (`StrongKDesign/Tools/BellDefect/`) and by the gluing of blocks along
 sweeps (`StrongKDesign/SweepSharp/`). On the register `PReg n q p p' × α` of the sector
@@ -21,11 +21,6 @@ of `(Idx D_B p × Idx D_B p') × β` (`indepBridge_regionMixedEquiv`), which map
 
 ## Main results
 
-* `latFwdCE_comm_of_disjoint`, `latConjCE_comm_of_disjoint`, **`latIndepCE_comm_of_disjoint`**: twirls of
-  disjoint regions commute;
-* `latFwdCE_latFwdCE_of_superset`, `latConjCE_latConjCE_of_superset`: `F^±_B ∘ F^±_L = F^±_L` for `B ⊆ L`;
-* **`latIndepCE_comp_of_subset`** (`F_L ∘ F_B = F_L`) and **`latIndepCE_latIndepCE_of_subset`**
-  (`F_B ∘ F_L = F_L`) for `B ⊆ L`;
 * `latQ_mul_latIndepCE`: `Q_B` commutes with the range of `F_B`;
 * **`latIndepCE_latPair`** (M3): `F_B(Ω^{ij}_B) = D_B^{−2} · 1`; `latIndepCE_sum_latPair`;
 * `latPair_le_localPairProj`: `Ω^{ij}_B ≤ z_B`;
@@ -34,6 +29,8 @@ of `(Idx D_B p × Idx D_B p') × β` (`indepBridge_regionMixedEquiv`), which map
 * `latIndepCE_localPairProj_mul_fix`, `commute_latIndepCE_localPairProj`: for `X` fixed by `F_B`,
   `F_B(z_B) X = F_B(z_B X)` and `F_B(z_B)` commutes with `X`.
 
+The rules for composing twirls of disjoint and of nested regions are in
+`StrongKDesign/KCopies/Averages/IndependentRules.lean`.
 The conditional prior bounds for `F_L(z_B X)`, `B ⊆ L`, are in `Misc/Designs/StrongKDesign/Graph/Cells/CellTwirl.lean`.
 -/
 
@@ -53,63 +50,6 @@ variable {n q : ℕ}
 section Composition
 
 variable (p p' : ℕ) (α : Type*) [Fintype α] [DecidableEq α]
-
-theorem latIndepCE_apply (B : Finset (Fin n)) (X : Matrix (PReg n q p p' × α) (PReg n q p p' × α) ℂ) :
-    latIndepCE p p' α B X = latConjCE p p' α B (latFwdCE p p' α B X) := rfl
-
-/-- Forward twirls of disjoint regions commute. -/
-theorem latFwdCE_comm_of_disjoint {A B : Finset (Fin n)} (hd : Disjoint A B)
-    (X : Matrix (PReg n q p p' × α) (PReg n q p p' × α) ℂ) :
-    latFwdCE p p' α A (latFwdCE p p' α B X) = latFwdCE p p' α B (latFwdCE p p' α A X) := by
-  rw [latFwdCE_eq_groupTwirl, latFwdCE_eq_groupTwirl]
-  exact groupTwirl_comm_of_commute _ _
-    (fun u v => ((actsOn_latFwdRep p p' α A u).commute_of_disjoint hd (actsOn_latFwdRep p p' α B v)).eq) X
-
-/-- Conjugate twirls of disjoint regions commute. -/
-theorem latConjCE_comm_of_disjoint {A B : Finset (Fin n)} (hd : Disjoint A B)
-    (X : Matrix (PReg n q p p' × α) (PReg n q p p' × α) ℂ) :
-    latConjCE p p' α A (latConjCE p p' α B X) = latConjCE p p' α B (latConjCE p p' α A X) := by
-  rw [latConjCE_eq_groupTwirl, latConjCE_eq_groupTwirl]
-  exact groupTwirl_comm_of_commute _ _
-    (fun u v => ((actsOn_latConjRep p p' α A u).commute_of_disjoint hd (actsOn_latConjRep p p' α B v)).eq) X
-
-/-- **Independent twirls of disjoint regions commute.** -/
-theorem latIndepCE_comm_of_disjoint {A B : Finset (Fin n)} (hd : Disjoint A B)
-    (X : Matrix (PReg n q p p' × α) (PReg n q p p' × α) ℂ) :
-    latIndepCE p p' α A (latIndepCE p p' α B X) = latIndepCE p p' α B (latIndepCE p p' α A X) := by
-  simp only [latIndepCE_apply]
-  rw [latFwdCE_latConjCE_comm p p' α A B, latFwdCE_comm_of_disjoint p p' α hd,
-    latConjCE_comm_of_disjoint p p' α hd, latFwdCE_latConjCE_comm p p' α B A]
-
-/-- For `B ⊆ L`, `F⁺_B (F⁺_L X) = F⁺_L X`. -/
-theorem latFwdCE_latFwdCE_of_superset (hq : 1 ≤ q) {B L : Finset (Fin n)} (h : B ⊆ L)
-    (X : Matrix (PReg n q p p' × α) (PReg n q p p' × α) ℂ) :
-    latFwdCE p p' α B (latFwdCE p p' α L X) = latFwdCE p p' α L X := by
-  simp only [latFwdCE, pullMap_apply, submatrix_submatrix_symm]
-  rw [regionCE_regionCE_of_subset p 0 _ hq h]
-
-/-- For `B ⊆ L`, `F⁻_B (F⁻_L X) = F⁻_L X`. -/
-theorem latConjCE_latConjCE_of_superset (hq : 1 ≤ q) {B L : Finset (Fin n)} (h : B ⊆ L)
-    (X : Matrix (PReg n q p p' × α) (PReg n q p p' × α) ℂ) :
-    latConjCE p p' α B (latConjCE p p' α L X) = latConjCE p p' α L X := by
-  simp only [latConjCE, pullMap_apply, submatrix_submatrix_symm]
-  rw [regionCE_regionCE_of_subset 0 p' _ hq h]
-
-/-- **Absorption**: for `B ⊆ L`, `F_L (F_B X) = F_L X`. -/
-theorem latIndepCE_comp_of_subset (hq : 1 ≤ q) {B L : Finset (Fin n)} (h : B ⊆ L)
-    (X : Matrix (PReg n q p p' × α) (PReg n q p p' × α) ℂ) :
-    latIndepCE p p' α L (latIndepCE p p' α B X) = latIndepCE p p' α L X := by
-  simp only [latIndepCE_apply]
-  rw [latFwdCE_latConjCE_comm p p' α L B, latFwdCE_latFwdCE_of_subset p p' α hq h,
-    latConjCE_latConjCE_of_subset p p' α hq h]
-
-/-- **`Fix F_L ⊆ Fix F_B`**: for `B ⊆ L`, `F_B (F_L X) = F_L X`. -/
-theorem latIndepCE_latIndepCE_of_subset (hq : 1 ≤ q) {B L : Finset (Fin n)} (h : B ⊆ L)
-    (X : Matrix (PReg n q p p' × α) (PReg n q p p' × α) ℂ) :
-    latIndepCE p p' α B (latIndepCE p p' α L X) = latIndepCE p p' α L X := by
-  simp only [latIndepCE_apply]
-  rw [latFwdCE_latConjCE_comm p p' α B L, latFwdCE_latFwdCE_of_superset p p' α hq h,
-    latConjCE_latConjCE_of_superset p p' α hq h]
 
 /-- `Q_B` commutes with the range of `F_B`. -/
 theorem latQ_mul_latIndepCE (B : Finset (Fin n)) (Y : Matrix (PReg n q p p' × α) (PReg n q p p' × α) ℂ) :

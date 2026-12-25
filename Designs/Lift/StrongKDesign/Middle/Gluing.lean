@@ -34,7 +34,6 @@ decomposition (`groupTwirl_eq_regionTwirl_of_copyRange`); the Haar measures on `
 
 * `cpLe_glue_of_copyRange`, **`regionCE_glue_cpLe`**: for disjoint `A, B, C` and `2 r² ≤ q^{|B|}`, `r = p + p'`,
   `E_{B ∪ C} ∘ E_{A ∪ B} ≤_CP exp (4 r² / q^{|B|}) · E_{A ∪ B ∪ C}` (the twirl on `A ∪ B` is applied first);
-* `haarCE_eq_regionCE_univ`: the global twirl is the region twirl of all sites;
 * `gluingError_le_midTmin`: with `ℓ = midEll` and `r ≤ k`, the additive error is at most `midTmin k θ / 16`.
 
 ## Gluing order
@@ -116,14 +115,6 @@ theorem agreeOff_iff_of_cover {R P O : Finset (Fin n)} (hRP : Disjoint R P) (hRO
     rcases hcov s hs with h | h
     · exact congrFun hP ⟨s, h⟩
     · exact congrFun hO ⟨s, h⟩
-
-theorem agreeOff_iff_compl {R : Finset (Fin n)} {x y : Reg n q} :
-    AgreeOff R x y ↔ restrictB Rᶜ x = restrictB Rᶜ y := by
-  constructor
-  · intro h
-    exact funext fun i => h i.1 (Finset.mem_compl.1 i.2)
-  · intro h s hs
-    exact congrFun h ⟨s, Finset.mem_compl.2 hs⟩
 
 end Split
 
@@ -353,30 +344,6 @@ theorem regionCE_glue_cpLe (hq : 1 ≤ q) (p p' : ℕ) (hs : p = 0 ∨ p' = 0) (
   · simp only [add_zero] at h2r ⊢
     exact cpLe_glue_of_copyRange hq (glueGP α p) A B C hAB hAC hBC _ _ _ (glueCopyRange_zero_right p _)
       (glueCopyRange_zero_right p _) (glueCopyRange_zero_right p _) h2r
-
-/-! ## The global twirl as a region twirl -/
-
-/-- The global twirl is the region twirl over all sites. -/
-theorem haarCE_eq_regionCE_univ (p p' : ℕ) (α : Type*) [Fintype α] [DecidableEq α] :
-    haarCE (n := n) (q := q) p p' α = regionCE p p' α Finset.univ := by
-  refine LinearMap.ext fun X => Rqc.groupTwirl_eq_of_range (haar (Reg n q)) (haar (↥(Finset.univ : Finset (Fin n)) →
-    Fin q)) ?_ ?_ X
-  · intro U
-    let ψ : Reg n q ≃ (↥(Finset.univ : Finset (Fin n)) → Fin q) :=
-      Equiv.arrowCongr (Equiv.subtypeUnivEquiv Finset.mem_univ).symm (Equiv.refl _)
-    refine ⟨⟨Matrix.reindex ψ ψ (U : Matrix (Reg n q) (Reg n q) ℂ), Rqc.reindex_mem_unitary ψ U.2⟩, ?_⟩
-    have hU : embedRegion Finset.univ (Matrix.reindex ψ ψ (U : Matrix (Reg n q) (Reg n q) ℂ)) =
-        (U : Matrix (Reg n q) (Reg n q) ℂ) := by
-      ext x y
-      have hxy : AgreeOff (Finset.univ : Finset (Fin n)) x y := fun k hk => absurd (Finset.mem_univ k) hk
-      simp only [embedRegion, Matrix.of_apply, hxy, ↓reduceIte, Matrix.reindex_apply, Matrix.submatrix_apply]
-      rfl
-    show parRep p p' (U : Matrix (Reg n q) (Reg n q) ℂ) ⊗ₖ (1 : Matrix α α ℂ) =
-      parRep p p' (embedRegion Finset.univ (Matrix.reindex ψ ψ (U : Matrix (Reg n q) (Reg n q) ℂ))) ⊗ₖ
-        (1 : Matrix α α ℂ)
-    rw [hU]
-  · intro u
-    exact ⟨regionRep Finset.univ u, rfl⟩
 
 /-! ## The gluing error with the tile length `midEll` -/
 

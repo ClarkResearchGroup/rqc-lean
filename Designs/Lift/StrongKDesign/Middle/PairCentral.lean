@@ -1,6 +1,7 @@
 import StrongKDesign.Middle.RegionBridge
 import StrongKDesign.Middle.SectorInduction
 import StrongKDesign.Middle.Gluing
+import StrongKDesign.Middle.MixedLemmas
 
 /-!
 # The paired-sector projection is central in the fixed algebra of the global twirl

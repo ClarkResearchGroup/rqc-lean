@@ -3,6 +3,8 @@ import StrongKDesign.RandomEdge.SingleStatement
 import StrongKDesign.Middle.ArbBlock
 import StrongKDesign.Witness.IndepPath
 import StrongKDesign.Graph.Cells.CellTwirl
+import StrongKDesign.Constants.PairDefectBasic
+import StrongKDesign.RandomEdge.Chan
 
 /-!
 # Local comparison on a connected edge set
@@ -12,8 +14,7 @@ the shared twirl `E_U = regionCE U` and the independent twirl `F_S = latIndepCE 
 twirls on the edges of `Γ`. The listing `SubVPath Γ U` (`SubListing.lean`) orders `U`; Lemma 4.3
 (`Drel_blockTwirl_le`) bounds the twirl on an interval of the listing by its consecutive pairs, each pair is routed
 through its path of 2–4 sites (`Drel_gateCE_le_seg`, factor `arbK4`), and every edge is used at most twice. For `F`
-the intervals are glued by the averaged bisection `Drel_latIndepCE_prefix_le_pf`, so that the constant does not
-depend on `|U|`.
+see `Drel_latIndepCE_le_connOn` in `StrongKDesign/KCopies/Step3RegionsToAll/IndependentConnected.lean`.
 
 ## Main definitions
 
@@ -26,12 +27,11 @@ depend on `|U|`.
 ## Main results
 
 * `edgeDE_edgeSym`, `edgeDE_mk`, `edgeDE_nonneg`, `edgeDF_nonneg`;
-* `Drel_latIndepCE_mono`: `S ⊆ T → D(ρ‖F_S ρ) ≤ D(ρ‖F_T ρ)`;
 * `Drel_gateCE_le_regionCE`: `D(ρ‖E_e ρ) ≤ D(ρ‖E_B ρ)` for `e` inside `B`;
 * `sum_segSum_le`: every edge is counted at most twice;
 * **`Drel_regionCE_le_connOn`** (T2): `D(ρ‖E_U ρ) ≤ lcE q k Δ |U| · Σ_{z ∈ Γ} edgeDE z`;
-* **`Drel_latIndepCE_le_connOn`** (T3): for `S ⊆ U`, `p, p' ≥ 1`,
-  `D(ρ‖F_S ρ) ≤ lcF q k Δ · Σ_{z ∈ Γ} edgeDF z`.
+* `sum_edgeFinset_edgeDE`: `Σ_{z ∈ E(G)} edgeDE z = E · gAvgW (reW G)`;
+* `sum_edgeDF_le_blocks`: the edge terms `edgeDF` over `E(G)` against the blocks of an injective edge map.
 -/
 
 open Matrix
@@ -42,34 +42,6 @@ noncomputable section
 namespace StrongKDesign
 
 open StrongDesign
-
-theorem lcC_nonneg {q : ℕ} (hq : 1 ≤ q) (k : ℕ) {Δ : ℝ} (hΔ : 0 < Δ) (M : ℕ) : 0 ≤ lcC q k Δ M := by
-  unfold lcC
-  have hlog : 0 ≤ Real.log q := Real.log_nonneg (by exact_mod_cast hq)
-  have h4 : 0 ≤ Real.log 4 := Real.log_nonneg (by norm_num)
-  have : 0 ≤ 2 * Real.log 4 + 4 * (M : ℝ) * (k : ℝ) * Real.log q :=
-    add_nonneg (by positivity) (mul_nonneg (by positivity) hlog)
-  have := div_nonneg this hΔ.le
-  linarith
-
-theorem lcE_nonneg {q : ℕ} (hq : 1 ≤ q) (k : ℕ) {Δ : ℝ} (hΔ : 0 < Δ) (b : ℕ) : 0 ≤ lcE q k Δ b :=
-  mul_nonneg (mul_nonneg (by norm_num) (le_trans (by norm_num) (arbK4_ge_four hq hΔ))) (lcC_nonneg hq k hΔ b)
-
-/-- The coefficient of Lemma 4.3 on `2 ≤ m ≤ M` sites in a sector with `p + p' ≤ k` is at most `lcC q k Δ M`. -/
-theorem blockCoef_le_lcC {q k : ℕ} {Δ : ℝ} (p p' : ℕ) (hq : 1 ≤ q) (hΔ : 0 < Δ) (hpk : p + p' ≤ k) {m M : ℕ}
-    (hm : 2 ≤ m) (hmM : m ≤ M) :
-    (2 * Real.log 4 + 4 * ((m * (p + p') : ℕ) : ℝ) * Real.log q) / Δ + 4 / ((m - 1 : ℕ) : ℝ) ≤ lcC q k Δ M := by
-  unfold lcC
-  have hlogq : 0 ≤ Real.log q := Real.log_nonneg (by exact_mod_cast hq)
-  have hm' : ((m * (p + p') : ℕ) : ℝ) ≤ (M : ℝ) * (k : ℝ) := by
-    have : m * (p + p') ≤ M * k := Nat.mul_le_mul hmM hpk
-    exact_mod_cast this
-  have hnum : 2 * Real.log 4 + 4 * ((m * (p + p') : ℕ) : ℝ) * Real.log q ≤
-      2 * Real.log 4 + 4 * (M : ℝ) * (k : ℝ) * Real.log q := by
-    have := mul_le_mul_of_nonneg_right hm' hlogq
-    nlinarith
-  have hb1 : (1 : ℝ) ≤ ((m - 1 : ℕ) : ℝ) := by exact_mod_cast (show 1 ≤ m - 1 by omega)
-  exact add_le_add (div_le_div_of_nonneg_right hnum hΔ.le) (div_le_self (by norm_num) hb1)
 
 variable {n q k : ℕ} {Δ : ℝ}
 
@@ -159,19 +131,6 @@ theorem edgeDF_nonneg {ρ : Matrix (PReg n q p p' × α) (PReg n q p p' × α) �
   exact Rqc.Drel_nonneg hρ.posSemidef (hE.posDef hρ) htr (by rw [hE.trace]; exact htr)
 
 /-! ## Monotonicity -/
-
-/-- **Monotonicity of the independent twirl**: `S ⊆ T → D(ρ‖F_S ρ) ≤ D(ρ‖F_T ρ)`. -/
-theorem Drel_latIndepCE_mono (hq : 1 ≤ q) {S T : Finset (Fin n)} (h : S ⊆ T)
-    {ρ : Matrix (PReg n q p p' × α) (PReg n q p p' × α) ℂ} (hρ : ρ.PosDef) (htr : ρ.trace.re = 1) :
-    Rqc.Drel ρ (latIndepCE p p' α S ρ) ≤ Rqc.Drel ρ (latIndepCE p p' α T ρ) := by
-  have hS := isCondExp_latIndepCE (q := q) p p' α S
-  have hT := isCondExp_latIndepCE (q := q) p p' α T
-  have hc := hS.Drel_chain' ρ (latIndepCE p p' α T ρ)
-  rw [latIndepCE_latIndepCE_of_subset p p' α hq h] at hc
-  have hnn : 0 ≤ Rqc.Drel (latIndepCE p p' α S ρ) (latIndepCE p p' α T ρ) :=
-    Rqc.Drel_nonneg (hS.posDef hρ).posSemidef (hT.posDef hρ) (by rw [hS.trace]; exact htr)
-      (by rw [hT.trace]; exact htr)
-  linarith
 
 /-- `D(ρ‖E_e ρ) ≤ D(ρ‖E_B ρ)` when both ends of `e` lie in `B` (chain rule and `E_e E_B = E_B`). -/
 theorem Drel_gateCE_le_regionCE (e : Edge n) {B : Finset (Fin n)} (h₁ : e.1.1 ∈ B) (h₂ : e.1.2 ∈ B)
@@ -350,31 +309,69 @@ theorem Drel_latIndepCE_pathSitesV_le (hq : 1 ≤ q) (hΔ : 0 < Δ) (hgap : Path
     unfold lcE; ring
   linarith
 
-/-- **Local comparison, independent twirl, with a constant independent of the size of `U`.** For a nonempty
-connected edge set `Γ` with vertex set `U`, `S ⊆ U`, `p, p' ≥ 1`, `p + p' ≤ k` and `PathGapGe q k Δ`:
-`D(ρ‖F_S ρ) ≤ lcF q k Δ · Σ_{z ∈ Γ} D(ρ‖F_z ρ)`. -/
-theorem Drel_latIndepCE_le_connOn (hq : 2 ≤ q) (hΔ : 0 < Δ) (hgap : PathGapGe q k Δ) (hp : 1 ≤ p)
-    (hp' : 1 ≤ p') (hpk : p + p' ≤ k) (hU : ConnOn Γ U) (hΓ : Γ.Nonempty) {S : Finset (Fin n)} (hS : S ⊆ U)
-    {ρ : Matrix (PReg n q p p' × α) (PReg n q p p' × α) ℂ} (hρ : ρ.PosDef) (htr : ρ.trace.re = 1) :
-    Rqc.Drel ρ (latIndepCE p p' α S ρ) ≤ lcF q k Δ * ∑ z ∈ Γ, edgeDF p p' α ρ z := by
-  have h2 := connOn_two_le_card hU hΓ
-  obtain ⟨P⟩ := subVPath_exists hU h2
-  have hq1 : 1 ≤ q := by omega
-  refine (Drel_latIndepCE_mono p p' α hq1 hS hρ htr).trans ?_
-  rw [← P.sites]
-  have hd := segSum_nonneg P (edgeDF_nonneg p p' α hρ htr)
-  have hpf := Drel_latIndepCE_prefix_le_pf p p' α hq hpk P.v h2 (card_le_of_finset U)
-    (lcE_nonneg hq1 k hΔ (32 * pfW q k)) hd hρ htr
-    (fun a c hac hc hM => Drel_latIndepCE_pathSitesV_le p p' α hq1 hΔ hgap hp hp' hpk P hac hc hM hρ htr)
-  rw [← Finset.range_eq_Ico] at hpf
-  have hsum := sum_segSum_le P (edgeDF_nonneg p p' α hρ htr)
-  have hK : 0 ≤ lcE q k Δ (32 * pfW q k) * pfGamma :=
-    mul_nonneg (lcE_nonneg hq1 k hΔ _) (Real.exp_pos _).le
-  calc _ ≤ _ := hpf
-    _ ≤ lcE q k Δ (32 * pfW q k) * pfGamma * (2 * ∑ z ∈ Γ, edgeDF p p' α ρ z) :=
-        mul_le_mul_of_nonneg_left hsum hK
-    _ = lcF q k Δ * ∑ z ∈ Γ, edgeDF p p' α ρ z := by unfold lcF; ring
-
 end LC
+
+/-! ## Sums over the edges of a graph -/
+
+section EdgeSums
+
+/-- **S0**: `Σ_{z ∈ E(G)} D(ρ‖E_z ρ) = E · gAvgW (reW G) ρ`. -/
+theorem sum_edgeFinset_edgeDE {n q : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (p p' : ℕ)
+    (α : Type*) [Fintype α] [DecidableEq α] (ρ : Matrix (PReg n q p p' × α) (PReg n q p p' × α) ℂ) :
+    ∑ z ∈ G.edgeFinset, edgeDE p p' α ρ z = (reE G : ℝ) * gAvgW p p' α (reW G) ρ := by
+  rw [← sum_gEdges_Drel_eq G p p' α ρ]
+  symm
+  refine Finset.sum_bij (fun e _ => s(e.1.1, e.1.2)) ?_ ?_ ?_ ?_
+  · intro e he
+    rw [mem_gEdges] at he
+    rw [SimpleGraph.mem_edgeFinset, SimpleGraph.mem_edgeSet]
+    exact he.2
+  · intro e₁ h₁ e₂ h₂ h
+    rw [mem_gEdges] at h₁ h₂
+    rcases Sym2.eq_iff.1 h with ⟨ha, hb⟩ | ⟨ha, hb⟩
+    · exact Subtype.ext (Prod.ext ha hb)
+    · exfalso
+      have h3 : e₂.1.2 < e₂.1.1 := by rw [← ha, ← hb]; exact h₁.1
+      exact lt_asymm h₂.1 h3
+  · intro z hz
+    induction z using Sym2.ind with
+    | h u v =>
+      rw [SimpleGraph.mem_edgeFinset, SimpleGraph.mem_edgeSet] at hz
+      rcases lt_or_gt_of_ne (G.ne_of_adj hz) with h | h
+      · exact ⟨⟨(u, v), G.ne_of_adj hz⟩, mem_gEdges.2 ⟨h, hz⟩, rfl⟩
+      · exact ⟨⟨(v, u), (G.ne_of_adj hz).symm⟩, mem_gEdges.2 ⟨h, hz.symm⟩, Sym2.eq_swap⟩
+  · intro e _
+    exact (edgeDE_edgeSym p p' α ρ e).symm
+
+variable {r r' : ℕ} {α : Type} [Fintype α] [DecidableEq α]
+
+local notation "LatM" => Matrix (PReg n q (r + 1) (r' + 1) × α) (PReg n q (r + 1) (r' + 1) × α) ℂ
+
+/-- **S2**: if every edge `z` of `G` lies in the block `φ z` (`φ` injective, weight `ω`), the edge terms `edgeDF`
+are bounded by the weighted block terms. -/
+theorem sum_edgeDF_le_blocks {ι : Type*} [Fintype ι] (w : ι → ℝ) (A : ι → Finset (Fin n))
+    (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (hq : 1 ≤ q) (φ : {z // z ∈ G.edgeFinset} → ι)
+    (hφ : Function.Injective φ) {ω : ℝ} (hω : 0 < ω) (hwφ : ∀ z, w (φ z) = ω)
+    (hmem : ∀ z x, x ∈ z.1 → x ∈ A (φ z)) (hw : ∀ i, 0 ≤ w i) {σ : LatM} (hσ : σ.PosDef)
+    (htr : σ.trace.re = 1) :
+    ∑ z : Sym2 (Fin n), (if z ∈ G.edgeSet then edgeDF (r + 1) (r' + 1) α σ z else 0) ≤
+      (1 / ω) * ∑ i, w i * Rqc.Drel σ (latIndepCE (r + 1) (r' + 1) α (A i) σ) := by
+  have hg0 : ∀ i, 0 ≤ w i * Rqc.Drel σ (latIndepCE (r + 1) (r' + 1) α (A i) σ) :=
+    fun i => mul_nonneg (hw i) (Drel_latIndepCE_nonneg (A i) hσ)
+  have h1 : ∑ z : Sym2 (Fin n), (if z ∈ G.edgeSet then edgeDF (r + 1) (r' + 1) α σ z else 0) =
+      ∑ z : {z // z ∈ G.edgeFinset}, edgeDF (r + 1) (r' + 1) α σ z.1 := by
+    rw [← Finset.sum_filter]
+    exact Finset.sum_subtype _ (fun z => by simp [SimpleGraph.mem_edgeFinset]) _
+  rw [h1, Finset.mul_sum]
+  calc _ ≤ ∑ z : {z // z ∈ G.edgeFinset},
+        1 / ω * (w (φ z) * Rqc.Drel σ (latIndepCE (r + 1) (r' + 1) α (A (φ z)) σ)) := by
+        refine Finset.sum_le_sum fun z _ => ?_
+        rw [hwφ z, ← mul_assoc, one_div_mul_cancel hω.ne', one_mul]
+        exact Drel_latIndepCE_mono (r + 1) (r' + 1) α hq (fun x hx => hmem z x (Sym2.mem_toFinset.1 hx)) hσ htr
+    _ ≤ _ := by
+      rw [← Finset.mul_sum, ← Finset.mul_sum]
+      exact mul_le_mul_of_nonneg_left (sum_comp_le_of_injective hφ hg0) (by positivity)
+
+end EdgeSums
 
 end StrongKDesign

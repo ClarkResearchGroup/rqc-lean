@@ -1,6 +1,6 @@
-import StrongKDesign.Tools.BellDefect.CrossTransfer
 import RqcLean.Matrix.Factorization
 import RqcLean.Entropy.Weighted.Hellinger
+import StrongKDesign.Tools.BellDefect.Defect
 
 /-!
 # The Hellinger defect `g_A`
@@ -10,13 +10,13 @@ import RqcLean.Entropy.Weighted.Hellinger
 `g_A(ρ) = U_{K_A}(ρ, F_A ρ)` (`bellG`), `F_A = latIndepCE A`. For `ρ ≻ 0`:
 
 * **`bellG_nonneg`**: `0 ≤ g_A(ρ)`;
-* **`bellG_gateCE_le`**: `g_A(E_e ρ) ≤ g_A(ρ)` for an edge with both endpoints in `A` or both outside `A`
-  (`2 ≤ q`);
 * **`bellG_regionCE_le`**: `g_A(E_A ρ) ≤ g_A(ρ)`;
 * **`bellG_empty`**: `g_∅ = 0`;
 * **`whell_bellK_of_fixed`**: `U_{K_A}(X, Y) = u_A U_1(X, Y)` for `X, Y` fixed by `F_A`.
 
 On the way: `bellG_groupTwirl_le` (a group twirl that fixes `K_A` and commutes with `F_A` does not increase `g_A`).
+The bound for a gate that does not cross the boundary of `A`, `bellG_gateCE_le`, is in
+`StrongKDesign/Tools/BellDefect/Crossing.lean`.
 -/
 
 noncomputable section
@@ -66,36 +66,6 @@ theorem bellG_groupTwirl_le {G : Type*} [Group G] [TopologicalSpace G] [CompactS
   rw [hF]
   exact whell_groupTwirl_le μ π (posSemidef_bellK hq A) hKπ hρ (hE.posDef hρ)
     (commute_bellK_of_latIndepCE α hq (hE.idem ρ))
-
-/-- **`g_A(E_e ρ) ≤ g_A(ρ)`** for an edge `e` with both endpoints in `A` or both outside `A`. -/
-theorem bellG_gateCE_le (hq : 2 ≤ q) (e : Edge n) {A : Finset (Fin n)}
-    (he : (e.1.1 ∈ A ∧ e.1.2 ∈ A) ∨ (e.1.1 ∉ A ∧ e.1.2 ∉ A)) {ρ : LatM} (hρ : ρ.PosDef) :
-    bellG α A (gateCE (r + 1) (r' + 1) α e ρ) ≤ bellG α A ρ := by
-  have hq1 : 1 ≤ q := by omega
-  have hK : gateCE (q := q) (r + 1) (r' + 1) α e (bellK α A) = bellK α A := by
-    rcases he with ⟨h1, h2⟩ | ⟨h1, h2⟩
-    · exact gateCE_bellK_of_mem α hq e h1 h2
-    · exact gateCE_bellK_of_not_mem α hq1 e h1 h2
-  have hF : ∀ X : LatM, latIndepCE (r + 1) (r' + 1) α A (gateCE (r + 1) (r' + 1) α e X) =
-      gateCE (r + 1) (r' + 1) α e (latIndepCE (r + 1) (r' + 1) α A X) := by
-    rcases he with ⟨h1, h2⟩ | ⟨h1, h2⟩
-    · have hfix : ∀ X : LatM, gateCE (r + 1) (r' + 1) α e (latIndepCE (r + 1) (r' + 1) α A X) =
-          latIndepCE (r + 1) (r' + 1) α A X := fun X => by
-        rw [← regionCE_latIndepCE (q := q) (r + 1) (r' + 1) α A X]
-        exact gateCE_regionCE _ _ α e h1 h2 _
-      intro X
-      rw [hfix, (isCondExp_gateCE (q := q) (r + 1) (r' + 1) α e).comp_eq_of_comp_eq
-        (isCondExp_latIndepCE (r + 1) (r' + 1) α A) hfix X]
-    · have hd : Disjoint ({e.1.1, e.1.2} : Finset (Fin n)) A := by
-        rw [Finset.disjoint_left]
-        intro t ht
-        simp only [Finset.mem_insert, Finset.mem_singleton] at ht
-        rcases ht with rfl | rfl
-        · exact h1
-        · exact h2
-      intro X
-      exact (gateCE_latIndepCE_comm _ _ α e hd X).symm
-  exact bellG_groupTwirl_le _ _ hq1 hK hF hρ
 
 /-- **`g_A(E_A ρ) ≤ g_A(ρ)`** for the region twirl `E_A = regionCE A`. -/
 theorem bellG_regionCE_le (hq : 1 ≤ q) (A : Finset (Fin n)) {ρ : LatM} (hρ : ρ.PosDef) :

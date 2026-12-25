@@ -1,4 +1,7 @@
 import StrongKDesign.Middle.ArbBase
+import RqcLean.Matrix.HSNorm
+import StrongKDesign.Brickwork.Middle.Cor45
+import StrongKDesign.KCopies.Step1EntropyGrows.GateSequence
 
 /-!
 # Lemma 4.3 along a virtual order, and the comparison of virtual pairs with gates
@@ -17,6 +20,7 @@ window through a tree path of 2–4 sites joining its ends (`VPath`):
 * `Drel_blockTwirl_vInterval_le`: Lemma 4.3 on an interval of `v` of at most `3ℓ` sites, every sector.
 * `blockCoef_le_arbK4`, **`Drel_gateCE_le_seg`**: a pair of sites of a path block of 2–4 sites is compared with the
   edges of the block, with coefficient `arbK4`.
+* `hsF_gateCE_le_seg`: the same comparison for the Hilbert–Schmidt form `hsF`, for blocks of `b ≥ 2` sites.
 * **`sum_Drel_vEdge_le`**: for a virtual path `VP` of the window `B`,
   `vEdgeSum VP.v ρ ≤ 2 arbK4 Σ_{m < |B|} D(ρ‖E_{B_m} ρ)` (congestion 2).
 -/
@@ -230,5 +234,34 @@ theorem sum_Drel_vEdge_le (hq : 1 ≤ q) (hΔ : 0 < Δ) (hgap : PathGapGe q k Δ
         ring
 
 end Compare
+
+/-! ## Hilbert–Schmidt form -/
+
+section HilbertSchmidt
+
+variable (p p' : ℕ) (α : Type*) [Fintype α] [DecidableEq α]
+
+/-- **A pair of sites against a path block.** If both ends of `e` are sites of the path block `s` (`b ≥ 2`), then
+`Δ hsF E_e X ≤ Σ_{i < b − 1} hsF E_{blockEdge s i} X` (first `hsF E_e ≤ hsF E_s` since `E_s E_e = E_s`, then the path
+gap on the block, `hsGap_blockTwirl`, through `regionCE_eq_blockTwirl`). -/
+theorem hsF_gateCE_le_seg {k : ℕ} {Δ : ℝ} (hΔ : 0 < Δ) (hgap : PathGapGe q k Δ) (hr : 1 ≤ p + p')
+    (hpk : p + p' ≤ k) {b : ℕ} (s : Fin b ↪ Fin n) (hb : 2 ≤ b) (e : Edge n)
+    (h₁ : e.1.1 ∈ Set.range s) (h₂ : e.1.2 ∈ Set.range s)
+    (X : Matrix (PReg n q p p' × α) (PReg n q p p' × α) ℂ) :
+    Δ * hsF (gateCE p p' α e) X ≤ ∑ i : Fin (b - 1), hsF (gateCE p p' α (blockEdge s i)) X := by
+  set R : Finset (Fin n) := Finset.univ.map s with hRdef
+  have hR : ∀ x, x ∈ R ↔ ∃ j, s j = x := fun x => by simp [hRdef]
+  have hm₁ : e.1.1 ∈ R := (hR _).2 h₁
+  have hm₂ : e.1.2 ∈ R := (hR _).2 h₂
+  have hE := isCondExp_gateCE (q := q) p p' α e
+  have hF := isCondExp_regionCE (q := q) p p' α (B := R)
+  have hstep : hsF (gateCE p p' α e) X ≤ hsF (regionCE p p' α R) X :=
+    hsF_le_of_comp hE hF (fun Y => regionCE_gateCE p p' α e hm₁ hm₂ Y) X
+  have h := hsGap_blockTwirl s p p' α hgap hr hpk hb
+    (fun i => (parRepA p p' α).comp (gateRep (blockEdge s i))) (fun i u => rfl) X
+  rw [← regionCE_eq_blockTwirl s hR p p' α] at h
+  exact (mul_le_mul_of_nonneg_left hstep hΔ.le).trans h
+
+end HilbertSchmidt
 
 end StrongKDesign

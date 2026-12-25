@@ -1,13 +1,14 @@
 import RqcLean.Haar.Mixed.Twirl11Operator
 import StrongKDesign.Witness.Support
+import StrongKDesign.KCopies.Pairs.PairSupport
 
 /-!
 # The gate twirl of a pair projector reduces to the `U ⊗ Ū` twirl of two sites
 
 Fix an edge `e = (x, y)`, a forward copy `i` and a conjugate copy `j` of the sector `(r + 1, r' + 1)`. The gate twirl
 `E_e = gateCE e` (`StrongKDesign/Middle/LawCE.lean`) acts on the pair projector `Ω_{ij,B} = latPair α B i j`
-(`StrongKDesign/Middle/Lemma52.lean`) only through the copies `i`, `j`: under the relabelling `pairSplit` the
-representation is `(W ⊗ W̄) ⊗ R_{r,r'}(W) ⊗ 1` with `W = embedGate e u` and `Ω_{ij,B} = Ω_B ⊗ 1`, and the unitary
+(`StrongKDesign/KCopies/Pairs/PairOperators.lean`) only through the copies `i`, `j`: under the relabelling `pairSplit`
+the representation is `(W ⊗ W̄) ⊗ R_{r,r'}(W) ⊗ 1` with `W = embedGate e u` and `Ω_{ij,B} = Ω_B ⊗ 1`, and the unitary
 `R_{r,r'}(W) ⊗ 1` drops out (`gateCE_latPair`). On the two copies, the relabelling `edgePairSplit e` separates the
 two sites of the edge from the others; there `W ⊗ W̄ = (u ⊗ ū) ⊗ 1`, `Ω_{{x}} = (Ω_x ⊗ 1_y) ⊗ 1` and
 `Ω_{{x,y}} = Ω_{xy} ⊗ 1`, so the twirl is the `U ⊗ Ū` twirl `mixTwirl11` of `ℂ^q ⊗ ℂ^q`
@@ -111,22 +112,6 @@ end EdgeSplit
 /-! ## The pair projectors of `{x}` and `{x, y}` after splitting off the edge -/
 
 section Epr
-
-theorem regionEpr_apply (B : Finset (Fin n)) (a b c d : Reg n q) :
-    regionEpr (q := q) B (a, b) (c, d) =
-      if ((∀ t ∈ B, a t = b t) ∧ (∀ t ∈ B, c t = d t)) ∧ ((∀ t ∉ B, a t = c t) ∧ (∀ t ∉ B, b t = d t))
-        then (Fintype.card ({t // t ∈ B} → Fin q) : ℂ)⁻¹ else 0 := by
-  have hB : ∀ u v : Reg n q, ((pairRegionSplit (q := q) B u).1 = (pairRegionSplit B v).1) ↔ ∀ t ∈ B, u t = v t :=
-    fun u v => by
-      simp only [pairRegionSplit, Equiv.piEquivPiSubtypeProd_apply, funext_iff, Subtype.forall]
-  have hC : ∀ u v : Reg n q, ((pairRegionSplit (q := q) B u).2 = (pairRegionSplit B v).2) ↔ ∀ t ∉ B, u t = v t :=
-    fun u v => by
-      simp only [pairRegionSplit, Equiv.piEquivPiSubtypeProd_apply, funext_iff, Subtype.forall]
-  simp only [regionEpr, Matrix.smul_apply, Rqc.splitEprOp, Rqc.splitPair, Equiv.trans_apply,
-    Equiv.prodCongr_apply, Prod.map, Equiv.prodProdProdComm_apply, submatrix_apply, kroneckerMap_apply,
-    Rqc.eprOp_apply, one_apply, Prod.mk.injEq, smul_eq_mul]
-  simp only [hB, hC]
-  split_ifs <;> simp_all
 
 theorem forall_not_mem_singleton_iff (e : Edge n) (a c : Reg n q) :
     (∀ t ∉ ({e.1.1} : Finset (Fin n)), a t = c t) ↔

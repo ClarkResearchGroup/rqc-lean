@@ -1,7 +1,8 @@
 import StrongKDesign.BlockMiddle.Tv
-import StrongKDesign.BlockMiddle.Defs
 import StrongKDesign.Middle.Reduction
 import Misc.AdaptiveTests.TesterPerturb
+import Misc.Designs.StrongKDesign.BlockMiddle.TileTree
+import StrongKDesign.BlockMiddle.GlueChain
 
 /-!
 # Total variation over POVM tests: superseded part

@@ -1,4 +1,3 @@
-import StrongKDesign.BlockMiddle.Defs
 import StrongKDesign.Middle.Reduction
 import RqcLean.Channel.EffectDistance
 
@@ -11,7 +10,7 @@ distributions of every POVM test on `X` and on `Y`; the definition and its rules
 
 ## Main definitions
 
-* `ceComp F L`: the composition of the maps `F i` along the list `L`, head first.
+* `ChanTvLe Φ Ψ δ`: `TvLe (Φ ρ) (Ψ ρ) δ` for every state `ρ`.
 
 ## Main results
 
@@ -28,27 +27,11 @@ namespace StrongKDesign
 
 open StrongDesign
 
-/-! ## Data processing -/
+/-! ## Closeness of two channels on states -/
 
-section Contr
-
-variable {ι : Type*} [Fintype ι] [DecidableEq ι]
-
-/-- The composition of the maps `F i` along `L`, head first. -/
-def ceComp {κ : Type*} (F : κ → (Matrix ι ι ℂ →ₗ[ℂ] Matrix ι ι ℂ)) :
-    List κ → (Matrix ι ι ℂ →ₗ[ℂ] Matrix ι ι ℂ)
-  | [] => LinearMap.id
-  | i :: L => ceComp F L ∘ₗ F i
-
-variable {κ : Type*} (F : κ → (Matrix ι ι ℂ →ₗ[ℂ] Matrix ι ι ℂ))
-
-omit [Fintype ι] [DecidableEq ι] in
-@[simp] theorem ceComp_nil : ceComp F [] = LinearMap.id := rfl
-
-omit [Fintype ι] [DecidableEq ι] in
-@[simp] theorem ceComp_cons (i : κ) (L : List κ) : ceComp F (i :: L) = ceComp F L ∘ₗ F i := rfl
-
-end Contr
+/-- Two superoperators are `δ`-close on states. -/
+def ChanTvLe {ι : Type*} [Fintype ι] [DecidableEq ι] (Φ Ψ : Matrix ι ι ℂ →ₗ[ℂ] Matrix ι ι ℂ) (δ : ℝ) : Prop :=
+  ∀ ρ ∈ Rqc.stateSet ι, TvLe (Φ ρ) (Ψ ρ) δ
 
 /-! ## From total variation to the parallel error -/
 

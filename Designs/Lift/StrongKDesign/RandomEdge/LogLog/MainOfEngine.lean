@@ -1,6 +1,7 @@
 import StrongKDesign.RandomEdge.LogLog.Links
 import StrongKDesign.RandomEdge.LogLog.Statement
 import StrongKDesign.RandomEdge.MatchedLog.CascProof
+import StrongKDesign.CutBounds.CutFacts
 
 /-!
 # Matched reduction with a factor `log log n`: assembly from the entropy theorem

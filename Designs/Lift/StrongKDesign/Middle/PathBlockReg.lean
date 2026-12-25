@@ -2,6 +2,7 @@ import StrongKDesign.Brickwork.Middle.Snake
 import StrongKDesign.Middle.PathGap
 import StrongKDesign.Mono
 import RqcLean.Entropy.Factorization.GapSlices
+import StrongKDesign.Tools.BellDefect.EdgeSet
 
 /-!
 # A path block of the `n`-site register as a `b`-site path register
@@ -17,10 +18,10 @@ snake path (`StrongKDesign/Middle/PathBlock.lean`). The `(p, p')` register with 
 * `siteEquiv s : Reg n q ≃ Reg b q × (OutSite s → Fin q)` splits a configuration into the block sites (read along
   the block) and the outside sites; `regEquiv s p p' α` does this in every copy:
   `PReg n q p p' × α ≃ PReg b q p p' × RestReg s q p p' α`.
-* `mapEdge s e` (`blockEdge s i = mapEdge s (pathEdge b i)`) is the edge `(s i, s (i + 1))` of the `n`-site register;
-  `embedBlock s U` is `U` acting on the block sites. Entrywise (`embedGate_mapEdge_apply`, `embedBlock_apply'`):
-  both are the `b`-site operator times `δ(outside sites agree)`, and `embedGate_mapEdge_eq`:
-  `embedGate (mapEdge s e) u = embedBlock s (embedGate e u)`.
+* `mapEdge s e` (`blockEdge s i = mapEdge s (pathEdge b i)`, both in `StrongKDesign/Tools/BellDefect/EdgeSet.lean`) is
+  the edge `(s i, s (i + 1))` of the `n`-site register; `embedBlock s U` is `U` acting on the block sites. Entrywise
+  (`embedGate_mapEdge_apply`, `embedBlock_apply'`): both are the `b`-site operator times `δ(outside sites agree)`, and
+  `embedGate_mapEdge_eq`: `embedGate (mapEdge s e) u = embedBlock s (embedGate e u)`.
 * `parRep_kron_one_submatrix`: under `regEquiv`, `R(M) ⊗ 1_α` becomes `R_b(N) ⊗ 1_rest` for such operators.
 * `blockRep s p p' α : UG (Reg b q) →ₜ* unitaryGroup (PReg n q p p' × α) ℂ`, `U ↦ R(embedBlock s U) ⊗ 1`
   (`coe_blockRep`), its twirl `blockTwirl` (the Haar twirl `E_B` of the block), and
@@ -97,12 +98,6 @@ theorem embedBlock_apply' (U : Matrix (Reg b q) (Reg b q) ℂ) (x y : Reg n q) :
   by_cases h : ∀ o : OutSite s, x o.1 = y o.1
   · rw [embedBlock, Matrix.of_apply, ite_eq_left h, ite_eq_left h, mul_one]
   · rw [embedBlock, Matrix.of_apply, ite_eq_right h, ite_eq_right h, mul_zero]
-
-/-- The edge `(s i, s j)` of the `n` sites of the block edge `e = (i, j)`. -/
-def mapEdge (e : Edge b) : Edge n := ⟨(s e.1.1, s e.1.2), fun h => e.2 (s.injective h)⟩
-
-/-- The edge `(s i, s (i + 1))` of the block path. -/
-abbrev blockEdge (i : Fin (b - 1)) : Edge n := mapEdge s (pathEdge b i)
 
 /-- A gate on a block edge is the `b`-site gate on the block times `δ(outside sites agree)`. -/
 theorem embedGate_mapEdge_apply (e : Edge b) (u : Matrix (Fin q × Fin q) (Fin q × Fin q) ℂ) (x y : Reg n q) :

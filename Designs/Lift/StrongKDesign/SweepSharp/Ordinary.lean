@@ -2,6 +2,7 @@ import StrongKDesign.SweepSharp.Glue
 import StrongKDesign.SweepSharp.LocalSweep
 import StrongKDesign.Middle.SweepMiddle
 import StrongKDesign.Tools.BellDefect.PackFamily
+import StrongKDesign.Constants.PolynomialBounds
 
 /-!
 # Ordinary sectors of consecutive graph sweeps at rate `k log(2k)`
@@ -30,18 +31,6 @@ open StrongDesign
 open Rqc hiding Reg UG embedGate
 
 variable {n q k g p p' : ℕ} {γ : ℝ}
-
-/-- `D(σ‖E_S σ) ≤ D(σ‖E_T σ)` for `S ⊆ T`. -/
-theorem Drel_regionCE_mono_sharp (hq : 1 ≤ q) {α : Type*} [Fintype α] [DecidableEq α] {S T : Finset (Fin n)}
-    (hST : S ⊆ T) {σ : Matrix (PReg n q p p' × α) (PReg n q p p' × α) ℂ} (hσ : σ.PosDef) (htr : σ.trace.re = 1) :
-    Rqc.Drel σ (regionCE p p' α S σ) ≤ Rqc.Drel σ (regionCE p p' α T σ) := by
-  have hS := isCondExp_regionCE (n := n) (q := q) p p' α S
-  have hT := isCondExp_regionCE (n := n) (q := q) p p' α T
-  have h := hS.Drel_chain' σ (regionCE p p' α T σ)
-  rw [regionCE_regionCE_of_subset p p' α hq hST] at h
-  have h0 := Rqc.Drel_nonneg (hS.posDef hσ).posSemidef (hT.posDef hσ) (by rw [hS.trace]; exact htr)
-    (by rw [hT.trace]; exact htr)
-  linarith
 
 /-- **One sweep in an ordinary sector.** With `M = pfW q k` and `2 M ≤ n`, after a graph sweep `B` of a connected
 graph, `D(σ‖Eσ) ≤ 288 · locC q γ · g² · k · M · (S(σ) − S(ρ))`, `σ = chanList B ρ`. -/
@@ -116,48 +105,6 @@ theorem Drel_haarCE_sweep_le (hq : 2 ≤ q) (hγ : 0 < γ) (hgap : PathGapGe q k
   refine hchain.trans ((mul_le_mul_of_nonneg_left (hmono.trans hblocks) (by norm_num)).trans (le_of_eq ?_))
   push_cast
   ring
-
-/-- `pfW q k ≤ 12 log(2k)`. -/
-theorem pfW_le_twelve_log (hq : 2 ≤ q) (hk : 2 ≤ k) : (pfW q k : ℝ) ≤ 12 * Real.log (2 * k) := by
-  have hk' : (2 : ℝ) ≤ k := by exact_mod_cast hk
-  have hl2 := Real.log_two_gt_d9
-  have hL : 2 * Real.log 2 ≤ Real.log (2 * k) := by
-    have h := Real.log_le_log (by norm_num : (0 : ℝ) < 4) (by linarith : (4 : ℝ) ≤ 2 * k)
-    rw [show (4 : ℝ) = 2 ^ 2 by norm_num, Real.log_pow] at h
-    simpa using h
-  set m := 896 * k ^ 2 with hm
-  have hm1 : 1 < m := by
-    have : 4 ≤ k ^ 2 := by nlinarith
-    omega
-  set c := Nat.clog 2 m with hc
-  have hcq : Nat.clog q m ≤ c := Nat.clog_anti_left (by norm_num) hq
-  have hc1 : 1 ≤ c := Nat.clog_pos (by norm_num) hm1
-  have hpow : 2 ^ (c - 1) < m := by
-    have := Nat.pow_pred_clog_lt_self (b := 2) (by norm_num) hm1
-    simpa [hc, Nat.pred_eq_sub_one] using this
-  have hpowR : (2 : ℝ) ^ (c - 1) ≤ 2 ^ 8 * (2 * (k : ℝ)) ^ 2 := by
-    have h1 : (2 : ℝ) ^ (c - 1) ≤ (m : ℝ) := by exact_mod_cast hpow.le
-    refine h1.trans ?_
-    rw [hm]
-    push_cast
-    nlinarith
-  have hlog := Real.log_le_log (by positivity) hpowR
-  rw [Real.log_mul (by positivity) (by positivity), Real.log_pow, Real.log_pow, Real.log_pow] at hlog
-  rw [Nat.cast_sub hc1] at hlog
-  push_cast at hlog
-  have hcR : (c : ℝ) ≤ 12 * Real.log (2 * k) := by
-    have h1 : ((c : ℝ) - 9) * Real.log 2 ≤ 2 * Real.log (2 * k) := by linarith
-    by_cases h9 : (c : ℝ) ≤ 9
-    · linarith
-    · have h2 : ((c : ℝ) - 9) * (69 / 100) ≤ ((c : ℝ) - 9) * Real.log 2 :=
-        mul_le_mul_of_nonneg_left (by linarith) (by linarith)
-      linarith
-  unfold pfW
-  rw [Nat.cast_max, max_le_iff]
-  refine ⟨?_, ?_⟩
-  · push_cast
-    linarith
-  · exact le_trans (by exact_mod_cast hcq) hcR
 
 /-- **Ordinary sectors of consecutive sweeps at rate `k log(2k)`.** For all `q ≥ 2`, `g ≥ 1`, `γ > 0` there is `C > 0`
 such that for `k ≥ 2`, `n ≥ max 2 (C log(2k))`, `0 < t ≤ 1` and every connected `G` with `PathGapGe q k γ`: from some

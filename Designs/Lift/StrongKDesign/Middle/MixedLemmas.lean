@@ -1,5 +1,6 @@
 import RqcLean.Entropy.Sector.MixedTwirl
 import StrongKDesign.Middle.LawCERegion
+import StrongKDesign.Middle.RegionBridge
 
 /-!
 # Eisert's Lemmas 5.1 and 5.3 on a region of the lattice register
@@ -23,14 +24,13 @@ relabelling `e : PReg n q p p' × α ≃ (Idx h p × Idx h p') × β` of the bas
 times `α`). The hypotheses of Lemma 5.3 transport along any relabelling (`SectorDefectData.pull`), so, given a
 bridge, Lemma 5.3 holds for `regionCE B`, the pulled-back independent twirl `regionIndepCE` and the pulled-back
 projector `regionPairKerProj` (`Drel_regionCE_le`). Here the bridge is a hypothesis of the form `RegionMixedBridge`;
-it is constructed for every region `B` in `StrongKDesign/Middle/RegionBridge.lean` (`regionMixedBridge`, through the
-splitting `Reg n q ≃ (↥B → Fin q) × (↥Bᶜ → Fin q)` and `Rqc.pullMap_groupTwirl`).
+it is defined and constructed for every region `B` in `StrongKDesign/Middle/RegionBridge.lean` (`regionMixedBridge`,
+through the splitting `Reg n q ≃ (↥B → Fin q) × (↥Bᶜ → Fin q)` and `Rqc.pullMap_groupTwirl`).
 
 ## Main definitions
 
-* `RegionMixedBridge p p' α B h β e`: `regionCE p p' α B = pullMap e (mixedCE h p p' β)`;
-* `regionIndepCE e`, `regionPairKerProj e`: the independent twirl `F_B` and the projector `Q_B` on the lattice
-  register, pulled back along `e`.
+* `regionPairKerProj e`: the projector `Q_B` on the lattice register, pulled back along `e`. The independent twirl
+  `regionIndepCE e` is in `StrongKDesign/Middle/RegionBridge.lean`.
 
 ## Main results
 
@@ -89,17 +89,7 @@ section Region
 variable (p p' : ℕ) (α : Type*) [Fintype α] [DecidableEq α] (B : Finset (Fin n))
   (h : ℕ) (β : Type*) [Fintype β] [DecidableEq β]
 
-/-- **Region bridge** (hypothesis of a precisely stated form): the relabelling `e` of the lattice register carries
-the region twirl `regionCE B` to the mixed twirl on `(Idx h p × Idx h p') × β`. -/
-def RegionMixedBridge (e : PReg n q p p' × α ≃ MReg h p p' β) : Prop :=
-  regionCE p p' α B = pullMap e (mixedCE h p p' β)
-
 variable {p p' α h β}
-
-/-- The independent twirl `F_B` on the lattice register, pulled back along `e`. -/
-def regionIndepCE (e : PReg n q p p' × α ≃ MReg h p p' β) :
-    Matrix (PReg n q p p' × α) (PReg n q p p' × α) ℂ →ₗ[ℂ] Matrix (PReg n q p p' × α) (PReg n q p p' × α) ℂ :=
-  pullMap e (indepCE h p p' β)
 
 /-- The projector `Q_B` onto the common kernel of the pairing projectors of the region, pulled back along `e`. -/
 def regionPairKerProj (e : PReg n q p p' × α ≃ MReg h p p' β) :

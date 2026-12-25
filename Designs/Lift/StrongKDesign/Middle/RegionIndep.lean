@@ -16,6 +16,9 @@ of matrices, so the twirls agree (`Rqc.groupTwirl_eq_of_range`); the independent
 * `fwd_embedRegion_kron_one`, `conj_embedRegion_kron_one`: the matrix identities behind the bridges;
 * `pullMap_regionEquiv_fwdCE`, `pullMap_regionEquiv_conjCE`: `pullMap e fwdCE = latFwdCE B`,
   `pullMap e conjCE = latConjCE B` for `e = regionEquiv B φ`;
+* `Drel_latFwdCE_eq`, `Drel_latConjCE_eq`: `D(ρ‖F^±_B ρ)` is the relative entropy to the ordinary-sector region twirl
+  in the relabelled basis (`fwdSplit`, `conjSplit`);
+* `pullMap_mixedCE_regionIndepCE`: the pulled-back mixed twirl fixes the output of the pulled-back independent twirl;
 * **`indepBridge_regionEquiv`**, **`indepBridge_regionMixedEquiv`**: `IndepBridge` for the region relabelling.
 -/
 
@@ -151,6 +154,75 @@ theorem indepBridge_regionMixedEquiv : IndepBridge p p' α B (regionMixedEquiv (
   indepBridge_regionEquiv B p p' α (regionFinEquiv B)
 
 end Bridge
+
+/-! ## Consequences for the region twirls -/
+
+section MixedIndep
+
+/-- `F_B = E_B F_B` on the lattice register: the pulled-back mixed twirl fixes the pulled-back independent twirl. -/
+theorem pullMap_mixedCE_regionIndepCE {n q p p' h : ℕ} {α β : Type*} [Fintype α] [DecidableEq α] [Fintype β]
+    [DecidableEq β] (e : PReg n q p p' × α ≃ MReg h p p' β)
+    (X : Matrix (PReg n q p p' × α) (PReg n q p p' × α) ℂ) :
+    pullMap e (mixedCE h p p' β) (regionIndepCE e X) = regionIndepCE e X := by
+  rw [regionIndepCE, pullMap_apply, pullMap_apply, submatrix_submatrix_symm, mixedCE_indepCE]
+
+end MixedIndep
+
+/-! ## The forward and conjugate twirls as ordinary-sector region twirls -/
+
+section OrdinarySector
+
+variable (p p' : ℕ) (α : Type*) [Fintype α] [DecidableEq α]
+
+/-- `D(ρ‖F⁺_B ρ)` is the relative entropy to the region twirl of the sector `(p, 0)` in the basis relabelled by
+`fwdSplit` (conjugate copies in the reference). -/
+theorem Drel_latFwdCE_eq (B : Finset (Fin n)) {ρ : Matrix (PReg n q p p' × α) (PReg n q p p' × α) ℂ}
+    (hρ : ρ.PosDef) :
+    Rqc.Drel ρ (latFwdCE p p' α B ρ) =
+      Rqc.Drel (ρ.submatrix (fwdSplit p p' α).symm (fwdSplit p p' α).symm)
+        (regionCE p 0 ((Fin p' → StrongDesign.Reg n q) × α) B
+          (ρ.submatrix (fwdSplit p p' α).symm (fwdSplit p p' α).symm)) := by
+  have hρ' : (ρ.submatrix (fwdSplit p p' α).symm (fwdSplit p p' α).symm).PosDef :=
+    hρ.submatrix (fwdSplit p p' α).symm.injective
+  have hback : (latFwdCE p p' α B ρ).submatrix (fwdSplit p p' α).symm (fwdSplit p p' α).symm =
+      regionCE p 0 ((Fin p' → StrongDesign.Reg n q) × α) B
+        (ρ.submatrix (fwdSplit p p' α).symm (fwdSplit p p' α).symm) := by
+    rw [latFwdCE, pullMap_apply, submatrix_submatrix_symm]
+  have hfwd : latFwdCE p p' α B ρ =
+      (regionCE p 0 ((Fin p' → StrongDesign.Reg n q) × α) B
+        (ρ.submatrix (fwdSplit p p' α).symm (fwdSplit p p' α).symm)).submatrix (fwdSplit p p' α)
+          (fwdSplit p p' α) := rfl
+  refine le_antisymm ?_ ?_
+  · have h := Drel_submatrix_le (fwdSplit p p' α) hρ' ((isCondExp_regionCE _ _ _ B).posDef hρ')
+    rwa [submatrix_symm_submatrix, ← hfwd] at h
+  · rw [← hback]
+    exact Drel_submatrix_le (fwdSplit p p' α).symm hρ ((isCondExp_latFwdCE p p' α B).posDef hρ)
+
+/-- `D(ρ‖F⁻_B ρ)` is the relative entropy to the region twirl of the sector `(0, p')` in the basis relabelled by
+`conjSplit` (forward copies in the reference). -/
+theorem Drel_latConjCE_eq (B : Finset (Fin n)) {ρ : Matrix (PReg n q p p' × α) (PReg n q p p' × α) ℂ}
+    (hρ : ρ.PosDef) :
+    Rqc.Drel ρ (latConjCE p p' α B ρ) =
+      Rqc.Drel (ρ.submatrix (conjSplit p p' α).symm (conjSplit p p' α).symm)
+        (regionCE 0 p' ((Fin p → StrongDesign.Reg n q) × α) B
+          (ρ.submatrix (conjSplit p p' α).symm (conjSplit p p' α).symm)) := by
+  have hρ' : (ρ.submatrix (conjSplit p p' α).symm (conjSplit p p' α).symm).PosDef :=
+    hρ.submatrix (conjSplit p p' α).symm.injective
+  have hback : (latConjCE p p' α B ρ).submatrix (conjSplit p p' α).symm (conjSplit p p' α).symm =
+      regionCE 0 p' ((Fin p → StrongDesign.Reg n q) × α) B
+        (ρ.submatrix (conjSplit p p' α).symm (conjSplit p p' α).symm) := by
+    rw [latConjCE, pullMap_apply, submatrix_submatrix_symm]
+  have hconj : latConjCE p p' α B ρ =
+      (regionCE 0 p' ((Fin p → StrongDesign.Reg n q) × α) B
+        (ρ.submatrix (conjSplit p p' α).symm (conjSplit p p' α).symm)).submatrix (conjSplit p p' α)
+          (conjSplit p p' α) := rfl
+  refine le_antisymm ?_ ?_
+  · have h := Drel_submatrix_le (conjSplit p p' α) hρ' ((isCondExp_regionCE _ _ _ B).posDef hρ')
+    rwa [submatrix_symm_submatrix, ← hconj] at h
+  · rw [← hback]
+    exact Drel_submatrix_le (conjSplit p p' α).symm hρ ((isCondExp_latConjCE p p' α B).posDef hρ)
+
+end OrdinarySector
 
 end StrongKDesign
 

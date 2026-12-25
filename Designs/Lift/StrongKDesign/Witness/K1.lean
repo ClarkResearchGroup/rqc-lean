@@ -15,7 +15,6 @@ copies of `B`) and `Q_J = latQ J` the projector onto "no pair on `J`".
 * `commute_latQ_of_disjoint`: an operator on `B` commutes with `Q_J` for `J` disjoint from `B`.
 * `latQ_mul_regionCE_of_subset`: `Q_J` commutes with the range of `E_S` for `J ⊆ S`.
 * `pinch_latQ_regionCE`: for `J ⊆ S` the pinching by `Q_J` fixes the range of `E_S`.
-* `posSemidef_smul_latIndepCE_sub`: the index bound `X ⪯ q^{2(p+p')|L|} F_L X` for `X ⪰ 0`.
 
 The witness lemma K1 (`Drel_witness_le`) is in `Misc/Designs/StrongKDesign/Witness/K1.lean`.
 -/
@@ -87,27 +86,6 @@ theorem pinch_latQ_regionCE (hq : 1 ≤ q) {J S : Finset (Fin n)} (h : J ⊆ S)
   rw [pinch_apply, e1, e2, ← Matrix.mul_add, add_sub_cancel, Matrix.mul_one]
 
 end Subset
-
-/-! ## The index bound of the independent twirl -/
-
-section Index
-
-variable {p p' : ℕ} {α : Type*} [Fintype α] [DecidableEq α]
-
-/-- **Index bound of the independent twirl on the lattice**: `X ⪯ q^{2(p+p')|L|} F_L X` for `X ⪰ 0`. -/
-theorem posSemidef_smul_latIndepCE_sub (L : Finset (Fin n))
-    {X : Matrix (PReg n q p p' × α) (PReg n q p p' × α) ℂ} (hX : X.PosSemidef) :
-    ((((q ^ L.card : ℕ) : ℝ) ^ (2 * (p + p'))) • latIndepCE p p' α L X - X).PosSemidef := by
-  have hb : regionIndepCE (regionMixedEquiv (q := q) L p p' α) = latIndepCE p p' α L :=
-    indepBridge_regionMixedEquiv L p p' α
-  have h1 := (posSemidef_smul_indepCE_sub (d := q ^ L.card) (p := p) (p' := p')
-    (hX.submatrix (regionMixedEquiv (q := q) L p p' α).symm)).submatrix (regionMixedEquiv (q := q) L p p' α)
-  rw [← hb, regionIndepCE, pullMap_apply]
-  convert h1 using 1
-  ext z w
-  simp only [Matrix.submatrix_apply, Matrix.sub_apply, Matrix.smul_apply, Equiv.symm_apply_apply]
-
-end Index
 
 end StrongKDesign
 

@@ -1,7 +1,6 @@
 import StrongKDesign.Middle.ArbBase
 import StrongDesign.StrongAssembly
 import StrongKDesign.ArbProof
-import StrongKDesign.Brickwork.Middle.Reduction
 
 /-!
 # Reversed `g`-sweeps and the mirror half of `MiddleGSweep`
@@ -14,9 +13,10 @@ schedule.
 ## Main results
 
 * `isGSweep_reverse`: `IsGSweep g B → IsGSweep g B.reverse`;
-* `hasWindowsL_reverse`: windows of a reversed list;
-* `middleGSweep_of_entropy`: `MiddleGSweep` from the forward entropy bound `EntropyLe` for every schedule with
-  `N θ` windows that are `g`-sweeps.
+* `hasWindowsL_reverse`: windows of a reversed list.
+
+`MiddleGSweep` follows from the forward entropy bound by `middleGSweep_of_entropy`
+(`StrongKDesign/Brickwork/Middle/Reduction.lean`).
 -/
 
 noncomputable section
@@ -62,23 +62,5 @@ theorem isGSweep_reverse {B : List (Edge n)} (h : IsGSweep g B) : IsGSweep g B.r
 theorem hasWindowsL_reverse {l : List (Edge n)} {R : ℕ} {P : List (Edge n) → Prop}
     (hP : ∀ B, P B → P B.reverse) (h : HasWindowsL l R P) : HasWindowsL l.reverse R P :=
   Grid.HW_reverse hP R l h
-
-/-- **`MiddleGSweep` from the forward entropy bound.** Suppose that for `2 ≤ n`, `2 ≤ q`, `1 ≤ g`, `0 < θ ≤ 1/2`,
-every gate list `l` with `N θ` windows that are `g`-sweeps, every `W` with `m(ν_W) ≤ η θ` and every sector
-`p + p' ≤ k`, the channel "the gates of `W`, then `l`" satisfies `D(Φρ‖E Φρ) ≤ 2θ²`. Then
-`MiddleGSweep n q k g N η`. The mirror half is the forward bound for `rev W` and the reversed schedule. -/
-theorem middleGSweep_of_entropy (N : ℝ → ℕ) (η : ℝ → ℝ)
-    (h : 2 ≤ n → 2 ≤ q → 1 ≤ g → ∀ θ : ℝ, 0 < θ → θ ≤ 1 / 2 →
-      ∀ l : List (Edge n), HasWindowsL l (N θ) (IsGSweep g) →
-      ∀ (a : ℕ) (W : Fin a → Edge n), MErrLe (q := q) W (η θ) →
-      ∀ p p', p + p' ≤ k → EntropyLe n q p p' (List.ofFn W ++ l) θ) :
-    MiddleGSweep n q k g N η := by
-  intro hn hq hg θ hθ hθ2 a b W T hW hT
-  refine middle_of_Drel W T k hθ.le (fun p p' hpp => ?_) (fun p p' hpp => ?_)
-  · exact h hn hq hg θ hθ hθ2 _ hT a W hW p p' hpp
-  · have hW' : (List.ofFn W).reverse = List.ofFn (rev W) := (ofFn_comp_rev' W).symm
-    rw [hW']
-    exact h hn hq hg θ hθ hθ2 _ (hasWindowsL_reverse (fun B hB => isGSweep_reverse hB) hT) a (rev W)
-      (mErrLe_rev hW) p p' hpp
 
 end StrongKDesign

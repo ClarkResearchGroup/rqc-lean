@@ -1,6 +1,7 @@
 import StrongKDesign.Middle.RegionIndep
 import StrongKDesign.Middle.Lemma52Bridge
 import StrongKDesign.Middle.PairCentral
+import StrongKDesign.Criteria.PairConstants
 
 /-!
 # Tools for Eisert's Prop 5.4 with `Q`-supported inputs
@@ -17,14 +18,14 @@ proposition to `ρ_δ = (1 − δ) ρ₀ + δ 1/N` (`Rqc.mixId`), which is posit
 input, so the weight of `ρ_δ` is at most `(1 − δ) w₀ + δ ≤ w₀ + δ`, where `w₀ = (k²/2)(q^{-4ℓ} + etaMid)` is the bound
 of Lemma 5.2 for `ρ₀` and `δ` bounds the weight of the identity part. Since `2 etaMid ≤ eta2`, `w₀ + δ` still
 satisfies `96 k n log q (w₀ + δ) ≤ midTmin` for `δ ≤ k² etaMid / 2` (`weight_const_le_midTmin`). Finally
-`D(Φρ‖EΦρ) = S(EΦρ) − S(Φρ)` is continuous on states, so the bound passes to the limit `δ → 0⁺`. This file proves the
-three facts that the step uses.
+`D(Φρ‖EΦρ) = S(EΦρ) − S(Φρ)` is continuous on states (`continuousWithinAt_Drel_chanList`,
+`StrongKDesign/Middle/Reduction.lean`), so the bound passes to the limit `δ → 0⁺`. This file proves the two facts about
+the weights that the step uses.
 
 ## Main results
 
 * `two_mul_etaMid_le_eta2`: `2 etaMid ≤ eta2`;
-* `re_trace_one_sub_regionPairKerProj_mul_le`: `re tr((1 − Q_B) Y) ≤ re tr Y` for `Y ⪰ 0`;
-* `continuousWithinAt_Drel_chanList`: continuity of `ρ ↦ D(Φρ‖EΦρ)` on states.
+* `re_trace_one_sub_regionPairKerProj_mul_le`: `re tr((1 − Q_B) Y) ≤ re tr Y` for `Y ⪰ 0`.
 -/
 
 open Matrix Filter Topology
@@ -91,35 +92,6 @@ theorem re_trace_one_sub_regionPairKerProj_mul_le (e : PReg n q p p' × α ≃ M
   linarith
 
 end Weight
-
-/-! ## Continuity of the relative entropy to the global twirl -/
-
-section Cont
-
-variable {n q p p' : ℕ}
-
-/-- `ρ ↦ D(Φρ‖EΦρ)` is continuous on states (`D(Φρ‖EΦρ) = S(EΦρ) − S(Φρ)`), `Φ = chanList l`. -/
-theorem continuousWithinAt_Drel_chanList (l : List (Edge n)) (α : Type) [Fintype α] [DecidableEq α]
-    {ρ : Matrix (PReg n q p p' × α) (PReg n q p p' × α) ℂ} (hρ : ρ ∈ Rqc.stateSet (PReg n q p p' × α)) :
-    ContinuousWithinAt (fun σ => Rqc.Drel (chanList p p' α l σ) (haarCE p p' α (chanList p p' α l σ)))
-      (Rqc.stateSet (PReg n q p p' × α)) ρ := by
-  set Φ := chanList (q := q) p p' α l
-  set E := haarCE (n := n) (q := q) p p' α
-  have hE := isCondExp_haarCE (n := n) (q := q) p p' α
-  have hΦc : Continuous Φ := LinearMap.continuous_of_finiteDimensional Φ
-  have hEc : Continuous E := LinearMap.continuous_of_finiteDimensional E
-  have hΦs : Set.MapsTo Φ (Rqc.stateSet _) (Rqc.stateSet _) := fun σ hσ => mem_stateSet_chanList p p' α l hσ
-  have hEs : Set.MapsTo E (Rqc.stateSet _) (Rqc.stateSet _) := fun σ hσ =>
-    ⟨hE.posSemidef σ hσ.1, by rw [hE.trace]; exact hσ.2⟩
-  have hF : ContinuousOn (fun σ => Rqc.vnEntropy (E (Φ σ)) - Rqc.vnEntropy (Φ σ)) (Rqc.stateSet _) :=
-    (Rqc.continuousOn_vnEntropy_stateSet.comp (hEc.comp hΦc).continuousOn (hEs.comp hΦs)).sub
-      (Rqc.continuousOn_vnEntropy_stateSet.comp hΦc.continuousOn hΦs)
-  have heq : ∀ σ ∈ Rqc.stateSet (PReg n q p p' × α),
-      Rqc.Drel (Φ σ) (E (Φ σ)) = Rqc.vnEntropy (E (Φ σ)) - Rqc.vnEntropy (Φ σ) := fun σ hσ =>
-    hE.Drel_eq_vnEntropy_sub' (hΦs hσ).1 (hΦs hσ).2
-  exact (hF ρ hρ).congr heq (heq ρ hρ)
-
-end Cont
 
 end StrongKDesign
 

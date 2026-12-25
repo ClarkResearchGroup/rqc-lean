@@ -203,17 +203,6 @@ theorem matchAvg_reverse (F : List (Edge n) → ℝ) : matchAvg n T (fun l => F 
 
 /-! ## Laws of gate lists -/
 
-theorem lawAvg_comp_cast {L L' : ℕ} (h : L = L') (S : Fin L' → Edge n) :
-    lawAvg (q := q) (S ∘ Fin.cast h) = lawAvg S := by
-  subst h
-  rfl
-
-theorem lawAvg_get_ofFn {L : ℕ} (S : Fin L → Edge n) : lawAvg (q := q) (List.ofFn S).get = lawAvg S := by
-  have h : (List.ofFn S).get = S ∘ Fin.cast (List.length_ofFn) := by
-    funext i
-    exact List.get_ofFn _ _
-  rw [h, lawAvg_comp_cast]
-
 theorem lawInvAvg_get (l : List (Edge n)) : lawInvAvg (q := q) l.get = lawAvg l.reverse.get := by
   have h : List.ofFn (StrongDesign.rev l.get) = l.reverse := by
     show List.ofFn (fun i => l.get i.rev) = _

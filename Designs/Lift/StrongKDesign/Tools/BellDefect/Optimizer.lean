@@ -75,11 +75,6 @@ theorem bellPsi_apply (A : Finset (Fin n)) (Y : LatM) :
 
 theorem bellZ_eq_bellPsi (A : Finset (Fin n)) (ρ : LatM) : bellZ α A ρ = bellPsi α A ρ := rfl
 
-theorem bellU_pos (hq : 1 ≤ q) (A : Finset (Fin n)) : 0 < bellU q A := by
-  have : (0 : ℝ) < q := by exact_mod_cast hq
-  unfold bellU
-  positivity
-
 /-- `K_A ⪯ 1`. -/
 theorem posSemidef_one_sub_bellK (hq : 1 ≤ q) (A : Finset (Fin n)) : ((1 : LatM) - bellK α A).PosSemidef := by
   have hP : ((((r + 1) * (r' + 1) : ℕ) : ℂ)) ≠ 0 := by exact_mod_cast (show (r + 1) * (r' + 1) ≠ 0 by positivity)
@@ -423,15 +418,6 @@ theorem whell_bellOm_le (hq : 1 ≤ q) {R : ℝ} (hR : 0 ≤ R) (A : Finset (Fin
   linarith
 
 /-! ## Item 7: domination by the index constant -/
-
-/-- The index bound of `F_A` with the constant `c = (q^{|A|})^{2((r+1)+(r'+1))}`. -/
-theorem posSemidef_smul_latIndepCE_sub' (A : Finset (Fin n)) {Y : LatM} (hY : Y.PosSemidef) :
-    ((((q : ℝ) ^ A.card) ^ (2 * ((r + 1) + (r' + 1)))) • latIndepCE (r + 1) (r' + 1) α A Y - Y).PosSemidef := by
-  have h := posSemidef_smul_latIndepCE_sub (q := q) (p := r + 1) (p' := r' + 1) (α := α) A hY
-  have e : (((q ^ A.card : ℕ) : ℝ) ^ (2 * ((r + 1) + (r' + 1)))) = ((q : ℝ) ^ A.card) ^ (2 * ((r + 1) + (r' + 1))) := by
-    push_cast
-    ring
-  rwa [e] at h
 
 /-- **(7)** `Z ⪯ c F_A ρ`. -/
 theorem posSemidef_smul_sub_bellZ (hq : 1 ≤ q) (A : Finset (Fin n)) {ρ : LatM} (hρ : ρ.PosSemidef) :

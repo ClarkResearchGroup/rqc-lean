@@ -257,6 +257,7 @@ import Misc.Designs.StrongKDesign.BlockMiddle.GlueChain
 import Misc.Designs.StrongKDesign.BlockMiddle.Middle
 import Misc.Designs.StrongKDesign.BlockMiddle.MixedIndep
 import Misc.Designs.StrongKDesign.BlockMiddle.Sectors
+import Misc.Designs.StrongKDesign.BlockMiddle.TileTree
 import Misc.Designs.StrongKDesign.BlockMiddle.Tv
 import Misc.Designs.StrongKDesign.Brickwork.Middle.Cor45
 import Misc.Designs.StrongKDesign.Brickwork.Middle.OrdinaryLog

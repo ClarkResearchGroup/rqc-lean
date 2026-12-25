@@ -5,10 +5,10 @@ import StrongKDesign.Witness.Support
 import RqcLean.Channel.TwirlCommute
 
 /-!
-# The Bell-weighted defect `h_A` and its monotonicity under gates that do not cross `∂A`
+# The Bell-weighted defect `h_A`
 
 Sector `(r + 1, r' + 1)`, register `PReg n q (r + 1) (r' + 1) × α`, weight `W_A = K_A + R u_A · 1` (`bellW`,
-`StrongKDesign/Tools/BellDefect/Crossing.lean`), independent twirl `F_A = latIndepCE A`. For `R ≥ 0` and a
+`StrongKDesign/RandomEdge/Window/Bell.lean`), independent twirl `F_A = latIndepCE A`. For `R ≥ 0` and a
 positive definite `ρ` the **Bell-weighted defect** is
 
   `h_A(ρ) = inf { V_A(ρ, τ) : τ ≻ 0, F_A τ = τ }`,   `V_A(ρ, τ) = re tr(W_A (ρ log ρ − ρ log τ − ρ + τ))`
@@ -27,15 +27,12 @@ All for `0 ≤ R` and `ρ ≻ 0`.
 
 * (1) **`bellH_nonneg`** `0 ≤ h_A(ρ)`, **`bellH_le`** `h_A(ρ) ≤ V_A(ρ, τ)` for admissible `τ` (`1 ≤ q`);
 * (2) **`bellH_convex`**: `h_A(a ρ₁ + b ρ₂) ≤ a h_A(ρ₁) + b h_A(ρ₂)` (`1 ≤ q`);
-* (3) **`bellH_gateCE_le`**: `h_A(E_e ρ) ≤ h_A(ρ)` for a gate `e` with both endpoints in `A` or both outside
-  `A` (`2 ≤ q`);
-* (4) **`bellH_regionCE_le`**: `h_A(E_A ρ) ≤ h_A(ρ)` for the region twirl `E_A = regionCE A` (`1 ≤ q`);
-* (5) **`bellH_empty`**: `h_∅(ρ) = 0` (`1 ≤ q`).
+* (3) **`bellH_regionCE_le`**: `h_A(E_A ρ) ≤ h_A(ρ)` for the region twirl `E_A = regionCE A` (`1 ≤ q`);
+* (4) **`bellH_empty`**: `h_∅(ρ) = 0` (`1 ≤ q`).
 
 On the way: `bellH_groupTwirl_le` (a group twirl fixing `W_A` and preserving `Fix F_A` does not increase `h_A`),
-`latIndepCE_empty` (`F_∅ = id`), `regionCE_latIndepCE` (`Fix F_B ⊆ Fix E_B`), `gateCE_latIndepCE_comm` (`E_e` and
-`F_A` commute for `e` disjoint from `A`), `regionCE_bellK`, `regionCE_bellW` (`E_A W_A = W_A`),
-`posSemidef_bellW`.
+`regionCE_bellK`, `regionCE_bellW` (`E_A W_A = W_A`). The bound for a gate that does not cross the boundary of `A`,
+`bellH_gateCE_le`, is in `StrongKDesign/Tools/BellDefect/Crossing.lean`.
 -/
 
 open Matrix MeasureTheory
@@ -49,85 +46,6 @@ open StrongDesign Rqc.Weingarten
 open Rqc hiding Reg UG embedGate
 
 variable {n q : ℕ}
-
-/-! ## Structural facts about the twirls -/
-
-section Twirls
-
-variable (p p' : ℕ) (α : Type*) [Fintype α] [DecidableEq α]
-
-omit [Fintype α] [DecidableEq α] in
-/-- Every operator acts trivially on the empty region. -/
-theorem fixesOn_empty (Y : Matrix (PReg n q p p' × α) (PReg n q p p' × α) ℂ) :
-    FixesOn p p' α (∅ : Finset (Fin n)) Y where
-  supp _ _ _ := ⟨fun _ t ht => absurd ht (Finset.notMem_empty t), fun _ t ht => absurd ht (Finset.notMem_empty t)⟩
-  dep w z' w₁ z₁' _ _ hw hz := by
-    have e1 : w = w₁ := Prod.ext (Prod.ext (funext fun m => funext fun t => hw.1 m t (Finset.notMem_empty t))
-      (funext fun l => funext fun t => hw.2.1 l t (Finset.notMem_empty t))) hw.2.2
-    have e2 : z' = z₁' := Prod.ext (Prod.ext (funext fun m => funext fun t => hz.1 m t (Finset.notMem_empty t))
-      (funext fun l => funext fun t => hz.2.1 l t (Finset.notMem_empty t))) hz.2.2
-    rw [e1, e2]
-
-theorem latFwdCE_empty (X : Matrix (PReg n q p p' × α) (PReg n q p p' × α) ℂ) :
-    latFwdCE p p' α (∅ : Finset (Fin n)) X = X := by
-  rw [latFwdCE_eq_groupTwirl]
-  exact groupTwirl_of_inRepCommutant _ fun u =>
-    ((actsOn_latFwdRep p p' α ∅ u).commute (fixesOn_empty p p' α X)).eq
-
-theorem latConjCE_empty (X : Matrix (PReg n q p p' × α) (PReg n q p p' × α) ℂ) :
-    latConjCE p p' α (∅ : Finset (Fin n)) X = X := by
-  rw [latConjCE_eq_groupTwirl]
-  exact groupTwirl_of_inRepCommutant _ fun u =>
-    ((actsOn_latConjRep p p' α ∅ u).commute (fixesOn_empty p p' α X)).eq
-
-/-- **`F_∅ = id`.** -/
-theorem latIndepCE_empty (X : Matrix (PReg n q p p' × α) (PReg n q p p' × α) ℂ) :
-    latIndepCE p p' α (∅ : Finset (Fin n)) X = X := by
-  rw [latIndepCE_apply, latFwdCE_empty, latConjCE_empty]
-
-/-- **`Fix F_B ⊆ Fix E_B`**: the region twirl fixes the range of the independent twirl. -/
-theorem regionCE_latIndepCE (B : Finset (Fin n)) (X : Matrix (PReg n q p p' × α) (PReg n q p p' × α) ℂ) :
-    regionCE p p' α B (latIndepCE p p' α B X) = latIndepCE p p' α B X := by
-  have h2 : latIndepCE (q := q) p p' α B =
-      pullMap (regionMixedEquiv (q := q) B p p' α) (indepCE (q ^ B.card) p p' (RegionSpec q B p p' α)) :=
-    (indepBridge_regionMixedEquiv B p p' α).symm
-  rw [regionMixedBridge B p p' α, h2]
-  simp only [pullMap_apply, submatrix_submatrix_symm, mixedCE_indepCE]
-
-/-- The gate unitaries of `e` act on the two sites of `e`. -/
-theorem actsOn_gateRep (e : Edge n) (u : UG (Fin q × Fin q)) :
-    ActsOn p p' α {e.1.1, e.1.2}
-      (((parRepA p p' α).comp (gateRep e)) u : Matrix (PReg n q p p' × α) (PReg n q p p' × α) ℂ) := by
-  have h₁ : e.1.1 ∈ ({e.1.1, e.1.2} : Finset (Fin n)) := Finset.mem_insert_self _ _
-  have h₂ : e.1.2 ∈ ({e.1.1, e.1.2} : Finset (Fin n)) := Finset.mem_insert_of_mem (Finset.mem_singleton_self _)
-  have e' : (((parRepA p p' α).comp (gateRep e)) u : Matrix (PReg n q p p' × α) (PReg n q p p' × α) ℂ) =
-      ((parRepA p p' α).comp (regionRep {e.1.1, e.1.2}) (gateLocalU e h₁ h₂ u) :
-        Matrix (PReg n q p p' × α) (PReg n q p p' × α) ℂ) := by
-    simp only [ContinuousMonoidHom.comp_toFun, regionRep_gateLocalU]
-  rw [e']
-  exact actsOn_parRepA_regionRep p p' α _ _
-
-theorem gateCE_latFwdCE_comm (e : Edge n) {A : Finset (Fin n)} (hd : Disjoint ({e.1.1, e.1.2} : Finset (Fin n)) A)
-    (X : Matrix (PReg n q p p' × α) (PReg n q p p' × α) ℂ) :
-    gateCE p p' α e (latFwdCE p p' α A X) = latFwdCE p p' α A (gateCE p p' α e X) := by
-  rw [latFwdCE_eq_groupTwirl, gateCE]
-  exact groupTwirl_comm_of_commute _ _
-    (fun u v => ((actsOn_gateRep p p' α e u).commute_of_disjoint hd (actsOn_latFwdRep p p' α A v)).eq) X
-
-theorem gateCE_latConjCE_comm (e : Edge n) {A : Finset (Fin n)} (hd : Disjoint ({e.1.1, e.1.2} : Finset (Fin n)) A)
-    (X : Matrix (PReg n q p p' × α) (PReg n q p p' × α) ℂ) :
-    gateCE p p' α e (latConjCE p p' α A X) = latConjCE p p' α A (gateCE p p' α e X) := by
-  rw [latConjCE_eq_groupTwirl, gateCE]
-  exact groupTwirl_comm_of_commute _ _
-    (fun u v => ((actsOn_gateRep p p' α e u).commute_of_disjoint hd (actsOn_latConjRep p p' α A v)).eq) X
-
-/-- **`E_e` and `F_A` commute when `e` is disjoint from `A`.** -/
-theorem gateCE_latIndepCE_comm (e : Edge n) {A : Finset (Fin n)}
-    (hd : Disjoint ({e.1.1, e.1.2} : Finset (Fin n)) A) (X : Matrix (PReg n q p p' × α) (PReg n q p p' × α) ℂ) :
-    gateCE p p' α e (latIndepCE p p' α A X) = latIndepCE p p' α A (gateCE p p' α e X) := by
-  rw [latIndepCE_apply, latIndepCE_apply, gateCE_latConjCE_comm p p' α e hd, gateCE_latFwdCE_comm p p' α e hd]
-
-end Twirls
 
 /-! ## The region twirl fixes `W_A` -/
 
@@ -195,20 +113,6 @@ theorem commute_bellW_of_mem_bellAdm (hq : 1 ≤ q) (R : ℝ) {A : Finset (Fin n
     (hτ : τ ∈ bellAdm α A) : Commute (bellW α R A) τ :=
   commute_bellW_of_latIndepCE α hq R hτ.2
 
-theorem bellU_nonneg (A : Finset (Fin n)) : 0 ≤ bellU q A := by
-  unfold bellU
-  positivity
-
-/-- `W_A ⪰ 0` for `R ≥ 0`. -/
-theorem posSemidef_bellW (hq : 1 ≤ q) {R : ℝ} (hR : 0 ≤ R) (A : Finset (Fin n)) :
-    (bellW (q := q) (r := r) (r' := r') α R A).PosSemidef := by
-  have hc : (0 : ℂ) ≤ ((((r + 1) * (r' + 1) : ℕ) : ℂ))⁻¹ := by
-    rw [show ((((r + 1) * (r' + 1) : ℕ) : ℂ))⁻¹ = ((((((r + 1) * (r' + 1) : ℕ) : ℝ))⁻¹ : ℝ) : ℂ) by push_cast; rfl]
-    exact Complex.zero_le_real.2 (by positivity)
-  have hK : (bellK (q := q) (r := r) (r' := r') α A).PosSemidef :=
-    (posSemidef_sum _ fun i _ => posSemidef_sum _ fun j _ => posSemidef_latPair α hq A i j).smul hc
-  exact hK.add (PosSemidef.one.smul (Complex.zero_le_real.2 (mul_nonneg hR (bellU_nonneg A))))
-
 theorem bellV_nonneg (hq : 1 ≤ q) {R : ℝ} (hR : 0 ≤ R) {A : Finset (Fin n)} {ρ τ : LatM} (hρ : ρ.PosDef)
     (hτ : τ ∈ bellAdm α A) : 0 ≤ bellV α R A ρ τ :=
   wdiv_nonneg (posSemidef_bellW hq hR A) hρ hτ.1 (commute_bellW_of_mem_bellAdm hq R hτ)
@@ -272,34 +176,6 @@ theorem regionCE_of_mem_bellAdm {A : Finset (Fin n)} {τ : LatM} (hτ : τ ∈ b
     regionCE (r + 1) (r' + 1) α A τ = τ := by
   have h := regionCE_latIndepCE (q := q) (r + 1) (r' + 1) α A τ
   rwa [hτ.2] at h
-
-/-- **(3) A gate that does not cross `∂A` does not increase the defect**: if both endpoints of `e` lie in `A`, or
-both lie outside `A`, then `h_A(E_e ρ) ≤ h_A(ρ)`. -/
-theorem bellH_gateCE_le (hq : 2 ≤ q) {R : ℝ} (hR : 0 ≤ R) (e : Edge n) {A : Finset (Fin n)}
-    (he : (e.1.1 ∈ A ∧ e.1.2 ∈ A) ∨ (e.1.1 ∉ A ∧ e.1.2 ∉ A)) {ρ : LatM} (hρ : ρ.PosDef) :
-    bellH α R A (gateCE (r + 1) (r' + 1) α e ρ) ≤ bellH α R A ρ := by
-  have hq1 : 1 ≤ q := by omega
-  have hW : gateCE (q := q) (r + 1) (r' + 1) α e (bellW α R A) = bellW α R A := by
-    rcases he with ⟨h1, h2⟩ | ⟨h1, h2⟩
-    · exact gateCE_bellW_of_mem α hq e h1 h2 R
-    · exact gateCE_bellW_of_not_mem α hq1 e h1 h2 R
-  have hadm : ∀ τ : LatM, τ ∈ bellAdm α A →
-      latIndepCE (r + 1) (r' + 1) α A (gateCE (r + 1) (r' + 1) α e τ) = gateCE (r + 1) (r' + 1) α e τ := by
-    intro τ hτ
-    rcases he with ⟨h1, h2⟩ | ⟨h1, h2⟩
-    · have hfix : gateCE (r + 1) (r' + 1) α e τ = τ := by
-        rw [← regionCE_of_mem_bellAdm hτ]
-        exact gateCE_regionCE _ _ α e h1 h2 τ
-      rw [hfix, hτ.2]
-    · have hd : Disjoint ({e.1.1, e.1.2} : Finset (Fin n)) A := by
-        rw [Finset.disjoint_left]
-        intro t ht
-        simp only [Finset.mem_insert, Finset.mem_singleton] at ht
-        rcases ht with rfl | rfl
-        · exact h1
-        · exact h2
-      rw [← gateCE_latIndepCE_comm _ _ α e hd, hτ.2]
-  exact bellH_groupTwirl_le _ _ hq1 hR hW hadm hρ
 
 /-- **(4) The region twirl of `A` does not increase the defect**: `h_A(E_A ρ) ≤ h_A(ρ)`. -/
 theorem bellH_regionCE_le (hq : 1 ≤ q) {R : ℝ} (hR : 0 ≤ R) (A : Finset (Fin n)) {ρ : LatM} (hρ : ρ.PosDef) :

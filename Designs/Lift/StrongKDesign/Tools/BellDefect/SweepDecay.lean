@@ -1,6 +1,7 @@
 import StrongKDesign.Tools.BellDefect.SweepStep
 import StrongKDesign.Tools.BellDefect.SweepWindow
 import StrongKDesign.Tools.SetChain.SweepClose
+import StrongKDesign.KCopies.Step7CloseRecursion.EdgeTerms
 
 /-!
 # Decay of the `Q`-sector entropy along consecutive graph sweeps
@@ -13,7 +14,8 @@ with no gates between them to a positive definite state `ρ₀`. This file combi
 
 ## Main definitions
 
-* `winState`: the state after `t` windows; `gst`: the state before gate `i` of window `t`;
+* `gst`: the state before gate `i` of window `t` (`winState`, the state after `t` windows, is in
+  `StrongKDesign/KCopies/Step1EntropyGrows/GateSequence.lean`);
 * `swA`, `swA1`, `swA2`: the constants of the closing recursion.
 
 ## Main results
@@ -114,12 +116,6 @@ theorem site_load_le {G : SimpleGraph (Fin n)} [DecidableRel G.Adj] {B : List (E
 section States
 
 variable {q : ℕ} (p p' : ℕ) (α : Type*) [Fintype α] [DecidableEq α]
-
-/-- The state after `t` windows. -/
-def winState (Bs : ℕ → List (Edge n)) (ρ₀ : Matrix (PReg n q p p' × α) (PReg n q p p' × α) ℂ) :
-    ℕ → Matrix (PReg n q p p' × α) (PReg n q p p' × α) ℂ
-  | 0 => ρ₀
-  | t + 1 => chanList p p' α (Bs t) (winState Bs ρ₀ t)
 
 /-- The state before gate `i` of window `t`. -/
 def gst (Bs : ℕ → List (Edge n)) (ρ₀ : Matrix (PReg n q p p' × α) (PReg n q p p' × α) ℂ) (t i : ℕ) :

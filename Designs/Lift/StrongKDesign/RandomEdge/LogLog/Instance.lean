@@ -4,6 +4,7 @@ import StrongKDesign.RandomEdge.MatchedLog.Growth
 import StrongKDesign.Tools.BellDefect.SingleArith
 import StrongKDesign.Tools.BellDefect.SingleStatic
 import StrongKDesign.Middle.PathGapValue
+import StrongKDesign.RandomEdges.Step7SetProcess.OneGate
 
 /-!
 # The numerical input of the scale engine in sectors with both families of copies

@@ -1,4 +1,8 @@
 import StrongKDesign.RelDesign.SiteTwirls
+import StrongKDesign.BlockMiddle.LocalTv
+import StrongKDesign.Middle.PathGapValue
+import StrongKDesign.RelDesign.LargePair
+import StrongKDesign.RelDesign.PathPair
 
 /-!
 # Relative-error `k`-designs: the merge recursion
@@ -12,6 +16,8 @@ at least the weight `mergeP`.
 * `hsN_merge_le`: the inequality `‖E G Z‖² ≤ c ‖F Z‖² + (1 - c) ‖Q Z‖²` for four conditional expectations, where `c` is
   a lower bound for the gap of `G` on matrices that `E` fixes and `F` maps to zero.
 * `mergeRec_procK`: the recursion for `procK`.
+* `pairGapAt_zero`, `pairGapAt_mono`, `pairGapAt_mergeP`: the gap hypothesis for the weight `0`, for a smaller weight,
+  and for the weight `mergeP`.
 
 Proof idea. In the application `E` is the twirl of the partition, `G` the twirl of the last gate, `F` the twirl of the
 partition with the two blocks merged and `Q` that of the partition with both ends of the gate split off. The parts
@@ -134,6 +140,38 @@ theorem mergeRec_procK {n q : ℕ} (t : ℕ) (α : Type*) [Fintype α] [Decidabl
           | cons S L ih => intro X; exact ih (regionCE t 0 α S X)
         exact this R V
       rw [← hFV, hcomm, hR]
+
+/-! ## The gaps of a merge -/
+
+section Weights
+
+/-- A gap bound implies every smaller gap bound. -/
+theorem pairGapAt_mono {n q t : ℕ} (α : Type*) [Fintype α] [DecidableEq α] {A B : Finset (Fin n)} {e : Edge n}
+    {c c' : ℝ} (h : c' ≤ c) (hg : PairGapAt t α q A B e c) : PairGapAt t α q A B e c' := fun V h₁ h₂ h₃ =>
+  (hg V h₁ h₂ h₃).trans (mul_le_mul_of_nonneg_right (by linarith) (hsN_nonneg V))
+
+/-- Without copies (`t = 0`) every gap bound holds, because the only matrix that a twirl maps to zero is zero. -/
+theorem pairGapAt_zero {n q : ℕ} (α : Type*) [Fintype α] [DecidableEq α] {A B : Finset (Fin n)} {e : Edge n}
+    {c : ℝ} : PairGapAt 0 α q A B e c := by
+  intro V _ _ h
+  rw [regionCE_zero] at h
+  simp [h, hsN]
+
+/-- For `t ≤ k` a gate that joins two disjoint blocks has gap `59/100` if one of them has at least `100 k! + 3` sites,
+and gap `18/100` otherwise, because the path gap `(q − 1)² / (q² + 1)` is at least `1/5`. -/
+theorem pairGapAt_mergeP {n q k t : ℕ} (α : Type*) [Fintype α] [DecidableEq α] (hq : 2 ≤ q) (ht : t ≤ k)
+    {A B : Finset (Fin n)} {e : Edge n} (hAB : Disjoint A B) (h₁ : e.1.1 ∈ A) (h₂ : e.1.2 ∈ B) :
+    PairGapAt t α q A B e (mergeP (18 / 100) (100 * k.factorial + 3) A.card B.card) := by
+  unfold mergeP
+  split_ifs with hb
+  · exact pairGapAt_of_large t _ hq ht hAB h₁ h₂ hb
+  · rcases Nat.eq_zero_or_pos t with rfl | ht0
+    · exact pairGapAt_zero _
+    · have h5 : (18 / 100 : ℝ) ≤ 1 / 5 := by norm_num
+      exact pairGapAt_mono _ (h5.trans (one_fifth_le_pathGapGe_value hq))
+        (pairGapAt_of_pathGapGe _ (pathGapGe_value hq k) ht0 ht hAB h₁ h₂)
+
+end Weights
 
 end StrongKDesign
 

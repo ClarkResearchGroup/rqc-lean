@@ -4,6 +4,7 @@ import StrongKDesign.Middle.PairCentral
 import Misc.Designs.StrongKDesign.BlockMiddle.GlueChain
 import Misc.Designs.StrongKDesign.BlockMiddle.MixedIndep
 import Misc.Designs.StrongKDesign.BlockMiddle.Tv
+import StrongKDesign.BlockMiddle.LocalTv
 
 /-!
 # The sectors of a block middle in total variation

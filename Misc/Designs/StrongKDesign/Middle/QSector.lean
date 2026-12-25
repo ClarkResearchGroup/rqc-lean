@@ -6,6 +6,7 @@ import Misc.Designs.StrongKDesign.Brickwork.Middle.Snake
 import Misc.Designs.StrongKDesign.Middle.PathBlock
 import Misc.Designs.StrongKDesign.MiddleConst
 import Misc.Designs.StrongKDesign.MiddleConstStatement
+import StrongKDesign.Middle.RegionIndep
 
 /-!
 # Eisert's Proposition 5.4: convergence of a mixed sector with small pairing weight: superseded part

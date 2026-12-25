@@ -4,6 +4,7 @@ import StrongKDesign.Middle.QSector
 import StrongKDesign.Middle.SectorInduction
 import Misc.Designs.StrongKDesign.Brickwork.Middle.Cor45
 import Misc.Designs.StrongKDesign.Brickwork.Middle.Snake
+import StrongKDesign.Criteria.PairConstants
 
 /-!
 # Eisert's Lemma 5.2: pairing weights after a two-design prefix: superseded part

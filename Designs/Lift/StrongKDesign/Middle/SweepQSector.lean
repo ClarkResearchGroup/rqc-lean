@@ -10,17 +10,18 @@ import StrongKDesign.Tools.BellDefect.SweepConst
 # Tools for the `Q` sectors along consecutive windows
 
 The decay of the `Q` sectors along consecutive sweeps of a connected graph is proved in
-`StrongKDesign/SweepSharp/QDecay.lean`. This file has the index bound that starts the decay, the cap on the Bell
+`StrongKDesign/SweepSharp/QDecay.lean`. This file has the cap on the Bell
 weights that comes from the seed (after a seed of small `(1,1)` error and any later gates, a pair of a `Q`-supported
-state has weight at most `q^{−2|S|} + η` on a set `S`), and the state after consecutive windows as the state after one
-gate list.
+state has weight at most `q^{−2|S|} + η` on a set `S`).
 
 ## Main results
 
-* `Drel_latIndepCE_le_index`: `D(ρ‖F_A ρ) ≤ 2 (p + p') |A| log q`;
 * **`bellK_cap_of_seed`**: the cap on the Bell weights on sets of at most `L` sites after a seed of `(1,1)` error
-  `q^{−2L}`;
-* `winList`, `winState_eq_chanList`, `sweepState_gateSeq_take`: consecutive windows as one gate list.
+  `q^{−2L}`.
+
+The index bound that starts the decay, `Drel_latIndepCE_le_index`, is in
+`StrongKDesign/KCopies/Averages/IndependentRules.lean`, and the state after consecutive windows as the state after one
+gate list in `StrongKDesign/KCopies/Step1EntropyGrows/GateSequence.lean`.
 -/
 
 open Matrix
@@ -33,23 +34,6 @@ namespace StrongKDesign
 open StrongDesign Rqc
 
 variable {n q k g : ℕ} {Δ θ : ℝ}
-
-/-! ## The index bound of the independent twirl -/
-
-/-- **Index bound of the independent twirl**: `D(ρ‖F_A ρ) ≤ 2 (p + p') |A| log q`. -/
-theorem Drel_latIndepCE_le_index (hq : 1 ≤ q) {p p' : ℕ} {α : Type*} [Fintype α] [DecidableEq α]
-    (A : Finset (Fin n)) {ρ : Matrix (PReg n q p p' × α) (PReg n q p p' × α) ℂ} (hρ : ρ.PosDef)
-    (htr : ρ.trace.re = 1) :
-    Rqc.Drel ρ (latIndepCE p p' α A ρ) ≤ 2 * ((p + p' : ℕ) : ℝ) * (A.card : ℝ) * Real.log q := by
-  have hq0 : (0 : ℝ) < q := by exact_mod_cast hq
-  have h := posSemidef_smul_latIndepCE_sub (q := q) (p := p) (p' := p') (α := α) A hρ.posSemidef
-  have hc : (0 : ℝ) < ((q ^ A.card : ℕ) : ℝ) ^ (2 * (p + p')) := by positivity
-  refine (Rqc.Drel_le_log_of_posSemidef hρ.posSemidef htr
-    ((isCondExp_latIndepCE (q := q) p p' α A).posDef hρ) hc h).trans (le_of_eq ?_)
-  push_cast
-  rw [Real.log_pow, Real.log_pow]
-  push_cast
-  ring
 
 /-! ## The seed -/
 
@@ -90,31 +74,6 @@ theorem bellK_cap_of_seed (hq : 2 ≤ q) (hn : 1 ≤ n) {r r' : ℕ} {α : Type}
   have h5 : (1 - δ) * (bellU q S + 1 / (q : ℝ) ^ (2 * L)) ≤ bellU q S + 1 / (q : ℝ) ^ (2 * L) :=
     mul_le_of_le_one_left (by positivity) (by linarith)
   linarith
-
-/-- The windows of a gapless sequence as one gate list. -/
-def winList (Bs : ℕ → List (Edge n)) : ℕ → List (Edge n)
-  | 0 => []
-  | t + 1 => winList Bs t ++ Bs t
-
-theorem winState_eq_chanList {p p' : ℕ} {α : Type*} [Fintype α] [DecidableEq α] (Bs : ℕ → List (Edge n))
-    (ρ : Matrix (PReg n q p p' × α) (PReg n q p p' × α) ℂ) (t : ℕ) :
-    winState p p' α Bs ρ t = chanList p p' α (winList Bs t) ρ := by
-  induction t with
-  | zero => rfl
-  | succ t ih => rw [winList, chanList_append, ← ih]; rfl
-
-/-- The state before gate `i` of the list `B` is the state after the first `i` gates. -/
-theorem sweepState_gateSeq_take {p p' : ℕ} {α : Type*} [Fintype α] [DecidableEq α] (B : List (Edge n))
-    (ρ : Matrix (PReg n q p p' × α) (PReg n q p p' × α) ℂ) {i : ℕ} (hi : i ≤ B.length) :
-    sweepState (gateSeq p p' α B) ρ i = chanList p p' α (B.take i) ρ := by
-  induction i with
-  | zero => rfl
-  | succ i ih =>
-    have h : i < B.length := hi
-    rw [List.take_succ_eq_append_getElem h, chanList_append, ← ih h.le]
-    show gateSeq p p' α B i _ = _
-    rw [gateSeq_of_lt p p' α h]
-    rfl
 
 end StrongKDesign
 

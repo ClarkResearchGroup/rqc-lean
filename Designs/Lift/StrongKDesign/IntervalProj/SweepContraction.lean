@@ -5,9 +5,10 @@ import StrongKDesign.Brickwork.Rows.Brick
 /-!
 # The sum bound and the contraction of one sweep
 
-`G` is a connected graph on `n ≥ 2` sites with maximum degree at most `D`, and `B` is a list of gates that fires every edge
-of `G` exactly once and no other gate (`FiresOnce G B`); layers are not needed here. `γ` is a lower bound for the path gap
-of the orders `r ≤ k` (`PathGapGe q k γ`). `(p, p')` is a sector with `1 ≤ p + p' ≤ k` and `α` a reference system.
+`G` is a connected graph on `n ≥ 2` sites with maximum degree at most `D`, and `B` is a list of gates that fires every
+edge of `G` exactly once and no other gate (`FiresOnce G B`); layers are not needed here. `γ` is a lower bound for the
+path gap of the orders `r ≤ k` (`PathGapGe q k γ`). `(p, p')` is a sector with `1 ≤ p + p' ≤ k` and `α` a reference
+system.
 
 ## Main results (whole system)
 
@@ -18,9 +19,10 @@ of the orders `r ≤ k` (`PathGapGe q k γ`). `(p, p')` is a sector with `1 ≤ 
 ## Region versions
 
 * `mapE f e`: the image of a gate under an embedding `f : Fin n ↪ Fin N` of the sites.
-* `sum_gate_ge_region`, `sweep_contraction_region`: the same for the images of the gates on `N` sites, with the twirl of the
-  image region `regionCE (univ.map f)` in place of the global twirl.
-* `SiteLe D l`: every site lies on at most `D` gates of the list `l`; `SiteLe.touch`, `SiteLe.sublist`.
+* `sum_gate_ge_region`, `sweep_contraction_region`: the same for the images of the gates on `N` sites, with the twirl
+  of the image region `regionCE (univ.map f)` in place of the global twirl.
+
+The degree bound `SiteLe` for lists of gates is in `StrongKDesign/Brickwork/Rows/Brick.lean`.
 -/
 
 open Matrix
@@ -37,23 +39,6 @@ open StrongDesign
 variable {n N q : ℕ}
 
 /-! ## Lists of gates of bounded degree -/
-
-/-- Every site lies on at most `D` gates of the list. -/
-def SiteLe (D : ℕ) (l : List (Edge n)) : Prop := ∀ y, l.countP (OnSite y) ≤ D
-
-theorem SiteLe.sublist {D : ℕ} {l l' : List (Edge n)} (h : SiteLe D l) (hs : l'.Sublist l) : SiteLe D l' :=
-  fun y => (hs.countP_le).trans (h y)
-
-theorem SiteLe.reverse {D : ℕ} {l : List (Edge n)} (h : SiteLe D l) : SiteLe D l.reverse :=
-  fun y => by rw [List.countP_reverse]; exact h y
-
-/-- A gate shares a site with at most `2 D` later and at most `2 D` earlier gates. -/
-theorem SiteLe.touch {D : ℕ} {l : List (Edge n)} (h : SiteLe D l) (i : Fin l.length) :
-    (Finset.univ.filter fun j : Fin l.length => i < j ∧ Touches (l.get i) (l.get j)).card ≤ 2 * D ∧
-      (Finset.univ.filter fun j : Fin l.length => j < i ∧ Touches (l.get i) (l.get j)).card ≤ 2 * D := by
-  have h1 := card_filter_touches_le h i (fun j => i < j) (fun j h => (ne_of_lt h).symm)
-  have h2 := card_filter_touches_le h i (fun j => j < i) (fun j h => ne_of_lt h)
-  omega
 
 /-- The list fires every edge of `G` exactly once and no other gate. -/
 def FiresOnce (G : SimpleGraph (Fin n)) (B : List (Edge n)) : Prop :=

@@ -1,8 +1,9 @@
 import StrongKDesign.BlockMiddle.Tv
 import StrongKDesign.Middle.IndepGlue
+import StrongKDesign.BlockMiddle.Parallel
 
 /-!
-# Glue families of region maps; twirls on disjoint regions commute
+# Glue families of region maps
 
 A family `F` of region maps is a glue family (`GlueFamily ℓ c F`) if every `F S` is completely positive, `F S` and
 `F T` commute for disjoint `S`, `T`, and `F S ∘ F T ≤_CP c · F (S ∪ T)` whenever `S` and `T` share at least `ℓ` sites.
@@ -13,16 +14,17 @@ in `StrongKDesign/RelDesign/Index.lean`. The chain that glues all blocks of a ti
 ## Main definitions
 
 * `glueC q k ℓ = exp(4 k² / q^ℓ)`, the gluing constant of one overlap of size `≥ ℓ`.
+* `ceComp F L`: the composition of the maps `F i` along the list `L`, head first.
 * `GlueFamily ℓ c F`: the three properties above.
 
 ## Main results
 
-* `embedRegion_comm_of_disjoint`, **`regionCE_comm_of_disjoint`**: unitaries on disjoint regions commute, and so do
-  the twirls;
 * `ceComp_perm`: the composition along a permutation of pairwise commuting maps is the same;
 * `regionCE_glue_cpLe'`: `E_S ∘ E_T ≤_CP exp(4 (p + p')² / q^{|S ∩ T|}) E_{S ∪ T}` in an ordinary sector;
 * **`glueFamily_regionCE`**: the region twirls of an ordinary sector are a glue family with constant `glueC q k ℓ`;
 * `isCP_ceComp`: a composition of completely positive maps is completely positive.
+
+The twirls of disjoint regions commute by `regionCE_comm_of_disjoint` (`StrongKDesign/BlockMiddle/Parallel.lean`).
 -/
 
 open Matrix
@@ -36,82 +38,33 @@ open StrongDesign
 
 variable {n q : ℕ}
 
+/-! ## Composition of maps along a list -/
+
+section List
+
+variable {ι : Type*} [Fintype ι] [DecidableEq ι]
+
+/-- The composition of the maps `F i` along `L`, head first. -/
+def ceComp {κ : Type*} (F : κ → (Matrix ι ι ℂ →ₗ[ℂ] Matrix ι ι ℂ)) :
+    List κ → (Matrix ι ι ℂ →ₗ[ℂ] Matrix ι ι ℂ)
+  | [] => LinearMap.id
+  | i :: L => ceComp F L ∘ₗ F i
+
+variable {κ : Type*} (F : κ → (Matrix ι ι ℂ →ₗ[ℂ] Matrix ι ι ℂ))
+
+omit [Fintype ι] [DecidableEq ι] in
+@[simp] theorem ceComp_nil : ceComp F [] = LinearMap.id := rfl
+
+omit [Fintype ι] [DecidableEq ι] in
+@[simp] theorem ceComp_cons (i : κ) (L : List κ) : ceComp F (i :: L) = ceComp F L ∘ₗ F i := rfl
+
+end List
+
 namespace TileTree
 
 variable (C : TileTree n)
 
 end TileTree
-
-/-! ## Twirls on disjoint regions commute -/
-
-section Disjoint
-
-theorem embedRegion_mul_apply_of_disjoint {S T : Finset (Fin n)} (hST : Disjoint S T)
-    (u : Matrix (↥S → Fin q) (↥S → Fin q) ℂ) (v : Matrix (↥T → Fin q) (↥T → Fin q) ℂ) (x y : Reg n q) :
-    (embedRegion S u * embedRegion T v) x y = if AgreeOff (S ∪ T) x y then
-      u (restrictB S x) (restrictB S y) * v (restrictB T x) (restrictB T y) else 0 := by
-  set z₀ := extendB S x (restrictB S y) with hz₀
-  have hz₀S : ∀ k, k ∈ S → z₀ k = y k := fun k hk => by simp [hz₀, extendB, hk, restrictB]
-  have hz₀S' : ∀ k, k ∉ S → z₀ k = x k := fun k hk => by simp [hz₀, extendB, hk]
-  rw [Matrix.mul_apply, Finset.sum_eq_single z₀]
-  · simp only [embedRegion, Matrix.of_apply]
-    have hA : AgreeOff S x z₀ := agreeOff_extendB S x _
-    have hB : AgreeOff T z₀ y ↔ AgreeOff (S ∪ T) x y := by
-      constructor
-      · intro h k hk
-        rw [Finset.mem_union, not_or] at hk
-        rw [← hz₀S' k hk.1]
-        exact h k hk.2
-      · intro h k hk
-        by_cases hkS : k ∈ S
-        · exact hz₀S k hkS
-        · rw [hz₀S' k hkS]
-          exact h k (by rw [Finset.mem_union, not_or]; exact ⟨hkS, hk⟩)
-    have hrS : restrictB S z₀ = restrictB S y := restrictB_extendB S x _
-    have hrT : restrictB T z₀ = restrictB T x := funext fun k =>
-      hz₀S' k (Finset.disjoint_right.1 hST k.2)
-    rw [ite_eq_left hA, hrS, hrT]
-    by_cases h : AgreeOff (S ∪ T) x y
-    · rw [ite_eq_left (hB.2 h), ite_eq_left h]
-    · rw [ite_eq_right (fun h' => h (hB.1 h')), ite_eq_right h, mul_zero]
-  · intro z _ hz
-    simp only [embedRegion, Matrix.of_apply]
-    by_cases h1 : AgreeOff S x z
-    · by_cases h2 : AgreeOff T z y
-      · exfalso
-        refine hz (funext fun k => ?_)
-        by_cases hk : k ∈ S
-        · rw [hz₀S k hk]; exact h2 k (Finset.disjoint_left.1 hST hk)
-        · rw [hz₀S' k hk]; exact (h1 k hk).symm
-      · rw [ite_eq_right h2, mul_zero]
-    · rw [ite_eq_right h1, zero_mul]
-  · intro h; exact absurd (Finset.mem_univ _) h
-
-/-- Unitaries on disjoint regions commute. -/
-theorem embedRegion_comm_of_disjoint {S T : Finset (Fin n)} (hST : Disjoint S T)
-    (u : Matrix (↥S → Fin q) (↥S → Fin q) ℂ) (v : Matrix (↥T → Fin q) (↥T → Fin q) ℂ) :
-    embedRegion S u * embedRegion T v = embedRegion T v * embedRegion S u := by
-  ext x y
-  rw [embedRegion_mul_apply_of_disjoint hST, embedRegion_mul_apply_of_disjoint hST.symm, Finset.union_comm,
-    mul_comm]
-
-variable (p p' : ℕ) (α : Type*) [Fintype α] [DecidableEq α]
-
-theorem coe_parRepA_comp_regionRep (S : Finset (Fin n)) (u : UG (↥S → Fin q)) :
-    ((parRepA (n := n) p p' α).comp (regionRep S) u : Matrix (PReg n q p p' × α) (PReg n q p p' × α) ℂ) =
-      parRep p p' (embedRegion S (u : Matrix (↥S → Fin q) (↥S → Fin q) ℂ)) ⊗ₖ (1 : Matrix α α ℂ) :=
-  rfl
-
-/-- **Twirls on disjoint regions commute.** -/
-theorem regionCE_comm_of_disjoint {S T : Finset (Fin n)} (hST : Disjoint S T) :
-    regionCE (q := q) p p' α S ∘ₗ regionCE p p' α T = regionCE p p' α T ∘ₗ regionCE p p' α S := by
-  refine LinearMap.ext fun X => ?_
-  rw [LinearMap.comp_apply, LinearMap.comp_apply, regionCE, regionCE]
-  refine Rqc.groupTwirl_comm_of_commute _ _ (fun u v => ?_) X
-  rw [coe_parRepA_comp_regionRep, coe_parRepA_comp_regionRep, ← parRep_kron_one_mul, ← parRep_kron_one_mul,
-    embedRegion_comm_of_disjoint hST]
-
-end Disjoint
 
 /-! ## Compositions along permutations -/
 

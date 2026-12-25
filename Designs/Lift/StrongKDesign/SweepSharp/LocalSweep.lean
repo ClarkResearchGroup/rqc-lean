@@ -109,13 +109,6 @@ theorem sum_blocks_Drel_regionCE_le (hq : 1 ≤ q) (hγ : 0 < γ) (hgap : PathGa
   refine mul_le_mul_of_nonneg_left ((sum_sum_le_of_overlap s Γ G.edgeFinset hsub hov hnn).trans ?_) hK
   exact mul_le_mul_of_nonneg_left hprod (Nat.cast_nonneg _)
 
-/-- `D(ρ‖F_U ρ) = D(ρ‖E_U ρ) + D(E_U ρ‖F_U ρ)`. -/
-theorem Drel_latIndepCE_eq_add (U : Finset (Fin n)) (ρ : LatM) :
-    Rqc.Drel ρ (latIndepCE p p' α U ρ) = Rqc.Drel ρ (regionCE p p' α U ρ) +
-      Rqc.Drel (regionCE p p' α U ρ) (latIndepCE p p' α U ρ) := by
-  have h := (isCondExp_regionCE (q := q) p p' α U).Drel_chain' ρ (latIndepCE p p' α U ρ)
-  rwa [regionCE_latIndepCE] at h
-
 end Blocks
 
 end StrongKDesign

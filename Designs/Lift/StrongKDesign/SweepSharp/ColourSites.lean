@@ -7,13 +7,14 @@ import RqcLean.Matrix.ProjectionAtoms
 
 The pair projectors `Ω_{ij,x}` (`latPair α {x} i j`) of one site act on the two coordinates `(forward i, x)` and
 `(conjugate j, x)`. Two of them commute as soon as their coordinate pairs are disjoint (`latPair_single_comm`), and
-`Ω_{ij,A} = ∏_{x ∈ A} Ω_{ij,x}`. `pairLift α i j` is the embedding of the operators of the copies `i, j`.
+`Ω_{ij,A} = ∏_{x ∈ A} Ω_{ij,x}`.
 
 ## Main results
 
-* `latPair_single_mul_apply`, **`latPair_single_comm`**;
-* `pairLift`, `latPair_eq_pairLift`, `pairLift_injective`;
-* `trace_regionEpr`, `trace_regionEpr_mul_eprOp`, `latPair_univ`.
+* `latPair_single_mul_apply`, **`latPair_single_comm`**.
+
+The embedding `pairLift` of the operators of two copies and the traces of the pair projectors are in
+`StrongKDesign/KCopies/Pairs/PairOperators.lean`.
 -/
 
 open Matrix
@@ -27,90 +28,6 @@ open StrongDesign
 open Rqc hiding Reg UG embedGate
 
 variable {n q r r' : ℕ}
-
-/-! ## The embedding of the copies `i`, `j` -/
-
-section Lift
-
-variable (α : Type) [Fintype α] [DecidableEq α]
-
-/-- An operator on the forward copy `i` and the conjugate copy `j`, with the identity on everything else. -/
-def pairLift (i : Fin (r + 1)) (j : Fin (r' + 1)) (M : Matrix (Reg n q × Reg n q) (Reg n q × Reg n q) ℂ) :
-    Matrix (PReg n q (r + 1) (r' + 1) × α) (PReg n q (r + 1) (r' + 1) × α) ℂ :=
-  (M ⊗ₖ (1 : Matrix (PReg n q r r' × α) (PReg n q r r' × α) ℂ)).submatrix (pairSplit α i j) (pairSplit α i j)
-
-variable (i : Fin (r + 1)) (j : Fin (r' + 1))
-
-omit [Fintype α] in
-theorem latPair_eq_pairLift (B : Finset (Fin n)) :
-    latPair (q := q) α B i j = pairLift α i j (regionEpr B) := rfl
-
-omit [Fintype α] in
-theorem globalPair_eq_pairLift :
-    globalPair (n := n) (q := q) α i j =
-      pairLift α i j ((Fintype.card (Reg n q) : ℂ)⁻¹ • Rqc.eprOp (Reg n q)) := rfl
-
-theorem pairLift_mul (M N : Matrix (Reg n q × Reg n q) (Reg n q × Reg n q) ℂ) :
-    pairLift α i j (M * N) = pairLift α i j M * pairLift α i j N := by
-  unfold pairLift
-  rw [submatrix_mul_equiv, ← mul_kronecker_mul, Matrix.one_mul]
-
-omit [Fintype α] in
-theorem pairLift_one : pairLift α i j (1 : Matrix (Reg n q × Reg n q) (Reg n q × Reg n q) ℂ) = 1 := by
-  classical
-  unfold pairLift
-  rw [one_kronecker_one]
-  convert submatrix_one_equiv (α := ℂ) (pairSplit (n := n) (q := q) (r := r) (r' := r') α i j)
-
-omit [Fintype α] in
-theorem pairLift_add (M N : Matrix (Reg n q × Reg n q) (Reg n q × Reg n q) ℂ) :
-    pairLift α i j (M + N) = pairLift α i j M + pairLift α i j N := by
-  unfold pairLift
-  rw [add_kronecker, submatrix_add]
-  rfl
-
-omit [Fintype α] in
-theorem pairLift_sub (M N : Matrix (Reg n q × Reg n q) (Reg n q × Reg n q) ℂ) :
-    pairLift α i j (M - N) = pairLift α i j M - pairLift α i j N := by
-  rw [eq_sub_iff_add_eq, ← pairLift_add, sub_add_cancel]
-
-omit [Fintype α] in
-theorem pairLift_zero : pairLift α i j (0 : Matrix (Reg n q × Reg n q) (Reg n q × Reg n q) ℂ) = 0 := by
-  unfold pairLift
-  rw [zero_kronecker]
-  rfl
-
-omit [Fintype α] in
-theorem pairLift_sum {ι : Type*} (s : Finset ι) (M : ι → Matrix (Reg n q × Reg n q) (Reg n q × Reg n q) ℂ) :
-    pairLift α i j (∑ t ∈ s, M t) = ∑ t ∈ s, pairLift α i j (M t) := by
-  classical
-  induction s using Finset.induction with
-  | empty => rw [Finset.sum_empty, Finset.sum_empty, pairLift_zero]
-  | insert a s ha ih => rw [Finset.sum_insert ha, Finset.sum_insert ha, pairLift_add, ih]
-
-omit [Fintype α] in
-theorem conjTranspose_pairLift (M : Matrix (Reg n q × Reg n q) (Reg n q × Reg n q) ℂ) :
-    (pairLift α i j M)ᴴ = pairLift α i j Mᴴ := by
-  unfold pairLift
-  rw [conjTranspose_submatrix, conjTranspose_kronecker, conjTranspose_one]
-
-omit [Fintype α] in
-theorem pairLift_injective [Nonempty (PReg n q r r' × α)] :
-    Function.Injective (pairLift (n := n) (q := q) α i j) := by
-  intro M N h
-  obtain ⟨c⟩ := (inferInstance : Nonempty (PReg n q r r' × α))
-  ext a b
-  have h' := congrFun (congrFun h ((pairSplit α i j).symm (a, c))) ((pairSplit α i j).symm (b, c))
-  simpa [pairLift, kroneckerMap_apply] using h'
-
-/-- A projection upstairs comes from a projection on the two copies. -/
-theorem isProj_of_pairLift [Nonempty (PReg n q r r' × α)] {M : Matrix (Reg n q × Reg n q) (Reg n q × Reg n q) ℂ}
-    (h : IsProj (pairLift α i j M)) : IsProj M := by
-  refine ⟨pairLift_injective α i j ?_, pairLift_injective α i j ?_⟩
-  · rw [← conjTranspose_pairLift]; exact h.1
-  · rw [pairLift_mul]; exact h.2
-
-end Lift
 
 /-! ## Commutation of single-site tests -/
 
@@ -262,51 +179,6 @@ theorem latPair_single_comm (hq : 1 ≤ q) {i i' : Fin (r + 1)} {j j' : Fin (r' 
   exact Finset.sum_congr rfl fun d _ => Finset.sum_congr rfl fun c _ => by rw [setPair_comm h]
 
 end Comm
-
-/-! ## Traces of the region projectors -/
-
-section Traces
-
-theorem card_reg_compl (B : Finset (Fin n)) : Fintype.card ({s // s ∉ B} → Fin q) = q ^ (n - B.card) := by
-  rw [Fintype.card_fun, Fintype.card_fin, Fintype.card_subtype_compl, Fintype.card_fin, Fintype.card_coe]
-
-theorem trace_regionEpr (hq : 1 ≤ q) (B : Finset (Fin n)) :
-    (regionEpr (q := q) B).trace = ((q : ℂ) ^ (n - B.card)) ^ 2 := by
-  have h0 : (Fintype.card ({s // s ∈ B} → Fin q) : ℂ) ≠ 0 := by exact_mod_cast (card_region_pos hq B).ne'
-  rw [regionEpr, trace_smul, Rqc.trace_splitEprOp, smul_eq_mul, ← mul_assoc, inv_mul_cancel₀ h0, one_mul,
-    card_reg_compl]
-  push_cast
-  rfl
-
-theorem trace_regionEpr_mul_eprOp (hq : 1 ≤ q) (B : Finset (Fin n)) :
-    (regionEpr (q := q) B * ((Fintype.card (Reg n q) : ℂ)⁻¹ • Rqc.eprOp (Reg n q))).trace = 1 := by
-  have h0 : (Fintype.card ({s // s ∈ B} → Fin q) : ℂ) ≠ 0 := by exact_mod_cast (card_region_pos hq B).ne'
-  have hD : (Fintype.card (Reg n q) : ℂ) ≠ 0 := by
-    have : 0 < Fintype.card (Reg n q) := by
-      rw [Fintype.card_fun, Fintype.card_fin, Fintype.card_fin]; positivity
-    exact_mod_cast this.ne'
-  have hcard : (Fintype.card (Reg n q) : ℂ) =
-      (Fintype.card ({s // s ∈ B} → Fin q) : ℂ) * (Fintype.card ({s // s ∉ B} → Fin q) : ℂ) := by
-    rw [Fintype.card_congr (pairRegionSplit (q := q) B), Fintype.card_prod]
-    push_cast; rfl
-  rw [regionEpr, Matrix.smul_mul, Matrix.mul_smul, trace_smul, trace_smul, Rqc.trace_splitEprOp_mul_eprOp,
-    smul_eq_mul, smul_eq_mul, hcard]
-  rw [hcard] at hD
-  have h1 := left_ne_zero_of_mul hD
-  have h2 := right_ne_zero_of_mul hD
-  field_simp
-
-theorem regionEpr_univ :
-    regionEpr (n := n) (q := q) Finset.univ = (Fintype.card (Reg n q) : ℂ)⁻¹ • Rqc.eprOp (Reg n q) := by
-  ext ⟨a, b⟩ ⟨c, d⟩
-  rw [regionEpr_apply, Matrix.smul_apply, Rqc.eprOp_apply]
-  simp [funext_iff, Reg]
-
-theorem latPair_univ {α : Type} [DecidableEq α] (i : Fin (r + 1)) (j : Fin (r' + 1)) :
-    latPair (n := n) (q := q) α Finset.univ i j = globalPair α i j := by
-  rw [latPair_eq_pairLift, globalPair_eq_pairLift, regionEpr_univ]
-
-end Traces
 
 end StrongKDesign.SweepColour
 

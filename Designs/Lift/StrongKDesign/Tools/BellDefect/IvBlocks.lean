@@ -22,6 +22,8 @@ which contains the sites `pathSitesV VP.v lo hi`.
 * `goodSet_step`, `goodSet_inc`: adding a boundary edge keeps `GoodSet`; every site of the vertex set has an
   incident edge of `Γ`.
 * `connOn_ivEdges`, `pathSitesV_subset_ivVerts`, `card_ivVerts_le`, `le_card_ivVerts`.
+* `nonempty_of_connOn`: a set of sites connected by edges is nonempty; `add_card_edgeFinset_le_sq`:
+  `n + |E(G)| ≤ n²`.
 * `card_seg_mem_le_two`, `ivEdges_subset_edgeSet` (for `B = (gEdges G).toList`).
 -/
 
@@ -398,5 +400,31 @@ theorem card_seg_mem_le_two {G : SimpleGraph (Fin n)} [DecidableRel G.Adj]
     rw [this]; simp
 
 end Interval
+
+/-! ## Two facts on edge sets -/
+
+section Counting
+
+/-- `n + |E(G)| ≤ n²`. -/
+theorem add_card_edgeFinset_le_sq (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] :
+    n + G.edgeFinset.card ≤ n ^ 2 := by
+  have h1 := G.card_edgeFinset_le_card_choose_two
+  rw [Fintype.card_fin, Nat.choose_two_right] at h1
+  rcases n with _ | m
+  · simp only [zero_mul, Nat.zero_div, nonpos_iff_eq_zero] at h1
+    simp [h1]
+  · have h2 : (m + 1) * (m + 1 - 1) / 2 ≤ (m + 1) * (m + 1 - 1) := Nat.div_le_self _ _
+    have e : (m + 1) * (m + 1 - 1) + (m + 1) = (m + 1) ^ 2 := by
+      rw [Nat.add_sub_cancel]; ring
+    omega
+
+/-- A connected edge set on a nonempty vertex set is nonempty. -/
+theorem nonempty_of_connOn {V : Type*} {Γ : Finset (Sym2 V)} {U : Finset V} (h : ConnOn Γ U)
+    (hU : U.Nonempty) : Γ.Nonempty := by
+  obtain ⟨x, hx⟩ := hU
+  obtain ⟨z, hz, _⟩ := (h.2.1 x).1 hx
+  exact ⟨z, hz⟩
+
+end Counting
 
 end StrongKDesign

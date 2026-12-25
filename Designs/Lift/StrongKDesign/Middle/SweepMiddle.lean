@@ -1,17 +1,7 @@
-import StrongKDesign.Middle.MiddleWin
-import StrongKDesign.Bridge2
-import StrongKDesign.Hyp
-import RqcLean.Channel.Index
-import StrongKDesign.Mono
 import StrongKDesign.Defs
-import StrongKDesign.LargeQAdaptive
 import StrongKDesign.ArbProof
-import StrongKDesign.Middle.CellCoherence
-import StrongKDesign.Middle.SweepQSector
-import StrongKDesign.MiddleArbRoute
-import StrongKDesign.Middle.ArbOrdinary
-import StrongKDesign.Middle.PathFactor
-import StrongKDesign.Middle.ArbRoute
+import StrongKDesign.Graph.Cells.GraphWindow
+import StrongKDesign.SweepStatement
 
 /-!
 # Tilings of a gate list by consecutive windows
@@ -26,7 +16,7 @@ A block of `N` consecutive sweeps is one window of the class `Tiled N Pw`. The l
 * `hasWindowsL_of_tiled`, `hasWindowsL_one_tiled`: tiles as windows, and a tiled block as one window;
 * `K2Windows.tiled`: the `k = 2` input for windows with gaps gives the one for consecutive windows;
 * `MiddleWinAt.anti`: a middle bound for a class of windows holds for every subclass;
-* `winList_eq`, `graphSweep_reverse`: the list of consecutive windows, and the reverse of a graph sweep.
+* `winList`, `winList_eq`, `graphSweep_reverse`: the list of consecutive windows, and the reverse of a graph sweep.
 -/
 
 noncomputable section
@@ -100,6 +90,11 @@ theorem K2Windows.tiled {R₂ : ℝ → ℝ} (h : K2Windows n q Pw R₂) : K2Til
 theorem MiddleWinAt.anti {Pw' : List (Edge n) → Prop} {N : ℕ} {η : ℝ} (h : MiddleWinAt n q k Pw θ N η)
     (hP : ∀ B, Pw' B → Pw B) : MiddleWinAt n q k Pw' θ N η :=
   fun a b W T hW hT => h a b W T hW (hasWindows_mono hT hP)
+
+/-- The windows of a gapless sequence as one gate list. -/
+def winList (Bs : ℕ → List (Edge n)) : ℕ → List (Edge n)
+  | 0 => []
+  | t + 1 => winList Bs t ++ Bs t
 
 theorem winList_eq (Bs : ℕ → List (Edge n)) (N : ℕ) :
     winList Bs N = (List.ofFn fun i : Fin N => Bs i).flatten := by

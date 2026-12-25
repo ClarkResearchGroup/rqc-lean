@@ -1,5 +1,6 @@
 import StrongKDesign.Middle.PathFactor
 import StrongKDesign.Middle.RegionIndep
+import StrongKDesign.KCopies.Averages.IndependentRules
 
 /-!
 # Path factorization of the independent twirl along a virtual order
@@ -26,9 +27,6 @@ multiplicative gluing inequality of the averaged bisection `pf_main`.
 
 ## Main results
 
-* `Drel_latFwdCE_eq`, `Drel_latConjCE_eq`: `D(ρ‖F^±_B ρ)` is the relative entropy to the ordinary-sector
-  region twirl in the relabelled basis (`fwdSplit`, `conjSplit`);
-* `latConjCE_latConjCE_of_subset`: `F⁻_R F⁻_B = F⁻_R` for `B ⊆ R`;
 * `Drel_latFwdCE_pathSitesV_glue`, `Drel_latConjCE_pathSitesV_glue`: the multiplicative gluing step along `v`
   for each family;
 * `haarCE_latIndepCE_univ`: `E F_univ = F_univ`, and `Drel_haarCE_le_latIndepCE_univ` (step S1):
@@ -84,76 +82,6 @@ theorem glueFactor_le_eighth {q k w : ℕ} (hq : 1 ≤ q) (hw : 896 * k ^ 2 ≤ 
 section IndepPath
 
 variable {n q k : ℕ} (p p' : ℕ) (α : Type*) [Fintype α] [DecidableEq α]
-
-/-! ## The forward and conjugate twirls as ordinary-sector region twirls -/
-
-/-- `D(ρ‖F⁺_B ρ)` is the relative entropy to the region twirl of the sector `(p, 0)` in the basis relabelled by
-`fwdSplit` (conjugate copies in the reference). -/
-theorem Drel_latFwdCE_eq (B : Finset (Fin n)) {ρ : Matrix (PReg n q p p' × α) (PReg n q p p' × α) ℂ}
-    (hρ : ρ.PosDef) :
-    Rqc.Drel ρ (latFwdCE p p' α B ρ) =
-      Rqc.Drel (ρ.submatrix (fwdSplit p p' α).symm (fwdSplit p p' α).symm)
-        (regionCE p 0 ((Fin p' → StrongDesign.Reg n q) × α) B
-          (ρ.submatrix (fwdSplit p p' α).symm (fwdSplit p p' α).symm)) := by
-  have hρ' : (ρ.submatrix (fwdSplit p p' α).symm (fwdSplit p p' α).symm).PosDef :=
-    hρ.submatrix (fwdSplit p p' α).symm.injective
-  have hback : (latFwdCE p p' α B ρ).submatrix (fwdSplit p p' α).symm (fwdSplit p p' α).symm =
-      regionCE p 0 ((Fin p' → StrongDesign.Reg n q) × α) B
-        (ρ.submatrix (fwdSplit p p' α).symm (fwdSplit p p' α).symm) := by
-    rw [latFwdCE, pullMap_apply, submatrix_submatrix_symm]
-  have hfwd : latFwdCE p p' α B ρ =
-      (regionCE p 0 ((Fin p' → StrongDesign.Reg n q) × α) B
-        (ρ.submatrix (fwdSplit p p' α).symm (fwdSplit p p' α).symm)).submatrix (fwdSplit p p' α)
-          (fwdSplit p p' α) := rfl
-  refine le_antisymm ?_ ?_
-  · have h := Drel_submatrix_le (fwdSplit p p' α) hρ' ((isCondExp_regionCE _ _ _ B).posDef hρ')
-    rwa [submatrix_symm_submatrix, ← hfwd] at h
-  · rw [← hback]
-    exact Drel_submatrix_le (fwdSplit p p' α).symm hρ ((isCondExp_latFwdCE p p' α B).posDef hρ)
-
-/-- `D(ρ‖F⁻_B ρ)` is the relative entropy to the region twirl of the sector `(0, p')` in the basis relabelled by
-`conjSplit` (forward copies in the reference). -/
-theorem Drel_latConjCE_eq (B : Finset (Fin n)) {ρ : Matrix (PReg n q p p' × α) (PReg n q p p' × α) ℂ}
-    (hρ : ρ.PosDef) :
-    Rqc.Drel ρ (latConjCE p p' α B ρ) =
-      Rqc.Drel (ρ.submatrix (conjSplit p p' α).symm (conjSplit p p' α).symm)
-        (regionCE 0 p' ((Fin p → StrongDesign.Reg n q) × α) B
-          (ρ.submatrix (conjSplit p p' α).symm (conjSplit p p' α).symm)) := by
-  have hρ' : (ρ.submatrix (conjSplit p p' α).symm (conjSplit p p' α).symm).PosDef :=
-    hρ.submatrix (conjSplit p p' α).symm.injective
-  have hback : (latConjCE p p' α B ρ).submatrix (conjSplit p p' α).symm (conjSplit p p' α).symm =
-      regionCE 0 p' ((Fin p → StrongDesign.Reg n q) × α) B
-        (ρ.submatrix (conjSplit p p' α).symm (conjSplit p p' α).symm) := by
-    rw [latConjCE, pullMap_apply, submatrix_submatrix_symm]
-  have hconj : latConjCE p p' α B ρ =
-      (regionCE 0 p' ((Fin p → StrongDesign.Reg n q) × α) B
-        (ρ.submatrix (conjSplit p p' α).symm (conjSplit p p' α).symm)).submatrix (conjSplit p p' α)
-          (conjSplit p p' α) := rfl
-  refine le_antisymm ?_ ?_
-  · have h := Drel_submatrix_le (conjSplit p p' α) hρ' ((isCondExp_regionCE _ _ _ B).posDef hρ')
-    rwa [submatrix_symm_submatrix, ← hconj] at h
-  · rw [← hback]
-    exact Drel_submatrix_le (conjSplit p p' α).symm hρ ((isCondExp_latConjCE p p' α B).posDef hρ)
-
-/-- **Absorption**: for `B ⊆ R`, `F⁻_R (F⁻_B X) = F⁻_R X`. -/
-theorem latConjCE_latConjCE_of_subset (hq : 1 ≤ q) {B R : Finset (Fin n)} (h : B ⊆ R)
-    (X : Matrix (PReg n q p p' × α) (PReg n q p p' × α) ℂ) :
-    latConjCE p p' α R (latConjCE p p' α B X) = latConjCE p p' α R X := by
-  have hB := isCondExp_regionCE (q := q) 0 p' ((Fin p → StrongDesign.Reg n q) × α) B
-  have hR := isCondExp_regionCE (q := q) 0 p' ((Fin p → StrongDesign.Reg n q) × α) R
-  unfold latConjCE
-  rw [pullMap_apply, pullMap_apply, pullMap_apply, submatrix_submatrix_symm,
-    hB.comp_eq_of_comp_eq hR fun Y => regionCE_regionCE_of_subset 0 p' _ hq h Y]
-
-/-- **Absorption**: for `B ⊆ R`, `F⁺_R (F⁺_B X) = F⁺_R X`. -/
-theorem latFwdCE_latFwdCE_of_subset (hq : 1 ≤ q) {B R : Finset (Fin n)} (h : B ⊆ R)
-    (X : Matrix (PReg n q p p' × α) (PReg n q p p' × α) ℂ) :
-    latFwdCE p p' α R (latFwdCE p p' α B X) = latFwdCE p p' α R X := by
-  have hB := isCondExp_regionCE (q := q) p 0 ((Fin p' → StrongDesign.Reg n q) × α) B
-  have hR := isCondExp_regionCE (q := q) p 0 ((Fin p' → StrongDesign.Reg n q) × α) R
-  unfold latFwdCE
-  rw [pullMap_apply, pullMap_apply, pullMap_apply, submatrix_submatrix_symm,
-    hB.comp_eq_of_comp_eq hR fun Y => regionCE_regionCE_of_subset p 0 _ hq h Y]
 
 /-! ## Gluing of each family along a virtual order -/
 

@@ -1,14 +1,14 @@
-import StrongKDesign.Tools.BellDefect.Crossing
 import RqcLean.Entropy.Sector.MixedTwirl
 import RqcLean.Haar.Weingarten.AllDegrees
 import RqcLean.Haar.Weingarten.Polarization
 import RqcLean.Haar.Mixed.SymmetrizedSlot
+import StrongKDesign.RandomEdge.Window.Bell
 
 /-!
 # The Bell defect commutes with the range of the independent twirl
 
 Sector `(r + 1, r' + 1)`, register `PReg n q (r + 1) (r' + 1) × α`, Bell defect `K_A = P⁻¹ Σ_{ij} Ω_{ij,A}`
-(`bellK`, `StrongKDesign/Tools/BellDefect/Crossing.lean`), independent twirl `F_A = latIndepCE A`. **Every operator
+(`bellK`, `StrongKDesign/RandomEdge/Window/Bell.lean`), independent twirl `F_A = latIndepCE A`. **Every operator
 fixed by `F_A` commutes with `K_A`** (`commute_bellK_of_latIndepCE`; fact 3).
 
 Proof. Through the region relabelling `regionMixedEquiv A`, `Σ_{ij} Ω_{ij,A} = h⁻¹ (S ⊗ 1)` with

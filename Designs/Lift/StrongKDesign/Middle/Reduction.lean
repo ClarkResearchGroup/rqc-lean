@@ -1,6 +1,7 @@
 import RqcLean.Entropy.Pinsker
 import StrongKDesign.Bridge2
 import StrongKDesign.Middle.LawCE
+import StrongKDesign.Middle.LawCERegion
 
 /-!
 # Reduction of the parallel error to an entropy bound
@@ -19,6 +20,9 @@ input state. Hence the entropy bound is only needed for **positive definite** in
 
 ## Main results
 
+* `vnEntropy_le_chanList`, `Drel_haarCE_eq_vnEntropy_sub`, `Drel_haarCE_chanList_le`: gate twirls only increase the
+  entropy and only decrease `D(ρ‖Eρ)`; `Drel_regionCE_mono_sharp`: `D(ρ‖E_B ρ)` is monotone in the region `B`;
+* `continuousWithinAt_Drel_chanList`: continuity of `ρ ↦ D(Φρ‖EΦρ)` on states;
 * `EntropyLe n q p p' l θ`: the entropy hypothesis `D(Φρ ‖ E Φρ) ≤ 2θ²` for `Φ = chanList l`, every finite reference
   `α : Type` and every positive definite state `ρ`; `entropyLe_append_iff` unfolds it for `l ++ l'`.
 * `tv_chanList_le_of_Drel`: the Pinsker-plus-density step for one reference and one POVM.
@@ -144,5 +148,89 @@ theorem entropyLe_append_iff {p p' : ℕ} (l l' : List (Edge n)) (θ : ℝ) :
             (haarCE p p' α (chanList p p' α l' (chanList p p' α l ρ))) ≤ 2 * θ ^ 2 := by
   unfold EntropyLe
   simp only [chanList_append]
+
+/-! ## Entropy under gate twirls -/
+
+section GateMono
+
+variable (p p' : ℕ) (α : Type*) [Fintype α] [DecidableEq α]
+
+/-- Gate twirls do not decrease the von Neumann entropy. -/
+theorem vnEntropy_le_chanList (l : List (Edge n)) {ρ : Matrix (PReg n q p p' × α) (PReg n q p p' × α) ℂ}
+    (hρ : ρ.PosSemidef) (htr : ρ.trace.re = 1) : Rqc.vnEntropy ρ ≤ Rqc.vnEntropy (chanList p p' α l ρ) := by
+  induction l generalizing ρ with
+  | nil => exact le_rfl
+  | cons e l ih =>
+    have hE := isCondExp_gateCE (q := q) p p' α e
+    rw [chanList_cons]
+    refine (Rqc.vnEntropy_le_map _ hE.posSemidef hE.map_one hE.trace hρ htr).trans (ih (hE.posSemidef _ hρ) ?_)
+    rw [hE.trace]
+    exact htr
+
+theorem Drel_haarCE_eq_vnEntropy_sub {ρ : Matrix (PReg n q p p' × α) (PReg n q p p' × α) ℂ}
+    (hρ : ρ.PosSemidef) (htr : ρ.trace.re = 1) :
+    Rqc.Drel ρ (haarCE p p' α ρ) = Rqc.vnEntropy (haarCE p p' α ρ) - Rqc.vnEntropy ρ :=
+  (isCondExp_haarCE p p' α).Drel_eq_vnEntropy_sub' hρ htr
+
+/-- `D(Φρ‖E Φρ) ≤ D(ρ‖Eρ)` for every composition `Φ` of gate twirls. -/
+theorem Drel_haarCE_chanList_le (l : List (Edge n)) {ρ : Matrix (PReg n q p p' × α) (PReg n q p p' × α) ℂ}
+    (hρ : ρ.PosSemidef) (htr : ρ.trace.re = 1) :
+    Rqc.Drel (chanList p p' α l ρ) (haarCE p p' α (chanList p p' α l ρ)) ≤ Rqc.Drel ρ (haarCE p p' α ρ) := by
+  have hΦ := posSemidef_chanList p p' α l hρ
+  have hΦt : (chanList p p' α l ρ).trace.re = 1 := by rw [trace_chanList]; exact htr
+  rw [Drel_haarCE_eq_vnEntropy_sub p p' α hΦ hΦt, Drel_haarCE_eq_vnEntropy_sub p p' α hρ htr,
+    haarCE_chanList]
+  linarith [vnEntropy_le_chanList p p' α l hρ htr]
+
+end GateMono
+
+/-! ## Relative entropy to region twirls -/
+
+section RegionMono
+
+variable {p p' : ℕ}
+
+/-- `D(σ‖E_S σ) ≤ D(σ‖E_T σ)` for `S ⊆ T`. -/
+theorem Drel_regionCE_mono_sharp (hq : 1 ≤ q) {α : Type*} [Fintype α] [DecidableEq α] {S T : Finset (Fin n)}
+    (hST : S ⊆ T) {σ : Matrix (PReg n q p p' × α) (PReg n q p p' × α) ℂ} (hσ : σ.PosDef) (htr : σ.trace.re = 1) :
+    Rqc.Drel σ (regionCE p p' α S σ) ≤ Rqc.Drel σ (regionCE p p' α T σ) := by
+  have hS := isCondExp_regionCE (n := n) (q := q) p p' α S
+  have hT := isCondExp_regionCE (n := n) (q := q) p p' α T
+  have h := hS.Drel_chain' σ (regionCE p p' α T σ)
+  rw [regionCE_regionCE_of_subset p p' α hq hST] at h
+  have h0 := Rqc.Drel_nonneg (hS.posDef hσ).posSemidef (hT.posDef hσ) (by rw [hS.trace]; exact htr)
+    (by rw [hT.trace]; exact htr)
+  linarith
+
+end RegionMono
+
+/-! ## Continuity of the relative entropy to the global twirl -/
+
+section Cont
+
+variable {p p' : ℕ}
+
+/-- `ρ ↦ D(Φρ‖EΦρ)` is continuous on states (`D(Φρ‖EΦρ) = S(EΦρ) − S(Φρ)`), `Φ = chanList l`. -/
+theorem continuousWithinAt_Drel_chanList (l : List (Edge n)) (α : Type) [Fintype α] [DecidableEq α]
+    {ρ : Matrix (PReg n q p p' × α) (PReg n q p p' × α) ℂ} (hρ : ρ ∈ Rqc.stateSet (PReg n q p p' × α)) :
+    ContinuousWithinAt (fun σ => Rqc.Drel (chanList p p' α l σ) (haarCE p p' α (chanList p p' α l σ)))
+      (Rqc.stateSet (PReg n q p p' × α)) ρ := by
+  set Φ := chanList (q := q) p p' α l
+  set E := haarCE (n := n) (q := q) p p' α
+  have hE := isCondExp_haarCE (n := n) (q := q) p p' α
+  have hΦc : Continuous Φ := LinearMap.continuous_of_finiteDimensional Φ
+  have hEc : Continuous E := LinearMap.continuous_of_finiteDimensional E
+  have hΦs : Set.MapsTo Φ (Rqc.stateSet _) (Rqc.stateSet _) := fun σ hσ => mem_stateSet_chanList p p' α l hσ
+  have hEs : Set.MapsTo E (Rqc.stateSet _) (Rqc.stateSet _) := fun σ hσ =>
+    ⟨hE.posSemidef σ hσ.1, by rw [hE.trace]; exact hσ.2⟩
+  have hF : ContinuousOn (fun σ => Rqc.vnEntropy (E (Φ σ)) - Rqc.vnEntropy (Φ σ)) (Rqc.stateSet _) :=
+    (Rqc.continuousOn_vnEntropy_stateSet.comp (hEc.comp hΦc).continuousOn (hEs.comp hΦs)).sub
+      (Rqc.continuousOn_vnEntropy_stateSet.comp hΦc.continuousOn hΦs)
+  have heq : ∀ σ ∈ Rqc.stateSet (PReg n q p p' × α),
+      Rqc.Drel (Φ σ) (E (Φ σ)) = Rqc.vnEntropy (E (Φ σ)) - Rqc.vnEntropy (Φ σ) := fun σ hσ =>
+    hE.Drel_eq_vnEntropy_sub' (hΦs hσ).1 (hΦs hσ).2
+  exact (hF ρ hρ).congr heq (heq ρ hρ)
+
+end Cont
 
 end StrongKDesign

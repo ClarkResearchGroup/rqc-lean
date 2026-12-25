@@ -5,6 +5,7 @@ import StrongKDesign.RandomEdge.MatchedLog.TwoSites
 import StrongKDesign.RelDesign.CutClasses
 import StrongKDesign.RelDesign.ErrorForms
 import StrongKDesign.RelDesignMatchedStatement
+import StrongKDesign.CutBounds.CutFacts
 
 /-!
 # Matched weak reduction from `k` to `2` with relative error: proofs

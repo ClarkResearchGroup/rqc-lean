@@ -2,6 +2,7 @@ import StrongKDesign.Tools.BellDefect.Defect
 import RqcLean.Entropy.Weighted.Hellinger
 import RqcLean.Matrix.Factorization
 import RqcLean.Entropy.Weighted.Twirl
+import StrongKDesign.Tools.BellDefect.Crossing
 
 /-!
 # Transfer of the Bell-weighted divergence across one crossing gate
@@ -19,7 +20,7 @@ For an edge `e = (x, y)` with `x ∈ A`, `y ∉ A`,
 
 and the primed versions for the other orientation of the edge. On the way: `bellAdm_mono` (`bellAdm α L ⊆
 bellAdm α B` for `B ⊆ L`), `gateCE_of_mem_bellAdm` (an element of `bellAdm α L` is fixed by `E_e` for an edge
-inside `L`), `posSemidef_bellK`.
+inside `L`).
 -/
 
 noncomputable section
@@ -64,11 +65,6 @@ theorem commute_gateRep_of_mem_bellAdm (e : Edge n) {L : Finset (Fin n)} (h₁ :
   rw [gateCE] at hf
   rw [hf] at h
   exact h
-
-theorem posSemidef_bellK (hq : 1 ≤ q) (A : Finset (Fin n)) :
-    (bellK (q := q) (r := r) (r' := r') α A).PosSemidef := by
-  have h := posSemidef_bellW (q := q) (r := r) (r' := r') (α := α) hq (le_refl (0 : ℝ)) A
-  simpa [bellW] using h
 
 omit [DecidableEq α] in
 theorem re_trace_smul_add_smul_mul (X Y M : LatM) (a b : ℝ) :

@@ -1,5 +1,6 @@
 import StrongKDesign.Witness.Support
 import StrongKDesign.Middle.LocalProj
+import StrongKDesign.KCopies.Pairs.PairSupport
 
 /-!
 # The range of a region twirl as a sum over walled-Brauer diagrams

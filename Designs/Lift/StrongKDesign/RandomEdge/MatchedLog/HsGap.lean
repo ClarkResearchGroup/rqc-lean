@@ -3,6 +3,7 @@ import StrongKDesign.BlockMiddle.TreeGap
 import StrongKDesign.RandomEdge.GraphPacking
 import StrongKDesign.Tools.BellDefect.DefectStep
 import RqcLean.Matrix.HSNorm
+import StrongKDesign.RandomEdge.Assembly
 
 /-!
 # The Hilbert–Schmidt gap of random edges of a connected graph, and the relaxation of bounded-index states
@@ -163,19 +164,6 @@ theorem hsN_annChanW_sub_haarCE_le (hq : 2 ≤ q) (hΔ : 0 < Δ) (hgap : PathGap
     calc _ ≤ _ := h
       _ ≤ (1 - mlGap Δ (reE G) c) * ((1 - mlGap Δ (reE G) c) ^ s * hsN X) := mul_le_mul_of_nonneg_left ih hg
       _ = _ := by ring
-
-/-- `Φ^s` is a bimodule map over the fixed points of the global twirl. -/
-theorem annChanW_mul_mul_of_fixed (α : Type*) [Fintype α] [DecidableEq α] (w : Edge n → ℝ) (s : ℕ)
-    {a b : Matrix (PReg n q p p' × α) (PReg n q p p' × α) ℂ} (ha : haarCE p p' α a = a) (hb : haarCE p p' α b = b)
-    (X : Matrix (PReg n q p p' × α) (PReg n q p p' × α) ℂ) :
-    annChanW p p' α w s (a * X * b) = a * annChanW p p' α w s X * b := by
-  induction s with
-  | zero => simp only [annChanW_zero]
-  | succ s ih =>
-    rw [annChanW_succ, annChanW_succ, ih, avgGateCEw_apply, avgGateCEw_apply, Matrix.mul_sum, Matrix.sum_mul]
-    refine Finset.sum_congr rfl fun e _ => ?_
-    rw [((isCondExp_gateCE (q := q) p p' α e).isBimodSA (gateCE_haarCE p p' α e)).bimod a b _ ha hb,
-      Matrix.mul_smul, Matrix.smul_mul]
 
 /-- **Relaxation of a state of bounded index.** If `ρ ≻ 0` has trace one, `E ρ = τ ≻ 0` and `ρ ≤ R τ` with `R ≥ 1`,
 then `D(Φ^s ρ‖τ) ≤ (1 − mlGap)^s · 2 R log R`. -/

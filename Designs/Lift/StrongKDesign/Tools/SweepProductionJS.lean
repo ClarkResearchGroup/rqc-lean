@@ -2,6 +2,7 @@ import RqcLean.Entropy.JensenShannon.Bounds
 import RqcLean.Entropy.JensenShannon.LogBound
 import RqcLean.Entropy.JensenShannon.Metric
 import StrongKDesign.Tools.SweepProduction
+import StrongKDesign.KCopies.Step1EntropyGrows.GateSequence
 
 /-!
 # Entropy produced by a bounded-overlap sweep (Eisert notes Lemma 4.2, Jensen–Shannon form)
@@ -36,6 +37,8 @@ So `JS(ρ_M, F_i ρ_M) ≤ 2 g Σ_{m∈S_i} D(ρ_m‖F_m ρ_m)`, and each `m` li
 * `sum_qjs_sweep_le_of_overlap` (sum form, constant `2 g²`), **`sum_qjs_sweep_le_vnEntropy_of_overlap`** (entropy form,
   `ρ` a positive definite state);
 * `sum_Drel_sweepState_eq_vnEntropy_sub`: `Σ_{j<M} D(ρ_j‖F_j ρ_j) = S(ρ_M) − S(ρ)` for a positive definite state;
+* `sum_qjs_gateSweep_le_vnEntropy`: the entropy form for the gate twirls of a `g`-sweep `B`,
+  `Σ_{i<|B|} JS(ρ_B, E_{B_i} ρ_B) ≤ 2 g² (S(ρ_B) − S(ρ))`;
 * `sweepConstJS g c = 16 (c + 1) g²`: the constant of the relative-entropy form for index constant `c`.
 -/
 
@@ -265,6 +268,27 @@ theorem sum_qjs_sweep_le_vnEntropy_of_overlap
       2 * (g : ℝ) ^ 2 * (vnEntropy (sweepState F ρ M) - vnEntropy ρ) := by
   have h := sum_qjs_sweep_le_of_overlap F hF hlater hearlier hρ
   rwa [sum_Drel_sweepState_eq_vnEntropy_sub F hF hρ htr] at h
+
+/-! ## The gates of a `g`-sweep -/
+
+section GateSweep
+
+open StrongDesign
+
+variable {n q g : ℕ} (p p' : ℕ) (α : Type*) [Fintype α] [DecidableEq α]
+
+/-- **Eisert Lemma 4.2 for a `g`-sweep of gates, Jensen–Shannon form.** For a `g`-sweep `B` and a positive definite
+state `ρ`: `Σ_{i<|B|} JS(ρ_B, E_{B_i} ρ_B) ≤ 2 g² (S(ρ_B) − S(ρ))`, `ρ_B = chanList B ρ`. -/
+theorem sum_qjs_gateSweep_le_vnEntropy {B : List (Edge n)} (hB : IsGSweep g B)
+    {ρ : Matrix (PReg n q p p' × α) (PReg n q p p' × α) ℂ} (hρ : ρ.PosDef) (htr : ρ.trace.re = 1) :
+    ∑ i ∈ Finset.range B.length, Rqc.qjs (chanList p p' α B ρ) (gateSeq p p' α B i (chanList p p' α B ρ)) ≤
+      2 * (g : ℝ) ^ 2 * (Rqc.vnEntropy (chanList p p' α B ρ) - Rqc.vnEntropy ρ) := by
+  rw [← sweepState_gateSeq p p' α B ρ]
+  exact sum_qjs_sweep_le_vnEntropy_of_overlap _ (fun j _ => isCondExp_gateSeq p p' α B j)
+    (fun i hi => card_later_sweepNonComm_le p p' α hB hi) (fun j hj => card_earlier_sweepNonComm_le p p' α hB hj)
+    hρ htr
+
+end GateSweep
 
 end StrongKDesign
 

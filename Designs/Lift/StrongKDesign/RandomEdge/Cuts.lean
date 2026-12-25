@@ -1,6 +1,7 @@
 import StrongKDesign.RandomEdge.Annealed.Chan
 import StrongKDesign.RandomEdge.Exp.IidK2W
 import StrongKDesign.RandomEdge.MatchedLog.Counts
+import StrongKDesign.Graphs.MinCuts
 
 /-!
 # Cuts, edge expansion and the 2-design count of a graph
@@ -9,13 +10,15 @@ import StrongKDesign.RandomEdge.MatchedLog.Counts
 
 ## Main results
 
-* `me_exists_minCut`: every graph on at least two sites has a smallest cut `c` (`IsMinCut`).
-* `me_le_cut`, `me_connected`: with edge expansion at least `h > 0`, every cut has at least `h` edges and `G` is connected.
+* `me_le_cut`, `me_connected`: with edge expansion at least `h > 0`, every cut has at least `h` edges and `G` is
+  connected.
 * `me_cutW_min`: with edge expansion at least `h`, `(h/E) min(|A|, n − |A|) ≤ cutW (reW G) A`.
 * `k2_iidLawW_reW`, `me_reT2_le`: random edges of a graph with edge expansion at least `h` are a strong 2-design at
   accuracy `η` after `reT2 n q E h η` gates, which is `O((E/h) (log n + 1))` for `log (1/η) = O(log n + 1)`.
 * `me_maxDeg_top`, `me_expansion_top`: degree and edge expansion of the complete graph.
 * `iidLawW_reW_top`: random edges of the complete graph are the all-to-all model `iidLaw`.
+
+The existence of a smallest cut is in `StrongKDesign/Graphs/MinCuts.lean`.
 -/
 
 noncomputable section
@@ -31,64 +34,6 @@ variable {n q k d : ℕ} {Δ θ h A : ℝ}
 section Cuts
 
 variable {G : SimpleGraph (Fin n)} [DecidableRel G.Adj]
-
-/-- If every cut has at least `c` edges, then `G` is `c`-edge-connected. -/
-theorem me_isEdgeConnected {c : ℕ}
-    (hc : ∀ S : Finset (Fin n), S.Nonempty → S ≠ Finset.univ → c ≤ (SetChain.bd G S).card) :
-    G.IsEdgeConnected c := by
-  classical
-  intro u v s hs
-  by_contra hr
-  set S : Finset (Fin n) := Finset.univ.filter fun x => (G.deleteEdges s).Reachable u x with hS
-  have hu : u ∈ S := by simp [hS]
-  have hv : v ∉ S := by simpa [hS] using hr
-  have h1 := hc S ⟨u, hu⟩ fun h => hv (h ▸ Finset.mem_univ v)
-  have hinj : Set.InjOn (fun p : Fin n × Fin n => s(p.1, p.2)) (SetChain.bd G S) := by
-    intro p hp p' hp' hpp
-    obtain ⟨a1, -, -⟩ := SetChain.mem_bd.1 (Finset.mem_coe.1 hp)
-    obtain ⟨-, b2, -⟩ := SetChain.mem_bd.1 (Finset.mem_coe.1 hp')
-    rcases Sym2.eq_iff.1 hpp with ⟨e1, e2⟩ | ⟨e1, -⟩
-    · exact Prod.ext e1 e2
-    · exact absurd (e1 ▸ a1) b2
-  have hsub : (((SetChain.bd G S).image fun p => s(p.1, p.2) : Finset (Sym2 (Fin n))) : Set (Sym2 (Fin n))) ⊆ s := by
-    intro e he
-    obtain ⟨p, hp, rfl⟩ := Finset.mem_image.1 (Finset.mem_coe.1 he)
-    obtain ⟨a1, a2, a3⟩ := SetChain.mem_bd.1 hp
-    by_contra hne
-    have hadj : (G.deleteEdges s).Adj p.1 p.2 := SimpleGraph.deleteEdges_adj.2 ⟨a3, hne⟩
-    have a1' : (G.deleteEdges s).Reachable u p.1 := (Finset.mem_filter.1 a1).2
-    exact a2 (Finset.mem_filter.2 ⟨Finset.mem_univ _, a1'.trans hadj.reachable⟩)
-  have h2 := Set.encard_le_encard hsub
-  rw [Set.encard_coe_eq_coe_finsetCard, Finset.card_image_of_injOn hinj] at h2
-  have h3 : ((SetChain.bd G S).card : ℕ∞) < c := h2.trans_lt hs
-  exact absurd (by exact_mod_cast h3 : (SetChain.bd G S).card < c) (by omega)
-
-/-- Every graph on at least two sites has a smallest cut. -/
-theorem me_exists_minCut (hn : 2 ≤ n) : ∃ c, IsMinCut G c := by
-  classical
-  let F : Finset (Finset (Fin n)) := Finset.univ.filter fun S => S.Nonempty ∧ S ≠ Finset.univ
-  have hF : F.Nonempty := by
-    refine ⟨{⟨0, by omega⟩}, Finset.mem_filter.2 ⟨Finset.mem_univ _, Finset.singleton_nonempty _, fun h => ?_⟩⟩
-    have := congrArg Finset.card h
-    simp at this
-    omega
-  obtain ⟨S, hS, hmin⟩ := Finset.exists_min_image F (fun S => (SetChain.bd G S).card) hF
-  obtain ⟨-, h1, h2⟩ := Finset.mem_filter.1 hS
-  exact ⟨(SetChain.bd G S).card, me_isEdgeConnected fun S' h1' h2' =>
-    hmin S' (Finset.mem_filter.2 ⟨Finset.mem_univ _, h1', h2'⟩), S, h1, h2, rfl⟩
-
-/-- A cut and its complement have the same number of edges. -/
-theorem me_card_bd_compl (S : Finset (Fin n)) : (SetChain.bd G Sᶜ).card = (SetChain.bd G S).card := by
-  refine Finset.card_bij (fun p _ => (p.2, p.1)) ?_ ?_ ?_
-  · intro p hp
-    obtain ⟨a1, a2, a3⟩ := SetChain.mem_bd.1 hp
-    exact SetChain.mem_bd.2 ⟨by simpa using a2, by simpa using a1, a3.symm⟩
-  · intro p _ p' _ hpp
-    simp only [Prod.mk.injEq] at hpp
-    exact Prod.ext hpp.2 hpp.1
-  · intro p hp
-    obtain ⟨a1, a2, a3⟩ := SetChain.mem_bd.1 hp
-    exact ⟨(p.2, p.1), SetChain.mem_bd.2 ⟨by simpa using a2, by simpa using a1, a3.symm⟩, rfl⟩
 
 /-- With edge expansion at least `h ≥ 0`, every cut has at least `h` edges. -/
 theorem me_le_cut (hh : 0 ≤ h) (hexp : EdgeExpansionGe G h) {S : Finset (Fin n)} (hS : S.Nonempty)

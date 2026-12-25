@@ -25,8 +25,6 @@ For a set `S` of unassigned blocks, by induction on `S` with (a),
 
 ## Main results
 
-* `parErrLe_mono`: `ParErrLe` is monotone in the error.
-* `latPair_empty`: the pair projector of the empty region is the identity.
 * `PairAsg`, `PairAsg.init`, `PairAsg.assign`: the certificate of a partial assignment of pairs to blocks.
 * `re_trace_compl_latQ_le`: step (a) in the state `σ`.
 * `PairAsg.re_trace_le_of_caps`, `PairAsg.re_trace_mul_cylProj_le_of_caps`: step (d).
@@ -44,11 +42,6 @@ namespace StrongKDesign
 open StrongDesign Rqc Rqc.Weingarten
 
 variable {n q : ℕ}
-
-/-- `ParErrLe` is monotone in the error. -/
-theorem parErrLe_mono {μ : Avg n q} {p p' : ℕ} {ε ε' : ℝ} (h : ParErrLe μ p p' ε) (hε : ε ≤ ε') :
-    ParErrLe μ p p' ε' :=
-  fun α Ω _ _ _ t => (h α Ω t).trans hε
 
 /-! ## Arithmetic -/
 
@@ -114,23 +107,6 @@ section Lattice
 variable {r r' : ℕ} {α : Type} [Fintype α] [DecidableEq α]
 
 local notation "LatW" => Matrix (PReg n q (r + 1) (r' + 1) × α) (PReg n q (r + 1) (r' + 1) × α) ℂ
-
-omit [Fintype α] in
-/-- The pair projector of the empty region is the identity. -/
-theorem latPair_empty (hq : 1 ≤ q) (i : Fin (r + 1)) (j : Fin (r' + 1)) :
-    latPair (q := q) α (∅ : Finset (Fin n)) i j = 1 := by
-  ext z z'
-  have h : (PairOn (∅ : Finset (Fin n)) i j z z' ∧ AgreeOffP (r + 1) (r' + 1) α (∅ : Finset (Fin n)) z z') ↔
-      z = z' := by
-    constructor
-    · intro h
-      exact Prod.ext (Prod.ext (funext fun m => funext fun t => h.2.1 m t (Finset.notMem_empty t))
-        (funext fun l => funext fun t => h.2.2.1 l t (Finset.notMem_empty t))) h.2.2.2
-    · rintro rfl
-      exact ⟨⟨fun t ht => absurd ht (Finset.notMem_empty t), fun t ht => absurd ht (Finset.notMem_empty t),
-        fun _ _ _ _ => rfl, fun _ _ _ _ => rfl⟩, AgreeOffP.refl _ _⟩
-  rw [latPair_apply_pairOn hq, Matrix.one_apply, Finset.card_empty, pow_zero, Nat.cast_one, _root_.inv_one]
-  exact if_congr h rfl rfl
 
 /-- `Ω^{ij}_J Q_J = 0`. -/
 private theorem w_latPair_mul_latQ (hq : 1 ≤ q) (J : Finset (Fin n)) (i : Fin (r + 1)) (j : Fin (r' + 1)) :

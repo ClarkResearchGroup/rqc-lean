@@ -1,5 +1,6 @@
 import RqcLean.Channel.PullTwirl
-import StrongKDesign.Middle.QSector
+import RqcLean.Haar.Mixed.IndependentTwirl
+import StrongKDesign.Middle.LawCERegion
 
 /-!
 # The region bridge: the region twirl as a mixed twirl
@@ -20,6 +21,8 @@ of Haar measure is needed.
 
 ## Main definitions
 
+* `RegionMixedBridge p p' α B h β e`: `regionCE p p' α B = pullMap e (mixedCE h p p' β)`, the property of a region
+  bridge `e`; `regionIndepCE e`: the independent twirl `F_B` on the lattice register, pulled back along `e`;
 * `regionSplit B`, `RegionSpec q B p p' α`, `regionEquiv B φ`;
 * `regionFinEquiv B : (↥B → Fin q) ≃ Fin (q ^ B.card)` and `regionMixedEquiv B p p' α := regionEquiv B
   (regionFinEquiv B)`, the bridge with the block dimension `h = q^{|B|}`.
@@ -43,6 +46,26 @@ namespace StrongKDesign
 open StrongDesign Rqc Rqc.Weingarten
 
 variable {n q : ℕ}
+
+/-! ## Region bridges -/
+
+section BridgeDef
+
+variable (p p' : ℕ) (α : Type*) [Fintype α] [DecidableEq α] (B : Finset (Fin n)) (h : ℕ) (β : Type*) [Fintype β] [DecidableEq β]
+
+/-- **Region bridge** (hypothesis of a precisely stated form): the relabelling `e` of the lattice register carries
+the region twirl `regionCE B` to the mixed twirl on `(Idx h p × Idx h p') × β`. -/
+def RegionMixedBridge (e : PReg n q p p' × α ≃ MReg h p p' β) : Prop :=
+  regionCE p p' α B = pullMap e (mixedCE h p p' β)
+
+variable {p p' α h β}
+
+/-- The independent twirl `F_B` on the lattice register, pulled back along `e`. -/
+def regionIndepCE (e : PReg n q p p' × α ≃ MReg h p p' β) :
+    Matrix (PReg n q p p' × α) (PReg n q p p' × α) ℂ →ₗ[ℂ] Matrix (PReg n q p p' × α) (PReg n q p p' × α) ℂ :=
+  pullMap e (indepCE h p p' β)
+
+end BridgeDef
 
 /-! ## The region/outside split of the register -/
 

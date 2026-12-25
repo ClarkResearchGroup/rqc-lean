@@ -7,7 +7,7 @@ import StrongKDesign.RandomEdge.MatchedLog.CountDefs
 import StrongKDesign.Witness.PairWeight
 
 /-!
-# Random edges: the bounded-degree seed, amplification, and lower bounds on the 2-design count
+# Random edges: the bounded-degree seed, the diameter, and small cases of the 2-design count
 
 Notation: `L = log (1/θ)`, `D = diam G`, `E` the number of edges.
 
@@ -15,8 +15,9 @@ Notation: `L = log (1/θ)`, `D = diam G`, `E` the number of edges.
 
 * `mc_rgT2Deg`, `mc_seed`: at maximum degree at most `q²`, `O(E (D + log (n/θ)))` gates have strong 2-error at most `θ`.
 * `mc_card_le_pow_diam`, `mc_log_le_diam`: `n ≤ (d + 1)^D` at maximum degree `d`, so `log n = O(D)`.
-* `mc_lower`: light cone and one-site cut give `E (D + L) ≤ 36 d T₂` on at least three sites.
 * `mc_two_sites`, `mc_one_le_T₂`: two sites, and `1 ≤ T₂`.
+
+The lower bound `mc_lower` on at least three sites is in `StrongKDesign/RandomEdge/Matched/ConeLower.lean`.
 -/
 
 noncomputable section
@@ -230,63 +231,6 @@ theorem mc_seed (hq : 2 ≤ q) (hn : 2 ≤ n) (hconn : G.Connected) (hdeg : ∀ 
   exact k2_iidLawW_deg hq hn hconn (reW_isSampling hn hconn) hdeg h1 h2 h3 hE (fun _ he => reW_add_swap he) hη hη1 hm
 
 end Graph
-
-/-! ## The lower bound on `T₂` -/
-
-/-- **Lower bound at `k = 2`** on at least three sites of maximum degree `d`: `E (diam G + log (1/θ)) ≤ 36 d T₂`. -/
-theorem mc_lower {G : SimpleGraph (Fin n)} [DecidableRel G.Adj] (hq : 2 ≤ q) (hn : 3 ≤ n) (hconn : G.Connected)
-    {d : ℕ} (hdeg : ∀ v, G.degree v ≤ d) (hθ4 : θ ≤ 1 / 4) {T₂ : ℕ}
-    (h : AFwdLe (iidLawW n q (reW G) T₂) 2 θ) :
-    (reE G : ℝ) * (G.diam + Real.log (1 / θ)) ≤ 36 * d * T₂ := by
-  classical
-  have hE : (0 : ℝ) < reE G := by exact_mod_cast reE_pos (by omega) hconn
-  let x : Fin n := ⟨0, by omega⟩
-  have hT : (0 : ℝ) ≤ T₂ := Nat.cast_nonneg _
-  have : Nontrivial (Fin n) := Fin.nontrivial_iff_two_le.mpr (by omega)
-  have hdx : 0 < G.degree x := hconn.preconnected.degree_pos_of_nontrivial x
-  have hd0 : (0 : ℝ) < d := by exact_mod_cast hdx.trans_le (hdeg x)
-  have hmd : MaxDegLe G d := fun v => by
-    refine le_trans (le_of_eq ?_) (hdeg v)
-    rw [← SimpleGraph.card_neighborFinset_eq_degree]
-    congr 1
-    ext w
-    simp
-  have h1 := ConeLower.cone_lower_diam hq (by omega) hconn hmd hθ4 (h 1 1 (by norm_num))
-  have hl2 := Real.log_two_gt_d9
-  norm_num at hl2
-  have hcone : (reE G : ℝ) * G.diam ≤ 12 * d * T₂ := by
-    have e : Real.log 2 / 8 * ((reE G : ℝ) / d) * G.diam = Real.log 2 * (reE G * G.diam) / (8 * d) := by
-      field_simp
-    rw [e, div_le_iff₀ (by positivity)] at h1
-    have h2 : 0 ≤ (reE G : ℝ) * G.diam := by positivity
-    have h3 := mul_le_mul_of_nonneg_right hl2.le h2
-    linarith
-  have hne : ({x} : Finset (Fin n)) ≠ Finset.univ := fun h => by
-    have := congrArg Finset.card h
-    simp at this
-    omega
-  have hbd : (SetChain.bd G {x}).card ≤ d := by
-    refine le_trans ?_ (hdeg x)
-    rw [← SimpleGraph.card_neighborFinset_eq_degree]
-    refine Finset.card_le_card_of_injOn Prod.snd ?_ ?_
-    · intro p hp
-      obtain ⟨hp1, -, hp3⟩ := SetChain.mem_bd.1 hp
-      rw [Finset.mem_singleton] at hp1
-      simpa [hp1] using hp3
-    · intro p hp p' hp' hpp
-      have h1 := Finset.mem_singleton.1 (SetChain.mem_bd.1 hp).1
-      have h2 := Finset.mem_singleton.1 (SetChain.mem_bd.1 hp').1
-      exact Prod.ext (h1.trans h2.symm) hpp
-  have h4 := log_le_of_parErrLe hq hn (reW_nonneg G) (sum_reW (reE_pos (by omega) hconn))
-    (Finset.singleton_nonempty x) hne hθ4 (h 2 0 (by norm_num))
-  rw [cutW_reW_eq_bd] at h4
-  have hcut : (reE G : ℝ) * Real.log (1 / θ) ≤ 24 * d * T₂ := by
-    have hbd' : ((SetChain.bd G {x}).card : ℝ) ≤ d := by exact_mod_cast hbd
-    calc (reE G : ℝ) * Real.log (1 / θ)
-        ≤ reE G * (24 * (((SetChain.bd G {x}).card : ℝ) / reE G) * T₂) := mul_le_mul_of_nonneg_left h4 hE.le
-      _ = 24 * ((SetChain.bd G {x}).card : ℝ) * T₂ := by field_simp
-      _ ≤ _ := by gcongr
-  linarith
 
 /-! ## Two sites -/
 

@@ -3,6 +3,7 @@ import StrongKDesign.BlockMiddle.TreeGap
 import StrongKDesign.BlockMiddle.Parallel
 import StrongKDesign.Middle.Gluing
 import RqcLean.Entropy.JensenShannon.Bounds
+import RqcLean.Entropy.JensenShannon.Metric
 
 /-!
 # An independent edge against a fresh matching layer, and the gap of a random layer

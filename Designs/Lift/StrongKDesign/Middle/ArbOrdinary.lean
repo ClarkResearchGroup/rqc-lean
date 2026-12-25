@@ -1,4 +1,6 @@
 import StrongKDesign.Middle.ArbReverse
+import StrongKDesign.Brickwork.Middle.Cor45
+import StrongKDesign.Criteria.Definitions
 
 /-!
 # The ordinary-sector recursion for arbitrary `g`-sweeps
@@ -15,8 +17,7 @@ by a `SweepSeq` (`exists_sweepSeq`). Along a `SweepSeq`, a per-window bound `Win
 
 * `exists_sweepSeq`: a list with `R ≥ 1` windows is `x ++ S.list R`;
 * `secLe_of_winBound_log`, `secLe_of_winBound`, `secLe_ordinary_arbG`, `secLe_small_arbG` (generic rate `a0`) and
-  their instances `secLe_ordinary_arb`, `secLe_small_arb`;
-* `secLe_zero_zero`: the sector `(0, 0)`.
+  their instances `secLe_ordinary_arb`, `secLe_small_arb`.
 -/
 
 open Matrix
@@ -181,12 +182,5 @@ theorem secLe_small_arb (hq : 2 ≤ q) (hk : 1 ≤ k) (hn2 : 2 ≤ n) (hθ : 0 <
     (l : List (Edge n)) (S : SweepSeq n g) {s : ℕ} (hs : arbNord n q k g Δ θ ≤ s) :
     SecLe n q p p' (l ++ S.list s) (midTmin k θ / 2) :=
   secLe_small_arbG (arbA0_nonneg hq hΔ) hq hk hn2 hθ hθ2 hpk hwin l S hs
-
-/-- The sector `(0, 0)` is trivial: the global twirl acts as the identity, and `D(ρ‖Eρ) = 0`. -/
-theorem secLe_zero_zero (hq : 1 ≤ q) (l : List (Edge n)) {t : ℝ} (ht : 0 ≤ t) : SecLe n q 0 0 l t := by
-  intro α _ _ ρ hρ hpd
-  refine (Drel_haarCE_le_index_n 0 0 α hq (posDef_chanList 0 0 α l hpd)
-    (by rw [trace_chanList]; exact hρ.2)).trans ?_
-  simp [ht]
 
 end StrongKDesign

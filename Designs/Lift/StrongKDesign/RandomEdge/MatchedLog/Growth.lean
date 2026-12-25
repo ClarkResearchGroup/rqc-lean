@@ -59,13 +59,6 @@ theorem rcSigma_div_reE_le_one {G : SimpleGraph (Fin n)} [DecidableRel G.Adj] (h
     exact_mod_cast SetChain.card_bd_le G _
   exact div_le_one_of_le₀ (h1.trans h2) (Nat.cast_nonneg _)
 
-/-- The weight of a pair projector in a state is at most `1`. -/
-theorem re_trace_latPair_le_one (hq : 1 ≤ q) {σ : LatM} (hσ : σ ∈ Rqc.stateSet (PReg n q (r + 1) (r' + 1) × α))
-    (A : Finset (Fin n)) (i : Fin (r + 1)) (j : Fin (r' + 1)) : (latPair α A i j * σ).trace.re ≤ 1 := by
-  have h := Rqc.re_trace_mul_nonneg (posSemidef_one_sub_latPair α hq A i j) hσ.1
-  rw [Matrix.sub_mul, Matrix.one_mul, trace_sub, Complex.sub_re, hσ.2] at h
-  linarith
-
 /-- `re tr(X Φσ) = Σ_e w_e re tr(X E_e σ)`. -/
 theorem re_trace_mul_avgGateCEw (w : Edge n → ℝ) (X σ : LatM) :
     (X * avgGateCEw (r + 1) (r' + 1) α w σ).trace.re =
@@ -254,20 +247,6 @@ theorem latPair_annChanW_growth (hq : 2 ≤ q) (hn : 2 ≤ n) {G : SimpleGraph (
         linarith
 
 /-! ## The cap on the Bell defect -/
-
-/-- If every pair weight at `A` is at most `B`, so is the weight of the Bell defect `K_A`. -/
-theorem re_trace_bellK_le_of_latPair {σ : LatM} {A : Finset (Fin n)} {B : ℝ}
-    (h : ∀ i j, (latPair α A i j * σ).trace.re ≤ B) : (bellK α A * σ).trace.re ≤ B := by
-  have hN : (0 : ℝ) < (((r + 1) * (r' + 1) : ℕ) : ℝ) := by positivity
-  have hc : ((((r + 1) * (r' + 1) : ℕ) : ℂ))⁻¹ = (((((r + 1) * (r' + 1) : ℕ) : ℝ)⁻¹ : ℝ) : ℂ) := by push_cast; rfl
-  have hs : ∑ i, ∑ j, (latPair α A i j * σ).trace.re ≤ (((r + 1) * (r' + 1) : ℕ) : ℝ) * B := by
-    calc _ ≤ ∑ _i : Fin (r + 1), ∑ _j : Fin (r' + 1), B :=
-          Finset.sum_le_sum fun i _ => Finset.sum_le_sum fun j _ => h i j
-      _ = _ := by simp [mul_assoc]
-  rw [bellK, hc, Matrix.smul_mul, trace_smul, smul_eq_mul, Complex.re_ofReal_mul]
-  simp only [Finset.sum_mul, trace_sum, Complex.re_sum]
-  rw [inv_mul_le_iff₀ hN]
-  exact hs
 
 /-- The number of gates in `bellK_annChanW_le_of_weight` makes the transient at most `q^(-2ℓ)`. -/
 theorem growth_transient_le (hq : 2 ≤ q) {ρ : ℝ} (hρ0 : 0 < ρ) (hρ1 : ρ ≤ 1) {K ℓ T : ℕ}

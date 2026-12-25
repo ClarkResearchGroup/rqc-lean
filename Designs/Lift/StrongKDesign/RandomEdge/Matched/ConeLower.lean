@@ -5,6 +5,7 @@ import StrongDesign.LightconeProof
 import StrongDesign.MixedCov
 import StrongDesign.MixedUnitary
 import StrongDesign.CircuitTwirl
+import StrongKDesign.RandomEdge.Matched.CutLower
 
 /-!
 # Light-cone lower bound at constant error for random edges
@@ -42,6 +43,8 @@ maximum degree `d`, `r = d/E`.
 * `cone_lower_dist`: `ε ≤ 1/4` implies `T ≥ (log 2 / 8) (E/d) dist(x, y)`, with no additive constant.
 * `cone_lower_dist_exp`: `ε ≤ 1/4` implies `T ≥ (E/(e d)) (dist(x, y) - log 4)`.
 * `cone_lower_diam`, `cone_lower_diam_exp`: the same with the diameter of `G`.
+* `mc_lower`: together with the one-site cut, `E (diam G + log (1/θ)) ≤ 36 d T₂` on at least three sites, if `T₂`
+  gates have parallel error at most `θ ≤ 1/4` in all sectors of order at most 2.
 -/
 
 open Matrix MeasureTheory Finset
@@ -904,3 +907,72 @@ theorem cone_lower_diam_exp (hq : 2 ≤ q) (hn : 2 ≤ n) (hconn : G.Connected) 
   exact cone_lower_dist_exp hq hn hconn hd hε4 hε x y
 
 end StrongKDesign.ConeLower
+
+namespace StrongKDesign
+
+/-! ## The light cone and one site together -/
+
+section CountLower
+
+open StrongDesign
+
+variable {n q : ℕ} {θ : ℝ}
+
+/-- **Lower bound at `k = 2`** on at least three sites of maximum degree `d`: `E (diam G + log (1/θ)) ≤ 36 d T₂`. -/
+theorem mc_lower {G : SimpleGraph (Fin n)} [DecidableRel G.Adj] (hq : 2 ≤ q) (hn : 3 ≤ n) (hconn : G.Connected)
+    {d : ℕ} (hdeg : ∀ v, G.degree v ≤ d) (hθ4 : θ ≤ 1 / 4) {T₂ : ℕ}
+    (h : AFwdLe (iidLawW n q (reW G) T₂) 2 θ) :
+    (reE G : ℝ) * (G.diam + Real.log (1 / θ)) ≤ 36 * d * T₂ := by
+  classical
+  have hE : (0 : ℝ) < reE G := by exact_mod_cast reE_pos (by omega) hconn
+  let x : Fin n := ⟨0, by omega⟩
+  have hT : (0 : ℝ) ≤ T₂ := Nat.cast_nonneg _
+  have : Nontrivial (Fin n) := Fin.nontrivial_iff_two_le.mpr (by omega)
+  have hdx : 0 < G.degree x := hconn.preconnected.degree_pos_of_nontrivial x
+  have hd0 : (0 : ℝ) < d := by exact_mod_cast hdx.trans_le (hdeg x)
+  have hmd : MaxDegLe G d := fun v => by
+    refine le_trans (le_of_eq ?_) (hdeg v)
+    rw [← SimpleGraph.card_neighborFinset_eq_degree]
+    congr 1
+    ext w
+    simp
+  have h1 := ConeLower.cone_lower_diam hq (by omega) hconn hmd hθ4 (h 1 1 (by norm_num))
+  have hl2 := Real.log_two_gt_d9
+  norm_num at hl2
+  have hcone : (reE G : ℝ) * G.diam ≤ 12 * d * T₂ := by
+    have e : Real.log 2 / 8 * ((reE G : ℝ) / d) * G.diam = Real.log 2 * (reE G * G.diam) / (8 * d) := by
+      field_simp
+    rw [e, div_le_iff₀ (by positivity)] at h1
+    have h2 : 0 ≤ (reE G : ℝ) * G.diam := by positivity
+    have h3 := mul_le_mul_of_nonneg_right hl2.le h2
+    linarith
+  have hne : ({x} : Finset (Fin n)) ≠ Finset.univ := fun h => by
+    have := congrArg Finset.card h
+    simp at this
+    omega
+  have hbd : (SetChain.bd G {x}).card ≤ d := by
+    refine le_trans ?_ (hdeg x)
+    rw [← SimpleGraph.card_neighborFinset_eq_degree]
+    refine Finset.card_le_card_of_injOn Prod.snd ?_ ?_
+    · intro p hp
+      obtain ⟨hp1, -, hp3⟩ := SetChain.mem_bd.1 hp
+      rw [Finset.mem_singleton] at hp1
+      simpa [hp1] using hp3
+    · intro p hp p' hp' hpp
+      have h1 := Finset.mem_singleton.1 (SetChain.mem_bd.1 hp).1
+      have h2 := Finset.mem_singleton.1 (SetChain.mem_bd.1 hp').1
+      exact Prod.ext (h1.trans h2.symm) hpp
+  have h4 := log_le_of_parErrLe hq hn (reW_nonneg G) (sum_reW (reE_pos (by omega) hconn))
+    (Finset.singleton_nonempty x) hne hθ4 (h 2 0 (by norm_num))
+  rw [cutW_reW_eq_bd] at h4
+  have hcut : (reE G : ℝ) * Real.log (1 / θ) ≤ 24 * d * T₂ := by
+    have hbd' : ((SetChain.bd G {x}).card : ℝ) ≤ d := by exact_mod_cast hbd
+    calc (reE G : ℝ) * Real.log (1 / θ)
+        ≤ reE G * (24 * (((SetChain.bd G {x}).card : ℝ) / reE G) * T₂) := mul_le_mul_of_nonneg_left h4 hE.le
+      _ = 24 * ((SetChain.bd G {x}).card : ℝ) * T₂ := by field_simp
+      _ ≤ _ := by gcongr
+  linarith
+
+end CountLower
+
+end StrongKDesign

@@ -1,4 +1,5 @@
 import StrongKDesign.RandomEdge.Chan
+import StrongKDesign.Brickwork.Middle.Cor45
 
 /-!
 # The averaged channel of i.i.d. random edges: decay from a static inequality

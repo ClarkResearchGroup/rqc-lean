@@ -1,5 +1,7 @@
 import StrongKDesign.Middle.ArbBase
 import StrongKDesign.Middle.MixedDischarge
+import StrongKDesign.Criteria.Definitions
+import StrongKDesign.Middle.Lemma52
 
 /-!
 # Eisert's Proposition 5.4 along a sequence of `g`-sweeps

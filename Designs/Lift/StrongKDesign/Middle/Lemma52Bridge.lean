@@ -1,8 +1,8 @@
-import StrongKDesign.Middle.Lemma52
 import StrongKDesign.Middle.LocalProj
+import StrongKDesign.KCopies.Pairs.PairOperators
 
 /-!
-# Lemma 5.2 for the local pairing projections of the region bridge
+# The local pairing projections of the region bridge are dominated by the pair projectors
 
 Notes `Notes/strong_designs_lattice_rewrite.pdf`, Lemmas 5.1–5.2; wave-5 step 4. `StrongKDesign/Middle/Lemma52.lean`
 proves Eisert's Lemma 5.2 for any projector `P` with `P ≤ c Σ_{ij} Ω_{ij,B}` (`PairDominated`). This file supplies that
@@ -11,14 +11,17 @@ hypothesis for the local pairing projection `P_B = 1 − regionPairKerProj (regi
 `pairOp h i j ⊗ 1` to `h Ω_{ij,B}` (`bridgePairCompat_regionEquiv`, an entry computation), so Lemma 5.1 gives
 `P_B ≤ α_h⁻¹ Σ_{ij} Ω_{ij,B}` (`pairDominated_localPairProj`).
 
+## Main definitions
+
+* `PairDominated`: the comparison `P ≤ c Σ_{ij} Ω_{ij,B}`;
+* `BridgePairCompat`: a region bridge carries `pairOp h i j ⊗ 1` to `h Ω_{ij,B}`.
+
 ## Main results
 
+* `pairDominated_of_compat`: Lemma 5.1 through a region bridge;
 * `pairOp_apply_iff`: the entries of the pair operator `pairOp d i j`;
 * `latPair_apply`, `pairOpSub_apply`: the entries of `Ω_{ij,B}` and of `pairOp h i j ⊗ 1` in the region relabelling;
-* **`bridgePairCompat_regionEquiv`**, **`pairDominated_localPairProj`**, `PairDominated.mono`;
-* **`pairWeightLe_of_parErrLe`**: the hypothesis `PairWeightLe` of `LocalProj.lean`
-  (Lemma 5.2 in hypothesis form) from the `(1,1)` error of the prefix, with
-  `τ = α_h⁻¹ (r + 1)(r' + 1)(h⁻² + η)`, `h = q^{|B|}`.
+* **`bridgePairCompat_regionEquiv`**, **`pairDominated_localPairProj`**, `PairDominated.mono`.
 -/
 
 open Matrix
@@ -29,6 +32,78 @@ noncomputable section
 namespace StrongKDesign
 
 open StrongDesign StrongDesign.GridDBrick
+
+/-! ## A projection dominated by the pair projections -/
+
+section Dominated
+
+variable {n q r r' : ℕ} {α : Type} [Fintype α] [DecidableEq α]
+
+variable (α) in
+/-- **Eisert's Lemma 5.1 in the form used here** (a hypothesis of precise form): the projector `P` (the local pairing
+projector `P_B` of the region `B`) satisfies `P ≤ c Σ_{ij} Ω_{ij,B}` in Loewner order. Lemma 5.1 gives it with
+`c = 1/α_h`, `α_h = 1 − (p + p' − 2)/h` (see `pairDominated_of_compat`). -/
+def PairDominated (B : Finset (Fin n)) (c : ℝ)
+    (P : Matrix (PReg n q (r + 1) (r' + 1) × α) (PReg n q (r + 1) (r' + 1) × α) ℂ) : Prop :=
+  ((c : ℂ) • (∑ i, ∑ j, latPair (q := q) α B i j) - P).PosSemidef
+
+end Dominated
+
+section CompatDef
+
+variable {n q r r' : ℕ} {α : Type} [Fintype α] [DecidableEq α] {h : ℕ} {β : Type*} [Fintype β] [DecidableEq β]
+
+/-- **Compatibility of a region bridge with the pair projectors** (a hypothesis of precise form): the relabelling
+`e` of the lattice register onto the mixed register `(Idx h p × Idx h p') × β` of the region `B` carries
+`pairOp h i j ⊗ 1_β = h Ω_{ij} ⊗ 1` to `h · Ω_{ij,B}`. A bridge built from `(↥B → Fin q) ≃ Fin h` on every copy
+(with the complement in `β`) has this property. -/
+def BridgePairCompat (B : Finset (Fin n))
+    (e : PReg n q (r + 1) (r' + 1) × α ≃ MReg h (r + 1) (r' + 1) β) : Prop :=
+  ∀ i j, ((Rqc.Weingarten.pairOp h i j) ⊗ₖ (1 : Matrix β β ℂ)).submatrix e e = (h : ℂ) • latPair α B i j
+
+omit [Fintype α] in
+/-- **Eisert's Lemma 5.1 on a region, through a compatible bridge**: `1 − Q_B ≤ α_h⁻¹ Σ_{ij} Ω_{ij,B}`, i.e.
+`PairDominated α B α_h⁻¹ (1 − regionPairKerProj e)`. -/
+theorem pairDominated_of_compat (hh : 0 < h) (hα : 0 < pairAlpha h (r + 1) (r' + 1))
+    {B : Finset (Fin n)} {e : PReg n q (r + 1) (r' + 1) × α ≃ MReg h (r + 1) (r' + 1) β}
+    (hc : BridgePairCompat B e) :
+    PairDominated α B (pairAlpha h (r + 1) (r' + 1))⁻¹ (1 - regionPairKerProj e) := by
+  have h51 := ((pairKerCompl_le_pairSum_div (p := r + 1) (p' := r' + 1) hh hα).kronecker
+    (PosSemidef.one (n := β) (R := ℂ))).submatrix e
+  unfold PairDominated
+  convert h51 using 1
+  set a := pairAlpha h (r + 1) (r' + 1)
+  have hh0 : (h : ℂ) ≠ 0 := by exact_mod_cast hh.ne'
+  have hsum : (((a * h)⁻¹ • Rqc.Weingarten.pairSum h (r + 1) (r' + 1)) ⊗ₖ (1 : Matrix β β ℂ)).submatrix e e =
+      ((a⁻¹ : ℝ) : ℂ) • ∑ i, ∑ j, latPair (q := q) α B i j := by
+    rw [smul_kronecker, Rqc.Weingarten.pairSum, sum_kronecker_right]
+    simp_rw [sum_kronecker_right]
+    have hsplit : (((a * h)⁻¹ : ℝ) • ∑ i, ∑ j,
+        Rqc.Weingarten.pairOp h i j ⊗ₖ (1 : Matrix β β ℂ)).submatrix e e =
+        ((a * h)⁻¹ : ℝ) • ∑ i : Fin (r + 1), ∑ j : Fin (r' + 1),
+          (Rqc.Weingarten.pairOp h i j ⊗ₖ (1 : Matrix β β ℂ)).submatrix e e := by
+      ext x y
+      simp [Matrix.sum_apply]
+    rw [hsplit]
+    unfold BridgePairCompat at hc
+    simp_rw [hc, ← Finset.smul_sum]
+    rw [← Complex.coe_smul, smul_smul]
+    congr 1
+    push_cast
+    field_simp
+  have hone : ((1 - Rqc.Weingarten.pairKerProj h (r + 1) (r' + 1)) ⊗ₖ (1 : Matrix β β ℂ)).submatrix e e =
+      1 - regionPairKerProj e := by
+    rw [← one_sub_pairKerProjA]
+    change (1 : Matrix (MReg h (r + 1) (r' + 1) β) _ ℂ).submatrix e e -
+      (pairKerProjA h (r + 1) (r' + 1) β).submatrix e e = _
+    rw [submatrix_one_equiv]
+    rfl
+  rw [Rqc.sub_kronecker']
+  change _ = (((a * h)⁻¹ • Rqc.Weingarten.pairSum h (r + 1) (r' + 1)) ⊗ₖ (1 : Matrix β β ℂ)).submatrix e e -
+    ((1 - Rqc.Weingarten.pairKerProj h (r + 1) (r' + 1)) ⊗ₖ (1 : Matrix β β ℂ)).submatrix e e
+  rw [hsum, hone]
+
+end CompatDef
 
 /-! ## Entries -/
 
@@ -203,28 +278,6 @@ theorem pairDominated_localPairProj (hq : 1 ≤ q) (B : Finset (Fin n))
     (bridgePairCompat_regionEquiv B (pow_pos (by omega) _) (regionFinEquiv B))
 
 end Compat
-
-/-! ## `PairWeightLe` from the `(1,1)` error -/
-
-section Weight
-
-variable {n q r r' : ℕ}
-
-/-- **Eisert's Lemma 5.2 in the hypothesis form `PairWeightLe` of `LocalProj.lean`.** If the schedule `S` has
-`(1,1)` error at most `η` and `α_h > 0` (`h = q^{|B|}`), then
-`PairWeightLe n q r r' B (List.ofFn S) (α_h⁻¹ (r + 1)(r' + 1)(h⁻² + η))`. -/
-theorem pairWeightLe_of_parErrLe (hq : 2 ≤ q) (hn : 1 ≤ n) (B : Finset (Fin n)) {a : ℕ} (S : Fin a → Edge n)
-    {η : ℝ} (hS : ParErrLe (lawAvg (q := q) S) 1 1 η)
-    (hα : 0 < pairAlpha (q ^ B.card) (r + 1) (r' + 1)) :
-    PairWeightLe n q r r' B (List.ofFn S) ((pairAlpha (q ^ B.card) (r + 1) (r' + 1))⁻¹ *
-      (((r : ℝ) + 1) * ((r' : ℝ) + 1) * (1 / ((q : ℝ) ^ B.card) ^ 2 + η))) := by
-  intro α _ _ ρ hρ hQ
-  exact proj_weight_le_of_Q hq hn B S hS (inv_nonneg.2 hα.le)
-    (pairDominated_localPairProj (α := α) (by omega) B hα) hρ hQ
-
-variable {L D k : ℕ} {θ : ℝ} {α : Type} [Fintype α] [DecidableEq α]
-
-end Weight
 
 end StrongKDesign
 

@@ -5,6 +5,7 @@ import StrongKDesign.RandomEdge.Exp.Graph
 import Misc.Designs.StrongKDesign.Graph.Cells.BlocksToGates
 import Misc.Designs.StrongKDesign.Graph.ExpanderSingleLogConst
 import Misc.Designs.StrongKDesign.Graph.ExpanderSingleLogStatement
+import StrongKDesign.RandomEdge.Assembly
 
 /-!
 # Static inequalities for random edges of a graph

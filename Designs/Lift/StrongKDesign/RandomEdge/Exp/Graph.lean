@@ -1,8 +1,8 @@
 import StrongKDesign.Graph.Expander.Coloring
 import StrongDesign.ExpanderDefs
-import StrongKDesign.RandomEdge.Assembly
 import StrongKDesign.RandomEdge.ExpanderStatement
 import StrongKDesign.RandomEdge.TreePacking
+import RqcLean.Graph.EdgeBoundary
 
 /-!
 # The uniform ordered-edge weight of a graph
@@ -18,8 +18,9 @@ section 5.GR of `Notes/wip/witness/random_edge_blueprint.md`, section 2 M1, M2.
 * `reE_pos`: a connected graph on `n ≥ 2` sites has an edge; `reW_nonneg`.
 * `reCard_filter_adj`: there are `2E` ordered adjacent pairs.
 * `sum_reW_mul` (**Lemma A**): for `f` invariant under `edgeSwap`, `E · Σ_e reW G e · f e = Σ_{e ∈ gEdges G} f e`;
-  `sum_reW`: `reW G` is a probability vector once `E > 0`; `sum_gEdges_Drel_eq`:
-  `Σ_{e ∈ gEdges G} D(ρ‖E_e ρ) = E · g_{reW G}(ρ)`.
+  `sum_reW`: `reW G` is a probability vector once `E > 0`.
+* `reE_eq_card_edgeFinset`: `E = |G.edgeFinset|`; `sum_edge_cross`, `sum_edge_cross'`, `sum_adj_const`,
+  `sum_edge_bound`: sums over ordered edges, split by whether the edge crosses the boundary of a set.
 * `cutW_reW`: `cutW (reW G) A = |∂A| / E` with `∂A` the adjacent pairs of `A × Aᶜ`; `card_boundary_compl`:
   `|∂Aᶜ| = |∂A|`.
 * `reChat_cut_le` (**Lemma B(2)**): under `EdgeExpansionGe G h`, every non-absorbed `A` has
@@ -91,14 +92,6 @@ theorem sum_reW_mul (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (f : Edge n �
   · have hE : (reE G : ℝ) ≠ 0 := Nat.cast_ne_zero.2 h0.ne'
     rw [show (reE G : ℝ) * (2 * (1 / (2 * (reE G : ℝ)) * ∑ e ∈ gEdges G, f e)) =
         ((reE G : ℝ) * (reE G : ℝ)⁻¹) * ∑ e ∈ gEdges G, f e by ring, mul_inv_cancel₀ hE, one_mul]
-
-/-- `Σ_{e ∈ gEdges G} D(ρ‖E_e ρ) = E · g_{reW G}(ρ)`. -/
-theorem sum_gEdges_Drel_eq {q : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (p p' : ℕ) (α : Type*)
-    [Fintype α] [DecidableEq α] (ρ : Matrix (PReg n q p p' × α) (PReg n q p p' × α) ℂ) :
-    ∑ e ∈ gEdges G, Rqc.Drel ρ (gateCE p p' α e ρ) = (reE G : ℝ) * gAvgW p p' α (reW G) ρ := by
-  unfold gAvgW
-  exact (sum_reW_mul G (fun e => Rqc.Drel ρ (gateCE p p' α e ρ)) fun e => by
-    simp only [gateCE_edgeSwap]).symm
 
 /-- `cutW (reW G) A = |∂A| / E`, `∂A` the adjacent pairs of `A × Aᶜ`. -/
 theorem cutW_reW (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (A : Finset (Fin n)) :
@@ -224,5 +217,83 @@ theorem reW_add_swap {G : SimpleGraph (Fin n)} [DecidableRel G.Adj] {e : Edge n}
   simp only [reW, he, he', ↓reduceIte]
   apply le_of_eq
   ring
+
+/-! ## Sums over the edges that cross the boundary of a set -/
+
+section CrossingSums
+
+/-- Ordered edges `e` with `e.1.1 ∈ A`, `e.1.2 ∉ A`, adjacent in `G`, are the crossing pairs `bd G A`. -/
+theorem sum_edge_cross (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (A : Finset (Fin n))
+    (F : Fin n × Fin n → ℝ) :
+    ∑ e : Edge n, (if e.1.1 ∈ A ∧ e.1.2 ∉ A ∧ G.Adj e.1.1 e.1.2 then F e.1 else 0) =
+      ∑ p ∈ SetChain.bd G A, F p := by
+  rw [← Finset.sum_filter]
+  refine Finset.sum_bij (fun e _ => e.1) ?_ ?_ ?_ ?_
+  · intro e he
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at he
+    exact SetChain.mem_bd.2 he
+  · intro e₁ _ e₂ _ h
+    exact Subtype.ext h
+  · intro p hp
+    have hp' := SetChain.mem_bd.1 hp
+    have hne : p.1 ≠ p.2 := fun h => hp'.2.1 (h ▸ hp'.1)
+    refine ⟨⟨p, hne⟩, ?_, rfl⟩
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and]
+    exact hp'
+  · intro e _
+    rfl
+
+/-- The other orientation: ordered edges with `e.1.2 ∈ A`, `e.1.1 ∉ A` are the reversed crossing pairs. -/
+theorem sum_edge_cross' (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (A : Finset (Fin n))
+    (F : Fin n × Fin n → ℝ) :
+    ∑ e : Edge n, (if e.1.2 ∈ A ∧ e.1.1 ∉ A ∧ G.Adj e.1.1 e.1.2 then F (e.1.2, e.1.1) else 0) =
+      ∑ p ∈ SetChain.bd G A, F p := by
+  rw [← sum_edge_cross G A F]
+  refine Fintype.sum_equiv edgeSwapEquiv _ _ fun e => ?_
+  show _ = (if e.1.2 ∈ A ∧ e.1.1 ∉ A ∧ G.Adj e.1.2 e.1.1 then F (e.1.2, e.1.1) else 0)
+  simp only [G.adj_comm e.1.2 e.1.1]
+
+theorem sum_adj_const (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (X : ℝ) :
+    ∑ e : Edge n, (if G.Adj e.1.1 e.1.2 then X else 0) = 2 * (reE G : ℝ) * X := by
+  rw [← Finset.sum_filter, Finset.sum_const, nsmul_eq_mul, reCard_filter_adj]
+  push_cast
+  ring
+
+/-- The sum over ordered edges of the per-edge bounds. -/
+theorem sum_edge_bound (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (A : Finset (Fin n)) (X : ℝ)
+    (F : Fin n × Fin n → ℝ) :
+    ∑ e : Edge n, 1 / (2 * (reE G : ℝ)) * ((if G.Adj e.1.1 e.1.2 then X else 0) +
+      (if e.1.1 ∈ A ∧ e.1.2 ∉ A ∧ G.Adj e.1.1 e.1.2 then F e.1 - X else 0) +
+      (if e.1.2 ∈ A ∧ e.1.1 ∉ A ∧ G.Adj e.1.1 e.1.2 then F (e.1.2, e.1.1) - X else 0)) =
+    1 / (2 * (reE G : ℝ)) * (2 * (reE G : ℝ) * X + 2 * ∑ p ∈ SetChain.bd G A, (F p - X)) := by
+  rw [← Finset.mul_sum, Finset.sum_add_distrib, Finset.sum_add_distrib, sum_adj_const,
+    sum_edge_cross G A (fun p => F p - X), sum_edge_cross' G A (fun p => F p - X)]
+  ring
+
+/-- `E = reE G` is the number of edges of `G`. -/
+theorem reE_eq_card_edgeFinset (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] :
+    reE G = G.edgeFinset.card := by
+  rw [reE_eq]
+  refine Finset.card_bij (fun e _ => s(e.1.1, e.1.2)) ?_ ?_ ?_
+  · intro e he
+    rw [mem_gEdges] at he
+    rw [SimpleGraph.mem_edgeFinset, SimpleGraph.mem_edgeSet]
+    exact he.2
+  · intro e₁ h₁ e₂ h₂ h
+    rw [mem_gEdges] at h₁ h₂
+    rcases Sym2.eq_iff.1 h with ⟨ha, hb⟩ | ⟨ha, hb⟩
+    · exact Subtype.ext (Prod.ext ha hb)
+    · exfalso
+      have h3 : e₂.1.2 < e₂.1.1 := by rw [← ha, ← hb]; exact h₁.1
+      exact lt_asymm h₂.1 h3
+  · intro z hz
+    induction z using Sym2.ind with
+    | h u v =>
+      rw [SimpleGraph.mem_edgeFinset, SimpleGraph.mem_edgeSet] at hz
+      rcases lt_or_gt_of_ne (G.ne_of_adj hz) with h | h
+      · exact ⟨⟨(u, v), G.ne_of_adj hz⟩, mem_gEdges.2 ⟨h, hz⟩, rfl⟩
+      · exact ⟨⟨(v, u), (G.ne_of_adj hz).symm⟩, mem_gEdges.2 ⟨h, hz.symm⟩, Sym2.eq_swap⟩
+
+end CrossingSums
 
 end StrongKDesign

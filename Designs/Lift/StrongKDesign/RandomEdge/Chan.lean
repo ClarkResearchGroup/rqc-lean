@@ -1,5 +1,8 @@
 import StrongKDesign.Middle.ArbBase
 import StrongKDesign.RandomEdge.WeakStatement
+import RqcLean.Entropy.Factorization.BlockFactor
+import StrongKDesign.Middle.SweepBrickwork
+import StrongKDesign.RandomEdge.Exp.Graph
 
 /-!
 # The averaged channel of i.i.d. gates on edges drawn from an arbitrary distribution
@@ -17,7 +20,11 @@ production) and `Weight.lean` (Pinsker step) from the uniform weight `unifW n` t
 ## Main results
 
 * `haarCE_annChanW`, `annChanW_haarCE`, `trace_annChanW`, `posDef_annChanW`, `mem_stateSet_annChanW`;
+* `annChanW_one` (`Φ^T` is unital), `trace_annChanW_mul` (`Φ^T` is self-adjoint in the trace pairing),
+  `annChanW_mul_mul_of_fixed`; `gateCE_edgeSwap`: `E_{swap e} = E_e`;
+* `sum_gEdges_Drel_eq`: `Σ_{e ∈ gEdges G} D(ρ‖E_e ρ) = E · g_{reW G}(ρ)`;
 * `annChanW_eq_sum`: `Φ^T = Σ_S w(S) chanList S`; `iidLawW_parProb`: outcome probabilities under `iidLawW`;
+  `unitarySupp_iidLawW`;
 * `Drel_haarCE_avgGateCEw_le` (step lemma): `x(Φρ) ≤ x(ρ) − g_w(ρ)`;
 * `parErrLe_iidLawW_of_Drel`: a bound `x(Φ^T ρ) ≤ 2 θ²` on all states gives `ParErrLe (iidLawW n q w T) p p' θ`.
 
@@ -283,5 +290,84 @@ theorem parErrLe_iidLawW_of_Drel (w : Edge n → ℝ) (hw0 : ∀ e, 0 ≤ w e) (
   exact hmain
 
 end Reduction
+
+/-! ## The channel on the identity and in the trace pairing -/
+
+section Trace
+
+variable (p p' : ℕ) (α : Type*) [Fintype α] [DecidableEq α] (w : Edge n → ℝ)
+
+/-- `Φ^T` is unital. -/
+theorem annChanW_one (hw1 : ∑ e, w e = 1) (T : ℕ) : annChanW (n := n) (q := q) p p' α w T 1 = 1 := by
+  induction T with
+  | zero => rw [annChanW_zero]
+  | succ T ih => rw [annChanW_succ, ih, avgGateCEw_one p p' α w hw1]
+
+/-- `Φ` is self-adjoint in the trace pairing. -/
+theorem trace_avgGateCEw_mul (X Y : Matrix (PReg n q p p' × α) (PReg n q p p' × α) ℂ) :
+    (avgGateCEw p p' α w X * Y).trace = (X * avgGateCEw p p' α w Y).trace := by
+  rw [avgGateCEw_apply, avgGateCEw_apply, Matrix.sum_mul, Matrix.mul_sum, trace_sum, trace_sum]
+  refine Finset.sum_congr rfl fun e _ => ?_
+  rw [Matrix.smul_mul, Matrix.mul_smul, trace_smul, trace_smul, (isCondExp_gateCE p p' α e).trace_mul]
+
+/-- `Φ^T` is self-adjoint in the trace pairing. -/
+theorem trace_annChanW_mul (T : ℕ) (X Y : Matrix (PReg n q p p' × α) (PReg n q p p' × α) ℂ) :
+    (annChanW p p' α w T X * Y).trace = (X * annChanW p p' α w T Y).trace := by
+  induction T generalizing X Y with
+  | zero => rw [annChanW_zero, annChanW_zero]
+  | succ T ih => rw [annChanW_succ, trace_avgGateCEw_mul, ih, annChanW_succ']
+
+/-- The law `iidLawW` only sees the values of test functions on unitaries. -/
+theorem unitarySupp_iidLawW (w : Edge n → ℝ) (T : ℕ) : UnitarySupp (iidLawW n q w T) := by
+  intro f g h
+  unfold iidLawW
+  refine Finset.sum_congr rfl fun S _ => ?_
+  rw [unitarySupp_lawAvg S f g h]
+
+end Trace
+
+section Fixed
+
+variable {p p' : ℕ}
+
+/-- `Φ^s` is a bimodule map over the fixed points of the global twirl. -/
+theorem annChanW_mul_mul_of_fixed (α : Type*) [Fintype α] [DecidableEq α] (w : Edge n → ℝ) (s : ℕ)
+    {a b : Matrix (PReg n q p p' × α) (PReg n q p p' × α) ℂ} (ha : haarCE p p' α a = a) (hb : haarCE p p' α b = b)
+    (X : Matrix (PReg n q p p' × α) (PReg n q p p' × α) ℂ) :
+    annChanW p p' α w s (a * X * b) = a * annChanW p p' α w s X * b := by
+  induction s with
+  | zero => simp only [annChanW_zero]
+  | succ s ih =>
+    rw [annChanW_succ, annChanW_succ, ih, avgGateCEw_apply, avgGateCEw_apply, Matrix.mul_sum, Matrix.sum_mul]
+    refine Finset.sum_congr rfl fun e _ => ?_
+    rw [((isCondExp_gateCE (q := q) p p' α e).isBimodSA (gateCE_haarCE p p' α e)).bimod a b _ ha hb,
+      Matrix.mul_smul, Matrix.smul_mul]
+
+end Fixed
+
+/-! ## Reversed edges, and sums over the edges of a graph -/
+
+section Swap
+
+theorem edgeSwap_edgeSwap (e : Edge n) : edgeSwap (edgeSwap e) = e := rfl
+
+/-- The gate twirl does not depend on the orientation of the edge. -/
+theorem gateCE_edgeSwap (p p' : ℕ) (α : Type*) [Fintype α] [DecidableEq α] (e : Edge n) :
+    gateCE (q := q) p p' α (edgeSwap e) = gateCE p p' α e :=
+  gateCE_eq_of_edgeSym_eq p p' α (by simp [edgeSym, edgeSwap, Sym2.eq_swap])
+
+end Swap
+
+section GraphSum
+
+/-- `Σ_{e ∈ gEdges G} D(ρ‖E_e ρ) = E · g_{reW G}(ρ)`. -/
+theorem sum_gEdges_Drel_eq {q : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (p p' : ℕ) (α : Type*)
+    [Fintype α] [DecidableEq α] (ρ : Matrix (PReg n q p p' × α) (PReg n q p p' × α) ℂ) :
+    ∑ e ∈ gEdges G, Rqc.Drel ρ (gateCE p p' α e ρ) = (reE G : ℝ) * gAvgW p p' α (reW G) ρ := by
+  unfold gAvgW
+  exact (sum_reW_mul G (fun e => Rqc.Drel ρ (gateCE p p' α e ρ)) fun e => by
+    simp only [gateCE_edgeSwap]).symm
+
+end GraphSum
 
 end StrongKDesign

@@ -2,6 +2,7 @@ import StrongKDesign.Tools.BellDefect.IvBlocks
 import StrongKDesign.Tools.BellDefect.SeedBoundary
 import StrongKDesign.Tools.BellDefect.SingleStatic
 import StrongKDesign.Tools.SetChain.Engine
+import StrongKDesign.RandomEdges.Step7SetProcess.OneGate
 
 /-!
 # Decay of the `Q`-sector entropy for an abstract block family
@@ -10,10 +11,7 @@ Instantiates `StrongKDesign.SetChain.setChain_decay_cut` for the trajectory
 `σ t = Φ^t σ₀` of the random-edge channel on a connected graph `G`, with a weighted block family
 `(w, A, Γ)` that contains edge blocks (weight `ω`) and interval blocks (weight `1`).
 
-## Main definitions
-
-* `sdR`, `sdB0`, `sdCS`, `sdB`: the fixed numbers `R = 2^97 - 1`, `B0 = 128 k log q`, the step constant `cS` and
-  the boundary constant `b0`.
+The numbers `sdR`, `sdB0`, `sdCS`, `sdB` are in `StrongKDesign/Constants/PairDefectBasic.lean`.
 
 ## Main results
 
@@ -32,42 +30,6 @@ namespace StrongKDesign
 
 open StrongDesign Rqc.Weingarten
 open Rqc hiding Reg UG embedGate
-
-/-- `R = 2^97 - 1`. -/
-def sdR : ℝ := 2 ^ 97 - 1
-
-/-- `B0 = 128 k log q`. -/
-def sdB0 (q k : ℕ) : ℝ := 128 * k * Real.log q
-
-/-- The step constant `cS`. -/
-def sdCS (q k r r' : ℕ) : ℝ := stepCS q r r' sdR (sdB0 q k) 36 (1 / 65)
-
-/-- The boundary constant `b0`. -/
-def sdB (q k r r' : ℕ) : ℝ := seedC1 q r r' sdR (sdB0 q k) + seedC2 (sdB0 q k) 36
-
-theorem one_le_sdR : (1 : ℝ) ≤ sdR := by unfold sdR; norm_num
-
-theorem sdB0_nonneg {q : ℕ} (hq : 2 ≤ q) (k : ℕ) : 0 ≤ sdB0 q k := by
-  unfold sdB0
-  have := log_nonneg_of_two_le hq
-  positivity
-
-theorem sdCS_nonneg {q : ℕ} (hq : 2 ≤ q) (k r r' : ℕ) : 0 ≤ sdCS q k r r' := by
-  unfold sdCS stepCS
-  have := log_nonneg_of_two_le hq
-  have := bellK0_pos r r'
-  have := sdB0_nonneg hq k
-  have := one_le_sdR
-  have h1 : 0 ≤ (1 + sdR) * (3 + 8 * bellK0 r r' * Real.log q) := by
-    apply mul_nonneg <;> positivity
-  have h2 : 0 ≤ sdB0 q k * 36 * (1 + 1 / (1 / 65 : ℝ)) * (2 + 1 / 65) := by positivity
-  linarith
-
-theorem sdB_nonneg {q : ℕ} (hq : 2 ≤ q) (k r r' : ℕ) : 0 ≤ sdB q k r r' := by
-  unfold sdB
-  have h1 := seedC1_nonneg (r := r) (r' := r') (by omega : 1 ≤ q) (by linarith [one_le_sdR]) (sdB0_nonneg hq k)
-  have h2 := seedC2_nonneg (sdB0_nonneg hq k) (by norm_num : (0 : ℝ) ≤ 36)
-  linarith
 
 variable {n q r r' k : ℕ} {Δ : ℝ} {α : Type} [Fintype α] [DecidableEq α]
 

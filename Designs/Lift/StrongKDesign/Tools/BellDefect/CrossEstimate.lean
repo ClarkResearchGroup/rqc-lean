@@ -3,13 +3,15 @@ import StrongKDesign.Tools.BellDefect.Optimizer
 import RqcLean.Entropy.JensenShannon.Hellinger
 import RqcLean.Entropy.JensenShannon.Corner
 import RqcLean.Entropy.Weighted.Hellinger
+import StrongKDesign.Tools.BellDefect.DefectStepArith
 
 /-!
 # The uniform crossing estimate (Lemma 6 of the sweep note)
 
 Sector `(r + 1, r' + 1)`, `F_B = latIndepCE B`, an edge `e = (x, y)` with `x ∈ A`, `y ∉ A`,
 `AM = A ∖ {x}`, `AP = A ∪ {y}`, `cM = (q² + 1)⁻¹`, `cP = q²/(q² + 1)`, `ρ ≻ 0`, `XP = F_{AP} ρ`,
-`d = D(ρ‖XP)` and `Λ = 2 log c` with the index constant `c = (q^{|AP|})^{2((r+1)+(r'+1))}` (`crossLam`).
+`d = D(ρ‖XP)` and `Λ = 2 log c` with the index constant `c = (q^{|AP|})^{2((r+1)+(r'+1))}` (`crossLam`,
+`StrongKDesign/Tools/BellDefect/DefectStepArith.lean`).
 `h_B = bellH α R B`, `g_B = bellG α B`, `u_B = bellU q B`.
 
 ## Main results
@@ -29,7 +31,7 @@ The proof of (h) uses the competitor `τ = XP` in the transfer `bellH_gateCE_cro
 (`drelU_le_six_qjs_add_log_mul_hell_of_one_le`), the squared triangle inequalities for `JS` and `H²` through
 `X_± = F_± ρ`, data processing (`drelU_latIndepCE_le`) and the optimizer bounds (L5) and (21).
 The proof of (g) uses the squared triangle inequality `whell_triangle` and the transfer
-`whell_bellK_gateCE_cross_le`. On the way: `crossLam`, `bellU_cross_real`, the per-set bounds
+`whell_bellK_gateCE_cross_le`. On the way: `bellU_cross_real`, the per-set bounds
 `drelU_bellOm_cross_le`, `whell_bellK_cross_le`, and the pure arithmetic lemmas `cross_arith_h`,
 `cross_arith_g`, `cross_arith_comb`.
 -/
@@ -49,44 +51,6 @@ open Rqc hiding Reg UG embedGate
 section Arith
 
 variable {n : ℕ}
-
-/-- The index constant `c_B = (q^{|B|})^{2((r+1)+(r'+1))}` of `F_B` in the sector `(r + 1, r' + 1)`. -/
-def crossIdx (q r r' : ℕ) (B : Finset (Fin n)) : ℝ :=
-  ((q : ℝ) ^ B.card) ^ (2 * ((r + 1) + (r' + 1)))
-
-/-- `Λ_B = 2 log c_B = log c_B²`, the logarithmic constant of the crossing estimate. -/
-def crossLam (q r r' : ℕ) (B : Finset (Fin n)) : ℝ :=
-  2 * Real.log (crossIdx q r r' B)
-
-theorem crossLam_eq (q r r' : ℕ) (B : Finset (Fin n)) :
-    crossLam q r r' B = 2 * Real.log (((q : ℝ) ^ B.card) ^ (2 * ((r + 1) + (r' + 1)))) := rfl
-
-theorem one_le_crossIdx {q : ℕ} (hq : 1 ≤ q) (r r' : ℕ) (B : Finset (Fin n)) : 1 ≤ crossIdx q r r' B := by
-  have hq1 : (1 : ℝ) ≤ q := by exact_mod_cast hq
-  unfold crossIdx
-  exact one_le_pow₀ (one_le_pow₀ hq1)
-
-theorem crossIdx_mono {q : ℕ} (hq : 1 ≤ q) (r r' : ℕ) {B L : Finset (Fin n)} (h : B ⊆ L) :
-    crossIdx q r r' B ≤ crossIdx q r r' L := by
-  have hq1 : (1 : ℝ) ≤ q := by exact_mod_cast hq
-  have hc : B.card ≤ L.card := Finset.card_le_card h
-  have h1 : (q : ℝ) ^ B.card ≤ (q : ℝ) ^ L.card := pow_le_pow_right₀ hq1 hc
-  have h0 : (0 : ℝ) ≤ (q : ℝ) ^ B.card := by positivity
-  unfold crossIdx
-  exact pow_le_pow_left₀ h0 h1 _
-
-theorem crossLam_nonneg {q : ℕ} (hq : 1 ≤ q) (r r' : ℕ) (B : Finset (Fin n)) : 0 ≤ crossLam q r r' B := by
-  have h := Real.log_nonneg (one_le_crossIdx hq r r' B)
-  unfold crossLam
-  linarith
-
-theorem log_crossIdx_sq (q r r' : ℕ) (B : Finset (Fin n)) :
-    Real.log (crossIdx q r r' B ^ 2) = crossLam q r r' B := by
-  have h2 : Real.log (crossIdx q r r' B ^ 2) = 2 * Real.log (crossIdx q r r' B) := by
-    rw [Real.log_pow]
-    norm_num
-  rw [h2]
-  rfl
 
 /-- The real form of `bellU_cross`: `cM u_{A∖{x}} + cP u_{A∪{y}} = u_A`. -/
 theorem bellU_cross_real {q : ℕ} (hq : 1 ≤ q) {A : Finset (Fin n)} {x y : Fin n} (hx : x ∈ A) (hy : y ∉ A) :

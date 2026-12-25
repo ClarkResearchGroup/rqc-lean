@@ -16,6 +16,8 @@ Lemma 4.4) can be combined.
 * **`regionCE_eq_blockTwirl`**: the region twirl over the sites `B = s(Fin b)` is the block twirl of `s`. For the
   intervals of an order of the sites see `regionCE_pathSitesV_eq_blockTwirl` (`StrongKDesign/Middle/ArbBlock.lean`).
 * `Drel_blockTwirl_le_index`: `D(ρ‖E_B ρ) ≤ 2 b (p + p') log q` for a density matrix `ρ ≻ 0`.
+* `Drel_haarCE_le_index_n`: the same bound for the global twirl on `n` sites (Eisert (4.8)); `secLe_zero_zero`: the
+  sector `(0, 0)`.
 * `sum_blocks_le_two_mul`: a sum over the blocks of the sums over their edges is at most twice the edge sum.
 
 The entropy bound for brickwork along the snake (Eisert Corollary 4.5) is in
@@ -139,6 +141,37 @@ theorem sum_blocks_le_two_mul (n ℓ : ℕ) (f : ℕ → ℝ) (hf : ∀ j, 0 ≤
       tileStart n ℓ i ≤ j ∧ j + 1 < tileStart n ℓ (i + 2)).card : ℝ) ≤ 2 := by
     exact_mod_cast card_blocks_of_edge_le j
   exact mul_le_mul_of_nonneg_right hc (hf j)
+
+/-! ## The index bound for all sites, and the sector without copies -/
+
+section GlobalIndex
+
+variable {n : ℕ} {q : ℕ} (p p' : ℕ) (α : Type*) [Fintype α] [DecidableEq α]
+
+/-- **Index bound (Eisert (4.8))** on `n` sites: `D(ρ‖E ρ) ≤ 2 n (p + p') log q`. -/
+theorem Drel_haarCE_le_index_n (hq : 1 ≤ q) {ρ : Matrix (PReg n q p p' × α) (PReg n q p p' × α) ℂ}
+    (hρ : ρ.PosDef) (htr : ρ.trace.re = 1) :
+    Rqc.Drel ρ (haarCE p p' α ρ) ≤ 2 * ((n * (p + p') : ℕ) : ℝ) * Real.log q := by
+  have hB : ∀ k : Fin n, k ∈ (Finset.univ : Finset (Fin n)) ↔
+      ∃ j, vInterval (Equiv.refl (Fin n)) 0 n (by omega) j = k := fun k =>
+    ⟨fun _ => ⟨⟨k.1, k.2⟩, Fin.ext (by simp [vInterval])⟩, fun _ => Finset.mem_univ k⟩
+  rw [haarCE_eq_regionCE_univ, regionCE_eq_blockTwirl _ hB p p' α]
+  exact Drel_blockTwirl_le_index _ p p' α hq hρ htr
+
+end GlobalIndex
+
+section NoCopies
+
+variable {n q : ℕ}
+
+/-- The sector `(0, 0)` is trivial: the global twirl acts as the identity, and `D(ρ‖Eρ) = 0`. -/
+theorem secLe_zero_zero (hq : 1 ≤ q) (l : List (Edge n)) {t : ℝ} (ht : 0 ≤ t) : SecLe n q 0 0 l t := by
+  intro α _ _ ρ hρ hpd
+  refine (Drel_haarCE_le_index_n 0 0 α hq (posDef_chanList 0 0 α l hpd)
+    (by rw [trace_chanList]; exact hρ.2)).trans ?_
+  simp [ht]
+
+end NoCopies
 
 end StrongKDesign
 

@@ -1,8 +1,8 @@
 import StrongKDesign.BlockMiddle.HsSweep
 import RqcLean.Channel.HSToTotalVariation
-import StrongKDesign.BlockMiddle.Defs
 import StrongKDesign.Middle.ArbReverse
 import RqcLean.Channel.PullTwirl
+import StrongKDesign.BlockMiddle.Tv
 
 /-!
 # Local approximation of a block twirl by repeated sweeps
@@ -24,6 +24,7 @@ The sector `p + p' = 0` is trivial (every twirl is the identity).
 
 ## Main definitions
 
+* `LocalApprox`, `IsBlockSweep`: the two notions above;
 * `localRate g Δ = √(sweepRate g Δ)`, `localErr q k b g Δ s = √(q^{kb}) · q^{kb} · localRate g Δ ^ s`.
 
 ## Main results
@@ -42,6 +43,28 @@ noncomputable section
 namespace StrongKDesign
 
 open StrongDesign
+
+/-! ## Block sweeps and local approximation -/
+
+section BlockSweep
+
+variable {n q : ℕ}
+
+/-- The gate list `l` approximates the region twirl on `B` to within `δ` on states, in every sector of order at
+most `k` and for every reference. -/
+def LocalApprox (q k : ℕ) (B : Finset (Fin n)) (l : List (Edge n)) (δ : ℝ) : Prop :=
+  ∀ p p', p + p' ≤ k → ∀ (α : Type) [Fintype α] [DecidableEq α],
+    ChanTvLe (chanList (q := q) p p' α l) (regionCE (q := q) p p' α B) δ
+
+/-- A sweep of the block `B`: every gate of `T` lies in `B`, the gates connect all sites of `B`, and every gate shares
+a site with at most `g` later and at most `g` earlier gates of `T` (repeats counted separately). -/
+def IsBlockSweep (g : ℕ) (B : Finset (Fin n)) (T : List (Edge n)) : Prop :=
+  (∀ e ∈ T, e.1.1 ∈ B ∧ e.1.2 ∈ B) ∧ (∀ x ∈ B, ∀ y ∈ B, (gateGraph T).Reachable x y) ∧
+    ∀ i : Fin T.length,
+      (Finset.univ.filter fun j : Fin T.length => i < j ∧ Touches (T.get i) (T.get j)).card ≤ g ∧
+      (Finset.univ.filter fun j : Fin T.length => j < i ∧ Touches (T.get i) (T.get j)).card ≤ g
+
+end BlockSweep
 
 /-- The contraction factor of one sweep in Hilbert–Schmidt norm: `(1 + Δ² / (2 g²))^{−1/2}`. -/
 def localRate (g : ℕ) (Δ : ℝ) : ℝ := Real.sqrt (sweepRate g Δ)

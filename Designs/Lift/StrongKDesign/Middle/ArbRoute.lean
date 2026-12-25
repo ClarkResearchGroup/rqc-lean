@@ -1,6 +1,8 @@
 import StrongKDesign.Middle.RouteSwap
 import StrongKDesign.Middle.ArbStatic
 import StrongKDesign.MiddleArbRouteStatement
+import StrongKDesign.Criteria.Definitions
+import StrongKDesign.Tools.SweepProductionJS
 
 /-!
 # Per-window bounds for arbitrary `g`-sweeps with the routed comparison
@@ -8,13 +10,13 @@ import StrongKDesign.MiddleArbRouteStatement
 The virtual pairs of a window are compared with its gates without the path gap: by the routing bound
 `qjs_gateCE_le_seg` (`JS(ρ, E_f ρ) ≤ 33 Σ_{e∈π(f)} JS(ρ, E_e ρ)`), the logarithmic comparison
 `D ≤ (10 + (52/5) log q^{4k}) JS` for the two-site twirl of a virtual pair, congestion 2, and the Jensen–Shannon form
-of Eisert Lemma 4.2 (`Σ_e JS(ρ', E_e ρ') ≤ 2 g² (S(ρ') − S(ρ))`):
+of Eisert Lemma 4.2 (`Σ_e JS(ρ', E_e ρ') ≤ 2 g² (S(ρ') − S(ρ))`;
+`sum_qjs_gateSweep_le_vnEntropy` in `StrongKDesign/Tools/SweepProductionJS.lean`):
 `Σ_f D(ρ'‖E_f ρ') ≤ 2 · 33 · arbPsweep · (S(ρ') − S(ρ))`. The rest is as in `ArbStatic.lean` with
 `a0 = arbA0R = 2 Kblk · 33 · Psweep` (`MiddleArbRouteStatement.lean`).
 
 ## Main results
 
-* `sum_qjs_gateSweep_le_vnEntropy`: `Σ_{i<|B|} JS(ρ_B, E_{B_i} ρ_B) ≤ 2 g² (S(ρ_B) − S(ρ))` for a `g`-sweep `B`.
 * `Drel_gateCE_le_qjs`: `D(ρ‖E_e ρ) ≤ (10 + (52/5) log q^{4k}) JS(ρ, E_e ρ)` for every edge.
 * **`sum_Drel_vEdge_le_route`**: `vEdgeSum VP.v ρ ≤ 66 (10 + (52/5) log q^{4k}) Σ_m JS(ρ, E_{B_m} ρ)`.
 * **`winBlk_arbR`**, **`winCoh_arbR`**, **`winBound_smallR`**, **`winBound_largeR`**: the per-window bounds with
@@ -35,17 +37,6 @@ variable {n q k g : ℕ} {Δ θ : ℝ}
 section Route
 
 variable (p p' : ℕ) (α : Type*) [Fintype α] [DecidableEq α]
-
-/-- **Eisert Lemma 4.2 for a `g`-sweep of gates, Jensen–Shannon form.** For a `g`-sweep `B` and a positive definite
-state `ρ`: `Σ_{i<|B|} JS(ρ_B, E_{B_i} ρ_B) ≤ 2 g² (S(ρ_B) − S(ρ))`, `ρ_B = chanList B ρ`. -/
-theorem sum_qjs_gateSweep_le_vnEntropy {B : List (Edge n)} (hB : IsGSweep g B)
-    {ρ : Matrix (PReg n q p p' × α) (PReg n q p p' × α) ℂ} (hρ : ρ.PosDef) (htr : ρ.trace.re = 1) :
-    ∑ i ∈ Finset.range B.length, Rqc.qjs (chanList p p' α B ρ) (gateSeq p p' α B i (chanList p p' α B ρ)) ≤
-      2 * (g : ℝ) ^ 2 * (Rqc.vnEntropy (chanList p p' α B ρ) - Rqc.vnEntropy ρ) := by
-  rw [← sweepState_gateSeq p p' α B ρ]
-  exact sum_qjs_sweep_le_vnEntropy_of_overlap _ (fun j _ => isCondExp_gateSeq p p' α B j)
-    (fun i hi => card_later_sweepNonComm_le p p' α hB hi) (fun j hj => card_earlier_sweepNonComm_le p p' α hB hj)
-    hρ htr
 
 /-- **The logarithmic comparison for a two-site twirl**: `D(ρ‖E_e ρ) ≤ (10 + (52/5) log q^{4k}) JS(ρ, E_e ρ)`. -/
 theorem Drel_gateCE_le_qjs (hq : 1 ≤ q) (hpk : p + p' ≤ k) (e : Edge n)

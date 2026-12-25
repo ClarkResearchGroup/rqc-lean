@@ -1,5 +1,7 @@
 import StrongKDesign.Middle.SectorInduction
 import StrongKDesign.MiddleArbConst
+import StrongKDesign.Brickwork.Middle.Snake
+import StrongKDesign.Tools.BellDefect.EdgeSet
 
 /-!
 # Shared definitions for the middle theorem on arbitrary `g`-sweeps
@@ -13,16 +15,15 @@ gates of `B` (`VPath`). Tiles, blocks and the coherence region are taken along `
 * `vEdge v j`: the virtual pair `(v j, v (j + 1))`; `pathSitesV v a b`: the sites at positions `[a, b)` of `v`;
   `blockSitesV v ℓ i`: tiles `i` and `i + 1` of `v`; `vInterval v a b`: positions `[a, a + b)` as a block;
 * `VPath B`: a virtual order of the window `B` with paths of 2–4 sites and congestion at most 2;
-* `SweepSeq n g`: a sequence of `g`-sweeps with extra gates, and `SweepSeq.list`;
-* `CohLeR`: Lemma 6.2 hypothesis form with the region as a parameter;
-* `WinBound`, `WinBlk`, `WinCoh`: per-window bounds.
+* `SweepSeq n g`: a sequence of `g`-sweeps with extra gates, and `SweepSeq.list`.
+
+The per-window bounds `WinBound`, `WinBlk`, `WinCoh` and the coherence bound `CohLeR` are in
+`StrongKDesign/Criteria/Definitions.lean`.
 
 ## Main results
 
 * `mem_pathSitesV_iff`, `card_pathSitesV`, `pathSitesV_zero_full`, `card_blockSitesV`, `SweepSeq.list_succ`;
-* `vnEntropy_le_chanList`, `Drel_haarCE_eq_vnEntropy_sub`, `Drel_haarCE_chanList_le` (gate twirls only decrease
-  `D(ρ‖Eρ)`), `Drel_haarCE_le_index_n` (Eisert (4.8) on `n` sites);
-* `SecLe.append`, `QSecLe.append`.
+* `pathSitesV_union_pathSitesV`, `disjoint_pathSitesV_pathSitesV`: unions and disjointness of intervals.
 -/
 
 open Matrix
@@ -123,105 +124,25 @@ def SweepSeq.list {g : ℕ} (S : SweepSeq n g) : ℕ → List (Edge n)
 theorem SweepSeq.list_succ {g : ℕ} (S : SweepSeq n g) (s : ℕ) :
     S.list (s + 1) = S.list s ++ (S.win s ++ S.gap s) := rfl
 
-/-- Lemma 6.2 hypothesis form with the region `B` as a parameter: after the gate list `l`, the coherence of the
-region-twirled state between the paired sector and its complement is at most `t`. -/
-def CohLeR (n q r r' : ℕ) (B : Finset (Fin n)) (l : List (Edge n)) (t : ℝ) : Prop :=
-  ∀ (α : Type) [Fintype α] [DecidableEq α]
-    (ρ : Matrix (PReg n q (r + 1) (r' + 1) × α) (PReg n q (r + 1) (r' + 1) × α) ℂ),
-    ρ ∈ Rqc.stateSet (PReg n q (r + 1) (r' + 1) × α) → ρ.PosDef →
-      Rqc.Drel (regionCE (r + 1) (r' + 1) α B (chanList (r + 1) (r' + 1) α l ρ))
-        (Rqc.pinch (pairProj r r' α)
-          (regionCE (r + 1) (r' + 1) α B (chanList (r + 1) (r' + 1) α l ρ))) ≤ t
-
-/-- Per-window bound: after every `g`-sweep `B`, `D(ρ'‖Eρ') ≤ c (S(ρ') − S(ρ)) + β`, `ρ' = chanList B ρ`. -/
-def WinBound (n q g p p' : ℕ) (c β : ℝ) : Prop :=
-  ∀ B : List (Edge n), IsGSweep g B →
-    ∀ (α : Type) [Fintype α] [DecidableEq α] (ρ : Matrix (PReg n q p p' × α) (PReg n q p p' × α) ℂ),
-      ρ.PosDef → ρ.trace.re = 1 →
-      Rqc.Drel (chanList p p' α B ρ) (haarCE p p' α (chanList p p' α B ρ)) ≤
-        c * (Rqc.vnEntropy (chanList p p' α B ρ) - Rqc.vnEntropy ρ) + β
-
-/-- Per-window bound for the blocks of some virtual order `v` of `B`. -/
-def WinBlk (n q g p p' ℓ : ℕ) (c : ℝ) : Prop :=
-  ∀ B : List (Edge n), IsGSweep g B → ∃ v : Fin n ≃ Fin n,
-    ∀ (α : Type) [Fintype α] [DecidableEq α] (ρ : Matrix (PReg n q p p' × α) (PReg n q p p' × α) ℂ),
-      ρ.PosDef → ρ.trace.re = 1 →
-      ∑ i : Fin (n / ℓ - 1), Rqc.Drel (chanList p p' α B ρ)
-          (regionCE p p' α (blockSitesV v ℓ i) (chanList p p' α B ρ)) ≤
-        c * (Rqc.vnEntropy (chanList p p' α B ρ) - Rqc.vnEntropy ρ)
-
-/-- Per-window bound for the first `b` sites of some virtual order `v` of `B`. -/
-def WinCoh (n q g p p' b : ℕ) (c : ℝ) : Prop :=
-  ∀ B : List (Edge n), IsGSweep g B → ∃ v : Fin n ≃ Fin n,
-    ∀ (α : Type) [Fintype α] [DecidableEq α] (ρ : Matrix (PReg n q p p' × α) (PReg n q p p' × α) ℂ),
-      ρ.PosDef → ρ.trace.re = 1 →
-      Rqc.Drel (chanList p p' α B ρ) (regionCE p p' α (pathSitesV v 0 b) (chanList p p' α B ρ)) ≤
-        c * (Rqc.vnEntropy (chanList p p' α B ρ) - Rqc.vnEntropy ρ)
-
 end Windows
 
-/-! ## Monotonicity under gate twirls -/
+/-! ## Unions of intervals of positions -/
 
-section Mono
+section PathSitesV
 
-variable {q : ℕ} (p p' : ℕ) (α : Type*) [Fintype α] [DecidableEq α]
+theorem pathSitesV_union_pathSitesV (v : Fin n ≃ Fin n) {a b c : ℕ} (hab : a ≤ b) (hbc : b ≤ c) :
+    pathSitesV v a b ∪ pathSitesV v b c = pathSitesV v a c := by
+  ext s
+  simp only [Finset.mem_union, mem_pathSitesV_iff]
+  omega
 
-/-- Gate twirls do not decrease the von Neumann entropy. -/
-theorem vnEntropy_le_chanList (l : List (Edge n)) {ρ : Matrix (PReg n q p p' × α) (PReg n q p p' × α) ℂ}
-    (hρ : ρ.PosSemidef) (htr : ρ.trace.re = 1) : Rqc.vnEntropy ρ ≤ Rqc.vnEntropy (chanList p p' α l ρ) := by
-  induction l generalizing ρ with
-  | nil => exact le_rfl
-  | cons e l ih =>
-    have hE := isCondExp_gateCE (q := q) p p' α e
-    rw [chanList_cons]
-    refine (Rqc.vnEntropy_le_map _ hE.posSemidef hE.map_one hE.trace hρ htr).trans (ih (hE.posSemidef _ hρ) ?_)
-    rw [hE.trace]
-    exact htr
+theorem disjoint_pathSitesV_pathSitesV (v : Fin n ≃ Fin n) {a b c d : ℕ} (h : b ≤ c) :
+    Disjoint (pathSitesV v a b) (pathSitesV v c d) := by
+  rw [Finset.disjoint_left]
+  intro s h1 h2
+  rw [mem_pathSitesV_iff] at h1 h2
+  omega
 
-theorem Drel_haarCE_eq_vnEntropy_sub {ρ : Matrix (PReg n q p p' × α) (PReg n q p p' × α) ℂ}
-    (hρ : ρ.PosSemidef) (htr : ρ.trace.re = 1) :
-    Rqc.Drel ρ (haarCE p p' α ρ) = Rqc.vnEntropy (haarCE p p' α ρ) - Rqc.vnEntropy ρ :=
-  (isCondExp_haarCE p p' α).Drel_eq_vnEntropy_sub' hρ htr
-
-/-- `D(Φρ‖E Φρ) ≤ D(ρ‖Eρ)` for every composition `Φ` of gate twirls. -/
-theorem Drel_haarCE_chanList_le (l : List (Edge n)) {ρ : Matrix (PReg n q p p' × α) (PReg n q p p' × α) ℂ}
-    (hρ : ρ.PosSemidef) (htr : ρ.trace.re = 1) :
-    Rqc.Drel (chanList p p' α l ρ) (haarCE p p' α (chanList p p' α l ρ)) ≤ Rqc.Drel ρ (haarCE p p' α ρ) := by
-  have hΦ := posSemidef_chanList p p' α l hρ
-  have hΦt : (chanList p p' α l ρ).trace.re = 1 := by rw [trace_chanList]; exact htr
-  rw [Drel_haarCE_eq_vnEntropy_sub p p' α hΦ hΦt, Drel_haarCE_eq_vnEntropy_sub p p' α hρ htr,
-    haarCE_chanList]
-  linarith [vnEntropy_le_chanList p p' α l hρ htr]
-
-/-- **Index bound (Eisert (4.8))** on `n` sites: `D(ρ‖E ρ) ≤ 2 n (p + p') log q`. -/
-theorem Drel_haarCE_le_index_n (hq : 1 ≤ q) {ρ : Matrix (PReg n q p p' × α) (PReg n q p p' × α) ℂ}
-    (hρ : ρ.PosDef) (htr : ρ.trace.re = 1) :
-    Rqc.Drel ρ (haarCE p p' α ρ) ≤ 2 * ((n * (p + p') : ℕ) : ℝ) * Real.log q := by
-  have hB : ∀ k : Fin n, k ∈ (Finset.univ : Finset (Fin n)) ↔
-      ∃ j, vInterval (Equiv.refl (Fin n)) 0 n (by omega) j = k := fun k =>
-    ⟨fun _ => ⟨⟨k.1, k.2⟩, Fin.ext (by simp [vInterval])⟩, fun _ => Finset.mem_univ k⟩
-  rw [haarCE_eq_regionCE_univ, regionCE_eq_blockTwirl _ hB p p' α]
-  exact Drel_blockTwirl_le_index _ p p' α hq hρ htr
-
-end Mono
-
-section SecAppend
-
-theorem SecLe.append {q p p' : ℕ} {l : List (Edge n)} {t : ℝ} (h : SecLe n q p p' l t) (l' : List (Edge n)) :
-    SecLe n q p p' (l ++ l') t := fun α _ _ ρ hρ hpd => by
-  rw [chanList_append]
-  refine (Drel_haarCE_chanList_le p p' α l' (posSemidef_chanList p p' α l hρ.1) ?_).trans (h α ρ hρ hpd)
-  rw [trace_chanList]
-  exact hρ.2
-
-theorem QSecLe.append {q r r' : ℕ} {l : List (Edge n)} {t : ℝ} (h : QSecLe n q r r' l t) (l' : List (Edge n)) :
-    QSecLe n q r r' (l ++ l') t := fun α _ _ ρ hρ hQ => by
-  rw [chanList_append]
-  refine (Drel_haarCE_chanList_le (r + 1) (r' + 1) α l' (posSemidef_chanList _ _ α l hρ.1) ?_).trans
-    (h α ρ hρ hQ)
-  rw [trace_chanList]
-  exact hρ.2
-
-end SecAppend
+end PathSitesV
 
 end StrongKDesign

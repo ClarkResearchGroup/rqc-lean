@@ -3,6 +3,7 @@ import Misc.Designs.StrongKDesign.RandomEdge.Window.Static
 import Misc.Designs.StrongKDesign.RandomEdge.Window.Bell
 import Misc.Designs.StrongKDesign.RandomEdge.Window.Defs
 import Misc.Designs.StrongKDesign.RandomEdge.Window.GateMix
+import StrongKDesign.Middle.Lemma52
 
 /-!
 # Entropy decay over blocks and decay of the pair weights (rows X4, (2a))

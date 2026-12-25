@@ -1,7 +1,8 @@
 import Architectures.Expander.TileDefs
 import StrongKDesign.Graph.Expander.Coloring
-import StrongKDesign.BlockMiddle.Defs
 import Misc.Designs.StrongKDesign.Graph.Expander.Coloring
+import Misc.Designs.StrongKDesign.BlockMiddle.TileTree
+import StrongKDesign.BlockMiddle.LocalTv
 
 /-!
 # Block sweeps from matching layers

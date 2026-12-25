@@ -33,7 +33,7 @@ measurement. Haar measure is invariant under `U ↦ Z U X`. The error of the com
 * `parErrLe_cat_left`, `parErrLe_cat_right`, `aFwdLe_cat_left`, `aFwdLe_cat_right`: the same for the parallel
   error of the law; `parErrLe_inv_cat_left`, `parErrLe_inv_cat_right`, `aFwdLe_inv_cat_left`,
   `aFwdLe_inv_cat_right`: for the inverse law; `mErrLe_cat_left`, `mErrLe_cat_right`: for `m`.
-* `sErrLe_mono`, `mErrLe_mono`: a bound on the error implies every larger bound.
+* `sErrLe_mono`, `mErrLe_mono`, `parErrLe_mono`: a bound on the error implies every larger bound.
 -/
 
 open Matrix MeasureTheory
@@ -614,5 +614,14 @@ theorem sErrLe_mono {μ : Avg n q} {k : ℕ} {ε ε' : ℝ} (h : SErrLe μ k ε)
 theorem mErrLe_mono {a : ℕ} {S : Fin a → Edge n} {ε ε' : ℝ} (h : MErrLe (q := q) S ε) (hε : ε ≤ ε') :
     MErrLe (q := q) S ε' :=
   ⟨fun α Ω _ _ _ t => (h.1 α Ω t).trans hε, fun α Ω _ _ _ t => (h.2 α Ω t).trans hε⟩
+
+section ParMono
+
+/-- `ParErrLe` is monotone in the error. -/
+theorem parErrLe_mono {μ : Avg n q} {p p' : ℕ} {ε ε' : ℝ} (h : ParErrLe μ p p' ε) (hε : ε ≤ ε') :
+    ParErrLe μ p p' ε' :=
+  fun α Ω _ _ _ t => (h α Ω t).trans hε
+
+end ParMono
 
 end StrongKDesign

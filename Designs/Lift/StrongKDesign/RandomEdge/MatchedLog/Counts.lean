@@ -3,17 +3,17 @@ import StrongKDesign.RandomEdge.GraphPacking
 import StrongKDesign.RandomEdge.MatchedLog.CountDefs
 import StrongKDesign.RandomEdge.MatchedLog.Statement
 import StrongKDesign.Tools.BellDefect.SingleConst
+import StrongKDesign.Constants.PolynomialBounds
 
 /-!
 # Arithmetic of the matched reduction for random edges
 
 Real-number inequalities for the proofs of the matched theorems for random edges
-(`StrongKDesign/RandomEdge/MatchedLog/CascProof.lean`). No operators appear in this file; `IsMinCut` is a condition on a
-graph. Throughout, `x = log (1/θ)` and `U = log n + x`.
+(`StrongKDesign/RandomEdge/MatchedLog/CascProof.lean`). No operators appear in this file. Throughout, `x = log (1/θ)`
+and `U = log n + x`.
 
 ## Main results
 
-* `IsMinCut.bounds`: `1 ≤ c`, `c ≤ E` and `c ≤ n` for the edge connectivity `c` of a connected graph.
 * `maReps θ η`: number of repetitions that amplify a parallel error `θ ≤ 1/4` to `η` (`maReps_spec`).
 -/
 
@@ -24,62 +24,6 @@ namespace StrongKDesign
 open StrongDesign
 
 variable {n q k : ℕ} {Δ θ : ℝ}
-
-/-! ## The edge connectivity -/
-
-theorem IsMinCut.bounds {G : SimpleGraph (Fin n)} [DecidableRel G.Adj] {c : ℕ} (hconn : G.Connected)
-    (h : IsMinCut G c) : 1 ≤ c ∧ c ≤ reE G ∧ c ≤ n := by
-  classical
-  obtain ⟨hc, A, hA, hA', hcard⟩ := h
-  obtain ⟨u, hu⟩ := hA
-  obtain ⟨v, hv⟩ : ∃ v, v ∉ A := by
-    by_contra h
-    push Not at h
-    exact hA' (Finset.eq_univ_of_forall h)
-  refine ⟨?_, ?_, ?_⟩
-  · obtain ⟨p⟩ := hconn.preconnected u v
-    obtain ⟨d, -, hd1, hd2⟩ := p.exists_boundary_dart (↑A : Set (Fin n)) (by simpa using hu) (by simpa using hv)
-    rw [← hcard, Nat.one_le_iff_ne_zero, ← Nat.pos_iff_ne_zero, Finset.card_pos]
-    exact ⟨(d.fst, d.snd), by
-      simp only [Finset.mem_filter, Finset.mem_product, Finset.mem_compl]
-      exact ⟨⟨by simpa using hd1, by simpa using hd2⟩, d.adj⟩⟩
-  · rw [← hcard]
-    have hne : ∀ p ∈ (A ×ˢ Aᶜ).filter (fun p => G.Adj p.1 p.2), p.1 ≠ p.2 := fun p hp =>
-      (Finset.mem_filter.mp hp).2.ne
-    refine Finset.card_le_card_of_injOn
-      (fun p => if h : p.1 < p.2 then ⟨(p.1, p.2), h.ne⟩ else
-        if h' : p.2 < p.1 then ⟨(p.2, p.1), h'.ne⟩ else ⟨(u, v), fun e : u = v => hv (e ▸ hu)⟩) ?_ ?_
-    · intro p hp
-      have hp' := Finset.mem_coe.mp hp
-      have hadj := (Finset.mem_filter.mp hp').2
-      rcases lt_or_gt_of_ne (hne p hp') with h | h
-      · simp [reEdges, h, hadj]
-      · simp [reEdges, h, h.not_gt, hadj.symm]
-    · intro p hp p' hp' hpp
-      have m := Finset.mem_filter.mp (Finset.mem_coe.mp hp)
-      have m' := Finset.mem_filter.mp (Finset.mem_coe.mp hp')
-      have a := Finset.mem_product.mp m.1
-      have a' := Finset.mem_product.mp m'.1
-      rcases lt_or_gt_of_ne (hne p (Finset.mem_coe.mp hp)) with h | h <;>
-        rcases lt_or_gt_of_ne (hne p' (Finset.mem_coe.mp hp')) with h' | h'
-      · simp only [h, h', ↓reduceDIte, Subtype.mk.injEq, Prod.mk.injEq] at hpp
-        exact Prod.ext hpp.1 hpp.2
-      · simp only [h, h', h'.not_gt, ↓reduceDIte, Subtype.mk.injEq, Prod.mk.injEq] at hpp
-        exact absurd (hpp.1 ▸ a.1) (Finset.mem_compl.mp a'.2)
-      · simp only [h, h', h.not_gt, ↓reduceDIte, Subtype.mk.injEq, Prod.mk.injEq] at hpp
-        exact absurd (hpp.1 ▸ a'.1) (Finset.mem_compl.mp a.2)
-      · simp only [h, h', h.not_gt, h'.not_gt, ↓reduceDIte, Subtype.mk.injEq, Prod.mk.injEq] at hpp
-        exact Prod.ext hpp.2 hpp.1
-  · have hne : ({u} : Finset (Fin n)) ≠ Finset.univ := by
-      intro h
-      have := Finset.mem_univ v
-      rw [← h, Finset.mem_singleton] at this
-      exact hv (this ▸ hu)
-    refine (card_bd_ge_of_isEdgeConnected hc (Finset.singleton_nonempty u) hne).trans ?_
-    unfold SetChain.bd
-    refine (Finset.card_filter_le _ _).trans ?_
-    rw [Finset.card_product, Finset.card_singleton, one_mul]
-    exact (Finset.card_le_univ _).trans (by simp)
 
 /-! ## Logarithms -/
 
@@ -95,11 +39,6 @@ theorem ma_log_scale {A N θ : ℝ} (hA : 0 < A) (hN : 0 < N) (hθ : 0 < θ) :
 
 theorem ma_le_abs_mul {a U : ℝ} (hU : 1 ≤ U) : a ≤ |a| * U :=
   (le_abs_self a).trans (le_mul_of_one_le_right (abs_nonneg a) hU)
-
-theorem ma_ceil_le {a b : ℝ} (h : a ≤ b) (hb : 0 ≤ b) : (⌈a⌉₊ : ℝ) ≤ b + 1 :=
-  (Nat.cast_le.mpr (Nat.ceil_mono h)).trans (Nat.ceil_lt_add_one hb).le
-
-theorem ma_log_n_nonneg (n : ℕ) : 0 ≤ Real.log n := Real.log_natCast_nonneg n
 
 /-- `log_q (e^y) ≤ 2 y` for `q ≥ 2`, `y ≥ 0`. -/
 theorem ma_div_log_q (hq : 2 ≤ q) {y : ℝ} (hy : 0 ≤ y) : y / Real.log q ≤ 2 * y := by
@@ -215,18 +154,6 @@ theorem ma_rpow_eq_exp (hn : 2 ≤ n) (hθ : 0 < θ) (C : ℝ) :
   ring
 
 /-! ## Logarithms of the accuracy -/
-
-theorem ma_log_four : (13 : ℝ) / 10 ≤ Real.log 4 ∧ Real.log 4 ≤ 14 / 10 := by
-  have h1 := Real.log_two_gt_d9
-  have h2 := Real.log_two_lt_d9
-  rw [show (4 : ℝ) = 2 ^ 2 by norm_num, Real.log_pow]
-  push_cast
-  constructor <;> linarith
-
-theorem ma_log_four_le (hθ : 0 < θ) (hθ4 : θ ≤ 1 / 4) : Real.log 4 ≤ Real.log (1 / θ) := by
-  refine Real.log_le_log (by norm_num) ?_
-  rw [le_div_iff₀ hθ]
-  linarith
 
 theorem ma_log_136_le (hθ : 0 < θ) (hθ4 : θ ≤ 1 / 4) : Real.log 136 ≤ 4 * Real.log (1 / θ) := by
   have h : Real.log 136 ≤ Real.log (4 ^ 4) := Real.log_le_log (by norm_num) (by norm_num)

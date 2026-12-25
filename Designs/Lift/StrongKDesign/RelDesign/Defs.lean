@@ -2,6 +2,7 @@ import StrongKDesign.ArbProof
 import RqcLean.Matrix.HSNorm
 import StrongKDesign.BlockMiddle.Tv
 import StrongKDesign.Middle.LawCERegion
+import StrongKDesign.BlockMiddle.GlueChain
 
 /-!
 # Relative-error `k`-designs: partitions and the merge recursion

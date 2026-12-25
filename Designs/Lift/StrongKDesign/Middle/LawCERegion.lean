@@ -17,6 +17,8 @@ of `StrongKDesign/Middle/LawCE.lean`.
   (`isCondExp_regionCE`).
 * `gateLocal B e h₁ h₂ u`: for an edge `e` inside `B`, the gate `u` on `e` as a unitary on the sites of `B`
   (`embedRegion_gateLocal : embedRegion B (gateLocal …) = embedGate e u`, `gateLocal_mem`).
+* `subLocal`, `subLocalU`: a unitary on the sites of `R ⊆ R'` as a unitary on the sites of `R'`
+  (`exists_regionRep_eq_of_subset` includes the case `q = 0`).
 * `edgeConf q e`: a pair of values as a configuration of the two endpoints of `e`; `gateLocal_edgeConf`: every operator
   on the two endpoints is a gate on `e`.
 
@@ -25,6 +27,8 @@ of `StrongKDesign/Middle/LawCE.lean`.
 * `embedRegion_mul`, `embedRegion_one`, `conjTranspose_embedRegion`, `embedRegion_mem_unitary`,
   `embedRegion_apply_extendB`.
 * `haarCE_regionCE`: the global twirl absorbs every region twirl, `E ∘ E_B = E`.
+* `haarCE_eq_regionCE_univ`: the global twirl is the region twirl of all sites.
+* `regionCE_regionCE_of_subset`: `E_R ∘ E_{R'} = E_{R'}` for `R ⊆ R'`.
 * `gateCE_regionCE`, `regionCE_gateCE`: for an edge `e ⊆ B`, `E_e ∘ E_B = E_B` and `E_B ∘ E_e = E_B`.
 
 ## Site-major order
@@ -383,5 +387,119 @@ theorem parRep_embedGate_siteMajor (e : Edge n) (u : Matrix (Fin q × Fin q) (Fi
         (ite_eq_right fun hall => hi (hall k hk1 hk2))) _
 
 end SiteMajor
+
+/-! ## Region twirls of nested regions -/
+
+section Nest
+
+/-- A matrix on the sites of `R ⊆ R'` as a matrix on the sites of `R'` (identity on `R' \ R`). -/
+def subLocal {R R' : Finset (Fin n)} (h : R ⊆ R') (u : Matrix (↥R → Fin q) (↥R → Fin q) ℂ) :
+    Matrix (↥R' → Fin q) (↥R' → Fin q) ℂ :=
+  Matrix.of fun a b => if ∀ k : ↥R', (k : Fin n) ∉ R → a k = b k then
+    u (fun k => a ⟨k, h k.2⟩) (fun k => b ⟨k, h k.2⟩) else 0
+
+theorem embedRegion_subLocal {R R' : Finset (Fin n)} (h : R ⊆ R') (u : Matrix (↥R → Fin q) (↥R → Fin q) ℂ) :
+    embedRegion R' (subLocal h u) = embedRegion R u := by
+  ext x y
+  simp only [embedRegion, subLocal, Matrix.of_apply]
+  have hiff : (AgreeOff R' x y ∧ ∀ k : ↥R', (k : Fin n) ∉ R → restrictB R' x k = restrictB R' y k) ↔
+      AgreeOff R x y := by
+    refine ⟨fun ⟨hA, hB⟩ k hk => ?_, fun hR => ⟨fun k hk => hR k fun h' => hk (h h'), fun k hk => hR k hk⟩⟩
+    by_cases hk' : k ∈ R'
+    · exact hB ⟨k, hk'⟩ hk
+    · exact hA k hk'
+  by_cases hA : AgreeOff R' x y
+  · rw [ite_eq_left hA]
+    by_cases hB : ∀ k : ↥R', (k : Fin n) ∉ R → restrictB R' x k = restrictB R' y k
+    · rw [ite_eq_left hB, ite_eq_left (hiff.1 ⟨hA, hB⟩)]
+      rfl
+    · rw [ite_eq_right hB, ite_eq_right fun h' => hB (hiff.2 h').2]
+  · rw [ite_eq_right hA, ite_eq_right fun h' => hA (hiff.2 h').1]
+
+theorem subLocal_mem (hq : 1 ≤ q) {R R' : Finset (Fin n)} (h : R ⊆ R')
+    {u : Matrix (↥R → Fin q) (↥R → Fin q) ℂ} (hu : u ∈ unitaryGroup (↥R → Fin q) ℂ) :
+    subLocal h u ∈ unitaryGroup (↥R' → Fin q) ℂ := by
+  rw [Rqc.mem_unitaryGroup_iff_mul_conjTranspose]
+  have hR : embedRegion R' (subLocal h u * (subLocal h u)ᴴ) = embedRegion R' 1 := by
+    rw [← embedRegion_mul, ← conjTranspose_embedRegion, embedRegion_subLocal, conjTranspose_embedRegion,
+      embedRegion_mul, Rqc.mul_conjTranspose_self_of_mem_unitaryGroup hu, embedRegion_one, embedRegion_one]
+  ext a b
+  have h' := congrArg (fun M => M (extendB R' (fun _ => (⟨0, hq⟩ : Fin q)) a)
+    (extendB R' (fun _ => (⟨0, hq⟩ : Fin q)) b)) hR
+  simp only [embedRegion_apply_extendB] at h'
+  exact h'
+
+/-- A unitary on the sites of `R ⊆ R'` as a unitary on the sites of `R'`. -/
+def subLocalU (hq : 1 ≤ q) {R R' : Finset (Fin n)} (h : R ⊆ R') (u : UG (↥R → Fin q)) : UG (↥R' → Fin q) :=
+  ⟨subLocal h (u : Matrix (↥R → Fin q) (↥R → Fin q) ℂ), subLocal_mem hq h u.2⟩
+
+theorem regionRep_subLocalU (hq : 1 ≤ q) {R R' : Finset (Fin n)} (h : R ⊆ R') (u : UG (↥R → Fin q)) :
+    regionRep R' (subLocalU hq h u) = regionRep R u :=
+  Subtype.ext (embedRegion_subLocal h (u : Matrix (↥R → Fin q) (↥R → Fin q) ℂ))
+
+/-- A unitary on the sites of `S ⊆ T` is a unitary on the sites of `T`, for every `q`. -/
+theorem exists_regionRep_eq_of_subset {S T : Finset (Fin n)} (hST : S ⊆ T) (u : UG (↥S → Fin q)) :
+    ∃ v : UG (↥T → Fin q), regionRep T v = regionRep S u := by
+  rcases Nat.eq_zero_or_pos q with rfl | hq
+  · rcases T.eq_empty_or_nonempty with rfl | ⟨i, _⟩
+    · obtain rfl := Finset.subset_empty.1 hST
+      exact ⟨u, rfl⟩
+    · have : IsEmpty (Reg n 0) := ⟨fun x => (x i).elim0⟩
+      exact ⟨1, Subtype.ext (Subsingleton.elim _ _)⟩
+  · exact ⟨subLocalU hq hST u, regionRep_subLocalU hq hST u⟩
+
+variable (p p' : ℕ) (α : Type*) [Fintype α] [DecidableEq α]
+
+/-- **Nesting of region twirls**: for `R ⊆ R'`, `E_R ∘ E_{R'} = E_{R'}`. -/
+theorem regionCE_regionCE_of_subset (hq : 1 ≤ q) {R R' : Finset (Fin n)} (h : R ⊆ R')
+    (Y : Matrix (PReg n q p p' × α) (PReg n q p p' × α) ℂ) :
+    regionCE p p' α R (regionCE p p' α R' Y) = regionCE p p' α R' Y := by
+  refine Rqc.groupTwirl_of_inRepCommutant _ fun u => ?_
+  have h' := Rqc.inRepCommutant_groupTwirl (haar (↥R' → Fin q)) ((parRepA p p' α).comp (regionRep R')) Y
+    (subLocalU hq h u)
+  have e' : ((parRepA p p' α).comp (regionRep R') (subLocalU hq h u) :
+      Matrix (PReg n q p p' × α) (PReg n q p p' × α) ℂ) =
+      ((parRepA p p' α).comp (regionRep R) u : Matrix (PReg n q p p' × α) (PReg n q p p' × α) ℂ) := by
+    simp only [ContinuousMonoidHom.comp_toFun, regionRep_subLocalU]
+  rw [e'] at h'
+  exact h'
+
+end Nest
+
+/-! ## All sites, and the complement of a region -/
+
+section Univ
+
+theorem agreeOff_iff_compl {R : Finset (Fin n)} {x y : Reg n q} :
+    AgreeOff R x y ↔ restrictB Rᶜ x = restrictB Rᶜ y := by
+  constructor
+  · intro h
+    exact funext fun i => h i.1 (Finset.mem_compl.1 i.2)
+  · intro h s hs
+    exact congrFun h ⟨s, Finset.mem_compl.2 hs⟩
+
+/-- The global twirl is the region twirl over all sites. -/
+theorem haarCE_eq_regionCE_univ (p p' : ℕ) (α : Type*) [Fintype α] [DecidableEq α] :
+    haarCE (n := n) (q := q) p p' α = regionCE p p' α Finset.univ := by
+  refine LinearMap.ext fun X => Rqc.groupTwirl_eq_of_range (haar (Reg n q)) (haar (↥(Finset.univ : Finset (Fin n)) →
+    Fin q)) ?_ ?_ X
+  · intro U
+    let ψ : Reg n q ≃ (↥(Finset.univ : Finset (Fin n)) → Fin q) :=
+      Equiv.arrowCongr (Equiv.subtypeUnivEquiv Finset.mem_univ).symm (Equiv.refl _)
+    refine ⟨⟨Matrix.reindex ψ ψ (U : Matrix (Reg n q) (Reg n q) ℂ), Rqc.reindex_mem_unitary ψ U.2⟩, ?_⟩
+    have hU : embedRegion Finset.univ (Matrix.reindex ψ ψ (U : Matrix (Reg n q) (Reg n q) ℂ)) =
+        (U : Matrix (Reg n q) (Reg n q) ℂ) := by
+      ext x y
+      have hxy : AgreeOff (Finset.univ : Finset (Fin n)) x y := fun k hk => absurd (Finset.mem_univ k) hk
+      simp only [embedRegion, Matrix.of_apply, hxy, ↓reduceIte, Matrix.reindex_apply, Matrix.submatrix_apply]
+      rfl
+    show parRep p p' (U : Matrix (Reg n q) (Reg n q) ℂ) ⊗ₖ (1 : Matrix α α ℂ) =
+      parRep p p' (embedRegion Finset.univ (Matrix.reindex ψ ψ (U : Matrix (Reg n q) (Reg n q) ℂ))) ⊗ₖ
+        (1 : Matrix α α ℂ)
+    rw [hU]
+  · intro u
+    exact ⟨regionRep Finset.univ u, rfl⟩
+
+end Univ
 
 end StrongKDesign

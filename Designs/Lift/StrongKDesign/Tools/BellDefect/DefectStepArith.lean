@@ -9,6 +9,8 @@ channel (`StrongKDesign/Tools/BellDefect/DefectStep.lean`). Sector `(r + 1, r' +
 
 ## Main definitions
 
+* `crossIdx`, `crossLam`: the index constant `c = (q^{|B|})^{2 K0}` of the independent twirl of a set `B` and
+  `Λ = 2 log c` (`crossLam_insert` for a set with one more site);
 * `stepLam q δ = (1 + δ) · 2q/(q² + 1)`: the coefficient `λ` of the neighbour terms;
 * `stepKappa q r r' R t β a = ((1 + R)(6 + 2Λ_a) + β(a)(1 + 1/t)(2 + t)) / q^a`: the defect coefficient `κ`;
 * `stepBeta B0 N a = B0 (a + N)`: the Hellinger weights;
@@ -145,6 +147,61 @@ theorem stepKappa_le {q r r' : ℕ} (hq : 2 ≤ q) {R t B0 N : ℝ} (hR : 0 ≤ 
   have h3 : B0 * ((1 + 1 / t) * (2 + t)) * ((a : ℝ) + N) ≤ B0 * ((1 + 1 / t) * (2 + t)) * (N * (q : ℝ) ^ a) :=
     mul_le_mul_of_nonneg_left hNQ (mul_nonneg hB0 hc)
   linarith
+
+/-! ## The constant of one crossing gate -/
+
+section CrossingConstant
+
+variable {n : ℕ}
+
+/-- The index constant `c_B = (q^{|B|})^{2((r+1)+(r'+1))}` of `F_B` in the sector `(r + 1, r' + 1)`. -/
+def crossIdx (q r r' : ℕ) (B : Finset (Fin n)) : ℝ :=
+  ((q : ℝ) ^ B.card) ^ (2 * ((r + 1) + (r' + 1)))
+
+/-- `Λ_B = 2 log c_B = log c_B²`, the logarithmic constant of the crossing estimate. -/
+def crossLam (q r r' : ℕ) (B : Finset (Fin n)) : ℝ :=
+  2 * Real.log (crossIdx q r r' B)
+
+theorem crossLam_eq (q r r' : ℕ) (B : Finset (Fin n)) :
+    crossLam q r r' B = 2 * Real.log (((q : ℝ) ^ B.card) ^ (2 * ((r + 1) + (r' + 1)))) := rfl
+
+theorem one_le_crossIdx {q : ℕ} (hq : 1 ≤ q) (r r' : ℕ) (B : Finset (Fin n)) : 1 ≤ crossIdx q r r' B := by
+  have hq1 : (1 : ℝ) ≤ q := by exact_mod_cast hq
+  unfold crossIdx
+  exact one_le_pow₀ (one_le_pow₀ hq1)
+
+theorem crossIdx_mono {q : ℕ} (hq : 1 ≤ q) (r r' : ℕ) {B L : Finset (Fin n)} (h : B ⊆ L) :
+    crossIdx q r r' B ≤ crossIdx q r r' L := by
+  have hq1 : (1 : ℝ) ≤ q := by exact_mod_cast hq
+  have hc : B.card ≤ L.card := Finset.card_le_card h
+  have h1 : (q : ℝ) ^ B.card ≤ (q : ℝ) ^ L.card := pow_le_pow_right₀ hq1 hc
+  have h0 : (0 : ℝ) ≤ (q : ℝ) ^ B.card := by positivity
+  unfold crossIdx
+  exact pow_le_pow_left₀ h0 h1 _
+
+theorem crossLam_nonneg {q : ℕ} (hq : 1 ≤ q) (r r' : ℕ) (B : Finset (Fin n)) : 0 ≤ crossLam q r r' B := by
+  have h := Real.log_nonneg (one_le_crossIdx hq r r' B)
+  unfold crossLam
+  linarith
+
+theorem log_crossIdx_sq (q r r' : ℕ) (B : Finset (Fin n)) :
+    Real.log (crossIdx q r r' B ^ 2) = crossLam q r r' B := by
+  have h2 : Real.log (crossIdx q r r' B ^ 2) = 2 * Real.log (crossIdx q r r' B) := by
+    rw [Real.log_pow]
+    norm_num
+  rw [h2]
+  rfl
+
+end CrossingConstant
+
+section CrossingInsert
+
+theorem crossLam_insert {n q r r' : ℕ} {A : Finset (Fin n)} {y : Fin n} (hy : y ∉ A) :
+    crossLam q r r' (insert y A) = stepLog q r r' A.card := by
+  rw [crossLam_eq, Finset.card_insert_of_notMem hy]
+  rfl
+
+end CrossingInsert
 
 end StrongKDesign
 

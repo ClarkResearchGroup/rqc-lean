@@ -1,6 +1,7 @@
 import StrongKDesign.SweepSharp.Small
 import StrongKDesign.SweepSharp.Reassemble
 import StrongKDesign.Mono
+import StrongKDesign.Constants.PolynomialBounds
 
 /-!
 # Consecutive sweeps: from the decay of the harmonic sectors to the middle conclusion
@@ -133,30 +134,6 @@ theorem sweepRate_pow_mul_le (hg : 1 ≤ g) (hγ : 0 < γ) (hk : 1 ≤ k) (hθ :
   rw [div_pow, one_pow, div_mul_eq_mul_div, one_mul, div_le_iff₀ (by positivity)]
   rw [div_le_iff₀ (by positivity)] at h2
   linarith
-
-/-- `log (2nk/θ) ≥ 1`, `log (2k) ≥ 1`, `log (2k) ≤ log (2nk/θ)` and `log (2nk/(θ²/4)) ≤ 2 log (2nk/θ)`. -/
-theorem mw_logs (hk : 2 ≤ k) (hn : 2 ≤ n) (hθ : 0 < θ) (hθ2 : θ ≤ 1 / 2) :
-    1 ≤ Real.log (2 * n * k / θ) ∧ 1 ≤ Real.log (2 * k) ∧ Real.log (2 * k) ≤ Real.log (2 * n * k / θ) ∧
-      Real.log (2 * n * k / (θ ^ 2 / 4)) ≤ 2 * Real.log (2 * n * k / θ) := by
-  have hk' : (2 : ℝ) ≤ k := by exact_mod_cast hk
-  have hn' : (2 : ℝ) ≤ n := by exact_mod_cast hn
-  have hl2 := Real.log_two_gt_d9
-  have h4 : 1 ≤ Real.log 4 := by
-    rw [show (4 : ℝ) = 2 ^ 2 by norm_num, Real.log_pow]
-    push_cast
-    linarith
-  have hL : 1 ≤ Real.log (2 * k) := h4.trans (Real.log_le_log (by norm_num) (by linarith))
-  have h2k : (2 * k : ℝ) ≤ 2 * n * k / θ := by
-    rw [le_div_iff₀ hθ]
-    nlinarith
-  have hLΛ := Real.log_le_log (by positivity) h2k
-  refine ⟨hL.trans hLΛ, hL, hLΛ, ?_⟩
-  have hX : (0 : ℝ) < 2 * n * k / θ := by positivity
-  have h8 : 4 / θ ≤ 2 * n * k / θ := div_le_div_of_nonneg_right (by nlinarith) hθ.le
-  have e : (2 * n * k / (θ ^ 2 / 4) : ℝ) = (2 * n * k / θ) * (4 / θ) := by
-    field_simp
-  rw [e, Real.log_mul hX.ne' (by positivity)]
-  linarith [Real.log_le_log (by positivity) h8]
 
 /-- The contracting block is short: `mwN2 ≤ (2 / log (1 + γ²/(2g²)) + 1) log (2nk/θ)`. -/
 theorem mwN2_le (hg : 1 ≤ g) (hγ : 0 < γ) (hk : 2 ≤ k) (hn : 2 ≤ n) (hθ : 0 < θ) (hθ2 : θ ≤ 1 / 2) :

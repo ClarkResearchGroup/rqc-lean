@@ -1,5 +1,6 @@
 import StrongKDesign.Middle.RegionBridge
 import StrongKDesign.Middle.SectorInduction
+import StrongKDesign.Middle.MixedLemmas
 
 /-!
 # The local pairing projection `P_B` and the weight of Eisert Lemma 6.2

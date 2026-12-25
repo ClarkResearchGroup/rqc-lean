@@ -1,5 +1,6 @@
-import StrongKDesign.BlockMiddle.Defs
 import StrongKDesign.Hyp
+import Misc.Designs.StrongKDesign.BlockMiddle.TileTree
+import StrongKDesign.BlockMiddle.LocalTv
 
 /-!
 # The path cover of `K_n` for a tile length `ℓ`

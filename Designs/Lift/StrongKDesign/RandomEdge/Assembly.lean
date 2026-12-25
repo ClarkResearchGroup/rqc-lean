@@ -7,12 +7,11 @@ import StrongKDesign.Middle.PathGapSanity
 /-!
 # Edge counts and constants for i.i.d. random edges
 
-Notation: `E_e = gateCE e`. The static inequalities derived from the tree factorization, and the weak designs with explicit
+The static inequalities derived from the tree factorization, and the weak designs with explicit
 constants that follow from them, are in `Misc/Designs/StrongKDesign/RandomEdge/Assembly.lean`.
 
 ## Main results
 
-* `gateCE_edgeSwap`: `E_{swap e} = E_e`.
 * `sum_getElem_eq_sum_count`: `Σ_{i < |B|} f(B_i) = Σ_e count_B(e) f(e)`.
 * `pfCpath_pos`, `arbK4_pos`: the constants are positive.
 * `randEdgeCpath_eq`: the Statement-file constant `randEdgeCpath` is `pfCpath`.
@@ -30,13 +29,6 @@ open StrongDesign
 variable {n q : ℕ}
 
 /-! ## Edge orientation and edge counts -/
-
-theorem edgeSwap_edgeSwap (e : Edge n) : edgeSwap (edgeSwap e) = e := rfl
-
-/-- The gate twirl does not depend on the orientation of the edge. -/
-theorem gateCE_edgeSwap (p p' : ℕ) (α : Type*) [Fintype α] [DecidableEq α] (e : Edge n) :
-    gateCE (q := q) p p' α (edgeSwap e) = gateCE p p' α e :=
-  gateCE_eq_of_edgeSym_eq p p' α (by simp [edgeSym, edgeSwap, Sym2.eq_swap])
 
 /-- `Σ_{i < |B|} f(B_i) = Σ_e count_B(e) f(e)`. -/
 theorem sum_getElem_eq_sum_count (B : List (Edge n)) (f : Edge n → ℝ) :

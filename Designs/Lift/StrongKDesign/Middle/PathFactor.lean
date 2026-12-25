@@ -5,6 +5,7 @@ import StrongKDesign.Middle.VPathExists
 import StrongKDesign.Middle.PathFactorStatement
 import RqcLean.Entropy.Factorization.QuasiFactor
 import Mathlib.Analysis.Complex.ExponentialBounds
+import StrongKDesign.Constants.PathFactor
 
 /-!
 # Uniform factorization of the relative entropy on a path and on a tree
@@ -36,17 +37,16 @@ interval would give a multiplicity of order `2^{log* n}`.
 
 ## Main definitions
 
-* `pfKleaf`, `pfCpath = pfKleaf · pfGamma` (`pfW` and `pfGamma = e^{33/32}` are defined in the Statement file
-  `StrongKDesign/Middle/PathFactorStatement.lean`); the stage lengths `pfStage` and the
-  potential `pfPhi`;
-* `subLocal`, `subLocalU`: a unitary on the sites of `R ⊆ R'` as a unitary on the sites of `R'`
-  (`exists_regionRep_eq_of_subset` includes the case `q = 0`).
+* the stage lengths `pfStage` and the potential `pfPhi`.
+
+The constants are defined elsewhere: `pfKleaf` and `pfCpath = pfKleaf · pfGamma` in
+`StrongKDesign/Constants/PathFactor.lean`, `pfW` and `pfGamma = e^{33/32}` in the Statement file
+`StrongKDesign/Middle/PathFactorStatement.lean`.
 
 ## Main results
 
 * `pf_stage`, `pf_main`: the averaged bisection for abstract interval functions `f a c` (leaf and gluing bounds as
   hypotheses), with constant `K · e^{33/32}`;
-* `regionCE_regionCE_of_subset`: `E_R E_{R'} = E_{R'}` for `R ⊆ R'`;
 * `Drel_regionCE_pathSitesV_glue`: the multiplicative gluing step along `v`;
 * **`Drel_haarCE_le_pfCpath_vEdgeSum`** (3c): `D(ρ‖Eρ) ≤ pfCpath q k Δ · vEdgeSum v ρ`, uniformly in `n`;
 * **`Drel_haarCE_le_tree`** (3b): for a window `B` (connected gate graph),
@@ -62,29 +62,6 @@ noncomputable section
 namespace StrongKDesign
 
 open StrongDesign
-
-/-! ## Constants -/
-
-/-- The leaf constant: Lemma 4.3 on intervals of at most `32 w₀` sites, `(32 k (8 w₀) ln q + 8)/Δ + 4`. -/
-def pfKleaf (q k : ℕ) (Δ : ℝ) : ℝ := (32 * (k : ℝ) * ((8 * pfW q k : ℕ) : ℝ) * Real.log q + 8) / Δ + 4
-
-/-- The path constant `C_path = K_leaf · Γ`. -/
-def pfCpath (q k : ℕ) (Δ : ℝ) : ℝ := pfKleaf q k Δ * pfGamma
-
-theorem pfGamma_le : pfGamma ≤ 2.81 := by
-  have h1 := Real.exp_one_lt_d9
-  have h2 := Real.exp_bound_div_one_sub_of_interval' (x := 1 / 32) (by norm_num) (by norm_num)
-  unfold pfGamma
-  rw [show (33 / 32 : ℝ) = 1 + 1 / 32 by norm_num, Real.exp_add]
-  calc Real.exp 1 * Real.exp (1 / 32) ≤ 2.7182818286 * (1 / (1 - 1 / 32)) :=
-        mul_le_mul h1.le h2.le (Real.exp_pos _).le (by norm_num)
-    _ ≤ 2.81 := by norm_num
-
-theorem pfKleaf_ge_four (hq : 1 ≤ q) {k : ℕ} {Δ : ℝ} (hΔ : 0 < Δ) : 4 ≤ pfKleaf q k Δ := by
-  unfold pfKleaf
-  have : 0 ≤ Real.log q := Real.log_nonneg (by exact_mod_cast hq)
-  have : 0 ≤ (32 * (k : ℝ) * ((8 * pfW q k : ℕ) : ℝ) * Real.log q + 8) / Δ := by positivity
-  linarith
 
 /-! ## Stages of the bisection -/
 
@@ -285,86 +262,6 @@ theorem pf_main (hw : 5 ≤ w0) (hK : 0 ≤ K) (hη0 : 0 ≤ η0) (hη8 : η0 �
   exact Real.exp_le_exp.2 (by linarith [pfPhi_nonneg n])
 
 end Abstract
-
-/-! ## Nesting of region twirls -/
-
-section Nest
-
-variable {n q : ℕ}
-
-/-- A matrix on the sites of `R ⊆ R'` as a matrix on the sites of `R'` (identity on `R' \ R`). -/
-def subLocal {R R' : Finset (Fin n)} (h : R ⊆ R') (u : Matrix (↥R → Fin q) (↥R → Fin q) ℂ) :
-    Matrix (↥R' → Fin q) (↥R' → Fin q) ℂ :=
-  Matrix.of fun a b => if ∀ k : ↥R', (k : Fin n) ∉ R → a k = b k then
-    u (fun k => a ⟨k, h k.2⟩) (fun k => b ⟨k, h k.2⟩) else 0
-
-theorem embedRegion_subLocal {R R' : Finset (Fin n)} (h : R ⊆ R') (u : Matrix (↥R → Fin q) (↥R → Fin q) ℂ) :
-    embedRegion R' (subLocal h u) = embedRegion R u := by
-  ext x y
-  simp only [embedRegion, subLocal, Matrix.of_apply]
-  have hiff : (AgreeOff R' x y ∧ ∀ k : ↥R', (k : Fin n) ∉ R → restrictB R' x k = restrictB R' y k) ↔
-      AgreeOff R x y := by
-    refine ⟨fun ⟨hA, hB⟩ k hk => ?_, fun hR => ⟨fun k hk => hR k fun h' => hk (h h'), fun k hk => hR k hk⟩⟩
-    by_cases hk' : k ∈ R'
-    · exact hB ⟨k, hk'⟩ hk
-    · exact hA k hk'
-  by_cases hA : AgreeOff R' x y
-  · rw [ite_eq_left hA]
-    by_cases hB : ∀ k : ↥R', (k : Fin n) ∉ R → restrictB R' x k = restrictB R' y k
-    · rw [ite_eq_left hB, ite_eq_left (hiff.1 ⟨hA, hB⟩)]
-      rfl
-    · rw [ite_eq_right hB, ite_eq_right fun h' => hB (hiff.2 h').2]
-  · rw [ite_eq_right hA, ite_eq_right fun h' => hA (hiff.2 h').1]
-
-theorem subLocal_mem (hq : 1 ≤ q) {R R' : Finset (Fin n)} (h : R ⊆ R')
-    {u : Matrix (↥R → Fin q) (↥R → Fin q) ℂ} (hu : u ∈ unitaryGroup (↥R → Fin q) ℂ) :
-    subLocal h u ∈ unitaryGroup (↥R' → Fin q) ℂ := by
-  rw [Rqc.mem_unitaryGroup_iff_mul_conjTranspose]
-  have hR : embedRegion R' (subLocal h u * (subLocal h u)ᴴ) = embedRegion R' 1 := by
-    rw [← embedRegion_mul, ← conjTranspose_embedRegion, embedRegion_subLocal, conjTranspose_embedRegion,
-      embedRegion_mul, Rqc.mul_conjTranspose_self_of_mem_unitaryGroup hu, embedRegion_one, embedRegion_one]
-  ext a b
-  have h' := congrArg (fun M => M (extendB R' (fun _ => (⟨0, hq⟩ : Fin q)) a)
-    (extendB R' (fun _ => (⟨0, hq⟩ : Fin q)) b)) hR
-  simp only [embedRegion_apply_extendB] at h'
-  exact h'
-
-/-- A unitary on the sites of `R ⊆ R'` as a unitary on the sites of `R'`. -/
-def subLocalU (hq : 1 ≤ q) {R R' : Finset (Fin n)} (h : R ⊆ R') (u : UG (↥R → Fin q)) : UG (↥R' → Fin q) :=
-  ⟨subLocal h (u : Matrix (↥R → Fin q) (↥R → Fin q) ℂ), subLocal_mem hq h u.2⟩
-
-theorem regionRep_subLocalU (hq : 1 ≤ q) {R R' : Finset (Fin n)} (h : R ⊆ R') (u : UG (↥R → Fin q)) :
-    regionRep R' (subLocalU hq h u) = regionRep R u :=
-  Subtype.ext (embedRegion_subLocal h (u : Matrix (↥R → Fin q) (↥R → Fin q) ℂ))
-
-/-- A unitary on the sites of `S ⊆ T` is a unitary on the sites of `T`, for every `q`. -/
-theorem exists_regionRep_eq_of_subset {S T : Finset (Fin n)} (hST : S ⊆ T) (u : UG (↥S → Fin q)) :
-    ∃ v : UG (↥T → Fin q), regionRep T v = regionRep S u := by
-  rcases Nat.eq_zero_or_pos q with rfl | hq
-  · rcases T.eq_empty_or_nonempty with rfl | ⟨i, _⟩
-    · obtain rfl := Finset.subset_empty.1 hST
-      exact ⟨u, rfl⟩
-    · have : IsEmpty (Reg n 0) := ⟨fun x => (x i).elim0⟩
-      exact ⟨1, Subtype.ext (Subsingleton.elim _ _)⟩
-  · exact ⟨subLocalU hq hST u, regionRep_subLocalU hq hST u⟩
-
-variable (p p' : ℕ) (α : Type*) [Fintype α] [DecidableEq α]
-
-/-- **Nesting of region twirls**: for `R ⊆ R'`, `E_R ∘ E_{R'} = E_{R'}`. -/
-theorem regionCE_regionCE_of_subset (hq : 1 ≤ q) {R R' : Finset (Fin n)} (h : R ⊆ R')
-    (Y : Matrix (PReg n q p p' × α) (PReg n q p p' × α) ℂ) :
-    regionCE p p' α R (regionCE p p' α R' Y) = regionCE p p' α R' Y := by
-  refine Rqc.groupTwirl_of_inRepCommutant _ fun u => ?_
-  have h' := Rqc.inRepCommutant_groupTwirl (haar (↥R' → Fin q)) ((parRepA p p' α).comp (regionRep R')) Y
-    (subLocalU hq h u)
-  have e' : ((parRepA p p' α).comp (regionRep R') (subLocalU hq h u) :
-      Matrix (PReg n q p p' × α) (PReg n q p p' × α) ℂ) =
-      ((parRepA p p' α).comp (regionRep R) u : Matrix (PReg n q p p' × α) (PReg n q p p' × α) ℂ) := by
-    simp only [ContinuousMonoidHom.comp_toFun, regionRep_subLocalU]
-  rw [e'] at h'
-  exact h'
-
-end Nest
 
 /-! ## The gluing step and the leaves along a virtual order -/
 

@@ -1,6 +1,7 @@
 import RqcLean.Haar.Mixed.Twirl11
 import StrongKDesign.Middle.QSector
 import StrongKDesign.Middle.SectorInduction
+import StrongKDesign.Middle.Lemma52Bridge
 
 /-!
 # Eisert's Lemma 5.2: pairing weights after a two-design prefix
@@ -29,7 +30,7 @@ Summing over the `p p'` pairs and using Eisert's Lemma 5.1 (`P_B ≤ α_h⁻¹ �
 is taken as a hypothesis `PairDominated` of a precise form, because the local projectors used downstream
 (`1 − regionPairKerProj e`, `MixedLemmas.lean`) live on the register of a region bridge; `pairDominated_of_compat`
 derives it from Lemma 5.1 (`pairKerCompl_le_pairSum_div`) for a bridge that carries `pairOp h i j ⊗ 1` to
-`h • latPair B i j α` (`BridgePairCompat`).
+`h • latPair B i j α` (`BridgePairCompat`); both are in `StrongKDesign/Middle/Lemma52Bridge.lean`.
 
 ## Later gates and the constants
 
@@ -39,19 +40,20 @@ derives it from Lemma 5.1 (`pairKerCompl_le_pairSum_div`) for a bridge that carr
   bound `w`. With its blocks (`|B_i| ≥ 2ℓ`, `α_h ≥ 1/2`, `p p' ≤ k²/4`) the weight is at most
   `w₂ = (k²/2)(q^{-4ℓ} + η)`. We take the two-design accuracy
   **`eta2 L D q k θ = midTmin k θ / (96 k³ n log q)`** and prove `96 k n log q · w₂ ≤ midTmin k θ` for
-  `η ≤ eta2` (`weight_const_le_midTmin`).
+  `η ≤ eta2` (`weight_const_le_midTmin`); see `StrongKDesign/Criteria/PairConstants.lean`.
 
 ## Main results
 
-* `pairSplit`, `parRep_kron_one_submatrix_pairSplit`, `trace_kron_conj_eq`; `pair11`, `pairTest`,
-  `parProb_pairTest_true` (the `(1,1)` test of one pair);
-* `pairRegionSplit`, `regionEpr` (`Ω_B ⊗ 1` on two copies), `latPair` (`Ω_{ij,B}`), `globalPair` (`Ω_{ij}`),
-  `globalPair_eq` (`Ω_{ij} = V_{ij}V_{ij}† ⊗ 1`), `posSemidef_latPair`, `posSemidef_one_sub_latPair`;
+* `pair11`, `pairTest`, `parProb_pairTest_true`: the `(1,1)` test of one pair;
 * **`latPair_weight_le`** (Lemma 5.2 for one pair, any state), `globalPair_weight_eq_zero`,
   **`latPair_weight_le_of_Q`** (global-`Q` input);
-* `PairDominated`, **`proj_weight_le`**, **`proj_weight_le_of_Q`** (eq. (5.5));
-* `BridgePairCompat`, `pairDominated_of_compat` (Lemma 5.1 through a region bridge);
-* `eta2`, **`weight_const_le_midTmin`**, **`coh_const_le`**, `two_mul_pairs_le`.
+* **`proj_weight_le`**, **`proj_weight_le_of_Q`** (eq. (5.5));
+* **`pairWeightLe_of_parErrLe`**: the hypothesis `PairWeightLe` of `StrongKDesign/Middle/LocalProj.lean`
+  (Lemma 5.2 in hypothesis form) from the `(1,1)` error of the prefix, with
+  `τ = α_h⁻¹ (r + 1)(r' + 1)(h⁻² + η)`, `h = q^{|B|}`.
+
+The operators `latPair`, `globalPair`, `regionEpr` and the relabelling `pairSplit` are in
+`StrongKDesign/KCopies/Pairs/PairOperators.lean`.
 -/
 
 open Matrix MeasureTheory
@@ -62,152 +64,6 @@ noncomputable section
 namespace StrongKDesign
 
 open StrongDesign StrongDesign.GridDBrick
-
-/-! ## Splitting off one forward and one conjugate copy -/
-
-section Split
-
-variable {n q r r' : ℕ} (α : Type*) [Fintype α] [DecidableEq α]
-
-/-- Split off the forward copy `i` and the conjugate copy `j`:
-`x ↦ ((x_i, x̄_j), (rest, a))`. -/
-def pairSplit (i : Fin (r + 1)) (j : Fin (r' + 1)) :
-    PReg n q (r + 1) (r' + 1) × α ≃ (Reg n q × Reg n q) × (PReg n q r r' × α) where
-  toFun x := ((x.1.1 i, x.1.2 j), ((Fin.removeNth i x.1.1, Fin.removeNth j x.1.2), x.2))
-  invFun y := ((Fin.insertNth i y.1.1 y.2.1.1, Fin.insertNth j y.1.2 y.2.1.2), y.2.2)
-  left_inv x := by
-    obtain ⟨⟨u, w⟩, a⟩ := x
-    simp
-  right_inv y := by
-    obtain ⟨⟨a, b⟩, ⟨u, w⟩, c⟩ := y
-    simp
-
-omit [Fintype α] in
-/-- Under `pairSplit`, `R_{r+1,r'+1}(U) ⊗ 1 = (U ⊗ Ū) ⊗ (R_{r,r'}(U) ⊗ 1)`. -/
-theorem parRep_kron_one_submatrix_pairSplit (U : Matrix (Reg n q) (Reg n q) ℂ) (i : Fin (r + 1))
-    (j : Fin (r' + 1)) :
-    (parRep (r + 1) (r' + 1) U ⊗ₖ (1 : Matrix α α ℂ)).submatrix (pairSplit α i j).symm (pairSplit α i j).symm =
-      (U ⊗ₖ U.map star) ⊗ₖ (parRep r r' U ⊗ₖ (1 : Matrix α α ℂ)) := by
-  ext ⟨⟨a, b⟩, ⟨u, w⟩, c⟩ ⟨⟨a', b'⟩, ⟨u', w'⟩, c'⟩
-  simp only [submatrix_apply, kroneckerMap_apply, pairSplit, Equiv.coe_fn_symm_mk, map_apply]
-  rw [parRep_insertNth]
-  simp only [Fin.insertNth_apply_same, Fin.removeNth_insertNth]
-  ring
-
-/-- The weight of `M ⊗ 1` does not see a unitary acting on the second factor:
-`tr((M ⊗ 1)(V ⊗ R) ρ (V ⊗ R)†) = tr((M ⊗ 1)(V ⊗ 1) ρ (V ⊗ 1)†)` for `R† R = 1`. -/
-theorem trace_kron_conj_eq {κ β : Type*} [Fintype κ] [DecidableEq κ] [Fintype β] [DecidableEq β]
-    (M V : Matrix κ κ ℂ) {R : Matrix β β ℂ} (hR : Rᴴ * R = 1) (ρ : Matrix (κ × β) (κ × β) ℂ) :
-    ((M ⊗ₖ (1 : Matrix β β ℂ)) * ((V ⊗ₖ R) * ρ * (V ⊗ₖ R)ᴴ)).trace =
-      ((M ⊗ₖ (1 : Matrix β β ℂ)) * ((V ⊗ₖ (1 : Matrix β β ℂ)) * ρ * (V ⊗ₖ (1 : Matrix β β ℂ))ᴴ)).trace := by
-  have key : ∀ R' : Matrix β β ℂ, R'ᴴ * R' = 1 →
-      ((M ⊗ₖ (1 : Matrix β β ℂ)) * ((V ⊗ₖ R') * ρ * (V ⊗ₖ R')ᴴ)).trace =
-        (((Vᴴ * M * V) ⊗ₖ (1 : Matrix β β ℂ)) * ρ).trace := fun R' hR' => by
-    rw [← Matrix.mul_assoc, ← Matrix.mul_assoc, Matrix.trace_mul_cycle, conjTranspose_kronecker,
-      ← mul_kronecker_mul, ← mul_kronecker_mul, Matrix.one_mul, hR', Matrix.mul_assoc]
-  rw [key R hR, key 1 (by simp)]
-
-end Split
-
-/-! ## Projections -/
-
-section Proj
-
-variable {κ : Type*} [Fintype κ] [DecidableEq κ]
-
-/-- For a Hermitian idempotent `P`, `1 − P` is positive semidefinite. -/
-theorem posSemidef_one_sub_of_proj {P : Matrix κ κ ℂ} (hh : Pᴴ = P) (hP : P * P = P) : (1 - P).PosSemidef := by
-  have : (1 - P) = (1 - P)ᴴ * (1 - P) := by
-    rw [conjTranspose_sub, conjTranspose_one, hh, Matrix.sub_mul, Matrix.mul_sub, Matrix.mul_sub, Matrix.one_mul,
-      Matrix.mul_one, Matrix.one_mul, hP]
-    abel
-  rw [this]
-  exact posSemidef_conjTranspose_mul_self _
-
-end Proj
-
-/-! ## The local and the global pair projectors -/
-
-section Obs
-
-variable {n q r r' : ℕ}
-
-/-- The split of the lattice register into the region `B` and its complement. -/
-def pairRegionSplit (B : Finset (Fin n)) : Reg n q ≃ ({s // s ∈ B} → Fin q) × ({s // s ∉ B} → Fin q) :=
-  Equiv.piEquivPiSubtypeProd (fun s => s ∈ B) (fun _ => Fin q)
-
-/-- `Ω_B ⊗ 1` on two copies of the register: the projector onto the maximally entangled state of the two copies
-of the region `B`, with the identity on the two copies of the complement. -/
-def regionEpr (B : Finset (Fin n)) : Matrix (Reg n q × Reg n q) (Reg n q × Reg n q) ℂ :=
-  (Fintype.card ({s // s ∈ B} → Fin q) : ℂ)⁻¹ • Rqc.splitEprOp (pairRegionSplit (q := q) B)
-
-theorem card_region (B : Finset (Fin n)) : Fintype.card ({s // s ∈ B} → Fin q) = q ^ B.card := by
-  rw [Fintype.card_fun, Fintype.card_fin, Fintype.card_coe]
-
-theorem card_region_pos (hq : 1 ≤ q) (B : Finset (Fin n)) : 0 < Fintype.card ({s // s ∈ B} → Fin q) := by
-  rw [card_region]; positivity
-
-theorem conjTranspose_regionEpr (B : Finset (Fin n)) : (regionEpr (q := q) B)ᴴ = regionEpr B := by
-  rw [regionEpr, conjTranspose_smul, Rqc.conjTranspose_splitEprOp, star_inv₀, star_natCast]
-
-theorem regionEpr_mul_self (hq : 1 ≤ q) (B : Finset (Fin n)) :
-    regionEpr (q := q) B * regionEpr B = regionEpr B := by
-  have h0 : (Fintype.card ({s // s ∈ B} → Fin q) : ℂ) ≠ 0 := by exact_mod_cast (card_region_pos hq B).ne'
-  rw [regionEpr, Matrix.smul_mul, Matrix.mul_smul, Rqc.splitEprOp_mul_self, smul_smul, smul_smul]
-  congr 1
-  field_simp
-
-variable (α : Type*) [Fintype α] [DecidableEq α]
-
-/-- **The local pair projector `Ω_{ij,B}`** of the region `B`, forward copy `i`, conjugate copy `j`, on the register
-`PReg n q (r + 1) (r' + 1) × α`. -/
-def latPair (B : Finset (Fin n)) (i : Fin (r + 1)) (j : Fin (r' + 1)) :
-    Matrix (PReg n q (r + 1) (r' + 1) × α) (PReg n q (r + 1) (r' + 1) × α) ℂ :=
-  (regionEpr B ⊗ₖ (1 : Matrix (PReg n q r r' × α) (PReg n q r r' × α) ℂ)).submatrix (pairSplit α i j)
-    (pairSplit α i j)
-
-/-- **The global pair projector `Ω_{ij}`** of the copies `i`, `j` (normalized EPR projector of the whole register on
-the two copies, identity elsewhere). -/
-def globalPair (i : Fin (r + 1)) (j : Fin (r' + 1)) :
-    Matrix (PReg n q (r + 1) (r' + 1) × α) (PReg n q (r + 1) (r' + 1) × α) ℂ :=
-  (((Fintype.card (Reg n q) : ℂ)⁻¹ • Rqc.eprOp (Reg n q)) ⊗ₖ
-    (1 : Matrix (PReg n q r r' × α) (PReg n q r r' × α) ℂ)).submatrix (pairSplit α i j) (pairSplit α i j)
-
-omit [Fintype α] in
-/-- `Ω_{ij} = V_{ij} V_{ij}† ⊗ 1_α` (Eisert's EPR insertion `V_{ij}`, `Iso.lean`). -/
-theorem globalPair_eq (i : Fin (r + 1)) (j : Fin (r' + 1)) :
-    globalPair (n := n) (q := q) α i j =
-      (eprIns (n := n) (q := q) i j * (eprIns (n := n) (q := q) i j)ᴴ :
-        Matrix (PReg n q (r + 1) (r' + 1)) (PReg n q (r + 1) (r' + 1)) ℂ) ⊗ₖ (1 : Matrix α α ℂ) := by
-  ext ⟨x, a⟩ ⟨x', a'⟩
-  rw [kroneckerMap_apply, eprIns_mul_conjTranspose_apply]
-  simp only [globalPair, submatrix_apply, kroneckerMap_apply, pairSplit, Equiv.coe_fn_mk, Matrix.smul_apply,
-    Rqc.eprOp_apply, one_apply, smul_eq_mul, Prod.mk.injEq]
-  simp only [@eq_comm _ (Fin.removeNth i x'.1), @eq_comm _ (Fin.removeNth j x'.2)]
-  push_cast
-  by_cases h1 : x.1 i = x.2 j <;> by_cases h2 : x'.1 i = x'.2 j <;>
-    by_cases h3 : Fin.removeNth i x.1 = Fin.removeNth i x'.1 <;>
-    by_cases h4 : Fin.removeNth j x.2 = Fin.removeNth j x'.2 <;> by_cases h5 : a = a' <;>
-    simp [h1, h2, h3, h4, h5]
-
-theorem latPair_mul_self (hq : 1 ≤ q) (B : Finset (Fin n)) (i : Fin (r + 1)) (j : Fin (r' + 1)) :
-    latPair (q := q) α B i j * latPair α B i j = latPair α B i j := by
-  rw [latPair, submatrix_mul_equiv, ← mul_kronecker_mul, regionEpr_mul_self hq, Matrix.one_mul]
-
-omit [Fintype α] in
-theorem conjTranspose_latPair (B : Finset (Fin n)) (i : Fin (r + 1)) (j : Fin (r' + 1)) :
-    (latPair (q := q) α B i j)ᴴ = latPair α B i j := by
-  rw [latPair, conjTranspose_submatrix, conjTranspose_kronecker, conjTranspose_regionEpr, conjTranspose_one]
-
-theorem posSemidef_latPair (hq : 1 ≤ q) (B : Finset (Fin n)) (i : Fin (r + 1)) (j : Fin (r' + 1)) :
-    (latPair (q := q) α B i j).PosSemidef :=
-  Rqc.posSemidef_of_proj (conjTranspose_latPair α B i j) (latPair_mul_self α hq B i j)
-
-theorem posSemidef_one_sub_latPair (hq : 1 ≤ q) (B : Finset (Fin n)) (i : Fin (r + 1)) (j : Fin (r' + 1)) :
-    (1 - latPair (q := q) α B i j).PosSemidef :=
-  posSemidef_one_sub_of_proj (conjTranspose_latPair α B i j) (latPair_mul_self α hq B i j)
-
-end Obs
 
 /-! ## The `(1,1)` test of one pair -/
 
@@ -232,12 +88,6 @@ theorem parRep11_kron_one_submatrix (U : Matrix (Reg n q) (Reg n q) ℂ) :
       (U ⊗ₖ U.map star) ⊗ₖ (1 : Matrix β β ℂ) := by
   ext ⟨⟨a, b⟩, c⟩ ⟨⟨a', b'⟩, c'⟩
   simp [parRep, pair11]
-
-/-- A state has trace `1`. -/
-theorem trace_eq_one_of_mem_stateSet {κ : Type*} [Fintype κ] {σ : Matrix κ κ ℂ} (hσ : σ ∈ Rqc.stateSet κ) :
-    σ.trace = 1 := by
-  have him := (Complex.nonneg_iff.1 hσ.1.trace_nonneg).2
-  exact Complex.ext (by simpa using hσ.2) (by simpa using him.symm)
 
 /-- The parallel test of the `(1,1)` sector with reference `β`: input state `σ` (relabelled by `pair11`), POVM
 `{M ⊗ 1, (1 − M) ⊗ 1}`. -/
@@ -450,14 +300,6 @@ section Sum
 
 variable {n q r r' : ℕ} {α : Type} [Fintype α] [DecidableEq α]
 
-variable (α) in
-/-- **Eisert's Lemma 5.1 in the form used here** (a hypothesis of precise form): the projector `P` (the local pairing
-projector `P_B` of the region `B`) satisfies `P ≤ c Σ_{ij} Ω_{ij,B}` in Loewner order. Lemma 5.1 gives it with
-`c = 1/α_h`, `α_h = 1 − (p + p' − 2)/h` (see `pairDominated_of_compat`). -/
-def PairDominated (B : Finset (Fin n)) (c : ℝ)
-    (P : Matrix (PReg n q (r + 1) (r' + 1) × α) (PReg n q (r + 1) (r' + 1) × α) ℂ) : Prop :=
-  ((c : ℂ) • (∑ i, ∑ j, latPair (q := q) α B i j) - P).PosSemidef
-
 /-- **Eisert's (5.5), any input state.** If `P ≤ c Σ_{ij} Ω_{ij,B}` and the prefix `S` has `(1,1)` error at most
 `η`, then `re tr(P Φ_S ρ) ≤ c ((r + 1)(r' + 1)(h⁻² + η) + Σ_{ij} re tr(Ω_{ij} ρ))`, `h = q^{|B|}`. -/
 theorem proj_weight_le (hq : 2 ≤ q) (hn : 1 ≤ n) (B : Finset (Fin n)) {a : ℕ} (S : Fin a → Edge n) {η c : ℝ}
@@ -505,205 +347,25 @@ theorem proj_weight_le_of_Q (hq : 2 ≤ q) (hn : 1 ≤ n) (B : Finset (Fin n)) {
 
 end Sum
 
-/-! ## The two-design accuracy `eta2` and the constants of Prop 5.4 -/
+/-! ## The bound as the hypothesis `PairWeightLe` -/
 
-section Const
+section WeightLe
 
-variable {L D q k : ℕ} {θ : ℝ}
+variable {n q r r' : ℕ}
 
-/-- **The two-design accuracy of the prefix needed by Lemma 5.2 in Prop 5.4**:
-`eta2 = midTmin k θ / (96 k³ n log q)`, `n = L^D`. -/
-def eta2 (L D q k : ℕ) (θ : ℝ) : ℝ := midTmin k θ / (96 * (k : ℝ) ^ 3 * (L : ℝ) ^ D * Real.log q)
+/-- **Eisert's Lemma 5.2 in the hypothesis form `PairWeightLe` of `LocalProj.lean`.** If the schedule `S` has
+`(1,1)` error at most `η` and `α_h > 0` (`h = q^{|B|}`), then
+`PairWeightLe n q r r' B (List.ofFn S) (α_h⁻¹ (r + 1)(r' + 1)(h⁻² + η))`. -/
+theorem pairWeightLe_of_parErrLe (hq : 2 ≤ q) (hn : 1 ≤ n) (B : Finset (Fin n)) {a : ℕ} (S : Fin a → Edge n)
+    {η : ℝ} (hS : ParErrLe (lawAvg (q := q) S) 1 1 η)
+    (hα : 0 < pairAlpha (q ^ B.card) (r + 1) (r' + 1)) :
+    PairWeightLe n q r r' B (List.ofFn S) ((pairAlpha (q ^ B.card) (r + 1) (r' + 1))⁻¹ *
+      (((r : ℝ) + 1) * ((r' : ℝ) + 1) * (1 / ((q : ℝ) ^ B.card) ^ 2 + η))) := by
+  intro α _ _ ρ hρ hQ
+  exact proj_weight_le_of_Q hq hn B S hS (inv_nonneg.2 hα.le)
+    (pairDominated_localPairProj (α := α) (by omega) B hα) hρ hQ
 
-/-- **The weight constant of Prop 5.4.** For `η ≤ eta2 L D q k θ` and `ℓ = midEll L D q k θ`, the weight bound
-`w₂ = (k²/2)(q^{-4ℓ} + η)` satisfies `96 k n log q · w₂ ≤ midTmin k θ` (`hwt` of
-`Drel_sweepSeq_le_qsector`). -/
-theorem weight_const_le_midTmin (hq : 2 ≤ q) (hk : 1 ≤ k) (hL : 2 ≤ L) (hD : 1 ≤ D) (hθ : 0 < θ)
-    (hθ2 : θ ≤ 1 / 2) {η : ℝ} (hη : η ≤ eta2 L D q k θ) :
-    96 * (k : ℝ) * (L : ℝ) ^ D * Real.log q *
-      ((k : ℝ) ^ 2 / 2 * (1 / ((q : ℝ) ^ midEll L D q k θ) ^ 4 + η)) ≤ midTmin k θ := by
-  set X := (q : ℝ) ^ midEll L D q k θ with hXdef
-  set t := midTmin k θ
-  have ht0 : 0 < t := midTmin_pos hθ
-  have ht2 : t ≤ 1 / 2 := midTmin_le_half hθ hθ2
-  have h64 : 64 * (k : ℝ) ^ 2 * (L : ℝ) ^ D ≤ t * X := mul_le_midTmin_mul_pow_midEll hq hk hL hθ
-  have hk1 : (1 : ℝ) ≤ k := by exact_mod_cast hk
-  have hn2 : (2 : ℝ) ≤ (L : ℝ) ^ D := two_le_pow_sites hL hD
-  have hlog0 : 0 < Real.log q := log_q_pos hq
-  have hq1 : (1 : ℝ) ≤ q := by exact_mod_cast (by omega : 1 ≤ q)
-  have hℓ := one_le_midEll hq hk hL hD hθ hθ2
-  have hlogX : Real.log q ≤ X := by
-    have h1 : Real.log q ≤ q - 1 := Real.log_le_sub_one_of_pos (by linarith)
-    have h2 : (q : ℝ) ≤ X := by
-      rw [hXdef]; exact le_self_pow₀ hq1 (by omega)
-    linarith
-  have hX0 : 0 < X := by positivity
-  -- `X ≥ 128 k² n ≥ 2k`
-  have hX2k : 2 * (k : ℝ) ≤ X := by
-    have : 64 * (k : ℝ) ^ 2 * (L : ℝ) ^ D ≤ X / 2 := by
-      calc 64 * (k : ℝ) ^ 2 * (L : ℝ) ^ D ≤ t * X := h64
-        _ ≤ 1 / 2 * X := mul_le_mul_of_nonneg_right ht2 hX0.le
-        _ = X / 2 := by ring
-    nlinarith
-  -- the Haar term: `48 k³ n log q / X⁴ ≤ t/2`
-  have hA : 96 * (k : ℝ) * (L : ℝ) ^ D * Real.log q * ((k : ℝ) ^ 2 / 2 * (1 / X ^ 4)) ≤ t / 2 := by
-    have e : 96 * (k : ℝ) * (L : ℝ) ^ D * Real.log q * ((k : ℝ) ^ 2 / 2 * (1 / X ^ 4)) =
-        48 * (k : ℝ) ^ 3 * (L : ℝ) ^ D * Real.log q / X ^ 4 := by
-      field_simp
-      norm_num
-    rw [e, div_le_iff₀ (by positivity)]
-    have hn0 : (0 : ℝ) < (L : ℝ) ^ D := by linarith
-    have hk0 : (0 : ℝ) < k := by linarith
-    -- `48 k³ n log q ≤ 48 k³ n X ≤ 32 k² n X³ ≤ (t X) X³ / 2`
-    have s1 : 48 * (k : ℝ) ^ 3 * (L : ℝ) ^ D * Real.log q ≤ 48 * (k : ℝ) ^ 3 * (L : ℝ) ^ D * X :=
-      mul_le_mul_of_nonneg_left hlogX (by positivity)
-    have hXX : 2 * (k : ℝ) ≤ X ^ 2 := by nlinarith
-    have s2 : 48 * (k : ℝ) ^ 3 * (L : ℝ) ^ D * X ≤ 32 * (k : ℝ) ^ 2 * (L : ℝ) ^ D * X ^ 3 := by
-      have : 48 * (k : ℝ) ^ 3 * (L : ℝ) ^ D * X = 24 * ((k : ℝ) ^ 2 * (L : ℝ) ^ D * X) * (2 * k) := by ring
-      rw [this]
-      have hpos : 0 ≤ (k : ℝ) ^ 2 * (L : ℝ) ^ D * X := by positivity
-      nlinarith [mul_le_mul_of_nonneg_left hXX hpos]
-    have s3 : 32 * (k : ℝ) ^ 2 * (L : ℝ) ^ D * X ^ 3 ≤ t / 2 * X ^ 4 := by
-      have := mul_le_mul_of_nonneg_right h64 (show (0 : ℝ) ≤ X ^ 3 by positivity)
-      nlinarith
-    linarith
-  -- the prefix term: `48 k³ n log q η ≤ t/2`
-  have hB : 96 * (k : ℝ) * (L : ℝ) ^ D * Real.log q * ((k : ℝ) ^ 2 / 2 * η) ≤ t / 2 := by
-    have hK : 0 < 96 * (k : ℝ) ^ 3 * (L : ℝ) ^ D * Real.log q := by positivity
-    have e : 96 * (k : ℝ) * (L : ℝ) ^ D * Real.log q * ((k : ℝ) ^ 2 / 2 * η) =
-        (96 * (k : ℝ) ^ 3 * (L : ℝ) ^ D * Real.log q) * η / 2 := by ring
-    rw [e]
-    have := mul_le_mul_of_nonneg_left hη hK.le
-    rw [eta2, mul_div_cancel₀ _ hK.ne'] at this
-    linarith
-  have e : 96 * (k : ℝ) * (L : ℝ) ^ D * Real.log q * ((k : ℝ) ^ 2 / 2 * (1 / X ^ 4 + η)) =
-      96 * (k : ℝ) * (L : ℝ) ^ D * Real.log q * ((k : ℝ) ^ 2 / 2 * (1 / X ^ 4)) +
-        96 * (k : ℝ) * (L : ℝ) ^ D * Real.log q * ((k : ℝ) ^ 2 / 2 * η) := by ring
-  rw [e]
-  linarith
-
-/-- `2 (r + 1)(r' + 1) ≤ k²/2` for `(r + 1) + (r' + 1) ≤ k`. -/
-theorem two_mul_pairs_le {r r' : ℕ} (h : r + 1 + (r' + 1) ≤ k) :
-    2 * (((r : ℝ) + 1) * ((r' : ℝ) + 1)) ≤ (k : ℝ) ^ 2 / 2 := by
-  have h' : (r : ℝ) + 1 + ((r' : ℝ) + 1) ≤ k := by exact_mod_cast h
-  have h0 : (0 : ℝ) ≤ (r : ℝ) + 1 + ((r' : ℝ) + 1) := by positivity
-  nlinarith [sq_nonneg (((r : ℝ) + 1) - ((r' : ℝ) + 1)), mul_le_mul h' h' h0 (by linarith)]
-
-/-- **The coherence weight constant** (Eisert, Step 2 of Theorem 2.2): with `η = etaMid L D q k θ` the weight bound
-`(k²/2)(q^{-4ℓ} + η)`, `ℓ = midEll L D q k θ`, is at most `midTmin k θ² / 4`, the `τ` of
-`cohLeR_of_pairWeightLe` (`StrongKDesign/Middle/ArbCoherence.lean`, `h(τ) ≤ 2√τ = midTmin`). -/
-theorem coh_const_le (hq : 2 ≤ q) (hk : 1 ≤ k) (hL : 2 ≤ L) (hD : 1 ≤ D) (hθ : 0 < θ) (hθ2 : θ ≤ 1 / 2) :
-    (k : ℝ) ^ 2 / 2 * (1 / ((q : ℝ) ^ midEll L D q k θ) ^ 4 + etaMid L D q k θ) ≤ midTmin k θ ^ 2 / 4 := by
-  set X := (q : ℝ) ^ midEll L D q k θ with hXdef
-  set t := midTmin k θ with htdef
-  have ht0 : 0 < t := midTmin_pos hθ
-  have h64 : 64 * (k : ℝ) ^ 2 * (L : ℝ) ^ D ≤ t * X := mul_le_midTmin_mul_pow_midEll hq hk hL hθ
-  have hk1 : (1 : ℝ) ≤ k := by exact_mod_cast hk
-  have hn2 : (2 : ℝ) ≤ (L : ℝ) ^ D := two_le_pow_sites hL hD
-  have hlog : 1 / 2 ≤ Real.log q := half_le_log_q hq
-  have hq1 : (1 : ℝ) ≤ q := by exact_mod_cast (by omega : 1 ≤ q)
-  have hX1 : 1 ≤ X := one_le_pow₀ hq1
-  have hX0 : 0 < X := by linarith
-  -- `t² / 4 ≥ θ⁴ / 4^k`
-  have hj : (4 : ℝ) ^ midJ k * 4 ^ midJ k ≤ 4 ^ k := by
-    rw [← pow_add]; exact pow_le_pow_right₀ (by norm_num) (by unfold midJ; omega)
-  have hj0 : (0 : ℝ) < 4 ^ midJ k := by positivity
-  have ht2 : θ ^ 4 / 4 ^ k ≤ t ^ 2 / 4 := by
-    have e : t ^ 2 / 4 = θ ^ 4 / (4 ^ midJ k * 4 ^ midJ k) := by
-      rw [htdef, midTmin, midT]; field_simp; ring
-    rw [e]
-    exact div_le_div_of_nonneg_left (by positivity) (by positivity) hj
-  -- the Haar part: `(k²/2)/X⁴ ≤ t²/8`
-  have hA : (k : ℝ) ^ 2 / 2 * (1 / X ^ 4) ≤ t ^ 2 / 8 := by
-    have h1 : 128 * (k : ℝ) ^ 2 ≤ t * X := by nlinarith
-    have h1' : 2 * (k : ℝ) ≤ t * X := by nlinarith
-    have h2 : 4 * (k : ℝ) ^ 2 ≤ (t * X) ^ 2 := by
-      have := pow_le_pow_left₀ (by positivity) h1' 2
-      nlinarith
-    have h3 : (t * X) ^ 2 ≤ t ^ 2 * X ^ 4 := by
-      have : X ^ 2 ≤ X ^ 4 := pow_le_pow_right₀ hX1 (by norm_num)
-      nlinarith [mul_le_mul_of_nonneg_left this (sq_nonneg t)]
-    rw [div_mul_div_comm, mul_one, div_le_div_iff₀ (by positivity) (by norm_num)]
-    nlinarith
-  -- the prefix part: `(k²/2) etaMid ≤ θ⁴/(2 · 4^k) ≤ t²/8`
-  have hB : (k : ℝ) ^ 2 / 2 * etaMid L D q k θ ≤ t ^ 2 / 8 := by
-    have hkn : 2 ≤ (k : ℝ) * (L : ℝ) ^ D := by nlinarith
-    have hknl : 1 ≤ (k : ℝ) * (L : ℝ) ^ D * Real.log q := by nlinarith
-    have hK : 1 ≤ 64 * (k : ℝ) * (L : ℝ) ^ D * Real.log q := by nlinarith
-    have e : (k : ℝ) ^ 2 / 2 * etaMid L D q k θ =
-        θ ^ 4 / 4 ^ k / (2 * (64 * (k : ℝ) * (L : ℝ) ^ D * Real.log q)) := by
-      unfold etaMid
-      have : (0 : ℝ) < k := by linarith
-      field_simp
-    rw [e]
-    have hθ4 : 0 ≤ θ ^ 4 / 4 ^ k := by positivity
-    calc θ ^ 4 / 4 ^ k / (2 * (64 * (k : ℝ) * (L : ℝ) ^ D * Real.log q)) ≤ θ ^ 4 / 4 ^ k / 2 :=
-          div_le_div_of_nonneg_left hθ4 (by norm_num) (by linarith)
-      _ ≤ t ^ 2 / 8 := by linarith
-  have e : (k : ℝ) ^ 2 / 2 * (1 / X ^ 4 + etaMid L D q k θ) =
-      (k : ℝ) ^ 2 / 2 * (1 / X ^ 4) + (k : ℝ) ^ 2 / 2 * etaMid L D q k θ := by ring
-  rw [e]
-  linarith
-
-end Const
-
-/-! ## Lemma 5.1 through a region bridge -/
-
-section Compat
-
-variable {n q r r' : ℕ} {α : Type} [Fintype α] [DecidableEq α] {h : ℕ} {β : Type*} [Fintype β] [DecidableEq β]
-
-/-- **Compatibility of a region bridge with the pair projectors** (a hypothesis of precise form): the relabelling
-`e` of the lattice register onto the mixed register `(Idx h p × Idx h p') × β` of the region `B` carries
-`pairOp h i j ⊗ 1_β = h Ω_{ij} ⊗ 1` to `h · Ω_{ij,B}`. A bridge built from `(↥B → Fin q) ≃ Fin h` on every copy
-(with the complement in `β`) has this property. -/
-def BridgePairCompat (B : Finset (Fin n))
-    (e : PReg n q (r + 1) (r' + 1) × α ≃ MReg h (r + 1) (r' + 1) β) : Prop :=
-  ∀ i j, ((Rqc.Weingarten.pairOp h i j) ⊗ₖ (1 : Matrix β β ℂ)).submatrix e e = (h : ℂ) • latPair α B i j
-
-omit [Fintype α] in
-/-- **Eisert's Lemma 5.1 on a region, through a compatible bridge**: `1 − Q_B ≤ α_h⁻¹ Σ_{ij} Ω_{ij,B}`, i.e.
-`PairDominated α B α_h⁻¹ (1 − regionPairKerProj e)`. -/
-theorem pairDominated_of_compat (hh : 0 < h) (hα : 0 < pairAlpha h (r + 1) (r' + 1))
-    {B : Finset (Fin n)} {e : PReg n q (r + 1) (r' + 1) × α ≃ MReg h (r + 1) (r' + 1) β}
-    (hc : BridgePairCompat B e) :
-    PairDominated α B (pairAlpha h (r + 1) (r' + 1))⁻¹ (1 - regionPairKerProj e) := by
-  have h51 := ((pairKerCompl_le_pairSum_div (p := r + 1) (p' := r' + 1) hh hα).kronecker
-    (PosSemidef.one (n := β) (R := ℂ))).submatrix e
-  unfold PairDominated
-  convert h51 using 1
-  set a := pairAlpha h (r + 1) (r' + 1)
-  have hh0 : (h : ℂ) ≠ 0 := by exact_mod_cast hh.ne'
-  have hsum : (((a * h)⁻¹ • Rqc.Weingarten.pairSum h (r + 1) (r' + 1)) ⊗ₖ (1 : Matrix β β ℂ)).submatrix e e =
-      ((a⁻¹ : ℝ) : ℂ) • ∑ i, ∑ j, latPair (q := q) α B i j := by
-    rw [smul_kronecker, Rqc.Weingarten.pairSum, sum_kronecker_right]
-    simp_rw [sum_kronecker_right]
-    have hsplit : (((a * h)⁻¹ : ℝ) • ∑ i, ∑ j,
-        Rqc.Weingarten.pairOp h i j ⊗ₖ (1 : Matrix β β ℂ)).submatrix e e =
-        ((a * h)⁻¹ : ℝ) • ∑ i : Fin (r + 1), ∑ j : Fin (r' + 1),
-          (Rqc.Weingarten.pairOp h i j ⊗ₖ (1 : Matrix β β ℂ)).submatrix e e := by
-      ext x y
-      simp [Matrix.sum_apply]
-    rw [hsplit]
-    unfold BridgePairCompat at hc
-    simp_rw [hc, ← Finset.smul_sum]
-    rw [← Complex.coe_smul, smul_smul]
-    congr 1
-    push_cast
-    field_simp
-  have hone : ((1 - Rqc.Weingarten.pairKerProj h (r + 1) (r' + 1)) ⊗ₖ (1 : Matrix β β ℂ)).submatrix e e =
-      1 - regionPairKerProj e := by
-    rw [← one_sub_pairKerProjA]
-    change (1 : Matrix (MReg h (r + 1) (r' + 1) β) _ ℂ).submatrix e e -
-      (pairKerProjA h (r + 1) (r' + 1) β).submatrix e e = _
-    rw [submatrix_one_equiv]
-    rfl
-  rw [Rqc.sub_kronecker']
-  change _ = (((a * h)⁻¹ • Rqc.Weingarten.pairSum h (r + 1) (r' + 1)) ⊗ₖ (1 : Matrix β β ℂ)).submatrix e e -
-    ((1 - Rqc.Weingarten.pairKerProj h (r + 1) (r' + 1)) ⊗ₖ (1 : Matrix β β ℂ)).submatrix e e
-  rw [hsum, hone]
-
-end Compat
+end WeightLe
 
 end StrongKDesign
 

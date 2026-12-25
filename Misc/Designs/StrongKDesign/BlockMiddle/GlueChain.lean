@@ -9,8 +9,8 @@ import Misc.Designs.StrongKDesign.BlockMiddle.Tv
 Companion of `Designs/Lift/StrongKDesign/BlockMiddle/GlueChain.lean`,
 which holds the declarations that the main line uses.
 
-For a tile tree `C` (`StrongKDesign/BlockMiddle/Defs.lean`) the blocks of one layer are pairwise disjoint, so their
-twirls commute, and the block `j` meets the union of the blocks `i < j` in at least its own tile (which also lies in
+For a tile tree `C` (`Misc/Designs/StrongKDesign/BlockMiddle/TileTree.lean`) the blocks of one layer are pairwise
+disjoint, so their twirls commute, and the block `j` meets the union of the blocks `i < j` in at least its own tile (which also lies in
 the block of its parent). Gluing the blocks one by one in index order (a block of the late layer on the left, one of
 the early layer on the right) gives, for every glue family `F` with constant `c` and tiles of size `≥ ℓ`,
 

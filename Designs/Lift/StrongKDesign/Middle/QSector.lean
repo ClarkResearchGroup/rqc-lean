@@ -6,7 +6,7 @@ import StrongKDesign.Middle.MixedLemmas
 
 Roadmap `Notes/plans/ROADMAP_no_hypotheses.md`, milestone P9; Eisert notes (`Notes/strong_designs_lattice_rewrite.pdf`)
 Lemma 5.3 and Proposition 5.4. Sector `(p, p')` with `p, p' ≥ 1`, `p + p' ≤ k`. For a region `B` with a region bridge
-`e` (`RegionMixedBridge`, `MixedLemmas.lean`), `E_B = regionCE B` is the mixed twirl (one unitary for both families of
+`e` (`RegionMixedBridge`, `RegionBridge.lean`), `E_B = regionCE B` is the mixed twirl (one unitary for both families of
 copies), `F_B = regionIndepCE e` the independent twirl (independent unitaries on the forward and on the conjugate
 copies) and `Q_B = regionPairKerProj e` the projector without a local pair. This file bounds the defect
 `D(E_B ρ‖F_B ρ)` by the pairing weight `re tr((1 − Q_B) ρ)`, with explicit constants for blocks of `2ℓ` to `3ℓ` sites.
@@ -17,8 +17,7 @@ The bound is one step of Eisert's (5.17), which proves Prop 5.4; (5.17) along a 
 ## Main results
 
 * **`Drel_regionCE_le_explicit`**: `D(E_B ρ‖F_B ρ) ≤ 6 k ℓ log q · re tr((1 − Q_B) ρ) + 4 k²/q^{4ℓ}` for
-  `2ℓ ≤ |B| ≤ 3ℓ` and `2k² ≤ q^ℓ`;
-* `pullMap_mixedCE_regionIndepCE`: the pulled-back mixed twirl fixes the output of the pulled-back independent twirl.
+  `2ℓ ≤ |B| ≤ 3ℓ` and `2k² ≤ q^ℓ`.
 -/
 
 open Matrix
@@ -58,13 +57,6 @@ theorem regionPairWeight_nonneg {n q p p' h : ℕ} {α β : Type*} [Fintype α] 
   have hPpsd : (1 - regionPairKerProj e).PosSemidef := by
     have := posSemidef_conjTranspose_mul_self (1 - regionPairKerProj e); rwa [hPh, hPP] at this
   exact Rqc.re_trace_mul_nonneg hPpsd hρ
-
-/-- `F_B = E_B F_B` on the lattice register: the pulled-back mixed twirl fixes the pulled-back independent twirl. -/
-theorem pullMap_mixedCE_regionIndepCE {n q p p' h : ℕ} {α β : Type*} [Fintype α] [DecidableEq α] [Fintype β]
-    [DecidableEq β] (e : PReg n q p p' × α ≃ MReg h p p' β)
-    (X : Matrix (PReg n q p p' × α) (PReg n q p p' × α) ℂ) :
-    pullMap e (mixedCE h p p' β) (regionIndepCE e X) = regionIndepCE e X := by
-  rw [regionIndepCE, pullMap_apply, pullMap_apply, submatrix_submatrix_symm, mixedCE_indepCE]
 
 /-! ## Lemma 5.3 with explicit constants -/
 

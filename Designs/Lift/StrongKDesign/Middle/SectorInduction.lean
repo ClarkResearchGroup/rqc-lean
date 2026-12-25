@@ -1,5 +1,4 @@
 import RqcLean.Entropy.Pinching.BlockSum
-import StrongKDesign.Brickwork.Middle.Cor45
 import StrongKDesign.Middle.Iso
 import StrongKDesign.Middle.Pinch
 
@@ -34,6 +33,7 @@ The remaining steps, a coherence bound for `D(Φρ‖ZΦρ)` and the induction o
 
 ## Main results
 
+* `SecLe.append`, `QSecLe.append`: both bounds persist when gates are appended;
 * `conjTranspose_pairProj`, `pairProj_mul_self`, `inRepCommutant_pairProj`, `regionCE_pairProj`: `P` is an orthogonal
   projection, commutes with the representation and is fixed by every region twirl;
 * **`Drel_pinch_chanList_le`**: Step 1.
@@ -235,6 +235,29 @@ theorem Drel_pinch_chanList_le {r r' : ℕ} (l : List (Edge n)) {t : ℝ} (ht : 
     _ = t := by rw [← add_mul, hwsum, one_mul]
 
 end Step1
+
+/-! ## Appending gates -/
+
+section SecAppend
+
+variable {n : ℕ}
+
+theorem SecLe.append {q p p' : ℕ} {l : List (Edge n)} {t : ℝ} (h : SecLe n q p p' l t) (l' : List (Edge n)) :
+    SecLe n q p p' (l ++ l') t := fun α _ _ ρ hρ hpd => by
+  rw [chanList_append]
+  refine (Drel_haarCE_chanList_le p p' α l' (posSemidef_chanList p p' α l hρ.1) ?_).trans (h α ρ hρ hpd)
+  rw [trace_chanList]
+  exact hρ.2
+
+theorem QSecLe.append {q r r' : ℕ} {l : List (Edge n)} {t : ℝ} (h : QSecLe n q r r' l t) (l' : List (Edge n)) :
+    QSecLe n q r r' (l ++ l') t := fun α _ _ ρ hρ hQ => by
+  rw [chanList_append]
+  refine (Drel_haarCE_chanList_le (r + 1) (r' + 1) α l' (posSemidef_chanList _ _ α l hρ.1) ?_).trans
+    (h α ρ hρ hQ)
+  rw [trace_chanList]
+  exact hρ.2
+
+end SecAppend
 
 end StrongKDesign
 

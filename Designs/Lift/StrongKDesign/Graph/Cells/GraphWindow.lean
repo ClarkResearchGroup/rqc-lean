@@ -5,7 +5,6 @@ import StrongKDesign.Rows.Statement
 import StrongDesign.Core.Windows
 import StrongKDesign.Rows.Path
 import StrongKDesign.Middle.ArbReverse
-import StrongKDesign.Middle.ArbRoute
 
 /-!
 # Graph windows

@@ -14,6 +14,8 @@ depends on `q`, `k` and the path gap only and without any assumption on the seed
 
 * `posSemidef_smul_haarCE_sub`: `ρ ≤ R E ρ` for `ρ ⪰ 0` and `R ≥ q^{2n(p+p')}`.
 * `secLeW_smallN`: `D(Φ^s ρ‖E Φ^s ρ) ≤ (1 − mlGap)^s · 2 R log R` with `R = q^{2nk}`, in every sector `p + p' ≤ k`.
+* `aFwdLe_iidLawW_of_secLeW`: `SecLeW` at `2 θ²` in every sector with `p + p' ≤ k` gives
+  `AFwdLe (iidLawW n q w T) k θ`.
 * `aFwdLe_smallN`: `s ≥ mlSmallC · (E/c) (n + log (1/θ))` gates have parallel error at most `θ` in every sector
   `p + p' ≤ k`; `aFwdLe_smallN_of_le`: the case `n ≤ B log (1/θ)`.
 * `ml_le_log_of_le`: `n ≤ B (1 + log n + x)` and `x ≥ 1` imply `n ≤ 2 B (2 + log (2B)) x`.
@@ -29,6 +31,20 @@ namespace StrongKDesign
 open StrongDesign
 
 variable {n q k : ℕ} {Δ : ℝ}
+
+/-! ## The parallel error from the sector bounds -/
+
+section FromSectors
+
+variable {θ : ℝ}
+
+/-- `SecLeW` at `2 θ²` in every sector with `p + p' ≤ k` gives the parallel forward-moment bound. -/
+theorem aFwdLe_iidLawW_of_secLeW {w : Edge n → ℝ} (hw0 : ∀ e, 0 ≤ w e) (hw1 : ∑ e, w e = 1) {T : ℕ}
+    (hθ : 0 ≤ θ) (h : ∀ p p', p + p' ≤ k → SecLeW n q w p p' T (2 * θ ^ 2)) :
+    AFwdLe (iidLawW n q w T) k θ :=
+  fun p p' hpk => parErrLe_iidLawW_of_Drel w hw0 hw1 T p p' hθ fun α _ _ σ hσ hpd => h p p' hpk α σ hσ hpd
+
+end FromSectors
 
 /-- **Index bound as an operator inequality**: `ρ ≤ R · E ρ` for `ρ ⪰ 0` and `R ≥ q^{2n(p+p')}`. -/
 theorem posSemidef_smul_haarCE_sub (p p' : ℕ) (α : Type*) [Fintype α] [DecidableEq α]

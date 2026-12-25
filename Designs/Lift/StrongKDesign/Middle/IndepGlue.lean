@@ -17,7 +17,7 @@ applies to each family. The independent twirl is
 `latIndepCE B = latConjCE B ∘ latFwdCE B`. Forward and conjugate twirls commute for any two regions
 (`latFwdCE_latConjCE_comm`), since their representations are `(P ⊗ 1) ⊗ 1` and `(1 ⊗ Q) ⊗ 1`.
 
-**Bridge.** `regionIndepCE e` (`Middle/MixedLemmas.lean`) is the independent twirl pulled back along a region bridge
+**Bridge.** `regionIndepCE e` (`Middle/RegionBridge.lean`) is the independent twirl pulled back along a region bridge
 `e`. A `RegionMixedBridge` alone (an identity between mixed twirls) does not determine it, so statements about
 `regionIndepCE e` need the extra identity `IndepBridge`: `regionIndepCE e = latIndepCE B`. For the natural bridge
 (region configurations times the outside configurations and the reference) it holds by the same range argument as the

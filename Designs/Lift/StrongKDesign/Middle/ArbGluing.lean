@@ -1,5 +1,6 @@
 import StrongKDesign.Middle.ArbBase
 import StrongKDesign.Middle.IndepGlue
+import RqcLean.Entropy.BkmPath
 
 /-!
 # Additive gluing along a virtual order (Eisert Lemma 4.4 for arbitrary `g`-sweeps)
@@ -25,7 +26,6 @@ Adding the two block terms gives `D(ρ‖Fρ) ≤ Σ_i D(ρ‖F_i ρ) + midTmin/
 
 ## Main results
 
-* `pathSitesV_union_pathSitesV`, `disjoint_pathSitesV_pathSitesV`: interval algebra of `pathSitesV`;
 * `regionCE_blockV_glue_cpLe`: one gluing step along `v`;
 * **`Drel_haarCE_le_sum_blocksV`** (Lemma 4.4, additive, ordinary sectors): for `1 ≤ ℓ`, `2ℓ ≤ n` and
   `2 (p + p')² ≤ q^ℓ`, `D(ρ‖E ρ) ≤ Σ_{i < n/ℓ − 1} D(ρ‖E_{block i} ρ) + (n/ℓ − 1) · 4 (p + p')² / q^ℓ`;
@@ -45,25 +45,6 @@ namespace StrongKDesign
 open StrongDesign Rqc Rqc.Weingarten
 
 variable {n q : ℕ}
-
-/-! ## Interval algebra of `pathSitesV` -/
-
-section PathSitesV
-
-theorem pathSitesV_union_pathSitesV (v : Fin n ≃ Fin n) {a b c : ℕ} (hab : a ≤ b) (hbc : b ≤ c) :
-    pathSitesV v a b ∪ pathSitesV v b c = pathSitesV v a c := by
-  ext s
-  simp only [Finset.mem_union, mem_pathSitesV_iff]
-  omega
-
-theorem disjoint_pathSitesV_pathSitesV (v : Fin n ≃ Fin n) {a b c d : ℕ} (h : b ≤ c) :
-    Disjoint (pathSitesV v a b) (pathSitesV v c d) := by
-  rw [Finset.disjoint_left]
-  intro s h1 h2
-  rw [mem_pathSitesV_iff] at h1 h2
-  omega
-
-end PathSitesV
 
 /-! ## Additive gluing along `v` -/
 

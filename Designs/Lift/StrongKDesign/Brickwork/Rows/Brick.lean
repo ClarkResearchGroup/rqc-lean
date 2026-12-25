@@ -12,6 +12,8 @@ brickwork of depth `2Ds` has `s` windows of this type.
 
 ## Main results
 
+* `IntervalProj.SiteLe D l`: every site lies on at most `D` gates of the list `l`; `IntervalProj.SiteLe.touch`,
+  `IntervalProj.SiteLe.sublist`, `IntervalProj.SiteLe.reverse`.
 * `card_filter_touches_le`: in a gate list whose sites each lie on at most `m` gates, a gate shares a site with at
   most `2m − 2` other gates.
 * `period_isGSweep`: a brickwork sweep is a `(4D − 2)`-sweep.
@@ -151,5 +153,28 @@ theorem middleBrickwork_of_middleGSweep {L D q k : ℕ} {N : ℝ → ℕ} {η : 
   intro hD hL hq θ hθ0 hθ1 σ hσ s hs a b W T hW hT
   exact h (GridD.two_le_pow hD hL) hq (by omega) θ hθ0 hθ1 a b W T hW
     (hasWindowsL_le (hasWindows_brickwork_gSweep hL hσ hT) hs)
+
+/-! ## Lists of gates of bounded degree -/
+
+namespace IntervalProj
+
+/-- Every site lies on at most `D` gates of the list. -/
+def SiteLe (D : ℕ) (l : List (Edge n)) : Prop := ∀ y, l.countP (OnSite y) ≤ D
+
+theorem SiteLe.sublist {D : ℕ} {l l' : List (Edge n)} (h : SiteLe D l) (hs : l'.Sublist l) : SiteLe D l' :=
+  fun y => (hs.countP_le).trans (h y)
+
+theorem SiteLe.reverse {D : ℕ} {l : List (Edge n)} (h : SiteLe D l) : SiteLe D l.reverse :=
+  fun y => by rw [List.countP_reverse]; exact h y
+
+/-- A gate shares a site with at most `2 D` later and at most `2 D` earlier gates. -/
+theorem SiteLe.touch {D : ℕ} {l : List (Edge n)} (h : SiteLe D l) (i : Fin l.length) :
+    (Finset.univ.filter fun j : Fin l.length => i < j ∧ Touches (l.get i) (l.get j)).card ≤ 2 * D ∧
+      (Finset.univ.filter fun j : Fin l.length => j < i ∧ Touches (l.get i) (l.get j)).card ≤ 2 * D := by
+  have h1 := card_filter_touches_le h i (fun j => i < j) (fun j h => (ne_of_lt h).symm)
+  have h2 := card_filter_touches_le h i (fun j => j < i) (fun j h => ne_of_lt h)
+  omega
+
+end IntervalProj
 
 end StrongKDesign

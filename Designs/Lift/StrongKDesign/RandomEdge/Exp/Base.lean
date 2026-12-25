@@ -1,7 +1,8 @@
 import StrongKDesign.RandomEdge.Chan
+import StrongKDesign.Brickwork.Middle.Cor45
 
 /-!
-# Random gates drawn from a weight `w`: sector bounds, engine, transport
+# Random gates drawn from a weight `w`: sector bounds and relaxation
 
 Notation of `StrongKDesign/RandomEdge/Chan.lean`: `w : Edge n → ℝ` a probability vector (`hw0 : ∀ e, 0 ≤ w e`,
 `hw1 : ∑ e, w e = 1`), `Φ = Σ_e w_e E_e` (`avgGateCEw`), `Φ^T = annChanW p p' α w T`, `E = haarCE`,
@@ -15,11 +16,11 @@ the relaxation engine for these channels.
 ## Main results
 
 * `SecLeW.mono`;
-* `annChanW_one` (`Φ^T` is unital), `trace_annChanW_mul` (`Φ^T` is self-adjoint in the trace pairing);
 * `annEngineW` (the relaxation engine): a static bound `x ≤ c g_w + β` along the trajectory for `s < N`,
-  `0 ≤ c ≤ A`, `N ≥ (1 + A) Λ` gives `x_N ≤ tmin/2 + β`;
-* `aFwdLe_iidLawW_of_secLeW`: `SecLeW` at `2 θ²` in every sector with `p + p' ≤ k` gives
-  `AFwdLe (iidLawW n q w T) k θ`; `unitarySupp_iidLawW`.
+  `0 ≤ c ≤ A`, `N ≥ (1 + A) Λ` gives `x_N ≤ tmin/2 + β`.
+
+`SecLeW` in every sector gives a forward error bound by `aFwdLe_iidLawW_of_secLeW`
+(`StrongKDesign/RandomEdge/MatchedLog/SmallN.lean`).
 -/
 
 open Matrix
@@ -44,34 +45,6 @@ def SecLeW (n q : ℕ) (w : Edge n → ℝ) (p p' T : ℕ) (t : ℝ) : Prop :=
 theorem SecLeW.mono {w : Edge n → ℝ} {p p' T : ℕ} {t t' : ℝ} (h : SecLeW n q w p p' T t) (ht : t ≤ t') :
     SecLeW n q w p p' T t' :=
   fun α _ _ ρ hρ hpd => (h α ρ hρ hpd).trans ht
-
-/-! ## Unitality and the trace pairing -/
-
-section Chan
-
-variable (p p' : ℕ) (α : Type*) [Fintype α] [DecidableEq α] (w : Edge n → ℝ)
-
-/-- `Φ^T` is unital. -/
-theorem annChanW_one (hw1 : ∑ e, w e = 1) (T : ℕ) : annChanW (n := n) (q := q) p p' α w T 1 = 1 := by
-  induction T with
-  | zero => rw [annChanW_zero]
-  | succ T ih => rw [annChanW_succ, ih, avgGateCEw_one p p' α w hw1]
-
-/-- `Φ` is self-adjoint in the trace pairing. -/
-theorem trace_avgGateCEw_mul (X Y : Matrix (PReg n q p p' × α) (PReg n q p p' × α) ℂ) :
-    (avgGateCEw p p' α w X * Y).trace = (X * avgGateCEw p p' α w Y).trace := by
-  rw [avgGateCEw_apply, avgGateCEw_apply, Matrix.sum_mul, Matrix.mul_sum, trace_sum, trace_sum]
-  refine Finset.sum_congr rfl fun e _ => ?_
-  rw [Matrix.smul_mul, Matrix.mul_smul, trace_smul, trace_smul, (isCondExp_gateCE p p' α e).trace_mul]
-
-/-- `Φ^T` is self-adjoint in the trace pairing. -/
-theorem trace_annChanW_mul (T : ℕ) (X Y : Matrix (PReg n q p p' × α) (PReg n q p p' × α) ℂ) :
-    (annChanW p p' α w T X * Y).trace = (X * annChanW p p' α w T Y).trace := by
-  induction T generalizing X Y with
-  | zero => rw [annChanW_zero, annChanW_zero]
-  | succ T ih => rw [annChanW_succ, trace_avgGateCEw_mul, ih, annChanW_succ']
-
-end Chan
 
 /-! ## The relaxation engine -/
 
@@ -114,20 +87,5 @@ theorem annEngineW (hq : 2 ≤ q) (hk : 1 ≤ k) (hn2 : 2 ≤ n) (hθ : 0 < θ) 
       mul_le_mul_of_nonneg_left (by linarith) hc
     linarith
   exact midRec_le_half (L := n) (D := 1) hq hk hn2 le_rfl hθ hθ2 hc hcA hβ hx0 hxI hN' hstep
-
-/-! ## Continuity and the reduction to `AFwdLe` -/
-
-/-- `SecLeW` at `2 θ²` in every sector with `p + p' ≤ k` gives the parallel forward-moment bound. -/
-theorem aFwdLe_iidLawW_of_secLeW {w : Edge n → ℝ} (hw0 : ∀ e, 0 ≤ w e) (hw1 : ∑ e, w e = 1) {T : ℕ}
-    (hθ : 0 ≤ θ) (h : ∀ p p', p + p' ≤ k → SecLeW n q w p p' T (2 * θ ^ 2)) :
-    AFwdLe (iidLawW n q w T) k θ :=
-  fun p p' hpk => parErrLe_iidLawW_of_Drel w hw0 hw1 T p p' hθ fun α _ _ σ hσ hpd => h p p' hpk α σ hσ hpd
-
-/-- The law `iidLawW` only sees the values of test functions on unitaries. -/
-theorem unitarySupp_iidLawW (w : Edge n → ℝ) (T : ℕ) : UnitarySupp (iidLawW n q w T) := by
-  intro f g h
-  unfold iidLawW
-  refine Finset.sum_congr rfl fun S _ => ?_
-  rw [unitarySupp_lawAvg S f g h]
 
 end StrongKDesign
