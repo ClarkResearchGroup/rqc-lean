@@ -4,8 +4,8 @@ import Designs.Strong.Additive.SecondMoments.Matchings.Sharp.SameDirection
 # Random perfect matchings: two queries in the same direction, sharper rate
 
 The argument of `Designs/Strong/Additive/SecondMoments/Matchings/Sharp/` with two changes. The one-layer inequality for
-the potential `1 + (S/N)²` holds with the rate `11/20 + 3u/8`, `u = 2/(q² + 1)`, and the constant in front of the rate does
-not grow with `n`, because a difference at two sites with unequal labels loses a factor `1/2` in every layer.
+the potential `1 + (S/N)²` holds with the rate `11/20 + 3u/8`, `u = 2/(q² + 1)`, and the constant in front of the rate
+does not grow with `n`, because a difference at two sites with unequal labels loses a factor `1/2` in every layer.
 
 ## Main results
 

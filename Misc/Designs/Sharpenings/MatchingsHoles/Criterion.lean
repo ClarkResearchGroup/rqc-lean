@@ -3,15 +3,15 @@ import Designs.TwoCopies.SupportCoupling.Criterion
 /-!
 # Two queries in opposite directions: the averaged support chain
 
-`Designs/TwoCopies/SupportCoupling/Criterion.lean` couples two support chains for every schedule, so the average over the
-schedules stands outside the distance. Here it stands inside: only the averaged law of the final support matters.
+`Designs/TwoCopies/SupportCoupling/Criterion.lean` couples two support chains for every schedule, so the average over
+the schedules stands outside the distance. Here it stands inside: only the averaged law of the final support matters.
 
 ## Main results
 
 * `OppositeForm`: for every experiment there are coefficients `0 ≤ c s s' ≤ p s`, `∑ p s = 1`, that do not depend on the
   schedule, such that the difference of the acceptance probabilities is `∑ (K(s, s') - K_H(s, s')) c s s'`.
-* `RandomSchedule.advantage_opposite_le_osc`: if, for every test function `g` with values in `[0, 1]`, the averaged value
-  of `g` at the end of the support chain depends on the nonempty starting set by at most `d`, then the advantage is at
+* `RandomSchedule.advantage_opposite_le_osc`: if, for every test function `g` with values in `[0, 1]`, the averaged
+  value of `g` at the end of the support chain depends on the nonempty starting set by at most `d`, then the advantage is at
   most `d`.
 -/
 
@@ -58,9 +58,10 @@ theorem acceptDiff_form (C : MixedCase n q Q₁ Q₂ Mf) (hMc : ∀ s, Continuou
       (fun s U => hMu s _ U.2) s
   refine ⟨fun s => (C.R α x.V s * x.ρ * (C.R α x.V s)ᴴ).trace.re, _, sum_weights_eq_one C covH hrowH x,
     accept_term_bounds C x, fun L S hS' => ?_⟩
-  have h1 := integral_re_trace_output C x x.E (gateMeasure q L) (fun g => circuit S g) (continuous_circuit S) _ (hS L S hS')
-  have h2 := integral_re_trace_output C x x.E (haar (Reg n q)) (fun U : UG (Reg n q) => (U : Matrix (Reg n q) (Reg n q) ℂ))
-    continuous_subtype_val haarKernel covH
+  have h1 := integral_re_trace_output C x x.E (gateMeasure q L) (fun g => circuit S g) (continuous_circuit S) _
+    (hS L S hS')
+  have h2 := integral_re_trace_output C x x.E (haar (Reg n q))
+    (fun U : UG (Reg n q) => (U : Matrix (Reg n q) (Reg n q) ℂ)) continuous_subtype_val haarKernel covH
   change (∫ g, (x.E * output Q₁ Q₂ x (circuit S g)).trace.re ∂gateMeasure q L) -
     ∫ U : UG (Reg n q), (x.E * output Q₁ Q₂ x (U : Matrix (Reg n q) (Reg n q) ℂ)).trace.re ∂haar (Reg n q) = _
   rw [h1, h2, ← Finset.sum_sub_distrib]

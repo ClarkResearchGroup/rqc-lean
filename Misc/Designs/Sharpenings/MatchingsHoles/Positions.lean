@@ -12,8 +12,8 @@ both sets with their union is enough.
 
 * `layerOp_map`: the layer commutes with relabellings of the sites.
 * `suppEx_mem_le`: the event that a given site is occupied after a layer of disjoint gates.
-* `SwapLip.iterate`: exchanging one site of `V` changes the mean of a function with values in `[0, 1]` after `T` layers by
-  at most `2 n^(3/2) ρ^T ψ(|V|)`, `ρ = layerRate n q`.
+* `swapLip_iterate`: exchanging one site of `V` changes the mean of a function with values in `[0, 1]` after `T` layers
+  by at most `2 n^(3/2) ρ^T ψ(|V|)`, `ρ = layerRate n q`.
 * `abs_iterate_sub_le`: the mean after `T ≥ 1` layers changes by at most `42 q n^(3/2) ρ^T` between any two nonempty
   starting sets.
 -/
@@ -120,8 +120,8 @@ theorem suppEx_append_singleton (q : ℕ) (B : List (Edge n)) (e : Edge n)
   simp only [suppEx_nil, Function.comp_id]
 
 open Classical in
-/-- **A given site after a layer of disjoint gates.** For a nonnegative antitone function `h` of the size, the event that
-`x` is occupied costs a factor `1 - u/2`, and it is impossible unless the gate at `x` meets `V`. -/
+/-- **A given site after a layer of disjoint gates.** For a nonnegative antitone function `h` of the size, the event
+that `x` is occupied costs a factor `1 - u/2`, and it is impossible unless the gate at `x` meets `V`. -/
 theorem suppEx_mem_le (hq : 1 ≤ q) {h : ℕ → ℝ} (h0 : ∀ w, 1 ≤ w → 0 ≤ h w) (hanti : ∀ a b, 1 ≤ a → a ≤ b → h b ≤ h a)
     {x : Fin n} (B : List (Edge n)) : B.Pairwise GDisj → (∃ e ∈ B, e.1.1 = x ∨ e.1.2 = x) →
     ∀ V : Finset (Fin n), V.Nonempty → suppEx q B (fun φ => if x ∈ φ V then h (φ V).card else 0) ≤
@@ -574,8 +574,8 @@ theorem SwapLip.abs_sub_le {D : ℝ} (hD : 0 ≤ D) {F : Finset (Fin n) → ℝ}
     linarith only [h7, h8, h9]
 
 /-- The mean over all relabellings is close to the function itself. -/
-theorem SwapLip.abs_sub_relabelMean_le {D : ℝ} (hD : 0 ≤ D) {F : Finset (Fin n) → ℝ} (hF : SwapLip D F) {V : Finset (Fin n)}
-    (hV : V.Nonempty) : |F V - relabelMean F V| ≤ 3 * D := by
+theorem SwapLip.abs_sub_relabelMean_le {D : ℝ} (hD : 0 ≤ D) {F : Finset (Fin n) → ℝ} (hF : SwapLip D F)
+    {V : Finset (Fin n)} (hV : V.Nonempty) : |F V - relabelMean F V| ≤ 3 * D := by
   have hv : 1 ≤ V.card := card_pos.2 hV
   have hv' : (0 : ℝ) < V.card := by exact_mod_cast hv
   have h1 : ∀ π : Equiv.Perm (Fin n), |F V - F (V.map π.toEmbedding)| ≤ 3 * D := by

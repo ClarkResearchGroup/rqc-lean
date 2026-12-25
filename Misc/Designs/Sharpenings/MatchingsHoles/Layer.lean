@@ -4,8 +4,8 @@ import Misc.Designs.Sharpenings.MatchingsHoles.Gates
 /-!
 # One layer of a random perfect matching as an operator on functions of the support
 
-`layerOp q F V` is the mean of `F` after one layer of gates on a uniformly random perfect matching, for the support chain
-that starts from `V`. `PsiLip L F` says that `|F V - F W| ≤ L (ψ |V| - ψ |W|)` for nonempty `V ⊆ W`, where
+`layerOp q F V` is the mean of `F` after one layer of gates on a uniformly random perfect matching, for the support
+chain that starts from `V`. `PsiLip L F` says that `|F V - F W| ≤ L (ψ |V| - ψ |W|)` for nonempty `V ⊆ W`, where
 `ψ(w) = 1/(w - 2/3)`.
 
 ## Main results
@@ -15,8 +15,8 @@ that starts from `V`. `PsiLip L F` says that `|F V - F W| ≤ L (ψ |V| - ψ |W|
 * `psiLip_of_mem_unit`: every function with values in `[0, 1]` has the constant `n²`.
 * `psiLip_layerOp_card`: after one layer a bounded function of the size has the constant `3 q n^(3/2)`.
 
-The factor `1 + 128/n` comes from the average over the matching: `ψ` of the number `o` of pairs that meet `V` is compared
-with `ψ |V|`. The part `1/w` of `ψ` satisfies the comparison without loss (`PairCount.invOcc_sub_le`), and for the rest
+The factor `1 + 128/n` comes from the average over the matching: `ψ` of the number `o` of pairs that meet `V` is
+compared with `ψ |V|`. The part `1/w` of `ψ` satisfies the comparison without loss (`PairCount.invOcc_sub_le`), and for the rest
 the mean of `|V| - o ≤ |V|²/(n - 1)` is enough.
 -/
 

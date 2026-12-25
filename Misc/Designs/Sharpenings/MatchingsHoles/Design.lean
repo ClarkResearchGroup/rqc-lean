@@ -78,6 +78,7 @@ theorem three_mul_log_le (hq : 2 ≤ q) : 3 * log (2 - oneSiteProb q) ≤ 4 * lo
       linarith only [show (28 / 25 + v / 10) ^ 3 * (7 / 10 - 3 / 8 * v) = 307328 / 312500 - 32928 / 125000 * v -
         2940 / 25000 * v ^ 2 - 119 / 10000 * v ^ 3 - 3 / 8000 * v ^ 4 by ring, hv, pow_nonneg hv 2, pow_nonneg hv 3,
         pow_nonneg hv 4]
+    rw [← e] at h5
     linarith only [h4, h5, show (2 - oneSiteProb q) ^ 3 * sameRate q ^ 4 =
       (sameRate q * (2 - oneSiteProb q)) ^ 3 * sameRate q by ring]
   have h8 := log_nonpos (by positivity) h2
