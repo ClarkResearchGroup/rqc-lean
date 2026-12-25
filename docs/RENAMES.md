@@ -1268,3 +1268,4 @@ The conjunct `MErrLe S ε'` is gone from `K2Windows`, `K2Tiled` and `brickworkDe
 | `Designs/Architectures/Sweeps/{ChosenStatement,ChosenProof}` | `Misc/Designs/Architectures/Sweeps/ChosenSchedule` | `ChosenSchedule`, `chosenSchedule` (use `twoDesignChosen`) |
 | `Designs/Architectures/Sweeps/DiamUnified` | `Misc/Designs/Architectures/Sweeps/ChosenSchedule` | `sErrLe_and_mErrLe` (use `sErrLe_lawAvg_two_iff`) |
 | `Designs/Architectures/TwoDesignStatement` | `Designs/Architectures/Matchings/Complete/TwoQuery` | `StrongDesign.matchingBlock` |
+| `Designs/LowerBounds/TreeSlow/Proof` | `Designs/Lift/StrongKDesign/RandomSchedule/TwoQuery` | `StrongDesign.TreeSlow.advantage_le_of_sErrLe`, now `StrongKDesign.advantage_le_of_sErrLe` (any ancilla) |
