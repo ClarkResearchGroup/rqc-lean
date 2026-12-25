@@ -26,8 +26,8 @@ probability `1` and Haar with probability at most `√(N · orderRank q k ^ L ·
 state has purity at most `k! / q^{2nk}`.
 
 The hypothesis is `ApproxDesign.IsWeakDesign`: with `k` adaptive queries to `U` the circuit is distinguished from Haar with
-probability at most `1/2 + ε/2`. The proofs use only parallel queries (`WeakErrLe`; see `rankBound_of_weakErrLe` and
-`gateLower_of_weakErrLe` in the proof file). `ε < 1` here is `ε < 2` in the full diamond norm.
+probability at most `1/2 + ε/2`. The proofs use only parallel queries (`WeakErrLe`); the proof file has every bound
+under this weaker hypothesis (names ending in `_of_weakErrLe`). `ε < 1` here is `ε < 2` in the full diamond norm.
 
 ## Main statements
 

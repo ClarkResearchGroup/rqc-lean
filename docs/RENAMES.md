@@ -1376,7 +1376,8 @@ unitary. Theorem names are unchanged. The earlier forms are equivalent (`Designs
 The versions with the weaker hypothesis are kept as lemmas in the proof files: `matchedLog_of_aFwdLe`, `matchedDegAny_of_aFwdLe`,
 `matchedLog_of_le_inv`, `matchedLogLog_of_aFwdLe`, `matchedExpander_of_aFwdLe`, `matchedAllToAll_of_aFwdLe`,
 `weakRelLe_of_parErrLe_two`, `OrderLower.rankBound_of_weakErrLe`, `OrderLower.gateLower_of_weakErrLe`, `gateCount_of_weakErrLe`,
-`randomEdgeForwardBounds_of_weakErrLe`. `randomEdgeMatchedLogLog_of_engine` is now `matchedLogLog_of_engine`.
+`randomEdgeForwardBounds_of_weakErrLe`, `matchingDepth_of_weakErrLe`, `OrderLower.{depthLower, iidLower, graphLower, matchingLower}_of_weakErrLe`,
+`not_weakErrLe_of_isLayered`, `not_weakErrLe_of_isLayered_two`, `depthNecessary_of_weakErrLe`. `randomEdgeMatchedLogLog_of_engine` is now `matchedLogLog_of_engine`.
 
 | from | to | declarations |
 |---|---|---|

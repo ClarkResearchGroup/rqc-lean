@@ -42,6 +42,9 @@ lightcones and `γ = ((q − 1)/q) (q + 1)⁻¹ (2/(q² + 1))^t`.
   `k ≥ 2`, `ε < 1` and `2/(1 − ε) ≤ q^n + 1`, then
   `log n − log(2 q² (q + 1)² (q − 1)⁻² log(4/(1 − ε))) ≤ 2 t log(q² + 1)`; at `q = 2`,
   `t ≥ (log n − log(72 log(4/(1 − ε)))) / log 25`.
+
+The last three are also proved with the weaker error against parallel queries, `WeakErrLe`, in place of `IsWeakDesign`:
+`not_weakErrLe_of_isLayered`, `not_weakErrLe_of_isLayered_two` and `depthNecessary_of_weakErrLe` in the proof file.
 -/
 
 noncomputable section

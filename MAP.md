@@ -72,6 +72,8 @@ Projects with their own README describe their layout there.
   notions of error (`SErrLe`, `MeasErrLe`, `WeakRelLe`, Choi matrices, two-copy channels) are intermediate forms for proofs.
   A headline theorem on designs outside `Designs/K2` is stated with `IsStrongDesign`, `IsWeakDesign`, `IsRelativeDesign` or
   `IsStrongRelativeDesign`; its proof ends with an equivalence from `StrongKDesign/Operational/{Strong,Relative,Graph}.lean`.
+  Exceptions: bounds that need less than a design (`SecRelUpper` or `ParErrLe`, see `Designs/LowerBounds/README.md`), statements about
+  restricted queries (`RelKDesignAdaptive`, `RelRandomEdgeAdaptive`, `TreeDesignLower`, `TwoDesignWeak*`) and the tool `CascadeLift`.
 - **Trees.** The detailed results on random edges of complete trees go in `Designs/Trees/`; tree bounds that follow directly from a
   general theorem stay in `Designs/Architectures/`.
 - **Lower bounds.** A lower bound on a design goes in `Designs/LowerBounds/`, one folder per theorem (`Statement.lean` and

@@ -24,7 +24,6 @@ noncomputable section
 
 namespace StrongDesign
 
-open StrongKDesign
 open ApproxDesign (IsStrongDesign randomEdgeLaw)
 
 /-- The fill time of the complete `d`-ary tree of height `H`, in gates:

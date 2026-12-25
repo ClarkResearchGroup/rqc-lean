@@ -29,7 +29,8 @@ test accepts if `∑_{i ∈ P} Cᵢ ≥ m (1/q + γ/2)`, `m = |P| ≥ n/4^t`; Ho
 
 ## Main results
 
-`weakDepthLower`, `weakDepthLowerErr`, `weakDepthLowerQubit`, `weakDepthNecessary`.
+`weakDepthLower`, `weakDepthLowerErr`, `weakDepthLowerQubit`, `weakDepthNecessary`. The versions with the error against
+parallel queries are `not_weakErrLe_of_isLayered`, `not_weakErrLe_of_isLayered_two`, `depthNecessary_of_weakErrLe`.
 -/
 
 open Matrix MeasureTheory Finset Real
@@ -522,12 +523,18 @@ theorem weakDepthLower : WeakDepthLower := by
   have := le_abs_self (pc - ph)
   linarith
 
-/-- **Theorem 8.1 for the weak error.** -/
-theorem weakDepthLowerErr : WeakDepthLowerErr := by
-  intro n q L t k S ε hq hk hS hε hW
+/-- **Theorem 8.1 for the error against parallel queries.** For `k ≥ 2` and `ε < weakLowerBound n q t`, the weak
+`k`-error `WeakErrLe` of a schedule of depth `t` is not at most `ε`. -/
+theorem not_weakErrLe_of_isLayered (n q L t k : ℕ) (S : Fin L → Edge n) (ε : ℝ) (hq : 2 ≤ q) (hk : 2 ≤ k)
+    (hS : IsLayered S t) (hε : ε < weakLowerBound n q t) : ¬ WeakErrLe (lawAvg (q := q) S) k ε := by
+  intro hW
   obtain ⟨test, hb⟩ := weakDepthLower n q L t S hq hS
-  have := ApproxDesign.weakErrLe_lawAvg_of_isWeakDesign (by omega) hW 2 hk Unit Bool test
+  have := hW 2 hk Unit Bool test
   linarith
+
+/-- **Theorem 8.1 for weak designs.** -/
+theorem weakDepthLowerErr : WeakDepthLowerErr := fun n q L t k S ε hq hk hS hε hW =>
+  not_weakErrLe_of_isLayered n q L t k S ε hq hk hS hε (ApproxDesign.weakErrLe_lawAvg_of_isWeakDesign (by omega) hW)
 
 /-- The exponent at `q = 2`. -/
 theorem weakLowerExp_two (n t : ℕ) : weakLowerExp n 2 t = (n : ℝ) / (72 * 25 ^ t) := by
@@ -535,20 +542,27 @@ theorem weakLowerExp_two (n t : ℕ) : weakLowerExp n 2 t = (n : ℝ) / (72 * 25
   rw [pow_mul]
   norm_num
 
-/-- **Theorem 8.1, qubits.** -/
-theorem weakDepthLowerQubit : WeakDepthLowerQubit := by
-  intro n L t k S ε hk hS hε
-  apply weakDepthLowerErr n 2 L t k S ε le_rfl hk hS
+/-- **Theorem 8.1, qubits, for the error against parallel queries.** -/
+theorem not_weakErrLe_of_isLayered_two (n L t k : ℕ) (S : Fin L → Edge n) (ε : ℝ) (hk : 2 ≤ k) (hS : IsLayered S t)
+    (hε : ε < 1 - 2 * Real.exp (-((n : ℝ) / (72 * 25 ^ t))) - 1 / (2 ^ n + 1)) :
+    ¬ WeakErrLe (lawAvg (q := 2) S) k ε := by
+  apply not_weakErrLe_of_isLayered n 2 L t k S ε le_rfl hk hS
   unfold weakLowerBound
   rw [weakLowerExp_two]
   push_cast
   exact hε
 
-/-- **Depth needed.** -/
-theorem weakDepthNecessary : WeakDepthNecessary := by
-  intro n q L t k S ε hq hk hn hS hε1 hN hW
+/-- **Theorem 8.1, qubits.** -/
+theorem weakDepthLowerQubit : WeakDepthLowerQubit := fun n L t k S ε hk hS hε hW =>
+  not_weakErrLe_of_isLayered_two n L t k S ε hk hS hε (ApproxDesign.weakErrLe_lawAvg_of_isWeakDesign (by omega) hW)
+
+/-- **Depth needed**, from the error against parallel queries. -/
+theorem depthNecessary_of_weakErrLe (n q L t k : ℕ) (S : Fin L → Edge n) (ε : ℝ) (hq : 2 ≤ q) (hk : 2 ≤ k) (hn : 1 ≤ n)
+    (hS : IsLayered S t) (hε1 : ε < 1) (hN : 2 / (1 - ε) ≤ (q : ℝ) ^ n + 1) (hW : WeakErrLe (lawAvg (q := q) S) k ε) :
+    Real.log n - Real.log (2 * (q : ℝ) ^ 2 * ((q : ℝ) + 1) ^ 2 / ((q : ℝ) - 1) ^ 2 * Real.log (4 / (1 - ε))) ≤
+      2 * t * Real.log ((q : ℝ) ^ 2 + 1) := by
   obtain ⟨test, hb⟩ := weakDepthLower n q L t S hq hS
-  have hle := ApproxDesign.weakErrLe_lawAvg_of_isWeakDesign (by omega) hW 2 hk Unit Bool test
+  have hle := hW 2 hk Unit Bool test
   have h0 := WeakLower.parErr_nonneg (μ := lawAvg (q := q) S) test
   have hq' : (2 : ℝ) ≤ q := by exact_mod_cast hq
   set γ : ℝ := 1 - ε with hγ
@@ -584,5 +598,10 @@ theorem weakDepthNecessary : WeakDepthNecessary := by
   rw [Real.log_mul (by positivity) (by positivity), hA, Real.log_pow] at hlog
   push_cast at hlog
   linarith
+
+/-- **Depth needed.** -/
+theorem weakDepthNecessary : WeakDepthNecessary := fun n q L t k S ε hq hk hn hS hε1 hN hW =>
+  depthNecessary_of_weakErrLe n q L t k S ε hq hk hn hS hε1 hN
+    (ApproxDesign.weakErrLe_lawAvg_of_isWeakDesign (by omega) hW)
 
 end StrongKDesign

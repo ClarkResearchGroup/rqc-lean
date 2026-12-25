@@ -24,7 +24,6 @@ noncomputable section
 
 namespace StrongDesign
 
-open StrongKDesign
 open ApproxDesign (IsStrongDesign randomEdgeLaw)
 
 /-- Strong 2-design from i.i.d. uniform edges of the complete `d`-ary tree of moderate degree. -/

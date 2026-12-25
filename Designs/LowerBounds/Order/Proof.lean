@@ -28,6 +28,8 @@ entangled state, so the output for the unitary `U` is the pure state of `phi U =
 ## Main results
 
 * `rankBound_of_weakErrLe`, `gateLower_of_weakErrLe`: any random schedule, from the error against parallel queries.
+* `depthLower_of_weakErrLe`, `iidLower_of_weakErrLe`, `graphLower_of_weakErrLe`, `matchingLower_of_weakErrLe`: the
+  same for special schedules.
 * `orderRankBound`, `orderGateLower`: any random schedule that is a weak `k`-design.
 * `orderDepthLower`, `orderIidLower`, `orderGraphLower`, `orderMatchingLower`.
 -/
@@ -730,10 +732,11 @@ theorem two_mul_card_le_of_isLayered {L t : ℕ} {S : Fin L → Edge n} (hS : Is
   have := h layers hdisj
   rwa [← hflat, List.length_ofFn, hlen] at this
 
-/-- **Depth needed**, `Ω(k / log(2k))`. -/
-theorem orderDepthLower : OrderDepthLower := by
-  intro n q L t k S ε hq hn hk1 hk hS hε hsmall hw
-  replace hw := ApproxDesign.weakErrLe_lawAvg_of_isWeakDesign (by omega) hw
+/-- **Depth needed**, `Ω(k / log(2k))`, from the error against parallel queries. -/
+theorem depthLower_of_weakErrLe (n q L t k : ℕ) (S : Fin L → Edge n) (ε : ℝ) (hq : 2 ≤ q) (hn : 1 ≤ n) (hk1 : 1 ≤ k)
+    (hk : k ≤ q ^ n) (hS : IsLayered S t) (hε : ε < 1) (hsmall : 1 ≤ (1 - ε) ^ 4 * (q : ℝ) ^ (n * k))
+    (hw : WeakErrLe (lawAvg (q := q) S) k ε) :
+    (k : ℝ) * Real.log q / (((q : ℝ) ^ 4 - 1) * Real.log (2 * k)) ≤ t := by
   have h := gateLower_of_weakErrLe n q L k (RandomSchedule.fixed (List.ofFn S)) {List.ofFn S} ε (by omega) hk hε
     (fun _ _ => Finset.mem_singleton_self _) (fun T hT => by rw [Finset.mem_singleton.mp hT, List.length_ofFn])
     (by rw [randLaw_fixed]; exact hw)
@@ -764,12 +767,20 @@ theorem orderDepthLower : OrderDepthLower := by
   rw [div_le_iff₀ (mul_pos hq4 hlog2k)]
   exact le_of_mul_le_mul_left h3 hn'
 
+/-- **Depth needed**, `Ω(k / log(2k))`. -/
+theorem orderDepthLower : OrderDepthLower := fun n q L t k S ε hq hn hk1 hk hS hε hsmall hw =>
+  depthLower_of_weakErrLe n q L t k S ε hq hn hk1 hk hS hε hsmall
+    (ApproxDesign.weakErrLe_lawAvg_of_isWeakDesign (by omega) hw)
+
 /-! ## I.i.d. edges and random matchings -/
 
-/-- **I.i.d. random gates.** -/
-theorem orderIidLower : OrderIidLower := by
+/-- **I.i.d. random gates**, from the error against parallel queries. -/
+theorem iidLower_of_weakErrLe (n q T k : ℕ) (w : Edge n → ℝ) (F : Finset (Edge n)) (ε : ℝ) (hq : 1 ≤ q)
+    (hk : k ≤ q ^ n) (hε : ε < 1) (h0 : ∀ e, 0 ≤ w e) (h1 : ∑ e, w e = 1) (hF : ∀ e, w e ≠ 0 → e ∈ F)
+    (hw : WeakErrLe (iidLawW n q w T) k ε) :
+    (n : ℝ) * k * Real.log q + 2 * Real.log (1 - ε)
+      ≤ T * (((q : ℝ) ^ 4 - 1) * Real.log ((k : ℝ) + 1) + Real.log F.card) := by
   classical
-  intro n q T k w F ε hq hk hε h0 h1 hF hw
   set 𝒮 : Finset (List (Edge n)) := (Fintype.piFinset fun _ : Fin T => F).image List.ofFn with h𝒮
   have hmem : ∀ ω, (iidSchedule w h0 h1 T).prob ω ≠ 0 → (iidSchedule w h0 h1 T).sched ω ∈ 𝒮 := by
     intro (ω : Fin T → Edge n) hω
@@ -779,7 +790,6 @@ theorem orderIidLower : OrderIidLower := by
   have hlen : ∀ S ∈ 𝒮, S.length ≤ T := fun S hS => by
     obtain ⟨S', -, rfl⟩ := Finset.mem_image.mp hS
     rw [List.length_ofFn]
-  replace hw := ApproxDesign.weakErrLe_iidLawW_of_isWeakDesign hq h0 hw
   have h := gateLower_of_weakErrLe n q T k (iidSchedule w h0 h1 T) 𝒮 ε hq hk hε hmem hlen
     (by rw [randLaw_iidSchedule]; exact hw)
   have hN : (0 : ℝ) < 𝒮.card := by
@@ -792,11 +802,17 @@ theorem orderIidLower : OrderIidLower := by
   rw [Real.log_pow] at hlog
   linarith
 
-/-- **Uniformly random edges of a graph.** -/
-theorem orderGraphLower : OrderGraphLower := by
+/-- **I.i.d. random gates.** -/
+theorem orderIidLower : OrderIidLower := fun n q T k w F ε hq hk hε h0 h1 hF hw =>
+  iidLower_of_weakErrLe n q T k w F ε hq hk hε h0 h1 hF (ApproxDesign.weakErrLe_iidLawW_of_isWeakDesign hq h0 hw)
+
+/-- **Uniformly random edges of a graph**, from the error against parallel queries. -/
+theorem graphLower_of_weakErrLe (n q T k : ℕ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (ε : ℝ) (hq : 1 ≤ q)
+    (hk : k ≤ q ^ n) (hε : ε < 1) (hE : 1 ≤ reE G) (hw : WeakErrLe (iidLawW n q (reW G) T) k ε) :
+    (n : ℝ) * k * Real.log q + 2 * Real.log (1 - ε)
+      ≤ T * (((q : ℝ) ^ 4 - 1) * Real.log ((k : ℝ) + 1) + Real.log (2 * reE G)) := by
   classical
-  intro n q T k G _ ε hq hk hε hE hw
-  have h := orderIidLower n q T k (reW G) (Finset.univ.filter fun e : Edge n => G.Adj e.1.1 e.1.2) ε hq hk hε
+  have h := iidLower_of_weakErrLe n q T k (reW G) (Finset.univ.filter fun e : Edge n => G.Adj e.1.1 e.1.2) ε hq hk hε
     (reW_nonneg G) (sum_reW hE) (fun e he => by
       refine Finset.mem_filter.mpr ⟨Finset.mem_univ _, ?_⟩
       by_contra hadj
@@ -804,20 +820,27 @@ theorem orderGraphLower : OrderGraphLower := by
   rw [reCard_filter_adj, Nat.cast_mul, Nat.cast_ofNat] at h
   exact h
 
+/-- **Uniformly random edges of a graph.** -/
+theorem orderGraphLower : OrderGraphLower := fun n q T k G _ ε hq hk hε hE hw =>
+  graphLower_of_weakErrLe n q T k G ε hq hk hε hE (ApproxDesign.weakErrLe_iidLawW_of_isWeakDesign hq (reW_nonneg G) hw)
+
 theorem length_matchSched {T : ℕ} (σ : Fin T → Equiv.Perm (Fin n)) : (matchSched σ).length = T * (n / 2) := by
   simp [matchSched, matchLayer, List.length_flatten, List.map_ofFn, Function.comp_def]
 
-/-- **Independent random matchings.** -/
-theorem orderMatchingLower : OrderMatchingLower := by
+/-- **Independent random matchings**, from the error against parallel queries. -/
+theorem matchingLower_of_weakErrLe (n q T k : ℕ) (ε : ℝ) (hq : 1 ≤ q) (hn : 1 ≤ n) (hk : k ≤ q ^ n) (hε : ε < 1)
+    (hw : WeakErrLe (matchLaw n q T) k ε) :
+    2 * (k : ℝ) * Real.log q + 4 * Real.log (1 - ε) / n
+      ≤ T * (((q : ℝ) ^ 4 - 1) * Real.log ((k : ℝ) + 1) + 2 * Real.log n) := by
   classical
-  intro n q T k ε hq hn hk hε hw
+  rw [← randLaw_matchingSchedule] at hw
   set 𝒮 : Finset (List (Edge n)) := Finset.univ.image fun σ : Fin T → Equiv.Perm (Fin n) => matchSched σ with h𝒮
   have hmem : ∀ ω, (matchingSchedule n T).prob ω ≠ 0 → (matchingSchedule n T).sched ω ∈ 𝒮 := fun ω _ =>
     Finset.mem_image_of_mem _ (Finset.mem_univ ω)
   have hlen : ∀ S ∈ 𝒮, S.length ≤ T * (n / 2) := fun S hS => by
     obtain ⟨σ, -, rfl⟩ := Finset.mem_image.mp hS
     exact (length_matchSched σ).le
-  have h := orderGateLower n q (T * (n / 2)) k (matchingSchedule n T) 𝒮 ε hq hk hε hmem hlen hw
+  have h := gateLower_of_weakErrLe n q (T * (n / 2)) k (matchingSchedule n T) 𝒮 ε hq hk hε hmem hlen hw
   have hN : (0 : ℝ) < 𝒮.card := by
     obtain ⟨ω, hω⟩ := RandomSchedule.exists_prob_ne_zero (matchingSchedule n T)
     exact_mod_cast Finset.card_pos.mpr ⟨_, hmem ω hω⟩
@@ -841,5 +864,9 @@ theorem orderMatchingLower : OrderMatchingLower := by
   have hdiv : 4 * Real.log (1 - ε) / n * n = 4 * Real.log (1 - ε) := div_mul_cancel₀ _ hn0.ne'
   refine le_of_mul_le_mul_right ?_ hn0
   linear_combination 2 * h + 2 * hgates + 2 * hlog + hdiv
+
+/-- **Independent random matchings.** -/
+theorem orderMatchingLower : OrderMatchingLower := fun n q T k ε hq hn hk hε hw =>
+  matchingLower_of_weakErrLe n q T k ε hq hn hk hε (ApproxDesign.weakErrLe_matchLaw_of_isWeakDesign hq hw)
 
 end StrongKDesign.OrderLower
