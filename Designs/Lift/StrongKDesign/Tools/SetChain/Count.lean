@@ -18,7 +18,6 @@ the steps of the process. For weighted starts `(Aᵢ, Γᵢ, wᵢ)` with `1 ≤ 
 
 * `count_claim`: the bound at every state of the invariant set, by induction on `T`, with the potentials
   `Es/(1 − λ − μ)` (for `b₀`), `λ/(2(1 − λ))` (for `b_L`) and `Ψ_f` (for the sources).
-* `weighted_count`: Theorem 3.
 -/
 
 noncomputable section

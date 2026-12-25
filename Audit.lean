@@ -920,7 +920,6 @@ carry a `#print axioms` line in its own file. Every report should read
 #print axioms StrongKDesign.two_mul_sq_le_pow_midEll
 #print axioms StrongKDesign.midLam_pos
 #print axioms StrongKDesign.etaMid_pos
-#print axioms StrongKDesign.blockCoeff_le_midKblk
 #print axioms StrongKDesign.midRec_le_half
 -- Wave 4: StrongKDesign/Middle/Gluing.lean (Eisert Lemma 4.4, ordinary sectors)
 #print axioms StrongKDesign.groupTwirl_eq_regionTwirl_of_copyRange
@@ -983,10 +982,8 @@ carry a `#print axioms` line in its own file. Every report should read
 #print axioms StrongKDesign.latPair_weight_le
 #print axioms StrongKDesign.latPair_weight_le_of_Q
 #print axioms StrongKDesign.proj_weight_le_of_Q
-#print axioms StrongKDesign.etaMid_le_eta2
 #print axioms StrongKDesign.weight_const_le_midTmin
 #print axioms StrongKDesign.coh_const_le
-#print axioms StrongKDesign.coh_weight_le_traj
 #print axioms StrongKDesign.pairDominated_localPairProj
 -- Wave 5: StrongKDesign/Middle/MixedDischarge.lean
 #print axioms StrongKDesign.two_mul_etaMid_le_eta2
@@ -996,13 +993,6 @@ carry a `#print axioms` line in its own file. Every report should read
 #print axioms StrongKDesign.sum_trace_sliceMap
 #print axioms StrongKDesign.hsGap_of_slices
 #print axioms StrongKDesign.ptSwap_kron_conj
--- Tools/SweepProduction.lean
-#print axioms StrongKDesign.sum_Drel_sweep_le
-#print axioms StrongKDesign.sum_Drel_sweep_le_vnEntropy
-#print axioms StrongKDesign.Drel_sweep_last_le
-#print axioms StrongKDesign.Drel_sweep_last_le_of_later
-#print axioms StrongKDesign.sum_Drel_sweep_le_of_overlap
-#print axioms StrongKDesign.sum_Drel_sweep_le_vnEntropy_of_overlap
 -- Middle/IndepGlue.lean
 #print axioms StrongKDesign.latConjCE_univ_latConjCE
 -- Tools/MixedPairing.lean
@@ -1073,9 +1063,6 @@ carry a `#print axioms` line in its own file. Every report should read
 #print axioms StrongKDesign.annChanW_eq_sum
 #print axioms StrongKDesign.iidLawW_parProb
 #print axioms StrongKDesign.Drel_haarCE_avgGateCEw_le
-#print axioms StrongKDesign.Drel_haarCE_annChanW_le_exp
-#print axioms StrongKDesign.parErrLe_iidLawW_of_static
-#print axioms StrongKDesign.weakErrLe_iidLawW_of_static
 #print axioms StrongKDesign.regionCE_regionCE_of_subset
 #print axioms StrongKDesign.pfGamma_le
 #print axioms StrongKDesign.Drel_haarCE_le_pfCpath_vEdgeSum
@@ -1101,7 +1088,6 @@ carry a `#print axioms` line in its own file. Every report should read
 #print axioms StrongKDesign.k2_iidLawW_deg
 
 -- StrongKDesign random edges of any connected graph, single-log middle (constants in RandomEdge/SingleStatement.lean)
-#print axioms StrongKDesign.SetChain.setChain_decay
 #print axioms StrongKDesign.Drel_regionCE_le_connOn
 #print axioms StrongKDesign.Drel_latIndepCE_le_connOn
 

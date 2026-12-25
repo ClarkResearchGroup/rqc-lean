@@ -50,7 +50,6 @@ import RqcLean.Entropy.JSMetric
 import RqcLean.Entropy.JSRoute
 import RqcLean.Entropy.JensenShannon
 import RqcLean.Entropy.NegTrace
-import RqcLean.Entropy.PatternCE
 import RqcLean.Entropy.PatternFilter
 import RqcLean.Entropy.PatternOp
 import RqcLean.Entropy.PinchCoherence
@@ -61,11 +60,7 @@ import RqcLean.Entropy.QuasiFactor
 import RqcLean.Entropy.SDivergence
 import RqcLean.Entropy.SectorDefect
 import RqcLean.Entropy.Tangent
-import RqcLean.Entropy.Transport
-import RqcLean.Entropy.TwoPoint
 import RqcLean.Entropy.WeightedKlein
-import RqcLean.Graph.ClusterCongestion
-import RqcLean.Graph.ClusterWalk
 import RqcLean.Graph.TreeListing
 import RqcLean.Haar.Basic
 import RqcLean.Haar.Commutant
@@ -160,7 +155,6 @@ import RqcLean.Probability.CauchySchwarz
 import RqcLean.Probability.IIDFibre
 import RqcLean.Probability.IIDPulse
 import RqcLean.Probability.IIDSkip
-import RqcLean.Probability.IIDSkipCount
 import RqcLean.Probability.IIDTail
 import RqcLean.Probability.IIDWord
 import RqcLean.Probability.Integrable

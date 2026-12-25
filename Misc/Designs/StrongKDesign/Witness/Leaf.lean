@@ -1,4 +1,4 @@
-import RqcLean.Entropy.FamilyPinch
+import Misc.RqcLean.Entropy.FamilyPinch
 import StrongKDesign.Witness.Leaf
 import Misc.Designs.StrongKDesign.Witness.PosDrel
 import Misc.Designs.StrongKDesign.Witness.K1

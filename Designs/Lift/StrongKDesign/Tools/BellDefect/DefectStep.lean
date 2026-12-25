@@ -22,7 +22,7 @@ edge of `G`). For `β : ℕ → ℝ`:
   `λ = stepLam q δ`, `κ = stepKappa ..`, `∂A = SetChain.bd G A`;
 * (d) `bellHq_annChanW_step`: the time-indexed form for `ρ_s = Φ^s ρ_0`, `β = stepBeta B0 N`, with `κ` replaced by
   `cS = stepCS ..`; `bellHq_hstep` is it in the exact shape of the hypothesis `hstep` of
-  `StrongKDesign.SetChain.weighted_count`; `bellHq_annChanW_empty`, `bellHq_annChanW_nonneg`,
+  `StrongKDesign.SetChain.weighted_count_cut`; `bellHq_annChanW_empty`, `bellHq_annChanW_nonneg`,
   `Drel_annChanW_nonneg`: `H_s(∅) = 0`, `0 ≤ H_s(A)`, `0 ≤ D_s(S)`; `reE_eq_card_edgeFinset`: `E = |G.edgeFinset|`;
 * (e) `bellHq_le_boundary`: if `tr ρ = 1` and `re tr(K_A ρ) ≤ 3 u_A`, then
   `H_A(ρ) ≤ (3(2K0 + 2) a log q + 2 + 2 R K0 a log q + 8 β(a)) / q^a`, `a = |A|`.
@@ -333,7 +333,7 @@ theorem bellHq_annChanW_step (hq : 2 ≤ q) {R : ℝ} (hR : 0 ≤ R) {m : ℕ} (
   simp only [hH, hD]
   linarith
 
-/-- **(d) in the shape of the hypothesis `hstep` of `StrongKDesign.SetChain.weighted_count`** (with `V := Fin n`,
+/-- **(d) in the shape of the hypothesis `hstep` of `StrongKDesign.SetChain.weighted_count_cut`** (with `V := Fin n`,
 `E := reE G`, `lam := stepLam q δ`, `cS := stepCS q r r' R B0 N t`). -/
 theorem bellHq_hstep (hq : 2 ≤ q) {R : ℝ} (hR : 0 ≤ R) {m : ℕ} (hm1 : 1 ≤ m)
     (hmR : (2 : ℝ) ^ (m + 1) ≤ 1 + R) {t δ B0 N : ℝ} (ht : 0 < t) (hδ0 : 0 < δ) (hδ : 12 / (m : ℝ) ≤ δ)

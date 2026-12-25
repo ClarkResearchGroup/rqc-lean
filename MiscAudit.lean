@@ -730,3 +730,34 @@ example : StrongKDesign.RandomEdgeExpanderKGapAll := StrongKDesign.randomEdgeExp
 #print axioms Rqc.linkMapL_vecProj
 #print axioms Rqc.linearMap_mint
 #print axioms Rqc.mint_mul_right_eq_self
+
+-- parts of the core and of the design libraries without a main-line user, moved 2026-12-25
+-- RqcLean/Entropy/BlockCE.lean (block conditional expectation), RqcLean/Entropy/FamilyPinch.lean (witness bound)
+#print axioms Rqc.isCondExp_blockCE
+#print axioms Rqc.Drel_compress_le
+#print axioms Rqc.IsCondExp.Drel_block_le_log
+#print axioms Rqc.IsProjFamily.Drel_famPinch_le_witness
+-- RqcLean/Entropy/{Transport, PatternCE, TwoPoint}.lean (transport of blocks, pattern conditional expectation, prior bounds)
+#print axioms Rqc.TransportData.qjs_transport_le
+#print axioms Rqc.PatData.isCondExp_patCE
+#print axioms Rqc.PriorBounds.Drel_two_le
+-- RqcLean/Graph/{ClusterWalk, ClusterCongestion}.lean, RqcLean/Probability/IIDSkipCount.lean
+#print axioms Rqc.exists_closedWalk_card
+#print axioms Rqc.sum_good_le_congestion
+#print axioms Rqc.sum_skipBlock_count_le
+-- Designs/StrongKDesign/{MiddleConst, Middle/Lemma52}.lean
+#print axioms StrongKDesign.blockCoeff_le_midKblk
+#print axioms StrongKDesign.etaMid_le_eta2
+#print axioms StrongKDesign.coh_weight_le_traj
+-- Designs/StrongKDesign/Tools/SweepProduction.lean
+#print axioms StrongKDesign.sum_Drel_sweep_le
+#print axioms StrongKDesign.sum_Drel_sweep_le_vnEntropy
+#print axioms StrongKDesign.Drel_sweep_last_le
+#print axioms StrongKDesign.Drel_sweep_last_le_of_later
+#print axioms StrongKDesign.sum_Drel_sweep_le_of_overlap
+#print axioms StrongKDesign.sum_Drel_sweep_le_vnEntropy_of_overlap
+-- Designs/StrongKDesign/RandomEdge/Chan.lean, Designs/StrongKDesign/Tools/SetChain/Engine.lean
+#print axioms StrongKDesign.Drel_haarCE_annChanW_le_exp
+#print axioms StrongKDesign.parErrLe_iidLawW_of_static
+#print axioms StrongKDesign.weakErrLe_iidLawW_of_static
+#print axioms StrongKDesign.SetChain.setChain_decay

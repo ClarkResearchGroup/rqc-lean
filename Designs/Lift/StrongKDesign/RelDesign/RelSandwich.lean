@@ -1,6 +1,6 @@
 import RqcLean.Entropy.GapFactor
 import RqcLean.Entropy.DPI
-import RqcLean.Entropy.Transport
+import RqcLean.Entropy.WeightedKlein
 import StrongKDesign.BlockMiddle.HsSweepDefs
 import StrongKDesign.Tools.BellDefect.OpTools
 

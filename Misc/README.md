@@ -8,7 +8,7 @@ result goes here; constants alone do not keep a result in the main line.
 ## Layout and build
 
 - A file that was `<Group>/<Lib>/<Path>.lean` (module `<Lib>.<Path>`) is now `Misc/<Lib>/<Path>.lean`, module
-  `Misc.<Lib>.<Path>`; for the design libraries (`StrongDesign`, `StrongKDesign`, `BlockEquilibration`, `Architectures`) and
+  `Misc.<Lib>.<Path>`; for the design libraries (`StrongDesign`, `StrongKDesign`, `BlockEquilibration`, `Architectures`, `Trees`) and
   `Sharpenings` it is `Misc/Designs/<Lib>/<Path>.lean`, module `Misc.Designs.<Lib>.<Path>`. Namespaces and declaration names
   did not change.
 - `lake build Misc` builds everything here (not a default target). `lake build MiscAudit` prints the axioms of the
@@ -23,6 +23,7 @@ result goes here; constants alone do not keep a result in the main line.
 |---|---|
 | Unitary designs | `Designs/` |
 | Adaptive tests | `AdaptiveTests/` |
+| Core library | `RqcLean/` |
 | Monitored circuits | `ExactEntropy/`, `EntropyRates/`, `Noisy/` |
 | Higher moments | `BrauerLevels/`, `BrickworkGap/`, `NewEigenvalues/` |
 | Perfect-matching ensemble | `PcgLean/` |
@@ -72,6 +73,11 @@ Paths in this table are relative to `Misc/Designs/`.
 | `Architectures/Expander/{ExpanderLog*, ExpanderSingleLog*, BlockSweep, BlockMiddle/, Cells/, TileTree, Quotient, WinStatement}`, `StrongKDesign/{BlockMiddle/, Graph/, Witness/}` | Bounded-degree expanders with explicit constants: O(log n) sweeps for large n (`expanderGraphKGapS`, `expanderGraphKGapAll`), and a designed schedule of depth O(log n) (`expanderKDesignLogGap`, which assumes Win's spanning-tree criterion `WinSpanningTree`) | `rowExpander` (sweeps) and `Chosen.chosenRowExpander` (designed schedule, no unproved hypothesis); their constants are existential |
 | `Architectures/RandomEdges/{Depth*, MatchedExpander*}`, `StrongKDesign/RandomEdge/{MatchedLog/, Exp/{IntervalW, SandwichW}, Matched/{Convert, CouponLower}}` | Random edges, from `k − 1` strong 2-designs: `randomEdgeExpansion`, `randomEdgeExpansionDeg`, `randomEdgeAllToAll`, `randomEdgeStar`, `randomEdgeDiam`, `randomEdgeMatchedLog`, `randomEdgeMatchedLogConst`, `randomEdgeMatchedDegAny`, `randomEdgeMatchedExpanderEx`, `randomEdgeMatchedAllToAllEx`, and the versions with suffix `Const` | The theorems with suffix `ConstCasc` have counts of the same form, hold for k ≥ 2, and the matched ones need only the parallel error of two copies |
 | `Architectures/TwoDesign*` | Strong 2-designs in special cases: a typical sample of random pairs (`twoDesignTypicalAllToAll`), sweeps of an expander (`twoDesignExpanderSweeps`), one-dimensional brickwork (`twoDesignBrickworkLine`), random sites on a grid (`twoDesignGridRandomSites`) | Special cases of `twoDesignTypical`, `profileK2`, `twoDesignBrickwork` and `twoDesignGridRandom` up to constants |
+| `BlockEquilibration/RandomEdge/{Labels, Algebra}` | Moves and cut counts of signed labellings, scalar inequalities | Used only by `BlockEquilibration/RandomEdge/Main` and `Sharpenings/ColouringRate` |
+| `StrongKDesign/Tools/SweepProduction` | Entropy produced by a sweep, relative-entropy form through the BKM metric (`sum_Drel_sweep_le_vnEntropy_of_overlap`) | `sum_qjs_sweep_le_vnEntropy_of_overlap` (Jensen–Shannon form) has no index constant |
+| `StrongKDesign/Tools/SetChain/` | Weighted count and decay with the number of edges as time scale (`weighted_count`, `setChain_decay`) | Special case of `weighted_count_cut`, `setChain_decay_cut` |
+| `StrongKDesign/RandomEdge/Chan` | Decay of the averaged channel and parallel error from a static inequality (`parErrLe_iidLawW_of_static`) | Used only by `StrongKDesign/RandomEdge/Assembly` |
+| `Trees/Star/Est` | Weakly good sites with a relaxed threshold (`IsDaryTree.riseEv_half_le`, `IsDaryTree.wkAt_of_not_riseEv`) | No user |
 
 ### Adaptive tests (`AdaptiveTests/`)
 
@@ -89,6 +95,22 @@ later (formerly in `RqcLean/Channel/`). It does not mention designs or circuits 
 | `TesterRepresent` | Every sequential experiment is given by a tester (`exists_isTester_trace_mul_seqOutput`) |
 | `TesterRealize` | Every tester is realized by a sequential experiment (`IsTester.exists_seqRealization`) |
 | `TesterPerturb`, `EffectFactor` | An effect dominated by `H + E` is close to one dominated by `H` (`exists_uniform_perturb`), and such an effect is an effect on a state (`exists_sqrt_factor_effect`) |
+
+### Core library (`RqcLean/`)
+
+Parts of the core library that no main-line result uses. Files here import only `RqcLean` and each other. The users are
+`Designs/StrongKDesign/Witness/`, `Designs/StrongKDesign/RandomEdge/Witness/` and `Designs/StrongKDesign/Graph/Cells/` (explicit
+constants for all-to-all circuits and for expanders).
+
+| File | What it proves | Why it is here |
+|---|---|---|
+| `Entropy/BlockCE` | The block conditional expectation of a projection (`isCondExp_blockCE`), the compression bound `D(QρQ‖F(QρQ)) ≤ D(ρ‖Eρ)` (`Drel_compress_le`), relative entropies of blocks | Used only by the witness bounds |
+| `Entropy/FamilyPinch` | Relative entropy after pinching by commuting projections, bounded by the blocks and the weight of the bad patterns (`IsProjFamily.Drel_famPinch_le_witness`) | As above |
+| `Entropy/PatternCE` | The conditional expectation of a family of patterns (`PatData.isCondExp_patCE`) | Used only by the cell construction for expanders |
+| `Entropy/Transport` | Contraction of the Jensen–Shannon divergence when a block is moved from a projection to its complement (`TransportData.qjs_transport_le`) | As above |
+| `Entropy/TwoPoint` | Relative entropy of a pattern conditional expectation for one and two members (`PriorBounds.Drel_two_le`) | As above |
+| `Graph/{ClusterWalk, ClusterCongestion}` | Closed walks through clusters of a graph (`exists_closedWalk_card`) and their congestion (`sum_good_le_congestion`) | As above |
+| `Probability/IIDSkipCount` | Hoeffding bound for the number of successful skip blocks of i.i.d. words (`sum_skipBlock_count_le`) | No user |
 
 ### Monitored circuits
 

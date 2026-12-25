@@ -1,5 +1,5 @@
 import StrongKDesign.Witness.K1
-import RqcLean.Entropy.BlockCE
+import Misc.RqcLean.Entropy.BlockCE
 import StrongKDesign.Witness.Commutant
 import StrongKDesign.Middle.IndepGlue
 import Misc.Designs.StrongKDesign.Witness.Commutant

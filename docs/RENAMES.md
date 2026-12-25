@@ -1217,3 +1217,29 @@ The main line no longer uses the general theory of adaptive tests. A few small l
 | `RqcLean/Channel/{TesterPerturb,EffectFactor,TesterRealize}` | `RqcLean/Matrix/Factorization` | `exists_eq_conjTranspose_mul_self_of_posSemidef`, `exists_hermitian_penrose_of_isHermitian`, `exists_hermitian_sqrt`, `exists_contraction_mul_eq` |
 | `RqcLean/Channel/Link` | `RqcLean/Matrix/KronPi` | `kronPi`, `kronPi_apply`, `kronPi_mul` |
 | `RqcLean/Channel/LinkAvg` | `RqcLean/Haar/MatrixIntegral` | `mint_kronecker_one` |
+
+## Unused parts of the core and of the design libraries (25 Dec 2026)
+
+No main-line result uses these declarations. Names, namespaces and statements are unchanged. A file in `Misc/` that holds part of a
+main-line file imports it.
+
+| from | to | declarations |
+|---|---|---|
+| `RqcLean/Graph/{ClusterWalk,ClusterCongestion}` | `Misc/RqcLean/Graph/<same name>` | whole files |
+| `RqcLean/Probability/IIDSkipCount` | `Misc/RqcLean/Probability/IIDSkipCount` | whole file |
+| `RqcLean/Entropy/PatternCE` | `Misc/RqcLean/Entropy/PatternCE` | whole file |
+| `RqcLean/Entropy/{TwoPoint,Transport}` | `Misc/RqcLean/Entropy/<same name>` | everything not listed below |
+| `RqcLean/Entropy/{TwoPoint,Transport}` | `RqcLean/Entropy/CornerJS` | `qjs_le_two_mul_add`, `PosDefOn.real_smul`, `drelU_smul_smul` |
+| `RqcLean/Entropy/Transport` | `RqcLean/Channel/CondExp` | `IsCondExp.inv_fixed`, `posDef_of_posSemidef_sub_smul_one` |
+| `RqcLean/Entropy/BlockCE` | `Misc/RqcLean/Entropy/BlockCE` | `proj_mul_compl_block`, `compl_block_mul_proj`, `mul_add_mul_of_supp`, `compl_mul_add_mul_of_supp`, `IsCondExp.proj_mul_map_block`, `IsCondExp.map_block_mul_proj`, `blockCE`, `blockCE_apply`, `blockCE_add_of_supp`, `blockCE_mul_left_of_supp`, `blockCE_mul_right_of_supp`, `isCondExp_blockCE`, `blockCE_of_fixed`, `pinch_blockCE`, `Drel_compress_le`, `posDef_proj_mul_mul_add`, `IsCondExp.Drel_pad_proj`, `IsCondExp.Drel_block_nonneg`, `IsCondExp.Drel_block_le_log`, `IsCondExp.Drel_sum_of_orthogonal` |
+| `RqcLean/Entropy/FamilyPinch` | `Misc/RqcLean/Entropy/FamilyPinch` | `proj_mul_block`, `block_mul_proj`, `IsCondExp.map_projSel`, `patCount`, `sum_patCount_mul`, `exists_powersetCard_of_bad`, `sum_le_patCount_add_bad`, `IsCondExp.map_patProj`, `IsProjFamily.isHermitian_block`, `IsProjFamily.famPinch_comm`, `IsProjFamily.patProj_mul_famPinch_mul`, `IsProjFamily.mul_famPinch_mul`, `IsProjFamily.Drel_sum_patProj`, `badProj`, `re_trace_badProj_mul`, `IsProjFamily.posSemidef_badProj`, `IsProjFamily.re_trace_badProj_mul_nonneg`, `IsProjFamily.re_trace_badProj_mul_le_trace`, `IsProjFamily.Drel_famPinch_le_witness`, `IsProjFamily.re_trace_badProj_mul_le` |
+| `Designs/Lift/StrongKDesign/Tools/SweepProduction` | `Misc/Designs/StrongKDesign/Tools/SweepProduction` | `sweepConst`, `sweep_telescope`, `Drel_sweep_last_le_of_later`, `Drel_sweep_last_le`, `sum_Drel_sweep_le_of_overlap`, `sum_Drel_sweep_le_vnEntropy_of_overlap`, `sum_Drel_sweep_le`, `sum_Drel_sweep_le_vnEntropy` |
+| `Designs/Lift/StrongKDesign/Tools/SetChain/WeightedCount` | `Misc/Designs/StrongKDesign/Tools/SetChain/WeightedCount` | `edge_cut_self`, `weighted_count` |
+| `Designs/Lift/StrongKDesign/Tools/SetChain/Engine` | `Misc/Designs/StrongKDesign/Tools/SetChain/Engine` | `setChain_decay` |
+| `Designs/Lift/StrongKDesign/RandomEdge/Chan` | `Misc/Designs/StrongKDesign/RandomEdge/Chan` | `Drel_haarCE_annChanW_le_exp`, `parErrLe_iidLawW_of_static`, `weakErrLe_iidLawW_of_static` |
+| `Designs/Lift/StrongKDesign/RandomEdge/Assembly` | `Misc/Designs/StrongKDesign/RandomEdge/Assembly` | `Drel_gateCE_nonneg`, `Drel_haarCE_le_count`, `Drel_haarCE_le_gAvgW_of_tree`, `Drel_haarCE_le_gAvgW_of_packing` |
+| `Designs/Lift/StrongKDesign/Middle/Lemma52` | `Misc/Designs/StrongKDesign/Middle/Lemma52` | `etaMid_le_eta2`, `coh_weight_le`, `coh_weight_le_traj` |
+| `Designs/Lift/StrongKDesign/MiddleConst` | `Misc/Designs/StrongKDesign/MiddleConst` | `blockCoeff_le_midKblk` |
+| `Designs/K2/BlockEquilibration/RandomEdge/Labels` | `Misc/Designs/BlockEquilibration/RandomEdge/Labels` | `g_eq_zero_of_h`, `sgn_move`, `parts_move`, `same_of_parts_eq_one`, `parts_mul_cut_le`, `cut_le_one` |
+| `Designs/K2/BlockEquilibration/RandomEdge/Algebra` | `Misc/Designs/BlockEquilibration/RandomEdge/Algebra` | `base_const_le`, `bernoulli_step`, `exp_sub_one_le`, `constA_pos`, `two_le_constA` |
+| `Designs/Trees/Star/Est` | `Misc/Designs/Trees/Star/Est` | `riseEv`, `wkAt_mono`, `wkAt_of_le`, `wkAt_half_mid`, `wkAt_mid_wide`, `IsDaryTree.riseEv_le`, `IsDaryTree.riseEv_half_le`, `IsDaryTree.riseEv_mid_le`, `IsDaryTree.wkAt_of_not_riseEv` |

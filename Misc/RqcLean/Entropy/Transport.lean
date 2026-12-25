@@ -46,23 +46,6 @@ theorem commute_inv_of_commute_posDef {T Y : Mat} (hT : T.PosDef) (h : Commute T
     _ = T⁻¹ * (T * Y) * T⁻¹ := by rw [h.eq]; simp only [Matrix.mul_assoc]
     _ = Y * T⁻¹ := by rw [← Matrix.mul_assoc, Matrix.nonsing_inv_mul _ hu, Matrix.one_mul]
 
-/-- A positive definite fixed point of a conditional expectation has a fixed inverse. -/
-theorem IsCondExp.inv_fixed {E : Mat →ₗ[ℂ] Mat} (hE : IsCondExp E) {T : Mat} (hT : T.PosDef) (hET : E T = T) :
-    E T⁻¹ = T⁻¹ := by
-  have h1 : T * E T⁻¹ = 1 := by
-    have h := hE.mul_left T T⁻¹
-    rw [hET, Matrix.mul_nonsing_inv _ ((Matrix.isUnit_iff_isUnit_det T).mp hT.isUnit), hE.map_one] at h
-    exact h.symm
-  exact (Matrix.inv_eq_right_inv h1).symm
-
-omit [Fintype ι] in
-theorem posDef_of_posSemidef_sub_smul_one {X : Mat} {c : ℝ} (hc : 0 < c)
-    (h : (X - (c : ℂ) • (1 : Mat)).PosSemidef) : X.PosDef := by
-  rw [Complex.coe_smul] at h
-  have e : X = (X - c • (1 : Mat)) + c • (1 : Mat) := (sub_add_cancel _ _).symm
-  rw [e]
-  exact Matrix.PosDef.posSemidef_add h (Matrix.PosDef.one.smul hc)
-
 omit [DecidableEq ι] in
 /-- The product of commuting orthogonal projections is an orthogonal projection. -/
 theorem isProj_mul_of_commute {R Q : Mat} (hRh : Rᴴ = R) (hRR : R * R = R) (hQh : Qᴴ = Q) (hQQ : Q * Q = Q)
@@ -89,11 +72,6 @@ theorem PosDefOn.exists_sub_smul_proj {P A : Mat} (hPh : Pᴴ = P) (hPP : P * P 
   rw [hPh, Matrix.mul_sub, Matrix.mul_add, proj_mul_one_sub hPP, add_zero, hA.proj_mul, Matrix.sub_mul,
     hA.mul_proj, Matrix.mul_smul, Matrix.mul_one, Matrix.smul_mul, hPP] at h2
   exact h2
-
-theorem PosDefOn.real_smul {P A : Mat} (hPh : Pᴴ = P) (hPP : P * P = P) (hA : PosDefOn P A) {c : ℝ}
-    (hc : 0 < c) : PosDefOn P (c • A) := by
-  have h := hA.smul hPh hPP hc
-  rwa [Complex.coe_smul] at h
 
 omit [Fintype ι] [DecidableEq ι] in
 theorem posSemidef_sub_smul_mono {X P : Mat} (hP : P.PosSemidef) {a b : ℝ} (hba : b ≤ a)
@@ -177,14 +155,6 @@ theorem drelU_add_le_on {P : Mat} (hPh : Pᴴ = P) (hPP : P * P = P) {A₁ A₂ 
   unfold drelU
   rw [trace_add, trace_add, Complex.add_re, Complex.add_re]
   linarith
-
-/-- **Homogeneity of `D̃`** for positive definite matrices. -/
-theorem drelU_smul_smul {A B : Mat} (hA : A.PosDef) (hB : B.PosDef) {c : ℝ} (hc : 0 < c) :
-    drelU (c • A) (c • B) = c * drelU A B := by
-  unfold drelU
-  rw [Drel_smul_smul_eq hA hB hc, trace_smul, trace_smul, Complex.smul_re, Complex.smul_re, smul_eq_mul,
-    smul_eq_mul]
-  ring
 
 /-- **Homogeneity of `D̃`** for blocks positive definite on `P`. -/
 theorem drelU_real_smul_on {P : Mat} (hPh : Pᴴ = P) (hPP : P * P = P) {X Y : Mat} {c : ℝ} (hc : 0 < c)

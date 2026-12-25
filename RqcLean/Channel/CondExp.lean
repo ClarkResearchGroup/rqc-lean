@@ -40,8 +40,10 @@ The inequality `D(E ρ‖E σ) ≤ D(ρ‖σ)` in (4.7) is data processing and i
   `IsCondExp.comp_of_comm` (two commuting CEs compose to a CE), `IsCondExp.comp_eq_of_comp_eq`
   (`E ∘ F = F` implies `F ∘ E = F`), `IsCondExp.comm_of_range` (two CEs commute if one preserves the range of the
   other), `IsCondExp.comm_of_mul_comm` (if `X` commutes with a product `A B`, where `A` and its inverse commute with
-  the range of `E` and `E B = B`, then so does `E X`);
-* `exists_pos_posSemidef_sub_smul_one_of_posDef`: `X ≻ 0 → ∃ r > 0, X − r ⪰ 0` (any finite index type);
+  the range of `E` and `E B = B`, then so does `E X`), `IsCondExp.inv_fixed` (the inverse of a
+  positive definite fixed point is fixed);
+* `exists_pos_posSemidef_sub_smul_one_of_posDef`: `X ≻ 0 → ∃ r > 0, X − r ⪰ 0` (any finite index type), and the
+  converse `posDef_of_posSemidef_sub_smul_one`;
 * twirl API: `groupTwirl_one`, `posSemidef_groupTwirl`, `posDef_groupTwirl`; the algebraic part is in
   `RqcLean/Haar/GroupTwirl.lean`.
 -/
@@ -75,6 +77,15 @@ theorem exists_pos_posSemidef_sub_smul_one_of_posDef {X : Matrix n n ℂ} (hX : 
     refine ⟨r, hr, ?_⟩
     rw [Algebra.algebraMap_eq_smul_one] at hle
     exact Matrix.le_iff.1 hle
+
+omit [Fintype n] in
+/-- `X − c ⪰ 0` with `c > 0` gives `X ≻ 0`. -/
+theorem posDef_of_posSemidef_sub_smul_one {X : Matrix n n ℂ} {c : ℝ} (hc : 0 < c)
+    (h : (X - (c : ℂ) • (1 : Matrix n n ℂ)).PosSemidef) : X.PosDef := by
+  rw [Complex.coe_smul] at h
+  have e : X = (X - c • (1 : Matrix n n ℂ)) + c • (1 : Matrix n n ℂ) := (sub_add_cancel _ _).symm
+  rw [e]
+  exact Matrix.PosDef.posSemidef_add h (Matrix.PosDef.one.smul hc)
 
 end PosDef
 
@@ -228,6 +239,15 @@ theorem comp_of_comm {F : Matrix n n ℂ →ₗ[ℂ] Matrix n n ℂ} (hE : IsCon
     rw [hE.trace_mul, hF.trace_mul, hc]
 
 end IsCondExp
+
+/-- A positive definite fixed point of a conditional expectation has a fixed inverse. -/
+theorem IsCondExp.inv_fixed {E : Matrix n n ℂ →ₗ[ℂ] Matrix n n ℂ} (hE : IsCondExp E)
+    {T : Matrix n n ℂ} (hT : T.PosDef) (hET : E T = T) : E T⁻¹ = T⁻¹ := by
+  have h1 : T * E T⁻¹ = 1 := by
+    have h := hE.mul_left T T⁻¹
+    rw [hET, Matrix.mul_nonsing_inv _ ((Matrix.isUnit_iff_isUnit_det T).mp hT.isUnit), hE.map_one] at h
+    exact h.symm
+  exact (Matrix.inv_eq_right_inv h1).symm
 
 /-- The identity map is a conditional expectation. -/
 theorem isCondExp_linearMap_id : IsCondExp (LinearMap.id : Matrix n n ℂ →ₗ[ℂ] Matrix n n ℂ) where

@@ -1,6 +1,6 @@
 import Misc.Designs.StrongKDesign.Graph.Cells.Transport
 import Misc.Designs.StrongKDesign.Graph.Cells.Witness
-import RqcLean.Graph.ClusterCongestion
+import Misc.RqcLean.Graph.ClusterCongestion
 import Misc.Designs.StrongKDesign.Graph.Cells.Defs
 
 /-!

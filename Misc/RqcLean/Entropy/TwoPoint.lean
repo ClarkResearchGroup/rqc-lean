@@ -1,11 +1,11 @@
 import RqcLean.Entropy.WeightedKlein
-import RqcLean.Entropy.PatternCE
+import Misc.RqcLean.Entropy.PatternCE
 
 /-!
 # Two-point bounds for a pattern conditional expectation
 
 Let `E` be a conditional expectation and `Q` a family of commuting projections with pattern conditional expectation
-`patCE E Q` (`RqcLean/Entropy/PatternCE.lean`), coefficients `a_s = patCoeff E Q s ρ` and weights `E(P_s)`. The
+`patCE E Q` (`Misc/RqcLean/Entropy/PatternCE.lean`), coefficients `a_s = patCoeff E Q s ρ` and weights `E(P_s)`. The
 **prior bounds** (`PriorBounds E Q x t`) say that for every pattern `s` and member `b` paired in `s` (`s b = false`),
 the paired pattern carries between `t` and `x` of the weight of the two patterns `s`, `s[b ↦ true]`, and the pair-free
 one at least `1 − x`. Under them, for one and for two members, the relative entropy of `τ = patCE E Q ρ` (cut
@@ -279,18 +279,6 @@ theorem re_trace_drelDens_pair_le {WT WF aT aF : Mat} {t : ℝ} (ht : 0 < t) (ht
   have e : ∀ z w : ℝ, 2 / t * ((z + w) / 2) = t⁻¹ * z + t⁻¹ * w := fun z w => by ring
   rw [e]
   nlinarith [h1, h2]
-
-/-- **Squared triangle inequality**: `JS(A, C) ≤ 2 JS(A, B) + 2 JS(B, C)` for positive definite `A, B, C`. -/
-theorem qjs_le_two_mul_add {A B C : Mat} (hA : A.PosDef) (hB : B.PosDef) (hC : C.PosDef) :
-    qjs A C ≤ 2 * qjs A B + 2 * qjs B C := by
-  have h := sqrt_qjs_triangle hA hB hC
-  have h1 := Real.sq_sqrt (qjs_nonneg_of_posDef hA hB)
-  have h2 := Real.sq_sqrt (qjs_nonneg_of_posDef hB hC)
-  have h3 := Real.sq_sqrt (qjs_nonneg_of_posDef hA hC)
-  have n1 := Real.sqrt_nonneg (qjs A B)
-  have n2 := Real.sqrt_nonneg (qjs B C)
-  have n3 := Real.sqrt_nonneg (qjs A C)
-  nlinarith [sq_nonneg (√(qjs A B) - √(qjs B C)), mul_le_mul h h n3 (add_nonneg n1 n2)]
 
 /-- A monotonicity step for central weights: `G ≤ k W` gives `JS(G a, G a') ≤ k JS(W a, W a')`. -/
 theorem qjs_mul_le_of_central {E : Mat →ₗ[ℂ] Mat} {G W a a' : Mat} {k : ℝ} (hk : 0 < k)

@@ -1,3 +1,4 @@
+import Misc.Designs.BlockEquilibration.RandomEdge.Algebra
 import Batteries.Tactic.OpenPrivate
 import Misc.Designs.Sharpenings.ColouringRateStatement
 import StrongDesign.RelativeProof

@@ -72,8 +72,9 @@ Projects with their own README describe their layout there.
   of that proof (for example `StrongKDesign/RandomEdge/Matched/CutLower.lean`), and tree bounds stay in `Designs/Trees/`.
 - **`Misc/`** holds results that are proved but not on the main line: superseded ones, side projects, unfinished parts. It is divided
   by topic: everything about unitary designs is in `Misc/Designs/<Library>/`, the general theory of adaptive tests in
-  `Misc/AdaptiveTests/`, and the other libraries keep one folder each. Module names are `Misc.Designs.<original module>` for the
-  design results and `Misc.<original module>` otherwise, namespaces unchanged. `Misc/AdaptiveTests/` imports only `RqcLean`. Files there may import the main line; nothing outside `Misc/` imports `Misc`,
+  `Misc/AdaptiveTests/`, core files that no main-line result uses in `Misc/RqcLean/` (module `Misc.RqcLean.<Path>`), and the other
+  libraries keep one folder each. Module names are `Misc.Designs.<original module>` for the
+  design results and `Misc.<original module>` otherwise, namespaces unchanged. `Misc/AdaptiveTests/` and `Misc/RqcLean/` import only `RqcLean`. Files in `Misc/` may import the main line; nothing outside `Misc/` imports `Misc`,
   except `MiscAudit.lean`. A result with better constants but worse asymptotics than another result goes to `Misc/`. Never delete
   one instead.
 - **Where new lemmas go.** A lemma that does not mention a project's own objects (the walk `W_t`, a Kraus family of `Noisy`, the PCG
