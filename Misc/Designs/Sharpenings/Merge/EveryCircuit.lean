@@ -7,6 +7,7 @@ import Misc.Designs.Sharpenings.Merge.EveryCircuitStatement
 
 ## Main results
 
+* `procK_le_exp`: the start bound `exp (Λ (m - 1))` for `m` blocks, `Λ = (34 + 4 log₂ q) k log (2 k)`.
 * `hsN_chanList_le_explicit`: `(2400 c + 120) relCount k n ε` windows, `c = 34 + 4 log₂ q`, bring the squared norm of
   every PSD matrix within the factor `1 + ε` of its value after the global Haar twirl.
 * **`relKDesignExplicit`**: the proof of `RelKDesignExplicit`.
@@ -32,6 +33,22 @@ theorem MergeRecC.const_mul {n : ℕ} {c : ℝ} {K : List (Edge n) → List (Fin
   perm l P P' hP h := by rw [hK.perm l P P' hP h]
   inside l P e A hP hA h₁ h₂ := mul_le_mul_of_nonneg_left (hK.inside l P e A hP hA h₁ h₂) ha
   merge l e A B R hP h₁ h₂ := (mul_le_mul_of_nonneg_left (hK.merge l e A B R hP h₁ h₂) ha).trans_eq (by ring)
+
+/-- The logarithm of the start bound `relKappa` is at most `Λ = (34 + 4 log₂ q) k log (2 k)`: the squared norm after the
+twirls of `m` blocks is at most `exp (Λ (m - 1))` times its value after the global Haar twirl. -/
+theorem procK_le_exp {q k n t : ℕ} (hq : 2 ≤ q) (hk : 1 ≤ k) (hn : 1 ≤ n) (ht : t ≤ k)
+    {Y : Matrix (PReg n q t 0 × (Fin t → Reg n q)) (PReg n q t 0 × (Fin t → Reg n q)) ℂ} (hY : Y.PosSemidef)
+    (l : List (Edge n)) {P : List (Finset (Fin n))} (hP : ValidP P) :
+    procK t (Fin t → Reg n q) Y l P ≤ Real.exp ((34 + 4 * (Real.log q / Real.log 2)) * (k * Real.log (2 * k)) *
+      (nBlocks P - 1)) * hsN (haarCE t 0 _ Y) := by
+  have hκ1 : 1 ≤ relKappa q k := one_le_relKappa (by omega)
+  have h := hsN_partCE_le _ hq ht hP (posSemidef_chanList t 0 (Fin t → Reg n q) l hY)
+  rw [haarCE_chanList] at h
+  refine h.trans (mul_le_mul_of_nonneg_right ?_ (hsN_nonneg _))
+  rw [← Nat.cast_one (R := ℝ), ← Nat.cast_sub (hP.one_le_nBlocks hn), mul_comm, Real.exp_nat_mul]
+  refine pow_le_pow_left₀ (zero_le_one.trans hκ1) ?_ _
+  rw [← Real.exp_log (one_pos.trans_le hκ1)]
+  exact Real.exp_le_exp.2 (by linarith only [relKappa_log_le hq hk])
 
 /-- **Norm bound after an explicit number of windows.** For every `t ≤ k` and every PSD matrix the squared norm after
 the gate twirls is at most `1 + ε` times the squared norm after the global Haar twirl. -/
@@ -60,7 +77,7 @@ theorem hsN_chanList_le_explicit {q k n : ℕ} (hq : 2 ≤ q) (hk : 1 ≤ k) (hn
   have hle : 0 ≤ Real.log (1 / ε) := Real.log_nonneg (by rwa [one_le_div hε])
   rw [← hc] at hκ hN
   rw [relCount] at hN
-  generalize Real.log (2 * k) = L at *
+  generalize hLdef : Real.log (2 * k) = L at *
   have hL : 0 < L := by linarith only [hL2, hlog2]
   obtain ⟨Λ, hΛdef⟩ : ∃ Λ, Λ = c * (k * L) := ⟨_, rfl⟩
   rw [← hΛdef] at hκ
@@ -122,16 +139,9 @@ theorem hsN_chanList_le_explicit {q k n : ℕ} (hq : 2 ≤ q) (hk : 1 ≤ k) (hn
   -- the two start bounds
   have hpos := fun l => posSemidef_chanList t 0 (Fin t → Reg n q) l hY
   have hidx : ∀ l P, ValidP P →
-      procK t (Fin t → Reg n q) Y l P ≤ Real.exp (Λ * (nBlocks P - 1)) * hsN (haarCE t 0 _ Y) := by
-    intro l P hP
-    have h := hsN_partCE_le _ hq ht hP (hpos l)
-    rw [haarCE_chanList] at h
-    refine h.trans (mul_le_mul_of_nonneg_right ?_ (hsN_nonneg _))
-    have h1 := hP.one_le_nBlocks (by omega)
-    rw [← Nat.cast_one (R := ℝ), ← Nat.cast_sub h1, mul_comm, Real.exp_nat_mul]
-    refine pow_le_pow_left₀ (zero_le_one.trans hκ1) ?_ _
-    rw [← Real.exp_log (one_pos.trans_le hκ1)]
-    exact Real.exp_le_exp.2 (by linarith only [hκ])
+      procK t (Fin t → Reg n q) Y l P ≤ Real.exp (Λ * (nBlocks P - 1)) * hsN (haarCE t 0 _ Y) := fun l P hP => by
+    rw [hΛdef, hc, ← hLdef]
+    exact procK_le_exp hq hk (by omega) ht hY l hP
   have htot : ∀ l P, ValidP P → procK t (Fin t → Reg n q) Y l P ≤ Real.exp β * hsN (haarCE t 0 _ Y) := by
     intro l P hP
     have h := hsN_partCE_le_pow _ (by omega : 1 ≤ q) ht hP (hpos l)
