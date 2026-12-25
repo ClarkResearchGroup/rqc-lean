@@ -14,7 +14,7 @@ import Results.Strong.Additive.HigherMoments.RandomEdges.Architectures
 ## Main results
 
 * **`randomEdgeAllToAllConstCasc : RandomEdgeAllToAllConstCasc`**: strong error `ε` for
-  `T ≥ C(q) n k log(2k) log(2nk/ε)` gates.
+  `T ≥ 10¹⁴ (1 + log q)² n k log(2k) log(2nk/ε)` gates.
 -/
 
 noncomputable section
@@ -23,11 +23,16 @@ namespace StrongKDesign
 
 open StrongDesign
 
-/-- **Strong `k`-designs from gates on uniformly random pairs**, `O(n k log(2k) log(nk/ε))` gates. -/
+/-- **Strong `k`-designs from gates on uniformly random pairs**, `10¹⁴ (1 + log q)² n k log(2k) log(2nk/ε)` gates. -/
 theorem randomEdgeAllToAllConstCasc : RandomEdgeAllToAllConstCasc := by
-  intro q hq
-  obtain ⟨Cm, hCm, hmid⟩ := middleAllToAll q hq
-  refine ⟨12 * Cm + 2, by positivity, fun k n ε hk hn hε hε1 T hT => ?_⟩
+  intro q k n ε T hq hk hn hε hε1 hT
+  have hlq := log_nonneg_of_two_le hq
+  set Cm : ℝ := 8 * 10 ^ 12 * (1 + Real.log q) ^ 2 with hCmd
+  have hCm : 0 < Cm := by positivity
+  have hCA : 12 * Cm + 2 ≤ 10 ^ 14 * (1 + Real.log q) ^ 2 := by
+    have h : 1 ≤ (1 + Real.log q) ^ 2 := one_le_pow₀ (by linarith)
+    rw [hCmd]
+    linarith only [h]
   have hk' : (2 : ℝ) ≤ k := by exact_mod_cast hk
   have hn' : (2 : ℝ) ≤ n := by exact_mod_cast hn
   set θ : ℝ := min ε (1 / 4) with hθdef
@@ -81,7 +86,7 @@ theorem randomEdgeAllToAllConstCasc : RandomEdgeAllToAllConstCasc := by
   have hP1 : 1 ≤ P := one_le_mul_of_one_le_of_one_le (one_le_mul_of_one_le_of_one_le hnk1 hL1) hΛε1
   set T₀ : ℕ := ⌈6 * Cm * P⌉₊ with hT₀
   have hF : AFwdLe (iidLawW n q (reW (⊤ : SimpleGraph (Fin n))) T₀) k β := by
-    refine hmid k n β hk hn hβ0 (by linarith) T₀ (le_trans ?_ (Nat.le_ceil _))
+    refine middleAllToAll hq hk hn hβ0 (by linarith) (le_trans ?_ (Nat.le_ceil _))
     have h1 := mul_le_mul_of_nonneg_left hΛ6 (show 0 ≤ Cm * n * k * L by
       have : 0 ≤ L := by linarith
       positivity)
@@ -92,12 +97,13 @@ theorem randomEdgeAllToAllConstCasc : RandomEdgeAllToAllConstCasc := by
     have h1 : (T₀ : ℝ) ≤ 6 * Cm * P + 1 := (Nat.ceil_lt_add_one (by positivity)).le
     have h2 : ((2 * (1 * T₀) : ℕ) : ℝ) ≤ T := by
       refine le_trans ?_ hT
-      have e : (12 * Cm + 2) * n * k * L * Λε = 12 * Cm * P + 2 * P := by
+      have h3 := mul_le_mul_of_nonneg_right hCA (show 0 ≤ P by linarith)
+      have e : 10 ^ 14 * (1 + Real.log q) ^ 2 * n * k * L * Λε = 10 ^ 14 * (1 + Real.log q) ^ 2 * P := by
         rw [hP]
         ring
       rw [e]
       push_cast
-      linarith
+      linarith only [h1, h3, hP1]
     exact_mod_cast h2
   have h := randomEdgeStrongOfParallel n q k (reW (⊤ : SimpleGraph (Fin n))) (reW_nonneg _)
     (sum_reW (reE_top_pos hn)) T₀ 1 T β le_rfl hF h2T

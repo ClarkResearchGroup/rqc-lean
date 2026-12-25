@@ -5,9 +5,9 @@ import RqcLean.Analysis.RelaxRec
 /-!
 # Uniformly random pairs: the ordinary sectors at rate `n k log k`
 
-In the sectors `p = 0` or `p' = 0`, `1 ≤ p + p' ≤ k`, for `n ≥ C log(2k)`, after `C n k log(2k) log(2nk/t)` gates on
-uniformly random pairs the relative entropy of the averaged state to its Haar average is at most `t`, for every state
-with any reference. No seed is needed.
+In the sectors `p = 0` or `p' = 0`, `1 ≤ p + p' ≤ k`, for `n ≥ 36 log(2k)`, after `C n k log(2k) log(2nk/t)` gates on
+uniformly random pairs, `C = allToAllOrdC q γ`, the relative entropy of the averaged state to its Haar average is at
+most `t`, for every state with any reference. No seed is needed.
 
 ## Main results
 
@@ -23,14 +23,23 @@ namespace StrongKDesign
 
 open StrongDesign
 
-/-- **Ordinary sectors of uniformly random pairs.** For all `q ≥ 2` and `γ > 0` there is `C > 0` such that for `k ≥ 2`,
-`n ≥ max 2 (C log(2k))`, `0 < t ≤ 1` and `PathGapGe q k γ`: there is `N₀ ≤ C n k log(2k) log(2nk/t)` such that after
-`T ≥ N₀` gates, in every ordinary sector and for every positive definite state, the relative entropy to the Haar average
-is at most `t`. -/
+/-- The coefficient of `n k log(2k) log(2nk/t)` in the number of gates for the ordinary sectors. -/
+def allToAllOrdC (q : ℕ) (γ : ℝ) : ℝ := (1 + 24 * staticC q γ) * (1 + Real.log q) + 1
+
+theorem allToAllOrdC_pos {q : ℕ} (hq : 2 ≤ q) (γ : ℝ) : 0 < allToAllOrdC q γ := by
+  have := staticC_nonneg (by omega : 1 ≤ q) γ
+  have := log_nonneg_of_two_le hq
+  unfold allToAllOrdC
+  positivity
+
+/-- **Ordinary sectors of uniformly random pairs.** For `q ≥ 2`, `γ > 0`, `k ≥ 2`, `n ≥ max 2 (36 log(2k))`,
+`0 < t ≤ 1` and `PathGapGe q k γ` there is `N₀ ≤ allToAllOrdC q γ · n k log(2k) log(2nk/t)` such that after `T ≥ N₀`
+gates, in every ordinary sector and for every positive definite state, the relative entropy to the Haar average is at
+most `t`. -/
 theorem allToAll_Drel_ordinary (q : ℕ) (γ : ℝ) (hq : 2 ≤ q) (hγ : 0 < γ) :
-    ∃ C : ℝ, 0 < C ∧ ∀ (k n : ℕ) (t : ℝ), 2 ≤ k → 2 ≤ n → 0 < t → t ≤ 1 → PathGapGe q k γ →
-      C * Real.log (2 * k) ≤ n →
-      ∃ N₀ : ℕ, (N₀ : ℝ) ≤ C * n * k * Real.log (2 * k) * Real.log (2 * n * k / t) ∧
+    ∀ (k n : ℕ) (t : ℝ), 2 ≤ k → 2 ≤ n → 0 < t → t ≤ 1 → PathGapGe q k γ →
+      36 * Real.log (2 * k) ≤ n →
+      ∃ N₀ : ℕ, (N₀ : ℝ) ≤ allToAllOrdC q γ * n * k * Real.log (2 * k) * Real.log (2 * n * k / t) ∧
         ∀ T, N₀ ≤ T → ∀ p p', (p = 0 ∨ p' = 0) → 1 ≤ p + p' → p + p' ≤ k →
           ∀ (α : Type) [Fintype α] [DecidableEq α]
             (ρ : Matrix (PReg n q p p' × α) (PReg n q p p' × α) ℂ), ρ ∈ Rqc.stateSet (PReg n q p p' × α) →
@@ -41,9 +50,8 @@ theorem allToAll_Drel_ordinary (q : ℕ) (γ : ℝ) (hq : 2 ≤ q) (hγ : 0 < γ
   set c₀ : ℝ := 24 * staticC q γ with hc₀
   have hc₀0 : 0 ≤ c₀ := mul_nonneg (by norm_num) (staticC_nonneg hq1 γ)
   have hlq : 0 < Real.log q := Real.log_pos (by exact_mod_cast (by omega : 1 < q))
-  set D : ℝ := (1 + c₀) * (1 + Real.log q) + 1 with hD
-  have hD0 : 0 < D := by positivity
-  refine ⟨max 36 D, lt_of_lt_of_le hD0 (le_max_right _ _), ?_⟩
+  have hD : allToAllOrdC q γ = (1 + c₀) * (1 + Real.log q) + 1 := rfl
+  set D := allToAllOrdC q γ
   intro k n t hk hn2 ht ht1 hgap hnC
   have hk' : (2 : ℝ) ≤ k := by exact_mod_cast hk
   have hn' : (2 : ℝ) ≤ n := by exact_mod_cast hn2
@@ -64,8 +72,6 @@ theorem allToAll_Drel_ordinary (q : ℕ) (γ : ℝ) (hq : 2 ≤ q) (hγ : 0 < γ
   rw [← hBdef, ← hLdef] at hM
   have hB1 : 1 ≤ B := le_trans (by norm_num) (le_max_left 5 _)
   have hn : 3 * B ≤ n := by
-    have h1 : 36 * L ≤ (n : ℝ) :=
-      (mul_le_mul_of_nonneg_right (le_max_left _ _) (by linarith)).trans hnC
     have h2 : (3 : ℝ) * B ≤ n := by linarith
     exact_mod_cast h2
   set c : ℝ := 2 * (staticC q γ * k * B * n) with hcdef
@@ -103,10 +109,7 @@ theorem allToAll_Drel_ordinary (q : ℕ) (γ : ℝ) (hq : 2 ≤ q) (hγ : 0 < γ
         rw [hD]; ring
       rw [e]
       exact add_le_add h2 h3
-    refine h4.trans ?_
-    have e : max 36 D * (n : ℝ) * k * L * Λ = max 36 D * (n * (k * L) * Λ) := by ring
-    rw [e]
-    exact mul_le_mul_of_nonneg_right (le_max_right _ _) (by linarith)
+    exact h4.trans (le_of_eq (by ring))
   · intro T hT p p' hs hr hpk α _ _ ρ hρ hpd
     set σ : ℕ → Matrix (PReg n q p p' × α) (PReg n q p p' × α) ℂ := fun s =>
       annChanW p p' α (reW (⊤ : SimpleGraph (Fin n))) s ρ with hσ

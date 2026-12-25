@@ -10,16 +10,18 @@ import Designs.Strong.Additive.HigherMoments.Sweeps.FromHarmonic
 /-!
 # The middle theorem for uniformly random pairs
 
-Every sector `p + p' ≤ k` of `T ≥ C n k log(2k) log(2nk/θ)` independent gates on uniformly random pairs has parallel
-error at most `θ`. On a small system, `n ≤ C_b log (2nk/θ)`, Hilbert–Schmidt contraction alone suffices
-(`aFwdLe_smallN`). On a large one the gates are split into a two-copy seed, a block after which every harmonic sector is
-within relative entropy `θ²/4` of Haar (`allToAll_Drel_ordinary`, `allToAll_qsec`), and `O(n log (k/θ))` contracting
-gates (`harmonicReassembly`).
+Every sector `p + p' ≤ k` of `T ≥ 8 · 10¹² (1 + log q)² n k log(2k) log(2nk/θ)` independent gates on uniformly random
+pairs has parallel error at most `θ`. On a small system, `n ≤ C_b log (2nk/θ)`, Hilbert–Schmidt contraction alone
+suffices (`aFwdLe_smallN`). On a large one the gates are split into a two-copy seed, a block after which every harmonic
+sector is within relative entropy `θ²/4` of Haar (`allToAll_Drel_ordinary`, `allToAll_qsec`), and `O(n log (k/θ))`
+contracting gates (`harmonicReassembly`).
+
 ## Main results
 
 * `parErrLe_iidLawW_of_harm`: harmonic sectors and a contraction give the parallel error, for any edge weights;
 * `aFwdLe_allToAll_small`, `allToAll_seed`, `aFwdLe_allToAll_large`: small systems, the seed, the blocks of a large
   system;
+* `allToAll_const_le`: the constants of the steps, at the path gap `γ = 1/5`, add up to at most `8 · 10¹² (1 + log q)²`;
 * **`middleAllToAll`**.
 -/
 
@@ -338,25 +340,57 @@ theorem aFwdLe_allToAll_large {k a N T₂ : ℕ} {γ θ : ℝ} (hq : 2 ≤ q) (h
       refine Drel_annChanW_le_of_mixId hw0 hw1 _ hδ₀ hρ fun δ hδ0 hδ1 hδ => ?_
       exact allToAll_qsec hq hk hγ hgap hxy ht hB3 hLn hseed hρ hharm hδ0 hδ1 hδ hN
 
-/-- **The middle theorem for uniformly random pairs, `n k log(2k) log(2nk/θ)` gates.** -/
-theorem middleAllToAll (q : ℕ) (hq : 2 ≤ q) : ∃ C : ℝ, 0 < C ∧ ∀ (k n : ℕ) (θ : ℝ), 2 ≤ k → 2 ≤ n → 0 < θ →
-    θ ≤ 1 / 2 → ∀ T : ℕ, C * n * k * Real.log (2 * k) * Real.log (2 * n * k / θ) ≤ T →
-      AFwdLe (iidLawW n q (reW (⊤ : SimpleGraph (Fin n))) T) k θ := by
-  obtain ⟨γ, hγ, hgap⟩ := exists_pathGapGe hq
+/-- **The constants of the steps at `γ = 1/5`**: small systems, ordinary sectors, mixed sectors (`mqCN`), seed,
+contracting gates and rounding. The bound used for the mixed sectors is `6.15 · 10¹² (1 + log q)²`; all other terms
+together are less than `10⁹ (1 + log q)²`. -/
+theorem allToAll_const_le (hq : 2 ≤ q) :
+    (16 * Real.log q + 8) / (1 / 5) ^ 2 * (36 + 3 * mqCL q (1 / 5) + 1) +
+        (2 * allToAllOrdC q (1 / 5) + 3 * mqCN q (1 / 5) + 34 * (1 + 6 * mqCL q (1 / 5) * Real.log q) +
+          4 / (1 / 5) ^ 2 + 2) ≤
+      8 * 10 ^ 12 * (1 + Real.log q) ^ 2 := by
+  have hx := log_nonneg_of_two_le hq
+  have hL0 := mqCL_pos hq (1 / 5)
+  obtain ⟨hL, hN⟩ := mqC_fifth hq
+  have hS := staticC_fifth hq
+  unfold allToAllOrdC
+  set x := Real.log q
+  have hsq : 1 + x ≤ (1 + x) ^ 2 := le_self_pow₀ (by linarith) two_ne_zero
+  have h1 : (16 * x + 8) / (1 / 5) ^ 2 * (36 + 3 * mqCL q (1 / 5) + 1) ≤ 400 * (1 + x) * (6037 * (1 + x)) := by
+    refine mul_le_mul ?_ (by linarith) (by linarith) (by positivity)
+    rw [div_le_iff₀ (by norm_num)]
+    linarith
+  have h2 := mul_le_mul_of_nonneg_right hS (show 0 ≤ 1 + x by linarith)
+  have h3 : mqCL q (1 / 5) * x ≤ 2000 * (1 + x) * (1 + x) := mul_le_mul hL (by linarith) hx (by positivity)
+  have e : (4 : ℝ) / (1 / 5) ^ 2 = 100 := by norm_num
+  rw [e]
+  linarith only [h1, h2, h3, hN, hsq, hx]
+
+/-- **The middle theorem for uniformly random pairs, `8 · 10¹² (1 + log q)² n k log(2k) log(2nk/θ)` gates.** -/
+theorem middleAllToAll {k T : ℕ} {θ : ℝ} (hq : 2 ≤ q) (hk : 2 ≤ k) (hn : 2 ≤ n) (hθ : 0 < θ) (hθ2 : θ ≤ 1 / 2)
+    (hT : 8 * 10 ^ 12 * (1 + Real.log q) ^ 2 * n * k * Real.log (2 * k) * Real.log (2 * n * k / θ) ≤ T) :
+    AFwdLe (iidLawW n q (reW (⊤ : SimpleGraph (Fin n))) T) k θ := by
+  have hgap : PathGapGe q k (1 / 5) := (pathGapGe_value hq k).mono (one_fifth_le_pathGapGe_value hq)
+  have hCle := allToAll_const_le hq
+  have hγ : (0 : ℝ) < 1 / 5 := by norm_num
+  generalize (1 / 5 : ℝ) = γ at hgap hCle hγ
   have hlq : 0 ≤ Real.log q := log_nonneg_of_two_le hq
-  obtain ⟨C₁, hC₁, H₁⟩ := allToAll_Drel_ordinary q γ hq hγ
-  obtain ⟨C₂, hC₂, H₂⟩ := mq_bounds q γ hq
-  set Cb : ℝ := C₁ + 3 * C₂ with hCb
+  have H₁ := allToAll_Drel_ordinary q γ hq hγ
+  have H₂ := fun (t : ℝ) (ht : 0 < t) (ht1 : t ≤ 1) => mq_bounds γ hq hk (by omega : 1 ≤ n) ht ht1
+  have hC₁ := allToAllOrdC_pos hq γ
+  have hC₂ := mqCL_pos hq γ
+  have hC₂' := mqCN_pos hq γ
+  set C₁ := allToAllOrdC q γ
+  set C₂ := mqCL q γ
+  set C₂' := mqCN q γ
+  set Cb : ℝ := 36 + 3 * C₂ with hCb
   set Cs : ℝ := (16 * Real.log q + 8) / γ ^ 2 with hCs
   set Ca : ℝ := 34 * (1 + 6 * C₂ * Real.log q) with hCa
   have hCb0 : 0 < Cb := by positivity
   have hCs0 : 0 ≤ Cs := by positivity
   have hCa0 : 0 ≤ Ca := by positivity
-  set C : ℝ := Cs * (Cb + 1) + (2 * C₁ + 3 * C₂ + Ca + 4 / γ ^ 2 + 2) with hC
+  set C : ℝ := Cs * (Cb + 1) + (2 * C₁ + 3 * C₂' + Ca + 4 / γ ^ 2 + 2) with hC
   have hγ2 : 0 ≤ 4 / γ ^ 2 := by positivity
   have hsC0 : 0 ≤ Cs * (Cb + 1) := by positivity
-  refine ⟨C, by positivity, fun k n θ hk hn hθ hθ2 T hT => ?_⟩
-  replace hgap := hgap k
   obtain ⟨hΛ1, hL1, hLΛ, hΛt⟩ := mw_logs hk hn hθ hθ2
   have hk' : (2 : ℝ) ≤ k := by exact_mod_cast hk
   have hn' : (2 : ℝ) ≤ n := by exact_mod_cast hn
@@ -369,7 +403,7 @@ theorem middleAllToAll (q : ℕ) (hq : 2 ≤ q) : ∃ C : ℝ, 0 < C ∧ ∀ (k 
   have hkL : (1 : ℝ) ≤ k * L := one_le_mul_of_one_le_of_one_le (by linarith) hL1
   have hnΛP : n * Λ ≤ P := mul_le_mul_of_nonneg_left (le_mul_of_one_le_left hΛ0 hkL) (by linarith)
   have hP1 : 1 ≤ P := le_trans (one_le_mul_of_one_le_of_one_le (by linarith) hΛ1) hnΛP
-  have hTP : C * P ≤ T := le_trans (le_of_eq (by rw [hP]; ring)) hT
+  have hTP : C * P ≤ T := (mul_le_mul_of_nonneg_right hCle hP0).trans (le_trans (le_of_eq (by rw [hP]; ring)) hT)
   rcases le_or_gt (n : ℝ) (Cb * Λ) with hsmall | hlarge
   · -- small systems
     refine aFwdLe_allToAll_small hq hk hn hγ hgap hθ hθ2 hCb0.le hsmall (le_trans ?_ hTP)
@@ -383,13 +417,10 @@ theorem middleAllToAll (q : ℕ) (hq : 2 ≤ q) : ∃ C : ℝ, 0 < C ∧ ∀ (k 
     have htn1 : t / n ≤ 1 := (div_le_self ht.le (by linarith)).trans ht1
     obtain ⟨hlog2n, hΛtn, hlogkθ⟩ := allToAll_logs hk hn hθ hθ2
     rw [← hΛ, ← htdef] at hΛtn
-    obtain ⟨hB, hLc, hNq⟩ := H₂ k n (t / n) hk (by omega) htn htn1
-    have hC1Λ : 0 ≤ C₁ * Λ := mul_nonneg hC₁.le hΛ0
+    obtain ⟨hB, hLc, hNq⟩ := H₂ (t / n) htn htn1
     have hC2Λ : 0 ≤ C₂ * Λ := mul_nonneg hC₂.le hΛ0
-    have hbig : (C₁ + 3 * C₂) * Λ ≤ n := hlarge.le
-    have hn1 : C₁ * L ≤ n := by
-      have h1 := mul_le_mul_of_nonneg_left hLΛ hC₁.le
-      linarith
+    have hbig : (36 + 3 * C₂) * Λ ≤ n := hlarge.le
+    have hn1 : 36 * L ≤ n := by linarith
     have hB3 : 3 * mqB q k γ ≤ n := by
       have h1 := mul_le_mul_of_nonneg_left hLΛ hC₂.le
       have h2 : (3 : ℝ) * mqB q k γ ≤ n := by linarith
@@ -408,7 +439,7 @@ theorem middleAllToAll (q : ℕ) (hq : 2 ≤ q) : ∃ C : ℝ, 0 < C ∧ ∀ (k 
       linarith
     -- the numbers of gates
     set N₁ := max N₀ (n * mqN n q k γ (t / n)) with hN₁
-    have hN1R : (N₁ : ℝ) ≤ (2 * C₁ + 3 * C₂) * P := by
+    have hN1R : (N₁ : ℝ) ≤ (2 * C₁ + 3 * C₂') * P := by
       have h1 : (N₁ : ℝ) ≤ N₀ + n * mqN n q k γ (t / n) := by
         have : N₁ ≤ N₀ + n * mqN n q k γ (t / n) := by omega
         exact_mod_cast this
@@ -417,8 +448,8 @@ theorem middleAllToAll (q : ℕ) (hq : 2 ≤ q) : ∃ C : ℝ, 0 < C ∧ ∀ (k 
         refine hN₀.trans (h3.trans (le_of_eq ?_))
         rw [hP]
         ring
-      have h4 : (n : ℝ) * mqN n q k γ (t / n) ≤ 3 * C₂ * P := by
-        have h5 := mul_le_mul_of_nonneg_left hΛtn (show 0 ≤ C₂ * k * L by positivity)
+      have h4 : (n : ℝ) * mqN n q k γ (t / n) ≤ 3 * C₂' * P := by
+        have h5 := mul_le_mul_of_nonneg_left hΛtn (show 0 ≤ C₂' * k * L by positivity)
         have h6 := mul_le_mul_of_nonneg_left (hNq.trans h5) hn0.le
         refine h6.trans (le_of_eq ?_)
         rw [hP]
@@ -432,7 +463,7 @@ theorem middleAllToAll (q : ℕ) (hq : 2 ≤ q) : ∃ C : ℝ, 0 < C ∧ ∀ (k 
     have hCP : (a : ℝ) + N₁ + 4 / γ ^ 2 * P ≤ T := by
       refine le_trans ?_ hTP
       have h1 : 0 ≤ Cs * (Cb + 1) * P := mul_nonneg hsC0 hP0
-      have e : C * P = Cs * (Cb + 1) * P + (2 * C₁ + 3 * C₂) * P + Ca * P + 4 / γ ^ 2 * P + 2 * P := by
+      have e : C * P = Cs * (Cb + 1) * P + (2 * C₁ + 3 * C₂') * P + Ca * P + 4 / γ ^ 2 * P + 2 * P := by
         rw [hC]
         ring
       rw [e]
