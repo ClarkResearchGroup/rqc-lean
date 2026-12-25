@@ -264,6 +264,7 @@ example : StrongKDesign.AllToAllKDesignGap := StrongKDesign.allToAllKDesignGap
 #print axioms StrongDesign.completeK1Tau
 #print axioms StrongDesign.strongDesignRandomEdgeDeg
 #print axioms StrongDesign.strongDesignRandomEdgeDegMeas
+#print axioms StrongDesign.annAdvantage_same_le
 #print axioms StrongKDesign.pathRowK
 #print axioms StrongKDesign.pathStairK
 #print axioms StrongKDesign.pathBrickK

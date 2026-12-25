@@ -752,7 +752,6 @@ carry a `#print axioms` line in its own file. Every report should read
 #print axioms StrongDesign.sameTypeWindows
 #print axioms StrongDesign.strongDesignUniversal
 #print axioms StrongDesign.strongDesignBoundedDegree
-#print axioms StrongDesign.annAdvantage_same_le
 #print axioms StrongDesign.theoremUVolTau
 #print axioms StrongDesign.strongDesignRandomEdgeVol
 #print axioms StrongDesign.annAdvantage_le_of_hit

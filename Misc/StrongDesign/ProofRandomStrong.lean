@@ -1,4 +1,5 @@
 import StrongDesign.RandomEdge.ProofStrong
+import Misc.StrongDesign.RandomEdge.ProofStrong
 import Misc.StrongDesign.RandomStrongStatement
 import Misc.StrongDesign.RandomEdge.Proof
 

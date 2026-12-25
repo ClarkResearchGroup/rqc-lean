@@ -250,6 +250,7 @@ import Misc.StrongDesign.RandomEdge.HitStatement
 import Misc.StrongDesign.RandomEdge.Proof
 import Misc.StrongDesign.RandomEdge.ProofStrong
 import Misc.StrongDesign.RandomEdge.Restart
+import Misc.StrongDesign.RandomEdge.Same
 import Misc.StrongDesign.RandomEdge.Statement
 import Misc.StrongDesign.RandomEdge.StrongStatement
 import Misc.StrongDesign.RandomEdge.TheoremU

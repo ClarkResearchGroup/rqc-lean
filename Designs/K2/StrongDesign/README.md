@@ -67,7 +67,7 @@ in `Core/RelativeConverse.lean` and the bounds on the crossing rate in `Core/Cro
 | `TheoremWCharge`, `TheoremW` | expected gain along a gate list, charging of a matching, Theorem W |
 | `RandomEdge/Annealed`, `RandomEdge/AnnealedLyap` | the i.i.d. ensemble as an average over schedules, Lyapunov lemma for the annealed voter |
 | `RandomEdge/TheoremU`, `RandomEdge/LemmaBb` | the Lyapunov function for i.i.d. edges, Lemma B(b) |
-| `RandomEdge/Same`, `RandomEdge/ProofStrong` | same-type bound for i.i.d. edges through `BlockEquilibration`'s Theorem R, and its threshold for a cut constant (used in `Misc/`); `wmin_le_cutW` |
+| `RandomEdge/Same`, `RandomEdge/ProofStrong` | the output state as a linear function of the Choi matrix, the complementary outcome; `wmin_le_cutW`. The same-type bound for i.i.d. edges through `BlockEquilibration`'s Theorem R is in `Misc/StrongDesign/RandomEdge/` |
 | `RandomEdge/ProofVol` | the two theorems of `RandomEdge/VolStatement.lean`, through the two criteria: the Lyapunov function bounds the expected number of inactive sites (mixed types), and `w_min` bounds every cut (same directions) |
 | `RandomEdge/Restart`, `RandomEdge/Hit` | monotonicity and powers of the annealed voter; the number of inactive sites. The 2-design theorems from a fill time or a hitting time are in `Misc/StrongDesign/RandomEdge/` |
 | `PropR`, `CompleteK1` (in `Misc/StrongDesign/`) | Propositions R1, R4; the complete-graph bound K1 |

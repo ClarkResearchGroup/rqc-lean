@@ -1167,3 +1167,13 @@ use on the main line any more and is in `Misc/`. `sErrLe_mono` (from `Recursion`
 | `Designs/Lift/StrongKDesign/RandomEdge/MatchedLog/Statement` | `Misc/StrongKDesign/RandomEdge/MatchedLog/Statement` | `RandomEdgeMatchedLogConst` |
 | `Designs/Lift/StrongKDesign/RandomEdge/MatchedLog/TwoSites` | `Misc/StrongKDesign/RandomEdge/MatchedLog/TwoSites` | `aFwdLe_two` |
 | `Designs/Lift/StrongKDesign/Recursion` | `Misc/StrongKDesign/Recursion` | whole file |
+
+## Same-type bound for random edges through Theorem R (24 Dec 2026)
+
+The main line bounds queries of the same type through the connectivity criterion, so the route through the averaged kernel of
+`BlockEquilibration` is only used in `Misc/`.
+
+| from | to | declarations |
+|---|---|---|
+| `Designs/K2/StrongDesign/RandomEdge/Same` | `Misc/StrongDesign/RandomEdge/Same` | `sum_accept_le_of_posSemidef`, `mp_sub_sum`, `choi_posSemidef_of_kernel`, `toGateEquiv`, `gateW`, `avgKernel_gateW`, `cutWeight_gateW`, `sum_schedWeight_schedKernel`, `gateKernel_nonneg`, `schedKernel_nonneg`, `isConflict_singleton`, `sum_offSite`, `sum_untouched_le`, `annAdvantage_same_le` |
+| `Designs/K2/StrongDesign/RandomEdge/ProofStrong` | `Misc/StrongDesign/RandomEdge/ProofStrong` | `isCutBound_gateW_of_le`, `theoremR_threshold_le_cut`, `sum_offSite_pow_le_cut` |
