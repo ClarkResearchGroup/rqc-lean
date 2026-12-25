@@ -20,7 +20,7 @@ the `2E` ordered adjacent pairs), all choices independent: the law `iidLawW n q 
 * `reT2 n q E h η = ⌈34 (E/h) log (2n/η)⌉`: gates of a strong 2-design at accuracy `η`. It does not depend on `q`.
 
 The constants of the older theorem with explicit constants for expanders are in
-`Misc/StrongKDesign/RandomEdge/ExpanderStatement.lean`.
+`Misc/Designs/StrongKDesign/RandomEdge/ExpanderStatement.lean`.
 -/
 
 noncomputable section

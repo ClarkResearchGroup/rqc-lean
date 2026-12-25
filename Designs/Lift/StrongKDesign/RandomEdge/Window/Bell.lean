@@ -5,7 +5,7 @@ import StrongKDesign.Witness.PairWeight
 # Two facts on weights and convex combinations
 
 The theorem on two cliques joined by few edges, for which these tools were written, is in
-`Misc/StrongKDesign/RandomEdge/Window/`.
+`Misc/Designs/StrongKDesign/RandomEdge/Window/`.
 
 ## Main results
 

@@ -1,6 +1,6 @@
 import StrongKDesign.BlockMiddle.HsSweepDefs
 import RqcLean.Matrix.Basic
-import RqcLean.Channel.TesterPerturb
+import RqcLean.Matrix.Factorization
 
 /-!
 # From a Hilbert–Schmidt bound to a total-variation bound

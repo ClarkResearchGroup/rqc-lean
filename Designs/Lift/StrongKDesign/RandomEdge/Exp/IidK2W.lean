@@ -10,7 +10,7 @@ law `iidLawW n q w T`. `StrongDesign` bounds the measurable error of this ensemb
 error notions of `StrongKDesign/Defs.lean` at `k = 2`: the four `Bridge2` arguments only rewrite the outcome probabilities,
 so they hold for any ensemble `μ` (`k2w_wordErrLe_two`, `k2w_sErrLe_two`, `k2w_parErrLe11`, with the measurable error of
 `μ` as `K2wMeasErrLe`). The version with a sparsest-cut constant (`k2_iidLawW`) is in
-`Misc/StrongKDesign/RandomEdge/Exp/IidK2W.lean`.
+`Misc/Designs/StrongKDesign/RandomEdge/Exp/IidK2W.lean`.
 
 ## Main results
 

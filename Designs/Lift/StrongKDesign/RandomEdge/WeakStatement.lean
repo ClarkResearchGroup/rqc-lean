@@ -7,7 +7,7 @@ import StrongKDesign.WeakStatement
 This file imports only Mathlib (through `StrongKDesign/RandomEdge/AllToAllStatement.lean`,
 `StrongKDesign/WeakStatement.lean` and the Statement files they import) and is part of the audit surface. It has
 definitions only. The additive weak-design statements with explicit constants (`WeakRandomEdgeCutGap`,
-`WeakRandomEdgeTreeGap`) are in `Misc/StrongKDesign/WeakRandomEdgeStatement.lean`.
+`WeakRandomEdgeTreeGap`) are in `Misc/Designs/StrongKDesign/WeakRandomEdgeStatement.lean`.
 
 ## Main definitions
 

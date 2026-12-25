@@ -19,7 +19,7 @@ every edge of `G` is a gate, in either orientation.
 * `isWindow_gEdges`: the edges of a connected graph, listed once each, form a window.
 
 The wall-cost expansion of a graph window of an expander (`graphWin_expanderSweep`) is in
-`Misc/StrongKDesign/Graph/Cells/GraphWindow.lean`.
+`Misc/Designs/StrongKDesign/Graph/Cells/GraphWindow.lean`.
 -/
 
 noncomputable section

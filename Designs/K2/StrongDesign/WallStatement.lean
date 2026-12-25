@@ -8,7 +8,7 @@ This file imports only Mathlib (through the other Statement files of `StrongDesi
 
 The wall cost of a block at a set `A` is the least number of conflicts along any path of the voter model through the
 block started at `A`, in either orientation of the block (`wallCost`). The older depth bounds in terms of the wall
-profile of an architecture are in `Misc/Sharpenings/WallStatement.lean`.
+profile of an architecture are in `Misc/Designs/Sharpenings/WallStatement.lean`.
 
 ## Main definitions
 

@@ -46,7 +46,7 @@ theorem nonempty_of_connOn {V : Type*} {Γ : Finset (Sym2 V)} {U : Finset V} (h 
   obtain ⟨z, hz, _⟩ := (h.2.1 x).1 hx
   exact ⟨z, hz⟩
 
-/-- The first term of `qsec_decay_of_family` (`Misc/StrongKDesign/Tools/BellDefect/SingleDecay.lean`), before the
+/-- The first term of `qsec_decay_of_family` (`Misc/Designs/StrongKDesign/Tools/BellDefect/SingleDecay.lean`), before the
 division by `(1 + μ/E)^T`. -/
 theorem rs_first_le {C0 aS E x0 c7 c7k qf W b bk D nn kk lq : ℝ} (hC0 : 0 ≤ C0) (haS : 0 ≤ aS) (hE0 : 0 ≤ E)
     (hEn : E ≤ nn ^ 2) (hn1 : 1 ≤ nn) (hk0 : 0 ≤ kk) (hl0 : 0 ≤ lq) (hx : x0 ≤ 2 * nn * kk * lq)

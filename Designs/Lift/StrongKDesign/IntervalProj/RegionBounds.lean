@@ -4,6 +4,7 @@ import StrongKDesign.BlockMiddle.LocalTvBound
 import StrongKDesign.Brickwork.Middle.Cor45
 import StrongKDesign.IntervalProj.Operator
 import StrongKDesign.Middle.PathBlockReg
+import RqcLean.Matrix.Factorization
 
 /-!
 # Comparison of twirls of arbitrary regions

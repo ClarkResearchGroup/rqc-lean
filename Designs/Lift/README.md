@@ -29,7 +29,7 @@ Notation: a strong `k`-design error bounds every adaptive experiment with at mos
    the two halves have the same law (`RandomEdge/CascadeProof`).
 
 An older layout, a recursion over the number of queries with `k − 1` strong 2-design blocks and `k − 2` middle parts, is in
-`Misc/StrongKDesign/` (`Recursion`, `Sandwich/`, `RandomEdge/Exp/IntervalW`).
+`Misc/Designs/StrongKDesign/` (`Recursion`, `Sandwich/`, `RandomEdge/Exp/IntervalW`).
 
 The path gap (`Middle/PathGap`) enters only in step 2. It is positive for all `q ≥ 2`, `k ≥ 1` (`Middle/PathGapPos`) and
 equals `(q − 1)²/(q² + 1)` for `q ≥ 2`, `k ≥ 2` (`Middle/PathGapValue`), so it does not depend on `k`. The theorems with cost `k log(2k)` use this value. The theorems with explicit constants write them in terms of `pathGap q k`, with no hypothesis on it.
@@ -106,7 +106,7 @@ The merging inequality and the iteration are due to Li (arXiv:2612.28380), who t
 
 `WeakLower/` (depth of order `log n` is necessary for weak designs), `LargeQ*` (Choi matrices of `t`-fold twirls and the
 step from a bound on them to adaptive experiments; the theorems for large local dimension, conditional on
-`LargeQSandwich`, are in `Misc/StrongKDesign/LargeQ*`), `Rows/` (definitions for blocks with a given expansion).
+`LargeQSandwich`, are in `Misc/Designs/StrongKDesign/LargeQ*`), `Rows/` (definitions for blocks with a given expansion).
 
 ## Cost `k log(2k)`: sweeps, designed schedules, random matchings
 

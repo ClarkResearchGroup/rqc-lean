@@ -15,7 +15,7 @@ The unitary-design work in `Designs/` has three parts on the main line: `K2/` (t
 | `Designs/Architectures/` | `Architectures` (srcDir `Designs`, root `Designs/Architectures.lean`), one subfolder per architecture: `AllToAll/` (a lemma on 2-designs from fixed good schedules), `Brickwork/` (2-designs, and strong relative-error `k`-designs on the open chain), `Expander/` (cutting a bounded-degree graph into tiles, used by the designed schedules), `Grid/`, `Hypercube/`, `Matchings/`, `RandomEdges/` (also all-to-all, star and expander gate counts), `Sweeps/` (sweeps of any connected graph: 2-design counts, strong `k`-designs from one repeated sweep and their rows for graph families, brickwork and expanders among them, designed schedules, the slow tree), `Tree/` (only the definition of the complete `d`-ary tree and basic facts); `TwoDesignStatement.lean` lists the explicit 2-design bounds, one per architecture |
 | `Designs/Trees/` | `Trees` (srcDir `Designs`, root `Designs/Trees.lean`): random edges of the complete `d`-ary tree |
 | `HigherMoment/` | `BrickworkGap`, `BrauerLevels`, `PathGap` |
-| `Misc/` | `Misc` (results that are proved but not on the main line, including the former libraries `PcgLean` and `NewEigenvalues`; module names `Misc.<original module>`). Guide: `Misc/README.md` |
+| `Misc/` | `Misc` (results that are proved but not on the main line, including the former libraries `PcgLean` and `NewEigenvalues`; module names `Misc.<original module>`, for the design results `Misc.Designs.<original module>`). Guide: `Misc/README.md` |
 
 Inside `K2/` and `Lift/`, `RandomEdge/` holds what is about random edges, `Brickwork/` what is about brickwork and `Graph/` what is
 about sweeps of a given graph; the rest is general. Some definitions and constants of specific architectures stay in `K2/` or `Lift/`
@@ -42,7 +42,7 @@ Projects with their own README describe their layout there.
 | `Architectures` | `Designs/Architectures/<Arch>/` | Corollaries of the `k = 2` results and of the lift for specific architectures. Namespaces are those of the original modules (`StrongKDesign`, `StrongDesign`). Only `Trees`, the audit files and `Misc` import it | `RqcLean`, `StrongDesign`, `StrongKDesign` |
 | `Trees` | `Designs/Trees/` | Strong 2-designs from random edges of the complete `d`-ary tree: upper bounds for large and for moderate `d`, a lower bound for `d ≥ 8 q⁴`. Namespace `StrongDesign`. Not on the main line: only the audit files and `Misc` import it. Guide: `Designs/Trees/README.md` | `RqcLean`, `StrongDesign`, `Architectures` (only `Tree/Graph*`) |
 | `LowerBounds` | `Designs/LowerBounds/` | Lower bounds on the number of gates or layers of a design that no upper-bound proof uses. Namespace `StrongKDesign`. Only the audit files and `Misc` import it. The guide also lists the lower bounds that stay elsewhere: `Designs/LowerBounds/README.md` | `RqcLean`, `StrongDesign`, `StrongKDesign`; may import `Architectures` |
-| `Misc` | `Misc/` | Results that are proved and still compile but are not on the main line: superseded by an asymptotically better result elsewhere, side projects (the perfect-matching ensemble `PcgLean`, `NewEigenvalues`), unfinished parts. Not a default target. Guide: `Misc/README.md` | `RqcLean` and the main-line libraries; nothing imports it |
+| `Misc` | `Misc/` | Results that are proved and still compile but are not on the main line: superseded by an asymptotically better result elsewhere, side projects (the perfect-matching ensemble `PcgLean`, `NewEigenvalues`), general theory that the main line does not use (`AdaptiveTests`), unfinished parts. Not a default target. Guide: `Misc/README.md` | `RqcLean` and the main-line libraries; nothing imports it |
 
 ## How they relate
 
@@ -70,8 +70,10 @@ Projects with their own README describe their layout there.
 - **Lower bounds.** A lower bound on a design goes in `Designs/LowerBounds/`, one folder per theorem (`Statement.lean` and
   proofs). Only the audit files and `Misc` import that library. A lower bound that an upper-bound proof uses stays in the library
   of that proof (for example `StrongKDesign/RandomEdge/Matched/CutLower.lean`), and tree bounds stay in `Designs/Trees/`.
-- **`Misc/`** holds results that are proved but not on the main line: superseded ones, side projects, unfinished parts. Module names
-  are `Misc.<original module>`, namespaces unchanged. Files there may import the main line; nothing outside `Misc/` imports `Misc`,
+- **`Misc/`** holds results that are proved but not on the main line: superseded ones, side projects, unfinished parts. It is divided
+  by topic: everything about unitary designs is in `Misc/Designs/<Library>/`, the general theory of adaptive tests in
+  `Misc/AdaptiveTests/`, and the other libraries keep one folder each. Module names are `Misc.Designs.<original module>` for the
+  design results and `Misc.<original module>` otherwise, namespaces unchanged. `Misc/AdaptiveTests/` imports only `RqcLean`. Files there may import the main line; nothing outside `Misc/` imports `Misc`,
   except `MiscAudit.lean`. A result with better constants but worse asymptotics than another result goes to `Misc/`. Never delete
   one instead.
 - **Where new lemmas go.** A lemma that does not mention a project's own objects (the walk `W_t`, a Kraus family of `Noisy`, the PCG
@@ -87,6 +89,7 @@ grep -rn --include="*.lean" "^import Architectures" Designs/K2 Designs/Lift
 grep -rn --include="*.lean" "^import LowerBounds" RqcLean Monitored HigherMoment Designs | grep -v "^Designs/LowerBounds"
 grep -rn --include="*.lean" "^import StrongKDesign" Designs/K2
 grep -rn --include="*.lean" "^import Misc" RqcLean Monitored Designs HigherMoment
+grep -rnE --include="*.lean" "^import (Misc.Designs|StrongDesign|StrongKDesign|Architectures|BlockEquilibration)" Misc/AdaptiveTests
 grep -rn '^import ExactEntropy' Monitored/Noisy Monitored/Noisy.lean | grep -v '^Monitored/Noisy/Statement.lean'
 ```
 

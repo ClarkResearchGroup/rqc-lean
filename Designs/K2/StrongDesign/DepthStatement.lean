@@ -19,7 +19,7 @@ endpoint in the current set, makes both endpoints join w.p. `p = q²/(q²+1)` an
   at `A` (the boundary matching number of note §4); `sigmaF` is `Σ_f`.
 
 The depth bounds that used to be stated here (`Theorem3a`, `Theorem3b`, `Theorem3b'`, their corollaries, and `Theorem4`)
-are superseded and are stated in `Misc/StrongDesign/DepthStatement.lean`.
+are superseded and are stated in `Misc/Designs/StrongDesign/DepthStatement.lean`.
 -/
 
 open Real

@@ -365,7 +365,7 @@ example : StrongKDesign.RandomEdgeExpanderKGapAll := StrongKDesign.randomEdgeExp
 #print axioms StrongKDesign.weakRandomEdgeCutGap
 #print axioms StrongKDesign.expanderKSweepGap
 
--- Misc/Sharpenings: better constants than the main line
+-- Misc/Designs/Sharpenings: better constants than the main line
 #print axioms StrongDesign.influenceBlocksSharp
 #print axioms StrongDesign.strongDesignTreeSharp
 #print axioms StrongDesign.Local.annAdvantage_le_of_poisson_hit
@@ -416,7 +416,7 @@ example : StrongKDesign.RandomEdgeExpanderKGapAll := StrongKDesign.randomEdgeExp
 #print axioms StrongKDesign.windowTwoPart
 #print axioms StrongKDesign.completeKDesignLogGap
 
--- Fixed matchings swept in order, spectral-gap form (Misc/Architectures/Sweeps)
+-- Fixed matchings swept in order, spectral-gap form (Misc/Designs/Architectures/Sweeps)
 #print axioms StrongKDesign.profileVoter
 #print axioms StrongKDesign.matchingProfileK2
 #print axioms StrongKDesign.matchingProfileSweepK
@@ -691,3 +691,45 @@ example : StrongKDesign.RandomEdgeExpanderKGapAll := StrongKDesign.randomEdgeExp
 -- depth lower bound for strong relative error with a better constant than `mixedRandomBound`, for circuits in layers
 #print axioms StrongKDesign.strongRelDepthLower
 #print axioms StrongKDesign.strongRelDepthHalf
+
+-- general theory of adaptive tests (`Misc/AdaptiveTests/`)
+-- AdaptiveTests/Strategy.lean, AdaptiveTests/Link.lean (quantum strategies, link operators; Eisert notes section 3)
+#print axioms Rqc.trace_mul_eq_one
+#print axioms Rqc.IsTester.re_trace_mul_mem
+#print axioms Rqc.isStrategy_linkOp
+#print axioms Rqc.reindex_wireSwap_linkOp
+#print axioms Rqc.vecProj_mul_mul
+-- AdaptiveTests/TesterPerturb.lean, EffectFactor.lean, PositiveLink.lean, CoStrategyConj.lean (Eisert Lemmas 3.2-3.4, core parts)
+#print axioms Rqc.exists_uniform_perturb
+#print axioms Rqc.exists_uniform_perturb_of_le
+#print axioms Rqc.exists_sqrt_factor_effect
+#print axioms Rqc.posSemidef_linkMapL
+#print axioms Rqc.trace_linkMapL_kronecker_mul_lastJoin
+#print axioms Rqc.IsCoStrategy.conj_localOp
+-- AdaptiveTests/StrategyDuality.lean (Gutoski-Watrous dualities; Eisert Lemma 3.1, positive envelopes)
+#print axioms Rqc.exists_posEnvelope
+#print axioms Rqc.exists_strategy_of_tester_le
+#print axioms Rqc.exists_strategy_smul_sub_add_posSemidef
+#print axioms Rqc.re_trace_mul_le_of_smul_sub_add_posSemidef
+#print axioms Rqc.exists_coStrategy_smul_sub_posSemidef
+#print axioms Rqc.exists_strategy_smul_sub_posSemidef
+#print axioms Rqc.exists_posSemidef_pair_of_forall
+#print axioms Rqc.exists_smul_sub_posSemidef_of_dual
+#print axioms Rqc.isCompact_setOf_isStrategy
+#print axioms Rqc.isCompact_setOf_isCoStrategy
+#print axioms Rqc.convex_setOf_isStrategy
+#print axioms Rqc.convex_setOf_isCoStrategy
+-- AdaptiveTests/TesterRealize.lean (every tester is realized by a sequential experiment)
+#print axioms Rqc.exists_effect_factor
+#print axioms Rqc.exists_seqOutput_eq_of_isCoStrategy
+#print axioms Rqc.IsTester.exists_seqRealization
+-- AdaptiveTests/TesterRepresent.lean (every sequential experiment is represented by a tester)
+#print axioms Rqc.trace_mul_seqOutput
+#print axioms Rqc.posSemidef_combTester
+#print axioms Rqc.isCoStrategy_combTester_one
+#print axioms Rqc.isTester_combTester
+#print axioms Rqc.exists_isTester_trace_mul_seqOutput
+-- AdaptiveTests/LinkAvg.lean (links of unitary channels, linear maps and entrywise integrals)
+#print axioms Rqc.linkMapL_vecProj
+#print axioms Rqc.linearMap_mint
+#print axioms Rqc.mint_mul_right_eq_self

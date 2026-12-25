@@ -5,7 +5,7 @@ import StrongDesign.DepthStatement
 
 Note: `StrongDesign/note/unified.md` (2026-11-22), Sections 1, 2 and 4. This file imports only Mathlib (through
 `StrongDesign.DepthStatement`) and is an audit surface. The i.i.d.-edge results of the same note are in
-`StrongDesign/RandomEdge/Statement.lean` (Lemma B(b)) and `Misc/StrongDesign/RandomEdge/Statement.lean` (Theorem U,
+`StrongDesign/RandomEdge/Statement.lean` (Lemma B(b)) and `Misc/Designs/StrongDesign/RandomEdge/Statement.lean` (Theorem U,
 Lemma B(a)).
 
 For a connected graph `G`, a parameter `1 ≤ λ < q²` and a centre `o`, the weight of a site is

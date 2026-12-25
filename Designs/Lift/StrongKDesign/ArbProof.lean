@@ -10,7 +10,7 @@ import StrongKDesign.MiddleConst
 `HasWindows S R P` (`R` disjoint consecutive windows of type `P` in the schedule `S`) for gate lists, and the splitting
 of a list with many windows into lists with prescribed numbers of windows. `windowsKDesign`
 (`StrongKDesign/ArbGapPinchFree.lean`) deals out the windows of a circuit in this way. The proofs of `ArbBlocksK` and
-`ArbWindowsK` are in `Misc/StrongKDesign/ArbProof.lean` and `Misc/StrongKDesign/NoOS.lean`.
+`ArbWindowsK` are in `Misc/Designs/StrongKDesign/ArbProof.lean` and `Misc/Designs/StrongKDesign/NoOS.lean`.
 
 ## Main definitions
 

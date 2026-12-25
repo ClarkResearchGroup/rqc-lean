@@ -13,7 +13,7 @@ import StrongKDesign.Rows.Path
 # Sweeps as graph sweeps, and brickwork as copies of one period
 
 Facts about schedules that `Architectures/Sweeps/RowsSharp.lean` uses. The strong `k`-designs from consecutive sweeps
-with the constants of `sweepDesignK` are in `Misc/Architectures/Sweeps/SweepRows.lean`.
+with the constants of `sweepDesignK` are in `Misc/Designs/Architectures/Sweeps/SweepRows.lean`.
 
 ## Main results
 

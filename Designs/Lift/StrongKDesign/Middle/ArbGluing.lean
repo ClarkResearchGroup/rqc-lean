@@ -8,7 +8,7 @@ Brief `Notes/plans/ARB_BRIEF.md`, track T5. The sites are ordered by an arbitrar
 `pathSitesV v a b`, tiles `[tileStart n ℓ i, tileStart n ℓ (i + 1))` and blocks `blockSitesV v ℓ i` (tiles `i` and
 `i + 1`). One gluing step is `regionCE_glue_cpLe` (`Middle/Gluing.lean`), for the ordinary sectors. The independent
 twirl is glued one family of copies at a time (`Middle/IndepGlue.lean`). The versions for the snake of the brickwork
-are in `Misc/StrongKDesign/Middle/` (`Gluing.lean`, `IndepGlue.lean`).
+are in `Misc/Designs/StrongKDesign/Middle/` (`Gluing.lean`, `IndepGlue.lean`).
 
 ## Gluing of the independent twirl
 

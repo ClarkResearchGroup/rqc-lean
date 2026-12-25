@@ -22,10 +22,10 @@ every weight is `1` and `wallWt` is the wall cost `wallCost` of `WallStatement.l
   `λ = 1` the gates are arbitrary.
 
 The version for fixed blocks (`TheoremV`) and the statements on random perfect matchings (`MatchingLayerMean`,
-`RandomMatchings`) are in `Misc/StrongDesign/TheoremVStatement.lean`.
+`RandomMatchings`) are in `Misc/Designs/StrongDesign/TheoremVStatement.lean`.
 
 The statements for blocks of wall expansion `h` (`CorollaryE`, `StrongDesignExpansion`) are in
-`Misc/Sharpenings/ExpansionStatement.lean`.
+`Misc/Designs/Sharpenings/ExpansionStatement.lean`.
 
 The hypercube statements (`hcLayer`, `hcBlock`, `HypercubeWall`, `StrongDesignHypercube`) are in
 `Architectures/Hypercube/HypercubeStatement.lean`.

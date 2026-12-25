@@ -17,7 +17,7 @@ conjugate queries; those are the strong errors `SErrLe` and `AFwdLe`.
 
 The weak-design statements are in `StrongKDesign/RelDesignStatement.lean`, `StrongKDesign/RelDesignRandomStatement.lean`
 (upper bounds) and `StrongKDesign/WeakLowerStatement.lean`. Earlier additive statements with explicit constants are in
-`Misc/StrongKDesign/Weak*Statement.lean` and `Misc/Architectures/Brickwork/WeakLogStatement.lean`.
+`Misc/Designs/StrongKDesign/Weak*Statement.lean` and `Misc/Designs/Architectures/Brickwork/WeakLogStatement.lean`.
 
 ## Main definitions
 

@@ -31,7 +31,7 @@ For a set `S` of unassigned blocks, by induction on `S` with (a),
 * `re_trace_compl_latQ_le`: step (a) in the state `σ`.
 * `PairAsg.re_trace_le_of_caps`, `PairAsg.re_trace_mul_cylProj_le_of_caps`: step (d).
 
-The case `σ = Φ^T ρ` for i.i.d. all-to-all gates is in `Misc/StrongKDesign/Witness/PairWeight.lean`.
+The case `σ = Φ^T ρ` for i.i.d. all-to-all gates is in `Misc/Designs/StrongKDesign/Witness/PairWeight.lean`.
 -/
 
 open Matrix

@@ -6,7 +6,7 @@ import StrongDesign.RandomEdge.StrongStatement
 # Monotonicity and powers of the annealed voter model
 
 The gate `Coins.step V e β` is monotone in `V` for a fixed edge and coin. The restart argument that turns a fill time into
-a 2-design bound (`strongDesignRandomEdgeFill`) is in `Misc/StrongDesign/RandomEdge/Restart.lean`.
+a 2-design bound (`strongDesignRandomEdgeFill`) is in `Misc/Designs/StrongDesign/RandomEdge/Restart.lean`.
 
 ## Main results (namespace `StrongDesign`)
 

@@ -17,7 +17,7 @@ copies of `B`) and `Q_J = latQ J` the projector onto "no pair on `J`".
 * `pinch_latQ_regionCE`: for `J ⊆ S` the pinching by `Q_J` fixes the range of `E_S`.
 * `posSemidef_smul_latIndepCE_sub`: the index bound `X ⪯ q^{2(p+p')|L|} F_L X` for `X ⪰ 0`.
 
-The witness lemma K1 (`Drel_witness_le`) is in `Misc/StrongKDesign/Witness/K1.lean`.
+The witness lemma K1 (`Drel_witness_le`) is in `Misc/Designs/StrongKDesign/Witness/K1.lean`.
 -/
 
 open Matrix

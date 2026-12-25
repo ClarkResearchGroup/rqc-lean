@@ -1,14 +1,16 @@
 # Misc
 
 Results that are proved and still compile but are not on the main line of the repository. Most were superseded
-by an asymptotically better result elsewhere in the repository; the rest are side projects or special cases.
+by an asymptotically better result elsewhere in the repository; the rest are side projects, special cases, or general theory that the main line does not use.
 Rule used for the sort (owner, 2026-12-13): a result with better constants but worse asymptotics than another
 result goes here; constants alone do not keep a result in the main line.
 
 ## Layout and build
 
 - A file that was `<Group>/<Lib>/<Path>.lean` (module `<Lib>.<Path>`) is now `Misc/<Lib>/<Path>.lean`, module
-  `Misc.<Lib>.<Path>`. Namespaces and declaration names did not change.
+  `Misc.<Lib>.<Path>`; for the design libraries (`StrongDesign`, `StrongKDesign`, `BlockEquilibration`, `Architectures`) and
+  `Sharpenings` it is `Misc/Designs/<Lib>/<Path>.lean`, module `Misc.Designs.<Lib>.<Path>`. Namespaces and declaration names
+  did not change.
 - `lake build Misc` builds everything here (not a default target). `lake build MiscAudit` prints the axioms of the
   results here; those `#print axioms` lines were moved out of `Audit.lean`, `HeadlineAudit.lean` and
   `Designs/K2/BlockEquilibrationAudit.lean`.
@@ -17,12 +19,20 @@ result goes here; constants alone do not keep a result in the main line.
 
 ## Contents
 
+| Group | Folders |
+|---|---|
+| Unitary designs | `Designs/` |
+| Adaptive tests | `AdaptiveTests/` |
+| Monitored circuits | `ExactEntropy/`, `EntropyRates/`, `Noisy/` |
+| Higher moments | `BrauerLevels/`, `BrickworkGap/`, `NewEigenvalues/` |
+| Perfect-matching ensemble | `PcgLean/` |
+
+### Unitary designs (`Designs/`)
+
+Paths in this table are relative to `Misc/Designs/`.
+
 | Folder / files | What it proves | Why it is here |
 |---|---|---|
-| `NewEigenvalues/` (whole library) | Spectral facts about the moment operator of the 3-site, q = 2 brickwork (positivity, beta integrals, arcsine law, kernels) | Side project; the main theorems of its note are not formalized; nothing imports it |
-| `PcgLean/` (whole library) | L^p → L² bound for the perfect-matching ensemble on a ring (`PCG.thm11`, conditional on Conjecture A; `PCG.thm11_q2`, unconditional at q = 2 by a checked certificate) | Side project from an outside line of work; not connected to the rest |
-| `BrickworkGap/Staircase/` | Parts of Section 3 of arXiv 2411.13739 (staircase eigenvalue bound) | Unfinished: Lemma 17 and Theorem 19 are not assembled. `Blocks.lean` does not compile (it was never built before the move: nothing imported it) and is left out of the `Misc` umbrella |
-| `BrauerLevels/SmallQ/` | Structural and no-go results for q < t (no block-adapted basis) | Side results; the main Brauer-level theorems do not use them |
 | `BlockEquilibration/WallCost*` | Wall-cost refinement of the relative-error window bound, explicit brickwork and hypercube ratios, counterexamples on gate order; `BrickworkCircuitStatement`, `BrickworkLowerStatement` (with `BrickworkLower/`, `Quantum/Brickwork*`): the 1D brickwork ratio for the circuit, and a lower bound on its relative error with exact finite-`n` amplitudes | Refinement nothing downstream uses |
 | `Sharpenings/RandomEdge*` | Random edges with better constants (`twoDesignRandomEdgesSharp`, `twoDesignExpansionSharp`, `twoDesignAllToAllSharp`, `twoDesignStarSharp`), from the profile bound `profileAbar`, `strongDesignRandomEdgeProfile` | `twoDesignRandomEdges` and its corollaries go through the core criteria |
 | `Sharpenings/BrickworkSpeed*` | One-dimensional brickwork in depth `L (q² + 1)/(q² − 1) + O(√(L log(L/ε)) + log(L/ε))`, `5L/3` for qubits (`twoDesignBrickworkLineSpeed`, `twoDesignBrickworkLineRate`) | `twoDesignBrickwork` covers one dimension and goes through the core criteria |
@@ -56,9 +66,6 @@ result goes here; constants alone do not keep a result in the main line.
 | `Architectures/Expander/ExpanderSweep*` | One sweep of an expander, repeated: O(log² n) repetitions, O(log n) for large n (`expanderKSweepGap`) | `rowExpander` has O(log n) sweeps at every n |
 | `Architectures/Sweeps/`, `Architectures/Matchings/`, `StrongKDesign/{Chosen, IntervalProj, Matching}/` | Versions of the k log(2k) theorems whose constant may depend on k: `periodicDesignFixedK`, `row{Diam, PathCycle, Tree, DaryTree, Expander, Grid}FixedK`, `Chosen.chosenRow{Tree, Expander, Complete}FixedK`, `Chosen.chosenDesignGap`, `matchingDesignGap`, `IntervalProj.weakRelSweepGap` | They follow from the theorems without the suffix, whose constants do not depend on k |
 | `StrongKDesign/WeakProof` | Weak additive k-designs in O(log²(n/ε)) sweeps (`weakGSweepGap`, `weakBrickworkSweepsGap`) | The single-log versions (`WeakLog*`) are asymptotically better. |
-| `ExactEntropy/{VarianceConditional*, VarianceUnconditional*, VarianceThetaFree*, PoincareBridge, ThetaFree/VarianceBound, Variance/Moment*}`, `ExactEntropy/Conc{,ThetaFree}Statement`, `EntropyRates/Conc{,ThetaFree}Proof` | Variance bounds Var1, Var2, Var2′ and the concentration bounds `theoremConc`, `theoremConc2` | The log-free variance bound Var3 and `theoremConc3` are asymptotically better (no log² factor) |
-| `ExactEntropy/{Proof, Main, MainCleanAll}`, `EntropyRates/{Profiles/Main, Theorem3Proof}` | Theorems 1, 2, 3, 3′ of the mean entropy (rate notes 1–3) | Theorem 4 (`EntropyRates/Proof.lean`) and `theoremMeanAllTau` are asymptotically better. |
-| `Noisy/SingleKrausProof` | `NoisyStatement.Ex_trace_sq_of_P`, a second proof of `Rqc.HaarStep.Ex_trace_sq` | The core proves the same formula directly |
 | `StrongKDesign/{ArbGapPinch*, ArbStatement, ArbProof, NoOS, Interval, Recursion, Hyp, Sandwich/, Ladder*, Cells/Ladder, MiddleArbFree, MiddleArbRoute*, MiddleArbPinchConst}`, `StrongKDesign/Middle/{Arb*, OrdinaryRoute}` | Fixed circuits with enough connected windows, from `k − 1` strong 2-designs with `k − 2` middle parts between them (`arbBlocksKGapP`, `arbWindowsKGapP`, `arbWindowsK`); the recursion over the number of queries behind them (`interval_sErrLe`), with the one-sided sandwiching bound (`oneSidedSandwich`) and earlier middle counts (`middleGSweep_pathGap`, `middleGSweep_pathGapR`) | `windowsKDesign` uses the same middle count `NarbP`, with two 2-designs and two middle parts for every k |
 | `Architectures/Brickwork/{Brickwork*, NoOS, Numeric}`, `StrongKDesign/{Brickwork/, MiddleConst*}`, `StrongKDesign/Middle/{SectorInduction, Recursion, QSector, Gluing, IndepGlue, Region*, Lemma52*, LocalProj, MixedDischarge, PathBlock, SweepBrickwork}`, `StrongKDesign/Sandwich/Assembly3` | Brickwork in `D` dimensions with explicit constants (`brickworkKDepthGap`, `brickworkKSweepsGap`), its middle theorem with O(log² n) sweeps (`middleBrickwork_explicit`), and the bound on adaptive experiments by parallel sectors for fixed circuits (`oneSidedSandwich`) | `rowGrid`: depth linear in L with cost `k log(2k) log(2nk/ε)`; its constant is existential |
 | `Architectures/Sweeps/{Profile*, SweepRows*}`, `StrongKDesign/{SweepStatement, Rows/}`, `StrongKDesign/Middle/Sweep{Middle, Log, QSector}`, `StrongKDesign/Tools/{SweepProductionJS, BellDefect/Sweep*}`, `StrongKDesign/SweepSharp/{ColourBurn, ColourLemma, LocalSweep}` | Consecutive sweeps of any connected graph with explicit constants (`sweepDesignK`, `profileSweepK`, `sweepAnyGraphK`, `sweepExpanderK`, `sweepBrickworkK`), and the middle theorem `middleSweep` with O(log n) sweeps for fixed k (`middleSweepLog`) | `sweepSharpDesign`, `periodicProfileDesign`, `rowExpander` and `rowGrid` have a better dependence on k; their constants are existential |
@@ -67,4 +74,43 @@ result goes here; constants alone do not keep a result in the main line.
 | `Architectures/TwoDesign*` | Strong 2-designs in special cases: a typical sample of random pairs (`twoDesignTypicalAllToAll`), sweeps of an expander (`twoDesignExpanderSweeps`), one-dimensional brickwork (`twoDesignBrickworkLine`), random sites on a grid (`twoDesignGridRandomSites`) | Special cases of `twoDesignTypical`, `profileK2`, `twoDesignBrickwork` and `twoDesignGridRandom` up to constants |
 | `StrongKDesign/StrongRel{Lower*, Test}`, `StrongDesign/Core/SiteWeight` | Strong relative error `ε` at order `k ≥ 2` for circuits of `T` layers: `(2/(q² + 1))^T ≤ (1 + ε) n(q² − 1)/(q^(2n) − 1)` (`strongRelDepthLower`), about `1.51 n` layers for qubits, and `T ≥ n/2` for `ε ≤ 1` (`strongRelDepthHalf`) | `mixedRandomBound` has the same order in `n` (`0.86 n` for qubits), bounds the gates at every site and does not need layers |
 
-Where only part of a main-line file was superseded, the file here has the same path under `Misc/` and imports the main-line one.
+### Adaptive tests (`AdaptiveTests/`)
+
+General theory of experiments that query a channel several times in sequence, with the outcomes of earlier queries available
+later (formerly in `RqcLean/Channel/`). It does not mention designs or circuits and imports only `RqcLean`. Its only user is
+`Designs/StrongKDesign/Sandwich/`.
+
+| File | What it proves |
+|---|---|
+| `Strategy` | Strategies, co-strategies and testers for `r` rounds (`IsStrategy`, `IsCoStrategy`, `IsTester`) and the normalization of their pairing |
+| `StrategyDuality` | Gutoski–Watrous dualities: a bound on all testers gives a dominating strategy (`exists_strategy_of_tester_le`), positive envelopes (`exists_posEnvelope`); compactness and convexity |
+| `Link` | Vectorization, the link operator of a sequence of queries is a strategy (`isStrategy_linkOp`), and its form as a parallel query after a permutation of wires (`reindex_wireSwap_linkOp`) |
+| `PositiveLink`, `LinkAvg` | The positive map on testers given by a positive operator (`posSemidef_linkMapL`), its form for a unitary channel (`linkMapL_vecProj`), and its exchange with integrals (`linearMap_mint`) |
+| `CoStrategyConj` | Co-strategies are preserved by conjugation with local operators (`IsCoStrategy.conj_localOp`) |
+| `TesterRepresent` | Every sequential experiment is given by a tester (`exists_isTester_trace_mul_seqOutput`) |
+| `TesterRealize` | Every tester is realized by a sequential experiment (`IsTester.exists_seqRealization`) |
+| `TesterPerturb`, `EffectFactor` | An effect dominated by `H + E` is close to one dominated by `H` (`exists_uniform_perturb`), and such an effect is an effect on a state (`exists_sqrt_factor_effect`) |
+
+### Monitored circuits
+
+| Folder / files | What it proves | Why it is here |
+|---|---|---|
+| `ExactEntropy/{VarianceConditional*, VarianceUnconditional*, VarianceThetaFree*, PoincareBridge, ThetaFree/VarianceBound, Variance/Moment*}`, `ExactEntropy/Conc{,ThetaFree}Statement`, `EntropyRates/Conc{,ThetaFree}Proof` | Variance bounds Var1, Var2, Var2′ and the concentration bounds `theoremConc`, `theoremConc2` | The log-free variance bound Var3 and `theoremConc3` are asymptotically better (no log² factor) |
+| `ExactEntropy/{Proof, Main, MainCleanAll}`, `EntropyRates/{Profiles/Main, Theorem3Proof}` | Theorems 1, 2, 3, 3′ of the mean entropy (rate notes 1–3) | Theorem 4 (`EntropyRates/Proof.lean`) and `theoremMeanAllTau` are asymptotically better. |
+| `Noisy/SingleKrausProof` | `NoisyStatement.Ex_trace_sq_of_P`, a second proof of `Rqc.HaarStep.Ex_trace_sq` | The core proves the same formula directly |
+
+### Higher moments
+
+| Folder / files | What it proves | Why it is here |
+|---|---|---|
+| `NewEigenvalues/` (whole library) | Spectral facts about the moment operator of the 3-site, q = 2 brickwork (positivity, beta integrals, arcsine law, kernels) | Side project; the main theorems of its note are not formalized; nothing imports it |
+| `BrickworkGap/Staircase/` | Parts of Section 3 of arXiv 2411.13739 (staircase eigenvalue bound) | Unfinished: Lemma 17 and Theorem 19 are not assembled |
+| `BrauerLevels/SmallQ/` | Structural and no-go results for q < t (no block-adapted basis) | Side results; the main Brauer-level theorems do not use them |
+
+### Perfect-matching ensemble
+
+| Folder / files | What it proves | Why it is here |
+|---|---|---|
+| `PcgLean/` (whole library) | L^p → L² bound for the perfect-matching ensemble on a ring (`PCG.thm11`, conditional on Conjecture A; `PCG.thm11_q2`, unconditional at q = 2 by a checked certificate) | Side project from an outside line of work; not connected to the rest |
+
+Where only part of a main-line file was superseded, the file here has the corresponding path under `Misc/` and imports the main-line one.

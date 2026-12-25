@@ -8,7 +8,7 @@ import StrongKDesign.MiddleArbPinchConst
 
 The middle theorem for `g`-sweeps with the count `NarbP n q k g Δ` and the seed accuracy `etaArbP n q k`
 (`StrongKDesign/MiddleArbPinchStatement.lean`). The version with the count `NarbR` and the seed accuracy `etaArb` is in
-`Misc/StrongKDesign/MiddleArbRoute.lean`. Three regimes of `n` are covered:
+`Misc/Designs/StrongKDesign/MiddleArbRoute.lean`. Three regimes of `n` are covered:
 
 * `n < 2 arbEll`: every sector is within `tmin/2` after `arbNordR ≤ NarbP` windows (`secLe_small_arbG`);
 * `2 arbEll ≤ n`: the ordinary and `Q` sectors are within `tmin` after `arbNordR` windows, and the pair-removal

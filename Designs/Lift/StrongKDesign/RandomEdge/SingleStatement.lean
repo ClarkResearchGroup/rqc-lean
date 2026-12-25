@@ -6,10 +6,10 @@ import StrongKDesign.Middle.PathFactorStatement
 
 This file imports only Mathlib (through the Statement files `StrongKDesign/MiddleArbConstStatement.lean` and
 `StrongKDesign/Middle/PathFactorStatement.lean`) and is part of the audit surface. It holds the constants of the
-`Q`-sector bound `qsecLeW_single` (`Misc/Architectures/RandomEdges/RandomEdgeExp/SingleQSectorW.lean`) for gates on
+`Q`-sector bound `qsecLeW_single` (`Misc/Designs/Architectures/RandomEdges/RandomEdgeExp/SingleQSectorW.lean`) for gates on
 uniformly random edges of a connected graph with `E` edges on `n` sites: no degree or expansion condition, and a
 number of gates with one factor `log n`. The headline statements that use them are in
-`Misc/Architectures/RandomEdges/RandomEdgeSingleStatement.lean`; their arithmetic properties are proved in
+`Misc/Designs/Architectures/RandomEdges/RandomEdgeSingleStatement.lean`; their arithmetic properties are proved in
 `StrongKDesign/Tools/BellDefect/SingleConst.lean`. Write-up: `Notes/13_12_single_log_middle_any_graph.tex`,
 Section 9.
 

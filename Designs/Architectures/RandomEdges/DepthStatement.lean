@@ -21,7 +21,7 @@ are strong additive errors in the half norm (`SErrLe`).
 * `exSeedC q`: the factor of the strong 2-design count.
 
 The gate counts are stated in `Architectures/RandomEdges/DepthCascStatement.lean`. The versions with existential
-constants are in `Misc/Architectures/RandomEdges/DepthStatement.lean`.
+constants are in `Misc/Designs/Architectures/RandomEdges/DepthStatement.lean`.
 -/
 
 noncomputable section

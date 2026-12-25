@@ -99,7 +99,8 @@ name = "Trees"
 srcDir = "Designs"
 
 # Results kept but not on the main line: superseded by an asymptotically better result, special cases,
-# side projects (`Misc/README.md`). Module names are `Misc.<original module>`; namespaces are unchanged.
+# side projects (`Misc/README.md`). Module names are `Misc.<original module>`, for the design libraries
+# `Misc.Designs.<original module>`; namespaces are unchanged.
 # Not a default target: `lake build Misc`. Nothing outside `Misc/` may import it.
 [[lean_lib]]
 name = "Misc"

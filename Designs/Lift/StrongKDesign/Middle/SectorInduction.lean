@@ -24,7 +24,7 @@ The remaining steps, a coherence bound for `D(Φρ‖ZΦρ)` and the induction o
 `StrongKDesign/Middle/ArbLevels.lean`. The inputs are proved elsewhere: `PairCentral` in
 `StrongKDesign/Middle/PairCentral.lean`, `QSecLe` in `StrongKDesign/Middle/ArbQSector.lean` and
 `StrongKDesign/SweepSharp/QDecay.lean`. The induction for brickwork is in
-`Misc/StrongKDesign/Middle/SectorInduction.lean`.
+`Misc/Designs/StrongKDesign/Middle/SectorInduction.lean`.
 
 ## Main definitions
 

@@ -9,7 +9,7 @@ complement, of a state twirled over a region `B`. The proof uses only that `B` i
 parameter (`CohLeR`, `Middle/ArbBase.lean`) and may change from window to window. Eisert Lemma 5.2
 (`pairWeightLe_of_parErrLe`) holds after every list that starts with the prefix `W`, which gives the bound for
 every region of `2 arbEll` sites after `List.ofFn W ++ l`, for any `l`. The versions for the snake region of the
-brickwork (`cohLe_of_localProj`, `cohLe_of_pairWeightLe`) are in `Misc/StrongKDesign/Middle/`.
+brickwork (`cohLe_of_localProj`, `cohLe_of_pairWeightLe`) are in `Misc/Designs/StrongKDesign/Middle/`.
 
 ## Main results
 

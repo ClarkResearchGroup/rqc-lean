@@ -12,7 +12,7 @@ copies) and `Q_B = regionPairKerProj e` the projector without a local pair. This
 `D(E_B ρ‖F_B ρ)` by the pairing weight `re tr((1 − Q_B) ρ)`, with explicit constants for blocks of `2ℓ` to `3ℓ` sites.
 
 The bound is one step of Eisert's (5.17), which proves Prop 5.4; (5.17) along a sequence of `g`-sweeps is in
-`ArbQSector.lean`, and the version for brickwork in `Misc/StrongKDesign/Middle/QSector.lean`.
+`ArbQSector.lean`, and the version for brickwork in `Misc/Designs/StrongKDesign/Middle/QSector.lean`.
 
 ## Main results
 

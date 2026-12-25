@@ -26,7 +26,7 @@ connected graph with `E` edges and edge connectivity `m`, `c = m / E`.
   against every adaptive experiment with at most `k` queries, on a fixed word in `{U, Uᵀ}` or in `{U†, Ū}`.
 
 Both assume `n ≥ 2` and `0 < ε ≤ 1`. Experiments with queries to both `U` and `U†` are not covered. For the additive
-weak error `WeakRandomEdgeCutGap` (`Misc/StrongKDesign/WeakRandomEdgeStatement.lean`) has a constant that is an explicit
+weak error `WeakRandomEdgeCutGap` (`Misc/Designs/StrongKDesign/WeakRandomEdgeStatement.lean`) has a constant that is an explicit
 function of `q`, `k` and `pathGap q k`.
 
 The constants are existential. `C` is chosen after `q, k` and before `n, w, c, T, ε`.

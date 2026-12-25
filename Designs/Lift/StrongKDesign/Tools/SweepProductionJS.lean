@@ -14,7 +14,7 @@ triangle inequality of `√JS` on positive definite matrices (Virosztek, `sqrt_q
   `Σ_{i<M} JS(ρ_M, F_i ρ_M) ≤ 2 g² · Σ_{j<M} D(ρ_j‖F_j ρ_j) = 2 g² · (S(ρ_M) − S(ρ₀))`,
 
 the last equality for a state `ρ`. No index constant enters. A comparison `D(ρ‖σ) ≤ K · JS(ρ, σ)` turns this into a
-bound on `Σ_i D(ρ_M‖F_i ρ_M)` with constant `2 K g²`; that form is in `Misc/StrongKDesign/Tools/SweepProductionJS.lean`.
+bound on `Σ_i D(ρ_M‖F_i ρ_M)` with constant `2 K g²`; that form is in `Misc/Designs/StrongKDesign/Tools/SweepProductionJS.lean`.
 
 ## Proof
 

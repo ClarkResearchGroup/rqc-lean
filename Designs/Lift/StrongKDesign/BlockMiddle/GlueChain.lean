@@ -8,7 +8,7 @@ A family `F` of region maps is a glue family (`GlueFamily ℓ c F`) if every `F 
 `F T` commute for disjoint `S`, `T`, and `F S ∘ F T ≤_CP c · F (S ∪ T)` whenever `S` and `T` share at least `ℓ` sites.
 The region twirls of an ordinary sector (`p = 0` or `p' = 0`) form such a family. The relative-error results use this
 in `StrongKDesign/RelDesign/Index.lean`. The chain that glues all blocks of a tile tree is in
-`Misc/StrongKDesign/BlockMiddle/GlueChain.lean`.
+`Misc/Designs/StrongKDesign/BlockMiddle/GlueChain.lean`.
 
 ## Main definitions
 

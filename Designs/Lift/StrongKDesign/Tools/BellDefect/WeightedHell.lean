@@ -1,4 +1,5 @@
 import StrongKDesign.Tools.BellDefect.WeightedDiv
+import RqcLean.Matrix.Factorization
 
 /-!
 # A weighted squared Hellinger distance with a weight commuting with the second argument

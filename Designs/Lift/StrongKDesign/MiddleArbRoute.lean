@@ -13,7 +13,7 @@ import StrongKDesign.Middle.PathGapSanity
 Arithmetic facts about `arbA0R` (`StrongKDesign/MiddleArbRouteStatement.lean`), the rate of the per-window bounds of
 `StrongKDesign/Middle/ArbRoute.lean` (virtual pairs routed along tree paths, constant `33` in place of `arbK4`). The
 middle theorem that uses this rate is `middleGSweep_pathGapP` (`StrongKDesign/MiddleArbPinch.lean`); the version with
-the count `NarbR` is in `Misc/StrongKDesign/MiddleArbRoute.lean`.
+the count `NarbR` is in `Misc/Designs/StrongKDesign/MiddleArbRoute.lean`.
 
 ## Main results
 

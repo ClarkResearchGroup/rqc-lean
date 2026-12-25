@@ -7,7 +7,7 @@ A layer of pairwise disjoint gates has `minConf = ` the number of gates that str
 `A`), in either orientation. For a fixed gate of `matchLayer perm`, the number of permutations for which it straddles `A`
 is computed exactly. `Architectures/Matchings/Complete/RandomMatchings.lean` deduces that the mean wall cost is at least
 `|A|(n − |A|)/n` for every `n ≥ 2`. For even `n` the exact mean `|A|(n − |A|)/(n − 1)` (`sum_wallCost_matchLayer`) and
-Lemma C(c) of Theorem V (`matchingLayerMean`) are in `Misc/Architectures/Matchings/MatchingLayer.lean`.
+Lemma C(c) of Theorem V (`matchingLayerMean`) are in `Misc/Designs/Architectures/Matchings/MatchingLayer.lean`.
 
 ## Main results
 

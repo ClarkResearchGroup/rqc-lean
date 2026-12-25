@@ -7,7 +7,7 @@ import StrongKDesign.ArbStatement
 This file imports only Mathlib (through `StrongKDesign/ArbStatement.lean` and the Statement files of `StrongDesign`).
 The staircase is a concrete schedule on the path; `StrongKDesign/Rows/Path.lean` proves that it is a `1`-sweep. The rows
 of TEX Corollary 10 (`Notes/02_12_strong_designs_brickwork_arbitrary.tex`), with their window counts and window types,
-are in `Misc/StrongKDesign/Rows/Statement.lean`.
+are in `Misc/Designs/StrongKDesign/Rows/Statement.lean`.
 
 ## Main definitions
 
