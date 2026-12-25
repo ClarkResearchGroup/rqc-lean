@@ -12,6 +12,9 @@ the number of untouched sites of `I`. Cauchy–Schwarz gives
 `(E_P f − E_Q f)² ≤ 2 TV(P, Q) (E_P f² + E_Q f²)`, and the pair correlations of the untouched events are bounded by
 products, so an error `≤ 1/4` forces `E N = O(√|I|)`.
 
+The main line uses `StrongKDesign.lowDegree_lower` (`Designs/CutBounds/ManyCuts.lean`) instead: `T ≥ (E/(4d)) (log |F| − 9)`
+from sector `(2, 0)`. The bound here needs one copy only, so it also holds for `k = 1`.
+
 ## Main results
 
 Here `E = reE G` and `T` gates are drawn from `reW G`; the error hypothesis is
