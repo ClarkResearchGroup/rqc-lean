@@ -79,7 +79,7 @@ theorem nBlocks_le_card_walls (hP : ValidP P) (hn : 1 ≤ n) : nBlocks P ≤ (wa
     by_contra h
     exact Finset.disjoint_left.1 (hP.disjoint_of_ne hS hA h) hx hxA
   have hm := A.min'_mem hne
-  have hle := fun y hy => A.min'_le y hy
+  have hle : ∀ y ∈ A, A.min' hne ≤ y := fun y hy => A.min'_le y hy
   generalize A.min' hne = m at hm hle
   obtain ⟨m, hmn⟩ := m
   rcases m with _ | m
@@ -99,8 +99,8 @@ theorem prod_le_prod_of_subset_one_le {ι : Type*} [DecidableEq ι] {s t : Finse
     (Finset.prod_induction w (1 ≤ ·) (fun _ _ => one_le_mul_of_one_le_of_one_le) le_rfl fun i _ => hw i)
 
 /-- **One layer.** Let `K l P ≤ M y ^ (number of walls)` for all partitions whose walls satisfy `D`. After the gates at
-the edges in `I`, which all have the same parity, a wall at one of these edges has the factor `c + (1 - c) y²` instead of
-`y`. The walls at the gates need not satisfy `D`, but their neighbours must. -/
+the edges in `I`, which all have the same parity, a wall at one of these edges has the factor `c + (1 - c) y²` instead
+of `y`. The walls at the gates need not satisfy `D`, but their neighbours must. -/
 theorem MergeRecC.layer (hK : MergeRecC c K) (hc0 : 0 ≤ c) (hc1 : c ≤ 1) {y M : ℝ} (hy : 1 ≤ y) (hM : 0 ≤ M)
     {l : List (Edge n)} {D : Fin (n - 1) → Prop}
     (hl : ∀ P, ValidP P → (∀ i ∈ walls P, D i) → K l P ≤ M * y ^ (walls P).card) {r : ℕ} (I : List (Fin (n - 1))) :
@@ -202,16 +202,18 @@ theorem MergeRecC.layer (hK : MergeRecC c K) (hc0 : 0 ≤ c) (hc1 : c ≤ 1) {y 
 `i % 2 = r % 2`, in any order. -/
 def BrickWord (n : ℕ) : ℕ → ℕ → List (Edge n) → Prop
   | 0, _, _ => True
-  | T + 1, r, l => ∃ l' I, l = l' ++ I.map (pathEdge n) ∧ BrickWord n T (r + 1) l' ∧ I.Nodup ∧
-      ∀ i : Fin (n - 1), i ∈ I ↔ i.1 % 2 = r % 2
+  | T + 1, r, l => ∃ (l' : List (Edge n)) (I : List (Fin (n - 1))), l = l' ++ I.map (pathEdge n) ∧
+      BrickWord n T (r + 1) l' ∧ I.Nodup ∧ ∀ i, i ∈ I ↔ i.1 % 2 = r % 2
 
 /-- Brickwork is a brickwork word. -/
-theorem brickWord_chainBrickwork (n s T : ℕ) : ∀ r, r % 2 = (s + T + 1) % 2 → BrickWord n T r (chainBrickwork n s T) := by
+theorem brickWord_chainBrickwork (n s T : ℕ) :
+    ∀ r, r % 2 = (s + T + 1) % 2 → BrickWord n T r (chainBrickwork n s T) := by
   induction T with
   | zero => exact fun _ _ => trivial
   | succ T ih =>
     intro r hr
-    refine ⟨_, parityIdx n ((s + T) % 2), chainBrickwork_succ n s T, ih (r + 1) (by omega), nodup_parityIdx _ _, fun i => ?_⟩
+    refine ⟨_, parityIdx n ((s + T) % 2), chainBrickwork_succ n s T, ih (r + 1) (by omega),
+      nodup_parityIdx _ _, fun i => ?_⟩
     rw [mem_parityIdx]
     omega
 
