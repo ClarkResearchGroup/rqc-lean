@@ -12,7 +12,7 @@ A few of the results were found by humans, but most came from Claude making subs
 
 The Lean statements of the design theorems below are in `Results/`; [Results/README.md](Results/README.md) is the index. Statements in ordinary mathematical language are in [docs/theorems/](docs/theorems/). Below, n is the number of qudits, q their dimension and ε the error; a constant C(…) depends only on the parameters in brackets.
 
-**Definitions of designs.** Except for the general criteria for two copies and a few theorems on two queries, the design theorems are stated with definitions in terms of experiments ([`Results/Definitions/`](Results/Definitions/), files `Designs.lean` and `DesignVariants.lean`). An experimenter makes k adaptive queries to an unknown unitary, which is, with equal probability, the circuit or Haar-random.
+**Definitions of designs.** The design theorems are stated with definitions in terms of experiments ([`Results/Definitions/`](Results/Definitions/), files `Designs.lean` and `DesignVariants.lean`). The exceptions are the general criteria for two copies, `cascadeLift` and a few lower bounds; [MAP.md](MAP.md) lists them under "Definitions of approximate designs". An experimenter makes k adaptive queries to an unknown unitary, which is, with equal probability, the circuit or Haar-random.
 - *Strong k-design with error ε* (`IsStrongDesign`): the queries are to U, Uᵀ, U† or Ū, and the experimenter tells the two cases apart with probability at most 1/2 + ε/2.
 - *Weak k-design with error ε* (`IsWeakDesign`): the same for queries to U only.
 - *Weak k-design with relative error ε* (`IsRelativeDesign`): queries to U only, and the probability of every outcome is within a factor 1 ± ε of its value for a Haar-random unitary.
@@ -64,7 +64,7 @@ These are in a separate folder, [`Designs/Strong/Additive/SecondMoments/Trees/`]
 |---|---|---|
 | Moderate: 2 ≤ d ≤ 22 for qubits, (q² + 1 + d)² < d q⁴ in general | after O(n log n · log(n/ε)) gates, up to a power of log log n | `strongDesignTreeModerate` |
 | Large: d ≥ 200 (q² + 1) H log d | after 100 τ log(n/ε) gates, where τ bounds the time in which an operator at one site spreads to all others | `strongDesignTree` |
-| d ≥ 8 q⁴ | not after 2^ℓ ⌊(n − 1)(q² + 1)/(2 q⁴)⌋ gates, for any ℓ with ℓ(ℓ + 1)/2 < H; so more than n (log n)^b gates are needed for every fixed b and any error below 1 − 2/q² | `treeDesignLower` |
+| d ≥ 8 q⁴ | not after 2^ℓ ⌊(n − 1)(q² + 1)/(2 q⁴)⌋ gates, for any ℓ with ℓ(ℓ + 1)/2 < H; so, for fixed d and growing n, more than n (log n)^b gates are needed for every fixed b and any error below 1 − 2/q² | `treeDesignLower` |
 
 ## k-designs for k ≥ 3
 
@@ -151,12 +151,18 @@ The result for qubits is that of arXiv:2609.40164 (Dong and Fan); the proof for 
 
 ## Moment operators
 
-The t-th moment operator of any random circuit is block-triangular with respect to a filtration by "Brauer levels". This is just a slightly nicer version of ideas used in arXiv:2411.13739 and arXiv:2511.12700.
+The t-th moment operator of any random circuit is block-triangular with respect to a filtration by "Brauer levels". Level k is the span of the operators on t copies that arise from an operator on t − k copies by adding k copies on which it acts as the identity, and then permuting the t copies on the left and on the right. An eigenvalue of the t-th moment operator that does not occur for fewer copies is an eigenvalue of its restriction to the orthogonal complement of level 1 (`BrauerLevels.momentNewEigenvalues`). This is just a slightly nicer version of ideas used in arXiv:2411.13739 and arXiv:2511.12700. The statements are in [docs/theorems/higher_moments.tex](docs/theorems/higher_moments.tex), the guide to the code is [HigherMoment/BrauerLevels/README.md](HigherMoment/BrauerLevels/README.md).
 
 ## Weakly monitored circuits
-Consider a d-dimensional system undergoing alternate rounds of random unitary evolution and weak measurement. How fast does an initial mixed state purify? We give an explicit equation for the von Neumann entropy in a suitable limit. Other spectral properties of the resulting state also concentrate. These results are closely related to arXiv:2312.09216 (Bulchandani, Sondhi, Chalker), arXiv:2312.17744 (De Luca, Liu, Nahum, Zhou) and arXiv:2512.02934 (Wang, Altman, Garratt). 
+Consider a d-dimensional system undergoing alternate rounds of random unitary evolution and weak measurement. How fast does an initial mixed state purify? We give an explicit equation for the von Neumann entropy in a suitable limit. Other spectral properties of the resulting state also concentrate.
 
-We also give a nice description of the evolution of spectral properties in a version of this model with noise. 
+In the model every round applies the same fixed matrix B and then an independent Haar-random unitary: W_t = U_t B ⋯ U_1 B, with the normalization tr B†B = d. Let ε be the operator norm of B†B − 1, κ = d tr (B†B − 1)²/(d² − 1) and τ = κt. The entropy S_t of the state W_t†W_t / tr(W_t†W_t) satisfies S_t − (log d − D(τ)) → 0 in probability if d → ∞, ε → 0 and τ/d → 0, where D(τ) = γ + log τ + E₁(τ) − 1 + (1 − e^(−τ))/τ, γ is Euler's constant and E₁ the exponential integral (`theorem1Lim`). For d ≥ 16 and ε ≤ 1/33 there are explicit bounds: on the mean, to second order in 1/d (`theorem4`), on the variance (`theoremVar3_final`) and on the tails (`theoremConc3`).
+
+These results are closely related to arXiv:2312.09216 (Bulchandani, Sondhi, Chalker), arXiv:2312.17744 (De Luca, Liu, Nahum, Zhou) and arXiv:2512.02934 (Wang, Altman, Garratt).
+
+We also give a nice description of the evolution of spectral properties in a version of this model with noise. There B is replaced by a Kraus family close to the identity, with a monitoring rate v and a noise rate γ. For d → ∞, under a smallness condition on the Kraus family, the normalized moments d^(k−1) tr ρ_t^k converge in mean square to the solution of an explicit hierarchy of differential equations in vt and γt, uniformly for (v + γ)t ≤ T (`theoremA_a`), and uniformly in t if γ/v is bounded below (`theoremA_b`).
+
+The statements with all hypotheses are in [docs/theorems/monitored.tex](docs/theorems/monitored.tex); the code is in `Monitored/`, with guides in [ExactEntropy](Monitored/ExactEntropy/README.md) and [EntropyRates](Monitored/EntropyRates/README.md).
 
 # Build
 

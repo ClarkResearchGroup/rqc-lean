@@ -9,14 +9,15 @@
 \newcommand{\E}{\mathbb{E}}
 \renewcommand{\P}{\mathbb{P}}
 
-\title{Higher moments of random circuits: Brauer levels\\ theorems formalized in \texttt{rqc-lean}}
+\title{Higher moments of random circuits: Brauer levels and spectral gaps\\ theorems formalized in \texttt{rqc-lean}}
 \date{}
 
 \begin{document}
 \maketitle
 
 Each statement paraphrases Lean propositions stated in the Statement files of the \texttt{BrauerLevels} library
-(paths relative to \texttt{HigherMoment/BrauerLevels/}). All proofs print only
+(paths relative to \texttt{HigherMoment/BrauerLevels/}) and, for the spectral gaps in the last part, of the
+\texttt{PathGap} library (paths relative to \texttt{HigherMoment/PathGap/}). All proofs print only
 \texttt{[propext, Classical.choice, Quot.sound]} under \texttt{\#print axioms}. The local dimensions $q_x$ are
 integers throughout; the note's extension to real $q$ is not formalized.
 
@@ -135,5 +136,29 @@ $R$ is \texttt{coderanged N t}, $\beta_c$ is \texttt{stratDual q t c}.
 % - The Lean Statement does NOT state that Phi (e.g. a brickwork moment operator) is triangular w.r.t. the Y_pi grading;
 %   Thm 4.1 only gives the basis and its covariance. The relation to Phi is via Lemma Padm (ConfigPadm) and Prop split, not included here.
 % - Real (non-integer) q is not formalised; q_x are natural numbers.
+
+\begin{definition}[Setting: random gates on a line]
+Take $n\ge2$ qudits of dimension $q\ge2$ on a line and $t$ copies of them. For $1\le i<n$ let
+$E_i(X)=\int u^{\otimes t}X(u^{\otimes t})^\dagger\,du$ be the average over a Haar-random gate $u\in U(q^2)$ on the sites $i,i+1$, and
+let $G$ be the same average over a Haar-random unitary on all sites. These are orthogonal projections for the Hilbert--Schmidt inner
+product. Let $E_{\mathrm{odd}}$ and $E_{\mathrm{even}}$ be the products of the $E_i$ over odd and over even $i$, so that
+$E_{\mathrm{even}}E_{\mathrm{odd}}$ is the $t$-th moment operator of one period of brickwork. The \emph{gap} of the path Hamiltonian
+$\sum_i(1-E_i)$ is the largest $\Delta$ with $\sum_i(1-E_i)\ge\Delta\,(1-G)$.
+\end{definition}
+
+\begin{theorem}[Exact spectral gap of one-dimensional random circuits]\label{thm:path-gap}
+Let $q\ge2$, $t\ge2$ and $n\ge2$, and put $c=\frac{2q}{q^2+1}\cos\frac\pi n$, except that $c=\frac12$ if $q=2$, $n=3$ and
+$t\ge4$. Then
+\begin{enumerate}
+\item[(a)] $\|E_{\mathrm{even}}E_{\mathrm{odd}}-G\|=c$ in the operator norm for the Hilbert--Schmidt inner product;
+\item[(b)] the gap of the path Hamiltonian is $1-c$;
+\item[(c)] for every $k\ge2$, the largest $\Delta$ that is a lower bound on the gap for all $n\ge2$ and all $1\le t\le k$ is
+  $\frac{(q-1)^2}{q^2+1}$.
+\end{enumerate}
+\end{theorem}
+\noindent Lean (namespace \texttt{PathGap}), for $q\ge3$: (a) \texttt{BrickworkTheorem} (\texttt{BrickworkStatement.lean}),
+(b) \texttt{GapTheorem} and (c) \texttt{PathGapTheorem} (\texttt{MainStatement.lean}); for $q=2$: \texttt{QubitBrickworkTheorem},
+\texttt{QubitGapTheorem} and \texttt{QubitPathGapTheorem} (\texttt{Qubit/Statement.lean}). The result for qubits is due to Dong and Fan
+(arXiv:2609.40164); the proof for $q\ge3$ extends their ideas. The strong $k$-design theorems use (c).
 
 \end{document}

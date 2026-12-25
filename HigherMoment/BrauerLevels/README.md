@@ -20,7 +20,8 @@ target (`lake build BrauerLevels`); headline axioms are printed by `lake build A
 | Prop. strata (c): `Ŷ_π = Y_π` for `q ≥ t` (joins §4 and §5; §5 reuses §4's `genU`, `blockCfg`) | §5 | `Misc/BrauerLevels/SmallQ/GenericStatement.lean`, `.../Generic.lean` |
 
 Each part has a `Statement.lean` that imports only Mathlib, `PermDefs.lean`, other Statement files and
-`BrickworkGap/Coderanged/Statement.lean`; it is the audit surface. Headline theorems go into
+`BrickworkGap/Coderanged/Statement.lean`; those of `Config/` and `Generic/` also import `Config/Defs.lean`, which defines objects that occur in
+the statements (`L`, `R`, `iota`, `Tr`, `coinc`, `coderanged`, …). These files together are the audit surface. Headline theorems go into
 `../../Audit.lean`.
 
 ## Design decisions

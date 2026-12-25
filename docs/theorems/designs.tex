@@ -16,8 +16,9 @@
 \maketitle
 \sloppy\emergencystretch=5em
 
-Each statement paraphrases a Lean proposition stated in a Mathlib-only Statement file; the Lean name and file follow
-each theorem (paths relative to the repository root). All proofs print only
+Each statement paraphrases a Lean proposition. The main ones are stated in \texttt{Results/} (index:
+\texttt{Results/README.md}), the others in files whose name ends in \texttt{Statement.lean}; both import only Mathlib and
+files of these two kinds. The Lean name and file follow each theorem (paths relative to the repository root). All proofs print only
 \texttt{[propext, Classical.choice, Quot.sound]} under \texttt{\#print axioms}. Where Lean proves less than the
 sentence says, a remark says so.
 
@@ -25,7 +26,9 @@ sentence says, a remark says so.
 \begin{itemize}
 \item \emph{Relative error.} Almost every architecture gives a relative-error 2-design after $O(\log(n/\varepsilon))$
   blocks of gates that connect all sites (Theorems~\ref{thm:circuit}--\ref{thm:designcor}). A finer count by domain
-  walls gives depth $O(\log(n/\varepsilon))$ even for 1D brickwork (Theorems~\ref{thm:burnin}--\ref{thm:layers}).
+  walls improves the constants (Theorems~\ref{thm:burnin}--\ref{thm:layers}). For 1D brickwork the depth is
+  $\log(n/\varepsilon)/\log\frac{q^2+1}{2q}$ up to an additive constant (Theorem~\ref{thm:brick1d}), which cannot be
+  improved for fixed $q$ and $\varepsilon$ (Theorem~\ref{thm:bricklower}).
 \item \emph{Strong designs in measurable error} (two adaptive queries, including $U^\dagger$, $U^T$, $\bar U$). The depth is set by
   lightcones: explicit upper bounds for the standard architectures (Theorem~\ref{thm:arch}), general upper bounds from domain
   walls (Theorem~\ref{thm:wall}) and from random edges (Theorem~\ref{thm:randomedge}), and matching lightcone lower bounds (Theorems~\ref{thm:lightcone}--\ref{thm:depthlb}).
@@ -52,15 +55,26 @@ of gates on pairwise disjoint pairs. Throughout,
 Let $\Phi_C(X)=\mathbb E\,(C\otimes C)X(C\otimes C)^\dagger$ be the second-moment channel of a random unitary $C$.
 $C$ is a \emph{relative-error $\varepsilon$ 2-design} if
 $(1-\varepsilon)\Phi_{\mathrm{Haar}}\preceq\Phi_C\preceq(1+\varepsilon)\Phi_{\mathrm{Haar}}$ in the completely
-positive order. $C$ is a \emph{strong $\varepsilon$-approximate 2-design} if its \emph{measurable error}, the largest
-distinguishing advantage over Haar of an adaptive experiment making two queries to any of $U,U^T,U^\dagger,\bar U$,
-is at most $\varepsilon$. Strong designs are due to Schuster, Ma, Lombardi, Brand\~ao and Huang (arXiv:2509.26310) and
-measurable error to Cui, Schuster, Mao, Huang and Brand\~ao (arXiv:2507.06216); the quantity here is $\mathrm{Err}_2$
+positive order. $C$ is a \emph{strong $\varepsilon$-approximate 2-design} if its \emph{measurable error} is at most
+$\varepsilon$: for every adaptive experiment that makes two queries to any of $U,U^T,U^\dagger,\bar U$, the total variation
+distance between the distribution of its outcome and the one for a Haar-random unitary is at most $\varepsilon$. In other
+words, with two queries one can tell $C$ from Haar, each occurring with probability $\frac12$, with probability at most
+$\frac12+\frac\varepsilon2$.
+
+Strong designs are due to Schuster, Ma, Lombardi, Brand\~ao and Huang (arXiv:2509.26310) and
+measurable error to Cui, Schuster, Mao, Huang and Brand\~ao (arXiv:2507.06216). The latter bound the trace norm between the
+final states, which is twice the quantity used here; ours is $\mathrm{Err}_2$
 of Parella-Dilm\'e, Barber\`a-Rodr\'iguez, Oliviero and Mele (arXiv:2608.13491).
 \end{definition}
 
-\noindent Lean states most strong-design results for experiments whose intermediate channel is a single unitary and
-whose measurement has two outcomes; \texttt{StrongDesign.MeasurableEquivalence} shows this loses nothing, and the
+\noindent Lean: \texttt{ApproxDesign.IsRelativeDesign} and \texttt{ApproxDesign.IsStrongDesign}
+(\texttt{Results/Definitions/Designs.lean}), in terms of experiments with a memory, arbitrary channels before the queries
+and any finite measurement at the end. \texttt{RelativeIffMomentOrder} and \texttt{StrongIffTV}
+(\texttt{Results/Definitions/Equivalence.lean}) state that they agree with the definitions above. The bounds for specific architectures
+(Theorem~\ref{thm:arch}) are stated with \texttt{IsStrongDesign}. The general criteria (\texttt{wallBlocks},
+\texttt{strongDesignUniversal}, \texttt{strongDesignBoundedDegree}), the bound \texttt{twoDesignWeak} for two queries in the
+same direction and most of the results in \texttt{Misc/} are stated for experiments whose intermediate channel is a single unitary and
+whose measurement has two outcomes; \texttt{StrongDesign.MeasurableEquivalence} shows this loses nothing, and
 companions with suffix \texttt{Meas} (\texttt{strongDesignUniversalMeas}, \dots) state the measurable-error conclusions
 (\texttt{Designs/TwoCopies/MeasurableError/Statement.lean} or, for superseded results, \texttt{Misc/}).
 
@@ -121,6 +135,16 @@ $\frac{2\log n+\log(1/\varepsilon)}{\log(1/\theta)}+O(1)$ for (a) and $O(\log^2n
 \texttt{brickworkDesign} (\texttt{Misc/Designs/BlockEquilibration/BrickworkCircuitStatement.lean}). The explicit depths in the last
 sentence are derived on paper from the formulas for $\delta$.
 
+\begin{theorem}[Sharp depth for 1D brickwork]\label{thm:brick1d}
+Let $q\ge2$, $n\ge2$ and $0<\varepsilon\le1$. On an open chain of $n$ qudits,
+\[
+T\;\ge\;\frac{\log n+\log\frac1\varepsilon}{\log\frac{q^2+1}{2q}}+30
+\]
+alternating layers of 1D brickwork, starting with either type of layer, form a relative-error $\varepsilon$ 2-design. For
+qubits this is $4.48\log\frac n\varepsilon+30$.
+\end{theorem}
+\noindent Lean: \texttt{StrongDesign.relativeDesignBrickwork1D} (\texttt{Results/Weak/Relative/SecondMoments.lean}).
+
 \begin{theorem}[Lower bound for 1D brickwork]\label{thm:bricklower}
 Let $n\ge4$ be even, and let $T\ge1$ layers of 1D brickwork have relative error $\varepsilon$. Put
 $\mu_j=\frac{2q}{q^2+1}\cos\frac{j\pi}n$ and
@@ -138,7 +162,7 @@ T\;\ge\;\frac{1}{\log(1/\mu_1)}\,\log\frac{4(q^2-1)\cot^2(\pi/n)}{(q^2+1)\,n\,\v
 \end{theorem}
 \noindent Lean: \texttt{BlockEquilibration.brickworkCircuitLower}, \texttt{brickworkDepthLower}
 (\texttt{Misc/Designs/BlockEquilibration/BrickworkLowerStatement.lean}). For fixed $q$ and $\varepsilon$ and large $n$ the depth bound is
-$\log(n/\varepsilon)/\log\frac{q^2+1}{2q}$ up to a bounded term.
+$\log(n/\varepsilon)/\log\frac{q^2+1}{2q}$ up to a bounded term, as in Theorem~\ref{thm:brick1d}.
 
 \paragraph{Remark (what Lean proves).} For Theorems~\ref{thm:burnin}--\ref{thm:layers} Lean proves the bound for the
 reduced chain: in the basis of tensor products of the local projectors onto the symmetric and antisymmetric subspaces
@@ -354,21 +378,23 @@ Logarithms are natural, and depth is counted in layers.
 \hline
 Architecture & Relative error & Strong (upper) & Strong (lower) \\
 \hline
-1D brickwork & $17(2\log n+\log\frac1\varepsilon)$ & $6.2\,n+9\log\frac n\varepsilon$ & $n-1$ \\
+1D brickwork & $4.48\log\frac n\varepsilon+30$ & $6.2\,n+9\log\frac n\varepsilon$ & $n-1$ \\
 $D$-dim.\ brickwork & $34D\log\frac n\varepsilon$ & $134D^3n^{1/D}+O(D\log\frac n\varepsilon)$ & $D(n^{1/D}-1)$ \\
 Hypercube, $n=2^d$ & $O(\log^2n+\log\frac1\varepsilon)$ & $d\,(24\log n+26\log\frac{2n}\varepsilon+8)$ & $d$ \\
 Random matchings & $51\log\frac n\varepsilon$ (typical) & $136\log\frac{2n}\varepsilon$ & $\log_2n$ \\
-Complete graph, random pairs & $10n\log\frac{16qn^2}\varepsilon$ gates & $17\,n\log\frac{2n}\varepsilon$ gates & -- \\
-Star, random edges & $20n\log\frac{16qn^2}\varepsilon$ gates & $34\,n\log\frac{2n}\varepsilon$ gates & -- \\
+Complete graph, random pairs & $10n\log\frac{16qn^2}\varepsilon$ gates & $17\,n\log\frac{2n}\varepsilon$ gates & $\Omega(n\log\frac n\varepsilon)$ gates \\
+Star, random edges & $20n\log\frac{16qn^2}\varepsilon$ gates & $34\,n\log\frac{2n}\varepsilon$ gates & $\Omega(n\log\frac n\varepsilon)$ gates \\
 \hline
 \end{tabular}
 \end{center}
 Constants are rounded, lower-order terms are dropped where marked, and the conditions and exact forms are below.
 ``Relative error'' for the random-pair models is that of the two-copy channel averaged over the pairs
-(Theorem~\ref{thm:relblocks}).
+(Theorem~\ref{thm:relblocks}). The lower bounds for the random-pair models are for $\varepsilon\le\frac14$ and hold already for queries to
+$U$ only.
 
 \paragraph{1D brickwork} ($n\ge4$ qudits on a line, layers alternating between the even and the odd bonds).
-Relative error: Theorem~\ref{thm:layers}(a). Strong: two consecutive layers form a connected block, so the connectivity-only
+Relative error: Theorem~\ref{thm:brick1d}; the count by domain walls (Theorem~\ref{thm:layers}(a)) gives
+$17\log n+8.5\log\frac1\varepsilon$. Strong: two consecutive layers form a connected block, so the connectivity-only
 variant applies with $R\ge3.11(n-2)+4.49\log(n/\varepsilon)$ and $R\ge\kappa$ pairs of layers
 (\texttt{strongDesignUniversalSharp}, \texttt{Misc/Designs/Sharpenings/UniversalStatement.lean}). Lower bound:
 Theorem~\ref{thm:depthlb}(a) with the distance $n-1$ between the end sites. Strong depth is $\Theta(n)$.
@@ -421,28 +447,34 @@ random perfect matching).
 \end{itemize}
 
 \paragraph{Complete graph} (the $M$ gates act on independent, uniformly random pairs of distinct sites). The cut
-weights are $w(\partial A)=2|A|(n-|A|)/(n(n-1))$, so $c_G=2/n$.
+weights are $w(\partial A)=2|A|(n-|A|)/(n(n-1))$; the smallest is $2/n$, for a single site.
 \begin{itemize}
 \item \emph{Relative error} (averaged over the pairs): $M\ge10\,n\log(16\,q\,n^2/\varepsilon)$ gates
   (\texttt{relativeDesignAllToAll}).
 \item \emph{Strong} (averaged over the pairs): $M\ge17\,n\log\frac{2n}\varepsilon$ gates (\texttt{twoDesignAllToAll}).
 \end{itemize}
 Both are $O(n\log(n/\varepsilon))$ gates. The lightcone bounds of Theorem~\ref{thm:depthlb} are stated for fixed
-schedules; for random pairs, a site that no gate touches already gives a large advantage, which forces $M$ of order
-$n\log(1/\varepsilon)$ (not formalized). On all-to-all hardware with layers, the hypercube and random matchings above
+schedules. For random pairs, $n\ge3$ and $\varepsilon\le\frac14$, already a weak design (queries to $U$ only) needs
+$M\ge\frac n{48}\log\frac1\varepsilon$ and $M\ge\frac n{16}(\log n-6)$ gates (\texttt{StrongKDesign.randomEdgeLowerComplete},
+\texttt{Results/LowerBounds/Geometry.lean}), so the order $n\log(n/\varepsilon)$ is optimal. On all-to-all hardware with layers, the hypercube and random matchings above
 are the layered counterparts.
 
 \paragraph{Star} (sites $0,1,\dots,n-1$ with centre $0$; the $M$ gates act on independent, uniformly random edges
 $\{0,i\}$). Every gate acts on the centre, so depth equals the number of gates. The cut weights are smallest for a
-single leaf: $c_G=1/(n-1)$.
+single leaf, $1/(n-1)$.
 \begin{itemize}
 \item \emph{Relative error} (averaged): $M\ge20(n-1)\log(16\,q\,n^2/\varepsilon)$ (\texttt{relativeDesignTree}).
 \item \emph{Strong} (averaged): $M\ge34(n-1)\log\frac{2n}\varepsilon$ (\texttt{twoDesignStar}).
+\item \emph{Lower bound} (averaged; already for weak designs, $n\ge3$, $\varepsilon\le\frac14$):
+  $M\ge\frac{n-1}{24}\log\frac1\varepsilon$ and $M\ge\frac{n-1}8(\log(n-1)-6)$ (\texttt{StrongKDesign.randomEdgeLowerStar},
+  \texttt{Results/LowerBounds/Geometry.lean}).
 \end{itemize}
-This is about twice the gate count of the complete graph. If instead every block applies the $n-1$ edges in a fixed
+The upper bounds are about twice those of the complete graph. If instead every block applies the $n-1$ edges in a fixed
 order, then a set consisting of the centre and the first $s$ leaves in that order has wall cost $1$, so the wall time is
 $\lfloor n/2\rfloor$. The best bound then comes from the connectivity-only variant: $3.11(n-2)+O(\log\frac
-n\varepsilon)$ blocks, $O(n^2)$ gates. Two blocks already make every lightcone cover all sites, so for fixed-order
-blocks the gap between $O(n^2)$ and $\Omega(n)$ gates is open.
+n\varepsilon)$ blocks, $O(n^2)$ gates. Two blocks already make every lightcone cover all sites, so Theorem~\ref{thm:lightcone} says nothing
+beyond that. For $\varepsilon\le\frac14$ every circuit needs at least $n(\log n-9)/(4\log(q^2+1))$ gates
+(\texttt{StrongKDesign.gateCountLower}, \texttt{Results/LowerBounds/GateCount.lean}). For fixed-order blocks the gap between
+$O(n^2)$ and $\Omega(n\log n)$ gates is open.
 
 \end{document}

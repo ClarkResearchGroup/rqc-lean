@@ -72,9 +72,8 @@ The circuit is cut into two halves. The first is a $2$-design followed by a \emp
 followed by a $2$-design. After an accurate enough $2$-design, the middle part brings the parallel $k$-error down to
 $\theta=\varepsilon^2/(8(2k+1)^2)$, and Theorem~\ref{t:cascade} gives strong error $\varepsilon$. For fixed circuits the
 $2$-design cost enters twice, whatever $k$ is; for random edges the $2$-design gate count is multiplied by a constant
-that depends on $q$ and $k$. The path gap enters only through the middle parts. Theorem~\ref{t:matched2} is proved
-differently, with $k-1$ strong $2$-designs and $k-2$ middle parts between them. Further theorems of that kind are in
-\lean{Misc/}.
+that depends on $q$ and $k$. The path gap enters only through the middle parts. An older
+construction, with $k-1$ strong $2$-designs and $k-2$ middle parts between them, is in \lean{Misc/}.
 
 %======================================================================
 \section{Strong $k$-designs: random edges}
@@ -136,8 +135,7 @@ with error $\varepsilon/n$.
 \begin{theorem}[Any architecture]\label{t:arb}
 Let $q\ge2$, $k\ge2$, $g\ge1$ and $0<\varepsilon\le1$. Fix a type of block in which the gates connect all $n$ sites and every gate
 shares a site with at most $g$ earlier and at most $g$ later gates of the block. Suppose that, for every $0<\eta\le1$, any circuit
-containing $R_2(\eta)$ disjoint blocks of this type is a strong $2$-design with error $\eta$ and has error at most $\eta$ for one
-copy of $U\otimes\bar U$ applied in parallel. Then any circuit containing
+containing $R_2(\eta)$ disjoint blocks of this type is a strong $2$-design with error $\eta$. Then any circuit containing
 \[
 2\lceil R_2(\eta)\rceil+2N,\qquad N=O(\log^2n),
 \]
@@ -190,7 +188,7 @@ is $O(n^{1/D})$, which cannot be improved in order, already for $k=2$ (\lean{des
 \begin{theorem}[Any sweeps, from a $2$-design count]
 Let every sweep belong to a class of sweeps of $G$ in which every edge of $G$ occurs and every gate shares a site with at most $g$
 earlier and at most $g$ later gates of the sweep. Suppose that, for every $0<\eta\le1$, any $R_2(\eta)$ consecutive sweeps of the class
-form a strong $2$-design with error $\eta$ and have error at most $\eta$ for one copy of $U\otimes\bar U$ applied in parallel. Then
+form a strong $2$-design with error $\eta$. Then
 $2\lceil R_2(c\,\varepsilon^4/k^6)\rceil+C\,A$ consecutive sweeps of the class form a strong $k$-design with error $\varepsilon$, where
 $C$ and $c>0$ depend on $q$ and $g$. The maximum degree of $G$ does not enter separately.
 \end{theorem}
@@ -215,6 +213,47 @@ Let each layer apply gates to an independent, uniformly random matching of $\lfl
 layers the circuit is a strong $k$-design with error $\varepsilon$.
 \end{theorem}
 {\raggedright\noindent Lean: \lean{matchingDesign} (\lean{Results/Strong/Additive/HigherMoments/Matchings.lean}).\par}
+
+%======================================================================
+\section{Strong $k$-designs with relative error}
+
+A random unitary is a strong $k$-design \emph{with relative error} $\varepsilon$ if, for every adaptive experiment with $k$ queries
+to any of $U$, $U^T$, $U^\dagger$, $\bar U$, the probability of every outcome is within a factor $1\pm\varepsilon$ of the one for a
+Haar-random unitary (Lean: \lean{ApproxDesign.IsStrongRelativeDesign}, \lean{Results/Definitions/DesignVariants.lean}). Let
+\[
+m_k=\int_{U(q^2)}|\tr u|^k\,du ,\qquad m_2=1,\qquad m_k\le q^{2(k-2)}\quad(k\ge2).
+\]
+
+\begin{theorem}[Random matchings, relative error]\label{t:relmatch}
+Let every layer apply gates to an independent, uniformly random matching of $\lfloor n/2\rfloor$ pairs of the $n$ sites. For all
+$q\ge2$ and $\frac2{q^2+1}<r<1$ there is $n_0(q,r)$ such that, for $n\ge n_0(q,r)$, $k\ge2$ and $0<\varepsilon\le1$,
+\[
+T\ \ge\ \frac{n\bigl(k\log q+\frac12\log m_k\bigr)+\log\frac1\varepsilon}{\log\frac1r}
+\]
+layers form a strong $k$-design with relative error $\varepsilon$.
+\end{theorem}
+{\raggedright\noindent Lean: \lean{matchingRelDesign} (\lean{Results/Strong/Relative.lean}). The threshold $n_0$ is existential.\par}
+
+\begin{theorem}[One-dimensional brickwork, relative error]\label{t:relbrick}
+Let $q\ge2$, $k\ge2$, $n\ge2$ and $0<\varepsilon\le1$. On an open chain of $n$ sites
+\[
+T\ \ge\ 1+\frac{(n+2)\,k\log q+\frac{n-2}2\log m_k+\log\frac1\varepsilon}{\log\frac{q^2+1}{2q}}
+\]
+alternating layers of brickwork form a strong $k$-design with relative error $\varepsilon$.
+\end{theorem}
+{\raggedright\noindent Lean: \lean{brickworkRelDesign} (\lean{Results/Strong/Relative.lean}).\par}
+
+\begin{theorem}[The depth is linear in $n$]\label{t:relorder}
+Let $q\ge2$, $k\ge2$, $n\ge2$ and $\varepsilon>0$. If $T$ layers of random matchings, or of brickwork on an open chain, form a strong
+$k$-design with relative error $\varepsilon$, then
+\[
+T\ \ge\ \frac{(n-1)\log q^2-\log(1+\varepsilon)}{\log(q^2+1)} .
+\]
+Conversely, $T\ge\bigl(2nk\log q+\log\frac1\varepsilon\bigr)/\log\frac{2(q^2+1)}{(q+1)^2}$ layers are enough for random matchings, and
+$T\ge1+\bigl(2nk\log q+\log\frac1\varepsilon\bigr)/\log\frac{q^2+1}{2q}$ for brickwork.
+\end{theorem}
+{\raggedright\noindent Lean: \lean{matchingRelOrder}, \lean{brickworkRelOrder} (\lean{Results/Strong/Relative.lean}). The lower bound is a
+special case of Theorem~\ref{t:mixed}.\par}
 
 %======================================================================
 \section{Lower bounds}
@@ -263,7 +302,7 @@ m\,T\ \ge\ (E-m)\bigl((k-1)\log\tfrac{16}{15}-\log(1+\varepsilon)\bigr).
 {\raggedright\noindent Lean: \lean{RelativeOrder.relRandomEdgeOrderLower} with $C=1+\varepsilon$
 (\lean{Results/LowerBounds/RelativeError.lean}). It uses only the upper bound on the Choi matrix.\par}
 
-\begin{theorem}[Relative error with one $U$ and one $\bar U$]
+\begin{theorem}[Relative error with one $U$ and one $\bar U$]\label{t:mixed}
 Suppose the Choi matrix of the average channel of $U\otimes\bar U$ for a circuit on $n\ge2$ sites is at most $C$ times that of Haar. If the
 schedule is fixed, every site carries at least
 \[
@@ -301,7 +340,7 @@ error $\varepsilon$.
 of these trees is above the bound $q^2+1$ of Theorem~\ref{t:sweep}(c).\par}
 
 \begin{theorem}[Depth in $n$]\label{t:lower}
-Let $k\ge2$. A circuit of $t$ layers of disjoint gates that is a weak $k$-design with error $\varepsilon<1$ has
+Let $k\ge2$. A schedule of $t$ layers of disjoint gates, fixed in advance, that is a weak $k$-design with error $\varepsilon<1$ has
 $t\ge\bigl(\log n-c(q,\varepsilon)\bigr)/\bigl(2\log(q^2+1)\bigr)$, provided $q^n+1\ge2/(1-\varepsilon)$.
 \end{theorem}
 {\raggedright\noindent Lean: \lean{weakDepthNecessary} (\lean{Results/LowerBounds/GateCount.lean}).\par}

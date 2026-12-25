@@ -55,7 +55,7 @@ Projects with their own README describe their layout there.
 |---|---|---|---|
 | `RqcLean` (namespace `Rqc`) | `RqcLean/` | The core, a library of Haar moments: Haar integration on `U(d)` (and on `U(ι)` for any finite index type) with one conjugation API `cj U X = U X U†`; twirls of degree 1 and 2, degree-3/4 moment tables, the degree-`k` Weingarten calculus; Poincaré inequality on `U(d)`; Harish-Chandra's formula and the Pieri rule for power sums; matrix analysis (spectral frames, Loewner order, matrix logarithm, Klein's inequality, bicommutant theorem); partial traces and local gates; Markov chains driven by i.i.d. gates; Kraus maps; quantum relative entropy and Jensen–Shannon divergence with conditional expectations; scalar analysis (entropy, KL, Gronwall, Euler–Maclaurin). Guide: `RqcLean/README.md` | Mathlib |
 | `ExactEntropy` | `Monitored/ExactEntropy/` | Entropy of the weakly monitored walk `W_t = U_t B ⋯ U_1 B`: mean to `O(1/d)`, variance, concentration, convergence in probability. Guide: `Monitored/ExactEntropy/README.md` | `RqcLean` |
-| `EntropyRates` | `Monitored/EntropyRates/` | The mean entropy to second order (exact `1/d²` coefficient) and the concentration bounds that use it. A leaf: only the audit files import it. Guide: `Monitored/EntropyRates/README.md` | `RqcLean`, `ExactEntropy` |
+| `EntropyRates` | `Monitored/EntropyRates/` | The mean entropy to second order (exact `1/d²` coefficient) and the concentration bounds that use it. A leaf: on the main line only the audit files import it. Guide: `Monitored/EntropyRates/README.md` | `RqcLean`, `ExactEntropy` |
 | `Noisy` | `Monitored/Noisy/` | Random compositions of a Kraus family: exact second moments, purity and noise-floor bounds, Born/forced measure transfer, and Theorem A (the moment hierarchy, `Monitored/Noisy/TheoremA/`) | `RqcLean`, `Monitored/ExactEntropy/Statement.lean` (Mathlib-only) |
 | `Results` | `Results/` | The statements of the design theorems, as definitions `Foo : Prop`, with their definitions and constants. The proof of `Foo` is the theorem `foo` in `Designs/`; `HeadlineAudit.lean` pairs all of them. Guide: `Results/README.md` | Mathlib, files of `Designs/` whose name ends in `Statement` |
 | `Designs` | `Designs/` | Unitary designs from random circuits: additive and relative error, two copies and `k` copies, upper and lower bounds. Folders above. Namespaces are those of the former libraries (`StrongDesign`, `StrongKDesign`, `BlockEquilibration`, `ApproxDesign`). Guides: `Designs/TwoCopies/README.md`, `Designs/KCopies/README.md`, `Designs/LowerBounds/README.md`, `Designs/Strong/Additive/SecondMoments/Trees/README.md` | `RqcLean`, `Results` (single files), `PathGap` (only `Designs/KCopies/Step2GatesToRegion/{PathGapValue, RegionNorms}.lean`), `Monitored/ExactEntropy/Statement.lean` (only `Designs/TwoCopies/ConnectedBlocks/`) |
@@ -66,7 +66,7 @@ Projects with their own README describe their layout there.
 
 ## How they relate
 
-- **`EntropyRates` is a leaf.** Nothing imports it except `Audit.lean` and `HeadlineAudit.lean`. `Theorem4`, stated in
+- **`EntropyRates` is a leaf.** On the main line only `Audit.lean` and `HeadlineAudit.lean` import it; four files in `Misc/EntropyRates/` do too. `Theorem4`, stated in
   `ExactEntropy/Statement.lean`, is proved in it, so checking its axioms needs `import EntropyRates`. The proofs of
   `Theorem3`, `Theorem3'`, `TheoremConc` and `TheoremConc2` are in `Misc/EntropyRates/`, their statements in
   `Misc/ExactEntropy/`.

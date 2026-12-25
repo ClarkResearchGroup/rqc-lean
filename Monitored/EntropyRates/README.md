@@ -1,14 +1,15 @@
 # `EntropyRates` — sharper rates for the mean entropy, and concentration
 
 `EntropyRates` is a **leaf library**: it imports `RqcLean` (the core, namespace `Rqc`; `../../RqcLean/README.md`) and `ExactEntropy`
-(`../ExactEntropy/README.md`), and nothing imports it except the two audit files `Audit.lean` and `HeadlineAudit.lean`
-(`grep -rn "import EntropyRates" RqcLean ExactEntropy Noisy` is empty). It has 62 files and 18.5k lines
+(`../ExactEntropy/README.md`), and on the main line only the two audit files `Audit.lean` and `HeadlineAudit.lean` import it
+(`grep -rn --include="*.lean" "import EntropyRates" RqcLean Monitored/ExactEntropy Monitored/Noisy Designs Results HigherMoment` is empty). In `Misc/`, four files of
+`Misc/EntropyRates/` import it. It has 62 files and 18.5k lines
 (the root file `EntropyRates.lean` is not counted); the import closure is `RqcLean`, `ExactEntropy` and these files (module counts of the closure were not recomputed after the move of `Misc/`).
 
 It holds everything that goes beyond the `O(1/d)` mean of `ExactEntropy`: four notes that refine the error term of
 `Main.main_clean` to second order in `1/d` (the "rate notes"), the closed-form profiles `φ(τ)` and `g(τ)`, and the proof of Theorem 4. The proofs of Theorems 3 and 3′ and of the two concentration bounds `theoremConc` and `theoremConc2` that need Theorem 4 are in `Misc/EntropyRates/` (they are superseded by Theorem 4, resp. by `theoremConc3`). The
-walk, the one-step pivot algebra, the Brownian comparison, the first-order theorems 1 and 2, the variance bounds and the log-free
-concentration bound `theoremConc3` stay in `ExactEntropy`; its spine (`theorem1Lim → theoremConc3 → {theoremMeanAllTau,
+walk, the one-step pivot algebra, the Brownian comparison, the log-free variance bound and the log-free
+concentration bound `theoremConc3` are in `ExactEntropy`, the first-order theorems 1 and 2 and the other variance bounds in `Misc/ExactEntropy/`; its spine (`theorem1Lim → theoremConc3 → {theoremMeanAllTau,
 theoremVar3_final}`) uses no module of this library.
 
 ## Main results
@@ -96,7 +97,7 @@ Notes 1 and 2 have no main theorem of their own; their directories hold the lemm
 ## What the leaf takes from `ExactEntropy`
 
 Many `ExactEntropy` modules are imported directly (the count was not redone after the move of files to `Misc/`). The most used are the analysis `Tools/EulerMaclaurinKernel` (17 files) and
-`Tools/PowerSumBounds` (9), `EulerMaclaurin`, the pivot lemmas `OneStep/Pivots` and the degree-three partition values `OneStep/Zeta3`, and the
+`Tools/PowerSumBounds` (10), `EulerMaclaurin`, the pivot lemmas `OneStep/Pivots` and the degree-three partition values `OneStep/Zeta3`, and the
 process: `Setting`, `Walk/{Process, Chain, Moments, GramSchmidt}`, `Fluct/{Process, VarZ}`, `MeanChannel/Process`, `Brownian/Model`, `Bridge`. The concentration proofs in `Misc/EntropyRates/` also import the
 variance proofs `VarianceConditionalProof`, `VarianceUnconditionalProof`, `VarianceThetaFreeProof` (all three are in `Misc/ExactEntropy/`). The modules that `ExactEntropy` itself needs (`OneStep/Pivots`,
 `OneStep/Zeta3`, `Fluct/EntropyBounds`, `Analysis/DBounds`) live in `ExactEntropy`, so the dependency runs one way only.

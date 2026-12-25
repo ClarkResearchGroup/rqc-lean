@@ -55,6 +55,25 @@ lower bound on the gap (`Designs/Model/PathGapStatement`). The final theorems in
 `k ≥ 2` (`pathGapGe_value` in `Designs/KCopies/Step2GatesToRegion/PathGapValue`, from the library `PathGap`). It does not depend on `k`; the theorems with cost
 `k log(2k)` need this. Statements with explicit constants contain this number.
 
+### Folders
+
+The folders `Step1` to `Step8` are all inside item 2 of the argument, the middle parts; `TwoHalves/` is items 3 and 4.
+
+| Folder | Content |
+|---|---|
+| `Averages/` | Twirls over gates and over regions as conditional expectations; from an entropy bound to the error for parallel queries |
+| `Pairs/` | Projections onto maximally entangled pairs of a forward and a conjugate copy |
+| `HilbertSchmidt/` | Contraction in Hilbert–Schmidt norm by a sweep; trace moments |
+| `Step1EntropyGrows/` | Entropy produced by a stretch of gates, at least a constant times the sum of the defects of the gates |
+| `Step2GatesToRegion/` | Path gap: the gates of a connected block of sites control the twirl of the block |
+| `Step3RegionsToAll/` | Overlapping blocks are glued to the twirl over all sites |
+| `Step4PairsAreRare/` | The weight of maximally entangled pairs is small after a 2-design and stays small under later gates |
+| `Step5OneUnitaryOrTwo/` | One unitary shared by the forward and the conjugate copies, compared with two independent ones; the difference is controlled by the defect weighted with pairs |
+| `Step6DefectShrinks/` | Effect of one gate on that weighted defect |
+| `Step7CloseRecursion/` | Sum over sets of sites and over windows; decay at cost `k log(2k)` |
+| `Step8PairsBack/` | Sectors with pairs: splitting into harmonic sectors and reassembly |
+| `TwoHalves/` | `cascadeLift` and the layout |
+
 ## Which middle count is where
 
 | Setting | Files | Count of a middle part, fixed `q`, `k`, `θ` |
@@ -152,8 +171,8 @@ The merging inequality and the iteration are due to Li (arXiv:2612.28380), who t
 
 `Designs/LowerBounds/WeakDepth/` (depth of order `log n` is necessary for weak designs), `Designs/Model/{ChoiStatement, ChoiAdaptive}` (Choi
 matrices of `t`-fold twirls and the step from a bound on them to adaptive experiments; the theorems for large local dimension, conditional on
-`LargeQSandwich`, are in `Misc/Designs/StrongKDesign/LargeQ*`), `Designs/Graphs/{Staircase, StaircaseStatement}` (definitions for blocks with a
-given expansion).
+`LargeQSandwich`, are in `Misc/Designs/StrongKDesign/LargeQ*`), `Designs/Graphs/{Staircase, StaircaseStatement}` (the
+schedule `(0,1), (1,2), …, (n−2, n−1)` on the path, which is a 1-sweep).
 
 ## Cost `k log(2k)`: sweeps, designed schedules, random matchings
 

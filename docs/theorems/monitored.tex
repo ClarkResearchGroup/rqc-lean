@@ -78,7 +78,8 @@ Then $\Var S_t \le V_S(\tau)$, $\bigl|\E S_t - (\log d - D(\tau))\bigr| \le \bet
 \]
 \end{theorem}
 \noindent Lean: \texttt{theoremVar3\_final}, \texttt{theoremMeanAllTau}, \texttt{theoremConc3}
-(\texttt{VarianceLogFreeStatement.lean}, \texttt{MeanAllTauStatement.lean}, \texttt{ConcLogFreeStatement.lean}).
+(\texttt{VarianceLogFreeStatement.lean}, \texttt{MeanAllTauStatement.lean}, \texttt{ConcLogFreeStatement.lean} in
+\texttt{ExactEntropy/}).
 The variance bound needs neither $p_2>0$ nor $t\ge1$.
 
 \begin{theorem}[Convergence in probability]
@@ -88,7 +89,7 @@ $d_n\to\infty$, $\varepsilon_n\to0$ and $\tau_n/d_n\to0$, where $\tau_n = \kappa
 S_{t_n} - \bigl(\log d_n - D(\tau_n)\bigr) \;\longrightarrow\; 0 \quad\text{in probability.}
 \]
 \end{theorem}
-\noindent Lean: \texttt{ExactEntropyStatement.theorem1Lim} (\texttt{Theorem1LimStatement.lean}).
+\noindent Lean: \texttt{ExactEntropyStatement.theorem1Lim} (\texttt{ExactEntropy/Theorem1LimStatement.lean}).
 
 %======================================================================
 \section{Noisy monitored dynamics: the moment hierarchy (Theorem A)}

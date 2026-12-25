@@ -1,7 +1,7 @@
 # Lower bounds for unitary designs
 
 Lower bounds on the number of gates or layers a circuit needs to be a design. A result belongs here if no proof of an upper
-bound uses it. Only the audit files and `Misc` import this folder. Namespaces are those of the definitions (`StrongKDesign`,
+bound uses it. Apart from the umbrella file `Designs.lean`, only the audit files and `Misc` import the proofs in this folder; `Results/LowerBounds/Geometry.lean` imports `NestedCuts/Statement`. Namespaces are those of the definitions (`StrongKDesign`,
 `StrongDesign`). This folder has the proofs; the main theorems are stated in `Results/LowerBounds/`, and those of `RelativeDepth/` in
 `Results/Strong/Relative.lean`. The `Statement.lean` files that are left have definitions and more general or intermediate bounds.
 

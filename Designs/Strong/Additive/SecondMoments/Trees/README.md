@@ -1,6 +1,6 @@
 # Strong 2-designs from random edges of the complete d-ary tree
 
-This folder is separate from the main line: only the audit files and `Misc` import it. The tree itself is defined in
+This folder is separate from the main line: apart from the umbrella file `Designs.lean`, only the audit files and `Misc` import its proofs, and `Results/Strong/Additive/SecondMoments/Trees.lean` imports `FillStatement` and `SlowSweeps/Statement`. The tree itself is defined in
 `Designs/Graphs/CompleteTreeStatement.lean`. Tree bounds that follow from the general theorems are on the main line:
 `twoDesignWeakTree` (`Designs/Strong/Additive/SecondMoments/ArchitecturesStatement.lean`), `rowTree` and `rowDaryTree`
 (`Designs/Strong/Additive/HigherMoments/Sweeps/`). The lower bound `treeSlowDesign` for repeated sweeps is in `Designs/Strong/Additive/SecondMoments/Trees/SlowSweeps/`.
