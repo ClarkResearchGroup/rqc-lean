@@ -79,6 +79,7 @@ Paths in this table are relative to `Misc/Designs/`.
 | `StrongKDesign/Tools/SetChain/` | Weighted count and decay with the number of edges as time scale (`weighted_count`, `setChain_decay`) | Special case of `weighted_count_cut`, `setChain_decay_cut` |
 | `StrongKDesign/RandomEdge/Chan` | Decay of the averaged channel and parallel error from a static inequality (`parErrLe_iidLawW_of_static`) | Used only by `StrongKDesign/RandomEdge/Assembly` |
 | `Trees/Star/Est` | Weakly good sites with a relaxed threshold (`IsDaryTree.riseEv_half_le`, `IsDaryTree.wkAt_of_not_riseEv`) | No user |
+| `StrongKDesign/StrongRel{Lower*, Test}`, `StrongDesign/Core/SiteWeight` | Strong relative error `ε` at order `k ≥ 2` for circuits of `T` layers: `(2/(q² + 1))^T ≤ (1 + ε) n(q² − 1)/(q^(2n) − 1)` (`strongRelDepthLower`), about `1.51 n` layers for qubits, and `T ≥ n/2` for `ε ≤ 1` (`strongRelDepthHalf`) | `mixedRandomBound` has the same order in `n` (`0.86 n` for qubits), bounds the gates at every site and does not need layers |
 
 ### Adaptive tests (`AdaptiveTests/`)
 

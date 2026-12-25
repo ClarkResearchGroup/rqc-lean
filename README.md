@@ -104,6 +104,14 @@ Lower bounds:
 - Graphs with bottlenecks: let f assign an integer level to each site and change by at most 1 along every edge of a graph with E edges, and let at most B_i > 0 edges join levels i and i + 1. If T uniformly random edges are a strong k-design, k ≥ 2, with error at most 1/4, then T ≥ (E/10) Σ 1/B_i, summed over the levels between any two sites (`nestedCuts_design`). A chain of r cliques joined by single edges needs order rE gates.
 - On the complete b-ary qubit tree with b ≥ 17, at most exp(c √(log n)) repetitions of one sweep are not a strong k-design for any k ≥ 2 and any fixed error below 1, on tall enough trees; c depends on b (`StrongDesign.TreeSlow.treeSlowDesign`).
 
+### Strong k-designs with relative error
+
+**Independent random matchings** (`matchingRelDesign`). T ≥ (2nk log q + log(1/ε)) / log(2(q² + 1)/(q + 1)²) layers, each a uniformly random maximum matching of the complete graph with independent Haar gates, form a strong k-design with two-sided relative error ε, for every q ≥ 2, n ≥ 2, k and ε > 0. For qubits this is 13.2 nk + 9.5 log(1/ε). After the same number of layers, every outcome of every adaptive experiment with at most k queries to U, Uᵀ, U† and Ū, in any order, has a probability within a factor 1 ± ε of its Haar value (`matchingRelDesignAdaptive`).
+
+**One-dimensional brickwork** (`brickworkRelDesign`, `brickworkRelDesignAdaptive`). T ≥ 1 + (2nk log q + log(1/ε)) / log((q² + 1)/(2q)) alternating layers on an open chain of n ≥ 2 sites form a strong k-design with two-sided relative error ε, for every q ≥ 2, k and ε > 0, and the same adaptive bound holds. For qubits this is 1 + 6.3 nk + 4.5 log(1/ε).
+
+**Both depths have order n for every constant k ≥ 2** (`matchingRelOrder`, `brickworkRelOrder`). For k ≥ 2 and ε > 0, T ≥ ((n − 1) log q² − log(1 + ε)) / log(q² + 1) layers are necessary, for random matchings and for brickwork; for ε ≤ 1 and n ≥ 4 this is at least n/2. It follows from `mixedRandomBound` (Lower bounds).
+
 ### Weak k-designs
 
 **Weak k-designs with relative error on every architecture** (`relKDesign`). Any fixed circuit of two-site Haar gates that contains C(q, k) log(n/ε) disjoint connected blocks is a weak k-design with relative error ε, for every q ≥ 2, k ≥ 1 and 0 < ε ≤ 1. A connected block is a run of consecutive gates that connects all n sites; its size, the order of its gates, the geometry and the gates between blocks are arbitrary. The same circuits have error at most ε in every adaptive experiment with k queries that are all to U or Uᵀ, or all to U† or Ū (`relKDesignAdaptive`), hence also additive weak error at most ε (`relKDesignWeak`). The constant C(q, k) is existential, and the value from the proof is astronomically large. Mixed experiments, with queries to both U and U†, are not covered.

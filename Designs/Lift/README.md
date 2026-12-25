@@ -67,6 +67,20 @@ additive error on both sides and no term `(E/c) log n`. For `T₂` it, too, need
 (`Tools/ScaleChain/`), and `T₂` pays for each level through a lower bound from many disjoint cuts (`RandomEdge/LogLog/ManyCuts`). The
 constant is existential.
 
+## Strong relative-error designs
+
+`StrongRelStatement` defines two-sided relative error in every sector `p + p' ≤ k` (`StrongRelLe`) and its form for adaptive experiments
+(`StrongRelProbLe`); `StrongRelAdaptive` derives the second from the first for any ensemble. A Hilbert–Schmidt contraction by `δ` gives
+relative error `δ q^(2nk)` (`relSandwich_of_contraction` in `RelDesign/RelSandwich`). For random matchings one layer contracts by
+`(q + 1)²/(2(q² + 1))` (`matchLayer_norm` in `Matching/LayerNorm`, from the brickwork norm on the path), which gives `matchingRelDesign`
+(`Architectures/Matchings/Complete/MatchingRelDesign`) in depth `O(nk + log(1/ε))` with explicit constants. No 2-design seed is used.
+
+For a fixed circuit only the contraction is needed: `strongRelLe_of_chanList_contraction` in `StrongRelChannel` turns a contraction by `δ`
+in every sector into relative error `δ q^(2nk)`. For brickwork on the open chain every layer after the first contracts by
+`2q/(q² + 1)` (`Brickwork/RelNorm`), which gives `brickworkRelDesign` (`Architectures/Brickwork/BrickworkRelDesign`).
+
+Depth of order `n` is necessary for every `k ≥ 2`: `matchingRelOrder` and `brickworkRelOrder` in `Designs/LowerBounds/RelativeDepth/`.
+
 ## Weak relative-error designs
 
 `RelDesignStatement`, `RelDesignRandomStatement` and `RelDesign/` are a separate argument: any fixed circuit with `C(q, k) log(n/ε)` disjoint

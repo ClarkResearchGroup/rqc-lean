@@ -200,6 +200,7 @@ import Misc.Designs.Sharpenings.Wall
 import Misc.Designs.Sharpenings.WallStatement
 import Misc.Designs.StrongDesign.Coins
 import Misc.Designs.StrongDesign.CompleteK1
+import Misc.Designs.StrongDesign.Core.SiteWeight
 import Misc.Designs.StrongDesign.DepthStatement
 import Misc.Designs.StrongDesign.MeasurableStatement
 import Misc.Designs.StrongDesign.ProofMeasurable
@@ -401,6 +402,10 @@ import Misc.Designs.StrongKDesign.Sandwich.ParallelTest
 import Misc.Designs.StrongKDesign.Sandwich.PositiveLink
 import Misc.Designs.StrongKDesign.Sandwich.Realize
 import Misc.Designs.StrongKDesign.Sandwich.Represent
+import Misc.Designs.StrongKDesign.StrongRelLower
+import Misc.Designs.StrongKDesign.StrongRelLowerArith
+import Misc.Designs.StrongKDesign.StrongRelLowerStatement
+import Misc.Designs.StrongKDesign.StrongRelTest
 import Misc.Designs.StrongKDesign.SweepSharp.ColourBurn
 import Misc.Designs.StrongKDesign.SweepSharp.ColourLemma
 import Misc.Designs.StrongKDesign.SweepSharp.LocalSweep
