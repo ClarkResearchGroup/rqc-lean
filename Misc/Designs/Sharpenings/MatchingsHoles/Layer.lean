@@ -16,8 +16,8 @@ chain that starts from `V`. `PsiLip L F` says that `|F V - F W| ≤ L (ψ |V| - 
 * `psiLip_layerOp_card`: after one layer a bounded function of the size has the constant `3 q n^(3/2)`.
 
 The factor `1 + 128/n` comes from the average over the matching: `ψ` of the number `o` of pairs that meet `V` is
-compared with `ψ |V|`. The part `1/w` of `ψ` satisfies the comparison without loss (`PairCount.invOcc_sub_le`), and for the rest
-the mean of `|V| - o ≤ |V|²/(n - 1)` is enough.
+compared with `ψ |V|`. The part `1/w` of `ψ` satisfies the comparison without loss (`PairCount.invOcc_sub_le`), and for the
+rest the mean of `|V| - o ≤ |V|²/(n - 1)` is enough.
 -/
 
 open Finset

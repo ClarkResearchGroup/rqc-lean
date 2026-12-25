@@ -11,8 +11,8 @@ the schedules stands outside the distance. Here it stands inside: only the avera
 * `OppositeForm`: for every experiment there are coefficients `0 ≤ c s s' ≤ p s`, `∑ p s = 1`, that do not depend on the
   schedule, such that the difference of the acceptance probabilities is `∑ (K(s, s') - K_H(s, s')) c s s'`.
 * `RandomSchedule.advantage_opposite_le_osc`: if, for every test function `g` with values in `[0, 1]`, the averaged
-  value of `g` at the end of the support chain depends on the nonempty starting set by at most `d`, then the advantage is at
-  most `d`.
+  value of `g` at the end of the support chain depends on the nonempty starting set by at most `d`, then the advantage is
+  at most `d`.
 -/
 
 open MeasureTheory Matrix Finset
