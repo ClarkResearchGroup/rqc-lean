@@ -204,7 +204,7 @@ open TU
 
 section Decay
 
-variable {Ω κ : ℝ}
+variable {n q : ℕ} {G : SimpleGraph (Fin n)} {w : Edge n → ℝ} {lam Ω κ : ℝ}
 
 theorem Fw_le_one (hn : 2 ≤ n) (hl1 : 1 ≤ lam) (hl2 : lam < (q : ℝ) ^ 2) (V : Finset (Fin n)) :
     Fw G lam (m0U q lam) V ≤ 1 := by
