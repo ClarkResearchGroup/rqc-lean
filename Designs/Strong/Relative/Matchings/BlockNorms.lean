@@ -1,4 +1,4 @@
-import RqcLean.Matrix.ThreeProjections
+import RqcLean.Matrix.Projections.ThreeProjections
 
 /-!
 # Projections indexed by sets of sites, and the norms of products of two overlapping ones

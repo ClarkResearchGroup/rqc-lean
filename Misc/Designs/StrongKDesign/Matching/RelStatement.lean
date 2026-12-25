@@ -9,10 +9,10 @@ import Misc.Designs.StrongKDesign.StrongRelStatement
 This file imports only Mathlib (through the Statement files it imports). The proof is in
 `Misc/Designs/Architectures/Matchings/Complete/MatchingRelDesign.lean`.
 
-* `MatchingRelDesignAdaptive`: after the number of layers of `MatchingRelDesign`, every outcome of every adaptive experiment
+* `MatchingRelDesignAdaptive`: after the number of layers of `MatchingRelDesignAll`, every outcome of every adaptive experiment
   with at most `k` queries `U, Uᵀ, U†, Ū` has a probability within a factor `1 ± ε` of its Haar value.
 
-Superseded: `MatchingRelDesign` (`Results/Strong/Relative.lean`) says the same with the definition
+Superseded: `MatchingRelDesignAll` (`Designs/Strong/Relative/MatchingDesign.lean`) says the same with the definition
 `ApproxDesign.IsStrongRelativeDesign`.
 -/
 

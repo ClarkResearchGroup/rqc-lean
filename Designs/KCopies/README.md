@@ -98,8 +98,14 @@ constant is existential.
 `Designs/Model/RelativeErrorStatement` defines two-sided relative error in every sector `p + p' ≤ k` (`StrongRelLe`). It is equivalent to
 `IsStrongRelativeDesign` (`Designs/Operational/Relative`, with the lemmas on adaptive experiments in `Designs/Operational/AdaptiveExperiments`). A Hilbert–Schmidt contraction by `δ` gives
 relative error `δ q^(2nk)` (`relSandwich_of_contraction` in `RqcLean/Channel/HSToRelativeError`). For random matchings one layer contracts by
-`(q + 1)²/(2(q² + 1))` (`matchLayer_norm` in `Designs/Strong/Relative/MatchingNorm`, from the brickwork norm on the path), which gives `matchingRelDesign`
+`(q + 1)²/(2(q² + 1))` (`matchLayer_norm` in `Designs/Strong/Relative/MatchingNorm`, from the brickwork norm on the path), which gives `matchingRelDesign_all`
 (`Designs/Strong/Relative/MatchingDesign`) in depth `O(nk + log(1/ε))` with explicit constants. No 2-design seed is used.
+
+For many sites `matchingRelDesign` (`Designs/Strong/Relative/Matchings/`) has a smaller depth, from two improvements. The norm of one layer is at most `r` for
+every `r > 2/(q² + 1)` and `n ≥ n₀(q, r)`, uniformly in `k` (`BlockNorms` to `LayerNorm`): the twirls over a pair of sites and over the other sites are compared
+with bounds for overlapping blocks, which start from three sites and, for qubits, from `PathGap.fourSiteTheorem`. The factor `q^(2nk)` is replaced by
+`q^(nk) m_k^(n/2)` up to a factor `q^k` (`GateMoment` to `Conversion`), where `m_k` is the average of `|tr u|^k` over `U(q²)`: a positive matrix fixed by one layer of gates is
+not much larger in norm than its global twirl.
 
 For a fixed circuit only the contraction is needed: `strongRelLe_of_chanList_contraction` in `Designs/Strong/Relative/Contraction` turns a contraction by `δ`
 in every sector into relative error `δ q^(2nk)`. For brickwork on the open chain every layer after the first contracts by

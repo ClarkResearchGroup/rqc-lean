@@ -117,7 +117,7 @@ Lower bounds:
 
 ### Strong k-designs with relative error
 
-**Independent random matchings** (`matchingRelDesign`). T ≥ (2nk log q + log(1/ε)) / log(2(q² + 1)/(q + 1)²) layers, each a uniformly random maximum matching of the complete graph with independent Haar gates, form a strong k-design with relative error ε, for every q ≥ 2, n ≥ 2, k and ε > 0. For qubits this is 13.2 nk + 9.5 log(1/ε).
+**Independent random matchings** (`matchingRelDesign`, `matchingRelDesign_all`). Each layer is a uniformly random maximum matching of the complete graph with independent Haar gates. Let m_k be the average of |tr u|^k over Haar-random u in U(q²). For every q ≥ 2 and 2/(q² + 1) < r < 1 there is n₀(q, r) such that, for all n ≥ n₀, k ≥ 2 and ε ≤ 1, T ≥ (n (k log q + ½ log m_k) + log(1/ε)) / log(1/r) layers form a strong k-design with relative error ε. Since m_2 = 1 and m_k ≤ q^(2(k−2)), the first term is 2n log q for k = 2 and at most 2n(k − 1) log q for every k ≥ 2; for fixed k and large q it is nk log q (1 + o(1)). For qubits and r close to 2/5 the count is close to 1.52 n + 1.1 log(1/ε) for k = 2, and at most about 1.52 (k − 1) n + 1.1 log(1/ε) in general. For all n ≥ 2, k and ε > 0, T ≥ (2nk log q + log(1/ε)) / log(2(q² + 1)/(q + 1)²) layers are enough; for qubits this is 13.2 nk + 9.5 log(1/ε).
 
 **One-dimensional brickwork** (`brickworkRelDesign`). T ≥ 1 + (2nk log q + log(1/ε)) / log((q² + 1)/(2q)) alternating layers on an open chain of n ≥ 2 sites form a strong k-design with relative error ε, for every q ≥ 2, k and ε > 0. For qubits this is 1 + 6.3 nk + 4.5 log(1/ε).
 

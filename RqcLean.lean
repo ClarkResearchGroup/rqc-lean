@@ -173,6 +173,7 @@ import RqcLean.Matrix.Projections.Eigenspaces
 import RqcLean.Matrix.Projections.EvenOddChain
 import RqcLean.Matrix.Projections.FixedVectors
 import RqcLean.Matrix.Projections.SpinTriangle
+import RqcLean.Matrix.Projections.ThreeProjections
 import RqcLean.Matrix.Projections.TwoLayers
 import RqcLean.Matrix.Projections.TwoProjections
 import RqcLean.Pauli.AnticommutationGraph

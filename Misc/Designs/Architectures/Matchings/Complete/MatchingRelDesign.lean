@@ -8,7 +8,7 @@ import Misc.Designs.StrongKDesign.StrongRelAdaptive
 
 * `matchAvgC_eq_integral`: the complex expectation `matchAvgC` of the ensemble is an integral over the sample space of
   matchings and gates.
-* `matchingRelDesignAdaptive : MatchingRelDesignAdaptive`, from `matchingRelDesign`
+* `matchingRelDesignAdaptive : MatchingRelDesignAdaptive`, from `matchingRelDesign_all`
   (`Designs/Strong/Relative/MatchingDesign.lean`).
 -/
 

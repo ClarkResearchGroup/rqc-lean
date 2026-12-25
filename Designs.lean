@@ -101,6 +101,7 @@ import Designs.KCopies.Step2GatesToRegion.PathBlock
 import Designs.KCopies.Step2GatesToRegion.PathBlockRegister
 import Designs.KCopies.Step2GatesToRegion.PathGapBasic
 import Designs.KCopies.Step2GatesToRegion.PathGapValue
+import Designs.KCopies.Step2GatesToRegion.RegionNorms
 import Designs.KCopies.Step2GatesToRegion.RelativeEntropyForm
 import Designs.KCopies.Step2GatesToRegion.VirtualPairs
 import Designs.KCopies.Step3RegionsToAll.Bisection
@@ -466,6 +467,18 @@ import Designs.Strong.Relative.BrickworkNorm
 import Designs.Strong.Relative.Contraction
 import Designs.Strong.Relative.MatchingDesign
 import Designs.Strong.Relative.MatchingNorm
+import Designs.Strong.Relative.Matchings.BlockNorms
+import Designs.Strong.Relative.Matchings.Conversion
+import Designs.Strong.Relative.Matchings.Count
+import Designs.Strong.Relative.Matchings.Design
+import Designs.Strong.Relative.Matchings.GateMoment
+import Designs.Strong.Relative.Matchings.InvariantNorm
+import Designs.Strong.Relative.Matchings.LargeSystems
+import Designs.Strong.Relative.Matchings.LayerInvariance
+import Designs.Strong.Relative.Matchings.LayerNorm
+import Designs.Strong.Relative.Matchings.PairLayer
+import Designs.Strong.Relative.Matchings.RandomPair
+import Designs.Strong.Relative.Matchings.RegionTwirls
 import Designs.TwoCopies.ConflictCounts.BlockCriterionProof
 import Designs.TwoCopies.ConflictCounts.BlockCriterionStatement
 import Designs.TwoCopies.ConflictCounts.Conflicts

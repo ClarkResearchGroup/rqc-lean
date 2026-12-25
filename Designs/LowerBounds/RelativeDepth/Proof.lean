@@ -17,7 +17,7 @@ The statements are in `Results/Strong/Relative.lean`.
 The upper half of strong relative error `ε` in the sector `p = p' = 1` is `SecRelUpper μ 1 1 (1 + ε)`, the hypothesis
 of the lower bounds in `Designs/LowerBounds/RelativeMixed/`. By `mixedFixedBound` and `mixedRandomBound` every site then
 carries at least `mixedGateBound n q (1 + ε)` gates, on average over the schedule. A circuit of `T` layers of disjoint
-gates has at most `T` gates at a site (`siteGates_le_of_isLayered`). The upper bounds are `matchingRelDesign` and
+gates has at most `T` gates at a site (`siteGates_le_of_isLayered`). The upper bounds are `matchingRelDesign_all` and
 `brickworkRelDesign`.
 
 ## Main results

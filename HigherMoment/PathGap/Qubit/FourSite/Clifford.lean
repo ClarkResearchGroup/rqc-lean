@@ -1,6 +1,6 @@
 import PathGap.Qubit.CliffordBound
 import PathGap.Qubit.FourSite.Compare
-import RqcLean.Matrix.ThreeProjections
+import RqcLean.Matrix.Projections.ThreeProjections
 
 /-!
 # The Clifford bound for the cuts at 2 and at 1 of four sites
