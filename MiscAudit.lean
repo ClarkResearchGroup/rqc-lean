@@ -761,3 +761,23 @@ example : StrongKDesign.RandomEdgeExpanderKGapAll := StrongKDesign.randomEdgeExp
 #print axioms StrongKDesign.parErrLe_iidLawW_of_static
 #print axioms StrongKDesign.weakErrLe_iidLawW_of_static
 #print axioms StrongKDesign.SetChain.setChain_decay
+
+-- the path gap as a number (Designs/StrongKDesign/Middle/{PathGap, PathGapSanity, PathGapValue}.lean), moved 2026-12-25
+#print axioms StrongKDesign.pathGapGe_zero
+#print axioms StrongKDesign.isClosed_setOf_pathGapGe
+#print axioms StrongKDesign.pathGapGe_pathGap
+#print axioms StrongKDesign.pathGap_nonneg
+#print axioms StrongKDesign.pathGap_le_one
+#print axioms StrongKDesign.le_pathGap
+#print axioms StrongKDesign.pathGapGe_iff_le_pathGap
+#print axioms StrongKDesign.pathGap_zero_right
+#print axioms StrongKDesign.pathGap_eq
+-- a positive path gap without its value (Designs/StrongKDesign/Middle/PathGapPos.lean, RqcLean/Entropy/ProjectionGap.lean)
+#print axioms Rqc.hsGap_chain
+#print axioms Rqc.exists_hsGap
+#print axioms StrongKDesign.regTwirlR_overlap
+#print axioms StrongKDesign.regTwirlR_union_fixed
+#print axioms StrongKDesign.PathGapAt.interval
+#print axioms StrongKDesign.pathGapAt_of_parts
+#print axioms StrongKDesign.exists_pathGapGe_pos
+#print axioms StrongKDesign.pathGap_pos

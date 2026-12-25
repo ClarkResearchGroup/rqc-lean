@@ -64,7 +64,7 @@ Projects with their own README describe their layout there.
   `Designs/` for `Architectures` and `Trees`). `lakefile.toml` is the authority on libraries and default targets.
 - **Unitary designs: `K2` ← `Lift` ← `Architectures` ← `Trees`, never the reverse.** Only `Trees`, the audit files and `Misc` import
   `Architectures`; only the audit files and `Misc` import `Trees`. `HigherMoment/` is a separate line of work; the one import from
-  it is `PathGap` in `Designs/Lift/StrongKDesign/Middle/PathGapValue.lean`.
+  it is `PathGap` in `Designs/Lift/StrongKDesign/Middle/PathGapValue.lean` (`Misc` may import it too).
 - **Trees.** The detailed results on random edges of complete trees go in `Designs/Trees/`; tree bounds that follow directly from a
   general theorem stay in `Designs/Architectures/`.
 - **Lower bounds.** A lower bound on a design goes in `Designs/LowerBounds/`, one folder per theorem (`Statement.lean` and

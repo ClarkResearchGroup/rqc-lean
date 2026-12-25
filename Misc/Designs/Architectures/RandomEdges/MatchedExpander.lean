@@ -2,7 +2,7 @@ import Architectures.RandomEdges.MatchedExpander
 import Misc.Designs.Architectures.RandomEdges.MatchedConstArith
 import Misc.Designs.Architectures.RandomEdges.MatchedExpanderStatement
 import Misc.Designs.Architectures.RandomEdges.MatchedFree
-import StrongKDesign.Middle.PathGapPos
+import Misc.Designs.StrongKDesign.Middle.PathGapPos
 import Misc.Designs.StrongDesign.RandomEdge.StrongStatement
 import Misc.Designs.StrongKDesign.RandomEdge.Exp.IidK2W
 import Architectures.RandomEdges.Depth

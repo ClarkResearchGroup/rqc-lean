@@ -302,6 +302,16 @@ import Misc.Designs.StrongKDesign.Middle.MixedDischarge
 import Misc.Designs.StrongKDesign.Middle.OrdinaryLog
 import Misc.Designs.StrongKDesign.Middle.OrdinaryRoute
 import Misc.Designs.StrongKDesign.Middle.PathBlock
+import Misc.Designs.StrongKDesign.Middle.PathGap
+import Misc.Designs.StrongKDesign.Middle.PathGapPos
+import Misc.Designs.StrongKDesign.Middle.PathGapPos.Assembly
+import Misc.Designs.StrongKDesign.Middle.PathGapPos.Defs
+import Misc.Designs.StrongKDesign.Middle.PathGapPos.Overlap
+import Misc.Designs.StrongKDesign.Middle.PathGapPos.Short
+import Misc.Designs.StrongKDesign.Middle.PathGapPos.Transfer
+import Misc.Designs.StrongKDesign.Middle.PathGapPos.Universal
+import Misc.Designs.StrongKDesign.Middle.PathGapSanity
+import Misc.Designs.StrongKDesign.Middle.PathGapValue
 import Misc.Designs.StrongKDesign.Middle.QSector
 import Misc.Designs.StrongKDesign.Middle.Recursion
 import Misc.Designs.StrongKDesign.Middle.RegionBridge
@@ -480,6 +490,7 @@ import Misc.PcgLean.TwoBitReduction
 import Misc.RqcLean.Entropy.BlockCE
 import Misc.RqcLean.Entropy.FamilyPinch
 import Misc.RqcLean.Entropy.PatternCE
+import Misc.RqcLean.Entropy.ProjectionGap
 import Misc.RqcLean.Entropy.Transport
 import Misc.RqcLean.Entropy.TwoPoint
 import Misc.RqcLean.Graph.ClusterCongestion

@@ -20,7 +20,7 @@
 
 Each statement paraphrases a Lean proposition; the name and the Statement file follow it (paths relative to
 \lean{Designs/}, or to the repository root for \lean{Misc/...}). $C(\cdot)$ is a constant that depends only on the parameters listed.
-It is \emph{explicit} if the Lean statement gives a formula for it in terms of these parameters and the path gap, and
+It is \emph{explicit} if the Lean statement gives a formula for it in terms of these parameters, and
 \emph{existential} if Lean only proves that it exists; each theorem says which. The explicit constants are large. Logarithms are
 natural.
 
@@ -49,14 +49,15 @@ $\pathgap$ is the largest $\Delta$ such that
 \sum_{i}\tr X^\dagger(\id-E^{(r)}_{i,i+1})X\;\ge\;\Delta\,\tr X^\dagger(\id-E^{(r)}_{[b]})X
 \qquad\text{for all }1\le r\le k,\ b\ge2,\ X .
 \]
-(Lean: \lean{pathGap}, \lean{Lift/StrongKDesign/Middle/PathGap.lean}.)
+(Lean: \lean{PathGap.pathGap}, \lean{HigherMoment/PathGap/Statement.lean}. The inequality with a given $\Delta$ is \lean{PathGapGe}, \lean{Lift/StrongKDesign/Middle/PathGap.lean}.)
 \end{definition}
 
 \begin{theorem}[Value]\label{gap}
 $\pathgap=\dfrac{(q-1)^2}{q^2+1}$ for all $q\ge2$ and $k\ge2$.
 \end{theorem}
-{\raggedright\noindent Lean: \lean{pathGap_eq} (\lean{Lift/StrongKDesign/Middle/PathGapValue.lean}). The value does not depend on $k$.
-No theorem below has a hypothesis on the path gap.\par}
+{\raggedright\noindent Lean: \lean{PathGap.pathGapTheorem} for $q\ge3$, \lean{PathGap.Qubit.qubitPathGapTheorem} for $q=2$;
+the theorems below use the lower bound \lean{pathGapGe_value} (\lean{Lift/StrongKDesign/Middle/PathGapValue.lean}). The value does not
+depend on $k$. Explicit constants contain this value.\par}
 
 \begin{theorem}[Joining two halves]\label{t:cascade}
 Let $S$ and $T$ be fixed circuits of independent Haar gates. If $S$ has parallel $k$-error at most $\eta_1$ and the inverse of $T$ has

@@ -4,7 +4,7 @@ import StrongKDesign.RandomEdge.Matched.Convert
 import StrongKDesign.RandomEdge.Matched.CutLower
 import StrongKDesign.RandomEdge.Matched.Submult
 import StrongKDesign.RandomEdge.MatchedLog.TwoSites
-import StrongKDesign.Middle.PathGapPos
+import Misc.Designs.StrongKDesign.Middle.PathGapPos
 import Misc.Designs.StrongKDesign.RandomEdge.Matched.Convert
 import Misc.Designs.StrongKDesign.Recursion
 import Misc.Designs.StrongKDesign.RandomEdge.MatchedLog.TwoSites

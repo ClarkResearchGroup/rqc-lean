@@ -1,16 +1,18 @@
-import RqcLean.Entropy.ProjectionGap
-import StrongKDesign.Middle.PathGapPos.Overlap
-import StrongKDesign.Middle.PathGapPos.Universal
-import StrongKDesign.Middle.PathGapPos.Short
-import StrongKDesign.Middle.PathGapPos.Transfer
-import StrongKDesign.Middle.PathGapPos.Assembly
+import Misc.RqcLean.Entropy.ProjectionGap
+import Misc.Designs.StrongKDesign.Middle.PathGapPos.Overlap
+import Misc.Designs.StrongKDesign.Middle.PathGapPos.Universal
+import Misc.Designs.StrongKDesign.Middle.PathGapPos.Short
+import Misc.Designs.StrongKDesign.Middle.PathGapPos.Transfer
+import Misc.Designs.StrongKDesign.Middle.PathGapPos.Assembly
+import Misc.Designs.StrongKDesign.Middle.PathGapSanity
 
 /-!
 # The path gap is positive
 
-`pathGap_pos`: `0 < pathGap q k` for every local dimension `q ≥ 2` and every order `k ≥ 1`. The strong
-`k`-design headlines use it to state their constants in terms of `pathGap q k` without a hypothesis. The proof gives
-existence of a positive constant and no useful numerical value.
+`pathGap_pos`: `0 < pathGap q k` for every local dimension `q ≥ 2` and every order `k ≥ 1`. The theorems
+of `Misc/` whose constants are written in terms of `pathGap q k` use it. The proof gives existence of a positive constant
+and no useful numerical value. The main line uses the value `(q − 1)² / (q² + 1)` instead (`pathGapGe_value`,
+`StrongKDesign/Middle/PathGapValue.lean`), whose proof is independent of this one.
 
 ## Main statements
 

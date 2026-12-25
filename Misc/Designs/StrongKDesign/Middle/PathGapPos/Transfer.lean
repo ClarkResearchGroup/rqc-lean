@@ -1,4 +1,4 @@
-import StrongKDesign.Middle.PathGapPos.Defs
+import Misc.Designs.StrongKDesign.Middle.PathGapPos.Defs
 import StrongKDesign.Middle.PathBlock
 import StrongKDesign.Brickwork.Middle.Cor45
 

@@ -18,7 +18,6 @@ import StrongKDesign.RandomEdge.MatchedLog.Filter
 import StrongKDesign.RandomEdge.MatchedLog.SectorStep
 import StrongKDesign.RandomEdge.MatchedLog.SmallN
 import StrongKDesign.RandomEdge.MatchedLog.TwoSites
-import StrongKDesign.Middle.PathGapPos
 
 /-!
 # Random edges of any connected graph: inputs without global pairs

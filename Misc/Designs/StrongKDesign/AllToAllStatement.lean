@@ -1,6 +1,7 @@
 import StrongKDesign.RandomEdge.AllToAllStatement
 import Misc.Designs.StrongDesign.RandomEdge.StrongStatement
 import Misc.Designs.StrongKDesign.LadderStatement
+import Misc.Designs.StrongKDesign.Middle.PathGap
 
 /-!
 # Strong `k`-designs from all-to-all random circuits, first route: statements

@@ -37,10 +37,10 @@ theorem forward_quarter_casc (hq : 2 ≤ q) (hk : 2 ≤ k) : 1 ≤ forwardQuarte
     ∀ (n : ℕ) (h : ℝ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj], 2 ≤ n → 0 < h → EdgeExpansionGe G h →
       ∃ T₁ : ℕ, (T₁ : ℝ) ≤ forwardQuarterCascC q k * ((reE G : ℝ) / h * (Real.log n + 1)) ∧
         AFwdLe (iidLawW n q (reW G) T₁) k (1 / 4) := by
-  obtain ⟨hC, hmid⟩ := matchedLog_middleK hq hk (pathGap_pos hq (by omega)) (pathGapGe_pathGap q k)
+  obtain ⟨hC, hmid⟩ := matchedLog_middleK hq hk (pathGapGe_value_pos hq) (pathGapGe_value hq k)
     (zero_le_one' ℝ)
   unfold forwardQuarterCascC
-  set C := mlMidCK q k (pathGap q k) 1
+  set C := mlMidCK q k (((q : ℝ) - 1) ^ 2 / ((q : ℝ) ^ 2 + 1)) 1
   have hs := one_le_exSeedC q
   refine ⟨le_add_of_nonneg_left (mul_nonneg hC.le (by linarith)), ?_⟩
   intro n h G _ hn hh hexp

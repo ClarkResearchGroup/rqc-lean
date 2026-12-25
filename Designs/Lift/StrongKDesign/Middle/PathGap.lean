@@ -19,7 +19,6 @@ Both are orthogonal projections on Hilbert–Schmidt space, so `id − E` is pos
 ## Main definitions
 
 * `rCopy r V = V^{⊗r}`, `pathEdge b i = (i, i + 1)`, `edgeTwirlR`, `globalTwirlR`.
-* `pathGap q k`: the path gap, the largest `Δ` with `PathGapGe q k Δ`.
 * `PathGapGe q k Δ`: for every order `1 ≤ r ≤ k` and **every** path length `b ≥ 2`,
   `∑_{i < b − 1} (id − E^{(r)}_{i,i+1}) ≥ Δ (id − E^{(r)}_{[b]})` in Loewner order on Hilbert–Schmidt space, that is
   `Δ ⟨X, (id − E_{[b]}) X⟩ ≤ ∑_i ⟨X, (id − E_{i,i+1}) X⟩` for every operator `X`, with `⟨X, Y⟩ = re tr(X† Y)`.
@@ -30,12 +29,9 @@ space, the range of `E_{[b]}`) for paths of ALL lengths `b ≥ 2`, short paths i
 Mixed sectors `(p, p')` with `p + p' = r` are reduced to the ordinary order `r` by a permutation of wires (milestone
 P2, not in this file).
 
-`pathGap q k = sSup {Δ | PathGapGe q k Δ}`. For `q ≥ 2`, `k ≥ 1` the set is nonempty (`Δ = 0`) and bounded above
-by `1`, and the supremum is attained (`StrongKDesign/Middle/PathGapSanity.lean`), so `pathGap q k` is the largest
-`Δ` for which the path inequality holds for all orders `1 ≤ r ≤ k` and all path lengths `b ≥ 2`, with
-`0 ≤ pathGap q k ≤ 1`, and `PathGapGe q k Δ ↔ Δ ≤ pathGap q k`. It is positive for
-`q ≥ 2`, `k ≥ 1`: `pathGap_pos` (`StrongKDesign/Middle/PathGapPos.lean`). For `q ≥ 2`, `k ≥ 2` it equals
-`(q − 1)² / (q² + 1)`: `pathGap_eq` (`StrongKDesign/Middle/PathGapValue.lean`).
+For `q ≥ 2` the inequality holds with `Δ = (q − 1)² / (q² + 1)` for every `k`: `pathGapGe_value`
+(`StrongKDesign/Middle/PathGapValue.lean`, from the library `PathGap`). For `k ≥ 2` this is the largest possible `Δ`
+(`PathGap.pathGapTheorem`, `PathGap.Qubit.qubitPathGapTheorem`).
 -/
 
 open Matrix MeasureTheory
@@ -76,16 +72,5 @@ def PathGapGe (q k : ℕ) (Δ : ℝ) : Prop :=
   ∀ r : ℕ, 1 ≤ r → r ≤ k → ∀ b : ℕ, 2 ≤ b → ∀ X : Matrix (Fin r → Reg b q) (Fin r → Reg b q) ℂ,
     Δ * (Xᴴ * (X - globalTwirlR q r b X)).trace.re ≤
       ∑ i : Fin (b - 1), (Xᴴ * (X - edgeTwirlR q r (pathEdge b i) X)).trace.re
-
-/-- **The path gap** of order `k` and local dimension `q`: the largest `Δ` such that `PathGapGe q k Δ` holds, i.e.
-such that `∑_{i < b − 1} (id − E^{(r)}_{i,i+1}) ≥ Δ (id − E^{(r)}_{[b]})` for ALL orders `1 ≤ r ≤ k` and ALL path
-lengths `b ≥ 2` (short paths included). It is the infimum over `r` and `b` of the spectral gaps of the path
-Hamiltonians above their ground spaces.
-
-For `q ≥ 2` and `k ≥ 1` the supremum is attained and `0 ≤ pathGap q k ≤ 1` (`StrongKDesign/Middle/PathGapSanity.lean`).
-For `k = 0` the condition is vacuous, the set is all of `ℝ`, and `pathGap q 0 = 0` (Mathlib's `sSup` of a set that is
-not bounded above). For `q ≤ 1` the value is whatever `sSup` gives; it is nonnegative in every case, and
-`PathGapGe q k (pathGap q k)` holds for all `q, k`. -/
-def pathGap (q k : ℕ) : ℝ := sSup {Δ : ℝ | PathGapGe q k Δ}
 
 end StrongKDesign

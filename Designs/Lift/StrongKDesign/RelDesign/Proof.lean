@@ -2,8 +2,7 @@ import StrongDesign.StrongAssembly
 import StrongDesign.WindowLists
 import StrongKDesign.LargeQAdaptive
 import StrongKDesign.Middle.ArbReverse
-import StrongKDesign.Middle.PathGapPos
-import StrongKDesign.Middle.PathGapSanity
+import StrongKDesign.Middle.PathGapValue
 import StrongKDesign.RandomEdge.Matched.Convert
 import StrongKDesign.RelDesign.ChoiBridge
 import StrongKDesign.RelDesign.Index
@@ -32,9 +31,9 @@ This file assembles the proofs of the three statements of `StrongKDesign/RelDesi
   error `ε` for the circuit.
 
 Proof idea. The squared norm after the word `l` and the block twirls of a partition satisfies the merge recursion
-(`mergeRec_procK`), with weight `59/100` if one of the two blocks is large (`pairGapAt_of_large`) and `min (pathGap q k)
-(18/100)` otherwise (`pairGapAt_of_pathGapGe`). It is at most `κ ^ (blocks - 1)` times the Haar value for every word
-(`hsN_partCE_le`). The iteration `exists_window_count` turns both facts into the factor `1 + ε` for the partition into
+(`mergeRec_procK`), with weight `59/100` if one of the two blocks is large (`pairGapAt_of_large`) and `18/100`
+otherwise (`pairGapAt_of_pathGapGe`; the path gap is at least `1/5`). It is at most `κ ^ (blocks - 1)` times the Haar
+value for every word (`hsN_partCE_le`). The iteration `exists_window_count` turns both facts into the factor `1 + ε` for the partition into
 single sites, whose twirl does nothing after a gate has touched every site. The relative sandwich `relSandwich_of_hsN`
 and the Choi bridge then give the PSD inequalities.
 -/
@@ -80,27 +79,28 @@ theorem pairGapAt_zero {n q : ℕ} (α : Type*) [Fintype α] [DecidableEq α] {A
   simp [h, hsN]
 
 /-- For `t ≤ k` a gate that joins two disjoint blocks has gap `59/100` if one of them has at least `100 k! + 3` sites,
-and gap `min (pathGap q k) (18/100)` otherwise. -/
+and gap `18/100` otherwise, because the path gap `(q − 1)² / (q² + 1)` is at least `1/5`. -/
 theorem pairGapAt_mergeP {n q k t : ℕ} (α : Type*) [Fintype α] [DecidableEq α] (hq : 2 ≤ q) (ht : t ≤ k)
     {A B : Finset (Fin n)} {e : Edge n} (hAB : Disjoint A B) (h₁ : e.1.1 ∈ A) (h₂ : e.1.2 ∈ B) :
-    PairGapAt t α q A B e (mergeP (min (pathGap q k) (18 / 100)) (100 * k.factorial + 3) A.card B.card) := by
+    PairGapAt t α q A B e (mergeP (18 / 100) (100 * k.factorial + 3) A.card B.card) := by
   unfold mergeP
   split_ifs with hb
   · exact pairGapAt_of_large t _ hq ht hAB h₁ h₂ hb
   · rcases Nat.eq_zero_or_pos t with rfl | ht0
     · exact pairGapAt_zero _
-    · exact pairGapAt_mono _ (min_le_left _ _) (pairGapAt_of_pathGapGe _ (pathGapGe_pathGap q k) ht0 ht hAB h₁ h₂)
+    · have h5 : (18 / 100 : ℝ) ≤ 1 / 5 := by norm_num
+      exact pairGapAt_mono _ (h5.trans (one_fifth_le_pathGapGe_value hq))
+        (pairGapAt_of_pathGapGe _ (pathGapGe_value hq k) ht0 ht hAB h₁ h₂)
 
 /-- **Norm bound after `C log (n/ε)` windows.** For every `t ≤ k` and every PSD matrix the squared norm after the gate
 twirls is at most `1 + ε` times the squared norm after the global Haar twirl. -/
-theorem hsN_chanList_le {q k : ℕ} (hq : 2 ≤ q) (hk : 1 ≤ k) : ∃ C : ℝ, 0 < C ∧
+theorem hsN_chanList_le {q k : ℕ} (hq : 2 ≤ q) : ∃ C : ℝ, 0 < C ∧
     ∀ (n : ℕ), 2 ≤ n → ∀ ε : ℝ, 0 < ε → ε ≤ 1 → ∀ (l : List (Edge n)) (N : ℕ), HasWindowsL l N IsWindow →
       C * Real.log (n / ε) ≤ N → ∀ t ≤ k,
         ∀ Y : Matrix (PReg n q t 0 × (Fin t → Reg n q)) (PReg n q t 0 × (Fin t → Reg n q)) ℂ,
         Y.PosSemidef → hsN (chanList t 0 _ l Y) ≤ (1 + ε) * hsN (haarCE t 0 _ Y) := by
-  have hΔ := pathGap_pos hq hk
-  have hp : 0 < min (pathGap q k) (18 / 100) := lt_min hΔ (by norm_num)
-  obtain ⟨C, hC, H⟩ := exists_window_count hp (min_le_right _ _) (b₀ := 100 * k.factorial + 3) (by omega)
+  have hp : (0 : ℝ) < 18 / 100 := by norm_num
+  obtain ⟨C, hC, H⟩ := exists_window_count hp le_rfl (b₀ := 100 * k.factorial + 3) (by omega)
     (one_le_relKappa (q := q) (k := k) (by omega))
   refine ⟨C, hC, fun n hn ε hε hε1 l N hl hN t ht Y hY => ?_⟩
   have hn' : (2 : ℝ) ≤ n := by exact_mod_cast hn
@@ -113,7 +113,7 @@ theorem hsN_chanList_le {q k : ℕ} (hq : 2 ≤ q) (hk : 1 ≤ k) : ∃ C : ℝ,
     obtain ⟨i, hi⟩ := StrongDesign.Grid.everyTouched_of hn l.get hN1 ((hasWindows_get_iff l N _).2 hl) x
     exact ⟨l.get i, List.get_mem _ _, hi⟩
   have hrec := mergeRec_procK t (Fin t → Reg n q) (b₀ := 100 * k.factorial + 3)
-    ((min_le_right (pathGap q k) (18 / 100)).trans_lt (by norm_num))
+    (by norm_num : (18 / 100 : ℝ) < 1)
     (fun _ _ _ hAB h₁ h₂ => pairGapAt_mergeP _ hq ht hAB h₁ h₂) Y
   have hidx : ∀ l P, ValidP P → procK t (Fin t → Reg n q) Y l P ≤
       relKappa q k ^ (nBlocks P - 1) * hsN (haarCE t 0 _ Y) := by
@@ -135,8 +135,8 @@ theorem hsN_chanList_le {q k : ℕ} (hq : 2 ≤ q) (hk : 1 ≤ k) : ∃ C : ℝ,
 /-- **Weak relative-error `k`-designs on every architecture**: the proof of `RelKDesign`. The windows are divided into
 two halves, and `hsN_chanList_le` is applied to the first half and to the reversed second half. -/
 theorem relKDesign : RelKDesign := by
-  intro q k hq hk
-  obtain ⟨C, hC, H⟩ := hsN_chanList_le hq hk
+  intro q k hq _
+  obtain ⟨C, hC, H⟩ := hsN_chanList_le (k := k) hq
   have hl2 : 0 < Real.log 2 := Real.log_pos (by norm_num)
   refine ⟨2 * C + 2 / Real.log 2, by positivity, fun n L K S ε hn hε hε1 hS hK t ht => ?_⟩
   have hn' : (2 : ℝ) ≤ n := by exact_mod_cast hn

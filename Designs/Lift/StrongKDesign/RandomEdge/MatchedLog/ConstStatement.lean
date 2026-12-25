@@ -5,7 +5,7 @@ import StrongKDesign.RandomEdge.CutStatement
 
 This file imports only Mathlib (through the Statement file it imports) and is part of the audit surface. It holds the
 constants that enter those of `StrongKDesign/RandomEdge/MatchedLog/CascStatement.lean`. They are explicit in `q`, `k`,
-the maximum degree and the path gap `pathGap q k`, which is `(q − 1)² / (q² + 1)` (`pathGap_eq`).
+the maximum degree and a lower bound `Δ` on the path gap, for which the theorems take `(q − 1)² / (q² + 1)`.
 
 * `mlA q k Δ κ C₀`: the constant of the cutoffs and of the gates after the seed.
 * `filRate p l`, `mlKap q k`, `mlExp k`: the decay rate and the accuracy exponent of the pattern filters. The gap

@@ -1243,3 +1243,25 @@ main-line file imports it.
 | `Designs/K2/BlockEquilibration/RandomEdge/Labels` | `Misc/Designs/BlockEquilibration/RandomEdge/Labels` | `g_eq_zero_of_h`, `sgn_move`, `parts_move`, `same_of_parts_eq_one`, `parts_mul_cut_le`, `cut_le_one` |
 | `Designs/K2/BlockEquilibration/RandomEdge/Algebra` | `Misc/Designs/BlockEquilibration/RandomEdge/Algebra` | `base_const_le`, `bernoulli_step`, `exp_sub_one_le`, `constA_pos`, `two_le_constA` |
 | `Designs/Trees/Star/Est` | `Misc/Designs/Trees/Star/Est` | `riseEv`, `wkAt_mono`, `wkAt_of_le`, `wkAt_half_mid`, `wkAt_mid_wide`, `IsDaryTree.riseEv_le`, `IsDaryTree.riseEv_half_le`, `IsDaryTree.riseEv_mid_le`, `IsDaryTree.wkAt_of_not_riseEv` |
+
+## The value of the path gap in place of a symbol (25 Dec 2026)
+
+Main-line constants now contain `((q : ℝ) - 1) ^ 2 / ((q : ℝ) ^ 2 + 1)` where they had `pathGap q k`. For `q ≥ 2` and `k ≥ 2` the two are
+equal (`pathGap_eq`). The hypothesis `PathGapGe q k Δ` of the middle theorems is unchanged. Statements in `Misc/` keep `pathGap q k`.
+
+| from | to | declarations |
+|---|---|---|
+| `Designs/Lift/StrongKDesign/Middle/PathGap` | `Misc/Designs/StrongKDesign/Middle/PathGap` | `pathGap` |
+| `Designs/Lift/StrongKDesign/Middle/PathGapSanity` | `Misc/Designs/StrongKDesign/Middle/PathGapSanity` | `pathGapGe_zero`, `isClosed_setOf_pathGapGe`, `bddAbove_setOf_pathGapGe`, `nonempty_setOf_pathGapGe`, `pathGapGe_pathGap`, `pathGap_nonneg`, `pathGap_le_one`, `le_pathGap`, `pathGapGe_iff_le_pathGap`, `pathGap_zero_right` |
+| `Designs/Lift/StrongKDesign/Middle/PathGapValue` | `Misc/Designs/StrongKDesign/Middle/PathGapValue` | `pathGap_eq_pathGap`, `pathGap_eq` |
+| `Designs/Lift/StrongKDesign/Middle/{PathGapPos, PathGapPos/*}` | `Misc/Designs/StrongKDesign/Middle/<same name>` | everything not listed below |
+| `Designs/Lift/StrongKDesign/Middle/PathGapPos/Defs` | `Designs/Lift/StrongKDesign/Middle/LawCERegion` | `edgeConf`, `gateLocal_edgeConf` |
+| `Designs/Lift/StrongKDesign/Middle/PathGapPos/Overlap` | `Designs/Lift/StrongKDesign/Middle/PathFactor` | `exists_regionRep_eq_of_subset` |
+| `RqcLean/Entropy/ProjectionGap` | `Misc/RqcLean/Entropy/ProjectionGap` | whole file |
+
+- Changed constants: `matchedLogCascC`, `randomEdgeCascC`, `randomEdgeDiamCascC`, `forwardQuarterCascC` and those defined from them; the
+  counts in `MiddleGSweepGapP` and `WindowsKDesign`.
+- `middleGSweep_pathGapP` has the hypothesis `2 ≤ q` in place of `0 < pathGap q k`.
+- `hsN_chanList_le`, `annK_singlesP_le`, `hsN_annChanW_le`, `relIidDesignLe_of_scales` and `relIidDesignLe_of_classes` no longer have the
+  hypothesis `1 ≤ k`; their weight for small blocks is `18/100` in place of `min (pathGap q k) (18/100)`.
+- New: `pathGapAt_value`, `pathGapGe_value_pos`, `one_fifth_le_pathGapGe_value`.

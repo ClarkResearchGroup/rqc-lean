@@ -2,6 +2,7 @@ import StrongKDesign.Graph.ExpanderSingleLogStatement
 import Misc.Designs.StrongKDesign.Graph.ExpanderSingleLogStatement
 import Misc.Designs.StrongKDesign.Rows.Statement
 import Misc.Designs.StrongKDesign.LadderStatement
+import Misc.Designs.StrongKDesign.Middle.PathGap
 
 /-!
 # Single-log strong `k`-designs on bounded-degree expanders for graph-window schedules: statements

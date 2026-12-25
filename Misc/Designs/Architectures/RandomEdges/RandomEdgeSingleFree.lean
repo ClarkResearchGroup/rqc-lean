@@ -1,5 +1,5 @@
 import Misc.Designs.Architectures.RandomEdges.RandomEdgeExp.SingleMiddle
-import StrongKDesign.Middle.PathGapPos
+import Misc.Designs.StrongKDesign.Middle.PathGapPos
 
 /-!
 # Random edges of any connected graph, single-log middle: the Statement-file theorems

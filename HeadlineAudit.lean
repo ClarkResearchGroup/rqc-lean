@@ -91,7 +91,6 @@ the diff must be empty (the output must match `HeadlineAudit.expected`).
 
 #print axioms StrongKDesign.cascadeLift
 #print axioms StrongKDesign.randomEdgeMatchedLogLog
-#print axioms StrongKDesign.pathGap_eq
 #print axioms StrongKDesign.randomEdgeExpansionConstCasc
 #print axioms StrongKDesign.randomEdgeAllToAllConstCasc
 #print axioms StrongKDesign.randomEdgeStarConstCasc

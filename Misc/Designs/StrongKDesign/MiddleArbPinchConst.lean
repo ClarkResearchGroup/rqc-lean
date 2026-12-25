@@ -6,6 +6,7 @@ import Misc.Designs.StrongKDesign.LadderStatement
 import Misc.Designs.StrongKDesign.MiddleArbRouteStatement
 import Misc.Designs.StrongKDesign.RandomEdge.Annealed.Const
 import Misc.Designs.StrongKDesign.LadderLemmas
+import Misc.Designs.StrongKDesign.Middle.PathGap
 
 /-!
 # Constants of the middle theorem with pinched levels: comparison with the other counts

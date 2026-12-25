@@ -45,32 +45,6 @@ theorem rCopyRep_gateRep_eq {q : ℕ} (r : ℕ) {B : Finset (Fin n)} (e : Edge n
       (rCopyRep r (Reg n q)).comp (regionRep B) (gateLocalU e h₁ h₂ u) :=
   congrArg (rCopyRep r (Reg n q)) (regionRep_gateLocalU e h₁ h₂ u).symm
 
-/-- A pair of values as a configuration of the two endpoints of `e`. -/
-def edgeConf (q : ℕ) (e : Edge n) : (Fin q × Fin q) ≃ (↥({e.1.1, e.1.2} : Finset (Fin n)) → Fin q) where
-  toFun p i := if i.1 = e.1.1 then p.1 else p.2
-  invFun x := (x ⟨e.1.1, by simp⟩, x ⟨e.1.2, by simp⟩)
-  left_inv p := by simp [e.2.symm]
-  right_inv x := by
-    funext ⟨i, hi⟩
-    rcases Finset.mem_insert.1 hi with h | h
-    · subst h; simp
-    · have h' := Finset.mem_singleton.1 h
-      subst h'; simp [e.2.symm]
-
-/-- Every operator on the two endpoints of `e` is a gate on `e`. -/
-theorem gateLocal_edgeConf {q : ℕ} (e : Edge n) (h₁ : e.1.1 ∈ ({e.1.1, e.1.2} : Finset (Fin n)))
-    (h₂ : e.1.2 ∈ ({e.1.1, e.1.2} : Finset (Fin n)))
-    (v : Matrix (↥({e.1.1, e.1.2} : Finset (Fin n)) → Fin q) (↥({e.1.1, e.1.2} : Finset (Fin n)) → Fin q) ℂ) :
-    gateLocal e h₁ h₂ (Matrix.reindex (edgeConf q e).symm (edgeConf q e).symm v) = v := by
-  ext a b
-  have hab : ∀ k : ↥({e.1.1, e.1.2} : Finset (Fin n)), (k : Fin n) ≠ e.1.1 → (k : Fin n) ≠ e.1.2 →
-      a k = b k := fun k h h' => by
-    have := k.2
-    simp only [Finset.mem_insert, Finset.mem_singleton] at this
-    tauto
-  refine (ite_eq_left hab).trans ?_
-  exact congrArg₂ v ((edgeConf q e).apply_symm_apply a) ((edgeConf q e).apply_symm_apply b)
-
 /-- The edge twirl is the region twirl of the two endpoints. -/
 theorem edgeTwirlR_eq_regTwirlR (q r : ℕ) (e : Edge n) (X : Matrix (Fin r → Reg n q) (Fin r → Reg n q) ℂ) :
     edgeTwirlR q r e X = regTwirlR q r {e.1.1, e.1.2} X := by

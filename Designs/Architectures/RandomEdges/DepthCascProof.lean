@@ -13,7 +13,7 @@ Proofs of the five propositions of `Architectures/RandomEdges/DepthCascStatement
 
 * `depthCasc_core`: if `T₂` gates have parallel error at most `θ` in the sector `(1,1)`, then
   `T ≥ 2 (C + 1) (T₂ + (E/c) (log n + log (1/θ)))` gates have strong `k`-error at most `θ`, with
-  `C = mlMidCK q k (pathGap q k) (maKCasc k)` and `c` the edge connectivity.
+  `C = mlMidCK q k ((q − 1)² / (q² + 1)) (maKCasc k)` and `c` the edge connectivity.
 * **`randomEdgeExpansionConstCasc : RandomEdgeExpansionConstCasc`**, `randomEdgeExpansionDegConstCasc`,
   `randomEdgeAllToAllConstCasc`, `randomEdgeStarConstCasc` and **`randomEdgeDiamConstCasc`**.
 
@@ -36,17 +36,17 @@ variable {n q k : ℕ}
 
 /-! ## The core: middle at accuracy `β`, then the cascade -/
 
-/-- **Strong `k`-error `θ` from a `(1,1)`-sector seed at accuracy `θ`.** With `C = mlMidCK q k (pathGap q k)
+/-- **Strong `k`-error `θ` from a `(1,1)`-sector seed at accuracy `θ`.** With `C = mlMidCK q k ((q − 1)² / (q² + 1))
 (maKCasc k)`, `T ≥ 2 (C + 1) (T₂ + (E/c) (log n + log (1/θ)))` gates have strong `k`-error at most `θ`. -/
 theorem depthCasc_core (hq : 2 ≤ q) (hk : 2 ≤ k) :
-    0 < mlMidCK q k (pathGap q k) (maKCasc k) ∧
+    0 < mlMidCK q k (((q : ℝ) - 1) ^ 2 / ((q : ℝ) ^ 2 + 1)) (maKCasc k) ∧
     ∀ (n c : ℕ) (θ : ℝ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (T₂ T : ℕ),
       2 ≤ n → 0 < θ → θ ≤ 1 / 4 → G.Connected → IsMinCut G c →
       ParErrLe (iidLawW n q (reW G) T₂) 1 1 θ →
-      2 * (mlMidCK q k (pathGap q k) (maKCasc k) + 1) *
+      2 * (mlMidCK q k (((q : ℝ) - 1) ^ 2 / ((q : ℝ) ^ 2 + 1)) (maKCasc k) + 1) *
           ((T₂ : ℝ) + (reE G : ℝ) / c * (Real.log n + Real.log (1 / θ))) ≤ T →
       SErrLe (iidLawW n q (reW G) T) k θ := by
-  obtain ⟨hC, hmid⟩ := matchedLog_middleK hq hk (pathGap_pos hq (by omega)) (pathGapGe_pathGap q k)
+  obtain ⟨hC, hmid⟩ := matchedLog_middleK hq hk (pathGapGe_value_pos hq) (pathGapGe_value hq k)
     (maKCasc_nonneg k)
   refine ⟨hC, ?_⟩
   intro n c θ G _ T₂ T hn hθ hθ4 hconn hc hseed hT
@@ -67,7 +67,7 @@ theorem depthCasc_core (hq : 2 ≤ q) (hk : 2 ≤ k) :
     have h1 : 1 ≤ (reE G : ℝ) / c * (Real.log n + Real.log (1 / θ)) :=
       one_le_mul_of_one_le_of_one_le hW1 (by linarith only [hΛ, hL, l1])
     linarith only [h1, hT₂]
-  set C := mlMidCK q k (pathGap q k) (maKCasc k)
+  set C := mlMidCK q k (((q : ℝ) - 1) ^ 2 / ((q : ℝ) ^ 2 + 1)) (maKCasc k)
   set S : ℝ := (T₂ : ℝ) + (reE G : ℝ) / c * (Real.log n + Real.log (1 / θ)) with hS
   set β : ℝ := θ ^ 2 / (2 * (4 * (k : ℝ) + 2) ^ 2)
   have hF := hmid n c θ β G T₂ ⌈C * S⌉₊ hn hθ hθ4 hβ0 hβθ hβK hconn hc.1 hc1 hcE hseed (Nat.le_ceil _)
@@ -93,7 +93,7 @@ theorem randomEdgeExpansionConstCasc : RandomEdgeExpansionConstCasc := by
   obtain ⟨hC, hcore⟩ := depthCasc_core hq hk
   have hs := one_le_exSeedC q
   unfold randomEdgeCascC at hT
-  set C := mlMidCK q k (pathGap q k) (maKCasc k)
+  set C := mlMidCK q k (((q : ℝ) - 1) ^ 2 / ((q : ℝ) ^ 2 + 1)) (maKCasc k)
   have hconn := me_connected hn hh hexp
   obtain ⟨c, hc⟩ := me_exists_minCut (G := G) hn
   obtain ⟨-, hhE, hW⟩ := ex_cut_bounds hn hh hexp hc
@@ -177,7 +177,7 @@ theorem randomEdgeDiamConstCasc : RandomEdgeDiamConstCasc := by
   have hs := (mcS_facts hq).2
   have hs0 : 0 ≤ mcS q := by linarith
   unfold randomEdgeDiamCascC at hT
-  set C := mlMidCK q k (pathGap q k) (maKCasc k)
+  set C := mlMidCK q k (((q : ℝ) - 1) ^ 2 / ((q : ℝ) ^ 2 + 1)) (maKCasc k)
   obtain ⟨c, hc⟩ := me_exists_minCut (G := G) hn
   obtain ⟨hc1, -, -⟩ := hc.bounds hconn
   have hE := reE_pos hn hconn

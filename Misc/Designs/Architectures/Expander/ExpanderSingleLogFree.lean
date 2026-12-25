@@ -1,6 +1,6 @@
 import Misc.Designs.Architectures.Expander.ExpanderSingleLogStatement
 import Misc.Designs.Architectures.Expander.ExpanderSingleLog
-import StrongKDesign.Middle.PathGapPos
+import Misc.Designs.StrongKDesign.Middle.PathGapPos
 import Misc.Designs.StrongKDesign.Graph.ExpanderSingleLogStatement
 
 /-!

@@ -7,7 +7,6 @@ import StrongKDesign.Defs
 import StrongKDesign.LargeQAdaptive
 import StrongKDesign.ArbProof
 import StrongKDesign.Middle.CellCoherence
-import StrongKDesign.Middle.PathGapPos
 import StrongKDesign.Middle.SweepQSector
 import StrongKDesign.MiddleArbRoute
 import StrongKDesign.Middle.ArbOrdinary

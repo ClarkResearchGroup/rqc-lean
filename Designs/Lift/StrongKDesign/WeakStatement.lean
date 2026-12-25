@@ -8,7 +8,7 @@ import StrongKDesign.Middle.PathGap
 Plan `Notes/plans/WEAK_K_DESIGN_PLAN.md`, milestone M0. This file imports only Mathlib (through
 `StrongKDesign/Hyp.lean`, `StrongKDesign/MiddleArbConstStatement.lean`, `StrongKDesign/Middle/PathGap.lean` and the
 Statement files they import). The imports of `MiddleArbConstStatement.lean` and `Middle/PathGap.lean` are kept for
-the Statement files that build on this one (`arbPsweep`, `arbK4`, `pathGap`).
+the Statement files that build on this one (`arbPsweep`, `arbK4`, `PathGapGe`).
 
 A weak `k`-design is about the forward moments only: for every `p ≤ k`, the `p`-fold channel
 `X ↦ E[U^{⊗p} X U^{†⊗p}]` of the ensemble is within `ε` of the Haar one in half diamond norm, with an arbitrary

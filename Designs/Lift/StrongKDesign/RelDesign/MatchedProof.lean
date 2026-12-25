@@ -47,14 +47,14 @@ theorem exists_scale_count (n : ℕ) : ∃ J : ℕ, 1 + Real.log n ≤ 2 ^ J ∧
 /-- **Relative error from the edge cuts.** Let `c` be a lower bound on all cuts of `G`, and let `X` bound `E / c` and
 `(E / κ) log |classes G κ|` for all `κ ≥ c`. Then `C (X (1 + log (1 + log n)) + (E / c) log (1 / ε))` random edges have
 relative error `ε` for every `t ≤ k`. The hypotheses on the graph are those of `ScaleChain.engine_decay`. -/
-theorem relIidDesignLe_of_classes {q k : ℕ} (hq : 2 ≤ q) (hk : 1 ≤ k) : ∃ C : ℝ, 0 < C ∧
+theorem relIidDesignLe_of_classes {q k : ℕ} (hq : 2 ≤ q) : ∃ C : ℝ, 0 < C ∧
     ∀ (n : ℕ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (c : ℕ) (ε X : ℝ) (T : ℕ), 2 ≤ n → G.Connected → 1 ≤ c →
       (∀ A : Finset (Fin n), A.Nonempty → A ≠ Finset.univ → c ≤ (bd G A).card) → c * n ≤ 2 * G.edgeFinset.card →
       (∀ κ : ℕ, c ≤ κ → κ ≤ G.edgeFinset.card → (G.edgeFinset.card : ℝ) / κ * Real.log (classes G κ).card ≤ X) →
       (G.edgeFinset.card : ℝ) / c ≤ X → 0 < ε → ε ≤ 1 →
       C * (X * (1 + Real.log (1 + Real.log n)) + (G.edgeFinset.card : ℝ) / c * Real.log (1 / ε)) ≤ T →
       ∀ t ≤ k, RelIidDesignLe q t (reW G) T ε := by
-  obtain ⟨C, hC, H⟩ := relIidDesignLe_of_scales hq hk
+  obtain ⟨C, hC, H⟩ := relIidDesignLe_of_scales (k := k) hq
   refine ⟨64 * C, by positivity, fun n G _ c ε X T hn hconn hc1 hcut hcn hX hXc hε hε1 hT => ?_⟩
   rw [← reE_eq_card_edgeFinset] at hcn hX hXc hT
   obtain ⟨J, hJ, hJ', hJ1⟩ := exists_scale_count n
@@ -92,8 +92,8 @@ theorem relIidDesignLe_two {q t : ℕ} {w : Edge 2 → ℝ} (hw0 : ∀ e, 0 ≤ 
 
 /-- **From additive 2-error to relative `k`-error**: the proof of `RelRandomEdgeMatchedAdd`. -/
 theorem relRandomEdgeMatchedAdd : RelRandomEdgeMatchedAdd := by
-  intro q k hq hk
-  obtain ⟨C, hC, H⟩ := relIidDesignLe_of_classes hq hk
+  intro q k hq _
+  obtain ⟨C, hC, H⟩ := relIidDesignLe_of_classes (k := k) hq
   refine ⟨280 * C + 2, by positivity, fun n ε G _ T₂ T hn hε hε4 hconn h₂ hT => ?_⟩
   have hw0 := reW_nonneg G
   have hw1 := sum_reW (G := G) (reE_pos hn hconn)

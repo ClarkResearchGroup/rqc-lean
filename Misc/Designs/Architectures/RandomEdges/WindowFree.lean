@@ -1,6 +1,6 @@
 import Misc.Designs.Architectures.RandomEdges.WindowArith
 import Misc.Designs.StrongKDesign.RandomEdge.Window.TwoPart
-import StrongKDesign.Middle.PathGapPos
+import Misc.Designs.StrongKDesign.Middle.PathGapPos
 
 /-!
 # Two parts joined by few edges: the closed theorems

@@ -2,7 +2,7 @@ import Misc.Designs.Architectures.Expander.ExpanderLogProof
 import Misc.Designs.Architectures.CompleteGraph.CompleteLogStatement
 import Misc.Designs.Architectures.CompleteGraph.Seed
 import Misc.Designs.Architectures.CompleteGraph.PathCover
-import StrongKDesign.Middle.PathGapPos
+import Misc.Designs.StrongKDesign.Middle.PathGapPos
 import Misc.Designs.Architectures.Expander.BlockMiddle.Assembly
 import Misc.Designs.Architectures.Expander.ExpanderLogStatement
 import Misc.Designs.StrongKDesign.LadderStatement

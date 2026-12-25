@@ -39,7 +39,8 @@ interval would give a multiplicity of order `2^{log* n}`.
 * `pfKleaf`, `pfCpath = pfKleaf · pfGamma` (`pfW` and `pfGamma = e^{33/32}` are defined in the Statement file
   `StrongKDesign/Middle/PathFactorStatement.lean`); the stage lengths `pfStage` and the
   potential `pfPhi`;
-* `subLocal`, `subLocalU`: a unitary on the sites of `R ⊆ R'` as a unitary on the sites of `R'`.
+* `subLocal`, `subLocalU`: a unitary on the sites of `R ⊆ R'` as a unitary on the sites of `R'`
+  (`exists_regionRep_eq_of_subset` includes the case `q = 0`).
 
 ## Main results
 
@@ -335,6 +336,17 @@ def subLocalU (hq : 1 ≤ q) {R R' : Finset (Fin n)} (h : R ⊆ R') (u : UG (↥
 theorem regionRep_subLocalU (hq : 1 ≤ q) {R R' : Finset (Fin n)} (h : R ⊆ R') (u : UG (↥R → Fin q)) :
     regionRep R' (subLocalU hq h u) = regionRep R u :=
   Subtype.ext (embedRegion_subLocal h (u : Matrix (↥R → Fin q) (↥R → Fin q) ℂ))
+
+/-- A unitary on the sites of `S ⊆ T` is a unitary on the sites of `T`, for every `q`. -/
+theorem exists_regionRep_eq_of_subset {S T : Finset (Fin n)} (hST : S ⊆ T) (u : UG (↥S → Fin q)) :
+    ∃ v : UG (↥T → Fin q), regionRep T v = regionRep S u := by
+  rcases Nat.eq_zero_or_pos q with rfl | hq
+  · rcases T.eq_empty_or_nonempty with rfl | ⟨i, _⟩
+    · obtain rfl := Finset.subset_empty.1 hST
+      exact ⟨u, rfl⟩
+    · have : IsEmpty (Reg n 0) := ⟨fun x => (x i).elim0⟩
+      exact ⟨1, Subtype.ext (Subsingleton.elim _ _)⟩
+  · exact ⟨subLocalU hq hST u, regionRep_subLocalU hq hST u⟩
 
 variable (p p' : ℕ) (α : Type*) [Fintype α] [DecidableEq α]
 

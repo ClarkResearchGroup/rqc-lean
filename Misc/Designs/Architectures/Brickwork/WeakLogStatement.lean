@@ -1,6 +1,7 @@
 import StrongKDesign.WeakStatement
 import StrongKDesign.RandomEdge.WeakStatement
 import Misc.Designs.StrongKDesign.MiddleConstStatement
+import Misc.Designs.StrongKDesign.Middle.PathGap
 
 /-!
 # Weak additive-error `k`-designs from brickwork in depth `O(log(n/ε))`: statement

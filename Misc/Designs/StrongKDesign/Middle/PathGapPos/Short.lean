@@ -1,4 +1,4 @@
-import StrongKDesign.Middle.PathGapPos.Defs
+import Misc.Designs.StrongKDesign.Middle.PathGapPos.Defs
 
 /-!
 # The edge twirls of a path have the global twirl as common fixed space

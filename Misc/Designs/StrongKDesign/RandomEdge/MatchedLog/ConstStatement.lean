@@ -1,5 +1,6 @@
 import StrongKDesign.RandomEdge.MatchedLog.ConstStatement
 import StrongKDesign.RandomEdge.CutStatement
+import Misc.Designs.StrongKDesign.Middle.PathGap
 
 /-!
 # The constants of the matched reduction for random edges: superseded part

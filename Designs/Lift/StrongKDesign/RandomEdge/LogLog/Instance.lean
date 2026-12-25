@@ -3,7 +3,7 @@ import StrongKDesign.RandomEdge.LogLog.BlocksInst
 import StrongKDesign.RandomEdge.MatchedLog.Growth
 import StrongKDesign.Tools.BellDefect.SingleArith
 import StrongKDesign.Tools.BellDefect.SingleStatic
-import StrongKDesign.Middle.PathGapPos
+import StrongKDesign.Middle.PathGapValue
 
 /-!
 # The numerical input of the scale engine in sectors with both families of copies
@@ -686,7 +686,8 @@ theorem decayData_mixed (hq : 2 ≤ q) {r r' : ℕ} (hrk : (r + 1) + (r' + 1) �
         ∃ Y : DecayData d G, ∀ t, Y.y t =
           Rqc.Drel (annChanW (r + 1) (r' + 1) α (reW G) t ρ) (haarCE (r + 1) (r' + 1) α ρ) := by
   have hq2 : (2 : ℝ) ≤ q := by exact_mod_cast hq
-  obtain ⟨Δ, hΔ, hgap⟩ := exists_pathGapGe_pos hq k
+  obtain ⟨Δ, hΔ, hgapAll⟩ := exists_pathGapGe hq
+  have hgap := hgapAll k
   have hbq : max 1 ((q : ℝ) * κs) < q := max_lt (by linarith) (by nlinarith)
   obtain ⟨δ, hδ, hlam, hroom⟩ := exists_mixDelta hq (le_max_left 1 ((q : ℝ) * κs)) hbq
   obtain ⟨m, t, hm1, hm, ht, htδ⟩ := exists_mixParams hδ

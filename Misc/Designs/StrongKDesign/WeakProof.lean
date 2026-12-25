@@ -1,6 +1,6 @@
 import Misc.Designs.StrongKDesign.WeakStatement
 import Misc.Designs.StrongKDesign.MiddleArbFree
-import StrongKDesign.Middle.PathGapPos
+import Misc.Designs.StrongKDesign.Middle.PathGapPos
 import Misc.Designs.StrongKDesign.Brickwork.Middle.Cor45
 import Misc.Designs.StrongKDesign.Middle.ArbStatic
 import Misc.Designs.StrongKDesign.Middle.SectorInduction

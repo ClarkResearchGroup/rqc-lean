@@ -1,5 +1,6 @@
 import StrongKDesign.WeakStatement
 import StrongKDesign.RandomEdge.WeakStatement
+import Misc.Designs.StrongKDesign.Middle.PathGap
 
 /-!
 # Weak additive-error `k`-designs from `g`-sweeps in depth `O(log(n/ε))`, routed comparison: statement

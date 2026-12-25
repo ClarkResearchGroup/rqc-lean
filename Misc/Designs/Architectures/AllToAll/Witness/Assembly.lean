@@ -1,7 +1,7 @@
 import Misc.Designs.Architectures.AllToAll.AllToAllWitnessStatement
 import Misc.Designs.Architectures.AllToAll.Annealed.Assembly
 import Misc.Designs.StrongKDesign.Witness.QSector
-import StrongKDesign.Middle.PathGapPos
+import Misc.Designs.StrongKDesign.Middle.PathGapPos
 import Misc.Designs.StrongKDesign.LadderStatement
 import Misc.Designs.StrongKDesign.RandomEdge.Annealed.Const
 import Misc.Designs.StrongKDesign.LadderLemmas

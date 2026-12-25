@@ -2,7 +2,7 @@ import Misc.Designs.Architectures.RandomEdges.MatchedConstStatement
 import Misc.Designs.Architectures.RandomEdges.RandomEdgeGraphFree
 import Misc.Designs.Architectures.RandomEdges.RandomEdgeSingleFree
 import StrongKDesign.RandomEdge.MatchedLog.SeedLower
-import StrongKDesign.Middle.PathGapPos
+import Misc.Designs.StrongKDesign.Middle.PathGapPos
 import Misc.Designs.StrongKDesign.Graph.ExpanderSingleLogConst
 import Misc.Designs.StrongKDesign.Graph.ExpanderSingleLogStatement
 import Misc.Designs.StrongKDesign.RandomEdge.Exp.SandwichW

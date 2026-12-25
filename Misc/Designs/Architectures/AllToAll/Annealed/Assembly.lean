@@ -3,7 +3,7 @@ import Misc.Designs.Architectures.AllToAll.Annealed.IidK2
 import Misc.Designs.Architectures.AllToAll.Annealed.MiddleFree
 import Misc.Designs.Architectures.AllToAll.Annealed.MixSandwich
 import Misc.Designs.StrongKDesign.RandomEdge.Annealed.IidInterval
-import StrongKDesign.Middle.PathGapPos
+import Misc.Designs.StrongKDesign.Middle.PathGapPos
 import Misc.Designs.StrongKDesign.LadderStatement
 import Misc.Designs.StrongKDesign.RandomEdge.Annealed.Const
 import Misc.Designs.StrongKDesign.LadderLemmas

@@ -55,7 +55,6 @@ import RqcLean.Entropy.PatternOp
 import RqcLean.Entropy.PinchCoherence
 import RqcLean.Entropy.Pinching
 import RqcLean.Entropy.Pinsker
-import RqcLean.Entropy.ProjectionGap
 import RqcLean.Entropy.QuasiFactor
 import RqcLean.Entropy.SDivergence
 import RqcLean.Entropy.SectorDefect

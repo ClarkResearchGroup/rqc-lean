@@ -1,7 +1,7 @@
 import Misc.Designs.StrongKDesign.WeakLogStatement
 import Misc.Designs.StrongKDesign.Middle.OrdinaryLog
 import Misc.Designs.Architectures.Brickwork.WeakLogProof
-import StrongKDesign.Middle.PathGapPos
+import Misc.Designs.StrongKDesign.Middle.PathGapPos
 import Misc.Designs.StrongKDesign.Brickwork.Middle.OrdinaryLog
 
 /-!

@@ -952,16 +952,8 @@ carry a `#print axioms` line in its own file. Every report should read
 #print axioms StrongKDesign.Drel_pinch_le_binEntropy_of_block
 #print axioms StrongKDesign.Drel_haarCE_le_block_add_binEntropy
 -- Wave 4: StrongKDesign/Middle/PathGapSanity.lean
-#print axioms StrongKDesign.pathGapGe_zero
 #print axioms StrongKDesign.PathGapGe.le_one
 #print axioms StrongKDesign.PathGapGe.mono
-#print axioms StrongKDesign.isClosed_setOf_pathGapGe
-#print axioms StrongKDesign.pathGapGe_pathGap
-#print axioms StrongKDesign.pathGap_nonneg
-#print axioms StrongKDesign.pathGap_le_one
-#print axioms StrongKDesign.le_pathGap
-#print axioms StrongKDesign.pathGapGe_iff_le_pathGap
-#print axioms StrongKDesign.pathGap_zero_right
 -- Wave 4: StrongKDesign/Middle/SectorInduction.lean, StrongKDesign/LadderLemmas.lean (Eisert §6)
 #print axioms StrongKDesign.Drel_chanList_le_weight
 #print axioms StrongKDesign.Drel_pinch_chanList_le
@@ -1125,15 +1117,8 @@ carry a `#print axioms` line in its own file. Every report should read
 #print axioms StrongKDesign.randomEdgeMatchedErrDivN
 #print axioms StrongKDesign.randomEdgeMatchedErrDivNConst
 
--- StrongKDesign path gap: positivity (StrongKDesign/Middle/PathGapPos.lean)
-#print axioms StrongKDesign.regTwirlR_overlap
-#print axioms StrongKDesign.regTwirlR_union_fixed
-#print axioms StrongKDesign.PathGapAt.interval
-#print axioms StrongKDesign.pathGapAt_of_parts
-#print axioms StrongKDesign.exists_pathGapGe_pos
-#print axioms StrongKDesign.pathGap_pos
--- the value of the path gap (StrongKDesign/Middle/PathGapValue.lean, from the library PathGap)
-#print axioms StrongKDesign.pathGap_eq
+-- the path inequality with the value of the path gap (StrongKDesign/Middle/PathGapValue.lean, from the library PathGap)
+#print axioms StrongKDesign.pathGapAt_value
 #print axioms StrongKDesign.pathGapGe_value
 #print axioms StrongKDesign.exists_pathGapGe
 

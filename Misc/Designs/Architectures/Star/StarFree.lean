@@ -3,7 +3,7 @@ import Misc.Designs.Architectures.RandomEdges.RandomEdgeExp.AnyGraph
 import Misc.Designs.Architectures.Star.Compare
 import Misc.Designs.StrongKDesign.RandomEdge.Witness.DomSectors
 import Misc.Designs.StrongKDesign.RandomEdge.Witness.QSectorW
-import StrongKDesign.Middle.PathGapPos
+import Misc.Designs.StrongKDesign.Middle.PathGapPos
 import Misc.Designs.StrongKDesign.RandomEdge.Exp.IidK2W
 import Misc.Designs.StrongKDesign.LadderStatement
 import Misc.Designs.StrongKDesign.RandomEdge.Annealed.Const

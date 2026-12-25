@@ -8,14 +8,12 @@ import StrongKDesign.Mono
 import StrongKDesign.Defs
 import StrongKDesign.LargeQAdaptive
 import StrongKDesign.ArbProof
-import StrongKDesign.Middle.PathGapPos
 
 /-!
-# Strong `k`-designs for general fixed circuits in terms of the path gap
+# Strong `k`-designs for general fixed circuits: proofs
 
 Proofs of the statements of `StrongKDesign/ArbGapPinchStatement.lean`. The middle theorem is `middleGSweep_pathGapP`
-(`StrongKDesign/MiddleArbPinch.lean`), whose count is `NarbP` and whose seed accuracy is `etaArbP`; `pathGap_pos`
-discharges its hypothesis.
+(`StrongKDesign/MiddleArbPinch.lean`), whose count is `NarbP` and whose seed accuracy is `etaArbP`.
 
 ## Main results
 
@@ -30,22 +28,23 @@ namespace StrongKDesign
 open StrongDesign
 
 /-- **`MiddleGSweepGapP`** (`StrongKDesign/ArbGapPinchStatement.lean`): `middleGSweep_pathGapP`. -/
-theorem middleGSweepGapP : MiddleGSweepGapP := fun _ _ _ _ hq hk =>
-  middleGSweep_pathGapP (pathGap_pos hq hk)
+theorem middleGSweepGapP : MiddleGSweepGapP := fun _ _ _ _ hq _ =>
+  middleGSweep_pathGapP hq
 
 /-- **`WindowsKDesign`** (`StrongKDesign/ArbGapPinchStatement.lean`). The windows are dealt out in order as seed,
 middle, middle, seed. The middle theorem `middleGSweepGapP` bounds the first half for the forward law and the second
 half for the inverse law, and `cascadeLift` joins the halves. -/
 theorem windowsKDesign : WindowsKDesign := by
   intro n q k g P R₂ ε R M S hn hq hg hk hε0 hε1 hK2 hP hS hR
-  change 2 * ⌈R₂ (etaArbP n q k (headlineTheta ε k))⌉₊ + 2 * NarbP n q k g (pathGap q k) (headlineTheta ε k) ≤ R at hR
+  change 2 * ⌈R₂ (etaArbP n q k (headlineTheta ε k))⌉₊ +
+    2 * NarbP n q k g (((q : ℝ) - 1) ^ 2 / ((q : ℝ) ^ 2 + 1)) (headlineTheta ε k) ≤ R at hR
   have hθ0 : 0 < headlineTheta ε k := headlineTheta_pos hε0
   have hθ1 : headlineTheta ε k ≤ 1 / 2 := headlineTheta_le_half hε0 hε1
   have hmid := middleGSweepGapP n q k g hq (by omega) hn hq hg (headlineTheta ε k) hθ0 hθ1
   have hη0 : 0 < etaArbP n q k (headlineTheta ε k) := etaArbP_pos hq hk hn hθ0
   have hη1 : etaArbP n q k (headlineTheta ε k) ≤ 1 := etaArbP_le_one hk hθ0 hθ1
   set s := ⌈R₂ (etaArbP n q k (headlineTheta ε k))⌉₊ with hs
-  set N := NarbP n q k g (pathGap q k) (headlineTheta ε k) with hN
+  set N := NarbP n q k g (((q : ℝ) - 1) ^ 2 / ((q : ℝ) ^ 2 + 1)) (headlineTheta ε k) with hN
   have hS' : HasWindowsL (List.ofFn S) (s + (N + (N + (s + (R - (2 * s + 2 * N)))))) P := by
     rw [show s + (N + (N + (s + (R - (2 * s + 2 * N))))) = R by omega]
     exact hS

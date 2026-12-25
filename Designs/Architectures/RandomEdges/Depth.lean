@@ -1,5 +1,5 @@
 import Architectures.RandomEdges.DepthStatement
-import StrongKDesign.Middle.PathGapPos
+import StrongKDesign.Middle.PathGapValue
 import StrongKDesign.RandomEdge.MatchedLog.Main
 import StrongKDesign.RandomEdge.MatchedLog.SeedLower
 

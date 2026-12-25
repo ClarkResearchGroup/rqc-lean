@@ -923,10 +923,8 @@ import RqcLean
 #print axioms Rqc.sum_filter_bitSmooth_le
 #print axioms Rqc.sum_one_sub_filter_le
 #print axioms Rqc.IsProjFamily.patOp_split
--- Entropy/ProjectionGap.lean, Entropy/CPContraction.lean, Haar/Weingarten/LieIndex.lean, Haar/Weingarten/LieOverlap.lean
--- (gap of sums of projections, CP order to Hilbert-Schmidt bound, matrix Lie algebra on overlapping tensor factors)
-#print axioms Rqc.hsGap_chain
-#print axioms Rqc.exists_hsGap
+-- Entropy/CPContraction.lean, Haar/Weingarten/LieIndex.lean, Haar/Weingarten/LieOverlap.lean
+-- (CP order to Hilbert-Schmidt bound, matrix Lie algebra on overlapping tensor factors)
 #print axioms Rqc.IsCP.hsRe_map_le
 #print axioms Rqc.hsRe_comp_sub_le_of_cpLe
 #print axioms Rqc.Weingarten.lieActι_commutator

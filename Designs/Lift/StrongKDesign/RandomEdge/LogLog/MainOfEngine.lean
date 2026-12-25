@@ -258,7 +258,8 @@ theorem matchedLogLog_middle_of_engine (h : EngineStmt) (hq : 2 ≤ q) (hk : 2 �
       ParErrLe (iidLawW n q (reW G) T₂) 1 1 θ → ParErrLe (iidLawW n q (reW G) T₂) 2 0 θ →
       C * (1 + Real.log (1 + Real.log n)) * T₂ ≤ T → AFwdLe (iidLawW n q (reW G) T) k τ := by
   obtain ⟨CK, C, hCK, hC, hmix, hsing⟩ := exists_common_fit h hq hk
-  obtain ⟨Δ, hΔ, hgap⟩ := exists_pathGapGe_pos hq k
+  obtain ⟨Δ, hΔ, hgapAll⟩ := exists_pathGapGe hq
+  have hgap := hgapAll k
   have hM1 := mlMK_ge_one k hL
   have hsm := mlSmallC_pos q k hΔ
   have hl4 := ma_log_four.1

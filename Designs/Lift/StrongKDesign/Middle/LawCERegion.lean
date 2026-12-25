@@ -17,6 +17,8 @@ of `StrongKDesign/Middle/LawCE.lean`.
   (`isCondExp_regionCE`).
 * `gateLocal B e h₁ h₂ u`: for an edge `e` inside `B`, the gate `u` on `e` as a unitary on the sites of `B`
   (`embedRegion_gateLocal : embedRegion B (gateLocal …) = embedGate e u`, `gateLocal_mem`).
+* `edgeConf q e`: a pair of values as a configuration of the two endpoints of `e`; `gateLocal_edgeConf`: every operator
+  on the two endpoints is a gate on `e`.
 
 ## Main results
 
@@ -233,6 +235,34 @@ def gateLocalU (e : Edge n) (h₁ : e.1.1 ∈ B) (h₂ : e.1.2 ∈ B) (u : UG (F
 theorem regionRep_gateLocalU (e : Edge n) (h₁ : e.1.1 ∈ B) (h₂ : e.1.2 ∈ B) (u : UG (Fin q × Fin q)) :
     regionRep B (gateLocalU e h₁ h₂ u) = gateRep e u :=
   Subtype.ext (embedRegion_gateLocal e h₁ h₂ (u : Matrix (Fin q × Fin q) (Fin q × Fin q) ℂ))
+
+/-! ### The region of the two endpoints of a gate -/
+
+/-- A pair of values as a configuration of the two endpoints of `e`. -/
+def edgeConf (q : ℕ) (e : Edge n) : (Fin q × Fin q) ≃ (↥({e.1.1, e.1.2} : Finset (Fin n)) → Fin q) where
+  toFun p i := if i.1 = e.1.1 then p.1 else p.2
+  invFun x := (x ⟨e.1.1, by simp⟩, x ⟨e.1.2, by simp⟩)
+  left_inv p := by simp [e.2.symm]
+  right_inv x := by
+    funext ⟨i, hi⟩
+    rcases Finset.mem_insert.1 hi with h | h
+    · subst h; simp
+    · have h' := Finset.mem_singleton.1 h
+      subst h'; simp [e.2.symm]
+
+/-- Every operator on the two endpoints of `e` is a gate on `e`. -/
+theorem gateLocal_edgeConf {q : ℕ} (e : Edge n) (h₁ : e.1.1 ∈ ({e.1.1, e.1.2} : Finset (Fin n)))
+    (h₂ : e.1.2 ∈ ({e.1.1, e.1.2} : Finset (Fin n)))
+    (v : Matrix (↥({e.1.1, e.1.2} : Finset (Fin n)) → Fin q) (↥({e.1.1, e.1.2} : Finset (Fin n)) → Fin q) ℂ) :
+    gateLocal e h₁ h₂ (Matrix.reindex (edgeConf q e).symm (edgeConf q e).symm v) = v := by
+  ext a b
+  have hab : ∀ k : ↥({e.1.1, e.1.2} : Finset (Fin n)), (k : Fin n) ≠ e.1.1 → (k : Fin n) ≠ e.1.2 →
+      a k = b k := fun k h h' => by
+    have := k.2
+    simp only [Finset.mem_insert, Finset.mem_singleton] at this
+    tauto
+  refine (ite_eq_left hab).trans ?_
+  exact congrArg₂ v ((edgeConf q e).apply_symm_apply a) ((edgeConf q e).apply_symm_apply b)
 
 end Embed
 

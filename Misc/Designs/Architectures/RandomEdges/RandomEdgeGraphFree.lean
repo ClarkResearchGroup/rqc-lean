@@ -1,5 +1,5 @@
 import Misc.Designs.Architectures.RandomEdges.RandomEdgeExp.AnyGraph
-import StrongKDesign.Middle.PathGapPos
+import Misc.Designs.StrongKDesign.Middle.PathGapPos
 
 /-!
 # Strong `k`-designs from random edges of any connected graph: the Statement-file theorems

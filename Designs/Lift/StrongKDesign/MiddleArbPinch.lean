@@ -1,6 +1,7 @@
 import StrongKDesign.MiddleArbRoute
 import StrongKDesign.Middle.MiddleWin
 import StrongKDesign.Middle.CellCoherence
+import StrongKDesign.Middle.PathGapValue
 import StrongKDesign.MiddleArbPinchConst
 
 /-!
@@ -22,7 +23,7 @@ The middle theorem for `g`-sweeps with the count `NarbP n q k g Δ` and the seed
 * `middleWinAt_largeP`: `MiddleWinAt … θ (NarbP n q k g Δ θ) (etaArbP n q k θ)` for `2 arbEll ≤ n`;
 * **`middleGSweep_explicitP`**: `MiddleGSweep n q k g (NarbP n q k g Δ) (etaArbP n q k)` given
   `PathGapGe q k Δ`, `0 < Δ`;
-* **`middleGSweep_pathGapP`**: the same with `Δ = pathGap q k`, given `0 < pathGap q k`.
+* **`middleGSweep_pathGapP`**: the same with the value `Δ = (q − 1)² / (q² + 1)` of the path gap.
 -/
 
 noncomputable section
@@ -100,11 +101,11 @@ theorem middleGSweep_explicitP (hΔ : 0 < Δ) (hgap : PathGapGe q k Δ) :
   · exact middleWinAt_largeP hΔ hgap hn2 hq hk hθ hθ2 hn'
   · exact middleWinAt_smallP hΔ hgap hn2 hq hk hθ hθ2 (by omega) arbNordR_le_NarbP
 
-/-- **Middle theorem for arbitrary `g`-sweeps with pinched levels, path-gap form.** If `0 < pathGap q k`, then
-`MiddleGSweep` holds with `N θ = NarbP n q k g (pathGap q k) θ` and `η = etaArbP n q k`. -/
-theorem middleGSweep_pathGapP (h : 0 < pathGap q k) :
-    MiddleGSweep n q k g (NarbP n q k g (pathGap q k)) (etaArbP n q k) :=
-  middleGSweep_explicitP h (pathGapGe_pathGap q k)
+/-- **Middle theorem for arbitrary `g`-sweeps with pinched levels, with the value of the path gap.**
+`MiddleGSweep` holds with `N θ = NarbP n q k g ((q − 1)² / (q² + 1)) θ` and `η = etaArbP n q k`. -/
+theorem middleGSweep_pathGapP (hq : 2 ≤ q) :
+    MiddleGSweep n q k g (NarbP n q k g (((q : ℝ) - 1) ^ 2 / ((q : ℝ) ^ 2 + 1))) (etaArbP n q k) :=
+  middleGSweep_explicitP (pathGapGe_value_pos hq) (pathGapGe_value hq k)
 
 end StrongKDesign
 

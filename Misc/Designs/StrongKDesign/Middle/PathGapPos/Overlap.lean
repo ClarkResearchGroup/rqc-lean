@@ -2,7 +2,7 @@ import RqcLean.Entropy.CPContraction
 import StrongKDesign.BlockMiddle.GlueChain
 import StrongKDesign.Middle.GluingLower
 import StrongKDesign.Middle.PathFactor
-import StrongKDesign.Middle.PathGapPos.Defs
+import Misc.Designs.StrongKDesign.Middle.PathGapPos.Defs
 
 /-!
 # Overlapping region twirls
@@ -36,17 +36,6 @@ theorem regTwirlR_comm_of_disjoint (r : ℕ) {S T : Finset (Fin n)} (hST : Disjo
   refine (Rqc.tpowι_mul r _ _).symm.trans ?_
   rw [embedRegion_comm_of_disjoint hST]
   exact Rqc.tpowι_mul r _ _
-
-/-- A unitary on `S ⊆ T` is a unitary on `T`. -/
-theorem exists_regionRep_eq_of_subset {S T : Finset (Fin n)} (hST : S ⊆ T) (u : UG (↥S → Fin q)) :
-    ∃ v : UG (↥T → Fin q), regionRep T v = regionRep S u := by
-  rcases Nat.eq_zero_or_pos q with rfl | hq
-  · rcases T.eq_empty_or_nonempty with rfl | ⟨i, _⟩
-    · obtain rfl := Finset.subset_empty.1 hST
-      exact ⟨u, rfl⟩
-    · have : IsEmpty (Reg n 0) := ⟨fun x => (x i).elim0⟩
-      exact ⟨1, Subtype.ext (Subsingleton.elim _ _)⟩
-  · exact ⟨subLocalU hq hST u, regionRep_subLocalU hq hST u⟩
 
 /-- **A twirl on a smaller region fixes the image of the twirl on a larger one**: `E_S ∘ E_T = E_T` for `S ⊆ T`. -/
 theorem regTwirlR_of_subset (r : ℕ) {S T : Finset (Fin n)} (hST : S ⊆ T)

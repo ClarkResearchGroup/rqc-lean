@@ -1,6 +1,6 @@
 import RqcLean.Haar.Weingarten.LieIndex
 import RqcLean.Haar.Weingarten.LieOverlap
-import StrongKDesign.Middle.PathGapPos.Defs
+import Misc.Designs.StrongKDesign.Middle.PathGapPos.Defs
 
 /-!
 # Overlapping regions are universal

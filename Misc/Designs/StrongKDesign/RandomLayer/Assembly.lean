@@ -4,7 +4,7 @@ import Misc.Designs.StrongKDesign.RandomLayer.Mix
 import Misc.Designs.StrongKDesign.RandomLayer.Product
 import Misc.Designs.StrongKDesign.RandomLayer.Window
 import Misc.Designs.StrongKDesign.MiddleArbFree
-import StrongKDesign.Middle.PathGapPos
+import Misc.Designs.StrongKDesign.Middle.PathGapPos
 import Misc.Designs.StrongDesign.RandomEdge.StrongStatement
 import Misc.Designs.StrongKDesign.LadderLemmas
 import Misc.Designs.StrongKDesign.LadderStatement

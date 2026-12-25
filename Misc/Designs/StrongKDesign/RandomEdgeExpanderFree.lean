@@ -1,6 +1,6 @@
 import Misc.Designs.StrongKDesign.RandomEdgeExpanderStatement
 import Misc.Designs.StrongKDesign.RandomEdgeExp.Assembly
-import StrongKDesign.Middle.PathGapPos
+import Misc.Designs.StrongKDesign.Middle.PathGapPos
 import Misc.Designs.StrongKDesign.Graph.ExpanderSingleLogStatement
 
 /-!

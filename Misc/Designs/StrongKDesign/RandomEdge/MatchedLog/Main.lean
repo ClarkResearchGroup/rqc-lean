@@ -8,7 +8,7 @@ import StrongKDesign.RandomEdge.MatchedLog.Filter
 import StrongKDesign.RandomEdge.MatchedLog.SectorStep
 import StrongKDesign.RandomEdge.MatchedLog.SmallN
 import StrongKDesign.RandomEdge.MatchedLog.TwoSites
-import StrongKDesign.Middle.PathGapPos
+import Misc.Designs.StrongKDesign.Middle.PathGapPos
 import Misc.Designs.StrongKDesign.RandomEdge.MatchedLog.ConstStatement
 import Misc.Designs.StrongKDesign.RandomEdge.MatchedLog.Statement
 import StrongKDesign.RandomEdge.Cuts

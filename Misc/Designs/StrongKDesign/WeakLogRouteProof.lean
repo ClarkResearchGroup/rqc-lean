@@ -3,7 +3,7 @@ import Misc.Designs.StrongKDesign.WeakLogCount
 import Misc.Designs.StrongKDesign.WeakLogRouteStatement
 import Misc.Designs.StrongKDesign.Middle.OrdinaryRoute
 import StrongKDesign.RandomEdge.Assembly
-import StrongKDesign.Middle.PathGapPos
+import Misc.Designs.StrongKDesign.Middle.PathGapPos
 import Misc.Designs.StrongKDesign.Brickwork.Middle.OrdinaryLog
 
 /-!

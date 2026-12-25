@@ -7,6 +7,7 @@ import StrongKDesign.Middle.ArbCoherence
 import StrongKDesign.Middle.PathGapSanity
 import Misc.Designs.StrongKDesign.Middle.ArbOrdinary
 import Misc.Designs.StrongKDesign.Middle.ArbStatic
+import Misc.Designs.StrongKDesign.Middle.PathGapSanity
 
 /-!
 # The middle theorem for arbitrary `g`-sweeps, given a lower bound on the path gap

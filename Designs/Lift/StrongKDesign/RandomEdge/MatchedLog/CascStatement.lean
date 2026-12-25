@@ -22,8 +22,8 @@ The version whose proof uses `k − 1` strong 2-designs is `RandomEdgeMatchedLog
   `log (1/τ) ≤ K log (1/θ)` it takes `mlMidCK q k Δ K · (T₂ + (E/c) (log n + log (1/θ)))` gates.
 * `maKCasc k = 2 + log (2 (4k + 2)²) / log 4`: `log (1/τ) ≤ maKCasc k · log (1/θ)` for `τ = θ² / (2 (4k + 2)²)` and
   `θ ≤ 1/4`.
-* **`matchedLogCascC q k = 50 (mlMidCK q k (pathGap q k) (maKCasc k) + 1)`**: two halves of `⌈C S⌉` gates, with
-  `S = T₂ + (E/c) (log n + log (1/θ)) ≤ 25 (T₂ + (E/c) log n)`.
+* **`matchedLogCascC q k = 50 (mlMidCK q k ((q − 1)² / (q² + 1)) (maKCasc k) + 1)`**, with the value
+  `(q − 1)² / (q² + 1)` of the path gap: two halves of `⌈C S⌉` gates, with `S = T₂ + (E/c) (log n + log (1/θ)) ≤ 25 (T₂ + (E/c) log n)`.
 * **`matchedDegCascC q k D = matchedLogCascC q k · (1 + (16 (D + 1) + 209))`**.
 
 ## Main statements
@@ -61,7 +61,7 @@ def maKCasc (k : ℕ) : ℝ := 2 + Real.log (2 * (4 * (k : ℝ) + 2) ^ 2) / Real
 /-! ## The constants of the theorems -/
 
 /-- **The constant of the matched reduction through the cascade, with an additive `log n`.** -/
-def matchedLogCascC (q k : ℕ) : ℝ := 50 * (mlMidCK q k (pathGap q k) (maKCasc k) + 1)
+def matchedLogCascC (q k : ℕ) : ℝ := 50 * (mlMidCK q k (((q : ℝ) - 1) ^ 2 / ((q : ℝ) ^ 2 + 1)) (maKCasc k) + 1)
 
 /-- **The constant of the matched reduction through the cascade at maximum degree at most `D`.** -/
 def matchedDegCascC (q k D : ℕ) : ℝ := matchedLogCascC q k * (1 + (16 * ((D : ℝ) + 1) + 209))

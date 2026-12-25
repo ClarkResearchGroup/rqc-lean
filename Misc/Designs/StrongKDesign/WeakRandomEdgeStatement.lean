@@ -1,4 +1,5 @@
 import StrongKDesign.RandomEdge.WeakStatement
+import Misc.Designs.StrongKDesign.Middle.PathGap
 
 /-!
 # Weak designs from random-edge circuits, cut and spanning-tree forms: statements

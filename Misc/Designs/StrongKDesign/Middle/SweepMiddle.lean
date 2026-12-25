@@ -2,7 +2,7 @@ import StrongKDesign.Middle.SweepMiddle
 import Misc.Designs.StrongKDesign.Cells.Ladder
 import StrongKDesign.Middle.CellCoherence
 import StrongKDesign.Middle.MiddleWin
-import StrongKDesign.Middle.PathGapPos
+import Misc.Designs.StrongKDesign.Middle.PathGapPos
 import StrongKDesign.Middle.SweepQSector
 import StrongKDesign.MiddleArbRoute
 import Misc.Designs.StrongKDesign.Middle.OrdinaryRoute

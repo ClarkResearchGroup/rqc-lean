@@ -1,4 +1,4 @@
-import StrongKDesign.Middle.PathGapPos
+import StrongKDesign.Middle.PathGapValue
 import StrongKDesign.RandomEdge.LogLog.BlocksInst
 import StrongKDesign.Tools.BellDefect.SingleStatic
 import StrongKDesign.Tools.ScaleChain.Data
@@ -116,7 +116,8 @@ theorem decayData_single (hq : 2 ≤ q) {p p' : ℕ} (hs : p = 0 ∨ p' = 0) (hp
       ∀ (α : Type) [Fintype α] [DecidableEq α] (ρ : Matrix (PReg n q p p' × α) (PReg n q p p' × α) ℂ),
         ρ.PosDef → ρ.trace.re = 1 →
         ∃ Y : DecayData d G, ∀ t, Y.y t = Rqc.Drel (annChanW p p' α (reW G) t ρ) (haarCE p p' α ρ) := by
-  obtain ⟨Δ, hΔ, hgap⟩ := exists_pathGapGe_pos hq k
+  obtain ⟨Δ, hΔ, hgapAll⟩ := exists_pathGapGe hq
+  have hgap := hgapAll k
   have hq1 : 1 ≤ q := by omega
   have hlq : 0 ≤ Real.log q := Real.log_nonneg (by exact_mod_cast hq1)
   refine ⟨singleDC q k Δ, singleDC_valid hq1 hΔ, ?_⟩

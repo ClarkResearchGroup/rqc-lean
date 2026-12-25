@@ -1,4 +1,4 @@
-import StrongKDesign.Middle.PathGapPos.Defs
+import Misc.Designs.StrongKDesign.Middle.PathGapPos.Defs
 
 /-!
 # From short paths to long paths

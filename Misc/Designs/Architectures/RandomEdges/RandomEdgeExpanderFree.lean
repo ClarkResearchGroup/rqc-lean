@@ -1,5 +1,5 @@
 import Misc.Designs.Architectures.Expander.RandomEdgeExp.Assembly
-import StrongKDesign.Middle.PathGapPos
+import Misc.Designs.StrongKDesign.Middle.PathGapPos
 
 /-!
 # Single-log strong `k`-designs from random edges of an expander: the Statement-file theorem

@@ -2,7 +2,7 @@ import Misc.Designs.Architectures.Brickwork.NoOS
 import StrongKDesign.Middle.MixedDischarge
 import StrongKDesign.Middle.PathGapSanity
 import Misc.Designs.Architectures.Brickwork.BrickworkGapStatement
-import StrongKDesign.Middle.PathGapPos
+import Misc.Designs.StrongKDesign.Middle.PathGapPos
 import Misc.Designs.StrongKDesign.LadderLemmas
 import Misc.Designs.StrongKDesign.LadderStatement
 import Misc.Designs.StrongKDesign.Middle.MixedDischarge

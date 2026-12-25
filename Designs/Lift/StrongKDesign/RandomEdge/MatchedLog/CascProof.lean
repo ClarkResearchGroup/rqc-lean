@@ -1,14 +1,14 @@
 import StrongKDesign.RandomEdge.MatchedLog.MiddleAt
 import StrongKDesign.RandomEdge.CascadeProof
 import StrongKDesign.RandomEdge.MatchedLog.SeedLower
-import StrongKDesign.Middle.PathGapPos
+import StrongKDesign.Middle.PathGapValue
 
 /-!
 # Matched reduction for random edges through the cascade lift: proofs
 
 Proofs of the statements of `StrongKDesign/RandomEdge/MatchedLog/CascStatement.lean`. The middle
 `matchedLog_middleK` is run at the accuracy `β = θ² / (2 (4k + 2)²)` and `randomEdgeStrongOfParallel` with `j = 1`
-turns two halves of it into strong error `θ`. Neither theorem assumes `0 < pathGap q k` (`pathGap_pos`).
+turns two halves of it into strong error `θ`. The lower bound on the path gap is `pathGapGe_value`.
 
 ## Main results
 
@@ -68,7 +68,7 @@ theorem maKCasc_nonneg (k : ℕ) : 0 ≤ maKCasc k := by
   linarith
 
 theorem matchedLogCascC_pos {q k : ℕ} (hq : 2 ≤ q) (hk : 2 ≤ k) : 0 < matchedLogCascC q k := by
-  have h := (matchedLog_middleK hq hk (pathGap_pos hq (by omega : 1 ≤ k)) (pathGapGe_pathGap q k)
+  have h := (matchedLog_middleK hq hk (pathGapGe_value_pos hq) (pathGapGe_value hq k)
     (maKCasc_nonneg k)).1
   unfold matchedLogCascC
   linarith
@@ -137,10 +137,10 @@ theorem ml_div_mul_log_le_of_aFwdLe {n q : ℕ} {G : SimpleGraph (Fin n)} [Decid
 /-- **Matched reduction through the cascade, additive `log n`.** -/
 theorem randomEdgeMatchedLogConstCasc : RandomEdgeMatchedLogConstCasc := by
   intro q k hq hk n c θ G _ T₂ T hn hθ hθ4 hconn hc hA2 hT
-  obtain ⟨hC, hmid⟩ := matchedLog_middleK hq hk (pathGap_pos hq (by omega : 1 ≤ k)) (pathGapGe_pathGap q k)
+  obtain ⟨hC, hmid⟩ := matchedLog_middleK hq hk (pathGapGe_value_pos hq) (pathGapGe_value hq k)
     (maKCasc_nonneg k)
   unfold matchedLogCascC at hT
-  set C := mlMidCK q k (pathGap q k) (maKCasc k)
+  set C := mlMidCK q k (((q : ℝ) - 1) ^ 2 / ((q : ℝ) ^ 2 + 1)) (maKCasc k)
   obtain ⟨hc1, hcE, -⟩ := hc.bounds hconn
   have hw0 := reW_nonneg G
   have hw1 := sum_reW (G := G) (reE_pos hn hconn)

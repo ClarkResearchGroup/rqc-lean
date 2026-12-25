@@ -2,7 +2,6 @@ import StrongKDesign.BlockMiddle.GlueChain
 import StrongKDesign.BlockMiddle.HsSweep
 import StrongKDesign.Brickwork.Middle.Cor45
 import StrongKDesign.Middle.PathFactor
-import StrongKDesign.Middle.PathGapPos.Overlap
 import StrongKDesign.RelDesign.Defs
 
 /-!

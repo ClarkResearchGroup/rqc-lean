@@ -58,7 +58,7 @@ the proofs of the theorems below the circuit is cut into two halves. Each half c
 `cascadeLift` joins the halves. For fixed circuits the 2-design cost enters twice, whatever k is; for random edges the
 2-design count T₂ is multiplied by a constant that depends on q and k.
 
-Counts are for fixed q, k and ε unless ε appears. In the table below, except for `randomEdgeMatchedLogLog`, the constants are explicit functions of q, k (and of D or g where these appear) and `pathGap q k`, the spectral gap of the k-copy Hamiltonian on a path, uniform in its length. For q ≥ 2 and k ≥ 2 it is exactly (q−1)²/(q²+1), which is 1/5 for qubits (`pathGap_eq`). None of the theorems named here has a hypothesis on it.
+Counts are for fixed q, k and ε unless ε appears. In the table below, except for `randomEdgeMatchedLogLog`, the constants are explicit functions of q and k (and of D or g where these appear). They contain the number (q−1)²/(q²+1), which is 1/5 for qubits. This is the spectral gap of the k-copy Hamiltonian on a path, uniform in the length of the path, for every q ≥ 2 and k ≥ 2 (`PathGap.pathGapTheorem`, `PathGap.Qubit.qubitPathGapTheorem`; the proofs use it through `pathGapGe_value`).
 
 | Circuit | Strong k-design after | Lean (`StrongKDesign`) |
 |---|---|---|
@@ -77,7 +77,7 @@ The constant of `randomEdgeMatchedLogLog` is only shown to exist. In the rows wi
 
 ### Total cost k log(2k)
 
-Here A = k log(2k) log(2nk/ε). The constants C are shown to exist and do not depend on k, n, ε or the graph; they do not depend on k because the path gap does not (`pathGap_eq`). Versions for one fixed k, with C depending on k and simpler counts, are in `Misc/` (`…FixedK`). A fixed sweep B fires every edge of a connected graph G once, in at most χ layers of disjoint gates (`LayeredSweep`); the circuit repeats B, and counts are repetitions of B.
+Here A = k log(2k) log(2nk/ε). The constants C are shown to exist and do not depend on k, n, ε or the graph; they do not depend on k because the path gap (q−1)²/(q²+1) does not (`pathGapGe_value`). Versions for one fixed k, with C depending on k and simpler counts, are in `Misc/` (`…FixedK`). A fixed sweep B fires every edge of a connected graph G once, in at most χ layers of disjoint gates (`LayeredSweep`); the circuit repeats B, and counts are repetitions of B.
 
 | Circuit | Strong k-design after | C depends on | Lean (`StrongKDesign`) |
 |---|---|---|---|
@@ -118,7 +118,7 @@ Lower bounds for relative error, which use only the upper half of the condition:
 - Linear growth with k: if T uniformly random edges of a graph with E edges are a weak k-design with relative error ε, with 1 ≤ k ≤ q^n, and m edges cross some cut, then m T ≥ (E − m) ((k − 1) log(16/15) − log(1 + ε)) (`RelativeOrder.relRandomEdgeOrderLower` with C = 1 + ε).
 - One query to U and one to Ū: relative error with constant C (circuit at most C times Haar) forces at least ((n − 1) log q² − log C)/log(q² + 1) gates at every site, for every fixed circuit, and on average for every random one (`mixedFixedBound`, `mixedRandomBound`). So for relative error in this sense no architecture reaches depth of order log n.
 
-Depth of order log n is necessary, already for additive error (`weakDepthNecessary`, and `gateCountLower` for random schedules). Earlier theorems for the additive weak error, with the same order in n and ε and constants that are explicit functions of q, k and `pathGap q k`, are in `Misc/` (`weakBrickworkSweepsLogGap`, `weakRandomEdgeCutGap`).
+Depth of order log n is necessary, already for additive error (`weakDepthNecessary`, and `gateCountLower` for random schedules). Earlier theorems for the additive weak error, with the same order in n and ε and constants that are explicit functions of q, k and the path gap, are in `Misc/` (`weakBrickworkSweepsLogGap`, `weakRandomEdgeCutGap`).
 
 ## Exact spectral gap of 1D random circuits
 Take n qudits of dimension q ≥ 2 on a line, with Haar-random gates on neighbouring pairs. The spectral gap of the t-th moment operator is computed exactly, for every n ≥ 2 and every t ≥ 2. Except for three qubits it does not depend on t:

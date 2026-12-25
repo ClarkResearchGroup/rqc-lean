@@ -1,6 +1,6 @@
 import Misc.Designs.Architectures.RandomEdges.MatchedStatement
 import Misc.Designs.Architectures.RandomEdges.RandomEdgeExp.CutMiddle
-import StrongKDesign.Middle.PathGapPos
+import Misc.Designs.StrongKDesign.Middle.PathGapPos
 import Misc.Designs.StrongKDesign.Graph.ExpanderSingleLogConst
 import Misc.Designs.StrongKDesign.Graph.ExpanderSingleLogStatement
 import Misc.Designs.StrongKDesign.LadderStatement

@@ -101,13 +101,6 @@ import StrongKDesign.Middle.PathBlockReg
 import StrongKDesign.Middle.PathFactor
 import StrongKDesign.Middle.PathFactorStatement
 import StrongKDesign.Middle.PathGap
-import StrongKDesign.Middle.PathGapPos
-import StrongKDesign.Middle.PathGapPos.Assembly
-import StrongKDesign.Middle.PathGapPos.Defs
-import StrongKDesign.Middle.PathGapPos.Overlap
-import StrongKDesign.Middle.PathGapPos.Short
-import StrongKDesign.Middle.PathGapPos.Transfer
-import StrongKDesign.Middle.PathGapPos.Universal
 import StrongKDesign.Middle.PathGapSanity
 import StrongKDesign.Middle.PathGapValue
 import StrongKDesign.Middle.Pinch

@@ -5,6 +5,7 @@ import Misc.Designs.StrongKDesign.LadderStatement
 import StrongKDesign.Middle.PathGap
 import StrongKDesign.RandomEdge.SingleStatement
 import Misc.Designs.StrongKDesign.MiddleArbRouteStatement
+import Misc.Designs.StrongKDesign.Middle.PathGap
 
 /-!
 # Consecutive sweeps of any connected graph: statements: superseded part

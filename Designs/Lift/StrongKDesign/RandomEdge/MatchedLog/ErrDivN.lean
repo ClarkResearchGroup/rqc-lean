@@ -1,4 +1,3 @@
-import StrongKDesign.Middle.PathGapPos
 import StrongKDesign.RandomEdge.MatchedLog.ErrDivNStatement
 import StrongKDesign.RandomEdge.MatchedLog.CascProof
 

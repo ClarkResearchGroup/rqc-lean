@@ -10,8 +10,7 @@ This file imports only Mathlib (through the Statement files it imports) and is p
 Each of `T` gates is an independent Haar gate on `U(q²)` acting on an ordered pair of sites drawn from a probability
 vector `w` (`iidLawW n q w T`). `AFwdLe μ k β` bounds the parallel error of every sector `U^{⊗p} ⊗ Ū^{⊗p'}` with
 `p + p' ≤ k`; `SErrLe μ k ε` bounds the strong error against adaptive experiments with at most `k` queries to
-`U, Uᵀ, U†, Ū`. Both are half norms. There is no assumption on `w` beyond being a probability vector, and none on
-`pathGap`.
+`U, Uᵀ, U†, Ū`. Both are half norms. There is no assumption on `w` beyond being a probability vector.
 
 ## Main statements
 

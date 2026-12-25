@@ -7,6 +7,7 @@ import Misc.Designs.StrongKDesign.RandomEdge.Window.MapErr
 import Misc.Designs.StrongKDesign.RandomEdge.Window.Mix
 import Misc.Designs.StrongKDesign.RandomEdge.Window.Sector
 import Misc.Designs.StrongKDesign.RandomEdge.Window.Static
+import Misc.Designs.StrongKDesign.Middle.PathGapSanity
 
 /-!
 # The two-part theorem (row K3)

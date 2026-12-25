@@ -1,7 +1,7 @@
 import Misc.Designs.StrongKDesign.WeakRandomEdgeStatement
 import Misc.Designs.StrongKDesign.RandomEdge.Chan
 import StrongKDesign.RandomEdge.Assembly
-import StrongKDesign.Middle.PathGapPos
+import Misc.Designs.StrongKDesign.Middle.PathGapPos
 
 /-!
 # Weak `k`-designs from i.i.d. random edges, spanning-tree and cut forms

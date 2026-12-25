@@ -4,7 +4,6 @@ import StrongKDesign.IntervalProj.LightCone
 import StrongKDesign.IntervalProj.SweepContraction
 import StrongKDesign.Middle.GluingLower
 import StrongKDesign.Middle.PathFactor
-import StrongKDesign.Middle.PathGapPos.Defs
 
 /-!
 # Region twirls as projections in a C*-algebra

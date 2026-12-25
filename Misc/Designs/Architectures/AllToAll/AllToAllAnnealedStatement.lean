@@ -1,5 +1,6 @@
 import Misc.Designs.StrongKDesign.RandomEdge.AllToAllAnnealedStatement
 import Misc.Designs.StrongKDesign.LadderStatement
+import Misc.Designs.StrongKDesign.Middle.PathGap
 
 /-!
 # Strong `k`-designs from all-to-all random circuits, annealed constants: statements

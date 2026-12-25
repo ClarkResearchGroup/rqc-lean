@@ -1,5 +1,5 @@
 import Misc.Designs.Architectures.RandomEdges.RandomEdgeExp.CutMiddle
-import StrongKDesign.Middle.PathGapPos
+import Misc.Designs.StrongKDesign.Middle.PathGapPos
 
 /-!
 # Random edges of a `c`-edge-connected graph: the Statement-file theorems

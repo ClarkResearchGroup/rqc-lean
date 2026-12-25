@@ -16,7 +16,7 @@ divergence obeys `JS(ρ, E_f ρ) ≤ 33 Σ_{e∈π(f)} JS(ρ, E_e ρ)` (`StrongK
 * `arbA0R = 2 · arbKblk · 33 · arbPsweep` (congestion 2), `arbAR = 2 arbA0R`;
 * `arbNordR = ⌈(1 + arbAR) arbLam⌉₊`: windows of the ordinary and `Q` sectors.
 
-For `k ≥ 3`, `q ≥ 2`, `0 < Δ ≤ 1` (in particular at `Δ = pathGap q k`) the replaced factor is at least `33`
+For `k ≥ 3`, `q ≥ 2`, `0 < Δ ≤ 1` (in particular at `Δ = (q − 1)² / (q² + 1)`) the replaced factor is at least `33`
 (`thirtyThree_le_arbK4`, `StrongKDesign/MiddleArbRoute.lean`).
 -/
 

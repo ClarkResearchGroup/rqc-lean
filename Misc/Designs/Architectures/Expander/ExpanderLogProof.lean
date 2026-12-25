@@ -3,7 +3,7 @@ import Misc.Designs.Architectures.Expander.TileTree
 import Misc.Designs.Architectures.Expander.ExpanderLogStatement
 import Misc.Designs.StrongKDesign.Graph.Rows.Expander
 import StrongKDesign.Middle.PathGapSanity
-import StrongKDesign.Middle.PathGapPos
+import Misc.Designs.StrongKDesign.Middle.PathGapPos
 import Misc.Designs.Architectures.Expander.BlockSweep
 import Misc.Designs.Architectures.Expander.WinStatement
 import Misc.Designs.StrongKDesign.Graph.Expander.Sweep

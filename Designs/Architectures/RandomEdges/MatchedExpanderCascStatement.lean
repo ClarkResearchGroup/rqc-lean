@@ -25,7 +25,8 @@ gives strong `k`-error `θ` after `2 max(1, ⌈2 log₂ ((4k + 2)/θ)⌉) T₁ �
 
 * `strongRepCascC k = 4 / log 2 + (4 log (4k + 2) / log 2 + 2) / log 4`: the repetition factor of
   `RandomEdgeStrongTime` divided by `log (1/θ)`, for `θ ≤ 1/4`.
-* `forwardQuarterCascC q k = mlMidCK q k (pathGap q k) 1 · (3 exSeedC q + 2) + 1`: forward `k`-error `1/4` after
+* `forwardQuarterCascC q k = mlMidCK q k ((q − 1)² / (q² + 1)) 1 · (3 exSeedC q + 2) + 1`, with the value
+  `(q − 1)² / (q² + 1)` of the path gap: forward `k`-error `1/4` after
   `forwardQuarterCascC q k · (E/h) (log n + 1)` gates. The middle runs at accuracy `1/4`, that is at accuracy
   exponent `1`.
 * **`matchedExpanderCascC q k A = strongRepCascC k · (202 A · forwardQuarterCascC q k)`**.
@@ -52,7 +53,8 @@ def strongRepCascC (k : ℕ) : ℝ :=
 
 /-- The constant for forward `k`-error `1/4` through the middle at accuracy exponent `1`:
 `forwardQuarterCascC q k · (E/h) (log n + 1)` gates suffice. -/
-def forwardQuarterCascC (q k : ℕ) : ℝ := mlMidCK q k (pathGap q k) 1 * (3 * exSeedC q + 2) + 1
+def forwardQuarterCascC (q k : ℕ) : ℝ :=
+  mlMidCK q k (((q : ℝ) - 1) ^ 2 / ((q : ℝ) ^ 2 + 1)) 1 * (3 * exSeedC q + 2) + 1
 
 /-- **The constant of the matched reduction on expanders with `d ≤ A h`, through the cascade.** -/
 def matchedExpanderCascC (q k : ℕ) (A : ℝ) : ℝ := strongRepCascC k * (202 * A * forwardQuarterCascC q k)

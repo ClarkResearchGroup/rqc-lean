@@ -8,15 +8,15 @@ This file imports only Mathlib (through the Statement files it imports) and is p
 `starGraph` and `exSeedC` are those of `Architectures/RandomEdges/DepthStatement.lean`; `mlMidCK` and `maKCasc` are
 defined in `StrongKDesign/RandomEdge/MatchedLog/CascStatement.lean`.
 
-The constants are explicit in `q`, `k` and `pathGap q k`. The strong 2-design seed at accuracy `θ = min ε (1/4)` feeds
-the middle at accuracy `θ² / (2 (4k + 2)²)` once, and the cascade lift
+The constants are explicit in `q` and `k`; `(q − 1)² / (q² + 1)` is the value of the path gap. The strong 2-design
+seed at accuracy `θ = min ε (1/4)` feeds the middle at accuracy `θ² / (2 (4k + 2)²)` once, and the cascade lift
 (`StrongKDesign/RandomEdge/CascadeStatement.lean`) turns two halves of `⌈C S⌉` gates into strong error `θ`.
 
 ## Main definitions
 
-* **`randomEdgeCascC q k = 10 (exSeedC q + 1) (mlMidCK q k (pathGap q k) (maKCasc k) + 1)`**: with
+* **`randomEdgeCascC q k = 10 (exSeedC q + 1) (mlMidCK q k ((q − 1)² / (q² + 1)) (maKCasc k) + 1)`**: with
   `S = T₂ + (E/c) (log n + log (1/θ)) ≤ 5 (exSeedC q + 1) (E/h) log (n/ε)`.
-* **`randomEdgeDiamCascC q k = 6 (1 + q²) (mcS q + 1) (mlMidCK q k (pathGap q k) (maKCasc k) + 1)`**: with
+* **`randomEdgeDiamCascC q k = 6 (1 + q²) (mcS q + 1) (mlMidCK q k ((q − 1)² / (q² + 1)) (maKCasc k) + 1)`**: with
   `S ≤ 3 (1 + q²) (mcS q + 1) E (diam G + log (1/ε))`.
 
 ## Main statements
@@ -28,7 +28,7 @@ the middle at accuracy `θ² / (2 (4k + 2)²)` once, and the cascade lift
 * `RandomEdgeDiamConstCasc`: connected graphs of maximum degree at most `q²`,
   `T ≥ randomEdgeDiamCascC q k · E (diam G + log (1/ε))`.
 
-All statements hold for every `n ≥ 2` and have no path-gap hypothesis.
+All statements hold for every `n ≥ 2`.
 -/
 
 noncomputable section
@@ -40,11 +40,12 @@ open StrongDesign
 /-! ## Explicit constants -/
 
 /-- **The constant of the theorem for graphs with edge expansion at least `h`, through the cascade.** -/
-def randomEdgeCascC (q k : ℕ) : ℝ := 10 * (exSeedC q + 1) * (mlMidCK q k (pathGap q k) (maKCasc k) + 1)
+def randomEdgeCascC (q k : ℕ) : ℝ :=
+  10 * (exSeedC q + 1) * (mlMidCK q k (((q : ℝ) - 1) ^ 2 / ((q : ℝ) ^ 2 + 1)) (maKCasc k) + 1)
 
 /-- **The constant of the theorem for connected graphs of maximum degree at most `q²`, through the cascade.** -/
 def randomEdgeDiamCascC (q k : ℕ) : ℝ :=
-  6 * (1 + (q : ℝ) ^ 2) * (mcS q + 1) * (mlMidCK q k (pathGap q k) (maKCasc k) + 1)
+  6 * (1 + (q : ℝ) ^ 2) * (mcS q + 1) * (mlMidCK q k (((q : ℝ) - 1) ^ 2 / ((q : ℝ) ^ 2 + 1)) (maKCasc k) + 1)
 
 /-! ## The statements -/
 

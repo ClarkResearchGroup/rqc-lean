@@ -2,7 +2,7 @@ import Misc.Designs.StrongKDesign.ArbGapRouteStatement
 import Misc.Designs.StrongKDesign.ArbGapFree
 import Misc.Designs.StrongKDesign.Rows.Proof
 import StrongKDesign.MiddleArbRoute
-import StrongKDesign.Middle.PathGapPos
+import Misc.Designs.StrongKDesign.Middle.PathGapPos
 import Misc.Designs.StrongKDesign.ArbStatement
 import Misc.Designs.StrongKDesign.LadderStatement
 import Misc.Designs.StrongKDesign.MiddleArbRoute

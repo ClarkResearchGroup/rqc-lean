@@ -4,6 +4,7 @@ import StrongDesign.ExpanderDefs
 import Misc.Designs.Architectures.Expander.WinStatement
 import Misc.Designs.StrongKDesign.Rows.Statement
 import Misc.Designs.StrongKDesign.LadderStatement
+import Misc.Designs.StrongKDesign.Middle.PathGap
 
 /-!
 # Strong `k`-designs in single-logarithmic depth on expanders: statements

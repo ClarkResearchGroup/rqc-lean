@@ -31,8 +31,10 @@ Notation: a strong `k`-design error bounds every adaptive experiment with at mos
 An older layout, a recursion over the number of queries with `k − 1` strong 2-design blocks and `k − 2` middle parts, is in
 `Misc/Designs/StrongKDesign/` (`Recursion`, `Sandwich/`, `RandomEdge/Exp/IntervalW`).
 
-The path gap (`Middle/PathGap`) enters only in step 2. It is positive for all `q ≥ 2`, `k ≥ 1` (`Middle/PathGapPos`) and
-equals `(q − 1)²/(q² + 1)` for `q ≥ 2`, `k ≥ 2` (`Middle/PathGapValue`), so it does not depend on `k`. The theorems with cost `k log(2k)` use this value. The theorems with explicit constants write them in terms of `pathGap q k`, with no hypothesis on it.
+The path gap enters only in step 2. The middle theorems take a number `Δ > 0` and the hypothesis `PathGapGe q k Δ` that `Δ` is a
+lower bound on the gap (`Middle/PathGap`). The final theorems insert `Δ = (q − 1)²/(q² + 1)`, which is the exact gap for `q ≥ 2`,
+`k ≥ 2` (`pathGapGe_value` in `Middle/PathGapValue`, from the library `PathGap`). It does not depend on `k`; the theorems with cost
+`k log(2k)` need this. Statements with explicit constants contain this number.
 
 ## Which middle count is where
 
