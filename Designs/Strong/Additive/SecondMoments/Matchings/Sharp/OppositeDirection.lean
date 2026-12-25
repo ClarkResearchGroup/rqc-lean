@@ -9,8 +9,8 @@ import Designs.Strong.Additive.SecondMoments.Matchings.Sharp.OppositeLayer
 forward and one backward query has advantage at most `2 (n - 1)² ρ^T`, `ρ = matchingRate q`.
 
 This is the support-coupling criterion (`RandomSchedule.advantage_opposite_le_siteGap`) with the contraction of the
-inverse size of the support (`matchAvg_suppEx_le`). If the support from one site has size `w'` and the one from all sites
-has size `w ≥ w'`, then `w - w' ≤ n (n - 1) (1/w' - 1/w)`, and at time zero `1/w' - 1/w = 1 - 1/n`.
+inverse size of the support (`matchAvg_suppEx_le`). If the support from one site has size `w'` and the one from all
+sites has size `w ≥ w'`, then `w - w' ≤ n (n - 1) (1/w' - 1/w)`, and at time zero `1/w' - 1/w = 1 - 1/n`.
 -/
 
 open Finset
@@ -50,7 +50,8 @@ theorem matchAvg_siteGap_le (hq : 2 ≤ q) (hn : Even n) (hn1 : 1 ≤ n) (T : �
     refine suppEx_mono_nested hq1 l fun φ hmono hne => ?_
     refine sub_le_inv_sub (card_pos.2 (hne _ (singleton_nonempty u))) (card_le_card (hmono (subset_univ _))) ?_
     simpa using card_le_univ (φ univ)
-  refine (matchAvg_mono h1).trans ?_
+  refine (matchAvg_mono (G := fun l => n * ((n : ℝ) - 1) *
+    suppEx q l fun φ => 1 / ((φ {u}).card : ℝ) - 1 / ((φ univ).card : ℝ)) fun σ => h1 (matchSched σ)).trans ?_
   rw [matchAvg_const_mul]
   refine (mul_le_mul_of_nonneg_left (matchAvg_suppEx_le hq hn T (singleton_nonempty u) (subset_univ _))
     (mul_nonneg (by linarith only [hn0]) (by linarith only [hn0]))).trans_eq ?_

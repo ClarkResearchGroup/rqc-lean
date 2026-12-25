@@ -222,14 +222,15 @@ theorem card_half (hn : Even n) (J : Finset ℕ) (hJ : J ⊆ range (n / 2)) :
     have e : ((univ.filter fun x : Fin n => half x ∈ J).filter fun x => half x = i) =
         {(⟨2 * i, by omega⟩ : Fin n), ⟨2 * i + 1, by omega⟩} := by
       ext x
-      simp only [mem_filter, mem_univ, true_and, mem_insert, mem_singleton, Fin.ext_iff, half]
+      simp only [mem_filter, mem_univ, true_and, mem_insert, mem_singleton, Fin.ext_iff]
+      unfold half
       constructor
       · rintro ⟨-, h⟩
         omega
       · intro h
         have hx : x.val / 2 = i := by omega
         exact ⟨hx ▸ hi, hx⟩
-    rw [e, card_pair]
+    rw [e, Finset.card_pair]
     simp [Fin.ext_iff]
   rw [sum_congr rfl h, sum_const, smul_eq_mul, mul_comm]
 
@@ -252,7 +253,7 @@ theorem permAvg_inv_meetCount (hn : Even n) {V : Finset (Fin n)} (hV : V.Nonempt
   have h2 := sum_inv_card_image (α := Fin n) half (card_pos.2 hV) (n / 2) (range (n / 2)) (card_range _)
     fun J' hJ' => card_half hn J' hJ'
   rw [hu] at h2
-  rw [h1, permAvg_map_eq_setAvg]
+  refine (h1.trans (permAvg_map_eq_setAvg V fun A => 1 / ((A.image half).card : ℝ))).trans ?_
   unfold setAvg invOcc
   rw [h2, card_powersetCard, card_univ, Fintype.card_fin, hn2, div_eq_inv_mul]
 

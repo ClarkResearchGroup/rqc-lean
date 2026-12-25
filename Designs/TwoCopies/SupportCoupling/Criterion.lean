@@ -7,8 +7,8 @@ import Designs.TwoCopies.Criteria.CriteriaProof
 
 For one forward and one backward query, against any random circuit, the advantage is at most twice the largest
 probability, over the starting site `u`, that the support chains started from `u` and from all sites are still different
-at the end, plus the probability that the circuit leaves a site untouched. The average over schedules is taken before the
-largest site. Which of the two time directions matters depends on the last query, so the bound has to hold for the
+at the end, plus the probability that the circuit leaves a site untouched. The average over schedules is taken before
+the largest site. Which of the two time directions matters depends on the last query, so the bound has to hold for the
 schedule and for its reversal. Compared with `InfluenceUpper`, a sum over all starting sites is replaced by a maximum.
 
 ## Main results
@@ -102,8 +102,8 @@ theorem advantage_opposite_le [NeZero q] (hq : 2 ≤ q) (hn : 1 ≤ n) (X : Rand
     _ = 2 * d := by rw [← sum_mul, hp1, one_mul]
 
 /-- **Support-coupling criterion.** `d` bounds, for every site `u`, the probability that the support chains from `u` and
-from all sites are different at the end, for the law of the schedule and for the reversed law. Then every experiment with
-one forward and one backward query has advantage at most `2 d + P(some site is untouched)`. -/
+from all sites are different at the end, for the law of the schedule and for the reversed law. Then every experiment
+with one forward and one backward query has advantage at most `2 d + P(some site is untouched)`. -/
 theorem advantage_opposite_le_siteLag [NeZero q] (hq : 2 ≤ q) (hn : 1 ≤ n) (X : RandomSchedule n) {Q₁ Q₂ : Query}
     (hQ : Q₁.forward ≠ Q₂.forward) {d : ℝ} (hd : ∀ u, X.mean (fun S => siteLag q S u) ≤ d)
     (hd' : ∀ u, X.rev.mean (fun S => siteLag q S u) ≤ d) {α : Type} [Fintype α] [DecidableEq α]

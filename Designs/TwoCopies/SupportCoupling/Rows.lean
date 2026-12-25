@@ -11,8 +11,8 @@ schedule.
 
 ## Main results
 
-* `OppositeRows`: for every experiment there are weights `p_s ≥ 0` with sum `1`, such that for every schedule that touches
-  every site the advantage is at most `∑_{s ≠ 0} p_s TV(K(s, ·), K_H(s, ·))`.
+* `OppositeRows`: for every experiment there are weights `p_s ≥ 0` with sum `1`, such that for every schedule that
+  touches every site the advantage is at most `∑_{s ≠ 0} p_s TV(K(s, ·), K_H(s, ·))`.
 * `oppositeRows`: this holds for every pair of queries in opposite directions.
 -/
 

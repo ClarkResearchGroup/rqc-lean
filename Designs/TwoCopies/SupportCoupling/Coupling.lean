@@ -4,8 +4,8 @@ import Designs.TwoCopies.VoterReduction.VoterBounds
 # Support chains from all starting sets, coupled
 
 The support chain of a gate list is run from all starting sets with the same gate outcomes (`Graphical.suppMap`). A gate
-that acts on a larger set leaves a larger set, so the chain started from one site stays inside the chain started from all
-sites. If the two agree at the end, then so do the chains from all sets that contain the site.
+that acts on a larger set leaves a larger set, so the chain started from one site stays inside the chain started from
+all sites. If the two agree at the end, then so do the chains from all sets that contain the site.
 
 ## Main definitions
 
@@ -172,7 +172,8 @@ theorem tv_suppKernel_le_siteLag {q : ℕ} (hq : 2 ≤ q) (hn : 1 ≤ n) (S : Li
   have hq1 : 1 ≤ q := le_trans (by norm_num) hq
   have hstat : pihat q n = fun T' => ∑ A, pihat q n A * suppKernel q S.get A T' :=
     funext fun T' => (pihat_stationary q S.get T').symm
-  have h1 : tv (suppKernel q S.get T) (pihat q n) ≤ ∑ A, pihat q n A * tv (suppKernel q S.get T) (suppKernel q S.get A) := by
+  have h1 : tv (suppKernel q S.get T) (pihat q n) ≤
+      ∑ A, pihat q n A * tv (suppKernel q S.get T) (suppKernel q S.get A) := by
     conv_lhs => rw [hstat]
     exact tv_mixture_le _ _ _ (pihat_nonneg hq hn) (sum_pihat hq hn)
   refine h1.trans ?_

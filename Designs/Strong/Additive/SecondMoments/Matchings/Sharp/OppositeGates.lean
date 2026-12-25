@@ -64,7 +64,8 @@ theorem intervalIntegrable_of_continuous {f : ℝ → ℝ} (hf : Continuous f) :
 theorem integral_linear (a b : ℝ) {f g : ℝ → ℝ} (hf : Continuous f) (hg : Continuous g) :
     ∫ x in (0 : ℝ)..1, (a * f x + b * g x) = a * (∫ x in (0 : ℝ)..1, f x) + b * ∫ x in (0 : ℝ)..1, g x := by
   rw [integral_add (intervalIntegrable_of_continuous (f := fun x => a * f x) (continuous_const.mul hf))
-    (intervalIntegrable_of_continuous (f := fun x => b * g x) (continuous_const.mul hg)), integral_const_mul, integral_const_mul]
+    (intervalIntegrable_of_continuous (f := fun x => b * g x) (continuous_const.mul hg)), integral_const_mul,
+    integral_const_mul]
 
 theorem sizeEx_integral (u : ℝ) (o : ℕ) {G : ℕ → ℝ → ℝ} (hG : ∀ w, Continuous (G w)) :
     sizeEx u o (fun w => ∫ x in (0 : ℝ)..1, G w x) = ∫ x in (0 : ℝ)..1, sizeEx u o fun w => G w x := by
