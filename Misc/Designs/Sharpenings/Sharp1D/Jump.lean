@@ -98,23 +98,19 @@ theorem exists_interval {S : Finset ℤ} {I : Finset (Fin n)} (hI : I ∈ blocks
   have hM := (I.max' hne).2
   have hmM := hle _ (I.max'_mem hne)
   refine ⟨(I.min' hne : Fin n), (I.max' hne : Fin n) - (I.min' hne : Fin n) + 1,
-    ⟨fun j => ⟨(I.min' hne : Fin n) + j, by omega⟩, fun j j' h => Fin.ext (by simpa using h)⟩, fun _ => rfl,
+    ⟨fun j => ⟨(I.min' hne : Fin n) + j, by omega⟩, fun j j' h => Fin.ext (Nat.add_left_cancel (Fin.ext_iff.1 h))⟩, fun _ => rfl,
     fun x => ⟨fun hx => ?_, ?_⟩⟩
   · have := hle x hx
-    exact ⟨⟨(x : ℕ) - (I.min' hne : Fin n), by omega⟩, Fin.ext (by simp; omega)⟩
+    exact ⟨⟨(x : ℕ) - (I.min' hne : Fin n), by omega⟩, Fin.ext (Nat.add_sub_cancel' this.1)⟩
   · rintro ⟨j, rfl⟩
     have h0 := mem_blocks hI (I.min'_mem hne) (I.max'_mem hne)
     have h1 : wallIdx S (I.min' hne) ≤ wallIdx S (⟨(I.min' hne : Fin n) + j, by omega⟩ : Fin n) :=
       wallIdx_mono S (by simp [Fin.le_def])
     have h2 : wallIdx S (⟨(I.min' hne : Fin n) + j, by omega⟩ : Fin n) ≤ wallIdx S (I.max' hne) :=
       wallIdx_mono S (by simp only [Fin.le_def]; omega)
-    have h3 := I.min'_mem hne
     obtain ⟨i, -, hi⟩ := List.mem_map.1 hI
-    rw [← hi] at h3 ⊢
-    refine mem_filter.2 ⟨mem_univ _, ?_⟩
-    have h4 := (mem_filter.1 h3).2
-    simp only [hi] at h4
-    exact (le_antisymm (h2.trans_eq h0.symm) h1).trans h4
+    have hmem : ∀ y, y ∈ I ↔ wallIdx S y = i := fun y => by rw [← hi]; simp
+    exact (hmem _).2 ((le_antisymm (h2.trans_eq h0.symm) h1).trans ((hmem _).1 (I.min'_mem hne)))
 
 /-- If all walls of `Γ` lie in the interval `I` between two walls of `D`, then on matrices that are fixed by the twirl with
 the walls `D ∪ Γ` the twirl with the walls `D` acts like the twirl of `I`. -/
@@ -439,6 +435,73 @@ theorem mergeLoss_le {q : ℕ} (hq : 2 ≤ q) : mergeLoss q ≤ 9 / 20 := by
     rw [div_le_div_iff₀ (by positivity) (by norm_num)]
     nlinarith only [h3]
 
+/-- A wall between the neighbouring sites `x` and `y` cuts an interval into two. -/
+theorem block_union {D : Finset ℤ} {x y : Fin n} (hxy : (y : ℕ) = x + 1) (hx : ((x : ℕ) : ℤ) ∉ D) :
+    (univ.filter fun z : Fin n => wallIdx (D ∪ {((x : ℕ) : ℤ)}) z = wallIdx (D ∪ {((x : ℕ) : ℤ)}) x) ∪
+      (univ.filter fun z : Fin n => wallIdx (D ∪ {((x : ℕ) : ℤ)}) z = wallIdx (D ∪ {((x : ℕ) : ℤ)}) y) =
+        univ.filter fun z : Fin n => wallIdx D z = wallIdx D x := by
+  have hi : ((x : ℕ) : ℤ) ∈ ({((x : ℕ) : ℤ)} : Finset ℤ) := mem_singleton_self _
+  ext z
+  simp only [mem_union, mem_filter, mem_univ, true_and]
+  rcases le_or_gt (z : ℕ) x with h | h
+  · have hzx : z ≤ x := h
+    have hzy : z ≤ y := by rw [Fin.le_def]; omega
+    rw [wallIdx_eq_iff hzx, wallIdx_eq_iff hzx, wallIdx_eq_iff hzy]
+    constructor
+    · rintro (h1 | h1)
+      · exact fun d hd => h1 d (mem_union_left _ hd)
+      · have := h1 _ (mem_union_right _ hi) (by exact_mod_cast h)
+        omega
+    · refine fun h1 => Or.inl fun d hd hzd => ?_
+      rcases mem_union.1 hd with hd | hd
+      · exact h1 d hd hzd
+      · exact (mem_singleton.1 hd).ge
+  · have hzx : x ≤ z := h.le
+    have hzy : y ≤ z := by rw [Fin.le_def]; omega
+    rw [eq_comm, eq_comm (b := wallIdx _ y), eq_comm (b := wallIdx D x), wallIdx_eq_iff hzx, wallIdx_eq_iff hzx,
+      wallIdx_eq_iff hzy]
+    constructor
+    · rintro (h1 | h1)
+      · have := h1 _ (mem_union_right _ hi) le_rfl
+        omega
+      · intro d hd hzd
+        have hne : d ≠ (x : ℕ) := fun h => hx (h ▸ hd)
+        exact h1 d (mem_union_left _ hd) (by omega)
+    · refine fun h1 => Or.inr fun d hd hzd => ?_
+      rcases mem_union.1 hd with hd | hd
+      · exact h1 d hd (by omega)
+      · have := mem_singleton.1 hd
+        omega
+
+/-- The merging bound for a gate at a wall. -/
+theorem hsN_gate_le (hq : 2 ≤ q) {D : Finset ℤ} {i : Fin (n - 1)} (hc : ((i : ℕ) : ℤ) ∉ D) {V : MatA}
+    (hV : wallCE t α (D ∪ {((i : ℕ) : ℤ)}) V = V) (h0 : wallCE t α D V = 0) :
+    hsN (gateCE t 0 α (pathEdge n i) V) ≤ 9 / 20 * hsN V := by
+  obtain ⟨x, hx⟩ : ∃ x, x = (pathEdge n i).1.1 := ⟨_, rfl⟩
+  obtain ⟨y, hy⟩ : ∃ y, y = (pathEdge n i).1.2 := ⟨_, rfl⟩
+  have hxi : (x : ℕ) = i := by rw [hx]; rfl
+  have hxy : (y : ℕ) = x + 1 := by rw [hx, hy]; rfl
+  rw [← hxi] at hc hV
+  have hdisj : wallIdx (D ∪ {((x : ℕ) : ℤ)}) x ≠ wallIdx (D ∪ {((x : ℕ) : ℤ)}) y := fun h => by
+    have := (wallIdx_eq_iff (by rw [Fin.le_def]; omega)).1 h _ (mem_union_right _ (mem_singleton_self _)) le_rfl
+    omega
+  have hfixed : ∀ z, regionCE t 0 α (univ.filter fun z' : Fin n => wallIdx (D ∪ {((x : ℕ) : ℤ)}) z' =
+      wallIdx (D ∪ {((x : ℕ) : ℤ)}) z) V = V := fun z => by
+    have := regionCE_partCE t α (validP_blocks n (D ∪ {((x : ℕ) : ℤ)})).1 (block_mem _ z) subset_rfl V
+    rwa [← wallCE, hV] at this
+  have hU : regionCE t 0 α
+      ((univ.filter fun z : Fin n => wallIdx (D ∪ {((x : ℕ) : ℤ)}) z = wallIdx (D ∪ {((x : ℕ) : ℤ)}) x) ∪
+        (univ.filter fun z : Fin n => wallIdx (D ∪ {((x : ℕ) : ℤ)}) z = wallIdx (D ∪ {((x : ℕ) : ℤ)}) y)) V = 0 := by
+    rw [block_union hxy hc, regionCE_eq_wallCE t α (block_mem D x) (fun i' hi' => ?_) hV, h0]
+    have e : i' = i := Fin.ext (by have := mem_singleton.1 hi'; omega)
+    rw [e, ← hx]
+    exact mem_filter.2 ⟨mem_univ _, rfl⟩
+  have h := mergingBound n q t α _ _ (pathEdge n i) hq
+    (disjoint_left.2 fun z hz hz' => hdisj ((mem_filter.1 hz).2.symm.trans (mem_filter.1 hz').2))
+    (mem_filter.2 ⟨mem_univ _, by rw [hx]⟩) (mem_filter.2 ⟨mem_univ _, by rw [hy]⟩) V (hfixed x) (hfixed y) hU
+  refine h.trans (mul_le_mul_of_nonneg_right ?_ (hsN_nonneg V))
+  linarith only [mergeLoss_le hq]
+
 /-- One gate at one wall: the wall disappears with the weight `11/20` and otherwise turns into its two neighbours. -/
 theorem hsN_wall_le (hq : 2 ≤ q) {D : Finset ℤ} {c : ℤ} (hc : c ∉ D) (Z : MatA) :
     hsN (wallCE t α (D ∪ {c}) (chanList t 0 α (cutWord n {c}) Z)) ≤
@@ -464,61 +527,7 @@ theorem hsN_wall_le (hq : 2 ≤ q) {D : Finset ℤ} {c : ℤ} (hc : c ∉ D) (Z 
   swap
   · obtain ⟨i', hi', rfl⟩ := mem_cutWord.1 hf
     exact absurd (congrArg _ (Fin.ext (by exact_mod_cast mem_singleton.1 hi'))) hfe
-  set x := (pathEdge n i).1.1 with hx
-  set y := (pathEdge n i).1.2 with hy
-  have hx' : (x : ℕ) = i := rfl
-  have hy' : (y : ℕ) = i + 1 := rfl
-  have hU : (univ.filter fun z => wallIdx (D ∪ {((i : ℕ) : ℤ)}) z = wallIdx (D ∪ {((i : ℕ) : ℤ)}) x) ∪
-      (univ.filter fun z => wallIdx (D ∪ {((i : ℕ) : ℤ)}) z = wallIdx (D ∪ {((i : ℕ) : ℤ)}) y) =
-        univ.filter fun z => wallIdx D z = wallIdx D x := by
-    ext z
-    simp only [mem_union, mem_filter, mem_univ, true_and]
-    rcases le_or_gt (z : ℕ) i with h | h
-    · have hzx : z ≤ x := h
-      have hzy : z ≤ y := by rw [Fin.le_def]; omega
-      rw [wallIdx_eq_iff hzx, wallIdx_eq_iff hzx, wallIdx_eq_iff hzy]
-      constructor
-      · rintro (h1 | h1)
-        · exact fun d hd => h1 d (mem_union_left _ hd)
-        · have := h1 _ (mem_union_right _ hi) (by exact_mod_cast h)
-          omega
-      · refine fun h1 => Or.inl fun d hd hzd => ?_
-        rcases mem_union.1 hd with hd | hd
-        · exact h1 d hd hzd
-        · rw [mem_singleton.1 hd]
-    · have hzx : x ≤ z := h.le
-      have hzy : y ≤ z := h
-      rw [eq_comm, eq_comm (b := wallIdx _ y), eq_comm (b := wallIdx D x), wallIdx_eq_iff hzx, wallIdx_eq_iff hzx,
-        wallIdx_eq_iff hzy]
-      constructor
-      · rintro (h1 | h1)
-        · have := h1 _ (mem_union_right _ hi) le_rfl
-          omega
-        · intro d hd hzd
-          have hne : d ≠ (i : ℕ) := fun h => hc (h ▸ hd)
-          exact h1 d (mem_union_left _ hd) (by omega)
-      · refine fun h1 => Or.inr fun d hd hzd => ?_
-        rcases mem_union.1 hd with hd | hd
-        · exact h1 d hd (by omega)
-        · rw [mem_singleton.1 hd] at hzd
-          omega
-  have hdisj : wallIdx (D ∪ {((i : ℕ) : ℤ)}) x ≠ wallIdx (D ∪ {((i : ℕ) : ℤ)}) y := fun h => by
-    have hxy : x ≤ y := by rw [Fin.le_def]; omega
-    have := (wallIdx_eq_iff hxy).1 h _ (mem_union_right _ hi) le_rfl
-    omega
-  have hfixed : ∀ z, regionCE t 0 α (univ.filter fun z' => wallIdx (D ∪ {((i : ℕ) : ℤ)}) z' =
-      wallIdx (D ∪ {((i : ℕ) : ℤ)}) z) V = V := fun z => by
-    rw [← hV]
-    exact regionCE_partCE t α (validP_blocks n _).1 (block_mem _ z) subset_rfl V
-  have h := mergingBound n q t α _ _ (pathEdge n i) hq
-    (disjoint_left.2 fun z hz hz' => hdisj ((mem_filter.1 hz).2.symm.trans (mem_filter.1 hz').2))
-    (mem_filter.2 ⟨mem_univ _, rfl⟩) (mem_filter.2 ⟨mem_univ _, rfl⟩) V (hfixed x) (hfixed y) (by
-      rw [hU, regionCE_eq_wallCE t α (block_mem D x) (fun i' hi' => ?_) hV, h0]
-      have e : i' = i := Fin.ext (by exact_mod_cast mem_singleton.1 hi')
-      rw [e]
-      exact mem_filter.2 ⟨mem_univ _, rfl⟩)
-  refine h.trans (mul_le_mul_of_nonneg_right ?_ (hsN_nonneg V))
-  linarith only [mergeLoss_le hq]
+  exact hsN_gate_le t α hq hc hV h0
 
 /-- **One layer.** In a layer of gates at walls `S` of equal parity, every wall independently disappears with probability
 `11/20` and otherwise turns into its two neighbours. -/
