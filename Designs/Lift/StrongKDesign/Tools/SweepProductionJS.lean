@@ -9,7 +9,7 @@ import StrongKDesign.Tools.SweepProduction
 Setting of `StrongKDesign/Tools/SweepProduction.lean`: conditional expectations `F₀, …, F_{M−1}`, each failing to
 commute with at most `g` later and at most `g` earlier updates, applied to `ρ ≻ 0` (`ρ_j = sweepState F ρ j`). With the
 triangle inequality of `√JS` on positive definite matrices (Virosztek, `sqrt_qjs_triangle` in
-`RqcLean/Entropy/JSMetric.lean`), Eisert's argument (4.16)–(4.17) gives
+`RqcLean/Entropy/JensenShannon/Metric.lean`), Eisert's argument (4.16)–(4.17) gives
 
   `Σ_{i<M} JS(ρ_M, F_i ρ_M) ≤ 2 g² · Σ_{j<M} D(ρ_j‖F_j ρ_j) = 2 g² · (S(ρ_M) − S(ρ₀))`,
 

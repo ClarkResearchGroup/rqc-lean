@@ -11,7 +11,7 @@ representation is `(W ⊗ W̄) ⊗ R_{r,r'}(W) ⊗ 1` with `W = embedGate e u` a
 `R_{r,r'}(W) ⊗ 1` drops out (`gateCE_latPair`). On the two copies, the relabelling `edgePairSplit e` separates the
 two sites of the edge from the others; there `W ⊗ W̄ = (u ⊗ ū) ⊗ 1`, `Ω_{{x}} = (Ω_x ⊗ 1_y) ⊗ 1` and
 `Ω_{{x,y}} = Ω_{xy} ⊗ 1`, so the twirl is the `U ⊗ Ū` twirl `mixTwirl11` of `ℂ^q ⊗ ℂ^q`
-(`StrongKDesign/Tools/BellDefect/Mixed11Op.lean`).
+(`RqcLean/Haar/Mixed/Twirl11Operator.lean`).
 
 ## Main definitions
 

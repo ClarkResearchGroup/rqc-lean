@@ -6,12 +6,12 @@ import RqcLean.Matrix.Basic
 /-!
 # Atoms of a commuting family of projections, and gentle measurement
 
-Generic facts used by the site colouring (`ColourLemma.lean`).
+## Main results
 
 * `IsProj`: orthogonal projections;
 * `atom`: for idempotents `y x` of a commutative ring, `atom y t = ∏ x, (if t x then y x else 1 - y x)`; the atoms are
   orthogonal, sum to `1`, and the atoms with `t = true` on `F` sum to `∏ x ∈ F, y x`;
-* `exists_reject_proj`: the rejection projection of the site colouring, in an abstract form;
+* `exists_reject_proj`: a projection that keeps the atoms whose weight in `ρ` is at most twice a reference weight;
 * `gentle_average`: if `σ` is the normalized average of `P_c ρ P_c` over a finite family of projections, with total
   acceptance probability `s`, then every effect has probabilities in `ρ` and `σ` that differ by at most `√(1 - s)`.
 -/
@@ -141,7 +141,7 @@ theorem isProj_map_prod {T : Type*} [CommRing T] [Algebra ℂ T] (v : T →ₐ[�
   · rw [map_mul]; exact ha.mul hb (by rw [← map_mul, ← map_mul, mul_comm a b])
   · rw [map_one]; exact isProj_one
 
-/-- **Rejecting unlikely strings.** Commuting single-site tests `v (y k x)`, grouped into families `k ∈ κ`. `p` is the
+/-- **Rejecting unlikely strings.** Commuting tests `v (y k x)`, grouped into families `k ∈ κ`. `p` is the
 law of the string of family `k` in `ρ`, `w k` a reference law with `p ≤ w + z` on every event and all-true events on
 `F` of weight at most `u^{|F|}`. Keeping the strings with `p ≤ 2 w` other than the all-true one, in every family,
 gives a projection `v P` that kills all `∏ x, y k x`, rejects little, and after which the all-true events have

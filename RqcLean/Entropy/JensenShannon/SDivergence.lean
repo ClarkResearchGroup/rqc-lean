@@ -6,7 +6,7 @@ import RqcLean.Matrix.KyFan
 /-!
 # The square root of the S-divergence is a metric (Sra)
 
-`sdiv A B = log det ½(A + B) − ½ log det A − ½ log det B` (`RqcLean/Entropy/JensenShannon.lean`). Following Sra
+`sdiv A B = log det ½(A + B) − ½ log det A − ½ log det B` (`RqcLean/Entropy/JensenShannon/Basic.lean`). Following Sra
 (arXiv 1110.1773, Theorem 3.1), for positive definite `A, B, C`:
 
 1. congruence invariance `sdiv (Pᴴ A P) (Pᴴ B P) = sdiv A B` for `det P ≠ 0`;

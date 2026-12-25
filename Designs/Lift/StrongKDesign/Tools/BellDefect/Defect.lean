@@ -14,7 +14,7 @@ positive definite `ρ` the **Bell-weighted defect** is
   `h_A(ρ) = inf { V_A(ρ, τ) : τ ≻ 0, F_A τ = τ }`,   `V_A(ρ, τ) = re tr(W_A (ρ log ρ − ρ log τ − ρ + τ))`
 
 (`bellV`, `bellAdm`, `bellH`). Every admissible `τ` commutes with `W_A` (`commute_bellW_of_latIndepCE`), so the
-weighted-divergence lemmas of `StrongKDesign/Tools/BellDefect/WeightedDiv.lean` apply.
+weighted-divergence lemmas of `RqcLean/Entropy/Weighted/Divergence.lean` apply.
 
 ## Main definitions
 

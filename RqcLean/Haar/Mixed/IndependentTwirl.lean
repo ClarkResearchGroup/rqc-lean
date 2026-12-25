@@ -10,8 +10,8 @@ reference `α`), let
 
 * `fwdCE`: the Haar twirl of `U ↦ (U^{⊗p} ⊗ 1) ⊗ 1` (forward replicas only);
 * `conjCE`: the Haar twirl of `V ↦ (1 ⊗ V̄^{⊗p'}) ⊗ 1` (conjugate replicas only);
-* `indepCE = conjCE ∘ fwdCE`: the independent twirl (`F_B = E_B^{(p)} ⊗ E_B^{(p')}` of Eisert's notes, (4.23));
-* `mixedCE`: the Haar twirl of `U ↦ (U^{⊗p} ⊗ Ū^{⊗p'}) ⊗ 1` (`E_B^{p,p'}` of the notes).
+* `indepCE = conjCE ∘ fwdCE`: the independent twirl, of `(U, V) ↦ (U^{⊗p} ⊗ V̄^{⊗p'}) ⊗ 1`;
+* `mixedCE`: the Haar twirl of `U ↦ (U^{⊗p} ⊗ Ū^{⊗p'}) ⊗ 1`.
 
 ## Main results
 
@@ -20,8 +20,8 @@ reference `α`), let
 * `pairOp_eq_sum_kron_slotOp`: `pairOp d i j = Σ_{c,c'} (e_{cc'} on slot i) ⊗ (e_{cc'} on slot j)`;
 * `isCondExp_indepCE`, `indepCE_mixedCE`, `mixedCE_indepCE`: `indepCE` is a CE (by `IsCondExp.comp_of_comm`,
   `RqcLean/Channel/CondExp.lean`) and `Fix indepCE ⊆ Fix mixedCE`;
-* **`indepCE_pairOp_kron_one`**: `F(pairOp d i j ⊗ 1) = d⁻¹ • 1`, i.e. `F(Ω_{ij}) = I/d²` (`d = h` of the notes);
-* `posSemidef_smul_indepCE_sub`: the index bound `X ⪯ d^{2(p+p')} F X` for `X ⪰ 0` (Eisert (4.8), `h^{2r}`).
+* **`indepCE_pairOp_kron_one`**: `F(pairOp d i j ⊗ 1) = d⁻¹ • 1`, i.e. `F(Ω_{ij}) = I/d²`;
+* `posSemidef_smul_indepCE_sub`: the index bound `X ⪯ d^{2(p+p')} F X` for `X ⪰ 0`.
 -/
 
 open Matrix MeasureTheory
@@ -181,11 +181,11 @@ def fwdCE : Matrix (MReg d p p' α) (MReg d p p' α) ℂ →ₗ[ℂ] Matrix (MRe
 def conjCE : Matrix (MReg d p p' α) (MReg d p p' α) ℂ →ₗ[ℂ] Matrix (MReg d p p' α) (MReg d p p' α) ℂ :=
   groupTwirl haarU (conjRepA d p p' α)
 
-/-- The independent twirl `F = conjCE ∘ fwdCE` (`F_B` of Eisert's notes, (4.23)). -/
+/-- The independent twirl `F = conjCE ∘ fwdCE`. -/
 def indepCE : Matrix (MReg d p p' α) (MReg d p p' α) ℂ →ₗ[ℂ] Matrix (MReg d p p' α) (MReg d p p' α) ℂ :=
   conjCE d p p' α ∘ₗ fwdCE d p p' α
 
-/-- The mixed twirl `X ↦ ∫ ((U^{⊗p} ⊗ Ū^{⊗p'}) ⊗ 1) X (·)† dU` (`E_B^{p,p'}` of Eisert's notes). -/
+/-- The mixed twirl `X ↦ ∫ ((U^{⊗p} ⊗ Ū^{⊗p'}) ⊗ 1) X (·)† dU`. -/
 def mixedCE : Matrix (MReg d p p' α) (MReg d p p' α) ℂ →ₗ[ℂ] Matrix (MReg d p p' α) (MReg d p p' α) ℂ :=
   groupTwirl haarU (mixedRepA d p p' α)
 
@@ -261,7 +261,7 @@ theorem fwdCE_mul_comm {B : Matrix (MReg d p p' α) (MReg d p p' α) ℂ}
     fwdCE d p p' α (X * B) = fwdCE d p p' α X * B :=
   groupTwirl_mul_right haarU hB X
 
-/-- **`F(pairOp d i j ⊗ 1) = d⁻¹ • 1`**, i.e. `F_B(Ω_{ij}) = I/h²` (Eisert's notes, proof of Lemma 5.3):
+/-- **`F(pairOp d i j ⊗ 1) = d⁻¹ • 1`**, i.e. `F(Ω_{ij}) = I/d²` for `Ω_{ij} = d⁻¹ pairOp d i j`:
 the independent twirl of the (unnormalized) maximally entangled projector of forward slot `i` and conjugate slot
 `j` is a multiple of the identity. -/
 theorem indepCE_pairOp_kron_one (hd : 0 < d) (i : Fin p) (j : Fin p') :
@@ -333,7 +333,7 @@ theorem twirlDim_conjRepA_le : twirlDim (conjRepA d p p' α) ≤ d ^ (2 * p') :=
     (fun U => (tpow p' (U : Matrix (Fin d) (Fin d) ℂ)).map (starRingEnd ℂ)) (fun U => rfl)
   simpa [Fintype.card_fun, pow_mul, mul_comm] using h
 
-/-- **Index bound for the independent twirl** (Eisert (4.8), `C = h^{2r}` with `h = d`, `r = p + p'`):
+/-- **Index bound for the independent twirl**:
 `X ⪯ d^{2(p+p')} F X` for `X ⪰ 0`. -/
 theorem posSemidef_smul_indepCE_sub {X : Matrix (MReg d p p' α) (MReg d p p' α) ℂ} (hX : X.PosSemidef) :
     (((d : ℝ) ^ (2 * (p + p'))) • indepCE d p p' α X - X).PosSemidef := by

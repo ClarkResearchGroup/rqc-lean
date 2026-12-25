@@ -7,7 +7,8 @@ import StrongKDesign.Middle.LawCE
 Eisert notes (`Notes/strong_designs_lattice_rewrite.pdf`) §6.2; roadmap milestone P10. Notation of
 `StrongKDesign/Middle/LawCE.lean`. Let `P` be an orthogonal projection on `PReg n q p p' × α` in the commutant of the
 parallel representation (`R(U) P = P R(U)`; Eisert's paired-sector projection `P = 1 − Q` with the reference
-attached), and `Z X = P X P + (1 − P) X (1 − P)` the global pinching (`Rqc.pinch`, `RqcLean/Entropy/Pinching.lean`).
+attached), and `Z X = P X P + (1 − P) X (1 − P)` the global pinching (`Rqc.pinch`,
+`RqcLean/Entropy/Pinching/Binary.lean`).
 
 * `Z` commutes with every gate twirl and with every circuit channel (`pinch_gateCE`, `pinch_chanList`): the weights
   of the two sectors are unchanged by all gates.

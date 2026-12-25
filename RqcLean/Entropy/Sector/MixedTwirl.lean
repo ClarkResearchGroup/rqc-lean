@@ -3,35 +3,34 @@ import RqcLean.Haar.Mixed.IndependentTwirl
 import RqcLean.Haar.PauliTwirl
 
 /-!
-# The complete local entropy defect of the mixed twirl (Eisert's notes, Lemma 5.3)
+# The entropy defect of the mixed twirl against the independent twirl
 
 On the register `(Idx d p × Idx d p') × α` (`p` forward and `p'` conjugate replicas of `ℂ^d`, a spectator or
 reference `α`), compare the mixed twirl `E = mixedCE` (of `U^{⊗p} ⊗ Ū^{⊗p'}`) with the independent twirl
-`F = indepCE` (of `U^{⊗p} ⊗ V̄^{⊗p'}`, `StrongKDesign/Tools/SlotTwirl.lean`). With `Q = pairKerProj d p p' ⊗ 1` (the
-projector onto the common kernel of the pairing projectors `Ω_{ij}`, `RqcLean/Haar/MixedCommutant.lean`),
-`α = pairAlpha d p p' = 1 − (p + p' − 2)/d` (Lemma 5.1, `StrongKDesign/Tools/MixedPairing.lean`) and
+`F = indepCE` (of `U^{⊗p} ⊗ V̄^{⊗p'}`, `RqcLean/Haar/Mixed/IndependentTwirl.lean`). With `Q = pairKerProj d p p' ⊗ 1`
+(the projector onto the common kernel of the pairing projectors `Ω_{ij}`, `RqcLean/Haar/Mixed/Commutant.lean`),
+`α = pairAlpha d p p' = 1 − (p + p' − 2)/d` (`RqcLean/Haar/Mixed/Pairing.lean`) and
 `ζ = p p' / (α d²)`:
 
   `D(E ρ‖F ρ) ≤ w · log d^{2(p+p')} − (1 − w) log(1 − ζ)`,   `w = re tr((1 − Q) ρ)`,
 
-for every positive definite state `ρ`, if `p, p' ≥ 1`, `α > 0`, `ζ < 1` (`Drel_mixedCE_indepCE_le`). This is Eisert's
-(5.8) with `h = d`, `r = p + p'`, `Tr(P_B ρ) = w`; for `0 ≤ ζ` the weaker form `≤ 2(p + p') log d · w − log(1 − ζ)`
-is `Drel_mixedCE_indepCE_le'`.
+for every positive definite state `ρ`, if `p, p' ≥ 1`, `α > 0`, `ζ < 1` (`Drel_mixedCE_indepCE_le`). For
+`0 ≤ ζ` the weaker form `≤ 2(p + p') log d · w − log(1 − ζ)` is `Drel_mixedCE_indepCE_le'`.
 
 The spectator is treated blockwise: a matrix `M` on `n × α` commutes with every `π(g) ⊗ 1` iff each block
 `blk M a b = (M (i, a) (j, b))_{ij}` commutes with every `π(g)` (`inRepCommutant_kronRep_one_iff`), and
-`(A ⊗ 1) M (B ⊗ 1)` has blocks `A (blk M a b) B`. So the compression (5.9) and the centrality of `Q` follow block by
-block from the `Fin d` statements of `MixedCommutant`.
+`(A ⊗ 1) M (B ⊗ 1)` has blocks `A (blk M a b) B`. So the compression and the centrality of `Q` follow block by
+block from the `Fin d` statements of `Haar/Mixed/Commutant.lean`.
 
 ## Main results
 
 * `inRepCommutant_kronRep_one_iff` (from the block algebra `blk_kron_one_mul`, `blk_mul_kron_one`, `blk_ext` of
   `RqcLean/Haar/PauliTwirl.lean`);
 * `commute_pairKerProjA_of_mixedCE` (`Q` central in `Fix E`), `exists_indepCE_compress` (`Q Fix(E) Q = Q Fix(F) Q`);
-* `posSemidef_indepCE_pairKerProjA_sub` (`F Q ⪰ (1 − ζ) 1`, from Lemma 5.1 and `F(Ω_{ij}) = I/d²`),
+* `posSemidef_indepCE_pairKerProjA_sub` (`F Q ⪰ (1 − ζ) 1`, from `pairKerCompl_le_pairSum_div` and `F(Ω_{ij}) = I/d²`),
   `posDef_indepCE_pairKerComplA` (`F(1 − Q) ⪰ d⁻² 1 ≻ 0`);
-* `sectorDefectData_mixedCE`: the bundled hypotheses (`SectorDefectData`, `StrongKDesign/Tools/SectorDefect.lean`);
-* **`Drel_mixedCE_indepCE_le`**, `Drel_mixedCE_indepCE_le'` (Lemma 5.3).
+* `sectorDefectData_mixedCE`: the bundled hypotheses (`SectorDefectData`, `Sector/CentralDefect.lean`);
+* **`Drel_mixedCE_indepCE_le`**, `Drel_mixedCE_indepCE_le'`: the bounds above.
 -/
 
 open Matrix
@@ -110,7 +109,7 @@ theorem inRepCommutant_of_mixedCE {Y : Matrix (MReg d p p' α) (MReg d p p' α) 
     (hY : mixedCE d p p' α Y = Y) : InRepCommutant (mixedRepA d p p' α) Y := by
   rw [← hY]; exact inRepCommutant_groupTwirl haarU _ _
 
-/-- **`Q` is central in `Fix E`** (Eisert (5.9), first half, with the spectator). -/
+/-- **`Q` is central in `Fix E`** (with the spectator). -/
 theorem commute_pairKerProjA_of_mixedCE {Y : Matrix (MReg d p p' α) (MReg d p p' α) ℂ}
     (hY : mixedCE d p p' α Y = Y) : Commute (pairKerProjA d p p' α) Y := by
   have h := (inRepCommutant_mixedRepA_iff Y).1 (inRepCommutant_of_mixedCE hY)
@@ -157,7 +156,7 @@ theorem indepCE_eq_of_blk_mem {Y : Matrix (MReg d p p' α) (MReg d p p' α) ℂ}
   rw [indepCE, LinearMap.comp_apply, fwdCE, groupTwirl_of_inRepCommutant haarU hf, conjCE,
     groupTwirl_of_inRepCommutant haarU hc]
 
-/-- **Compression** (Eisert (5.9), second half, with the spectator): for every `E`-fixed `σ` there is an `F`-fixed
+/-- **Compression** (with the spectator): for every `E`-fixed `σ` there is an `F`-fixed
 `Y` with `Q σ Q = Q Y Q`. -/
 theorem exists_indepCE_compress {σ : Matrix (MReg d p p' α) (MReg d p p' α) ℂ} (hσ : mixedCE d p p' α σ = σ) :
     ∃ Y, indepCE d p p' α Y = Y ∧
@@ -182,7 +181,7 @@ theorem indepCE_pairSum_kron_one (hd : 0 < d) :
   push_cast
   ring
 
-/-- **`F Q ⪰ (1 − ζ) 1`** (Eisert (5.10)), from Lemma 5.1 and `F(Ω_{ij}) = I/d²`. -/
+/-- **`F Q ⪰ (1 − ζ) 1`**, from `pairKerCompl_le_pairSum_div` and `F(Ω_{ij}) = I/d²`. -/
 theorem posSemidef_indepCE_pairKerProjA_sub (hd : 0 < d) (hα : 0 < pairAlpha d p p') :
     (indepCE d p p' α (pairKerProjA d p p' α) - (1 - pairZeta d p p') • (1 : Matrix _ _ ℂ)).PosSemidef := by
   have h51 := pairKerCompl_le_pairSum_div (p := p) (p' := p') hd hα
@@ -220,7 +219,7 @@ theorem posDef_indepCE_pairKerComplA [Nonempty α] (hd : 0 < d) (hp : 1 ≤ p) (
   rw [smul_sub, smul_smul, inv_mul_cancel₀ hdR.ne', one_smul, e]
   abel
 
-/-- **The hypotheses of Lemma 5.3 hold for the mixed and the independent twirl** (bundled, for transport to other
+/-- **The hypotheses of the defect bound hold for the mixed and the independent twirl** (bundled, for transport to other
 registers with `SectorDefectData.pull`). -/
 theorem sectorDefectData_mixedCE [Nonempty α] (hd : 0 < d) (hp : 1 ≤ p) (hp' : 1 ≤ p')
     (hα : 0 < pairAlpha d p p') (hζ : pairZeta d p p' < 1) :
@@ -241,7 +240,7 @@ theorem sectorDefectData_mixedCE [Nonempty α] (hd : 0 < d) (hp : 1 ≤ p) (hp' 
   index_pos := by positivity
   index _ hX := posSemidef_smul_indepCE_sub hX
 
-/-- **Eisert's Lemma 5.3** (complete local entropy defect). For `p, p' ≥ 1`, `α = pairAlpha d p p' > 0` and
+/-- **The entropy defect of the mixed twirl.** For `p, p' ≥ 1`, `α = pairAlpha d p p' > 0` and
 `ζ = pairZeta d p p' = p p'/(α d²) < 1`, every positive definite state `ρ` on `(Idx d p × Idx d p') × α` satisfies
 `D(E ρ‖F ρ) ≤ w · log d^{2(p+p')} − (1 − w) log(1 − ζ)` with `w = re tr((1 − Q) ρ)` the weight of the paired sector,
 `E` the mixed and `F` the independent twirl. -/
@@ -259,7 +258,7 @@ theorem Drel_mixedCE_indepCE_le (hd : 0 < d) (hp : 1 ≤ p) (hp' : 1 ≤ p') (h�
     (posSemidef_indepCE_pairKerProjA_sub hd hα) (posDef_indepCE_pairKerComplA hd hp hp')
     (by positivity) (fun X hX => posSemidef_smul_indepCE_sub hX) hρ htr
 
-/-- **Lemma 5.3, eq. (5.8) form**: `D(E ρ‖F ρ) ≤ 2(p + p') log d · w − log(1 − ζ)`. -/
+/-- **The defect bound without the factor `1 − w`**: `D(E ρ‖F ρ) ≤ 2(p + p') log d · w − log(1 − ζ)`. -/
 theorem Drel_mixedCE_indepCE_le' (hd : 0 < d) (hp : 1 ≤ p) (hp' : 1 ≤ p') (hα : 0 < pairAlpha d p p')
     (hζ : pairZeta d p p' < 1) {ρ : Matrix (MReg d p p' α) (MReg d p p' α) ℂ} (hρ : ρ.PosDef)
     (htr : ρ.trace.re = 1) :

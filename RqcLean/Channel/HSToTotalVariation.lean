@@ -6,7 +6,7 @@ import RqcLean.Matrix.Factorization
 /-!
 # From a Hilbert–Schmidt bound to a total-variation bound
 
-Plan: `Notes/plans/EXPANDER_LOGDEPTH_PLAN.md`, package 4. A difference of channels `D` on a system `X` with a
+A difference of channels `D` on a system `X` with a
 reference `β` is tested with POVMs on states. If `D` is *natural in the reference* (it is `D_X ⊗ id`: for every
 `V : C^X → C^β`, `D₁ ((1 ⊗ V) Z (1 ⊗ V)ᴴ) = (1 ⊗ V) (D₂ Z) (1 ⊗ V)ᴴ`, `D₂` the same map with reference `X`),
 traceless, and contracts the Hilbert–Schmidt norm by `ε` with reference `X`, then for every state `ρ` and POVM `M`

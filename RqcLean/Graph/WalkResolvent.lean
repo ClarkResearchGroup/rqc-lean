@@ -6,7 +6,7 @@ import RqcLean.Graph.EdgeBoundary
 For `λ ≥ 0`, `δ > 0` and a graph with all degrees at least `1`, the operator
 `(helm λ δ r) x = (λ/2 + δ) deg x · r x − (λ/2) ∑_{y ∼ x} r y` is strictly diagonally dominant. We prove a minimum
 principle for it, deduce that it is invertible, and define `res λ δ u` as the solution of
-`helm λ δ r = 𝟙_u` (Lemma 4 of `Notes/13_12_single_log_middle_any_graph.tex`, Section 5).
+`helm λ δ r = 𝟙_u`.
 
 ## Main results
 

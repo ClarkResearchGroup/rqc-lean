@@ -5,7 +5,7 @@ import RqcLean.Entropy.DPI
 import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.Order
 
 /-!
-# Operator tools: trace Jensen, operator monotonicity and concavity of the square root, a Schwarz inequality
+# Trace Jensen, operator monotonicity and concavity of the square root, and a Schwarz inequality
 
 Matrices are complex over finite index types; `√X = msqrt X = cfc Real.sqrt X`, `f(x) = x log x`.
 

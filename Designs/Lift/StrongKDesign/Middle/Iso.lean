@@ -19,7 +19,7 @@ Eisert's instance is `p = r + 1`, `p' = r' + 1`, `β = (Fin p × Fin p') × α` 
 `V_{ij}` inserts the normalized EPR vector of `Reg n q` into the forward copy `i` and the conjugate copy `j`
 (`eprIns`, `eprIso`, `isSectorIntertwiner_eprIso`); `ran A` is the paired sector `ran P` (`P = 1 − Q`, `Q` the
 projector onto the common kernel of the pair operators). The identification `rangeProj (eprIso …) = 1 − Q` with the
-pair projector of `RqcLean/Haar/MixedCommutant.lean` is not proved here; the statements are phrased with
+pair projector of `RqcLean/Haar/Mixed/Commutant.lean` is not proved here; the statements are phrased with
 `rangeProj (eprIso …)`.
 
 Because the lower bound `EntropyLe` is assumed only for positive definite states and `J ρ J†` is not positive

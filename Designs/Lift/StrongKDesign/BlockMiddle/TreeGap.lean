@@ -6,7 +6,7 @@ import StrongKDesign.Middle.ArbBlock
 # The tree comparison: gates of a window against the global twirl
 
 Plan: `Notes/plans/EXPANDER_LOGDEPTH_PLAN.md`, package 3. On the `(p, p')` register `PReg n q p p' × α`, with
-`hsF E X = re tr(Xᴴ (X − E X))` (`HsSweepDefs.lean`), the gates of a window `T` (a gate list whose graph is
+`hsF E X = re tr(Xᴴ (X − E X))` (`RqcLean/Matrix/HSNorm.lean`), the gates of a window `T` (a gate list whose graph is
 connected) dominate the global twirl:
 
   `(Δ² / 2) hsF E X ≤ Σ_{m < |T|} hsF E_{T_m} X`,  `E = haarCE`,

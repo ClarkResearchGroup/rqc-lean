@@ -4,7 +4,7 @@ import RqcLean.Matrix.HSNorm
 import RqcLean.Entropy.JensenShannon.Hellinger
 
 /-!
-# Reassembly of a state from its diagonal blocks (PDF Lemma 9.2, without Uhlmann's theorem)
+# Reassembly of a state from its diagonal blocks
 
 A block structure is a labelling `b : ι → κ` of the basis, with block projections `P_k = blockP b k`. Let `ρ` be a
 state, `A = Σ_k P_k ρ P_k`, `E` a conditional expectation that fixes every `P_k` and kills the off-block operators of
@@ -12,7 +12,8 @@ the harmonic part `H`, and `Λ` a unital positive trace-preserving map that comm
 points of `E` and contracts `ker E` by `c` in squared Hilbert–Schmidt norm. If `H ρ = ρ` and
 `tr (√A − √(E A))² ≤ δ²`, then every POVM has `Σ_o |tr M_o (Λρ − Eρ)| ≤ 2δ + √(c (|κ| − 1))` (**`tv_reassemble`**).
 
-The proof writes `ρ = √A C √A` with `C ⪰ 0` and identity diagonal blocks, so that `C ≤ |κ|`.
+The proof writes `ρ = √A C √A` with `C ⪰ 0` and identity diagonal blocks, so that `C ≤ |κ|`; Uhlmann's
+theorem is not needed.
 -/
 
 open Matrix
@@ -279,7 +280,8 @@ theorem posSemidef_smul_sub_sq {C : Matrix ι ι ℂ} (hC : C.PosSemidef) {h : �
       _ = C * C := by rw [hRR]
   rwa [e] at this
 
-/-- **Reassembly from the diagonal blocks** (PDF Lemma 9.2). -/
+/-- **Reassembly from the diagonal blocks**: if `√A` and `√(E A)` are close, `A` the block-diagonal part of `ρ`, and `Λ`
+contracts `ker E`, then `Λ ρ` and `E ρ` are close in total variation for every POVM. -/
 theorem tv_reassemble {κ Ω : Type*} [Fintype κ] [DecidableEq κ] [Fintype Ω] (b : ι → κ)
     {E Λ : Matrix ι ι ℂ →ₗ[ℂ] Matrix ι ι ℂ} (hE : IsCondExp E) (hEP : ∀ k, E (blockP b k) = blockP b k)
     (hΛpos : ∀ X, X.PosSemidef → (Λ X).PosSemidef) (hΛtr : ∀ X, (Λ X).trace = X.trace) (hΛ1 : Λ 1 = 1)

@@ -20,6 +20,8 @@ complement of `P`).
 * `mlog_proj_mul`, `drelU_proj_mul_eq`, `qjs_proj_mul_eq`: blocks cut out by a commuting projection.
 * `IsCondExp.drelU_proj_mul`, `IsCondExp.qjs_proj_mul`: `D̃(P x‖P y) = D̃(E(P) x‖E(P) y)` and the same for `JS`.
 * `posDefOn_proj_mul`: `P x` is positive definite on `P`.
+* `two_mul_qjs_proj_mul_le`: `2 JS(P x, P y) ≤ re tr(P f(x, y))` for a projection `P` commuting with `x, y`.
+* Small facts: `le_two_mul_add_of_sqrt_le`, `le_four_mul_of_sqrt_le`, `commute_nonsing_inv_left`, `posDef_of_mul_eq`.
 -/
 
 noncomputable section

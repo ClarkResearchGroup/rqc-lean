@@ -5,15 +5,15 @@ import RqcLean.Matrix.Factorization
 # A weighted squared Hellinger distance with a weight commuting with the second argument
 
 For `W ⪰ 0` and matrices `x, y` put `U_W(x, y) = re tr(W (√x − √y)²)` (`whell`), where `√X = cfc Real.sqrt X`
-(`msqrt`; for `X ⪰ 0` the positive square root). This is the square-root analogue of
-`StrongKDesign/Tools/BellDefect/WeightedDiv.lean`.
+(`msqrt`; for `X ⪰ 0` the positive square root). This is the square-root analogue of the weighted divergence of
+`RqcLean/Entropy/Weighted/Divergence.lean`.
 
 Write `W = K K` with `K = √W` (Hermitian, commuting with `y`), diagonalize `x = Σ a_i |i⟩⟨i|`,
 `y = Σ b_j |j'⟩⟨j'|` and put `k_ij = ⟨i|K|j'⟩`. Then `U_W(x, y) = Σ_{ij} (√a_i − √b_j)² |k_ij|²`
 (`re_trace_whell_eq_sum`). The scalar identity
 `∫₀^{π/2} sin²θ cos²θ (a − b)² / (sin²θ a + cos²θ b) dθ = (π/4)(√a − √b)²` (`integral_hellKer`) writes
 `U_W(x, y) = (4/π) ∫₀^{π/2} sin²θ cos²θ q_{sin²θ}(x, y) dθ` with the quadratic forms `q_s = wdQuad` of
-`WeightedDiv.lean`, whose Lagrangian characterization gives joint convexity and contraction under twirls.
+`Weighted/Divergence.lean`, whose Lagrangian characterization gives joint convexity and contraction under twirls.
 
 ## Main results
 

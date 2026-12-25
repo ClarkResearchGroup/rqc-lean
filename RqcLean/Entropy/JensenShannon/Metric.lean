@@ -25,7 +25,8 @@ matrices, `qjs ρ σ = ∫₀^∞ sdiv (ρ + t) (σ + t) dt`, and deduces the tr
 * `sqrt_qjs_triangle_of_sdiv`: if `√sdiv` satisfies the triangle inequality and `sdiv ≥ 0` on positive definite
   matrices, then `√(qjs ρ τ) ≤ √(qjs ρ σ) + √(qjs σ τ)` for positive definite `ρ, σ, τ`.
 * `sqrt_qjs_triangle` (Virosztek's theorem): `√(qjs ρ τ) ≤ √(qjs ρ σ) + √(qjs σ τ)` for positive definite
-  `ρ, σ, τ`, from Sra's theorem `sqrt_sdiv_triangle` and `sdiv_nonneg` (`RqcLean/Entropy/SDivergence.lean`).
+  `ρ, σ, τ`, from Sra's theorem `sqrt_sdiv_triangle` and `sdiv_nonneg`
+  (`RqcLean/Entropy/JensenShannon/SDivergence.lean`).
 -/
 
 namespace Rqc

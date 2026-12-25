@@ -1,19 +1,19 @@
 import RqcLean.Haar.Mixed.Commutant
 
 /-!
-# The sum of the pairing projectors (Eisert's notes, Lemma 5.1)
+# The sum of the pairing projectors
 
 On `Idx d p × Idx d p'` (`p` forward and `p'` conjugate replicas of `ℂ^d`), the pair operators
-`pairOp d i j = d · Ω_{ij}` (`RqcLean/Haar/MixedCommutant.lean`) are `d` times the projectors onto the maximally
+`pairOp d i j = d · Ω_{ij}` (`RqcLean/Haar/Mixed/Commutant.lean`) are `d` times the projectors onto the maximally
 entangled vector of forward replica `i` and conjugate replica `j`. Write `S = Σ_{ij} pairOp d i j = d Σ_{ij} Ω_{ij}`
 (`pairSum`) and `P = 1 − Q` for the projector onto the sum of the ranges of the `Ω_{ij}`, where
 `Q = pairKerProj d p p'` is the projector onto their common kernel.
 
-**Lemma 5.1 of the notes.** With `r = p + p'` and `α = 1 − (r − 2)/d`,
+The main result is a lower bound for this sum on its support. With `r = p + p'` and `α = 1 − (r − 2)/d`,
 
   `α P ≤ Σ_{ij} Ω_{ij} = S/d`.
 
-Proof (as in the notes, in a purely algebraic form). Two pair operators sharing one replica satisfy
+Proof. Two pair operators sharing one replica satisfy
 `E₁ E₂ E₁ = E₁` (`pairOp_mul_pairOp_mul_pairOp_left/right`); with `E² = d E` this gives the square identity
 `(E₁E₂ + E₁)ᴴ(E₁E₂ + E₁) = d (E₁E₂ + E₂E₁ + E₁ + E₂)`, hence `E₁E₂ + E₂E₁ ≥ −(E₁ + E₂)`. Pair operators on disjoint
 replicas commute and have positive product. Each pair has exactly `r − 2` pairs sharing a replica with it, so
@@ -34,7 +34,7 @@ The products are computed through one rule for walled Brauer operators: if `σ (
 * `posSemidef_mul_add_mul_add_add` (`E₁E₂ + E₂E₁ + E₁ + E₂ ⪰ 0` for a shared replica),
   `posSemidef_mul_of_commute_of_sq` (`E₁E₂ ⪰ 0` for disjoint replicas);
 * `posSemidef_pairSum_sq_sub`: `S² − (d − (p + p' − 2)) S ⪰ 0` (for `p, p' ≥ 1`);
-* **`posSemidef_pairSum_sub_pairKerCompl`** (Lemma 5.1): `d⁻¹ S − α (1 − Q) ⪰ 0` with
+* **`posSemidef_pairSum_sub_pairKerCompl`**: `d⁻¹ S − α (1 − Q) ⪰ 0` with
   `α = 1 − (p + p' − 2)/d`; and `pairKerCompl_le_pairSum_div` (`1 − Q ⪯ (α d)⁻¹ S` for `α > 0`);
 * `posSemidef_smul_pairKerCompl_sub_pairOp`: `pairOp d i j ⪯ d (1 − Q)`, i.e. `Ω_{ij} ⪯ P`.
 -/
@@ -378,7 +378,7 @@ theorem posSemidef_sqTerm_add (hd : 0 < d) (x y : Fin p × Fin p') :
     rw [← hcomm.eq]
     exact h.add h
 
-/-- **`S² ⪰ (d − (r − 2)) S`** for `p, p' ≥ 1` (the key step of Eisert's Lemma 5.1). -/
+/-- **`S² ⪰ (d − (r − 2)) S`** for `p, p' ≥ 1`. -/
 theorem posSemidef_pairSum_sq_sub (hd : 0 < d) :
     (pairSum d p p' * pairSum d p p'
       - ((d : ℂ) - (((p - 1 : ℕ) : ℂ) + ((p' - 1 : ℕ) : ℂ))) • pairSum d p p').PosSemidef := by
@@ -396,14 +396,13 @@ theorem posSemidef_pairSum_sq_sub (hd : 0 < d) :
 
 end Square
 
-/-! ## Lemma 5.1 -/
+/-! ## The lower bound for the sum on its support -/
 
-section Lemma51
+section PairSumBound
 
 open scoped Matrix.Norms.L2Operator MatrixOrder ComplexOrder
 
-/-- `α = 1 − ((p − 1) + (p' − 1))/d` (Eisert's `α_h = 1 − (r − 2)/h` with `r = p + p'`, `h = d`, for `p, p' ≥ 1`;
-see `pairAlpha_eq`). -/
+/-- `α = 1 − ((p − 1) + (p' − 1))/d` (`= 1 − (p + p' − 2)/d` for `p, p' ≥ 1`, see `pairAlpha_eq`). -/
 def pairAlpha (d p p' : ℕ) : ℝ := 1 - (((p - 1 : ℕ) : ℝ) + ((p' - 1 : ℕ) : ℝ)) / d
 
 theorem pairAlpha_eq (hp : 1 ≤ p) (hp' : 1 ≤ p') : pairAlpha d p p' = 1 - ((p : ℝ) + p' - 2) / d := by
@@ -438,8 +437,8 @@ theorem spectrum_pairSum (hd : 0 < d) {x : ℝ} (hx : x ∈ spectrum ℝ (pairSu
     have hxpos : 0 < x := lt_of_le_of_ne hx0 (Ne.symm h0)
     nlinarith
 
-/-- **Eisert's Lemma 5.1.** With `α = pairAlpha d p p' = 1 − (r − 2)/d` and `P = 1 − Q` the projector onto the sum
-of the ranges of the `Ω_{ij}`: `α P ⪯ Σ_{ij} Ω_{ij} = d⁻¹ S`. -/
+/-- **The sum of the pairing projectors is at least `α` on its support.** With `α = pairAlpha d p p' = 1 − (r − 2)/d`
+and `P = 1 − Q` the projector onto the sum of the ranges of the `Ω_{ij}`: `α P ⪯ Σ_{ij} Ω_{ij} = d⁻¹ S`. -/
 theorem posSemidef_pairSum_sub_pairKerCompl (hd : 0 < d) :
     ((d : ℝ)⁻¹ • pairSum d p p' - pairAlpha d p p' • (1 - pairKerProj d p p')).PosSemidef := by
   set S := pairSum d p p'
@@ -471,7 +470,7 @@ theorem posSemidef_pairSum_sub_pairKerCompl (hd : 0 < d) :
   rw [heq] at hg
   exact Matrix.nonneg_iff_posSemidef.1 hg
 
-/-- Lemma 5.1, divided form: for `α > 0`, `P = 1 − Q ⪯ (α d)⁻¹ S = α⁻¹ Σ_{ij} Ω_{ij}`. -/
+/-- The same bound divided by `α`: for `α > 0`, `P = 1 − Q ⪯ (α d)⁻¹ S = α⁻¹ Σ_{ij} Ω_{ij}`. -/
 theorem pairKerCompl_le_pairSum_div (hd : 0 < d) (hα : 0 < pairAlpha d p p') :
     ((pairAlpha d p p' * d)⁻¹ • pairSum d p p' - (1 - pairKerProj d p p')).PosSemidef := by
   have h := (posSemidef_pairSum_sub_pairKerCompl (p := p) (p' := p') hd).smul (inv_pos.2 hα).le
@@ -514,6 +513,6 @@ theorem posSemidef_smul_pairKerCompl_sub_pairOp (hd : 0 < d) (i : Fin p) (j : Fi
   rw [hRh]
   simp only [M, Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_one, hRR, hRE, hER]
 
-end Lemma51
+end PairSumBound
 
 end StrongKDesign

@@ -1324,3 +1324,69 @@ sector. Theorem names are unchanged. The earlier definitions are equivalent to t
 
 New: `RelativeDesignFixedSchedule` (`Architectures/RelativeTwoDesignStatement`), the statement of `BlockEquilibration.DesignCorollary` for
 the common circuit and error. `BlockEquilibration.designCorollary` is unchanged; `README.md` and `HeadlineAudit.lean` cite the new one.
+
+## General files of `StrongKDesign` in the core, and folders in `RqcLean/Entropy` (25 Dec 2026)
+
+Whole files that mention no circuit moved from `Designs/Lift/StrongKDesign/` to `RqcLean/`. Theorem names and namespaces are unchanged
+(`StrongKDesign` or `Rqc`, as before the move). This reverses part of the earlier move of the same tools out of the core.
+
+| from | to |
+|---|---|
+| `Designs/Lift/StrongKDesign/Tools/BellDefect/SkewMid` | `RqcLean/Entropy/JensenShannon/Skew` |
+| `Designs/Lift/StrongKDesign/Tools/BellDefect/FrenkelHell` | `RqcLean/Entropy/JensenShannon/Hellinger` |
+| `Designs/Lift/StrongKDesign/SweepSharp/LocalCore` | `RqcLean/Entropy/Factorization/JensenShannon` |
+| `Designs/Lift/StrongKDesign/Tools/GapSlices` | `RqcLean/Entropy/Factorization/GapSlices` |
+| `Designs/Lift/StrongKDesign/Tools/BellDefect/WeightedDiv` | `RqcLean/Entropy/Weighted/Divergence` |
+| `Designs/Lift/StrongKDesign/Tools/BellDefect/WeightedHell` | `RqcLean/Entropy/Weighted/Hellinger` |
+| `Designs/Lift/StrongKDesign/RandomEdge/MatchedLog/FilterDamage` | `RqcLean/Entropy/Pinching/PatternDamage` |
+| `Designs/Lift/StrongKDesign/SweepSharp/ReassembleAbstract` | `RqcLean/Entropy/Pinching/Reassembly` |
+| `Designs/Lift/StrongKDesign/Tools/SectorDefect` | `RqcLean/Entropy/Sector/CentralDefect` |
+| `Designs/Lift/StrongKDesign/Tools/MixedDefect` | `RqcLean/Entropy/Sector/MixedTwirl` |
+| `Designs/Lift/StrongKDesign/Tools/MixedPairing` | `RqcLean/Haar/Mixed/Pairing` |
+| `Designs/Lift/StrongKDesign/Tools/SlotTwirl` | `RqcLean/Haar/Mixed/IndependentTwirl` |
+| `Designs/Lift/StrongKDesign/Tools/BellDefect/Mixed11Op` | `RqcLean/Haar/Mixed/Twirl11Operator` |
+| `Designs/Lift/StrongKDesign/BlockMiddle/HsSweepDefs` | `RqcLean/Matrix/HSNorm` |
+| `Designs/Lift/StrongKDesign/Tools/BellDefect/OpTools` | `RqcLean/Matrix/OperatorJensen` |
+| `Designs/Lift/StrongKDesign/SweepSharp/ColourAtoms` | `RqcLean/Matrix/ProjectionAtoms` |
+| `Designs/Lift/StrongKDesign/Tools/CellDep` | `RqcLean/Channel/CellDepolariser` |
+| `Designs/Lift/StrongKDesign/BlockMiddle/LocalTvBound` | `RqcLean/Channel/HSToTotalVariation` |
+| `Designs/Lift/StrongKDesign/RelDesign/RelSandwich` | `RqcLean/Channel/HSToRelativeError` |
+| `Designs/Lift/StrongKDesign/Chosen/Geometry` | `RqcLean/Graph/TreeBlockCover` |
+| `Designs/Lift/StrongKDesign/Tools/SetChain/Basic` | `RqcLean/Graph/EdgeBoundary` |
+| `Designs/Lift/StrongKDesign/Tools/SetChain/Resolvent` | `RqcLean/Graph/WalkResolvent` |
+| `Designs/Lift/StrongKDesign/Tools/BellDefect/DetectTools` | part of `RqcLean/Entropy/Weighted/Klein` |
+
+`RqcLean/Entropy/` has a folder per topic, and the twirls over `U^{⊗p} ⊗ Ū^{⊗p'}` are in `RqcLean/Haar/Mixed/`:
+
+| from | to |
+|---|---|
+| `RqcLean/Entropy/JensenShannon` | `RqcLean/Entropy/JensenShannon/Basic` |
+| `RqcLean/Entropy/SDivergence` | `RqcLean/Entropy/JensenShannon/SDivergence` |
+| `RqcLean/Entropy/JSMetric` | `RqcLean/Entropy/JensenShannon/Metric` |
+| `RqcLean/Entropy/JSBounds` | `RqcLean/Entropy/JensenShannon/Bounds` |
+| `RqcLean/Entropy/JSLog` | `RqcLean/Entropy/JensenShannon/LogBound` |
+| `RqcLean/Entropy/JSRoute` | `RqcLean/Entropy/JensenShannon/Route` |
+| `RqcLean/Entropy/CornerJS` | `RqcLean/Entropy/JensenShannon/Corner` |
+| `RqcLean/Entropy/WeightedKlein` | `RqcLean/Entropy/Weighted/Klein` |
+| `RqcLean/Entropy/BlockFactor` | `RqcLean/Entropy/Factorization/BlockFactor` |
+| `RqcLean/Entropy/GapFactor` | `RqcLean/Entropy/Factorization/GapFactor` |
+| `RqcLean/Entropy/AdditiveGluing` | `RqcLean/Entropy/Factorization/AdditiveGluing` |
+| `RqcLean/Entropy/QuasiFactor` | `RqcLean/Entropy/Factorization/QuasiFactor` |
+| `RqcLean/Entropy/CPContraction` | `RqcLean/Entropy/Factorization/CPContraction` |
+| `RqcLean/Entropy/Pinching` | `RqcLean/Entropy/Pinching/Binary` |
+| `RqcLean/Entropy/BlockCE` | `RqcLean/Entropy/Pinching/BlockCE` |
+| `RqcLean/Entropy/BlockSum` | `RqcLean/Entropy/Pinching/BlockSum` |
+| `RqcLean/Entropy/FamilyPinch` | `RqcLean/Entropy/Pinching/Family` |
+| `RqcLean/Entropy/PinchCoherence` | `RqcLean/Entropy/Pinching/Coherence` |
+| `RqcLean/Entropy/PatternFilter` | `RqcLean/Entropy/Pinching/PatternFilter` |
+| `RqcLean/Entropy/PatternOp` | `RqcLean/Entropy/Pinching/PatternOp` |
+| `RqcLean/Entropy/SectorDefect` | `RqcLean/Entropy/Sector/PositiveLift` |
+| `RqcLean/Haar/MixedCommutant` | `RqcLean/Haar/Mixed/Commutant` |
+| `RqcLean/Haar/MixedTwirl11` | `RqcLean/Haar/Mixed/Twirl11` |
+
+| declaration | change |
+|---|---|
+| `StrongKDesign.IntervalProj.norm_trace_sq_le` | from `StrongKDesign/IntervalProj/ChoiFloor` to `RqcLean/Matrix/HSNorm`, same name |
+| `Rqc.msqrt_mul_self` | removed, use `Rqc.msqrt_mul_msqrt_of_posSemidef` (same statement) |
+| `Rqc.posDef_map_of_posDef` | removed, use `Rqc.posDef_map_of_unital` (same statement) |
+| `Rqc.re_trace_conjTranspose_mul_eq` | removed, use `StrongKDesign.re_trace_conjTranspose_mul_eq_sum`, now stated for rectangular matrices |

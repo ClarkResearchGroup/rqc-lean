@@ -8,7 +8,7 @@ import RqcLean.Matrix.Factorization
 # A weighted divergence with a weight commuting with the second argument
 
 For `W ⪰ 0` and positive definite `x, y` put `V_W(x, y) = re tr(W f(x, y))`, `f(x, y) = x (log x − log y) − x + y`
-(`drelDens`). The results of `RqcLean/Entropy/WeightedKlein.lean` need `W` to commute with both `x` and `y`; here
+(`drelDens`). The results of `RqcLean/Entropy/Weighted/Klein.lean` need `W` to commute with both `x` and `y`; here
 `W` only commutes with `y`.
 
 Write `W = K K` with `K = √W` (Hermitian, commuting with `y`), diagonalize `x = Σ a_i |i⟩⟨i|`, `y = Σ b_j |j'⟩⟨j'|`

@@ -11,7 +11,7 @@ twirl onto the weight, even when `W` is not invariant:
 
   `re tr(W f(T x, y)) ≤ re tr(T W · f(x, y))`,   `U_W(T x, y) ≤ U_{T W}(x, y)`
 
-(`f = drelDens`, `U_W = whell`). Proof: the Lagrangian of `StrongKDesign/Tools/BellDefect/WeightedDiv.lean` with
+(`f = drelDens`, `U_W = whell`). Proof: the Lagrangian of `RqcLean/Entropy/Weighted/Divergence.lean` with
 the twirled argument splits over the group (`wdLag_mint`); for each `g` the unitary moves onto the weight
 (`wdLag_conj_gen`, no commutation of `W` with `π g` needed), giving the quadratic form `twQuad` with the averaged
 overlap weights `twOvl`; the scalar integral representations then give `∫_g re tr((π g)ᴴ W (π g) f(x, y))`, which is

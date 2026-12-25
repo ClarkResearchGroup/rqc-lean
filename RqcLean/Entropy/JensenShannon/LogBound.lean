@@ -8,7 +8,7 @@ import Mathlib.Analysis.SpecialFunctions.NonIntegrable
 
 For positive definite `ρ, σ` with `re tr ρ = re tr σ`, `ρ ≤ c σ` and `1 ≤ c`, the relative entropy is bounded by
 the Jensen–Shannon divergence with a constant that is logarithmic in `c` (`Drel_le_mul_qjs` of
-`RqcLean/Entropy/JSBounds.lean` has the linear constant `8 (c + 1)`).
+`RqcLean/Entropy/JensenShannon/Bounds.lean` has the linear constant `8 (c + 1)`).
 
 ## Main results
 

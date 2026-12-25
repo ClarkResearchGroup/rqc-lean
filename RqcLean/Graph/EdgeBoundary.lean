@@ -1,17 +1,16 @@
 import Mathlib
 
 /-!
-# Set chains on a graph: crossing edges, neighbourhoods, adjacency sums
+# The edge boundary of a set of vertices: crossing edges, neighbourhoods, adjacency sums
 
-Combinatorial preliminaries for the weighted count of Section 5 of
-`Notes/13_12_single_log_middle_any_graph.tex`. For a finite simple graph `G` and a set of sites `A`,
+For a finite simple graph `G` and a set of vertices `A`,
 `bd G A` is the set of crossing edges: ordered pairs `(x, y)` with `x ∈ A`, `y ∉ A`, `x ∼ y`.
 
 ## Main results
 
 * `bd`, `nbr`, `deg`: crossing edges, neighbourhood and degree.
 * `card_bd_le`: `|∂A| ≤ E`; `bd_nonempty`: on a connected graph a nonempty proper set has a crossing edge;
-  `one_le_deg`: on a connected graph with at least two sites every degree is at least `1`.
+  `one_le_deg`: on a connected graph with at least two vertices every degree is at least `1`.
 * `deg_le_card_add_bd`: `deg x ≤ |A| + |∂A|` for `x ∈ A`.
 * `sum_sum_nbr`: `∑ₓ ∑_{y ∼ x} f y = ∑_y deg y · f y`.
 * `sum_nbr_sub_eq_bd`: `∑_{x ∈ A} ∑_{y ∼ x} (r y − r x) = ∑_{(x, y) ∈ ∂A} (r y − r x)` (the pairs inside `A`

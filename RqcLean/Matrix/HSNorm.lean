@@ -4,10 +4,9 @@ import RqcLean.Channel.CondExp
 /-!
 # Hilbert–Schmidt forms of conditional expectations
 
-Plan: `Notes/plans/EXPANDER_LOGDEPTH_PLAN.md`, packages 2–3. On `Matrix ι ι ℂ` with the real Hilbert–Schmidt pairing
-`⟨X, Y⟩ = re tr(Xᴴ Y)`, a conditional expectation `E` (`Rqc.IsCondExp`) is an orthogonal projection. This file
-collects the elementary facts used by the tree comparison (`TreeGap.lean`) and the sweep contraction
-(`HsSweep.lean`).
+On `Matrix ι ι ℂ` with the real Hilbert–Schmidt pairing `⟨X, Y⟩ = re tr(Xᴴ Y)`, a conditional expectation `E`
+(`Rqc.IsCondExp`) is an orthogonal projection. This file proves the elementary facts about the norm, and Pythagoras,
+contraction and comparison of the quadratic forms of `id − E`.
 
 ## Main definitions
 
@@ -16,7 +15,8 @@ collects the elementary facts used by the tree comparison (`TreeGap.lean`) and t
 
 ## Main results
 
-* `hsN_eq_sum`, `abs_re_trace_le` (Cauchy–Schwarz), `hsNorm_add_le` (triangle inequality);
+* `hsN_eq_sum`, `abs_re_trace_le` (Cauchy–Schwarz), `hsNorm_add_le` (triangle inequality),
+  `IntervalProj.norm_trace_sq_le` (`|tr W|² ≤ N ‖W‖²`);
 * for a CE `E`: `hsN_pythagoras` (`‖X‖² = ‖E X‖² + ‖X − E X‖²`), `hsF_eq` (`hsF E X = ‖X − E X‖²`),
   `hsF_nonneg`, `hsN_map_le`, `hsN_sub_map_le`, and `hsF_le_of_comp` (`F ∘ E = F ⇒ hsF E ≤ hsF F`).
 -/

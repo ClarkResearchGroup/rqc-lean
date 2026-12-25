@@ -18,7 +18,7 @@ For a mixed sector `(p, p') = (r + 1, r' + 1)` let `P = pairProj r r' α` be the
 (`SecLe`, transported to `ran P` by Lemma 6.1, `Drel_chanList_le_of_paired`) and the `Q` sector is within `t`
 (`QSecLe`, Prop 5.4), then `D(ZΦρ‖E ZΦρ) ≤ t` for every input. The pinched state is a mixture of a `P`- and a
 `Q`-supported state with the weights of the input, and `D` of a block sum is the weighted sum
-(`Rqc.IsCondExp.Drel_add_of_proj`, `Rqc.IsCondExp.Drel_smul`, `RqcLean/Entropy/BlockSum.lean`).
+(`Rqc.IsCondExp.Drel_add_of_proj`, `Rqc.IsCondExp.Drel_smul`, `RqcLean/Entropy/Pinching/BlockSum.lean`).
 
 The remaining steps, a coherence bound for `D(Φρ‖ZΦρ)` and the induction on `min(p, p')`, are in
 `StrongKDesign/Middle/ArbLevels.lean`. The inputs are proved elsewhere: `PairCentral` in

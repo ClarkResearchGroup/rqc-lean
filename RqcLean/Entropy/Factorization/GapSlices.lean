@@ -4,10 +4,9 @@ import RqcLean.Haar.PauliTwirl
 /-!
 # Moving a gap inequality between registers: slices, reindexing, partial transposition
 
-Tools for the gap of the strong-design proof (`StrongKDesign/Middle/PathBlock.lean`,
-`StrongKDesign/Middle/PathBlockReg.lean`). A gap inequality `Δ ⟨X, (id − F) X⟩ ≤ Σᵢ ⟨X, (id − Eᵢ) X⟩`
-(`RqcLean/Entropy/GapFactor.lean`) moves between registers along entry bijections (slices, reindexing) that
-preserve the Hilbert–Schmidt pairing and intertwine the maps; the partial transpose of the second tensor factor
+A gap inequality `Δ ⟨X, (id − F) X⟩ ≤ Σᵢ ⟨X, (id − Eᵢ) X⟩` between conditional expectations
+(`RqcLean/Entropy/Factorization/GapFactor.lean`) moves between registers along entry bijections (slices, reindexing)
+that preserve the Hilbert–Schmidt pairing and intertwine the maps; the partial transpose of the second tensor factor
 turns the conjugation by `A ⊗ B̄` into the conjugation by `A ⊗ B`.
 
 ## Main results

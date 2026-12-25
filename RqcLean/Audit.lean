@@ -750,7 +750,8 @@ import RqcLean
 #print axioms Rqc.bkm_map_le
 #print axioms Rqc.bkm_map_le_of_commute
 #print axioms Rqc.bkmInner_map_comm
--- Entropy/BlockFactor.lean (block factorisation, replacement for Gao-Rouze Cor 5.5) and Entropy/GapFactor.lean
+-- Entropy/Factorization/BlockFactor.lean (block factorisation, replacement for Gao-Rouze Cor 5.5) and
+-- Entropy/Factorization/GapFactor.lean
 #print axioms Rqc.sub_pow_eq_pow_sub
 #print axioms Rqc.IsCondExp.cfc_mem_fixed
 #print axioms Rqc.IsCondExp.comp_eq_of_fixes
@@ -773,7 +774,7 @@ import RqcLean
 #print axioms Rqc.posSemidef_smul_groupTwirl_sub_of_le
 #print axioms Rqc.groupTwirl_comm_of_commute
 #print axioms Rqc.groupTwirl_eq_of_range
--- Analysis/LogCosh, Matrix/KyFan, Entropy/{SDivergence, JSMetric, JSBounds, JSLog}.lean
+-- Analysis/LogCosh, Matrix/KyFan, Entropy/JensenShannon/{SDivergence, Metric, Bounds, LogBound}.lean
 -- (Sra, Ky Fan/Fiedler, Virosztek; tools for Eisert Lemma 4.2 by the Jensen-Shannon route)
 #print axioms Rqc.sqrt_log_cosh_add_le
 #print axioms Rqc.sqrt_sdivReal_triangle
@@ -810,7 +811,8 @@ import RqcLean
 #print axioms Rqc.Weingarten.twBC_comp_twAB_cpLe_lower_exp
 #print axioms Rqc.Weingarten.twBC_comp_twAB_cpLe_two_sided
 #print axioms Rqc.Weingarten.twBC_comp_twAB_cpLe_two_sided_spec
--- Haar/MixedCommutant.lean (commutant of U^p (x) conj(U)^p' by partial transpose) and Entropy/AdditiveGluing.lean
+-- Haar/Mixed/Commutant.lean (commutant of U^p (x) conj(U)^p' by partial transpose) and
+-- Entropy/Factorization/AdditiveGluing.lean
 #print axioms Rqc.Weingarten.inRepCommutant_mixedRep_iff
 #print axioms Rqc.Weingarten.inRepCommutant_mixedRep_iff_mem_span
 #print axioms Rqc.Weingarten.mixedPermOp_sumCongr
@@ -829,7 +831,7 @@ import RqcLean
 #print axioms Rqc.Drel_le_Drel_add_log_of_cpLe
 #print axioms Rqc.Drel_le_sum_add_log_of_cpLe
 
--- Entropy/BkmPath.lean and Entropy/QuasiFactor.lean (multiplicative quasi-factorization, GJLL Lemma 2.3)
+-- Entropy/BkmPath.lean and Entropy/Factorization/QuasiFactor.lean (multiplicative quasi-factorization, GJLL Lemma 2.3)
 #print axioms Rqc.Drel_eq_integral_bkm
 #print axioms Rqc.one_sub_seven_mul_le_qfConst
 #print axioms Rqc.IsCondExp.qfConst_mul_Drel_le
@@ -848,12 +850,12 @@ import RqcLean
 #print axioms Rqc.CPLe.ampConj
 #print axioms Rqc.Weingarten.regionTwirl_specE
 #print axioms Rqc.Weingarten.twBC_comp_twAB_cpLe_exp_spec
--- Wave 4: Entropy/SectorDefect.lean, Channel/CondExp.lean (tools for Eisert Lemma 5.3)
+-- Wave 4: Entropy/Sector/PositiveLift.lean, Channel/CondExp.lean (tools for Eisert Lemma 5.3)
 #print axioms Rqc.Drel_le_log_of_posSemidef
 #print axioms Rqc.mul_cfc_eq_cfc_mul
 #print axioms Rqc.exists_posSemidef_lift
 #print axioms Rqc.IsCondExp.comp_of_comm
--- Wave 4: Entropy/Pinching.lean (Eisert Lemma 6.2, (6.12)-(6.13)), Channel/PolarIsometry.lean (Lemma 6.1)
+-- Wave 4: Entropy/Pinching/Binary.lean (Eisert Lemma 6.2, (6.12)-(6.13)), Channel/PolarIsometry.lean (Lemma 6.1)
 #print axioms Rqc.posSemidef_pinch_sub
 #print axioms Rqc.mlog_mul_of_commute
 #print axioms Rqc.Drel_pinch_le_binEntropy_of_le
@@ -867,13 +869,14 @@ import RqcLean
 #print axioms Rqc.polarIso_mul_eq
 #print axioms Rqc.Drel_conj_of_supp
 #print axioms Rqc.polarIso_groupTwirl
--- Wave 4: Entropy/BlockSum.lean (relative entropy of a block sum, Eisert (6.9))
+-- Wave 4: Entropy/Pinching/BlockSum.lean (relative entropy of a block sum, Eisert (6.9))
 #print axioms Rqc.cfc_add_of_proj
 #print axioms Rqc.Drel_add_of_proj
 #print axioms Rqc.mul_cfc_log_smul
 #print axioms Rqc.IsCondExp.Drel_smul
 #print axioms Rqc.IsCondExp.Drel_add_of_proj
--- Wave 5: Channel/PullTwirl.lean, Haar/MixedTwirl11.lean, and helpers in Entropy/Pinching.lean, Haar/MixedCommutant.lean
+-- Wave 5: Channel/PullTwirl.lean, Haar/Mixed/Twirl11.lean, and helpers in Entropy/Pinching/Binary.lean,
+-- Haar/Mixed/Commutant.lean
 #print axioms Rqc.pullMap_groupTwirl
 #print axioms Rqc.pullMap_comp
 #print axioms Rqc.Drel_submatrix_le
@@ -893,13 +896,13 @@ import RqcLean
 #print axioms Rqc.bernW_upper_tail
 #print axioms Rqc.bernW_lower_tail
 #print axioms Rqc.exists_large_indep
--- Entropy/FamilyPinch.lean (pinching by a family of commuting projections)
+-- Entropy/Pinching/Family.lean (pinching by a family of commuting projections)
 #print axioms Rqc.IsProjFamily.Drel_famPinch_le_sum
--- Entropy/PinchCoherence.lean (coherence by pinching over a family of commuting projections, without `log n`)
+-- Entropy/Pinching/Coherence.lean (coherence by pinching over a family of commuting projections, without `log n`)
 #print axioms Rqc.IsProjFamily.Drel_pinch_le_sum_add_binEntropy
 #print axioms Rqc.IsProjFamily.weight_famPinch_le
 #print axioms Rqc.Drel_le_log_two_add_pinch
--- Entropy/CornerJS.lean, WeightedKlein.lean, Channel/CondExp.lean, Analysis/ExpLog.lean (quantum
+-- Entropy/JensenShannon/Corner.lean, Entropy/Weighted/Klein.lean, Channel/CondExp.lean, Analysis/ExpLog.lean (quantum
 -- Jensen-Shannon triangle on a corner, commuting conditional expectations, elementary exponential bounds)
 #print axioms Rqc.sqrt_qjs_triangle_on
 #print axioms Rqc.IsCondExp.qjs_proj_mul
@@ -916,14 +919,14 @@ import RqcLean
 #print axioms Rqc.wordProb_wordVisits_le_leak
 #print axioms Rqc.wordProb_not_wordVisits_le
 #print axioms Rqc.sum_prod_skipBlock
--- Matrix/PowersStormer.lean, Entropy/PatternFilter.lean, Entropy/PatternOp.lean (Powers-Stormer inequality for effects,
--- smoothed filters on patterns of commuting projections)
+-- Matrix/PowersStormer.lean, Entropy/Pinching/PatternFilter.lean, Entropy/Pinching/PatternOp.lean (Powers-Stormer
+-- inequality for effects, smoothed filters on patterns of commuting projections)
 #print axioms Rqc.trace_sq_sub_le_of_effect
 #print axioms Rqc.abs_bitDiff_bitSmooth_le
 #print axioms Rqc.sum_filter_bitSmooth_le
 #print axioms Rqc.sum_one_sub_filter_le
 #print axioms Rqc.IsProjFamily.patOp_split
--- Entropy/CPContraction.lean, Haar/Weingarten/LieIndex.lean, Haar/Weingarten/LieOverlap.lean
+-- Entropy/Factorization/CPContraction.lean, Haar/Weingarten/LieIndex.lean, Haar/Weingarten/LieOverlap.lean
 -- (CP order to Hilbert-Schmidt bound, matrix Lie algebra on overlapping tensor factors)
 #print axioms Rqc.IsCP.hsRe_map_le
 #print axioms Rqc.hsRe_comp_sub_le_of_cpLe
@@ -931,12 +934,12 @@ import RqcLean
 #print axioms Rqc.Weingarten.commute_tpowι_of_commute_lieActι_pow
 #print axioms Rqc.Weingarten.lieActι_comm_of_unitary
 #print axioms Rqc.Weingarten.mem_of_lie_overlap
--- Channel/Cascade/Equivariant.lean, Channel/Cascade/Register.lean (two-factor cascades: an equivariant state family is made
--- with one use of the representation; one register for the real and the ideal factor)
+-- Channel/Cascade/Equivariant.lean, Channel/Cascade/Register.lean (two-factor cascades: an equivariant state family is
+-- made with one use of the representation; one register for the real and the ideal factor)
 #print axioms Rqc.Cascade.Equivariant.exists_input
 #print axioms Rqc.Cascade.exists_commonRegister
--- Channel/Cascade/FiniteLaw.lean, Channel/Cascade/Call.lean (a finite law with the same means of finitely many continuous
--- functions; one call to a factor adds at most 2√(2η) to the distance between the real and the ideal experiment)
+-- Channel/Cascade/FiniteLaw.lean, Channel/Cascade/Call.lean (a finite law with the same means of finitely many
+-- continuous functions; one call to a factor adds at most 2√(2η) to the distance between the real and the ideal experiment)
 #print axioms Rqc.Cascade.exists_finLaw_integral
 #print axioms Rqc.Cascade.hdist_call₁_le
 #print axioms Rqc.Cascade.hdist_call₂_le
@@ -970,3 +973,70 @@ import RqcLean
 #print axioms Rqc.PauliLabel.exists_pathGroup_map_tuple
 #print axioms Rqc.QuadCert.bilin_nonneg_of_check
 #print axioms Rqc.Weingarten.le_casimir_of_weight
+
+-- Entropy/Factorization/GapSlices.lean
+#print axioms StrongKDesign.sum_trace_sliceMap
+#print axioms StrongKDesign.hsGap_of_slices
+#print axioms StrongKDesign.ptSwap_kron_conj
+-- Haar/Mixed/Pairing.lean
+#print axioms StrongKDesign.posSemidef_pairSum_sub_pairKerCompl
+#print axioms StrongKDesign.pairKerCompl_le_pairSum_div
+#print axioms StrongKDesign.posSemidef_smul_pairKerCompl_sub_pairOp
+#print axioms StrongKDesign.posSemidef_pairSum_sq_sub
+#print axioms StrongKDesign.pairOp_mul_mixedPermOp_of_ne
+-- Entropy/Sector/CentralDefect.lean
+#print axioms StrongKDesign.Drel_condExp_sector_le
+#print axioms StrongKDesign.Drel_condExp_sector_le'
+#print axioms StrongKDesign.SectorDefectData.Drel_le
+#print axioms StrongKDesign.SectorDefectData.pull
+-- Haar/Mixed/IndependentTwirl.lean
+#print axioms StrongKDesign.isCondExp_indepCE
+#print axioms StrongKDesign.indepCE_pairOp_kron_one
+#print axioms StrongKDesign.posSemidef_smul_indepCE_sub
+-- Entropy/Sector/MixedTwirl.lean
+#print axioms StrongKDesign.exists_indepCE_compress
+#print axioms StrongKDesign.sectorDefectData_mixedCE
+#print axioms StrongKDesign.Drel_mixedCE_indepCE_le
+#print axioms StrongKDesign.Drel_mixedCE_indepCE_le'
+-- Entropy/JensenShannon/{Skew, Hellinger}.lean, Entropy/Factorization/JensenShannon.lean (Jensen-Shannon divergence
+-- against the relative entropy and the Hellinger distance; block factorisation)
+#print axioms Rqc.qjs_skew_le
+#print axioms Rqc.drelU_le_six_qjs_add_log_mul_hell
+#print axioms Rqc.drelU_le_six_qjs_of_le_two
+#print axioms Rqc.drelU_le_six_qjs_add_log_mul_hell_of_one_le
+#print axioms StrongKDesign.Drel_lazy_pow_le
+#print axioms StrongKDesign.Drel_le_sum_qjs
+-- Entropy/Weighted/{Divergence, Hellinger}.lean (weighted divergences: joint convexity, contraction under twirls)
+#print axioms Rqc.wdiv_nonneg
+#print axioms Rqc.wdiv_sum_smul_le
+#print axioms Rqc.wdiv_groupTwirl_le
+#print axioms Rqc.whell_sum_smul_le
+#print axioms Rqc.whell_groupTwirl_le
+-- Entropy/Pinching/{PatternDamage, Reassembly}.lean
+#print axioms StrongKDesign.hsNorm_regProd_mul_patOp_le
+#print axioms Rqc.tv_reassemble
+-- Haar/Mixed/Twirl11Operator.lean
+#print axioms StrongKDesign.mint_conj_submatrix_kron_one
+#print axioms StrongKDesign.mixTwirl11_eq
+-- Matrix/{HSNorm, OperatorJensen, ProjectionAtoms}.lean
+#print axioms StrongKDesign.hsN_pythagoras
+#print axioms StrongKDesign.hsF_le_of_comp
+#print axioms StrongKDesign.IntervalProj.norm_trace_sq_le
+#print axioms Rqc.re_trace_mul_mlog_map_le
+#print axioms Rqc.posSemidef_msqrt_sub_of_sq_le
+#print axioms Rqc.posSemidef_msqrt_convex_sub
+#print axioms Rqc.posSemidef_msqrt_map_sub
+#print axioms StrongKDesign.SweepColour.exists_reject_proj
+#print axioms StrongKDesign.SweepColour.gentle_average
+-- Channel/{CellDepolariser, HSToTotalVariation, HSToRelativeError}.lean
+#print axioms StrongKDesign.isCondExp_cellDep
+#print axioms StrongKDesign.cellDep_cellDep
+#print axioms StrongKDesign.tv_le_of_natural
+#print axioms StrongKDesign.relSandwich_of_hsN
+#print axioms StrongKDesign.relSandwich_of_contraction
+-- Graph/{TreeBlockCover, EdgeBoundary, WalkResolvent}.lean
+#print axioms StrongKDesign.Chosen.exists_blockCover
+#print axioms StrongKDesign.Chosen.exists_edgeColouring
+#print axioms StrongKDesign.SetChain.sum_nbr_sub_eq_bd
+#print axioms StrongKDesign.SetChain.helm_res
+#print axioms StrongKDesign.SetChain.sum_deg_mul_res

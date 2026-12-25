@@ -6,8 +6,8 @@ import StrongKDesign.Middle.PathBlockReg
 # Routing a gate twirl along a short path with swaps (Lemma 3.1 of the bounded-degree notes)
 
 The swap gate on an edge `t = (a, b)` conjugates the gate twirl of an edge `e` into the gate twirl of `e` with the
-sites `a, b` exchanged. With the metric bounds of `RqcLean/Entropy/JSRoute.lean` this compares a pair of sites of a
-path block of at most 4 sites with the edges of the block, without any spectral gap:
+sites `a, b` exchanged. With the metric bounds of `RqcLean/Entropy/JensenShannon/Route.lean` this compares a pair of
+sites of a path block of at most 4 sites with the edges of the block, without any spectral gap:
 `JS(ρ, E_e ρ) ≤ 33 Σ_i JS(ρ, E_{blockEdge s i} ρ)`. The constant: at path distance 3,
 `√JS(ρ, E_e ρ) ≤ 4 a₀ + a₁ + 4 a₂` (`a_i = √JS(ρ, E_{blockEdge s i} ρ)`), and `(4, 1, 4)` has squared norm 33.
 

@@ -1,7 +1,7 @@
 import RqcLean.Entropy.Sector.PositiveLift
 
 /-!
-# The entropy defect of a central sector (Eisert's notes, Lemma 5.3, abstract form)
+# The entropy defect of a central sector
 
 Let `E`, `F` be conditional expectations (`Rqc.IsCondExp`) on `Matrix ι ι ℂ` with `Fix F ⊆ Fix E` (`E ∘ F = F`,
 `F ∘ E = F`), and let `Q` be an orthogonal projector with
@@ -15,25 +15,24 @@ Then for every positive definite state `ρ`, with `w = re tr((1 − Q) ρ)`,
 
   `D(E ρ ‖ F ρ) ≤ w log C − (1 − w) log(1 − ζ)`   (`Drel_condExp_sector_le`).
 
-This is Eisert's Lemma 5.3 (eq. (5.8)) with the concrete inputs abstracted: in the notes `E = E_B` (the mixed twirl
-of `U^{⊗p} ⊗ Ū^{⊗p'}`), `F = F_B` (the independent twirl), `Q = Q_B`, `ζ = pq/(α h²)` (Lemma 5.1 and
-`F_B(Ω_{ij}) = I/h²`), `C = h^{2r}`. The concrete instance is `StrongKDesign/Tools/MixedDefect.lean`.
+The instance for `E` the twirl over `U^{⊗p} ⊗ Ū^{⊗p'}` and `F` the twirl over independent `U^{⊗p} ⊗ V̄^{⊗p'}` is in
+`RqcLean/Entropy/Sector/MixedTwirl.lean`.
 
 Proof. `τ = E ρ` commutes with `Q`, so `τ = P τ P + Q τ Q` (`P = 1 − Q`), a mixture with weights `w`, `1 − w` of two
 states `σ_P`, `σ_Q`, and `F τ = F ρ`. **Joint convexity** (`Drel_sum_smul_le_of_mem_stateSet`) bounds `D(τ‖Fτ)` by the
 average of `D(σ_P‖F σ_P) ≤ log C` (index bound) and `D(σ_Q‖F σ_Q) ≤ −log(1 − ζ)`. The latter uses the **positive
-lift** (Eisert (5.11)): `σ_Q = Q Y Q` with `Y` self-adjoint and `F`-fixed; `X = cfc (max · 0) Y` is `F`-fixed,
+lift**: `σ_Q = Q Y Q` with `Y` self-adjoint and `F`-fixed; `X = cfc (max · 0) Y` is `F`-fixed,
 positive, commutes with `Q` and has `Q X Q = σ_Q` (`mul_cfc_eq_cfc_mul`, by Lagrange interpolation), so
 `F σ_Q = F(Q) X ⪰ (1 − ζ) X ⪰ (1 − ζ) σ_Q` (bimodularity; commuting positive matrices have a positive product).
 
 ## Main results
 
 * `posSemidef_map_sub_of_sector`: the `Q`-sector bound `F σ ⪰ (1 − ζ) σ`, from the positive lift
-  (`exists_posSemidef_lift`, `RqcLean/Entropy/SectorDefect.lean`);
-* **`Drel_condExp_sector_le`** (Lemma 5.3, abstract) and `Drel_condExp_sector_le'` (the form `≤ w log C − log(1 − ζ)`
-  of eq. (5.8), for `0 ≤ ζ`);
+  (`exists_posSemidef_lift`, `RqcLean/Entropy/Sector/PositiveLift.lean`);
+* **`Drel_condExp_sector_le`**, the bound above, and `Drel_condExp_sector_le'`, the form `≤ w log C − log(1 − ζ)`
+  for `0 ≤ ζ`;
 * `SectorDefectData` (the hypotheses bundled) with `SectorDefectData.Drel_le`, and its transport along a relabelling
-  of the basis, `SectorDefectData.pull` (`pullMap`, `IsCondExp.pullMap` of `RqcLean/Entropy/SectorDefect.lean`).
+  of the basis, `SectorDefectData.pull` (`pullMap`, `IsCondExp.pullMap` of `Sector/PositiveLift.lean`).
 -/
 
 noncomputable section
@@ -47,7 +46,7 @@ open scoped ComplexOrder
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 local notation "Mat" => Matrix ι ι ℂ
 
-/-! ## Lemma 5.3, abstract form -/
+/-! ## The defect bound -/
 
 section Defect
 
@@ -110,7 +109,7 @@ theorem posSemidef_map_sub_of_sector {E F : Mat →ₗ[ℂ] Mat} (hF : IsCondExp
   rw [hFσ, Matrix.sub_mul, Matrix.smul_mul, Matrix.one_mul, smul_sub]
   abel
 
-/-- **Eisert's Lemma 5.3, abstract form.** For conditional expectations `E`, `F` with `Fix F ⊆ Fix E`, a projector
+/-- **The entropy defect of a central sector.** For conditional expectations `E`, `F` with `Fix F ⊆ Fix E`, a projector
 `Q` central in `Fix E` along which `Fix E` compresses into `Fix F`, `F Q ⪰ (1 − ζ)·1` (`ζ < 1`),
 `F (1 − Q) ≻ 0` and the index bound `X ⪯ C·F X`, every positive definite state `ρ` satisfies
 `D(E ρ‖F ρ) ≤ w log C − (1 − w) log(1 − ζ)` with `w = re tr((1 − Q) ρ)`. -/
@@ -250,7 +249,7 @@ theorem Drel_condExp_sector_le {E F : Mat →ₗ[ℂ] Mat} (hE : IsCondExp E) (h
         gcongr
     _ = _ := by ring
 
-/-- **Eisert's Lemma 5.3, eq. (5.8) form**: for `0 ≤ ζ < 1`, `D(E ρ‖F ρ) ≤ w log C − log(1 − ζ)`. -/
+/-- **The defect bound without the factor `1 − w`**: for `0 ≤ ζ < 1`, `D(E ρ‖F ρ) ≤ w log C − log(1 − ζ)`. -/
 theorem Drel_condExp_sector_le' {E F : Mat →ₗ[ℂ] Mat} (hE : IsCondExp E) (hF : IsCondExp F) (hFE : ∀ X, F (E X) = F X)
     (hEF : ∀ X, E (F X) = F X) {Q : Mat} (hQh : Qᴴ = Q) (hQQ : Q * Q = Q) (hEQ : E Q = Q)
     (hcent : ∀ Y, E Y = Y → Commute Q Y) (hcomp : ∀ σ, E σ = σ → ∃ Y, F Y = Y ∧ Q * σ * Q = Q * Y * Q)
@@ -271,9 +270,9 @@ theorem Drel_condExp_sector_le' {E F : Mat →ₗ[ℂ] Mat} (hE : IsCondExp E) (
     exact re_trace_mul_nonneg hPpsd hρ.posSemidef
   nlinarith
 
-/-- **The hypotheses of Lemma 5.3, bundled**: conditional expectations `E`, `F` with `Fix F ⊆ Fix E`, a projector
-`Q` central in `Fix E` along which `Fix E` compresses into `Fix F`, `F Q ⪰ (1 − ζ)·1` with `ζ < 1`, `F (1 − Q) ≻ 0`,
-and the index bound `X ⪯ C·F X` with `C > 0`. -/
+/-- **The hypotheses of `Drel_condExp_sector_le`, bundled**: conditional expectations `E`, `F` with `Fix F ⊆ Fix E`, a
+projector `Q` central in `Fix E` along which `Fix E` compresses into `Fix F`, `F Q ⪰ (1 − ζ)·1` with `ζ < 1`,
+`F (1 − Q) ≻ 0`, and the index bound `X ⪯ C·F X` with `C > 0`. -/
 structure SectorDefectData (E F : Mat →ₗ[ℂ] Mat) (Q : Mat) (ζ C : ℝ) : Prop where
   condExp_left : IsCondExp E
   condExp_right : IsCondExp F
@@ -290,7 +289,8 @@ structure SectorDefectData (E F : Mat →ₗ[ℂ] Mat) (Q : Mat) (ζ C : ℝ) : 
   index_pos : 0 < C
   index : ∀ X : Mat, X.PosSemidef → (C • F X - X).PosSemidef
 
-/-- **Lemma 5.3 from bundled hypotheses**: `D(E ρ‖F ρ) ≤ w log C − (1 − w) log(1 − ζ)`, `w = re tr((1 − Q) ρ)`. -/
+/-- **The defect bound from bundled hypotheses**: `D(E ρ‖F ρ) ≤ w log C − (1 − w) log(1 − ζ)`,
+`w = re tr((1 − Q) ρ)`. -/
 theorem SectorDefectData.Drel_le {E F : Mat →ₗ[ℂ] Mat} {Q : Mat} {ζ C : ℝ} (h : SectorDefectData E F Q ζ C)
     {ρ : Mat} (hρ : ρ.PosDef) (htr : ρ.trace.re = 1) :
     Drel (E ρ) (F ρ) ≤ ((1 - Q) * ρ).trace.re * Real.log C - (1 - ((1 - Q) * ρ).trace.re) * Real.log (1 - ζ) :=
@@ -305,7 +305,7 @@ section Transport
 
 variable {κ : Type*} [Fintype κ] [DecidableEq κ]
 
-/-- **The hypotheses of Lemma 5.3 transport along a relabelling** `e : κ ≃ ι` of the basis. -/
+/-- **The bundled hypotheses transport along a relabelling** `e : κ ≃ ι` of the basis. -/
 theorem SectorDefectData.pull (e : κ ≃ ι) {E F : Mat →ₗ[ℂ] Mat} {Q : Mat} {ζ C : ℝ}
     (h : SectorDefectData E F Q ζ C) :
     SectorDefectData (pullMap e E) (pullMap e F) (Q.submatrix e e) ζ C where

@@ -2,17 +2,17 @@ import RqcLean.Entropy.Pinching.PatternOp
 import RqcLean.Matrix.HSNorm
 
 /-!
-# The damage of a pattern filter to the other labels
+# The effect of a pattern filter on a second family of projections
 
-Let `P`, `P'` be two families of commuting projections on `Fin n` (the Bell projections of two labels) and let
-`Y` be a matrix whose weights on the regions of `P'` decay: `‖∏_{x ∈ B} P'_x · Y‖ ≤ C a^|B|` in the Hilbert–Schmidt
-norm. A filter `patOp P g` is a function of the pattern of `P`. If the iterated differences of `g` are small, the
-filter keeps the decay, at a slightly larger rate.
+Let `P x`, `P' x` (`x : Fin n`) be two families of commuting projections and let `Y` be a matrix whose weights on the
+regions of `P'` decay: `‖∏_{x ∈ B} P'_x · Y‖ ≤ C a^|B|` in the Hilbert–Schmidt norm. A filter `patOp P g` is a function
+of the pattern of `P`. If the iterated differences of `g` are small, the filter keeps the decay, at a slightly larger
+rate.
 
 ## Main results
 
 * `hsN_patOp_mul`: `‖patOp P g · Y‖² = Σ_S g(S)² ‖patProj P S · Y‖²`; `sum_hsN_patProj_mul`: for `g = 1` this is
-  `‖Y‖²`; `hsN_regProd_mul_patOp_mul`: the own-label form, restricted to the patterns that are `true` on `A`;
+  `‖Y‖²`; `hsN_regProd_mul_patOp_mul`: the same for `P` itself, restricted to the patterns that are `true` on `A`;
   `hsNorm_patOp_mul_le`: `|g| ≤ M` gives `‖patOp P g · Y‖ ≤ M ‖Y‖`.
 * **`hsNorm_regProd_mul_patOp_le`**: if `P x` and `P' y` commute for `x ≠ y`, `P x · P' x · P x = b² P x`, the
   weights of `Y` are at most `C a^|B|` for `B ⊆ A`, and `|bitDiff U g| ≤ M (2 s)^|U|` for `U ⊆ A`, then
@@ -60,7 +60,7 @@ theorem sum_hsN_patProj_mul {P : Fin n → Mat} (hP : IsProjFamily P) (Y : Mat) 
   rw [h]
   exact Finset.sum_congr rfl fun S _ => by rw [one_pow, one_mul]
 
-/-- The own-label weight after a filter: only the patterns that are `true` on `A` contribute. -/
+/-- The weight of `P` itself after a filter: only the patterns that are `true` on `A` contribute. -/
 theorem hsN_regProd_mul_patOp_mul {P : Fin n → Mat} (hP : IsProjFamily P) (A : Finset (Fin n))
     (g : (Fin n → Bool) → ℝ) (Y : Mat) :
     hsN (regProd P A * (patOp P g * Y)) =
@@ -102,9 +102,9 @@ theorem hsNorm_proj_proj_mul_le {Q Q' : Mat} (hh : Qᴴ = Q) (hi : Q * Q = Q) (h
 
 /-! ## The damage bound -/
 
-/-- **Damage of a filter to another label**: if the weights of `Y` on the regions of `P'` are at most `C a^|B|`,
-the overlap of `P x` and `P' x` is `b²` and the iterated differences of `g` are at most `M (2 s)^|U|`, then the
-weights of `patOp P g · Y` are at most `M C (a + 2 s b)^|A|`. -/
+/-- **A filter in `P` keeps the decay of the weights of `P'`**: if the weights of `Y` on the regions of `P'` are at most
+`C a^|B|`, the overlap of `P x` and `P' x` is `b²` and the iterated differences of `g` are at most `M (2 s)^|U|`, then
+the weights of `patOp P g · Y` are at most `M C (a + 2 s b)^|A|`. -/
 theorem hsNorm_regProd_mul_patOp_le {P P' : Fin n → Mat} (hP : IsProjFamily P) (hP' : IsProjFamily P')
     (hc : ∀ x y, x ≠ y → Commute (P x) (P' y)) {b : ℝ} (hb : 0 ≤ b)
     (hx : ∀ x, P x * P' x * P x = ((b ^ 2 : ℝ) : ℂ) • P x) {a s : ℝ} (A : Finset (Fin n)) :

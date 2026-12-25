@@ -5,7 +5,7 @@ import RqcLean.Haar.MatrixIntegral
 # The `U ⊗ Ū` twirl as an operator, and spectators that drop out of a twirl
 
 On `ℂ^ι ⊗ ℂ^ι` (`D = card ι ≥ 2`) the Haar twirl `T(M) = ∫ (U ⊗ Ū) M (U ⊗ Ū)† dU` projects onto
-`span {1, eprOp}` (`eprOp = |I⟩⟩⟨⟨I|`, `RqcLean/Haar/MixedTwirl11.lean`):
+`span {1, eprOp}` (`eprOp = |I⟩⟩⟨⟨I|`, `RqcLean/Haar/Mixed/Twirl11.lean`):
 
   `T(M) = ((tr M − e/D) · 1 + (e − tr M/D) · eprOp) / (D² − 1)`,   `e = tr(eprOp M)`.
 

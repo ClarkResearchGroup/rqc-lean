@@ -6,8 +6,8 @@ import RqcLean.Matrix.HSProjection
 
 Eisert notes (`Notes/strong_designs_lattice_rewrite.pdf`), Lemma 4.3, abstract part; roadmap
 `Notes/plans/ROADMAP_no_hypotheses.md`, milestone P4. The block factorisation `Drel_condExp_le_avg_blockK`
-(`RqcLean/Entropy/BlockFactor.lean`) needs the Hilbert–Schmidt contraction `‖(Φ − F) X‖ ≤ λ ‖X‖` of the averaged
-map `Φ = M⁻¹ Σᵢ Eᵢ`. This file derives it from a **gap** of the conditional expectations,
+(`RqcLean/Entropy/Factorization/BlockFactor.lean`) needs the Hilbert–Schmidt contraction `‖(Φ − F) X‖ ≤ λ ‖X‖` of the
+averaged map `Φ = M⁻¹ Σᵢ Eᵢ`. This file derives it from a **gap** of the conditional expectations,
 
   `Δ ⟨X, (id − F) X⟩ ≤ Σᵢ ⟨X, (id − Eᵢ) X⟩` for all `X`  (`⟨X, Y⟩ = re tr(X† Y)`),
 
