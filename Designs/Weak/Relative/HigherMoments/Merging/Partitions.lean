@@ -29,8 +29,7 @@ is arithmetic of real numbers.
 ## Main results
 
 * `ValidP.perm`, `ValidP.merge`, `ValidP.split`, `validP_singlesP`: the operations on partitions give partitions.
-* `ValidP.one_le_nBlocks`, `ValidP.nBlocks_le`, `nBlocks_singlesP`: a partition of `n ≥ 1` sites has between `1` and `n`
-  nonempty blocks, and the partition into single sites has `n`.
+* `ValidP.one_le_nBlocks`, `ValidP.nBlocks_le`: a partition of `n ≥ 1` sites has between `1` and `n` nonempty blocks.
 * `ValidP.card_blocks`: the nonempty blocks are distinct as sets, because a nonempty set is not disjoint from itself.
 * `ValidP.not_absorbed`: if there are two nonempty blocks, then no nonempty block contains all sites.
 -/
@@ -138,13 +137,10 @@ theorem validP_singlesP (n : ℕ) : ValidP (singlesP n) := by
   refine ⟨List.pairwise_map.2 ((List.nodup_finRange n).imp fun h => Finset.disjoint_singleton.2 h), fun x => ?_⟩
   exact ⟨{x}, List.mem_map.2 ⟨x, List.mem_finRange x, rfl⟩, Finset.mem_singleton_self x⟩
 
-/-- The partition into single sites has `n` blocks. -/
-theorem nBlocks_singlesP (n : ℕ) : nBlocks (singlesP n) = n := by
-  unfold nBlocks singlesP
-  rw [List.countP_eq_length.2, List.length_map, List.length_finRange]
-  intro A hA
-  obtain ⟨x, -, rfl⟩ := List.mem_map.1 hA
-  simp
+/-- A nonempty block at the front adds one to the number of blocks, an empty block adds nothing. -/
+theorem nBlocks_cons (A : Finset (Fin n)) (P : List (Finset (Fin n))) :
+    nBlocks (A :: P) = nBlocks P + if A = ∅ then 0 else 1 := by
+  by_cases h : A = ∅ <;> simp [nBlocks, h]
 
 /-- A partition of at least one site has a nonempty block. -/
 theorem ValidP.one_le_nBlocks {P : List (Finset (Fin n))} (h : ValidP P) (hn : 1 ≤ n) : 1 ≤ nBlocks P := by

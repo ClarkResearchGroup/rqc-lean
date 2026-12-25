@@ -17,7 +17,8 @@ import RqcLean.Channel.HSToRelativeError
 /-!
 # Weak relative-error `k`-designs on every architecture: proof
 
-This file assembles the proofs of `RelKDesign` (`Results/Weak/Relative/HigherMoments.lean`) and `RelKDesignAdaptive`
+This file assembles the proofs of `RelKDesign` and `IntervalProj.WeakRelSweep`
+(`Results/Weak/Relative/HigherMoments.lean`) and of `RelKDesignAdaptive`
 (`Designs/Weak/Relative/HigherMoments/Criteria/Statement.lean`).
 
 ## Main results
@@ -27,6 +28,8 @@ This file assembles the proofs of `RelKDesign` (`Results/Weak/Relative/HigherMom
   is no condition on the geometry, the degree or the order of the gates.
 * `relKDesignAdaptive`: the same number of windows gives error at most `ε` against adaptive experiments with at most `k`
   queries of one direction.
+* `IntervalProj.weakRelSweep`: repeated sweeps of a connected graph, a special case of `relKDesign`, because every sweep
+  is a window.
 * `hsN_chanList_le`: `C relCount k n ε` windows bring the squared norm of every PSD matrix within the factor `1 + ε` of
   its value after the global Haar twirl.
 * `relDesignLe_of_hsN`: this norm bound for a first part of the circuit and for the reversed second part gives relative
@@ -68,7 +71,8 @@ theorem relDesignLe_of_hsN {n q t : ℕ} {l₁ l₂ : List (Edge n)} {L : ℕ} {
   rw [lawChoi_eq_submatrix, haarChoi_eq_submatrix, hS]
   exact ⟨hsand.1.submatrix (choiIdx t), hsand.2.submatrix (choiIdx t)⟩
 
-/-- The unit `relCount k n ε` of the numbers of windows and gates is at least `1/3`. -/
+/-- `1 + log n ≤ 3 relCount k n ε`. In particular `relCount k n ε`, the unit of the numbers of windows and gates, is at
+least `1/3`. -/
 theorem one_le_three_mul_relCount {k n : ℕ} (hk : 1 ≤ k) (hn : 1 ≤ n) {ε : ℝ} (hε : 0 < ε) (hε1 : ε ≤ 1) :
     1 + Real.log n ≤ 3 * relCount k n ε := by
   have h1 := one_add_log_le hk hn

@@ -41,9 +41,9 @@ from `2 N₁ log κ` down to `2 R l log κ`: either `m` is large and the step ga
 the first, and in the end `b = 2 log κ`. Then `F` is replaced by `(F − 1) / C₃ + 1 ≤ exp (a Φ(P))`, with `C₃` of the
 order `κ ^ 2`. In the second phase the weight `a` shrinks by a factor `1 − r l g₂` per step, with an absolute constant
 `g₂`, because `Φ(P)` is at most `20 m`. Here the scales are used from the first to the last. The scale `0` makes `a` of
-the order `ε / (C₃ (J + 1) R 1)`, so `log κ` enters the number of steps only as a summand. Each further scale `l`
-replaces `R l` by `R (l + 1)`. Partitions with fewer than `2 R l` blocks have no gain at the rate `r l`, but they keep
-their earlier bound, which costs a term `ε / (J + 1)` in the exponent per scale.
+the order `ε / (C₃ (J + 1) R 1)`, so `log κ` enters the number of steps of this phase only as a summand. Each further
+scale `l` replaces `R l` by `R (l + 1)`. Partitions with fewer than `2 R l` blocks have no gain at the rate `r l`,
+but they keep their earlier bound, which costs a term `ε / (J + 1)` in the exponent per scale.
 -/
 
 open Matrix MeasureTheory
@@ -473,8 +473,9 @@ theorem RateScales.pow_mul_le {n J : ℕ} {R : ℕ → ℕ} {r : ℕ → ℝ} {X
   calc _ ≤ (R (l + 1) : ℝ)⁻¹ * R (l + 1) := mul_le_mul_of_nonneg_right h2 hR.le
     _ = 1 := inv_mul_cancel₀ hR.ne'
 
-/-- The first phase over all scales, from the last to the first: if `f = F 0` is at most `κ ^ (2 N₁)`, then after `m`
-steps at each scale the additive term is at most `2 log κ`. -/
+/-- The first phase over all scales, from the last to the first: if `F 0` is at most `κ ^ (2 N₁)`, then after `m`
+steps at each of the scales `J, …, l` the additive term is at most `2 R l log κ`. After all scales it is at most
+`2 log κ`, because `R 0 = 1`. -/
 theorem iter_phase_one_scales {n N₁ : ℕ} {κ : ℝ} (hκ : 1 ≤ κ) {J : ℕ} {R : ℕ → ℕ} {r : ℕ → ℝ} {X : ℝ}
     (hR : RateScales N₁ J R r X) {F : ℕ → List (Finset (Fin n)) → ℝ} {m : ℕ}
     (h0 : ∀ j P, ValidP P → F j P ≤ κ ^ (nBlocks P - 1)) (h00 : ∀ P, ValidP P → F 0 P ≤ κ ^ (2 * N₁))

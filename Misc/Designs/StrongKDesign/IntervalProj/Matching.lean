@@ -3,7 +3,7 @@ import Misc.Designs.StrongKDesign.IntervalProj.Weight
 /-!
 # From matchings of blocks to matchings of sites
 
-Continuation of `Definition.lean`. The blocks are consecutive pieces of a list of sites. If the path gap holds in the
+Continuation of `Weight.lean`. The blocks are consecutive pieces of a list of sites. If the path gap holds in the
 form
 `γ (1 - E a) ≤ ∑ (1 - E {s, s'})`, with the sum over consecutive sites `s, s'` of `a` (`GapHyp`), then the matching sum over
 blocks is at most the matching sum over sites with weight `2 z / γ`. The latter is at most a convex combination of products

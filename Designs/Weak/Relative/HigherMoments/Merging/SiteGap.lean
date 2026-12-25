@@ -17,9 +17,11 @@ the blocks is a single site.
 
 **Proof idea.** The brickwork norm `2 q / (q² + 1)` gives the factor `16/25` for `q = 2` and `9/25` for `q ≥ 3`
 (`hsN_gateCE_le_of_brickworkBound`). For qubits and a single site `y` this is improved by induction on the size of the
-block `A`. Let the gate act on `x ∈ A` and `y`, and let `X ⊆ A` be a set of three sites that contains `x`. The norm of
-`P = E_{x,y}` is controlled by two smaller problems: the same gate against the block `X`, with factor `c`, and the block
-`X` against `A ∖ {x}`, with factor `s`.
+block `A`. Let the gate act on `x ∈ A` and `y`, and let `X ⊆ A` be a set of three sites that contains `x` (of two
+sites if `|A| = 3`). The norm of `P = E_{x,y}` is controlled by two smaller problems: the same gate against the block
+`X`, with factor `c`, and the block `X` against `A ∖ {x}`, with factor `s`. In the induction step `c = 1/3`
+(`siteGap_three`) and `s = 16/25 · 97/200`, where `97/200` is the induction hypothesis and `16/25` comes from the
+brickwork norm. Then `c / (1 - s) ≤ 97/200`.
 -/
 
 open Matrix MeasureTheory

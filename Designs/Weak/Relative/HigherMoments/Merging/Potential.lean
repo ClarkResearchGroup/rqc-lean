@@ -116,13 +116,6 @@ theorem potPsi_drift {a b : ℕ} (ha : 1 ≤ a) (hb : 1 ≤ b) :
     have h4 := mul_nonneg hu0 hv0
     linarith only [h1, h2, h3, h4]
 
-/-- The number of blocks of a list with one more block. -/
-theorem nBlocks_cons (A : Finset (Fin n)) (P : List (Finset (Fin n))) :
-    nBlocks (A :: P) = nBlocks P + if A = ∅ then 0 else 1 := by
-  unfold nBlocks
-  rw [List.countP_cons]
-  by_cases h : A = ∅ <;> simp [h]
-
 /-- The potential is at least the number of blocks. -/
 theorem nBlocks_le_potPhi (P : List (Finset (Fin n))) : (nBlocks P : ℝ) ≤ potPhi P := by
   induction P with

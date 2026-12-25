@@ -117,7 +117,9 @@ in `Designs/Operational/ChoiForms`), and the criteria for two copies the forms `
 
 `Designs/Weak/Relative/HigherMoments/{Criteria, Merging, RandomEdges}` contain a separate argument: any fixed circuit with
 `C(q) (k L log(1 + n/L) + log(1/ε))` disjoint connected windows, `L = log(2k)` (`relKDesign`), and any circuit of `1/c` times as many random
-gates whose cuts all have weight at least `c` (`relRandomEdge`), is a weak `k`-design with relative error `ε`. It uses the path gap but no 2-design count, no entropy and no strong-design result.
+gates whose cuts all have weight at least `c` (`relRandomEdge`), is a weak `k`-design with relative error `ε`. It uses
+the norm of the two brickwork layers on a path (`brickworkBound_two_overlap` in `Designs/KCopies/Step2GatesToRegion/PathGapValue`), but no
+2-design count, no entropy and no strong-design result.
 
 `relRandomEdgeMatched` (`Designs/Weak/Relative/HigherMoments/RandomEdges/MatchedProof`) is the matched form for uniformly random edges of a connected graph: `T₂` gates with
 relative (or only additive) 2-error `ε` give relative `k`-error `ε` after `C(q) k log(2k) (1 + log(1 + log n)) T₂` gates. It takes the bounds on the
@@ -129,7 +131,9 @@ In this list, paths without `RqcLean/` are relative to `Designs/Weak/Relative/Hi
 1. Read the circuit backwards from single sites and follow a partition of the sites into Haar-twirled blocks. A gate between two blocks
    merges them with some weight `p` and otherwise splits off its two end sites (`Merging/Merge`). `p` is at least `103/200` if
    one of the blocks is a single site and at least `9/25` otherwise, for every `q`, `k` and every size of the blocks (`Merging/SiteGap`). The
-   proof cuts each block down to a path and uses the overlap of two regions that share one site (`Merging/PathPair`).
+   proof orders the sites of the two blocks as one path in which the gate is the only edge between them, and uses the norm `2q/(q² + 1)` of the
+   two brickwork layers on this path (`Merging/PathPair`). For qubits and a single site an induction on the size of the other block improves the
+   result (`Merging/SiteGap`).
 2. A potential comparable to the number of blocks falls on average at every such gate (`Merging/Potential`). One iteration
    (`Merging/Iterate`, `exists_step_count_scales`) uses only this gain, in proportion to the number of blocks, and the bound of step 3 after
    every number of gates. In a connected window every block meets such a gate, for every order of its gates; a random gate meets on average
@@ -173,7 +177,9 @@ the path gap does not.
 - **Designed schedules** (`Designs/Strong/Additive/HigherMoments/Sweeps/Chosen/`). The connected graph is covered by overlapping connected blocks of `O(log(nk/θ))` sites that are
   coloured with `4Δ + 2` colours. Sweeps inside the blocks, colour by colour, approximate the block twirls, and their composition is
   compared with Haar. The assembly is `Design.lean`, `Half.lean` and `ColouredSweep.lean` there.
-- **Weak designs in relative error** (`Designs/Weak/Relative/HigherMoments/Sweeps/`) use the Choi matrix on two copies of the sites and do not use a 2-design seed.
+- **Weak designs in relative error**: `IntervalProj.weakRelSweep` is a special case of `relKDesign`
+  (`Designs/Weak/Relative/HigherMoments/Criteria/Proof`, see "Weak relative-error designs" above) and uses no 2-design seed. An independent
+  proof with the Choi matrix on two copies of the sites (`weakRelSweep_smoothing`) is in `Misc/Designs/StrongKDesign/IntervalProj/SmoothingProof`.
 - **Lower bounds** that no proof here uses are in `Designs/LowerBounds/`.
 
 ## Sources

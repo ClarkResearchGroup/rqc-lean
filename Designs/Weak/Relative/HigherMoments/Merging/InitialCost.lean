@@ -157,11 +157,6 @@ theorem regionCE_comp_cpLe {n q k t : ℕ} (α : Type*) [Fintype α] [DecidableE
 
 /-! ## Partitions -/
 
-/-- A nonempty block at the front adds one to the number of blocks, an empty block adds nothing. -/
-theorem relIdx_nBlocks_cons {n : ℕ} (S : Finset (Fin n)) (L : List (Finset (Fin n))) :
-    nBlocks (S :: L) = nBlocks L + if S = ∅ then 0 else 1 := by
-  by_cases h : S = ∅ <;> simp [nBlocks, h]
-
 /-- The twirls of the blocks of a list `L`, applied after the twirl of a region `A`, are at most `κ^(blocks of L)` times
 the twirl of the union of `A` and all blocks. -/
 theorem relIdx_partCE_comp_cpLe {n q k t : ℕ} (α : Type*) [Fintype α] [DecidableEq α] (hq : 2 ≤ q) (ht : t ≤ k)
@@ -184,7 +179,7 @@ theorem relIdx_partCE_comp_cpLe {n q k t : ℕ} (α : Type*) [Fintype α] [Decid
         rcases List.mem_cons.1 hT with rfl | hT
         · rw [hS]; exact Finset.empty_subset _
         · exact hL T hT
-      · rw [hcons, hS, regionCE_empty, LinearMap.id_comp, relIdx_nBlocks_cons, ite_eq_left rfl, add_zero]
+      · rw [hcons, hS, regionCE_empty, LinearMap.id_comp, nBlocks_cons, ite_eq_left rfl, add_zero]
         exact h
     · obtain ⟨U, ⟨hA, hL⟩, h⟩ := ih (S ∪ A)
       refine ⟨U, ⟨Finset.subset_union_right.trans hA, ?_⟩, ?_⟩
@@ -197,7 +192,7 @@ theorem relIdx_partCE_comp_cpLe {n q k t : ℕ} (α : Type*) [Fintype α] [Decid
         have h1 := Rqc.CPLe.comp_left (isCP_ceComp (fun U => Rqc.isCP_groupTwirl _ _) L :
           Rqc.IsCP (partCE (q := q) t α L)) (regionCE_comp_cpLe (q := q) α hq ht S A)
         rw [LinearMap.comp_smul] at h1
-        rw [hcons, relIdx_nBlocks_cons, ite_eq_right hS, pow_succ', Complex.ofReal_mul, ← smul_smul]
+        rw [hcons, nBlocks_cons, ite_eq_right hS, pow_succ', Complex.ofReal_mul, ← smul_smul]
         exact h1.trans (h.smul hκ)
 
 /-- The twirls of the blocks of a partition compose to at most `κ^(blocks − 1)` times the global Haar twirl. -/
@@ -219,7 +214,7 @@ theorem relIdx_partCE_cpLe {n q k t : ℕ} (α : Type*) [Fintype α] [DecidableE
       · exact hL S hS
     have hn : nBlocks P - 1 = nBlocks (P.erase A) := by
       have h1 : nBlocks P = nBlocks (A :: P.erase A) := hperm.countP_eq _
-      rw [h1, relIdx_nBlocks_cons, ite_eq_right hne, Nat.add_sub_cancel]
+      rw [h1, nBlocks_cons, ite_eq_right hne, Nat.add_sub_cancel]
     rw [partCE_perm t α hP.1 hperm, hn, ← hU]
     exact h
   · obtain ⟨U, ⟨-, hL⟩, h⟩ := relIdx_partCE_comp_cpLe (q := q) α hq ht P ∅

@@ -5,7 +5,8 @@ import Designs.KCopies.Pairs.PairSupport
 /-!
 # The range of a region twirl as a sum over walled-Brauer diagrams
 
-Used for the bound on pairs in `Designs/KCopies/Pairs/NoPair.lean`. On the register `PReg n q p p' × α`, `E_S =
+The main line uses only `latQ_mul_latPair` (`Designs/KCopies/Pairs/IndependentPairs.lean`); the theorems on the range
+are used in `Misc/`. On the register `PReg n q p p' × α`, `E_S =
 regionCE S` is the mixed twirl of the sites `S`, `Q_J = latQ J` the projector onto "no pair on `J`", and `locOp S A`,
 `specOp S Z` are an operator on the copies of `S` and an operator on the spectator of `S`
 (`Designs/KCopies/Averages/Support.lean`). Every operator in the range of `E_S` is a sum, over the permutations `σ` of

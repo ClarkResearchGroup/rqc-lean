@@ -2446,6 +2446,16 @@ These statements changed in place; the names are the same:
 | old name | new name |
 |---|---|
 | `IntervalProj.weakRelSweep` (by smoothing) | `IntervalProj.weakRelSweep_smoothing` |
-| `hasWindowsL_append_right` (`Misc`) | `hasWindowsL_append` (`Designs/Model/Windows`) |
+| `hasWindowsL_append_right` (`Misc/Designs/StrongKDesign/Middle/SweepMiddle`) | `hasWindowsL_append` (`Designs/Model/Windows`) |
+| `hasWindowsL_append` (`Misc/Designs/Architectures/CompleteGraph/Seed`) | `hasWindowsL_append` (`Designs/Model/Windows`; the added list is the last argument) |
+| `mul_nBlocks_le_potPhi` | `nBlocks_le_potPhi` (new potential) |
+| `relIdx_nBlocks_cons` | `nBlocks_cons` (`Designs/Weak/Relative/HigherMoments/Merging/Partitions`) |
 
-Deleted: `pairGapAt_of_pathGapGe`, `pairGapAt_zero`, `iter_log_div_le`, and the lemmas on the ratio of the old potential (`potH*`, `potEta_*`).
+The lemmas on lists of disjoint gates and on the two layers of a path (`hsN_le_of_slices`, `chanList_gateCE_of_mem`,
+`chanList_chanList_of_subset`, `parityIdx`, `parityLayer` and their lemmas, `sliceMap_parityLayer`,
+`hsN_parityLayers_sub_blockTwirl_le`) moved from `Designs/Strong/Relative/MatchingNorm` to
+`Designs/KCopies/Step2GatesToRegion/ParityLayers`, with the same names.
+
+Deleted: `pairGapAt_of_pathGapGe`, `pairGapAt_zero`, `pairGapAt_mono`, `iter_log_div_le`, `iter_mergeP_mem`, `LawScales.one_le_unit`,
+`nBlocks_singlesP`, and the lemmas on the old potential (`potH*`, `potEta_*`, `one_le_potRatio`, `one_add_potH_le_gain`, `potSum_card_eq`,
+`potPsi_{succ, pred, add_le, gain_mono, sum_ge, sum_le}`).

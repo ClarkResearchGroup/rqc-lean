@@ -1,4 +1,3 @@
-import Designs.KCopies.HilbertSchmidt.WindowGap
 import Designs.KCopies.Step2GatesToRegion.BlockAsRegion
 import Designs.KCopies.Step2GatesToRegion.ParityLayers
 import Designs.Weak.Relative.HigherMoments.Merging.SiteTwirls
@@ -8,7 +7,8 @@ import Designs.Weak.Relative.HigherMoments.Merging.SiteTwirls
 
 Let `A` and `B` be disjoint sets of sites, joined by a gate `e` with one end in each. On matrices that are fixed by the
 Haar twirls of `A` and of `B` and killed by the twirl of `A ∪ B`, the twirl of the single gate `e` contracts the
-Hilbert-Schmidt norm by the norm `c` of one brickwork layer on a path of `|A| + |B|` sites.
+Hilbert-Schmidt norm by the factor `c`, if `c` bounds the norm of the product of the two gate layers on a path of
+`|A| + |B|` sites, minus the twirl of the path (`PathGap.BrickworkBound`).
 
 * `pathPair_exists_order`: the sites of `A ∪ B` can be ordered as a path in which `e` is the only edge between `A`
   and `B`.
@@ -32,7 +32,7 @@ open StrongDesign
 `A` or both ends in `B`. -/
 theorem pathPair_exists_order {n : ℕ} {A B : Finset (Fin n)} {e : Edge n} (hAB : Disjoint A B)
     (h₁ : e.1.1 ∈ A) (h₂ : e.1.2 ∈ B) :
-    ∃ (b : ℕ) (s : Fin b ↪ Fin n) (a : Fin (b - 1)), 2 ≤ b ∧ (∀ x, x ∈ A ∪ B ↔ ∃ j, s j = x) ∧
+    ∃ (b : ℕ) (s : Fin b ↪ Fin n) (a : Fin (b - 1)), (∀ x, x ∈ A ∪ B ↔ ∃ j, s j = x) ∧
       blockEdge s a = e ∧ ∀ i, i ≠ a →
         ((blockEdge s i).1.1 ∈ A ∧ (blockEdge s i).1.2 ∈ A) ∨
           ((blockEdge s i).1.1 ∈ B ∧ (blockEdge s i).1.2 ∈ B) := by
@@ -69,7 +69,7 @@ theorem pathPair_exists_order {n : ℕ} {A B : Finset (Fin n)} {e : Edge n} (hAB
   have gB : ∀ (j : ℕ) (hj : j < (P ++ Q).length), LA.length < j → (P ++ Q)[j] ∈ B := fun j hj hja => by
     rw [List.getElem_append_right (by omega)]
     exact (hQB _).1 (List.getElem_mem _)
-  refine ⟨(P ++ Q).length, ⟨(P ++ Q).get, List.nodup_iff_injective_get.1 hn⟩, ⟨LA.length, by omega⟩, by omega,
+  refine ⟨(P ++ Q).length, ⟨(P ++ Q).get, List.nodup_iff_injective_get.1 hn⟩, ⟨LA.length, by omega⟩,
     fun x => ?_, ?_, fun i hi => ?_⟩
   · rw [Finset.mem_union, ← hPA, ← hQB, ← List.mem_append, List.mem_iff_get]
     rfl
@@ -108,7 +108,7 @@ theorem hsN_gateCE_le_of_brickworkBound {n q t : ℕ} (α : Type*) [Fintype α] 
     {V : Matrix (PReg n q t 0 × α) (PReg n q t 0 × α) ℂ} (hA : regionCE t 0 α A V = V)
     (hB : regionCE t 0 α B V = V) (h0 : regionCE t 0 α (A ∪ B) V = 0) :
     hsN (gateCE t 0 α e V) ≤ c ^ 2 * hsN V := by
-  obtain ⟨b, s, a, -, hs, hsa, hin⟩ := pathPair_exists_order hAB h₁ h₂
+  obtain ⟨b, s, a, hs, hsa, hin⟩ := pathPair_exists_order hAB h₁ h₂
   have hb : A.card + B.card = b := by
     have hU : A ∪ B = Finset.univ.map s := Finset.ext fun x => by simp [hs x]
     rw [← Finset.card_union_of_disjoint hAB, hU, Finset.card_map, Finset.card_univ, Fintype.card_fin]

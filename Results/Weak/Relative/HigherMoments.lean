@@ -13,8 +13,10 @@ import Results.Definitions.Laws
 Bob queries only `U`, `k` times, and every outcome has the right probability up to a factor `1 ± ε`
 (`ApproxDesign.IsRelativeDesign`).
 
-All constants `C` depend on the local dimension `q` only. The dependence on `k` is explicit, through
-`relCount k n ε = k L log(1 + n/L) + log(1/ε)` with `L = log(2k)`.
+The constants `C` depend on the local dimension `q` only; in `WeakRelSweep` the statement also lets `C` depend on the
+degree bound `Δ` and the number of layers `χ`. The dependence on `k` is explicit: through
+`relCount k n ε = k L log(1 + n/L) + log(1/ε)` with `L = log(2k)`, or, in the two matched statements, through the factor
+`k log(2k)`.
 
 * `RelKDesign`: every fixed schedule that contains `C relCount k n ε` disjoint windows. A window is a block of
   consecutive gates that connects all sites.

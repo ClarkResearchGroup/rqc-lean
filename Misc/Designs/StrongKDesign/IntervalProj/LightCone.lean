@@ -3,7 +3,7 @@ import Misc.Designs.StrongKDesign.IntervalProj.Matching
 /-!
 # Products of links before and after a sweep
 
-The setting is that of `Definition.lean`: a family `E` of projections for sets of sites. A gate is a set of sites, a
+The setting is that of `Weight.lean`: a family `E` of projections for sets of sites. A gate is a set of sites, a
 circuit is a list of gates, and `opL E l` is the product of the projections in firing order (the head of `l` acts
 first).
 

@@ -55,18 +55,6 @@ theorem alphaAt_rev_get (q : ℕ) (l : List (Edge n)) (y : Fin n) :
     rw [ofFn_comp_rev', List.ofFn_get]
   rw [this]
 
-/-! ## Windows: appending at the end -/
-
-theorem hasWindowsL_append {P : List (Edge n) → Prop} (z : List (Edge n)) :
-    ∀ (R : ℕ) (l : List (Edge n)), HasWindowsL l R P → HasWindowsL (l ++ z) R P := by
-  intro R
-  induction R with
-  | zero => intro l _; exact hasWindowsL_zero _ _
-  | succ R ih =>
-    intro l h
-    obtain ⟨x, B, y, hB, hy, rfl⟩ := hasWindowsL_succ.1 h
-    exact hasWindowsL_succ.2 ⟨x, B, y ++ z, hB, ih y hy, by simp only [List.append_assoc]⟩
-
 /-! ## Layers -/
 
 theorem touches_symm {e f : Edge n} (h : Touches e f) : Touches f e := by
@@ -186,7 +174,7 @@ theorem seedLayers_flatten_reverse {L : ℕ} (π π' : Fin L → Equiv.Perm (Fin
 theorem seedLayers_windows (hn : 2 ≤ n) {L : ℕ} (π π' : Fin L → Equiv.Perm (Fin n)) (R : ℕ) :
     HasWindows (seedLayers π π' R).flatten.get R IsWindow := by
   rw [hasWindows_get_iff, seedLayers_flatten, ← List.append_assoc]
-  exact hasWindowsL_append _ R _ (hasWindowsL_prepend _ (hasWindowsL_replicate (isWindow_pathLayers hn) R))
+  exact hasWindowsL_append (hasWindowsL_prepend _ (hasWindowsL_replicate (isWindow_pathLayers hn) R)) _
 
 /-! ## Existence of good matching layers by averaging -/
 

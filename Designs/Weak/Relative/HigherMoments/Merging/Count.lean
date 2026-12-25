@@ -14,8 +14,8 @@ constant, which depends only on `q`, times `k L log (1 + n / L)` with `L = log (
 * `one_add_log_le`: `1 + log n ≤ 3 L log (1 + n / L)`.
 
 **Proof idea.** Two bounds on the squared norm are available, `relKappa q k ^ (blocks − 1)` and `q ^ (2 n k)`. Let
-`n ≥ L`. Then `κ` is a constant times `exp (k L)`, up to constants in the exponent, and `N₁` is of the order `n / L`,
-because `κ ^ (2 N₁) ≥ q ^ (2 n k)` is enough. For `n < L` the choice `κ = q ^ (2 n k)`, `N₁ = 1` suffices, and
+`n ≥ L`. Then `κ = exp (c k L − 1)`, where `c` depends on `q` only, and `N₁` is of the order `n / L`, because
+`κ ^ (2 N₁) ≥ q ^ (2 n k)` is enough. For `n < L` the choice `κ = q ^ (2 n k)`, `N₁ = 1` suffices, and
 `log κ` is of the order `n k`.
 -/
 
@@ -33,13 +33,13 @@ on `n` sites. -/
 structure StartConst (q k n : ℕ) (κ : ℝ) (N₁ : ℕ) : Prop where
   one_le : 1 ≤ κ
   step : relKappa q k ≤ κ ∨ (q : ℝ) ^ (2 * n * k) ≤ κ
-  total : relKappa q k ≤ κ ∧ n ≤ 2 * N₁ ∨ (q : ℝ) ^ (2 * n * k) ≤ κ ^ (2 * N₁)
+  total : n ≤ 2 * N₁ ∨ (q : ℝ) ^ (2 * n * k) ≤ κ ^ (2 * N₁)
 
 /-- The index `κ = relKappa q k` with `N₁ = n`. -/
 theorem startConst_relKappa {q : ℕ} (hq : 1 ≤ q) (k n : ℕ) : StartConst q k n (relKappa q k) n where
   one_le := one_le_relKappa hq
   step := Or.inl le_rfl
-  total := Or.inl ⟨le_rfl, by omega⟩
+  total := Or.inl (by omega)
 
 section Bounds
 
@@ -65,7 +65,7 @@ theorem StartConst.hsN_partCE_le_total (h : StartConst q k n κ N₁) (hq : 2 �
     {P : List (Finset (Fin n))} (hP : ValidP P) {Z : Matrix (PReg n q t 0 × α) (PReg n q t 0 × α) ℂ}
     (hZ : Z.PosSemidef) : hsN (partCE t α P Z) ≤ κ ^ (2 * N₁) * hsN (haarCE t 0 α Z) := by
   have h0 := hsN_nonneg (haarCE t 0 α Z)
-  rcases h.total with ⟨-, hn⟩ | hκ
+  rcases h.total with hn | hκ
   · refine (h.hsN_partCE_le α hq ht hP hZ).trans (mul_le_mul_of_nonneg_right (pow_le_pow_right₀ h.one_le ?_) h0)
     have := hP.nBlocks_le
     omega
