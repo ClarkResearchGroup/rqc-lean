@@ -1,4 +1,5 @@
 import Designs.Strong.Additive.SecondMoments.Matchings.Sharp.OppositeDirection
+import Designs.Strong.Additive.SecondMoments.Matchings.Sharp.SameDirection
 import Designs.Operational.TwoQuery
 import Designs.Operational.Strong
 
@@ -59,7 +60,7 @@ theorem twoDesignPerfectMatchings : TwoDesignPerfectMatchings := by
   refine (ApproxDesign.isStrongDesign_scheduleLaw_iff (matchingSchedule n T) 2 ε).2 ?_
   refine sErrLe_randLaw_two_iff.2 fun Q₁ Q₂ α _ _ x => ?_
   by_cases hQ : Q₁.forward = Q₂.forward
-  · exact (matchingSameDirection_todo n q T hq hn hn10 hT1 Q₁ Q₂ hQ α x).trans hbound
+  · exact (matchingSameDirection n q T hq hn hn10 hT1 Q₁ Q₂ hQ α x).trans hbound
   · exact (matchingOppositeDirection n q T hq hn hn10 hT1 Q₁ Q₂ hQ α x).trans hbound
 
 end StrongDesign

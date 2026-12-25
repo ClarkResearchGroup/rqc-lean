@@ -34,10 +34,6 @@ def MatchingOppositeDirection : Prop :=
       ∀ (α : Type) [Fintype α] [DecidableEq α] (x : Experiment n q α),
         (matchingSchedule n T).advantage Q₁ Q₂ x ≤ 2 * ((n : ℝ) - 1) ^ 2 * matchingRate q ^ T
 
-/-- Placeholder until `matchingSameDirection` (`SameDirection.lean`) is there; to be removed then. -/
-theorem matchingSameDirection_todo : MatchingSameDirection := by
-  sorry
-
 end StrongDesign
 
 end
