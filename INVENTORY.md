@@ -54,6 +54,8 @@ Code hygiene
 total variation distance, equal to half the trace norm: an experimenter distinguishes the circuit from Haar with probability at most `1/2 + ε/2`.
 The strong-design paper (arXiv:2509.26310) is reported to use the full trace norm, so its `ε` is twice ours (to be checked against the paper). The
 choice affects every explicit constant with `log(1/ε)` or `ε²`, the comparison with the literature, and the public repository, which shares the
-definitions (`ApproxDesign/Statement.lean`). The owner leans towards the full trace norm (success
-probability at most `1/2 + ε/4`), considered more standard; to be changed later, not now. With it, relative error `ε` implies additive error
-`ε` with the same `ε` (`RelativeSuccess`, `ApproxDesign/EquivalenceStatement.lean`). Until it is changed, say which convention is meant wherever a bound from the literature is quoted.
+definitions (`ApproxDesign/Statement.lean`). Current leaning of the owner (25 Dec 2026, not
+final, to be settled later): keep `1/2 + ε/2`, and perhaps redefine relative error in the same way. One reading of that: today relative error `ε`
+(factor `1 ± ε`) gives success probability at most `1/2 + ε/4` (`RelativeSuccess`, `ApproxDesign/EquivalenceStatement.lean`); with the factor
+`1 ± 2ε` it would give `1/2 + ε/2`, so that relative error `ε` implies additive error `ε`. The alternative is the full trace norm, `1/2 + ε/4`,
+with relative error as it is. Until it is settled, say which convention is meant wherever a bound from the literature is quoted.
