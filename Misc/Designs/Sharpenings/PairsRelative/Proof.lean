@@ -62,7 +62,8 @@ theorem momentLe_of_kernel (hn : 1 ≤ n) (hq : 2 ≤ q) (X : RandomSchedule n) 
       X.mean (fun S => twirlConst q ^ (untouched S).card * schedKernel q (gateList S) σ τ) ≤ b * sectorWeight q τ) :
     X.MomentLe q b := by
   have hq' : (1 : ℝ) < q := by exact_mod_cast hq
-  have h1 := isCPMap_sum univ fun ω _ => (isCPMap_twirl_sub hq (X.sched ω)).smul (X.prob_nonneg ω)
+  have h1 := isCPMap_sum univ fun ω _ =>
+    IsCPMap.smul (isCPMap_twirl_sub hq (X.sched ω)) (X.prob_nonneg ω)
   have h2 : IsCPMap (mpMap fun σ τ => b * sectorKernel (q : ℝ) σ τ -
       X.mean fun S => twirlConst q ^ (untouched S).card * schedKernel q (gateList S) σ τ : OpMap n q) := by
     refine isCPMap_mpMap hq fun σ τ => sub_nonneg.2 ?_
@@ -71,7 +72,7 @@ theorem momentLe_of_kernel (hn : 1 ≤ n) (hq : 2 ≤ q) (X : RandomSchedule n) 
     · exact h σ τ hst
     · simp only [BlockEquilibration.sched_parity hq' _ hst, mul_zero, RandomSchedule.mean_const, le_refl]
   rw [momentLe_iff hn hq]
-  convert h1.add h2 using 1
+  convert IsCPMap.add h1 h2 using 1
   simp only [allTwirl_comp_schedMoment hq, smul_sub, sum_sub_distrib, mpMap_smul, mpMap_sum, RandomSchedule.channel,
     ← mpMap_sub, haarMap, RandomSchedule.mean]
   abel
