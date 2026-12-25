@@ -1,6 +1,7 @@
-import StrongKDesign.Matching.Law
 import Architectures.Matchings.Complete.RandomMatchings
+import StrongDesign.ProofStrong
 import StrongKDesign.Bridge2
+import StrongKDesign.Matching.Law
 
 /-!
 # The two-copy seed for independent random matchings
@@ -9,11 +10,13 @@ The averaged law `matchLaw n q T` of `T` independent uniform matching layers on 
 2-error and `(1,1)` error at most `z` once `T ≥ C_q log (2n/z)`. Since `matchLaw` is its own inverse law
 (`StrongKDesign.matchLawSelfInverse`), this holds in both orders.
 
-* **Mixed query types** are bounded schedule by schedule by the voter (`advantage_le_sum_alphaAt`, which also covers
-  a site that is never touched), and the voter is averaged by `StrongDesign.randomMatchingsAll`.
-* **Same query types** need connected windows (`sameTypeWindows`). Eight independent matching layers are connected
-  with probability at least `6/7` (`matchAvg_noWindow_eight`), by a union bound over the cuts: a set `A` of at most
-  `n/2` sites is not crossed by one layer with probability at most `C(n, |A|)^{-1/2}`.
+* **One forward and one backward query**: the influence criterion for each schedule
+  (`FixedSchedule.advantage_mixed_le_inactive`), with the expected number of inactive sites averaged over the layers by
+  `StrongDesign.randomMatchings_inactive`.
+* **Two queries in the same direction**: the connectivity criterion for connected windows
+  (`FixedSchedule.advantage_same_le_of_windows`). Eight independent matching layers are connected with probability at
+  least `6/7` (`matchAvg_noWindow_eight`), by a union bound over the cuts: a set `A` of at most `n/2` sites is not
+  crossed by one layer with probability at most `C(n, |A|)^{-1/2}`.
 
 ## Main results
 
@@ -531,64 +534,44 @@ theorem matchAvg_fail_le_of_le (hn : 2 ≤ n) {J R T : ℕ} (hT : 8 * J ≤ T) :
 
 /-! ## The voter -/
 
-/-- The voter bound `∑_y α_y` of a gate list. -/
-def alphaSum (q : ℕ) (l : List (Edge n)) : ℝ := ∑ y, alphaAt q l.get y
+/-- The bound of the influence criterion for a gate list: `5/3` times the expected number of inactive sites, summed over
+the start sites. -/
+def inactiveSum (q : ℕ) (l : List (Edge n)) : ℝ := 5 / 3 * ∑ y, Coins.ex q l {y} inactive
 
-theorem alphaSum_nonneg (q : ℕ) (l : List (Edge n)) : 0 ≤ alphaSum q l :=
-  sum_nonneg fun y _ => alphaAt_nonneg _ y
+theorem inactiveSum_nonneg (q : ℕ) (l : List (Edge n)) : 0 ≤ inactiveSum q l :=
+  mul_nonneg (by norm_num) (sum_nonneg fun y _ => Coins.ex_nonneg q l {y} inactive_nonneg)
 
-theorem sum_alphaAt_rev (q : ℕ) (l : List (Edge n)) :
-    ∑ y, alphaAt q (StrongDesign.rev l.get) y = alphaSum q l.reverse := by
-  have h : List.ofFn (StrongDesign.rev l.get) = List.ofFn l.reverse.get := by
-    rw [List.ofFn_get]
-    show List.ofFn (fun i => l.get i.rev) = _
-    rw [← reverse_ofFn, List.ofFn_get]
-  have hk : ∀ {a b : ℕ} (S : Fin a → Edge n) (S' : Fin b → Edge n), List.ofFn S = List.ofFn S' →
-      voterKernel q S = voterKernel q S' := by
-    intro a b S S' h
-    have e : ∀ {a : ℕ} (S : Fin a → Edge n), voterKernel q S = ((List.ofFn S).map (voterGate q)).prod :=
-      fun S => by
-        unfold voterKernel
-        rw [List.map_ofFn]
-        rfl
-    rw [e, e, h]
-  unfold alphaSum alphaAt
-  rw [hk _ _ h]
-
-theorem matchAvg_alphaSum_le (q T : ℕ) (hq : 2 ≤ q) (hn : 2 ≤ n) :
-    matchAvg n T (alphaSum q) ≤ (n : ℝ) ^ 3 * (1 - cU q 1 / (4 * (1 + m0U q 1))) ^ T := by
-  have h : ∀ y : Fin n, matchAvg n T (fun l => alphaAt q l.get y) ≤
+theorem matchAvg_inactiveSum_le (q T : ℕ) (hq : 2 ≤ q) (hn : 2 ≤ n) :
+    matchAvg n T (inactiveSum q) ≤ (n : ℝ) ^ 3 * (1 - cU q 1 / (4 * (1 + m0U q 1))) ^ T := by
+  have h : ∀ y : Fin n, 5 / 3 * matchAvg n T (fun l => Coins.ex q l {y} inactive) ≤
       (n : ℝ) ^ 2 * (1 - cU q 1 / (4 * (1 + m0U q 1))) ^ T := by
     intro y
-    refine le_trans (le_of_eq ?_) (randomMatchingsAll n q T {y} hq hn)
+    refine le_trans (le_of_eq ?_) (randomMatchings_inactive n q T {y} hq hn)
     unfold matchAvg
     rw [← mul_sum, div_eq_inv_mul]
-    congr 1
-    · simp [Fintype.card_perm]
-    · refine sum_congr rfl fun σ _ => ?_
-      beta_reduce
-      rw [Coins.alphaAt_eq_alphaFrom]
-      rfl
-  unfold alphaSum
-  rw [matchAvg_sum]
+    congr 2
+    simp [Fintype.card_perm]
+  unfold inactiveSum
+  rw [matchAvg_const_mul, matchAvg_sum, mul_sum]
   refine (sum_le_sum fun y _ => h y).trans (le_of_eq ?_)
   rw [sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul]
   ring
 
 /-! ## The error of one schedule -/
 
-/-- A schedule's error: the two voter bounds, and `ε` or `1` according to whether it has `R` windows. -/
+/-- A schedule's error, by the two criteria: `inactiveSum` for a mixed pair, and `ε` or `1` for two queries in the same
+direction, according to whether the schedule has `R` windows. -/
 theorem measErrLe_matching [NeZero q] (hq : 2 ≤ q) (hn : 2 ≤ n) (l : List (Edge n)) {R : ℕ} {ε : ℝ}
     (h0 : 0 < ε) (h1 : ε ≤ 1) (hR : sameTypeCount n q ε ≤ R) :
-    MeasErrLe (q := q) l.get (alphaSum q l + alphaSum q l.reverse + (ε + failInd R l)) := by
+    MeasErrLe (q := q) l.get (inactiveSum q l + (ε + failInd R l)) := by
   classical
-  have ha := alphaSum_nonneg q l
-  have hb := alphaSum_nonneg q l.reverse
+  have ha := inactiveSum_nonneg q l
   have hf : 0 ≤ failInd R l := by unfold failInd; split_ifs <;> norm_num
   refine measErrLe_of_advantage fun Q₁ Q₂ α _ _ x => ?_
   by_cases hQ : Q₁.forward = Q₂.forward
   · by_cases hW : HasW l R
-    · have := sameTypeWindows n q _ R l.get ε hn hq h0 h1 hW hR Q₁ Q₂ hQ α x
+    · have := (FixedSchedule.advantage_same_le_of_windows hq hn l.get hW Q₁ Q₂ hQ x).trans
+        (same_windows_tail hq hn h0 h1 hR)
       linarith
     · have hf1 : failInd R l = 1 := by simp [failInd, hW]
       have h2 := integral_accept_circuit_mem Q₁ Q₂ x l.get
@@ -598,14 +581,9 @@ theorem measErrLe_matching [NeZero q] (hq : 2 ≤ q) (hn : 2 ≤ n) (l : List (E
         rw [abs_le]
         constructor <;> linarith [h2.1, h2.2, h3.1, h3.2]
       linarith
-  · have h := advantage_le_sum_alphaAt hq hn l.get Q₁ Q₂ hQ α x
-    have hs : ∑ y, alphaAt q (schedFor Q₂ l.get) y ≤ alphaSum q l + alphaSum q l.reverse := by
-      have e := sum_alphaAt_rev q l
-      cases Q₂
-      · exact (le_of_eq e).trans (le_add_of_nonneg_left ha)
-      · exact le_add_of_nonneg_right hb
-      · exact le_add_of_nonneg_right hb
-      · exact (le_of_eq e).trans (le_add_of_nonneg_left ha)
+  · have h := FixedSchedule.advantage_mixed_le_inactive hq hn l.get Q₁ Q₂ hQ x
+    rw [List.ofFn_get] at h
+    change _ ≤ inactiveSum q l at h
     linarith
 
 /-! ## The seed -/
@@ -739,14 +717,12 @@ theorem matchingSeed : MatchingSeed := by
     have := hn0.ne'
     field_simp
   -- assembly
-  set δ : List (Edge n) → ℝ := fun l => alphaSum q l + alphaSum q l.reverse + (z / 2 + failInd R l) with hδ
+  set δ : List (Edge n) → ℝ := fun l => inactiveSum q l + (z / 2 + failInd R l) with hδ
   have hδz : matchAvg n T δ ≤ z := by
-    have h1 := matchAvg_alphaSum_le (n := n) q T hq hn
+    have h1 := matchAvg_inactiveSum_le (n := n) q T hq hn
     rw [← hρ] at h1
-    have h2 : matchAvg n T (fun l => alphaSum q l.reverse) = matchAvg n T (alphaSum q) :=
-      matchAvg_reverse (alphaSum q)
     rw [hδ]
-    simp only [matchAvg_add, matchAvg_const, h2]
+    simp only [matchAvg_add, matchAvg_const]
     linarith
   have hmeas : ∀ σ : Fin T → Equiv.Perm (Fin n),
       MeasErrLe (q := q) (matchSched σ).get (δ (matchSched σ)) := fun σ =>
