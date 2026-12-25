@@ -74,6 +74,7 @@ import Designs.KCopies.Averages.TotalVariation
 import Designs.KCopies.Averages.TwoSites
 import Designs.KCopies.HilbertSchmidt.BlockSweeps
 import Designs.KCopies.HilbertSchmidt.Sweep
+import Designs.KCopies.HilbertSchmidt.TraceMoments
 import Designs.KCopies.HilbertSchmidt.WindowGap
 import Designs.KCopies.Pairs.Diagrams
 import Designs.KCopies.Pairs.GlobalPairsCentral
@@ -146,7 +147,6 @@ import Designs.KCopies.TwoHalves.Hybrid
 import Designs.KCopies.TwoHalves.Layout
 import Designs.KCopies.TwoHalves.Proof
 import Designs.LowerBounds
-import Designs.LowerBounds.AdditiveInK.Haar
 import Designs.LowerBounds.AdditiveInK.Proof
 import Designs.LowerBounds.AdditiveInK.Statement
 import Designs.LowerBounds.GateCount.Proof

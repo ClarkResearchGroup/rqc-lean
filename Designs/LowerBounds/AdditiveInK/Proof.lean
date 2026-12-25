@@ -1,5 +1,5 @@
 import Designs.Graphs.EdgeWeight
-import Designs.LowerBounds.AdditiveInK.Haar
+import Designs.KCopies.HilbertSchmidt.TraceMoments
 import Designs.LowerBounds.AdditiveInK.Statement
 import Designs.Model.Compose
 import Designs.Model.RandomSchedule

@@ -1,4 +1,3 @@
-import Designs.LowerBounds.AdditiveInK.Haar
 import Designs.LowerBounds.AdditiveInK.Proof
 import Designs.LowerBounds.AdditiveInK.Statement
 import Designs.LowerBounds.GateCount.Proof

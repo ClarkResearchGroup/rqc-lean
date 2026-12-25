@@ -2132,7 +2132,7 @@ To find the old module name of an old path, drop `Designs/K2/`, `Designs/Lift/` 
 | `Designs/Lift/StrongKDesign/Witness/Leaf` | `Designs/Strong/Additive/HigherMoments/Criteria/WitnessBlocks` |
 | `Designs/Lift/StrongKDesign/Witness/PairWeight` | `Designs/Strong/Additive/HigherMoments/Criteria/WitnessWeight` |
 | `Designs/Lift/StrongKDesign/Witness/Support` | `Designs/KCopies/Averages/Support` |
-| `Designs/LowerBounds/Order/Haar` | `Designs/LowerBounds/AdditiveInK/Haar` |
+| `Designs/LowerBounds/Order/Haar` | `Designs/KCopies/HilbertSchmidt/TraceMoments` |
 | `Designs/LowerBounds/Order/Proof` | `Designs/LowerBounds/AdditiveInK/Proof` |
 | `Designs/LowerBounds/Order/Statement` | `Designs/LowerBounds/AdditiveInK/Statement` |
 | `Designs/LowerBounds/RelativeOrder/Haar` | `Designs/LowerBounds/RelativeInK/Haar` |
