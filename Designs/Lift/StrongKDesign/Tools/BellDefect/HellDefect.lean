@@ -1,4 +1,5 @@
 import StrongKDesign.Tools.BellDefect.CrossTransfer
+import RqcLean.Matrix.Factorization
 
 /-!
 # The Hellinger defect `g_A` and two generic Hellinger inequalities

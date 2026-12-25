@@ -1,4 +1,4 @@
-import RqcLean.Channel.LinkAvg
+import Misc.AdaptiveTests.LinkAvg
 import RqcLean.Channel.Index
 import Misc.Designs.StrongKDesign.Sandwich.PositiveLink
 import Misc.Designs.StrongKDesign.Sandwich.ParallelTest
@@ -8,7 +8,7 @@ import Misc.Designs.StrongKDesign.Sandwich.Link
 # Averaging the outer segment (Eisert notes, §3.3, eqs. (3.21)–(3.24))
 
 Eisert notes (`Notes/strong_designs_lattice_rewrite.pdf`), §3.3, on the physical wires `Fin r → Reg × Reg`
-(`(output, input)` per query, `RqcLean/Channel/Strategy.lean`).
+(`(output, input)` per query, `Misc/AdaptiveTests/Strategy.lean`).
 
 ## The outer factor on the physical wires
 

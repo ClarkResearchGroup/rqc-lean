@@ -1,4 +1,4 @@
-import RqcLean.Channel.StrategyDuality
+import Misc.AdaptiveTests.StrategyDuality
 import Misc.Designs.StrongKDesign.Sandwich.Assembly
 import Misc.Designs.StrongKDesign.Sandwich.Represent
 import Misc.Designs.StrongKDesign.Sandwich.OuterAvg

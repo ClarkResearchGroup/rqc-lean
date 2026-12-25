@@ -1,6 +1,5 @@
-import Mathlib.Analysis.Matrix.HermitianFunctionalCalculus
-import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Commute
-import RqcLean.Channel.TesterPerturb
+import RqcLean.Matrix.Factorization
+import Misc.AdaptiveTests.TesterPerturb
 
 /-!
 # An effect dominated by an invariant operator, as an effect on a state
@@ -28,20 +27,7 @@ namespace Rqc
 
 variable {m : Type*} [Fintype m] [DecidableEq m]
 
-/-- `cfc Real.sqrt H` is a Hermitian square root of `H ⪰ 0`, and it commutes with every matrix commuting with `H`. -/
-theorem exists_hermitian_sqrt {H : Matrix m m ℂ} (hH : H.PosSemidef) :
-    ∃ G : Matrix m m ℂ, Gᴴ = G ∧ G * G = H ∧ ∀ Y : Matrix m m ℂ, Commute H Y → Commute G Y := by
-  have hHsa : IsSelfAdjoint H := hH.isHermitian
-  refine ⟨cfc Real.sqrt H, (cfc_predicate Real.sqrt H : IsSelfAdjoint (cfc Real.sqrt H)).star_eq, ?_,
-    fun Y hY => hY.cfc_real Real.sqrt⟩
-  calc cfc Real.sqrt H * cfc Real.sqrt H = cfc (fun x => Real.sqrt x * Real.sqrt x) H :=
-        (cfc_mul Real.sqrt Real.sqrt H).symm
-    _ = cfc (id : ℝ → ℝ) H := by
-        refine cfc_congr fun x hx => ?_
-        rw [hH.isHermitian.spectrum_real_eq_range_eigenvalues] at hx
-        obtain ⟨i, rfl⟩ := hx
-        exact Real.mul_self_sqrt (hH.eigenvalues_nonneg i)
-    _ = H := cfc_id ℝ H hHsa
+
 
 /-- **Factorization of a dominated effect.** For `H ⪰ 0` and `0 ⪯ T ⪯ H` there are `G = Gᴴ` with `G G = H` and an
 effect `0 ⪯ F ⪯ 1` with `G F G = T`; `G` commutes with every matrix commuting with `H`. -/

@@ -1,5 +1,5 @@
-import RqcLean.Channel.Link
-import RqcLean.Channel.PositiveLink
+import Misc.AdaptiveTests.Link
+import Misc.AdaptiveTests.PositiveLink
 
 /-!
 # Co-strategies are invariant under local unitaries on the wires
@@ -9,7 +9,7 @@ separate input- and output-wire unitaries preserves the co-strategy equations (3
 survives, the last input unitary disappears under the partial trace over the last input, and the argument repeats
 on the preceding round.
 
-`localOp A B = ⊗_j (A_j ⊗ B_j)` acts on the wires `Wires β α r` (`RqcLean/Channel/Strategy.lean`) by `A_j` on the
+`localOp A B = ⊗_j (A_j ⊗ B_j)` acts on the wires `Wires β α r` (`Misc/AdaptiveTests/Strategy.lean`) by `A_j` on the
 output and `B_j` on the input of round `j`.
 
 ## Main results
@@ -61,7 +61,7 @@ theorem kronPi_one {κ ι : Type*} [Fintype κ] [DecidableEq κ] [DecidableEq ι
   · have h' : ¬∀ j, x j = y j := fun h' => h (funext h')
     simp [h, h']
 
-/-- Undoing the wire swap of `RqcLean/Channel/Link.lean` on a product of slot operators: in the swapped slots the
+/-- Undoing the wire swap of `Misc/AdaptiveTests/Link.lean` on a product of slot operators: in the swapped slots the
 output and input factors trade places. -/
 theorem reindex_wireSwap_symm_kronPi_kronecker {κ ι : Type*} [Fintype κ] (s : κ → Bool)
     (D C : κ → Matrix ι ι ℂ) :

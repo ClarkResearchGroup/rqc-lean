@@ -3,6 +3,7 @@ import Mathlib.MeasureTheory.Function.LocallyIntegrable
 import Mathlib.Analysis.Complex.Basic
 import Mathlib.Topology.Instances.Matrix
 import Mathlib.LinearAlgebra.Matrix.Trace
+import Mathlib.LinearAlgebra.Matrix.Kronecker
 import RqcLean.Haar.Basic
 import RqcLean.Probability.Integrable
 
@@ -11,7 +12,7 @@ import RqcLean.Probability.Integrable
 
 `mint μ F = (∫ F x i j ∂μ)ᵢⱼ` for a continuous `F : Ω → Matrix ι ι ℂ` on a compact probability space `Ω`, for any finite
 index type `ι` (no norm on `Matrix` is needed; `ι = Fin d` for the operators on `ℂ^d`, `ι × ι` for those on
-`ℂ^d ⊗ ℂ^d`).  Constants: `mint_const`. Linearity lemmas: `mint_mul_left/right`, `mint_sub`, `trace_mint`.  `integrable_of_cont(_re)` are the
+`ℂ^d ⊗ ℂ^d`).  Constants: `mint_const`. Linearity lemmas: `mint_mul_left/right`, `mint_sub`, `trace_mint`, `mint_kronecker_one`.  `integrable_of_cont(_re)` are the
 two `Rqc.integrable_of_continuous` specialisations with implicit measure used by them.
 
 The same two facts for an explicit entrywise integral `Matrix.of fun p q => ∫ x, G x p q ∂μ` of a continuous
@@ -28,6 +29,7 @@ entries), and its forms for the Haar measure `haarU` of `U(d)` (`integral_conj_i
 -/
 
 open MeasureTheory Matrix
+open scoped Kronecker
 
 noncomputable section
 
@@ -94,6 +96,14 @@ theorem mint_sub {F F' : Ω → Matrix ι ι ℂ} (hF : Continuous F) (hF' : Con
 theorem trace_mint {F : Ω → Matrix ι ι ℂ} (hF : Continuous F) :
     (mint μ F).trace = ∫ x, (F x).trace ∂μ :=
   trace_integral_entrywise hF
+
+omit [TopologicalSpace Ω] [CompactSpace Ω] [OpensMeasurableSpace Ω] [IsProbabilityMeasure μ] [Fintype ι] in
+/-- `(∫ F) ⊗ 1 = ∫ (F ⊗ 1)`. -/
+theorem mint_kronecker_one {κ : Type*} [DecidableEq κ] {F : Ω → Matrix ι ι ℂ} :
+    mint μ F ⊗ₖ (1 : Matrix κ κ ℂ) = mint μ fun x => F x ⊗ₖ (1 : Matrix κ κ ℂ) := by
+  ext ⟨i, k⟩ ⟨j, l⟩
+  simp only [mint, kroneckerMap_apply, Matrix.of_apply]
+  exact (integral_mul_const _ _).symm
 
 end mint
 

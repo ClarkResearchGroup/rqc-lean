@@ -1,6 +1,6 @@
 import StrongKDesign.RandomEdge.Matched.Convert
 import Misc.Designs.StrongKDesign.RandomEdge.Exp.SandwichW
-import RqcLean.Channel.CoStrategyConj
+import Misc.AdaptiveTests.CoStrategyConj
 
 /-!
 # Strong and parallel errors of random gates drawn from `w`: superseded part

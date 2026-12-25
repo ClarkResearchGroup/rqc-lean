@@ -1,4 +1,4 @@
-import RqcLean.Channel.PositiveLink
+import Misc.AdaptiveTests.PositiveLink
 import RqcLean.Haar.MatrixIntegral
 
 /-!
@@ -8,7 +8,7 @@ Two facts used by the averaging step of the Eisert notes (`Notes/strong_designs_
 eqs. (3.21)–(3.23)).
 
 * **The link of a unitary channel is a conjugation.** For `X = |V⟩⟩⟨⟨V|`, the map `Γ_X` is `Y ↦ V Y V†`, so its
-  trace adjoint is `Z ↦ V† Z V` and the link `(Γ_X† ⊗ id)(Ξ)` of `RqcLean/Channel/PositiveLink.lean` is
+  trace adjoint is `Z ↦ V† Z V` and the link `(Γ_X† ⊗ id)(Ξ)` of `Misc/AdaptiveTests/PositiveLink.lean` is
   `(V ⊗ 1 ⊗ 1)† Ξ (V ⊗ 1 ⊗ 1)` (`linkMapL_vecProj`).
 * **Linear maps commute with entrywise integrals.** For a `ℂ`-linear map `Φ` between matrix spaces and a continuous
   `F` on a compact probability space, `Φ (∫ F) = ∫ Φ ∘ F` (`linearMap_mint`, with `mint` of
@@ -20,7 +20,6 @@ eqs. (3.21)–(3.23)).
 * `linkMapL_vecProj`: `linkMapL |V⟩⟩⟨⟨V| Ξ = ((V ⊗ 1) ⊗ 1)ᴴ Ξ ((V ⊗ 1) ⊗ 1)`;
 * `linearMap_eq_sum_single`: `Φ X = ∑ᵢⱼ Xᵢⱼ Φ(Eᵢⱼ)`;
 * `linearMap_mint`: `Φ (mint μ F) = mint μ (Φ ∘ F)`;
-* `mint_kronecker_one`: `mint μ F ⊗ 1 = mint μ (F ⊗ 1)`;
 * `mint_mul_right_eq_self`: `mint μ (fun U => F (U V)) = mint μ F` for a right-invariant `μ`.
 -/
 
@@ -99,15 +98,6 @@ theorem linearMap_mint (Φ : Matrix ι ι ℂ →ₗ[ℂ] Matrix κ κ ℂ) {F :
   refine Finset.sum_congr rfl fun j _ => ?_
   rw [integral_mul_const]
   rfl
-
-omit [Fintype ι] [DecidableEq ι] [Fintype κ] [TopologicalSpace Ω] [CompactSpace Ω] [OpensMeasurableSpace Ω]
-  [IsProbabilityMeasure μ] in
-/-- `(∫ F) ⊗ 1 = ∫ (F ⊗ 1)`. -/
-theorem mint_kronecker_one [DecidableEq κ] {F : Ω → Matrix ι ι ℂ} :
-    mint μ F ⊗ₖ (1 : Matrix κ κ ℂ) = mint μ fun x => F x ⊗ₖ (1 : Matrix κ κ ℂ) := by
-  ext ⟨i, k⟩ ⟨j, l⟩
-  simp only [mint, kroneckerMap_apply, Matrix.of_apply]
-  exact (integral_mul_const _ _).symm
 
 omit [Fintype ι] [DecidableEq ι] [Fintype κ] in
 /-- **Right invariance.** For a right-invariant probability measure, `∫ F(U V) dU = ∫ F(U) dU`. -/

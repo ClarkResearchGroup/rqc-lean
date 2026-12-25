@@ -1,4 +1,4 @@
-import RqcLean.Channel.Link
+import Misc.AdaptiveTests.Link
 import StrongKDesign.Defs
 
 /-!
@@ -6,7 +6,7 @@ import StrongKDesign.Defs
 
 Eisert notes §3.1–3.2, eqs. (3.2) and (3.14). For a word `w` of `r` letters (`U, Uᵀ, U†, Ū`), the link (Choi)
 operator `J_w(U) = ⊗_j |U^{w_j}⟩⟩⟨⟨U^{w_j}|` lives on the physical wires `Fin r → ι × ι`, one pair
-`(output O_j, input I_j)` per query (`wordLink`, conventions of `RqcLean/Channel/Link.lean`).
+`(output O_j, input I_j)` per query (`wordLink`, conventions of `Misc/AdaptiveTests/Link.lean`).
 
 Each letter is a base matrix (`U` for the forward letters `U, Uᵀ`, `Ū` for `U†, Ū`: `Query.base`), transposed for
 the letters `Uᵀ` and `U† = Ūᵀ` (`Query.swaps`). The canonical wire ordering `canonWires w` swaps output and input in

@@ -1,4 +1,4 @@
-import RqcLean.Channel.TesterPerturb
+import Misc.AdaptiveTests.TesterPerturb
 import Misc.Designs.StrongKDesign.Sandwich.OuterAvg
 import Misc.Designs.StrongKDesign.Sandwich.Realize
 import Misc.Designs.StrongKDesign.Sandwich.ParallelTest

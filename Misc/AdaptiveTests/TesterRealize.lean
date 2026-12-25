@@ -1,5 +1,6 @@
-import RqcLean.Channel.EffectFactor
-import RqcLean.Channel.Link
+import Misc.AdaptiveTests.EffectFactor
+import Misc.AdaptiveTests.Link
+import RqcLean.Matrix.Factorization
 
 /-!
 # Every tester is the acceptance operator of an adaptive experiment
@@ -12,7 +13,7 @@ a finite memory, namely an input state `ρ`, trace-preserving Kraus channels `K 
 query `j`, and an effect `0 ⪯ F ⪯ 1` after the last query, such that for every family of matrices `V j` applied to
 the system in the queries
 
-  `Tr(F · Φ_V(ρ)) = Tr(T · J(V))`,   `J(V) = linkOp V = ⊗ⱼ |Vⱼ⟩⟩⟨⟨Vⱼ|` (`RqcLean/Channel/Link.lean`).
+  `Tr(F · Φ_V(ρ)) = Tr(T · J(V))`,   `J(V) = linkOp V = ⊗ⱼ |Vⱼ⟩⟩⟨⟨Vⱼ|` (`Misc/AdaptiveTests/Link.lean`).
 
 The identity holds for all matrices `V j`, not only unitaries. The memory is `RealMem ι (r + 1)`
 `= Σ k : Fin (r + 1), Wires ι ι k × ι`, a type in the universe of `ι`.
@@ -23,14 +24,13 @@ Write the co-strategy as `N_{k+1} = 1_{O} ⊗ Ξ_{k+1}`, `Tr_{I} Ξ_{k+1} = N_k`
 on `k` there are `B_k` with `B_kᴴ B_k = N_k` and channels such that after `k` queries the state is the pure state
 `E_k B_k |t_k⟩⟩`, `t_k = tvec V` (`E_k` the embedding of `Wires ι ι k` into `ι × RealMem`). The reshaped matrix
 `A = R` (`reshapeRight`) satisfies `Aᴴ A = Tr_I(Rᴴ R) = N_k = B_kᴴ B_k`, so `A = W B_k` with a contraction `W`
-(`exists_contraction_mul_eq`, a Moore–Penrose construction). The next channel has the Kraus operators
+(`exists_contraction_mul_eq` in `RqcLean/Matrix/Factorization.lean`, a Moore–Penrose construction). The next channel has the Kraus operators
 `C = E_in W E_kᴴ` and `D` with `Dᴴ D = 1 − Cᴴ C`; `D` annihilates the reachable states (`D E_k B_k = 0`), and the
 query maps `E_in A |t_k⟩⟩` to `E_{k+1} B_{k+1} |t_{k+1}⟩⟩` with `B_{k+1} = 1_O ⊗ R` (`idLastOut R`). Finally
 `T ⪯ N_r = B_rᴴ B_r` gives `T = B_rᴴ F₀ B_r` with an effect `F₀` (`exists_effect_factor`), and `F = E_r F₀ E_rᴴ`.
 
 ## Main results
 
-* `exists_contraction_mul_eq`: `Aᴴ A = Bᴴ B → A = W B` with `Wᴴ W ⪯ 1`;
 * `exists_effect_factor`: `0 ⪯ T ⪯ Bᴴ B → T = Bᴴ F B` with `0 ⪯ F ⪯ 1`;
 * `seqStep`, `seqOutput`: the output state of a sequential experiment;
 * `exists_seqOutput_eq_of_isCoStrategy`: the induction (pure states along a co-strategy);
@@ -50,41 +50,7 @@ section Factor
 
 variable {n p q : Type*} [Fintype n] [DecidableEq n] [Fintype p] [Fintype q] [DecidableEq q]
 
-/-- **Factorization through a contraction.** If `Aᴴ A = Bᴴ B`, then `A = W B` for a contraction `W`
-(`Wᴴ W ⪯ 1`). With `X` the Hermitian pseudo-inverse of `H = Bᴴ B`, `W = A X Bᴴ`. -/
-theorem exists_contraction_mul_eq {A : Matrix p n ℂ} {B : Matrix q n ℂ} (h : Aᴴ * A = Bᴴ * B) :
-    ∃ W : Matrix p q ℂ, A = W * B ∧ (1 - Wᴴ * W).PosSemidef := by
-  have hHh : (Bᴴ * B).IsHermitian := (posSemidef_conjTranspose_mul_self B).isHermitian
-  have hH' : (Bᴴ * B)ᴴ = Bᴴ * B := hHh
-  obtain ⟨X, hX, h1, h2, -⟩ := exists_hermitian_penrose_of_isHermitian hHh
-  -- `(1 - H X) H = 0`
-  have hz0 : (1 - Bᴴ * B * X) * (Bᴴ * B) = 0 := by
-    rw [Matrix.sub_mul, Matrix.one_mul, h1, sub_self]
-  have hz : A * (1 - X * (Bᴴ * B)) = 0 := by
-    rw [← conjTranspose_mul_self_eq_zero]
-    have e : (A * (1 - X * (Bᴴ * B)))ᴴ * (A * (1 - X * (Bᴴ * B))) =
-        (1 - Bᴴ * B * X) * (Aᴴ * A) * (1 - X * (Bᴴ * B)) := by
-      rw [conjTranspose_mul, conjTranspose_sub, conjTranspose_one, conjTranspose_mul, hX, hH']
-      simp only [Matrix.mul_assoc]
-    rw [e, h, hz0, Matrix.zero_mul]
-  refine ⟨A * X * Bᴴ, ?_, ?_⟩
-  · rw [Matrix.mul_sub, Matrix.mul_one, sub_eq_zero] at hz
-    rw [Matrix.mul_assoc (A * X), Matrix.mul_assoc A X, ← hz]
-  · have hWW : (A * X * Bᴴ)ᴴ * (A * X * Bᴴ) = B * X * Bᴴ := by
-      have e : (A * X * Bᴴ)ᴴ * (A * X * Bᴴ) = B * (X * (Aᴴ * A) * X) * Bᴴ := by
-        rw [conjTranspose_mul, conjTranspose_mul, conjTranspose_conjTranspose, hX]
-        simp only [Matrix.mul_assoc]
-      rw [e, h, h2]
-    have hP : (B * X * Bᴴ) * (B * X * Bᴴ) = B * X * Bᴴ := by
-      calc (B * X * Bᴴ) * (B * X * Bᴴ) = B * (X * (Bᴴ * B) * X) * Bᴴ := by simp only [Matrix.mul_assoc]
-        _ = B * X * Bᴴ := by rw [h2]
-    have hPh : (B * X * Bᴴ)ᴴ = B * X * Bᴴ := by
-      rw [conjTranspose_mul, conjTranspose_mul, conjTranspose_conjTranspose, hX, Matrix.mul_assoc]
-    have e : (1 - B * X * Bᴴ)ᴴ * (1 - B * X * Bᴴ) = 1 - B * X * Bᴴ := by
-      rw [conjTranspose_sub, conjTranspose_one, hPh, Matrix.sub_mul, Matrix.mul_sub, Matrix.mul_sub,
-        Matrix.one_mul, Matrix.mul_one, Matrix.one_mul, hP, sub_self, sub_zero]
-    rw [hWW, ← e]
-    exact posSemidef_conjTranspose_mul_self _
+
 
 /-- For an isometry `E` (`Eᴴ E = 1`), `E Eᴴ ⪯ 1`. -/
 theorem posSemidef_one_sub_mul_conjTranspose {E : Matrix q n ℂ} (hE : Eᴴ * E = 1) :

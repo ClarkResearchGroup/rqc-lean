@@ -1,5 +1,5 @@
-import RqcLean.Channel.Link
-import RqcLean.Channel.TesterPerturb
+import Misc.AdaptiveTests.Link
+import Misc.AdaptiveTests.TesterPerturb
 
 /-!
 # The positive link map
@@ -12,7 +12,7 @@ operators. The link `(Γ_X† ⊗ id)(N)` acts on the first factor of `N`:
 
 * `linkMap0 X N` for `N` on `ι × κ`;
 * `linkMapL X Ξ` for `Ξ` on `(ι × ι) × σ` (earlier outputs, earlier inputs, last input), the ordering of
-  `lastSplit` (`RqcLean/Channel/Strategy.lean`); `Γ_X†` acts on the earlier outputs.
+  `lastSplit` (`Misc/AdaptiveTests/Strategy.lean`); `Γ_X†` acts on the earlier outputs.
 
 The map is positive, not just Hermiticity preserving: for `X = Mᴴ M` it is the Kraus map with operators
 `Kₘ = (a, b) ↦ M_{m,(b,a)}` (`linkMap0_conjTranspose_mul_self`).

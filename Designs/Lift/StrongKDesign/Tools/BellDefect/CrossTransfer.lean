@@ -1,5 +1,6 @@
 import StrongKDesign.Tools.BellDefect.Defect
 import StrongKDesign.Tools.BellDefect.WeightedHell
+import RqcLean.Matrix.Factorization
 
 /-!
 # Transfer of the Bell-weighted divergence across one crossing gate

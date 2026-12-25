@@ -1,4 +1,4 @@
-import RqcLean.Channel.EffectFactor
+import Misc.AdaptiveTests.EffectFactor
 import StrongKDesign.Mono
 import Misc.Designs.StrongKDesign.Sandwich.Link
 
@@ -7,7 +7,7 @@ import Misc.Designs.StrongKDesign.Sandwich.Link
 
 Eisert notes (`Notes/strong_designs_lattice_rewrite.pdf`), Lemma 3.3, stated in the parallel-test language of
 `StrongKDesign/Defs.lean`. Write `R = R_{p,p'}` (`parRep p p'`, on `PReg n q p p'`) and
-`J_μ = E_μ |R(U)⟩⟩⟨⟨R(U)|` (`vecProj`, `RqcLean/Channel/Link.lean`). Let `H ⪰ 0` commute with every
+`J_μ = E_μ |R(U)⟩⟩⟨⟨R(U)|` (`vecProj`, `Misc/AdaptiveTests/Link.lean`). Let `H ⪰ 0` commute with every
 `R(U) ⊗ 1` (`U` unitary) and satisfy `⟨⟨I|H|I⟩⟩ = 1`. Then every effect `0 ⪯ T₀ ⪯ H` obeys
 
   `|E_μ Tr(T₀ |R(U)⟩⟩⟨⟨R(U)|) − E_Haar Tr(T₀ |R(U)⟩⟩⟨⟨R(U)|)| ≤ ε`
@@ -17,7 +17,7 @@ the right side is `½ ‖Φ_μ − Φ_H‖_◇`, which is the half-norm error `�
 
 ## Proof
 
-`exists_sqrt_factor_effect` (`RqcLean/Channel/EffectFactor.lean`) writes `T₀ = G F G` with `G = √H` and an effect
+`exists_sqrt_factor_effect` (`Misc/AdaptiveTests/EffectFactor.lean`) writes `T₀ = G F G` with `G = √H` and an effect
 `0 ⪯ F ⪯ 1`; `G` commutes with `R(U) ⊗ 1`. With `ρ₀ = G |I⟩⟩⟨⟨I| G` (trace `⟨⟨I|H|I⟩⟩ = 1`) and
 `|R(U)⟩⟩ = (R(U) ⊗ 1) |I⟩⟩`, the pairing `Tr(T₀ |R(U)⟩⟩⟨⟨R(U)|)` is the probability of the outcome `F` of the
 parallel test with input `ρ₀` (reference `PReg n q p p'`) and POVM `{F, 1 − F}` (eqs. (3.11)–(3.13)). The total

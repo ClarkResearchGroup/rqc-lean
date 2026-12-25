@@ -1,4 +1,4 @@
-import RqcLean.Channel.TesterRepresent
+import Misc.AdaptiveTests.TesterRepresent
 import Misc.Designs.StrongKDesign.Sandwich.Link
 
 /-!
@@ -14,7 +14,7 @@ for every matrix `U`, not only unitaries. The sum `∑_{o ∈ s} T_o` over any s
 over all outcomes is a co-strategy. This is the easy direction of the equivalence between the `KComb` form of
 `WordErrLe` and its tester form; the converse is `exists_kComb_of_isTester` (`Sandwich/Realize.lean`).
 
-The proof is the core result `trace_mul_seqOutput` (`RqcLean/Channel/TesterRepresent.lean`), since the output state
+The proof is the core result `trace_mul_seqOutput` (`Misc/AdaptiveTests/TesterRepresent.lean`), since the output state
 `kOutput w c U` is the sequential output `seqOutput c.ρ c.K (fun j => (w j).apply U)` by definition.
 
 ## Main results

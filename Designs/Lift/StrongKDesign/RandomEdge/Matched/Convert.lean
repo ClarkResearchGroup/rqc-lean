@@ -1,6 +1,6 @@
 import StrongKDesign.RandomEdge.Exp.Base
 import StrongKDesign.RandomEdge.Exp.SchedW
-import RqcLean.Channel.CoStrategyConj
+import RqcLean.Matrix.KronPi
 
 /-!
 # Strong and parallel errors of random gates drawn from `w`

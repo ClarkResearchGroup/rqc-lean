@@ -1,4 +1,4 @@
-import RqcLean.Channel.TesterRealize
+import Misc.AdaptiveTests.TesterRealize
 import RqcLean.Channel.Index
 
 /-!
@@ -8,9 +8,9 @@ Eisert notes (`Notes/strong_designs_lattice_rewrite.pdf`), §3.1, eqs. (3.2)–(
 adaptive experiment that queries a box `r` times is `Tr(T · J)`, where `J` is the link operator of the box and `T` a
 tester that depends on the experiment only (G. Gutoski and J. Watrous, STOC 2007; G. Chiribella, G. M. D'Ariano and
 P. Perinotti, PRA 80, 022339 (2009)). This is the easy direction of the tester representation; the converse is
-`IsTester.exists_seqRealization` (`RqcLean/Channel/TesterRealize.lean`).
+`IsTester.exists_seqRealization` (`Misc/AdaptiveTests/TesterRealize.lean`).
 
-The experiment is the sequential experiment `seqOutput ρ K V` of `RqcLean/Channel/TesterRealize.lean`: an input
+The experiment is the sequential experiment `seqOutput ρ K V` of `Misc/AdaptiveTests/TesterRealize.lean`: an input
 state `ρ` on system `ι` and memory `M`, a Kraus channel `K j` on system and memory before query `j`, and the query
 `V j` on the system. For an operator `F` on system and memory (the final effect), the tester is
 

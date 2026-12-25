@@ -1,7 +1,7 @@
 import StrongKDesign.BlockMiddle.Tv
 import StrongKDesign.BlockMiddle.Defs
 import StrongKDesign.Middle.Reduction
-import RqcLean.Channel.TesterPerturb
+import Misc.AdaptiveTests.TesterPerturb
 
 /-!
 # Total variation over POVM tests: superseded part

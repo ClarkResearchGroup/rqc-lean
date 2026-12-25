@@ -1,5 +1,6 @@
 import Mathlib.Logic.Equiv.Prod
-import RqcLean.Channel.Strategy
+import Misc.AdaptiveTests.Strategy
+import RqcLean.Matrix.KronPi
 
 /-!
 # Vectorization, link operators of query sequences, and the wire permutation to parallel moments
@@ -19,7 +20,7 @@ output and input of every slot with `s j = true` and then groups all outputs bef
 
 `Π (⊗_j |V_j⟩⟩⟨⟨V_j|) Π† = |kronPi W⟩⟩⟨⟨kronPi W|`, `V_j = if s j then (W j)ᵀ else W j`,
 
-where `kronPi W = ⊗_j W_j` on `κ → ι` (`kronPi`). This is Eisert (3.14): the letters `Uᵀ` and `U† = Ūᵀ` are
+where `kronPi W = ⊗_j W_j` on `κ → ι` (`kronPi`, `RqcLean/Matrix/KronPi.lean`). This is Eisert (3.14): the letters `Uᵀ` and `U† = Ūᵀ` are
 swapped slots with `W_j = U` and `W_j = Ū`. Sorting the slots into two groups identifies `kronPi` of a
 `Sum.elim` with a Kronecker product (`reindex_kronPi_sumElim`), and a relabelling of slots is a reindexing
 (`reindex_kronPi_arrowCongr`); `Misc/Designs/StrongKDesign/Sandwich/Link.lean` combines them into `R_w(U) ≅ U^{⊗p} ⊗ Ū^{⊗p'}`.
@@ -29,7 +30,7 @@ Main results:
   `star_vec_dotProduct_vec : ⟨⟨A|B⟩⟩ = tr(A† B)`;
 * `vecProj_mul_mul : |A V B⟩⟩⟨⟨A V B| = (A ⊗ Bᵀ) |V⟩⟩⟨⟨V| (A ⊗ Bᵀ)†`, `reindex_prodCongr_vecProj`;
 * `linkOp_apply`, `tvec_wireSwap`, `reindex_wireSwap_linkOp`;
-* `kronPi_mul`, `kronPi_conjTranspose`, `reindex_kronPi_arrowCongr`, `reindex_kronPi_sumElim`;
+* `kronPi_conjTranspose`, `reindex_kronPi_arrowCongr`, `reindex_kronPi_sumElim`;
 * `isStrategy_linkOp`.
 -/
 
@@ -145,17 +146,6 @@ end Link
 section KronPi
 
 variable [Fintype κ]
-
-/-- `⊗_j W_j` on `κ → ι`. -/
-def kronPi (W : κ → Matrix ι ι ℂ) : Matrix (κ → ι) (κ → ι) ℂ := Matrix.of fun x y => ∏ j, W j (x j) (y j)
-
-@[simp] theorem kronPi_apply (W : κ → Matrix ι ι ℂ) (x y : κ → ι) : kronPi W x y = ∏ j, W j (x j) (y j) := rfl
-
-theorem kronPi_mul [Fintype ι] [DecidableEq κ] (A B : κ → Matrix ι ι ℂ) : kronPi A * kronPi B = kronPi fun j => A j * B j := by
-  ext x y
-  simp only [Matrix.mul_apply, kronPi_apply]
-  simp_rw [← Finset.prod_mul_distrib]
-  exact (Fintype.prod_sum fun j (c : ι) => A j (x j) c * B j c (y j)).symm
 
 theorem kronPi_conjTranspose (A : κ → Matrix ι ι ℂ) : (kronPi A)ᴴ = kronPi fun j => (A j)ᴴ := by
   ext x y

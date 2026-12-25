@@ -1,5 +1,5 @@
 import RqcLean.Haar.MixedTwirl11
-import RqcLean.Channel.LinkAvg
+import RqcLean.Haar.MatrixIntegral
 
 /-!
 # The `U ⊗ Ū` twirl as an operator, and spectators that drop out of a twirl

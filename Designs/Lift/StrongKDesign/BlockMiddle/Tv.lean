@@ -1,6 +1,5 @@
 import StrongKDesign.BlockMiddle.Defs
 import StrongKDesign.Middle.Reduction
-import RqcLean.Channel.TesterPerturb
 
 /-!
 # Total variation over POVM tests

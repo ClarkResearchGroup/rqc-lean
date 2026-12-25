@@ -1,7 +1,7 @@
 import Mathlib.Analysis.Matrix.Order
 import Mathlib.Analysis.Complex.Basic
-import RqcLean.Matrix.Penrose
-import RqcLean.Channel.Strategy
+import RqcLean.Matrix.Factorization
+import Misc.AdaptiveTests.Strategy
 
 /-!
 # A uniform positive perturbation of a dominated effect
@@ -16,7 +16,7 @@ one operator `T₀` with `0 ⪯ T₀ ⪯ H` such that for every `J ⪰ 0`
 
 ## Proof
 
-Let `S = H + E` and let `W = Wᴴ` be the Moore–Penrose pseudo-inverse of `S` (`exists_hermitian_penrose_of_isHermitian`).
+Let `S = H + E` and let `W = Wᴴ` be the Moore–Penrose pseudo-inverse of `S` (`exists_hermitian_penrose_of_isHermitian` in `RqcLean/Matrix/Factorization.lean`).
 Since `0 ⪯ T ⪯ S`, `T` vanishes on the kernel of `S` (`mul_eq_zero_of_posSemidef_sub`), so `T = S W T W S`.
 Expanding `S = H + E` gives `T = T₀ + F + X + Xᴴ` with `T₀ = H W T W H`, `F = E W T W E`, `X = H W T W E`.
 The notes take a contraction `C = A⁺ √T`; here no square root is needed: `T₀ ⪯ H` follows from the identity
@@ -29,7 +29,6 @@ for the Hilbert–Schmidt inner product (`norm_trace_mul_conjTranspose_le`).
 * `exists_uniform_perturb`: Lemma 3.2;
 * `exists_uniform_perturb_of_le`: the form `δ/2 + √(2δ)` used in Eisert (3.26);
 * `mul_eq_zero_of_posSemidef_sub`: `0 ⪯ T ⪯ S` and `S v = 0` give `T v = 0`;
-* `exists_hermitian_penrose_of_isHermitian`: a Hermitian matrix has a Hermitian pseudo-inverse commuting with it;
 * `posSemidef_sub_mul_pinv_mul`: `H W T W H ⪯ H` when `H, T ⪯ S` and `W S W = W`;
 * `norm_trace_mul_conjTranspose_le`: `‖Tr(A Bᴴ)‖ ≤ √Tr(A Aᴴ) · √Tr(B Bᴴ)`, for rectangular matrices.
 -/
@@ -45,18 +44,6 @@ variable {m : Type*} [Fintype m] [DecidableEq m]
 
 /-! ## Auxiliary facts -/
 
-section Factor
-
-open scoped MatrixOrder
-
-/-- A positive semidefinite matrix is `yᴴ y`. -/
-theorem exists_eq_conjTranspose_mul_self_of_posSemidef {A : Matrix m m ℂ} (hA : A.PosSemidef) :
-    ∃ y : Matrix m m ℂ, A = yᴴ * y := by
-  obtain ⟨y, hy⟩ := CStarAlgebra.nonneg_iff_eq_star_mul_self.mp (Matrix.nonneg_iff_posSemidef.2 hA)
-  exact ⟨y, hy⟩
-
-end Factor
-
 /-- If `0 ⪯ T ⪯ S` and `S v = 0`, then `T v = 0`. -/
 theorem mul_eq_zero_of_posSemidef_sub {p : Type*} [Fintype p] {T S : Matrix m m ℂ} (hT : T.PosSemidef)
     (hST : (S - T).PosSemidef) {v : Matrix m p ℂ} (hv : S * v = 0) : T * v = 0 := by
@@ -71,30 +58,6 @@ theorem mul_eq_zero_of_posSemidef_sub {p : Type*} [Fintype p] {T S : Matrix m m 
   have h3 : ((z * v)ᴴ * (z * v)).trace = 0 := le_antisymm (neg_nonneg.mp h1) h2
   rw [trace_conjTranspose_mul_self_eq_zero_iff] at h3
   rw [Matrix.mul_assoc, h3, Matrix.mul_zero]
-
-/-- A Hermitian matrix has a Hermitian Moore–Penrose pseudo-inverse, which commutes with it. -/
-theorem exists_hermitian_penrose_of_isHermitian {A : Matrix m m ℂ} (hA : A.IsHermitian) :
-    ∃ W : Matrix m m ℂ, Wᴴ = W ∧ A * W * A = A ∧ W * A * W = W ∧ A * W = W * A := by
-  obtain ⟨W, h1, h2, h3, h4⟩ := penrose_exists_of_isHermitian hA
-  have hAh : Aᴴ = A := hA
-  have hWh : Wᴴ = W := by
-    refine penrose_unique A Wᴴ W ⟨?_, ?_, ?_, ?_⟩ ⟨h1, h2, h3, h4⟩
-    · have := congrArg conjTranspose h1
-      simpa only [conjTranspose_mul, hAh, Matrix.mul_assoc] using this
-    · have := congrArg conjTranspose h2
-      simpa only [conjTranspose_mul, hAh, Matrix.mul_assoc] using this
-    · have h4' := h4
-      rw [conjTranspose_mul, hAh] at h4'
-      rw [conjTranspose_mul, conjTranspose_conjTranspose, hAh]
-      exact h4'.symm
-    · have h3' := h3
-      rw [conjTranspose_mul, hAh] at h3'
-      rw [conjTranspose_mul, conjTranspose_conjTranspose, hAh]
-      exact h3'.symm
-  refine ⟨W, hWh, h1, h2, ?_⟩
-  have h3' := h3
-  rw [conjTranspose_mul, hWh, hAh] at h3'
-  exact h3'.symm
 
 /-- `‖x‖²` as `x · x̄`. -/
 theorem re_mul_star_self (z : ℂ) : z * star z = ((‖z‖ ^ 2 : ℝ) : ℂ) := by

@@ -10,7 +10,7 @@ import RqcLean.Matrix.PartialTrace
 
 An `r`-round strategy interacts with its environment in rounds `0, …, r − 1`: in round `j` it receives an input on
 `α` and returns an output on `β`. Its Choi (link) operator lives on the wires `Wires β α r = Fin r → β × α`, one
-pair `(output, input)` per round, rounds in time order (the convention of `RqcLean/Channel/Link.lean`, where the
+pair `(output, input)` per round, rounds in time order (the convention of `Misc/AdaptiveTests/Link.lean`, where the
 first factor of a vectorization is the output). Throughout, every round has the same input space `α` and output
 space `β`.
 

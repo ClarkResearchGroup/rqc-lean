@@ -2,13 +2,13 @@ import Mathlib.Analysis.LocallyConvex.Separation
 import Mathlib.Analysis.Matrix.Normed
 import Mathlib.Analysis.Matrix.PosDef
 import Mathlib.Topology.Instances.Matrix
-import RqcLean.Channel.Strategy
+import Misc.AdaptiveTests.Strategy
 import RqcLean.Channel.Index
 
 /-!
 # Strategy duality (Gutoski–Watrous) in finite dimension
 
-For deterministic strategies and co-strategies (`RqcLean/Channel/Strategy.lean`) on the wires
+For deterministic strategies and co-strategies (`Misc/AdaptiveTests/Strategy.lean`) on the wires
 `Wires β α r` of `r` rounds, with nonempty input and output spaces, this file proves the two duality
 theorems of G. Gutoski and J. Watrous (STOC 2007) and G. Gutoski (J. Math. Phys. 53, 032202 (2012)) that
 the Eisert notes use in §3.

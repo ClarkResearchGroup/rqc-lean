@@ -1,7 +1,7 @@
 # Misc
 
 Results that are proved and still compile but are not on the main line of the repository. Most were superseded
-by an asymptotically better result elsewhere in the repository; the rest are side projects or special cases.
+by an asymptotically better result elsewhere in the repository; the rest are side projects, special cases, or general theory that the main line does not use.
 Rule used for the sort (owner, 2026-12-13): a result with better constants but worse asymptotics than another
 result goes here; constants alone do not keep a result in the main line.
 
@@ -111,4 +111,4 @@ later (formerly in `RqcLean/Channel/`). It does not mention designs or circuits 
 |---|---|---|
 | `PcgLean/` (whole library) | L^p → L² bound for the perfect-matching ensemble on a ring (`PCG.thm11`, conditional on Conjecture A; `PCG.thm11_q2`, unconditional at q = 2 by a checked certificate) | Side project from an outside line of work; not connected to the rest |
 
-Where only part of a main-line file was superseded, the file here has the same path under `Misc/` and imports the main-line one.
+Where only part of a main-line file was superseded, the file here has the corresponding path under `Misc/` and imports the main-line one.

@@ -1,4 +1,4 @@
-import RqcLean.Channel.TesterRealize
+import Misc.AdaptiveTests.TesterRealize
 import StrongKDesign.LargeQAdaptive
 import Misc.Designs.StrongKDesign.Sandwich.ParallelTest
 import Misc.Designs.StrongKDesign.Sandwich.Link
@@ -17,7 +17,7 @@ form in which §3.3 uses the outer strong-design hypothesis.
 
 ## Main results
 
-* `kOutput_eq_seqOutput`: the output state of a `KComb` is the `seqOutput` of `RqcLean/Channel/TesterRealize.lean`;
+* `kOutput_eq_seqOutput`: the output state of a `KComb` is the `seqOutput` of `Misc/AdaptiveTests/TesterRealize.lean`;
 * `exists_kComb_of_isTester`: the realization;
 * `abs_sub_le_of_wordErrLe`: `|E_μ Tr(T J_w(U)) − E_Haar Tr(T J_w(U))| ≤ ε` for every tester `T`.
 -/

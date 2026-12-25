@@ -1206,3 +1206,14 @@ path before this move.
 | from | to |
 |---|---|
 | `Misc/{Architectures,BlockEquilibration,Sharpenings,StrongDesign,StrongKDesign}/<Path>` | `Misc/Designs/{Architectures,BlockEquilibration,Sharpenings,StrongDesign,StrongKDesign}/<Path>` |
+
+## Adaptive tests (24 Dec 2026)
+
+The main line no longer uses the general theory of adaptive tests. A few small lemmas that it does use stay in the core.
+
+| from | to | declarations |
+|---|---|---|
+| `RqcLean/Channel/{Strategy,StrategyDuality,CoStrategyConj,Link,LinkAvg,PositiveLink,TesterRepresent,TesterRealize,TesterPerturb,EffectFactor}` | `Misc/AdaptiveTests/<same name>` | everything not listed below |
+| `RqcLean/Channel/{TesterPerturb,EffectFactor,TesterRealize}` | `RqcLean/Matrix/Factorization` | `exists_eq_conjTranspose_mul_self_of_posSemidef`, `exists_hermitian_penrose_of_isHermitian`, `exists_hermitian_sqrt`, `exists_contraction_mul_eq` |
+| `RqcLean/Channel/Link` | `RqcLean/Matrix/KronPi` | `kronPi`, `kronPi_apply`, `kronPi_mul` |
+| `RqcLean/Channel/LinkAvg` | `RqcLean/Haar/MatrixIntegral` | `mint_kronecker_one` |

@@ -1,4 +1,4 @@
-import RqcLean.Channel.CoStrategyConj
+import Misc.AdaptiveTests.CoStrategyConj
 import StrongKDesign.Mono
 import Misc.Designs.StrongKDesign.Sandwich.Link
 
@@ -6,7 +6,7 @@ import Misc.Designs.StrongKDesign.Sandwich.Link
 # The positive link and its normalization (Eisert notes, §3.2 and Lemma 3.4)
 
 Eisert notes (`Notes/strong_designs_lattice_rewrite.pdf`), eqs. (3.15)–(3.20), on the physical wires
-`Fin (r + 1) → Reg × Reg` (`(output, input)` per query, `RqcLean/Channel/Strategy.lean`).
+`Fin (r + 1) → Reg × Reg` (`(output, input)` per query, `Misc/AdaptiveTests/Strategy.lean`).
 
 Let `w` be a word of `r + 1` letters and `w' = (w 0, …, w (r − 1))` its first `r` letters, with canonical wire
 ordering `Π_r = canonWires w'` (`Sandwich/Link.lean`). A co-strategy `N = 1_{O_r} ⊗ Ξ` (`idLastOut Ξ`) gives the
@@ -15,7 +15,7 @@ link
   `L_N(X) = 1_{O_r} ⊗ Π⁻¹ (Γ_{Π_r X Π_r†}† ⊗ id)(Ξ^c)`   (`posLink w Ξ X`, eq. (3.16)),
 
 where `Ξ^c` is `Ξ` in the ordering `(b[r], a[r]), a_r` and `Γ_X†` acts on the output wires `b[r]`
-(`Rqc.linkMapL`, `RqcLean/Channel/PositiveLink.lean`). It is positive for `X ⪰ 0` (`posSemidef_posLink`) and
+(`Rqc.linkMapL`, `Misc/AdaptiveTests/PositiveLink.lean`). It is positive for `X ⪰ 0` (`posSemidef_posLink`) and
 real-linear in `X` (`posLink_add`, `posLink_sub`).
 
 ## Main results
