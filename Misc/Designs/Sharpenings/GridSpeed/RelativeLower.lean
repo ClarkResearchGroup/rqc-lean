@@ -67,7 +67,7 @@ theorem trace_le_of_isRelativeDesign {q M : ℕ} {ε : ℝ} (hn : 1 ≤ n) (hq :
     (schedCharMat (q : ℝ) (toGateList S)).trace ≤ 2 * (1 + ε) := by
   have hq' : (1 : ℝ) < q := by exact_mod_cast hq
   have h1 : (RandomSchedule.fixed (List.ofFn S)).MomentLe q (1 + ε) := by
-    have h2 := (ApproxDesign.isRelativeDesign_circuitLaw_iff (by omega) S 2 ε).1 h
+    have h2 := (StrongKDesign.isRelativeDesign_circuitLaw_iff (by omega) S 2 ε).1 h
     rw [← StrongKDesign.randLaw_fixed] at h2
     exact ((StrongKDesign.moment_iff_weakRelLe (by omega) _ ε).2 h2).2
   have h3 : ∀ σ, schedKernel (q : ℝ) (toGateList S) σ σ ≤ (1 + ε) * sectorKernel (q : ℝ) σ σ := fun σ => by
@@ -324,7 +324,9 @@ theorem le_trace {q : ℝ} (hq : 1 < q) {W : List (Gate n)} {d : ℕ} (hd : ∀ 
 
 theorem hits_toGateList {M : ℕ} (S : Fin M → Edge n) (x : Fin n) :
     hits x (toGateList S) = StrongKDesign.siteGates x (List.ofFn S) := by
-  have h : (List.ofFn fun k => toGate (S k)) = (List.ofFn S).map toGate := (List.map_ofFn S toGate).symm
+  have h : (List.ofFn fun k => toGate (S k)) = (List.ofFn S).map toGate := by
+    rw [List.map_ofFn]
+    rfl
   rw [hits, toGateList, List.countP_reverse, h, List.countP_map]
   rfl
 
