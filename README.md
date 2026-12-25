@@ -99,6 +99,7 @@ Here A = k log(2k) log(2nk/ε). The constants C are shown to exist and do not de
 Lower bounds:
 - A schedule of gates fixed in advance that is a weak k-design with error ε < 1, with k ≤ q^n and q^(−nk) ≤ (1 − ε)⁴, needs depth at least k log q / ((q⁴ − 1) log(2k)) (`OrderLower.orderDepthLower`).
 - The same rank count for random circuits, with k ≤ q^n: if T uniformly random edges of a graph with E edges are a weak k-design with error ε < 1, then T ((q⁴ − 1) log(k + 1) + log(2E)) ≥ n k log q + 2 log(1 − ε) (`OrderLower.orderGraphLower`). For T random maximum matchings of the complete graph, T ((q⁴ − 1) log(k + 1) + 2 log n) ≥ 2 k log q + (4/n) log(1 − ε) (`OrderLower.orderMatchingLower`). At fixed q and ε these are of order nk/log(kE) gates and k/log(kn) layers.
+- Graphs with bottlenecks: let f assign an integer level to each site and change by at most 1 along every edge of a graph with E edges, and let at most B_i > 0 edges join levels i and i + 1. If T uniformly random edges are a strong k-design, k ≥ 2, with error at most 1/4, then T ≥ (E/10) Σ 1/B_i, summed over the levels between any two sites (`nestedCuts_design`). A chain of r cliques joined by single edges needs order rE gates.
 - On the complete b-ary qubit tree with b ≥ 17, at most exp(c √(log n)) repetitions of one sweep are not a strong k-design for any k ≥ 2 and any fixed error below 1, on tall enough trees; c depends on b (`StrongDesign.TreeSlow.treeSlowDesign`).
 
 ### Weak k-designs
@@ -111,7 +112,11 @@ Lower bounds:
 
 **Repeated sweeps, with explicit dependence on k** (`IntervalProj.weakRelSweep`). For a fixed sweep of a connected graph of any maximum degree Δ, C (k L log(1 + n/L) + log(1/ε)) repetitions give a weak k-design with relative error ε, where L = log(2k) and C = C(q, Δ, χ) does not depend on k (χ as in the previous subsection).
 
-Depth of order log n is necessary (`weakDepthNecessary`). Earlier theorems for the additive weak error, with the same order in n and ε and constants that are explicit functions of q, k and `pathGap q k`, are in `Misc/` (`weakBrickworkSweepsLogGap`, `weakRandomEdgeCutGap`).
+Lower bounds for relative error, which use only the upper half of the condition:
+- Linear growth with k: if T uniformly random edges of a graph with E edges are a weak k-design with relative error ε, with 1 ≤ k ≤ q^n, and m edges cross some cut, then m T ≥ (E − m) ((k − 1) log(16/15) − log(1 + ε)) (`RelativeOrder.relRandomEdgeOrderLower` with C = 1 + ε).
+- One query to U and one to Ū: relative error with constant C (circuit at most C times Haar) forces at least ((n − 1) log q² − log C)/log(q² + 1) gates at every site, for every fixed circuit, and on average for every random one (`mixedFixedBound`, `mixedRandomBound`). So for relative error in this sense no architecture reaches depth of order log n.
+
+Depth of order log n is necessary, already for additive error (`weakDepthNecessary`). Earlier theorems for the additive weak error, with the same order in n and ε and constants that are explicit functions of q, k and `pathGap q k`, are in `Misc/` (`weakBrickworkSweepsLogGap`, `weakRandomEdgeCutGap`).
 
 ## Exact spectral gap of 1D random circuits
 Take n qudits of dimension q ≥ 2 on a line, with Haar-random gates on neighbouring pairs. The spectral gap of the t-th moment operator is computed exactly, for every n ≥ 2 and every t ≥ 2. Except for three qubits it does not depend on t:

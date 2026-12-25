@@ -239,6 +239,36 @@ T\,\bigl((q^4-1)\log(k+1)+2\log n\bigr)\ \ge\ 2k\log q+\tfrac4n\log(1-\varepsilo
 {\raggedright\noindent Lean: \lean{OrderLower.orderGraphLower}, \lean{OrderLower.orderMatchingLower}; for any random schedule
 \lean{OrderLower.orderGateLower} (\lean{LowerBounds/Order/Statement.lean}).\par}
 
+\begin{theorem}[Growth in $k$, relative error]
+Let $1\le k\le q^n$. If $T$ independent, uniformly random edges of a graph with $E\ge1$ edges form a weak $k$-design with relative error
+$\varepsilon$, and $m$ edges join some nonempty proper set of sites to its complement, then
+\[
+m\,T\ \ge\ (E-m)\bigl((k-1)\log\tfrac{16}{15}-\log(1+\varepsilon)\bigr).
+\]
+\end{theorem}
+{\raggedright\noindent Lean: \lean{RelativeOrder.relRandomEdgeOrderLower} with $C=1+\varepsilon$
+(\lean{LowerBounds/RelativeOrder/Statement.lean}). It uses only the upper bound on the Choi matrix.\par}
+
+\begin{theorem}[Relative error with one $U$ and one $\bar U$]
+Suppose the Choi matrix of the average channel of $U\otimes\bar U$ for a circuit on $n\ge2$ sites is at most $C$ times that of Haar. If the
+schedule is fixed, every site carries at least
+\[
+\frac{(n-1)\log q^2-\log C}{\log(q^2+1)}
+\]
+gates. If the schedule is random, the expected number of gates at every site is at least this.
+\end{theorem}
+{\raggedright\noindent Lean: \lean{mixedFixedBound}, \lean{mixedRandomBound} (\lean{LowerBounds/RelativeMixed/Statement.lean}).\par}
+
+\begin{theorem}[Graphs with bottlenecks]
+Let $f$ assign an integer level to every site of a graph with $E$ edges and change by at most 1 along every edge, and let at most $B_i>0$
+edges join the levels $i$ and $i+1$. If $T$ independent, uniformly random edges form a strong $k$-design, $k\ge2$, with error at most
+$\tfrac14$, then for all sites $x$, $y$
+\[
+T\ \ge\ \frac{E}{10}\sum_{f(x)\le i<f(y)}\frac1{B_i} .
+\]
+\end{theorem}
+{\raggedright\noindent Lean: \lean{nestedCuts_design} (\lean{LowerBounds/NestedCuts/Statement.lean}).\par}
+
 \begin{theorem}[A tree on which sweeps are slow]
 Let $q=2$ and $b\ge17$. There is $c>0$, depending on $b$, such that for every fixed $\varepsilon<1$ and $k\ge2$, on tall enough complete
 $b$-ary trees with $n$ sites, a circuit of at most $\exp(c\sqrt{\log n})$ repetitions of one sweep of the tree is not a strong $k$-design with

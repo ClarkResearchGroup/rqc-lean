@@ -1222,3 +1222,17 @@ carry a `#print axioms` line in its own file. Every report should read
 #print axioms StrongKDesign.OrderLower.orderMatchingLower
 #print axioms StrongDesign.TreeSlow.treeSlowSegment
 #print axioms StrongDesign.TreeSlow.treeSlowDesign
+#print axioms StrongKDesign.nestedCuts_uniform
+#print axioms StrongKDesign.nestedCuts_sum
+#print axioms StrongKDesign.nestedCuts_graph_uniform
+#print axioms StrongKDesign.nestedCuts_graph_sum
+#print axioms StrongKDesign.nestedCuts_design
+#print axioms StrongKDesign.mixedCutBound
+#print axioms StrongKDesign.mixedFixedBound
+#print axioms StrongKDesign.mixedRandomBound
+#print axioms StrongKDesign.mixedIidBound
+#print axioms StrongKDesign.RelativeOrder.relIidCutBound
+#print axioms StrongKDesign.RelativeOrder.relIidCutGeom
+#print axioms StrongKDesign.RelativeOrder.relIidOrderLower
+#print axioms StrongKDesign.RelativeOrder.relIidDesignOrderLower
+#print axioms StrongKDesign.RelativeOrder.relRandomEdgeOrderLower
