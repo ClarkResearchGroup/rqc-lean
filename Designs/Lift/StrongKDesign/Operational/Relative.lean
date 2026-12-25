@@ -276,7 +276,7 @@ private def formTest [Nonempty (Reg n q)] (z : PReg n q p p' × PReg n q p p' �
     · exact (posSemidef_vecMulVec_self_star z).smul (Complex.zero_le_real.mpr hd)
   M_sum := by
     rw [Fintype.sum_bool]
-    simp only [cond_true, cond_false]
+    simp only [Bool.cond_true, Bool.cond_false]
     convert add_sub_cancel ((d : ℂ) • vecMulVec z (star z)) 1
 
 private theorem parProb_formTest [Nonempty (Reg n q)] (z : PReg n q p p' × PReg n q p p' → ℂ) (d : ℝ) (hd : 0 ≤ d)
