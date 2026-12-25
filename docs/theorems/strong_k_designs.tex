@@ -223,14 +223,28 @@ is a weak $k$-design with error $\varepsilon$ has
 t\ \ge\ \frac{k\log q}{(q^4-1)\log(2k)} .
 \]
 \end{theorem}
-{\raggedright\noindent Lean: \lean{OrderLower.orderDepthLower} (\lean{Lift/StrongKDesign/OrderLower/Statement.lean}).\par}
+{\raggedright\noindent Lean: \lean{OrderLower.orderDepthLower} (\lean{LowerBounds/Order/Statement.lean}).\par}
+
+\begin{theorem}[Random circuits, growth in $k$]
+Let $k\le q^n$ and $\varepsilon<1$. If $T$ independent, uniformly random edges of a graph with $E\ge1$ edges form a weak $k$-design with error
+$\varepsilon$, then
+\[
+T\,\bigl((q^4-1)\log(k+1)+\log(2E)\bigr)\ \ge\ nk\log q+2\log(1-\varepsilon).
+\]
+If $T$ independent, uniformly random maximum matchings of the $n\ge1$ sites do, then
+\[
+T\,\bigl((q^4-1)\log(k+1)+2\log n\bigr)\ \ge\ 2k\log q+\tfrac4n\log(1-\varepsilon).
+\]
+\end{theorem}
+{\raggedright\noindent Lean: \lean{OrderLower.orderGraphLower}, \lean{OrderLower.orderMatchingLower}; for any random schedule
+\lean{OrderLower.orderGateLower} (\lean{LowerBounds/Order/Statement.lean}).\par}
 
 \begin{theorem}[A tree on which sweeps are slow]
 Let $q=2$ and $b\ge17$. There is $c>0$, depending on $b$, such that for every fixed $\varepsilon<1$ and $k\ge2$, on tall enough complete
 $b$-ary trees with $n$ sites, a circuit of at most $\exp(c\sqrt{\log n})$ repetitions of one sweep of the tree is not a strong $k$-design with
 error $\varepsilon$.
 \end{theorem}
-{\raggedright\noindent Lean: \lean{StrongDesign.TreeSlow.treeSlowDesign} (\lean{Architectures/Sweeps/TreeSlowStatement.lean}). The degree
+{\raggedright\noindent Lean: \lean{StrongDesign.TreeSlow.treeSlowDesign} (\lean{LowerBounds/TreeSlow/Statement.lean}). The degree
 of these trees is above the bound $q^2+1$ of Theorem~\ref{t:sweep}(c).\par}
 
 \begin{theorem}[Depth in $n$]\label{t:lower}

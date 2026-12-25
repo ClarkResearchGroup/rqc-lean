@@ -3,7 +3,7 @@ import StrongDesign.Voter
 /-!
 # The support process along a gate word, and activity counts at an edge
 
-Used by `TreeSlowRecursion.lean`. A word is a list of gates in the order in which the support chain processes them
+Used by `LowerBounds/TreeSlow/Recursion.lean`. A word is a list of gates in the order in which the support chain processes them
 (head first). `tsEx q w φ T` is the expectation of `φ` of the final support, started at `T`. `tsPre q f v w T` is the
 expected number of gates of `w` on the edge `f` just before which `v` is occupied, and `tsPost` the same just after.
 

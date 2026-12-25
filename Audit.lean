@@ -12,6 +12,7 @@ import BrauerLevels.Generic.Basis
 import BrauerLevels.Generic.ClosedForm
 import StrongDesign
 import StrongKDesign
+import LowerBounds
 import Trees
 
 /-!
@@ -1197,7 +1198,7 @@ carry a `#print axioms` line in its own file. Every report should read
 #print axioms StrongKDesign.middleSweepSeed
 #print axioms StrongKDesign.harmonicReassembly
 -- Two-copy counts for sweeps (statements in Architectures/Sweeps/ProfileStatement.lean, DiamStatement.lean,
--- DiamPathStatement.lean, ChosenStatement.lean, TreeSlowStatement.lean)
+-- DiamPathStatement.lean, ChosenStatement.lean)
 #print axioms StrongKDesign.profileK2
 #print axioms StrongKDesign.boundarySumHalf
 #print axioms StrongKDesign.boundarySumLog
@@ -1207,21 +1208,25 @@ carry a `#print axioms` line in its own file. Every report should read
 #print axioms StrongKDesign.twoDesignChosen
 #print axioms StrongKDesign.diameterDesign
 #print axioms StrongKDesign.repeatedSweepDesign
-#print axioms StrongDesign.TreeSlow.treeSlowSegment
-#print axioms StrongDesign.TreeSlow.treeSlowDesign
--- A designed schedule, weak relative error, the order lower bound, and the seed of random matchings (statements in
--- StrongKDesign/Chosen/HeadlineStatement.lean, IntervalProj/Statement.lean, OrderLower/Statement.lean,
+-- A designed schedule, weak relative error, and the seed of random matchings (statements in
+-- StrongKDesign/Chosen/HeadlineStatement.lean, IntervalProj/Statement.lean,
 -- Matching/Statement.lean)
 #print axioms StrongKDesign.Chosen.chosenDesign
 #print axioms StrongKDesign.Chosen.chosenRowTree
 #print axioms StrongKDesign.Chosen.chosenRowExpander
 #print axioms StrongKDesign.Chosen.chosenRowComplete
 #print axioms StrongKDesign.IntervalProj.weakRelSweep
-#print axioms StrongKDesign.OrderLower.orderRankBound
-#print axioms StrongKDesign.OrderLower.orderGateLower
-#print axioms StrongKDesign.OrderLower.orderDepthLower
 #print axioms StrongKDesign.matchingSeed
 -- Strong k-designs from independent random matchings (statements in StrongKDesign/Matching/Statement.lean and
 -- HeadlineStatement.lean)
 #print axioms StrongKDesign.middleMatching
 #print axioms StrongKDesign.matchingDesign
+-- Lower bounds that no upper-bound proof uses (`Designs/LowerBounds/`)
+#print axioms StrongKDesign.OrderLower.orderRankBound
+#print axioms StrongKDesign.OrderLower.orderGateLower
+#print axioms StrongKDesign.OrderLower.orderDepthLower
+#print axioms StrongKDesign.OrderLower.orderIidLower
+#print axioms StrongKDesign.OrderLower.orderGraphLower
+#print axioms StrongKDesign.OrderLower.orderMatchingLower
+#print axioms StrongDesign.TreeSlow.treeSlowSegment
+#print axioms StrongDesign.TreeSlow.treeSlowDesign

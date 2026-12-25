@@ -98,6 +98,7 @@ Here A = k log(2k) log(2nk/ε). The constants C are shown to exist and do not de
 
 Lower bounds:
 - A schedule of gates fixed in advance that is a weak k-design with error ε < 1, with k ≤ q^n and q^(−nk) ≤ (1 − ε)⁴, needs depth at least k log q / ((q⁴ − 1) log(2k)) (`OrderLower.orderDepthLower`).
+- The same rank count for random circuits, with k ≤ q^n: if T uniformly random edges of a graph with E edges are a weak k-design with error ε < 1, then T ((q⁴ − 1) log(k + 1) + log(2E)) ≥ n k log q + 2 log(1 − ε) (`OrderLower.orderGraphLower`). For T random maximum matchings of the complete graph, T ((q⁴ − 1) log(k + 1) + 2 log n) ≥ 2 k log q + (4/n) log(1 − ε) (`OrderLower.orderMatchingLower`). At fixed q and ε these are of order nk/log(kE) gates and k/log(kn) layers.
 - On the complete b-ary qubit tree with b ≥ 17, at most exp(c √(log n)) repetitions of one sweep are not a strong k-design for any k ≥ 2 and any fixed error below 1, on tall enough trees; c depends on b (`StrongDesign.TreeSlow.treeSlowDesign`).
 
 ### Weak k-designs

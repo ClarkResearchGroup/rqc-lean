@@ -117,7 +117,7 @@ the path gap does not.
   coloured with `4Δ + 2` colours. Sweeps inside the blocks, colour by colour, approximate the block twirls, and their composition is
   compared with Haar. The assembly is `Architectures/Sweeps/ChosenDesign*`.
 - **Weak designs in relative error** (`IntervalProj/`) use the Choi matrix on two copies of the sites and do not use a 2-design seed.
-- **Depth lower bound** (`OrderLower/`): a rank count, independent of the path gap.
+- **Lower bounds** that no proof here uses are in `Designs/LowerBounds/`.
 
 ## Sources
 

@@ -38,9 +38,10 @@ Projects with their own README describe their layout there.
 | `BrickworkGap` | `HigherMoment/BrickworkGap/` | Parts of arXiv 2411.13739: the co-deranged characterization of the Weingarten matrix and supporting lemmas. The spectral gap itself is in `PathGap`. Guide: its `README.md` | `RqcLean` |
 | `PathGap` | `HigherMoment/PathGap/` | Spectral gap of the path Hamiltonian of two-site Haar twirls: for `q ≥ 2` it is `1 − (2q/(q²+1)) cos(π/n)` on `n ≥ 2` sites at every order `t ≥ 2`, and the infimum over `n` is `(q−1)²/(q²+1)`; the brickwork layer operator minus the global twirl has norm `(2q/(q²+1)) cos(π/n)`. Exception: for `q = 2`, `n = 3`, `t ≥ 4` both are `1/2`. Guide: its `README.md` | `RqcLean` |
 | `BrauerLevels` | `HigherMoment/BrauerLevels/` | Brauer levels of moment operators: new eigenvalues live on the top level; block-adapted bases. Guide: its `README.md` | `RqcLean`, `BrickworkGap` |
-| `StrongKDesign` | `Designs/Lift/StrongKDesign/` | Strong and weak `k`-designs from strong 2-designs and the path gap; the lift that joins two halves of a circuit, `cascadeLift` (`Cascade/`); fixed circuits with enough connected windows, `windowsKDesign` (`ArbGapPinch*`, `MiddleArb*`); for random edges of any connected graph a matched reduction from `k` to 2 with a factor `log log n` (`RandomEdge/LogLog/`, `Tools/ScaleChain/`); middle theorems with cost `k log(2k)` for sweeps (`SweepSharp/`), designed schedules (`Chosen/`) and random matchings (`Matching/`); weak relative-error `k`-designs on every architecture (`RelDesign/`), and for repeated sweeps with explicit dependence on `k` (`IntervalProj/`); the depth lower bound in `k` (`OrderLower/`). Guide: `Designs/Lift/README.md` | `RqcLean`, `StrongDesign`, `PathGap` (only `Middle/PathGapValue`) |
+| `StrongKDesign` | `Designs/Lift/StrongKDesign/` | Strong and weak `k`-designs from strong 2-designs and the path gap; the lift that joins two halves of a circuit, `cascadeLift` (`Cascade/`); fixed circuits with enough connected windows, `windowsKDesign` (`ArbGapPinch*`, `MiddleArb*`); for random edges of any connected graph a matched reduction from `k` to 2 with a factor `log log n` (`RandomEdge/LogLog/`, `Tools/ScaleChain/`); middle theorems with cost `k log(2k)` for sweeps (`SweepSharp/`), designed schedules (`Chosen/`) and random matchings (`Matching/`); weak relative-error `k`-designs on every architecture (`RelDesign/`), and for repeated sweeps with explicit dependence on `k` (`IntervalProj/`). Guide: `Designs/Lift/README.md` | `RqcLean`, `StrongDesign`, `PathGap` (only `Middle/PathGapValue`) |
 | `Architectures` | `Designs/Architectures/<Arch>/` | Corollaries of the `k = 2` results and of the lift for specific architectures. Namespaces are those of the original modules (`StrongKDesign`, `StrongDesign`). Only `Trees`, the audit files and `Misc` import it | `RqcLean`, `StrongDesign`, `StrongKDesign` |
 | `Trees` | `Designs/Trees/` | Strong 2-designs from random edges of the complete `d`-ary tree: upper bounds for large and for moderate `d`, a lower bound for `d ≥ 8 q⁴`. Namespace `StrongDesign`. Not on the main line: only the audit files and `Misc` import it. Guide: `Designs/Trees/README.md` | `RqcLean`, `StrongDesign`, `Architectures` (only `Tree/Graph*`) |
+| `LowerBounds` | `Designs/LowerBounds/` | Lower bounds on the number of gates or layers of a design that no upper-bound proof uses. Namespace `StrongKDesign`. Only the audit files and `Misc` import it. The guide also lists the lower bounds that stay elsewhere: `Designs/LowerBounds/README.md` | `RqcLean`, `StrongDesign`, `StrongKDesign`; may import `Architectures` |
 | `Misc` | `Misc/` | Results that are proved and still compile but are not on the main line: superseded by an asymptotically better result elsewhere, side projects (the perfect-matching ensemble `PcgLean`, `NewEigenvalues`), unfinished parts. Not a default target. Guide: `Misc/README.md` | `RqcLean` and the main-line libraries; nothing imports it |
 
 ## How they relate
@@ -66,6 +67,9 @@ Projects with their own README describe their layout there.
   it is `PathGap` in `Designs/Lift/StrongKDesign/Middle/PathGapValue.lean`.
 - **Trees.** The detailed results on random edges of complete trees go in `Designs/Trees/`; tree bounds that follow directly from a
   general theorem stay in `Designs/Architectures/`.
+- **Lower bounds.** A lower bound on a design goes in `Designs/LowerBounds/`, one folder per theorem (`Statement.lean` and
+  proofs). Only the audit files and `Misc` import that library. A lower bound that an upper-bound proof uses stays in the library
+  of that proof (for example `StrongKDesign/RandomEdge/Matched/CutLower.lean`), and tree bounds stay in `Designs/Trees/`.
 - **`Misc/`** holds results that are proved but not on the main line: superseded ones, side projects, unfinished parts. Module names
   are `Misc.<original module>`, namespaces unchanged. Files there may import the main line; nothing outside `Misc/` imports `Misc`,
   except `MiscAudit.lean`. A result with better constants but worse asymptotics than another result goes to `Misc/`. Never delete
@@ -80,6 +84,7 @@ Projects with their own README describe their layout there.
 grep -rn --include="*.lean" "import EntropyRates" RqcLean Monitored/ExactEntropy Monitored/Noisy Designs HigherMoment
 grep -rn --include="*.lean" "^import Trees" RqcLean Monitored HigherMoment Designs/K2 Designs/Lift Designs/Architectures Designs/Architectures.lean
 grep -rn --include="*.lean" "^import Architectures" Designs/K2 Designs/Lift
+grep -rn --include="*.lean" "^import LowerBounds" RqcLean Monitored HigherMoment Designs | grep -v "^Designs/LowerBounds"
 grep -rn --include="*.lean" "^import StrongKDesign" Designs/K2
 grep -rn --include="*.lean" "^import Misc" RqcLean Monitored Designs HigherMoment
 grep -rn '^import ExactEntropy' Monitored/Noisy Monitored/Noisy.lean | grep -v '^Monitored/Noisy/Statement.lean'

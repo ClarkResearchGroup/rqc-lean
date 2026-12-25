@@ -58,7 +58,7 @@ in `Core/RelativeConverse.lean` and the bounds on the crossing rate in `Core/Cro
 | `Marks`, `Voter` | graphical representation, duality (3.1), the sandwich of Theorem 2 |
 | `Core/` | the two criteria: `Basic` (expectations over random schedules), `OperatorInfluence` (operator influence = voter probability), `Voter` (influence deficit and its decay over blocks, reversal), `MixedLower` (the experiment for the lower bound), `SameKernel` and `SameValue` (same directions: the advantage is at most an expected number of classes minus one, which contracts over blocks), `Proof` (the theorems of `CoreStatement.lean`); `Tail` (the voter model from one site is not absorbed with probability at most `exp(G/2 − βR/9)`), `Conflicts` (conflicts of a sweep, wall cost), `BlockProof` (the theorems of `BlockStatement.lean`); `CutBoundary` (random edges, same directions, from a lower bound on every cut), `RandomEdgeHit` (`annAdvantage_le_of_hit`: random edges, from a hitting bound at a fixed number of gates) |
 | `RelativeProof`, `Core/{Merges, CrossingRate, RelativeChain, RelativeChannel, RelativeConverse}` | the relative-error criterion for two copies: merging of parts along a gate list; the crossing rate and the one-block potential estimate; the sign chain as a process on signed partitions; the comparison of the two-copy channel with Haar in the completely positive order; the converse |
-| `Coins` | coin model of the voter |
+| `Coins` | coin model of the voter; the number of inactive sites |
 | `Theorem3bRun` | conflict-indexed coins, Lemma 3 |
 | `Theorem3a`, `Theorem3b*`, `Theorem4*`, `WallProof`, `TheoremVMatch` (in `Misc/`) | the older depth bounds and their tools |
 | `WindowLists`, `Brickwork/GridDAdj`, `Brickwork/GridDBrick` | `Grid.HW` (list form of `HasWindows`), `Grid.everyTouched_of`; adjacency and windows of the `D`-dimensional grid; brickwork layers and their windows (the grid proofs, isoperimetry and headlines are in `Designs/Architectures/Grid/`) |
@@ -69,7 +69,7 @@ in `Core/RelativeConverse.lean` and the bounds on the crossing rate in `Core/Cro
 | `RandomEdge/TheoremU`, `RandomEdge/LemmaBb` | the Lyapunov function for i.i.d. edges, Lemma B(b) |
 | `RandomEdge/Same`, `RandomEdge/ProofStrong` | the output state as a linear function of the Choi matrix, the complementary outcome; `wmin_le_cutW`. The same-type bound for i.i.d. edges through `BlockEquilibration`'s Theorem R is in `Misc/StrongDesign/RandomEdge/` |
 | `RandomEdge/ProofVol` | the two theorems of `RandomEdge/VolStatement.lean`, through the two criteria: the Lyapunov function bounds the expected number of inactive sites (mixed types), and `w_min` bounds every cut (same directions) |
-| `RandomEdge/Restart`, `RandomEdge/Hit` | monotonicity and powers of the annealed voter; the number of inactive sites. The 2-design theorems from a fill time or a hitting time are in `Misc/StrongDesign/RandomEdge/` |
+| `RandomEdge/Restart`, `RandomEdge/Hit` | monotonicity and powers of the annealed voter; the rate of the contraction for the number of inactive sites. The 2-design theorems from a fill time or a hitting time are in `Misc/StrongDesign/RandomEdge/` |
 | `PropR`, `CompleteK1` (in `Misc/StrongDesign/`) | Propositions R1, R4; the complete-graph bound K1 |
 | `BridgeBEWindows`, `BridgeBE` | schedules, windows, gate and global Haar measures and the Choi matrix of `BlockEquilibration` matched with ours; `RelErr` from `designCorollary` |
 | `StrongAssembly`, `ProofStrong` | tools for windows; the strong-design theorems of `StrongStatement.lean`, through the two criteria |

@@ -20,6 +20,8 @@ The voter model of `Statement.lean` is rewritten as an expectation over independ
 * `ex_append` (composition), `ex_mono`, `ex_const`, `ex_add`, `ex_smul`, `ex_nonneg`.
 * `ex_eq_sum_kernel`: `ex q B V F = ∑ D, voterKernelL q B V D * F D`; `ex_ofFn_eq`; `alphaFrom_eq_ex`.
 * `exists_conflict_of_isWindow`: a window has a conflict at every non-absorbed set.
+* `StrongDesign.inactive D`: the number of sites outside `D`, set to `0` at `∅`. It is at least the indicator of the
+  non-absorbed sets (`notAbs_le_inactive`) and at most `n - 1` times it (`inactive_le_notAbs`).
 -/
 
 open Finset
@@ -396,6 +398,11 @@ theorem one_le_inactive {D : Finset (Fin n)} (h : ¬ Absorbed D) : 1 ≤ inactiv
   rw [inactive_eq_card_compl h]
   have hne : Dᶜ.Nonempty := nonempty_iff_ne_empty.2 fun h' => h (Or.inr (compl_eq_empty_iff _ |>.1 h'))
   exact_mod_cast hne.card_pos
+
+theorem notAbs_le_inactive (D : Finset (Fin n)) : Coins.notAbs D ≤ inactive D := by
+  by_cases hD : Absorbed D
+  · simpa [Coins.notAbs, hD] using inactive_nonneg D
+  · simpa [Coins.notAbs, hD] using one_le_inactive hD
 
 /-- On a non-empty set at least one site is active. -/
 theorem inactive_le_notAbs (D : Finset (Fin n)) : inactive D ≤ ((n : ℝ) - 1) * Coins.notAbs D := by

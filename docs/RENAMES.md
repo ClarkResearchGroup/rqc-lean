@@ -1188,3 +1188,12 @@ namespaces and statements are unchanged.
 | `Designs/K2/BlockEquilibration/RandomEdge/Statement` | `Misc/BlockEquilibration/RandomEdgeStatement` | `avgKernel`, `kappaR`, `deltaR`, `TheoremR`, `TheoremRDepth` |
 | `Designs/K2/BlockEquilibration/RandomEdge/Main` | `Misc/BlockEquilibration/RandomEdge/Main` | whole file |
 | `Designs/K2/BlockEquilibration/RandomEdge/Depth` | `Misc/BlockEquilibration/RandomEdge/Depth` | `theoremRDepth` |
+
+## Library of lower bounds (24 Dec 2026)
+
+Lower bounds that no upper-bound proof uses are in the new library `LowerBounds` (`Designs/LowerBounds/`). Namespaces are unchanged.
+
+| from | to | declarations |
+|---|---|---|
+| `Designs/Lift/StrongKDesign/OrderLower/{Haar,Proof,Statement}` | `Designs/LowerBounds/Order/{Haar,Proof,Statement}` | whole files; `OrderRankBound` and `OrderGateLower` now cover random schedules, `finrank_outSpan_le` is replaced by `finrank_setSpan_le` |
+| `Designs/Architectures/Sweeps/TreeSlow{Statement,Support,Recursion,Proof}` | `Designs/LowerBounds/TreeSlow/{Statement,Support,Recursion,Proof}` | whole files |

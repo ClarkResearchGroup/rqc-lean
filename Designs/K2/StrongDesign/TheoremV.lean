@@ -7,11 +7,14 @@ Note: `StrongDesign/note/theorem_v.md`, Section 4c.
 
 The Lyapunov function `F = min_o P_o` of Theorem W (`TheoremW.lean`) is multiplied by at most `1 − ρ` in expectation by
 one random block (`sum_ex_FW_block`, `TheoremVBlock.lean`; the expectation over the block index is taken before the
-bound on `F`). Chaining `R` independent blocks (`sum_ex_iid`), with `1[not absorbed] ≤ Ω² λ^{diam} F` and `F ≤ 1`, gives
-`E alpha(S, V) ≤ Ω² λ^{diam} (1 − ρ)^R`.
+bound on `F`). Chaining `R` independent blocks (`sum_ex_iid`), with `F ≤ 1` and `Ω² λ^{diam} F` at least `5/3` times
+the number of inactive sites, bounds the expected number of inactive sites and `E alpha(S, V)` by
+`Ω² λ^{diam} (1 − ρ)^R`.
 
 ## Main results
 
+* `theoremVAvg_inactive`: the bound for `5/3` times the expected number of inactive sites, the quantity in the influence
+  criterion.
 * `theoremVAvg : TheoremVAvg`. The version for fixed blocks (`theoremV`) is in `Misc/StrongDesign/TheoremV.lean`.
 -/
 
@@ -78,9 +81,15 @@ namespace StrongDesign
 
 open StrongDesign.Coins StrongDesign.WCharge StrongDesign.WProof StrongDesign.VProof
 
-/-- Theorem V, averaged form: `E alpha(S, V) ≤ Ω² λ^{diam} (1 − ρ)^R`. -/
-theorem theoremVAvg : TheoremVAvg := by
-  intro n q G lam Ω ρ ι _ p B R V hq hn hG hl hlq hp hp1 hadj hΩ hρ
+/-- Theorem V, averaged form, for the expected number of inactive sites. -/
+theorem theoremVAvg_inactive (n q : ℕ) (G : SimpleGraph (Fin n)) (lam Ω ρ : ℝ) (ι : Type) [Fintype ι] (p : ι → ℝ)
+    (B : ι → List (Edge n)) (R : ℕ) (V : Finset (Fin n)) (hq : 2 ≤ q) (hn : 2 ≤ n) (hG : G.Connected) (hl : 1 ≤ lam)
+    (hlq : lam < (q : ℝ) ^ 2) (hp : ∀ i, 0 ≤ p i) (hp1 : ∑ i, p i = 1)
+    (hadj : 1 < lam → ∀ i, ∀ e ∈ B i, G.Adj e.1.1 e.1.2) (hΩ : ∀ o, volW G lam o ≤ Ω)
+    (hρ : ∀ (o : Fin n) (A : Finset (Fin n)), ¬ Absorbed A → 1 ≤ massW G lam o A →
+      ρ ≤ ratioV q G lam o A (∑ i, p i * min (wallWt G lam o (B i) A) (m0U q lam + massW G lam o A))) :
+    5 / 3 * ∑ f : Fin R → ι, (∏ k, p (f k)) * ex q (List.ofFn fun k => B (f k)).flatten V inactive ≤
+      Ω ^ 2 * lam ^ G.diam * (1 - ρ) ^ R := by
   have hl0 : 0 < lam := by linarith
   have hB : ∀ i, ∀ e ∈ B i, G.Adj e.1.1 e.1.2 ∨ lam = 1 := fun i e he => by
     rcases hl.lt_or_eq with h | h
@@ -90,12 +99,13 @@ theorem theoremVAvg : TheoremVAvg := by
   have hη : 0 ≤ 1 - ρ := by linarith
   have hiid := sum_ex_iid (q := q) p hp B hη (fun V' => sum_ex_FW_block p hp hp1 B hq hn hG hl hlq hB hρ V') R V
   have hK : 0 ≤ Ω ^ 2 * lam ^ G.diam := by positivity
-  simp only [alphaFrom_listSched]
-  calc ∑ f : Fin R → ι, (∏ k, p (f k)) * ex q (List.ofFn fun k => B (f k)).flatten V notAbs
-      ≤ ∑ f : Fin R → ι, (∏ k, p (f k)) *
+  calc 5 / 3 * ∑ f : Fin R → ι, (∏ k, p (f k)) * ex q (List.ofFn fun k => B (f k)).flatten V inactive
+      = ∑ f : Fin R → ι, (∏ k, p (f k)) * (5 / 3 * ex q (List.ofFn fun k => B (f k)).flatten V inactive) := by
+        rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun f _ => ?_; ring
+    _ ≤ ∑ f : Fin R → ι, (∏ k, p (f k)) *
           (Ω ^ 2 * lam ^ G.diam * ex q (List.ofFn fun k => B (f k)).flatten V (FW q G lam)) :=
         Finset.sum_le_sum fun f _ => mul_le_mul_of_nonneg_left (by
-          rw [← ex_smul]; exact ex_mono q _ V fun D => notAbs_le hn hG hl hlq hΩ D)
+          rw [← ex_smul, ← ex_smul]; exact ex_mono q _ V fun D => inactive_le_FW hn hG hl hlq hΩ D)
           (Finset.prod_nonneg fun k _ => hp (f k))
     _ = Ω ^ 2 * lam ^ G.diam *
           ∑ f : Fin R → ι, (∏ k, p (f k)) * ex q (List.ofFn fun k => B (f k)).flatten V (FW q G lam) := by
@@ -104,5 +114,18 @@ theorem theoremVAvg : TheoremVAvg := by
     _ ≤ Ω ^ 2 * lam ^ G.diam * ((1 - ρ) ^ R * 1) :=
         mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left (FW_le_one hn hl hlq V) (pow_nonneg hη R)) hK
     _ = Ω ^ 2 * lam ^ G.diam * (1 - ρ) ^ R := by ring
+
+/-- Theorem V, averaged form: `E alpha(S, V) ≤ Ω² λ^{diam} (1 − ρ)^R`. -/
+theorem theoremVAvg : TheoremVAvg := by
+  intro n q G lam Ω ρ ι _ p B R V hq hn hG hl hlq hp hp1 hadj hΩ hρ
+  refine le_trans ?_ (theoremVAvg_inactive n q G lam Ω ρ ι p B R V hq hn hG hl hlq hp hp1 hadj hΩ hρ)
+  simp only [alphaFrom_listSched]
+  have hP : ∀ f : Fin R → ι, 0 ≤ ∏ k, p (f k) := fun f => Finset.prod_nonneg fun k _ => hp (f k)
+  have h1 : ∑ f : Fin R → ι, (∏ k, p (f k)) * ex q (List.ofFn fun k => B (f k)).flatten V notAbs ≤
+      ∑ f : Fin R → ι, (∏ k, p (f k)) * ex q (List.ofFn fun k => B (f k)).flatten V inactive :=
+    Finset.sum_le_sum fun f _ => mul_le_mul_of_nonneg_left (ex_mono q _ V notAbs_le_inactive) (hP f)
+  have h0 : 0 ≤ ∑ f : Fin R → ι, (∏ k, p (f k)) * ex q (List.ofFn fun k => B (f k)).flatten V inactive :=
+    Finset.sum_nonneg fun f _ => mul_nonneg (hP f) (ex_nonneg q _ V inactive_nonneg)
+  linarith only [h0, h1]
 
 end StrongDesign
