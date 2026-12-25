@@ -37,8 +37,7 @@ theorem middleGSweepGapP : MiddleGSweepGapP := fun _ _ _ _ hq _ =>
 
 /-- **`WindowsKDesign`** (`Results/Strong/Additive/HigherMoments/Criteria.lean`). The windows are dealt out in order as
 seed, middle, middle, seed. The middle theorem `middleGSweepGapP` bounds the first half for the forward law and the
-second
-half for the inverse law, and `cascadeLift` joins the halves. -/
+second half for the inverse law, and `cascadeLift` joins the halves. -/
 theorem windowsKDesign : WindowsKDesign := by
   intro n q k g P R₂ ε R M S hn hq hg hk hε0 hε1 hK2 hP hS hR
   change 2 * ⌈R₂ (etaArbP n q k (headlineTheta ε k))⌉₊ +

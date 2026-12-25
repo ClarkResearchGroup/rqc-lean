@@ -44,9 +44,8 @@ def RandomEdgeMatchedLogLog : Prop :=
       IsStrongDesign (randomEdgeLaw q (reW G) T) k θ
 
 /-- **From a 2-design to a `k`-design, with an additional term `(E/c) log n`.** Let `c` be the edge connectivity of
-the connected
-graph `G` and `θ ≤ 1/4`. If `T₂` uniformly random edges of `G` form a strong `θ`-approximate 2-design, then every
-`T ≥ 50 · middleC q k · (T₂ + (E/c) log n)` of them form a strong `θ`-approximate `k`-design. -/
+the connected graph `G` and `θ ≤ 1/4`. If `T₂` uniformly random edges of `G` form a strong `θ`-approximate 2-design,
+then every `T ≥ 50 · middleC q k · (T₂ + (E/c) log n)` of them form a strong `θ`-approximate `k`-design. -/
 def RandomEdgeMatchedLogConstCasc : Prop :=
   ∀ (q k : ℕ), 2 ≤ q → 2 ≤ k →
     ∀ (n c : ℕ) (θ : ℝ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (T₂ T : ℕ),

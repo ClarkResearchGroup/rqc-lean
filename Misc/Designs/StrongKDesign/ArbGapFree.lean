@@ -13,8 +13,8 @@ import Misc.Designs.StrongKDesign.LadderLemmas
 # Strong `k`-designs on arbitrary architectures in terms of the path gap
 
 Proofs of the statements of `Misc/Designs/StrongKDesign/ArbGapStatement.lean`. Each is the corresponding statement of
-`Designs/Model/WindowsStatement.lean` or `Misc/Designs/StrongKDesign/Rows/Statement.lean` (`arbBlocksK`, `arbWindowsK`,
-`pathRowK`, `expanderRowK`, `pathStairK`, `pathBrickK`) at `κ = 136`, with the middle theorem supplied by
+`Misc/Designs/StrongKDesign/ArbStatement.lean` or `Misc/Designs/StrongKDesign/Rows/Statement.lean` (`ArbBlocksK`,
+`ArbWindowsK`, `PathRowK`, `ExpanderRowK`, `PathStairK`, `PathBrickK`) at `κ = 136`, with the middle theorem supplied by
 `middleGSweep_pathGap` (`Misc/Designs/StrongKDesign/MiddleArbFree.lean`), the positivity `0 < etaArb n q k θ` by
 `etaArb_pos`, and the block accuracy `kEpsL 136 ε k (etaArb n q k)` evaluated to `etaArb n q k θ` by `kEpsL_136_arb`.
 

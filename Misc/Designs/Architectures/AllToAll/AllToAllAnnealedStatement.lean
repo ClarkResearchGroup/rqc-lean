@@ -5,11 +5,11 @@ import Misc.Designs.StrongKDesign.Middle.PathGap
 /-!
 # Strong `k`-designs from all-to-all random circuits, annealed constants: statements
 
-This file imports only Mathlib, through `StrongKDesign/AllToAllAnnealedStatement.lean` (`annT2`, `Nann`) and the
-Statement files it imports (`Misc/Designs/StrongKDesign/AllToAllStatement.lean`: `iidLaw`;
-`Results/ConstantsInternal.lean`: `arbEll`, `arbKblk`, `arbLam`, `etaArb`;
-`Misc/Designs/StrongKDesign/LadderStatement.lean`: `kTheta`; `Designs/Model/PathGapStatement.lean`: `pathGap`;
-`Designs/Model/ErrorStatement.lean`: `SErrLe`), and is part of the audit surface. The proofs are in
+The gate counts `annT2` and `Nann` are defined in
+`Misc/Designs/StrongKDesign/RandomEdge/AllToAllAnnealedStatement.lean`, `iidLaw` in
+`Designs/Model/AllToAllStatement.lean`, `arbEll`, `arbKblk`, `arbLam` and `etaArb` in `Results/ConstantsInternal.lean`,
+`kTheta` in `Misc/Designs/StrongKDesign/LadderStatement.lean`, `pathGap` in
+`Misc/Designs/StrongKDesign/Middle/PathGap.lean` and `SErrLe` in `Designs/Model/ErrorStatement.lean`. The proofs are in
 `Misc/Designs/Architectures/AllToAll/Annealed/Assembly.lean`.
 
 ## The theorem in words
@@ -17,7 +17,7 @@ Statement files it imports (`Misc/Designs/StrongKDesign/AllToAllStatement.lean`:
 Take `n ≥ 2` qudits of local dimension `q ≥ 2` and a circuit of `T` two-qudit gates. Gate `t` acts on a pair of
 distinct qudits chosen uniformly at random (an ordered pair, each with probability `1/(n(n − 1))`) and is a
 Haar-random unitary on `U(q²)`; all pair choices and all gates are independent. Let `k ≥ 3`, `0 < ε ≤ 1`, and let
-`Δ = pathGap q k` be the path gap (`Designs/Model/PathGapStatement.lean`). If
+`Δ = pathGap q k` be the path gap (`Misc/Designs/StrongKDesign/Middle/PathGap.lean`). If
 `T ≥ annDepth n q k Δ ε`, the circuit unitary is an `ε`-approximate strong `k`-design (`SErrLe`,
 `Designs/Model/ErrorStatement.lean`).
 
@@ -37,7 +37,7 @@ To leading order, `annDepth = O(k² n (log n + 2^k log(1/ε))² / Δ)` gates.
 ## Main definitions
 
 * `annDepth`: `(k − 1) annT2 + (k − 2) Nann` (the counts `annA`, `annA0`, `annNord`, `annNq`, `Nann`, `annT2` are
-  defined in `StrongKDesign/AllToAllAnnealedStatement.lean`).
+  defined in `Misc/Designs/StrongKDesign/RandomEdge/AllToAllAnnealedStatement.lean`).
 
 ## Main statement
 

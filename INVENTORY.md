@@ -44,7 +44,7 @@ Code hygiene
 14. **Optional renames.** `Variance/Klein2`, `Misc/PcgLean/Cert/MSound`, `Misc/PcgLean/Cert/QSound` have names that could follow their content (`docs/RENAMES.md`, block `OPT`). "Final" stays in the headline names (`theoremVar2_final`, `TheoremVar2'Final`, ...).
 15. **Definitions of single architectures in general folders.** Several cannot move until definitions are split out of Statement files; the table at the end of `Designs/KCopies/README.md` lists them. `starGraph`, which three files of `Results/` use, is in a file on random edges (`Designs/Strong/Additive/HigherMoments/RandomEdges/GateCountDefsStatement.lean`) and belongs with the graphs in `Designs/Graphs/`.
 16. **Two names for one count.** `reBd` (`Results/LowerBounds/Geometry.lean`) and `cutEdges` (`Results/LowerBounds/RelativeError.lean`) both count the edges of a graph that leave a set of sites.
-17. **Edge law in `RelativeDesignEdges` and `RelativeDesignTree`.** Both statements carry two hypotheses `h0`, `h1` that make the uniform weight a probability distribution. They follow from the graph having an edge, and `randomEdgeLaw`, which the other statements use, contains the proof.
+17. **Edge law in `RelativeDesignEdges` and `RelativeDesignTree`.** Both statements carry two hypotheses `h0`, `h1` that make the uniform weight a probability distribution. They follow from the graph having an edge, and `randomEdgeLaw`, which the other statements use, is defined without them.
 
 ## Open decisions
 

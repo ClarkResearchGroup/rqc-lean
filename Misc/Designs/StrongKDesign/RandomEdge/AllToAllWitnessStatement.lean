@@ -4,15 +4,15 @@ import Designs.Strong.Additive.HigherMoments.Criteria.WitnessLength
 /-!
 # All-to-all random circuits, single logarithm in `n`: constants
 
-This file imports only Mathlib, through `StrongKDesign/AllToAllAnnealedStatement.lean` (`annT2`, `annNq`) and the
-Statement files it imports (`Misc/Designs/StrongKDesign/AllToAllStatement.lean`: `iidLaw`;
-`Results/ConstantsInternal.lean`: `arbEll`, `arbLam`, `etaArb`,
-`midJ`, `midTmin`; `Misc/Designs/StrongKDesign/LadderStatement.lean`: `kTheta`;
-`Designs/Model/PathGapStatement.lean`: `pathGap`), and is part of the audit surface. It defines the constants, gate
-counts and large-system hypothesis of the single-log all-to-all theorem. The headline itself (`witDepth`,
-`AllToAllKDesignWitness`) is stated in `Misc/Designs/Architectures/AllToAll/AllToAllWitnessStatement.lean`; the general witness
-machinery (`StrongKDesign/Witness/*`, `Designs/Strong/Additive/HigherMoments/Criteria/Constants.lean`) and the star
-statement use the definitions below.
+This file defines the constants, gate counts and large-system hypothesis of the theorem on all-to-all circuits with a
+single logarithm in `n`. The theorem itself (`witDepth`, `AllToAllKDesignWitness`) is stated in
+`Misc/Designs/Architectures/AllToAll/AllToAllWitnessStatement.lean`. The proofs in
+`Misc/Designs/StrongKDesign/RandomEdge/Witness/` and `Misc/Designs/StrongKDesign/Witness/`,
+`Designs/Strong/Additive/HigherMoments/Criteria/Constants.lean` and the statement for the star use related definitions.
+
+`annT2` and `annNq` are defined in `Misc/Designs/StrongKDesign/RandomEdge/AllToAllAnnealedStatement.lean`, `witM1` in
+`Designs/Strong/Additive/HigherMoments/Criteria/WitnessLength.lean`, `arbEll`, `arbLam`, `etaArb`, `midJ` and `midTmin`
+in `Results/ConstantsInternal.lean` and `kTheta` in `Misc/Designs/StrongKDesign/LadderStatement.lean`.
 
 ## Constants
 
