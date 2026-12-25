@@ -249,7 +249,7 @@ private theorem gate_balance {r : ℝ} (e : Gate n) (x y : Config n) :
     have h4 : x ≠ y := fun h => h1 h.symm
     simp [BlockEquilibration.gateKernel, h1, h2, h3, h4]
 
-private theorem sched_balance {r : ℝ} (R : List (Gate n)) (x y : Config n) :
+theorem sched_balance {r : ℝ} (R : List (Gate n)) (x y : Config n) :
     piWeight r x * schedKernel r R x y = piWeight r y * schedKernel r R.reverse y x := by
   induction R generalizing x y with
   | nil =>
@@ -265,7 +265,7 @@ private theorem sched_balance {r : ℝ} (R : List (Gate n)) (x y : Config n) :
     rw [← mul_assoc, gate_balance]
     linear_combination BlockEquilibration.gateKernel r e z x * ih z y
 
-private theorem sector_balance {r : ℝ} (x y : Config n) :
+theorem sector_balance {r : ℝ} (x y : Config n) :
     piWeight r x * sectorKernel r x y = piWeight r y * sectorKernel r y x := by
   unfold sectorKernel sectorWeight
   by_cases h : parity x = parity y
@@ -273,7 +273,7 @@ private theorem sector_balance {r : ℝ} (x y : Config n) :
     ring
   · rw [ite_eq_right h, ite_eq_right (Ne.symm h), mul_zero, mul_zero]
 
-private theorem sum_sectorKernel {r : ℝ} (hr : 1 < r) (σ : Config n) : ∑ τ, sectorKernel r σ τ = 1 := by
+theorem sum_sectorKernel {r : ℝ} (hr : 1 < r) (σ : Config n) : ∑ τ, sectorKernel r σ τ = 1 := by
   have hpos : 0 < ∑ y : Config n with parity y = parity σ, piWeight r y :=
     Finset.sum_pos (fun y _ => piWeight_pos hr y) ⟨σ, by simp⟩
   have h : ∀ τ, sectorKernel r σ τ = if parity τ = parity σ then
@@ -318,32 +318,32 @@ section Value
 variable {α : Type*} [Fintype α] [DecidableEq α]
 
 /-- The acceptance probability of the measure-and-prepare map with kernel `w`. -/
-private def val (Q₁ Q₂ : Query) (x : Experiment n q α) (E : Matrix (Reg n q × α) (Reg n q × α) ℂ) :
+def kernelVal (Q₁ Q₂ : Query) (x : Experiment n q α) (E : Matrix (Reg n q × α) (Reg n q × α) ℂ) :
     (Config n → Config n → ℝ) →ₗ[ℝ] ℝ where
   toFun w := (E * outMap (Nfam x.V) x.ρ Q₁.forward (kap (n := n) (q := q) Q₁ Q₂) (mpL Xchoi w)).trace.re
   map_add' u v := by simp only [map_add, Matrix.mul_add, Matrix.trace_add, Complex.add_re]
   map_smul' c u := by
     simp only [map_smul, Matrix.mul_smul, Matrix.trace_smul, Complex.smul_re, RingHom.id_apply]
 
-private theorem val_nonneg (hq : 2 ≤ q) (Q₁ Q₂ : Query) (x : Experiment n q α)
+theorem kernelVal_nonneg (hq : 2 ≤ q) (Q₁ Q₂ : Query) (x : Experiment n q α)
     {E : Matrix (Reg n q × α) (Reg n q × α) ℂ} (hE : E.PosSemidef) {w : Config n → Config n → ℝ}
-    (hw : ∀ σ τ, 0 ≤ w σ τ) : 0 ≤ val Q₁ Q₂ x E w :=
+    (hw : ∀ σ τ, 0 ≤ w σ τ) : 0 ≤ kernelVal Q₁ Q₂ x E w :=
   re_trace_mul_nonneg hE (outMap_posSemidef (Nfam x.V) x.ρ_psd Q₁.forward (kap (n := n) (q := q) Q₁ Q₂)
     (J := mp Xchoi w) (posSemidef_measurePrepare hq w hw Xchoi_posSemidef))
 
-private theorem val_le_val_one (hq : 2 ≤ q) (Q₁ Q₂ : Query) (x : Experiment n q α)
+theorem kernelVal_le_one (hq : 2 ≤ q) (Q₁ Q₂ : Query) (x : Experiment n q α)
     {w : Config n → Config n → ℝ} (hw : ∀ σ τ, 0 ≤ w σ τ) :
-    val Q₁ Q₂ x x.E w ≤ val Q₁ Q₂ x 1 w := by
-  have h := val_nonneg hq Q₁ Q₂ x x.E_le_one hw
-  have e : val Q₁ Q₂ x (1 - x.E) w = val Q₁ Q₂ x 1 w - val Q₁ Q₂ x x.E w := by
+    kernelVal Q₁ Q₂ x x.E w ≤ kernelVal Q₁ Q₂ x 1 w := by
+  have h := kernelVal_nonneg hq Q₁ Q₂ x x.E_le_one hw
+  have e : kernelVal Q₁ Q₂ x (1 - x.E) w = kernelVal Q₁ Q₂ x 1 w - kernelVal Q₁ Q₂ x x.E w := by
     change (_ : Matrix (Reg n q × α) (Reg n q × α) ℂ).trace.re = _ - _
     rw [Matrix.sub_mul, Matrix.trace_sub, Complex.sub_re]
     rfl
   linarith
 
-private theorem val_haar (hn : 2 ≤ n) (hq : 2 ≤ q) (Q₁ Q₂ : Query) (hQ : Q₂.forward = Q₁.forward)
+theorem kernelVal_haar (hn : 2 ≤ n) (hq : 2 ≤ q) (Q₁ Q₂ : Query) (hQ : Q₂.forward = Q₁.forward)
     (x : Experiment n q α) :
-    val Q₁ Q₂ x x.E (sectorKernel (q : ℝ)) =
+    kernelVal Q₁ Q₂ x x.E (sectorKernel (q : ℝ)) =
       ∫ U, accept Q₁ Q₂ x (U : Matrix (Reg n q) (Reg n q) ℂ) ∂haar (Reg n q) := by
   have e1 : choiH (n := n) (q := q) = mpL Xchoi (sectorKernel (n := n) (q : ℝ)) := by
     unfold choiH
@@ -362,9 +362,9 @@ private theorem val_haar (hn : 2 ≤ n) (hq : 2 ≤ q) (Q₁ Q₂ : Query) (hQ :
   rw [← e1]
   rfl
 
-private theorem val_sched (hq : 2 ≤ q) (Q₁ Q₂ : Query) (hQ : Q₂.forward = Q₁.forward)
+theorem kernelVal_sched (hq : 2 ≤ q) (Q₁ Q₂ : Query) (hQ : Q₂.forward = Q₁.forward)
     (x : Experiment n q α) {L : ℕ} (S : Fin L → Edge n) (h : EveryTouched S) :
-    val Q₁ Q₂ x x.E (schedKernel (q : ℝ) (toGateList S)) =
+    kernelVal Q₁ Q₂ x x.E (schedKernel (q : ℝ) (toGateList S)) =
       ∫ g, accept Q₁ Q₂ x (circuit S g) ∂gateMeasure q L := by
   have e2 : choiS (q := q) S = mpL Xchoi (schedKernel (q : ℝ) (toGateList S)) := by
     unfold choiS
@@ -382,13 +382,13 @@ private theorem val_sched (hq : 2 ≤ q) (Q₁ Q₂ : Query) (hQ : Q₂.forward 
   rfl
 
 /-- With the effect `1`, Haar is accepted with probability one. -/
-private theorem val_one_sector (hn : 2 ≤ n) (hq : 2 ≤ q) (Q₁ Q₂ : Query) (hQ : Q₂.forward = Q₁.forward)
-    (x : Experiment n q α) : val Q₁ Q₂ x 1 (sectorKernel (q : ℝ)) = 1 := by
+private theorem kernelVal_one_sector (hn : 2 ≤ n) (hq : 2 ≤ q) (Q₁ Q₂ : Query) (hQ : Q₂.forward = Q₁.forward)
+    (x : Experiment n q α) : kernelVal Q₁ Q₂ x 1 (sectorKernel (q : ℝ)) = 1 := by
   let y : Experiment n q α :=
     { x with E := 1, E_psd := Matrix.PosSemidef.one, E_le_one := by simpa using Matrix.PosSemidef.zero }
-  have h : val Q₁ Q₂ x 1 (sectorKernel (q : ℝ)) =
+  have h : kernelVal Q₁ Q₂ x 1 (sectorKernel (q : ℝ)) =
       ∫ U, accept Q₁ Q₂ y (U : Matrix (Reg n q) (Reg n q) ℂ) ∂haar (Reg n q) :=
-    val_haar hn hq Q₁ Q₂ hQ y
+    kernelVal_haar hn hq Q₁ Q₂ hQ y
   have h1 : ∀ U : UG (Reg n q), accept Q₁ Q₂ y (U : Matrix (Reg n q) (Reg n q) ℂ) = 1 := by
     intro U
     change ((1 : Matrix (Reg n q × α) (Reg n q × α) ℂ) * output Q₁ Q₂ y _).trace.re = 1
@@ -578,10 +578,10 @@ private theorem sum_mp_in (hq : 2 ≤ q) (w : Config n → Config n → ℝ) (hw
   have h0 : ∑ τ, (w σ τ : ℂ) = 0 := by exact_mod_cast hw σ
   rw [← Finset.sum_mul, ← Finset.sum_mul, h0, zero_mul, zero_mul]
 
-private theorem val_one_eq_zero (Q₁ Q₂ : Query) (x : Experiment n q α) (w : Config n → Config n → ℝ)
+private theorem kernelVal_one_eq_zero (Q₁ Q₂ : Query) (x : Experiment n q α) (w : Config n → Config n → ℝ)
     (h : ∀ c d b c' d' b', ∑ a, mp (Xchoi (n := n) (q := q)) w
       (kap (n := n) (q := q) Q₁ Q₂ ((c, d), (a, b))) (kap (n := n) (q := q) Q₁ Q₂ ((c', d'), (a, b'))) = 0) :
-    val Q₁ Q₂ x 1 w = 0 := by
+    kernelVal Q₁ Q₂ x 1 w = 0 := by
   change ((1 : Matrix (Reg n q × α) (Reg n q × α) ℂ) *
     Phi (Nfam x.V) x.ρ (Pm Q₁.forward (kap Q₁ Q₂) (mp Xchoi w))).trace.re = 0
   rw [Matrix.one_mul, trace_Phi_eq_zero, Complex.zero_re]
@@ -595,25 +595,25 @@ private theorem val_one_eq_zero (Q₁ Q₂ : Query) (x : Experiment n q α) (w :
 
 /-- If the value at the effect `1` depends on a kernel only through a marginal `m` for which `Π` splits into the
 pieces `Eₖ` with marginals `δₖ`, then a nonnegative kernel with marginal at most `F` has value at most `F`. -/
-private theorem val_one_le_of_marginal (hn : 2 ≤ n) (hq : 2 ≤ q) (Q₁ Q₂ : Query) (hQ : Q₂.forward = Q₁.forward)
+private theorem kernelVal_one_le_of_marginal (hn : 2 ≤ n) (hq : 2 ≤ q) (Q₁ Q₂ : Query) (hQ : Q₂.forward = Q₁.forward)
     (x : Experiment n q α) (K : Config n → Config n → ℝ) (E : Config n → Config n → Config n → ℝ)
     (hE0 : ∀ k σ τ, 0 ≤ E k σ τ) (hE : ∑ k, E k = sectorKernel (q : ℝ)) (m : Config n → ℝ) {F : ℝ}
-    (hm : ∀ k, m k ≤ F) (hzero : val Q₁ Q₂ x 1 (K - ∑ k, m k • E k) = 0) :
-    val Q₁ Q₂ x 1 K ≤ F := by
-  have h1 : ∑ k, val Q₁ Q₂ x 1 (E k) = 1 := by
-    rw [← map_sum, hE, val_one_sector hn hq Q₁ Q₂ hQ]
+    (hm : ∀ k, m k ≤ F) (hzero : kernelVal Q₁ Q₂ x 1 (K - ∑ k, m k • E k) = 0) :
+    kernelVal Q₁ Q₂ x 1 K ≤ F := by
+  have h1 : ∑ k, kernelVal Q₁ Q₂ x 1 (E k) = 1 := by
+    rw [← map_sum, hE, kernelVal_one_sector hn hq Q₁ Q₂ hQ]
   rw [map_sub, sub_eq_zero, map_sum] at hzero
   rw [hzero]
-  calc ∑ k, val Q₁ Q₂ x 1 (m k • E k) = ∑ k, m k * val Q₁ Q₂ x 1 (E k) :=
+  calc ∑ k, kernelVal Q₁ Q₂ x 1 (m k • E k) = ∑ k, m k * kernelVal Q₁ Q₂ x 1 (E k) :=
         Finset.sum_congr rfl fun k _ => by rw [map_smul, smul_eq_mul]
-    _ ≤ ∑ k, F * val Q₁ Q₂ x 1 (E k) := Finset.sum_le_sum fun k _ =>
-        mul_le_mul_of_nonneg_right (hm k) (val_nonneg hq Q₁ Q₂ x Matrix.PosSemidef.one (hE0 k))
+    _ ≤ ∑ k, F * kernelVal Q₁ Q₂ x 1 (E k) := Finset.sum_le_sum fun k _ =>
+        mul_le_mul_of_nonneg_right (hm k) (kernelVal_nonneg hq Q₁ Q₂ x Matrix.PosSemidef.one (hE0 k))
     _ = F := by rw [← Finset.mul_sum, h1, mul_one]
 
 /-- A nonnegative kernel with row sums at most `F` has value at most `F` if the last query reads `Uᵀ` or `U†`. -/
-private theorem val_one_le_rows (hn : 2 ≤ n) (hq : 2 ≤ q) (Q₁ Q₂ : Query) (hQ : Q₂.forward = Q₁.forward)
+theorem kernelVal_one_le_rows (hn : 2 ≤ n) (hq : 2 ≤ q) (Q₁ Q₂ : Query) (hQ : Q₂.forward = Q₁.forward)
     (hQ₂ : ∀ p : Reg n q × Reg n q, Q₂.idx p = p.swap) (x : Experiment n q α)
-    (K : Config n → Config n → ℝ) {F : ℝ} (hK : ∀ σ, ∑ τ, K σ τ ≤ F) : val Q₁ Q₂ x 1 K ≤ F := by
+    (K : Config n → Config n → ℝ) {F : ℝ} (hK : ∀ σ, ∑ τ, K σ τ ≤ F) : kernelVal Q₁ Q₂ x 1 K ≤ F := by
   have hq' : (1 : ℝ) < q := by exact_mod_cast hq
   set E : Config n → Config n → Config n → ℝ := fun k σ τ => if σ = k then sectorKernel (q : ℝ) σ τ else 0
     with hE
@@ -622,14 +622,14 @@ private theorem val_one_le_rows (hn : 2 ≤ n) (hq : 2 ≤ q) (Q₁ Q₂ : Query
     intro σ τ
     simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul, hE, mul_ite, mul_zero, Finset.sum_ite_eq,
       Finset.mem_univ, ite_true]
-  refine val_one_le_of_marginal hn hq Q₁ Q₂ hQ x K E (fun k σ τ => ?_) ?_ m hK ?_
+  refine kernelVal_one_le_of_marginal hn hq Q₁ Q₂ hQ x K E (fun k σ τ => ?_) ?_ m hK ?_
   · simp only [hE]
     split_ifs
     · exact sectorKernel_nonneg hq' _ _
     · exact le_rfl
   · funext σ τ
     simp only [Finset.sum_apply, hE, Finset.sum_ite_eq, Finset.mem_univ, ite_true]
-  · refine val_one_eq_zero Q₁ Q₂ x _ fun c d b c' d' b' => ?_
+  · refine kernelVal_one_eq_zero Q₁ Q₂ x _ fun c d b c' d' b' => ?_
     simp only [kap, hQ₂, Prod.swap_prod_mk]
     refine sum_mp_in hq _ (fun σ => ?_) _ _ _ _ _ _
     simp only [Pi.sub_apply, happ, Finset.sum_sub_distrib, ← Finset.mul_sum, sum_sectorKernel hq', mul_one]
@@ -637,10 +637,10 @@ private theorem val_one_le_rows (hn : 2 ≤ n) (hq : 2 ≤ q) (Q₁ Q₂ : Query
 
 /-- A nonnegative kernel with `π`-weighted column sums at most `F π` has value at most `F` if the last query reads
 `U` or `Ū`. -/
-private theorem val_one_le_cols (hn : 2 ≤ n) (hq : 2 ≤ q) (Q₁ Q₂ : Query) (hQ : Q₂.forward = Q₁.forward)
+theorem kernelVal_one_le_cols (hn : 2 ≤ n) (hq : 2 ≤ q) (Q₁ Q₂ : Query) (hQ : Q₂.forward = Q₁.forward)
     (hQ₂ : ∀ p : Reg n q × Reg n q, Q₂.idx p = p) (x : Experiment n q α)
     (K : Config n → Config n → ℝ) {F : ℝ}
-    (hK : ∀ τ, ∑ σ, piWeight (q : ℝ) σ * K σ τ ≤ F * piWeight (q : ℝ) τ) : val Q₁ Q₂ x 1 K ≤ F := by
+    (hK : ∀ τ, ∑ σ, piWeight (q : ℝ) σ * K σ τ ≤ F * piWeight (q : ℝ) τ) : kernelVal Q₁ Q₂ x 1 K ≤ F := by
   have hq' : (1 : ℝ) < q := by exact_mod_cast hq
   set E : Config n → Config n → Config n → ℝ := fun k σ τ => if τ = k then sectorKernel (q : ℝ) σ τ else 0
     with hE
@@ -649,7 +649,7 @@ private theorem val_one_le_cols (hn : 2 ≤ n) (hq : 2 ≤ q) (Q₁ Q₂ : Query
     intro σ τ
     simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul, hE, mul_ite, mul_zero, Finset.sum_ite_eq,
       Finset.mem_univ, ite_true]
-  refine val_one_le_of_marginal hn hq Q₁ Q₂ hQ x K E (fun k σ τ => ?_) ?_ m
+  refine kernelVal_one_le_of_marginal hn hq Q₁ Q₂ hQ x K E (fun k σ τ => ?_) ?_ m
     (fun k => (div_le_iff₀ (piWeight_pos hq' k)).2 (hK k)) ?_
   · simp only [hE]
     split_ifs
@@ -657,7 +657,7 @@ private theorem val_one_le_cols (hn : 2 ≤ n) (hq : 2 ≤ q) (Q₁ Q₂ : Query
     · exact le_rfl
   · funext σ τ
     simp only [Finset.sum_apply, hE, Finset.sum_ite_eq, Finset.mem_univ, ite_true]
-  · refine val_one_eq_zero Q₁ Q₂ x _ fun c d b c' d' b' => ?_
+  · refine kernelVal_one_eq_zero Q₁ Q₂ x _ fun c d b c' d' b' => ?_
     simp only [kap, hQ₂]
     refine sum_mp_out hq _ (fun τ => ?_) _ _ _ _ _ _
     have h1 : ∀ σ, piWeight (q : ℝ) σ * (m τ * sectorKernel (q : ℝ) σ τ) =
@@ -761,22 +761,22 @@ theorem advantage_same_le_sameVal [NeZero q] (hq : 2 ≤ q) (hn : 2 ≤ n) (S : 
         sameVal th T ⊥ := by
     intro T
     rw [List.reverse_reverse, htheta, avgDir_Fval_eq_sameVal]
-  have hbound : ∀ y : Experiment n q α, val Q₁ Q₂ y 1 K ≤ sameVal th (lastSched Q₂ S) ⊥ := by
+  have hbound : ∀ y : Experiment n q α, kernelVal Q₁ Q₂ y 1 K ≤ sameVal th (lastSched Q₂ S) ⊥ := by
     intro y
     have rows : (∀ p : Reg n q × Reg n q, Q₂.idx p = p.swap) → lastSched Q₂ S = S →
-        val Q₁ Q₂ y 1 K ≤ sameVal th (lastSched Q₂ S) ⊥ := by
+        kernelVal Q₁ Q₂ y 1 K ≤ sameVal th (lastSched Q₂ S) ⊥ := by
       intro h1 h2
       rw [h2]
-      refine val_one_le_rows hn hq Q₁ Q₂ hQ.symm h1 y K fun σ => ?_
+      refine kernelVal_one_le_rows hn hq Q₁ Q₂ hQ.symm h1 y K fun σ => ?_
       rw [← hF]
       have := sum_pos_sector_sub_le hq' hn ((S.map toGate).reverse) σ
       rw [← toGateList_get] at this ⊢
       exact this
     have cols : (∀ p : Reg n q × Reg n q, Q₂.idx p = p) → lastSched Q₂ S = S.reverse →
-        val Q₁ Q₂ y 1 K ≤ sameVal th (lastSched Q₂ S) ⊥ := by
+        kernelVal Q₁ Q₂ y 1 K ≤ sameVal th (lastSched Q₂ S) ⊥ := by
       intro h1 h2
       rw [h2]
-      refine val_one_le_cols hn hq Q₁ Q₂ hQ.symm h1 y K fun τ => ?_
+      refine kernelVal_one_le_cols hn hq Q₁ Q₂ hQ.symm h1 y K fun τ => ?_
       have hR : toGateList S.get = ((S.reverse.map toGate).reverse).reverse := by
         rw [toGateList_get, List.reverse_reverse, List.map_reverse]
       have hbal : ∀ σ, piWeight (q : ℝ) σ * K σ τ =
@@ -796,19 +796,19 @@ theorem advantage_same_le_sameVal [NeZero q] (hq : 2 ≤ q) (hn : 2 ≤ n) (S : 
     · exact rows (fun _ => rfl) rfl
     · exact rows (fun _ => rfl) rfl
     · exact cols (fun _ => rfl) rfl
-  have hupper : ∀ y : Experiment n q α, val Q₁ Q₂ y y.E Qk - val Q₁ Q₂ y y.E P ≤
+  have hupper : ∀ y : Experiment n q α, kernelVal Q₁ Q₂ y y.E Qk - kernelVal Q₁ Q₂ y y.E P ≤
       sameVal th (lastSched Q₂ S) ⊥ := by
     intro y
-    have h1 := val_nonneg hq Q₁ Q₂ y y.E_psd (w := P + K - Qk) fun σ τ => by
+    have h1 := kernelVal_nonneg hq Q₁ Q₂ y y.E_psd (w := P + K - Qk) fun σ τ => by
       have := le_max_left (Qk σ τ - P σ τ) 0
       simp only [Pi.sub_apply, Pi.add_apply, hK]
       linarith
     rw [map_sub, map_add] at h1
-    have h2 := (val_le_val_one hq Q₁ Q₂ y hK0).trans (hbound y)
+    have h2 := (kernelVal_le_one hq Q₁ Q₂ y hK0).trans (hbound y)
     linarith
   have h1 := hupper x
   have h2 := hupper x.compl
-  rw [val_haar hn hq Q₁ Q₂ hQ.symm, val_sched hq Q₁ Q₂ hQ.symm _ _ hS] at h1 h2
+  rw [kernelVal_haar hn hq Q₁ Q₂ hQ.symm, kernelVal_sched hq Q₁ Q₂ hQ.symm _ _ hS] at h1 h2
   rw [integral_accept_compl_haar, integral_accept_compl_circuit] at h2
   unfold advantage
   rw [abs_le]

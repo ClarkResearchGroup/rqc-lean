@@ -54,6 +54,7 @@ For a connected graph G on n sites, further strong 2-design counts are in the na
 | One fixed sweep repeated, any maximum degree Δ | the same count with C(q, Δ, χ), χ the number of matching layers of the sweep | `repeatedSweepDesign` |
 | A schedule on the edges of G chosen for G and ε, maximum degree Δ | depth C(q, Δ) (diam G + log(n/ε)) | `twoDesignChosen` |
 | Independent random maximum matchings of the complete graph | 136 log(2n/ε) layers | `StrongDesign.twoDesignMatchings` |
+| Independent random perfect matchings, n ≥ 10 even, ε ≤ 1 | (2 log n + log(2/ε))/log(1/ρ) layers, ρ = 1/2 + 2u/3 − u²/6 with u = 2/(q² + 1); for qubits 6.64 log n + 3.32 log(1/ε) + 2.31 | `StrongDesign.twoDesignPerfectMatchings` |
 
 ### Random edges of a complete d-ary tree
 

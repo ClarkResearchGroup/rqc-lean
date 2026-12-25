@@ -119,6 +119,22 @@ File names in a row are relative to the folder above the table.
 | `OneGate` | a function of the site labels whose value changes at most by a given factor when both signs of a pair are flipped; how a gate improves this factor for the pairs that share a site with it |
 | `CircuitBound` | from these ratios to `MomentBetween`, the two-sided bound on the two-copy moment. Used for one-dimensional brickwork in `Designs/Weak/Relative/SecondMoments/Brickwork/` |
 
+`Designs/TwoCopies/SupportCoupling/`, one forward and one backward query, any random schedule:
+
+| Files | Content |
+|---|---|
+| `Rows` | for every experiment, weights on the starting strings that do not depend on the schedule and bound its advantage |
+| `Coupling` | the two chains run together, and the probability that they end differently (`siteLag`, `siteGap`) |
+| `Criterion` | the advantage is at most twice that probability plus the probability that some site is untouched. The schedule is averaged before the worst starting site is taken |
+
+`Designs/TwoCopies/LabelChain/`, two queries in the same direction, any random schedule:
+
+| Files | Content |
+|---|---|
+| `TotalVariation` | the total variation distance between the rows of the averaged label chain and the sector kernel bounds the advantage |
+| `GateLists` | lists of disjoint gates acting on functions of the labels |
+| `EdgeCoupling` | one layer of disjoint gates that covers all sites, on two label strings that differ at two sites |
+
 Other folders:
 
 | Files | Content |

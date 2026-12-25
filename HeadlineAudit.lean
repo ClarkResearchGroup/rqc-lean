@@ -92,6 +92,7 @@ the diff must be empty (the output must match `HeadlineAudit.expected`).
 /-! ### `Results/Strong/Additive/SecondMoments/Matchings.lean` -/
 
 #print axioms StrongDesign.twoDesignMatchings
+#print axioms StrongDesign.twoDesignPerfectMatchings
 
 /-! ### `Results/Strong/Additive/SecondMoments/Trees.lean` -/
 
@@ -213,6 +214,7 @@ example : StrongDesign.TwoDesignStar := StrongDesign.twoDesignStar
 example : StrongDesign.TwoDesignPath := StrongDesign.twoDesignPath
 example : StrongDesign.TwoDesignGridRandom := StrongDesign.twoDesignGridRandom
 example : StrongDesign.TwoDesignMatchings := StrongDesign.twoDesignMatchings
+example : StrongDesign.TwoDesignPerfectMatchings := StrongDesign.twoDesignPerfectMatchings
 example : StrongDesign.StrongDesignTreeModerate := StrongDesign.strongDesignTreeModerate
 example : StrongDesign.StrongDesignTree := StrongDesign.strongDesignTree
 example : StrongDesign.TreeDesignLower := StrongDesign.treeDesignLower

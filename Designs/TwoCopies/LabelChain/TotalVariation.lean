@@ -28,9 +28,6 @@ namespace StrongDesign
 
 open BlockEquilibration
 
-open private sched_balance sector_balance sum_sectorKernel val val_nonneg val_le_val_one val_haar val_sched
-  val_one_le_rows val_one_le_cols from Designs.TwoCopies.Criteria.SameKernel
-
 variable {n q : ℕ}
 
 /-- The kernel of the label chain, averaged over the schedule. The first gate acts first. -/
@@ -121,7 +118,7 @@ theorem advantage_same_le_labelKernel [NeZero q] (hq : 2 ≤ q) (hn : 2 ≤ n) (
   set K : Config n → Config n → ℝ := fun σ τ => max (Qk σ τ - P σ τ) 0 with hK
   have hK0 : ∀ σ τ, 0 ≤ K σ τ := fun σ τ => le_max_right _ _
   -- the averaged kernel is the average of the kernels
-  have hPval : ∀ y : Experiment n q α, val Q₁ Q₂ y y.E P = X.mean fun S => val Q₁ Q₂ y y.E (PS S) := by
+  have hPval : ∀ y : Experiment n q α, kernelVal Q₁ Q₂ y y.E P = X.mean fun S => kernelVal Q₁ Q₂ y y.E (PS S) := by
     intro y
     have e : P = ∑ ω, X.prob ω • PS (X.sched ω) := by
       funext σ τ
@@ -132,13 +129,13 @@ theorem advantage_same_le_labelKernel [NeZero q] (hq : 2 ≤ q) (hn : 2 ≤ n) (
       rw [toGateList_get, List.map_reverse]
     rw [e, map_sum]
     exact Finset.sum_congr rfl fun ω _ => by rw [map_smul, smul_eq_mul]
-  have hbound : ∀ y : Experiment n q α, val Q₁ Q₂ y 1 K ≤ δ := by
+  have hbound : ∀ y : Experiment n q α, kernelVal Q₁ Q₂ y 1 K ≤ δ := by
     intro y
-    have rows : (∀ p : Reg n q × Reg n q, Q₂.idx p = p.swap) → val Q₁ Q₂ y 1 K ≤ δ := fun h1 =>
-      val_one_le_rows hn hq Q₁ Q₂ hQ.symm h1 y K h'
-    have cols : (∀ p : Reg n q × Reg n q, Q₂.idx p = p) → val Q₁ Q₂ y 1 K ≤ δ := by
+    have rows : (∀ p : Reg n q × Reg n q, Q₂.idx p = p.swap) → kernelVal Q₁ Q₂ y 1 K ≤ δ := fun h1 =>
+      kernelVal_one_le_rows hn hq Q₁ Q₂ hQ.symm h1 y K h'
+    have cols : (∀ p : Reg n q × Reg n q, Q₂.idx p = p) → kernelVal Q₁ Q₂ y 1 K ≤ δ := by
       intro h1
-      refine val_one_le_cols hn hq Q₁ Q₂ hQ.symm h1 y K fun τ => ?_
+      refine kernelVal_one_le_cols hn hq Q₁ Q₂ hQ.symm h1 y K fun τ => ?_
       have hbal : ∀ σ, piWeight (q : ℝ) σ * K σ τ =
           piWeight (q : ℝ) τ * max (Qk τ σ - labelKernel q X τ σ) 0 := by
         intro σ
@@ -155,14 +152,14 @@ theorem advantage_same_le_labelKernel [NeZero q] (hq : 2 ≤ q) (hn : 2 ≤ n) (
     · exact cols fun _ => rfl
   -- the kernel of a schedule has acceptance probability in `[0, 1]`
   have hPS1 : ∀ (y : Experiment n q α) (S : List (Edge n)),
-      0 ≤ val Q₁ Q₂ y y.E (PS S) ∧ val Q₁ Q₂ y y.E (PS S) ≤ 1 := by
+      0 ≤ kernelVal Q₁ Q₂ y y.E (PS S) ∧ kernelVal Q₁ Q₂ y y.E (PS S) ≤ 1 := by
     intro y S
     have h0 : ∀ σ τ, 0 ≤ PS S σ τ := schedKernel_nonneg hq' _
-    refine ⟨val_nonneg hq Q₁ Q₂ y y.E_psd h0, (val_le_val_one hq Q₁ Q₂ y h0).trans ?_⟩
-    have rows : (∀ p : Reg n q × Reg n q, Q₂.idx p = p.swap) → val Q₁ Q₂ y 1 (PS S) ≤ 1 := fun h1 =>
-      val_one_le_rows hn hq Q₁ Q₂ hQ.symm h1 y _ fun σ => (sum_schedKernel hq' _ σ).le
-    have cols : (∀ p : Reg n q × Reg n q, Q₂.idx p = p) → val Q₁ Q₂ y 1 (PS S) ≤ 1 := fun h1 =>
-      val_one_le_cols hn hq Q₁ Q₂ hQ.symm h1 y _ fun τ => by
+    refine ⟨kernelVal_nonneg hq Q₁ Q₂ y y.E_psd h0, (kernelVal_le_one hq Q₁ Q₂ y h0).trans ?_⟩
+    have rows : (∀ p : Reg n q × Reg n q, Q₂.idx p = p.swap) → kernelVal Q₁ Q₂ y 1 (PS S) ≤ 1 := fun h1 =>
+      kernelVal_one_le_rows hn hq Q₁ Q₂ hQ.symm h1 y _ fun σ => (sum_schedKernel hq' _ σ).le
+    have cols : (∀ p : Reg n q × Reg n q, Q₂.idx p = p) → kernelVal Q₁ Q₂ y 1 (PS S) ≤ 1 := fun h1 =>
+      kernelVal_one_le_cols hn hq Q₁ Q₂ hQ.symm h1 y _ fun τ => by
         rw [one_mul]
         exact (sched_stationary hq' _ τ).le
     cases Q₂
@@ -175,13 +172,13 @@ theorem advantage_same_le_labelKernel [NeZero q] (hq : 2 ≤ q) (hn : 2 ≤ n) (
   set H : Experiment n q α → ℝ := fun y =>
     ∫ U, accept Q₁ Q₂ y (U : Matrix (Reg n q) (Reg n q) ℂ) ∂haar (Reg n q) with hH
   set un : ℝ := X.mean fun S => if EveryTouched S.get then 0 else 1 with hun
-  have hdiff : ∀ y : Experiment n q α, val Q₁ Q₂ y y.E P ≤ X.mean (acc y) + un := by
+  have hdiff : ∀ y : Experiment n q α, kernelVal Q₁ Q₂ y y.E P ≤ X.mean (acc y) + un := by
     intro y
     rw [hPval, hun, ← X.mean_add]
     refine X.mean_mono fun S => ?_
     by_cases hS : EveryTouched S.get
     · rw [ite_eq_left hS, add_zero]
-      exact (val_sched hq Q₁ Q₂ hQ.symm y S.get hS).le
+      exact (kernelVal_sched hq Q₁ Q₂ hQ.symm y S.get hS).le
     · rw [ite_eq_right hS]
       have := (hPS1 y S).2
       have := (integral_accept_circuit_mem (q := q) Q₁ Q₂ y S.get).1
@@ -189,13 +186,13 @@ theorem advantage_same_le_labelKernel [NeZero q] (hq : 2 ≤ q) (hn : 2 ≤ n) (
       linarith
   have hupper : ∀ y : Experiment n q α, H y - X.mean (acc y) ≤ δ + un := by
     intro y
-    have h1 := val_nonneg hq Q₁ Q₂ y y.E_psd (w := P + K - Qk) fun σ τ => by
+    have h1 := kernelVal_nonneg hq Q₁ Q₂ y y.E_psd (w := P + K - Qk) fun σ τ => by
       have := le_max_left (Qk σ τ - P σ τ) 0
       simp only [Pi.sub_apply, Pi.add_apply, hK]
       linarith
     rw [map_sub, map_add] at h1
-    have h2 := (val_le_val_one hq Q₁ Q₂ y hK0).trans (hbound y)
-    have h3 : val Q₁ Q₂ y y.E Qk = H y := val_haar hn hq Q₁ Q₂ hQ.symm y
+    have h2 := (kernelVal_le_one hq Q₁ Q₂ y hK0).trans (hbound y)
+    have h3 : kernelVal Q₁ Q₂ y y.E Qk = H y := kernelVal_haar hn hq Q₁ Q₂ hQ.symm y
     have h4 := hdiff y
     linarith
   have h1 := hupper x

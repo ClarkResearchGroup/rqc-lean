@@ -50,6 +50,7 @@
 'StrongDesign.twoDesignPath' depends on axioms: [propext, Classical.choice, Quot.sound]
 'StrongDesign.twoDesignGridRandom' depends on axioms: [propext, Classical.choice, Quot.sound]
 'StrongDesign.twoDesignMatchings' depends on axioms: [propext, Classical.choice, Quot.sound]
+'StrongDesign.twoDesignPerfectMatchings' depends on axioms: [propext, Classical.choice, Quot.sound]
 'StrongDesign.strongDesignTreeModerate' depends on axioms: [propext, Classical.choice, Quot.sound]
 'StrongDesign.strongDesignTree' depends on axioms: [propext, Classical.choice, Quot.sound]
 'StrongDesign.treeDesignLower' depends on axioms: [propext, Classical.choice, Quot.sound]

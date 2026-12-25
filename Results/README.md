@@ -31,7 +31,7 @@ edges of a graph still apply to it.
 | star, path, grid: random edges | `twoDesignStar`, `twoDesignPath`, `twoDesignGridRandom` | `randomEdgeStarConstCasc` | weak: `relativeDesignTree` (k = 2; star and path) | additive: `randomEdgeLowerStar`, `randomEdgeLowerPath` |
 | complete trees: random edges | `strongDesignTreeModerate`, `strongDesignTree` | - | weak: `relativeDesignTree` (k = 2; every tree) | additive: `treeDesignLower` (k = 2) |
 | hypercube, one layer per dimension | `twoDesignHypercube` | - | - | - |
-| layers of random maximum matchings (perfect if n is even) | `twoDesignMatchings` | `matchingDesign` | strong: `matchingRelDesign`, `matchingRelOrder` | additive: `matchingDepthLower`, `orderMatchingLower`; strong relative: `matchingRelOrder` |
+| layers of random maximum matchings (perfect if n is even) | `twoDesignMatchings`, `twoDesignPerfectMatchings` | `matchingDesign` | strong: `matchingRelDesign`, `matchingRelOrder` | additive: `matchingDepthLower`, `orderMatchingLower`; strong relative: `matchingRelOrder` |
 
 Weak designs with additive error follow from relative error (`relativeImpliesWeak`). All lower bounds in `LowerBounds/GateCount.lean`, and
 `randomEdgeLower`, `randomEdgeLowerComplete` and `randomEdgeLowerStar` in `LowerBounds/Geometry.lean`, hold already for weak designs with
@@ -92,6 +92,7 @@ namespace of their own: `OrderLower.orderDepthLower`, `OrderLower.orderGraphLowe
 | Statement | Beginning of its docstring | Proof in |
 |---|---|---|
 | `TwoDesignMatchings` | Random matchings. `R ≥ 136 log (2n/ε)` layers form a strong `ε`-approximate 2-design. | `Designs/Strong/Additive/SecondMoments/Architectures.lean` |
+| `TwoDesignPerfectMatchings` | Random perfect matchings, `n ≥ 10` even. `(2 log n + log (2/ε)) / log (1/ρ)` layers form a strong `ε`-approximate 2-design for `ε ≤ 1`, with `ρ = 1/2 + 2u/3 - u²/6` and `u = 2/(q² + 1)`. For qubits `ρ = 0.74`, that is `6.64 log n + 3.32 log (1/ε) + 2.31` layers. | `Designs/Strong/Additive/SecondMoments/Matchings/Sharp/Design.lean` |
 
 ### `Strong/Additive/SecondMoments/Trees.lean`
 

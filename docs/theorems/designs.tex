@@ -414,7 +414,9 @@ random perfect matching).
   connected block in every three consecutive layers, and $3\kappa\approx51\log\frac n\varepsilon$ layers give a relative-error
   $\varepsilon$ design. This step is not in Lean.
 \item \emph{Strong.} $136\log\frac{2n}\varepsilon$ layers, for all query types and averaged over the matchings
-  (\texttt{twoDesignMatchings}).
+  (\texttt{twoDesignMatchings}). For even $n\ge10$ and $\varepsilon\le1$, $(2\log n+\log\frac2\varepsilon)/\log\frac1\rho$ layers
+  are enough, with $\rho=\frac12+\frac{2u}3-\frac{u^2}6$ and $u=\frac2{q^2+1}$; for qubits this is
+  $6.64\log n+3.32\log\frac1\varepsilon+2.31$ (\texttt{twoDesignPerfectMatchings}).
 \item \emph{Lower bound.} Every single draw needs depth $\log_2n$ (Theorem~\ref{thm:depthlb}(b)).
 \end{itemize}
 
