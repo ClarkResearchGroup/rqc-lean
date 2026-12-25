@@ -23,7 +23,7 @@ noncomputable section
 
 namespace BlockEquilibration
 
-open StrongDesign (toGate toGateList)
+open StrongDesign (toGate toGateList toGateList_get)
 open StrongKDesign (chainBrickwork)
 
 variable {n : ℕ} {q : ℝ}

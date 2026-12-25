@@ -1,5 +1,5 @@
+import Designs.TwoCopies.Criteria.SameKernel
 import Designs.TwoCopies.FlipRatio.OneGate
-import Designs.TwoCopies.VoterReduction.ConnectedBlocksWindows
 import Results.Strong.Relative
 
 /-!
@@ -23,7 +23,7 @@ noncomputable section
 
 namespace BlockEquilibration
 
-open StrongDesign (toGate toGateList)
+open StrongDesign (toGate toGateList toGateList_get)
 open StrongKDesign (pathEdge chainLayer chainBrickwork)
 
 variable {n : ℕ} {q : ℝ}
@@ -55,13 +55,13 @@ theorem flipLe_applyGates_same (hq : 1 < q) {f : Config n → ℝ} {w : ℝ} {p 
     (h : ∀ i, FlipLe f (pathGate n i) w) (I : List (Fin (n - 1))) (hI : ∀ j ∈ I, j.1 % 2 = p)
     (i : Fin (n - 1)) (hi : i.1 % 2 = p) : FlipLe (applyGates q I f) (pathGate n i) (if i ∈ I then 1 else w) := by
   induction I with
-  | nil => simpa using h i
+  | nil => simpa [applyGates] using h i
   | cons j I ih =>
     have hj := hI j (by simp)
     rw [applyGates_cons]
     by_cases hij : i = j
     · subst hij
-      rw [if_pos (by simp)]
+      rw [ite_eq_left (by simp)]
       exact flipLe_gate_self q _ _
     · have hne : i.1 ≠ j.1 := fun h => hij (Fin.ext h)
       have e : i ∈ j :: I ↔ i ∈ I := by simp [hij]
@@ -82,7 +82,7 @@ theorem flipLe_applyGates_other (hq : 1 < q) {f : Config n → ℝ} (hf : ∀ x,
         (if ∃ j ∈ I, j.1 = i.1 + 1 then flipGain (eta q) w else 1)) := by
   have hg := flipGain_nonneg (eta_le_one hq) h0 h1
   induction I with
-  | nil => simpa using hfi
+  | nil => simpa [applyGates] using hfi
   | cons j I ih =>
     have hj := hI j (by simp)
     have hI' : ∀ j' ∈ I, j'.1 % 2 = p := fun j' hj' => hI j' (by simp [hj'])
@@ -120,29 +120,25 @@ theorem flipLe_applyGates_other (hq : 1 < q) {f : Config n → ℝ} (hf : ∀ x,
         have hB : j ∉ I → ¬ ∃ j' ∈ I, j'.1 = i.1 + 1 := by
           rintro hjI ⟨j', h1, h2⟩
           exact hjI ((Fin.ext (by omega) : j' = j) ▸ h1)
+        have ha' : ¬ i.1 + 1 + 1 = i.1 := by omega
         convert hs using 1
         by_cases hjI : j ∈ I
         · have hB' : ∃ j' ∈ I, j'.1 = i.1 + 1 := ⟨j, hjI, hb⟩
-          simp only [ha, hb, hjI, hB', true_or, false_or, ite_true, flipGain_one, mul_one]
-        · simp only [ha, hb, hjI, hB hjI, true_or, false_or, ite_true, ite_false, mul_one]
+          simp only [ha', hb, hjI, hB', true_or, false_or, ite_true, flipGain_one, mul_one]
+        · simp only [ha', hb, hjI, hB hjI, true_or, false_or, ite_true, ite_false, mul_one]
       · simp only [ha, hb, false_or]
+        have hij : ¬ j.1 = i.1 := fun h => hi (h ▸ hj)
         refine flipLe_gate_of_disjoint hq ?_ ?_ ih
         · rw [Fin.ext_iff, Fin.ext_iff, pathGate_fst, pathGate_fst, pathGate_snd]
-          omega
+          exact fun h => h.elim hij hb
         · rw [Fin.ext_iff, Fin.ext_iff, pathGate_snd, pathGate_fst, pathGate_snd]
-          omega
+          exact fun h => h.elim ha fun h => hij (Nat.succ.inj h)
 
 /-! ## Brickwork -/
 
 /-- The probability of reaching `τ` in `T` layers of brickwork, as a function of the starting label. -/
 def brickCol (q : ℝ) (n s T : ℕ) (τ : Config n) : Config n → ℝ := fun σ =>
   schedKernel q (toGateList (chainBrickwork n s T).get) σ τ
-
-theorem toGateList_get (l : List (StrongDesign.Edge n)) : toGateList l.get = (l.map toGate).reverse := by
-  unfold toGateList
-  congr 1
-  conv_rhs => rw [← List.ofFn_get l, List.map_ofFn]
-  rfl
 
 theorem schedKernel_map_append (I : List (Fin (n - 1))) (S : List (Gate n)) (τ : Config n) :
     (fun σ => schedKernel q (I.map (pathGate n) ++ S) σ τ) = applyGates q I fun σ => schedKernel q S σ τ := by
@@ -198,7 +194,7 @@ theorem flipLe_active (hq : 1 < q) (s T : ℕ) (τ : Config n) (i : Fin (n - 1))
   have h := flipLe_applyGates_same hq (w := 0) (f := brickCol q n s T τ)
     (fun i x => by rw [zero_mul]; exact brickCol_nonneg hq s T τ x) (layerIdx n ((s + T) % 2))
     (fun j hj => mem_layerIdx.1 hj) i hi'
-  rwa [if_pos (mem_layerIdx.2 hi'), ← brickCol_succ] at h
+  rwa [ite_eq_left (mem_layerIdx.2 hi'), ← brickCol_succ] at h
 
 theorem brickFlip_one (hq : 1 < q) (s : ℕ) (τ : Config n) : BrickFlip q n s 1 τ 0 :=
   ⟨flipLe_active hq s 0 τ, fun i x => by rw [zero_mul]; exact brickCol_nonneg hq s 1 τ x⟩
