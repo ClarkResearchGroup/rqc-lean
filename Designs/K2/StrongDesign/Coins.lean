@@ -404,7 +404,7 @@ theorem inactive_le_notAbs (D : Finset (Fin n)) : inactive D ≤ ((n : ℝ) - 1)
   · have h1 : (1 : ℝ) ≤ D.card := by
       exact_mod_cast card_pos.2 (nonempty_iff_ne_empty.2 fun h' => hD (Or.inl h'))
     have h2 := inactive_le D
-    simp only [Coins.notAbs, hD, if_false, mul_one]
+    simp only [Coins.notAbs, hD, ite_false, mul_one]
     linarith only [h1, h2]
 
 end StrongDesign
