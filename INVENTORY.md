@@ -46,6 +46,12 @@ Code hygiene
 16. **Architecture-specific files in `K2` and `Lift`.** Several cannot move until definitions are split out of Statement files; the table at the end of `Designs/Lift/README.md` lists them.
 17. **Stale paths in Statement docstrings.** Some Statement files of `Designs/` still cite modules by the path they had before 2026-12-13 (`docs/RENAMES.md`, section 10). They are protected, so the edit has to be announced.
 
-## Open decision
+## Open decisions
 
 **Shared Statement module for `U`, `haar`, `pathMeasure`.** `Monitored/Noisy/Statement.lean` imports `Monitored/ExactEntropy/Statement.lean` for the unitary group, Haar measure and path measure of the walk; this is the last import of one project by another. A new Mathlib-only module holding those three definitions, imported by both Statement files, would remove it. That moves definitions out of `ExactEntropy/Statement.lean` and changes the import lines of `Noisy/Statement.lean`, i.e. it edits two files of the audit surface. Nothing else depends on it.
+
+**Normalization of the error `ε` of a strong design.** Two conventions are in use, and we should decide clearly which one to go for. Here `ε` is a
+total variation distance, equal to half the trace norm: an experimenter distinguishes the circuit from Haar with probability at most `1/2 + ε/2`.
+The strong-design paper (arXiv:2509.26310) is reported to use the full trace norm, so its `ε` is twice ours (to be checked against the paper). The
+choice affects every explicit constant with `log(1/ε)` or `ε²`, the comparison with the literature, and the public repository, which shares the
+definitions (`ApproxDesign/Statement.lean`). Until it is decided, say which convention is meant wherever a bound from the literature is quoted.
