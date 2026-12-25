@@ -137,6 +137,24 @@ theorem matchOut_mul_mul_of_haarCE_fixed (T : ℕ) {A B : Matrix (PReg n q p p' 
   refine Finset.sum_congr rfl fun σ _ => ?_
   rw [chanList_mul_mul_of_haarCE_fixed p p' α _ hA hB, Matrix.mul_smul, Matrix.smul_mul]
 
+/-- The global twirl is positive. -/
+theorem posSemidef_haarCE {X : Matrix (PReg n q p p' × α) (PReg n q p p' × α) ℂ} (hX : X.PosSemidef) :
+    (haarCE p p' α X).PosSemidef :=
+  (isCondExp_haarCE p p' α).posSemidef X hX
+
+/-- The averaged channel of `T` layers is within a factor `1 ± κ^T N` of the global twirl on every positive matrix, where
+`κ = (q + 1)² / (2 (q² + 1))` and `N` is the dimension of register and reference. -/
+theorem matchOut_sandwich (hq : 2 ≤ q) (hn : 2 ≤ n) (T : ℕ)
+    {Ω : Matrix (PReg n q p p' × α) (PReg n q p p' × α) ℂ} (hΩ : Ω.PosSemidef) :
+    (matchOut p p' α n T Ω - ((1 - (((q : ℝ) + 1) ^ 2 / (2 * ((q : ℝ) ^ 2 + 1))) ^ T *
+        Fintype.card (PReg n q p p' × α) : ℝ) : ℂ) • haarCE p p' α Ω).PosSemidef ∧
+      (((1 + (((q : ℝ) + 1) ^ 2 / (2 * ((q : ℝ) ^ 2 + 1))) ^ T *
+        Fintype.card (PReg n q p p' × α) : ℝ) : ℂ) • haarCE p p' α Ω - matchOut p p' α n T Ω).PosSemidef :=
+  relSandwich_of_contraction (M := matchOut p p' α n T) (isCondExp_haarCE p p' α)
+    (fun _ hX => posSemidef_matchOut p p' α T hX) (matchOut_haarCE p p' α T)
+    (fun _ _ X hA hB => matchOut_mul_mul_of_haarCE_fixed p p' α T hA hB X) (by positivity)
+    (hsN_matchOut_sub_haarCE_le_rate p p' α hq hn T) hΩ
+
 end Channel
 
 /-! ## The number of layers -/
@@ -193,13 +211,9 @@ theorem relBound_mono {ι : Type*} [Fintype ι] {J J₀ : Matrix ι ι ℂ} (hJ�
 `(2 n k log q + log (1/ε)) / matchRate q`, for all `q ≥ 2`, `n ≥ 2`, `k` and `ε > 0`. -/
 theorem matchingRelDesign : MatchingRelDesign := by
   intro q k n ε hq hn hε T hT p p' hpk
-  have hF := isCondExp_haarCE (n := n) (q := q) p p' (PReg n q p p')
   have hΩ := posSemidef_bellOmega (PReg n q p p')
   have hδ : (0 : ℝ) ≤ (((q : ℝ) + 1) ^ 2 / (2 * ((q : ℝ) ^ 2 + 1))) ^ T := by positivity
-  have hs := relSandwich_of_contraction (M := matchOut p p' (PReg n q p p') n T) hF
-    (fun X hX => posSemidef_matchOut p p' (PReg n q p p') T hX) (matchOut_haarCE p p' (PReg n q p p') T)
-    (fun A B X hA hB => matchOut_mul_mul_of_haarCE_fixed p p' (PReg n q p p') T hA hB X) hδ
-    (hsN_matchOut_sub_haarCE_le_rate p p' (PReg n q p p') hq hn T) hΩ
+  have hs := matchOut_sandwich p p' (PReg n q p p') hq hn T hΩ
   have hN : (Fintype.card (PReg n q p p') : ℝ) ≤ (q : ℝ) ^ (k * n) := card_preg_le (by omega) hpk
   have hc0 : (0 : ℝ) ≤ Fintype.card (PReg n q p p') := Nat.cast_nonneg _
   have hcard : (Fintype.card (PReg n q p p' × PReg n q p p') : ℝ) =
@@ -211,7 +225,7 @@ theorem matchingRelDesign : MatchingRelDesign := by
     exact (mul_le_mul_of_nonneg_left (mul_le_mul hN hN hc0 (hc0.trans hN)) hδ).trans
       (layerFactor_pow_mul_le hq hε hT)
   rw [secChoi_matchAvgC, secChoi_haarAvgC]
-  exact relBound_mono (hF.posSemidef _ hΩ) hle hs
+  exact relBound_mono (posSemidef_haarCE p p' (PReg n q p p') hΩ) hle hs
 
 /-! ## Adaptive experiments -/
 
