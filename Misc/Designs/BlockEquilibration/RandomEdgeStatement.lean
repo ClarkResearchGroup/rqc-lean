@@ -12,7 +12,7 @@ Model: `w : Gate n → ℝ` is a probability vector on ordered pairs of distinct
 nonnegative lower bound for the cut weights `w(∂A)` of the nonempty proper subsets `A`.
 
 This is the sign chain only, not the circuit. The circuit-level theorem on the main line is `RelativeDesignEdges`
-(`Designs/Weak/Relative/SecondMoments/ArchitecturesStatement.lean`), with `log (16 q n²/ε)` where the bounds here have
+(`Results/Weak/Relative/SecondMoments.lean`), with `log (16 q n²/ε)` where the bounds here have
 `log (n/ε)`.
 
 ## Main statements

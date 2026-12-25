@@ -13,8 +13,9 @@ applied on the time scale `Es = E/σ` to the block family of a fractional packin
 as weight, and one block per edge of `G` with weight `1/(σ · 25 M²)`, `M = rsM q k Δ`. Every edge lies in blocks of
 total weight at most `6/σ`
 (`graphPacking_rcSigma`, `pblk_mult_le`), and every set of sites with `1 ≤ |A| < n` has at least `σ` crossing edges
-(`rcSigma_le_card_bd`). The constants are those of `Designs/Constants/PairDefectStatement.lean` with `E` replaced by
-`Es`. Write-up: `Notes/14_12_tree_packing_lift.tex`, Sections 2–4.
+(`rcSigma_le_card_bd`). The constants are those of `Results/ConstantsInternal.lean` and
+`Designs/Constants/PairDefectStatement.lean` with `E` replaced by `Es`. Write-up: `Notes/14_12_tree_packing_lift.tex`,
+Sections 2–4.
 
 ## Main results
 

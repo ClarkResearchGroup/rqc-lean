@@ -20,7 +20,7 @@ Euler-Maclaurin expansion, the determinant floor, the Chebyshev split, the Schur
 perturbation estimates and the confluent weights are in `Monitored/ExactEntropy/Tools/`; polynomial matrices and Kraus noise bounds are
 in `Monitored/Noisy/TheoremA/Tools/`.
 
-The modules that came from `Designs/Lift/StrongKDesign/` keep the namespace `StrongKDesign` or `Rqc` they had there (see the file headers).
+Some modules have their declarations in the namespace `StrongKDesign`; the header of each file names it.
 
 ```lean
 import RqcLean                      -- everything except RqcLean.Audit

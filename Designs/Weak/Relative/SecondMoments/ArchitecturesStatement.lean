@@ -14,10 +14,9 @@ the law `ν` of the circuit, "2-design with relative error `ε`": every outcome 
 `U` has the same probability as for a Haar random `U`, up to a factor `1 ± ε`. The law of a fixed schedule `S` is
 `circuitLaw q S`, and that of a random schedule `X` is `scheduleLaw q X`.
 
-`RelativeDesignFixedSchedule` is the theorem `DesignCorollary` of
-`Designs/TwoCopies/ConnectedBlocks/CircuitDesignStatement.lean` for the circuits of
-`Designs/Model/TwoQueries/Statement.lean`. The others are corollaries of the relative-error criterion
-(`RelativeCriterion` in `Designs/Weak/Relative/SecondMoments/CriterionStatement.lean`).
+All statements here are corollaries of the relative-error criterion (`RelativeCriterion` in
+`Results/Weak/Relative/SecondMoments.lean`). The statements on fixed schedules, random edges of a graph and trees are
+in the same file.
 
 ## Main statements
 
@@ -33,8 +32,6 @@ namespace StrongDesign
 
 open StrongKDesign Real
 open ApproxDesign (IsRelativeDesign circuitLaw scheduleLaw)
-
-/-! ## Fixed schedules -/
 
 /-! ## Random schedules -/
 

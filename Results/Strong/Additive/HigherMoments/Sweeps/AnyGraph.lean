@@ -30,9 +30,11 @@ namespace StrongKDesign
 open StrongDesign
 open ApproxDesign (IsStrongDesign circuitLaw)
 
-/-- **Strong `k`-designs from strong 2-designs, cost `k log(2k) log(2nk/ε)`.** A schedule that contains
-`R ≥ 2 ⌈R₂ (c ε⁴ / k⁶)⌉ + C k log(2k) log(2nk/ε)` consecutive sweeps in `Pw` is a strong `ε`-approximate
-`k`-design. -/
+/-- **From 2-designs to `k`-designs, for sweeps of a graph.** `Pw` is a class of sweeps of the connected graph `G`:
+each has every edge of `G`, no other gates, and each of its gates shares a site with at most `g` later and at most `g`
+earlier gates. `R₂ ε'` consecutive sweeps of this class form a strong 2-design with error `ε'` (`K2Tiled`). Then a
+circuit that contains `R ≥ 2 ⌈R₂ (c ε⁴ / k⁶)⌉ + C k log(2k) log(2nk/ε)` consecutive sweeps of the class is a strong
+`ε`-approximate `k`-design. `C` and `c` depend only on `q` and `g`. -/
 def SweepSharpDesign : Prop :=
   ∀ (q g : ℕ), 2 ≤ q → 1 ≤ g → ∃ C c : ℝ, 0 < C ∧ 0 < c ∧ c ≤ 1 ∧
     ∀ (k n : ℕ) (ε : ℝ) (G : SimpleGraph (Fin n)) (Pw : List (Edge n) → Prop) (R₂ : ℝ → ℝ) (R M : ℕ)
@@ -42,13 +44,16 @@ def SweepSharpDesign : Prop :=
       2 * (⌈R₂ (c * ε ^ 4 / (k : ℝ) ^ 6)⌉₊ : ℝ) + C * k * Real.log (2 * k) * Real.log (2 * n * k / ε) ≤ R →
       IsStrongDesign (circuitLaw q S) k ε
 
-/-- `Φ(G)`: the diameter for `Δ − 1 ≤ q²`, and `D^α n^{1−α}` with `α = log (q²) / log (Δ − 1)` above. -/
+/-- The geometric term of `PeriodicDesign`: `D = diam G` for `Δ − 1 ≤ q²`, and `D^α n^{1−α}` with
+`α = log (q²) / log (Δ − 1)` above. -/
 def sweepPhi (q Δ : ℕ) {n : ℕ} (G : SimpleGraph (Fin n)) : ℝ :=
   if Δ ≤ q ^ 2 + 1 then (G.diam : ℝ)
   else (G.diam : ℝ) ^ pathAlpha q Δ * (n : ℝ) ^ (1 - pathAlpha q Δ)
 
-/-- **Repeated sweep.** `R` repetitions of one sweep of all edges of a connected graph of maximum degree at most `Δ`
-form a strong `ε`-approximate `k`-design if `R ≥ C (min (boundarySum G) (sweepPhi q Δ G) + k log(2k) log(2nk/ε))`. -/
+/-- **Repeated sweep.** `B₀` has every edge of the connected graph `G` once, in at most `χ` layers of disjoint gates,
+and `G` has maximum degree at most `Δ`. A circuit that contains
+`R ≥ C (min (boundarySum G) (sweepPhi q Δ G) + k log(2k) log(2nk/ε))` consecutive repetitions of `B₀` is a strong
+`ε`-approximate `k`-design. `C` depends only on `q`, `Δ` and `χ`. -/
 def PeriodicDesign : Prop :=
   ∀ (q Δ χ : ℕ), 2 ≤ q → ∃ C : ℝ, 0 < C ∧
     ∀ (k n : ℕ) (ε : ℝ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (B₀ : List (Edge n)) (R M : ℕ)
@@ -58,7 +63,8 @@ def PeriodicDesign : Prop :=
       C * (min (boundarySum G) (sweepPhi q Δ G) + k * Real.log (2 * k) * Real.log (2 * n * k / ε)) ≤ R →
       IsStrongDesign (circuitLaw q S) k ε
 
-/-- **Degree at most `q² + 1`**: depth of order `diam G + A`. -/
+/-- **Repeated sweep, maximum degree at most `q² + 1`**: `R ≥ C (diam G + k log(2k) log(2nk/ε))` consecutive
+repetitions suffice (corollary of `PeriodicDesign`). -/
 def RowDiam : Prop :=
   ∀ (q Δ χ : ℕ), 2 ≤ q → Δ ≤ q ^ 2 + 1 → ∃ C : ℝ, 0 < C ∧
     ∀ (k n : ℕ) (ε : ℝ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (B₀ : List (Edge n)) (R M : ℕ)
@@ -68,7 +74,8 @@ def RowDiam : Prop :=
       C * ((G.diam : ℝ) + rowA k n ε) ≤ R → IsStrongDesign (circuitLaw q S) k ε
 
 /-- **Repeated sweep, count from the edge boundaries**, with an explicit constant in front of the geometric term:
-`R ≥ 48 Δ boundarySum G + C k log(2k) log(2nk/ε)` repetitions suffice. -/
+`R ≥ 48 Δ boundarySum G + C k log(2k) log(2nk/ε)` repetitions suffice. `C` depends only on `q` and `Δ`, not on the
+number of layers of the sweep. -/
 def PeriodicProfileDesign : Prop :=
   ∀ (q Δ : ℕ), 2 ≤ q → ∃ C : ℝ, 0 < C ∧
     ∀ (k n χ : ℕ) (ε : ℝ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (B₀ : List (Edge n)) (R M : ℕ)
@@ -85,8 +92,9 @@ namespace StrongKDesign.Chosen
 open StrongDesign
 open ApproxDesign (IsStrongDesign circuitLaw)
 
-/-- **Strong `k`-designs from a designed schedule** on any connected graph of bounded degree, in depth
-`O (diam G + k log (n k / ε))`. The constant is chosen after `q, Δ` and before `k, n, G, ε`. -/
+/-- **Strong `k`-designs from a schedule chosen for the graph.** For every connected graph of maximum degree at most
+`Δ`, every `k ≥ 2` and every `ε` there is a schedule of depth at most `C (diam G + k log (2nk/ε))` on the edges of the
+graph that gives a strong `ε`-approximate `k`-design. `C` depends only on `q` and `Δ`. -/
 def ChosenDesign : Prop :=
   ∀ (q Δ : ℕ), 2 ≤ q → ∃ C : ℝ, 0 < C ∧
     ∀ (k n : ℕ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj],

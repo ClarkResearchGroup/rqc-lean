@@ -7,7 +7,8 @@ import Designs.Weak.Relative.SecondMoments.Converse
 /-!
 # The relative-error criterion: proof
 
-Proofs of the two criteria of `CriterionStatement.lean`. The converse is in
+Proofs of `RelativeCriterion` (`Results/Weak/Relative/SecondMoments.lean`) and `RelativeCriterionQubit`
+(`CriterionStatement.lean`). The converse is in
 `Designs/Weak/Relative/SecondMoments/Converse.lean` and the bounds on the crossing rate are in
 `Designs/Weak/Relative/SecondMoments/CrossingRate.lean`.
 

@@ -2301,3 +2301,102 @@ Duplicates. The users of the removed lemma now use the one in the second column.
 | `Rqc.trace_conj_unitary` | `Rqc.trace_conj_of_isometry` (now for any finite index type) |
 | `Rqc.exists_shift_psd` | `Rqc.exists_pos_posSemidef_sub_smul_one_of_posDef` |
 | `Rqc.trace_submatrix_equiv'` (two copies), `StrongKDesign.trace_submatrix_equiv` | `Rqc.trace_submatrix_equiv` |
+
+## Statements of the design theorems in `Results/` (25 Dec 2026)
+
+The 75 statements on unitary designs that `HeadlineAudit.lean` checks, the definitions of a design and the constants of the bounds moved
+from the Statement files of `Designs/` to the folder `Results/`. The proofs stayed in `Designs/`. Names and namespaces of the declarations
+are the same as before, apart from the constants in the second table. The module name equals the path. Paths are without `.lean`; old paths are
+those after the step "One library `Designs`".
+
+Files that moved as a whole:
+
+| old | new |
+|---|---|
+| `Designs/ApproxDesign/Statement` | `Results/Definitions/Designs` |
+| `Designs/ApproxDesign/VariantStatement` | `Results/Definitions/DesignVariants` |
+| `Designs/ApproxDesign/LawStatement` | `Results/Definitions/Laws` |
+| `Designs/ApproxDesign/ScheduleLawStatement` | `Results/Definitions/ScheduleLaw` |
+| `Designs/ApproxDesign/EquivalenceStatement` | `Results/Definitions/Equivalence` |
+| `Designs/Strong/Additive/HigherMoments/Sweeps/Chosen/{Architectures, ArchitecturesStatement}` (`Chosen.chosenRow{Tree, Expander, Complete}`, corollaries of `Chosen.chosenDesign`) | added to `Misc/Designs/Architectures/Sweeps/{ChosenRows, ChosenRowsStatement}` |
+
+Constants that no longer exist, and their values. `middleC q k` is defined in `Results/Constants`.
+
+| deleted | value |
+|---|---|
+| `matchedLogCascC q k` | `50 · middleC q k` |
+| `matchedDegCascC q k D` | `50 · (16 D + 226) · middleC q k` |
+| `randomEdgeCascC q k` | `350 · middleC q k` |
+| `randomEdgeDiamCascC q k` | `6 (1 + q²) (mcS q + 1) · middleC q k` |
+| `matchedLogCascC_pos` | replaced by `middleC_pos` |
+| `randomEdgeCascC_pos` | replaced by `middleC_pos` |
+
+The statements that used `exSeedC`, `matchRate` and `brickRate` contain their values instead; the three definitions still exist for the proofs.
+New statement: `ApproxDesign.RelativeImpliesWeak`, with proof `ApproxDesign.relativeImpliesWeak` in `Designs/Operational/Strong`.
+`StrongKDesign.relKDesignAdaptive` and `StrongKDesign.relRandomEdgeAdaptive` are no longer in `HeadlineAudit.lean`; the theorems exist as before.
+
+Declarations by old file. "Deleted" means that nothing was left in the old file.
+
+| old file | declarations | new file |
+|---|---|---|
+| `Designs/Constants/AnyGraphStatement` | `etaArb`, `arbLam`, `arbKblk`, `arbEll`, `arbK4`, `arbPsweep` | `Results/ConstantsInternal` |
+| `Designs/Constants/BasicStatement` | `midT`, `midJ`, `midTmin` | `Results/ConstantsInternal` |
+| `Designs/Constants/PairDefectStatement` | `rsP1`, `rsM`, `rsC0`, `rsY`, `rsCSk`, `rsBk`, `rsAS`, `rsB0`, `rsMuInv`, `rsR`, `lcC`, `rsC7k`, `lcE`, `lcF`, `rsZ0` | `Results/ConstantsInternal` |
+| `Designs/Constants/PathFactorStatement` (deleted) | `pfGamma`, `pfW` | `Results/ConstantsInternal` |
+| `Designs/Constants/RoutedSweepStatement` (deleted) | `arbNordR`, `arbAR`, `arbA0R` | `Results/ConstantsInternal` |
+| `Designs/KCopies/TwoHalves/Statement` (deleted) | `CascadeLift` | `Results/Strong/Additive/HigherMoments/Criteria` |
+| `Designs/LowerBounds/AdditiveInK/Statement` | `OrderDepthLower`, `OrderGraphLower`, `OrderMatchingLower` | `Results/LowerBounds/GateCount` |
+| `Designs/LowerBounds/GateCount/Statement` (deleted) | `GateCountLower`, `MatchingDepthLower` | `Results/LowerBounds/GateCount` |
+| `Designs/LowerBounds/NestedCuts/Statement` | `NestedCutsDesign` | `Results/LowerBounds/Geometry` |
+| `Designs/LowerBounds/RandomEdge/Statement` (deleted) | `RandomEdgeLower`, `RandomEdgeLowerComplete`, `RandomEdgeLowerStar`, `RandomEdgeLowerPath`, `reBd`, `RandomEdgeForwardBounds`, `RandomEdgeDiameterBound` | `Results/LowerBounds/Geometry` |
+| `Designs/LowerBounds/RelativeDepth/Statement` (deleted) | `MatchingRelOrder`, `BrickworkRelOrder` | `Results/Strong/Relative` |
+| `Designs/LowerBounds/RelativeInK/Statement` | `RelRandomEdgeOrderLower`, `cutEdges` | `Results/LowerBounds/RelativeError` |
+| `Designs/LowerBounds/RelativeMixed/Statement` | `MixedRandomBound`, `MixedFixedBound`, `siteGates`, `mixedGateBound` | `Results/LowerBounds/RelativeError` |
+| `Designs/LowerBounds/WeakDepth/Statement` | `WeakDepthNecessary` | `Results/LowerBounds/GateCount` |
+| `Designs/Model/MiddleWinStatement` | `NarbP`, `etaArbP` | `Results/Constants` |
+| `Designs/Model/MiddleWinStatement` | `lvlS`, `arbNlvlP`, `lvlM`, `lvlAc`, `lvlN`, `etaLvl`, `lvlK`, `lvlA` | `Results/ConstantsInternal` |
+| `Designs/Model/RandomEdgeStatement` | `randEdgeCpath`, `randTreeC` | `Results/ConstantsInternal` |
+| `Designs/Model/TwoQueries/CriteriaStatement` | `InfluenceUpper`, `InfluenceLower`, `ConnectivityTheorem` | `Results/Strong/Additive/SecondMoments/Criteria` |
+| `Designs/Model/TwoQueries/DesignStatement` | `StrongDesignUniversal` | `Results/Strong/Additive/SecondMoments/Criteria` |
+| `Designs/Model/TwoQueries/RandomEdgeStatement` | `kappaB` | `Results/ConstantsInternal` |
+| `Designs/Model/TwoQueries/WeightStatement` | `cU`, `m0U`, `omegaDeg`, `gamU` | `Results/ConstantsInternal` |
+| `Designs/Strong/Additive/HigherMoments/Criteria/Statement` | `WindowsKDesign` | `Results/Strong/Additive/HigherMoments/Criteria` |
+| `Designs/Strong/Additive/HigherMoments/Matchings/Statement` (deleted) | `MatchingDesign` | `Results/Strong/Additive/HigherMoments/Matchings` |
+| `Designs/Strong/Additive/HigherMoments/RandomEdges/ErrorOverNStatement` | `RandomEdgeMatchedErrDivNConst` | `Results/Strong/Additive/HigherMoments/RandomEdges/AnyGraph` |
+| `Designs/Strong/Additive/HigherMoments/RandomEdges/GateCountStatement` (deleted) | `RandomEdgeExpansionConstCasc`, `RandomEdgeExpansionDegConstCasc`, `RandomEdgeDiamConstCasc` | `Results/Strong/Additive/HigherMoments/RandomEdges/AnyGraph` |
+| `Designs/Strong/Additive/HigherMoments/RandomEdges/GateCountStatement` (deleted) | `RandomEdgeAllToAllConstCasc`, `RandomEdgeStarConstCasc` | `Results/Strong/Additive/HigherMoments/RandomEdges/Architectures` |
+| `Designs/Strong/Additive/HigherMoments/RandomEdges/Law/ConstantsStatement` (deleted) | `mcS` | `Results/Constants` |
+| `Designs/Strong/Additive/HigherMoments/RandomEdges/Law/ConstantsStatement` (deleted) | `mlSmallC`, `mlA`, `filRate`, `mlAK`, `mlExp`, `maCY`, `maCL`, `filBit`, `mcLm`, `mlKap`, `maCQ` | `Results/ConstantsInternal` |
+| `Designs/Strong/Additive/HigherMoments/RandomEdges/LogLog/Statement` (deleted) | `RandomEdgeMatchedLogLog` | `Results/Strong/Additive/HigherMoments/RandomEdges/AnyGraph` |
+| `Designs/Strong/Additive/HigherMoments/RandomEdges/Statement` (deleted) | `mlMK`, `maKCasc`, `mlAMK`, `mlMidCK` | `Results/ConstantsInternal` |
+| `Designs/Strong/Additive/HigherMoments/RandomEdges/Statement` (deleted) | `RandomEdgeMatchedLogConstCasc`, `RandomEdgeMatchedDegAnyConstCasc` | `Results/Strong/Additive/HigherMoments/RandomEdges/AnyGraph` |
+| `Designs/Strong/Additive/HigherMoments/Sweeps/ArchitecturesStatement` (deleted) | `rowA` | `Results/Constants` |
+| `Designs/Strong/Additive/HigherMoments/Sweeps/ArchitecturesStatement` (deleted) | `RowDiam` | `Results/Strong/Additive/HigherMoments/Sweeps/AnyGraph` |
+| `Designs/Strong/Additive/HigherMoments/Sweeps/ArchitecturesStatement` (deleted) | `RowGrid`, `RowPathCycle`, `RowTree`, `RowDaryTree`, `RowExpander`, `daryGraph` | `Results/Strong/Additive/HigherMoments/Sweeps/Architectures` |
+| `Designs/Strong/Additive/HigherMoments/Sweeps/Chosen/Statement` (deleted) | `ChosenDesign` | `Results/Strong/Additive/HigherMoments/Sweeps/AnyGraph` |
+| `Designs/Strong/Additive/HigherMoments/Sweeps/RepeatedSweepStatement` (deleted) | `PeriodicDesign`, `PeriodicProfileDesign`, `sweepPhi` | `Results/Strong/Additive/HigherMoments/Sweeps/AnyGraph` |
+| `Designs/Strong/Additive/HigherMoments/Sweeps/Statement` | `SweepSharpDesign` | `Results/Strong/Additive/HigherMoments/Sweeps/AnyGraph` |
+| `Designs/Strong/Additive/SecondMoments/ArchitecturesStatement` | `TwoDesignMatchings` | `Results/Strong/Additive/SecondMoments/Matchings` |
+| `Designs/Strong/Additive/SecondMoments/ArchitecturesStatement` | `TwoDesignRandomEdges`, `TwoDesignDiam` | `Results/Strong/Additive/SecondMoments/RandomEdges/AnyGraph` |
+| `Designs/Strong/Additive/SecondMoments/ArchitecturesStatement` | `TwoDesignAllToAll`, `TwoDesignHypercube`, `TwoDesignStar`, `TwoDesignPath`, `TwoDesignGridRandom` | `Results/Strong/Additive/SecondMoments/RandomEdges/Architectures` |
+| `Designs/Strong/Additive/SecondMoments/ArchitecturesStatement` | `TwoDesignBrickwork` | `Results/Strong/Additive/SecondMoments/Sweeps/Architectures` |
+| `Designs/Strong/Additive/SecondMoments/Sweeps/Chosen/Statement` (deleted) | `TwoDesignChosen` | `Results/Strong/Additive/SecondMoments/Sweeps/AnyGraph` |
+| `Designs/Strong/Additive/SecondMoments/Sweeps/DiamPathStatement` | `pathAlpha` | `Results/Constants` |
+| `Designs/Strong/Additive/SecondMoments/Sweeps/DiamUnifiedStatement` (deleted) | `diamAlpha`, `diamCount` | `Results/Constants` |
+| `Designs/Strong/Additive/SecondMoments/Sweeps/DiamUnifiedStatement` (deleted) | `DiameterDesign`, `RepeatedSweepDesign` | `Results/Strong/Additive/SecondMoments/Sweeps/AnyGraph` |
+| `Designs/Strong/Additive/SecondMoments/Sweeps/Grid/DepthLowerStatement` | `GridDBrickworkDepthLower` | `Results/LowerBounds/Geometry` |
+| `Designs/Strong/Additive/SecondMoments/Sweeps/ProfileStatement` | `edgeProfile`, `boundarySum`, `boundaryR₂` | `Results/Constants` |
+| `Designs/Strong/Additive/SecondMoments/Sweeps/ProfileStatement` | `ProfileK2` | `Results/Strong/Additive/SecondMoments/Sweeps/AnyGraph` |
+| `Designs/Strong/Additive/SecondMoments/Trees/DesignLowerStatement` (deleted) | `TreeDesignLower` | `Results/Strong/Additive/SecondMoments/Trees` |
+| `Designs/Strong/Additive/SecondMoments/Trees/DesignStatement` | `StrongDesignTree`, `treeTau` | `Results/Strong/Additive/SecondMoments/Trees` |
+| `Designs/Strong/Additive/SecondMoments/Trees/ModerateStatement` (deleted) | `StrongDesignTreeModerate` | `Results/Strong/Additive/SecondMoments/Trees` |
+| `Designs/Strong/Additive/SecondMoments/Trees/SlowSweeps/Statement` | `TreeSlowDesign` | `Results/Strong/Additive/SecondMoments/Trees` |
+| `Designs/Strong/Relative/BrickworkStatement` (deleted) | `BrickworkRelDesign`, `chainLayer`, `chainBrickwork` | `Results/Strong/Relative` |
+| `Designs/Strong/Relative/MatchingStatement` (deleted) | `MatchingRelDesign` | `Results/Strong/Relative` |
+| `Designs/TwoCopies/ConflictCounts/BlockCriterionStatement` | `BlockCriterion`, `InfluenceTime` | `Results/Strong/Additive/SecondMoments/Criteria` |
+| `Designs/Weak/Relative/HigherMoments/Criteria/Statement` | `RelKDesign` | `Results/Weak/Relative/HigherMoments` |
+| `Designs/Weak/Relative/HigherMoments/RandomEdges/MatchedStatement` (deleted) | `RelRandomEdgeMatchedAdd`, `RelRandomEdgeMatched` | `Results/Weak/Relative/HigherMoments` |
+| `Designs/Weak/Relative/HigherMoments/RandomEdges/Statement` | `RelRandomEdge` | `Results/Weak/Relative/HigherMoments` |
+| `Designs/Weak/Relative/HigherMoments/Sweeps/Statement` (deleted) | `WeakRelSweep`, `relCount` | `Results/Weak/Relative/HigherMoments` |
+| `Designs/Weak/Relative/SecondMoments/ArchitecturesStatement` | `RelativeDesignFixedSchedule`, `RelativeDesignEdges`, `RelativeDesignTree` | `Results/Weak/Relative/SecondMoments` |
+| `Designs/Weak/Relative/SecondMoments/CriterionStatement` | `RelativeCriterion`, `RelativeConverse` | `Results/Weak/Relative/SecondMoments` |

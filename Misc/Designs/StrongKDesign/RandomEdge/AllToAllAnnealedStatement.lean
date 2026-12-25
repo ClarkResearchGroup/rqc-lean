@@ -4,13 +4,13 @@ import Misc.Designs.StrongDesign.RandomEdge.StrongStatement
 /-!
 # All-to-all random circuits, annealed constants: gate counts
 
-This file imports only Mathlib, through `Misc/Designs/StrongKDesign/AllToAllStatement.lean` (`unifW`, `iidLaw`) and the
-Statement files it imports (`Designs/Constants/AnyGraphStatement.lean`: `arbEll`, `arbKblk`, `arbLam`, `etaArb`;
-`Misc/Designs/StrongKDesign/LadderStatement.lean`: `kTheta`; `Misc/Designs/StrongDesign/RandomStrongStatement.lean`:
-`randMixedTime`, `randSameTime`; `Designs/Model/PathGapStatement.lean`: `pathGap`), and is part of the audit surface. It
-defines the gate counts of the annealed all-to-all theorem. The headline itself (`annDepth`, `AllToAllKDesignAnnealed`)
-is stated in `Misc/Designs/Architectures/AllToAll/AllToAllAnnealedStatement.lean`; the general middle machinery
-(`StrongKDesign/Annealed/*`, `StrongKDesign/Witness/*`) and other Statement files use the definitions below.
+This file defines the gate counts of the theorem on all-to-all circuits with annealed constants. The theorem itself
+(`annDepth`, `AllToAllKDesignAnnealed`) is stated in
+`Misc/Designs/Architectures/AllToAll/AllToAllAnnealedStatement.lean`. The proofs in
+`Misc/Designs/StrongKDesign/RandomEdge/{Annealed, Witness}/` and `Misc/Designs/StrongKDesign/Witness/` and other
+Statement files use the definitions below. The constants `arbEll`, `arbKblk`, `arbLam` and `midJ` are in
+`Results/ConstantsInternal.lean`, `randMixedTime` is in `Misc/Designs/StrongDesign/RandomEdge/StrongStatement.lean` and
+`randSameTime` in `Designs/Model/TwoQueries/SameTypeTimeStatement.lean`.
 
 With `Kblk = arbKblk`, `ℓ = arbEll`, `Λ = arbLam` (the brickwork constants at `L = n`, `D = 1`), a middle block
 has `N = Nann n q k Δ θ = ⌈(1 + 4 Kblk (n − 1)) Λ⌉₊ + ⌊k/2⌋ ⌈(1 + Kblk (2ℓ − 1)) Λ⌉₊` gates, and

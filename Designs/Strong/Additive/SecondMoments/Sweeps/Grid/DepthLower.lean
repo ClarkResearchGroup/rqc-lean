@@ -5,9 +5,8 @@ import Results.LowerBounds.Geometry
 /-!
 # Brickwork on a `D`-dimensional grid: the lower bound in depth
 
-`gridDBrickworkDepthLower : GridDBrickworkDepthLower` (`DepthLowerStatement.lean`), from
-`gridDLightcone` (`MatchingIsoperimetry.lean`) and the brickwork lemmas of
-`Designs/Graphs/GridDBrick.lean`.
+`gridDBrickworkDepthLower : GridDBrickworkDepthLower` (`Results/LowerBounds/Geometry.lean`), from `gridDLightcone`
+(`MatchingIsoperimetry.lean`) and the brickwork lemmas of `Designs/Graphs/GridDBrick.lean`.
 -/
 
 noncomputable section

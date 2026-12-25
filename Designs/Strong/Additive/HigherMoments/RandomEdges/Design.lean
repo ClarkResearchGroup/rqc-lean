@@ -9,7 +9,8 @@ import Results.Strong.Additive.HigherMoments.RandomEdges.AnyGraph
 /-!
 # Matched reduction for random edges through the cascade lift: proofs
 
-Proofs of the statements of `Statement.lean`. The middle
+Proofs of `RandomEdgeMatchedLogConstCasc` and `RandomEdgeMatchedDegAnyConstCasc`
+(`Results/Strong/Additive/HigherMoments/RandomEdges/AnyGraph.lean`). The middle
 `matchedLog_middleK` is run at the accuracy `β = θ² / (2 (4k + 2)²)` and `randomEdgeStrongOfParallel` with `j = 1`
 turns two halves of it into strong error `θ`. The lower bound on the path gap is `pathGapGe_value`.
 

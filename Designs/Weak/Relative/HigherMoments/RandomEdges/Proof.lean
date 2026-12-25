@@ -10,8 +10,8 @@ import Results.Weak.Relative.HigherMoments
 /-!
 # Weak relative-error `k`-designs from random edges
 
-This file assembles the proofs of the two statements of
-`Designs/Weak/Relative/HigherMoments/RandomEdges/Statement.lean`.
+This file assembles the proofs of `RelRandomEdge` (`Results/Weak/Relative/HigherMoments.lean`) and
+`RelRandomEdgeAdaptive` (`Designs/Weak/Relative/HigherMoments/RandomEdges/Statement.lean`).
 
 ## Main results
 

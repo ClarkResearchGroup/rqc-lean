@@ -4,7 +4,7 @@ import Designs.Strong.Additive.SecondMoments.Trees.DesignStatement
 # Statement: strong 2-designs from random edges of the complete `d`-ary tree, better constant
 
 `StrongDesignTreeSharp`: `(treeTau + 1) (5/2 · log(n/ε) + 1)` gates, where `StrongDesignTree`
-(`Designs/Strong/Additive/SecondMoments/Trees/DesignStatement.lean`) has `100 · treeTau · log(n/ε)`. It is proved by
+(`Results/Strong/Additive/SecondMoments/Trees.lean`) has `100 · treeTau · log(n/ε)`. It is proved by
 restarting the voter chain, not through the influence criterion.
 -/
 

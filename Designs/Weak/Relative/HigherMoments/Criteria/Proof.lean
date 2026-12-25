@@ -19,7 +19,8 @@ import RqcLean.Channel.HSToRelativeError
 /-!
 # Weak relative-error `k`-designs on every architecture: proof
 
-This file assembles the proofs of the two statements of `Designs/Weak/Relative/HigherMoments/Criteria/Statement.lean`.
+This file assembles the proofs of `RelKDesign` (`Results/Weak/Relative/HigherMoments.lean`) and `RelKDesignAdaptive`
+(`Designs/Weak/Relative/HigherMoments/Criteria/Statement.lean`).
 
 ## Main results
 

@@ -7,7 +7,7 @@ import Designs.Model.TwoQueries.LightConeStatement
 # Strong relative error needs linear depth: statements
 
 This file imports only Mathlib (through the Statement files it imports). The proofs are in `StrongRelLower.lean`. For
-large `n` the bound has a better constant than `mixedRandomBound` (`Designs/LowerBounds/RelativeMixed/Statement.lean`),
+large `n` the bound has a better constant than `MixedRandomBound` (`Results/LowerBounds/RelativeError.lean`),
 which holds for circuits without layers as well.
 
 The ensemble is a random circuit of two-site Haar gates with law `randLaw q X`. The schedule `X` is random

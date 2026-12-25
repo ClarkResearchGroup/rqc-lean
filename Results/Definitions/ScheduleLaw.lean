@@ -6,8 +6,8 @@ import Designs.Model.TwoQueries.CriteriaStatement
 
 * `scheduleLaw q X`: the schedule is drawn from `X : RandomSchedule n`, and the gates are independent Haar unitaries.
 
-The laws of a fixed schedule and of independent random edges are in `Results/Definitions/Laws.lean`. This file imports
-only Mathlib and Statement files. It has definitions only.
+A schedule is the list of the pairs of sites on which the gates act, the first gate first. The laws of a fixed
+schedule and of independent random edges are in `Results/Definitions/Laws.lean`. This file has definitions only.
 -/
 
 open MeasureTheory

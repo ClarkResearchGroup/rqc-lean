@@ -9,6 +9,7 @@ import Designs.TwoCopies.VoterReduction.MixedUnitary
 import Results.Definitions.DesignVariants
 import Results.Definitions.Laws
 import Results.Definitions.ScheduleLaw
+import Results.Weak.Additive
 import RqcLean.Channel.Dilation
 import RqcLean.Probability.Integrable
 

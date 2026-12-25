@@ -1,7 +1,8 @@
 # Theorem statements
 
 Natural-language statements of the main formalized results, one LaTeX document per line of work. Each theorem names
-the Lean proposition it paraphrases and the Statement file that states it.
+the Lean proposition it paraphrases and the file that states it. The index of the design theorems is
+[`Results/README.md`](../../Results/README.md).
 
 | Document | Contents |
 |---|---|

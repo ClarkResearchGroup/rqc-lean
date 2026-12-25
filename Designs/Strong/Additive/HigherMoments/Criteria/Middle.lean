@@ -8,7 +8,7 @@ import Designs.Strong.Additive.HigherMoments.Criteria.Constants
 # The middle theorem for arbitrary `g`-sweeps with pinched levels
 
 The middle theorem for `g`-sweeps with the count `NarbP n q k g Δ` and the seed accuracy `etaArbP n q k`
-(`Designs/Model/MiddleWinStatement.lean`). The version with the count `NarbR` and the seed accuracy `etaArb` is in
+(`Results/Constants.lean`). The version with the count `NarbR` and the seed accuracy `etaArb` is in
 `Misc/Designs/StrongKDesign/MiddleArbRoute.lean`. Three regimes of `n` are covered:
 
 * `n < 2 arbEll`: every sector is within `tmin/2` after `arbNordR ≤ NarbP` windows (`secLe_small_arbG`);

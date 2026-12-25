@@ -13,7 +13,8 @@ import Results.Strong.Additive.HigherMoments.Sweeps.Architectures
 /-!
 # Table rows for one fixed sweep, cost `k log(2k)`
 
-Proofs of the statements of `ArchitecturesStatement.lean`, from `periodicDesign`, `periodicProfileDesign` and
+Proofs of `RowDiam` (`Results/Strong/Additive/HigherMoments/Sweeps/AnyGraph.lean`) and of the statements of
+`Results/Strong/Additive/HigherMoments/Sweeps/Architectures.lean`, from `periodicDesign`, `periodicProfileDesign` and
 `sweepSharpDesignPoly`.
 
 ## Main results

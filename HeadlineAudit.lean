@@ -11,9 +11,9 @@ import Results
 The headline theorems of the main-line projects with their axioms. For unitary designs these are the proofs of all statements in
 `Results/`, in the order of its files; a statement that is added to or removed from `Results/` is added or removed here as well.
 `theorem4` is proved in `EntropyRates`, hence the import.  Every
-`#print axioms` line must read `[propext, Classical.choice, Quot.sound]`.  The Statement files fix the statements
-(they are the audit surface; the `example` lines check that the proofs of the design theorems prove the Props of their
-Statement files).  Headline theorems in `Misc/` are audited in `MiscAudit.lean`.
+`#print axioms` line must read `[propext, Classical.choice, Quot.sound]`.  `Results/` and the Statement files of the
+other projects fix the statements (they are the audit surface); the `example` lines check that the proofs of the design
+theorems prove the Props of `Results/`.  Headline theorems in `Misc/` are audited in `MiscAudit.lean`.
 
 This file is a non-default target (`lake build HeadlineAudit`).  To compare against the recorded output, run
 `lake env lean HeadlineAudit.lean > /tmp/headline.txt` after a build and `diff HeadlineAudit.expected /tmp/headline.txt`;

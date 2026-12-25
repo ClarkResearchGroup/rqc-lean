@@ -15,7 +15,8 @@ import RqcLean.Channel.Index
 /-!
 # Strong `k`-designs for general fixed circuits: proofs
 
-Proofs of the statements of `Statement.lean`. The middle theorem is `middleGSweep_pathGapP`
+Proofs of `MiddleGSweepGapP` (`Statement.lean`) and of `WindowsKDesign`
+(`Results/Strong/Additive/HigherMoments/Criteria.lean`). The middle theorem is `middleGSweep_pathGapP`
 (`Middle.lean`), whose count is `NarbP` and whose seed accuracy is `etaArbP`.
 
 ## Main results
@@ -34,9 +35,9 @@ open StrongDesign
 theorem middleGSweepGapP : MiddleGSweepGapP := fun _ _ _ _ hq _ =>
   middleGSweep_pathGapP hq
 
-/-- **`WindowsKDesign`** (`Statement.lean`). The windows are dealt out in order as seed,
-middle, middle, seed. The middle theorem `middleGSweepGapP` bounds the first half for the forward law and the second
-half for the inverse law, and `cascadeLift` joins the halves. -/
+/-- **`WindowsKDesign`** (`Results/Strong/Additive/HigherMoments/Criteria.lean`). The windows are dealt out in order as
+seed, middle, middle, seed. The middle theorem `middleGSweepGapP` bounds the first half for the forward law and the
+second half for the inverse law, and `cascadeLift` joins the halves. -/
 theorem windowsKDesign : WindowsKDesign := by
   intro n q k g P R₂ ε R M S hn hq hg hk hε0 hε1 hK2 hP hS hR
   change 2 * ⌈R₂ (etaArbP n q k (headlineTheta ε k))⌉₊ +

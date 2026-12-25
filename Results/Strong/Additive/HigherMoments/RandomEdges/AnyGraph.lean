@@ -11,7 +11,8 @@ import Results.Definitions.Laws
 Each gate acts on an edge of the connected graph `G` chosen uniformly at random. `E = reE G` is the number of edges
 and `c` the edge connectivity.
 
-From a 2-design count `T₂` for the same graph and error:
+If `T₂` gates give a strong 2-design with some error of at most `1/4`, the following numbers of gates give a strong
+`k`-design with the same error:
 
 * `RandomEdgeMatchedLogLog`: `C (1 + log (1 + log n)) T₂` gates, for every connected graph.
 * `RandomEdgeMatchedLogConstCasc`: `50 middleC q k (T₂ + (E/c) log n)` gates.
@@ -31,7 +32,7 @@ namespace StrongKDesign
 open StrongDesign
 open ApproxDesign (IsStrongDesign randomEdgeLaw)
 
-/-- **Matched reduction with a factor `log log n`, random edges of any connected graph.** Let `θ ≤ 1/4`. If `T₂`
+/-- **From a 2-design to a `k`-design, factor `log log n`, for any connected graph.** Let `θ ≤ 1/4`. If `T₂`
 uniformly random edges of `G` form a strong `θ`-approximate 2-design, then `T ≥ C (1 + log (1 + log n)) T₂` of them form
 a strong `θ`-approximate `k`-design, with `C` depending on `q` and `k` only. -/
 def RandomEdgeMatchedLogLog : Prop :=
@@ -42,9 +43,9 @@ def RandomEdgeMatchedLogLog : Prop :=
       C * (1 + Real.log (1 + Real.log n)) * T₂ ≤ T →
       IsStrongDesign (randomEdgeLaw q (reW G) T) k θ
 
-/-- **From a 2-design to a `k`-design, additive `log n`.** Let `c` be the edge connectivity of the connected
-graph `G` and `θ ≤ 1/4`. If `T₂` uniformly random edges of `G` form a strong `θ`-approximate 2-design, then every
-`T ≥ 50 · middleC q k · (T₂ + (E/c) log n)` of them form a strong `θ`-approximate `k`-design. -/
+/-- **From a 2-design to a `k`-design, with an additional term `(E/c) log n`.** Let `c` be the edge connectivity of
+the connected graph `G` and `θ ≤ 1/4`. If `T₂` uniformly random edges of `G` form a strong `θ`-approximate 2-design,
+then every `T ≥ 50 · middleC q k · (T₂ + (E/c) log n)` of them form a strong `θ`-approximate `k`-design. -/
 def RandomEdgeMatchedLogConstCasc : Prop :=
   ∀ (q k : ℕ), 2 ≤ q → 2 ≤ k →
     ∀ (n c : ℕ) (θ : ℝ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (T₂ T : ℕ),

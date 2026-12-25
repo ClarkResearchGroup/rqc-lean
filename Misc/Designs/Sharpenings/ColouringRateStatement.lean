@@ -4,7 +4,7 @@ import Designs.Weak.Relative.SecondMoments.CriterionStatement
 # Weak 2-designs with relative error: the colouring rate of a random block (statements)
 
 This file imports only Mathlib (through the Statement files of `StrongDesign`). It restates the relative-error criterion
-of the main line (`RelativeCriterion` in `Designs/Weak/Relative/SecondMoments/CriterionStatement.lean`) with another
+of the main line (`RelativeCriterion` in `Results/Weak/Relative/SecondMoments.lean`) with another
 rate of a block.
 
 A labelling `l` splits the sites into `m` parts. Give every part a fair coin colour, independently of the block. The

@@ -4,8 +4,9 @@ import Designs.TwoCopies.MeasurableError.Statement
 # Any architecture with connected windows: the sharper window count (statements)
 
 This file imports only Mathlib (through the Statement files of `StrongDesign`). It sharpens the main-line theorem
-`StrongDesign.StrongDesignUniversal` (`Designs/Model/TwoQueries/DesignStatement.lean`, about `11.6 n + 26 log (2n/ε)`
-windows, from `wallBlocks`) to `3.11 (n − 2) + 4.49 log (n/ε)` windows, by a separate proof (Theorem 3a route).
+`StrongDesign.StrongDesignUniversal` (`Results/Strong/Additive/SecondMoments/Criteria.lean`, about
+`11.6 n + 26 log (2n/ε)` windows, from `wallBlocks`) to `3.11 (n − 2) + 4.49 log (n/ε)` windows, by a
+separate proof (Theorem 3a route).
 
 ## Main statements
 

@@ -5,7 +5,7 @@ import Designs.Graphs.GridDStatement
 # Relative error for fixed schedules through the crossing rate: statements
 
 This file imports only Mathlib (through the Statement files it imports). The main-line theorem for these schedules is
-`RelativeDesignFixedSchedule` (`Designs/Weak/Relative/SecondMoments/ArchitecturesStatement.lean`), with
+`RelativeDesignFixedSchedule` (`Results/Weak/Relative/SecondMoments.lean`), with
 `(2/log ((q+1)²/(4q))) log (n/ε)` connected windows: for qubits about `17 log (n/ε)`, and fewer for larger `q`. The
 count here has a smaller coefficient of `log (1/ε)` for `q = 2`, a larger one of `log n`, and grows with `log q`.
 

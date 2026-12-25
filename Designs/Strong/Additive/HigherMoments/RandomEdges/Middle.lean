@@ -6,7 +6,7 @@ import Results.Definitions.Laws
 # The matched middle for random edges at a general target accuracy
 
 The middle blocks bring the parallel error in every sector to any target accuracy `τ ≤ θ` with
-`log (1/τ) ≤ K log (1/θ)`. The constant is `mlMidCK q k Δ K` (`Statement.lean`).
+`log (1/τ) ≤ K log (1/θ)`. The constant is `mlMidCK q k Δ K` (`Results/ConstantsInternal.lean`).
 
 ## Main results
 

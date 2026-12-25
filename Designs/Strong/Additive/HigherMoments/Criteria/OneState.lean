@@ -10,7 +10,7 @@ a positive definite state `ρ`, the relative entropy to a region twirl along `v`
 * blocks: `Σ_i D(ρ‖E_{B_i} ρ) ≤ 2 Kblk · vEdgeSum v ρ` (each virtual pair lies in at most two blocks);
 * a single region `R = pathSitesV v 0 b`, `2 ≤ b ≤ 3ℓ`: `D(ρ‖E_R ρ) ≤ Kblk · vEdgeSum v ρ`.
 
-Here `ℓ = arbEll` and `Kblk = arbKblk` (`Designs/Constants/AnyGraphStatement.lean`). `WindowBounds.lean` bounds
+Here `ℓ = arbEll` and `Kblk = arbKblk` (`Results/ConstantsInternal.lean`). `WindowBounds.lean` bounds
 `vEdgeSum` after a window by the entropy that the window produces, which gives the per-window bounds.
 
 ## Main results

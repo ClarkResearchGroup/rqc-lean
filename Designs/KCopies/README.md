@@ -1,13 +1,13 @@
 # From strong 2-designs to `k`-designs
 
 Namespace `StrongKDesign`. The proof shows that a circuit made of a strong 2-design, two middle parts and another strong 2-design is a strong
-`k`-design, and it counts the gates of the middle parts. This folder holds the steps that do not depend on the architecture; the theorems are in
-`Designs/Strong/Additive/HigherMoments/`, `Designs/Strong/Relative/` and `Designs/Weak/Relative/HigherMoments/`. Paths are relative to the
-repository root. The results are listed in [docs/theorems/strong_k_designs.tex](../../docs/theorems/strong_k_designs.tex).
+`k`-design, and it counts the gates of the middle parts. This folder holds the steps that do not depend on the architecture; the theorems are proved in
+`Designs/Strong/Additive/HigherMoments/`, `Designs/Strong/Relative/` and `Designs/Weak/Relative/HigherMoments/`, and stated in `Results/`
+(index: [Results/README.md](../../Results/README.md)). Paths are relative to the repository root.
 
 ## Definitions and intermediate errors
 
-The headline statements use the operational definitions of `Designs/ApproxDesign/`: `IsStrongDesign`, `IsWeakDesign`, `IsRelativeDesign`
+The theorems use the operational definitions of `Results/Definitions/`: `IsStrongDesign`, `IsWeakDesign`, `IsRelativeDesign`
 and `IsStrongRelativeDesign`, applied to the law of a fixed circuit (`circuitLaw`), of random edges (`randomEdgeLaw`) or of a random
 schedule (`scheduleLaw`). The proofs use error bounds for expectation functionals (`Avg n q`, `Designs/Model/ErrorStatement`), which are stated for each word of queries or
 each sector. `Designs/Operational/` connects the two:
@@ -39,7 +39,7 @@ Notation: a strong `k`-design error bounds every adaptive experiment with at mos
    - *Mixed sectors.* The part of the state in which some forward copy and some conjugate copy are maximally entangled reduces to the
      sector `(p − 1, p' − 1)`; the rest is handled like the ordinary sectors, using that the 2-design block made the weight of
      such pairs small (`RqcLean/Haar/Mixed/Pairing`, `Designs/Strong/Additive/HigherMoments/Criteria/MixedSectors`, `Designs/KCopies/Pairs/Pinching`, `Designs/Strong/Additive/HigherMoments/Criteria/Levels`).
-3. **Lift.** `cascadeLift` (`Designs/KCopies/TwoHalves/Statement`, `Designs/KCopies/TwoHalves/Proof`): if a circuit `S` has error at most `η₁` in every sector with
+3. **Lift.** `cascadeLift` (stated in `Results/Strong/Additive/HigherMoments/Criteria.lean`, proved in `Designs/KCopies/TwoHalves/Proof`): if a circuit `S` has error at most `η₁` in every sector with
    `p + p' ≤ k`, and the inverse of a circuit `T` has error at most `η₂` there, then `S` followed by `T` has strong `k`-error at most
    `(2k + 1)(√(2η₁) + √(2η₂))`. There is no condition on `n`, `q` or `k`. `sErrLe_of_measure` is the same statement for two independent
    random circuits.
@@ -65,7 +65,8 @@ lower bound on the gap (`Designs/Model/PathGapStatement`). The final theorems in
 | Random edges of any connected graph with minimum cut `c` (theorems with suffix `ConstCasc`) | `Designs/Strong/Additive/HigherMoments/RandomEdges/` without `LogLog/` | `O((E/c) log n)` gates, plus a constant times the 2-design count |
 | Random edges of any connected graph (`randomEdgeMatchedLogLog`) | `Designs/Strong/Additive/HigherMoments/RandomEdges/LogLog/`, `Designs/CutBounds/{ManyCuts, SignChain}` | `O(1 + log(1 + log n))` times the 2-design count |
 
-Parts that several of these proofs share have their own folders: `Designs/Constants/` (constants and their polynomial bounds),
+Parts that several of these proofs share have their own folders: `Designs/Constants/` (polynomial bounds on the constants; the constants that occur in the
+theorems are defined in `Results/Constants.lean` and `Results/ConstantsInternal.lean`),
 `Designs/Strong/Additive/HigherMoments/Criteria/` (the per-window bounds as definitions, and the accuracy asked of the 2-design),
 `Designs/Graphs/` and `Designs/CutBounds/` (minimum cuts), and `Designs/KCopies/` (entropy bounds for the twirls on `k` copies, by step of the
 proof). `Designs/Strong/Additive/HigherMoments/RandomEdges/Step7SetProcess/` holds the one-gate inequality for random edges.
@@ -74,14 +75,14 @@ Designed schedules (`Designs/Strong/Additive/HigherMoments/Sweeps/Chosen/`) are 
 
 **General windows.** In `windowsKDesign` the windows may be sweeps of different graphs, with arbitrary gates between them. Its middle
 theorem is `middleGSweepGapP`. Blocks of about `log n` sites cost a second factor `log n`. The files
-`Designs/Constants/{AnyGraph, AnyGraphStatement, RoutedSweepStatement}` and `Designs/Strong/Additive/HigherMoments/Criteria/RouteConstants`
+`Designs/Constants/{AnyGraph, AnyGraphStatement}` and `Designs/Strong/Additive/HigherMoments/Criteria/RouteConstants`
 hold constants and lemmas that this theorem uses.
 
-**Random edges.** `randomEdgeMatchedLogConstCasc` (`Designs/Strong/Additive/HigherMoments/RandomEdges/Statement`) turns a 2-design count `T₂` into a strong
+**Random edges.** `randomEdgeMatchedLogConstCasc` (`Designs/Strong/Additive/HigherMoments/RandomEdges/Design`) turns a 2-design count `T₂` into a strong
 `k`-design count `C(q, k) (T₂ + (E/c) log n)` with the same error on both sides; the proof needs only the parallel error of two copies for `T₂` (`matchedLog_of_aFwdLe`). It uses the
 lower bounds on `T₂` in `Designs/CutBounds/`. At maximum degree `D` the second term is absorbed, at the price of a constant that depends on
 `D` (`randomEdgeMatchedDegAnyConstCasc`). The gate counts for all-to-all circuits, stars, expanders and graphs of degree at most `q²`
-(`Designs/Strong/Additive/HigherMoments/RandomEdges/{GateCountStatement, GateCount}`) combine a known 2-design count with the same middle part (`matchedLog_middleK`,
+(`Designs/Strong/Additive/HigherMoments/RandomEdges/GateCount`) combine a known 2-design count with the same middle part (`matchedLog_middleK`,
 `Designs/Strong/Additive/HigherMoments/RandomEdges/Middle`). All these constants are explicit.
 
 `randomEdgeMatchedErrDivNConst` (`Designs/Strong/Additive/HigherMoments/RandomEdges/ErrorOverN`) is the case of 2-design error `θ/n`, where the lower bound on `T₂` absorbs the
@@ -118,7 +119,7 @@ in `Designs/Operational/ChoiForms`), and the criteria for two copies the forms `
 connected windows (`relKDesign`), and any circuit of `(C(q, k)/c) log(n/ε)` random gates whose cuts all have weight at least `c`
 (`relRandomEdge`), is a weak `k`-design with relative error `ε`. It uses the path gap but no 2-design count, no entropy and no strong-design result.
 
-`relRandomEdgeMatched` (`Designs/Weak/Relative/HigherMoments/RandomEdges/MatchedStatement`) is the matched form for uniformly random edges of a connected graph: `T₂` gates with
+`relRandomEdgeMatched` (`Designs/Weak/Relative/HigherMoments/RandomEdges/MatchedProof`) is the matched form for uniformly random edges of a connected graph: `T₂` gates with
 relative (or only additive) 2-error `ε` give relative `k`-error `ε` after `C(q, k) (1 + log(1 + log n)) T₂` gates. It takes the bounds on the
 edge cuts from the proof of `randomEdgeMatchedLogLog` (`X_of_design`, `Designs/Graphs/CutClasses`) and the iteration below with one scale for
 each cut level `2^l c` (`Designs/Weak/Relative/HigherMoments/RandomEdges/CutLevels`, `Designs/Weak/Relative/HigherMoments/RandomEdges/MatchedProof`).

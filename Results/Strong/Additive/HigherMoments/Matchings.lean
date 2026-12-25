@@ -15,7 +15,8 @@ namespace StrongKDesign
 
 open ApproxDesign (IsStrongDesign scheduleLaw)
 
-/-- **Strong `k`-designs from independent random matchings** in depth `O(k log(2k) log(nk/ε))`. -/
+/-- **Strong `k`-designs from independent random matchings.** `T ≥ C k log(2k) log(2nk/ε)` layers suffice, where `C`
+depends on `q` only. -/
 def MatchingDesign : Prop :=
   ∀ (q : ℕ), 2 ≤ q → ∃ C : ℝ, 0 < C ∧
     ∀ (k n : ℕ) (ε : ℝ), 2 ≤ k → 2 ≤ n → 0 < ε → ε ≤ 1 →

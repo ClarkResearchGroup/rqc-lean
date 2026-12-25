@@ -4,14 +4,11 @@ import Designs.TwoCopies.ConnectedBlocks.EquilibrationStatement
 # Weighted random gates: definitions
 
 This file imports only Mathlib (through `Designs.TwoCopies.ConnectedBlocks.EquilibrationStatement`). It holds the
-definitions shared by the
-relative-error criterion (`Designs/Weak/Relative/SecondMoments/CriterionStatement.lean`) and the older bound for the
-sign chain with i.i.d. edges,
-Theorem R of `Designs/TwoCopies/ConnectedBlocks/note/weak_random_edges.md`. That theorem is about the sign chain only
-and is
-superseded by the circuit-level statement `RelativeDesignEdges`
-(`Designs/Weak/Relative/SecondMoments/ArchitecturesStatement.lean`); it is stated in
-`Misc/Designs/BlockEquilibration/RandomEdgeStatement.lean`.
+definitions shared by the relative-error criterion (`Designs/Weak/Relative/SecondMoments/CriterionStatement.lean`) and
+the older bound for the sign chain with i.i.d. edges, Theorem R of
+`Designs/TwoCopies/ConnectedBlocks/note/weak_random_edges.md`. That theorem is about the sign chain only and is
+superseded by the circuit-level statement `RelativeDesignEdges` (`Results/Weak/Relative/SecondMoments.lean`); it is
+stated in `Misc/Designs/BlockEquilibration/RandomEdgeStatement.lean`.
 
 ## Main definitions
 

@@ -48,7 +48,7 @@ open StrongDesign
 
 /-- Sweeps for weak `k`-designs from `D`-dimensional brickwork:
 `⌈(1 + randEdgeCpath · midPsweep) log(k L^D log q / ε²)⌉₊`, with `randEdgeCpath q k Δ`
-(`Designs/Model/RandomEdgeStatement.lean`) and `midPsweep D q k = 4 (5 + (104/5) k log q) (4D − 2)²`. -/
+(`Results/ConstantsInternal.lean`) and `midPsweep D q k = 4 (5 + (104/5) k log q) (4D − 2)²`. -/
 def weakLogNmid (L D q k : ℕ) (Δ ε : ℝ) : ℕ :=
   ⌈(1 + randEdgeCpath q k Δ * midPsweep D q k) * Real.log ((k : ℝ) * (L : ℝ) ^ D * Real.log q / ε ^ 2)⌉₊
 

@@ -6,8 +6,9 @@ import Results.Constants
 /-!
 # Constants of the middle theorem with pinched levels
 
-Arithmetic facts about the constants of `Designs/Model/MiddleWinStatement.lean` (`lvlM`, `lvlS`, `lvlK`,
-`lvlAc`, `lvlA`, `lvlN`, `arbNlvlP`, `NarbP`, `etaLvl`, `etaArbP`). No operators appear in this file.
+Arithmetic facts about the constants `lvlM`, `lvlS`, `lvlK`, `lvlAc`, `lvlA`, `lvlN`, `arbNlvlP`, `etaLvl`
+(`Results/ConstantsInternal.lean`) and `NarbP`, `etaArbP` (`Results/Constants.lean`). No operators appear in this
+file.
 
 ## Main results
 

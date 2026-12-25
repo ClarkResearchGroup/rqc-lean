@@ -5,12 +5,13 @@ import Misc.Designs.StrongKDesign.Middle.PathGap
 /-!
 # Strong `k`-designs from all-to-all random circuits, single logarithm in `n`: statements
 
-This file imports only Mathlib, through `StrongKDesign/AllToAllWitnessStatement.lean` (`witLarge`, `Nwit`,
-`etaWit` and the other `wit*` constants) and the Statement files it imports
-(`StrongKDesign/AllToAllAnnealedStatement.lean`: `annT2`, `annNq`; `Misc/Designs/StrongKDesign/AllToAllStatement.lean`:
-`iidLaw`; `Designs/Constants/AnyGraphStatement.lean`: `arbEll`, `arbLam`, `etaArb`;
-`Designs/Constants/BasicStatement.lean`: `midJ`, `midTmin`; `Misc/Designs/StrongKDesign/LadderStatement.lean`: `kTheta`;
-`Designs/Model/PathGapStatement.lean`: `pathGap`), and is part of the audit surface. The proofs are in
+The constants `witLarge`, `Nwit`, `etaWit` and the others whose names start with `wit` are defined in
+`Misc/Designs/StrongKDesign/RandomEdge/AllToAllWitnessStatement.lean` (`witM1` in
+`Designs/Strong/Additive/HigherMoments/Criteria/WitnessLength.lean`), `annT2` and `annNq` in
+`Misc/Designs/StrongKDesign/RandomEdge/AllToAllAnnealedStatement.lean`, `iidLaw` in
+`Designs/Model/AllToAllStatement.lean`, `arbEll`, `arbLam`, `etaArb`, `midJ` and `midTmin` in
+`Results/ConstantsInternal.lean`, `kTheta` in `Misc/Designs/StrongKDesign/LadderStatement.lean` and `pathGap` in
+`Misc/Designs/StrongKDesign/Middle/PathGap.lean`. The proofs are in
 `Misc/Designs/Architectures/AllToAll/Witness/Assembly.lean`.
 
 ## The theorem in words
@@ -18,7 +19,7 @@ This file imports only Mathlib, through `StrongKDesign/AllToAllWitnessStatement.
 Take `n ≥ 2` qudits of local dimension `q ≥ 2` and a circuit of `T` two-qudit gates. Gate `t` acts on a pair of
 distinct qudits chosen uniformly at random (an ordered pair, each with probability `1/(n(n − 1))`) and is a
 Haar-random unitary on `U(q²)`; all pair choices and all gates are independent. Let `k ≥ 3`, `0 < ε ≤ 1`, let
-`Δ = pathGap q k` be the path gap (`Designs/Model/PathGapStatement.lean`), and assume that the system
+`Δ = pathGap q k` be the path gap (`Misc/Designs/StrongKDesign/Middle/PathGap.lean`), and assume that the system
 is large in the sense of `witLarge` (below). If `T ≥ witDepth n q k Δ ε`, the circuit unitary is an
 `ε`-approximate strong `k`-design (`SErrLe`, `Designs/Model/ErrorStatement.lean`).
 
@@ -64,7 +65,7 @@ is the one of `Nann` and has no factor `n`.
 
 * `witDepth`: `(k − 1) annT2 + (k − 2) Nwit` (the constants `witW`, `witM1`, `witM`, `witKleaf`, `witGamma`,
   `witA`, `witNord`, `Nwit`, `etaWit` and the hypothesis `witLarge` are defined in
-  `StrongKDesign/AllToAllWitnessStatement.lean`).
+  the first two files named above).
 
 ## Main statement
 

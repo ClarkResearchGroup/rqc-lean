@@ -6,7 +6,7 @@ import Misc.Designs.Sharpenings.ExpansionStatement
 
 This file imports only Mathlib (through other Statement files). It sharpens (in the constants, when `q` is large) the
 main-line theorem `StrongDesign.TwoDesignHypercube`
-(`Designs/Strong/Additive/SecondMoments/ArchitecturesStatement.lean`).
+(`Results/Strong/Additive/SecondMoments/RandomEdges/Architectures.lean`).
 
 ## Main statements
 

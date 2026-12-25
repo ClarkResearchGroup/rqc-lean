@@ -786,7 +786,10 @@ carry a `#print axioms` line in its own file. Every report should read
 #print axioms StrongDesign.Local.hit_fixed_of_poisson
 #print axioms StrongDesign.crossing_seed_hit
 #print axioms StrongDesign.treeDesignLower
--- influence and connectivity criteria (statements in Designs/Model/TwoQueries/CriteriaStatement.lean)
+-- influence and connectivity criteria (statements in Results/Strong/Additive/SecondMoments/Criteria.lean, variants in
+-- Designs/Model/TwoQueries/CriteriaStatement.lean); relative-error criterion (statements in
+-- Results/Weak/Relative/SecondMoments.lean, variants in
+-- Designs/Weak/Relative/SecondMoments/CriterionStatement.lean)
 #print axioms StrongDesign.influenceIndependent
 #print axioms StrongDesign.influenceUpper
 #print axioms StrongDesign.influenceLower
@@ -801,14 +804,16 @@ carry a `#print axioms` line in its own file. Every report should read
 #print axioms StrongDesign.crossingRateThinned
 #print axioms StrongDesign.influence_deficit_concat_le
 #print axioms StrongDesign.influenceBlocks
--- independent random blocks (statements in Designs/TwoCopies/ConflictCounts/BlockCriterionStatement.lean)
+-- independent random blocks (statements in Results/Strong/Additive/SecondMoments/Criteria.lean, special cases in
+-- Designs/TwoCopies/ConflictCounts/BlockCriterionStatement.lean)
 #print axioms StrongDesign.blockCriterion
 #print axioms StrongDesign.blockCriterionTypical
 #print axioms StrongDesign.wallBlocks
 #print axioms StrongDesign.sweepBoundary
 #print axioms StrongDesign.randomEdgeBoundary
 #print axioms StrongDesign.influenceTime
--- explicit 2-designs per architecture (statements in Designs/Strong/Additive/SecondMoments/ArchitecturesStatement.lean)
+-- explicit 2-designs per architecture (statements in Results/Strong/Additive/SecondMoments/, variants in
+-- Designs/Strong/Additive/SecondMoments/ArchitecturesStatement.lean)
 #print axioms StrongDesign.twoDesignRandomEdges
 #print axioms StrongDesign.twoDesignAllToAll
 #print axioms StrongDesign.twoDesignStar
@@ -819,7 +824,8 @@ carry a `#print axioms` line in its own file. Every report should read
 #print axioms StrongDesign.twoDesignMatchings
 #print axioms StrongDesign.twoDesignWeak
 #print axioms StrongDesign.twoDesignWeakTree
--- weak 2-designs with relative error (statements in Designs/Weak/Relative/SecondMoments/ArchitecturesStatement.lean)
+-- weak 2-designs with relative error (statements in Results/Weak/Relative/SecondMoments.lean, variants in
+-- Designs/Weak/Relative/SecondMoments/ArchitecturesStatement.lean)
 #print axioms StrongDesign.relativeDesignFixedSchedule
 #print axioms StrongDesign.relativeDesignBlocks
 #print axioms StrongDesign.relativeDesignEdges
@@ -1015,8 +1021,8 @@ carry a `#print axioms` line in its own file. Every report should read
 #print axioms StrongKDesign.winBound_largeR
 #print axioms StrongKDesign.winBound_smallR
 
--- StrongKDesign pair-removal levels without `log n` (NarbP; statements in Designs/Model/MiddleWinStatement.lean,
--- Designs/Strong/Additive/HigherMoments/Criteria/Statement.lean)
+-- StrongKDesign pair-removal levels without `log n` (NarbP, defined in Results/Constants.lean;
+-- statements in Designs/Model/MiddleWinStatement.lean, Designs/Strong/Additive/HigherMoments/Criteria/Statement.lean)
 #print axioms StrongKDesign.PairAsg.re_trace_mul_cylProj_le_of_caps
 #print axioms StrongKDesign.cells_weight_le_of_Q
 #print axioms StrongKDesign.winCell_route
@@ -1100,6 +1106,7 @@ carry a `#print axioms` line in its own file. Every report should read
 #print axioms StrongKDesign.randomEdgeMatchedLogLog
 
 -- StrongKDesign matched reduction from k to 2 at 2-design error θ/n with a constant factor (statement in
+-- Results/Strong/Additive/HigherMoments/RandomEdges/AnyGraph.lean, with an existential constant in
 -- Designs/Strong/Additive/HigherMoments/RandomEdges/ErrorOverNStatement.lean)
 #print axioms StrongKDesign.div_mul_log_le_of_inv
 #print axioms StrongKDesign.matchedLog_of_le_inv
@@ -1113,10 +1120,11 @@ carry a `#print axioms` line in its own file. Every report should read
 #print axioms StrongKDesign.exists_pathGapGe
 
 -- StrongKDesign weak relative-error k-designs on every architecture (statements in
--- Designs/Weak/Relative/HigherMoments/Criteria/Statement.lean)
+-- Results/Weak/Relative/HigherMoments.lean and Designs/Weak/Relative/HigherMoments/Criteria/Statement.lean)
 #print axioms StrongKDesign.relKDesign
 #print axioms StrongKDesign.relKDesignAdaptive
--- The same for random edges (statements in Designs/Weak/Relative/HigherMoments/RandomEdges/Statement.lean)
+-- The same for random edges (statements in Results/Weak/Relative/HigherMoments.lean and
+-- Designs/Weak/Relative/HigherMoments/RandomEdges/Statement.lean)
 #print axioms StrongKDesign.relRandomEdge
 #print axioms StrongKDesign.relRandomEdgeAdaptive
 -- The forms of relative error agree (definitions in Designs/Model/RelativeErrorStatement.lean)
@@ -1131,7 +1139,7 @@ carry a `#print axioms` line in its own file. Every report should read
 -- Designs/KCopies/TwoHalves/Proof.lean)
 #print axioms StrongKDesign.cascadeLift
 -- Strong k-designs for general fixed circuits (statement in
--- Designs/Strong/Additive/HigherMoments/Criteria/Statement.lean)
+-- Results/Strong/Additive/HigherMoments/Criteria.lean)
 #print axioms StrongKDesign.windowsKDesign
 #print axioms StrongKDesign.sErrLe_of_measure
 -- Random edges: strong k-designs from parallel error in every sector (statements in
@@ -1140,7 +1148,7 @@ carry a `#print axioms` line in its own file. Every report should read
 #print axioms StrongKDesign.randomEdgeStrongTime
 -- Random-edge headlines through the cascade lift, no path-gap hypothesis (statements in
 -- Results/Strong/Additive/HigherMoments/RandomEdges/AnyGraph.lean,
--- Results/Strong/Additive/HigherMoments/RandomEdges/AnyGraph.lean and
+-- Results/Strong/Additive/HigherMoments/RandomEdges/Architectures.lean and
 -- Designs/Strong/Additive/HigherMoments/RandomEdges/ExpanderStatement.lean)
 #print axioms StrongKDesign.randomEdgeMatchedLogConstCasc
 #print axioms StrongKDesign.randomEdgeMatchedDegAnyConstCasc
@@ -1170,10 +1178,10 @@ carry a `#print axioms` line in its own file. Every report should read
 #print axioms StrongKDesign.middleSweepSharp_ge
 #print axioms StrongKDesign.middleSweepSeed
 #print axioms StrongKDesign.harmonicReassembly
--- Two-copy counts for sweeps (statements in Designs/Strong/Additive/SecondMoments/Sweeps/ProfileStatement.lean,
+-- Two-copy counts for sweeps (statements in Results/Strong/Additive/SecondMoments/Sweeps/AnyGraph.lean,
+-- Designs/Strong/Additive/SecondMoments/Sweeps/ProfileStatement.lean,
 -- Designs/Strong/Additive/SecondMoments/Sweeps/DiamStatement.lean,
--- Designs/Strong/Additive/SecondMoments/Sweeps/DiamPathStatement.lean,
--- Results/Strong/Additive/SecondMoments/Sweeps/AnyGraph.lean)
+-- Designs/Strong/Additive/SecondMoments/Sweeps/DiamPathStatement.lean)
 #print axioms StrongKDesign.profileK2
 #print axioms StrongKDesign.boundarySumHalf
 #print axioms StrongKDesign.boundarySumLog

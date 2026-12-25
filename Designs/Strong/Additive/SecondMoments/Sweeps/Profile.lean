@@ -8,8 +8,8 @@ import Results.Strong.Additive.SecondMoments.Sweeps.AnyGraph
 /-!
 # Two copies on any connected graph: proofs from the edge boundaries
 
-The proofs of `ProfileStatement.lean`. The `k = 2` input is `StrongDesign.sweepBoundary`, with the
-windows of the schedule as deterministic blocks.
+The proofs of `ProfileStatement.lean` and of `ProfileK2` (`Results/Strong/Additive/SecondMoments/Sweeps/AnyGraph.lean`).
+The `k = 2` input is `StrongDesign.sweepBoundary`, with the windows of the schedule as deterministic blocks.
 
 ## Main results
 

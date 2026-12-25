@@ -11,10 +11,9 @@ Corollary 1.2; plan note `Notes/plans/30_11_brickwork_log_depth_lower_bound.md`.
 (through `Designs/Model/WeakStatement.lean`, `Designs/Model/TwoQueries/LightConeStatement.lean` and the Statement files
 they import). The proofs are in `Designs/LowerBounds/WeakDepth/Proof.lean`.
 
-The weak upper bound `RelKDesign` (`Designs/Weak/Relative/HigherMoments/Criteria/Statement.lean`) gives error `ε` in
-depth
-`O(log(n/ε))` for brickwork. The statements here say that depth `Ω(log n)` is necessary for every error `ε < 1` (half norm; `ε < 2` in the full
-diamond norm of the paper), for every schedule of two-site Haar gates in layers of pairwise disjoint gates
+The weak upper bound `RelKDesign` (`Results/Weak/Relative/HigherMoments.lean`) gives error `ε` in depth `O(log(n/ε))`
+for brickwork. The statements here say that depth `Ω(log n)` is necessary for every error `ε < 1` (half norm; `ε < 2`
+in the full diamond norm of the paper), for every schedule of two-site Haar gates in layers of pairwise disjoint gates
 (`IsLayered`, any matchings, not necessarily repeating).
 
 Errors are half norms, as everywhere in `StrongKDesign`: the paper's bound
