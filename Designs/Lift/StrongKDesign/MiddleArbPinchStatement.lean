@@ -27,7 +27,7 @@ The levels are covered in three regimes of `n`: if `n < 2 arbEll`, all sectors a
 windows; if `2 arbEll ≤ n` and `lvlS · lvlM ≤ n`, the levels use the cell pinching (or the region twirl when its
 rate is smaller); otherwise the levels use the region twirl over the first `2 arbEll` positions of a window.
 `NarbP` is at most the count `NarbR` without pinching (`NarbP_le_NarbR`,
-`Misc/StrongKDesign/MiddleArbPinchConst.lean`).
+`Misc/Designs/StrongKDesign/MiddleArbPinchConst.lean`).
 -/
 
 noncomputable section

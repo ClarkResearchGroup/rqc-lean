@@ -19,7 +19,7 @@ Lemma 4.4) can be combined.
 * `sum_blocks_le_two_mul`: a sum over the blocks of the sums over their edges is at most twice the edge sum.
 
 The entropy bound for brickwork along the snake (Eisert Corollary 4.5) is in
-`Misc/StrongKDesign/Brickwork/Middle/Cor45.lean`.
+`Misc/Designs/StrongKDesign/Brickwork/Middle/Cor45.lean`.
 -/
 
 open Matrix MeasureTheory

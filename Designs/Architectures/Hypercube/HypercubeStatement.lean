@@ -14,7 +14,7 @@ surface; the proofs are in `Architectures/Hypercube/HypercubeWall.lean`.
   `≥ min(|A|, 2^d − |A|)`.
 
 The strong 2-design on the hypercube is `twoDesignHypercube` (`Architectures/TwoDesign.lean`); the statements from the
-expansion bound (`StrongDesignHypercube`) are in `Misc/Sharpenings/HypercubeStatement.lean`.
+expansion bound (`StrongDesignHypercube`) are in `Misc/Designs/Sharpenings/HypercubeStatement.lean`.
 -/
 
 noncomputable section

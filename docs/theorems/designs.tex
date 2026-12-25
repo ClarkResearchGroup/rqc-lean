@@ -101,7 +101,7 @@ the bound of Theorem~\ref{thm:circuit} with this $\delta$. If $(n-2)\theta^K\le1
 $\delta\le(e-1)(n-2)\,\theta^{K+m^*(U)}$.
 \end{theorem}
 \noindent Lean: \texttt{BlockEquilibration.burnInRatio}, \texttt{burnInSimple}
-(\texttt{Misc/BlockEquilibration/WallCostStatement.lean}, from the repository root).
+(\texttt{Misc/Designs/BlockEquilibration/WallCostStatement.lean}, from the repository root).
 
 \begin{theorem}[Explicit depth for 1D brickwork and the hypercube]\label{thm:layers}
 \leavevmode
@@ -117,8 +117,8 @@ $\frac{2\log n+\log(1/\varepsilon)}{\log(1/\theta)}+O(1)$ for (a) and $O(\log^2n
 \end{theorem}
 \noindent Lean: \texttt{BlockEquilibration.brickworkRatio}, \texttt{hypercubeRatio}, from
 \texttt{brickworkMstar} ($m^*$ of $L$ brickwork layers is $L-1$) and \texttt{hypercubeMstar}
-(\texttt{Misc/BlockEquilibration/WallCostStatement.lean}, from the repository root); for the circuit, part (a) is \texttt{brickworkCircuit} and
-\texttt{brickworkDesign} (\texttt{Misc/BlockEquilibration/BrickworkCircuitStatement.lean}). The explicit depths in the last
+(\texttt{Misc/Designs/BlockEquilibration/WallCostStatement.lean}, from the repository root); for the circuit, part (a) is \texttt{brickworkCircuit} and
+\texttt{brickworkDesign} (\texttt{Misc/Designs/BlockEquilibration/BrickworkCircuitStatement.lean}). The explicit depths in the last
 sentence are derived on paper from the formulas for $\delta$.
 
 \begin{theorem}[Lower bound for 1D brickwork]\label{thm:bricklower}
@@ -137,7 +137,7 @@ T\;\ge\;\frac{1}{\log(1/\mu_1)}\,\log\frac{4(q^2-1)\cot^2(\pi/n)}{(q^2+1)\,n\,\v
 \]
 \end{theorem}
 \noindent Lean: \texttt{BlockEquilibration.brickworkCircuitLower}, \texttt{brickworkDepthLower}
-(\texttt{Misc/BlockEquilibration/BrickworkLowerStatement.lean}). For fixed $q$ and $\varepsilon$ and large $n$ the depth bound is
+(\texttt{Misc/Designs/BlockEquilibration/BrickworkLowerStatement.lean}). For fixed $q$ and $\varepsilon$ and large $n$ the depth bound is
 $\log(n/\varepsilon)/\log\frac{q^2+1}{2q}$ up to a bounded term.
 
 \paragraph{Remark (what Lean proves).} For Theorems~\ref{thm:burnin}--\ref{thm:layers} Lean proves the bound for the
@@ -226,7 +226,7 @@ then $C_S$ is a strong $\varepsilon$-approximate 2-design.
 \noindent Lean: \texttt{StrongDesign.wallBlocks} (\texttt{StrongDesign/BlockStatement.lean}; the wall cost is defined in
 \texttt{StrongDesign/WallStatement.lean}). Lean allows the blocks to be random and independent, and takes for $f$ any nondecreasing lower
 bound $f\ge1$ on the wall cost. An earlier version, with $27\,T+97\log(n^2/\varepsilon)+510$ blocks, is \texttt{strongDesignWall}
-(\texttt{Misc/Sharpenings/WallStatement.lean}).
+(\texttt{Misc/Designs/Sharpenings/WallStatement.lean}).
 
 Brickwork on a $D$-dimensional grid has $f(s)\sim s^{(D-1)/D}$, so $T=O(n^{1/D})$ (Corollary~\ref{cor:brickwork}). Blocks whose gates form an
 expander, and hypercube blocks (one layer per direction, $f(s)\ge s$; Lean: \texttt{StrongDesign.hypercubeWall}), have
@@ -252,7 +252,7 @@ general statements that count disjoint \emph{rounds}, stretches of the circuit t
 nearest-neighbour pair at least once in any order: $R\ge67D^2n^{1/D}+26\log(2n/\varepsilon)$ rounds suffice
 (\texttt{twoDesignBrickworkWindows}), and any $2D$ consecutive brickwork layers form a round. The
 lower bound holds for any nearest-neighbour circuit of depth less than $D(n^{1/D}-1)$ (\texttt{gridDLightcone}). Earlier
-upper bounds with larger constants are in \texttt{Misc/Architectures/Grid/} (\texttt{gridDBrickworkDepthMeas},
+upper bounds with larger constants are in \texttt{Misc/Designs/Architectures/Grid/} (\texttt{gridDBrickworkDepthMeas},
 \texttt{strongDesignGrid}).
 
 \begin{theorem}[Strong designs from random edges]\label{thm:randomedge}
@@ -266,7 +266,7 @@ M\ge2\Bigl(\frac{q+1}{q-1}\Bigr)^2\frac{\log(35n/\varepsilon)}{\hat c\,(n-1)},
 \]
 then the measurable error of the ensemble is at most $\varepsilon$.
 \end{theorem}
-\noindent Lean: \texttt{StrongDesign.strongDesignRandomEdge} (\texttt{Misc/StrongDesign/RandomEdge/StrongStatement.lean};
+\noindent Lean: \texttt{StrongDesign.strongDesignRandomEdge} (\texttt{Misc/Designs/StrongDesign/RandomEdge/StrongStatement.lean};
 for uniformly random edges of a graph see Theorem~\ref{thm:arch}(a)); measurable-error
 form \texttt{strongDesignRandomEdgeMeas}.
 For uniform pairs of qubits, $\hat c=2/(n(n-1))$ and the thresholds are about
@@ -296,8 +296,8 @@ $\kappa=\frac{2}{\log((q+1)^2/4q)}(\log n+\log\frac1\varepsilon)$ is the number 
   grid edge, and $R\ge756L+97\log(L^4/\varepsilon)+510$ (\texttt{strongDesignGrid}).
 \end{itemize}
 Files: \texttt{StrongDesign/StrongStatement.lean} (\texttt{strongDesignUniversal}, \texttt{strongDesignBoundedDegree}); the
-superseded variants are in \texttt{Misc/}: \texttt{Misc/StrongDesign/StrongStatement.lean} (\texttt{strongDesignTheorem}),
-\texttt{Misc/Architectures/Grid/StrongStatement.lean} (\texttt{strongDesignGrid}), \texttt{Misc/Sharpenings/}
+superseded variants are in \texttt{Misc/}: \texttt{Misc/Designs/StrongDesign/StrongStatement.lean} (\texttt{strongDesignTheorem}),
+\texttt{Misc/Designs/Architectures/Grid/StrongStatement.lean} (\texttt{strongDesignGrid}), \texttt{Misc/Designs/Sharpenings/}
 (\texttt{strongDesignUniversalSharp}, \texttt{strongDesignExpansion}, \texttt{strongDesignHypercube}). Each Lean name in this list has a \texttt{Meas} companion with the
 measurable-error conclusion.
 
@@ -330,7 +330,7 @@ is acted on) $C_S$ is not a strong $\varepsilon$-approximate 2-design for any $\
 \end{enumerate}
 \end{theorem}
 \noindent Lean: \texttt{StrongDesign.LightconeGraph}, \texttt{LightconeLogDepth} (same file) and, for the $L\times L$ grid,
-\texttt{LightconeGrid} (\texttt{Misc/Architectures/Grid/LightconeStatement.lean}).
+\texttt{LightconeGrid} (\texttt{Misc/Designs/Architectures/Grid/LightconeStatement.lean}).
 Lean states the conclusion as a bound on the quantity that controls all such experiments, for both $S$ and its
 reverse; the $D$-dimensional grid case of (a) is \texttt{gridDLightcone} (\texttt{Architectures/Grid/GridDBrickworkStatement.lean}).
 
@@ -367,7 +367,7 @@ Constants are rounded, lower-order terms are dropped where marked, and the condi
 \paragraph{1D brickwork} ($n\ge4$ qudits on a line, layers alternating between the even and the odd bonds).
 Relative error: Theorem~\ref{thm:layers}(a). Strong: two consecutive layers form a connected block, so the connectivity-only
 variant applies with $R\ge3.11(n-2)+4.49\log(n/\varepsilon)$ and $R\ge\kappa$ pairs of layers
-(\texttt{strongDesignUniversalSharp}, \texttt{Misc/Sharpenings/UniversalStatement.lean}). Lower bound:
+(\texttt{strongDesignUniversalSharp}, \texttt{Misc/Designs/Sharpenings/UniversalStatement.lean}). Lower bound:
 Theorem~\ref{thm:depthlb}(a) with the distance $n-1$ between the end sites. Strong depth is $\Theta(n)$.
 
 \paragraph{$D$-dimensional brickwork} ($n=L^D$ sites, side $L=n^{1/D}$, of the grid $\{1,\dots,L\}^D$ with open boundaries; a

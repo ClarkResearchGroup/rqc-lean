@@ -5,7 +5,7 @@ import Mathlib
 
 This file imports only Mathlib and is an audit surface. It holds the definitions that the tree fill-time headline
 uses; the paper source is `Notes/13_12_tree_upper_bound_proof.tex` (Definition 1, Proposition 2). The proofs about
-them are in `Misc/Architectures/RandomEdges/TreeTime.lean`.
+them are in `Misc/Designs/Architectures/RandomEdges/TreeTime.lean`.
 
 * `treeD q d = D = 1 + (d + 1)/q²`.
 * `treeU q d k = U_k`: `U_1 = d` and, for `k ≥ 2`,

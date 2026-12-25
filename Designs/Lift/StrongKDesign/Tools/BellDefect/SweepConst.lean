@@ -17,7 +17,7 @@ in `StrongKDesign/SweepSharp/QDecay.lean` and `StrongKDesign/SweepSharp/Const.le
 * `gs_first_le`, `gs_second_le`: upper bounds on the two terms of the decay bound, for arbitrary real parameters.
 
 The inequalities for the constants `gsMuInv`, `gsZ0`, `gsY`, `gsL` are in
-`Misc/StrongKDesign/Tools/BellDefect/SweepConst.lean`.
+`Misc/Designs/StrongKDesign/Tools/BellDefect/SweepConst.lean`.
 -/
 
 noncomputable section

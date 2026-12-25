@@ -30,7 +30,7 @@ The sweep parameter `g` bounds the number of gates that share a site with a give
 * Block scale: `gsM = max (32 pfW) ⌈log₂ gsP1⌉`; blocks have between `2 gsM` and `9 gsM + 1` sites.
 
 The other constants (`gsMuInv`, `gsL`, `gsEtaQ`, `gsNQ`, `gsNord`, `gsN`) and the theorems stated with them are in
-`Misc/StrongKDesign/SweepStatement.lean`.
+`Misc/Designs/StrongKDesign/SweepStatement.lean`.
 -/
 
 noncomputable section

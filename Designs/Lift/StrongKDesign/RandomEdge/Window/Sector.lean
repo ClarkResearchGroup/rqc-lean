@@ -10,7 +10,7 @@ import StrongKDesign.Witness.IndepPath
 # Sector reduction for mixtures of circuits
 
 Notation of `StrongKDesign/RandomEdge/Window/Defs.lean`. The theorem on two cliques joined by few edges, for which these tools were written, is in
-`Misc/StrongKDesign/RandomEdge/Window/`.
+`Misc/Designs/StrongKDesign/RandomEdge/Window/`.
 
 ## Main results
 

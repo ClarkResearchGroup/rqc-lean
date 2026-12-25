@@ -7,7 +7,7 @@ This file imports only Mathlib (through `BlockEquilibration.Statement`). It hold
 relative-error criterion (`StrongDesign/RelativeStatement.lean`) and the older bound for the sign chain with i.i.d. edges,
 Theorem R of `BlockEquilibration/note/weak_random_edges.md`. That theorem is about the sign chain only and is
 superseded by the circuit-level statement `RelativeDesignEdges` (`Architectures/RelativeTwoDesignStatement.lean`); it is
-stated in `Misc/BlockEquilibration/RandomEdgeStatement.lean`.
+stated in `Misc/Designs/BlockEquilibration/RandomEdgeStatement.lean`.
 
 ## Main definitions
 

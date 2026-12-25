@@ -11,7 +11,7 @@ the free real algebra `WinAlg n` on the generators "gate on the edge `e`" and "H
 product `a * b` means `b` first, then `a`. `winEv q p p' α : WinAlg n →ₐ[ℝ] Module.End ℂ (Matrix ..)` evaluates it as
 a linear map on the sector. Identities such as `Φ = (1 − b) Ψ + b X` hold in `WinAlg n`, for all sectors at once.
 The theorem on two cliques joined by few edges, for which these tools were written, is in
-`Misc/StrongKDesign/RandomEdge/Window/`.
+`Misc/Designs/StrongKDesign/RandomEdge/Window/`.
 
 ## Main definitions
 

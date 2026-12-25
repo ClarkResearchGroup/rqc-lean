@@ -874,7 +874,7 @@ carry a `#print axioms` line in its own file. Every report should read
 #print axioms StrongKDesign.hasWindows_brickwork_gSweep
 #print axioms StrongKDesign.middleBrickwork_of_middleGSweep
 -- StrongKDesign/LargeQAdaptive.lean (adaptive step for large q; TEX Thm 11 and its hypothesis LargeQSandwich are in
--- Misc/StrongKDesign/LargeQStatement.lean)
+-- Misc/Designs/StrongKDesign/LargeQStatement.lean)
 #print axioms StrongKDesign.tv_le_of_lower
 #print axioms StrongKDesign.foldl_rep
 #print axioms StrongKDesign.avg_rep

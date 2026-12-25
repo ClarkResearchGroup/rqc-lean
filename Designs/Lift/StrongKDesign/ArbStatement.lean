@@ -10,7 +10,7 @@ This file imports only Mathlib (through `StrongKDesign/Hyp.lean`, `StrongKDesign
 An architecture enters the strong `k`-design theorem for fixed circuits, `WindowsKDesign`
 (`StrongKDesign/ArbGapPinchStatement.lean`), only through its window type and its `k = 2` input. TEX Theorem 9
 (`Notes/02_12_strong_designs_brickwork_arbitrary.tex`) in its interval form is in
-`Misc/StrongKDesign/ArbStatement.lean`.
+`Misc/Designs/StrongKDesign/ArbStatement.lean`.
 
 ## Main definitions
 

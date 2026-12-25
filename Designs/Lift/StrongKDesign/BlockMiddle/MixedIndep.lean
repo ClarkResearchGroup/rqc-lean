@@ -11,7 +11,7 @@ For a region `B` of a mixed sector `(p, p')` (`p, p' ≥ 1`) let `E_B = regionCE
 `ζ = pairZeta (q^{|B|}) p p'` and index constant `q^{2 (p + p') |B|}`. It is `sectorDefectData_mixedCE` pulled back
 along the region relabelling (`SectorDefectData.pull`, `regionMixedBridge`, `indepBridge_regionMixedEquiv`). It is used
 in `StrongKDesign/Tools/BellDefect/Detect.lean`. The comparison of `E_B` and `F_B` in total variation
-(`tvLe_regionCE_latIndepCE`) is in `Misc/StrongKDesign/BlockMiddle/MixedIndep.lean`.
+(`tvLe_regionCE_latIndepCE`) is in `Misc/Designs/StrongKDesign/BlockMiddle/MixedIndep.lean`.
 -/
 
 open Matrix

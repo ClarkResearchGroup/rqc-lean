@@ -34,7 +34,7 @@ of `(Idx D_B p × Idx D_B p') × β` (`indepBridge_regionMixedEquiv`), which map
 * `latIndepCE_localPairProj_mul_fix`, `commute_latIndepCE_localPairProj`: for `X` fixed by `F_B`,
   `F_B(z_B) X = F_B(z_B X)` and `F_B(z_B)` commutes with `X`.
 
-The conditional prior bounds for `F_L(z_B X)`, `B ⊆ L`, are in `Misc/StrongKDesign/Graph/Cells/CellTwirl.lean`.
+The conditional prior bounds for `F_L(z_B X)`, `B ⊆ L`, are in `Misc/Designs/StrongKDesign/Graph/Cells/CellTwirl.lean`.
 -/
 
 open Matrix

@@ -15,7 +15,7 @@ the number of inactive sites, bounds the expected number of inactive sites and `
 
 * `theoremVAvg_inactive`: the bound for `5/3` times the expected number of inactive sites, the quantity in the influence
   criterion.
-* `theoremVAvg : TheoremVAvg`. The version for fixed blocks (`theoremV`) is in `Misc/StrongDesign/TheoremV.lean`.
+* `theoremVAvg : TheoremVAvg`. The version for fixed blocks (`theoremV`) is in `Misc/Designs/StrongDesign/TheoremV.lean`.
 -/
 
 open Finset

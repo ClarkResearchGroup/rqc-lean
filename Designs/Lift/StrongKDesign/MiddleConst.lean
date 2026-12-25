@@ -20,7 +20,7 @@ included). All logarithms are natural.
 * `midLam = log(4 k n log q / tmin)`;
 * **`etaMid L D q k θ = θ⁴ / (64 · 4^k k³ n log q)`**, the seed accuracy.
 
-The sweep count `Nmid` of brickwork and its rates are in `Misc/StrongKDesign/MiddleConstStatement.lean`.
+The sweep count `Nmid` of brickwork and its rates are in `Misc/Designs/StrongKDesign/MiddleConstStatement.lean`.
 
 ## Main results
 

@@ -14,7 +14,7 @@ sectors `(1, 1)` (the seed), `(2, 0)` (the cut lower bound `(E/c) log (1/θ) ≤
 (the coupon lower bound).
 
 The version whose proof uses `k − 1` strong 2-designs is `RandomEdgeMatchedLogConst`
-(`Misc/StrongKDesign/RandomEdge/MatchedLog/Statement.lean`).
+(`Misc/Designs/StrongKDesign/RandomEdge/MatchedLog/Statement.lean`).
 
 ## Main definitions
 

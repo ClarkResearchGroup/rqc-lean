@@ -11,7 +11,7 @@ Note: `StrongDesign/note/theorem_v.md`, Section 4c (Corollary E, averaged form).
 At `λ = 1` every weight `k_o` is `1`, so `M_o(A) = |A|`, `D_o(A) = n − |A|`, `Ω_o = n`, `λ^{diam} = 1`, and
 `wallWt` is the wall cost (`minOuterWt_one`). These facts are used to apply Theorem V with the complete graph to random
 matchings (`Architectures/Matchings/Complete/RandomMatchings.lean`); the version for even `n` (`randomMatchings_of`) is
-in `Misc/StrongDesign/TheoremVCor.lean`.
+in `Misc/Designs/StrongDesign/TheoremVCor.lean`.
 
 ## Main results
 

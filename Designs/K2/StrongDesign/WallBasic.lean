@@ -8,7 +8,7 @@ import StrongDesign.Theorem3bRun
 `minConf B A` is the least number of conflicts along a voter path through `B` from `A`. This module shows that some
 conflict-indexed run makes exactly that many conflicts, and that `minConf` and `wallCost` are `≥ 1` for windows at
 non-absorbed sets. That every run makes at least that many conflicts (`minConf_le_runC`) is in
-`Misc/StrongDesign/WallBasic.lean`; the lemmas on the wall profile are in `Misc/Sharpenings/Wall.lean`.
+`Misc/Designs/StrongDesign/WallBasic.lean`; the lemmas on the wall profile are in `Misc/Designs/Sharpenings/Wall.lean`.
 
 ## Main results
 

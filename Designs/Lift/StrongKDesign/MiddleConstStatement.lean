@@ -10,7 +10,7 @@ are proved in `StrongKDesign/MiddleConst.lean`, which explains the role of each 
 `{0, …, L − 1}^D` with `n = L^D` sites; `q` is the local dimension, `k` the moment order, `θ` the half-norm target,
 and `Δ > 0` a lower bound on the path gap (`PathGapGe q k Δ`, `StrongKDesign/Middle/PathGap.lean`, for paths of ALL
 lengths `b ≥ 2`, short paths included). All logarithms are natural. The sweep count `Nmid` of brickwork is in
-`Misc/StrongKDesign/MiddleConstStatement.lean`.
+`Misc/Designs/StrongKDesign/MiddleConstStatement.lean`.
 
 ## Definitions
 

@@ -15,7 +15,7 @@ adjacent sites drawn uniformly (`iidLawW n q (reW G) T`). `G` has maximum degree
 `h`, with `d ≤ A h`. Errors are in the half norm.
 
 The statements are `RandomEdgeMatchedExpanderEx` and `RandomEdgeMatchedAllToAllEx`
-(`Misc/Architectures/RandomEdges/MatchedExpanderStatement.lean`) with explicit constants, with `k ≥ 2` instead of
+(`Misc/Designs/Architectures/RandomEdges/MatchedExpanderStatement.lean`) with explicit constants, with `k ≥ 2` instead of
 `k ≥ 3`, and with the strong 2-error `1/4` of `T₂` weakened to the parallel error `1/4` in every sector `p + p' ≤ 2`
 (`AFwdLe`), which is all that the lower bounds `me_lower` and `mc_lower` on `T₂` use. The proofs use
 `RandomEdgeStrongTime` (`StrongKDesign/RandomEdge/CascadeStatement.lean`): forward `k`-error `1/4` after `T₁` gates

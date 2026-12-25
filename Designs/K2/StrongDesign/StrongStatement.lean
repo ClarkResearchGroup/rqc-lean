@@ -15,7 +15,7 @@ mixed-type bounds, so that every two-query experiment, whatever its query types,
 * `SameTypeWindows`: `R ≥ (2/log((q+1)²/(4q))) (log n + log(1/ε))` windows (connected gate lists) give advantage
   `≤ ε` for every experiment with two forward or two backward queries.
 * `StrongDesignUniversal` (block criterion, any architecture): `R log 2 ≥ 16 ⌊n/2⌋ + 18 log(2n/ε)`. The sharper
-  count `3.11 (n−2) + 4.49 log(n/ε)` is in `Misc/Sharpenings/UniversalStatement.lean`.
+  count `3.11 (n−2) + 4.49 log(n/ε)` is in `Misc/Designs/Sharpenings/UniversalStatement.lean`.
 * `StrongDesignBoundedDegree` (Theorem W route): the hypotheses of `TheoremWTau` and `R` at least the same-type
   count.
 

@@ -8,7 +8,7 @@ import StrongDesign.OmegaDegree
 
 Note `StrongDesign/note/unified.md`, Section 3. The Lyapunov function is `F(V) = min_o P_o(V)` on non-absorbed sets and
 `0` on absorbed ones, with `P_o(V) = (m₀ + 1) D_o(V) / ((Ω_o − 1)(m₀ + M_o(V)))`. Lemma A, summed over the sampled edge,
-shows `E F(V') ≤ (1 − c κ) F(V)`. Theorem U itself and its explicit forms are in `Misc/StrongDesign/RandomEdge/TheoremU.lean`.
+shows `E F(V') ≤ (1 − c κ) F(V)`. Theorem U itself and its explicit forms are in `Misc/Designs/StrongDesign/RandomEdge/TheoremU.lean`.
 
 ## Main results
 

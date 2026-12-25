@@ -8,7 +8,7 @@ import StrongKDesign.RandomEdge.MatchedLog.SeedLower
 
 These lemmas are used in `Architectures/RandomEdges/DepthCascProof.lean`, which proves the gate counts. `G` has `E`
 edges, edge connectivity `c` and edge expansion at least `h`. The theorems with counts from `k − 1` strong 2-designs are
-in `Misc/Architectures/RandomEdges/Depth.lean`.
+in `Misc/Designs/Architectures/RandomEdges/Depth.lean`.
 
 ## Main results
 

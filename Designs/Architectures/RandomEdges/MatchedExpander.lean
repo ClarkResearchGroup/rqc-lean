@@ -15,8 +15,8 @@ multiple of the strong 2-design time `T₂` at accuracy `1/4`.
   `Architectures/RandomEdges/MatchedExpanderCascProof.lean`.
 
 `RandomEdgeMatchedExpanderEx` and `RandomEdgeMatchedAllToAllEx`, the versions with existential constants, are stated in
-`Misc/Architectures/RandomEdges/MatchedExpanderStatement.lean` and proved in
-`Misc/Architectures/RandomEdges/MatchedExpander.lean`.
+`Misc/Designs/Architectures/RandomEdges/MatchedExpanderStatement.lean` and proved in
+`Misc/Designs/Architectures/RandomEdges/MatchedExpander.lean`.
 -/
 
 noncomputable section

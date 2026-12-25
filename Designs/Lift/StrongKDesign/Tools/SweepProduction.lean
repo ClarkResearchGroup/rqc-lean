@@ -18,7 +18,7 @@ Then (`sum_Drel_sweep_le`, `sum_Drel_sweep_le_vnEntropy`)
   `Σ_{i<M} D(ρ_M‖F_i ρ_M) ≤ 2 g² c^{g+1} · Σ_{j<M} D(ρ_j‖F_j ρ_j) = 2 g² c^{g+1} · (S(ρ_M) − S(ρ₀))`
 
 (the last equality for a state `ρ`, by Eisert (4.6)). The constant is `sweepConst g c = 2 g² c^{g+1}`.
-The Jensen–Shannon route (`Misc/StrongKDesign/Tools/SweepProductionJS.lean`) gives the corresponding bounds with
+The Jensen–Shannon route (`Misc/Designs/StrongKDesign/Tools/SweepProductionJS.lean`) gives the corresponding bounds with
 constants linear in `c` (`sweepConstJS g c = 16 (c + 1) g²` for the sweep) or logarithmic in `c`
 (`sweepConstJSLog g c = 4 (5 + 26/5 · log c) g²`). The form of the bound that keeps the Jensen–Shannon
 divergence on the left, with constant `2 g²`, is `sum_qjs_sweep_le_vnEntropy_of_overlap`
@@ -73,7 +73,7 @@ open scoped ComplexOrder
 /-! ## The constant -/
 
 /-- **The sweep constant** `2 g² c^{g+1}` of Eisert Lemma 4.2 by the BKM route (overlap `g`, index constant `c`).
-The Jensen–Shannon route (`Misc/StrongKDesign/Tools/SweepProductionJS.lean`) gives the corresponding bounds with
+The Jensen–Shannon route (`Misc/Designs/StrongKDesign/Tools/SweepProductionJS.lean`) gives the corresponding bounds with
 constants linear in `c` (`sweepConstJS g c = 16 (c + 1) g²` for the sweep) or logarithmic in `c`
 (`sweepConstJSLog g c = 4 (5 + 26/5 · log c) g²`). -/
 def sweepConst (g : ℕ) (c : ℝ) : ℝ := 2 * (g : ℝ) ^ 2 * c ^ (g + 1)
@@ -164,7 +164,7 @@ theorem sweep_telescope (f : ℕ → Mat) {a b : ℕ} (hab : a ≤ b) :
 `c ≥ 1`, `ρ ≻ 0` and `i < M` such that at most `g` later updates `j > i` fail to commute with `F_i`:
 `D(ρ_M‖F_i ρ_M) ≤ g · Σ_{j∈S_i} 2c^{g+1} D(ρ_j‖F_j ρ_j)`, where `S_i` is the set of later updates `j > i` that do
 not commute with `F_i`.
-The Jensen–Shannon route (`Misc/StrongKDesign/Tools/SweepProductionJS.lean`) gives the corresponding bounds with
+The Jensen–Shannon route (`Misc/Designs/StrongKDesign/Tools/SweepProductionJS.lean`) gives the corresponding bounds with
 constants linear in `c` (`sweepConstJS g c = 16 (c + 1) g²` for the sweep) or logarithmic in `c`
 (`sweepConstJSLog g c = 4 (5 + 26/5 · log c) g²`). -/
 theorem Drel_sweep_last_le_of_later (F : ℕ → Mat →ₗ[ℂ] Mat) {M g : ℕ} {c : ℝ}
@@ -388,7 +388,7 @@ theorem Drel_sweep_last_le_of_later (F : ℕ → Mat →ₗ[ℂ] Mat) {M g : ℕ
 `c ≥ 1` and overlap `g` (each `F_i` fails to commute with at most `g` of the `F_j`, `j < M`), `ρ ≻ 0` and `i < M`:
 `D(ρ_M‖F_i ρ_M) ≤ g · Σ_{j∈S_i} 2c^{g+1} D(ρ_j‖F_j ρ_j)`, where `S_i` is the set of later updates `j > i` that do
 not commute with `F_i`.
-The Jensen–Shannon route (`Misc/StrongKDesign/Tools/SweepProductionJS.lean`) gives the corresponding bounds with
+The Jensen–Shannon route (`Misc/Designs/StrongKDesign/Tools/SweepProductionJS.lean`) gives the corresponding bounds with
 constants linear in `c` (`sweepConstJS g c = 16 (c + 1) g²` for the sweep) or logarithmic in `c`
 (`sweepConstJSLog g c = 4 (5 + 26/5 · log c) g²`). -/
 theorem Drel_sweep_last_le (F : ℕ → Mat →ₗ[ℂ] Mat) {M g : ℕ} {c : ℝ}
@@ -404,7 +404,7 @@ theorem Drel_sweep_last_le (F : ℕ → Mat →ₗ[ℂ] Mat) {M g : ℕ} {c : �
 expectations with index constant `c ≥ 1` (`X ≤ c F_j X` for `X ⪰ 0`) such that each `F_i` fails to commute with at
 most `g` later and at most `g` earlier `F_j` (`j < M`), and let `ρ ≻ 0`, `ρ_j = sweepState F ρ j`. Then
 `Σ_{i<M} D(ρ_M‖F_i ρ_M) ≤ 2 g² c^{g+1} Σ_{j<M} D(ρ_j‖F_j ρ_j)`.
-The Jensen–Shannon route (`Misc/StrongKDesign/Tools/SweepProductionJS.lean`) gives the corresponding bounds with
+The Jensen–Shannon route (`Misc/Designs/StrongKDesign/Tools/SweepProductionJS.lean`) gives the corresponding bounds with
 constants linear in `c` (`sweepConstJS g c = 16 (c + 1) g²` for the sweep) or logarithmic in `c`
 (`sweepConstJSLog g c = 4 (5 + 26/5 · log c) g²`). -/
 theorem sum_Drel_sweep_le_of_overlap (F : ℕ → Mat →ₗ[ℂ] Mat) {M g : ℕ} {c : ℝ}
@@ -458,7 +458,7 @@ theorem sum_Drel_sweep_le_of_overlap (F : ℕ → Mat →ₗ[ℂ] Mat) {M g : �
 /-- **Eisert Lemma 4.2 (4.11), BKM route, with one-sided overlaps.** Under the hypotheses of
 `sum_Drel_sweep_le_of_overlap`, for a positive definite state `ρ`:
 `Σ_{i<M} D(ρ_M‖F_i ρ_M) ≤ 2 g² c^{g+1} (S(ρ_M) − S(ρ))`.
-The Jensen–Shannon route (`Misc/StrongKDesign/Tools/SweepProductionJS.lean`) gives the corresponding bounds with
+The Jensen–Shannon route (`Misc/Designs/StrongKDesign/Tools/SweepProductionJS.lean`) gives the corresponding bounds with
 constants linear in `c` (`sweepConstJS g c = 16 (c + 1) g²` for the sweep) or logarithmic in `c`
 (`sweepConstJSLog g c = 4 (5 + 26/5 · log c) g²`). -/
 theorem sum_Drel_sweep_le_vnEntropy_of_overlap (F : ℕ → Mat →ₗ[ℂ] Mat) {M g : ℕ} {c : ℝ}
@@ -488,7 +488,7 @@ theorem sum_Drel_sweep_le_vnEntropy_of_overlap (F : ℕ → Mat →ₗ[ℂ] Mat)
 constant `c ≥ 1` (`X ≤ c F_j X` for `X ⪰ 0`) such that each `F_i` fails to commute with at most `g` of them, and
 let `ρ ≻ 0`, `ρ_j = sweepState F ρ j`. Then
 `Σ_{i<M} D(ρ_M‖F_i ρ_M) ≤ 2 g² c^{g+1} Σ_{j<M} D(ρ_j‖F_j ρ_j)`.
-The Jensen–Shannon route (`Misc/StrongKDesign/Tools/SweepProductionJS.lean`) gives the corresponding bounds with
+The Jensen–Shannon route (`Misc/Designs/StrongKDesign/Tools/SweepProductionJS.lean`) gives the corresponding bounds with
 constants linear in `c` (`sweepConstJS g c = 16 (c + 1) g²` for the sweep) or logarithmic in `c`
 (`sweepConstJSLog g c = 4 (5 + 26/5 · log c) g²`). -/
 theorem sum_Drel_sweep_le (F : ℕ → Mat →ₗ[ℂ] Mat) {M g : ℕ} {c : ℝ}
@@ -502,7 +502,7 @@ theorem sum_Drel_sweep_le (F : ℕ → Mat →ₗ[ℂ] Mat) {M g : ℕ} {c : ℝ
 
 /-- **Eisert Lemma 4.2 (4.11), BKM route.** Under the hypotheses of `sum_Drel_sweep_le`, for a positive definite
 state `ρ`: `Σ_{i<M} D(ρ_M‖F_i ρ_M) ≤ 2 g² c^{g+1} (S(ρ_M) − S(ρ))`.
-The Jensen–Shannon route (`Misc/StrongKDesign/Tools/SweepProductionJS.lean`) gives the corresponding bounds with
+The Jensen–Shannon route (`Misc/Designs/StrongKDesign/Tools/SweepProductionJS.lean`) gives the corresponding bounds with
 constants linear in `c` (`sweepConstJS g c = 16 (c + 1) g²` for the sweep) or logarithmic in `c`
 (`sweepConstJSLog g c = 4 (5 + 26/5 · log c) g²`). -/
 theorem sum_Drel_sweep_le_vnEntropy (F : ℕ → Mat →ₗ[ℂ] Mat) {M g : ℕ} {c : ℝ}

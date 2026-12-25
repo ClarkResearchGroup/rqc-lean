@@ -16,7 +16,7 @@ circuit ensemble. The bounds from the sign-chain kernel (`StrongDesign/Core/Same
 * `cover_toGateList`: a schedule that touches every site gives a gate list that touches every site.
 
 The same-type bound for gates on independently sampled edges through the averaged kernel (`annAdvantage_same_le`) is in
-`Misc/StrongDesign/RandomEdge/Same.lean`.
+`Misc/Designs/StrongDesign/RandomEdge/Same.lean`.
 -/
 
 open Matrix MeasureTheory Finset

@@ -6,7 +6,7 @@ import StrongKDesign.Middle.MixedDischarge
 
 Brief `Notes/plans/ARB_BRIEF.md`, track T4. Eisert's Proposition 5.4, with the gluing discharged, and the density step,
 for a sequence of `g`-sweeps `S` with arbitrary extra gates after each window. The versions for brickwork are in
-`QSector.lean`, `RegionIndep.lean` and `MixedDischarge.lean` in `Misc/StrongKDesign/Middle/`. Each window `B = S.win s`
+`QSector.lean`, `RegionIndep.lean` and `MixedDischarge.lean` in `Misc/Designs/StrongKDesign/Middle/`. Each window `B = S.win s`
 brings its own virtual order `v_s` (from the per-window hypothesis `WinBlk`), and the static inequality (5.17) is
 applied at the state after that window with the blocks `blockSitesV v_s ℓ i`, `ℓ = arbEll n q k θ`.
 

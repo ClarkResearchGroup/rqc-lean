@@ -10,7 +10,7 @@ The law of the reversed gate list `rev W` is the inverse law of `W`, and `MErrLe
 and for its inverse. So a bound for `W` is a bound for `rev W`. This gives the mirror half (`W` reversed, then the
 schedule reversed) of the middle statements from the forward half; see `StrongKDesign/Middle/ArbReverse.lean` and
 `StrongKDesign/Middle/MiddleWin.lean`. The corresponding reduction for brickwork, `middleBrickwork_of_entropy`, is in
-`Misc/StrongKDesign/Brickwork/Middle/Reduction.lean`.
+`Misc/Designs/StrongKDesign/Brickwork/Middle/Reduction.lean`.
 
 ## Main results
 

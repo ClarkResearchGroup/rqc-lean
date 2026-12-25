@@ -22,7 +22,7 @@ output and input of every slot with `s j = true` and then groups all outputs bef
 where `kronPi W = ⊗_j W_j` on `κ → ι` (`kronPi`). This is Eisert (3.14): the letters `Uᵀ` and `U† = Ūᵀ` are
 swapped slots with `W_j = U` and `W_j = Ū`. Sorting the slots into two groups identifies `kronPi` of a
 `Sum.elim` with a Kronecker product (`reindex_kronPi_sumElim`), and a relabelling of slots is a reindexing
-(`reindex_kronPi_arrowCongr`); `Misc/StrongKDesign/Sandwich/Link.lean` combines them into `R_w(U) ≅ U^{⊗p} ⊗ Ū^{⊗p'}`.
+(`reindex_kronPi_arrowCongr`); `Misc/Designs/StrongKDesign/Sandwich/Link.lean` combines them into `R_w(U) ≅ U^{⊗p} ⊗ Ū^{⊗p'}`.
 
 Main results:
 * `vec_transpose`, `vec_conjTranspose`, `vec_map_star`, `vec_mul_mul : vec (A V B) = (A ⊗ Bᵀ) vec V`,

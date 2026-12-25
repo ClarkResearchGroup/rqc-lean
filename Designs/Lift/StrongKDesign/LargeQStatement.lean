@@ -17,7 +17,7 @@ This file imports only Mathlib (through `StrongKDesign/Defs.lean`) and is part o
 * `RelSandwich J J₀ δ`: `(1 − δ) J₀ ≤ J ≤ J₀ / (1 − δ)` in PSD order
   (`RelErr` of `StrongDesign/Statement.lean` has `1 + ε` in place of `1/(1 − δ)`).
 
-The large-`q` theorems stated with these definitions are in `Misc/StrongKDesign/LargeQStatement.lean`.
+The large-`q` theorems stated with these definitions are in `Misc/Designs/StrongKDesign/LargeQStatement.lean`.
 -/
 
 open Matrix MeasureTheory

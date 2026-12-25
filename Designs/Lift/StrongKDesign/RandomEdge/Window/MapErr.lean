@@ -13,7 +13,7 @@ trace by `c`, preserves positivity and maps `1` to `c • 1`, and its trace dual
 * `GateMix.trace`, `GateMix.posSemidef`, `GateMix.map_one`, `GateMix.exists_dual`;
 * `aFwdLe_of_winErr`: for a probability vector `w`, a bound `WinErr q k (winAvg w ^ T) winE ε` gives the forward
   `k`-error bound `AFwdLe (iidLawW n q w T) k ε`. The converse (`winErr_of_aFwdLe`) is in
-  `Misc/StrongKDesign/RandomEdge/Window/MapErr.lean`.
+  `Misc/Designs/StrongKDesign/RandomEdge/Window/MapErr.lean`.
 -/
 
 open Matrix

@@ -14,8 +14,8 @@ in either orientation. The statements about consecutive sweeps of a connected gr
 (`StrongKDesign/SweepStatement.lean`).
 
 The constants of the single-log theorem for graph windows on expanders are in
-`Misc/StrongKDesign/Graph/ExpanderSingleLogStatement.lean`, its statements in
-`Misc/Architectures/Expander/ExpanderSingleLogStatement.lean`.
+`Misc/Designs/StrongKDesign/Graph/ExpanderSingleLogStatement.lean`, its statements in
+`Misc/Designs/Architectures/Expander/ExpanderSingleLogStatement.lean`.
 
 ## Main definitions
 

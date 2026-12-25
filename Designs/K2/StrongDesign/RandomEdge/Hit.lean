@@ -6,7 +6,7 @@ import StrongDesign.RandomEdge.Restart
 
 The rate `(2p − 1)/p = 1 − 1/q²` of the block contraction for the number of inactive sites (`StrongDesign/Core/Voter.lean`;
 `inactive` is defined in `StrongDesign/Coins.lean`). The 2-design theorem from a hitting time
-(`strongDesignRandomEdgeHit`) is in `Misc/StrongDesign/RandomEdge/Hit.lean`.
+(`strongDesignRandomEdgeHit`) is in `Misc/Designs/StrongDesign/RandomEdge/Hit.lean`.
 
 ## Main results (namespace `StrongDesign`)
 

@@ -10,7 +10,7 @@ import StrongKDesign.Middle.PathGapSanity
 Plan `Notes/plans/WEAK_RANDOM_EDGE_PROOF.md`, step 4. Notation: `E = haarCE`, `E_e = gateCE e`,
 `D_e = D(ρ‖E_e ρ)`, `g_w(ρ) = Σ_e w_e D_e` (`gAvgW`), `C = 3 arbK4 · pfCpath` (the tree factor of
 `Drel_haarCE_le_tree`). The static inequality `D(ρ‖Eρ) ≤ A g_w(ρ)` is derived from the tree factorization. The weak
-designs that follow from it with explicit constants are in `Misc/StrongKDesign/RandomEdge/Assembly.lean`.
+designs that follow from it with explicit constants are in `Misc/Designs/StrongKDesign/RandomEdge/Assembly.lean`.
 
 ## Main results
 

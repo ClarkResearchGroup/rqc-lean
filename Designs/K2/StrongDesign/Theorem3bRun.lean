@@ -7,7 +7,7 @@ Note `StrongDesign/note/depth_proofs.md`, Sections 2 and 4.
 
 The conflict-indexed run `runC B (V, c) ξ` runs the gate list `B` from the set `V`; its state carries the number `c`
 of coins used so far, and the `c`-th conflict uses the coin `ξ c`. Gates that are not conflicts use no coin. The rest of
-the proof of Theorem 3b is in `Misc/StrongDesign/Theorem3b*.lean`.
+the proof of Theorem 3b is in `Misc/Designs/StrongDesign/Theorem3b*.lean`.
 
 ## Main results (namespace `StrongDesign.Thm3b`)
 

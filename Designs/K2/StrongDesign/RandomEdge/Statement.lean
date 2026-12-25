@@ -22,10 +22,10 @@ An unordered edge `{x, y}` has weight `w(x, y) + w(y, x)`.
   weights of the unordered edges of `G`.
 
 Theorem U, Lemma B(a) and the explicit forms (`TheoremU`, `LemmaBa`, `TheoremUTau`, `TheoremUSparsestTau`) are stated in
-`Misc/StrongDesign/RandomEdge/Statement.lean`.
+`Misc/Designs/StrongDesign/RandomEdge/Statement.lean`.
 
 Propositions R1, R4 and K1 of the note (`PropR1`, `PropR4`, `CompleteK1`, `CompleteK1Tau`; superseded) are stated in
-`Misc/StrongDesign/RandomEdgeStatement.lean`.
+`Misc/Designs/StrongDesign/RandomEdgeStatement.lean`.
 
 Same-type experiments (R5, K2 of the note) are not stated: they go through the sign chain of `theta_channel.md`, which
 is not formalized.

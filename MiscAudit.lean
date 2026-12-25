@@ -365,7 +365,7 @@ example : StrongKDesign.RandomEdgeExpanderKGapAll := StrongKDesign.randomEdgeExp
 #print axioms StrongKDesign.weakRandomEdgeCutGap
 #print axioms StrongKDesign.expanderKSweepGap
 
--- Misc/Sharpenings: better constants than the main line
+-- Misc/Designs/Sharpenings: better constants than the main line
 #print axioms StrongDesign.influenceBlocksSharp
 #print axioms StrongDesign.strongDesignTreeSharp
 #print axioms StrongDesign.Local.annAdvantage_le_of_poisson_hit
@@ -414,7 +414,7 @@ example : StrongKDesign.RandomEdgeExpanderKGapAll := StrongKDesign.randomEdgeExp
 #print axioms StrongKDesign.windowTwoPart
 #print axioms StrongKDesign.completeKDesignLogGap
 
--- Fixed matchings swept in order, spectral-gap form (Misc/Architectures/Sweeps)
+-- Fixed matchings swept in order, spectral-gap form (Misc/Designs/Architectures/Sweeps)
 #print axioms StrongKDesign.profileVoter
 #print axioms StrongKDesign.matchingProfileK2
 #print axioms StrongKDesign.matchingProfileSweepK

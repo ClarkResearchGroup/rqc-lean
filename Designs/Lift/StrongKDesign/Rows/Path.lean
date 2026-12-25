@@ -20,8 +20,8 @@ import StrongKDesign.Rows.Statement
 # The staircase on the path
 
 The staircase `stair n` (`StrongKDesign/Rows/Statement.lean`) as a concrete schedule of windows. The path/cycle row of
-TEX Corollary 10, with its `k = 2` input `k2Windows_path`, is in `Misc/StrongKDesign/Rows/Path.lean` and
-`Misc/StrongKDesign/Rows/Proof.lean`.
+TEX Corollary 10, with its `k = 2` input `k2Windows_path`, is in `Misc/Designs/StrongKDesign/Rows/Path.lean` and
+`Misc/Designs/StrongKDesign/Rows/Proof.lean`.
 
 ## Main results
 

@@ -11,7 +11,7 @@ this ensemble of `T` gates, averaged over the pairs. `ĉ` is a sparsest-cut cons
 `w(∂A) ≥ ĉ |A| (n − |A|)` for every nonempty proper `A`.
 
 Thresholds for two queries of the same type (the threshold for mixed types and the theorem `StrongDesignRandomEdge` with a
-sparsest-cut constant are in `Misc/StrongDesign/RandomEdge/StrongStatement.lean`):
+sparsest-cut constant are in `Misc/Designs/StrongDesign/RandomEdge/StrongStatement.lean`):
 
 * `randSameTime n q ĉ ε = 2 ((q + 1)/(q − 1))² log(35 n/ε) / (ĉ (n − 1))`, same types (Theorem R of
   `BlockEquilibration` with `c_G = ĉ (n − 1)`, plus the weight of the schedules that leave some site untouched).
@@ -19,7 +19,7 @@ sparsest-cut constant are in `Misc/StrongDesign/RandomEdge/StrongStatement.lean`
 `randSameTimeCut n q w_min ε` is the same-type threshold with a cut constant, used by `StrongDesignRandomEdgeVol`
 (`RandomEdgeVolStatement.lean`). The bounded-degree form `StrongDesignRandomEdgeDeg` (superseded by
 `StrongDesignRandomEdgeVol` with `Ω = omegaDeg λ Δ`, same thresholds) is stated in
-`Misc/StrongDesign/RandomStrongStatement.lean`.
+`Misc/Designs/StrongDesign/RandomStrongStatement.lean`.
 -/
 
 open Real

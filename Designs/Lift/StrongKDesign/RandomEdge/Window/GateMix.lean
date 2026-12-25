@@ -8,7 +8,7 @@ import StrongKDesign.RandomEdge.Window.MapErr
 
 Notation of `StrongKDesign/RandomEdge/Window/Defs.lean`. The basic facts on `GateMix` (trace, positivity, dual) are in
 `StrongKDesign/RandomEdge/Window/MapErr.lean`. The theorem on two cliques joined by few edges, for which these tools were written, is in
-`Misc/StrongKDesign/RandomEdge/Window/`.
+`Misc/Designs/StrongKDesign/RandomEdge/Window/`.
 
 ## Main results
 

@@ -21,7 +21,7 @@ Five theorems, on the tree of degree `d` and height `H` with `n` sites (paper pr
 Both design theorems use `influenceBlocks`, a corollary of the influence and connectivity criteria
 (`Designs/K2/StrongDesign/CoreStatement.lean`), through
 `annAdvantage_le_of_hit` (`Designs/K2/StrongDesign/Core/RandomEdgeHit.lean`). The version of `strongDesignTree` with
-constant `5/2`, proved by restarting the chain, is `strongDesignTreeSharp` (`Misc/Sharpenings/`).
+constant `5/2`, proved by restarting the chain, is `strongDesignTreeSharp` (`Misc/Designs/Sharpenings/`).
 
 The statements are in the `*Statement.lean` files of this folder.
 

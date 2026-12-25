@@ -8,7 +8,7 @@ are in `Architectures/Grid/GridDProof.lean` and `Architectures/Grid/GridDBrickwo
 adjacency `gridDAdj`, the windows `IsGridDWindow` and the brickwork `brickwork L D T σ`, `IsBrickOrder` are defined in
 `StrongDesign/Brickwork/GridDStatement.lean`. The matching upper bound is `TwoDesignBrickwork`
 (`Architectures/TwoDesignStatement.lean`); an earlier one (`GridDBrickwork`, `GridDBrickworkDepthMeas`) is in
-`Misc/Architectures/Grid/GridDBrickworkStatement.lean`.
+`Misc/Designs/Architectures/Grid/GridDBrickworkStatement.lean`.
 
 ## Main statements
 

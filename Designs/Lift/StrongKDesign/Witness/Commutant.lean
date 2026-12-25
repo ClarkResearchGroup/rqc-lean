@@ -5,7 +5,7 @@ import StrongKDesign.Middle.LocalProj
 # The range of a region twirl as a sum over walled-Brauer diagrams
 
 Used for the weak relative `k`-designs (`StrongKDesign/RelDesign/CopyPerm.lean`) and for the witness lemma K1
-(`Misc/StrongKDesign/Witness/K1.lean`). On the register `PReg n q p p' × α`, `E_S = regionCE S` is the mixed twirl of
+(`Misc/Designs/StrongKDesign/Witness/K1.lean`). On the register `PReg n q p p' × α`, `E_S = regionCE S` is the mixed twirl of
 the sites `S`, `Q_J = latQ J` the projector onto "no pair on `J`", and `locOp S A`, `specOp S Z` are an operator on the
 copies of `S` and an operator on the spectator of `S` (`Witness/Support.lean`). Every operator in the range of `E_S` is
 a sum, over the permutations `σ` of the `p + p'` slots, of the walled-Brauer operator `W_σ = mixedPermOp (q^{|S|}) σ` on

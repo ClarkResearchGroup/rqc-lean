@@ -6,7 +6,7 @@ import Trees.FillStatement
 
 Bounds on `treeV D b a k = V_k` (`Trees/FillStatement.lean`): `V_0 = V_1 = b` and, for
 `k ≥ 2`, `V_k = V_{k-1} + min_{1 ≤ m ≤ k-1} (V_{k-m} + a D^m)`. The proofs adapt those of
-`Misc/Architectures/RandomEdges/TreeTime.lean` for `treeU`.
+`Misc/Designs/Architectures/RandomEdges/TreeTime.lean` for `treeU`.
 
 * `treeV_succ_succ_le`, `treeV_succ_succ_eq`: for `j ≤ k`,
   `V_{k+2} ≤ V_{k+1} + V_{k+1-j} + a D^(j+1)`, with equality for some `j ≤ k`.

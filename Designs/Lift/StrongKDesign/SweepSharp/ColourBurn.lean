@@ -9,7 +9,7 @@ A seed with `(1,1)` error `η` — not depending on `n` — on a harmonic input,
 harmonic state whose Bell weights are capped, `tr(K_S σ_t) ≤ 3 u_S` for `|S| ≤ L`, after any further gates.
 
 The argument: replace the seeded state by the harmonic state `σ` of `simultaneous_bell`
-(`Misc/StrongKDesign/SweepSharp/ColourLemma.lean`), with `tr(Ω_{ij,A} σ) ≤ D₀ α^{|A|}`. The weights
+(`Misc/Designs/StrongKDesign/SweepSharp/ColourLemma.lean`), with `tr(Ω_{ij,A} σ) ≤ D₀ α^{|A|}`. The weights
 `h(A) = q^{|A|} tr(Ω_{ij,A} σ_t)` obey an exact backward recursion under a gate: nothing changes if the gate does not
 cross `A`, and `h(A)` becomes `q/(q²+1)` times the sum of `h` over the two neighbouring sets if it does. `q^{-|A|}` is
 invariant under this recursion, and `(q α)^{|A|}`, cut off to `0` on `∅` and on all sites (harmonicity), is a

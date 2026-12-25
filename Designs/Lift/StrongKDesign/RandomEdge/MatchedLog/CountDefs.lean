@@ -23,7 +23,7 @@ def rcN0 (n q k E c : ℕ) (Δ θ : ℝ) : ℕ :=
 
 /-- Gates of the bounded-degree `k = 2` seed at accuracy `η` for uniform edges (`w_min = 1/E`) on a graph of
 maximum degree `d` and diameter `D`: the threshold of `StrongDesignRandomEdgeDeg`
-(`Misc/StrongDesign/RandomStrongStatement.lean`). -/
+(`Misc/Designs/StrongDesign/RandomStrongStatement.lean`). -/
 def rgT2Deg (n q d E D : ℕ) (lam η : ℝ) : ℕ :=
   ⌈max (((D : ℝ) * Real.log lam + 2 * Real.log (omegaDeg lam d) + Real.log ((n : ℝ) / η)) /
       (cU q lam * kappaB q lam (1 / (E : ℝ)) (omegaDeg lam d)))

@@ -1,0 +1,28 @@
+import Architectures.Sweeps.ChosenDesign
+import Misc.Designs.StrongKDesign.Chosen.HeadlineStatement
+
+/-!
+# Strong `k`-designs from a designed schedule, constant depending on `k`
+
+* `chosenDesignGap : ChosenDesignGap`, from `chosenDesign` (`Architectures/Sweeps/ChosenDesign.lean`).
+-/
+
+noncomputable section
+
+namespace StrongKDesign
+
+namespace Chosen
+
+open StrongDesign
+
+/-- **The same with a constant that may depend on `k`.** -/
+theorem chosenDesignGap : ChosenDesignGap := by
+  intro q k Δ hq hk
+  obtain ⟨C, hC, H⟩ := chosenDesign q Δ hq
+  exact ⟨C, hC, fun n G _ hn hconn hΔ ε hε hε1 => H k n G hk hn hconn hΔ ε hε hε1⟩
+
+end Chosen
+
+end StrongKDesign
+
+end

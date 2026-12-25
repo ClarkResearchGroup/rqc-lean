@@ -6,7 +6,7 @@ import StrongDesign.RandomEdge.StrongStatement
 This file imports only Mathlib (through the other Statement files of `StrongDesign`) and is an audit surface. The
 proofs are in `StrongDesign/ProofRandomEdgeVol.lean`.
 
-`TheoremUTau` and `StrongDesignRandomEdgeDeg` (both in `Misc/StrongDesign/`) assume
+`TheoremUTau` and `StrongDesignRandomEdgeDeg` (both in `Misc/Designs/StrongDesign/`) assume
 maximum degree `Δ` with `Δ − 1 < λ < q²`. The degree is used only to bound the weighted volume
 `volW G λ o = ∑_z λ^{−dist(o, z)}` by `omegaDeg λ Δ`. Here a bound `Ω` on the volume is a hypothesis and there is no
 condition on the degree. The thresholds are those of the degree versions with `Ω` in place of `omegaDeg λ Δ`:

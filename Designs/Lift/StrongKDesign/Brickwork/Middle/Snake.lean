@@ -6,7 +6,7 @@ import StrongKDesign.Brickwork.Rows.Brick
 The positions `[0, n)` along a path through all sites are cut into tiles and overlapping blocks of two tiles
 (EIS, `Notes/strong_designs_lattice_rewrite.pdf`, (4.22)). The gluing along an arbitrary order of the sites
 (`StrongKDesign/Middle/ArbGluing.lean`, `StrongKDesign/Middle/ArbStatic.lean`) uses them. The snake, a Hamiltonian path
-of the `D`-dimensional box, is in `Misc/StrongKDesign/Brickwork/Middle/Snake.lean`.
+of the `D`-dimensional box, is in `Misc/Designs/StrongKDesign/Brickwork/Middle/Snake.lean`.
 
 ## Main results
 
