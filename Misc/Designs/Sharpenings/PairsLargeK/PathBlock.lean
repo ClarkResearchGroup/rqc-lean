@@ -137,7 +137,8 @@ theorem Drel_pathSitesV_le_layers (hq : 2 ≤ q) (hpk : p + p' ≤ k) (v : Fin n
   set B := chanList (q := q) p p' α ((parityIdx m 1).reverse.map (blockEdge s)) with hBd
   have hA : Rqc.IsCondExp A := isCondExp_chanList p p' α (pairwise_parityLayer_reverse s 0)
   have hB : Rqc.IsCondExp B := isCondExp_chanList p p' α (pairwise_parityLayer_reverse s 1)
-  have hfix : ∀ (r : ℕ) (X : Matrix (PReg n q p p' × α) (PReg n q p p' × α) ℂ), chanList p p' α ((parityIdx m r).reverse.map (blockEdge s)) (blockTwirl s p p' α X) =
+  have hfix : ∀ (r : ℕ) (X : Matrix (PReg n q p p' × α) (PReg n q p p' × α) ℂ),
+      chanList p p' α ((parityIdx m r).reverse.map (blockEdge s)) (blockTwirl s p p' α X) =
       blockTwirl s p p' α X := fun r X => by
     refine chanList_eq_self_of_fixed fun e he => ?_
     obtain ⟨i, -, rfl⟩ := List.mem_map.1 he

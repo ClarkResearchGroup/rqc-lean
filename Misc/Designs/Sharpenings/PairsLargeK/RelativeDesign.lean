@@ -158,7 +158,8 @@ theorem Drel_haarCE_le_of_strongRelativeDesign (hq : 1 ≤ q) {X : RandomSchedul
   have hS := (isStrongRelativeDesign_scheduleLaw_iff hq X k ε).1 h
   have hE := isCondExp_haarCE (n := n) (q := q) p p' α
   have hsum1 : ∑ ω, (X.prob ω : ℂ) = 1 := by exact_mod_cast X.sum_prob
-  have hap : ∀ Y : Matrix (PReg n q p p' × α) (PReg n q p p' × α) ℂ, mixChan p p' α X.prob X.sched Y = ∑ ω, X.prob ω • chanList p p' α (X.sched ω) Y := fun Y => by
+  have hap : ∀ Y : Matrix (PReg n q p p' × α) (PReg n q p p' × α) ℂ,
+      mixChan p p' α X.prob X.sched Y = ∑ ω, X.prob ω • chanList p p' α (X.sched ω) Y := fun Y => by
     simp only [mixChan, LinearMap.sum_apply, LinearMap.smul_apply, Rqc.real_smul_eq]
   have h1 := Drel_condExp_le_of_sandwich (Φ := mixChan p p' α X.prob X.sched) hE (fun Y => by
       simp only [mixChan, LinearMap.sum_apply, LinearMap.smul_apply, trace_sum, trace_smul, trace_chanList]
