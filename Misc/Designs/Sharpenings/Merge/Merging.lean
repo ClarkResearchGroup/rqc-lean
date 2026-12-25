@@ -232,7 +232,7 @@ theorem mergingBound : MergingBound := by
       (hbd.corner_half (l - 1) (by omega)).mono (by norm_num)
     have fifth : ∀ l, l ≠ 2 → 2 ≤ l → BlockSq (regionOp (n := n) (q := 2) t 0 α) 1 1 (l - 1) (1 / 5) := fun l h2 hl =>
       (hbd.corner (l - 1) (by omega)).mono (by norm_num)
-    have hf : mergeLoss 2 = 9 / 20 := if_pos rfl
+    have hf : mergeLoss 2 = 9 / 20 := ite_eq_left rfl
     by_cases hA2 : #A = 2
     · by_cases hB2 : #B = 2
       · have h4 : PathGap.BrickworkBound 2 (t + 0) (#A + #B) (4 / 5 * Real.cos (Real.pi / (4 : ℕ))) := by
@@ -248,7 +248,7 @@ theorem mergingBound : MergingBound := by
     have hc : ∀ l, 2 ≤ l → BlockSq (regionOp (n := n) (q := q) t 0 α) 1 1 (l - 1) (1 / ((q : ℝ) ^ 2 + 1)) :=
       fun l hl => hbd.corner (l - 1) (by omega)
     refine key _ _ (by positivity) (by positivity) (hc _) (hc _) (le_of_eq ?_)
-    rw [mergeLoss, if_neg (by omega)]
+    rw [mergeLoss, ite_eq_right (by omega)]
     ring
 
 end StrongKDesign
