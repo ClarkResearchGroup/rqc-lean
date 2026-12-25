@@ -8,7 +8,8 @@ import Misc.Designs.StrongKDesign.LadderStatement
 /-!
 # Constants of the annealed all-to-all theorem
 
-Arithmetic facts about the constants of `StrongKDesign/AllToAllAnnealedStatement.lean` (`annA`, `annA0`, `annNord`,
+Arithmetic facts about the constants of `Misc/Designs/StrongKDesign/RandomEdge/AllToAllAnnealedStatement.lean`
+(`annA`, `annA0`, `annNord`,
 `annNq`, `Nann`), proved from `Designs/Constants/AnyGraph.lean` and the brickwork constants at `L = n`, `D = 1`.
 
 ## Main results

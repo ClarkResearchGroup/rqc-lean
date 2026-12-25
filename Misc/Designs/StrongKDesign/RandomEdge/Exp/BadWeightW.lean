@@ -9,7 +9,8 @@ import Misc.Designs.StrongKDesign.Graph.ExpanderSingleLogStatement
 /-!
 # The bad weight of Theorem M on the averaged trajectory
 
-Notation of `StrongKDesign/RandomEdgeExp/Base.lean`: `w : Edge n → ℝ` a probability vector, `Φ^T = annChanW p p' α w T`.
+Notation of `Misc/Designs/StrongKDesign/RandomEdge/Exp/Base.lean`: `w : Edge n → ℝ` a probability vector,
+`Φ^T = annChanW p p' α w T`.
 The additive term `tr(Bad σ)` of Theorem M (`sleBadOp`, `Misc/Designs/StrongKDesign/Graph/Cells/TheoremM.lean`) is
 bounded by `tmin / 4` in `re_trace_sleBadOp_le_tmin` for the states `Φ_{W++l} ρ₀` of a seed `W` and a list `l`. That
 proof uses the state only through `σ ⪰ 0` and the single-pair caps `tr(Ω^{ij}_B σ) ≤ q^{-2|B|} + η`. Here the bound is

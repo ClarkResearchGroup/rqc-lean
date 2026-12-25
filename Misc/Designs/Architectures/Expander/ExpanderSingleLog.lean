@@ -26,7 +26,7 @@ the cell coherence step (`cohStep_cells`, `Designs/Strong/Additive/HigherMoments
 count is `sleNstar` by definition. The interval layout at the single middle target `θ = kTheta 136 ε k` is
 `arbWindowsK_win`
 (`Misc/Designs/StrongKDesign/Cells/Ladder.lean`), with the `k = 2` input `k2Windows_graphWin`
-(`StrongKDesign/Cells/GraphWindow.lean`).
+(`Misc/Designs/StrongKDesign/Graph/Cells/GraphWindow.lean`).
 
 ## Main results
 

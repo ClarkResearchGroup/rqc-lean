@@ -3,7 +3,8 @@ import Misc.Designs.StrongKDesign.RandomEdge.Annealed.Engine
 /-!
 # The annealed middle theorem: static bounds averaged over orders, ordinary sectors
 
-Notation of `StrongKDesign/Annealed/Base.lean`. Every static bound of the g-sweep work holds along an arbitrary
+Notation of `Misc/Designs/StrongKDesign/RandomEdge/Annealed/Base.lean`. Every static bound of the g-sweep work holds
+along an arbitrary
 order `v` of the sites; `vAvg` picks, for each state, an order whose virtual pairs carry at most the average
 entropy production `g`. This turns the static bounds into the form `x ≤ c g + β` that `annEngine` consumes.
 

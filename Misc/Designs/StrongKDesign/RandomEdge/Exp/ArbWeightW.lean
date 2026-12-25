@@ -3,7 +3,8 @@ import Misc.Designs.StrongKDesign.RandomEdge.Exp.WeightW
 /-!
 # Lemma 5.2 for regions and the coherence bound, random gates drawn from `w`
 
-Notation of `StrongKDesign/RandomEdgeExp/Base.lean`: `w : Edge n → ℝ` a probability vector, `Φ = Σ_e w_e E_e`,
+Notation of `Misc/Designs/StrongKDesign/RandomEdge/Exp/Base.lean`: `w : Edge n → ℝ` a probability vector,
+`Φ = Σ_e w_e E_e`,
 `Φ^T = annChanW p p' α w T`. This file holds the `w`-copies of `pairWeightLeI_arb` and `cohLeRI_arb`
 (`Annealed/Weight.lean`), with copies of their private helpers. It is used only for the every-`n` version
 (Theorem RE′) of the random-edge expander theorem.

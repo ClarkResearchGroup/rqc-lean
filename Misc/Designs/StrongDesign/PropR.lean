@@ -8,7 +8,8 @@ import Misc.Designs.StrongDesign.DepthStatement
 
 Note `Designs/TwoCopies/note/random_edges.md`. Both are Lyapunov bounds for the annealed voter model
 (`abarFrom_le_of_lyap`); the Props are stated in `Misc/Designs/StrongDesign/RandomEdgeStatement.lean`. The helpers
-`card_of_not_absorbed`, `singleton_not_absorbed`, `coefP_ge` are in `StrongDesign/AnnealedLyap.lean`.
+`card_of_not_absorbed`, `singleton_not_absorbed`, `coefP_ge` are in
+`Designs/TwoCopies/Criteria/RandomEdgeLyapunov.lean`.
 
 ## Main results (namespace `StrongDesign`)
 

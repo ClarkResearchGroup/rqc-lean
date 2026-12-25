@@ -6,7 +6,8 @@ import Misc.Designs.StrongKDesign.RandomEdge.Exp.Base
 `w`-copy of `Misc/Designs/Architectures/AllToAll/Annealed/Step1.lean`. The channel `Φ^T = annChanW p p' α w T` of `T`
 i.i.d. gates on edges drawn from a probability vector `w` (`Designs/KCopies/Averages/RandomEdge.lean`) replaces the
 uniform averaged channel `annChan`. The proof uses only linearity, positivity, trace preservation and the commutation of
-the channel with the polar isometry, the range projection and the pinching (`StrongKDesign/RandomEdgeExp/Base.lean`).
+the channel with the polar isometry, the range projection and the pinching
+(`Misc/Designs/StrongKDesign/RandomEdge/Exp/Base.lean`).
 
 ## Main results
 

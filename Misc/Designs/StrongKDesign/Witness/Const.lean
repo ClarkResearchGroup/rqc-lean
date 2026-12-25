@@ -7,9 +7,11 @@ import Misc.Designs.StrongKDesign.RandomEdge.Annealed.Const
 This file holds the part of `Designs/Strong/Additive/HigherMoments/Criteria/WitnessLength.lean` that only superseded
 results use.
 
-Arithmetic facts about the constants of `StrongKDesign/AllToAllWitnessStatement.lean` (`witW`, `witM1`, `witM`,
-`witKleaf`, `witGamma`, `witA`, `witNord`, `Nwit`, `etaWit`), proved from `StrongKDesign/Annealed/Const.lean` and the
-constants of `StrongKDesign/RandomEdge/PathFactor.lean`. No operators appear in this file.
+Arithmetic facts about the constants of `Misc/Designs/StrongKDesign/RandomEdge/AllToAllWitnessStatement.lean` (`witW`,
+`witM1`, `witM`,
+`witKleaf`, `witGamma`, `witA`, `witNord`, `Nwit`, `etaWit`), proved from
+`Misc/Designs/StrongKDesign/RandomEdge/Annealed/Const.lean` and the
+constants of `Designs/Constants/PathFactor.lean`. No operators appear in this file.
 
 ## Main results
 

@@ -5,7 +5,8 @@ import Designs.Strong.Additive.HigherMoments.RandomEdges.Step8PairsBack.SmallSys
 /-!
 # The induction on `min(p, p')` for random gates drawn from `w`
 
-Notation of `StrongKDesign/RandomEdgeExp/Base.lean`: `w` a probability vector on `Edge n`, `Φ = Σ_e w_e E_e`,
+Notation of `Misc/Designs/StrongKDesign/RandomEdge/Exp/Base.lean`: `w` a probability vector on `Edge n`,
+`Φ = Σ_e w_e E_e`,
 `E = haarCE`, `x(σ) = D(σ‖Eσ)`, `g_w(σ) = Σ_e w_e D(σ‖E_e σ)`; sector `(r + 1, r' + 1)`, `P = pairProj r r' α`,
 `Z = pinch P`. The level step `LvlStepW … a T t` is `x(σ) ≤ a g_w(σ) + t + D(Zσ‖E Zσ)` at `σ = Φ^T ρ₀`.
 

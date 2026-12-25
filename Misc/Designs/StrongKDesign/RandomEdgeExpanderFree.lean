@@ -7,9 +7,10 @@ import Misc.Designs.StrongKDesign.Graph.ExpanderSingleLogStatement
 # Strong `k`-designs from random edges of an expander under `SleLarge`: the Statement-file theorems
 
 Proofs of the two propositions of `Misc/Designs/StrongKDesign/RandomEdgeExpanderStatement.lean`. They are the results of
-`StrongKDesign/RandomEdgeExp/Middle.lean` and `Misc/Designs/StrongKDesign/RandomEdgeExp/Assembly.lean` at the lower bound
+`Misc/Designs/Architectures/Expander/RandomEdgeExp/Middle.lean` and
+`Misc/Designs/StrongKDesign/RandomEdgeExp/Assembly.lean` at the lower bound
 `Δ = pathGap q k` on the path gap, which is admissible by `pathGapGe_pathGap`
-(`Designs/KCopies/Step2GatesToRegion/PathGapBasic.lean`) and positive by `pathGap_pos`.
+(`Misc/Designs/StrongKDesign/Middle/PathGapSanity.lean`) and positive by `pathGap_pos`.
 
 ## Main results
 

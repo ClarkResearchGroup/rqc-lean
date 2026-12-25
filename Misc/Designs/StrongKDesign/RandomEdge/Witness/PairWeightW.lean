@@ -4,7 +4,7 @@ import Misc.Designs.StrongKDesign.RandomEdge.Exp.WeightW
 /-!
 # Lemma W for random gates drawn from `w`
 
-The `w`-copy of Lemma W (`Witness/PairWeight.lean`). Notation of `StrongKDesign/RandomEdgeExp/Base.lean`:
+The `w`-copy of Lemma W (`Witness/PairWeight.lean`). Notation of `Misc/Designs/StrongKDesign/RandomEdge/Exp/Base.lean`:
 `w : Edge n → ℝ` a probability vector, `Φ^T = annChanW p p' α w T`. The proof of Lemma W only uses two facts about
 the state `σ = Φ^T ρ`: `σ ⪰ 0` and its pair weights are capped, `tr(Ω^x_B σ) ≤ q^{-2|B|} + η`. Both hold for gates
 drawn from `w` (`posSemidef_annChanW`, `latPair_annChanW_cap`), so the union bound

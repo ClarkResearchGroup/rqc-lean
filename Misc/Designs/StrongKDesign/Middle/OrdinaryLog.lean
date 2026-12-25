@@ -6,7 +6,8 @@ import Misc.Designs.StrongKDesign.Tools.SweepProductionJS
 # Ordinary sectors for `g`-sweeps without an additive gluing term, tree comparison
 
 Split from `Misc/Designs/StrongKDesign/Middle/OrdinaryLog.lean`. In the ordinary sectors `p = 0 ∨ p' = 0`, `p + p' ≤ k`,
-the tree factorization `Drel_haarCE_le_tree` (`StrongKDesign/RandomEdge/PathFactor.lean`) and the entropy produced by a
+the tree factorization `Drel_haarCE_le_tree` (`Designs/KCopies/Step3RegionsToAll/Bisection.lean`) and the entropy
+produced by a
 sweep
 (Eisert Lemma 4.2, `sum_Drel_gateSweep_le_vnEntropy`) give a relaxation step `x_{s+1} ≤ c (x_s − x_{s+1})` with rate
 `c = 3 arbK4 q k Δ · pfCpath q k Δ · arbPsweep q k g` for `g`-sweeps, so one logarithm of `n/τ` windows. The routed

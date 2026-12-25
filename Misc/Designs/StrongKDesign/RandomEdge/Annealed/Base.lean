@@ -5,7 +5,8 @@ import Misc.Designs.StrongKDesign.MiddleArbFree
 /-!
 # The annealed middle theorem: shared definitions
 
-Notation of `StrongKDesign/Annealed/Chan.lean` (`annChan p p' α T = Φ^T`, `Φ = Σ_e w_e E_e`). This file fixes the
+Notation of `Misc/Designs/StrongKDesign/RandomEdge/Annealed/Chan.lean` (`annChan p p' α T = Φ^T`, `Φ = Σ_e w_e E_e`).
+This file fixes the
 definitions that the tracks of `Notes/plans/ANNEALED_BRIEF.md` are written against: the entropy produced by one random
 gate, the i.i.d. versions of the sector bounds of the middle theorem, and the two propositions `AnnEngine`
 (per-gate relaxation) and `VAvg` (averaging over orders).

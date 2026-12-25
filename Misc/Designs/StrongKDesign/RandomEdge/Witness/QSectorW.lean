@@ -6,7 +6,8 @@ import Misc.Designs.StrongKDesign.Witness.QSector
 /-!
 # The `Q` sector with the single-log gate count, gates drawn from a dominating law `w`
 
-The `w`-copy of the `Q`-sector part of `Witness/QSector.lean`. Notation of `StrongKDesign/RandomEdgeExp/Base.lean`:
+The `w`-copy of the `Q`-sector part of `Witness/QSector.lean`. Notation of
+`Misc/Designs/StrongKDesign/RandomEdge/Exp/Base.lean`:
 `w : Edge n → ℝ` a probability vector, `Φ^T = annChanW p p' α w T`, `g_w = gAvgW w`. The law `w` dominates the
 uniform entropy production with constant `C` (`GDomLe n q k w C`): `gAvg ≤ C g_w` on states of every sector
 `p + p' ≤ k`.

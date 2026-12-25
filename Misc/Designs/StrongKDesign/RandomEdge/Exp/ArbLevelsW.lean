@@ -5,7 +5,8 @@ import Misc.Designs.StrongKDesign.Graph.ExpanderSingleLogStatement
 /-!
 # Small systems and region levels for random edges
 
-Theorem RE′ only. Notation of `StrongKDesign/RandomEdgeExp/Base.lean`: gates on an ordered edge of a connected
+Theorem RE′ only. Notation of `Misc/Designs/StrongKDesign/RandomEdge/Exp/Base.lean`: gates on an ordered edge of a
+connected
 graph `G` drawn from `w_G = reW G`, `Φ^T = annChanW p p' α w_G T`, `E = haarCE`, `x(σ) = D(σ‖Eσ)`,
 `g(σ) = gAvgW p p' α w_G σ`, `tmin = midTmin k θ`, `ℓ = arbEll n q k θ`. `v = VP.v` is a virtual order of the
 sites routed along the edges of `G` (`vPath_exists`), and `vEdgeSum_v ≤ 33 κ_J E g` (`vEdgeSum_le_reW`).

@@ -11,7 +11,8 @@ This file holds the part of `Designs/Model/GraphWeightStatement.lean` that only 
 
 Note: `Notes/wip/witness/random_edge_expander.md` (Theorem RE′); the Lean form of the argument is section 2 of
 `Notes/wip/witness/random_edge_blueprint.md`. This file imports only Mathlib (through the Statement files
-`StrongKDesign/ExpanderSingleLogStatement.lean`, `Misc/Designs/StrongKDesign/WeakRandomEdgeStatement.lean` and those
+`Misc/Designs/StrongKDesign/Graph/ExpanderSingleLogStatement.lean`,
+`Misc/Designs/StrongKDesign/WeakRandomEdgeStatement.lean` and those
 they import) and is part of the audit surface. It holds the model and the constants that the general machinery
 (`StrongKDesign/RandomEdgeExp/`) and the other random-edge statements use. The headline Prop
 `RandomEdgeExpanderKGapAll` and its gate count `reDepthAll` are in
@@ -30,7 +31,7 @@ headline Prop has no non-arithmetic assumption.
 ## Constants
 
 With `θ = kTheta 136 ε k`, `tmin = midTmin k θ`, `Λ = arbLam n q k θ`, `κ_J = sleKJ q k`, `C_M = sleCM q k d h Δ`
-(the constant of Theorem M, `StrongKDesign/ExpanderSingleLogStatement.lean`):
+(the constant of Theorem M, `Misc/Designs/StrongKDesign/Graph/ExpanderSingleLogStatement.lean`):
 * `reAQ = E C_M / 2` and `reAord = E · randTreeC`: per-gate rates of the `Q` and ordinary sectors;
   `reNQ = ⌈(1 + max reAQ reAord) Λ⌉₊`;
 * `reL = n / (lvlS · lvlM)` disjoint families of cells, `reAlvl = 33 κ_J lvlK E / reL`: per-gate rate of one

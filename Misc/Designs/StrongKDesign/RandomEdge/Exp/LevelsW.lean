@@ -8,7 +8,7 @@ import Misc.Designs.StrongKDesign.Graph.ExpanderSingleLogStatement
 /-!
 # Lemma C: pair-removal levels by cell pinching averaged over disjoint families
 
-Notation of `StrongKDesign/RandomEdgeExp/Base.lean`: `w : Edge n → ℝ` a probability vector,
+Notation of `Misc/Designs/StrongKDesign/RandomEdge/Exp/Base.lean`: `w : Edge n → ℝ` a probability vector,
 `Φ^T = annChanW p p' α w T`, `E = haarCE`, `g_w(σ) = gAvgW p p' α w σ`. Mixed sector `(r + 1, r' + 1)`,
 `P = pairProj r r' α`, `Z = pinch P`. For an order `v` of the sites, family `l` consists of the `s` cells
 `witBlock v (l s m) m i`, `i < s`, of `m` sites each; `L` families fit when `L s m ≤ n`, and together they are the

@@ -4,7 +4,8 @@ import Misc.Designs.StrongKDesign.Witness.PairWeight
 /-!
 # Lemma 5.2 for random gates drawn from `w`
 
-Notation of `StrongKDesign/RandomEdgeExp/Base.lean`: `w : Edge n → ℝ` a probability vector, `Φ = Σ_e w_e E_e`,
+Notation of `Misc/Designs/StrongKDesign/RandomEdge/Exp/Base.lean`: `w : Edge n → ℝ` a probability vector,
+`Φ = Σ_e w_e E_e`,
 `Φ^T = annChanW p p' α w T`. This file holds the `w`-copies of `parErrLe11_iidLaw_add`, `w_latPair_weight_le`
 (`Annealed/Weight.lean`) and `latPair_annChan_cap` (`Witness/PairWeight.lean`).
 

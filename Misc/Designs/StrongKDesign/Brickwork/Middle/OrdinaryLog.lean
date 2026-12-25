@@ -9,7 +9,7 @@ import Misc.Designs.StrongKDesign.MiddleConstStatement
 # Ordinary sectors without an additive gluing term: one logarithm
 
 In the ordinary sectors `p = 0 ∨ p' = 0`, `p + p' ≤ k`, the multiplicative factorization of
-`StrongKDesign/RandomEdge/PathFactor.lean` bounds `x(ρ) = D(ρ‖Eρ)` by a constant, independent of the number of
+`Designs/KCopies/Step3RegionsToAll/Bisection.lean` bounds `x(ρ) = D(ρ‖Eρ)` by a constant, independent of the number of
 sites, times the sum of the relative entropies to the gate twirls of a path (`Drel_haarCE_le_pfCpath_vEdgeSum`) or of
 a window (`Drel_haarCE_le_tree`). With the entropy produced by a sweep (Eisert Lemma 4.2,
 `sum_Drel_gateSweep_le_vnEntropy`, `edgeSum_le_midPsweep_mul`) this is a relaxation step
@@ -19,7 +19,8 @@ gluing of `Middle/ArbStatic.lean` and `Middle/Cor45.lean` has rate `c` of order 
 
 The rate is `c = pfCpath q k Δ · midPsweep D q k` for `D`-dimensional brickwork, with `PathGapGe q k Δ`, `Δ > 0`,
 `q ≥ 2`. For `g`-sweeps, the tree form (rate `3 arbK4 q k Δ · pfCpath q k Δ · arbPsweep q k g`) is in
-`Misc/Designs/StrongKDesign/Middle/OrdinaryLog.lean` and the routed form (rate `66 · pfCpath q k Δ · arbPsweep q k g`) in
+`Misc/Designs/StrongKDesign/Middle/OrdinaryLog.lean` and the routed form (rate `66 · pfCpath q k Δ · arbPsweep q k g`)
+in
 `Misc/Designs/StrongKDesign/Middle/OrdinaryRoute.lean`.
 
 ## Main results

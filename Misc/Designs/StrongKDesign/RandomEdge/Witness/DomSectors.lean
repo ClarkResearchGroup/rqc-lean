@@ -6,7 +6,7 @@ import Misc.Designs.StrongKDesign.RandomEdge.Witness.Dom
 
 Gates are Haar on `U(q²)` on an ordered pair drawn from an edge law `w` (`0 ≤ w`, `∑ w = 1`) with
 `GDomLe n q k w C`: the uniform entropy production `g = gAvg` is at most `C` times the production
-`g_w = gAvgW w` of one gate drawn from `w`. Notation of `StrongKDesign/RandomEdgeExp/Base.lean`:
+`g_w = gAvgW w` of one gate drawn from `w`. Notation of `Misc/Designs/StrongKDesign/RandomEdge/Exp/Base.lean`:
 `Φ^T = annChanW p p' α w T`, `E = haarCE`, `x(σ) = D(σ‖Eσ)`, `tmin = midTmin k θ`, `ℓ = arbEll n q k θ`.
 Every static bound `x ≤ c g + β` of the all-to-all proof becomes `x ≤ (C c) g_w + β`.
 

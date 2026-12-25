@@ -9,7 +9,8 @@ import Misc.Designs.StrongKDesign.MiddleArbRouteStatement
 /-!
 # Constants of the single-log expander theorem
 
-Arithmetic facts about the constants of `StrongKDesign/ExpanderSingleLogStatement.lean`. No operators appear in this
+Arithmetic facts about the constants of `Misc/Designs/StrongKDesign/Graph/ExpanderSingleLogStatement.lean`. No
+operators appear in this
 file.
 
 ## Main results

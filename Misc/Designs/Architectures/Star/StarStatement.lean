@@ -7,7 +7,8 @@ import Misc.Designs.StrongKDesign.LadderStatement
 # Strong `k`-designs from random gates on a star, single logarithm in `n`: statements
 
 This file imports only Mathlib (through the Statement files
-`Misc/Designs/Architectures/RandomEdges/RandomEdgeGraphStatement.lean`, `StrongKDesign/AllToAllWitnessStatement.lean`
+`Misc/Designs/Architectures/RandomEdges/RandomEdgeGraphStatement.lean`,
+`Misc/Designs/StrongKDesign/RandomEdge/AllToAllWitnessStatement.lean`
 and those they import) and is part of the audit surface. The proofs are in
 `Misc/Designs/Architectures/Star/StarFree.lean`.
 

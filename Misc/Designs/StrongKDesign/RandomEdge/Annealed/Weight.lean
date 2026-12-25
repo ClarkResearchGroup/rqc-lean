@@ -3,7 +3,8 @@ import Misc.Designs.StrongKDesign.RandomEdge.Annealed.Base
 /-!
 # The annealed middle theorem: reduction to `AFwdLe`, Lemma 5.2 for the i.i.d. law, coherence
 
-Notation of `StrongKDesign/Annealed/Chan.lean`: `Φ = Σ_e w_e E_e` is the averaged one-gate channel and
+Notation of `Misc/Designs/StrongKDesign/RandomEdge/Annealed/Chan.lean`: `Φ = Σ_e w_e E_e` is the averaged one-gate
+channel and
 `annChan p p' α T = Φ^T` the averaged channel of `T` i.i.d. uniformly random gates. Everything here is the i.i.d.
 version of a per-schedule statement of `Misc/Designs/StrongKDesign/Brickwork/Middle/Reduction.lean`,
 `Middle/Lemma52.lean`, `Middle/Lemma52Bridge.lean`,

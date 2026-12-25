@@ -3,7 +3,8 @@ import Misc.Designs.StrongKDesign.RandomEdge.Annealed.Base
 /-!
 # The annealed middle theorem: per-gate entropy production, the relaxation engine, averaging over orders
 
-Notation of `StrongKDesign/Annealed/Chan.lean` and `Base.lean`: `Φ = Σ_e w_e E_e` (`avgGateCE`), `E = haarCE`,
+Notation of `Misc/Designs/StrongKDesign/RandomEdge/Annealed/Chan.lean` and `Base.lean`: `Φ = Σ_e w_e E_e`
+(`avgGateCE`), `E = haarCE`,
 `x(ρ) = D(ρ‖Eρ)`, `g(ρ) = Σ_e w_e D(ρ‖E_e ρ)` (`gAvg`).
 
 * Per gate (`Drel_haarCE_avgGateCE_le`): `x(Φρ) ≤ x(ρ) − g(ρ)`. Since `E Φ = E`, `Eρ = Σ_e w_e Eρ`, and joint
