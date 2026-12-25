@@ -755,8 +755,11 @@ theorem orderIidLower : OrderIidLower := by
   classical
   intro n q T k w F ε hq hk hε h0 h1 hF hw
   set 𝒮 : Finset (List (Edge n)) := (Fintype.piFinset fun _ : Fin T => F).image List.ofFn with h𝒮
-  have hmem : ∀ ω, (iidSchedule w h0 h1 T).prob ω ≠ 0 → (iidSchedule w h0 h1 T).sched ω ∈ 𝒮 := fun ω hω =>
-    Finset.mem_image_of_mem _ (Fintype.mem_piFinset.mpr fun t => hF _ (Finset.prod_ne_zero_iff.mp hω t (Finset.mem_univ t)))
+  have hmem : ∀ ω, (iidSchedule w h0 h1 T).prob ω ≠ 0 → (iidSchedule w h0 h1 T).sched ω ∈ 𝒮 := by
+    intro (ω : Fin T → Edge n) hω
+    have hω' : ∏ t, w (ω t) ≠ 0 := hω
+    exact Finset.mem_image_of_mem _
+      (Fintype.mem_piFinset.mpr fun t => hF _ (Finset.prod_ne_zero_iff.mp hω' t (Finset.mem_univ t)))
   have hlen : ∀ S ∈ 𝒮, S.length ≤ T := fun S hS => by
     obtain ⟨S', -, rfl⟩ := Finset.mem_image.mp hS
     rw [List.length_ofFn]
@@ -780,12 +783,12 @@ theorem orderGraphLower : OrderGraphLower := by
     (reW_nonneg G) (sum_reW hE) (fun e he => by
       refine Finset.mem_filter.mpr ⟨Finset.mem_univ _, ?_⟩
       by_contra hadj
-      exact he (if_neg hadj)) hw
+      exact he (ite_eq_right hadj)) hw
   rw [reCard_filter_adj, Nat.cast_mul, Nat.cast_ofNat] at h
   exact h
 
 theorem length_matchSched {T : ℕ} (σ : Fin T → Equiv.Perm (Fin n)) : (matchSched σ).length = T * (n / 2) := by
-  simp [matchSched, matchLayer, List.length_flatten, List.map_ofFn, Function.comp_def, List.sum_ofFn]
+  simp [matchSched, matchLayer, List.length_flatten, List.map_ofFn, Function.comp_def]
 
 /-- **Independent random matchings.** -/
 theorem orderMatchingLower : OrderMatchingLower := by
