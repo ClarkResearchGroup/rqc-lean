@@ -15,6 +15,8 @@ import StrongKDesign.BlockMiddle.Tv
 import StrongKDesign.Brickwork.Middle.Cor45
 import StrongKDesign.Brickwork.Middle.Reduction
 import StrongKDesign.Brickwork.Middle.Snake
+import StrongKDesign.Brickwork.RelNorm
+import StrongKDesign.Brickwork.RelStatement
 import StrongKDesign.Brickwork.Rows.Brick
 import StrongKDesign.Bridge2
 import StrongKDesign.Cascade.Basic
@@ -248,6 +250,7 @@ import StrongKDesign.Sandwich.Represent
 import StrongKDesign.Sanity
 import StrongKDesign.Segment
 import StrongKDesign.StrongRelAdaptive
+import StrongKDesign.StrongRelChannel
 import StrongKDesign.StrongRelLower
 import StrongKDesign.StrongRelLowerArith
 import StrongKDesign.StrongRelLowerStatement

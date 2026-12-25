@@ -14,6 +14,7 @@ positive order of the twirls is the PSD order of their Choi matrices.
 * `secChoi p p' avg`: the matrix `J[s, s'] = avg (U ↦ R(U)_s · conj R(U)_{s'})`, the Choi matrix of the twirl
   `X ↦ avg R(U) X R(U)†`. Here `s = (row, column)`, and `avg` is the complex expectation of an ensemble. `haarAvgC` is
   the one of Haar.
+* `circuitAvgC q l`: the complex expectation of the circuit with gate list `l`.
 * `StrongRelLe avg k ε`: `(1 − ε) J₀ ≤ J ≤ (1 + ε) J₀` in PSD order for the Choi matrices `J` of the ensemble and `J₀`
   of Haar, in every sector `p + p' ≤ k`.
 * `StrongRelProbLe μ k ε`: in every adaptive experiment with at most `k` queries, each one of `U, Uᵀ, U†, Ū`, the
@@ -37,6 +38,11 @@ complex expectation `avg`. The indices are pairs (row, column) of `R(U)`. -/
 def secChoi (p p' : ℕ) (avg : (Matrix (Reg n q) (Reg n q) ℂ → ℂ) → ℂ) :
     Matrix (PReg n q p p' × PReg n q p p') (PReg n q p p' × PReg n q p p') ℂ :=
   Matrix.of fun s s' => avg fun U => parRep p p' U s.1 s.2 * star (parRep p p' U s'.1 s'.2)
+
+/-- The complex expectation of the circuit with gate list `l` and independent Haar gates. `lawAvg l.get` is the real
+one. -/
+def circuitAvgC (q : ℕ) (l : List (Edge n)) : (Matrix (Reg n q) (Reg n q) ℂ → ℂ) → ℂ :=
+  fun F => ∫ g, F (circuit l.get g) ∂gateMeasure q l.length
 
 /-- The complex expectation of the Haar ensemble on `U(q^n)`. -/
 def haarAvgC (n q : ℕ) : (Matrix (Reg n q) (Reg n q) ℂ → ℂ) → ℂ :=

@@ -82,6 +82,11 @@ Depth `n/2` is necessary for `ε ≤ 1` and every `k ≥ 2`, for random circuits
 `StrongRelLower`). The test is the weight of an operator on single sites (`StrongDesign/Core/SiteWeight`): one layer keeps at least the
 fraction `2/(q² + 1)` of it, while a Haar unitary leaves `n(q² − 1)/(q^(2n) − 1)`. `matchingRelOrder` puts both bounds together.
 
+For a fixed circuit only the contraction is needed: `strongRelLe_of_chanList_contraction` in `StrongRelChannel` turns a contraction by `δ`
+in every sector into relative error `δ q^(2nk)`. For brickwork on the open chain every layer after the first contracts by
+`2q/(q² + 1)` (`Brickwork/RelNorm`), which gives `brickworkRelDesign` and, with the lower bound, `brickworkRelOrder`
+(`Architectures/Brickwork/BrickworkRelDesign`).
+
 ## Weak relative-error designs
 
 `RelDesignStatement`, `RelDesignRandomStatement` and `RelDesign/` are a separate argument: any fixed circuit with `C(q, k) log(n/ε)` disjoint

@@ -1278,3 +1278,7 @@ carry a `#print axioms` line in its own file. Every report should read
 #print axioms StrongKDesign.strongRelDepthLower
 #print axioms StrongKDesign.strongRelDepthHalf
 #print axioms StrongKDesign.matchingRelOrder
+-- Strong relative error for one-dimensional brickwork (statements in StrongKDesign/Brickwork/RelStatement.lean)
+#print axioms StrongKDesign.brickworkRelDesign
+#print axioms StrongKDesign.brickworkRelDesignAdaptive
+#print axioms StrongKDesign.brickworkRelOrder

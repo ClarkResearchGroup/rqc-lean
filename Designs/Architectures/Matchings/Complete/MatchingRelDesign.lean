@@ -3,6 +3,7 @@ import StrongKDesign.Matching.LayerNorm
 import StrongKDesign.Matching.RelStatement
 import StrongKDesign.RelDesign.RelSandwich
 import StrongKDesign.StrongRelAdaptive
+import StrongKDesign.StrongRelChannel
 
 /-!
 # Strong relative-error `k`-designs from independent random matchings
@@ -40,33 +41,6 @@ namespace StrongKDesign
 
 open StrongDesign
 
-/-! ## The maximally entangled state -/
-
-/-- The unnormalized maximally entangled vector `∑ₓ eₓ ⊗ eₓ`. -/
-def bellVec (X : Type*) [DecidableEq X] (x : X × X) : ℂ := if x.1 = x.2 then 1 else 0
-
-/-- The unnormalized maximally entangled state `|v⟩⟨v|`, `v = bellVec X`. -/
-def bellOmega (X : Type*) [DecidableEq X] : Matrix (X × X) (X × X) ℂ :=
-  Matrix.vecMulVec (bellVec X) (star (bellVec X))
-
-/-- The entangled state is positive semidefinite. -/
-theorem posSemidef_bellOmega (X : Type*) [Fintype X] [DecidableEq X] : (bellOmega X).PosSemidef :=
-  Matrix.posSemidef_vecMulVec_self_star _
-
-/-- `M ⊗ 1` maps the entangled vector to the vector of the entries of `M`. -/
-theorem kron_one_mulVec_bellVec {X : Type*} [Fintype X] [DecidableEq X] (M : Matrix X X ℂ) (s : X × X) :
-    ((M ⊗ₖ (1 : Matrix X X ℂ)) *ᵥ bellVec X) s = M s.1 s.2 := by
-  simp only [Matrix.mulVec, dotProduct, Fintype.sum_prod_type, Matrix.kroneckerMap_apply, bellVec, Matrix.one_apply,
-    mul_ite, mul_one, mul_zero]
-  simp
-
-/-- Conjugation of the entangled state by `M ⊗ 1` has the entries `M_s conj M_{s'}`. -/
-theorem bellOmega_conj_apply {X : Type*} [Fintype X] [DecidableEq X] (M : Matrix X X ℂ) (s s' : X × X) :
-    ((M ⊗ₖ (1 : Matrix X X ℂ)) * bellOmega X * (M ⊗ₖ (1 : Matrix X X ℂ))ᴴ : Matrix (X × X) (X × X) ℂ) s s' =
-      M s.1 s.2 * star (M s'.1 s'.2) := by
-  rw [bellOmega, Matrix.mul_vecMulVec, Matrix.vecMulVec_mul, ← Matrix.star_mulVec, Matrix.vecMulVec_apply,
-    Pi.star_apply, kron_one_mulVec_bellVec, kron_one_mulVec_bellVec]
-
 /-! ## The Choi matrices as values of the channels -/
 
 /-- The Choi matrix of `T` random matching layers is the image of the entangled state under the averaged channel. -/
@@ -78,10 +52,8 @@ theorem secChoi_matchAvgC (n q p p' T : ℕ) :
       ∫ g, parRep p p' (circuit l.get g) s.1 s.2 * star (parRep p p' (circuit l.get g) s'.1 s'.2)
         ∂gateMeasure q l.length := by
     intro l
-    have h := circChan_eq_chanList p p' (PReg n q p p') l.get (bellOmega (PReg n q p p'))
-    rw [List.ofFn_get] at h
-    rw [← h]
-    simp only [circChan, Matrix.of_apply, bellOmega_conj_apply]
+    rw [← secChoi_circuitAvgC]
+    rfl
   have hL : secChoi p p' (matchAvgC n q T) s s' = ∑ σ : Fin T → Equiv.Perm (Fin n),
       (Fintype.card (Fin T → Equiv.Perm (Fin n)) : ℂ)⁻¹ *
         ∫ g, parRep p p' (circuit (matchSched σ).get g) s.1 s.2 *
@@ -89,13 +61,6 @@ theorem secChoi_matchAvgC (n q p p' T : ℕ) :
   rw [hL, matchOut_apply, Matrix.sum_apply]
   refine Finset.sum_congr rfl fun σ _ => ?_
   rw [Matrix.smul_apply, key, Complex.real_smul, Complex.ofReal_inv, Complex.ofReal_natCast]
-
-/-- The Choi matrix of Haar is the image of the entangled state under the global twirl. -/
-theorem secChoi_haarAvgC (n q p p' : ℕ) :
-    secChoi p p' (haarAvgC n q) = haarCE p p' (PReg n q p p') (bellOmega (PReg n q p p')) := by
-  ext s s'
-  rw [haarCE, Rqc.groupTwirl_apply]
-  simp only [secChoi, haarAvgC, Rqc.mint, Matrix.of_apply, coe_parRepA, bellOmega_conj_apply]
 
 /-! ## The averaged channel -/
 
@@ -117,18 +82,6 @@ theorem matchOut_haarCE (T : ℕ) (X : Matrix (PReg n q p p' × α) (PReg n q p 
   simp only [chanList_haarCE]
   rw [← Finset.sum_smul, sum_matchWeight, one_smul]
 
-/-- A list of gate twirls is bimodular over the matrices fixed by the global twirl, in every sector `(p, p')`. -/
-theorem chanList_mul_mul_of_haarCE_fixed (l : List (Edge n))
-    {A B : Matrix (PReg n q p p' × α) (PReg n q p p' × α) ℂ} (hA : haarCE p p' α A = A) (hB : haarCE p p' α B = B)
-    (X : Matrix (PReg n q p p' × α) (PReg n q p p' × α) ℂ) :
-    chanList p p' α l (A * X * B) = A * chanList p p' α l X * B := by
-  induction l generalizing X with
-  | nil => rfl
-  | cons e l ih =>
-    have hA' : gateCE p p' α e A = A := by rw [← hA, gateCE_haarCE]
-    have hB' : gateCE p p' α e B = B := by rw [← hB, gateCE_haarCE]
-    rw [chanList_cons, chanList_cons, (isCondExp_gateCE p p' α e).map_mul_mul_of_fixed hA' hB', ih]
-
 /-- The averaged channel is bimodular over the matrices fixed by the global twirl. -/
 theorem matchOut_mul_mul_of_haarCE_fixed (T : ℕ) {A B : Matrix (PReg n q p p' × α) (PReg n q p p' × α) ℂ}
     (hA : haarCE p p' α A = A) (hB : haarCE p p' α B = B) (X : Matrix (PReg n q p p' × α) (PReg n q p p' × α) ℂ) :
@@ -137,13 +90,8 @@ theorem matchOut_mul_mul_of_haarCE_fixed (T : ℕ) {A B : Matrix (PReg n q p p' 
   refine Finset.sum_congr rfl fun σ _ => ?_
   rw [chanList_mul_mul_of_haarCE_fixed p p' α _ hA hB, Matrix.mul_smul, Matrix.smul_mul]
 
-/-- The global twirl is positive. -/
-theorem posSemidef_haarCE {X : Matrix (PReg n q p p' × α) (PReg n q p p' × α) ℂ} (hX : X.PosSemidef) :
-    (haarCE p p' α X).PosSemidef :=
-  (isCondExp_haarCE p p' α).posSemidef X hX
-
-/-- The averaged channel of `T` layers is within a factor `1 ± κ^T N` of the global twirl on every positive matrix, where
-`κ = (q + 1)² / (2 (q² + 1))` and `N` is the dimension of register and reference. -/
+/-- The averaged channel of `T` layers is within a factor `1 ± κ^T N` of the global twirl on every positive matrix,
+where `κ = (q + 1)² / (2 (q² + 1))` and `N` is the dimension of register and reference. -/
 theorem matchOut_sandwich (hq : 2 ≤ q) (hn : 2 ≤ n) (T : ℕ)
     {Ω : Matrix (PReg n q p p' × α) (PReg n q p p' × α) ℂ} (hΩ : Ω.PosSemidef) :
     (matchOut p p' α n T Ω - ((1 - (((q : ℝ) + 1) ^ 2 / (2 * ((q : ℝ) ^ 2 + 1))) ^ T *
@@ -189,23 +137,6 @@ theorem layerFactor_pow_mul_le {q k n T : ℕ} {ε : ℝ} (hq : 2 ≤ q) (hε : 
   linarith only [hT]
 
 /-! ## Relative error of the Choi matrices -/
-
-/-- A two-sided relative bound with error `a` implies the one with every error `b ≥ a`. -/
-theorem relBound_mono {ι : Type*} [Fintype ι] {J J₀ : Matrix ι ι ℂ} (hJ₀ : J₀.PosSemidef) {a b : ℝ} (hab : a ≤ b)
-    (h : (J - ((1 - a : ℝ) : ℂ) • J₀).PosSemidef ∧ (((1 + a : ℝ) : ℂ) • J₀ - J).PosSemidef) :
-    (J - ((1 - b : ℝ) : ℂ) • J₀).PosSemidef ∧ (((1 + b : ℝ) : ℂ) • J₀ - J).PosSemidef := by
-  have hd : (((b - a : ℝ) : ℂ) • J₀).PosSemidef := hJ₀.smul (Complex.zero_le_real.2 (sub_nonneg.2 hab))
-  have e1 : ((1 - b : ℝ) : ℂ) = ((1 - a : ℝ) : ℂ) - ((b - a : ℝ) : ℂ) := by
-    push_cast
-    ring
-  have e2 : ((1 + b : ℝ) : ℂ) = ((1 + a : ℝ) : ℂ) + ((b - a : ℝ) : ℂ) := by
-    push_cast
-    ring
-  constructor
-  · rw [e1, sub_smul, ← sub_add]
-    exact h.1.add hd
-  · rw [e2, add_smul, add_sub_right_comm]
-    exact h.2.add hd
 
 /-- **Strong relative-error `k`-designs from independent random matchings** in depth
 `(2 n k log q + log (1/ε)) / matchRate q`, for all `q ≥ 2`, `n ≥ 2`, `k` and `ε > 0`. -/

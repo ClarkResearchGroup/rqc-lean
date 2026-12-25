@@ -110,6 +110,8 @@ Lower bounds:
 
 **Random matchings from both sides** (`matchingRelOrder`). For k ≥ 2 and 0 < ε ≤ 1, T ≥ n/2 is necessary and the depth of `matchingRelDesign` is sufficient. For fixed q, k and ε the depth is therefore of order n, the same order for every constant k ≥ 2.
 
+**One-dimensional brickwork** (`brickworkRelDesign`, `brickworkRelDesignAdaptive`, `brickworkRelOrder`). T ≥ 1 + (2nk log q + log(1/ε)) / log((q² + 1)/(2q)) alternating layers on an open chain of n ≥ 2 sites form a strong k-design with two-sided relative error ε, for every q ≥ 2, k and ε > 0, and the same adaptive bound holds. For qubits this is 1 + 6.3 nk + 4.5 log(1/ε). For k ≥ 2 and ε ≤ 1, T ≥ n/2 is necessary, so the order in n is the same for every constant k ≥ 2.
+
 ### Weak k-designs
 
 **Weak k-designs with relative error on every architecture** (`relKDesign`). Any fixed circuit of two-site Haar gates that contains C(q, k) log(n/ε) disjoint connected blocks is a weak k-design with relative error ε, for every q ≥ 2, k ≥ 1 and 0 < ε ≤ 1. A connected block is a run of consecutive gates that connects all n sites; its size, the order of its gates, the geometry and the gates between blocks are arbitrary. The same circuits have error at most ε in every adaptive experiment with k queries that are all to U or Uᵀ, or all to U† or Ū (`relKDesignAdaptive`), hence also additive weak error at most ε (`relKDesignWeak`). The constant C(q, k) is existential, and the value from the proof is astronomically large. Mixed experiments, with queries to both U and U†, are not covered.
