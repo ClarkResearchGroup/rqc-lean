@@ -1,7 +1,7 @@
 import StrongKDesign.SweepStatement
 import StrongKDesign.ArbStatement
 import StrongKDesign.Graph.ExpanderSingleLogStatement
-import StrongKDesign.LadderStatement
+import Misc.StrongKDesign.LadderStatement
 import StrongKDesign.Middle.PathGap
 import StrongKDesign.RandomEdge.SingleStatement
 import Misc.StrongKDesign.MiddleArbRouteStatement

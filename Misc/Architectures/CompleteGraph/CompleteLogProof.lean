@@ -5,6 +5,7 @@ import Misc.Architectures.CompleteGraph.PathCover
 import StrongKDesign.Middle.PathGapPos
 import Misc.Architectures.Expander.BlockMiddle.Assembly
 import Misc.Architectures.Expander.ExpanderLogStatement
+import Misc.StrongKDesign.LadderStatement
 
 /-!
 # Strong `k`-designs in single-logarithmic depth on the complete graph: proof

@@ -2,6 +2,7 @@ import StrongKDesign.ArbGapPinchStatement
 import StrongKDesign.ArbStatement
 import StrongKDesign.Middle.PathGap
 import StrongKDesign.MiddleArbPinchStatement
+import Misc.StrongKDesign.LadderStatement
 
 /-!
 # Theorem 9 in terms of the path gap, pinched levels: statements

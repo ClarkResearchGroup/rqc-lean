@@ -2,6 +2,10 @@ import Misc.Architectures.RandomEdges.RandomEdgeCutStatement
 import Misc.Architectures.RandomEdges.RandomEdgeExp.CutQSectorW
 import Misc.Architectures.RandomEdges.RandomEdgeExp.SingleMiddle
 import StrongKDesign.RandomEdge.MatchedLog.CutOrdinary
+import Misc.StrongKDesign.RandomEdge.Exp.SandwichW
+import Misc.StrongKDesign.LadderStatement
+import Misc.StrongKDesign.LadderLemmas
+import Misc.StrongKDesign.RandomEdge.Exp.IntervalW
 
 /-!
 # The middle theorem and the lift, random edges of a `c`-edge-connected graph

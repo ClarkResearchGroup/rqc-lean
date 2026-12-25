@@ -53,12 +53,10 @@ These are in a separate library, [`Designs/Trees/`](Designs/Trees/README.md). H 
 
 ## k-designs for k ≥ 3
 
-A strong k-design is indistinguishable from Haar by any adaptive experiment with k queries, each to U, Uᵀ, U† or Ū. For
-most of the theorems below the circuit is cut into two halves. Each half contains a 2-design and a middle part, and
+A strong k-design is indistinguishable from Haar by any adaptive experiment with k queries, each to U, Uᵀ, U† or Ū. In
+the proofs of the theorems below the circuit is cut into two halves. Each half contains a 2-design and a middle part, and
 `cascadeLift` joins the halves. For fixed circuits the 2-design cost enters twice, whatever k is; for random edges the
-2-design count T₂ is multiplied by a constant that depends on q and k. The two exceptions to this construction are
-`randomEdgeMatchedLogLog` and `randomEdgeMatchedErrDivNConst`, which use k − 1 strong 2-designs with k − 2 middle parts
-between them; this enters only their constants C(q, k).
+2-design count T₂ is multiplied by a constant that depends on q and k.
 
 Counts are for fixed q, k and ε unless ε appears. In the table below, except for `randomEdgeMatchedLogLog`, the constants are explicit functions of q, k (and of D or g where these appear) and `pathGap q k`, the spectral gap of the k-copy Hamiltonian on a path, uniform in its length. For q ≥ 2 and k ≥ 2 it is exactly (q−1)²/(q²+1), which is 1/5 for qubits (`pathGap_eq`). None of the theorems named here has a hypothesis on it.
 
@@ -70,12 +68,12 @@ Counts are for fixed q, k and ε unless ε appears. In the table below, except f
 | – Random edges of a graph of maximum degree d and edge expansion h | O((d/h) n log(n/ε)) gates | `randomEdgeExpansionDegConstCasc` |
 | Random edges of a connected graph of maximum degree at most q² | O(E (diameter + log(1/ε))) gates | `randomEdgeDiamConstCasc` |
 | Random edges of any connected graph with E edges and minimum cut c | C(q, k) (T₂ + (E/c) log n) gates, T₂ the 2-design count at the same error ε ≤ 1/4 | `randomEdgeMatchedLogConstCasc` |
-| Random edges of any connected graph | C(q, k) (1 + log(1 + log n)) T₂ gates, k ≥ 3, T₂ the 2-design count at the same error ε ≤ 1/4 | `randomEdgeMatchedLogLog` |
-| Random edges of any connected graph | C(q, k) T₂ gates, k ≥ 3, T₂ the 2-design count at error ε/n, ε ≤ 1/4 (the k-design error is also ε/n) | `randomEdgeMatchedErrDivNConst` |
+| Random edges of any connected graph | C(q, k) (1 + log(1 + log n)) T₂ gates, T₂ the 2-design count at the same error ε ≤ 1/4 | `randomEdgeMatchedLogLog` |
+| Random edges of any connected graph | C(q, k) T₂ gates, T₂ the 2-design count at error ε/n, ε ≤ 1/4 (the k-design error is also ε/n) | `randomEdgeMatchedErrDivNConst` |
 | Random edges of a connected graph of maximum degree D | C(q, k, D) T₂ gates, T₂ the 2-design count at the same error ε ≤ 1/4 | `randomEdgeMatchedDegAnyConstCasc` |
 | Any fixed circuit that contains enough disjoint connected blocks, possibly on different graphs, in which every gate shares a site with at most g earlier and at most g later gates of its block | 2 ⌈R₂⌉ + O(log² n) blocks; the constant depends on g; R₂ is the 2-design count in blocks at a smaller error that depends on n, q, k and ε | `windowsKDesign` |
 
-The constant of `randomEdgeMatchedLogLog` is only shown to exist. In the rows with T₂, the theorems with suffix `ConstCasc` need the error bound for T₂ gates only for two copies applied in parallel (`AFwdLe` in Lean); the other two need the strong 2-design error. The rows for expansion, all-to-all, star and diameter combine a known 2-design count with the same middle part as `randomEdgeMatchedLogConstCasc`. Fixed sweeps, brickwork among them, are in the next subsection. Further theorems that use k − 1 strong 2-designs are in `Misc/`.
+The constant of `randomEdgeMatchedLogLog` is only shown to exist. In the rows with T₂, the theorems need the error bound for T₂ gates only for two copies applied in parallel (`AFwdLe` in Lean). The rows for expansion, all-to-all, star and diameter combine a known 2-design count with the same middle part as `randomEdgeMatchedLogConstCasc`. Fixed sweeps, brickwork among them, are in the next subsection. An older construction with k − 1 strong 2-designs is in `Misc/`.
 
 ### Total cost k log(2k)
 

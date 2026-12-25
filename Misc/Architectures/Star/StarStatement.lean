@@ -1,6 +1,7 @@
 import Architectures.RandomEdges.DepthStatement
 import Misc.Architectures.RandomEdges.RandomEdgeGraphStatement
 import Misc.StrongKDesign.RandomEdge.AllToAllWitnessStatement
+import Misc.StrongKDesign.LadderStatement
 
 /-!
 # Strong `k`-designs from random gates on a star, single logarithm in `n`: statements

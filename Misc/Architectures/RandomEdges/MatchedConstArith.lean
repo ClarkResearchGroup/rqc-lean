@@ -5,6 +5,12 @@ import StrongKDesign.RandomEdge.MatchedLog.SeedLower
 import StrongKDesign.Middle.PathGapPos
 import Misc.StrongKDesign.Graph.ExpanderSingleLogConst
 import Misc.StrongKDesign.Graph.ExpanderSingleLogStatement
+import Misc.StrongKDesign.RandomEdge.Exp.SandwichW
+import Misc.StrongKDesign.LadderStatement
+import Misc.StrongKDesign.Cells.Ladder
+import Misc.StrongKDesign.LadderLemmas
+import Misc.StrongKDesign.RandomEdge.MatchedLog.SeedLower
+import Misc.StrongKDesign.RandomEdge.Exp.IntervalW
 
 /-!
 # Matched strong additive reduction, bounded degree: arithmetic and assembly

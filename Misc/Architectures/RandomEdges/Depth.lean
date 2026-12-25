@@ -4,6 +4,9 @@ import StrongKDesign.Middle.PathGapPos
 import StrongKDesign.RandomEdge.MatchedLog.Main
 import StrongKDesign.RandomEdge.MatchedLog.SeedLower
 import Misc.Architectures.RandomEdges.DepthStatement
+import Misc.StrongKDesign.RandomEdge.MatchedLog.Counts
+import Misc.StrongKDesign.RandomEdge.MatchedLog.ConstStatement
+import Misc.StrongKDesign.RandomEdge.MatchedLog.Main
 
 /-!
 # Strong `k`-designs from random edges of a graph: gate counts, proofs: superseded part

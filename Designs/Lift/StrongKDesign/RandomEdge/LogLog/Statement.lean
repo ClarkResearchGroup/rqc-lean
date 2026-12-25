@@ -9,12 +9,13 @@ This file imports only Mathlib (through the Statement files it imports) and is p
 ## The model
 
 `G` is a connected graph on `n` sites, and each of `T` gates is an independent Haar gate on `U(q²)` acting on an
-ordered pair of adjacent sites drawn uniformly (`iidLawW n q (reW G) T`). Errors are strong additive errors in the half
-norm (`SErrLe`), at the same accuracy `θ` on both sides.
+ordered pair of adjacent sites drawn uniformly (`iidLawW n q (reW G) T`). All errors are additive, in the half norm, at
+the same accuracy `θ` on both sides. The hypothesis is the parallel error in every sector `p + p' ≤ 2` (`AFwdLe`), which
+the strong 2-error bounds (`aFwdLe_of_sErrLe`). The conclusion is the strong `k`-error (`SErrLe`).
 
 ## Main statement
 
-* `RandomEdgeMatchedLogLog`: if `T₂` gates have strong 2-error at most `θ ≤ 1/4`, then every
+* `RandomEdgeMatchedLogLog`: if `T₂` gates have parallel 2-error at most `θ ≤ 1/4`, then every
   `T ≥ C (1 + log (1 + log n)) T₂` has strong `k`-error at most `θ`, with a constant `C` that depends on `q` and `k`
   only.
 
@@ -30,13 +31,13 @@ namespace StrongKDesign
 open StrongDesign
 
 /-- **Matched reduction with a factor `log log n`, random edges of any connected graph.** Let `θ ≤ 1/4`. If `T₂`
-uniformly random edges of `G` have strong 2-error at most `θ`, then `T ≥ C (1 + log (1 + log n)) T₂` of them have
+uniformly random edges of `G` have parallel 2-error at most `θ`, then `T ≥ C (1 + log (1 + log n)) T₂` of them have
 strong `k`-error at most `θ`, with `C` depending on `q` and `k` only. -/
 def RandomEdgeMatchedLogLog : Prop :=
-  ∀ (q k : ℕ), 2 ≤ q → 3 ≤ k → ∃ C : ℝ, 0 < C ∧
+  ∀ (q k : ℕ), 2 ≤ q → 2 ≤ k → ∃ C : ℝ, 0 < C ∧
     ∀ (n : ℕ) (θ : ℝ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (T₂ T : ℕ),
       2 ≤ n → 0 < θ → θ ≤ 1 / 4 → G.Connected →
-      SErrLe (iidLawW n q (reW G) T₂) 2 θ →
+      AFwdLe (iidLawW n q (reW G) T₂) 2 θ →
       C * (1 + Real.log (1 + Real.log n)) * T₂ ≤ T →
       SErrLe (iidLawW n q (reW G) T) k θ
 

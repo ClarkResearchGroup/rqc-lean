@@ -28,12 +28,8 @@ Notation: a strong `k`-design error bounds every adaptive experiment with at mos
    the form of step 2. A target `ε` needs middle parts of accuracy `θ = ε²/(8(2k + 1)²)` (`SweepSharp/HeadlineSplit`). For random edges
    the two halves have the same law (`RandomEdge/CascadeProof`).
 
-Two theorems, `randomEdgeMatchedLogLog` and `randomEdgeMatchedErrDivN` (with its explicit form `randomEdgeMatchedErrDivNConst`), use a
-recursion over the number of queries in place of steps 3 and 4. If a circuit starts and ends with a part of parallel error `η`, and
-what is left after removing either of these parts has strong `(k − 1)`-error `δ`, then its strong `k`-error is at most `η + 2δ + 4√(2δ)`
-(`iidLevelW`, `RandomEdge/Exp/SandwichW`, from the bounds in `Sandwich/`). The layout has `k − 1` strong 2-design blocks and `k − 2` middle parts in
-alternation (`sErrLe_iidLawW_of_blocks`, `RandomEdge/Exp/IntervalW`). The same recursion for fixed circuits, with the theorems that use
-it, is in `Misc/StrongKDesign/`.
+An older layout, a recursion over the number of queries with `k − 1` strong 2-design blocks and `k − 2` middle parts, is in
+`Misc/StrongKDesign/` (`Recursion`, `Sandwich/`, `RandomEdge/Exp/IntervalW`).
 
 The path gap (`Middle/PathGap`) enters only in step 2. It is positive for all `q ≥ 2`, `k ≥ 1` (`Middle/PathGapPos`) and
 equals `(q − 1)²/(q² + 1)` for `q ≥ 2`, `k ≥ 2` (`Middle/PathGapValue`), so it does not depend on `k`. The theorems with cost `k log(2k)` use this value. The theorems with explicit constants write them in terms of `pathGap q k`, with no hypothesis on it.
@@ -62,11 +58,10 @@ lower bounds on `T₂` in `RandomEdge/Matched/`. At maximum degree `D` the secon
 `RandomEdge/MatchedLog/MiddleAt`). All these constants are explicit.
 
 `randomEdgeMatchedErrDivNConst` (`RandomEdge/MatchedLog/ErrDivN`) is the case of 2-design error `θ/n`, where the lower bound on `T₂` absorbs the
-term `(E/c) log n`: `C(q, k) T₂(θ/n)` gates on any connected graph, for `k ≥ 3`. It is derived from `randomEdgeMatchedLogConst`
-(`RandomEdge/MatchedLog/Main`), the version of the matched theorem with the recursion over queries.
+term `(E/c) log n`: `C(q, k) T₂(θ/n)` gates on any connected graph.
 
-`randomEdgeMatchedLogLog` gives `C(q, k) (1 + log(1 + log n)) T₂` gates on any connected graph for `k ≥ 3`, with the same strong
-additive error on both sides and no term `(E/c) log n`. The proof runs through the cut levels `κ = 2^j c` from large to small
+`randomEdgeMatchedLogLog` gives `C(q, k) (1 + log(1 + log n)) T₂` gates on any connected graph, with the same
+additive error on both sides and no term `(E/c) log n`. For `T₂` it, too, needs only the parallel error of two copies. The proof runs through the cut levels `κ = 2^j c` from large to small
 (`Tools/ScaleChain/`), and `T₂` pays for each level through a lower bound from many disjoint cuts (`RandomEdge/LogLog/ManyCuts`). The
 constant is existential.
 

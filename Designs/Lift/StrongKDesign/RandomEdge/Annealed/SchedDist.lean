@@ -3,12 +3,12 @@ import StrongKDesign.Mono
 /-!
 # The law of `T` i.i.d. random gates as an integral
 
-The law `iidLaw n q T` (`StrongKDesign/AllToAllStatement.lean`) is a finite mixture of the fixed-schedule laws
-`lawAvg S`. The sandwich core (`Sandwich/Assembly2.lean`) takes laws of continuous families of unitaries on compact
-probability spaces. This file realizes `iidLaw n q T` as such a law: the sample space `IidSpace n q T` is a schedule
-together with its gates, with the product of the i.i.d. schedule law and the Haar gate measure, and `IidMeas.circ x` is
-the circuit. The two agree on continuous test functions, and every test function in the error notions is
-continuous (`continuous_kProb`, `continuous_parProb`), so the error notions agree (the congruence lemmas).
+The law `iidLaw n q T` (`StrongKDesign/AllToAllStatement.lean`) is a finite mixture of the fixed-schedule laws `lawAvg
+S`. The two-block lift (`sErrLe_of_measure`, `Cascade/Proof.lean`) takes laws of continuous families of unitaries on
+compact probability spaces. This file realizes `iidLaw n q T` as such a law: the sample space `IidSpace n q T` is a
+schedule together with its gates, with the product of the i.i.d. schedule law and the Haar gate measure, and
+`IidMeas.circ x` is the circuit. The two agree on continuous test functions, and every test function in the error
+notions is continuous (`continuous_kProb`, `continuous_parProb`), so the error notions agree (the congruence lemmas).
 
 Since the law of an i.i.d. block depends only on its length, concatenation adds lengths (`law_add_eq_integral`)
 and the inverse law is the law (`law_conjTranspose`); no general schedule distributions are needed.

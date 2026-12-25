@@ -15,8 +15,7 @@ is `IidMeas.circ`. The sample space, the circuit and the congruence lemmas `IidM
 
 ## Main definitions
 
-* `IidMeasW.schedMeasure n w T`, `IidMeasW.measure n q w T`;
-* `IidLevelW n q w`: one level of the sandwich recursion for blocks of random gates drawn from `w`.
+* `IidMeasW.schedMeasure n w T`, `IidMeasW.measure n q w T`.
 
 ## Main results
 
@@ -177,14 +176,5 @@ theorem law_conjTranspose (w : Edge n → ℝ) {T : ℕ} (f : Matrix (Reg n q) (
   exact Fintype.sum_equiv hrev.toPerm _ _ fun S => rfl
 
 end IidMeasW
-
-/-- One level of the recursion for blocks of random gates drawn from `w`. It is `IidLevel`
-(`Misc/StrongKDesign/RandomEdge/Annealed/Chan.lean`) for general weights and without the premise `2 ≤ n` (the weight
-hypotheses are arguments of the theorem that proves it). -/
-def IidLevelW (n q : ℕ) (w : Edge n → ℝ) : Prop :=
-  ∀ (k : ℕ), 1 ≤ k → ∀ (δ η : ℝ) (a v₁ b v₂ : ℕ), v₁ + a = b + v₂ →
-    SErrLe (iidLawW n q w a) (k - 1) δ → AFwdLe (iidLawW n q w v₁) k η →
-    SErrLe (iidLawW n q w b) (k - 1) δ → AFwdLe (iidLawW n q w v₂) k η →
-    SErrLe (iidLawW n q w (v₁ + a)) k (η + 2 * δ + 4 * Real.sqrt (2 * δ))
 
 end StrongKDesign

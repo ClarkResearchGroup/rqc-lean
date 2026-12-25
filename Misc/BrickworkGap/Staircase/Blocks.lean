@@ -284,7 +284,7 @@ theorem Psi_step {j k : ℕ} (hj : 1 ≤ j) (hjk : j ≤ k) (hk : k + 1 < D.N) :
   have hQ := D.U_succ_mul_stair_mul_P hj hjk (by omega)
   have hΨ : (1 - D.U (k + 1)) * (D.P k * D.partialStair k * D.P j) =
       D.P k * D.partialStair k * D.P j := by
-    rw [← hUc, sub_mul, one_mul, ← mul_assoc, D.U_mul_U_of_le hk1 (by omega) (by omega), hQ,
+    rw [← hUc, sub_mul, one_mul, ← mul_assoc (D.U (k + 1)) (D.U k), D.U_mul_U_of_le hk1 (by omega) (by omega), hQ,
       sub_zero]
   rw [mul_assoc (D.P (k + 1) * D.G (k + 1)), hΨ, ← hUc,
     ← mul_assoc (D.P (k + 1) * D.G (k + 1)) (D.U k), D.P_mul_G_mul_U hk1 hk, partialStair]
@@ -330,9 +330,9 @@ theorem norm_blk_le_of_ge {i j a : ℕ} (hi : 1 ≤ i) (ha : i + 1 ≤ a) :
       _ ≤ 1 * ‖D.blk i j n‖ := mul_le_mul_of_nonneg_right (D.norm_G_le_one _) (norm_nonneg _)
       _ ≤ ‖D.blk i j a‖ := by rw [one_mul]; exact ih (by omega)
 
-theorem P_mul_G_succ {i : ℕ} (hi : 1 ≤ i) (hiN : i < D.N) :
+theorem P_mul_G_succ {i : ℕ} (hi : 1 ≤ i) (hiN : i + 1 < D.N) :
     D.P i * D.G (i + 1) = (1 - D.U (i + 1)) * D.G (i + 1) * D.U i := by
-  rw [D.P_eq_Q_mul_U hi hiN.le]
+  rw [D.P_eq_Q_mul_U hi (by omega)]
   have := D.G_comm (i + 1) i hi (by omega) hiN
   simp only [mul_assoc, ← this]
 
@@ -377,8 +377,7 @@ theorem norm_blk_diag_succ_le {i : ℕ} (hi : 1 ≤ i) (hiN : i + 1 < D.N) :
       _ = D.P i * D.G (i + 1) * D.P (i + 1) := by
           rw [D.partialStair_mul_P hiN.le i (by omega)]
       _ = (1 - D.U (i + 1)) * D.G (i + 1) * (D.U i * D.P (i + 1)) := by
-          rw [D.P_mul_G_succ hi (by omega), mul_assoc _ _ (D.P (i + 1)), mul_assoc _ _ (D.P (i + 1))]
-          rw [mul_assoc]
+          rw [D.P_mul_G_succ hi (by omega), mul_assoc _ _ (D.P (i + 1))]
       _ = (1 - D.U (i + 1)) * D.G (i + 1) * D.P (i + 1) := by rw [hUP]
       _ = _ := by rw [D.P_eq_U_mul_Q (by omega) hiN.le]; simp only [mul_assoc]
   rw [hb]

@@ -1,5 +1,11 @@
 import StrongKDesign.RandomEdge.Exp.Base
 import StrongKDesign.RandomEdge.Exp.SchedW
+import Misc.StrongKDesign.RandomEdge.Exp.SchedW
+import Misc.StrongKDesign.Sandwich.Assembly2
+import Misc.StrongKDesign.Sandwich.OuterAvg
+import Misc.StrongKDesign.Sandwich.Assembly3
+import Misc.StrongKDesign.Sandwich.PositiveLink
+import Misc.StrongKDesign.Sandwich.Link
 
 /-!
 # The sandwich step for random gates drawn from `w`

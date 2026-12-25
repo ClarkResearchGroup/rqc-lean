@@ -1,5 +1,6 @@
 import StrongKDesign.Cascade.Proof
-import StrongKDesign.Recursion
+import StrongKDesign.Bridge2
+import StrongKDesign.Hyp
 import StrongKDesign.RandomEdge.CascadeStatement
 import StrongKDesign.RandomEdge.Exp.SchedW
 import StrongKDesign.RandomEdge.Matched.Submult

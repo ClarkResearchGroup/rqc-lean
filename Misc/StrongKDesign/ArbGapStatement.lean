@@ -2,6 +2,7 @@ import StrongKDesign.Rows.Statement
 import Misc.StrongKDesign.Rows.Statement
 import StrongKDesign.MiddleArbConstStatement
 import StrongKDesign.Middle.PathGap
+import Misc.StrongKDesign.LadderStatement
 
 /-!
 # Strong `k`-designs on arbitrary architectures in terms of the path gap: statements

@@ -1,7 +1,8 @@
 import RqcLean.Channel.LinkAvg
 import RqcLean.Channel.Index
-import StrongKDesign.Sandwich.PositiveLink
-import StrongKDesign.Sandwich.ParallelTest
+import Misc.StrongKDesign.Sandwich.PositiveLink
+import Misc.StrongKDesign.Sandwich.ParallelTest
+import Misc.StrongKDesign.Sandwich.Link
 
 /-!
 # Averaging the outer segment (Eisert notes, §3.3, eqs. (3.21)–(3.24))

@@ -1,5 +1,5 @@
 import StrongKDesign.Middle.SweepMiddle
-import StrongKDesign.Cells.Ladder
+import Misc.StrongKDesign.Cells.Ladder
 import StrongKDesign.Middle.CellCoherence
 import StrongKDesign.Middle.MiddleWin
 import StrongKDesign.Middle.PathGapPos
@@ -8,11 +8,11 @@ import StrongKDesign.MiddleArbRoute
 import Misc.StrongKDesign.Middle.OrdinaryRoute
 import Misc.StrongKDesign.ArbProof
 import Misc.StrongKDesign.Brickwork.Middle.OrdinaryLog
-import Misc.StrongKDesign.Cells.Ladder
 import Misc.StrongKDesign.Middle.SweepQSector
 import Misc.StrongKDesign.MiddleArbRoute
 import Misc.StrongKDesign.MiddleArbRouteStatement
 import Misc.StrongKDesign.SweepStatement
+import Misc.StrongKDesign.LadderStatement
 
 /-!
 # Strong `k`-designs from consecutive sweeps of any connected graph: superseded part

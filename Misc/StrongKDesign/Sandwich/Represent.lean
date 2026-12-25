@@ -1,5 +1,5 @@
 import RqcLean.Channel.TesterRepresent
-import StrongKDesign.Sandwich.Link
+import Misc.StrongKDesign.Sandwich.Link
 
 /-!
 # Every adaptive experiment on a word is a family of testers

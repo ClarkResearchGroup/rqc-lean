@@ -32,6 +32,7 @@ measurement. Haar measure is invariant under `U ↦ Z U X`. The error of the com
 * `parErrLe_cat_left`, `parErrLe_cat_right`, `aFwdLe_cat_left`, `aFwdLe_cat_right`: the same for the parallel
   error of the law; `parErrLe_inv_cat_left`, `parErrLe_inv_cat_right`, `aFwdLe_inv_cat_left`,
   `aFwdLe_inv_cat_right`: for the inverse law; `mErrLe_cat_left`, `mErrLe_cat_right`: for `m`.
+* `sErrLe_mono`, `mErrLe_mono`: a bound on the error implies every larger bound.
 -/
 
 open Matrix MeasureTheory
@@ -607,5 +608,14 @@ theorem mErrLe_cat_right (S : Fin s → Edge n) (A : Fin a → Edge n) {ε : ℝ
   ⟨parErrLe_cat_right S A h.1, parErrLe_inv_cat_right S A h.2⟩
 
 end Cat
+
+/-! ## A larger error bound -/
+
+theorem sErrLe_mono {μ : Avg n q} {k : ℕ} {ε ε' : ℝ} (h : SErrLe μ k ε) (hε : ε ≤ ε') : SErrLe μ k ε' :=
+  fun r hr w α κ Ω _ _ _ _ _ c => (h r hr w α κ Ω c).trans hε
+
+theorem mErrLe_mono {a : ℕ} {S : Fin a → Edge n} {ε ε' : ℝ} (h : MErrLe (q := q) S ε) (hε : ε ≤ ε') :
+    MErrLe (q := q) S ε' :=
+  ⟨fun α Ω _ _ _ t => (h.1 α Ω t).trans hε, fun α Ω _ _ _ t => (h.2 α Ω t).trans hε⟩
 
 end StrongKDesign

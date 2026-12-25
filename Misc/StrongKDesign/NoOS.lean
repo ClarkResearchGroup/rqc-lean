@@ -1,10 +1,10 @@
-import StrongKDesign.Sandwich.Assembly3
+import Misc.StrongKDesign.Sandwich.Assembly3
 import StrongKDesign.ArbProof
 import Misc.StrongKDesign.ArbProof
 import Misc.StrongKDesign.ArbStatement
 import Misc.StrongKDesign.Interval
 import Misc.StrongKDesign.LadderStatement
-import Misc.StrongKDesign.Sandwich.Assembly3
+import Misc.StrongKDesign.Recursion
 
 /-!
 # The strong `k`-design theorems without the one-sided sandwich hypothesis

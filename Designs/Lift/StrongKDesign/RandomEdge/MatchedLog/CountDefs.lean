@@ -5,8 +5,8 @@ import StrongKDesign.RandomEdge.MatchedLog.ConstStatement
 
 Definitions only. The constants of the theorems are in `StrongKDesign/RandomEdge/MatchedLog/ConstStatement.lean`.
 
-* `rcN0`: gates for the ordinary and `Q` sectors on a `c`-edge-connected graph, used in the middle theorems
-  `matchedLog_middle` and `matchedLog_middleK`.
+* `rcN0`: gates for the ordinary and `Q` sectors on a `c`-edge-connected graph, used in the middle theorem
+  `matchedLog_middleK`.
 * `rgT2Deg`: the 2-design count on a graph of bounded degree and given diameter, bounded in `mc_rgT2Deg`
   (`StrongKDesign/RandomEdge/MatchedLog/SeedLower.lean`).
 -/

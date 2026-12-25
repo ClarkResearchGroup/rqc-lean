@@ -1,7 +1,10 @@
 import StrongKDesign.Middle.ArbLevels
 import StrongKDesign.Middle.ArbOrdinary
 import StrongKDesign.Brickwork.Rows.Brick
-import StrongKDesign.LadderLemmas
+import StrongKDesign.Bridge2
+import StrongKDesign.Hyp
+import Mathlib.Basic.Real.Basic
+import StrongKDesign.MiddleConst
 
 /-!
 # The middle conclusion for a window class, from the pair-removal levels

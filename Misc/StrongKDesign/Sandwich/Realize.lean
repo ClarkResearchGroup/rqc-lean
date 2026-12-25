@@ -1,6 +1,7 @@
 import RqcLean.Channel.TesterRealize
 import StrongKDesign.LargeQAdaptive
-import StrongKDesign.Sandwich.ParallelTest
+import Misc.StrongKDesign.Sandwich.ParallelTest
+import Misc.StrongKDesign.Sandwich.Link
 
 /-!
 # Every tester on a word is an adaptive experiment (`KComb`)

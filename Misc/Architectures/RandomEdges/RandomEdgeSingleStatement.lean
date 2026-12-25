@@ -1,5 +1,6 @@
 import Misc.StrongKDesign.RandomEdge.ExpanderStatement
 import StrongKDesign.RandomEdge.SingleStatement
+import Misc.StrongKDesign.LadderStatement
 
 /-!
 # Strong `k`-designs from random edges of any connected graph, single-log middle: statements

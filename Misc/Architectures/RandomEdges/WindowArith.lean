@@ -3,6 +3,11 @@ import Architectures.RandomEdges.MatchedExpander
 import Misc.StrongKDesign.RandomEdge.Window.TwoPart
 import Misc.StrongKDesign.RandomEdge.Window.Defs
 import Misc.Architectures.RandomEdges.Depth
+import Misc.StrongKDesign.RandomEdge.Matched.Convert
+import Misc.StrongKDesign.Recursion
+import Misc.StrongKDesign.RandomEdge.MatchedLog.ConstStatement
+import Misc.StrongKDesign.RandomEdge.MatchedLog.Counts
+import Misc.Architectures.RandomEdges.MatchedExpander
 
 /-!
 # Two cliques joined by few edges: from the two-part theorem to the matched reduction

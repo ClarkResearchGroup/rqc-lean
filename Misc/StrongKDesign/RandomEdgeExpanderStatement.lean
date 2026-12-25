@@ -1,5 +1,6 @@
 import Misc.StrongKDesign.RandomEdge.ExpanderStatement
 import Misc.StrongKDesign.Graph.ExpanderSingleLogStatement
+import Misc.StrongKDesign.LadderStatement
 
 /-!
 # Strong `k`-designs from random edges of an expander under `SleLarge` (Theorem RE): statements
