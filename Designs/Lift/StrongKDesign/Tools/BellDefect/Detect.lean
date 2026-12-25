@@ -1,5 +1,5 @@
 import StrongKDesign.Tools.BellDefect.Defect
-import StrongKDesign.Tools.BellDefect.DetectTools
+import RqcLean.Entropy.Weighted.Klein
 import StrongKDesign.BlockMiddle.MixedIndep
 import StrongKDesign.Graph.Cells.CellTwirl
 import StrongKDesign.Middle.Lemma52Bridge

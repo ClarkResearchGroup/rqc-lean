@@ -67,7 +67,7 @@ theorem msqrt_smul_nonneg {X : Matrix ι ι ℂ} (hX : X.PosSemidef) {w : ℝ} (
     Rqc.msqrt (w • X) = Real.sqrt w • Rqc.msqrt X := by
   have hs : (Rqc.msqrt X).PosSemidef := Rqc.msqrt_posSemidef hX
   refine msqrt_eq_of_sq (hs.smul (Real.sqrt_nonneg _)) ?_
-  rw [Matrix.smul_mul, Matrix.mul_smul, smul_smul, Real.mul_self_sqrt hw, Rqc.msqrt_mul_self hX]
+  rw [Matrix.smul_mul, Matrix.mul_smul, smul_smul, Real.mul_self_sqrt hw, Rqc.msqrt_mul_msqrt_of_posSemidef hX]
 
 /-- `tr (√x − √(Ex))² ≤ D(x‖Ex)` for every state `x`. -/
 theorem hell_le_Drel {E : Matrix ι ι ℂ →ₗ[ℂ] Matrix ι ι ℂ} (hE : Rqc.IsCondExp E) {x : Matrix ι ι ℂ}
@@ -292,7 +292,7 @@ theorem msqrt_blockDiagonal' {M : ∀ x, Matrix (K x) (K x) ℂ} (hM : ∀ x, (M
     Rqc.msqrt (blockDiagonal' M) = blockDiagonal' fun x => Rqc.msqrt (M x) := by
   refine msqrt_eq_of_sq (posSemidef_blockDiag fun x => Rqc.msqrt_posSemidef (hM x)) ?_
   rw [← blockDiagonal'_mul]
-  exact congrArg _ (funext fun x => Rqc.msqrt_mul_self (hM x))
+  exact congrArg _ (funext fun x => Rqc.msqrt_mul_msqrt_of_posSemidef (hM x))
 
 theorem blockPinch_eq_blockDiagonal' (X : Matrix (Σ y, K y) (Σ y, K y) ℂ) :
     Rqc.blockPinch Sigma.fst X = blockDiagonal' fun x => X.submatrix (Sigma.mk x) (Sigma.mk x) := by

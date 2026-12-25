@@ -12,8 +12,7 @@ Matrices are complex over finite index types; `√X = msqrt X = cfc Real.sqrt X`
 ## Main results
 
 * (TJ) `re_trace_mul_mlog_map_le`: for a linear `Ψ` that maps positive semidefinite to positive semidefinite
-  matrices with `Ψ 1 = 1`, and `A ⪰ 0`: `re tr(Ψ A log Ψ A) ≤ re tr Ψ(A log A)`; `posDef_map_of_posDef`:
-  `Ψ A ≻ 0` for `A ≻ 0`.
+  matrices with `Ψ 1 = 1`, and `A ⪰ 0`: `re tr(Ψ A log Ψ A) ≤ re tr Ψ(A log A)`.
 * `msqrt_mul_msqrt_of_posSemidef`, `msqrt_posSemidef`: `√B √B = B` and `√B ⪰ 0` for `B ⪰ 0`.
 * (SM) `posSemidef_msqrt_sub_of_sq_le`: `A, B ⪰ 0`, `A² ⪯ B` ⟹ `A ⪯ √B`.
 * (SC) `posSemidef_msqrt_convex_sub`: `(1 − t)√A + t√B ⪯ √((1 − t)A + tB)` for `A, B ⪰ 0`, `t ∈ [0, 1]`.
@@ -105,12 +104,6 @@ theorem re_trace_mul_mlog_map_le {κ : Type*} [Fintype κ] [DecidableEq κ]
   have hJ := Real.convexOn_mul_log.map_sum_le (t := Finset.univ) (w := P k) (p := hA.1.eigenvalues)
     (fun j _ => hP k j) (hrow k) (fun j _ => Set.mem_Ici.mpr (hA.eigenvalues_nonneg j))
   simpa only [smul_eq_mul] using hJ
-
-/-- A unital positive linear map sends positive definite matrices to positive definite matrices. -/
-theorem posDef_map_of_posDef {κ : Type*} [Fintype κ] [DecidableEq κ]
-    (Ψ : Mat →ₗ[ℂ] Matrix κ κ ℂ) (hpos : ∀ X : Mat, X.PosSemidef → (Ψ X).PosSemidef)
-    (hunit : Ψ 1 = 1) {A : Mat} (hA : A.PosDef) : (Ψ A).PosDef :=
-  posDef_map_of_unital Ψ hpos hunit hA
 
 /-! ## The square root -/
 

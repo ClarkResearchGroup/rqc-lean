@@ -41,7 +41,7 @@ def hsNorm (X : Matrix ι ι ℂ) : ℝ := Real.sqrt (hsN X)
 /-- The quadratic form `re tr(Xᴴ (X − E X))` of `id − E`. -/
 def hsF (E : Matrix ι ι ℂ →ₗ[ℂ] Matrix ι ι ℂ) (X : Matrix ι ι ℂ) : ℝ := (Xᴴ * (X - E X)).trace.re
 
-theorem re_trace_conjTranspose_mul_eq_sum (A B : Matrix ι ι ℂ) :
+theorem re_trace_conjTranspose_mul_eq_sum {m : Type*} [Fintype m] (A B : Matrix m ι ℂ) :
     (Aᴴ * B).trace.re = ∑ i, ∑ j, (star (A j i) * B j i).re := by
   simp only [Matrix.trace, Matrix.diag, Matrix.mul_apply, Matrix.conjTranspose_apply, Complex.re_sum]
 

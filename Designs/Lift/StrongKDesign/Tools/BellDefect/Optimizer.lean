@@ -221,7 +221,7 @@ theorem trace_bellK_mul_fixed (hq : 1 ≤ q) {A : Finset (Fin n)} {T : LatM}
 /-! ## Item 1: `Z` and `ω` -/
 
 theorem posDef_bellZ (hq : 1 ≤ q) (A : Finset (Fin n)) {ρ : LatM} (hρ : ρ.PosDef) : (bellZ α A ρ).PosDef :=
-  posDef_map_of_posDef (bellPsi α A) (fun _ hX => posSemidef_bellPsi hq A hX) (bellPsi_one hq A) hρ
+  posDef_map_of_unital (bellPsi α A) (fun _ hX => posSemidef_bellPsi hq A hX) (bellPsi_one hq A) hρ
 
 theorem latIndepCE_bellZ (A : Finset (Fin n)) (ρ : LatM) :
     latIndepCE (r + 1) (r' + 1) α A (bellZ α A ρ) = bellZ α A ρ :=

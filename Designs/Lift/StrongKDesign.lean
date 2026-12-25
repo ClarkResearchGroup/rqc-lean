@@ -264,7 +264,6 @@ import StrongKDesign.Tools.BellDefect.DefectConvex
 import StrongKDesign.Tools.BellDefect.DefectStep
 import StrongKDesign.Tools.BellDefect.DefectStepArith
 import StrongKDesign.Tools.BellDefect.Detect
-import StrongKDesign.Tools.BellDefect.DetectTools
 import StrongKDesign.Tools.BellDefect.EdgeSet
 import StrongKDesign.Tools.BellDefect.GateReduce
 import StrongKDesign.Tools.BellDefect.HellDefect

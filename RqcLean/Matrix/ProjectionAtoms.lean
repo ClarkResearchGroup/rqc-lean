@@ -1,4 +1,7 @@
-import RqcLean.Entropy.Sector.PositiveLift
+import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+import Mathlib.Algebra.QuadraticDiscriminant
+import Mathlib.Analysis.Real.Sqrt
+import RqcLean.Matrix.Basic
 
 /-!
 # Atoms of a commuting family of projections, and gentle measurement

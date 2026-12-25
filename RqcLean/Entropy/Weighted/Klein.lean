@@ -37,6 +37,22 @@ def drelDens (x y : Mat) : Mat := x * (mlog x - mlog y) - x + y
 
 /-! ## Preliminaries -/
 
+/-- Squared triangle inequality: `√a ≤ √b + √c` ⇒ `a ≤ 2b + 2c`. -/
+theorem le_two_mul_add_of_sqrt_le {a b c : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (hc : 0 ≤ c) (h : √a ≤ √b + √c) :
+    a ≤ 2 * b + 2 * c := by
+  have h1 := Real.sq_sqrt ha
+  have h2 := Real.sq_sqrt hb
+  have h3 := Real.sq_sqrt hc
+  have h4 := mul_self_le_mul_self (Real.sqrt_nonneg a) h
+  nlinarith [sq_nonneg (√b - √c)]
+
+/-- `√a ≤ 2 √b` ⇒ `a ≤ 4 b`. -/
+theorem le_four_mul_of_sqrt_le {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (h : √a ≤ 2 * √b) : a ≤ 4 * b := by
+  have h1 := Real.sq_sqrt ha
+  have h2 := Real.sq_sqrt hb
+  have h4 := mul_self_le_mul_self (Real.sqrt_nonneg a) h
+  nlinarith
+
 /-- Commuting positive definite matrices have a positive definite product. -/
 theorem posDef_mul_of_commute {A B : Mat} (hA : A.PosDef) (hB : B.PosDef) (h : Commute A B) : (A * B).PosDef :=
   (posSemidef_mul_of_commute hA.posSemidef hB.posSemidef h).posDef_iff_isUnit.mpr (hA.isUnit.mul hB.isUnit)
@@ -244,6 +260,33 @@ theorem IsCondExp.qjs_proj_mul {E : Mat →ₗ[ℂ] Mat} (hE : IsCondExp E) {P x
   have hEm : E ((1 / 2 : ℂ) • (x + y)) = (1 / 2 : ℂ) • (x + y) := by rw [map_smul, map_add, hEx, hEy]
   rw [qjs_eq_half_drelU, qjs_eq_half_drelU, half_smul_mul_add, half_smul_mul_add,
     hE.drelU_proj_mul hPh hPP hPc hEP hx hm hEx hEm, hE.drelU_proj_mul hPh hPP hPc hEP hy hm hEy hEm]
+
+/-! ## Blocks cut out by a projection against the integrand -/
+
+/-- `2 JS(P x, P y) ≤ re tr(P f(x, y))` for a projection `P` commuting with the positive definite `x, y`. -/
+theorem two_mul_qjs_proj_mul_le {P x y : Mat} (hPh : Pᴴ = P) (hPP : P * P = P) (hx : x.PosDef) (hy : y.PosDef)
+    (hPx : Commute P x) (hPy : Commute P y) :
+    2 * qjs (P * x) (P * y) ≤ (P * drelDens x y).trace.re := by
+  have hy' := posDefOn_proj_mul hPh hPP hy hPy
+  have h := two_mul_qjs_le_drelU_add hPh hPP (posDefOn_proj_mul hPh hPP hx hPx) hy' hy'
+  have h0 : drelU (P * y) (P * y) = 0 := by unfold drelU; rw [Drel_self]; ring
+  rwa [h0, add_zero, drelU_proj_mul_eq hPh hPP hx.isHermitian hy.isHermitian hPx hPy] at h
+
+/-- The inverse of an invertible matrix commutes with everything the matrix commutes with. -/
+theorem commute_nonsing_inv_left {A X : Mat} (hA : IsUnit A.det) (h : Commute A X) : Commute A⁻¹ X := by
+  show A⁻¹ * X = X * A⁻¹
+  calc A⁻¹ * X = A⁻¹ * (X * A) * A⁻¹ := by
+        rw [Matrix.mul_assoc, Matrix.mul_assoc, Matrix.mul_nonsing_inv A hA, Matrix.mul_one]
+    _ = A⁻¹ * (A * X) * A⁻¹ := by rw [h.eq]
+    _ = X * A⁻¹ := by rw [← Matrix.mul_assoc, Matrix.nonsing_inv_mul A hA, Matrix.one_mul]
+
+/-- `A Y = X` with commuting `A, X ≻ 0` gives `Y = A⁻¹ X ≻ 0`. -/
+theorem posDef_of_mul_eq {A X Y : Mat} (hA : A.PosDef) (hX : X.PosDef) (hAX : Commute A X) (h : A * Y = X) :
+    Y.PosDef := by
+  have hu : IsUnit A.det := (Matrix.isUnit_iff_isUnit_det A).1 hA.isUnit
+  have hY : Y = A⁻¹ * X := by rw [← h, ← Matrix.mul_assoc, Matrix.nonsing_inv_mul A hu, Matrix.one_mul]
+  rw [hY]
+  exact posDef_mul_of_commute hA.inv hX (commute_nonsing_inv_left hu hAX)
 
 end Rqc
 

@@ -1,4 +1,5 @@
 import RqcLean.Entropy.Weighted.Hellinger
+import RqcLean.Matrix.OperatorJensen
 import RqcLean.Entropy.Frenkel
 import RqcLean.Entropy.JensenShannon.Corner
 import RqcLean.Entropy.JensenShannon.Bounds
@@ -95,16 +96,6 @@ local notation "Mat" => Matrix ι ι ℂ
 /-- `N(s) = tr₋((1 − s) X + s Y)`, the integrand of Frenkel's formula without the weight. -/
 def pencilNegTrace (X Y : Mat) (s : ℝ) : ℝ := negTrace ((1 - s) • X + s • Y)
 
-/-- `√X √X = X` for `X ⪰ 0`. -/
-theorem msqrt_mul_self {X : Mat} (hX : X.PosSemidef) : msqrt X * msqrt X = X := by
-  unfold msqrt
-  rw [← cfc_mul Real.sqrt Real.sqrt X]
-  conv_rhs => rw [← cfc_id' ℝ X (hX.isHermitian : IsSelfAdjoint X)]
-  refine cfc_congr fun x hx => ?_
-  rw [hX.isHermitian.spectrum_real_eq_range_eigenvalues] at hx
-  obtain ⟨i, rfl⟩ := hx
-  exact Real.mul_self_sqrt (hX.eigenvalues_nonneg i)
-
 /-- **Hellinger bound on the pencil.** For `X, Y ⪰ 0` and `s ≥ 1`:
 `tr₋((1 − s) X + s Y) ≤ (s − 1) s · re tr (√X − √Y)²`. -/
 theorem negTrace_pencil_le_whell {X Y : Mat} (hX : X.PosSemidef) (hY : Y.PosSemidef) {s : ℝ} (hs : 1 ≤ s) :
@@ -113,8 +104,8 @@ theorem negTrace_pencil_le_whell {X Y : Mat} (hX : X.PosSemidef) (hY : Y.PosSemi
   set B := msqrt Y with hBdef
   have hA : Aᴴ = A := msqrt_conjTranspose X
   have hB : Bᴴ = B := msqrt_conjTranspose Y
-  have hAA : A * A = X := msqrt_mul_self hX
-  have hBB : B * B = Y := msqrt_mul_self hY
+  have hAA : A * A = X := msqrt_mul_msqrt_of_posSemidef hX
+  have hBB : B * B = Y := msqrt_mul_msqrt_of_posSemidef hY
   set D := A - B with hDdef
   set R := B - (s - 1) • D with hRdef
   have hD : Dᴴ = D := by rw [hDdef, conjTranspose_sub, hA, hB]

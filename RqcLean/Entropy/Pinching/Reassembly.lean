@@ -31,21 +31,16 @@ section HS
 variable {m : Type*} [Fintype m] [DecidableEq m]
 
 omit [DecidableEq ι] [DecidableEq m] in
-theorem re_trace_conjTranspose_mul_eq (A B : Matrix m ι ℂ) :
-    (Aᴴ * B).trace.re = ∑ i, ∑ j, (star (A j i) * B j i).re := by
-  simp only [Matrix.trace, diag_apply, mul_apply, conjTranspose_apply, Complex.re_sum]
-
-omit [DecidableEq ι] [DecidableEq m] in
 /-- Cauchy–Schwarz for the Hilbert–Schmidt pairing. -/
 theorem abs_re_trace_conjTranspose_mul_le (A B : Matrix m ι ℂ) :
     |(Aᴴ * B).trace.re| ≤ Real.sqrt (Aᴴ * A).trace.re * Real.sqrt (Bᴴ * B).trace.re := by
   have hsq : ∀ A : Matrix m ι ℂ, (Aᴴ * A).trace.re = ∑ x : ι × m, ‖A x.2 x.1‖ ^ 2 := fun A => by
-    rw [re_trace_conjTranspose_mul_eq, Fintype.sum_prod_type]
+    rw [StrongKDesign.re_trace_conjTranspose_mul_eq_sum, Fintype.sum_prod_type]
     refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
     rw [Complex.sq_norm, Complex.normSq_apply]
     simp [Complex.mul_re]
   have h1 : |(Aᴴ * B).trace.re| ≤ ∑ x : ι × m, ‖A x.2 x.1‖ * ‖B x.2 x.1‖ := by
-    rw [re_trace_conjTranspose_mul_eq, Fintype.sum_prod_type]
+    rw [StrongKDesign.re_trace_conjTranspose_mul_eq_sum, Fintype.sum_prod_type]
     refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun i _ => ?_)
     refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun j _ => ?_)
     refine (Complex.abs_re_le_norm _).trans_eq ?_
@@ -59,7 +54,7 @@ theorem sum_abs_povm_le {Ω : Type*} [Fintype Ω] (M : Ω → Matrix ι ι ℂ) 
     ∑ o, |(M o * (Xᴴ * Y)).trace.re| ≤
       Real.sqrt (Xᴴ * X).trace.re * Real.sqrt (Yᴴ * Y).trace.re := by
   have hR : ∀ o, (Rqc.msqrt (M o))ᴴ * Rqc.msqrt (M o) = M o := fun o => by
-    rw [Rqc.msqrt_conjTranspose, Rqc.msqrt_mul_self (hM o)]
+    rw [Rqc.msqrt_conjTranspose, Rqc.msqrt_mul_msqrt_of_posSemidef (hM o)]
   have htr : ∀ (o : Ω) (U V : Matrix ι ι ℂ),
       (M o * (Uᴴ * V)).trace = ((U * Rqc.msqrt (M o))ᴴ * (V * Rqc.msqrt (M o))).trace := fun o U V => by
     conv_lhs => rw [← hR o]
@@ -128,7 +123,7 @@ theorem posSemidef_dualOf {Λ : Matrix ι ι ℂ →ₗ[ℂ] Matrix ι ι ℂ} (
     have hY := hpos _ (posSemidef_vecMulVec_self_star v)
     have hR : (Rqc.msqrt M)ᴴ = Rqc.msqrt M := Rqc.msqrt_conjTranspose M
     have h := (hY.conjTranspose_mul_mul_same (Rqc.msqrt M)).trace_nonneg
-    rwa [hR, Matrix.trace_mul_cycle, Rqc.msqrt_mul_self hM] at h
+    rwa [hR, Matrix.trace_mul_cycle, Rqc.msqrt_mul_msqrt_of_posSemidef hM] at h
   refine PosSemidef.of_dotProduct_mulVec_nonneg ?_ fun v => by rw [key]; exact hnn v
   have hstar : ∀ X : Matrix ι ι ℂ, X.PosSemidef → star (M * Λ X).trace = (M * Λ X).trace := fun X hX => by
     rw [← trace_conjTranspose, conjTranspose_mul, (hpos X hX).isHermitian.eq, hM.isHermitian.eq,
@@ -273,7 +268,7 @@ end Blocks
 theorem posSemidef_smul_sub_sq {C : Matrix ι ι ℂ} (hC : C.PosSemidef) {h : ℕ}
     (hle : ((h : ℂ) • (1 : Matrix ι ι ℂ) - C).PosSemidef) : ((h : ℂ) • C - C * C).PosSemidef := by
   have hR : (Rqc.msqrt C)ᴴ = Rqc.msqrt C := Rqc.msqrt_conjTranspose C
-  have hRR : Rqc.msqrt C * Rqc.msqrt C = C := Rqc.msqrt_mul_self hC
+  have hRR : Rqc.msqrt C * Rqc.msqrt C = C := Rqc.msqrt_mul_msqrt_of_posSemidef hC
   have := hle.conjTranspose_mul_mul_same (Rqc.msqrt C)
   rw [hR, Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_one, hRR] at this
   have e : Rqc.msqrt C * C * Rqc.msqrt C = C * C := by
@@ -358,7 +353,7 @@ theorem tv_reassemble {κ Ω : Type*} [Fintype κ] [DecidableEq κ] [Fintype Ω]
   have hgh : gᴴ = g := (cfc_predicate _ A : IsSelfAdjoint g).star_eq
   have hQh : Qᴴ = Q := (cfc_predicate _ A : IsSelfAdjoint Q).star_eq
   have hSh : Sᴴ = S := Rqc.msqrt_conjTranspose A
-  have hSS : S * S = A := Rqc.msqrt_mul_self hA
+  have hSS : S * S = A := Rqc.msqrt_mul_msqrt_of_posSemidef hA
   have hgAg : g * A * g = Q := by
     rw [← hSS, ← Matrix.mul_assoc, hgS, Matrix.mul_assoc, hSg, hQQ]
   have hPg : ∀ k, Commute (blockP b k) g := fun k =>
@@ -374,7 +369,7 @@ theorem tv_reassemble {κ Ω : Type*} [Fintype κ] [DecidableEq κ] [Fintype Ω]
     have hpin : blockPinch b ((1 - Q) * ρ * (1 - Q)) = 0 := by
       rw [blockPinch_mul_mul b hP1Q hP1Q, ← hAdef, Matrix.sub_mul, Matrix.one_mul, hQA, sub_self, Matrix.zero_mul]
     have hR : (Rqc.msqrt ρ)ᴴ = Rqc.msqrt ρ := Rqc.msqrt_conjTranspose ρ
-    have hRR : Rqc.msqrt ρ * Rqc.msqrt ρ = ρ := Rqc.msqrt_mul_self hρ
+    have hRR : Rqc.msqrt ρ * Rqc.msqrt ρ = ρ := Rqc.msqrt_mul_msqrt_of_posSemidef hρ
     have h0 : ((Rqc.msqrt ρ * (1 - Q))ᴴ * (Rqc.msqrt ρ * (1 - Q))).trace = 0 := by
       have e : (Rqc.msqrt ρ * (1 - Q))ᴴ * (Rqc.msqrt ρ * (1 - Q)) = (1 - Q) * ρ * (1 - Q) := by
         rw [conjTranspose_mul, hR, h1Q]
@@ -464,7 +459,7 @@ theorem tv_reassemble {κ Ω : Type*} [Fintype κ] [DecidableEq κ] [Fintype Ω]
   -- the fixed square root `T`
   set T : Matrix ι ι ℂ := Rqc.msqrt τ with hT
   have hTh : Tᴴ = T := Rqc.msqrt_conjTranspose τ
-  have hTT : T * T = τ := Rqc.msqrt_mul_self hτ
+  have hTT : T * T = τ := Rqc.msqrt_mul_msqrt_of_posSemidef hτ
   have hET : E T = T := hE.cfc_mem_fixed (hE.idem A) _
   have hPτ : ∀ k, Commute (blockP b k) τ := fun k => by
     show blockP b k * τ = τ * blockP b k
@@ -481,7 +476,7 @@ theorem tv_reassemble {κ Ω : Type*} [Fintype κ] [DecidableEq κ] [Fintype Ω]
   -- `X = √C √A`, `Y = √C T`
   set K : Matrix ι ι ℂ := Rqc.msqrt C with hK
   have hKh : Kᴴ = K := Rqc.msqrt_conjTranspose C
-  have hKK : K * K = C := Rqc.msqrt_mul_self hCpsd
+  have hKK : K * K = C := Rqc.msqrt_mul_msqrt_of_posSemidef hCpsd
   have hsq : ∀ U : Matrix ι ι ℂ, Uᴴ = U → (K * U)ᴴ * (K * U) = U * C * U := fun U hU => by
     rw [conjTranspose_mul, hU, hKh, ← hKK]; simp only [Matrix.mul_assoc]
   set X := K * S with hX
