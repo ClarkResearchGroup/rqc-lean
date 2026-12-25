@@ -1,13 +1,15 @@
-import StrongKDesign.OrderLower.Statement
-import StrongKDesign.OrderLower.Haar
+import LowerBounds.Order.Statement
+import LowerBounds.Order.Haar
 import StrongKDesign.Mono
+import StrongKDesign.RandomSchedule.Law
+import StrongKDesign.RandomEdge.Exp.Graph
 import StrongKDesign.Sanity
 import StrongDesign.MixedUnitary
 
 /-!
-# Depth lower bound in the order `k`: proofs
+# Lower bounds in the order `k`, for fixed and random schedules: proofs
 
-Statements in `StrongKDesign/OrderLower/Statement.lean`.
+Statements in `LowerBounds/Order/Statement.lean`.
 
 ## Proof
 
@@ -16,14 +18,16 @@ entangled state, so the output for the unitary `U` is the pure state of `phi U =
 
 * `parRep_embedGate`: `(embedGate e u)^{⊗k}` is a combination, with coefficients the degree-`k` monomials in the
   entries of `u`, of `orderRank q k` fixed matrices `gateCoef k e s`. Hence the vectors `phi (circuit S g)` lie in
-  the span of the images of the `orderRank q k ^ L` products in `words` (`parRep_list_mem`).
+  `outSpan k S`, the span of the images of the at most `orderRank q k ^ L` products in `words` (`parRep_list_mem`).
+* For a random schedule with values in the finite set `𝒮` they lie in `setSpan k 𝒮`, the span over all `S ∈ 𝒮`.
 * The test accepts on the projector onto that span. The circuit is accepted with probability `1`; Haar with
   probability at most `√(rank) · √(∫∫ |⟨phi V, phi U⟩|²)`, and `⟨phi V, phi U⟩ = (tr (V† U))^k / N`, so
   `integral_norm_trace_pow_le` bounds the double integral by `k! / N²`.
 
 ## Main results
 
-* `orderRankBound`, `orderGateLower`, `orderDepthLower`.
+* `orderRankBound`, `orderGateLower`: any random schedule.
+* `orderDepthLower`, `orderIidLower`, `orderGraphLower`, `orderMatchingLower`.
 -/
 
 open Matrix MeasureTheory
@@ -464,20 +468,34 @@ theorem integral_accept_le (hq : 1 ≤ q) (W : Submodule ℂ (EuclideanSpace ℂ
     _ ≤ _ := h2
     _ ≤ _ := mul_le_mul_of_nonneg_left h4 (Nat.cast_nonneg _)
 
-/-! ## The three statements -/
+/-! ## The span over a set of schedules -/
 
 /-- The span of the output vectors of the products along the schedule `S`. -/
 def outSpan (k : ℕ) {L : ℕ} (S : Fin L → Edge n) :
     Submodule ℂ (EuclideanSpace ℂ (PReg n q k 0 × PReg n q k 0)) :=
   Submodule.span ℂ (vecL n q k '' (words (q := q) k (List.ofFn S) : Set (Matrix (PReg n q k 0) (PReg n q k 0) ℂ)))
 
-theorem finrank_outSpan_le {L : ℕ} (S : Fin L → Edge n) :
-    Module.finrank ℂ (outSpan (q := q) k S) ≤ orderRank q k ^ L := by
+/-- The span of the output vectors of the products along all schedules in `𝒮`. -/
+def setSpan (k : ℕ) (𝒮 : Finset (List (Edge n))) :
+    Submodule ℂ (EuclideanSpace ℂ (PReg n q k 0 × PReg n q k 0)) :=
+  Submodule.span ℂ (⋃ S ∈ 𝒮, vecL n q k '' (words (q := q) k S : Set (Matrix (PReg n q k 0) (PReg n q k 0) ℂ)))
+
+theorem orderRank_pos (hq : 1 ≤ q) (k : ℕ) : 0 < orderRank q k := by
+  rw [orderRank, show q ^ 4 = q * q * (q * q) by ring,
+    show q * q * (q * q) = Fintype.card (GIdx q) by simp, ← Sym.card_sym_eq_multichoose]
+  exact Fintype.card_pos_iff.mpr ⟨Sym.replicate k ((⟨0, hq⟩, ⟨0, hq⟩), (⟨0, hq⟩, ⟨0, hq⟩))⟩
+
+theorem finrank_setSpan_le (hq : 1 ≤ q) {L : ℕ} (𝒮 : Finset (List (Edge n))) (hL : ∀ S ∈ 𝒮, S.length ≤ L) :
+    Module.finrank ℂ (setSpan (q := q) k 𝒮) ≤ 𝒮.card * orderRank q k ^ L := by
   classical
-  rw [outSpan, ← Finset.coe_image]
-  refine (finrank_span_finset_le_card _).trans (Finset.card_image_le.trans ?_)
-  refine (card_words _).trans (le_of_eq ?_)
-  rw [List.length_ofFn]
+  have h : (⋃ S ∈ 𝒮, vecL n q k '' (words (q := q) k S : Set (Matrix (PReg n q k 0) (PReg n q k 0) ℂ)))
+      = ((𝒮.biUnion fun S => (words (q := q) k S).image (vecL n q k) :
+          Finset (EuclideanSpace ℂ (PReg n q k 0 × PReg n q k 0))) :
+        Set (EuclideanSpace ℂ (PReg n q k 0 × PReg n q k 0))) := by
+    simp only [Finset.coe_biUnion, Finset.coe_image, Finset.mem_coe]
+  rw [setSpan, h]
+  refine (finrank_span_finset_le_card _).trans (Finset.card_biUnion_le_card_mul _ _ _ fun S hS => ?_)
+  exact Finset.card_image_le.trans ((card_words S).trans (Nat.pow_le_pow_right (orderRank_pos hq k) (hL S hS)))
 
 theorem phi_circuit_mem {L : ℕ} (S : Fin L → Edge n) (g : Fin L → UG (Fin q × Fin q)) :
     phi k (circuit S g) ∈ outSpan (q := q) k S := by
@@ -488,6 +506,14 @@ theorem phi_circuit_mem {L : ℕ} (S : Fin L → Edge n) (g : Fin L → UG (Fin 
       ∈ Submodule.span ℂ (words (q := q) k (List.ofFn S) : Set (Matrix (PReg n q k 0) (PReg n q k 0) ℂ)) := h
   rw [outSpan, Submodule.span_image]
   exact Submodule.mem_map_of_mem h'
+
+theorem phi_circuit_mem_setSpan {𝒮 : Finset (List (Edge n))} {S : List (Edge n)} (hS : S ∈ 𝒮)
+    (g : Fin S.length → UG (Fin q × Fin q)) : phi k (circuit S.get g) ∈ setSpan (q := q) k 𝒮 := by
+  have h := phi_circuit_mem (k := k) S.get g
+  rw [outSpan, List.ofFn_get] at h
+  exact Submodule.span_mono (Set.subset_biUnion_of_mem
+    (u := fun S : List (Edge n) => vecL n q k '' (words (q := q) k S : Set (Matrix (PReg n q k 0) (PReg n q k 0) ℂ)))
+    hS) h
 
 /-- The test: maximally entangled input, projector onto `W`. -/
 def rankTest (hq : 1 ≤ q) (W : Submodule ℂ (EuclideanSpace ℂ (PReg n q k 0 × PReg n q k 0))) :
@@ -546,18 +572,23 @@ instance instIsProbabilityGateMeasure (L : ℕ) : IsProbabilityMeasure (gateMeas
   unfold gateMeasure
   infer_instance
 
-/-- A weak design accepts, under Haar, a test on `outSpan` with probability at least `1 − ε`. -/
-theorem one_sub_le_integral_accept {L : ℕ} (hq : 1 ≤ q) (S : Fin L → Edge n) (ε : ℝ)
-    (hw : WeakErrLe (lawAvg (q := q) S) k ε) :
-    1 - ε ≤ ∫ U, accept (outSpan (q := q) k S) (phi k (U : Matrix (Reg n q) (Reg n q) ℂ)) ∂haar (Reg n q) := by
-  set W := outSpan (q := q) k S with hW
-  have hc1 : ∀ g : Fin L → UG (Fin q × Fin q), accept W (phi k (circuit S g)) = 1 := fun g => by
-    rw [accept_of_mem W (hW ▸ phi_circuit_mem S g), norm_phi hq (circuit_mem_unitary S g)]
+/-- If a random circuit is a weak design and its output vectors lie in `W`, then Haar passes the test on `W` with
+probability at least `1 − ε`. -/
+theorem one_sub_le_integral_accept (hq : 1 ≤ q) (X : RandomSchedule n)
+    (W : Submodule ℂ (EuclideanSpace ℂ (PReg n q k 0 × PReg n q k 0)))
+    (hW : ∀ ω, X.prob ω ≠ 0 → ∀ g : Fin (X.sched ω).length → UG (Fin q × Fin q),
+      phi k (circuit (X.sched ω).get g) ∈ W) (ε : ℝ) (hw : WeakErrLe (randLaw q X) k ε) :
+    1 - ε ≤ ∫ U, accept W (phi k (U : Matrix (Reg n q) (Reg n q) ℂ)) ∂haar (Reg n q) := by
+  have hc1 : ∀ ω, X.prob ω ≠ 0 → ∀ g : Fin (X.sched ω).length → UG (Fin q × Fin q),
+      accept W (phi k (circuit (X.sched ω).get g)) = 1 := fun ω hω g => by
+    rw [accept_of_mem W (hW ω hω g), norm_phi hq (circuit_mem_unitary _ g)]
   have herr := hw k le_rfl (PReg n q k 0) Bool (rankTest hq W)
-  have hlt : lawAvg (q := q) S (fun U => parProb (rankTest hq W) U true) = 1 := by
-    simp only [lawAvg, parProb_rankTest_true, hc1, integral_const, probReal_univ, one_smul]
-  have hlf : lawAvg (q := q) S (fun U => parProb (rankTest hq W) U false) = 0 := by
-    simp only [lawAvg, parProb_rankTest_false hq W (circuit_mem_unitary S _), hc1, sub_self, integral_zero]
+  have hlt : randLaw q X (fun U => parProb (rankTest hq W) U true) = 1 :=
+    RandomSchedule.mean_eq_const X fun ω hω => by
+      simp only [lawAvg, parProb_rankTest_true, hc1 ω hω, integral_const, probReal_univ, one_smul]
+  have hlf : randLaw q X (fun U => parProb (rankTest hq W) U false) = 0 :=
+    RandomSchedule.mean_eq_const X fun ω hω => by
+      simp only [lawAvg, parProb_rankTest_false hq W (circuit_mem_unitary _ _), hc1 ω hω, sub_self, integral_zero]
   have hht : haarLaw (fun U => parProb (rankTest hq W) U true)
       = ∫ U, accept W (phi k (U : Matrix (Reg n q) (Reg n q) ℂ)) ∂haar (Reg n q) := by
     simp only [haarLaw, parProb_rankTest_true]
@@ -570,12 +601,15 @@ theorem one_sub_le_integral_accept {L : ℕ} (hq : 1 ≤ q) (S : Fin L → Edge 
   rw [parErr, tv, Fintype.sum_bool, hlt, hlf, hht, hhf, zero_sub, abs_neg] at herr
   linarith [le_abs_self (1 - ∫ U, accept W (phi k (U : Matrix (Reg n q) (Reg n q) ℂ)) ∂haar (Reg n q))]
 
+/-! ## The statements for a general random schedule -/
+
 /-- **Rank bound.** -/
 theorem orderRankBound : OrderRankBound := by
-  intro n q L k S ε hq hε hw
-  have h1 := one_sub_le_integral_accept (k := k) hq S ε hw
+  intro n q L k X 𝒮 ε hq hε h𝒮 hL hw
+  have h1 := one_sub_le_integral_accept (k := k) hq X (setSpan (q := q) k 𝒮)
+    (fun ω hω g => phi_circuit_mem_setSpan (h𝒮 ω hω) g) ε hw
   have hsq := pow_le_pow_left₀ (by linarith : (0 : ℝ) ≤ 1 - ε) h1 2
-  have h5 := hsq.trans (integral_accept_le hq (outSpan (q := q) k S))
+  have h5 := hsq.trans (integral_accept_le hq (setSpan (q := q) k 𝒮))
   have hN : (Fintype.card (PReg n q k 0) : ℝ) = (q : ℝ) ^ (n * k) := by
     rw [card_PReg, pow_mul]
     push_cast
@@ -588,7 +622,7 @@ theorem orderRankBound : OrderRankBound := by
   rw [hN] at h5
   rw [hpow, ← le_div_iff₀ (by positivity), mul_div_assoc]
   refine h5.trans (mul_le_mul_of_nonneg_right ?_ (by positivity))
-  exact_mod_cast finrank_outSpan_le (q := q) (k := k) S
+  exact_mod_cast finrank_setSpan_le (k := k) hq 𝒮 hL
 
 /-- A multiset of size `k` on `m + 1` letters is given by `m` multiplicities, each at most `k`. -/
 theorem multichoose_le_pow (m k : ℕ) : (m + 1).multichoose k ≤ (k + 1) ^ m := by
@@ -615,19 +649,17 @@ theorem multichoose_le_pow (m k : ℕ) : (m + 1).multichoose k ≤ (k + 1) ^ m :
 
 /-- **Number of gates needed.** -/
 theorem orderGateLower : OrderGateLower := by
-  intro n q L k S ε hq hk hε hw
-  have h := orderRankBound n q L k S ε hq hε hw
+  intro n q L k X 𝒮 ε hq hk hε h𝒮 hL hw
+  have h := orderRankBound n q L k X 𝒮 ε hq hε h𝒮 hL hw
+  have hN : (0 : ℝ) < 𝒮.card := by
+    obtain ⟨ω, hω⟩ := RandomSchedule.exists_prob_ne_zero X
+    exact_mod_cast Finset.card_pos.mpr ⟨_, h𝒮 ω hω⟩
   have hq0 : (0 : ℝ) < (q : ℝ) := by exact_mod_cast hq
   have h1ε : (0 : ℝ) < 1 - ε := by linarith
   have hq4 : 1 ≤ q ^ 4 := Nat.one_le_pow _ _ hq
   have hr : orderRank q k ≤ (k + 1) ^ (q ^ 4 - 1) := by
     have := multichoose_le_pow (q ^ 4 - 1) k
     rwa [Nat.sub_add_cancel hq4] at this
-  have hrpos : 0 < orderRank q k := by
-    have hpos : 1 ≤ q * q * (q * q) := Nat.one_le_iff_ne_zero.mpr (by positivity)
-    rw [orderRank, show q ^ 4 = q * q * (q * q) by ring,
-      show q * q * (q * q) = Fintype.card (GIdx q) by simp, ← Sym.card_sym_eq_multichoose]
-    exact Fintype.card_pos_iff.mpr ⟨Sym.replicate k ((⟨0, hq⟩, ⟨0, hq⟩), (⟨0, hq⟩, ⟨0, hq⟩))⟩
   have hfac : (k.factorial : ℝ) ≤ (q : ℝ) ^ (n * k) := by
     have : k.factorial ≤ q ^ (n * k) := by
       rw [pow_mul]
@@ -635,15 +667,19 @@ theorem orderGateLower : OrderGateLower := by
     exact_mod_cast this
   have hR : (orderRank q k : ℝ) ≤ ((k : ℝ) + 1) ^ (q ^ 4 - 1) := by exact_mod_cast hr
   have h2 : (1 - ε) ^ 2 * (q : ℝ) ^ (2 * n * k)
-      ≤ (((k : ℝ) + 1) ^ (q ^ 4 - 1)) ^ L * (q : ℝ) ^ (n * k) :=
-    h.trans (mul_le_mul (pow_le_pow_left₀ (Nat.cast_nonneg _) hR L) hfac (Nat.cast_nonneg _) (by positivity))
+      ≤ 𝒮.card * (((k : ℝ) + 1) ^ (q ^ 4 - 1)) ^ L * (q : ℝ) ^ (n * k) :=
+    h.trans (mul_le_mul (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (Nat.cast_nonneg _) hR L) hN.le) hfac
+      (Nat.cast_nonneg _) (by positivity))
   have h3 := Real.log_le_log (mul_pos (pow_pos h1ε 2) (pow_pos hq0 _)) h2
   rw [Real.log_mul (pow_ne_zero _ h1ε.ne') (pow_ne_zero _ hq0.ne'),
-    Real.log_mul (pow_ne_zero _ (pow_ne_zero _ (by positivity))) (pow_ne_zero _ hq0.ne')] at h3
+    Real.log_mul (mul_ne_zero hN.ne' (pow_ne_zero _ (pow_ne_zero _ (by positivity)))) (pow_ne_zero _ hq0.ne'),
+    Real.log_mul hN.ne' (pow_ne_zero _ (pow_ne_zero _ (by positivity)))] at h3
   simp only [Real.log_pow] at h3
   rw [Nat.cast_sub hq4] at h3
   push_cast at h3
   linarith
+
+/-! ## Fixed layered schedules -/
 
 /-- Pairwise disjoint gates are at most `n / 2` in number. -/
 theorem two_mul_length_le {M : List (Edge n)} (hM : M.Pairwise GateDisjoint) : 2 * M.length ≤ n := by
@@ -682,7 +718,10 @@ theorem two_mul_card_le_of_isLayered {L t : ℕ} {S : Fin L → Edge n} (hS : Is
 /-- **Depth needed**, `Ω(k / log(2k))`. -/
 theorem orderDepthLower : OrderDepthLower := by
   intro n q L t k S ε hq hn hk1 hk hS hε hsmall hw
-  have h := orderGateLower n q L k S ε (by omega) hk hε hw
+  have h := orderGateLower n q L k (RandomSchedule.fixed (List.ofFn S)) {List.ofFn S} ε (by omega) hk hε
+    (fun _ _ => Finset.mem_singleton_self _) (fun T hT => by rw [Finset.mem_singleton.mp hT, List.length_ofFn])
+    (by rw [randLaw_fixed]; exact hw)
+  rw [Finset.card_singleton, Nat.cast_one, Real.log_one, add_zero] at h
   have hq2 : (2 : ℝ) ≤ (q : ℝ) := by exact_mod_cast hq
   have h1ε : (0 : ℝ) < 1 - ε := by linarith
   have hlogq : 0 ≤ Real.log q := Real.log_nonneg (by linarith)
@@ -708,5 +747,79 @@ theorem orderDepthLower : OrderDepthLower := by
     linear_combination 2 * h + 2 * h2 + hs
   rw [div_le_iff₀ (mul_pos hq4 hlog2k)]
   exact le_of_mul_le_mul_left h3 hn'
+
+/-! ## I.i.d. edges and random matchings -/
+
+/-- **I.i.d. random gates.** -/
+theorem orderIidLower : OrderIidLower := by
+  classical
+  intro n q T k w F ε hq hk hε h0 h1 hF hw
+  set 𝒮 : Finset (List (Edge n)) := (Fintype.piFinset fun _ : Fin T => F).image List.ofFn with h𝒮
+  have hmem : ∀ ω, (iidSchedule w h0 h1 T).prob ω ≠ 0 → (iidSchedule w h0 h1 T).sched ω ∈ 𝒮 := fun ω hω =>
+    Finset.mem_image_of_mem _ (Fintype.mem_piFinset.mpr fun t => hF _ (Finset.prod_ne_zero_iff.mp hω t (Finset.mem_univ t)))
+  have hlen : ∀ S ∈ 𝒮, S.length ≤ T := fun S hS => by
+    obtain ⟨S', -, rfl⟩ := Finset.mem_image.mp hS
+    rw [List.length_ofFn]
+  have h := orderGateLower n q T k (iidSchedule w h0 h1 T) 𝒮 ε hq hk hε hmem hlen
+    (by rw [randLaw_iidSchedule]; exact hw)
+  have hN : (0 : ℝ) < 𝒮.card := by
+    obtain ⟨ω, hω⟩ := RandomSchedule.exists_prob_ne_zero (iidSchedule w h0 h1 T)
+    exact_mod_cast Finset.card_pos.mpr ⟨_, hmem ω hω⟩
+  have hcard : (𝒮.card : ℝ) ≤ (F.card : ℝ) ^ T := by
+    have h2 : 𝒮.card ≤ F.card ^ T := Finset.card_image_le.trans (by simp)
+    exact_mod_cast h2
+  have hlog := Real.log_le_log hN hcard
+  rw [Real.log_pow] at hlog
+  linarith
+
+/-- **Uniformly random edges of a graph.** -/
+theorem orderGraphLower : OrderGraphLower := by
+  classical
+  intro n q T k G _ ε hq hk hε hE hw
+  have h := orderIidLower n q T k (reW G) (Finset.univ.filter fun e : Edge n => G.Adj e.1.1 e.1.2) ε hq hk hε
+    (reW_nonneg G) (sum_reW hE) (fun e he => by
+      refine Finset.mem_filter.mpr ⟨Finset.mem_univ _, ?_⟩
+      by_contra hadj
+      exact he (if_neg hadj)) hw
+  rw [reCard_filter_adj, Nat.cast_mul, Nat.cast_ofNat] at h
+  exact h
+
+theorem length_matchSched {T : ℕ} (σ : Fin T → Equiv.Perm (Fin n)) : (matchSched σ).length = T * (n / 2) := by
+  simp [matchSched, matchLayer, List.length_flatten, List.map_ofFn, Function.comp_def, List.sum_ofFn]
+
+/-- **Independent random matchings.** -/
+theorem orderMatchingLower : OrderMatchingLower := by
+  classical
+  intro n q T k ε hq hn hk hε hw
+  set 𝒮 : Finset (List (Edge n)) := Finset.univ.image fun σ : Fin T → Equiv.Perm (Fin n) => matchSched σ with h𝒮
+  have hmem : ∀ ω, (matchingSchedule n T).prob ω ≠ 0 → (matchingSchedule n T).sched ω ∈ 𝒮 := fun ω _ =>
+    Finset.mem_image_of_mem _ (Finset.mem_univ ω)
+  have hlen : ∀ S ∈ 𝒮, S.length ≤ T * (n / 2) := fun S hS => by
+    obtain ⟨σ, -, rfl⟩ := Finset.mem_image.mp hS
+    exact (length_matchSched σ).le
+  have h := orderGateLower n q (T * (n / 2)) k (matchingSchedule n T) 𝒮 ε hq hk hε hmem hlen hw
+  have hN : (0 : ℝ) < 𝒮.card := by
+    obtain ⟨ω, hω⟩ := RandomSchedule.exists_prob_ne_zero (matchingSchedule n T)
+    exact_mod_cast Finset.card_pos.mpr ⟨_, hmem ω hω⟩
+  have hn0 : (0 : ℝ) < n := by exact_mod_cast hn
+  have hcard : (𝒮.card : ℝ) ≤ ((n : ℝ) ^ n) ^ T := by
+    have h2 : 𝒮.card ≤ (n ^ n) ^ T := by
+      refine Finset.card_image_le.trans ?_
+      rw [Finset.card_univ, Fintype.card_fun, Fintype.card_perm, Fintype.card_fin, Fintype.card_fin]
+      exact Nat.pow_le_pow_left (Nat.factorial_le_pow n) T
+    exact_mod_cast h2
+  have hlog := Real.log_le_log hN hcard
+  rw [Real.log_pow, Real.log_pow] at hlog
+  have hq1 : (1 : ℝ) ≤ (q : ℝ) := by exact_mod_cast hq
+  have hc : 0 ≤ ((q : ℝ) ^ 4 - 1) * Real.log ((k : ℝ) + 1) :=
+    mul_nonneg (sub_nonneg.mpr (one_le_pow₀ hq1)) (Real.log_nonneg (by linarith [(Nat.cast_nonneg k : (0 : ℝ) ≤ k)]))
+  have hhalf : ((n / 2 : ℕ) : ℝ) ≤ (n : ℝ) / 2 := Nat.cast_div_le
+  have hgates : ((T * (n / 2) : ℕ) : ℝ) * (((q : ℝ) ^ 4 - 1) * Real.log ((k : ℝ) + 1))
+      ≤ T * ((n : ℝ) / 2) * (((q : ℝ) ^ 4 - 1) * Real.log ((k : ℝ) + 1)) := by
+    rw [Nat.cast_mul]
+    exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hhalf (Nat.cast_nonneg T)) hc
+  have hdiv : 4 * Real.log (1 - ε) / n * n = 4 * Real.log (1 - ε) := div_mul_cancel₀ _ hn0.ne'
+  refine le_of_mul_le_mul_right ?_ hn0
+  linear_combination 2 * h + 2 * hgates + 2 * hlog + hdiv
 
 end StrongKDesign.OrderLower

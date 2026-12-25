@@ -1,12 +1,12 @@
-import Architectures.Sweeps.TreeSlowRecursion
+import LowerBounds.TreeSlow.Recursion
 import StrongDesign.LightconeProof
 import StrongKDesign.Bridge2
 
 /-!
 # Fixed sweeps of the `b`-ary qubit tree are slow for `b ≥ 17`
 
-Proofs of the statements in `TreeSlowStatement.lean`. The test starts a Pauli at the root and asks whether it is still
-the identity on `ℓ` vertices at depth `9 ℓ + 1`. By return control (`TreeSlowRecursion.lean`) each of them is occupied
+Proofs of the statements in `LowerBounds/TreeSlow/Statement.lean`. The test starts a Pauli at the root and asks whether it is still
+the identity on `ℓ` vertices at depth `9 ℓ + 1`. By return control (`LowerBounds/TreeSlow/Recursion.lean`) each of them is occupied
 with probability at most `(2 (5/6)^9)^ℓ` after `2^ℓ` sweeps, while under Haar all `ℓ` are identity with probability
 at most `4^{-ℓ}`.
 

@@ -132,9 +132,6 @@ import StrongKDesign.MiddleArbRouteStatement
 import StrongKDesign.MiddleConst
 import StrongKDesign.MiddleConstStatement
 import StrongKDesign.Mono
-import StrongKDesign.OrderLower.Haar
-import StrongKDesign.OrderLower.Proof
-import StrongKDesign.OrderLower.Statement
 import StrongKDesign.RandomEdge.AllToAllStatement
 import StrongKDesign.RandomEdge.Annealed.Chan
 import StrongKDesign.RandomEdge.Annealed.SchedDist
@@ -200,6 +197,8 @@ import StrongKDesign.RandomEdge.Window.Defs
 import StrongKDesign.RandomEdge.Window.GateMix
 import StrongKDesign.RandomEdge.Window.MapErr
 import StrongKDesign.RandomEdge.Window.Sector
+import StrongKDesign.RandomSchedule.Law
+import StrongKDesign.RandomSchedule.LawStatement
 import StrongKDesign.RelDesign.CellAverage
 import StrongKDesign.RelDesign.CellDep
 import StrongKDesign.RelDesign.ChoiBridge

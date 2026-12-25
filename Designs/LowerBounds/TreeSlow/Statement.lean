@@ -5,7 +5,7 @@ import Architectures.Tree.GraphStatement
 # Statement: fixed sweeps of the `b`-ary qubit tree are slow for `b ≥ 17`
 
 This file imports only Mathlib (through `StrongKDesign/Defs.lean` and `Architectures/Tree/GraphStatement.lean`) and is
-part of the audit surface. The proofs are in `Architectures/Sweeps/TreeSlowProof.lean`.
+part of the audit surface. The proofs are in `LowerBounds/TreeSlow/Proof.lean`.
 
 Qubits sit on the vertices of the complete `b`-ary tree of height `H` (`IsDaryTree b H`, `n` vertices, diameter `2H`).
 A *sweep* is a list `B` of gates containing every tree edge exactly once, in any order and orientation; a proper edge

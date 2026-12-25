@@ -1,5 +1,5 @@
-import Architectures.Sweeps.TreeSlowSupport
-import Architectures.Sweeps.TreeSlowStatement
+import LowerBounds.TreeSlow.Support
+import LowerBounds.TreeSlow.Statement
 import Architectures.Tree.Graph
 
 /-!

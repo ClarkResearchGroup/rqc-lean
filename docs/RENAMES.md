@@ -1177,3 +1177,12 @@ The main line bounds queries of the same type through the connectivity criterion
 |---|---|---|
 | `Designs/K2/StrongDesign/RandomEdge/Same` | `Misc/StrongDesign/RandomEdge/Same` | `sum_accept_le_of_posSemidef`, `mp_sub_sum`, `choi_posSemidef_of_kernel`, `toGateEquiv`, `gateW`, `avgKernel_gateW`, `cutWeight_gateW`, `sum_schedWeight_schedKernel`, `gateKernel_nonneg`, `schedKernel_nonneg`, `isConflict_singleton`, `sum_offSite`, `sum_untouched_le`, `annAdvantage_same_le` |
 | `Designs/K2/StrongDesign/RandomEdge/ProofStrong` | `Misc/StrongDesign/RandomEdge/ProofStrong` | `isCutBound_gateW_of_le`, `theoremR_threshold_le_cut`, `sum_offSite_pow_le_cut` |
+
+## Library of lower bounds (24 Dec 2026)
+
+Lower bounds that no upper-bound proof uses are in the new library `LowerBounds` (`Designs/LowerBounds/`). Namespaces are unchanged.
+
+| from | to | declarations |
+|---|---|---|
+| `Designs/Lift/StrongKDesign/OrderLower/{Haar,Proof,Statement}` | `Designs/LowerBounds/Order/{Haar,Proof,Statement}` | whole files; `OrderRankBound` and `OrderGateLower` now cover random schedules, `finrank_outSpan_le` is replaced by `finrank_setSpan_le` |
+| `Designs/Architectures/Sweeps/TreeSlow{Statement,Support,Recursion,Proof}` | `Designs/LowerBounds/TreeSlow/{Statement,Support,Recursion,Proof}` | whole files |

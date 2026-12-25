@@ -1,0 +1,26 @@
+# Lower bounds for unitary designs
+
+Lower bounds on the number of gates or layers a circuit needs to be a design. A result belongs here if no proof of an upper
+bound uses it. Only the audit files and `Misc` import this library. Namespaces are those of the definitions (`StrongKDesign`,
+`StrongDesign`).
+
+Notation: `n` sites of local dimension `q`; two-site Haar gates; errors are half norms. *Weak* means queries to `U` only, *strong*
+means queries to `U`, `Uᵀ`, `U†` and `Ū`.
+
+| Folder | Bound | Main theorems |
+|---|---|---|
+| `Order/` | Growth with `k`, weak additive error: a rank count for any fixed or random schedule. Fixed schedules need depth of order `k / log(2k)`, random edges of a graph order `n k / log(kE)` gates, random matchings order `k / log(kn)` layers | `OrderLower.orderGateLower`, `orderDepthLower`, `orderIidLower`, `orderGraphLower`, `orderMatchingLower` |
+| `TreeSlow/` | Repeating one sweep of the `b`-ary qubit tree, `b ≥ 17`, needs at least `exp(c √(log n))` sweeps | `TreeSlow.treeSlowDesign` |
+
+## Lower bounds that are elsewhere
+
+They stay with the proofs that use them or share their files.
+
+| Bound | File |
+|---|---|
+| influence and connectivity are necessary (`k = 2`) | `Designs/K2/StrongDesign/CoreStatement.lean`, `RelativeStatement.lean` |
+| lightcone bounds on depth | `Designs/K2/StrongDesign/LightconeStatement.lean` |
+| brickwork on a `D`-dimensional grid | `Designs/Architectures/Grid/GridDBrickworkStatement.lean` |
+| weak designs, depth of order `log n` for fixed schedules | `Designs/Lift/StrongKDesign/WeakLowerStatement.lean` |
+| random edges: least cut, low-degree sites, distance, many disjoint cuts | `Designs/Lift/StrongKDesign/RandomEdge/Matched/{CutLower,CouponLower,ConeLower}.lean`, `RandomEdge/LogLog/ManyCuts.lean` |
+| random edges of the `d`-ary tree of large degree | `Designs/Trees/DesignLowerStatement.lean` |
