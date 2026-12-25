@@ -39,7 +39,7 @@ theorem globalTwirl_eq_setTwirl (q t : ℕ) (X : Op n q t) : globalTwirl q t n X
 theorem fourSiteBound_iff (t : ℕ) : FourSiteBound t ↔ ∀ X : Op 4 2 t,
     ‖vecE (regionTwirl 2 t {0, 1} (regionTwirl 2 t {1, 2, 3} X) - regionTwirl 2 t Finset.univ X)‖ ^ 2 ≤
       4 / 21 * ‖vecE X‖ ^ 2 := by
-  simp only [FourSiteBound, norm_sq_vecE, setTwirl_eq_regionTwirl, globalTwirl_eq_setTwirl]
+  simp only [FourSiteBound, norm_sq_vecE, hsRe, setTwirl_eq_regionTwirl, globalTwirl_eq_setTwirl]
 
 end PathGap
 
