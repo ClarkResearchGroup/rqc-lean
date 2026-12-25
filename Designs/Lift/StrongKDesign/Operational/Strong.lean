@@ -1,6 +1,7 @@
 import ApproxDesign.Equivalence
 import ApproxDesign.LawStatement
 import ApproxDesign.Parallel
+import ApproxDesign.ScheduleLawStatement
 import ApproxDesign.StrongMono
 import ApproxDesign.VariantStatement
 import RqcLean.Channel.Dilation
