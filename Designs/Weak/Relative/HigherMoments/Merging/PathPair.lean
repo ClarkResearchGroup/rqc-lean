@@ -1,21 +1,22 @@
 import Designs.KCopies.HilbertSchmidt.WindowGap
-import Designs.KCopies.Step2GatesToRegion.PathBlock
+import Designs.KCopies.Step2GatesToRegion.BlockAsRegion
+import Designs.KCopies.Step2GatesToRegion.ParityLayers
 import Designs.Weak.Relative.HigherMoments.Merging.SiteTwirls
 
 /-!
-# Relative-error `k`-designs: the path gap for two blocks
+# Relative-error `k`-designs: one gate between two blocks
 
 Let `A` and `B` be disjoint sets of sites, joined by a gate `e` with one end in each. On matrices that are fixed by the
 Haar twirls of `A` and of `B` and killed by the twirl of `A ∪ B`, the twirl of the single gate `e` contracts the
-squared Hilbert-Schmidt norm by the factor `1 - Δ`, for every lower bound `Δ` on the path gap.
+Hilbert-Schmidt norm by the norm `c` of one brickwork layer on a path of `|A| + |B|` sites.
 
 * `pathPair_exists_order`: the sites of `A ∪ B` can be ordered as a path in which `e` is the only edge between `A`
   and `B`.
-* `pairGapAt_of_pathGapGe`: the contraction by `1 - Δ`, for blocks of any sizes.
+* **`hsN_gateCE_le_of_brickworkBound`**: the contraction of the squared norm by `c ^ 2`, for blocks of any sizes.
 
-**Proof idea.** Order the sites as `A` without the end of `e`, then the two ends of `e`, then the rest of `B`. The path
-gap bounds `Δ` times the squared norm by the sum of the losses of the path edges. An edge inside `A` or inside `B`
-loses nothing, because the matrix is fixed by the twirl of that block, so only the loss of `e` remains.
+**Proof idea.** Order the sites as `A` without the end of `e`, then the two ends of `e`, then the rest of `B`. A gate on
+a path edge inside `A` or inside `B` does nothing, because the matrix is fixed by the twirl of that block. So one of the
+two layers of the path does nothing, and the other one acts exactly as `e`.
 -/
 
 open Matrix MeasureTheory
@@ -83,26 +84,67 @@ theorem pathPair_exists_order {n : ℕ} {A B : Finset (Fin n)} {e : Edge n} (hAB
     · exact Or.inl ⟨gA i (by omega) h.le, gA (i + 1) (by omega) h⟩
     · exact Or.inr ⟨gB i (by omega) h, gB (i + 1) (by omega) (by omega)⟩
 
-/-- **The path gap for two blocks.** If `Δ` is a lower bound on the path gap up to order `k` and the gate `e` joins the
-disjoint blocks `A` and `B`, then the twirl of `e` contracts the squared Hilbert-Schmidt norm by `1 - Δ` on matrices
-that are fixed by the twirls of `A` and `B` and killed by the twirl of `A ∪ B`. -/
-theorem pairGapAt_of_pathGapGe {n q k t : ℕ} (α : Type*) [Fintype α] [DecidableEq α] {Δ : ℝ}
-    (hgap : PathGapGe q k Δ) (ht : 1 ≤ t) (htk : t ≤ k) {A B : Finset (Fin n)} {e : Edge n} (hAB : Disjoint A B)
-    (h₁ : e.1.1 ∈ A) (h₂ : e.1.2 ∈ B) : PairGapAt t α q A B e Δ := by
-  intro V hA hB h0
-  obtain ⟨b, s, a, hb, hs, hsa, hin⟩ := pathPair_exists_order hAB h₁ h₂
-  have h := hsGap_blockTwirl s t 0 α hgap ht htk hb
-    (fun i => (parRepA t 0 α).comp (gateRep (blockEdge s i))) (fun i u => rfl) V
-  rw [← regionCE_eq_blockTwirl s hs t 0 α, h0, sub_zero] at h
-  change Δ * hsN V ≤ ∑ i, hsF (gateCE t 0 α (blockEdge s i)) V at h
-  have hfix : ∀ f : Edge n, gateCE t 0 α f V = V → hsF (gateCE t 0 α f) V = 0 := fun f hf => by
-    simp [hsF, hf]
-  rw [Finset.sum_eq_single a (fun i _ hi => hfix _ ?_) (fun h => absurd (Finset.mem_univ a) h), hsa,
-    hsF_eq_sub (isCondExp_gateCE t 0 α e)] at h
-  · linarith
-  · rcases hin i hi with ⟨h₃, h₄⟩ | ⟨h₃, h₄⟩
+/-- Let `re ⟨A, B⟩ = ‖Z‖²`. If `‖A‖² ≤ κ ‖Z‖²`, then `‖Z‖² ≤ κ ‖B‖²`. -/
+theorem hsN_le_of_re_trace_eq {ι : Type*} [Fintype ι] {κ : ℝ} (hκ : 0 ≤ κ) {A B Z : Matrix ι ι ℂ}
+    (h : (Aᴴ * B).trace.re = hsN Z) (hA : hsN A ≤ κ * hsN Z) : hsN Z ≤ κ * hsN B := by
+  rcases (hsN_nonneg Z).eq_or_lt with hZ | hZ
+  · rw [← hZ]
+    exact mul_nonneg hκ (hsN_nonneg B)
+  · have h1 : hsN Z ≤ hsNorm A * hsNorm B := h ▸ (le_abs_self _).trans (abs_re_trace_le A B)
+    have h2 : hsN Z ^ 2 ≤ hsN A * hsN B := by
+      rw [← hsNorm_sq A, ← hsNorm_sq B, ← mul_pow]
+      exact pow_le_pow_left₀ hZ.le h1 2
+    have h3 := mul_le_mul_of_nonneg_right hA (hsN_nonneg B)
+    refine le_of_mul_le_mul_left ?_ hZ
+    linarith only [h2, h3]
+
+/-- **One gate between two blocks.** Let `c` bound the norm of the two gate layers on a path of `|A| + |B|` sites, minus
+the twirl of the path. If the gate `e` joins the disjoint blocks `A` and `B`, then the twirl of `e` contracts the squared
+Hilbert-Schmidt norm by the factor `c ^ 2` on matrices that are fixed by the twirls of `A` and `B` and killed by the
+twirl of `A ∪ B`. -/
+theorem hsN_gateCE_le_of_brickworkBound {n q t : ℕ} (α : Type*) [Fintype α] [DecidableEq α] {A B : Finset (Fin n)}
+    {e : Edge n} {c : ℝ} (hAB : Disjoint A B) (h₁ : e.1.1 ∈ A) (h₂ : e.1.2 ∈ B)
+    (h : PathGap.BrickworkBound q (t + 0) (A.card + B.card) c)
+    {V : Matrix (PReg n q t 0 × α) (PReg n q t 0 × α) ℂ} (hA : regionCE t 0 α A V = V)
+    (hB : regionCE t 0 α B V = V) (h0 : regionCE t 0 α (A ∪ B) V = 0) :
+    hsN (gateCE t 0 α e V) ≤ c ^ 2 * hsN V := by
+  obtain ⟨b, s, a, -, hs, hsa, hin⟩ := pathPair_exists_order hAB h₁ h₂
+  have hb : A.card + B.card = b := by
+    have hU : A ∪ B = Finset.univ.map s := Finset.ext fun x => by simp [hs x]
+    rw [← Finset.card_union_of_disjoint hAB, hU, Finset.card_map, Finset.card_univ, Fintype.card_fin]
+  rw [hb] at h
+  have hblock := hsN_parityLayers_sub_blockTwirl_le (p := t) (p' := 0) (α := α) s h
+  rw [← regionCE_eq_blockTwirl s hs t 0 α] at hblock
+  have hfix : ∀ i, i ≠ a → gateCE t 0 α (blockEdge s i) V = V := fun i hi => by
+    rcases hin i hi with ⟨h₃, h₄⟩ | ⟨h₃, h₄⟩
     · rw [← hA, gateCE_regionCE t 0 α _ h₃ h₄]
     · rw [← hB, gateCE_regionCE t 0 α _ h₃ h₄]
+  have hother : ∀ r, a.1 % 2 ≠ r → ∀ f ∈ (parityIdx b r).reverse.map (blockEdge s), gateCE t 0 α f V = V := by
+    intro r hr f hf
+    obtain ⟨i, hi, rfl⟩ := List.mem_map.1 hf
+    exact hfix i fun h => hr (by rw [← h]; exact mem_parityIdx.1 (List.mem_reverse.1 hi))
+  have hsame : ∀ r, a.1 % 2 = r →
+      chanList t 0 α ((parityIdx b r).reverse.map (blockEdge s)) V = gateCE t 0 α e V := by
+    intro r hr
+    refine chanList_eq_gateCE_of_fixed (pairwise_parityLayer_reverse s r)
+      (List.mem_map.2 ⟨a, List.mem_reverse.2 (mem_parityIdx.2 hr), hsa⟩) fun f hf hfe => ?_
+    obtain ⟨i, -, rfl⟩ := List.mem_map.1 hf
+    exact hfix i fun h => hfe (by rw [h, hsa])
+  rcases Nat.mod_two_eq_zero_or_one a.1 with ha | ha
+  · have h2 := hblock V
+    rwa [chanList_eq_self_of_fixed (hother 1 (by omega)), hsame 0 ha, h0, sub_zero] at h2
+  · have hG := isCondExp_gateCE (n := n) (q := q) t 0 α e
+    have hw1 : chanList t 0 α ((parityIdx b 1).reverse.map (blockEdge s)) (gateCE t 0 α e V) = gateCE t 0 α e V := by
+      rw [← hsame 1 ha]
+      exact chanList_chanList_of_subset (pairwise_parityLayer_reverse s 1) (fun _ he => he) V
+    have hw0 : regionCE t 0 α (A ∪ B) (gateCE t 0 α e V) = 0 := by
+      rw [hG.comp_eq_of_comp_eq (isCondExp_regionCE t 0 α (A ∪ B))
+        (gateCE_regionCE t 0 α e (Finset.mem_union_left _ h₁) (Finset.mem_union_right _ h₂)) V, h0]
+    have h2 := hblock (gateCE t 0 α e V)
+    rw [hw1, hw0, sub_zero] at h2
+    refine hsN_le_of_re_trace_eq (sq_nonneg c) (congrArg Complex.re ?_) h2
+    rw [trace_chanList_mul_of_fixed (hother 0 (by omega))]
+    rw [← hG.map_conjTranspose, hG.trace_mul, hG.trace_mul, hG.idem]
 
 end StrongKDesign
 

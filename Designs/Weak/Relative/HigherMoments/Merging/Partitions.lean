@@ -63,19 +63,19 @@ def singlesP (n : ℕ) : List (Finset (Fin n)) := (List.finRange n).map fun x =>
 
 /-! ## The recursion in the last gate -/
 
-/-- The weight of the merged partition when a gate joins blocks of sizes `a` and `b`: `59/100` if one of them has at
-least `b₀` sites, and `p₀` otherwise. -/
-def mergeP (p₀ : ℝ) (b₀ a b : ℕ) : ℝ := if b₀ ≤ max a b then 59 / 100 else p₀
+/-- The weight of the merged partition when a gate joins blocks of sizes `a` and `b`: `103/200` if one of them has at
+most one site, and `9/25` otherwise. -/
+def mergeP (a b : ℕ) : ℝ := if min a b ≤ 1 then 103 / 200 else 9 / 25
 
 /-- The recursion in the last gate for a real function `K` of gate words and partitions. The value does not depend on
 the order of the blocks, a gate inside a block does not increase it, and a gate that joins two blocks bounds it by a
 mixture of the values for the merged and for the split partition. -/
-structure MergeRec (p₀ : ℝ) (b₀ : ℕ) (K : List (Edge n) → List (Finset (Fin n)) → ℝ) : Prop where
+structure MergeRec (K : List (Edge n) → List (Finset (Fin n)) → ℝ) : Prop where
   perm : ∀ l P P', ValidP P → P.Perm P' → K l P = K l P'
   inside : ∀ l P (e : Edge n) A, ValidP P → A ∈ P → e.1.1 ∈ A → e.1.2 ∈ A → K (l ++ [e]) P ≤ K l P
   merge : ∀ l (e : Edge n) A B R, ValidP (A :: B :: R) → e.1.1 ∈ A → e.1.2 ∈ B →
-    K (l ++ [e]) (A :: B :: R) ≤ mergeP p₀ b₀ A.card B.card * K l ((A ∪ B) :: R) +
-      (1 - mergeP p₀ b₀ A.card B.card) * K l (splitP e A B R)
+    K (l ++ [e]) (A :: B :: R) ≤ mergeP A.card B.card * K l ((A ∪ B) :: R) +
+      (1 - mergeP A.card B.card) * K l (splitP e A B R)
 
 /-! ## Facts about partitions -/
 

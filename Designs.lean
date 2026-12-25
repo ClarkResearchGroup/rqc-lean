@@ -96,6 +96,7 @@ import Designs.KCopies.Step1EntropyGrows.SweepStates
 import Designs.KCopies.Step2GatesToRegion.BlockAsRegion
 import Designs.KCopies.Step2GatesToRegion.ConnectedRegion
 import Designs.KCopies.Step2GatesToRegion.OneSweep
+import Designs.KCopies.Step2GatesToRegion.ParityLayers
 import Designs.KCopies.Step2GatesToRegion.PathBlock
 import Designs.KCopies.Step2GatesToRegion.PathBlockRegister
 import Designs.KCopies.Step2GatesToRegion.PathGapBasic
@@ -537,6 +538,7 @@ import Designs.Weak.Relative.HigherMoments.Merging.Partitions
 import Designs.Weak.Relative.HigherMoments.Merging.PathPair
 import Designs.Weak.Relative.HigherMoments.Merging.Potential
 import Designs.Weak.Relative.HigherMoments.Merging.RegionDepolariser
+import Designs.Weak.Relative.HigherMoments.Merging.SiteGap
 import Designs.Weak.Relative.HigherMoments.Merging.SiteTwirls
 import Designs.Weak.Relative.HigherMoments.RandomEdges.Choi
 import Designs.Weak.Relative.HigherMoments.RandomEdges.CutLevels
