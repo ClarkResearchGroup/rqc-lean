@@ -1,4 +1,3 @@
-import StrongDesign.Brickwork.GridDStatement
 import StrongDesign.RelativeStatement
 import StrongKDesign.RandomEdge.AllToAllStatement
 import StrongKDesign.RandomEdge.ExpanderStatement
@@ -19,10 +18,11 @@ circuit lies between `1 - ε` and `1 + ε` times that of a Haar unitary in the c
   edges.
 * `RelativeDesignTree`: `T ≥ 20 (n - 1) log (16 q n²/ε)` uniformly random edges of a tree.
 * `RelativeDesignAllToAll`: `T ≥ 10 n log (16 q n²/ε)` gates on uniformly random pairs of sites.
-* `RelativeDesignWindows`: a fixed schedule with `R ≥ 10 log (16 q n²/ε)` disjoint connected windows, on any graph.
-* `RelativeDesignBrickwork`: `D`-dimensional brickwork of depth `T ≥ 2D (10 log (16 q n²/ε) + 1)`.
 * `RelativeDesignThinned`: `R ≥ (10/p) log (16 q n²/ε)` repetitions of a connected list of gates, when every gate is
   present independently with probability `p`.
+
+For fixed schedules with connected windows, in particular brickwork, the theorem is `DesignCorollary`
+(`BlockEquilibration/Quantum/Statement.lean`): `(2/log ((q+1)²/(4q))) log (n/ε)` windows.
 -/
 
 noncomputable section
@@ -73,20 +73,7 @@ def RelativeDesignAllToAll : Prop :=
     2 ≤ q → 2 ≤ n → 0 < ε → ε ≤ 1 → 10 * n * log (16 * q * (n : ℝ) ^ 2 / ε) ≤ T →
     (randomEdges (unifW n) h0 h1 T).IsRelativeTwoDesign q ε
 
-/-! ## Fixed schedules -/
-
-/-- A fixed schedule with `R` disjoint connected windows and arbitrary gates between them. -/
-def RelativeDesignWindows : Prop :=
-  ∀ (n q M R : ℕ) [NeZero q] (S : Fin M → Edge n) (ε : ℝ), 2 ≤ q → 2 ≤ n → 0 < ε → ε ≤ 1 →
-    HasWindows S R IsWindow → 10 * log (16 * q * (n : ℝ) ^ 2 / ε) ≤ R →
-    (RandomSchedule.fixed (List.ofFn S)).IsRelativeTwoDesign q ε
-
-/-- `D`-dimensional brickwork on the grid of side `L` (`n = L^D` sites), in depth (number of layers `T`). -/
-def RelativeDesignBrickwork : Prop :=
-  ∀ (L D q T M : ℕ) [NeZero q] (σ : ℕ → Fin D × Fin 2) (S : Fin M → Edge (L ^ D)) (ε : ℝ),
-    1 ≤ D → 2 ≤ L → 2 ≤ q → 0 < ε → ε ≤ 1 → IsBrickOrder D σ → List.ofFn S = brickwork L D T σ →
-    2 * D * (10 * log (16 * q * ((L : ℝ) ^ D) ^ 2 / ε) + 1) ≤ T →
-    (RandomSchedule.fixed (List.ofFn S)).IsRelativeTwoDesign q ε
+/-! ## Gates that are present at random -/
 
 /-- `R` repetitions of a connected list of gates, when every gate is present independently with probability `p`. -/
 def RelativeDesignThinned : Prop :=
